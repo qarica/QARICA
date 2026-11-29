@@ -1,5 +1,5 @@
+import { KpiRow } from "@/components/kpi-row";
 import Link from "next/link";
-import { Icon } from "@/components/icon";
 import { IndicatorPeriodAutoSyncClient } from "@/components/indicator-period-auto-sync-client";
 import { StatusBadge } from "@/components/status-badge";
 import { TQM_CHART_CSS, TqmDonut, TqmHorizontalBars, TqmTrend } from "@/components/tqm-charts";
@@ -107,14 +107,14 @@ export async function IndicatorQualityOverview({rows,year,canSync=false}:{rows:R
   {firstError?<div className="alert error">Một phần dữ liệu chỉ số chưa tải được: {firstError.message}</div>:null}
   <IndicatorPeriodAutoSyncClient year={year} enabled={canSync&&autoConfiguredCount>0}/>
   {assignments.length>0&&measurements.length===0?<section className="iq-empty-banner"><div><strong>Đã có {assignments.length} chỉ số/phân công nhưng chưa có kỳ đo trong năm {year}.</strong><span>Không cần nhập lại lịch đo thủ công. Sau khi xác nhận cấu hình nguồn, QARICA tự tạo kỳ đo đúng tần suất; hiện có {autoConfiguredCount} phân công đã bật tự động.</span></div><span className="iq-pill amber">{withoutMeasurement} phân công chưa có dữ liệu</span></section>:null}
-  <section className="iq-kpis">
-   <article className="iq-kpi"><span className="iq-kpi-icon blue"><Icon name="list-checks" size={17}/></span><span className="iq-kpi-body"><span>Phân công hoạt động</span><strong>{assignments.length}</strong><small>{autoConfiguredCount} đã bật tự tạo kỳ đo</small></span></article>
-   <article className="iq-kpi"><span className="iq-kpi-icon purple"><Icon name="target" size={17}/></span><span className="iq-kpi-body"><span>Cấu hình mục tiêu</span><strong>{targetReady}/{assignments.length}</strong><small>{assignments.length?`${Math.round(targetReady/assignments.length*100)}% phân công đã có target`:"Chưa có phân công"} · Không phải tỷ lệ kỳ đo đạt mục tiêu</small></span></article>
-   <article className="iq-kpi"><span className="iq-kpi-icon blue"><Icon name="chart-no-axes-column-increasing" size={17}/></span><span className="iq-kpi-body"><span>Kỳ đo đã tạo</span><strong>{measurements.length}</strong><small>{finalRows.length} đã VERIFIED/LOCKED</small></span></article>
-   <article className="iq-kpi"><span className="iq-kpi-icon amber"><Icon name="calendar-days" size={17}/></span><span className="iq-kpi-body"><span>Chờ xác minh</span><strong>{submitted}</strong><small>Cần người có quyền verify xử lý</small></span></article>
-   <article className="iq-kpi"><span className="iq-kpi-icon red"><Icon name="triangle-alert" size={17}/></span><span className="iq-kpi-body"><span>Ngoài mục tiêu</span><strong>{outTarget}</strong><small>Chỉ tính kỳ VERIFIED/LOCKED có target</small></span></article>
-   <article className="iq-kpi"><span className="iq-kpi-icon green"><Icon name="badge-check" size={17}/></span><span className="iq-kpi-body"><span>Đã khóa</span><strong>{locked}</strong><small>Số liệu đã chốt audit trail</small></span></article>
-  </section>
+  <KpiRow items={[
+   {label:"Phân công đang hoạt động",value:assignments.length,note:`${autoConfiguredCount} đã bật tự tạo kỳ đo`,icon:"list-checks",tone:"blue"},
+   {label:"Đã cấu hình mục tiêu",value:`${targetReady}/${assignments.length}`,note:assignments.length?`${Math.round(targetReady/assignments.length*100)}% phân công đã có mục tiêu`:"Chưa có phân công",icon:"target",tone:"purple"},
+   {label:"Kỳ đo đã tạo",value:measurements.length,note:`${finalRows.length} kỳ đã xác minh/khóa`,icon:"chart-no-axes-column-increasing",tone:"blue"},
+   {label:"Chờ xác minh",value:submitted,note:"Bấm để mở danh sách chờ xác minh",icon:"calendar-days",tone:"amber",href:"/indicators?attention=submitted",urgent:submitted>0},
+   {label:"Ngoài mục tiêu",value:outTarget,note:"Kỳ đã xác minh không đạt mục tiêu",icon:"triangle-alert",tone:"red",href:"/indicators?attention=out",urgent:outTarget>0},
+   {label:"Đã khóa số liệu",value:locked,note:"Số liệu đã chốt, không sửa được",icon:"badge-check",tone:"green"},
+  ]}/>
 
   <section className="iq-grid">
    <article className="panel"><div className="iq-head"><h2>Tình trạng thực hiện chỉ số</h2><p>Chỉ tính các kỳ VERIFIED/LOCKED đã có kết luận mục tiêu.</p></div>{evaluable.length||notEvaluated?<TqmDonut value={evaluable.length?attainment:0} label="Đạt mục tiêu" segments={[{label:"Đạt mục tiêu",value:inTarget,tone:"green" as const},{label:"Ngoài mục tiêu",value:outTarget,tone:"red" as const},{label:"Chưa đánh giá",value:notEvaluated,tone:"slate" as const}].filter(s=>s.value>0)}/>:<div className="empty-state">Chưa có kỳ đo nào được xác minh.</div>}</article>
