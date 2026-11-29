@@ -166,6 +166,7 @@ export function LabSuppliesClient({ supplyKind, items, lots, movements, lastClos
         .lab-supplies .ls-voucher{display:flex;flex-direction:column;gap:14px}
         .lab-supplies .ls-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 19px}
         .lab-supplies .ls-bar-end{border-top:1px solid var(--line)}
+        .lab-supplies .ls-bar.ls-bar-bottom{align-items:flex-end}
         .lab-supplies .ls-bar label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:#46545a}
         .lab-supplies .ls-bar label.inline-check{flex-direction:row;align-items:center;font-size:12px;font-weight:600}
         .lab-supplies .ls-grow{flex:1 1 140px}

@@ -121,7 +121,7 @@ export function LabStocktake({ lots, itemById, today, lastClosing, canManage, on
       {canManage ? (
         <section className="panel">
           <div className="panel-title"><div><h2>3. Chốt kỳ</h2><p>{lastClosing ? `Kỳ chốt gần nhất: ${lastClosing.period_start ? `${fmtDate(lastClosing.period_start)} → ` : "đến "}${fmtDate(lastClosing.period_end)}. Kỳ tiếp theo bắt đầu ngày ${fmtDate(addDaysIso(lastClosing.period_end, 1))}.` : "Chưa chốt kỳ nào."} Chốt xong không ghi thêm phiếu có ngày trong kỳ. Chốt nhầm thì bấm “Mở lại kỳ” (chỉ kỳ gần nhất, ghi lý do, có lưu vết).</p></div></div>
-          <div className="ls-bar ls-bar-end">
+          <div className="ls-bar ls-bar-end ls-bar-bottom">
             {!lastClosing ? <label>Kỳ bắt đầu từ ngày<LabDateInput label="Kỳ bắt đầu từ ngày" value={closeStart} max={closeDate} onChange={setCloseStart} /></label> : null}
             <label>Chốt đến hết ngày<LabDateInput label="Chốt đến hết ngày" value={closeDate} max={today} min={lastClosing ? lastClosing.period_end : undefined} onChange={setCloseDate} /></label>
             <input className="ls-grow" value={closeNote} onChange={(e) => setCloseNote(e.target.value)} placeholder="Ghi chú (VD: Chốt tháng 11/2026)" aria-label="Ghi chú chốt kỳ" />
