@@ -1,0 +1,42 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+const read = (p: string) => readFileSync(p, "utf8");
+
+// Phản hồi: "Các giao diện các menu ... ngoại trừ kho xét nghiệm rất khó thao tác cho người dùng hàng ngày và giám sát
+// hàng ngày của CEO" — áp khuôn Kho hóa chất: lọc tức thì, nút việc ngay trên dòng, nguyên tắc TQM 1 dòng, màn CEO duyệt tại chỗ.
+describe("Khuôn Kho hóa chất cho thao tác hằng ngày", () => {
+  it("Quản lý theo quá trình còn 1 dòng, bấm mới xổ — vẫn giữ đủ quy trình, nguyên tắc, liên kết", () => {
+    const line = read("src/components/tqm-principle-line.tsx");
+    expect(line).toContain('<details className="tqm-principle-line">');
+    expect(line).toContain("Quy trình hồ sơ (");
+    expect(line).toContain("Liên kết:");
+  });
+
+  it("bộ lọc tự áp dụng — không còn nút 'Áp dụng lọc' ở CAPA/Rủi ro", () => {
+    for (const p of ["src/app/(app)/capa/page.tsx", "src/app/(app)/risks/page.tsx"]) {
+      const s = read(p);
+      expect(s).toContain("<AutoSubmitForm");
+      expect(s).not.toContain("Áp dụng lọc");
+    }
+    expect(read("src/components/auto-submit-form.tsx")).toContain("form.requestSubmit()");
+  });
+
+  it("việc tiếp theo là nút bấm trên từng dòng (CAPA, Sự cố, Rủi ro, danh sách hồ sơ chung)", () => {
+    expect(read("src/app/(app)/capa/page.tsx")).toContain('body={{action:"APPROVE"}} label="Duyệt CAPA"');
+    expect(read("src/app/(app)/capa/page.tsx")).toContain('x.created_by!==user.id');
+    expect(read("src/components/incident-registry-table.tsx")).toContain('<Link className={`button small ${r.serious ? "danger" : "secondary"}`} href={r.route}>{r.nextStep}</Link>');
+    expect(read("src/app/(app)/risks/page.tsx")).toContain('href={r.route}>{nextStep(r)}</Link>');
+    expect(read("src/components/registry-module-workspace.tsx")).toContain(">Mở xử lý</Link>");
+  });
+
+  it("CEO: hộp 'Việc chờ quyết định' dùng đúng quyền và đúng API workflow sẵn có; bảng ưu tiên ẩn mục bằng 0", () => {
+    const inbox = read("src/components/ceo-decision-inbox.tsx");
+    expect(inbox).toContain('hasPermission(user, "capa.manage")');
+    expect(inbox).toContain('hasPermission(user, "procurement.approve_bgd")');
+    expect(inbox).toContain("/api/capa/${c.record_id}/workflow");
+    expect(inbox).toContain("/api/procurement/requests/${q.id}");
+    expect(read("src/app/(app)/dashboard/page.tsx")).toContain("<CeoDecisionInbox user={user} />");
+    expect(read("src/components/tqm-priority-board.tsx")).toContain("items.filter((item) => item.value > 0)");
+  });
+});

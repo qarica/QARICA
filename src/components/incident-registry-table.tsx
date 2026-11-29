@@ -58,7 +58,7 @@ export function IncidentRegistryTable({ rows, title = "Danh sách sự cố & ph
   }
 
   return <section className="panel module-list-panel incident-registry-panel" id="incident-registry">
-    <div className="head incident-registry-head"><div><h2>{title}</h2><p>Xếp theo mức cần chú ý: sự cố nghiêm trọng và đang điều tra lên trước; lọc thêm theo trạng thái/lĩnh vực/khoa-phòng hoặc tìm theo mã, tiêu đề.</p></div>{headerExtra}</div>
+    <div className="head incident-registry-head"><div><h2>{title}</h2></div>{headerExtra}</div>
     <div className="incident-registry-toolbar">
       <input value={q} onChange={(e) => { setQ(e.target.value); updateFilter(); }} placeholder="Tìm mã, tiêu đề, khoa/phòng..." />
       <select value={status} onChange={(e) => { setStatus(e.target.value); updateFilter(); }}>
@@ -83,7 +83,7 @@ export function IncidentRegistryTable({ rows, title = "Danh sách sự cố & ph
             <td><span className="record-code-pill">{r.code}</span></td>
             <td>{r.domainLabel || "—"}</td>
             <td><Link className="record-title-link" href={r.route}>{r.title}</Link>{r.serious ? <span className="incident-serious-flag">⚠ Nghiêm trọng</span> : null}</td>
-            <td>{r.nextStep ? <span className="incident-next">{r.nextStep}</span> : <span className="empty-inline">—</span>}</td>
+            <td>{r.nextStep ? <Link className={`button small ${r.serious ? "danger" : "secondary"}`} href={r.route}>{r.nextStep}</Link> : <span className="empty-inline">—</span>}</td>
             <td>{r.department}</td>
             <td>{r.occurredAt ? formatDate(r.occurredAt) : "—"}</td>
             <td><StatusBadge status={r.status} /></td>
