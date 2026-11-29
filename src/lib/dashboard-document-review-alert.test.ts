@@ -25,7 +25,7 @@ describe("Dashboard — thêm cảnh báo 'văn bản cần xem xét lại' (doc
   // đã khẳng định đúng tone đỏ/title/href cho văn bản quá hạn) — ở đây chỉ
   // cần xác nhận Dashboard truyền đúng docReviewOverdue vào hàm đó.
   it("văn bản quá hạn rà soát nằm trong khối gộp 'Ưu tiên điều hành hôm nay' (thẻ cảnh báo cũ đã gộp vào Priority Board)", () => {
-    expect(dashboard).toContain('{ label: "Văn bản quá hạn rà soát", value: docReviewOverdue, href: "/document-publications"');
+    expect(dashboard).toContain('{ label: "Văn bản quá hạn rà soát", value: docReviewOverdue, href: "/document-publications?filter=review_overdue"');
     expect(dashboard).toContain("extraItems={priorityExtra}");
   });
 
@@ -35,6 +35,6 @@ describe("Dashboard — thêm cảnh báo 'văn bản cần xem xét lại' (doc
 
   it("'Truy cập nhanh' gộp vào sidebar (không còn lưới lối tắt lặp trên Dashboard); Kiểm soát tài liệu vẫn có lối vào từ khối ưu tiên", () => {
     expect(dashboard).not.toContain('className="quick-link"');
-    expect(dashboard).toContain('href: "/document-publications"');
+    expect(dashboard).toContain('href: "/document-publications?filter=review_overdue"');
   });
 });
