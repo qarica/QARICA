@@ -1,4 +1,4 @@
-import { Icon } from "@/components/icon";
+import { KpiRow } from "@/components/kpi-row";
 import { TQM_CHART_CSS, TqmDonut, TqmHorizontalBars, TqmTrend } from "@/components/tqm-charts";
 import { humanStatus } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -7,7 +7,7 @@ type Row={id:string;lifecycle_status:string;department_name:string;created_at:st
 type Tone="brand"|"blue"|"amber"|"red"|"green"|"slate";
 type KpiTone="blue"|"green"|"amber"|"red"|"purple";
 const CSS=`${TQM_CHART_CSS}.rp-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.rp-kpi{background:#fff;border:1px solid #e1e9ec;border-radius:14px;padding:14px 15px;display:flex;gap:10px;align-items:flex-start}.rp-kpi .rp-kpi-body{min-width:0}.rp-kpi span{display:block;font-size:10px;color:#728188;font-weight:800;text-transform:uppercase;letter-spacing:.04em}.rp-kpi strong{display:block;font-size:26px;line-height:1.2;margin-top:2px}.rp-kpi small{display:block;font-size:10px;color:#7d8c92;margin-top:4px}.rp-kpi .rp-kpi-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}.rp-kpi-icon.blue{background:#dbeafe;color:#2563eb}.rp-kpi-icon.green{background:#dcfce7;color:#16a34a}.rp-kpi-icon.amber{background:#fef3c7;color:#b45309}.rp-kpi-icon.red{background:#fee2e2;color:#dc2626}.rp-kpi-icon.purple{background:#ede9fe;color:#7c3aed}.rp-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.rp-head{padding:16px 18px 4px}.rp-head h2{margin:0;font-size:15px}.rp-head p{margin:4px 0 0;color:#74838a;font-size:11px}@media(max-width:900px){.rp-grid{grid-template-columns:1fr}}@media(max-width:700px){.rp-kpis{grid-template-columns:1fr 1fr}}`;
-function Kpis({items}:{items:{label:string;value:string|number;note:string;icon:string;tone:KpiTone}[]}){return <section className="rp-kpis">{items.map(x=><article className="rp-kpi" key={x.label}><span className={`rp-kpi-icon ${x.tone}`}><Icon name={x.icon} size={17}/></span><span className="rp-kpi-body"><span>{x.label}</span><strong>{x.value}</strong><small>{x.note}</small></span></article>)}</section>}
+function Kpis({items}:{items:{label:string;value:string|number;note:string;icon:string;tone:KpiTone}[]}){return <KpiRow items={items}/>}
 function statusBars(values:string[]){const m=new Map<string,number>();values.forEach(v=>m.set(v||"UNKNOWN",(m.get(v||"UNKNOWN")||0)+1));return Array.from(m.entries()).sort((a,b)=>b[1]-a[1]).map(([label,value],i)=>({label:humanStatus(label),value,tone:(i===0?"brand":i===1?"blue":i===2?"amber":"slate") as Tone}))}
 function months(rows:Row[]){const p=Array.from({length:12},(_,i)=>({label:`T${i+1}`,value:0}));rows.forEach(r=>{const d=new Date(r.created_at);if(!Number.isNaN(d.getTime()))p[d.getMonth()].value++});return p}
 

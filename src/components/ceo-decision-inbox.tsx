@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 // Chỉ liệt kê việc mà CHÍNH người đang xem có quyền quyết (đúng quyền API kiểm tra): CAPA chờ duyệt (capa.manage),
 // đề án chờ duyệt (projects.manage), đề xuất mua sắm cấp BGĐ (procurement.approve_bgd) / TGĐ (procurement.approve_tgd).
 // Nút Duyệt/Từ chối gọi đúng API workflow sẵn có — kiểm tra 4 mắt, trạng thái hợp lệ vẫn ở API.
-type InboxRow = { key: string; kind: string; code: string; title: string; department: string; since: string | null; href: string; actions: { label: string; url: string; method: "POST" | "PATCH"; body: Record<string, unknown>; tone: "primary" | "danger"; confirm: string }[] };
+type InboxRow = { blockedReason?: string; key: string; kind: string; code: string; title: string; department: string; since: string | null; href: string; actions: { label: string; url: string; method: "POST" | "PATCH"; body: Record<string, unknown>; tone: "primary" | "danger"; confirm: string }[] };
 
 const fmt = (d: string | null) => (d ? d.slice(0, 10).split("-").reverse().join("/") : "—");
 
@@ -32,7 +32,7 @@ export async function CeoDecisionInbox({ user }: { user: UserContext }) {
   for (const c of (capaRes.data ?? []) as any[]) {
     const r: any = rec.get(c.record_id); if (!r) continue;
     const self = r.created_by === user.id;
-    rows.push({ key: `capa-${c.record_id}`, kind: "CAPA", code: r.record_code, title: r.title, department: dep.get(c.lead_department_id || r.owner_department_id) || "—", since: c.updated_at, href: routeForRecord("CAPA", c.record_id),
+    rows.push({ blockedReason: self ? "Anh/chị là người lập — cần người khác duyệt" : undefined, key: `capa-${c.record_id}`, kind: "CAPA", code: r.record_code, title: r.title, department: dep.get(c.lead_department_id || r.owner_department_id) || "—", since: c.updated_at, href: routeForRecord("CAPA", c.record_id),
       actions: self ? [] : [{ label: "Duyệt", url: `/api/capa/${c.record_id}/workflow`, method: "POST", body: { action: "APPROVE" }, tone: "primary", confirm: `Phê duyệt CAPA ${r.record_code}?` }] });
   }
   for (const p of (projectRes.data ?? []) as any[]) {
@@ -43,7 +43,7 @@ export async function CeoDecisionInbox({ user }: { user: UserContext }) {
   for (const q of (procRes.data ?? []) as any[]) {
     const bgd = q.status === "SUBMITTED";
     const selfTgd = !bgd && q.bgd_decided_by === user.id;
-    rows.push({ key: `proc-${q.id}`, kind: bgd ? "Mua sắm · BGĐ" : "Mua sắm · TGĐ", code: "", title: q.title, department: dep.get(q.department_id) || "—", since: bgd ? q.submitted_at : q.bgd_decided_at, href: `/procurement?filter=${bgd ? "bgd" : "tgd"}`,
+    rows.push({ blockedReason: selfTgd ? "Anh/chị đã duyệt bước trước — cần thành viên BGĐ khác duyệt" : undefined, key: `proc-${q.id}`, kind: "Mua sắm · BGĐ", code: "", title: q.title, department: dep.get(q.department_id) || "—", since: bgd ? q.submitted_at : q.bgd_decided_at, href: `/procurement?filter=${bgd ? "bgd" : "tgd"}`,
       actions: selfTgd ? [] : [
         { label: "Duyệt", url: `/api/procurement/requests/${q.id}`, method: "PATCH", body: { action: bgd ? "BGD_APPROVE" : "TGD_APPROVE" }, tone: "primary", confirm: "Duyệt đề xuất này?" },
         { label: "Từ chối", url: `/api/procurement/requests/${q.id}`, method: "PATCH", body: { action: bgd ? "BGD_REJECT" : "TGD_REJECT" }, tone: "danger", confirm: "Từ chối đề xuất này?" },
@@ -60,7 +60,7 @@ export async function CeoDecisionInbox({ user }: { user: UserContext }) {
         <td>{r.code ? <span className="record-code-pill">{r.code}</span> : null} <Link className="record-title-link" href={r.href}>{r.title}</Link></td>
         <td>{r.department}</td>
         <td>{fmt(r.since)}</td>
-        <td><div className="row-next-action">{r.actions.map((a) => <InlineWorkflowButton key={a.label} url={a.url} method={a.method} body={a.body} label={a.label} confirmText={a.confirm} tone={a.tone} note />)}{r.actions.length ? null : <small className="muted">Anh/chị là người lập — cần người khác duyệt</small>}<Link className="button small tertiary" href={r.href}>Xem</Link></div></td>
+        <td><div className="row-next-action">{r.actions.map((a) => <InlineWorkflowButton key={a.label} url={a.url} method={a.method} body={a.body} label={a.label} confirmText={a.confirm} tone={a.tone} note />)}{r.blockedReason ? <small className="muted">{r.blockedReason}</small> : null}<Link className="button small tertiary" href={r.href}>Xem</Link></div></td>
       </tr>)}</tbody>
     </table></div> : <div className="ceo-inbox-empty">Không có việc nào đang chờ anh/chị phê duyệt.</div>}
   </section>;
