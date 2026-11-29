@@ -1,3 +1,4 @@
+import { AutoSubmitForm } from "@/components/auto-submit-form";
 import { PersonalTaskProgressTitle } from "@/components/personal-task-progress-title";
 import { UnifiedPersonalTaskActions } from "@/components/unified-personal-task-actions";
 import Link from "next/link";
@@ -373,14 +374,14 @@ export default async function TasksPage({searchParams}:{searchParams:Promise<{ta
       <Link href={viewHref("kanban")} className={`kb-toggle-btn ${view==="kanban"?"active":""}`} aria-current={view==="kanban"?"true":undefined}>Kanban theo hạn</Link>
       <Link href={viewHref("matrix")} className={`kb-toggle-btn ${view==="matrix"?"active":""}`} aria-current={view==="matrix"?"true":undefined}>Ma trận Eisenhower</Link>
      </div>
-     <form method="get" className="work-search-row">
+     <AutoSubmitForm className="work-search-row">
       <input type="hidden" name="tab" value={tab}/>
       {view!=="list"?<input type="hidden" name="view" value={view}/>:null}
       {weekStart?<input type="hidden" name="week" value={weekStart}/>:null}{monthKey?<input type="hidden" name="month" value={monthKey}/>:null}
       <div className="search-box"><Icon name="search" size={16}/><input name="q" defaultValue={searchQuery} placeholder="Tìm theo tên công việc / hồ sơ..."/></div>
-      <button type="submit" className="button secondary small">Tìm kiếm</button>
+      
       <MyWorkExportButton rows={exportRows} caption={exportCaption} todayKey={today} weekStart={weekStart}/>
-     </form>
+     </AutoSubmitForm>
      <details className="mw-week" open={!!pStart}>
       <summary>{periodLabel?`Đang lọc ${periodLabel}`:"Lọc / báo cáo theo tuần hoặc tháng"}</summary>
      <div className="week-filter-row">

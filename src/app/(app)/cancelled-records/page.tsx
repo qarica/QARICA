@@ -1,3 +1,4 @@
+import { AutoSubmitForm } from "@/components/auto-submit-form";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
@@ -126,11 +127,11 @@ export default async function CancelledRecordsPage({ searchParams }: { searchPar
     {firstError ? <div className="alert error">Một phần dữ liệu tra cứu chưa tải được: {firstError.message}</div> : null}
 
     <section className="panel">
-      <form className="cancelled-toolbar" method="get">
+      <AutoSubmitForm className="cancelled-toolbar">
         <input name="q" defaultValue={query.q || ""} placeholder="Tìm mã, tiêu đề, đơn vị, người phụ trách, lý do hủy..." />
         <select name="type" defaultValue={type}><option value="">Tất cả loại hồ sơ</option>{Object.entries(visibleTypeLabels).map(([key, label]) => <option value={key} key={key}>{label}</option>)}</select>
-        <button className="button secondary" type="submit">Lọc / Tìm</button>
-      </form>
+        
+      </AutoSubmitForm>
       <div className="table-wrap"><table><thead><tr><th>Mã</th><th>Hồ sơ / tác vụ</th><th>Loại</th><th>Đơn vị / người phụ trách</th><th>Lý do hủy</th><th>Cập nhật</th><th></th></tr></thead><tbody>
         {rows.map((row) => <tr key={row.id}>
           <td data-label="Mã"><strong>{row.record_code}</strong></td>

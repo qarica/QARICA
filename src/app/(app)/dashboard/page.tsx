@@ -5,6 +5,7 @@ import { TQM_CHART_CSS, TqmDonut, TqmGantt, TqmHorizontalBars, TqmTrend } from "
 import { TqmSmartCommandCenter } from "@/components/tqm-smart-command-center";
 import { TqmInterventionLoop } from "@/components/tqm-intervention-loop";
 import { TqmPriorityBoard, type PriorityItem } from "@/components/tqm-priority-board";
+import { CeoDecisionInbox } from "@/components/ceo-decision-inbox";
 import { redirect } from "next/navigation";
 import { hasPermission, requireUserContext } from "@/lib/auth";
 import { visibleNavGroups } from "@/lib/navigation";
@@ -352,6 +353,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
 
     {firstError ? <div className="alert error">Một phần dữ liệu chưa tải được: {firstError.message}</div> : null}
+
+    <CeoDecisionInbox user={user} />
 
 
     <section className="kpis">

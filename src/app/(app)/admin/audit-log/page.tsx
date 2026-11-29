@@ -1,3 +1,4 @@
+import { AutoSubmitForm } from "@/components/auto-submit-form";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { requirePermission, requireUserContext } from "@/lib/auth";
@@ -73,7 +74,7 @@ export default async function AdminAuditLogPage({ searchParams }: { searchParams
     <PageHeader eyebrow="QUẢN TRỊ" title="Nhật ký hệ thống" description="Chỉ đọc audit_logs đã được các nghiệp vụ hiện có ghi lại; không tạo hoặc chỉnh sửa bản ghi audit ở đây." icon="file-text" />
     {error ? <div className="alert error">Không tải được nhật ký: {error.message}</div> : null}
     <section className="panel">
-      <form className="toolbar" method="get"><div className="search-box"><input name="q" defaultValue={qRaw} placeholder="Tìm theo người thực hiện, hành động, hồ sơ liên quan, lý do..." /></div><button className="button secondary" type="submit">Tìm</button>{qRaw ? <Link className="button tertiary" href="/admin/audit-log">Xóa lọc</Link> : null}</form>
+      <AutoSubmitForm className="toolbar"><div className="search-box"><input name="q" defaultValue={qRaw} placeholder="Tìm theo người thực hiện, hành động, hồ sơ liên quan, lý do..." /></div>{qRaw ? <Link className="button tertiary" href="/admin/audit-log">Xóa lọc</Link> : null}</AutoSubmitForm>
       <div className="table-wrap">
         <table>
           <thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Hành động</th><th>Liên quan</th><th>Lý do</th></tr></thead>
