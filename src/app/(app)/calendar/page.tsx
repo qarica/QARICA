@@ -532,7 +532,7 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
 
     <PageHeader
       eyebrow={`KẾ HOẠCH & ĐIỀU HÀNH · CHU KỲ ${workYear}`}
-      title="Lịch công tác QLCL"
+      title="Lịch công tác"
       description="Một lịch chung lấy trực tiếp từ dữ liệu vận hành: hạn Action, kế hoạch, báo cáo, giám sát, tiếp đoàn và công việc định kỳ. Không hiển thị mốc tĩnh ngoài dữ liệu đã cấu hình trên hệ thống."
       icon="calendar-days"
       actions={<div className="calendar-sub-links"><Link className="button secondary" href="/calendar/recurring">Công việc định kỳ</Link><Link className="button secondary" href="/calendar/blueprint">Bộ lịch nền & nguồn</Link><Link className="button secondary" href="/calendar/gantt">Gantt tiến độ</Link></div>}

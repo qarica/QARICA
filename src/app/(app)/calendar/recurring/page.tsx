@@ -95,7 +95,7 @@ export default async function RecurringWorkPage() {
       title="Công việc định kỳ"
       description="Định nghĩa một lần lịch lặp ngày/tuần/tháng/quý/năm. REMINDER chỉ tạo mốc nhắc việc trên lịch; ACTION/MONITORING/REPORT mới sinh hồ sơ nghiệp vụ tương ứng."
       icon="calendar-days"
-      actions={<Link className="button secondary" href="/calendar">← Lịch công tác QLCL</Link>}
+      actions={<Link className="button secondary" href="/calendar">← Lịch công tác</Link>}
     />
     <NavGroupBar group="operations" active="/calendar" ariaLabel="Luồng việc Điều hành chất lượng" emptyText="Không có nghĩa vụ báo cáo hay Action kế hoạch nào quá hạn." />
 
