@@ -70,3 +70,12 @@ describe("Sidebar = nhóm, tab ngang = trang trong nhóm", () => {
     for (const sub of ["recurring", "blueprint", "gantt"]) expect(read(`src/app/(app)/calendar/${sub}/page.tsx`)).toContain('<NavGroupBar group="operations" active="/calendar"');
   });
 });
+
+describe("Quyền đọc mục tiêu/mốc đề án", () => {
+  it("migration cấp SELECT (chỉ đọc) cho authenticated trên project_objectives và project_milestones", () => {
+    const sql = read("supabase/migrations/20261203000001_project_objectives_milestones_read_grant_v1.sql");
+    expect(sql).toContain("grant select on public.project_objectives to authenticated;");
+    expect(sql).toContain("grant select on public.project_milestones to authenticated;");
+    expect(sql).not.toMatch(/grant (insert|update|delete|all)/i);
+  });
+});
