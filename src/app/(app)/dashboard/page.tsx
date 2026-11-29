@@ -278,10 +278,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const capaPendingApproval = capas.filter((x: any) => String(x.workflow_status) === "PENDING_APPROVAL").length;
   const projectPendingApproval = legacyProjects.filter((x: any) => String(x.workflow_status) === "PENDING_APPROVAL").length;
   const priorityExtra: PriorityItem[] = [
-    ...(hasPermission(user, "capa.manage") ? [{ label: "CAPA chờ phê duyệt", value: capaPendingApproval, href: "/capa", tone: "risk" as const, statusText: "Chờ duyệt", action: "Phê duyệt CAPA" }] : []),
-    ...(hasPermission(user, "projects.manage") ? [{ label: "Đề án chờ phê duyệt", value: projectPendingApproval, href: "/improvement/projects", tone: "risk" as const, statusText: "Chờ duyệt", action: "Phê duyệt đề án" }] : []),
-    { label: "Văn bản quá hạn rà soát", value: docReviewOverdue, href: "/document-publications", tone: "watch", statusText: "Cần theo dõi", action: "Rà soát văn bản" },
-    { label: "Audit sắp đến hạn (7 ngày)", value: auditNearDue.length, href: "/audits", tone: "watch", statusText: "Cần theo dõi", action: "Chuẩn bị đóng audit" },
+    ...(hasPermission(user, "capa.manage") ? [{ label: "CAPA chờ phê duyệt", value: capaPendingApproval, href: "/dashboard#viec-cho-quyet-dinh", tone: "risk" as const, statusText: "Chờ duyệt", action: "Phê duyệt CAPA" }] : []),
+    ...(hasPermission(user, "projects.manage") ? [{ label: "Đề án chờ phê duyệt", value: projectPendingApproval, href: "/dashboard#viec-cho-quyet-dinh", tone: "risk" as const, statusText: "Chờ duyệt", action: "Phê duyệt đề án" }] : []),
+    { label: "Văn bản quá hạn rà soát", value: docReviewOverdue, href: "/document-publications?filter=review_overdue", tone: "watch", statusText: "Cần theo dõi", action: "Rà soát văn bản" },
+    { label: "Audit sắp đến hạn (7 ngày)", value: auditNearDue.length, href: "/audits?attention=soon", tone: "watch", statusText: "Cần theo dõi", action: "Chuẩn bị đóng audit" },
   ];
 
   const firstError = [recordsRes, docPublicationsRes, incidentsAllRes, capasRes, risksRes, auditsRes, indicatorsRes, domainLinksRes, domainsRes, programProgressRes, departmentsRes, monitoringRes].find((x: any) => x.error)?.error;
