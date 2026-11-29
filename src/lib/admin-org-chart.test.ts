@@ -19,7 +19,7 @@ describe("Sơ đồ tổ chức (giai đoạn 1) — /admin/org-chart", () => {
 
   it("tải departments/profiles/medical_equipment qua supabase (client RLS theo tổ chức), không dùng admin client bỏ qua RLS, departments có đủ field tầng/phòng/diện tích", () => {
     const page = read("src/app/(app)/admin/org-chart/page.tsx");
-    expect(page).toContain('supabase.from("departments").select("id,code,name,short_name,department_type,parent_department_id,is_active,floor_order,floor_label,room_label,area_sqm,bed_count,org_origin,org_summary")');
+    expect(page).toContain('supabase.from("departments").select("id,code,name,short_name,department_type,parent_department_id,is_active,floor_order,floor_label,room_label,area_sqm,bed_count,org_origin,org_summary,establishment_decision_no,establishment_decision_date,establishment_issuer,establishment_note")');
     expect(page).toContain('supabase.from("profiles").select("user_id,full_name,email,job_title,primary_department_id,is_active").eq("is_active", true)');
     expect(page).toContain('supabase.from("medical_equipment").select("id,equipment_name,model_code,status,department_id")');
     expect(page).not.toContain("createAdminClient");
