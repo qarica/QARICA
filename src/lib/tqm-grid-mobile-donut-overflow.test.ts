@@ -33,3 +33,13 @@ describe("Mobile — .tqm-grid (5s-tong-hop's hard-coded inline-style grid) coll
     expect(css).toContain(".workspace-app .legacy-grid3 > *,\n  .workspace-app .tqm-grid > *,");
   });
 });
+
+// Báo cáo tiếp (ảnh điện thoại, 2026-11-29 "Vỡ giao diện"): tiêu đề khối ở Tổng hợp 5S to bất thường và dính mép vì
+// .tqm-head chỉ có CSS trong phạm vi .monitoring-workspace — giờ là CSS dùng chung.
+describe("Tiêu đề khối .tqm-head có CSS dùng chung", () => {
+  it("module-modern.css định nghĩa .panel>.tqm-head (padding + cỡ chữ h2)", () => {
+    const css = readFileSync("src/app/module-modern.css", "utf8");
+    expect(css).toContain(".panel>.tqm-head{padding:17px 18px 6px}");
+    expect(css).toContain(".panel>.tqm-head h2{margin:0;font-size:15px");
+  });
+});
