@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/icon";
+import { formatEstablishment } from "@/lib/department-establishment";
 
 type Department = {
   id: string;
@@ -18,6 +19,10 @@ type Department = {
   bed_count: number | null;
   org_origin: string | null;
   org_summary: string | null;
+  establishment_decision_no?: string | null;
+  establishment_decision_date?: string | null;
+  establishment_issuer?: string | null;
+  establishment_note?: string | null;
 };
 type Person = { user_id: string; full_name: string | null; email: string | null; job_title: string | null; primary_department_id: string | null; is_active: boolean };
 type Equipment = { id: string; equipment_name: string; model_code: string | null; status: "IN_USE" | "MAINTENANCE" | "INACTIVE"; department_id: string | null };
@@ -252,6 +257,8 @@ export function AdminOrgChartClient({ departments, people, equipment }: { depart
         .org-chart-detail-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: #64748b; margin-top: 4px; }
         .org-chart-section { margin-top: 16px; }
         .org-chart-section h3 { font-size: 13px; margin: 0 0 8px; display: flex; align-items: center; gap: 6px; }
+        .org-chart-decision { display: grid; gap: 4px; font-size: 13px; }
+        .org-floor-box .org-floor-box-decision { color: #1e40af; }
         .org-chart-person-row, .org-chart-asset-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid #eef2f7; border-radius: 10px; margin-bottom: 6px; font-size: 13px; }
         .org-floor-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; background: none; border: none; cursor: pointer; padding: 16px; text-align: left; }
         .org-floor-head h2 { margin: 0; font-size: 15px; }
@@ -337,6 +344,7 @@ export function AdminOrgChartClient({ departments, people, equipment }: { depart
                                   {placeDetails ? <small>{placeDetails}</small> : null}
                                   {orgDetails ? <small>{orgDetails}</small> : null}
                                   {d.org_summary ? <small>{d.org_summary}</small> : null}
+                                  {formatEstablishment(d) ? <small className="org-floor-box-decision">{formatEstablishment(d)}</small> : null}
                                   {parent && !parentInGroup ? <small className="org-floor-box-parent-hint">— thuộc {parent.name}{parentGroupLabel ? `, ${parentGroupLabel}` : ""}</small> : null}
                                 </>
                               ) : null}
@@ -382,6 +390,18 @@ export function AdminOrgChartClient({ departments, people, equipment }: { depart
                   <span className={`status-badge ${selected.is_active ? "success" : "muted"}`}>{selected.is_active ? "Đang hoạt động" : "Ngưng hoạt động"}</span>
                 </div>
               </div>
+            </div>
+
+            <div className="org-chart-section">
+              <h3><Icon name="file-text" size={15} /> Quyết định thành lập</h3>
+              {selected.establishment_decision_no || selected.establishment_decision_date || selected.establishment_note ? (
+                <div className="org-chart-decision">
+                  <div><span className="muted">Số:</span> {selected.establishment_decision_no || "—"}</div>
+                  <div><span className="muted">Ngày ký:</span> {selected.establishment_decision_date ? selected.establishment_decision_date.slice(0, 10).split("-").reverse().join("/") : "—"}</div>
+                  <div><span className="muted">Cơ quan ban hành:</span> {selected.establishment_issuer || "—"}</div>
+                  {selected.establishment_note ? <div><span className="muted">Ghi chú:</span> {selected.establishment_note}</div> : null}
+                </div>
+              ) : <div className="empty-state">Chưa nhập quyết định thành lập. Vào trang Khoa/Phòng → Sửa để bổ sung.</div>}
             </div>
 
             <div className="org-chart-section">

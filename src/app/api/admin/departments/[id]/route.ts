@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireApiPermission } from "@/lib/api-auth";
+import { parseEstablishment } from "@/lib/department-establishment";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const ORG_ORIGINS = new Set(["ESTABLISHED_2013", "NEW_2018", "PLAN_ONLY_2019"]);
@@ -24,6 +25,8 @@ export async function PATCH(request:Request,context:{params:Promise<{id:string}>
   if(staffCount!==null&&(!Number.isInteger(staffCount)||staffCount<0))return NextResponse.json({error:"Số nhân viên không hợp lệ."},{status:400});
   const orgOrigin=body.org_origin?String(body.org_origin):null;
   if(orgOrigin!==null&&!ORG_ORIGINS.has(orgOrigin))return NextResponse.json({error:"Nguồn gốc đơn vị không hợp lệ."},{status:400});
+  const establishment=parseEstablishment(body);
+  if("error" in establishment)return NextResponse.json({error:establishment.error},{status:400});
 
   const admin=createAdminClient();
   const {data:caller,error:callerError}=await admin
@@ -37,7 +40,7 @@ export async function PATCH(request:Request,context:{params:Promise<{id:string}>
 
   const {data:department,error:departmentError}=await admin
     .from("departments")
-    .select("id,organization_id,code,name,short_name,department_type,parent_department_id,is_active")
+    .select("id,organization_id,code,name,short_name,department_type,parent_department_id,is_active,establishment_decision_no,establishment_decision_date,establishment_issuer,establishment_note")
     .eq("id",id)
     .eq("organization_id",caller.organization_id)
     .maybeSingle();
@@ -91,6 +94,7 @@ export async function PATCH(request:Request,context:{params:Promise<{id:string}>
       staff_count:staffCount,
       org_origin:orgOrigin,
       org_summary:body.org_summary?String(body.org_summary).trim()||null:null,
+      ...establishment.value,
       updated_at:new Date().toISOString(),
     })
     .eq("id",id)
@@ -106,8 +110,8 @@ export async function PATCH(request:Request,context:{params:Promise<{id:string}>
     table_name:"departments",
     row_id:id,
     action_type:department.is_active&&!nextIsActiveRequested?"DEPARTMENT_DEACTIVATE":"DEPARTMENT_UPDATE",
-    old_value:{code:department.code,name:department.name,short_name:department.short_name,department_type:department.department_type,parent_department_id:department.parent_department_id,is_active:department.is_active},
-    new_value:{code,name,short_name:body.short_name||null,department_type:body.department_type||null,parent_department_id:parentDepartmentId,is_active:nextIsActiveRequested},
+    old_value:{code:department.code,name:department.name,short_name:department.short_name,department_type:department.department_type,parent_department_id:department.parent_department_id,is_active:department.is_active,establishment_decision_no:department.establishment_decision_no,establishment_decision_date:department.establishment_decision_date,establishment_issuer:department.establishment_issuer,establishment_note:department.establishment_note},
+    new_value:{code,name,short_name:body.short_name||null,department_type:body.department_type||null,parent_department_id:parentDepartmentId,is_active:nextIsActiveRequested,...establishment.value},
     reason:"Cập nhật khoa/phòng.",
     request_meta:{source:"qlcl-ui"},
   });
