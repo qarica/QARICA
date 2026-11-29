@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { AssessmentWorkflowClient } from "@/components/assessment-workflow-client";
 import { AssessmentCriteriaClient } from "@/components/assessment-criteria-client";
 import { AuditWorkflowClient } from "@/components/audit-workflow-client";
@@ -148,7 +149,7 @@ export async function DomainWorkflowPanel({ recordId, recordType }: { recordId: 
       departments={(departments ?? []).map((x: any) => ({ id: x.id, label: x.short_name || x.name }))}
       profiles={(profiles ?? []).map((x: any) => ({ id: x.user_id, label: x.full_name || x.email || x.user_id, departmentId: x.primary_department_id || x.department_id || "" }))}
       scopeRows={(scopeRows ?? []).map((x: any) => ({ id: x.id, department: departmentMap.get(x.department_id) || "", process: x.process_name || "", area: x.area_name || "", description: x.scope_description || "" }))}
-      sessionRows={(sessionRows ?? []).map((x: any) => ({ id: x.id, start: x.scheduled_start ? new Date(x.scheduled_start).toLocaleString("vi-VN") : "", end: x.scheduled_end ? new Date(x.scheduled_end).toLocaleString("vi-VN") : "", department: departmentMap.get(x.department_id) || "", location: x.location || "", status: x.session_status || "PLANNED" }))}
+      sessionRows={(sessionRows ?? []).map((x: any) => ({ id: x.id, start: x.scheduled_start ? formatDateTime(x.scheduled_start) : "", end: x.scheduled_end ? formatDateTime(x.scheduled_end) : "", department: departmentMap.get(x.department_id) || "", location: x.location || "", status: x.session_status || "PLANNED" }))}
       findingRows={(findings ?? []).map((x: any) => {
         const rec: any = recordMap.get(x.record_id);
         const trace: any = traceMap.get(x.record_id);

@@ -46,7 +46,7 @@ export async function CorrectiveWorkspaceBar({ active, year }: { active: Correct
     { key: "findings", label: "Phát hiện", href: "/findings", count: findingOpen },
     { key: "capa", label: "CAPA đang xử lý", href: "/capa", count: capaActive.length },
     { key: "review", label: "Đánh giá hiệu lực", href: "/capa?tab=review", count: capaReviewDue },
-    { key: "closed", label: "Đã đóng", href: "/capa?tab=closed", count: capaClosed },
+    { key: "closed", label: "CAPA đã đóng", href: "/capa?tab=closed", count: capaClosed },
     { key: "analytics", label: "Phân tích", href: "/capa?tab=analytics", count: null },
   ];
 

@@ -44,9 +44,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (!canEditQualityRecord(recordType, row.workflow_status)) return NextResponse.json({ error: "Finding đã qua giai đoạn được phép sửa nội dung nền." }, { status: 409 });
     const description = cleanRequiredText(body.description);
     if (!description) return NextResponse.json({ error: "Mô tả phát hiện là bắt buộc." }, { status: 400 });
+    const severityText = cleanOptionalText(body.severity);
+    if (severityText && !["MINOR", "MAJOR", "CRITICAL"].includes(String(severityText).toUpperCase())) return NextResponse.json({ error: "Mức độ Finding phải là Nhẹ, Nghiêm trọng hoặc Tới hạn." }, { status: 400 });
     patch = {
       finding_type: cleanOptionalText(body.finding_type),
-      severity: cleanOptionalText(body.severity),
+      severity: severityText ? String(severityText).toUpperCase() : null,
       identified_at: cleanOptionalText(body.identified_at),
       due_date: cleanOptionalText(body.due_date),
       description,

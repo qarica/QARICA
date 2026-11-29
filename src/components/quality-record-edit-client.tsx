@@ -59,7 +59,7 @@ export function QualityRecordEditClient({ recordId, recordType, workflowStatus, 
         <label className="wide">Tên hồ sơ *<input value={String(values.title || "")} onChange={e => set("title", e.target.value)} required /></label>
         {recordType === "FINDING" ? <>
           <label>Nguồn / loại phát hiện<input value={String(values.finding_type || "")} onChange={e => set("finding_type", e.target.value)} /></label>
-          <label>Mức độ<input value={String(values.severity || "")} onChange={e => set("severity", e.target.value)} /></label>
+          <label>Mức độ<select value={String(values.severity || "")} onChange={e => set("severity", e.target.value)}><option value="">— Chọn —</option><option value="MINOR">Nhẹ</option><option value="MAJOR">Nghiêm trọng</option><option value="CRITICAL">Tới hạn</option></select></label>
           <label>Thời điểm phát hiện<input type="datetime-local" value={String(values.identified_at || "")} onChange={e => set("identified_at", e.target.value)} /></label>
           <label>Hạn khắc phục<VnDateInput value={String(values.due_date || "")} onChange={e => set("due_date", e.target.value)} /></label>
           <label className="wide">Mô tả phát hiện *<textarea rows={4} value={String(values.description || "")} onChange={e => set("description", e.target.value)} required /></label>
