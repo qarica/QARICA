@@ -28,9 +28,11 @@ export const STOCKTAKE_GUIDE = {
 export const LEDGER_GUIDE = {
   title: "Sổ kho và báo cáo dùng để làm gì",
   steps: [
-    <><b>Phiếu:</b> nhật ký mọi phiếu nhập, xuất, hủy, điều chỉnh theo ngày. Dùng để tra cứu và đối chiếu chứng từ. Chọn khoảng ngày rồi bấm “Xuất Excel” để lấy đủ.</>,
+    <><b>Phiếu:</b> mọi phiếu nhập, xuất, hủy, điều chỉnh theo KỲ. Chọn kỳ đang mở hoặc bất kỳ kỳ đã chốt để tra cứu, đối chiếu chứng từ; “Xuất Excel” lấy đủ phiếu của kỳ đang chọn.</>,
     <><b>Thẻ kho vật tư:</b> chọn 1 vật tư để xem toàn bộ nhập, xuất và tồn lũy kế của riêng vật tư đó.</>,
-    <><b>Nhập–Xuất–Tồn theo kỳ:</b> chọn khoảng ngày, bấm “Xem báo cáo” để có tồn đầu kỳ, tổng nhập, xuất, hủy, điều chỉnh và tồn cuối kỳ của từng vật tư. Dùng khi nộp số liệu hoặc thanh tra.</>,
+    <><b>Nhập–Xuất–Tồn theo kỳ:</b> chọn kỳ (hoặc khoảng ngày) để có tồn đầu kỳ, tổng nhập, xuất, hủy, điều chỉnh và tồn cuối kỳ của từng vật tư. Dùng khi nộp số liệu hoặc thanh tra.</>,
+    <><b>Kỳ đã chốt:</b> danh sách các kỳ đã chốt; từ đây mở lại sổ phiếu, báo cáo Nhập–Xuất–Tồn hay tải Excel của từng kỳ, và xem lịch sử mở lại kỳ.</>,
+    <><b>Nhật ký sổ:</b> mọi sự kiện làm đổi sổ (nhập, xuất, kiểm kê, chốt kỳ, mở lại kỳ, nhập Excel, chuẩn hóa dữ liệu) kèm người thực hiện và thời điểm. Chỉ đọc.</>,
   ],
   note: "Sổ không sửa hoặc xóa được. Nếu có sai sót, vào tab “Kiểm kê & chốt kỳ” → mục “Điều chỉnh tồn” để ghi một dòng điều chỉnh mới.",
 };

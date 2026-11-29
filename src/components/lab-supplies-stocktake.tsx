@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/icon";
+import { addDaysIso } from "../lib/lab-supplies-period";
 import { STOCKTAKE_LARGE_DIFF_NOTE_MIN, STOCKTAKE_LARGE_DIFF_PCT, formatQuantity, isLargeStocktakeDiff, fmtDate } from "../lib/lab-supplies";
 import { LabAdjust } from "./lab-supplies-adjust";
 import { LabDateInput } from "./lab-supplies-date-input";
@@ -16,6 +17,8 @@ export function LabStocktake({ lots, itemById, today, lastClosing, canManage, on
   const [busy, setBusy] = useState(false);
   const [closeDate, setCloseDate] = useState(today);
   const [closeNote, setCloseNote] = useState("");
+  // Kỳ chốt ĐẦU TIÊN cần biết ngày bắt đầu kỳ; các kỳ sau tự nối liền sau kỳ trước.
+  const [closeStart, setCloseStart] = useState("");
 
   const rows = useMemo(
     () => lots.map((lot) => ({ lot, item: itemById.get(lot.item_id) })).filter((r): r is { lot: Lot; item: Item } => !!r.item).sort((a, b) => a.item.code.localeCompare(b.item.code) || (a.lot.expiry_date || "9999").localeCompare(b.lot.expiry_date || "9999")),
@@ -65,9 +68,10 @@ export function LabStocktake({ lots, itemById, today, lastClosing, canManage, on
     if (!window.confirm(`Chốt kỳ đến hết ngày ${fmtDate(closeDate)}? Sau khi chốt sẽ không ghi thêm phiếu có ngày ≤ ${fmtDate(closeDate)}. Chốt nhầm thì dùng “Mở lại kỳ” (ghi lý do, có lưu vết).`)) return;
     setBusy(true);
     try {
-      await callApi("/api/lab-supplies/closings", "POST", { period_end: closeDate, note: closeNote });
+      await callApi("/api/lab-supplies/closings", "POST", { period_end: closeDate, note: closeNote, period_start: lastClosing ? undefined : closeStart || undefined });
       setCloseNote("");
-      onDone(`Đã chốt kỳ đến ${fmtDate(closeDate)}.`);
+      setCloseStart("");
+      onDone(`Đã chốt kỳ ${lastClosing ? `${fmtDate(addDaysIso(lastClosing.period_end, 1))} → ` : closeStart ? `${fmtDate(closeStart)} → ` : "đến "}${fmtDate(closeDate)}. Xem lại sổ kỳ này ở “Sổ kho & báo cáo” → “Kỳ đã chốt”.`);
     } catch (err) {
       onError(err instanceof Error ? err.message : "Không chốt được kỳ.");
     } finally {
@@ -116,8 +120,9 @@ export function LabStocktake({ lots, itemById, today, lastClosing, canManage, on
 
       {canManage ? (
         <section className="panel">
-          <div className="panel-title"><div><h2>3. Chốt kỳ</h2><p>{lastClosing ? `Kỳ chốt gần nhất: đến hết ngày ${fmtDate(lastClosing.period_end)}.` : "Chưa chốt kỳ nào."} Chốt xong không ghi thêm phiếu có ngày trong kỳ. Chốt nhầm thì bấm “Mở lại kỳ” (chỉ kỳ gần nhất, ghi lý do, có lưu vết).</p></div></div>
+          <div className="panel-title"><div><h2>3. Chốt kỳ</h2><p>{lastClosing ? `Kỳ chốt gần nhất: ${lastClosing.period_start ? `${fmtDate(lastClosing.period_start)} → ` : "đến "}${fmtDate(lastClosing.period_end)}. Kỳ tiếp theo bắt đầu ngày ${fmtDate(addDaysIso(lastClosing.period_end, 1))}.` : "Chưa chốt kỳ nào."} Chốt xong không ghi thêm phiếu có ngày trong kỳ. Chốt nhầm thì bấm “Mở lại kỳ” (chỉ kỳ gần nhất, ghi lý do, có lưu vết).</p></div></div>
           <div className="ls-bar ls-bar-end">
+            {!lastClosing ? <label>Kỳ bắt đầu từ ngày<LabDateInput label="Kỳ bắt đầu từ ngày" value={closeStart} max={closeDate} onChange={setCloseStart} /></label> : null}
             <label>Chốt đến hết ngày<LabDateInput label="Chốt đến hết ngày" value={closeDate} max={today} min={lastClosing ? lastClosing.period_end : undefined} onChange={setCloseDate} /></label>
             <input className="ls-grow" value={closeNote} onChange={(e) => setCloseNote(e.target.value)} placeholder="Ghi chú (VD: Chốt tháng 11/2026)" aria-label="Ghi chú chốt kỳ" />
             <button className="button secondary" onClick={closePeriod} disabled={busy}>Chốt kỳ</button>

@@ -25,7 +25,7 @@ export async function LabSuppliesKindPage({ kind }: { kind: SupplyKind }) {
       .order("movement_date", { ascending: false })
       .order("created_at", { ascending: false })
       .limit(1000),
-    supabase.from("lab_supply_period_closings").select("id,period_end,note,created_at").eq("organization_id", user.organizationId).order("period_end", { ascending: false }).limit(1),
+    supabase.from("lab_supply_period_closings").select("id,period_start,period_end,note,created_at").eq("organization_id", user.organizationId).order("period_end", { ascending: false }).limit(1),
   ]);
 
   const items = (itemsRes.data ?? []) as any[];
