@@ -9,7 +9,12 @@ import {
   todayInVietnam,
   type MovementType,
 } from "@/lib/lab-supplies";
+import { categoryInKind, parseSupplyKind } from "@/lib/lab-supplies";
 import { MOVEMENT_SELECT, clean, cleanOrNull, labSuppliesContext, writeAudit } from "@/lib/lab-supplies-api";
+import { fetchAllPages } from "@/lib/lab-supplies-paging";
+
+// Sổ phiếu theo khoảng ngày, có phân trang phía máy chủ (không còn giới hạn "300 phiếu gần nhất" làm mất phiếu của kỳ cũ).
+const LEDGER_SELECT = MOVEMENT_SELECT.replace("item:lab_supply_items(code,name,unit)", "item:lab_supply_items(code,name,unit,category)");
 
 const MOVEMENT_TYPES = new Set<string>(["RECEIPT", "ISSUE", "DISPOSAL", "ADJUST"]);
 // STOCKTAKE chỉ sinh ra từ phiếu kiểm kê (/api/lab-supplies/stocktakes), không nhập tay ở đây.
@@ -19,6 +24,7 @@ export async function GET(request: Request) {
   const ctx = await labSuppliesContext("lab_supplies.view");
   if (!ctx.ok) return ctx.response;
   const params = new URL(request.url).searchParams;
+  if (params.get("page") !== null) return pagedLedger(ctx, params);
   const limit = Math.min(Math.max(Number(params.get("limit")) || 200, 1), 500);
 
   let query = ctx.admin
@@ -40,6 +46,47 @@ export async function GET(request: Request) {
   const { data, error } = await query;
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   return NextResponse.json({ ok: true, movements: data ?? [] });
+}
+
+async function pagedLedger(ctx: Extract<Awaited<ReturnType<typeof labSuppliesContext>>, { ok: true }>, params: URLSearchParams) {
+  const kind = parseSupplyKind(params.get("kind"));
+  const page = Math.max(1, Math.floor(Number(params.get("page"))) || 1);
+  const pageSize = Math.min(Math.max(Math.floor(Number(params.get("page_size"))) || 50, 10), 200);
+  const q = (params.get("q") || "").trim().toLowerCase();
+  const type = params.get("type");
+  const from = params.get("from");
+  const to = params.get("to");
+  const build = () => {
+    let query = ctx.admin
+      .from("lab_supply_movements")
+      .select(LEDGER_SELECT)
+      .eq("organization_id", ctx.organizationId)
+      .order("movement_date", { ascending: false })
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false });
+    if (type && MOVEMENT_TYPES.has(type)) query = query.eq("movement_type", type);
+    if (isIsoDate(from)) query = query.gte("movement_date", from);
+    if (isIsoDate(to)) query = query.lte("movement_date", to);
+    return query;
+  };
+  const all = await fetchAllPages<any>((a, b) => build().range(a, b));
+  if (all.error) return NextResponse.json({ error: all.error.message }, { status: 400 });
+  const rows = all.data.filter((m) => {
+    if (kind && !categoryInKind(m.item?.category ?? "", kind)) return false;
+    if (!q) return true;
+    return [m.item?.code, m.item?.name, m.lot?.lot_number, m.reference_no, m.counterparty, m.note].some((v) => String(v ?? "").toLowerCase().includes(q));
+  });
+  const slice = rows.slice((page - 1) * pageSize, page * pageSize);
+  const actorIds = Array.from(new Set(slice.map((m) => m.created_by).filter(Boolean)));
+  const profiles = actorIds.length ? await ctx.admin.from("profiles").select("user_id,full_name,email").in("user_id", actorIds) : { data: [] as any[] };
+  const actorName = new Map<string, string>(((profiles.data ?? []) as any[]).map((p) => [p.user_id, p.full_name || p.email || ""]));
+  return NextResponse.json({
+    ok: true,
+    total: rows.length,
+    page,
+    page_size: pageSize,
+    movements: slice.map((m) => ({ ...m, actor_name: actorName.get(m.created_by) || "" })),
+  });
 }
 
 export async function POST(request: Request) {

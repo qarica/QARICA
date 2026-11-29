@@ -124,7 +124,7 @@ export function LabSuppliesClient({ supplyKind, items, lots, movements, lastClos
       {keep("receipt") && canManage ? <div style={hiddenStyle("receipt")}><LabVoucher kind="RECEIPT" items={items} lots={lots} movements={movements} today={today} incoming={incoming} onConsumed={clearIncoming} onDone={done} /></div> : null}
       {keep("issue") && canManage ? <div style={hiddenStyle("issue")}><LabVoucher kind="ISSUE" items={items} lots={lots} movements={movements} today={today} incoming={incoming} onConsumed={clearIncoming} onDone={done} /></div> : null}
       {keep("stocktake") && canManage ? <div style={hiddenStyle("stocktake")}><LabStocktake lots={lots} itemById={itemById} today={today} lastClosing={lastClosing} canManage={canManage} onDone={done} onError={fail} /></div> : null}
-      {tab === "ledger" ? <LabLedger supplyKind={supplyKind} movements={movements} items={items} today={today} search={search} cardItemId={cardReq.id} cardKey={cardReq.key} /> : null}
+      {tab === "ledger" ? <LabLedger supplyKind={supplyKind} items={items} today={today} search={search} cardItemId={cardReq.id} cardKey={cardReq.key} /> : null}
       {tab === "catalog" ? <LabCatalog supplyKind={supplyKind} items={items} canManage={canManage} search={search} seed={catalogSeed} onOpen={setDetailId} onChanged={done} /> : null}
 
       {detailItem ? (

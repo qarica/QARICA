@@ -32,7 +32,7 @@ export type Movement = {
   item: { code: string; name: string; unit: string } | null;
   lot: { lot_number: string; expiry_date: string | null } | null;
 };
-export type Closing = { id: string; period_end: string; note: string | null } | null;
+export type Closing = { id: string; period_start: string | null; period_end: string; note: string | null } | null;
 export type Toast = { tone: "success" | "error"; text: string } | null;
 
 export const num = (v: number | string | null | undefined) => Number(v ?? 0);
