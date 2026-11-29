@@ -1,6 +1,6 @@
 // Kỳ sổ kho (đã chốt / đang mở) và nhật ký sổ — hàm thuần dùng chung cho API, màn hình và test.
 // KHÔNG import "@/..." ở file này (Vitest của repo không resolve alias).
-import { fmtDate } from "./lab-supplies";
+import { CATEGORY_LABEL, fmtDate, type SupplyCategory } from "./lab-supplies";
 
 export type ClosingRow = { id: string; period_start: string | null; period_end: string; note: string | null; created_at: string; created_by_name?: string };
 
@@ -69,6 +69,7 @@ export const JOURNAL_LABEL: Record<string, string> = {
   LAB_SUPPLY_ITEM_UPDATE: "Sửa mặt hàng",
   LAB_SUPPLY_ITEM_IMPORT: "Nhập danh mục từ Excel",
   LAB_SUPPLY_TEST_ITEM_DELETE: "Xóa mặt hàng nhập thử",
+  LAB_SUPPLY_ITEM_RECLASSIFY: "Chuyển mặt hàng sang kho khác",
 };
 
 export function journalLabel(actionType: string): string {
@@ -93,6 +94,10 @@ export function journalSummary(actionType: string, oldValue: Json, newValue: Jso
       return `Kỳ ${fmtDate(str(nv.period_start))} → ${fmtDate(str(nv.period_end))}`;
     case "LAB_SUPPLY_IMPORT_REDATE":
       return `${str(nv.count)} phiếu: tồn đầu về ${fmtDate(str(nv.opening_date))}, phát sinh cả kỳ về ${fmtDate(str(nv.period_total_date))} (số lượng giữ nguyên)`;
+    case "LAB_SUPPLY_ITEM_RECLASSIFY": {
+      const cat = (v: unknown) => CATEGORY_LABEL[str(v) as SupplyCategory] ?? str(v);
+      return `${str(nv.code) || str(ov.code)}: ${cat(ov.category)} → ${cat(nv.category)}${reason ? ` (${reason})` : ""}`;
+    }
     case "LAB_SUPPLY_TEST_ITEM_DELETE": {
       const item = (ov.item ?? {}) as Record<string, unknown>;
       return `${str(item.code)} — ${str(item.name)}${Array.isArray(ov.movements) ? ` (kèm ${ov.movements.length} phiếu, ${Array.isArray(ov.lots) ? ov.lots.length : 0} lô; bản sao lưu trong nhật ký)` : ""}`;
