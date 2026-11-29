@@ -96,3 +96,10 @@ describe("Migration và giao diện", () => {
     expect(s).toContain("period_start: lastClosing ? undefined : closeStart || undefined");
   });
 });
+
+describe("Dòng Chốt kỳ thẳng hàng", () => {
+  it("thanh chốt kỳ căn đáy để ô ngày (có nhãn phía trên) ngang ô ghi chú và các nút", () => {
+    expect(read("src/components/lab-supplies-stocktake.tsx")).toContain('className="ls-bar ls-bar-end ls-bar-bottom"');
+    expect(read("src/components/lab-supplies-client.tsx")).toContain(".lab-supplies .ls-bar.ls-bar-bottom{align-items:flex-end}");
+  });
+});
