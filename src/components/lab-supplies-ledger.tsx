@@ -188,6 +188,7 @@ function PeriodLedger({ supplyKind, search, today, periods, periodsLoaded, sel, 
         <a className="button secondary" href={`/api/lab-supplies/export?type=ledger&from=${sel.from}&to=${sel.to}&kind=${supplyKind}`} download><Icon name="download" size={16} /> Xuất Excel</a>
       </div>
       <ClosedBadge periods={periods} sel={sel} />
+      {sel.key.startsWith("closed:") && sel.from > LEDGER_EPOCH ? <p className="muted tiny ls-note">Phiếu tồn đầu (ngày trước {fmtDate(sel.from)}) nằm ở mục “Tất cả kỳ”; báo cáo Nhập–Xuất–Tồn của kỳ đã cộng sẵn tồn đầu này.</p> : null}
       {error ? <div className="alert error">{error}</div> : null}
       <p className="muted tiny ls-note">{busy ? "Đang tải…" : `${total} phiếu trong kỳ đã chọn`}{q ? ` khớp “${q}”` : ""}. Sổ không sửa/xóa được — sai sót sửa bằng phiếu điều chỉnh ở chi tiết vật tư.</p>
       <div className="table-wrap">
