@@ -1,6 +1,7 @@
 import { WorkspaceFlowBar, type FlowChip, type FlowTab } from "@/components/workspace-flow-bar";
 import { requireUserContext } from "@/lib/auth";
 import { visibleNavGroups } from "@/lib/navigation";
+import { visibleWorkspaceForPath } from "@/lib/workspace-navigation";
 import { isOperationallyHiddenStatus } from "@/lib/operational-record";
 import { isPastDue } from "@/lib/quality-priority-signals";
 import { createClient } from "@/lib/supabase/server";
@@ -113,7 +114,9 @@ export async function NavGroupBar({ group, active, year, ariaLabel, emptyText, e
   const workYear = year ?? await getWorkYear();
   const items = visibleNavGroups(user).find((g) => g.id === group)?.children ?? [];
   // Nhóm Điều hành trong sidebar có thêm "Tổng quan QLCL" (Dashboard) — đó là trang tổng, không phải một bước của nhóm.
-  const tabs: FlowTab[] = items.filter((c) => c.href.split("?")[0] !== "/dashboard").map((c) => ({ key: c.href.split("?")[0], label: c.label, href: c.href, count: null }));
+  // Dòng sidebar là 1 nhóm (workspaceRoot) thì tab ngang = các trang của nhóm đó (cùng nguồn workspace-navigation, cùng quyền).
+  const pages = items.flatMap((c) => c.workspaceRoot ? (visibleWorkspaceForPath(c.workspaceRoot, user)?.tabs ?? []).map((t) => ({ label: t.label, href: t.href })) : [{ label: c.label, href: c.href }]);
+  const tabs: FlowTab[] = pages.filter((c) => c.href.split("?")[0] !== "/dashboard").map((c) => ({ key: c.href.split("?")[0], label: c.label, href: c.href, count: null }));
   const chips = await groupChips(group, workYear, new Set(tabs.map((t) => t.key)));
   return <WorkspaceFlowBar ariaLabel={ariaLabel} tabs={tabs.some((t) => t.key === "/plans") ? [...tabs, ...extraTabs] : tabs} active={active} chips={chips} emptyText={emptyText} />;
 }

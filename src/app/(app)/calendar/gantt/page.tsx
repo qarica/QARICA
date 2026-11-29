@@ -1,3 +1,4 @@
+import { NavGroupBar } from "@/components/nav-group-bar";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
@@ -145,6 +146,7 @@ export default async function QualityGanttPage(){
       icon="calendar-days"
       actions={<Link className="button secondary" href="/calendar">← Lịch công tác</Link>}
     />
+    <NavGroupBar group="operations" active="/calendar" ariaLabel="Luồng việc Điều hành chất lượng" emptyText="Không có nghĩa vụ báo cáo hay Action kế hoạch nào quá hạn." />
 
     {firstError?<div className="alert error">Một phần dữ liệu Gantt chưa tải được: {firstError.message}</div>:null}
     <section className="kpi-grid">

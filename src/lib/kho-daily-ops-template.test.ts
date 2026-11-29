@@ -56,3 +56,17 @@ describe("Một kiểu ô chỉ số cho mọi menu", () => {
     expect(inbox).not.toContain("TGĐ\"");
   });
 });
+
+describe("Sidebar = nhóm, tab ngang = trang trong nhóm", () => {
+  it("workspace không còn mở thành từng trang trong sidebar (trừ Cấu hình hệ thống)", () => {
+    const nav = read("src/lib/navigation.ts");
+    expect(nav).toContain('workspace.tabs.length > 1 && child.workspaceRoot === "/admin"');
+  });
+  it("thanh tab nhóm lấy đúng các trang của nhóm từ workspace-navigation", () => {
+    expect(read("src/components/nav-group-bar.tsx")).toContain("visibleWorkspaceForPath(c.workspaceRoot, user)");
+  });
+  it("trang Lịch chỉ còn 1 hàng tab; trang con có cùng thanh tab nhóm", () => {
+    expect(read("src/app/(app)/calendar/layout.tsx")).not.toContain("<nav");
+    for (const sub of ["recurring", "blueprint", "gantt"]) expect(read(`src/app/(app)/calendar/${sub}/page.tsx`)).toContain('<NavGroupBar group="operations" active="/calendar"');
+  });
+});

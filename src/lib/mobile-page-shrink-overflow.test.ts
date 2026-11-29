@@ -128,7 +128,10 @@ describe("Mobile — workspace-strip's context label no longer claims the whole 
 describe("Mobile — calendar module nav grid can't blow out the same way EmrCommandCenter's did", () => {
   const layout = readFileSync("src/app/(app)/calendar/layout.tsx", "utf8");
 
-  it("uses minmax(0,1fr) tracks instead of bare 1fr so a long label wraps inside its cell instead of overflowing", () => {
-    expect(layout).toContain("grid-template-columns:repeat(2,minmax(0,1fr))");
+  // 2026-11-29: hàng tab riêng của Lịch đã bỏ (phản hồi "bị rối 2 dòng nút") — không còn nav nào để tràn; trang con dùng
+  // thanh tab nhóm Kế hoạch & Điều hành + nút ở đầu trang Lịch.
+  it("không còn hàng tab riêng; shell vẫn dùng track minmax(0,1fr)", () => {
+    expect(layout).not.toContain("calendar-module-nav");
+    expect(layout).toContain("grid-template-columns:minmax(0,1fr)");
   });
 });

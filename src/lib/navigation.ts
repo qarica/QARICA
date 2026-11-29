@@ -202,8 +202,11 @@ function expandWorkspaceChild(child: ChildDef, user: UserContext): NavItem[] {
     const one = resolveChild(child, user);
     return one ? [one] : [];
   }
+  // Yêu cầu tiếp theo (2026-11-29): "tab ngang và tab sidebar chưa tương ứng theo nhóm" → sidebar = NHÓM (1 dòng/workspace,
+  // sáng khi đang ở bất kỳ trang nào của nhóm), thanh tab ngang trên trang = các trang trong nhóm. Riêng Cấu hình hệ thống
+  // (/admin) không có thanh tab ngang nên vẫn mở thành từng dòng trong sidebar.
   const workspace = visibleWorkspaceForPath(child.workspaceRoot, user);
-  if (workspace && workspace.tabs.length > 1) {
+  if (workspace && workspace.tabs.length > 1 && child.workspaceRoot === "/admin") {
     return workspace.tabs.map((tab) => ({ label: tab.label, href: tab.href, icon: tab.icon }));
   }
   const one = resolveChild(child, user);
