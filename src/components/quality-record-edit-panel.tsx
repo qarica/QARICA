@@ -16,7 +16,7 @@ function dateTimeLocalHcm(value: string | null | undefined) {
 }
 
 export async function QualityRecordEditPanel({ recordId, recordType }: { recordId: string; recordType: string }) {
-  if (!["FINDING", "CAPA", "RISK"].includes(recordType)) return null;
+  if (!["FINDING", "CAPA", "RISK", "IMPROVEMENT_PROPOSAL"].includes(recordType)) return null;
   const { user } = await requireUserContext();
   const supabase = await createClient();
   const { data: record } = await supabase.from("records").select("title,lifecycle_status,owner_user_id").eq("id", recordId).eq("record_type", recordType).maybeSingle();
@@ -49,6 +49,20 @@ export async function QualityRecordEditPanel({ recordId, recordType }: { recordI
       approval_required: !!row.approval_required,
       problem_statement: row.problem_statement || "",
       immediate_correction: row.immediate_correction || "",
+    }} />;
+  }
+
+  if (recordType === "IMPROVEMENT_PROPOSAL") {
+    if (!user.permissions.includes("projects.propose") && !user.permissions.includes("projects.manage")) return null;
+    const { data: row } = await supabase.from("improvement_proposals").select("workflow_status,source_type,problem_description,reason_for_improvement,existing_data_summary,proposed_scope").eq("record_id", recordId).maybeSingle();
+    if (!row || !canEditQualityRecord(recordType, row.workflow_status)) return null;
+    return <QualityRecordEditClient recordId={recordId} recordType="IMPROVEMENT_PROPOSAL" workflowStatus={row.workflow_status} initialValues={{
+      title: record.title,
+      source_type: row.source_type || "",
+      problem_description: row.problem_description || "",
+      reason_for_improvement: row.reason_for_improvement || "",
+      existing_data_summary: row.existing_data_summary || "",
+      proposed_scope: row.proposed_scope || "",
     }} />;
   }
 

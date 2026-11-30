@@ -2,6 +2,7 @@ export const QUALITY_RECORD_EDIT_STATES: Record<string, Set<string>> = {
   FINDING: new Set(["OPEN", "ASSIGNED", "IN_PROGRESS", "RETURNED"]),
   CAPA: new Set(["DRAFT"]),
   RISK: new Set(["IDENTIFIED"]),
+  IMPROVEMENT_PROPOSAL: new Set(["DRAFT", "RETURNED"]),
 };
 
 export function canEditQualityRecord(recordType: string, workflowStatus: string | null | undefined) {

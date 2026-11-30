@@ -8,7 +8,7 @@ type EditValues = Record<string, string | boolean | null | undefined>;
 
 type Props = {
   recordId: string;
-  recordType: "FINDING" | "CAPA" | "RISK";
+  recordType: "FINDING" | "CAPA" | "RISK" | "IMPROVEMENT_PROPOSAL";
   workflowStatus: string;
   initialValues: EditValues;
 };
@@ -22,7 +22,7 @@ export function QualityRecordEditClient({ recordId, recordType, workflowStatus, 
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  const title = useMemo(() => recordType === "FINDING" ? "Chỉnh sửa Finding" : recordType === "CAPA" ? "Chỉnh sửa CAPA nháp" : "Chỉnh sửa Risk Register", [recordType]);
+  const title = useMemo(() => recordType === "FINDING" ? "Chỉnh sửa Finding" : recordType === "CAPA" ? "Chỉnh sửa CAPA nháp" : recordType === "IMPROVEMENT_PROPOSAL" ? "Chỉnh sửa đề xuất cải tiến" : "Chỉnh sửa Risk Register", [recordType]);
   const set = (key: string, value: string | boolean) => setValues((current) => ({ ...current, [key]: value }));
 
   async function submit(event: FormEvent) {
@@ -71,6 +71,13 @@ export function QualityRecordEditClient({ recordId, recordType, workflowStatus, 
           <label className="wide inline-check"><input type="checkbox" checked={Boolean(values.approval_required)} onChange={e => set("approval_required", e.target.checked)} /> Yêu cầu phê duyệt trước triển khai</label>
           <label className="wide">Vấn đề cần CAPA *<textarea rows={4} value={String(values.problem_statement || "")} onChange={e => set("problem_statement", e.target.value)} required /></label>
           <label className="wide">Khắc phục tức thời<textarea rows={3} value={String(values.immediate_correction || "")} onChange={e => set("immediate_correction", e.target.value)} /></label>
+        </> : null}
+        {recordType === "IMPROVEMENT_PROPOSAL" ? <>
+          <label>Nguồn vấn đề<input value={String(values.source_type || "")} onChange={e => set("source_type", e.target.value)} /></label>
+          <label className="wide">Vấn đề / thực trạng *<textarea rows={4} value={String(values.problem_description || "")} onChange={e => set("problem_description", e.target.value)} required /></label>
+          <label className="wide">Lý do cần cải tiến<textarea rows={3} value={String(values.reason_for_improvement || "")} onChange={e => set("reason_for_improvement", e.target.value)} /></label>
+          <label className="wide">Dữ liệu nền hiện có<textarea rows={3} value={String(values.existing_data_summary || "")} onChange={e => set("existing_data_summary", e.target.value)} /></label>
+          <label className="wide">Phạm vi đề xuất<textarea rows={3} value={String(values.proposed_scope || "")} onChange={e => set("proposed_scope", e.target.value)} /></label>
         </> : null}
         {recordType === "RISK" ? <>
           <label className="wide">Sự kiện rủi ro *<textarea rows={4} value={String(values.risk_event || "")} onChange={e => set("risk_event", e.target.value)} required /></label>
