@@ -178,9 +178,9 @@ describe("Document publications — KPI thứ 4 'Cần rà soát'", () => {
   const css = read("src/app/final-visual-lock.css");
 
   it("thêm KPI 'Cần rà soát' đếm đúng ngưỡng quá hạn review_date (cùng luật reviewStatus), dựa trên published chứ không phải documents thô", () => {
-    expect(client).toContain(
-      'const needsReviewCount = published.filter((d) => d.review_date && d.review_date.slice(0, 10) < today).length;',
-    );
+    // KPI toàn viện: máy chủ đếm đủ mọi văn bản, client cộng chênh lệch thao tác tại chỗ (danh sách chỉ tải 300 bản).
+    expect(client).toContain('needsReview: pub.filter((d) => d.review_date && d.review_date.slice(0, 10) < today).length,');
+    expect(client).toContain("const needsReviewCount = kpi.needsReview;");
     expect(client).toContain("<small>Cần rà soát</small>");
     expect(client).toContain("<strong>{needsReviewCount}</strong>");
   });

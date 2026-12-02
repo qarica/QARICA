@@ -1,3 +1,4 @@
+import { hcmToday } from "@/lib/recurring-sync";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { DocumentPublicationsClient } from "@/components/document-publications-client";
@@ -31,8 +32,19 @@ export default async function DocumentPublicationsPage({ searchParams }: { searc
     // "Thống kê toàn viện" phải đếm ĐỦ mọi văn bản, không chỉ 300 bản gần
     // nhất mà documentsRes giới hạn cho danh sách làm việc — truy vấn riêng,
     // chỉ lấy 2 cột nhẹ nên đếm được toàn bộ mà không tải lại nội dung đầy đủ.
-    supabase.from("document_publications").select("drafting_department_id,document_type").limit(20000),
+    supabase.from("document_publications").select("drafting_department_id,document_type,stage,request_type,review_date").limit(20000),
   ]);
+
+  // KPI đầu trang phải đếm ĐỦ mọi văn bản (danh sách làm việc chỉ tải 300 bản gần nhất) — cùng định nghĩa với client.
+  const today = hcmToday();
+  const allRows = (statsRes.data ?? []) as Array<{ stage?: string | null; request_type?: string | null; review_date?: string | null }>;
+  const published = allRows.filter((d) => d.stage === "PUBLISHED" && d.request_type === "NEW");
+  const kpiBase = {
+    total: allRows.length,
+    inProgress: allRows.filter((d) => d.stage !== "PUBLISHED" && d.stage !== "RETRACTED").length,
+    published: published.length,
+    needsReview: published.filter((d) => d.review_date && d.review_date.slice(0, 10) < today).length,
+  };
 
   return (
     <div className="page-stack document-publications-page">
@@ -48,6 +60,7 @@ export default async function DocumentPublicationsPage({ searchParams }: { searc
         initialDocuments={(documentsRes.data ?? []) as any}
         staffRoster={((staffRes.data ?? []) as any[]).map((p) => ({ id: p.user_id, name: p.full_name || p.email || p.user_id }))}
         initialStatsRows={(statsRes.data ?? []) as any}
+        kpiBase={kpiBase}
         canManage={canManage}
       />
     </div>
