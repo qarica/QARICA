@@ -1,5 +1,5 @@
 export const RECORD_LIFECYCLE_PERMISSION: Record<string, string> = {
-  ACTION: "tasks.update",
+  ACTION: "plans.manage",
   PROGRAM: "plans.manage",
   DIRECTIVE: "directives.manage",
   REPORT: "reports.manage",

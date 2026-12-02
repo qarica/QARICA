@@ -9,7 +9,7 @@ describe("Khắc phục & CAPA theo khuôn Kho hóa chất", () => {
   const findings = readFileSync("src/app/(app)/findings/page.tsx", "utf8");
 
   it("thanh dùng chung có đủ 5 bước của luồng việc và thanh Cần xử lý", () => {
-    for (const label of ["Phát hiện", "CAPA đang xử lý", "Đánh giá hiệu lực", "Đã đóng", "Phân tích"]) expect(bar).toContain(`label: "${label}"`);
+    for (const label of ["Phát hiện", "CAPA đang xử lý", "Đánh giá hiệu lực", "CAPA đã đóng", "Phân tích"]) expect(bar).toContain(`label: "${label}"`);
     expect(readFileSync("src/components/workspace-flow-bar.tsx", "utf8")).toContain("<strong>Cần xử lý</strong>");
     expect(bar).toContain("<WorkspaceFlowBar ");
     expect(findings).toContain('topSlot={<CorrectiveWorkspaceBar active="findings" year={year} />}');

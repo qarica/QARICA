@@ -140,6 +140,9 @@ export function FeedbackWorkflowClient({
           {canManage && ["TRIAGED", "COORDINATING"].includes(status) ? (
             <button className="button primary" disabled={busy || evidence < 1} onClick={() => openDraft("MARK_RESPONDED")}>Xác nhận đã phản hồi</button>
           ) : null}
+          {canManage && ["TRIAGED", "COORDINATING"].includes(status) && evidence < 1 ? (
+            <p style={{ flexBasis: "100%", margin: "4px 0 0", fontSize: 12.5, color: "var(--muted,#64748b)" }}>Cần đính ít nhất 1 minh chứng xác minh/phản hồi (nút “+ Minh chứng” bên dưới) trước khi xác nhận đã phản hồi.</p>
+          ) : null}
 
           {canManage && status === "RESPONDED" ? (
             <button className="button primary" disabled={busy} onClick={() => openDraft("CLOSE")}>Đóng phản ánh</button>

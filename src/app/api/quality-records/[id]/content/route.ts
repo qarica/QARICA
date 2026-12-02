@@ -4,7 +4,7 @@ import { rpcErrorMessage } from "@/lib/rpc-compat";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-const SUPPORTED = new Set(["FINDING", "CAPA", "RISK"]);
+const SUPPORTED = new Set(["FINDING", "CAPA", "RISK", "IMPROVEMENT_PROPOSAL"]);
 
 async function permission(supabase: Awaited<ReturnType<typeof createClient>>, code: string) {
   const { data } = await supabase.rpc("has_permission", { p_permission_code: code });
@@ -44,9 +44,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (!canEditQualityRecord(recordType, row.workflow_status)) return NextResponse.json({ error: "Finding đã qua giai đoạn được phép sửa nội dung nền." }, { status: 409 });
     const description = cleanRequiredText(body.description);
     if (!description) return NextResponse.json({ error: "Mô tả phát hiện là bắt buộc." }, { status: 400 });
+    const severityText = cleanOptionalText(body.severity);
+    if (severityText && !["MINOR", "MAJOR", "CRITICAL"].includes(String(severityText).toUpperCase())) return NextResponse.json({ error: "Mức độ Finding phải là Nhẹ, Nghiêm trọng hoặc Tới hạn." }, { status: 400 });
     patch = {
       finding_type: cleanOptionalText(body.finding_type),
-      severity: cleanOptionalText(body.severity),
+      severity: severityText ? String(severityText).toUpperCase() : null,
       identified_at: cleanOptionalText(body.identified_at),
       due_date: cleanOptionalText(body.due_date),
       description,
@@ -70,6 +72,24 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       approval_required: booleanValue(body.approval_required),
       problem_statement: problem,
       immediate_correction: cleanOptionalText(body.immediate_correction),
+      updated_at: now,
+    };
+  } else if (recordType === "IMPROVEMENT_PROPOSAL") {
+    table = "improvement_proposals";
+    const { data } = await admin.from(table).select("id,workflow_status").eq("record_id", recordId).maybeSingle();
+    row = data;
+    if (!row) return NextResponse.json({ error: "Không tìm thấy dữ liệu đề xuất cải tiến." }, { status: 404 });
+    const canPropose = (await permission(supabase, "projects.propose")) || (await permission(supabase, "projects.manage"));
+    if (!canPropose) return NextResponse.json({ error: "Bạn chưa có quyền sửa đề xuất cải tiến." }, { status: 403 });
+    if (!canEditQualityRecord(recordType, row.workflow_status)) return NextResponse.json({ error: "Đề xuất chỉ được sửa nội dung nền khi còn nháp hoặc bị trả bổ sung." }, { status: 409 });
+    const problem = cleanRequiredText(body.problem_description);
+    if (!problem) return NextResponse.json({ error: "Vấn đề / thực trạng là bắt buộc." }, { status: 400 });
+    patch = {
+      source_type: cleanOptionalText(body.source_type),
+      problem_description: problem,
+      reason_for_improvement: cleanOptionalText(body.reason_for_improvement),
+      existing_data_summary: cleanOptionalText(body.existing_data_summary),
+      proposed_scope: cleanOptionalText(body.proposed_scope),
       updated_at: now,
     };
   } else {

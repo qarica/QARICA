@@ -14,7 +14,7 @@ const ACTIONS = new Set([
   "DELETE_MILESTONE",
 ]);
 
-async function context(recordId: string) {
+async function context(recordId: string, readOnly = false) {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return { ok: false as const, response: NextResponse.json({ error: "Chưa đăng nhập." }, { status: 401 }) };
@@ -29,7 +29,7 @@ async function context(recordId: string) {
     admin.from("improvement_projects").select("id,workflow_status,start_date,target_end_date").eq("record_id", recordId).maybeSingle(),
   ]);
 
-  if (!caller?.is_active || !caller.organization_id || !record || record.organization_id !== caller.organization_id || record.lifecycle_status !== "ACTIVE" || !project) {
+  if (!caller?.is_active || !caller.organization_id || !record || record.organization_id !== caller.organization_id || (!readOnly && record.lifecycle_status !== "ACTIVE") || !project) {
     return { ok: false as const, response: NextResponse.json({ error: "Đề án không thuộc phạm vi tổ chức hiện tại hoặc đã đóng." }, { status: 403 }) };
   }
   return { ok: true as const, admin, user: auth.user, project };
@@ -57,7 +57,7 @@ async function snapshot(admin: ReturnType<typeof createAdminClient>, projectId: 
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id: recordId } = await params;
-  const ctx = await context(recordId);
+  const ctx = await context(recordId, true);
   if (!ctx.ok) return ctx.response;
   try {
     const data = await snapshot(ctx.admin, ctx.project.id);

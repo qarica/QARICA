@@ -21,6 +21,13 @@ describe("quality record edit rules", () => {
     expect(canEditQualityRecord("RISK", "MONITORING")).toBe(false);
   });
 
+  it("allows editing improvement proposals only while draft or returned", () => {
+    expect(canEditQualityRecord("IMPROVEMENT_PROPOSAL", "DRAFT")).toBe(true);
+    expect(canEditQualityRecord("IMPROVEMENT_PROPOSAL", "RETURNED")).toBe(true);
+    expect(canEditQualityRecord("IMPROVEMENT_PROPOSAL", "SUBMITTED")).toBe(false);
+    expect(canEditQualityRecord("IMPROVEMENT_PROPOSAL", "APPROVED")).toBe(false);
+  });
+
   it("normalizes optional, required and boolean form values", () => {
     expect(cleanOptionalText("  ")).toBeNull();
     expect(cleanOptionalText("  abc  ")).toBe("abc");

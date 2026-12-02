@@ -54,6 +54,7 @@ export async function POST(request:Request){
   if(periodEnd<periodStart)return NextResponse.json({error:"Ngày kết thúc kỳ đo không được trước ngày bắt đầu."},{status:400});
  }
  if(recordType==="FINDING"&&!required("description"))return NextResponse.json({error:"Mô tả Finding là bắt buộc."},{status:400});
+ if(recordType==="FINDING"&&required("severity")&&!["MINOR","MAJOR","CRITICAL"].includes(String(required("severity")).toUpperCase()))return NextResponse.json({error:"Mức độ Finding phải là Nhẹ, Nghiêm trọng hoặc Tới hạn."},{status:400});
  if(recordType==="INCIDENT"){
   if(!required("initial_description"))return NextResponse.json({error:"Mô tả sự cố là bắt buộc."},{status:400});
   if(!required("incident_location_primary_department_id"))return NextResponse.json({error:"Khoa/phòng nơi xảy ra là bắt buộc."},{status:400});
