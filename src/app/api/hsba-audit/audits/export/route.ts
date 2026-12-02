@@ -1,3 +1,5 @@
+import { htmlToRows, csvToRows } from "@/lib/xlsx-rows";
+import { xlsxResponse } from "@/lib/xlsx-node";
 import { NextResponse } from "next/server";
 import { callerOrganizationId, requireApiPermission } from "@/lib/api-auth";
 import { INTERNAL_AUDIT_TYPE_LABEL, normalizeInternalAuditType } from "@/lib/internal-audit-types";
@@ -80,11 +82,6 @@ export async function GET(request: Request) {
   const bom = "﻿";
   const typeLabel = INTERNAL_AUDIT_TYPE_LABEL[auditType].normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, "-").toLowerCase();
   const filenameSuffix = period && PERIOD_RE.test(period) ? period : "tat-ca-ky";
-  return new NextResponse(bom + lines.join("\r\n"), {
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="ket-qua-kiem-${typeLabel}-${filenameSuffix}.csv"`,
-      "Cache-Control": "private, no-store",
-    },
-  });
+  void bom;
+  return xlsxResponse(csvToRows(lines.join("\r\n")), `ket-qua-kiem-${typeLabel}-${filenameSuffix}.xlsx`, "Kết quả kiểm");
 }

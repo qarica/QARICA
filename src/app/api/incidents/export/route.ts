@@ -1,3 +1,5 @@
+import { htmlToRows, csvToRows } from "@/lib/xlsx-rows";
+import { xlsxResponse } from "@/lib/xlsx-node";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkYear } from "@/lib/work-year";
@@ -30,5 +32,5 @@ export async function GET(request:Request){
  const headers=["Mã sự cố","Tên hồ sơ","Ngày giờ xảy ra","Ngày báo cáo","Khoa/phòng xảy ra","Loại vị trí","Chi tiết vị trí","Đối tượng sự cố","Phân loại ban đầu","Mức ảnh hưởng","Trạng thái xử lý","Nghiêm trọng","Cần điều tra","Cần RCA","Đơn vị phụ trách","Mô tả ngắn"];
  const lines=[headers.map(csvCell).join(",")];
  for(const x of rows){const r:any=recMap.get(x.record_id),rp:any=reportMap.get(x.id);lines.push([r?.record_code,r?.title,x.occurred_at,x.reported_at,depMap.get(x.incident_location_department_id)||"Chưa xác định",LOCATION[x.incident_location_type]||x.incident_location_type||"Chưa chuẩn hóa",x.incident_location_text,rp?.incident_subject_type||"",rp?.initial_occurrence_classification||"",HARM[x.harm_status]||x.harm_status||"Chưa phân loại",x.workflow_status,x.serious_event_flag?"Có":"Không",x.investigation_required?"Có":"Không",x.rca_required?"Có":"Không",depMap.get(x.lead_department_id)||"Chưa gán",x.summary].map(csvCell).join(","));}
- const bom="\uFEFF";return new NextResponse(bom+lines.join("\r\n"),{headers:{"Content-Type":"text/csv; charset=utf-8","Content-Disposition":`attachment; filename="danh-sach-su-co-${year}.csv"`,"Cache-Control":"private, no-store"}});
+ return xlsxResponse(csvToRows(lines.join("\r\n")),`danh-sach-su-co-${year}.xlsx`,"Sự cố");
 }

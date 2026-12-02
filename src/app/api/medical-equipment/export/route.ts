@@ -1,3 +1,5 @@
+import { htmlToRows, csvToRows } from "@/lib/xlsx-rows";
+import { xlsxResponse } from "@/lib/xlsx-node";
 import { NextResponse } from "next/server";
 import { callerOrganizationId, requireApiPermission } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -52,12 +54,5 @@ export async function GET() {
     );
   }
 
-  const bom = "﻿";
-  return new NextResponse(bom + lines.join("\r\n"), {
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="so-quan-ly-ttbyt.csv"`,
-      "Cache-Control": "private, no-store",
-    },
-  });
+  return xlsxResponse(csvToRows(lines.join("\r\n")), "so-quan-ly-ttbyt.xlsx", "TTBYT");
 }

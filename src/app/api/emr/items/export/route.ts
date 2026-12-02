@@ -1,3 +1,5 @@
+import { htmlToRows, csvToRows } from "@/lib/xlsx-rows";
+import { xlsxResponse } from "@/lib/xlsx-node";
 import { NextResponse } from "next/server";
 import { callerOrganizationId, requireApiPermission } from "@/lib/api-auth";
 import { EMR_CATEGORIES, EMR_CATEGORY_FIELDS, EMR_STATUS_LABELS, emrCategoryBySlug, formatBooleanValue, formatSequenceValue } from "@/lib/emr-categories";
@@ -123,11 +125,5 @@ export async function GET(request: Request) {
     </body></html>`;
 
   const safe = category.slug.replace(/[^A-Za-z0-9._-]+/g, "_");
-  return new NextResponse(html, {
-    headers: {
-      "Content-Type": "application/vnd.ms-excel; charset=utf-8",
-      "Content-Disposition": `attachment; filename="emr_${safe}.xls"`,
-      "Cache-Control": "no-store",
-    },
-  });
+  return xlsxResponse(htmlToRows(html), `emr_${safe}.xlsx`, "EMR");
 }

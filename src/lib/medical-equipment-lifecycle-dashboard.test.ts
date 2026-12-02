@@ -79,10 +79,10 @@ describe("API /api/medical-equipment/[id]/events — lịch sử bàn giao/bảo
 describe("API /api/medical-equipment/export — xuất Excel (CSV BOM, đúng quy ước đã dùng ở hsba-audit export)", () => {
   const route = read("src/app/api/medical-equipment/export/route.ts");
 
-  it("dùng medical_equipment.view, trả về CSV có BOM để Excel mở đúng dấu tiếng Việt", () => {
+  it("dùng medical_equipment.view, trả về .xlsx thật", () => {
     expect(route).toContain('requireApiPermission("medical_equipment.view")');
-    expect(route).toContain('"Content-Type": "text/csv; charset=utf-8"');
-    expect(route).toContain('const bom = "﻿";');
+    expect(route).toContain("xlsxResponse(");
+    expect(route).toContain("so-quan-ly-ttbyt.xlsx");
   });
 });
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { downloadXlsx } from "@/lib/xlsx-browser";
+import { csvToRows } from "@/lib/xlsx-rows";
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
@@ -56,8 +58,7 @@ export function PlansClient({ year, canManage, rows, departments, profiles, refe
     const header = ["Mã", "Tên kế hoạch", "Loại", "Khoa/phòng", "Chủ trì", "Bắt đầu", "Kết thúc", "Tiến độ %", "Trạng thái"];
     const lines = [header.join(",")];
     for (const row of filtered) lines.push([row.record_code, `"${row.title.replace(/"/g, '""')}"`, TYPE_LABELS[row.program_type] || row.program_type, deptMap.get(row.lead_department_id || "") || "", row.owner_user_id ? userMap.get(row.owner_user_id) || "" : "", row.start_date || "", row.end_date || "", String(Math.round(row.progress_pct || 0)), row.workflow_status].join(","));
-    const blob = new Blob([`﻿${lines.join("\n")}`], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob); const anchor = document.createElement("a"); anchor.href = url; anchor.download = `ke-hoach-${year}.csv`; document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
+    void downloadXlsx(`ke-hoach-${year}.xlsx`, csvToRows(lines.join("\n")), "Kế hoạch");
   }
 
   function openCreate() { setMessage(null); setForm(initialForm(year)); setFormOpen(true); }

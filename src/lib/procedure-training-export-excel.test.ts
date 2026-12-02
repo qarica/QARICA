@@ -31,8 +31,8 @@ describe("Xuất Excel kết quả test đợt đào tạo", () => {
     expect(route).toContain('requireApiPermission("procedure_training.view")');
     expect(route).not.toContain("procedure_training.manage");
     expect(route).toContain('.eq("organization_id", organizationId)');
-    expect(route).toContain("application/vnd.ms-excel");
-    expect(route).toContain('filename="${safe}.xls"');
+    expect(route).toContain("xlsxResponse(");
+    expect(route).toContain("${safe}.xlsx");
   });
 
   it("route export dùng đúng cột: Họ tên, Mã NV, Đơn vị, Chức danh, Đã điểm danh, từng đợt kiểm tra, và Kết quả khi có pass_threshold", () => {
