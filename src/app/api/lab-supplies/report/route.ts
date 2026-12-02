@@ -20,6 +20,7 @@ type ReportRow = {
   adjustments: number;
   closing: number;
   unit_price?: number | null;
+  manufacturer?: string;
 };
 
 // Báo cáo Nhập – Xuất – Tồn theo kỳ [from, to]. Tồn đầu kỳ = tổng sổ trước
@@ -44,11 +45,13 @@ export async function GET(request: Request) {
   }).order("code", { ascending: true }).order("item_id", { ascending: true }).range(a, b));
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
-  const { data: priceRows } = await ctx.admin.from("lab_supply_items").select("id,unit_price").eq("organization_id", ctx.organizationId).not("unit_price", "is", null);
-  const priceOf = new Map<string, number>(((priceRows ?? []) as { id: string; unit_price: number | string }[]).map((x) => [x.id, Number(x.unit_price)]));
+  const { data: priceRows } = await ctx.admin.from("lab_supply_items").select("id,unit_price,manufacturer").eq("organization_id", ctx.organizationId);
+  const priceOf = new Map<string, number>(((priceRows ?? []) as { id: string; unit_price: number | string | null }[]).filter((x) => x.unit_price !== null).map((x) => [x.id, Number(x.unit_price)]));
+  const mfrOf = new Map<string, string>(((priceRows ?? []) as { id: string; manufacturer: string | null }[]).map((x) => [x.id, x.manufacturer || ""]));
 
   const rows = ((data ?? []) as ReportRow[]).filter((r) => categoryInKind(r.category, kind)).map((r) => ({
     ...r,
+    manufacturer: mfrOf.get(r.item_id) || "",
     unit_price: priceOf.has(r.item_id) ? (priceOf.get(r.item_id) as number) : null,
     opening_amount: lineAmount(Number(r.opening), priceOf.get(r.item_id) ?? null),
     receipts_amount: lineAmount(Number(r.receipts), priceOf.get(r.item_id) ?? null),

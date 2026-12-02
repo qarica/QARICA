@@ -10,7 +10,7 @@ import { LabDateInput } from "./lab-supplies-date-input";
 import { LEDGER_GUIDE, LabGuide } from "./lab-supplies-guide";
 import { callApi, itemLabel, num, resolveItem, type Item, type Movement } from "./lab-supplies-types";
 
-type ReportRow = { item_id: string; code: string; name: string; unit: string; category: SupplyCategory; is_active: boolean; min_stock: number; opening: number; receipts: number; issues: number; disposals: number; adjustments: number; closing: number; unit_price?: number | null; opening_amount?: number | null; receipts_amount?: number | null; issues_amount?: number | null; closing_amount?: number | null };
+type ReportRow = { item_id: string; code: string; name: string; unit: string; category: SupplyCategory; is_active: boolean; min_stock: number; manufacturer?: string; opening: number; receipts: number; issues: number; disposals: number; adjustments: number; closing: number; unit_price?: number | null; opening_amount?: number | null; receipts_amount?: number | null; issues_amount?: number | null; closing_amount?: number | null };
 type Reopening = { id: string; period_end: string; reason: string; closed_by_name: string; closed_at: string | null; reopened_by_name: string; reopened_at: string };
 type JournalEvent = { id: string; created_at: string; action_type: string; label: string; actor_name: string; summary: string };
 type Sub = "ledger" | "card" | "report" | "closings" | "journal";
@@ -203,7 +203,7 @@ function PeriodLedger({ supplyKind, search, today, periods, periodsLoaded, sel, 
                   <td className="ls-stt">{idx + 1}</td>
                   <td>{fmtDate(m.movement_date)}</td>
                   <td>{MOVEMENT_LABEL[m.movement_type]}</td>
-                  <td><strong>{m.item?.name}</strong><span className="subline">{m.item?.code}</span></td>
+                  <td><strong>{m.item?.name}</strong><span className="subline">{m.item?.code}{(m.item as { manufacturer?: string | null } | null | undefined)?.manufacturer ? ` · ${(m.item as { manufacturer?: string | null }).manufacturer}` : ""}</span></td>
                   <td>{m.lot?.lot_number || "—"}{m.lot?.expiry_date ? <span className="subline">HSD {fmtDate(m.lot.expiry_date)}</span> : null}</td>
                   <td className="ls-num"><strong style={{ color: d < 0 ? "#b45309" : "#15803d" }}>{d > 0 ? "+" : "−"}{formatQuantity(Math.abs(d))}</strong> {m.item?.unit}</td>
                   <td className="ls-num">{(() => { const a = lineAmount(Math.abs(d), (m.item as { unit_price?: number | string | null } | null | undefined)?.unit_price); return a === null ? "—" : <span style={{ color: d < 0 ? "#b45309" : "#15803d" }}>{d > 0 ? "+" : "−"}{formatMoney(a)}</span>; })()}</td>
@@ -271,21 +271,21 @@ function ReportView({ today, supplyKind, periods, sel, setSel }: { today: string
       {error ? <div className="alert error">{error}</div> : null}
       <div className="table-wrap">
         <table>
-          <thead><tr><th className="ls-stt">STT</th><th>Mã</th><th>Vật tư</th><th>ĐVT</th><th className="ls-num">Tồn đầu kỳ</th><th className="ls-num">Nhập</th><th className="ls-num">Xuất dùng</th><th className="ls-num">Hủy</th><th className="ls-num">Điều chỉnh</th><th className="ls-num">Tồn cuối kỳ</th><th className="ls-num">Đơn giá</th><th className="ls-num">Thành tiền tồn cuối</th></tr></thead>
+          <thead><tr><th className="ls-stt">STT</th><th>Mã</th><th>Vật tư</th><th>Hãng SX</th><th>ĐVT</th><th className="ls-num">Tồn đầu kỳ</th><th className="ls-num">Nhập</th><th className="ls-num">Xuất dùng</th><th className="ls-num">Hủy</th><th className="ls-num">Điều chỉnh</th><th className="ls-num">Tồn cuối kỳ</th><th className="ls-num">Đơn giá</th><th className="ls-num">Thành tiền tồn cuối</th></tr></thead>
           <tbody>
             {visible.map((r, idx) => (
               <tr key={r.item_id}>
                 <td className="ls-stt">{idx + 1}</td>
-                <td><code className="code-pill">{r.code}</code></td><td><strong>{r.name}</strong></td><td>{r.unit}</td>
+                <td><code className="code-pill">{r.code}</code></td><td><strong>{r.name}</strong></td><td>{r.manufacturer || "—"}</td><td>{r.unit}</td>
                 <td className="ls-num">{formatQuantity(r.opening)}</td><td className="ls-num">{formatQuantity(r.receipts)}</td><td className="ls-num">{formatQuantity(r.issues)}</td>
                 <td className="ls-num">{formatQuantity(r.disposals)}</td><td className="ls-num">{formatQuantity(r.adjustments)}</td><td className="ls-num"><strong>{formatQuantity(r.closing)}</strong></td>
                 <td className="ls-num">{formatMoney(r.unit_price)}</td><td className="ls-num"><strong>{formatMoney(r.closing_amount)}</strong></td>
               </tr>
             ))}
-            {rows === null ? <tr><td colSpan={12}><div className="empty-state">Đang tải báo cáo…</div></td></tr> : null}
-            {rows !== null && !visible.length ? <tr><td colSpan={12}><div className="empty-state">Không có số liệu trong kỳ.</div></td></tr> : null}
+            {rows === null ? <tr><td colSpan={13}><div className="empty-state">Đang tải báo cáo…</div></td></tr> : null}
+            {rows !== null && !visible.length ? <tr><td colSpan={13}><div className="empty-state">Không có số liệu trong kỳ.</div></td></tr> : null}
           </tbody>
-          {rows !== null && visible.length ? <tfoot><tr><td colSpan={4} className="ls-num"><strong>Tổng giá trị (₫)</strong></td><td className="ls-num">{formatMoney(visible.reduce((s, r) => s + (r.opening_amount ?? 0), 0))}</td><td className="ls-num">{formatMoney(visible.reduce((s, r) => s + (r.receipts_amount ?? 0), 0))}</td><td className="ls-num">{formatMoney(visible.reduce((s, r) => s + (r.issues_amount ?? 0), 0))}</td><td colSpan={2} /><td className="ls-num" colSpan={2} /><td className="ls-num"><strong>{formatMoney(visible.reduce((s, r) => s + (r.closing_amount ?? 0), 0))}</strong></td></tr></tfoot> : null}
+          {rows !== null && visible.length ? <tfoot><tr><td colSpan={5} className="ls-num"><strong>Tổng giá trị (₫)</strong></td><td className="ls-num">{formatMoney(visible.reduce((s, r) => s + (r.opening_amount ?? 0), 0))}</td><td className="ls-num">{formatMoney(visible.reduce((s, r) => s + (r.receipts_amount ?? 0), 0))}</td><td className="ls-num">{formatMoney(visible.reduce((s, r) => s + (r.issues_amount ?? 0), 0))}</td><td colSpan={2} /><td className="ls-num" colSpan={2} /><td className="ls-num"><strong>{formatMoney(visible.reduce((s, r) => s + (r.closing_amount ?? 0), 0))}</strong></td></tr></tfoot> : null}
         </table>
       </div>
       <p className="muted tiny ls-note">Tổng giá trị theo cột: tồn đầu · nhập · xuất dùng · tồn cuối (thành tiền = số lượng × đơn giá hiện hành của vật tư; vật tư chưa có đơn giá không được tính). Tồn đầu kỳ = tổng sổ trước ngày bắt đầu; tồn cuối = tổng sổ đến hết ngày kết thúc. Không có số tồn nhập tay nên báo cáo luôn khớp sổ.</p>
