@@ -22,7 +22,7 @@ describe("HSBA audit module security and control gates", () => {
 
   it("exports audit results as UTF-8 BOM CSV (same convention as incidents/export, plans export) scoped to audit_type + optional period, with per-audit pass/fail item counts", () => {
     const route = read("src/app/api/hsba-audit/audits/export/route.ts");
-    expect(route).toContain('"Content-Type": "text/csv; charset=utf-8"');
+    expect(route).toContain("xlsxResponse(");
     expect(route).toContain("const bom = ");
     expect(route).toContain(".eq(\"audit_type\", auditType)");
     expect(route).toContain("passCountByAudit");

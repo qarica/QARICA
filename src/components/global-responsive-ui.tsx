@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 //     để người dùng không phải kéo qua lại. Bảng vừa khung vẫn giữ dạng bảng.
 //  2) Chữ nhỏ hơn 12px được nâng lên 12px (bằng class, không sửa style của từng component).
 const MIN_FONT_PX = 12;
+const FIT_MIN_VIEWPORT = 900;
 
 function labelCells(table: HTMLTableElement) {
   const heads = Array.from(table.querySelectorAll("thead th")).map((th) => (th.textContent || "").replace(/\s+/g, " ").trim());
@@ -25,12 +26,20 @@ export function applyResponsiveUi(root: ParentNode = document) {
   for (const table of Array.from(root.querySelectorAll<HTMLTableElement>("main table"))) {
     const wrap = table.closest<HTMLElement>(".table-wrap") || table.parentElement;
     if (!wrap) continue;
-    table.classList.remove("umc-cards");
-    const needsScroll = wrap.scrollWidth > wrap.clientWidth + 2;
-    if (needsScroll && table.querySelectorAll("thead th").length >= 5) {
-      labelCells(table);
-      table.classList.add("umc-cards");
+    table.classList.remove("umc-cards", "umc-fit");
+    const overflows = () => wrap.scrollWidth > wrap.clientWidth + 2;
+    const cols = table.querySelectorAll("thead th").length;
+    if (!overflows() || cols < 3) continue;
+    // Màn hình rộng: thử ép bảng vừa khung (ô được xuống dòng, bỏ min-width) trước khi chuyển sang thẻ.
+    if (window.innerWidth > FIT_MIN_VIEWPORT) {
+      table.classList.add("umc-fit");
+      if (!overflows()) continue;
+      table.classList.remove("umc-fit");
     }
+    // Ma trận có ô tick (vd phân quyền theo vai trò) giữ dạng bảng: chuyển thẻ làm mất so sánh giữa các cột.
+    if (cols < 5 || table.querySelectorAll('tbody input[type="checkbox"]').length >= 3) continue;
+    labelCells(table);
+    table.classList.add("umc-cards");
   }
   for (const el of Array.from(root.querySelectorAll<HTMLElement>("main :is(span,small,strong,b,em,p,li,label,th,td,a,div,button)"))) {
     if (el.classList.contains("umc-min-font")) continue;

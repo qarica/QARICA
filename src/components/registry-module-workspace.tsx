@@ -1,4 +1,6 @@
 "use client";
+import { downloadXlsx } from "@/lib/xlsx-browser";
+import { csvToRows } from "@/lib/xlsx-rows";
 import Link from "next/link";
 import { useMemo,useState } from "react";
 import { usePathname,useRouter,useSearchParams } from "next/navigation";
@@ -28,8 +30,7 @@ export function RegistryModuleWorkspace(p:{year:number;rows:Row[];recordType:str
  function updateFilter(nextQ:string,nextStatus:string){setPage(1);syncUrl(nextQ,nextStatus)}
  function exportCsv(){
   const csv=buildRegistryCsv({recordType:p.recordType,year:p.year,query:q,status,rows});
-  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
-  const url=URL.createObjectURL(blob);const anchor=document.createElement("a");anchor.href=url;anchor.download=registryExportFileName(p.recordType,p.year);document.body.appendChild(anchor);anchor.click();anchor.remove();URL.revokeObjectURL(url);
+  void downloadXlsx(registryExportFileName(p.recordType,p.year),csvToRows(csv),"Danh sách",false);
  }
  return <>
   {p.hideProcessCard?null:<section className="module-process-card"><div className="module-process-flow">{p.workflow.map((s,i)=><div className="module-process-step" key={s}><span>{i+1}</span><strong>{s}</strong></div>)}</div><p className="module-principle">{p.principle}</p></section>}

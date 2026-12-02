@@ -22,7 +22,7 @@
   position:relative;padding:13px 18px 13px 40px!important;margin:0!important;border-bottom:1px solid rgba(15,76,129,.08)!important;background:var(--u-bg)!important}
 .workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head)::before{
   content:"";position:absolute;left:18px;top:50%;width:11px;height:11px;margin-top:-5.5px;border-radius:50%;background:var(--u-dot);box-shadow:0 0 0 4px var(--u-ring)}
-.workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head) :is(h2,h3,strong){color:var(--u-ink)!important;font-weight:800!important}
+.workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head) :is(h2,h3,strong){color:var(--u-ink)!important;font-weight:650!important}
 .workspace-app .panel>:is(.panel-title,.tqm-head,.head,.cs-head) p,.workspace-app .panel>:is(.head,.cs-head) :is(small,span.muted){color:#5b6f86!important}
 /* Ô chỉ số (KPI): nền pastel theo tông thay vì viền trái */
 .workspace-app .kpi-tile{border-radius:var(--umc-r-sm)!important;border:1px solid #d9e2ee!important;border-left-width:1px!important;box-shadow:var(--umc-shadow)!important;background:#fff!important;position:relative;overflow:hidden}
@@ -31,7 +31,7 @@
 .workspace-app .kpi-tile.tone-red::before{background:#e5484d}.workspace-app .kpi-tile.tone-purple::before,.workspace-app .kpi-tile.tone-violet::before{background:var(--umc-violet-dot)}
 .workspace-app .kpi-tile{padding-top:16px!important}
 /* Chip / huy hiệu dạng viên thuốc */
-.workspace-app .status-badge,.workspace-app .badge,.workspace-app .pill,.workspace-app .chip{border-radius:999px!important;font-weight:700!important;padding:3px 11px!important}
+.workspace-app .status-badge,.workspace-app .badge,.workspace-app .pill,.workspace-app .chip{border-radius:999px!important;font-weight:600!important;padding:3px 11px!important}
 /* Nút: bo 8px như UMC, nút chính đổ bóng nhẹ */
 .workspace-app .button,.workspace-app button.button{border-radius:8px!important}
 .workspace-app .button.primary{box-shadow:0 2px 8px rgba(13,113,186,.25)!important}
@@ -39,8 +39,8 @@
 /* Tab ngang */
 .workspace-app .workspace-flow-tabs a,.workspace-app .nav-group-bar a,.workspace-app .wf-tab{border-radius:8px!important}
 /* Tiêu đề trang: thẻ có vạch nhấn màu */
-.workspace-app .page-header{border-radius:var(--umc-r)!important;border:1px solid #d9e2ee!important;box-shadow:inset 0 5px 0 var(--umc-blue-dot),var(--umc-shadow)!important;padding-top:calc(var(--page-header-pt,0px) + 4px)}
-.workspace-app .page-header h1{letter-spacing:-.01em;font-weight:800!important}
+.workspace-app .page-header{border-radius:var(--umc-r)!important;border:1px solid #d9e2ee!important;box-shadow:inset 0 5px 0 var(--umc-blue-dot),var(--umc-shadow)!important;padding-top:calc(var(--page-header-pt,0px) + 14px)}
+.workspace-app .page-header h1{letter-spacing:-.01em;font-weight:650!important}
 /* Bảng: dòng thoáng, tiêu đề cột nền pastel */
 .workspace-app .table-wrap{border-radius:var(--umc-r-sm)!important;border:1px solid #d9e2ee}
 .workspace-app table thead th{background:#f1f6fc!important;color:#35547a!important;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
@@ -96,3 +96,71 @@
 }
 .workspace-app table.umc-cards tbody td>*{justify-self:start;max-width:100%}
 .workspace-app table.umc-cards tbody td>.status-badge,.workspace-app table.umc-cards tbody td>.pill{width:fit-content}
+
+/* ===== Chỉnh theo ảnh chụp của chủ sở hữu ===== */
+/* Bảng rộng trên màn hình lớn: ép vừa khung, ô xuống dòng; chỉ khi vẫn tràn mới chuyển thẻ */
+.workspace-app table.umc-fit{width:100%!important;min-width:0!important;table-layout:auto}
+.workspace-app table.umc-fit :is(th,td){white-space:normal!important;padding:8px 6px!important;min-width:0!important;max-width:none!important}
+.workspace-app table.umc-fit :is(.button,.status-badge){white-space:nowrap}
+.workspace-app table.umc-fit td{overflow-wrap:anywhere}
+.workspace-app table.umc-fit th{overflow-wrap:normal;word-break:normal}
+.workspace-app .status-badge{white-space:nowrap}
+/* Icon thừa cạnh tiêu đề thẻ (trùng chấm màu) */
+.workspace-app .panel>.panel-title h2>:is(.dp-section-icon,span:first-child:has(>svg)){display:none!important}
+/* Thẻ cạnh nhau không kéo giãn bằng nhau (tránh khoảng trắng thừa) */
+.workspace-app [class*="grid"]>.panel{align-self:start}
+/* Biểu đồ tròn: chú giải sát biểu đồ, không dạt hẳn sang phải */
+.workspace-app .tqm-donut-wrap{grid-template-columns:auto minmax(0,280px)!important;justify-content:center;gap:28px!important}
+.workspace-app .tqm-donut-legend>div{grid-template-columns:10px auto auto!important;justify-content:start;gap:10px!important}
+.workspace-app .tqm-donut-legend strong{margin-left:10px}
+/* Biểu đồ đường: không phóng quá cao */
+.workspace-app .tqm-trend svg{max-height:260px}
+@media(max-width:640px){.workspace-app .tqm-donut-wrap{grid-template-columns:1fr!important}}
+
+/* ===== Đợt 2 theo ảnh chụp ===== */
+/* Tiêu đề trang: nút thao tác được xuống dòng, thẻ tự cao theo nội dung (không tràn khỏi thẻ) */
+.workspace-app .page-header{flex-wrap:wrap;align-items:center;height:auto;overflow:visible}
+.workspace-app .page-header .page-header-main{flex:1 1 320px;min-width:0}
+.workspace-app .page-header .page-actions{flex-wrap:wrap;justify-content:flex-end;max-width:100%;margin-left:auto}
+/* Tiêu đề cột không chồng chữ khi xuống dòng */
+.workspace-app table thead th{line-height:1.3!important;vertical-align:middle}
+/* Thẻ bảng: nhãn/giá trị căn trái, bắt đầu từ trên cùng ô */
+.workspace-app table.umc-cards tbody td{align-content:start;text-align:left!important}
+/* Nút/liên kết nằm trực tiếp trong thẻ: có lề, không dính mép */
+.workspace-app .panel>button.button{margin:12px 16px}
+.workspace-app .panel>a:not(.button){display:block;padding:10px 16px}
+/* Phần mô tả dưới tiêu đề thẻ không bị cắt chân chữ */
+.workspace-app .panel>:is(.panel-title,.tqm-head,.head,.cs-head) p{line-height:1.5;padding-bottom:2px}
+/* Ô KPI ở Kiểm soát tài liệu: viền đều, không cong ở mép trái */
+.workspace-app .mobile-workflow-kpis>div{border-left-width:1px!important}
+/* EMR: nhãn trạng thái không đè lên tên cấu phần */
+.workspace-app .emr-command .ready-card em{position:static!important;grid-column:1/-1;justify-self:start;width:fit-content}
+.workspace-app .emr-command .ready-card{min-height:0}
+/* Biểu tượng thư mục không bị chữ đè */
+.workspace-app .dp-folder-icon{margin-right:6px;flex:0 0 auto}
+.workspace-app .dp-folder-label{gap:10px!important}
+/* EMR: tiêu đề + bộ lọc xuống hàng gọn, ô KPI viền đều */
+.workspace-app .emr-command .emr-title{flex-wrap:wrap;align-items:flex-start}
+.workspace-app .emr-command .emr-title>:first-child{flex:1 1 360px;min-width:0}
+.workspace-app .emr-command .emr-filters{flex:1 1 520px;justify-content:flex-end;align-items:flex-end}
+.workspace-app .emr-command .emr-kpis>*{border-left-width:1px!important}
+
+/* ===== Độ đậm chữ: dịu hơn (tối đa 600; tiêu đề lớn 650), dễ đọc như UMC ===== */
+.workspace-app :is(main,aside,nav) :is(strong,b,th,dt){font-weight:600!important}
+.workspace-app main :is(h1,h2,h3,h4){font-weight:650!important}
+.workspace-app .page-header h1{font-weight:700!important}
+.workspace-app main table td :is(strong,b,a,.cell-title){font-weight:600!important}
+.workspace-app :is(.button,button.button,.status-badge,.badge,.pill,.chip){font-weight:600!important}
+.workspace-app :is(.nav-link,.nav-link-label,.nav-group-title,.sidebar-nav a,.sidebar-nav button){font-weight:500!important}
+.workspace-app :is(.nav-link.active,.nav-link.active .nav-link-label){font-weight:600!important}
+.workspace-app .kpi-tile :is(strong,b){font-weight:700!important}
+
+/* Ma trận Eisenhower thu gọn cạnh danh sách việc */
+.workspace-app .mx-mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.workspace-app .mx-mini-cell{display:grid;gap:3px;padding:9px 12px;border:1px solid #d9e2ee;border-top-width:4px;border-radius:8px;background:#fff;text-decoration:none;color:inherit;min-width:0}
+.workspace-app .mx-mini-cell.tone-danger{border-top-color:#e5484d}.workspace-app .mx-mini-cell.tone-info{border-top-color:#0d71ba}.workspace-app .mx-mini-cell.tone-warning{border-top-color:#f08a1c}.workspace-app .mx-mini-cell.tone-neutral,.workspace-app .mx-mini-cell.tone-muted{border-top-color:#8a9099}
+.workspace-app .mx-mini-head{display:flex;align-items:center;gap:6px;font-size:13px}
+.workspace-app .mx-mini-head b{font-weight:700}.workspace-app .mx-mini-head span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#35547a}
+.workspace-app .mx-mini-head em{font-style:normal;font-weight:700;font-size:15px}
+.workspace-app .mx-mini-next{font-size:12px;color:#55657a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:700px){.workspace-app .mx-mini{grid-template-columns:repeat(2,minmax(0,1fr))}}

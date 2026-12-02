@@ -1,3 +1,5 @@
+import { csvToRows } from "@/lib/xlsx-rows";
+import { xlsxResponse } from "@/lib/xlsx-node";
 import { NextResponse } from "next/server";
 import { isOperationallyHiddenStatus } from "@/lib/operational-record";
 import { filterRegistryAnalyticsRows } from "@/lib/registry-analytics";
@@ -55,11 +57,5 @@ export async function GET(request: Request) {
     })),
   });
 
-  return new NextResponse(csv, {
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${analyticsExportFileName(year, month)}"`,
-      "Cache-Control": "private, no-store",
-    },
-  });
+  return xlsxResponse(csvToRows(csv), analyticsExportFileName(year, month), "Phân tích", false);
 }

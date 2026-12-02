@@ -1,3 +1,5 @@
+import { htmlToRows } from "@/lib/xlsx-rows";
+import { xlsxResponse } from "@/lib/xlsx-node";
 import { NextResponse } from "next/server";
 import { callerOrganizationId, requireApiPermission } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -47,7 +49,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       <table><thead><tr><th>STT</th><th>Nội dung nhiệm vụ</th><th>Kết quả kỳ vọng</th><th>Ngày bắt đầu</th><th>Hạn hoàn thành</th></tr></thead><tbody>${rows || '<tr><td colspan="5">Chưa có nhiệm vụ.</td></tr>'}</tbody></table>
     </body></html>`;
     const safe = String(data.record.record_code || "ke-hoach").replace(/[^A-Za-z0-9._-]+/g, "_");
-    return new NextResponse(html, { headers: { "Content-Type": "application/vnd.ms-excel; charset=utf-8", "Content-Disposition": `attachment; filename="${safe}.xls"`, "Cache-Control": "no-store" } });
+    return xlsxResponse(htmlToRows(html), `${safe}.xlsx`, "Kế hoạch", false);
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Không xuất được Excel." }, { status: 400 });
   }

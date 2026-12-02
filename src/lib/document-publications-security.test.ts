@@ -700,7 +700,7 @@ describe("Document publications: sửa văn bản + tìm kiếm thư viện + ba
   it("UI: nút Xuất Excel xuất đúng danh sách đang tải (documents), theo quy ước bảng HTML .xls đã dùng ở EMR, không cần route riêng", () => {
     const client = read("src/components/document-publications-client.tsx");
     expect(client).toContain("function exportExcel() {");
-    expect(client).toContain('type: "application/vnd.ms-excel;charset=utf-8"');
+    expect(client).toContain('downloadXlsx("kiem-soat-tai-lieu.xlsx"');
     expect(client).toContain('onClick={exportExcel}');
   });
 });

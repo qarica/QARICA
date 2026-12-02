@@ -1,10 +1,12 @@
 "use client";
 
+import { downloadXlsx } from "@/lib/xlsx-browser";
+import { csvToRows } from "@/lib/xlsx-rows";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 
-// Danh sách chưa có nút xuất riêng: thêm nút "Xuất CSV" dùng chung vào thanh thao tác của tiêu đề trang.
+// Danh sách chưa có nút xuất riêng: thêm nút "Xuất Excel" dùng chung vào thanh thao tác của tiêu đề trang.
 // Xuất đúng những gì đang hiển thị trong bảng danh sách đầu tiên (đã áp bộ lọc/tìm kiếm). Không gọi máy chủ.
 const EXPORT_PATHS = /^\/(incidents|monitoring|feedback|inspections|assessments|external-assessments|indicators|improvement\/(projects|proposals)|safety-alerts|directives|reports|fmea)\/?$/;
 
@@ -49,18 +51,10 @@ export function GlobalTableCsvExport() {
       onClick={() => {
         const table = document.querySelector("main table") as HTMLTableElement | null;
         if (!table) return;
-        const blob = new Blob(["\uFEFF" + tableToCsv(table)], { type: "text/csv;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `${pathname.replace(/\W+/g, "-").replace(/^-|-$/g, "") || "danh-sach"}-${new Date().toISOString().slice(0, 10)}.csv`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
+        void downloadXlsx(`${pathname.replace(/\W+/g, "-").replace(/^-|-$/g, "") || "danh-sach"}-${new Date().toISOString().slice(0, 10)}.xlsx`, csvToRows(tableToCsv(table)), "Danh sách");
       }}
     >
-      Xuất CSV
+      Xuất Excel
     </button>,
     host,
   );

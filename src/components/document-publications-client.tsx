@@ -1,5 +1,7 @@
 "use client";
 
+import { downloadXlsx } from "@/lib/xlsx-browser";
+import { htmlToRows } from "@/lib/xlsx-rows";
 import Link from "next/link";
 import { Fragment, useMemo, useState } from "react";
 import { Icon } from "@/components/icon";
@@ -635,15 +637,7 @@ export function DocumentPublicationsClient({
           .join("");
       });
     const html = `<!doctype html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>table{border-collapse:collapse;font-family:Arial;font-size:10pt}th,td{border:1px solid #777;padding:5px;vertical-align:top}th{background:#e5e7eb;font-weight:bold}</style></head><body><table><thead><tr>${header.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r}</tr>`).join("") || `<tr><td colspan="${header.length}">Chưa có dữ liệu.</td></tr>`}</tbody></table></body></html>`;
-    const blob = new Blob([html], { type: "application/vnd.ms-excel;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = "kiem-soat-tai-lieu.xls";
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    URL.revokeObjectURL(url);
+    void downloadXlsx("kiem-soat-tai-lieu.xlsx", htmlToRows(html), "Tài liệu");
   }
 
   return (
