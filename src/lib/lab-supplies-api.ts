@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 // Cột trả về cho danh mục/sổ — dùng chung giữa API và trang để form → body →
 // API → SELECT luôn khớp (CLAUDE.md nguyên tắc 5).
-export const ITEM_SELECT = "id,code,barcode,name,category,unit,manufacturer,storage_condition,min_stock,expiry_warning_days,is_active,notes,created_at,updated_at";
+export const ITEM_SELECT = "id,code,barcode,name,category,unit,manufacturer,storage_condition,min_stock,unit_price,expiry_warning_days,is_active,notes,created_at,updated_at";
 export const MOVEMENT_SELECT =
   "id,item_id,lot_id,movement_type,quantity_delta,movement_date,reference_no,counterparty,reason_code,note,stocktake_id,system_quantity,counted_quantity,created_by,created_at,item:lab_supply_items(code,name,unit),lot:lab_supply_lots(lot_number,expiry_date)";
 export const LOT_BALANCE_SELECT = "lot_id,item_id,lot_number,expiry_date,created_at,balance";

@@ -1,6 +1,6 @@
 // Xuất Excel (.xlsx thật) cho Kho hóa chất & VTYT XN. File này CHỈ dựng dữ liệu bảng (hàm thuần, không import "@/...",
 // kiểm thử được); việc ghi ra .xlsx nằm ở lab-supplies-xlsx.ts. Số lượng là SỐ (Excel cộng/lọc được), không phải chữ.
-import { CATEGORY_LABEL, MOVEMENT_LABEL, REASON_LABEL, daysUntilExpiry, fmtDate, itemStockStatus, lotExpiryStatus, suggestedOrderQuantity, type MovementType, type SupplyCategory } from "./lab-supplies";
+import { CATEGORY_LABEL, MOVEMENT_LABEL, REASON_LABEL, daysUntilExpiry, fmtDate, itemStockStatus, lineAmount, lotExpiryStatus, suggestedOrderQuantity, type MovementType, type SupplyCategory } from "./lab-supplies";
 
 export type Cell = string | number;
 
@@ -14,7 +14,7 @@ export function withStt(sheet: SheetSpec): SheetSpec {
   return { ...sheet, headers: ["STT", ...sheet.headers], rows: sheet.rows.map((r, i) => [i + 1, ...r]), widths: sheet.widths ? [6, ...sheet.widths] : undefined };
 }
 
-export type ExportItem = { id: string; code: string; barcode: string | null; name: string; category: SupplyCategory; unit: string; manufacturer: string | null; storage_condition: string | null; min_stock: number | string; expiry_warning_days: number; is_active: boolean };
+export type ExportItem = { id: string; code: string; barcode: string | null; name: string; category: SupplyCategory; unit: string; manufacturer: string | null; storage_condition: string | null; min_stock: number | string; unit_price?: number | string | null; expiry_warning_days: number; is_active: boolean };
 export type ExportLot = { lot_id: string; item_id: string; lot_number: string; expiry_date: string | null; balance: number | string };
 export type ExportMovement = {
   movement_date: string;
@@ -48,7 +48,7 @@ export function buildStockSheets(items: ExportItem[], lots: ExportLot[], today: 
     n++;
     const stock = itemStockStatus(total, num(item.min_stock));
     const expiries = itemLots.map((l) => l.expiry_date).filter(Boolean).sort() as string[];
-    itemRows.push([n, item.code, item.barcode || "", item.name, CATEGORY_LABEL[item.category], item.unit, total, num(item.min_stock), STOCK_LABEL[stock], itemLots.length, vn(expiries[0]), item.is_active ? "Đang dùng" : "Ngưng dùng"]);
+    itemRows.push([n, item.code, item.barcode || "", item.name, CATEGORY_LABEL[item.category], item.unit, total, num(item.min_stock), STOCK_LABEL[stock], itemLots.length, vn(expiries[0]), item.is_active ? "Đang dùng" : "Ngưng dùng", item.unit_price === null || item.unit_price === undefined ? "" : Number(item.unit_price), lineAmount(total, item.unit_price) ?? ""]);
     for (const l of [...itemLots].sort((a, b) => (a.expiry_date || "9999").localeCompare(b.expiry_date || "9999"))) {
       const st = lotExpiryStatus(l.expiry_date, item.expiry_warning_days, today);
       const d = daysUntilExpiry(l.expiry_date, today);
@@ -56,7 +56,7 @@ export function buildStockSheets(items: ExportItem[], lots: ExportLot[], today: 
     }
   }
   return [
-    { name: "Tồn theo vật tư", title: `Tồn kho ${noun} — tại ngày ${vn(today)}`, headers: ["STT", "Mã VT", "Mã vạch", "Tên vật tư", "Nhóm", "ĐVT", "Tồn", "Định mức tối thiểu", "Tình trạng tồn", "Số lô còn tồn", "Hạn dùng gần nhất", "Trạng thái"], rows: itemRows, emptyText: "Chưa có vật tư.", widths: [6, 12, 16, 34, 22, 8, 10, 12, 14, 10, 14, 12] },
+    { name: "Tồn theo vật tư", title: `Tồn kho ${noun} — tại ngày ${vn(today)}`, headers: ["STT", "Mã VT", "Mã vạch", "Tên vật tư", "Nhóm", "ĐVT", "Tồn", "Định mức tối thiểu", "Tình trạng tồn", "Số lô còn tồn", "Hạn dùng gần nhất", "Trạng thái", "Đơn giá (₫)", "Thành tiền tồn (₫)"], rows: itemRows, emptyText: "Chưa có vật tư.", widths: [6, 12, 16, 34, 22, 8, 10, 12, 14, 10, 14, 12, 14, 18] },
     { name: "Tồn theo lô", title: "Chi tiết tồn theo lô (hạn dùng gần nhất trước)", headers: ["Mã VT", "Tên vật tư", "Số lô", "Hạn dùng", "Số ngày còn lại", "Tình trạng hạn", "Tồn", "ĐVT"], rows: lotRows, emptyText: "Chưa có lô nào còn tồn.", widths: [12, 34, 16, 13, 12, 16, 10, 8] },
   ].map(withStt);
 }
@@ -117,15 +117,15 @@ export function buildReplenishmentSheets(items: ExportItem[], lots: ExportLot[],
   ].map(withStt);
 }
 
-export type ReportRow = { code: string; name: string; unit: string; category: SupplyCategory; opening: number; receipts: number; issues: number; disposals: number; adjustments: number; closing: number };
+export type ReportRow = { code: string; name: string; unit: string; category: SupplyCategory; opening: number; receipts: number; issues: number; disposals: number; adjustments: number; closing: number; unit_price?: number | null; opening_amount?: number | null; receipts_amount?: number | null; issues_amount?: number | null; closing_amount?: number | null };
 
 /** Báo cáo Nhập–Xuất–Tồn theo kỳ. */
 export function buildReportSheets(rows: ReportRow[], from: string, to: string, noun = "hóa chất & VTYT xét nghiệm"): SheetSpec[] {
-  const data: Cell[][] = rows.map((r) => [r.code, r.name, CATEGORY_LABEL[r.category], r.unit, num(r.opening), num(r.receipts), num(r.issues), num(r.disposals), num(r.adjustments), num(r.closing)]);
-  return [{ name: "Nhập-Xuất-Tồn", title: `Báo cáo Nhập – Xuất – Tồn kho ${noun} — từ ${vn(from)} đến ${vn(to)}`, headers: ["Mã VT", "Tên vật tư", "Nhóm", "ĐVT", "Tồn đầu kỳ", "Nhập trong kỳ", "Xuất dùng", "Hủy hàng", "Điều chỉnh (kiểm kê/hao hụt)", "Tồn cuối kỳ"], rows: data, emptyText: "Không có số liệu trong kỳ.", widths: [12, 34, 22, 8, 12, 12, 12, 12, 16, 12] }].map(withStt);
+  const data: Cell[][] = rows.map((r) => [r.code, r.name, CATEGORY_LABEL[r.category], r.unit, num(r.opening), num(r.receipts), num(r.issues), num(r.disposals), num(r.adjustments), num(r.closing), r.unit_price ?? "", r.opening_amount ?? "", r.receipts_amount ?? "", r.issues_amount ?? "", r.closing_amount ?? ""]);
+  return [{ name: "Nhập-Xuất-Tồn", title: `Báo cáo Nhập – Xuất – Tồn kho ${noun} — từ ${vn(from)} đến ${vn(to)}`, headers: ["Mã VT", "Tên vật tư", "Nhóm", "ĐVT", "Tồn đầu kỳ", "Nhập trong kỳ", "Xuất dùng", "Hủy hàng", "Điều chỉnh (kiểm kê/hao hụt)", "Tồn cuối kỳ", "Đơn giá (₫)", "Thành tiền tồn đầu", "Thành tiền nhập", "Thành tiền xuất", "Thành tiền tồn cuối"], rows: data, emptyText: "Không có số liệu trong kỳ.", widths: [12, 34, 22, 8, 12, 12, 12, 12, 16, 12, 14, 18, 16, 16, 18] }].map(withStt);
 }
 
 export function buildImportTemplateSheets(headers: string[]): SheetSpec[] {
-  const example: Cell[] = ["HC001", "Thuốc thử Glucose", "Hóa chất", "Hộp", "Roche", "8930000000011", 5, 30, "2–8°C", ""];
+  const example: Cell[] = ["HC001", "Thuốc thử Glucose", "Hóa chất", "Hộp", "Roche", "8930000000011", 5, 1250000, 30, "2–8°C", ""];
   return [{ name: "Danh mục vật tư", title: "Mẫu nhập danh mục vật tư. Dòng 3 là VÍ DỤ — ghi đè hoặc xóa, điền danh mục từ dòng 3 trở xuống rồi lưu .xlsx và tải lên. Cột có dấu * là bắt buộc. Nhóm: Hóa chất / Vật tư tiêu hao / Chất chuẩn / Khác.", headers, rows: [example], emptyText: "", widths: [14, 34, 18, 12, 18, 18, 14, 14, 18, 24] }];
 }

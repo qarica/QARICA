@@ -142,6 +142,34 @@ export function signedDelta(type: MovementType, quantity: number): number {
   return quantity; // ADJUST: giữ nguyên dấu người dùng chọn
 }
 
+/** Định dạng tiền VNĐ, làm tròn đồng. null/NaN → "—". */
+export function formatMoney(value: number | string | null | undefined): string {
+  if (value === null || value === undefined || value === "") return "—";
+  const n = Number(value);
+  if (!Number.isFinite(n)) return "—";
+  return `${new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 }).format(Math.round(n))} ₫`;
+}
+
+/** Đọc đơn giá nhập tay: "5.607", "5,607.5", "5607" → số không âm; rỗng → null; sai → undefined. */
+export function parseUnitPrice(raw: unknown): number | null | undefined {
+  const text = String(raw ?? "").trim().replace(/\s|₫|đ|vnđ|vnd/gi, "");
+  if (text === "") return null;
+  let normalized = text;
+  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(text)) normalized = text.replace(/\./g, "").replace(",", ".");
+  else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(text)) normalized = text.replace(/,/g, "");
+  else normalized = text.replace(",", ".");
+  const n = Number(normalized);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : undefined;
+}
+
+/** Thành tiền = số lượng × đơn giá; chưa có đơn giá → null. */
+export function lineAmount(quantity: number | string | null | undefined, unitPrice: number | string | null | undefined): number | null {
+  if (unitPrice === null || unitPrice === undefined || unitPrice === "") return null;
+  const q = Number(quantity ?? 0), p = Number(unitPrice);
+  if (!Number.isFinite(q) || !Number.isFinite(p)) return null;
+  return Math.round(q * p);
+}
+
 export function formatQuantity(value: number | string | null | undefined): string {
   const n = Number(value ?? 0);
   if (!Number.isFinite(n)) return "0";

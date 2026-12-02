@@ -4,13 +4,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/icon";
 import { LabItemCard } from "@/components/lab-supplies-item-card";
-import { MOVEMENT_LABEL, REASON_LABEL, formatQuantity, type MovementType, type SupplyCategory, type SupplyKind, fmtDate, fmtDateTime as formatDateTime } from "../lib/lab-supplies";
+import { MOVEMENT_LABEL, REASON_LABEL, formatMoney, formatQuantity, lineAmount, type MovementType, type SupplyCategory, type SupplyKind, fmtDate, fmtDateTime as formatDateTime } from "../lib/lab-supplies";
 import { JOURNAL_LABEL, LEDGER_EPOCH, buildPeriods, periodRange, type ClosingRow, type PeriodView } from "../lib/lab-supplies-period";
 import { LabDateInput } from "./lab-supplies-date-input";
 import { LEDGER_GUIDE, LabGuide } from "./lab-supplies-guide";
 import { callApi, itemLabel, num, resolveItem, type Item, type Movement } from "./lab-supplies-types";
 
-type ReportRow = { item_id: string; code: string; name: string; unit: string; category: SupplyCategory; is_active: boolean; min_stock: number; opening: number; receipts: number; issues: number; disposals: number; adjustments: number; closing: number };
+type ReportRow = { item_id: string; code: string; name: string; unit: string; category: SupplyCategory; is_active: boolean; min_stock: number; opening: number; receipts: number; issues: number; disposals: number; adjustments: number; closing: number; unit_price?: number | null; opening_amount?: number | null; receipts_amount?: number | null; issues_amount?: number | null; closing_amount?: number | null };
 type Reopening = { id: string; period_end: string; reason: string; closed_by_name: string; closed_at: string | null; reopened_by_name: string; reopened_at: string };
 type JournalEvent = { id: string; created_at: string; action_type: string; label: string; actor_name: string; summary: string };
 type Sub = "ledger" | "card" | "report" | "closings" | "journal";
@@ -193,7 +193,7 @@ function PeriodLedger({ supplyKind, search, today, periods, periodsLoaded, sel, 
       <p className="muted tiny ls-note">{busy ? "Đang tải…" : `${total} phiếu trong kỳ đã chọn`}{q ? ` khớp “${q}”` : ""}. Sổ không sửa/xóa được — sai sót sửa bằng phiếu điều chỉnh ở chi tiết vật tư.</p>
       <div className="table-wrap">
         <table>
-          <thead><tr><th className="ls-stt">STT</th><th>Ngày</th><th>Loại</th><th>Vật tư</th><th>Lô</th><th className="ls-num">Số lượng</th><th>Số phiếu / người nhận</th><th>Lý do / ghi chú</th><th>Người ghi</th></tr></thead>
+          <thead><tr><th className="ls-stt">STT</th><th>Ngày</th><th>Loại</th><th>Vật tư</th><th>Lô</th><th className="ls-num">Số lượng</th><th className="ls-num">Thành tiền</th><th>Số phiếu / người nhận</th><th>Lý do / ghi chú</th><th>Người ghi</th></tr></thead>
           <tbody>
             {rows.map((m, i) => {
               const idx = (page - 1) * PAGE_SIZE + i;
@@ -206,6 +206,7 @@ function PeriodLedger({ supplyKind, search, today, periods, periodsLoaded, sel, 
                   <td><strong>{m.item?.name}</strong><span className="subline">{m.item?.code}</span></td>
                   <td>{m.lot?.lot_number || "—"}{m.lot?.expiry_date ? <span className="subline">HSD {fmtDate(m.lot.expiry_date)}</span> : null}</td>
                   <td className="ls-num"><strong style={{ color: d < 0 ? "#b45309" : "#15803d" }}>{d > 0 ? "+" : "−"}{formatQuantity(Math.abs(d))}</strong> {m.item?.unit}</td>
+                  <td className="ls-num">{(() => { const a = lineAmount(Math.abs(d), (m.item as { unit_price?: number | string | null } | null | undefined)?.unit_price); return a === null ? "—" : <span style={{ color: d < 0 ? "#b45309" : "#15803d" }}>{d > 0 ? "+" : "−"}{formatMoney(a)}</span>; })()}</td>
                   <td>{[m.reference_no, m.counterparty].filter(Boolean).join(" · ") || "—"}</td>
                   <td>{[m.reason_code ? REASON_LABEL[m.reason_code] || m.reason_code : "", m.note].filter(Boolean).join(" — ") || "—"}</td>
                   <td>{m.actor_name || "—"}</td>
@@ -213,7 +214,7 @@ function PeriodLedger({ supplyKind, search, today, periods, periodsLoaded, sel, 
               );
             })}
             {!rows.length && !busy ? (
-              <tr><td colSpan={9}>
+              <tr><td colSpan={10}>
                 <div className="empty-state">
                   Không có phiếu nào trong kỳ này.
                   {sel.key === "open" && firstClosed ? <> Phiếu của kỳ đã chốt vẫn xem được: <button type="button" className="button secondary small" onClick={() => onShowClosed(firstClosed)}>Xem kỳ đã chốt gần nhất</button></> : null}
@@ -270,7 +271,7 @@ function ReportView({ today, supplyKind, periods, sel, setSel }: { today: string
       {error ? <div className="alert error">{error}</div> : null}
       <div className="table-wrap">
         <table>
-          <thead><tr><th className="ls-stt">STT</th><th>Mã</th><th>Vật tư</th><th>ĐVT</th><th className="ls-num">Tồn đầu kỳ</th><th className="ls-num">Nhập</th><th className="ls-num">Xuất dùng</th><th className="ls-num">Hủy</th><th className="ls-num">Điều chỉnh</th><th className="ls-num">Tồn cuối kỳ</th></tr></thead>
+          <thead><tr><th className="ls-stt">STT</th><th>Mã</th><th>Vật tư</th><th>ĐVT</th><th className="ls-num">Tồn đầu kỳ</th><th className="ls-num">Nhập</th><th className="ls-num">Xuất dùng</th><th className="ls-num">Hủy</th><th className="ls-num">Điều chỉnh</th><th className="ls-num">Tồn cuối kỳ</th><th className="ls-num">Đơn giá</th><th className="ls-num">Thành tiền tồn cuối</th></tr></thead>
           <tbody>
             {visible.map((r, idx) => (
               <tr key={r.item_id}>
@@ -278,14 +279,16 @@ function ReportView({ today, supplyKind, periods, sel, setSel }: { today: string
                 <td><code className="code-pill">{r.code}</code></td><td><strong>{r.name}</strong></td><td>{r.unit}</td>
                 <td className="ls-num">{formatQuantity(r.opening)}</td><td className="ls-num">{formatQuantity(r.receipts)}</td><td className="ls-num">{formatQuantity(r.issues)}</td>
                 <td className="ls-num">{formatQuantity(r.disposals)}</td><td className="ls-num">{formatQuantity(r.adjustments)}</td><td className="ls-num"><strong>{formatQuantity(r.closing)}</strong></td>
+                <td className="ls-num">{formatMoney(r.unit_price)}</td><td className="ls-num"><strong>{formatMoney(r.closing_amount)}</strong></td>
               </tr>
             ))}
-            {rows === null ? <tr><td colSpan={10}><div className="empty-state">Đang tải báo cáo…</div></td></tr> : null}
-            {rows !== null && !visible.length ? <tr><td colSpan={10}><div className="empty-state">Không có số liệu trong kỳ.</div></td></tr> : null}
+            {rows === null ? <tr><td colSpan={12}><div className="empty-state">Đang tải báo cáo…</div></td></tr> : null}
+            {rows !== null && !visible.length ? <tr><td colSpan={12}><div className="empty-state">Không có số liệu trong kỳ.</div></td></tr> : null}
           </tbody>
+          {rows !== null && visible.length ? <tfoot><tr><td colSpan={4} className="ls-num"><strong>Tổng giá trị (₫)</strong></td><td className="ls-num">{formatMoney(visible.reduce((s, r) => s + (r.opening_amount ?? 0), 0))}</td><td className="ls-num">{formatMoney(visible.reduce((s, r) => s + (r.receipts_amount ?? 0), 0))}</td><td className="ls-num">{formatMoney(visible.reduce((s, r) => s + (r.issues_amount ?? 0), 0))}</td><td colSpan={2} /><td className="ls-num" colSpan={2} /><td className="ls-num"><strong>{formatMoney(visible.reduce((s, r) => s + (r.closing_amount ?? 0), 0))}</strong></td></tr></tfoot> : null}
         </table>
       </div>
-      <p className="muted tiny ls-note">Tồn đầu kỳ = tổng sổ trước ngày bắt đầu; tồn cuối = tổng sổ đến hết ngày kết thúc. Không có số tồn nhập tay nên báo cáo luôn khớp sổ.</p>
+      <p className="muted tiny ls-note">Tổng giá trị theo cột: tồn đầu · nhập · xuất dùng · tồn cuối (thành tiền = số lượng × đơn giá hiện hành của vật tư; vật tư chưa có đơn giá không được tính). Tồn đầu kỳ = tổng sổ trước ngày bắt đầu; tồn cuối = tổng sổ đến hết ngày kết thúc. Không có số tồn nhập tay nên báo cáo luôn khớp sổ.</p>
     </>
   );
 }

@@ -1,10 +1,10 @@
 // Nhập danh mục vật tư từ Excel/CSV cho Kho hóa chất & VTYT XN. Hàm thuần (không import "@/...") để kiểm thử.
 // Cột nhận theo TÊN tiêu đề (không phân biệt hoa/thường/dấu), không cố định thứ tự — vì file do người dùng tự soạn.
-import { CATEGORY_LABEL, type SupplyCategory } from "./lab-supplies";
+import { CATEGORY_LABEL, parseUnitPrice, type SupplyCategory } from "./lab-supplies";
 
 export const MAX_IMPORT_ROWS = 2000;
 
-export type ImportField = "code" | "name" | "category" | "unit" | "manufacturer" | "barcode" | "min_stock" | "expiry_warning_days" | "storage_condition" | "notes";
+export type ImportField = "code" | "name" | "category" | "unit" | "manufacturer" | "barcode" | "min_stock" | "unit_price" | "expiry_warning_days" | "storage_condition" | "notes";
 
 export const IMPORT_TEMPLATE_HEADERS: { field: ImportField; label: string; required?: boolean }[] = [
   { field: "code", label: "Mã vật tư", required: true },
@@ -14,6 +14,7 @@ export const IMPORT_TEMPLATE_HEADERS: { field: ImportField; label: string; requi
   { field: "manufacturer", label: "Hãng sản xuất" },
   { field: "barcode", label: "Mã vạch" },
   { field: "min_stock", label: "Định mức tối thiểu" },
+  { field: "unit_price", label: "Đơn giá (₫)" },
   { field: "expiry_warning_days", label: "Báo hết hạn trước (ngày)" },
   { field: "storage_condition", label: "Điều kiện bảo quản" },
   { field: "notes", label: "Ghi chú" },
@@ -37,6 +38,7 @@ const ALIASES: Record<ImportField, string[]> = {
   manufacturer: ["hang san xuat", "hang sx", "nha san xuat", "hang", "manufacturer"],
   barcode: ["ma vach", "ma vach ma qr", "barcode", "ma qr", "ma vach qr"],
   min_stock: ["dinh muc toi thieu", "dinh muc", "ton toi thieu", "ton kho toi thieu", "min"],
+  unit_price: ["don gia", "don gia vnd", "don gia d", "gia", "gia ban", "gia nhap"],
   expiry_warning_days: ["bao het han truoc ngay", "bao het han truoc", "so ngay canh bao", "canh bao het han", "bao truoc het han ngay"],
   storage_condition: ["dieu kien bao quan", "bao quan"],
   notes: ["ghi chu", "note", "notes"],
@@ -83,6 +85,7 @@ export type ParsedItem = {
   manufacturer: string | null;
   barcode: string | null;
   min_stock: number;
+  unit_price: number | null;
   expiry_warning_days: number;
   storage_condition: string | null;
   notes: string | null;
@@ -125,6 +128,9 @@ export function parseItemRows(rows: unknown[][], existingCodes: Set<string>, exi
     const category = parseCategory(cell(row, columns.category));
     if (!category) errors.push(`Nhóm “${cell(row, columns.category)}” không hợp lệ (Hóa chất / Vật tư tiêu hao / Chất chuẩn / Khác)`);
     const min = parseNonNegative(cell(row, columns.min_stock), "Định mức tối thiểu", errors, 0);
+    const priceText = cell(row, columns.unit_price);
+    const price = parseUnitPrice(priceText);
+    if (price === undefined) errors.push("Đơn giá phải là số không âm");
     const warnRaw = parseNonNegative(cell(row, columns.expiry_warning_days), "Số ngày báo hết hạn", errors, 30);
     if (!Number.isInteger(warnRaw) || warnRaw > 3650) errors.push("Số ngày báo hết hạn phải là số nguyên từ 0 đến 3650");
     const barcode = cell(row, columns.barcode);
@@ -156,6 +162,7 @@ export function parseItemRows(rows: unknown[][], existingCodes: Set<string>, exi
             manufacturer: cell(row, columns.manufacturer) || null,
             barcode: barcode || null,
             min_stock: min,
+            unit_price: price === undefined ? null : price,
             expiry_warning_days: warnRaw,
             storage_condition: cell(row, columns.storage_condition) || null,
             notes: cell(row, columns.notes) || null,

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { categoryInKind, fmtDateFile, isIsoDate, parseSupplyKind, todayInVietnam, type SupplyCategory } from "@/lib/lab-supplies";
+import { categoryInKind, fmtDateFile, isIsoDate, lineAmount, parseSupplyKind, todayInVietnam, type SupplyCategory } from "@/lib/lab-supplies";
 import { buildReportSheets } from "@/lib/lab-supplies-export";
 import { XLSX_CONTENT_TYPE, sheetsToXlsx, xlsxFileName } from "@/lib/lab-supplies-xlsx";
 import { labSuppliesContext } from "@/lib/lab-supplies-api";
@@ -19,6 +19,7 @@ type ReportRow = {
   disposals: number;
   adjustments: number;
   closing: number;
+  unit_price?: number | null;
 };
 
 // Báo cáo Nhập – Xuất – Tồn theo kỳ [from, to]. Tồn đầu kỳ = tổng sổ trước
@@ -43,8 +44,16 @@ export async function GET(request: Request) {
   }).order("code", { ascending: true }).order("item_id", { ascending: true }).range(a, b));
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
+  const { data: priceRows } = await ctx.admin.from("lab_supply_items").select("id,unit_price").eq("organization_id", ctx.organizationId).not("unit_price", "is", null);
+  const priceOf = new Map<string, number>(((priceRows ?? []) as { id: string; unit_price: number | string }[]).map((x) => [x.id, Number(x.unit_price)]));
+
   const rows = ((data ?? []) as ReportRow[]).filter((r) => categoryInKind(r.category, kind)).map((r) => ({
     ...r,
+    unit_price: priceOf.has(r.item_id) ? (priceOf.get(r.item_id) as number) : null,
+    opening_amount: lineAmount(Number(r.opening), priceOf.get(r.item_id) ?? null),
+    receipts_amount: lineAmount(Number(r.receipts), priceOf.get(r.item_id) ?? null),
+    issues_amount: lineAmount(Number(r.issues), priceOf.get(r.item_id) ?? null),
+    closing_amount: lineAmount(Number(r.closing), priceOf.get(r.item_id) ?? null),
     min_stock: Number(r.min_stock),
     opening: Number(r.opening),
     receipts: Number(r.receipts),

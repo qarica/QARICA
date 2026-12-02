@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { CATEGORIES, type SupplyCategory } from "@/lib/lab-supplies";
+import { CATEGORIES, parseUnitPrice, type SupplyCategory } from "@/lib/lab-supplies";
 import { fetchAllPages } from "@/lib/lab-supplies-paging";
 import { ITEM_SELECT, clean, cleanOrNull, labSuppliesContext, parseBarcode, writeAudit } from "@/lib/lab-supplies-api";
 
@@ -43,6 +43,8 @@ export async function POST(request: Request) {
   if (!CATEGORY_SET.has(category)) return NextResponse.json({ error: "Nhóm vật tư không hợp lệ." }, { status: 400 });
   const barcode = parseBarcode(body.barcode);
   if ("error" in barcode) return NextResponse.json({ error: barcode.error }, { status: 400 });
+  const unitPrice = parseUnitPrice(body.unit_price);
+  if (unitPrice === undefined) return NextResponse.json({ error: "Đơn giá phải là số không âm." }, { status: 400 });
   const thresholds = parseThresholds(body);
   if ("error" in thresholds) return NextResponse.json({ error: thresholds.error }, { status: 400 });
 
@@ -58,6 +60,7 @@ export async function POST(request: Request) {
       manufacturer: cleanOrNull(body.manufacturer),
       storage_condition: cleanOrNull(body.storage_condition),
       min_stock: thresholds.minStock,
+      unit_price: unitPrice,
       expiry_warning_days: thresholds.warnDays,
       notes: cleanOrNull(body.notes),
       created_by: ctx.userId,

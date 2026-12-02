@@ -88,7 +88,7 @@ describe("xuất Excel kho: file .xlsx thật, số là ô số", () => {
   });
   it("sổ, báo cáo, mẫu nhập: tiêu đề cột đủ; rỗng vẫn hợp lệ", () => {
     expect(buildLedgerSheets([], "2026-01-01", "2026-11-26")[0].emptyText).toContain("Không có phiếu nào");
-    expect(buildReportSheets([], "2026-11-01", "2026-11-26")[0].headers).toHaveLength(11);
+    expect(buildReportSheets([], "2026-11-01", "2026-11-26")[0].headers).toHaveLength(16);
     expect(buildImportTemplateSheets(["Mã vật tư *"])[0].headers).toEqual(["Mã vật tư *"]);
   });
   it("ghi ra .xlsx thật và đọc lại được: nhiều trang tính, số vẫn là số, chữ tiếng Việt nguyên vẹn, tiêu đề ở dòng 1", async () => {
