@@ -56,3 +56,43 @@
 @media(prefers-reduced-motion:reduce){.workspace-app .modal-card{animation:none!important}}
 /* Thông báo/ghi chú: thẻ mềm */
 .workspace-app .alert{border-radius:var(--umc-r-sm)!important}
+
+/* ===== Bảng rộng → thẻ (không phải kéo ngang); gắn tự động bởi GlobalResponsiveUi ===== */
+.workspace-app table.umc-cards{display:block!important;min-width:0!important;width:100%!important;border:0!important}
+.workspace-app table.umc-cards thead{display:none!important}
+.workspace-app table.umc-cards tbody{display:grid!important;gap:12px;width:100%}
+.workspace-app table.umc-cards tbody tr{display:block!important;border:1px solid #e3ecf6!important;border-radius:var(--umc-r-sm);background:#fff;padding:6px 14px;box-shadow:var(--umc-shadow)}
+.workspace-app table.umc-cards tbody tr:hover td{background:transparent}
+.workspace-app table.umc-cards tbody td{display:grid!important;grid-template-columns:minmax(96px,34%) minmax(0,1fr);gap:10px;align-items:start;width:auto!important;max-width:none!important;min-width:0!important;border:0!important;border-bottom:1px dashed #e3ecf6!important;padding:8px 0!important;white-space:normal!important;overflow-wrap:anywhere}
+.workspace-app table.umc-cards tbody td:last-child{border-bottom:0!important}
+.workspace-app table.umc-cards tbody td::before{content:attr(data-label);color:#5b6f86;font-size:12px;font-weight:700;letter-spacing:.01em}
+.workspace-app table.umc-cards tbody td[data-label=""]::before,.workspace-app table.umc-cards tbody td:not([data-label])::before{display:none}
+.workspace-app table.umc-cards tbody td[data-label=""],.workspace-app table.umc-cards tbody td:not([data-label]){grid-template-columns:1fr}
+.workspace-app table.umc-cards tbody td:empty{display:none!important}
+.workspace-app table.umc-cards tbody td[colspan]{display:block!important}
+.workspace-app table.umc-cards tbody td[colspan]::before{display:none}
+.workspace-app .table-wrap:has(table.umc-cards){overflow:visible!important;border:0!important;background:transparent!important}
+/* sàn cỡ chữ 12px */
+.workspace-app .umc-min-font{font-size:12px!important}
+
+/* ===== Ghi chú, hướng dẫn phụ: ẩn mặc định cho gọn (nhãn lỗi/cảnh báo thông báo lỗi vẫn hiện) ===== */
+.workspace-app :is(.scope-note,.qa-note,.ls-note,.pw-hint,.blueprint-note,.mx-note,.trace-note,.tqm-loop-note,.rsc-note,.recurring-help,.rca-help,.qre-help,.qd-help,.permission-note,.risk-matrix-note,.registry-filter-note,.lesson-note):not(.recheck-row){display:none!important}
+.workspace-app .page-header p{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;max-width:68ch}
+.workspace-app .page-header:hover p{-webkit-line-clamp:4}
+.workspace-app .panel>:is(.panel-title,.tqm-head,.head,.cs-head) p{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.workspace-app .panel>:is(.panel-title,.tqm-head,.head,.cs-head):hover p{-webkit-line-clamp:4}
+@media(max-width:640px){
+  .workspace-app .page-header p,.workspace-app .panel>:is(.panel-title,.tqm-head,.head,.cs-head) p{display:none!important}
+}
+/* Cỡ chữ nền dễ đọc, không to quá */
+.workspace-app main{font-size:14.5px;line-height:1.5}
+.workspace-app .page-header h1{font-size:clamp(21px,2.1vw,26px)!important}
+/* màn hình rộng: thẻ chia 3 cột, nhãn nằm trên giá trị để thẻ không bị quá dài */
+@media(min-width:900px){
+  .workspace-app table.umc-cards tbody tr{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 18px;padding:10px 16px}
+  .workspace-app table.umc-cards tbody td{grid-template-columns:1fr;gap:2px;border-bottom:0!important;padding:5px 0!important}
+  .workspace-app table.umc-cards tbody td[colspan]{grid-column:1/-1}
+  .workspace-app table.umc-cards tbody td:last-child{grid-column:1/-1;border-top:1px dashed #e3ecf6!important;padding-top:8px!important}
+}
+.workspace-app table.umc-cards tbody td>*{justify-self:start;max-width:100%}
+.workspace-app table.umc-cards tbody td>.status-badge,.workspace-app table.umc-cards tbody td>.pill{width:fit-content}
