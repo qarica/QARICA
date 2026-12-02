@@ -28,6 +28,18 @@ describe("quality record edit rules", () => {
     expect(canEditQualityRecord("IMPROVEMENT_PROPOSAL", "APPROVED")).toBe(false);
   });
 
+  it("allows editing directives only while OPEN and reports only while NOT_DUE", () => {
+    expect(canEditQualityRecord("DIRECTIVE", "OPEN")).toBe(true);
+    expect(canEditQualityRecord("DIRECTIVE", "ASSIGNED")).toBe(false);
+    expect(canEditQualityRecord("REPORT", "NOT_DUE")).toBe(true);
+    expect(canEditQualityRecord("REPORT", "PREPARING")).toBe(false);
+  });
+
+  it("allows editing FMEA only while DRAFT", () => {
+    expect(canEditQualityRecord("FMEA", "DRAFT")).toBe(true);
+    expect(canEditQualityRecord("FMEA", "SUBMITTED")).toBe(false);
+  });
+
   it("normalizes optional, required and boolean form values", () => {
     expect(cleanOptionalText("  ")).toBeNull();
     expect(cleanOptionalText("  abc  ")).toBe("abc");

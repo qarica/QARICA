@@ -252,8 +252,8 @@ export function ProcedureTrainingsClient({
                 const t = items[0];
                 const multi = items.length > 1;
                 const open = expandedRows.has(key);
-                const attended = items.reduce((n, x) => n + x.attendee_attended, 0);
-                const total = items.reduce((n, x) => n + x.attendee_total, 0);
+                const attended = items.reduce((n, x) => n + (Number(x.attendee_attended) || 0), 0);
+                const total = items.reduce((n, x) => n + (Number(x.attendee_total) || 0), 0);
                 return (
                 <Fragment key={key}>
                 <tr>

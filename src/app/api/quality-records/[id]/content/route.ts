@@ -4,7 +4,7 @@ import { rpcErrorMessage } from "@/lib/rpc-compat";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-const SUPPORTED = new Set(["FINDING", "CAPA", "RISK", "IMPROVEMENT_PROPOSAL"]);
+const SUPPORTED = new Set(["FINDING", "CAPA", "RISK", "IMPROVEMENT_PROPOSAL", "DIRECTIVE", "REPORT", "FMEA"]);
 
 async function permission(supabase: Awaited<ReturnType<typeof createClient>>, code: string) {
   const { data } = await supabase.rpc("has_permission", { p_permission_code: code });
@@ -72,6 +72,66 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       approval_required: booleanValue(body.approval_required),
       problem_statement: problem,
       immediate_correction: cleanOptionalText(body.immediate_correction),
+      updated_at: now,
+    };
+  } else if (recordType === "FMEA") {
+    table = "fmea_studies";
+    const { data } = await admin.from(table).select("id,workflow_status").eq("record_id", recordId).maybeSingle();
+    row = data;
+    if (!row) return NextResponse.json({ error: "Không tìm thấy dữ liệu FMEA." }, { status: 404 });
+    if (!(await permission(supabase, "risk.manage"))) return NextResponse.json({ error: "Bạn chưa có quyền quản lý FMEA." }, { status: 403 });
+    if (!canEditQualityRecord(recordType, row.workflow_status)) return NextResponse.json({ error: "FMEA chỉ được sửa nội dung nền khi còn nháp." }, { status: 409 });
+    patch = {
+      process_name: cleanOptionalText(body.process_name),
+      scope: cleanOptionalText(body.scope),
+      start_date: cleanOptionalText(body.start_date),
+      target_completion_date: cleanOptionalText(body.target_completion_date),
+      scoring_model_version_id: cleanOptionalText(body.scoring_model_version_id),
+      lead_user_id: cleanOptionalText(body.lead_user_id),
+      updated_at: now,
+    };
+  } else if (recordType === "DIRECTIVE") {
+    table = "external_directives";
+    const { data } = await admin.from(table).select("id,workflow_status").eq("record_id", recordId).maybeSingle();
+    row = data;
+    if (!row) return NextResponse.json({ error: "Không tìm thấy dữ liệu chỉ đạo." }, { status: 404 });
+    if (!(await permission(supabase, "directives.manage"))) return NextResponse.json({ error: "Bạn chưa có quyền quản lý chỉ đạo." }, { status: 403 });
+    if (!canEditQualityRecord(recordType, row.workflow_status)) return NextResponse.json({ error: "Chỉ đạo chỉ được sửa nội dung nền khi còn ở trạng thái mới tiếp nhận." }, { status: 409 });
+    const priority = String(body.priority || "").toUpperCase();
+    if (priority && !["LOW", "NORMAL", "HIGH", "URGENT"].includes(priority)) return NextResponse.json({ error: "Mức ưu tiên không hợp lệ." }, { status: 400 });
+    patch = {
+      source_authority: cleanOptionalText(body.source_authority),
+      directive_type: cleanOptionalText(body.directive_type),
+      document_number: cleanOptionalText(body.document_number),
+      issued_date: cleanOptionalText(body.issued_date),
+      effective_date: cleanOptionalText(body.effective_date),
+      received_date: cleanOptionalText(body.received_date),
+      implementation_due_date: cleanOptionalText(body.implementation_due_date),
+      report_due_date: cleanOptionalText(body.report_due_date),
+      priority: priority || null,
+      summary: cleanOptionalText(body.summary),
+      requirements: cleanOptionalText(body.requirements),
+      owner_user_id: cleanOptionalText(body.owner_user_id),
+      updated_at: now,
+    };
+  } else if (recordType === "REPORT") {
+    table = "reporting_obligations";
+    const { data } = await admin.from(table).select("id,workflow_status").eq("record_id", recordId).maybeSingle();
+    row = data;
+    if (!row) return NextResponse.json({ error: "Không tìm thấy dữ liệu nghĩa vụ báo cáo." }, { status: 404 });
+    if (!(await permission(supabase, "reports.manage"))) return NextResponse.json({ error: "Bạn chưa có quyền quản lý báo cáo." }, { status: 403 });
+    if (!canEditQualityRecord(recordType, row.workflow_status)) return NextResponse.json({ error: "Nghĩa vụ báo cáo chỉ được sửa nội dung nền trước khi bắt đầu chuẩn bị." }, { status: 409 });
+    patch = {
+      report_type: cleanOptionalText(body.report_type),
+      reporting_period: cleanOptionalText(body.reporting_period),
+      reporting_period_start: cleanOptionalText(body.reporting_period_start),
+      reporting_period_end: cleanOptionalText(body.reporting_period_end),
+      data_cutoff_date: cleanOptionalText(body.data_cutoff_date),
+      due_date: cleanOptionalText(body.due_date),
+      recipient_name: cleanOptionalText(body.recipient_name),
+      submission_method: cleanOptionalText(body.submission_method),
+      notes: cleanOptionalText(body.notes),
+      preparer_user_id: cleanOptionalText(body.preparer_user_id),
       updated_at: now,
     };
   } else if (recordType === "IMPROVEMENT_PROPOSAL") {

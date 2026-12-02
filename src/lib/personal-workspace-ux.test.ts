@@ -13,7 +13,8 @@ describe("Personal workspace usability guards",()=>{
   expect(source).toContain('.eq("owner_user_id", userId)');
  });
  it("asks about reminders and does not silently claim notifications are scheduled",()=>{
-  expect(source).toContain("Bạn có muốn đặt nhắc nhở");
+  expect(source).toContain("Có cần nhắc nhở việc này không?");
+  expect(source).not.toContain("window.confirm(\"Bạn có muốn đặt nhắc nhở");
   expect(source).toContain("chưa phải thông báo tự động");
   expect(source).toContain("Vui lòng chọn ngày đến hạn khi bật nhắc nhở");
  });

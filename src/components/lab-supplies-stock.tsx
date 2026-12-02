@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/icon";
-import { KANBAN_COLUMNS, daysUntilExpiry, formatQuantity, itemStockStatus, compareStockUrgency, kanbanColumnFor, lotExpiryStatus, sortLotsFefo, type KanbanColumnKey, type SupplyKind, fmtDate } from "../lib/lab-supplies";
+import { KANBAN_COLUMNS, daysUntilExpiry, formatMoney, formatQuantity, lineAmount, itemStockStatus, compareStockUrgency, kanbanColumnFor, lotExpiryStatus, sortLotsFefo, type KanbanColumnKey, type SupplyKind, fmtDate } from "../lib/lab-supplies";
 import { num, type Item, type Lot } from "./lab-supplies-types";
 
 // TỒN KHO = màn hình mở đầu, trả lời "còn gì, cần làm gì". Một khái niệm duy nhất: mỗi vật tư thuộc đúng MỘT trạng thái
@@ -66,7 +66,7 @@ export function LabStock({ supplyKind, items, lots, today, canManage, search, fi
       {view === "list" ? (
         <div className="table-wrap">
           <table>
-            <thead><tr><th className="ls-stt">STT</th><th>Mã</th><th>Vật tư</th><th className="ls-num">Tồn</th><th className="ls-num">Định mức</th><th>Tình trạng</th><th>Hạn gần nhất</th>{canManage ? <th /> : null}</tr></thead>
+            <thead><tr><th className="ls-stt">STT</th><th>Mã</th><th>Vật tư</th><th className="ls-num">Tồn</th><th className="ls-num">Định mức</th><th className="ls-num">Đơn giá</th><th className="ls-num">Giá trị tồn</th><th>Tình trạng</th><th>Hạn gần nhất</th>{canManage ? <th /> : null}</tr></thead>
             <tbody>
               {visible.map((r, idx) => {
                 const col = toneOf(r.column);
@@ -78,6 +78,8 @@ export function LabStock({ supplyKind, items, lots, today, canManage, search, fi
                     <td><button type="button" className="table-link ls-name-btn" onClick={() => onOpen(r.item.id)}><strong>{r.item.name}</strong></button>{!r.item.is_active ? <span className="status-badge muted">Ngưng dùng</span> : null}</td>
                     <td className="ls-num"><strong>{formatQuantity(r.total)}</strong> {r.item.unit}</td>
                     <td className="ls-num">{num(r.item.min_stock) > 0 ? formatQuantity(r.item.min_stock) : "—"}</td>
+                    <td className="ls-num">{formatMoney(r.item.unit_price)}</td>
+                    <td className="ls-num"><strong>{formatMoney(lineAmount(r.total, r.item.unit_price))}</strong></td>
                     <td>
                       <span className={`status-badge ${col.tone}`}>{col.label}</span>
                       {r.column !== "EXPIRED" && r.expired ? <span className="status-badge danger">{r.expired} lô hết hạn</span> : null}
@@ -90,8 +92,9 @@ export function LabStock({ supplyKind, items, lots, today, canManage, search, fi
                   </tr>
                 );
               })}
-              {!visible.length ? <tr><td colSpan={canManage ? 8 : 7}><div className="empty-state">{items.length ? "Không có vật tư phù hợp." : "Kho chưa có vật tư. Thêm ở tab Danh mục (hoặc nhập từ Excel), rồi nhập kho."}</div></td></tr> : null}
+              {!visible.length ? <tr><td colSpan={canManage ? 10 : 9}><div className="empty-state">{items.length ? "Không có vật tư phù hợp." : "Kho chưa có vật tư. Thêm ở tab Danh mục (hoặc nhập từ Excel), rồi nhập kho."}</div></td></tr> : null}
             </tbody>
+            {visible.length ? <tfoot><tr><td colSpan={5} className="ls-num"><strong>Tổng giá trị tồn ({visible.length} vật tư đang hiển thị)</strong></td><td className="ls-num" colSpan={2}><strong>{formatMoney(visible.reduce((s, r) => s + (lineAmount(r.total, r.item.unit_price) ?? 0), 0))}</strong>{visible.some((r) => r.item.unit_price === null || r.item.unit_price === undefined) ? <span className="subline">{visible.filter((r) => r.item.unit_price === null || r.item.unit_price === undefined).length} vật tư chưa có đơn giá</span> : null}</td><td colSpan={canManage ? 3 : 2} /></tr></tfoot> : null}
           </table>
         </div>
       ) : (

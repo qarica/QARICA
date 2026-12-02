@@ -112,6 +112,13 @@ export function MedicalEquipmentClient({ initialEquipment, departments, canManag
       .filter((e) => !q || [e.equipment_name, e.model_code, e.manufacturer, e.machine_code, e.registration_number, departments.find((d) => d.id === e.department_id)?.name, e.department_label].some((v) => (v || "").toLowerCase().includes(q)));
   }, [initialEquipment, search, showInactive, onlyUnmapped, departments, onlyStatus]);
 
+  // Phân trang phía trình duyệt: sổ có ~280+ thiết bị, vẽ hết một lần làm trang rất nặng.
+  const EQUIPMENT_PAGE_SIZE = 40;
+  const [page, setPage] = useState(1);
+  const pageCount = Math.max(1, Math.ceil(rows.length / EQUIPMENT_PAGE_SIZE));
+  const safePage = Math.min(page, pageCount);
+  const pagedRows = rows.slice((safePage - 1) * EQUIPMENT_PAGE_SIZE, safePage * EQUIPMENT_PAGE_SIZE);
+
   // Dashboard tổng quan: luôn tính trên TOÀN BỘ sổ (initialEquipment), không
   // phụ thuộc bộ lọc/tìm kiếm của bảng bên dưới — tham khảo mẫu "Quản trị hệ
   // thống mạng" người dùng gửi (KPI + donut trạng thái + top khoa/phòng theo
@@ -272,7 +279,7 @@ export function MedicalEquipmentClient({ initialEquipment, departments, canManag
               </tr>
             </thead>
             <tbody>
-              {rows.map((e) => (
+              {pagedRows.map((e) => (
                 <tr key={e.id}>
                   <td data-label="Tên thiết bị"><strong>{e.equipment_name}</strong></td>
                   <td data-label="Ký hiệu">{e.model_code || "—"}</td>
@@ -310,6 +317,13 @@ export function MedicalEquipmentClient({ initialEquipment, departments, canManag
             </tbody>
           </table>
         </div>
+        {rows.length > EQUIPMENT_PAGE_SIZE ? (
+          <div className="ls-bar" role="navigation" aria-label="Phân trang thiết bị">
+            <button type="button" className="button secondary small" disabled={safePage <= 1} onClick={() => setPage(safePage - 1)}>← Trước</button>
+            <span className="muted tiny">Trang {safePage}/{pageCount} · {rows.length} thiết bị</span>
+            <button type="button" className="button secondary small" disabled={safePage >= pageCount} onClick={() => setPage(safePage + 1)}>Sau →</button>
+          </div>
+        ) : null}
       </section>
 
       {form ? (

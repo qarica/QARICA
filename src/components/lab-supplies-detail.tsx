@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Icon } from "@/components/icon";
 import { printItemLabel } from "../lib/lab-supplies-label";
-import { ADJUST_REASON_LABEL, CATEGORY_LABEL, MOVEMENT_LABEL, REASON_LABEL, daysUntilExpiry, formatQuantity, itemStockStatus, lotExpiryStatus, sortLotsFefo, type MovementType, fmtDate } from "../lib/lab-supplies";
+import { ADJUST_REASON_LABEL, CATEGORY_LABEL, MOVEMENT_LABEL, REASON_LABEL, daysUntilExpiry, formatMoney, formatQuantity, lineAmount, itemStockStatus, lotExpiryStatus, sortLotsFefo, type MovementType, fmtDate } from "../lib/lab-supplies";
 import { callApi, num, type Item, type Lot } from "./lab-supplies-types";
 
 type CardRow = { id: string; movement_date: string; movement_type: MovementType; quantity_delta: number | string; reference_no: string | null; counterparty: string | null; reason_code: string | null; lot: { lot_number: string } | null; balance: number };
@@ -61,6 +61,8 @@ export function LabItemDetail({ item, lots, today, canManage, onClose, onReceive
         <div className="modal-body form-stack">
           <div className="ls-detail-kpis">
             <div className="ls-kpi"><span>Tồn kho</span><strong>{formatQuantity(total)} {item.unit}</strong></div>
+            <div className="ls-kpi"><span>Đơn giá</span><strong>{formatMoney(item.unit_price)}</strong></div>
+            <div className="ls-kpi"><span>Giá trị tồn</span><strong>{formatMoney(lineAmount(total, item.unit_price))}</strong></div>
             <div className="ls-kpi"><span>Định mức tối thiểu</span><strong>{formatQuantity(item.min_stock)}</strong></div>
             <div className={`ls-kpi ${stock === "OK" ? "" : stock === "OUT" ? "bad" : "warn"}`}><span>Tình trạng</span><strong>{stock === "OUT" ? "Hết hàng" : stock === "LOW" ? "Dưới định mức" : "Đủ"}</strong></div>
           </div>

@@ -1,0 +1,58 @@
+/* QARICA × UMC Events look & feel (yêu cầu tường minh của chủ sở hữu, 02/12/2026).
+   Lớp trình bày bổ sung, nạp SAU final-visual-lock.css: không đổi logic/RBAC/dữ liệu và
+   không khai báo lại --brand*. Đặc trưng tham chiếu: thẻ bo góc lớn, dải đầu thẻ tô nền
+   pastel theo nhóm màu (xanh dương/xanh lá/cam), chip dạng viên thuốc, tiêu đề đậm gọn,
+   bảng chọn (modal) dạng bottom-sheet trên điện thoại. */
+:root{
+  --umc-r:18px;--umc-r-sm:12px;
+  --umc-blue:#e7f1fb;--umc-blue-ink:#0f4c81;--umc-blue-dot:#2b7fd0;
+  --umc-green:#e6f5ea;--umc-green-ink:#166534;--umc-green-dot:#22a45a;
+  --umc-amber:#fdf0e1;--umc-amber-ink:#9a4a07;--umc-amber-dot:#f08a1c;
+  --umc-violet:#efeafc;--umc-violet-ink:#5b2fb5;--umc-violet-dot:#7c4dde;
+  --umc-shadow:0 1px 2px rgba(16,42,86,.05),0 8px 24px rgba(16,42,86,.07);
+}
+/* Thẻ */
+.workspace-app .panel,.workspace-app .modal-card{border-radius:var(--umc-r)!important;border:1px solid #e3ecf6!important;box-shadow:var(--umc-shadow)!important}
+.workspace-app .panel{overflow:hidden}
+/* Dải đầu thẻ tô pastel luân phiên + chấm màu như "Hội trường 1/2/3": màu đi theo biến */
+.workspace-app .panel{--u-bg:var(--umc-blue);--u-dot:var(--umc-blue-dot);--u-ink:var(--umc-blue-ink);--u-ring:rgba(43,127,208,.18)}
+.workspace-app .panel:nth-of-type(3n+2){--u-bg:var(--umc-green);--u-dot:var(--umc-green-dot);--u-ink:var(--umc-green-ink);--u-ring:rgba(34,164,90,.18)}
+.workspace-app .panel:nth-of-type(3n){--u-bg:var(--umc-amber);--u-dot:var(--umc-amber-dot);--u-ink:var(--umc-amber-ink);--u-ring:rgba(240,138,28,.2)}
+.workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head){
+  position:relative;padding:13px 18px 13px 40px!important;margin:0!important;border-bottom:1px solid rgba(15,76,129,.08)!important;background:var(--u-bg)!important}
+.workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head)::before{
+  content:"";position:absolute;left:18px;top:50%;width:11px;height:11px;margin-top:-5.5px;border-radius:50%;background:var(--u-dot);box-shadow:0 0 0 4px var(--u-ring)}
+.workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head) :is(h2,h3,strong){color:var(--u-ink)!important;font-weight:800!important}
+.workspace-app .panel>:is(.panel-title,.tqm-head,.head,.cs-head) p,.workspace-app .panel>:is(.head,.cs-head) :is(small,span.muted){color:#5b6f86!important}
+/* Ô chỉ số (KPI): nền pastel theo tông thay vì viền trái */
+.workspace-app .kpi-tile{border-radius:var(--umc-r-sm)!important;border:1px solid #e3ecf6!important;border-left-width:1px!important;box-shadow:var(--umc-shadow)!important;background:#fff!important;position:relative;overflow:hidden}
+.workspace-app .kpi-tile::before{content:"";position:absolute;left:0;top:0;right:0;height:5px;background:var(--umc-blue-dot)}
+.workspace-app .kpi-tile.tone-green::before{background:var(--umc-green-dot)}.workspace-app .kpi-tile.tone-amber::before{background:var(--umc-amber-dot)}
+.workspace-app .kpi-tile.tone-red::before{background:#e5484d}.workspace-app .kpi-tile.tone-purple::before,.workspace-app .kpi-tile.tone-violet::before{background:var(--umc-violet-dot)}
+.workspace-app .kpi-tile{padding-top:16px!important}
+/* Chip / huy hiệu dạng viên thuốc */
+.workspace-app .status-badge,.workspace-app .badge,.workspace-app .pill,.workspace-app .chip{border-radius:999px!important;font-weight:700!important;padding:3px 11px!important}
+/* Nút: bo tròn kiểu viên thuốc, nút chính đổ bóng nhẹ */
+.workspace-app .button,.workspace-app button.button{border-radius:999px!important}
+.workspace-app .button.primary{box-shadow:0 6px 16px rgba(29,78,216,.25)!important}
+.workspace-app .button.small{padding-left:14px;padding-right:14px}
+/* Tab ngang: viên thuốc */
+.workspace-app .workspace-flow-tabs a,.workspace-app .nav-group-bar a,.workspace-app .wf-tab{border-radius:999px!important}
+/* Tiêu đề trang: thẻ có vạch nhấn màu */
+.workspace-app .page-header{border-radius:var(--umc-r)!important;border:1px solid #e3ecf6!important;box-shadow:inset 0 5px 0 var(--umc-blue-dot),var(--umc-shadow)!important;padding-top:calc(var(--page-header-pt,0px) + 4px)}
+.workspace-app .page-header h1{letter-spacing:-.01em;font-weight:800!important}
+/* Bảng: dòng thoáng, tiêu đề cột nền pastel */
+.workspace-app .table-wrap{border-radius:var(--umc-r-sm)!important;border:1px solid #e3ecf6}
+.workspace-app table thead th{background:#f1f6fc!important;color:#35547a!important;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.workspace-app table tbody tr:hover td{background:#f7fbff}
+/* Modal = bottom-sheet trên điện thoại (như "Câu hỏi cho phiên" của UMC) */
+@media(max-width:640px){
+  .modal-backdrop,.modal-overlay,.modal-layer{align-items:flex-end!important}
+  .workspace-app .modal-card{width:100%!important;max-width:100%!important;margin:0!important;border-radius:22px 22px 0 0!important;max-height:92vh;overflow:auto;animation:umcSheet .22s ease-out}
+  .workspace-app .modal-card::before{content:"";display:block;width:42px;height:4px;border-radius:4px;background:#cdd9e8;margin:8px auto 2px}
+  .workspace-app .panel{border-radius:16px!important}
+}
+@keyframes umcSheet{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.workspace-app .modal-card{animation:none!important}}
+/* Thông báo/ghi chú: thẻ mềm */
+.workspace-app .alert{border-radius:var(--umc-r-sm)!important}

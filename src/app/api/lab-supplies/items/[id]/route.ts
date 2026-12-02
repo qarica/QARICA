@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { CATEGORIES } from "@/lib/lab-supplies";
+import { CATEGORIES, parseUnitPrice } from "@/lib/lab-supplies";
 import { ITEM_SELECT, clean, labSuppliesContext, parseBarcode, writeAudit } from "@/lib/lab-supplies-api";
 
 const CATEGORY_SET = new Set<string>(CATEGORIES);
@@ -47,6 +47,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const n = raw === "" ? 0 : Number(raw);
     if (!Number.isFinite(n) || n < 0) return NextResponse.json({ error: "Định mức tồn tối thiểu phải là số không âm." }, { status: 400 });
     patch.min_stock = n;
+  }
+  if (has(body, "unit_price")) {
+    const price = parseUnitPrice(body.unit_price);
+    if (price === undefined) return NextResponse.json({ error: "Đơn giá phải là số không âm." }, { status: 400 });
+    patch.unit_price = price;
   }
   if (has(body, "expiry_warning_days")) {
     const raw = clean(body.expiry_warning_days);

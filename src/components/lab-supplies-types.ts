@@ -11,6 +11,7 @@ export type Item = {
   manufacturer: string | null;
   storage_condition: string | null;
   min_stock: number | string;
+  unit_price: number | string | null;
   expiry_warning_days: number;
   is_active: boolean;
   notes: string | null;

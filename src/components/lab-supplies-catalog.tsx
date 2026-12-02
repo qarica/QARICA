@@ -3,14 +3,14 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Icon } from "@/components/icon";
 import { LabImportDialog } from "@/components/lab-supplies-import-dialog";
-import { CATEGORY_LABEL, KIND_CATEGORIES, formatQuantity, type SupplyCategory, type SupplyKind } from "../lib/lab-supplies";
+import { CATEGORY_LABEL, KIND_CATEGORIES, formatMoney, formatQuantity, type SupplyCategory, type SupplyKind } from "../lib/lab-supplies";
 import { callApi, num, type Item } from "./lab-supplies-types";
 
 type ItemForm = {
   id?: string; code: string; barcode: string; name: string; category: SupplyCategory; unit: string; manufacturer: string;
-  storage_condition: string; min_stock: string; expiry_warning_days: string; is_active: boolean; notes: string;
+  storage_condition: string; min_stock: string; unit_price: string; expiry_warning_days: string; is_active: boolean; notes: string;
 };
-const EMPTY_ITEM: ItemForm = { code: "", barcode: "", name: "", category: "REAGENT", unit: "", manufacturer: "", storage_condition: "", min_stock: "0", expiry_warning_days: "30", is_active: true, notes: "" };
+const EMPTY_ITEM: ItemForm = { code: "", barcode: "", name: "", category: "REAGENT", unit: "", manufacturer: "", storage_condition: "", min_stock: "0", unit_price: "", expiry_warning_days: "30", is_active: true, notes: "" };
 
 // DANH MỤC = thiết lập vật tư (làm một lần, thỉnh thoảng sửa) nên đặt cuối cùng. Thêm từng cái hoặc nhập hàng loạt từ Excel.
 export function LabCatalog({ supplyKind, items, canManage, search, seed, onOpen, onChanged }: { supplyKind: SupplyKind; items: Item[]; canManage: boolean; search: string; seed: { barcode: string; key: number } | null; onOpen: (id: string) => void; onChanged: (text: string) => void }) {
@@ -37,7 +37,7 @@ export function LabCatalog({ supplyKind, items, canManage, search, seed, onOpen,
       const payload: Record<string, unknown> = {
         name: form.name.trim(), barcode: form.barcode.trim() || null, category: form.category, unit: form.unit.trim(),
         manufacturer: form.manufacturer.trim() || null, storage_condition: form.storage_condition.trim() || null,
-        min_stock: form.min_stock, expiry_warning_days: form.expiry_warning_days, notes: form.notes.trim() || null,
+        min_stock: form.min_stock, unit_price: form.unit_price, expiry_warning_days: form.expiry_warning_days, notes: form.notes.trim() || null,
       };
       if (form.id) payload.is_active = form.is_active;
       else payload.code = form.code.trim();
@@ -65,7 +65,7 @@ export function LabCatalog({ supplyKind, items, canManage, search, seed, onOpen,
       </div>
       <div className="table-wrap">
         <table>
-          <thead><tr><th className="ls-stt">STT</th><th>Mã</th><th>Tên vật tư</th><th>Nhóm</th><th>ĐVT</th><th>Hãng SX</th><th className="ls-num">Định mức</th><th className="ls-num">Báo hết hạn trước</th>{canManage ? <th /> : null}</tr></thead>
+          <thead><tr><th className="ls-stt">STT</th><th>Mã</th><th>Tên vật tư</th><th>Nhóm</th><th>ĐVT</th><th>Hãng SX</th><th className="ls-num">Định mức</th><th className="ls-num">Đơn giá</th><th className="ls-num">Báo hết hạn trước</th>{canManage ? <th /> : null}</tr></thead>
           <tbody>
             {rows.map((i, idx) => (
               <tr key={i.id}>
@@ -76,13 +76,14 @@ export function LabCatalog({ supplyKind, items, canManage, search, seed, onOpen,
                 <td>{i.unit}</td>
                 <td>{i.manufacturer || "—"}</td>
                 <td className="ls-num">{num(i.min_stock) > 0 ? formatQuantity(i.min_stock) : "—"}</td>
+                <td className="ls-num">{i.unit_price === null || i.unit_price === undefined ? "—" : formatMoney(i.unit_price)}</td>
                 <td className="ls-num">{i.expiry_warning_days} ngày</td>
                 {canManage ? (
-                  <td className="ls-num"><button type="button" className="button tertiary small" onClick={() => { setFormError(""); setForm({ id: i.id, code: i.code, barcode: i.barcode || "", name: i.name, category: i.category, unit: i.unit, manufacturer: i.manufacturer || "", storage_condition: i.storage_condition || "", min_stock: String(num(i.min_stock)), expiry_warning_days: String(i.expiry_warning_days), is_active: i.is_active, notes: i.notes || "" }); }}><Icon name="pencil" size={15} /> Sửa</button></td>
+                  <td className="ls-num"><button type="button" className="button tertiary small" onClick={() => { setFormError(""); setForm({ id: i.id, code: i.code, barcode: i.barcode || "", name: i.name, category: i.category, unit: i.unit, manufacturer: i.manufacturer || "", storage_condition: i.storage_condition || "", min_stock: String(num(i.min_stock)), unit_price: i.unit_price === null || i.unit_price === undefined ? "" : String(i.unit_price), expiry_warning_days: String(i.expiry_warning_days), is_active: i.is_active, notes: i.notes || "" }); }}><Icon name="pencil" size={15} /> Sửa</button></td>
                 ) : null}
               </tr>
             ))}
-            {!rows.length ? <tr><td colSpan={canManage ? 9 : 8}><div className="empty-state">Chưa có vật tư nào. Thêm vật tư hoặc nhập từ Excel, rồi qua tab Nhập kho.</div></td></tr> : null}
+            {!rows.length ? <tr><td colSpan={canManage ? 10 : 9}><div className="empty-state">Chưa có vật tư nào. Thêm vật tư hoặc nhập từ Excel, rồi qua tab Nhập kho.</div></td></tr> : null}
           </tbody>
         </table>
       </div>
@@ -106,6 +107,7 @@ export function LabCatalog({ supplyKind, items, canManage, search, seed, onOpen,
                 <label>Đơn vị tính *<input value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} placeholder="Hộp, Chai, Test..." /></label>
                 <label>Hãng sản xuất<input value={form.manufacturer} onChange={(e) => setForm({ ...form, manufacturer: e.target.value })} /></label>
                 <label>Định mức tồn tối thiểu<input inputMode="decimal" value={form.min_stock} onChange={(e) => setForm({ ...form, min_stock: e.target.value })} /><small>Tồn ≤ định mức thì cảnh báo “Dưới định mức” và vào danh sách cần bổ sung.</small></label>
+                <label>Đơn giá (₫ / đơn vị tính)<input inputMode="decimal" value={form.unit_price} onChange={(e) => setForm({ ...form, unit_price: e.target.value })} placeholder="VD: 5.607" /><small>Thành tiền = số lượng × đơn giá. Để trống nếu chưa có giá.</small></label>
                 <label>Báo trước hết hạn (ngày)<input inputMode="numeric" value={form.expiry_warning_days} onChange={(e) => setForm({ ...form, expiry_warning_days: e.target.value })} /></label>
                 <label className="span-2">Điều kiện bảo quản<input value={form.storage_condition} onChange={(e) => setForm({ ...form, storage_condition: e.target.value })} placeholder="VD: 2–8°C, tránh ánh sáng" /></label>
                 <label className="span-2">Ghi chú<textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></label>
