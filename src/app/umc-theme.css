@@ -154,3 +154,13 @@
 .workspace-app :is(.nav-link,.nav-link-label,.nav-group-title,.sidebar-nav a,.sidebar-nav button){font-weight:500!important}
 .workspace-app :is(.nav-link.active,.nav-link.active .nav-link-label){font-weight:600!important}
 .workspace-app .kpi-tile :is(strong,b){font-weight:700!important}
+
+/* Ma trận Eisenhower thu gọn cạnh danh sách việc */
+.workspace-app .mx-mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.workspace-app .mx-mini-cell{display:grid;gap:3px;padding:9px 12px;border:1px solid #d9e2ee;border-top-width:4px;border-radius:8px;background:#fff;text-decoration:none;color:inherit;min-width:0}
+.workspace-app .mx-mini-cell.tone-danger{border-top-color:#e5484d}.workspace-app .mx-mini-cell.tone-info{border-top-color:#0d71ba}.workspace-app .mx-mini-cell.tone-warning{border-top-color:#f08a1c}.workspace-app .mx-mini-cell.tone-neutral,.workspace-app .mx-mini-cell.tone-muted{border-top-color:#8a9099}
+.workspace-app .mx-mini-head{display:flex;align-items:center;gap:6px;font-size:13px}
+.workspace-app .mx-mini-head b{font-weight:700}.workspace-app .mx-mini-head span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#35547a}
+.workspace-app .mx-mini-head em{font-style:normal;font-weight:700;font-size:15px}
+.workspace-app .mx-mini-next{font-size:12px;color:#55657a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:700px){.workspace-app .mx-mini{grid-template-columns:repeat(2,minmax(0,1fr))}}

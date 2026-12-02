@@ -56,6 +56,6 @@ describe("Trang /modules — danh mục module dạng lưới (không đụng /d
 
   it("topbar có nút Danh mục module, không điều kiện theo quyền riêng (giống Sổ tay cá nhân — nội dung trang tự lọc quyền qua visibleNavGroups)", () => {
     const shell = read("src/components/app-shell.tsx");
-    expect(shell).toContain('<Link href="/modules" prefetch={true} className="icon-button header-icon modules-launcher" onClick={() => startNavigation("/modules")} title="Danh mục module" aria-label="Danh mục module"><Icon name="layers" size={18} /></Link>');
+    expect(shell).toContain('<Link href="/modules" prefetch={false} className="icon-button header-icon modules-launcher" onClick={() => startNavigation("/modules")} title="Danh mục module" aria-label="Danh mục module"><Icon name="layers" size={18} /></Link>');
   });
 });

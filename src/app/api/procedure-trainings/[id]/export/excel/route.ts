@@ -1,4 +1,4 @@
-import { htmlToRows, csvToRows } from "@/lib/xlsx-rows";
+import { htmlToRows } from "@/lib/xlsx-rows";
 import { xlsxResponse } from "@/lib/xlsx-node";
 import { NextResponse } from "next/server";
 import { callerOrganizationId, requireApiPermission } from "@/lib/api-auth";

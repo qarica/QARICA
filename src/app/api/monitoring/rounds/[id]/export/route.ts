@@ -1,4 +1,4 @@
-import { htmlToRows, csvToRows } from "@/lib/xlsx-rows";
+import { csvToRows } from "@/lib/xlsx-rows";
 import { xlsxResponse } from "@/lib/xlsx-node";
 import { NextResponse } from "next/server";
 import { buildMonitoringCsv, exportFileName } from "@/lib/monitoring-export";
