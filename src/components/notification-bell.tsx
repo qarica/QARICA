@@ -104,27 +104,29 @@ export function NotificationBell() {
 
     setRows(notifications);
     setUnreadTotal(unreadCount ?? notifications.filter((item) => !item.is_read).length);
+  }, [supabase, triggerRing]);
 
-    const ids = notifications.map((x) => x.target_record_id).filter(Boolean) as string[];
-    if (ids.length) {
+  // Chỉ tra đường dẫn đích của thông báo khi mở chuông (trước đây chạy thêm 2 truy vấn nối đuôi ở mỗi lần làm mới).
+  useEffect(() => {
+    if (!open) return;
+    const ids = rows.map((x) => x.target_record_id).filter(Boolean) as string[];
+    if (!ids.length) return;
+    let cancelled = false;
+    void (async () => {
       const { data: records } = await supabase.from("records").select("id,record_type").in("id", ids);
       const rm: Record<string, string> = {};
-      (records as RecordInfo[] | null)?.forEach((r) => {
-        rm[r.id] = r.record_type;
-      });
+      (records as RecordInfo[] | null)?.forEach((r) => { rm[r.id] = r.record_type; });
+      if (cancelled) return;
       setRecordMap(rm);
-
       const types = Array.from(new Set(Object.values(rm)));
-      if (types.length) {
-        const { data: rt } = await supabase.from("record_types").select("code,route_template").in("code", types);
-        const tm: Record<string, string | null> = {};
-        (rt as RecordTypeInfo[] | null)?.forEach((r) => {
-          tm[r.code] = r.route_template;
-        });
-        setRouteMap(tm);
-      }
-    }
-  }, [supabase, triggerRing]);
+      if (!types.length) return;
+      const { data: rt } = await supabase.from("record_types").select("code,route_template").in("code", types);
+      const tm: Record<string, string | null> = {};
+      (rt as RecordTypeInfo[] | null)?.forEach((r) => { tm[r.code] = r.route_template; });
+      if (!cancelled) setRouteMap(tm);
+    })();
+    return () => { cancelled = true; };
+  }, [open, rows, supabase]);
 
   useEffect(() => {
     // Keep notifications responsive while the user is active, but do not
