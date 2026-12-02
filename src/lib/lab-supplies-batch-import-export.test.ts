@@ -68,7 +68,7 @@ describe("xuất Excel kho: file .xlsx thật, số là ô số", () => {
     const sheets = buildStockSheets([item], [{ lot_id: "l1", item_id: "i1", lot_number: "L1", expiry_date: "2026-12-30", balance: 3 }, { lot_id: "l2", item_id: "i1", lot_number: "L0", expiry_date: "2026-11-01", balance: 0 }], "2026-11-26");
     expect(sheets.map((s) => s.name)).toEqual(["Tồn theo vật tư", "Tồn theo lô"]);
     expect(sheets[0].rows).toHaveLength(1);
-    expect(sheets[0].rows[0].slice(0, 9)).toEqual([1, "HC001", "893", "Thuốc <A>", "Hóa chất / thuốc thử", "Hộp", 3, 5, "Sắp hết"]);
+    expect(sheets[0].rows[0].slice(0, 10)).toEqual([1, "HC001", "893", "Thuốc <A>", "", "Hóa chất / thuốc thử", "Hộp", 3, 5, "Sắp hết"]);
     expect(sheets[1].rows).toHaveLength(1);
     expect(sheets[1].headers[0]).toBe("STT");
     expect(sheets[1].rows[0]).toEqual([1, "HC001", "Thuốc <A>", "L1", "30/12/2026", 34, "Còn hạn", 3, "Hộp"]);
@@ -88,7 +88,7 @@ describe("xuất Excel kho: file .xlsx thật, số là ô số", () => {
   });
   it("sổ, báo cáo, mẫu nhập: tiêu đề cột đủ; rỗng vẫn hợp lệ", () => {
     expect(buildLedgerSheets([], "2026-01-01", "2026-11-26")[0].emptyText).toContain("Không có phiếu nào");
-    expect(buildReportSheets([], "2026-11-01", "2026-11-26")[0].headers).toHaveLength(16);
+    expect(buildReportSheets([], "2026-11-01", "2026-11-26")[0].headers).toHaveLength(17);
     expect(buildImportTemplateSheets(["Mã vật tư *"])[0].headers).toEqual(["Mã vật tư *"]);
   });
   it("ghi ra .xlsx thật và đọc lại được: nhiều trang tính, số vẫn là số, chữ tiếng Việt nguyên vẹn, tiêu đề ở dòng 1", async () => {
@@ -99,8 +99,8 @@ describe("xuất Excel kho: file .xlsx thật, số là ô số", () => {
     const first = await readSheet(buf, "Tồn theo vật tư");
     expect(first[0][0]).toBe("Tồn kho hóa chất & VTYT xét nghiệm — tại ngày 26/11/2026");
     expect(first[1].slice(0, 4)).toEqual(["STT", "Mã VT", "Mã vạch", "Tên vật tư"]);
-    expect(first[2].slice(0, 9)).toEqual([1, "HC001", "893", "Thuốc <A>", "Hóa chất / thuốc thử", "Hộp", 3.5, 5, "Sắp hết"]);
-    expect(typeof first[2][6]).toBe("number");
+    expect(first[2].slice(0, 10)).toEqual([1, "HC001", "893", "Thuốc <A>", null, "Hóa chất / thuốc thử", "Hộp", 3.5, 5, "Sắp hết"]);
+    expect(typeof first[2][7]).toBe("number");
     const second = await readSheet(buf, "Tồn theo lô");
     expect(second[1][0]).toBe("STT");
     expect(second[2][3]).toBe("L1");

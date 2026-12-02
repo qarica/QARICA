@@ -14,7 +14,7 @@ import { MOVEMENT_SELECT, clean, cleanOrNull, labSuppliesContext, writeAudit } f
 import { fetchAllPages } from "@/lib/lab-supplies-paging";
 
 // Sổ phiếu theo khoảng ngày, có phân trang phía máy chủ (không còn giới hạn "300 phiếu gần nhất" làm mất phiếu của kỳ cũ).
-const LEDGER_SELECT = MOVEMENT_SELECT.replace("item:lab_supply_items(code,name,unit)", "item:lab_supply_items(code,name,unit,category,unit_price)");
+const LEDGER_SELECT = MOVEMENT_SELECT.replace("item:lab_supply_items(code,name,unit)", "item:lab_supply_items(code,name,unit,category,unit_price,manufacturer)");
 
 const MOVEMENT_TYPES = new Set<string>(["RECEIPT", "ISSUE", "DISPOSAL", "ADJUST"]);
 // STOCKTAKE chỉ sinh ra từ phiếu kiểm kê (/api/lab-supplies/stocktakes), không nhập tay ở đây.
