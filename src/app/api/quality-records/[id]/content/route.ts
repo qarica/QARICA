@@ -4,7 +4,7 @@ import { rpcErrorMessage } from "@/lib/rpc-compat";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-const SUPPORTED = new Set(["FINDING", "CAPA", "RISK", "IMPROVEMENT_PROPOSAL", "DIRECTIVE", "REPORT"]);
+const SUPPORTED = new Set(["FINDING", "CAPA", "RISK", "IMPROVEMENT_PROPOSAL", "DIRECTIVE", "REPORT", "FMEA"]);
 
 async function permission(supabase: Awaited<ReturnType<typeof createClient>>, code: string) {
   const { data } = await supabase.rpc("has_permission", { p_permission_code: code });
@@ -72,6 +72,22 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       approval_required: booleanValue(body.approval_required),
       problem_statement: problem,
       immediate_correction: cleanOptionalText(body.immediate_correction),
+      updated_at: now,
+    };
+  } else if (recordType === "FMEA") {
+    table = "fmea_studies";
+    const { data } = await admin.from(table).select("id,workflow_status").eq("record_id", recordId).maybeSingle();
+    row = data;
+    if (!row) return NextResponse.json({ error: "Không tìm thấy dữ liệu FMEA." }, { status: 404 });
+    if (!(await permission(supabase, "risk.manage"))) return NextResponse.json({ error: "Bạn chưa có quyền quản lý FMEA." }, { status: 403 });
+    if (!canEditQualityRecord(recordType, row.workflow_status)) return NextResponse.json({ error: "FMEA chỉ được sửa nội dung nền khi còn nháp." }, { status: 409 });
+    patch = {
+      process_name: cleanOptionalText(body.process_name),
+      scope: cleanOptionalText(body.scope),
+      start_date: cleanOptionalText(body.start_date),
+      target_completion_date: cleanOptionalText(body.target_completion_date),
+      scoring_model_version_id: cleanOptionalText(body.scoring_model_version_id),
+      lead_user_id: cleanOptionalText(body.lead_user_id),
       updated_at: now,
     };
   } else if (recordType === "DIRECTIVE") {

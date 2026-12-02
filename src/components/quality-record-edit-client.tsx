@@ -8,13 +8,14 @@ type EditValues = Record<string, string | boolean | null | undefined>;
 
 type Props = {
   recordId: string;
-  recordType: "FINDING" | "CAPA" | "RISK" | "IMPROVEMENT_PROPOSAL" | "DIRECTIVE" | "REPORT";
+  recordType: "FINDING" | "CAPA" | "RISK" | "IMPROVEMENT_PROPOSAL" | "DIRECTIVE" | "REPORT" | "FMEA";
   people?: { id: string; name: string }[];
+  models?: { id: string; name: string }[];
   workflowStatus: string;
   initialValues: EditValues;
 };
 
-export function QualityRecordEditClient({ recordId, recordType, workflowStatus, initialValues, people = [] }: Props) {
+export function QualityRecordEditClient({ recordId, recordType, workflowStatus, initialValues, people = [], models = [] }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [values, setValues] = useState<EditValues>(initialValues);
@@ -23,7 +24,7 @@ export function QualityRecordEditClient({ recordId, recordType, workflowStatus, 
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  const title = useMemo(() => recordType === "FINDING" ? "Chỉnh sửa Finding" : recordType === "CAPA" ? "Chỉnh sửa CAPA nháp" : recordType === "IMPROVEMENT_PROPOSAL" ? "Chỉnh sửa đề xuất cải tiến" : recordType === "DIRECTIVE" ? "Chỉnh sửa chỉ đạo / yêu cầu" : recordType === "REPORT" ? "Chỉnh sửa nghĩa vụ báo cáo" : "Chỉnh sửa Risk Register", [recordType]);
+  const title = useMemo(() => recordType === "FINDING" ? "Chỉnh sửa Finding" : recordType === "CAPA" ? "Chỉnh sửa CAPA nháp" : recordType === "IMPROVEMENT_PROPOSAL" ? "Chỉnh sửa đề xuất cải tiến" : recordType === "DIRECTIVE" ? "Chỉnh sửa chỉ đạo / yêu cầu" : recordType === "REPORT" ? "Chỉnh sửa nghĩa vụ báo cáo" : recordType === "FMEA" ? "Chỉnh sửa FMEA / HFMEA nháp" : "Chỉnh sửa Risk Register", [recordType]);
   const set = (key: string, value: string | boolean) => setValues((current) => ({ ...current, [key]: value }));
 
   async function submit(event: FormEvent) {
@@ -72,6 +73,14 @@ export function QualityRecordEditClient({ recordId, recordType, workflowStatus, 
           <label className="wide inline-check"><input type="checkbox" checked={Boolean(values.approval_required)} onChange={e => set("approval_required", e.target.checked)} /> Yêu cầu phê duyệt trước triển khai</label>
           <label className="wide">Vấn đề cần CAPA *<textarea rows={4} value={String(values.problem_statement || "")} onChange={e => set("problem_statement", e.target.value)} required /></label>
           <label className="wide">Khắc phục tức thời<textarea rows={3} value={String(values.immediate_correction || "")} onChange={e => set("immediate_correction", e.target.value)} /></label>
+        </> : null}
+        {recordType === "FMEA" ? <>
+          <label>Quy trình<input value={String(values.process_name || "")} onChange={e => set("process_name", e.target.value)} /></label>
+          <label>Mô hình chấm điểm<select value={String(values.scoring_model_version_id || "")} onChange={e => set("scoring_model_version_id", e.target.value)}><option value="">— Chưa chọn —</option>{models.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+          <label>Ngày bắt đầu<VnDateInput value={String(values.start_date || "")} onChange={e => set("start_date", e.target.value)} /></label>
+          <label>Hạn hoàn thành<VnDateInput value={String(values.target_completion_date || "")} onChange={e => set("target_completion_date", e.target.value)} /></label>
+          <label>Người phụ trách<select value={String(values.lead_user_id || "")} onChange={e => set("lead_user_id", e.target.value)}><option value="">— Chưa gán —</option>{people.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+          <label className="wide">Phạm vi<textarea rows={3} value={String(values.scope || "")} onChange={e => set("scope", e.target.value)} /></label>
         </> : null}
         {recordType === "DIRECTIVE" ? <>
           <label>Cơ quan ban hành / nguồn<input value={String(values.source_authority || "")} onChange={e => set("source_authority", e.target.value)} /></label>

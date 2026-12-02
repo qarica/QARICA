@@ -35,6 +35,11 @@ describe("quality record edit rules", () => {
     expect(canEditQualityRecord("REPORT", "PREPARING")).toBe(false);
   });
 
+  it("allows editing FMEA only while DRAFT", () => {
+    expect(canEditQualityRecord("FMEA", "DRAFT")).toBe(true);
+    expect(canEditQualityRecord("FMEA", "SUBMITTED")).toBe(false);
+  });
+
   it("normalizes optional, required and boolean form values", () => {
     expect(cleanOptionalText("  ")).toBeNull();
     expect(cleanOptionalText("  abc  ")).toBe("abc");

@@ -16,7 +16,7 @@ function dateTimeLocalHcm(value: string | null | undefined) {
 }
 
 export async function QualityRecordEditPanel({ recordId, recordType }: { recordId: string; recordType: string }) {
-  if (!["FINDING", "CAPA", "RISK", "IMPROVEMENT_PROPOSAL", "DIRECTIVE", "REPORT"].includes(recordType)) return null;
+  if (!["FINDING", "CAPA", "RISK", "IMPROVEMENT_PROPOSAL", "DIRECTIVE", "REPORT", "FMEA"].includes(recordType)) return null;
   const { user } = await requireUserContext();
   const supabase = await createClient();
   const { data: record } = await supabase.from("records").select("title,lifecycle_status,owner_user_id").eq("id", recordId).eq("record_type", recordType).maybeSingle();
@@ -49,6 +49,22 @@ export async function QualityRecordEditPanel({ recordId, recordType }: { recordI
       approval_required: !!row.approval_required,
       problem_statement: row.problem_statement || "",
       immediate_correction: row.immediate_correction || "",
+    }} />;
+  }
+
+  if (recordType === "FMEA") {
+    if (!user.permissions.includes("risk.manage")) return null;
+    const [{ data: row }, { data: people }, { data: models }] = await Promise.all([
+      supabase.from("fmea_studies").select("workflow_status,method,process_name,scope,start_date,target_completion_date,scoring_model_version_id,lead_user_id").eq("record_id", recordId).maybeSingle(),
+      supabase.from("profiles").select("user_id,full_name").eq("is_active", true).order("full_name"),
+      supabase.from("fmea_scoring_model_versions").select("id,name,method,version_no").eq("status", "PUBLISHED"),
+    ]);
+    if (!row || !canEditQualityRecord(recordType, row.workflow_status)) return null;
+    const modelOpts = ((models ?? []) as any[]).filter((m) => !row.method || m.method === row.method).map((m) => ({ id: String(m.id), name: `${m.name} · v${m.version_no}` }));
+    const peopleOpts = ((people ?? []) as any[]).map((x) => ({ id: String(x.user_id), name: String(x.full_name || x.user_id) }));
+    return <QualityRecordEditClient recordId={recordId} recordType="FMEA" workflowStatus={row.workflow_status} people={peopleOpts} models={modelOpts} initialValues={{
+      title: record.title, process_name: row.process_name || "", scope: row.scope || "", start_date: row.start_date || "", target_completion_date: row.target_completion_date || "",
+      scoring_model_version_id: row.scoring_model_version_id || "", lead_user_id: row.lead_user_id || "",
     }} />;
   }
 

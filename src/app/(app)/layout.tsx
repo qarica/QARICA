@@ -1,5 +1,6 @@
 import { AppShell } from "@/components/app-shell";
 import { GlobalRecordLifecycleActions } from "@/components/global-record-lifecycle-actions";
+import { GlobalTableCsvExport } from "@/components/global-table-csv-export";
 import { requireUserContext } from "@/lib/auth";
 import { visibleNavGroups } from "@/lib/navigation";
 import { getWorkYear } from "@/lib/work-year";
@@ -11,5 +12,6 @@ export default async function ProtectedLayout({children}:{children:React.ReactNo
   return <AppShell user={user} organization={organization} navGroups={navGroups} year={year}>
     {children}
     <GlobalRecordLifecycleActions />
+    <GlobalTableCsvExport />
   </AppShell>;
 }
