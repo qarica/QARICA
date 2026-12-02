@@ -28,13 +28,16 @@ export function applyResponsiveUi(root: ParentNode = document) {
     if (!wrap) continue;
     table.classList.remove("umc-cards", "umc-fit");
     const overflows = () => wrap.scrollWidth > wrap.clientWidth + 2;
-    if (!overflows() || table.querySelectorAll("thead th").length < 5) continue;
+    const cols = table.querySelectorAll("thead th").length;
+    if (!overflows() || cols < 3) continue;
     // Màn hình rộng: thử ép bảng vừa khung (ô được xuống dòng, bỏ min-width) trước khi chuyển sang thẻ.
     if (window.innerWidth > FIT_MIN_VIEWPORT) {
       table.classList.add("umc-fit");
       if (!overflows()) continue;
       table.classList.remove("umc-fit");
     }
+    // Ma trận có ô tick (vd phân quyền theo vai trò) giữ dạng bảng: chuyển thẻ làm mất so sánh giữa các cột.
+    if (cols < 5 || table.querySelectorAll('tbody input[type="checkbox"]').length >= 3) continue;
     labelCells(table);
     table.classList.add("umc-cards");
   }
