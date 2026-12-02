@@ -183,3 +183,11 @@
 /* Thanh trên: ô chọn năm chỉ một viền (không viền kép/ngoặc), các nút icon đều nhau */
 .workspace-app .year-select-wrap select,.workspace-app .topbar .year-select-wrap select{border:0!important;box-shadow:none!important;background:transparent!important;min-height:0!important;height:auto!important;padding:0 4px!important;border-radius:0!important;width:auto!important}
 .workspace-app .year-select-wrap{overflow:hidden}
+
+/* Ma trận thu gọn: không tràn mép; điện thoại chỉ hiện mã P + số việc + việc gần hạn nhất */
+.workspace-app .mx-mini-cell{overflow:hidden}
+.workspace-app .mx-mini-head span,.workspace-app .mx-mini-next{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+@media(max-width:700px){.workspace-app .mx-mini-head span{display:none}.workspace-app .mx-mini-head em{margin-left:auto}}
+/* Nút chuyển dạng xem (Danh sách / Kanban / Ma trận): không xuống dòng, cuộn ngang nếu thiếu chỗ */
+.workspace-app .kb-toggle-btn{white-space:nowrap;padding-inline:12px!important}
+.workspace-app :has(>.kb-toggle-btn){overflow-x:auto;scrollbar-width:none}

@@ -555,7 +555,7 @@ describe("Document publications: nhắc hạn xem xét lại + thống kê toàn
     expect(client).toContain("const [statsRows, setStatsRows] = useState<StatsRow[]>(initialStatsRows);");
 
     const page = read("src/app/(app)/document-publications/page.tsx");
-    expect(page).toContain('supabase.from("document_publications").select("drafting_department_id,document_type").limit(20000)');
+    expect(page).toContain('supabase.from("document_publications").select("drafting_department_id,document_type,stage,request_type,review_date").limit(20000)');
     expect(page).toContain("initialStatsRows={(statsRes.data ?? []) as any}");
   });
 
@@ -702,5 +702,17 @@ describe("Document publications: sửa văn bản + tìm kiếm thư viện + ba
     expect(client).toContain("function exportExcel() {");
     expect(client).toContain('downloadXlsx("kiem-soat-tai-lieu.xlsx"');
     expect(client).toContain('onClick={exportExcel}');
+  });
+});
+
+describe("KPI đầu trang Kiểm soát tài liệu đếm đủ mọi văn bản (không bị giới hạn 300 của danh sách)", () => {
+  it("page.tsx tính kpiBase từ truy vấn toàn viện và client hiển thị kpi.total/kpi.inProgress/kpi.published", () => {
+    const page = read("src/app/(app)/document-publications/page.tsx");
+    expect(page).toContain("const kpiBase = {");
+    expect(page).toContain("kpiBase={kpiBase}");
+    const client = read("src/components/document-publications-client.tsx");
+    expect(client).toContain("<strong>{kpi.total}</strong>");
+    expect(client).toContain("<strong>{kpi.inProgress}</strong>");
+    expect(client).toContain("<strong>{kpi.published}</strong>");
   });
 });

@@ -66,13 +66,15 @@ function formatDate(value: string | null) {
   return `${d}/${m}/${y}`;
 }
 
-type StatsRow = { drafting_department_id: string | null; document_type: DocumentPublicationType };
+type StatsRow = { drafting_department_id: string | null; document_type: DocumentPublicationType; stage?: string | null; request_type?: string | null; review_date?: string | null };
+type KpiBase = { total: number; inProgress: number; published: number; needsReview: number };
 
 export function DocumentPublicationsClient({
   departments,
   initialDocuments,
   staffRoster,
   initialStatsRows,
+  kpiBase,
   canManage,
   attention,
 }: {
@@ -80,6 +82,7 @@ export function DocumentPublicationsClient({
   initialDocuments: DocumentPublication[];
   staffRoster: Staff[];
   initialStatsRows: StatsRow[];
+  kpiBase: KpiBase;
   canManage: boolean;
   // Bộ lọc từ thanh "Cần xử lý": văn bản đang xử lý quá hạn bước / văn bản đã phát hành quá hạn rà soát.
   attention?: "stage_overdue" | "review_overdue";
@@ -225,7 +228,25 @@ export function DocumentPublicationsClient({
     .sort((a, b) => (b.retracted_at || "").localeCompare(a.retracted_at || ""));
   // KPI "Cần rà soát": cùng ngưỡng "Quá hạn rà soát" với badge trong Thư viện
   // văn bản (reviewStatus() bên dưới) — review_date đã qua hôm nay.
-  const needsReviewCount = published.filter((d) => d.review_date && d.review_date.slice(0, 10) < today).length;
+  const deriveKpi = (docs: DocumentPublication[]): KpiBase => {
+    const pub = docs.filter((d) => d.stage === "PUBLISHED" && d.request_type === "NEW");
+    return {
+      total: docs.length,
+      inProgress: docs.filter((d) => d.stage !== "PUBLISHED" && d.stage !== "RETRACTED").length,
+      published: pub.length,
+      needsReview: pub.filter((d) => d.review_date && d.review_date.slice(0, 10) < today).length,
+    };
+  };
+  // KPI = số liệu toàn viện từ máy chủ (đủ mọi văn bản) + chênh lệch do thao tác ngay trên trang này (thêm/xoá/ban hành).
+  const kpiNow = deriveKpi(documents);
+  const kpiInit = deriveKpi(initialDocuments);
+  const kpi: KpiBase = {
+    total: kpiBase.total + kpiNow.total - kpiInit.total,
+    inProgress: kpiBase.inProgress + kpiNow.inProgress - kpiInit.inProgress,
+    published: kpiBase.published + kpiNow.published - kpiInit.published,
+    needsReview: kpiBase.needsReview + kpiNow.needsReview - kpiInit.needsReview,
+  };
+  const needsReviewCount = kpi.needsReview;
   // Thư viện văn bản: thư mục theo khoa/phòng soạn thảo, giữ thứ tự xuất
   // hiện đầu tiên (khoa có văn bản phát hành gần nhất lên trước).
   const publishedGroups: { key: string; name: string; docs: DocumentPublication[] }[] = [];
@@ -646,17 +667,17 @@ export function DocumentPublicationsClient({
         <div>
           <span className="dp-kpi-icon info"><Icon name="file-text" size={18} /></span>
           <small>Tổng văn bản</small>
-          <strong>{documents.length}</strong>
+          <strong>{kpi.total}</strong>
         </div>
         <div>
           <span className="dp-kpi-icon warning"><Icon name="clipboard-check" size={18} /></span>
           <small>Đang xử lý</small>
-          <strong>{inProgress.length}</strong>
+          <strong>{kpi.inProgress}</strong>
         </div>
         <div>
           <span className="dp-kpi-icon success"><Icon name="folder-check" size={18} /></span>
           <small>Đã ban hành</small>
-          <strong>{published.length}</strong>
+          <strong>{kpi.published}</strong>
         </div>
         <div>
           <span className="dp-kpi-icon danger"><Icon name="triangle-alert" size={18} /></span>
