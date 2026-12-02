@@ -173,3 +173,13 @@
 @media(max-width:700px){.umc-skel-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @keyframes umcSkel{0%{background-position:200% 0}100%{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.umc-skel-bar,.umc-skel-card,.umc-skel-panel{animation:none}}
+
+/* Sửa lỗi sau đợt 2: trên điện thoại khung tiêu đề trang bị phình cao (flex-basis áp theo chiều dọc) */
+@media(max-width:900px){
+  .workspace-app .page-header{flex-wrap:nowrap}
+  .workspace-app .page-header .page-header-main{flex:0 0 auto;width:100%}
+  .workspace-app .page-header .page-actions{margin-left:0;justify-content:flex-start;width:100%}
+}
+/* Thanh trên: ô chọn năm chỉ một viền (không viền kép/ngoặc), các nút icon đều nhau */
+.workspace-app .year-select-wrap select,.workspace-app .topbar .year-select-wrap select{border:0!important;box-shadow:none!important;background:transparent!important;min-height:0!important;height:auto!important;padding:0 4px!important;border-radius:0!important;width:auto!important}
+.workspace-app .year-select-wrap{overflow:hidden}
