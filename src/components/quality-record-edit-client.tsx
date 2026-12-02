@@ -8,12 +8,13 @@ type EditValues = Record<string, string | boolean | null | undefined>;
 
 type Props = {
   recordId: string;
-  recordType: "FINDING" | "CAPA" | "RISK" | "IMPROVEMENT_PROPOSAL";
+  recordType: "FINDING" | "CAPA" | "RISK" | "IMPROVEMENT_PROPOSAL" | "DIRECTIVE" | "REPORT";
+  people?: { id: string; name: string }[];
   workflowStatus: string;
   initialValues: EditValues;
 };
 
-export function QualityRecordEditClient({ recordId, recordType, workflowStatus, initialValues }: Props) {
+export function QualityRecordEditClient({ recordId, recordType, workflowStatus, initialValues, people = [] }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [values, setValues] = useState<EditValues>(initialValues);
@@ -22,7 +23,7 @@ export function QualityRecordEditClient({ recordId, recordType, workflowStatus, 
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  const title = useMemo(() => recordType === "FINDING" ? "Chỉnh sửa Finding" : recordType === "CAPA" ? "Chỉnh sửa CAPA nháp" : recordType === "IMPROVEMENT_PROPOSAL" ? "Chỉnh sửa đề xuất cải tiến" : "Chỉnh sửa Risk Register", [recordType]);
+  const title = useMemo(() => recordType === "FINDING" ? "Chỉnh sửa Finding" : recordType === "CAPA" ? "Chỉnh sửa CAPA nháp" : recordType === "IMPROVEMENT_PROPOSAL" ? "Chỉnh sửa đề xuất cải tiến" : recordType === "DIRECTIVE" ? "Chỉnh sửa chỉ đạo / yêu cầu" : recordType === "REPORT" ? "Chỉnh sửa nghĩa vụ báo cáo" : "Chỉnh sửa Risk Register", [recordType]);
   const set = (key: string, value: string | boolean) => setValues((current) => ({ ...current, [key]: value }));
 
   async function submit(event: FormEvent) {
@@ -71,6 +72,32 @@ export function QualityRecordEditClient({ recordId, recordType, workflowStatus, 
           <label className="wide inline-check"><input type="checkbox" checked={Boolean(values.approval_required)} onChange={e => set("approval_required", e.target.checked)} /> Yêu cầu phê duyệt trước triển khai</label>
           <label className="wide">Vấn đề cần CAPA *<textarea rows={4} value={String(values.problem_statement || "")} onChange={e => set("problem_statement", e.target.value)} required /></label>
           <label className="wide">Khắc phục tức thời<textarea rows={3} value={String(values.immediate_correction || "")} onChange={e => set("immediate_correction", e.target.value)} /></label>
+        </> : null}
+        {recordType === "DIRECTIVE" ? <>
+          <label>Cơ quan ban hành / nguồn<input value={String(values.source_authority || "")} onChange={e => set("source_authority", e.target.value)} /></label>
+          <label>Số, ký hiệu văn bản<input value={String(values.document_number || "")} onChange={e => set("document_number", e.target.value)} /></label>
+          <label>Loại văn bản / yêu cầu<input value={String(values.directive_type || "")} onChange={e => set("directive_type", e.target.value)} /></label>
+          <label>Người phụ trách<select value={String(values.owner_user_id || "")} onChange={e => set("owner_user_id", e.target.value)}><option value="">— Chưa gán —</option>{people.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+          <label>Ngày ban hành<VnDateInput value={String(values.issued_date || "")} onChange={e => set("issued_date", e.target.value)} /></label>
+          <label>Ngày hiệu lực<VnDateInput value={String(values.effective_date || "")} onChange={e => set("effective_date", e.target.value)} /></label>
+          <label>Ngày tiếp nhận<VnDateInput value={String(values.received_date || "")} onChange={e => set("received_date", e.target.value)} /></label>
+          <label>Hạn thực hiện<VnDateInput value={String(values.implementation_due_date || "")} onChange={e => set("implementation_due_date", e.target.value)} /></label>
+          <label>Hạn báo cáo<VnDateInput value={String(values.report_due_date || "")} onChange={e => set("report_due_date", e.target.value)} /></label>
+          <label>Mức ưu tiên<select value={String(values.priority || "NORMAL")} onChange={e => set("priority", e.target.value)}><option value="LOW">Thấp</option><option value="NORMAL">Bình thường</option><option value="HIGH">Cao</option><option value="URGENT">Khẩn</option></select></label>
+          <label className="wide">Tóm tắt nội dung / phạm vi áp dụng<textarea rows={3} value={String(values.summary || "")} onChange={e => set("summary", e.target.value)} /></label>
+          <label className="wide">Nội dung phải thực hiện / sản phẩm<textarea rows={3} value={String(values.requirements || "")} onChange={e => set("requirements", e.target.value)} /></label>
+        </> : null}
+        {recordType === "REPORT" ? <>
+          <label>Loại báo cáo<input value={String(values.report_type || "")} onChange={e => set("report_type", e.target.value)} /></label>
+          <label>Kỳ báo cáo<input value={String(values.reporting_period || "")} onChange={e => set("reporting_period", e.target.value)} /></label>
+          <label>Từ ngày<VnDateInput value={String(values.reporting_period_start || "")} onChange={e => set("reporting_period_start", e.target.value)} /></label>
+          <label>Đến ngày<VnDateInput value={String(values.reporting_period_end || "")} onChange={e => set("reporting_period_end", e.target.value)} /></label>
+          <label>Ngày chốt dữ liệu<VnDateInput value={String(values.data_cutoff_date || "")} onChange={e => set("data_cutoff_date", e.target.value)} /></label>
+          <label>Hạn nộp<VnDateInput value={String(values.due_date || "")} onChange={e => set("due_date", e.target.value)} /></label>
+          <label>Nơi nhận<input value={String(values.recipient_name || "")} onChange={e => set("recipient_name", e.target.value)} /></label>
+          <label>Hình thức nộp<input value={String(values.submission_method || "")} onChange={e => set("submission_method", e.target.value)} /></label>
+          <label>Người phụ trách chuẩn bị<select value={String(values.preparer_user_id || "")} onChange={e => set("preparer_user_id", e.target.value)}><option value="">— Chưa gán —</option>{people.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+          <label className="wide">Ghi chú<textarea rows={3} value={String(values.notes || "")} onChange={e => set("notes", e.target.value)} /></label>
         </> : null}
         {recordType === "IMPROVEMENT_PROPOSAL" ? <>
           <label>Nguồn vấn đề<input value={String(values.source_type || "")} onChange={e => set("source_type", e.target.value)} /></label>

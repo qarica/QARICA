@@ -16,7 +16,7 @@ function dateTimeLocalHcm(value: string | null | undefined) {
 }
 
 export async function QualityRecordEditPanel({ recordId, recordType }: { recordId: string; recordType: string }) {
-  if (!["FINDING", "CAPA", "RISK", "IMPROVEMENT_PROPOSAL"].includes(recordType)) return null;
+  if (!["FINDING", "CAPA", "RISK", "IMPROVEMENT_PROPOSAL", "DIRECTIVE", "REPORT"].includes(recordType)) return null;
   const { user } = await requireUserContext();
   const supabase = await createClient();
   const { data: record } = await supabase.from("records").select("title,lifecycle_status,owner_user_id").eq("id", recordId).eq("record_type", recordType).maybeSingle();
@@ -49,6 +49,28 @@ export async function QualityRecordEditPanel({ recordId, recordType }: { recordI
       approval_required: !!row.approval_required,
       problem_statement: row.problem_statement || "",
       immediate_correction: row.immediate_correction || "",
+    }} />;
+  }
+
+  if (recordType === "DIRECTIVE" || recordType === "REPORT") {
+    const perm = recordType === "DIRECTIVE" ? "directives.manage" : "reports.manage";
+    if (!user.permissions.includes(perm)) return null;
+    const { data: people } = await supabase.from("profiles").select("user_id,full_name").eq("is_active", true).order("full_name");
+    const peopleOpts = ((people ?? []) as any[]).map((x) => ({ id: String(x.user_id), name: String(x.full_name || x.user_id) }));
+    if (recordType === "DIRECTIVE") {
+      const { data: row } = await supabase.from("external_directives").select("workflow_status,source_authority,directive_type,document_number,issued_date,effective_date,received_date,implementation_due_date,report_due_date,priority,summary,requirements,owner_user_id").eq("record_id", recordId).maybeSingle();
+      if (!row || !canEditQualityRecord(recordType, row.workflow_status)) return null;
+      return <QualityRecordEditClient recordId={recordId} recordType="DIRECTIVE" workflowStatus={row.workflow_status} people={peopleOpts} initialValues={{
+        title: record.title, source_authority: row.source_authority || "", directive_type: row.directive_type || "", document_number: row.document_number || "",
+        issued_date: row.issued_date || "", effective_date: row.effective_date || "", received_date: row.received_date || "", implementation_due_date: row.implementation_due_date || "",
+        report_due_date: row.report_due_date || "", priority: row.priority || "NORMAL", summary: row.summary || "", requirements: row.requirements || "", owner_user_id: row.owner_user_id || "",
+      }} />;
+    }
+    const { data: row } = await supabase.from("reporting_obligations").select("workflow_status,report_type,reporting_period,reporting_period_start,reporting_period_end,data_cutoff_date,due_date,recipient_name,submission_method,notes,preparer_user_id").eq("record_id", recordId).maybeSingle();
+    if (!row || !canEditQualityRecord(recordType, row.workflow_status)) return null;
+    return <QualityRecordEditClient recordId={recordId} recordType="REPORT" workflowStatus={row.workflow_status} people={peopleOpts} initialValues={{
+      title: record.title, report_type: row.report_type || "", reporting_period: row.reporting_period || "", reporting_period_start: row.reporting_period_start || "", reporting_period_end: row.reporting_period_end || "",
+      data_cutoff_date: row.data_cutoff_date || "", due_date: row.due_date || "", recipient_name: row.recipient_name || "", submission_method: row.submission_method || "", notes: row.notes || "", preparer_user_id: row.preparer_user_id || "",
     }} />;
   }
 
