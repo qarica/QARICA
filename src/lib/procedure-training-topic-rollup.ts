@@ -1,4 +1,5 @@
 import { computePassStatus, type PassStatusResult, type PassStatusRound } from "./procedure-training-pass-status";
+import { baseClassCode } from "./procedure-training-class-code";
 import { normalizeEmployeeCode } from "./training-self-test";
 import { normalizeName, stripHonorific } from "./training-import";
 
@@ -20,20 +21,25 @@ import { normalizeName, stripHonorific } from "./training-import";
 export type TopicTraining = {
   id: string;
   procedure_name: string;
+  procedure_code?: string | null;
   document_publication_id: string | null;
   effective_date: string | null;
   pass_threshold: number | null;
 };
 
-export function topicKeyFor(training: Pick<TopicTraining, "document_publication_id" | "procedure_name">): string {
+// Cùng mã gốc đào tạo (DT-2026-005.1, DT-2026-005.2 -> DT-2026-005) = cùng 1 chủ đề nhiều lớp,
+// kể cả khi tên gõ khác nhau; ưu tiên văn bản nguồn, sau đó mã gốc, cuối cùng mới đến tên.
+export function topicKeyFor(training: Pick<TopicTraining, "document_publication_id" | "procedure_name"> & { procedure_code?: string | null }): string {
   if (training.document_publication_id) return `doc:${training.document_publication_id}`;
+  const code = training.procedure_code?.trim();
+  if (code) return `code:${baseClassCode(code).toLocaleLowerCase("vi")}`;
   return `name:${training.procedure_name.trim().toLocaleLowerCase("vi")}`;
 }
 
 // Danh sách lớp: MỖI CHỦ ĐỀ MỘT DÒNG (báo cáo thực tế: "cùng tên QT nên để 1 dòng vì bên trong chi
 // tiết đã có đợt/lớp" — chi tiết có ô chọn lớp). Khác groupTrainingsByTopic: giữ cả chủ đề chỉ có 1
 // lớp, giữ thứ tự xuất hiện đầu tiên; items[0] là lớp xuất hiện đầu (danh sách đã sắp mới nhất trước).
-export function groupRowsByTopic<T extends Pick<TopicTraining, "document_publication_id" | "procedure_name">>(trainings: T[]): { key: string; items: T[] }[] {
+export function groupRowsByTopic<T extends Pick<TopicTraining, "document_publication_id" | "procedure_name"> & { procedure_code?: string | null }>(trainings: T[]): { key: string; items: T[] }[] {
   const order: string[] = [];
   const map = new Map<string, T[]>();
   for (const t of trainings) {
