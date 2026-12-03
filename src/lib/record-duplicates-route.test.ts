@@ -12,4 +12,18 @@ describe("/api/records/duplicates (chỉ đọc, theo quyền xem hiện có)", 
     expect(src).not.toMatch(/\.(insert|update|upsert|delete|rpc)\(/);
     expect(src).not.toContain("export async function POST");
   });
+  it("loại hồ sơ mở rộng (cải tiến, cảnh báo an toàn, chỉ đạo, báo cáo) đều có bảng quyền xem riêng", () => {
+    const perms = readFileSync("src/lib/record-view-permissions.ts", "utf8");
+    for (const t of ["IMPROVEMENT_PROJECT", "IMPROVEMENT_PROPOSAL", "SAFETY_ALERT", "DIRECTIVE", "REPORT"]) {
+      expect(src).toContain(`"${t}"`);
+      expect(perms).toContain(`${t}:`);
+    }
+  });
+  it("form tạo Finding từ Audit và form tạo chung đều gắn DuplicateHint, không chặn lưu", () => {
+    const audit = readFileSync("src/components/audit-workflow-client.tsx", "utf8");
+    expect(audit).toContain('<DuplicateHint type="FINDING"');
+    const create = readFileSync("src/components/domain-create-client.tsx", "utf8");
+    for (const t of ["IMPROVEMENT_PROJECT", "SAFETY_ALERT", "DIRECTIVE", "REPORT"]) expect(create).toContain(`${t}:"/`);
+    expect(readFileSync("src/components/duplicate-hint.tsx", "utf8")).not.toContain("disabled");
+  });
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { DuplicateHint } from "@/components/duplicate-hint";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -166,6 +167,7 @@ export function AuditWorkflowClient({ recordId, status, canManage, scopes, sessi
           <label><span>Hạn khắc phục *</span><VnDateInput value={finding.due_date} onChange={(e) => setFinding({ ...finding, due_date: e.target.value })} /></label>
           <label className="wide"><span>Mô tả phát hiện / điểm không phù hợp *</span><DictationTextarea rows={3} value={finding.description} onValueChange={(value) => setFinding({ ...finding, description: value })} disabled={busy} /></label>
         </div>
+        <DuplicateHint type="FINDING" title={finding.description} departmentId={finding.lead_department_id || undefined} date={new Date().toISOString().slice(0, 10)} hrefBase="/findings" />
         {finding.lead_department_id && !filteredFindingOwners.length ? <div className="alert info">Khoa/phòng này chưa có người dùng hoạt động được gán làm đơn vị chính. Cần cập nhật người phụ trách trước khi tạo Finding.</div> : null}
         <div className="audit-form-actions"><button className="button primary" type="button" disabled={busy || !finding.source_ref.trim() || !finding.description.trim() || !finding.due_date || !finding.lead_department_id || !finding.owner_user_id} onClick={createFinding}>Tạo Finding từ Audit</button></div>
       </div> : null}
