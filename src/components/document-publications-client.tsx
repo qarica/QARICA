@@ -1163,6 +1163,19 @@ export function DocumentPublicationsClient({
         )}
       </section>
 
+      {/* Các ô trong cột của DataTable (libraryColumns) nằm ngoài cây JSX của return nên CSS styled-jsx bên dưới KHÔNG áp dụng
+          cho chúng (xem CLAUDE.md, gotcha styled-jsx): các luật dưới đây là bản <style> thường, tiền tố .document-publications-overview. */}
+      <style>{`
+        .document-publications-overview .dp-dissemination-link{font-size:13px;font-weight:600}
+        .document-publications-overview .dp-row-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+        .document-publications-overview .dp-file-cell{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+        .document-publications-overview .dp-file-input{position:relative;overflow:hidden;display:inline-flex;align-items:center}
+        .document-publications-overview .dp-file-input input[type="file"]{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer}
+        .document-publications-overview .doc-file-icon{display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;padding:0;color:var(--muted)}
+        .document-publications-overview .doc-file-icon.has-file{color:var(--brand);cursor:pointer}
+        .document-publications-overview .dp-title-link{border:0;background:transparent;padding:0;margin:0;font:inherit;text-align:left;color:var(--brand);font-weight:700;cursor:pointer}
+        .document-publications-overview .dp-title-link:hover{text-decoration:underline}
+      `}</style>
       <style jsx>{`
         .document-publications-overview {
           display: grid;

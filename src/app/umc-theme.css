@@ -542,7 +542,9 @@ table.role-matrix td:not(:first-child) input[type=checkbox]{margin:0}
 }
 
 /* Ô trống của bảng (vd Risk Register) phải chiếm hết bề rộng thẻ; số lượng + đơn vị (Kho) không tách dòng */
-.workspace-app table td[data-stt-span]{display:block!important;width:100%!important;max-width:none!important;grid-template-columns:1fr!important}
-.workspace-app table td[data-stt-span] .empty-state{display:block;width:100%;max-width:none;box-sizing:border-box;margin:0}
-.workspace-app table tr:has(>td[data-stt-span]){display:block!important}
+/* Chỉ áp cho bảng đã chuyển dạng thẻ (umc-cards): ở bảng thường, ép tr thành khối làm ô trống co hẹp ~100px (tr block bị bọc trong ô ẩn danh). */
+.workspace-app table.umc-cards td[data-stt-span]{display:block!important;width:100%!important;max-width:none!important;grid-template-columns:1fr!important}
+.workspace-app table.umc-cards td[data-stt-span] .empty-state{display:block;width:100%;max-width:none;box-sizing:border-box;margin:0}
+.workspace-app table.umc-cards tr:has(>td[data-stt-span]){display:block!important}
+.workspace-app table:not(.umc-cards) td[data-stt-span] .empty-state{width:100%;max-width:none;box-sizing:border-box}
 .workspace-app .ls-qty{white-space:nowrap}
