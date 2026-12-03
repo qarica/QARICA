@@ -179,9 +179,12 @@ describe("Bảng theo dõi công văn hiện lại Số văn bản và Loại c�
     expect(client).toContain('{d.document_no || "-"}<small className="subline">{d.issuing_authority}</small>');
   });
 
-  it("task panel và empty-state do DataTable tự gộp hàng (expandedRow/emptyText), không còn colSpan viết tay lệch cột", () => {
-    expect(client).toContain("expandedRow={(doc) => {");
-    expect(client).toContain('emptyText="Chưa có công văn nào."');
+  it("danh sách gọn: mỗi công văn một dòng, bấm Chi tiết để xổ xuống (task panel nằm trong phần chi tiết), có Xem thêm và Xuất Excel", () => {
+    expect(client).toContain('className="doc-item-toggle"');
+    expect(client).toContain("expandedTaskDocId === doc.id");
+    expect(client).toContain("filteredDocuments.slice(0, listLimit)");
+    expect(client).toContain("Chưa có công văn nào.");
+    expect(client).toContain("onClick={exportExcel}");
     expect(client).not.toContain("colSpan={canManage ? 10 : 9}");
   });
 });

@@ -1,7 +1,9 @@
 "use client";
 
 import { Fragment, useMemo, useState } from "react";
-import { DataTable, type DataTableColumn } from "@/components/data-table";
+import type { DataTableColumn } from "@/components/data-table-shared";
+import { downloadXlsx } from "@/lib/xlsx-browser";
+import type { XlsxCell } from "@/lib/xlsx-rows";
 import { Icon } from "@/components/icon";
 import { IncomingDuplicateHint } from "@/components/incoming-duplicate-hint";
 import { IncomingAssignmentHint } from "@/components/incoming-assignment-hint";
@@ -142,6 +144,8 @@ export function IncomingDocumentsClient({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [openDocIds, setOpenDocIds] = useState<Set<string>>(new Set());
+  const [listLimit, setListLimit] = useState(30);
   const [editDraft, setEditDraft] = useState<Partial<Doc>>({});
 
   // File PDF/DOCX gốc chọn kèm lúc tiếp nhận - đính kèm vào công văn ngay
@@ -290,6 +294,21 @@ export function IncomingDocumentsClient({
       return;
     }
     window.open(body.url, "_blank", "noopener,noreferrer");
+  }
+
+  function toggleDoc(id: string) {
+    setOpenDocIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function exportExcel() {
+    const cols = columns.filter((c) => c.exportValue);
+    const data: XlsxCell[][] = [["STT", ...cols.map((c) => c.label)], ...filteredDocuments.map((d, i) => [i + 1, ...cols.map((c) => c.exportValue!(d))])];
+    void downloadXlsx("cong-van-den", data, "Dữ liệu", true);
   }
 
   function toggleTaskPanel(docId: string) {
@@ -477,93 +496,148 @@ export function IncomingDocumentsClient({
           </div>
         ) : null}
         <input className="input doc-search" aria-label="Tìm công văn" placeholder="Tìm trích yếu, số văn bản, cơ quan..." value={query} onChange={(e) => setQuery(e.target.value)} />
-        <DataTable<Doc>
-          columns={columns}
-          rows={filteredDocuments}
-          rowKey={(d) => d.id}
-          pageSize={50}
-          exportName="cong-van-den"
-          emptyText="Chưa có công văn nào."
-          expandedRow={(doc) => {
-            if (expandedTaskDocId !== doc.id) return null;
+        <div className="doc-export-bar">
+          <span className="muted">{filteredDocuments.length} công văn</span>
+          <button type="button" className="button secondary small" disabled={!filteredDocuments.length} onClick={exportExcel}>Xuất Excel</button>
+        </div>
+        <div className="doc-list">
+          {filteredDocuments.slice(0, listLimit).map((doc) => {
+            const col = (key: string) => columns.find((c) => c.key === key)!;
+            const detailOpen = openDocIds.has(doc.id) || editingId === doc.id || expandedTaskDocId === doc.id;
+            const st = statusOf(doc, now);
             const docTasks = tasks.filter((t) => t.incoming_document_id === doc.id);
             return (
-            <div className="doc-task-panel">
-              {taskError ? <div className="alert error">{taskError}</div> : null}
-              {docTasks.length ? (
-                <ul className="doc-task-list">
-                  {docTasks.map((task) => (
-                    <li key={task.id} className={task.completed_at ? "is-done" : ""}>
-                      <div>
-                        <strong>{task.title}</strong>
-                        <div className="subline">
-                          Chủ trì: {[task.lead_department_id ? departmentName(task.lead_department_id) : "", task.lead_user_id ? profileName(task.lead_user_id) : ""].filter(Boolean).join(" - ")}
-                          {task.collaborating_department_ids?.length || task.collaborating_user_ids.length ? ` · Phối hợp: ${[...(task.collaborating_department_ids ?? []).map(departmentName), ...task.collaborating_user_ids.map(profileName)].join(", ")}` : ""}
-                          {task.due_date ? ` · Hạn: ${formatDate(task.due_date)}` : ""}
-                        </div>
-                        {task.description ? <div className="subline">{task.description}</div> : null}
-                      </div>
-                      {canManage ? (
-                        <div className="doc-edit-actions">
-                          <button type="button" className="button secondary small" onClick={() => void toggleTaskDone(task)}>
-                            {task.completed_at ? "Mở lại" : "Hoàn thành"}
-                          </button>
-                          <button type="button" className="button tertiary small" onClick={() => void removeTask(task)}>Xoá</button>
-                        </div>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="subline">Công văn này chưa có công việc nào được giao.</p>
-              )}
-              {canManage ? (
-                <div className="doc-task-form">
-                  <input className="input" placeholder="Nội dung công việc..." value={taskForm.title} onChange={(e) => setTaskForm((f) => ({ ...f, title: e.target.value }))} />
-                  <label className="doc-task-field">
-                    <span>Khoa/phòng chủ trì *</span>
-                    <select className="input" value={taskForm.leadDepartmentId} onChange={(e) => setTaskForm((f) => ({ ...f, leadDepartmentId: e.target.value, collaboratorDepartmentIds: f.collaboratorDepartmentIds.filter((id) => id !== e.target.value) }))}>
-                      <option value="">- Chọn khoa/phòng -</option>
-                      {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-                    </select>
-                  </label>
-                  <fieldset className="doc-task-field doc-task-depts">
-                    <legend>Khoa/phòng phối hợp (không bắt buộc)</legend>
-                    <div className="doc-task-dept-list">
-                      {departments.filter((d) => d.id !== taskForm.leadDepartmentId).map((d) => (
-                        <label key={d.id} className="inline-check">
-                          <input type="checkbox" checked={taskForm.collaboratorDepartmentIds.includes(d.id)} onChange={(e) => setTaskForm((f) => ({ ...f, collaboratorDepartmentIds: e.target.checked ? [...f.collaboratorDepartmentIds, d.id] : f.collaboratorDepartmentIds.filter((id) => id !== d.id) }))} />
-                          <span>{d.name}</span>
-                        </label>
-                      ))}
+              <div className="doc-item" key={doc.id}>
+                <div className="doc-item-head">
+                  <div className="doc-item-main">
+                    <div className="doc-item-title">{doc.summary}</div>
+                    <div className="doc-item-meta">
+                      <span>{formatDate(doc.received_at)}</span>
+                      {doc.document_no ? <code className="code-pill">{doc.document_no}</code> : null}
+                      <span>{doc.issuing_authority}</span>
+                      {doc.document_type ? <span className={`status-badge ${docTypeTone(doc.document_type)}`}>{doc.document_type}</span> : null}
+                      <span className={`status-badge ${st.tone}`}>{st.label}</span>
+                      {doc.due_date ? <span>Hạn {formatDate(doc.due_date)}</span> : null}
                     </div>
-                  </fieldset>
-                  <label className="doc-task-field">
-                    <span>Người phụ trách cụ thể (không bắt buộc)</span>
-                    <AssignmentTargetSelect
-                      options={assignmentOptions}
-                      value={taskForm.leadUserId ? assignmentTargetToken("USER", taskForm.leadUserId) : ""}
-                      onChange={(token) => { const t = parseAssignmentTargetToken(token); setTaskForm((f) => ({ ...f, leadUserId: t?.id || "" })); }}
-                      placeholder="Chọn người trong khoa/phòng..."
-                    />
-                  </label>
-                  <VnDateInput className="input" title="Hạn hoàn thành" value={taskForm.dueDate} onChange={(e) => setTaskForm((f) => ({ ...f, dueDate: e.target.value }))} />
-                  <textarea className="input" placeholder="Mô tả thêm (không bắt buộc)" value={taskForm.description} onChange={(e) => setTaskForm((f) => ({ ...f, description: e.target.value }))} />
-                  <button type="button" className="button primary small" disabled={taskBusy || !taskForm.title.trim() || !(taskForm.leadDepartmentId || taskForm.leadUserId)} onClick={() => void createTask(doc)}>
-                    {taskBusy ? "Đang giao..." : "Giao công việc"}
+                  </div>
+                  <button type="button" className="doc-item-toggle" aria-expanded={detailOpen} onClick={() => toggleDoc(doc.id)}>
+                    {detailOpen ? "Thu gọn" : "Chi tiết"} <span aria-hidden="true">{detailOpen ? "▴" : "▾"}</span>
                   </button>
                 </div>
-              ) : null}
-            </div>
+                {detailOpen ? (
+                  <div className="doc-item-detail">
+                    <div className="doc-item-fields">
+                      {["note", "dept", "due", "file", "tasks", "actions"].filter((k) => columns.some((c) => c.key === k)).map((k) => (
+                        <div className="doc-item-field" key={k}>
+                          <span className="doc-item-label">{col(k).label}</span>
+                          <div>{col(k).render(doc)}</div>
+                        </div>
+                      ))}
+                    </div>
+                    {expandedTaskDocId === doc.id ? (
+                      <>
+            <div className="doc-task-panel">
+                          {taskError ? <div className="alert error">{taskError}</div> : null}
+                          {docTasks.length ? (
+                            <ul className="doc-task-list">
+                              {docTasks.map((task) => (
+                                <li key={task.id} className={task.completed_at ? "is-done" : ""}>
+                                  <div>
+                                    <strong>{task.title}</strong>
+                                    <div className="subline">
+                                      Chủ trì: {[task.lead_department_id ? departmentName(task.lead_department_id) : "", task.lead_user_id ? profileName(task.lead_user_id) : ""].filter(Boolean).join(" - ")}
+                                      {task.collaborating_department_ids?.length || task.collaborating_user_ids.length ? ` · Phối hợp: ${[...(task.collaborating_department_ids ?? []).map(departmentName), ...task.collaborating_user_ids.map(profileName)].join(", ")}` : ""}
+                                      {task.due_date ? ` · Hạn: ${formatDate(task.due_date)}` : ""}
+                                    </div>
+                                    {task.description ? <div className="subline">{task.description}</div> : null}
+                                  </div>
+                                  {canManage ? (
+                                    <div className="doc-edit-actions">
+                                      <button type="button" className="button secondary small" onClick={() => void toggleTaskDone(task)}>
+                                        {task.completed_at ? "Mở lại" : "Hoàn thành"}
+                                      </button>
+                                      <button type="button" className="button tertiary small" onClick={() => void removeTask(task)}>Xoá</button>
+                                    </div>
+                                  ) : null}
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p className="subline">Công văn này chưa có công việc nào được giao.</p>
+                          )}
+                          {canManage ? (
+                            <div className="doc-task-form">
+                              <input className="input" placeholder="Nội dung công việc..." value={taskForm.title} onChange={(e) => setTaskForm((f) => ({ ...f, title: e.target.value }))} />
+                              <label className="doc-task-field">
+                                <span>Khoa/phòng chủ trì *</span>
+                                <select className="input" value={taskForm.leadDepartmentId} onChange={(e) => setTaskForm((f) => ({ ...f, leadDepartmentId: e.target.value, collaboratorDepartmentIds: f.collaboratorDepartmentIds.filter((id) => id !== e.target.value) }))}>
+                                  <option value="">- Chọn khoa/phòng -</option>
+                                  {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                                </select>
+                              </label>
+                              <fieldset className="doc-task-field doc-task-depts">
+                                <legend>Khoa/phòng phối hợp (không bắt buộc)</legend>
+                                <div className="doc-task-dept-list">
+                                  {departments.filter((d) => d.id !== taskForm.leadDepartmentId).map((d) => (
+                                    <label key={d.id} className="inline-check">
+                                      <input type="checkbox" checked={taskForm.collaboratorDepartmentIds.includes(d.id)} onChange={(e) => setTaskForm((f) => ({ ...f, collaboratorDepartmentIds: e.target.checked ? [...f.collaboratorDepartmentIds, d.id] : f.collaboratorDepartmentIds.filter((id) => id !== d.id) }))} />
+                                      <span>{d.name}</span>
+                                    </label>
+                                  ))}
+                                </div>
+                              </fieldset>
+                              <label className="doc-task-field">
+                                <span>Người phụ trách cụ thể (không bắt buộc)</span>
+                                <AssignmentTargetSelect
+                                  options={assignmentOptions}
+                                  value={taskForm.leadUserId ? assignmentTargetToken("USER", taskForm.leadUserId) : ""}
+                                  onChange={(token) => { const t = parseAssignmentTargetToken(token); setTaskForm((f) => ({ ...f, leadUserId: t?.id || "" })); }}
+                                  placeholder="Chọn người trong khoa/phòng..."
+                                />
+                              </label>
+                              <VnDateInput className="input" title="Hạn hoàn thành" value={taskForm.dueDate} onChange={(e) => setTaskForm((f) => ({ ...f, dueDate: e.target.value }))} />
+                              <textarea className="input" placeholder="Mô tả thêm (không bắt buộc)" value={taskForm.description} onChange={(e) => setTaskForm((f) => ({ ...f, description: e.target.value }))} />
+                              <button type="button" className="button primary small" disabled={taskBusy || !taskForm.title.trim() || !(taskForm.leadDepartmentId || taskForm.leadUserId)} onClick={() => void createTask(doc)}>
+                                {taskBusy ? "Đang giao..." : "Giao công việc"}
+                              </button>
+                            </div>
+                          ) : null}
+                        </div>
+                      </>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
             );
-          }}
-        />
+          })}
+          {!filteredDocuments.length ? <div className="empty-state compact">Chưa có công văn nào.</div> : null}
+          {filteredDocuments.length > listLimit ? (
+            <div className="doc-more">
+              <span className="muted">Hiển thị {listLimit}/{filteredDocuments.length} công văn</span>
+              <button type="button" className="umc-toggle" onClick={() => setListLimit((n) => n + 30)}>Xem thêm</button>
+            </div>
+          ) : null}
+        </div>
       </section>
       {/* Ô trong cột của DataTable (columns) nằm ngoài cây JSX của return nên CSS styled-jsx KHÔNG áp dụng cho chúng (CLAUDE.md, gotcha styled-jsx). */}
       <style>{`
         .incoming-doc-overview .doc-edit-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
         .incoming-doc-overview .doc-file-icon{display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;padding:0;color:#b7c0c6}
         .incoming-doc-overview .doc-file-icon.has-file{color:var(--brand,#1D4ED8);cursor:pointer}
+        .incoming-doc-overview .doc-export-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;font-size:13px}
+        .incoming-doc-overview .doc-list{display:grid}
+        .incoming-doc-overview .doc-item{border-top:1px dashed #cfd9e6;padding:10px 4px}
+        .incoming-doc-overview .doc-item:first-child{border-top:0}
+        .incoming-doc-overview .doc-item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+        .incoming-doc-overview .doc-item-main{min-width:0;flex:1}
+        .incoming-doc-overview .doc-item-title{font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+        .incoming-doc-overview .doc-item-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px;font-size:12px;color:var(--muted)}
+        .incoming-doc-overview .doc-item-toggle{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;min-height:30px;width:auto;padding:3px 12px;border:0;border-radius:999px;background:var(--brand-soft,#e8f1fb);color:var(--brand);font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap}
+        .incoming-doc-overview .doc-item-detail{margin-top:8px;display:grid;gap:10px}
+        .incoming-doc-overview .doc-item-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 16px}
+        .incoming-doc-overview .doc-item-field{min-width:0}
+        .incoming-doc-overview .doc-item-label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:2px}
+        .incoming-doc-overview .doc-more{display:flex;justify-content:center;align-items:center;gap:12px;padding:10px 0}
       `}</style>
       <style jsx>{`
         .incoming-doc-overview {
