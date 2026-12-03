@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/page-header";
 import { IncomingDocumentsClient } from "@/components/incoming-documents-client";
 import { hasPermission, requireUserContext, requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { getWorkYear } from "@/lib/work-year";
 import { NavGroupBar } from "@/components/nav-group-bar";
 
 export default async function IncomingDocumentsPage({ searchParams }: { searchParams: Promise<{ filter?: string }> }) {
@@ -13,6 +14,9 @@ export default async function IncomingDocumentsPage({ searchParams }: { searchPa
   const { user } = await requireUserContext();
   requirePermission(user, "incoming_documents.view");
   const canManage = hasPermission(user, "incoming_documents.manage");
+  const workYear = await getWorkYear();
+  const yearFrom = `${workYear}-01-01`;
+  const yearTo = `${workYear}-12-31`;
   const supabase = await createClient();
 
   const [departmentsRes, documentsRes, profilesRes] = await Promise.all([
@@ -23,6 +27,8 @@ export default async function IncomingDocumentsPage({ searchParams }: { searchPa
         "id,received_at,received_no,document_date,document_no,issuing_authority,summary,document_type,director_note,department_id,deployed_at,due_date,completed_at,completion_note,progress_feedback,file_path,file_name",
       )
       .eq("organization_id", user.organizationId)
+      .gte("received_at", yearFrom)
+      .lte("received_at", yearTo)
       .order("received_at", { ascending: false })
       .limit(300),
     supabase.from("profiles").select("user_id,full_name,email,primary_department_id").eq("organization_id", user.organizationId).eq("is_active", true).order("full_name"),

@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/page-header";
 import { ProcurementRequestsClient } from "@/components/procurement-requests-client";
 import { hasPermission, requireUserContext, requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { getWorkYear } from "@/lib/work-year";
 import { NavGroupBar } from "@/components/nav-group-bar";
 
 export default async function ProcurementPage({ searchParams }: { searchParams: Promise<{ filter?: string }> }) {
@@ -14,6 +15,9 @@ export default async function ProcurementPage({ searchParams }: { searchParams: 
   requirePermission(user, "procurement.view");
   const canManage = hasPermission(user, "procurement.manage");
   const canApproveBgd = hasPermission(user, "procurement.approve_bgd");
+  const workYear = await getWorkYear();
+  const yearFrom = `${workYear}-01-01`;
+  const yearTo = `${workYear}-12-31`;
   const supabase = await createClient();
 
   const [departmentsRes, requestsRes] = await Promise.all([
@@ -24,6 +28,8 @@ export default async function ProcurementPage({ searchParams }: { searchParams: 
         "id,department_id,request_type,urgency,title,description,quantity,unit_price,estimated_cost,submitted_by,submitted_at,status,bgd_decided_at,bgd_note,tgd_decided_at,tgd_note,notified_at",
       )
       .eq("organization_id", user.organizationId)
+      .gte("submitted_at", `${yearFrom}T00:00:00+07:00`)
+      .lte("submitted_at", `${yearTo}T23:59:59+07:00`)
       .order("submitted_at", { ascending: false })
       .limit(200),
   ]);
