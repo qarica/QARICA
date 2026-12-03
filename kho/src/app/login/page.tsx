@@ -6,7 +6,7 @@ export default function LoginPage() {
     <section className="login-hero">
       <div className="login-hero-decor" aria-hidden="true"></div>
       <div className="login-hero-inner">
-        <div className="login-brand-row"><strong className="login-brand-word">KHO XÉT NGHIỆM</strong></div>
+        <div className="login-brand-row"><strong className="login-brand-word">BUOIFOOD</strong></div>
         <p className="login-tagline">HÓA CHẤT · VẬT TƯ Y TẾ · NHẬP – XUẤT – TỒN</p>
       </div>
     </section>
