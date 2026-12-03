@@ -425,3 +425,11 @@ table.role-matrix td:not(:first-child) input[type=checkbox]{margin:0}
 .workspace-app main input:not([type=checkbox]):not([type=radio]),.workspace-app main select,.workspace-app main textarea{max-width:100%;box-sizing:border-box}
 .workspace-app main .table-wrap,.workspace-app main .panel,.workspace-app main section{min-width:0;max-width:100%}
 }
+@media(max-width:480px){
+.workspace-app .hsba-result-toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;min-width:0}
+.workspace-app .hsba-result-toggle .button{width:100%;min-width:0;white-space:normal;padding-inline:8px}
+.workspace-app main td{overflow-wrap:anywhere}
+.workspace-app main td .button{white-space:normal;max-width:100%;text-align:left;height:auto;min-height:34px}
+.workspace-app main .toolbar select,.workspace-app main .toolbar-left select{width:100%}
+}
+@media(max-width:480px){.workspace-app main .toolbar select,.workspace-app main .toolbar-left select{width:100%!important;max-width:100%}}
