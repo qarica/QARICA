@@ -38,8 +38,8 @@ export function suggestIncomingAssignment(history: IncomingHistoryRow[], issuing
   }
   offsets.sort((x, y) => x - y);
   const dueDays = offsets.length >= ASSIGNMENT_MIN_SAMPLE ? offsets[Math.floor((offsets.length - 1) / 2)] : null;
-  // Chỉ gợi ý khoa khi có ít nhất 2 công văn đã giao và khoa đó chiếm đa số.
-  const deptOk = withDept >= ASSIGNMENT_MIN_SAMPLE && departmentShare >= 0.5;
+  // Chỉ gợi ý khoa khi có ít nhất 2 công văn đã giao và khoa đó chiếm đa số tuyệt đối (trên 50%; hoà thì không gợi ý).
+  const deptOk = withDept >= ASSIGNMENT_MIN_SAMPLE && departmentShare > 0.5;
   if (!deptOk && dueDays == null) return null;
   return { departmentId: deptOk ? departmentId : null, departmentShare: deptOk ? departmentShare : 0, dueDays, sample: rows.length };
 }

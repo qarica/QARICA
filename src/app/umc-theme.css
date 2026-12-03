@@ -441,3 +441,7 @@ table.role-matrix td:not(:first-child) input[type=checkbox]{margin:0}
 .workspace-app .notification-row .notification-item{flex:1;min-width:0;border-bottom:0}
 .workspace-app .notification-snooze{flex:0 0 auto;align-self:center;margin:0 10px 0 0;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:8px;padding:4px 8px;font-size:12px;font-weight:500}
 .workspace-app .notification-snooze:hover{background:#f1f5f9;color:var(--brand-dark)}
+
+/* Chuông thông báo: nền dòng chưa đọc phủ cả nút Hoãn */
+.workspace-app .notification-row:has(.notification-item.unread){background:#f2f7ff}
+.workspace-app .notification-row:has(.notification-item.unread) .notification-snooze{background:transparent}
