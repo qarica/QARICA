@@ -109,6 +109,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
   const visibleInfoColumns = hasProgressSplit && view === "progress" ? [] : infoColumns;
   const visibleProgressColumns = hasProgressSplit && view === "info" ? [] : progressColumns;
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
+  const [rowLimit, setRowLimit] = useState(50);
   function toggleExpanded(id: string) { setExpandedIds((prev) => { const next = new Set(prev); if (next.has(id)) next.delete(id); else next.add(id); return next; }); }
   const [refItems, setRefItems] = useState<Record<string, { id: string; title: string; details: Record<string, unknown> }[]>>({});
   const slugForCode = (code: string) => EMR_CATEGORIES.find((c) => c.code === code)?.slug || "";
@@ -127,6 +128,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
   // `items` gốc - giữ nguyên các chỗ khác (KPI, ma trận...) vẫn đọc items đầy
   // đủ.
   const [publishFilter, setPublishFilter] = useState<"ALL" | "PUBLISHED" | "DRAFT">("ALL");
+  useEffect(() => { setRowLimit(50); }, [search, publishFilter, attention]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<Item | null>(null);
@@ -651,7 +653,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
                 <tr><th style={{ width: 30 }}></th><th>STT</th>{beforeTitleFields.map((f)=><th key={f.key}>{f.label}</th>)}<th className="emr-col-title"><button type="button" onClick={cycleTitleSort} title="Sắp xếp theo STT hoặc A-Z" style={{display:"flex",alignItems:"center",gap:4,background:"none",border:0,padding:0,margin:0,font:"inherit",color:"inherit",cursor:"pointer"}}>Tiêu đề <span aria-hidden="true">{titleSort==="asc"?"▲":titleSort==="desc"?"▼":"⇅"}</span></button></th>{showDescription?<th>{descLabel}</th>:null}{visibleInfoColumns.map((f)=><th key={f.key}>{f.label}</th>)}{visibleProgressColumns.map((f)=><th key={f.key}>{f.label}</th>)}{showPriorityDueStatus?<><th>Ưu tiên</th><th>Hạn</th><th>Trạng thái triển khai</th></>:null}{categoryCode==="BIEU_MAU"?<th>Duyệt phát hành</th>:null}<th></th></tr>
               </thead>
               <tbody>
-                {filtered.map((item, idx) => (
+                {filtered.slice(0, rowLimit).map((item, idx) => (
                   <Fragment key={item.id}>
                   <tr>
                     <td><button type="button" className="icon-button" onClick={() => toggleExpanded(item.id)} aria-label={expandedIds.has(item.id) ? "Thu gọn chi tiết" : "Xem chi tiết"} aria-expanded={expandedIds.has(item.id)}>{expandedIds.has(item.id) ? "▾" : "▸"}</button></td>
@@ -693,6 +695,12 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
               </tbody>
             </table>
           </div>
+          {filtered.length > rowLimit ? (
+            <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 12, padding: "12px 0" }}>
+              <span className="muted">Hiển thị {rowLimit}/{filtered.length} mục</span>
+              <button type="button" className="button secondary small" onClick={() => setRowLimit((n) => n + 100)}>Xem thêm</button>
+            </div>
+          ) : null}
         </div>
       )}
 

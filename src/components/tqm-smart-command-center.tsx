@@ -279,7 +279,7 @@ export async function TqmSmartCommandCenter({ year, departmentId = null }: { yea
       detail:
         evaluableIndicators.length > 0
           ? `${indicatorsOnTarget}/${evaluableIndicators.length} kỳ chỉ số đạt mục tiêu`
-          : "Chưa có kỳ chỉ số VERIFIED/LOCKED đủ điều kiện",
+          : "Chưa có kỳ chỉ số đã xác minh/đã khoá đủ điều kiện",
     },
     {
       key: "participation",

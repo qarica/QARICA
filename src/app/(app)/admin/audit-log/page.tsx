@@ -3,7 +3,8 @@ import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { StaticDataTable } from "@/components/data-table-static";
 import { requirePermission, requireUserContext } from "@/lib/auth";
-import { formatDateTime, humanStatus } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
+import { auditActionLabel, auditTableLabel } from "@/lib/audit-labels";
 import { routeForRecord } from "@/lib/record-route";
 import { createClient } from "@/lib/supabase/server";
 
@@ -50,7 +51,7 @@ export default async function AdminAuditLogPage({ searchParams }: { searchParams
     return {
       ...r,
       actorName: r.actor_user_id ? actorMap.get(r.actor_user_id) || "Hệ thống" : "Hệ thống",
-      target: record ? `${record.record_code} · ${record.title}` : `${r.table_name || "-"}${r.row_id ? ` #${String(r.row_id).slice(0, 8)}` : ""}`,
+      target: record ? `${record.record_code} · ${record.title}` : `${auditTableLabel(r.table_name)}${r.row_id ? ` #${String(r.row_id).slice(0, 8)}` : ""}`,
       targetHref: record ? routeForRecord(record.record_type, record.id) : null,
     };
   });
@@ -85,7 +86,7 @@ export default async function AdminAuditLogPage({ searchParams }: { searchParams
         columns={[
           { key: "time", label: "Thời gian", kind: "code", render: (r) => formatDateTime(r.created_at) },
           { key: "actor", label: "Người thực hiện", render: (r) => r.actorName },
-          { key: "action", label: "Hành động", render: (r) => <strong>{humanStatus(r.action_type)}</strong> },
+          { key: "action", label: "Hành động", render: (r) => <strong>{auditActionLabel(r.action_type)}</strong> },
           { key: "target", label: "Liên quan", kind: "title", render: (r) => (r.targetHref ? <Link className="table-link" href={r.targetHref}>{r.target}</Link> : r.target) },
           { key: "reason", label: "Lý do", render: (r) => r.reason || "-" },
         ]}
