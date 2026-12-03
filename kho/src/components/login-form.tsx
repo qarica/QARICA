@@ -50,7 +50,7 @@ export function LoginForm() {
     <form className="login-card" onSubmit={submit}>
       <div className="login-card-header">
         <div>
-          <strong>BUOIFOOD</strong>
+          <strong>BƯỞI FOOD</strong>
           <span>QUALITY · RISK · INCIDENT · COMPLIANCE</span>
         </div>
       </div>
@@ -58,7 +58,7 @@ export function LoginForm() {
       <div>
         <h2>Đăng nhập hệ thống</h2>
         <p className="muted">
-          Sử dụng tài khoản và mật khẩu do quản trị viên cấp để truy cập Buoifood.
+          Sử dụng tài khoản và mật khẩu do quản trị viên cấp để truy cập Bưởi Food.
         </p>
       </div>
 
@@ -119,7 +119,7 @@ export function LoginForm() {
 
       <p className="tiny muted center">
         Dữ liệu truy cập được kiểm soát theo vai trò, quyền và phạm vi được&nbsp;phân&nbsp;công.<br />
-        © 2026 Trần Trường Vinh · Buoifood. All rights reserved.
+        © 2026 Trần Trường Vinh · Bưởi Food. All rights reserved.
       </p>
     </form>
   );

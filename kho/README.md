@@ -1,4 +1,4 @@
-# Buoifood (ứng dụng Kho xét nghiệm độc lập)
+# Bưởi Food (ứng dụng Kho xét nghiệm độc lập)
 
 Kho hóa chất & vật tư y tế khoa Xét nghiệm, tách khỏi QARICA: Next.js riêng, Supabase riêng (`jozsmdhfbxpqxhqwuiia`), Vercel riêng `buoifood` (Root Directory = `kho`).
 
