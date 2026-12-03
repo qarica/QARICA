@@ -460,8 +460,8 @@ table.role-matrix td:not(:first-child) input[type=checkbox]{margin:0}
 
 /* ===== Mobile: thu nhỏ toàn bộ nội dung về mật độ chữ như UMC Events (~13px thay vì ~15px) =====
    Dùng zoom trên vùng nội dung (không đụng topbar/menu). Lớp phủ position:fixed vẫn phủ kín màn hình. */
-@media(max-width:760px){.workspace-app .content{zoom:.82}}
-@media(min-width:761px){.workspace-app .content{zoom:.92}}
+@media(max-width:760px){.workspace-app .content{zoom:.9}}
+@media(min-width:761px){.workspace-app .content{zoom:1}}
 
 /* ===== Đường chia nét đứt kiểu UMC: giữa các dòng bảng, các nhóm (thư viện văn bản, khoa/phòng), đầu mục panel, thông báo ===== */
 .workspace-app table:not(.umc-cards) tbody td{border-bottom:1px dashed #cfd9e6!important}
