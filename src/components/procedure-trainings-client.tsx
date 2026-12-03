@@ -96,6 +96,7 @@ export function ProcedureTrainingsClient({
 }) {
   const [view, setView] = useState<"training" | "self_read" | "topic">(mode);
   const [mobileFormOpen, setMobileFormOpen] = useState(false);
+  const [docLimit, setDocLimit] = useState(50);
   const [trainings, setTrainings] = useState(initialTrainings);
   const [listQuery, setListQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState(initialStatusFilter || "ALL");
@@ -378,7 +379,7 @@ export function ProcedureTrainingsClient({
                 </tr>
               </thead>
               <tbody>
-                {selfReadDocuments.map((d) => {
+                {selfReadDocuments.slice(0, docLimit).map((d) => {
                   const pct = docCompliancePct(d.id);
                   return (
                     <tr key={d.id}>
@@ -412,6 +413,13 @@ export function ProcedureTrainingsClient({
               </tbody>
             </table>
           </div>
+          {selfReadDocuments.length > docLimit ? (
+            <div style={{ textAlign: "center", padding: "12px 0" }}>
+              <button type="button" className="button secondary small" onClick={() => setDocLimit((n) => n + 100)}>
+                Xem thêm ({selfReadDocuments.length - docLimit} văn bản còn lại)
+              </button>
+            </div>
+          ) : null}
         </section>
         {deptCompliance.length ? (
           <section className="panel">
