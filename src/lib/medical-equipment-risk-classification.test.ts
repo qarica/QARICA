@@ -71,7 +71,7 @@ describe("UI: dropdown Phân loại TTBYT trong form, badge trong bảng, hiển
     expect(client).toContain('C: "Loại C - rủi ro trung bình cao"');
     expect(client).toContain('D: "Loại D - rủi ro cao"');
     expect(client).toContain("Phân loại TTBYT");
-    expect(client).toContain('<th>Phân loại</th>');
+    expect(client).toContain('label: "Phân loại"');
   });
 
   it("medical-equipment-detail-client.tsx: hiện nhãn đầy đủ phân loại trong detail-grid", () => {
