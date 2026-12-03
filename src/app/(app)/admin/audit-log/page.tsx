@@ -1,6 +1,7 @@
 import { AutoSubmitForm } from "@/components/auto-submit-form";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
+import { StaticDataTable } from "@/components/data-table-static";
 import { requirePermission, requireUserContext } from "@/lib/auth";
 import { formatDateTime, humanStatus } from "@/lib/format";
 import { routeForRecord } from "@/lib/record-route";
@@ -75,22 +76,20 @@ export default async function AdminAuditLogPage({ searchParams }: { searchParams
     {error ? <div className="alert error">Không tải được nhật ký: {error.message}</div> : null}
     <section className="panel">
       <AutoSubmitForm className="toolbar"><div className="search-box"><input name="q" defaultValue={qRaw} placeholder="Tìm theo người thực hiện, hành động, hồ sơ liên quan, lý do..." /></div>{qRaw ? <Link className="button tertiary" href="/admin/audit-log">Xóa lọc</Link> : null}</AutoSubmitForm>
-      <div className="table-wrap">
-        <table>
-          <thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Hành động</th><th>Liên quan</th><th>Lý do</th></tr></thead>
-          <tbody>
-            {pageRows.map((r) => <tr key={r.id}>
-              <td>{formatDateTime(r.created_at)}</td>
-              <td>{r.actorName}</td>
-              <td><strong>{humanStatus(r.action_type)}</strong></td>
-              <td>{r.targetHref ? <Link className="table-link" href={r.targetHref}>{r.target}</Link> : r.target}</td>
-              <td>{r.reason || "-"}</td>
-            </tr>)}
-            {!pageRows.length ? <tr><td colSpan={5}><div className="empty-state">Chưa có nhật ký hệ thống nào phù hợp.</div></td></tr> : null}
-          </tbody>
-        </table>
-      </div>
-      {filtered.length ? <div className="module-pagination"><span>Hiển thị {(currentPage - 1) * PAGE_SIZE + 1}-{Math.min(currentPage * PAGE_SIZE, filtered.length)} của {filtered.length} bản ghi (tối đa {q ? "5.000" : "300"} gần nhất)</span><div className="module-pagination-pages">{Array.from({ length: totalPages }, (_, i) => i + 1).map((pn) => <Link key={pn} className={`button small ${pn === currentPage ? "primary" : "secondary"}`} href={pageHref(pn)}>{pn}</Link>)}</div></div> : null}
+      <StaticDataTable
+        rows={pageRows}
+        rowKey={(r) => r.id}
+        emptyText="Chưa có nhật ký hệ thống nào phù hợp."
+        serverPage={{ page: currentPage, pageSize: PAGE_SIZE, total: filtered.length, hrefBuilder: pageHref }}
+        paginationNote={`(tối đa ${q ? "5.000" : "300"} gần nhất)`}
+        columns={[
+          { key: "time", label: "Thời gian", kind: "code", render: (r) => formatDateTime(r.created_at) },
+          { key: "actor", label: "Người thực hiện", render: (r) => r.actorName },
+          { key: "action", label: "Hành động", render: (r) => <strong>{humanStatus(r.action_type)}</strong> },
+          { key: "target", label: "Liên quan", kind: "title", render: (r) => (r.targetHref ? <Link className="table-link" href={r.targetHref}>{r.target}</Link> : r.target) },
+          { key: "reason", label: "Lý do", render: (r) => r.reason || "-" },
+        ]}
+      />
     </section>
   </div>;
 }
