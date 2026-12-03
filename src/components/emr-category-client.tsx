@@ -698,7 +698,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
           {filtered.length > rowLimit ? (
             <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 12, padding: "12px 0" }}>
               <span className="muted">Hiển thị {rowLimit}/{filtered.length} mục</span>
-              <button type="button" className="button secondary small" onClick={() => setRowLimit((n) => n + 100)}>Xem thêm</button>
+              <button type="button" className="umc-toggle" onClick={() => setRowLimit((n) => n + 100)}>Xem thêm</button>
             </div>
           ) : null}
         </div>

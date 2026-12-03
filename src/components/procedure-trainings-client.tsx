@@ -415,7 +415,7 @@ export function ProcedureTrainingsClient({
           </div>
           {selfReadDocuments.length > docLimit ? (
             <div style={{ textAlign: "center", padding: "12px 0" }}>
-              <button type="button" className="button secondary small" onClick={() => setDocLimit((n) => n + 100)}>
+              <button type="button" className="umc-toggle" onClick={() => setDocLimit((n) => n + 100)}>
                 Xem thêm ({selfReadDocuments.length - docLimit} văn bản còn lại)
               </button>
             </div>
@@ -457,7 +457,7 @@ export function ProcedureTrainingsClient({
             </div>
             {deptCompliance.length > LIST_COLLAPSE_LIMIT ? (
               <div style={{ padding: "0 19px 19px" }}>
-                <button type="button" className="button secondary small" onClick={() => setDeptBreakdownOpen((v) => !v)}>
+                <button type="button" className="umc-toggle" aria-expanded={deptBreakdownOpen} onClick={() => setDeptBreakdownOpen((v) => !v)}>
                   {deptBreakdownOpen ? "Thu gọn" : `Xem tất cả (${deptCompliance.length})`}
                 </button>
               </div>
@@ -530,7 +530,7 @@ export function ProcedureTrainingsClient({
                   <div style={{ padding: "0 19px 19px" }}>
                     <button
                       type="button"
-                      className="button secondary small"
+                      className="umc-toggle" aria-expanded={expanded}
                       onClick={() =>
                         setExpandedTopics((prev) => {
                           const next = new Set(prev);

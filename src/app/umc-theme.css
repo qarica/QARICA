@@ -445,3 +445,19 @@ table.role-matrix td:not(:first-child) input[type=checkbox]{margin:0}
 /* Chuông thông báo: nền dòng chưa đọc phủ cả nút Hoãn */
 .workspace-app .notification-row:has(.notification-item.unread){background:#f2f7ff}
 .workspace-app .notification-row:has(.notification-item.unread) .notification-snooze{background:transparent}
+
+/* ===== Thu gọn / mở rộng kiểu UMC: link nhỏ có mũi tên, không dùng nút to ===== */
+.workspace-app .umc-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:5px 16px;border:0;border-radius:10px;background:#e8f2fc;color:#0d5ea8;font-size:13px;font-weight:500;cursor:pointer;transition:background .15s}
+.workspace-app .umc-toggle:hover{background:#dbeafa}
+@media(max-width:760px){.workspace-app .umc-toggle{width:100%}}
+.workspace-app .umc-toggle::after{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.workspace-app .umc-toggle[aria-expanded="true"]::after{transform:translateY(1px) rotate(-135deg)}
+/* nút bật form (Tạo yêu cầu, Nhập văn bản...) trên mobile: thanh mảnh thay cho nút full-width cao */
+.workspace-app .mobile-form-toggle{min-height:36px!important;padding:6px 14px!important;font-size:13px!important;font-weight:500!important;border-radius:999px!important;width:auto!important;margin:0 12px 10px!important;display:inline-flex!important;align-items:center;gap:6px;background:#f4f7fc!important;border:1px solid #dbe5f5!important;color:var(--brand,#1D4ED8)!important}
+.workspace-app .mobile-form-toggle::after{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.workspace-app .mobile-form-toggle[aria-expanded="true"]::after{transform:translateY(1px) rotate(-135deg)}
+@media(min-width:761px){.workspace-app .document-publications-overview .mobile-form-toggle,.workspace-app .procurement-overview .mobile-form-toggle,.workspace-app .emr-group-overview .mobile-form-toggle{display:none!important}}
+
+/* ===== Mobile: thu nhỏ toàn bộ nội dung về mật độ chữ như UMC Events (~13px thay vì ~15px) =====
+   Dùng zoom trên vùng nội dung (không đụng topbar/menu). Lớp phủ position:fixed vẫn phủ kín màn hình. */
+@media(max-width:760px){.workspace-app .content{zoom:.88}}

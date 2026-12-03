@@ -105,7 +105,7 @@ export function LabStock({ supplyKind, items, lots, movements = [], today, canMa
         {visible.length > limit ? (
           <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 12, padding: "12px 0" }}>
             <span className="muted">Hiển thị {limit}/{visible.length} vật tư</span>
-            <button type="button" className="button secondary small" onClick={() => setLimit((n) => n + 100)}>Xem thêm</button>
+            <button type="button" className="umc-toggle" onClick={() => setLimit((n) => n + 100)}>Xem thêm</button>
           </div>
         ) : null}
         </div>
