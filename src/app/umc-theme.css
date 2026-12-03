@@ -107,8 +107,12 @@
 .workspace-app .status-badge{white-space:nowrap}
 /* Icon thừa cạnh tiêu đề thẻ (trùng chấm màu) */
 .workspace-app .panel>.panel-title h2>:is(.dp-section-icon,span:first-child:has(>svg)){display:none!important}
-/* Thẻ cạnh nhau không kéo giãn bằng nhau (tránh khoảng trắng thừa) */
-.workspace-app [class*="grid"]>.panel{align-self:start}
+/* Thẻ cạnh nhau cùng hàng luôn cao bằng nhau (bố cục cân đối, không để khoảng trống dưới thẻ thấp hơn);
+   phần thân thẻ giãn ra lấp chỗ trống và căn giữa nội dung biểu đồ */
+.workspace-app [class*="grid"]>.panel{align-self:stretch;display:flex;flex-direction:column;min-width:0}
+.workspace-app [class*="grid"]>.panel>*{min-width:0}
+.workspace-app [class*="grid"]>.panel>:last-child:not(.panel-title):not(.panel-head){flex:1 1 auto}
+.workspace-app [class*="grid"]>.panel .tqm-donut-wrap{align-content:center;height:100%}
 /* Biểu đồ tròn: chú giải sát biểu đồ, không dạt hẳn sang phải */
 .workspace-app .tqm-donut-wrap{grid-template-columns:auto minmax(0,280px)!important;justify-content:center;gap:28px!important}
 .workspace-app .tqm-donut-legend>div{grid-template-columns:10px auto auto!important;justify-content:start;gap:10px!important}
