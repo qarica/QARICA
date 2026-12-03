@@ -10,6 +10,14 @@ import { usePathname } from "next/navigation";
 const MIN_FONT_PX = 12;
 const FIT_MIN_VIEWPORT = 900;
 
+// React 18 chỉ gắn khóa __reactFiber$… vào phần tử DOM SAU KHI đã hydrate nó. Sửa DOM (chèn cột STT, đổi chữ ngày...) trước lúc đó
+// làm hydrate lệch HTML từ server → React báo lỗi #418 và phải dựng lại cả khung. Vì vậy chỉ đụng vào phần tử đã hydrate.
+function isHydrated(el: Element | null): boolean {
+  if (!el) return false;
+  for (const k in el) if (k.startsWith("__reactFiber$")) return true;
+  return false;
+}
+
 function labelCells(table: HTMLTableElement) {
   const heads = Array.from(table.querySelectorAll("thead th")).map((th) => (th.textContent || "").replace(/\s+/g, " ").trim());
   if (!heads.length) return;
@@ -27,6 +35,7 @@ const STT_SKIP_SELECTOR = ".role-matrix, .emr-matrix-panel table, [data-no-stt],
 const STT_HEAD = /^(stt|#|no\.?|số tt|tt)$/i;
 
 function ensureStt(table: HTMLTableElement) {
+  if (!isHydrated(table)) return;
   if (table.matches(STT_SKIP_SELECTOR) || table.closest(STT_SKIP_SELECTOR)) return;
   const headRow = table.tHead?.rows[0];
   if (!headRow || headRow.cells.length < 2) return;
@@ -89,7 +98,8 @@ function formatIsoTexts(root: ParentNode) {
     const t = n as Text;
     if (t.data.length < 3 || t.data.length > 40) continue;
     const parent = t.parentElement;
-    if (!parent || parent.closest("input,textarea,select,script,style,code,pre,[data-keep-iso]")) continue;
+    if (!parent || !isHydrated(parent)) continue;
+    if (parent.closest("input,textarea,select,script,style,code,pre,[data-keep-iso]")) continue;
     nodes.push(t);
   }
   for (const t of nodes) {
@@ -128,6 +138,7 @@ export function applyQuickUi(root: ParentNode = document) {
 // Quyết định bố cục của MỘT bảng: giữ dạng bảng / ép vừa khung (umc-fit) / chuyển thẻ (umc-cards).
 // Đánh dấu data-ui-layout để bảng mới xuất hiện được xử lý ngay (không đợi debounce 250ms → không thoáng hiện bảng rộng rồi mới đổi).
 function layoutTable(table: HTMLTableElement) {
+  if (!isHydrated(table)) return;
   table.setAttribute("data-ui-layout", "1");
   const wrap = table.closest<HTMLElement>(".table-wrap") || table.parentElement;
   if (!wrap) return;
@@ -179,9 +190,18 @@ export function GlobalResponsiveUi() {
     }) : null;
     applyQuickUi();
     run();
+    // Phần chưa hydrate bị bỏ qua ở lượt đầu → thử lại ngắn (≈4s) cho tới khi React hydrate xong.
+    let ticks = 0;
+    const retry = window.setInterval(() => {
+      observer?.disconnect();
+      applyQuickUi();
+      layoutNewTables();
+      if (main && observer) observer.observe(main, opts);
+      if (++ticks >= 40) window.clearInterval(retry);
+    }, 100);
     window.addEventListener("resize", run);
     if (main && observer) observer.observe(main, opts);
-    return () => { window.clearTimeout(timer); window.removeEventListener("resize", run); observer?.disconnect(); };
+    return () => { window.clearTimeout(timer); window.clearInterval(retry); window.removeEventListener("resize", run); observer?.disconnect(); };
   }, [pathname]);
   return null;
 }
