@@ -180,7 +180,7 @@ export default async function FiveSSummaryPage() {
                     <td>{agg.roundCount}</td>
                     <td>{total ? `${agg.pass}/${total}` : "—"}</td>
                     <td>{pct === null ? "—" : `${pct}%`}</td>
-                    <td>{agg.lastDate ? new Date(agg.lastDate).toLocaleDateString("vi-VN") : "Chưa có"}</td>
+                    <td>{agg.lastDate ? new Date(agg.lastDate).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }) : "Chưa có"}</td>
                   </tr>
                 );
               })}

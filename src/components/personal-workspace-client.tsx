@@ -20,7 +20,7 @@ type Item = {
 
 function formatDue(value: string | null) {
   if (!value) return "Không đặt hạn";
-  return new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short" }).format(new Date(value));
+  return new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(value));
 }
 
 // Chắt lọc từ tài liệu "Mô tả công việc – Phòng KHTH" (Tâm Anh): chỉ các đầu

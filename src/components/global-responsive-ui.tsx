@@ -22,7 +22,87 @@ function labelCells(table: HTMLTableElement) {
   }
 }
 
+// ---- Cột STT cho mọi bảng dữ liệu (yêu cầu: "tất cả các bảng trong tất cả màn hình đều phải có cột STT") ----
+const STT_SKIP_SELECTOR = ".role-matrix, .emr-matrix-panel table, [data-no-stt], [class*='calendar'], [class*='heatmap'], .mx-mini";
+const STT_HEAD = /^(stt|#|no\.?|số tt|tt)$/i;
+
+function ensureStt(table: HTMLTableElement) {
+  if (table.matches(STT_SKIP_SELECTOR) || table.closest(STT_SKIP_SELECTOR)) return;
+  const headRow = table.tHead?.rows[0];
+  if (!headRow || headRow.cells.length < 2) return;
+  const first = headRow.cells[0];
+  const hasOwn = first.hasAttribute("data-stt");
+  if (!hasOwn) {
+    // Bảng đã có cột STT riêng (cột 1, hoặc cột 2 sau cột mở rộng ▸): giữ nguyên nhưng gắn nhãn để không ngắt dòng.
+    const sttIdx = Array.from(headRow.cells).slice(0, 2).findIndex((c) => STT_HEAD.test((c.textContent || "").replace(/\s+/g, " ").trim()));
+    if (sttIdx >= 0) {
+      for (const tr of Array.from(table.rows)) tr.cells[sttIdx]?.classList.add("umc-stt-col");
+      return;
+    }
+  }
+  const body = table.tBodies[0];
+  if (!body) return;
+  if (!hasOwn) {
+    const th = document.createElement("th");
+    th.setAttribute("data-stt", "");
+    th.textContent = "STT";
+    th.style.width = "52px";
+    headRow.insertBefore(th, first);
+  }
+  let n = 0;
+  for (const tr of Array.from(body.rows)) {
+    const own = tr.firstElementChild?.hasAttribute("data-stt") ? (tr.firstElementChild as HTMLElement) : null;
+    const only = tr.cells.length - (own ? 1 : 0) === 1 ? (tr.cells[own ? 1 : 0] as HTMLTableCellElement) : null;
+    if (only && only.colSpan > 1) { // dòng trống/ghi chú trải cột: mở rộng thêm 1 cột STT (đánh dấu để không cộng lặp)
+      if (!only.hasAttribute("data-stt-span")) { only.colSpan += 1; only.setAttribute("data-stt-span", ""); }
+      continue;
+    }
+    const isSub = /subrow|sub-row|detail|expand/i.test(tr.className);
+    const text = isSub ? "" : String(++n);
+    if (own) { if (own.textContent !== text) own.textContent = text; continue; }
+    const td = document.createElement("td");
+    td.setAttribute("data-stt", "");
+    td.textContent = text;
+    tr.insertBefore(td, tr.firstElementChild);
+  }
+}
+
+// ---- Ngày thống nhất dd/mm/yyyy: đổi chuỗi ISO (yyyy-mm-dd, hoặc ISO có giờ) hiển thị thô thành dd/mm/yyyy ----
+const VN_DATE = /^\s*\d{2}\/\d{2}\/\d{4}\s*$/;
+const ISO_DATE = /^\s*(\d{4})-(\d{2})-(\d{2})\s*$/;
+const ISO_DATETIME = /^\s*(\d{4}-\d{2}-\d{2})[T ](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?\s*$/;
+function viDateTime(iso: string): string | null {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  return new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(d);
+}
+function formatIsoTexts(root: ParentNode) {
+  const main = root.querySelector("main");
+  if (!main) return;
+  const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+  const nodes: Text[] = [];
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const t = n as Text;
+    if (t.data.length < 10 || t.data.length > 40) continue;
+    const parent = t.parentElement;
+    if (!parent || parent.closest("input,textarea,select,script,style,code,pre,[data-keep-iso]")) continue;
+    nodes.push(t);
+  }
+  for (const t of nodes) {
+    const m = ISO_DATE.exec(t.data);
+    if (m) { t.data = `${m[3]}/${m[2]}/${m[1]}`; t.parentElement?.closest("td")?.classList.add("umc-nowrap"); continue; }
+    if (VN_DATE.test(t.data)) { t.parentElement?.closest("td")?.classList.add("umc-nowrap"); continue; }
+    const m2 = ISO_DATETIME.exec(t.data);
+    if (m2) {
+      const out = m2[4] ? viDateTime(t.data.trim()) : `${m2[1].split("-").reverse().join("/")} ${m2[2]}:${m2[3]}`;
+      if (out) t.data = out;
+    }
+  }
+}
+
 export function applyResponsiveUi(root: ParentNode = document) {
+  for (const table of Array.from(root.querySelectorAll<HTMLTableElement>("main table"))) ensureStt(table);
+  formatIsoTexts(root);
   for (const table of Array.from(root.querySelectorAll<HTMLTableElement>("main table"))) {
     const wrap = table.closest<HTMLElement>(".table-wrap") || table.parentElement;
     if (!wrap) continue;

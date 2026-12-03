@@ -63,6 +63,14 @@ const STATUS_TONE: Record<string, string> = { TRAINED: "success", PLANNED: "warn
 const LIST_COLLAPSE_LIMIT = 8;
 
 
+// Hình thức tổ chức: chỉ điểm danh (quét QR) hay có bài kiểm tra; nhóm nhiều lớp khác hình thức => "Hỗn hợp".
+function formatKind(items: { is_attendance_only?: boolean }[]) {
+  const attendanceOnly = items.filter((x) => x.is_attendance_only).length;
+  if (attendanceOnly === items.length) return "Chỉ điểm danh";
+  if (attendanceOnly === 0) return "Điểm danh + bài kiểm tra";
+  return "Hỗn hợp";
+}
+
 export function ProcedureTrainingsClient({
   mode = "training",
   initialTrainings,
@@ -237,6 +245,7 @@ export function ProcedureTrainingsClient({
               <tr>
                 <th>Mã số</th>
                 <th>Tên quy trình</th>
+                <th>Hình thức</th>
                 <th>Đơn vị soạn thảo</th>
                 <th>Hiệu lực</th>
                 <th>Trạng thái</th>
@@ -257,7 +266,6 @@ export function ProcedureTrainingsClient({
                   <td>{multi ? (t.procedure_code ? baseClassCode(t.procedure_code) : "—") : t.procedure_code || "—"}</td>
                   <td>
                     {multi ? t.procedure_name : <Link className="table-link" href={`/procedure-trainings/${t.id}`}>{t.procedure_name}</Link>}
-                    {t.is_attendance_only && !multi ? <> <span className="status-badge info" title="Lớp tập huấn chỉ điểm danh (quét QR), không có bài test">Chỉ điểm danh</span></> : null}
                     {multi ? (
                       <div>
                         <button type="button" className="button tertiary small" aria-expanded={open} onClick={() => setExpandedRows((prev) => { const next = new Set(prev); if (next.has(key)) next.delete(key); else next.add(key); return next; })}>
@@ -269,6 +277,7 @@ export function ProcedureTrainingsClient({
                       <div><small>Từ văn bản {t.source_document.document_code || ""}{t.source_document.document_code ? " — " : ""}<Link className="table-link" href="/document-publications">{t.source_document.title}</Link></small></div>
                     ) : null}
                   </td>
+                  <td>{formatKind(items)}</td>
                   <td>{t.drafting_unit || "—"}</td>
                   <td>{formatDate(t.effective_date)}</td>
                   <td>
@@ -296,10 +305,11 @@ export function ProcedureTrainingsClient({
                 {multi && open ? items.map((c) => (
                   <tr key={c.id} className="pt-class-subrow">
                     <td>{c.procedure_code || "—"}</td>
-                    <td colSpan={3}>
+                    <td>
                       <Link className="table-link" href={`/procedure-trainings/${c.id}`}>Lớp {c.procedure_code || ""}</Link>
-                      {c.is_attendance_only ? <> <span className="status-badge info">Chỉ điểm danh</span></> : null}
                     </td>
+                    <td>{formatKind([c])}</td>
+                    <td colSpan={2}></td>
                     <td><span className={`status-badge ${STATUS_TONE[c.status]}`}>{STATUS_LABEL[c.status]}</span></td>
                     <td>{c.attendee_attended}/{c.attendee_total}</td>
                     <td>
@@ -318,7 +328,7 @@ export function ProcedureTrainingsClient({
               })}
               {!trainings.length ? (
                 <tr>
-                  <td colSpan={7} className="empty-state compact">
+                  <td colSpan={8} className="empty-state compact">
                     Chưa có quy trình nào.
                   </td>
                 </tr>

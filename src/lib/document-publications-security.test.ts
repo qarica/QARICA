@@ -615,7 +615,7 @@ describe("Document publications: nâng cấp hình ảnh (icon chuyên nghiệp 
   it("dùng chung Icon component (lucide) của app thay vì icon riêng/emoji, cho cả thư mục Thư viện văn bản và file đính kèm", () => {
     const client = read("src/components/document-publications-client.tsx");
     expect(client).toContain('import { Icon } from "@/components/icon";');
-    expect(client).toContain('<Icon name="folder-archive" size={16} className="dp-folder-icon" />');
+    expect(client).toContain('<Icon name={departmentIconName(group.name)} size={16} className="dp-folder-icon" />');
     // Cột Tệp đính kèm đổi sang khuôn mẫu icon-only ("Xem làm tương tự như
     // đính kèm công văn") — paperclip thay vì file-text, xem describe
     // "thư viện văn bản" bên dưới cho đầy đủ test của khuôn mẫu này.

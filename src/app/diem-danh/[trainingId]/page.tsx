@@ -15,7 +15,7 @@ const JOB_TITLE_OPTIONS = ["Bác sĩ", "Dược sĩ", "Điều dưỡng/Hộ sin
 
 function formatTime(value: string | null) {
   if (!value) return "";
-  return new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(value));
+  return new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(value));
 }
 
 // "Tập huấn chỉ quét QR điểm danh, chưa cần làm test" — quét mã QR của lớp tập huấn, nhập họ

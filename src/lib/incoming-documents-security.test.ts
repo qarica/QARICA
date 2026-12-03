@@ -172,13 +172,13 @@ describe("Bảng theo dõi công văn hiện lại Số văn bản và Loại c�
   const client = read("src/components/incoming-documents-client.tsx");
 
   it("có cột riêng <th>Số văn bản</th> và <th>Loại công văn</th>, không còn bị bỏ sót khỏi bảng", () => {
-    expect(client).toContain("<th>Ngày đến</th>\n                <th>Số văn bản</th>\n                <th>Trích yếu</th>\n                <th>Loại công văn</th>\n                <th>Đính kèm</th>\n                <th>Cơ quan</th>");
-    expect(client).toContain('<td data-label="Số văn bản">{doc.document_no || "—"}</td>');
+    expect(client).toContain("<th>Ngày đến</th>\n                <th>Số văn bản / Cơ quan</th>\n                <th>Trích yếu</th>\n                <th>Loại công văn</th>\n                <th>Đính kèm</th>");
+    expect(client).toContain('<td data-label="Số văn bản / Cơ quan">{doc.document_no || "—"}<small className="subline">{doc.issuing_authority}</small></td>');
   });
 
   it("colSpan gộp hàng (task panel, empty-state) cộng thêm 2 cho 2 cột mới, không lệch bảng", () => {
-    expect(client).toContain('<td colSpan={canManage ? 12 : 11} className="doc-task-panel-cell">');
-    expect(client).toContain('<td colSpan={canManage ? 12 : 11} className="empty-state compact">');
+    expect(client).toContain('<td colSpan={canManage ? 11 : 10} className="doc-task-panel-cell">');
+    expect(client).toContain('<td colSpan={canManage ? 11 : 10} className="empty-state compact">');
     expect(client).not.toContain("colSpan={canManage ? 10 : 9}");
   });
 });

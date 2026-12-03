@@ -28,7 +28,7 @@ function dateLabel(value: string | null) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Chưa ghi nhận ngày";
   return new Intl.DateTimeFormat("vi-VN", {
-    dateStyle: "medium",
+    day: "2-digit", month: "2-digit", year: "numeric",
     timeZone: "Asia/Ho_Chi_Minh",
   }).format(date);
 }

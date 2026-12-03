@@ -39,7 +39,7 @@ export default async function IncidentPrintPage({ params }: { params: Promise<{ 
   const actionMap = new Map((actionRows ?? []).map((x: any) => [x.record_id, x]));
   const printableActions = (actionRecords ?? []).map((x: any) => ({ ...x, ...(actionMap.get(x.id) || {}) }));
 
-  const generatedAt = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "medium", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
+  const generatedAt = new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
   const locationDepartment = department?.short_name || department?.name || "—";
   const reporterIdentity = report?.reporter_identity_confidential ? "Được bảo mật theo hồ sơ" : text(report?.reporter_name_snapshot);
 

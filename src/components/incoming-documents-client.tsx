@@ -87,11 +87,11 @@ function today() {
 }
 function formatDate(value: string | null) {
   if (!value) return "—";
-  return new Intl.DateTimeFormat("vi-VN", { dateStyle: "short" }).format(new Date(`${value}T00:00:00`));
+  return new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(`${value}T00:00:00`));
 }
 function formatDateTime(value: string | null) {
   if (!value) return "—";
-  return new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(value));
+  return new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(value));
 }
 function statusOf(doc: Doc, now: string): { label: string; tone: string } {
   if (doc.completed_at) {
@@ -399,7 +399,6 @@ export function IncomingDocumentsClient({
         <div className="panel-title">
           <h2>Danh sách công văn</h2>
         </div>
-        <div className="doc-view-tabs" role="group" aria-label="Bộ lọc công văn">{([["intake","Tiếp nhận"],["assign","Phân công"],["tracking","Theo dõi xử lý"]] as const).map(([key,label]) => <button key={key} type="button" className={view === key ? "active" : ""} aria-pressed={view === key} onClick={() => setView(key)}>{label}</button>)}</div>
         {view === "tracking" ? (
           <div className="doc-view-tabs doc-status-tabs" role="group" aria-label="Lọc theo tình trạng xử lý">
             {([["all", `Tất cả (${documents.length})`], ["active", `Đang xử lý (${activeCount})`], ["done", `Đã xử lý xong (${completedCount})`]] as const).map(([key, label]) => (
@@ -409,16 +408,15 @@ export function IncomingDocumentsClient({
         ) : null}
         <input className="input doc-search" aria-label="Tìm công văn" placeholder="Tìm trích yếu, số văn bản, cơ quan..." value={query} onChange={(e) => setQuery(e.target.value)} />
         <div className="table-wrap">
-          <table>
+          <table className="doc-table">
             <thead>
               <tr>
                 <th>Ngày đến</th>
-                <th>Số văn bản</th>
+                <th>Số văn bản / Cơ quan</th>
                 <th>Trích yếu</th>
                 <th>Loại công văn</th>
                 <th>Đính kèm</th>
-                <th>Cơ quan</th>
-                <th>Bút phê GĐ</th>
+                                <th>Bút phê GĐ</th>
                 <th>Đơn vị triển khai</th>
                 <th>Hạn xử lý</th>
                 <th>Trạng thái</th>
@@ -436,7 +434,7 @@ export function IncomingDocumentsClient({
                   <Fragment key={doc.id}>
                   <tr>
                     <td data-label="Ngày đến">{formatDate(doc.received_at)}</td>
-                    <td data-label="Số văn bản">{doc.document_no || "—"}</td>
+                    <td data-label="Số văn bản / Cơ quan">{doc.document_no || "—"}<small className="subline">{doc.issuing_authority}</small></td>
                     <td data-label="Trích yếu">{doc.summary}</td>
                     <td data-label="Loại công văn">
                       {doc.document_type ? (
@@ -456,7 +454,6 @@ export function IncomingDocumentsClient({
                         </span>
                       )}
                     </td>
-                    <td data-label="Cơ quan">{doc.issuing_authority}</td>
                     <td data-label="Bút phê GĐ">
                       {editing ? (
                         <input
@@ -545,7 +542,7 @@ export function IncomingDocumentsClient({
                   </tr>
                   {taskPanelOpen ? (
                     <tr>
-                      <td colSpan={canManage ? 12 : 11} className="doc-task-panel-cell">
+                      <td colSpan={canManage ? 11 : 10} className="doc-task-panel-cell">
                         <div className="doc-task-panel">
                           {taskError ? <div className="alert error">{taskError}</div> : null}
                           {docTasks.length ? (
@@ -612,7 +609,7 @@ export function IncomingDocumentsClient({
               })}
               {!filteredDocuments.length ? (
                 <tr>
-                  <td colSpan={canManage ? 12 : 11} className="empty-state compact">
+                  <td colSpan={canManage ? 11 : 10} className="empty-state compact">
                     Chưa có công văn nào.
                   </td>
                 </tr>

@@ -73,7 +73,7 @@ const STATUS_LABEL: Record<string, string> = {
 
 function formatDate(value: string | null) {
   if (!value) return "—";
-  return new Intl.DateTimeFormat("vi-VN", { dateStyle: "short" }).format(new Date(`${value}T00:00:00`));
+  return new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(`${value}T00:00:00`));
 }
 
 function avg(nums: number[]): number | null {
@@ -1903,7 +1903,7 @@ function RegistrationTab({
                     <td data-label="Buổi/đợt">{round?.round_label || "—"}</td>
                     <td data-label="Đơn vị">{r.department || "—"}</td>
                     <td data-label="Chức danh">{r.job_title || "—"}</td>
-                    <td data-label="Đăng ký lúc">{new Date(r.registered_at).toLocaleString("vi-VN")}</td>
+                    <td data-label="Đăng ký lúc">{new Date(r.registered_at).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</td>
                     <td data-label="Trạng thái">
                       <span className={`status-badge ${status === "attended" ? "success" : "warning"}`}>{status === "attended" ? "Đã tham gia" : "Đăng ký nhưng chưa tham gia"}</span>
                     </td>
@@ -1970,7 +1970,7 @@ function RegistrationTab({
 // checked_in_at chỉ ghi thời điểm quét QR thật để phân biệt với điểm danh nhập tay.
 function formatDateTimeVi(value: string | null | undefined) {
   if (!value) return "—";
-  return new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(value));
+  return new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(value));
 }
 
 function AttendanceTab({
