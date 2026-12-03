@@ -157,8 +157,8 @@ describe("Cột Đính kèm chỉ còn icon (không hiện tên file trần), t�
     expect(client).toContain("color: var(--brand, #1D4ED8);");
   });
 
-  it("thu gọn cột Đính kèm (thứ 5) còn 56px, canh giữa icon — nhường chỗ ngang cho cột Trích yếu", () => {
-    expect(client).toContain(".table-wrap th:nth-child(5),\n        .table-wrap td:nth-child(5) {\n          width: 56px;\n          text-align: center;\n        }");
+  it("thu gọn cột Đính kèm (thứ 6 — sau cột STT tự chèn) còn 56px, canh giữa icon — nhường chỗ ngang cho cột Trích yếu", () => {
+    expect(client).toContain(".table-wrap th:nth-child(6),\n        .table-wrap td:nth-child(6) {\n          width: 56px;\n          text-align: center;\n        }");
   });
 });
 
@@ -234,8 +234,8 @@ describe("Bảng theo dõi công văn: cột Trích yếu đủ rộng để đ�
     expect(client).not.toContain("min-width: 1500px");
   });
 
-  it("cột Trích yếu (thứ 3, nhiều chữ nhất) vẫn có min-width riêng, ở mức vừa phải (220px) thay vì đòi hỏi quá nhiều bề rộng", () => {
-    expect(client).toContain(".table-wrap th:nth-child(3),\n        .table-wrap td:nth-child(3) {\n          min-width: 220px;\n        }");
+  it("cột Trích yếu (thứ 4 — sau cột STT tự chèn, nhiều chữ nhất) vẫn có min-width riêng, ở mức vừa phải (220px) thay vì đòi hỏi quá nhiều bề rộng", () => {
+    expect(client).toContain(".table-wrap th:nth-child(4),\n        .table-wrap td:nth-child(4) {\n          min-width: 220px;\n        }");
   });
 });
 
