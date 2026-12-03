@@ -28,7 +28,7 @@ function today() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
 }
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat("vi-VN", { dateStyle: "short" }).format(new Date(`${value}T00:00:00`));
+  return new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(`${value}T00:00:00`));
 }
 function daysUntil(deadline: string, now: string) {
   return Math.round((Date.parse(`${deadline}T00:00:00+07:00`) - Date.parse(`${now}T00:00:00+07:00`)) / 86400000);

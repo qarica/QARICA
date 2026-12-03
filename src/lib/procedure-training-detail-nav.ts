@@ -57,7 +57,7 @@ const STATUS_LABEL: Record<string, string> = { TRAINED: "Đã đào tạo", PLAN
 function viDate(value: string): string {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return "";
-  return new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeZone: "Asia/Ho_Chi_Minh" }).format(d);
+  return new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" }).format(d);
 }
 
 export function buildClassOptions(current: ClassOptionSource, all: ClassOptionSource[]): { id: string; label: string }[] {

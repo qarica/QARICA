@@ -297,7 +297,7 @@ export default function PublicTrainingTestPage({ params }: { params: Promise<{ r
             ) : (
               <>
                 <p className="muted">
-                  {lookupResult.employeeName} · {lookupResult.roundLabel} · nộp lúc {new Date(lookupResult.submittedAt).toLocaleString("vi-VN")}
+                  {lookupResult.employeeName} · {lookupResult.roundLabel} · nộp lúc {new Date(lookupResult.submittedAt).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}
                 </p>
                 <div className="pbt-score">
                   {lookupResult.score}

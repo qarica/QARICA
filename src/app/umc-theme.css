@@ -241,3 +241,7 @@ table.role-matrix td:not(:first-child) input[type=checkbox]{margin:0}
 .workspace-app .collapsible-strip-head small{color:#5b6f86;font-size:12px}
 .workspace-app .collapsible-strip-head .button{margin-left:auto}
 .workspace-app .collapsible-strip .mx-mini{margin-bottom:0}
+
+/* Cột STT chèn tự động: gọn, căn giữa; ẩn khi bảng chuyển sang dạng thẻ (thẻ đã có thứ tự riêng) */
+.workspace-app table th[data-stt],.workspace-app table td[data-stt]{width:52px;min-width:52px;text-align:center;color:#5b6f86}
+.workspace-app table.umc-cards td[data-stt],.workspace-app table.umc-cards th[data-stt]{display:none!important}

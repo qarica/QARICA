@@ -5,7 +5,7 @@ import {
   Cog, Download, Upload, Droplets, Eye, EyeOff, FileInput, FileText, FolderArchive, FolderCheck, Footprints, Gauge, GripVertical, Inbox, KeyRound, Layers, LayoutDashboard,
   Lightbulb, ListChecks, ListTree, LoaderCircle, Lock, LogOut, Megaphone, Menu, MessageCircleWarning, Network, PanelLeftClose, PanelLeftOpen,
   Paperclip, Pencil, Percent, PieChart, Plus, QrCode, RefreshCw, Save, Search, SearchCheck, Send, Settings, ShieldAlert, ShieldCheck,
-  Smartphone, Sparkles, Sprout, Star, Target, TrendingUp, TriangleAlert, User, Users, UsersRound, Workflow, X
+  Smartphone, Sparkles, Baby, Bone, Brain, Ear, Scissors, Scan, Microscope, Pill, Siren, Ribbon, Smile, Stethoscope, Utensils, HandHeart, Calculator, Monitor, Wrench, Shield, Landmark, Headset, ClipboardList, HeartPulse, Leaf, ShieldPlus, Sprout, Star, Target, TrendingUp, TriangleAlert, User, Users, UsersRound, Workflow, X
 } from "lucide-react";
 
 const map:Record<string,React.ComponentType<{size?:number;className?:string}>>={
@@ -23,7 +23,7 @@ const map:Record<string,React.ComponentType<{size?:number;className?:string}>>={
   "archive":Archive,"sparkles":Sparkles,"target":Target,"gauge":Gauge,"network":Network,"footprints":Footprints,
   "book-open":BookOpen,"cog":Cog,"refresh-cw":RefreshCw,"sprout":Sprout,"smartphone":Smartphone,"eye":Eye,"layers":Layers,
   "grip-vertical":GripVertical,"eye-off":EyeOff,"user":User,"lock":Lock,"loader-circle":LoaderCircle,"arrow-right":ArrowRight,
-  "download":Download,"upload":Upload,"qr-code":QrCode,"droplets":Droplets,"star":Star,"percent":Percent
+  "baby":Baby,"bone":Bone,"brain":Brain,"ear":Ear,"scissors":Scissors,"scan":Scan,"microscope":Microscope,"pill":Pill,"siren":Siren,"ribbon":Ribbon,"smile":Smile,"stethoscope":Stethoscope,"utensils":Utensils,"hand-heart":HandHeart,"calculator":Calculator,"monitor":Monitor,"wrench":Wrench,"shield":Shield,"landmark":Landmark,"headset":Headset,"clipboard-list":ClipboardList,"heart-pulse":HeartPulse,"leaf":Leaf,"shield-plus":ShieldPlus,"download":Download,"upload":Upload,"qr-code":QrCode,"droplets":Droplets,"star":Star,"percent":Percent
 };
 
 export function Icon({name,size=18,className}:{name:string;size?:number;className?:string}){

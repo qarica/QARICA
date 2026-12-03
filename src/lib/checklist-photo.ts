@@ -39,7 +39,7 @@ export async function prepareChecklistPhoto(file: File, context: { itemNo: numbe
   ctx.fillStyle = "rgba(0,0,0,.82)"; ctx.fillRect(0, photoHeight, width, footer);
   const fs = Math.max(18, Math.round(width * 0.018));
   ctx.font = `600 ${fs}px Arial`; ctx.fillStyle = "#fff";
-  const localTime = new Date(capturedAt).toLocaleString("vi-VN");
+  const localTime = new Date(capturedAt).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const gps = geo.latitude == null ? "GPS: Không có dữ liệu vị trí" : `GPS: ${geo.latitude.toFixed(6)}, ${geo.longitude!.toFixed(6)} · ±${Math.round(geo.accuracy || 0)}m`;
   const lines = [
     `QARICA · ${localTime}`,

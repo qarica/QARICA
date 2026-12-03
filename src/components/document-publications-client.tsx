@@ -4,6 +4,7 @@ import { downloadXlsx } from "@/lib/xlsx-browser";
 import { htmlToRows } from "@/lib/xlsx-rows";
 import Link from "next/link";
 import { Fragment, useMemo, useState } from "react";
+import { departmentIconName } from "@/lib/department-icons";
 import { Icon } from "@/components/icon";
 import { DOCUMENT_FILE_BUCKET, DOCUMENT_FILE_MAX_SIZE, DOCUMENT_FILE_MAX_SIZE_LABEL } from "@/lib/document-publication-file-limits";
 import { EVIDENCE_ALLOWED_EXTENSIONS, evidenceFilePolicy } from "@/lib/evidence-file-policy";
@@ -765,54 +766,6 @@ export function DocumentPublicationsClient({
         </div>
       </section>
 
-      {canManage ? (
-        <section className="panel">
-          <div className="panel-title">
-            <div>
-              <h2><span className="dp-section-icon"><Icon name="save" size={15} /></span>Nhập văn bản đã phát hành</h2>
-              <p>Dành cho QT/quy định/thông báo đã ban hành từ trước (ngoài thực tế) - lưu thẳng vào &ldquo;Đã phát hành&rdquo;, không cần đi qua các bước kiểm soát.</p>
-            </div>
-          </div>
-          <button type="button" className="button secondary mobile-form-toggle" aria-expanded={directPublishOpen} onClick={() => setDirectPublishOpen((v) => !v)}>{directPublishOpen ? "Thu gọn" : "+ Nhập văn bản đã có"}</button>
-          <div className={directPublishOpen ? "dp-form dp-form-direct mobile-collapsible-form is-open" : "dp-form dp-form-direct mobile-collapsible-form"}>
-            <input className="input" aria-label="Mã văn bản" placeholder="Mã văn bản..." value={directDocumentCode} onChange={(e) => setDirectDocumentCode(e.target.value)} />
-            <input className="input" aria-label="Tên văn bản" placeholder="Tên văn bản..." value={directTitle} maxLength={300} onChange={(e) => setDirectTitle(e.target.value)} />
-            <div className="dp-form-row">
-              <VnDateInput className="input" value={directEffectiveDate} onChange={(e) => setDirectEffectiveDate(e.target.value)} />
-              <input className="input" placeholder="Lần phát hành (vd: Lần ban hành 01)..." value={directVersionLabel} onChange={(e) => setDirectVersionLabel(e.target.value)} />
-            </div>
-            <div className="dp-form-row">
-              <select className="input" value={directDocumentType} onChange={(e) => setDirectDocumentType(e.target.value as DocumentPublicationType)}>
-                {DOCUMENT_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {DOCUMENT_TYPE_LABEL[t]}
-                  </option>
-                ))}
-              </select>
-              <select className="input" value={directDraftingDepartmentId} onChange={(e) => setDirectDraftingDepartmentId(e.target.value)} disabled={!departments.length}>
-                <option value="">{departments.length ? "- Chọn khoa/phòng soạn thảo -" : "- Chưa có khoa/phòng nào -"}</option>
-                {departments.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <select className="input" value={directDisseminationType} onChange={(e) => setDirectDisseminationType(e.target.value as DisseminationType)}>
-              {DISSEMINATION_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {DISSEMINATION_TYPE_LABEL[t]}
-                </option>
-              ))}
-            </select>
-            {directError ? <div className="alert error">{directError}</div> : null}
-            <button className="button primary" disabled={directBusy || !directTitle.trim() || !directDraftingDepartmentId || !directDocumentCode.trim() || !directEffectiveDate || !directVersionLabel.trim()} onClick={() => void submitDirectPublish()}>
-              Lưu văn bản đã phát hành
-            </button>
-          </div>
-        </section>
-      ) : null}
-
       <section className="panel">
         <div className="panel-title">
           <h2><span className="dp-section-icon"><Icon name="clipboard-check" size={15} /></span>Đang xử lý</h2>
@@ -925,6 +878,54 @@ export function DocumentPublicationsClient({
         </div>
       </section>
 
+      {canManage ? (
+        <section className="panel">
+          <div className="panel-title">
+            <div>
+              <h2><span className="dp-section-icon"><Icon name="save" size={15} /></span>Nhập văn bản đã phát hành</h2>
+              <p>Dành cho QT/quy định/thông báo đã ban hành từ trước (ngoài thực tế) - lưu thẳng vào &ldquo;Đã phát hành&rdquo;, không cần đi qua các bước kiểm soát.</p>
+            </div>
+          </div>
+          <button type="button" className="button secondary mobile-form-toggle" aria-expanded={directPublishOpen} onClick={() => setDirectPublishOpen((v) => !v)}>{directPublishOpen ? "Thu gọn" : "+ Nhập văn bản đã có"}</button>
+          <div className={directPublishOpen ? "dp-form dp-form-direct mobile-collapsible-form is-open" : "dp-form dp-form-direct mobile-collapsible-form"}>
+            <input className="input" aria-label="Mã văn bản" placeholder="Mã văn bản..." value={directDocumentCode} onChange={(e) => setDirectDocumentCode(e.target.value)} />
+            <input className="input" aria-label="Tên văn bản" placeholder="Tên văn bản..." value={directTitle} maxLength={300} onChange={(e) => setDirectTitle(e.target.value)} />
+            <div className="dp-form-row">
+              <VnDateInput className="input" value={directEffectiveDate} onChange={(e) => setDirectEffectiveDate(e.target.value)} />
+              <input className="input" placeholder="Lần phát hành (vd: Lần ban hành 01)..." value={directVersionLabel} onChange={(e) => setDirectVersionLabel(e.target.value)} />
+            </div>
+            <div className="dp-form-row">
+              <select className="input" value={directDocumentType} onChange={(e) => setDirectDocumentType(e.target.value as DocumentPublicationType)}>
+                {DOCUMENT_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {DOCUMENT_TYPE_LABEL[t]}
+                  </option>
+                ))}
+              </select>
+              <select className="input" value={directDraftingDepartmentId} onChange={(e) => setDirectDraftingDepartmentId(e.target.value)} disabled={!departments.length}>
+                <option value="">{departments.length ? "- Chọn khoa/phòng soạn thảo -" : "- Chưa có khoa/phòng nào -"}</option>
+                {departments.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <select className="input" value={directDisseminationType} onChange={(e) => setDirectDisseminationType(e.target.value as DisseminationType)}>
+              {DISSEMINATION_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {DISSEMINATION_TYPE_LABEL[t]}
+                </option>
+              ))}
+            </select>
+            {directError ? <div className="alert error">{directError}</div> : null}
+            <button className="button primary" disabled={directBusy || !directTitle.trim() || !directDraftingDepartmentId || !directDocumentCode.trim() || !directEffectiveDate || !directVersionLabel.trim()} onClick={() => void submitDirectPublish()}>
+              Lưu văn bản đã phát hành
+            </button>
+          </div>
+        </section>
+      ) : null}
+
       <section className="panel">
         <div className="panel-title">
           <h2><span className="dp-section-icon"><Icon name="pie-chart" size={15} /></span>Thống kê toàn viện</h2>
@@ -981,7 +982,7 @@ export function DocumentPublicationsClient({
             <div className="dp-folder" key={group.key}>
               <button type="button" className="dp-folder-head" onClick={() => toggleFolder(group.key)}>
                 <span className="dp-folder-label">
-                  <Icon name="folder-archive" size={16} className="dp-folder-icon" /> {group.name}
+                  <Icon name={departmentIconName(group.name)} size={16} className="dp-folder-icon" /> {group.name}
                 </span>
                 <span className="dp-folder-count">{matchingDocs.length} văn bản {isOpen ? "▾" : "▸"}</span>
               </button>
@@ -1129,7 +1130,7 @@ export function DocumentPublicationsClient({
                                               <td>{v.document_code || "—"}</td>
                                               <td>{formatDate(v.effective_date)}</td>
                                               <td>{staffNameById.get(v.created_by) || "—"}</td>
-                                              <td>{new Date(v.created_at).toLocaleString("vi-VN")}</td>
+                                              <td>{new Date(v.created_at).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</td>
                                               <td>
                                                 {v.has_file ? (
                                                   <button

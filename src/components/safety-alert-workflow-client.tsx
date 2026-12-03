@@ -86,7 +86,7 @@ export function SafetyAlertWorkflowClient({ recordId, status, canEdit, canPublis
       <div className="domain-metrics">
         <div><strong>{status === "DRAFT" ? (draftReady ? "Đủ" : "Thiếu") : (contentReady ? "Đủ" : "Thiếu")}</strong><span>Nội dung cốt lõi</span></div>
         <div><strong>{evidence}</strong><span>Nguồn/minh chứng rà soát</span></div>
-        <div><strong>{expiresAt ? new Date(expiresAt).toLocaleDateString("vi-VN") : "—"}</strong><span>Hết hiệu lực</span></div>
+        <div><strong>{expiresAt ? new Date(expiresAt).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }) : "—"}</strong><span>Hết hiệu lực</span></div>
       </div>
 
       {status === "DRAFT" && canEdit ? <form onSubmit={saveDraft} className="domain-detail-grid">
