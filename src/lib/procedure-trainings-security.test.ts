@@ -224,7 +224,7 @@ describe("Procedure trainings track per-employee attendance for a real completio
     // Danh sách gom MỖI CHỦ ĐỀ 1 dòng: tỷ lệ = tổng đã điểm danh / tổng nhân sự của mọi lớp trong chủ đề.
     expect(client).toContain("x.attendee_attended");
     expect(client).toContain("{attended}/{total} (");
-    expect(client).toContain("Xem chi tiết →");
+    expect(client).toContain("className=\"table-link\" href={`/procedure-trainings/${t.id}`}");
     expect(client).toContain('href={`/procedure-trainings/${t.id}`}');
     expect(client).not.toContain("Quản lý nhân sự");
     expect(client).not.toContain("createPortal");

@@ -9,6 +9,7 @@ import { KpiCard } from "@/components/kpi-card";
 import { baseClassCode } from "@/lib/procedure-training-class-code";
 import { groupRowsByTopic } from "@/lib/procedure-training-topic-rollup";
 
+import { formatDate } from "@/lib/format";
 import { VnDateInput } from "@/components/vn-date-input";
 type Training = {
   id: string;
@@ -61,10 +62,6 @@ const STATUS_TONE: Record<string, string> = { TRAINED: "success", PLANNED: "warn
 // xếp hạng, danh sách tuyên dương, danh sách nhân sự).
 const LIST_COLLAPSE_LIMIT = 8;
 
-function formatDate(value: string | null) {
-  if (!value) return "—";
-  return new Intl.DateTimeFormat("vi-VN", { dateStyle: "short" }).format(new Date(`${value}T00:00:00`));
-}
 
 export function ProcedureTrainingsClient({
   mode = "training",
@@ -216,7 +213,7 @@ export function ProcedureTrainingsClient({
         <div className={mobileFormOpen ? "pt-form mobile-collapsible-form is-open" : "pt-form mobile-collapsible-form"}>
             <input className="input" placeholder="Tên quy trình..." value={procedureName} onChange={(e) => setProcedureName(e.target.value)} />
             <div className="pt-form-row">
-              <input className="input" placeholder="Mã số (tùy chọn)" value={procedureCode} onChange={(e) => setProcedureCode(e.target.value)} />
+              <input className="input" placeholder="Mã số (để trống = tự sinh DT-năm-số)" value={procedureCode} onChange={(e) => setProcedureCode(e.target.value)} />
               <input className="input" placeholder="Đơn vị soạn thảo (tùy chọn)" value={draftingUnit} onChange={(e) => setDraftingUnit(e.target.value)} />
               <VnDateInput className="input" value={effectiveDate} onChange={(e) => setEffectiveDate(e.target.value)} />
             </div>
@@ -259,7 +256,7 @@ export function ProcedureTrainingsClient({
                 <tr>
                   <td>{multi ? (t.procedure_code ? baseClassCode(t.procedure_code) : "—") : t.procedure_code || "—"}</td>
                   <td>
-                    {t.procedure_name}
+                    {multi ? t.procedure_name : <Link className="table-link" href={`/procedure-trainings/${t.id}`}>{t.procedure_name}</Link>}
                     {t.is_attendance_only && !multi ? <> <span className="status-badge info" title="Lớp tập huấn chỉ điểm danh (quét QR), không có bài test">Chỉ điểm danh</span></> : null}
                     {multi ? (
                       <div>
@@ -269,7 +266,7 @@ export function ProcedureTrainingsClient({
                       </div>
                     ) : null}
                     {t.source_document ? (
-                      <div><small>Từ văn bản {t.source_document.document_code || ""}{t.source_document.document_code ? " — " : ""}{t.source_document.title} · <Link className="table-link" href="/document-publications">Xem văn bản →</Link></small></div>
+                      <div><small>Từ văn bản {t.source_document.document_code || ""}{t.source_document.document_code ? " — " : ""}<Link className="table-link" href="/document-publications">{t.source_document.title}</Link></small></div>
                     ) : null}
                   </td>
                   <td>{t.drafting_unit || "—"}</td>
@@ -282,9 +279,6 @@ export function ProcedureTrainingsClient({
                   </td>
                   <td>
                     <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                      <Link className="button secondary small" href={`/procedure-trainings/${t.id}`}>
-                        Xem chi tiết →
-                      </Link>
                       {canManage && !multi ? (
                         <button
                           type="button"
@@ -303,14 +297,13 @@ export function ProcedureTrainingsClient({
                   <tr key={c.id} className="pt-class-subrow">
                     <td>{c.procedure_code || "—"}</td>
                     <td colSpan={3}>
-                      Lớp {c.procedure_code || ""}
+                      <Link className="table-link" href={`/procedure-trainings/${c.id}`}>Lớp {c.procedure_code || ""}</Link>
                       {c.is_attendance_only ? <> <span className="status-badge info">Chỉ điểm danh</span></> : null}
                     </td>
                     <td><span className={`status-badge ${STATUS_TONE[c.status]}`}>{STATUS_LABEL[c.status]}</span></td>
                     <td>{c.attendee_attended}/{c.attendee_total}</td>
                     <td>
                       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                        <Link className="button secondary small" href={`/procedure-trainings/${c.id}`}>Xem →</Link>
                         {canManage ? (
                           <button type="button" className="button tertiary small" disabled={removingId === c.id || c.status === "TRAINED"} title={c.status === "TRAINED" ? "Lớp đã hoàn thành đào tạo, không thể xoá." : undefined} onClick={() => void removeTraining(c)}>
                             {removingId === c.id ? "Đang xoá..." : "Xóa"}
@@ -381,7 +374,7 @@ export function ProcedureTrainingsClient({
                     <tr key={d.id}>
                       <td>{d.document_code || "—"}</td>
                       <td>
-                        {d.title} <Link className="table-link" href="/document-publications">Xem →</Link>
+                        <Link className="table-link" href="/document-publications">{d.title}</Link>
                       </td>
                       <td>{d.version_label}</td>
                       <td>{formatDate(d.effective_date)}</td>

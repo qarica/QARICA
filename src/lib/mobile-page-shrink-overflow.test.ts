@@ -52,7 +52,7 @@ describe("Mobile — EmrCommandCenter's grid no longer lets a child blow out pas
   const client = readFileSync("src/components/emr-command-center.tsx", "utf8");
 
   it("every direct child of the .emr-command grid gets min-width:0 so it can shrink/wrap instead of overflowing", () => {
-    expect(client).toContain(".emr-command{display:grid;isolation:isolate;gap:14px;color:#102a56}.emr-command>*{min-width:0}");
+    expect(client).toContain(".emr-command{display:grid;isolation:isolate;gap:14px;color:var(--text)}.emr-command>*{min-width:0}");
   });
 });
 

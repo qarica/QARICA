@@ -49,7 +49,7 @@ export function AdminRolePermissionsClient({ roles, groupedPermissions, initialG
       {error ? <div className="alert error" style={{ margin: "0 18px 12px" }}>{error}</div> : null}
       {groupedPermissions.map(([module, permissions]) => (
         <div key={module} className="table-wrap admin-role-permissions-scroll" style={{ marginBottom: 6 }}>
-          <table>
+          <table className="role-matrix">
             <thead>
               <tr>
                 <th>{module}</th>

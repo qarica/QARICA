@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { formatDate } from "@/lib/format";
 import { EISENHOWER_ACTION, EISENHOWER_LABEL, EISENHOWER_QUADRANTS, EISENHOWER_TONE, workRowQuadrant, type EisenhowerQuadrant } from "@/lib/eisenhower";
+import { CollapsibleStrip } from "@/components/collapsible-strip";
 import type { MyWorkKanbanRow } from "@/components/my-work-kanban";
 
 const CARD_CAP = 20;
@@ -55,6 +56,7 @@ export function MyWorkMatrixMini({ rows, today, href }: { rows: MyWorkKanbanRow[
   for (const q of EISENHOWER_QUADRANTS) groups[q].sort((a, b) => String(a.dueDate || "9999").localeCompare(String(b.dueDate || "9999")));
   if (!open.length) return null;
   return (
+    <CollapsibleStrip id="eisenhower-mini" title="Ma trận Eisenhower" hint="Quan trọng × Khẩn cấp">
     <div className="mx-mini" aria-label="Ma trận Eisenhower thu gọn">
       {EISENHOWER_QUADRANTS.map((q) => {
         const first = groups[q][0];
@@ -66,5 +68,6 @@ export function MyWorkMatrixMini({ rows, today, href }: { rows: MyWorkKanbanRow[
         );
       })}
     </div>
+    </CollapsibleStrip>
   );
 }

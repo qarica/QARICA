@@ -209,3 +209,35 @@
 .workspace-app .emr-command .ready-card,.workspace-app .emr-command .emr-compliance-row{border-radius:var(--umc-r-sm);border-color:#d9e2ee}
 .workspace-app .emr-command :is(.ready-main span,.emr-compliance-row label,.emr-panel-head p,.emr-kpi small){font-size:12px}
 .workspace-app .emr-command .donut span{font-size:12px;display:block;max-width:92px;text-align:center;line-height:1.25;margin:0 auto}
+
+/* Thống kê toàn viện: lưới thẻ nhỏ có thanh tỉ lệ thay cho 1 danh sách dài */
+.document-publications-overview .dp-stats-grid{display:grid;grid-template-columns:1fr;gap:16px;padding:4px 16px 16px}
+.document-publications-overview .dp-stats-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.document-publications-overview .dp-stats-list li{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid #d9e2ee;border-radius:8px;background:#fff;overflow:hidden;min-width:0}
+.document-publications-overview .dp-stats-list li::before{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--w,0%);background:#0d71ba;opacity:.55}
+.document-publications-overview .dp-stats-list li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.document-publications-overview .dp-stats-list li strong{flex:0 0 auto;font-size:13px;font-weight:600;color:#0d71ba}
+.document-publications-overview .dp-stats-list li:last-child{border-bottom:1px solid #d9e2ee}
+.document-publications-overview .dp-stats-grid h3{margin:0 0 8px;font-size:12px;color:#5c6a71;text-transform:none}
+
+/* Ma trận phân quyền: mọi bảng module cùng bề rộng cột -> chữ và ô checkbox thẳng hàng */
+table.role-matrix{table-layout:fixed;width:max-content;min-width:100%}
+table.role-matrix th:first-child,table.role-matrix td:first-child{width:300px;min-width:300px;position:sticky;left:0;background:#fff;z-index:1;text-align:left;white-space:normal}
+table.role-matrix thead th:first-child{background:#f8fafb}
+table.role-matrix th:not(:first-child),table.role-matrix td:not(:first-child){width:92px;min-width:92px;text-align:center;vertical-align:middle;padding:8px 6px}
+table.role-matrix th:not(:first-child){white-space:normal;word-break:normal;overflow-wrap:break-word;text-transform:none;font-size:11px;line-height:1.25;vertical-align:bottom}
+table.role-matrix td:not(:first-child) .inline-check{display:flex;justify-content:center;align-items:center;margin:0}
+table.role-matrix td:not(:first-child) input[type=checkbox]{margin:0}
+
+/* Tiêu đề trang không dính dải màu trên cùng */
+.workspace-app .page-header{padding-top:calc(var(--page-header-pt,0px) + 22px)!important}
+.workspace-app .emr-command .emr-kpi,.workspace-app .kpi-tile{padding-top:18px!important}
+/* Ma trận mini: chữ cách dải màu, số đếm không bị cắt */
+.workspace-app .mx-mini-cell{padding-top:12px}
+.workspace-app .mx-mini-head em{flex:0 0 auto}
+.workspace-app .collapsible-strip{margin:0 0 12px}
+.workspace-app .collapsible-strip-head{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.workspace-app .collapsible-strip-head strong{font-size:13px;font-weight:600}
+.workspace-app .collapsible-strip-head small{color:#5b6f86;font-size:12px}
+.workspace-app .collapsible-strip-head .button{margin-left:auto}
+.workspace-app .collapsible-strip .mx-mini{margin-bottom:0}
