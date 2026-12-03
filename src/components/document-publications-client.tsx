@@ -1136,15 +1136,15 @@ export function DocumentPublicationsClient({
                     const rs = reviewStatus(d.review_date);
                     const col = (key: string) => libraryColumns.find((c) => c.key === key)!;
                     return (
-                      <div className="dp-doc" key={d.id}>
+                      <div className={`dp-doc ${detailOpen ? "open" : ""}`} key={d.id}>
                         <div className="dp-doc-head">
                           <div className="dp-doc-main">
                             <div className="dp-doc-title">{col("title").render(d)}</div>
                             <div className="dp-doc-meta">
                               {d.document_code ? <code className="code-pill">{d.document_code}</code> : null}
-                              <span>{DOCUMENT_TYPE_LABEL[d.document_type]}</span>
-                              <span>{d.version_label}</span>
-                              <span>Hiệu lực {formatDate(d.effective_date)}</span>
+                              <span className="chip">{DOCUMENT_TYPE_LABEL[d.document_type]}</span>
+                              <span className="chip">{d.version_label}</span>
+                              <span className="chip">Hiệu lực {formatDate(d.effective_date)}</span>
                               {rs ? <span className={`status-badge ${rs.tone}`}>{rs.label}</span> : null}
                             </div>
                           </div>
@@ -1224,18 +1224,22 @@ export function DocumentPublicationsClient({
         .document-publications-overview .doc-file-icon.has-file{color:var(--brand);cursor:pointer}
         .document-publications-overview .dp-title-link{border:0;background:transparent;padding:0;margin:0;font:inherit;text-align:left;color:var(--brand);font-weight:700;cursor:pointer}
         .document-publications-overview .dp-title-link:hover{text-decoration:underline}
-        .document-publications-overview .dp-doc-list{display:grid}
-        .document-publications-overview .dp-doc{border-top:1px dashed #cfd9e6;padding:10px 12px}
-        .document-publications-overview .dp-doc:first-child{border-top:0}
-        .document-publications-overview .dp-doc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+        .document-publications-overview .dp-doc-list{display:grid;gap:8px;padding:8px 0}
+        .document-publications-overview .dp-doc{border:1px solid #e3eaf3;border-radius:12px;background:#fff;padding:12px 14px;transition:background .15s,border-color .15s}
+        .document-publications-overview .dp-doc:hover{border-color:#c5d5ea}
+        .document-publications-overview .dp-doc.open{background:#f7faff;border-color:#bcd0ee;box-shadow:inset 3px 0 0 var(--brand,#1D4ED8)}
+        .document-publications-overview .dp-doc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
         .document-publications-overview .dp-doc-main{min-width:0;flex:1}
-        .document-publications-overview .dp-doc-title{font-weight:600;line-height:1.35;overflow-wrap:anywhere}
-        .document-publications-overview .dp-doc-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px;font-size:12px;color:var(--muted)}
-        .document-publications-overview .dp-doc-toggle{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;min-height:30px;width:auto;padding:3px 12px;border:0;border-radius:999px;background:var(--brand-soft,#e8f1fb);color:var(--brand);font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap}
-        .document-publications-overview .dp-doc-detail{margin-top:8px;display:grid;gap:8px}
-        .document-publications-overview .dp-doc-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px 16px}
-        .document-publications-overview .dp-doc-field{min-width:0}
-        .document-publications-overview .dp-doc-label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:2px}
+        .document-publications-overview .dp-doc-title{font-size:14.5px;font-weight:600;line-height:1.4;color:#1e293b;overflow-wrap:anywhere}
+        .document-publications-overview .dp-doc-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px}
+        .document-publications-overview .dp-doc-meta .chip{display:inline-flex;align-items:center;min-height:22px;padding:0 9px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:12px;font-weight:500;line-height:1;white-space:nowrap}
+        .document-publications-overview .dp-doc-meta .code-pill{font-size:12px}
+        .document-publications-overview .dp-doc-toggle{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:28px;width:auto;padding:0 12px;border:1px solid #cfe0f7;border-radius:999px;background:#fff;color:var(--brand,#1D4ED8);font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap}
+        .document-publications-overview .dp-doc-toggle:hover{background:var(--brand-soft,#e8f1fb)}
+        .document-publications-overview .dp-doc-detail{margin-top:12px;padding-top:12px;border-top:1px dashed #c9d6e8;display:grid;gap:12px}
+        .document-publications-overview .dp-doc-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 20px}
+        .document-publications-overview .dp-doc-field{min-width:0;font-size:13.5px;line-height:1.45}
+        .document-publications-overview .dp-doc-label{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#7b8aa0;margin-bottom:3px}
         .document-publications-overview .dp-doc-more{display:flex;justify-content:center;align-items:center;gap:12px;padding:10px 0}
       `}</style>
       <style jsx>{`

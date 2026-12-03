@@ -507,17 +507,17 @@ export function IncomingDocumentsClient({
             const st = statusOf(doc, now);
             const docTasks = tasks.filter((t) => t.incoming_document_id === doc.id);
             return (
-              <div className="doc-item" key={doc.id}>
+              <div className={`doc-item ${detailOpen ? "open" : ""}`} key={doc.id}>
                 <div className="doc-item-head">
                   <div className="doc-item-main">
                     <div className="doc-item-title">{doc.summary}</div>
                     <div className="doc-item-meta">
-                      <span>{formatDate(doc.received_at)}</span>
+                      <span className="chip">{formatDate(doc.received_at)}</span>
                       {doc.document_no ? <code className="code-pill">{doc.document_no}</code> : null}
-                      <span>{doc.issuing_authority}</span>
+                      <span className="chip">{doc.issuing_authority}</span>
                       {doc.document_type ? <span className={`status-badge ${docTypeTone(doc.document_type)}`}>{doc.document_type}</span> : null}
                       <span className={`status-badge ${st.tone}`}>{st.label}</span>
-                      {doc.due_date ? <span>Hạn {formatDate(doc.due_date)}</span> : null}
+                      {doc.due_date ? <span className="chip">Hạn {formatDate(doc.due_date)}</span> : null}
                     </div>
                   </div>
                   <button type="button" className="doc-item-toggle" aria-expanded={detailOpen} onClick={() => toggleDoc(doc.id)}>
@@ -624,19 +624,24 @@ export function IncomingDocumentsClient({
         .incoming-doc-overview .doc-edit-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
         .incoming-doc-overview .doc-file-icon{display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;padding:0;color:#b7c0c6}
         .incoming-doc-overview .doc-file-icon.has-file{color:var(--brand,#1D4ED8);cursor:pointer}
-        .incoming-doc-overview .doc-export-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;font-size:13px}
+        .incoming-doc-overview .doc-export-bar{padding:0 4px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;font-size:13px}
         .incoming-doc-overview .doc-list{display:grid}
-        .incoming-doc-overview .doc-item{border-top:1px dashed #cfd9e6;padding:10px 4px}
-        .incoming-doc-overview .doc-item:first-child{border-top:0}
-        .incoming-doc-overview .doc-item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+        .incoming-doc-overview .doc-list{display:grid;gap:8px;padding:8px 0}
+        .incoming-doc-overview .doc-item{border:1px solid #e3eaf3;border-radius:12px;background:#fff;padding:12px 14px;transition:background .15s,border-color .15s}
+        .incoming-doc-overview .doc-item:hover{border-color:#c5d5ea}
+        .incoming-doc-overview .doc-item.open{background:#f7faff;border-color:#bcd0ee;box-shadow:inset 3px 0 0 var(--brand,#1D4ED8)}
+        .incoming-doc-overview .doc-item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
         .incoming-doc-overview .doc-item-main{min-width:0;flex:1}
-        .incoming-doc-overview .doc-item-title{font-weight:600;line-height:1.35;overflow-wrap:anywhere}
-        .incoming-doc-overview .doc-item-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px;font-size:12px;color:var(--muted)}
-        .incoming-doc-overview .doc-item-toggle{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;min-height:30px;width:auto;padding:3px 12px;border:0;border-radius:999px;background:var(--brand-soft,#e8f1fb);color:var(--brand);font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap}
-        .incoming-doc-overview .doc-item-detail{margin-top:8px;display:grid;gap:10px}
-        .incoming-doc-overview .doc-item-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 16px}
-        .incoming-doc-overview .doc-item-field{min-width:0}
-        .incoming-doc-overview .doc-item-label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:2px}
+        .incoming-doc-overview .doc-item-title{font-size:14.5px;font-weight:600;line-height:1.4;color:#1e293b;overflow-wrap:anywhere}
+        .incoming-doc-overview .doc-item-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px}
+        .incoming-doc-overview .doc-item-meta .chip{display:inline-flex;align-items:center;min-height:22px;padding:0 9px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:12px;font-weight:500;line-height:1;white-space:nowrap}
+        .incoming-doc-overview .doc-item-meta .code-pill{font-size:12px}
+        .incoming-doc-overview .doc-item-toggle{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:28px;width:auto;padding:0 12px;border:1px solid #cfe0f7;border-radius:999px;background:#fff;color:var(--brand,#1D4ED8);font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap}
+        .incoming-doc-overview .doc-item-toggle:hover{background:var(--brand-soft,#e8f1fb)}
+        .incoming-doc-overview .doc-item-detail{margin-top:12px;padding-top:12px;border-top:1px dashed #c9d6e8;display:grid;gap:12px}
+        .incoming-doc-overview .doc-item-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 20px}
+        .incoming-doc-overview .doc-item-field{min-width:0;font-size:13.5px;line-height:1.45}
+        .incoming-doc-overview .doc-item-label{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#7b8aa0;margin-bottom:3px}
         .incoming-doc-overview .doc-more{display:flex;justify-content:center;align-items:center;gap:12px;padding:10px 0}
       `}</style>
       <style jsx>{`
