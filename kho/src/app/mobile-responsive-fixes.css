@@ -1,0 +1,582 @@
+/* QARICA mobile responsive hardening
+   Loaded last so mobile behavior cannot be accidentally reverted by desktop theme CSS. */
+
+@media (max-width: 860px) {
+  /* Mobile drawer must never inherit the persisted desktop collapsed state. */
+  .workspace-app .sidebar,
+  .workspace-app .sidebar.collapsed {
+    width: min(88vw, 360px) !important;
+    max-width: 360px !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+  }
+
+  .workspace-app .sidebar.collapsed .sidebar-brand {
+    justify-content: flex-start !important;
+    padding: 10px 14px !important;
+  }
+
+  .workspace-app .sidebar.collapsed .sidebar-brand-copy {
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+  }
+
+  .workspace-app .sidebar.collapsed .nav-label {
+    display: block !important;
+  }
+
+  .workspace-app .sidebar.collapsed .nav-link-label {
+    display: inline !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  .workspace-app .sidebar.collapsed .nav-link {
+    justify-content: flex-start !important;
+    margin: 2px 0 !important;
+    padding: 11px 12px !important;
+  }
+
+  .workspace-app .sidebar.collapsed .nav-attention-badge {
+    position: static !important;
+    margin-left: auto !important;
+    min-width: 20px !important;
+    height: 20px !important;
+    padding: 0 6px !important;
+    border: 0 !important;
+    font-size: 11px !important;
+  }
+
+  .workspace-app .sidebar-collapse {
+    display: none !important;
+  }
+
+  .workspace-app .main-shell,
+  .workspace-app .main-shell.sidebar-collapsed {
+    margin-left: 0 !important;
+  }
+
+  .workspace-app .topbar,
+  .workspace-app .main-shell.sidebar-collapsed .topbar {
+    left: 0 !important;
+    right: 0 !important;
+    width: auto !important;
+  }
+
+  .workspace-app .mobile-menu {
+    display: inline-flex !important;
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    height: 42px !important;
+    color: #172126 !important;
+    background: #f1f5f9 !important;
+    border: 1px solid #e5eaf2 !important;
+  }
+
+  .workspace-app .sidebar-close {
+    display: inline-flex !important;
+    width: 42px !important;
+    height: 42px !important;
+    flex: 0 0 42px !important;
+  }
+
+  .workspace-app .topbar {
+    min-height: 64px !important;
+    padding: 8px 10px !important;
+    gap: 6px !important;
+  }
+
+  .workspace-app .topbar-left {
+    flex: 0 0 auto !important;
+    min-width: 42px !important;
+  }
+
+  /* Real report (phone screenshot): the year-selector box visibly overlapped
+     the hamburger/sidebar-toggle button. Root cause - topbar-right holds 6-7
+     fixed-width icons (year selector, calendar, inbox, notebook, modules,
+     notification bell, profile) that together need more width than remains
+     next to topbar-left (flex:0 0 auto, never shrinks) on a narrow phone;
+     `.topbar-right > *{flex:0 0 auto}` stops them shrinking, so with the old
+     justify-content:flex-end the overflow spilled to the LEFT, under
+     topbar-left's own icons, instead of just running off past the visible
+     area. flex-start + its own overflow-x:auto makes the row scroll instead
+     of overflow left: the year selector (first child, most used) stays the
+     first visible icon right after the hamburger, and anything that doesn't
+     fit (profile/avatar, further right) scrolls into view instead of ever
+     bleeding into topbar-left - overlap becomes structurally impossible
+     regardless of exact icon count/width on any given phone. */
+  .workspace-app .topbar-right {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    justify-content: flex-start !important;
+    gap: 6px !important;
+    overflow-x: auto !important;
+    overscroll-behavior-x: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+  }
+
+  .workspace-app .topbar-right::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .workspace-app .topbar-right > * {
+    flex: 0 0 auto !important;
+  }
+
+  .workspace-app .profile-copy {
+    display: none !important;
+  }
+
+  .workspace-app .profile-button {
+    min-height: 42px !important;
+  }
+
+  .workspace-app .notification-panel {
+    position: fixed !important;
+    left: 10px !important;
+    right: 10px !important;
+    top: 68px !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: calc(100dvh - 82px) !important;
+  }
+
+  .workspace-app .notification-list {
+    max-height: calc(100dvh - 230px) !important;
+  }
+
+  .workspace-app .profile-dropdown {
+    position: fixed !important;
+    top: 68px !important;
+    right: 10px !important;
+    left: auto !important;
+    width: min(280px, calc(100vw - 20px)) !important;
+  }
+
+  /* Page-level menus/actions should behave like mobile controls, not squeezed desktop rows. */
+  .workspace-app .page-header {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  /* PageHeader (src/components/page-header.tsx) is shared by every module,
+     including Analytics and Admin. Its desktop sizing (44px icon, 27px h1,
+     8px paragraph margin) is proportionate on a wide screen but on a phone
+     the hero alone can consume a third of the viewport before any real
+     content appears. Compact it in one shared place rather than per-page. */
+  .workspace-app .page-header-icon {
+    width: 36px !important;
+    height: 36px !important;
+    flex: 0 0 36px !important;
+    border-radius: 10px !important;
+  }
+
+  .workspace-app .page-header-main {
+    gap: 10px !important;
+  }
+
+  .workspace-app .eyebrow {
+    font-size: 9px !important;
+  }
+
+  .workspace-app .page-header h1 {
+    font-size: 19px !important;
+    line-height: 1.25 !important;
+    margin: 2px 0 0 !important;
+  }
+
+  .workspace-app .page-header p {
+    font-size: 12px !important;
+    line-height: 1.4 !important;
+    margin: 5px 0 0 !important;
+  }
+
+  .workspace-app .page-actions {
+    width: 100% !important;
+    max-width: 100% !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    overflow-x: auto !important;
+    overscroll-behavior-x: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding: 1px 1px 5px !important;
+    scrollbar-width: none !important;
+  }
+
+  .workspace-app .page-actions::-webkit-scrollbar,
+  .workspace-app .tabs::-webkit-scrollbar,
+  .workspace-app .modern-tabs::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .workspace-app .page-actions > * {
+    flex: 0 0 auto !important;
+    min-height: 42px !important;
+  }
+
+  /* Admin (and every other workspace-root module) shares this one strip -
+     workspace-shell.css's own comment already flags that .workspace-tabs
+     previously had no layout rule at all; its current flex-wrap:wrap keeps it
+     safe from page overflow but turns Admin's 8 tabs into a tall multi-row
+     block on a phone. A horizontally-scrolling strip, same pattern as
+     .tabs/.modern-tabs below, keeps it to one compact row. */
+  .workspace-app .workspace-strip-inner {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    gap: 14px !important;
+  }
+
+  /* workspace-shell.css's own @media(max-width:760px) sets
+     .workspace-context{width:100%!important} for ITS wrap-based layout
+     (context on its own row, tabs wrapping below). Here the strip is
+     instead a single non-wrapping scrollable row (flex-wrap:nowrap above),
+     so that 100% width survives unopposed and makes the context label
+     claim the entire row before any tab is visible - exactly the "chỉ
+     thấy nửa màn hình" bug where only the eyebrow/title showed and every
+     tab (Kế hoạch/Lịch QLCL/...) was scrolled off past the right edge.
+     Must explicitly reset width back to auto here, not just flex-basis -
+     an explicit width wins over a flex-basis of "auto". A percentage
+     max-width alone isn't enough: a longer module title (e.g. "Đo lường
+     chất lượng") still wraps inside that percentage, making the row tall
+     and pushing the vertically-centered tabs visually below the context
+     text like a second, broken row. The strip already scrolls
+     horizontally, so there is no need to wrap the context text at all -
+     keep it single-line/compact instead, same as every tab already is. */
+  .workspace-app .workspace-context {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    max-width: 80vw !important;
+  }
+
+  .workspace-app .workspace-context span,
+  .workspace-app .workspace-context strong {
+    white-space: nowrap !important;
+  }
+
+  .workspace-app .workspace-tabs {
+    flex-wrap: nowrap !important;
+    flex: 0 0 auto !important;
+  }
+
+  .workspace-app .workspace-tab {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    min-height: 40px !important;
+  }
+
+  /* Báo cáo thực tế (trang "Đo lường chất lượng", chỉ 2 tab): hàng tab vẫn
+     cuộn ngang đúng như thiết kế ở trên (không tràn trang - htmlScrollWidth
+     đo được không đổi), nhưng KHÔNG có bất kỳ gợi ý thị giác nào cho biết
+     còn tab bị cuộn khuất (không mờ dần ở mép phải, không thanh cuộn) - tab
+     thứ 2 trông như bị cắt mất, giống hệt các lỗi "cứng, không cuộn được"
+     đã sửa trước đó (Gantt, ma trận khoa/phòng), dù bản chất kỹ thuật khác
+     (ở đây cuộn được, chỉ là không ai biết để cuộn). Khi cả hàng chỉ có tối
+     đa 2 tab, bọc xuống dòng thay vì cuộn ẩn là đủ cho dòng thứ 2 (không cần
+     cuộn) - quay lại đúng bố cục gốc của workspace-shell.css (context full
+     width, tab bọc xuống bên dưới) CHỈ cho trường hợp này; từ 3 tab trở lên
+     (vd Admin 8 tab) vẫn giữ nguyên hành vi cuộn ngang ở trên, không đổi. */
+  .workspace-app .workspace-strip-inner:not(:has(.workspace-tab:nth-child(3))) {
+    flex-wrap: wrap !important;
+    overflow-x: visible !important;
+  }
+
+  .workspace-app .workspace-strip-inner:not(:has(.workspace-tab:nth-child(3))) .workspace-context {
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  .workspace-app .workspace-strip-inner:not(:has(.workspace-tab:nth-child(3))) .workspace-tabs {
+    flex: 1 1 auto !important;
+    flex-wrap: wrap !important;
+  }
+
+  .workspace-app .tabs,
+  .workspace-app .modern-tabs {
+    width: 100% !important;
+    max-width: 100% !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    overscroll-behavior-x: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    white-space: nowrap !important;
+  }
+
+  .workspace-app .tabs > *,
+  .workspace-app .modern-tabs > * {
+    flex: 0 0 auto !important;
+  }
+
+  .workspace-app .panel-title {
+    min-width: 0 !important;
+  }
+
+  .workspace-app .panel-title > * {
+    min-width: 0 !important;
+  }
+
+  .workspace-app .table-wrap {
+    max-width: 100% !important;
+    overscroll-behavior-x: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  /* Desktop dashboard/report grids must reflow to one column, not squeeze.
+     .kpi-grid's own @620px rule in globals.css still forces 2 columns; .exec-kpis
+     (Analytics' 5 executive KPI cards) and .legacy-grid3 (Dashboard's
+     "Tiến độ kế hoạch chất lượng năm" + "Gantt đề án cải tiến trọng tâm" /
+     "Điểm nóng cần chú ý" rows) have no responsive rule at all - the latter is
+     also pinned to a hard-coded inline 0.7fr/1.3fr split, which only a
+     stylesheet !important rule loaded after it (this file) can override.
+
+     The bare .kpis class (and its per-module namesakes .cs-kpis, .av2-kpis,
+     .ops-kpis, .rp-kpis, .tqm-registry-kpis used respectively by CorrectiveSafetyOverview,
+     AssessmentInspectionOverviewV2, OperationsObligationsOverview, RiskProactiveOverview
+     and TqmRegistryOverview - the shared overview components behind
+     RegistryModulePage, i.e. Đánh giá & Kiểm tra, Findings/Feedback,
+     Directives/Reports, FMEA, and every other registry module) repeats the
+     exact same defect on every page that defines it (Việc của tôi, Kế hoạch &
+     Điều hành, Sự cố & Phản ánh, Rủi ro & FMEA, Cải tiến chất lượng, Kho minh
+     chứng, plus all five overview components above): one tablet breakpoint
+     collapses the row from 4-6 columns down to 2, and then NO further
+     breakpoint ever reaches 1 column, so it stays 2-up all the way to 320px.
+
+     Báo cáo thực tế (ảnh chụp "Tổng hợp 5S toàn viện" trên điện thoại): .tqm-grid
+     (biểu đồ Xu hướng + TqmDonut ở /monitoring/5s-tong-hop) cùng lỗi - còn
+     nặng hơn vì bị khoá cứng bằng inline style={{gridTemplateColumns:"1.2fr
+     .8fr"}} ngay trên phần tử, nên donut 190px bị ép vào cột .8fr quá hẹp và
+     tràn ra ngoài khung hình. /monitoring (trang chính) không dính vì tự khai
+     báo rule @900px riêng cho .tqm-grid, nhưng 5s-tong-hop thì không. */
+  .workspace-app .kpi-grid,
+  .workspace-app .exec-kpis,
+  .workspace-app .legacy-grid3,
+  .workspace-app .tqm-grid,
+  .workspace-app .grid2,
+  .workspace-app .grid2b,
+  .workspace-app .grid3b,
+  .workspace-app .kpis,
+  .workspace-app .cs-kpis,
+  .workspace-app .av2-kpis,
+  .workspace-app .ops-kpis,
+  .workspace-app .rp-kpis,
+  .workspace-app .tqm-registry-kpis {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .workspace-app .kpi-grid > *,
+  .workspace-app .exec-kpis > *,
+  .workspace-app .legacy-grid3 > *,
+  .workspace-app .tqm-grid > *,
+  .workspace-app .grid2 > *,
+  .workspace-app .grid2b > *,
+  .workspace-app .grid3b > *,
+  .workspace-app .kpis > *,
+  .workspace-app .cs-kpis > *,
+  .workspace-app .av2-kpis > *,
+  .workspace-app .ops-kpis > *,
+  .workspace-app .rp-kpis > *,
+  .workspace-app .tqm-registry-kpis > * {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  /* recurring-work-client.tsx (Lịch QLCL's "Định kỳ" view) already sets its
+     own !important 2-column rule at 900px with the same specificity as the
+     generic .workspace-app .kpis rule above - tie-break on source order is
+     unreliable between a <head> stylesheet and a component's own <style>, so
+     this one needs the extra .recurring-work-client qualifier to unambiguously
+     win on specificity instead. */
+  .workspace-app .recurring-work-client .kpis {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Lịch QLCL (calendar/page.tsx) is otherwise a well-built mobile page - it
+     swaps its 7-column month grid for a dedicated .calendar-mobile-agenda list
+     below 760px rather than trying to shrink a calendar grid - but its own
+     .quality-calendar-page .kpi-grid rule at that same breakpoint has the same
+     "collapses to 2 columns and stops" bug, and its extra page-scope class
+     gives it higher specificity than the generic .workspace-app .kpi-grid
+     rule above, so it needs its own equally (or more) specific override. */
+  .workspace-app .quality-calendar-page .kpi-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Generic safety net: a flex/grid child's default min-width is auto (its
+     content's intrinsic width), which is the single most common cause of a
+     component refusing to shrink and forcing page-level horizontal scroll. */
+  .workspace-app .panel,
+  .workspace-app .kpi-card,
+  .workspace-app .kpi,
+  .workspace-app .exec-kpis .kpi-body {
+    min-width: 0 !important;
+  }
+
+  /* Same fix, verified case-by-case for other module KPI/summary-card rows
+     that also have no responsive rule of their own: Đo lường & Giám sát's
+     6-KPI row and donut+trend row, and EMR's category readiness grid. A
+     generic "*-grid"/"*-kpis" wildcard was considered and rejected here -
+     this codebase also has many *-grid classes that are real multi-column
+     visualizations (calendar-grid, tqm-gantt-grid, risk-heatmap-grid,
+     fishbone-grid, …) that must keep their own column math, so each wrapper
+     is listed by name after confirming it is a plain card row, not a diagram. */
+  .workspace-app .iq-kpis,
+  .workspace-app .iq-grid,
+  .workspace-app .readiness-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .workspace-app .iq-kpis > *,
+  .workspace-app .iq-grid > *,
+  .workspace-app .readiness-grid > * {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  /* The single-column stack above fixes overflow, but on a phone each KPI
+     card still carries its desktop padding/icon/type-scale (verified against
+     real-device screenshots of Báo cáo & Phân tích QLCL and Cấu hình hệ
+     thống): 44px icon, 26px value, 16px padding per card, 6 cards stacked
+     one per row. That reads as oversized, mostly-empty tiles rather than a
+     compact stat row. Both pages already use the same icon-left/value-right
+     composition (.admin-overview .kpi-card and .tqm-analytics .kpi /
+     .exec-kpis .kpi) - this only tightens their existing sizing for mobile,
+     it does not restructure the layout or touch any other .kpi-card usage. */
+  .admin-overview .kpi-card,
+  .tqm-analytics .kpi {
+    padding: 10px 12px !important;
+    gap: 10px !important;
+  }
+
+  .admin-overview .kpi-icon,
+  .tqm-analytics .kpi-icon {
+    width: 30px !important;
+    height: 30px !important;
+    flex: 0 0 30px !important;
+  }
+
+  .admin-overview .kpi-value,
+  .tqm-analytics .kpi strong {
+    font-size: 19px !important;
+  }
+
+  .admin-overview .kpi-title,
+  .tqm-analytics .kpi span,
+  .tqm-analytics .kpi small {
+    font-size:11px !important;
+  }
+}
+
+@media (max-width: 620px) {
+  .workspace-app .content {
+    padding-left: 11px !important;
+    padding-right: 11px !important;
+  }
+
+  .workspace-app .year-select-wrap {
+    gap: 2px !important;
+    min-width: 68px !important;
+    height: 40px !important;
+    padding: 0 5px !important;
+  }
+
+  .workspace-app .year-select-wrap > span {
+    display: none !important;
+  }
+
+  .workspace-app .year-select-wrap select {
+    min-width: 52px !important;
+    padding-left: 2px !important;
+    padding-right: 2px !important;
+  }
+
+  .workspace-app .header-icon,
+  .workspace-app .profile-button {
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+  }
+
+  .workspace-app .profile-button {
+    padding: 2px !important;
+    justify-content: center !important;
+  }
+
+  .workspace-app .profile-button > svg {
+    display: none !important;
+  }
+
+  .workspace-app .avatar {
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  /* Admin is still available in the drawer; hiding this duplicate frees topbar space. */
+  .workspace-app .admin-launcher {
+    display: none !important;
+  }
+
+  .workspace-app .panel-title {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  /* Real report (screenshot, phone width): app-shell.tsx's own <760px rule
+     turns .mobile-current-page on (page title next to the hamburger button),
+     but at this narrower width topbar-left (flex:0 0 auto, so it never
+     shrinks) and the year selector + icon row on the right both need their
+     full natural width - together they don't fit, and the page-title text
+     visibly runs into/behind the year selector box instead of being
+     clipped. The title is already shown prominently in the page body right
+     below the topbar, so hide this duplicate here rather than trying to
+     squeeze both into the same row. */
+  .workspace-app .mobile-current-page {
+    display: none !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .workspace-app .sidebar,
+  .workspace-app .sidebar.collapsed {
+    width: min(94vw, 350px) !important;
+  }
+
+  .workspace-app .topbar {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    gap: 4px !important;
+  }
+
+  .workspace-app .topbar-right {
+    gap: 4px !important;
+  }
+
+  .workspace-app .mobile-menu {
+    width: 40px !important;
+    height: 40px !important;
+    flex-basis: 40px !important;
+  }
+
+  .workspace-app .page-actions .button,
+  .workspace-app .page-actions button,
+  .workspace-app .page-actions a {
+    min-height: 44px !important;
+  }
+}
