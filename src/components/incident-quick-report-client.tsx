@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DuplicateHint } from "@/components/duplicate-hint";
 import Link from "next/link";
 import { routeForRecord } from "@/lib/record-route";
 
@@ -107,6 +108,7 @@ export function IncidentQuickReportClient({
         <span>Mô tả ngắn gọn về sự cố *</span>
         <textarea rows={4} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Việc gì xảy ra, ở đâu, với ai - ghi nhanh sự việc, chi tiết bổ sung sau." />
       </label>
+      <DuplicateHint type="INCIDENT" title={description} departmentId={departmentId} date={new Date().toISOString().slice(0, 10)} hrefBase="/incidents" />
       <div className="field">
         <span>Mức độ ảnh hưởng ban đầu (tuỳ chọn)</span>
         <div style={{ display: "flex", gap: 8 }}>
