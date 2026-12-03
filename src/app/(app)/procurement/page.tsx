@@ -8,13 +8,12 @@ import { NavGroupBar } from "@/components/nav-group-bar";
 export default async function ProcurementPage({ searchParams }: { searchParams: Promise<{ filter?: string }> }) {
   // Bộ lọc từ thanh "Cần xử lý" (?filter=...): chỉ lọc danh sách hiển thị, ô chỉ số tổng giữ nguyên.
   const filterRaw = String((await searchParams).filter || "");
-  const FILTER_LABEL: Record<string, string> = { bgd: "Đề xuất chờ BGĐ duyệt", tgd: "Đề xuất BGĐ đã duyệt — chờ TGĐ" };
+  const FILTER_LABEL: Record<string, string> = { bgd: "Đề xuất chờ BGĐ duyệt" };
   const filter = FILTER_LABEL[filterRaw] ? filterRaw : "";
   const { user } = await requireUserContext();
   requirePermission(user, "procurement.view");
   const canManage = hasPermission(user, "procurement.manage");
   const canApproveBgd = hasPermission(user, "procurement.approve_bgd");
-  const canApproveTgd = hasPermission(user, "procurement.approve_tgd");
   const supabase = await createClient();
 
   const [departmentsRes, requestsRes] = await Promise.all([
@@ -38,12 +37,11 @@ export default async function ProcurementPage({ searchParams }: { searchParams: 
       />
       <NavGroupBar group="procurement" active="/procurement" ariaLabel="Đề xuất cần xử lý" emptyText="Không có đề xuất nào chờ duyệt." />
       {filter ? <div className="scope-note">Đang lọc: <strong>{FILTER_LABEL[filter]}</strong> · <Link className="table-link" href="/procurement">Bỏ lọc</Link></div> : null}
-      <ProcurementRequestsClient attention={(filter || undefined) as "bgd" | "tgd" | undefined}
+      <ProcurementRequestsClient attention={(filter || undefined) as "bgd" | undefined}
         departments={(departmentsRes.data ?? []) as any}
         initialRequests={(requestsRes.data ?? []) as any}
         canManage={canManage}
         canApproveBgd={canApproveBgd}
-        canApproveTgd={canApproveTgd}
       />
     </div>
   );

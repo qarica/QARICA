@@ -2,15 +2,14 @@ import { NextResponse } from "next/server";
 import { callerOrganizationId, requireApiPermission } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+// Duyệt MỘT cấp (Ban Giám đốc) — đã bỏ bước Tổng Giám đốc theo yêu cầu của chủ sở hữu.
 // State machine: SUBMITTED -> (BGD_APPROVED | BGD_REJECTED)
-// BGD_APPROVED -> (TGD_APPROVED | TGD_REJECTED)
-// TGD_APPROVED | BGD_REJECTED | TGD_REJECTED -> NOTIFIED
+// BGD_APPROVED | BGD_REJECTED -> NOTIFIED
+// (TGD_APPROVED/TGD_REJECTED chỉ còn là trạng thái cũ của dữ liệu lịch sử, vẫn được thông báo bình thường.)
 const TRANSITIONS: Record<string, { from: string[]; to: string }> = {
   BGD_APPROVE: { from: ["SUBMITTED"], to: "BGD_APPROVED" },
   BGD_REJECT: { from: ["SUBMITTED"], to: "BGD_REJECTED" },
-  TGD_APPROVE: { from: ["BGD_APPROVED"], to: "TGD_APPROVED" },
-  TGD_REJECT: { from: ["BGD_APPROVED"], to: "TGD_REJECTED" },
-  NOTIFY: { from: ["TGD_APPROVED", "BGD_REJECTED", "TGD_REJECTED"], to: "NOTIFIED" },
+  NOTIFY: { from: ["BGD_APPROVED", "BGD_REJECTED", "TGD_APPROVED", "TGD_REJECTED"], to: "NOTIFIED" },
 };
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -27,18 +26,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const transition = TRANSITIONS[action];
   if (!transition) return NextResponse.json({ error: "Thao tác không hợp lệ." }, { status: 400 });
 
-  // The 2-tier chain only means something if BGĐ and TGĐ approval require
-  // separate permissions — previously both steps were gated by the same
-  // single procurement.manage, so anyone who could do one could do both.
+  // Duyệt/không duyệt cần quyền riêng procurement.approve_bgd (tách khỏi procurement.manage).
   const isBgdAction = action === "BGD_APPROVE" || action === "BGD_REJECT";
-  const isTgdAction = action === "TGD_APPROVE" || action === "TGD_REJECT";
   if (isBgdAction) {
     const { data: canBgd } = await auth.supabase.rpc("has_permission", { p_permission_code: "procurement.approve_bgd" });
     if (!canBgd) return NextResponse.json({ error: "Bạn không có quyền duyệt ở cấp Ban Giám đốc." }, { status: 403 });
-  }
-  if (isTgdAction) {
-    const { data: canTgd } = await auth.supabase.rpc("has_permission", { p_permission_code: "procurement.approve_tgd" });
-    if (!canTgd) return NextResponse.json({ error: "Bạn không có quyền duyệt ở cấp Tổng Giám đốc." }, { status: 403 });
   }
 
   const { data: current, error: currentError } = await admin
@@ -52,23 +44,12 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (!transition.from.includes(current.status)) {
     return NextResponse.json({ error: `Trạng thái hiện tại (${current.status}) không cho phép thao tác này.` }, { status: 400 });
   }
-  // A real 2-level chain requires 2 different people — someone who holds
-  // both approve_bgd and approve_tgd must still not be able to approve their
-  // own BGĐ decision again at the TGĐ step.
-  if (isTgdAction && current.bgd_decided_by && current.bgd_decided_by === auth.user.id) {
-    return NextResponse.json({ error: "Người duyệt cấp TGĐ phải khác người đã duyệt cấp BGĐ." }, { status: 403 });
-  }
 
   const update: Record<string, unknown> = { status: transition.to, updated_at: new Date().toISOString() };
   if (isBgdAction) {
     update.bgd_decided_by = auth.user.id;
     update.bgd_decided_at = new Date().toISOString();
     if (body.note) update.bgd_note = String(body.note).trim() || null;
-  }
-  if (isTgdAction) {
-    update.tgd_decided_by = auth.user.id;
-    update.tgd_decided_at = new Date().toISOString();
-    if (body.note) update.tgd_note = String(body.note).trim() || null;
   }
   if (action === "NOTIFY") update.notified_at = new Date().toISOString();
 

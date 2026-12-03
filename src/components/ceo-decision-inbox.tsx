@@ -7,20 +7,20 @@ import { createClient } from "@/lib/supabase/server";
 
 // "Việc chờ tôi quyết định" — màn điều hành hằng ngày của Giám đốc/CEO (khuôn Kho hóa chất: thao tác ngay trên dòng).
 // Chỉ liệt kê việc mà CHÍNH người đang xem có quyền quyết (đúng quyền API kiểm tra): CAPA chờ duyệt (capa.manage),
-// đề án chờ duyệt (projects.manage), đề xuất mua sắm cấp BGĐ (procurement.approve_bgd) / TGĐ (procurement.approve_tgd).
+// đề án chờ duyệt (projects.manage), đề xuất mua sắm chờ BGĐ duyệt (procurement.approve_bgd; đã bỏ cấp TGĐ).
 // Nút Duyệt/Từ chối gọi đúng API workflow sẵn có — kiểm tra 4 mắt, trạng thái hợp lệ vẫn ở API.
 type InboxRow = { blockedReason?: string; key: string; kind: string; code: string; title: string; department: string; since: string | null; href: string; actions: { label: string; url: string; method: "POST" | "PATCH"; body: Record<string, unknown>; tone: "primary" | "danger"; confirm: string }[] };
 
 const fmt = (d: string | null) => (d ? d.slice(0, 10).split("-").reverse().join("/") : "—");
 
 export async function CeoDecisionInbox({ user }: { user: UserContext }) {
-  const can = { capa: hasPermission(user, "capa.manage"), project: hasPermission(user, "projects.manage"), bgd: hasPermission(user, "procurement.approve_bgd"), tgd: hasPermission(user, "procurement.approve_tgd") };
-  if (!can.capa && !can.project && !can.bgd && !can.tgd) return null;
+  const can = { capa: hasPermission(user, "capa.manage"), project: hasPermission(user, "projects.manage"), bgd: hasPermission(user, "procurement.approve_bgd") };
+  if (!can.capa && !can.project && !can.bgd) return null;
   const supabase = await createClient();
   const [capaRes, projectRes, procRes, depRes] = await Promise.all([
     can.capa ? supabase.from("capas").select("record_id,workflow_status,lead_department_id,updated_at").eq("workflow_status", "PENDING_APPROVAL") : Promise.resolve({ data: [] as any[] }),
     can.project ? supabase.from("improvement_projects").select("record_id,workflow_status,updated_at").eq("workflow_status", "PENDING_APPROVAL") : Promise.resolve({ data: [] as any[] }),
-    can.bgd || can.tgd ? supabase.from("procurement_requests").select("id,title,department_id,status,submitted_at,bgd_decided_at,bgd_decided_by").eq("organization_id", user.organizationId).in("status", [...(can.bgd ? ["SUBMITTED"] : []), ...(can.tgd ? ["BGD_APPROVED"] : [])]) : Promise.resolve({ data: [] as any[] }),
+    can.bgd ? supabase.from("procurement_requests").select("id,title,department_id,status,submitted_at,bgd_decided_at,bgd_decided_by").eq("organization_id", user.organizationId).eq("status", "SUBMITTED") : Promise.resolve({ data: [] as any[] }),
     supabase.from("departments").select("id,name,short_name"),
   ]);
   const recordIds = [...((capaRes.data ?? []) as any[]), ...((projectRes.data ?? []) as any[])].map((x) => x.record_id);
@@ -41,12 +41,10 @@ export async function CeoDecisionInbox({ user }: { user: UserContext }) {
       actions: [{ label: "Duyệt", url: `/api/improvement/projects/${p.record_id}/workflow`, method: "POST", body: { action: "APPROVE" }, tone: "primary", confirm: "Phê duyệt đề án này?" }] });
   }
   for (const q of (procRes.data ?? []) as any[]) {
-    const bgd = q.status === "SUBMITTED";
-    const selfTgd = !bgd && q.bgd_decided_by === user.id;
-    rows.push({ blockedReason: selfTgd ? "Anh/chị đã duyệt bước trước — cần thành viên BGĐ khác duyệt" : undefined, key: `proc-${q.id}`, kind: "Mua sắm · BGĐ", code: "", title: q.title, department: dep.get(q.department_id) || "—", since: bgd ? q.submitted_at : q.bgd_decided_at, href: `/procurement?filter=${bgd ? "bgd" : "tgd"}`,
-      actions: selfTgd ? [] : [
-        { label: "Duyệt", url: `/api/procurement/requests/${q.id}`, method: "PATCH", body: { action: bgd ? "BGD_APPROVE" : "TGD_APPROVE" }, tone: "primary", confirm: "Duyệt đề xuất này?" },
-        { label: "Từ chối", url: `/api/procurement/requests/${q.id}`, method: "PATCH", body: { action: bgd ? "BGD_REJECT" : "TGD_REJECT" }, tone: "danger", confirm: "Từ chối đề xuất này?" },
+    rows.push({ key: `proc-${q.id}`, kind: "Mua sắm · BGĐ", code: "", title: q.title, department: dep.get(q.department_id) || "—", since: q.submitted_at, href: `/procurement?filter=bgd`,
+      actions: [
+        { label: "Duyệt", url: `/api/procurement/requests/${q.id}`, method: "PATCH", body: { action: "BGD_APPROVE" }, tone: "primary", confirm: "Duyệt đề xuất này?" },
+        { label: "Từ chối", url: `/api/procurement/requests/${q.id}`, method: "PATCH", body: { action: "BGD_REJECT" }, tone: "danger", confirm: "Từ chối đề xuất này?" },
       ] });
   }
   rows.sort((a, b) => String(a.since || "").localeCompare(String(b.since || "")));

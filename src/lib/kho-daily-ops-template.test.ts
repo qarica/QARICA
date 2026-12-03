@@ -50,9 +50,9 @@ describe("Một kiểu ô chỉ số cho mọi menu", () => {
     }
     expect(read("src/components/kpi-row.tsx")).toContain("<KpiCard ");
   });
-  it("hộp duyệt nói đúng lý do không có nút (người lập / đã duyệt bước trước) và chỉ ghi BGĐ", () => {
+  it("hộp duyệt nói đúng lý do không có nút (người lập) và chỉ ghi BGĐ", () => {
     const inbox = read("src/components/ceo-decision-inbox.tsx");
-    expect(inbox).toContain("Anh/chị đã duyệt bước trước — cần thành viên BGĐ khác duyệt");
+    expect(inbox).toContain("Anh/chị là người lập — cần người khác duyệt");
     expect(inbox).not.toContain("TGĐ\"");
   });
 });
