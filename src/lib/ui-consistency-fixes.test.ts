@@ -41,11 +41,11 @@ describe("UI consistency fixes (checkbox class, modal-head wrapper)", () => {
   it("UnifiedPersonalTaskActions hides Cập nhật tiến độ once a task is done (Xin gia hạn đã bỏ) - only Mở lại remains", () => {
     const source = read("src/components/unified-personal-task-actions.tsx");
     // Các thao tác phụ nằm trong menu "⋯" và chỉ tồn tại khi việc CHƯA xong; việc đã xong chỉ còn nút Mở lại.
-    expect(source).toContain('{!isDone?<details className="upta-more">');
-    expect(source).toContain('<button type="button" className="button tertiary small" disabled={busy||isPending} onClick={()=>{setError("");setEditing(true)}}>Cập nhật tiến độ</button>');
+    expect(source).toContain('{!isDone?<><button type="button" className="button tertiary small upta-more-btn"');
+    expect(source).toContain('onClick={()=>{setError("");setMenuOpen(false);setEditing(true)}}>Cập nhật tiến độ</button>');
     expect(source).not.toContain("Xin gia hạn");
     expect(source).not.toContain("personal_task_extension_requests");
-    expect(source.indexOf('{!isDone?<details className="upta-more">')).toBeLessThan(source.indexOf('>Cập nhật tiến độ</button>'));
+    expect(source.indexOf('{!isDone?<><button type="button" className="button tertiary small upta-more-btn"')).toBeLessThan(source.indexOf('>Cập nhật tiến độ</button>'));
     expect(source).toContain('onClick={()=>void toggle()}>{busy||isPending?"Đang cập nhật...":isDone?"Mở lại":"Hoàn tất"}</button>');
   });
 
