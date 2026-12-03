@@ -32,7 +32,14 @@ function ensureStt(table: HTMLTableElement) {
   if (!headRow || headRow.cells.length < 2) return;
   const first = headRow.cells[0];
   const hasOwn = first.hasAttribute("data-stt");
-  if (!hasOwn && STT_HEAD.test((first.textContent || "").replace(/\s+/g, " ").trim())) return; // bảng đã có cột STT riêng
+  if (!hasOwn) {
+    // Bảng đã có cột STT riêng (cột 1, hoặc cột 2 sau cột mở rộng ▸): giữ nguyên nhưng gắn nhãn để không ngắt dòng.
+    const sttIdx = Array.from(headRow.cells).slice(0, 2).findIndex((c) => STT_HEAD.test((c.textContent || "").replace(/\s+/g, " ").trim()));
+    if (sttIdx >= 0) {
+      for (const tr of Array.from(table.rows)) tr.cells[sttIdx]?.classList.add("umc-stt-col");
+      return;
+    }
+  }
   const body = table.tBodies[0];
   if (!body) return;
   if (!hasOwn) {
@@ -61,6 +68,7 @@ function ensureStt(table: HTMLTableElement) {
 }
 
 // ---- Ngày thống nhất dd/mm/yyyy: đổi chuỗi ISO (yyyy-mm-dd, hoặc ISO có giờ) hiển thị thô thành dd/mm/yyyy ----
+const VN_DATE = /^\s*\d{2}\/\d{2}\/\d{4}\s*$/;
 const ISO_DATE = /^\s*(\d{4})-(\d{2})-(\d{2})\s*$/;
 const ISO_DATETIME = /^\s*(\d{4}-\d{2}-\d{2})[T ](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?\s*$/;
 function viDateTime(iso: string): string | null {
@@ -82,7 +90,8 @@ function formatIsoTexts(root: ParentNode) {
   }
   for (const t of nodes) {
     const m = ISO_DATE.exec(t.data);
-    if (m) { t.data = `${m[3]}/${m[2]}/${m[1]}`; continue; }
+    if (m) { t.data = `${m[3]}/${m[2]}/${m[1]}`; t.parentElement?.closest("td")?.classList.add("umc-nowrap"); continue; }
+    if (VN_DATE.test(t.data)) { t.parentElement?.closest("td")?.classList.add("umc-nowrap"); continue; }
     const m2 = ISO_DATETIME.exec(t.data);
     if (m2) {
       const out = m2[4] ? viDateTime(t.data.trim()) : `${m2[1].split("-").reverse().join("/")} ${m2[2]}:${m2[3]}`;

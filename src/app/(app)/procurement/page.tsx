@@ -33,7 +33,7 @@ export default async function ProcurementPage({ searchParams }: { searchParams: 
     <div className="page-stack procurement-page">
       <PageHeader
         title="Đề xuất mua sắm / sửa chữa"
-        description="Tiếp nhận đề xuất từ khoa/phòng, duyệt 2 cấp (BGĐ → TGĐ) và thông báo kết quả."
+        description="Tiếp nhận đề xuất từ khoa/phòng, duyệt theo cấp và thông báo kết quả."
         icon="list-checks"
       />
       <NavGroupBar group="procurement" active="/procurement" ariaLabel="Đề xuất cần xử lý" emptyText="Không có đề xuất nào chờ duyệt." />

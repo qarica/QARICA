@@ -929,13 +929,13 @@ export function DocumentPublicationsClient({
       <section className="panel">
         <div className="panel-title">
           <h2><span className="dp-section-icon"><Icon name="pie-chart" size={15} /></span>Thống kê toàn viện</h2>
+          <p>Số văn bản theo khoa/phòng soạn thảo</p>
         </div>
         <button type="button" className="button secondary mobile-form-toggle" aria-expanded={statsOpen} onClick={() => setStatsOpen((v) => !v)}>
-          {statsOpen ? "Thu gọn" : "+ Xem thống kê theo khoa/phòng và loại"}
+          {statsOpen ? "Thu gọn" : "+ Xem thống kê theo khoa/phòng"}
         </button>
         <div className={statsOpen ? "dp-stats-grid mobile-collapsible-form is-open" : "dp-stats-grid mobile-collapsible-form"}>
           <div>
-            <h3>Theo khoa/phòng soạn thảo</h3>
             <ul className="dp-stats-list">
               {statsByDepartment.map((row) => (
                 <li key={row.key} style={{ ["--w" as string]: `${Math.round((row.count / Math.max(1, ...statsByDepartment.map((r) => r.count))) * 100)}%` }}>
@@ -946,8 +946,15 @@ export function DocumentPublicationsClient({
               {!statsByDepartment.length ? <li className="dp-stats-empty">Chưa có khoa/phòng nào.</li> : null}
             </ul>
           </div>
+        </div>
+      </section>
+
+      <section className="panel">
+        <div className="panel-title">
+          <h2><span className="dp-section-icon"><Icon name="pie-chart" size={15} /></span>Thống kê theo loại văn bản</h2>
+        </div>
+        <div className="dp-stats-grid">
           <div>
-            <h3>Theo loại văn bản</h3>
             <ul className="dp-stats-list">
               {statsByType.map((row) => (
                 <li key={row.key} style={{ ["--w" as string]: `${Math.round((row.count / Math.max(1, ...statsByType.map((r) => r.count))) * 100)}%` }}>
