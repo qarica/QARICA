@@ -2,6 +2,7 @@
 
 import { Fragment, useMemo, useState } from "react";
 import { Icon } from "@/components/icon";
+import { IncomingDuplicateHint } from "@/components/incoming-duplicate-hint";
 import { VnDateInput } from "@/components/vn-date-input";
 import {
   AssignmentTargetSelect,
@@ -387,6 +388,7 @@ export function IncomingDocumentsClient({
                 <VnDateInput className="input" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
               </label>
             </div>
+            <IncomingDuplicateHint documentNo={documentNo} issuingAuthority={issuingAuthority} summary={summary} date={receivedAt} />
             {error ? <div className="alert error">{error}</div> : null}
             <button className="button primary" disabled={busy || !issuingAuthority.trim() || !summary.trim()} onClick={() => void submit()}>
               Tiếp nhận

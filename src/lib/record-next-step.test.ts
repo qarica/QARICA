@@ -28,4 +28,11 @@ describe("gợi ý bước kế tiếp cho hồ sơ", () => {
   it("chưa có người phụ trách thì nhắc gán", () => {
     expect(suggestNextSteps({ ...base, recordType: "RISK", workflowStatus: "OPEN", hasOwner: false })[0].text).toContain("người phụ trách");
   });
+  it("Finding đã chuyển thành CAPA (ESCALATED_TO_CAPA) thì không gợi ý tạo CAPA lần nữa", () => {
+    expect(suggestNextSteps({ ...base, recordType: "FINDING", workflowStatus: "ESCALATED_TO_CAPA", hasLinkedCapa: false })).toEqual([]);
+  });
+  it("CAPA ở ROOT_CAUSE_ANALYSIS và EFFECTIVE có gợi ý đúng bước", () => {
+    expect(suggestNextSteps({ ...base, recordType: "CAPA", workflowStatus: "ROOT_CAUSE_ANALYSIS", hasRca: false }).some((x) => x.text.includes("nguyên nhân gốc"))).toBe(true);
+    expect(suggestNextSteps({ ...base, recordType: "CAPA", workflowStatus: "EFFECTIVE", hasRca: true }).some((x) => x.text.includes("đóng CAPA"))).toBe(true);
+  });
 });
