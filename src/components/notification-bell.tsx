@@ -1,5 +1,6 @@
 "use client";
 
+import { nextMorning, readSnooze, writeSnooze, isSnoozed, type SnoozeMap } from "@/lib/notification-snooze";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -37,6 +38,13 @@ export function NotificationBell() {
   const [ringing, setRinging] = useState(false);
   const [filter, setFilter] = useState<"all" | "unread" | "urgent">("all");
   const [actionError, setActionError] = useState("");
+  const [snooze, setSnooze] = useState<SnoozeMap>({});
+  useEffect(() => { setSnooze(readSnooze(Date.now())); }, []);
+  function snoozeOne(id: string) {
+    const next = { ...snooze, [id]: nextMorning(Date.now()) };
+    setSnooze(next);
+    writeSnooze(next);
+  }
   const rootRef = useRef<HTMLDivElement>(null);
   const initializedRef = useRef(false);
   const latestCreatedAtRef = useRef<string | null>(null);
@@ -164,7 +172,7 @@ export function NotificationBell() {
   const unread = unreadTotal;
   const visibleUnread = rows.filter((r) => !r.is_read).length;
   const urgent = rows.filter((r) => !r.is_read && ["HIGH", "URGENT", "CRITICAL"].includes(String(r.priority).toUpperCase())).length;
-  const visibleRows = rows.filter((r) => filter === "all" || (filter === "unread" && !r.is_read) || (filter === "urgent" && !r.is_read && ["HIGH", "URGENT", "CRITICAL"].includes(String(r.priority).toUpperCase())));
+  const visibleRows = rows.filter((r) => !isSnoozed(snooze, r.id, Date.now())).filter((r) => filter === "all" || (filter === "unread" && !r.is_read) || (filter === "urgent" && !r.is_read && ["HIGH", "URGENT", "CRITICAL"].includes(String(r.priority).toUpperCase())));
 
   async function openNotification(n: N) {
     if (!n.is_read) {
@@ -250,7 +258,8 @@ export function NotificationBell() {
               <div className="empty-state compact">Chưa có thông báo.</div>
             ) : (
               visibleRows.map((n) => (
-                <button key={n.id} className={`notification-item ${n.is_read ? "read" : "unread"}`} onClick={() => openNotification(n)}>
+<div key={n.id} className="notification-row">
+                <button className={`notification-item ${n.is_read ? "read" : "unread"}`} onClick={() => openNotification(n)}>
                   <span className={`priority-dot ${n.priority.toLowerCase()}`} />
                   <span className="notification-copy">
                     <strong>{n.title}</strong>
@@ -258,6 +267,8 @@ export function NotificationBell() {
                     <small>{formatDateTime(n.created_at)}</small>
                   </span>
                 </button>
+                <button type="button" className="notification-snooze" title="Ẩn đến 8h sáng mai (chỉ trên máy này)" onClick={() => snoozeOne(n.id)}>Hoãn</button>
+                </div>
               ))
             )}
           </div>

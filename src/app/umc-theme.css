@@ -435,3 +435,9 @@ table.role-matrix td:not(:first-child) input[type=checkbox]{margin:0}
 @media(max-width:480px){.workspace-app main .toolbar select,.workspace-app main .toolbar-left select{width:100%!important;max-width:100%}}
 /* Chế độ thẻ: ô chỉ chứa nút mở rộng (không nhãn) không chiếm cả dòng trống */
 @media(max-width:900px){.workspace-app .emr-category-table td:first-child:not([data-label]){padding-block:2px;min-height:0}}
+
+/* Thông báo: nút Hoãn (ẩn đến 8h sáng mai) nằm cạnh mỗi dòng */
+.workspace-app .notification-row{display:flex;align-items:stretch;border-bottom:1px solid #edf1f2}
+.workspace-app .notification-row .notification-item{flex:1;min-width:0;border-bottom:0}
+.workspace-app .notification-snooze{flex:0 0 auto;align-self:center;margin:0 10px 0 0;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:8px;padding:4px 8px;font-size:12px;font-weight:500}
+.workspace-app .notification-snooze:hover{background:#f1f5f9;color:var(--brand-dark)}
