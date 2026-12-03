@@ -32,6 +32,8 @@ export function LabStock({ supplyKind, items, lots, today, canManage, search, fi
   }, [items, lots, today]);
 
   const q = search.trim().toLowerCase();
+  const [limit, setLimit] = useState(50);
+  useEffect(() => { setLimit(50); }, [q, filter, showInactive]);
   const base = rows.filter((r) => (showInactive || r.item.is_active || r.total > 0) && (!q || [r.item.code, r.item.barcode, r.item.name, r.item.manufacturer].some((v) => (v || "").toLowerCase().includes(q))));
   const count = (key: KanbanColumnKey) => base.filter((r) => r.column === key).length;
   const visible = filter === "ALL" ? base : base.filter((r) => r.column === filter);
@@ -68,7 +70,7 @@ export function LabStock({ supplyKind, items, lots, today, canManage, search, fi
           <table>
             <thead><tr><th className="ls-stt">STT</th><th>Mã</th><th>Vật tư</th><th>Hãng SX</th><th className="ls-num">Tồn</th><th className="ls-num">Định mức</th><th className="ls-num">Đơn giá</th><th className="ls-num">Giá trị tồn</th><th>Tình trạng</th><th>Hạn gần nhất</th>{canManage ? <th /> : null}</tr></thead>
             <tbody>
-              {visible.map((r, idx) => {
+              {visible.slice(0, limit).map((r, idx) => {
                 const col = toneOf(r.column);
                 const days = daysUntilExpiry(r.nextExpiry, today);
                 return (
@@ -97,6 +99,12 @@ export function LabStock({ supplyKind, items, lots, today, canManage, search, fi
             </tbody>
             {visible.length ? <tfoot><tr><td colSpan={6} className="ls-num"><strong>Tổng giá trị tồn ({visible.length} vật tư đang hiển thị)</strong></td><td className="ls-num" colSpan={2}><strong>{formatMoney(visible.reduce((s, r) => s + (lineAmount(r.total, r.item.unit_price) ?? 0), 0))}</strong>{visible.some((r) => r.item.unit_price === null || r.item.unit_price === undefined) ? <span className="subline">{visible.filter((r) => r.item.unit_price === null || r.item.unit_price === undefined).length} vật tư chưa có đơn giá</span> : null}</td><td colSpan={canManage ? 3 : 2} /></tr></tfoot> : null}
           </table>
+        {visible.length > limit ? (
+          <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 12, padding: "12px 0" }}>
+            <span className="muted">Hiển thị {limit}/{visible.length} vật tư</span>
+            <button type="button" className="button secondary small" onClick={() => setLimit((n) => n + 100)}>Xem thêm</button>
+          </div>
+        ) : null}
         </div>
       ) : (
         <div className="ls-kanban">
