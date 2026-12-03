@@ -69,6 +69,9 @@ function ensureStt(table: HTMLTableElement) {
 
 // ---- Ngày thống nhất dd/mm/yyyy: đổi chuỗi ISO (yyyy-mm-dd, hoặc ISO có giờ) hiển thị thô thành dd/mm/yyyy ----
 const VN_DATE = /^\s*\d{2}\/\d{2}\/\d{4}\s*$/;
+// Ô chỉ chứa mã hồ sơ (CAPA-2026-0002, PROGRAM-2026-0005…) hoặc khoảng ngày: không bẻ dòng giữa chừng.
+const CODE_TEXT = /^\s*[A-Z][A-Z0-9]*(?:-[A-Z0-9.]+)+\s*$/;
+const DATE_RANGE = /^\s*(?:đến\s+)?\d{2}\/\d{2}\/\d{4}\s*$/;
 const ISO_DATE = /^\s*(\d{4})-(\d{2})-(\d{2})\s*$/;
 const ISO_DATETIME = /^\s*(\d{4}-\d{2}-\d{2})[T ](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?\s*$/;
 function viDateTime(iso: string): string | null {
@@ -83,7 +86,7 @@ function formatIsoTexts(root: ParentNode) {
   const nodes: Text[] = [];
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const t = n as Text;
-    if (t.data.length < 10 || t.data.length > 40) continue;
+    if (t.data.length < 8 || t.data.length > 40) continue;
     const parent = t.parentElement;
     if (!parent || parent.closest("input,textarea,select,script,style,code,pre,[data-keep-iso]")) continue;
     nodes.push(t);
@@ -91,7 +94,7 @@ function formatIsoTexts(root: ParentNode) {
   for (const t of nodes) {
     const m = ISO_DATE.exec(t.data);
     if (m) { t.data = `${m[3]}/${m[2]}/${m[1]}`; t.parentElement?.closest("td")?.classList.add("umc-nowrap"); continue; }
-    if (VN_DATE.test(t.data)) { t.parentElement?.closest("td")?.classList.add("umc-nowrap"); continue; }
+    if (VN_DATE.test(t.data) || DATE_RANGE.test(t.data) || CODE_TEXT.test(t.data)) { t.parentElement?.closest("td")?.classList.add("umc-nowrap"); continue; }
     const m2 = ISO_DATETIME.exec(t.data);
     if (m2) {
       const out = m2[4] ? viDateTime(t.data.trim()) : `${m2[1].split("-").reverse().join("/")} ${m2[2]}:${m2[3]}`;

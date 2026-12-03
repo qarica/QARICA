@@ -308,3 +308,8 @@ table.role-matrix td:not(:first-child) input[type=checkbox]{margin:0}
 .workspace-app .table-wrap th:first-child,.workspace-app .table-wrap td:first-child{padding-left:14px}
 .workspace-app .table-wrap th:last-child,.workspace-app .table-wrap td:last-child{padding-right:14px}
 .workspace-app .risk-table .module-pagination{padding:12px 18px}
+
+/* Ô ngày/mã không bị bẻ từng ký tự khi bảng ép vừa khung (umc-fit) */
+.workspace-app table .umc-nowrap,.workspace-app table.umc-fit td.umc-nowrap{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important}
+/* Hàng KPI: ô lẻ không rớt xuống dòng riêng — chia đều số ô trên một hàng */
+.workspace-app .kpi-grid,.workspace-app .kpis,.workspace-app .emr-kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
