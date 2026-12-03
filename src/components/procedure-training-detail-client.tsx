@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- Mã QR là data URL tạo client-side (qrcode), không phải ảnh tĩnh/remote để Next tối ưu (theo đúng quy ước đã dùng ở medical-equipment-detail-client.tsx). */
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
@@ -178,6 +179,7 @@ export function ProcedureTrainingDetailClient({
             </select>
           </label>
           <span className="muted tiny">{classOptions.length} lớp cùng chủ đề</span>
+          <Link className="button secondary small" href={`/procedure-trainings/${training.id}/summary`}>Tổng hợp tất cả lớp</Link>
         </div>
       ) : null}
       <div className="ptd-steps" role="group" aria-label="Các bước của lớp đào tạo">
