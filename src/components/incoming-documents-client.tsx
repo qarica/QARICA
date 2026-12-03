@@ -631,17 +631,17 @@ export function IncomingDocumentsClient({
            giờ rộng hơn cả khung nhìn thông thường (~1920px), lúc nào cũng
            phải cuộn ngang mới xem hết, kể cả màn hình rộng. Bỏ hẳn min-
            width cho <table> — chỉ còn min-width riêng cho cột Trích yếu
-           (thứ 3, ở mức vừa đủ giảm số dòng xuống, không đòi hỏi quá nhiều
+           (thứ 4 sau khi có cột STT, ở mức vừa đủ giảm số dòng xuống, không đòi hỏi quá nhiều
            bề rộng) để bảng vẫn vừa trong width:100% của .table-wrap ở màn
            hình thường, .table-wrap vẫn có overflow-x:auto làm lưới an toàn
            cho màn hẹp hơn (không phải lúc nào cũng cuộn như trước).
         */
-        .table-wrap th:nth-child(3),
-        .table-wrap td:nth-child(3) {
+        .table-wrap th:nth-child(4),
+        .table-wrap td:nth-child(4) {
           min-width: 220px;
         }
-        .table-wrap th:nth-child(5),
-        .table-wrap td:nth-child(5) {
+        .table-wrap th:nth-child(6),
+        .table-wrap td:nth-child(6) {
           width: 56px;
           text-align: center;
         }
