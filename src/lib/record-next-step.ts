@@ -30,12 +30,17 @@ export function suggestNextSteps(i: NextStepInput): NextStep[] {
 
   if (i.hasOwner === false) steps.push({ tone: "warn", text: "Chưa có người phụ trách: gán người phụ trách để hồ sơ không bị bỏ quên." });
 
-  if (i.recordType === "FINDING" && i.hasLinkedCapa === false) {
+  // Trạng thái thực trong DB (đã đối chiếu): Finding OPEN/ASSIGNED/IN_PROGRESS/RETURNED/ESCALATED_TO_CAPA/CLOSED;
+  // CAPA DRAFT/PENDING_APPROVAL/ROOT_CAUSE_ANALYSIS/IN_PROGRESS/EFFECTIVENESS_REVIEW/EFFECTIVE/CLOSED.
+  // ESCALATED_TO_CAPA nghĩa là đã chuyển thành CAPA nên không gợi ý tạo CAPA nữa.
+  if (i.recordType === "FINDING" && i.hasLinkedCapa === false && status !== "ESCALATED_TO_CAPA") {
     steps.push({ tone: "info", text: "Finding chưa có CAPA/RCA liên kết: nếu cần khắc phục, tạo CAPA và phân tích nguyên nhân gốc (RCA) từ finding này." });
   }
   if (i.recordType === "CAPA") {
     if (i.hasRca === false && status !== "DRAFT") steps.push({ tone: "warn", text: "CAPA chưa có phân tích nguyên nhân gốc (RCA): hoàn tất RCA trước khi triển khai hành động." });
     if (status === "PENDING_APPROVAL") steps.push({ tone: "info", text: "CAPA đang chờ phê duyệt: nhắc người duyệt xử lý." });
+    if (status === "ROOT_CAUSE_ANALYSIS" && i.hasRca === false) steps.push({ tone: "info", text: "CAPA đang ở bước phân tích nguyên nhân gốc: gắn RCA đã hoàn tất rồi mới chuyển sang triển khai." });
+    if (status === "EFFECTIVE") steps.push({ tone: "info", text: "Đánh giá hiệu quả đạt: đóng CAPA." });
     if (status === "EFFECTIVENESS_REVIEW") steps.push({ tone: "info", text: "Đến bước đánh giá hiệu quả: ghi nhận kết quả đánh giá để đóng CAPA." });
   }
   if (daysToDue !== null) {

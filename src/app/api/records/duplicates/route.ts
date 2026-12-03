@@ -5,7 +5,7 @@ import { rankDuplicates } from "@/lib/record-duplicates";
 
 // Chỉ đọc: gợi ý hồ sơ cùng loại có thể trùng. Dùng client của người dùng (RLS giữ giới hạn tổ chức/phạm vi)
 // và chỉ trả loại hồ sơ mà người dùng được xem (cùng bảng quyền với tìm kiếm). Không ghi gì, không chặn lưu.
-const ALLOWED_TYPES = new Set(["INCIDENT", "CAPA", "FINDING", "RISK"]);
+const ALLOWED_TYPES = new Set(["INCIDENT", "CAPA", "FINDING", "RISK", "FMEA", "AUDIT"]);
 
 export async function GET(request: Request) {
   const auth = await requireApiContext();

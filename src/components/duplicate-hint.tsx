@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 type Match = { id: string; record_code: string; title: string; created_at: string; reasons: string[] };
 
 // Cảnh báo trùng (không chặn lưu): tự gọi gợi ý sau khi người dùng ngừng gõ ~600ms.
-export function DuplicateHint({ type, title, departmentId, date, hrefBase }: { type: "INCIDENT" | "CAPA" | "FINDING" | "RISK"; title: string; departmentId?: string; date?: string; hrefBase: string }) {
+export function DuplicateHint({ type, title, departmentId, date, hrefBase }: { type: "INCIDENT" | "CAPA" | "FINDING" | "RISK" | "FMEA" | "AUDIT"; title: string; departmentId?: string; date?: string; hrefBase: string }) {
   const [matches, setMatches] = useState<Match[]>([]);
   useEffect(() => {
     if ((title || "").trim().length < 6 && !departmentId) { setMatches([]); return; }
