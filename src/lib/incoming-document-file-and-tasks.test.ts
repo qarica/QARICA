@@ -70,7 +70,8 @@ describe("API /api/incoming-documents/[id]/tasks - Chủ trì bắt buộc, Ph�
   const itemRoute = read("src/app/api/incoming-documents/[id]/tasks/[taskId]/route.ts");
 
   it("POST bắt buộc title + lead_user_id, xác nhận chủ trì/phối hợp thuộc đúng tổ chức và đang hoạt động", () => {
-    expect(collectionRoute).toContain('if (!leadUserId) return NextResponse.json({ error: "Chủ trì là bắt buộc." }');
+    expect(collectionRoute).toContain('if (!leadDepartmentId && !leadUserId) return NextResponse.json({ error: "Cần chọn khoa/phòng chủ trì." }');
+    expect(collectionRoute).toContain('.from("departments")');
     expect(collectionRoute).toContain('.eq("organization_id", organizationId)');
     expect(collectionRoute).toContain('.eq("is_active", true)');
   });
@@ -94,11 +95,11 @@ describe("UI incoming-documents-client.tsx: đính kèm file thường + tạo c
     expect(client).toContain("`/api/incoming-documents/${created.id}/file`");
   });
 
-  it("mỗi dòng công văn có nút mở bảng công việc và form giao việc với Chủ trì (bắt buộc) + Phối hợp", () => {
+  it("mỗi dòng công văn có nút mở bảng công việc và form giao việc cho khoa/phòng chủ trì (bắt buộc) + khoa/phòng phối hợp", () => {
     expect(client).toContain("toggleTaskPanel(doc.id)");
-    expect(client).toContain("Chủ trì *");
-    expect(client).toContain("Phối hợp (không bắt buộc)");
+    expect(client).toContain("Khoa/phòng chủ trì *");
+    expect(client).toContain("Khoa/phòng phối hợp (không bắt buộc)");
+    expect(client).toContain("Người phụ trách cụ thể (không bắt buộc)");
     expect(client).toContain("AssignmentTargetSelect");
-    expect(client).toContain("AssignmentTargetsMultiSelect");
   });
 });

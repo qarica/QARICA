@@ -7,7 +7,6 @@ import { IncomingAssignmentHint } from "@/components/incoming-assignment-hint";
 import { VnDateInput } from "@/components/vn-date-input";
 import {
   AssignmentTargetSelect,
-  AssignmentTargetsMultiSelect,
   assignmentTargetToken,
   parseAssignmentTargetToken,
   type AssignmentTargetOption,
@@ -56,8 +55,10 @@ type Task = {
   incoming_document_id: string;
   title: string;
   description: string | null;
-  lead_user_id: string;
+  lead_user_id: string | null;
   collaborating_user_ids: string[];
+  lead_department_id: string | null;
+  collaborating_department_ids: string[];
   due_date: string | null;
   completed_at: string | null;
   created_at: string;
@@ -104,7 +105,7 @@ function statusOf(doc: Doc, now: string): { label: string; tone: string } {
   return { label: "Đang xử lý", tone: "info" };
 }
 
-const emptyTaskForm = { title: "", description: "", leadUserId: "", collaboratorIds: [] as string[], dueDate: "" };
+const emptyTaskForm = { title: "", description: "", leadDepartmentId: "", collaboratorDepartmentIds: [] as string[], leadUserId: "", collaboratorIds: [] as string[], dueDate: "" };
 
 export function IncomingDocumentsClient({
   departments,
@@ -235,8 +236,8 @@ export function IncomingDocumentsClient({
   }
 
   async function createTask(doc: Doc) {
-    if (!taskForm.title.trim() || !taskForm.leadUserId) {
-      setTaskError("Cần nhập nội dung công việc và chọn người chủ trì.");
+    if (!taskForm.title.trim() || !(taskForm.leadDepartmentId || taskForm.leadUserId)) {
+      setTaskError("Cần nhập nội dung công việc và chọn khoa/phòng chủ trì.");
       return;
     }
     setTaskBusy(true);
@@ -248,7 +249,9 @@ export function IncomingDocumentsClient({
         body: JSON.stringify({
           title: taskForm.title.trim(),
           description: taskForm.description.trim() || null,
-          lead_user_id: taskForm.leadUserId,
+          lead_department_id: taskForm.leadDepartmentId || null,
+          collaborating_department_ids: taskForm.collaboratorDepartmentIds,
+          lead_user_id: taskForm.leadUserId || null,
           collaborating_user_ids: taskForm.collaboratorIds,
           due_date: taskForm.dueDate || null,
         }),
@@ -556,8 +559,8 @@ export function IncomingDocumentsClient({
                                   <div>
                                     <strong>{task.title}</strong>
                                     <div className="subline">
-                                      Chủ trì: {profileName(task.lead_user_id)}
-                                      {task.collaborating_user_ids.length ? ` · Phối hợp: ${task.collaborating_user_ids.map(profileName).join(", ")}` : ""}
+                                      Chủ trì: {[task.lead_department_id ? departmentName(task.lead_department_id) : "", task.lead_user_id ? profileName(task.lead_user_id) : ""].filter(Boolean).join(" - ")}
+                                      {task.collaborating_department_ids?.length || task.collaborating_user_ids.length ? ` · Phối hợp: ${[...(task.collaborating_department_ids ?? []).map(departmentName), ...task.collaborating_user_ids.map(profileName)].join(", ")}` : ""}
                                       {task.due_date ? ` · Hạn: ${formatDate(task.due_date)}` : ""}
                                     </div>
                                     {task.description ? <div className="subline">{task.description}</div> : null}
@@ -580,26 +583,35 @@ export function IncomingDocumentsClient({
                             <div className="doc-task-form">
                               <input className="input" placeholder="Nội dung công việc..." value={taskForm.title} onChange={(e) => setTaskForm((f) => ({ ...f, title: e.target.value }))} />
                               <label className="doc-task-field">
-                                <span>Chủ trì *</span>
+                                <span>Khoa/phòng chủ trì *</span>
+                                <select className="input" value={taskForm.leadDepartmentId} onChange={(e) => setTaskForm((f) => ({ ...f, leadDepartmentId: e.target.value, collaboratorDepartmentIds: f.collaboratorDepartmentIds.filter((id) => id !== e.target.value) }))}>
+                                  <option value="">- Chọn khoa/phòng -</option>
+                                  {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                                </select>
+                              </label>
+                              <fieldset className="doc-task-field doc-task-depts">
+                                <legend>Khoa/phòng phối hợp (không bắt buộc)</legend>
+                                <div className="doc-task-dept-list">
+                                  {departments.filter((d) => d.id !== taskForm.leadDepartmentId).map((d) => (
+                                    <label key={d.id} className="inline-check">
+                                      <input type="checkbox" checked={taskForm.collaboratorDepartmentIds.includes(d.id)} onChange={(e) => setTaskForm((f) => ({ ...f, collaboratorDepartmentIds: e.target.checked ? [...f.collaboratorDepartmentIds, d.id] : f.collaboratorDepartmentIds.filter((id) => id !== d.id) }))} />
+                                      <span>{d.name}</span>
+                                    </label>
+                                  ))}
+                                </div>
+                              </fieldset>
+                              <label className="doc-task-field">
+                                <span>Người phụ trách cụ thể (không bắt buộc)</span>
                                 <AssignmentTargetSelect
                                   options={assignmentOptions}
                                   value={taskForm.leadUserId ? assignmentTargetToken("USER", taskForm.leadUserId) : ""}
                                   onChange={(token) => { const t = parseAssignmentTargetToken(token); setTaskForm((f) => ({ ...f, leadUserId: t?.id || "" })); }}
-                                  placeholder="Chọn người chủ trì..."
-                                />
-                              </label>
-                              <label className="doc-task-field">
-                                <span>Phối hợp (không bắt buộc)</span>
-                                <AssignmentTargetsMultiSelect
-                                  options={assignmentOptions.filter((o) => o.id !== taskForm.leadUserId)}
-                                  value={taskForm.collaboratorIds.map((id) => assignmentTargetToken("USER", id))}
-                                  onChange={(tokens) => setTaskForm((f) => ({ ...f, collaboratorIds: tokens.map((t) => parseAssignmentTargetToken(t)?.id).filter((id): id is string => !!id) }))}
-                                  placeholder="Thêm người phối hợp..."
+                                  placeholder="Chọn người trong khoa/phòng..."
                                 />
                               </label>
                               <VnDateInput className="input" title="Hạn hoàn thành" value={taskForm.dueDate} onChange={(e) => setTaskForm((f) => ({ ...f, dueDate: e.target.value }))} />
                               <textarea className="input" placeholder="Mô tả thêm (không bắt buộc)" value={taskForm.description} onChange={(e) => setTaskForm((f) => ({ ...f, description: e.target.value }))} />
-                              <button type="button" className="button primary small" disabled={taskBusy || !taskForm.title.trim() || !taskForm.leadUserId} onClick={() => void createTask(doc)}>
+                              <button type="button" className="button primary small" disabled={taskBusy || !taskForm.title.trim() || !(taskForm.leadDepartmentId || taskForm.leadUserId)} onClick={() => void createTask(doc)}>
                                 {taskBusy ? "Đang giao..." : "Giao công việc"}
                               </button>
                             </div>

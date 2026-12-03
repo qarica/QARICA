@@ -2,13 +2,13 @@ import { NextResponse } from "next/server";
 import { callerOrganizationId, requireApiPermission } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-const SELECT_COLUMNS = "id,incoming_document_id,title,description,lead_user_id,collaborating_user_ids,due_date,completed_at,created_by,created_at,updated_at";
+const SELECT_COLUMNS = "id,incoming_document_id,title,description,lead_user_id,collaborating_user_ids,lead_department_id,collaborating_department_ids,due_date,completed_at,created_by,created_at,updated_at";
 const clean = (value: unknown) => String(value ?? "").trim();
 
 async function loadTask(admin: ReturnType<typeof createAdminClient>, id: string, taskId: string, organizationId: string) {
   return admin
     .from("incoming_document_tasks")
-    .select("id,incoming_document_id,title,description,lead_user_id,collaborating_user_ids,due_date,completed_at,created_by,created_at,updated_at,organization_id")
+    .select("id,incoming_document_id,title,description,lead_user_id,collaborating_user_ids,lead_department_id,collaborating_department_ids,due_date,completed_at,created_by,created_at,updated_at,organization_id")
     .eq("id", taskId)
     .eq("incoming_document_id", id)
     .eq("organization_id", organizationId)
@@ -44,24 +44,44 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
   if (body.completed_at !== undefined) update.completed_at = clean(body.completed_at) || null;
 
-  if (body.lead_user_id !== undefined || body.collaborating_user_ids !== undefined) {
-    const leadUserId = body.lead_user_id !== undefined ? clean(body.lead_user_id) : current.lead_user_id;
-    if (!leadUserId) return NextResponse.json({ error: "Chủ trì là bắt buộc." }, { status: 400 });
+  if (body.lead_user_id !== undefined || body.collaborating_user_ids !== undefined || body.lead_department_id !== undefined || body.collaborating_department_ids !== undefined) {
+    const leadUserId = body.lead_user_id !== undefined ? clean(body.lead_user_id) : (current.lead_user_id ?? "");
+    const leadDepartmentId = body.lead_department_id !== undefined ? clean(body.lead_department_id) : (current.lead_department_id ?? "");
+    if (!leadUserId && !leadDepartmentId) return NextResponse.json({ error: "Chủ trì là bắt buộc." }, { status: 400 });
     const rawCollaborators = body.collaborating_user_ids !== undefined
       ? (Array.isArray(body.collaborating_user_ids) ? body.collaborating_user_ids : [])
       : current.collaborating_user_ids;
     const collaboratingUserIds = Array.from(new Set((rawCollaborators as unknown[]).map((v) => clean(v)).filter(Boolean))).filter((v) => v !== leadUserId);
-    const candidateIds = Array.from(new Set([leadUserId, ...collaboratingUserIds]));
-    const { data: validProfiles, error: profilesError } = await admin
-      .from("profiles")
-      .select("user_id")
-      .eq("organization_id", organizationId)
-      .eq("is_active", true)
-      .in("user_id", candidateIds);
-    if (profilesError) return NextResponse.json({ error: profilesError.message }, { status: 400 });
-    if ((validProfiles?.length || 0) !== candidateIds.length) return NextResponse.json({ error: "Chủ trì hoặc người phối hợp không hợp lệ." }, { status: 400 });
-    update.lead_user_id = leadUserId;
+    const rawDepartments = body.collaborating_department_ids !== undefined
+      ? (Array.isArray(body.collaborating_department_ids) ? body.collaborating_department_ids : [])
+      : current.collaborating_department_ids;
+    const collaboratingDepartmentIds = Array.from(new Set(((rawDepartments ?? []) as unknown[]).map((v) => clean(v)).filter(Boolean))).filter((v) => v !== leadDepartmentId);
+    const candidateIds = Array.from(new Set([leadUserId, ...collaboratingUserIds].filter(Boolean)));
+    if (candidateIds.length) {
+      const { data: validProfiles, error: profilesError } = await admin
+        .from("profiles")
+        .select("user_id")
+        .eq("organization_id", organizationId)
+        .eq("is_active", true)
+        .in("user_id", candidateIds);
+      if (profilesError) return NextResponse.json({ error: profilesError.message }, { status: 400 });
+      if ((validProfiles?.length || 0) !== candidateIds.length) return NextResponse.json({ error: "Chủ trì hoặc người phối hợp không hợp lệ." }, { status: 400 });
+    }
+    const departmentIds = Array.from(new Set([leadDepartmentId, ...collaboratingDepartmentIds].filter(Boolean)));
+    if (departmentIds.length) {
+      const { data: validDepartments, error: departmentsError } = await admin
+        .from("departments")
+        .select("id")
+        .eq("organization_id", organizationId)
+        .eq("is_active", true)
+        .in("id", departmentIds);
+      if (departmentsError) return NextResponse.json({ error: departmentsError.message }, { status: 400 });
+      if ((validDepartments?.length || 0) !== departmentIds.length) return NextResponse.json({ error: "Khoa/phòng chủ trì hoặc phối hợp không hợp lệ." }, { status: 400 });
+    }
+    update.lead_user_id = leadUserId || null;
     update.collaborating_user_ids = collaboratingUserIds;
+    update.lead_department_id = leadDepartmentId || null;
+    update.collaborating_department_ids = collaboratingDepartmentIds;
   }
 
   if (!Object.keys(update).length) return NextResponse.json({ error: "Không có thay đổi nào." }, { status: 400 });

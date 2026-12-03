@@ -528,3 +528,8 @@ table.role-matrix td:not(:first-child) input[type=checkbox]{margin:0}
 .workspace-app .sidebar .nav-label{font-weight:600}
 .workspace-app .topbar .profile-copy strong{font-weight:600}
 .workspace-app .qarica-header-name{font-weight:600}
+
+/* Giao việc công văn cho khoa/phòng: danh sách khoa/phòng phối hợp gọn, cuộn trong khung */
+.workspace-app .doc-task-depts{border:0;padding:0;margin:0;display:grid;gap:6px;min-width:0}
+.workspace-app .doc-task-depts legend{padding:0;font-size:12px;color:#5b6f86}
+.workspace-app .doc-task-dept-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 12px;max-height:150px;overflow:auto;border:1px dashed #cfd9e6;border-radius:10px;padding:8px 10px;background:#fff}

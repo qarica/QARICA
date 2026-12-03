@@ -70,7 +70,7 @@ export default async function IncomingDocumentsPage({ searchParams }: { searchPa
   const tasksRes = documentIds.length
     ? await supabase
         .from("incoming_document_tasks")
-        .select("id,incoming_document_id,title,description,lead_user_id,collaborating_user_ids,due_date,completed_at,created_at")
+        .select("id,incoming_document_id,title,description,lead_user_id,collaborating_user_ids,lead_department_id,collaborating_department_ids,due_date,completed_at,created_at")
         .in("incoming_document_id", documentIds)
         .order("created_at", { ascending: false })
     : { data: [] as any[], error: null };
