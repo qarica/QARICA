@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useMemo, useState } from "react";
+import { DataTable, type DataTableColumn } from "@/components/data-table";
 import { Icon } from "@/components/icon";
 import { IncomingDuplicateHint } from "@/components/incoming-duplicate-hint";
 import { IncomingAssignmentHint } from "@/components/incoming-assignment-hint";
@@ -174,6 +175,68 @@ export function IncomingDocumentsClient({
     const needle = query.trim().toLocaleLowerCase("vi");
     return !needle || [d.summary, d.issuing_authority, d.document_no, d.received_no, departmentName(d.department_id)].some((v) => String(v ?? "").toLocaleLowerCase("vi").includes(needle));
   });
+
+  const columns: DataTableColumn<Doc>[] = [
+    { key: "received", label: "Ngày đến", kind: "code", sortValue: (d) => d.received_at, exportValue: (d) => formatDate(d.received_at), render: (d) => formatDate(d.received_at) },
+    { key: "no", label: "Số văn bản / Cơ quan", sortValue: (d) => d.document_no, exportValue: (d) => `${d.document_no || ""} ${d.issuing_authority}`.trim(), render: (d) => <>{d.document_no || "-"}<small className="subline">{d.issuing_authority}</small></> },
+    { key: "summary", label: "Trích yếu", kind: "title", sortValue: (d) => d.summary, exportValue: (d) => d.summary, render: (d) => d.summary },
+    { key: "type", label: "Loại công văn", sortValue: (d) => d.document_type, exportValue: (d) => d.document_type || "", render: (d) => (d.document_type ? <span className={`status-badge ${docTypeTone(d.document_type)}`}>{d.document_type}</span> : "-") },
+    {
+      key: "file", label: "Đính kèm", kind: "icon", render: (doc) => (doc.file_name ? (
+        <button type="button" className="doc-file-icon has-file" onClick={() => void viewFile(doc)} title={doc.file_name} aria-label={`Xem file đính kèm: ${doc.file_name}`}><Icon name="paperclip" size={16} /></button>
+      ) : (
+        <span className="doc-file-icon" aria-label="Không có tệp đính kèm" title="Không có tệp đính kèm"><Icon name="paperclip" size={16} /></span>
+      )),
+    },
+    {
+      key: "note", label: "Bút phê GĐ", exportValue: (d) => d.director_note || "", render: (doc) => (editingId === doc.id ? (
+        <input className="input" placeholder="Bút phê..." value={String(editDraft.director_note ?? "")} onChange={(e) => setEditDraft((v) => ({ ...v, director_note: e.target.value }))} />
+      ) : (
+        <>
+          {doc.director_note || "-"}
+          {doc.director_note && doc.director_note_by ? <div><small className="muted">Bởi {doc.director_note_by} · {formatDateTime(doc.director_note_at)}</small></div> : null}
+        </>
+      )),
+    },
+    {
+      key: "dept", label: "Đơn vị triển khai", sortValue: (d) => departmentName(d.department_id), exportValue: (d) => departmentName(d.department_id), render: (doc) => (editingId === doc.id ? (
+        <select className="input" value={String(editDraft.department_id ?? "")} onChange={(e) => setEditDraft((v) => ({ ...v, department_id: e.target.value }))}>
+          <option value="">- Chưa chọn -</option>
+          {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+        </select>
+      ) : departmentName(doc.department_id)),
+    },
+    {
+      key: "due", label: "Hạn xử lý", kind: "code", sortValue: (d) => d.due_date, exportValue: (d) => formatDate(d.due_date), render: (doc) => (editingId === doc.id ? (
+        <VnDateInput className="input" value={String(editDraft.due_date ?? "")} onChange={(e) => setEditDraft((v) => ({ ...v, due_date: e.target.value }))} />
+      ) : formatDate(doc.due_date)),
+    },
+    { key: "status", label: "Trạng thái", exportValue: (d) => statusOf(d, now).label, render: (doc) => { const st = statusOf(doc, now); return <span className={`status-badge ${st.tone}`}>{st.label}</span>; } },
+    {
+      key: "tasks", label: "Công việc", render: (doc) => {
+        const docTasks = tasks.filter((t) => t.incoming_document_id === doc.id);
+        return (
+          <button type="button" className="button tertiary small" onClick={() => toggleTaskPanel(doc.id)}>
+            {docTasks.length ? `${docTasks.filter((t) => t.completed_at).length}/${docTasks.length} xong` : "Chưa có"} {expandedTaskDocId === doc.id ? "▴" : "▾"}
+          </button>
+        );
+      },
+    },
+    ...(canManage ? [{
+      key: "actions", label: "Thao tác", render: (doc: Doc) => (editingId === doc.id ? (
+        <div className="doc-edit-actions">
+          <VnDateInput className="input" placeholder="Ngày hoàn thành" value={String(editDraft.completed_at ?? "")} onChange={(e) => setEditDraft((v) => ({ ...v, completed_at: e.target.value }))} />
+          <button className="button primary small" onClick={() => void saveEdit(doc)}>Lưu</button>
+          <button className="button tertiary small" onClick={() => setEditingId(null)}>Hủy</button>
+        </div>
+      ) : (
+        <div className="doc-edit-actions">
+          <button className="button secondary small" onClick={() => startEdit(doc)}>Cập nhật</button>
+          <button className="button tertiary small" onClick={() => void removeDocument(doc)}>Xoá</button>
+        </div>
+      )),
+    }] : []),
+  ];
 
   async function submit() {
     if (!issuingAuthority.trim() || !summary.trim()) {
@@ -414,225 +477,87 @@ export function IncomingDocumentsClient({
           </div>
         ) : null}
         <input className="input doc-search" aria-label="Tìm công văn" placeholder="Tìm trích yếu, số văn bản, cơ quan..." value={query} onChange={(e) => setQuery(e.target.value)} />
-        <div className="table-wrap">
-          <table className="doc-table">
-            <thead>
-              <tr>
-                <th>Ngày đến</th>
-                <th>Số văn bản / Cơ quan</th>
-                <th>Trích yếu</th>
-                <th>Loại công văn</th>
-                <th>Đính kèm</th>
-                                <th>Bút phê GĐ</th>
-                <th>Đơn vị triển khai</th>
-                <th>Hạn xử lý</th>
-                <th>Trạng thái</th>
-                <th>Công việc</th>
-                {canManage ? <th>Thao tác</th> : null}
-              </tr>
-            </thead>
-            <tbody>
-              {filteredDocuments.map((doc) => {
-                const status = statusOf(doc, now);
-                const editing = editingId === doc.id;
-                const docTasks = tasks.filter((t) => t.incoming_document_id === doc.id);
-                const taskPanelOpen = expandedTaskDocId === doc.id;
-                return (
-                  <Fragment key={doc.id}>
-                  <tr>
-                    <td data-label="Ngày đến">{formatDate(doc.received_at)}</td>
-                    <td data-label="Số văn bản / Cơ quan">{doc.document_no || "-"}<small className="subline">{doc.issuing_authority}</small></td>
-                    <td data-label="Trích yếu">{doc.summary}</td>
-                    <td data-label="Loại công văn">
-                      {doc.document_type ? (
-                        <span className={`status-badge ${docTypeTone(doc.document_type)}`}>{doc.document_type}</span>
-                      ) : (
-                        "-"
-                      )}
-                    </td>
-                    <td data-label="Đính kèm">
-                      {doc.file_name ? (
-                        <button type="button" className="doc-file-icon has-file" onClick={() => void viewFile(doc)} title={doc.file_name} aria-label={`Xem file đính kèm: ${doc.file_name}`}>
-                          <Icon name="paperclip" size={16} />
-                        </button>
-                      ) : (
-                        <span className="doc-file-icon" aria-label="Không có tệp đính kèm" title="Không có tệp đính kèm">
-                          <Icon name="paperclip" size={16} />
-                        </span>
-                      )}
-                    </td>
-                    <td data-label="Bút phê GĐ">
-                      {editing ? (
-                        <input
-                          className="input"
-                          placeholder="Bút phê..."
-                          value={String(editDraft.director_note ?? "")}
-                          onChange={(e) => setEditDraft((v) => ({ ...v, director_note: e.target.value }))}
-                        />
-                      ) : (
-                        <>
-                          {doc.director_note || "-"}
-                          {doc.director_note && doc.director_note_by ? (
-                            <div><small className="muted">Bởi {doc.director_note_by} · {formatDateTime(doc.director_note_at)}</small></div>
-                          ) : null}
-                        </>
-                      )}
-                    </td>
-                    <td data-label="Đơn vị triển khai">
-                      {editing ? (
-                        <select
-                          className="input"
-                          value={String(editDraft.department_id ?? "")}
-                          onChange={(e) => setEditDraft((v) => ({ ...v, department_id: e.target.value }))}
-                        >
-                          <option value="">- Chưa chọn -</option>
-                          {departments.map((d) => (
-                            <option key={d.id} value={d.id}>
-                              {d.name}
-                            </option>
-                          ))}
-                        </select>
-                      ) : (
-                        departmentName(doc.department_id)
-                      )}
-                    </td>
-                    <td data-label="Hạn xử lý">
-                      {editing ? (
-                        <VnDateInput
-                          className="input"
-                         
-                          value={String(editDraft.due_date ?? "")}
-                          onChange={(e) => setEditDraft((v) => ({ ...v, due_date: e.target.value }))}
-                        />
-                      ) : (
-                        formatDate(doc.due_date)
-                      )}
-                    </td>
-                    <td data-label="Trạng thái">
-                      <span className={`status-badge ${status.tone}`}>{status.label}</span>
-                    </td>
-                    <td data-label="Công việc">
-                      <button type="button" className="button tertiary small" onClick={() => toggleTaskPanel(doc.id)}>
-                        {docTasks.length ? `${docTasks.filter((t) => t.completed_at).length}/${docTasks.length} xong` : "Chưa có"} {taskPanelOpen ? "▴" : "▾"}
-                      </button>
-                    </td>
-                    {canManage ? (
-                      <td data-label="Thao tác">
-                        {editing ? (
-                          <div className="doc-edit-actions">
-                            <VnDateInput
-                              className="input"
-                             
-                              placeholder="Ngày hoàn thành"
-                              value={String(editDraft.completed_at ?? "")}
-                              onChange={(e) => setEditDraft((v) => ({ ...v, completed_at: e.target.value }))}
-                            />
-                            <button className="button primary small" onClick={() => void saveEdit(doc)}>
-                              Lưu
-                            </button>
-                            <button className="button tertiary small" onClick={() => setEditingId(null)}>
-                              Hủy
-                            </button>
-                          </div>
-                        ) : (
-                          <div className="doc-edit-actions">
-                            <button className="button secondary small" onClick={() => startEdit(doc)}>
-                              Cập nhật
-                            </button>
-                            <button className="button tertiary small" onClick={() => void removeDocument(doc)}>
-                              Xoá
-                            </button>
-                          </div>
-                        )}
-                      </td>
-                    ) : null}
-                  </tr>
-                  {taskPanelOpen ? (
-                    <tr>
-                      <td colSpan={canManage ? 11 : 10} className="doc-task-panel-cell">
-                        <div className="doc-task-panel">
-                          {taskError ? <div className="alert error">{taskError}</div> : null}
-                          {docTasks.length ? (
-                            <ul className="doc-task-list">
-                              {docTasks.map((task) => (
-                                <li key={task.id} className={task.completed_at ? "is-done" : ""}>
-                                  <div>
-                                    <strong>{task.title}</strong>
-                                    <div className="subline">
-                                      Chủ trì: {[task.lead_department_id ? departmentName(task.lead_department_id) : "", task.lead_user_id ? profileName(task.lead_user_id) : ""].filter(Boolean).join(" - ")}
-                                      {task.collaborating_department_ids?.length || task.collaborating_user_ids.length ? ` · Phối hợp: ${[...(task.collaborating_department_ids ?? []).map(departmentName), ...task.collaborating_user_ids.map(profileName)].join(", ")}` : ""}
-                                      {task.due_date ? ` · Hạn: ${formatDate(task.due_date)}` : ""}
-                                    </div>
-                                    {task.description ? <div className="subline">{task.description}</div> : null}
-                                  </div>
-                                  {canManage ? (
-                                    <div className="doc-edit-actions">
-                                      <button type="button" className="button secondary small" onClick={() => void toggleTaskDone(task)}>
-                                        {task.completed_at ? "Mở lại" : "Hoàn thành"}
-                                      </button>
-                                      <button type="button" className="button tertiary small" onClick={() => void removeTask(task)}>Xoá</button>
-                                    </div>
-                                  ) : null}
-                                </li>
-                              ))}
-                            </ul>
-                          ) : (
-                            <p className="subline">Công văn này chưa có công việc nào được giao.</p>
-                          )}
-                          {canManage ? (
-                            <div className="doc-task-form">
-                              <input className="input" placeholder="Nội dung công việc..." value={taskForm.title} onChange={(e) => setTaskForm((f) => ({ ...f, title: e.target.value }))} />
-                              <label className="doc-task-field">
-                                <span>Khoa/phòng chủ trì *</span>
-                                <select className="input" value={taskForm.leadDepartmentId} onChange={(e) => setTaskForm((f) => ({ ...f, leadDepartmentId: e.target.value, collaboratorDepartmentIds: f.collaboratorDepartmentIds.filter((id) => id !== e.target.value) }))}>
-                                  <option value="">- Chọn khoa/phòng -</option>
-                                  {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-                                </select>
-                              </label>
-                              <fieldset className="doc-task-field doc-task-depts">
-                                <legend>Khoa/phòng phối hợp (không bắt buộc)</legend>
-                                <div className="doc-task-dept-list">
-                                  {departments.filter((d) => d.id !== taskForm.leadDepartmentId).map((d) => (
-                                    <label key={d.id} className="inline-check">
-                                      <input type="checkbox" checked={taskForm.collaboratorDepartmentIds.includes(d.id)} onChange={(e) => setTaskForm((f) => ({ ...f, collaboratorDepartmentIds: e.target.checked ? [...f.collaboratorDepartmentIds, d.id] : f.collaboratorDepartmentIds.filter((id) => id !== d.id) }))} />
-                                      <span>{d.name}</span>
-                                    </label>
-                                  ))}
-                                </div>
-                              </fieldset>
-                              <label className="doc-task-field">
-                                <span>Người phụ trách cụ thể (không bắt buộc)</span>
-                                <AssignmentTargetSelect
-                                  options={assignmentOptions}
-                                  value={taskForm.leadUserId ? assignmentTargetToken("USER", taskForm.leadUserId) : ""}
-                                  onChange={(token) => { const t = parseAssignmentTargetToken(token); setTaskForm((f) => ({ ...f, leadUserId: t?.id || "" })); }}
-                                  placeholder="Chọn người trong khoa/phòng..."
-                                />
-                              </label>
-                              <VnDateInput className="input" title="Hạn hoàn thành" value={taskForm.dueDate} onChange={(e) => setTaskForm((f) => ({ ...f, dueDate: e.target.value }))} />
-                              <textarea className="input" placeholder="Mô tả thêm (không bắt buộc)" value={taskForm.description} onChange={(e) => setTaskForm((f) => ({ ...f, description: e.target.value }))} />
-                              <button type="button" className="button primary small" disabled={taskBusy || !taskForm.title.trim() || !(taskForm.leadDepartmentId || taskForm.leadUserId)} onClick={() => void createTask(doc)}>
-                                {taskBusy ? "Đang giao..." : "Giao công việc"}
-                              </button>
-                            </div>
-                          ) : null}
+        <DataTable<Doc>
+          columns={columns}
+          rows={filteredDocuments}
+          rowKey={(d) => d.id}
+          pageSize={50}
+          exportName="cong-van-den"
+          emptyText="Chưa có công văn nào."
+          expandedRow={(doc) => {
+            if (expandedTaskDocId !== doc.id) return null;
+            const docTasks = tasks.filter((t) => t.incoming_document_id === doc.id);
+            return (
+            <div className="doc-task-panel">
+              {taskError ? <div className="alert error">{taskError}</div> : null}
+              {docTasks.length ? (
+                <ul className="doc-task-list">
+                  {docTasks.map((task) => (
+                    <li key={task.id} className={task.completed_at ? "is-done" : ""}>
+                      <div>
+                        <strong>{task.title}</strong>
+                        <div className="subline">
+                          Chủ trì: {[task.lead_department_id ? departmentName(task.lead_department_id) : "", task.lead_user_id ? profileName(task.lead_user_id) : ""].filter(Boolean).join(" - ")}
+                          {task.collaborating_department_ids?.length || task.collaborating_user_ids.length ? ` · Phối hợp: ${[...(task.collaborating_department_ids ?? []).map(departmentName), ...task.collaborating_user_ids.map(profileName)].join(", ")}` : ""}
+                          {task.due_date ? ` · Hạn: ${formatDate(task.due_date)}` : ""}
                         </div>
-                      </td>
-                    </tr>
-                  ) : null}
-                  </Fragment>
-                );
-              })}
-              {!filteredDocuments.length ? (
-                <tr>
-                  <td colSpan={canManage ? 11 : 10} className="empty-state compact">
-                    Chưa có công văn nào.
-                  </td>
-                </tr>
+                        {task.description ? <div className="subline">{task.description}</div> : null}
+                      </div>
+                      {canManage ? (
+                        <div className="doc-edit-actions">
+                          <button type="button" className="button secondary small" onClick={() => void toggleTaskDone(task)}>
+                            {task.completed_at ? "Mở lại" : "Hoàn thành"}
+                          </button>
+                          <button type="button" className="button tertiary small" onClick={() => void removeTask(task)}>Xoá</button>
+                        </div>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="subline">Công văn này chưa có công việc nào được giao.</p>
+              )}
+              {canManage ? (
+                <div className="doc-task-form">
+                  <input className="input" placeholder="Nội dung công việc..." value={taskForm.title} onChange={(e) => setTaskForm((f) => ({ ...f, title: e.target.value }))} />
+                  <label className="doc-task-field">
+                    <span>Khoa/phòng chủ trì *</span>
+                    <select className="input" value={taskForm.leadDepartmentId} onChange={(e) => setTaskForm((f) => ({ ...f, leadDepartmentId: e.target.value, collaboratorDepartmentIds: f.collaboratorDepartmentIds.filter((id) => id !== e.target.value) }))}>
+                      <option value="">- Chọn khoa/phòng -</option>
+                      {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                    </select>
+                  </label>
+                  <fieldset className="doc-task-field doc-task-depts">
+                    <legend>Khoa/phòng phối hợp (không bắt buộc)</legend>
+                    <div className="doc-task-dept-list">
+                      {departments.filter((d) => d.id !== taskForm.leadDepartmentId).map((d) => (
+                        <label key={d.id} className="inline-check">
+                          <input type="checkbox" checked={taskForm.collaboratorDepartmentIds.includes(d.id)} onChange={(e) => setTaskForm((f) => ({ ...f, collaboratorDepartmentIds: e.target.checked ? [...f.collaboratorDepartmentIds, d.id] : f.collaboratorDepartmentIds.filter((id) => id !== d.id) }))} />
+                          <span>{d.name}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                  <label className="doc-task-field">
+                    <span>Người phụ trách cụ thể (không bắt buộc)</span>
+                    <AssignmentTargetSelect
+                      options={assignmentOptions}
+                      value={taskForm.leadUserId ? assignmentTargetToken("USER", taskForm.leadUserId) : ""}
+                      onChange={(token) => { const t = parseAssignmentTargetToken(token); setTaskForm((f) => ({ ...f, leadUserId: t?.id || "" })); }}
+                      placeholder="Chọn người trong khoa/phòng..."
+                    />
+                  </label>
+                  <VnDateInput className="input" title="Hạn hoàn thành" value={taskForm.dueDate} onChange={(e) => setTaskForm((f) => ({ ...f, dueDate: e.target.value }))} />
+                  <textarea className="input" placeholder="Mô tả thêm (không bắt buộc)" value={taskForm.description} onChange={(e) => setTaskForm((f) => ({ ...f, description: e.target.value }))} />
+                  <button type="button" className="button primary small" disabled={taskBusy || !taskForm.title.trim() || !(taskForm.leadDepartmentId || taskForm.leadUserId)} onClick={() => void createTask(doc)}>
+                    {taskBusy ? "Đang giao..." : "Giao công việc"}
+                  </button>
+                </div>
               ) : null}
-            </tbody>
-          </table>
-        </div>
+            </div>
+            );
+          }}
+        />
       </section>
       <style jsx>{`
         .incoming-doc-overview {
@@ -652,15 +577,6 @@ export function IncomingDocumentsClient({
            hình thường, .table-wrap vẫn có overflow-x:auto làm lưới an toàn
            cho màn hẹp hơn (không phải lúc nào cũng cuộn như trước).
         */
-        .table-wrap th:nth-child(4),
-        .table-wrap td:nth-child(4) {
-          min-width: 220px;
-        }
-        .table-wrap th:nth-child(6),
-        .table-wrap td:nth-child(6) {
-          width: 56px;
-          text-align: center;
-        }
         .doc-form {
           display: grid;
           gap: 8px;

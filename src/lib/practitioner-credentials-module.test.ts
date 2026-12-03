@@ -208,7 +208,7 @@ describe("practitioner-credentials-client.tsx - đúng quy ước UI chung của
       "Văn bằng chuyên môn", "Văn bằng chuyên khoa", "Chứng chỉ", "Kỹ thuật đề xuất",
       "Ngày ĐK HN", "Tình trạng hành nghề", "Ghi chú",
     ]) {
-      expect(client).toContain(`<th>${header}</th>`);
+      expect(client).toContain(`label: "${header}"`);
     }
   });
 });

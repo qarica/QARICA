@@ -5,6 +5,7 @@ import { htmlToRows } from "@/lib/xlsx-rows";
 import Link from "next/link";
 import { Fragment, useMemo, useState } from "react";
 import { departmentIconName } from "@/lib/department-icons";
+import { DataTable, type DataTableColumn } from "@/components/data-table";
 import { Icon } from "@/components/icon";
 import { DOCUMENT_FILE_BUCKET, DOCUMENT_FILE_MAX_SIZE, DOCUMENT_FILE_MAX_SIZE_LABEL } from "@/lib/document-publication-file-limits";
 import { EVIDENCE_ALLOWED_EXTENSIONS, evidenceFilePolicy } from "@/lib/evidence-file-policy";
@@ -658,6 +659,58 @@ export function DocumentPublicationsClient({
     void downloadXlsx("kiem-soat-tai-lieu.xlsx", htmlToRows(html), "Tài liệu");
   }
 
+  const libraryColumns: DataTableColumn<DocumentPublication>[] = [
+    { key: "code", label: "Mã văn bản", kind: "code", sortValue: (d) => d.document_code, exportValue: (d) => d.document_code || "", render: (d) => d.document_code || "-" },
+    {
+      key: "title", label: "Tên văn bản", kind: "title", sortValue: (d) => d.title, exportValue: (d) => d.title,
+      // Văn bản đã có file: bấm vào tên để mở file xem luôn; chưa có file thì chỉ hiện tên.
+      render: (d) => (d.file_name ? (
+        <button type="button" className="dp-title-link" disabled={fileBusyIds.has(d.id)} onClick={() => void viewFile(d)} title={`Mở file đính kèm: ${d.file_name}`} aria-label={`Mở file đính kèm của ${d.title}: ${d.file_name}`}>{d.title}</button>
+      ) : d.title),
+    },
+    { key: "version", label: "Phiên bản", exportValue: (d) => d.version_label, render: (d) => d.version_label },
+    { key: "type", label: "Loại", sortValue: (d) => DOCUMENT_TYPE_LABEL[d.document_type], exportValue: (d) => DOCUMENT_TYPE_LABEL[d.document_type], render: (d) => DOCUMENT_TYPE_LABEL[d.document_type] },
+    { key: "effective", label: "Ngày hiệu lực", kind: "code", sortValue: (d) => d.effective_date, exportValue: (d) => formatDate(d.effective_date), render: (d) => formatDate(d.effective_date) },
+    {
+      key: "review", label: "Ngày xem xét lại", sortValue: (d) => d.review_date, exportValue: (d) => formatDate(d.review_date),
+      render: (d) => { const status = reviewStatus(d.review_date); return <>{formatDate(d.review_date)}{status ? <span className={`status-badge ${status.tone}`}> {status.label}</span> : null}</>; },
+    },
+    {
+      // Việc tự xác nhận đã đọc / theo dõi đào tạo nằm ở /procedure-trainings và /tu-doc-hieu; ở đây chỉ còn liên kết trỏ sang.
+      key: "dissem", label: "Phổ biến",
+      render: (d) => (d.dissemination_type === "TRAINING_REQUIRED" ? (
+        <Link href="/procedure-trainings" className="dp-dissemination-link">Cần đào tạo - xem tiến độ →</Link>
+      ) : d.dissemination_type === "SELF_READ" ? (
+        <Link href="/tu-doc-hieu" className="dp-dissemination-link">Tự đọc hiểu - xem tiến độ →</Link>
+      ) : "-"),
+    },
+    {
+      // Cột đính kèm chỉ hiện icon: có file thì tô màu brand, bấm để xem; tên file xem qua title/aria-label.
+      key: "file", label: "Tệp đính kèm",
+      render: (d) => (d.file_name ? (
+        <div className="dp-file-cell">
+          <button type="button" className="doc-file-icon has-file" disabled={fileBusyIds.has(d.id)} onClick={() => void viewFile(d)} title={d.file_name} aria-label={`Xem file đính kèm: ${d.file_name}`}><Icon name="paperclip" size={16} /></button>
+        </div>
+      ) : canManage ? (
+        <label className="doc-file-icon dp-file-input" title="Đính kèm file" aria-label="Đính kèm file">
+          <Icon name="paperclip" size={16} />
+          <input type="file" disabled={fileBusyIds.has(d.id)} onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void uploadFile(d, file); }} />
+        </label>
+      ) : (
+        <span className="doc-file-icon" aria-label="Không có tệp đính kèm" title="Không có tệp đính kèm"><Icon name="paperclip" size={16} /></span>
+      )),
+    },
+    {
+      key: "actions", label: "Thao tác",
+      render: (d) => (
+        <div className="dp-row-actions">
+          {canManage && editingId !== d.id ? <button type="button" className="button tertiary small" onClick={() => startEdit(d)}>Sửa</button> : null}
+          <button type="button" className="button tertiary small" disabled={historyBusy === d.id} onClick={() => void toggleHistory(d)}>{historyBusy === d.id ? "..." : `Lịch sử ${historyOpenId === d.id ? "▾" : "▸"}`}</button>
+        </div>
+      ),
+    },
+  ];
+
   return (
     <div className="document-publications-overview mobile-module-redesign">
       <div className="mobile-workflow-kpis dp-kpis">
@@ -967,231 +1020,112 @@ export function DocumentPublicationsClient({
                 <span className="dp-folder-count">{matchingDocs.length} văn bản {isOpen ? "▾" : "▸"}</span>
               </button>
               {isOpen ? (
-                <div className="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Mã văn bản</th>
-                        <th>Tên văn bản</th>
-                        <th>Phiên bản</th>
-                        <th>Loại</th>
-                        <th>Ngày hiệu lực</th>
-                        <th>Ngày xem xét lại</th>
-                        <th>Phổ biến</th>
-                        <th>Tệp đính kèm</th>
-                        <th>Thao tác</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {matchingDocs.map((d) => {
-                        const status = reviewStatus(d.review_date);
-                        return (
-                          <Fragment key={d.id}>
-                            <tr>
-                              <td>{d.document_code || "-"}</td>
-                              <td>
-                                {/* Yêu cầu thực tế: văn bản đã có file thì tên đổi màu và bấm vào tên
-                                   để mở file xem luôn; chưa có file thì giữ nguyên như cũ. */}
-                                {d.file_name ? (
-                                  <button
-                                    type="button"
-                                    className="dp-title-link"
-                                    disabled={fileBusyIds.has(d.id)}
-                                    onClick={() => void viewFile(d)}
-                                    title={`Mở file đính kèm: ${d.file_name}`}
-                                    aria-label={`Mở file đính kèm của ${d.title}: ${d.file_name}`}
-                                  >
-                                    {d.title}
-                                  </button>
-                                ) : (
-                                  d.title
-                                )}
-                              </td>
-                              <td>{d.version_label}</td>
-                              <td>{DOCUMENT_TYPE_LABEL[d.document_type]}</td>
-                              <td>{formatDate(d.effective_date)}</td>
-                              <td>
-                                {formatDate(d.review_date)}
-                                {status ? <span className={`status-badge ${status.tone}`}> {status.label}</span> : null}
-                              </td>
-                              <td>
-                                {/* Báo cáo thực tế: "Phần theo dõi quy trình đào tạo chưa thấy kết nối
-                                    với kiểm soát tài liệu... nên làm menu theo dõi gồm cả 2 nội dung
-                                    [Tự đọc hiểu + Cần đào tạo] để control chứ ko đưa phần xác nhận vào
-                                    thư viện văn bản" - toàn bộ việc tự xác nhận đã đọc & theo dõi "Tự
-                                    đọc hiểu" (đếm đã xác nhận, danh sách chưa xác nhận, nút tự xác nhận)
-                                    đã dời sang trang /procedure-trainings (tab "Tự đọc hiểu"), cùng 1 nơi
-                                    với "Cần đào tạo" thay vì tách rời 2 nơi. Thư viện văn bản chỉ còn 1
-                                    liên kết trỏ sang, giống hệt cách TRAINING_REQUIRED đã làm từ trước. */}
-                                {d.dissemination_type === "TRAINING_REQUIRED" ? (
-                                  <Link href="/procedure-trainings" className="dp-dissemination-link">
-                                    Cần đào tạo - xem tiến độ →
-                                  </Link>
-                                ) : d.dissemination_type === "SELF_READ" ? (
-                                  <Link href="/tu-doc-hieu" className="dp-dissemination-link">
-                                    Tự đọc hiểu - xem tiến độ →
-                                  </Link>
-                                ) : (
-                                  "-"
-                                )}
-                              </td>
-                              <td>
-                                {/* Báo cáo thực tế: "Xem làm tương tự như đính kèm công văn" - trước đây
-                                   hiện cả tên file đầy đủ + nút "Xoá file" riêng, chiếm nhiều chỗ ngang
-                                   trong bảng. Đổi sang cùng khuôn mẫu icon-only đã dùng ở incoming-
-                                   documents-client.tsx (.doc-file-icon): có file thì icon tô màu brand,
-                                   bấm để xem; tên file vẫn xem được qua title/aria-label. */}
-                                {d.file_name ? (
-                                  <div className="dp-file-cell">
-                                    <button
-                                      type="button"
-                                      className="doc-file-icon has-file"
-                                      disabled={fileBusyIds.has(d.id)}
-                                      onClick={() => void viewFile(d)}
-                                      title={d.file_name}
-                                      aria-label={`Xem file đính kèm: ${d.file_name}`}
-                                    >
-                                      <Icon name="paperclip" size={16} />
-                                    </button>
-                                  </div>
-                                ) : canManage ? (
-                                  <label className="doc-file-icon dp-file-input" title="Đính kèm file" aria-label="Đính kèm file">
-                                    <Icon name="paperclip" size={16} />
-                                    <input
-                                      type="file"
-                                      disabled={fileBusyIds.has(d.id)}
-                                      onChange={(e) => {
-                                        const file = e.target.files?.[0];
-                                        e.target.value = "";
-                                        if (file) void uploadFile(d, file);
-                                      }}
-                                    />
-                                  </label>
-                                ) : (
-                                  <span className="doc-file-icon" aria-label="Không có tệp đính kèm" title="Không có tệp đính kèm">
-                                    <Icon name="paperclip" size={16} />
-                                  </span>
-                                )}
-                              </td>
-                              <td>
-                                <div className="dp-row-actions">
-                                  {canManage && editingId !== d.id ? (
-                                    <button type="button" className="button tertiary small" onClick={() => startEdit(d)}>
-                                      Sửa
-                                    </button>
-                                  ) : null}
-                                  <button type="button" className="button tertiary small" disabled={historyBusy === d.id} onClick={() => void toggleHistory(d)}>
-                                    {historyBusy === d.id ? "..." : `Lịch sử ${historyOpenId === d.id ? "▾" : "▸"}`}
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                            {historyOpenId === d.id ? (
-                              <tr key={`${d.id}-history`}>
-                                <td colSpan={9}>
-                                  <div className="dp-version-history">
-                                    {historyError ? <div className="alert error">{historyError}</div> : null}
-                                    {(versionHistory[d.id] || []).length ? (
-                                      <table className="dp-version-history-table">
-                                        <thead>
-                                          <tr>
-                                            <th>Phiên bản</th>
-                                            <th>Mã văn bản</th>
-                                            <th>Ngày hiệu lực</th>
-                                            <th>Người phát hành</th>
-                                            <th>Thời điểm</th>
-                                            <th>Tệp</th>
-                                          </tr>
-                                        </thead>
-                                        <tbody>
-                                          {(versionHistory[d.id] || []).map((v) => (
-                                            <tr key={v.id}>
-                                              <td>{v.version_label}</td>
-                                              <td>{v.document_code || "-"}</td>
-                                              <td>{formatDate(v.effective_date)}</td>
-                                              <td>{staffNameById.get(v.created_by) || "-"}</td>
-                                              <td>{new Date(v.created_at).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</td>
-                                              <td>
-                                                {v.has_file ? (
-                                                  <button
-                                                    type="button"
-                                                    className="doc-file-icon has-file"
-                                                    disabled={fileBusyIds.has(v.id)}
-                                                    onClick={() => void viewVersionFile(d, v)}
-                                                    title={`Mở file của phiên bản ${v.version_label}: ${v.file_name || ""}`}
-                                                    aria-label={`Mở file của phiên bản ${v.version_label}`}
-                                                  >
-                                                    <Icon name="paperclip" size={16} />
-                                                  </button>
-                                                ) : (
-                                                  "-"
-                                                )}
-                                              </td>
-                                            </tr>
-                                          ))}
-                                        </tbody>
-                                      </table>
-                                    ) : !historyError ? (
-                                      <div className="empty-state compact">Chưa có lịch sử phiên bản.</div>
-                                    ) : null}
-                                  </div>
-                                </td>
-                              </tr>
+                <DataTable<DocumentPublication>
+                  columns={libraryColumns}
+                  rows={matchingDocs}
+                  rowKey={(d) => d.id}
+                  pageSize={50}
+                  emptyText="Chưa có văn bản."
+                  expandedRow={(d) => {
+                    if (historyOpenId !== d.id && editingId !== d.id) return null;
+                    return (
+                      <>
+                        {historyOpenId === d.id ? (
+                          <div className="dp-version-history">
+                            {historyError ? <div className="alert error">{historyError}</div> : null}
+                            {(versionHistory[d.id] || []).length ? (
+                              <table className="dp-version-history-table">
+                                <thead>
+                                  <tr>
+                                    <th>Phiên bản</th>
+                                    <th>Mã văn bản</th>
+                                    <th>Ngày hiệu lực</th>
+                                    <th>Người phát hành</th>
+                                    <th>Thời điểm</th>
+                                    <th>Tệp</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {(versionHistory[d.id] || []).map((v) => (
+                                    <tr key={v.id}>
+                                      <td>{v.version_label}</td>
+                                      <td>{v.document_code || "-"}</td>
+                                      <td>{formatDate(v.effective_date)}</td>
+                                      <td>{staffNameById.get(v.created_by) || "-"}</td>
+                                      <td>{new Date(v.created_at).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</td>
+                                      <td>
+                                        {v.has_file ? (
+                                          <button
+                                            type="button"
+                                            className="doc-file-icon has-file"
+                                            disabled={fileBusyIds.has(v.id)}
+                                            onClick={() => void viewVersionFile(d, v)}
+                                            title={`Mở file của phiên bản ${v.version_label}: ${v.file_name || ""}`}
+                                            aria-label={`Mở file của phiên bản ${v.version_label}`}
+                                          >
+                                            <Icon name="paperclip" size={16} />
+                                          </button>
+                                        ) : (
+                                          "-"
+                                        )}
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            ) : !historyError ? (
+                              <div className="empty-state compact">Chưa có lịch sử phiên bản.</div>
                             ) : null}
-                            {editingId === d.id ? (
-                              <tr key={`${d.id}-edit`}>
-                                <td colSpan={9}>
-                                  <div className="dp-edit-form">
-                                    <input className="input" aria-label="Tên văn bản" placeholder="Tên văn bản..." value={editTitle} maxLength={300} onChange={(e) => setEditTitle(e.target.value)} />
-                                    <div className="dp-form-row">
-                                      <select className="input" value={editDocumentType} onChange={(e) => setEditDocumentType(e.target.value as DocumentPublicationType)}>
-                                        {DOCUMENT_TYPES.map((t) => (
-                                          <option key={t} value={t}>
-                                            {DOCUMENT_TYPE_LABEL[t]}
-                                          </option>
-                                        ))}
-                                      </select>
-                                      <select className="input" value={editDraftingDepartmentId} onChange={(e) => setEditDraftingDepartmentId(e.target.value)} disabled={!departments.length}>
-                                        {departments.map((dep) => (
-                                          <option key={dep.id} value={dep.id}>
-                                            {dep.name}
-                                          </option>
-                                        ))}
-                                      </select>
-                                    </div>
-                                    <input className="input" placeholder="Người đề nghị (tùy chọn)" value={editRequestedByName} onChange={(e) => setEditRequestedByName(e.target.value)} />
-                                    <textarea className="input" rows={2} placeholder="Lý do (tùy chọn)..." value={editReason} onChange={(e) => setEditReason(e.target.value)} />
-                                    {d.file_name ? (
-                                      <div className="dp-edit-file">
-                                        <span className="dp-edit-file-name">File đính kèm: {d.file_name}</span>
-                                        <button type="button" className="button danger small" disabled={fileBusyIds.has(d.id)} onClick={() => void removeFile(d)}>
-                                          Xoá file
-                                        </button>
-                                      </div>
-                                    ) : null}
-                                    {editError ? <div className="alert error">{editError}</div> : null}
-                                    <div className="dp-publish-actions">
-                                      <button
-                                        className="button primary small"
-                                        disabled={editBusy || !editTitle.trim() || !editDraftingDepartmentId}
-                                        onClick={() => void saveEdit(d)}
-                                      >
-                                        Lưu
-                                      </button>
-                                      <button className="button tertiary small" onClick={cancelEdit}>
-                                        Hủy
-                                      </button>
-                                    </div>
-                                  </div>
-                                </td>
-                              </tr>
+                          </div>
+                        ) : null}
+                        {editingId === d.id ? (
+                          <div className="dp-edit-form">
+                            <input className="input" aria-label="Tên văn bản" placeholder="Tên văn bản..." value={editTitle} maxLength={300} onChange={(e) => setEditTitle(e.target.value)} />
+                            <div className="dp-form-row">
+                              <select className="input" value={editDocumentType} onChange={(e) => setEditDocumentType(e.target.value as DocumentPublicationType)}>
+                                {DOCUMENT_TYPES.map((t) => (
+                                  <option key={t} value={t}>
+                                    {DOCUMENT_TYPE_LABEL[t]}
+                                  </option>
+                                ))}
+                              </select>
+                              <select className="input" value={editDraftingDepartmentId} onChange={(e) => setEditDraftingDepartmentId(e.target.value)} disabled={!departments.length}>
+                                {departments.map((dep) => (
+                                  <option key={dep.id} value={dep.id}>
+                                    {dep.name}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                            <input className="input" placeholder="Người đề nghị (tùy chọn)" value={editRequestedByName} onChange={(e) => setEditRequestedByName(e.target.value)} />
+                            <textarea className="input" rows={2} placeholder="Lý do (tùy chọn)..." value={editReason} onChange={(e) => setEditReason(e.target.value)} />
+                            {d.file_name ? (
+                              <div className="dp-edit-file">
+                                <span className="dp-edit-file-name">File đính kèm: {d.file_name}</span>
+                                <button type="button" className="button danger small" disabled={fileBusyIds.has(d.id)} onClick={() => void removeFile(d)}>
+                                  Xoá file
+                                </button>
+                              </div>
                             ) : null}
-                          </Fragment>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                            {editError ? <div className="alert error">{editError}</div> : null}
+                            <div className="dp-publish-actions">
+                              <button
+                                className="button primary small"
+                                disabled={editBusy || !editTitle.trim() || !editDraftingDepartmentId}
+                                onClick={() => void saveEdit(d)}
+                              >
+                                Lưu
+                              </button>
+                              <button className="button tertiary small" onClick={cancelEdit}>
+                                Hủy
+                              </button>
+                            </div>
+                          </div>
+                        ) : null}
+                      </>
+                    );
+                  }}
+                />
               ) : null}
             </div>
           );
@@ -1210,32 +1144,20 @@ export function DocumentPublicationsClient({
           </div>
         </div>
         {retracted.length ? (
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Mã văn bản</th>
-                  <th>Tên văn bản</th>
-                  <th>Phiên bản cuối</th>
-                  <th>Loại</th>
-                  <th>Khoa/phòng soạn thảo</th>
-                  <th>Ngày thu hồi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {retracted.map((d) => (
-                  <tr key={d.id}>
-                    <td>{d.document_code || "-"}</td>
-                    <td>{d.title}</td>
-                    <td>{d.version_label}</td>
-                    <td>{DOCUMENT_TYPE_LABEL[d.document_type]}</td>
-                    <td>{departmentName(d.drafting_department_id)}</td>
-                    <td>{d.retracted_at ? formatDate(d.retracted_at) : "-"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable<DocumentPublication>
+            columns={[
+              { key: "code", label: "Mã văn bản", kind: "code", sortValue: (d) => d.document_code, exportValue: (d) => d.document_code || "", render: (d) => d.document_code || "-" },
+              { key: "title", label: "Tên văn bản", kind: "title", sortValue: (d) => d.title, exportValue: (d) => d.title, render: (d) => d.title },
+              { key: "version", label: "Phiên bản cuối", exportValue: (d) => d.version_label, render: (d) => d.version_label },
+              { key: "type", label: "Loại", sortValue: (d) => DOCUMENT_TYPE_LABEL[d.document_type], exportValue: (d) => DOCUMENT_TYPE_LABEL[d.document_type], render: (d) => DOCUMENT_TYPE_LABEL[d.document_type] },
+              { key: "dept", label: "Khoa/phòng soạn thảo", sortValue: (d) => departmentName(d.drafting_department_id), exportValue: (d) => departmentName(d.drafting_department_id), render: (d) => departmentName(d.drafting_department_id) },
+              { key: "retracted", label: "Ngày thu hồi", kind: "code", sortValue: (d) => d.retracted_at, exportValue: (d) => (d.retracted_at ? formatDate(d.retracted_at) : ""), render: (d) => (d.retracted_at ? formatDate(d.retracted_at) : "-") },
+            ]}
+            rows={retracted}
+            rowKey={(d) => d.id}
+            pageSize={50}
+            exportName="tai-lieu-het-hieu-luc"
+          />
         ) : (
           <div className="empty-state compact">Chưa có văn bản nào bị thu hồi.</div>
         )}

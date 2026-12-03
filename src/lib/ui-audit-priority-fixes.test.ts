@@ -51,7 +51,8 @@ describe("Audit giao diện QARICA - ưu tiên #1: bảng mobile dùng !importan
   it("practitioner-credentials-client.tsx: cả 19 cột gốc đều có data-label (không ẩn cột nào - đúng chủ ý thiết kế mirror sheet Excel INPUT đã ghi trong comment gốc)", () => {
     const src = read("src/components/practitioner-credentials-client.tsx");
     const labels = ["Họ và tên", "Giới tính", "CCCD", "SĐT / Email", "Khoa", "Loại hồ sơ / Số", "Ngày cấp / Nơi cấp", "Chức danh", "Phạm vi hành nghề", "Phạm vi bổ sung/điều chỉnh", "Văn bằng chuyên môn", "Văn bằng chuyên khoa", "Chứng chỉ", "Kỹ thuật đề xuất", "Ngày ĐK HN", "Quyết định phân công", "Tình trạng hành nghề", "Hạn GPHN/CME", "Ghi chú"];
-    for (const label of labels) expect(src).toContain(`data-label="${label}"`);
+    for (const label of labels) expect(src).toContain(`label: "${label}"`); // DataTable tự gắn data-label từ label của cột
+    expect(src).toContain("<DataTable<Credential>");
   });
 
   it("RegistryModuleWorkspace (dùng chung cho /directives và /reports) KHÔNG bị sửa - đã verify bằng Playwright là đã có sẵn .registry-desktop/.registry-mobile dual-render qua module-modern.css, không phải false negative của audit fork", () => {

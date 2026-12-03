@@ -264,7 +264,7 @@ describe("Document publications: thư viện văn bản (đính kèm file + thư
   it("UI: xem/tải file không cần canManage, nhưng đính kèm mới và xoá file chỉ hiện cho canManage", () => {
     const client = read("src/components/document-publications-client.tsx");
     expect(client).toContain("async function viewFile(doc: DocumentPublication) {");
-    const fileCell = client.slice(client.indexOf("Tệp đính kèm"), client.indexOf("</tbody>", client.indexOf("Tệp đính kèm")));
+    const fileCell = client.slice(client.indexOf('key: "file", label: "Tệp đính kèm"'), client.indexOf('key: "actions"', client.indexOf('key: "file", label: "Tệp đính kèm"')));
     expect(fileCell).toContain("onClick={() => void viewFile(d)}");
     // Yêu cầu thực tế: nút xoá "quá gần dễ bấm nhầm" - không còn nằm sát icon
     // kẹp giấy ở cột Tệp đính kèm, chuyển hẳn vào form Sửa (tách khỏi Lưu/Hủy).
@@ -276,7 +276,7 @@ describe("Document publications: thư viện văn bản (đính kèm file + thư
     expect(editForm).toContain('className="dp-edit-file"');
     expect(editForm).toContain("onClick={() => void removeFile(d)}");
     expect(editForm.indexOf("onClick={() => void removeFile(d)}")).toBeLessThan(editForm.indexOf("onClick={() => void saveEdit(d)}"));
-    expect(fileCell).toContain(': canManage ? (\n                                  <label className="doc-file-icon dp-file-input"');
+    expect(fileCell).toMatch(/: canManage \? \(\s*<label className="doc-file-icon dp-file-input"/);
   });
 
   // Báo cáo thực tế: "Xem làm tương tự như đính kèm công văn" - cột Tệp đính
@@ -312,11 +312,11 @@ describe("Document publications: thư viện văn bản (đính kèm file + thư
     // RIÊNG cho đúng doc.id của chính nó), không gọi setFileBusyId trực
     // tiếp nữa - nếu còn sót 1 chỗ gọi thẳng thì lại tái phạm lỗi ghi đè.
     expect(client).not.toContain("setFileBusyId(");
-    const fileCell = client.slice(client.indexOf("Tệp đính kèm"), client.indexOf("</tbody>", client.indexOf("Tệp đính kèm")));
     // 3 chỗ trong vùng dòng bảng: tên văn bản (bấm mở file), icon kẹp giấy
     // (xem) và ô chọn file (đính kèm). Nút "Xoá file" đã chuyển vào form Sửa
     // (ngoài vùng này) và cũng khoá theo đúng id dòng - kiểm riêng bên dưới.
-    expect((fileCell.match(/fileBusyIds\.has\(d\.id\)/g) || []).length).toBe(3);
+    const libCols = client.slice(client.indexOf("const libraryColumns"), client.indexOf('key: "actions", label: "Thao tác"'));
+    expect((libCols.match(/fileBusyIds\.has\(d\.id\)/g) || []).length).toBe(3);
     const editForm = client.slice(client.lastIndexOf('className="dp-edit-form"'));
     expect(editForm).toContain('disabled={fileBusyIds.has(d.id)} onClick={() => void removeFile(d)}');
   });
@@ -326,8 +326,8 @@ describe("Document publications: thư viện văn bản (đính kèm file + thư
   it("UI: tên văn bản có file thì đổi màu và bấm để mở file; chưa có file thì giữ nguyên chữ thường", () => {
     const client = read("src/components/document-publications-client.tsx");
     expect(client).toContain('className="dp-title-link"');
-    expect(client).toContain("{d.file_name ? (\n                                  <button\n                                    type=\"button\"\n                                    className=\"dp-title-link\"");
-    expect(client).toContain("onClick={() => void viewFile(d)}\n                                    title={`Mở file đính kèm: ${d.file_name}`}");
+    expect(client).toMatch(/\(d\.file_name \? \(\s*<button type="button" className="dp-title-link"/);
+    expect(client).toContain("onClick={() => void viewFile(d)} title={`Mở file đính kèm: ${d.file_name}`}");
     expect(client).toContain(".dp-title-link {");
     expect(client).toContain("color: var(--brand);\n          font-weight: 700;");
   });
