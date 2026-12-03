@@ -1,3 +1,4 @@
+import { RecordTypeTable, DepartmentTable, RoleTable } from "@/components/admin-catalog-tables";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
@@ -28,8 +29,8 @@ export default async function CatalogsPage() {
       <KpiCard icon="eye" tone="green" label="Trạng thái" value="CHỈ XEM" caption="Xem chi tiết hoặc chỉnh sửa ở các trang chuyên biệt" />
     </section>
     {firstError ? <div className="alert error">Không tải được đầy đủ danh mục: {firstError.message}</div> : null}
-    <section className="panel"><div className="panel-title"><div><h2>Loại hồ sơ nghiệp vụ</h2><p>Dùng để định tuyến và phân loại Registry trung tâm. Đây là danh mục hệ thống gắn trực tiếp với mã nguồn/route - không chỉnh sửa qua UI.</p></div></div><div className="table-wrap"><table><thead><tr><th>Mã loại</th><th>Route</th></tr></thead><tbody>{types.map((row:any)=><tr key={row.code}><td><strong>{row.code}</strong></td><td>{row.route_template || "-"}</td></tr>)}</tbody></table></div></section>
-    <section className="panel"><div className="panel-title"><div><h2>Khoa / Phòng</h2><p>Xem nhanh tại đây; thêm/sửa/ngưng hoạt động ở trang Khoa/Phòng.</p></div><Link className="button secondary small" href="/admin/departments">Đi đến trang Khoa/Phòng →</Link></div><div className="table-wrap"><table><thead><tr><th>Mã</th><th>Tên đơn vị</th><th>Tên ngắn</th><th>Trạng thái</th></tr></thead><tbody>{departments.map((row:any)=><tr key={row.id}><td>{row.code || "-"}</td><td><strong>{row.name}</strong></td><td>{row.short_name || "-"}</td><td>{row.is_active ? "Đang hoạt động" : "Ngưng"}</td></tr>)}</tbody></table></div></section>
-    <section className="panel"><div className="panel-title"><div><h2>Vai trò</h2><p>Gán vai trò cho từng người dùng ở trang Người dùng; chưa có màn hình tạo/sửa định nghĩa vai trò (tên, mô tả) riêng.</p></div><Link className="button secondary small" href="/admin/users">Đi đến trang Người dùng →</Link></div><div className="table-wrap"><table><thead><tr><th>Mã</th><th>Tên vai trò</th><th>Trạng thái</th></tr></thead><tbody>{roles.map((row:any)=><tr key={row.id}><td>{row.code}</td><td><strong>{row.name}</strong></td><td>{row.is_active ? "Đang hoạt động" : "Ngưng"}</td></tr>)}</tbody></table></div></section>
+    <section className="panel"><div className="panel-title"><div><h2>Loại hồ sơ nghiệp vụ</h2><p>Dùng để định tuyến và phân loại Registry trung tâm. Đây là danh mục hệ thống gắn trực tiếp với mã nguồn/route - không chỉnh sửa qua UI.</p></div></div><RecordTypeTable rows={types as any} /></section>
+    <section className="panel"><div className="panel-title"><div><h2>Khoa / Phòng</h2><p>Xem nhanh tại đây; thêm/sửa/ngưng hoạt động ở trang Khoa/Phòng.</p></div><Link className="button secondary small" href="/admin/departments">Đi đến trang Khoa/Phòng →</Link></div><DepartmentTable rows={departments as any} /></section>
+    <section className="panel"><div className="panel-title"><div><h2>Vai trò</h2><p>Gán vai trò cho từng người dùng ở trang Người dùng; chưa có màn hình tạo/sửa định nghĩa vai trò (tên, mô tả) riêng.</p></div><Link className="button secondary small" href="/admin/users">Đi đến trang Người dùng →</Link></div><RoleTable rows={roles as any} /></section>
   </div>;
 }

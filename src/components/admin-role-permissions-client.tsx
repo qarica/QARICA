@@ -47,6 +47,7 @@ export function AdminRolePermissionsClient({ roles, groupedPermissions, initialG
         </div>
       </div>
       {error ? <div className="alert error" style={{ margin: "0 18px 12px" }}>{error}</div> : null}
+      <p className="role-matrix-hint">Vuốt ngang bảng để xem đủ các vai trò.</p>
       {groupedPermissions.map(([module, permissions]) => (
         <div key={module} className="table-wrap admin-role-permissions-scroll" style={{ marginBottom: 6 }}>
           <table className="role-matrix">
@@ -89,6 +90,8 @@ export function AdminRolePermissionsClient({ roles, groupedPermissions, initialG
         </div>
       ))}
       <style>{`
+        .role-matrix-hint{display:none;margin:0 18px 8px;font-size:12px;color:#64748b}
+        @media(max-width:700px){.role-matrix-hint{display:block}}
         /* Audit giao diện QARICA: mỗi module 1 bảng riêng (thiết kế đúng, giữ
            nguyên) nhưng trên mobile chỉ 2/7 vai trò thấy được theo chiều ngang,
            không có dấu hiệu còn cột để cuộn - thêm bóng mờ 2 cạnh báo còn nội
