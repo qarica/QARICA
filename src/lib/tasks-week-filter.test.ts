@@ -103,7 +103,7 @@ describe("Việc của tôi (/tasks) - lọc theo tuần để báo cáo công v
 
   it("cả bảng desktop lẫn thẻ mobile đều dùng dueOrCompletedLabel thay vì chỉ hiện dueDate thô", () => {
     expect(source).toContain('<td className={r.isOverdue?"text-danger":r.isDone?"text-success":""}>{dueOrCompletedLabel(r)}</td>');
-    expect(source).toContain('<small>{!r.isDone?<>{pBadge(r)}{" "}</>:null}{r.typeLabel} · Giao: {r.createdAt?formatDate(r.createdAt):"-"} · {dueOrCompletedLabel(r)}</small>');
+    expect(source).toContain('Giao: {r.createdAt?formatDate(r.createdAt):"-"} · {r.isDone?"":"Hạn: "}{dueOrCompletedLabel(r)}');
     expect(source).not.toContain('{r.dueDate?formatDate(r.dueDate):"Không có hạn"}');
     expect(source).not.toContain('{r.dueDate?formatDate(r.dueDate):"-"}');
   });
@@ -196,5 +196,15 @@ describe("Việc của tôi - lọc theo THÁNG (?month=YYYY-MM)", () => {
     expect(source).toContain('aria-label="Tháng sau"');
     expect(source).toContain("Bỏ lọc tháng");
     expect(source).toContain('const periodParam=weekStart?`&week=${weekStart}`:monthKey?`&month=${monthKey}`:"";');
+  });
+});
+
+describe("Việc của tôi mobile: thẻ gọn bấm Chi tiết (như Thư viện văn bản)", () => {
+  it("dùng MyWorkCard: chip ưu tiên/loại/hạn + nút Chi tiết, nút thao tác nằm trong phần xổ", () => {
+    const page = readFileSync("src/app/(app)/tasks/page.tsx", "utf8");
+    const card = readFileSync("src/components/my-work-card.tsx", "utf8");
+    expect(page).toContain("<MyWorkCard");
+    expect(card).toContain('className="mw-toggle"');
+    expect(card).toContain("{open ? <div className=\"mw-detail\">{detail}</div> : null}");
   });
 });
