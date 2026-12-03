@@ -6,6 +6,8 @@ import { Icon } from "@/components/icon";
 import { KpiCard, type KpiTone } from "@/components/kpi-card";
 import { categoriesReferencing, EMR_CATEGORIES, EMR_CATEGORY_FIELDS, EMR_CATEGORY_KPIS, EMR_STATUS_LABELS, formatBooleanValue, formatSequenceStep, formatSequenceValue, parseSequenceStep, sequenceSteps, SEQUENCE_SEPARATOR, SEQUENCE_STEP_METHOD_SEPARATOR, type EmrCategoryCode, type EmrKpiBucket } from "@/lib/emr-categories";
 
+import { GateHint } from "@/components/gate-hint";
+import { gateMissingSteps, lockReason } from "@/lib/emr-gate-hint";
 import { VnDateInput } from "@/components/vn-date-input";
 import { WorkspaceFlowBar } from "@/components/workspace-flow-bar";
 type Item = { id: string; category: string; title: string; description: string | null; status: string; department_ids:string[]; owner_department_id:string|null; due_date: string | null; priority: string; is_go_live_gate: boolean; evidence_url: string | null; verified_at: string | null; verified_by: string | null; details: Record<string, unknown>; publish_status: string; published_at: string | null; published_by: string | null; created_at: string; updated_at: string };
@@ -562,7 +564,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
                               <button
                                 type="button"
                                 className="button tertiary small"
-                                disabled={!canManage || scopeLocked}
+                                disabled={!canManage || scopeLocked} title={lockReason({ canManage, scopeLocked }) ?? undefined}
                                 onClick={() => clearAllDepartmentsForItem(item)}
                               >
                                 Bỏ chọn tất cả
@@ -571,7 +573,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
                               <button
                                 type="button"
                                 className="button tertiary small"
-                                disabled={!canManage || scopeLocked}
+                                disabled={!canManage || scopeLocked} title={lockReason({ canManage, scopeLocked }) ?? undefined}
                                 onClick={() => selectAllDepartmentsForItem(item)}
                               >
                                 Chọn tất cả khoa
@@ -587,7 +589,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
                                 <input
                                   type="checkbox"
                                   checked={checked}
-                                  disabled={!canManage || scopeLocked}
+                                  disabled={!canManage || scopeLocked} title={lockReason({ canManage, scopeLocked }) ?? undefined}
                                   aria-label={`${item.title} - ${d.short_name || d.name}`}
                                   onChange={() => toggleScopeCell(item, d.id)}
                                 />
@@ -601,7 +603,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
                               <input
                                 type="checkbox"
                                 checked={selectedRecordTypes.includes(rt)}
-                                disabled={!canManage || scopeLocked}
+                                disabled={!canManage || scopeLocked} title={lockReason({ canManage, scopeLocked }) ?? undefined}
                                 aria-label={`${item.title} - ${rt}`}
                                 onChange={() => toggleRecordTypeCell(item, rt)}
                               />
@@ -929,6 +931,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
               <label className="inline-check"><input type="checkbox" checked={form.is_go_live_gate} onChange={(e) => setForm({ ...form, is_go_live_gate: e.target.checked })} /> Điều kiện bắt buộc trước Go-live</label>
               <label>Minh chứng / liên kết xác minh<input value={form.evidence_url} onChange={(e) => setForm({ ...form, evidence_url: e.target.value, verify_completed:false })} placeholder="URL hoặc tham chiếu minh chứng" /></label>
               {editing&&form.status==="DONE"&&form.evidence_url?<label className="inline-check"><input type="checkbox" checked={form.verify_completed} onChange={(e)=>setForm({...form,verify_completed:e.target.checked})}/> Xác minh hoàn thành dựa trên minh chứng</label>:null}
+              {form.is_go_live_gate ? <GateHint title="Để Go-live gate đạt, còn cần:" steps={gateMissingSteps({ is_go_live_gate: form.is_go_live_gate, status: form.status, evidence_url: form.evidence_url, verified: !!editing && form.verify_completed })} /> : null}
             </div>
             <div className="modal-footer">
               <button type="button" className="button tertiary" onClick={closeModal} disabled={saving}>Huỷ</button>
