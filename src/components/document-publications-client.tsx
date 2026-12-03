@@ -1234,6 +1234,9 @@ export function DocumentPublicationsClient({
         .document-publications-overview .dp-doc-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px}
         .document-publications-overview .dp-doc-meta .chip{display:inline-flex;align-items:center;min-height:22px;padding:0 9px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:12px;font-weight:500;line-height:1;white-space:nowrap}
         .document-publications-overview .dp-doc-meta .code-pill{font-size:12px}
+        .document-publications-overview .dp-doc-meta .status-badge{min-height:22px;padding:0 9px;font-size:12px;font-weight:600;margin:0}
+        .document-publications-overview .dp-doc-meta .chip{font-weight:500}
+        @media (max-width:480px){.document-publications-overview .dp-doc-title{font-size:14px}.document-publications-overview .dp-doc{padding:11px 12px}.document-publications-overview .dp-doc-head{gap:8px}}
         .document-publications-overview .dp-doc-toggle{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:28px;width:auto;padding:0 12px;border:1px solid #cfe0f7;border-radius:999px;background:#fff;color:var(--brand,#1D4ED8);font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap}
         .document-publications-overview .dp-doc-toggle:hover{background:var(--brand-soft,#e8f1fb)}
         .document-publications-overview .dp-doc-detail{margin-top:12px;padding-top:12px;border-top:1px dashed #c9d6e8;display:grid;gap:12px}
