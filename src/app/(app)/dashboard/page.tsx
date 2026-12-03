@@ -6,6 +6,7 @@ import { TqmSmartCommandCenter } from "@/components/tqm-smart-command-center";
 import { TqmInterventionLoop } from "@/components/tqm-intervention-loop";
 import { TqmPriorityBoard, type PriorityItem } from "@/components/tqm-priority-board";
 import { CeoDecisionInbox } from "@/components/ceo-decision-inbox";
+import { DashboardAttentionCards } from "@/components/dashboard-attention-cards";
 import { redirect } from "next/navigation";
 import { hasPermission, requireUserContext } from "@/lib/auth";
 import { visibleNavGroups } from "@/lib/navigation";
@@ -405,6 +406,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
 
     <div className="qcc-legacy-divider"><span>Kế hoạch, giám sát &amp; cải tiến chất lượng</span></div>
+    <DashboardAttentionCards year={year} recordIds={recordIdList} departmentId={selectedDept || null} />
     <TqmSmartCommandCenter year={year} departmentId={selectedDept || null} />
     <TqmInterventionLoop openFindings={legacyFindings.length} overdueFindings={legacyOverdueFindings} capaDue={legacyCapaDue} projectPct={projectPct} />
     <section className="grid2"><article className="panel"><div className="head"><h2>Xu hướng chỉ số đạt mục tiêu 12 tháng</h2><p>Tỷ lệ MEETS_TARGET trong các kỳ VERIFIED/LOCKED đã có kết luận mục tiêu.</p></div><TqmTrend points={indicatorTrend} /></article><article className="panel"><div className="head"><h2>Giám sát theo khoa/phòng</h2><p>Đơn vị có tỷ lệ mục đạt thấp được đưa lên trước.</p></div>{deptBars.length ? <TqmHorizontalBars rows={deptBars} max={100} /> : <div className="empty-state">Chưa có dữ liệu giám sát đủ để so sánh.</div>}</article></section>
