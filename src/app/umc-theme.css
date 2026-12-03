@@ -385,3 +385,51 @@ table.role-matrix td:not(:first-child) input[type=checkbox]{margin:0}
 .workspace-app .emr-command .mx-tools{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:0 0 10px;font-size:13px}
 .workspace-app .emr-command .mx-tools label{display:inline-flex;align-items:center;gap:8px}
 .workspace-app .emr-command .mx-tools select{width:auto;min-height:34px}
+/* ===== Mobile ≤480px (đo ở 360px): không để avatar/nút ra ngoài màn hình, không cắt chữ ===== */
+@media(max-width:480px){
+.workspace-app .topbar{padding-inline:6px!important;gap:4px!important}
+.workspace-app .topbar-right{gap:3px!important;min-width:0;flex:1 1 auto;justify-content:flex-end}
+.workspace-app .topbar .icon-button,.workspace-app .topbar .header-icon,.workspace-app .topbar .notification-root,.workspace-app .topbar .profile-menu-wrap{width:34px!important;min-width:34px!important;flex:0 0 34px}
+.workspace-app .topbar .icon-button,.workspace-app .topbar .header-icon{height:34px!important;min-height:34px!important}
+.workspace-app .topbar .year-select-wrap{min-width:0;flex:0 1 66px;padding-inline:6px!important}
+.workspace-app .topbar .year-select-wrap select{min-width:0;padding-inline:2px}
+/* dòng "Quản lý theo quá trình": cho xuống dòng thay vì cắt */
+.workspace-app .tqm-principle-line>summary{flex-wrap:wrap;row-gap:2px}
+.workspace-app .tqm-principle-purpose{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;flex:1 1 100%;order:3}
+/* ma trận Eisenhower mini: hiện đủ dòng mốc */
+.workspace-app .mx-mini-next{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+/* thẻ dạng card: nội dung không tràn khung thẻ */
+.workspace-app main td>*{max-width:100%;min-width:0}
+.workspace-app .person-cell{min-width:0;max-width:100%}
+.workspace-app .person-cell>div{min-width:0}
+.workspace-app .person-cell strong,.workspace-app .person-cell span{overflow-wrap:anywhere}
+/* thanh công cụ lịch: nút tab Tháng/Tuần/Quý không bị cắt */
+.workspace-app .segmented,.workspace-app .view-switch{max-width:100%;overflow-x:auto}
+}
+@media(max-width:480px){
+.workspace-app .calendar-toolbar{flex-direction:column;align-items:stretch;gap:10px}
+.workspace-app .calendar-toolbar-left{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;min-width:0}
+.workspace-app .calendar-toolbar-left .button{flex:0 0 auto;padding-inline:10px}
+.workspace-app .calendar-toolbar-left .calendar-month-title,.workspace-app .calendar-toolbar-left .calendar-month-picker{flex:1 1 auto;min-width:0;text-align:center}
+.workspace-app .calendar-toolbar-right{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.workspace-app .calendar-view-switch{display:flex;flex:1 1 100%;min-width:0}
+.workspace-app .calendar-view-switch a{flex:1 1 0;text-align:center;padding-inline:6px}
+}
+@media(max-width:480px){
+.workspace-app .toolbar-left{flex-wrap:wrap;min-width:0;max-width:100%}
+.workspace-app .toolbar .search-box{min-width:0;max-width:100%;flex:1 1 100%}
+.workspace-app .vn-date{min-width:0;width:100%}
+.workspace-app .vn-date>input[type=text]{flex:1 1 auto;width:100%}
+}
+@media(max-width:480px){
+.workspace-app main input:not([type=checkbox]):not([type=radio]),.workspace-app main select,.workspace-app main textarea{max-width:100%;box-sizing:border-box}
+.workspace-app main .table-wrap,.workspace-app main .panel,.workspace-app main section{min-width:0;max-width:100%}
+}
+@media(max-width:480px){
+.workspace-app .hsba-result-toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;min-width:0}
+.workspace-app .hsba-result-toggle .button{width:100%;min-width:0;white-space:normal;padding-inline:8px}
+.workspace-app main td{overflow-wrap:anywhere}
+.workspace-app main td .button{white-space:normal;max-width:100%;text-align:left;height:auto;min-height:34px}
+.workspace-app main .toolbar select,.workspace-app main .toolbar-left select{width:100%}
+}
+@media(max-width:480px){.workspace-app main .toolbar select,.workspace-app main .toolbar-left select{width:100%!important;max-width:100%}}
