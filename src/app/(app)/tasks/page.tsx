@@ -97,17 +97,26 @@ export default async function TasksPage({searchParams}:{searchParams:Promise<{ta
  const weekNavBase=weekStart||thisWeekMonday;
  const weekHref=(w:string|null)=>{const params=new URLSearchParams();params.set("tab",tab);if(searchQuery)params.set("q",searchQuery);if(w)params.set("week",w);if(view!=="list")params.set("view",view);return `?${params.toString()}#all-work`};
  const isQlcl=user.roleCodes.includes("QLCL_MANAGER")||user.roleCodes.includes("HOI_DONG_QLCL");const isDepartmentHead=user.roleCodes.includes("DEPARTMENT_HEAD");
- const groupAssignmentRes=await supabase
+ // Các truy vấn độc lập chạy song song (trước đây nối đuôi nhau, mỗi lượt thêm 1 vòng chờ mạng).
+ const [groupAssignmentRes,departmentRoleRes,recurringLegacyRes,emrItemsRes,workPlanItemsRes,incomingTasksRes,legacyPersonalRes]=await Promise.all([
+  supabase
   .from("work_group_assignment_snapshots")
   .select("target_record_id,group_id,member_snapshot")
-  .eq("assignment_role","ACTION_ASSIGNEE_GROUP");
- const myGroupActionRecordIds=Array.from(new Set((groupAssignmentRes.data??[]).filter((row:any)=>Array.isArray(row.member_snapshot)&&row.member_snapshot.some((member:any)=>member?.user_id===user.id)).map((row:any)=>row.target_record_id).filter(Boolean))) as string[];
- const departmentRoleRes=user.primaryDepartmentId?await supabase.from("department_user_roles").select("role_type").eq("department_id",user.primaryDepartmentId).eq("user_id",user.id).eq("is_active",true).in("role_type",["HEAD","QUALITY_NETWORK_MEMBER"]):{data:[],error:null};
- const canOperateDepartment=!!user.primaryDepartmentId&&(departmentRoleRes.data??[]).length>0;
+  .eq("assignment_role","ACTION_ASSIGNEE_GROUP"),
+  user.primaryDepartmentId?supabase.from("department_user_roles").select("role_type").eq("department_id",user.primaryDepartmentId).eq("user_id",user.id).eq("is_active",true).in("role_type",["HEAD","QUALITY_NETWORK_MEMBER"]):{data:[],error:null},
+  supabase.from("recurring_work_runs").select("generated_action_id,recurring_work_templates!inner(automation_kind)").not("generated_action_id","is",null).eq("recurring_work_templates.automation_kind","REMINDER"),
+  hasPermission(user,"emr.view")&&user.organizationId
+  ?supabase.from("emr_rollout_items").select("id,category,title,status,due_date,priority,owner_department_id,department_ids,publish_status").eq("organization_id",user.organizationId).neq("status","DONE").not("due_date","is",null)
+  :{data:[] as any[],error:null},
+  supabase.from("work_plan_items").select("id,work_plan_id,title,due_date,eisenhower_quadrant,status,created_at,updated_at").eq("assignee_user_id",user.id).neq("status","CANCELLED"),
+  supabase.from("incoming_document_tasks").select("id,incoming_document_id,title,description,lead_user_id,collaborating_user_ids,due_date,completed_at,created_at").or(`lead_user_id.eq.${user.id},collaborating_user_ids.cs.{${user.id}}`).order("due_date",{ascending:true,nullsFirst:false}),
+  supabase.from("personal_workspace_items").select("id,title,content,category,due_at,status,completed_at,item_type,created_at").eq("owner_user_id",user.id).eq("item_type","TASK").is("deleted_at",null).limit(500)
+ ]) as any[];
+  const myGroupActionRecordIds=Array.from(new Set((groupAssignmentRes.data??[]).filter((row:any)=>Array.isArray(row.member_snapshot)&&row.member_snapshot.some((member:any)=>member?.user_id===user.id)).map((row:any)=>row.target_record_id).filter(Boolean))) as string[];
+  const canOperateDepartment=!!user.primaryDepartmentId&&(departmentRoleRes.data??[]).length>0;
  const departmentExecutionRes=canOperateDepartment?await supabase.from("action_department_executions").select("action_id,workflow_status").eq("department_id",user.primaryDepartmentId):{data:[],error:null};
  const departmentActionIds=Array.from(new Set((departmentExecutionRes.data??[]).map((x:any)=>x.action_id).filter(Boolean))) as string[];
- const recurringLegacyRes=await supabase.from("recurring_work_runs").select("generated_action_id,recurring_work_templates!inner(automation_kind)").not("generated_action_id","is",null).eq("recurring_work_templates.automation_kind","REMINDER");
- const legacyReminderActionIds=new Set((recurringLegacyRes.data??[]).map((x:any)=>x.generated_action_id).filter(Boolean));
+  const legacyReminderActionIds=new Set((recurringLegacyRes.data??[]).map((x:any)=>x.generated_action_id).filter(Boolean));
  const [directActionsRes,groupActionsRes,departmentActionsRes,personalRemindersRes]=await Promise.all([
   supabase.from("vw_actions_dashboard").select(ACTION_SELECT).eq("work_year",year).eq("assignee_user_id",user.id).order("due_date",{ascending:true,nullsFirst:false}),
   myGroupActionRecordIds.length
@@ -123,10 +132,7 @@ export default async function TasksPage({searchParams}:{searchParams:Promise<{ta
  // mở riêng menu EMR mới biết. emr_rollout_items vẫn là nguồn dữ liệu duy
  // nhất (không copy sang bảng khác); lọc theo khoa/phòng ở client, giống
  // cách route dashboard EMR đã làm, vì cột department_ids là mảng.
- const emrItemsRes=hasPermission(user,"emr.view")&&user.organizationId
-  ?await supabase.from("emr_rollout_items").select("id,category,title,status,due_date,priority,owner_department_id,department_ids,publish_status").eq("organization_id",user.organizationId).neq("status","DONE").not("due_date","is",null)
-  :{data:[] as any[],error:null};
- // Báo cáo thực tế "Tổng quan EMR chưa đồng bộ": Biểu mẫu còn Nháp (chưa
+  // Báo cáo thực tế "Tổng quan EMR chưa đồng bộ": Biểu mẫu còn Nháp (chưa
  // duyệt phát hành) chưa được coi là đang triển khai chính thức — loại khỏi
  // "Việc của tôi" (KPI + danh sách), nhất quán với Tổng quan EMR, lịch và
  // nhắc hạn.
@@ -138,15 +144,13 @@ export default async function TasksPage({searchParams}:{searchParams:Promise<{ta
  // không thấy việc đó ở "Việc của tôi" trừ khi tự vào module riêng kiểm
  // tra — dễ bỏ sót việc được giao. work_plan_items vẫn là nguồn dữ liệu
  // duy nhất (không copy sang bảng khác); chỉ lấy đầu việc có mình là người phụ trách.
- const workPlanItemsRes=await supabase.from("work_plan_items").select("id,work_plan_id,title,due_date,eisenhower_quadrant,status,created_at,updated_at").eq("assignee_user_id",user.id).neq("status","CANCELLED");
- const myWorkPlanItems=(workPlanItemsRes.data??[]) as any[];
+  const myWorkPlanItems=(workPlanItemsRes.data??[]) as any[];
  const workPlanIds=Array.from(new Set(myWorkPlanItems.map((i:any)=>i.work_plan_id)));
  const workPlansRes=workPlanIds.length?await supabase.from("work_plans").select("id,title").in("id",workPlanIds):{data:[] as any[],error:null};
  const workPlanTitleMap=new Map((workPlansRes.data??[]).map((p:any)=>[p.id,p.title]));
  // Việc giao từ module Công văn đến (incoming_document_tasks): mình là Chủ trì hoặc Phối hợp. Đọc trực tiếp từ bảng
  // của module công văn (một nguồn sự thật, không sao chép) nên hoàn thành ở công văn là Việc của tôi tự cập nhật.
- const incomingTasksRes=await supabase.from("incoming_document_tasks").select("id,incoming_document_id,title,description,lead_user_id,collaborating_user_ids,due_date,completed_at,created_at").or(`lead_user_id.eq.${user.id},collaborating_user_ids.cs.{${user.id}}`).order("due_date",{ascending:true,nullsFirst:false});
- const myIncomingTasks=(incomingTasksRes.data??[]) as any[];
+  const myIncomingTasks=(incomingTasksRes.data??[]) as any[];
  const incomingDocIds=Array.from(new Set(myIncomingTasks.map((t:any)=>t.incoming_document_id)));
  const incomingDocsRes=incomingDocIds.length?await supabase.from("incoming_documents").select("id,summary,document_no,received_no,issuing_authority,due_date").in("id",incomingDocIds):{data:[] as any[],error:null};
  const incomingDocMap=new Map(((incomingDocsRes.data??[]) as any[]).map((d:any)=>[d.id,d]));
@@ -165,7 +169,7 @@ export default async function TasksPage({searchParams}:{searchParams:Promise<{ta
  const roleDepartmentIds=Array.from(new Set([...scopeSourceRows.map(r=>r.lead_department_id),user.primaryDepartmentId].filter(Boolean)));const roleDepartmentsRes=roleDepartmentIds.length?await supabase.from("departments").select("id,name,short_name").in("id",roleDepartmentIds):{data:[],error:null};const roleDepartmentMap=new Map((roleDepartmentsRes.data??[]).map((d:any)=>[d.id,d.short_name||d.name]));
  const assignedGroupIds=Array.from(new Set([...sourceRows,...scopeSourceRows].map((r:any)=>r.assignee_group_id).filter(Boolean))) as string[];const assignedGroupsRes=assignedGroupIds.length?await supabase.from("work_groups").select("id,name,code").in("id",assignedGroupIds):{data:[],error:null};const assignedGroupMap=new Map((assignedGroupsRes.data??[]).map((g:any)=>[g.id,[g.code,g.name].filter(Boolean).join(" · ")]));
  const rows=sourceRows.filter(r=>r.workflow_status!=="CANCELLED"&&!hidden.has(r.record_id)&&!legacyReminderActionIds.has(r.action_id));const personalReminders=(personalRemindersRes.data??[]) as any[];
- const {data:legacyPersonalTasks,error:legacyPersonalError}=await supabase.from("personal_workspace_items").select("id,title,content,category,due_at,status,completed_at,item_type,created_at").eq("owner_user_id",user.id).eq("item_type","TASK").is("deleted_at",null).limit(500);const workFollowupSourceIds=Array.from(new Set([...rows.map((r:any)=>r.action_id),...myEmrItems.map((r:any)=>r.id),...((personalRemindersRes.data??[]) as any[]).map((r:any)=>r.id)].filter(Boolean))) as string[];
+ const {data:legacyPersonalTasks,error:legacyPersonalError}=legacyPersonalRes;const workFollowupSourceIds=Array.from(new Set([...rows.map((r:any)=>r.action_id),...myEmrItems.map((r:any)=>r.id),...((personalRemindersRes.data??[]) as any[]).map((r:any)=>r.id)].filter(Boolean))) as string[];
  const workFollowupsRes=workFollowupSourceIds.length
   ? await supabase.from("work_followups").select("id,source_type,source_id,state,waiting_for_label,follow_up_at,note").eq("owner_user_id",user.id).in("source_id",workFollowupSourceIds).in("state",["ACTIVE","WAITING"])
   : {data:[],error:null};

@@ -141,6 +141,20 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   // cả audit của MỌI bệnh viện khác dùng chung QARICA, không riêng bệnh
   // viện hiện tại. Đổi về supabase (client RLS đúng tổ chức) + lọc
   // recordIdList như mọi nguồn khác trên trang.
+  // Các truy vấn độc lập khởi chạy cùng lúc với nhóm bên dưới (trước đây nối đuôi nhau, mỗi vòng chờ mạng riêng).
+  const batch2P = Promise.all([
+    supabase.from("vw_program_progress").select("program_id,record_id,record_code,title,work_year,required_actions,completed_actions,progress_pct,overdue_actions").eq("work_year", year),
+    supabase.from("departments").select("id,name,short_name").eq("is_active", true).order("name"),
+    supabase.from("monitoring_rounds").select("id,record_id,scheduled_date,target_department_id,workflow_status").eq("work_year", year).neq("workflow_status", "CANCELLED"),
+  ]);
+  const batch3P = recordIdList.length ? Promise.all([
+    supabase.from("indicator_measurements").select("id,record_id,workflow_status,result_level,period_end").in("record_id",recordIdList),
+    supabase.from("improvement_projects").select("id,record_id,workflow_status,start_date,target_end_date,actual_end_date,problem_statement").in("record_id",recordIdList),
+    supabase.from("findings").select("id,record_id,workflow_status,due_date,severity").in("record_id",recordIdList),
+    supabase.from("record_links").select("source_record_id,target_record_id").eq("relation_type", "HAS_ACTION"),
+  ]) : Promise.resolve([{ data: [], error: null }, { data: [], error: null }, { data: [], error: null }, { data: [], error: null }]);
+  const domainLinksP = Promise.resolve(incidentRecordIds.size ? supabase.from("record_quality_domain_links").select("record_id,domain_id").in("record_id", Array.from(incidentRecordIds)) : { data: [], error: null });
+
   const [incidentsAllRes, capasRes, risksRes, auditsRes, indicatorsRes] = recordIdList.length ? await Promise.all([
     supabase.from("incidents").select("id,record_id,workflow_status,serious_event_flag,harm_status,reported_at").in("record_id",recordIdList),
     supabase.from("capas").select("id,record_id,workflow_status,effectiveness_due_date,priority").in("record_id",recordIdList),
@@ -185,7 +199,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const deptCoveragePct = records.length ? Math.round((records.filter((r: any) => r.owner_department_id).length / records.length) * 100) : 0;
 
 
-  const domainLinksRes = incidentRecordIds.size ? await supabase.from("record_quality_domain_links").select("record_id,domain_id").in("record_id", Array.from(incidentRecordIds)) : { data: [], error: null };
+  const domainLinksRes = await domainLinksP;
   const domainIds = Array.from(new Set(((domainLinksRes.data ?? []) as any[]).map((x: any) => String(x.domain_id || "")).filter(Boolean)));
   const domainsRes = domainIds.length ? await supabase.from("quality_domains").select("id,name,sort_order,is_active").in("id", domainIds).eq("is_active", true) : { data: [], error: null };
   const domainDistribution = incidentDomainDistribution(Array.from(incidentRecordIds) as string[], (domainLinksRes.data ?? []) as any[], (domainsRes.data ?? []) as any[]);
@@ -222,11 +236,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   // Legacy TQM operational sections (Plan/Indicator/Monitoring/Finding/Improvement) - kept
   // fully intact per "existing functionality must survive": this is a visual migration for
   // the new command-center sections above, not a rewrite of these modules' business logic.
-  const [programProgressRes, departmentsRes, monitoringRes] = await Promise.all([
-    supabase.from("vw_program_progress").select("program_id,record_id,record_code,title,work_year,required_actions,completed_actions,progress_pct,overdue_actions").eq("work_year", year),
-    supabase.from("departments").select("id,name,short_name").eq("is_active", true).order("name"),
-    supabase.from("monitoring_rounds").select("id,record_id,scheduled_date,target_department_id,workflow_status").eq("work_year", year).neq("workflow_status", "CANCELLED"),
-  ]);
+  const [programProgressRes, departmentsRes, monitoringRes] = await batch2P;
   const recordMap = new Map(records.map((r: any) => [r.id, r]));
   const activeRecordIds = new Set(recordIdList);
   const depMap = new Map(((departmentsRes.data ?? []) as any[]).map((d: any) => [d.id, d.short_name || d.name]));
@@ -237,12 +247,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const planOverdue = sumOverduePlanActions(plans);
   const planPct = planReq ? Math.round((planDone / planReq) * 100) : (plans.length ? Math.round(plans.reduce((s: any, x: any) => s + Number(x.progress_pct || 0), 0) / plans.length) : 0);
 
-  const [legacyIndicatorsRes, projectsRes, legacyFindingsRes, evidenceLinksRes] = recordIdList.length ? await Promise.all([
-    supabase.from("indicator_measurements").select("id,record_id,workflow_status,result_level,period_end").in("record_id",recordIdList),
-    supabase.from("improvement_projects").select("id,record_id,workflow_status,start_date,target_end_date,actual_end_date,problem_statement").in("record_id",recordIdList),
-    supabase.from("findings").select("id,record_id,workflow_status,due_date,severity").in("record_id",recordIdList),
-    supabase.from("record_links").select("source_record_id,target_record_id").eq("relation_type", "HAS_ACTION"),
-  ]) : [{ data: [], error: null }, { data: [], error: null }, { data: [], error: null }, { data: [], error: null }];
+  const [legacyIndicatorsRes, projectsRes, legacyFindingsRes, evidenceLinksRes] = await batch3P;
   const indicatorKpi = buildIndicatorKpi((legacyIndicatorsRes.data ?? []) as any[]);
   const legacyOutTarget = countOutOfTargetIndicators((legacyIndicatorsRes.data ?? []) as any[]); const indicatorTrend = indicatorKpi.trend;
 
