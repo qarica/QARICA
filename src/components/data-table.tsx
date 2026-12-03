@@ -148,7 +148,7 @@ export function DataTable<T>({
       {!byPages && rows.length > limit ? (
         <div className="dt-more">
           <span className="muted">Hiển thị {limit}/{rows.length} dòng</span>
-          <button type="button" className="button secondary small" onClick={() => setLimit((n) => n + pageSize * 2)}>Xem thêm</button>
+          <button type="button" className="umc-toggle" onClick={() => setLimit((n) => n + pageSize * 2)}>Xem thêm</button>
         </div>
       ) : null}
     </div>

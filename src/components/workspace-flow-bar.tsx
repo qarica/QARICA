@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/icon";
+import { AttentionTicker } from "@/components/attention-ticker";
 
 // Khuôn dùng chung (lấy từ Kho hóa chất) cho mọi cụm nghiệp vụ: các tab theo ĐÚNG LUỒNG VIỆC nằm ngay trong trang
 // + 1 thanh "Cần xử lý" dạng chip (bấm là tới đúng danh sách cần làm). Chỉ hiển thị; mỗi cụm tự tính số và quyền xem.
@@ -27,6 +28,16 @@ export function WorkspaceFlowBar({ ariaLabel, tabs, active, chips, emptyText }: 
       .cw-bar .cw-attn-item.danger:before{background:#dc2626}.cw-bar .cw-attn-item.warning:before{background:#f59e0b}.cw-bar .cw-attn-item.info:before{background:#3b82f6}
       .cw-bar .cw-attn-item:hover{background:#f1f5f9}
       .cw-bar .cw-attn-none{font-size:12px;color:var(--muted)}
+      .cw-bar .cw-attn{flex-wrap:nowrap}
+      .cw-bar .cw-attn-title{flex:0 0 auto}
+      .cw-bar .at-view{flex:1 1 auto;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 24px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 24px),transparent 100%)}
+      .cw-bar .at-track{display:flex;width:max-content;align-items:center}
+      .cw-bar .at-group{display:flex;gap:8px;padding-right:8px;flex:0 0 auto}
+      .cw-bar .at-item,.cw-bar .at-group .cw-attn-item{white-space:nowrap;flex:0 0 auto}
+      .cw-bar .at-view.is-running .at-track{animation:at-scroll linear infinite}
+      .cw-bar .at-view.is-running:hover .at-track,.cw-bar .at-view.is-running:focus-within .at-track,.cw-bar .at-view.is-running:active .at-track{animation-play-state:paused}
+      @keyframes at-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+      @media(prefers-reduced-motion:reduce){.cw-bar .at-view{overflow-x:auto;-webkit-mask-image:none;mask-image:none}.cw-bar .at-view.is-running .at-track{animation:none}}
     `}</style>
     {tabs.length > 1 ? <nav className="cw-tabs" aria-label={ariaLabel}>
       {tabs.map((t, i) => <Link key={t.key} href={t.href} className={t.key === active ? "active" : ""} aria-current={t.key === active ? "page" : undefined}>
@@ -35,7 +46,7 @@ export function WorkspaceFlowBar({ ariaLabel, tabs, active, chips, emptyText }: 
     </nav> : null}
     <div className="cw-attn">
       <span className="cw-attn-title"><Icon name="bell" size={16} /><strong>Cần xử lý</strong></span>
-      {visible.length ? <div className="cw-attn-items">{visible.map((c) => <Link key={c.text} className={`cw-attn-item ${c.tone}`} href={c.href}>{c.text}</Link>)}</div> : <span className="cw-attn-none">{emptyText}</span>}
+      {visible.length ? <AttentionTicker items={visible.map((c) => ({ text: c.text, href: c.href, tone: c.tone }))} /> : <span className="cw-attn-none">{emptyText}</span>}
     </div>
   </div>;
 }

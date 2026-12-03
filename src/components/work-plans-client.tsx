@@ -355,7 +355,7 @@ export function WorkPlansClient({ initialPlans, staffRoster, canManage }: { init
                 <div className="wp-add-item">
                   <button
                     type="button"
-                    className="button secondary small"
+                    className="umc-toggle"
                     aria-expanded={itemFormPlanId === plan.id}
                     onClick={() => (itemFormPlanId === plan.id ? resetItemForm() : (resetItemForm(), setItemFormPlanId(plan.id)))}
                   >

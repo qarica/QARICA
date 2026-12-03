@@ -1325,7 +1325,7 @@ function RosterTab({
         </div>
         {filteredAttendees.length > LIST_COLLAPSE_LIMIT ? (
           <div style={{ padding: "0 19px 19px" }}>
-            <button type="button" className="button secondary small" onClick={() => setShowAllAttendees((v) => !v)}>
+            <button type="button" className="umc-toggle" aria-expanded={showAllAttendees} onClick={() => setShowAllAttendees((v) => !v)}>
               {showAllAttendees ? "Thu gọn" : `Xem tất cả (${filteredAttendees.length})`}
             </button>
           </div>
@@ -2103,7 +2103,7 @@ function AttendanceTab({
               </tbody>
             </table>
             {scannedList.length > LIST_COLLAPSE_LIMIT ? (
-              <button type="button" className="button tertiary small" onClick={() => setShowAll((v) => !v)} style={{ marginTop: 8 }}>
+              <button type="button" className="umc-toggle" aria-expanded={showAll} onClick={() => setShowAll((v) => !v)} style={{ marginTop: 8 }}>
                 {showAll ? "Thu gọn" : `Xem tất cả (${scannedList.length})`}
               </button>
             ) : null}
@@ -2370,7 +2370,7 @@ function AnalysisTab({ rounds, attendees, results, responses, questions, passThr
           </div>
           {leaderboard.length > LIST_COLLAPSE_LIMIT ? (
             <div style={{ padding: "0 19px 19px" }}>
-              <button type="button" className="button secondary small" onClick={() => setShowAllLeaderboard((v) => !v)}>
+              <button type="button" className="umc-toggle" aria-expanded={showAllLeaderboard} onClick={() => setShowAllLeaderboard((v) => !v)}>
                 {showAllLeaderboard ? "Thu gọn" : `Xem tất cả (${leaderboard.length})`}
               </button>
             </div>
@@ -2404,7 +2404,7 @@ function AnalysisTab({ rounds, attendees, results, responses, questions, passThr
           </div>
           {maxScoreAchievers.length > LIST_COLLAPSE_LIMIT ? (
             <div style={{ padding: "0 19px 19px" }}>
-              <button type="button" className="button secondary small" onClick={() => setShowAllHonor((v) => !v)}>
+              <button type="button" className="umc-toggle" aria-expanded={showAllHonor} onClick={() => setShowAllHonor((v) => !v)}>
                 {showAllHonor ? "Thu gọn" : `Xem tất cả (${maxScoreAchievers.length})`}
               </button>
             </div>

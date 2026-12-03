@@ -92,7 +92,7 @@ export function LabCatalog({ supplyKind, items, canManage, search, seed, onOpen,
       {rows.length > limit ? (
         <div className="ls-load-more" style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 12, padding: "12px 0" }}>
           <span className="muted">Hiển thị {limit}/{rows.length} vật tư</span>
-          <button type="button" className="button secondary small" onClick={() => setLimit((n) => n + 100)}>Xem thêm</button>
+          <button type="button" className="umc-toggle" onClick={() => setLimit((n) => n + 100)}>Xem thêm</button>
         </div>
       ) : null}
 
