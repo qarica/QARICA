@@ -624,7 +624,7 @@ export function IncomingDocumentsClient({
         .incoming-doc-overview .doc-edit-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
         .incoming-doc-overview .doc-file-icon{display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;padding:0;color:#b7c0c6}
         .incoming-doc-overview .doc-file-icon.has-file{color:var(--brand,#1D4ED8);cursor:pointer}
-        .incoming-doc-overview .doc-export-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;font-size:13px}
+        .incoming-doc-overview .doc-export-bar{padding:0 4px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;font-size:13px}
         .incoming-doc-overview .doc-list{display:grid}
         .incoming-doc-overview .doc-item{border-top:1px dashed #cfd9e6;padding:10px 4px}
         .incoming-doc-overview .doc-item:first-child{border-top:0}
