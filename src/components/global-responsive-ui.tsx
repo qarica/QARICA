@@ -98,7 +98,17 @@ function formatIsoTexts(root: ParentNode) {
     if (t.data.length < 8) continue;
     const m = ISO_DATE.exec(t.data);
     if (m) { t.data = `${m[3]}/${m[2]}/${m[1]}`; t.parentElement?.closest("td")?.classList.add("umc-nowrap"); continue; }
-    if (VN_DATE.test(t.data) || DATE_RANGE.test(t.data) || CODE_TEXT.test(t.data)) { t.parentElement?.closest("td")?.classList.add("umc-nowrap"); continue; }
+    if (CODE_TEXT.test(t.data)) {
+      // Cột mã nhỏ gọn; ô liền sau (thường là tiêu đề) được ưu tiên bề rộng.
+      const codeCell = t.parentElement?.closest("td");
+      if (codeCell) {
+        codeCell.classList.add("umc-nowrap", "umc-code");
+        const next = codeCell.nextElementSibling;
+        if (next && (next.textContent || "").trim().length > 14) next.classList.add("umc-title");
+      }
+      continue;
+    }
+    if (VN_DATE.test(t.data) || DATE_RANGE.test(t.data)) { t.parentElement?.closest("td")?.classList.add("umc-nowrap"); continue; }
     const m2 = ISO_DATETIME.exec(t.data);
     if (m2) {
       const out = m2[4] ? viDateTime(t.data.trim()) : `${m2[1].split("-").reverse().join("/")} ${m2[2]}:${m2[3]}`;

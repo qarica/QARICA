@@ -372,3 +372,8 @@ table.role-matrix td:not(:first-child) input[type=checkbox]{margin:0}
 /* Pill kết quả/trạng thái trong bảng không bị bóp thành cột hẹp */
 .workspace-app td .pill,.workspace-app td .chip,.workspace-app td .status-badge{white-space:nowrap}
 .workspace-app .av2-result-badge{white-space:nowrap;display:inline-block}
+/* Cột mã (đợt/khoá/kế hoạch...) nhỏ gọn; cột tiêu đề liền sau được ưu tiên rộng */
+.workspace-app td.umc-code,.workspace-app td.umc-code *{font-size:12px!important;font-weight:500!important;letter-spacing:0}
+.workspace-app td.umc-code .record-code-pill{padding:3px 8px!important}
+.workspace-app table.umc-fit td.umc-title,.workspace-app table td.umc-title{min-width:240px!important}
+@media(max-width:900px){.workspace-app table td.umc-title{min-width:0!important}}
