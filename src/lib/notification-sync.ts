@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { EMR_CATEGORIES } from "@/lib/emr-categories";
+import { emrGatePendingSummary, mondayKey } from "@/lib/emr-gate-pending";
 import { routeForRecord } from "@/lib/record-route";
 import { queueAndDeliverZalo } from "@/lib/notification-delivery";
 
@@ -209,6 +210,36 @@ export async function syncEmrRemindersForUser(admin: AdminClient, userId: string
   if (insertError) return { error: insertError.message };
   await pushHighPriorityToZalo(admin, userId, inserted);
   return { created: inserted?.length || 0, candidates: payload.length };
+}
+
+// --- EMR: Go-live gate đã "Hoàn thành" nhưng chưa PASS (thiếu minh chứng / chờ xác minh) ---------------------
+// Gate chỉ PASS khi status=DONE + có evidence_url + đã verified_at (CLAUDE.md nguyên tắc 3). Hạng mục gate đã DONE nhưng
+// chưa đủ minh chứng/xác minh không có hạn nên không rơi vào nhắc hạn; nếu không ai nhắc thì gate kẹt mãi. Nhắc 1 lần/tuần
+// cho người có emr.manage. CHỈ nhắc - không tự xác minh, không nới điều kiện gate.
+export async function syncEmrGatePendingForUser(admin: AdminClient, userId: string) {
+  if (!(await userHasPermission(admin, userId, "emr.manage"))) return { created: 0, candidates: 0 };
+  const { data: profile } = await admin.from("profiles").select("organization_id").eq("user_id", userId).maybeSingle();
+  if (!profile?.organization_id) return { created: 0, candidates: 0 };
+  const { data, error } = await admin.from("emr_rollout_items").select("category,status,is_go_live_gate,evidence_url,verified_at,publish_status").eq("organization_id", profile.organization_id).eq("is_go_live_gate", true).eq("status", "DONE");
+  if (error) return { error: error.message };
+  const sum = emrGatePendingSummary((data ?? []) as any[]);
+  if (!sum.total) return { created: 0, candidates: 0 };
+  const parts = [sum.missingEvidence ? `${sum.missingEvidence} chưa có minh chứng` : "", sum.awaitingVerify ? `${sum.awaitingVerify} chờ xác minh` : ""].filter(Boolean).join(", ");
+  const payload = [{
+    recipient_user_id: userId,
+    notification_type: "EMR_GATE_PENDING",
+    priority: "HIGH",
+    title: "Go-live gate đã hoàn thành nhưng chưa PASS",
+    message: `${sum.total} hạng mục Go-live gate ở trạng thái Hoàn thành chưa đủ điều kiện PASS (${parts}). Bổ sung minh chứng và xác minh để gate được tính.`,
+    target_record_id: null,
+    target_route: "/emr",
+    notification_event_key: `emr_gate_pending:${userId}:week:${mondayKey(hcmToday())}`,
+    is_read: false,
+  }];
+  const { data: inserted, error: insertError } = await admin.from("notifications").upsert(payload, { onConflict: "recipient_user_id,notification_event_key", ignoreDuplicates: true }).select("id,priority");
+  if (insertError) return { error: insertError.message };
+  await pushHighPriorityToZalo(admin, userId, inserted);
+  return { created: inserted?.length || 0, candidates: 1 };
 }
 
 // --- Monitoring (5S) recheck + awaiting-confirmation reminders ---------------
