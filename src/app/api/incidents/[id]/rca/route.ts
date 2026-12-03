@@ -118,7 +118,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const rootCauses = rootRes.data ?? [];
   const deepAnalysisUsed = fiveWhys.length > 0;
   // Five Whys is optional by default, but a sự cố SEVERE/DEATH cannot be
-  // declared "RCA hoàn chỉnh" without it — a severe/fatal event always
+  // declared "RCA hoàn chỉnh" without it - a severe/fatal event always
   // requires deep root-cause analysis, not just whatever the investigator
   // happened to start.
   const isSeriousEvent = !!incident.serious_event_flag || ["SEVERE", "DEATH"].includes(String(incident.harm_status));

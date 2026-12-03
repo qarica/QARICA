@@ -33,7 +33,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   if (command === "START" || command === "APPROVE") {
     // Kiểm soát "4 mắt": người đề xuất CAPA (records.created_by) không được
-    // tự phê duyệt chính CAPA mình đã tạo — tách bạch lập/duyệt.
+    // tự phê duyệt chính CAPA mình đã tạo - tách bạch lập/duyệt.
     if (command === "APPROVE" && visible.created_by && visible.created_by === auth.user.id) {
       return NextResponse.json({ error: "Người phê duyệt phải khác người đã tạo/đề xuất CAPA này." }, { status: 403 });
     }

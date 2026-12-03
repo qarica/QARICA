@@ -7,7 +7,7 @@
 // thang điểm Braden (là thang điểm đã được chuẩn hoá, công bố rộng rãi, có thể
 // tra cứu công khai). Với các thang điểm khác (ví dụ thang điểm nguy cơ hít sặc
 // riêng của từng bệnh viện), khoa lâm sàng/chuyên gia cần tự định nghĩa qua
-// `RiskScaleDefinition` — không tự suy diễn hoặc bịa điểm số cho một công cụ lâm
+// `RiskScaleDefinition` - không tự suy diễn hoặc bịa điểm số cho một công cụ lâm
 // sàng khi chưa được xác nhận, vì sẽ gây rủi ro an toàn người bệnh nếu dùng sai.
 
 export type RiskFactorOption = {
@@ -34,7 +34,7 @@ export type RiskBand = {
 export type RiskScaleDefinition = {
   id: string;
   name: string;
-  /** Nguồn/căn cứ của thang điểm — bắt buộc ghi rõ để tránh dùng nhầm thang điểm chưa xác nhận */
+  /** Nguồn/căn cứ của thang điểm - bắt buộc ghi rõ để tránh dùng nhầm thang điểm chưa xác nhận */
   sourceNote: string;
   factors: RiskFactor[];
   bands: RiskBand[];
@@ -52,7 +52,7 @@ export type RiskScoreResult = {
 /**
  * Tính điểm nguy cơ theo `scale`, với `answers` là map factorCode -> giá trị
  * điểm đã chọn (option.value). Trả về null cho totalScore nếu chưa trả lời đủ
- * tất cả các yếu tố — KHÔNG suy diễn điểm còn thiếu, tránh đưa ra kết luận sai.
+ * tất cả các yếu tố - KHÔNG suy diễn điểm còn thiếu, tránh đưa ra kết luận sai.
  */
 export function scoreRiskScale(scale: RiskScaleDefinition, answers: Record<string, number | null | undefined>): RiskScoreResult {
   const minPossibleScore = scale.factors.reduce((sum, f) => sum + Math.min(...f.options.map((o) => o.value)), 0);
@@ -73,73 +73,73 @@ export function scoreRiskScale(scale: RiskScaleDefinition, answers: Record<strin
   return { totalScore, minPossibleScore, maxPossibleScore, complete, missingFactorCodes, band };
 }
 
-// Thang điểm Braden — đánh giá nguy cơ tổn thương da do áp lực (pressure injury),
+// Thang điểm Braden - đánh giá nguy cơ tổn thương da do áp lực (pressure injury),
 // 6 yếu tố, tổng điểm 6-23, điểm càng THẤP nguy cơ càng CAO. Đây là thang điểm
 // lâm sàng đã chuẩn hoá và được công bố công khai (Braden & Bergstrom, 1987),
-// dùng phổ biến tại nhiều bệnh viện — bao gồm mô hình đã thấy tại BV ĐHYD TPHCM
+// dùng phổ biến tại nhiều bệnh viện - bao gồm mô hình đã thấy tại BV ĐHYD TPHCM
 // (ứng dụng trên bệnh án điện tử điều dưỡng).
 export const BRADEN_SCALE: RiskScaleDefinition = {
   id: "BRADEN",
-  name: "Thang điểm Braden — Nguy cơ tổn thương da do áp lực",
+  name: "Thang điểm Braden - Nguy cơ tổn thương da do áp lực",
   sourceNote: "Braden & Bergstrom (1987); thang điểm chuẩn hoá, sử dụng phổ biến trong đánh giá điều dưỡng.",
   factors: [
     {
       code: "SENSORY_PERCEPTION",
       label: "Cảm nhận giác quan",
       options: [
-        { value: 1, label: "1 — Hoàn toàn hạn chế" },
-        { value: 2, label: "2 — Rất hạn chế" },
-        { value: 3, label: "3 — Hạn chế nhẹ" },
-        { value: 4, label: "4 — Không hạn chế" },
+        { value: 1, label: "1 - Hoàn toàn hạn chế" },
+        { value: 2, label: "2 - Rất hạn chế" },
+        { value: 3, label: "3 - Hạn chế nhẹ" },
+        { value: 4, label: "4 - Không hạn chế" },
       ],
     },
     {
       code: "MOISTURE",
       label: "Độ ẩm da",
       options: [
-        { value: 1, label: "1 — Luôn ẩm ướt" },
-        { value: 2, label: "2 — Rất ẩm ướt" },
-        { value: 3, label: "3 — Thỉnh thoảng ẩm ướt" },
-        { value: 4, label: "4 — Hiếm khi ẩm ướt" },
+        { value: 1, label: "1 - Luôn ẩm ướt" },
+        { value: 2, label: "2 - Rất ẩm ướt" },
+        { value: 3, label: "3 - Thỉnh thoảng ẩm ướt" },
+        { value: 4, label: "4 - Hiếm khi ẩm ướt" },
       ],
     },
     {
       code: "ACTIVITY",
       label: "Hoạt động",
       options: [
-        { value: 1, label: "1 — Nằm tại giường" },
-        { value: 2, label: "2 — Ngồi tại ghế" },
-        { value: 3, label: "3 — Đi lại thỉnh thoảng" },
-        { value: 4, label: "4 — Đi lại thường xuyên" },
+        { value: 1, label: "1 - Nằm tại giường" },
+        { value: 2, label: "2 - Ngồi tại ghế" },
+        { value: 3, label: "3 - Đi lại thỉnh thoảng" },
+        { value: 4, label: "4 - Đi lại thường xuyên" },
       ],
     },
     {
       code: "MOBILITY",
       label: "Khả năng vận động",
       options: [
-        { value: 1, label: "1 — Hoàn toàn bất động" },
-        { value: 2, label: "2 — Rất hạn chế" },
-        { value: 3, label: "3 — Hạn chế nhẹ" },
-        { value: 4, label: "4 — Không hạn chế" },
+        { value: 1, label: "1 - Hoàn toàn bất động" },
+        { value: 2, label: "2 - Rất hạn chế" },
+        { value: 3, label: "3 - Hạn chế nhẹ" },
+        { value: 4, label: "4 - Không hạn chế" },
       ],
     },
     {
       code: "NUTRITION",
       label: "Dinh dưỡng",
       options: [
-        { value: 1, label: "1 — Rất kém" },
-        { value: 2, label: "2 — Có thể không đầy đủ" },
-        { value: 3, label: "3 — Đầy đủ" },
-        { value: 4, label: "4 — Rất tốt" },
+        { value: 1, label: "1 - Rất kém" },
+        { value: 2, label: "2 - Có thể không đầy đủ" },
+        { value: 3, label: "3 - Đầy đủ" },
+        { value: 4, label: "4 - Rất tốt" },
       ],
     },
     {
       code: "FRICTION_SHEAR",
       label: "Ma sát và lực kéo trượt",
       options: [
-        { value: 1, label: "1 — Có vấn đề" },
-        { value: 2, label: "2 — Có khả năng có vấn đề" },
-        { value: 3, label: "3 — Không có vấn đề rõ rệt" },
+        { value: 1, label: "1 - Có vấn đề" },
+        { value: 2, label: "2 - Có khả năng có vấn đề" },
+        { value: 3, label: "3 - Không có vấn đề rõ rệt" },
       ],
     },
   ],

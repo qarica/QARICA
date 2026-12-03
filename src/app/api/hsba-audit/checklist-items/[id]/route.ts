@@ -93,7 +93,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
   if (countError) return NextResponse.json({ error: countError.message }, { status: 400 });
   if (count) {
     return NextResponse.json(
-      { error: `Tiêu chí này đã dùng trong ${count} lượt kiểm tra — ngừng sử dụng thay vì xoá.` },
+      { error: `Tiêu chí này đã dùng trong ${count} lượt kiểm tra - ngừng sử dụng thay vì xoá.` },
       { status: 400 },
     );
   }

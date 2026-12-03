@@ -9,7 +9,7 @@ import { LabDateInput } from "./lab-supplies-date-input";
 import { LabGuide, STOCKTAKE_GUIDE } from "./lab-supplies-guide";
 import { callApi, num, type Closing, type Item, type Lot } from "./lab-supplies-types";
 
-// KIỂM KÊ & CHỐT KỲ — việc làm định kỳ, nên gom 2 bước liền nhau trên một màn hình: (1) đếm thực tế → chênh lệch tự sinh
+// KIỂM KÊ & CHỐT KỲ - việc làm định kỳ, nên gom 2 bước liền nhau trên một màn hình: (1) đếm thực tế → chênh lệch tự sinh
 // phiếu điều chỉnh; (2) chốt kỳ (khóa không cho ghi lùi ngày). Đúng thứ tự thực tế: kiểm kê xong mới chốt.
 export function LabStocktake({ lots, itemById, today, lastClosing, canManage, onDone, onError }: { lots: Lot[]; itemById: Map<string, Item>; today: string; lastClosing: Closing; canManage: boolean; onDone: (text: string) => void; onError: (text: string) => void }) {
   const [counts, setCounts] = useState<Record<string, string>>({});
@@ -100,7 +100,7 @@ export function LabStocktake({ lots, itemById, today, lastClosing, canManage, on
                     <td>{fmtDate(lot.expiry_date)}</td>
                     <td className="ls-num">{formatQuantity(lot.balance)} {item.unit}</td>
                     <td className="ls-num"><input className="ls-count-input" inputMode="decimal" value={raw} disabled={!canManage} aria-label={`Số đếm lô ${lot.lot_number} ${item.code}`} onChange={(e) => setCounts({ ...counts, [lot.lot_id]: e.target.value })} /></td>
-                    <td className="ls-num">{diff === null ? "—" : <strong style={{ color: diff === 0 ? undefined : diff < 0 ? "#b91c1c" : "#b45309" }}>{diff > 0 ? "+" : ""}{formatQuantity(diff)}</strong>}{diff !== null && isLargeStocktakeDiff(num(lot.balance), counted as number) ? <span className="ls-diff-large" title={`Chênh lệch trên ${STOCKTAKE_LARGE_DIFF_PCT}% so với tồn sổ`}>Lệch lớn</span> : null}</td>
+                    <td className="ls-num">{diff === null ? "-" : <strong style={{ color: diff === 0 ? undefined : diff < 0 ? "#b91c1c" : "#b45309" }}>{diff > 0 ? "+" : ""}{formatQuantity(diff)}</strong>}{diff !== null && isLargeStocktakeDiff(num(lot.balance), counted as number) ? <span className="ls-diff-large" title={`Chênh lệch trên ${STOCKTAKE_LARGE_DIFF_PCT}% so với tồn sổ`}>Lệch lớn</span> : null}</td>
                   </tr>
                 );
               })}

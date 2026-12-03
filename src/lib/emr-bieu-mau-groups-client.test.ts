@@ -5,11 +5,11 @@ import { describe, expect, it } from "vitest";
 // gáy bao gồm thêm mới, cập nhật hoặc xóa, ngừng sử dụng. Nhưng em chưa
 // tạo, mình đâu mà đâu thể sửa hoặc lưu cái tên gáy ngay trực tiếp trong
 // cái cây master được em. Cái cây đó chỉ dành di chuyển lên xuống các biểu
-// mẫu thôi." — a dedicated "Quản lý nhóm gáy" screen, separate from the
+// mẫu thôi." - a dedicated "Quản lý nhóm gáy" screen, separate from the
 // master tree page (which only assigns a form to a group and moves it
-// up/down within that group — see emr-bieu-mau-tree-move-order.test.ts and
+// up/down within that group - see emr-bieu-mau-tree-move-order.test.ts and
 // emr-bieu-mau-binding-order.test.ts for what it no longer does).
-describe("EMR Biểu mẫu — Quản lý nhóm gáy (dedicated add/update/delete/deactivate screen)", () => {
+describe("EMR Biểu mẫu - Quản lý nhóm gáy (dedicated add/update/delete/deactivate screen)", () => {
   const page = readFileSync("src/app/(app)/emr/bieu-mau/nhom-gay/page.tsx", "utf8");
   const client = readFileSync("src/components/emr-bieu-mau-groups-client.tsx", "utf8");
   const migration = readFileSync("supabase/migrations/20261010_emr_binding_groups_is_active_v1.sql", "utf8");

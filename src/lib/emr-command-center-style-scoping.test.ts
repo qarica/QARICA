@@ -7,15 +7,15 @@ import { describe, expect, it } from "vitest";
 // across multiple separate screenshots, well beyond the previously-fixed
 // Kpi/Compliance icon-color case. Root cause: this file used <style jsx>,
 // which only scopes CSS to elements written directly in the JSX of the
-// component owning the tag — PanelHead/Kpi/Compliance are separate
+// component owning the tag - PanelHead/Kpi/Compliance are separate
 // functions, so none of their card/typography rules ever matched. Fixed by
 // dropping styled-jsx for this file entirely and switching to a plain
 // <style> tag with every selector explicitly prefixed by `.emr-command `,
 // matching the manual-scoping convention every other page in this codebase
-// already uses (e.g. analytics/page.tsx's `.tqm-analytics` prefix) — this
+// already uses (e.g. analytics/page.tsx's `.tqm-analytics` prefix) - this
 // removes the whole bug class instead of patching one more discovered
 // instance of it.
-describe("EMR Command Center — dropped styled-jsx for plain, explicitly-scoped CSS", () => {
+describe("EMR Command Center - dropped styled-jsx for plain, explicitly-scoped CSS", () => {
   const command = readFileSync("src/components/emr-command-center.tsx", "utf8");
 
   it("no longer uses <style jsx> anywhere in this file", () => {
@@ -43,7 +43,7 @@ describe("EMR Command Center — dropped styled-jsx for plain, explicitly-scoped
     }
   });
 
-  it("also prefixes this component's own directly-written markup (ready-card, action-list) for consistency — not just the previously-known child-component cases", () => {
+  it("also prefixes this component's own directly-written markup (ready-card, action-list) for consistency - not just the previously-known child-component cases", () => {
     expect(command).toContain(".emr-command .ready-card{");
     expect(command).toContain(".emr-command .ready-icon{");
     expect(command).toContain(".emr-command .action-list{");

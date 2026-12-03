@@ -39,7 +39,7 @@ body{font-feature-settings:"kern" 1,"liga" 1}
 
 /* ===== Product shell ===== */
 .workspace-app{
-  /* --bg/--surface/--text/--muted/--line/background removed (2026-11-13) —
+  /* --bg/--surface/--text/--muted/--line/background removed (2026-11-13) -
      globals.css is the sole source of truth for these; --qarica-* tokens
      stay (different namespace, still used elsewhere in this file).
      --brand/--brand-dark/--brand-soft now live only in globals.css. */

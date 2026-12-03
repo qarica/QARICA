@@ -1,4 +1,4 @@
-// So khớp văn bản tiếng Việt kiểu "lexical" (dựa trên từ/cụm từ trùng nhau) —
+// So khớp văn bản tiếng Việt kiểu "lexical" (dựa trên từ/cụm từ trùng nhau) -
 // KHÔNG PHẢI semantic/AI embedding. Dùng để gợi ý "có thể trùng/giống" cho con
 // người tự xem lại, không dùng để tự động gộp/từ chối hồ sơ.
 //
@@ -41,7 +41,7 @@ function jaccard(a: Set<string>, b: Set<string>): number {
 
 /**
  * Điểm tương đồng 0..1 giữa 2 đoạn văn bản. Trộn Jaccard trên unigram (70%) và
- * trên bigram liền kề (30%) — bigram giúp câu diễn đạt gần giống nhau (đảo từ
+ * trên bigram liền kề (30%) - bigram giúp câu diễn đạt gần giống nhau (đảo từ
  * ít) vẫn được nhận ra hơn so với chỉ đếm từ đơn lẻ.
  */
 export function textSimilarity(a: string, b: string): number {

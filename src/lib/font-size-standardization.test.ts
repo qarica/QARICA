@@ -7,7 +7,7 @@ const read = (p: string) => readFileSync(p, "utf8");
 // định 9/10/11/12/13/14px (headings/brand >=15px giữ nguyên, ngoài phạm vi).
 // Quy tắc làm tròn: tới rung gần nhất, đúng giữa thì làm tròn LÊN. Vùng in ấn
 // (@media print, .print-*, trang .../print/page.tsx, monitoring-print-compact.css)
-// không đụng tới — layout in ấn được canh riêng cho khổ giấy.
+// không đụng tới - layout in ấn được canh riêng cho khổ giấy.
 describe("Chuẩn hoá font-size lẻ về thang cố định (ngoài vùng in ấn)", () => {
   it("globals.css: các giá trị .5 đã làm tròn (10.5->11, 9.5->10)", () => {
     const source = read("src/app/globals.css");
@@ -45,7 +45,7 @@ describe("Chuẩn hoá font-size lẻ về thang cố định (ngoài vùng in �
     expect(source).not.toContain("13.5px");
   });
 
-  it("monitoring/[id]/page.tsx: các giá trị lẻ (7px/7.5px/8px/8.5px) bên trong @media print vẫn giữ nguyên — vùng in ấn ngoài phạm vi", () => {
+  it("monitoring/[id]/page.tsx: các giá trị lẻ (7px/7.5px/8px/8.5px) bên trong @media print vẫn giữ nguyên - vùng in ấn ngoài phạm vi", () => {
     const source = read("src/app/(app)/monitoring/[id]/page.tsx");
     expect(source).toContain(".monitoring-status-panel .subline{font-size:8.5px!important}");
     expect(source).toContain(".monitoring-round-page .kpi-tile-caption{font-size:7.5px!important;line-height:1.15!important}");

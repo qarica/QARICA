@@ -17,7 +17,7 @@ export default async function PhysicianLicensePage({ searchParams }: { searchPar
 
   // A view-only account (physician_license.view, granted broadly to every
   // role that already had tasks.view when this module shipped) should only
-  // see its own khoa/phòng's registrations — not every physician in the
+  // see its own khoa/phòng's registrations - not every physician in the
   // hospital. Only physician_license.manage (Tổ Hành chính, who must track
   // compliance across the whole hospital) keeps the full organization list.
   let registrationsQuery = supabase
@@ -42,7 +42,7 @@ export default async function PhysicianLicensePage({ searchParams }: { searchPar
     <div className="page-stack physician-license-page">
       <PageHeader
         title="Theo dõi hành nghề bác sĩ"
-        description="Theo dõi hạn đăng ký hành nghề trên cổng SYT/BHYT cho từng bác sĩ — tránh xuất toán BHYT do sai/thiếu chứng chỉ hành nghề."
+        description="Theo dõi hạn đăng ký hành nghề trên cổng SYT/BHYT cho từng bác sĩ - tránh xuất toán BHYT do sai/thiếu chứng chỉ hành nghề."
         icon="list-checks"
       />
       <NavGroupBar group="physician-license" active="/physician-license" ariaLabel="Luồng việc Quản lý hành nghề" emptyText="Không có hồ sơ hành nghề nào cần xử lý gấp." />

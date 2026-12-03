@@ -8,16 +8,16 @@ type Cat={slug:string;code:string;label:string;description:string;icon:string;to
 type Item={id:string;category:string;title:string;description:string|null;status:string;priority?:string;due_date?:string|null;updated_at:string};
 type DomainCell={code:string;slug:string;label:string;total:number;done:number;blocked:number;completion:number|null};
 type Dept={id:string;name:string;department_type:string|null;total:number;done:number;open:number;overdue:number;blockers:number;gates:number;gatesPassed:number;completion:number|null;domains:DomainCell[]};
-// "Khoa đã Go-live" chỉ tính Khoa (lâm sàng/cận lâm sàng) — Phòng (quản lý/hỗ
+// "Khoa đã Go-live" chỉ tính Khoa (lâm sàng/cận lâm sàng) - Phòng (quản lý/hỗ
 // trợ, vd Ban Giám đốc, Phòng Kế hoạch...) không vận hành EMR lâm sàng nên
 // không tính vào mẫu số/tử số KPI này. Loại trừ đúng 2 loại đã biết
-// (MANAGEMENT/SUPPORT) thay vì chỉ nhận đúng CLINICAL/PARACLINICAL — khoa chưa
+// (MANAGEMENT/SUPPORT) thay vì chỉ nhận đúng CLINICAL/PARACLINICAL - khoa chưa
 // kịp phân loại (department_type null) vẫn được tính là Khoa thay vì bị loại
-// nhầm khỏi mẫu số. Chuẩn hoá trim+uppercase trước khi so khớp — giá trị gán
+// nhầm khỏi mẫu số. Chuẩn hoá trim+uppercase trước khi so khớp - giá trị gán
 // qua Admin > Khoa/Phòng luôn đúng y nguyên "MANAGEMENT"/"SUPPORT", nhưng dữ
 // liệu khai báo trước khi field này tồn tại (import/migration cũ) có thể
 // lệch hoa-thường hoặc dính khoảng trắng, khiến so khớp chuỗi tuyệt đối bỏ
-// sót — ví dụ thực tế: Ban Giám đốc vẫn bị đếm vào KPI dù đã gán đúng loại.
+// sót - ví dụ thực tế: Ban Giám đốc vẫn bị đếm vào KPI dù đã gán đúng loại.
 const NON_CLINICAL_DEPARTMENT_TYPES=new Set(["MANAGEMENT","SUPPORT"]);
 function isClinicalDepartment(d:Dept){return !NON_CLINICAL_DEPARTMENT_TYPES.has((d.department_type||"").trim().toUpperCase());}
 type Escalation=Item & {reasons:string[];score:number};
@@ -72,15 +72,15 @@ export function EmrCommandCenter(){
     {data.filter?.active ? <button type="button" className="button tertiary small" onClick={()=>{setFrom("");setTo("");load("","");}}>Xóa lọc</button> : null}
    </form>
   </div>
-  {data.filter?.active ? <div className="emr-filter-note"><Icon name="info" size={14}/> Đang lọc theo hạng mục có hạn xử lý (due date) trong khoảng {data.filter.from||"…"} — {data.filter.to||"…"}.</div> : null}
+  {data.filter?.active ? <div className="emr-filter-note"><Icon name="info" size={14}/> Đang lọc theo hạng mục có hạn xử lý (due date) trong khoảng {data.filter.from||"…"} - {data.filter.to||"…"}.</div> : null}
   <div className="emr-kpis">
-   <Kpi icon="gauge" label="Mức độ triển khai EMR" value={data.completion===null?"—":`${data.completion}%`} note={`${done}/${data.total} hạng mục hoàn tất`} tone="blue"/>
+   <Kpi icon="gauge" label="Mức độ triển khai EMR" value={data.completion===null?"-":`${data.completion}%`} note={`${done}/${data.total} hạng mục hoàn tất`} tone="blue"/>
    <Kpi icon="building-2" label="Khoa đã Go-live" value={`${liveDepartments}/${totalDepartmentsWithData}`} note="Đã hoàn tất 100% hạng mục" tone="green"/>
    <Kpi icon="workflow" label="Đang thực hiện" value={String(active)} note="Hạng mục đang triển khai" tone="orange"/>
-   <Kpi icon="key-round" label="Tỷ lệ ký số" value={signatureCategory?.completion===null?"—":`${signatureCategory?.completion??0}%`} note="Hạng mục Chữ ký số hoàn tất" tone="purple"/>
+   <Kpi icon="key-round" label="Tỷ lệ ký số" value={signatureCategory?.completion===null?"-":`${signatureCategory?.completion??0}%`} note="Hạng mục Chữ ký số hoàn tất" tone="purple"/>
    <Kpi icon="calendar-days" label="Quá hạn" value={String(data.overdue)} note={`${data.stale} việc >7 ngày chưa cập nhật`} tone="cyan"/>
    <Kpi icon="circle-alert" label="Vấn đề cần xử lý" value={String(blocked+data.criticalOpen)} note={`${blocked} blocker · ${data.criticalOpen} critical`} tone="red"/>
-   <Kpi icon="list-checks" label="Đầu việc dự án" value={data.milestones.total?`${data.milestones.done}/${data.milestones.total}`:"—"} note={data.milestones.total?"Đầu việc khai báo ở Timeline đã hoàn tất":"Chưa khai báo đầu việc nào"} tone="blue"/>
+   <Kpi icon="list-checks" label="Đầu việc dự án" value={data.milestones.total?`${data.milestones.done}/${data.milestones.total}`:"-"} note={data.milestones.total?"Đầu việc khai báo ở Timeline đã hoàn tất":"Chưa khai báo đầu việc nào"} tone="blue"/>
   </div>
 
   <div className="hero-grid">
@@ -89,12 +89,12 @@ export function EmrCommandCenter(){
   </div>
 
   <div className="mid-grid">
-   <section className="emr-panel"><PanelHead title="Tình trạng sẵn sàng các cấu phần EMR" sub="Tổng hợp trực tiếp từ các module nguồn"/><div className="readiness-grid">{data.categories.map((c)=><Link href={`/emr/${c.slug}`} className="ready-card" key={c.code}><div className={`ready-icon ${readinessTone(c)}`}><Icon name={c.icon} size={18}/></div><div className="ready-main"><span>{c.label}</span><strong>{c.completion===null?"—":`${c.completion}%`}</strong><div className="emr-progress"><i style={{width:`${c.completion??0}%`}}/></div></div><em className={c.blocked?"warn":c.completion===100?"ok":"work"}>{c.total===0?"Chưa có dữ liệu":c.blocked?`${c.blocked} blocker`:c.completion===100?"Ổn định":"Đang triển khai"}</em></Link>)}</div></section>
+   <section className="emr-panel"><PanelHead title="Tình trạng sẵn sàng các cấu phần EMR" sub="Tổng hợp trực tiếp từ các module nguồn"/><div className="readiness-grid">{data.categories.map((c)=><Link href={`/emr/${c.slug}`} className="ready-card" key={c.code}><div className={`ready-icon ${readinessTone(c)}`}><Icon name={c.icon} size={18}/></div><div className="ready-main"><span>{c.label}</span><strong>{c.completion===null?"-":`${c.completion}%`}</strong><div className="emr-progress"><i style={{width:`${c.completion??0}%`}}/></div></div><em className={c.blocked?"warn":c.completion===100?"ok":"work"}>{c.total===0?"Chưa có dữ liệu":c.blocked?`${c.blocked} blocker`:c.completion===100?"Ổn định":"Đang triển khai"}</em></Link>)}</div></section>
    <section className="emr-panel"><PanelHead title="Chỉ số tuân thủ & dữ liệu điều hành" sub="Độ phủ metadata phục vụ kiểm soát"/><div className="emr-compliance"><Compliance icon="building-2" label="Có đơn vị phụ trách" value={data.controlCoverage.owner}/><Compliance icon="building-2" label="Có khoa/phòng" value={data.controlCoverage.department}/><Compliance icon="calendar-days" label="Có deadline" value={data.controlCoverage.deadline}/><Compliance icon="badge-check" label="Gate DONE đã xác minh" value={data.controlCoverage.gateEvidence}/></div></section>
   </div>
 
   <div className="bottom-grid">
-   <section className="emr-panel emr-matrix-panel"><PanelHead title="Tình trạng triển khai EMR theo khoa/phòng" sub="Ma trận tiến độ, cấu phần và Go-live gate"/>{clinicalDepartments.length?<div className="table-wrap"><table><thead><tr><th>#</th><th>Khoa/Phòng</th><th>Tiến độ</th>{data.categories.slice(0,6).map(c=><th key={c.code}>{c.label}</th>)}<th>Gate</th><th>Vấn đề</th></tr></thead><tbody>{clinicalDepartments.map((d,idx)=><tr key={d.id}><td>{idx+1}</td><td><strong>{d.name}</strong></td><td><b>{d.completion===null?"—":`${d.completion}%`}</b></td>{d.domains.slice(0,6).map(c=><td key={c.code}><span className={`status-dot ${c.blocked?"bad":c.completion===100?"good":c.total?"mid":"none"}`}/></td>)}<td><span className={d.gates&&d.gatesPassed===d.gates?"pill good":"pill mid"}>{d.gatesPassed}/{d.gates}</span></td><td className={d.blockers||d.overdue?"danger":""}>{d.blockers+d.overdue}</td></tr>)}</tbody></table></div>:<div className="zero-table"><Icon name="building-2" size={28}/><b>Chưa có dữ liệu khoa/phòng</b><span>Khi hạng mục được gán khoa/phòng, ma trận sẽ tự động hiển thị tại đây.</span></div>}</section>
+   <section className="emr-panel emr-matrix-panel"><PanelHead title="Tình trạng triển khai EMR theo khoa/phòng" sub="Ma trận tiến độ, cấu phần và Go-live gate"/>{clinicalDepartments.length?<div className="table-wrap"><table><thead><tr><th>STT</th><th>Khoa/Phòng</th><th>Tiến độ</th>{data.categories.slice(0,6).map(c=><th key={c.code}>{c.label}</th>)}<th>Gate</th><th>Vấn đề</th></tr></thead><tbody>{clinicalDepartments.map((d,idx)=><tr key={d.id}><td>{idx+1}</td><td><strong>{d.name}</strong></td><td><b>{d.completion===null?"-":`${d.completion}%`}</b></td>{d.domains.slice(0,6).map(c=><td key={c.code}><span className="mx-cell" title={c.total?`${c.label}: ${c.completion??0}% (${c.total} hạng mục${c.blocked?`, ${c.blocked} blocker`:""})`:`${c.label}: chưa có hạng mục`}><i className={`status-dot ${c.blocked?"bad":c.completion===100?"good":c.total?"mid":"none"}`}/>{c.total?`${c.completion??0}%`:"-"}</span></td>)}<td><span className={d.gates&&d.gatesPassed===d.gates?"pill good":"pill mid"}>{d.gatesPassed}/{d.gates}</span></td><td className={d.blockers||d.overdue?"danger":""}>{d.blockers+d.overdue}</td></tr>)}</tbody></table></div>:<div className="zero-table"><Icon name="building-2" size={28}/><b>Chưa có dữ liệu khoa/phòng</b><span>Khi hạng mục được gán khoa/phòng, ma trận sẽ tự động hiển thị tại đây.</span></div>}</section>
    <section className="emr-panel emr-action"><PanelHead title="Cảnh báo & công việc cần xử lý" sub="Ưu tiên theo blocker, critical, quá hạn và Go-live gate"/><div className="action-list">{data.escalation.length?data.escalation.slice(0,6).map((x)=>{const c=data.categories.find(y=>y.code===x.category);const rv=reasonVisual(x.reasons);return <Link href={`/emr/${c?.slug||""}`} key={x.id}><span className={`action-icon ${rv.tone}`}><Icon name={rv.icon} size={17}/></span><div><strong>{x.title}</strong><small>{c?.label} · {reasonLabel(x.reasons)}</small></div><b>{x.score}</b><Icon name="chevron-right" size={15}/></Link>}):<div className="zero-action"><span className="action-icon ok"><Icon name="badge-check" size={18}/></span><div><strong>Không có cảnh báo đang mở</strong><small>Dữ liệu nguồn hiện chưa có backlog/blocker cần escalation.</small></div></div>}</div></section>
   </div>
   <div className="principle"><Icon name="info" size={16}/><span><b>Nguyên tắc kiểm soát:</b> Tiến độ công việc không đồng nghĩa Go-live readiness. Gate chỉ PASS khi DONE + có bằng chứng + đã xác minh.</span></div>
@@ -112,7 +112,7 @@ function PanelHead({title,sub}:{title:string;sub:string}){return <div className=
 function Legend({c,l,v}:{c:string;l:string;v:number}){return <div className="legend-row" style={{display:"grid",gridTemplateColumns:"9px 1fr auto",alignItems:"center",gap:7,fontSize:10}}><i style={{background:c,width:8,height:8,borderRadius:"50%",display:"block"}}/><span>{l}</span><b style={{fontSize:12,color:"var(--text)"}}>{v}</b></div>}
 // This component used to style itself with styled-jsx's scoped style tag,
 // but that scoping only covers elements written directly in the JSX of the
-// component that owns the tag — Kpi/Compliance/PanelHead are separate functions, so every
+// component that owns the tag - Kpi/Compliance/PanelHead are separate functions, so every
 // rule targeting their output (card chrome, icon badges, typography) silently
 // never matched, and it isn't limited to those three: the same tag was also
 // suspected of not reliably applying to this component's OWN directly-written
@@ -120,7 +120,7 @@ function Legend({c,l,v}:{c:string;l:string;v:number}){return <div className="leg
 // to a plain <style> tag with every selector explicitly prefixed by
 // `.emr-command ` instead (the same manual-scoping convention every other
 // page in this codebase already uses, e.g. analytics/page.tsx's
-// `.tqm-analytics` prefix) — removing the bug class entirely rather than
+// `.tqm-analytics` prefix) - removing the bug class entirely rather than
 // patching it element-by-element as new instances were found. Icon tone
 // colors stay inline (KPI_TONE_COLORS/KPI_ICON_BASE_STYLE below) since that
 // code already worked and there's no reason to churn it.
@@ -133,5 +133,5 @@ const KPI_TONE_COLORS: Record<string,{bg:string;color:string}> = {
   red:{bg:"#fee2e2",color:"#dc2626"},
 };
 const KPI_ICON_BASE_STYLE:CSSProperties={width:40,height:40,borderRadius:12,display:"flex",alignItems:"center",justifyContent:"center",flex:"0 0 40px"};
-function Compliance({icon,label,value}:{icon:string;label:string;value:number|null}){return <div className="emr-compliance-row"><span className="emr-compliance-icon" style={{...KPI_ICON_BASE_STYLE,width:28,height:28,borderRadius:7,background:"#eaf8f2",color:"#17a675"}}><Icon name={icon} size={15}/></span><div><label style={{display:"block"}}>{label}</label><div className="emr-bar"><i style={{width:`${value??0}%`}}/></div></div><b>{value===null?"—":`${value}%`}</b></div>}
+function Compliance({icon,label,value}:{icon:string;label:string;value:number|null}){return <div className="emr-compliance-row"><span className="emr-compliance-icon" style={{...KPI_ICON_BASE_STYLE,width:28,height:28,borderRadius:7,background:"#eaf8f2",color:"#17a675"}}><Icon name={icon} size={15}/></span><div><label style={{display:"block"}}>{label}</label><div className="emr-bar"><i style={{width:`${value??0}%`}}/></div></div><b>{value===null?"-":`${value}%`}</b></div>}
 function Kpi({icon,label,value,note,tone}:{icon:string;label:string;value:string;note:string;tone:string}){const c=KPI_TONE_COLORS[tone]||KPI_TONE_COLORS.blue;return <div className={`emr-kpi ${tone}`}><div className="emr-kpi-top"><span className="emr-kpi-icon" style={{...KPI_ICON_BASE_STYLE,background:c.bg,color:c.color}}><Icon name={icon} size={18}/></span><div><label style={{display:"block"}}>{label}</label><strong style={{display:"block"}}>{value}</strong></div></div><small style={{display:"block"}}>{note}</small></div>}

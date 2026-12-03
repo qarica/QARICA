@@ -1,6 +1,6 @@
 // Splash hiển thị trong lúc route/layout gốc đang tải (Next.js Suspense fallback tự
 // động bọc children của app/layout.tsx). Đây KHÔNG phải màn hình splash gốc của hệ
-// điều hành khi mở PWA đã cài đặt — màn hình đó do Android/Chrome tự dựng từ
+// điều hành khi mở PWA đã cài đặt - màn hình đó do Android/Chrome tự dựng từ
 // icon + tên + background_color trong manifest (xem src/app/manifest.ts), không thể
 // nhúng wordmark/tagline/wave vào đó bằng web tech thuần. Component này phủ trải
 // nghiệm splash đầy đủ cho các lượt tải trong trình duyệt/PWA sau khi JS đã chạy.

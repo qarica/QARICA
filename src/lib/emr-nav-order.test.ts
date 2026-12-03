@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest";
 // Tài liệu hướng dẫn was added afterwards, first appended at the end, then
 // explicitly moved to right after Đào tạo per a follow-up request ("menu tào
 // liệu hướng dẫn sau menu đào tạo").
-describe("EMR — category order matches the requested menu layout", () => {
+describe("EMR - category order matches the requested menu layout", () => {
   it("lists categories in the exact requested order, with Tài liệu hướng dẫn right after Đào tạo", () => {
     expect(EMR_CATEGORIES.map((c) => c.code)).toEqual([
       "QUY_TRINH",

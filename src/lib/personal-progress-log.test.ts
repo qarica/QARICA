@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseProgressLog } from "./personal-progress-log";
 
-describe("parseProgressLog — nhật ký tiến độ việc cá nhân", () => {
+describe("parseProgressLog - nhật ký tiến độ việc cá nhân", () => {
   const note = "[14:15 27/11/2026 · Tiến độ 90%]\n23/11: Đã áp cổng\n23/11: Đã gửi email\n\n[14:16 27/11/2026 · Tiến độ 90%]\n27/11: Đã làm xong công văn";
   it("tách đúng từng lần cập nhật (định dạng giờ đứng trước ngày), MỚI NHẤT Ở TRÊN", () => {
     const { entries } = parseProgressLog(note);
@@ -18,8 +18,8 @@ describe("parseProgressLog — nhật ký tiến độ việc cá nhân", () => 
     expect(entries.map((e) => e.percent)).toEqual([60, 40]);
   });
   it("tách dòng ghi chú chuyển/giao việc ở đầu ô, không lẫn vào nội dung tiến độ", () => {
-    const r = parseProgressLog("[Chuyển từ Nguyễn A ngày 27/11/2026 — đi công tác]\n[14:15 27/11/2026 · Tiến độ 30%]\nLàm rồi");
-    expect(r.notices).toEqual(["Chuyển từ Nguyễn A ngày 27/11/2026 — đi công tác"]);
+    const r = parseProgressLog("[Chuyển từ Nguyễn A ngày 27/11/2026 - đi công tác]\n[14:15 27/11/2026 · Tiến độ 30%]\nLàm rồi");
+    expect(r.notices).toEqual(["Chuyển từ Nguyễn A ngày 27/11/2026 - đi công tác"]);
     expect(r.entries).toHaveLength(1);
     expect(r.entries[0].body).toBe("Làm rồi");
   });

@@ -40,7 +40,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 }
 
 // Deleting a top-level "đầu việc lớn" cascades to its "đầu việc con" (FK
-// on delete cascade) — a deliberate choice: a child never outlives the
+// on delete cascade) - a deliberate choice: a child never outlives the
 // parent it was declared under.
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiPermission("emr.manage");

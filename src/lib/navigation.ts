@@ -15,15 +15,15 @@ type NavGroupDef = { id: string; label: string; icon: string; children: ChildDef
 // Navigation V3: main sidebar presentation only. Groups children under four
 // accordion sections; underlying routes/permissions/workspace semantics are
 // unchanged. EMR and Admin keep their own internal navigation (EMR command
-// center readiness grid, Admin workspace-strip) — those screens are reached
+// center readiness grid, Admin workspace-strip) - those screens are reached
 // through their single sidebar entry, not duplicated here. Admin's entry is
 // workspaceRoot-based (not a hand-maintained anyPermissions list) so its
 // visibility always tracks the real per-tab permissions declared once in
-// workspace-navigation.ts — one source of truth for who can see it.
+// workspace-navigation.ts - one source of truth for who can see it.
 //
 // `footer: true` groups render in a visually separated block at the bottom
 // of the sidebar's main menu list (below a divider), not interleaved with
-// the organization-wide business modules above — utility destinations
+// the organization-wide business modules above - utility destinations
 // (Cấu hình hệ thống) read as a distinct tier from the shared QLCL/EMR/
 // procurement-style modules.
 //
@@ -31,21 +31,21 @@ type NavGroupDef = { id: string; label: string; icon: string; children: ChildDef
 // request, 2026-10-15): it's a personal/always-on tool, not an
 // organization-wide module, so hard-coding it into the master menu would
 // bury it one accordion click away like everything else here. It lives in
-// the topbar (AppShell, next to the notification bell) instead — always one
+// the topbar (AppShell, next to the notification bell) instead - always one
 // click away regardless of which module is open.
 //
 // The floating quick-capture button (GlobalQuickCapture) and the separate
 // "Sổ tay cá nhân" (/me) topbar icon button were both removed by explicit
-// request (2026-11-13) — neither needs its own dedicated entry point.
+// request (2026-11-13) - neither needs its own dedicated entry point.
 // GlobalQuickCapture's component file and /me's page both still exist
 // (unlinked), only the entry points were removed.
 //
 // "Lịch QLCL" moved out of the Điều hành chất lượng accordion the same way
-// (explicit request: "dời Calendar thành 1 nút riêng để dễ xem lịch") — it
+// (explicit request: "dời Calendar thành 1 nút riêng để dễ xem lịch") - it
 // now has its own topbar icon button (AppShell, next to "Việc của tôi"),
 // reachable in one click instead of expand-group-then-click. The topbar
 // button is gated on the same permission set /calendar/page.tsx itself
-// checks (hasAnyPermission over 8 codes), not just dashboard.view — closing
+// checks (hasAnyPermission over 8 codes), not just dashboard.view - closing
 // a pre-existing gap where a user with e.g. only plans.manage could open
 // /calendar by URL but never saw it in the old sidebar entry.
 const NAV_GROUPS: NavGroupDef[] = [
@@ -122,7 +122,7 @@ const NAV_GROUPS: NavGroupDef[] = [
       // Báo cáo thực tế: "Phần theo dõi quy trình đào tạo chưa thấy kết nối với
       // kiểm soát tài liệu... nên làm menu theo dõi gồm cả 2 nội dung [Tự đọc
       // hiểu + Cần đào tạo] để control chứ ko đưa phần xác nhận vào thư viện
-      // văn bản" — trang này giờ theo dõi CẢ 2 hình thức phổ biến tài liệu
+      // văn bản" - trang này giờ theo dõi CẢ 2 hình thức phổ biến tài liệu
       // (DISSEMINATION_TYPES), không chỉ Cần đào tạo như tên cũ. anyPermissions
       // thay vì permission đơn: ai xem được 1 trong 2 module liên quan
       // (document_publication.view hoặc procedure_training.view) đều thấy menu
@@ -148,7 +148,7 @@ const NAV_GROUPS: NavGroupDef[] = [
     ],
   },
   // Yêu cầu tường minh: menu độc lập, không liên kết các menu khác (không gắn
-  // khoa/phòng TTBYT, không gắn bệnh nhân hay mua sắm) — chỉ quản lý kho hóa
+  // khoa/phòng TTBYT, không gắn bệnh nhân hay mua sắm) - chỉ quản lý kho hóa
   // chất/VTYT khoa Xét nghiệm (nhập–xuất–tồn theo lô/hạn dùng).
   {
     id: "lab-supplies",
@@ -169,7 +169,7 @@ const NAV_GROUPS: NavGroupDef[] = [
     ],
   },
   // Yêu cầu tường minh: xoá menu "Kế hoạch công việc" khỏi sidebar
-  // (2026-11-12) — các trang/API/bảng dữ liệu 5W1H/SMART/Eisenhower vẫn
+  // (2026-11-12) - các trang/API/bảng dữ liệu 5W1H/SMART/Eisenhower vẫn
   // giữ nguyên, chỉ không còn điểm vào từ menu chính nữa.
   {
     id: "system-config",
@@ -196,7 +196,7 @@ function resolveChild(child: ChildDef, user: UserContext): NavItem | null {
 // Thanh tab ngang của workspace đã bỏ (yêu cầu tường minh: "giữ sidebar, bỏ thanh ngang"): mọi trang con trước đây chỉ vào được
 // bằng tab giờ là từng dòng trong sidebar, giống cách EMR đã làm. Workspace có từ 2 tab hiển thị được trở lên thì mở ra thành
 // từng tab (mỗi dòng tự nhận active theo href của nó, không mang workspaceRoot để không sáng cả nhóm); chỉ còn 1 tab thì giữ
-// nguyên 1 dòng như cũ. Quyền xem từng tab vẫn lấy từ workspace-navigation.ts — một nguồn sự thật.
+// nguyên 1 dòng như cũ. Quyền xem từng tab vẫn lấy từ workspace-navigation.ts - một nguồn sự thật.
 function expandWorkspaceChild(child: ChildDef, user: UserContext): NavItem[] {
   if (!isWorkspaceChild(child)) {
     const one = resolveChild(child, user);

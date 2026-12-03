@@ -832,7 +832,7 @@ export function PlanComposerClient({
                             </label>
                             {output.monitoring_recurrence !== "ONCE" ? <label>Kết thúc lịch
                               <VnDateInput min={task.due_date || undefined} value={output.monitoring_recurrence_end_date} onChange={(e) => updateAutomationOutput(i, output.kind, { monitoring_recurrence_end_date: e.target.value })} />
-                              <span className="tiny muted">{output.monitoring_recurrence_end_date ? "Dùng ngày kết thúc riêng của lịch này." : planEndDate ? `Để trống = kết thúc cùng kế hoạch (${planEndDate}).` : "Kế hoạch chưa có ngày kết thúc — cần nhập ngày kết thúc lịch."}</span>
+                              <span className="tiny muted">{output.monitoring_recurrence_end_date ? "Dùng ngày kết thúc riêng của lịch này." : planEndDate ? `Để trống = kết thúc cùng kế hoạch (${planEndDate}).` : "Kế hoạch chưa có ngày kết thúc - cần nhập ngày kết thúc lịch."}</span>
                             </label> : null}
                             {output.monitoring_recurrence !== "ONCE" && !task.verification_requirement.trim() ? <div className="qa-note">Giám sát lặp lại cần nhập <strong>Yêu cầu minh chứng</strong> của nhiệm vụ để mỗi kỳ sinh ra có điều kiện hoàn thành rõ ràng.</div> : null}
                             {output.monitoring_recurrence !== "ONCE" ? <div className="qa-preview">Đợt đầu dùng hạn nhiệm vụ <strong>{task.due_date || "chưa chọn ngày"}</strong>. Các kỳ sau được đồng bộ qua Recurring Work Engine và tự hiển thị trên Lịch QLCL; hệ thống chống tạo trùng kỳ đầu.</div> : null}
@@ -903,7 +903,7 @@ export function PlanComposerClient({
                     {criteriaItems.map((criterion) => (
                       <label key={criterion.id} className="inline-check" style={{ alignItems: "flex-start", fontSize: 12, fontWeight: 400 }}>
                         <input type="checkbox" checked={task.criteria_refs.includes(criterion.code)} onChange={() => toggleCriterion(i, criterion.code)} />
-                        <span><strong>{criterion.code}</strong> — {criterion.title}</span>
+                        <span><strong>{criterion.code}</strong> - {criterion.title}</span>
                       </label>
                     ))}
                   </div>

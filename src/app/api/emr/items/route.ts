@@ -84,7 +84,7 @@ export async function POST(request: Request) {
   if ("error" in departmentIdsResult) return NextResponse.json({ error: departmentIdsResult.error }, { status: 400 });
   if (ownerDepartmentId) { const { data: d } = await admin.from("departments").select("id").eq("id", ownerDepartmentId).eq("organization_id", organizationId).eq("is_active", true).maybeSingle(); if (!d) return NextResponse.json({ error: "Đơn vị phụ trách không hợp lệ." }, { status: 400 }); }
   // Biểu mẫu mới luôn bắt đầu Nháp (publish_status default ở cột, không set
-  // tường minh ở đây — không cho client tự tạo thẳng PUBLISHED) nên chưa thể
+  // tường minh ở đây - không cho client tự tạo thẳng PUBLISHED) nên chưa thể
   // có phạm vi áp dụng; chặn ngay từ lúc tạo thay vì để lọt vào rồi mới chặn
   // ở PATCH, phòng khi có nơi khác gọi thẳng route này kèm department_ids.
   const effectiveDepartmentIds = category === "BIEU_MAU" ? [] : departmentIdsResult.ids;
@@ -107,7 +107,7 @@ export async function POST(request: Request) {
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
   // Biểu mẫu mới luôn tạo ở Nháp (xem effectiveDepartmentIds ở trên) nên
-  // nhánh publish_status==="PUBLISHED" ở đây hiện luôn false — giữ cùng điều
+  // nhánh publish_status==="PUBLISHED" ở đây hiện luôn false - giữ cùng điều
   // kiện với PATCH route (nguồn duy nhất quyết định "khi nào tự tạo nhiệm vụ
   // đào tạo") để không tự tạo nhiệm vụ đào tạo trước khi biểu mẫu được duyệt.
   if (category === "BIEU_MAU" && data.publish_status === "PUBLISHED") await autoCreateTrainingTaskIfNeeded(admin, organizationId, auth.user.id, data);

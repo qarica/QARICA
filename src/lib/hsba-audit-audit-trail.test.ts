@@ -5,12 +5,12 @@ const read = (p: string) => readFileSync(p, "utf8");
 
 // Phát hiện từ review "hoàn thiện HSBA audit": toàn bộ vòng đời finding
 // (SEND/ACK/DISPUTE/DECIDE/RESOLVE/ASSIGN_OWNER) và tạo audit đều không ghi
-// audit_logs — trong khi 3 RPC tạo/nhân bản/phát hành template cùng nhóm đã
+// audit_logs - trong khi 3 RPC tạo/nhân bản/phát hành template cùng nhóm đã
 // ghi đầy đủ (bất nhất nội bộ). Nghiêm trọng nhất là DECIDE (TP quyết định
-// Giữ nguyên/Miễn lỗi — ảnh hưởng trách nhiệm cá nhân nhân viên) và
+// Giữ nguyên/Miễn lỗi - ảnh hưởng trách nhiệm cá nhân nhân viên) và
 // ASSIGN_OWNER (gán "nhân viên vi phạm" dùng tổng hợp báo cáo gửi Phòng Nhân
 // sự) không truy vết được ai làm/khi nào nếu làm sai.
-describe("HSBA audit — audit_logs cho vòng đời finding/audit/template (trước đây thiếu hoàn toàn)", () => {
+describe("HSBA audit - audit_logs cho vòng đời finding/audit/template (trước đây thiếu hoàn toàn)", () => {
   const findingsRoute = read("src/app/api/hsba-audit/findings/[id]/route.ts");
   const auditsRoute = read("src/app/api/hsba-audit/audits/route.ts");
   const templateRoute = read("src/app/api/hsba-audit/checklist-templates/[id]/route.ts");
@@ -25,7 +25,7 @@ describe("HSBA audit — audit_logs cho vòng đời finding/audit/template (tr�
     expect(findingsRoute).toContain("old_value: { owner_user_id: before?.owner_user_id ?? null }");
   });
 
-  it("tạo lượt kiểm tra (audits POST) ghi audit_logs — kể cả khi có tự tạo finding kèm theo", () => {
+  it("tạo lượt kiểm tra (audits POST) ghi audit_logs - kể cả khi có tự tạo finding kèm theo", () => {
     expect(auditsRoute).toContain('action_type: "HSBA_AUDIT_CREATE"');
     expect(auditsRoute).toContain("findings_created:");
   });
@@ -41,10 +41,10 @@ describe("HSBA audit — audit_logs cho vòng đời finding/audit/template (tr�
   });
 });
 
-// Phát hiện Trung bình: xuất CSV bỏ cột "Không áp dụng" (NA) — với
+// Phát hiện Trung bình: xuất CSV bỏ cột "Không áp dụng" (NA) - với
 // PHAC_DO_DIEU_TRI/QTKT_NOI_TRU (4 mức kết quả), tổng 3 cột Đạt/Đạt 1
 // phần/Không đạt không khớp tổng số tiêu chí đã chấm của lượt kiểm có NA.
-describe("HSBA audit — xuất CSV có cột riêng đếm tiêu chí Không áp dụng (NA)", () => {
+describe("HSBA audit - xuất CSV có cột riêng đếm tiêu chí Không áp dụng (NA)", () => {
   const exportRoute = read("src/app/api/hsba-audit/audits/export/route.ts");
 
   it("đếm NA riêng, không gộp vào Đạt/Đạt 1 phần/Không đạt", () => {

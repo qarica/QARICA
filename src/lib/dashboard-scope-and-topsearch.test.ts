@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 
 // Regression: the Dashboard's non-interactive "Phạm vi được phân công"
 // placeholder (shown to non-hospital-scope users with no department name,
-// styled to look like a button but with pointer-events:none — not usable)
+// styled to look like a button but with pointer-events:none - not usable)
 // must be removed, not just relabeled, while the functional department
 // <select> for hospital-scope users stays intact.
-describe("Dashboard scope controls — removed the non-functional 'Phạm vi được phân công' placeholder", () => {
+describe("Dashboard scope controls - removed the non-functional 'Phạm vi được phân công' placeholder", () => {
   const dashboard = readFileSync("src/app/(app)/dashboard/page.tsx", "utf8");
 
   it("no longer renders the inert placeholder span for non-hospital-scope users", () => {
@@ -30,7 +30,7 @@ describe("Dashboard scope controls — removed the non-functional 'Phạm vi đ�
 // audit/tài liệu) was reported as not usable (no results ever appear) and
 // the user asked to hide it. Removed from the shared topbar entirely rather
 // than leaving a broken-looking control on every page.
-describe("Topbar — removed the non-functional global TopSearchBox", () => {
+describe("Topbar - removed the non-functional global TopSearchBox", () => {
   const shell = readFileSync("src/components/app-shell.tsx", "utf8");
 
   it("no longer imports or renders TopSearchBox in the topbar", () => {

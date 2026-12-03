@@ -11,6 +11,6 @@ describe("humanStatus: OPEN", () => {
   it("các trạng thái khác giữ nguyên", () => {
     expect(humanStatus("COMPLETED")).toBe("Hoàn thành");
     expect(humanStatus("OVERDUE")).toBe("Quá hạn");
-    expect(humanStatus(null)).toBe("—");
+    expect(humanStatus(null)).toBe("-");
   });
 });

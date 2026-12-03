@@ -61,7 +61,7 @@ export function ProcurementRequestsClient({
   const [noteText, setNoteText] = useState("");
   const [pendingAction, setPendingAction] = useState<string | null>(null);
 
-  const departmentName = (id: string) => departments.find((d) => d.id === id)?.name || "—";
+  const departmentName = (id: string) => departments.find((d) => d.id === id)?.name || "-";
 
   async function submit() {
     if (!title.trim()) {
@@ -137,7 +137,7 @@ export function ProcurementRequestsClient({
             <input className="input" aria-label="Tên đề xuất" placeholder="Tên đề xuất..." value={title} maxLength={300} onChange={(e) => setTitle(e.target.value)} />
             <div className="procurement-form-row">
               <select className="input" value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} disabled={!departments.length}>
-                {departments.length ? null : <option value="">— Chưa có khoa/phòng nào —</option>}
+                {departments.length ? null : <option value="">- Chưa có khoa/phòng nào -</option>}
                 {departments.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.name}
@@ -157,7 +157,7 @@ export function ProcurementRequestsClient({
             <textarea className="input" rows={2} placeholder="Mô tả chi tiết (tùy chọn)..." value={description} onChange={(e) => setDescription(e.target.value)} />
             <div className="procurement-form-row">
               <input className="input" aria-label="Số lượng" type="number" min="1" step="1" placeholder="Số lượng (tùy chọn)" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
-              <input className="input" aria-label="Đơn giá — VNĐ" type="number" min="0" step="1000" placeholder="Đơn giá — VNĐ (tùy chọn)" value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} />
+              <input className="input" aria-label="Đơn giá - VNĐ" type="number" min="0" step="1000" placeholder="Đơn giá - VNĐ (tùy chọn)" value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} />
               <input className="input" aria-label="Chi phí dự kiến" disabled value={quantity && unitPrice ? currency.format(Number(quantity) * Number(unitPrice)) : "Chi phí dự kiến"} />
             </div>
             {error ? <div className="alert error">{error}</div> : null}

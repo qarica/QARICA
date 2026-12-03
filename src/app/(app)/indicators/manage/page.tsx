@@ -5,8 +5,8 @@ import { requireUserContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { IndicatorCreateForm } from "./indicator-create-form";
 
-const statusLabel=(v:string)=>v==="PUBLISHED"?"Đã công bố":v==="DRAFT"?"Bản nháp":v==="RETIRED"?"Ngưng sử dụng":v||"—";
-const frequencyLabel=(v:string)=>({DAILY:"Hằng ngày",WEEKLY:"Hằng tuần",MONTHLY:"Hằng tháng",QUARTERLY:"Hằng quý",SEMIANNUAL:"6 tháng",ANNUAL:"Hằng năm"} as Record<string,string>)[v]||v||"—";
+const statusLabel=(v:string)=>v==="PUBLISHED"?"Đã công bố":v==="DRAFT"?"Bản nháp":v==="RETIRED"?"Ngưng sử dụng":v||"-";
+const frequencyLabel=(v:string)=>({DAILY:"Hằng ngày",WEEKLY:"Hằng tuần",MONTHLY:"Hằng tháng",QUARTERLY:"Hằng quý",SEMIANNUAL:"6 tháng",ANNUAL:"Hằng năm"} as Record<string,string>)[v]||v||"-";
 
 export default async function IndicatorManagementPage(){
   const user:any=await requireUserContext();
@@ -24,7 +24,7 @@ export default async function IndicatorManagementPage(){
     {error?<div className="panel empty-state">Không tải được danh mục chỉ số.</div>:
     <div className="panel"><div className="table-wrap"><table>
       <thead><tr><th>Mã</th><th>Tên chỉ số</th><th>Lĩnh vực</th><th>Đơn vị</th><th>Tần suất</th><th>Phiên bản</th><th>Trạng thái</th><th>Hiệu lực</th></tr></thead>
-      <tbody>{(defs??[]).map((d:any)=>{const v=latest.get(d.id);return <tr key={d.id}><td><Link href={`/indicators/manage/${d.id}`}><strong>{d.code}</strong></Link></td><td><Link href={`/indicators/manage/${d.id}`}>{d.name}<div className="muted">{d.purpose||""}</div></Link></td><td>{d.quality_dimension||"—"}</td><td>{v?.unit||"—"}</td><td>{frequencyLabel(v?.frequency)}</td><td>v{v?.version_no??"—"}</td><td>{d.is_active===false?"Ngưng sử dụng":statusLabel(v?.status)}</td><td>{v?.effective_from||"—"}</td></tr>})}{!(defs??[]).length&&<tr><td colSpan={8} className="empty-state">Chưa có chỉ số. Tạo chỉ số đầu tiên bằng biểu mẫu phía trên.</td></tr>}</tbody>
+      <tbody>{(defs??[]).map((d:any)=>{const v=latest.get(d.id);return <tr key={d.id}><td><Link href={`/indicators/manage/${d.id}`}><strong>{d.code}</strong></Link></td><td><Link href={`/indicators/manage/${d.id}`}>{d.name}<div className="muted">{d.purpose||""}</div></Link></td><td>{d.quality_dimension||"-"}</td><td>{v?.unit||"-"}</td><td>{frequencyLabel(v?.frequency)}</td><td>v{v?.version_no??"-"}</td><td>{d.is_active===false?"Ngưng sử dụng":statusLabel(v?.status)}</td><td>{v?.effective_from||"-"}</td></tr>})}{!(defs??[]).length&&<tr><td colSpan={8} className="empty-state">Chưa có chỉ số. Tạo chỉ số đầu tiên bằng biểu mẫu phía trên.</td></tr>}</tbody>
     </table></div></div>}
   </div>
 }

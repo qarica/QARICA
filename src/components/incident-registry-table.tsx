@@ -81,11 +81,11 @@ export function IncidentRegistryTable({ rows, title = "Danh sách sự cố & ph
         <tbody>
           {pageRows.map((r) => <tr key={r.id}>
             <td><span className="record-code-pill">{r.code}</span></td>
-            <td>{r.domainLabel || "—"}</td>
+            <td>{r.domainLabel || "-"}</td>
             <td><Link className="record-title-link" href={r.route}>{r.title}</Link>{r.serious ? <span className="incident-serious-flag">⚠ Nghiêm trọng</span> : null}</td>
-            <td>{r.nextStep ? <Link className={`button small ${r.serious ? "danger" : "secondary"}`} href={r.route}>{r.nextStep}</Link> : <span className="empty-inline">—</span>}</td>
+            <td>{r.nextStep ? <Link className={`button small ${r.serious ? "danger" : "secondary"}`} href={r.route}>{r.nextStep}</Link> : <span className="empty-inline">-</span>}</td>
             <td>{r.department}</td>
-            <td>{r.occurredAt ? formatDate(r.occurredAt) : "—"}</td>
+            <td>{r.occurredAt ? formatDate(r.occurredAt) : "-"}</td>
             <td><StatusBadge status={r.status} /></td>
             <td><HarmBadge label={r.harmLabel} tone={r.harmTone} /></td>
             <td>{r.reporterLabel}</td>

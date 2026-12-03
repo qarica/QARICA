@@ -23,7 +23,7 @@ export function KpiCard({
   urgent?: boolean;
   footer?: KpiFooter;
   href?: string;
-  // active: ô đang được dùng làm bộ lọc (khuôn Kho hóa chất — bấm ô chỉ số để lọc danh sách bên dưới).
+  // active: ô đang được dùng làm bộ lọc (khuôn Kho hóa chất - bấm ô chỉ số để lọc danh sách bên dưới).
   active?: boolean;
 }) {
   const className = `kpi-tile tone-${tone}${urgent ? " urgent" : ""}${active ? " is-active" : ""}`;

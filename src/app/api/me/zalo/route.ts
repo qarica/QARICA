@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 // Tự-liên-kết Zalo cá nhân (Mức 1 của đề xuất Javis OS): CHỈ cho sửa đúng
 // hàng profiles của CHÍNH người gọi (auth.uid()), không nhận user_id từ
-// body — vì profiles không có policy tự-cập-nhật qua client RLS (khác
+// body - vì profiles không có policy tự-cập-nhật qua client RLS (khác
 // personal_workspace_items/personal_reminders đã có policy owner rõ ràng),
 // nên đi qua admin client + lọc user_id tường minh ở mọi câu lệnh, giống
 // toàn bộ các route còn lại trong codebase.

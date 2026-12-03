@@ -279,7 +279,7 @@ export function HsbaChecklistClient({ auditType, canManage }: { auditType: Inter
                 <strong>{selectedTemplate.name}</strong>
                 {activeVersion ? (
                   <span className={`status-badge ${activeVersion.status === "PUBLISHED" ? "success" : "muted"}`}>
-                    Phiên bản {activeVersion.version_no} — {CHECKLIST_VERSION_STATUS_LABEL[activeVersion.status]}
+                    Phiên bản {activeVersion.version_no} - {CHECKLIST_VERSION_STATUS_LABEL[activeVersion.status]}
                   </span>
                 ) : (
                   <span className="status-badge muted">Chưa có phiên bản</span>
@@ -297,7 +297,7 @@ export function HsbaChecklistClient({ auditType, canManage }: { auditType: Inter
               </div>
               {activeVersion?.status === "PUBLISHED" ? (
                 <div className="alert" style={{ marginBottom: 10 }}>
-                  Đây là phiên bản đã phát hành — không thể sửa trực tiếp. Bấm &quot;Tạo phiên bản mới để sửa&quot; để tạo bản Nháp sao chép từ phiên bản này.
+                  Đây là phiên bản đã phát hành - không thể sửa trực tiếp. Bấm &quot;Tạo phiên bản mới để sửa&quot; để tạo bản Nháp sao chép từ phiên bản này.
                 </div>
               ) : null}
 
@@ -388,8 +388,8 @@ export function HsbaChecklistClient({ auditType, canManage }: { auditType: Inter
                               item.content
                             )}
                           </td>
-                          <td>{canEditItems ? <select className="input" value={item.group_id || ""} onChange={(e) => void patch(item, { group_id: e.target.value || null })}><option value="">— Chưa phân nhóm —</option>{groups.filter((g) => g.is_active).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select> : (groups.find((g) => g.id === item.group_id)?.name || "—")}</td>
-                          <td>{item.category || "—"}</td>
+                          <td>{canEditItems ? <select className="input" value={item.group_id || ""} onChange={(e) => void patch(item, { group_id: e.target.value || null })}><option value="">- Chưa phân nhóm -</option>{groups.filter((g) => g.is_active).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select> : (groups.find((g) => g.id === item.group_id)?.name || "-")}</td>
+                          <td>{item.category || "-"}</td>
                           <td>{canEditItems ? <span className="inline-check"><input type="checkbox" checked={item.create_finding_on_partial} onChange={(e) => void patch(item, { create_finding_on_partial: e.target.checked })} aria-label="Đạt một phần tạo lỗi" /></span> : (item.create_finding_on_partial ? "Có" : "Không")}</td>
                           <td>
                             <span className={`status-badge ${item.is_active ? "success" : "muted"}`}>{item.is_active ? "Đang dùng" : "Ngừng sử dụng"}</span>

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-// Nút thao tác ngay trên dòng (khuôn Kho hóa chất: Nhập/Xuất ngay tại dòng). Gọi đúng API workflow sẵn có của nghiệp vụ —
+// Nút thao tác ngay trên dòng (khuôn Kho hóa chất: Nhập/Xuất ngay tại dòng). Gọi đúng API workflow sẵn có của nghiệp vụ -
 // mọi kiểm tra quyền, 4 mắt, trạng thái hợp lệ vẫn do API xử lý; nút chỉ là lối tắt, không có logic nghiệp vụ riêng.
 export function InlineWorkflowButton({ url, method = "POST", body, label, confirmText, tone = "primary", note }: { url: string; method?: "POST" | "PATCH"; body: Record<string, unknown>; label: string; confirmText: string; tone?: "primary" | "secondary" | "danger"; note?: boolean }) {
   const router = useRouter();

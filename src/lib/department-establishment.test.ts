@@ -4,7 +4,7 @@ import { formatEstablishment, parseEstablishment } from "./department-establishm
 
 const read = (p: string) => readFileSync(p, "utf8");
 
-// Sơ đồ tổ chức: thêm Quyết định thành lập (số, ngày ký, cơ quan ban hành, ghi chú) — field cấu hình chung, nhập ở trang Khoa/Phòng.
+// Sơ đồ tổ chức: thêm Quyết định thành lập (số, ngày ký, cơ quan ban hành, ghi chú) - field cấu hình chung, nhập ở trang Khoa/Phòng.
 describe("Quyết định thành lập khoa/phòng", () => {
   it("parseEstablishment chuẩn hoá chuỗi rỗng thành null, chặn ngày sai", () => {
     expect(parseEstablishment({ establishment_decision_no: " 1262/QĐ ", establishment_decision_date: "2019-02-01", establishment_issuer: "", establishment_note: null })).toEqual({ value: { establishment_decision_no: "1262/QĐ", establishment_decision_date: "2019-02-01", establishment_issuer: null, establishment_note: null } });

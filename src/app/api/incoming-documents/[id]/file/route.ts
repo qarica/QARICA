@@ -26,7 +26,7 @@ async function loadDocument(admin: ReturnType<typeof createAdminClient>, id: str
   return admin.from("incoming_documents").select("id,organization_id,file_path,file_name").eq("id", id).maybeSingle();
 }
 
-// Đính kèm bản gốc PDF/DOCX vào một công văn đến đã có — "lưu trước, đính
+// Đính kèm bản gốc PDF/DOCX vào một công văn đến đã có - "lưu trước, đính
 // kèm sau", đúng quy ước đã dùng ở document_publications. Thường gọi ngay
 // sau khi tạo công văn bằng chính file đã dùng để AI đọc (nếu có).
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -82,7 +82,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   return NextResponse.json({ ok: true, file_name: originalFileName });
 }
 
-// Link xem/tải file còn hiệu lực ngắn — không lưu URL dài hạn, giống đúng
+// Link xem/tải file còn hiệu lực ngắn - không lưu URL dài hạn, giống đúng
 // quy ước /api/document-publications/[id]/file.
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiPermission("incoming_documents.view");

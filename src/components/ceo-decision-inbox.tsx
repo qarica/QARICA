@@ -5,13 +5,13 @@ import type { UserContext } from "@/lib/types";
 import { routeForRecord } from "@/lib/record-route";
 import { createClient } from "@/lib/supabase/server";
 
-// "Việc chờ tôi quyết định" — màn điều hành hằng ngày của Giám đốc/CEO (khuôn Kho hóa chất: thao tác ngay trên dòng).
+// "Việc chờ tôi quyết định" - màn điều hành hằng ngày của Giám đốc/CEO (khuôn Kho hóa chất: thao tác ngay trên dòng).
 // Chỉ liệt kê việc mà CHÍNH người đang xem có quyền quyết (đúng quyền API kiểm tra): CAPA chờ duyệt (capa.manage),
 // đề án chờ duyệt (projects.manage), đề xuất mua sắm chờ BGĐ duyệt (procurement.approve_bgd; đã bỏ cấp TGĐ).
-// Nút Duyệt/Từ chối gọi đúng API workflow sẵn có — kiểm tra 4 mắt, trạng thái hợp lệ vẫn ở API.
+// Nút Duyệt/Từ chối gọi đúng API workflow sẵn có - kiểm tra 4 mắt, trạng thái hợp lệ vẫn ở API.
 type InboxRow = { blockedReason?: string; key: string; kind: string; code: string; title: string; department: string; since: string | null; href: string; actions: { label: string; url: string; method: "POST" | "PATCH"; body: Record<string, unknown>; tone: "primary" | "danger"; confirm: string }[] };
 
-const fmt = (d: string | null) => (d ? d.slice(0, 10).split("-").reverse().join("/") : "—");
+const fmt = (d: string | null) => (d ? d.slice(0, 10).split("-").reverse().join("/") : "-");
 
 export async function CeoDecisionInbox({ user }: { user: UserContext }) {
   const can = { capa: hasPermission(user, "capa.manage"), project: hasPermission(user, "projects.manage"), bgd: hasPermission(user, "procurement.approve_bgd") };
@@ -32,16 +32,16 @@ export async function CeoDecisionInbox({ user }: { user: UserContext }) {
   for (const c of (capaRes.data ?? []) as any[]) {
     const r: any = rec.get(c.record_id); if (!r) continue;
     const self = r.created_by === user.id;
-    rows.push({ blockedReason: self ? "Anh/chị là người lập — cần người khác duyệt" : undefined, key: `capa-${c.record_id}`, kind: "CAPA", code: r.record_code, title: r.title, department: dep.get(c.lead_department_id || r.owner_department_id) || "—", since: c.updated_at, href: routeForRecord("CAPA", c.record_id),
+    rows.push({ blockedReason: self ? "Anh/chị là người lập - cần người khác duyệt" : undefined, key: `capa-${c.record_id}`, kind: "CAPA", code: r.record_code, title: r.title, department: dep.get(c.lead_department_id || r.owner_department_id) || "-", since: c.updated_at, href: routeForRecord("CAPA", c.record_id),
       actions: self ? [] : [{ label: "Duyệt", url: `/api/capa/${c.record_id}/workflow`, method: "POST", body: { action: "APPROVE" }, tone: "primary", confirm: `Phê duyệt CAPA ${r.record_code}?` }] });
   }
   for (const p of (projectRes.data ?? []) as any[]) {
     const r: any = rec.get(p.record_id); if (!r) continue;
-    rows.push({ key: `prj-${p.record_id}`, kind: "Đề án", code: r.record_code, title: r.title, department: dep.get(r.owner_department_id) || "—", since: p.updated_at, href: routeForRecord("IMPROVEMENT_PROJECT", p.record_id),
+    rows.push({ key: `prj-${p.record_id}`, kind: "Đề án", code: r.record_code, title: r.title, department: dep.get(r.owner_department_id) || "-", since: p.updated_at, href: routeForRecord("IMPROVEMENT_PROJECT", p.record_id),
       actions: [{ label: "Duyệt", url: `/api/improvement/projects/${p.record_id}/workflow`, method: "POST", body: { action: "APPROVE" }, tone: "primary", confirm: "Phê duyệt đề án này?" }] });
   }
   for (const q of (procRes.data ?? []) as any[]) {
-    rows.push({ key: `proc-${q.id}`, kind: "Mua sắm · BGĐ", code: "", title: q.title, department: dep.get(q.department_id) || "—", since: q.submitted_at, href: `/procurement?filter=bgd`,
+    rows.push({ key: `proc-${q.id}`, kind: "Mua sắm · BGĐ", code: "", title: q.title, department: dep.get(q.department_id) || "-", since: q.submitted_at, href: `/procurement?filter=bgd`,
       actions: [
         { label: "Duyệt", url: `/api/procurement/requests/${q.id}`, method: "PATCH", body: { action: "BGD_APPROVE" }, tone: "primary", confirm: "Duyệt đề xuất này?" },
         { label: "Từ chối", url: `/api/procurement/requests/${q.id}`, method: "PATCH", body: { action: "BGD_REJECT" }, tone: "danger", confirm: "Từ chối đề xuất này?" },

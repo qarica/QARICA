@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useState } from "react";
 
 // Tiện ích chung: cho phép một nút đặt trong PageHeader (server component cha) kích hoạt
-// modal tạo mới đang sống trong một client component anh em — chỉ nâng state điều khiển
+// modal tạo mới đang sống trong một client component anh em - chỉ nâng state điều khiển
 // hiển thị modal lên chung, không đụng business logic tạo hồ sơ của từng trang.
 type Ctx = { openSignal: number; requestOpen: () => void };
 const SignalCtx = createContext<Ctx | null>(null);

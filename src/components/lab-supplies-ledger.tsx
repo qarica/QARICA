@@ -133,7 +133,7 @@ function ClosedBadge({ periods, sel }: { periods: PeriodView[]; sel: Sel }) {
   if (!p || !p.closing) return null;
   return (
     <div className="scope-note" role="status">
-      <strong>Kỳ đã chốt</strong> ngày {fmtDate(p.closing.created_at)}{p.closing.created_by_name ? ` bởi ${p.closing.created_by_name}` : ""}{p.closing.note ? ` — ${p.closing.note}` : ""}. Sổ của kỳ này chỉ xem, không ghi thêm hay sửa được.
+      <strong>Kỳ đã chốt</strong> ngày {fmtDate(p.closing.created_at)}{p.closing.created_by_name ? ` bởi ${p.closing.created_by_name}` : ""}{p.closing.note ? ` - ${p.closing.note}` : ""}. Sổ của kỳ này chỉ xem, không ghi thêm hay sửa được.
     </div>
   );
 }
@@ -190,7 +190,7 @@ function PeriodLedger({ supplyKind, search, today, periods, periodsLoaded, sel, 
       <ClosedBadge periods={periods} sel={sel} />
       {sel.key.startsWith("closed:") && sel.from > LEDGER_EPOCH ? <p className="muted tiny ls-note">Phiếu tồn đầu (ngày trước {fmtDate(sel.from)}) nằm ở mục “Tất cả kỳ”; báo cáo Nhập–Xuất–Tồn của kỳ đã cộng sẵn tồn đầu này.</p> : null}
       {error ? <div className="alert error">{error}</div> : null}
-      <p className="muted tiny ls-note">{busy ? "Đang tải…" : `${total} phiếu trong kỳ đã chọn`}{q ? ` khớp “${q}”` : ""}. Sổ không sửa/xóa được — sai sót sửa bằng phiếu điều chỉnh ở chi tiết vật tư.</p>
+      <p className="muted tiny ls-note">{busy ? "Đang tải…" : `${total} phiếu trong kỳ đã chọn`}{q ? ` khớp “${q}”` : ""}. Sổ không sửa/xóa được - sai sót sửa bằng phiếu điều chỉnh ở chi tiết vật tư.</p>
       <div className="table-wrap">
         <table>
           <thead><tr><th className="ls-stt">STT</th><th>Ngày</th><th>Loại</th><th>Vật tư</th><th>Lô</th><th className="ls-num">Số lượng</th><th className="ls-num">Thành tiền</th><th>Số phiếu / người nhận</th><th>Lý do / ghi chú</th><th>Người ghi</th></tr></thead>
@@ -204,12 +204,12 @@ function PeriodLedger({ supplyKind, search, today, periods, periodsLoaded, sel, 
                   <td>{fmtDate(m.movement_date)}</td>
                   <td>{MOVEMENT_LABEL[m.movement_type]}</td>
                   <td><strong>{m.item?.name}</strong><span className="subline">{m.item?.code}{(m.item as { manufacturer?: string | null } | null | undefined)?.manufacturer ? ` · ${(m.item as { manufacturer?: string | null }).manufacturer}` : ""}</span></td>
-                  <td>{m.lot?.lot_number || "—"}{m.lot?.expiry_date ? <span className="subline">HSD {fmtDate(m.lot.expiry_date)}</span> : null}</td>
+                  <td>{m.lot?.lot_number || "-"}{m.lot?.expiry_date ? <span className="subline">HSD {fmtDate(m.lot.expiry_date)}</span> : null}</td>
                   <td className="ls-num"><strong style={{ color: d < 0 ? "#b45309" : "#15803d" }}>{d > 0 ? "+" : "−"}{formatQuantity(Math.abs(d))}</strong> {m.item?.unit}</td>
-                  <td className="ls-num">{(() => { const a = lineAmount(Math.abs(d), (m.item as { unit_price?: number | string | null } | null | undefined)?.unit_price); return a === null ? "—" : <span style={{ color: d < 0 ? "#b45309" : "#15803d" }}>{d > 0 ? "+" : "−"}{formatMoney(a)}</span>; })()}</td>
-                  <td>{[m.reference_no, m.counterparty].filter(Boolean).join(" · ") || "—"}</td>
-                  <td>{[m.reason_code ? REASON_LABEL[m.reason_code] || m.reason_code : "", m.note].filter(Boolean).join(" — ") || "—"}</td>
-                  <td>{m.actor_name || "—"}</td>
+                  <td className="ls-num">{(() => { const a = lineAmount(Math.abs(d), (m.item as { unit_price?: number | string | null } | null | undefined)?.unit_price); return a === null ? "-" : <span style={{ color: d < 0 ? "#b45309" : "#15803d" }}>{d > 0 ? "+" : "−"}{formatMoney(a)}</span>; })()}</td>
+                  <td>{[m.reference_no, m.counterparty].filter(Boolean).join(" · ") || "-"}</td>
+                  <td>{[m.reason_code ? REASON_LABEL[m.reason_code] || m.reason_code : "", m.note].filter(Boolean).join(" - ") || "-"}</td>
+                  <td>{m.actor_name || "-"}</td>
                 </tr>
               );
             })}
@@ -276,7 +276,7 @@ function ReportView({ today, supplyKind, periods, sel, setSel }: { today: string
             {visible.map((r, idx) => (
               <tr key={r.item_id}>
                 <td className="ls-stt">{idx + 1}</td>
-                <td><code className="code-pill">{r.code}</code></td><td><strong>{r.name}</strong></td><td>{r.manufacturer || "—"}</td><td>{r.unit}</td>
+                <td><code className="code-pill">{r.code}</code></td><td><strong>{r.name}</strong></td><td>{r.manufacturer || "-"}</td><td>{r.unit}</td>
                 <td className="ls-num">{formatQuantity(r.opening)}</td><td className="ls-num">{formatQuantity(r.receipts)}</td><td className="ls-num">{formatQuantity(r.issues)}</td>
                 <td className="ls-num">{formatQuantity(r.disposals)}</td><td className="ls-num">{formatQuantity(r.adjustments)}</td><td className="ls-num"><strong>{formatQuantity(r.closing)}</strong></td>
                 <td className="ls-num">{formatMoney(r.unit_price)}</td><td className="ls-num"><strong>{formatMoney(r.closing_amount)}</strong></td>
@@ -306,9 +306,9 @@ function ClosedPeriods({ periods, reopenings, supplyKind, onOpen }: { periods: P
               <tr key={p.key}>
                 <td className="ls-stt">{idx + 1}</td>
                 <td><strong>{p.from ? `${fmtDate(p.from)} → ${fmtDate(p.to)}` : `Đến ${fmtDate(p.to)}`}</strong> <span className={`status-badge ${p.closed ? "success" : "warning"}`}>{p.closed ? "Đã chốt" : "Đang mở"}</span></td>
-                <td>{p.closing?.note || "—"}</td>
-                <td>{p.closing?.created_by_name || "—"}</td>
-                <td>{p.closing ? formatDateTime(p.closing.created_at) : "—"}</td>
+                <td>{p.closing?.note || "-"}</td>
+                <td>{p.closing?.created_by_name || "-"}</td>
+                <td>{p.closing ? formatDateTime(p.closing.created_at) : "-"}</td>
                 <td>
                   <div className="ls-bar">
                     <button type="button" className="button secondary small" onClick={() => onOpen(p, "ledger")}>Phiếu của kỳ</button>
@@ -330,7 +330,7 @@ function ClosedPeriods({ periods, reopenings, supplyKind, onOpen }: { periods: P
               <thead><tr><th className="ls-stt">STT</th><th>Kỳ đã mở lại</th><th>Lý do</th><th>Người mở lại</th><th>Mở lại lúc</th></tr></thead>
               <tbody>
                 {reopenings.map((r, idx) => (
-                  <tr key={r.id}><td className="ls-stt">{idx + 1}</td><td>Đến hết {fmtDate(r.period_end)}</td><td>{r.reason}</td><td>{r.reopened_by_name || "—"}</td><td>{formatDateTime(r.reopened_at)}</td></tr>
+                  <tr key={r.id}><td className="ls-stt">{idx + 1}</td><td>Đến hết {fmtDate(r.period_end)}</td><td>{r.reason}</td><td>{r.reopened_by_name || "-"}</td><td>{formatDateTime(r.reopened_at)}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -384,7 +384,7 @@ function Journal() {
             {events.map((e, i) => {
               const idx = (page - 1) * 50 + i;
               return (
-              <tr key={e.id}><td className="ls-stt">{idx + 1}</td><td>{formatDateTime(e.created_at)}</td><td><strong>{e.label}</strong></td><td>{e.summary || "—"}</td><td>{e.actor_name}</td></tr>
+              <tr key={e.id}><td className="ls-stt">{idx + 1}</td><td>{formatDateTime(e.created_at)}</td><td><strong>{e.label}</strong></td><td>{e.summary || "-"}</td><td>{e.actor_name}</td></tr>
               );
             })}
             {!events.length && !busy ? <tr><td colSpan={5}><div className="empty-state">Chưa có sự kiện nào.</div></td></tr> : null}

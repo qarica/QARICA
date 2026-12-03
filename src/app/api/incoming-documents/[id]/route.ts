@@ -26,7 +26,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const body = await request.json().catch(() => ({}));
   const update: Record<string, unknown> = {};
 
-  // Bút phê + triển khai xuống đơn vị + thời hạn — ghi cùng lúc, không phải
+  // Bút phê + triển khai xuống đơn vị + thời hạn - ghi cùng lúc, không phải
   // approve/reject nhị phân, đúng với thực tế "Bút phê của GĐ" trong sổ theo dõi.
   if (body.director_note !== undefined) update.director_note = String(body.director_note).trim() || null;
   if (body.department_id !== undefined) {
@@ -58,7 +58,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (!data) return NextResponse.json({ error: "Không tìm thấy công văn." }, { status: 404 });
 
   // "Bút phê GĐ" đọc ngược lại chính bản ghi audit_logs này để biết ai/lúc
-  // nào (xem incoming-documents/page.tsx) — ghi audit_logs thất bại âm thầm
+  // nào (xem incoming-documents/page.tsx) - ghi audit_logs thất bại âm thầm
   // sẽ làm mất luôn thông tin đó, nên phải báo lỗi thay vì bỏ qua.
   const { error: auditError } = await admin.from("audit_logs").insert({
     actor_user_id: auth.user.id,
@@ -74,7 +74,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   return NextResponse.json({ ok: true, document: data });
 }
 
-// Xoá công văn khai báo nhầm — không có vòng đời phê duyệt riêng (chỉ bút phê
+// Xoá công văn khai báo nhầm - không có vòng đời phê duyệt riêng (chỉ bút phê
 // + triển khai + theo dõi hoàn thành ghi tự do), nên không cần gate theo
 // trạng thái như document_publications; chỉ cần đúng quyền .manage + đúng tổ chức.
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {

@@ -23,7 +23,7 @@ type GanttRow = {
 };
 
 // 15 cột tháng: T1-T12 của workYear, nối thêm T1-T3 của workYear+1 (đệm quý 1
-// năm sau để không cắt cụt Plan/Action trễ hạn qua năm) — nếu nhãn tháng chỉ
+// năm sau để không cắt cụt Plan/Action trễ hạn qua năm) - nếu nhãn tháng chỉ
 // lặp lại "T1 T2 T3" y hệt đầu bảng mà không ghi rõ năm, người xem không phân
 // biệt được 2 đoạn "T1 T2 T3" là của năm nào ("mốc thời gian" đọc bị sai).
 function monthLabels(workYear: number): string[] {

@@ -81,7 +81,7 @@ export function IncidentRcaWorkspaceClient({ recordId, onReadyChange }: { record
 
   // Mirrors the server's gate in src/app/api/incidents/[id]/rca/route.ts:
   // Five Whys is optional in general, but a sự cố SEVERE/DEATH (reported via
-  // deep_analysis_required from the GET response) must have >=3 whys — it
+  // deep_analysis_required from the GET response) must have >=3 whys - it
   // cannot be declared "RCA hoàn chỉnh" by skipping deep analysis.
   const requireDeepAnalysis = deepAnalysisRequired || counts.whys > 0;
   const ready = counts.timeline >= 1 && counts.fishbone >= 1 && counts.roots >= 1 && (!requireDeepAnalysis || counts.whys >= 3);
@@ -144,7 +144,7 @@ export function IncidentRcaWorkspaceClient({ recordId, onReadyChange }: { record
 
   useEffect(() => { void load(); }, [load]);
 
-  // Gợi ý tham khảo — sự cố tương tự đã có RCA hoàn tất, kèm nguyên nhân gốc.
+  // Gợi ý tham khảo - sự cố tương tự đã có RCA hoàn tất, kèm nguyên nhân gốc.
   // Chỉ là gợi ý bổ sung; lỗi ở đây không được làm hỏng luồng RCA chính.
   useEffect(() => {
     let active = true;
@@ -277,8 +277,8 @@ export function IncidentRcaWorkspaceClient({ recordId, onReadyChange }: { record
         </div>
 
         <div className="rca-section">
-          <h4>2. Five Why · Phân tích sâu {deepAnalysisRequired ? "(bắt buộc — sự cố mức Nặng/Tử vong)" : "(tùy chọn)"}</h4>
-          <p>{deepAnalysisRequired ? "Sự cố mức Nặng/Tử vong bắt buộc phân tích sâu — cần tối thiểu 3 cấp Why trước khi RCA được xem là hoàn chỉnh." : "Chỉ sử dụng khi cần đào sâu chuỗi nguyên nhân. Nếu bắt đầu dùng Five Why, cần tối thiểu 3 cấp; không bắt buộc dùng cho mọi RCA."}</p>
+          <h4>2. Five Why · Phân tích sâu {deepAnalysisRequired ? "(bắt buộc - sự cố mức Nặng/Tử vong)" : "(tùy chọn)"}</h4>
+          <p>{deepAnalysisRequired ? "Sự cố mức Nặng/Tử vong bắt buộc phân tích sâu - cần tối thiểu 3 cấp Why trước khi RCA được xem là hoàn chỉnh." : "Chỉ sử dụng khi cần đào sâu chuỗi nguyên nhân. Nếu bắt đầu dùng Five Why, cần tối thiểu 3 cấp; không bắt buộc dùng cho mọi RCA."}</p>
           <div className="why-grid">
             {whys.map((row) => <div className="why-card" key={row.why_level}>
               <div className="why-level">Why {row.why_level}</div>
@@ -294,7 +294,7 @@ export function IncidentRcaWorkspaceClient({ recordId, onReadyChange }: { record
           <div className="fishbone-grid">
             {CATEGORIES.map((category) => <div className="fishbone-card" key={category.code}>
               <strong>{category.label}</strong>
-              <textarea rows={4} disabled={!editable} value={fishbone[category.code] || ""} onChange={(e) => setFishbone((current) => ({ ...current, [category.code]: e.target.value }))} placeholder="Mỗi dòng ghi 1 yếu tố góp phần thuộc đúng nhóm này. Ví dụ: Nhóm làm việc — bàn giao ca chưa đầy đủ." />
+              <textarea rows={4} disabled={!editable} value={fishbone[category.code] || ""} onChange={(e) => setFishbone((current) => ({ ...current, [category.code]: e.target.value }))} placeholder="Mỗi dòng ghi 1 yếu tố góp phần thuộc đúng nhóm này. Ví dụ: Nhóm làm việc - bàn giao ca chưa đầy đủ." />
               <small>Không ghi tên cá nhân; mô tả điều kiện/hệ thống tạo ra nguy cơ.</small>
             </div>)}
           </div>
@@ -304,21 +304,21 @@ export function IncidentRcaWorkspaceClient({ recordId, onReadyChange }: { record
           <h4>4. Nguyên nhân gốc</h4>
           <p>Chỉ chốt nguyên nhân có thể giải thích chuỗi sự kiện và có căn cứ. Nguyên nhân gốc phải đủ cụ thể để chuyển thành Action/CAPA.</p>
           {similarCases.length ? <div className="alert warning" style={{ marginBottom: 10 }}>
-            <strong>Sự cố tương tự đã có RCA hoàn tất — tham khảo, không sao chép nguyên văn:</strong>
+            <strong>Sự cố tương tự đã có RCA hoàn tất - tham khảo, không sao chép nguyên văn:</strong>
             <div style={{ display: "grid", gap: 6, marginTop: 6 }}>
               {similarCases.map((c) => (
                 <div key={c.record_id} style={{ fontSize: 11 }}>
                   <div><em>{c.record_code} · {c.title}</em></div>
                   {c.root_causes.map((rc, i) => (
                     <div key={i} style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 3 }}>
-                      <span>— {CATEGORIES.find((cat) => cat.code === rc.category_code)?.label || "Chưa phân nhóm"}: {rc.cause_statement}</span>
+                      <span>- {CATEGORIES.find((cat) => cat.code === rc.category_code)?.label || "Chưa phân nhóm"}: {rc.cause_statement}</span>
                       {editable ? <button type="button" className="button tertiary small" onClick={() => applySuggestedRoot(rc.category_code, rc.cause_statement)}>Dùng làm gợi ý</button> : null}
                     </div>
                   ))}
                 </div>
               ))}
             </div>
-            <small>So khớp theo từ ngữ mô tả sự cố (không phải AI) — chỉ để tham khảo hướng phân tích, vẫn phải tự xác minh căn cứ cho sự cố này.</small>
+            <small>So khớp theo từ ngữ mô tả sự cố (không phải AI) - chỉ để tham khảo hướng phân tích, vẫn phải tự xác minh căn cứ cho sự cố này.</small>
           </div> : null}
           {roots.map((row, index) => <div className="root-card" key={index}>
             <div className="root-grid">

@@ -17,7 +17,7 @@ import { getModuleUx } from "@/lib/module-ux";
 import { isProjectDelayed, projectOverdueActions, projectOverdueMilestones } from "@/lib/improvement-project-signals";
 
 const CLOSED = new Set(["EVALUATED","CLOSED"]);
-// Nhãn bộ lọc tình trạng (chọn qua thanh luồng việc, ô chỉ số hoặc mục "Cần xử lý" — không còn hàng chip trạng thái riêng).
+// Nhãn bộ lọc tình trạng (chọn qua thanh luồng việc, ô chỉ số hoặc mục "Cần xử lý" - không còn hàng chip trạng thái riêng).
 const STATUS_LABEL: Record<string,string> = { attention:"Đề án cần can thiệp", active:"Đề án đang triển khai", closed:"Đề án đã đánh giá/đóng", pending:"Đề án chờ phê duyệt" };
 
 const PROJECT_PAGE_SIZE=10;
@@ -55,8 +55,8 @@ export default async function ImprovementProjectsPage({searchParams}:PageProps){
  const closureMap=new Map<string,any>();for(const x of (closureRes.data??[]) as any[])closureMap.set(x.project_id,x);
  const domainMap=new Map<string,string>();for(const x of (domainsRes.data??[]) as any[])domainMap.set(String(x.id),String(x.name));
  const recordDomains=new Map<string,string[]>();for(const x of (domainLinksRes.data??[]) as any[]){const a=recordDomains.get(String(x.record_id))??[];a.push(String(x.domain_id));recordDomains.set(String(x.record_id),a)}
- const departmentMap=new Map<string,string>();for(const x of (departmentsRes.data??[]) as any[])departmentMap.set(String(x.id),String(x.short_name||x.name||"—"));
- const profileMap=new Map<string,string>();for(const x of (profilesRes.data??[]) as any[])profileMap.set(String(x.user_id),String(x.full_name||x.email||"—"));
+ const departmentMap=new Map<string,string>();for(const x of (departmentsRes.data??[]) as any[])departmentMap.set(String(x.id),String(x.short_name||x.name||"-"));
+ const profileMap=new Map<string,string>();for(const x of (profilesRes.data??[]) as any[])profileMap.set(String(x.user_id),String(x.full_name||x.email||"-"));
  const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Ho_Chi_Minh"}).format(new Date());
  const rows=projects.map((p:any)=>{const r:any=recordMap.get(p.record_id);const acts=byProject.get(p.record_id)??[];const active=acts.filter((a:any)=>!["CANCELLED","NOT_APPLICABLE"].includes(String(a.workflow_status)));const completed=active.filter((a:any)=>a.workflow_status==="COMPLETED").length;const progress=active.length?Math.round(completed/active.length*100):0;const overdue=projectOverdueActions(active,today);const objectives=objectiveMap.get(p.id)??[];const objectiveReady=objectives.filter((o:any)=>o.objective_text&&o.indicator_name&&o.baseline_value&&o.target_value&&o.target_date).length;const milestones=milestoneMap.get(p.id)??[];const pdsaPhases=new Set(milestones.map((m:any)=>String(m.pdsa_phase||"").toUpperCase()).filter(Boolean));const pdsaCoverage=["PLAN","DO","STUDY","ACT"].filter(x=>pdsaPhases.has(x)).length;const milestoneOverdue=projectOverdueMilestones(milestones,today);const domains=recordDomains.get(p.record_id)??[];const closure=closureMap.get(p.id)||null;const delayed=isProjectDelayed({overdueActions:overdue,overdueMilestones:milestoneOverdue,target_end_date:p.target_end_date,workflow_status:p.workflow_status},today);return{...p,...r,actions:active.length,completed,progress,overdue,milestoneOverdue,objectives:objectives.length,objectiveReady,pdsaCoverage,domains,closure,delayed,route:routeForRecord("IMPROVEMENT_PROJECT",p.record_id)}});
  const activeProjects=rows.filter((x:any)=>["IN_PROGRESS","APPROVED","PENDING_APPROVAL"].includes(x.workflow_status)).length; const delayed=rows.filter((x:any)=>x.delayed).length; const allActions=rows.reduce((s:number,x:any)=>s+x.actions,0); const doneActions=rows.reduce((s:number,x:any)=>s+x.completed,0); const overall=allActions?Math.round(doneActions/allActions*100):0; const achieved=rows.filter((x:any)=>CLOSED.has(x.workflow_status)).length;

@@ -5,17 +5,17 @@ import { describe, expect, it } from "vitest";
 const read = (p: string) => readFileSync(p, "utf8");
 
 // Báo cáo thực tế: "Lỗi khi bấm đổi nhóm trong cây biểu là bị trả về trạng
-// thái duyệt phát hành là chưa đúng" — gốc rễ sâu hơn commit trước (loại
+// thái duyệt phát hành là chưa đúng" - gốc rễ sâu hơn commit trước (loại
 // record_types/binding_group/binding_group_order khỏi so sánh nội dung):
 // cột emr_rollout_items.details là jsonb, và Postgres KHÔNG giữ nguyên thứ
 // tự key khi lưu (tự chuẩn hoá nội bộ theo độ dài rồi alphabet). sanitizeDetails
 // luôn dựng lại object theo đúng thứ tự khai báo field trong
-// EMR_CATEGORY_FIELDS — khác thứ tự Postgres trả về cho existing.details. So
+// EMR_CATEGORY_FIELDS - khác thứ tự Postgres trả về cho existing.details. So
 // sánh bằng JSON.stringify thường (nhạy thứ tự key) nên 2 object CÙNG GIÁ TRỊ
 // vẫn ra 2 chuỗi khác nhau → contentChanged luôn true → MỌI PATCH có gửi
 // details (đổi nhóm/thứ tự gáy ở Cây biểu mẫu, hay bất kỳ field nào khác)
 // đều tự rút biểu mẫu đã duyệt về Nháp, không chỉ riêng trường hợp đổi nhóm.
-describe("EMR Biểu mẫu — đổi nhóm/thứ tự gáy ở Cây biểu mẫu không còn tự rút duyệt phát hành về Nháp do lệch thứ tự key jsonb", () => {
+describe("EMR Biểu mẫu - đổi nhóm/thứ tự gáy ở Cây biểu mẫu không còn tự rút duyệt phát hành về Nháp do lệch thứ tự key jsonb", () => {
   const patchRoute = read("src/app/api/emr/items/[id]/route.ts");
 
   it("so sánh nội dung details dùng canonicalJSON (chuẩn hoá thứ tự key đệ quy) thay vì JSON.stringify nhạy thứ tự key", () => {
@@ -28,7 +28,7 @@ describe("EMR Biểu mẫu — đổi nhóm/thứ tự gáy ở Cây biểu mẫ
   });
 
   // Chạy thật hàm canonicalJSON (trích trực tiếp từ source, không chép lại
-  // thuật toán) để xác nhận hành vi đúng — không chỉ so khớp chuỗi.
+  // thuật toán) để xác nhận hành vi đúng - không chỉ so khớp chuỗi.
   function loadCanonicalJSON(): (value: unknown) => string {
     const match = patchRoute.match(/function canonicalJSON\(value: unknown\): string \{[\s\S]*?\n\}\n/);
     if (!match) throw new Error("canonicalJSON not found in route source");

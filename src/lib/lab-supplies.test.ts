@@ -12,7 +12,7 @@ import {
   todayInVietnam,
 } from "./lab-supplies";
 
-describe("lotExpiryStatus — cảnh báo hạn dùng theo cấu hình từng vật tư", () => {
+describe("lotExpiryStatus - cảnh báo hạn dùng theo cấu hình từng vật tư", () => {
   it("lô không có hạn dùng thì không cảnh báo", () => {
     expect(lotExpiryStatus(null, 30, "2026-11-29")).toBe("NO_EXPIRY");
   });
@@ -29,7 +29,7 @@ describe("lotExpiryStatus — cảnh báo hạn dùng theo cấu hình từng v�
   });
 });
 
-describe("itemStockStatus — cảnh báo sắp hết theo định mức tối thiểu", () => {
+describe("itemStockStatus - cảnh báo sắp hết theo định mức tối thiểu", () => {
   it("tồn <= 0 là hết hàng", () => {
     expect(itemStockStatus(0, 5)).toBe("OUT");
     expect(itemStockStatus(-1, 0)).toBe("OUT");
@@ -54,7 +54,7 @@ describe("sortLotsFefo", () => {
   });
 });
 
-describe("số lượng — chặn giá trị sai trước khi gọi RPC", () => {
+describe("số lượng - chặn giá trị sai trước khi gọi RPC", () => {
   it("parsePositiveQuantity chỉ nhận số dương tối đa 3 chữ số thập phân", () => {
     expect(parsePositiveQuantity("12,5")).toBe(12.5);
     expect(parsePositiveQuantity("0")).toBeNull();

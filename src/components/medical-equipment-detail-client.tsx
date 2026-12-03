@@ -52,12 +52,12 @@ const EVENT_TYPE_LABEL: Record<EventType, string> = {
   TRANSFER: "Chuyển khoa / Bàn giao",
   RETURN: "Thu hồi",
   MAINTENANCE_START: "Đưa vào bảo trì/sửa chữa",
-  MAINTENANCE_DONE: "Hoàn tất bảo trì — đưa lại sử dụng",
+  MAINTENANCE_DONE: "Hoàn tất bảo trì - đưa lại sử dụng",
   NOTE: "Khác",
 };
 
 function formatDate(d: string | null) {
-  if (!d) return "—";
+  if (!d) return "-";
   return new Intl.DateTimeFormat("vi-VN").format(new Date(`${d}T00:00:00`));
 }
 
@@ -84,7 +84,7 @@ export function MedicalEquipmentDetailClient({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const departmentName = (id: string | null) => (id ? departments.find((d) => d.id === id)?.name : null) || "—";
+  const departmentName = (id: string | null) => (id ? departments.find((d) => d.id === id)?.name : null) || "-";
   const profileName = (id: string) => { const p = profiles.find((x) => x.user_id === id); return p?.full_name || p?.email || id; };
 
   useEffect(() => {
@@ -121,22 +121,22 @@ export function MedicalEquipmentDetailClient({
         <div className="panel-title">
           <div>
             <h2>Thông tin thiết bị</h2>
-            <p>Dữ liệu sổ quản lý TTBYT — mã QR dưới đây dùng để quét tra cứu nhanh ngay trên thiết bị.</p>
+            <p>Dữ liệu sổ quản lý TTBYT - mã QR dưới đây dùng để quét tra cứu nhanh ngay trên thiết bị.</p>
           </div>
           <span className={`status-badge ${STATUS_BADGE_TONE[equipment.status]}`}>{STATUS_LABEL[equipment.status]}</span>
         </div>
         <div className="detail-grid">
-          <div><span>Ký hiệu / Model</span>{equipment.model_code || "—"}</div>
-          <div><span>Mã máy</span>{equipment.machine_code || "—"}</div>
-          <div><span>Hãng sản xuất</span>{equipment.manufacturer || "—"}</div>
-          <div><span>Nước sản xuất</span>{equipment.origin_country || "—"}</div>
-          <div><span>Năm SX / SD</span>{[equipment.year_manufactured, equipment.year_in_use].filter(Boolean).join(" / ") || "—"}</div>
-          <div><span>Số lưu hành</span>{equipment.registration_number || "—"}</div>
-          <div><span>Khoa sử dụng</span>{equipment.department_id ? departmentName(equipment.department_id) : equipment.department_label || "—"}</div>
-          <div><span>Phân loại TTBYT</span>{equipment.risk_classification ? RISK_CLASSIFICATION_LABEL[equipment.risk_classification] : "— Chưa xác định —"}</div>
+          <div><span>Ký hiệu / Model</span>{equipment.model_code || "-"}</div>
+          <div><span>Mã máy</span>{equipment.machine_code || "-"}</div>
+          <div><span>Hãng sản xuất</span>{equipment.manufacturer || "-"}</div>
+          <div><span>Nước sản xuất</span>{equipment.origin_country || "-"}</div>
+          <div><span>Năm SX / SD</span>{[equipment.year_manufactured, equipment.year_in_use].filter(Boolean).join(" / ") || "-"}</div>
+          <div><span>Số lưu hành</span>{equipment.registration_number || "-"}</div>
+          <div><span>Khoa sử dụng</span>{equipment.department_id ? departmentName(equipment.department_id) : equipment.department_label || "-"}</div>
+          <div><span>Phân loại TTBYT</span>{equipment.risk_classification ? RISK_CLASSIFICATION_LABEL[equipment.risk_classification] : "- Chưa xác định -"}</div>
           <div><span>Hợp đồng</span>{[formatDate(equipment.contract_from), formatDate(equipment.contract_to)].join(" – ")}</div>
           <div><span>Hiệu lực từ</span>{formatDate(equipment.valid_from)}</div>
-          <div><span>Ghi chú</span>{equipment.notes || "—"}</div>
+          <div><span>Ghi chú</span>{equipment.notes || "-"}</div>
         </div>
       </section>
 
@@ -183,8 +183,8 @@ export function MedicalEquipmentDetailClient({
                 <tr key={ev.id}>
                   <td>{formatDate(ev.event_date)}</td>
                   <td>{EVENT_TYPE_LABEL[ev.event_type]}</td>
-                  <td>{ev.to_department_id ? departmentName(ev.to_department_id) : "—"}</td>
-                  <td>{ev.note || "—"}</td>
+                  <td>{ev.to_department_id ? departmentName(ev.to_department_id) : "-"}</td>
+                  <td>{ev.note || "-"}</td>
                   <td>{profileName(ev.created_by)}</td>
                 </tr>
               ))}
@@ -221,7 +221,7 @@ export function MedicalEquipmentDetailClient({
                   <label>
                     Khoa nhận (nếu có)
                     <select value={toDepartmentId} onChange={(e) => setToDepartmentId(e.target.value)}>
-                      <option value="">— Không chọn —</option>
+                      <option value="">- Không chọn -</option>
                       {departments.map((d) => (
                         <option key={d.id} value={d.id}>{d.name}</option>
                       ))}

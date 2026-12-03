@@ -4,9 +4,9 @@ import { describe, expect, it } from "vitest";
 const route = readFileSync("src/app/api/emr/dashboard/route.ts", "utf8");
 const categories = readFileSync("src/lib/emr-categories.ts", "utf8");
 
-describe("EMR dashboard date filter — undated records must not vanish from the overview", () => {
+describe("EMR dashboard date filter - undated records must not vanish from the overview", () => {
   it("no longer requires due_date to exist before keeping an item in a date-filtered window", () => {
-    // the pre-fix bug: `!!x.due_date && (...)` — dropped every undated item
+    // the pre-fix bug: `!!x.due_date && (...)` - dropped every undated item
     // (Quy trình/Biểu mẫu reference records) the moment any date filter was active,
     // even though /api/emr/items (the detail page's own source) never date-filters at all.
     expect(route).not.toContain("allItems.filter(x => !!x.due_date && (!from || x.due_date >= from) && (!to || x.due_date <= to))");
@@ -34,7 +34,7 @@ describe("EMR dashboard date filter — undated records must not vanish from the
   });
 });
 
-describe("EMR dashboard date filter — behavioral coverage of the fixed predicate", () => {
+describe("EMR dashboard date filter - behavioral coverage of the fixed predicate", () => {
   // Kept byte-identical to the route's own filter expression (verified against
   // the real source above) so this test actually exercises the shipped logic,
   // not just a string match against it.

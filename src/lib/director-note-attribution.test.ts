@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 const read = (p: string) => readFileSync(p, "utf8");
 
 // Phát hiện Thấp: "Bút phê GĐ" là text tự do, không ai biết ai ghi lúc nào.
-// Không thêm cột director_note_by/director_note_at (cần migration) — đọc lại
+// Không thêm cột director_note_by/director_note_at (cần migration) - đọc lại
 // chính audit_logs đã ghi mỗi lần director_note đổi (route PATCH đã ghi từ
 // trước) để suy ra ai/lúc nào, 1 nguồn dữ liệu duy nhất.
 describe("'Bút phê GĐ' hiện được ai ghi và lúc nào, không cần migration", () => {

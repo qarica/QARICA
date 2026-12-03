@@ -6,7 +6,7 @@ const SELECT =
   "id,department_id,full_name,date_of_birth,gender,national_id,phone,email,license_type,license_number,license_issued_at,license_issued_by,professional_title,display_title,scope_of_practice,proposed_technique,registration_date,decision_no,decision_signed_at,decision_signed_by,decision_status,decision_file_path,decision_file_name,decision_verified_at,decision_verified_by,practice_status_note,license_expiry_date,notes,created_at,updated_at";
 const LICENSE_TYPES = new Set(["GPHN", "CCHN", "CCHN_DUOC"]);
 // DA_KY (Đã ký) chỉ đạt được qua thao tác xác minh (verify_completed trong
-// PATCH [id]/route.ts — cần file quyết định thật + người xác minh khác người
+// PATCH [id]/route.ts - cần file quyết định thật + người xác minh khác người
 // vừa sửa), không cho đặt thẳng lúc tạo mới.
 const CREATABLE_DECISION_STATUSES = new Set(["CHUA_SOAN", "DA_SOAN", "LUU_HO_SO"]);
 const clean = (value: unknown) => String(value ?? "").trim();

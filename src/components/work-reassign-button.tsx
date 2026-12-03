@@ -87,7 +87,7 @@ export function WorkReassignButton({ source, id, title }: { source: "REMINDER" |
                   <button type="button" key={p.user_id} role="option" aria-selected={to?.user_id === p.user_id} onClick={() => { setTo(p); setExtName(null); }}
                     style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, width: "100%", padding: "8px 12px", border: 0, borderBottom: "1px solid var(--line, #e5ecef)", background: to?.user_id === p.user_id ? "#e8f0fe" : "transparent", textAlign: "left", cursor: "pointer" }}>
                     <strong>{p.full_name}</strong>
-                    <small className="muted">{[p.job_title, p.department_name].filter(Boolean).join(" · ") || "—"}</small>
+                    <small className="muted">{[p.job_title, p.department_name].filter(Boolean).join(" · ") || "-"}</small>
                   </button>
                 ))}
                 {source !== "WORK_PLAN" && list !== null && q.trim().length >= 2 ? (

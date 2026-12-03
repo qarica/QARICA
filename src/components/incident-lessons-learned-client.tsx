@@ -105,7 +105,7 @@ export function IncidentLessonsLearnedClient({ recordId }: { recordId: string })
         <label>Ghi chú duyệt<textarea rows={2} disabled={!editable || published} value={lesson.review_note || ""} onChange={(e) => patch("review_note", e.target.value)} /></label>
         <label className="wide check-card"><input type="checkbox" disabled={!editable || published} checked={!!lesson.deidentified_confirmed} onChange={(e) => patch("deidentified_confirmed", e.target.checked)} /><span>Tôi xác nhận nội dung dùng để phổ biến đã được rà soát và không còn thông tin nhận diện người bệnh/nhân viên không cần thiết.</span></label>
       </div>
-      <div className="lesson-note">Trạng thái sự cố: <strong>{incidentStatus || "—"}</strong>. Có thể lưu bản nháp trong giai đoạn theo dõi; chỉ được phát hành sau khi sự cố đã đóng và người có quyền đóng sự cố duyệt.</div>
+      <div className="lesson-note">Trạng thái sự cố: <strong>{incidentStatus || "-"}</strong>. Có thể lưu bản nháp trong giai đoạn theo dõi; chỉ được phát hành sau khi sự cố đã đóng và người có quyền đóng sự cố duyệt.</div>
       {!published && editable ? <div className="lesson-actions"><button className="button secondary" type="submit" disabled={busy}>{busy ? "Đang lưu…" : "Lưu bản nháp"}</button>{canPublish ? <button className="button primary" type="button" disabled={busy || !lesson.deidentified_confirmed} onClick={(e) => void save(e, true)}>Duyệt & phát hành</button> : null}</div> : null}
       {published && lesson.published_at ? <div className="lesson-note">Đã phát hành lúc {new Date(lesson.published_at).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}.</div> : null}
     </form>}

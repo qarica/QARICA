@@ -1,13 +1,13 @@
 /* =========================================================
-   QARICA — CLEAN UI SYSTEM (v2 — post-mortem fixes applied)
+   QARICA - CLEAN UI SYSTEM (v2 - post-mortem fixes applied)
    Navy palette · readable typography · viewport-safe modals
    ========================================================= */
 
 :root {
-  /* --bg/--surface/--text/--muted/--line removed (2026-11-13) — globals.css
+  /* --bg/--surface/--text/--muted/--line removed (2026-11-13) - globals.css
      is the sole source of truth for these; a plain, non-!important :root
      redeclaration here still silently outranked it by import order alone
-     (the exact bug class already fixed once for qlvb-theme.css — see
+     (the exact bug class already fixed once for qlvb-theme.css - see
      brand-token-single-source.test.ts). */
   --navy: #1D4ED8;
   --navy-dark: #172554;
@@ -15,7 +15,7 @@
   --navy-soft: #EEF2FF;
   --focus: #93c5fd;
 
-  /* Type scale — single source of truth. Reference these tokens
+  /* Type scale - single source of truth. Reference these tokens
      instead of hard-coding new font-size values in component CSS. */
   --fs-2xl: 28px;
   --fs-xl: 20px;
@@ -26,7 +26,7 @@
   --fs-2xs: 11px;
   --fs-3xs: 10px;
 
-  /* Layout constants used by calc() below — change here, not inline */
+  /* Layout constants used by calc() below - change here, not inline */
   --mobile-nav-h: 70px;
   --mobile-nav-gap: 14px;
 }
@@ -71,7 +71,7 @@ body {
   min-height: 100vh;
   background: var(--bg) !important;
   color: var(--text) !important;
-  /* --brand/--brand-dark/--brand-soft now live only in globals.css —
+  /* --brand/--brand-dark/--brand-soft now live only in globals.css -
      see the comment there. Do not redeclare here. */
   /* FIX: --line and --muted were previously self-referencing
      (literally set to var() of themselves) inside this same rule, which the
@@ -80,11 +80,11 @@ body {
      back to the browser default (transparent / inherited), which is
      very likely the real source of the "nền giao diện chưa đồng nhất"
      and stray border/teal artifacts reported in the post-mortem.
-     Fix: do not redeclare tokens that are unchanged from :root —
+     Fix: do not redeclare tokens that are unchanged from :root -
      they already inherit correctly without being restated here. */
 }
 
-/* Universal keyboard-focus ring — was entirely missing before.
+/* Universal keyboard-focus ring - was entirely missing before.
    Required for BK01/checklist data entry done via keyboard/tab. */
 .workspace-app *:focus-visible {
   outline: 2px solid var(--focus) !important;
@@ -242,10 +242,10 @@ body {
 
 /* FIX: .workspace-strip-inner, .workspace-context và .workspace-tabs
    chưa từng có quy tắc bố cục (display/gap/padding) ở bất kỳ đâu trong
-   toàn bộ codebase — chỉ có màu chữ nằm rải rác ở 2 file CSS đã xóa.
+   toàn bộ codebase - chỉ có màu chữ nằm rải rác ở 2 file CSS đã xóa.
    Đây là nguyên nhân "nghĩa vụĐiều hành QLCL" dính liền nhau và các tab
    con (Kế hoạch/Lịch QLCL/Chỉ đạo.../Nghĩa vụ báo cáo) chen chúc không
-   có khoảng cách. Viết đầy đủ bố cục ở đây — nơi duy nhất còn tồn tại
+   có khoảng cách. Viết đầy đủ bố cục ở đây - nơi duy nhất còn tồn tại
    lâu dài, không rải ra file khác nữa. */
 .workspace-app .workspace-strip-inner {
   display: flex !important;
@@ -404,11 +404,11 @@ body {
    Header and footer fixed,
    only body scrolls.
 
-   IMPORTANT — root cause of "một số modal đúng, một số modal lỗi":
+   IMPORTANT - root cause of "một số modal đúng, một số modal lỗi":
    this contract only matches THREE named wrapper classes
    (.modal-card, .domain-create-modal, .lifecycle-modal-card).
    The post-mortem lists 15+ distinct modal screens (Finding, CAPA,
-   Audit/Tracer, báo cáo sự cố, v.v.) — any of those whose React
+   Audit/Tracer, báo cáo sự cố, v.v.) - any of those whose React
    component uses a different wrapper class name will NOT get this
    contract and will keep breaking, regardless of how many times this
    file is edited.
@@ -504,7 +504,7 @@ body {
 /* FIX: domain-create-client.tsx (dùng cho Chỉ đạo/Yêu cầu, Nghĩa vụ báo
    cáo, Tự đánh giá, Audit/Tracer, Tiếp đoàn...) lồng nội dung trong
    <form> và đặt tên vùng cuộn là .domain-create-grid thay vì
-   .modal-body — rule .modal-body phía trên không khớp nên vùng này
+   .modal-body - rule .modal-body phía trên không khớp nên vùng này
    không được lệnh co giãn/cuộn chắc chắn, đẩy nút Lưu khuất khỏi màn
    hình. Thêm đúng selector cho trường hợp này. */
 .modal-backdrop > .modal-card > form > .domain-create-grid {
@@ -630,7 +630,7 @@ body {
   }
 
   /* FIX: .mobile-bottom-nav chưa từng có CSS cho từng mục con (link,
-     button "Menu") — chỉ có khung ngoài, nên icon/chữ trôi tự do không
+     button "Menu") - chỉ có khung ngoài, nên icon/chữ trôi tự do không
      căn giữa, nút Menu hiện viền mặc định của trình duyệt. Viết đầy đủ
      ở đây, áp dụng chung cho cả <a> và <button> bên trong. */
   .mobile-bottom-nav > a,

@@ -13,8 +13,8 @@ export function PersonalReminders({organizationId,userId}:{organizationId:string
  const supabase=createClient();
  const [title,setTitle]=useState(""); const [due,setDue]=useState(""); const [priority,setPriority]=useState("NORMAL"); const [category,setCategory]=useState("KHAC");
  const [remindEnabled,setRemindEnabled]=useState(false); const [remindTime,setRemindTime]=useState("08:00");
- // Yêu cầu tường minh: áp dụng khung 5W1H (Why/Where/How — What=title,
- // Who=chính mình, When=due đã có sẵn) + SMART (Measurable — Specific đã là
+ // Yêu cầu tường minh: áp dụng khung 5W1H (Why/Where/How - What=title,
+ // Who=chính mình, When=due đã có sẵn) + SMART (Measurable - Specific đã là
  // title, Time-bound đã là due) vào việc cá nhân. Thu gọn mặc định (giống
  // doc-intake-toggle) vì đa số note nhanh không cần lập kế hoạch đầy đủ.
  const [planOpen,setPlanOpen]=useState(false);
@@ -53,10 +53,10 @@ export function PersonalReminders({organizationId,userId}:{organizationId:string
     </div>
     <button type="button" className="button tertiary small pr-plan-toggle" aria-expanded={planOpen} onClick={()=>setPlanOpen(v=>!v)}>{planOpen?"Thu gọn lập kế hoạch":"+ Lập kế hoạch đầy đủ (5W1H + SMART)"}</button>
     {planOpen?<div className="pr-plan-fields">
-     <label><span>Tại sao (Why) — lý do/mục đích</span><input className="input" placeholder="Vì sao việc này cần làm..." value={whyText} onChange={e=>setWhyText(e.target.value)}/></label>
-     <label><span>Ở đâu (Where) — không bắt buộc</span><input className="input" placeholder="Địa điểm thực hiện..." value={whereText} onChange={e=>setWhereText(e.target.value)}/></label>
-     <label><span>Như thế nào (How) — cách thực hiện</span><input className="input" placeholder="Các bước / cách làm..." value={howText} onChange={e=>setHowText(e.target.value)}/></label>
-     <label><span>Mục tiêu đo lường được (SMART — Measurable)</span><input className="input" placeholder="Ví dụ: hoàn thành 100% nội dung, đạt chỉ tiêu X..." value={smartTarget} onChange={e=>setSmartTarget(e.target.value)}/></label>
+     <label><span>Tại sao (Why) - lý do/mục đích</span><input className="input" placeholder="Vì sao việc này cần làm..." value={whyText} onChange={e=>setWhyText(e.target.value)}/></label>
+     <label><span>Ở đâu (Where) - không bắt buộc</span><input className="input" placeholder="Địa điểm thực hiện..." value={whereText} onChange={e=>setWhereText(e.target.value)}/></label>
+     <label><span>Như thế nào (How) - cách thực hiện</span><input className="input" placeholder="Các bước / cách làm..." value={howText} onChange={e=>setHowText(e.target.value)}/></label>
+     <label><span>Mục tiêu đo lường được (SMART - Measurable)</span><input className="input" placeholder="Ví dụ: hoàn thành 100% nội dung, đạt chỉ tiêu X..." value={smartTarget} onChange={e=>setSmartTarget(e.target.value)}/></label>
      <small className="muted">What = nội dung việc ở trên · Who = chính bạn · When = hạn bên trên.</small>
     </div>:null}
    </div>

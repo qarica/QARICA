@@ -15,7 +15,7 @@ export const runtime = "nodejs";
 // Bước 1 của đính kèm "tải thẳng lên storage": file lớn (vài MB trở lên) gửi
 // qua route Vercel bị chặn ở giới hạn body của nền tảng, nên trình duyệt tải
 // thẳng lên Supabase bằng đường dẫn có chữ ký một lần. Route này CHỈ cấp đường
-// dẫn — kiểm tra quyền (.manage), tổ chức của văn bản, loại file và dung lượng
+// dẫn - kiểm tra quyền (.manage), tổ chức của văn bản, loại file và dung lượng
 // khai báo; không ghi gì vào DB. Dung lượng/mime thật được kiểm lại ở bước xác
 // nhận (../confirm) vì số khai báo từ client không đáng tin.
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {

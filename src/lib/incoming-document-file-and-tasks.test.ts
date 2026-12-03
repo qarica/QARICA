@@ -5,7 +5,7 @@ const read = (p: string) => readFileSync(p, "utf8");
 
 // Phản hồi thực tế: ban đầu tham khảo luồng "AI tự đọc & điền" từ một app
 // ngoài, nhưng người dùng quyết định KHÔNG cần AI (chưa có API key, không
-// muốn xử lý việc đó) — bỏ hẳn route /api/incoming-documents/extract và thư
+// muốn xử lý việc đó) - bỏ hẳn route /api/incoming-documents/extract và thư
 // viện gọi AI. Giữ lại 2 phần không phụ thuộc AI vẫn hữu ích độc lập: đính
 // kèm file gốc (PDF/DOCX) vào công văn, và "Tạo công việc từ văn bản" với
 // Chủ trì (bắt buộc) + Phối hợp (không bắt buộc).
@@ -50,7 +50,7 @@ describe("Migration: file_path/file_name cho incoming_documents + bảng incomin
   });
 });
 
-describe("API /api/incoming-documents/[id]/file — đính kèm theo đúng quy ước document_publications", () => {
+describe("API /api/incoming-documents/[id]/file - đính kèm theo đúng quy ước document_publications", () => {
   const route = read("src/app/api/incoming-documents/[id]/file/route.ts");
 
   it("dùng chung bucket qlcl-evidence và evidenceFilePolicy để lọc loại file", () => {
@@ -65,7 +65,7 @@ describe("API /api/incoming-documents/[id]/file — đính kèm theo đúng quy 
   });
 });
 
-describe("API /api/incoming-documents/[id]/tasks — Chủ trì bắt buộc, Phối hợp không bắt buộc", () => {
+describe("API /api/incoming-documents/[id]/tasks - Chủ trì bắt buộc, Phối hợp không bắt buộc", () => {
   const collectionRoute = read("src/app/api/incoming-documents/[id]/tasks/route.ts");
   const itemRoute = read("src/app/api/incoming-documents/[id]/tasks/[taskId]/route.ts");
 

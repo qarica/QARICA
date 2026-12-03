@@ -6,8 +6,8 @@ const read = (p: string) => readFileSync(p, "utf8");
 // Bug: "Việc sắp đến hạn" (và nhãn OVERDUE/ngày hạn của note cá nhân trong
 // bảng "Tất cả") hiện sai lùi 1 ngày so với note thật (vd note hạn 08/10 lại
 // hiện 07/10). personal-reminders.tsx lưu due_at bằng
-// new Date(`${due}T00:00:00`).toISOString() — nửa đêm giờ VN (UTC+7) quy đổi
-// UTC lùi về 17h hôm trước — nên dateOnly() cắt 10 ký tự đầu của due_at lấy
+// new Date(`${due}T00:00:00`).toISOString() - nửa đêm giờ VN (UTC+7) quy đổi
+// UTC lùi về 17h hôm trước - nên dateOnly() cắt 10 ký tự đầu của due_at lấy
 // nhầm NGÀY UTC thay vì ngày giờ VN người dùng thực sự chọn. Phải quy đổi qua
 // hcmDateKey() (src/lib/hcm-date.ts), không cắt chuỗi thô.
 describe("Note cá nhân (personal_reminders.due_at): ngày hiển thị phải theo giờ VN, không cắt chuỗi UTC thô", () => {

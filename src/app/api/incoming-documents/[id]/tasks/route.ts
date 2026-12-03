@@ -9,7 +9,7 @@ async function loadDocument(admin: ReturnType<typeof createAdminClient>, id: str
   return admin.from("incoming_documents").select("id,organization_id,summary").eq("id", id).maybeSingle();
 }
 
-// "Tạo công việc từ văn bản" — một người chủ trì (bắt buộc) + nhiều người
+// "Tạo công việc từ văn bản" - một người chủ trì (bắt buộc) + nhiều người
 // phối hợp (không bắt buộc), liên kết trực tiếp với công văn đến. Bảng riêng
 // (incoming_document_tasks), không đi qua cơ chế actions/records chung vì
 // incoming_documents vốn là bảng độc lập ngoài Registry.

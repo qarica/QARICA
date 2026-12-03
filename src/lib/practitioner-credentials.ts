@@ -40,14 +40,14 @@ export function formatDateVN(value?: string | null): string {
 }
 
 // Sinh BẢN NHÁP văn bản "Quyết định phân công người hành nghề" từ dữ liệu hồ
-// sơ — thay cho bước thủ công trong file Excel gốc (ghép công thức rồi copy
+// sơ - thay cho bước thủ công trong file Excel gốc (ghép công thức rồi copy
 // tay sang ChatGPT). Hoàn toàn xác định (deterministic), không gọi AI. Luôn
 // mở đầu bằng dòng cảnh báo "bản nháp" vì đây không phải mẫu nội bộ chính
-// thức của từng đơn vị — người có thẩm quyền QLCL/lãnh đạo phải rà soát căn
+// thức của từng đơn vị - người có thẩm quyền QLCL/lãnh đạo phải rà soát căn
 // cứ pháp lý, số liệu và văn phong trước khi trình ký.
 export function buildAssignmentDecisionDraft(credential: PractitionerCredential, documents: CredentialDocument[] = []): string {
   const lines: string[] = [];
-  lines.push("[BẢN NHÁP TỰ ĐỘNG — người có thẩm quyền QLCL/lãnh đạo đơn vị cần rà soát số liệu, căn cứ pháp lý và văn phong trước khi trình ký. Không dùng trực tiếp làm văn bản chính thức.]");
+  lines.push("[BẢN NHÁP TỰ ĐỘNG - người có thẩm quyền QLCL/lãnh đạo đơn vị cần rà soát số liệu, căn cứ pháp lý và văn phong trước khi trình ký. Không dùng trực tiếp làm văn bản chính thức.]");
   lines.push("");
   lines.push("QUYẾT ĐỊNH");
   lines.push("Về việc phân công phạm vi hoạt động chuyên môn cho người hành nghề");

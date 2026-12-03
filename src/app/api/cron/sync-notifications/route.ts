@@ -4,7 +4,7 @@ import { getWorkYear } from "@/lib/work-year";
 import { syncActionRemindersForUser, syncDocumentPublicationReviewRemindersForUser, syncEmrRemindersForUser, syncMonitoringOverdueForUser, syncQualityAttentionForUser, syncPersonalRemindersForUser, syncPhysicianLicenseRemindersForUser, syncWorkFollowupDueForUser } from "@/lib/notification-sync";
 
 // Every /api/notifications/sync-* route only ever fires for the user whose
-// browser is currently polling it (notification-bell.tsx's setInterval) — a
+// browser is currently polling it (notification-bell.tsx's setInterval) - a
 // user who never opens the app never gets an overdue reminder. This endpoint
 // closes that gap by running the SAME shared per-user functions for every
 // active user, triggered by Vercel Cron instead of a browser tab. It calls
@@ -12,7 +12,7 @@ import { syncActionRemindersForUser, syncDocumentPublicationReviewRemindersForUs
 // business logic, so the per-user polling routes and this cron can never
 // drift apart (CLAUDE.md: một nghiệp vụ chỉ có một nguồn sự thật).
 //
-// Requires a CRON_SECRET env var (set in Vercel project settings — not
+// Requires a CRON_SECRET env var (set in Vercel project settings - not
 // something a code change can provide) and a matching entry in vercel.json's
 // "crons" array. Vercel sends "Authorization: Bearer $CRON_SECRET" on its own
 // scheduled invocations; without that header matching, every request is

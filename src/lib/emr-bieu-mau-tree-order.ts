@@ -1,8 +1,8 @@
-// Thứ tự dựng Cây biểu mẫu (emr-bieu-mau-tree-client.tsx) — tách ra dùng
+// Thứ tự dựng Cây biểu mẫu (emr-bieu-mau-tree-client.tsx) - tách ra dùng
 // chung với Excel xuất từ cây (items/export/route.ts, groupBy=binding_group)
 // vì trước đó 2 nơi tự sắp xếp khác nhau: cây theo sort_order của nhóm gáy +
 // binding_group_order của biểu mẫu, Excel lại sắp theo A-Z tên nhóm + A-Z
-// tiêu đề — khiến file xuất không khớp thứ tự hiển thị trên phần mềm. Giữ 1
+// tiêu đề - khiến file xuất không khớp thứ tự hiển thị trên phần mềm. Giữ 1
 // nguồn logic sắp xếp duy nhất để không lệch lại về sau.
 export const BIEU_MAU_TREE_UNGROUPED = "Chưa phân nhóm";
 
@@ -26,7 +26,7 @@ export function sortBieuMauGroupNames(names: string[], groups: BindingGroupMeta[
 }
 
 // "Số TT biểu mẫu" đánh số liên tục trong từng gáy (details.binding_group_order)
-// — biểu mẫu chưa có số thứ tự xếp sau cùng, ổn định theo tên.
+// - biểu mẫu chưa có số thứ tự xếp sau cùng, ổn định theo tên.
 export function sortBieuMauGroupItems<T extends { details: Record<string, unknown> | null; title: string }>(items: T[]): T[] {
   return [...items].sort((a, b) => {
     const oa = Number(a.details?.binding_group_order);

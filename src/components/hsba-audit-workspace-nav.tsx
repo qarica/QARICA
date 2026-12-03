@@ -16,10 +16,10 @@ export function HsbaAuditWorkspaceNav() {
   const auditType = normalizeInternalAuditType(searchParams.get("type"));
 
   // Dùng chung class .module-tabs (module-modern.css/tqm-charts.css) thay vì
-  // bảng màu/kiểu dáng riêng — đúng "format chung" mọi nơi khác trong app
+  // bảng màu/kiểu dáng riêng - đúng "format chung" mọi nơi khác trong app
   // đang dùng cho hàng tab (vd assessments "Quản lý bộ tiêu chí"). Trước đây
   // dùng inline style riêng để né lỗi <style jsx> không scope đúng khi trùng
-  // tên class cục bộ với emr-workspace-nav.tsx (.emr-tab) — .module-tabs là
+  // tên class cục bộ với emr-workspace-nav.tsx (.emr-tab) - .module-tabs là
   // class CHUNG, định nghĩa 1 lần duy nhất trong CSS toàn cục (không phải
   // <style jsx>), nên không gặp lại lớp lỗi đó.
   return (

@@ -79,7 +79,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
   // Đồng bộ 1 chiều từ sự kiện vào thiết bị cho các loại sự kiện có ánh xạ rõ
-  // ràng tới 1 trường đang theo dõi (department_id/status) — tránh 2 nguồn sự
+  // ràng tới 1 trường đang theo dõi (department_id/status) - tránh 2 nguồn sự
   // thật lệch nhau giữa "trạng thái/khoa hiện tại" và lịch sử sự kiện. RETURN/
   // NOTE chỉ ghi log, không có hiệu ứng tự động.
   const equipmentPatch: Record<string, unknown> = {};

@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 // EMR's own data model and Go-live gate logic separate (CLAUDE.md principle
 // 3), but surface EMR items that have an owner + due date in the two
 // cross-module aggregator views that already exist for every other module
-// — "Việc của tôi" and "Lịch QLCL" — reading emr_rollout_items directly
+// - "Việc của tôi" and "Lịch QLCL" - reading emr_rollout_items directly
 // (no duplicate/copied table).
 describe("EMR items surface in Lịch QLCL (calendar) as their own event kind", () => {
   const calendar = readFileSync("src/app/(app)/calendar/page.tsx", "utf8");
@@ -23,10 +23,10 @@ describe("EMR items surface in Lịch QLCL (calendar) as their own event kind", 
   });
 
   // Báo cáo thực tế "Tổng quan EMR chưa đồng bộ": Biểu mẫu còn Nháp (chưa
-  // duyệt phát hành) chưa được coi là đang triển khai chính thức — không nên
+  // duyệt phát hành) chưa được coi là đang triển khai chính thức - không nên
   // hiện "Đang triển khai/Quá hạn triển khai" trên lịch chung cho hạng mục
   // còn chưa duyệt, nhất quán với Tổng quan EMR và nhắc hạn.
-  it("loại Biểu mẫu còn Nháp khỏi lịch — chưa duyệt phát hành thì chưa coi là đang triển khai", () => {
+  it("loại Biểu mẫu còn Nháp khỏi lịch - chưa duyệt phát hành thì chưa coi là đang triển khai", () => {
     expect(calendar).toContain('if (item.category === "BIEU_MAU" && item.publish_status === "DRAFT") continue;');
   });
 
@@ -55,14 +55,14 @@ describe("EMR items surface in Việc của tôi (My Work), scoped to the viewer
   });
 
   // EMR items are scoped to a department (owner_department_id / department_ids),
-  // not a specific assignee user like Action — "my work" for EMR means "my
+  // not a specific assignee user like Action - "my work" for EMR means "my
   // department's open EMR items", filtered client-side like the EMR
   // dashboard route already does for the same array-column reason.
-  it("scopes to the viewer's own department — owner or member of department_ids — not every item in the org", () => {
+  it("scopes to the viewer's own department - owner or member of department_ids - not every item in the org", () => {
     expect(tasks).toContain("item.owner_department_id===user.primaryDepartmentId||item.department_ids?.includes(user.primaryDepartmentId)");
   });
 
-  it("loại Biểu mẫu còn Nháp khỏi 'Việc của tôi' — chưa duyệt phát hành thì chưa coi là đang triển khai", () => {
+  it("loại Biểu mẫu còn Nháp khỏi 'Việc của tôi' - chưa duyệt phát hành thì chưa coi là đang triển khai", () => {
     expect(tasks).toContain('!(item.category==="BIEU_MAU"&&item.publish_status==="DRAFT")');
   });
 

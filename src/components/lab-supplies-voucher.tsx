@@ -33,7 +33,7 @@ function readParty(kind: string): string {
   try { return window.localStorage.getItem(PARTY_KEY(kind)) || ""; } catch { return ""; }
 }
 function writeParty(kind: string, value: string) {
-  try { if (value.trim()) window.localStorage.setItem(PARTY_KEY(kind), value.trim()); } catch { /* không có localStorage — bỏ qua */ }
+  try { if (value.trim()) window.localStorage.setItem(PARTY_KEY(kind), value.trim()); } catch { /* không có localStorage - bỏ qua */ }
 }
 
 export function LabVoucher({ kind, items, lots, movements, today, incoming, onConsumed, onDone }: { kind: "RECEIPT" | "ISSUE"; items: Item[]; lots: Lot[]; movements: Movement[]; today: string; incoming: VoucherIncoming; onConsumed: () => void; onDone: (text: string) => void }) {
@@ -69,7 +69,7 @@ export function LabVoucher({ kind, items, lots, movements, today, incoming, onCo
   // Quét mã / bấm "Nhập"/"Xuất" từ nơi khác → thêm dòng cho vật tư đó.
   const seen = useRef(0);
   useEffect(() => {
-    // Chỉ nhận yêu cầu dành cho đúng loại phiếu này, và chỉ dùng MỘT lần (báo lại cho vỏ trang xóa đi) — tránh việc quét ở
+    // Chỉ nhận yêu cầu dành cho đúng loại phiếu này, và chỉ dùng MỘT lần (báo lại cho vỏ trang xóa đi) - tránh việc quét ở
     // tab Nhập kho rồi chuyển sang Xuất kho lại tự thêm dòng.
     if (!incoming || incoming.target !== kind || incoming.key === seen.current) return;
     seen.current = incoming.key;
@@ -155,7 +155,7 @@ export function LabVoucher({ kind, items, lots, movements, today, incoming, onCo
       setReferenceNo("");
       setNote("");
       const written = json.result?.lines ?? payloadLines.length;
-      onDone(`Đã ghi phiếu ${MOVEMENT_LABEL[type].toLowerCase()} — ${filled.length} dòng${written !== filled.length ? ` (${written} lô ghi sổ)` : ""}.`);
+      onDone(`Đã ghi phiếu ${MOVEMENT_LABEL[type].toLowerCase()} - ${filled.length} dòng${written !== filled.length ? ` (${written} lô ghi sổ)` : ""}.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Có lỗi xảy ra.");
     } finally {
@@ -173,7 +173,7 @@ export function LabVoucher({ kind, items, lots, movements, today, incoming, onCo
         <div className="panel-title">
           <div>
             <h2>{kind === "RECEIPT" ? "Phiếu nhập kho" : type === "ISSUE" ? "Phiếu xuất dùng" : "Phiếu hủy hàng"}</h2>
-            <p>{kind === "RECEIPT" ? "Hàng về: quét mã hoặc chọn vật tư, ghi số lô, hạn dùng và số lượng. Một phiếu nhiều dòng." : "Chỉ cần chọn vật tư và số lượng — hệ thống tự lấy từ lô có hạn dùng gần nhất trước."}</p>
+            <p>{kind === "RECEIPT" ? "Hàng về: quét mã hoặc chọn vật tư, ghi số lô, hạn dùng và số lượng. Một phiếu nhiều dòng." : "Chỉ cần chọn vật tư và số lượng - hệ thống tự lấy từ lô có hạn dùng gần nhất trước."}</p>
           </div>
           {kind === "ISSUE" ? (
             <div className="ls-seg" role="group" aria-label="Loại phiếu xuất">
@@ -220,13 +220,13 @@ export function LabVoucher({ kind, items, lots, movements, today, incoming, onCo
                   </label>
                   {kind === "ISSUE" ? (
                     <div className="ls-alloc" aria-label={`Dòng ${idx + 1}: phân bổ lô`}>
-                      {!item ? <span className="muted">—</span> : v.qty === null ? <span className="muted">Nhập số lượng để xem lô sẽ lấy</span> : (
+                      {!item ? <span className="muted">-</span> : v.qty === null ? <span className="muted">Nhập số lượng để xem lô sẽ lấy</span> : (
                         <>
                           {v.allocations.map((a) => {
                             const st = lotExpiryStatus(a.expiry_date, item.expiry_warning_days, today);
                             return <span key={a.lot_id} className={`ls-chip ${st === "EXPIRED" ? "danger" : st === "EXPIRING" ? "warning" : ""}`}>Lô {a.lot_number}{a.expiry_date ? ` · HSD ${fmtDate(a.expiry_date)}` : ""} × {formatQuantity(a.quantity)}</span>;
                           })}
-                          {v.older ? <span className="ls-fefo-warn" role="status">⚠ Không theo FEFO: còn lô {v.older.lot_number}{v.older.expiry_date ? ` (HSD ${fmtDate(v.older.expiry_date)})` : ""} hết hạn sớm hơn. Vẫn ghi được — chỉ nên chọn tay khi thực tế đã lấy lô này.</span> : null}
+                          {v.older ? <span className="ls-fefo-warn" role="status">⚠ Không theo FEFO: còn lô {v.older.lot_number}{v.older.expiry_date ? ` (HSD ${fmtDate(v.older.expiry_date)})` : ""} hết hạn sớm hơn. Vẫn ghi được - chỉ nên chọn tay khi thực tế đã lấy lô này.</span> : null}
                           {v.shortage > 0 ? <span className="ls-chip danger">Thiếu {formatQuantity(v.shortage)} {item.unit}</span> : null}
                           <select aria-label={`Dòng ${idx + 1}: đổi lô`} value={l.manualLot} onChange={(e) => update(l.key, { manualLot: e.target.value })}>
                             <option value="">Tự động (hạn gần nhất trước)</option>
@@ -264,9 +264,9 @@ export function LabVoucher({ kind, items, lots, movements, today, incoming, onCo
                   <td className="ls-stt">{idx + 1}</td>
                   <td>{fmtDate(m.movement_date)}</td><td>{MOVEMENT_LABEL[m.movement_type]}</td>
                   <td><strong>{m.item?.name}</strong><span className="subline">{m.item?.code}</span></td>
-                  <td>{m.lot?.lot_number || "—"}</td>
+                  <td>{m.lot?.lot_number || "-"}</td>
                   <td className="ls-num">{formatQuantity(Math.abs(num(m.quantity_delta)))} {m.item?.unit}</td>
-                  <td>{[m.reference_no, m.counterparty].filter(Boolean).join(" · ") || "—"}</td>
+                  <td>{[m.reference_no, m.counterparty].filter(Boolean).join(" · ") || "-"}</td>
                 </tr>
               ))}
               {!recent.length ? <tr><td colSpan={7}><div className="empty-state">Chưa có phiếu nào.</div></td></tr> : null}

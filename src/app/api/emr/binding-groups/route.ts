@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => ({}));
   const name = String(body.name || "").trim();
   if (!name) return NextResponse.json({ error: "Tên nhóm gáy không được để trống." }, { status: 400 });
-  // Mã nhóm (vd số La Mã "V") tách riêng khỏi tên đầy đủ — tùy chọn, không
+  // Mã nhóm (vd số La Mã "V") tách riêng khỏi tên đầy đủ - tùy chọn, không
   // bắt buộc theo đúng cách name/sort_order đã tùy chọn trước đó.
   const code = body.code !== undefined ? String(body.code || "").trim() || null : null;
 
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, group: data });
   }
 
-  // ignoreDuplicates swallows the row on a pre-existing name — look it up so
+  // ignoreDuplicates swallows the row on a pre-existing name - look it up so
   // the caller still gets back a usable id (declaring an already-declared
   // name is a no-op, not an error).
   const existing = await admin.from("emr_binding_groups").select("id,name,code,sort_order,is_active").eq("organization_id", organizationId).eq("name", name).maybeSingle();

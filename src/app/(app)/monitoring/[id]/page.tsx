@@ -17,7 +17,7 @@ import { createClient } from "@/lib/supabase/server";
 const RESULT_LABELS: Record<string, string> = { PASS: "Đạt", PARTIAL: "Đạt một phần", FAIL: "Không đạt", NA: "/", NOT_ASSESSED: "Chưa đánh giá" };
 
 function formatHcmDateTime(value?: string | null) {
-  if (!value) return "—";
+  if (!value) return "-";
   return new Date(value).toLocaleString("vi-VN", {
     timeZone: "Asia/Ho_Chi_Minh",
     hour: "2-digit",
@@ -91,7 +91,7 @@ export default async function MonitoringRoundPage({ params }: { params: Promise<
   const partialCount = rows.filter((x: any) => x.response?.result_status === "PARTIAL").length;
   const failCount = rows.filter((x: any) => x.response?.result_status === "FAIL").length;
   const naCount = rows.filter((x: any) => x.response?.result_status === "NA").length;
-  // "Đạt 1 phần" không tính là Đạt cũng không tính là Không đạt — loại khỏi
+  // "Đạt 1 phần" không tính là Đạt cũng không tính là Không đạt - loại khỏi
   // mẫu số tỷ lệ đạt giống cách "/" (NA) đã được loại từ trước, không phát
   // minh quy ước điểm cộng một nửa khi tiêu chuẩn chấm điểm chưa yêu cầu.
   const denominator = passCount + failCount;
@@ -105,7 +105,7 @@ export default async function MonitoringRoundPage({ params }: { params: Promise<
   const recheckRows = rows.filter((x: any) => x.response?.result_status === "FAIL" && x.response?.answer_value?.followup?.status === "PENDING_RECHECK").map((x: any) => ({
     responseId: x.response.id,
     itemContent: x.item.content,
-    sectionTitle: x.section?.title || "—",
+    sectionTitle: x.section?.title || "-",
     reportedAt: x.response?.answer_value?.followup?.reported_at || null,
     dueAt: x.response?.answer_value?.followup?.recheck_due_at || null,
   }));
@@ -143,11 +143,11 @@ export default async function MonitoringRoundPage({ params }: { params: Promise<
         img{print-color-adjust:exact;-webkit-print-color-adjust:exact}
       }
     `}</style>
-    <PageHeader eyebrow={`ĐỢT GIÁM SÁT · ${record?.record_code || "—"}`} title={record?.title || "Đợt giám sát"} description={`${template?.name || "Bảng kiểm"} · v${version?.version_no || "—"}`} icon="list-checks" />
+    <PageHeader eyebrow={`ĐỢT GIÁM SÁT · ${record?.record_code || "-"}`} title={record?.title || "Đợt giám sát"} description={`${template?.name || "Bảng kiểm"} · v${version?.version_no || "-"}`} icon="list-checks" />
     <div className="monitoring-sticky-actions no-print"><MonitoringBackButton roundId={round.id} />{hasResponses ? <MonitoringPrintClient roundId={round.id} isConfirmed={isConfirmed} /> : null}</div>
     {firstError ? <div className="alert error">Một phần dữ liệu chưa tải được: {firstError.message}</div> : null}
 
-    <section className="panel monitoring-status-panel" style={{ padding: 16 }}><div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}><div><div className="eyebrow">TRẠNG THÁI ĐỢT GIÁM SÁT</div><strong style={{ fontSize: 18 }}>{phaseLabel}</strong><div className="subline">Ngày dự kiến/thực hiện: {formatDate(round.scheduled_date)} · Người giám sát: {assessorName || "—"}</div></div><span className={`status-badge ${phaseTone}`}>{phaseLabel}</span></div></section>
+    <section className="panel monitoring-status-panel" style={{ padding: 16 }}><div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}><div><div className="eyebrow">TRẠNG THÁI ĐỢT GIÁM SÁT</div><strong style={{ fontSize: 18 }}>{phaseLabel}</strong><div className="subline">Ngày dự kiến/thực hiện: {formatDate(round.scheduled_date)} · Người giám sát: {assessorName || "-"}</div></div><span className={`status-badge ${phaseTone}`}>{phaseLabel}</span></div></section>
 
     {scheduled ? <MonitoringStartClient roundId={round.id} canPerform={user.permissions.includes("monitoring.perform")} /> : null}
 
@@ -157,20 +157,20 @@ export default async function MonitoringRoundPage({ params }: { params: Promise<
 
     {hasResponses ? <>
       <section className="kpi-grid print-kpis">
-        <KpiCard icon="calendar-days" tone="blue" label="Ngày giám sát" value={formatDate(round.scheduled_date)} caption={context.staff_name ? `Nhân viên thực hiện: ${context.staff_name}` : "—"} />
+        <KpiCard icon="calendar-days" tone="blue" label="Ngày giám sát" value={formatDate(round.scheduled_date)} caption={context.staff_name ? `Nhân viên thực hiện: ${context.staff_name}` : "-"} />
         <KpiCard icon="badge-check" tone="green" label="Đạt" value={passCount} caption={`${rows.length} nội dung`} />
         <KpiCard icon="triangle-alert" tone="amber" label="Không đạt" value={failCount} caption={`${partialCount} đạt 1 phần · ${naCount} nội dung "/"`} />
         <KpiCard icon="chart-no-axes-column-increasing" tone="blue" label="Tỷ lệ đạt" value={`${compliance}%`} caption="Đạt / (Đạt + Không đạt)" />
       </section>
 
-      <section className="panel monitoring-info-panel" style={{ padding: 18 }}><div className="form-grid two"><div><div className="eyebrow">KHU VỰC ĐÁNH GIÁ</div><strong>{round.target_area || "—"}</strong></div><div><div className="eyebrow">NGƯỜI GIÁM SÁT</div><strong>{assessorName || "—"}</strong></div></div>{confirmation ? <div className="scope-note" style={{ marginTop: 14 }}><strong>Phòng QLCL đã xác nhận:</strong> {confirmation.full_name || "Tài khoản QLCL"} · {formatHcmDateTime(confirmation.confirmed_at)}</div> : isConfirmed ? <div className="scope-note" style={{ marginTop: 14 }}><strong>Phòng QLCL đã xác nhận trên hệ thống.</strong></div> : null}</section>
+      <section className="panel monitoring-info-panel" style={{ padding: 18 }}><div className="form-grid two"><div><div className="eyebrow">KHU VỰC ĐÁNH GIÁ</div><strong>{round.target_area || "-"}</strong></div><div><div className="eyebrow">NGƯỜI GIÁM SÁT</div><strong>{assessorName || "-"}</strong></div></div>{confirmation ? <div className="scope-note" style={{ marginTop: 14 }}><strong>Phòng QLCL đã xác nhận:</strong> {confirmation.full_name || "Tài khoản QLCL"} · {formatHcmDateTime(confirmation.confirmed_at)}</div> : isConfirmed ? <div className="scope-note" style={{ marginTop: 14 }}><strong>Phòng QLCL đã xác nhận trên hệ thống.</strong></div> : null}</section>
 
       <section className="panel print-results-panel"><div className="panel-title"><div><h2>Kết quả bảng kiểm</h2><p>Kết quả ban đầu được khóa; phần khắc phục và ảnh sau được lưu riêng để truy vết.</p></div></div>
-        <div className="monitoring-result-desktop table-wrap"><table><thead><tr><th>#</th><th>Tiêu chuẩn</th><th>Nội dung</th><th>Kết quả</th><th>Ghi chú / Khắc phục / Hình ảnh</th></tr></thead><tbody>
-          {rows.map((row: any, index: number) => { const value = row.response?.answer_value || {}; const correction = value.correction; const initialImages = Array.isArray(value.initial_images) ? value.initial_images : []; const afterImages = Array.isArray(correction?.images_after) ? correction.images_after : []; return <tr key={row.item.id}><td>{index + 1}</td><td><strong>{row.section?.title || "—"}</strong></td><td>{row.item.content}</td><td><span className={`status-badge ${row.response?.result_status === "PASS" ? "success" : row.response?.result_status === "FAIL" ? "danger" : row.response?.result_status === "PARTIAL" ? "warning" : "muted"}`}>{RESULT_LABELS[row.response?.result_status] || row.response?.result_status}</span></td><td>{row.response?.note || "—"}{correction ? <div className="subline">Khắc phục: {correction.description || "—"} · Kiểm tra: {formatHcmDateTime(correction.rechecked_at)} · {correction.recheck_result === "PASS" ? "Đạt sau khắc phục" : correction.recheck_result === "FAIL" ? "Vẫn không đạt" : "Chưa có kết quả"}</div> : null}<PhotoList title="Ảnh ban đầu" photos={initialImages} /><PhotoList title="Ảnh sau khắc phục" photos={afterImages} /></td></tr>; })}
+        <div className="monitoring-result-desktop table-wrap"><table><thead><tr><th>STT</th><th>Tiêu chuẩn</th><th>Nội dung</th><th>Kết quả</th><th>Ghi chú / Khắc phục / Hình ảnh</th></tr></thead><tbody>
+          {rows.map((row: any, index: number) => { const value = row.response?.answer_value || {}; const correction = value.correction; const initialImages = Array.isArray(value.initial_images) ? value.initial_images : []; const afterImages = Array.isArray(correction?.images_after) ? correction.images_after : []; return <tr key={row.item.id}><td>{index + 1}</td><td><strong>{row.section?.title || "-"}</strong></td><td>{row.item.content}</td><td><span className={`status-badge ${row.response?.result_status === "PASS" ? "success" : row.response?.result_status === "FAIL" ? "danger" : row.response?.result_status === "PARTIAL" ? "warning" : "muted"}`}>{RESULT_LABELS[row.response?.result_status] || row.response?.result_status}</span></td><td>{row.response?.note || "-"}{correction ? <div className="subline">Khắc phục: {correction.description || "-"} · Kiểm tra: {formatHcmDateTime(correction.rechecked_at)} · {correction.recheck_result === "PASS" ? "Đạt sau khắc phục" : correction.recheck_result === "FAIL" ? "Vẫn không đạt" : "Chưa có kết quả"}</div> : null}<PhotoList title="Ảnh ban đầu" photos={initialImages} /><PhotoList title="Ảnh sau khắc phục" photos={afterImages} /></td></tr>; })}
         </tbody></table></div>
         <div className="monitoring-result-mobile">
-          {rows.map((row: any, index: number) => { const value = row.response?.answer_value || {}; const correction = value.correction; const initialImages = Array.isArray(value.initial_images) ? value.initial_images : []; const afterImages = Array.isArray(correction?.images_after) ? correction.images_after : []; return <article key={row.item.id} className={`monitoring-result-card ${row.response?.result_status === "FAIL" ? "fail" : ""}`}><div className="monitoring-result-card-head"><strong>#{index + 1} · {row.section?.title || "—"}</strong><span className={`status-badge ${row.response?.result_status === "PASS" ? "success" : row.response?.result_status === "FAIL" ? "danger" : row.response?.result_status === "PARTIAL" ? "warning" : "muted"}`}>{RESULT_LABELS[row.response?.result_status] || row.response?.result_status}</span></div><div className="monitoring-result-card-content">{row.item.content}</div>{row.response?.note ? <div className="monitoring-result-card-note"><strong>Ghi chú:</strong> {row.response.note}</div> : null}{correction ? <div className="monitoring-result-card-note"><strong>Khắc phục:</strong> {correction.description || "—"}<br /><strong>Kiểm tra lại:</strong> {formatHcmDateTime(correction.rechecked_at)} · {correction.recheck_result === "PASS" ? "Đạt sau khắc phục" : correction.recheck_result === "FAIL" ? "Vẫn không đạt" : "Chưa có kết quả"}</div> : null}<PhotoList title="Ảnh ban đầu" photos={initialImages} /><PhotoList title="Ảnh sau khắc phục" photos={afterImages} /></article>; })}
+          {rows.map((row: any, index: number) => { const value = row.response?.answer_value || {}; const correction = value.correction; const initialImages = Array.isArray(value.initial_images) ? value.initial_images : []; const afterImages = Array.isArray(correction?.images_after) ? correction.images_after : []; return <article key={row.item.id} className={`monitoring-result-card ${row.response?.result_status === "FAIL" ? "fail" : ""}`}><div className="monitoring-result-card-head"><strong>#{index + 1} · {row.section?.title || "-"}</strong><span className={`status-badge ${row.response?.result_status === "PASS" ? "success" : row.response?.result_status === "FAIL" ? "danger" : row.response?.result_status === "PARTIAL" ? "warning" : "muted"}`}>{RESULT_LABELS[row.response?.result_status] || row.response?.result_status}</span></div><div className="monitoring-result-card-content">{row.item.content}</div>{row.response?.note ? <div className="monitoring-result-card-note"><strong>Ghi chú:</strong> {row.response.note}</div> : null}{correction ? <div className="monitoring-result-card-note"><strong>Khắc phục:</strong> {correction.description || "-"}<br /><strong>Kiểm tra lại:</strong> {formatHcmDateTime(correction.rechecked_at)} · {correction.recheck_result === "PASS" ? "Đạt sau khắc phục" : correction.recheck_result === "FAIL" ? "Vẫn không đạt" : "Chưa có kết quả"}</div> : null}<PhotoList title="Ảnh ban đầu" photos={initialImages} /><PhotoList title="Ảnh sau khắc phục" photos={afterImages} /></article>; })}
         </div>
       </section>
 

@@ -153,7 +153,7 @@ export default async function TaskDetailPage({ params, searchParams }: { params:
       <article className="panel">
         <div className="panel-title"><div><h2>Thông tin thực hiện</h2><p>Đơn vị, người chịu trách nhiệm và mốc thời gian.</p></div></div>
         <div style={{ padding: "0 19px 20px" }} className="form-grid two">
-          <div><span className="tiny muted">Khoa/Phòng phụ trách</span><div style={{ marginTop: 5 }}><strong>{(departmentRes.data as any)?.name || "—"}</strong></div></div>
+          <div><span className="tiny muted">Khoa/Phòng phụ trách</span><div style={{ marginTop: 5 }}><strong>{(departmentRes.data as any)?.name || "-"}</strong></div></div>
           <div><span className="tiny muted">Phân công cho</span><div style={{ marginTop: 5 }}><strong>{isGroupAssignment ? `Nhóm · ${assigneeLabel}` : isDepartmentAssignment ? `Khoa/Phòng · ${assigneeLabel}` : `Cá nhân · ${assigneeLabel}`}</strong></div></div>
           <div><span className="tiny muted">Ngày bắt đầu</span><div style={{ marginTop: 5 }}><strong>{formatDate(action.start_date)}</strong></div></div>
           <div><span className="tiny muted">Hạn hoàn thành</span><div style={{ marginTop: 5 }}><strong>{formatDate(action.due_date)}</strong></div></div>
@@ -186,7 +186,7 @@ export default async function TaskDetailPage({ params, searchParams }: { params:
           const evidenceStatus = getEvidenceStatus(item.validity_status, action.workflow_status);
           return <tr key={item.id}>
             <td><strong>{item.title}</strong></td>
-            <td>{item.original_file_name || "—"}</td>
+            <td>{item.original_file_name || "-"}</td>
             <td>{formatBytes(item.file_size)}</td>
             <td>{formatDateTime(item.uploaded_at)}</td>
             <td><span className={`status-badge ${evidenceStatus.tone}`}>{evidenceStatus.label}</span></td>
@@ -213,7 +213,7 @@ function getEvidenceStatus(validityStatus: string, actionStatus: string) {
 
 function formatBytes(value?: number | null) {
   const size = Number(value || 0);
-  if (!size) return "—";
+  if (!size) return "-";
   if (size < 1024) return `${size} B`;
   if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
   return `${(size / 1024 / 1024).toFixed(2)} MB`;

@@ -79,12 +79,12 @@ export default async function HsbaReportPage({ searchParams }: { searchParams: P
 
       <section className="panel">
         <div className="panel-title">
-          <h2>Lỗi theo khoa/phòng — kỳ {period}</h2>
+          <h2>Lỗi theo khoa/phòng - kỳ {period}</h2>
         </div>
         <TqmHorizontalBars
           rows={Array.from(findingsByDept.entries())
             .sort((a, b) => b[1] - a[1])
-            .map(([deptId, count]) => ({ label: departmentName.get(deptId) || "—", value: count, tone: "red" as const }))}
+            .map(([deptId, count]) => ({ label: departmentName.get(deptId) || "-", value: count, tone: "red" as const }))}
         />
         <div className="table-wrap">
           <table>
@@ -99,7 +99,7 @@ export default async function HsbaReportPage({ searchParams }: { searchParams: P
                 .sort((a, b) => b[1] - a[1])
                 .map(([deptId, count]) => (
                   <tr key={deptId}>
-                    <td>{departmentName.get(deptId) || "—"}</td>
+                    <td>{departmentName.get(deptId) || "-"}</td>
                     <td>{count}</td>
                   </tr>
                 ))}
@@ -117,7 +117,7 @@ export default async function HsbaReportPage({ searchParams }: { searchParams: P
 
       <section className="panel">
         <div className="panel-title">
-          <h2>Nhân viên vi phạm lặp lại (≥2 lần trong kỳ) — gửi Phòng Nhân sự</h2>
+          <h2>Nhân viên vi phạm lặp lại (≥2 lần trong kỳ) - gửi Phòng Nhân sự</h2>
         </div>
         <div className="table-wrap">
           <table>
@@ -137,7 +137,7 @@ export default async function HsbaReportPage({ searchParams }: { searchParams: P
               {!repeatOffenders.length ? (
                 <tr>
                   <td colSpan={2} className="empty-state compact">
-                    Chưa có dữ liệu — cần gán &quot;nhân viên phụ trách&quot; vào từng lỗi để báo cáo này đầy đủ.
+                    Chưa có dữ liệu - cần gán &quot;nhân viên phụ trách&quot; vào từng lỗi để báo cáo này đầy đủ.
                   </td>
                 </tr>
               ) : null}

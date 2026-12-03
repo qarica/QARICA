@@ -8,7 +8,7 @@ import { loadPlanExportData } from "@/lib/plan-export-data";
 
 const TYPE_LABELS: Record<string, string> = { ANNUAL_PLAN: "Kế hoạch năm", THEMATIC_PLAN: "Kế hoạch chuyên đề", DEPARTMENT_PLAN: "Kế hoạch khoa/phòng", PROGRAM: "Chương trình", OTHER: "Khác" };
 
-function text(value: unknown) { const s = String(value ?? "").trim(); return s || "—"; }
+function text(value: unknown) { const s = String(value ?? "").trim(); return s || "-"; }
 
 export default async function PlanPrintPage({ params }: { params: Promise<{ id: string }> }) {
   const { user, organization } = await requireUserContext();
@@ -52,8 +52,8 @@ export default async function PlanPrintPage({ params }: { params: Promise<{ id: 
   const specifics: string[] = Array.isArray(program.specific_objectives) ? program.specific_objectives : [];
   const requirements = String(program.requirements || "").trim();
   const references = exportData?.references || [];
-  const departmentNames = exportData?.departmentNames?.length ? exportData.departmentNames : [((department as any)?.short_name || (department as any)?.name || "—")];
-  const ownerNames = exportData?.ownerNames?.length ? exportData.ownerNames : [((owner as any)?.full_name || (owner as any)?.email || "—")];
+  const departmentNames = exportData?.departmentNames?.length ? exportData.departmentNames : [((department as any)?.short_name || (department as any)?.name || "-")];
+  const ownerNames = exportData?.ownerNames?.length ? exportData.ownerNames : [((owner as any)?.full_name || (owner as any)?.email || "-")];
   let sectionNo = 1;
   const roman = ["I","II","III","IV","V","VI","VII","VIII"];
   const nextSection = (title: string) => `${roman[sectionNo++ - 1] || sectionNo - 1}. ${title}`;
@@ -143,7 +143,7 @@ export default async function PlanPrintPage({ params }: { params: Promise<{ id: 
       {printableActions.length ? <table className="ppr-table"><thead><tr><th>Mã</th><th>Nội dung</th><th>Kết quả kỳ vọng</th><th>Ngày bắt đầu</th><th>Hạn hoàn thành</th></tr></thead><tbody>
         {printableActions.map((a: any) => <tr key={a.id}><td>{a.record_code}</td><td>{a.title}</td><td>{text(a.expected_result)}</td><td>{formatDate(a.start_date)}</td><td>{formatDate(a.due_date)}</td></tr>)}
       </tbody></table> : draftTasks.length ? <table className="ppr-table"><thead><tr><th>Nội dung (nháp – chưa phê duyệt)</th><th>Kết quả kỳ vọng</th><th>Ngày bắt đầu</th><th>Hạn hoàn thành</th></tr></thead><tbody>
-        {draftTasks.map((t: any, i: number) => <tr key={i}><td>{text(t.title)}</td><td>{text(t.expected_result)}</td><td>{t.start_date ? formatDate(t.start_date) : "—"}</td><td>{t.due_date ? formatDate(t.due_date) : "—"}</td></tr>)}
+        {draftTasks.map((t: any, i: number) => <tr key={i}><td>{text(t.title)}</td><td>{text(t.expected_result)}</td><td>{t.start_date ? formatDate(t.start_date) : "-"}</td><td>{t.due_date ? formatDate(t.due_date) : "-"}</td></tr>)}
       </tbody></table> : <p style={{ margin: 0 }}>Chưa có nhiệm vụ nào.</p>}
       {isDraftBundle && draftTasks.length ? <p style={{ fontSize: 11, fontStyle: "italic", color: "#64748b", marginTop: 6 }}>* Danh sách nhiệm vụ ở dạng nháp, sẽ được tạo thành hồ sơ Action chính thức sau khi kế hoạch được phê duyệt trên hệ thống.</p> : null}
     </section>

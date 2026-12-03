@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
-// Phát hiện Trung bình: trang "Hồ sơ đã hủy" chỉ tra cứu — hủy nhầm thì không
+// Phát hiện Trung bình: trang "Hồ sơ đã hủy" chỉ tra cứu - hủy nhầm thì không
 // có cách khôi phục, phải tạo lại từ đầu (mất mã hồ sơ gốc). Thêm action
 // RESTORE vào đúng RPC vòng đời chung (qlcl_change_record_lifecycle_v1) dùng
 // chung cho mọi loại hồ sơ, thay vì route/RPC riêng cho từng module.

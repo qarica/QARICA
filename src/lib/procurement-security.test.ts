@@ -5,7 +5,7 @@ import path from "node:path";
 const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
 
 // Đề xuất mua sắm/sửa chữa: standalone 2-level approval workflow (Tổ Đề
-// xuất). No patient data, not an audit/checklist shape — doesn't reuse the
+// xuất). No patient data, not an audit/checklist shape - doesn't reuse the
 // Audit nội bộ KHTH engine or the generic records/findings pipeline.
 describe("Procurement request module security and control gates", () => {
   it("separates view and manage permissions at API boundaries", () => {
@@ -48,18 +48,18 @@ describe("Procurement approval state machine", () => {
     expect(route).toContain("if (!transition.from.includes(current.status))");
   });
 
-  it("BGĐ đã duyệt hoặc không duyệt đều tới NOTIFIED — kết quả luôn được thông báo (kể cả trạng thái TGĐ cũ của dữ liệu lịch sử)", () => {
+  it("BGĐ đã duyệt hoặc không duyệt đều tới NOTIFIED - kết quả luôn được thông báo (kể cả trạng thái TGĐ cũ của dữ liệu lịch sử)", () => {
     expect(route).toContain('"BGD_APPROVED", "BGD_REJECTED", "TGD_APPROVED", "TGD_REJECTED"');
   });
 });
 
 // Real finding from a full-app review: both approval tiers were gated by the
-// SAME single procurement.manage permission — anyone who could do one step
+// SAME single procurement.manage permission - anyone who could do one step
 // could do the other, which defeats the entire point of a 2-level BGĐ -> TGĐ
 // chain. Split into procurement.approve_bgd / procurement.approve_tgd
 // (migration: 20261024_procurement_bgd_tgd_split_v1.sql, backfilled onto
 // every role that had procurement.manage so nobody loses access the moment
-// it ships — splitting who actually holds which one is an Admin task after).
+// it ships - splitting who actually holds which one is an Admin task after).
 describe("Procurement approval: BGĐ cần quyền riêng procurement.approve_bgd (bước TGĐ đã bỏ)", () => {
   const route = read("src/app/api/procurement/requests/[id]/route.ts");
 
@@ -90,7 +90,7 @@ describe("Procurement approval: BGĐ cần quyền riêng procurement.approve_bg
 });
 
 // Real finding: BGĐ/TGĐ had to approve a proposal with no quantity, unit
-// price or estimated cost at all — nothing to gauge the spend against.
+// price or estimated cost at all - nothing to gauge the spend against.
 describe("Procurement request carries quantity/unit price/estimated cost", () => {
   it("the migration adds the 3 cost columns", () => {
     const migration = read("supabase/migrations/20261024_procurement_cost_fields_v1.sql");
@@ -108,7 +108,7 @@ describe("Procurement request carries quantity/unit price/estimated cost", () =>
   it("the create form and the list both expose quantity/unit price/estimated cost, not just the API", () => {
     const client = read("src/components/procurement-requests-client.tsx");
     expect(client).toContain('placeholder="Số lượng (tùy chọn)"');
-    expect(client).toContain('placeholder="Đơn giá — VNĐ (tùy chọn)"');
+    expect(client).toContain('placeholder="Đơn giá - VNĐ (tùy chọn)"');
     expect(client).toContain("r.estimated_cost");
   });
 });

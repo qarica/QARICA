@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 const read = (p: string) => readFileSync(p, "utf8");
 
 // Rà soát nghiệp vụ: license_expiry_date chỉ tô màu trên bảng, không có cảnh
-// báo chủ động nào trước khi ship cái này — người quản lý phải tự mở app mới
+// báo chủ động nào trước khi ship cái này - người quản lý phải tự mở app mới
 // biết GPHN/CCHN sắp/đã hết hạn. Gấp vào đúng pipeline notification chung
 // (cùng cách physician_license đã làm), không tạo cơ chế riêng.
 describe("Cảnh báo hết hạn GPHN/CCHN (practitioner_credentials.license_expiry_date) qua pipeline notification chung", () => {

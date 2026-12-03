@@ -55,7 +55,7 @@ async function handoverToExternal(p: { organizationId: string; actorId: string; 
     const { data: row } = await admin.from("personal_reminders").select("id,note,status,owner_user_id,organization_id").eq("id", p.sourceId).maybeSingle();
     if (!row || row.owner_user_id !== p.actorId || row.organization_id !== p.organizationId) return NextResponse.json({ error: "Không tìm thấy việc hoặc bạn không phải người đang giữ việc này." }, { status: 404 });
     if (row.status !== "OPEN") return NextResponse.json({ error: "Chỉ giao được việc đang mở." }, { status: 400 });
-    const stamp = `[Đã giao cho ${p.toName} (chưa có tài khoản) ngày ${vnDate()} — ${p.reason}]`;
+    const stamp = `[Đã giao cho ${p.toName} (chưa có tài khoản) ngày ${vnDate()} - ${p.reason}]`;
     const { error } = await admin.from("personal_reminders").update({ note: row.note ? `${stamp}\n${row.note}` : stamp }).eq("id", p.sourceId).eq("owner_user_id", p.actorId);
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   } else {
@@ -66,8 +66,8 @@ async function handoverToExternal(p: { organizationId: string; actorId: string; 
     const { data: rec } = await admin.from("records").select("id,organization_id").eq("id", row.record_id).maybeSingle();
     if (!rec || rec.organization_id !== p.organizationId) return NextResponse.json({ error: "Không tìm thấy việc." }, { status: 404 });
     recordId = row.record_id;
-    // Ghi nhận bằng "Chờ phản hồi" (work_followups) — cơ chế sẵn có, hiện ở bộ lọc Chờ phản hồi.
-    const payload = { organization_id: p.organizationId, owner_user_id: p.actorId, source_type: "ACTION", source_id: p.sourceId, state: "WAITING", waiting_for_type: "EXTERNAL_PARTY", waiting_for_label: p.toName, note: `Đã giao cho ${p.toName} (chưa có tài khoản) ngày ${vnDate()} — ${p.reason}`, created_by: p.actorId, updated_at: new Date().toISOString() };
+    // Ghi nhận bằng "Chờ phản hồi" (work_followups) - cơ chế sẵn có, hiện ở bộ lọc Chờ phản hồi.
+    const payload = { organization_id: p.organizationId, owner_user_id: p.actorId, source_type: "ACTION", source_id: p.sourceId, state: "WAITING", waiting_for_type: "EXTERNAL_PARTY", waiting_for_label: p.toName, note: `Đã giao cho ${p.toName} (chưa có tài khoản) ngày ${vnDate()} - ${p.reason}`, created_by: p.actorId, updated_at: new Date().toISOString() };
     const { data: existing } = await admin.from("work_followups").select("id").eq("owner_user_id", p.actorId).eq("source_type", "ACTION").eq("source_id", p.sourceId).in("state", ["ACTIVE", "WAITING"]).maybeSingle();
     const res = existing ? await admin.from("work_followups").update(payload).eq("id", existing.id) : await admin.from("work_followups").insert(payload);
     if (res.error) return NextResponse.json({ error: res.error.message }, { status: 400 });

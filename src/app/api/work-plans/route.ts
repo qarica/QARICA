@@ -23,7 +23,7 @@ export async function GET() {
 }
 
 // SMART ở cấp kế hoạch: Specific=title, Measurable=smart_measurable (tùy
-// chọn), Time-bound=target_date (tùy chọn) — Achievable/Relevant là phán
+// chọn), Time-bound=target_date (tùy chọn) - Achievable/Relevant là phán
 // đoán của người lập, không có trường riêng (xem migration).
 export async function POST(request: Request) {
   const auth = await requireApiPermission("work_plans.manage");

@@ -3,7 +3,7 @@ import { callerOrganizationId, requireApiPermission } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Xoá 1 đăng ký sai/trùng (vd đăng ký nhầm, đăng ký 2 lần bằng cách gõ sai
-// mã NV lần đầu) — đăng ký chỉ là danh sách báo trước, không phải điểm/kết
+// mã NV lần đầu) - đăng ký chỉ là danh sách báo trước, không phải điểm/kết
 // quả nên xoá thẳng, không cần giữ lịch sử.
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string; registrationId: string }> }) {
   const auth = await requireApiPermission("procedure_training.manage");

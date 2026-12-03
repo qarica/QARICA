@@ -59,7 +59,7 @@ export function Preset5SCreateClient({ departments, canManage }: { departments: 
         <div className="preset5s-meta"><span>05 tiêu chuẩn</span><span>10 tiêu chí</span><span>08 khu vực + Khác</span><span>Đạt · Không đạt · “/”</span></div>
       </div>
       <div className="preset5s-controls">
-        <label><span>Đơn vị quản lý</span><select value={departmentId} disabled={busy} onChange={(e) => setDepartmentId(e.target.value)}><option value="">— Chọn đơn vị —</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
+        <label><span>Đơn vị quản lý</span><select value={departmentId} disabled={busy} onChange={(e) => setDepartmentId(e.target.value)}><option value="">- Chọn đơn vị -</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
         <button className="button primary" disabled={busy || !departmentId} onClick={createPreset}><Icon name="check-square" size={16} /> {busy ? "Đang mở..." : "Mở bảng kiểm 5S"}</button>
       </div>
     </div>

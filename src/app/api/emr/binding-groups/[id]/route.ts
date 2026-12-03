@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 // Updates sort_order, is_active and/or the group's own name. A rename
 // cascades to every BIEU_MAU item of this org still storing the OLD name as
-// free text in details.binding_group — otherwise those forms would silently
+// free text in details.binding_group - otherwise those forms would silently
 // fall back to "Chưa phân nhóm" the moment the catalog name changes
 // underneath them.
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -73,10 +73,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   return NextResponse.json({ ok: true, group: data });
 }
 
-// A real delete, not a soft one — "ngừng sử dụng" (is_active=false, above)
+// A real delete, not a soft one - "ngừng sử dụng" (is_active=false, above)
 // already covers retiring a gáy without touching existing data. Deleting is
 // only safe when nothing still references the name, so it's blocked while
-// any BIEU_MAU item of this org still stores it in details.binding_group —
+// any BIEU_MAU item of this org still stores it in details.binding_group -
 // the caller must reassign (or deactivate instead) first, never silently
 // orphaned to "Chưa phân nhóm" by this route.
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -99,7 +99,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
     .eq("category", "BIEU_MAU")
     .filter("details->>binding_group", "eq", current.name);
   if (countError) return NextResponse.json({ error: countError.message }, { status: 400 });
-  if (count) return NextResponse.json({ error: `Còn ${count} biểu mẫu đang thuộc nhóm gáy này — chuyển biểu mẫu sang nhóm khác hoặc ngừng sử dụng thay vì xoá.` }, { status: 400 });
+  if (count) return NextResponse.json({ error: `Còn ${count} biểu mẫu đang thuộc nhóm gáy này - chuyển biểu mẫu sang nhóm khác hoặc ngừng sử dụng thay vì xoá.` }, { status: 400 });
 
   const { error } = await admin.from("emr_binding_groups").delete().eq("id", id).eq("organization_id", organizationId);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });

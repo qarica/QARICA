@@ -64,8 +64,8 @@ export function PhysicianLicenseClient({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState<{ department_id: string; physician_name: string; physician_code: string; role_type: "GDTT_TK" | "BS"; case_type: "NEW_HIRE" | "INTERNAL_TRANSFER"; effective_date: string; notes: string; credential_id: string } | null>(null);
 
-  const departmentName = (id: string) => departments.find((d) => d.id === id)?.name || "—";
-  const credentialName = (id: string | null) => (id ? credentials.find((c) => c.id === id)?.full_name : null) || "—";
+  const departmentName = (id: string) => departments.find((d) => d.id === id)?.name || "-";
+  const credentialName = (id: string | null) => (id ? credentials.find((c) => c.id === id)?.full_name : null) || "-";
 
   function startEdit(reg: Registration) {
     setError("");
@@ -206,7 +206,7 @@ export function PhysicianLicenseClient({
             <input className="input" placeholder="Tên bác sĩ..." value={physicianName} onChange={(e) => setPhysicianName(e.target.value)} />
             <div className="pl-form-row">
               <select className="input" value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} disabled={!departments.length}>
-                {departments.length ? null : <option value="">— Chưa có khoa/phòng nào —</option>}
+                {departments.length ? null : <option value="">- Chưa có khoa/phòng nào -</option>}
                 {departments.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.name}
@@ -228,7 +228,7 @@ export function PhysicianLicenseClient({
             </div>
             {credentials.length ? (
               <select className="input" value={credentialId} onChange={(e) => setCredentialId(e.target.value)} aria-label="Hồ sơ năng lực hành nghề liên kết">
-                <option value="">— Chưa liên kết hồ sơ năng lực hành nghề —</option>
+                <option value="">- Chưa liên kết hồ sơ năng lực hành nghề -</option>
                 {credentials.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.full_name}
@@ -279,7 +279,7 @@ export function PhysicianLicenseClient({
                       </td>
                       <td data-label="Hồ sơ năng lực hành nghề">
                         <select className="input" value={editDraft.credential_id} onChange={(e) => setEditDraft({ ...editDraft, credential_id: e.target.value })}>
-                          <option value="">— Chưa liên kết —</option>
+                          <option value="">- Chưa liên kết -</option>
                           {credentials.map((c) => <option key={c.id} value={c.id}>{c.full_name}</option>)}
                         </select>
                       </td>
@@ -303,7 +303,7 @@ export function PhysicianLicenseClient({
                       <td data-label="Hạn đăng ký">
                         <VnDateInput className="input" value={editDraft.effective_date} onChange={(e) => setEditDraft({ ...editDraft, effective_date: e.target.value })} />
                       </td>
-                      <td data-label="Trạng thái">—</td>
+                      <td data-label="Trạng thái">-</td>
                       <td data-label="Thao tác" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                         <button className="button primary small" disabled={busy} onClick={() => void saveEdit(r)}>Lưu</button>
                         <button className="button tertiary small" disabled={busy} onClick={() => { setEditingId(null); setEditDraft(null); }}>Huỷ</button>
@@ -317,7 +317,7 @@ export function PhysicianLicenseClient({
                       {r.physician_name}
                       {r.physician_code ? ` (${r.physician_code})` : ""}
                     </td>
-                    <td data-label="Hồ sơ năng lực hành nghề">{r.credential_id ? credentialName(r.credential_id) : "—"}</td>
+                    <td data-label="Hồ sơ năng lực hành nghề">{r.credential_id ? credentialName(r.credential_id) : "-"}</td>
                     <td data-label="Khoa/Phòng">{departmentName(r.department_id)}</td>
                     <td data-label="Vai trò">{ROLE_LABEL[r.role_type]}</td>
                     <td data-label="Trường hợp">{CASE_LABEL[r.case_type]}</td>
@@ -338,7 +338,7 @@ export function PhysicianLicenseClient({
                             <button className="button tertiary small" onClick={() => void removeRegistration(r)}>Xoá</button>
                           </>
                         ) : (
-                          "—"
+                          "-"
                         )}
                       </td>
                     ) : null}

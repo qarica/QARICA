@@ -5,7 +5,7 @@ type EmrCreateCtxValue = { openSignal: number; requestOpen: () => void };
 const EmrCreateCtx = createContext<EmrCreateCtxValue | null>(null);
 
 // Cho phép nút "+ Thêm mục" đặt trong PageHeader (server component cha) kích hoạt
-// modal tạo mới đang sống trong EmrCategoryClient (client component anh em) — chỉ
+// modal tạo mới đang sống trong EmrCategoryClient (client component anh em) - chỉ
 // nâng state điều khiển hiển thị modal lên chung, không đụng business logic tạo hồ sơ.
 export function EmrCreateProvider({ children }: { children: React.ReactNode }) {
   const [openSignal, setOpenSignal] = useState(0);

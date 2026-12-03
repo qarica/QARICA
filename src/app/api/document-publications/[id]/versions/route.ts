@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { callerOrganizationId, requireApiPermission } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-// "Khi phát hành phiên bản mới phải có lịch sử chứ" — lịch sử các phiên bản
+// "Khi phát hành phiên bản mới phải có lịch sử chứ" - lịch sử các phiên bản
 // đã từng phát hành của 1 văn bản (ghi nhận append-only ở
 // recordDocumentVersion(), gọi từ POST direct_publish / PATCH ADVANCE→
 // PUBLISHED / PATCH EDIT khi đã PUBLISHED). Chỉ cần .view vì đây là xem,
@@ -33,7 +33,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     .order("created_at", { ascending: false });
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
-  // Không lộ file_path (đường dẫn storage) ra client — chỉ báo có file hay không,
+  // Không lộ file_path (đường dẫn storage) ra client - chỉ báo có file hay không,
   // muốn xem file đi qua route riêng versions/[versionId]/file (link ký, hạn ngắn).
   const versions = (data ?? []).map(({ file_path, ...rest }) => ({ ...rest, has_file: !!file_path }));
   return NextResponse.json({ ok: true, versions });

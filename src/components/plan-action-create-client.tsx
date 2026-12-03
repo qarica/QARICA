@@ -172,14 +172,14 @@ export function PlanActionCreateClient({
                 <label>
                   <span>Khoa/Phòng phụ trách *</span>
                   <select value={form.leadDepartmentId} onChange={(e) => setForm({ ...form, leadDepartmentId: e.target.value, assigneeUserId: "" })}>
-                    <option value="">— Chọn đơn vị —</option>
+                    <option value="">- Chọn đơn vị -</option>
                     {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                   </select>
                 </label>
                 <label>
                   <span>Người phụ trách *</span>
                   <select value={form.assigneeUserId} onChange={(e) => setForm({ ...form, assigneeUserId: e.target.value })}>
-                    <option value="">— Chọn người phụ trách —</option>
+                    <option value="">- Chọn người phụ trách -</option>
                     {eligibleProfiles.map((p) => <option key={p.user_id} value={p.user_id}>{p.full_name || p.email || p.user_id}</option>)}
                   </select>
                 </label>

@@ -50,7 +50,7 @@ export async function GET(request: Request) {
   const naCountByAudit = new Map<string, number>();
   for (const r of itemResultsRes.data ?? []) {
     // NA không tính vào mẫu số Đạt/Đạt 1 phần/Không đạt (cùng quy ước đã dùng
-    // ở module Giám sát/Bảng kiểm chung) — nhưng vẫn cần 1 cột riêng đếm NA,
+    // ở module Giám sát/Bảng kiểm chung) - nhưng vẫn cần 1 cột riêng đếm NA,
     // nếu không tổng 3 cột Đạt/Đạt 1 phần/Không đạt sẽ không khớp tổng số
     // tiêu chí đã chấm của những lượt kiểm có NA (Phác đồ/QTKT nội trú).
     const target = r.result === "FAIL" ? failCountByAudit : r.result === "PARTIAL" ? partialCountByAudit : r.result === "PASS" ? passCountByAudit : r.result === "NA" ? naCountByAudit : null;
@@ -63,7 +63,7 @@ export async function GET(request: Request) {
     lines.push(
       [
         a.record_reference,
-        departmentName.get(a.department_id) || "—",
+        departmentName.get(a.department_id) || "-",
         a.period,
         auditorName.get(a.audited_by) || a.audited_by,
         a.audited_at,

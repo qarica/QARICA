@@ -16,11 +16,11 @@ describe("generic Registry domain creation", () => {
   // domain-create-spec.ts and the quick-report shortcut) sent 4 department
   // fields as "*_department_id", but route.ts's required() check and the
   // RPC's v_fields->>'...' extraction only ever read "*_primary_department_id"
-  // — so "Khoa/phòng nơi xảy ra" was always missing and no incident could be
+  // - so "Khoa/phòng nơi xảy ra" was always missing and no incident could be
   // created through either UI. Lock the spec/client field keys to the exact
   // names the server actually reads, so a future rename can't silently
   // reintroduce the mismatch (readFileSync+toContain, not a live RPC call,
-  // but it directly targets the field-name string that broke production —
+  // but it directly targets the field-name string that broke production -
   // narrower in scope than a full behavioral test, but it would have caught
   // this specific regression).
   it("keeps INCIDENT department-type field keys consistent across spec, both create UIs, API and RPC (*_primary_department_id)", () => {

@@ -76,9 +76,9 @@ export function LabStock({ supplyKind, items, lots, today, canManage, search, fi
                     <td className="ls-stt">{idx + 1}</td>
                     <td><code className="code-pill">{r.item.code}</code></td>
                     <td><button type="button" className="table-link ls-name-btn" onClick={() => onOpen(r.item.id)}><strong>{r.item.name}</strong></button>{!r.item.is_active ? <span className="status-badge muted">Ngưng dùng</span> : null}</td>
-                    <td>{r.item.manufacturer || "—"}</td>
+                    <td>{r.item.manufacturer || "-"}</td>
                     <td className="ls-num"><strong>{formatQuantity(r.total)}</strong> {r.item.unit}</td>
-                    <td className="ls-num">{num(r.item.min_stock) > 0 ? formatQuantity(r.item.min_stock) : "—"}</td>
+                    <td className="ls-num">{num(r.item.min_stock) > 0 ? formatQuantity(r.item.min_stock) : "-"}</td>
                     <td className="ls-num">{formatMoney(r.item.unit_price)}</td>
                     <td className="ls-num"><strong>{formatMoney(lineAmount(r.total, r.item.unit_price))}</strong></td>
                     <td>
@@ -86,7 +86,7 @@ export function LabStock({ supplyKind, items, lots, today, canManage, search, fi
                       {r.column !== "EXPIRED" && r.expired ? <span className="status-badge danger">{r.expired} lô hết hạn</span> : null}
                       {r.column !== "EXPIRING" && r.expiring ? <span className="status-badge warning">{r.expiring} lô sắp hết hạn</span> : null}
                     </td>
-                    <td>{r.nextExpiry ? <>{fmtDate(r.nextExpiry)}{days !== null && days >= 0 && days <= r.item.expiry_warning_days ? <span className="subline">còn {days} ngày</span> : null}</> : "—"}</td>
+                    <td>{r.nextExpiry ? <>{fmtDate(r.nextExpiry)}{days !== null && days >= 0 && days <= r.item.expiry_warning_days ? <span className="subline">còn {days} ngày</span> : null}</> : "-"}</td>
                     {canManage ? (
                       <td className="ls-num"><span className="ls-row-actions"><button type="button" className="button tertiary small" onClick={() => onReceive(r.item)}>Nhập</button><button type="button" className="button tertiary small" disabled={r.total <= 0} onClick={() => onIssue(r.item)}>Xuất</button></span></td>
                     ) : null}

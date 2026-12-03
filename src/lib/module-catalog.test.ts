@@ -5,12 +5,12 @@ const read = (p: string) => readFileSync(p, "utf8");
 
 // Yêu cầu tường minh: tham khảo portal ứng dụng của Tâm Anh Hospital (lưới ô
 // vuông theo nhóm, icon + tên + mô tả ngắn) để thiết kế lại "trang chủ" dạng
-// danh mục module — nhưng KHÔNG thay thế /dashboard (trang đó là KPI/biểu đồ
+// danh mục module - nhưng KHÔNG thay thế /dashboard (trang đó là KPI/biểu đồ
 // QLCL thật, có dữ liệu nghiệp vụ và rất nhiều test riêng: dashboard-kpi,
 // dashboard-domain-scope...). /modules là trang MỚI, tái dùng visibleNavGroups
-// đã lọc đúng quyền cho sidebar — không viết lại logic lọc quyền hiển thị
+// đã lọc đúng quyền cho sidebar - không viết lại logic lọc quyền hiển thị
 // module ở một nơi thứ hai.
-describe("Trang /modules — danh mục module dạng lưới (không đụng /dashboard)", () => {
+describe("Trang /modules - danh mục module dạng lưới (không đụng /dashboard)", () => {
   it("page.tsx tái dùng visibleNavGroups (cùng nguồn lọc quyền với sidebar), không tự viết lại logic lọc", () => {
     const page = read("src/app/(app)/modules/page.tsx");
     expect(page).toContain('import { visibleNavGroups } from "@/lib/navigation";');
@@ -54,7 +54,7 @@ describe("Trang /modules — danh mục module dạng lưới (không đụng /d
     expect(catalog).toContain("...Object.fromEntries(EMR_CATEGORIES.map((c) => [c.label, c.description]))");
   });
 
-  it("topbar có nút Danh mục module, không điều kiện theo quyền riêng (giống Sổ tay cá nhân — nội dung trang tự lọc quyền qua visibleNavGroups)", () => {
+  it("topbar có nút Danh mục module, không điều kiện theo quyền riêng (giống Sổ tay cá nhân - nội dung trang tự lọc quyền qua visibleNavGroups)", () => {
     const shell = read("src/components/app-shell.tsx");
     expect(shell).toContain('<Link href="/modules" prefetch={false} className="icon-button header-icon modules-launcher" onClick={() => startNavigation("/modules")} title="Danh mục module" aria-label="Danh mục module"><Icon name="layers" size={18} /></Link>');
   });

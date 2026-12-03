@@ -1,18 +1,18 @@
 // Offline write queue for field submissions that can legitimately happen with
-// no signal (5S giám sát bên ngoài bệnh viện — bãi đỗ xe, sân, tường rào...).
+// no signal (5S giám sát bên ngoài bệnh viện - bãi đỗ xe, sân, tường rào...).
 // Previously documented as a known gap directly in public/sw-5s.js's own
 // comments: "nếu mất mạng ngay lúc bấm lưu, người dùng vẫn cần thử lại khi có
-// mạng" — a tap on "Lưu kết quả ban đầu" with no signal just threw a fetch
+// mạng" - a tap on "Lưu kết quả ban đầu" with no signal just threw a fetch
 // error and the assessor had to notice and manually retry.
 //
 // Design: IndexedDB queue is the single source of truth, driven primarily
 // from the page's own main-thread listeners (online event + a short poll
 // interval), because the Background Sync API this queue also opportunistically
-// registers with (requestBackgroundSync) is Chrome/Android-only — it does NOT
+// registers with (requestBackgroundSync) is Chrome/Android-only - it does NOT
 // exist in Safari/iOS, which a meaningful share of ward staff use. The
 // main-thread retry path works identically on every browser as long as the
 // tab stays open; Background Sync is a best-effort bonus for when it is not.
-// NOT YET VERIFIED ON A REAL DEVICE WITH AN ACTUAL ON/OFF-AIRPLANE-MODE TEST —
+// NOT YET VERIFIED ON A REAL DEVICE WITH AN ACTUAL ON/OFF-AIRPLANE-MODE TEST -
 // treat as a first implementation needing that verification before relying on
 // it for a real go-live.
 
@@ -111,7 +111,7 @@ export async function flushPendingSubmissions(handlers?: { onSuccess?: (item: Qu
       succeeded += 1;
       handlers?.onSuccess?.(item, data);
     } catch (error) {
-      if (isNetworkError(error)) break; // still offline — stop and retry everything next time
+      if (isNetworkError(error)) break; // still offline - stop and retry everything next time
       handlers?.onFailure?.(item, error instanceof Error ? error.message : "Gửi thất bại.");
     }
   }
@@ -125,7 +125,7 @@ export function requestBackgroundSync() {
       if (registration && "sync" in registration) return registration.sync.register(BACKGROUND_SYNC_TAG);
     })
     .catch(() => {
-      // Best-effort only — the online-event/poll retry in initOfflineQueueAutoFlush covers browsers without Background Sync (notably iOS Safari).
+      // Best-effort only - the online-event/poll retry in initOfflineQueueAutoFlush covers browsers without Background Sync (notably iOS Safari).
     });
 }
 

@@ -79,9 +79,9 @@ export function AssessmentRoundsTable({ rows }: { rows: AssessmentRoundRow[] }) 
           {pageRows.map((r) => <tr key={r.id}>
             <td><span className="record-code-pill">{r.code}</span></td>
             <td><Link className="record-title-link" href={r.route}>{r.title}</Link></td>
-            <td>{r.roundType || "—"}</td>
+            <td>{r.roundType || "-"}</td>
             <td>{r.department}</td>
-            <td>{r.startDate ? formatDate(r.startDate) : "—"}{r.deadline ? ` – ${formatDate(r.deadline)}` : ""}</td>
+            <td>{r.startDate ? formatDate(r.startDate) : "-"}{r.deadline ? ` – ${formatDate(r.deadline)}` : ""}</td>
             <td><StatusBadge status={r.status} /></td>
             <td><ResultBadge label={r.resultLabel} tone={r.resultTone} /></td>
             <td><Link className="av2-round-view" href={r.route} title="Xem chi tiết"><Icon name="eye" size={16} /></Link></td>

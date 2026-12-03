@@ -179,11 +179,11 @@ export function ExternalAssessmentDelegatesClient({ recordId, canManage }: { rec
                 return (
                   <tr key={d.id}>
                     <td>{editing ? <input className="input" value={String(editDraft.full_name ?? "")} onChange={(e) => setEditDraft((v) => ({ ...v, full_name: e.target.value }))} /> : d.full_name}</td>
-                    <td>{editing ? <input className="input" value={String(editDraft.title ?? "")} onChange={(e) => setEditDraft((v) => ({ ...v, title: e.target.value }))} /> : d.title || "—"}</td>
-                    <td>{editing ? <input className="input" value={String(editDraft.organization ?? "")} onChange={(e) => setEditDraft((v) => ({ ...v, organization: e.target.value }))} /> : d.organization || "—"}</td>
-                    <td>{editing ? <input className="input" value={String(editDraft.specialty_area ?? "")} onChange={(e) => setEditDraft((v) => ({ ...v, specialty_area: e.target.value }))} /> : d.specialty_area || "—"}</td>
-                    <td>{editing ? <input className="input" value={String(editDraft.phone ?? "")} onChange={(e) => setEditDraft((v) => ({ ...v, phone: e.target.value }))} /> : d.phone || "—"}</td>
-                    <td>{editing ? <input className="input" value={String(editDraft.host_name ?? "")} onChange={(e) => setEditDraft((v) => ({ ...v, host_name: e.target.value }))} /> : d.host_name || "—"}</td>
+                    <td>{editing ? <input className="input" value={String(editDraft.title ?? "")} onChange={(e) => setEditDraft((v) => ({ ...v, title: e.target.value }))} /> : d.title || "-"}</td>
+                    <td>{editing ? <input className="input" value={String(editDraft.organization ?? "")} onChange={(e) => setEditDraft((v) => ({ ...v, organization: e.target.value }))} /> : d.organization || "-"}</td>
+                    <td>{editing ? <input className="input" value={String(editDraft.specialty_area ?? "")} onChange={(e) => setEditDraft((v) => ({ ...v, specialty_area: e.target.value }))} /> : d.specialty_area || "-"}</td>
+                    <td>{editing ? <input className="input" value={String(editDraft.phone ?? "")} onChange={(e) => setEditDraft((v) => ({ ...v, phone: e.target.value }))} /> : d.phone || "-"}</td>
+                    <td>{editing ? <input className="input" value={String(editDraft.host_name ?? "")} onChange={(e) => setEditDraft((v) => ({ ...v, host_name: e.target.value }))} /> : d.host_name || "-"}</td>
                     <td>
                       {editing ? (
                         <div className="ead-session-edit">
@@ -192,7 +192,7 @@ export function ExternalAssessmentDelegatesClient({ recordId, canManage }: { rec
                         </div>
                       ) : (
                         <small>
-                          {d.pickup_time || "—"} · {d.pickup_location || "—"}
+                          {d.pickup_time || "-"} · {d.pickup_location || "-"}
                         </small>
                       )}
                     </td>

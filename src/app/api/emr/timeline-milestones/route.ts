@@ -23,10 +23,10 @@ export async function GET() {
 }
 
 // parent_id null = depth 0 ("đầu việc lớn"); set = nested under that parent.
-// Báo cáo thực tế: "kế hoạch chung, giai đoạn, khoa" — cần đúng 3 cấp (đầu
+// Báo cáo thực tế: "kế hoạch chung, giai đoạn, khoa" - cần đúng 3 cấp (đầu
 // việc lớn / giai đoạn / khoa), không phải 2 như trước. Một đầu việc con chỉ
 // được khai dưới 1 cha đã tồn tại, cùng tổ chức, VÀ cha đó không được có "ông"
-// (parent của parent) — nghĩa là cha tối đa ở độ sâu 1, chặn tạo cấp thứ 4.
+// (parent của parent) - nghĩa là cha tối đa ở độ sâu 1, chặn tạo cấp thứ 4.
 export async function POST(request: Request) {
   const auth = await requireApiPermission("emr.manage");
   if (!auth.ok) return auth.response;

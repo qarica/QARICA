@@ -6,7 +6,7 @@ const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8")
 
 // Theo dõi quy trình đào tạo: modeled off the real tracking sheet (mỗi quy
 // trình mới là 1 dòng, theo dõi đào tạo lần 1/lần 2, tình trạng là 1 trong 3
-// giá trị thật dùng trong sổ theo dõi — not derived from a date comparison).
+// giá trị thật dùng trong sổ theo dõi - not derived from a date comparison).
 describe("Procedure trainings module security and control gates", () => {
   it("separates view and manage permissions at API boundaries", () => {
     expect(read("src/app/api/procedure-trainings/route.ts")).toContain('requireApiPermission("procedure_training.view")');
@@ -14,12 +14,12 @@ describe("Procedure trainings module security and control gates", () => {
     expect(read("src/app/api/procedure-trainings/[id]/route.ts")).toContain('requireApiPermission("procedure_training.manage")');
   });
 
-  // Báo cáo thực tế: "Lớp tạo nhầm cũng không xóa được" — trước đây không có
+  // Báo cáo thực tế: "Lớp tạo nhầm cũng không xóa được" - trước đây không có
   // cách xoá cả 1 lớp (procedure_trainings), chỉ xoá được đợt kiểm
   // tra/nhân sự/đăng ký riêng lẻ. DELETE dùng đúng quyền .manage + scope
   // theo organization_id, dựa vào "on delete cascade" của mọi bảng con
   // (attendees/registrations/rounds→results/questions) để không sót nguồn
-  // sự thật phụ nào (CLAUDE.md nguyên tắc 2) — UI xoá có cảnh báo số nhân sự
+  // sự thật phụ nào (CLAUDE.md nguyên tắc 2) - UI xoá có cảnh báo số nhân sự
   // đã có trước khi xoá.
   it("DELETE /api/procedure-trainings/[id] (xoá cả lớp) dùng đúng quyền .manage + scope theo organization_id", () => {
     const route = read("src/app/api/procedure-trainings/[id]/route.ts");
@@ -34,7 +34,7 @@ describe("Procedure trainings module security and control gates", () => {
   });
 
   // Báo cáo thực tế: "Khi bấm nút hoàn thành lớp thì không cho phép xoá
-  // lớp" — lớp đã đánh dấu status="TRAINED" (Đã đào tạo) là dữ liệu đã
+  // lớp" - lớp đã đánh dấu status="TRAINED" (Đã đào tạo) là dữ liệu đã
   // hoàn thành, chặn xoá ở cả API (409, không chỉ cảnh báo rồi vẫn cho xoá
   // như attendee_total) và disable nút Xoá ở UI cho đồng bộ (CLAUDE.md
   // nguyên tắc 5: đối chiếu UI ↔ API).
@@ -47,7 +47,7 @@ describe("Procedure trainings module security and control gates", () => {
     expect(client).toContain('disabled={removingId === t.id || t.status === "TRAINED"}');
   });
 
-  it("is reachable from the sidebar behind procedure_training.view OR document_publication.view (child row inside the merged QUẢN LÝ VĂN BẢN group — combined Phổ biến & đào tạo tracking menu, alongside Kiểm soát tài liệu)", () => {
+  it("is reachable from the sidebar behind procedure_training.view OR document_publication.view (child row inside the merged QUẢN LÝ VĂN BẢN group - combined Phổ biến & đào tạo tracking menu, alongside Kiểm soát tài liệu)", () => {
     const nav = read("src/lib/navigation.ts");
     expect(nav).toContain('{ label: "Đào tạo", href: "/procedure-trainings", icon: "book-open", anyPermissions: ["procedure_training.view", "document_publication.view"] }');
     expect(nav).toContain('{ label: "Tự đọc hiểu", href: "/tu-doc-hieu", icon: "clipboard-check", anyPermissions: ["procedure_training.view", "document_publication.view"] }');
@@ -59,10 +59,10 @@ describe("Procedure trainings module security and control gates", () => {
   });
 
   // "1 chủ đề đào tạo có thể có nhiều lớp khác nhau, chủ động khai báo thông
-  // tin lớp và kế thừa thông tin đợt cũ, cho phép sửa lại" — "+ Tạo lớp mới
+  // tin lớp và kế thừa thông tin đợt cũ, cho phép sửa lại" - "+ Tạo lớp mới
   // cùng chủ đề" là 1 thao tác GHI (tạo lớp mới + sao chép câu hỏi), phải
   // dùng đúng quyền .manage và scope theo organization_id cả lúc đọc lớp
-  // nguồn lẫn lúc ghi lớp mới — không rò dữ liệu/quyền giữa tổ chức.
+  // nguồn lẫn lúc ghi lớp mới - không rò dữ liệu/quyền giữa tổ chức.
   it("scopes '+ Tạo lớp mới cùng chủ đề' (duplicate route) to .manage + organization_id on both read and write", () => {
     const route = read("src/app/api/procedure-trainings/[id]/duplicate/route.ts");
     expect(route).toContain('requireApiPermission("procedure_training.manage")');
@@ -73,7 +73,7 @@ describe("Procedure trainings module security and control gates", () => {
   });
 
   // Báo cáo thực tế: "Chưa có mã hoá lớp đào tạo. Nếu cùng chủ đề thì cùng
-  // mã lớp nhưng .1 hoặc .2, .n" — trước đây lớp mới copy y nguyên
+  // mã lớp nhưng .1 hoặc .2, .n" - trước đây lớp mới copy y nguyên
   // procedure_code của lớp nguồn. Dùng lại nextClassCodes() +
   // topicKeyFor() (đã dùng ở "Theo chủ đề") thay vì viết logic mới, và việc
   // sửa mã lớp nguồn (khi gắn số thứ tự lần đầu) cũng phải scope theo
@@ -87,7 +87,7 @@ describe("Procedure trainings module security and control gates", () => {
     expect(route).toContain('.update({ procedure_code: retroSourceCode }).eq("id", sourceId).eq("organization_id", organizationId)');
   });
 
-  it("is its own table — not folded into incoming_documents or any other module", () => {
+  it("is its own table - not folded into incoming_documents or any other module", () => {
     const migration = read("supabase/migrations/20261017_procedure_trainings_v1.sql");
     expect(migration).toContain("create table if not exists public.procedure_trainings");
     expect(migration).not.toContain("create table if not exists public.incoming_documents");
@@ -101,10 +101,10 @@ describe("Procedure trainings module security and control gates", () => {
     expect(route).toContain('if (!["TRAINED", "PLANNED", "NOT_PLANNED"].includes(body.status))');
   });
 
-  // Báo cáo thực tế: "giao diện xấu và ko đẹp, cứng đờ ko kéo được" — sửa
+  // Báo cáo thực tế: "giao diện xấu và ko đẹp, cứng đờ ko kéo được" - sửa
   // tại-chỗ trong các ô bé xíu của bảng danh sách (12 cột) đã bị bỏ hẳn.
   // Thông tin đào tạo (trainer/feedback_qlcl/notes) giờ sửa ở 1 form riêng,
-  // full-width, trong trang chi tiết — không còn trong bảng danh sách tổng
+  // full-width, trong trang chi tiết - không còn trong bảng danh sách tổng
   // quan nữa.
   it("thông tin đào tạo (trainer/feedback_qlcl/notes) sửa ở form riêng trong trang chi tiết, KHÔNG sửa-tại-chỗ trong bảng danh sách", () => {
     const listClient = read("src/components/procedure-trainings-client.tsx");
@@ -117,15 +117,15 @@ describe("Procedure trainings module security and control gates", () => {
     expect(detailClient).toContain("draft.notes");
   });
 
-  // Báo cáo thực tế: "Xoá đào tạo lần 2" — model "1 lớp có lần 1/lần 2" đã
+  // Báo cáo thực tế: "Xoá đào tạo lần 2" - model "1 lớp có lần 1/lần 2" đã
   // bị thay bằng model "1 chủ đề có nhiều lớp" (xem "+ Tạo lớp mới cùng chủ
   // đề" / nextClassCodes ở procedure-training-class-code.ts): cần đào tạo
   // lại thì tạo 1 LỚP MỚI cùng chủ đề, không còn điền "đợt 2" vào cùng 1
   // lớp. Cột session_2_* trên Supabase sống không có dữ liệu thật nào
-  // (kiểm tra trực tiếp trước khi xoá — CLAUDE.md nguyên tắc 6), nên xoá
+  // (kiểm tra trực tiếp trước khi xoá - CLAUDE.md nguyên tắc 6), nên xoá
   // hẳn cột (migration) thay vì chỉ ẩn ở UI, tránh còn trường chết không ai
   // dùng (CLAUDE.md nguyên tắc 2).
-  it("đã bỏ hẳn 'Đào tạo lần 2' (session_2_*) — model giờ là tạo lớp mới cùng chủ đề, không phải lần 2 trong cùng lớp", () => {
+  it("đã bỏ hẳn 'Đào tạo lần 2' (session_2_*) - model giờ là tạo lớp mới cùng chủ đề, không phải lần 2 trong cùng lớp", () => {
     const detailClient = read("src/components/procedure-training-detail-client.tsx");
     expect(detailClient).not.toContain("session_2_time");
     expect(detailClient).not.toContain("session_2_location");
@@ -147,7 +147,7 @@ describe("Procedure trainings module security and control gates", () => {
     expect(dropMigration).toContain("drop column if exists session_2_method");
   });
 
-  // Báo cáo thực tế: "Phải có nút bấm hoàn thành lớp và ko cho xoá" — trước
+  // Báo cáo thực tế: "Phải có nút bấm hoàn thành lớp và ko cho xoá" - trước
   // đây đánh dấu status="TRAINED" phải bấm "Sửa" mở form rồi đổi dropdown
   // rồi lưu. Thêm nút "✓ Hoàn thành lớp" 1 chạm ở màn xem (PATCH status
   // thẳng, không cần mở form sửa), chỉ hiện khi CHƯA hoàn thành; "không cho
@@ -163,11 +163,11 @@ describe("Procedure trainings module security and control gates", () => {
   });
 
   // Báo cáo thực tế: "Khi bấm hoàn thành thì phải tắt mở các link quét QR"
-  // — lớp đã hoàn thành đào tạo không còn cần ai quét QR để đăng ký hay làm
+  // - lớp đã hoàn thành đào tạo không còn cần ai quét QR để đăng ký hay làm
   // bài tự test nữa, để hở link công khai dễ phát sinh dữ liệu rác. Ép đóng
   // ở API (PATCH /api/procedure-trainings/[id]) khi status chuyển sang
-  // TRAINED — is_open_for_registration của lớp VÀ is_open_for_submission
-  // của MỌI đợt kiểm tra (procedure_training_rounds) — không chỉ riêng 1
+  // TRAINED - is_open_for_registration của lớp VÀ is_open_for_submission
+  // của MỌI đợt kiểm tra (procedure_training_rounds) - không chỉ riêng 1
   // nút bấm, để đúng dù gọi PATCH từ đâu (CLAUDE.md nguyên tắc 2).
   it("hoàn thành lớp (status=TRAINED) tự đóng link đăng ký + link điểm danh + link làm bài qua QR của mọi đợt kiểm tra", () => {
     const route = read("src/app/api/procedure-trainings/[id]/route.ts");
@@ -182,7 +182,7 @@ describe("Procedure trainings module security and control gates", () => {
 });
 
 // Real finding from a full-app review: status was ONE value for the whole
-// quy trình — no way to answer "bao nhiêu % nhân sự khoa/phòng đã thực sự
+// quy trình - no way to answer "bao nhiêu % nhân sự khoa/phòng đã thực sự
 // được đào tạo". Added a per-employee attendee roster (own table, own
 // migration) so a completion rate can be computed, without changing the
 // meaning of the existing overall status field.
@@ -206,7 +206,7 @@ describe("Procedure trainings track per-employee attendance for a real completio
     expect(itemRoute).toContain('.eq("organization_id", organizationId)');
   });
 
-  it("the main list computes a real completion rate (attended/total) with one aggregate query, not N+1 per row — in both the API and the SSR page", () => {
+  it("the main list computes a real completion rate (attended/total) with one aggregate query, not N+1 per row - in both the API and the SSR page", () => {
     const listApi = read("src/app/api/procedure-trainings/route.ts");
     expect(listApi).toContain('.from("procedure_training_attendees").select("training_id,attended").in("training_id", trainingIds)');
     expect(listApi).toContain("attendee_total: counts.get(t.id)?.total || 0");
@@ -215,7 +215,7 @@ describe("Procedure trainings track per-employee attendance for a real completio
     expect(page).toContain('.from("procedure_training_attendees").select("training_id,attended").in("training_id", trainingIds)');
   });
 
-  // Báo cáo thực tế: "giao diện xấu... cứng đờ ko kéo được" — modal roster
+  // Báo cáo thực tế: "giao diện xấu... cứng đờ ko kéo được" - modal roster
   // nhồi hết mọi thứ (điểm danh/điểm số/nhập file) vào 1 hộp 560px đã bỏ.
   // Danh sách tổng quan giờ chỉ hiện tỷ lệ hoàn thành + liên kết sang trang
   // chi tiết riêng (/procedure-trainings/[id]).
@@ -237,7 +237,7 @@ describe("Procedure trainings track per-employee attendance for a real completio
 // Báo cáo thực tế: "Phần theo dõi quy trình đào tạo chưa thấy kết nối với
 // kiểm soát tài liệu. Vì tài liệu chia làm 2 loại là Tự đọc hiểu và cần đào
 // tạo nên a nghĩ mình nên làm menu theo dõi gồm cả 2 nội dung này để control
-// chứ ko đưa phần xác nhận vào thư viện văn bản" — trang này giờ có 2 tab
+// chứ ko đưa phần xác nhận vào thư viện văn bản" - trang này giờ có 2 tab
 // (Cần đào tạo / Tự đọc hiểu), gộp cả 2 hình thức phổ biến tài liệu
 // (DISSEMINATION_TYPES) vào đúng 1 menu theo dõi, thay vì "Tự đọc hiểu" nằm
 // lạc trong Thư viện văn bản còn "Cần đào tạo" nằm riêng ở đây.
@@ -254,7 +254,7 @@ describe("Theo dõi phổ biến & đào tạo: gộp Tự đọc hiểu + Cần
   // "1 chủ đề đào tạo có thể mở nhiều lớp nhiều đợt vào nhiều ngày khác
   // nhau... nếu tham gia đợt này nhưng cần học lại thì có thể đăng ký lại để
   // học lại đợt khác để đạt... chỉ tổng hợp kết quả nhân viên hoàn thành bài
-  // đào tạo nhưng chỉ khác ngày hoàn thành" — tab thứ 3 "Theo chủ đề" LUÔN
+  // đào tạo nhưng chỉ khác ngày hoàn thành" - tab thứ 3 "Theo chủ đề" LUÔN
   // hiện (báo cáo thực tế: "Ko thấy nút chủ đề" khi tab bị ẩn có điều kiện),
   // hiện trạng thái trống khi chưa có nhóm nào, gộp Đạt/Không đạt theo mã NV
   // qua các đợt bằng src/lib/procedure-training-topic-rollup.ts (dùng chung
@@ -278,8 +278,8 @@ describe("Theo dõi phổ biến & đào tạo: gộp Tự đọc hiểu + Cần
   });
 
   // Báo cáo thực tế: "Nút theo chủ đề ko lấy đủ số lượng và thiếu cột stt"
-  // — (1) người KHÔNG có mã NV trước đây bị `continue` bỏ qua hẳn khỏi
-  // bảng gộp (không chỉ không gộp được, mà MẤT LUÔN khỏi danh sách) — sau
+  // - (1) người KHÔNG có mã NV trước đây bị `continue` bỏ qua hẳn khỏi
+  // bảng gộp (không chỉ không gộp được, mà MẤT LUÔN khỏi danh sách) - sau
   // khi mã NV thành tùy chọn ở form tự test, số người không mã tăng lên,
   // càng làm bảng này thiếu người. Giờ vẫn gộp theo mã khi có, nhưng không
   // có mã thì gộp theo tên chuẩn hoá thay vì loại bỏ. (2) Bảng chưa có cột
@@ -296,7 +296,7 @@ describe("Theo dõi phổ biến & đào tạo: gộp Tự đọc hiểu + Cần
     expect(client).toContain("<th>STT</th>");
     expect(client).toContain("{visibleRollup.map((row, idx) => (");
     expect(client).toContain("<td>{idx + 1}</td>");
-    expect(client).toContain("{row.employeeCode || \"—\"}");
+    expect(client).toContain("{row.employeeCode || \"-\"}");
   });
 
   it("trang server fetch văn bản Tự đọc hiểu đúng điều kiện đã dùng cho xác nhận công khai (PUBLISHED, request_type NEW, dissemination_type SELF_READ)", () => {
@@ -308,13 +308,13 @@ describe("Theo dõi phổ biến & đào tạo: gộp Tự đọc hiểu + Cần
   });
 
   // Báo cáo thực tế: "Tài liệu tự đọc hiểu mình không nên xác nhận bên trong
-  // QARICA mà chỉ xác nhận bằng QR hoặc link" — route /acknowledge trong app
+  // QARICA mà chỉ xác nhận bằng QR hoặc link" - route /acknowledge trong app
   // đã bị xoá hẳn (không còn file), chỉ còn xác nhận qua /xac-nhan-doc-hieu/[id]
   // (công khai). "bên loại tự đọc hiểu cũng chưa có dashboard thống kê giám
-  // sát" — thêm KPI strip + bảng tuân thủ theo khoa/phòng (departments.
+  // sát" - thêm KPI strip + bảng tuân thủ theo khoa/phòng (departments.
   // staff_count làm mẫu số, vì acks giờ ẩn danh không so khớp được theo từng
   // tài khoản QARICA).
-  it("KHÔNG còn route xác nhận trong app, KHÔNG còn nút 'Tôi đã đọc và hiểu' — chỉ còn link/QR công khai", () => {
+  it("KHÔNG còn route xác nhận trong app, KHÔNG còn nút 'Tôi đã đọc và hiểu' - chỉ còn link/QR công khai", () => {
     expect(fs.existsSync(path.join(process.cwd(), "src/app/api/document-publications/[id]/acknowledge/route.ts"))).toBe(false);
     const client = read("src/components/procedure-trainings-client.tsx");
     expect(client).not.toContain("/acknowledge");
@@ -338,7 +338,7 @@ describe("Theo dõi phổ biến & đào tạo: gộp Tự đọc hiểu + Cần
 
 // Báo cáo thực tế (vòng 2): "giao diện xấu..., Muốn xem 1 người thì làm sao
 // tra cứu bao nhiêu điểm, sai câu nào đúng câu nào. kỳ thi nào. chưa có phân
-// tích kết quả theo đối tượng, trước sau" — thiết kế vòng 1 (pre_test_score/
+// tích kết quả theo đối tượng, trước sau" - thiết kế vòng 1 (pre_test_score/
 // post_test_score cố định 2 cột trên attendee) không trả lời được những câu
 // hỏi này. Đổi sang 3 bảng: procedure_training_rounds (N đợt kiểm tra, không
 // giới hạn 2), procedure_training_results (điểm/người/đợt), procedure_
@@ -418,11 +418,11 @@ describe("Procedure trainings: nhiều đợt kiểm tra (round) + điểm theo 
   });
 
   // "1 đợt đào tạo chỉ có 1 hoặc 2 tối đa test. nếu 1 chỉ có 1 post test
-  // nếu cần đánh giá pre thì tối đa 2 cho 1 đợt. chứ ko thể mở nhiều đợt" —
+  // nếu cần đánh giá pre thì tối đa 2 cho 1 đợt. chứ ko thể mở nhiều đợt" -
   // chốt tối đa 2 đợt kiểm tra khi tạo THỦ CÔNG (không áp dụng cho route
   // nhập liệu hàng loạt import/commit, vốn find-or-create round theo đúng
   // tên cột trong file khảo sát thật để ghép dữ liệu lịch sử).
-  it("tối đa 2 đợt kiểm tra/đợt đào tạo khi tạo thủ công — chặn ở cả client lẫn API, không áp dụng cho route import", () => {
+  it("tối đa 2 đợt kiểm tra/đợt đào tạo khi tạo thủ công - chặn ở cả client lẫn API, không áp dụng cho route import", () => {
     const client = read("src/components/procedure-training-detail-client.tsx");
     expect(client).toContain("if (rounds.length >= 2)");
     expect(client).toContain("rounds.length < 2 ?");
@@ -436,7 +436,7 @@ describe("Procedure trainings: nhiều đợt kiểm tra (round) + điểm theo 
   });
 
   // "Chưa có bộ lọc hay gì đó để biết sau tập huấn bao nhiêu người pass,
-  // bao nhiêu người học lại, danh sách" — thêm bộ đếm + bộ lọc theo Đạt/
+  // bao nhiêu người học lại, danh sách" - thêm bộ đếm + bộ lọc theo Đạt/
   // Không đạt/Chưa có kết quả trên bảng Nhân sự & điểm, dùng CHÍNH
   // computePassStatus (1 nguồn sự thật với cột "Kết quả" và route xuất
   // Excel) để đếm/lọc, không tính lại logic lần 2.
@@ -445,14 +445,14 @@ describe("Procedure trainings: nhiều đợt kiểm tra (round) + điểm theo 
     expect(client).toContain('const [resultFilter, setResultFilter] = useState<"all" | "pass" | "fail" | "none">("all")');
     expect(client).toContain("map.set(a.id, computePassStatus(resultsByAttendee.get(a.id) || [], rounds, passThreshold, a.attended))");
     expect(client).toContain("if (resultFilter !== \"all\" && statusByAttendeeId.get(a.id) !== resultFilter) return false;");
-    expect(client).toContain("Không đạt — cần học lại ({statusCounts.fail})");
+    expect(client).toContain("Không đạt - cần học lại ({statusCounts.fail})");
     expect(client).toContain("Chưa có kết quả ({statusCounts.none})");
   });
 
   // "Muốn xem 1 người thì làm sao tra cứu bao nhiêu điểm, sai câu nào đúng
-  // câu nào" — panel chi tiết hiện điểm + từng câu đúng/sai theo từng đợt.
+  // câu nào" - panel chi tiết hiện điểm + từng câu đúng/sai theo từng đợt.
   // Đọc "quá ngắn gọn không hiểu" (chỉ hiện đáp án đã chọn, không có nội
-  // dung câu hỏi lẫn các lựa chọn khác) — panel phải hiện đủ câu hỏi gốc và
+  // dung câu hỏi lẫn các lựa chọn khác) - panel phải hiện đủ câu hỏi gốc và
   // toàn bộ lựa chọn, đánh dấu rõ đã chọn gì / đáp án đúng là gì.
   it("panel 'Xem chi tiết' 1 người hiện điểm theo từng đợt, đúng/sai từng câu, VÀ đủ nội dung câu hỏi + toàn bộ lựa chọn (không chỉ đáp án đã chọn)", () => {
     const client = read("src/components/procedure-training-detail-client.tsx");
@@ -479,13 +479,13 @@ describe("Procedure trainings: nhiều đợt kiểm tra (round) + điểm theo 
 // Báo cáo thực tế: "Thông thường khi tập huấn đào tạo, anh sẽ tạo gg form
 // hoặc microsoft form để khảo sát, sau đó xuất file để thống kê. Nếu áp
 // dụng vào phần mềm thì nên làm như thế nào hay có thể import file lên
-// qarica" — thay vì chỉ nhập tay từng người, cho import thẳng file khảo sát
-// (Google/Microsoft Form xuất ra, mỗi cột 1 câu hỏi, số câu tùy file —
+// qarica" - thay vì chỉ nhập tay từng người, cho import thẳng file khảo sát
+// (Google/Microsoft Form xuất ra, mỗi cột 1 câu hỏi, số câu tùy file -
 // src/lib/training-import.ts) hoặc file đã chấm sẵn, tự chấm theo đáp án
 // khai báo riêng từng đợt, tự ghép theo tên (không ép ghép khi mơ hồ), xem
 // trước trước khi lưu thật.
 describe("Procedure trainings: import điểm từ file khảo sát (Google/Microsoft Form)", () => {
-  it("migration đáp án (procedure_training_questions) lưu 1 hàng/câu — số câu không cố định giữa các đợt đào tạo", () => {
+  it("migration đáp án (procedure_training_questions) lưu 1 hàng/câu - số câu không cố định giữa các đợt đào tạo", () => {
     const migration = read("supabase/migrations/20261129000000_procedure_training_questions_v1.sql");
     expect(migration).toContain("create table if not exists public.procedure_training_questions");
     expect(migration).toContain("references public.procedure_trainings(id) on delete cascade");
@@ -500,7 +500,7 @@ describe("Procedure trainings: import điểm từ file khảo sát (Google/Micr
   });
 
   // "bỏ phần chung ở trên, chỉ cần phần nội dung câu hỏi và đáp án, và chọn
-  // đáp án đúng luôn, không phải nhập 2 lần" — UI tab Câu hỏi & đáp án bỏ ô
+  // đáp án đúng luôn, không phải nhập 2 lần" - UI tab Câu hỏi & đáp án bỏ ô
   // dán đáp án hàng loạt, sửa/thêm/xoá từng câu một, chọn đáp án đúng ngay
   // trong các lựa chọn (radio) thay vì gõ lại đáp án ở chỗ khác.
   it("API soạn từng câu hỏi: POST thêm 1 câu mới, PATCH sửa cả correct_answer cùng lúc với nội dung/lựa chọn, DELETE xoá 1 câu", () => {
@@ -514,7 +514,7 @@ describe("Procedure trainings: import điểm từ file khảo sát (Google/Micr
     expect(itemRoute).toContain('requireApiPermission("procedure_training.manage")');
   });
 
-  it("UI tab Câu hỏi & đáp án: không còn ô dán đáp án hàng loạt — mỗi câu tự chọn đáp án đúng trong danh sách lựa chọn (radio) của chính nó", () => {
+  it("UI tab Câu hỏi & đáp án: không còn ô dán đáp án hàng loạt - mỗi câu tự chọn đáp án đúng trong danh sách lựa chọn (radio) của chính nó", () => {
     const client = read("src/components/procedure-training-detail-client.tsx");
     expect(client).not.toContain("Lưu đáp án (");
     expect(client).toContain("function QuestionEditorRow");
@@ -523,14 +523,14 @@ describe("Procedure trainings: import điểm từ file khảo sát (Google/Micr
     expect(client).toContain("+ Thêm câu hỏi");
   });
 
-  it("API xem trước (import) KHÔNG ghi gì vào DB — chỉ đọc file + tính toán, để người dùng xác nhận trước khi lưu thật", () => {
+  it("API xem trước (import) KHÔNG ghi gì vào DB - chỉ đọc file + tính toán, để người dùng xác nhận trước khi lưu thật", () => {
     const route = read("src/app/api/procedure-trainings/[id]/import/route.ts");
     expect(route).toContain('requireApiPermission("procedure_training.manage")');
     expect(route).not.toMatch(/\.(insert|update|delete)\(/);
     expect(route).toContain("buildImportPlan(scoredRows, existing)");
   });
 
-  it("API xem trước dùng read-excel-file (không dùng exceljs — exceljs 4.4.0 đọc lỗi 'Cannot read properties of undefined' với file Excel thật xuất từ Google/Microsoft Form, đã tự kiểm chứng bằng file thật trước khi chọn thư viện)", () => {
+  it("API xem trước dùng read-excel-file (không dùng exceljs - exceljs 4.4.0 đọc lỗi 'Cannot read properties of undefined' với file Excel thật xuất từ Google/Microsoft Form, đã tự kiểm chứng bằng file thật trước khi chọn thư viện)", () => {
     const route = read("src/app/api/procedure-trainings/[id]/import/route.ts");
     expect(route).toContain('import { readSheet } from "read-excel-file/node"');
     const pkg = read("package.json");
@@ -538,7 +538,7 @@ describe("Procedure trainings: import điểm từ file khảo sát (Google/Micr
     expect(pkg).toContain('"read-excel-file"');
   });
 
-  it("API lưu thật (commit) find-or-create đợt kiểm tra 1 lần cho cả batch, và luôn kiểm tra lại attendeeId thuộc đúng training_id + organization_id trước khi ghi kết quả — không tin dữ liệu client gửi lên", () => {
+  it("API lưu thật (commit) find-or-create đợt kiểm tra 1 lần cho cả batch, và luôn kiểm tra lại attendeeId thuộc đúng training_id + organization_id trước khi ghi kết quả - không tin dữ liệu client gửi lên", () => {
     const route = read("src/app/api/procedure-trainings/[id]/import/commit/route.ts");
     expect(route).toContain('requireApiPermission("procedure_training.manage")');
     expect(route).toContain("roundIdByLabel");
@@ -554,7 +554,7 @@ describe("Procedure trainings: import điểm từ file khảo sát (Google/Micr
     expect(client).toContain("toggleRow");
   });
 
-  // "E tester xem a thấy vẫn chưa ổn" — chụp màn hình ở viewport điện thoại
+  // "E tester xem a thấy vẫn chưa ổn" - chụp màn hình ở viewport điện thoại
   // (390x844) cho thấy bảng nhân sự (RosterTab) và mọi bảng phân tích
   // (AnalysisTab) bị cắt cột ngang, không theo quy ước mobile-responsive đã
   // có sẵn trong repo (data-label + @media(max-width:760px) chuyển mỗi hàng
@@ -590,14 +590,14 @@ describe("Procedure trainings: import điểm từ file khảo sát (Google/Micr
     expect(analysisSrc).toContain("@media (max-width: 760px) {");
   });
 
-  // "Phần xem chi tiết có mở ra được gì đâu" — AttendeeDetailPanel trước đây
+  // "Phần xem chi tiết có mở ra được gì đâu" - AttendeeDetailPanel trước đây
   // là 1 <section className="panel"> nối thêm vào CUỐI trang, sau cả bảng
-  // nhân sự (có thể vài chục dòng) — bấm "Xem chi tiết" ở dòng đầu tiên
+  // nhân sự (có thể vài chục dòng) - bấm "Xem chi tiết" ở dòng đầu tiên
   // trong khi đang cuộn giữa trang thì panel mở ra ở tận đáy trang, ngoài
   // màn hình, trông như "không mở được gì". Sửa bằng cách dùng đúng quy ước
-  // modal đã có sẵn của repo (.modal-backdrop/.modal-card/.modal-head —
+  // modal đã có sẵn của repo (.modal-backdrop/.modal-card/.modal-head -
   // position:fixed;inset:0, luôn hiện giữa màn hình bất kể đang cuộn ở đâu).
-  it("AttendeeDetailPanel là modal overlay thật (.modal-backdrop/.modal-card/.modal-head), không còn là <section> nối cuối trang — luôn hiện trong màn hình dù đang cuộn ở đâu", () => {
+  it("AttendeeDetailPanel là modal overlay thật (.modal-backdrop/.modal-card/.modal-head), không còn là <section> nối cuối trang - luôn hiện trong màn hình dù đang cuộn ở đâu", () => {
     const client = read("src/components/procedure-training-detail-client.tsx");
     const start = client.indexOf("function AttendeeDetailPanel");
     expect(start).toBeGreaterThan(-1);
@@ -609,18 +609,18 @@ describe("Procedure trainings: import điểm từ file khảo sát (Google/Micr
     expect(panelSrc).not.toContain('<section className="panel">');
   });
 
-  // "phần phân tích cũng ko xem được dạng biểu đồ để so sánh" — AnalysisTab
+  // "phần phân tích cũng ko xem được dạng biểu đồ để so sánh" - AnalysisTab
   // trước đây chỉ có bảng số, không có biểu đồ trực quan. "Chuyển hết các
   // biểu đồ hàng ngang thành biểu đồ cột để dễ so sánh" (phạm vi: chỉ tab
-  // Phân tích đào tạo, xác nhận với người dùng — KHÔNG đụng ~20 trang khác
-  // dùng chung TqmHorizontalBars) — 4 biểu đồ (theo đợt, theo đơn vị, theo
+  // Phân tích đào tạo, xác nhận với người dùng - KHÔNG đụng ~20 trang khác
+  // dùng chung TqmHorizontalBars) - 4 biểu đồ (theo đợt, theo đơn vị, theo
   // chức danh, độ khó câu) đổi từ TqmHorizontalBars (ngang) sang
   // TqmColumnBars (cột dọc, mới, dùng chung wrapLabel với TqmGroupedBars để
   // nhãn trục dưới không đè nhau khi nhiều hạng mục). "So sánh trước/sau
   // theo đơn vị" ban đầu thử TqmMultiTrend rồi cột ngang chênh lệch, cuối
   // cùng chốt TqmGroupedBars (cột dọc nhóm 2 cột/đơn vị, xem lịch sử ở
-  // test khác) — vẫn giữ nguyên, không đổi thêm lần này.
-  it("AnalysisTab dùng TqmColumnBars (cột dọc) cho 4 biểu đồ theo đợt/đơn vị/chức danh/độ khó câu, TqmGroupedBars riêng cho so sánh trước/sau — không còn TqmHorizontalBars nào, và nạp đúng TQM_CHART_CSS (plain <style>, không phải <style jsx>)", () => {
+  // test khác) - vẫn giữ nguyên, không đổi thêm lần này.
+  it("AnalysisTab dùng TqmColumnBars (cột dọc) cho 4 biểu đồ theo đợt/đơn vị/chức danh/độ khó câu, TqmGroupedBars riêng cho so sánh trước/sau - không còn TqmHorizontalBars nào, và nạp đúng TQM_CHART_CSS (plain <style>, không phải <style jsx>)", () => {
     const client = read("src/components/procedure-training-detail-client.tsx");
     expect(client).toContain('import { TQM_CHART_CSS, TqmColumnBars, TqmGroupedBars } from "@/components/tqm-charts"');
     expect(client).not.toContain("TqmHorizontalBars");
@@ -633,7 +633,7 @@ describe("Procedure trainings: import điểm từ file khảo sát (Google/Micr
     expect(analysisSrc).not.toContain("TqmMultiTrend");
   });
 
-  // "Chuyển thành biểu đồ cột % trước sau để biết tăng bao nhiêu %" — Điểm
+  // "Chuyển thành biểu đồ cột % trước sau để biết tăng bao nhiêu %" - Điểm
   // TB theo đợt (Pre/Post) quy ra % trên thang điểm (round.score_max) thay
   // vì so trực tiếp 2 số điểm thô, kèm 1 dòng chú thích tăng/giảm bao
   // nhiêu điểm % giữa đợt đầu và đợt cuối.
@@ -644,7 +644,7 @@ describe("Procedure trainings: import điểm từ file khảo sát (Google/Micr
     expect(client).toContain("điểm % ({firstRoundPct}% → {lastRoundPct}%)");
   });
 
-  // "Ko thấy tên đơn vị khoa phòng" — nhãn trục dưới của TqmGroupedBars bị
+  // "Ko thấy tên đơn vị khoa phòng" - nhãn trục dưới của TqmGroupedBars bị
   // xoay chữ (-35°) chồng lấn/biến dạng khi nhiều đơn vị sát nhau. Sửa bằng
   // wrapLabel (bẻ dòng ngang, không xoay) dùng chung cho cả TqmGroupedBars
   // và TqmColumnBars, và gắn width/height làm thuộc tính SVG thật (không
@@ -677,7 +677,7 @@ describe("Procedure trainings: import điểm từ file khảo sát (Google/Micr
     expect(charts).toContain("fill={COLORS.green}");
   });
 
-  // "rất xấu" — nhãn "Mức đạt: X" neo cứng ở mép phải SVG đè lên cột/nhãn
+  // "rất xấu" - nhãn "Mức đạt: X" neo cứng ở mép phải SVG đè lên cột/nhãn
   // số cuối cùng khi biểu đồ vừa khít nội dung; và nhãn số trên đầu cột bị
   // đường mốc (dashed) cắt ngang trông như số khác khi giá trị gần bằng
   // mốc (vd 13.0 cạnh mốc 14 trông như "43.0"). Sửa: bỏ hẳn nhãn chữ trong
@@ -696,7 +696,7 @@ describe("Procedure trainings: import điểm từ file khảo sát (Google/Micr
   });
 
   // Mẫu báo cáo tham khảo người dùng gửi (infographic Pre/Post): 3 ý được
-  // chốt đưa vào — (1) thẻ KPI đầu trang (Tổng lượt làm bài + từng đợt),
+  // chốt đưa vào - (1) thẻ KPI đầu trang (Tổng lượt làm bài + từng đợt),
   // (2) mục Tuyên dương liệt kê TOÀN BỘ người đạt điểm tuyệt đối (không
   // giới hạn top 3 như bảng xếp hạng), (3) so sánh trước/sau theo CHỨC
   // DANH (mirror đúng theo đơn vị, dùng chung groupByBeforeAfter đã tổng
@@ -708,7 +708,7 @@ describe("Procedure trainings: import điểm từ file khảo sát (Google/Micr
     expect(client).toContain('<KpiCard icon="users" tone="purple" label="Tổng lượt làm bài" value={totalSubmissions} />');
 
     expect(client).toContain("const maxScoreAchievers = lastRound && lastRound.score_max != null ? leaderboard.filter((row) => row.score === lastRound.score_max) : [];");
-    expect(client).toContain("Tuyên dương — đạt điểm tuyệt đối");
+    expect(client).toContain("Tuyên dương - đạt điểm tuyệt đối");
 
     expect(client).toContain("function groupByBeforeAfter(attendees: Attendee[], results: ResultRow[], beforeRoundId: string, afterRoundId: string, getKey: (a: Attendee) => string | null = (a) => a.department)");
     expect(client).toContain("const beforeAfterByTitle =");
@@ -717,7 +717,7 @@ describe("Procedure trainings: import điểm từ file khảo sát (Google/Micr
   });
 
   // "Thống kê danh sách kiểm tra điểm cao nhất xuống thấp nhất để dùng tuyên
-  // dương" — bảng xếp hạng dựa trên điểm đợt kiểm tra CUỐI CÙNG (cùng khái
+  // dương" - bảng xếp hạng dựa trên điểm đợt kiểm tra CUỐI CÙNG (cùng khái
   // niệm "đợt cuối" với computePassStatus), chỉ xếp người đã có điểm ở đợt
   // đó, hạng kiểu thi đấu (điểm bằng nhau cùng hạng).
   it("tab Phân tích: bảng xếp hạng điểm cao → thấp theo đợt kiểm tra cuối cùng, dùng để tuyên dương", () => {

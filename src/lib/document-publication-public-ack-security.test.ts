@@ -5,10 +5,10 @@ import path from "node:path";
 const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
 
 // "Khi ban hành 1 quy trình mình sẽ gửi email ban hành toàn viện... xác
-// nhận đọc hiểu ko xác nhận trực tiếp trong qarica ko cần đăng nhập" — ban
+// nhận đọc hiểu ko xác nhận trực tiếp trong qarica ko cần đăng nhập" - ban
 // đầu route này tồn tại SONG SONG với nút "Tôi đã đọc và hiểu" trong app
 // (yêu cầu đăng nhập). Báo cáo thực tế sau đó: "Tài liệu tự đọc hiểu không
-// nên xác nhận bên trong QARICA mà chỉ xác nhận bằng QR hoặc link" — route
+// nên xác nhận bên trong QARICA mà chỉ xác nhận bằng QR hoặc link" - route
 // trong app (/api/document-publications/[id]/acknowledge) đã bị xoá hẳn
 // (xem document-publications-security.test.ts); route công khai dưới đây
 // giờ là đường DUY NHẤT để xác nhận tự đọc hiểu.
@@ -24,12 +24,12 @@ describe("Public document-ack routes (/api/public/document-ack/**): cố ý khô
     }
   });
 
-  it("chỉ mở xác nhận khi stage=PUBLISHED VÀ dissemination_type=SELF_READ — đúng điều kiện route acknowledge trong app đã dùng", () => {
+  it("chỉ mở xác nhận khi stage=PUBLISHED VÀ dissemination_type=SELF_READ - đúng điều kiện route acknowledge trong app đã dùng", () => {
     expect(getRoute).toContain('doc.stage === "PUBLISHED" && doc.dissemination_type === "SELF_READ"');
     expect(submitRoute).toContain('doc.stage !== "PUBLISHED" || doc.dissemination_type !== "SELF_READ"');
   });
 
-  it("chặn nộp trùng theo mã NV đã chuẩn hoá (dùng lại normalizeEmployeeCode từ training-self-test), chỉ so với xác nhận ẩn danh khác (user_id null) — không đụng xác nhận qua auth.uid()", () => {
+  it("chặn nộp trùng theo mã NV đã chuẩn hoá (dùng lại normalizeEmployeeCode từ training-self-test), chỉ so với xác nhận ẩn danh khác (user_id null) - không đụng xác nhận qua auth.uid()", () => {
     expect(submitRoute).toContain('from "@/lib/training-self-test"');
     expect(submitRoute).toContain('.is("user_id", null)');
     expect(submitRoute).toContain("status: 409");
@@ -45,9 +45,9 @@ describe("Public document-ack routes (/api/public/document-ack/**): cố ý khô
   // Phát hiện thực tế khi tự quét QR thử: "nhập tên nv và mã số nhưng thiếu
   // khoa phòng" + "phần mềm phải lưu lại email hoặc thời gian của nhân viên
   // xác nhận". Thời gian đã có sẵn (confirmed_at default now()); bổ sung
-  // khoa/phòng (bắt buộc, chọn từ danh sách thật — không tự gõ) + email
+  // khoa/phòng (bắt buộc, chọn từ danh sách thật - không tự gõ) + email
   // (tuỳ chọn) làm thêm bằng chứng xác nhận.
-  it("bắt buộc chọn khoa/phòng (department_id) — validate thuộc đúng tổ chức của văn bản, không tin dữ liệu client", () => {
+  it("bắt buộc chọn khoa/phòng (department_id) - validate thuộc đúng tổ chức của văn bản, không tin dữ liệu client", () => {
     expect(submitRoute).toContain('if (!departmentId) return NextResponse.json({ error: "Chưa chọn khoa/phòng." }');
     expect(submitRoute).toContain('.from("departments").select("id").eq("id", departmentId).eq("organization_id", doc.organization_id)');
   });
@@ -81,7 +81,7 @@ describe("migration 20261130000005: nới user_id nullable có kiểm soát (con
 });
 
 // Báo cáo thực tế: "Tài liệu tự đọc hiểu không nên xác nhận bên trong QARICA
-// mà chỉ xác nhận bằng QR hoặc link" — acks giờ chỉ đến từ route công khai
+// mà chỉ xác nhận bằng QR hoặc link" - acks giờ chỉ đến từ route công khai
 // (ẩn danh, không user_id), nên ackCount đếm thẳng mọi dòng của 1 văn bản,
 // không còn tách QARICA/công khai như trước.
 describe("Tab Tự đọc hiểu: chỉ còn xác nhận qua QR/link công khai, có dashboard giám sát theo khoa/phòng", () => {

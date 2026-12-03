@@ -4,9 +4,9 @@ import { describe, expect, it } from "vitest";
 const read = (p: string) => readFileSync(p, "utf8");
 
 // Trước đây physician-license/registrations/[id] chỉ có PATCH cho action
-// REGISTER — khai báo nhầm tên/vai trò/ngày hiệu lực thì không có cách sửa
+// REGISTER - khai báo nhầm tên/vai trò/ngày hiệu lực thì không có cách sửa
 // hay xoá, phải sống chung với dữ liệu sai. Thêm action UPDATE (sửa) + DELETE
-// (xoá), cả 2 chỉ cho phép khi còn PENDING — đã REGISTERED là dữ liệu tuân
+// (xoá), cả 2 chỉ cho phép khi còn PENDING - đã REGISTERED là dữ liệu tuân
 // thủ đã ghi nhận, khoá lại giống các module khác.
 describe("Theo dõi hành nghề: sửa/xoá bản ghi khai báo nhầm", () => {
   const route = read("src/app/api/physician-license/registrations/[id]/route.ts");

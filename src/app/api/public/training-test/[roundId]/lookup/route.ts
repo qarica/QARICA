@@ -3,12 +3,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { normalizeEmployeeCode } from "@/lib/training-self-test";
 
 // "Nếu cần xem chi tiết từng bài làm từng đáp án nhân viên chọn... vì họ
-// thắc mắc" — nhân viên không có tài khoản QARICA nên không đăng nhập lại
+// thắc mắc" - nhân viên không có tài khoản QARICA nên không đăng nhập lại
 // để tra cứu được, chỉ có thể tự nhận diện lại bằng mã NV (như lúc nộp
-// bài). KHÔNG yêu cầu round đang mở (is_open_for_submission) — khác với
+// bài). KHÔNG yêu cầu round đang mở (is_open_for_submission) - khác với
 // GET route chính: người ta thường tra lại SAU khi đợt đã đóng, không phải
 // lúc đang làm. Chỉ trả đáp án nhân viên ĐÃ CHỌN + đúng/sai (giống hệt màn
-// hình kết quả ngay sau khi nộp) — KHÔNG trả correct_answer, tránh vô tình
+// hình kết quả ngay sau khi nộp) - KHÔNG trả correct_answer, tránh vô tình
 // lộ đáp án cho người khác đoán mã NV để xem trước đề của round khác đang
 // mở (2 round cùng 1 quy trình dùng chung bộ câu hỏi).
 export async function POST(request: Request, { params }: { params: Promise<{ roundId: string }> }) {

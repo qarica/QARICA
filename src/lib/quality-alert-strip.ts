@@ -8,7 +8,7 @@ export type AlertStripItem = {
   title: string;
   sub: string;
   // Link hành động góc phải (vd "Xem CAPA"), đúng vị trí "Mở sơ đồ giường >"
-  // trong ảnh tham khảo — thay cho field `when` (ngày tháng) cũ không có
+  // trong ảnh tham khảo - thay cho field `when` (ngày tháng) cũ không có
   // trong tham khảo.
   actionText: string;
   href: string;
@@ -16,9 +16,9 @@ export type AlertStripItem = {
 
 /**
  * Gộp các dấu hiệu "cần chú ý" cấp toàn tổ chức thành danh sách cho
- * AlertStrip — promoted nguyên văn từ logic đã có sẵn trong
+ * AlertStrip - promoted nguyên văn từ logic đã có sẵn trong
  * src/app/(app)/dashboard/page.tsx (mảng `alerts` cũ), chỉ đổi từ hard-code
- * inline sang hàm thuần có thể test độc lập. KHÔNG tự truy vấn gì — Dashboard
+ * inline sang hàm thuần có thể test độc lập. KHÔNG tự truy vấn gì - Dashboard
  * vẫn tính các con số này như cũ, chỉ truyền qua hàm này thay vì build mảng
  * trực tiếp trong JSX.
  */

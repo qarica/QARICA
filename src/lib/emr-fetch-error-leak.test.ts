@@ -8,7 +8,7 @@ const read = (p: string) => readFileSync(p, "utf8");
 // fetch lỗi (mạng, server 500, hoặc body không phải JSON hợp lệ), hầu hết
 // client component KHÔNG bọc res.json() an toàn, nên lỗi parser thô
 // ("Unexpected end of JSON input", "Unexpected token < in JSON"...) hiện
-// thẳng cho người dùng thay vì thông báo thân thiện — chỉ
+// thẳng cho người dùng thay vì thông báo thân thiện - chỉ
 // emr-command-center.tsx làm đúng từ trước (.catch(()=>null) trước khi
 // check r.ok), dùng làm mẫu sửa 4 file còn lại.
 describe("EMR client components: res.json() luôn được bọc .catch(() => null) trước khi kiểm tra res.ok/json.ok (không để lỗi parser thô lộ ra người dùng)", () => {
@@ -29,7 +29,7 @@ describe("EMR client components: res.json() luôn được bọc .catch(() => nu
     });
   }
 
-  it("emr-command-center.tsx (mẫu gốc đã làm đúng) vẫn giữ nguyên pattern — không bị đụng vào trong đợt sửa này", () => {
+  it("emr-command-center.tsx (mẫu gốc đã làm đúng) vẫn giữ nguyên pattern - không bị đụng vào trong đợt sửa này", () => {
     const src = read("src/components/emr-command-center.tsx");
     expect(src).toContain("await r.json().catch(()=>null)");
   });

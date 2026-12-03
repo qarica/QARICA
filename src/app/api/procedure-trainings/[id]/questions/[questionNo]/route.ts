@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 const SELECT_COLUMNS = "id,question_no,correct_answer,question_text,choices";
 
-// Sửa nội dung hiển thị công khai (question_text/choices) của 1 câu —
+// Sửa nội dung hiển thị công khai (question_text/choices) của 1 câu -
 // TÁCH RIÊNG khỏi PUT /questions (thay toàn bộ đáp án đúng) vì soạn nội
 // dung câu hỏi để cho làm bài qua QR là việc làm từng câu một, không phải
 // dán lại cả danh sách đáp án mỗi lần sửa 1 câu.
@@ -31,7 +31,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     update.choices = choices.length > 1 ? choices : null;
   }
   // correct_answer sửa cùng lúc với nội dung câu hỏi (chọn đáp án đúng ngay
-  // trong danh sách lựa chọn, không gõ lại đáp án ở 1 chỗ khác) — thay cho
+  // trong danh sách lựa chọn, không gõ lại đáp án ở 1 chỗ khác) - thay cho
   // PUT /questions (thay toàn bộ danh sách) trước đây là cách duy nhất sửa
   // đáp án đúng.
   if (body.correct_answer !== undefined) {
@@ -55,7 +55,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   return NextResponse.json({ ok: true, question: data });
 }
 
-// Xoá 1 câu hỏi lẻ (thêm nhầm, trùng, không còn dùng) — sửa theo từng câu
+// Xoá 1 câu hỏi lẻ (thêm nhầm, trùng, không còn dùng) - sửa theo từng câu
 // thay vì phải dán lại toàn bộ danh sách đáp án qua PUT /questions.
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string; questionNo: string }> }) {
   const auth = await requireApiPermission("procedure_training.manage");

@@ -7,7 +7,7 @@ type Role = { id: string; code: string; name: string };
 type Permission = { id: string; code: string; name: string; module: string };
 
 // Real gap: role_permissions (what a Role grants by default) had no UI path
-// — only per-user overrides on /admin/users. This is the missing editor:
+// - only per-user overrides on /admin/users. This is the missing editor:
 // one checkbox per (permission, role) pair, grouped by module to match the
 // page's existing grouping, toggled through /api/admin/roles/[id]/permissions.
 export function AdminRolePermissionsClient({ roles, groupedPermissions, initialGrants }: { roles: Role[]; groupedPermissions: [string, Permission[]][]; initialGrants: Record<string, boolean> }) {
@@ -43,7 +43,7 @@ export function AdminRolePermissionsClient({ roles, groupedPermissions, initialG
       <div className="panel-title">
         <div>
           <h2>Gán quyền mặc định theo Role</h2>
-          <p>Tick/bỏ để thay đổi quyền mặc định của cả một vai trò — khác với override riêng từng người dùng ở trang Người dùng.</p>
+          <p>Tick/bỏ để thay đổi quyền mặc định của cả một vai trò - khác với override riêng từng người dùng ở trang Người dùng.</p>
         </div>
       </div>
       {error ? <div className="alert error" style={{ margin: "0 18px 12px" }}>{error}</div> : null}
@@ -91,7 +91,7 @@ export function AdminRolePermissionsClient({ roles, groupedPermissions, initialG
       <style>{`
         /* Audit giao diện QARICA: mỗi module 1 bảng riêng (thiết kế đúng, giữ
            nguyên) nhưng trên mobile chỉ 2/7 vai trò thấy được theo chiều ngang,
-           không có dấu hiệu còn cột để cuộn — thêm bóng mờ 2 cạnh báo còn nội
+           không có dấu hiệu còn cột để cuộn - thêm bóng mờ 2 cạnh báo còn nội
            dung, cùng kỹ thuật dùng cho Risk Heatmap ở /risks. */
         .workspace-app .panel .admin-role-permissions-scroll{
           background:linear-gradient(to right,#fff 30%,rgba(255,255,255,0)),linear-gradient(to right,rgba(255,255,255,0),#fff 70%) 100% 0,radial-gradient(farthest-side at 0 50%,rgba(16,35,58,.18),rgba(16,35,58,0)),radial-gradient(farthest-side at 100% 50%,rgba(16,35,58,.18),rgba(16,35,58,0)) 100% 0 !important;

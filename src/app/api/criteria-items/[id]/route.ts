@@ -30,7 +30,7 @@ export async function PATCH(request:Request,{params}:{params:Promise<{id:string}
   const {data:caller}=await admin.from("profiles").select("organization_id,is_active").eq("user_id",auth.user.id).maybeSingle();
   if(!caller?.organization_id||!caller.is_active||!set||set.organization_id!==caller.organization_id)return NextResponse.json({error:"Không có quyền cập nhật tiêu chí này."},{status:403});
   // Khoa/phòng phụ trách chính/hỗ trợ là dữ liệu phân công, không phải nội
-  // dung tiêu chí đã PUBLISHED — cho phép gán/sửa riêng 2 field này kể cả khi
+  // dung tiêu chí đã PUBLISHED - cho phép gán/sửa riêng 2 field này kể cả khi
   // phiên bản đã phát hành, để sửa được cho các tiêu chí cũ chưa có phân công
   // mà không phải tạo bản Nháp mới. Mọi thay đổi nội dung khác vẫn bắt buộc
   // thực hiện trên phiên bản Nháp.

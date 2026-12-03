@@ -6,10 +6,10 @@ import { categoriesReferencing, EMR_CATEGORIES, EMR_CATEGORY_FIELDS, EMR_CATEGOR
 // instruction documents ("Tài liệu hướng dẫn"), optionally ("không bắt
 // buộc") linked to a specific Biểu mẫu item. Reuses the SAME generic
 // "reference" field mechanism already built for Lỗi -> Biểu mẫu, rather than
-// inventing a second link mechanism — and the link is optional the same way
+// inventing a second link mechanism - and the link is optional the same way
 // every other reference field already is (nothing in the UI/API requires a
 // value).
-describe("EMR — Tài liệu hướng dẫn (TAI_LIEU_HUONG_DAN) category", () => {
+describe("EMR - Tài liệu hướng dẫn (TAI_LIEU_HUONG_DAN) category", () => {
   it("is declared in EMR_CATEGORIES with a slug, label and icon", () => {
     const cat = EMR_CATEGORIES.find((c) => c.code === "TAI_LIEU_HUONG_DAN");
     expect(cat).toBeTruthy();
@@ -22,7 +22,7 @@ describe("EMR — Tài liệu hướng dẫn (TAI_LIEU_HUONG_DAN) category", () 
     expect(EMR_CATEGORY_KPIS.TAI_LIEU_HUONG_DAN?.some((k) => k.bucket === "TOTAL")).toBe(true);
   });
 
-  it("declares related_form_id as an OPTIONAL reference to Biểu mẫu — the generic reference field type, not a new link mechanism", () => {
+  it("declares related_form_id as an OPTIONAL reference to Biểu mẫu - the generic reference field type, not a new link mechanism", () => {
     const field = EMR_CATEGORY_FIELDS.TAI_LIEU_HUONG_DAN.find((f) => f.key === "related_form_id");
     expect(field).toBeTruthy();
     expect(field?.type).toBe("reference");
@@ -40,7 +40,7 @@ describe("EMR — Tài liệu hướng dẫn (TAI_LIEU_HUONG_DAN) category", () 
     expect(migration).toContain("emr_rollout_items_category_check check (category in (");
   });
 
-  it("is reachable via the shared EMR workspace nav and category detail page — no separate page/route built for it", () => {
+  it("is reachable via the shared EMR workspace nav and category detail page - no separate page/route built for it", () => {
     const categoryPage = readFileSync("src/app/(app)/emr/[category]/page.tsx", "utf8");
     expect(categoryPage).toContain("emrCategoryBySlug(slug)");
   });

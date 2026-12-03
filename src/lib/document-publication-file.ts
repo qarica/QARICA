@@ -19,7 +19,7 @@ export function safeFileName(name: string) {
   return (cleaned || "tep-dinh-kem").slice(-150);
 }
 
-// Thư mục theo phòng ban trong storage — tái dùng chính logic làm sạch tên
+// Thư mục theo phòng ban trong storage - tái dùng chính logic làm sạch tên
 // file ở trên (bỏ dấu, thay ký tự lạ) để tên khoa/phòng ra một thư mục hợp
 // lệ, rơi về "chung" nếu khoa/phòng chưa có tên.
 export function departmentFolderSlug(name: string | null) {
@@ -43,7 +43,7 @@ export function buildDocumentFilePath(organizationId: string, departmentName: st
   return `${organizationId}/document-publications/${departmentFolderSlug(departmentName)}/${documentId}/${randomUUID()}-${safeFileName(originalFileName)}`;
 }
 
-// Route xác nhận nhận `path` từ client — chỉ chấp nhận đúng khuôn đường dẫn
+// Route xác nhận nhận `path` từ client - chỉ chấp nhận đúng khuôn đường dẫn
 // do buildDocumentFilePath sinh ra cho CHÍNH tổ chức + văn bản này, không tin
 // chuỗi trần (chặn đính file của văn bản/tổ chức khác hoặc đường dẫn lạ).
 export function isDocumentFilePathFor(path: string, organizationId: string, documentId: string) {
@@ -61,8 +61,8 @@ export function isDocumentFilePathFor(path: string, organizationId: string, docu
 
 // File của phiên bản cũ nằm trong document_publication_versions.file_path. Mọi
 // nơi xoá object khỏi storage (thay file, xoá file) phải bỏ qua object còn được
-// lịch sử tham chiếu — kể cả khi 1 lần lưu dở dang làm văn bản và lịch sử cùng
-// trỏ vào 1 file — để không bao giờ làm mất file của một phiên bản đã lưu.
+// lịch sử tham chiếu - kể cả khi 1 lần lưu dở dang làm văn bản và lịch sử cùng
+// trỏ vào 1 file - để không bao giờ làm mất file của một phiên bản đã lưu.
 export async function removeStorageObjectUnlessVersioned(admin: Admin, path: string | null) {
   if (!path) return;
   const { count } = await admin.from("document_publication_versions").select("id", { count: "exact", head: true }).eq("file_path", path);

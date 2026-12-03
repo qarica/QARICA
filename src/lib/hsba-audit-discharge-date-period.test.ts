@@ -5,9 +5,9 @@ const read = (p: string) => readFileSync(p, "utf8");
 
 // Audit HSBA (Hồ sơ bệnh án): kỳ báo cáo (period) phải tính theo tháng hồ sơ
 // RA VIỆN, không phải tháng thực hiện audit (audit thường làm sau khi bệnh
-// nhân đã ra viện, có thể rơi sang tháng sau — nếu không tính theo tháng ra
-// viện, báo cáo tháng sẽ sai). discharge_date chỉ là mốc ngày — không phải
-// nội dung lâm sàng — giữ đúng nguyên tắc record_reference/discharge_date chỉ
+// nhân đã ra viện, có thể rơi sang tháng sau - nếu không tính theo tháng ra
+// viện, báo cáo tháng sẽ sai). discharge_date chỉ là mốc ngày - không phải
+// nội dung lâm sàng - giữ đúng nguyên tắc record_reference/discharge_date chỉ
 // để tra cứu lại HIS, không trở thành nguồn dữ liệu bệnh nhân thứ hai.
 describe("HSBA audit: period suy ra từ discharge_date (1 nguồn sự thật), Phác đồ/QTKT không đổi", () => {
   it("migration thêm cột discharge_date (date, nullable) vào hsba_audits", () => {

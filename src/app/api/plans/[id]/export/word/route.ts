@@ -27,8 +27,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const data = await loadPlanExportData(id, organizationId);
     const specifics = data.specifics.length ? `<ol>${data.specifics.map((x:string)=>`<li>${nl(x)}</li>`).join("")}</ol>` : "";
     const requirements = String(data.program.requirements || "").trim();
-    const departments = data.departmentNames.length ? data.departmentNames.join("; ") : "—";
-    const owners = data.ownerNames.length ? data.ownerNames.join("; ") : "—";
+    const departments = data.departmentNames.length ? data.departmentNames.join("; ") : "-";
+    const owners = data.ownerNames.length ? data.ownerNames.join("; ") : "-";
     const references = data.references.length
       ? `<ol>${data.references.map((ref:any) => {
           const parts = [

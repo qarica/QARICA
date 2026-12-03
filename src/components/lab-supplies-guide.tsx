@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-/** Khối "Cách dùng" gập/mở cho từng tab của Kho — mô tả thứ tự thao tác thực tế bằng ngôn ngữ nghiệp vụ. */
+/** Khối "Cách dùng" gập/mở cho từng tab của Kho - mô tả thứ tự thao tác thực tế bằng ngôn ngữ nghiệp vụ. */
 export function LabGuide({ title = "Cách dùng tab này", steps, note, defaultOpen = false }: { title?: string; steps: ReactNode[]; note?: ReactNode; defaultOpen?: boolean }) {
   return (
     <details className="ls-guide" open={defaultOpen}>

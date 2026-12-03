@@ -2,13 +2,13 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 // Regression for a requested feature: "Timeline ko có nút khai báo các đầu
-// việc lớn và đầu việc con" — the Timeline page only ever showed an
+// việc lớn và đầu việc con" - the Timeline page only ever showed an
 // auto-derived rollup by EMR_CATEGORY, with no way to declare a real
 // project's own top-level work items ("đầu việc lớn") and nested sub-items
 // ("đầu việc con") directly. Added as a SEPARATE, user-managed structure
-// (emr_timeline_milestones) alongside the existing auto rollup — the rollup
+// (emr_timeline_milestones) alongside the existing auto rollup - the rollup
 // stays untouched/derived, this is the thing a user actually creates/edits.
-describe("EMR Timeline — declare đầu việc lớn / đầu việc con", () => {
+describe("EMR Timeline - declare đầu việc lớn / đầu việc con", () => {
   const migration = readFileSync("supabase/migrations/20261006_emr_timeline_milestones_v1.sql", "utf8");
   const listRoute = readFileSync("src/app/api/emr/timeline-milestones/route.ts", "utf8");
   const itemRoute = readFileSync("src/app/api/emr/timeline-milestones/[id]/route.ts", "utf8");
@@ -30,7 +30,7 @@ describe("EMR Timeline — declare đầu việc lớn / đầu việc con", () 
     expect(listRoute).toContain('requireApiPermission("emr.manage")');
   });
 
-  // Báo cáo thực tế: "kế hoạch chung, giai đoạn, khoa" — cần đúng 3 cấp, đã
+  // Báo cáo thực tế: "kế hoạch chung, giai đoạn, khoa" - cần đúng 3 cấp, đã
   // nới từ 2 lên 3 cấp (đầu việc lớn / giai đoạn / khoa), vẫn chặn cấp thứ 4.
   it("cho phép khai 3 cấp (đầu việc lớn / giai đoạn / khoa), chặn khai dưới 1 node đã ở cấp thứ 3 (sẽ thành cấp thứ 4)", () => {
     expect(listRoute).toContain("if (parent.parent_id) {");
@@ -48,12 +48,12 @@ describe("EMR Timeline — declare đầu việc lớn / đầu việc con", () 
     expect(client).toContain("+ Đầu việc con");
   });
 
-  it("only canManage can see the create/edit/delete controls — read-only users just see the list", () => {
+  it("only canManage can see the create/edit/delete controls - read-only users just see the list", () => {
     expect(client).toContain("{canManage ? <button type=\"button\" className=\"button primary small\" onClick={openCreateParent}>+ Thêm đầu việc lớn</button> : null}");
   });
 
   // 3 cấp: cuộn tiến độ Gantt phải tính trên LÁ (leaf) ở đáy cây (khoa, hoặc
-  // chính giai đoạn nếu chưa có khoa con), không phải con trực tiếp — tránh
+  // chính giai đoạn nếu chưa có khoa con), không phải con trực tiếp - tránh
   // 1 "giai đoạn" trung gian (chưa làm) bị tính ngang hàng với từng khoa.
   it("rolls up a parent's Gantt progress/tone from LEAF descendants (any depth), not just direct children", () => {
     expect(client).toContain("const leafDescendantsOf = useCallback((node: Milestone): Milestone[] => {");
@@ -74,7 +74,7 @@ describe("EMR Timeline — declare đầu việc lớn / đầu việc con", () 
     expect(migration).toContain("on delete cascade");
   });
 
-  it("the Timeline page renders the milestones client — the earlier auto-rollup-by-category section was removed per explicit request (manual declaration replaces it, not supplements it)", () => {
+  it("the Timeline page renders the milestones client - the earlier auto-rollup-by-category section was removed per explicit request (manual declaration replaces it, not supplements it)", () => {
     expect(page).toContain("<EmrTimelineMilestonesClient canManage={canManage} year={year} />");
     expect(page).not.toContain("Tổng hợp theo danh mục EMR (tự động)");
   });

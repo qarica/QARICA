@@ -1,10 +1,10 @@
 /* --bg, --surface, --text, --muted, --line, --brand (+dark/soft), --info
-   (+soft) and --shadow used to be redeclared here too — a plain
+   (+soft) and --shadow used to be redeclared here too - a plain
    (non-!important) :root block still wins the cascade by load order, so
    this file was silently re-pinning globals.css's own tokens to slightly
    different values site-wide, not just on QLVB-style pages. Removed; only
    --accent-* stays (no equivalent name in globals.css, genuinely used
-   below) — see globals.css's own comment on the brand token. */
+   below) - see globals.css's own comment on the brand token. */
 :root{
   --accent-info:#1D4ED8;
   --accent-warning:#d69a24;

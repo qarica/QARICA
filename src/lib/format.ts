@@ -1,12 +1,12 @@
 export function formatDate(value?: string | null) {
-  if (!value) return "—";
+  if (!value) return "-";
   const date = new Date(value.length === 10 ? `${value}T00:00:00` : value);
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }).format(date);
 }
 
 export function formatDateTime(value?: string | null) {
-  if (!value) return "—";
+  if (!value) return "-";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat("vi-VN", {
@@ -20,7 +20,7 @@ export function formatDateTime(value?: string | null) {
 }
 
 export function humanStatus(status?: string | null) {
-  if (!status) return "—";
+  if (!status) return "-";
   const map: Record<string, string> = {
     NOT_STARTED: "Chưa thực hiện",
     IN_PROGRESS: "Đang thực hiện",

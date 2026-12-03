@@ -28,10 +28,10 @@ export default async function IncomingDocumentsPage({ searchParams }: { searchPa
     supabase.from("profiles").select("user_id,full_name,email,primary_department_id").eq("organization_id", user.organizationId).eq("is_active", true).order("full_name"),
   ]);
 
-  // "Bút phê GĐ" trước đây là text tự do, không ai ký/ghi thời gian — không
+  // "Bút phê GĐ" trước đây là text tự do, không ai ký/ghi thời gian - không
   // thêm cột director_note_by/director_note_at (cần migration) mà đọc lại
   // chính audit_logs đã ghi mỗi lần director_note đổi (INCOMING_DOCUMENT_UPDATE,
-  // xem api/incoming-documents/[id]/route.ts) để suy ra ai bút phê lúc nào —
+  // xem api/incoming-documents/[id]/route.ts) để suy ra ai bút phê lúc nào -
   // 1 nguồn dữ liệu duy nhất, không lưu trùng.
   const documentIds = ((documentsRes.data ?? []) as any[]).map((d) => d.id);
   const directorNoteLogsRes = documentIds.length
@@ -58,7 +58,7 @@ export default async function IncomingDocumentsPage({ searchParams }: { searchPa
     return { ...d, director_note_by: meta ? actorNameMap.get(meta.actorUserId) || null : null, director_note_at: meta ? meta.at : null };
   });
 
-  // "Tạo công việc từ văn bản" (chủ trì + phối hợp) — tải trước toàn bộ công
+  // "Tạo công việc từ văn bản" (chủ trì + phối hợp) - tải trước toàn bộ công
   // việc của các công văn đang hiển thị trong cùng 1 truy vấn, nhóm lại theo
   // incoming_document_id ở client, tránh N truy vấn khi mở từng dòng.
   const tasksRes = documentIds.length

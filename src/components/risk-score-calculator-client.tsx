@@ -114,9 +114,9 @@ export function RiskScoreCalculatorClient({ scales = BUILT_IN_RISK_SCALES }: { s
           </div>
           <div className="rsc-actions">
             <button type="button" className="button tertiary small" onClick={copySummary}>Sao chép kết quả</button>
-            {copied ? <span style={{ fontSize: 11, color: "#166534" }}>Đã sao chép — dán vào ghi chú/hồ sơ liên quan.</span> : null}
+            {copied ? <span style={{ fontSize: 11, color: "#166534" }}>Đã sao chép - dán vào ghi chú/hồ sơ liên quan.</span> : null}
           </div>
-        </> : <div className="rsc-missing">Chưa chọn đủ tất cả {scale.factors.length} yếu tố ({scale.factors.length - result.missingFactorCodes.length}/{scale.factors.length} đã chọn) — chưa đủ căn cứ để tính điểm và phân loại.</div>}
+        </> : <div className="rsc-missing">Chưa chọn đủ tất cả {scale.factors.length} yếu tố ({scale.factors.length - result.missingFactorCodes.length}/{scale.factors.length} đã chọn) - chưa đủ căn cứ để tính điểm và phân loại.</div>}
       </div> : null}
 
       <p className="rsc-note">Công cụ tính điểm độc lập, không tự động lưu vào hồ sơ người bệnh. Sao chép kết quả để đính kèm vào bệnh án/hồ sơ điều dưỡng theo quy trình hiện hành của khoa.</p>

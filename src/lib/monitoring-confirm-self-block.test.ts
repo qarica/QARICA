@@ -6,12 +6,12 @@ const read = (p: string) => readFileSync(p, "utf8");
 // Tự rà theo đúng lớp lỗi "4 mắt" đã sửa cho EMR go-live gate, CAPA, Action
 // cá nhân, và chỉ số chất lượng: đợt Giám sát (5S/bảng kiểm chung) tách
 // riêng quyền monitoring.perform (đi kiểm tra) và checklists.manage
-// (Phòng QLCL xác nhận) — đúng ý định "người xác nhận phải khác người đi
-// kiểm tra". Nhưng qlcl_monitoring_confirm_v1 chưa từng kiểm tra điều này —
+// (Phòng QLCL xác nhận) - đúng ý định "người xác nhận phải khác người đi
+// kiểm tra". Nhưng qlcl_monitoring_confirm_v1 chưa từng kiểm tra điều này -
 // route.ts còn SELECT round.lead_assessor_id nhưng chưa bao giờ dùng để
 // chặn. Một người có cả 2 quyền có thể tự xác nhận ngay đợt mình vừa kiểm
 // tra, không ai đối chiếu độc lập.
-describe("Giám sát (5S/bảng kiểm) — chặn Phòng QLCL tự xác nhận đợt do chính mình đi kiểm tra", () => {
+describe("Giám sát (5S/bảng kiểm) - chặn Phòng QLCL tự xác nhận đợt do chính mình đi kiểm tra", () => {
   const migration = read("supabase/migrations/20261104_monitoring_confirm_self_block_v1.sql");
 
   it("qlcl_monitoring_confirm_v1 kiểm tra actor khác answered_by trước khi cho CONFIRMED", () => {

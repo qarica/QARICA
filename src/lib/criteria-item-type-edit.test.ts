@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 // other action. Here: "Loại nội dung" (item_type) is shown and editable on
 // root-level criteria items (code/GROUP) in criteria-set-editor-client.tsx's
 // shared create+edit modal, sent in the PATCH body on every save, but the
-// PATCH route never read it — so converting an existing root item between
+// PATCH route never read it - so converting an existing root item between
 // "Tiêu chí" (CRITERION) and "Phần / nhóm trong bộ" (GROUP) silently did
 // nothing while the UI reported "Đã lưu." as if it succeeded.
 describe("criteria item edit handles item_type like create does", () => {

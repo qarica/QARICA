@@ -22,7 +22,7 @@ export async function GET() {
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
   // Tỷ lệ hoàn thành (đã đào tạo / tổng số nhân sự đăng ký) tính từ bảng con
-  // procedure_training_attendees — 1 query tổng hợp thay vì N+1 theo từng dòng.
+  // procedure_training_attendees - 1 query tổng hợp thay vì N+1 theo từng dòng.
   const trainingIds = (data ?? []).map((t) => t.id);
   const { data: attendeeRows } = trainingIds.length
     ? await admin.from("procedure_training_attendees").select("training_id,attended").in("training_id", trainingIds)

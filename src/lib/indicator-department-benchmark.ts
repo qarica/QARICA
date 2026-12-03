@@ -1,7 +1,7 @@
 // So sánh chỉ số giữa các khoa/phòng cùng đo một chỉ số: xếp hạng khoa/phòng
 // theo giá trị kỳ đo gần nhất (đã VERIFIED/LOCKED), theo đúng chiều tốt/xấu
 // của chỉ số, và tính khoảng cách (gap) giữa khoa tốt nhất và khoa cần chú ý
-// nhất — để QLCL ưu tiên hỗ trợ khoa/phòng đang lệch xa nhất, không phải để
+// nhất - để QLCL ưu tiên hỗ trợ khoa/phòng đang lệch xa nhất, không phải để
 // xếp hạng thi đua.
 
 export type DesiredDirection = "HIGHER_IS_BETTER" | "LOWER_IS_BETTER" | "TARGET_RANGE" | "NEUTRAL" | null | undefined;
@@ -44,7 +44,7 @@ const EVALUABLE_DIRECTIONS = new Set(["HIGHER_IS_BETTER", "LOWER_IS_BETTER"]);
  * VERIFIED/LOCKED (đã lọc trước khi truyền vào). Nếu 1 chỉ số có nhiều dòng
  * cùng khoa/phòng (nhiều phân công), chỉ giữ dòng có period_end mới nhất.
  * Chỉ trả về nhóm chỉ số có từ `minDepartments` khoa/phòng trở lên (mặc định 2)
- * — không đủ khoa để so sánh thì không có ý nghĩa benchmark.
+ * - không đủ khoa để so sánh thì không có ý nghĩa benchmark.
  */
 export function buildDepartmentBenchmark(rows: BenchmarkInputRow[], options?: { minDepartments?: number }): BenchmarkGroup[] {
   const minDepartments = options?.minDepartments ?? 2;

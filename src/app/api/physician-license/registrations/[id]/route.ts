@@ -36,7 +36,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     return NextResponse.json({ ok: true, registration: data });
   }
 
-  // Sửa thông tin khai báo nhầm (không phải chuyển trạng thái) — chỉ cho phép
+  // Sửa thông tin khai báo nhầm (không phải chuyển trạng thái) - chỉ cho phép
   // khi còn PENDING; đã REGISTERED thì khoá để không sửa ngược lịch sử tuân
   // thủ đã ghi nhận (giống nguyên tắc khoá sau khi hoàn tất ở các module khác).
   if (body.action === "UPDATE") {
@@ -93,7 +93,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   return NextResponse.json({ error: "Thao tác không hợp lệ." }, { status: 400 });
 }
 
-// Xoá bản ghi khai báo nhầm — chỉ khi còn PENDING, cùng lý do khoá như UPDATE
+// Xoá bản ghi khai báo nhầm - chỉ khi còn PENDING, cùng lý do khoá như UPDATE
 // ở trên: đã REGISTERED là dữ liệu tuân thủ đã ghi nhận, không xoá được nữa.
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiPermission("physician_license.manage");

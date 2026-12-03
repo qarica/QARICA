@@ -5,7 +5,7 @@ const read = (p: string) => readFileSync(p, "utf8");
 
 // Bổ sung Sổ quản lý TTBYT theo yêu cầu người dùng (tham khảo mẫu quản lý tài
 // sản CNTT: QR tra cứu, cấp phát/thu hồi/bàn giao, theo dõi bảo trì, dashboard,
-// xuất Excel — bỏ phần đồng bộ Active Directory vì không áp dụng cho TTBYT).
+// xuất Excel - bỏ phần đồng bộ Active Directory vì không áp dụng cho TTBYT).
 describe("Migration: status 3 mức thay is_active, bảng medical_equipment_events", () => {
   const migration = read("supabase/migrations/20261115000000_medical_equipment_lifecycle_v1.sql");
 
@@ -20,7 +20,7 @@ describe("Migration: status 3 mức thay is_active, bảng medical_equipment_eve
     expect(migration).toContain("update public.medical_equipment set status = case when is_active then 'IN_USE' else 'INACTIVE' end where status is null;");
   });
 
-  it("is_active đã được xoá khỏi production (người dùng tự chạy qua SQL Editor sau khi MCP tool timeout) — migration giữ câu lệnh idempotent để môi trường mới khớp production", () => {
+  it("is_active đã được xoá khỏi production (người dùng tự chạy qua SQL Editor sau khi MCP tool timeout) - migration giữ câu lệnh idempotent để môi trường mới khớp production", () => {
     expect(migration).toContain("alter table public.medical_equipment drop column if exists is_active;");
   });
 
@@ -33,7 +33,7 @@ describe("Migration: status 3 mức thay is_active, bảng medical_equipment_eve
   });
 });
 
-describe("API /api/medical-equipment — dùng status thay is_active", () => {
+describe("API /api/medical-equipment - dùng status thay is_active", () => {
   it("GET: lọc INACTIVE qua status, SELECT của medical_equipment không còn cột is_active (departments.is_active vẫn còn, khác bảng)", () => {
     const route = read("src/app/api/medical-equipment/route.ts");
     const selectLine = route.split("\n").find((l) => l.startsWith("const SELECT =")) || "";
@@ -51,7 +51,7 @@ describe("API /api/medical-equipment — dùng status thay is_active", () => {
   });
 });
 
-describe("API /api/medical-equipment/[id]/events — lịch sử bàn giao/bảo trì", () => {
+describe("API /api/medical-equipment/[id]/events - lịch sử bàn giao/bảo trì", () => {
   const route = read("src/app/api/medical-equipment/[id]/events/route.ts");
 
   it("GET dùng medical_equipment.view, xác nhận thiết bị thuộc đúng tổ chức", () => {
@@ -65,7 +65,7 @@ describe("API /api/medical-equipment/[id]/events — lịch sử bàn giao/bảo
     expect(route).toContain('.eq("id", toDepartmentId).eq("organization_id", organizationId).eq("is_active", true)');
   });
 
-  it("ASSIGN/TRANSFER có to_department_id đồng bộ department_id; MAINTENANCE_START/DONE đồng bộ status — RETURN/NOTE chỉ ghi log", () => {
+  it("ASSIGN/TRANSFER có to_department_id đồng bộ department_id; MAINTENANCE_START/DONE đồng bộ status - RETURN/NOTE chỉ ghi log", () => {
     expect(route).toContain('(eventType === "ASSIGN" || eventType === "TRANSFER") && toDepartmentId) equipmentPatch.department_id = toDepartmentId;');
     expect(route).toContain('eventType === "MAINTENANCE_START") equipmentPatch.status = "MAINTENANCE";');
     expect(route).toContain('eventType === "MAINTENANCE_DONE") equipmentPatch.status = "IN_USE";');
@@ -76,7 +76,7 @@ describe("API /api/medical-equipment/[id]/events — lịch sử bàn giao/bảo
   });
 });
 
-describe("API /api/medical-equipment/export — xuất Excel (CSV BOM, đúng quy ước đã dùng ở hsba-audit export)", () => {
+describe("API /api/medical-equipment/export - xuất Excel (CSV BOM, đúng quy ước đã dùng ở hsba-audit export)", () => {
   const route = read("src/app/api/medical-equipment/export/route.ts");
 
   it("dùng medical_equipment.view, trả về .xlsx thật", () => {
@@ -86,7 +86,7 @@ describe("API /api/medical-equipment/export — xuất Excel (CSV BOM, đúng qu
   });
 });
 
-describe("Trang chi tiết /medical-equipment/[id] — QR tra cứu + lịch sử", () => {
+describe("Trang chi tiết /medical-equipment/[id] - QR tra cứu + lịch sử", () => {
   it("page.tsx chặn bằng medical_equipment.view, 404 nếu thiết bị không thuộc tổ chức", () => {
     const page = read("src/app/(app)/medical-equipment/[id]/page.tsx");
     expect(page).toContain('requirePermission(user, "medical_equipment.view")');
@@ -115,11 +115,11 @@ describe("Trang chi tiết /medical-equipment/[id] — QR tra cứu + lịch s�
 });
 
 // Phát hiện thực tế: page.tsx (trang danh sách) tự truy vấn Supabase trực
-// tiếp, KHÔNG qua /api/medical-equipment — nên khi thêm cột status, sửa 2 API
+// tiếp, KHÔNG qua /api/medical-equipment - nên khi thêm cột status, sửa 2 API
 // route + trang chi tiết nhưng quên sửa đúng SELECT này, dashboard luôn đếm 0
 // vì mọi equipment.status đều undefined (trong khi badge trạng thái ở trang
 // chi tiết lại đúng, vì page.tsx của trang đó có SELECT status riêng, đã sửa
-// đúng từ đầu) — dễ gây hiểu lầm "chỉ dashboard sai, bảng/badge vẫn đúng".
+// đúng từ đầu) - dễ gây hiểu lầm "chỉ dashboard sai, bảng/badge vẫn đúng".
 // Khoá lại CẢ 2 page.tsx (danh sách + chi tiết) để không lặp lại.
 describe("Cả 2 page.tsx (danh sách + chi tiết) đều SELECT đúng cột status của medical_equipment, không còn is_active", () => {
   it("trang danh sách (/medical-equipment) SELECT status, không còn is_active của medical_equipment", () => {
@@ -139,7 +139,7 @@ describe("Cả 2 page.tsx (danh sách + chi tiết) đều SELECT đúng cột s
   });
 });
 
-describe("Danh sách /medical-equipment — dashboard tổng quan + liên kết sang trang chi tiết", () => {
+describe("Danh sách /medical-equipment - dashboard tổng quan + liên kết sang trang chi tiết", () => {
   const client = read("src/components/medical-equipment-client.tsx");
 
   it("dashboard tính trên toàn bộ initialEquipment (không phụ thuộc bộ lọc bảng), dùng TqmDonut/TqmHorizontalBars đã có sẵn", () => {

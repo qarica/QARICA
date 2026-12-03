@@ -5,11 +5,11 @@ import { describe, expect, it } from "vitest";
 // "look up the caller's organization_id via the admin client" query was
 // copy-pasted (sometimes as a named `callerOrganizationId` function,
 // sometimes inlined under a `profile`/`caller`/`p` variable) into every
-// single EMR API route — several silently dropping the query's own `error`
+// single EMR API route - several silently dropping the query's own `error`
 // instead of surfacing it (options/route.ts didn't check it at all).
 // Consolidated into one shared helper in src/lib/api-auth.ts, imported
 // everywhere instead.
-describe("EMR API routes — callerOrganizationId lookup shared, not copy-pasted per route", () => {
+describe("EMR API routes - callerOrganizationId lookup shared, not copy-pasted per route", () => {
   const apiAuth = readFileSync("src/lib/api-auth.ts", "utf8");
   const routePaths = [
     "src/app/api/emr/binding-groups/route.ts",
@@ -40,8 +40,8 @@ describe("EMR API routes — callerOrganizationId lookup shared, not copy-pasted
   });
 
   // Audit giao diện QARICA (ưu tiên #2): callerOrganizationId chỉ tra
-  // organization_id của chính người gọi — profiles đã có RLS policy đúng
-  // phạm vi — nên đổi sang nhận auth.supabase (client thường, tôn trọng
+  // organization_id của chính người gọi - profiles đã có RLS policy đúng
+  // phạm vi - nên đổi sang nhận auth.supabase (client thường, tôn trọng
   // RLS) thay vì bắt buộc admin client, để route chỉ đọc không còn crash ở
   // môi trường thiếu SUPABASE_SERVICE_ROLE_KEY chỉ vì gọi hàm dùng chung
   // này. admin (khi route còn khai báo) vẫn dùng cho phần ghi khác.

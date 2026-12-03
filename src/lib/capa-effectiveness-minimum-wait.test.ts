@@ -5,7 +5,7 @@ const read = (p: string) => readFileSync(p, "utf8");
 
 // Real finding from a full-app review: qlcl_review_capa_effectiveness_v1 let
 // a CAPA be concluded "EFFECTIVE" the same day it entered
-// EFFECTIVENESS_REVIEW — no minimum observation window, so "hiệu quả" had no
+// EFFECTIVENESS_REVIEW - no minimum observation window, so "hiệu quả" had no
 // real evidentiary basis. Fixed by gating on effectiveness_due_date, which is
 // already an optional field set at CAPA creation: a CAPA that never set one
 // is unaffected (no retroactive requirement), closing exactly the loophole

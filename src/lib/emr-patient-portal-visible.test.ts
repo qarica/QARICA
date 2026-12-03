@@ -5,9 +5,9 @@ import { EMR_CATEGORY_FIELDS, formatBooleanValue } from "./emr-categories";
 // Regression for a requested feature: a tick on each Biểu mẫu item marking
 // whether that form is published on Patient Portal, cross-linking to the
 // existing Patient Portal category the same way training_required already
-// links across to Đào tạo — reusing that established convention rather than
+// links across to Đào tạo - reusing that established convention rather than
 // inventing a second cross-link mechanism.
-describe("EMR Biểu mẫu — patient_portal_visible tick", () => {
+describe("EMR Biểu mẫu - patient_portal_visible tick", () => {
   const fields = EMR_CATEGORY_FIELDS.BIEU_MAU;
   const client = readFileSync("src/components/emr-category-client.tsx", "utf8");
 
@@ -41,7 +41,7 @@ describe("EMR Biểu mẫu — patient_portal_visible tick", () => {
     expect(exportRoute).toContain('if (f.type === "boolean") return formatBooleanValue(raw);');
   });
 
-  it("the server's generic sanitizeDetails() needs no special case for 'boolean' — stored as the literal string \"true\"/\"false\" like every other non-number field", () => {
+  it("the server's generic sanitizeDetails() needs no special case for 'boolean' - stored as the literal string \"true\"/\"false\" like every other non-number field", () => {
     const postRoute = readFileSync("src/app/api/emr/items/route.ts", "utf8");
     const patchRoute = readFileSync("src/app/api/emr/items/[id]/route.ts", "utf8");
     for (const route of [postRoute, patchRoute]) {

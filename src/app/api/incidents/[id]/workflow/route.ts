@@ -156,7 +156,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       if (ineffectiveCapas > 0) return NextResponse.json({ error: "CAPA liên kết phải được đánh giá EFFECTIVE hoặc CLOSED trước khi chờ đóng." }, { status: 409 });
     } else if (ids.length > 0 && !noActionRequired) {
       // Sự cố TRIAGED (không qua điều tra/RCA) vẫn phải chứng minh Action là
-      // biện pháp thật — không chỉ tạo Action cho có để vượt gate đóng. Yêu
+      // biện pháp thật - không chỉ tạo Action cho có để vượt gate đóng. Yêu
       // cầu ít nhất 1 minh chứng gắn trực tiếp vào chính Action, không chỉ
       // minh chứng chung chung ở hồ sơ sự cố.
       const { count: actionEvidenceCount } = await admin.from("evidence_links").select("id", { count: "exact", head: true }).in("record_id", ids);

@@ -11,10 +11,10 @@ import {
   type AssignmentTargetOption,
 } from "@/components/assignment-target-select";
 
-// Báo cáo thực tế: "Các loại công văn nên có list chọn" — trước đây
+// Báo cáo thực tế: "Các loại công văn nên có list chọn" - trước đây
 // document_type là input gõ tay tự do, mỗi người ghi một kiểu (không nhất
 // quán, khó lọc/thống kê sau này). Danh mục cố định theo đúng 8 loại người
-// dùng liệt kê — đây là phân loại nghiệp vụ hành chính chung (không khoá
+// dùng liệt kê - đây là phân loại nghiệp vụ hành chính chung (không khoá
 // cứng theo 1 tổ chức/năm cụ thể, CLAUDE.md nguyên tắc 1), nên định nghĩa
 // cố định như DOCUMENT_TYPES ở module document-publications là hợp lý.
 const INCOMING_DOCUMENT_TYPES = [
@@ -28,10 +28,10 @@ const INCOMING_DOCUMENT_TYPES = [
   "Khác",
 ] as const;
 
-// Báo cáo thực tế: "Cần có màu theo phân loại công văn để ưu tiên xử lý" —
+// Báo cáo thực tế: "Cần có màu theo phân loại công văn để ưu tiên xử lý" -
 // gắn mức ưu tiên cho từng loại công văn (chỉ đạo/đôn đốc cần xử lý gấp
 // nhất, thông báo/giải trình không cấp thiết), tái dùng đúng 4 tone màu có
-// sẵn của .status-badge (danger/warning/info/muted) trong globals.css —
+// sẵn của .status-badge (danger/warning/info/muted) trong globals.css -
 // không thêm màu tuỳ ý mới ngoài bảng màu chung của app.
 const DOCUMENT_TYPE_TONE: Record<string, string> = {
   "Công văn chỉ đạo": "danger",
@@ -86,11 +86,11 @@ function today() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
 }
 function formatDate(value: string | null) {
-  if (!value) return "—";
+  if (!value) return "-";
   return new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(`${value}T00:00:00`));
 }
 function formatDateTime(value: string | null) {
-  if (!value) return "—";
+  if (!value) return "-";
   return new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(value));
 }
 function statusOf(doc: Doc, now: string): { label: string; tone: string } {
@@ -123,7 +123,7 @@ export function IncomingDocumentsClient({
   const [documents, setDocuments] = useState(initialDocuments);
   const [showIntake, setShowIntake] = useState(false);
   const [view, setView] = useState<"intake" | "assign" | "tracking">("tracking");
-  // Báo cáo thực tế: "công văn đã xử lý xong biến mất" — tab mặc định "Theo dõi xử lý"
+  // Báo cáo thực tế: "công văn đã xử lý xong biến mất" - tab mặc định "Theo dõi xử lý"
   // từng ẩn mọi công văn đã có completed_at nên xử lý xong là mất khỏi màn hình (dữ liệu
   // vẫn còn nguyên, chỉ bị lọc). Nay tab này hiện CẢ đang xử lý lẫn đã xong, có thêm
   // bộ lọc tình trạng; mặc định "Tất cả".
@@ -140,22 +140,22 @@ export function IncomingDocumentsClient({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState<Partial<Doc>>({});
 
-  // File PDF/DOCX gốc chọn kèm lúc tiếp nhận — đính kèm vào công văn ngay
+  // File PDF/DOCX gốc chọn kèm lúc tiếp nhận - đính kèm vào công văn ngay
   // sau khi tạo thành công (không qua AI đọc).
   const [attachFile, setAttachFile] = useState<File | null>(null);
 
-  // "Tạo công việc từ văn bản" — 1 chủ trì + nhiều phối hợp, mở theo từng dòng công văn.
+  // "Tạo công việc từ văn bản" - 1 chủ trì + nhiều phối hợp, mở theo từng dòng công văn.
   const [tasks, setTasks] = useState(initialTasks);
   const [expandedTaskDocId, setExpandedTaskDocId] = useState<string | null>(null);
   const [taskForm, setTaskForm] = useState(emptyTaskForm);
   const [taskBusy, setTaskBusy] = useState(false);
   const [taskError, setTaskError] = useState("");
 
-  const departmentName = (id: string | null) => departments.find((d) => d.id === id)?.name || "—";
+  const departmentName = (id: string | null) => departments.find((d) => d.id === id)?.name || "-";
   const profileName = (id: string) => { const p = profiles.find((x) => x.user_id === id); return p?.full_name || p?.email || id; };
   const assignmentOptions = useMemo<AssignmentTargetOption[]>(() => {
     const deptNameById = new Map(departments.map((d) => [d.id, d.name]));
-    return profiles.map((p) => ({ id: p.user_id, kind: "USER" as const, label: p.full_name || p.email || p.user_id, description: p.primary_department_id ? deptNameById.get(p.primary_department_id) || "—" : null }));
+    return profiles.map((p) => ({ id: p.user_id, kind: "USER" as const, label: p.full_name || p.email || p.user_id, description: p.primary_department_id ? deptNameById.get(p.primary_department_id) || "-" : null }));
   }, [profiles, departments]);
   const now = today();
   const overdueCount = documents.filter((d) => !d.completed_at && !!d.due_date && d.due_date < now).length;
@@ -370,11 +370,11 @@ export function IncomingDocumentsClient({
                 <input className="input" placeholder="Số văn bản (tùy chọn)" value={documentNo} onChange={(e) => setDocumentNo(e.target.value)} />
               </label>
               {/* Ô này trước đây không có nhãn như các ô cùng hàng và chữ gợi ý dài bị cắt
-                  ("— Chọn loại công văn (tùy ch"): thêm nhãn cùng khuôn mẫu, gợi ý ngắn gọn. */}
+                  ("- Chọn loại công văn (tùy ch"): thêm nhãn cùng khuôn mẫu, gợi ý ngắn gọn. */}
               <label className="doc-task-field">
                 <span>Loại công văn (tùy chọn)</span>
                 <select className="input" value={documentType} onChange={(e) => setDocumentType(e.target.value)}>
-                  <option value="">— Chọn loại —</option>
+                  <option value="">- Chọn loại -</option>
                   {INCOMING_DOCUMENT_TYPES.map((t) => (
                     <option key={t} value={t}>
                       {t}
@@ -434,13 +434,13 @@ export function IncomingDocumentsClient({
                   <Fragment key={doc.id}>
                   <tr>
                     <td data-label="Ngày đến">{formatDate(doc.received_at)}</td>
-                    <td data-label="Số văn bản / Cơ quan">{doc.document_no || "—"}<small className="subline">{doc.issuing_authority}</small></td>
+                    <td data-label="Số văn bản / Cơ quan">{doc.document_no || "-"}<small className="subline">{doc.issuing_authority}</small></td>
                     <td data-label="Trích yếu">{doc.summary}</td>
                     <td data-label="Loại công văn">
                       {doc.document_type ? (
                         <span className={`status-badge ${docTypeTone(doc.document_type)}`}>{doc.document_type}</span>
                       ) : (
-                        "—"
+                        "-"
                       )}
                     </td>
                     <td data-label="Đính kèm">
@@ -464,7 +464,7 @@ export function IncomingDocumentsClient({
                         />
                       ) : (
                         <>
-                          {doc.director_note || "—"}
+                          {doc.director_note || "-"}
                           {doc.director_note && doc.director_note_by ? (
                             <div><small className="muted">Bởi {doc.director_note_by} · {formatDateTime(doc.director_note_at)}</small></div>
                           ) : null}
@@ -478,7 +478,7 @@ export function IncomingDocumentsClient({
                           value={String(editDraft.department_id ?? "")}
                           onChange={(e) => setEditDraft((v) => ({ ...v, department_id: e.target.value }))}
                         >
-                          <option value="">— Chưa chọn —</option>
+                          <option value="">- Chưa chọn -</option>
                           {departments.map((d) => (
                             <option key={d.id} value={d.id}>
                               {d.name}
@@ -623,14 +623,14 @@ export function IncomingDocumentsClient({
           display: grid;
           gap: 16px;
         }
-        /* Báo cáo thực tế: "Xem lại dàn trang luôn" — table-layout mặc định
+        /* Báo cáo thực tế: "Xem lại dàn trang luôn" - table-layout mặc định
            (auto) chia đều chiều rộng cho cả 12 cột, khiến cột Trích yếu
            (nội dung dài) bị bóp hẹp, xuống dòng 6-7 lần, hàng cao bất
-           thường. Lần sửa đầu đặt min-width:1500px cho cả bảng — QUÁ RỘNG:
+           thường. Lần sửa đầu đặt min-width:1500px cho cả bảng - QUÁ RỘNG:
            báo cáo tiếp theo "Xem giao diện phải kéo qua lại" cho thấy bảng
            giờ rộng hơn cả khung nhìn thông thường (~1920px), lúc nào cũng
            phải cuộn ngang mới xem hết, kể cả màn hình rộng. Bỏ hẳn min-
-           width cho <table> — chỉ còn min-width riêng cho cột Trích yếu
+           width cho <table> - chỉ còn min-width riêng cho cột Trích yếu
            (thứ 4 sau khi có cột STT, ở mức vừa đủ giảm số dòng xuống, không đòi hỏi quá nhiều
            bề rộng) để bảng vẫn vừa trong width:100% của .table-wrap ở màn
            hình thường, .table-wrap vẫn có overflow-x:auto làm lưới an toàn
@@ -661,8 +661,8 @@ export function IncomingDocumentsClient({
           flex-wrap: wrap;
           align-items: center;
         }
-        /* Báo cáo thực tế: "Đính kèm chỉ cần hiện icon — có tệp thì hiện
-           nổi xanh, ko có thì chìm thôi, thu gọn cột" — trước đây mỗi dòng
+        /* Báo cáo thực tế: "Đính kèm chỉ cần hiện icon - có tệp thì hiện
+           nổi xanh, ko có thì chìm thôi, thu gọn cột" - trước đây mỗi dòng
            hiện cả emoji 📎 lẫn tên file đầy đủ, chiếm nhiều chỗ ngang và
            không tô màu được (emoji có màu cố định, CSS color không áp
            dụng). Chuyển sang Icon component (SVG, currentColor) để tô

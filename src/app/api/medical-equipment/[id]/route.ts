@@ -31,7 +31,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   const body = await request.json().catch(() => ({}));
   const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
-  // Khoa sử dụng chọn từ danh mục đã cấu hình (department_id) — đặt
+  // Khoa sử dụng chọn từ danh mục đã cấu hình (department_id) - đặt
   // department_label = null khi sửa qua dropdown mới, không để tên tự do cũ
   // (nếu còn) tiếp tục hiển thị song song, gây hiểu nhầm đã map 2 nơi khác
   // nhau.

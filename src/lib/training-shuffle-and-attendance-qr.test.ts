@@ -7,7 +7,7 @@ const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8")
 
 // ---------------------------------------------------------------------------
 // "Chưa có chức năng trộn thứ tự câu hỏi"
-describe("Trộn thứ tự câu hỏi — hàm shuffleItems (hành vi thật)", () => {
+describe("Trộn thứ tự câu hỏi - hàm shuffleItems (hành vi thật)", () => {
   const items = [1, 2, 3, 4, 5, 6, 7, 8];
 
   it("không sửa mảng đầu vào và giữ nguyên tập phần tử (chỉ đổi thứ tự)", () => {
@@ -42,7 +42,7 @@ describe("Trộn thứ tự câu hỏi — hàm shuffleItems (hành vi thật)",
   });
 });
 
-describe("Trộn thứ tự câu hỏi — nối vào route/giao diện", () => {
+describe("Trộn thứ tự câu hỏi - nối vào route/giao diện", () => {
   it("migration chỉ thêm cột shuffle_questions mặc định false (không đổi hành vi các đợt đang chạy)", () => {
     const mig = read("supabase/migrations/20261201000002_procedure_training_shuffle_and_attendance_qr_v1.sql");
     expect(mig).toContain("add column if not exists shuffle_questions boolean not null default false");
@@ -84,10 +84,10 @@ describe("Trộn thứ tự câu hỏi — nối vào route/giao diện", () => 
 
 // ---------------------------------------------------------------------------
 // "Tập huấn chỉ quét QR điểm danh, chưa cần làm test"
-describe("Tập huấn chỉ điểm danh qua QR — route công khai", () => {
+describe("Tập huấn chỉ điểm danh qua QR - route công khai", () => {
   const route = read("src/app/api/public/training-attendance/[trainingId]/route.ts");
 
-  it("công khai (không đăng nhập) nhưng chỉ chạy khi lớp ĐANG MỞ điểm danh — cả GET lẫn POST", () => {
+  it("công khai (không đăng nhập) nhưng chỉ chạy khi lớp ĐANG MỞ điểm danh - cả GET lẫn POST", () => {
     expect(route).not.toContain("requireApiPermission");
     // GET: lớp đóng → chỉ trả open:false (không trả khoa/phòng hay nội dung gì khác).
     const getPart = route.slice(route.indexOf("export async function GET"), route.indexOf("export async function POST"));
@@ -112,7 +112,7 @@ describe("Tập huấn chỉ điểm danh qua QR — route công khai", () => {
     expect(route).toContain('{ error: "Đơn vị công tác không hợp lệ." }, { status: 400 }');
   });
 
-  it("dùng đúng nguồn điểm danh có sẵn (attended/attended_at) — không tạo bảng/kết quả bài test", () => {
+  it("dùng đúng nguồn điểm danh có sẵn (attended/attended_at) - không tạo bảng/kết quả bài test", () => {
     expect(route).toContain("attended: true,");
     expect(route).toContain("attended_at: today,");
     expect(route).toContain("checked_in_at: now.toISOString(),");
@@ -133,7 +133,7 @@ describe("Tập huấn chỉ điểm danh qua QR — route công khai", () => {
   });
 });
 
-describe("Tập huấn chỉ điểm danh qua QR — trang công khai, quản trị, migration", () => {
+describe("Tập huấn chỉ điểm danh qua QR - trang công khai, quản trị, migration", () => {
   it("migration chỉ thêm cột (mặc định đóng/false), không đụng dữ liệu cũ", () => {
     const mig = read("supabase/migrations/20261201000002_procedure_training_shuffle_and_attendance_qr_v1.sql");
     expect(mig).toContain("add column if not exists is_attendance_only boolean not null default false");
@@ -178,7 +178,7 @@ describe("Tập huấn chỉ điểm danh qua QR — trang công khai, quản tr
     expect(ui).toContain("async function setAttendanceOnly(next: boolean)");
     expect(ui).toContain('aria-label="Hình thức lớp"');
     expect(ui).toContain("Dữ liệu bài test đã có KHÔNG bị xoá.");
-    // không có <style jsx> mới chứa selector nhắm helper (CLAUDE.md gotcha) — tab mới dùng class sẵn có
+    // không có <style jsx> mới chứa selector nhắm helper (CLAUDE.md gotcha) - tab mới dùng class sẵn có
     expect(ui).toContain("ptd-registration-open-toggle");
   });
 

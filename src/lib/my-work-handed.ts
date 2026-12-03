@@ -52,11 +52,11 @@ export async function loadHandedWork(admin: any, userId: string): Promise<{ rows
       key: String(l.id),
       source: isAction ? "ACTION" : isPlan ? "WORK_PLAN" : "REMINDER",
       title: src?.title || "(việc đã bị xóa)",
-      toName: external ? String(l.new_value?.to_name || "") : name.get(l.new_value?.owner_user_id) || "—",
+      toName: external ? String(l.new_value?.to_name || "") : name.get(l.new_value?.owner_user_id) || "-",
       external,
       at: l.created_at,
       reason: l.reason || "",
-      statusLabel: src ? (isAction ? ACTION_STATUS[src.workflow_status] : isPlan ? PLAN_STATUS[src.status] : REMINDER_STATUS[src.status]) || String(isAction ? src.workflow_status : src.status) : "—",
+      statusLabel: src ? (isAction ? ACTION_STATUS[src.workflow_status] : isPlan ? PLAN_STATUS[src.status] : REMINDER_STATUS[src.status]) || String(isAction ? src.workflow_status : src.status) : "-",
       recordId: isAction ? l.record_id : null,
     };
   });
