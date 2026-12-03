@@ -98,7 +98,6 @@ export function DocumentPublicationsClient({
   // "Đề nghị văn bản mới"/"Đang xử lý" (thao tác chính, dùng hằng ngày)
   // xuống dưới fold trên mobile. Dời xuống gần Thư viện văn bản + thu gọn
   // mặc định thay vì tách hẳn sang tab/menu con riêng.
-  const [statsOpen, setStatsOpen] = useState(false);
   const [listQuery, setListQuery] = useState("");
   const [title, setTitle] = useState("");
   const [documentType, setDocumentType] = useState<DocumentPublicationType>(DOCUMENT_TYPES[0]);
@@ -262,9 +261,6 @@ export function DocumentPublicationsClient({
   // phòng đang hoạt động (kể cả khoa chưa có văn bản nào) để thấy rõ khoa
   // nào chưa tham gia, không chỉ khoa đã có dữ liệu. Tính từ statsRows (đếm
   // đủ), không phải từ documents (bị giới hạn 300 bản gần nhất).
-  const statsByDepartment = departments
-    .map((d) => ({ key: d.id, name: d.name, count: statsRows.filter((row) => row.drafting_department_id === d.id).length }))
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "vi"));
   const statsByType = DOCUMENT_TYPES.map((t) => ({ key: t, name: DOCUMENT_TYPE_LABEL[t], count: statsRows.filter((row) => row.document_type === t).length }));
 
   function targetLabel(d: DocumentPublication) {
@@ -925,29 +921,6 @@ export function DocumentPublicationsClient({
           </div>
         </section>
       ) : null}
-
-      <section className="panel">
-        <div className="panel-title">
-          <h2><span className="dp-section-icon"><Icon name="pie-chart" size={15} /></span>Thống kê toàn viện</h2>
-          <p>Số văn bản theo khoa/phòng soạn thảo</p>
-        </div>
-        <button type="button" className="button secondary mobile-form-toggle" aria-expanded={statsOpen} onClick={() => setStatsOpen((v) => !v)}>
-          {statsOpen ? "Thu gọn" : "+ Xem thống kê theo khoa/phòng"}
-        </button>
-        <div className={statsOpen ? "dp-stats-grid mobile-collapsible-form is-open" : "dp-stats-grid mobile-collapsible-form"}>
-          <div>
-            <ul className="dp-stats-list">
-              {statsByDepartment.map((row) => (
-                <li key={row.key} style={{ ["--w" as string]: `${Math.round((row.count / Math.max(1, ...statsByDepartment.map((r) => r.count))) * 100)}%` }}>
-                  <span>{row.name}</span>
-                  <strong>{row.count}</strong>
-                </li>
-              ))}
-              {!statsByDepartment.length ? <li className="dp-stats-empty">Chưa có khoa/phòng nào.</li> : null}
-            </ul>
-          </div>
-        </div>
-      </section>
 
       <section className="panel">
         <div className="panel-title">
