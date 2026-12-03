@@ -538,8 +538,9 @@ describe("Document publications: nhắc hạn xem xét lại + thống kê toàn
 
   it("UI: panel \"Thống kê toàn viện\" tính tổng theo TẤT CẢ khoa/phòng đang hoạt động (kể cả khoa chưa có văn bản) và theo từng loại văn bản, từ toàn bộ văn bản (không chỉ Đã phát hành)", () => {
     const client = read("src/components/document-publications-client.tsx");
-    expect(client).toContain("Thống kê toàn viện</h2>");
-    expect(client).toContain("const statsByDepartment = departments");
+    // Panel "Thống kê toàn viện" theo khoa/phòng đã được ẩn theo yêu cầu chủ sở hữu.
+    expect(client).not.toContain("Thống kê toàn viện</h2>");
+    expect(client).not.toContain("statsByDepartment");
     expect(client).toContain("const statsByType = DOCUMENT_TYPES.map((t) => ({ key: t, name: DOCUMENT_TYPE_LABEL[t], count: statsRows.filter((row) => row.document_type === t).length }));");
   });
 
@@ -564,15 +565,15 @@ describe("Document publications: nhắc hạn xem xét lại + thống kê toàn
   // "Đang xử lý" (thao tác chính) xuống dưới fold trên mobile. Thay vì tách
   // hẳn sang tab/menu con, dời panel xuống sau "Đang xử lý" (ngay trước Thư
   // viện văn bản) và thu gọn mặc định — vẫn 1 trang, không mất ngữ cảnh.
-  it("panel Thống kê toàn viện thu gọn mặc định (statsOpen=false) và nằm sau \"Đang xử lý\", ngay trước Thư viện văn bản — không còn ở đầu trang", () => {
+  it("panel Thống kê toàn viện theo khoa/phòng đã bị ẩn; còn lại Thống kê theo loại văn bản nằm giữa Đang xử lý và Thư viện văn bản", () => {
     const client = read("src/components/document-publications-client.tsx");
-    expect(client).toContain("const [statsOpen, setStatsOpen] = useState(false);");
+    expect(client).not.toContain("statsOpen");
     const inProgressIdx = client.indexOf("Đang xử lý</h2>");
-    const statsIdx = client.indexOf("Thống kê toàn viện</h2>");
+    const typeIdx = client.indexOf("Thống kê theo loại văn bản</h2>");
     const libraryIdx = client.indexOf("Thư viện văn bản</h2>");
     expect(inProgressIdx).toBeGreaterThan(-1);
-    expect(statsIdx).toBeGreaterThan(inProgressIdx);
-    expect(libraryIdx).toBeGreaterThan(statsIdx);
+    expect(typeIdx).toBeGreaterThan(inProgressIdx);
+    expect(libraryIdx).toBeGreaterThan(typeIdx);
   });
 
   // Bug thật phát hiện qua ảnh chụp desktop thực tế: final-visual-lock.css ẩn
@@ -585,15 +586,7 @@ describe("Document publications: nhắc hạn xem xét lại + thống kê toàn
   // `{statsOpen ? (...) : null}` — khi statsOpen=false (mặc định), nội dung
   // biến mất khỏi DOM hoàn toàn, mà nút mở lại bị ẩn trên desktop → panel
   // kẹt rỗng vĩnh viễn trên desktop, không ai mở được.
-  it("nội dung thống kê dùng class mobile-collapsible-form (luôn trong DOM, CSS ẩn/hiện) giống mọi form khác, KHÔNG bọc bằng {statsOpen ? ... : null} (sẽ biến mất khỏi DOM, kẹt rỗng trên desktop vì nút mobile-form-toggle bị CSS ẩn ở đó)", () => {
-    const client = read("src/components/document-publications-client.tsx");
-    expect(client).toContain('className={statsOpen ? "dp-stats-grid mobile-collapsible-form is-open" : "dp-stats-grid mobile-collapsible-form"}');
-    expect(client).not.toContain("{statsOpen ? (\n          <div className=\"dp-stats-grid\">");
 
-    const css = read("src/app/final-visual-lock.css");
-    expect(css).toContain(".document-publications-overview .mobile-form-toggle");
-    expect(css).toContain("display:none!important");
-  });
 });
 
 // Phản hồi "Giao diện xấu và không chuyên nghiệp" — nâng cấp hình ảnh thuần

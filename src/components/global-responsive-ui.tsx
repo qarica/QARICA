@@ -100,9 +100,15 @@ function formatIsoTexts(root: ParentNode) {
   }
 }
 
-export function applyResponsiveUi(root: ParentNode = document) {
+// Bước nhanh (chèn cột STT + đổi ngày): chạy NGAY trong callback của MutationObserver (trước lúc vẽ)
+// để bảng không "nhảy" cột/chữ sau khi đã hiện — nguyên nhân cảm giác giật khi đổi màn hình.
+export function applyQuickUi(root: ParentNode = document) {
   for (const table of Array.from(root.querySelectorAll<HTMLTableElement>("main table"))) ensureStt(table);
   formatIsoTexts(root);
+}
+
+export function applyResponsiveUi(root: ParentNode = document) {
+  applyQuickUi(root);
   for (const table of Array.from(root.querySelectorAll<HTMLTableElement>("main table"))) {
     const wrap = table.closest<HTMLElement>(".table-wrap") || table.parentElement;
     if (!wrap) continue;
@@ -133,12 +139,20 @@ export function GlobalResponsiveUi() {
   const pathname = usePathname();
   useEffect(() => {
     let timer = 0;
+    const main = document.querySelector("main");
+    const opts = { childList: true, subtree: true };
     const run = () => { window.clearTimeout(timer); timer = window.setTimeout(() => applyResponsiveUi(), 250); };
+    const observer: MutationObserver | null = main ? new MutationObserver(() => {
+      // Tắt quan sát khi tự sửa DOM để không tự kích hoạt vòng lặp.
+      observer?.disconnect();
+      applyQuickUi();
+      observer?.observe(main, opts);
+      run();
+    }) : null;
+    applyQuickUi();
     run();
     window.addEventListener("resize", run);
-    const main = document.querySelector("main");
-    const observer = main ? new MutationObserver(run) : null;
-    if (main && observer) observer.observe(main, { childList: true, subtree: true });
+    if (main && observer) observer.observe(main, opts);
     return () => { window.clearTimeout(timer); window.removeEventListener("resize", run); observer?.disconnect(); };
   }, [pathname]);
   return null;
