@@ -62,6 +62,7 @@ function ensureStt(table: HTMLTableElement) {
     if (own) { if (own.textContent !== text) own.textContent = text; continue; }
     const td = document.createElement("td");
     td.setAttribute("data-stt", "");
+    td.setAttribute("data-label", "STT"); // chế độ thẻ trên mobile: có nhãn như các cột khác
     td.textContent = text;
     tr.insertBefore(td, tr.firstElementChild);
   }

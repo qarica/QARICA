@@ -492,7 +492,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
       <div className="toolbar" style={{ padding: "0 0 4px" }}>
         <div className="toolbar-left"><div className="search-box"><Icon name="search" size={18} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={`Tìm trong ${categoryLabel.toLowerCase()}...`} /></div>
           {categoryCode === "BIEU_MAU" ? (
-            <div style={{ display: "flex", gap: 6 }}>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
               <button type="button" className={`button ${publishFilter === "ALL" ? "primary" : "tertiary"} small`} onClick={() => setPublishFilter("ALL")}>Tất cả</button>
               <button type="button" className={`button ${publishFilter === "PUBLISHED" ? "primary" : "tertiary"} small`} onClick={() => setPublishFilter("PUBLISHED")}>Đã phát hành</button>
               <button type="button" className={`button ${publishFilter === "DRAFT" ? "primary" : "tertiary"} small`} onClick={() => setPublishFilter("DRAFT")}>Chờ duyệt phát hành</button>
