@@ -382,3 +382,6 @@ table.role-matrix td:not(:first-child) input[type=checkbox]{margin:0}
 .workspace-app .emr-command .emr-matrix-panel .mx-cell .status-dot{flex:0 0 8px}
 .workspace-app .emr-command .emr-matrix-panel td{font-size:12px}
 .workspace-app .emr-command .emr-matrix-panel th{font-size:11px}
+.workspace-app .emr-command .mx-tools{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:0 0 10px;font-size:13px}
+.workspace-app .emr-command .mx-tools label{display:inline-flex;align-items:center;gap:8px}
+.workspace-app .emr-command .mx-tools select{width:auto;min-height:34px}

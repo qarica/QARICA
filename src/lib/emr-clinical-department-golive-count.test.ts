@@ -56,7 +56,9 @@ describe("EMR dashboard - KPI 'Khoa đã Go-live' chỉ đếm Khoa, không đ�
 
   it("bảng ma trận theo khoa/phòng chỉ hiện Khoa lâm sàng (qua clinicalDepartments, cùng định nghĩa với KPI), không còn Phòng (Ban Giám đốc,...) và không cắt 10 dòng", () => {
     expect(client).toContain("clinicalDepartments.length?");
-    expect(client).toContain("clinicalDepartments.map((d,idx)=>");
+    // Sắp xếp/lọc chỉ áp lên chính clinicalDepartments, không đưa Phòng vào ma trận.
+    expect(client).toContain("const matrixRows=clinicalDepartments.filter(");
+    expect(client).toContain("matrixRows.map((d,idx)=>");
     expect(client).not.toContain("data.departmentMatrix.slice(0,10)");
   });
 });
