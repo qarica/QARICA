@@ -93,11 +93,13 @@ describe("Document publications - Thư viện văn bản có cột Phiên bản"
     expect(lib).toContain('key: "version", label: "Phiên bản", exportValue: (d) => d.version_label, render: (d) => d.version_label');
   });
 
-  it("Cột Thao tác của bảng Thư viện luôn hiện (không gắn canManage), DataTable tự tính colSpan cho dòng mở rộng (form Sửa/Lịch sử)", () => {
+  it("Thao tác của Thư viện luôn hiện (không gắn canManage); mỗi văn bản là 1 dòng gọn, bấm Chi tiết mới xổ các trường + form Sửa/Lịch sử", () => {
     const lib = client.slice(client.indexOf("const libraryColumns"), client.indexOf("  return (", client.indexOf("const libraryColumns")));
     expect(lib).toContain('key: "actions", label: "Thao tác"');
     expect(lib).not.toContain("canManage ? [");
-    expect(client).toContain("columns={libraryColumns}");
+    expect(client).toContain('className="dp-doc-toggle"');
+    expect(client).toContain('["review", "dissem", "file", "actions"].map((k) => (');
+    expect(client).toContain("{extras()}");
   });
 
   it("Xuất Excel cũng có cột 'Phiên bản', khớp với bảng chính", () => {
@@ -262,5 +264,18 @@ describe("Document publications - lịch sử phiên bản (document_publication
     expect(client).toContain("if (versionHistory[doc.id]) return;");
     expect(client).toContain("const staffNameById = useMemo(() => new Map(staffRoster.map((s) => [s.id, s.name])), [staffRoster]);");
     expect(client).toContain("{staffNameById.get(v.created_by) || \"-\"}");
+  });
+});
+
+describe("Thư viện văn bản kiểu danh sách gọn (xổ chi tiết như UMC)", () => {
+  const client = read("src/components/document-publications-client.tsx");
+  it("dòng gọn có mã, loại, phiên bản, hiệu lực; chi tiết xổ khi bấm hoặc khi đang Sửa/xem Lịch sử", () => {
+    expect(client).toContain('className="dp-doc-meta"');
+    expect(client).toContain("openDocIds.has(d.id) || historyOpenId === d.id || editingId === d.id");
+    expect(client).toContain("aria-expanded={detailOpen}");
+  });
+  it("mỗi thư mục chỉ vẽ 30 văn bản đầu và có Xem thêm; CSS dùng <style> thường có tiền tố", () => {
+    expect(client).toContain("folderLimit[group.key] ?? 30");
+    expect(client).toContain(".document-publications-overview .dp-doc-toggle{");
   });
 });

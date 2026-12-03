@@ -139,6 +139,8 @@ export function DocumentPublicationsClient({
   // tìm kiếm riêng (lọc trong từng thư mục, không gộp phẳng) để tra nhanh
   // khi số văn bản tăng lên, không phải bấm mở từng thư mục dò bằng mắt.
   const [openFolders, setOpenFolders] = useState<Set<string>>(new Set());
+  const [openDocIds, setOpenDocIds] = useState<Set<string>>(new Set());
+  const [folderLimit, setFolderLimit] = useState<Record<string, number>>({});
   // Báo cáo thực tế: "Lỗi ko đính nhiều file lên cùng lúc, đính cái này thì
   // cái kia ngưng" - fileBusyId trước đây là 1 giá trị DÙNG CHUNG cho mọi
   // dòng (string | null), không phải theo từng dòng. Đính/xem/xoá file ở
@@ -439,6 +441,15 @@ export function DocumentPublicationsClient({
   async function confirmRetract(doc: DocumentPublication) {
     if (!window.confirm('Xác nhận thu hồi? Văn bản đích sẽ chuyển sang "Tài liệu hết hiệu lực", không còn hiện trong Thư viện văn bản và không còn nhắc rà soát lại.')) return;
     await advance(doc);
+  }
+
+  function toggleDoc(id: string) {
+    setOpenDocIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   }
 
   function toggleFolder(key: string) {
@@ -1020,13 +1031,9 @@ export function DocumentPublicationsClient({
                 <span className="dp-folder-count">{matchingDocs.length} văn bản {isOpen ? "▾" : "▸"}</span>
               </button>
               {isOpen ? (
-                <DataTable<DocumentPublication>
-                  columns={libraryColumns}
-                  rows={matchingDocs}
-                  rowKey={(d) => d.id}
-                  pageSize={50}
-                  emptyText="Chưa có văn bản."
-                  expandedRow={(d) => {
+                <div className="dp-doc-list">
+                  {matchingDocs.slice(0, folderLimit[group.key] ?? 30).map((d) => {
+                    const extras = () => {
                     if (historyOpenId !== d.id && editingId !== d.id) return null;
                     return (
                       <>
@@ -1124,8 +1131,50 @@ export function DocumentPublicationsClient({
                         ) : null}
                       </>
                     );
-                  }}
-                />
+                    };
+                    const detailOpen = openDocIds.has(d.id) || historyOpenId === d.id || editingId === d.id;
+                    const rs = reviewStatus(d.review_date);
+                    const col = (key: string) => libraryColumns.find((c) => c.key === key)!;
+                    return (
+                      <div className="dp-doc" key={d.id}>
+                        <div className="dp-doc-head">
+                          <div className="dp-doc-main">
+                            <div className="dp-doc-title">{col("title").render(d)}</div>
+                            <div className="dp-doc-meta">
+                              {d.document_code ? <code className="code-pill">{d.document_code}</code> : null}
+                              <span>{DOCUMENT_TYPE_LABEL[d.document_type]}</span>
+                              <span>{d.version_label}</span>
+                              <span>Hiệu lực {formatDate(d.effective_date)}</span>
+                              {rs ? <span className={`status-badge ${rs.tone}`}>{rs.label}</span> : null}
+                            </div>
+                          </div>
+                          <button type="button" className="dp-doc-toggle" aria-expanded={detailOpen} onClick={() => toggleDoc(d.id)}>
+                            {detailOpen ? "Thu gọn" : "Chi tiết"} <span aria-hidden="true">{detailOpen ? "▴" : "▾"}</span>
+                          </button>
+                        </div>
+                        {detailOpen ? (
+                          <div className="dp-doc-detail">
+                            <div className="dp-doc-fields">
+                              {["review", "dissem", "file", "actions"].map((k) => (
+                                <div className="dp-doc-field" key={k}>
+                                  <span className="dp-doc-label">{col(k).label}</span>
+                                  <div>{col(k).render(d)}</div>
+                                </div>
+                              ))}
+                            </div>
+                            {extras()}
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                  {matchingDocs.length > (folderLimit[group.key] ?? 30) ? (
+                    <div className="dp-doc-more">
+                      <span className="muted">Hiển thị {folderLimit[group.key] ?? 30}/{matchingDocs.length} văn bản</span>
+                      <button type="button" className="umc-toggle" onClick={() => setFolderLimit((m) => ({ ...m, [group.key]: (m[group.key] ?? 30) + 30 }))}>Xem thêm</button>
+                    </div>
+                  ) : null}
+                </div>
               ) : null}
             </div>
           );
@@ -1175,6 +1224,19 @@ export function DocumentPublicationsClient({
         .document-publications-overview .doc-file-icon.has-file{color:var(--brand);cursor:pointer}
         .document-publications-overview .dp-title-link{border:0;background:transparent;padding:0;margin:0;font:inherit;text-align:left;color:var(--brand);font-weight:700;cursor:pointer}
         .document-publications-overview .dp-title-link:hover{text-decoration:underline}
+        .document-publications-overview .dp-doc-list{display:grid}
+        .document-publications-overview .dp-doc{border-top:1px dashed #cfd9e6;padding:10px 12px}
+        .document-publications-overview .dp-doc:first-child{border-top:0}
+        .document-publications-overview .dp-doc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+        .document-publications-overview .dp-doc-main{min-width:0;flex:1}
+        .document-publications-overview .dp-doc-title{font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+        .document-publications-overview .dp-doc-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px;font-size:12px;color:var(--muted)}
+        .document-publications-overview .dp-doc-toggle{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;min-height:30px;width:auto;padding:3px 12px;border:0;border-radius:999px;background:var(--brand-soft,#e8f1fb);color:var(--brand);font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap}
+        .document-publications-overview .dp-doc-detail{margin-top:8px;display:grid;gap:8px}
+        .document-publications-overview .dp-doc-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px 16px}
+        .document-publications-overview .dp-doc-field{min-width:0}
+        .document-publications-overview .dp-doc-label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:2px}
+        .document-publications-overview .dp-doc-more{display:flex;justify-content:center;align-items:center;gap:12px;padding:10px 0}
       `}</style>
       <style jsx>{`
         .document-publications-overview {
