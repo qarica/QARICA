@@ -461,3 +461,20 @@ table.role-matrix td:not(:first-child) input[type=checkbox]{margin:0}
 /* ===== Mobile: thu nhỏ toàn bộ nội dung về mật độ chữ như UMC Events (~13px thay vì ~15px) =====
    Dùng zoom trên vùng nội dung (không đụng topbar/menu). Lớp phủ position:fixed vẫn phủ kín màn hình. */
 @media(max-width:760px){.workspace-app .content{zoom:.88}}
+
+/* ===== Đường chia nét đứt kiểu UMC: giữa các dòng bảng, các nhóm (thư viện văn bản, khoa/phòng), đầu mục panel, thông báo ===== */
+.workspace-app table:not(.umc-cards) tbody td{border-bottom:1px dashed #cfd9e6!important}
+.workspace-app table:not(.umc-cards) tbody tr:last-child td{border-bottom:0!important}
+.workspace-app table:not(.umc-cards) thead th{border-bottom:1px dashed #b9c7d8!important}
+.workspace-app .dp-folder{border-top:0!important;border-bottom:1px dashed #cfd9e6!important}
+.workspace-app .dp-folder:last-child{border-bottom:0!important}
+.workspace-app .panel-title{border-bottom:1px dashed #d6e0ec}
+.workspace-app .notification-row,.workspace-app .notification-item{border-bottom:1px dashed #dbe4ef!important}
+.workspace-app .notification-row .notification-item{border-bottom:0!important}
+.workspace-app .cw-tabs a+a{border-left:1px dashed #cdd8e6;border-radius:0}
+.workspace-app .cw-tabs a.active{border-left-color:transparent}
+.workspace-app hr{border:0;border-top:1px dashed #cfd9e6}
+@media(min-width:900px){
+  .workspace-app table.umc-cards tbody td{border-bottom:1px dashed #d3dce8!important;padding:8px 0!important}
+  .workspace-app table.umc-cards tbody td:last-child{border-bottom:0!important;border-top:0!important}
+}
