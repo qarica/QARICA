@@ -25,6 +25,7 @@ export function DataTable<T>({
   pageSize = 50,
   exportName,
   emptyText = "Chưa có dữ liệu.",
+  pagination = "more",
 }: {
   columns: DataTableColumn<T>[];
   rows: T[];
@@ -32,9 +33,20 @@ export function DataTable<T>({
   pageSize?: number;
   exportName?: string;
   emptyText?: string;
+  /** "more" = nút Xem thêm (mặc định); "pages" = phân trang theo số trang như các danh sách module khác. */
+  pagination?: "more" | "pages";
 }) {
   const [limit, setLimit] = useState(pageSize);
-  useEffect(() => { setLimit(pageSize); }, [rows, pageSize]);
+  const [page, setPage] = useState(1);
+  // Đặt lại về trang đầu khi tập dòng đổi (lọc/tìm). Dùng "chữ ký" (số dòng + khoá dòng đầu/cuối) thay vì
+  // định danh mảng, để bên gọi không memo hoá mảng vẫn không bị nhảy về trang 1 mỗi lần render.
+  const signature = `${rows.length}:${rows.length ? rowKey(rows[0]) : ""}:${rows.length ? rowKey(rows[rows.length - 1]) : ""}`;
+  useEffect(() => { setLimit(pageSize); setPage(1); }, [signature, pageSize]);
+  const byPages = pagination === "pages";
+  const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const visibleRows = byPages ? rows.slice((currentPage - 1) * pageSize, currentPage * pageSize) : rows.slice(0, limit);
+  const rowOffset = byPages ? (currentPage - 1) * pageSize : 0;
 
   const exportable = columns.filter((c) => c.exportValue);
   function exportExcel() {
@@ -69,17 +81,27 @@ export function DataTable<T>({
             </tr>
           </thead>
           <tbody>
-            {rows.slice(0, limit).map((row, i) => (
+            {visibleRows.map((row, i) => (
               <tr key={rowKey(row)}>
-                <td className="dt-stt" data-stt="1">{i + 1}</td>
-                {columns.map((c) => <td key={c.key} className={c.kind ? `dt-${c.kind}` : undefined}>{c.render(row)}</td>)}
+                <td className="dt-stt" data-stt="1">{rowOffset + i + 1}</td>
+                {columns.map((c) => <td key={c.key} data-label={c.label || undefined} className={c.kind ? `dt-${c.kind}` : undefined}>{c.render(row)}</td>)}
               </tr>
             ))}
             {!rows.length ? <tr><td colSpan={columns.length + 1} data-stt-span=""><div className="empty-state">{emptyText}</div></td></tr> : null}
           </tbody>
         </table>
       </div>
-      {rows.length > limit ? (
+      {byPages && rows.length ? (
+        <div className="module-pagination">
+          <span>Hiển thị {(currentPage - 1) * pageSize + 1}-{Math.min(currentPage * pageSize, rows.length)} của {rows.length} bản ghi</span>
+          <div className="module-pagination-pages">
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((pn) => (
+              <button type="button" key={pn} className={`button small ${pn === currentPage ? "primary" : "secondary"}`} onClick={() => setPage(pn)}>{pn}</button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+      {!byPages && rows.length > limit ? (
         <div className="dt-more">
           <span className="muted">Hiển thị {limit}/{rows.length} dòng</span>
           <button type="button" className="button secondary small" onClick={() => setLimit((n) => n + pageSize * 2)}>Xem thêm</button>

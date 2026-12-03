@@ -2,6 +2,7 @@
 import { FormEvent, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { DataTable } from "@/components/data-table";
 import { Icon } from "@/components/icon";
 import { TQM_CHART_CSS, TqmDonut, TqmHorizontalBars } from "@/components/tqm-charts";
 
@@ -114,10 +115,6 @@ export function MedicalEquipmentClient({ initialEquipment, departments, canManag
 
   // Phân trang phía trình duyệt: sổ có ~280+ thiết bị, vẽ hết một lần làm trang rất nặng.
   const EQUIPMENT_PAGE_SIZE = 40;
-  const [page, setPage] = useState(1);
-  const pageCount = Math.max(1, Math.ceil(rows.length / EQUIPMENT_PAGE_SIZE));
-  const safePage = Math.min(page, pageCount);
-  const pagedRows = rows.slice((safePage - 1) * EQUIPMENT_PAGE_SIZE, safePage * EQUIPMENT_PAGE_SIZE);
 
   // Dashboard tổng quan: luôn tính trên TOÀN BỘ sổ (initialEquipment), không
   // phụ thuộc bộ lọc/tìm kiếm của bảng bên dưới - tham khảo mẫu "Quản trị hệ
@@ -262,68 +259,43 @@ export function MedicalEquipmentClient({ initialEquipment, departments, canManag
             ) : null}
           </div>
         </div>
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Tên thiết bị</th>
-                <th>Ký hiệu</th>
-                <th>Hãng SX</th>
-                <th>Năm SX / SD</th>
-                <th>Mã máy</th>
-                <th>Khoa sử dụng</th>
-                <th>Trạng thái</th>
-                <th>Phân loại</th>
-                <th>QR / Lịch sử</th>
-                {canManage ? <th></th> : null}
-              </tr>
-            </thead>
-            <tbody>
-              {pagedRows.map((e) => (
-                <tr key={e.id}>
-                  <td data-label="Tên thiết bị"><strong>{e.equipment_name}</strong></td>
-                  <td data-label="Ký hiệu">{e.model_code || "-"}</td>
-                  <td data-label="Hãng SX">{[e.manufacturer, e.origin_country].filter(Boolean).join(" · ") || "-"}</td>
-                  <td data-label="Năm SX / SD">{[e.year_manufactured, e.year_in_use].filter(Boolean).join(" / ") || "-"}</td>
-                  <td data-label="Mã máy">{e.machine_code || "-"}</td>
-                  <td data-label="Khoa sử dụng">
-                    {e.department_id ? (
-                      departments.find((d) => d.id === e.department_id)?.name || "-"
-                    ) : e.department_label ? (
-                      <span title="Nhãn gốc nhập từ đợt số hóa đầu tiên, chưa chọn lại theo danh mục khoa/phòng đã cấu hình">
-                        {e.department_label} <span className="status-badge warning">chưa xác nhận</span>
-                      </span>
-                    ) : (
-                      "-"
-                    )}
-                  </td>
-                  <td data-label="Trạng thái"><span className={`status-badge ${STATUS_BADGE_TONE[e.status]}`}>{STATUS_LABEL[e.status]}</span></td>
-                  <td data-label="Phân loại">{e.risk_classification ? <span className="code-pill" title={RISK_CLASSIFICATION_LABEL[e.risk_classification]}>{e.risk_classification}</span> : "-"}</td>
-                  <td data-label="QR / Lịch sử">
-                    <Link className="button tertiary small" href={`/medical-equipment/${e.id}`}>
-                      <Icon name="qr-code" size={15} /> Chi tiết
-                    </Link>
-                  </td>
-                  {canManage ? (
-                    <td data-label="Sửa">
-                      <button className="button tertiary small" onClick={() => { setForm(toForm(e)); setMessage(null); }}>
-                        <Icon name="pencil" size={15} /> Sửa
-                      </button>
-                    </td>
-                  ) : null}
-                </tr>
-              ))}
-              {!rows.length ? <tr><td colSpan={canManage ? 10 : 9}><div className="empty-state">Chưa có thiết bị phù hợp.</div></td></tr> : null}
-            </tbody>
-          </table>
-        </div>
-        {rows.length > EQUIPMENT_PAGE_SIZE ? (
-          <div className="ls-bar" role="navigation" aria-label="Phân trang thiết bị">
-            <button type="button" className="button secondary small" disabled={safePage <= 1} onClick={() => setPage(safePage - 1)}>← Trước</button>
-            <span className="muted tiny">Trang {safePage}/{pageCount} · {rows.length} thiết bị</span>
-            <button type="button" className="button secondary small" disabled={safePage >= pageCount} onClick={() => setPage(safePage + 1)}>Sau →</button>
-          </div>
-        ) : null}
+        <DataTable
+          rows={rows}
+          rowKey={(e) => e.id}
+          pageSize={EQUIPMENT_PAGE_SIZE}
+          pagination="pages"
+          emptyText="Chưa có thiết bị phù hợp."
+          columns={[
+            { key: "name", label: "Tên thiết bị", kind: "title", render: (e) => <strong>{e.equipment_name}</strong> },
+            { key: "model", label: "Ký hiệu", render: (e) => e.model_code || "-" },
+            { key: "mfr", label: "Hãng SX", render: (e) => [e.manufacturer, e.origin_country].filter(Boolean).join(" · ") || "-" },
+            { key: "year", label: "Năm SX / SD", render: (e) => [e.year_manufactured, e.year_in_use].filter(Boolean).join(" / ") || "-" },
+            { key: "machine", label: "Mã máy", kind: "code", render: (e) => e.machine_code || "-" },
+            { key: "dept", label: "Khoa sử dụng", render: (e) => (
+              e.department_id ? (
+                departments.find((d) => d.id === e.department_id)?.name || "-"
+              ) : e.department_label ? (
+                <span title="Nhãn gốc nhập từ đợt số hóa đầu tiên, chưa chọn lại theo danh mục khoa/phòng đã cấu hình">
+                  {e.department_label} <span className="status-badge warning">chưa xác nhận</span>
+                </span>
+              ) : (
+                "-"
+              )
+            ) },
+            { key: "status", label: "Trạng thái", render: (e) => <span className={`status-badge ${STATUS_BADGE_TONE[e.status]}`}>{STATUS_LABEL[e.status]}</span> },
+            { key: "risk", label: "Phân loại", render: (e) => (e.risk_classification ? <span className="code-pill" title={RISK_CLASSIFICATION_LABEL[e.risk_classification]}>{e.risk_classification}</span> : "-") },
+            { key: "qr", label: "QR / Lịch sử", render: (e) => (
+              <Link className="button tertiary small" href={`/medical-equipment/${e.id}`}>
+                <Icon name="qr-code" size={15} /> Chi tiết
+              </Link>
+            ) },
+            ...(canManage ? [{ key: "edit", label: "Sửa", render: (e: Equipment) => (
+              <button className="button tertiary small" onClick={() => { setForm(toForm(e)); setMessage(null); }}>
+                <Icon name="pencil" size={15} /> Sửa
+              </button>
+            ) }] : []),
+          ]}
+        />
       </section>
 
       {form ? (

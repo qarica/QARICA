@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { DataTable } from "@/components/data-table";
 import { Icon } from "@/components/icon";
 import { StatusBadge } from "@/components/status-badge";
 import { formatDate } from "@/lib/format";
@@ -33,7 +34,6 @@ export function IncidentRegistryTable({ rows, title = "Danh sách sự cố & ph
   const [status, setStatus] = useState("ALL");
   const [domain, setDomain] = useState("ALL");
   const [department, setDepartment] = useState("ALL");
-  const [page, setPage] = useState(1);
 
   const statusOptions = useMemo(() => Array.from(new Set(rows.map((r) => r.status))).sort(), [rows]);
   const domainOptions = useMemo(() => Array.from(new Set(rows.map((r) => r.domainLabel).filter(Boolean))).sort(), [rows]);
@@ -49,52 +49,44 @@ export function IncidentRegistryTable({ rows, title = "Danh sách sự cố & ph
     );
   }, [rows, q, status, domain, department]);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const pageRows = useMemo(() => filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE), [filtered, currentPage]);
 
-  function updateFilter() {
-    setPage(1);
-  }
 
   return <section className="panel module-list-panel incident-registry-panel" id="incident-registry">
     <div className="head incident-registry-head"><div><h2>{title}</h2></div>{headerExtra}</div>
     <div className="incident-registry-toolbar">
-      <input value={q} onChange={(e) => { setQ(e.target.value); updateFilter(); }} placeholder="Tìm mã, tiêu đề, khoa/phòng..." />
-      <select value={status} onChange={(e) => { setStatus(e.target.value); updateFilter(); }}>
+      <input value={q} onChange={(e) => { setQ(e.target.value); }} placeholder="Tìm mã, tiêu đề, khoa/phòng..." />
+      <select value={status} onChange={(e) => { setStatus(e.target.value); }}>
         <option value="ALL">Tất cả trạng thái</option>
         {statusOptions.map((s) => <option value={s} key={s}>{s}</option>)}
       </select>
-      <select value={domain} onChange={(e) => { setDomain(e.target.value); updateFilter(); }}>
+      <select value={domain} onChange={(e) => { setDomain(e.target.value); }}>
         <option value="ALL">Tất cả lĩnh vực</option>
         {domainOptions.map((s) => <option value={s} key={s}>{s}</option>)}
       </select>
-      <select value={department} onChange={(e) => { setDepartment(e.target.value); updateFilter(); }}>
+      <select value={department} onChange={(e) => { setDepartment(e.target.value); }}>
         <option value="ALL">Tất cả khoa/phòng</option>
         {departmentOptions.map((s) => <option value={s} key={s}>{s}</option>)}
       </select>
     </div>
     <div className="module-list-summary"><strong>{filtered.length}</strong> / {rows.length} hồ sơ</div>
-    <div className="table-wrap">
-      <table>
-        <thead><tr><th>Mã sự cố</th><th>Lĩnh vực</th><th>Tiêu đề</th><th>Việc tiếp theo</th><th>Khoa/phòng</th><th>Ngày xảy ra</th><th>Trạng thái</th><th>Mức tổn hại</th><th>Người báo cáo</th><th>Thao tác</th></tr></thead>
-        <tbody>
-          {pageRows.map((r) => <tr key={r.id}>
-            <td><span className="record-code-pill">{r.code}</span></td>
-            <td>{r.domainLabel || "-"}</td>
-            <td><Link className="record-title-link" href={r.route}>{r.title}</Link>{r.serious ? <span className="incident-serious-flag">⚠ Nghiêm trọng</span> : null}</td>
-            <td>{r.nextStep ? <Link className={`button small ${r.serious ? "danger" : "secondary"}`} href={r.route}>{r.nextStep}</Link> : <span className="empty-inline">-</span>}</td>
-            <td>{r.department}</td>
-            <td>{r.occurredAt ? formatDate(r.occurredAt) : "-"}</td>
-            <td><StatusBadge status={r.status} /></td>
-            <td><HarmBadge label={r.harmLabel} tone={r.harmTone} /></td>
-            <td>{r.reporterLabel}</td>
-            <td><Link className="incident-registry-view" href={r.route} title="Xem chi tiết"><Icon name="eye" size={16} /></Link></td>
-          </tr>)}
-          {!pageRows.length ? <tr><td colSpan={10}><div className="empty-state">Không có hồ sơ phù hợp.</div></td></tr> : null}
-        </tbody>
-      </table>
-    </div>
-    {filtered.length ? <div className="module-pagination"><span>Hiển thị {(currentPage - 1) * PAGE_SIZE + 1}-{Math.min(currentPage * PAGE_SIZE, filtered.length)} của {filtered.length} bản ghi</span><div className="module-pagination-pages">{Array.from({ length: totalPages }, (_, i) => i + 1).map((pn) => <button type="button" key={pn} className={`button small ${pn === currentPage ? "primary" : "secondary"}`} onClick={() => setPage(pn)}>{pn}</button>)}</div></div> : null}
+    <DataTable
+      rows={filtered}
+      rowKey={(r) => r.id}
+      pageSize={PAGE_SIZE}
+      pagination="pages"
+      emptyText="Không có hồ sơ phù hợp."
+      columns={[
+        { key: "code", label: "Mã sự cố", kind: "code", render: (r) => <span className="record-code-pill">{r.code}</span> },
+        { key: "domain", label: "Lĩnh vực", render: (r) => r.domainLabel || "-" },
+        { key: "title", label: "Tiêu đề", kind: "title", render: (r) => <><Link className="record-title-link" href={r.route}>{r.title}</Link>{r.serious ? <span className="incident-serious-flag">⚠ Nghiêm trọng</span> : null}</> },
+        { key: "next", label: "Việc tiếp theo", render: (r) => r.nextStep ? <Link className={`button small ${r.serious ? "danger" : "secondary"}`} href={r.route}>{r.nextStep}</Link> : <span className="empty-inline">-</span> },
+        { key: "dept", label: "Khoa/phòng", render: (r) => r.department },
+        { key: "date", label: "Ngày xảy ra", render: (r) => r.occurredAt ? formatDate(r.occurredAt) : "-" },
+        { key: "status", label: "Trạng thái", render: (r) => <StatusBadge status={r.status} /> },
+        { key: "harm", label: "Mức tổn hại", render: (r) => <HarmBadge label={r.harmLabel} tone={r.harmTone} /> },
+        { key: "reporter", label: "Người báo cáo", render: (r) => r.reporterLabel },
+        { key: "act", label: "Thao tác", render: (r) => <Link className="incident-registry-view" href={r.route} title="Xem chi tiết"><Icon name="eye" size={16} /></Link> },
+      ]}
+    />
   </section>;
 }

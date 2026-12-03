@@ -58,8 +58,9 @@ describe("Trang /medical-equipment và điều hướng", () => {
 describe("medical-equipment-client.tsx - đúng quy ước UI chung của repo", () => {
   const client = read("src/components/medical-equipment-client.tsx");
 
-  it("bảng danh sách bọc trong .table-wrap", () => {
-    expect(client).toContain('<div className="table-wrap">');
+  it("bảng danh sách dùng DataTable chung (DataTable bọc bảng trong .table-wrap)", () => {
+    expect(client).toContain('<DataTable');
+    expect(read("src/components/data-table.tsx")).toContain('<div className="table-wrap">');
   });
 
   it("tiêu đề modal bọc trong .modal-head, không đặt h2 trực tiếp trong .modal-card", () => {
