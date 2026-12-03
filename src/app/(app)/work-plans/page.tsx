@@ -1,9 +1,13 @@
+import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
 import { WorkPlansClient } from "@/components/work-plans-client";
 import { hasPermission, requireUserContext, requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function WorkPlansPage() {
+  // "Kế hoạch công việc (RACI)" không còn được sử dụng (yêu cầu của chủ sở hữu): đưa về "Việc của tôi". Dữ liệu cũ giữ nguyên trong CSDL; mã bên dưới giữ lại để có thể mở lại.
+  const retired: boolean = true; // đặt false để mở lại màn hình
+  if (retired) redirect("/tasks");
   const { user } = await requireUserContext();
   requirePermission(user, "work_plans.view");
   const canManage = hasPermission(user, "work_plans.manage");
