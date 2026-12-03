@@ -125,26 +125,35 @@ export function applyQuickUi(root: ParentNode = document) {
   formatIsoTexts(root);
 }
 
+// Quyết định bố cục của MỘT bảng: giữ dạng bảng / ép vừa khung (umc-fit) / chuyển thẻ (umc-cards).
+// Đánh dấu data-ui-layout để bảng mới xuất hiện được xử lý ngay (không đợi debounce 250ms → không thoáng hiện bảng rộng rồi mới đổi).
+function layoutTable(table: HTMLTableElement) {
+  table.setAttribute("data-ui-layout", "1");
+  const wrap = table.closest<HTMLElement>(".table-wrap") || table.parentElement;
+  if (!wrap) return;
+  table.classList.remove("umc-cards", "umc-fit");
+  const overflows = () => wrap.scrollWidth > wrap.clientWidth + 2;
+  const cols = table.querySelectorAll("thead th").length;
+  if (!overflows() || cols < 3) return;
+  // Màn hình rộng: thử ép bảng vừa khung (ô được xuống dòng, bỏ min-width) trước khi chuyển sang thẻ.
+  if (window.innerWidth > FIT_MIN_VIEWPORT) {
+    table.classList.add("umc-fit");
+    if (!overflows()) return;
+    table.classList.remove("umc-fit");
+  }
+  // Ma trận có ô tick (vd phân quyền theo vai trò) giữ dạng bảng: chuyển thẻ làm mất so sánh giữa các cột.
+  if (cols < 5 || table.querySelectorAll('tbody input[type="checkbox"]').length >= 3) return;
+  labelCells(table);
+  table.classList.add("umc-cards");
+}
+
+function layoutNewTables(root: ParentNode = document) {
+  for (const table of Array.from(root.querySelectorAll<HTMLTableElement>("main table:not([data-ui-layout])"))) layoutTable(table);
+}
+
 export function applyResponsiveUi(root: ParentNode = document) {
   applyQuickUi(root);
-  for (const table of Array.from(root.querySelectorAll<HTMLTableElement>("main table"))) {
-    const wrap = table.closest<HTMLElement>(".table-wrap") || table.parentElement;
-    if (!wrap) continue;
-    table.classList.remove("umc-cards", "umc-fit");
-    const overflows = () => wrap.scrollWidth > wrap.clientWidth + 2;
-    const cols = table.querySelectorAll("thead th").length;
-    if (!overflows() || cols < 3) continue;
-    // Màn hình rộng: thử ép bảng vừa khung (ô được xuống dòng, bỏ min-width) trước khi chuyển sang thẻ.
-    if (window.innerWidth > FIT_MIN_VIEWPORT) {
-      table.classList.add("umc-fit");
-      if (!overflows()) continue;
-      table.classList.remove("umc-fit");
-    }
-    // Ma trận có ô tick (vd phân quyền theo vai trò) giữ dạng bảng: chuyển thẻ làm mất so sánh giữa các cột.
-    if (cols < 5 || table.querySelectorAll('tbody input[type="checkbox"]').length >= 3) continue;
-    labelCells(table);
-    table.classList.add("umc-cards");
-  }
+  for (const table of Array.from(root.querySelectorAll<HTMLTableElement>("main table"))) layoutTable(table);
   for (const el of Array.from(root.querySelectorAll<HTMLElement>("main :is(span,small,strong,b,em,p,li,label,th,td,a,div,button)"))) {
     if (el.classList.contains("umc-min-font")) continue;
     if (!Array.from(el.childNodes).some((n) => n.nodeType === 3 && (n.textContent || "").trim())) continue;
@@ -164,6 +173,7 @@ export function GlobalResponsiveUi() {
       // Tắt quan sát khi tự sửa DOM để không tự kích hoạt vòng lặp.
       observer?.disconnect();
       applyQuickUi();
+      layoutNewTables();
       observer?.observe(main, opts);
       run();
     }) : null;
