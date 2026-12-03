@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { callerOrganizationId, requireApiPermission } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { notifyIncomingTaskAssigned } from "@/lib/incoming-task-notify";
 
 const SELECT_COLUMNS = "id,incoming_document_id,title,description,lead_user_id,collaborating_user_ids,lead_department_id,collaborating_department_ids,due_date,completed_at,created_by,created_at,updated_at";
 const clean = (value: unknown) => String(value ?? "").trim();
@@ -118,6 +119,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     request_meta: { source: "qlcl-ui" },
   });
   if (auditError) return NextResponse.json({ error: `Đã tạo nhưng không ghi được audit trail: ${auditError.message}` }, { status: 500 });
+
+  await notifyIncomingTaskAssigned({ admin, organizationId, taskId: data.id, title, documentSummary: String(doc.summary || ""), actorUserId: auth.user.id, leadUserId: leadUserId || null, collaboratingUserIds: collaboratingUserIds as string[], leadDepartmentId: leadDepartmentId || null, collaboratingDepartmentIds: collaboratingDepartmentIds as string[], dueDate: dueDate || null });
 
   return NextResponse.json({ ok: true, task: data });
 }
