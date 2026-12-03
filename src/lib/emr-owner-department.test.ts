@@ -3,13 +3,13 @@ import { describe, expect, it } from "vitest";
 
 // Regression for an explicit user decision: "Người phụ trách" (a single
 // named person, owner_user_id) is replaced by "Đơn vị phụ trách"
-// (owner_department_id, a single responsible department) — a department
+// (owner_department_id, a single responsible department) - a department
 // already has people in it, so accountability should sit at the department
 // level, the same way every other EMR scoping concept already does. This is
 // DISTINCT from department_ids (the item's scope of application, which can
-// be several departments or empty = toàn viện) — owner_department_id is the
+// be several departments or empty = toàn viện) - owner_department_id is the
 // ONE department accountable for the item.
-describe("EMR — Đơn vị phụ trách (owner_department_id) replaces Người phụ trách", () => {
+describe("EMR - Đơn vị phụ trách (owner_department_id) replaces Người phụ trách", () => {
   const migration = readFileSync("supabase/migrations/20261005_emr_rollout_items_owner_department_v1.sql", "utf8");
   const client = readFileSync("src/components/emr-category-client.tsx", "utf8");
   const postRoute = readFileSync("src/app/api/emr/items/route.ts", "utf8");
@@ -37,7 +37,7 @@ describe("EMR — Đơn vị phụ trách (owner_department_id) replaces Ngườ
     expect(optionsRoute).not.toContain("users:");
   });
 
-  it("POST/PATCH validate owner_department_id against the caller's own active departments, mirroring department_ids validation — not against profiles", () => {
+  it("POST/PATCH validate owner_department_id against the caller's own active departments, mirroring department_ids validation - not against profiles", () => {
     expect(postRoute).toContain('const ownerDepartmentId = body.owner_department_id ? String(body.owner_department_id) : null;');
     expect(postRoute).toContain('.from("departments").select("id").eq("id", ownerDepartmentId)');
     expect(patchRoute).toContain('body.owner_department_id');
@@ -64,7 +64,7 @@ describe("EMR — Đơn vị phụ trách (owner_department_id) replaces Ngườ
   // missed in the original rename pass and still said "Có người phụ trách" /
   // "Chưa có người phụ trách" even though the underlying metric
   // (controlCoverage.owner / NO_OWNER) has tracked owner_department_id since
-  // the rename — misleading, since it reads as tracking a named person again.
+  // the rename - misleading, since it reads as tracking a named person again.
   it("the command center's compliance panel and escalation reason label say Đơn vị phụ trách, not Người phụ trách", () => {
     expect(commandCenter).toContain('label="Có đơn vị phụ trách"');
     expect(commandCenter).toContain('NO_OWNER:"Chưa có đơn vị phụ trách"');

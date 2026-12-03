@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
-// Vai trò 1 — Chuyên gia QLCL: 6 Trung bình + 1 Thấp từ báo cáo thẩm định.
+// Vai trò 1 - Chuyên gia QLCL: 6 Trung bình + 1 Thấp từ báo cáo thẩm định.
 describe("QLCL TB/Thấp batch", () => {
   it("FMEA is_high_priority is auto-raised from baseline RPN >= 125, not left to a pre-score manual tick alone", () => {
     const migration = read("supabase/migrations/20261026_fmea_rpn_auto_high_priority_v1.sql");

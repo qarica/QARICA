@@ -1,4 +1,4 @@
-// Icon riêng cho từng khoa/phòng theo chuyên khoa — suy ra từ TÊN khoa (không hard-code theo bệnh viện/năm):
+// Icon riêng cho từng khoa/phòng theo chuyên khoa - suy ra từ TÊN khoa (không hard-code theo bệnh viện/năm):
 // khớp từ khóa đầu tiên trong danh sách; không khớp thì dùng icon thư mục mặc định.
 // Thứ tự quan trọng: cụm cụ thể đặt trước cụm chung (vd "phẫu thuật" trước "ngoại").
 const RULES: { icon: string; keys: string[] }[] = [

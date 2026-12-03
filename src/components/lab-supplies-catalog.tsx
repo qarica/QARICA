@@ -19,12 +19,14 @@ export function LabCatalog({ supplyKind, items, canManage, search, seed, onOpen,
   const [showInactive, setShowInactive] = useState(false);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState("");
+  const [limit, setLimit] = useState(50);
 
   useEffect(() => {
     if (seed) { setFormError(""); setForm({ ...EMPTY_ITEM, category: KIND_CATEGORIES[supplyKind][0], barcode: seed.barcode }); }
   }, [seed, supplyKind]);
 
   const q = search.trim().toLowerCase();
+  useEffect(() => { setLimit(50); }, [q, showInactive]);
   const rows = items.filter((i) => (showInactive || i.is_active) && (!q || [i.code, i.barcode, i.name, i.manufacturer].some((v) => (v || "").toLowerCase().includes(q))));
 
   async function submit(e: FormEvent) {
@@ -67,16 +69,16 @@ export function LabCatalog({ supplyKind, items, canManage, search, seed, onOpen,
         <table>
           <thead><tr><th className="ls-stt">STT</th><th>Mã</th><th>Tên vật tư</th><th>Nhóm</th><th>ĐVT</th><th>Hãng SX</th><th className="ls-num">Định mức</th><th className="ls-num">Đơn giá</th><th className="ls-num">Báo hết hạn trước</th>{canManage ? <th /> : null}</tr></thead>
           <tbody>
-            {rows.map((i, idx) => (
+            {rows.slice(0, limit).map((i, idx) => (
               <tr key={i.id}>
                 <td className="ls-stt">{idx + 1}</td>
                 <td><code className="code-pill">{i.code}</code>{i.barcode ? <span className="subline">▮ {i.barcode}</span> : null}</td>
                 <td><button type="button" className="table-link ls-name-btn" onClick={() => onOpen(i.id)}><strong>{i.name}</strong></button>{!i.is_active ? <span className="status-badge muted">Ngưng dùng</span> : null}{i.storage_condition ? <span className="subline">{i.storage_condition}</span> : null}</td>
                 <td>{CATEGORY_LABEL[i.category]}</td>
                 <td>{i.unit}</td>
-                <td>{i.manufacturer || "—"}</td>
-                <td className="ls-num">{num(i.min_stock) > 0 ? formatQuantity(i.min_stock) : "—"}</td>
-                <td className="ls-num">{i.unit_price === null || i.unit_price === undefined ? "—" : formatMoney(i.unit_price)}</td>
+                <td>{i.manufacturer || "-"}</td>
+                <td className="ls-num">{num(i.min_stock) > 0 ? formatQuantity(i.min_stock) : "-"}</td>
+                <td className="ls-num">{i.unit_price === null || i.unit_price === undefined ? "-" : formatMoney(i.unit_price)}</td>
                 <td className="ls-num">{i.expiry_warning_days} ngày</td>
                 {canManage ? (
                   <td className="ls-num"><button type="button" className="button tertiary small" onClick={() => { setFormError(""); setForm({ id: i.id, code: i.code, barcode: i.barcode || "", name: i.name, category: i.category, unit: i.unit, manufacturer: i.manufacturer || "", storage_condition: i.storage_condition || "", min_stock: String(num(i.min_stock)), unit_price: i.unit_price === null || i.unit_price === undefined ? "" : String(i.unit_price), expiry_warning_days: String(i.expiry_warning_days), is_active: i.is_active, notes: i.notes || "" }); }}><Icon name="pencil" size={15} /> Sửa</button></td>
@@ -87,6 +89,12 @@ export function LabCatalog({ supplyKind, items, canManage, search, seed, onOpen,
           </tbody>
         </table>
       </div>
+      {rows.length > limit ? (
+        <div className="ls-load-more" style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 12, padding: "12px 0" }}>
+          <span className="muted">Hiển thị {limit}/{rows.length} vật tư</span>
+          <button type="button" className="button secondary small" onClick={() => setLimit((n) => n + 100)}>Xem thêm</button>
+        </div>
+      ) : null}
 
       {importOpen ? <LabImportDialog supplyKind={supplyKind} onClose={() => setImportOpen(false)} onImported={(text) => { setImportOpen(false); onChanged(text); }} /> : null}
 

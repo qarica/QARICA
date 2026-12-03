@@ -18,7 +18,7 @@ function statusProgress(status: string): number {
 function statusBadgeClass(status: string): string {
   return status === "DONE" ? "success" : status === "BLOCKED" ? "danger" : status === "IN_PROGRESS" ? "warning" : "muted";
 }
-// 3 cấp tối đa (đầu việc lớn / giai đoạn / khoa) — xem comment ở API POST.
+// 3 cấp tối đa (đầu việc lớn / giai đoạn / khoa) - xem comment ở API POST.
 const MAX_DEPTH = 2;
 
 export function EmrTimelineMilestonesClient({ canManage, year }: { canManage: boolean; year: number }) {
@@ -91,7 +91,7 @@ export function EmrTimelineMilestonesClient({ canManage, year }: { canManage: bo
         await postMilestone({ ...form, parent_id: modal.parentId });
       } else {
         // Thêm đầu việc lớn + các đầu việc con khai báo kèm (nếu có) trong
-        // cùng 1 lần Lưu — dòng con bỏ trống tên thì bỏ qua, không báo lỗi.
+        // cùng 1 lần Lưu - dòng con bỏ trống tên thì bỏ qua, không báo lỗi.
         const parent = await postMilestone({ ...form, parent_id: null });
         for (const child of childDrafts) {
           if (!child.title.trim()) continue;
@@ -121,9 +121,9 @@ export function EmrTimelineMilestonesClient({ canManage, year }: { canManage: bo
     }
   }
 
-  // 3 cấp (đầu việc lớn / giai đoạn / khoa) — cuộn tiến độ của 1 đầu việc lớn
+  // 3 cấp (đầu việc lớn / giai đoạn / khoa) - cuộn tiến độ của 1 đầu việc lớn
   // phải tính trên LÁ (leaf) ở đáy cây (khoa, hoặc giai đoạn nếu giai đoạn đó
-  // chưa có khoa con nào), không phải con trực tiếp — nếu không, 1 "giai
+  // chưa có khoa con nào), không phải con trực tiếp - nếu không, 1 "giai
   // đoạn" trung gian (chưa làm) sẽ bị tính ngang hàng với từng khoa, lệch %.
   const leafDescendantsOf = useCallback((node: Milestone): Milestone[] => {
     const kids = childrenOf[node.id] || [];
@@ -145,7 +145,7 @@ export function EmrTimelineMilestonesClient({ canManage, year }: { canManage: bo
     return { label: `${p.title} (${leaves.length})`, start: p.start_date || starts[0] || null, end: p.end_date || ends[ends.length - 1] || null, progress, tone };
   }), [parents, leafDescendantsOf]);
 
-  // Đệ quy render 3 cấp (đầu việc lớn / giai đoạn / khoa) — nút "+ Đầu việc
+  // Đệ quy render 3 cấp (đầu việc lớn / giai đoạn / khoa) - nút "+ Đầu việc
   // con" chỉ hiện ở depth < MAX_DEPTH để không tạo được cấp thứ 4 từ UI
   // (khớp đúng giới hạn server đã chặn ở POST).
   function renderMilestoneRow(node: Milestone, depth: number): React.ReactNode {
@@ -161,8 +161,8 @@ export function EmrTimelineMilestonesClient({ canManage, year }: { canManage: bo
             {kids.length ? <small> ({kids.length} đầu việc con)</small> : null}
             {categoryLabel(node.category) ? <div><small className="status-badge muted">{categoryLabel(node.category)}</small></div> : null}
           </td>
-          <td>{node.start_date || "—"}</td>
-          <td>{node.end_date || "—"}</td>
+          <td>{node.start_date || "-"}</td>
+          <td>{node.end_date || "-"}</td>
           <td><span className={`status-badge ${statusBadgeClass(node.status)}`}>{EMR_STATUS_LABELS[node.status] || node.status}</span></td>
           <td style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
             {canManage ? <>
@@ -215,13 +215,13 @@ export function EmrTimelineMilestonesClient({ canManage, year }: { canManage: bo
               </label>
               <label>Gắn với danh mục EMR (tuỳ chọn)
                 <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
-                  <option value="">— Không gắn —</option>
+                  <option value="">- Không gắn -</option>
                   {EMR_CATEGORIES.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}
                 </select>
               </label>
               {modal.mode === "create-parent" ? (
                 <fieldset>
-                  <legend>Đầu việc con (tuỳ chọn — có thể thêm ngay hoặc bổ sung sau)</legend>
+                  <legend>Đầu việc con (tuỳ chọn - có thể thêm ngay hoặc bổ sung sau)</legend>
                   {childDrafts.map((child, i) => (
                     <div key={i} className="emr-timeline-child-draft">
                       <label>Tên việc con<input value={child.title} onChange={(e) => updateChildDraft(i, { title: e.target.value })} /></label>
@@ -234,7 +234,7 @@ export function EmrTimelineMilestonesClient({ canManage, year }: { canManage: bo
                       </label>
                       <label>Danh mục EMR
                         <select value={child.category} onChange={(e) => updateChildDraft(i, { category: e.target.value })}>
-                          <option value="">— Không gắn —</option>
+                          <option value="">- Không gắn -</option>
                           {EMR_CATEGORIES.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}
                         </select>
                       </label>

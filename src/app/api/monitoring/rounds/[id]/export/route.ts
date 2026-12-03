@@ -66,7 +66,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       const correction = response?.answer_value?.correction;
       const recheck = correction?.recheck_result;
       return {
-        section: section?.title || "—",
+        section: section?.title || "-",
         content: item.content,
         result: RESULT_LABELS[response?.result_status] || response?.result_status || "Chưa đánh giá",
         score: response?.score,

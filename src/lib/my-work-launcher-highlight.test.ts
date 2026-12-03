@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 // Yêu cầu tường minh: sau khi xác nhận icon "Việc của tôi" đã hết dính màu
 // ngoài ý muốn (topbar-icon-active-tint-leak.test.ts), người dùng làm rõ
-// họ MUỐN icon này nổi bật để dễ tìm — khác hẳn bug trước đó. Tô nền brand
+// họ MUỐN icon này nổi bật để dễ tìm - khác hẳn bug trước đó. Tô nền brand
 // navy CỐ ĐỊNH cho launcher này (không phụ thuộc pathname), để không lặp
 // lại cơ chế "active" theo route đã bị gỡ bỏ có chủ đích.
 describe("Icon \"Việc của tôi\" ở topbar nổi bật có chủ đích (không phải bug active-state)", () => {

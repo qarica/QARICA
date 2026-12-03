@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 
 // Regression for a requested feature: the EMR overview "Từ ngày"/"Đến ngày"
 // filter used to start empty (unfiltered). The user asked it to default to
-// "đầu năm -> hôm nay" while staying fully editable — not a fixed/locked
+// "đầu năm -> hôm nay" while staying fully editable - not a fixed/locked
 // range, just a sensible starting point.
-describe("EMR overview — due-date filter defaults to year-start..today", () => {
+describe("EMR overview - due-date filter defaults to year-start..today", () => {
   const command = readFileSync("src/components/emr-command-center.tsx", "utf8");
 
   it("defaults 'from' to the first day of the current year and 'to' to today (Asia/Ho_Chi_Minh), both still plain useState (editable)", () => {

@@ -47,7 +47,7 @@ export async function POST(request: Request) {
   if (!equipmentName) return NextResponse.json({ error: "Tên thiết bị là bắt buộc." }, { status: 400 });
 
   // Khoa sử dụng chọn từ danh mục khoa/phòng đã cấu hình (department_id),
-  // không gõ tay tự do nữa — tránh lặp lại tình trạng lệch tên như dữ liệu
+  // không gõ tay tự do nữa - tránh lặp lại tình trạng lệch tên như dữ liệu
   // nhập đợt đầu (CẤP CỨU/Khoa Cấp Cứu, XN/Xét nghiệm/Xét Nghiệm/Khoa XN...).
   const departmentId = cleanOrNull(body.department_id);
   if (departmentId) {
@@ -56,7 +56,7 @@ export async function POST(request: Request) {
     if (!department) return NextResponse.json({ error: "Khoa/phòng không hợp lệ." }, { status: 400 });
   }
 
-  // Phân loại TTBYT (A/B/C/D) theo Điều 4 Nghị định 98/2021/NĐ-CP — kết quả
+  // Phân loại TTBYT (A/B/C/D) theo Điều 4 Nghị định 98/2021/NĐ-CP - kết quả
   // do người có chuyên môn QLCL tự xác định cho từng thiết bị, hệ thống
   // không tự suy ra; nullable, bỏ trống nếu chưa xác định.
   const riskClassification = cleanOrNull(body.risk_classification);

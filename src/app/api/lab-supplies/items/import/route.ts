@@ -46,7 +46,7 @@ function parseCsv(text: string): string[][] {
 }
 
 // Thêm hàng loạt vật tư từ Excel (.xlsx) hoặc CSV. mode=preview: chỉ kiểm tra, KHÔNG ghi. mode=commit: ghi các dòng hợp lệ
-// trong MỘT lệnh (tất cả hoặc không) — dòng lỗi bị bỏ qua và được báo lại. Ghi => lab_supplies.manage.
+// trong MỘT lệnh (tất cả hoặc không) - dòng lỗi bị bỏ qua và được báo lại. Ghi => lab_supplies.manage.
 export async function POST(request: Request) {
   const ctx = await labSuppliesContext("lab_supplies.manage");
   if (!ctx.ok) return ctx.response;

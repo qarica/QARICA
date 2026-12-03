@@ -86,11 +86,11 @@ export function SafetyAlertWorkflowClient({ recordId, status, canEdit, canPublis
       <div className="domain-metrics">
         <div><strong>{status === "DRAFT" ? (draftReady ? "Đủ" : "Thiếu") : (contentReady ? "Đủ" : "Thiếu")}</strong><span>Nội dung cốt lõi</span></div>
         <div><strong>{evidence}</strong><span>Nguồn/minh chứng rà soát</span></div>
-        <div><strong>{expiresAt ? new Date(expiresAt).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }) : "—"}</strong><span>Hết hiệu lực</span></div>
+        <div><strong>{expiresAt ? new Date(expiresAt).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }) : "-"}</strong><span>Hết hiệu lực</span></div>
       </div>
 
       {status === "DRAFT" && canEdit ? <form onSubmit={saveDraft} className="domain-detail-grid">
-        <div className="wide alert" style={{ fontSize: 12 }}>Bản Nháp — kể cả nội dung vừa bị trả lại — được phép chỉnh sửa. Khi đã gửi rà soát hoặc phát hành, nội dung được khóa để bảo toàn dấu vết.</div>
+        <div className="wide alert" style={{ fontSize: 12 }}>Bản Nháp - kể cả nội dung vừa bị trả lại - được phép chỉnh sửa. Khi đã gửi rà soát hoặc phát hành, nội dung được khóa để bảo toàn dấu vết.</div>
         <label className="wide">Tóm tắt sự việc / nguy cơ *<DictationTextarea rows={3} value={summary} onValueChange={setSummary} placeholder="Mô tả ngắn, không định danh người bệnh nếu không cần thiết." /></label>
         <label className="wide">Bài học an toàn *<DictationTextarea rows={4} value={lesson} onValueChange={setLesson} placeholder="Điều hệ thống cần ghi nhớ từ sự việc hoặc nguy cơ." /></label>
         <label className="wide">Khuyến nghị áp dụng *<DictationTextarea rows={4} value={recommendation} onValueChange={setRecommendation} placeholder="Hành động/biện pháp phòng ngừa cụ thể cho các đơn vị liên quan." /></label>

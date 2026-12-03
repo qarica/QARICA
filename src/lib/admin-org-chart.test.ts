@@ -6,12 +6,12 @@ const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8")
 
 // Báo cáo thực tế: "nên làm thêm trong menu cấu hình 1 cái sơ đồ tổ chức,
 // rồi khi bấm vào từng đơn vị sẽ hiện thông tin ... nhân sự, trang thiết
-// bị, giường, bàn khám, rồi DVKT" — làm giai đoạn 1 trước: cây khoa/phòng
+// bị, giường, bàn khám, rồi DVKT" - làm giai đoạn 1 trước: cây khoa/phòng
 // theo parent_department_id (đã sửa đúng ở các request trước) + ghép Nhân
 // sự (profiles.primary_department_id) và Trang thiết bị
 // (medical_equipment.department_id) đã có sẵn trong hệ thống, chưa thêm
 // field mới (quyết định thành lập/giường/bàn khám/DVKT để giai đoạn 2).
-describe("Sơ đồ tổ chức (giai đoạn 1) — /admin/org-chart", () => {
+describe("Sơ đồ tổ chức (giai đoạn 1) - /admin/org-chart", () => {
   it("trang tồn tại, đòi quyền departments.manage giống trang Khoa/Phòng", () => {
     const page = read("src/app/(app)/admin/org-chart/page.tsx");
     expect(page).toContain('requirePermission(user, "departments.manage")');
@@ -37,7 +37,7 @@ describe("Sơ đồ tổ chức (giai đoạn 1) — /admin/org-chart", () => {
     expect(client).toContain("const assets = selected ? equipment.filter((e) => e.department_id === selected.id)");
   });
 
-  it("không dùng <style jsx> cho component có hàm đệ quy render tree (renderNode) — đúng gotcha CLAUDE.md về scope styled-jsx qua helper function", () => {
+  it("không dùng <style jsx> cho component có hàm đệ quy render tree (renderNode) - đúng gotcha CLAUDE.md về scope styled-jsx qua helper function", () => {
     const client = read("src/components/admin-org-chart-client.tsx");
     expect(client).toContain("function renderNode(node: TreeNode, depth: number)");
     expect(client).not.toContain("<style jsx>");
@@ -51,12 +51,12 @@ describe("Sơ đồ tổ chức (giai đoạn 1) — /admin/org-chart", () => {
 });
 
 // Báo cáo thực tế tiếp theo: "e phải vẽ sơ đồ như vầy" (đính kèm ảnh 1 sơ đồ
-// mặt bằng theo tầng tham khảo của 1 bệnh viện khác) — KHÔNG hard-code mặt
+// mặt bằng theo tầng tham khảo của 1 bệnh viện khác) - KHÔNG hard-code mặt
 // bằng bệnh viện đó vào QARICA (CLAUDE.md nguyên tắc 1: generic/configurable
 // theo tổ chức), mà thêm field cấu hình chung (floor_order/floor_label/
 // room_label/area_sqm) để TỪNG tổ chức tự nhập, rồi vẽ lưới theo tầng dùng
 // đúng dữ liệu thật của tổ chức đang dùng QARICA.
-describe("Sơ đồ bố trí theo tầng — field cấu hình mới + migration", () => {
+describe("Sơ đồ bố trí theo tầng - field cấu hình mới + migration", () => {
   it("migration thêm đúng 4 cột floor_order/floor_label/room_label/area_sqm vào departments, dùng add column if not exists (an toàn chạy lại)", () => {
     const migration = read("supabase/migrations/20261122000000_department_floor_layout_v1.sql");
     expect(migration).toContain("add column if not exists floor_order integer");
@@ -109,12 +109,12 @@ describe("Sơ đồ bố trí theo tầng — field cấu hình mới + migratio
   });
 });
 
-// Báo cáo thực tế: "Sơ đồ nên thể hiện cha con gần nhau trực quan" — trước
+// Báo cáo thực tế: "Sơ đồ nên thể hiện cha con gần nhau trực quan" - trước
 // đây mỗi tầng chỉ sort A-Z phẳng, cha/con cùng tầng (vd Khoa Nhi + Đơn vị
 // Sơ sinh, cùng Tầng 2) bị tách rời bởi các đơn vị không liên quan xen giữa.
-// orderWithinGroup() dùng chung cho cả 2 cách nhóm (tầng/khối) — xem describe
+// orderWithinGroup() dùng chung cho cả 2 cách nhóm (tầng/khối) - xem describe
 // "2 trạng thái tầng/khối với nút chuyển đổi + animation FLIP" bên dưới.
-describe("Sơ đồ bố trí — gom cha/con cùng nhóm (tầng hoặc khối) gần nhau trực quan", () => {
+describe("Sơ đồ bố trí - gom cha/con cùng nhóm (tầng hoặc khối) gần nhau trực quan", () => {
   const client = read("src/components/admin-org-chart-client.tsx");
 
   it("orderWithinGroup() chỉ xét quan hệ cha/con TRONG PHẠM VI CHÍNH nhóm đang xét (idsInGroup), đặt con liền ngay sau cha bằng duyệt đệ quy visit()", () => {
@@ -134,18 +134,18 @@ describe("Sơ đồ bố trí — gom cha/con cùng nhóm (tầng hoặc khối)
     expect(client).toContain(".org-floor-box.is-child-here { margin-left: 10px; border-left-width: 3px; background: #f8fafc; }");
   });
 
-  it("box con có cha ở NHÓM KHÁC (không gom cạnh được) hiện gợi ý '— thuộc {tên cha}, {nhóm cha}' thay vì im lặng mất quan hệ cha/con", () => {
-    expect(client).toContain('{parent && !parentInGroup ? <small className="org-floor-box-parent-hint">— thuộc {parent.name}{parentGroupLabel ? `, ${parentGroupLabel}` : ""}</small> : null}');
+  it("box con có cha ở NHÓM KHÁC (không gom cạnh được) hiện gợi ý '- thuộc {tên cha}, {nhóm cha}' thay vì im lặng mất quan hệ cha/con", () => {
+    expect(client).toContain('{parent && !parentInGroup ? <small className="org-floor-box-parent-hint">- thuộc {parent.name}{parentGroupLabel ? `, ${parentGroupLabel}` : ""}</small> : null}');
   });
 });
 
-// Báo cáo thực tế (mobile screenshot): "Ko có màu ghi chú diễn giải" — ô màu
+// Báo cáo thực tế (mobile screenshot): "Ko có màu ghi chú diễn giải" - ô màu
 // minh họa trong chú thích (legend) không hiện được vì class
 // org-floor-box-mgmt/clinical/para/support vốn chỉ định nghĩa border-color
-// (dùng cho .org-floor-box đã có sẵn border-width/style riêng) — gắn thẳng
+// (dùng cho .org-floor-box đã có sẵn border-width/style riêng) - gắn thẳng
 // lên span chú thích (không có .org-floor-box) thì border-color vô hình do
 // không có border nào để tô màu, ô chú thích hiện trống trơn.
-describe("Sơ đồ bố trí — ô màu chú thích (legend) phải tự có border/background riêng, không dựa vào .org-floor-box", () => {
+describe("Sơ đồ bố trí - ô màu chú thích (legend) phải tự có border/background riêng, không dựa vào .org-floor-box", () => {
   const client = read("src/components/admin-org-chart-client.tsx");
 
   it("org-floor-legend-swatch tự định nghĩa border + background mặc định, không chỉ có border-color suông", () => {
@@ -161,7 +161,7 @@ describe("Sơ đồ bố trí — ô màu chú thích (legend) phải tự có b
 
 // Báo cáo thực tế: "Bổ sung sơ đồ này nữa" (ảnh sơ đồ phân cấp theo khối:
 // Phòng chức năng / Khoa lâm sàng / Khoa cận lâm sàng-hỗ trợ, mỗi khoa có
-// giường + nguồn gốc 2013/2018/2019) — thêm field cấu hình chung
+// giường + nguồn gốc 2013/2018/2019) - thêm field cấu hình chung
 // bed_count/org_origin/org_summary (không hard-code 1 bệnh viện), nhập ở
 // trang Khoa/Phòng.
 describe("Field giường/nguồn gốc/mô tả cơ cấu (bed_count/org_origin/org_summary)", () => {
@@ -196,11 +196,11 @@ describe("Field giường/nguồn gốc/mô tả cơ cấu (bed_count/org_origin
 
 // Báo cáo thực tế: "Ko phải gộp lại mà là sơ đồ 2 trạng thái có nút chuyển
 // đổi 1 là bấm vào theo khối 1 là về theo tầng. Khi bấm các khối tự di
-// chuyển" — 1 panel "Sơ đồ bố trí" với 2 trạng thái (groupMode: floor/block)
+// chuyển" - 1 panel "Sơ đồ bố trí" với 2 trạng thái (groupMode: floor/block)
 // đổi qua nút Theo tầng/Theo khối, và khi đổi thì từng box tự di chuyển
 // (animation FLIP qua animateGroupModeChange + useLayoutEffect) từ vị trí cũ
 // sang vị trí mới, không phải load lại tĩnh. Dùng 1 trục màu department_type
-// (1 chú thích duy nhất) — nguồn gốc (org_origin) và giường hiện bằng chữ
+// (1 chú thích duy nhất) - nguồn gốc (org_origin) và giường hiện bằng chữ
 // trong box.
 describe("2 trạng thái tầng/khối với nút chuyển đổi + animation FLIP", () => {
   const client = read("src/components/admin-org-chart-client.tsx");
@@ -227,7 +227,7 @@ describe("2 trạng thái tầng/khối với nút chuyển đổi + animation F
     expect(client).toContain('boxRefs.current.forEach((el, id) => rects.set(id, el.getBoundingClientRect()));');
   });
 
-  it("sau khi React render lại (groupMode đổi), useLayoutEffect tính delta vị trí VÀ kích thước cũ/mới rồi phát animation FLIP (translate+scale ngược, reflow, rồi transition về transform:none) — chạy đủ lâu (480ms) để nhìn thấy rõ ô di chuyển lên/xuống, không chỉ snap tức thời", () => {
+  it("sau khi React render lại (groupMode đổi), useLayoutEffect tính delta vị trí VÀ kích thước cũ/mới rồi phát animation FLIP (translate+scale ngược, reflow, rồi transition về transform:none) - chạy đủ lâu (480ms) để nhìn thấy rõ ô di chuyển lên/xuống, không chỉ snap tức thời", () => {
     expect(client).toContain("useLayoutEffect(() => {");
     expect(client).toContain("}, [groupMode, detailMode]);");
     expect(client).toContain("const sx = next.width ? prev.width / next.width : 1;");
@@ -243,7 +243,7 @@ describe("2 trạng thái tầng/khối với nút chuyển đổi + animation F
     expect(client).toContain("else boxRefs.current.delete(d.id);");
   });
 
-  it("chỉ dùng 1 trục màu department_type (FLOOR_BOX_TONE_CLASS) cho box ở CẢ 2 cách nhóm — không còn ORIGIN_BOX_TONE_CLASS/bộ màu riêng cho org_origin", () => {
+  it("chỉ dùng 1 trục màu department_type (FLOOR_BOX_TONE_CLASS) cho box ở CẢ 2 cách nhóm - không còn ORIGIN_BOX_TONE_CLASS/bộ màu riêng cho org_origin", () => {
     expect(client).not.toContain("ORIGIN_BOX_TONE_CLASS");
     expect(client).not.toContain("org-hier-box-established");
     expect(client).not.toContain("org-hier-box-new");
@@ -251,7 +251,7 @@ describe("2 trạng thái tầng/khối với nút chuyển đổi + animation F
     expect(client).toContain('FLOOR_BOX_TONE_CLASS[d.department_type || ""] || "org-floor-box-support"');
   });
 
-  it("giường + nguồn gốc hiện bằng chữ trong box (không phải màu viền) — 0 giường ghi rõ 'Không giường', org_origin tra qua ORG_ORIGIN_LABEL", () => {
+  it("giường + nguồn gốc hiện bằng chữ trong box (không phải màu viền) - 0 giường ghi rõ 'Không giường', org_origin tra qua ORG_ORIGIN_LABEL", () => {
     expect(client).toContain('d.bed_count != null ? (d.bed_count === 0 ? "Không giường" : `${d.bed_count} giường`) : null');
     expect(client).toContain("d.org_origin ? ORG_ORIGIN_LABEL[d.org_origin] : null");
   });
@@ -278,11 +278,11 @@ describe("2 trạng thái tầng/khối với nút chuyển đổi + animation F
 });
 
 // Báo cáo thực tế: "Có nên có chế độ thu gọn mở rộng ko. Gọn là chỉ thấy
-// tên đơn vị. Mở rộng thì xem cả chi tiết" — "Làm luôn đi" — thêm toggle
+// tên đơn vị. Mở rộng thì xem cả chi tiết" - "Làm luôn đi" - thêm toggle
 // Gọn/Mở rộng (detailMode) độc lập với Theo tầng/Theo khối (groupMode),
 // tái dùng cơ chế FLIP animation chung (animateLayoutChange) cho cả 2
 // toggle vì cả 2 đều làm kích thước/vị trí ô đổi.
-describe("Toggle Gọn/Mở rộng (detailMode) — ẩn/hiện chi tiết trong ô, dùng chung animation FLIP", () => {
+describe("Toggle Gọn/Mở rộng (detailMode) - ẩn/hiện chi tiết trong ô, dùng chung animation FLIP", () => {
   const client = read("src/components/admin-org-chart-client.tsx");
 
   it("state detailMode mặc định 'full' (giữ nguyên hành vi cũ), có toggle Gọn/Mở rộng gọi animateDetailModeChange", () => {
@@ -298,14 +298,14 @@ describe("Toggle Gọn/Mở rộng (detailMode) — ẩn/hiện chi tiết trong
     expect(client).toContain("}, [groupMode, detailMode]);");
   });
 
-  it("chỉ ở detailMode 'full' mới hiện các dòng chi tiết (room/area, giường/nguồn gốc, mô tả, gợi ý cha khác nhóm) — detailMode 'compact' chỉ còn tên đơn vị", () => {
+  it("chỉ ở detailMode 'full' mới hiện các dòng chi tiết (room/area, giường/nguồn gốc, mô tả, gợi ý cha khác nhóm) - detailMode 'compact' chỉ còn tên đơn vị", () => {
     expect(client).toContain('{detailMode === "full" ? (');
     expect(client).toContain("{placeDetails ? <small>{placeDetails}</small> : null}");
     expect(client).toContain("{orgDetails ? <small>{orgDetails}</small> : null}");
     expect(client).toContain("{d.org_summary ? <small>{d.org_summary}</small> : null}");
   });
 
-  it("tiền tố ↳ và thụt lề cha/con cùng nhóm (is-child-here) KHÔNG phụ thuộc detailMode — vẫn hiện ở cả chế độ Gọn", () => {
+  it("tiền tố ↳ và thụt lề cha/con cùng nhóm (is-child-here) KHÔNG phụ thuộc detailMode - vẫn hiện ở cả chế độ Gọn", () => {
     expect(client).toContain("<strong>{parentInGroup ? \"↳ \" : \"\"}{d.name}</strong>");
   });
 });

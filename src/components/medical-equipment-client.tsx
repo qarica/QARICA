@@ -14,15 +14,15 @@ const STATUS_LABEL: Record<EquipmentStatus, string> = { IN_USE: "Đang sử dụ
 const STATUS_BADGE_TONE: Record<EquipmentStatus, string> = { IN_USE: "success", MAINTENANCE: "warning", INACTIVE: "muted" };
 
 // Phân loại mức độ rủi ro TTBYT theo Điều 4 Nghị định 98/2021/NĐ-CP (còn
-// hiệu lực sau khi đối chiếu NĐ 07/2023/NĐ-CP và NĐ 04/2025/NĐ-CP — cả hai
+// hiệu lực sau khi đối chiếu NĐ 07/2023/NĐ-CP và NĐ 04/2025/NĐ-CP - cả hai
 // không sửa Điều 4/5). Kết quả phân loại do người có chuyên môn QLCL tự xác
 // định cho từng thiết bị, không phải trường hệ thống tự suy ra.
 export type RiskClassification = "A" | "B" | "C" | "D";
 export const RISK_CLASSIFICATION_LABEL: Record<RiskClassification, string> = {
-  A: "Loại A — rủi ro thấp",
-  B: "Loại B — rủi ro trung bình thấp",
-  C: "Loại C — rủi ro trung bình cao",
-  D: "Loại D — rủi ro cao",
+  A: "Loại A - rủi ro thấp",
+  B: "Loại B - rủi ro trung bình thấp",
+  C: "Loại C - rủi ro trung bình cao",
+  D: "Loại D - rủi ro cao",
 };
 
 type Equipment = {
@@ -41,7 +41,7 @@ type Equipment = {
   valid_from: string | null;
   department_id: string | null;
   // Nhãn khoa/phòng tự do nhập từ đợt số hóa dữ liệu đầu tiên (trước khi có
-  // department_id) — chỉ còn là dữ liệu gốc hiển thị dự phòng cho các dòng
+  // department_id) - chỉ còn là dữ liệu gốc hiển thị dự phòng cho các dòng
   // chưa ai xác nhận lại bằng dropdown; không còn ghi mới qua UI.
   department_label: string | null;
   notes: string | null;
@@ -94,7 +94,7 @@ export function MedicalEquipmentClient({ initialEquipment, departments, canManag
   const [search, setSearch] = useState("");
   const [showInactive, setShowInactive] = useState(false);
   // Phản hồi thực tế: department_label nhập tự do đợt số hóa đầu không khớp
-  // tên khoa/phòng đã cấu hình — bộ lọc này giúp tìm nhanh các dòng còn
+  // tên khoa/phòng đã cấu hình - bộ lọc này giúp tìm nhanh các dòng còn
   // chưa ai chọn lại bằng dropdown (department_id null) để xác nhận.
   const [onlyUnmapped, setOnlyUnmapped] = useState(false);
   const [form, setForm] = useState<Form | null>(null);
@@ -120,7 +120,7 @@ export function MedicalEquipmentClient({ initialEquipment, departments, canManag
   const pagedRows = rows.slice((safePage - 1) * EQUIPMENT_PAGE_SIZE, safePage * EQUIPMENT_PAGE_SIZE);
 
   // Dashboard tổng quan: luôn tính trên TOÀN BỘ sổ (initialEquipment), không
-  // phụ thuộc bộ lọc/tìm kiếm của bảng bên dưới — tham khảo mẫu "Quản trị hệ
+  // phụ thuộc bộ lọc/tìm kiếm của bảng bên dưới - tham khảo mẫu "Quản trị hệ
   // thống mạng" người dùng gửi (KPI + donut trạng thái + top khoa/phòng theo
   // số lượng tài sản).
   const dashboard = useMemo(() => {
@@ -282,23 +282,23 @@ export function MedicalEquipmentClient({ initialEquipment, departments, canManag
               {pagedRows.map((e) => (
                 <tr key={e.id}>
                   <td data-label="Tên thiết bị"><strong>{e.equipment_name}</strong></td>
-                  <td data-label="Ký hiệu">{e.model_code || "—"}</td>
-                  <td data-label="Hãng SX">{[e.manufacturer, e.origin_country].filter(Boolean).join(" · ") || "—"}</td>
-                  <td data-label="Năm SX / SD">{[e.year_manufactured, e.year_in_use].filter(Boolean).join(" / ") || "—"}</td>
-                  <td data-label="Mã máy">{e.machine_code || "—"}</td>
+                  <td data-label="Ký hiệu">{e.model_code || "-"}</td>
+                  <td data-label="Hãng SX">{[e.manufacturer, e.origin_country].filter(Boolean).join(" · ") || "-"}</td>
+                  <td data-label="Năm SX / SD">{[e.year_manufactured, e.year_in_use].filter(Boolean).join(" / ") || "-"}</td>
+                  <td data-label="Mã máy">{e.machine_code || "-"}</td>
                   <td data-label="Khoa sử dụng">
                     {e.department_id ? (
-                      departments.find((d) => d.id === e.department_id)?.name || "—"
+                      departments.find((d) => d.id === e.department_id)?.name || "-"
                     ) : e.department_label ? (
                       <span title="Nhãn gốc nhập từ đợt số hóa đầu tiên, chưa chọn lại theo danh mục khoa/phòng đã cấu hình">
                         {e.department_label} <span className="status-badge warning">chưa xác nhận</span>
                       </span>
                     ) : (
-                      "—"
+                      "-"
                     )}
                   </td>
                   <td data-label="Trạng thái"><span className={`status-badge ${STATUS_BADGE_TONE[e.status]}`}>{STATUS_LABEL[e.status]}</span></td>
-                  <td data-label="Phân loại">{e.risk_classification ? <span className="code-pill" title={RISK_CLASSIFICATION_LABEL[e.risk_classification]}>{e.risk_classification}</span> : "—"}</td>
+                  <td data-label="Phân loại">{e.risk_classification ? <span className="code-pill" title={RISK_CLASSIFICATION_LABEL[e.risk_classification]}>{e.risk_classification}</span> : "-"}</td>
                   <td data-label="QR / Lịch sử">
                     <Link className="button tertiary small" href={`/medical-equipment/${e.id}`}>
                       <Icon name="qr-code" size={15} /> Chi tiết
@@ -351,14 +351,14 @@ export function MedicalEquipmentClient({ initialEquipment, departments, canManag
                   <label>
                     Khoa sử dụng
                     <select value={form.department_id} onChange={(e) => setForm({ ...form, department_id: e.target.value })}>
-                      <option value="">— Chưa chọn —</option>
+                      <option value="">- Chưa chọn -</option>
                       {departments.map((d) => (
                         <option key={d.id} value={d.id}>
                           {d.name}
                         </option>
                       ))}
                     </select>
-                    {form.legacyDepartmentLabel ? <small>Nhãn gốc từ đợt số hóa đầu tiên: &ldquo;{form.legacyDepartmentLabel}&rdquo; — chọn khoa/phòng đúng ở trên để xác nhận.</small> : null}
+                    {form.legacyDepartmentLabel ? <small>Nhãn gốc từ đợt số hóa đầu tiên: &ldquo;{form.legacyDepartmentLabel}&rdquo; - chọn khoa/phòng đúng ở trên để xác nhận.</small> : null}
                   </label>
                   <label>Hợp đồng từ<VnDateInput value={form.contract_from} onChange={(e) => setForm({ ...form, contract_from: e.target.value })} /></label>
                   <label>Hợp đồng đến<VnDateInput value={form.contract_to} onChange={(e) => setForm({ ...form, contract_to: e.target.value })} /></label>
@@ -367,12 +367,12 @@ export function MedicalEquipmentClient({ initialEquipment, departments, canManag
                   <label>
                     Phân loại TTBYT
                     <select value={form.risk_classification} onChange={(e) => setForm({ ...form, risk_classification: e.target.value as Form["risk_classification"] })}>
-                      <option value="">— Chưa xác định —</option>
+                      <option value="">- Chưa xác định -</option>
                       {(Object.keys(RISK_CLASSIFICATION_LABEL) as RiskClassification[]).map((k) => (
                         <option key={k} value={k}>{RISK_CLASSIFICATION_LABEL[k]}</option>
                       ))}
                     </select>
-                    <small>Theo Điều 4 Nghị định 98/2021/NĐ-CP — do người có chuyên môn QLCL tự xác định cho từng thiết bị.</small>
+                    <small>Theo Điều 4 Nghị định 98/2021/NĐ-CP - do người có chuyên môn QLCL tự xác định cho từng thiết bị.</small>
                   </label>
                   {form.id ? (
                     <label>
@@ -382,7 +382,7 @@ export function MedicalEquipmentClient({ initialEquipment, departments, canManag
                         <option value="MAINTENANCE">Bảo trì/Sửa chữa</option>
                         <option value="INACTIVE">Ngưng sử dụng</option>
                       </select>
-                      <small>Bảo trì/Sửa chữa và Ngưng sử dụng cũng ghi được qua tab &quot;Chi tiết&quot; — Lịch sử bàn giao/bảo trì, kèm mốc thời gian.</small>
+                      <small>Bảo trì/Sửa chữa và Ngưng sử dụng cũng ghi được qua tab &quot;Chi tiết&quot; - Lịch sử bàn giao/bảo trì, kèm mốc thời gian.</small>
                     </label>
                   ) : null}
                   <label className="span-2">Ghi chú<textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></label>

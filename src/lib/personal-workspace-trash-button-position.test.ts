@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// Real report: "rà soát vị trí Thùng rác" — the trash toggle used to be the
+// Real report: "rà soát vị trí Thùng rác" - the trash toggle used to be the
 // FIRST button in .pw-tabs, ahead of both real content tabs ("Việc cần
 // làm"/"Ghi chú / quy trình"), reading as if it were a third tab rather
 // than a secondary utility action. Moved to the end of the row and pushed

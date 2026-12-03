@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 const read = (p: string) => readFileSync(p, "utf8");
 
 // Real finding from a full-app review: saving a department's "Nhân sự & vai
-// trò" (Trưởng/Phụ trách + Mạng lưới QLCL) ran 2 separate DB calls — disable
-// old active roles, then insert new ones — with no shared transaction. If the
+// trò" (Trưởng/Phụ trách + Mạng lưới QLCL) ran 2 separate DB calls - disable
+// old active roles, then insert new ones - with no shared transaction. If the
 // insert failed partway (network blip, constraint violation), the department
 // ended up with zero Trưởng/Mạng lưới QLCL and nothing to replace them.
 // Fixed by moving both steps into one atomic RPC (qlcl_set_department_roles_v1),

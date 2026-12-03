@@ -30,7 +30,7 @@ const STATUS_LABEL: Record<string, string> = { OPEN: "Đang mở", DONE: "Hoàn 
 const STATUS_TONE: Record<string, string> = { OPEN: "info", DONE: "success", CANCELLED: "muted" };
 
 function formatDate(value: string | null) {
-  if (!value) return "—";
+  if (!value) return "-";
   const [y, m, d] = value.slice(0, 10).split("-");
   return `${d}/${m}/${y}`;
 }
@@ -38,7 +38,7 @@ function formatDate(value: string | null) {
 export function WorkPlansClient({ initialPlans, staffRoster, canManage }: { initialPlans: Plan[]; staffRoster: Staff[]; canManage: boolean }) {
   const [plans, setPlans] = useState(initialPlans);
   const [error, setError] = useState("");
-  const staffName = (id: string) => staffRoster.find((s) => s.id === id)?.name || "—";
+  const staffName = (id: string) => staffRoster.find((s) => s.id === id)?.name || "-";
 
   // Tạo kế hoạch (SMART: Specific=title, Measurable=smartMeasurable, Time-bound=targetDate)
   const [formOpen, setFormOpen] = useState(false);
@@ -94,7 +94,7 @@ export function WorkPlansClient({ initialPlans, staffRoster, canManage }: { init
     setPlans((v) => v.map((p) => (p.id === plan.id ? { ...p, status: body.plan.status } : p)));
   }
 
-  // Đầu việc mới (5W1H + Eisenhower + người phụ trách) — form mở theo từng kế hoạch
+  // Đầu việc mới (5W1H + Eisenhower + người phụ trách) - form mở theo từng kế hoạch
   const [itemFormPlanId, setItemFormPlanId] = useState<string | null>(null);
   const [itemTitle, setItemTitle] = useState("");
   const [itemWhy, setItemWhy] = useState("");
@@ -191,7 +191,7 @@ export function WorkPlansClient({ initialPlans, staffRoster, canManage }: { init
   }
 
   // Ma trận Eisenhower: tổng hợp mọi đầu việc đang mở (OPEN) của mọi kế
-  // hoạch — quadrant ở đây là lựa chọn trực tiếp lúc tạo (không tính như
+  // hoạch - quadrant ở đây là lựa chọn trực tiếp lúc tạo (không tính như
   // personal_reminders), xem src/lib/eisenhower.ts.
   const openItems = plans.flatMap((p) => p.items.filter((i) => i.status === "OPEN").map((i) => ({ ...i, planTitle: p.title })));
 
@@ -233,7 +233,7 @@ export function WorkPlansClient({ initialPlans, staffRoster, canManage }: { init
           <div className="panel-title">
             <div>
               <h2>Ma trận Eisenhower</h2>
-              <p>Toàn bộ đầu việc đang mở, mọi kế hoạch — xếp theo quan trọng × khẩn cấp.</p>
+              <p>Toàn bộ đầu việc đang mở, mọi kế hoạch - xếp theo quan trọng × khẩn cấp.</p>
             </div>
           </div>
           <div className="wp-matrix">
@@ -317,7 +317,7 @@ export function WorkPlansClient({ initialPlans, staffRoster, canManage }: { init
                       {canManage && transferItemId === item.id ? (
                         <div className="wp-transfer-row">
                           <select className="input" value={transferPerson} onChange={(e) => setTransferPerson(e.target.value)}>
-                            <option value="">— Chọn người phụ trách mới —</option>
+                            <option value="">- Chọn người phụ trách mới -</option>
                             {staffRoster.filter((s) => s.id !== item.assignee_user_id).map((s) => (
                               <option key={s.id} value={s.id}>
                                 {s.name}
@@ -376,7 +376,7 @@ export function WorkPlansClient({ initialPlans, staffRoster, canManage }: { init
                         </label>
                       </div>
                       <label>
-                        <span>Eisenhower — mức ưu tiên xử lý</span>
+                        <span>Eisenhower - mức ưu tiên xử lý</span>
                         <select className="input" value={itemQuadrant} onChange={(e) => setItemQuadrant(e.target.value as EisenhowerQuadrant)}>
                           {EISENHOWER_QUADRANTS.map((q) => (
                             <option key={q} value={q}>
@@ -389,7 +389,7 @@ export function WorkPlansClient({ initialPlans, staffRoster, canManage }: { init
                       <label>
                         Người phụ trách *
                         <select className="input" value={itemAssignee} onChange={(e) => setItemAssignee(e.target.value)}>
-                          <option value="">— Chọn người phụ trách —</option>
+                          <option value="">- Chọn người phụ trách -</option>
                           {staffRoster.map((s) => (
                             <option key={s.id} value={s.id}>
                               {s.name}

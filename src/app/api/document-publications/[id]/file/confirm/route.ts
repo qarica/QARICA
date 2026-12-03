@@ -15,7 +15,7 @@ export const runtime = "nodejs";
 
 // Bước 3 của đính kèm "tải thẳng lên storage" (xem ../upload-url): trình duyệt
 // đã tải file lên đường dẫn do server cấp; route này KIỂM LẠI trên chính object
-// trong storage (không tin số liệu client khai) rồi mới gắn vào văn bản — cùng
+// trong storage (không tin số liệu client khai) rồi mới gắn vào văn bản - cùng
 // phần ghi DB + audit_logs với đính kèm qua server (finalizeDocumentFileAttach).
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiPermission("document_publication.manage");
@@ -44,7 +44,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: "Đường dẫn file không hợp lệ." }, { status: 400 });
   }
   // Gọi lại xác nhận cho đúng file đang gắn (bấm đúp/gửi lại): không làm gì, và
-  // đặc biệt KHÔNG xoá "file cũ" — vì file cũ chính là file này.
+  // đặc biệt KHÔNG xoá "file cũ" - vì file cũ chính là file này.
   if (doc.file_path === path) return NextResponse.json({ ok: true, file_name: originalFileName });
 
   const { data: info, error: infoError } = await admin.storage.from(DOCUMENT_FILE_BUCKET).info(path);

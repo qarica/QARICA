@@ -97,7 +97,7 @@ const DECISION_STATUS_TONE: Record<DecisionStatus, string> = {
   DA_KY: "success",
   LUU_HO_SO: "muted",
 };
-// "Đã ký" không chọn tay được trong dropdown — chỉ đạt qua nút "Xác minh đã
+// "Đã ký" không chọn tay được trong dropdown - chỉ đạt qua nút "Xác minh đã
 // ký" (cần file đính kèm thật + người xác minh khác người vừa sửa), đúng
 // nguyên tắc go-live gate đã áp dụng cho emr_rollout_items.
 const SELECTABLE_DECISION_STATUSES: DecisionStatus[] = ["CHUA_SOAN", "DA_SOAN", "LUU_HO_SO"];
@@ -152,7 +152,7 @@ export function PractitionerCredentialsClient({ departments, initialCredentials,
   const [decisionFor, setDecisionFor] = useState<Credential | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const departmentName = (id: string | null) => (id ? departments.find((d) => d.id === id)?.name : null) || "—";
+  const departmentName = (id: string | null) => (id ? departments.find((d) => d.id === id)?.name : null) || "-";
 
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -337,7 +337,7 @@ export function PractitionerCredentialsClient({ departments, initialCredentials,
           ) : null}
         </div>
         {/* Bảng hiện đầy đủ cột trực tiếp như sheet INPUT của file Excel gốc
-            (không ẩn vào modal Sửa) — cuộn ngang khi màn hình hẹp, theo đúng
+            (không ẩn vào modal Sửa) - cuộn ngang khi màn hình hẹp, theo đúng
             quy ước .table-wrap đã dùng cho mọi bảng nhiều cột khác trong repo. */}
         <div className="table-wrap">
           <table>
@@ -378,29 +378,29 @@ export function PractitionerCredentialsClient({ departments, initialCredentials,
                 return (
                   <tr key={c.id}>
                     <td data-label="Họ và tên"><strong>{c.full_name}</strong>{c.date_of_birth ? <span className="subline">{c.date_of_birth.split("-").reverse().join("/")}</span> : null}</td>
-                    <td data-label="Giới tính">{c.gender || "—"}</td>
-                    <td data-label="CCCD">{c.national_id || "—"}</td>
-                    <td data-label="SĐT / Email">{c.phone || "—"}{c.email ? <span className="subline">{c.email}</span> : null}</td>
+                    <td data-label="Giới tính">{c.gender || "-"}</td>
+                    <td data-label="CCCD">{c.national_id || "-"}</td>
+                    <td data-label="SĐT / Email">{c.phone || "-"}{c.email ? <span className="subline">{c.email}</span> : null}</td>
                     <td data-label="Khoa">{departmentName(c.department_id)}</td>
-                    <td data-label="Loại hồ sơ / Số">{c.license_number ? <>{c.license_type ? LICENSE_TYPE_LABEL[c.license_type] : ""}<span className="subline">{c.license_number}</span></> : "—"}</td>
-                    <td data-label="Ngày cấp / Nơi cấp">{c.license_issued_at ? c.license_issued_at.split("-").reverse().join("/") : "—"}{c.license_issued_by ? <span className="subline">{c.license_issued_by}</span> : null}</td>
-                    <td data-label="Chức danh">{c.display_title || c.professional_title || "—"}</td>
-                    <td data-label="Phạm vi hành nghề">{c.scope_of_practice || "—"}</td>
-                    <td data-label="Phạm vi bổ sung/điều chỉnh">{latestScopeAdjustment ? <>{latestScopeAdjustment.title}{latestScopeAdjustment.document_no ? <span className="subline">{latestScopeAdjustment.document_no}{latestScopeAdjustment.issued_at ? ` · ${latestScopeAdjustment.issued_at.split("-").reverse().join("/")}` : ""}</span> : null}</> : "—"}</td>
-                    <td data-label="Văn bằng chuyên môn">{degree ? <>{degree.title}{degree.issued_by ? <span className="subline">{degree.issued_by}</span> : null}</> : "—"}</td>
-                    <td data-label="Văn bằng chuyên khoa">{specialistDegree ? <>{specialistDegree.title}{specialistDegree.specialization ? <span className="subline">{specialistDegree.specialization}</span> : null}</> : "—"}</td>
-                    <td data-label="Chứng chỉ">{certificates.length ? certificates.map((cert) => <div key={cert.id}>{cert.title}{cert.document_no ? <span className="subline">{cert.document_no}</span> : null}</div>) : "—"}</td>
-                    <td data-label="Kỹ thuật đề xuất">{c.proposed_technique || "—"}</td>
-                    <td data-label="Ngày ĐK HN">{c.registration_date ? c.registration_date.split("-").reverse().join("/") : "—"}</td>
+                    <td data-label="Loại hồ sơ / Số">{c.license_number ? <>{c.license_type ? LICENSE_TYPE_LABEL[c.license_type] : ""}<span className="subline">{c.license_number}</span></> : "-"}</td>
+                    <td data-label="Ngày cấp / Nơi cấp">{c.license_issued_at ? c.license_issued_at.split("-").reverse().join("/") : "-"}{c.license_issued_by ? <span className="subline">{c.license_issued_by}</span> : null}</td>
+                    <td data-label="Chức danh">{c.display_title || c.professional_title || "-"}</td>
+                    <td data-label="Phạm vi hành nghề">{c.scope_of_practice || "-"}</td>
+                    <td data-label="Phạm vi bổ sung/điều chỉnh">{latestScopeAdjustment ? <>{latestScopeAdjustment.title}{latestScopeAdjustment.document_no ? <span className="subline">{latestScopeAdjustment.document_no}{latestScopeAdjustment.issued_at ? ` · ${latestScopeAdjustment.issued_at.split("-").reverse().join("/")}` : ""}</span> : null}</> : "-"}</td>
+                    <td data-label="Văn bằng chuyên môn">{degree ? <>{degree.title}{degree.issued_by ? <span className="subline">{degree.issued_by}</span> : null}</> : "-"}</td>
+                    <td data-label="Văn bằng chuyên khoa">{specialistDegree ? <>{specialistDegree.title}{specialistDegree.specialization ? <span className="subline">{specialistDegree.specialization}</span> : null}</> : "-"}</td>
+                    <td data-label="Chứng chỉ">{certificates.length ? certificates.map((cert) => <div key={cert.id}>{cert.title}{cert.document_no ? <span className="subline">{cert.document_no}</span> : null}</div>) : "-"}</td>
+                    <td data-label="Kỹ thuật đề xuất">{c.proposed_technique || "-"}</td>
+                    <td data-label="Ngày ĐK HN">{c.registration_date ? c.registration_date.split("-").reverse().join("/") : "-"}</td>
                     <td data-label="Quyết định phân công">
                       <span className={`status-badge ${DECISION_STATUS_TONE[c.decision_status]}`}>{DECISION_STATUS_LABEL[c.decision_status]}</span>
                       {c.decision_no ? <span className="subline">{c.decision_no}{c.decision_signed_at ? ` · ${c.decision_signed_at.split("-").reverse().join("/")}` : ""}</span> : null}
                       {c.decision_signed_by ? <span className="subline">{c.decision_signed_by}</span> : null}
                       {c.decision_status === "DA_KY" && c.decision_verified_at ? <span className="subline">✓ Đã xác minh {c.decision_verified_at.slice(0, 10).split("-").reverse().join("/")}</span> : null}
                     </td>
-                    <td data-label="Tình trạng hành nghề">{c.practice_status_note || "—"}</td>
-                    <td data-label="Hạn GPHN/CME">{c.license_expiry_date ? <span className={`status-badge ${expiryTone(c.license_expiry_date)}`}>{c.license_expiry_date.split("-").reverse().join("/")}</span> : "—"}</td>
-                    <td data-label="Ghi chú">{c.notes || "—"}</td>
+                    <td data-label="Tình trạng hành nghề">{c.practice_status_note || "-"}</td>
+                    <td data-label="Hạn GPHN/CME">{c.license_expiry_date ? <span className={`status-badge ${expiryTone(c.license_expiry_date)}`}>{c.license_expiry_date.split("-").reverse().join("/")}</span> : "-"}</td>
+                    <td data-label="Ghi chú">{c.notes || "-"}</td>
                     <td data-label="Thao tác">
                       <button className="button tertiary small" onClick={() => { setDecisionFor(c); setCopied(false); }}>
                         <Icon name="file-text" size={15} /> Soạn QĐ
@@ -446,7 +446,7 @@ export function PractitionerCredentialsClient({ departments, initialCredentials,
                   <label>
                     Khoa/Bộ phận
                     <select value={form.department_id} onChange={(e) => setForm({ ...form, department_id: e.target.value })}>
-                      <option value="">— Chưa chọn —</option>
+                      <option value="">- Chưa chọn -</option>
                       {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                     </select>
                   </label>
@@ -456,7 +456,7 @@ export function PractitionerCredentialsClient({ departments, initialCredentials,
                   <label>
                     Loại hồ sơ
                     <select value={form.license_type} onChange={(e) => setForm({ ...form, license_type: e.target.value as Form["license_type"] })}>
-                      <option value="">— Chưa chọn —</option>
+                      <option value="">- Chưa chọn -</option>
                       {(Object.keys(LICENSE_TYPE_LABEL) as LicenseType[]).map((k) => <option key={k} value={k}>{LICENSE_TYPE_LABEL[k]}</option>)}
                     </select>
                   </label>
@@ -530,9 +530,9 @@ export function PractitionerCredentialsClient({ departments, initialCredentials,
                               <tr key={d.id}>
                                 <td>{DOCUMENT_TYPE_LABEL[d.document_type]}</td>
                                 <td>{d.title}{d.specialization ? <span className="subline">{d.specialization}</span> : null}</td>
-                                <td>{d.document_no || "—"}</td>
-                                <td>{d.issued_at ? d.issued_at.split("-").reverse().join("/") : "—"}</td>
-                                <td>{d.issued_by || "—"}</td>
+                                <td>{d.document_no || "-"}</td>
+                                <td>{d.issued_at ? d.issued_at.split("-").reverse().join("/") : "-"}</td>
+                                <td>{d.issued_by || "-"}</td>
                                 <td><button type="button" className="button tertiary small" disabled={docBusy} onClick={() => removeDocument(d.id)}><Icon name="x" size={14} /></button></td>
                               </tr>
                             ))}
@@ -578,8 +578,8 @@ export function PractitionerCredentialsClient({ departments, initialCredentials,
           <div className="modal-card xl">
             <div className="modal-head">
               <div>
-                <div className="eyebrow">BẢN NHÁP — CẦN RÀ SOÁT TRƯỚC KHI TRÌNH KÝ</div>
-                <h2>Quyết định phân công — {decisionFor.full_name}</h2>
+                <div className="eyebrow">BẢN NHÁP - CẦN RÀ SOÁT TRƯỚC KHI TRÌNH KÝ</div>
+                <h2>Quyết định phân công - {decisionFor.full_name}</h2>
               </div>
               <button type="button" className="icon-button" onClick={() => setDecisionFor(null)}><Icon name="x" /></button>
             </div>

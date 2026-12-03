@@ -6,15 +6,15 @@ import { describe, expect, it } from "vitest";
 // background while on /tasks, while the other topbar icons (calendar,
 // notebook, bell) stayed plain white. First attempt neutralized
 // .header-icon.active/:focus/:focus-visible in final-visual-lock.css, but
-// that changed nothing — because no CSS rule anywhere in the repo ever
+// that changed nothing - because no CSS rule anywhere in the repo ever
 // styled .header-icon.active with a tint in the first place, so resetting
 // it was a no-op. The actual fix: stop attaching the "active" class to
 // these 4 topbar icons at all (app-shell.tsx), whatever the real source of
-// the tint turns out to be — it can no longer match these elements.
+// the tint turns out to be - it can no longer match these elements.
 describe("Topbar header-icon launchers never carry an 'active' class", () => {
   const shell = readFileSync("src/components/app-shell.tsx", "utf8");
 
-  it("calendar-launcher, my-work-launcher and admin-launcher use a plain static className, not pathname.startsWith(...) ? \"active\" : \"\" (notebook-launcher removed entirely, 2026-11-13 — see navigation-v2.test.ts)", () => {
+  it("calendar-launcher, my-work-launcher and admin-launcher use a plain static className, not pathname.startsWith(...) ? \"active\" : \"\" (notebook-launcher removed entirely, 2026-11-13 - see navigation-v2.test.ts)", () => {
     expect(shell).toContain('className="icon-button header-icon calendar-launcher"');
     expect(shell).toContain('className="icon-button header-icon my-work-launcher"');
     expect(shell).not.toContain("notebook-launcher");

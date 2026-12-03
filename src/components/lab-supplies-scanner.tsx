@@ -68,7 +68,7 @@ function CameraScanner({ onCode }: { onCode: (code: string) => void }) {
               const hits = await detector.detect(video);
               if (hits.length) return found(hits[0].rawValue);
             } catch {
-              /* khung hình chưa sẵn sàng — thử lại */
+              /* khung hình chưa sẵn sàng - thử lại */
             }
             raf = requestAnimationFrame(tick);
           };
@@ -108,7 +108,7 @@ function CameraScanner({ onCode }: { onCode: (code: string) => void }) {
   );
 }
 
-// continuous: ở màn Nhập/Xuất, quét xong KHÔNG đóng — camera tự quét tiếp để thêm dòng liên tục; `feedback` hiện kết quả lần quét trước.
+// continuous: ở màn Nhập/Xuất, quét xong KHÔNG đóng - camera tự quét tiếp để thêm dòng liên tục; `feedback` hiện kết quả lần quét trước.
 export function LabScanDialog({ onCode, onClose, notFound, onCreateItem, continuous = false, feedback = null }: { onCode: (code: string) => void; onClose: () => void; notFound: string | null; onCreateItem?: (code: string) => void; continuous?: boolean; feedback?: string | null }) {
   const [manual, setManual] = useState("");
   const [camera, setCamera] = useState(true);

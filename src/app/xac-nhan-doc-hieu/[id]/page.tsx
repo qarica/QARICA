@@ -102,7 +102,7 @@ export default function PublicDocumentAckPage({ params }: { params: Promise<{ id
             <label>
               <span>Khoa/phòng *</span>
               <select value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} required>
-                <option value="">— Chọn khoa/phòng —</option>
+                <option value="">- Chọn khoa/phòng -</option>
                 {state.departments.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.name}

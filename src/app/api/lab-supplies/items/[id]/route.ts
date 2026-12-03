@@ -5,7 +5,7 @@ import { ITEM_SELECT, clean, labSuppliesContext, parseBarcode, writeAudit } from
 const CATEGORY_SET = new Set<string>(CATEGORIES);
 const has = (body: Record<string, unknown>, key: string) => Object.prototype.hasOwnProperty.call(body, key);
 
-// Mã vật tư (code) là định danh, không sửa sau khi tạo — nên không có trong PATCH.
+// Mã vật tư (code) là định danh, không sửa sau khi tạo - nên không có trong PATCH.
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const ctx = await labSuppliesContext("lab_supplies.manage");
   if (!ctx.ok) return ctx.response;

@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
-// TqmGauge: gauge hình cung 270° mới cho tqm-charts.tsx — chưa có component
+// TqmGauge: gauge hình cung 270° mới cho tqm-charts.tsx - chưa có component
 // nào trong repo vẽ gauge dạng cung (TqmDonut là donut tròn đủ 360°, không
 // phải cung % kiểu đồng hồ tốc độ). Test cấu trúc theo đúng quy ước chung
-// của repo (đối chiếu nguyên văn vào source, không import/render component —
+// của repo (đối chiếu nguyên văn vào source, không import/render component -
 // xem comment đầu navigation-v2.test.ts: Vitest ở đây không resolve alias
 // "@/", và không file test nào trong repo dùng @testing-library/render).
 describe("TqmGauge (src/components/tqm-charts.tsx): gauge hình cung 270°, không phải donut tròn", () => {
@@ -16,7 +16,7 @@ describe("TqmGauge (src/components/tqm-charts.tsx): gauge hình cung 270°, khô
     expect(source).toContain("export function TqmGauge({ value, max = 100, label, tone = \"brand\", target }: {");
   });
 
-  it("clamp pct về [0,1] trước khi dùng — không để value>max hay max<=0 vẽ tràn/âm", () => {
+  it("clamp pct về [0,1] trước khi dùng - không để value>max hay max<=0 vẽ tràn/âm", () => {
     expect(source).toContain("const pct = max > 0 ? Math.max(0, Math.min(1, value / max)) : 0;");
     // Tự tính lại công thức clamp y hệt component (không import, theo đúng
     // quy ước test của repo) để khẳng định đúng hành vi tại các mốc quan
@@ -59,7 +59,7 @@ describe("TqmGauge (src/components/tqm-charts.tsx): gauge hình cung 270°, khô
   // Vỡ thật trên production (ảnh chụp điện thoại thật): nhãn dài (vd "Hợp lệ
   // toàn kho") không bị giới hạn chiều rộng, flex item .tqm-gauge tự co giãn
   // theo max-content của text bên trong (min-width:auto mặc định của flex
-  // item) — đẩy cả khối gauge rộng hơn 100px của svg, tràn ra ngoài card
+  // item) - đẩy cả khối gauge rộng hơn 100px của svg, tràn ra ngoài card
   // trong hàng ngang .kpi-tile-main trên màn hẹp. Khoá cứng width/max-width
   // 100px (khớp svg) + flex:0 0 100px để không co giãn theo nội dung chữ.
   it("khoá cứng chiều rộng .tqm-gauge = chiều rộng svg (100px), nhãn tự xuống dòng bên trong thay vì đẩy cả khối tràn ra ngoài card khi tên dài", () => {

@@ -20,11 +20,11 @@ const CLOSED = new Set(["CANCELLED", "ARCHIVED", "INACTIVE", "RETIRED"]);
 
 function todayHcm() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date()); }
 // Lời chào cá nhân hoá đầu Dashboard, đúng tinh thần "Chào buổi sáng, Emily"
-// trong ảnh tham khảo Oryvia — là tiêu đề CHÍNH (h1) của trang, thay cho
+// trong ảnh tham khảo Oryvia - là tiêu đề CHÍNH (h1) của trang, thay cho
 // "Trung tâm Điều hành Chất lượng" (chuyển xuống dòng phụ). 2026-11-14:
 // người dùng xác nhận đổi hướng so với quyết định cũ (từng xoá hẳn banner
-// chào hỏi trước đó vì "không thêm thông tin, chỉ trang trí thừa" —
-// xem src/lib/ui-consistency-fixes.test.ts) — lần này lời chào THAY h1,
+// chào hỏi trước đó vì "không thêm thông tin, chỉ trang trí thừa" -
+// xem src/lib/ui-consistency-fixes.test.ts) - lần này lời chào THAY h1,
 // không phải banner trang trí thêm bên cạnh h1 cũ, nên không lặp lại đúng
 // vấn đề đã bị phản ánh trước đó.
 function greetingParts(fullName?: string | null) {
@@ -61,7 +61,7 @@ function pctChange(current: number, previous: number): { text: string; tone: "up
   if (pct === 0) return { text: "Không thay đổi", tone: "flat" };
   return { text: `${pct > 0 ? "+" : ""}${pct}% so với tháng trước`, tone: pct > 0 ? "up" : "down" };
 }
-// Badge ngắn cho KpiCard (chỉ hiện %, không hiện câu đầy đủ của pctChange —
+// Badge ngắn cho KpiCard (chỉ hiện %, không hiện câu đầy đủ của pctChange -
 // giữ đúng nội dung hiển thị cũ trước khi có KpiCard, chỉ gom lại 1 hàm
 // dùng chung thay vì lặp lại ternary này 4 lần trong JSX).
 function trendBadge(current: number, previous: number): KpiTrend {
@@ -115,10 +115,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const selectedDept = isHospitalScope ? String(query.dept || "").trim() : "";
   const months = monthsBetween(from.slice(0, 7), today.slice(0, 7));
 
-  // Báo cáo thực tế: "Dashboard thiếu văn bản cần xem xét lại" — Kiểm soát
+  // Báo cáo thực tế: "Dashboard thiếu văn bản cần xem xét lại" - Kiểm soát
   // tài liệu (document_publications) đã có review_date + badge "Quá hạn rà
   // soát" ngay trong trang riêng, nhưng không hề xuất hiện ở Dashboard tổng
-  // (Cảnh báo & công việc cần chú ý) như CAPA quá hạn/chỉ số vượt ngưỡng —
+  // (Cảnh báo & công việc cần chú ý) như CAPA quá hạn/chỉ số vượt ngưỡng -
   // không liên quan work_year/records nên truy vấn độc lập, không qua
   // recordIdList.
   const [recordsRes, docPublicationsRes] = await Promise.all([
@@ -131,12 +131,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const docReviewOverdue = ((docPublicationsRes.data ?? []) as any[]).filter((d: any) => d.review_date && d.review_date < today && (!selectedDept || d.drafting_department_id === selectedDept)).length;
 
   // Tự rà lại sau phản hồi "rà chưa sát" (lỗi KPI "Việc của tôi" bỏ sót note
-  // cá nhân): kiểm tra cùng lớp lỗi ở Dashboard — risks và audits là 2 nguồn
+  // cá nhân): kiểm tra cùng lớp lỗi ở Dashboard - risks và audits là 2 nguồn
   // DUY NHẤT trong Promise.all này không lọc theo recordIdList (năm công
   // tác + khoa/phòng đã chọn), khác hẳn incidents/capas/indicators ngay bên
   // cạnh. Với audits còn nghiêm trọng hơn: dùng admin (service-role, bỏ qua
   // RLS) trong khi bảng audits đã có policy tổ chức riêng
-  // (qlcl_authenticated_select ... record_in_current_organization) — không
+  // (qlcl_authenticated_select ... record_in_current_organization) - không
   // lọc gì thêm nghĩa là KPI "Audit đang thực hiện"/"Hoạt động Audit" gộp
   // cả audit của MỌI bệnh viện khác dùng chung QARICA, không riêng bệnh
   // viện hiện tại. Đổi về supabase (client RLS đúng tổ chức) + lọc
@@ -268,7 +268,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const projectActionMap = new Map(((projectActionsRes.data ?? []) as any[]).map((x: any) => [x.record_id, x]));
   const projectActionsByProject = new Map<string, any[]>();
   for (const l of links) { const a = projectActionMap.get(l.target_record_id); if (!a) continue; const arr = projectActionsByProject.get(l.source_record_id) ?? []; arr.push(a); projectActionsByProject.set(l.source_record_id, arr); }
-  const projectRows = legacyProjects.map((p: any) => { const r: any = recordMap.get(p.record_id); const acts = (projectActionsByProject.get(p.record_id) ?? []).filter((a: any) => !["CANCELLED", "NOT_APPLICABLE"].includes(String(a.workflow_status))); const done = acts.filter((a: any) => a.workflow_status === "COMPLETED").length; const progress = acts.length ? Math.round((done / acts.length) * 100) : 0; const overdue = acts.filter((a: any) => a.workflow_status !== "COMPLETED" && a.due_date && a.due_date < today).length; return { ...p, title: r?.title || "Đề án cải tiến", record_code: r?.record_code || "—", actions: acts.length, completed: done, progress, overdue }; });
+  const projectRows = legacyProjects.map((p: any) => { const r: any = recordMap.get(p.record_id); const acts = (projectActionsByProject.get(p.record_id) ?? []).filter((a: any) => !["CANCELLED", "NOT_APPLICABLE"].includes(String(a.workflow_status))); const done = acts.filter((a: any) => a.workflow_status === "COMPLETED").length; const progress = acts.length ? Math.round((done / acts.length) * 100) : 0; const overdue = acts.filter((a: any) => a.workflow_status !== "COMPLETED" && a.due_date && a.due_date < today).length; return { ...p, title: r?.title || "Đề án cải tiến", record_code: r?.record_code || "-", actions: acts.length, completed: done, progress, overdue }; });
   const projectKpi = buildProjectActionKpi(projectRows); const projectPct = projectKpi.percentage;
   const ganttRows = projectRows.filter((x: any) => x.start_date && x.target_end_date).map((x: any) => ({ label: x.title, start: x.start_date, end: x.target_end_date, progress: x.progress, tone: (x.overdue ? "red" : x.progress >= 75 ? "green" : "blue") as any }));
 

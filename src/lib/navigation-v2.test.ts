@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 // This repo's test convention avoids importing modules that reach across the
-// "@/" path alias (Vitest here has no tsconfig-paths resolution — only
+// "@/" path alias (Vitest here has no tsconfig-paths resolution - only
 // Next's own build does), so Navigation V3 is verified the same way the rest
 // of this codebase verifies non-trivially-unit-testable app/route wiring:
 // structural assertions against the real source (see emr-security.test.ts,
@@ -41,8 +41,8 @@ function groupBlock(source: string, id: string) {
   return source.slice(start, end);
 }
 
-describe("Navigation V3 — data model (src/lib/navigation.ts)", () => {
-  it("defines exactly 12 primary groups (Việc của tôi is intentionally not a sidebar group — see the topbar test below; Kế hoạch công việc removed from the sidebar by explicit request, 2026-11-13)", () => {
+describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
+  it("defines exactly 12 primary groups (Việc của tôi is intentionally not a sidebar group - see the topbar test below; Kế hoạch công việc removed from the sidebar by explicit request, 2026-11-13)", () => {
     for (const id of GROUP_IDS) expect(navigation.match(new RegExp(`id: "${id}"`, "g"))?.length).toBe(1);
     // no additional group ids besides these twelve
     expect(navigation.match(/id: "[a-z-]+"/g)?.length).toBe(12);
@@ -54,7 +54,7 @@ describe("Navigation V3 — data model (src/lib/navigation.ts)", () => {
     expect(navigation).toContain('label: "Quản lý văn bản"');
     expect(navigation).toContain('label: "Cấu hình hệ thống"');
     // top-level labels read as normal Title Case, not ALL CAPS (explicit
-    // request, 2026-11-13) — none of the old all-caps group labels survive.
+    // request, 2026-11-13) - none of the old all-caps group labels survive.
     for (const old of ["ĐIỀU HÀNH CHẤT LƯỢNG", "QUẢN LÝ CHẤT LƯỢNG", "QUẢN LÝ HSBA", "BỆNH ÁN ĐIỆN TỬ", "QUẢN LÝ HÀNH NGHỀ", "QUẢN LÝ CÔNG VĂN", "QUẢN LÝ VĂN BẢN", "MUA SẮM & SỬA CHỮA", "QUẢN LÝ TTBYT", "KIỂM SOÁT NHIỄM KHUẨN", "KHO HÓA CHẤT XÉT NGHIỆM", "CẤU HÌNH HỆ THỐNG"]) {
       expect(navigation).not.toContain(`label: "${old}"`);
     }
@@ -80,7 +80,7 @@ describe("Navigation V3 — data model (src/lib/navigation.ts)", () => {
     for (const id of FOOTER_GROUP_IDS) expect(navigation.indexOf(`id: "${id}"`)).toBeGreaterThan(lastMainPosition);
   });
 
-  it("assigns the correct children to Group 1 — ĐIỀU HÀNH CHẤT LƯỢNG (Việc của tôi, Sổ tay cá nhân and Lịch QLCL moved out of the sidebar entirely — topbar + floating capture, not a footer group; the other single-item modules were never here)", () => {
+  it("assigns the correct children to Group 1 - ĐIỀU HÀNH CHẤT LƯỢNG (Việc của tôi, Sổ tay cá nhân and Lịch QLCL moved out of the sidebar entirely - topbar + floating capture, not a footer group; the other single-item modules were never here)", () => {
     const block = groupBlock(navigation, "operations");
     for (const label of ["Tổng quan QLCL", "Kế hoạch & Điều hành"]) {
       expect(block).toContain(`label: "${label}"`);
@@ -92,7 +92,7 @@ describe("Navigation V3 — data model (src/lib/navigation.ts)", () => {
     }
   });
 
-  // Explicit request: "dời Calendar thành 1 nút riêng để dễ xem lịch" — Lịch
+  // Explicit request: "dời Calendar thành 1 nút riêng để dễ xem lịch" - Lịch
   // QLCL had the exact same "buried one accordion-expand away" problem Việc
   // của tôi used to have, fixed the same way: a dedicated topbar icon button
   // (AppShell), gated on the real permission set /calendar/page.tsx checks,
@@ -119,11 +119,11 @@ describe("Navigation V3 — data model (src/lib/navigation.ts)", () => {
     }
   });
 
-  // Gộp theo yêu cầu tường minh "Gộp 2 menu hành nghề lại" — THEO DÕI HÀNH
+  // Gộp theo yêu cầu tường minh "Gộp 2 menu hành nghề lại" - THEO DÕI HÀNH
   // NGHỀ (hạn đăng ký SYT/BHYT) và HỒ SƠ NĂNG LỰC HÀNH NGHỀ (GPHN/CCHN, văn
   // bằng, chứng chỉ) nay là 2 mục con trong CÙNG MỘT nhóm "QUẢN LÝ HÀNH NGHỀ"
   // (đổi tên theo yêu cầu tường minh sau đó: "Hành nghề đổi thành quản lý
-  // hành nghề") thay vì 2 nhóm cấp 1 tách rời — 2 bảng dữ liệu đứng sau vẫn
+  // hành nghề") thay vì 2 nhóm cấp 1 tách rời - 2 bảng dữ liệu đứng sau vẫn
   // tách biệt hoàn toàn (quyết định tường minh trước đó), đây chỉ là gộp ở
   // tầng điều hướng/UI.
   it("gộp THEO DÕI HÀNH NGHỀ và HỒ SƠ NĂNG LỰC HÀNH NGHỀ thành 2 mục con của 1 nhóm QUẢN LÝ HÀNH NGHỀ duy nhất (không còn là 2 nhóm cấp 1 tách rời)", () => {
@@ -135,7 +135,7 @@ describe("Navigation V3 — data model (src/lib/navigation.ts)", () => {
   });
 
   // Yêu cầu tường minh: "Nên gộp 2 menu kiểm soát tài liệu và đào tạo quy
-  // trình, đổi menu chính là Quản lý văn bản" — 2 nhóm cấp 1 tách rời (KIỂM
+  // trình, đổi menu chính là Quản lý văn bản" - 2 nhóm cấp 1 tách rời (KIỂM
   // SOÁT TÀI LIỆU, ĐÀO TẠO QUY TRÌNH) nay gộp thành 1 nhóm "QUẢN LÝ VĂN BẢN"
   // với 2 mục con, giữ nguyên id "document-publications" (không đổi route/
   // quyền của 2 trang con).
@@ -148,7 +148,7 @@ describe("Navigation V3 — data model (src/lib/navigation.ts)", () => {
     expect(block).toContain('{ label: "Tự đọc hiểu", href: "/tu-doc-hieu", icon: "clipboard-check", anyPermissions: ["procedure_training.view", "document_publication.view"] }');
   });
 
-  // Module mới theo yêu cầu tường minh "Kiểm soát nhiễm khuẩn" — phạm vi đã
+  // Module mới theo yêu cầu tường minh "Kiểm soát nhiễm khuẩn" - phạm vi đã
   // chốt: Giám sát nhiễm khuẩn bệnh viện (HAI) + Giám sát vệ sinh tay. Phơi
   // nhiễm nghề nghiệp/kim đâm dùng chung module Sự cố & Phản ánh đã có,
   // không làm riêng để tránh trùng lặp.
@@ -166,7 +166,7 @@ describe("Navigation V3 — data model (src/lib/navigation.ts)", () => {
     expect(shell).toContain('aria-label="Việc của tôi"');
   });
 
-  // Explicit request (2026-11-13): "Xoá luôn menu cá nhân ko giữ riêng" —
+  // Explicit request (2026-11-13): "Xoá luôn menu cá nhân ko giữ riêng" -
   // the dedicated "Sổ tay cá nhân" (/me) topbar icon button is removed; /me
   // itself still exists and works, it just has no dedicated entry point
   // anymore.
@@ -176,7 +176,7 @@ describe("Navigation V3 — data model (src/lib/navigation.ts)", () => {
   });
 
   // Explicit request (2026-11-13): "Ẩn luôn nút nổi viết ghi chú vì ko cần
-  // thiết" — the floating quick-capture button (GlobalQuickCapture) is no
+  // thiết" - the floating quick-capture button (GlobalQuickCapture) is no
   // longer rendered in the protected layout. The component file itself is
   // left untouched (see the test below) in case it is re-enabled later.
   it("no longer renders the floating quick-capture button (GlobalQuickCapture) in the protected layout", () => {
@@ -191,7 +191,7 @@ describe("Navigation V3 — data model (src/lib/navigation.ts)", () => {
     expect(quickCapture).toContain("owner_user_id: userId");
   });
 
-  it("assigns the correct children to Group 2 — QUẢN LÝ CHẤT LƯỢNG (Audit nội bộ KHTH was moved OUT to its own top-level menu, not shared under Quản lý chất lượng, per explicit request)", () => {
+  it("assigns the correct children to Group 2 - QUẢN LÝ CHẤT LƯỢNG (Audit nội bộ KHTH was moved OUT to its own top-level menu, not shared under Quản lý chất lượng, per explicit request)", () => {
     const block = groupBlock(navigation, "quality-management");
     for (const label of [
       "Đo lường & Giám sát", "Đánh giá & Kiểm tra", "Sự cố & Phản ánh", "Rủi ro & FMEA",
@@ -205,7 +205,7 @@ describe("Navigation V3 — data model (src/lib/navigation.ts)", () => {
     expect(block).not.toContain("hsba_audit.view");
   });
 
-  it("Group 3 — BỆNH ÁN ĐIỆN TỬ expands to all 11 EMR destinations (Tổng quan EMR + Timeline + the 9 EMR_CATEGORIES), generated from EMR_CATEGORIES instead of the old single-route EMR workspace-nav strip", () => {
+  it("Group 3 - BỆNH ÁN ĐIỆN TỬ expands to all 11 EMR destinations (Tổng quan EMR + Timeline + the 9 EMR_CATEGORIES), generated from EMR_CATEGORIES instead of the old single-route EMR workspace-nav strip", () => {
     const block = groupBlock(navigation, "digital-systems");
     expect(block).toContain('{ label: "Tổng quan EMR", href: "/emr"');
     expect(block).toContain('{ label: "Timeline", href: "/emr/timeline"');
@@ -214,7 +214,7 @@ describe("Navigation V3 — data model (src/lib/navigation.ts)", () => {
     expect(block).not.toContain("workspaceRoot: \"/admin\"");
   });
 
-  it("Group — Cấu hình hệ thống is a footer group, mapping to the existing Admin workspace, in normal Title Case matching the other level-1 menus", () => {
+  it("Group - Cấu hình hệ thống is a footer group, mapping to the existing Admin workspace, in normal Title Case matching the other level-1 menus", () => {
     const block = groupBlock(navigation, "system-config");
     expect(block).toContain('label: "Cấu hình hệ thống", icon: "settings", workspaceRoot: "/admin"');
     expect(block).toContain("footer: true");
@@ -244,7 +244,7 @@ describe("Navigation V3 — data model (src/lib/navigation.ts)", () => {
   });
 
   // Real bug found from a screenshot: in the collapsed sidebar rail, icons
-  // are the only identifying cue (labels are hidden) — but EMR reused
+  // are the only identifying cue (labels are hidden) - but EMR reused
   // Điều hành's "layout-dashboard", Mua sắm reused Audit's "list-checks",
   // and Cá nhân reused Đào tạo's "book-open", making those pairs
   // indistinguishable without hovering for the flyout.
@@ -254,7 +254,7 @@ describe("Navigation V3 — data model (src/lib/navigation.ts)", () => {
       const icons = [...block.matchAll(/icon: "([a-z-]+)"/g)].map((m) => m[1]);
       // A promoted single-child group (exactly 2 icon occurrences: the
       // group's own unused `icon:` field, then its one child's) renders its
-      // CHILD's icon in the sidebar — see app-shell.tsx renderGroup():
+      // CHILD's icon in the sidebar - see app-shell.tsx renderGroup():
       // `if (group.children.length === 1) return renderChild(...)`. A real
       // multi-child group renders its own header icon (the first match).
       return icons.length === 2 ? icons[1] : icons[0];
@@ -267,7 +267,7 @@ describe("Navigation V3 — data model (src/lib/navigation.ts)", () => {
   });
 
   // Real bug reported from a screenshot: the active item's icon in the
-  // sidebar was invisible — a colored pill with nothing inside. Root cause:
+  // sidebar was invisible - a colored pill with nothing inside. Root cause:
   // final-visual-lock.css (loaded last) carries a same-specificity
   // "!important" `.nav-link.active svg{color:#ffffff}` rule designed for its
   // own solid-blue active background; it sets the <svg>'s own color directly,
@@ -280,7 +280,7 @@ describe("Navigation V3 — data model (src/lib/navigation.ts)", () => {
   });
 
   // Reversed per explicit follow-up request: "Đưa tất cả các nút menu con của
-  // emr về thành nút con trong thanh master thay cho thanh trượt ngang" —
+  // emr về thành nút con trong thanh master thay cho thanh trượt ngang" -
   // EMR's horizontal EmrWorkspaceNav strip is gone; all 11 destinations are
   // now individual sidebar rows (see Group 3 test above and
   // emr-workspace-nav.test.ts).
@@ -297,7 +297,7 @@ describe("Navigation V3 — data model (src/lib/navigation.ts)", () => {
   });
 });
 
-describe("Navigation V3 — layout wiring", () => {
+describe("Navigation V3 - layout wiring", () => {
   it("the protected layout supplies groups (not the old flat NAV_SECTIONS) to AppShell", () => {
     expect(layout).toContain("visibleNavGroups");
     expect(layout).not.toContain("visibleNav(");
@@ -305,7 +305,7 @@ describe("Navigation V3 — layout wiring", () => {
   });
 });
 
-describe("Navigation V3 — accordion behavior (src/components/app-shell.tsx)", () => {
+describe("Navigation V3 - accordion behavior (src/components/app-shell.tsx)", () => {
   it("keeps a single expanded-group id (true accordion, not independent per-group booleans)", () => {
     expect(shell).toContain("expandedGroupId");
     expect(shell.match(/useState<string \| null>/g)?.length).toBe(1);
@@ -316,7 +316,7 @@ describe("Navigation V3 — accordion behavior (src/components/app-shell.tsx)", 
     expect(shell).toContain("useEffect(() => { setExpandedGroupId(resolveActiveGroupId(pathname, navGroups, workspaceRootForPath(pathname))); }, [pathname, navGroups]);");
   });
 
-  it("does not hard-code a 3-group assumption — group rendering is generic over navGroups, split into main vs footer groups", () => {
+  it("does not hard-code a 3-group assumption - group rendering is generic over navGroups, split into main vs footer groups", () => {
     expect(shell).toContain("mainNavGroups.map(renderGroup)");
     expect(shell).toContain("footerNavGroups.map(renderGroup)");
     expect(shell).toContain("const mainNavGroups = navGroups.filter((group) => !group.footer);");
@@ -393,15 +393,15 @@ describe("Navigation V3 — accordion behavior (src/components/app-shell.tsx)", 
   });
 
   // Lịch sử: thiết kế trước (theo yêu cầu "cùng 1 hue, phân biệt cấp bằng
-  // weight/size") tô MỌI cấp nav (không active) màu navy #1d4ed8 — khác hue
+  // weight/size") tô MỌI cấp nav (không active) màu navy #1d4ed8 - khác hue
   // riêng #60a5fa cho Level 2 đã bị bỏ trước đó vì thừa, không cần 2 hue.
   // 2026-11-14: đối chiếu trực tiếp ảnh tham khảo Oryvia do người dùng gửi,
-  // người dùng xác nhận đổi hướng lần nữa — nav không active giờ màu XÁM
+  // người dùng xác nhận đổi hướng lần nữa - nav không active giờ màu XÁM
   // trung tính (#475569, trùng màu mặc định .nav-link), màu chỉ còn dành
   // riêng cho mục đang active (xem .active-context/.active bên dưới, không
-  // đổi) — cùng quyết định với việc bỏ icon màu theo tone. Vẫn giữ nguyên lý
+  // đổi) - cùng quyết định với việc bỏ icon màu theo tone. Vẫn giữ nguyên lý
   // "weight/size phân biệt cấp, không cần hue riêng" của quyết định cũ.
-  it("colors Level 1 (group headers, promoted single-child links) and Level 2 (child links) the same neutral gray when KHÔNG active — weight/size vẫn phân biệt cấp, màu chỉ dành cho active state, đúng ảnh tham khảo Oryvia (không còn navy #1d4ed8 ở trạng thái thường)", () => {
+  it("colors Level 1 (group headers, promoted single-child links) and Level 2 (child links) the same neutral gray when KHÔNG active - weight/size vẫn phân biệt cấp, màu chỉ dành cho active state, đúng ảnh tham khảo Oryvia (không còn navy #1d4ed8 ở trạng thái thường)", () => {
     expect(shell).toContain(".nav-group-header,.workspace-app.workspace-app .nav-group-label{color:#475569!important");
     expect(shell).toContain(".nav-group-link{color:#475569!important");
     expect(shell).toContain(".nav-group.active-context>.nav-group-header{background:#eef2ff}");
@@ -423,23 +423,23 @@ describe("Navigation V3 — accordion behavior (src/components/app-shell.tsx)", 
     expect(shell).toMatch(/\.workspace-app\.workspace-app \.nav-group-link\{color:#475569!important;font-weight:800!important;font-size:14px!important;margin:6px 10px!important\}/);
   });
 
-  it("survives qms-enterprise-redesign.css's competing !important .nav-link{margin:2px 6px} and generic .nav-icon{width:27px;height:27px} rules — a second real collision found via real-device screenshots after the first fix (colors only) still left EMR/Cấu hình hệ thống visually indistinguishable from a child row, because their margin and icon size were still being silently overridden", () => {
+  it("survives qms-enterprise-redesign.css's competing !important .nav-link{margin:2px 6px} and generic .nav-icon{width:27px;height:27px} rules - a second real collision found via real-device screenshots after the first fix (colors only) still left EMR/Cấu hình hệ thống visually indistinguishable from a child row, because their margin and icon size were still being silently overridden", () => {
     // promoted single-child link must align flush with group headers (10px
     // horizontal margin, same as .nav-group-header) and get the same 6px
     // vertical breathing room a full group section gets from .nav-group,
     // which it never inherits since it isn't wrapped in a .nav-group div.
     expect(shell).toMatch(/\.workspace-app\.workspace-app \.nav-group-link\{[^}]*margin:6px 10px!important/);
     // real child links must keep their 26px left indent under !important,
-    // not just their color — otherwise indentation-based hierarchy never
+    // not just their color - otherwise indentation-based hierarchy never
     // actually renders in production.
     expect(shell).toContain(".workspace-app.workspace-app .nav-child-link{margin:1px 10px 1px 26px!important}");
-    // child icons must actually shrink to 20px under !important — the generic
+    // child icons must actually shrink to 20px under !important - the generic
     // .nav-icon{width:27px;height:27px!important} rule otherwise forces every
     // icon (group and child alike) to the same size, erasing the size cue.
     expect(shell).toMatch(/\.workspace-app\.workspace-app \.nav-child-link \.nav-icon\{color:#475569!important;width:20px!important;height:20px!important;flex:0 0 20px!important\}/);
   });
 
-  it("keeps the collapsed-rail flyout's compact child margin from being overridden by the new !important 26px indent (the flyout is a small popover, not the full list — there is no parent row to indent under inside it)", () => {
+  it("keeps the collapsed-rail flyout's compact child margin from being overridden by the new !important 26px indent (the flyout is a small popover, not the full list - there is no parent row to indent under inside it)", () => {
     expect(shell).toContain(".workspace-app.workspace-app .sidebar.collapsed .nav-group-flyout .nav-child-link{margin:1px 4px!important}");
   });
 
@@ -447,10 +447,10 @@ describe("Navigation V3 — accordion behavior (src/components/app-shell.tsx)", 
   // hơn" → badge màu tròn luân phiên theo GROUP_TONES. 2026-11-14: đối chiếu
   // trực tiếp ảnh tham khảo Oryvia do người dùng gửi (giao diện người dùng
   // muốn hướng tới), icon sidebar mọi cấp đều phẳng/đơn sắc, không khoanh
-  // nền màu — người dùng xác nhận đổi hướng, ưu tiên khớp ảnh tham khảo.
+  // nền màu - người dùng xác nhận đổi hướng, ưu tiên khớp ảnh tham khảo.
   // Giữ nguyên hạ tầng GROUP_TONES/index/className tone-${tone} (dùng chung
-  // với /modules, vô hại khi không còn style nền) — chỉ đổi phần CSS tô màu.
-  it("mỗi nhóm vẫn tính tone luân phiên (tái dùng GROUP_TONES của trang Danh mục module, index tới từ Array.prototype.map tự động, không đổi chữ ký lời gọi mainNavGroups.map(renderGroup)/footerNavGroups.map(renderGroup) đã khoá ở trên) nhưng icon KHÔNG còn tô nền màu theo tone — phẳng/đơn sắc đúng ảnh tham khảo", () => {
+  // với /modules, vô hại khi không còn style nền) - chỉ đổi phần CSS tô màu.
+  it("mỗi nhóm vẫn tính tone luân phiên (tái dùng GROUP_TONES của trang Danh mục module, index tới từ Array.prototype.map tự động, không đổi chữ ký lời gọi mainNavGroups.map(renderGroup)/footerNavGroups.map(renderGroup) đã khoá ở trên) nhưng icon KHÔNG còn tô nền màu theo tone - phẳng/đơn sắc đúng ảnh tham khảo", () => {
     expect(shell).toContain('import { GROUP_TONES } from "@/lib/module-catalog";');
     expect(shell).toContain("function renderGroup(group: NavGroup, index: number) {");
     expect(shell).toContain("const tone = GROUP_TONES[index % GROUP_TONES.length];");

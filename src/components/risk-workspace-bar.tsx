@@ -2,7 +2,7 @@ import { WorkspaceFlowBar, type FlowChip, type FlowTab } from "@/components/work
 import { isOperationallyHiddenStatus } from "@/lib/operational-record";
 import { createClient } from "@/lib/supabase/server";
 
-// RỦI RO & FMEA — cùng khuôn Kho hóa chất / Khắc phục & CAPA / Sự cố & Phản ánh: tab theo luồng việc + thanh "Cần xử lý".
+// RỦI RO & FMEA - cùng khuôn Kho hóa chất / Khắc phục & CAPA / Sự cố & Phản ánh: tab theo luồng việc + thanh "Cần xử lý".
 //   Đang mở → Đánh giá & xử lý → Theo dõi & rà soát → Đã ngừng → FMEA / HFMEA → Thang điểm → Phân tích.
 // Không xóa trang nào: /risks, /fmea, /risks/score-tool vẫn là 3 trang thật (cùng quyền risk.view/risk.manage).
 

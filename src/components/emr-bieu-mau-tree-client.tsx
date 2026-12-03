@@ -9,7 +9,7 @@ type Group = { id: string; name: string; code: string | null; sort_order: number
 
 // Live STT preview while dragging: the dragged row shows the hovered
 // position, and every row between its original and hovered spot shifts by
-// one to make room — same visual as any standard drag-reorder list.
+// one to make room - same visual as any standard drag-reorder list.
 function reorderedPreviewIndex(drag: { fromIndex: number; overIndex: number }, idx: number) {
   const { fromIndex, overIndex } = drag;
   if (idx === fromIndex) return overIndex;
@@ -21,19 +21,19 @@ function reorderedPreviewIndex(drag: { fromIndex: number; overIndex: number }, i
 // "Nhóm gáy" is per-org master data (see supabase/migrations/20261004_emr_binding_groups_v1.sql),
 // not a fixed list. Declaring/renaming/reordering/deactivating/deleting a
 // gáy is a SEPARATE concern handled on its own "Quản lý nhóm gáy" screen
-// (emr-bieu-mau-groups-client.tsx) — explicit request: this tree page is
+// (emr-bieu-mau-groups-client.tsx) - explicit request: this tree page is
 // only for organizing Biểu mẫu (assigning which gáy a form belongs to, and
 // moving it up/down within that gáy), not for editing the gáy catalog
 // itself directly.
 //
-// Matches the real hospital example ("PL02.V2_KHTH.QT.05 — Quy định thứ tự
+// Matches the real hospital example ("PL02.V2_KHTH.QT.05 - Quy định thứ tự
 // dán biểu mẫu HSBA"): sheet "GÁY" declares each gáy with its own STT (sort
 // order, managed on the groups screen), sheet "BIỂU MẪU" numbers every form
-// with a continuous Số TT within its gáy — reproduced here as
+// with a continuous Số TT within its gáy - reproduced here as
 // details.binding_group_order (form order within its gáy).
 //
 // Each group's forms render as a real <table> (same table/th/td CSS every
-// other grid in the app already uses) instead of a bare <ul><li> — the list
+// other grid in the app already uses) instead of a bare <ul><li> - the list
 // previously had NO styling of its own at all, so columns never lined up.
 export function EmrBieuMauTreeClient({ canManage }: { canManage: boolean }) {
   const [items, setItems] = useState<TreeItem[]>([]);
@@ -42,13 +42,13 @@ export function EmrBieuMauTreeClient({ canManage }: { canManage: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [savingId, setSavingId] = useState<string | null>(null);
   // "Nhóm gáy" per biểu mẫu used to be a bare <select onChange=...> that
-  // saved the instant anh touched it — a single accidental tap could move a
+  // saved the instant anh touched it - a single accidental tap could move a
   // form into the wrong gáy with no confirm step. Requested: a dedicated
   // button to enter edit mode first, mirroring the groups page's own
   // rename flow instead of editing directly.
   const [changingGroupItemId, setChangingGroupItemId] = useState<string | null>(null);
   const [pendingGroupValue, setPendingGroupValue] = useState("");
-  // Drag-and-drop reorder state (replaces the old ↑/↓ buttons — explicit
+  // Drag-and-drop reorder state (replaces the old ↑/↓ buttons - explicit
   // request, since those don't work well on the phones anh/chị test with).
   // Pointer events (not HTML5 draggable) so this works with touch, not just
   // mouse. `items`/`groupName` are snapshotted at drag start since the list
@@ -79,7 +79,7 @@ export function EmrBieuMauTreeClient({ canManage }: { canManage: boolean }) {
 
   useEffect(() => { loadAll(); }, []);
 
-  // Shared by group-name assignment and in-gáy order — the generic PATCH
+  // Shared by group-name assignment and in-gáy order - the generic PATCH
   // route replaces `details` wholesale, so every caller sends the full
   // existing details plus the one changed key, never just the key itself.
   // `onSuccess` only fires once the save actually lands, so a caller using
@@ -167,7 +167,7 @@ export function EmrBieuMauTreeClient({ canManage }: { canManage: boolean }) {
   if (error) return <div className="alert error">Không tải được dữ liệu: {error}</div>;
   if (!items.length && !groups.length) return <div className="empty-state">Chưa có biểu mẫu nào để dựng cây.</div>;
 
-  // Yêu cầu thực tế: "các biểu mẫu chưa được duyệt thì gỡ ra" — Cây biểu mẫu
+  // Yêu cầu thực tế: "các biểu mẫu chưa được duyệt thì gỡ ra" - Cây biểu mẫu
   // chỉ nên dựng cây từ các biểu mẫu ĐÃ duyệt phát hành, đúng nguyên tắc "sau
   // khi duyệt mới triển khai, áp dụng". Biểu mẫu Nháp vẫn đổi được nhóm
   // gáy/thứ tự qua PATCH (không bị gate publish_status chặn, xem items/[id]/
@@ -183,10 +183,10 @@ export function EmrBieuMauTreeClient({ canManage }: { canManage: boolean }) {
     groupMap.set(key, list);
   }
   // Requested: "có 1 số gáy đã khai báo nhưng chưa có biểu mẫu trong đó nên
-  // không hiện gáy trong cây biểu mẫu là chưa đúng" — a declared, still-
+  // không hiện gáy trong cây biểu mẫu là chưa đúng" - a declared, still-
   // active gáy with zero forms assigned yet must still show up (as an empty
   // group ready to receive forms). A deactivated gáy with no forms left in
-  // it, on the other hand, has nothing left to do in this tree — it only
+  // it, on the other hand, has nothing left to do in this tree - it only
   // reappears here if some form still points at it.
   for (const g of groups) {
     if (g.is_active && !groupMap.has(g.name)) groupMap.set(g.name, []);
@@ -195,11 +195,11 @@ export function EmrBieuMauTreeClient({ canManage }: { canManage: boolean }) {
   // Declared groups first, ordered by their own sort_order (the real-world
   // "STT" column in sheet GÁY, managed on the groups screen); undeclared
   // free-text names (pre-dating the catalog) come next alphabetically;
-  // "Chưa phân nhóm" always last — dùng chung logic với Excel xuất từ cây
+  // "Chưa phân nhóm" always last - dùng chung logic với Excel xuất từ cây
   // (src/lib/emr-bieu-mau-tree-order.ts) để 2 nơi không lệch thứ tự nhau.
   const sortedGroupNames = sortBieuMauGroupNames(Array.from(groupMap.keys()), groups);
-  // Offered as options for a NEW assignment: active declared groups, plus —
-  // if it isn't one of those — whatever group the select is currently being
+  // Offered as options for a NEW assignment: active declared groups, plus -
+  // if it isn't one of those - whatever group the select is currently being
   // opened for (its current value, declared-but-deactivated or legacy free
   // text alike), so switching away from it is never blocked.
   function groupOptions(currentGroupName: string) {
@@ -210,10 +210,10 @@ export function EmrBieuMauTreeClient({ canManage }: { canManage: boolean }) {
 
   return (
     <>
-      {draftCount ? <div className="alert" style={{ background: "#fff7e6", color: "#a56608", border: "1px solid #f5d896" }}>{draftCount} biểu mẫu chưa duyệt phát hành (Nháp) không hiển thị ở đây — vào danh sách Biểu mẫu, lọc &quot;Chờ duyệt phát hành&quot; để duyệt trước.</div> : null}
+      {draftCount ? <div className="alert" style={{ background: "#fff7e6", color: "#a56608", border: "1px solid #f5d896" }}>{draftCount} biểu mẫu chưa duyệt phát hành (Nháp) không hiển thị ở đây - vào danh sách Biểu mẫu, lọc &quot;Chờ duyệt phát hành&quot; để duyệt trước.</div> : null}
       <div className="bieu-mau-tree-groups">
         {sortedGroupNames.map((groupName) => {
-          // "Số TT biểu mẫu" numbers forms continuously within their own gáy —
+          // "Số TT biểu mẫu" numbers forms continuously within their own gáy -
           // items without one yet sort after numbered ones, stable by title.
           const groupItems = sortBieuMauGroupItems(groupMap.get(groupName)!);
           return (
@@ -278,14 +278,14 @@ export function EmrBieuMauTreeClient({ canManage }: { canManage: boolean }) {
                             </div>
                           </td>
                         ) : null}
-                        <td>{item.details?.form_code ? String(item.details.form_code) : "—"}</td>
+                        <td>{item.details?.form_code ? String(item.details.form_code) : "-"}</td>
                         <td>{item.title}</td>
                         {canManage ? (
                           <td>
                             {changingGroupItemId === item.id ? (
                               <span className="bieu-mau-tree-rename">
                                 <select value={pendingGroupValue} disabled={savingId === item.id} onChange={(e) => setPendingGroupValue(e.target.value)} aria-label="Nhóm gáy mới">
-                                  <option value="">— Chưa phân nhóm —</option>
+                                  <option value="">- Chưa phân nhóm -</option>
                                   {groupOptions(groupName).map((name) => <option key={name} value={name}>{name}</option>)}
                                 </select>
                                 <button type="button" className="button primary small" disabled={savingId === item.id} onClick={() => saveChangeGroup(item)}>{savingId === item.id ? "..." : "Lưu"}</button>
@@ -293,7 +293,7 @@ export function EmrBieuMauTreeClient({ canManage }: { canManage: boolean }) {
                               </span>
                             ) : (
                               <span className="bieu-mau-tree-group-cell">
-                                <span>{groupName === UNGROUPED ? "— Chưa phân nhóm —" : groupName}</span>
+                                <span>{groupName === UNGROUPED ? "- Chưa phân nhóm -" : groupName}</span>
                                 <button type="button" className="button tertiary small" onClick={() => startChangeGroup(item, groupName)}>Đổi nhóm</button>
                               </span>
                             )}
@@ -314,7 +314,7 @@ export function EmrBieuMauTreeClient({ canManage }: { canManage: boolean }) {
         .bieu-mau-tree-groups{display:flex;flex-direction:column;gap:12px}
         /* Phát hiện từ ảnh chụp thực tế trên điện thoại: cột "Tên biểu mẫu"
            vỡ chữ (xuống dòng từng chữ/âm tiết) và lệch tiêu đề cột trên màn
-           hình hẹp — cùng nguyên nhân với bảng "Phạm vi áp dụng" đã sửa:
+           hình hẹp - cùng nguyên nhân với bảng "Phạm vi áp dụng" đã sửa:
            table-layout mặc định (auto) + width:100% (kế thừa từ rule chung)
            ép bảng co vừa khung hình thay vì tràn ra và cuộn ngang. Thêm
            table-layout:fixed + colgroup (width cố định từng cột) +

@@ -34,15 +34,15 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const wantsOpen = Boolean(body.is_open_for_submission);
     if (wantsOpen) {
       // Phát hiện thực tế: 1 đợt đã bật "Mở làm bài qua QR" khi quy trình
-      // CHƯA có câu hỏi nào — nhân viên quét QR vào thấy form trống, không
+      // CHƯA có câu hỏi nào - nhân viên quét QR vào thấy form trống, không
       // có nội dung gì để làm. Chặn ngay tại đây, không để lộ ra trang công
       // khai rồi mới phát hiện.
       const { count: questionCount } = await admin.from("procedure_training_questions").select("id", { count: "exact", head: true }).eq("training_id", trainingId);
-      if (!questionCount) return NextResponse.json({ error: "Chưa có câu hỏi nào — soạn câu hỏi & đáp án trước khi mở làm bài qua QR." }, { status: 400 });
+      if (!questionCount) return NextResponse.json({ error: "Chưa có câu hỏi nào - soạn câu hỏi & đáp án trước khi mở làm bài qua QR." }, { status: 400 });
     }
     update.is_open_for_submission = wantsOpen;
   }
-  // Bật/tắt trộn thứ tự câu hỏi của đợt — chỉ ảnh hưởng người mở link SAU khi đổi (không đổi
+  // Bật/tắt trộn thứ tự câu hỏi của đợt - chỉ ảnh hưởng người mở link SAU khi đổi (không đổi
   // thứ tự của bài đang làm dở), nên không cần chặn khi đợt đang mở.
   if (body.shuffle_questions !== undefined) update.shuffle_questions = body.shuffle_questions === true;
   if (!Object.keys(update).length) return NextResponse.json({ error: "Không có thay đổi nào." }, { status: 400 });
@@ -64,7 +64,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 }
 
 // Xoá 1 đợt kiểm tra xoá cascade toàn bộ kết quả + câu trả lời của đợt đó
-// (on delete cascade ở migration) — không xoá người tham dự hay các đợt
+// (on delete cascade ở migration) - không xoá người tham dự hay các đợt
 // kiểm tra khác.
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string; roundId: string }> }) {
   const auth = await requireApiPermission("procedure_training.manage");

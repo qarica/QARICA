@@ -21,7 +21,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const quadrant = String(body.eisenhower_quadrant || "P2").trim().toUpperCase();
   if (!["P1", "P2", "P3", "P4"].includes(quadrant)) return NextResponse.json({ error: "Phân loại Eisenhower không hợp lệ." }, { status: 400 });
 
-  // Mỗi đầu việc có đúng 1 người phụ trách, phải thuộc đúng tổ chức — không nhận
+  // Mỗi đầu việc có đúng 1 người phụ trách, phải thuộc đúng tổ chức - không nhận
   // thẳng user_id từ client mà không kiểm tra.
   const assigneeId = String(body.assignee_user_id || "").trim();
   if (!assigneeId) return NextResponse.json({ error: "Chưa chọn người phụ trách đầu việc." }, { status: 400 });

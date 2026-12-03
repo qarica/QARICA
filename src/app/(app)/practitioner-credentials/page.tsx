@@ -27,7 +27,7 @@ export default async function PractitionerCredentialsPage({ searchParams }: { se
     <div className="page-stack">
       <PageHeader
         title="Hồ sơ năng lực hành nghề"
-        description="GPHN/CCHN, văn bằng, chứng chỉ, phạm vi hành nghề của nhân viên y tế — soạn nhanh Quyết định phân công, thay cho bước copy tay sang công cụ AI bên ngoài."
+        description="GPHN/CCHN, văn bằng, chứng chỉ, phạm vi hành nghề của nhân viên y tế - soạn nhanh Quyết định phân công, thay cho bước copy tay sang công cụ AI bên ngoài."
         icon="folder-check"
       />
       <NavGroupBar group="physician-license" active="/practitioner-credentials" ariaLabel="Luồng việc Quản lý hành nghề" emptyText="Không có hồ sơ hành nghề nào cần xử lý gấp." />

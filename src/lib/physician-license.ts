@@ -5,7 +5,7 @@ const DAY_MS = 86400000;
 // - Giám đốc TT/Trưởng khoa (GDTT_TK), nhân sự mới: trong vòng 2 tuần kể từ ngày hiệu lực.
 // - Bác sĩ (BS), nhân sự mới: tối đa 2 tháng (60 ngày) kể từ ngày hiệu lực.
 //
-// Dùng chung cho cả tạo mới (POST) và sửa (PATCH action UPDATE) — 1 nguồn duy
+// Dùng chung cho cả tạo mới (POST) và sửa (PATCH action UPDATE) - 1 nguồn duy
 // nhất cho công thức tính hạn, tránh lệch nhau giữa 2 route.
 export function computeDeadline(effectiveDate: string, roleType: string, caseType: string) {
   const base = new Date(`${effectiveDate}T00:00:00Z`);

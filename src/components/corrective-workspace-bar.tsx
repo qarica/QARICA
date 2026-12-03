@@ -3,7 +3,7 @@ import { isOperationallyHiddenStatus } from "@/lib/operational-record";
 import { countCapaEffectivenessDue, countOverdueFindings, isPastDue } from "@/lib/quality-priority-signals";
 import { createClient } from "@/lib/supabase/server";
 
-// KHẮC PHỤC & CAPA — dựng theo khuôn đã dùng ở Kho hóa chất (lab-supplies-client.tsx):
+// KHẮC PHỤC & CAPA - dựng theo khuôn đã dùng ở Kho hóa chất (lab-supplies-client.tsx):
 //   1 thanh "Cần xử lý" dạng chip (bấm là tới đúng danh sách cần làm) + các tab theo ĐÚNG LUỒNG VIỆC nằm ngay trong trang:
 //   Phát hiện → CAPA đang xử lý → Đánh giá hiệu lực → Đã đóng → Phân tích.
 // Không xóa trang nào: /findings và /capa vẫn là 2 trang thật (sidebar vẫn trỏ tới), thanh này chỉ đặt chúng vào cùng 1 luồng.
@@ -36,7 +36,7 @@ export async function CorrectiveWorkspaceBar({ active, year }: { active: Correct
   const capaClosed = capas.length - capaActive.length;
 
   const chips: FlowChip[] = [
-    { n: findingOverdue, tone: "danger", text: `${findingOverdue} Finding quá hạn — cần rà Action & minh chứng`, href: "/findings?overdue=1" },
+    { n: findingOverdue, tone: "danger", text: `${findingOverdue} Finding quá hạn - cần rà Action & minh chứng`, href: "/findings?overdue=1" },
     { n: capaReviewOverdue, tone: "danger", text: `${capaReviewOverdue} CAPA quá hạn đánh giá hiệu lực`, href: "/capa?tab=review" },
     { n: capaPendingApproval, tone: "warning", text: `${capaPendingApproval} CAPA chờ phê duyệt`, href: "/capa?status=PENDING_APPROVAL" },
     { n: capaReviewDue - capaReviewOverdue, tone: "info", text: `${Math.max(0, capaReviewDue - capaReviewOverdue)} CAPA đang chờ đánh giá hiệu lực`, href: "/capa?tab=review" },

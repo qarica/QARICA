@@ -16,14 +16,14 @@ export type EmrCategory = {
   description: string;
   icon: string;
   // Override for the generic "Mô tả" field's label on the create/edit form
-  // and table header for this category — the underlying column (and its
+  // and table header for this category - the underlying column (and its
   // value) is unchanged, only the label shown to the user differs, since
   // what that free-text field is actually used for varies by category
   // (e.g. Biểu mẫu uses it to cite the reference document/circular).
   descriptionLabel?: string;
 };
 
-// Order here drives the EMR workspace nav strip and overview grid order —
+// Order here drives the EMR workspace nav strip and overview grid order -
 // set per explicit user request, not alphabetical/insertion order.
 export const EMR_CATEGORIES: EmrCategory[] = [
   { slug: "quy-trinh", code: "QUY_TRINH", label: "Quy trình", description: "Quy trình nghiệp vụ cần điều chỉnh khi triển khai EMR.", icon: "workflow" },
@@ -42,7 +42,7 @@ export function emrCategoryBySlug(slug: string): EmrCategory | undefined {
 }
 
 // Nhãn KPI đặc thù theo danh mục, nhưng luôn tính từ cùng 1 bộ trường chung
-// (status/due_date/details.certificate_expiry) đã có sẵn trên emr_rollout_items —
+// (status/due_date/details.certificate_expiry) đã có sẵn trên emr_rollout_items -
 // không thêm cột/nghiệp vụ mới chỉ để hiển thị số liệu.
 export type EmrKpiBucket = "TOTAL" | "DONE" | "IN_PROGRESS" | "TODO" | "BLOCKED" | "OVERDUE" | "CERT_VALID" | "CERT_EXPIRING" | "CERT_EXPIRED";
 export type EmrKpi = { bucket: EmrKpiBucket; label: string };
@@ -124,37 +124,37 @@ export type EmrField = {
   // category (e.g. a Lỗi item pointing at the Biểu mẫu item it was filed
   // against). The picker's options are the live items of that category for
   // this organization, fetched the same generic way every category's own
-  // list already is (/api/emr/items?category=...) — not a hard-coded list.
+  // list already is (/api/emr/items?category=...) - not a hard-coded list.
   referenceCategory?: EmrCategoryCode;
   // A category with many fields turns into an unreadable wall of table
   // columns (each cell wrapping to several lines). `compact: true` keeps a
   // field fully editable in the create/edit modal but moves it out of its
   // own <th>/<td> column into a per-row expandable "Chi tiết" panel instead
-  // — applies to any category, not just the one that first needed it.
+  // - applies to any category, not just the one that first needed it.
   compact?: boolean;
   // Pulls a field out of the normal top-to-bottom modal field order and
   // renders it immediately next to the generic "Trạng thái triển khai"
-  // select instead — for a field whose meaning is easily confused with the
+  // select instead - for a field whose meaning is easily confused with the
   // generic status unless shown side by side (e.g. Biểu mẫu's
   // deployment_phase, a MORE SPECIFIC lifecycle stage, not a duplicate of
   // the generic TODO/IN_PROGRESS/DONE/BLOCKED status).
   pairWithStatus?: boolean;
   // Field stays fully editable in the create/edit modal but is excluded from
-  // BOTH the table column and the compact-fields detail panel — for a field
+  // BOTH the table column and the compact-fields detail panel - for a field
   // whose real "view" page is somewhere else entirely (e.g. Biểu mẫu's
   // binding_group, which already has its own dedicated "Xem cây biểu mẫu"
   // page for declaring/assigning groups), so the grid itself doesn't need to
   // surface it at all.
   hideFromGrid?: boolean;
   // For type "sequence" only: when set, each step in the sequence gets a
-  // SECOND picker — the signing method used at that step (vd Ký số/Ký điện
+  // SECOND picker - the signing method used at that step (vd Ký số/Ký điện
   // tử/Vân tay), not just who performs it. Optional per step (encoded with
-  // SEQUENCE_STEP_METHOD_SEPARATOR — see parseSequenceStep/formatSequenceStep)
+  // SEQUENCE_STEP_METHOD_SEPARATOR - see parseSequenceStep/formatSequenceStep)
   // so dữ liệu cũ (chưa có phương thức) vẫn đọc được bình thường.
   methodOptions?: string[];
   // Groups this field under the generic "Tiến độ triển khai" (rollout
   // progress) view instead of the default "Thông tin [category]" (reference/
-  // catalog) view — for a category whose fields mix static reference info
+  // catalog) view - for a category whose fields mix static reference info
   // (e.g. Biểu mẫu's form_code, Nguồn tham chiếu, Tình trạng số hóa) with
   // rollout-tracking fields (giai đoạn triển khai, yêu cầu đào tạo, cộng với
   // the generic Ưu tiên/Hạn/Trạng thái triển khai), so the grid doesn't force
@@ -166,7 +166,7 @@ export type EmrField = {
 
 // For type "sequence": an ORDERED list of role picks (e.g. "1. Điều dưỡng
 // ký -> 2. Bác sĩ ký -> 3. Trưởng khoa ký"), stored as a single string with
-// steps joined by SEQUENCE_SEPARATOR — not free text, each step must be one
+// steps joined by SEQUENCE_SEPARATOR - not free text, each step must be one
 // of the field's `options`. Order = array order (no sorting).
 export const SEQUENCE_SEPARATOR = " → ";
 export function sequenceSteps(raw: unknown): string[] {
@@ -174,9 +174,9 @@ export function sequenceSteps(raw: unknown): string[] {
 }
 
 // Yêu cầu thực tế: "Chổ chọn trình tự ký bổ sung phương thức ký tương ứng"
-// — mỗi bước trong trình tự ký (ai ký) giờ còn có thêm phương thức ký (ký
+// - mỗi bước trong trình tự ký (ai ký) giờ còn có thêm phương thức ký (ký
 // bằng cách nào). Mã hoá NGAY TRONG chuỗi 1 bước, dùng dấu phân tách phụ
-// khác với SEQUENCE_SEPARATOR (dấu phân tách CÁC bước với nhau) — không
+// khác với SEQUENCE_SEPARATOR (dấu phân tách CÁC bước với nhau) - không
 // thêm cột DB mới vì `details` đã là jsonb tự do. Chỉ field khai báo
 // `methodOptions` mới có phương thức; bước chưa chọn phương thức (kể cả dữ
 // liệu cũ trước khi có tính năng này) đọc được bình thường, method="".
@@ -192,7 +192,7 @@ export function formatSequenceStep(role: string, method: string): string {
 
 export function formatSequenceValue(raw: unknown): string {
   const steps = sequenceSteps(raw);
-  if (!steps.length) return "—";
+  if (!steps.length) return "-";
   return steps.map((s, i) => {
     const { role, method } = parseSequenceStep(s);
     return `${i + 1}. ${role}${method ? ` (${method})` : ""}`;
@@ -200,7 +200,7 @@ export function formatSequenceValue(raw: unknown): string {
 }
 
 // For type "boolean": a single tick (e.g. "Hiển thị trên Patient Portal?"),
-// stored as the literal string "true"/"false" — not "" — so an explicit
+// stored as the literal string "true"/"false" - not "" - so an explicit
 // "no" is distinguishable from "field was never set" once saved.
 export function formatBooleanValue(raw: unknown): string {
   return raw === "true" ? "Có" : "Không";
@@ -231,12 +231,12 @@ export const EMR_CATEGORY_FIELDS: Record<EmrCategoryCode, EmrField[]> = {
   DAO_TAO: [
     // Lets a Biểu mẫu marked "Cần đào tạo" create a pre-filled nhiệm vụ đào
     // tạo here (see EmrCreateProvider's prefill mechanism) instead of the
-    // trainer re-typing the same form name — the reverse reference back to
+    // trainer re-typing the same form name - the reverse reference back to
     // Biểu mẫu (categoriesReferencing) is what shows "N biểu mẫu liên quan".
     { key: "related_form_id", label: "Biểu mẫu liên quan", type: "reference", referenceCategory: "BIEU_MAU" },
     // Khi tự tạo từ Biểu mẫu "Cần đào tạo" (xem emr-training-auto-create.ts),
     // đối tượng cần đào tạo được kế thừa thẳng từ "Đối tượng thực hiện" của
-    // biểu mẫu đó — cùng 1 danh sách lựa chọn để giá trị copy sang khớp nguyên
+    // biểu mẫu đó - cùng 1 danh sách lựa chọn để giá trị copy sang khớp nguyên
     // vẹn, không cần người dùng chọn lại.
     { key: "target_roles", label: "Đối tượng cần đào tạo", type: "multiselect", options: ["Bác sĩ", "Điều dưỡng", "NB/NNNB", "Kế toán", "CSKH", "Giám đốc chuyên môn", "Trưởng khoa", "Kỹ thuật viên", "Phòng hành chính (đóng dấu)", "Khác"], compact: true },
     { key: "training_date", label: "Ngày đào tạo", type: "date" },
@@ -254,77 +254,77 @@ export const EMR_CATEGORY_FIELDS: Record<EmrCategoryCode, EmrField[]> = {
   BIEU_MAU: [
     { key: "form_code", label: "Mã biểu mẫu", type: "text", showBeforeTitle: true },
     // Yêu cầu thực tế: "phân [loại] biểu mẫu còn thiếu ngày ban hành, quyết
-    // định ban hành và tình trạng sử dụng" — sau đó yêu cầu bỏ "quyết định
+    // định ban hành và tình trạng sử dụng" - sau đó yêu cầu bỏ "quyết định
     // ban hành" (không cần). Còn lại 2 field tham chiếu về ban hành/hiệu lực
     // của biểu mẫu, độc lập với digitized (tình trạng số hóa trong EMR) và
     // status/deployment_phase (tiến độ triển khai EMR).
     { key: "issued_date", label: "Ngày ban hành", type: "date" },
     { key: "usage_status", label: "Tình trạng sử dụng", type: "select", options: ["Đang sử dụng", "Ngưng sử dụng", "Không thấy sử dụng", "Cần xác minh"] },
     // Mã tham chiếu chéo sang hệ thống EMR khác (nếu viện có dùng thêm 1 hệ
-    // thống EMR riêng và cần đối chiếu mã biểu mẫu giữa 2 bên) — để tên field
+    // thống EMR riêng và cần đối chiếu mã biểu mẫu giữa 2 bên) - để tên field
     // chung chung, KHÔNG hard-code theo 1 nhà cung cấp cụ thể (CLAUDE.md
     // nguyên tắc 1), vì mỗi viện có thể dùng nhà cung cấp khác nhau hoặc
     // không dùng hệ thống nào khác cả.
     //
-    // Báo cáo thực tế: "ẩn các ô đỏ vì các nút khác đã có" — ô này (cùng
+    // Báo cáo thực tế: "ẩn các ô đỏ vì các nút khác đã có" - ô này (cùng
     // binding_group/binding_group_order bên dưới) đã bị ẩn khỏi modal "Thêm
     // mục biểu mẫu" (emr-category-client.tsx) vì trùng lặp với các màn hình
     // khác (Cây biểu mẫu). Giữ nguyên định nghĩa field ở đây để KHÔNG mất dữ
     // liệu đã lưu của các biểu mẫu cũ (sanitizeDetails vẫn còn nhận diện
     // field) và để màn hình "Cây biểu mẫu" vẫn đọc/ghi được 2 field gáy.
     { key: "vendor_form_code", label: "Mã mẫu tham chiếu hệ thống EMR khác (nếu có)", type: "text", hideFromGrid: true },
-    // Quản lý gán nhóm/đổi thứ tự hàng loạt ở màn hình "Cây biểu mẫu" — input
+    // Quản lý gán nhóm/đổi thứ tự hàng loạt ở màn hình "Cây biểu mẫu" - input
     // trong modal "Thêm mục biểu mẫu" đã bị ẩn (xem comment vendor_form_code
     // ở trên), field vẫn giữ nguyên vì Cây biểu mẫu còn đọc/ghi qua PATCH.
     { key: "binding_group", label: "Nhóm gáy", type: "text", hideFromGrid: true },
     { key: "binding_group_order", label: "Thứ tự trong gáy", type: "number", hideFromGrid: true },
     // Hồ sơ bệnh án đóng gáy riêng theo loại: Khám bệnh/Ngoại trú/Cấp cứu/Nội
-    // trú — 1 biểu mẫu có thể dùng chung cho nhiều loại hồ sơ nên tick chọn
+    // trú - 1 biểu mẫu có thể dùng chung cho nhiều loại hồ sơ nên tick chọn
     // (multiselect), không phải 1 lựa chọn duy nhất. "Điều trị ban ngày" đã
     // gộp chung vào "Ngoại trú" theo yêu cầu thực tế (không tách gáy riêng).
     { key: "record_types", label: "Loại hồ sơ áp dụng", type: "multiselect", options: ["Khám bệnh", "Ngoại trú", "Cấp cứu", "Nội trú"], compact: true },
     // Yêu cầu thực tế: "thay cột giai đoạn triển khai thành cột tình trạng
-    // số hóa" — cột "Giai đoạn triển khai" ở tab Tiến độ triển khai luôn
-    // trống ("—") vì không ai nhập Demo/UAT/Chạy chính thức trong thực tế,
+    // số hóa" - cột "Giai đoạn triển khai" ở tab Tiến độ triển khai luôn
+    // trống ("-") vì không ai nhập Demo/UAT/Chạy chính thức trong thực tế,
     // trong khi "Tình trạng số hóa" mới là dữ liệu thật đang được nhập. Đổi
-    // progressField sang digitized — deployment_phase không bị xoá/mất dữ
+    // progressField sang digitized - deployment_phase không bị xoá/mất dữ
     // liệu cũ, chỉ chuyển sang hiện ở tab "Thông tin biểu mẫu" thay vì "Tiến
     // độ triển khai".
     { key: "digitized", label: "Tình trạng số hóa", type: "select", options: ["Đã số hóa", "Chưa số hóa"], progressField: true },
     // Giai đoạn triển khai sau khi số hóa: Demo -> UAT -> Chạy chính thức.
-    // Giữ nguyên tắc hạn chế nhập tự do (như QLCL) — chọn từ danh sách cố
+    // Giữ nguyên tắc hạn chế nhập tự do (như QLCL) - chọn từ danh sách cố
     // định, không phải ô text, nên reuse "select" sẵn có thay vì tạo loại
     // field mới.
     { key: "deployment_phase", label: "Giai đoạn triển khai", type: "select", options: ["Demo", "UAT", "Chạy chính thức"], pairWithStatus: true },
-    // Báo cáo thực tế: "ẩn các ô đỏ vì các nút khác đã có" — trùng lặp với
+    // Báo cáo thực tế: "ẩn các ô đỏ vì các nút khác đã có" - trùng lặp với
     // phạm vi áp dụng (ma trận khoa/phòng + loại hồ sơ) nên đã ẩn khỏi modal
     // "Thêm mục biểu mẫu"; field vẫn giữ nguyên để không mất dữ liệu cũ.
     { key: "execution_platform", label: "Nơi thực hiện", type: "text", compact: true },
     { key: "training_required", label: "Yêu cầu đào tạo", type: "select", options: ["Cần đào tạo", "Không cần đào tạo"], progressField: true },
     { key: "target_roles", label: "Đối tượng thực hiện", type: "multiselect", options: ["Bác sĩ", "Điều dưỡng", "NB/NNNB", "Kế toán", "CSKH", "Giám đốc chuyên môn", "Trưởng khoa", "Kỹ thuật viên", "Phòng hành chính (đóng dấu)", "Khác"], compact: true },
     // Một số biểu mẫu còn cần đóng mộc như một bước trong trình tự ký (sau
-    // chữ ký của người có thẩm quyền) — nên "Đóng mộc" là một lựa chọn bước,
+    // chữ ký của người có thẩm quyền) - nên "Đóng mộc" là một lựa chọn bước,
     // không phải "Đối tượng thực hiện" (target_roles không có mục này).
     //
     // Yêu cầu thực tế: "Chổ chọn trình tự ký bổ sung phương thức ký tương
-    // ứng" — mỗi bước (ai ký) giờ chọn thêm phương thức ký (ký bằng cách
+    // ứng" - mỗi bước (ai ký) giờ chọn thêm phương thức ký (ký bằng cách
     // nào), độc lập với vai trò thực hiện bước đó.
     //
     // Yêu cầu thực tế tiếp theo: "Đối tượng ký bổ sung Phẫu thuật viên, BS
-    // GMHS, Điều dưỡng trưởng, khác thì cho nhập text" — bổ sung 3 vai trò
+    // GMHS, Điều dưỡng trưởng, khác thì cho nhập text" - bổ sung 3 vai trò
     // lâm sàng còn thiếu; "Khác" cho nhập tự do (xử lý chung ở modal cho MỌI
-    // field "sequence" có option "Khác", không hard-code riêng field này —
+    // field "sequence" có option "Khác", không hard-code riêng field này -
     // xem renderSequenceRoleControl trong emr-category-client.tsx).
     //
-    // Yêu cầu thực tế tiếp theo: "Bổ sung trình tự ký có chủ tọa" — một số
+    // Yêu cầu thực tế tiếp theo: "Bổ sung trình tự ký có chủ tọa" - một số
     // cuộc họp/biên bản cần vai trò "Chủ tọa" trong trình tự ký.
     //
     // Yêu cầu thực tế tiếp theo: "bổ sung thêm chổ phương thức ký: 'ký điện
-    // tử/Vân tay' để phân biệt với ký điện tử" — "Vân tay" trong danh sách
+    // tử/Vân tay' để phân biệt với ký điện tử" - "Vân tay" trong danh sách
     // phương thức ký hiện có nghĩa là xác thực sinh trắc học nói chung
     // (không nhất thiết là ký điện tử); bổ sung thêm 1 phương thức riêng cho
     // trường hợp ký bằng thiết bị signpad (bảng ký cảm ứng) kết hợp vân tay
-    // — giữ nguyên "Ký điện tử" và "Vân tay" cũ, không gộp/xoá. Đổi tên
+    // - giữ nguyên "Ký điện tử" và "Vân tay" cũ, không gộp/xoá. Đổi tên
     // thành "Signpad/Vân tay" theo yêu cầu ("Đổi ký điện tử/vân tay ->
     // Signpad/Vân tay") vì tên gọi đúng của thiết bị là signpad, không phải
     // ký điện tử.
@@ -346,7 +346,7 @@ export const EMR_CATEGORY_FIELDS: Record<EmrCategoryCode, EmrField[]> = {
     { key: "rollout_status", label: "Tình trạng triển khai", type: "select", options: ["Đã triển khai", "Đang thử nghiệm", "Chưa triển khai"] },
   ],
   // related_form_id is optional ("không bắt buộc") the same way every other
-  // "reference" field already is — the UI never requires a selection and the
+  // "reference" field already is - the UI never requires a selection and the
   // generic sanitizeDetails() only stores it when a value was actually
   // picked, so a guide document can stand alone or cover a whole process
   // rather than one specific form.

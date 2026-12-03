@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 const read = (p: string) => readFileSync(p, "utf8");
 
 // AlertStrip: dải thẻ cảnh báo nằm ngang (thay cho .alerts/.alert-row cũ là
-// danh sách dọc trong 1 panel) — khớp bố cục "dải cảnh báo khẩn cấp" trong
+// danh sách dọc trong 1 panel) - khớp bố cục "dải cảnh báo khẩn cấp" trong
 // ảnh tham khảo. Dùng chung AlertStripItem từ quality-alert-strip.ts, không
 // định nghĩa type trùng lặp.
 describe("AlertStrip (src/components/alert-strip.tsx): dải thẻ cảnh báo ngang, dùng chung AlertStripItem", () => {
@@ -18,7 +18,7 @@ describe("AlertStrip (src/components/alert-strip.tsx): dải thẻ cảnh báo n
     expect(source).toContain("if (!items.length) return <div className=\"empty-state compact\">{emptyText ||");
   });
 
-  it("mỗi item là Link bấm được tới href; eyebrow (nhãn mức độ) + title + action link bên phải + sub — đúng bố cục ảnh tham khảo Oryvia (nhãn nhỏ phía trên, không khoanh icon tròn to)", () => {
+  it("mỗi item là Link bấm được tới href; eyebrow (nhãn mức độ) + title + action link bên phải + sub - đúng bố cục ảnh tham khảo Oryvia (nhãn nhỏ phía trên, không khoanh icon tròn to)", () => {
     expect(source).toContain('<Link href={item.href} className="alert-strip-card"');
     expect(source).toContain('<span className={`alert-strip-eyebrow ${item.tone}`}>{item.eyebrow}</span>');
     expect(source).toContain('<span className="alert-strip-action">{item.actionText} →</span>');

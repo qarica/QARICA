@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
-// Phản hồi thực tế: "Đã thêm được phụ trách chính chưa thêm được hỗ trợ" —
+// Phản hồi thực tế: "Đã thêm được phụ trách chính chưa thêm được hỗ trợ" -
 // criteria_items chỉ có owner_department_id (1 khoa/phòng phụ trách chính).
 // Thêm support_department_ids (uuid[], nhiều khoa/phòng hỗ trợ, không bắt
 // buộc), mở rộng Bộ tiêu chí theo đúng hướng đã chọn (KHÔNG dùng bảng

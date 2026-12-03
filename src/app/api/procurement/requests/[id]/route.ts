@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { callerOrganizationId, requireApiPermission } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-// Duyệt MỘT cấp (Ban Giám đốc) — đã bỏ bước Tổng Giám đốc theo yêu cầu của chủ sở hữu.
+// Duyệt MỘT cấp (Ban Giám đốc) - đã bỏ bước Tổng Giám đốc theo yêu cầu của chủ sở hữu.
 // State machine: SUBMITTED -> (BGD_APPROVED | BGD_REJECTED)
 // BGD_APPROVED | BGD_REJECTED -> NOTIFIED
 // (TGD_APPROVED/TGD_REJECTED chỉ còn là trạng thái cũ của dữ liệu lịch sử, vẫn được thông báo bình thường.)

@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { NavGroupBar } from "@/components/nav-group-bar";
 
 // Nội dung dùng chung cho 2 mục menu: "Đào tạo" (/procedure-trainings: danh sách lớp + theo chủ đề) và
-// "Tự đọc hiểu" (/tu-doc-hieu). Báo cáo thực tế: "menu hơi bị rối" — trước đây 1 mục "Phổ biến &
+// "Tự đọc hiểu" (/tu-doc-hieu). Báo cáo thực tế: "menu hơi bị rối" - trước đây 1 mục "Phổ biến &
 // đào tạo" chứa cả 3 màn con. Tách 2 mục riêng để chọn đúng việc ngay từ menu; dữ liệu mỗi chế độ chỉ
 // nạp phần mình dùng (truy vấn không dùng giới hạn về 0 dòng).
 export type ProcedureTrainingsPageMode = "training" | "self_read";
@@ -28,7 +28,7 @@ export async function ProcedureTrainingsPageContent({ mode, initialStatusFilter 
 
   // Nhiệm vụ đào tạo tự tạo khi phát hành văn bản (dissemination_type =
   // TRAINING_REQUIRED, xem document-publications/[id]/route.ts) chỉ lưu
-  // document_publication_id — trước đây màn hình này còn chưa đọc/hiện cột
+  // document_publication_id - trước đây màn hình này còn chưa đọc/hiện cột
   // đó nên không ai biết 1 dòng Đào tạo đến từ văn bản nào. document-
   // publications chưa có trang chi tiết theo id nên chỉ liên kết về trang
   // danh sách, không phải 1 dòng cụ thể.
@@ -38,7 +38,7 @@ export async function ProcedureTrainingsPageContent({ mode, initialStatusFilter 
     : { data: [] as { id: string; title: string; document_code: string | null }[] };
   const sourceDocMap = new Map((sourceDocs ?? []).map((d) => [d.id, d]));
 
-  // Tỷ lệ hoàn thành (đã đào tạo / tổng số nhân sự đăng ký) — cùng cách tính
+  // Tỷ lệ hoàn thành (đã đào tạo / tổng số nhân sự đăng ký) - cùng cách tính
   // tổng hợp 1 query như /api/procedure-trainings, không N+1 theo từng dòng.
   const trainingIds = (data ?? []).map((t) => t.id);
   const { data: attendeeRows } = trainingIds.length
@@ -60,10 +60,10 @@ export async function ProcedureTrainingsPageContent({ mode, initialStatusFilter 
 
   // "1 chủ đề đào tạo có thể mở nhiều lớp nhiều đợt vào nhiều ngày khác
   // nhau... chỉ tổng hợp kết quả nhân viên hoàn thành bài đào tạo nhưng chỉ
-  // khác ngày hoàn thành" — tab "Theo chủ đề" gộp các đợt đào tạo cùng chủ
-  // đề (groupTrainingsByTopic — ưu tiên document_publication_id, fallback
+  // khác ngày hoàn thành" - tab "Theo chủ đề" gộp các đợt đào tạo cùng chủ
+  // đề (groupTrainingsByTopic - ưu tiên document_publication_id, fallback
   // procedure_name chuẩn hoá) và tính Đạt/Không đạt gộp theo mã NV qua các
-  // đợt (buildTopicCompletion, dùng chung computePassStatus — không tính
+  // đợt (buildTopicCompletion, dùng chung computePassStatus - không tính
   // lại logic lần 2).
   const { data: fullAttendeeRows } = trainingIds.length
     ? await supabase.from("procedure_training_attendees").select("id,training_id,employee_code,employee_name,department,job_title,attended").in("training_id", trainingIds)
@@ -94,10 +94,10 @@ export async function ProcedureTrainingsPageContent({ mode, initialStatusFilter 
   // Báo cáo thực tế: "Phần theo dõi quy trình đào tạo chưa thấy kết nối với
   // kiểm soát tài liệu... nên làm menu theo dõi gồm cả 2 nội dung [Tự đọc
   // hiểu + Cần đào tạo] để control chứ ko đưa phần xác nhận vào thư viện văn
-  // bản" — trang này giờ còn theo dõi "Tự đọc hiểu" (tab riêng), dữ liệu lấy
+  // bản" - trang này giờ còn theo dõi "Tự đọc hiểu" (tab riêng), dữ liệu lấy
   // từ document_publications (dissemination_type=SELF_READ, PUBLISHED, request_
   // type NEW). Báo cáo thực tế tiếp theo: "Tài liệu tự đọc hiểu không nên
-  // xác nhận bên trong QARICA mà chỉ xác nhận bằng QR hoặc link" — đã bỏ hẳn
+  // xác nhận bên trong QARICA mà chỉ xác nhận bằng QR hoặc link" - đã bỏ hẳn
   // route xác nhận trong app (/api/document-publications/[id]/acknowledge),
   // CHỈ còn xác nhận qua /xac-nhan-doc-hieu/[id] (công khai, không đăng
   // nhập). Dữ liệu acks cũ có user_id (từ cơ chế cũ) vẫn giữ nguyên, không
@@ -116,7 +116,7 @@ export async function ProcedureTrainingsPageContent({ mode, initialStatusFilter 
     ? await supabase.from("document_publication_acknowledgments").select("document_publication_id,user_id,department_id").in("document_publication_id", selfReadIds)
     : { data: [] as { document_publication_id: string; user_id: string | null; department_id: string | null }[] };
   // Báo cáo thực tế: "bên loại tự đọc hiểu cũng chưa có dashboard thống kê
-  // giám sát" — vì xác nhận giờ ẩn danh qua QR (không có tài khoản QARICA để
+  // giám sát" - vì xác nhận giờ ẩn danh qua QR (không có tài khoản QARICA để
   // so khớp từng người), tính tuân thủ theo CÙNG quy ước đã dùng ở module
   // đào tạo: số nhân viên khai báo theo khoa/phòng (departments.staff_count)
   // làm mẫu số, không suy ra danh sách "chưa xác nhận" theo từng người.
@@ -128,8 +128,8 @@ export async function ProcedureTrainingsPageContent({ mode, initialStatusFilter 
         title={mode === "self_read" ? "Tự đọc hiểu" : "Đào tạo"}
         description={
           mode === "self_read"
-            ? "Theo dõi tài liệu phổ biến theo hình thức tự đọc hiểu — nhân viên xác nhận qua QR/link, tuân thủ theo khoa/phòng."
-            : "Theo dõi đào tạo sau khi phát hành văn bản — khai báo lớp, nhân sự, điểm danh, bài kiểm tra và kết quả theo từng lớp hoặc theo chủ đề."
+            ? "Theo dõi tài liệu phổ biến theo hình thức tự đọc hiểu - nhân viên xác nhận qua QR/link, tuân thủ theo khoa/phòng."
+            : "Theo dõi đào tạo sau khi phát hành văn bản - khai báo lớp, nhân sự, điểm danh, bài kiểm tra và kết quả theo từng lớp hoặc theo chủ đề."
         }
         icon={mode === "self_read" ? "clipboard-check" : "book-open"}
       />

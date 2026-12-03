@@ -43,7 +43,7 @@ export function GenericChecklistRunClient({
 
   // Với câu SINGLE_CHOICE: option_value cao nhất = PASS, thấp nhất = FAIL, ở giữa = PARTIAL.
   // Với câu trả lời mặc định (không có options, vd PASS_FAIL): người chấm chọn
-  // thẳng 1 trong 4 kết quả — Đạt/Đạt 1 phần/Không đạt/Không áp dụng — nút bấm
+  // thẳng 1 trong 4 kết quả - Đạt/Đạt 1 phần/Không đạt/Không áp dụng - nút bấm
   // đã trả đúng code tương ứng (PASS/PARTIAL/FAIL/NA) nên chỉ cần gán điểm quy ước.
   function resolveResultStatus(item: Item, chosenValue: string): { result: string; score: number | null } {
     if (item.answer_type === "SINGLE_CHOICE" && item.options.length) {

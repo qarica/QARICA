@@ -58,7 +58,7 @@ export async function POST(request: Request) {
 
   // HSBA: báo cáo tháng phải tính theo tháng hồ sơ RA VIỆN, không phải tháng
   // thực hiện audit (audit thường làm sau khi bệnh nhân đã ra viện, có thể
-  // rơi sang tháng sau) — period luôn được suy ra từ discharge_date phía
+  // rơi sang tháng sau) - period luôn được suy ra từ discharge_date phía
   // server, không nhận period do client tự gửi, để tránh 2 nguồn sự thật
   // lệch nhau cho cùng một "hồ sơ thuộc tháng nào". Phác đồ điều trị/QTKT
   // nội trú không gắn với ngày ra viện nên vẫn dùng period do client chọn.
@@ -101,7 +101,7 @@ export async function POST(request: Request) {
   const partialFindingById = new Map((items ?? []).map((i: any) => [i.id, i.create_finding_on_partial === true]));
 
   // HSBA tiếp tục chỉ chấp nhận PASS/FAIL như cũ ("Bảng kiểm thường quy Hồ sơ
-  // bệnh án chưa đụng") — Phác đồ điều trị và QTKT nội trú là kiểm bổ sung,
+  // bệnh án chưa đụng") - Phác đồ điều trị và QTKT nội trú là kiểm bổ sung,
   // được chấm thêm PARTIAL (Đạt 1 phần)/NA (Không áp dụng), theo yêu cầu
   // tường minh của người dùng. Cột result/overall_result đã được nới check
   // constraint tương ứng (xem migration 20261027_hsba_audit_partial_na_result_v1.sql).
@@ -116,7 +116,7 @@ export async function POST(request: Request) {
   if (!normalizedResults.length) return NextResponse.json({ error: "Không có tiêu chí hợp lệ để lưu." }, { status: 400 });
 
   // Tổng hợp: FAIL nếu có bất kỳ tiêu chí FAIL, PARTIAL nếu không có FAIL
-  // nhưng có tiêu chí PARTIAL, còn lại PASS — HSBA không bao giờ tạo ra
+  // nhưng có tiêu chí PARTIAL, còn lại PASS - HSBA không bao giờ tạo ra
   // PARTIAL nên công thức này cho HSBA kết quả y hệt trước đây.
   const overallResult = normalizedResults.some((r) => r.result === "FAIL") ? "FAIL" : normalizedResults.some((r) => r.result === "PARTIAL") ? "PARTIAL" : "PASS";
 
@@ -146,7 +146,7 @@ export async function POST(request: Request) {
 
   // Explicit business rule: chỉ bảng kiểm HSBA mới trả lỗi về khoa xử lý.
   // Phác đồ điều trị và QTKT nội trú là kiểm bổ sung không bắt buộc, không
-  // tạo "lỗi" gửi khoa — kết quả Không đạt của 2 loại này chỉ nằm trong
+  // tạo "lỗi" gửi khoa - kết quả Không đạt của 2 loại này chỉ nằm trong
   // hsba_audit_item_results để tính vào báo cáo tháng, không có vòng đời
   // finding/SEND nào cả.
   const failedResults = (itemResults ?? []).filter((r: any) => r.result === "FAIL");
@@ -159,7 +159,7 @@ export async function POST(request: Request) {
       audit_id: audit.id,
       item_result_id: r.id,
       department_id: departmentId,
-      description: `${itemContentById.get(r.checklist_item_id) || "Tiêu chí"}${r.note ? ` — ${r.note}` : ""}`,
+      description: `${itemContentById.get(r.checklist_item_id) || "Tiêu chí"}${r.note ? ` - ${r.note}` : ""}`,
       status: "OPEN",
       audit_type: auditType,
     }));

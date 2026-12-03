@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { csvToRows, htmlToRows, toCell, toXlsxName } from "./xlsx-rows";
 
-describe("xlsx-rows — mọi nút Xuất Excel trả .xlsx thật", () => {
+describe("xlsx-rows - mọi nút Xuất Excel trả .xlsx thật", () => {
   it("CSV có BOM, dấu ngoặc kép, xuống dòng trong ô", () => {
     const rows = csvToRows('﻿"Mã","Tên"\r\nFND-1,"Có ""trích"" và\nxuống dòng"\r\n');
     expect(rows).toEqual([["Mã", "Tên"], ["FND-1", 'Có "trích" và\nxuống dòng']]);

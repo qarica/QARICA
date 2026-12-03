@@ -40,7 +40,7 @@ export default async function HsbaAuditOverviewPage({ searchParams }: { searchPa
     .filter((t): t is { id: string; name: string; versionId: string; versionNo: number } => t !== null);
 
   // "Nhân viên phụ trách" trong dropdown chỉ liệt kê nhân sự ĐANG hoạt động
-  // của đúng khoa (xem department-staff/route.ts) — nếu người đã gán trước đó
+  // của đúng khoa (xem department-staff/route.ts) - nếu người đã gán trước đó
   // đã ngưng hoạt động hoặc đổi khoa/phòng, dropdown sẽ không có option khớp
   // giá trị owner_user_id hiện tại, hiện ra như "chưa gán" dù DB vẫn lưu đúng.
   // Resolve tên người đã gán KHÔNG lọc is_active để client luôn hiện đúng,

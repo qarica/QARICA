@@ -39,7 +39,7 @@ export async function RegistryModulePage({config,topSlot,recordFilter}:{config:R
  const filterIds=recordFilter?new Set(recordFilter.recordIds):null;const raw=((data??[]) as any[]).filter(r=>!isOperationallyHiddenStatus(r.lifecycle_status)&&(!filterIds||filterIds.has(r.id)));const depIds=Array.from(new Set(raw.map(r=>r.owner_department_id).filter(Boolean)));const userIds=Array.from(new Set(raw.map(r=>r.owner_user_id).filter(Boolean)));
  const [deps,profiles]=await Promise.all([depIds.length?supabase.from("departments").select("id,name,short_name").in("id",depIds):Promise.resolve({data:[],error:null}),userIds.length?supabase.from("profiles").select("user_id,full_name,email").in("user_id",userIds):Promise.resolve({data:[],error:null})]);
  const depMap=new Map((deps.data??[]).map((r:any)=>[r.id,r.short_name||r.name]));const profileMap=new Map((profiles.data??[]).map((r:any)=>[r.user_id,r.full_name||r.email||r.user_id]));
- const rows=raw.map(r=>({...r,department_name:depMap.get(r.owner_department_id)||"—",owner_name:profileMap.get(r.owner_user_id)||"Chưa gán người",route:routeForRecord(r.record_type,r.id)}));
+ const rows=raw.map(r=>({...r,department_name:depMap.get(r.owner_department_id)||"-",owner_name:profileMap.get(r.owner_user_id)||"Chưa gán người",route:routeForRecord(r.record_type,r.id)}));
  const assessmentType=createType&&ASSESSMENT_ANALYTICS_TYPES.has(createType)?createType:null;
  const correctiveType=createType&&CORRECTIVE_ANALYTICS_TYPES.has(createType)?createType:null;
  const operationsType=createType&&OPERATIONS_ANALYTICS_TYPES.has(createType)?createType:null;

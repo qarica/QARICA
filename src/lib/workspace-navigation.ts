@@ -34,7 +34,7 @@ export const WORKSPACES: WorkspaceDefinition[] = [
     root: "/indicators",
     title: "Đo lường chất lượng",
     eyebrow: "Chỉ số · giám sát · bảng kiểm",
-    // Yêu cầu thực tế: "Dời danh mục chỉ số vào nút quản lý chỉ số" — bỏ tab
+    // Yêu cầu thực tế: "Dời danh mục chỉ số vào nút quản lý chỉ số" - bỏ tab
     // "Danh mục chỉ số" riêng (trùng với nút "Quản lý chỉ số" sẵn có ở trang
     // /indicators), tránh 2 lối vào cho cùng 1 trang /indicators/catalog.
     tabs: [
@@ -46,7 +46,7 @@ export const WORKSPACES: WorkspaceDefinition[] = [
     root: "/assessments",
     title: "Đánh giá & Tiếp đoàn",
     eyebrow: "Tự đánh giá · đánh giá ngoài · tracer · tiếp đoàn",
-    // Yêu cầu thực tế: "Dời nút bộ tiêu chí vào nút quản lý bộ tiêu chí" — bỏ
+    // Yêu cầu thực tế: "Dời nút bộ tiêu chí vào nút quản lý bộ tiêu chí" - bỏ
     // tab "Bộ tiêu chí" riêng (trùng với nút "Quản lý bộ tiêu chí" sẵn có ở
     // trang /assessments, cùng trỏ tới /assessments/catalog).
     tabs: [

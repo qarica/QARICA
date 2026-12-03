@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 const read = (p: string) => readFileSync(p, "utf8");
 
 // Bảng kiểm QTKT/phác đồ điều trị dùng chung engine "generic checklist" (không
-// phải Bảng kiểm thường quy Hồ sơ bệnh án — module đó dùng hsba_checklist_templates
-// riêng và không bị đụng tới ở đây, cũng không phải 5S — có màn hình chấm điểm
+// phải Bảng kiểm thường quy Hồ sơ bệnh án - module đó dùng hsba_checklist_templates
+// riêng và không bị đụng tới ở đây, cũng không phải 5S - có màn hình chấm điểm
 // riêng). Trước đây, câu trả lời mặc định (PASS_FAIL, không có options) chỉ có
 // 2 nút Đạt/Không đạt dù backend (ALLOWED_RESULTS, RPC lưu kết quả) đã luôn hỗ
 // trợ PARTIAL. Phân nhóm tiêu chí tự khai báo đã có sẵn từ trước (nhóm mục/section
@@ -34,14 +34,14 @@ describe("Generic checklist (QTKT/phác đồ): 4 mức đánh giá thay vì ch�
     expect(route).toContain('const ALLOWED_RESULTS = new Set(["PASS", "FAIL", "NA", "PARTIAL"]);');
   });
 
-  it("nhóm tiêu chí (section) đã tự khai báo tên từ trước — không hardcode Lâm sàng/Cận lâm sàng", () => {
+  it("nhóm tiêu chí (section) đã tự khai báo tên từ trước - không hardcode Lâm sàng/Cận lâm sàng", () => {
     const editor = read("src/components/checklist-template-editor-client.tsx");
     expect(editor).toContain("Tên nhóm mục");
     expect(editor).not.toContain('"Lâm sàng"');
     expect(editor).not.toContain('"Cận lâm sàng"');
   });
 
-  it("trang chi tiết đợt giám sát hiển thị nhãn và màu riêng cho Đạt 1 phần, không lẫn vào Không đạt/—", () => {
+  it("trang chi tiết đợt giám sát hiển thị nhãn và màu riêng cho Đạt 1 phần, không lẫn vào Không đạt/-", () => {
     const page = read("src/app/(app)/monitoring/[id]/page.tsx");
     expect(page).toContain('PARTIAL: "Đạt một phần"');
     expect(page).toContain('row.response?.result_status === "PARTIAL" ? "warning"');

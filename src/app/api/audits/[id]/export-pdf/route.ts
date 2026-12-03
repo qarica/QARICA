@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { rgb } from "pdf-lib";
 
 // Xuất PDF tổng hợp 1 cuộc Audit/Tracer: thông tin chung + danh sách Finding
-// liên kết — dùng làm phiếu tóm tắt khi tiếp đoàn kiểm tra. Đây là bản tóm tắt
+// liên kết - dùng làm phiếu tóm tắt khi tiếp đoàn kiểm tra. Đây là bản tóm tắt
 // dựng bằng pdf-lib (không phải in nguyên trang web như /audits/[id]/print),
 // nên chỉ gồm các trường cốt lõi; xem docs/DATA_DICTIONARY.md để biết đầy đủ
 // trường của "audits". Font tiếng Việt: xem ghi chú trong src/lib/pdf/vietnamese-pdf.ts
@@ -49,10 +49,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   y -= 28;
 
   const fields: [string, string][] = [
-    ["Loại Audit / Tracer", audit.audit_type || "—"],
-    ["Trạng thái", STATUS_LABEL[String(audit.workflow_status)] || String(audit.workflow_status || "—")],
-    ["Bắt đầu", audit.start_date || "—"],
-    ["Kết thúc", audit.end_date || "—"],
+    ["Loại Audit / Tracer", audit.audit_type || "-"],
+    ["Trạng thái", STATUS_LABEL[String(audit.workflow_status)] || String(audit.workflow_status || "-")],
+    ["Bắt đầu", audit.start_date || "-"],
+    ["Kết thúc", audit.end_date || "-"],
     ["Trưởng đoàn/phụ trách", (leadAuditor as any)?.full_name || (leadAuditor as any)?.email || "Chưa gán"],
   ];
   for (const [label, value] of fields) {
@@ -77,7 +77,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   } else {
     for (const f of findings as any[]) {
       if (y < 90) { y = 800; doc.addPage([595.28, 841.89]); }
-      const tag = `[${SEVERITY_LABEL[String(f.severity)] || f.severity || "—"} · ${STATUS_LABEL[String(f.workflow_status)] || f.workflow_status || "—"}${f.due_date ? ` · Hạn ${f.due_date}` : ""}]`;
+      const tag = `[${SEVERITY_LABEL[String(f.severity)] || f.severity || "-"} · ${STATUS_LABEL[String(f.workflow_status)] || f.workflow_status || "-"}${f.due_date ? ` · Hạn ${f.due_date}` : ""}]`;
       page.drawText(tag, { x: marginX, y, size: 9, font: bold, color: rgb(0.55, 0.15, 0.15) });
       y -= 13;
       y = drawWrappedText(page, regular, f.description || "(chưa có mô tả)", { x: marginX, y, size: 10, maxWidth: 595.28 - marginX * 2 });

@@ -5,8 +5,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 const SELECT_COLUMNS = "id,training_id,employee_name,employee_code,department,job_title,attended,attended_at,notes,checked_in_at";
 
 // Điểm số không còn nằm trên chính attendee (xem migration
-// 20261130000000_procedure_training_rounds_results_v1.sql — "kỳ thi nào",
-// 1 người có thể có N đợt kiểm tra) — GET gắn thêm `results` (điểm theo
+// 20261130000000_procedure_training_rounds_results_v1.sql - "kỳ thi nào",
+// 1 người có thể có N đợt kiểm tra) - GET gắn thêm `results` (điểm theo
 // từng đợt) bằng 1 query tổng hợp, không N+1 theo từng người.
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiPermission("procedure_training.view");

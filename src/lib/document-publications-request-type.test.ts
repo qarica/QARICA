@@ -8,13 +8,13 @@ const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8")
 // hồi hay viết mới đều phải qua đề nghị văn bản mới. Có thể đổi thành Tạo
 // yêu cầu" -> đối chiếu với TA2.QLCL.QT.06 (quy trình kiểm soát tài liệu
 // thật, lưu đồ 4.2/4.4/4.5): bước đầu tiên luôn là "Đề nghị viết mới/ sửa
-// đổi/ thu hồi tài liệu" — đúng 3 loại yêu cầu, qua 1 cổng duyệt chung rồi
+// đổi/ thu hồi tài liệu" - đúng 3 loại yêu cầu, qua 1 cổng duyệt chung rồi
 // rẽ nhánh. Viết mới/sửa đổi đi đủ chuỗi soạn thảo->góp ý->rà soát->phê
 // duyệt->trình ký->phát hành; thu hồi chỉ qua đúng bước duyệt đầu rồi thực
-// hiện ngay — KHÔNG qua soạn thảo/góp ý/rà soát/phê duyệt. document_publications
+// hiện ngay - KHÔNG qua soạn thảo/góp ý/rà soát/phê duyệt. document_publications
 // giờ có request_type (NEW/UPDATE/RETRACT) + target_document_id (văn bản ĐÃ
 // PUBLISHED mà yêu cầu UPDATE/RETRACT nhắm tới).
-describe("Document publications — Tạo yêu cầu (NEW/UPDATE/RETRACT), đối chiếu QT.06 thật", () => {
+describe("Document publications - Tạo yêu cầu (NEW/UPDATE/RETRACT), đối chiếu QT.06 thật", () => {
   it("migration thêm request_type/target_document_id/retracted_at + RETRACTED vào constraint stage, không đụng cột/constraint khác", () => {
     const migration = read("supabase/migrations/20261125000000_document_publication_request_type_v1.sql");
     expect(migration).toContain("add column if not exists request_type text not null default 'NEW' check (request_type in ('NEW','UPDATE','RETRACT'))");
@@ -41,7 +41,7 @@ describe("Document publications — Tạo yêu cầu (NEW/UPDATE/RETRACT), đố
     expect(route).toContain('if (pending && pending.length) return NextResponse.json({ error: "Văn bản này đang có 1 yêu cầu cập nhật/thu hồi khác chưa xử lý xong." }, { status: 400 });');
   });
 
-  it("nextStage(): RETRACT nhảy thẳng REQUESTED→PUBLISHED (chỉ 1 cổng duyệt, khớp lưu đồ QT.06 thật — không có bước soạn thảo/góp ý/rà soát/phê duyệt cho thu hồi)", () => {
+  it("nextStage(): RETRACT nhảy thẳng REQUESTED→PUBLISHED (chỉ 1 cổng duyệt, khớp lưu đồ QT.06 thật - không có bước soạn thảo/góp ý/rà soát/phê duyệt cho thu hồi)", () => {
     const types = read("src/lib/document-publication-types.ts");
     expect(types).toContain('if (requestType === "RETRACT" && stage === "REQUESTED") return "PUBLISHED";');
   });
@@ -52,7 +52,7 @@ describe("Document publications — Tạo yêu cầu (NEW/UPDATE/RETRACT), đố
     expect(route).toContain("const upcoming = nextStage(current.stage, requestType);");
   });
 
-  it("PATCH ADVANCE: khi upcoming=PUBLISHED và requestType=RETRACT, KHÔNG đòi mã/ngày/phổ biến/phiên bản — chỉ chuyển target sang RETRACTED, đặt retracted_at, xoá review_date (ngưng nhắc rà soát)", () => {
+  it("PATCH ADVANCE: khi upcoming=PUBLISHED và requestType=RETRACT, KHÔNG đòi mã/ngày/phổ biến/phiên bản - chỉ chuyển target sang RETRACTED, đặt retracted_at, xoá review_date (ngưng nhắc rà soát)", () => {
     const route = read("src/app/api/document-publications/[id]/route.ts");
     const retractBlock = route.slice(route.indexOf('if (upcoming === "PUBLISHED" && requestType === "RETRACT")'), route.indexOf('} else if (upcoming === "PUBLISHED") {'));
     expect(retractBlock).toContain('if (!current.target_document_id) return NextResponse.json({ error: "Yêu cầu thu hồi thiếu văn bản đích." }, { status: 400 });');
@@ -69,7 +69,7 @@ describe("Document publications — Tạo yêu cầu (NEW/UPDATE/RETRACT), đố
     expect(route).toContain('const { error: targetError } = await admin.from("document_publications").update(targetUpdate).eq("id", targetId).eq("organization_id", organizationId);');
   });
 
-  it("PATCH ADVANCE: recordDocumentVersion() ghi vào targetId (target khi UPDATE, chính nó khi NEW) — version history luôn gắn đúng văn bản thật đang hiển thị", () => {
+  it("PATCH ADVANCE: recordDocumentVersion() ghi vào targetId (target khi UPDATE, chính nó khi NEW) - version history luôn gắn đúng văn bản thật đang hiển thị", () => {
     const route = read("src/app/api/document-publications/[id]/route.ts");
     expect(route).toContain("documentPublicationId: targetId!,");
   });
@@ -84,7 +84,7 @@ describe("Document publications — Tạo yêu cầu (NEW/UPDATE/RETRACT), đố
   });
 
   // Báo cáo thực tế: "Chỗ chọn văn bản cập nhật/thu hồi nên cho phép gõ tìm
-  // nhanh hơn là kéo list" — thay <select> (phải kéo/dò qua hàng trăm văn
+  // nhanh hơn là kéo list" - thay <select> (phải kéo/dò qua hàng trăm văn
   // bản) bằng ô input gõ tìm theo tên/mã + dropdown tối đa 20 gợi ý khớp
   // nhất, bấm 1 gợi ý mới chốt targetDocumentId (gõ dở chưa chọn thì nút Gửi
   // yêu cầu vẫn disabled vì targetDocumentId rỗng).
@@ -109,7 +109,7 @@ describe("Document publications — Tạo yêu cầu (NEW/UPDATE/RETRACT), đố
     expect(client).toContain('target_document_id: requestType === "NEW" ? null : targetDocumentId,');
   });
 
-  it("UI: Thư viện văn bản/Đang xử lý/Tài liệu hết hiệu lực lọc đúng theo stage+request_type — yêu cầu UPDATE/RETRACT đã PUBLISHED (đã xử lý xong) KHÔNG lẫn vào Thư viện văn bản như văn bản thật", () => {
+  it("UI: Thư viện văn bản/Đang xử lý/Tài liệu hết hiệu lực lọc đúng theo stage+request_type - yêu cầu UPDATE/RETRACT đã PUBLISHED (đã xử lý xong) KHÔNG lẫn vào Thư viện văn bản như văn bản thật", () => {
     const client = read("src/components/document-publications-client.tsx");
     expect(client).toContain('.filter((d) => d.stage === "PUBLISHED" && d.request_type === "NEW")');
     expect(client).toContain('.filter((d) => d.stage !== "PUBLISHED" && d.stage !== "RETRACTED")');
@@ -122,7 +122,7 @@ describe("Document publications — Tạo yêu cầu (NEW/UPDATE/RETRACT), đố
     expect(client).toContain("{retracted.map((d) => (");
   });
 
-  it("UI: Thu hồi KHÔNG qua form 'Phát hành' (startPublish/publishingId, đòi mã/ngày/phổ biến/phiên bản) — chỉ 1 nút xác nhận gọi advance() thẳng, khớp QT.06 (thu hồi chỉ qua 1 bước duyệt)", () => {
+  it("UI: Thu hồi KHÔNG qua form 'Phát hành' (startPublish/publishingId, đòi mã/ngày/phổ biến/phiên bản) - chỉ 1 nút xác nhận gọi advance() thẳng, khớp QT.06 (thu hồi chỉ qua 1 bước duyệt)", () => {
     const client = read("src/components/document-publications-client.tsx");
     expect(client).toContain("async function confirmRetract(doc: DocumentPublication) {");
     expect(client).toContain("if (!window.confirm(");
@@ -134,6 +134,6 @@ describe("Document publications — Tạo yêu cầu (NEW/UPDATE/RETRACT), đố
   it("UI: badge loại yêu cầu + văn bản đích hiện trong 'Đang xử lý' khi request_type khác NEW, giúp người duyệt biết yêu cầu này là gì", () => {
     const client = read("src/components/document-publications-client.tsx");
     expect(client).toContain('{d.request_type !== "NEW" ? <span className={`status-badge ${d.request_type === "RETRACT" ? "danger" : "warning"}`}>{REQUEST_TYPE_LABEL[d.request_type]}</span> : null}');
-    expect(client).toContain("Văn bản đích: {documentById.get(d.target_document_id)?.title || \"—\"}");
+    expect(client).toContain("Văn bản đích: {documentById.get(d.target_document_id)?.title || \"-\"}");
   });
 });

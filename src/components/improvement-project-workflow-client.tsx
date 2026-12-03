@@ -290,8 +290,8 @@ export function ImprovementProjectWorkflowClient({ recordId, status, canManage, 
       </section> : null}
 
       {canManage && objectiveRows.length ? <div className="table-wrap">
-        <table className="data-table"><thead><tr><th>#</th><th>Mục tiêu SMART</th><th>Chỉ số</th><th>Baseline</th><th>Target</th><th>Hạn</th>{status === "DRAFT" ? <th>Thao tác</th> : null}</tr></thead><tbody>
-          {objectiveRows.map((item) => <tr key={item.id}><td>{item.order}</td><td>{item.statement}</td><td>{item.indicator || "—"}</td><td>{item.baseline ?? "—"}</td><td>{item.target ?? "—"}{item.unit ? ` ${item.unit}` : ""}</td><td>{item.due_date || "—"}</td>{status === "DRAFT" ? <td><div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}><button type="button" className="button tertiary small" disabled={busy} onClick={() => editObjective(item)}>Sửa</button><button type="button" className="button danger small" disabled={busy} onClick={() => void deleteObjective(item)}>Xóa</button></div></td> : null}</tr>)}
+        <table className="data-table"><thead><tr><th>STT</th><th>Mục tiêu SMART</th><th>Chỉ số</th><th>Baseline</th><th>Target</th><th>Hạn</th>{status === "DRAFT" ? <th>Thao tác</th> : null}</tr></thead><tbody>
+          {objectiveRows.map((item) => <tr key={item.id}><td>{item.order}</td><td>{item.statement}</td><td>{item.indicator || "-"}</td><td>{item.baseline ?? "-"}</td><td>{item.target ?? "-"}{item.unit ? ` ${item.unit}` : ""}</td><td>{item.due_date || "-"}</td>{status === "DRAFT" ? <td><div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}><button type="button" className="button tertiary small" disabled={busy} onClick={() => editObjective(item)}>Sửa</button><button type="button" className="button danger small" disabled={busy} onClick={() => void deleteObjective(item)}>Xóa</button></div></td> : null}</tr>)}
         </tbody></table>
       </div> : null}
 
@@ -315,7 +315,7 @@ export function ImprovementProjectWorkflowClient({ recordId, status, canManage, 
           {phaseSummary.map((item) => <div key={item.key}><strong>{item.count}</strong><span>{PHASE_LABEL[item.key]}</span></div>)}
         </div>
         <div className="table-wrap">
-          <table className="data-table"><thead><tr><th>#</th><th>PDSA</th><th>Milestone</th><th>Thời gian</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
+          <table className="data-table"><thead><tr><th>STT</th><th>PDSA</th><th>Milestone</th><th>Thời gian</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
             {milestoneRows.map((item) => {
               const canEdit = milestoneEditable && item.status === "PLANNED";
               const canDelete = status === "DRAFT" && item.status === "PLANNED";
@@ -324,7 +324,7 @@ export function ImprovementProjectWorkflowClient({ recordId, status, canManage, 
               const canReset = status === "IN_PROGRESS" && item.status === "IN_PROGRESS";
               const canReopen = status === "IN_PROGRESS" && item.status === "COMPLETED";
               const hasAction = canEdit || canDelete || canStart || canComplete || canReset || canReopen;
-              return <tr key={item.id}><td>{item.order}</td><td>{PHASE_LABEL[item.phase] || item.phase}</td><td><strong>{item.title}</strong>{item.description ? <div style={{ color: "#64748b", fontSize: 12 }}>{item.description}</div> : null}</td><td>{item.start_date || "—"} → {item.end_date || "—"}</td><td>{MILESTONE_STATUS_LABEL[item.status] || item.status}</td><td>{hasAction ? <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              return <tr key={item.id}><td>{item.order}</td><td>{PHASE_LABEL[item.phase] || item.phase}</td><td><strong>{item.title}</strong>{item.description ? <div style={{ color: "#64748b", fontSize: 12 }}>{item.description}</div> : null}</td><td>{item.start_date || "-"} → {item.end_date || "-"}</td><td>{MILESTONE_STATUS_LABEL[item.status] || item.status}</td><td>{hasAction ? <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                 {canStart ? <button type="button" className="button primary small" disabled={busy} onClick={() => void milestoneStatusCmd(item, "START")}>Bắt đầu</button> : null}
                 {canComplete ? <button type="button" className="button primary small" disabled={busy} onClick={() => void milestoneStatusCmd(item, "COMPLETE")}>Hoàn thành</button> : null}
                 {canReset ? <button type="button" className="button tertiary small" disabled={busy} onClick={() => void milestoneStatusCmd(item, "RESET")}>Hoàn về dự kiến</button> : null}

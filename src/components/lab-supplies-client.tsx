@@ -14,7 +14,7 @@ import { num, type Closing, type Item, type Lot, type Movement, type Toast } fro
 import { LabVoucher, type VoucherIncoming } from "@/components/lab-supplies-voucher";
 import { findItemByScan, type KanbanColumnKey, type SupplyKind } from "@/lib/lab-supplies";
 
-// KHO HÓA CHẤT & VTYT XN — bố cục theo ĐÚNG LUỒNG VIỆC của thủ kho:
+// KHO HÓA CHẤT & VTYT XN - bố cục theo ĐÚNG LUỒNG VIỆC của thủ kho:
 //   Tồn kho (xem còn gì, cần làm gì) → Nhập kho (hàng về) → Xuất kho (cấp phát/hủy) → Kiểm kê & chốt kỳ → Sổ kho & báo cáo → Danh mục (thiết lập).
 // Một thanh "Tìm hoặc quét mã" dùng chung; quét mã tùy màn hình đang mở: ở Tồn kho/Sổ/Danh mục → mở chi tiết vật tư,
 // ở Nhập/Xuất → thêm một dòng vào phiếu. Mỗi nghiệp vụ chỉ có MỘT nơi làm (không còn nút/tab trùng nhau).
@@ -87,7 +87,7 @@ export function LabSuppliesClient({ supplyKind, items, lots, movements, lastClos
         return false;
       }
       setIncoming({ itemId: found.id, key: Date.now(), target: tab === "issue" ? "ISSUE" : "RECEIPT" });
-      setScanFeedback(`Đã thêm vào phiếu: ${found.code} — ${found.name}`);
+      setScanFeedback(`Đã thêm vào phiếu: ${found.code} - ${found.name}`);
       return true;
     }
     setScanOpen(false);

@@ -4,10 +4,10 @@ import { describe, expect, it } from "vitest";
 const read = (p: string) => readFileSync(p, "utf8");
 
 // Yêu cầu: tách "Phạm vi áp dụng" ra khỏi modal thêm/sửa của riêng danh mục
-// Khai báo biểu mẫu (BIEU_MAU) — thay bằng 1 nút trên toolbar (như "Tiến độ
+// Khai báo biểu mẫu (BIEU_MAU) - thay bằng 1 nút trên toolbar (như "Tiến độ
 // triển khai") mở ra ma trận: hàng là biểu mẫu, cột là khoa/phòng, tick =
 // áp dụng. Các danh mục khác vẫn giữ fieldset inline như cũ.
-describe("EMR Khai báo biểu mẫu — ma trận Phạm vi áp dụng tách khỏi modal", () => {
+describe("EMR Khai báo biểu mẫu - ma trận Phạm vi áp dụng tách khỏi modal", () => {
   const client = read("src/components/emr-category-client.tsx");
 
   it("có nút toolbar 'Phạm vi áp dụng' riêng cho BIEU_MAU, cạnh nút Tiến độ triển khai", () => {
@@ -36,9 +36,9 @@ describe("EMR Khai báo biểu mẫu — ma trận Phạm vi áp dụng tách kh
     expect(client).toContain("disabled={!canManage || scopeLocked}");
   });
 
-  it("fieldset 'Khoa/phòng — Phạm vi áp dụng' inline trong modal KHÔNG còn hiện cho BIEU_MAU — chỉ các danh mục khác", () => {
+  it("fieldset 'Khoa/phòng - Phạm vi áp dụng' inline trong modal KHÔNG còn hiện cho BIEU_MAU - chỉ các danh mục khác", () => {
     expect(client).toContain('{categoryCode !== "BIEU_MAU" ? (');
-    expect(client).toContain("<legend>Khoa/phòng — Phạm vi áp dụng</legend>");
+    expect(client).toContain("<legend>Khoa/phòng - Phạm vi áp dụng</legend>");
   });
 
   it("PATCH /api/emr/items/[id] (dùng để lưu từng ô) yêu cầu quyền emr.manage, không phải emr.view", () => {

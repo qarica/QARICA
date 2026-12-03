@@ -25,7 +25,7 @@ const NAV_ICON_TONE: Record<string, string> = {
 
 
 
-// Single source of truth for "is this child the active route" — shared by the
+// Single source of truth for "is this child the active route" - shared by the
 // per-link active class and by the accordion group's auto-expand resolution,
 // so the two never drift apart.
 function hrefMatches(pathname: string, href: string) {
@@ -34,7 +34,7 @@ function hrefMatches(pathname: string, href: string) {
 }
 
 // Khi các trang con của workspace là từng dòng riêng trong sidebar (vd /risks và /risks/score-tool), chỉ dòng có đường dẫn
-// khớp DÀI NHẤT được sáng — không để /risks/score-tool làm sáng luôn dòng Risk Register (/risks).
+// khớp DÀI NHẤT được sáng - không để /risks/score-tool làm sáng luôn dòng Risk Register (/risks).
 let ALL_NAV_HREFS: string[] = [];
 function isChildActive(pathname: string, child: NavItem, currentWorkspaceRoot: string | null) {
   if (child.workspaceRoot) return currentWorkspaceRoot === child.workspaceRoot;
@@ -53,22 +53,22 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
   const [mobileOpen, setMobileOpen] = useState(false); const [profileOpen, setProfileOpen] = useState(false); const [navigating, setNavigating] = useState(false); const [sidebarCollapsed, setSidebarCollapsed] = useState(false); const [attention, setAttention] = useState<AttentionState>({});
   const workspace = visibleWorkspaceForPath(pathname, user); const currentWorkspaceRoot = workspaceRootForPath(pathname); const adminHref = adminLandingHref(user);
   // "Việc của tôi" is intentionally not a sidebar nav group (see navigation.ts)
-  // — it lives here, in the topbar, so it is reachable in one click from
+  // - it lives here, in the topbar, so it is reachable in one click from
   // every screen instead of one accordion-expand away like the business
   // modules. Gated the same way the old sidebar entry was (tasks.view).
   const canSeeMyWork = user.permissions.includes("tasks.view");
   const myWorkBadgeCount = attention["/tasks"]?.count ?? 0;
   // Explicit request: "Lịch QLCL" từng chỉ nằm trong accordion ĐIỀU HÀNH CHẤT
-  // LƯỢNG (mở nhóm rồi mới bấm được) — đưa ra topbar để xem lịch trong 1 lần
+  // LƯỢNG (mở nhóm rồi mới bấm được) - đưa ra topbar để xem lịch trong 1 lần
   // bấm từ bất kỳ màn hình nào, giống cách "Việc của tôi" đã làm. Gate theo
   // đúng permission set mà /calendar/page.tsx đã yêu cầu.
   const canSeeCalendar = ["dashboard.view","tasks.view","plans.view","plans.manage","monitoring.view","monitoring.perform","reports.view","inspections.view"].some((code) => user.permissions.includes(code));
-  // Báo cáo thực tế: "Mất chổ xem sổ ghi chú" — sau khi bỏ "Sổ tay cá nhân"
+  // Báo cáo thực tế: "Mất chổ xem sổ ghi chú" - sau khi bỏ "Sổ tay cá nhân"
   // khỏi sidebar, cách DUY NHẤT để XEM lại các ghi chú đã lưu là mở panel ghi
-  // nhanh (FAB góc dưới phải, biểu tượng bút — gợi ý "viết mới" chứ không
+  // nhanh (FAB góc dưới phải, biểu tượng bút - gợi ý "viết mới" chứ không
   // phải "xem lại") rồi bấm đúng icon nhỏ book-open bên trong panel đó. Thêm
   // hẳn 1 nút topbar riêng dẫn thẳng /me, cùng cách Việc của tôi/Lịch QLCL đã
-  // làm — /me (PersonalWorkspacePage) không yêu cầu permission riêng nào nên
+  // làm - /me (PersonalWorkspacePage) không yêu cầu permission riêng nào nên
   // nút này hiện cho mọi người dùng đã đăng nhập.
   const [expandedGroupId, setExpandedGroupId] = useState<string | null>(() => resolveActiveGroupId(pathname, navGroups, currentWorkspaceRoot));
 
@@ -127,7 +127,7 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
   function renderBadge(badge: { count: number; urgent: boolean } | undefined, className = "nav-attention-badge") { if (!badge?.count) return null; return <span className={`${className} ${badge.urgent ? "urgent" : "warning"}`}>{badge.count > 99 ? "99+" : badge.count}</span>; }
   function renderChild(item: NavItem, asGroupLink?: boolean, tone?: string) { const baseHref = item.href.split("?")[0]; const itemRoot = item.workspaceRoot || baseHref; const active = isChildActive(pathname, item, currentWorkspaceRoot); const badge = attention[itemRoot]; return <Link key={`${itemRoot}:${item.label}`} href={item.href} prefetch={false} aria-current={active ? "page" : undefined} className={asGroupLink ? `nav-link nav-group-link ${active ? "active" : ""}` : `nav-link nav-child-link ${active ? "active" : ""}`} title={`${item.label}${badge?.count ? ` · ${badge.count} việc cần chú ý` : ""}`} onMouseEnter={() => router.prefetch(item.href)} onFocus={() => router.prefetch(item.href)} onClick={() => startNavigation(item.href)}><span className={`nav-icon ${asGroupLink ? `nav-group-icon tone-${tone}` : ""} ${NAV_ICON_TONE[itemRoot] || "overview"}`} aria-hidden="true"><Icon name={item.icon} size={18} /></span><span className="nav-link-label">{item.label}</span>{renderBadge(badge)}</Link>; }
   // A group with exactly one authorized child (EMR; Cấu hình hệ thống) has
-  // nothing to expand — showing it as a collapsible accordion with a chevron
+  // nothing to expand - showing it as a collapsible accordion with a chevron
   // promises children that never appear. Promote it to a plain top-level link
   // instead, styled like a Level-1 item, so there is never an "expand reveals
   // only 1 item" moment.
@@ -226,18 +226,18 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
       .workspace-app .nav-link.active:before{content:"";position:absolute;left:-10px;top:7px;bottom:7px;width:4px;border-radius:0 4px 4px 0;background:#1D4ED8}
       .workspace-app .nav-icon{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;flex:0 0 26px;border-radius:8px;color:#64748b;background:transparent;transition:color .16s,background .16s}
       .workspace-app .nav-link.active .nav-icon{color:#1D4ED8;background:transparent}
-      /* Yêu cầu tường minh "nên thiết kế sidebar sao cho phù hợp và đẹp hơn" —
+      /* Yêu cầu tường minh "nên thiết kế sidebar sao cho phù hợp và đẹp hơn" -
          icon mỗi NHÓM (không phải từng mục con, để hàng mục con vẫn gọn/dễ
          quét mắt) tô badge màu tròn luân phiên, tái dùng đúng bộ tông
-         GROUP_TONES đã dùng ở trang Danh mục module (/modules) — nhất quán
+         GROUP_TONES đã dùng ở trang Danh mục module (/modules) - nhất quán
          màu sắc giữa 2 nơi, không bịa thêm màu mới. --brand-soft/--brand lấy
          từ globals.css, --brand tự đổi theo organization.primary_color (xem
          style inline ở gốc component) nên badge "tone-brand" cũng tự theo
          màu thương hiệu riêng của từng tổ chức. */
-      /* 2026-11-14: đã bỏ nền màu theo tone (xem comment trên) — đối chiếu
+      /* 2026-11-14: đã bỏ nền màu theo tone (xem comment trên) - đối chiếu
          trực tiếp ảnh tham khảo Oryvia, icon sidebar ở MỌI cấp đều phẳng,
          đơn sắc xám, không khoanh nền màu nào (màu chỉ xuất hiện ở mục đang
-         active, xem .nav-group.active-context bên dưới) — ưu tiên khớp ảnh
+         active, xem .nav-group.active-context bên dưới) - ưu tiên khớp ảnh
          tham khảo hơn yêu cầu "đẹp hơn" trước đó. Giữ nguyên className
          "tone-" cộng tên tone trên icon (vô hại, không còn style) để không
          phải đổi chữ ký renderGroup/GROUP_TONES đang dùng chung với /modules. */
@@ -256,15 +256,15 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
       .workspace-app .nav-child-link{margin:1px 10px 1px 26px;padding:7px 10px}
       .workspace-app .sidebar.collapsed .nav-group-flyout .nav-child-link{margin:1px 4px}
       /* Level-1 (group header / single-child promoted link) vs Level-2 (child)
-         must read as unmistakably different weights — bold uppercase navy vs
+         must read as unmistakably different weights - bold uppercase navy vs
          smaller/lighter-weight (but same navy, not a separate lighter-blue
-         tint — the case+weight contrast alone is enough) sentence-case navy.
+         tint - the case+weight contrast alone is enough) sentence-case navy.
          Several legacy theme files apply "!important" color
          overrides to the shared .nav-link class (which .nav-child-link and
          .nav-group-link both also carry, for their :active styling). Against
-         a competing "!important" rule, specificity alone never wins — only
+         a competing "!important" rule, specificity alone never wins - only
          "!important" beats "!important" (then specificity, then source order)
-         — so every declaration here needs BOTH the .workspace-app.workspace-app
+         - so every declaration here needs BOTH the .workspace-app.workspace-app
          specificity-double AND its own "!important" to be unconditionally safe.
 
          The same collision also hits layout, not just color: qms-enterprise-
@@ -272,21 +272,21 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
          generic .nav-icon{width:27px;height:27px} rules. Without a matching
          "!important" override here, EVERY promoted single-child link (EMR;
          Cấu hình hệ thống) and every real child link silently loses its
-         intended margin/icon-size — which is exactly why EMR read as visually
+         intended margin/icon-size - which is exactly why EMR read as visually
          indistinguishable from a child row: neither the wider group-link
          margin nor the smaller child-icon size was ever actually applied. */
       /* 2026-11-14: màu chữ nav (trước là navy #1d4ed8 cho mọi cấp, theo yêu
          cầu tường minh cũ "cùng 1 hue, phân biệt cấp bằng weight/size") đổi
-         thành xám trung tính (#475569, trùng màu .nav-link mặc định) — đối
+         thành xám trung tính (#475569, trùng màu .nav-link mặc định) - đối
          chiếu trực tiếp ảnh tham khảo Oryvia, chữ nav không active là xám,
-         chỉ mục đang active mới có màu — cùng quyết định với việc bỏ icon
+         chỉ mục đang active mới có màu - cùng quyết định với việc bỏ icon
          màu theo tone ở trên, người dùng đã xác nhận đổi hướng. */
       .workspace-app.workspace-app .nav-group-header,.workspace-app.workspace-app .nav-group-label{color:#475569!important;font-weight:800!important;font-size:14px!important;letter-spacing:.01em}
       .workspace-app.workspace-app .nav-group.active-context>.nav-group-header,.workspace-app.workspace-app .nav-group.active-context>.nav-group-header .nav-group-label{color:#172554!important}
       .workspace-app.workspace-app .nav-group-link{color:#475569!important;font-weight:800!important;font-size:14px!important;margin:6px 10px!important}
       /* brand-overrides.css's generic .nav-link-label{overflow:hidden;
          text-overflow:ellipsis;white-space:nowrap} truncates a promoted
-         single-child group's label the same as a real (level-2) child link —
+         single-child group's label the same as a real (level-2) child link -
          but a promoted link reads as a Level-1 item and should wrap onto a
          second line instead, exactly like a real multi-child .nav-group-label
          already does (it was never given that nowrap/ellipsis rule). Long
@@ -296,7 +296,7 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
       .workspace-app.workspace-app .nav-group-link.active,.workspace-app.workspace-app .nav-group-link.active .nav-link-label{background:#eef2ff!important;color:#172554!important}
       /* final-visual-lock.css (loaded last) sets a blanket
          .nav-link.active svg{color:#ffffff!important} for its own solid-blue
-         active background — but .nav-group-link.active here uses a near-white
+         active background - but .nav-group-link.active here uses a near-white
          indigo tint instead, so that white icon silently disappears into it.
          Real bug reported from a screenshot: the active item in the collapsed
          rail showed a colored pill with no visible icon at all. .nav-child-link
@@ -307,7 +307,7 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
       .workspace-app.workspace-app .nav-child-link .nav-link-label{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.3}
       .workspace-app.workspace-app .nav-child-link{margin:1px 10px 1px 26px!important}
       /* The collapsed-rail flyout popover is a small floating popup, not the
-         full sidebar list — its child links intentionally use a flat, compact
+         full sidebar list - its child links intentionally use a flat, compact
          margin (no 26px indent, there is no parent row to indent under
          inside the popover). This needs its own !important + higher
          specificity, or the generic 26px-indent rule above (now !important
@@ -319,7 +319,7 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
       /* Same white-icon-on-light-background bug as nav-group-link.active
          above: qms-enterprise-redesign.css / qarica-design-system.css /
          final-visual-lock.css all carry a same-specificity "!important"
-         .nav-link.active svg{color:...} rule (teal, dark blue, then white —
+         .nav-link.active svg{color:...} rule (teal, dark blue, then white -
          last loaded wins), which sets the <svg>'s own color directly and so
          always beats a rule that only targets the wrapping .nav-icon span,
          no matter how specific that span rule is. Must target svg itself. */

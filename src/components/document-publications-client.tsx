@@ -62,7 +62,7 @@ function hcmToday() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
 }
 function formatDate(value: string | null) {
-  if (!value) return "—";
+  if (!value) return "-";
   const [y, m, d] = value.slice(0, 10).split("-");
   return `${d}/${m}/${y}`;
 }
@@ -90,11 +90,11 @@ export function DocumentPublicationsClient({
 }) {
   const [mobileFormOpen, setMobileFormOpen] = useState(false);
   const [documents, setDocuments] = useState(initialDocuments);
-  // "Thống kê toàn viện" phải đếm ĐỦ mọi văn bản — documents ở trên bị giới
+  // "Thống kê toàn viện" phải đếm ĐỦ mọi văn bản - documents ở trên bị giới
   // hạn 300 bản gần nhất (phục vụ danh sách làm việc), không đủ để ra tổng
   // số chính xác cho tổ chức có >300 văn bản. Nguồn riêng, không giới hạn.
   const [statsRows, setStatsRows] = useState<StatsRow[]>(initialStatsRows);
-  // Mặc định đóng — liệt kê đủ mọi khoa/phòng (đa số đang là 0) từng đẩy
+  // Mặc định đóng - liệt kê đủ mọi khoa/phòng (đa số đang là 0) từng đẩy
   // "Đề nghị văn bản mới"/"Đang xử lý" (thao tác chính, dùng hằng ngày)
   // xuống dưới fold trên mobile. Dời xuống gần Thư viện văn bản + thu gọn
   // mặc định thay vì tách hẳn sang tab/menu con riêng.
@@ -105,16 +105,16 @@ export function DocumentPublicationsClient({
   const [requestedByName, setRequestedByName] = useState("");
   const [reason, setReason] = useState("");
   // "Nếu a muốn cập nhật hay thu hồi hay viết mới đều phải qua đề nghị văn
-  // bản mới. Có thể đổi thành Tạo yêu cầu" — 1 yêu cầu giờ có 3 loại, cùng đi
+  // bản mới. Có thể đổi thành Tạo yêu cầu" - 1 yêu cầu giờ có 3 loại, cùng đi
   // qua pipeline 6 bước như cũ. UPDATE/RETRACT bắt buộc chọn targetDocumentId
-  // (1 văn bản ĐANG Phát hành) — chọn xong tự nạp sẵn tên/loại/đơn vị soạn
+  // (1 văn bản ĐANG Phát hành) - chọn xong tự nạp sẵn tên/loại/đơn vị soạn
   // thảo từ văn bản đó (vẫn sửa được tên nếu cần), đỡ gõ lại từ đầu.
   const [requestType, setRequestType] = useState<DocumentPublicationRequestType>("NEW");
   const [targetDocumentId, setTargetDocumentId] = useState("");
   // "Chỗ chọn văn bản cập nhật/thu hồi nên cho phép gõ tìm nhanh hơn là kéo
-  // list" — thay <select> (phải kéo/dò qua hàng trăm văn bản) bằng ô gõ tìm
+  // list" - thay <select> (phải kéo/dò qua hàng trăm văn bản) bằng ô gõ tìm
   // theo tên/mã, hiện tối đa 20 gợi ý khớp nhất; bấm chọn 1 gợi ý mới chốt
-  // targetDocumentId (gõ dở chưa chọn thì chưa gửi được — nút Gửi yêu cầu
+  // targetDocumentId (gõ dở chưa chọn thì chưa gửi được - nút Gửi yêu cầu
   // vẫn đòi targetDocumentId).
   const [targetQuery, setTargetQuery] = useState("");
   const [targetMenuOpen, setTargetMenuOpen] = useState(false);
@@ -125,11 +125,11 @@ export function DocumentPublicationsClient({
   const [effectiveDate, setEffectiveDate] = useState("");
   const [disseminationType, setDisseminationType] = useState<DisseminationType>(DISSEMINATION_TYPES[0]);
   // Báo cáo thực tế: "khi nhập thiếu lần phát hành để kiểm soát phiên bản đó"
-  // — version_label đã có sẵn trong DB (default 'Dự thảo 01') nhưng không
+  // - version_label đã có sẵn trong DB (default 'Dự thảo 01') nhưng không
   // nơi nào trong UI từng hỏi/ghi giá trị thật, nên mọi văn bản đều hiện
   // đúng y chang default. Thêm input ở cả 3 nơi version_label thật sự có ý
   // nghĩa: Phát hành tại chỗ, Nhập văn bản đã phát hành, và Sửa văn bản đã
-  // phát hành — không thêm ở bước "Đề nghị" vì lúc đó chưa có bản phát hành
+  // phát hành - không thêm ở bước "Đề nghị" vì lúc đó chưa có bản phát hành
   // chính thức nào để gắn số.
   const [versionLabel, setVersionLabel] = useState("01");
 
@@ -139,19 +139,19 @@ export function DocumentPublicationsClient({
   // khi số văn bản tăng lên, không phải bấm mở từng thư mục dò bằng mắt.
   const [openFolders, setOpenFolders] = useState<Set<string>>(new Set());
   // Báo cáo thực tế: "Lỗi ko đính nhiều file lên cùng lúc, đính cái này thì
-  // cái kia ngưng" — fileBusyId trước đây là 1 giá trị DÙNG CHUNG cho mọi
+  // cái kia ngưng" - fileBusyId trước đây là 1 giá trị DÙNG CHUNG cho mọi
   // dòng (string | null), không phải theo từng dòng. Đính/xem/xoá file ở
   // dòng A xong rồi bấm sang dòng B TRƯỚC KHI dòng A xong, fileBusyId bị
-  // ghi đè sang id của B — dòng A mất luôn trạng thái "đang xử lý" (nút hết
+  // ghi đè sang id của B - dòng A mất luôn trạng thái "đang xử lý" (nút hết
   // disabled) dù request vẫn đang chạy ngầm, nhìn như bị dừng/đứng giữa
   // chừng. Đổi sang Set<string> để nhiều dòng cùng "đang xử lý" độc lập,
   // không dòng nào đè mất trạng thái của dòng khác.
   const [fileBusyIds, setFileBusyIds] = useState<Set<string>>(new Set());
   const [libraryQuery, setLibraryQuery] = useState("");
 
-  // Sửa thông tin 1 văn bản đã tạo — chữa lỗi gõ nhầm tên/đơn vị soạn thảo/
+  // Sửa thông tin 1 văn bản đã tạo - chữa lỗi gõ nhầm tên/đơn vị soạn thảo/
   // người đề nghị/lý do ở mọi bước. KHÔNG còn sửa được mã văn bản/ngày hiệu
-  // lực/lần phát hành ở đây — những thay đổi đó giờ bắt buộc qua 1 yêu cầu
+  // lực/lần phát hành ở đây - những thay đổi đó giờ bắt buộc qua 1 yêu cầu
   // loại Cập nhật/Thu hồi (Tạo yêu cầu), có kiểm soát/phê duyệt.
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
@@ -162,7 +162,7 @@ export function DocumentPublicationsClient({
   const [editBusy, setEditBusy] = useState(false);
   const [editError, setEditError] = useState("");
 
-  // "Khi phát hành phiên bản mới phải có lịch sử chứ" — mỗi lần văn bản được
+  // "Khi phát hành phiên bản mới phải có lịch sử chứ" - mỗi lần văn bản được
   // phát hành (lần đầu) hoặc phát hành lại (Sửa khi đã PUBLISHED), server ghi
   // thêm 1 dòng vào document_publication_versions (append-only, không mất
   // phiên bản cũ). Tải theo-yêu-cầu khi bấm "Lịch sử" trên 1 dòng, cache lại
@@ -193,7 +193,7 @@ export function DocumentPublicationsClient({
   }
 
   // Nhập trực tiếp văn bản ĐÃ PHÁT HÀNH từ trước (QT/quy định/thông báo đã có
-  // sẵn ngoài thực tế) — bỏ qua toàn bộ vòng Đề nghị -> ... -> Phê duyệt, vì
+  // sẵn ngoài thực tế) - bỏ qua toàn bộ vòng Đề nghị -> ... -> Phê duyệt, vì
   // bắt khai lại từ đầu rồi bấm "Chuyển bước" 5 lần cho một văn bản đã xong là
   // vô nghĩa. Dùng state riêng (tiền tố direct*) để không đụng vào state của
   // luồng "Phát hành" tại chỗ (documentCode/effectiveDate/disseminationType ở
@@ -210,11 +210,11 @@ export function DocumentPublicationsClient({
   const [directError, setDirectError] = useState("");
 
   const today = hcmToday();
-  const departmentName = (id: string | null) => departments.find((d) => d.id === id)?.name || "—";
+  const departmentName = (id: string | null) => departments.find((d) => d.id === id)?.name || "-";
   const documentById = new Map(documents.map((d) => [d.id, d]));
-  // "Cập nhật hay thu hồi hay viết mới đều phải qua đề nghị" — 1 yêu cầu
+  // "Cập nhật hay thu hồi hay viết mới đều phải qua đề nghị" - 1 yêu cầu
   // UPDATE/RETRACT cũng tạm chạm stage PUBLISHED khi chạy xong (xem PATCH
-  // .../[id] route.ts), nhưng KHÔNG phải là văn bản thật — lọc request_type
+  // .../[id] route.ts), nhưng KHÔNG phải là văn bản thật - lọc request_type
   // "NEW" để Thư viện văn bản/Đang xử lý/Tài liệu hết hiệu lực chỉ hiện đúng
   // văn bản thật (target), không lẫn các yêu cầu đã xử lý xong.
   const inProgress = documents
@@ -227,7 +227,7 @@ export function DocumentPublicationsClient({
     .filter((d) => d.stage === "RETRACTED")
     .sort((a, b) => (b.retracted_at || "").localeCompare(a.retracted_at || ""));
   // KPI "Cần rà soát": cùng ngưỡng "Quá hạn rà soát" với badge trong Thư viện
-  // văn bản (reviewStatus() bên dưới) — review_date đã qua hôm nay.
+  // văn bản (reviewStatus() bên dưới) - review_date đã qua hôm nay.
   const deriveKpi = (docs: DocumentPublication[]): KpiBase => {
     const pub = docs.filter((d) => d.stage === "PUBLISHED" && d.request_type === "NEW");
     return {
@@ -257,7 +257,7 @@ export function DocumentPublicationsClient({
     else publishedGroups.push({ key, name: departmentName(d.drafting_department_id), docs: [d] });
   }
   // Thống kê toàn viện: tổng số văn bản (mọi bước, không chỉ Đã phát hành)
-  // theo khoa/phòng soạn thảo và theo loại văn bản — liệt kê đủ mọi khoa/
+  // theo khoa/phòng soạn thảo và theo loại văn bản - liệt kê đủ mọi khoa/
   // phòng đang hoạt động (kể cả khoa chưa có văn bản nào) để thấy rõ khoa
   // nào chưa tham gia, không chỉ khoa đã có dữ liệu. Tính từ statsRows (đếm
   // đủ), không phải từ documents (bị giới hạn 300 bản gần nhất).
@@ -432,7 +432,7 @@ export function DocumentPublicationsClient({
 
   // Theo QT.06 (quy trình thật): "Thu hồi" chỉ qua đúng 1 bước duyệt
   // (REQUESTED), không qua Soạn thảo/Góp ý/Rà soát/Phê duyệt như viết mới/
-  // sửa đổi — nextStage() đã nhảy thẳng REQUESTED→PUBLISHED cho loại RETRACT
+  // sửa đổi - nextStage() đã nhảy thẳng REQUESTED→PUBLISHED cho loại RETRACT
   // nên không cần form "Phát hành" (startPublish/publishingId), chỉ cần xác
   // nhận rồi advance() thẳng.
   async function confirmRetract(doc: DocumentPublication) {
@@ -471,7 +471,7 @@ export function DocumentPublicationsClient({
     window.open(body.url, "_blank", "noopener,noreferrer");
   }
 
-  // Đính kèm theo 3 bước, TẢI THẲNG lên storage (không đi qua route Vercel — body
+  // Đính kèm theo 3 bước, TẢI THẲNG lên storage (không đi qua route Vercel - body
   // của hàm Vercel bị giới hạn ~4,5 MB nên file lớn hơn trước đây lỗi chung chung):
   // (1) xin đường dẫn tải có chữ ký, (2) trình duyệt tải thẳng lên Supabase,
   // (3) server kiểm lại dung lượng/loại file thật rồi mới gắn vào văn bản.
@@ -530,7 +530,7 @@ export function DocumentPublicationsClient({
   }
 
   // File của PHIÊN BẢN CŨ trong "Lịch sử" (lưu lại khi văn bản phát hành phiên bản
-  // mới) — khóa theo id của chính dòng lịch sử, không đụng trạng thái bận của dòng văn bản.
+  // mới) - khóa theo id của chính dòng lịch sử, không đụng trạng thái bận của dòng văn bản.
   async function viewVersionFile(doc: DocumentPublication, version: VersionRow) {
     markFileBusy(version.id, true);
     setHistoryError("");
@@ -617,7 +617,7 @@ export function DocumentPublicationsClient({
   }
 
   // "Rà soát thời hạn": trước đây ngày xem xét lại chỉ hiển thị thuần, phải tự
-  // đối chiếu với hôm nay mới biết đã quá hạn hay chưa — nay gắn badge trực
+  // đối chiếu với hôm nay mới biết đã quá hạn hay chưa - nay gắn badge trực
   // quan ngay trong Thư viện văn bản, cùng ngưỡng 30 ngày với nhắc nhở nền
   // (syncDocumentPublicationReviewRemindersForUser) để không lệch luật.
   function reviewStatus(reviewDate: string | null): { label: string; tone: "danger" | "warning" | "success" } | null {
@@ -630,7 +630,7 @@ export function DocumentPublicationsClient({
   }
 
   // Xuất Excel: xuất đúng danh sách đang tải trên trang (tối đa 300 văn bản
-  // gần nhất, giống giới hạn của danh sách làm việc) — theo đúng quy ước
+  // gần nhất, giống giới hạn của danh sách làm việc) - theo đúng quy ước
   // "xuất .xls bằng bảng HTML" đã dùng ở EMR/Kế hoạch, không cần route riêng.
   function exportExcel() {
     const header = ["Mã văn bản", "Tên văn bản", "Phiên bản", "Loại", "Khoa/phòng soạn thảo", "Bước", "Ngày hiệu lực", "Ngày xem xét lại", "Trạng thái rà soát", "Phổ biến"];
@@ -778,9 +778,9 @@ export function DocumentPublicationsClient({
                   </strong>
                   <small>
                     {DOCUMENT_TYPE_LABEL[d.document_type]} · {departmentName(d.drafting_department_id)} · {d.version_label}
-                    {d.request_type !== "NEW" && d.target_document_id ? <> · Văn bản đích: {documentById.get(d.target_document_id)?.title || "—"}</> : null}
+                    {d.request_type !== "NEW" && d.target_document_id ? <> · Văn bản đích: {documentById.get(d.target_document_id)?.title || "-"}</> : null}
                     <br />
-                    Bước: {STAGE_LABEL[d.stage]} · Đang xử lý: {d.current_owner_label || "—"} · Hạn:{" "}
+                    Bước: {STAGE_LABEL[d.stage]} · Đang xử lý: {d.current_owner_label || "-"} · Hạn:{" "}
                     <span className={overdue ? "text-danger" : ""}>{formatDate(d.stage_due_date)}</span>
                   </small>
                   {publishingId === d.id ? (
@@ -988,7 +988,7 @@ export function DocumentPublicationsClient({
                         return (
                           <Fragment key={d.id}>
                             <tr>
-                              <td>{d.document_code || "—"}</td>
+                              <td>{d.document_code || "-"}</td>
                               <td>
                                 {/* Yêu cầu thực tế: văn bản đã có file thì tên đổi màu và bấm vào tên
                                    để mở file xem luôn; chưa có file thì giữ nguyên như cũ. */}
@@ -1018,7 +1018,7 @@ export function DocumentPublicationsClient({
                                 {/* Báo cáo thực tế: "Phần theo dõi quy trình đào tạo chưa thấy kết nối
                                     với kiểm soát tài liệu... nên làm menu theo dõi gồm cả 2 nội dung
                                     [Tự đọc hiểu + Cần đào tạo] để control chứ ko đưa phần xác nhận vào
-                                    thư viện văn bản" — toàn bộ việc tự xác nhận đã đọc & theo dõi "Tự
+                                    thư viện văn bản" - toàn bộ việc tự xác nhận đã đọc & theo dõi "Tự
                                     đọc hiểu" (đếm đã xác nhận, danh sách chưa xác nhận, nút tự xác nhận)
                                     đã dời sang trang /procedure-trainings (tab "Tự đọc hiểu"), cùng 1 nơi
                                     với "Cần đào tạo" thay vì tách rời 2 nơi. Thư viện văn bản chỉ còn 1
@@ -1032,11 +1032,11 @@ export function DocumentPublicationsClient({
                                     Tự đọc hiểu - xem tiến độ →
                                   </Link>
                                 ) : (
-                                  "—"
+                                  "-"
                                 )}
                               </td>
                               <td>
-                                {/* Báo cáo thực tế: "Xem làm tương tự như đính kèm công văn" — trước đây
+                                {/* Báo cáo thực tế: "Xem làm tương tự như đính kèm công văn" - trước đây
                                    hiện cả tên file đầy đủ + nút "Xoá file" riêng, chiếm nhiều chỗ ngang
                                    trong bảng. Đổi sang cùng khuôn mẫu icon-only đã dùng ở incoming-
                                    documents-client.tsx (.doc-file-icon): có file thì icon tô màu brand,
@@ -1107,9 +1107,9 @@ export function DocumentPublicationsClient({
                                           {(versionHistory[d.id] || []).map((v) => (
                                             <tr key={v.id}>
                                               <td>{v.version_label}</td>
-                                              <td>{v.document_code || "—"}</td>
+                                              <td>{v.document_code || "-"}</td>
                                               <td>{formatDate(v.effective_date)}</td>
-                                              <td>{staffNameById.get(v.created_by) || "—"}</td>
+                                              <td>{staffNameById.get(v.created_by) || "-"}</td>
                                               <td>{new Date(v.created_at).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</td>
                                               <td>
                                                 {v.has_file ? (
@@ -1124,7 +1124,7 @@ export function DocumentPublicationsClient({
                                                     <Icon name="paperclip" size={16} />
                                                   </button>
                                                 ) : (
-                                                  "—"
+                                                  "-"
                                                 )}
                                               </td>
                                             </tr>
@@ -1199,9 +1199,9 @@ export function DocumentPublicationsClient({
         {!published.length ? <div className="empty-state compact">Chưa có văn bản nào được phát hành.</div> : null}
       </section>
 
-      {/* "Phải có 1 chổ là Tài liệu hết hiệu lực để lưu" — văn bản đã được
+      {/* "Phải có 1 chổ là Tài liệu hết hiệu lực để lưu" - văn bản đã được
           duyệt thu hồi (stage RETRACTED) không còn trong Thư viện văn bản,
-          nhưng vẫn giữ nguyên dữ liệu (không xoá) — tra lại ở đây. */}
+          nhưng vẫn giữ nguyên dữ liệu (không xoá) - tra lại ở đây. */}
       <section className="panel">
         <div className="panel-title">
           <div>
@@ -1225,12 +1225,12 @@ export function DocumentPublicationsClient({
               <tbody>
                 {retracted.map((d) => (
                   <tr key={d.id}>
-                    <td>{d.document_code || "—"}</td>
+                    <td>{d.document_code || "-"}</td>
                     <td>{d.title}</td>
                     <td>{d.version_label}</td>
                     <td>{DOCUMENT_TYPE_LABEL[d.document_type]}</td>
                     <td>{departmentName(d.drafting_department_id)}</td>
-                    <td>{d.retracted_at ? formatDate(d.retracted_at) : "—"}</td>
+                    <td>{d.retracted_at ? formatDate(d.retracted_at) : "-"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -1509,8 +1509,8 @@ export function DocumentPublicationsClient({
           cursor: pointer;
         }
         /* Cùng khuôn mẫu .doc-file-icon đã dùng ở incoming-documents-client.tsx
-           ("Đính kèm chỉ cần hiện icon — có tệp thì hiện nổi xanh, ko có thì
-           chìm thôi, thu gọn cột") — áp dụng lại ở đây theo yêu cầu "làm tương
+           ("Đính kèm chỉ cần hiện icon - có tệp thì hiện nổi xanh, ko có thì
+           chìm thôi, thu gọn cột") - áp dụng lại ở đây theo yêu cầu "làm tương
            tự như đính kèm công văn". */
         .doc-file-icon {
           display: inline-flex;

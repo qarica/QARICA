@@ -49,7 +49,7 @@ describe("Nhật ký sổ", () => {
   });
   it("mô tả: chốt kỳ, mở lại kỳ có lý do, chuẩn hóa ngày", () => {
     expect(journalSummary("LAB_SUPPLY_CLOSE_PERIOD", null, { period_end: "2026-11-25" }, null)).toBe("Chốt kỳ đến hết ngày 25/11/2026");
-    expect(journalSummary("LAB_SUPPLY_REOPEN_PERIOD", null, { reopened_period_end: "2026-11-25", reason: "Chốt nhầm ngày" }, "x")).toBe("Mở lại kỳ đến hết ngày 25/11/2026 — lý do: Chốt nhầm ngày");
+    expect(journalSummary("LAB_SUPPLY_REOPEN_PERIOD", null, { reopened_period_end: "2026-11-25", reason: "Chốt nhầm ngày" }, "x")).toBe("Mở lại kỳ đến hết ngày 25/11/2026 - lý do: Chốt nhầm ngày");
     expect(journalSummary("LAB_SUPPLY_IMPORT_REDATE", null, { count: 433, opening_date: "2026-10-25", period_total_date: "2026-11-25" }, null)).toContain("433 phiếu");
   });
   it("chuyển mặt hàng sang kho khác hiện rõ nhóm cũ → nhóm mới", () => {
@@ -58,7 +58,7 @@ describe("Nhật ký sổ", () => {
   });
   it("fmtDateTime theo giờ Việt Nam", () => {
     expect(fmtDateTime("2026-11-29T13:32:27Z")).toBe("29/11/2026 20:32");
-    expect(fmtDateTime(null)).toBe("—");
+    expect(fmtDateTime(null)).toBe("-");
   });
 });
 

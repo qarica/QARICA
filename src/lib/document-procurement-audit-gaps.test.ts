@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
-// Đợt audit Trung bình/Thấp — 3 module Công văn/Phát hành văn bản/Mua sắm
+// Đợt audit Trung bình/Thấp - 3 module Công văn/Phát hành văn bản/Mua sắm
 // trước đây không ghi audit_logs cho bất kỳ thao tác nào, 2 module không kiểm
 // tra department_id gửi từ client có thuộc đúng tổ chức hay không, và không
 // module nào có route xoá/huỷ cho bản ghi khai báo nhầm.
@@ -58,12 +58,12 @@ describe("Công văn/Phát hành văn bản/Mua sắm: audit_logs + validate dep
 });
 
 // "Tự đọc hiểu" dời sang /procedure-trainings (menu theo dõi gộp chung với
-// "Cần đào tạo" — xem procedure-trainings-security.test.ts và
+// "Cần đào tạo" - xem procedure-trainings-security.test.ts và
 // document-publications-security.test.ts describe "phổ biến... dời sang
 // /procedure-trainings" cho các assertion đầy đủ hơn). Báo cáo thực tế sau
 // đó: "Tài liệu tự đọc hiểu không nên xác nhận bên trong QARICA mà chỉ xác
 // nhận bằng QR hoặc link... bên loại tự đọc hiểu cũng chưa có dashboard
-// thống kê giám sát" — bỏ hẳn cơ chế "chưa xác nhận theo từng người" (so với
+// thống kê giám sát" - bỏ hẳn cơ chế "chưa xác nhận theo từng người" (so với
 // staffRoster QARICA, không còn đúng khi acks giờ ẩn danh qua QR), thay bằng
 // dashboard tuân thủ theo khoa/phòng (departments.staff_count làm mẫu số).
 describe("Phát hành văn bản: 'Tự đọc hiểu' có dashboard giám sát theo khoa/phòng, không còn ở document-publications", () => {
@@ -79,7 +79,7 @@ describe("Phát hành văn bản: 'Tự đọc hiểu' có dashboard giám sát 
     expect(client).toContain("Tuân thủ tự đọc hiểu theo khoa/phòng");
   });
 
-  it("không còn sống trong document-publications-client.tsx — Thư viện văn bản chỉ còn 1 liên kết trỏ sang /procedure-trainings", () => {
+  it("không còn sống trong document-publications-client.tsx - Thư viện văn bản chỉ còn 1 liên kết trỏ sang /procedure-trainings", () => {
     const client = read("src/components/document-publications-client.tsx");
     expect(client).not.toContain("const unconfirmedStaff = (documentId: string) =>");
     expect(client).not.toContain("Tôi đã đọc và hiểu");

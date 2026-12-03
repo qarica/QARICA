@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 const read = (p: string) => readFileSync(p, "utf8");
 
 // Phản hồi thực tế: "Phần tạo tự đánh giá nhưng không có chỗ phân công các
-// tiêu chí để tạo đợt đánh giá" — mọi tiêu chí trong đợt đều hiện "Chưa gán
+// tiêu chí để tạo đợt đánh giá" - mọi tiêu chí trong đợt đều hiện "Chưa gán
 // khoa/phòng" dù criteria_items.owner_department_id (bắt buộc khi soạn Bộ
 // tiêu chí) đã có giá trị. Nguyên nhân 3 phần: (1) qlcl_create_domain_record_v1
 // seed assessment_round_criteria nhưng không copy owner_department_id sang
@@ -78,7 +78,7 @@ describe("UI: nút đồng bộ khoa/phòng phụ trách ở trạng thái Chu�
 
 // Root cause phần 3: UI "Khoa/phòng phụ trách *" trong Bộ tiêu chí (bắt buộc,
 // đã đúng từ trước) chỉ dùng được khi phiên bản đang DRAFT, vì nút "Sửa" toàn
-// bộ tiêu chí bị khóa khi PUBLISHED — nhưng 131 tiêu chí hiện có đều đã
+// bộ tiêu chí bị khóa khi PUBLISHED - nhưng 131 tiêu chí hiện có đều đã
 // PUBLISHED, nên không ai gán lại được owner_department_id cho chúng. Mở một
 // lối cập nhật RIÊNG cho field này (không mở khóa toàn bộ nội dung tiêu chí).
 describe("PATCH /api/criteria-items/[id]: cho phép cập nhật riêng owner_department_id kể cả khi phiên bản đã PUBLISHED", () => {

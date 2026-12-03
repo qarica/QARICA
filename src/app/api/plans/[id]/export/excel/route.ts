@@ -39,8 +39,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         <tr><td>Tên kế hoạch</td><td>${esc(data.record.title)}</td></tr>
         <tr><td>Năm</td><td>${esc(data.record.work_year)}</td></tr>
         <tr><td>Thời gian</td><td>${viDate(data.program.start_date)} – ${viDate(data.program.end_date)}</td></tr>
-        <tr><td>Khoa/phòng chủ trì & phối hợp</td><td>${esc(data.departmentNames.join("; ") || "—")}</td></tr>
-        <tr><td>Người phụ trách / phối hợp</td><td>${esc(data.ownerNames.join("; ") || "—")}</td></tr>
+        <tr><td>Khoa/phòng chủ trì & phối hợp</td><td>${esc(data.departmentNames.join("; ") || "-")}</td></tr>
+        <tr><td>Người phụ trách / phối hợp</td><td>${esc(data.ownerNames.join("; ") || "-")}</td></tr>
         ${refs ? `<tr><td>Căn cứ lập kế hoạch</td><td>${nl(refs)}</td></tr>` : ""}
         <tr><td>Mục tiêu chung</td><td>${nl(data.program.general_objective || data.program.description || "")}</td></tr>
         ${specifics ? `<tr><td>Mục tiêu cụ thể</td><td>${nl(specifics)}</td></tr>` : ""}

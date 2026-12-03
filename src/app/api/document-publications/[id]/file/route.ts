@@ -15,7 +15,7 @@ import {
 export const runtime = "nodejs";
 
 // Đính kèm file văn bản (bản scan/PDF/DOCX...) vào một văn bản đã có trong
-// document_publications — "lưu trước, đính kèm sau" giống đúng quy ước file
+// document_publications - "lưu trước, đính kèm sau" giống đúng quy ước file
 // EMR (src/app/api/emr/items/[id]/file/route.ts).
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiPermission("document_publication.manage");
@@ -56,7 +56,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   return NextResponse.json({ ok: true, file_name: originalFileName });
 }
 
-// Link xem/tải file còn hiệu lực ngắn — không lưu URL dài hạn, giống đúng
+// Link xem/tải file còn hiệu lực ngắn - không lưu URL dài hạn, giống đúng
 // quy ước /api/evidence/[id]/download và /api/emr/items/[id]/file.
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiPermission("document_publication.view");

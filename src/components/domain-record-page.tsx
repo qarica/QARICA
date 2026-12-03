@@ -68,7 +68,7 @@ export async function DomainRecordPage({ id, moduleTitle, listHref, permissions 
 
   const meta = <section className="panel detail-grid domain-record-meta">
     <div><span>Loại hồ sơ</span><strong>{record.record_type}</strong></div><div><span>Trạng thái Registry</span><StatusBadge status={record.lifecycle_status} /></div>
-    <div><span>Đơn vị phụ trách</span><strong>{department?.short_name || department?.name || "—"}</strong></div><div><span>Người phụ trách</span><strong>{owner?.full_name || owner?.email || "Chưa gán"}</strong></div>
+    <div><span>Đơn vị phụ trách</span><strong>{department?.short_name || department?.name || "-"}</strong></div><div><span>Người phụ trách</span><strong>{owner?.full_name || owner?.email || "Chưa gán"}</strong></div>
     <div><span>Tạo lúc</span><strong>{formatDateTime(record.created_at)}</strong></div><div><span>Cập nhật</span><strong>{formatDateTime(record.updated_at)}</strong></div>
     {record.closed_at ? <div><span>Đóng lúc</span><strong>{formatDateTime(record.closed_at)}</strong></div> : null}
   </section>;
@@ -89,7 +89,7 @@ export async function DomainRecordPage({ id, moduleTitle, listHref, permissions 
         <DomainWorkflowPanel recordId={record.id} recordType={record.record_type} />
         {incidentAtActions ? <div id="incident-actions" style={{display:"grid",gap:12,scrollMarginTop:90}}><RecordActionsPanel recordId={record.id} recordType={record.record_type} sourceTitle={`${record.record_code} · ${record.title}`} allowCreate={incidentStatus === "ACTION_FOLLOW_UP"} /><IncidentCapaLinkClient recordId={record.id} /></div> : null}
         {incidentClosed ? <div id="incident-lessons" style={{scrollMarginTop:90}}><IncidentLessonsLearnedClient recordId={record.id} /></div> : null}
-        <details className="priority-support-details"><summary>Thông tin bổ sung / quản trị / lịch sử — chỉ mở khi cần tra cứu</summary><div className="priority-support-body">{!incidentAtIntake ? <DomainRecordDetail recordType={record.record_type} recordId={record.id} /> : null}<QualityRecordEditPanel recordId={record.id} recordType={record.record_type} />{showSharedDomains ? <RecordQualityDomainsClient recordId={record.id} canManage={canManageDomains} /> : null}<OperatingGate spec={spec} />{meta}<RecordTraceabilityPanel recordId={record.id} /><RecordCollaborationPanel recordId={record.id} /><RecordHistoryPanel recordId={record.id} /></div></details>
+        <details className="priority-support-details"><summary>Thông tin bổ sung / quản trị / lịch sử - chỉ mở khi cần tra cứu</summary><div className="priority-support-body">{!incidentAtIntake ? <DomainRecordDetail recordType={record.record_type} recordId={record.id} /> : null}<QualityRecordEditPanel recordId={record.id} recordType={record.record_type} />{showSharedDomains ? <RecordQualityDomainsClient recordId={record.id} canManage={canManageDomains} /> : null}<OperatingGate spec={spec} />{meta}<RecordTraceabilityPanel recordId={record.id} /><RecordCollaborationPanel recordId={record.id} /><RecordHistoryPanel recordId={record.id} /></div></details>
       </div> : <>
         <div className="priority-record-stack">
           <DomainWorkflowPanel recordId={record.id} recordType={record.record_type} />

@@ -363,14 +363,14 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
 
   for (const reminder of (remindersRes.data ?? []) as any[]) { if (!reminder.due_at) continue; const date=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Ho_Chi_Minh"}).format(new Date(reminder.due_at)); const open=reminder.status==="OPEN"; events.push({id:`reminder:${reminder.id}`,date,title:reminder.title,subtitle:"Nhắc việc cá nhân",href:"/tasks",kind:"REMINDER",tone:!open?"success":date<today?"danger":date===today?"warning":"neutral"}); }
 
-  // Hạng mục dự án triển khai EMR có hạn — hiển thị chung trong lịch QLCL
+  // Hạng mục dự án triển khai EMR có hạn - hiển thị chung trong lịch QLCL
   // thay vì chỉ nằm riêng ở menu EMR, theo yêu cầu "vừa phụ trách QLCL vừa
   // EMR thì chỉ cần nhìn 1 lịch". emr_rollout_items vẫn là nguồn dữ liệu duy
-  // nhất (không copy/nhân bản) — lịch chỉ đọc, không quản lý hạng mục ở đây.
+  // nhất (không copy/nhân bản) - lịch chỉ đọc, không quản lý hạng mục ở đây.
   for (const item of (emrRes.data ?? []) as any[]) {
     if (!item.due_date) continue;
     // Báo cáo thực tế "Tổng quan EMR chưa đồng bộ": Biểu mẫu còn Nháp (chưa
-    // duyệt phát hành) chưa được coi là đang triển khai chính thức — không
+    // duyệt phát hành) chưa được coi là đang triển khai chính thức - không
     // hiện "Đang triển khai/Quá hạn triển khai" trên lịch chung cho hạng mục
     // còn chưa duyệt, nhất quán với Tổng quan EMR và nhắc hạn.
     if (item.category === "BIEU_MAU" && item.publish_status === "DRAFT") continue;

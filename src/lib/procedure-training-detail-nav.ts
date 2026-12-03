@@ -1,15 +1,15 @@
 import { classCodeSequence } from "./procedure-training-class-code";
 import { topicKeyFor } from "./procedure-training-topic-rollup";
 
-// Điều hướng trang chi tiết lớp đào tạo — logic THUẦN (test được), dùng chung cho trang server
+// Điều hướng trang chi tiết lớp đào tạo - logic THUẦN (test được), dùng chung cho trang server
 // ([id]/page.tsx) và thành phần giao diện.
 //
-// Báo cáo thực tế: "giao diện và cách phân các màn hình đào tạo và menu hơi bị rối" — trang chi
+// Báo cáo thực tế: "giao diện và cách phân các màn hình đào tạo và menu hơi bị rối" - trang chi
 // tiết có tới 7 tab ngang hàng. Gom thành 3 BƯỚC theo đúng trình tự làm việc thực tế của 1 lớp:
 //   1. Chuẩn bị   : Thông tin đào tạo, Câu hỏi & đáp án, Đăng ký
 //   2. Tổ chức lớp: Điểm danh, Nhân sự & điểm, Nhập dữ liệu
 //   3. Kết quả    : Phân tích
-// Không đổi/xoá tab hay dữ liệu nào — chỉ đổi cách nhóm để mỗi lúc chỉ thấy vài tab liên quan.
+// Không đổi/xoá tab hay dữ liệu nào - chỉ đổi cách nhóm để mỗi lúc chỉ thấy vài tab liên quan.
 export type DetailTab = "info" | "questions" | "registration" | "attendance" | "roster" | "import" | "analysis";
 
 export const DETAIL_TABS: readonly DetailTab[] = ["info", "questions", "registration", "attendance", "roster", "import", "analysis"];
@@ -29,7 +29,7 @@ const STEP_DEFS: DetailStep[] = [
 // Lớp ở chế độ "chỉ điểm danh" (tập huấn không có bài test) không có tab Câu hỏi & đáp án và Phân
 // tích điểm → bước "Kết quả" trống thì bỏ hẳn, không hiện bước rỗng.
 export function stepsFor(attendanceOnly: boolean): DetailStep[] {
-  // Lớp có bài test chỉ dùng QR làm bài (nộp bài = có mặt) nên không có tab QR Điểm danh — tránh quét 2 lần.
+  // Lớp có bài test chỉ dùng QR làm bài (nộp bài = có mặt) nên không có tab QR Điểm danh - tránh quét 2 lần.
   const hidden: DetailTab[] = attendanceOnly ? ["questions", "analysis"] : ["attendance"];
   return STEP_DEFS.map((s) => ({ ...s, tabs: s.tabs.filter((t) => !hidden.includes(t)) })).filter((s) => s.tabs.length > 0);
 }
@@ -41,7 +41,7 @@ export function stepOfTab(steps: DetailStep[], tab: DetailTab): DetailStep {
 // ---------------------------------------------------------------------------
 // Nút chọn lớp: "1 chủ đề có nhiều lớp thì nên chọn 1 nút như nút Năm để hiển thị thông tin sẽ dễ
 // hơn là out ra để chọn lại". "Cùng chủ đề" theo ĐÚNG quy tắc đã dùng ở màn "Theo chủ đề"
-// (topicKeyFor: ưu tiên văn bản gốc, nếu không thì tên quy trình chuẩn hoá) — 1 nguồn duy nhất.
+// (topicKeyFor: ưu tiên văn bản gốc, nếu không thì tên quy trình chuẩn hoá) - 1 nguồn duy nhất.
 export type ClassOptionSource = {
   id: string;
   procedure_code: string | null;

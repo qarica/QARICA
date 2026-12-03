@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// Báo cáo thực tế: "Bổ sung chức danh Dược sĩ" — JOB_TITLE_OPTIONS ở cả 2
+// Báo cáo thực tế: "Bổ sung chức danh Dược sĩ" - JOB_TITLE_OPTIONS ở cả 2
 // form công khai (đăng ký đào tạo + tự test) trước đây thiếu hẳn "Dược sĩ"
 // dù dữ liệu nhập tay/import cũ đã có người mang chức danh này (thấy ở
-// biểu đồ "So sánh trước/sau theo chức danh" — cột "Dược sĩ" có dữ liệu
+// biểu đồ "So sánh trước/sau theo chức danh" - cột "Dược sĩ" có dữ liệu
 // nhưng không ai chọn được lựa chọn này qua form công khai). 2 file giữ
 // danh sách riêng (không share 1 module) nên khoá cả 2 cùng lúc để không
 // lệch nhau sau này.

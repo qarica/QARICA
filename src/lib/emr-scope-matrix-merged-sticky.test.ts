@@ -6,7 +6,7 @@ const read = (p: string) => readFileSync(p, "utf8");
 // Phản hồi người dùng trên bản đã deploy: (1) header + cột "Biểu mẫu" phải cố
 // định khi cuộn ngang/dọc, (2) 2 ma trận (khoa/phòng, loại hồ sơ) phải gộp về
 // 1 bảng duy nhất (1 thanh cuộn), (3) cần 1 nút "chọn tất cả khoa" mỗi hàng.
-describe("EMR Phạm vi áp dụng — gộp 1 bảng + sticky header/cột + chọn tất cả khoa", () => {
+describe("EMR Phạm vi áp dụng - gộp 1 bảng + sticky header/cột + chọn tất cả khoa", () => {
   const client = read("src/components/emr-category-client.tsx");
 
   it("2 ma trận gộp vào đúng 1 <table>, không còn 2 section .panel tách rời", () => {

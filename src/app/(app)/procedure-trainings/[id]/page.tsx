@@ -33,7 +33,7 @@ export default async function ProcedureTrainingDetailPage({ params, searchParams
   ]);
   const attendeeIds = (attendeesRes.data ?? []).map((a) => a.id);
 
-  // "1 chủ đề có nhiều lớp thì nên chọn 1 nút như nút Năm" — các lớp CÙNG CHỦ ĐỀ (cùng quy tắc với
+  // "1 chủ đề có nhiều lớp thì nên chọn 1 nút như nút Năm" - các lớp CÙNG CHỦ ĐỀ (cùng quy tắc với
   // màn "Theo chủ đề") để chuyển lớp ngay tại trang, không phải thoát ra danh sách rồi chọn lại.
   const { data: topicCandidates } = await supabase
     .from("procedure_trainings")

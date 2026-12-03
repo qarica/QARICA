@@ -3,13 +3,13 @@ import { describe, expect, it } from "vitest";
 import { categoriesReferencing, EMR_CATEGORY_FIELDS } from "./emr-categories";
 
 // Regression for a requested feature: Lỗi (LOI) items must be recordable
-// multiple times, each tracked separately (already true — LOI is a plain
+// multiple times, each tracked separately (already true - LOI is a plain
 // list, no uniqueness constraint), with fix-progress tracked (already true
 // via the shared status field), and explicitly linked to the specific
 // Biểu mẫu they were filed against (new: a "reference" field type, generic
 // enough for any category to point at any other category's live items,
 // not hard-coded as a BIEU_MAU<->LOI special case in the component).
-describe("EMR — Lỗi (LOI) links to the specific Biểu mẫu it was filed against", () => {
+describe("EMR - Lỗi (LOI) links to the specific Biểu mẫu it was filed against", () => {
   const client = readFileSync("src/components/emr-category-client.tsx", "utf8");
 
   it("declares related_form_id on LOI as a reference field pointing at BIEU_MAU's live items", () => {
@@ -41,14 +41,14 @@ describe("EMR — Lỗi (LOI) links to the specific Biểu mẫu it was filed ag
 
   it("resolves a stored reference id to the target item's title (not a raw uuid) when displaying it in the table, via the shared fieldDisplayContent() helper", () => {
     expect(client).toContain("const target = hasValue ? (refItems[f.referenceCategory] || []).find((r) => r.id === value) : null;");
-    expect(client).toContain("return target ? <Link className=\"table-link\" href={`/emr/${slugForCode(f.referenceCategory)}`}>{target.title}</Link> : \"—\";");
+    expect(client).toContain("return target ? <Link className=\"table-link\" href={`/emr/${slugForCode(f.referenceCategory)}`}>{target.title}</Link> : \"-\";");
   });
 
   // DAO_TAO is excluded from this generic "N liên quan" column because it is
   // rendered specially inline in the training_required cell instead (see
-  // emr-signing-sequence/emr-notification-reminders-style tests) — LOI still
+  // emr-signing-sequence/emr-notification-reminders-style tests) - LOI still
   // goes through the generic path.
-  it("shows a reverse-link count (or a prompt to record one) on the referenced category's own table — e.g. Biểu mẫu shows how many Lỗi reference each row", () => {
+  it("shows a reverse-link count (or a prompt to record one) on the referenced category's own table - e.g. Biểu mẫu shows how many Lỗi reference each row", () => {
     expect(client).toContain("genericIncomingReferences.map((ref) => {");
     expect(client).toContain("r.details?.[ref.field.key]===item.id");
     expect(client).toContain(">Ghi nhận →</Link>");

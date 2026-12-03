@@ -14,10 +14,10 @@ describe("EMR security and control gates", () => {
   });
 
   // CLAUDE.md nguyên tắc 4 yêu cầu cập nhật test này mỗi khi thêm route EMR
-  // mới — test gốc ở trên chỉ phủ dashboard/items/items[id], bỏ sót 7 route
+  // mới - test gốc ở trên chỉ phủ dashboard/items/items[id], bỏ sót 7 route
   // đã thêm sau đó (binding-groups, items/[id]/file, items/export, options,
   // timeline-milestones). Rà lại: cả 7 route đều ĐÃ đúng ranh giới (đọc dùng
-  // emr.view, mọi thao tác ghi dùng emr.manage) — bổ sung assertion để một
+  // emr.view, mọi thao tác ghi dùng emr.manage) - bổ sung assertion để một
   // thay đổi sai ranh giới ở các route này không còn lọt qua được test.
   it("separates view and manage permissions for every other EMR route (binding-groups, item file upload, export, options, timeline-milestones)", () => {
     const bindingGroups = read("src/app/api/emr/binding-groups/route.ts");
@@ -44,7 +44,7 @@ describe("EMR security and control gates", () => {
     expect(timelineMilestoneById).toContain('export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {\n  const auth = await requireApiPermission("emr.manage");');
     expect(timelineMilestoneById).toContain('export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {\n  const auth = await requireApiPermission("emr.manage");');
   });
-  it("hides EMR navigation from users without emr.view (nav group label renamed from the raw EMR acronym to Bệnh án điện tử — explicit request; every one of the 11 expanded EMR sidebar rows still requires emr.view)", () => {
+  it("hides EMR navigation from users without emr.view (nav group label renamed from the raw EMR acronym to Bệnh án điện tử - explicit request; every one of the 11 expanded EMR sidebar rows still requires emr.view)", () => {
     const nav = read("src/lib/navigation.ts");
     expect(nav).toContain('label: "Bệnh án điện tử"');
     expect(nav).toContain('{ label: "Tổng quan EMR", href: "/emr", icon: "layout-dashboard", permission: "emr.view" }');
@@ -67,7 +67,7 @@ describe("EMR security and control gates", () => {
 
   // Real finding from a full-app security review: emr.manage was shared by
   // whoever moves an item to DONE and whoever verifies it, with no check
-  // that they differ — one person could flag their own work DONE and
+  // that they differ - one person could flag their own work DONE and
   // immediately self-verify the go-live gate. Block both the same-request
   // combo (status->DONE + verify_completed in one call) and the two-call
   // case (verifier is the same person who last touched the item).
@@ -80,7 +80,7 @@ describe("EMR security and control gates", () => {
   });
 
   // Phát hiện Cao (review "hoàn thiện EMR"): điều kiện cũ chỉ kiểm tra "body
-  // có gửi status=DONE", không kiểm tra "có THỰC SỰ đang chuyển sang DONE" —
+  // có gửi status=DONE", không kiểm tra "có THỰC SỰ đang chuyển sang DONE" -
   // vì emr-category-client.tsx's save() luôn PATCH nguyên form.status mỗi
   // lần sửa (kể cả không đổi), mọi lượt xác minh trên hạng mục ĐÃ DONE từ
   // trước (trường hợp bình thường nhất) đều bị chặn, dù người xác minh là ai.
@@ -95,7 +95,7 @@ describe("EMR security and control gates", () => {
 
   // Phát hiện Trung bình: đổi evidence_url sang 1 giá trị MỚI (không rỗng) mà
   // không kèm verify_completed:false thì verified_at/verified_by cũ vẫn giữ
-  // nguyên — gate "đã xác minh" dựa trên minh chứng đã đổi, không phải minh
+  // nguyên - gate "đã xác minh" dựa trên minh chứng đã đổi, không phải minh
   // chứng hiện tại. Null hoá bất cứ khi nào evidence_url thực sự đổi giá trị
   // so với bản ghi hiện có, không chỉ khi đổi thành rỗng.
   it("đổi evidence_url sang giá trị khác (không chỉ xoá rỗng) đều làm mất hiệu lực xác minh cũ", () => {
@@ -104,7 +104,7 @@ describe("EMR security and control gates", () => {
   });
 
   // Phát hiện Trung bình: DELETE, upload/xoá file đính kèm, và chính hành
-  // động xác minh (khi không đi kèm đổi status trong cùng request — trường
+  // động xác minh (khi không đi kèm đổi status trong cùng request - trường
   // hợp bình thường nhất) trước đây không ghi audit_logs.
   it("ghi audit_logs cho xoá hạng mục, upload/xoá file đính kèm, và hành động xác minh dù không đổi status trong cùng request", () => {
     const route = read("src/app/api/emr/items/[id]/route.ts");
@@ -119,7 +119,7 @@ describe("EMR security and control gates", () => {
 
   // Rà soát audit: tạo hạng mục, và mọi thao tác ghi ở binding-groups /
   // timeline-milestones trước đây không ghi audit_logs (chỉ PATCH/DELETE/file
-  // của items mới có) — cùng chuẩn với phần đã có.
+  // của items mới có) - cùng chuẩn với phần đã có.
   it("ghi audit_logs cho tạo hạng mục, và tạo/sửa/xoá nhóm gáy và mốc timeline", () => {
     expect(read("src/app/api/emr/items/route.ts")).toContain('action_type: "EMR_ITEM_CREATE"');
     const bg = read("src/app/api/emr/binding-groups/route.ts");
@@ -144,7 +144,7 @@ describe("EMR security and control gates", () => {
   // Báo cáo audit chất lượng code: định nghĩa "gate PASS" (status=DONE +
   // evidence_url + verified_at, nguyên tắc 3) từng bị viết tay lặp lại 4
   // lần trong dashboard/route.ts (gatesPassed, gateEvidenceMissing,
-  // passedGates theo khoa/phòng, gateEvidence% control coverage) — rủi ro
+  // passedGates theo khoa/phòng, gateEvidence% control coverage) - rủi ro
   // sửa sót 1 chỗ khi điều kiện gate đổi sau này khiến các số liệu trong
   // CÙNG 1 dashboard lệch nhau. Gộp về 1 hàm isGatePassed() dùng ở cả 4 chỗ.
   it("mọi chỗ tính 'gate đã PASS' trong dashboard route đều gọi chung isGatePassed(), không viết tay riêng lẻ", () => {

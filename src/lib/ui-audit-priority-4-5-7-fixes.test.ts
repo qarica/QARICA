@@ -3,13 +3,13 @@ import { describe, expect, it } from "vitest";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
-// Audit giao diện QARICA — ưu tiên #4: input chính dùng placeholder-only,
+// Audit giao diện QARICA - ưu tiên #4: input chính dùng placeholder-only,
 // không có label cố định (nhãn biến mất khi gõ xong, bất lợi cho screen
 // reader). /incoming-documents đã có sẵn quy ước <label className=
 // "doc-task-field"><span>...</span><input/></label> cho các field cạnh đó
-// (Ngày đến, Hạn xử lý) — áp đúng quy ước có sẵn thay vì tự chế mới.
+// (Ngày đến, Hạn xử lý) - áp đúng quy ước có sẵn thay vì tự chế mới.
 // /document-publications và /procurement không có quy ước label-wrap, chỉ
-// có aria-label cho search box — dùng aria-label cho các field đã nêu,
+// có aria-label cho search box - dùng aria-label cho các field đã nêu,
 // nhất quán với search box cùng file, không đổi layout.
 describe("Ưu tiên #4: input chính có nhãn (label cố định hoặc aria-label), không còn placeholder-only", () => {
   it("incoming-documents-client.tsx: 'Trích yếu nội dung', 'Cơ quan ban hành', 'Số văn bản' đều bọc trong <label className=\"doc-task-field\"> giống Ngày đến/Hạn xử lý cạnh đó", () => {
@@ -30,13 +30,13 @@ describe("Ưu tiên #4: input chính có nhãn (label cố định hoặc aria-l
     const src = read("src/components/procurement-requests-client.tsx");
     expect(src).toContain('aria-label="Tên đề xuất"');
     expect(src).toContain('aria-label="Số lượng"');
-    expect(src).toContain('aria-label="Đơn giá — VNĐ"');
+    expect(src).toContain('aria-label="Đơn giá - VNĐ"');
     expect(src).toContain('aria-label="Chi phí dự kiến"');
   });
 });
 
 // Ưu tiên #5: TqmHorizontalBars (component biểu đồ dùng chung) thiếu
-// empty-state, khác TqmDonut cùng file — sửa 1 lần lợi cho mọi trang đang
+// empty-state, khác TqmDonut cùng file - sửa 1 lần lợi cho mọi trang đang
 // dùng. Thêm biểu đồ cho bảng "Lỗi theo khoa/phòng" ở /hsba-audit/report
 // (trước đây chỉ có bảng số thô).
 describe("Ưu tiên #5: TqmHorizontalBars có empty-state; /hsba-audit/report có biểu đồ cho bảng Lỗi theo khoa/phòng", () => {
@@ -54,11 +54,11 @@ describe("Ưu tiên #5: TqmHorizontalBars có empty-state; /hsba-audit/report c�
 
 // Ưu tiên #7 (lặt vặt): trước đây trang này có một .kpi-tile RIÊNG của
 // chính nó (page-local) làm mất tông màu danger/warning/success theo ngữ
-// nghĩa — fix lúc đó là quay về .kpi-card chung của app (còn giữ tông màu).
+// nghĩa - fix lúc đó là quay về .kpi-card chung của app (còn giữ tông màu).
 // 2026-11-13: app giờ có component KpiCard dùng chung thật sự
-// (src/components/kpi-card.tsx, class .kpi-tile — trùng tên với
+// (src/components/kpi-card.tsx, class .kpi-tile - trùng tên với
 // page-local cũ đã bị xoá, không phải cùng CSS) cho MỌI trang, bản thân nó
-// giữ đúng tông màu qua prop `tone` — nên ý định gốc của test này (không
+// giữ đúng tông màu qua prop `tone` - nên ý định gốc của test này (không
 // được mất tông màu ngữ nghĩa) vẫn đúng, chỉ đổi cách diễn đạt.
 describe("Ưu tiên #7 (lặt vặt): KpiCard dùng chung giữ đúng tông màu ngữ nghĩa, status-badge nhất quán, tương phản đủ chuẩn, không báo động giả khi chưa có dữ liệu", () => {
   it("hsba-audit/report/page.tsx dùng KpiCard dùng chung (tone=\"green\"/\"red\") thay vì .kpi-card cục bộ cũ", () => {

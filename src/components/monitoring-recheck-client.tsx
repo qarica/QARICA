@@ -13,7 +13,7 @@ type FormRow = { description: string; result: "PASS" | "FAIL" | "" };
 type RecheckDraft = { forms: Record<string, FormRow> };
 
 function formatDateTime(value: string | null) {
-  return value ? new Date(value).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" }) : "—";
+  return value ? new Date(value).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" }) : "-";
 }
 
 export function MonitoringRecheckClient({ roundId, status, canPerform, rows, area }: { roundId: string; status: string; canPerform: boolean; rows: FailRow[]; area?: string | null }) {
@@ -205,7 +205,7 @@ export function MonitoringRecheckClient({ roundId, status, canPerform, rows, are
           return <section key={row.responseId} className="scope-note recheck-row" style={{ display: "grid", gap: 12 }}>
             <div><strong>{index + 1}. {row.sectionTitle} · {row.itemContent}</strong></div>
             <label><span>Biện pháp khắc phục *</span><input data-recheck-target={`desc-${row.responseId}`} value={form.description} onChange={(e) => update(row.responseId, { description: e.target.value })} placeholder="Mô tả biện pháp đã thực hiện" /></label>
-            <label><span>Kết quả kiểm tra lại *</span><select data-recheck-target={`result-${row.responseId}`} value={form.result} onChange={(e) => update(row.responseId, { result: e.target.value as FormRow["result"] })}><option value="">— Chọn kết quả —</option><option value="PASS">Đạt sau khắc phục</option><option value="FAIL">Vẫn không đạt</option></select></label>
+            <label><span>Kết quả kiểm tra lại *</span><select data-recheck-target={`result-${row.responseId}`} value={form.result} onChange={(e) => update(row.responseId, { result: e.target.value as FormRow["result"] })}><option value="">- Chọn kết quả -</option><option value="PASS">Đạt sau khắc phục</option><option value="FAIL">Vẫn không đạt</option></select></label>
             <div><span style={{ display: "block", fontSize: 11, fontWeight: 700, marginBottom: 6 }}>Ảnh sau khắc phục</span><div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
               <label className="button secondary small" style={{ cursor: "pointer" }}>📷 Chụp ảnh<input hidden type="file" accept="image/*" capture="environment" onChange={(e) => { void addPhotos(row, index, e.target.files, "camera"); e.currentTarget.value = ""; }} /></label>
               <label className="button tertiary small" style={{ cursor: "pointer" }}>Tải ảnh<input hidden type="file" accept="image/*" multiple onChange={(e) => { void addPhotos(row, index, e.target.files, "upload"); e.currentTarget.value = ""; }} /></label>

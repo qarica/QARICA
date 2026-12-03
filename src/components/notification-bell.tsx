@@ -78,7 +78,7 @@ export function NotificationBell() {
         .select("id", { count: "exact", head: true })
         .eq("is_read", false),
     ]);
-    // Trước đây bỏ qua error của cả 2 truy vấn — nếu RLS/kết nối lỗi, chuông
+    // Trước đây bỏ qua error của cả 2 truy vấn - nếu RLS/kết nối lỗi, chuông
     // chỉ âm thầm hiện trống/0 không có dấu hiệu gì, giống đúng báo cáo
     // "chuông không hoạt động" (không có badge, danh sách trống, bấm không
     // thấy phản hồi gì đáng chú ý) mà không biết lỗi thật ở đâu.

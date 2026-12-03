@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 // with the button's label floating centered in the middle of that empty
 // space. Root cause: the row wrapping the note's content and its archive
 // button is a flex row with no alignItems set, so it defaults to "stretch"
-// — both the content div and the button get stretched to match whichever
+// - both the content div and the button get stretched to match whichever
 // is tallest. A long note (many lines of content) stretches the button to
 // match, and .button's own inline-flex centering then centers "Lưu trữ"
 // inside that tall box. Fixed with alignItems:"flex-start" so the button

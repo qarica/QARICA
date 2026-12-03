@@ -65,7 +65,7 @@ export default async function ProcedureTrainingSummaryPage({ params }: { params:
 
   return (
     <div className="page-stack">
-      <PageHeader eyebrow="PHỔ BIẾN & ĐÀO TẠO" title={`Tổng hợp: ${current.procedure_name}`} description={`Gộp ${classes.length} lớp cùng chủ đề${current.procedure_code ? ` (mã ${current.procedure_code.replace(/\.\d+$/, "")})` : ""} — số liệu từng lớp và danh sách nhân sự không trùng người.`} icon="book-open" />
+      <PageHeader eyebrow="PHỔ BIẾN & ĐÀO TẠO" title={`Tổng hợp: ${current.procedure_name}`} description={`Gộp ${classes.length} lớp cùng chủ đề${current.procedure_code ? ` (mã ${current.procedure_code.replace(/\.\d+$/, "")})` : ""} - số liệu từng lớp và danh sách nhân sự không trùng người.`} icon="book-open" />
       <p><Link className="table-link" href={`/procedure-trainings/${current.id}`}>← Về chi tiết lớp</Link></p>
       <section className="panel">
         <div className="panel-title"><h2>Số liệu tổng</h2></div>
@@ -85,7 +85,7 @@ export default async function ProcedureTrainingSummaryPage({ params }: { params:
               {perClass.map(({ c, total, attended, pass: p, fail: f }) => (
                 <tr key={c.id}>
                   <td><Link className="table-link" href={`/procedure-trainings/${c.id}`}>{labelById.get(c.id) ?? c.procedure_name}</Link></td>
-                  <td>{c.procedure_code || "—"}</td><td>{formatDate(c.effective_date)}</td><td>{total}</td><td>{attended}</td><td>{p}</td><td>{f}</td>
+                  <td>{c.procedure_code || "-"}</td><td>{formatDate(c.effective_date)}</td><td>{total}</td><td>{attended}</td><td>{p}</td><td>{f}</td>
                 </tr>
               ))}
             </tbody>
@@ -109,9 +109,9 @@ export default async function ProcedureTrainingSummaryPage({ params }: { params:
             <tbody>
               {rollup.map((r, i) => (
                 <tr key={r.key}>
-                  <td>{i + 1}</td><td>{r.employeeName}</td><td>{r.employeeCode || "—"}</td><td>{r.department || "—"}</td><td>{r.jobTitle || "—"}</td>
+                  <td>{i + 1}</td><td>{r.employeeName}</td><td>{r.employeeCode || "-"}</td><td>{r.department || "-"}</td><td>{r.jobTitle || "-"}</td>
                   <td><span className={`status-badge ${STATUS_TONE[r.status]}`}>{STATUS_LABEL[r.status]}</span></td>
-                  <td>{r.passedTraining ? `${labelById.get(r.passedTraining.trainingId) ?? r.passedTraining.procedureName}${r.passedTraining.effectiveDate ? ` · ${formatDate(r.passedTraining.effectiveDate)}` : ""}` : "—"}</td>
+                  <td>{r.passedTraining ? `${labelById.get(r.passedTraining.trainingId) ?? r.passedTraining.procedureName}${r.passedTraining.effectiveDate ? ` · ${formatDate(r.passedTraining.effectiveDate)}` : ""}` : "-"}</td>
                   <td>{r.attemptCount}</td>
                 </tr>
               ))}

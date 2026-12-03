@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 // Xem/tải file của MỘT phiên bản cũ trong lịch sử (file được lưu lại khi văn bản
 // phát hành phiên bản mới). Chỉ cần .view như xem file hiện hành; chặn theo tổ
 // chức VÀ theo văn bản (versionId phải thuộc đúng văn bản :id) trước khi ký link
-// ngắn hạn — không tin id trần từ client.
+// ngắn hạn - không tin id trần từ client.
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string; versionId: string }> }) {
   const auth = await requireApiPermission("document_publication.view");
   if (!auth.ok) return auth.response;

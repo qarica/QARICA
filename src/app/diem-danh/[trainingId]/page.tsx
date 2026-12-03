@@ -10,7 +10,7 @@ type LoadState =
   | { kind: "open"; trainingName: string; departments: Department[] };
 type CheckInResult = { alreadyCheckedIn: boolean; employeeName: string; checkedInAt: string | null };
 
-// Cùng danh sách chức danh với lam-bai/[roundId]/page.tsx và dang-ky-dao-tao — giữ đồng bộ 3 nơi.
+// Cùng danh sách chức danh với lam-bai/[roundId]/page.tsx và dang-ky-dao-tao - giữ đồng bộ 3 nơi.
 const JOB_TITLE_OPTIONS = ["Bác sĩ", "Dược sĩ", "Điều dưỡng/Hộ sinh/Kỹ thuật viên", "Nhân viên văn phòng", "Khác"] as const;
 
 function formatTime(value: string | null) {
@@ -18,7 +18,7 @@ function formatTime(value: string | null) {
   return new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(value));
 }
 
-// "Tập huấn chỉ quét QR điểm danh, chưa cần làm test" — quét mã QR của lớp tập huấn, nhập họ
+// "Tập huấn chỉ quét QR điểm danh, chưa cần làm test" - quét mã QR của lớp tập huấn, nhập họ
 // tên (+ mã NV, đơn vị, chức danh) là xong; không có bài kiểm tra nào.
 export default function PublicTrainingAttendancePage({ params }: { params: Promise<{ trainingId: string }> }) {
   const { trainingId } = use(params);
@@ -118,7 +118,7 @@ export default function PublicTrainingAttendancePage({ params }: { params: Promi
             <label>
               <span>Đơn vị công tác (tùy chọn)</span>
               <select value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}>
-                <option value="">— Chọn khoa/phòng —</option>
+                <option value="">- Chọn khoa/phòng -</option>
                 {state.departments.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.name}

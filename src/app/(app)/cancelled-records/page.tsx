@@ -61,7 +61,7 @@ export default async function CancelledRecordsPage({ searchParams }: { searchPar
     .limit(1000);
 
   // Trang này chỉ đòi quyền rộng dashboard.view, nhưng mỗi record_type thuộc
-  // về 1 module có quyền xem riêng hẹp hơn — lọc ngay tại đây để người chỉ
+  // về 1 module có quyền xem riêng hẹp hơn - lọc ngay tại đây để người chỉ
   // được xem Dashboard tổng hợp không đọc được lý do hủy/người phụ trách của
   // hồ sơ CAPA/Risk/Incident... mà họ không có quyền xem riêng.
   const all = ((recordsRes.data ?? []) as CancelledRecord[]).filter((row) => canViewRecordType(user, row.record_type));
@@ -81,7 +81,7 @@ export default async function CancelledRecordsPage({ searchParams }: { searchPar
     : { data: [] as Array<{ record_id: string; reason: string | null }>, error: null };
 
   const departmentMap = new Map<string, string>();
-  for (const row of departmentsRes.data ?? []) departmentMap.set(String(row.id), String(row.short_name || row.name || "—"));
+  for (const row of departmentsRes.data ?? []) departmentMap.set(String(row.id), String(row.short_name || row.name || "-"));
   const profileMap = new Map<string, string>();
   for (const row of profilesRes.data ?? []) profileMap.set(String(row.user_id), String(row.full_name || row.email || "Người dùng"));
   const reasonMap = new Map<string, string>();
@@ -137,8 +137,8 @@ export default async function CancelledRecordsPage({ searchParams }: { searchPar
           <td data-label="Mã"><strong>{row.record_code}</strong></td>
           <td data-label="Hồ sơ / tác vụ"><strong>{row.title}</strong><span className="cancelled-pill">Đã hủy</span></td>
           <td data-label="Loại">{TYPE_LABELS[row.record_type] || row.record_type}</td>
-          <td data-label="Đơn vị / người phụ trách"><strong>{departmentMap.get(row.owner_department_id || "") || "—"}</strong><span className="subline">{profileMap.get(row.owner_user_id || "") || "Chưa gán"}</span></td>
-          <td data-label="Lý do hủy"><div className="cancelled-reason">{reasonMap.get(row.id) || "—"}</div></td>
+          <td data-label="Đơn vị / người phụ trách"><strong>{departmentMap.get(row.owner_department_id || "") || "-"}</strong><span className="subline">{profileMap.get(row.owner_user_id || "") || "Chưa gán"}</span></td>
+          <td data-label="Lý do hủy"><div className="cancelled-reason">{reasonMap.get(row.id) || "-"}</div></td>
           <td data-label="Cập nhật">{formatDateTime(row.updated_at)}</td>
           <td data-label="Thao tác">{["PROGRAM","MONITORING"].includes(row.record_type) ? <span className="muted tiny">Tra cứu qua lịch sử</span> : <Link className="button tertiary small" href={routeForRecord(row.record_type, row.id)}>Mở hồ sơ</Link>}</td>
         </tr>)}

@@ -21,7 +21,7 @@ export default async function AdminAuditLogPage({ searchParams }: { searchParams
   // thêm bản ghi audit nào và không đổi cách audit_logs được ghi ở nơi khác.
   //
   // Real finding: searching used to filter only the 300 most-recent rows
-  // already fetched — a match older than that silently reported "chưa có"
+  // already fetched - a match older than that silently reported "chưa có"
   // even though it existed. actor/record names are resolved via a separate
   // join below, so they can't be pushed into this query directly; instead,
   // when actively searching, widen the window substantially (5000 instead of
@@ -41,7 +41,7 @@ export default async function AdminAuditLogPage({ searchParams }: { searchParams
     recordIds.length ? supabase.from("records").select("id,record_code,title,record_type").in("id", recordIds) : Promise.resolve({ data: [] as any[], error: null }),
   ]);
 
-  const actorMap = new Map(((profilesRes.data ?? []) as any[]).map((p) => [p.user_id, p.full_name || p.email || "—"]));
+  const actorMap = new Map(((profilesRes.data ?? []) as any[]).map((p) => [p.user_id, p.full_name || p.email || "-"]));
   const recordMap = new Map(((recordsRes.data ?? []) as any[]).map((r) => [r.id, r]));
 
   const enriched = logs.map((r) => {
@@ -49,7 +49,7 @@ export default async function AdminAuditLogPage({ searchParams }: { searchParams
     return {
       ...r,
       actorName: r.actor_user_id ? actorMap.get(r.actor_user_id) || "Hệ thống" : "Hệ thống",
-      target: record ? `${record.record_code} · ${record.title}` : `${r.table_name || "—"}${r.row_id ? ` #${String(r.row_id).slice(0, 8)}` : ""}`,
+      target: record ? `${record.record_code} · ${record.title}` : `${r.table_name || "-"}${r.row_id ? ` #${String(r.row_id).slice(0, 8)}` : ""}`,
       targetHref: record ? routeForRecord(record.record_type, record.id) : null,
     };
   });
@@ -84,7 +84,7 @@ export default async function AdminAuditLogPage({ searchParams }: { searchParams
               <td>{r.actorName}</td>
               <td><strong>{humanStatus(r.action_type)}</strong></td>
               <td>{r.targetHref ? <Link className="table-link" href={r.targetHref}>{r.target}</Link> : r.target}</td>
-              <td>{r.reason || "—"}</td>
+              <td>{r.reason || "-"}</td>
             </tr>)}
             {!pageRows.length ? <tr><td colSpan={5}><div className="empty-state">Chưa có nhật ký hệ thống nào phù hợp.</div></td></tr> : null}
           </tbody>

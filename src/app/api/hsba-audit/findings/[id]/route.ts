@@ -13,7 +13,7 @@ const TRANSITIONS: Record<string, { from: string[]; to: string }> = {
   RESOLVE: { from: ["DEPT_ACKNOWLEDGED", "HEAD_APPROVED"], to: "RESOLVED" },
 };
 
-// ACK/DISPUTE are the department's own response to a finding sent to them —
+// ACK/DISPUTE are the department's own response to a finding sent to them -
 // department staff only ever hold hsba_audit.view (granted off tasks.view),
 // never hsba_audit.manage (granted off plans.manage, QLCL/leads only). The
 // "Khoa phản hồi" button is shown to every viewer, so gating the whole route
@@ -34,10 +34,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const action = String(body.action || "");
 
   // ASSIGN_OWNER gán "nhân viên phụ trách" (owner_user_id) cho báo cáo "Nhân
-  // viên vi phạm lặp lại" — không phải một bước trong state machine (không
+  // viên vi phạm lặp lại" - không phải một bước trong state machine (không
   // đổi status), nên không nằm trong TRANSITIONS và được phép ở bất kỳ status
   // nào. Trước đây owner_user_id chỉ có thể set "ké" vào body của một action
-  // chuyển trạng thái khác — vừa không có UI gọi tới, vừa là một lỗ hổng
+  // chuyển trạng thái khác - vừa không có UI gọi tới, vừa là một lỗ hổng
   // quyền: ACK/DISPUTE được phép cho cả nhân viên khoa (không có
   // hsba_audit.manage), nên khoa có thể tự gán owner_user_id cho lỗi của
   // chính mình khi phản hồi. Gán phụ trách giờ luôn yêu cầu hsba_audit.manage.
@@ -122,7 +122,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     .single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
-  // Mọi bước trong vòng đời finding đều ghi audit_logs — đặc biệt quan trọng
+  // Mọi bước trong vòng đời finding đều ghi audit_logs - đặc biệt quan trọng
   // với DECIDE (TP quyết định Giữ nguyên/Miễn lỗi cho nhân viên), vì đây là
   // quyết định ảnh hưởng trực tiếp trách nhiệm cá nhân, cần truy vết được
   // ai quyết định và khi nào.

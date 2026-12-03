@@ -25,17 +25,17 @@ export default async function DocumentPublicationsPage({ searchParams }: { searc
       )
       .order("created_at", { ascending: false })
       .limit(300),
-    // "Tự đọc hiểu" xác nhận/theo dõi đã dời sang /procedure-trainings — chỉ
+    // "Tự đọc hiểu" xác nhận/theo dõi đã dời sang /procedure-trainings - chỉ
     // còn cần roster nhân sự ở đây để hiện tên người phát hành (staffNameById,
     // cột Lịch sử phiên bản), không còn tính phần bù chưa xác nhận tại trang này.
     supabase.from("profiles").select("user_id,full_name,email").eq("organization_id", user.organizationId).eq("is_active", true).order("full_name"),
     // "Thống kê toàn viện" phải đếm ĐỦ mọi văn bản, không chỉ 300 bản gần
-    // nhất mà documentsRes giới hạn cho danh sách làm việc — truy vấn riêng,
+    // nhất mà documentsRes giới hạn cho danh sách làm việc - truy vấn riêng,
     // chỉ lấy 2 cột nhẹ nên đếm được toàn bộ mà không tải lại nội dung đầy đủ.
     supabase.from("document_publications").select("drafting_department_id,document_type,stage,request_type,review_date").limit(20000),
   ]);
 
-  // KPI đầu trang phải đếm ĐỦ mọi văn bản (danh sách làm việc chỉ tải 300 bản gần nhất) — cùng định nghĩa với client.
+  // KPI đầu trang phải đếm ĐỦ mọi văn bản (danh sách làm việc chỉ tải 300 bản gần nhất) - cùng định nghĩa với client.
   const today = hcmToday();
   const allRows = (statsRes.data ?? []) as Array<{ stage?: string | null; request_type?: string | null; review_date?: string | null }>;
   const published = allRows.filter((d) => d.stage === "PUBLISHED" && d.request_type === "NEW");

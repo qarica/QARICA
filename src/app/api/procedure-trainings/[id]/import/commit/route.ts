@@ -24,10 +24,10 @@ function normalizeResponses(raw: unknown): { question_no: number; answer_text: s
 
 // Ghi bản xem trước (có thể người dùng đã chỉnh sửa/bỏ bớt dòng) vào
 // procedure_training_attendees + procedure_training_results (+ responses
-// khi có) — insert cho người mới, update cho người đã có sẵn trong roster.
+// khi có) - insert cho người mới, update cho người đã có sẵn trong roster.
 // Đợt kiểm tra (round) được find-or-create theo tên 1 lần cho cả batch,
 // không lặp lại theo từng dòng. Không tin dữ liệu client gửi lên là đã đúng
-// quyền sở hữu — luôn kiểm tra lại attendeeId thuộc đúng training_id +
+// quyền sở hữu - luôn kiểm tra lại attendeeId thuộc đúng training_id +
 // organization_id trước khi ghi kết quả.
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiPermission("procedure_training.manage");
@@ -46,7 +46,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!actions.length) return NextResponse.json({ error: "Không có dòng nào để lưu." }, { status: 400 });
 
   // Find-or-create mọi đợt kiểm tra xuất hiện trong batch này, 1 lần duy
-  // nhất — tránh tạo trùng/đua nhau tạo nếu lặp theo từng dòng.
+  // nhất - tránh tạo trùng/đua nhau tạo nếu lặp theo từng dòng.
   const roundLabels = new Set<string>();
   for (const a of actions) for (const r of a.results || []) if (typeof r.roundLabel === "string" && r.roundLabel.trim()) roundLabels.add(r.roundLabel.trim());
 

@@ -7,7 +7,7 @@ type Field = { label: string; value: unknown; kind?: FieldKind; wide?: boolean }
 type Section = { title: string; subtitle?: string; fields: Field[]; metrics?: { label: string; value: string | number }[] };
 
 function valueText(value: unknown, kind: FieldKind = "text") {
-  if (value === null || value === undefined || value === "") return "—";
+  if (value === null || value === undefined || value === "") return "-";
   if (kind === "date") return formatDate(String(value));
   if (kind === "datetime") return formatDateTime(String(value));
   if (kind === "boolean") return value ? "Có" : "Không";
@@ -101,8 +101,8 @@ export async function DomainRecordDetail({ recordType, recordId }: { recordType:
         version = versionResult.data;
         if (version?.indicator_definition_id) definition = (await supabase.from("indicator_definitions").select("code,name,quality_dimension,purpose").eq("id", version.indicator_definition_id).maybeSingle()).data;
       }
-      sections.push({ title: "Kỳ đo chỉ số", metrics: [{ label: "Kết quả", value: row.calculated_value ?? row.raw_value ?? "—" }, { label: "Mục tiêu", value: assignment?.local_target ?? "—" }], fields: [
-        { label: "Chỉ số", value: definition ? `${definition.code || ""} ${definition.name}`.trim() : "—", wide: true }, { label: "Chiều chất lượng", value: definition?.quality_dimension }, { label: "Đơn vị", value: version?.unit },
+      sections.push({ title: "Kỳ đo chỉ số", metrics: [{ label: "Kết quả", value: row.calculated_value ?? row.raw_value ?? "-" }, { label: "Mục tiêu", value: assignment?.local_target ?? "-" }], fields: [
+        { label: "Chỉ số", value: definition ? `${definition.code || ""} ${definition.name}`.trim() : "-", wide: true }, { label: "Chiều chất lượng", value: definition?.quality_dimension }, { label: "Đơn vị", value: version?.unit },
         { label: "Kỳ từ", value: row.period_start, kind: "date" }, { label: "Kỳ đến", value: row.period_end, kind: "date" }, { label: "Tần suất", value: assignment?.frequency || version?.frequency },
         { label: "Tử số", value: row.numerator_value, kind: "number" }, { label: "Mẫu số", value: row.denominator_value, kind: "number" }, { label: "Giá trị thô", value: row.raw_value, kind: "number" }, { label: "Giá trị tính", value: row.calculated_value, kind: "number" },
         { label: "Mức kết quả", value: row.result_level, kind: "status" }, { label: "Nguồn dữ liệu", value: row.source_mode }, { label: "Trạng thái", value: row.workflow_status, kind: "status" }, { label: "Đã xác minh", value: row.verified_at, kind: "datetime" }, { label: "Đã khóa", value: row.locked_at, kind: "datetime" },
@@ -164,7 +164,7 @@ export async function DomainRecordDetail({ recordType, recordId }: { recordType:
     if (row) {
       const [controls, actions] = await Promise.all([countRows(supabase, "risk_controls", "risk_id", row.id), countRows(supabase, "risk_action_links", "risk_id", row.id)]);
       const { data: assessment } = await supabase.from("risk_assessments").select("assessment_date,assessment_type,severity,likelihood,calculated_score,calculated_level,rationale,evidence_summary").eq("risk_id", row.id).order("assessment_date", { ascending: false }).limit(1).maybeSingle();
-      sections.push({ title: "Risk Register", metrics: [{ label: "Kiểm soát", value: controls }, { label: "Action xử lý", value: actions }, { label: "Risk score hiện tại", value: assessment?.calculated_score ?? "—" }], fields: [
+      sections.push({ title: "Risk Register", metrics: [{ label: "Kiểm soát", value: controls }, { label: "Action xử lý", value: actions }, { label: "Risk score hiện tại", value: assessment?.calculated_score ?? "-" }], fields: [
         { label: "Trạng thái", value: row.workflow_status, kind: "status" }, { label: "Ngày nhận diện", value: row.identified_at, kind: "datetime" }, { label: "Quy trình", value: row.process_name }, { label: "Rà soát tiếp", value: row.next_review_date, kind: "date" }, { label: "Tần suất rà soát", value: row.review_frequency },
         { label: "Sự kiện rủi ro", value: row.risk_event, wide: true }, { label: "Nguyên nhân", value: row.cause_summary, wide: true }, { label: "Hậu quả tiềm tàng", value: row.potential_consequence, wide: true }, { label: "Lý do retire", value: row.retired_reason, wide: true }
       ]});

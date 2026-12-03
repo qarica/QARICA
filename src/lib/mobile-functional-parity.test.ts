@@ -5,12 +5,12 @@ import { describe, expect, it } from "vitest";
 // used to wrap its ENTIRE all-work section (tab filter, search form, table AND
 // pagination) in a single `work-section desktop-only` block, with the mobile
 // replacement being just a bare card list with an "Mở" button. On mobile there was
-// no way to filter by tab, search, or reach page 2+ of results — a genuine capability
+// no way to filter by tab, search, or reach page 2+ of results - a genuine capability
 // loss, not just a visual recomposition. The fix narrows `desktop-only` to just the
 // <table>, keeps the tab nav / search form / pagination rendering on every viewport
 // (they're plain query-string links and a GET form, so there was never a technical
 // reason to hide them), and gives the mobile card list its own scoped wrapper.
-describe("mobile functional parity — Việc của tôi (tasks page)", () => {
+describe("mobile functional parity - Việc của tôi (tasks page)", () => {
   const page = readFileSync("src/app/(app)/tasks/page.tsx", "utf8");
 
   it("no longer hides the entire tab/search/table/pagination block behind desktop-only", () => {
@@ -62,13 +62,13 @@ describe("mobile functional parity — Việc của tôi (tasks page)", () => {
 
 // Regression for a real, confirmed bug: Đo lường & Giám sát's "Danh mục chỉ số
 // đang vận hành" list (src/components/indicator-quality-overview.tsx) hid the
-// 4th, 5th AND 6th children of each .iq-assignment row — via
-// `nth-child(n+4){display:none}` — between 701px and 1200px viewport width.
+// 4th, 5th AND 6th children of each .iq-assignment row - via
+// `nth-child(n+4){display:none}` - between 701px and 1200px viewport width.
 // The 6th child is the "Mở" / "Chờ nhập" link, the only way to open a
 // measurement record from this list, so a tablet/small-laptop user in that
 // width band lost the ability to open any indicator measurement from here,
 // with no restoration until the separate ≤700px rule kicked in.
-describe("mobile functional parity — Đo lường & Giám sát (indicator operating list)", () => {
+describe("mobile functional parity - Đo lường & Giám sát (indicator operating list)", () => {
   const component = readFileSync("src/components/indicator-quality-overview.tsx", "utf8");
 
   it("no longer hides the row's action link (6th child) at the 1200px breakpoint", () => {

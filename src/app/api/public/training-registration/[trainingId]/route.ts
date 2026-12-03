@@ -2,12 +2,12 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { normalizeEmployeeCode } from "@/lib/training-self-test";
 
-// Route CÔNG KHAI — đăng ký tham gia 1 LỚP đào tạo trước, không đăng nhập,
+// Route CÔNG KHAI - đăng ký tham gia 1 LỚP đào tạo trước, không đăng nhập,
 // cùng mẫu với /api/public/training-test (QR, service-role, không RLS cho
-// anon). "Khai báo lớp -> đăng ký chọn lớp -> test theo lớp" — đăng ký chỉ
+// anon). "Khai báo lớp -> đăng ký chọn lớp -> test theo lớp" - đăng ký chỉ
 // để xác nhận tham gia LỚP này (training_id), KHÔNG chọn Pre-test/Post-test
 // ở đây: Pre-test chỉ vào được qua đúng mã QR riêng của đợt kiểm tra đó
-// (đầu buổi), tách khỏi đăng ký — không phải lúc nào cũng làm Pre-test nhưng
+// (đầu buổi), tách khỏi đăng ký - không phải lúc nào cũng làm Pre-test nhưng
 // luôn phải làm Post-test.
 export async function GET(_request: Request, { params }: { params: Promise<{ trainingId: string }> }) {
   const { trainingId } = await params;
@@ -52,9 +52,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ tra
     departmentName = department.name;
   }
 
-  // Chặn đăng ký trùng (cùng mã NV, cùng LỚP — ko còn phân theo buổi/đợt
+  // Chặn đăng ký trùng (cùng mã NV, cùng LỚP - ko còn phân theo buổi/đợt
   // kiểm tra vì đăng ký chỉ còn là "tham gia lớp này", không chọn Pre/Post)
-  // — không chặn khi không có mã NV (đăng ký không bắt buộc phải có sẵn mã,
+  // - không chặn khi không có mã NV (đăng ký không bắt buộc phải có sẵn mã,
   // khác bắt buộc làm bài phải có mã để chống nộp trùng kết quả).
   if (employeeCodeRaw) {
     const normalized = normalizeEmployeeCode(employeeCodeRaw);

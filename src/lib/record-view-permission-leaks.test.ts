@@ -9,7 +9,7 @@ const read = (p: string) => readFileSync(p, "utf8");
 // Feedback/... content (titles, due dates, cancellation reasons, owner
 // names) that each has its OWN narrower view permission elsewhere (e.g.
 // /risks requires risk.view/risk.manage). A user with only dashboard.view
-// could read module content they have no entitlement to — a real
+// could read module content they have no entitlement to - a real
 // cross-module data leak, not a hypothetical. Fixed by gating each
 // record_type's content behind the exact same permission its own module
 // page requires, via one shared source of truth (RECORD_VIEW_PERMISSIONS).

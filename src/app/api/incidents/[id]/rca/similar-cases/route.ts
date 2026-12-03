@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 
 // Gợi ý sự cố tương tự đã có RCA hoàn tất, kèm nguyên nhân gốc của chúng, để
 // người điều tra tham khảo khi phân tích RCA cho sự cố hiện tại. So khớp bằng
-// lexical similarity trên phần mô tả sự cố (không phải AI/semantic) — chỉ là
+// lexical similarity trên phần mô tả sự cố (không phải AI/semantic) - chỉ là
 // gợi ý tham khảo, không thay thế phân tích RCA của chính sự cố này.
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id: recordId } = await params;

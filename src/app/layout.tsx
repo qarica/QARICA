@@ -32,7 +32,7 @@ const criticalCss=`
   @media print{@page{size:A4;margin:20mm 20mm 20mm 30mm!important}}
 `;
 // Trước đây --font-app khai báo "Inter" nhưng không có bất kỳ cơ chế nạp font nào
-// (không next/font, không @font-face, không link Google Fonts) — mọi trang thực chất
+// (không next/font, không @font-face, không link Google Fonts) - mọi trang thực chất
 // đang render bằng font fallback của hệ điều hành, không phải Inter thật. Đây là
 // nguyên nhân gốc của lỗi dấu tiếng Việt bị lệch ở các heading in đậm (ảnh 63): trình
 // duyệt chọn fallback khác nhau theo từng font-weight khi "Inter" không tồn tại.

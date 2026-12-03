@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
-describe("Việc của tôi: chuyển việc cho người khác — hàm DB", () => {
+describe("Việc của tôi: chuyển việc cho người khác - hàm DB", () => {
   const sql = read("supabase/migrations/20261202000007_work_reassign_v1.sql");
   it("một giao dịch: kiểm tra, cập nhật, audit_logs và thông báo; chỉ service_role gọi được", () => {
     expect(sql).toContain("create or replace function public.qlcl_reassign_work_v1(");
@@ -36,7 +36,7 @@ describe("Việc của tôi: chuyển việc cho người khác — hàm DB", ()
   });
 });
 
-describe("chuyển việc — API và giao diện", () => {
+describe("chuyển việc - API và giao diện", () => {
   const assignees = read("src/app/api/work/assignees/route.ts");
   const reassign = read("src/app/api/work/reassign/route.ts");
   const button = read("src/components/work-reassign-button.tsx");
@@ -87,7 +87,7 @@ describe("giao diện Việc của tôi đã gộp gọn", () => {
   });
 });
 
-describe("chuyển việc — mở rộng cho đầu việc Kế hoạch công việc (WORK_PLAN)", () => {
+describe("chuyển việc - mở rộng cho đầu việc Kế hoạch công việc (WORK_PLAN)", () => {
   const sql = readFileSync("supabase/migrations/20261202000009_work_reassign_work_plan_v1.sql", "utf8");
   it("hàm DB có nhánh WORK_PLAN: chỉ người đang phụ trách + đang mở, người nhận phải có work_plans.view", () => {
     expect(sql).toContain("p_source not in ('REMINDER', 'ACTION', 'WORK_PLAN')");

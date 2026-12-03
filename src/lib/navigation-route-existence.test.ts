@@ -18,7 +18,7 @@ describe("navigation route existence", () => {
 
   for (const href of hrefs) {
     // Real finding: the old assertion accepted a bare directory with no
-    // page.tsx of its own (existsSync(workspaceDir)) as "resolves" — a menu
+    // page.tsx of its own (existsSync(workspaceDir)) as "resolves" - a menu
     // href pointing at such a directory still 404s when clicked. A direct
     // nav href must have its own page.tsx, not just a directory that happens
     // to exist because nested routes live under it.

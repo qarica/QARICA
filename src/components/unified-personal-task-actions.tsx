@@ -13,7 +13,7 @@ export function UnifiedPersonalTaskActions({id,source,ownerId,initialNote,isDone
  const noteColumn=source==="legacy"?"content":"note";
  // router.refresh() re-runs the whole page's server-component query chain
  // (dozens of Supabase calls), which is slow. Trước đây setBusy(false) chạy
- // NGAY sau khi ghi thành công, rồi mới gọi router.refresh() — nút bấm trông
+ // NGAY sau khi ghi thành công, rồi mới gọi router.refresh() - nút bấm trông
  // như đã xong trong khi dữ liệu thật vẫn đang âm thầm tải lại phía sau, gây
  // cảm giác "đơ"/giật khi đổi trạng thái. Bọc router.refresh() trong
  // startTransition và gộp isPending vào disabled để nút vẫn ở trạng thái bận

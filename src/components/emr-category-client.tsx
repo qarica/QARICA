@@ -13,7 +13,7 @@ type Item = { id: string; category: string; title: string; description: string |
 function toggleId(ids: string[], id: string) { return ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]; }
 
 // Trình tự ký lưu "vai trò::phương thức" nối bằng " → " giữa các bước
-// (xem parseSequenceStep/formatSequenceStep) — ô nhập tự do "Khác" không
+// (xem parseSequenceStep/formatSequenceStep) - ô nhập tự do "Khác" không
 // được chứa đúng 2 chuỗi phân tách này, nếu không bước sẽ bị tách sai khi
 // đọc lại (vd ai đó gõ "BS trực::ca đêm" sẽ bị hiểu nhầm method="ca đêm").
 function sanitizeCustomRole(value: string): string {
@@ -26,21 +26,21 @@ const KPI_ICON: Record<EmrKpiBucket, string> = { TOTAL: "list-checks", DONE: "ba
 function todayHcm() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date()); }
 function addDays(date: string, days: number) { const d = new Date(`${date}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10); }
 
-// Báo cáo thực tế: "Đã có 1 số biểu mẫu đã số hóa nhưng báo cáo vẫn 0" — KPI
+// Báo cáo thực tế: "Đã có 1 số biểu mẫu đã số hóa nhưng báo cáo vẫn 0" - KPI
 // "Đã số hóa" (bucket DONE) đếm theo status chung (TODO/IN_PROGRESS/DONE/
 // BLOCKED) trong khi cột "Tình trạng số hóa" người dùng thực sự đang nhập
-// hiển thị details.digitized — 2 field độc lập, không có gì tự đồng bộ
+// hiển thị details.digitized - 2 field độc lập, không có gì tự đồng bộ
 // chúng (digitized thay cho deployment_phase vốn ít ai nhập, xem comment ở
 // EMR_CATEGORY_FIELDS.BIEU_MAU). Người dùng tick "Đã số hóa" ở digitized mà
 // không đổi luôn status chung sang DONE (không ai nhắc phải làm cả 2) nên
 // KPI đếm theo status luôn ra 0 dù bảng đã hiện "Đã số hóa" ở nhiều dòng.
-// Coi digitized==="Đã số hóa" cũng là DONE cho riêng BIEU_MAU — cùng cách
+// Coi digitized==="Đã số hóa" cũng là DONE cho riêng BIEU_MAU - cùng cách
 // CHU_KY_SO đã dùng details.certificate_expiry thay vì status cho KPI của
 // nó, không đụng tới ý nghĩa status ở nơi khác (go-live gate/verify vẫn
 // luôn đọc status thật, không đổi).
 function isBieuMauDigitized(item: Item): boolean { return item.details?.digitized === "Đã số hóa"; }
 
-// Một điều kiện cho mỗi nhóm (bucket) — dùng chung cho số trên ô chỉ số, thanh "Cần xử lý" và bộ lọc danh sách,
+// Một điều kiện cho mỗi nhóm (bucket) - dùng chung cho số trên ô chỉ số, thanh "Cần xử lý" và bộ lọc danh sách,
 // để ba nơi không bao giờ lệch nhau. Chỉ là phân nhóm HIỂN THỊ; không liên quan logic Go-live gate (isGatePassed ở API dashboard).
 function bucketMatcher(bucket: EmrKpiBucket, hasBlockedBucket: boolean, categoryCode: string): (i: Item) => boolean {
   const today = todayHcm();
@@ -67,12 +67,12 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
   const descLabel = descriptionLabel || "Mô tả";
   const extraFields = EMR_CATEGORY_FIELDS[categoryCode as keyof typeof EMR_CATEGORY_FIELDS] || [];
   // Lấy đúng danh sách lựa chọn đã khai báo cho record_types thay vì liệt kê
-  // lại — 1 nguồn duy nhất cho options của field này.
+  // lại - 1 nguồn duy nhất cho options của field này.
   const recordTypeOptions = extraFields.find((f) => f.key === "record_types")?.options || [];
   const beforeTitleFields = extraFields.filter((f) => f.showBeforeTitle);
   const afterTitleFields = extraFields.filter((f) => !f.showBeforeTitle);
   // A category with many fields turns into an unreadable wall of table
-  // columns — compact fields stay fully editable in the modal but only show
+  // columns - compact fields stay fully editable in the modal but only show
   // in a per-row expandable "Chi tiết" panel instead of their own column.
   const columnFields = afterTitleFields.filter((f) => !f.compact && !f.hideFromGrid);
   const detailFields = afterTitleFields.filter((f) => f.compact && !f.hideFromGrid);
@@ -80,7 +80,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
   // biểu mẫu/nguồn tham chiếu/tình trạng số hóa) with rollout-tracking fields
   // (giai đoạn triển khai, yêu cầu đào tạo) gets a "Thông tin" / "Tiến độ
   // triển khai" tab switcher so the grid doesn't force both concerns onto one
-  // screen — generic: a category with no progressField fields (the default)
+  // screen - generic: a category with no progressField fields (the default)
   // renders exactly as before, no switcher, nothing hidden.
   const infoColumns = columnFields.filter((f) => !f.progressField);
   const progressColumns = columnFields.filter((f) => f.progressField);
@@ -98,7 +98,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
   const genericIncomingReferences = incomingReferences.filter((r) => r.category !== "DAO_TAO");
   // "scope" is a third view mode, BIEU_MAU-only (see the toolbar button
   // below): a matrix of biểu mẫu × khoa/phòng replacing the per-item inline
-  // "Khoa/phòng — Phạm vi áp dụng" fieldset in the create/edit modal for this
+  // "Khoa/phòng - Phạm vi áp dụng" fieldset in the create/edit modal for this
   // one category, so scope can be ticked across every form from one screen
   // instead of opening each item's modal individually.
   const [view, setView] = useState<"info" | "progress" | "scope">("info");
@@ -116,13 +116,13 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
   const [items, setItems] = useState<Item[]>([]);
   const [search, setSearch] = useState("");
   // "default" keeps the API's own order (newest first, i.e. STT/creation
-  // order as loaded) — clicking the Tiêu đề header cycles STT -> A-Z -> Z-A.
+  // order as loaded) - clicking the Tiêu đề header cycles STT -> A-Z -> Z-A.
   const [titleSort, setTitleSort] = useState<"default" | "asc" | "desc">("default");
   function cycleTitleSort() { setTitleSort((s) => (s === "default" ? "asc" : s === "asc" ? "desc" : "default")); }
   // Yêu cầu thực tế: "Bổ sung nút lọc biểu mẫu đã phát hành và chờ duyệt
-  // phát hành" — chỉ áp dụng cho BIEU_MAU (các danh mục khác không có khái
+  // phát hành" - chỉ áp dụng cho BIEU_MAU (các danh mục khác không có khái
   // niệm duyệt phát hành). Lọc trên `filtered` (sau search/sort), không đổi
-  // `items` gốc — giữ nguyên các chỗ khác (KPI, ma trận...) vẫn đọc items đầy
+  // `items` gốc - giữ nguyên các chỗ khác (KPI, ma trận...) vẫn đọc items đầy
   // đủ.
   const [publishFilter, setPublishFilter] = useState<"ALL" | "PUBLISHED" | "DRAFT">("ALL");
   const [loading, setLoading] = useState(true);
@@ -134,13 +134,13 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
   const [saving, setSaving] = useState(false);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [departments,setDepartments]=useState<{id:string;name:string;short_name:string|null;department_type:string|null}[]>([]);
-  // Ma trận "Phạm vi áp dụng" chỉ nói về việc biểu mẫu này dùng ở Khoa nào —
+  // Ma trận "Phạm vi áp dụng" chỉ nói về việc biểu mẫu này dùng ở Khoa nào -
   // Phòng (quản lý/hỗ trợ, vd Ban Giám đốc, Phòng CNTT...) không có hoạt động
   // lâm sàng nên không bao giờ là nơi áp dụng biểu mẫu bệnh án. Loại trừ đúng
   // 2 loại đã biết (MANAGEMENT/SUPPORT, cùng tiêu chí với KPI "Khoa đã
   // Go-live" ở emr-command-center.tsx) thay vì chỉ nhận CLINICAL/PARACLINICAL
-  // — khoa chưa kịp phân loại (department_type null) vẫn hiện trong ma trận
-  // thay vì bị ẩn nhầm. CHỈ áp dụng cho ma trận này — fieldset "Khoa/phòng —
+  // - khoa chưa kịp phân loại (department_type null) vẫn hiện trong ma trận
+  // thay vì bị ẩn nhầm. CHỈ áp dụng cho ma trận này - fieldset "Khoa/phòng -
   // Phạm vi áp dụng" ở modal tạo/sửa (các danh mục khác BIEU_MAU) và ô "Đơn
   // vị phụ trách" vẫn hiện đủ Khoa lẫn Phòng, vì 1 hạng mục triển khai EMR có
   // thể do Phòng phụ trách dù không áp dụng tại Phòng đó.
@@ -150,20 +150,20 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
     [departments, NON_CLINICAL_DEPARTMENT_TYPES],
   );
   // "Chọn tất cả khoa" từng dùng nút "Hoàn tác" phục hồi theo snapshot
-  // department_ids ngay trước lúc bấm — gây bất ngờ khi snapshot đó đã có sẵn
+  // department_ids ngay trước lúc bấm - gây bất ngờ khi snapshot đó đã có sẵn
   // một phần khoa được tick, khiến người dùng tưởng Hoàn tác chạy sai. Bỏ hẳn
   // cơ chế snapshot, thay bằng 1 cặp nút tường minh: "Chọn tất cả khoa" = tick
-  // hết, "Bỏ chọn tất cả" = bỏ tick hết (yêu cầu tường minh của người dùng —
+  // hết, "Bỏ chọn tất cả" = bỏ tick hết (yêu cầu tường minh của người dùng -
   // không phải "đặt lại mặc định rồi vẫn hiện tick hết"). Vì vậy BỎ quy ước
   // cũ "department_ids rỗng hiển thị như mọi ô đều tick" (vốn dùng để biểu thị
-  // "toàn viện") — ma trận giờ hiển thị ĐÚNG theo department_ids: rỗng = mọi
+  // "toàn viện") - ma trận giờ hiển thị ĐÚNG theo department_ids: rỗng = mọi
   // ô bỏ tick, có id nào thì tick đúng id đó. "Toàn viện" (rỗng) vẫn giữ
   // nguyên Ý NGHĨA DỮ LIỆU ở mọi nơi khác đọc cột này (dashboard, "Việc của
-  // tôi", tự tạo nhiệm vụ đào tạo...) — chỉ riêng CÁCH HIỂN THỊ trong ma trận
+  // tôi", tự tạo nhiệm vụ đào tạo...) - chỉ riêng CÁCH HIỂN THỊ trong ma trận
   // này đổi để khớp đúng kỳ vọng "bỏ chọn tất cả = bỏ tick tất cả".
 
   // Every post-save refresh (create/edit/delete/upload) used to flip `loading`
-  // back to true each time, unmounting the whole table for a moment — on
+  // back to true each time, unmounting the whole table for a moment - on
   // mobile that reset the page's scroll to the top after every single tick.
   // `silent` keeps the current table on screen while the refetch resolves.
   async function load(opts?: { silent?: boolean }) {
@@ -223,7 +223,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
   }, [openSignal]);
 
   // Lets another category's row (e.g. Biểu mẫu's "Cần đào tạo") deep-link
-  // into THIS category's create modal with a reference field already set —
+  // into THIS category's create modal with a reference field already set -
   // generic for any category/reference field, not hardcoded to Đào tạo:
   // ?ref_field=<a declared field key>&ref_id=<source item id>&ref_title=...
   useEffect(() => {
@@ -273,7 +273,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
       }
       closeModal();
       await load({ silent: true });
-      // Biểu mẫu "Cần đào tạo" vừa tự tạo nhiệm vụ Đào tạo ở server (nếu có) —
+      // Biểu mẫu "Cần đào tạo" vừa tự tạo nhiệm vụ Đào tạo ở server (nếu có) -
       // nạp lại refItems để link đổi ngay thành "Duyệt đào tạo →".
       fetchRefItems().then(setRefItems);
     } catch (e) {
@@ -284,7 +284,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
   }
 
   // Ma trận "Phạm vi áp dụng" (chỉ BIEU_MAU) hiển thị tick đúng theo
-  // department_ids hiện có (xem giải thích ở khai báo clinicalDepartments) —
+  // department_ids hiện có (xem giải thích ở khai báo clinicalDepartments) -
   // tick 1 ô = thêm đúng id đó vào danh sách, không còn "mặc định hiểu rỗng
   // là đã tick hết rồi mới trừ ra" như bản cũ.
   async function toggleScopeCell(item: Item, deptId: string) {
@@ -317,12 +317,12 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
     }
   }
 
-  // Nút ngược lại: đặt department_ids về rỗng — mặc định "toàn viện" (xem
-  // fieldset gốc). KHÔNG dùng để biểu thị "không áp dụng khoa nào" — danh
+  // Nút ngược lại: đặt department_ids về rỗng - mặc định "toàn viện" (xem
+  // fieldset gốc). KHÔNG dùng để biểu thị "không áp dụng khoa nào" - danh
   // sách rỗng vẫn có nghĩa là áp dụng cho MỌI khoa ở mọi nơi khác đọc cột
   // này (dashboard EMR, "Việc của tôi", tự tạo nhiệm vụ đào tạo...), nên ma
   // trận vẫn hiện tick hết sau khi bấm nút này nếu toàn bộ khoa lâm sàng đã
-  // được chọn trước đó — đây là hành vi đúng, không phải lỗi không đổi.
+  // được chọn trước đó - đây là hành vi đúng, không phải lỗi không đổi.
   async function clearAllDepartmentsForItem(item: Item) {
     setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, department_ids: [] } : i)));
     try {
@@ -336,7 +336,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
   }
 
   // Báo cáo thực tế: "Danh mục biểu mẫu còn thiếu duyệt phát hành hoặc cập
-  // nhật. Sau khi duyệt mới triển khai, áp dụng, tiến độ" — biểu mẫu mới tạo
+  // nhật. Sau khi duyệt mới triển khai, áp dụng, tiến độ" - biểu mẫu mới tạo
   // (hoặc vừa sửa nội dung) luôn ở Nháp, server chặn chuyển trạng thái triển
   // khai/gán phạm vi áp dụng cho tới khi bấm "Duyệt phát hành" ở đây.
   async function publishItem(item: Item) {
@@ -356,7 +356,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
   // Ma trận "Phạm vi loại hồ sơ" (chỉ BIEU_MAU, cùng màn hình "Phạm vi áp
   // dụng" với ma trận khoa/phòng ở trên): record_types nằm trong `details`
   // (chuỗi phân tách bằng dấu phẩy), không phải cột riêng như department_ids
-  // — nên phải gửi NGUYÊN details hiện có kèm giá trị mới, vì PATCH route
+  // - nên phải gửi NGUYÊN details hiện có kèm giá trị mới, vì PATCH route
   // dựng lại details từ đầu theo đúng các field của danh mục (sanitizeDetails),
   // gửi thiếu field nào sẽ mất field đó.
   async function toggleRecordTypeCell(item: Item, typeValue: string) {
@@ -431,7 +431,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
   const filtered = useMemo(() => {
     const text = search.trim().toLowerCase();
     let rows = text ? items.filter((i) => `${i.title} ${i.description || ""}`.toLowerCase().includes(text)) : items;
-    // Lọc theo ô chỉ số: cùng tập với ô (Biểu mẫu không đếm bản nháp chưa duyệt phát hành) — số trên ô = số dòng.
+    // Lọc theo ô chỉ số: cùng tập với ô (Biểu mẫu không đếm bản nháp chưa duyệt phát hành) - số trên ô = số dòng.
     if (attention && attention !== "TOTAL") rows = rows.filter((i) => !(categoryCode === "BIEU_MAU" && i.publish_status === "DRAFT")).filter(bucketMatcher(attention, hasBlockedBucket, categoryCode));
     if (categoryCode === "BIEU_MAU" && publishFilter !== "ALL") rows = rows.filter((i) => i.publish_status === publishFilter);
     if (titleSort === "default") return rows;
@@ -445,18 +445,18 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
     const hasValue = value != null && value !== "";
     if (f.type === "reference" && f.referenceCategory) {
       const target = hasValue ? (refItems[f.referenceCategory] || []).find((r) => r.id === value) : null;
-      return target ? <Link className="table-link" href={`/emr/${slugForCode(f.referenceCategory)}`}>{target.title}</Link> : "—";
+      return target ? <Link className="table-link" href={`/emr/${slugForCode(f.referenceCategory)}`}>{target.title}</Link> : "-";
     }
     if (f.type === "sequence") {
       const steps = sequenceSteps(value);
-      return steps.length ? <>{formatSequenceValue(value)}<div><small>{steps.length} chữ ký</small></div></> : "—";
+      return steps.length ? <>{formatSequenceValue(value)}<div><small>{steps.length} chữ ký</small></div></> : "-";
     }
     if (f.type === "boolean") {
       const isTrue = value === "true";
       return <>{formatBooleanValue(value)}{f.key === "patient_portal_visible" && isTrue ? <div><Link className="table-link" href="/emr/patient-portal">Xem Patient Portal →</Link></div> : null}</>;
     }
     // A form marked "Cần đào tạo" can spawn a pre-filled nhiệm vụ đào tạo in
-    // Đào tạo (no re-typing the form name) — or, once one already exists,
+    // Đào tạo (no re-typing the form name) - or, once one already exists,
     // link straight to it so the trainer just needs to approve/update it.
     if (f.key === "training_required" && value === "Cần đào tạo") {
       const trainingRef = incomingReferences.find((r) => r.category === "DAO_TAO");
@@ -464,20 +464,20 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
       const href = existing ? "/emr/dao-tao" : trainingRef ? `/emr/dao-tao?ref_field=${trainingRef.field.key}&ref_id=${item.id}&ref_title=${encodeURIComponent(item.title)}` : "/emr/dao-tao";
       return <>{String(value)}<div><Link className="table-link" href={href}>{existing ? "Duyệt đào tạo →" : "Tạo nhiệm vụ đào tạo →"}</Link></div></>;
     }
-    return hasValue ? String(value) : "—";
+    return hasValue ? String(value) : "-";
   }
 
-  // Báo cáo thực tế: "...sau khi duyệt mới triển khai, áp dụng, tiến độ" —
+  // Báo cáo thực tế: "...sau khi duyệt mới triển khai, áp dụng, tiến độ" -
   // biểu mẫu còn Nháp (chưa duyệt phát hành) không được tính vào KPI "Tiến độ
   // triển khai" (vốn chỉ phản ánh các biểu mẫu đã chính thức đưa vào theo
-  // dõi). Chỉ loại ở BIEU_MAU — các danh mục khác không có khái niệm duyệt
+  // dõi). Chỉ loại ở BIEU_MAU - các danh mục khác không có khái niệm duyệt
   // phát hành nên publish_status của chúng (PUBLISHED do backfill) không có
   // ý nghĩa lọc.
   const kpiItems = categoryCode === "BIEU_MAU" ? items.filter((i) => i.publish_status !== "DRAFT") : items;
 
   return (
     <div className="page-stack">
-      {/* Khuôn Kho hóa chất: thanh "Cần xử lý" + ô chỉ số bấm để lọc danh sách — cùng bucketMatcher nên số luôn khớp danh sách. */}
+      {/* Khuôn Kho hóa chất: thanh "Cần xử lý" + ô chỉ số bấm để lọc danh sách - cùng bucketMatcher nên số luôn khớp danh sách. */}
       <WorkspaceFlowBar ariaLabel={`Cần xử lý · ${categoryLabel}`} tabs={[]} active="" emptyText="Không có hạng mục nào quá hạn hay bị chặn." chips={[
         { n: bucketCount("OVERDUE", kpiItems, hasBlockedBucket, categoryCode), tone: "danger", text: `${bucketCount("OVERDUE", kpiItems, hasBlockedBucket, categoryCode)} hạng mục quá hạn`, href: `/emr/${slugForCode(categoryCode)}?filter=OVERDUE` },
         { n: bucketCount("BLOCKED", kpiItems, hasBlockedBucket, categoryCode), tone: "warning", text: `${bucketCount("BLOCKED", kpiItems, hasBlockedBucket, categoryCode)} hạng mục đang bị chặn`, href: `/emr/${slugForCode(categoryCode)}?filter=BLOCKED` },
@@ -541,14 +541,14 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
                 <tbody>
                   {filtered.map((item) => {
                     const selectedRecordTypes = String(item.details?.record_types || "").split(",").map((s) => s.trim()).filter(Boolean);
-                    // Ma trận hiển thị tick ĐÚNG theo department_ids hiện có —
+                    // Ma trận hiển thị tick ĐÚNG theo department_ids hiện có -
                     // không còn coi rỗng là "đã tick hết" (xem comment ở khai
                     // báo clinicalDepartments). "Chọn tất cả khoa" chỉ hiện khi
                     // CHƯA chọn tường minh đủ mọi khoa; đã chọn hết thì đổi
                     // thành "Bỏ chọn tất cả".
                     const explicitAllSelected = item.department_ids.length > 0 && clinicalDepartments.length > 0 && clinicalDepartments.every((d) => item.department_ids.includes(d.id));
                     // Báo cáo thực tế: biểu mẫu Nháp (chưa duyệt phát hành)
-                    // không được gán phạm vi áp dụng — server đã chặn ở PATCH,
+                    // không được gán phạm vi áp dụng - server đã chặn ở PATCH,
                     // đây là vô hiệu hoá tương ứng phía giao diện để không bấm
                     // vào rồi mới thấy lỗi.
                     const scopeLocked = item.publish_status === "DRAFT";
@@ -588,7 +588,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
                                   type="checkbox"
                                   checked={checked}
                                   disabled={!canManage || scopeLocked}
-                                  aria-label={`${item.title} — ${d.short_name || d.name}`}
+                                  aria-label={`${item.title} - ${d.short_name || d.name}`}
                                   onChange={() => toggleScopeCell(item, d.id)}
                                 />
                               </span>
@@ -602,7 +602,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
                                 type="checkbox"
                                 checked={selectedRecordTypes.includes(rt)}
                                 disabled={!canManage || scopeLocked}
-                                aria-label={`${item.title} — ${rt}`}
+                                aria-label={`${item.title} - ${rt}`}
                                 onChange={() => toggleRecordTypeCell(item, rt)}
                               />
                             </span>
@@ -646,7 +646,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
             `}</style>
             <table className="data-table emr-category-table">
               <thead>
-                <tr><th style={{ width: 30 }}></th><th>#</th>{beforeTitleFields.map((f)=><th key={f.key}>{f.label}</th>)}<th className="emr-col-title"><button type="button" onClick={cycleTitleSort} title="Sắp xếp theo STT hoặc A-Z" style={{display:"flex",alignItems:"center",gap:4,background:"none",border:0,padding:0,margin:0,font:"inherit",color:"inherit",cursor:"pointer"}}>Tiêu đề <span aria-hidden="true">{titleSort==="asc"?"▲":titleSort==="desc"?"▼":"⇅"}</span></button></th>{showDescription?<th>{descLabel}</th>:null}{visibleInfoColumns.map((f)=><th key={f.key}>{f.label}</th>)}{visibleProgressColumns.map((f)=><th key={f.key}>{f.label}</th>)}{showPriorityDueStatus?<><th>Ưu tiên</th><th>Hạn</th><th>Trạng thái triển khai</th></>:null}{categoryCode==="BIEU_MAU"?<th>Duyệt phát hành</th>:null}<th></th></tr>
+                <tr><th style={{ width: 30 }}></th><th>STT</th>{beforeTitleFields.map((f)=><th key={f.key}>{f.label}</th>)}<th className="emr-col-title"><button type="button" onClick={cycleTitleSort} title="Sắp xếp theo STT hoặc A-Z" style={{display:"flex",alignItems:"center",gap:4,background:"none",border:0,padding:0,margin:0,font:"inherit",color:"inherit",cursor:"pointer"}}>Tiêu đề <span aria-hidden="true">{titleSort==="asc"?"▲":titleSort==="desc"?"▼":"⇅"}</span></button></th>{showDescription?<th>{descLabel}</th>:null}{visibleInfoColumns.map((f)=><th key={f.key}>{f.label}</th>)}{visibleProgressColumns.map((f)=><th key={f.key}>{f.label}</th>)}{showPriorityDueStatus?<><th>Ưu tiên</th><th>Hạn</th><th>Trạng thái triển khai</th></>:null}{categoryCode==="BIEU_MAU"?<th>Duyệt phát hành</th>:null}<th></th></tr>
               </thead>
               <tbody>
                 {filtered.map((item, idx) => (
@@ -654,13 +654,13 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
                   <tr>
                     <td><button type="button" className="icon-button" onClick={() => toggleExpanded(item.id)} aria-label={expandedIds.has(item.id) ? "Thu gọn chi tiết" : "Xem chi tiết"} aria-expanded={expandedIds.has(item.id)}>{expandedIds.has(item.id) ? "▾" : "▸"}</button></td>
                     <td>{idx + 1}</td>
-                    {beforeTitleFields.map((f)=><td key={f.key}>{item.details?.[f.key]!=null&&item.details[f.key]!==""?String(item.details[f.key]):"—"}</td>)}
+                    {beforeTitleFields.map((f)=><td key={f.key}>{item.details?.[f.key]!=null&&item.details[f.key]!==""?String(item.details[f.key]):"-"}</td>)}
                     <td className="emr-col-title"><strong>{item.title}</strong></td>
-                    {showDescription?<td>{item.description || "—"}{item.is_go_live_gate ? <div><small>Go-live gate</small></div> : null}</td>:null}
+                    {showDescription?<td>{item.description || "-"}{item.is_go_live_gate ? <div><small>Go-live gate</small></div> : null}</td>:null}
                     {visibleInfoColumns.map((f)=><td key={f.key}>{fieldDisplayContent(f, item)}</td>)}
                     {visibleProgressColumns.map((f)=><td key={f.key}>{fieldDisplayContent(f, item)}</td>)}
                     {showPriorityDueStatus?<>
-                    <td><span className={`status-badge ${item.priority==="CRITICAL"?"danger":item.priority==="HIGH"?"warning":"muted"}`}>{{LOW:"Thấp",MEDIUM:"Trung bình",HIGH:"Cao",CRITICAL:"Nghiêm trọng"}[item.priority]||item.priority}</span></td><td>{item.due_date || "—"}</td>
+                    <td><span className={`status-badge ${item.priority==="CRITICAL"?"danger":item.priority==="HIGH"?"warning":"muted"}`}>{{LOW:"Thấp",MEDIUM:"Trung bình",HIGH:"Cao",CRITICAL:"Nghiêm trọng"}[item.priority]||item.priority}</span></td><td>{item.due_date || "-"}</td>
                     <td>{EMR_STATUS_LABELS[item.status] || item.status}{item.verified_at ? <div><small>Đã xác minh</small></div> : null}</td>
                     </>:null}
                     {categoryCode==="BIEU_MAU"?<td>
@@ -681,7 +681,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
                             const count = (refItems[ref.category]||[]).filter((r)=>r.details?.[ref.field.key]===item.id).length;
                             return <div key={ref.category}><label>{categoryLabelFor(ref.category)} liên quan</label><div>{count ? <Link className="table-link" href={`/emr/${slugForCode(ref.category)}`}>{count} {categoryLabelFor(ref.category).toLowerCase()} →</Link> : <Link className="table-link" href={`/emr/${slugForCode(ref.category)}`}>Ghi nhận →</Link>}</div></div>;
                           })}
-                          <div><label>Tệp đính kèm</label><div>{item.details?.file_name ? <button type="button" className="button tertiary small" onClick={() => viewFile(item)}>📎 {String(item.details.file_name)}</button> : "—"}</div></div>
+                          <div><label>Tệp đính kèm</label><div>{item.details?.file_name ? <button type="button" className="button tertiary small" onClick={() => viewFile(item)}>📎 {String(item.details.file_name)}</button> : "-"}</div></div>
                         </div>
                       </td>
                     </tr>
@@ -728,11 +728,11 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
                     <div className="sequence-steps">
                       {sequenceSteps(form.details[f.key]).map((step, i, steps) => {
                         const { role, method } = parseSequenceStep(step);
-                        // Yêu cầu thực tế: "khác thì cho nhập text" — chọn
+                        // Yêu cầu thực tế: "khác thì cho nhập text" - chọn
                         // "Khác" hiện thêm ô nhập tự do thay vì chỉ bó buộc
                         // trong danh sách lựa chọn sẵn. Xử lý chung cho MỌI
                         // field "sequence" có option "Khác" trong danh sách,
-                        // không hard-code riêng signing_sequence — 1 vai trò
+                        // không hard-code riêng signing_sequence - 1 vai trò
                         // không khớp option nào (đã lưu từ lần nhập tự do
                         // trước) cũng hiện lại đúng là đang ở chế độ "Khác".
                         const hasCustomOption = (f.options || []).includes("Khác");
@@ -752,7 +752,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
                               value={selectValue}
                               onChange={(e) => updateRole(e.target.value)}
                             >
-                              <option value="">— Chọn —</option>
+                              <option value="">- Chọn -</option>
                               {(f.options || []).map((o) => <option key={o} value={o}>{o}</option>)}
                             </select>
                             {showCustomRoleInput ? (
@@ -773,7 +773,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
                                 setForm({ ...form, details: { ...form.details, [f.key]: next.join(SEQUENCE_SEPARATOR) } });
                               }}
                             >
-                              <option value="">— Phương thức ký —</option>
+                              <option value="">- Phương thức ký -</option>
                               {f.methodOptions.map((m) => <option key={m} value={m}>{m}</option>)}
                             </select>
                           ) : null}
@@ -827,14 +827,14 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
                     {f.type === "select" ? (
                       <>
                         <select value={form.details[f.key] || ""} onChange={(e) => setForm({ ...form, details: { ...form.details, [f.key]: e.target.value } })}>
-                          <option value="">— Chưa chọn —</option>
+                          <option value="">- Chưa chọn -</option>
                           {(f.options || []).map((o) => <option key={o} value={o}>{o}</option>)}
                         </select>
                         {f.key==="training_required" && form.details[f.key]==="Cần đào tạo" ? <Link className="table-link" href="/emr/dao-tao">Xem danh mục Đào tạo →</Link> : null}
                       </>
                     ) : f.type === "reference" && f.referenceCategory ? (
                       <select value={form.details[f.key] || ""} onChange={(e) => setForm({ ...form, details: { ...form.details, [f.key]: e.target.value } })}>
-                        <option value="">— Chưa chọn —</option>
+                        <option value="">- Chưa chọn -</option>
                         {(refItems[f.referenceCategory] || []).map((r) => <option key={r.id} value={r.id}>{r.title}</option>)}
                       </select>
                     ) : f.type === "textarea" ? (
@@ -893,7 +893,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
               {extraFields.filter((f) => f.pairWithStatus).map((f) => (
                 <label key={f.key}>{f.label}
                   <select value={form.details[f.key] || ""} onChange={(e) => setForm({ ...form, details: { ...form.details, [f.key]: e.target.value } })}>
-                    <option value="">— Chưa chọn —</option>
+                    <option value="">- Chưa chọn -</option>
                     {(f.options || []).map((o) => <option key={o} value={o}>{o}</option>)}
                   </select>
                 </label>
@@ -903,7 +903,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
               </label>
               {categoryCode !== "BIEU_MAU" ? (
                 <fieldset>
-                  <legend>Khoa/phòng — Phạm vi áp dụng</legend>
+                  <legend>Khoa/phòng - Phạm vi áp dụng</legend>
                   {departments.length ? (
                     <div className="department-checks">
                       {departments.map((d) => (
@@ -924,7 +924,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
                 // vi áp dụng" ở toolbar), không lặp lại ở đây.
                 <small className="muted">Phạm vi áp dụng theo khoa/phòng cho biểu mẫu này được quản lý ở màn hình &quot;Phạm vi áp dụng&quot; (nút trên thanh công cụ), không chỉnh ở đây.</small>
               )}
-              <label>Đơn vị phụ trách<select value={form.owner_department_id} onChange={(e)=>setForm({...form,owner_department_id:e.target.value})}><option value="">— Chưa gán —</option>{departments.map(d=><option key={d.id} value={d.id}>{d.short_name||d.name}</option>)}</select></label>
+              <label>Đơn vị phụ trách<select value={form.owner_department_id} onChange={(e)=>setForm({...form,owner_department_id:e.target.value})}><option value="">- Chưa gán -</option>{departments.map(d=><option key={d.id} value={d.id}>{d.short_name||d.name}</option>)}</select></label>
               <label>Hạn hoàn thành<VnDateInput value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} /></label>
               <label className="inline-check"><input type="checkbox" checked={form.is_go_live_gate} onChange={(e) => setForm({ ...form, is_go_live_gate: e.target.checked })} /> Điều kiện bắt buộc trước Go-live</label>
               <label>Minh chứng / liên kết xác minh<input value={form.evidence_url} onChange={(e) => setForm({ ...form, evidence_url: e.target.value, verify_completed:false })} placeholder="URL hoặc tham chiếu minh chứng" /></label>

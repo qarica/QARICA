@@ -15,9 +15,9 @@ async function readFirstSheetRows(buffer: Buffer): Promise<unknown[][]> {
 
 // Đọc file khảo sát thô (Google/Microsoft Form xuất ra) HOẶC file đã chấm
 // sẵn (có cột Điểm), tự suy ra cột từ chính file (không giả định cố định số
-// câu hỏi — xem src/lib/training-import.ts), ghép theo tên với roster đã có
-// + ghép trong cùng file (không giới hạn 2 đợt — "kỳ thi nào"), rồi trả về
-// bản xem trước — KHÔNG ghi gì vào DB ở bước này, chỉ /import/commit mới ghi.
+// câu hỏi - xem src/lib/training-import.ts), ghép theo tên với roster đã có
+// + ghép trong cùng file (không giới hạn 2 đợt - "kỳ thi nào"), rồi trả về
+// bản xem trước - KHÔNG ghi gì vào DB ở bước này, chỉ /import/commit mới ghi.
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiPermission("procedure_training.manage");
   if (!auth.ok) return auth.response;

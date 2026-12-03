@@ -164,10 +164,10 @@ export function ChecklistTemplateEditorClient({ template, version, versions, sec
   return <>
     {message ? <div className="alert error">{message}</div> : null}
     <section className="kpi-grid">
-      <KpiCard icon="file-text" tone="blue" label="Phiên bản" value={version ? `v${version.version_no}` : "—"} caption={version?.status === "DRAFT" ? "Nháp · đang cấu hình" : version?.status === "PUBLISHED" ? "Đã phát hành" : "Chưa có phiên bản"} />
+      <KpiCard icon="file-text" tone="blue" label="Phiên bản" value={version ? `v${version.version_no}` : "-"} caption={version?.status === "DRAFT" ? "Nháp · đang cấu hình" : version?.status === "PUBLISHED" ? "Đã phát hành" : "Chưa có phiên bản"} />
       <KpiCard icon="list-tree" tone="blue" label="Nhóm mục" value={sections.length} caption="Cấu trúc của phiên bản hiện tại" />
       <KpiCard icon="list-checks" tone="blue" label="Tiêu chí" value={itemCount} caption="Tổng tiêu chí trong bảng kiểm" />
-      <KpiCard icon="chart-no-axes-column-increasing" tone="purple" label="Cách tổng hợp" value={scoringLabel(version?.scoring_method)} caption={template.owner_department_name || "—"} />
+      <KpiCard icon="chart-no-axes-column-increasing" tone="purple" label="Cách tổng hợp" value={scoringLabel(version?.scoring_method)} caption={template.owner_department_name || "-"} />
     </section>
 
     <section className="panel">
@@ -177,7 +177,7 @@ export function ChecklistTemplateEditorClient({ template, version, versions, sec
 
     {sections.map((section, index) => <section className="panel" key={section.id}>
       <div className="panel-title"><div><div className="eyebrow">NHÓM {index + 1}</div><h2>{section.title}</h2>{section.description ? <p>{section.description}</p> : null}</div>{editable ? <div style={{display:"flex",gap:6,flexWrap:"wrap"}}><button className="button tertiary small" onClick={() => openSection(section)}>Sửa nhóm</button><button className="button secondary" onClick={() => openItem(section.id)}><Icon name="plus" size={16} /> Thêm tiêu chí</button></div> : null}</div>
-      <div className="table-wrap"><table><thead><tr><th>#</th><th>Tiêu chí</th><th>Kiểu trả lời</th><th>Thiết lập</th></tr></thead><tbody>
+      <div className="table-wrap"><table><thead><tr><th>STT</th><th>Tiêu chí</th><th>Kiểu trả lời</th><th>Thiết lập</th></tr></thead><tbody>
         {section.items.map((item, itemIndex) => <tr key={item.id}><td>{itemIndex + 1}</td><td><strong>{item.content}</strong>{item.options.length ? <span className="subline">Phương án: {item.options.map((o) => o.option_label).join(" · ")}</span> : null}</td><td>{ANSWER_LABELS[item.answer_type] || item.answer_type}</td><td><div className="chip-row">{item.is_required ? <span className="chip">Bắt buộc</span> : null}{item.allow_na ? <span className="chip">Có N/A</span> : null}{item.is_critical ? <span className="chip">Trọng yếu</span> : null}{item.finding_on_fail ? <span className="chip">Finding khi FAIL</span> : null}{item.evidence_required_on_fail ? <span className="chip">FAIL cần minh chứng</span> : null}{editable ? <button type="button" className="button tertiary small" onClick={() => editItem(section.id, item)}>Sửa</button> : null}</div></td></tr>)}
         {!section.items.length ? <tr><td colSpan={4}><div className="empty-state compact">Nhóm này chưa có tiêu chí. Chọn <strong>Thêm tiêu chí</strong> để bắt đầu.</div></td></tr> : null}
       </tbody></table></div>
@@ -185,7 +185,7 @@ export function ChecklistTemplateEditorClient({ template, version, versions, sec
 
     {!sections.length ? <section className="panel empty-state"><strong>Phiên bản chưa có nhóm mục.</strong><div style={{ marginTop: 8 }}>Tạo nhóm mục đầu tiên để bắt đầu xây nội dung bảng kiểm.</div>{editable ? <button className="button primary" style={{ marginTop: 16 }} onClick={() => openSection()}><Icon name="plus" size={17} /> Tạo nhóm mục đầu tiên</button> : null}</section> : null}
 
-    {versions.length > 1 ? <section className="panel"><div className="panel-title"><div><h2>Lịch sử phiên bản</h2><p>Các phiên bản được giữ lại để truy vết dữ liệu giám sát cũ.</p></div></div><div className="table-wrap"><table><thead><tr><th>Phiên bản</th><th>Trạng thái</th><th>Hiệu lực</th></tr></thead><tbody>{versions.map((v) => <tr key={v.id}><td><strong>v{v.version_no}</strong></td><td><VersionBadge status={v.status} /></td><td>{v.effective_from || "—"}{v.effective_to ? ` → ${v.effective_to}` : ""}</td></tr>)}</tbody></table></div></section> : null}
+    {versions.length > 1 ? <section className="panel"><div className="panel-title"><div><h2>Lịch sử phiên bản</h2><p>Các phiên bản được giữ lại để truy vết dữ liệu giám sát cũ.</p></div></div><div className="table-wrap"><table><thead><tr><th>Phiên bản</th><th>Trạng thái</th><th>Hiệu lực</th></tr></thead><tbody>{versions.map((v) => <tr key={v.id}><td><strong>v{v.version_no}</strong></td><td><VersionBadge status={v.status} /></td><td>{v.effective_from || "-"}{v.effective_to ? ` → ${v.effective_to}` : ""}</td></tr>)}</tbody></table></div></section> : null}
 
     {sectionModal}{itemModal}
   </>;

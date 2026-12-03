@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 const read = (p: string) => readFileSync(p, "utf8");
 
 // Rà soát toàn app các menu/tab lọc tương tự "doc-view-tabs" (đã sửa màu lệch
-// #123c66 ở Công văn đến) — phát hiện thêm .notification-filters (menu "Lọc
+// #123c66 ở Công văn đến) - phát hiện thêm .notification-filters (menu "Lọc
 // thông báo": Tất cả/Chưa đọc/Ưu tiên) dùng xanh lá/teal (#dff4ef/#0f655f) cho
 // trạng thái active thay vì xanh thương hiệu (--brand) như mọi menu lọc khác
 // trong app (gqc-tabs, pw-tab, recurring-cadence-tab, work-tab, calendar-kind-

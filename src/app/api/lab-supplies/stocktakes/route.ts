@@ -19,7 +19,7 @@ export async function GET() {
 
 // Phiếu kiểm kê: body { note?, lines: [{ lot_id, counted_quantity }] }.
 // Chênh lệch giữa số đếm thực tế và tồn sổ tự sinh dòng ADJUST (lý do STOCKTAKE)
-// trong cùng một giao dịch DB — không ghi đè số liệu cũ.
+// trong cùng một giao dịch DB - không ghi đè số liệu cũ.
 export async function POST(request: Request) {
   const ctx = await labSuppliesContext("lab_supplies.manage");
   if (!ctx.ok) return ctx.response;
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
     lines.push({ lot_id: lotId, counted_quantity: Number(counted) });
   }
 
-  // Chênh lệch lớn (vượt ngưỡng so với tồn sổ) bắt buộc có ghi chú giải thích — cùng quy tắc với giao diện.
+  // Chênh lệch lớn (vượt ngưỡng so với tồn sổ) bắt buộc có ghi chú giải thích - cùng quy tắc với giao diện.
   const { data: balances, error: balError } = await ctx.admin
     .from("lab_supply_lot_balances")
     .select("lot_id,balance")

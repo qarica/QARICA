@@ -29,7 +29,7 @@ export default async function WorkPlansPage() {
     : { data: [] as any[] };
 
   // Roster đầy đủ nhân sự đang hoạt động của tổ chức để chọn người phụ trách
-  // — cùng cách document-publications/procedure-trainings đã làm cho roster
+  // - cùng cách document-publications/procedure-trainings đã làm cho roster
   // tương tự (ackCount/unconfirmedStaff).
   const { data: staff } = await supabase.from("profiles").select("user_id,full_name,email").eq("organization_id", user.organizationId).eq("is_active", true).order("full_name");
   const staffRoster = ((staff ?? []) as any[]).map((p) => ({ id: p.user_id, name: p.full_name || p.email || p.user_id }));

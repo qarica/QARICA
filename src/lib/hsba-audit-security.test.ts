@@ -5,7 +5,7 @@ import path from "node:path";
 const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
 
 // HSBA quality-check module: deliberately standalone, not routed through the
-// generic findings/CAPA pipeline — explicit product decision (not the usual
+// generic findings/CAPA pipeline - explicit product decision (not the usual
 // "reuse existing engine" default), because checklist + error-handling volume
 // (per-hồ-sơ, daily) doesn't fit the periodic assessment-round shape. Same
 // view/manage permission boundary discipline as EMR (CLAUDE.md principle 4).
@@ -33,9 +33,9 @@ describe("HSBA audit module security and control gates", () => {
 
   // Fixed real bug found by a full-app review: the "Khoa phản hồi" (ACK/
   // DISPUTE) button is shown to every viewer (department staff only ever
-  // hold hsba_audit.view, never .manage — see role_permissions mapping in
+  // hold hsba_audit.view, never .manage - see role_permissions mapping in
   // 20261012_hsba_audit_module_v1.sql), but the route used to gate itself
-  // entirely behind hsba_audit.manage — department staff clicking their own
+  // entirely behind hsba_audit.manage - department staff clicking their own
   // "Đồng thuận"/"Giải trình" button got a silent 403. Base gate is now
   // .view; SEND/DECIDE/RESOLVE still require .manage, ACK/DISPUTE additionally
   // accept the caller's own department matching the finding's department.
@@ -51,7 +51,7 @@ describe("HSBA audit module security and control gates", () => {
   // Real bug found by the user: a view-only account (hsba_audit.view without
   // hsba_audit.manage, the common case for a department/ward-level reviewer)
   // was told by the Overview tab to "go to Bảng kiểm to declare", then found
-  // the declare form silently hidden there with no explanation — a dead end.
+  // the declare form silently hidden there with no explanation - a dead end.
   // Both messages must now state the actual missing permission instead of
   // sending a view-only user on a wild goose chase.
   it("explains the missing hsba_audit.manage permission instead of silently hiding the declare form or sending the user on a dead-end hint", () => {
@@ -63,7 +63,7 @@ describe("HSBA audit module security and control gates", () => {
     expect(overviewClient).toContain('Việc khai báo cần quyền "Quản lý kiểm tra chất lượng HSBA"');
   });
 
-  it("is reachable from the sidebar only behind hsba_audit.view, as its own top-level menu (not nested under Quản lý chất lượng — explicit request)", () => {
+  it("is reachable from the sidebar only behind hsba_audit.view, as its own top-level menu (not nested under Quản lý chất lượng - explicit request)", () => {
     const nav = read("src/lib/navigation.ts");
     expect(nav).toContain('{ label: "Quản lý HSBA", href: "/hsba-audit", icon: "list-checks", permission: "hsba_audit.view" }');
   });
@@ -75,13 +75,13 @@ describe("HSBA audit module security and control gates", () => {
     expect(read("src/app/api/hsba-audit/findings/[id]/route.ts")).toContain('.eq("organization_id", organizationId)');
   });
 
-  it("never stores clinical content — only the HSBA's mã/số hồ sơ as text", () => {
+  it("never stores clinical content - only the HSBA's mã/số hồ sơ as text", () => {
     const migration = read("supabase/migrations/20261012_hsba_audit_module_v1.sql");
     expect(migration).toContain("record_reference text not null");
     expect(migration).toContain("never clinical content");
   });
 
-  it("stays off the generic findings/CAPA tables — its own tables, its own workflow", () => {
+  it("stays off the generic findings/CAPA tables - its own tables, its own workflow", () => {
     const migration = read("supabase/migrations/20261012_hsba_audit_module_v1.sql");
     expect(migration).toContain("create table if not exists public.hsba_audit_findings");
     expect(migration).not.toContain("public.findings");
@@ -121,16 +121,16 @@ describe("HSBA audit creation four-state finding rules", () => {
   it("computes overall_result FAIL if any checklist item failed, PARTIAL if any item is partial but none failed", () => {
     // HSBA items only ever resolve to PASS/FAIL (see the audit_type-aware
     // coalesce above), so this 3-tier formula gives HSBA the exact same
-    // FAIL/PASS result as before — PARTIAL only ever appears for Phác đồ
+    // FAIL/PASS result as before - PARTIAL only ever appears for Phác đồ
     // điều trị/QTKT nội trú, which this same route now also accepts.
     expect(route).toContain('normalizedResults.some((r) => r.result === "FAIL") ? "FAIL" : normalizedResults.some((r) => r.result === "PARTIAL") ? "PARTIAL" : "PASS"');
   });
 
   // Explicit business rule: Phác đồ điều trị và QTKT nội trú là kiểm bổ sung
-  // không bắt buộc — Không đạt chỉ ghi nhận vào báo cáo (hsba_audit_item_results),
+  // không bắt buộc - Không đạt chỉ ghi nhận vào báo cáo (hsba_audit_item_results),
   // KHÔNG tạo "lỗi" gửi khoa như HSBA. Chỉ audit_type HSBA mới có vòng đời
   // finding/SEND-to-department.
-  it("only creates findings (sent to department) for audit_type HSBA — Phác đồ/QTKT fails are recorded but never become a sendable finding", () => {
+  it("only creates findings (sent to department) for audit_type HSBA - Phác đồ/QTKT fails are recorded but never become a sendable finding", () => {
     expect(route).toContain('if (auditType === "HSBA" && findingCandidates.length)');
     expect(route).toContain("findings_created: auditType === \"HSBA\" ? findingCandidates.length : 0");
   });
@@ -161,7 +161,7 @@ describe("Audit nội bộ KHTH is generalized across audit_type, not duplicated
       expect(read(route)).toContain('from "@/lib/internal-audit-types"');
       expect(read(route)).toContain('.eq("audit_type", auditType)');
     }
-    // checklist-items/route.ts no longer filters by audit_type directly — it
+    // checklist-items/route.ts no longer filters by audit_type directly - it
     // is scoped by checklist_version_id, whose template already pins audit_type
     // (see the multi-template describe block below).
     expect(read("src/app/api/hsba-audit/checklist-items/route.ts")).toContain("checklist_version_id");
@@ -170,7 +170,7 @@ describe("Audit nội bộ KHTH is generalized across audit_type, not duplicated
   // Replaced by the multi-template architecture below: a new audit now pins
   // to an exact checklist_version_id (validated to belong to the caller's org
   // AND match audit_type AND be PUBLISHED) instead of inferring item scope
-  // from organization_id+audit_type alone — see the describe block below.
+  // from organization_id+audit_type alone - see the describe block below.
   it("scopes a new audit's checklist-item lookup to its checklist_version_id, itself validated against org + audit_type + PUBLISHED status", () => {
     const route = read("src/app/api/hsba-audit/audits/route.ts");
     expect(route).toContain('.eq("checklist_version_id", checklistVersionId)\n    .in("id", itemIds);');
@@ -186,19 +186,19 @@ describe("Audit nội bộ KHTH is generalized across audit_type, not duplicated
   });
 
   // Real bug reported from screenshots: the "Tổng quan / Bảng kiểm / Báo
-  // cáo tháng" sub-nav rendered as plain unstyled text in production — no
-  // visible button/pill boundary at all — so users never realized it was
+  // cáo tháng" sub-nav rendered as plain unstyled text in production - no
+  // visible button/pill boundary at all - so users never realized it was
   // clickable and never found the "Bảng kiểm" tab where checklist items
   // get declared. Root cause: this nav reused the exact same class names
   // (.emr-workspace-nav, .emr-tab) as the unrelated EMR module's own nav
-  // component (emr-workspace-nav.tsx), each scoping its own <style jsx> —
+  // component (emr-workspace-nav.tsx), each scoping its own <style jsx> -
   // in production the <Link>-based row lost its styling. Fixed (then) by
   // dropping scoped CSS for this nav entirely in favor of inline styles;
-  // fixed again later (separate report: "các nút chưa đúng format chung" —
+  // fixed again later (separate report: "các nút chưa đúng format chung" -
   // this nav's own boxed-panel look didn't match the plain .module-tabs
   // strip every other module uses, e.g. assessments' "Quản lý bộ tiêu chí")
   // by switching from the one-off inline styles to the shared global
-  // .module-tabs class — still not a component-scoped <style jsx>, so the
+  // .module-tabs class - still not a component-scoped <style jsx>, so the
   // original collision class of bug still cannot recur here.
   it("styles its tabs with the shared global .module-tabs class, not scoped <style jsx> that could collide with another component's identically-named classes", () => {
     const nav = read("src/components/hsba-audit-workspace-nav.tsx");
@@ -210,10 +210,10 @@ describe("Audit nội bộ KHTH is generalized across audit_type, not duplicated
 });
 
 // Explicit request: "Audit KHTH ko có nút khai báo bảng kiểm chất lượng hsba,
-// bảng kiểm phác đồ, bảng kiểm qtkt" — the combined "Phác đồ & QTKT nội trú"
+// bảng kiểm phác đồ, bảng kiểm qtkt" - the combined "Phác đồ & QTKT nội trú"
 // audit_type didn't give QTKT its own checklist/declare button. Split it into
 // its own third audit_type (QTKT_NOI_TRU) alongside HSBA and the now
-// phác-đồ-only PHAC_DO_DIEU_TRI, reusing the same shared engine — no new
+// phác-đồ-only PHAC_DO_DIEU_TRI, reusing the same shared engine - no new
 // tables, just a third discriminator value, so the workspace nav's generic
 // `INTERNAL_AUDIT_TYPES.map(...)` picks it up automatically.
 describe("Audit nội bộ KHTH splits QTKT nội trú into its own third audit_type", () => {
@@ -235,7 +235,7 @@ describe("Audit nội bộ KHTH splits QTKT nội trú into its own third audit_
 });
 
 // Explicit request: "Audit hsba có nhiều loại bảng kiểm khác nhau chứ ko phải
-// 1 loại như đang thiết kế" — reuses the Giám sát module's own architecture
+// 1 loại như đang thiết kế" - reuses the Giám sát module's own architecture
 // (Template -> Version DRAFT/PUBLISHED/RETIRED -> Items), simplified (no
 // sections/answer_type/scoring, still flat PASS/FAIL) since HSBA's checklist
 // is intentionally simpler. Applies to all 3 audit_types; the user picks a
@@ -267,7 +267,7 @@ describe("HSBA audit supports multiple named checklist templates per audit_type 
     expect(migration).toContain("set search_path to ''");
   });
 
-  it("publish requires at least 1 active item and auto-retires the template's previously PUBLISHED version — only one live version at a time", () => {
+  it("publish requires at least 1 active item and auto-retires the template's previously PUBLISHED version - only one live version at a time", () => {
     const migration = read("supabase/migrations/20261022_hsba_checklist_templates_v1.sql");
     expect(migration).toContain("if v_item_count < 1 then");
     expect(migration).toContain("raise exception 'Phiên bản cần ít nhất 1 tiêu chí đang dùng trước khi phát hành';");

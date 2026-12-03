@@ -54,8 +54,8 @@ export function HandHygieneAuditsClient({ departments, profiles, initialAudits, 
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: "success" | "error"; text: string } | null>(null);
 
-  const departmentName = (id: string | null) => (id ? departments.find((d) => d.id === id)?.name : null) || "—";
-  const profileName = (id: string | null) => { if (!id) return "—"; const p = profiles.find((x) => x.user_id === id); return p?.full_name || p?.email || "—"; };
+  const departmentName = (id: string | null) => (id ? departments.find((d) => d.id === id)?.name : null) || "-";
+  const profileName = (id: string | null) => { if (!id) return "-"; const p = profiles.find((x) => x.user_id === id); return p?.full_name || p?.email || "-"; };
 
   const overall = useMemo(() => {
     const observed = initialAudits.reduce((sum, a) => sum + a.opportunities_observed, 0);
@@ -157,11 +157,11 @@ export function HandHygieneAuditsClient({ departments, profiles, initialAudits, 
                     <td>{a.audit_date.split("-").reverse().join("/")}</td>
                     <td>{departmentName(a.department_id)}</td>
                     <td>{profileName(a.observer_user_id)}</td>
-                    <td>{a.staff_role || "—"}</td>
+                    <td>{a.staff_role || "-"}</td>
                     <td>{a.opportunities_observed}</td>
                     <td>{a.opportunities_compliant}</td>
                     <td><span className={`status-badge ${complianceTone(rate)}`}>{rate}%</span></td>
-                    <td>{a.notes || "—"}</td>
+                    <td>{a.notes || "-"}</td>
                     {canManage ? (
                       <td>
                         <button className="button tertiary small" onClick={() => { setForm(toForm(a)); setMessage(null); }}>
@@ -196,14 +196,14 @@ export function HandHygieneAuditsClient({ departments, profiles, initialAudits, 
                   <label>
                     Khoa/phòng
                     <select value={form.department_id} onChange={(e) => setForm({ ...form, department_id: e.target.value })}>
-                      <option value="">— Chưa chọn —</option>
+                      <option value="">- Chưa chọn -</option>
                       {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                     </select>
                   </label>
                   <label>
                     Người giám sát
                     <select value={form.observer_user_id} onChange={(e) => setForm({ ...form, observer_user_id: e.target.value })}>
-                      <option value="">— Chưa chọn —</option>
+                      <option value="">- Chưa chọn -</option>
                       {profiles.map((p) => <option key={p.user_id} value={p.user_id}>{p.full_name || p.email}</option>)}
                     </select>
                   </label>

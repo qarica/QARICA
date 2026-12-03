@@ -97,7 +97,7 @@ describe("xuất Excel kho: file .xlsx thật, số là ô số", () => {
     expect(buf.subarray(0, 2).toString()).toBe("PK"); // xlsx là file zip, không phải HTML/CSV
     expect(buf.toString("utf8", 0, 200)).not.toContain("<html");
     const first = await readSheet(buf, "Tồn theo vật tư");
-    expect(first[0][0]).toBe("Tồn kho hóa chất & VTYT xét nghiệm — tại ngày 26/11/2026");
+    expect(first[0][0]).toBe("Tồn kho hóa chất & VTYT xét nghiệm - tại ngày 26/11/2026");
     expect(first[1].slice(0, 4)).toEqual(["STT", "Mã VT", "Mã vạch", "Tên vật tư"]);
     expect(first[2].slice(0, 10)).toEqual([1, "HC001", "893", "Thuốc <A>", null, "Hóa chất / thuốc thử", "Hộp", 3.5, 5, "Sắp hết"]);
     expect(typeof first[2][7]).toBe("number");

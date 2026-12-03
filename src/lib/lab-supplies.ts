@@ -1,4 +1,4 @@
-// Kho hóa chất & VTYT khoa Xét nghiệm — hằng số + hàm thuần dùng chung cho
+// Kho hóa chất & VTYT khoa Xét nghiệm - hằng số + hàm thuần dùng chung cho
 // API, trang và test. KHÔNG import "@/..." ở file này (Vitest của repo không
 // resolve alias) để test import trực tiếp được.
 
@@ -85,7 +85,7 @@ export function daysUntilExpiry(expiryDate: string | null, today: string): numbe
 
 /**
  * Trạng thái hạn dùng của lô. Hết hạn khi hạn dùng < hôm nay (còn đúng ngày hạn
- * vẫn dùng được — khớp kiểm tra "expiry_date < movement_date" của hàm xuất kho).
+ * vẫn dùng được - khớp kiểm tra "expiry_date < movement_date" của hàm xuất kho).
  * Sắp hết hạn khi còn <= warningDays ngày (cấu hình theo vật tư).
  */
 export function lotExpiryStatus(expiryDate: string | null, warningDays: number, today: string): LotExpiryStatus {
@@ -142,11 +142,11 @@ export function signedDelta(type: MovementType, quantity: number): number {
   return quantity; // ADJUST: giữ nguyên dấu người dùng chọn
 }
 
-/** Định dạng tiền VNĐ, làm tròn đồng. null/NaN → "—". */
+/** Định dạng tiền VNĐ, làm tròn đồng. null/NaN → "-". */
 export function formatMoney(value: number | string | null | undefined): string {
-  if (value === null || value === undefined || value === "") return "—";
+  if (value === null || value === undefined || value === "") return "-";
   const n = Number(value);
-  if (!Number.isFinite(n)) return "—";
+  if (!Number.isFinite(n)) return "-";
   return `${new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 }).format(Math.round(n))} ₫`;
 }
 
@@ -205,9 +205,9 @@ export function findItemByScan<T extends ScanItemLike>(items: T[], raw: unknown)
 export type KanbanColumnKey = "OUT" | "EXPIRED" | "LOW" | "EXPIRING" | "OK";
 
 export const KANBAN_COLUMNS: { key: KanbanColumnKey; label: string; hint: string; tone: "danger" | "warning" | "info" | "success" }[] = [
-  { key: "OUT", label: "Hết hàng", hint: "Tồn = 0 — cần đặt hàng", tone: "danger" },
-  { key: "EXPIRED", label: "Có lô hết hạn", hint: "Còn tồn lô đã quá hạn — lập phiếu hủy", tone: "danger" },
-  { key: "LOW", label: "Dưới định mức", hint: "Tồn ≤ định mức tối thiểu — nên bổ sung", tone: "warning" },
+  { key: "OUT", label: "Hết hàng", hint: "Tồn = 0 - cần đặt hàng", tone: "danger" },
+  { key: "EXPIRED", label: "Có lô hết hạn", hint: "Còn tồn lô đã quá hạn - lập phiếu hủy", tone: "danger" },
+  { key: "LOW", label: "Dưới định mức", hint: "Tồn ≤ định mức tối thiểu - nên bổ sung", tone: "warning" },
   { key: "EXPIRING", label: "Lô sắp hết hạn", hint: "Ưu tiên xuất trước (FEFO)", tone: "info" },
   { key: "OK", label: "Đủ hàng", hint: "Tồn trên định mức, hạn dùng ổn", tone: "success" },
 ];
@@ -223,7 +223,7 @@ export function kanbanColumnFor(stock: ItemStockStatus, expiredLots: number, exp
 
 // ---------------------------------------------------------------------------
 // Xuất kho thông minh: người dùng chỉ chọn vật tư + số lượng, hệ thống tự phân bổ qua các lô theo FEFO
-// (hạn dùng gần nhất trước). Hàm thuần — dùng cả cho xem trước trên giao diện lẫn kiểm thử.
+// (hạn dùng gần nhất trước). Hàm thuần - dùng cả cho xem trước trên giao diện lẫn kiểm thử.
 // ---------------------------------------------------------------------------
 export type AllocLot = { lot_id: string; lot_number: string; expiry_date: string | null; balance: number };
 export type Allocation = { lot_id: string; lot_number: string; expiry_date: string | null; quantity: number };
@@ -277,7 +277,7 @@ export function compareStockUrgency(
   return a.item.code.localeCompare(b.item.code, "vi");
 }
 
-/** Chênh lệch kiểm kê "lớn": vượt ngưỡng % so với tồn sổ (hoặc tồn sổ = 0 mà đếm được hàng) — phải ghi chú giải thích. */
+/** Chênh lệch kiểm kê "lớn": vượt ngưỡng % so với tồn sổ (hoặc tồn sổ = 0 mà đếm được hàng) - phải ghi chú giải thích. */
 export const STOCKTAKE_LARGE_DIFF_PCT = 10;
 export const STOCKTAKE_LARGE_DIFF_NOTE_MIN = 5;
 export function isLargeStocktakeDiff(systemQty: number, countedQty: number): boolean {
@@ -287,16 +287,16 @@ export function isLargeStocktakeDiff(systemQty: number, countedQty: number): boo
   return (diff / systemQty) * 100 > STOCKTAKE_LARGE_DIFF_PCT;
 }
 
-/** Ngày dạng ISO (yyyy-mm-dd) → dd/mm/yyyy cho mọi màn hình và file Excel của kho. Rỗng → "—". */
+/** Ngày dạng ISO (yyyy-mm-dd) → dd/mm/yyyy cho mọi màn hình và file Excel của kho. Rỗng → "-". */
 export function fmtDate(iso?: string | null): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
   return m ? `${m[3]}/${m[2]}/${m[1]}` : iso;
 }
 
 /** Thời điểm (ISO) → "dd/mm/yyyy HH:mm" theo giờ Việt Nam. */
 export function fmtDateTime(iso?: string | null): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(d);
@@ -338,7 +338,7 @@ export type StockAlertSummary = {
   total: number;
 };
 
-/** Tóm tắt việc cần nhắc (hết hạn, hết hàng, dưới định mức, sắp hết hạn) — dùng cho banner nhắc trong Kho, không cần lịch chạy nền. */
+/** Tóm tắt việc cần nhắc (hết hạn, hết hàng, dưới định mức, sắp hết hạn) - dùng cho banner nhắc trong Kho, không cần lịch chạy nền. */
 export function summarizeStockAlerts(
   items: { id: string; is_active: boolean; min_stock: number | string; expiry_warning_days: number }[],
   lots: { item_id: string; expiry_date: string | null; balance: number | string }[],

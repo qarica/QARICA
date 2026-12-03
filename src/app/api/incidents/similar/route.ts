@@ -3,7 +3,7 @@ import { rankBySimilarity } from "@/lib/text-similarity";
 import { isOperationallyHiddenStatus } from "@/lib/operational-record";
 import { createClient } from "@/lib/supabase/server";
 
-// Gợi ý sự cố có thể trùng/tương tự khi đang soạn báo cáo mới — chỉ để người
+// Gợi ý sự cố có thể trùng/tương tự khi đang soạn báo cáo mới - chỉ để người
 // báo cáo TỰ xem lại, không tự động chặn hay gộp hồ sơ. So khớp bằng lexical
 // similarity (xem src/lib/text-similarity.ts), không phải AI/semantic.
 export async function POST(request: Request) {

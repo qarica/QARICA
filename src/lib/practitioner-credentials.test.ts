@@ -12,7 +12,7 @@ describe("formatDateVN", () => {
 });
 
 describe("buildAssignmentDecisionDraft", () => {
-  it("always opens with the draft-disclaimer line (deterministic generator, not AI — must never be mistaken for a final signed document)", () => {
+  it("always opens with the draft-disclaimer line (deterministic generator, not AI - must never be mistaken for a final signed document)", () => {
     const text = buildAssignmentDecisionDraft({ full_name: "Nguyễn Văn A" });
     expect(text.startsWith("[BẢN NHÁP TỰ ĐỘNG")).toBe(true);
     expect(text).toContain("Không dùng trực tiếp làm văn bản chính thức.");
@@ -42,7 +42,7 @@ describe("buildAssignmentDecisionDraft", () => {
 
   // Phạm vi bổ sung/điều chỉnh chỉ còn 1 nguồn duy nhất: bảng con documents
   // (document_type='SCOPE_ADJUSTMENT'), không còn cột phẳng trùng lặp trên
-  // chính credential (đã dọn ở migration 20261118000000) — cho phép nhiều
+  // chính credential (đã dọn ở migration 20261118000000) - cho phép nhiều
   // lần bổ sung theo thời gian thay vì chỉ giữ được 1 bản ghi "hiện tại".
   it("lists every SCOPE_ADJUSTMENT document with its decision reference (the only source now, not a duplicated flat field on the credential)", () => {
     const text = buildAssignmentDecisionDraft({ full_name: "Nguyễn Thị B" }, [

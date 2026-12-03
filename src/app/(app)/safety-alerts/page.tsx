@@ -138,7 +138,7 @@ export default async function SafetyAlertsPage() {
           return {
             id: row.id,
             recordId: row.record_id,
-            code: record?.record_code || "—",
+            code: record?.record_code || "-",
             title: row.title || record?.title || "Bài học / Cảnh báo",
             status: String(row.status || "DRAFT"),
             updatedAt: record?.updated_at || null,

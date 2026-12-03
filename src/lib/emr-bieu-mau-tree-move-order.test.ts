@@ -1,15 +1,15 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// Regression for an explicit request: "bỏ mũi tên" — the ↑/↓ buttons used to
+// Regression for an explicit request: "bỏ mũi tên" - the ↑/↓ buttons used to
 // reorder a biểu mẫu within its gáy didn't work well on the phones anh/chị
 // test with, so they were replaced with touch-friendly drag-and-drop
-// (pointer events, not HTML5 draggable — HTML5 drag-and-drop has no touch
+// (pointer events, not HTML5 draggable - HTML5 drag-and-drop has no touch
 // support). Dropping a row renumbers the WHOLE gáy sequentially (1..N) so
 // the numbers always stay clean and contiguous, regardless of whatever
-// gaps/duplicates/missing values existed before — same guarantee the old
+// gaps/duplicates/missing values existed before - same guarantee the old
 // move up/down buttons gave.
-describe("EMR Biểu mẫu tree — drag-and-drop reorder auto-renumbers the whole gáy", () => {
+describe("EMR Biểu mẫu tree - drag-and-drop reorder auto-renumbers the whole gáy", () => {
   const client = readFileSync("src/components/emr-bieu-mau-tree-client.tsx", "utf8");
 
   it("no longer renders the old up/down move buttons", () => {

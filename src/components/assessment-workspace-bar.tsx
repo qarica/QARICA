@@ -4,9 +4,9 @@ import { isOperationallyHiddenStatus } from "@/lib/operational-record";
 import { isPastDue } from "@/lib/quality-priority-signals";
 import { createClient } from "@/lib/supabase/server";
 
-// ĐÁNH GIÁ & KIỂM TRA — cùng khuôn Kho hóa chất / Khắc phục & CAPA / Sự cố / Rủi ro: tab theo luồng việc + thanh "Cần xử lý".
+// ĐÁNH GIÁ & KIỂM TRA - cùng khuôn Kho hóa chất / Khắc phục & CAPA / Sự cố / Rủi ro: tab theo luồng việc + thanh "Cần xử lý".
 //   Tự đánh giá → Đánh giá ngoài → Audit / Tracer → Tiếp đoàn.
-// Bộ tiêu chí KHÔNG là tab (yêu cầu cũ: "Dời nút bộ tiêu chí vào nút quản lý bộ tiêu chí") — vào bằng nút "Quản lý bộ tiêu chí" ở /assessments.
+// Bộ tiêu chí KHÔNG là tab (yêu cầu cũ: "Dời nút bộ tiêu chí vào nút quản lý bộ tiêu chí") - vào bằng nút "Quản lý bộ tiêu chí" ở /assessments.
 // Không xóa trang nào; tab chỉ hiện khi người dùng có đúng quyền mà chính trang đó kiểm tra.
 
 export type AssessmentTab = "self" | "external" | "audit" | "inspection";
@@ -60,7 +60,7 @@ export async function AssessmentWorkspaceBar({ active, year }: { active: Assessm
       { n: auditOverdue, tone: "danger" as const, text: `${auditOverdue} audit quá hạn kết thúc`, href: "/audits?attention=overdue" },
       { n: auditNearDue, tone: "warning" as const, text: `${auditNearDue} audit sắp đến hạn (7 ngày)`, href: "/audits?attention=soon" },
     ] : []),
-    ...(can.inspection ? [{ n: inspectionSoon, tone: "info" as const, text: `${inspectionSoon} đợt tiếp đoàn trong 14 ngày tới — cần chuẩn bị`, href: "/inspections?attention=soon" }] : []),
+    ...(can.inspection ? [{ n: inspectionSoon, tone: "info" as const, text: `${inspectionSoon} đợt tiếp đoàn trong 14 ngày tới - cần chuẩn bị`, href: "/inspections?attention=soon" }] : []),
   ];
 
   const tabs: FlowTab[] = [
@@ -73,7 +73,7 @@ export async function AssessmentWorkspaceBar({ active, year }: { active: Assessm
   return <WorkspaceFlowBar ariaLabel="Luồng việc Đánh giá & Kiểm tra" tabs={tabs} active={active} chips={chips} emptyText="Không có đợt đánh giá, audit hay tiếp đoàn nào cần xử lý gấp." />;
 }
 
-// Lọc danh sách khi bấm một mục "Cần xử lý" (?attention=overdue|soon) — cùng điều kiện với thanh ở trên.
+// Lọc danh sách khi bấm một mục "Cần xử lý" (?attention=overdue|soon) - cùng điều kiện với thanh ở trên.
 export async function assessmentAttentionRecordIds(kind: "self" | "audit" | "inspection", attention: string | undefined): Promise<{ ids: string[]; label: string } | null> {
   if (attention !== "overdue" && attention !== "soon") return null;
   const supabase = await createClient();

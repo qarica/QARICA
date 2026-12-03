@@ -35,7 +35,7 @@ export function getIncidentJourneyState(
     if (!options.canTriage) {
       return {
         step: 2,
-        title: "Đã gửi báo cáo — chờ QLCL xác minh",
+        title: "Đã gửi báo cáo - chờ QLCL xác minh",
         instruction: "Người báo cáo không cần thao tác thêm tại hồ sơ này cho đến khi QLCL yêu cầu bổ sung.",
         next: "QLCL sẽ xác minh nội dung, phân loại mức tổn hại và quyết định có cần điều tra/RCA.",
         targetId: null,
@@ -99,7 +99,7 @@ export function getIncidentJourneyState(
   if (normalized === "AWAITING_CLOSURE") {
     return {
       step: 5,
-      title: options.canClose ? "Làm ngay: xác nhận đóng sự cố" : "Đã đủ gate — chờ người có quyền đóng",
+      title: options.canClose ? "Làm ngay: xác nhận đóng sự cố" : "Đã đủ gate - chờ người có quyền đóng",
       instruction: "Các Action áp dụng đã hoàn tất và đã có minh chứng. Kiểm tra lần cuối trước khi đóng hồ sơ.",
       next: "Sau khi đóng: biên soạn/duyệt bài học kinh nghiệm để đưa vào Learning Hub nếu cần phổ biến.",
       targetId: options.canClose ? "incident-close" : null,

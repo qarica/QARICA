@@ -6,7 +6,7 @@ import type { MyWorkKanbanRow } from "@/components/my-work-kanban";
 
 const CARD_CAP = 20;
 
-/** Ma trận Eisenhower (Quan trọng × Khẩn cấp) cho việc ĐANG MỞ — cùng dữ liệu và bộ lọc với danh sách. Chỉ xem, thẻ là liên kết mở việc. */
+/** Ma trận Eisenhower (Quan trọng × Khẩn cấp) cho việc ĐANG MỞ - cùng dữ liệu và bộ lọc với danh sách. Chỉ xem, thẻ là liên kết mở việc. */
 export function MyWorkMatrix({ rows, today }: { rows: MyWorkKanbanRow[]; today: string }) {
   const open = rows.filter((r) => !r.isDone);
   const groups: Record<EisenhowerQuadrant, MyWorkKanbanRow[]> = { P1: [], P2: [], P3: [], P4: [] };
@@ -38,7 +38,7 @@ export function MyWorkMatrix({ rows, today }: { rows: MyWorkKanbanRow[]; today: 
                   </Link>
                 ))}
                 {!shown.length ? <div className="kb-empty">Không có việc</div> : null}
-                {items.length > shown.length ? <div className="kb-more">và {items.length - shown.length} việc nữa — xem ở dạng Danh sách</div> : null}
+                {items.length > shown.length ? <div className="kb-more">và {items.length - shown.length} việc nữa - xem ở dạng Danh sách</div> : null}
               </div>
             </section>
           );
@@ -48,7 +48,7 @@ export function MyWorkMatrix({ rows, today }: { rows: MyWorkKanbanRow[]; today: 
   );
 }
 
-/** Ma trận thu gọn: 4 ô (P1–P4) hiển thị cạnh danh sách — số việc đang mở + việc gần hạn nhất; bấm để mở ma trận đầy đủ. */
+/** Ma trận thu gọn: 4 ô (P1–P4) hiển thị cạnh danh sách - số việc đang mở + việc gần hạn nhất; bấm để mở ma trận đầy đủ. */
 export function MyWorkMatrixMini({ rows, today, href }: { rows: MyWorkKanbanRow[]; today: string; href: string }) {
   const open = rows.filter((r) => !r.isDone);
   const groups: Record<EisenhowerQuadrant, MyWorkKanbanRow[]> = { P1: [], P2: [], P3: [], P4: [] };
@@ -61,7 +61,7 @@ export function MyWorkMatrixMini({ rows, today, href }: { rows: MyWorkKanbanRow[
       {EISENHOWER_QUADRANTS.map((q) => {
         const first = groups[q][0];
         return (
-          <Link key={q} href={href} className={`mx-mini-cell tone-${EISENHOWER_TONE[q]}`} title={`${EISENHOWER_LABEL[q]} — ${EISENHOWER_ACTION[q]}`}>
+          <Link key={q} href={href} className={`mx-mini-cell tone-${EISENHOWER_TONE[q]}`} title={`${EISENHOWER_LABEL[q]} - ${EISENHOWER_ACTION[q]}`}>
             <span className="mx-mini-head"><b>{q}</b><span>{EISENHOWER_LABEL[q]}</span><em>{groups[q].length}</em></span>
             <span className="mx-mini-next">{first ? `${first.title}${first.dueDate ? ` · ${formatDate(first.dueDate)}` : ""}` : "Không có việc"}</span>
           </Link>

@@ -118,7 +118,7 @@ function formatIsoTexts(root: ParentNode) {
 }
 
 // Bước nhanh (chèn cột STT + đổi ngày): chạy NGAY trong callback của MutationObserver (trước lúc vẽ)
-// để bảng không "nhảy" cột/chữ sau khi đã hiện — nguyên nhân cảm giác giật khi đổi màn hình.
+// để bảng không "nhảy" cột/chữ sau khi đã hiện - nguyên nhân cảm giác giật khi đổi màn hình.
 export function applyQuickUi(root: ParentNode = document) {
   for (const table of Array.from(root.querySelectorAll<HTMLTableElement>("main table"))) ensureStt(table);
   formatIsoTexts(root);

@@ -5,15 +5,15 @@ import { describe, expect, it } from "vitest";
 // 20261112000000 thêm policy SELECT cho quality_domains bằng
 // `organization_id = private.current_organization_id()`. Nhưng quality_domains
 // là danh mục CỐ ĐỊNH DÙNG CHUNG toàn hệ thống (10 lĩnh vực chất lượng & an
-// toàn, cùng nguyên tắc với EMR_CATEGORIES đã ghi trong CLAUDE.md) — xác nhận
+// toàn, cùng nguyên tắc với EMR_CATEGORIES đã ghi trong CLAUDE.md) - xác nhận
 // trực tiếp trên Supabase sống: cả 10 dòng đều có organization_id = NULL.
 // `NULL = x` luôn là NULL (falsy) trong SQL, nên policy đó không bao giờ khớp
-// — mọi user qua client thường (vừa đổi từ admin sang ở cùng đợt sửa ưu tiên
+// - mọi user qua client thường (vừa đổi từ admin sang ở cùng đợt sửa ưu tiên
 // #2) đều thấy 0 dòng. Đã verify bằng Playwright: widget "Tình trạng theo
 // lĩnh vực" ở Dashboard hiện rỗng. Route API sẵn có
 // src/app/api/records/[id]/quality-domains/route.ts đã dùng đúng pattern
 // "global-hoặc-tổ-chức-hiện-tại" từ trước (.or("organization_id.is.null,
-// organization_id.eq.<org>")) — migration RLS lẽ ra nên theo đúng pattern đó
+// organization_id.eq.<org>")) - migration RLS lẽ ra nên theo đúng pattern đó
 // ngay từ đầu. Migration sửa (20261112010000) thêm lại đúng vế NULL.
 describe("Fix: quality_domains RLS policy không còn loại trừ danh mục dùng chung (organization_id IS NULL)", () => {
   const migration = readFileSync(

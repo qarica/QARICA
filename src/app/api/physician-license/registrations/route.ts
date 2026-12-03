@@ -13,7 +13,7 @@ export async function GET(request: Request) {
 
   // A view-only caller (physician_license.view, granted broadly alongside
   // tasks.view when this module shipped) only sees its own khoa/phòng's
-  // registrations — not every physician in the hospital. Only
+  // registrations - not every physician in the hospital. Only
   // physician_license.manage (Tổ Hành chính) keeps the full organization list.
   const { data: canManageData } = await auth.supabase.rpc("has_permission", { p_permission_code: "physician_license.manage" });
   const canManage = !!canManageData;
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate)) return NextResponse.json({ error: "Ngày hiệu lực không hợp lệ." }, { status: 400 });
 
   // Liên kết tuỳ chọn tới hồ sơ năng lực hành nghề (practitioner_credentials)
-  // của đúng người này nếu đã khai báo — 2 bảng khác nghiệp vụ (đăng ký cổng
+  // của đúng người này nếu đã khai báo - 2 bảng khác nghiệp vụ (đăng ký cổng
   // SYT/BHYT vs. hồ sơ GPHN/văn bằng/chứng chỉ) nhưng cùng 1 người thì nên
   // tra cứu chéo được thay vì chỉ gộp chung ở menu.
   const credentialId = body.credential_id ? String(body.credential_id).trim() : null;

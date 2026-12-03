@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { normalizeEmployeeCode } from "@/lib/training-self-test";
 
-// Route CÔNG KHAI — xác nhận "Tôi đã đọc và hiểu" KHÔNG đăng nhập, dành cho
+// Route CÔNG KHAI - xác nhận "Tôi đã đọc và hiểu" KHÔNG đăng nhập, dành cho
 // người nhận email ban hành toàn viện không có tài khoản QARICA. Chống nộp
-// trùng theo mã NV đã chuẩn hoá (giống hệt /api/public/training-test/**) —
+// trùng theo mã NV đã chuẩn hoá (giống hệt /api/public/training-test/**) -
 // chỉ so với các hàng xác nhận ẩn danh khác (user_id null) của CÙNG văn
 // bản, không đụng tới xác nhận qua auth.uid() trong app.
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -29,7 +29,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: "Văn bản này không áp dụng xác nhận tự đọc hiểu." }, { status: 403 });
   }
 
-  // department_id do client gửi lên — xác minh thật sự thuộc đúng tổ chức
+  // department_id do client gửi lên - xác minh thật sự thuộc đúng tổ chức
   // của văn bản này trước khi ghi, không tin dữ liệu client (route công khai).
   const { data: department } = await admin.from("departments").select("id").eq("id", departmentId).eq("organization_id", doc.organization_id).maybeSingle();
   if (!department) return NextResponse.json({ error: "Khoa/phòng không hợp lệ." }, { status: 400 });

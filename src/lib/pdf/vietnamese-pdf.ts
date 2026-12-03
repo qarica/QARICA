@@ -3,15 +3,15 @@ import path from "node:path";
 import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, PDFFont, PDFPage, rgb } from "pdf-lib";
 
-// QUAN TRỌNG — ĐỌC TRƯỚC KHI SỬA:
+// QUAN TRỌNG - ĐỌC TRƯỚC KHI SỬA:
 // pdf-lib's 14 standard font (Helvetica...) KHÔNG encode được tiếng Việt có dấu
-// (WinAnsi thiếu rất nhiều ký tự Việt) — sẽ throw lỗi ngay khi drawText. Vì vậy
+// (WinAnsi thiếu rất nhiều ký tự Việt) - sẽ throw lỗi ngay khi drawText. Vì vậy
 // PDF tiếng Việt PHẢI nhúng font Unicode thật (Noto Sans, đã bundle sẵn trong
-// src/assets/fonts/, giấy phép OFL-1.1 — an toàn để nhúng/phân phối trong PDF).
+// src/assets/fonts/, giấy phép OFL-1.1 - an toàn để nhúng/phân phối trong PDF).
 //
 // ĐÃ KIỂM CHỨNG BẰNG CÁCH RENDER RA ẢNH VÀ XEM TRỰC TIẾP (không chỉ "không lỗi"):
 // - embedFont(bytes, { subset: true }) tạo PDF KHÔNG lỗi khi build nhưng render
-//   ra SAI/THIẾU chữ khi mở bằng Poppler (chỉ còn vài ký tự rời rạc) — đây là
+//   ra SAI/THIẾU chữ khi mở bằng Poppler (chỉ còn vài ký tự rời rạc) - đây là
 //   lỗi âm thầm rất nguy hiểm vì code không hề báo lỗi.
 // - embedFont(bytes, { subset: false }) render đúng 100% dấu tiếng Việt.
 // => LUÔN dùng subset: false cho font tiếng Việt trong dự án này. Đổi lại

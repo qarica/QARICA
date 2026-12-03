@@ -33,18 +33,18 @@ const EQUIPMENT_STATUS_TONE: Record<string, string> = { IN_USE: "success", MAINT
 
 // Báo cáo thực tế: "Ko phải gộp lại mà là sơ đồ 2 trạng thái có nút chuyển
 // đổi, 1 là bấm vào theo khối 1 là về theo tầng. Khi bấm các khối tự di
-// chuyển" — 1 panel "Sơ đồ bố trí" với nút Theo tầng/Theo khối đổi CÁCH
-// NHÓM (floorGroups/blockGroups, state groupMode) — mỗi ô (department) có
+// chuyển" - 1 panel "Sơ đồ bố trí" với nút Theo tầng/Theo khối đổi CÁCH
+// NHÓM (floorGroups/blockGroups, state groupMode) - mỗi ô (department) có
 // animation FLIP tự di chuyển mượt từ vị trí cũ sang vị trí mới khi đổi
 // trạng thái (xem animateGroupModeChange/useLayoutEffect bên dưới), không
 // phải load lại tĩnh. Theo yêu cầu "chạy lên chạy xuống, mình có thể nhìn
-// thấy được, đẹp" — animation dịch chuyển (translate) VÀ co/giãn kích
+// thấy được, đẹp" - animation dịch chuyển (translate) VÀ co/giãn kích
 // thước (scale, vì số ô/dòng khác nhau giữa 2 cách nhóm làm bề rộng ô đổi)
 // trong 480ms với easing ease-out-quint, đủ chậm để thấy rõ chuyển động.
-// Dùng 1 trục màu department_type (1 chú thích duy nhất) — nguồn gốc
+// Dùng 1 trục màu department_type (1 chú thích duy nhất) - nguồn gốc
 // (org_origin) và giường hiện bằng chữ trong box. Theo yêu cầu "có nên có
 // chế độ thu gọn mở rộng ko, gọn là chỉ thấy tên đơn vị, mở rộng thì xem
-// cả chi tiết" — thêm toggle Gọn/Mở rộng (detailMode) độc lập với Theo
+// cả chi tiết" - thêm toggle Gọn/Mở rộng (detailMode) độc lập với Theo
 // tầng/Theo khối, ẩn/hiện các dòng chi tiết (room/area/giường/nguồn gốc/
 // mô tả/gợi ý cha khác nhóm) trong box, dùng chung cơ chế FLIP animation.
 const FLOOR_BOX_TONE_CLASS: Record<string, string> = { MANAGEMENT: "org-floor-box-mgmt", CLINICAL: "org-floor-box-clinical", PARACLINICAL: "org-floor-box-para", SUPPORT: "org-floor-box-support" };
@@ -63,9 +63,9 @@ const HIERARCHY_BLOCKS: { key: string; label: string; types: string[] }[] = [
 
 type DeptGroup = { key: string; label: string; order: number; departments: Department[] };
 
-// Báo cáo thực tế: "Sơ đồ nên thể hiện cha con gần nhau trực quan" — gom con
+// Báo cáo thực tế: "Sơ đồ nên thể hiện cha con gần nhau trực quan" - gom con
 // liền ngay sau cha NẾU cả hai cùng nằm trong CHÍNH nhóm đang xét (1 tầng
-// hoặc 1 khối, tuỳ groupMode) — con có cha ở nhóm khác thì giữ nguyên vị trí
+// hoặc 1 khối, tuỳ groupMode) - con có cha ở nhóm khác thì giữ nguyên vị trí
 // theo tên, không gom được vì cha không ở cùng hàng để đặt cạnh. Dùng chung
 // cho cả 2 cách nhóm (tầng/khối), không phải viết lại riêng từng kiểu.
 function orderWithinGroup(depts: Department[]): Department[] {
@@ -154,7 +154,7 @@ export function AdminOrgChartClient({ departments, people, equipment }: { depart
 
   // FLIP (First-Last-Invert-Play): bấm đổi Theo tầng/Theo khối (groupMode)
   // HOẶC Gọn/Mở rộng (detailMode, ẩn/hiện chi tiết trong ô làm chiều cao ô
-  // đổi) đều cần dựng lại DOM/đổi kích thước — ghi lại vị trí CŨ của từng ô
+  // đổi) đều cần dựng lại DOM/đổi kích thước - ghi lại vị trí CŨ của từng ô
   // (theo department id, không phụ thuộc node DOM còn tồn tại hay không)
   // ngay trước khi đổi state, rồi so với vị trí MỚI sau khi React render
   // xong để tính delta và tự chạy animation dịch chuyển, thay vì bật trạng
@@ -345,7 +345,7 @@ export function AdminOrgChartClient({ departments, people, equipment }: { depart
                                   {orgDetails ? <small>{orgDetails}</small> : null}
                                   {d.org_summary ? <small>{d.org_summary}</small> : null}
                                   {formatEstablishment(d) ? <small className="org-floor-box-decision">{formatEstablishment(d)}</small> : null}
-                                  {parent && !parentInGroup ? <small className="org-floor-box-parent-hint">— thuộc {parent.name}{parentGroupLabel ? `, ${parentGroupLabel}` : ""}</small> : null}
+                                  {parent && !parentInGroup ? <small className="org-floor-box-parent-hint">- thuộc {parent.name}{parentGroupLabel ? `, ${parentGroupLabel}` : ""}</small> : null}
                                 </>
                               ) : null}
                             </button>
@@ -382,10 +382,10 @@ export function AdminOrgChartClient({ departments, people, equipment }: { depart
           <div style={{ padding: 16 }}>
             <div className="org-chart-detail-head">
               <div>
-                <div className="eyebrow">{TYPE_LABEL[selected.department_type || ""] || selected.department_type || "—"}</div>
+                <div className="eyebrow">{TYPE_LABEL[selected.department_type || ""] || selected.department_type || "-"}</div>
                 <h2 style={{ margin: "2px 0 0" }}>{selected.name}</h2>
                 <div className="org-chart-detail-meta">
-                  <span>Mã: {selected.code || "—"}</span>
+                  <span>Mã: {selected.code || "-"}</span>
                   {parentName ? <span>Trực thuộc: {parentName}</span> : <span>Đơn vị cấp cao nhất</span>}
                   <span className={`status-badge ${selected.is_active ? "success" : "muted"}`}>{selected.is_active ? "Đang hoạt động" : "Ngưng hoạt động"}</span>
                 </div>
@@ -396,9 +396,9 @@ export function AdminOrgChartClient({ departments, people, equipment }: { depart
               <h3><Icon name="file-text" size={15} /> Quyết định thành lập</h3>
               {selected.establishment_decision_no || selected.establishment_decision_date || selected.establishment_note ? (
                 <div className="org-chart-decision">
-                  <div><span className="muted">Số:</span> {selected.establishment_decision_no || "—"}</div>
-                  <div><span className="muted">Ngày ký:</span> {selected.establishment_decision_date ? selected.establishment_decision_date.slice(0, 10).split("-").reverse().join("/") : "—"}</div>
-                  <div><span className="muted">Cơ quan ban hành:</span> {selected.establishment_issuer || "—"}</div>
+                  <div><span className="muted">Số:</span> {selected.establishment_decision_no || "-"}</div>
+                  <div><span className="muted">Ngày ký:</span> {selected.establishment_decision_date ? selected.establishment_decision_date.slice(0, 10).split("-").reverse().join("/") : "-"}</div>
+                  <div><span className="muted">Cơ quan ban hành:</span> {selected.establishment_issuer || "-"}</div>
                   {selected.establishment_note ? <div><span className="muted">Ghi chú:</span> {selected.establishment_note}</div> : null}
                 </div>
               ) : <div className="empty-state">Chưa nhập quyết định thành lập. Vào trang Khoa/Phòng → Sửa để bổ sung.</div>}
@@ -409,7 +409,7 @@ export function AdminOrgChartClient({ departments, people, equipment }: { depart
               {staff.length ? staff.map((p) => (
                 <div className="org-chart-person-row" key={p.user_id}>
                   <span>{p.full_name || p.email || p.user_id}</span>
-                  <span className="muted">{p.job_title || "—"}</span>
+                  <span className="muted">{p.job_title || "-"}</span>
                 </div>
               )) : <div className="empty-state">Chưa có nhân sự nào gắn đơn vị này.</div>}
             </div>

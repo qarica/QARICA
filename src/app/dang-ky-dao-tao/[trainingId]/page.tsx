@@ -9,7 +9,7 @@ type LoadState =
   | { kind: "closed"; trainingName: string }
   | { kind: "open"; trainingName: string; departments: Department[] };
 
-// Báo cáo thực tế: "Bổ sung chức danh Dược sĩ" — cùng danh sách đã sửa ở
+// Báo cáo thực tế: "Bổ sung chức danh Dược sĩ" - cùng danh sách đã sửa ở
 // lam-bai/[roundId]/page.tsx (form tự test), giữ đồng bộ 2 nơi.
 const JOB_TITLE_OPTIONS = ["Bác sĩ", "Dược sĩ", "Điều dưỡng/Hộ sinh/Kỹ thuật viên", "Nhân viên văn phòng", "Khác"] as const;
 
@@ -111,7 +111,7 @@ export default function PublicTrainingRegistrationPage({ params }: { params: Pro
             <label>
               <span>Đơn vị công tác (tùy chọn)</span>
               <select value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}>
-                <option value="">— Chọn khoa/phòng —</option>
+                <option value="">- Chọn khoa/phòng -</option>
                 {state.departments.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.name}

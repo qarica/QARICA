@@ -4,16 +4,16 @@ import { describe, expect, it } from "vitest";
 const read = (p: string) => readFileSync(p, "utf8");
 
 // Phản hồi: "Các giao diện các menu ... ngoại trừ kho xét nghiệm rất khó thao tác cho người dùng hàng ngày và giám sát
-// hàng ngày của CEO" — áp khuôn Kho hóa chất: lọc tức thì, nút việc ngay trên dòng, nguyên tắc TQM 1 dòng, màn CEO duyệt tại chỗ.
+// hàng ngày của CEO" - áp khuôn Kho hóa chất: lọc tức thì, nút việc ngay trên dòng, nguyên tắc TQM 1 dòng, màn CEO duyệt tại chỗ.
 describe("Khuôn Kho hóa chất cho thao tác hằng ngày", () => {
-  it("Quản lý theo quá trình còn 1 dòng, bấm mới xổ — vẫn giữ đủ quy trình, nguyên tắc, liên kết", () => {
+  it("Quản lý theo quá trình còn 1 dòng, bấm mới xổ - vẫn giữ đủ quy trình, nguyên tắc, liên kết", () => {
     const line = read("src/components/tqm-principle-line.tsx");
     expect(line).toContain('<details className="tqm-principle-line">');
     expect(line).toContain("Quy trình hồ sơ (");
     expect(line).toContain("Liên kết:");
   });
 
-  it("bộ lọc tự áp dụng — không còn nút 'Áp dụng lọc' ở CAPA/Rủi ro", () => {
+  it("bộ lọc tự áp dụng - không còn nút 'Áp dụng lọc' ở CAPA/Rủi ro", () => {
     for (const p of ["src/app/(app)/capa/page.tsx", "src/app/(app)/risks/page.tsx"]) {
       const s = read(p);
       expect(s).toContain("<AutoSubmitForm");
@@ -52,7 +52,7 @@ describe("Một kiểu ô chỉ số cho mọi menu", () => {
   });
   it("hộp duyệt nói đúng lý do không có nút (người lập) và chỉ ghi BGĐ", () => {
     const inbox = read("src/components/ceo-decision-inbox.tsx");
-    expect(inbox).toContain("Anh/chị là người lập — cần người khác duyệt");
+    expect(inbox).toContain("Anh/chị là người lập - cần người khác duyệt");
     expect(inbox).not.toContain("TGĐ\"");
   });
 });

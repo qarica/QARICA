@@ -10,7 +10,7 @@ export default async function BieuMauGroupsPage() {
 
   return (
     <div className="page-stack">
-      <PageHeader eyebrow="BIỂU MẪU" title="Quản lý nhóm gáy" description="Khai báo, đổi tên, sắp xếp, ngừng sử dụng hoặc xoá nhóm gáy — việc gán biểu mẫu vào từng nhóm và sắp xếp thứ tự trong gáy thực hiện ở Cây biểu mẫu." icon="layers" actions={<Link className="button secondary" href="/emr/bieu-mau/tree">← Về cây biểu mẫu</Link>} />
+      <PageHeader eyebrow="BIỂU MẪU" title="Quản lý nhóm gáy" description="Khai báo, đổi tên, sắp xếp, ngừng sử dụng hoặc xoá nhóm gáy - việc gán biểu mẫu vào từng nhóm và sắp xếp thứ tự trong gáy thực hiện ở Cây biểu mẫu." icon="layers" actions={<Link className="button secondary" href="/emr/bieu-mau/tree">← Về cây biểu mẫu</Link>} />
       <EmrBieuMauGroupsClient canManage={canManage} />
     </div>
   );

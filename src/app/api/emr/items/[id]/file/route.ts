@@ -29,7 +29,7 @@ async function loadItem(admin: ReturnType<typeof createAdminClient>, id: string)
 
 // Tự rà sau khi ship tính năng duyệt phát hành: route này update() thẳng
 // emr_rollout_items, KHÔNG đi qua PATCH /api/emr/items/[id] nên bỏ sót hoàn
-// toàn logic "sửa nội dung tự đưa về Nháp" — đính kèm/thay/xoá file của 1
+// toàn logic "sửa nội dung tự đưa về Nháp" - đính kèm/thay/xoá file của 1
 // Biểu mẫu ĐÃ duyệt (chính nội dung biểu mẫu, không kém gì sửa title/
 // description) lẽ ra cũng phải yêu cầu duyệt lại. Dùng chung đúng điều kiện
 // revert-to-draft với items/[id]/route.ts.

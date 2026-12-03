@@ -1,9 +1,9 @@
 // Hàm ngày dd/mm/yyyy DÙNG CHUNG cho các module nghiệp vụ (Việc của tôi, công văn, kế hoạch...).
 // Cố ý độc lập: module Kho là phần tách biệt và có bản riêng của các hàm này, không dùng chung với file này.
 
-/** Ngày dạng ISO (yyyy-mm-dd) → dd/mm/yyyy. Rỗng → "—". */
+/** Ngày dạng ISO (yyyy-mm-dd) → dd/mm/yyyy. Rỗng → "-". */
 export function fmtDate(iso?: string | null): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
   return m ? `${m[3]}/${m[2]}/${m[1]}` : iso;
 }

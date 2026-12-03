@@ -1,8 +1,8 @@
 // Eisenhower Matrix: phân loại ưu tiên thời gian theo 2 trục Quan trọng
-// (importance) x Khẩn cấp (urgency) — dùng chung cho Việc cá nhân
+// (importance) x Khẩn cấp (urgency) - dùng chung cho Việc cá nhân
 // (personal-reminders.tsx) và module Kế hoạch công việc (work-plans).
 // KHÔNG lưu quadrant làm cột riêng ở nơi tính từ priority/due_date có sẵn
-// (personal_reminders) — tính (computed) để tránh lệch với priority/hạn xử
+// (personal_reminders) - tính (computed) để tránh lệch với priority/hạn xử
 // lý khi 1 cái đổi mà quadrant quên cập nhật (một nghiệp vụ một nguồn sự
 // thật). Ở work_plan_items (không có priority/due_date sẵn mang ý nghĩa
 // tương đương) thì quadrant là lựa chọn trực tiếp của người dùng, không tính.
@@ -39,7 +39,7 @@ export function eisenhowerQuadrant(params: { important: boolean; urgent: boolean
 
 // Việc cá nhân: quan trọng = priority HIGH/URGENT; khẩn cấp = đã quá hạn
 // hoặc hạn rơi vào hôm nay (dateStr dạng YYYY-MM-DD, cùng quy ước dateOnly()
-// đã dùng trong tasks/page.tsx — không parse lại bằng Date() mặc định).
+// đã dùng trong tasks/page.tsx - không parse lại bằng Date() mặc định).
 export function personalReminderQuadrant(priority: string, dueDateOnly: string | null, todayDateOnly: string): EisenhowerQuadrant {
   const important = priority === "HIGH" || priority === "URGENT";
   const urgent = !!dueDateOnly && dueDateOnly <= todayDateOnly;

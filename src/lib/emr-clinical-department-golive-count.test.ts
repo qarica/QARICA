@@ -9,13 +9,13 @@ const read = (p: string) => readFileSync(p, "utf8");
 // Yêu cầu: KPI này chỉ tính Khoa (lâm sàng/cận lâm sàng), không tính Phòng.
 //
 // Báo cáo thực tế tiếp theo: "Tại sao vẫn còn Ban giám đôc và chỉ hiển thị 10
-// khoa mà không phải tất cả khoa" — bảng "Tình trạng triển khai EMR theo
+// khoa mà không phải tất cả khoa" - bảng "Tình trạng triển khai EMR theo
 // khoa/phòng" bên dưới vẫn dùng data.departmentMatrix thô (chưa lọc Phòng) và
-// cắt cứng 10 dòng đầu. EMR là bệnh án điện tử — chỉ Khoa lâm sàng/cận lâm
+// cắt cứng 10 dòng đầu. EMR là bệnh án điện tử - chỉ Khoa lâm sàng/cận lâm
 // sàng vận hành, nên bảng này đổi sang dùng clinicalDepartments (cùng 1 định
 // nghĩa với KPI phía trên, đúng nguyên tắc 1 nguồn sự thật) và bỏ hẳn cắt 10
-// dòng — hiện đủ mọi Khoa.
-describe("EMR dashboard — KPI 'Khoa đã Go-live' chỉ đếm Khoa, không đếm Phòng (Ban Giám đốc, Phòng Kế hoạch,...)", () => {
+// dòng - hiện đủ mọi Khoa.
+describe("EMR dashboard - KPI 'Khoa đã Go-live' chỉ đếm Khoa, không đếm Phòng (Ban Giám đốc, Phòng Kế hoạch,...)", () => {
   const route = read("src/app/api/emr/dashboard/route.ts");
   const client = read("src/components/emr-command-center.tsx");
 
@@ -36,7 +36,7 @@ describe("EMR dashboard — KPI 'Khoa đã Go-live' chỉ đếm Khoa, không đ
   // đã đổ đúng department_type='MANAGEMENT' cho Ban Giám đốc trong Admin >
   // Khoa/Phòng): so khớp chuỗi tuyệt đối "MANAGEMENT"/"SUPPORT" bỏ sót dữ
   // liệu lệch hoa-thường hoặc dính khoảng trắng (khai báo trước khi field
-  // department_type tồn tại, qua import/migration cũ) — chuẩn hoá
+  // department_type tồn tại, qua import/migration cũ) - chuẩn hoá
   // trim+toUpperCase trước khi so khớp để không phụ thuộc vào việc dữ liệu
   // luôn sạch tuyệt đối.
   it("so khớp department_type không phân biệt hoa-thường và bỏ khoảng trắng thừa, phòng dữ liệu cũ lệch định dạng", () => {

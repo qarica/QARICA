@@ -5,12 +5,12 @@ import { EMR_CATEGORY_FIELDS } from "@/lib/emr-categories";
 import { autoCreateTrainingTaskIfNeeded } from "@/lib/emr-training-auto-create";
 
 // Báo cáo thực tế: "bấm đổi nhóm trong cây biểu bị trả về trạng thái duyệt
-// phát hành là chưa đúng" — details là cột jsonb; Postgres KHÔNG giữ nguyên
+// phát hành là chưa đúng" - details là cột jsonb; Postgres KHÔNG giữ nguyên
 // thứ tự key khi lưu (tự chuẩn hoá nội bộ), còn sanitizeDetails luôn dựng lại
 // object theo đúng thứ tự khai báo field trong EMR_CATEGORY_FIELDS. So sánh
 // bằng JSON.stringify thường (nhạy thứ tự key) nên existing.details (đọc từ
 // DB) và patch.details (vừa dựng lại) gần như luôn ra 2 chuỗi khác nhau dù
-// giá trị thật giống nhau — khiến MỌI PATCH có gửi details (đổi nhóm/thứ tự
+// giá trị thật giống nhau - khiến MỌI PATCH có gửi details (đổi nhóm/thứ tự
 // gáy ở Cây biểu mẫu, hay bất kỳ field nào) đều bị hiểu nhầm là đổi nội dung
 // và tự rút biểu mẫu đã duyệt về Nháp. Chuẩn hoá thứ tự key (sắp xếp đệ quy)
 // trước khi so sánh để chỉ phát hiện đúng khi GIÁ TRỊ thực sự đổi.
@@ -93,10 +93,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (typeof body.evidence_url === "string" || body.evidence_url === null) {
     patch.evidence_url = body.evidence_url ? String(body.evidence_url).trim() : null;
     // Phát hiện Trung bình: trước đây chỉ null hoá verified_at/verified_by khi
-    // evidence_url bị XOÁ (rỗng) — đổi sang 1 minh chứng KHÁC (vẫn khác rỗng)
+    // evidence_url bị XOÁ (rỗng) - đổi sang 1 minh chứng KHÁC (vẫn khác rỗng)
     // không làm mất hiệu lực xác minh cũ, dù xác minh đó đã chấm trên minh
     // chứng trước đó, không phải minh chứng mới này. Null hoá bất cứ khi nào
-    // evidence_url thực sự đổi giá trị (rỗng hoặc khác), không chỉ khi rỗng —
+    // evidence_url thực sự đổi giá trị (rỗng hoặc khác), không chỉ khi rỗng -
     // nếu request này cũng xác minh lại ngay (verify_completed:true) thì nhánh
     // bên dưới chạy SAU sẽ set lại verified_at/verified_by dựa trên minh chứng
     // mới, không mất tính năng xác minh trong cùng 1 request.
@@ -107,20 +107,20 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const effectiveEvidence = (typeof body.evidence_url === "string" || body.evidence_url === null) ? (body.evidence_url ? String(body.evidence_url).trim() : null) : existing.evidence_url;
     if (effectiveStatus !== "DONE" || !effectiveEvidence) return NextResponse.json({ error: "Chỉ xác minh khi hạng mục DONE và có minh chứng." }, { status: 400 });
     // Kiểm soát "4 mắt": người xác minh phải khác người vừa cập nhật hạng mục
-    // này gần nhất (thường là người đã chuyển sang DONE) — không được tự xác
+    // này gần nhất (thường là người đã chuyển sang DONE) - không được tự xác
     // minh việc do chính mình thực hiện, kể cả khi chuyển DONE và xác minh
     // trong cùng một request.
     //
     // Phát hiện Cao: trước đây điều kiện này chỉ kiểm tra "request có gửi
     // status=DONE", không kiểm tra "request có THỰC SỰ đang chuyển sang DONE"
-    // (existing.status khác DONE trước đó) — vì UI luôn gửi nguyên form.status
+    // (existing.status khác DONE trước đó) - vì UI luôn gửi nguyên form.status
     // mỗi lần PATCH kể cả không đổi, nên mọi lượt xác minh trên hạng mục đã
     // DONE sẵn (trường hợp bình thường nhất) đều rơi vào nhánh này và bị chặn,
     // dù người xác minh là ai. Thêm điều kiện existing.status khác DONE để chỉ
     // chặn đúng trường hợp chuyển DONE + xác minh trong cùng 1 request.
     const selfTransitionToDone = typeof body.status === "string" && body.status === "DONE" && existing.status !== "DONE";
     if (selfTransitionToDone || existing.updated_by === auth.user.id) {
-      return NextResponse.json({ error: "Người xác minh phải khác người vừa cập nhật hạng mục này — không thể tự xác minh việc do chính mình thực hiện." }, { status: 403 });
+      return NextResponse.json({ error: "Người xác minh phải khác người vừa cập nhật hạng mục này - không thể tự xác minh việc do chính mình thực hiện." }, { status: 403 });
     }
     patch.verified_at = new Date().toISOString();
     patch.verified_by = auth.user.id;
@@ -130,7 +130,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (body.details !== undefined) patch.details = sanitizeDetails(existing.category, body.details);
 
   // Báo cáo thực tế: "Danh mục biểu mẫu còn thiếu duyệt phát hành hoặc cập
-  // nhật. Sau khi duyệt mới triển khai, áp dụng, tiến độ" — chỉ BIEU_MAU cần
+  // nhật. Sau khi duyệt mới triển khai, áp dụng, tiến độ" - chỉ BIEU_MAU cần
   // duyệt (các danh mục khác không có khái niệm "phát hành"), và duyệt là 1
   // hành động riêng (body.publish:true), không trộn với các field khác trong
   // cùng request để tránh vừa sửa nội dung vừa tự duyệt luôn trong 1 lần gọi.
@@ -145,23 +145,23 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
 
   // "Cập nhật" nội dung khai báo (title/description/details/due_date/
-  // priority — KHÔNG gồm department_ids/owner_department_id/status/
+  // priority - KHÔNG gồm department_ids/owner_department_id/status/
   // evidence_url vốn là tác vụ vận hành/gán phạm vi, không phải nội dung biểu
   // mẫu) của 1 biểu mẫu ĐÃ duyệt tự đưa về Nháp, đúng yêu cầu "cập nhật cũng
   // cần duyệt lại". So sánh GIÁ TRỊ thực sự đổi, không chỉ field có mặt trong
-  // body — modal sửa luôn gửi lại nguyên form (kể cả field không đổi), nếu chỉ
+  // body - modal sửa luôn gửi lại nguyên form (kể cả field không đổi), nếu chỉ
   // kiểm tra "có mặt trong patch" thì MỌI lần sửa (kể cả đổi is_go_live_gate)
   // đều bị coi là đổi nội dung và tự rút lại duyệt một cách sai lệch.
   //
   // record_types bên trong details là GÁN PHẠM VI (ma trận "Phạm vi áp dụng"
-  // chọn loại hồ sơ bệnh án), không phải nội dung khai báo của biểu mẫu — so
+  // chọn loại hồ sơ bệnh án), không phải nội dung khai báo của biểu mẫu - so
   // sánh details SAU KHI loại record_types ra, nếu không mỗi lần tick/bỏ tick
   // loại hồ sơ bệnh án trong ma trận sẽ bị hiểu nhầm thành "sửa nội dung" và
   // tự rút biểu mẫu đã duyệt về Nháp.
   //
   // Tự rà sau khi ship: binding_group/binding_group_order cũng là tác vụ vận
   // hành (gán nhóm gáy/đổi thứ tự ở màn hình "Cây biểu mẫu"), không phải nội
-  // dung khai báo — PATCH của Cây biểu mẫu gửi { details: {...it.details,
+  // dung khai báo - PATCH của Cây biểu mẫu gửi { details: {...it.details,
   // binding_group/binding_group_order: ... } } trên MỌI biểu mẫu, kể cả đã
   // Published. Nếu không loại 2 field này, chỉ việc kéo-thả đổi nhóm/thứ tự
   // gáy (không đụng nội dung biểu mẫu) sẽ tự rút biểu mẫu đã duyệt về Nháp.
@@ -180,20 +180,20 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
 
   // Chặn chuyển trạng thái triển khai / gán phạm vi áp dụng (khoa/phòng hoặc
-  // loại hồ sơ bệnh án) khi biểu mẫu còn là Nháp (chưa duyệt phát hành) —
+  // loại hồ sơ bệnh án) khi biểu mẫu còn là Nháp (chưa duyệt phát hành) -
   // đúng yêu cầu "sau khi duyệt mới triển khai, áp dụng, tiến độ". Dùng
   // publish_status HIỆU LỰC sau patch (có thể vừa tự rút lại duyệt ở nhánh
   // contentChanged phía trên trong cùng request).
   //
   // Phát hiện Cao: kiểm tra ban đầu "body.status !== TODO" / "body.department_ids
   // !== undefined" chặn luôn CẢ request chỉ sửa nội dung (không đụng status/
-  // phạm vi áp dụng) — modal sửa luôn gửi lại NGUYÊN form.status và
+  // phạm vi áp dụng) - modal sửa luôn gửi lại NGUYÊN form.status và
   // form.department_ids mỗi lần lưu (kể cả không đổi, department_ids luôn có
   // mặt trong form dù ẩn fieldset cho BIEU_MAU), nên mọi lần sửa tiêu đề/mô tả
-  // của 1 biểu mẫu — kể cả vừa tạo, còn Nháp, department_ids=[] — đều bị
+  // của 1 biểu mẫu - kể cả vừa tạo, còn Nháp, department_ids=[] - đều bị
   // CHÍNH 2 điều kiện này từ chối toàn bộ request dù người dùng không hề đụng
   // tới trạng thái triển khai hay phạm vi áp dụng. Chỉ chặn khi giá trị THỰC
-  // SỰ đổi so với existing — cùng cách existing.status đã dùng để phân biệt
+  // SỰ đổi so với existing - cùng cách existing.status đã dùng để phân biệt
   // "resend" với "transition thật" ở verify_completed phía trên
   // (selfTransitionToDone).
   const effectivePublishStatus = typeof patch.publish_status === "string" ? patch.publish_status : existing.publish_status;
@@ -210,7 +210,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const nextRecordTypes = (patch.details as Record<string, unknown> | undefined)?.record_types;
     // record_types is an array rebuilt fresh by sanitizeDetails on every
     // PATCH (new reference even when untouched, e.g. a pure binding_group
-    // change from Cây biểu mẫu) — "!==" compared by reference and blocked
+    // change from Cây biểu mẫu) - "!==" compared by reference and blocked
     // this gate on every details-carrying PATCH of a DRAFT item regardless
     // of whether record_types itself actually changed. Compare by value.
     if ("details" in patch && canonicalJSON(nextRecordTypes ?? null) !== canonicalJSON(existingRecordTypes ?? null)) {
@@ -227,23 +227,23 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
   // Tự rà sau khi ship: hàm này trước đây chạy trên MỌI lần PATCH biểu mẫu,
-  // kể cả còn Nháp (chưa duyệt phát hành) — chỉ cần tick "Cần đào tạo" trong
+  // kể cả còn Nháp (chưa duyệt phát hành) - chỉ cần tick "Cần đào tạo" trong
   // details (field không bị gate publish_status chặn) là đã tự tạo nhiệm vụ
   // Đào tạo ngay, đi trước cả bước duyệt phát hành. Đúng yêu cầu "sau khi
-  // duyệt mới triển khai" — chỉ tự tạo khi biểu mẫu ĐÃ duyệt.
+  // duyệt mới triển khai" - chỉ tự tạo khi biểu mẫu ĐÃ duyệt.
   if (existing.category === "BIEU_MAU" && data.publish_status === "PUBLISHED") await autoCreateTrainingTaskIfNeeded(admin, organizationId, auth.user.id, data);
 
   // Status transitions are logged into the SAME audit_logs table every other
   // module already writes to (and /admin/audit-log already reads generically
   // by table_name/row_id, falling back from record_id since EMR items have
-  // none) — not a new EMR-specific history table/view.
+  // none) - not a new EMR-specific history table/view.
   if (typeof body.status === "string" && body.status !== existing.status) {
     const { error: auditError } = await admin.from("audit_logs").insert({ actor_user_id: auth.user.id, table_name: "emr_rollout_items", row_id: id, action_type: `EMR_ITEM_STATUS_${body.status}`, old_value: { status: existing.status }, new_value: { status: body.status }, request_meta: { source: "qlcl-ui" } });
     if (auditError) return NextResponse.json({ error: `Đã cập nhật nhưng không ghi được audit trail: ${auditError.message}` }, { status: 500 });
   }
   // Phát hiện Trung bình: xác minh go-live gate (verify_completed) không luôn
   // đi kèm đổi status trong cùng request (trường hợp bình thường nhất: hạng
-  // mục đã DONE từ trước, xác minh sau đó) — nhánh audit log ở trên bỏ sót
+  // mục đã DONE từ trước, xác minh sau đó) - nhánh audit log ở trên bỏ sót
   // chính hành động nhạy cảm nhất của cả module. Ghi riêng khi justVerified.
   if (justVerified) {
     const { error: auditError } = await admin.from("audit_logs").insert({ actor_user_id: auth.user.id, table_name: "emr_rollout_items", row_id: id, action_type: "EMR_ITEM_VERIFY", new_value: { evidence_url: patch.evidence_url ?? existing.evidence_url, verified_at: patch.verified_at }, request_meta: { source: "qlcl-ui" } });

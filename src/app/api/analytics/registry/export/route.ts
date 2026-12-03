@@ -36,7 +36,7 @@ export async function GET(request: Request) {
     userIds.length ? supabase.from("profiles").select("user_id,full_name,email").in("user_id", userIds) : Promise.resolve({ data: [] as any[] }),
     departmentId ? supabase.from("departments").select("name,short_name").eq("id", departmentId).maybeSingle() : Promise.resolve({ data: null }),
   ] as any);
-  const depMap = new Map<string, string>((departmentsRes.data ?? []).map((row: any) => [String(row.id), String(row.short_name || row.name || "—")]));
+  const depMap = new Map<string, string>((departmentsRes.data ?? []).map((row: any) => [String(row.id), String(row.short_name || row.name || "-")]));
   const userMap = new Map<string, string>((profilesRes.data ?? []).map((row: any) => [String(row.user_id), String(row.full_name || row.email || row.user_id)]));
   const selectedDepartment = selectedDepartmentRes.data ? String(selectedDepartmentRes.data.short_name || selectedDepartmentRes.data.name || "") || null : null;
 
@@ -50,7 +50,7 @@ export async function GET(request: Request) {
       record_type: String(row.record_type || ""),
       title: String(row.title || ""),
       lifecycle_status: String(row.lifecycle_status || ""),
-      department_name: depMap.get(String(row.owner_department_id || "")) || "—",
+      department_name: depMap.get(String(row.owner_department_id || "")) || "-",
       owner_name: userMap.get(String(row.owner_user_id || "")) || "Chưa gán người",
       created_at: String(row.created_at || ""),
       updated_at: row.updated_at ? String(row.updated_at) : null,

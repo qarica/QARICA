@@ -28,7 +28,7 @@ async function loadCredential(admin: ReturnType<typeof createAdminClient>, id: s
 }
 
 // Thay file đính kèm (upload mới hoặc xoá) khi hồ sơ đang "Đã ký" làm mất
-// hiệu lực xác minh cũ — đúng tinh thần gate của emr_rollout_items: xác minh
+// hiệu lực xác minh cũ - đúng tinh thần gate của emr_rollout_items: xác minh
 // chỉ còn đúng cho ĐÚNG file đã xác minh, không tự động chuyển sang file mới.
 function revertVerificationPatch(credential: { decision_status: string }) {
   if (credential.decision_status !== "DA_KY") return {};
@@ -92,7 +92,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 }
 
 // Liên kết xem/tải có hạn ngắn, cùng mẫu với /api/evidence/[id]/download và
-// /api/emr/items/[id]/file — không lưu URL dài hạn.
+// /api/emr/items/[id]/file - không lưu URL dài hạn.
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiPermission("practitioner_credentials.view");
   if (!auth.ok) return auth.response;

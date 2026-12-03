@@ -25,11 +25,11 @@ type Training = {
   source_document: { id: string; title: string; document_code: string | null } | null;
 };
 
-// Báo cáo thực tế: "giao diện xấu và ko đẹp, cứng đờ ko kéo được" — bảng
+// Báo cáo thực tế: "giao diện xấu và ko đẹp, cứng đờ ko kéo được" - bảng
 // trước đây nhồi cả thông tin quản lý đào tạo (người đào tạo/thời gian/địa
 // điểm/phản hồi QLCL/ghi chú) LẪN sửa-tại-chỗ trong các ô bé xíu, 12 cột.
 // Bảng danh sách giờ chỉ còn thông tin tổng quan để lướt nhanh + liên kết
-// sang trang chi tiết riêng (/procedure-trainings/[id]) — nơi sửa thông tin
+// sang trang chi tiết riêng (/procedure-trainings/[id]) - nơi sửa thông tin
 // đào tạo, quản lý nhiều đợt kiểm tra ("kỳ thi nào"), tra điểm + đúng/sai
 // từng câu của từng người, và phân tích theo đối tượng/trước-sau.
 type SelfReadDocument = { id: string; title: string; document_code: string | null; version_label: string; effective_date: string | null };
@@ -53,11 +53,11 @@ type TopicGroup = {
 
 const STATUS_LABEL: Record<string, string> = {
   TRAINED: "Đã đào tạo",
-  PLANNED: "Chưa đào tạo — đã có kế hoạch",
-  NOT_PLANNED: "Chưa đào tạo — chưa có kế hoạch",
+  PLANNED: "Chưa đào tạo - đã có kế hoạch",
+  NOT_PLANNED: "Chưa đào tạo - chưa có kế hoạch",
 };
 const STATUS_TONE: Record<string, string> = { TRAINED: "success", PLANNED: "warning", NOT_PLANNED: "danger" };
-// "Các danh sách dài thì thu gọn mặc định, cần thì bấm nút mở rộng" — ngưỡng
+// "Các danh sách dài thì thu gọn mặc định, cần thì bấm nút mở rộng" - ngưỡng
 // chung cho mọi danh sách dài trong module đào tạo (bảng theo chủ đề, bảng
 // xếp hạng, danh sách tuyên dương, danh sách nhân sự).
 const LIST_COLLAPSE_LIMIT = 8;
@@ -102,7 +102,7 @@ export function ProcedureTrainingsClient({
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [deptBreakdownOpen, setDeptBreakdownOpen] = useState(false);
 
-  // Báo cáo thực tế: "Lớp tạo nhầm cũng không xóa được" — chưa có cách xoá cả
+  // Báo cáo thực tế: "Lớp tạo nhầm cũng không xóa được" - chưa có cách xoá cả
   // 1 lớp trước đây (chỉ xoá được đợt kiểm tra/nhân sự/đăng ký riêng lẻ).
   // Xoá cascade hết bảng con ở server (xem DELETE /api/procedure-trainings/[id]);
   // cảnh báo rõ số nhân sự đã có nếu lớp không còn trống, tránh xoá nhầm lớp
@@ -163,13 +163,13 @@ export function ProcedureTrainingsClient({
   }
 
   // Báo cáo thực tế: "Tài liệu tự đọc hiểu không nên xác nhận bên trong
-  // QARICA mà chỉ xác nhận bằng QR hoặc link" — đã bỏ hẳn nút "Tôi đã đọc và
+  // QARICA mà chỉ xác nhận bằng QR hoặc link" - đã bỏ hẳn nút "Tôi đã đọc và
   // hiểu" + route xác nhận trong app, CHỈ còn xác nhận qua /xac-nhan-doc-hieu/
   // [id] (ẩn danh, không đăng nhập). acks giờ không có tài khoản QARICA để so
   // khớp từng người -> "chưa xác nhận theo từng người" không còn tính được
   // chính xác; thay bằng tính tuân thủ theo khoa/phòng (departments.staff_count
   // làm mẫu số, cùng quy ước module đào tạo đã dùng cho "còn thiếu người đăng
-  // ký" — xem RegistrationTab trong procedure-training-detail-client.tsx).
+  // ký" - xem RegistrationTab trong procedure-training-detail-client.tsx).
   const ackCount = (documentId: string) => acks.filter((a) => a.document_publication_id === documentId).length;
   const totalStaffFromDepartments = departments.reduce((sum, d) => sum + (d.staff_count ?? 0), 0);
   const totalDocs = selfReadDocuments.length;
@@ -195,7 +195,7 @@ export function ProcedureTrainingsClient({
       {mode === "training" ? <div className="mobile-workflow-kpis"><div><small>Tổng quy trình</small><strong>{trainings.length}</strong></div><div><small>Đã đào tạo</small><strong>{trainings.filter((t) => t.status === "TRAINED").length}</strong></div><div><small>Chưa có kế hoạch</small><strong>{trainings.filter((t) => t.status === "NOT_PLANNED").length}</strong></div></div> : null}
       {/* Báo cáo thực tế: "Phần theo dõi quy trình đào tạo chưa thấy kết nối
           với kiểm soát tài liệu... nên làm menu theo dõi gồm cả 2 nội dung
-          [Tự đọc hiểu + Cần đào tạo] để control" — 1 menu theo dõi, 2 tab,
+          [Tự đọc hiểu + Cần đào tạo] để control" - 1 menu theo dõi, 2 tab,
           thay vì 2 trang/menu tách rời như trước. */}
       {mode === "training" ? (
         <div className="pt-view-tabs" role="group" aria-label="Chế độ xem đào tạo">
@@ -263,7 +263,7 @@ export function ProcedureTrainingsClient({
                 return (
                 <Fragment key={key}>
                 <tr>
-                  <td>{multi ? (t.procedure_code ? baseClassCode(t.procedure_code) : "—") : t.procedure_code || "—"}</td>
+                  <td>{multi ? (t.procedure_code ? baseClassCode(t.procedure_code) : "-") : t.procedure_code || "-"}</td>
                   <td>
                     {multi ? t.procedure_name : <Link className="table-link" href={`/procedure-trainings/${t.id}`}>{t.procedure_name}</Link>}
                     {multi ? (
@@ -274,11 +274,11 @@ export function ProcedureTrainingsClient({
                       </div>
                     ) : null}
                     {t.source_document ? (
-                      <div><small>Từ văn bản {t.source_document.document_code || ""}{t.source_document.document_code ? " — " : ""}<Link className="table-link" href="/document-publications">{t.source_document.title}</Link></small></div>
+                      <div><small>Từ văn bản {t.source_document.document_code || ""}{t.source_document.document_code ? " - " : ""}<Link className="table-link" href="/document-publications">{t.source_document.title}</Link></small></div>
                     ) : null}
                   </td>
                   <td>{formatKind(items)}</td>
-                  <td>{t.drafting_unit || "—"}</td>
+                  <td>{t.drafting_unit || "-"}</td>
                   <td>{formatDate(t.effective_date)}</td>
                   <td>
                     {multi ? <span className="muted tiny">{items.filter((x) => x.status === "TRAINED").length}/{items.length} lớp đã đào tạo</span> : <span className={`status-badge ${STATUS_TONE[t.status]}`}>{STATUS_LABEL[t.status]}</span>}
@@ -304,7 +304,7 @@ export function ProcedureTrainingsClient({
                 </tr>
                 {multi && open ? items.map((c) => (
                   <tr key={c.id} className="pt-class-subrow">
-                    <td>{c.procedure_code || "—"}</td>
+                    <td>{c.procedure_code || "-"}</td>
                     <td>
                       <Link className="table-link" href={`/procedure-trainings/${c.id}`}>Lớp {c.procedure_code || ""}</Link>
                     </td>
@@ -344,7 +344,7 @@ export function ProcedureTrainingsClient({
           <div className="panel-title">
             <div>
               <h2>Tự đọc hiểu</h2>
-              <p>Xác nhận đã đọc &amp; hiểu CHỈ qua quét QR hoặc bấm link công khai (không xác nhận trong QARICA) — xem thống kê giám sát bên dưới.</p>
+              <p>Xác nhận đã đọc &amp; hiểu CHỈ qua quét QR hoặc bấm link công khai (không xác nhận trong QARICA) - xem thống kê giám sát bên dưới.</p>
             </div>
           </div>
           {error ? <div className="alert error">{error}</div> : null}
@@ -356,14 +356,14 @@ export function ProcedureTrainingsClient({
                 icon="percent"
                 tone={avgCompliancePct == null ? "blue" : avgCompliancePct < 50 ? "red" : avgCompliancePct < 80 ? "amber" : "green"}
                 label="Tỷ lệ tuân thủ TB (ước tính theo khoa/phòng)"
-                value={avgCompliancePct == null ? "—" : `${avgCompliancePct}%`}
+                value={avgCompliancePct == null ? "-" : `${avgCompliancePct}%`}
               />
               <KpiCard icon="triangle-alert" tone={lowComplianceDocCount > 0 ? "red" : "green"} label="Văn bản có tỷ lệ xác nhận <50%" value={lowComplianceDocCount} />
             </div>
           ) : null}
           {!totalStaffFromDepartments ? (
             <p className="muted tiny" style={{ padding: "0 19px 12px" }}>
-              Chưa khai báo số nhân viên (staff_count) ở danh mục khoa/phòng nên chưa ước tính được tỷ lệ tuân thủ — chỉ đếm được số lượt xác nhận thô.
+              Chưa khai báo số nhân viên (staff_count) ở danh mục khoa/phòng nên chưa ước tính được tỷ lệ tuân thủ - chỉ đếm được số lượt xác nhận thô.
             </p>
           ) : null}
           <div className="table-wrap">
@@ -382,7 +382,7 @@ export function ProcedureTrainingsClient({
                   const pct = docCompliancePct(d.id);
                   return (
                     <tr key={d.id}>
-                      <td>{d.document_code || "—"}</td>
+                      <td>{d.document_code || "-"}</td>
                       <td>
                         <Link className="table-link" href="/document-publications">{d.title}</Link>
                       </td>
@@ -418,7 +418,7 @@ export function ProcedureTrainingsClient({
             <div className="panel-title">
               <div>
                 <h2>Tuân thủ tự đọc hiểu theo khoa/phòng</h2>
-                <p>% = tổng lượt xác nhận của khoa / (số nhân viên khoa × số văn bản tự đọc hiểu) — khoa có tỷ lệ thấp nhất hiện trước để ưu tiên nhắc.</p>
+                <p>% = tổng lượt xác nhận của khoa / (số nhân viên khoa × số văn bản tự đọc hiểu) - khoa có tỷ lệ thấp nhất hiện trước để ưu tiên nhắc.</p>
               </div>
             </div>
             <div className="table-wrap">
@@ -496,15 +496,15 @@ export function ProcedureTrainingsClient({
                         <tr key={row.key}>
                           <td>{idx + 1}</td>
                           <td>{row.employeeName}</td>
-                          <td>{row.employeeCode || "—"}</td>
-                          <td>{row.department || "—"}</td>
-                          <td>{row.jobTitle || "—"}</td>
+                          <td>{row.employeeCode || "-"}</td>
+                          <td>{row.department || "-"}</td>
+                          <td>{row.jobTitle || "-"}</td>
                           <td>
                             <span className={`status-badge ${row.status === "pass" ? "success" : row.status === "fail" ? "danger" : "muted"}`}>
-                              {row.status === "pass" ? "Đạt" : row.status === "fail" ? "Không đạt — cần học lại" : "Chưa có kết quả"}
+                              {row.status === "pass" ? "Đạt" : row.status === "fail" ? "Không đạt - cần học lại" : "Chưa có kết quả"}
                             </span>
                           </td>
-                          <td>{row.passedTraining ? `${row.passedTraining.procedureName}${row.passedTraining.effectiveDate ? ` (${formatDate(row.passedTraining.effectiveDate)})` : ""}` : "—"}</td>
+                          <td>{row.passedTraining ? `${row.passedTraining.procedureName}${row.passedTraining.effectiveDate ? ` (${formatDate(row.passedTraining.effectiveDate)})` : ""}` : "-"}</td>
                           <td>{row.attemptCount}</td>
                         </tr>
                       ))}
@@ -594,7 +594,7 @@ export function ProcedureTrainingsClient({
   );
 }
 
-// Mã QR + link dẫn tới /xac-nhan-doc-hieu/[id] — dán vào email ban hành
+// Mã QR + link dẫn tới /xac-nhan-doc-hieu/[id] - dán vào email ban hành
 // toàn viện, nhân viên không có tài khoản QARICA vẫn xác nhận được, không
 // cần đăng nhập (xem /api/public/document-ack/**).
 function DocumentAckQrModal({ doc, onClose }: { doc: SelfReadDocument | null; onClose: () => void }) {
@@ -615,7 +615,7 @@ function DocumentAckQrModal({ doc, onClose }: { doc: SelfReadDocument | null; on
         <div className="modal-head">
           <div>
             <h2>Link/QR xác nhận: {doc.title}</h2>
-            <p>Dán link này vào email ban hành toàn viện, hoặc in mã QR — nhân viên bấm/quét vào xác nhận, không cần đăng nhập QARICA.</p>
+            <p>Dán link này vào email ban hành toàn viện, hoặc in mã QR - nhân viên bấm/quét vào xác nhận, không cần đăng nhập QARICA.</p>
           </div>
           <button type="button" className="icon-button" aria-label="Đóng" onClick={onClose}>
             ×

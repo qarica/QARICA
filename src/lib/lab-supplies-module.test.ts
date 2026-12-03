@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
-// Module "Kho hóa chất & VTYT xét nghiệm" — yêu cầu tường minh: menu ĐỘC LẬP,
+// Module "Kho hóa chất & VTYT xét nghiệm" - yêu cầu tường minh: menu ĐỘC LẬP,
 // không liên kết với các menu khác; nhập kho theo lô/hạn dùng, xuất dùng, tồn
 // kho, cảnh báo sắp hết/sắp hết hạn, kiểm kê, hao hụt, hủy hàng, chốt kỳ.
 const migration = read("supabase/migrations/20261129000000_lab_supplies_v1.sql");
@@ -22,7 +22,7 @@ describe("Migration kho hóa chất/VTYT xét nghiệm", () => {
     expect(migration).not.toMatch(/references public\.(departments|medical_equipment|procurement\w*|patients?\w*)\b/);
   });
 
-  it("số tồn không lưu thành cột — tồn lô là tổng sổ xuất nhập (một nguồn sự thật)", () => {
+  it("số tồn không lưu thành cột - tồn lô là tổng sổ xuất nhập (một nguồn sự thật)", () => {
     expect(migration).toContain("create or replace view public.lab_supply_lot_balances");
     expect(migration).toContain("security_invoker = true");
     expect(migration).toContain("coalesce(sum(m.quantity_delta), 0)");
@@ -60,7 +60,7 @@ describe("Migration kho hóa chất/VTYT xét nghiệm", () => {
   });
 });
 
-describe("API /api/lab-supplies — ranh giới view/manage nhất quán, lọc theo tổ chức", () => {
+describe("API /api/lab-supplies - ranh giới view/manage nhất quán, lọc theo tổ chức", () => {
   const readRoute = (p: string) => read(`src/app/api/lab-supplies/${p}`);
   const helper = read("src/lib/lab-supplies-api.ts");
 

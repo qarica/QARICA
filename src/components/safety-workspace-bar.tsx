@@ -5,7 +5,7 @@ import { isOperationallyHiddenStatus } from "@/lib/operational-record";
 import { countSeriousOpenIncidents, INCIDENT_CLOSED, isPastDue } from "@/lib/quality-priority-signals";
 import { createClient } from "@/lib/supabase/server";
 
-// SỰ CỐ & PHẢN ÁNH — cùng khuôn Kho hóa chất / Khắc phục & CAPA: tab theo luồng việc + thanh "Cần xử lý".
+// SỰ CỐ & PHẢN ÁNH - cùng khuôn Kho hóa chất / Khắc phục & CAPA: tab theo luồng việc + thanh "Cần xử lý".
 //   Sự cố đang xử lý → Điều tra / RCA → Đã đóng → Phản ánh / Góp ý → Bài học / Cảnh báo → Phân tích.
 // Không xóa trang nào: /incidents, /feedback, /safety-alerts vẫn là 3 trang thật; tab nào chỉ hiện khi người dùng có quyền
 // xem trang đó (đúng quyền mà chính trang kiểm tra). Số sự cố nghiêm trọng dùng chung quality-priority-signals với Dashboard.
@@ -49,7 +49,7 @@ export async function SafetyWorkspaceBar({ active, year }: { active: SafetyTab; 
 
   const chips: FlowChip[] = [
     ...(canIncident ? [
-      { n: seriousOpen, tone: "danger" as const, text: `${seriousOpen} sự cố nghiêm trọng đang mở — ưu tiên điều tra/RCA`, href: "/incidents?filter=serious" },
+      { n: seriousOpen, tone: "danger" as const, text: `${seriousOpen} sự cố nghiêm trọng đang mở - ưu tiên điều tra/RCA`, href: "/incidents?filter=serious" },
       { n: triage, tone: "warning" as const, text: `${triage} sự cố chờ xác minh & phân loại`, href: "/incidents?filter=triage" },
       { n: unclassified, tone: "warning" as const, text: `${unclassified} hồ sơ chưa phân loại mức tổn hại`, href: "/incidents?filter=unclassified" },
     ] : []),

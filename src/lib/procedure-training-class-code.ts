@@ -1,9 +1,9 @@
 // Báo cáo thực tế: "Chưa có mã hoá lớp đào tạo. Nếu cùng chủ đề thì cùng mã
-// lớp nhưng .1 hoặc .2, .n" — "+ Tạo lớp mới cùng chủ đề" (duplicate route)
+// lớp nhưng .1 hoặc .2, .n" - "+ Tạo lớp mới cùng chủ đề" (duplicate route)
 // trước đây copy Y NGUYÊN procedure_code của lớp nguồn sang lớp mới, nên
 // nhiều lớp cùng chủ đề mang cùng 1 mã, không phân biệt được lớp nào là
 // lớp nào. Định dạng chốt: <mã gốc>.<số thứ tự lớp> (vd lớp 1 là ATPT.1,
-// lớp 2 là ATPT.2...). Chỉ áp dụng khi lớp nguồn CÓ mã (procedure_code) —
+// lớp 2 là ATPT.2...). Chỉ áp dụng khi lớp nguồn CÓ mã (procedure_code) -
 // không tự đặt mã cho lớp chưa từng có mã.
 
 export function baseClassCode(code: string): string {

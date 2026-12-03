@@ -5,7 +5,7 @@ import path from "node:path";
 const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
 
 // Đề xuất từ báo cáo kiểm thử menu (đã được duyệt): "gắn đầu việc (Kế
-// hoạch công việc) vào Việc của tôi" — người phụ trách trước đây không thấy việc đó ở /tasks trừ khi tự
+// hoạch công việc) vào Việc của tôi" - người phụ trách trước đây không thấy việc đó ở /tasks trừ khi tự
 // vào module riêng kiểm tra.
 describe("Việc của tôi: gộp đầu việc Kế hoạch công việc giao cho mình", () => {
   const page = read("src/app/(app)/tasks/page.tsx");
@@ -15,7 +15,7 @@ describe("Việc của tôi: gộp đầu việc Kế hoạch công việc giao 
     expect(page).not.toContain("work_plan_item_raci");
   });
 
-  it("loại CANCELLED, không loại DONE — đầu việc đã xong vẫn cần hiện ở tab Đã hoàn thành", () => {
+  it("loại CANCELLED, không loại DONE - đầu việc đã xong vẫn cần hiện ở tab Đã hoàn thành", () => {
     expect(page).toContain('.neq("status","CANCELLED")');
   });
 

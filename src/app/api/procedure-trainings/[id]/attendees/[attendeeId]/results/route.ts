@@ -3,10 +3,10 @@ import { callerOrganizationId, requireApiPermission } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // "Muốn xem 1 người thì làm sao tra cứu bao nhiêu điểm, sai câu nào đúng câu
-// nào" — 1 người có thể có kết quả ở nhiều đợt kiểm tra (round); mỗi kết quả
+// nào" - 1 người có thể có kết quả ở nhiều đợt kiểm tra (round); mỗi kết quả
 // có thể có chi tiết đúng/sai từng câu (khi nhập từ file khảo sát thô có đáp
 // án). Gắn thêm question_text/correct_answer từ procedure_training_questions
-// để hiện được "câu X: ... — sai, bạn chọn A, đáp án đúng B".
+// để hiện được "câu X: ... - sai, bạn chọn A, đáp án đúng B".
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string; attendeeId: string }> }) {
   const auth = await requireApiPermission("procedure_training.view");
   if (!auth.ok) return auth.response;
