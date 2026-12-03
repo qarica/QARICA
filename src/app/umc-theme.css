@@ -363,3 +363,17 @@ table.role-matrix td:not(:first-child) input[type=checkbox]{margin:0}
 /* Người dùng & phân quyền: cột Phạm vi (cột 5 sau STT) đủ rộng, không bẻ 4 dòng */
 .workspace-app .admin-users-panel table :is(th,td):nth-child(5){min-width:150px}
 .workspace-app .admin-users-panel table :is(th,td):nth-child(4){min-width:170px}
+/* Dashboard Gantt: vừa khung thẻ, không phải kéo ngang trên desktop */
+@media(min-width:701px){.workspace-app .tqm-gantt-head,.workspace-app .tqm-gantt-row{min-width:0}.workspace-app .tqm-gantt-head{grid-template-columns:170px repeat(15,minmax(0,1fr))}.workspace-app .tqm-gantt-row{grid-template-columns:170px minmax(0,1fr)}.workspace-app .tqm-gantt-head span{padding-inline:0;font-size:10px}}
+/* Kế hoạch: tên kế hoạch đủ rộng, nút Xuất Excel/Thao tác không bẻ dòng */
+.workspace-app .plans-list-wrap table :is(th,td):nth-child(3){min-width:200px}
+.workspace-app .plans-list-wrap table :is(th,td):last-child{white-space:nowrap;min-width:84px}
+.workspace-app main .toolbar .button{white-space:nowrap}
+/* Pill kết quả/trạng thái trong bảng không bị bóp thành cột hẹp */
+.workspace-app td .pill,.workspace-app td .chip,.workspace-app td .status-badge{white-space:nowrap}
+.workspace-app .av2-result-badge{white-space:nowrap;display:inline-block}
+/* Cột mã (đợt/khoá/kế hoạch...) nhỏ gọn; cột tiêu đề liền sau được ưu tiên rộng */
+.workspace-app td.umc-code,.workspace-app td.umc-code *{font-size:12px!important;font-weight:500!important;letter-spacing:0}
+.workspace-app td.umc-code .record-code-pill{padding:3px 8px!important}
+.workspace-app table.umc-fit td.umc-title,.workspace-app table td.umc-title{min-width:240px!important}
+@media(max-width:900px){.workspace-app table td.umc-title{min-width:0!important}}
