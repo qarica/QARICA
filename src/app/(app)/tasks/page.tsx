@@ -109,7 +109,7 @@ export default async function TasksPage({searchParams}:{searchParams:Promise<{ta
   ?supabase.from("emr_rollout_items").select("id,category,title,status,due_date,priority,owner_department_id,department_ids,publish_status").eq("organization_id",user.organizationId).neq("status","DONE").not("due_date","is",null)
   :{data:[] as any[],error:null},
   supabase.from("work_plan_items").select("id,work_plan_id,title,due_date,eisenhower_quadrant,status,created_at,updated_at").eq("assignee_user_id",user.id).neq("status","CANCELLED"),
-  supabase.from("incoming_document_tasks").select("id,incoming_document_id,title,description,lead_user_id,collaborating_user_ids,due_date,completed_at,created_at").or(`lead_user_id.eq.${user.id},collaborating_user_ids.cs.{${user.id}}`).order("due_date",{ascending:true,nullsFirst:false}),
+  supabase.from("incoming_document_tasks").select("id,incoming_document_id,title,description,lead_user_id,collaborating_user_ids,lead_department_id,collaborating_department_ids,due_date,completed_at,created_at").or(`lead_user_id.eq.${user.id},collaborating_user_ids.cs.{${user.id}}${user.primaryDepartmentId?`,lead_department_id.eq.${user.primaryDepartmentId},collaborating_department_ids.cs.{${user.primaryDepartmentId}}`:""}`).order("due_date",{ascending:true,nullsFirst:false}),
   supabase.from("personal_workspace_items").select("id,title,content,category,due_at,status,completed_at,item_type,created_at").eq("owner_user_id",user.id).eq("item_type","TASK").is("deleted_at",null).limit(500)
  ]) as any[];
   const myGroupActionRecordIds=Array.from(new Set((groupAssignmentRes.data??[]).filter((row:any)=>Array.isArray(row.member_snapshot)&&row.member_snapshot.some((member:any)=>member?.user_id===user.id)).map((row:any)=>row.target_record_id).filter(Boolean))) as string[];
@@ -247,7 +247,7 @@ export default async function TasksPage({searchParams}:{searchParams:Promise<{ta
   const docLabel=doc?[doc.document_no?`Số ${doc.document_no}`:doc.received_no?`Đến số ${doc.received_no}`:"",doc.summary].filter(Boolean).join(" - ").slice(0,140):"Công văn đến";
   return{
    key:`idt-${t.id}`,title:t.title,
-   typeLabel:`Công văn đến · ${t.lead_user_id===user.id?"Chủ trì":"Phối hợp"}`,
+   typeLabel:`Công văn đến · ${t.lead_user_id===user.id||(user.primaryDepartmentId&&t.lead_department_id===user.primaryDepartmentId)?"Chủ trì":"Phối hợp"}`,
    relatedTo:docLabel||"Công văn đến",priority:null,
    dueDate,completedAt:isDone?dateOnly(t.completed_at):null,
    createdAt:t.created_at?dateOnly(t.created_at):null,
