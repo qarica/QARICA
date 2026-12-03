@@ -25,3 +25,11 @@ describe("EMR: gán nhanh đơn vị phụ trách trên danh sách cảnh báo",
     expect(ui).not.toContain("<style jsx");
   });
 });
+
+describe("EMR: dòng cảnh báo có gán nhanh giữ cùng bố cục với dòng thường", () => {
+  it("CSS của liên kết trong .action-with-fix dùng chung với .action-list>a", () => {
+    const ui = readFileSync("src/components/emr-command-center.tsx", "utf8");
+    expect(ui).toContain(".emr-command .action-list>a,.emr-command .action-with-fix>a,.emr-command .zero-action{display:grid");
+    expect(ui).toContain(".emr-command .action-list>a>b,.emr-command .action-with-fix>a>b{");
+  });
+});
