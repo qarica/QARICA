@@ -22,7 +22,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const auth = await requireApiPermission("evidence.upload");
   if (!auth.ok) return auth.response;
   const { id: recordId } = await params;
-  const formData = await request.formData();
+  const formData = await request.formData().catch(() => null);
+  if (!formData) return NextResponse.json({ error: "Yêu cầu phải gửi dạng form (multipart)." }, { status: 400 });
   const fileValue = formData.get("file");
   const requestedTitle = String(formData.get("title") || "").trim();
 
