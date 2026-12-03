@@ -20,4 +20,8 @@ describe("suggestIncomingAssignment", () => {
     const h = [row("X", "d1", "2026-01-01", null), row("X", "d2", "2026-01-02", null), row("X", "d3", "2026-01-03", null)];
     expect(suggestIncomingAssignment(h, "X")).toBeNull();
   });
+  it("không gợi ý khoa khi hai khoa hoà nhau (50/50)", () => {
+    const h = [row("Y", "d1", "2026-01-01", null), row("Y", "d2", "2026-01-02", null)];
+    expect(suggestIncomingAssignment(h, "Y")).toBeNull();
+  });
 });
