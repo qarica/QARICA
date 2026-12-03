@@ -18,7 +18,7 @@ describe("Khắc phục & CAPA theo khuôn Kho hóa chất", () => {
 
   it("danh sách 'CAPA cần xử lý' cũ gộp vào bảng (xếp theo việc cần làm, có cột Việc tiếp theo), không còn 2 danh sách lặp", () => {
     expect(capa).not.toContain("<h2>CAPA CẦN XỬ LÝ</h2>");
-    expect(capa).toContain("<th>Việc tiếp theo</th>");
+    expect(capa).toContain('label:"Việc tiếp theo"'); // cột khai báo qua StaticDataTable (render ra <th>)
     expect(capa).toContain("actionRank(a,today)-actionRank(b,today)");
   });
 
