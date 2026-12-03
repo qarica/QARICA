@@ -559,6 +559,12 @@ export function IncomingDocumentsClient({
           }}
         />
       </section>
+      {/* Ô trong cột của DataTable (columns) nằm ngoài cây JSX của return nên CSS styled-jsx KHÔNG áp dụng cho chúng (CLAUDE.md, gotcha styled-jsx). */}
+      <style>{`
+        .incoming-doc-overview .doc-edit-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+        .incoming-doc-overview .doc-file-icon{display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;padding:0;color:#b7c0c6}
+        .incoming-doc-overview .doc-file-icon.has-file{color:var(--brand,#1D4ED8);cursor:pointer}
+      `}</style>
       <style jsx>{`
         .incoming-doc-overview {
           display: grid;
