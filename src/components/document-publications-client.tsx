@@ -937,7 +937,7 @@ export function DocumentPublicationsClient({
             <h3>Theo khoa/phòng soạn thảo</h3>
             <ul className="dp-stats-list">
               {statsByDepartment.map((row) => (
-                <li key={row.key}>
+                <li key={row.key} style={{ ["--w" as string]: `${Math.round((row.count / Math.max(1, ...statsByDepartment.map((r) => r.count))) * 100)}%` }}>
                   <span>{row.name}</span>
                   <strong>{row.count}</strong>
                 </li>
@@ -949,7 +949,7 @@ export function DocumentPublicationsClient({
             <h3>Theo loại văn bản</h3>
             <ul className="dp-stats-list">
               {statsByType.map((row) => (
-                <li key={row.key}>
+                <li key={row.key} style={{ ["--w" as string]: `${Math.round((row.count / Math.max(1, ...statsByType.map((r) => r.count))) * 100)}%` }}>
                   <span>{row.name}</span>
                   <strong>{row.count}</strong>
                 </li>
