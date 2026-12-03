@@ -7,6 +7,7 @@ import { Icon } from "@/components/icon";
 import { formatDateTime } from "@/lib/format";
 import { routeForRecord } from "@/lib/record-route";
 import { syncNotifications } from "@/lib/notification-client";
+import { buildDailyDigest } from "@/lib/notification-digest";
 
 type N = {
   id: string;
@@ -159,6 +160,7 @@ export function NotificationBell() {
     return () => document.removeEventListener("mousedown", outside);
   }, []);
 
+  const digest = useMemo(() => buildDailyDigest(rows), [rows]);
   const unread = unreadTotal;
   const visibleUnread = rows.filter((r) => !r.is_read).length;
   const urgent = rows.filter((r) => !r.is_read && ["HIGH", "URGENT", "CRITICAL"].includes(String(r.priority).toUpperCase())).length;
@@ -205,6 +207,10 @@ export function NotificationBell() {
         .notification-filters button:hover{background:var(--brand-soft,#EEF2FF);color:var(--brand-dark,#172554)}
         .notification-filters button.active{background:var(--brand-soft,#EEF2FF);border-color:#C7D2FE;color:var(--brand-dark,#172554);font-weight:800}
         .notification-filters b{font-size:9px;margin-left:3px}
+        .notification-digest{display:grid;gap:6px;padding:10px 14px;border-bottom:1px solid #edf2f2;background:#f8fafc;font-size:12px;color:#475569}
+        .notification-digest-groups{display:flex;flex-wrap:wrap;gap:6px}
+        .notification-digest-chip{border:1px solid #e2e8f0;background:#fff;border-radius:999px;padding:2px 9px;font-size:11px}
+        .notification-digest-chip.urgent{border-color:#fecaca;background:#fef2f2;color:#991b1b}
       `}</style>
       <button
         className={`icon-button header-icon notification-trigger ${unread > 0 ? "has-unread" : ""} ${ringing ? "is-ringing" : ""}`}
@@ -226,6 +232,14 @@ export function NotificationBell() {
             <button className="link-button" onClick={markAll}>Đánh dấu tất cả đã đọc</button>
           </div>
           {actionError ? <div className="alert error" style={{ margin: "10px 14px 0" }}>{actionError}</div> : null}
+          {digest.total > 0 ? (
+            <div className="notification-digest" aria-label="Tóm tắt hôm nay">
+              <span className="notification-digest-title">Hôm nay: {digest.total} chưa đọc{digest.urgent ? `, ${digest.urgent} ưu tiên` : ""}</span>
+              <span className="notification-digest-groups">
+                {digest.groups.map((g) => <span key={g.key} className={`notification-digest-chip ${g.urgent ? "urgent" : ""}`}>{g.label} <b>{g.total}</b></span>)}
+              </span>
+            </div>
+          ) : null}
           <div className="notification-filters" role="tablist" aria-label="Lọc thông báo">
             <button className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")}>Tất cả <b>{rows.length}</b></button>
             <button className={filter === "unread" ? "active" : ""} onClick={() => setFilter("unread")}>Chưa đọc <b>{unread > rows.length ? `${visibleUnread}/${unread}` : unread}</b></button>
