@@ -327,3 +327,4 @@ table.role-matrix td:not(:first-child) input[type=checkbox]{margin:0}
 .workspace-app .tqm-priority-board-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important}
 .workspace-app .emr-command .emr-filter-field .vn-date{border:0!important;background:transparent!important;padding:0!important;height:auto!important;min-height:0!important;box-shadow:none!important;border-radius:0!important;display:flex!important}
 .workspace-app select{font-weight:500}
+@media(max-width:1050px){.workspace-app .emr-command .emr-filters,.workspace-app .emr-command .title-with-icon{flex:0 0 auto!important}}
