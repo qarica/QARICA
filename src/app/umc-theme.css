@@ -313,3 +313,9 @@ table.role-matrix td:not(:first-child) input[type=checkbox]{margin:0}
 .workspace-app table .umc-nowrap,.workspace-app table.umc-fit td.umc-nowrap{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important}
 /* Hàng KPI: ô lẻ không rớt xuống dòng riêng — chia đều số ô trên một hàng */
 .workspace-app .kpi-grid,.workspace-app .kpis,.workspace-app .emr-kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
+
+/* Khối nằm trực tiếp trong .work-section (ma trận thu gọn, bảng) không sát mép khung */
+.workspace-app .work-section>.collapsible-strip{margin:0 16px 12px}
+.workspace-app .work-section>.table-wrap{margin:0 16px 16px;width:auto}
+.workspace-app .kpi-grid:has(>:nth-child(7):last-child),.workspace-app .kpis:has(>:nth-child(7):last-child){grid-template-columns:repeat(7,minmax(0,1fr))!important}
+@media(max-width:1100px){.workspace-app .kpi-grid:has(>:nth-child(7):last-child),.workspace-app .kpis:has(>:nth-child(7):last-child){grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}}

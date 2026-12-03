@@ -86,12 +86,16 @@ function formatIsoTexts(root: ParentNode) {
   const nodes: Text[] = [];
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const t = n as Text;
-    if (t.data.length < 8 || t.data.length > 40) continue;
+    if (t.data.length < 3 || t.data.length > 40) continue;
     const parent = t.parentElement;
     if (!parent || parent.closest("input,textarea,select,script,style,code,pre,[data-keep-iso]")) continue;
     nodes.push(t);
   }
   for (const t of nodes) {
+    // Ô chỉ có 1 từ ngắn (Action, Finding, 2026…): không bẻ từng ký tự khi bảng bị ép hẹp.
+    const cell = t.parentElement?.closest("td");
+    if (cell && /^\S{2,16}$/.test(t.data.trim()) && (cell.textContent || "").trim().length <= 16) cell.classList.add("umc-nowrap");
+    if (t.data.length < 8) continue;
     const m = ISO_DATE.exec(t.data);
     if (m) { t.data = `${m[3]}/${m[2]}/${m[1]}`; t.parentElement?.closest("td")?.classList.add("umc-nowrap"); continue; }
     if (VN_DATE.test(t.data) || DATE_RANGE.test(t.data) || CODE_TEXT.test(t.data)) { t.parentElement?.closest("td")?.classList.add("umc-nowrap"); continue; }
