@@ -61,7 +61,7 @@ describe("Danh sách Việc của tôi có cột P1–P4 để nhìn nhanh", () 
     expect(page).toContain("<td>{pBadge(r)}</td>");
     expect(page).toContain("const q=workRowQuadrant(r.priority,r.dueDate,today)");
     expect(page).toContain("if(r.isDone)return <span");
-    expect(page).toContain("{!r.isDone?<>{pBadge(r)}{\" \"}</>:null}");
+    expect(page).toContain("{!r.isDone?pBadge(r):null}<span className=\"mw-chip\">{r.typeLabel}</span>");
   });
 });
 

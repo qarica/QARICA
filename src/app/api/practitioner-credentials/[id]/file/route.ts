@@ -49,7 +49,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (credentialError) return NextResponse.json({ error: credentialError.message }, { status: 400 });
   if (!credential || credential.organization_id !== organizationId) return NextResponse.json({ error: "Không tìm thấy hồ sơ hoặc ngoài phạm vi truy cập." }, { status: 404 });
 
-  const formData = await request.formData();
+  const formData = await request.formData().catch(() => null);
+  if (!formData) return NextResponse.json({ error: "Yêu cầu phải gửi dạng form (multipart)." }, { status: 400 });
   const fileValue = formData.get("file");
   if (!(fileValue instanceof File)) return NextResponse.json({ error: "Vui lòng chọn file." }, { status: 400 });
   if (fileValue.size <= 0) return NextResponse.json({ error: "File đang trống." }, { status: 400 });
