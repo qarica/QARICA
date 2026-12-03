@@ -94,10 +94,8 @@ async function groupChips(group: NavGroupKey, year: number, hrefs: Set<string>):
     const req = await supabase.from("procurement_requests").select("status");
     const rows = (req.data ?? []) as any[];
     const bgd = rows.filter((x) => st(x) === "SUBMITTED").length;
-    const tgd = rows.filter((x) => st(x) === "BGD_APPROVED").length;
     return [
       { n: bgd, tone: "warning", text: `${bgd} đề xuất chờ BGĐ duyệt`, href: "/procurement?filter=bgd" },
-      { n: tgd, tone: "info", text: `${tgd} đề xuất BGĐ đã duyệt — chờ TGĐ`, href: "/procurement?filter=tgd" },
     ];
   }
   if (group === "medical-equipment" && hrefs.has("/medical-equipment")) {

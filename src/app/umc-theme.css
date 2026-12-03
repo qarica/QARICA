@@ -302,3 +302,9 @@ table.role-matrix td:not(:first-child) input[type=checkbox]{margin:0}
 .workspace-app .mobile-workflow-kpi>div:nth-child(4n+2)::before{background:var(--umc-green-dot)}
 .workspace-app .mobile-workflow-kpi>div:nth-child(4n+3)::before{background:var(--umc-amber-dot)}
 .workspace-app .mobile-workflow-kpi>div:nth-child(4n+4)::before{background:var(--umc-violet-dot)}
+
+/* Bảng trong panel: chữ ô đầu/cuối không sát mép khung (vd Sổ rủi ro) */
+.workspace-app .panel>.table-wrap{margin:0 16px 16px;width:auto}
+.workspace-app .table-wrap th:first-child,.workspace-app .table-wrap td:first-child{padding-left:14px}
+.workspace-app .table-wrap th:last-child,.workspace-app .table-wrap td:last-child{padding-right:14px}
+.workspace-app .risk-table .module-pagination{padding:12px 18px}

@@ -7,7 +7,7 @@ const read = (p: string) => readFileSync(p, "utf8");
 describe("Mục Cần xử lý lọc đúng danh sách ở trang đích", () => {
   it("đường dẫn các mục có tham số lọc", () => {
     const bar = read("src/components/nav-group-bar.tsx");
-    for (const href of ["/plans?filter=overdue", "/document-publications?filter=stage_overdue", "/document-publications?filter=review_overdue", "/procedure-trainings?status=NOT_PLANNED", "/physician-license?filter=overdue", "/physician-license?filter=soon", "/practitioner-credentials?filter=expiring", "/infection-control?status=NGHI_NGO", "/incoming-documents?filter=overdue", "/incoming-documents?filter=unassigned", "/procurement?filter=bgd", "/procurement?filter=tgd", "/medical-equipment?filter=maintenance"]) {
+    for (const href of ["/plans?filter=overdue", "/document-publications?filter=stage_overdue", "/document-publications?filter=review_overdue", "/procedure-trainings?status=NOT_PLANNED", "/physician-license?filter=overdue", "/physician-license?filter=soon", "/practitioner-credentials?filter=expiring", "/infection-control?status=NGHI_NGO", "/incoming-documents?filter=overdue", "/incoming-documents?filter=unassigned", "/procurement?filter=bgd", "/medical-equipment?filter=maintenance"]) {
       expect(bar).toContain(`href: "${href}"`);
     }
     expect(read("src/components/measure-workspace-bar.tsx")).toContain('href: "/monitoring?filter=overdue"');
@@ -22,7 +22,7 @@ describe("Mục Cần xử lý lọc đúng danh sách ở trang đích", () => 
     expect(read("src/components/monitoring-client.tsx")).toContain('roundFilter === "OVERDUE"');
     expect(read("src/components/procedure-trainings-client.tsx")).toContain('useState(initialStatusFilter || "ALL")');
     expect(read("src/components/incoming-documents-client.tsx")).toContain('attention?: "overdue" | "unassigned";');
-    expect(read("src/components/procurement-requests-client.tsx")).toContain('attention?: "bgd" | "tgd";');
+    expect(read("src/components/procurement-requests-client.tsx")).toContain('attention?: "bgd";');
     expect(read("src/components/medical-equipment-client.tsx")).toContain("onlyStatus?: EquipmentStatus");
   });
 

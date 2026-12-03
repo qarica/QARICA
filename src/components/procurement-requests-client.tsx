@@ -23,10 +23,10 @@ const TYPE_LABEL: Record<string, string> = { NEW_PURCHASE: "Mua mới", REPAIR: 
 const currency = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 });
 const STATUS_LABEL: Record<string, string> = {
   SUBMITTED: "Chờ BGĐ duyệt",
-  BGD_APPROVED: "BGĐ đã duyệt — chờ TGĐ",
+  BGD_APPROVED: "BGĐ đã duyệt",
   BGD_REJECTED: "BGĐ không duyệt",
-  TGD_APPROVED: "TGĐ đã duyệt",
-  TGD_REJECTED: "TGĐ không duyệt",
+  TGD_APPROVED: "Đã duyệt",
+  TGD_REJECTED: "Không duyệt",
   NOTIFIED: "Đã thông báo đơn vị",
 };
 
@@ -35,16 +35,14 @@ export function ProcurementRequestsClient({
   initialRequests,
   canManage,
   canApproveBgd,
-  canApproveTgd,
   attention,
 }: {
   departments: Department[];
   initialRequests: Req[];
   canManage: boolean;
   canApproveBgd: boolean;
-  canApproveTgd: boolean;
-  // Bộ lọc từ thanh "Cần xử lý": chờ BGĐ duyệt (SUBMITTED) / BGĐ đã duyệt — chờ TGĐ (BGD_APPROVED).
-  attention?: "bgd" | "tgd";
+  // Bộ lọc từ thanh "Cần xử lý": chờ BGĐ duyệt (SUBMITTED).
+  attention?: "bgd";
 }) {
   const [mobileFormOpen, setMobileFormOpen] = useState(false);
   const [requests, setRequests] = useState(initialRequests);
@@ -186,7 +184,6 @@ export function ProcurementRequestsClient({
                   {r.unit_price ? ` · Đơn giá: ${currency.format(r.unit_price)}` : ""}
                   {r.estimated_cost ? ` · Dự kiến: ${currency.format(r.estimated_cost)}` : ""}
                   {r.bgd_note ? ` · BGĐ: ${r.bgd_note}` : ""}
-                  {r.tgd_note ? ` · TGĐ: ${r.tgd_note}` : ""}
                 </small>
                 {notingId === r.id ? (
                   <div className="procurement-note">
@@ -202,7 +199,7 @@ export function ProcurementRequestsClient({
                   </div>
                 ) : null}
               </div>
-              {(canManage || canApproveBgd || canApproveTgd) && notingId !== r.id ? (
+              {(canManage || canApproveBgd) && notingId !== r.id ? (
                 <div className="procurement-actions">
                   {r.status === "SUBMITTED" && canApproveBgd ? (
                     <>
@@ -214,17 +211,7 @@ export function ProcurementRequestsClient({
                       </button>
                     </>
                   ) : null}
-                  {r.status === "BGD_APPROVED" && canApproveTgd ? (
-                    <>
-                      <button className="button primary small" onClick={() => startNote(r, "TGD_APPROVE")}>
-                        TGĐ duyệt
-                      </button>
-                      <button className="button tertiary small" onClick={() => startNote(r, "TGD_REJECT")}>
-                        TGĐ không duyệt
-                      </button>
-                    </>
-                  ) : null}
-                  {["TGD_APPROVED", "BGD_REJECTED", "TGD_REJECTED"].includes(r.status) && canManage ? (
+                  {["BGD_APPROVED", "BGD_REJECTED", "TGD_APPROVED", "TGD_REJECTED"].includes(r.status) && canManage ? (
                     <button className="button secondary small" onClick={() => void act(r, "NOTIFY")}>
                       Thông báo đơn vị
                     </button>

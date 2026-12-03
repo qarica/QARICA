@@ -36,20 +36,20 @@ describe("Procurement request module security and control gates", () => {
 describe("Procurement approval state machine", () => {
   const route = read("src/app/api/procurement/requests/[id]/route.ts");
 
-  it("defines the exact 2-level chain: SUBMITTED -> (BGD) -> (TGD) -> NOTIFIED", () => {
+  it("chuỗi duyệt MỘT cấp (đã bỏ TGĐ): SUBMITTED -> (BGD) -> NOTIFIED; không còn thao tác TGD_*", () => {
     expect(route).toContain('BGD_APPROVE: { from: ["SUBMITTED"], to: "BGD_APPROVED" }');
     expect(route).toContain('BGD_REJECT: { from: ["SUBMITTED"], to: "BGD_REJECTED" }');
-    expect(route).toContain('TGD_APPROVE: { from: ["BGD_APPROVED"], to: "TGD_APPROVED" }');
-    expect(route).toContain('TGD_REJECT: { from: ["BGD_APPROVED"], to: "TGD_REJECTED" }');
-    expect(route).toContain('NOTIFY: { from: ["TGD_APPROVED", "BGD_REJECTED", "TGD_REJECTED"], to: "NOTIFIED" }');
+    expect(route).not.toContain("TGD_APPROVE:");
+    expect(route).not.toContain("TGD_REJECT:");
+    expect(route).toContain('NOTIFY: { from: ["BGD_APPROVED", "BGD_REJECTED", "TGD_APPROVED", "TGD_REJECTED"], to: "NOTIFIED" }');
   });
 
   it("rejects a transition attempted from the wrong current status", () => {
     expect(route).toContain("if (!transition.from.includes(current.status))");
   });
 
-  it("a BGĐ rejection or a TGĐ rejection both still reach NOTIFIED — rejection is reported, not silently dropped", () => {
-    expect(route).toContain('"BGD_REJECTED", "TGD_REJECTED"');
+  it("BGĐ đã duyệt hoặc không duyệt đều tới NOTIFIED — kết quả luôn được thông báo (kể cả trạng thái TGĐ cũ của dữ liệu lịch sử)", () => {
+    expect(route).toContain('"BGD_APPROVED", "BGD_REJECTED", "TGD_APPROVED", "TGD_REJECTED"');
   });
 });
 
@@ -60,12 +60,12 @@ describe("Procurement approval state machine", () => {
 // (migration: 20261024_procurement_bgd_tgd_split_v1.sql, backfilled onto
 // every role that had procurement.manage so nobody loses access the moment
 // it ships — splitting who actually holds which one is an Admin task after).
-describe("Procurement 2-tier approval requires separate BGĐ/TGĐ permissions", () => {
+describe("Procurement approval: BGĐ cần quyền riêng procurement.approve_bgd (bước TGĐ đã bỏ)", () => {
   const route = read("src/app/api/procurement/requests/[id]/route.ts");
 
-  it("BGĐ actions require procurement.approve_bgd, TGĐ actions require procurement.approve_tgd — not the same shared permission", () => {
+  it("BGĐ actions require procurement.approve_bgd; API không còn kiểm quyền/ thao tác cấp TGĐ", () => {
     expect(route).toContain('has_permission", { p_permission_code: "procurement.approve_bgd" }');
-    expect(route).toContain('has_permission", { p_permission_code: "procurement.approve_tgd" }');
+    expect(route).not.toContain("procurement.approve_tgd");
   });
 
   it("the new permissions are backfilled onto every role that already had procurement.manage, so the split doesn't lock anyone out on deploy", () => {
@@ -75,20 +75,17 @@ describe("Procurement 2-tier approval requires separate BGĐ/TGĐ permissions", 
     expect(migration).toContain("p_old.code='procurement.manage'");
   });
 
-  it("the same person cannot approve their own BGĐ decision again at the TGĐ step, even if they hold both permissions", () => {
-    expect(route).toContain("if (isTgdAction && current.bgd_decided_by && current.bgd_decided_by === auth.user.id)");
-  });
-
   it("the client only shows each tier's approve/reject buttons to the account that actually holds that tier's permission", () => {
     const client = read("src/components/procurement-requests-client.tsx");
     expect(client).toContain("canApproveBgd");
-    expect(client).toContain("canApproveTgd");
+    expect(client).not.toContain("canApproveTgd");
     expect(client).toContain('r.status === "SUBMITTED" && canApproveBgd');
-    expect(client).toContain('r.status === "BGD_APPROVED" && canApproveTgd');
+    expect(client).not.toContain('"TGD_APPROVE"');
+    expect(client).not.toContain('"TGD_REJECT"');
 
     const page = read("src/app/(app)/procurement/page.tsx");
     expect(page).toContain('hasPermission(user, "procurement.approve_bgd")');
-    expect(page).toContain('hasPermission(user, "procurement.approve_tgd")');
+    expect(page).not.toContain("procurement.approve_tgd");
   });
 });
 
