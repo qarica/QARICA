@@ -261,7 +261,7 @@ table.role-matrix td:not(:first-child) input[type=checkbox]{margin:0}
 .workspace-app .project-row>div:last-child .button{margin-top:0!important;white-space:nowrap}
 /* EMR: bộ lọc ngày gọn một hàng, các ô bằng nhau */
 .workspace-app .emr-command .emr-filters{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;align-items:flex-end;gap:10px}
-.workspace-app .emr-command .emr-filters span{flex:0 0 auto;height:40px;box-sizing:border-box}
+.workspace-app .emr-command .emr-filters>span{flex:0 0 auto;height:40px;box-sizing:border-box}
 .workspace-app .emr-command .emr-filter-field{width:150px}
 .workspace-app .emr-command .emr-filters .button{height:40px;min-height:40px}
 @media(max-width:900px){.workspace-app .emr-command .emr-filters{justify-content:flex-start;width:100%}.workspace-app .emr-command .emr-filter-field{flex:1 1 140px}}
@@ -319,3 +319,10 @@ table.role-matrix td:not(:first-child) input[type=checkbox]{margin:0}
 .workspace-app .work-section>.table-wrap{margin:0 16px 16px;width:auto}
 .workspace-app .kpi-grid:has(>:nth-child(7):last-child),.workspace-app .kpis:has(>:nth-child(7):last-child){grid-template-columns:repeat(7,minmax(0,1fr))!important}
 @media(max-width:1100px){.workspace-app .kpi-grid:has(>:nth-child(7):last-child),.workspace-app .kpis:has(>:nth-child(7):last-child){grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}}
+
+/* EMR: ô KPI xếp 4 + 3 và giãn đều hàng (không để ô lẻ) khi màn hẹp hơn 1450px */
+@media(max-width:1450px) and (min-width:701px){
+.workspace-app .emr-command .emr-kpis{display:flex;flex-wrap:wrap}
+.workspace-app .emr-command .emr-kpis>*{flex:1 1 200px;min-width:0}}
+.workspace-app .tqm-priority-board-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important}
+.workspace-app .emr-command .emr-filter-field .vn-date{border:0!important;background:transparent!important;padding:0!important;height:auto!important;min-height:0!important;box-shadow:none!important;border-radius:0!important;display:flex!important}
