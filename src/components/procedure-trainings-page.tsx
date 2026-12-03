@@ -4,6 +4,8 @@ import { hasPermission, requireUserContext } from "@/lib/auth";
 import { buildTopicCompletion, groupTrainingsByTopic } from "@/lib/procedure-training-topic-rollup";
 import { createClient } from "@/lib/supabase/server";
 import { NavGroupBar } from "@/components/nav-group-bar";
+import { YearFilter } from "@/components/year-filter";
+import { yearBounds } from "@/lib/year-filter";
 
 // Nội dung dùng chung cho 2 mục menu: "Đào tạo" (/procedure-trainings: danh sách lớp + theo chủ đề) và
 // "Tự đọc hiểu" (/tu-doc-hieu). Báo cáo thực tế: "menu hơi bị rối" - trước đây 1 mục "Phổ biến &
@@ -11,18 +13,22 @@ import { NavGroupBar } from "@/components/nav-group-bar";
 // nạp phần mình dùng (truy vấn không dùng giới hạn về 0 dòng).
 export type ProcedureTrainingsPageMode = "training" | "self_read";
 
-export async function ProcedureTrainingsPageContent({ mode, initialStatusFilter }: { mode: ProcedureTrainingsPageMode; initialStatusFilter?: string }) {
+export async function ProcedureTrainingsPageContent({ mode, initialStatusFilter, year = null }: { mode: ProcedureTrainingsPageMode; initialStatusFilter?: string; year?: number | null }) {
   const { user } = await requireUserContext();
   const canManage = hasPermission(user, "procedure_training.manage");
   const canManageDocuments = hasPermission(user, "document_publication.manage");
   const supabase = await createClient();
 
-  const { data } = await supabase
+  const yb = year ? yearBounds(year) : null;
+  let trainingQuery = supabase
     .from("procedure_trainings")
     .select(
       "id,procedure_code,procedure_name,drafting_unit,effective_date,trainer,session_1_time,session_1_location,session_1_method,status,feedback_qlcl,notes,document_publication_id,test_score_max,pass_threshold,is_attendance_only",
     )
-    .eq("organization_id", user.organizationId)
+    .eq("organization_id", user.organizationId);
+  // Lọc năm (nếu chọn) theo ngày hiệu lực; lớp chưa lên kế hoạch hoặc chưa có ngày hiệu lực luôn hiện để không bị bỏ sót khi sang năm.
+  if (yb) trainingQuery = trainingQuery.or(`status.eq.NOT_PLANNED,effective_date.is.null,and(effective_date.gte.${yb.startDate},effective_date.lte.${yb.endDate})`);
+  const { data } = await trainingQuery
     .order("created_at", { ascending: false })
     .limit(mode === "self_read" ? 0 : 300);
 
@@ -102,12 +108,14 @@ export async function ProcedureTrainingsPageContent({ mode, initialStatusFilter 
   // CHỈ còn xác nhận qua /xac-nhan-doc-hieu/[id] (công khai, không đăng
   // nhập). Dữ liệu acks cũ có user_id (từ cơ chế cũ) vẫn giữ nguyên, không
   // xoá, chỉ không còn đường ghi mới qua app nữa.
-  const { data: selfReadData } = await supabase
+  let selfReadQuery = supabase
     .from("document_publications")
     .select("id,title,document_code,version_label,effective_date")
     .eq("stage", "PUBLISHED")
     .eq("request_type", "NEW")
-    .eq("dissemination_type", "SELF_READ")
+    .eq("dissemination_type", "SELF_READ");
+  if (yb) selfReadQuery = selfReadQuery.gte("effective_date", yb.startDate).lte("effective_date", yb.endDate);
+  const { data: selfReadData } = await selfReadQuery
     .order("effective_date", { ascending: false })
     .limit(mode === "training" ? 0 : 300);
   const selfReadDocs = selfReadData ?? [];
@@ -132,6 +140,7 @@ export async function ProcedureTrainingsPageContent({ mode, initialStatusFilter 
             : "Theo dõi đào tạo sau khi phát hành văn bản - khai báo lớp, nhân sự, điểm danh, bài kiểm tra và kết quả theo từng lớp hoặc theo chủ đề."
         }
         icon={mode === "self_read" ? "clipboard-check" : "book-open"}
+        actions={<YearFilter value={year} label="Năm hiệu lực" />}
       />
       <NavGroupBar group="document-publications" active={mode === "self_read" ? "/tu-doc-hieu" : "/procedure-trainings"} ariaLabel="Luồng việc Quản lý văn bản" emptyText="Không có văn bản hay đào tạo nào cần xử lý gấp." />
       <ProcedureTrainingsClient
