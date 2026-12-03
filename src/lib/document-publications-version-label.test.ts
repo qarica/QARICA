@@ -83,16 +83,21 @@ describe("Document publications - Thư viện văn bản có cột Phiên bản"
   const client = read("src/components/document-publications-client.tsx");
 
   it("bảng Thư viện văn bản có cột 'Phiên bản' ngay sau 'Tên văn bản', hiển thị version_label", () => {
-    expect(client).toContain("<th>Mã văn bản</th>\n                        <th>Tên văn bản</th>\n                        <th>Phiên bản</th>\n                        <th>Loại</th>");
+    const keys = ['key: "code", label: "Mã văn bản"', 'key: "title", label: "Tên văn bản"', 'key: "version", label: "Phiên bản"', 'key: "type", label: "Loại"'].map((k) => client.indexOf(k));
+    expect(keys.every((i) => i >= 0)).toBe(true);
+    expect([...keys].sort((a, b) => a - b)).toEqual(keys);
     // Ô "Tên văn bản" nay có thể là nút bấm mở file (đã có file đính kèm) -
     // vẫn là ô ngay trước cột Phiên bản, chỉ không còn là `<td>{d.title}</td>` trần.
-    const row = client.slice(client.indexOf('<td>{d.document_code || "-"}</td>'));
-    expect(row.slice(0, row.indexOf('<td>{d.version_label}</td>'))).toContain("{d.title}");
-    expect(row).toContain('<td>{d.version_label}</td>\n                              <td>{DOCUMENT_TYPE_LABEL[d.document_type]}</td>');
+    const lib = client.slice(client.indexOf("const libraryColumns"));
+    expect(lib.slice(0, lib.indexOf('key: "version"'))).toContain("d.title");
+    expect(lib).toContain('key: "version", label: "Phiên bản", exportValue: (d) => d.version_label, render: (d) => d.version_label');
   });
 
-  it("colSpan của dòng form Sửa luôn là 9 (cột Thao tác giờ luôn hiện vì có nút Lịch sử cho mọi người xem được, không chỉ canManage)", () => {
-    expect(client).toContain("<td colSpan={9}>");
+  it("Cột Thao tác của bảng Thư viện luôn hiện (không gắn canManage), DataTable tự tính colSpan cho dòng mở rộng (form Sửa/Lịch sử)", () => {
+    const lib = client.slice(client.indexOf("const libraryColumns"), client.indexOf("  return (", client.indexOf("const libraryColumns")));
+    expect(lib).toContain('key: "actions", label: "Thao tác"');
+    expect(lib).not.toContain("canManage ? [");
+    expect(client).toContain("columns={libraryColumns}");
   });
 
   it("Xuất Excel cũng có cột 'Phiên bản', khớp với bảng chính", () => {
@@ -244,9 +249,9 @@ describe("Document publications - lịch sử phiên bản (document_publication
 
   it("UI: cột Thao tác giờ luôn hiện (không chỉ canManage) vì nút Lịch sử là xem, không phải quản lý - nút Sửa vẫn chỉ canManage mới thấy", () => {
     const client = read("src/components/document-publications-client.tsx");
-    expect(client).toContain("<th>Thao tác</th>");
+    expect(client).toContain('key: "actions", label: "Thao tác"');
     expect(client).not.toContain("{canManage ? <th>Thao tác</th> : null}");
-    expect(client).toContain("{canManage && editingId !== d.id ? (");
+    expect(client).toContain("canManage && editingId !== d.id ?");
     expect(client).toContain("async function toggleHistory(doc: DocumentPublication) {");
     expect(client).toContain("disabled={historyBusy === d.id} onClick={() => void toggleHistory(d)}");
   });

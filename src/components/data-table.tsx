@@ -9,7 +9,7 @@ import { DATA_TABLE_CSS, type DataTableColumn, type DataTableServerPage } from "
 /**
  * Bảng dùng chung: STT, cột mã nhỏ gọn, cột tiêu đề rộng, "Xem thêm" thay cho cuộn dài, xuất Excel (.xlsx).
  * Quy ước cột: kind "code" = mã (nhỏ, không bẻ dòng), "title" = tiêu đề (ưu tiên bề rộng), "num" = số (căn phải),
- * không khai báo = chữ thường. Chỉ trình bày; không đổi dữ liệu/quyền.
+ * "icon" = cột chỉ chứa biểu tượng (hẹp, canh giữa), không khai báo = chữ thường. Chỉ trình bày; không đổi dữ liệu/quyền.
  */
 export type { DataTableColumn, DataTableServerPage } from "./data-table-shared";
 

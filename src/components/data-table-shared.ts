@@ -5,7 +5,7 @@ import type { XlsxCell } from "@/lib/xlsx-rows";
 export type DataTableColumn<T> = {
   key: string;
   label: string;
-  kind?: "code" | "title" | "num";
+  kind?: "code" | "title" | "num" | "icon";
   render: (row: T) => ReactNode;
   /** Giá trị khi xuất Excel; mặc định không xuất cột này nếu bỏ trống. */
   exportValue?: (row: T) => XlsxCell;
@@ -21,6 +21,7 @@ export const DATA_TABLE_CSS = `
   .workspace-app .dt-root table.dt-table :is(th,td).dt-stt{width:56px;white-space:nowrap;text-align:center}
   .workspace-app .dt-root table.dt-table :is(th,td).dt-code{width:1%;white-space:nowrap;font-size:12px;font-weight:500}
   .workspace-app .dt-root table.dt-table td.dt-title{min-width:240px}
+  .workspace-app .dt-root table.dt-table :is(th,td).dt-icon{width:56px;text-align:center}
   .workspace-app .dt-root table.dt-table :is(th,td).dt-num{text-align:right;white-space:nowrap}
   .workspace-app .dt-root button.dt-sort{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:left;min-height:0;width:auto;text-transform:inherit;letter-spacing:inherit}
   .workspace-app .dt-root tr.dt-expanded>td{background:#f8fafc;text-align:left}

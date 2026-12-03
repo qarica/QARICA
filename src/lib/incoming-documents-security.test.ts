@@ -119,13 +119,13 @@ describe("Bảng theo dõi công văn - cột Đính kèm tách riêng, ngay sau
   const client = read("src/components/incoming-documents-client.tsx");
 
   it("có đúng <th>Đính kèm</th> có cột riêng, không còn lồng trong Trích yếu", () => {
-    expect(client).toContain("<th>Trích yếu</th>");
-    expect(client).toContain("<th>Đính kèm</th>");
-    expect(client).toContain('<td data-label="Trích yếu">{doc.summary}</td>');
+    expect(client).toContain('key: "summary", label: "Trích yếu"');
+    expect(client).toContain('key: "file", label: "Đính kèm"');
+    expect(client).toContain("render: (d) => d.summary");
   });
 
   it("ô Đính kèm hiện nút xem file khi có file, icon chìm (không phải nút) khi không có", () => {
-    expect(client).toContain('<td data-label="Đính kèm">');
+    expect(client).toContain('key: "file", label: "Đính kèm", kind: "icon"');
     expect(client).toContain('<button type="button" className="doc-file-icon has-file" onClick={() => void viewFile(doc)} title={doc.file_name} aria-label={`Xem file đính kèm: ${doc.file_name}`}>');
     expect(client).toContain('<span className="doc-file-icon" aria-label="Không có tệp đính kèm" title="Không có tệp đính kèm">');
   });
@@ -157,8 +157,9 @@ describe("Cột Đính kèm chỉ còn icon (không hiện tên file trần), t�
     expect(client).toContain("color: var(--brand, #1D4ED8);");
   });
 
-  it("thu gọn cột Đính kèm (thứ 6 - sau cột STT tự chèn) còn 56px, canh giữa icon - nhường chỗ ngang cho cột Trích yếu", () => {
-    expect(client).toContain(".table-wrap th:nth-child(6),\n        .table-wrap td:nth-child(6) {\n          width: 56px;\n          text-align: center;\n        }");
+  it("thu gọn cột Đính kèm (kind icon của DataTable: 56px, canh giữa icon) - nhường chỗ ngang cho cột Trích yếu", () => {
+    expect(client).toContain('kind: "icon"');
+    expect(read("src/components/data-table-shared.ts")).toContain("dt-icon{width:56px;text-align:center}");
   });
 });
 
@@ -172,13 +173,15 @@ describe("Bảng theo dõi công văn hiện lại Số văn bản và Loại c�
   const client = read("src/components/incoming-documents-client.tsx");
 
   it("có cột riêng <th>Số văn bản</th> và <th>Loại công văn</th>, không còn bị bỏ sót khỏi bảng", () => {
-    expect(client).toContain("<th>Ngày đến</th>\n                <th>Số văn bản / Cơ quan</th>\n                <th>Trích yếu</th>\n                <th>Loại công văn</th>\n                <th>Đính kèm</th>");
-    expect(client).toContain('<td data-label="Số văn bản / Cơ quan">{doc.document_no || "-"}<small className="subline">{doc.issuing_authority}</small></td>');
+    const order = ['key: "received"', 'key: "no", label: "Số văn bản / Cơ quan"', 'key: "summary"', 'key: "type", label: "Loại công văn"', 'key: "file", label: "Đính kèm"'].map((k) => client.indexOf(k));
+    expect(order.every((i) => i >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(client).toContain('{d.document_no || "-"}<small className="subline">{d.issuing_authority}</small>');
   });
 
-  it("colSpan gộp hàng (task panel, empty-state) cộng thêm 2 cho 2 cột mới, không lệch bảng", () => {
-    expect(client).toContain('<td colSpan={canManage ? 11 : 10} className="doc-task-panel-cell">');
-    expect(client).toContain('<td colSpan={canManage ? 11 : 10} className="empty-state compact">');
+  it("task panel và empty-state do DataTable tự gộp hàng (expandedRow/emptyText), không còn colSpan viết tay lệch cột", () => {
+    expect(client).toContain("expandedRow={(doc) => {");
+    expect(client).toContain('emptyText="Chưa có công văn nào."');
     expect(client).not.toContain("colSpan={canManage ? 10 : 9}");
   });
 });
@@ -203,8 +206,8 @@ describe("Loại công văn hiện badge màu theo mức ưu tiên xử lý", ()
   });
 
   it("ô Loại công văn dùng .status-badge với tone từ docTypeTone(), '-' khi chưa chọn loại", () => {
-    expect(client).toContain('<td data-label="Loại công văn">');
-    expect(client).toContain('<span className={`status-badge ${docTypeTone(doc.document_type)}`}>{doc.document_type}</span>');
+    expect(client).toContain('key: "type", label: "Loại công văn"');
+    expect(client).toContain('<span className={`status-badge ${docTypeTone(d.document_type)}`}>{d.document_type}</span>');
   });
 });
 
@@ -234,8 +237,9 @@ describe("Bảng theo dõi công văn: cột Trích yếu đủ rộng để đ�
     expect(client).not.toContain("min-width: 1500px");
   });
 
-  it("cột Trích yếu (thứ 4 - sau cột STT tự chèn, nhiều chữ nhất) vẫn có min-width riêng, ở mức vừa phải (220px) thay vì đòi hỏi quá nhiều bề rộng", () => {
-    expect(client).toContain(".table-wrap th:nth-child(4),\n        .table-wrap td:nth-child(4) {\n          min-width: 220px;\n        }");
+  it("cột Trích yếu (nhiều chữ nhất) là kind title của DataTable: min-width riêng vừa phải (240px) thay vì đòi hỏi quá nhiều bề rộng", () => {
+    expect(client).toContain('key: "summary", label: "Trích yếu", kind: "title"');
+    expect(read("src/components/data-table-shared.ts")).toContain("td.dt-title{min-width:240px}");
   });
 });
 

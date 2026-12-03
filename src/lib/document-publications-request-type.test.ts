@@ -119,7 +119,7 @@ describe("Document publications - Tạo yêu cầu (NEW/UPDATE/RETRACT), đối 
   it("UI: có section 'Tài liệu hết hiệu lực' hiện danh sách văn bản stage=RETRACTED (không xoá dữ liệu, chỉ đổi màn hình hiển thị, đúng yêu cầu 'phải có 1 chổ để lưu')", () => {
     const client = read("src/components/document-publications-client.tsx");
     expect(client).toContain("Tài liệu hết hiệu lực</h2>");
-    expect(client).toContain("{retracted.map((d) => (");
+    expect(client).toContain("rows={retracted}");
   });
 
   it("UI: Thu hồi KHÔNG qua form 'Phát hành' (startPublish/publishingId, đòi mã/ngày/phổ biến/phiên bản) - chỉ 1 nút xác nhận gọi advance() thẳng, khớp QT.06 (thu hồi chỉ qua 1 bước duyệt)", () => {
