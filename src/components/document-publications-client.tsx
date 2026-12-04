@@ -1023,7 +1023,7 @@ export function DocumentPublicationsClient({
           if (!matchingDocs.length) return null;
           const isOpen = openFolders.has(group.key) || !!q || attention === "review_overdue";
           return (
-            <div className="dp-folder" key={group.key}>
+            <div className={`dp-folder ${isOpen ? "open" : ""}`} key={group.key}>
               <button type="button" className="dp-folder-head" onClick={() => toggleFolder(group.key)}>
                 <span className="dp-folder-label">
                   <Icon name={departmentIconName(group.name)} size={16} className="dp-folder-icon" /> {group.name}
@@ -1224,6 +1224,10 @@ export function DocumentPublicationsClient({
         .document-publications-overview .doc-file-icon.has-file{color:var(--brand);cursor:pointer}
         .document-publications-overview .dp-title-link{border:0;background:transparent;padding:0;margin:0;font:inherit;text-align:left;color:var(--brand);font-weight:700;cursor:pointer}
         .document-publications-overview .dp-title-link:hover{text-decoration:underline}
+        .document-publications-overview .dp-folder.open{margin:8px 0!important;border:1px solid #bcd0ee!important;border-radius:14px;background:#f4f8fd;overflow:hidden}
+        .document-publications-overview .dp-folder.open>.dp-folder-head{background:var(--brand,#1D4ED8)!important;color:#fff!important;padding:12px 14px!important;border-radius:0}
+        .document-publications-overview .dp-folder.open>.dp-folder-head .dp-folder-label,.document-publications-overview .dp-folder.open>.dp-folder-head .dp-folder-count,.document-publications-overview .dp-folder.open>.dp-folder-head svg{color:#fff!important;font-weight:700}
+        .document-publications-overview .dp-folder.open .dp-doc-list{padding:10px 10px 12px 14px;border-left:4px solid #bcd0ee;margin-left:10px}
         .document-publications-overview .dp-doc-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:8px 0}
         .document-publications-overview .dp-doc{min-width:0;border:1px solid #e3eaf3;border-radius:12px;background:#fff;padding:12px 14px;transition:background .15s,border-color .15s}
         .document-publications-overview .dp-doc:hover{border-color:#c5d5ea}
