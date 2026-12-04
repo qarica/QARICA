@@ -218,12 +218,12 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
       .workspace-app .sidebar-brand{background:#ffffff;border-bottom:1px solid #e5eaf2}
       .workspace-app .brand-mark{width:40px;height:40px;border-radius:12px;background:transparent;box-shadow:none}
       .workspace-app .brand-mark img{width:40px;height:40px;display:block}
-      .workspace-app .sidebar-brand-copy strong{color:#0f172a;font-size:16px;font-weight:900}
+      .workspace-app .sidebar-brand-copy strong{color:#0f172a;font-size:16px;font-weight:700}
       .workspace-app .sidebar-brand-copy span{color:#64748b;font-size:10px}
-      .workspace-app .nav-label{color:#94a3b8;font-size:11px;font-weight:800;letter-spacing:.06em;padding:14px 18px 6px}
-      .workspace-app .nav-link{position:relative;border-radius:10px;margin:3px 10px;padding:10px 12px;color:#475569;border:1px solid transparent;box-shadow:none;font-weight:600;font-size:13px}
+      .workspace-app .nav-label{color:#94a3b8;font-size:11px;font-weight:700;letter-spacing:.06em;padding:14px 18px 6px}
+      .workspace-app .nav-link{position:relative;border-radius:10px;margin:3px 10px;padding:10px 12px;color:#475569;border:1px solid transparent;box-shadow:none;font-weight:500;font-size:13px}
       .workspace-app .nav-link:hover{background:#f8fafc;border-color:#eef2f7;color:#0f172a}
-      .workspace-app .nav-link.active{background:#EEF2FF;border-color:#C7D2FE;color:#172554;font-weight:800;box-shadow:0 1px 3px rgba(29,78,216,.08)}
+      .workspace-app .nav-link.active{background:#EEF2FF;border-color:#C7D2FE;color:#172554;font-weight:700;box-shadow:0 1px 3px rgba(29,78,216,.08)}
       .workspace-app .nav-link.active:before{content:"";position:absolute;left:-10px;top:7px;bottom:7px;width:4px;border-radius:0 4px 4px 0;background:#1D4ED8}
       .workspace-app .nav-icon{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;flex:0 0 26px;border-radius:8px;color:#64748b;background:transparent;transition:color .16s,background .16s}
       .workspace-app .nav-link.active .nav-icon{color:#1D4ED8;background:transparent}
@@ -253,7 +253,7 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
       .workspace-app .nav-group-chevron.expanded{transform:rotate(0deg)}
       .workspace-app .nav-group-children{display:flex;flex-direction:column;padding-bottom:4px}
       .workspace-app .nav-group-flyout{display:none}
-      .workspace-app .nav-group-flyout-title{padding:6px 10px 8px;font-size:11px;font-weight:800;letter-spacing:.06em;color:#94a3b8;text-transform:uppercase}
+      .workspace-app .nav-group-flyout-title{padding:6px 10px 8px;font-size:11px;font-weight:700;letter-spacing:.06em;color:#94a3b8;text-transform:uppercase}
       .workspace-app .nav-child-link{margin:1px 10px 1px 26px;padding:7px 10px}
       .workspace-app .sidebar.collapsed .nav-group-flyout .nav-child-link{margin:1px 4px}
       /* Level-1 (group header / single-child promoted link) vs Level-2 (child)
@@ -282,9 +282,9 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
          chiếu trực tiếp ảnh tham khảo Oryvia, chữ nav không active là xám,
          chỉ mục đang active mới có màu - cùng quyết định với việc bỏ icon
          màu theo tone ở trên, người dùng đã xác nhận đổi hướng. */
-      .workspace-app.workspace-app .nav-group-header,.workspace-app.workspace-app .nav-group-label{color:#475569!important;font-weight:800!important;font-size:14px!important;letter-spacing:.01em}
+      .workspace-app.workspace-app .nav-group-header,.workspace-app.workspace-app .nav-group-label{color:#475569!important;font-weight:500!important;font-size:14px!important;letter-spacing:.01em}
       .workspace-app.workspace-app .nav-group.active-context>.nav-group-header,.workspace-app.workspace-app .nav-group.active-context>.nav-group-header .nav-group-label{color:#172554!important}
-      .workspace-app.workspace-app .nav-group-link{color:#475569!important;font-weight:800!important;font-size:14px!important;margin:6px 10px!important}
+      .workspace-app.workspace-app .nav-group-link{color:#475569!important;font-weight:500!important;font-size:14px!important;margin:6px 10px!important}
       /* brand-overrides.css's generic .nav-link-label{overflow:hidden;
          text-overflow:ellipsis;white-space:nowrap} truncates a promoted
          single-child group's label the same as a real (level-2) child link -
@@ -304,7 +304,7 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
          already has its own active-icon override (line below); the promoted
          single-child link never did. */
       .workspace-app.workspace-app .nav-group-link.active .nav-icon,.workspace-app.workspace-app .nav-group-link.active svg{color:#172554!important}
-      .workspace-app.workspace-app .nav-child-link,.workspace-app.workspace-app .nav-child-link .nav-link-label{color:#475569!important;font-weight:600!important;font-size:12px!important}
+      .workspace-app.workspace-app .nav-child-link,.workspace-app.workspace-app .nav-child-link .nav-link-label{color:#475569!important;font-weight:400!important;font-size:12px!important}
       .workspace-app.workspace-app .nav-child-link .nav-link-label{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.3}
       .workspace-app.workspace-app .nav-child-link{margin:1px 10px 1px 26px!important}
       /* The collapsed-rail flyout popover is a small floating popup, not the
@@ -316,7 +316,7 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
       .workspace-app.workspace-app .sidebar.collapsed .nav-group-flyout .nav-child-link{margin:1px 4px!important}
       .workspace-app.workspace-app .nav-child-link .nav-icon{color:#475569!important;width:20px!important;height:20px!important;flex:0 0 20px!important}
       .workspace-app.workspace-app .nav-child-link:hover,.workspace-app.workspace-app .nav-child-link:hover .nav-link-label{color:#172554!important}
-      .workspace-app.workspace-app .nav-child-link.active,.workspace-app.workspace-app .nav-child-link.active .nav-link-label{background:#EEF2FF!important;color:#172554!important;font-weight:800!important}
+      .workspace-app.workspace-app .nav-child-link.active,.workspace-app.workspace-app .nav-child-link.active .nav-link-label{background:#EEF2FF!important;color:#172554!important;font-weight:700!important}
       /* Same white-icon-on-light-background bug as nav-group-link.active
          above: qms-enterprise-redesign.css / qarica-design-system.css /
          final-visual-lock.css all carry a same-specificity "!important"
