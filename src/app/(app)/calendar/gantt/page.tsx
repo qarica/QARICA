@@ -22,13 +22,11 @@ type GanttRow = {
   singleDate: boolean;
 };
 
-// 15 cột tháng: T1-T12 của workYear, nối thêm T1-T3 của workYear+1 (đệm quý 1
-// năm sau để không cắt cụt Plan/Action trễ hạn qua năm) - nếu nhãn tháng chỉ
-// lặp lại "T1 T2 T3" y hệt đầu bảng mà không ghi rõ năm, người xem không phân
-// biệt được 2 đoạn "T1 T2 T3" là của năm nào ("mốc thời gian" đọc bị sai).
-function monthLabels(workYear: number): string[] {
-  const nextYear2 = String(workYear + 1).slice(2);
-  return [..."123456789".split("").map((n) => `T${n}`), "T10", "T11", "T12", `T1/${nextYear2}`, `T2/${nextYear2}`, `T3/${nextYear2}`];
+// 12 cột tháng: T1-T12 của năm làm việc (workYear). Plan/Action kéo dài qua năm sau được cắt ở 31/12
+// (vẫn hiện, ngày thực tế ghi ở nhãn bên trái). Không kéo thêm tháng của năm sau: trước đây trục dài 15
+// tháng (đến 31/3 năm sau) là tàn dư của kế hoạch cũ, làm "tiến độ" trông như còn thời gian sau hết năm.
+function monthLabels(): string[] {
+  return Array.from({ length: 12 }, (_, i) => `T${i + 1}`);
 }
 
 function dateKey(value: string) {
@@ -55,7 +53,7 @@ export default async function QualityGanttPage(){
 
   const workYear=await getWorkYear();
   const cycleStart=`${workYear}-01-01`;
-  const cycleEnd=`${workYear+1}-03-31`;
+  const cycleEnd=`${workYear}-12-31`;
   const supabase=await createClient();
 
   const [programsRes,actionsRes]=await Promise.all([
@@ -113,7 +111,7 @@ export default async function QualityGanttPage(){
   const planCount=rows.filter(r=>r.kind==="PLAN").length;
   const actionCount=rows.filter(r=>r.kind==="ACTION").length;
 
-  const monthWidths=[31,28+(new Date(Date.UTC(workYear,1,29)).getUTCMonth()===1?1:0),31,30,31,30,31,31,30,31,30,31,31,28+(new Date(Date.UTC(workYear+1,1,29)).getUTCMonth()===1?1:0),31];
+  const monthWidths=[31,28+(new Date(Date.UTC(workYear,1,29)).getUTCMonth()===1?1:0),31,30,31,30,31,31,30,31,30,31];
   const totalDays=monthWidths.reduce((a,b)=>a+b,0);
 
   return <div className="page-stack quality-gantt-page">
@@ -132,7 +130,7 @@ export default async function QualityGanttPage(){
       .gantt-title{display:flex;align-items:center;gap:7px;min-width:0}.gantt-title a{font-size:11px;font-weight:800;color:#1e3a5f;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       .gantt-kind{font-size:9px;font-weight:900;border-radius:999px;padding:3px 6px;background:#eef2ff;color:#4338ca;flex:none}.gantt-kind.action{background:#eff6ff;color:#1d4ed8}
       .gantt-meta{font-size:9px;color:#718087;display:flex;gap:8px;flex-wrap:wrap}
-      .gantt-track{position:relative;background-image:linear-gradient(to right,#e9eef1 1px,transparent 1px);background-size:calc(100% / 15) 100%;min-height:60px}
+      .gantt-track{position:relative;background-image:linear-gradient(to right,#e9eef1 1px,transparent 1px);background-size:calc(100% / 12) 100%;min-height:60px}
       .gantt-bar{position:absolute;top:18px;height:24px;min-width:6px;border-radius:7px;background:#315f91;display:flex;align-items:center;padding:0 7px;color:#fff;font-size:10px;font-weight:800;overflow:hidden;white-space:nowrap}
       .gantt-bar.plan{background:#365f4b}.gantt-bar.done{opacity:.55}.gantt-bar.single{width:8px!important;padding:0;border-radius:999px}
       .gantt-empty{padding:24px;text-align:center;color:#64748b}
@@ -161,7 +159,7 @@ export default async function QualityGanttPage(){
         <div className="gantt-grid">
           <div className="gantt-head">
             <div className="gantt-label-head">HỒ SƠ / CÔNG VIỆC</div>
-            <div className="gantt-months">{monthLabels(workYear).map((m,i)=><div key={`${m}-${i}`} className="gantt-month" style={{width:`${monthWidths[i]/totalDays*100}%`}}>{m}</div>)}</div>
+            <div className="gantt-months">{monthLabels().map((m,i)=><div key={`${m}-${i}`} className="gantt-month" style={{width:`${monthWidths[i]/totalDays*100}%`}}>{m}</div>)}</div>
           </div>
           {rows.map(row=>{
             const pos=segment(row.start,row.end,cycleStart,cycleEnd);
