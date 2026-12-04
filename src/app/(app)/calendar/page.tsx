@@ -581,11 +581,11 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
           <Link className="button secondary small" href="/tasks">Việc của tôi</Link>
         </div>
       </div>
-      <nav className="calendar-kind-filters" aria-label="Ẩn/hiện nguồn dữ liệu trên lịch">
+      <nav className="calendar-kind-filters cal-legend-row" aria-label="Ẩn/hiện nguồn dữ liệu trên lịch">
         {(Object.keys(KIND_LABEL) as EventKind[]).map((kind) => {
           const on = !hiddenKinds.has(kind);
-          return <Link key={kind} href={toggleKindHref(kind)} className={`calendar-kind-filter calendar-kind-toggle ${on ? "on" : "off"}`} aria-pressed={on}>
-            <i className={`calendar-dot ${kindClass(kind)}`} /> {KIND_LABEL[kind]} <span className="calendar-kind-switch" />
+          return <Link key={kind} href={toggleKindHref(kind)} className={`calendar-kind-filter calendar-kind-toggle cal-chip ${on ? "on" : "off"}`} aria-pressed={on} title={on ? "Bấm để ẩn nguồn này" : "Bấm để hiện nguồn này"}>
+            <i className={`calendar-dot ${kindClass(kind)}`} />{KIND_LABEL[kind]}<b>{kindCounts.get(kind) ?? 0}</b>
           </Link>;
         })}
       </nav>
@@ -629,9 +629,25 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
           {view === "quarter" ? <div className="calendar-mini-month-grid quarter">{quarterMonthList.map((m) => renderMiniMonth(m.year, m.month))}</div> : null}
           {view === "year" ? <div className="calendar-mini-month-grid year">{yearMonthList.map((m) => renderMiniMonth(m.year, m.month))}</div> : null}
         </div>
-        <aside className="calendar-legend-side">
-          <h3>Chú giải · {periodLabel}</h3>
-          {(Object.keys(KIND_LABEL) as EventKind[]).map((kind) => <div className="calendar-legend-side-row" key={kind}><span><i className={`calendar-dot ${kindClass(kind)}`} />{KIND_LABEL[kind]}</span><b>{kindCounts.get(kind) ?? 0}</b></div>)}
+        <aside className="calendar-legend-side cal-focus">
+          <h3>Cần chú ý</h3>
+          {(() => {
+            const open = events.filter((e) => e.tone !== "success");
+            const overdue = open.filter((e) => e.tone === "danger" || e.date < today).slice(0, 5);
+            const todayList = open.filter((e) => e.date === today).slice(0, 5);
+            const weekEnd = addDays(today, 7);
+            const soon = open.filter((e) => e.date > today && e.date <= weekEnd).slice(0, 6);
+            const groups = [
+              { key: "overdue", label: "Quá hạn", list: overdue },
+              { key: "today", label: "Hôm nay", list: todayList },
+              { key: "soon", label: "7 ngày tới", list: soon },
+            ];
+            if (!groups.some((g) => g.list.length)) return <div className="cal-focus-empty">Không có mốc nào cần xử lý gấp. Lịch đang ổn.</div>;
+            return groups.filter((g) => g.list.length).map((g) => <div className={`cal-focus-group ${g.key}`} key={g.key}>
+              <div className="cal-focus-label">{g.label}<b>{g.list.length}</b></div>
+              {g.list.map((e) => { const inner = <><span className="cal-focus-date">{formatShortDate(e.date).slice(0, 5)}</span><span className="cal-focus-title">{e.title}</span></>; return e.href ? <Link key={`${e.kind}-${e.id}`} className="cal-focus-item" href={e.href}>{inner}</Link> : <div key={`${e.kind}-${e.id}`} className="cal-focus-item">{inner}</div>; })}
+            </div>);
+          })()}
         </aside>
       </div>
     </section>
