@@ -10,3 +10,12 @@ describe("Thư viện văn bản: đủ mọi văn bản đã phát hành", () =
     expect(page).toContain("initialDocuments={mergedDocuments as any}");
   });
 });
+
+describe("Thư viện văn bản mobile: thẻ không đẩy rộng cột lưới (bị cắt mép phải)", () => {
+  it("danh sách dùng cột minmax(0,1fr) để bảng Lịch sử bên trong không làm mọi thẻ tràn ngang", () => {
+    const c = readFileSync("src/components/document-publications-client.tsx", "utf8");
+    const i = readFileSync("src/components/incoming-documents-client.tsx", "utf8");
+    expect(c).toContain(".dp-doc-list{display:grid;grid-template-columns:minmax(0,1fr);");
+    expect(i).toContain(".doc-list{display:grid;grid-template-columns:minmax(0,1fr);");
+  });
+});

@@ -99,7 +99,7 @@ export async function GET(req: NextRequest) {
       return { code:c.code, slug:c.slug, label:c.label, total:domainRows.length, done:domainDone, blocked:domainRows.filter(x => x.status === "BLOCKED").length, completion:domainRows.length ? Math.round(domainDone*100/domainRows.length) : null };
     });
     return { id:d.id, name:d.short_name || d.name, department_type:d.department_type, total:rows.length, done:doneRows, open:openRows.length, overdue:overdueRows, blockers, gates:gateRows.length, gatesPassed:passedGates, completion:rows.length ? Math.round(doneRows*100/rows.length) : null, domains };
-  }).filter(d => d.total > 0).sort((a,b) => b.blockers-a.blockers || b.overdue-a.overdue || (a.completion ?? 101)-(b.completion ?? 101));
+  }).sort((a,b) => b.blockers-a.blockers || b.overdue-a.overdue || (a.completion ?? 101)-(b.completion ?? 101));
 
   const upcoming = items.filter(x => x.status !== "DONE" && x.due_date && x.due_date >= today)
     .sort((a,b) => String(a.due_date).localeCompare(String(b.due_date))).slice(0,6);

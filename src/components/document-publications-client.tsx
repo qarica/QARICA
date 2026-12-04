@@ -1224,8 +1224,8 @@ export function DocumentPublicationsClient({
         .document-publications-overview .doc-file-icon.has-file{color:var(--brand);cursor:pointer}
         .document-publications-overview .dp-title-link{border:0;background:transparent;padding:0;margin:0;font:inherit;text-align:left;color:var(--brand);font-weight:700;cursor:pointer}
         .document-publications-overview .dp-title-link:hover{text-decoration:underline}
-        .document-publications-overview .dp-doc-list{display:grid;gap:8px;padding:8px 0}
-        .document-publications-overview .dp-doc{border:1px solid #e3eaf3;border-radius:12px;background:#fff;padding:12px 14px;transition:background .15s,border-color .15s}
+        .document-publications-overview .dp-doc-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:8px 0}
+        .document-publications-overview .dp-doc{min-width:0;border:1px solid #e3eaf3;border-radius:12px;background:#fff;padding:12px 14px;transition:background .15s,border-color .15s}
         .document-publications-overview .dp-doc:hover{border-color:#c5d5ea}
         .document-publications-overview .dp-doc.open{background:#f7faff;border-color:#bcd0ee;box-shadow:inset 3px 0 0 var(--brand,#1D4ED8)}
         .document-publications-overview .dp-doc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
@@ -1239,7 +1239,7 @@ export function DocumentPublicationsClient({
         @media (max-width:480px){.document-publications-overview .dp-doc-title{font-size:14px}.document-publications-overview .dp-doc{padding:11px 12px}.document-publications-overview .dp-doc-head{gap:8px}}
         .document-publications-overview .dp-doc-toggle{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:28px;width:auto;padding:0 12px;border:1px solid #cfe0f7;border-radius:999px;background:#fff;color:var(--brand,#1D4ED8);font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap}
         .document-publications-overview .dp-doc-toggle:hover{background:var(--brand-soft,#e8f1fb)}
-        .document-publications-overview .dp-doc-detail{margin-top:12px;padding-top:12px;border-top:1px dashed #c9d6e8;display:grid;gap:12px}
+        .document-publications-overview .dp-doc-detail{min-width:0;margin-top:12px;padding-top:12px;border-top:1px dashed #c9d6e8;display:grid;gap:12px}
         .document-publications-overview .dp-doc-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 20px}
         .document-publications-overview .dp-doc-field{min-width:0;font-size:13.5px;line-height:1.45}
         .document-publications-overview .dp-doc-label{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#7b8aa0;margin-bottom:3px}
