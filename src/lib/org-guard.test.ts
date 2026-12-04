@@ -26,7 +26,7 @@ describe("isValidOrganizationId", () => {
   });
 });
 
-describe("Admin settings page — UUID guard applied before any DB query (src/app/(app)/admin/settings/page.tsx)", () => {
+describe("Admin settings page - UUID guard applied before any DB query (src/app/(app)/admin/settings/page.tsx)", () => {
   const source = readFileSync("src/app/(app)/admin/settings/page.tsx", "utf8");
 
   it("checks isValidOrganizationId before building the organizations/holidays query", () => {

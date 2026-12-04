@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
-// Module mới theo yêu cầu tường minh: "Hồ sơ năng lực hành nghề" — GPHN/CCHN,
+// Module mới theo yêu cầu tường minh: "Hồ sơ năng lực hành nghề" - GPHN/CCHN,
 // văn bằng, chứng chỉ, phạm vi hành nghề, quyết định phân công cho từng nhân
 // viên y tế. KHÁC physician_license_registrations (bảng đó chỉ theo dõi HẠN
 // ĐĂNG KÝ trên cổng SYT/BHYT: effective_date/deadline/status, không có field
-// nào trong bảng mới này) — tách bảng riêng theo lựa chọn tường minh của
+// nào trong bảng mới này) - tách bảng riêng theo lựa chọn tường minh của
 // người dùng, không gộp 2 nghiệp vụ khác nhau vào 1 bảng.
 describe("Migration: practitioner_credentials + practitioner_credential_documents", () => {
   const migration = read("supabase/migrations/20261117000000_practitioner_credentials_v1.sql");
@@ -28,7 +28,7 @@ describe("Migration: practitioner_credentials + practitioner_credential_document
     expect(migration).toContain("decision_status text not null default 'CHUA_SOAN' check (decision_status in ('CHUA_SOAN','DA_SOAN','DA_KY','LUU_HO_SO'))");
   });
 
-  it("tách bảng con practitioner_credential_documents cho văn bằng/chứng chỉ/QĐ bổ sung phạm vi — không hard-code số lượng cố định (khác 2 cột lặp Chứng chỉ 1/2 trong file Excel gốc)", () => {
+  it("tách bảng con practitioner_credential_documents cho văn bằng/chứng chỉ/QĐ bổ sung phạm vi - không hard-code số lượng cố định (khác 2 cột lặp Chứng chỉ 1/2 trong file Excel gốc)", () => {
     expect(migration).toContain("create table if not exists public.practitioner_credential_documents");
     expect(migration).toContain("document_type text not null check (document_type in ('DEGREE','SPECIALIST_DEGREE','CERTIFICATE','SCOPE_ADJUSTMENT'))");
     expect(migration).toContain("credential_id uuid not null references public.practitioner_credentials(id) on delete cascade");
@@ -36,7 +36,7 @@ describe("Migration: practitioner_credentials + practitioner_credential_document
   });
 });
 
-describe("API /api/practitioner-credentials — ranh giới view/manage nhất quán", () => {
+describe("API /api/practitioner-credentials - ranh giới view/manage nhất quán", () => {
   it("GET danh sách dùng practitioner_credentials.view, lọc theo organization_id", () => {
     const route = read("src/app/api/practitioner-credentials/route.ts");
     expect(route).toContain('requireApiPermission("practitioner_credentials.view")');
@@ -63,10 +63,10 @@ describe("API /api/practitioner-credentials — ranh giới view/manage nhất q
 // decision_status='DA_KY', thay decision_file_url (text tự do) bằng file lưu
 // Storage thật, và liên kết physician_license_registrations ↔
 // practitioner_credentials (trước đó chỉ gộp chung menu, chưa liên kết dữ liệu).
-describe("Migration 20261118000000 — gate quyết định, dọn trùng lặp phạm vi bổ sung, liên kết 2 bảng hành nghề", () => {
+describe("Migration 20261118000000 - gate quyết định, dọn trùng lặp phạm vi bổ sung, liên kết 2 bảng hành nghề", () => {
   const migration = read("supabase/migrations/20261118000000_practitioner_credentials_gates_v1.sql");
 
-  it("xoá 4 cột phẳng scope_adjustment_* trên practitioner_credentials — chỉ còn đúng 1 nguồn (bảng con documents)", () => {
+  it("xoá 4 cột phẳng scope_adjustment_* trên practitioner_credentials - chỉ còn đúng 1 nguồn (bảng con documents)", () => {
     expect(migration).toContain("alter table public.practitioner_credentials drop column if exists scope_adjustment_text;");
     expect(migration).toContain("alter table public.practitioner_credentials drop column if exists scope_adjustment_decision_no;");
     expect(migration).toContain("alter table public.practitioner_credentials drop column if exists scope_adjustment_decision_at;");
@@ -113,7 +113,7 @@ describe("Gate 'Đã ký' (go-live-style, giống emr_rollout_items): cần file
   });
 });
 
-describe("API /api/practitioner-credentials/[id]/file — upload/xem/xoá file quyết định qua Supabase Storage thật (thay cho ô nhập link text tự do decision_file_url cũ)", () => {
+describe("API /api/practitioner-credentials/[id]/file - upload/xem/xoá file quyết định qua Supabase Storage thật (thay cho ô nhập link text tự do decision_file_url cũ)", () => {
   const route = read("src/app/api/practitioner-credentials/[id]/file/route.ts");
 
   it("dùng chung bucket qlcl-evidence, kiểm tra loại file và dung lượng như EMR/evidence", () => {
@@ -149,7 +149,7 @@ describe("Liên kết physician_license_registrations ↔ practitioner_credentia
   });
 });
 
-describe("API /api/practitioner-credentials/[id]/documents — văn bằng/chứng chỉ/QĐ bổ sung phạm vi", () => {
+describe("API /api/practitioner-credentials/[id]/documents - văn bằng/chứng chỉ/QĐ bổ sung phạm vi", () => {
   it("POST dùng practitioner_credentials.manage, xác nhận hồ sơ thuộc đúng tổ chức, validate document_type", () => {
     const route = read("src/app/api/practitioner-credentials/[id]/documents/route.ts");
     expect(route).toContain('requireApiPermission("practitioner_credentials.manage")');
@@ -178,7 +178,7 @@ describe("Trang /practitioner-credentials và điều hướng", () => {
   });
 });
 
-describe("practitioner-credentials-client.tsx — đúng quy ước UI chung của repo", () => {
+describe("practitioner-credentials-client.tsx - đúng quy ước UI chung của repo", () => {
   const client = read("src/components/practitioner-credentials-client.tsx");
 
   it("bảng danh sách bọc trong .table-wrap", () => {
@@ -190,7 +190,7 @@ describe("practitioner-credentials-client.tsx — đúng quy ước UI chung c�
   });
 
   it("nút Soạn QĐ mở bản nháp có cảnh báo rõ ràng, dùng navigator.clipboard để copy, không gọi AI", () => {
-    expect(client).toContain("BẢN NHÁP — CẦN RÀ SOÁT TRƯỚC KHI TRÌNH KÝ");
+    expect(client).toContain("BẢN NHÁP - CẦN RÀ SOÁT TRƯỚC KHI TRÌNH KÝ");
     expect(client).toContain("buildAssignmentDecisionDraft(decisionFor, decisionFor.practitioner_credential_documents)");
     expect(client).toContain("navigator.clipboard.writeText(draftText)");
   });
@@ -200,7 +200,7 @@ describe("practitioner-credentials-client.tsx — đúng quy ước UI chung c�
     expect(client).toContain("Lưu hồ sơ trước, sau đó mở lại Sửa để bổ sung văn bằng/chứng chỉ");
   });
 
-  // Yêu cầu tường minh: "muốn nó như file excel" — bảng danh sách phải hiện
+  // Yêu cầu tường minh: "muốn nó như file excel" - bảng danh sách phải hiện
   // trực tiếp đầy đủ các trường như sheet INPUT gốc, không ẩn vào modal Sửa.
   it("bảng danh sách hiện trực tiếp đầy đủ các trường như sheet INPUT gốc (giới tính, CCCD, văn bằng, chứng chỉ, kỹ thuật đề xuất, ghi chú...), không chỉ tóm tắt vài cột", () => {
     for (const header of [
@@ -208,7 +208,7 @@ describe("practitioner-credentials-client.tsx — đúng quy ước UI chung c�
       "Văn bằng chuyên môn", "Văn bằng chuyên khoa", "Chứng chỉ", "Kỹ thuật đề xuất",
       "Ngày ĐK HN", "Tình trạng hành nghề", "Ghi chú",
     ]) {
-      expect(client).toContain(`<th>${header}</th>`);
+      expect(client).toContain(`label: "${header}"`);
     }
   });
 });

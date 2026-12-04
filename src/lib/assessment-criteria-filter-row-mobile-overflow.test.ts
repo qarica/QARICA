@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 // Lỗi thực tế trên điện thoại: hàng tìm kiếm/lọc "Bảng tự đánh giá" dùng
-// gridTemplateColumns cố định "minmax(220px,1fr) 190px auto" — rộng hơn mọi
+// gridTemplateColumns cố định "minmax(220px,1fr) 190px auto" - rộng hơn mọi
 // màn hình điện thoại. Vì .panel cha có overflow:hidden, toàn bộ card bên
 // dưới (từng tiêu chí A1, B1...) bị kéo giãn theo bề rộng tối thiểu đó rồi bị
 // cắt cụt bên phải, không cuộn được. Sửa bằng cách cho phép hàng này tự co

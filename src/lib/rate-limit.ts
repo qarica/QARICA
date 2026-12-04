@@ -2,10 +2,10 @@
 //
 // Giới hạn thật: Vercel chạy nhiều serverless instance song song, mỗi
 // instance có bộ nhớ riêng, nên đây KHÔNG phải giới hạn tuyệt đối trên
-// toàn hệ thống — một kẻ tấn công dùng nhiều IP/nhiều request đồng thời
+// toàn hệ thống - một kẻ tấn công dùng nhiều IP/nhiều request đồng thời
 // có thể né được một phần. Đây là lớp bảo vệ đầu tiên, rẻ và không cần
 // thêm dịch vụ nào (Redis/Upstash), chặn được kiểu dò mật khẩu tuần tự
-// đơn giản — vốn là kiểu tấn công phổ biến nhất.
+// đơn giản - vốn là kiểu tấn công phổ biến nhất.
 //
 // Nếu sau này muốn chặn triệt để hơn, nên bật thêm giới hạn tần suất có
 // sẵn của Supabase Auth: Dashboard > Authentication > Rate Limits.

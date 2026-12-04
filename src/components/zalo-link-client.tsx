@@ -5,7 +5,7 @@ import { useState } from "react";
 // Mức 1 của đề xuất "đưa ý tưởng Javis OS vào QARICA": báo qua Zalo OA thay/
 // kèm chuông in-app cho thông báo mức cao. Chỉ hoạt động sau khi đơn vị vận
 // hành QARICA đã tạo Zalo Official Account và cấu hình ZALO_OA_ACCESS_TOKEN
-// — nếu chưa, lưu Zalo User ID ở đây vẫn thành công nhưng sẽ không có tin
+// - nếu chưa, lưu Zalo User ID ở đây vẫn thành công nhưng sẽ không có tin
 // nào được gửi (xem src/lib/zalo-oa.ts).
 export function ZaloLinkClient({ initialZaloUserId }: { initialZaloUserId: string | null }) {
   const [zaloUserId, setZaloUserId] = useState(initialZaloUserId || "");

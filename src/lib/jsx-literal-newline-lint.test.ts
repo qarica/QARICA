@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 // Real bug found by a full-app review: plan-print-actions.tsx and
 // plans/[id]/page.tsx (Gantt section) had the literal two-character escape
 // sequence "\n" (backslash + n, not an actual newline) typed directly between
-// JSX elements — it rendered as visible "\n" text in the browser instead of
+// JSX elements - it rendered as visible "\n" text in the browser instead of
 // being collapsed as whitespace. Scan every .tsx file once so this exact
 // class of bug (likely from a prior compress/concat step gone wrong) can't
 // silently reappear anywhere else.

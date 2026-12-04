@@ -1,5 +1,6 @@
 "use client";
 
+import { nextMorning, readSnooze, writeSnooze, isSnoozed, type SnoozeMap } from "@/lib/notification-snooze";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -7,6 +8,7 @@ import { Icon } from "@/components/icon";
 import { formatDateTime } from "@/lib/format";
 import { routeForRecord } from "@/lib/record-route";
 import { syncNotifications } from "@/lib/notification-client";
+import { buildDailyDigest } from "@/lib/notification-digest";
 
 type N = {
   id: string;
@@ -36,6 +38,13 @@ export function NotificationBell() {
   const [ringing, setRinging] = useState(false);
   const [filter, setFilter] = useState<"all" | "unread" | "urgent">("all");
   const [actionError, setActionError] = useState("");
+  const [snooze, setSnooze] = useState<SnoozeMap>({});
+  useEffect(() => { setSnooze(readSnooze(Date.now())); }, []);
+  function snoozeOne(id: string) {
+    const next = { ...snooze, [id]: nextMorning(Date.now()) };
+    setSnooze(next);
+    writeSnooze(next);
+  }
   const rootRef = useRef<HTMLDivElement>(null);
   const initializedRef = useRef(false);
   const latestCreatedAtRef = useRef<string | null>(null);
@@ -78,7 +87,7 @@ export function NotificationBell() {
         .select("id", { count: "exact", head: true })
         .eq("is_read", false),
     ]);
-    // Trước đây bỏ qua error của cả 2 truy vấn — nếu RLS/kết nối lỗi, chuông
+    // Trước đây bỏ qua error của cả 2 truy vấn - nếu RLS/kết nối lỗi, chuông
     // chỉ âm thầm hiện trống/0 không có dấu hiệu gì, giống đúng báo cáo
     // "chuông không hoạt động" (không có badge, danh sách trống, bấm không
     // thấy phản hồi gì đáng chú ý) mà không biết lỗi thật ở đâu.
@@ -104,27 +113,29 @@ export function NotificationBell() {
 
     setRows(notifications);
     setUnreadTotal(unreadCount ?? notifications.filter((item) => !item.is_read).length);
+  }, [supabase, triggerRing]);
 
-    const ids = notifications.map((x) => x.target_record_id).filter(Boolean) as string[];
-    if (ids.length) {
+  // Chỉ tra đường dẫn đích của thông báo khi mở chuông (trước đây chạy thêm 2 truy vấn nối đuôi ở mỗi lần làm mới).
+  useEffect(() => {
+    if (!open) return;
+    const ids = rows.map((x) => x.target_record_id).filter(Boolean) as string[];
+    if (!ids.length) return;
+    let cancelled = false;
+    void (async () => {
       const { data: records } = await supabase.from("records").select("id,record_type").in("id", ids);
       const rm: Record<string, string> = {};
-      (records as RecordInfo[] | null)?.forEach((r) => {
-        rm[r.id] = r.record_type;
-      });
+      (records as RecordInfo[] | null)?.forEach((r) => { rm[r.id] = r.record_type; });
+      if (cancelled) return;
       setRecordMap(rm);
-
       const types = Array.from(new Set(Object.values(rm)));
-      if (types.length) {
-        const { data: rt } = await supabase.from("record_types").select("code,route_template").in("code", types);
-        const tm: Record<string, string | null> = {};
-        (rt as RecordTypeInfo[] | null)?.forEach((r) => {
-          tm[r.code] = r.route_template;
-        });
-        setRouteMap(tm);
-      }
-    }
-  }, [supabase, triggerRing]);
+      if (!types.length) return;
+      const { data: rt } = await supabase.from("record_types").select("code,route_template").in("code", types);
+      const tm: Record<string, string | null> = {};
+      (rt as RecordTypeInfo[] | null)?.forEach((r) => { tm[r.code] = r.route_template; });
+      if (!cancelled) setRouteMap(tm);
+    })();
+    return () => { cancelled = true; };
+  }, [open, rows, supabase]);
 
   useEffect(() => {
     // Keep notifications responsive while the user is active, but do not
@@ -157,10 +168,11 @@ export function NotificationBell() {
     return () => document.removeEventListener("mousedown", outside);
   }, []);
 
+  const digest = useMemo(() => buildDailyDigest(rows), [rows]);
   const unread = unreadTotal;
   const visibleUnread = rows.filter((r) => !r.is_read).length;
   const urgent = rows.filter((r) => !r.is_read && ["HIGH", "URGENT", "CRITICAL"].includes(String(r.priority).toUpperCase())).length;
-  const visibleRows = rows.filter((r) => filter === "all" || (filter === "unread" && !r.is_read) || (filter === "urgent" && !r.is_read && ["HIGH", "URGENT", "CRITICAL"].includes(String(r.priority).toUpperCase())));
+  const visibleRows = rows.filter((r) => !isSnoozed(snooze, r.id, Date.now())).filter((r) => filter === "all" || (filter === "unread" && !r.is_read) || (filter === "urgent" && !r.is_read && ["HIGH", "URGENT", "CRITICAL"].includes(String(r.priority).toUpperCase())));
 
   async function openNotification(n: N) {
     if (!n.is_read) {
@@ -203,6 +215,10 @@ export function NotificationBell() {
         .notification-filters button:hover{background:var(--brand-soft,#EEF2FF);color:var(--brand-dark,#172554)}
         .notification-filters button.active{background:var(--brand-soft,#EEF2FF);border-color:#C7D2FE;color:var(--brand-dark,#172554);font-weight:800}
         .notification-filters b{font-size:9px;margin-left:3px}
+        .notification-digest{display:grid;gap:6px;padding:10px 14px;border-bottom:1px solid #edf2f2;background:#f8fafc;font-size:12px;color:#475569}
+        .notification-digest-groups{display:flex;flex-wrap:wrap;gap:6px}
+        .notification-digest-chip{border:1px solid #e2e8f0;background:#fff;border-radius:999px;padding:2px 9px;font-size:11px}
+        .notification-digest-chip.urgent{border-color:#fecaca;background:#fef2f2;color:#991b1b}
       `}</style>
       <button
         className={`icon-button header-icon notification-trigger ${unread > 0 ? "has-unread" : ""} ${ringing ? "is-ringing" : ""}`}
@@ -224,6 +240,14 @@ export function NotificationBell() {
             <button className="link-button" onClick={markAll}>Đánh dấu tất cả đã đọc</button>
           </div>
           {actionError ? <div className="alert error" style={{ margin: "10px 14px 0" }}>{actionError}</div> : null}
+          {digest.total > 0 ? (
+            <div className="notification-digest" aria-label="Tóm tắt hôm nay">
+              <span className="notification-digest-title">Hôm nay: {digest.total} chưa đọc{digest.urgent ? `, ${digest.urgent} ưu tiên` : ""}</span>
+              <span className="notification-digest-groups">
+                {digest.groups.map((g) => <span key={g.key} className={`notification-digest-chip ${g.urgent ? "urgent" : ""}`}>{g.label} <b>{g.total}</b></span>)}
+              </span>
+            </div>
+          ) : null}
           <div className="notification-filters" role="tablist" aria-label="Lọc thông báo">
             <button className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")}>Tất cả <b>{rows.length}</b></button>
             <button className={filter === "unread" ? "active" : ""} onClick={() => setFilter("unread")}>Chưa đọc <b>{unread > rows.length ? `${visibleUnread}/${unread}` : unread}</b></button>
@@ -234,7 +258,8 @@ export function NotificationBell() {
               <div className="empty-state compact">Chưa có thông báo.</div>
             ) : (
               visibleRows.map((n) => (
-                <button key={n.id} className={`notification-item ${n.is_read ? "read" : "unread"}`} onClick={() => openNotification(n)}>
+<div key={n.id} className="notification-row">
+                <button className={`notification-item ${n.is_read ? "read" : "unread"}`} onClick={() => openNotification(n)}>
                   <span className={`priority-dot ${n.priority.toLowerCase()}`} />
                   <span className="notification-copy">
                     <strong>{n.title}</strong>
@@ -242,6 +267,8 @@ export function NotificationBell() {
                     <small>{formatDateTime(n.created_at)}</small>
                   </span>
                 </button>
+                <button type="button" className="notification-snooze" title="Ẩn đến 8h sáng mai (chỉ trên máy này)" onClick={() => snoozeOne(n.id)}>Hoãn</button>
+                </div>
               ))
             )}
           </div>

@@ -13,7 +13,7 @@ async function checkManageOrReview(supabase: Awaited<ReturnType<typeof createCli
   return Boolean(manage || review);
 }
 
-// Báo cáo audit bảo mật: IDOR — trước đây chỉ xác nhận recordId (param :id)
+// Báo cáo audit bảo mật: IDOR - trước đây chỉ xác nhận recordId (param :id)
 // thuộc quyền xem của người gọi, nhưng câu PATCH/DELETE thật sự lại chỉ lọc
 // theo delegateId (PK toàn cục của external_assessment_delegates), không hề
 // ràng buộc delegateId phải thuộc ĐÚNG recordId đang thao tác. Người có
@@ -21,7 +21,7 @@ async function checkManageOrReview(supabase: Awaited<ReturnType<typeof createCli
 // quyền xem (của tổ chức A) kèm delegateId của tổ chức B, vẫn sửa/xoá được
 // thành viên đoàn đánh giá ngoài của tổ chức B. Sửa: resolveEventId() trả
 // về external_assessment_events.id ĐÚNG của recordId đã xác nhận quyền xem,
-// rồi PATCH/DELETE bắt buộc .eq("external_assessment_event_id", eventId) —
+// rồi PATCH/DELETE bắt buộc .eq("external_assessment_event_id", eventId) -
 // cùng khuôn mẫu mọi route 2-tham-số lồng nhau khác trong app đang dùng
 // (vd incoming-documents/[id]/tasks/[taskId]).
 async function resolveEventId(supabase: Awaited<ReturnType<typeof createClient>>, recordId: string) {

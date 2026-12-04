@@ -34,9 +34,9 @@ export function GlobalRecordLifecycleActions(){
   if(!eligible||!info?.record)return null;
   const record=info.record; const isTerminal=TERMINAL.has(record.lifecycle_status);
   const canCancel=!!info.canManage&&!isTerminal&&record.lifecycle_status!=="CLOSED";
-  // Trước đây component này ẩn hẳn khi hồ sơ đã hủy (isTerminal true) — không
+  // Trước đây component này ẩn hẳn khi hồ sơ đã hủy (isTerminal true) - không
   // còn cách nào khôi phục ngoài tạo lại từ đầu. canRestore chỉ áp dụng đúng
-  // trạng thái CANCELLED (không phải ARCHIVED/RETIRED/INACTIVE — những trạng
+  // trạng thái CANCELLED (không phải ARCHIVED/RETIRED/INACTIVE - những trạng
   // thái đó chưa có chính sách khôi phục).
   const canRestore=!!info.canManage&&record.lifecycle_status==="CANCELLED";
   if(!canCancel&&!canRestore)return null;
@@ -69,7 +69,7 @@ export function GlobalRecordLifecycleActions(){
     <section className="record-danger-zone" aria-label="Quản trị hồ sơ">
       <div className="record-danger-zone-copy">
         <strong>{isIncident?"Quản trị báo cáo sự cố":"Quản trị hồ sơ"}</strong>
-        <span>{canRestore?"Hồ sơ này đã bị hủy — khôi phục sẽ đưa hồ sơ trở lại danh sách vận hành bình thường (Dashboard, Việc của tôi...).":"Chỉ hủy khi hồ sơ/tác vụ được tạo nhầm hoặc không còn áp dụng. Dữ liệu và lịch sử vẫn được giữ để truy vết."}</span>
+        <span>{canRestore?"Hồ sơ này đã bị hủy - khôi phục sẽ đưa hồ sơ trở lại danh sách vận hành bình thường (Dashboard, Việc của tôi...).":"Chỉ hủy khi hồ sơ/tác vụ được tạo nhầm hoặc không còn áp dụng. Dữ liệu và lịch sử vẫn được giữ để truy vết."}</span>
       </div>
       {canRestore ? (
         <button type="button" className="button record-restore-button" onClick={()=>{setError("");setReason("");setPendingAction("RESTORE");setOpen(true);}}>Khôi phục hồ sơ</button>
@@ -86,7 +86,7 @@ export function GlobalRecordLifecycleActions(){
         </div>
         <div className="modal-body lifecycle-modal-body">
           {pendingAction==="RESTORE"?(
-            <div className="alert error"><strong>Lưu ý:</strong> trạng thái vận hành nội bộ của hồ sơ (vd đang thực hiện/chờ xác minh) không được lưu lại từ trước khi hủy — sau khi khôi phục, có thể cần vào hồ sơ để cập nhật lại đúng trạng thái hiện tại.</div>
+            <div className="alert error"><strong>Lưu ý:</strong> trạng thái vận hành nội bộ của hồ sơ (vd đang thực hiện/chờ xác minh) không được lưu lại từ trước khi hủy - sau khi khôi phục, có thể cần vào hồ sơ để cập nhật lại đúng trạng thái hiện tại.</div>
           ):(
             <div className="alert error"><strong>Không xóa dữ liệu.</strong> Hồ sơ sẽ được ẩn khỏi các danh sách vận hành. Lịch sử và minh chứng vẫn được giữ để tra cứu.</div>
           )}

@@ -20,7 +20,8 @@ export async function POST(request: Request) {
   const auth = await requireApiPermission("monitoring.perform");
   if (!auth.ok) return auth.response;
 
-  const formData = await request.formData();
+  const formData = await request.formData().catch(() => null);
+  if (!formData) return NextResponse.json({ error: "Yêu cầu phải gửi dạng form (multipart)." }, { status: 400 });
   const rawPayload = formData.get("payload");
   if (typeof rawPayload !== "string") return NextResponse.json({ error: "Thiếu dữ liệu bảng kiểm." }, { status: 400 });
   let body: any;

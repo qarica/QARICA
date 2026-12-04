@@ -64,7 +64,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
 
   // Không cho tự nâng quyền cho chính mình: so với vai trò/quyền hiện có, nếu
   // người gọi đang sửa đúng hồ sơ của mình thì role_ids/effective_permission_ids
-  // gửi lên phải giữ nguyên — mọi thay đổi khác (tên, SĐT, khoa/phòng...) vẫn
+  // gửi lên phải giữ nguyên - mọi thay đổi khác (tên, SĐT, khoa/phòng...) vẫn
   // được phép. Cùng nguyên tắc với chặn tự xác minh EMR / tự phê duyệt CAPA.
   if (id === permissionCheck.user.id) {
     const [{ data: currentRoleRows }, { data: currentOverrideRows }] = await Promise.all([
@@ -103,7 +103,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
 
   if (!txError) {
     // Trạng thái hoạt động (khóa/mở khóa) không nằm trong RPC giao dịch phân
-    // quyền — cập nhật riêng, đơn giản, không ảnh hưởng vai trò/quyền đã lưu.
+    // quyền - cập nhật riêng, đơn giản, không ảnh hưởng vai trò/quyền đã lưu.
     if (typeof body.is_active === "boolean") {
       const { error: activeError } = await admin.from("profiles").update({ is_active: body.is_active }).eq("user_id", id);
       if (activeError) return NextResponse.json({ error: "Đã lưu phân quyền nhưng không cập nhật được trạng thái hoạt động: " + activeError.message }, { status: 500 });

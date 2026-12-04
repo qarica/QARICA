@@ -4,12 +4,12 @@ import { describe, expect, it } from "vitest";
 const read = (p: string) => readFileSync(p, "utf8");
 
 // Thêm trường "Phân loại TTBYT" (A/B/C/D) theo Điều 4 Nghị định 98/2021/NĐ-CP
-// (Chương II — PHÂN LOẠI TRANG THIẾT BỊ Y TẾ: A rủi ro thấp, B trung bình
+// (Chương II - PHÂN LOẠI TRANG THIẾT BỊ Y TẾ: A rủi ro thấp, B trung bình
 // thấp, C trung bình cao, D rủi ro cao). Đã đối chiếu Nghị định 07/2023/NĐ-CP
-// và Nghị định 04/2025/NĐ-CP — cả hai không sửa Điều 4/5, cấu trúc A/B/C/D
+// và Nghị định 04/2025/NĐ-CP - cả hai không sửa Điều 4/5, cấu trúc A/B/C/D
 // giữ nguyên. Thông tư 57/2025/TT-BYT là một hệ thống phân loại KHÁC (Nhóm
-// 1-6, phục vụ đấu thầu) — không trộn vào cột này. Trường chỉ lưu kết quả do
-// người có chuyên môn QLCL tự xác định — hệ thống không tự gán phân loại.
+// 1-6, phục vụ đấu thầu) - không trộn vào cột này. Trường chỉ lưu kết quả do
+// người có chuyên môn QLCL tự xác định - hệ thống không tự gán phân loại.
 describe("Migration: medical_equipment.risk_classification (A/B/C/D)", () => {
   it("thêm cột risk_classification (nullable) + check constraint 4 giá trị hoặc null", () => {
     const migration = read("supabase/migrations/20261116000000_medical_equipment_risk_classification_v1.sql");
@@ -18,7 +18,7 @@ describe("Migration: medical_equipment.risk_classification (A/B/C/D)", () => {
   });
 });
 
-describe("API /api/medical-equipment — risk_classification", () => {
+describe("API /api/medical-equipment - risk_classification", () => {
   it("POST: validate A/B/C/D, lưu vào insert, có trong SELECT", () => {
     const route = read("src/app/api/medical-equipment/route.ts");
     expect(route).toContain('const RISK_CLASSIFICATIONS = new Set(["A", "B", "C", "D"]);');
@@ -66,12 +66,12 @@ describe("Dashboard tổng quan: donut Phân loại TTBYT (A/B/C/D + chưa xác 
 describe("UI: dropdown Phân loại TTBYT trong form, badge trong bảng, hiển thị ở trang chi tiết", () => {
   it("medical-equipment-client.tsx: 4 nhãn A/B/C/D đúng mô tả rủi ro, dropdown trong form, badge trong bảng", () => {
     const client = read("src/components/medical-equipment-client.tsx");
-    expect(client).toContain('A: "Loại A — rủi ro thấp"');
-    expect(client).toContain('B: "Loại B — rủi ro trung bình thấp"');
-    expect(client).toContain('C: "Loại C — rủi ro trung bình cao"');
-    expect(client).toContain('D: "Loại D — rủi ro cao"');
+    expect(client).toContain('A: "Loại A - rủi ro thấp"');
+    expect(client).toContain('B: "Loại B - rủi ro trung bình thấp"');
+    expect(client).toContain('C: "Loại C - rủi ro trung bình cao"');
+    expect(client).toContain('D: "Loại D - rủi ro cao"');
     expect(client).toContain("Phân loại TTBYT");
-    expect(client).toContain('<th>Phân loại</th>');
+    expect(client).toContain('label: "Phân loại"');
   });
 
   it("medical-equipment-detail-client.tsx: hiện nhãn đầy đủ phân loại trong detail-grid", () => {

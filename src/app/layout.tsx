@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Roboto } from "next/font/google";
 import "./globals.css";
 import "./transitions.css";
 import "./qlvb-font.css";
@@ -32,11 +32,12 @@ const criticalCss=`
   @media print{@page{size:A4;margin:20mm 20mm 20mm 30mm!important}}
 `;
 // Trước đây --font-app khai báo "Inter" nhưng không có bất kỳ cơ chế nạp font nào
-// (không next/font, không @font-face, không link Google Fonts) — mọi trang thực chất
+// (không next/font, không @font-face, không link Google Fonts) - mọi trang thực chất
 // đang render bằng font fallback của hệ điều hành, không phải Inter thật. Đây là
 // nguyên nhân gốc của lỗi dấu tiếng Việt bị lệch ở các heading in đậm (ảnh 63): trình
 // duyệt chọn fallback khác nhau theo từng font-weight khi "Inter" không tồn tại.
-const inter = Inter({ subsets: ["latin", "vietnamese"], variable: "--font-app", display: "swap" });
+// Font Roboto như trang UMC Events (có bộ ký tự tiếng Việt, nạp bằng next/font nên không bị lệch dấu).
+const inter = Roboto({ subsets: ["latin", "vietnamese"], weight: ["400", "500", "700"], variable: "--font-app", display: "swap" });
 
 export const metadata:Metadata={title:"QARICA",description:"Nền tảng Quản trị Chất lượng & Cải tiến",icons:{icon:"/icon.svg",apple:"/apple-icon.svg"}};
 export const viewport:Viewport={width:"device-width",initialScale:1,viewportFit:"cover",themeColor:"#f5f8fc"};

@@ -279,7 +279,7 @@ export async function TqmSmartCommandCenter({ year, departmentId = null }: { yea
       detail:
         evaluableIndicators.length > 0
           ? `${indicatorsOnTarget}/${evaluableIndicators.length} kỳ chỉ số đạt mục tiêu`
-          : "Chưa có kỳ chỉ số VERIFIED/LOCKED đủ điều kiện",
+          : "Chưa có kỳ chỉ số đã xác minh/đã khoá đủ điều kiện",
     },
     {
       key: "participation",
@@ -482,7 +482,7 @@ export async function TqmSmartCommandCenter({ year, departmentId = null }: { yea
             style={{ ["--score" as string]: tqmIndex ?? 0 }}
             aria-label="Chỉ số vận hành TQM"
           >
-            <strong>{tqmIndex === null ? "—" : `${tqmIndex}`}</strong>
+            <strong>{tqmIndex === null ? "-" : `${tqmIndex}`}</strong>
           </div>
           <div>
             <h3>Chỉ số vận hành TQM</h3>
@@ -512,7 +512,7 @@ export async function TqmSmartCommandCenter({ year, departmentId = null }: { yea
             <span className={`tqm-pillar-icon ${PILLAR_TONE[pillar.key]}`}><Icon name={PILLAR_ICON[pillar.key]} size={17} /></span>
             <div className="tqm-pillar-top">
               <h4>{pillar.label}</h4>
-              <strong>{pillar.score === null ? "—" : `${pillar.score}%`}</strong>
+              <strong>{pillar.score === null ? "-" : `${pillar.score}%`}</strong>
             </div>
             <div className="tqm-mini-track">
               <span style={{ width: `${pillar.score ?? 0}%` }} />

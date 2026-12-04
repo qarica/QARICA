@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { DataTable, type DataTableColumn } from "@/components/data-table";
 import { VnDateInput } from "@/components/vn-date-input";
 type Department = { id: string; name: string };
 type Credential = { id: string; full_name: string };
@@ -28,7 +29,7 @@ function today() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
 }
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat("vi-VN", { dateStyle: "short" }).format(new Date(`${value}T00:00:00`));
+  return new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(`${value}T00:00:00`));
 }
 function daysUntil(deadline: string, now: string) {
   return Math.round((Date.parse(`${deadline}T00:00:00+07:00`) - Date.parse(`${now}T00:00:00+07:00`)) / 86400000);
@@ -64,8 +65,8 @@ export function PhysicianLicenseClient({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState<{ department_id: string; physician_name: string; physician_code: string; role_type: "GDTT_TK" | "BS"; case_type: "NEW_HIRE" | "INTERNAL_TRANSFER"; effective_date: string; notes: string; credential_id: string } | null>(null);
 
-  const departmentName = (id: string) => departments.find((d) => d.id === id)?.name || "—";
-  const credentialName = (id: string | null) => (id ? credentials.find((c) => c.id === id)?.full_name : null) || "—";
+  const departmentName = (id: string) => departments.find((d) => d.id === id)?.name || "-";
+  const credentialName = (id: string | null) => (id ? credentials.find((c) => c.id === id)?.full_name : null) || "-";
 
   function startEdit(reg: Registration) {
     setError("");
@@ -190,6 +191,89 @@ export function PhysicianLicenseClient({
   const visible = (onlyPending ? registrations.filter((r) => r.status === "PENDING") : registrations).filter(byAttention).filter((r) => !search.trim() || [r.physician_name, r.physician_code, departmentName(r.department_id)].some((v) => String(v ?? "").toLocaleLowerCase("vi").includes(search.trim().toLocaleLowerCase("vi"))));
   const now = today();
 
+  // Cột của bảng "Danh sách theo dõi". Dòng đang sửa (editingId) hiển thị ô nhập thay cho giá trị.
+  const isEditing = (r: Registration) => editingId === r.id && !!editDraft;
+  const physicianColumns: DataTableColumn<Registration>[] = [
+    {
+      key: "physician", label: "Bác sĩ", kind: "title",
+      render: (r) => isEditing(r) && editDraft ? (
+        <>
+          <input className="input" value={editDraft.physician_name} onChange={(e) => setEditDraft({ ...editDraft, physician_name: e.target.value })} placeholder="Tên bác sĩ" style={{ marginBottom: 6 }} />
+          <input className="input" value={editDraft.physician_code} onChange={(e) => setEditDraft({ ...editDraft, physician_code: e.target.value })} placeholder="Mã nhân viên" />
+        </>
+      ) : (<>{r.physician_name}{r.physician_code ? ` (${r.physician_code})` : ""}</>),
+    },
+    {
+      key: "credential", label: "Hồ sơ năng lực hành nghề",
+      render: (r) => isEditing(r) && editDraft ? (
+        <select className="input" value={editDraft.credential_id} onChange={(e) => setEditDraft({ ...editDraft, credential_id: e.target.value })}>
+          <option value="">- Chưa liên kết -</option>
+          {credentials.map((c) => <option key={c.id} value={c.id}>{c.full_name}</option>)}
+        </select>
+      ) : (r.credential_id ? credentialName(r.credential_id) : "-"),
+    },
+    {
+      key: "department", label: "Khoa/Phòng",
+      render: (r) => isEditing(r) && editDraft ? (
+        <select className="input" value={editDraft.department_id} onChange={(e) => setEditDraft({ ...editDraft, department_id: e.target.value })}>
+          {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+        </select>
+      ) : departmentName(r.department_id),
+    },
+    {
+      key: "role", label: "Vai trò",
+      render: (r) => isEditing(r) && editDraft ? (
+        <select className="input" value={editDraft.role_type} onChange={(e) => setEditDraft({ ...editDraft, role_type: e.target.value as any })}>
+          <option value="BS">Bác sĩ</option>
+          <option value="GDTT_TK">GĐTT / Trưởng khoa</option>
+        </select>
+      ) : ROLE_LABEL[r.role_type],
+    },
+    {
+      key: "case", label: "Trường hợp",
+      render: (r) => isEditing(r) && editDraft ? (
+        <select className="input" value={editDraft.case_type} onChange={(e) => setEditDraft({ ...editDraft, case_type: e.target.value as any })}>
+          <option value="NEW_HIRE">Nhân sự mới</option>
+          <option value="INTERNAL_TRANSFER">Luân chuyển nội bộ</option>
+        </select>
+      ) : CASE_LABEL[r.case_type],
+    },
+    {
+      key: "deadline", label: "Hạn đăng ký",
+      render: (r) => isEditing(r) && editDraft
+        ? <VnDateInput className="input" value={editDraft.effective_date} onChange={(e) => setEditDraft({ ...editDraft, effective_date: e.target.value })} />
+        : formatDate(r.deadline),
+    },
+    {
+      key: "status", label: "Trạng thái",
+      render: (r) => {
+        if (isEditing(r)) return "-";
+        const overdue = r.status === "PENDING" && r.deadline < now;
+        const dueSoon = r.status === "PENDING" && !overdue && daysUntil(r.deadline, now) <= DUE_SOON_WINDOW_DAYS;
+        return (
+          <span className={`status-badge ${r.status === "REGISTERED" ? "success" : overdue ? "danger" : dueSoon ? "warning" : "info"}`}>
+            {r.status === "REGISTERED" ? "Đã đăng ký" : overdue ? "Quá hạn" : dueSoon ? "Sắp hết hạn" : "Chưa đăng ký"}
+          </span>
+        );
+      },
+    },
+    ...(canManage ? [{
+      key: "actions", label: "Thao tác",
+      render: (r: Registration) => isEditing(r) ? (
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          <button className="button primary small" disabled={busy} onClick={() => void saveEdit(r)}>Lưu</button>
+          <button className="button tertiary small" disabled={busy} onClick={() => { setEditingId(null); setEditDraft(null); }}>Huỷ</button>
+        </div>
+      ) : r.status === "PENDING" ? (
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          <button className="button primary small" onClick={() => void markRegistered(r)}>Đánh dấu đã đăng ký</button>
+          <button className="button tertiary small" onClick={() => startEdit(r)}>Sửa</button>
+          <button className="button tertiary small" onClick={() => void removeRegistration(r)}>Xoá</button>
+        </div>
+      ) : "-",
+    }] : []),
+  ];
+
   return (
     <div className="physician-license-overview mobile-module-redesign">
       <div className="pl-overview-kpis"><div><small>Tổng hồ sơ</small><strong>{registrations.length}</strong></div><div><small>Chưa đăng ký</small><strong>{registrations.filter((r) => r.status === "PENDING").length}</strong></div><div><small>Quá hạn</small><strong>{registrations.filter((r) => r.status === "PENDING" && r.deadline < today()).length}</strong></div></div>
@@ -206,7 +290,7 @@ export function PhysicianLicenseClient({
             <input className="input" placeholder="Tên bác sĩ..." value={physicianName} onChange={(e) => setPhysicianName(e.target.value)} />
             <div className="pl-form-row">
               <select className="input" value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} disabled={!departments.length}>
-                {departments.length ? null : <option value="">— Chưa có khoa/phòng nào —</option>}
+                {departments.length ? null : <option value="">- Chưa có khoa/phòng nào -</option>}
                 {departments.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.name}
@@ -228,7 +312,7 @@ export function PhysicianLicenseClient({
             </div>
             {credentials.length ? (
               <select className="input" value={credentialId} onChange={(e) => setCredentialId(e.target.value)} aria-label="Hồ sơ năng lực hành nghề liên kết">
-                <option value="">— Chưa liên kết hồ sơ năng lực hành nghề —</option>
+                <option value="">- Chưa liên kết hồ sơ năng lực hành nghề -</option>
                 {credentials.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.full_name}
@@ -252,109 +336,12 @@ export function PhysicianLicenseClient({
           </label>
         </div>
         <input className="input pl-search" aria-label="Tìm bác sĩ" placeholder="Tìm bác sĩ, mã nhân viên, khoa/phòng..." value={search} onChange={(e) => setSearch(e.target.value)} />
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Bác sĩ</th>
-                <th>Hồ sơ năng lực hành nghề</th>
-                <th>Khoa/Phòng</th>
-                <th>Vai trò</th>
-                <th>Trường hợp</th>
-                <th>Hạn đăng ký</th>
-                <th>Trạng thái</th>
-                {canManage ? <th>Thao tác</th> : null}
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map((r) => {
-                const overdue = r.status === "PENDING" && r.deadline < now;
-                const dueSoon = r.status === "PENDING" && !overdue && daysUntil(r.deadline, now) <= DUE_SOON_WINDOW_DAYS;
-                if (editingId === r.id && editDraft) {
-                  return (
-                    <tr key={r.id}>
-                      <td data-label="Bác sĩ">
-                        <input className="input" value={editDraft.physician_name} onChange={(e) => setEditDraft({ ...editDraft, physician_name: e.target.value })} placeholder="Tên bác sĩ" style={{ marginBottom: 4 }} />
-                        <input className="input" value={editDraft.physician_code} onChange={(e) => setEditDraft({ ...editDraft, physician_code: e.target.value })} placeholder="Mã nhân viên" />
-                      </td>
-                      <td data-label="Hồ sơ năng lực hành nghề">
-                        <select className="input" value={editDraft.credential_id} onChange={(e) => setEditDraft({ ...editDraft, credential_id: e.target.value })}>
-                          <option value="">— Chưa liên kết —</option>
-                          {credentials.map((c) => <option key={c.id} value={c.id}>{c.full_name}</option>)}
-                        </select>
-                      </td>
-                      <td data-label="Khoa/Phòng">
-                        <select className="input" value={editDraft.department_id} onChange={(e) => setEditDraft({ ...editDraft, department_id: e.target.value })}>
-                          {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-                        </select>
-                      </td>
-                      <td data-label="Vai trò">
-                        <select className="input" value={editDraft.role_type} onChange={(e) => setEditDraft({ ...editDraft, role_type: e.target.value as any })}>
-                          <option value="BS">Bác sĩ</option>
-                          <option value="GDTT_TK">GĐTT / Trưởng khoa</option>
-                        </select>
-                      </td>
-                      <td data-label="Trường hợp">
-                        <select className="input" value={editDraft.case_type} onChange={(e) => setEditDraft({ ...editDraft, case_type: e.target.value as any })}>
-                          <option value="NEW_HIRE">Nhân sự mới</option>
-                          <option value="INTERNAL_TRANSFER">Luân chuyển nội bộ</option>
-                        </select>
-                      </td>
-                      <td data-label="Hạn đăng ký">
-                        <VnDateInput className="input" value={editDraft.effective_date} onChange={(e) => setEditDraft({ ...editDraft, effective_date: e.target.value })} />
-                      </td>
-                      <td data-label="Trạng thái">—</td>
-                      <td data-label="Thao tác" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                        <button className="button primary small" disabled={busy} onClick={() => void saveEdit(r)}>Lưu</button>
-                        <button className="button tertiary small" disabled={busy} onClick={() => { setEditingId(null); setEditDraft(null); }}>Huỷ</button>
-                      </td>
-                    </tr>
-                  );
-                }
-                return (
-                  <tr key={r.id}>
-                    <td data-label="Bác sĩ">
-                      {r.physician_name}
-                      {r.physician_code ? ` (${r.physician_code})` : ""}
-                    </td>
-                    <td data-label="Hồ sơ năng lực hành nghề">{r.credential_id ? credentialName(r.credential_id) : "—"}</td>
-                    <td data-label="Khoa/Phòng">{departmentName(r.department_id)}</td>
-                    <td data-label="Vai trò">{ROLE_LABEL[r.role_type]}</td>
-                    <td data-label="Trường hợp">{CASE_LABEL[r.case_type]}</td>
-                    <td data-label="Hạn đăng ký">{formatDate(r.deadline)}</td>
-                    <td data-label="Trạng thái">
-                      <span className={`status-badge ${r.status === "REGISTERED" ? "success" : overdue ? "danger" : dueSoon ? "warning" : "info"}`}>
-                        {r.status === "REGISTERED" ? "Đã đăng ký" : overdue ? "Quá hạn" : dueSoon ? "Sắp hết hạn" : "Chưa đăng ký"}
-                      </span>
-                    </td>
-                    {canManage ? (
-                      <td data-label="Thao tác" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                        {r.status === "PENDING" ? (
-                          <>
-                            <button className="button primary small" onClick={() => void markRegistered(r)}>
-                              Đánh dấu đã đăng ký
-                            </button>
-                            <button className="button tertiary small" onClick={() => startEdit(r)}>Sửa</button>
-                            <button className="button tertiary small" onClick={() => void removeRegistration(r)}>Xoá</button>
-                          </>
-                        ) : (
-                          "—"
-                        )}
-                      </td>
-                    ) : null}
-                  </tr>
-                );
-              })}
-              {!visible.length ? (
-                <tr>
-                  <td colSpan={canManage ? 8 : 7} className="empty-state compact">
-                    Không có bản ghi nào.
-                  </td>
-                </tr>
-              ) : null}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          rows={visible}
+          rowKey={(r) => r.id}
+          emptyText="Không có bản ghi nào."
+          columns={physicianColumns}
+        />
       </section>
       <style jsx>{`
         .physician-license-overview {

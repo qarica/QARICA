@@ -9,7 +9,7 @@ import { callApi, num, type Item, type Lot } from "./lab-supplies-types";
 const REASONS = ["SHRINKAGE", "CORRECTION"] as const;
 
 /**
- * ĐIỀU CHỈNH TỒN — sửa số tồn của MỘT lô ngoài đợt kiểm kê (hao hụt, đổ vỡ nhỏ, nhập/xuất sai số).
+ * ĐIỀU CHỈNH TỒN - sửa số tồn của MỘT lô ngoài đợt kiểm kê (hao hụt, đổ vỡ nhỏ, nhập/xuất sai số).
  * Sổ kho không sửa/xóa được, nên mọi sửa sai đều là một dòng điều chỉnh mới (+ tăng / − giảm) có lý do và ghi chú.
  */
 export function LabAdjust({ lots, itemById, today, onDone, onError }: { lots: Lot[]; itemById: Map<string, Item>; today: string; onDone: (text: string) => void; onError: (text: string) => void }) {
@@ -54,8 +54,8 @@ export function LabAdjust({ lots, itemById, today, onDone, onError }: { lots: Lo
         <div className="ls-head-grid">
           <label className="ls-span-2">Lô cần điều chỉnh *
             <select value={lotId} onChange={(e) => setLotId(e.target.value)} aria-label="Lô cần điều chỉnh">
-              <option value="">— Chọn vật tư / lô —</option>
-              {options.map(({ lot, item }) => <option key={lot.lot_id} value={lot.lot_id}>{item.code} — {item.name} · Lô {lot.lot_number}{lot.expiry_date ? ` · HSD ${fmtDate(lot.expiry_date)}` : ""} · tồn {formatQuantity(lot.balance)} {item.unit}</option>)}
+              <option value="">- Chọn vật tư / lô -</option>
+              {options.map(({ lot, item }) => <option key={lot.lot_id} value={lot.lot_id}>{item.code} - {item.name} · Lô {lot.lot_number}{lot.expiry_date ? ` · HSD ${fmtDate(lot.expiry_date)}` : ""} · tồn {formatQuantity(lot.balance)} {item.unit}</option>)}
             </select>
           </label>
           <label>Số lượng điều chỉnh (+ tăng / − giảm) *<input inputMode="decimal" value={quantity} onChange={(e) => setQuantity(e.target.value)} placeholder="VD: -2" aria-label="Số lượng điều chỉnh" /></label>
@@ -64,7 +64,7 @@ export function LabAdjust({ lots, itemById, today, onDone, onError }: { lots: Lo
           <label className="ls-span-2">Ghi chú *<input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Giải thích chi tiết (ít nhất 3 ký tự)" aria-label="Ghi chú điều chỉnh" /></label>
         </div>
         <div className="ls-bar ls-bar-end">
-          <span className="muted tiny ls-grow" role="status">{[chosen && after !== null && after >= 0 ? `Tồn lô sau điều chỉnh: ${formatQuantity(after)} ${chosen.item.unit} (hiện ${formatQuantity(chosen.lot.balance)})` : "", problem && (lotId || quantity) ? problem : ""].filter(Boolean).join(" — ")}</span>
+          <span className="muted tiny ls-grow" role="status">{[chosen && after !== null && after >= 0 ? `Tồn lô sau điều chỉnh: ${formatQuantity(after)} ${chosen.item.unit} (hiện ${formatQuantity(chosen.lot.balance)})` : "", problem && (lotId || quantity) ? problem : ""].filter(Boolean).join(" - ")}</span>
           <button className="button primary" disabled={busy || !!problem}><Icon name="save" size={17} />{busy ? "Đang ghi..." : "Ghi điều chỉnh"}</button>
         </div>
       </form>

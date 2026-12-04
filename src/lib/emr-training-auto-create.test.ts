@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 const read = (p: string) => readFileSync(p, "utf8");
 
 // Yêu cầu tường minh: tick "Cần đào tạo" ở Khai báo biểu mẫu phải tự tạo
-// nhiệm vụ bên menu Đào tạo ngay, không bắt người dùng khai báo lại — đối
+// nhiệm vụ bên menu Đào tạo ngay, không bắt người dùng khai báo lại - đối
 // tượng cần đào tạo kế thừa "Đối tượng thực hiện" và phạm vi áp dụng kế thừa
 // department_ids của chính biểu mẫu đó.
 describe("Biểu mẫu 'Cần đào tạo' tự tạo nhiệm vụ Đào tạo, kế thừa phạm vi + đối tượng", () => {
@@ -14,7 +14,7 @@ describe("Biểu mẫu 'Cần đào tạo' tự tạo nhiệm vụ Đào tạo, 
     expect(helper).toContain('formItem.details.training_required !== "Cần đào tạo"');
   });
 
-  it("idempotent theo related_form_id — không tạo trùng khi lưu lại nhiều lần", () => {
+  it("idempotent theo related_form_id - không tạo trùng khi lưu lại nhiều lần", () => {
     expect(helper).toContain('.filter("details->>related_form_id", "eq", formItem.id)');
     expect(helper).toContain("if (existing && existing.length) return;");
   });
@@ -36,7 +36,7 @@ describe("Biểu mẫu 'Cần đào tạo' tự tạo nhiệm vụ Đào tạo, 
   });
 
   // Tự rà sau khi ship tính năng duyệt phát hành: trước đây hàm này chạy trên
-  // MỌI lần PATCH biểu mẫu kể cả còn Nháp — training_required không nằm
+  // MỌI lần PATCH biểu mẫu kể cả còn Nháp - training_required không nằm
   // trong các field bị gate publish_status chặn, nên chỉ cần tick "Cần đào
   // tạo" là đã tự tạo nhiệm vụ Đào tạo ngay, đi trước cả bước duyệt phát
   // hành (đúng yêu cầu "sau khi duyệt mới triển khai"). Chỉ tự tạo khi biểu

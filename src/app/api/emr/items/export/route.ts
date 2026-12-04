@@ -1,3 +1,5 @@
+import { htmlToRows } from "@/lib/xlsx-rows";
+import { xlsxResponse } from "@/lib/xlsx-node";
 import { NextResponse } from "next/server";
 import { callerOrganizationId, requireApiPermission } from "@/lib/api-auth";
 import { EMR_CATEGORIES, EMR_CATEGORY_FIELDS, EMR_STATUS_LABELS, emrCategoryBySlug, formatBooleanValue, formatSequenceValue } from "@/lib/emr-categories";
@@ -18,17 +20,17 @@ export async function GET(request: Request) {
   const category = EMR_CATEGORIES.find((c) => c.code === categoryParam) || emrCategoryBySlug(categoryParam);
   if (!category) return NextResponse.json({ error: "Danh mục không hợp lệ." }, { status: 400 });
   // Optional grouping (e.g. the Biểu mẫu master tree exports grouped by
-  // Nhóm gáy) — must be a real field of this category, never an arbitrary
+  // Nhóm gáy) - must be a real field of this category, never an arbitrary
   // client-supplied column.
   const groupByParam = searchParams.get("groupBy") || "";
   const groupByField = (EMR_CATEGORY_FIELDS[category.code as keyof typeof EMR_CATEGORY_FIELDS] || []).find((f) => f.key === groupByParam);
   const UNGROUPED = "Chưa phân nhóm";
   const isBieuMau = category.code === "BIEU_MAU";
   // Báo cáo thực tế: "File excel xuất từ cây biểu mẫu chưa đúng theo thứ tự
-  // hiển thị trên phần mềm" — export groupBy=binding_group này CHÍNH LÀ nút
+  // hiển thị trên phần mềm" - export groupBy=binding_group này CHÍNH LÀ nút
   // "Xuất Excel" trên trang Cây biểu mẫu (xem tree/page.tsx), nên phải sắp
   // xếp giống hệt cây: nhóm gáy theo sort_order đã khai báo, biểu mẫu trong
-  // từng nhóm theo binding_group_order — không phải A-Z như trước. Cây cũng
+  // từng nhóm theo binding_group_order - không phải A-Z như trước. Cây cũng
   // đã ẩn Biểu mẫu Nháp, nên export này cũng loại Nháp để khớp đúng số dòng/
   // thứ tự với màn hình.
   const isTreeExport = isBieuMau && groupByParam === "binding_group";
@@ -52,10 +54,10 @@ export async function GET(request: Request) {
 
   const deptName = new Map((departmentsRes.data ?? []).map((d: any) => [d.id, d.name]));
   // Báo cáo thực tế: "Xuất excel biểu mẫu xoá cột mẫu tham chiếu hệ thống
-  // EMR khác nếu có" — file xuất ra trước đây đưa MỌI field của danh mục
+  // EMR khác nếu có" - file xuất ra trước đây đưa MỌI field của danh mục
   // thành cột, kể cả field đã khai báo hideFromGrid (vd vendor_form_code,
   // binding_group, binding_group_order) để ẩn khỏi lưới chính vì "trang xem
-  // thật sự của field này ở nơi khác" (Cây biểu mẫu) — cùng loại lệch nhất
+  // thật sự của field này ở nơi khác" (Cây biểu mẫu) - cùng loại lệch nhất
   // quán UI↔export CLAUDE.md yêu cầu đối chiếu (xem comment publishCell bên
   // dưới, trường hợp tương tự đã sửa trước đó theo hướng ngược lại: thêm cột
   // thiếu). groupByField bên dưới (Cây biểu mẫu nhóm theo binding_group) vẫn
@@ -72,14 +74,14 @@ export async function GET(request: Request) {
   }
 
   // Báo cáo thực tế: Excel xuất ra không có cách nào phân biệt Biểu mẫu Nháp
-  // (chưa duyệt phát hành) với đã duyệt — trùng đúng kiểu thiếu nhất quán
+  // (chưa duyệt phát hành) với đã duyệt - trùng đúng kiểu thiếu nhất quán
   // UI↔export CLAUDE.md yêu cầu đối chiếu: lưới chính đã có cột "Duyệt phát
   // hành" (emr-category-client.tsx) nhưng export lại không, dễ báo cáo nhầm
   // 1 biểu mẫu còn Nháp như đã chính thức. Chỉ thêm cột cho BIEU_MAU, các
   // danh mục khác không có khái niệm duyệt phát hành.
   function rowHtml(it: any, i: number) {
     const extraCells = extraFields.map((f) => `<td>${cellValue(f, it)}</td>`).join("");
-    const departmentLabel = (it.department_ids ?? []).length ? (it.department_ids as string[]).map((id) => deptName.get(id) || "—").join(", ") : "Toàn viện";
+    const departmentLabel = (it.department_ids ?? []).length ? (it.department_ids as string[]).map((id) => deptName.get(id) || "-").join(", ") : "Toàn viện";
     const publishCell = isBieuMau ? `<td>${it.publish_status === "PUBLISHED" ? "Đã duyệt" : "Nháp"}</td>` : "";
     return `<tr><td>${i + 1}</td><td>${esc(it.title)}</td><td>${esc(it.description || "")}</td>${extraCells}<td>${esc(departmentLabel)}</td><td>${esc(deptName.get(it.owner_department_id) || "")}</td><td>${esc(PRIORITY_LABELS[it.priority] || it.priority)}</td><td>${esc(it.due_date || "")}</td><td>${esc(EMR_STATUS_LABELS[it.status] || it.status)}</td><td>${it.is_go_live_gate ? "Có" : ""}</td>${publishCell}</tr>`;
   }
@@ -123,11 +125,5 @@ export async function GET(request: Request) {
     </body></html>`;
 
   const safe = category.slug.replace(/[^A-Za-z0-9._-]+/g, "_");
-  return new NextResponse(html, {
-    headers: {
-      "Content-Type": "application/vnd.ms-excel; charset=utf-8",
-      "Content-Disposition": `attachment; filename="emr_${safe}.xls"`,
-      "Cache-Control": "no-store",
-    },
-  });
+  return xlsxResponse(htmlToRows(html), `emr_${safe}.xlsx`, "EMR");
 }

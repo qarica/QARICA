@@ -11,6 +11,8 @@ import { QualityRecordEditPanel } from "@/components/quality-record-edit-panel";
 import { RecordActionsPanel } from "@/components/record-actions-panel";
 import { RecordCollaborationPanel } from "@/components/record-collaboration-panel";
 import { RecordHistoryPanel } from "@/components/record-history-panel";
+import { RecordNextStepHint } from "@/components/record-next-step-hint";
+import { suggestNextSteps, type NextStepInput } from "@/lib/record-next-step";
 import { RecordQualityDomainsClient } from "@/components/record-quality-domains-client";
 import { RecordTraceabilityPanel } from "@/components/record-traceability-panel";
 import { StatusBadge } from "@/components/status-badge";
@@ -66,9 +68,33 @@ export async function DomainRecordPage({ id, moduleTitle, listHref, permissions 
   const incidentAtActions = isIncident && ["ACTION_FOLLOW_UP", "AWAITING_CLOSURE", "CLOSED"].includes(incidentStatus);
   const incidentClosed = isIncident && incidentStatus === "CLOSED";
 
+  // Gợi ý bước kế tiếp (chỉ đọc): lấy thêm vài trường nhẹ cho FINDING/CAPA qua cùng supabase client (RLS giữ nguyên).
+  const todayVn = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
+  let nextStepInput: NextStepInput = { recordType: record.record_type, lifecycleStatus: record.lifecycle_status, hasOwner: !!(record.owner_user_id || record.owner_department_id), today: todayVn };
+  if (record.record_type === "CAPA") {
+    const { data: capa } = await supabase.from("capas").select("workflow_status,rca_analysis_id,effectiveness_due_date").eq("record_id", record.id).maybeSingle();
+    if (capa) nextStepInput = { ...nextStepInput, workflowStatus: capa.workflow_status, hasRca: !!capa.rca_analysis_id, dueDate: capa.effectiveness_due_date };
+  } else if (record.record_type === "FINDING") {
+    const { data: finding } = await supabase.from("findings").select("workflow_status,due_date").eq("record_id", record.id).maybeSingle();
+    if (finding) {
+      const [outLinks, inLinks] = await Promise.all([
+        supabase.from("record_links").select("target_record_id").eq("source_record_id", record.id),
+        supabase.from("record_links").select("source_record_id").eq("target_record_id", record.id),
+      ]);
+      const linkedIds = [...(outLinks.data ?? []).map((l: any) => l.target_record_id), ...(inLinks.data ?? []).map((l: any) => l.source_record_id)].filter(Boolean);
+      let hasLinkedCapa: boolean | null = null;
+      if (!outLinks.error && !inLinks.error) {
+        if (!linkedIds.length) hasLinkedCapa = false;
+        else { const { data: linked, error: linkedError } = await supabase.from("records").select("id").in("id", linkedIds).eq("record_type", "CAPA").limit(1); if (!linkedError) hasLinkedCapa = !!linked?.length; }
+      }
+      nextStepInput = { ...nextStepInput, workflowStatus: finding.workflow_status, dueDate: finding.due_date, hasLinkedCapa };
+    }
+  }
+  const nextSteps = suggestNextSteps(nextStepInput);
+
   const meta = <section className="panel detail-grid domain-record-meta">
     <div><span>Loại hồ sơ</span><strong>{record.record_type}</strong></div><div><span>Trạng thái Registry</span><StatusBadge status={record.lifecycle_status} /></div>
-    <div><span>Đơn vị phụ trách</span><strong>{department?.short_name || department?.name || "—"}</strong></div><div><span>Người phụ trách</span><strong>{owner?.full_name || owner?.email || "Chưa gán"}</strong></div>
+    <div><span>Đơn vị phụ trách</span><strong>{department?.short_name || department?.name || "-"}</strong></div><div><span>Người phụ trách</span><strong>{owner?.full_name || owner?.email || "Chưa gán"}</strong></div>
     <div><span>Tạo lúc</span><strong>{formatDateTime(record.created_at)}</strong></div><div><span>Cập nhật</span><strong>{formatDateTime(record.updated_at)}</strong></div>
     {record.closed_at ? <div><span>Đóng lúc</span><strong>{formatDateTime(record.closed_at)}</strong></div> : null}
   </section>;
@@ -81,6 +107,7 @@ export async function DomainRecordPage({ id, moduleTitle, listHref, permissions 
       {STANDARD_PRINT_TYPES.has(record.record_type)?<Link className="button secondary small" href={`${listHref}/${record.id}/print`} target="_blank">Mở bản in / PDF</Link>:null}
     </div>
     <PageHeader eyebrow={record.record_code} title={record.title} description={`${moduleTitle} · Năm ${record.work_year}`} icon={RECORD_TYPE_ICON[record.record_type]} />
+    <RecordNextStepHint steps={nextSteps} />
 
     {isPriorityWorkflow ? <>
       <div className="priority-context"><strong>Ưu tiên xử lý:</strong> {isIncident ? "xem bước nghiệp vụ hiện tại trước; báo cáo gốc và audit trail vẫn được giữ nguyên. Hoàn tất điều tra/RCA và Action/CAPA áp dụng trước khi qua gate đóng." : "thực hiện theo chuỗi RCA → Corrective/Preventive Action → minh chứng → đánh giá hiệu lực → đóng. Không đóng CAPA chỉ vì Action đã hoàn tất."}</div>
@@ -89,7 +116,7 @@ export async function DomainRecordPage({ id, moduleTitle, listHref, permissions 
         <DomainWorkflowPanel recordId={record.id} recordType={record.record_type} />
         {incidentAtActions ? <div id="incident-actions" style={{display:"grid",gap:12,scrollMarginTop:90}}><RecordActionsPanel recordId={record.id} recordType={record.record_type} sourceTitle={`${record.record_code} · ${record.title}`} allowCreate={incidentStatus === "ACTION_FOLLOW_UP"} /><IncidentCapaLinkClient recordId={record.id} /></div> : null}
         {incidentClosed ? <div id="incident-lessons" style={{scrollMarginTop:90}}><IncidentLessonsLearnedClient recordId={record.id} /></div> : null}
-        <details className="priority-support-details"><summary>Thông tin bổ sung / quản trị / lịch sử — chỉ mở khi cần tra cứu</summary><div className="priority-support-body">{!incidentAtIntake ? <DomainRecordDetail recordType={record.record_type} recordId={record.id} /> : null}<QualityRecordEditPanel recordId={record.id} recordType={record.record_type} />{showSharedDomains ? <RecordQualityDomainsClient recordId={record.id} canManage={canManageDomains} /> : null}<OperatingGate spec={spec} />{meta}<RecordTraceabilityPanel recordId={record.id} /><RecordCollaborationPanel recordId={record.id} /><RecordHistoryPanel recordId={record.id} /></div></details>
+        <details className="priority-support-details"><summary>Thông tin bổ sung / quản trị / lịch sử - chỉ mở khi cần tra cứu</summary><div className="priority-support-body">{!incidentAtIntake ? <DomainRecordDetail recordType={record.record_type} recordId={record.id} /> : null}<QualityRecordEditPanel recordId={record.id} recordType={record.record_type} />{showSharedDomains ? <RecordQualityDomainsClient recordId={record.id} canManage={canManageDomains} /> : null}<OperatingGate spec={spec} />{meta}<RecordTraceabilityPanel recordId={record.id} /><RecordCollaborationPanel recordId={record.id} /><RecordHistoryPanel recordId={record.id} /></div></details>
       </div> : <>
         <div className="priority-record-stack">
           <DomainWorkflowPanel recordId={record.id} recordType={record.record_type} />

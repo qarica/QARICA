@@ -2,12 +2,12 @@
 import React, { useId, useState } from "react";
 
 // Màu đã được kiểm tra bằng dataviz skill's validate_palette.js (mù màu đỏ/lục,
-// tương phản, độ sáng...). KHÔNG đổi các mã hex dưới đây theo cảm tính — nếu cần
+// tương phản, độ sáng...). KHÔNG đổi các mã hex dưới đây theo cảm tính - nếu cần
 // đổi brand, chạy lại validator trước khi thay.
 //  - brand/blue: cặp categorical đã pass toàn bộ check (kể cả all-pairs).
 //  - green/amber/red: bộ "status" chính thức (good/warning/critical). Cặp
 //    green<->red về bản chất KHÔNG thể phân biệt được bằng mắt mù màu đỏ-lục dù
-//    chọn mã nào (đây là giới hạn vật lý của phổ màu, không phải lỗi chọn màu) —
+//    chọn mã nào (đây là giới hạn vật lý của phổ màu, không phải lỗi chọn màu) -
 //    vì vậy mọi nơi dùng 2 màu này PHẢI luôn kèm số liệu/nhãn chữ nhìn thấy được,
 //    không được chỉ dựa vào màu sắc để phân biệt tốt/xấu.
 export type Tone = "brand" | "blue" | "amber" | "red" | "green" | "slate";
@@ -133,15 +133,15 @@ export function TqmMultiTrend({series,unit=""}:{series:{label:string;tone:Tone;p
 export function TqmGantt({year,rows}:{year:number;rows:{label:string;start:string|null;end:string|null;progress?:number;tone?:Tone}[]}){
   const months=Array.from({length:15},(_,i)=>({year:year+Math.floor(i/12),month:i%12+1}));
   function monthPos(date:string|null){if(!date)return null;const d=new Date(`${date}T00:00:00Z`);if(Number.isNaN(d.getTime()))return null;const pos=(d.getUTCFullYear()-year)*12+d.getUTCMonth();return pos>=0&&pos<15?pos:null;}
-  return <div className="tqm-gantt"><div className="tqm-gantt-head"><div>Công việc / đề án</div>{months.map((m,i)=><span key={`${m.year}-${m.month}`}>{m.month===1&&i>0?`T1/${String(m.year).slice(-2)}`:`T${m.month}`}</span>)}</div>{rows.map((r,i)=>{const s=monthPos(r.start),e=monthPos(r.end);return <div className="tqm-gantt-row" key={`${r.label}-${i}`}><div className="tqm-gantt-name"><strong>{r.label}</strong><small>{r.start||"—"} → {r.end||"—"}</small></div><div className="tqm-gantt-grid">{months.map((m,i)=><i key={`${m.year}-${m.month}-${i}`}/>)}{s!==null&&e!==null?<span className="tqm-gantt-bar" title={`${r.label}: ${r.progress??0}% · ${r.start} → ${r.end}`} style={{left:`${s/15*100}%`,width:`${(Math.max(s,e)-s+1)/15*100}%`,background:COLORS[r.tone||"brand"]}}><em style={{width:`${Math.max(0,Math.min(100,r.progress??0))}%`}}/></span>:null}</div></div>})}</div>
+  return <div className="tqm-gantt"><div className="tqm-gantt-head"><div>Công việc / đề án</div>{months.map((m,i)=><span key={`${m.year}-${m.month}`}>{m.month===1&&i>0?`T1/${String(m.year).slice(-2)}`:`T${m.month}`}</span>)}</div>{rows.map((r,i)=>{const s=monthPos(r.start),e=monthPos(r.end);return <div className="tqm-gantt-row" key={`${r.label}-${i}`}><div className="tqm-gantt-name"><strong>{r.label}</strong><small>{r.start||"-"} → {r.end||"-"}</small></div><div className="tqm-gantt-grid">{months.map((m,i)=><i key={`${m.year}-${m.month}-${i}`}/>)}{s!==null&&e!==null?<span className="tqm-gantt-bar" title={`${r.label}: ${r.progress??0}% · ${r.start} → ${r.end}`} style={{left:`${s/15*100}%`,width:`${(Math.max(s,e)-s+1)/15*100}%`,background:COLORS[r.tone||"brand"]}}><em style={{width:`${Math.max(0,Math.min(100,r.progress??0))}%`}}/></span>:null}</div></div>})}</div>
 }
 
 /**
- * Gauge hình cung 270° (không phải donut tròn đủ 360° như TqmDonut) — dùng
+ * Gauge hình cung 270° (không phải donut tròn đủ 360° như TqmDonut) - dùng
  * cho KPI dạng % đạt mục tiêu/công suất, có thể kèm 1 vạch mốc mục tiêu.
  * Kỹ thuật: 2 vòng <circle> chồng nhau, dùng pathLength=100 để stroke-
  * dasharray tính trực tiếp theo %, xoay cả nhóm 135° để khoảng hở (90°,
- * 25% chưa vẽ) nằm đúng dưới đáy — cách dựng gauge kiểu đồng hồ tốc độ
+ * 25% chưa vẽ) nằm đúng dưới đáy - cách dựng gauge kiểu đồng hồ tốc độ
  * chuẩn, không cần tính chu vi hình tròn thủ công.
  */
 export function TqmGauge({ value, max = 100, label, tone = "brand", target }: {
@@ -170,10 +170,10 @@ export function TqmGauge({ value, max = 100, label, tone = "brand", target }: {
 }
 
 /**
- * Bẻ nhãn dài thành tối đa `maxLines` dòng ngang (không xoay chữ) — xoay
+ * Bẻ nhãn dài thành tối đa `maxLines` dòng ngang (không xoay chữ) - xoay
  * chữ ở trục dưới cho nhiều cột sát nhau (vd nhiều khoa/phòng) dễ bị chữ
  * đè lên nhau/biến dạng khi footprint ngang của chữ xoay vượt quá khoảng
- * cách giữa các cột (báo cáo thực tế: "Ko thấy tên đơn vị khoa phòng" —
+ * cách giữa các cột (báo cáo thực tế: "Ko thấy tên đơn vị khoa phòng" -
  * đúng lỗi này). Bẻ dòng ngang giữ chữ luôn thẳng, dễ đọc, không phụ thuộc
  * số lượng cột.
  */
@@ -199,11 +199,11 @@ function wrapLabel(label: string, maxCharsPerLine: number, maxLines: number): st
 }
 
 /**
- * Nhãn số trên đầu cột, có nền trắng đục phía sau — che đường mốc (threshold
+ * Nhãn số trên đầu cột, có nền trắng đục phía sau - che đường mốc (threshold
  * dashed line) hoặc bất kỳ nét kẻ nào đi ngang qua đúng vị trí nhãn khi giá
  * trị cột gần bằng mốc, tránh chữ số bị nét kẻ "cắt" qua trông như số khác
  * (báo cáo thực tế: cột 13.0 gần mốc 14 bị đường kẻ cắt qua trông như
- * "43.0" — "rất xấu"). Độ rộng nền ước lượng theo số ký tự, không cần đo
+ * "43.0" - "rất xấu"). Độ rộng nền ước lượng theo số ký tự, không cần đo
  * canvas thật vì chỉ cần đủ che, không cần khít tuyệt đối.
  */
 function ValueLabel({ x, y, text, fill = "#31515a" }: { x: number; y: number; text: string; fill?: string }) {
@@ -221,12 +221,12 @@ function ValueLabel({ x, y, text, fill = "#31515a" }: { x: number; y: number; te
 /**
  * Biểu đồ cột nhóm: so sánh 2 giá trị (vd trước/sau) theo từng đơn vị, mỗi
  * đơn vị 2 cột cạnh nhau 2 màu khác nhau, kèm 1 đường ngang cắt ngang đánh
- * dấu 1 mốc (vd mức điểm đạt) — theo yêu cầu thực tế "1 khoa gồm 2 cột
+ * dấu 1 mốc (vd mức điểm đạt) - theo yêu cầu thực tế "1 khoa gồm 2 cột
  * trước và sau tương ứng 2 màu, thêm 1 dòng mức điểm đạt cắt ngang". Giá
  * trị luôn in trực tiếp trên đầu mỗi cột (không bắt buộc phải hover mới
  * xem được), cuộn ngang khi nhiều đơn vị (như TqmGantt). `width`/`height`
  * gắn thẳng làm thuộc tính SVG (không chỉ CSS min-width) để khớp đúng 1:1
- * với viewBox — tránh trình duyệt co giãn lệch tỷ lệ làm chữ biến dạng.
+ * với viewBox - tránh trình duyệt co giãn lệch tỷ lệ làm chữ biến dạng.
  */
 export function TqmGroupedBars({ groups, beforeLabel, afterLabel, threshold, thresholdLabel = "Mức đạt" }: {
   groups: { label: string; before: number | null; after: number | null }[];
@@ -252,10 +252,10 @@ export function TqmGroupedBars({ groups, beforeLabel, afterLabel, threshold, thr
       <div className="tqm-grouped-bars-scroll">
         <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} role="img" aria-label={`Biểu đồ cột so sánh ${beforeLabel} và ${afterLabel} theo đơn vị${hasThreshold ? `, ${thresholdLabel} ${threshold}` : ""}`}>
           <line x1={sidePad} y1={baseY} x2={width - sidePad} y2={baseY} stroke="#dce7ea" />
-          {/* Chỉ vẽ đường mốc, KHÔNG in nhãn số trong biểu đồ nữa — nhãn
+          {/* Chỉ vẽ đường mốc, KHÔNG in nhãn số trong biểu đồ nữa - nhãn
               "Mức đạt: X" luôn neo sát mép phải (textAnchor="end") nên đè lên
               cột/nhãn số cuối cùng khi biểu đồ vừa đúng khít nội dung (báo
-              cáo thực tế "rất xấu" — đúng lỗi này); giá trị mốc đã có sẵn
+              cáo thực tế "rất xấu" - đúng lỗi này); giá trị mốc đã có sẵn
               trong chú giải (legend) phía trên, không mất thông tin. */}
           {thresholdY !== null ? <line x1={sidePad} y1={thresholdY} x2={width - sidePad} y2={thresholdY} stroke={TARGET_LINE_COLOR} strokeWidth="2" strokeDasharray="6 5" /> : null}
           {groups.map((g, i) => {
@@ -292,7 +292,7 @@ export function TqmGroupedBars({ groups, beforeLabel, afterLabel, threshold, thr
 }
 
 /**
- * Biểu đồ cột đơn giản (1 cột/hạng mục, dựng đứng) — bản thay thế
+ * Biểu đồ cột đơn giản (1 cột/hạng mục, dựng đứng) - bản thay thế
  * TqmHorizontalBars khi cần so sánh trực quan kiểu "cột cao thấp" thay vì
  * thanh ngang (báo cáo thực tế: "chuyển hết các biểu đồ hàng ngang thành
  * biểu đồ cột để dễ so sánh", phạm vi tab Phân tích đào tạo). Dùng cùng
@@ -336,7 +336,7 @@ export function TqmColumnBars({ rows, max, unit = "" }: { rows: { label: string;
 }
 
 export const TQM_CHART_CSS = `
-.tqm-donut-wrap{display:grid;grid-template-columns:minmax(190px,.8fr) minmax(180px,1fr);gap:20px;align-items:center;padding:10px 18px 20px}.tqm-donut{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;margin:auto}.tqm-donut-hole{width:122px;height:122px;border-radius:50%;background:white;display:grid;place-items:center;align-content:center;box-shadow:inset 0 0 0 1px #edf2f3;text-align:center}.tqm-donut-hole strong{font-size:34px;line-height:1}.tqm-donut-hole span{font-size:10px;color:#718187;margin-top:7px}.tqm-donut-legend{display:grid;gap:10px}.tqm-donut-legend>div{display:grid;grid-template-columns:10px 1fr auto;gap:9px;align-items:center;font-size:11px}.tqm-donut-legend i{width:9px;height:9px;border-radius:50%}.tqm-donut-legend span{color:#5d6f76}.tqm-donut-legend strong{font-size:12px}.tqm-hbars{display:grid;gap:10px;padding:8px 18px 20px}.tqm-hbar-row{display:grid;grid-template-columns:minmax(110px,180px) 1fr 42px;gap:11px;align-items:center}.tqm-hbar-label{display:grid}.tqm-hbar-label strong{font-size:11px}.tqm-hbar-label span{font-size:9px;color:#7a8b91;margin-top:2px}.tqm-hbar-track{height:10px;background:#edf2f3;border-radius:999px;overflow:hidden}.tqm-hbar-fill{display:block;height:100%;border-radius:999px;transition:filter .15s ease}.tqm-hbar-row:hover .tqm-hbar-fill{filter:brightness(.92)}.tqm-hbar-row>b{font-size:11px;text-align:right}
+.tqm-donut-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:20px;align-items:center;padding:10px 18px 20px}.tqm-donut{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;margin:auto}.tqm-donut-hole{width:122px;height:122px;border-radius:50%;background:white;display:grid;place-items:center;align-content:center;box-shadow:inset 0 0 0 1px #edf2f3;text-align:center}.tqm-donut-hole strong{font-size:34px;line-height:1}.tqm-donut-hole span{font-size:10px;color:#718187;margin-top:7px}.tqm-donut-legend{display:grid;gap:10px}.tqm-donut-legend>div{display:grid;grid-template-columns:10px 1fr auto;gap:9px;align-items:center;font-size:11px}.tqm-donut-legend i{width:9px;height:9px;border-radius:50%}.tqm-donut-legend span{color:#5d6f76}.tqm-donut-legend strong{font-size:12px}.tqm-hbars{display:grid;gap:10px;padding:8px 18px 20px}.tqm-hbar-row{display:grid;grid-template-columns:minmax(110px,180px) 1fr 42px;gap:11px;align-items:center}.tqm-hbar-label{display:grid}.tqm-hbar-label strong{font-size:11px}.tqm-hbar-label span{font-size:9px;color:#7a8b91;margin-top:2px}.tqm-hbar-track{height:10px;background:#edf2f3;border-radius:999px;overflow:hidden}.tqm-hbar-fill{display:block;height:100%;border-radius:999px;transition:filter .15s ease}.tqm-hbar-row:hover .tqm-hbar-fill{filter:brightness(.92)}.tqm-hbar-row>b{font-size:11px;text-align:right}
 .tqm-trend{padding:6px 12px 12px;overflow-x:auto;position:relative}.tqm-trend svg{min-width:520px;width:100%;height:auto;cursor:crosshair}.tqm-trend svg:focus{outline:2px solid #0b8a7f;outline-offset:2px}
 .tqm-trend-tip{position:absolute;top:4px;transform:translateX(-50%);background:#12313a;color:#fff;border-radius:10px;padding:7px 11px;font-size:11px;pointer-events:none;box-shadow:0 10px 24px rgba(10,30,36,.25);white-space:nowrap;z-index:2}.tqm-trend-tip strong{font-size:14px;margin-right:6px}.tqm-trend-tip em{display:block;font-style:normal;color:#ffcfa8;font-size:10px;margin-top:2px}
 .tqm-trend-table-toggle{margin-top:8px;border:1px solid #d7e0e3;background:#fff;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:700;color:#31515a;cursor:pointer}.tqm-trend-table-toggle:hover{background:#f3f7f8}

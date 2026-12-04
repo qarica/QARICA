@@ -13,7 +13,7 @@ describe("CAPA core transition route", () => {
 
   // Real finding from a full-app security review: APPROVE only required the
   // broad capa.manage permission, with no check that the approver differs
-  // from the person who created/proposed the CAPA (records.created_by) —
+  // from the person who created/proposed the CAPA (records.created_by) -
   // the proposer could approve their own CAPA, defeating the propose/approve
   // separation. Block self-approval at the API layer (no RPC/migration
   // needed: records.created_by is already selected for the lifecycle check).

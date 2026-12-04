@@ -3,12 +3,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { computeScore, gradeAnswers, normalizeEmployeeCode, type SubmittedAnswer } from "@/lib/training-self-test";
 import { namesMatch } from "@/lib/training-import";
 
-// Route CÔNG KHAI — nộp bài không đăng nhập. Chống nộp trùng: so khớp mã NV
+// Route CÔNG KHAI - nộp bài không đăng nhập. Chống nộp trùng: so khớp mã NV
 // đã chuẩn hoá trước, không tìm được qua mã thì fallback so khớp họ tên bằng
 // namesMatch (xem matchedAttendee bên dưới) với attendee đã có của CÙNG
-// training_id — nếu người đó đã có kết quả cho round_id này rồi thì chặn
+// training_id - nếu người đó đã có kết quả cho round_id này rồi thì chặn
 // (chính sách đã chốt: làm 1 lần duy nhất). Mã nhân viên không bắt buộc.
-// Không dùng RLS cho anon — toàn bộ kiểm tra nằm ở đây, qua service role
+// Không dùng RLS cho anon - toàn bộ kiểm tra nằm ở đây, qua service role
 // (createAdminClient), giống mọi route admin khác trong app.
 export async function POST(request: Request, { params }: { params: Promise<{ roundId: string }> }) {
   const { roundId } = await params;
@@ -43,10 +43,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ rou
   if (!round) return NextResponse.json({ error: "Không tìm thấy đợt kiểm tra." }, { status: 404 });
   if (!round.is_open_for_submission) return NextResponse.json({ error: "Đợt kiểm tra hiện chưa mở để làm bài." }, { status: 403 });
 
-  // department_id do client gửi lên — xác minh thuộc đúng tổ chức của đợt
+  // department_id do client gửi lên - xác minh thuộc đúng tổ chức của đợt
   // này trước khi dùng, không tin dữ liệu client (route công khai). Lưu tên
   // khoa/phòng (không phải id) vào procedure_training_attendees.department
-  // (cột text có sẵn, dùng chung với dữ liệu nhập tay của admin) — chọn từ
+  // (cột text có sẵn, dùng chung với dữ liệu nhập tay của admin) - chọn từ
   // danh sách thật thay vì tự gõ để tránh sai chính tả/trùng tên (phát hiện
   // từ dữ liệu khảo sát giấy cũ: "Khoa Ung Bướu" vs "Khoa ubg bướu"...).
   const { data: department } = await admin.from("departments").select("id,name").eq("id", departmentId).eq("organization_id", round.organization_id).maybeSingle();
@@ -61,15 +61,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ rou
   const questionByNo = new Map(questions.map((q) => [q.question_no, q]));
 
   // Báo cáo thực tế: "cùng 1 người nhưng tách 2 dòng dẫn đến 1 dòng đạt 1
-  // dòng học lại" — sau khi bỏ bắt buộc mã NV, 2 lần nộp (Pre-test + Post-
+  // dòng học lại" - sau khi bỏ bắt buộc mã NV, 2 lần nộp (Pre-test + Post-
   // test) của CÙNG 1 người bị tạo thành 2 attendee riêng khi không so khớp
   // được gì, mỗi dòng chỉ có điểm 1 đợt nên tính đạt/không đạt sai lệch
   // nhau. Phát hiện thêm từ dữ liệu thật: người gõ mã NV 1 lần ("NV 22035")
-  // rồi lần sau chỉ gõ số ("22035") — 2 mã khác định dạng không so khớp
+  // rồi lần sau chỉ gõ số ("22035") - 2 mã khác định dạng không so khớp
   // bằng normalizeEmployeeCode được; và người gõ tên có dấu 1 lần, không
   // dấu lần khác ("Khuong thị Thanh" vs "KHUONG THI THANH"). Nên: thử so
   // khớp theo mã trước (nếu có mã); nếu KHÔNG tìm được qua mã (không có mã,
-  // hoặc mã không khớp định dạng) thì fallback so khớp theo họ tên — dùng
+  // hoặc mã không khớp định dạng) thì fallback so khớp theo họ tên - dùng
   // namesMatch (bỏ dấu + viết thường + bỏ chức danh viết tắt) của
   // training-import.ts, mạnh hơn so sánh chuỗi thường vì xử lý được cả lệch
   // dấu tiếng Việt, không chỉ lệch hoa/thường.

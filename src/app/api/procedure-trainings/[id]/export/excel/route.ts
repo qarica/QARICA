@@ -1,3 +1,5 @@
+import { htmlToRows } from "@/lib/xlsx-rows";
+import { xlsxResponse } from "@/lib/xlsx-node";
 import { NextResponse } from "next/server";
 import { callerOrganizationId, requireApiPermission } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -8,14 +10,14 @@ function esc(value: unknown) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch] || ch));
 }
 
-const PASS_STATUS_LABEL: Record<string, string> = { pass: "Đạt", fail: "Không đạt — cần học lại", none: "—" };
+const PASS_STATUS_LABEL: Record<string, string> = { pass: "Đạt", fail: "Không đạt - cần học lại", none: "-" };
 
 // Xuất Excel kết quả test (báo cáo thực tế: "bổ sung xuất excel kết quả
-// test") — chỉ đọc (permission .view), cùng mẫu HTML-table-as-.xls đã dùng
+// test") - chỉ đọc (permission .view), cùng mẫu HTML-table-as-.xls đã dùng
 // ở api/plans/[id]/export/excel và api/emr/items/export (Excel mở trực tiếp
 // được qua Content-Type application/vnd.ms-excel, không cần thư viện sinh
 // file nhị phân riêng). Đạt/Không đạt tính bằng CHÍNH computePassStatus
-// dùng chung với UI (src/lib/procedure-training-pass-status.ts) — không
+// dùng chung với UI (src/lib/procedure-training-pass-status.ts) - không
 // tính lại logic lần 2 có nguy cơ lệch so với màn hình (CLAUDE.md nguyên
 // tắc 2 và 5: đối chiếu UI↔export).
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -39,10 +41,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     admin.from("procedure_training_rounds").select("id,round_label,round_date,score_max,sort_order").eq("training_id", trainingId).order("sort_order").order("round_date"),
     admin.from("procedure_training_attendees").select("id,employee_name,employee_code,department,job_title,attended,checked_in_at").eq("training_id", trainingId).order("employee_name"),
   ]);
-  // "+ Thêm đợt" không có ô nhập thang điểm riêng — round.score_max gần như
+  // "+ Thêm đợt" không có ô nhập thang điểm riêng - round.score_max gần như
   // luôn null trên dữ liệu thật, chỉ training.test_score_max mới thật sự
   // được điền; lấy thang điểm đợt nếu có, không thì dùng mặc định của đợt
-  // đào tạo (cùng fallback với UI — xem procedure-training-detail-client.tsx).
+  // đào tạo (cùng fallback với UI - xem procedure-training-detail-client.tsx).
   const rounds = (roundsRes.data ?? []).map((r) => ({ ...r, score_max: r.score_max ?? training.test_score_max }));
   const attendees = attendeesRes.data ?? [];
 
@@ -63,7 +65,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       const roundCells = rounds
         .map((r) => {
           const score = myResults.find((res) => res.round_id === r.id && res.score != null)?.score;
-          return `<td>${score != null ? esc(score) : "—"}</td>`;
+          return `<td>${score != null ? esc(score) : "-"}</td>`;
         })
         .join("");
       const passCell = showPassColumn ? `<td>${esc(PASS_STATUS_LABEL[computePassStatus(myResults, rounds, training.pass_threshold, a.attended)])}</td>` : "";
@@ -81,11 +83,5 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     </body></html>`;
 
   const safe = String(training.procedure_name || "ket-qua-dao-tao").replace(/[^A-Za-z0-9._-]+/g, "_");
-  return new NextResponse(html, {
-    headers: {
-      "Content-Type": "application/vnd.ms-excel; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${safe}.xls"`,
-      "Cache-Control": "no-store",
-    },
-  });
+  return xlsxResponse(htmlToRows(html), `${safe}.xlsx`, "Kết quả đào tạo", false);
 }

@@ -2,10 +2,10 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { shuffleItems } from "@/lib/training-self-test";
 
-// Route CÔNG KHAI — không đăng nhập, không requireApiPermission (nhân viên
+// Route CÔNG KHAI - không đăng nhập, không requireApiPermission (nhân viên
 // quét QR vào thẳng, nhiều người không có tài khoản QARICA). Dùng
 // createAdminClient (service role, bỏ qua RLS) như mọi route admin khác
-// trong app — KHÔNG lộ correct_answer ra ngoài trong bất kỳ trường hợp nào,
+// trong app - KHÔNG lộ correct_answer ra ngoài trong bất kỳ trường hợp nào,
 // và chỉ trả câu hỏi khi đợt kiểm tra đang is_open_for_submission = true.
 export async function GET(_request: Request, { params }: { params: Promise<{ roundId: string }> }) {
   const { roundId } = await params;
@@ -25,10 +25,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ rou
     return NextResponse.json({ ok: true, open: false, trainingName, roundLabel: round.round_label });
   }
 
-  // Danh sách khoa/phòng thật để người làm bài CHỌN — phát hiện thực tế từ
+  // Danh sách khoa/phòng thật để người làm bài CHỌN - phát hiện thực tế từ
   // dữ liệu khảo sát giấy cũ: để tự gõ "Đơn vị công tác" dẫn tới sai chính
   // tả/trùng tên hàng loạt (vd "Khoa Ung Bướu" vs "Khoa ubg bướu", tên bệnh
-  // viện viết 3 kiểu khác nhau) — cùng cách đã làm ở /api/public/document-ack.
+  // viện viết 3 kiểu khác nhau) - cùng cách đã làm ở /api/public/document-ack.
   const [{ data: questions, error }, { data: departments }] = await Promise.all([
     admin.from("procedure_training_questions").select("question_no,question_text,choices").eq("training_id", round.training_id).order("question_no"),
     admin.from("departments").select("id,name").eq("organization_id", round.organization_id).eq("is_active", true).order("name"),
@@ -43,7 +43,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ rou
 
   // "Trộn thứ tự câu hỏi": mỗi lần tải (mỗi người quét QR) nhận 1 thứ tự khác nhau khi
   // đợt bật shuffle_questions. Trộn Ở SERVER (không tin client tự trộn) và chỉ đổi thứ tự
-  // hiển thị — đáp án vẫn gửi lên theo question_no nên chấm điểm không đổi.
+  // hiển thị - đáp án vẫn gửi lên theo question_no nên chấm điểm không đổi.
   return NextResponse.json({
     ok: true,
     open: true,

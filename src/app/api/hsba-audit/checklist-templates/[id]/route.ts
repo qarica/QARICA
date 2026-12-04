@@ -32,7 +32,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const { error } = await admin.from("hsba_checklist_templates").update(patch).eq("id", id);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
-  // Nhất quán với 3 RPC tạo/nhân bản/phát hành cùng nhóm template — đều đã
+  // Nhất quán với 3 RPC tạo/nhân bản/phát hành cùng nhóm template - đều đã
   // ghi audit_logs, riêng PATCH đổi tên/ngừng dùng lại bỏ sót.
   const { error: auditError } = await admin.from("audit_logs").insert({
     actor_user_id: auth.user.id,

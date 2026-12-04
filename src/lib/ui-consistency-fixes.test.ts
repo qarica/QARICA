@@ -6,7 +6,7 @@ const read = (p: string) => readFileSync(p, "utf8");
 // Real findings from a full-app UI/UX review.
 describe("UI consistency fixes (checkbox class, modal-head wrapper)", () => {
   // Both validation popups put their <h3> directly inside a manually-padded
-  // div instead of .modal-head — inconsistent with every other modal in the
+  // div instead of .modal-head - inconsistent with every other modal in the
   // app (no border-bottom divider, custom font-size instead of the shared
   // .modal-head h2 style).
   it("monitoring-recheck-client and five-s-checklist-run-client validation popups use .modal-head", () => {
@@ -21,7 +21,7 @@ describe("UI consistency fixes (checkbox class, modal-head wrapper)", () => {
   // Same bare-checkbox gotcha found again in a proactive UI audit (2026-10-15):
   // the "Chỉ đề xuất khẩn" filter checkbox sat directly in a <label> with no
   // wrapper class, and the HSBA checklist "Đạt một phần tạo lỗi" checkbox sat
-  // directly in a <td> — both would render oversized under globals.css's
+  // directly in a <td> - both would render oversized under globals.css's
   // input,select,textarea{width:100%;min-height:40px}.
   it("procurement filter checkbox wraps in .inline-check", () => {
     const source = read("src/components/procurement-requests-client.tsx");
@@ -34,25 +34,25 @@ describe("UI consistency fixes (checkbox class, modal-head wrapper)", () => {
   });
 
   // Reported from a screenshot of "Việc của tôi" > tab Đã hoàn thành: every
-  // completed note still showed "Cập nhật tiến độ" and "Xin gia hạn" —
+  // completed note still showed "Cập nhật tiến độ" and "Xin gia hạn" -
   // requesting a deadline extension (or logging progress) on a task that is
   // already done is nonsensical and reads as confusing on a weekly report
   // view. Only "Mở lại" (reopen) is a coherent action once isDone is true.
-  it("UnifiedPersonalTaskActions hides Cập nhật tiến độ once a task is done (Xin gia hạn đã bỏ) — only Mở lại remains", () => {
+  it("UnifiedPersonalTaskActions hides Cập nhật tiến độ once a task is done (Xin gia hạn đã bỏ) - only Mở lại remains", () => {
     const source = read("src/components/unified-personal-task-actions.tsx");
     // Các thao tác phụ nằm trong menu "⋯" và chỉ tồn tại khi việc CHƯA xong; việc đã xong chỉ còn nút Mở lại.
-    expect(source).toContain('{!isDone?<details className="upta-more">');
-    expect(source).toContain('<button type="button" className="button tertiary small" disabled={busy||isPending} onClick={()=>{setError("");setEditing(true)}}>Cập nhật tiến độ</button>');
+    expect(source).toContain('{!isDone?<><button type="button" className="button tertiary small upta-more-btn"');
+    expect(source).toContain('onClick={()=>{setError("");setMenuOpen(false);setEditing(true)}}>Cập nhật tiến độ</button>');
     expect(source).not.toContain("Xin gia hạn");
     expect(source).not.toContain("personal_task_extension_requests");
-    expect(source.indexOf('{!isDone?<details className="upta-more">')).toBeLessThan(source.indexOf('>Cập nhật tiến độ</button>'));
+    expect(source.indexOf('{!isDone?<><button type="button" className="button tertiary small upta-more-btn"')).toBeLessThan(source.indexOf('>Cập nhật tiến độ</button>'));
     expect(source).toContain('onClick={()=>void toggle()}>{busy||isPending?"Đang cập nhật...":isDone?"Mở lại":"Hoàn tất"}</button>');
   });
 
-  // Báo cáo tiếp theo: "giao diện đổi trạng thái ko mượt và đơ" — router.refresh()
+  // Báo cáo tiếp theo: "giao diện đổi trạng thái ko mượt và đơ" - router.refresh()
   // re-runs the whole page's server-component query chain (dozens of Supabase
   // calls), which is slow, but setBusy(false) used to fire immediately BEFORE
-  // router.refresh() — the button looked idle while the real reload was still
+  // router.refresh() - the button looked idle while the real reload was still
   // silently happening, which read as sluggish/stuck. Fix: wrap router.refresh()
   // in useTransition and fold isPending into disabled, so the button stays
   // visibly busy until the refreshed data is actually ready.
@@ -66,7 +66,7 @@ describe("UI consistency fixes (checkbox class, modal-head wrapper)", () => {
 
   // Reported from a desktop screenshot of the floating quick-capture panel
   // (GlobalQuickCapture): on a wide screen it was still fixed at a narrow
-  // 340px with a cramped 3-row textarea — too small to comfortably type a
+  // 340px with a cramped 3-row textarea - too small to comfortably type a
   // note. Widened the panel and gave the textarea real room to type into.
   it("GlobalQuickCapture panel is wide enough and its textarea has real room to type (not a cramped 340px/3-row box)", () => {
     const source = read("src/components/global-quick-capture.tsx");
@@ -90,7 +90,7 @@ describe("UI consistency fixes (checkbox class, modal-head wrapper)", () => {
   });
 
   // Reported from a screenshot of the installed-app window title bar: it
-  // showed "QARICA — Nền tảng Quản trị Chất lượng & Cải tiến - QARICA" — the
+  // showed "QARICA - Nền tảng Quản trị Chất lượng & Cải tiến - QARICA" - the
   // long PWA manifest `name` concatenated with `short_name` by the OS/browser
   // chrome, reading as a duplicated/cluttered line. Shortened `name` to match
   // `short_name` so the title bar no longer shows the name twice.
@@ -103,7 +103,7 @@ describe("UI consistency fixes (checkbox class, modal-head wrapper)", () => {
   // Reported from a screenshot: the 3 date/department scope filters on
   // "Trung tâm Điều hành Chất lượng" (/dashboard) each inherited globals.css's
   // input,select,textarea{width:100%} as a flex item, so each one stretched
-  // to the full width of its flex container and wrapped onto its own row —
+  // to the full width of its flex container and wrapped onto its own row -
   // not actually "3 buttons in 1 row" despite the flex-wrap container.
   it("dashboard scope-controls constrains input/select width so the 3 filters sit on one row instead of each stretching to 100% and wrapping", () => {
     const source = read("src/app/(app)/dashboard/page.tsx");
@@ -112,17 +112,17 @@ describe("UI consistency fixes (checkbox class, modal-head wrapper)", () => {
 
   // Reported from a screenshot (historical): a literal "Xin chào, ..." hero
   // banner sat BETWEEN the scope filters and the KPI cards, adding no
-  // information beyond a greeting — called out as clutter, removed entirely
+  // information beyond a greeting - called out as clutter, removed entirely
   // (including its .hero-banner* CSS). 2026-11-14: user later confirmed (via
   // explicit side-by-side comparison against the Oryvia reference image)
-  // that the greeting should come BACK — but as the page's actual h1 (time-
+  // that the greeting should come BACK - but as the page's actual h1 (time-
   // of-day greeting + user's name), REPLACING the old static "Trung tâm
   // Điều hành Chất lượng" title, with the date + page description as its
-  // subtitle — not a decorative extra banner alongside an existing title.
+  // subtitle - not a decorative extra banner alongside an existing title.
   // That old .hero-banner class name and the literal legacy copy
   // ("Xin chào") are still retired; only the *new*, functional hero stays
   // retired-free. See greetingParts()/.dashboard-hero-row/.dashboard-hero-copy.
-  it("no leftover .hero-banner class or old literal 'Xin chào' copy from the retired decorative banner (the current hero greeting is a different, deliberate h1 — see greetingParts())", () => {
+  it("no leftover .hero-banner class or old literal 'Xin chào' copy from the retired decorative banner (the current hero greeting is a different, deliberate h1 - see greetingParts())", () => {
     const source = read("src/app/(app)/dashboard/page.tsx");
     expect(source).not.toContain("Xin chào");
     expect(source).not.toContain("hero-banner");

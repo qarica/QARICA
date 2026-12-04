@@ -61,7 +61,7 @@ export function LabImportDialog({ supplyKind, onClose, onImported }: { supplyKin
             <div className="table-wrap">
               <table>
                 <thead><tr><th>Dòng</th><th>Mã</th><th>Tên</th><th>Lỗi</th></tr></thead>
-                <tbody>{bad.slice(0, 100).map((r) => <tr key={r.rowNumber}><td>{r.rowNumber}</td><td>{r.code || "—"}</td><td>{r.name || "—"}</td><td className="text-danger">{r.errors.join("; ")}</td></tr>)}</tbody>
+                <tbody>{bad.slice(0, 100).map((r) => <tr key={r.rowNumber}><td>{r.rowNumber}</td><td>{r.code || "-"}</td><td>{r.name || "-"}</td><td className="text-danger">{r.errors.join("; ")}</td></tr>)}</tbody>
               </table>
             </div>
           ) : null}

@@ -3,7 +3,7 @@ import { journalLabel, journalSummary } from "@/lib/lab-supplies-period";
 import { labSuppliesContext } from "@/lib/lab-supplies-api";
 
 // Nhật ký sổ kho: mọi sự kiện làm thay đổi sổ (nhập/xuất/kiểm kê, chốt kỳ, mở lại kỳ, nhập Excel, chuẩn hóa dữ liệu).
-// Đọc từ audit_logs của các bảng lab_supply_* — chỉ đọc, không có thao tác sửa/xóa nhật ký.
+// Đọc từ audit_logs của các bảng lab_supply_* - chỉ đọc, không có thao tác sửa/xóa nhật ký.
 export async function GET(request: Request) {
   const ctx = await labSuppliesContext("lab_supplies.view");
   if (!ctx.ok) return ctx.response;
@@ -39,7 +39,7 @@ export async function GET(request: Request) {
       created_at: r.created_at,
       action_type: r.action_type,
       label: journalLabel(r.action_type),
-      actor_name: r.actor_user_id ? info.get(r.actor_user_id)?.name || "—" : "Quản trị hệ thống",
+      actor_name: r.actor_user_id ? info.get(r.actor_user_id)?.name || "-" : "Quản trị hệ thống",
       summary: journalSummary(r.action_type, r.old_value, r.new_value, r.reason),
     })),
   });

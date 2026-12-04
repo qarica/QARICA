@@ -72,7 +72,7 @@ export function LabItemDetail({ item, lots, today, canManage, onClose, onReceive
             {item.storage_condition ? <span>Bảo quản: {item.storage_condition}</span> : null}
             {!item.is_active ? <span className="status-badge muted">Ngưng dùng</span> : null}
           </div>
-          {expiredTotal > 0 ? <div className="alert error">Có {formatQuantity(expiredTotal)} {item.unit} thuộc lô đã hết hạn — không xuất dùng được, cần lập phiếu hủy.</div> : null}
+          {expiredTotal > 0 ? <div className="alert error">Có {formatQuantity(expiredTotal)} {item.unit} thuộc lô đã hết hạn - không xuất dùng được, cần lập phiếu hủy.</div> : null}
 
           <div className="table-wrap">
             <table>
@@ -117,10 +117,10 @@ export function LabItemDetail({ item, lots, today, canManage, onClose, onReceive
                         <td className="ls-stt">{idx + 1}</td>
                         <td>{fmtDate(r.movement_date)}</td>
                         <td>{MOVEMENT_LABEL[r.movement_type]}{r.reason_code ? <span className="subline">{REASON_LABEL[r.reason_code] || r.reason_code}</span> : null}</td>
-                        <td>{r.lot?.lot_number || "—"}</td>
+                        <td>{r.lot?.lot_number || "-"}</td>
                         <td className="ls-num">{d > 0 ? "+" : "−"}{formatQuantity(Math.abs(d))}</td>
                         <td className="ls-num"><strong>{formatQuantity(r.balance)}</strong></td>
-                        <td>{[r.reference_no, r.counterparty].filter(Boolean).join(" · ") || "—"}</td>
+                        <td>{[r.reference_no, r.counterparty].filter(Boolean).join(" · ") || "-"}</td>
                       </tr>
                     );
                   })}

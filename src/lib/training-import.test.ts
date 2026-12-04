@@ -25,9 +25,9 @@ function row(partial: Partial<ScoredPersonRow> & Pick<ScoredPersonRow, "employee
   };
 }
 
-// Các case thật lấy từ báo cáo Pre/Post-test ATPT-HSBA (11/11/2026) — xem
+// Các case thật lấy từ báo cáo Pre/Post-test ATPT-HSBA (11/11/2026) - xem
 // commit "Thêm điểm Pre/Post-test vào Quản lý đào tạo" và bản tổng quát hoá
-// sang nhiều đợt kiểm tra (round) — "kỳ thi nào" — ở commit sau đó.
+// sang nhiều đợt kiểm tra (round) - "kỳ thi nào" - ở commit sau đó.
 describe("normalizeName / namesMatch", () => {
   it("khớp bất kể hoa/thường và dấu tiếng Việt (Nguyen vs Nguyễn)", () => {
     expect(namesMatch("Nguyễn hoàng gia trúc", "Nguyen hoàng gia trúc")).toBe(true);
@@ -69,7 +69,7 @@ describe("scoreAnswers / buildResponses", () => {
     expect(scoreAnswers(["24 giờ và 36 giờ"], answerKey)).toBe(1);
   });
 
-  // "Muốn xem 1 người thì làm sao tra cứu ... sai câu nào đúng câu nào" —
+  // "Muốn xem 1 người thì làm sao tra cứu ... sai câu nào đúng câu nào" -
   // buildResponses giữ lại câu trả lời gốc + đúng/sai từng câu, không chỉ
   // điểm tổng.
   it("buildResponses trả về đúng/sai + câu trả lời gốc cho từng câu", () => {
@@ -83,7 +83,7 @@ describe("scoreAnswers / buildResponses", () => {
 });
 
 describe("detectColumns", () => {
-  it("nhận diện đúng cột trong file khảo sát thô (Google/Microsoft Form) — câu hỏi suy ra từ số cột 'Câu N'", () => {
+  it("nhận diện đúng cột trong file khảo sát thô (Google/Microsoft Form) - câu hỏi suy ra từ số cột 'Câu N'", () => {
     const header = ["Id", "Thời gian bắt đầu", "Email", "Họ tên Thầy/Cô; Anh/Chị", "Mã nhân viên", "Đơn vị công tác", "Chức danh chuyên môn", "Câu 1. Abc?", "Câu 2. Xyz?"];
     const cols = detectColumns(header);
     expect(cols.nameIdx).toBe(3);
@@ -94,7 +94,7 @@ describe("detectColumns", () => {
     expect(cols.scoreIdx).toBeNull();
   });
 
-  it("nhận diện file đã chấm sẵn (có cột Điểm /17) — không cần đáp án vì điểm đã có sẵn", () => {
+  it("nhận diện file đã chấm sẵn (có cột Điểm /17) - không cần đáp án vì điểm đã có sẵn", () => {
     const header = ["ID", "Nhóm", "Họ tên", "Mã NV", "Đơn vị", "Chức danh", "Điểm /17", "Tỷ lệ đúng"];
     const cols = detectColumns(header);
     expect(cols.groupIdx).toBe(1);
@@ -106,7 +106,7 @@ describe("detectColumns", () => {
 
   // Lỗi thật gặp khi chạy thử với file khảo sát thô (downloadfile.xlsx):
   // Microsoft Form luôn có sẵn 1 cột "Tên" (định danh người trả lời, thường
-  // để trống) ĐỨNG TRƯỚC cột tên thật "Họ tên Thầy/Cô; Anh/Chị" — so khớp
+  // để trống) ĐỨNG TRƯỚC cột tên thật "Họ tên Thầy/Cô; Anh/Chị" - so khớp
   // "tên" (bare) chọn nhầm cột rỗng đứng trước, mọi dòng bị loại vì "thiếu
   // tên". Phải ưu tiên "họ tên" trước, chỉ fallback "tên" khi không có.
   it("không chọn nhầm cột 'Tên' rỗng đứng trước cột 'Họ tên...' thật", () => {
@@ -117,7 +117,7 @@ describe("detectColumns", () => {
 
   // Lỗi thật thứ 2: câu hỏi dài có thể vô tình chứa đúng từ khoá của cột
   // khác ("Ba thời ĐIỂM thực hiện bảng kiểm..." chứa chữ "điểm" nhưng không
-  // phải cột điểm số) — so khớp "includes" ở bất kỳ đâu trong câu sẽ chọn
+  // phải cột điểm số) - so khớp "includes" ở bất kỳ đâu trong câu sẽ chọn
   // nhầm cột câu hỏi làm cột Điểm, làm hỏng toàn bộ việc chấm điểm (mọi
   // điểm ra null). Phải so khớp từ ĐẦU tiêu đề, và câu hỏi ("Câu N...")
   // luôn được phân loại trước, tách biệt hẳn khỏi các hint khác.
@@ -149,7 +149,7 @@ describe("parseRows", () => {
     expect(rows[1].employeeCode).toBe("12345");
   });
 
-  it("đọc đúng tên đợt (roundLabel) lấy thẳng từ cột Nhóm, không giới hạn Pre/Post — hỗ trợ 'kỳ thi nào'", () => {
+  it("đọc đúng tên đợt (roundLabel) lấy thẳng từ cột Nhóm, không giới hạn Pre/Post - hỗ trợ 'kỳ thi nào'", () => {
     const header = ["Nhóm", "Họ tên", "Điểm /17"];
     const cols = detectColumns(header);
     const rows = parseRows(
@@ -164,7 +164,7 @@ describe("parseRows", () => {
   });
 
   // File khảo sát thô thường KHÔNG có cột Nhóm (mỗi lần chỉ xuất 1 đợt Pre
-  // HOẶC Post riêng, không gộp chung như báo cáo đã chấm sẵn) — người dùng
+  // HOẶC Post riêng, không gộp chung như báo cáo đã chấm sẵn) - người dùng
   // tự chọn/đặt tên đợt trước khi xem trước, không đoán bừa là Pre-test.
   it("dùng defaultRoundLabel khi file không có cột Nhóm", () => {
     const header = ["Họ tên", "Câu 1. Abc?"];
@@ -217,7 +217,7 @@ describe("buildImportPlan", () => {
     );
   });
 
-  // Tổng quát hoá: không chỉ 2 đợt Pre/Post — 1 người có thể xuất hiện ở 3
+  // Tổng quát hoá: không chỉ 2 đợt Pre/Post - 1 người có thể xuất hiện ở 3
   // đợt kiểm tra khác nhau trong cùng 1 file, vẫn ghép thành 1 người với 3
   // kết quả.
   it("ghép được nhiều hơn 2 đợt kiểm tra cho cùng 1 người (không giới hạn Pre/Post)", () => {
@@ -259,7 +259,7 @@ describe("buildImportPlan", () => {
     expect(actions[0].results).toEqual([{ roundLabel: "Post-test", score: 17, conflict: true, responses: null }]);
   });
 
-  it("còn dư Pre-only và Post-only khi không ghép được — không ép ghép sai", () => {
+  it("còn dư Pre-only và Post-only khi không ghép được - không ép ghép sai", () => {
     const actions = buildImportPlan(
       [
         row({ employeeName: "Trần Trường Vinh", roundLabel: "Pre-test", score: 16 }),

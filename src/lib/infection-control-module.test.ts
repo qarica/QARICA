@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
-// Module mới theo yêu cầu tường minh: "Kiểm soát nhiễm khuẩn" — mảng bắt
+// Module mới theo yêu cầu tường minh: "Kiểm soát nhiễm khuẩn" - mảng bắt
 // buộc trong Bộ tiêu chí chất lượng bệnh viện, trước đây QARICA chưa có
 // module riêng. Phạm vi đã chốt tường minh: Giám sát nhiễm khuẩn bệnh viện
-// (HAI) + Giám sát vệ sinh tay — KHÔNG làm riêng phơi nhiễm nghề nghiệp/kim
+// (HAI) + Giám sát vệ sinh tay - KHÔNG làm riêng phơi nhiễm nghề nghiệp/kim
 // đâm (dùng chung module Sự cố & Phản ánh đã có, tránh trùng lặp nghiệp vụ).
 describe("Migration: infection_control_cases + hand_hygiene_audits", () => {
   const migration = read("supabase/migrations/20261119000000_infection_control_v1.sql");
@@ -29,13 +29,13 @@ describe("Migration: infection_control_cases + hand_hygiene_audits", () => {
     expect(migration).toContain("constraint hand_hygiene_compliant_le_observed check (opportunities_compliant <= opportunities_observed)");
   });
 
-  it("neo quyền mặc định vào Đo lường & Giám sát (monitoring.view/monitoring.perform) — hoạt động IPC gần nhất với giám sát QLCL đang làm", () => {
+  it("neo quyền mặc định vào Đo lường & Giám sát (monitoring.view/monitoring.perform) - hoạt động IPC gần nhất với giám sát QLCL đang làm", () => {
     expect(migration).toContain("p_old.code='monitoring.view'");
     expect(migration).toContain("p_old.code='monitoring.perform'");
   });
 });
 
-describe("API /api/infection-control/cases — ranh giới view/manage nhất quán", () => {
+describe("API /api/infection-control/cases - ranh giới view/manage nhất quán", () => {
   it("GET danh sách dùng infection_control.view, lọc theo organization_id", () => {
     const route = read("src/app/api/infection-control/cases/route.ts");
     expect(route).toContain('requireApiPermission("infection_control.view")');
@@ -58,7 +58,7 @@ describe("API /api/infection-control/cases — ranh giới view/manage nhất qu
   });
 });
 
-describe("API /api/infection-control/hand-hygiene — validate số liệu tuân thủ không vượt số cơ hội quan sát ở cả API lẫn DB (2 lớp)", () => {
+describe("API /api/infection-control/hand-hygiene - validate số liệu tuân thủ không vượt số cơ hội quan sát ở cả API lẫn DB (2 lớp)", () => {
   it("POST từ chối opportunities_compliant > opportunities_observed", () => {
     const route = read("src/app/api/infection-control/hand-hygiene/route.ts");
     expect(route).toContain('requireApiPermission("infection_control.manage")');
@@ -96,7 +96,7 @@ describe("Trang /infection-control và /infection-control/hand-hygiene, điều 
   });
 });
 
-describe("infection-control-cases-client.tsx và hand-hygiene-audits-client.tsx — đúng quy ước UI chung của repo", () => {
+describe("infection-control-cases-client.tsx và hand-hygiene-audits-client.tsx - đúng quy ước UI chung của repo", () => {
   it("cả 2 client đều bọc bảng trong .table-wrap, modal title bọc trong .modal-head", () => {
     for (const path of ["src/components/infection-control-cases-client.tsx", "src/components/hand-hygiene-audits-client.tsx"]) {
       const client = read(path);

@@ -150,7 +150,7 @@ export function FiveSChecklistPreviewClient({
     <div className="table-wrap">
       <table style={{ fontSize:14 }}>
         <thead>
-          <tr><th style={{ width: 54, fontSize:13 }}>#</th><th style={{ minWidth: 130, fontSize:13 }}>Tiêu chuẩn</th><th style={{ minWidth: 330, fontSize:13 }}>Nội dung</th><th style={{ width: 80, textAlign: "center", fontSize:13 }}>Đạt</th><th style={{ width: 100, textAlign: "center", fontSize:13 }}>Không đạt</th><th style={{ width: 74, textAlign: "center", fontSize:13 }}>/</th><th style={{ minWidth: 220, fontSize:13 }}>Ghi chú</th></tr>
+          <tr><th style={{ width: 54, fontSize:13 }}>STT</th><th style={{ minWidth: 130, fontSize:13 }}>Tiêu chuẩn</th><th style={{ minWidth: 330, fontSize:13 }}>Nội dung</th><th style={{ width: 80, textAlign: "center", fontSize:13 }}>Đạt</th><th style={{ width: 100, textAlign: "center", fontSize:13 }}>Không đạt</th><th style={{ width: 74, textAlign: "center", fontSize:13 }}>/</th><th style={{ minWidth: 220, fontSize:13 }}>Ghi chú</th></tr>
         </thead>
         <tbody>
           {items.map((item, index) => {
@@ -176,7 +176,7 @@ export function FiveSChecklistPreviewClient({
                       <label className="span-2"><span>Nội dung khắc phục</span><input value={correction.description} onChange={(e) => updateCorrection(item.id, { description: e.target.value })} placeholder="Mô tả biện pháp đã thực hiện" /></label>
                       <label><span>Thời điểm báo</span><input type="time" value={correction.reportedAt} onChange={(e) => updateCorrection(item.id, { reportedAt: e.target.value })} /></label>
                       <label><span>Thời điểm kiểm tra lại</span><input type="time" value={correction.recheckedAt} onChange={(e) => updateCorrection(item.id, { recheckedAt: e.target.value })} /></label>
-                      <label><span>Kết quả kiểm tra lại</span><select value={correction.recheckResult} onChange={(e) => updateCorrection(item.id, { recheckResult: e.target.value as "PASS" | "FAIL" | "" })}><option value="">— Chưa kiểm tra —</option><option value="PASS">Đạt sau khắc phục</option><option value="FAIL">Vẫn không đạt</option></select></label>
+                      <label><span>Kết quả kiểm tra lại</span><select value={correction.recheckResult} onChange={(e) => updateCorrection(item.id, { recheckResult: e.target.value as "PASS" | "FAIL" | "" })}><option value="">- Chưa kiểm tra -</option><option value="PASS">Đạt sau khắc phục</option><option value="FAIL">Vẫn không đạt</option></select></label>
                       <div style={{ alignSelf: "end" }}>{elapsed == null ? <span className="muted tiny">Hệ thống sẽ kiểm tra mốc 05 phút khi đủ thời gian.</span> : <span className={`status-badge ${elapsed <= 5 ? "success" : "danger"}`}>{elapsed <= 5 ? `Kiểm tra lại sau ${elapsed} phút` : `Quá 05 phút · ${elapsed} phút`}</span>}</div>
                     </div>
                   </div>

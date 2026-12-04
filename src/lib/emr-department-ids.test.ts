@@ -2,11 +2,11 @@ import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 // Regression for a real request: EMR rollout items previously supported
-// exactly one department (department_id uuid, NULL meaning "toàn viện") —
+// exactly one department (department_id uuid, NULL meaning "toàn viện") -
 // there was no way to scope an item to several specific departments without
 // scoping it to every department. department_ids (uuid[]) replaces it as
 // the one source of truth; empty array keeps "toàn viện".
-describe("EMR rollout items — department_ids (multi-department) replaces department_id", () => {
+describe("EMR rollout items - department_ids (multi-department) replaces department_id", () => {
   it("has a migration that adds department_ids and drops the old single-value column", () => {
     const dir = "supabase/migrations";
     const files = readdirSync(dir).filter((f) => f.endsWith(".sql"));

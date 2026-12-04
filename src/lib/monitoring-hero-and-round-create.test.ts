@@ -6,16 +6,16 @@ import { describe, expect, it } from "vitest";
 //
 // 1) "Vỡ giao diện": the hero section's 4 stat spans ("13 mẫu bảng kiểm",
 //    "13 mẫu đã phát hành", "0 đợt trong năm", "0 việc cần xử lý") and the
-//    "Luồng TQM" flow line rendered visually concatenated with no spacing —
+//    "Luồng TQM" flow line rendered visually concatenated with no spacing -
 //    .monitoring-hero/.monitoring-hero-meta/.monitoring-flow had NEVER had a
 //    base CSS definition anywhere in the codebase; only qlvb-theme.css
 //    color-overrode them with !important, which only makes sense if a base
 //    layout already existed. It never did.
 // 2) "Thiếu nút mở đợt giám sát": the "Đợt giám sát" tab's toolbar only ever
-//    had a "Xóa bộ lọc" button — "+ Tạo mẫu bảng kiểm" existed only on the
+//    had a "Xóa bộ lọc" button - "+ Tạo mẫu bảng kiểm" existed only on the
 //    sibling "Mẫu bảng kiểm" tab, with no equivalent to actually open/create
 //    a monitoring round from this screen.
-describe("Monitoring — hero layout CSS exists; '+ Tạo đợt giám sát' button added next to Đợt giám sát", () => {
+describe("Monitoring - hero layout CSS exists; '+ Tạo đợt giám sát' button added next to Đợt giám sát", () => {
   const page = readFileSync("src/app/(app)/monitoring/page.tsx", "utf8");
   const client = readFileSync("src/components/monitoring-client.tsx", "utf8");
 

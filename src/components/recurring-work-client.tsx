@@ -183,7 +183,7 @@ function buildRule(form: FormState) {
 }
 
 function fmtDate(value?: string | null) {
-  if (!value) return "—";
+  if (!value) return "-";
   const [y, m, d] = value.split("-");
   return `${d}/${m}/${y}`;
 }
@@ -511,7 +511,7 @@ export function RecurringWorkClient({
           <span className="blueprint-code">{row.code}</span>
           <div className="blueprint-title">{row.title}</div>
           <div className="blueprint-meta">{row.scheduleHint}<br/>{row.department_name || row.departmentHint}{row.assignee_name ? ` · ${row.assignee_name}` : " · cần xác nhận người phụ trách"}{row.criteria.length ? ` · TC: ${row.criteria.join(", ")}` : ""}</div>
-          {row.automationKind === "MONITORING" ? <div className="blueprint-note">Tự động tạo cả <strong>Action + Đợt giám sát</strong>{row.checklist_label ? ` bằng ${row.checklist_label}` : "; chưa tìm thấy bảng kiểm nguồn"}.</div> : row.automationKind === "REPORT" ? <div className="blueprint-note">Tự động tạo <strong>Action + hồ sơ Báo cáo riêng cho từng kỳ</strong>. Trường nguồn chưa quy định sẽ được hỏi đúng 1 lần.</div> : row.scheduleNeedsChoice ? <div className="blueprint-note">Nguồn chưa ấn định ngày cụ thể — chỉ cần xác nhận lịch một lần.</div> : null}
+          {row.automationKind === "MONITORING" ? <div className="blueprint-note">Tự động tạo cả <strong>Action + Đợt giám sát</strong>{row.checklist_label ? ` bằng ${row.checklist_label}` : "; chưa tìm thấy bảng kiểm nguồn"}.</div> : row.automationKind === "REPORT" ? <div className="blueprint-note">Tự động tạo <strong>Action + hồ sơ Báo cáo riêng cho từng kỳ</strong>. Trường nguồn chưa quy định sẽ được hỏi đúng 1 lần.</div> : row.scheduleNeedsChoice ? <div className="blueprint-note">Nguồn chưa ấn định ngày cụ thể - chỉ cần xác nhận lịch một lần.</div> : null}
           <div className="blueprint-actions">{row.already_configured ? <span className="blueprint-done">✓ Đã kế thừa vào hệ thống</span> : <span className="recurring-muted">{row.sourceLabel}</span>}{canManage && !row.already_configured ? <button className="button primary small" disabled={busy} onClick={() => openBlueprint(row)}>Xem và thiết lập</button> : null}</div>
         </article>)}
       </div>
@@ -527,7 +527,7 @@ export function RecurringWorkClient({
         {filteredTemplates.map((row) => <tr key={row.id}>
           <td><div className="recurring-title"><strong>{row.title}</strong><small>{row.expected_result || "Chưa mô tả kết quả mong đợi"}</small></div></td>
           <td><strong>{cadenceLabel(row.recurrence_rule)}</strong><div className="recurring-muted">{fmtDate(row.start_date)}{row.end_date ? ` → ${fmtDate(row.end_date)}` : " → không giới hạn"} · hạn +{row.due_offset_days || 0} ngày</div></td>
-          <td><strong>{row.department_name || "—"}</strong><div className="recurring-muted">{row.assignment_target_type === "GROUP" ? "Nhóm · " : "Cá nhân · "}{row.assignee_name || "Chưa phân công"}</div></td>
+          <td><strong>{row.department_name || "-"}</strong><div className="recurring-muted">{row.assignment_target_type === "GROUP" ? "Nhóm · " : "Cá nhân · "}{row.assignee_name || "Chưa phân công"}</div></td>
           <td><div className="recurring-run-stat"><strong>{row.automation_kind === "REMINDER" ? `${row.pending_count} kỳ nhắc trên lịch` : `${row.generated_count} Action đã sinh`}</strong><span>{row.automation_kind !== "REMINDER" && row.pending_count ? `${row.pending_count} run chờ xử lý · ` : ""}{row.latest_planned_date ? `gần nhất ${fmtDate(row.latest_planned_date)}` : "chưa có run"}</span></div></td>
           <td><span className={`recurring-status ${row.is_active ? "active" : "inactive"}`}>{row.is_active ? "Đang bật" : "Đã ngưng"}</span></td>
           <td><div className="recurring-actions">{canManage ? <><button className="button tertiary small" disabled={busy} onClick={() => openEdit(row)}>Sửa</button><button className="button secondary small" disabled={busy} onClick={() => toggle(row)}>{row.is_active ? "Ngưng" : "Kích hoạt"}</button></> : <span className="recurring-muted">Chỉ xem</span>}</div></td>
@@ -576,7 +576,7 @@ export function RecurringWorkClient({
             <details className="recurring-field span-2">
               <summary style={{ cursor: "pointer", fontSize: 10, fontWeight: 850, color: "#64748b" }}>Điều chỉnh đơn vị chủ trì</summary>
               <label style={{ marginTop: 8 }}>Khoa/Phòng chủ trì *</label>
-              <select value={form.lead_department_id} onChange={(e) => patch("lead_department_id", e.target.value)}><option value="">— Chọn đơn vị —</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>
+              <select value={form.lead_department_id} onChange={(e) => patch("lead_department_id", e.target.value)}><option value="">- Chọn đơn vị -</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>
             </details>
             {form.automation_kind !== "REMINDER" ? <>
               <div className="recurring-field span-2"><label>Kết quả mong đợi *</label><textarea value={form.expected_result} onChange={(e) => patch("expected_result", e.target.value)} placeholder="Sản phẩm/kết quả phải hoàn thành ở mỗi kỳ" /></div>
@@ -584,8 +584,8 @@ export function RecurringWorkClient({
             </> : <div className="span-2 scope-note" style={{margin:0}}><strong>Nhắc việc trên lịch</strong> · Không tạo Action, không yêu cầu minh chứng và không đi qua workflow CAPA/verification.</div>}
             <div className="recurring-field span-2"><label>Đầu ra tự động</label><select value={form.automation_kind} onChange={(e) => patch("automation_kind", e.target.value as "REMINDER" | "ACTION" | "MONITORING" | "REPORT")}><option value="REMINDER">Chỉ nhắc việc trên lịch</option><option value="ACTION">Chỉ tạo Action</option><option value="MONITORING">Tạo Action + Đợt giám sát</option><option value="REPORT">Tạo Action + Báo cáo từng kỳ</option></select><small>QARICA chỉ tự tạo hồ sơ nghiệp vụ khi đã đủ dữ liệu nguồn bắt buộc; phần còn thiếu sẽ được hỏi ngay bên dưới.</small></div>
             {form.automation_kind === "MONITORING" ? <>
-              <div className="recurring-field"><label>Bảng kiểm đã phát hành *</label><select value={form.automation_ref_id} onChange={(e) => patch("automation_ref_id", e.target.value)}><option value="">— Chọn bảng kiểm —</option>{checklists.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></div>
-              <div className="recurring-field"><label>Khoa/phòng được giám sát</label><select value={form.automation_target_department_id} onChange={(e) => patch("automation_target_department_id", e.target.value)}><option value="">— Không cố định theo khoa —</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></div>
+              <div className="recurring-field"><label>Bảng kiểm đã phát hành *</label><select value={form.automation_ref_id} onChange={(e) => patch("automation_ref_id", e.target.value)}><option value="">- Chọn bảng kiểm -</option>{checklists.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></div>
+              <div className="recurring-field"><label>Khoa/phòng được giám sát</label><select value={form.automation_target_department_id} onChange={(e) => patch("automation_target_department_id", e.target.value)}><option value="">- Không cố định theo khoa -</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></div>
               <div className="recurring-field span-2"><label>Phạm vi/khu vực giám sát</label><input value={form.automation_target_area} onChange={(e) => patch("automation_target_area", e.target.value)} placeholder="Ví dụ: Toàn bộ Tòa A và Tòa B" /><small>Cần ít nhất một trong hai: khoa/phòng hoặc phạm vi khu vực.</small></div>
             </> : form.automation_kind === "REPORT" ? <>
               <div className="recurring-field"><label>Nơi nhận báo cáo *</label><input value={form.automation_report_recipient} onChange={(e) => patch("automation_report_recipient", e.target.value)} placeholder="Ví dụ: Sở Y tế / Ban Giám đốc" /></div>

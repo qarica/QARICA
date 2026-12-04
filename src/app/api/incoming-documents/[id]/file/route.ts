@@ -26,7 +26,7 @@ async function loadDocument(admin: ReturnType<typeof createAdminClient>, id: str
   return admin.from("incoming_documents").select("id,organization_id,file_path,file_name").eq("id", id).maybeSingle();
 }
 
-// Đính kèm bản gốc PDF/DOCX vào một công văn đến đã có — "lưu trước, đính
+// Đính kèm bản gốc PDF/DOCX vào một công văn đến đã có - "lưu trước, đính
 // kèm sau", đúng quy ước đã dùng ở document_publications. Thường gọi ngay
 // sau khi tạo công văn bằng chính file đã dùng để AI đọc (nếu có).
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -43,7 +43,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (docError) return NextResponse.json({ error: docError.message }, { status: 400 });
   if (!doc || doc.organization_id !== organizationId) return NextResponse.json({ error: "Không tìm thấy công văn." }, { status: 404 });
 
-  const formData = await request.formData();
+  const formData = await request.formData().catch(() => null);
+  if (!formData) return NextResponse.json({ error: "Yêu cầu phải gửi dạng form (multipart)." }, { status: 400 });
   const fileValue = formData.get("file");
   if (!(fileValue instanceof File)) return NextResponse.json({ error: "Vui lòng chọn file." }, { status: 400 });
   if (fileValue.size <= 0) return NextResponse.json({ error: "File đang trống." }, { status: 400 });
@@ -82,7 +83,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   return NextResponse.json({ ok: true, file_name: originalFileName });
 }
 
-// Link xem/tải file còn hiệu lực ngắn — không lưu URL dài hạn, giống đúng
+// Link xem/tải file còn hiệu lực ngắn - không lưu URL dài hạn, giống đúng
 // quy ước /api/document-publications/[id]/file.
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiPermission("incoming_documents.view");

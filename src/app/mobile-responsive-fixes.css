@@ -95,7 +95,7 @@
   }
 
   /* Real report (phone screenshot): the year-selector box visibly overlapped
-     the hamburger/sidebar-toggle button. Root cause — topbar-right holds 6-7
+     the hamburger/sidebar-toggle button. Root cause - topbar-right holds 6-7
      fixed-width icons (year selector, calendar, inbox, notebook, modules,
      notification bell, profile) that together need more width than remains
      next to topbar-left (flex:0 0 auto, never shrinks) on a narrow phone;
@@ -106,7 +106,7 @@
      of overflow left: the year selector (first child, most used) stays the
      first visible icon right after the hamburger, and anything that doesn't
      fit (profile/avatar, further right) scrolls into view instead of ever
-     bleeding into topbar-left — overlap becomes structurally impossible
+     bleeding into topbar-left - overlap becomes structurally impossible
      regardless of exact icon count/width on any given phone. */
   .workspace-app .topbar-right {
     flex: 1 1 auto !important;
@@ -220,7 +220,7 @@
     min-height: 42px !important;
   }
 
-  /* Admin (and every other workspace-root module) shares this one strip —
+  /* Admin (and every other workspace-root module) shares this one strip -
      workspace-shell.css's own comment already flags that .workspace-tabs
      previously had no layout rule at all; its current flex-wrap:wrap keeps it
      safe from page overflow but turns Admin's 8 tabs into a tall multi-row
@@ -238,16 +238,16 @@
      (context on its own row, tabs wrapping below). Here the strip is
      instead a single non-wrapping scrollable row (flex-wrap:nowrap above),
      so that 100% width survives unopposed and makes the context label
-     claim the entire row before any tab is visible — exactly the "chỉ
+     claim the entire row before any tab is visible - exactly the "chỉ
      thấy nửa màn hình" bug where only the eyebrow/title showed and every
      tab (Kế hoạch/Lịch QLCL/...) was scrolled off past the right edge.
-     Must explicitly reset width back to auto here, not just flex-basis —
+     Must explicitly reset width back to auto here, not just flex-basis -
      an explicit width wins over a flex-basis of "auto". A percentage
      max-width alone isn't enough: a longer module title (e.g. "Đo lường
      chất lượng") still wraps inside that percentage, making the row tall
      and pushing the vertically-centered tabs visually below the context
      text like a second, broken row. The strip already scrolls
-     horizontally, so there is no need to wrap the context text at all —
+     horizontally, so there is no need to wrap the context text at all -
      keep it single-line/compact instead, same as every tab already is. */
   .workspace-app .workspace-context {
     flex: 0 0 auto !important;
@@ -272,14 +272,14 @@
   }
 
   /* Báo cáo thực tế (trang "Đo lường chất lượng", chỉ 2 tab): hàng tab vẫn
-     cuộn ngang đúng như thiết kế ở trên (không tràn trang — htmlScrollWidth
+     cuộn ngang đúng như thiết kế ở trên (không tràn trang - htmlScrollWidth
      đo được không đổi), nhưng KHÔNG có bất kỳ gợi ý thị giác nào cho biết
-     còn tab bị cuộn khuất (không mờ dần ở mép phải, không thanh cuộn) — tab
+     còn tab bị cuộn khuất (không mờ dần ở mép phải, không thanh cuộn) - tab
      thứ 2 trông như bị cắt mất, giống hệt các lỗi "cứng, không cuộn được"
      đã sửa trước đó (Gantt, ma trận khoa/phòng), dù bản chất kỹ thuật khác
      (ở đây cuộn được, chỉ là không ai biết để cuộn). Khi cả hàng chỉ có tối
      đa 2 tab, bọc xuống dòng thay vì cuộn ẩn là đủ cho dòng thứ 2 (không cần
-     cuộn) — quay lại đúng bố cục gốc của workspace-shell.css (context full
+     cuộn) - quay lại đúng bố cục gốc của workspace-shell.css (context full
      width, tab bọc xuống bên dưới) CHỈ cho trường hợp này; từ 3 tab trở lên
      (vd Admin 8 tab) vẫn giữ nguyên hành vi cuộn ngang ở trên, không đổi. */
   .workspace-app .workspace-strip-inner:not(:has(.workspace-tab:nth-child(3))) {
@@ -333,14 +333,14 @@
      .kpi-grid's own @620px rule in globals.css still forces 2 columns; .exec-kpis
      (Analytics' 5 executive KPI cards) and .legacy-grid3 (Dashboard's
      "Tiến độ kế hoạch chất lượng năm" + "Gantt đề án cải tiến trọng tâm" /
-     "Điểm nóng cần chú ý" rows) have no responsive rule at all — the latter is
+     "Điểm nóng cần chú ý" rows) have no responsive rule at all - the latter is
      also pinned to a hard-coded inline 0.7fr/1.3fr split, which only a
      stylesheet !important rule loaded after it (this file) can override.
 
      The bare .kpis class (and its per-module namesakes .cs-kpis, .av2-kpis,
      .ops-kpis, .rp-kpis, .tqm-registry-kpis used respectively by CorrectiveSafetyOverview,
      AssessmentInspectionOverviewV2, OperationsObligationsOverview, RiskProactiveOverview
-     and TqmRegistryOverview — the shared overview components behind
+     and TqmRegistryOverview - the shared overview components behind
      RegistryModulePage, i.e. Đánh giá & Kiểm tra, Findings/Feedback,
      Directives/Reports, FMEA, and every other registry module) repeats the
      exact same defect on every page that defines it (Việc của tôi, Kế hoạch &
@@ -350,7 +350,7 @@
      breakpoint ever reaches 1 column, so it stays 2-up all the way to 320px.
 
      Báo cáo thực tế (ảnh chụp "Tổng hợp 5S toàn viện" trên điện thoại): .tqm-grid
-     (biểu đồ Xu hướng + TqmDonut ở /monitoring/5s-tong-hop) cùng lỗi — còn
+     (biểu đồ Xu hướng + TqmDonut ở /monitoring/5s-tong-hop) cùng lỗi - còn
      nặng hơn vì bị khoá cứng bằng inline style={{gridTemplateColumns:"1.2fr
      .8fr"}} ngay trên phần tử, nên donut 190px bị ép vào cột .8fr quá hẹp và
      tràn ra ngoài khung hình. /monitoring (trang chính) không dính vì tự khai
@@ -394,7 +394,7 @@
 
   /* recurring-work-client.tsx (Lịch QLCL's "Định kỳ" view) already sets its
      own !important 2-column rule at 900px with the same specificity as the
-     generic .workspace-app .kpis rule above — tie-break on source order is
+     generic .workspace-app .kpis rule above - tie-break on source order is
      unreliable between a <head> stylesheet and a component's own <style>, so
      this one needs the extra .recurring-work-client qualifier to unambiguously
      win on specificity instead. */
@@ -402,9 +402,9 @@
     grid-template-columns: 1fr !important;
   }
 
-  /* Lịch QLCL (calendar/page.tsx) is otherwise a well-built mobile page — it
+  /* Lịch QLCL (calendar/page.tsx) is otherwise a well-built mobile page - it
      swaps its 7-column month grid for a dedicated .calendar-mobile-agenda list
-     below 760px rather than trying to shrink a calendar grid — but its own
+     below 760px rather than trying to shrink a calendar grid - but its own
      .quality-calendar-page .kpi-grid rule at that same breakpoint has the same
      "collapses to 2 columns and stops" bug, and its extra page-scope class
      gives it higher specificity than the generic .workspace-app .kpi-grid
@@ -426,7 +426,7 @@
   /* Same fix, verified case-by-case for other module KPI/summary-card rows
      that also have no responsive rule of their own: Đo lường & Giám sát's
      6-KPI row and donut+trend row, and EMR's category readiness grid. A
-     generic "*-grid"/"*-kpis" wildcard was considered and rejected here —
+     generic "*-grid"/"*-kpis" wildcard was considered and rejected here -
      this codebase also has many *-grid classes that are real multi-column
      visualizations (calendar-grid, tqm-gantt-grid, risk-heatmap-grid,
      fishbone-grid, …) that must keep their own column math, so each wrapper
@@ -542,7 +542,7 @@
      turns .mobile-current-page on (page title next to the hamburger button),
      but at this narrower width topbar-left (flex:0 0 auto, so it never
      shrinks) and the year selector + icon row on the right both need their
-     full natural width — together they don't fit, and the page-title text
+     full natural width - together they don't fit, and the page-title text
      visibly runs into/behind the year selector box instead of being
      clipped. The title is already shown prominently in the page body right
      below the topbar, so hide this duplicate here rather than trying to

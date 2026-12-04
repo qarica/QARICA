@@ -15,7 +15,7 @@ describe("HCM date helpers", () => {
 
   // Phát hiện từ "Việc sắp đến hạn" hiện sai ngày (07/10, 09/10) so với note
   // cá nhân thật (08/10, 10/10): personal-reminders.tsx lưu due_at bằng
-  // new Date(`${due}T00:00:00`).toISOString() — nửa đêm giờ VN (UTC+7) quy
+  // new Date(`${due}T00:00:00`).toISOString() - nửa đêm giờ VN (UTC+7) quy
   // đổi ra UTC lùi về 17h hôm trước, nên chuỗi ISO trả về có NGÀY UTC lùi 1
   // ngày so với ngày người dùng thật sự chọn.
   it("hcmDateKey recovers the VN calendar date the user picked, even though the stored UTC date is one day earlier", () => {

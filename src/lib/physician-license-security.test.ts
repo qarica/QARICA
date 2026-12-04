@@ -4,7 +4,7 @@ import path from "node:path";
 
 const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
 
-// Theo dõi hành nghề bác sĩ: deadline compliance tracking (Tổ Hành chính) —
+// Theo dõi hành nghề bác sĩ: deadline compliance tracking (Tổ Hành chính) -
 // no checklist, no approval chain, its own lean table.
 describe("Physician license tracking module security and control gates", () => {
   it("separates view and manage permissions at API boundaries", () => {
@@ -60,7 +60,7 @@ describe("Physician license deadline rules", () => {
 });
 
 // Real finding from a full-app review: the table only ever showed "Quá hạn"
-// AFTER the deadline had already passed (client-computed, deadline < today) —
+// AFTER the deadline had already passed (client-computed, deadline < today) -
 // nothing warned proactively while there was still time to register, even
 // though these windows are short (10/14/60 ngày) and missing one risks BHYT
 // xuất toán. Fixed two ways: (1) an immediate client-side "Sắp hết hạn" badge,
@@ -83,7 +83,7 @@ describe("Physician license proactive due-soon warning (not just after-the-fact 
 
   // Real finding from a full-app review: physician_license.view was granted
   // broadly (backfilled onto every role that already had tasks.view) with no
-  // department scope at all — any view-only account could see every
+  // department scope at all - any view-only account could see every
   // physician's registration hospital-wide, not just its own khoa/phòng.
   // Only physician_license.manage (Tổ Hành chính, who must track compliance
   // across the whole hospital) legitimately needs the full list.

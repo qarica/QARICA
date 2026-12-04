@@ -45,10 +45,10 @@ export async function callApi(url: string, method: string, body?: unknown) {
   return json;
 }
 
-/** Tên hiển thị trong ô chọn vật tư (datalist): "MÃ — Tên". */
-export const itemLabel = (i: { code: string; name: string }) => `${i.code} — ${i.name}`;
+/** Tên hiển thị trong ô chọn vật tư (datalist): "MÃ - Tên". */
+export const itemLabel = (i: { code: string; name: string }) => `${i.code} - ${i.name}`;
 
-/** Từ chữ người dùng gõ/chọn tìm ra vật tư: khớp nhãn "MÃ — Tên", mã vật tư hoặc mã vạch (không phân biệt hoa/thường). */
+/** Từ chữ người dùng gõ/chọn tìm ra vật tư: khớp nhãn "MÃ - Tên", mã vật tư hoặc mã vạch (không phân biệt hoa/thường). */
 export function resolveItem(items: Item[], text: string): Item | null {
   const t = text.trim().toLowerCase();
   if (!t) return null;

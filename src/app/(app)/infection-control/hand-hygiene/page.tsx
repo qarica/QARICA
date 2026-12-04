@@ -22,7 +22,7 @@ export default async function HandHygieneAuditsPage() {
     <div className="page-stack">
       <PageHeader
         title="Giám sát vệ sinh tay"
-        description="Ghi nhận đợt quan sát tuân thủ vệ sinh tay (5 thời điểm) theo khoa/phòng — một trong các chỉ số kiểm soát nhiễm khuẩn bắt buộc của Bộ tiêu chí chất lượng bệnh viện."
+        description="Ghi nhận đợt quan sát tuân thủ vệ sinh tay (5 thời điểm) theo khoa/phòng - một trong các chỉ số kiểm soát nhiễm khuẩn bắt buộc của Bộ tiêu chí chất lượng bệnh viện."
         icon="droplets"
       />
       <NavGroupBar group="infection-control" active="/infection-control/hand-hygiene" ariaLabel="Luồng việc Kiểm soát nhiễm khuẩn" emptyText="Không có ca nhiễm khuẩn nào chờ xác nhận." />

@@ -9,16 +9,16 @@ type FormItemLike = {
 
 // Yêu cầu tường minh của người dùng: khi 1 mục Biểu mẫu (BIEU_MAU) được đánh
 // dấu "Cần đào tạo", hệ thống tự tạo luôn 1 nhiệm vụ Đào tạo (DAO_TAO) liên
-// kết ngược tới đúng biểu mẫu đó — không bắt người dùng mở lại menu Đào tạo
+// kết ngược tới đúng biểu mẫu đó - không bắt người dùng mở lại menu Đào tạo
 // để khai báo thủ công như trước (link "Tạo nhiệm vụ đào tạo →" cũ). Đối
 // tượng cần đào tạo kế thừa "Đối tượng thực hiện" (details.target_roles) và
-// phạm vi áp dụng kế thừa department_ids của chính biểu mẫu — cùng một dữ
+// phạm vi áp dụng kế thừa department_ids của chính biểu mẫu - cùng một dữ
 // liệu, không khai báo lại.
 //
 // Idempotent theo related_form_id: chỉ tạo khi CHƯA có nhiệm vụ đào tạo nào
-// tham chiếu item này — gọi lại nhiều lần (mỗi lần sửa biểu mẫu vẫn giữ "Cần
+// tham chiếu item này - gọi lại nhiều lần (mỗi lần sửa biểu mẫu vẫn giữ "Cần
 // đào tạo") không tạo trùng. Không đồng bộ ngược khi biểu mẫu đổi phạm vi sau
-// đó — nhiệm vụ đào tạo là 1 bản ghi độc lập từ lúc tạo, giống cách link thủ
+// đó - nhiệm vụ đào tạo là 1 bản ghi độc lập từ lúc tạo, giống cách link thủ
 // công cũ hoạt động.
 export async function autoCreateTrainingTaskIfNeeded(
   admin: ReturnType<typeof createAdminClient>,

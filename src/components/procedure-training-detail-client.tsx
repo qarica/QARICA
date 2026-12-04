@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- Mã QR là data URL tạo client-side (qrcode), không phải ảnh tĩnh/remote để Next tối ưu (theo đúng quy ước đã dùng ở medical-equipment-detail-client.tsx). */
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
@@ -39,7 +40,7 @@ type QuestionRow = { question_no: number; correct_answer: string; question_text:
 type Department = { id: string; name: string; staff_count?: number | null };
 type Registration = { id: string; employee_name: string; employee_code: string | null; department: string | null; job_title: string | null; registered_at: string; round_id: string | null };
 
-// "Các danh sách dài thì thu gọn mặc định, cần thì bấm nút mở rộng" — ngưỡng
+// "Các danh sách dài thì thu gọn mặc định, cần thì bấm nút mở rộng" - ngưỡng
 // chung cho mọi danh sách dài trong trang chi tiết đào tạo (nhân sự & điểm,
 // bảng xếp hạng, tuyên dương).
 const LIST_COLLAPSE_LIMIT = 8;
@@ -66,13 +67,13 @@ type ImportActionPreview =
 
 const STATUS_LABEL: Record<string, string> = {
   TRAINED: "Đã đào tạo",
-  PLANNED: "Chưa đào tạo — đã có kế hoạch",
-  NOT_PLANNED: "Chưa đào tạo — chưa có kế hoạch",
+  PLANNED: "Chưa đào tạo - đã có kế hoạch",
+  NOT_PLANNED: "Chưa đào tạo - chưa có kế hoạch",
 };
 
 function formatDate(value: string | null) {
-  if (!value) return "—";
-  return new Intl.DateTimeFormat("vi-VN", { dateStyle: "short" }).format(new Date(`${value}T00:00:00`));
+  if (!value) return "-";
+  return new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(`${value}T00:00:00`));
 }
 
 function avg(nums: number[]): number | null {
@@ -116,12 +117,12 @@ export function ProcedureTrainingDetailClient({
   const [registrations, setRegistrations] = useState(initialRegistrations);
   const [error, setError] = useState("");
 
-  // "+ Thêm đợt" không có ô nhập thang điểm riêng cho từng đợt — round.score_max
+  // "+ Thêm đợt" không có ô nhập thang điểm riêng cho từng đợt - round.score_max
   // gần như luôn null trên dữ liệu thật, chỉ training.test_score_max (tab
   // Thông tin đào tạo) mới thật sự được admin điền. Dùng round.score_max làm
   // thang điểm nếu có (vd nhập từ file import), nếu không thì lấy mặc định
-  // từ training — tính 1 lần ở đây, truyền xuống mọi nơi hiển thị/so điểm,
-  // tránh mỗi chỗ đọc thẳng round.score_max rồi âm thầm ra "—"/không vẽ được
+  // từ training - tính 1 lần ở đây, truyền xuống mọi nơi hiển thị/so điểm,
+  // tránh mỗi chỗ đọc thẳng round.score_max rồi âm thầm ra "-"/không vẽ được
   // biểu đồ % (báo cáo thực tế: "% thang điểm" trống, chưa vẽ được cột).
   const effectiveRounds = useMemo(() => rounds.map((r) => ({ ...r, score_max: r.score_max ?? training.test_score_max })), [rounds, training.test_score_max]);
   const roundById = useMemo(() => new Map(effectiveRounds.map((r) => [r.id, r])), [effectiveRounds]);
@@ -149,7 +150,7 @@ export function ProcedureTrainingDetailClient({
     ...(attendanceOnly ? [] : ([["analysis", "Phân tích"]] as [typeof tab, string][])),
   ];
   const activeTab = (attendanceOnly && (tab === "questions" || tab === "analysis")) || (!attendanceOnly && tab === "attendance") ? "roster" : tab;
-  // Gom tab thành 3 BƯỚC (Chuẩn bị · Tổ chức lớp · Kết quả) — mỗi lúc chỉ hiện vài tab của bước đang xem.
+  // Gom tab thành 3 BƯỚC (Chuẩn bị · Tổ chức lớp · Kết quả) - mỗi lúc chỉ hiện vài tab của bước đang xem.
   const steps = stepsFor(attendanceOnly);
   const activeStep = stepOfTab(steps, activeTab);
   const tabLabel = new Map<DetailTab, string>(tabItems);
@@ -178,6 +179,7 @@ export function ProcedureTrainingDetailClient({
             </select>
           </label>
           <span className="muted tiny">{classOptions.length} lớp cùng chủ đề</span>
+          <Link className="button secondary small" href={`/procedure-trainings/${training.id}/summary`}>Tổng hợp tất cả lớp</Link>
         </div>
       ) : null}
       <div className="ptd-steps" role="group" aria-label="Các bước của lớp đào tạo">
@@ -374,7 +376,7 @@ export function ProcedureTrainingDetailClient({
 }
 
 // ---------------------------------------------------------------------------
-// Tab: Thông tin đào tạo — form thường, không sửa-tại-chỗ trong bảng (báo cáo
+// Tab: Thông tin đào tạo - form thường, không sửa-tại-chỗ trong bảng (báo cáo
 // thực tế: "giao diện xấu và ko đẹp, cứng đờ ko kéo được").
 // ---------------------------------------------------------------------------
 function buildInfoDraft(training: Training) {
@@ -420,7 +422,7 @@ function InfoTab({
 
   // "Tập huấn chỉ quét QR điểm danh, chưa cần làm test": chuyển lớp giữa chế độ có bài test và
   // chế độ chỉ điểm danh. Sang chế độ chỉ điểm danh thì server đóng luôn link làm bài của mọi đợt
-  // kiểm tra (dữ liệu đợt/câu hỏi/điểm đã có KHÔNG bị xoá — chỉ ẩn khỏi giao diện).
+  // kiểm tra (dữ liệu đợt/câu hỏi/điểm đã có KHÔNG bị xoá - chỉ ẩn khỏi giao diện).
   async function setAttendanceOnly(next: boolean) {
     if (next === !!training.is_attendance_only) return;
     const message = next
@@ -444,7 +446,7 @@ function InfoTab({
     if (next) setRounds((v) => v.map((r) => ({ ...r, is_open_for_submission: false })));
   }
 
-  // Báo cáo thực tế: "Phải có nút bấm hoàn thành lớp" — trước đây muốn đánh
+  // Báo cáo thực tế: "Phải có nút bấm hoàn thành lớp" - trước đây muốn đánh
   // dấu status="TRAINED" phải bấm "Sửa" mở form rồi đổi dropdown "Trạng
   // thái" rồi lưu, không rõ ràng là 1 hành động "hoàn thành lớp". Thêm nút
   // bấm 1 chạm riêng ở màn xem (không cần mở form sửa); đánh dấu xong thì
@@ -493,14 +495,14 @@ function InfoTab({
     setTraining({ ...training, ...body.training });
     setDraft((v) => ({ ...v, status: "TRAINED" }));
     // API đã tự đóng is_open_for_submission của mọi đợt kiểm tra ở server
-    // (xem PATCH /api/procedure-trainings/[id]/route.ts) — phản ánh lại ở
+    // (xem PATCH /api/procedure-trainings/[id]/route.ts) - phản ánh lại ở
     // state cục bộ để tab "Nhân sự & điểm" hiện đúng ngay, không cần tải lại
     // trang.
     setRounds((v) => v.map((r) => ({ ...r, is_open_for_submission: false })));
   }
 
   // "1 chủ đề đào tạo có thể có nhiều lớp khác nhau, chủ động khai báo thông
-  // tin lớp và kế thừa thông tin đợt cũ" — tạo 1 lớp (procedure_trainings)
+  // tin lớp và kế thừa thông tin đợt cũ" - tạo 1 lớp (procedure_trainings)
   // MỚI kế thừa tên/mã quy trình/giảng viên/thang điểm, rồi chuyển sang
   // trang lớp mới để sửa lại thời gian/địa điểm cho đúng.
   // Xoá lớp ngay trong trang chi tiết (trước chỉ xoá được từ danh sách). Dùng chung DELETE
@@ -523,7 +525,7 @@ function InfoTab({
   }
 
   async function duplicateTraining() {
-    // Báo cáo thực tế: "Bấm tạo lớp mới mất hết dữ liệu cũ" — kiểm tra trực
+    // Báo cáo thực tế: "Bấm tạo lớp mới mất hết dữ liệu cũ" - kiểm tra trực
     // tiếp trên Supabase sống xác nhận KHÔNG mất dữ liệu (lớp cũ vẫn còn
     // nguyên nhân sự/đợt kiểm tra/điểm/câu hỏi); nguyên nhân là chuyển trang
     // ngay sang 1 lớp MỚI HOÀN TOÀN TRỐNG cùng tên/mã quy trình, nhìn như lớp
@@ -540,7 +542,7 @@ function InfoTab({
     }
     router.push(`/procedure-trainings/${body.training.id}`);
   }
-  // Mặc định KHÓA (chỉ xem) — báo cáo thực tế: "khi tạo xong thì phải lưu và
+  // Mặc định KHÓA (chỉ xem) - báo cáo thực tế: "khi tạo xong thì phải lưu và
   // che lại, cần sửa thì bấm sửa để tránh bấm nhầm" (cùng quy ước với Câu
   // hỏi & đáp án). Bấm "Sửa" mới mở lại form chỉnh sửa; "Hủy" bỏ thay đổi
   // chưa lưu và khóa lại.
@@ -628,7 +630,7 @@ function InfoTab({
               </div>
               <div>
                 <dt>Người đào tạo</dt>
-                <dd>{training.trainer || "—"}</dd>
+                <dd>{training.trainer || "-"}</dd>
               </div>
             </dl>
           </section>
@@ -637,15 +639,15 @@ function InfoTab({
             <dl className="ptd-info-grid">
               <div>
                 <dt>Thời gian</dt>
-                <dd>{training.session_1_time || "—"}</dd>
+                <dd>{training.session_1_time || "-"}</dd>
               </div>
               <div>
                 <dt>Địa điểm</dt>
-                <dd>{training.session_1_location || "—"}</dd>
+                <dd>{training.session_1_location || "-"}</dd>
               </div>
               <div>
                 <dt>Cách thức</dt>
-                <dd>{training.session_1_method || "—"}</dd>
+                <dd>{training.session_1_method || "-"}</dd>
               </div>
             </dl>
           </section>
@@ -655,11 +657,11 @@ function InfoTab({
               <dl className="ptd-info-grid">
                 <div>
                   <dt>Thang điểm mặc định (Pre/Post)</dt>
-                  <dd>{training.test_score_max ?? "—"}</dd>
+                  <dd>{training.test_score_max ?? "-"}</dd>
                 </div>
                 <div>
                   <dt>Điểm đạt</dt>
-                  <dd>{training.pass_threshold ?? "—"}</dd>
+                  <dd>{training.pass_threshold ?? "-"}</dd>
                 </div>
               </dl>
             </section>
@@ -669,11 +671,11 @@ function InfoTab({
             <dl className="ptd-info-grid ptd-info-grid-wide">
               <div>
                 <dt>Phản hồi QLCL</dt>
-                <dd>{training.feedback_qlcl || "—"}</dd>
+                <dd>{training.feedback_qlcl || "-"}</dd>
               </div>
               <div>
                 <dt>Ghi chú</dt>
-                <dd>{training.notes || "—"}</dd>
+                <dd>{training.notes || "-"}</dd>
               </div>
             </dl>
           </section>
@@ -683,7 +685,7 @@ function InfoTab({
             <button type="button" className="button secondary" onClick={() => setEditing(true)}>
               Sửa
             </button>
-            <button type="button" className="button tertiary" disabled={duplicating} onClick={() => void duplicateTraining()} title="Tạo 1 lớp mới cùng chủ đề, kế thừa thông tin của lớp này — dùng khi mở thêm 1 lớp/đợt khác ngày">
+            <button type="button" className="button tertiary" disabled={duplicating} onClick={() => void duplicateTraining()} title="Tạo 1 lớp mới cùng chủ đề, kế thừa thông tin của lớp này - dùng khi mở thêm 1 lớp/đợt khác ngày">
               {duplicating ? "Đang tạo..." : "+ Tạo lớp mới cùng chủ đề"}
             </button>
             <button
@@ -707,7 +709,7 @@ function InfoTab({
           .ptd-delete-class {
             margin-left: auto;
           }
-          /* qarica-readability.css ép .workspace-app select 13px kèm !important — phải ghi đè cùng mức để ô chọn khớp cỡ chữ 16px của các giá trị khác. */
+          /* qarica-readability.css ép .workspace-app select 13px kèm !important - phải ghi đè cùng mức để ô chọn khớp cỡ chữ 16px của các giá trị khác. */
           .ptd-info-select {
             width: 100%;
             min-height: 40px;
@@ -796,7 +798,7 @@ function InfoTab({
               type="number"
               min={0}
               disabled={!canManage}
-              placeholder="VD: 12 — để trống nếu không áp dụng đạt/không đạt"
+              placeholder="VD: 12 - để trống nếu không áp dụng đạt/không đạt"
               value={draft.pass_threshold}
               onChange={(e) => setDraft((v) => ({ ...v, pass_threshold: e.target.value }))}
             />
@@ -844,7 +846,7 @@ function InfoTab({
 }
 
 // ---------------------------------------------------------------------------
-// Tab: Nhân sự & điểm — quản lý đợt kiểm tra (round), nhân sự, điểm theo
+// Tab: Nhân sự & điểm - quản lý đợt kiểm tra (round), nhân sự, điểm theo
 // từng đợt, và tra cứu đúng/sai từng câu cho 1 người.
 // ---------------------------------------------------------------------------
 function RosterTab({
@@ -899,9 +901,9 @@ function RosterTab({
   const [toggleBusyId, setToggleBusyId] = useState<string | null>(null);
 
   // Báo cáo thực tế (khảo sát giấy cũ): "Mục đơn vị phụ trách là khoa phòng
-  // nên 1 số nhân viên điền chưa đúng" — đơn vị phải chọn từ danh mục
+  // nên 1 số nhân viên điền chưa đúng" - đơn vị phải chọn từ danh mục
   // khoa/phòng đã cấu hình, không tự gõ; dữ liệu cũ/nhập tay trước đó có thể
-  // không khớp danh mục (sai chính tả, viết tắt, đơn vị bên ngoài...) — đánh
+  // không khớp danh mục (sai chính tả, viết tắt, đơn vị bên ngoài...) - đánh
   // dấu "Cần xác nhận lại" để admin tự sửa, không tự động đổi dữ liệu người dùng.
   const departmentNameSet = useMemo(() => new Set(departments.map((d) => d.name.trim().toLocaleLowerCase("vi"))), [departments]);
   function isDeptMismatch(dept: string | null) {
@@ -947,7 +949,7 @@ function RosterTab({
     setRounds((v) => v.map((r) => (r.id === round.id ? { ...r, ...body.round } : r)));
   }
 
-  // "Trộn thứ tự câu hỏi" theo từng đợt — mỗi người quét QR nhận thứ tự khác nhau.
+  // "Trộn thứ tự câu hỏi" theo từng đợt - mỗi người quét QR nhận thứ tự khác nhau.
   async function toggleRoundShuffle(round: Round) {
     setError("");
     setToggleBusyId(round.id);
@@ -1074,7 +1076,7 @@ function RosterTab({
   }
 
   // "Chưa có bộ lọc hay gì đó để biết sau tập huấn bao nhiêu người pass, bao
-  // nhiêu người học lại, danh sách" — đếm theo computePassStatus (1 nguồn
+  // nhiêu người học lại, danh sách" - đếm theo computePassStatus (1 nguồn
   // sự thật duy nhất với cột "Kết quả" và route xuất Excel) + bộ lọc để lọc
   // thẳng ra danh sách cần học lại.
   const statusByAttendeeId = useMemo(() => {
@@ -1095,13 +1097,13 @@ function RosterTab({
 
   return (
     <>
-      {/* Lớp chỉ điểm danh (tập huấn không có bài test) không có đợt kiểm tra — ẩn cả panel. */}
+      {/* Lớp chỉ điểm danh (tập huấn không có bài test) không có đợt kiểm tra - ẩn cả panel. */}
       {attendanceOnly ? null : (
       <section className="panel">
         <div className="panel-title">
           <div>
             <h2>Đợt kiểm tra (Pre-test, Post-test)</h2>
-            <p>Tối đa 2 đợt kiểm tra cho 1 đợt đào tạo: Post-test (bắt buộc nếu xét đạt) và Pre-test (tùy chọn, chỉ để đánh giá nền tảng trước học) — không mở thêm đợt khác.</p>
+            <p>Tối đa 2 đợt kiểm tra cho 1 đợt đào tạo: Post-test (bắt buộc nếu xét đạt) và Pre-test (tùy chọn, chỉ để đánh giá nền tảng trước học) - không mở thêm đợt khác.</p>
           </div>
         </div>
         <div className="ptd-round-list" style={{ padding: "0 19px 19px" }}>
@@ -1170,7 +1172,7 @@ function RosterTab({
               Đạt ({statusCounts.pass})
             </button>
             <button type="button" className={`button small ${resultFilter === "fail" ? "primary" : "secondary"}`} onClick={() => setResultFilter("fail")}>
-              Không đạt — cần học lại ({statusCounts.fail})
+              Không đạt - cần học lại ({statusCounts.fail})
             </button>
             <button type="button" className={`button small ${resultFilter === "none" ? "primary" : "secondary"}`} onClick={() => setResultFilter("none")}>
               Chưa có kết quả ({statusCounts.none})
@@ -1185,7 +1187,7 @@ function RosterTab({
             <input className="input" placeholder="Tên nhân viên..." value={newEmployeeName} onChange={(e) => setNewEmployeeName(e.target.value)} />
             <input className="input" placeholder="Mã NV (tùy chọn)" value={newEmployeeCode} onChange={(e) => setNewEmployeeCode(e.target.value)} />
             <select className="input" value={newDept} onChange={(e) => setNewDept(e.target.value)}>
-              <option value="">— Đơn vị (tùy chọn) —</option>
+              <option value="">- Đơn vị (tùy chọn) -</option>
               {departments.map((d) => (
                 <option key={d.id} value={d.name}>
                   {d.name}
@@ -1224,12 +1226,12 @@ function RosterTab({
                   <tr key={a.id}>
                     <td data-label="STT">{idx + 1}</td>
                     <td data-label="Họ tên">{a.employee_name}</td>
-                    <td data-label="Mã NV">{a.employee_code || "—"}</td>
+                    <td data-label="Mã NV">{a.employee_code || "-"}</td>
                     <td data-label="Đơn vị">
                       {editingDept ? (
                         <div className="ptd-dept-edit">
                           <select className="input" autoFocus value={deptEdit.value} onChange={(e) => setDeptEdit((v) => (v ? { ...v, value: e.target.value } : v))}>
-                            <option value="">— Không có —</option>
+                            <option value="">- Không có -</option>
                             {departments.map((d) => (
                               <option key={d.id} value={d.name}>
                                 {d.name}
@@ -1245,22 +1247,22 @@ function RosterTab({
                         </div>
                       ) : (
                         <button type="button" className="ptd-dept-cell" disabled={!canManage} onClick={() => startDeptEdit(a)}>
-                          {a.department || "—"}
+                          {a.department || "-"}
                           {deptMismatch ? (
-                            <span className="status-badge warning" title="Đơn vị không khớp danh mục khoa/phòng đã cấu hình — bấm để xác nhận lại">
+                            <span className="status-badge warning" title="Đơn vị không khớp danh mục khoa/phòng đã cấu hình - bấm để xác nhận lại">
                               Cần xác nhận lại
                             </span>
                           ) : null}
                         </button>
                       )}
                     </td>
-                    <td data-label="Chức danh">{a.job_title || "—"}</td>
+                    <td data-label="Chức danh">{a.job_title || "-"}</td>
                     {passThreshold != null ? (
                       <td data-label="Kết quả">
                         {(() => {
                           const status = computePassStatus(myResults, rounds, passThreshold, a.attended);
-                          if (status === "none") return <span className="muted">—</span>;
-                          return <span className={`status-badge ${status === "pass" ? "success" : "danger"}`}>{status === "pass" ? "Đạt" : "Không đạt — cần học lại"}</span>;
+                          if (status === "none") return <span className="muted">-</span>;
+                          return <span className={`status-badge ${status === "pass" ? "success" : "danger"}`}>{status === "pass" ? "Đạt" : "Không đạt - cần học lại"}</span>;
                         })()}
                       </td>
                     ) : null}
@@ -1290,7 +1292,7 @@ function RosterTab({
                             </div>
                           ) : (
                             <button type="button" className="button tertiary small" disabled={!canManage} onClick={() => startScoreEdit(a.id, r.id, result?.score ?? null)}>
-                              {result?.score != null ? `${result.score}${r.score_max ? `/${r.score_max}` : ""}` : "—"}
+                              {result?.score != null ? `${result.score}${r.score_max ? `/${r.score_max}` : ""}` : "-"}
                             </button>
                           )}
                         </td>
@@ -1323,7 +1325,7 @@ function RosterTab({
         </div>
         {filteredAttendees.length > LIST_COLLAPSE_LIMIT ? (
           <div style={{ padding: "0 19px 19px" }}>
-            <button type="button" className="button secondary small" onClick={() => setShowAllAttendees((v) => !v)}>
+            <button type="button" className="umc-toggle" aria-expanded={showAllAttendees} onClick={() => setShowAllAttendees((v) => !v)}>
               {showAllAttendees ? "Thu gọn" : `Xem tất cả (${filteredAttendees.length})`}
             </button>
           </div>
@@ -1435,12 +1437,12 @@ function RosterTab({
             grid-template-columns: 1fr 1fr;
           }
         }
-        /* Báo cáo thực tế: "giao diện xấu, cứng đờ ko kéo được" — bảng nhân
+        /* Báo cáo thực tế: "giao diện xấu, cứng đờ ko kéo được" - bảng nhân
            sự có thể có nhiều cột đợt kiểm tra tùy ý (không giới hạn 2), càng
            dễ tràn ngang trên điện thoại. Chuyển mỗi hàng thành 1 thẻ (card),
-           mỗi ô thành 1 dòng "nhãn: giá trị" — đúng quy ước mobile-responsive
+           mỗi ô thành 1 dòng "nhãn: giá trị" - đúng quy ước mobile-responsive
            đã dùng cho bảng công văn đến/hành nghề (xem final-visual-lock.css
-           .incoming-doc-overview, .physician-license-overview) — thay vì chỉ
+           .incoming-doc-overview, .physician-license-overview) - thay vì chỉ
            cuộn ngang (dễ bị tưởng là "kẹt cứng" trên màn hình nhỏ). */
         @media (max-width: 760px) {
           .table-wrap {
@@ -1540,7 +1542,7 @@ function AttendeeDetailPanel({
           <div>
             <h2>Chi tiết: {attendee.employee_name}</h2>
             <p>
-              {attendee.department || "—"} · {attendee.job_title || "—"}
+              {attendee.department || "-"} · {attendee.job_title || "-"}
             </p>
           </div>
           <button type="button" className="icon-button" aria-label="Đóng" onClick={onClose}>
@@ -1589,14 +1591,14 @@ function AttendeeDetailPanel({
                                 })}
                               </ul>
                             ) : (
-                              <p className="ptd-response-answer">Trả lời: {resp.answer_text || "—"}</p>
+                              <p className="ptd-response-answer">Trả lời: {resp.answer_text || "-"}</p>
                             )}
                           </li>
                         );
                       })}
                     </ul>
                   ) : (
-                    <p className="muted tiny">Không có chi tiết từng câu cho đợt này (nhập thủ công, hoặc nhập từ file đã chấm sẵn — chỉ có điểm tổng).</p>
+                    <p className="muted tiny">Không có chi tiết từng câu cho đợt này (nhập thủ công, hoặc nhập từ file đã chấm sẵn - chỉ có điểm tổng).</p>
                   )}
                 </div>
               );
@@ -1695,7 +1697,7 @@ function AttendeeDetailPanel({
   );
 }
 
-// Mã QR dẫn tới trang công khai /lam-bai/[roundId] — nhân viên quét vào làm
+// Mã QR dẫn tới trang công khai /lam-bai/[roundId] - nhân viên quét vào làm
 // bài trực tiếp, không cần đăng nhập QARICA. Chỉ có tác dụng thật khi đợt
 // đang "Mở làm bài" (is_open_for_submission), nên hiện rõ cảnh báo khi đang
 // đóng để người in QR không hiểu nhầm là quét được ngay.
@@ -1724,7 +1726,7 @@ function RoundQrModal({ round, onClose }: { round: Round | null; onClose: () => 
           </button>
         </div>
         <div className="modal-body" style={{ display: "grid", gap: 14, justifyItems: "center", textAlign: "center" }}>
-          {!round.is_open_for_submission ? <div className="alert error">Đợt này đang ĐÓNG — quét mã sẽ không làm bài được cho tới khi bật &quot;Mở làm bài qua QR&quot;.</div> : null}
+          {!round.is_open_for_submission ? <div className="alert error">Đợt này đang ĐÓNG - quét mã sẽ không làm bài được cho tới khi bật &quot;Mở làm bài qua QR&quot;.</div> : null}
           {qrDataUrl ? <img src={qrDataUrl} alt={`Mã QR làm bài ${round.round_label}`} width={220} height={220} /> : <div className="loading-state compact">Đang tạo mã QR...</div>}
           <code style={{ fontSize: 11, wordBreak: "break-all" }}>{link}</code>
           {qrDataUrl ? (
@@ -1739,14 +1741,14 @@ function RoundQrModal({ round, onClose }: { round: Round | null; onClose: () => 
 }
 
 // ---------------------------------------------------------------------------
-// Tab: Đăng ký — đăng ký slot qua QR trước buổi đào tạo (khác hẳn "Nhân sự &
+// Tab: Đăng ký - đăng ký slot qua QR trước buổi đào tạo (khác hẳn "Nhân sự &
 // điểm", là người ĐÃ tham gia/có điểm). Báo cáo thực tế: "cần bổ sung chức
 // năng quét QR hoặc link đăng ký... vừa có thể kiểm soát ai đăng ký nhưng
 // không đi học, ai không đăng ký theo số lượng nhân viên của khoa phòng."
 // Đối chiếu đăng ký-vs-có mặt làm bằng so khớp mã NV/tên đã chuẩn hoá với
-// danh sách attendees (không ép 1-1 cứng ở DB — xem migration). Số liệu
+// danh sách attendees (không ép 1-1 cứng ở DB - xem migration). Số liệu
 // "chưa đăng ký" theo khoa/phòng chỉ tính được khi khoa đó đã khai staff_count
-// ở danh mục khoa/phòng (Quản lý > Khoa/Phòng) — bỏ qua nếu chưa khai.
+// ở danh mục khoa/phòng (Quản lý > Khoa/Phòng) - bỏ qua nếu chưa khai.
 function RegistrationTab({
   trainingId,
   isOpen,
@@ -1841,7 +1843,7 @@ function RegistrationTab({
       <div className="panel-title">
         <div>
           <h2>Đăng ký tham gia đào tạo</h2>
-          <p>Nhân viên tự quét QR đăng ký trước buổi đào tạo — đối chiếu được ai đăng ký nhưng không tới, và (khi khoa/phòng đã khai số nhân viên) khoa nào còn thiếu người đăng ký.</p>
+          <p>Nhân viên tự quét QR đăng ký trước buổi đào tạo - đối chiếu được ai đăng ký nhưng không tới, và (khi khoa/phòng đã khai số nhân viên) khoa nào còn thiếu người đăng ký.</p>
         </div>
       </div>
       <div style={{ padding: "0 19px 19px", display: "grid", gap: 14 }}>
@@ -1897,11 +1899,11 @@ function RegistrationTab({
                 return (
                   <tr key={r.id}>
                     <td data-label="Họ tên">{r.employee_name}</td>
-                    <td data-label="Mã NV">{r.employee_code || "—"}</td>
-                    <td data-label="Buổi/đợt">{round?.round_label || "—"}</td>
-                    <td data-label="Đơn vị">{r.department || "—"}</td>
-                    <td data-label="Chức danh">{r.job_title || "—"}</td>
-                    <td data-label="Đăng ký lúc">{new Date(r.registered_at).toLocaleString("vi-VN")}</td>
+                    <td data-label="Mã NV">{r.employee_code || "-"}</td>
+                    <td data-label="Buổi/đợt">{round?.round_label || "-"}</td>
+                    <td data-label="Đơn vị">{r.department || "-"}</td>
+                    <td data-label="Chức danh">{r.job_title || "-"}</td>
+                    <td data-label="Đăng ký lúc">{new Date(r.registered_at).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</td>
                     <td data-label="Trạng thái">
                       <span className={`status-badge ${status === "attended" ? "success" : "warning"}`}>{status === "attended" ? "Đã tham gia" : "Đăng ký nhưng chưa tham gia"}</span>
                     </td>
@@ -1962,13 +1964,13 @@ function RegistrationTab({
 }
 
 // ---------------------------------------------------------------------------
-// Tab: Điểm danh — "tập huấn chỉ quét QR điểm danh, chưa cần làm test". Link/QR công khai
+// Tab: Điểm danh - "tập huấn chỉ quét QR điểm danh, chưa cần làm test". Link/QR công khai
 // /diem-danh/[trainingId] (mặc định ĐÓNG, bật thủ công như link đăng ký/làm bài). Điểm danh vẫn
 // là attended/attended_at của procedure_training_attendees (không có bảng điểm danh thứ hai);
 // checked_in_at chỉ ghi thời điểm quét QR thật để phân biệt với điểm danh nhập tay.
 function formatDateTimeVi(value: string | null | undefined) {
-  if (!value) return "—";
-  return new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(value));
+  if (!value) return "-";
+  return new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(value));
 }
 
 function AttendanceTab({
@@ -2018,7 +2020,7 @@ function AttendanceTab({
     setTraining((t) => ({ ...t, ...body.training }));
   }
 
-  // Người quét QR được ghi ở server — tải lại danh sách để thấy người mới điểm danh, không cần F5 cả trang.
+  // Người quét QR được ghi ở server - tải lại danh sách để thấy người mới điểm danh, không cần F5 cả trang.
   async function refreshAttendees() {
     setRefreshBusy(true);
     setError("");
@@ -2041,7 +2043,7 @@ function AttendanceTab({
       <div className="panel-title">
         <div>
           <h2>Điểm danh qua QR</h2>
-          <p>Người tham dự quét QR, nhập họ tên là được ghi nhận có mặt — không cần làm bài kiểm tra. Điểm danh thủ công vẫn dùng ở tab &quot;Nhân sự&quot;.</p>
+          <p>Người tham dự quét QR, nhập họ tên là được ghi nhận có mặt - không cần làm bài kiểm tra. Điểm danh thủ công vẫn dùng ở tab &quot;Nhân sự&quot;.</p>
         </div>
       </div>
       <div style={{ padding: "0 19px 19px", display: "grid", gap: 14 }}>
@@ -2092,16 +2094,16 @@ function AttendanceTab({
                 {visibleScanned.map((a) => (
                   <tr key={a.id}>
                     <td>{a.employee_name}</td>
-                    <td>{a.employee_code || "—"}</td>
-                    <td>{a.department || "—"}</td>
-                    <td>{a.job_title || "—"}</td>
+                    <td>{a.employee_code || "-"}</td>
+                    <td>{a.department || "-"}</td>
+                    <td>{a.job_title || "-"}</td>
                     <td>{formatDateTimeVi(a.checked_in_at)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
             {scannedList.length > LIST_COLLAPSE_LIMIT ? (
-              <button type="button" className="button tertiary small" onClick={() => setShowAll((v) => !v)} style={{ marginTop: 8 }}>
+              <button type="button" className="umc-toggle" aria-expanded={showAll} onClick={() => setShowAll((v) => !v)} style={{ marginTop: 8 }}>
                 {showAll ? "Thu gọn" : `Xem tất cả (${scannedList.length})`}
               </button>
             ) : null}
@@ -2146,7 +2148,7 @@ function AttendanceTab({
 }
 
 // ---------------------------------------------------------------------------
-// Tab: Phân tích — điểm theo đợt, theo đơn vị/chức danh, độ khó từng câu
+// Tab: Phân tích - điểm theo đợt, theo đơn vị/chức danh, độ khó từng câu
 // (báo cáo thực tế: "chưa có phân tích kết quả theo đối tượng, trước sau").
 // ---------------------------------------------------------------------------
 function AnalysisTab({ rounds, attendees, results, responses, questions, passThreshold }: { rounds: Round[]; attendees: Attendee[]; results: ResultRow[]; responses: ResponseRow[]; questions: QuestionRow[]; passThreshold: number | null }) {
@@ -2164,15 +2166,15 @@ function AnalysisTab({ rounds, attendees, results, responses, questions, passThr
   const lastRound = sortedRounds[sortedRounds.length - 1];
 
   // Điểm trung bình theo đơn vị/chức danh CHỈ lấy điểm ĐỢT KIỂM TRA CUỐI
-  // CÙNG (Post-test) — không gộp lẫn Pre-test. Theo đúng quy trình tập huấn
+  // CÙNG (Post-test) - không gộp lẫn Pre-test. Theo đúng quy trình tập huấn
   // thật: Pre-test chỉ để giảng viên/ban tổ chức đánh giá nền tảng trước
   // học, không có giá trị xét công nhận/báo cáo; chỉ Post-test mới được
   // trích xuất để xét đạt và báo cáo theo đơn vị/chức danh. Gộp cả Pre lẫn
   // Post vào 1 điểm TB sẽ làm sai lệch số liệu báo cáo (Pre thường thấp hơn
   // Post, kéo điểm TB xuống dù chất lượng đào tạo thực tế không như vậy).
-  // "Khoa Ung Bướu và Khoa Ung bướu gộp lại" — nhóm theo đơn vị/chức danh
+  // "Khoa Ung Bướu và Khoa Ung bướu gộp lại" - nhóm theo đơn vị/chức danh
   // phải gộp không phân biệt hoa/thường (chữ viết tay tự do, không phải
-  // chọn từ danh mục chuẩn ở mọi nơi nhập liệu cũ) — chuẩn hoá khoá nhóm,
+  // chọn từ danh mục chuẩn ở mọi nơi nhập liệu cũ) - chuẩn hoá khoá nhóm,
   // vẫn hiện tên theo đúng chữ hoa/thường đầu tiên gặp để không tự ý đổi
   // dữ liệu người dùng đã nhập.
   function groupBy(getKey: (a: Attendee) => string | null) {
@@ -2199,7 +2201,7 @@ function AnalysisTab({ rounds, attendees, results, responses, questions, passThr
     firstRound && lastRound && firstRound.id !== lastRound.id
       ? groupByBeforeAfter(attendees, results, firstRound.id, lastRound.id)
       : null;
-  // "So sánh trước/sau theo CHỨC DANH" — cùng groupByBeforeAfter dùng chung
+  // "So sánh trước/sau theo CHỨC DANH" - cùng groupByBeforeAfter dùng chung
   // với theo đơn vị, chỉ đổi getKey sang job_title (1 nguồn sự thật duy
   // nhất, không viết lại logic gộp/tính delta lần 2).
   const beforeAfterByTitle =
@@ -2220,7 +2222,7 @@ function AnalysisTab({ rounds, attendees, results, responses, questions, passThr
     })
     .sort((a, b) => a.questionNo - b.questionNo);
 
-  // "Chuyển thành biểu đồ cột % trước sau để biết tăng bao nhiêu %" — Điểm
+  // "Chuyển thành biểu đồ cột % trước sau để biết tăng bao nhiêu %" - Điểm
   // TB theo đợt quy ra % trên thang điểm (round.score_max) thay vì so trực
   // tiếp 2 số điểm thô, kèm 1 dòng chú thích tăng/giảm bao nhiêu % giữa đợt
   // đầu và đợt cuối (Pre→Post).
@@ -2251,7 +2253,7 @@ function AnalysisTab({ rounds, attendees, results, responses, questions, passThr
     }));
 
   // "Thống kê danh sách kiểm tra điểm cao nhất xuống thấp nhất để dùng
-  // tuyên dương" — xếp hạng theo điểm ĐỢT KIỂM TRA CUỐI CÙNG (cùng khái
+  // tuyên dương" - xếp hạng theo điểm ĐỢT KIỂM TRA CUỐI CÙNG (cùng khái
   // niệm "đợt cuối" với computePassStatus, 1 nguồn sự thật duy nhất), chỉ
   // xếp người đã có điểm ở đợt đó; hạng kiểu thi đấu (điểm bằng nhau cùng
   // hạng, hạng tiếp theo nhảy đúng số người).
@@ -2267,7 +2269,7 @@ function AnalysisTab({ rounds, attendees, results, responses, questions, passThr
     : [];
 
   // "Tuyên dương" toàn bộ người đạt điểm TUYỆT ĐỐI (= score_max đợt cuối),
-  // không giới hạn top 3 như bảng xếp hạng — nhiều người có thể cùng đạt
+  // không giới hạn top 3 như bảng xếp hạng - nhiều người có thể cùng đạt
   // 100%. Lọc từ leaderboard có sẵn (đã có điểm đợt cuối), không truy vấn
   // lại.
   const maxScoreAchievers = lastRound && lastRound.score_max != null ? leaderboard.filter((row) => row.score === lastRound.score_max) : [];
@@ -2315,8 +2317,8 @@ function AnalysisTab({ rounds, attendees, results, responses, questions, passThr
                 <tr key={round.id}>
                   <td data-label="Đợt">{round.round_label}</td>
                   <td data-label="Số người có điểm">{count}</td>
-                  <td data-label="Điểm TB">{average != null ? `${average.toFixed(2)}${round.score_max ? `/${round.score_max}` : ""}` : "—"}</td>
-                  <td data-label="% thang điểm">{pct != null ? `${pct}%` : "—"}</td>
+                  <td data-label="Điểm TB">{average != null ? `${average.toFixed(2)}${round.score_max ? `/${round.score_max}` : ""}` : "-"}</td>
+                  <td data-label="% thang điểm">{pct != null ? `${pct}%` : "-"}</td>
                 </tr>
               ))}
               {!byRound.length ? (
@@ -2336,7 +2338,7 @@ function AnalysisTab({ rounds, attendees, results, responses, questions, passThr
           <div className="panel-title">
             <div>
               <h2>Bảng xếp hạng điểm ({lastRound.round_label})</h2>
-              <p>Xếp từ cao xuống thấp theo điểm đợt kiểm tra cuối cùng — dùng để tuyên dương.</p>
+              <p>Xếp từ cao xuống thấp theo điểm đợt kiểm tra cuối cùng - dùng để tuyên dương.</p>
             </div>
           </div>
           <div className="table-wrap">
@@ -2355,8 +2357,8 @@ function AnalysisTab({ rounds, attendees, results, responses, questions, passThr
                   <tr key={row.attendeeId}>
                     <td data-label="Hạng">{row.rank <= 3 ? <span className={`status-badge ${row.rank === 1 ? "success" : "info"}`}>#{row.rank}</span> : row.rank}</td>
                     <td data-label="Họ tên">{row.name}</td>
-                    <td data-label="Đơn vị">{row.department || "—"}</td>
-                    <td data-label="Chức danh">{row.jobTitle || "—"}</td>
+                    <td data-label="Đơn vị">{row.department || "-"}</td>
+                    <td data-label="Chức danh">{row.jobTitle || "-"}</td>
                     <td data-label="Điểm">
                       {row.score}
                       {lastRound.score_max ? `/${lastRound.score_max}` : ""}
@@ -2368,7 +2370,7 @@ function AnalysisTab({ rounds, attendees, results, responses, questions, passThr
           </div>
           {leaderboard.length > LIST_COLLAPSE_LIMIT ? (
             <div style={{ padding: "0 19px 19px" }}>
-              <button type="button" className="button secondary small" onClick={() => setShowAllLeaderboard((v) => !v)}>
+              <button type="button" className="umc-toggle" aria-expanded={showAllLeaderboard} onClick={() => setShowAllLeaderboard((v) => !v)}>
                 {showAllLeaderboard ? "Thu gọn" : `Xem tất cả (${leaderboard.length})`}
               </button>
             </div>
@@ -2380,7 +2382,7 @@ function AnalysisTab({ rounds, attendees, results, responses, questions, passThr
         <section className="panel">
           <div className="panel-title">
             <div>
-              <h2>Tuyên dương — đạt điểm tuyệt đối ({lastRound.round_label})</h2>
+              <h2>Tuyên dương - đạt điểm tuyệt đối ({lastRound.round_label})</h2>
               <p>
                 Chúc mừng {maxScoreAchievers.length} học viên đạt {lastRound.score_max}/{lastRound.score_max} điểm (100%).
               </p>
@@ -2393,7 +2395,7 @@ function AnalysisTab({ rounds, attendees, results, responses, questions, passThr
                   <Icon name="badge-check" size={26} />
                 </span>
                 <strong>{row.name}</strong>
-                <span className="muted tiny">{row.jobTitle || row.department || "—"}</span>
+                <span className="muted tiny">{row.jobTitle || row.department || "-"}</span>
                 <span className="status-badge success">
                   {row.score}/{lastRound.score_max} (100%)
                 </span>
@@ -2402,7 +2404,7 @@ function AnalysisTab({ rounds, attendees, results, responses, questions, passThr
           </div>
           {maxScoreAchievers.length > LIST_COLLAPSE_LIMIT ? (
             <div style={{ padding: "0 19px 19px" }}>
-              <button type="button" className="button secondary small" onClick={() => setShowAllHonor((v) => !v)}>
+              <button type="button" className="umc-toggle" aria-expanded={showAllHonor} onClick={() => setShowAllHonor((v) => !v)}>
                 {showAllHonor ? "Thu gọn" : `Xem tất cả (${maxScoreAchievers.length})`}
               </button>
             </div>
@@ -2443,9 +2445,9 @@ function AnalysisTab({ rounds, attendees, results, responses, questions, passThr
                 {beforeAfter.map((row) => (
                   <tr key={row.key}>
                     <td data-label="Đơn vị">{row.key}</td>
-                    <td data-label={`${firstRound!.round_label} (TB)`}>{row.before != null ? row.before.toFixed(2) : "—"}</td>
-                    <td data-label={`${lastRound!.round_label} (TB)`}>{row.after != null ? row.after.toFixed(2) : "—"}</td>
-                    <td data-label="Chênh lệch" className={row.delta != null ? (row.delta >= 0 ? "text-success" : "text-danger") : ""}>{row.delta != null ? (row.delta >= 0 ? `+${row.delta.toFixed(2)}` : row.delta.toFixed(2)) : "—"}</td>
+                    <td data-label={`${firstRound!.round_label} (TB)`}>{row.before != null ? row.before.toFixed(2) : "-"}</td>
+                    <td data-label={`${lastRound!.round_label} (TB)`}>{row.after != null ? row.after.toFixed(2) : "-"}</td>
+                    <td data-label="Chênh lệch" className={row.delta != null ? (row.delta >= 0 ? "text-success" : "text-danger") : ""}>{row.delta != null ? (row.delta >= 0 ? `+${row.delta.toFixed(2)}` : row.delta.toFixed(2)) : "-"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -2487,9 +2489,9 @@ function AnalysisTab({ rounds, attendees, results, responses, questions, passThr
                 {beforeAfterByTitle.map((row) => (
                   <tr key={row.key}>
                     <td data-label="Chức danh">{row.key}</td>
-                    <td data-label={`${firstRound!.round_label} (TB)`}>{row.before != null ? row.before.toFixed(2) : "—"}</td>
-                    <td data-label={`${lastRound!.round_label} (TB)`}>{row.after != null ? row.after.toFixed(2) : "—"}</td>
-                    <td data-label="Chênh lệch" className={row.delta != null ? (row.delta >= 0 ? "text-success" : "text-danger") : ""}>{row.delta != null ? (row.delta >= 0 ? `+${row.delta.toFixed(2)}` : row.delta.toFixed(2)) : "—"}</td>
+                    <td data-label={`${firstRound!.round_label} (TB)`}>{row.before != null ? row.before.toFixed(2) : "-"}</td>
+                    <td data-label={`${lastRound!.round_label} (TB)`}>{row.after != null ? row.after.toFixed(2) : "-"}</td>
+                    <td data-label="Chênh lệch" className={row.delta != null ? (row.delta >= 0 ? "text-success" : "text-danger") : ""}>{row.delta != null ? (row.delta >= 0 ? `+${row.delta.toFixed(2)}` : row.delta.toFixed(2)) : "-"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -2502,7 +2504,7 @@ function AnalysisTab({ rounds, attendees, results, responses, questions, passThr
         <div className="panel-title">
           <div>
             <h2>Điểm trung bình theo đơn vị</h2>
-            <p>Chỉ tính điểm {lastRound ? lastRound.round_label : "đợt kiểm tra cuối cùng"} (Post-test) — không gộp Pre-test.</p>
+            <p>Chỉ tính điểm {lastRound ? lastRound.round_label : "đợt kiểm tra cuối cùng"} (Post-test) - không gộp Pre-test.</p>
           </div>
         </div>
         {deptChartRows.length ? <TqmColumnBars rows={deptChartRows} /> : null}
@@ -2520,7 +2522,7 @@ function AnalysisTab({ rounds, attendees, results, responses, questions, passThr
                 <tr key={row.key}>
                   <td data-label="Đơn vị">{row.key}</td>
                   <td data-label="Số người có điểm">{row.count}</td>
-                  <td data-label="Điểm TB">{row.average != null ? row.average.toFixed(2) : "—"}</td>
+                  <td data-label="Điểm TB">{row.average != null ? row.average.toFixed(2) : "-"}</td>
                 </tr>
               ))}
               {!byDept.length ? (
@@ -2539,7 +2541,7 @@ function AnalysisTab({ rounds, attendees, results, responses, questions, passThr
         <div className="panel-title">
           <div>
             <h2>Điểm trung bình theo chức danh</h2>
-            <p>Chỉ tính điểm {lastRound ? lastRound.round_label : "đợt kiểm tra cuối cùng"} (Post-test) — không gộp Pre-test.</p>
+            <p>Chỉ tính điểm {lastRound ? lastRound.round_label : "đợt kiểm tra cuối cùng"} (Post-test) - không gộp Pre-test.</p>
           </div>
         </div>
         {titleChartRows.length ? <TqmColumnBars rows={titleChartRows} /> : null}
@@ -2557,7 +2559,7 @@ function AnalysisTab({ rounds, attendees, results, responses, questions, passThr
                 <tr key={row.key}>
                   <td data-label="Chức danh">{row.key}</td>
                   <td data-label="Số người có điểm">{row.count}</td>
-                  <td data-label="Điểm TB">{row.average != null ? row.average.toFixed(2) : "—"}</td>
+                  <td data-label="Điểm TB">{row.average != null ? row.average.toFixed(2) : "-"}</td>
                 </tr>
               ))}
               {!byTitle.length ? (
@@ -2577,7 +2579,7 @@ function AnalysisTab({ rounds, attendees, results, responses, questions, passThr
           <div className="panel-title">
             <div>
               <h2>Độ khó từng câu (gộp mọi đợt kiểm tra)</h2>
-              <p>% trả lời đúng — câu nào thấp nghĩa là nhiều người hay sai, cần nhấn mạnh lại khi đào tạo.</p>
+              <p>% trả lời đúng - câu nào thấp nghĩa là nhiều người hay sai, cần nhấn mạnh lại khi đào tạo.</p>
             </div>
           </div>
           {questionChartRows.length ? <TqmColumnBars rows={questionChartRows} max={100} unit="%" /> : null}
@@ -2597,7 +2599,7 @@ function AnalysisTab({ rounds, attendees, results, responses, questions, passThr
                     <td data-label="Câu">Câu {q.questionNo}</td>
                     <td data-label="Số lượt trả lời">{q.total}</td>
                     <td data-label="Số lượt đúng">{q.correctCount}</td>
-                    <td data-label="% đúng">{q.pctCorrect != null ? `${q.pctCorrect}%` : "—"}</td>
+                    <td data-label="% đúng">{q.pctCorrect != null ? `${q.pctCorrect}%` : "-"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -2703,7 +2705,7 @@ function AnalysisTab({ rounds, attendees, results, responses, questions, passThr
 
 function groupByBeforeAfter(attendees: Attendee[], results: ResultRow[], beforeRoundId: string, afterRoundId: string, getKey: (a: Attendee) => string | null = (a) => a.department) {
   const attendeeById = new Map(attendees.map((a) => [a.id, a]));
-  // Chuẩn hoá khoá nhóm (không phân biệt hoa/thường) — cùng lý do với
+  // Chuẩn hoá khoá nhóm (không phân biệt hoa/thường) - cùng lý do với
   // groupBy() trong AnalysisTab: tránh "Khoa Ung Bướu" và "Khoa Ung bướu"
   // tách thành 2 dòng/2 cột khác nhau trên biểu đồ.
   const groups = new Map<string, { label: string; before: number[]; after: number[] }>();
@@ -2745,12 +2747,12 @@ function QuestionsTab({
   setError: (e: string) => void;
 }) {
   // Báo cáo thực tế: "bỏ phần chung ở trên, chỉ cần phần nội dung câu hỏi và
-  // đáp án, và chọn đáp án đúng luôn, không phải nhập 2 lần" — trước đây có
+  // đáp án, và chọn đáp án đúng luôn, không phải nhập 2 lần" - trước đây có
   // 1 ô dán danh sách đáp án đúng hàng loạt (để chấm điểm) TÁCH RIÊNG khỏi
   // từng câu (nội dung + lựa chọn) ở dưới, nên cùng 1 đáp án phải gõ 2 chỗ.
   // Giờ mỗi câu tự chọn đáp án đúng ngay trong danh sách lựa chọn của chính
-  // nó (radio) — gõ 1 lần duy nhất. "draftNos" là các câu mới thêm nhưng
-  // chưa lưu (chưa gọi API) — chỉ tạo hàng thật khi bấm "Lưu câu này".
+  // nó (radio) - gõ 1 lần duy nhất. "draftNos" là các câu mới thêm nhưng
+  // chưa lưu (chưa gọi API) - chỉ tạo hàng thật khi bấm "Lưu câu này".
   const [draftNos, setDraftNos] = useState<number[]>([]);
 
   function addDraft() {
@@ -2763,7 +2765,7 @@ function QuestionsTab({
       <div className="panel-title">
         <div>
           <h2>Câu hỏi & đáp án</h2>
-          <p>Soạn từng câu: nội dung câu hỏi, các lựa chọn, và chọn luôn đáp án đúng trong số đó — dùng để tự chấm điểm và cho nhân viên tự làm bài qua QR.</p>
+          <p>Soạn từng câu: nội dung câu hỏi, các lựa chọn, và chọn luôn đáp án đúng trong số đó - dùng để tự chấm điểm và cho nhân viên tự làm bài qua QR.</p>
         </div>
       </div>
       <div style={{ padding: "0 19px 19px", display: "grid", gap: 14 }}>
@@ -2806,7 +2808,7 @@ function QuestionsTab({
 }
 
 // 1 câu hỏi: nội dung + danh sách lựa chọn + chọn đáp án đúng ngay trong số
-// lựa chọn đó (radio) — hoặc gõ thẳng đáp án đúng khi không dùng trắc
+// lựa chọn đó (radio) - hoặc gõ thẳng đáp án đúng khi không dùng trắc
 // nghiệm (dưới 2 lựa chọn). `question=null` là câu mới chưa lưu (POST khi
 // lưu lần đầu), khác với sửa câu đã có (PATCH).
 function QuestionEditorRow({
@@ -2841,7 +2843,7 @@ function QuestionEditorRow({
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [localError, setLocalError] = useState("");
-  // Câu đã lưu mặc định bị KHÓA (chỉ xem) — tránh bấm nhầm đổi đáp án đã
+  // Câu đã lưu mặc định bị KHÓA (chỉ xem) - tránh bấm nhầm đổi đáp án đã
   // chốt; phải bấm "Sửa" mới mở lại form chỉnh sửa. Câu mới (draft) thì mở
   // sẵn vì chưa có gì để khóa.
   const [editing, setEditing] = useState(isDraft);
@@ -3056,7 +3058,7 @@ function QuestionEditorRow({
 }
 
 // ---------------------------------------------------------------------------
-// Tab: Nhập dữ liệu — import file khảo sát (Google/Microsoft Form) hoặc file
+// Tab: Nhập dữ liệu - import file khảo sát (Google/Microsoft Form) hoặc file
 // đã chấm sẵn.
 // ---------------------------------------------------------------------------
 function ImportTab({
@@ -3146,7 +3148,7 @@ function ImportTab({
       const list = attendeesRes.attendees as (Attendee & { results: { id: string; round_id: string; score: number | null }[] })[];
       setAttendees(list.map((a): Attendee => ({ id: a.id, employee_name: a.employee_name, employee_code: a.employee_code, department: a.department, job_title: a.job_title, attended: a.attended, attended_at: a.attended_at, notes: a.notes })));
       setResults(list.flatMap((a) => a.results.map((r) => ({ ...r, attendee_id: a.id }))));
-      // responses chi tiết chỉ cần khi mở "Xem chi tiết" — tải lại trang để đơn giản hoá thay vì gọi N query riêng.
+      // responses chi tiết chỉ cần khi mở "Xem chi tiết" - tải lại trang để đơn giản hoá thay vì gọi N query riêng.
       setResponses([]);
     }
   }
@@ -3160,7 +3162,7 @@ function ImportTab({
         </div>
       </div>
       <div style={{ padding: "0 19px 19px", display: "grid", gap: 12 }}>
-        {!hasAnswerKey ? <div className="alert error">Chưa khai báo đáp án ở tab &quot;Câu hỏi &amp; đáp án&quot; — nếu file là câu trả lời thô (chưa có điểm sẵn), cần khai báo đáp án trước mới chấm được điểm.</div> : null}
+        {!hasAnswerKey ? <div className="alert error">Chưa khai báo đáp án ở tab &quot;Câu hỏi &amp; đáp án&quot; - nếu file là câu trả lời thô (chưa có điểm sẵn), cần khai báo đáp án trước mới chấm được điểm.</div> : null}
         <div className="ptd-import-upload">
           <input className="input" type="file" accept=".xlsx" onChange={(e) => setFile(e.target.files?.[0] || null)} />
           <label className="ptd-import-default-round">
@@ -3181,8 +3183,8 @@ function ImportTab({
 
         {meta ? (
           <div className="muted tiny">
-            Đọc được {meta.rowCount} dòng, {meta.questionCount || "—"} câu hỏi.
-            {!meta.hasGroupColumn ? ` File không có cột Nhóm — đã coi toàn bộ là đợt "${defaultRoundLabel}".` : ""}
+            Đọc được {meta.rowCount} dòng, {meta.questionCount || "-"} câu hỏi.
+            {!meta.hasGroupColumn ? ` File không có cột Nhóm - đã coi toàn bộ là đợt "${defaultRoundLabel}".` : ""}
             {meta.scoringSkippedCount > 0 ? ` Chưa tính được điểm cho ${meta.scoringSkippedCount} dòng vì chưa có đáp án.` : ""}
           </div>
         ) : null}
@@ -3196,7 +3198,7 @@ function ImportTab({
                   <span className={`status-badge ${a.type === "insert" ? "info" : "warning"}`}>{a.type === "insert" ? "Mới" : "Cập nhật"}</span>
                   <span className="ptd-import-row-name">{a.employeeName}</span>
                   <small>
-                    {a.results.map((r) => `${r.roundLabel}: ${r.score ?? "—"}${r.conflict ? " (ghi đè)" : ""}`).join(" · ")}
+                    {a.results.map((r) => `${r.roundLabel}: ${r.score ?? "-"}${r.conflict ? " (ghi đè)" : ""}`).join(" · ")}
                   </small>
                 </label>
               ))}

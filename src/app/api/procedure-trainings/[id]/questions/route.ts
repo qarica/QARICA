@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 const SELECT_COLUMNS = "id,question_no,correct_answer,question_text,choices";
 
-// Đáp án đúng để tự chấm điểm khi import file khảo sát thô — số câu khác
+// Đáp án đúng để tự chấm điểm khi import file khảo sát thô - số câu khác
 // nhau giữa các đợt đào tạo nên lưu 1 hàng/câu (không cố định số dòng), xem
 // migration 20261129000000_procedure_training_questions_v1.sql.
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -24,7 +24,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   return NextResponse.json({ ok: true, questions: data ?? [] });
 }
 
-// Thay toàn bộ đáp án (xoá hết + ghi lại danh sách mới) — đáp án thường chỉ
+// Thay toàn bộ đáp án (xoá hết + ghi lại danh sách mới) - đáp án thường chỉ
 // khai báo 1 lần rồi hiệu chỉnh cả danh sách cùng lúc (dán từ file đáp án),
 // không cần sửa từng câu riêng lẻ.
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -46,7 +46,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
   if (!cleaned.length) return NextResponse.json({ error: "Danh sách đáp án đang trống." }, { status: 400 });
 
   // Giữ lại question_text/choices (nội dung câu hỏi dùng khi cho làm bài qua
-  // QR) theo đúng question_no cũ — PUT này chỉ thay đáp án đúng, không được
+  // QR) theo đúng question_no cũ - PUT này chỉ thay đáp án đúng, không được
   // xoá mất nội dung câu hỏi đã soạn riêng (PATCH .../questions/[questionNo]).
   const { data: existing } = await admin.from("procedure_training_questions").select("question_no,question_text,choices").eq("training_id", trainingId).eq("organization_id", organizationId);
   const existingByNo = new Map((existing ?? []).map((q) => [q.question_no, q]));
@@ -72,7 +72,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
 }
 
 // Thêm 1 câu hỏi mới (soạn câu hỏi + lựa chọn + chọn đáp án đúng ngay 1 lần,
-// không qua bước dán đáp án hàng loạt trước) — question_no tự tăng theo câu
+// không qua bước dán đáp án hàng loạt trước) - question_no tự tăng theo câu
 // cuối cùng hiện có của đợt đào tạo này.
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiPermission("procedure_training.manage");

@@ -3,12 +3,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/icon";
 import { KANBAN_COLUMNS, daysUntilExpiry, formatMoney, formatQuantity, lineAmount, itemStockStatus, compareStockUrgency, kanbanColumnFor, lotExpiryStatus, sortLotsFefo, type KanbanColumnKey, type SupplyKind, fmtDate } from "../lib/lab-supplies";
-import { num, type Item, type Lot } from "./lab-supplies-types";
+import { forecastItem, forecastNeedsAttention, summarizeIssues } from "../lib/lab-supplies-forecast";
+import { num, type Item, type Lot, type Movement } from "./lab-supplies-types";
 
 // TỒN KHO = màn hình mở đầu, trả lời "còn gì, cần làm gì". Một khái niệm duy nhất: mỗi vật tư thuộc đúng MỘT trạng thái
 // (Hết hàng / Có lô hết hạn / Dưới định mức / Lô sắp hết hạn / Đủ hàng). Các ô đếm phía trên chính là bộ lọc; cùng dữ
 // liệu hiển thị dạng Danh sách hoặc Kanban (không có 2 nơi làm cùng một việc).
-export function LabStock({ supplyKind, items, lots, today, canManage, search, filterReq, onOpen, onReceive, onIssue }: { supplyKind: SupplyKind; items: Item[]; lots: Lot[]; today: string; canManage: boolean; search: string; filterReq?: { key: number; value: KanbanColumnKey } | null; onOpen: (id: string) => void; onReceive: (item: Item) => void; onIssue: (item: Item) => void }) {
+export function LabStock({ supplyKind, items, lots, movements = [], today, canManage, search, filterReq, onOpen, onReceive, onIssue }: { supplyKind: SupplyKind; items: Item[]; lots: Lot[]; movements?: Movement[]; today: string; canManage: boolean; search: string; filterReq?: { key: number; value: KanbanColumnKey } | null; onOpen: (id: string) => void; onReceive: (item: Item) => void; onIssue: (item: Item) => void }) {
   const [view, setView] = useState<"list" | "kanban">("list");
   const [filter, setFilter] = useState<"ALL" | KanbanColumnKey>(filterReq?.value ?? "ALL");
   // Bấm một mục trên banner nhắc việc → lọc sẵn danh sách theo mục đó (kể cả khi tab Tồn kho đang mở).
@@ -16,6 +17,8 @@ export function LabStock({ supplyKind, items, lots, today, canManage, search, fi
     if (filterReq) setFilter(filterReq.value);
   }, [filterReq]);
   const [showInactive, setShowInactive] = useState(false);
+  // Gợi ý: tốc độ dùng ước từ phiếu xuất gần đây (tối đa 300 phiếu mới nhất đang tải); không đổi tồn hay định mức.
+  const usage = useMemo(() => summarizeIssues(movements.filter((m) => m.item).map((m) => ({ code: m.item!.code, type: m.movement_type, delta: m.quantity_delta, date: m.movement_date })), today), [movements, today]);
 
   const rows = useMemo(() => {
     const byItem = new Map<string, Lot[]>();
@@ -32,6 +35,8 @@ export function LabStock({ supplyKind, items, lots, today, canManage, search, fi
   }, [items, lots, today]);
 
   const q = search.trim().toLowerCase();
+  const [limit, setLimit] = useState(50);
+  useEffect(() => { setLimit(50); }, [q, filter, showInactive]);
   const base = rows.filter((r) => (showInactive || r.item.is_active || r.total > 0) && (!q || [r.item.code, r.item.barcode, r.item.name, r.item.manufacturer].some((v) => (v || "").toLowerCase().includes(q))));
   const count = (key: KanbanColumnKey) => base.filter((r) => r.column === key).length;
   const visible = filter === "ALL" ? base : base.filter((r) => r.column === filter);
@@ -68,7 +73,7 @@ export function LabStock({ supplyKind, items, lots, today, canManage, search, fi
           <table>
             <thead><tr><th className="ls-stt">STT</th><th>Mã</th><th>Vật tư</th><th>Hãng SX</th><th className="ls-num">Tồn</th><th className="ls-num">Định mức</th><th className="ls-num">Đơn giá</th><th className="ls-num">Giá trị tồn</th><th>Tình trạng</th><th>Hạn gần nhất</th>{canManage ? <th /> : null}</tr></thead>
             <tbody>
-              {visible.map((r, idx) => {
+              {visible.slice(0, limit).map((r, idx) => {
                 const col = toneOf(r.column);
                 const days = daysUntilExpiry(r.nextExpiry, today);
                 return (
@@ -76,9 +81,9 @@ export function LabStock({ supplyKind, items, lots, today, canManage, search, fi
                     <td className="ls-stt">{idx + 1}</td>
                     <td><code className="code-pill">{r.item.code}</code></td>
                     <td><button type="button" className="table-link ls-name-btn" onClick={() => onOpen(r.item.id)}><strong>{r.item.name}</strong></button>{!r.item.is_active ? <span className="status-badge muted">Ngưng dùng</span> : null}</td>
-                    <td>{r.item.manufacturer || "—"}</td>
-                    <td className="ls-num"><strong>{formatQuantity(r.total)}</strong> {r.item.unit}</td>
-                    <td className="ls-num">{num(r.item.min_stock) > 0 ? formatQuantity(r.item.min_stock) : "—"}</td>
+                    <td>{r.item.manufacturer || "-"}</td>
+                    <td className="ls-num"><span className="ls-qty"><strong>{formatQuantity(r.total)}</strong> {r.item.unit}</span>{(() => { const u = usage.get(r.item.code); const f = u ? forecastItem({ total: r.total, minStock: num(r.item.min_stock), quantity: u.quantity, issues: u.issues }) : null; return f && forecastNeedsAttention(f) ? <span className="subline" title={`Ước tính từ ${f.issues} phiếu xuất trong 60 ngày gần đây; chỉ là gợi ý`}>Còn ~{f.daysLeft} ngày{f.suggestedOrder > 0 ? `, nên đặt ~${formatQuantity(f.suggestedOrder)} ${r.item.unit}` : ""}</span> : null; })()}</td>
+                    <td className="ls-num">{num(r.item.min_stock) > 0 ? formatQuantity(r.item.min_stock) : "-"}</td>
                     <td className="ls-num">{formatMoney(r.item.unit_price)}</td>
                     <td className="ls-num"><strong>{formatMoney(lineAmount(r.total, r.item.unit_price))}</strong></td>
                     <td>
@@ -86,7 +91,7 @@ export function LabStock({ supplyKind, items, lots, today, canManage, search, fi
                       {r.column !== "EXPIRED" && r.expired ? <span className="status-badge danger">{r.expired} lô hết hạn</span> : null}
                       {r.column !== "EXPIRING" && r.expiring ? <span className="status-badge warning">{r.expiring} lô sắp hết hạn</span> : null}
                     </td>
-                    <td>{r.nextExpiry ? <>{fmtDate(r.nextExpiry)}{days !== null && days >= 0 && days <= r.item.expiry_warning_days ? <span className="subline">còn {days} ngày</span> : null}</> : "—"}</td>
+                    <td>{r.nextExpiry ? <>{fmtDate(r.nextExpiry)}{days !== null && days >= 0 && days <= r.item.expiry_warning_days ? <span className="subline">còn {days} ngày</span> : null}</> : "-"}</td>
                     {canManage ? (
                       <td className="ls-num"><span className="ls-row-actions"><button type="button" className="button tertiary small" onClick={() => onReceive(r.item)}>Nhập</button><button type="button" className="button tertiary small" disabled={r.total <= 0} onClick={() => onIssue(r.item)}>Xuất</button></span></td>
                     ) : null}
@@ -97,6 +102,12 @@ export function LabStock({ supplyKind, items, lots, today, canManage, search, fi
             </tbody>
             {visible.length ? <tfoot><tr><td colSpan={6} className="ls-num"><strong>Tổng giá trị tồn ({visible.length} vật tư đang hiển thị)</strong></td><td className="ls-num" colSpan={2}><strong>{formatMoney(visible.reduce((s, r) => s + (lineAmount(r.total, r.item.unit_price) ?? 0), 0))}</strong>{visible.some((r) => r.item.unit_price === null || r.item.unit_price === undefined) ? <span className="subline">{visible.filter((r) => r.item.unit_price === null || r.item.unit_price === undefined).length} vật tư chưa có đơn giá</span> : null}</td><td colSpan={canManage ? 3 : 2} /></tr></tfoot> : null}
           </table>
+        {visible.length > limit ? (
+          <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 12, padding: "12px 0" }}>
+            <span className="muted">Hiển thị {limit}/{visible.length} vật tư</span>
+            <button type="button" className="umc-toggle" onClick={() => setLimit((n) => n + 100)}>Xem thêm</button>
+          </div>
+        ) : null}
         </div>
       ) : (
         <div className="ls-kanban">

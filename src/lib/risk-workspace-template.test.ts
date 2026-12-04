@@ -17,7 +17,7 @@ describe("Rủi ro & FMEA theo khuôn Kho hóa chất", () => {
 
   it("heatmap và biểu đồ không bị xóa: chuyển sang tab Phân tích; bảng có cột Việc tiếp theo; có Kanban; ô chỉ số bấm để lọc", () => {
     expect(risks).toContain('{tab==="analytics"&&!filter?<section className="grid"><article className="panel"><div className="head"><h2>Risk Heatmap');
-    expect(risks).toContain("<th>Việc tiếp theo</th>");
+    expect(risks).toContain('label:"Việc tiếp theo"'); // cột khai báo qua StaticDataTable (render ra <th>)
     expect(risks).toContain('className="risk-kanban"');
     expect(risks).toContain('href="/risks?filter=due" active={filter==="due"}');
   });

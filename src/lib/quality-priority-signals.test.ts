@@ -12,7 +12,7 @@ import {
 
 const today = "2026-11-28";
 
-describe("quality-priority-signals — một cách tính cho cả hai khối ưu tiên trên Dashboard", () => {
+describe("quality-priority-signals - một cách tính cho cả hai khối ưu tiên trên Dashboard", () => {
   it("quá hạn là ngày hạn đã qua; đến hạn đúng hôm nay chưa tính", () => {
     expect(isPastDue("2026-11-27", today)).toBe(true);
     expect(isPastDue("2026-11-28", today)).toBe(false);

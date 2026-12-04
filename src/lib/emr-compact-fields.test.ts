@@ -6,11 +6,11 @@ import { EMR_CATEGORY_FIELDS } from "./emr-categories";
 // row wrapping across many lines: "Giao diện biểu mẫu chưa bố trí thích
 // hợp... nên cân đối không nên chổ nhập quá nhiều chổ nhập quá ít nó ko đủ
 // chổ hiển thị". Biểu mẫu alone had grown to ~11 extra fields, each its own
-// table column — unreadable. Generic fix (any category, not just Biểu mẫu):
+// table column - unreadable. Generic fix (any category, not just Biểu mẫu):
 // a field can opt into `compact: true`, staying fully editable in the modal
 // but moving out of the table's own <th>/<td> into a per-row expandable
 // "Chi tiết" panel.
-describe("EMR — compact fields move into a per-row expandable detail panel", () => {
+describe("EMR - compact fields move into a per-row expandable detail panel", () => {
   const client = readFileSync("src/components/emr-category-client.tsx", "utf8");
 
   it("splits afterTitleFields into columnFields (!compact) and detailFields (compact), both excluding hideFromGrid fields", () => {
@@ -28,16 +28,16 @@ describe("EMR — compact fields move into a per-row expandable detail panel", (
     }
   });
 
-  it("always renders the expand/collapse toggle column — every category's detail panel now also carries Tệp đính kèm and any incoming references", () => {
-    expect(client).toContain('<tr><th style={{ width: 30 }}></th><th>#</th>');
+  it("always renders the expand/collapse toggle column - every category's detail panel now also carries Tệp đính kèm and any incoming references", () => {
+    expect(client).toContain('<tr><th style={{ width: 30 }}></th><th>STT</th>');
     expect(client).toContain("function toggleExpanded(id: string)");
   });
 
-  it("the expanded detail row reuses the same fieldDisplayContent() renderer as the real columns — never a second, divergent rendering path", () => {
+  it("the expanded detail row reuses the same fieldDisplayContent() renderer as the real columns - never a second, divergent rendering path", () => {
     expect(client).toContain('{detailFields.map((f) => <div key={f.key}><label>{f.label}</label><div>{fieldDisplayContent(f, item)}</div></div>)}');
   });
 
-  it("the create/edit modal still renders every field (including compact ones) — compact only affects the table, not editability", () => {
+  it("the create/edit modal still renders every field (including compact ones) - compact only affects the table, not editability", () => {
     expect(client).toContain('{extraFields.filter((f) => !f.pairWithStatus && !(categoryCode === "BIEU_MAU" && ["record_types", "form_code", "binding_group", "binding_group_order", "vendor_form_code", "execution_platform"].includes(f.key))).map((f) => (');
     expect(client).not.toContain("extraFields.filter((f) => !f.compact).map((f) => (");
   });

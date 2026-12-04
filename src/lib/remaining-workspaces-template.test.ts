@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 // Đo lường & Giám sát, Cải tiến chất lượng, Kho minh chứng theo cùng khuôn Kho hóa chất: thanh luồng việc + Cần xử lý,
-// ô chỉ số bấm để lọc, biểu đồ sang tab Phân tích (hiện sẵn), gộp phần trùng — không xóa trang/nội dung.
+// ô chỉ số bấm để lọc, biểu đồ sang tab Phân tích (hiện sẵn), gộp phần trùng - không xóa trang/nội dung.
 const read = (p: string) => readFileSync(p, "utf8");
 
 describe("Đo lường & Giám sát", () => {
@@ -45,7 +45,7 @@ describe("Kho minh chứng", () => {
     const ev = read("src/app/(app)/evidence/page.tsx");
     expect(ev).toContain('<WorkspaceFlowBar ariaLabel="Luồng việc Kho minh chứng"');
     expect(ev).not.toContain('<section className="module-shortcuts-grid">');
-    expect(ev).toContain('label: "Việc của tôi — nộp minh chứng từ Action", href: "/tasks"');
+    expect(ev).toContain('label: "Việc của tôi - nộp minh chứng từ Action", href: "/tasks"');
     expect(ev).toContain('href="/evidence?filter=pending" active={filter==="pending"}');
   });
 });

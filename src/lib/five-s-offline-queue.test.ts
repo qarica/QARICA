@@ -5,7 +5,7 @@ const read = (p: string) => readFileSync(p, "utf8");
 
 // Real gap, documented directly in the service worker's own comments before
 // this fix: "nếu mất mạng ngay lúc bấm lưu, người dùng vẫn cần thử lại khi có
-// mạng" — the 5S field checklist (giám sát ngoài khuôn viên bệnh viện, where
+// mạng" - the 5S field checklist (giám sát ngoài khuôn viên bệnh viện, where
 // signal is genuinely spotty) had no offline write queue. A tap on "Lưu kết
 // quả ban đầu" with no signal just threw and the assessor had to notice and
 // manually retry, with no guarantee the draft (incl. photos) survived.
@@ -16,7 +16,7 @@ const read = (p: string) => readFileSync(p, "utf8");
 // (works on every browser, including iOS Safari which has no Background Sync
 // API) plus a best-effort Background Sync handler in the service worker for
 // browsers that support it. NOT YET VERIFIED ON A REAL DEVICE.
-describe("5S checklist — offline write queue (IndexedDB + background sync)", () => {
+describe("5S checklist - offline write queue (IndexedDB + background sync)", () => {
   const queue = read("src/lib/offline-submission-queue.ts");
   const client = read("src/components/five-s-checklist-run-client.tsx");
   const sw = read("public/sw-5s.js");

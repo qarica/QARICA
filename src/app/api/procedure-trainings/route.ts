@@ -22,7 +22,7 @@ export async function GET() {
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
   // Tỷ lệ hoàn thành (đã đào tạo / tổng số nhân sự đăng ký) tính từ bảng con
-  // procedure_training_attendees — 1 query tổng hợp thay vì N+1 theo từng dòng.
+  // procedure_training_attendees - 1 query tổng hợp thay vì N+1 theo từng dòng.
   const trainingIds = (data ?? []).map((t) => t.id);
   const { data: attendeeRows } = trainingIds.length
     ? await admin.from("procedure_training_attendees").select("training_id,attended").in("training_id", trainingIds)
@@ -61,11 +61,22 @@ export async function POST(request: Request) {
     testScoreMax = parsed;
   }
 
+  // Mã số tự sinh khi để trống: DT-<năm>-<số thứ tự 3 chữ số> theo từng tổ chức/năm
+  // (không hard-code tổ chức; số tiếp theo = lớn nhất đã dùng trong năm + 1).
+  let procedureCode = body.procedure_code ? String(body.procedure_code).trim() || null : null;
+  if (!procedureCode) {
+    const year = new Date().getFullYear();
+    const prefix = `DT-${year}-`;
+    const { data: used } = await admin.from("procedure_trainings").select("procedure_code").eq("organization_id", organizationId).like("procedure_code", `${prefix}%`);
+    const maxSeq = Math.max(0, ...(used ?? []).map((r: { procedure_code: string | null }) => Number((r.procedure_code ?? "").slice(prefix.length).match(/^\d+/)?.[0] ?? 0)));
+    procedureCode = `${prefix}${String(maxSeq + 1).padStart(3, "0")}`;
+  }
+
   const { data, error } = await admin
     .from("procedure_trainings")
     .insert({
       organization_id: organizationId,
-      procedure_code: body.procedure_code ? String(body.procedure_code).trim() || null : null,
+      procedure_code: procedureCode,
       procedure_name: procedureName,
       drafting_unit: body.drafting_unit ? String(body.drafting_unit).trim() || null : null,
       effective_date: body.effective_date || null,

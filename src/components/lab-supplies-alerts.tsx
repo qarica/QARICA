@@ -13,10 +13,10 @@ export function LabAlertBanner({ supplyKind, items, lots, today, onPick }: { sup
   const s = useMemo(() => summarizeStockAlerts(items, lots, today), [items, lots, today]);
   if (s.total === 0) return null;
   const rows: { key: "EXPIRED" | "OUT" | "LOW" | "EXPIRING"; tone: string; text: string }[] = [
-    { key: "EXPIRED", tone: "danger", text: `${s.items.EXPIRED} vật tư có lô đã hết hạn (${s.expiredLots} lô) — lập phiếu hủy` },
-    { key: "OUT", tone: "danger", text: `${s.items.OUT} vật tư hết hàng — cần đặt hàng` },
-    { key: "LOW", tone: "warning", text: `${s.items.LOW} vật tư dưới định mức — nên bổ sung` },
-    { key: "EXPIRING", tone: "info", text: `${s.items.EXPIRING} vật tư có lô sắp hết hạn (${s.expiringLots} lô) — ưu tiên xuất trước` },
+    { key: "EXPIRED", tone: "danger", text: `${s.items.EXPIRED} vật tư có lô đã hết hạn (${s.expiredLots} lô) - lập phiếu hủy` },
+    { key: "OUT", tone: "danger", text: `${s.items.OUT} vật tư hết hàng - cần đặt hàng` },
+    { key: "LOW", tone: "warning", text: `${s.items.LOW} vật tư dưới định mức - nên bổ sung` },
+    { key: "EXPIRING", tone: "info", text: `${s.items.EXPIRING} vật tư có lô sắp hết hạn (${s.expiringLots} lô) - ưu tiên xuất trước` },
   ];
   return (
     <section className="ls-alert-banner" role="region" aria-label="Nhắc việc kho">

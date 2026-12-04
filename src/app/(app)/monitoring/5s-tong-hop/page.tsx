@@ -121,7 +121,7 @@ export default async function FiveSSummaryPage() {
   return (
     <div className="page-stack">
       <style>{TQM_CHART_CSS}</style>
-      <PageHeader title="Tổng hợp 5S toàn viện" description="Gộp kết quả 6 bảng kiểm 5S (BK01, BK02, BK03, BK05, BK07, BK09) theo khu vực, chỉ ở tầng báo cáo — mỗi bảng kiểm vẫn giữ nguyên là văn bản kiểm soát riêng, không gộp dữ liệu gốc." icon="layers" />
+      <PageHeader title="Tổng hợp 5S toàn viện" description="Gộp kết quả 6 bảng kiểm 5S (BK01, BK02, BK03, BK05, BK07, BK09) theo khu vực, chỉ ở tầng báo cáo - mỗi bảng kiểm vẫn giữ nguyên là văn bản kiểm soát riêng, không gộp dữ liệu gốc." icon="layers" />
       {/* Link "Quay lại Giám sát & Bảng kiểm" cũ gộp vào thanh luồng việc (tab Giám sát & Bảng kiểm). */}
       <MeasureWorkspaceBar active="fives" year={year} />
 
@@ -178,9 +178,9 @@ export default async function FiveSSummaryPage() {
                     <td>{template ? <Link className="table-link" href={`/monitoring/templates/${template.id}`}>{code}</Link> : code}</td>
                     <td>{AREA_LABEL[code]}</td>
                     <td>{agg.roundCount}</td>
-                    <td>{total ? `${agg.pass}/${total}` : "—"}</td>
-                    <td>{pct === null ? "—" : `${pct}%`}</td>
-                    <td>{agg.lastDate ? new Date(agg.lastDate).toLocaleDateString("vi-VN") : "Chưa có"}</td>
+                    <td>{total ? `${agg.pass}/${total}` : "-"}</td>
+                    <td>{pct === null ? "-" : `${pct}%`}</td>
+                    <td>{agg.lastDate ? new Date(agg.lastDate).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }) : "Chưa có"}</td>
                   </tr>
                 );
               })}

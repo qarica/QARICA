@@ -1,7 +1,7 @@
 import { hasAnyPermission } from "@/lib/auth";
 import type { UserContext } from "@/lib/types";
 
-// Nguồn sự thật duy nhất cho "quyền nào được xem loại hồ sơ nào" — khớp
+// Nguồn sự thật duy nhất cho "quyền nào được xem loại hồ sơ nào" - khớp
 // chính xác danh sách permissions mỗi trang module tự đòi hỏi (vd
 // src/app/(app)/risks/page.tsx đòi risk.view/risk.manage). Dùng ở bất kỳ màn
 // hình tổng hợp liên-module nào (Trợ lý QLCL, Hồ sơ đã hủy, Dashboard...) để

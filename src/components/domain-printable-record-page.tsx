@@ -18,7 +18,7 @@ export async function DomainPrintableRecordPage({ id, recordType, title, backHre
   ] as any);
   const department = departmentResult.data;
   const owner = ownerResult.data;
-  const generatedAt = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "medium", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
+  const generatedAt = new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
 
   return <div className="domain-print-page">
     <style>{`
@@ -35,7 +35,7 @@ export async function DomainPrintableRecordPage({ id, recordType, title, backHre
     <header className="dpp-head"><div><div className="dpp-org">{organization?.name || "HỆ THỐNG QUẢN LÝ CHẤT LƯỢNG"}</div><div className="dpp-title">{title}</div></div><div className="dpp-code">{record.record_code}<small>Năm {record.work_year}</small></div></header>
     <section className="dpp-meta">
       <div><span>Tên hồ sơ</span><strong>{record.title}</strong></div><div><span>Registry</span><strong>{record.lifecycle_status}</strong></div>
-      <div><span>Đơn vị phụ trách</span><strong>{department?.short_name || department?.name || "—"}</strong></div><div><span>Người phụ trách</span><strong>{owner?.full_name || owner?.email || "Chưa gán"}</strong></div>
+      <div><span>Đơn vị phụ trách</span><strong>{department?.short_name || department?.name || "-"}</strong></div><div><span>Người phụ trách</span><strong>{owner?.full_name || owner?.email || "Chưa gán"}</strong></div>
       <div><span>Tạo lúc</span><strong>{formatDateTime(record.created_at)}</strong></div><div><span>Cập nhật</span><strong>{formatDateTime(record.updated_at)}</strong></div>
       {record.closed_at ? <div><span>Đóng lúc</span><strong>{formatDateTime(record.closed_at)}</strong></div> : null}
     </section>

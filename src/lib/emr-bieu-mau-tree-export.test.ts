@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 
 // Regression: the master form tree page (grouped by Nhóm gáy) must also be
 // exportable to Excel, with rows grouped the same way the on-screen tree is
-// — not a flat dump. Reuses the SAME export route every other EMR category
+// - not a flat dump. Reuses the SAME export route every other EMR category
 // already uses (via an optional groupBy param), rather than a second export
 // implementation.
-describe("EMR Biểu mẫu master tree — Excel export", () => {
+describe("EMR Biểu mẫu master tree - Excel export", () => {
   const treePage = readFileSync("src/app/(app)/emr/bieu-mau/tree/page.tsx", "utf8");
   const exportRoute = readFileSync("src/app/api/emr/items/export/route.ts", "utf8");
 

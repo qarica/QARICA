@@ -1,0 +1,43 @@
+name: UI check (360px / 1280px)
+
+# Quét tràn ngang ở mobile/desktop trên môi trường đã deploy bằng tài khoản TEST.
+# Cần 3 secret trong Settings → Secrets and variables → Actions:
+#   QARICA_URL (vd https://qarica.vercel.app), QARICA_USER, QARICA_PASS.
+# Thiếu secret thì job bỏ qua (không làm đỏ CI). Không ghi dữ liệu, chỉ mở trang và đo.
+on:
+  schedule:
+    - cron: "17 1 * * *"
+  workflow_dispatch:
+
+jobs:
+  ui-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      QARICA_URL: ${{ secrets.QARICA_URL }}
+      QARICA_USER: ${{ secrets.QARICA_USER }}
+      QARICA_PASS: ${{ secrets.QARICA_PASS }}
+    steps:
+      - name: Kiểm tra secret
+        id: gate
+        run: |
+          if [ -z "$QARICA_URL" ] || [ -z "$QARICA_USER" ] || [ -z "$QARICA_PASS" ]; then
+            echo "Thiếu secret QARICA_URL/QARICA_USER/QARICA_PASS - bỏ qua."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          node-version: 20
+      - name: Cài Playwright
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install playwright --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Chạy ui-check
+        if: steps.gate.outputs.run == 'true'
+        run: NODE_PATH=/tmp/pw/node_modules node scripts/ui-check.mjs /dashboard /tasks /calendar /incoming-documents /document-publications /emr /evidence /procedure-trainings /tu-doc-hieu /practitioner-credentials /capa /risks /incidents /procurement /admin/users /lab-supplies/hoa-chat /lab-supplies/vat-tu

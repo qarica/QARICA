@@ -9,7 +9,7 @@ const HARM: Record<string,string> = { NEAR_MISS:"Near-miss", NO_HARM:"Không t�
 const STATUS: Record<string,string> = { REPORTED:"Mới báo cáo", RETURNED:"Cần bổ sung", TRIAGED:"Đã xác minh", INVESTIGATION_REQUIRED:"Cần điều tra", INVESTIGATING:"Đang điều tra", ACTION_FOLLOW_UP:"Theo dõi hành động", AWAITING_CLOSURE:"Chờ đóng", CLOSED:"Đã đóng" };
 const REPORT_TYPE: Record<string,string> = { VOLUNTARY:"Tự nguyện", MANDATORY:"Bắt buộc" };
 
-function text(value: unknown) { const s = String(value ?? "").trim(); return s || "—"; }
+function text(value: unknown) { const s = String(value ?? "").trim(); return s || "-"; }
 function yesNo(value: unknown) { return value ? "Có" : "Không"; }
 function Row({ label, value, wide = false }: { label: string; value: React.ReactNode; wide?: boolean }) { return <div className={wide ? "ipr-row wide" : "ipr-row"}><span>{label}</span><strong>{value}</strong></div>; }
 
@@ -39,8 +39,8 @@ export default async function IncidentPrintPage({ params }: { params: Promise<{ 
   const actionMap = new Map((actionRows ?? []).map((x: any) => [x.record_id, x]));
   const printableActions = (actionRecords ?? []).map((x: any) => ({ ...x, ...(actionMap.get(x.id) || {}) }));
 
-  const generatedAt = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "medium", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
-  const locationDepartment = department?.short_name || department?.name || "—";
+  const generatedAt = new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
+  const locationDepartment = department?.short_name || department?.name || "-";
   const reporterIdentity = report?.reporter_identity_confidential ? "Được bảo mật theo hồ sơ" : text(report?.reporter_name_snapshot);
 
   return <div className="incident-print-page">
@@ -63,11 +63,11 @@ export default async function IncidentPrintPage({ params }: { params: Promise<{ 
     <section className="ipr-section"><h2>1. Thông tin hành chính của hồ sơ</h2><div className="ipr-grid">
       <Row label="Mã hồ sơ" value={record.record_code}/><Row label="Trạng thái" value={STATUS[incident.workflow_status] || incident.workflow_status}/>
       <Row label="Tên hồ sơ" value={record.title} wide/><Row label="Khoa/phòng xảy ra" value={locationDepartment}/><Row label="Vị trí cụ thể" value={text(incident.incident_location_text)}/>
-      <Row label="Thời điểm xảy ra" value={incident.occurred_at ? formatDateTime(incident.occurred_at) : "—"}/><Row label="Thời điểm phát hiện" value={incident.detected_at ? formatDateTime(incident.detected_at) : "—"}/>
-      <Row label="Thời điểm báo cáo" value={incident.reported_at ? formatDateTime(incident.reported_at) : "—"}/><Row label="Cập nhật hồ sơ" value={formatDateTime(record.updated_at)}/>
+      <Row label="Thời điểm xảy ra" value={incident.occurred_at ? formatDateTime(incident.occurred_at) : "-"}/><Row label="Thời điểm phát hiện" value={incident.detected_at ? formatDateTime(incident.detected_at) : "-"}/>
+      <Row label="Thời điểm báo cáo" value={incident.reported_at ? formatDateTime(incident.reported_at) : "-"}/><Row label="Cập nhật hồ sơ" value={formatDateTime(record.updated_at)}/>
     </div></section>
 
-    <section className="ipr-section"><h2>2. Nội dung báo cáo ban đầu — giữ nguyên theo người báo cáo</h2><div className="ipr-grid">
+    <section className="ipr-section"><h2>2. Nội dung báo cáo ban đầu - giữ nguyên theo người báo cáo</h2><div className="ipr-grid">
       <Row label="Hình thức báo cáo" value={REPORT_TYPE[report?.report_type] || text(report?.report_type)}/><Row label="Người báo cáo" value={reporterIdentity}/>
       <Row label="Đơn vị người báo cáo" value={text(report?.reporter_department_name_snapshot)}/><Row label="Bảo mật danh tính" value={yesNo(report?.reporter_identity_confidential)}/>
       <Row label="Mã người bệnh" value={text(report?.patient_code)}/><Row label="Người bệnh" value={text(report?.patient_name)}/>
@@ -82,7 +82,7 @@ export default async function IncidentPrintPage({ params }: { params: Promise<{ 
 
     <section className="ipr-section"><h2>4. Điều tra / RCA gần nhất</h2><div className="ipr-grid">
       <Row label="Loại điều tra" value={text(investigation?.investigation_type)}/><Row label="Trạng thái điều tra" value={text(investigation?.status)}/>
-      <Row label="Bắt đầu" value={investigation?.started_at ? formatDateTime(investigation.started_at) : "—"}/><Row label="Hoàn tất" value={investigation?.completed_at ? formatDateTime(investigation.completed_at) : "—"}/>
+      <Row label="Bắt đầu" value={investigation?.started_at ? formatDateTime(investigation.started_at) : "-"}/><Row label="Hoàn tất" value={investigation?.completed_at ? formatDateTime(investigation.completed_at) : "-"}/>
       <Row label="RCA yêu cầu" value={yesNo(investigation?.rca_required)}/><Row label="Minh chứng liên kết" value={String(evidenceCount ?? 0)}/>
       <Row label="Sự kiện đã xác minh" value={text(investigation?.verified_event_summary || incident.verified_description)} wide/><Row label="Kết luận tổn hại" value={text(investigation?.harm_conclusion || (incident.harm_status ? (HARM[incident.harm_status] || incident.harm_status) : null))} wide/><Row label="Kết luận điều tra/RCA" value={text(investigation?.conclusion)} wide/>
     </div></section>
@@ -91,10 +91,10 @@ export default async function IncidentPrintPage({ params }: { params: Promise<{ 
 
     <section className="ipr-section"><h2>6. Trạng thái kết thúc hồ sơ</h2><div className="ipr-grid">
       <Row label="Registry" value={record.lifecycle_status}/><Row label="Workflow sự cố" value={STATUS[incident.workflow_status] || incident.workflow_status}/>
-      <Row label="Đóng lúc" value={incident.closed_at || record.closed_at ? formatDateTime(incident.closed_at || record.closed_at) : "—"}/><Row label="Số minh chứng" value={String(evidenceCount ?? 0)}/>
+      <Row label="Đóng lúc" value={incident.closed_at || record.closed_at ? formatDateTime(incident.closed_at || record.closed_at) : "-"}/><Row label="Số minh chứng" value={String(evidenceCount ?? 0)}/>
     </div></section>
 
-    <p className="ipr-note">Lưu ý: Phiếu này là bản tổng hợp từ dữ liệu hồ sơ điện tử tại thời điểm xuất. Nội dung báo cáo ban đầu được trình bày tách biệt với kết quả xác minh/điều tra để bảo toàn lời báo cáo gốc và audit trail. Các trường không có dữ liệu hiển thị “—”; hệ thống không tự suy diễn hoặc bổ sung thông tin.</p>
+    <p className="ipr-note">Lưu ý: Phiếu này là bản tổng hợp từ dữ liệu hồ sơ điện tử tại thời điểm xuất. Nội dung báo cáo ban đầu được trình bày tách biệt với kết quả xác minh/điều tra để bảo toàn lời báo cáo gốc và audit trail. Các trường không có dữ liệu hiển thị “-”; hệ thống không tự suy diễn hoặc bổ sung thông tin.</p>
     <footer className="ipr-footer"><span>Xuất lúc: {generatedAt}</span><span>Người xuất: {user.fullName || user.email}</span></footer>
   </div>;
 }

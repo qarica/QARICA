@@ -28,7 +28,7 @@ export async function GET(request: Request) {
   return NextResponse.json({ ok: true, documents: data ?? [] });
 }
 
-// "Đề nghị" là bước ai cũng gửi được (đơn vị sử dụng) — chỉ cần
+// "Đề nghị" là bước ai cũng gửi được (đơn vị sử dụng) - chỉ cần
 // document_publication.view, không cần .manage như các bước kiểm soát sau đó.
 // Riêng nhập trực tiếp văn bản ĐÃ PHÁT HÀNH (direct_publish) bỏ qua toàn bộ
 // vòng kiểm soát nên đòi .manage, cùng mức quyền với thao tác "Phát hành"
@@ -61,9 +61,9 @@ export async function POST(request: Request) {
   if (departmentError) return NextResponse.json({ error: departmentError.message }, { status: 400 });
   if (!department) return NextResponse.json({ error: "Đơn vị soạn thảo không hợp lệ." }, { status: 400 });
 
-  // "Cập nhật hay thu hồi hay viết mới đều phải qua đề nghị văn bản mới" —
+  // "Cập nhật hay thu hồi hay viết mới đều phải qua đề nghị văn bản mới" -
   // direct_publish luôn là NEW (nhập 1 văn bản đã có sẵn ngoài thực tế, chưa
-  // từng ở trong hệ thống — không áp dụng khái niệm "cập nhật/thu hồi 1 văn
+  // từng ở trong hệ thống - không áp dụng khái niệm "cập nhật/thu hồi 1 văn
   // bản đã có trong QARICA"). Yêu cầu bình thường (không direct_publish) mới
   // được chọn UPDATE/RETRACT, luôn phải trỏ đúng 1 văn bản ĐANG PUBLISHED
   // (request_type=NEW, chưa bị thu hồi) cùng tổ chức.

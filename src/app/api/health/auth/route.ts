@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 // Endpoint này công khai (không đăng nhập cũng gọi được) để phục vụ giám
 // sát uptime tự động. Vì vậy KHÔNG trả về chi tiết hạ tầng (tên miền
-// Supabase, nội dung phản hồi thật) ra ngoài — chỉ trả đúng/sai để tránh
+// Supabase, nội dung phản hồi thật) ra ngoài - chỉ trả đúng/sai để tránh
 // lộ thông tin không cần thiết cho người ngoài. Chi tiết đầy đủ vẫn được
 // ghi vào log server (console.error) để người quản trị tự tra khi cần,
 // xem trong Vercel > Logs.

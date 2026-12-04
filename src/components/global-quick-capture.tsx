@@ -10,7 +10,7 @@ import { VnDateInput } from "@/components/vn-date-input";
 type Mode = "NOTE" | "TASK";
 
 // Floating quick-capture button, rendered once in (app)/layout.tsx so it is
-// present on every screen regardless of which module is open — explicit
+// present on every screen regardless of which module is open - explicit
 // request: "Sổ tay cá nhân" (ghi chú) và việc cần làm phải ghi được ngay từ
 // bất kỳ màn hình nào, không phải điều hướng sang /me hay /tasks trước.
 // Note creation reuses the same POST /api/knowledge contract as

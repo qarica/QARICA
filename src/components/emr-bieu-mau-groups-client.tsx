@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 type Group = { id: string; name: string; code: string | null; sort_order: number; is_active: boolean };
 type Item = { id: string; details: Record<string, unknown>; publish_status: string };
 
-// Dedicated "Quản lý nhóm gáy" screen — declare/rename/reorder/deactivate/
+// Dedicated "Quản lý nhóm gáy" screen - declare/rename/reorder/deactivate/
 // delete the Nhóm gáy catalog itself. Split out from the master tree page
 // (emr-bieu-mau-tree-client.tsx) per explicit request: that tree is only for
 // reordering Biểu mẫu up/down within their gáy, not for editing the gáy
-// catalog directly — mixing the two made it look like the tree itself owned
+// catalog directly - mixing the two made it look like the tree itself owned
 // group names, when the catalog (emr_binding_groups) is the real source.
 export function EmrBieuMauGroupsClient({ canManage }: { canManage: boolean }) {
   const [showGroupForm, setShowGroupForm] = useState(false);
@@ -93,7 +93,7 @@ export function EmrBieuMauGroupsClient({ canManage }: { canManage: boolean }) {
   }
 
   async function deleteGroup(group: Group, itemCount: number) {
-    if (itemCount > 0) { window.alert(`Còn ${itemCount} biểu mẫu đang thuộc nhóm gáy này — chuyển biểu mẫu sang nhóm khác hoặc ngừng sử dụng thay vì xoá.`); return; }
+    if (itemCount > 0) { window.alert(`Còn ${itemCount} biểu mẫu đang thuộc nhóm gáy này - chuyển biểu mẫu sang nhóm khác hoặc ngừng sử dụng thay vì xoá.`); return; }
     if (!window.confirm(`Xoá nhóm gáy "${group.name}"? Không thể hoàn tác.`)) return;
     setBusyId(group.id);
     try {
@@ -115,7 +115,7 @@ export function EmrBieuMauGroupsClient({ canManage }: { canManage: boolean }) {
   // hành: trang này (link ngay trên cùng "Cây biểu mẫu") trước đó đếm MỌI
   // biểu mẫu bất kể publish_status, nên 1 nhóm gáy có thể hiện số khác nhau
   // giữa 2 màn hình liền kề. Hiện số ĐÃ DUYỆT (khớp với Cây biểu mẫu) làm số
-  // chính, kèm số Nháp riêng nếu có — nhưng nút "Xoá" vẫn phải chặn theo
+  // chính, kèm số Nháp riêng nếu có - nhưng nút "Xoá" vẫn phải chặn theo
   // TỔNG (kể cả Nháp), vì xoá nhóm vẫn làm mồ côi binding_group của biểu mẫu
   // Nháp đang trỏ tới nó.
   const publishedCountByName = new Map<string, number>();
@@ -195,7 +195,7 @@ export function EmrBieuMauGroupsClient({ canManage }: { canManage: boolean }) {
                           className="bieu-mau-groups-order"
                         />
                       ) : (
-                        group.code || "—"
+                        group.code || "-"
                       )}
                     </td>
                     <td>
@@ -216,7 +216,7 @@ export function EmrBieuMauGroupsClient({ canManage }: { canManage: boolean }) {
                         <div className="bieu-mau-groups-actions">
                           {renamingId === group.id ? null : <button type="button" className="button tertiary small" disabled={busyId === group.id} onClick={() => startRename(group)}>Sửa tên</button>}
                           <button type="button" className="button tertiary small" disabled={busyId === group.id} onClick={() => toggleActive(group)}>{group.is_active ? "Ngừng sử dụng" : "Kích hoạt lại"}</button>
-                          <button type="button" className="button tertiary small" disabled={busyId === group.id || totalCount > 0} title={totalCount > 0 ? "Còn biểu mẫu thuộc nhóm này (kể cả Nháp) — chuyển nhóm hoặc ngừng sử dụng trước" : undefined} onClick={() => deleteGroup(group, totalCount)}>Xoá</button>
+                          <button type="button" className="button tertiary small" disabled={busyId === group.id || totalCount > 0} title={totalCount > 0 ? "Còn biểu mẫu thuộc nhóm này (kể cả Nháp) - chuyển nhóm hoặc ngừng sử dụng trước" : undefined} onClick={() => deleteGroup(group, totalCount)}>Xoá</button>
                         </div>
                       </td>
                     ) : null}

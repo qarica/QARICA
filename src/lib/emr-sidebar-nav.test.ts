@@ -5,15 +5,15 @@ const navigation = readFileSync("src/lib/navigation.ts", "utf8");
 const categories = readFileSync("src/lib/emr-categories.ts", "utf8");
 
 // Regression for an explicit user request: "Đưa tất cả các nút menu con của
-// emr về thành nút con trong thanh master thay cho thanh trượt ngang" — EMR's
+// emr về thành nút con trong thanh master thay cho thanh trượt ngang" - EMR's
 // 11 destinations (Tổng quan EMR + Timeline + 9 EMR_CATEGORIES) used to live
 // in their own horizontally-scrollable strip (EmrWorkspaceNav, rendered atop
 // every EMR page) because the sidebar's "digital-systems" group deliberately
 // held only 1 child. That strip is now removed; all 11 destinations are
 // individual rows in the main sidebar's "digital-systems" accordion group
 // instead, generated from the same EMR_CATEGORIES array (single source of
-// truth — also used by the EMR dashboard readiness grid).
-describe("EMR navigation — 11 destinations reachable from the main sidebar (no separate workspace-nav strip)", () => {
+// truth - also used by the EMR dashboard readiness grid).
+describe("EMR navigation - 11 destinations reachable from the main sidebar (no separate workspace-nav strip)", () => {
   it("expands the digital-systems group to exactly Tổng quan EMR + Timeline + the 9 real EMR_CATEGORIES", () => {
     expect(navigation).toContain('import { EMR_CATEGORIES } from "@/lib/emr-categories";');
     expect(navigation).toContain('{ label: "Tổng quan EMR", href: "/emr", icon: "layout-dashboard", permission: "emr.view" }');

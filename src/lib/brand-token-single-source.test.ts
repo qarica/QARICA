@@ -10,19 +10,19 @@ const read = (p: string) => readFileSync(p, "utf8");
 // all 3 tie on specificity+importance, the live color silently depended on
 // <link> load order in layout.tsx (qms-enterprise-redesign.css loaded last,
 // so it won). Worse: app-shell.tsx sets --brand via an INLINE style for
-// per-organization custom branding (organization.primary_color) — inline
+// per-organization custom branding (organization.primary_color) - inline
 // styles beat any non-!important stylesheet rule, but these 3 !important
 // rules beat the inline style regardless, so the per-org custom color
 // feature silently never took effect. Fixed by making globals.css the sole
-// --brand* source and updating app-shell.tsx's JS default to match it — the
+// --brand* source and updating app-shell.tsx's JS default to match it - the
 // per-org custom color now actually applies.
 //
 // A 4th, previously-undetected source of the exact same bug class was found
 // during the 2026-10-15 theme refresh (explicit request to redo the app's
-// colors — "lộn xộn/nghiệp dư"): qlvb-theme.css ALSO redeclared
+// colors - "lộn xộn/nghiệp dư"): qlvb-theme.css ALSO redeclared
 // --brand/--brand-dark/--brand-soft (plus --bg/--surface/--text/--muted/
 // --line/--info/--info-soft/--shadow) in a plain, non-!important :root
-// block — but a later-loaded plain declaration still wins the cascade by
+// block - but a later-loaded plain declaration still wins the cascade by
 // source order alone, so it silently out-ranked globals.css's "sole source
 // of truth" anyway. The earlier fix's test only grepped for the
 // `!important` pattern, so it never caught this. Removed from qlvb-theme.css
@@ -44,7 +44,7 @@ describe("brand color token (--brand/--brand-dark/--brand-soft) has one source o
     }
   });
 
-  it("qlvb-theme.css no longer redeclares --brand*/--bg/--surface/--text/--muted/--line/--info*/--shadow at all (a plain, non-!important :root block still wins the cascade by load order — the !important-only check above would miss this)", () => {
+  it("qlvb-theme.css no longer redeclares --brand*/--bg/--surface/--text/--muted/--line/--info*/--shadow at all (a plain, non-!important :root block still wins the cascade by load order - the !important-only check above would miss this)", () => {
     const source = read("src/app/qlvb-theme.css");
     for (const name of ["--brand", "--brand-dark", "--brand-soft", "--bg", "--surface", "--text", "--muted", "--line", "--info", "--info-soft", "--shadow"]) {
       expect(source).not.toContain(`${name}:`);

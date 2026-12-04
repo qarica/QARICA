@@ -3,7 +3,7 @@ import { isProjectDelayed, PROJECT_CLOSED, projectOverdueActions, projectOverdue
 import { isOperationallyHiddenStatus } from "@/lib/operational-record";
 import { createClient } from "@/lib/supabase/server";
 
-// CẢI TIẾN CHẤT LƯỢNG — cùng khuôn Kho hóa chất / các nhóm QLCL khác: tab theo luồng việc + thanh "Cần xử lý".
+// CẢI TIẾN CHẤT LƯỢNG - cùng khuôn Kho hóa chất / các nhóm QLCL khác: tab theo luồng việc + thanh "Cần xử lý".
 //   Đề xuất cải tiến → Tất cả đề án → Đang triển khai → Đã đánh giá/đóng → Phân tích.
 // Hai trang /improvement/proposals và /improvement/projects dùng chung quyền projects.view/propose/manage.
 // "Đề án cần can thiệp" dùng chung improvement-project-signals với trang Danh mục đề án nên không lệch số.

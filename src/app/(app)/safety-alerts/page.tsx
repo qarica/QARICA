@@ -28,7 +28,7 @@ function dateLabel(value: string | null) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Chưa ghi nhận ngày";
   return new Intl.DateTimeFormat("vi-VN", {
-    dateStyle: "medium",
+    day: "2-digit", month: "2-digit", year: "numeric",
     timeZone: "Asia/Ho_Chi_Minh",
   }).format(date);
 }
@@ -138,7 +138,7 @@ export default async function SafetyAlertsPage() {
           return {
             id: row.id,
             recordId: row.record_id,
-            code: record?.record_code || "—",
+            code: record?.record_code || "-",
             title: row.title || record?.title || "Bài học / Cảnh báo",
             status: String(row.status || "DRAFT"),
             updatedAt: record?.updated_at || null,

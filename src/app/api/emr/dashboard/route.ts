@@ -7,7 +7,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 // Báo cáo audit chất lượng code: định nghĩa "gate go-live PASS" (CLAUDE.md
 // nguyên tắc 3: status=DONE + có evidence_url + đã verified_at) từng bị
 // viết tay lặp lại 4 lần trong file này (gatesPassed, gateEvidenceMissing,
-// passedGates theo khoa/phòng, gateEvidence% control coverage) — rủi ro sửa
+// passedGates theo khoa/phòng, gateEvidence% control coverage) - rủi ro sửa
 // sót 1 chỗ khi điều kiện gate thay đổi sau này khiến các số liệu trong
 // CÙNG 1 dashboard lệch nhau mà không ai nhận ra ngay. Gộp về 1 hàm dùng
 // chung.
@@ -26,12 +26,12 @@ export async function GET(req: NextRequest) {
     .eq("organization_id", organizationId).order("updated_at", { ascending: false });
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   // Báo cáo thực tế: "Tổng quan EMR chưa đồng bộ" sau khi reset Biểu mẫu về
-  // Nháp — route này trước đó không lọc publish_status nên mọi KPI/biểu đồ/ma
+  // Nháp - route này trước đó không lọc publish_status nên mọi KPI/biểu đồ/ma
   // trận/escalation ở Tổng quan vẫn đếm Biểu mẫu Nháp y như đã duyệt, trong
   // khi trang chi tiết Biểu mẫu (kpiItems ở emr-category-client.tsx) đã loại.
   // Lọc ngay tại nguồn duy nhất này để MỌI tính toán phía dưới (counts,
   // categories, departmentMatrix, escalation, upcoming, controlCoverage...)
-  // tự động đồng nhất — đúng nguyên tắc 1 nguồn sự thật, không lọc rải rác
+  // tự động đồng nhất - đúng nguyên tắc 1 nguồn sự thật, không lọc rải rác
   // từng chỗ dùng.
   const allItems = (data ?? []).filter((x) => !(x.category === "BIEU_MAU" && x.publish_status === "DRAFT"));
   const rawFrom = req.nextUrl.searchParams.get("from") || "";
@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
   const dateFilterActive = !!(from || to);
   // Items with no due_date (e.g. Quy trình/Biểu mẫu reference records that
   // aren't deadline-driven) have no date to test against the window, so the
-  // filter must keep them rather than silently drop them — otherwise the
+  // filter must keep them rather than silently drop them - otherwise the
   // overview would undercount categories the detail page (which never
   // date-filters) still shows in full, exactly the "Chưa có dữ liệu" vs
   // "has real data" mismatch this guards against.
@@ -65,7 +65,7 @@ export async function GET(req: NextRequest) {
   const stale = items.filter(x => x.status !== "DONE" && now - new Date(x.updated_at).getTime() > 7 * 86400000).length;
 
   // Đầu việc dự án (Timeline, emr_timeline_milestones) is a SEPARATE,
-  // manually-declared tracking structure — deliberately NOT folded into
+  // manually-declared tracking structure - deliberately NOT folded into
   // `completion` above (which measures the 9 fixed EMR_CATEGORIES and backs
   // the Go-live gate), since milestones aren't standardized checklist items
   // and mixing the two would make that gate's number impossible to audit.
@@ -83,7 +83,7 @@ export async function GET(req: NextRequest) {
 
   const departmentMatrix = (departments ?? []).map(d => {
     // An item scoped to several departments (department_ids.length > 1)
-    // counts toward EVERY one of those departments' matrix row — it is
+    // counts toward EVERY one of those departments' matrix row - it is
     // genuinely each department's responsibility, not split/divided between
     // them, so this is intentional fan-out, not double-counting a bug.
     const rows = items.filter(x => x.department_ids?.includes(d.id));
@@ -99,7 +99,7 @@ export async function GET(req: NextRequest) {
       return { code:c.code, slug:c.slug, label:c.label, total:domainRows.length, done:domainDone, blocked:domainRows.filter(x => x.status === "BLOCKED").length, completion:domainRows.length ? Math.round(domainDone*100/domainRows.length) : null };
     });
     return { id:d.id, name:d.short_name || d.name, department_type:d.department_type, total:rows.length, done:doneRows, open:openRows.length, overdue:overdueRows, blockers, gates:gateRows.length, gatesPassed:passedGates, completion:rows.length ? Math.round(doneRows*100/rows.length) : null, domains };
-  }).filter(d => d.total > 0).sort((a,b) => b.blockers-a.blockers || b.overdue-a.overdue || (a.completion ?? 101)-(b.completion ?? 101));
+  }).sort((a,b) => b.blockers-a.blockers || b.overdue-a.overdue || (a.completion ?? 101)-(b.completion ?? 101));
 
   const upcoming = items.filter(x => x.status !== "DONE" && x.due_date && x.due_date >= today)
     .sort((a,b) => String(a.due_date).localeCompare(String(b.due_date))).slice(0,6);

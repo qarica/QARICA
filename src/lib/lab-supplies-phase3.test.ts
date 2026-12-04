@@ -5,11 +5,11 @@ import { fmtDate, fmtDateFile, maskVnDate, parseVnDate } from "./lab-supplies";
 const read = (p: string) => readFileSync(p, "utf8");
 
 describe("định dạng ngày dd/mm/yyyy", () => {
-  it("fmtDate: ISO → dd/mm/yyyy; rỗng → —", () => {
+  it("fmtDate: ISO → dd/mm/yyyy; rỗng → -", () => {
     expect(fmtDate("2026-11-26")).toBe("26/11/2026");
     expect(fmtDate("2026-11-26T08:00:00Z")).toBe("26/11/2026");
-    expect(fmtDate(null)).toBe("—");
-    expect(fmtDate("")).toBe("—");
+    expect(fmtDate(null)).toBe("-");
+    expect(fmtDate("")).toBe("-");
   });
   it("fmtDateFile: dùng được trong tên file", () => {
     expect(fmtDateFile("2026-01-05")).toBe("05-01-2026");
@@ -88,7 +88,7 @@ describe("hồi quy QC: ô ngày không bị CSS ẩn nhãn nuốt mất", () =>
 describe("sửa theo kết quả QC", () => {
   it("điều chỉnh tồn: luôn nêu lý do khóa nút, kể cả khi đang có dòng xem trước tồn", () => {
     const a = read("src/components/lab-supplies-adjust.tsx");
-    expect(a).toContain('.filter(Boolean).join(" — ")');
+    expect(a).toContain('.filter(Boolean).join(" - ")');
     expect(a).toContain("problem && (lotId || quantity) ? problem");
   });
   it('ô "Đổi lô" của phiếu xuất xếp lô theo FEFO (hạn gần nhất trước)', () => {

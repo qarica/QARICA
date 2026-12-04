@@ -363,14 +363,14 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
 
   for (const reminder of (remindersRes.data ?? []) as any[]) { if (!reminder.due_at) continue; const date=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Ho_Chi_Minh"}).format(new Date(reminder.due_at)); const open=reminder.status==="OPEN"; events.push({id:`reminder:${reminder.id}`,date,title:reminder.title,subtitle:"Nhắc việc cá nhân",href:"/tasks",kind:"REMINDER",tone:!open?"success":date<today?"danger":date===today?"warning":"neutral"}); }
 
-  // Hạng mục dự án triển khai EMR có hạn — hiển thị chung trong lịch QLCL
+  // Hạng mục dự án triển khai EMR có hạn - hiển thị chung trong lịch QLCL
   // thay vì chỉ nằm riêng ở menu EMR, theo yêu cầu "vừa phụ trách QLCL vừa
   // EMR thì chỉ cần nhìn 1 lịch". emr_rollout_items vẫn là nguồn dữ liệu duy
-  // nhất (không copy/nhân bản) — lịch chỉ đọc, không quản lý hạng mục ở đây.
+  // nhất (không copy/nhân bản) - lịch chỉ đọc, không quản lý hạng mục ở đây.
   for (const item of (emrRes.data ?? []) as any[]) {
     if (!item.due_date) continue;
     // Báo cáo thực tế "Tổng quan EMR chưa đồng bộ": Biểu mẫu còn Nháp (chưa
-    // duyệt phát hành) chưa được coi là đang triển khai chính thức — không
+    // duyệt phát hành) chưa được coi là đang triển khai chính thức - không
     // hiện "Đang triển khai/Quá hạn triển khai" trên lịch chung cho hạng mục
     // còn chưa duyệt, nhất quán với Tổng quan EMR và nhắc hạn.
     if (item.category === "BIEU_MAU" && item.publish_status === "DRAFT") continue;
@@ -501,18 +501,18 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
       .calendar-roadmap-card{border:1px solid #dfe7ec;border-left:4px solid #1D4ED8;border-radius:12px;padding:11px 12px;background:#fff;min-height:100px}
       .calendar-roadmap-card.active{border-left-color:#d69a24;background:#fffdf7}.calendar-roadmap-card.done{border-left-color:#2b8b5b;opacity:.8}
       .calendar-roadmap-card strong{display:flex;justify-content:space-between;gap:8px;color:#1e293b;font-size:12px}.calendar-roadmap-card strong span{font-size:10px;color:#64748b;font-weight:700;white-space:nowrap}.calendar-roadmap-card p{margin:7px 0 0;color:#64748b;font-size:11px;line-height:1.45}
-      .calendar-body{display:grid;grid-template-columns:1fr 220px;gap:0}
+      .calendar-body{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:0}.calendar-body>*{min-width:0}
       .calendar-legend-side{border-left:1px solid #e2e8f0;padding:14px 14px}
       .calendar-legend-side h3{margin:0 0 10px;font-size:11px;font-weight:850;color:#64748b;text-transform:uppercase;letter-spacing:.04em}
       .calendar-legend-side-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;font-size:12px;color:#334155;border-bottom:1px solid #f1f5f9}
       .calendar-legend-side-row:last-child{border-bottom:0}
       .calendar-legend-side-row span{display:inline-flex;align-items:center;gap:7px}
       .calendar-legend-side-row b{font-weight:800;color:#1e293b}
-      @media(max-width:1100px){.calendar-body{grid-template-columns:1fr}.calendar-legend-side{border-left:0;border-top:1px solid #e2e8f0}}
+      @media(max-width:1450px){.calendar-body{grid-template-columns:minmax(0,1fr)}.calendar-legend-side{border-left:0;border-top:1px solid #e2e8f0}}@media(max-width:1100px){.calendar-body{grid-template-columns:minmax(0,1fr)}.calendar-legend-side{border-left:0;border-top:1px solid #e2e8f0}}
       .calendar-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 15px}
       .calendar-toolbar-left,.calendar-toolbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
       .calendar-view-switch{display:flex;border:1px solid #d7e1e5;border-radius:10px;overflow:hidden}.calendar-view-switch a{padding:7px 12px;font-size:11px;font-weight:800;color:#52656d;text-decoration:none;border-right:1px solid #d7e1e5}.calendar-view-switch a:last-child{border-right:0}.calendar-view-switch a:hover{background:#f8fafc}.calendar-view-switch a.active{background:#1D4ED8;color:#fff}
-      .calendar-week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding:10px 14px 14px;overflow-x:auto}.calendar-week-col{border:1px solid #e2e8f0;border-radius:12px;padding:8px;min-height:220px;background:#fff;min-width:140px}.calendar-week-col.sunday{background:#fff7ed}.calendar-week-col.holiday{background:#fef2f2}.calendar-week-col.today{box-shadow:inset 0 0 0 2px #f2c94c}.calendar-week-col-head{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid #eef2f3}.calendar-week-col-head strong{font-size:11px;color:#334155}.calendar-week-col-head span{font-size:10px;color:#64748b}.calendar-week-empty{font-size:10px;color:#94a3b8;padding:6px 2px}
+      .calendar-week-grid{display:grid;grid-template-columns:repeat(7,minmax(128px,1fr));gap:8px;padding:10px 14px 14px;overflow-x:auto}.calendar-week-col{border:1px solid #e2e8f0;border-radius:12px;padding:8px;min-height:220px;background:#fff;min-width:140px}.calendar-week-col.sunday{background:#fff7ed}.calendar-week-col.holiday{background:#fef2f2}.calendar-week-col.today{box-shadow:inset 0 0 0 2px #f2c94c}.calendar-week-col-head{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid #eef2f3}.calendar-week-col-head strong{font-size:11px;color:#334155}.calendar-week-col-head span{font-size:10px;color:#64748b}.calendar-week-empty{font-size:10px;color:#94a3b8;padding:6px 2px}
       .calendar-mini-month-grid{display:grid;gap:12px;padding:12px 14px 16px}.calendar-mini-month-grid.quarter{grid-template-columns:repeat(3,minmax(0,1fr))}.calendar-mini-month-grid.year{grid-template-columns:repeat(4,minmax(0,1fr))}
       .calendar-mini-month{border:1px solid #e2e8f0;border-radius:12px;padding:9px;background:#fff}.calendar-mini-month-head{display:flex;justify-content:space-between;padding-bottom:7px;margin-bottom:6px;border-bottom:1px solid #eef2f3}.calendar-mini-month-head a{font-size:11px;font-weight:800;color:#172554;text-decoration:none}
       .calendar-mini-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.calendar-mini-weekday{text-align:center;font-size:9px;font-weight:800;color:#94a3b8;padding-bottom:2px}

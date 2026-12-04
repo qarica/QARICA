@@ -61,7 +61,7 @@ describe("Danh sách Việc của tôi có cột P1–P4 để nhìn nhanh", () 
     expect(page).toContain("<td>{pBadge(r)}</td>");
     expect(page).toContain("const q=workRowQuadrant(r.priority,r.dueDate,today)");
     expect(page).toContain("if(r.isDone)return <span");
-    expect(page).toContain("{!r.isDone?<>{pBadge(r)}{\" \"}</>:null}");
+    expect(page).toContain("{!r.isDone?pBadge(r):null}<span className=\"mw-chip\">{r.typeLabel}</span>");
   });
 });
 
@@ -76,10 +76,12 @@ describe("Việc của tôi đồng bộ việc giao từ module Công văn đ�
   it("đọc trực tiếp incoming_document_tasks theo Chủ trì hoặc Phối hợp, không sao chép sang bảng khác", () => {
     expect(page).toContain('from("incoming_document_tasks")');
     expect(page).toContain("lead_user_id.eq.${user.id},collaborating_user_ids.cs.{${user.id}}");
+    // Việc giao cho khoa/phòng: mọi thành viên của khoa/phòng đó đều thấy trong Việc của tôi.
+    expect(page).toContain("lead_department_id.eq.${user.primaryDepartmentId}");
     expect(page).not.toMatch(/insert\(.*incoming_document/);
   });
   it("hàng có nhãn Chủ trì/Phối hợp, hạn lấy từ việc (dự phòng hạn công văn), gộp vào danh sách việc được giao", () => {
-    expect(page).toContain('`Công văn đến · ${t.lead_user_id===user.id?"Chủ trì":"Phối hợp"}`');
+    expect(page).toContain('`Công văn đến · ${t.lead_user_id===user.id||(user.primaryDepartmentId&&t.lead_department_id===user.primaryDepartmentId)?"Chủ trì":"Phối hợp"}`');
     expect(page).toContain("const dueDate=t.due_date||doc?.due_date||null;");
     expect(page).toContain("...unifiedWorkPlanRows,...unifiedIncomingRows]");
   });

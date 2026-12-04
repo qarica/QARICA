@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DuplicateHint } from "@/components/duplicate-hint";
 import Link from "next/link";
 import { routeForRecord } from "@/lib/record-route";
 
@@ -16,7 +17,7 @@ function autoTitle(departmentLabel: string, description: string) {
   const short = description.trim().replace(/\s+/g, " ").slice(0, 70);
   const now = new Date();
   const stamp = `${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")}`;
-  return `Sự cố ${departmentLabel} ${stamp} — ${short || "chưa mô tả"}`;
+  return `Sự cố ${departmentLabel} ${stamp} - ${short || "chưa mô tả"}`;
 }
 
 export function IncidentQuickReportClient({
@@ -83,7 +84,7 @@ export function IncidentQuickReportClient({
     return (
       <div className="panel" style={{ padding: 20 }}>
         <div className="alert success">
-          <strong>Đã gửi báo cáo nhanh — mã {result.record_code}.</strong>
+          <strong>Đã gửi báo cáo nhanh - mã {result.record_code}.</strong>
           <p style={{ margin: "6px 0 0" }}>Hồ sơ đang ở trạng thái ban đầu. Bổ sung người báo cáo, thông tin người bệnh và xử trí ban đầu trong hồ sơ đầy đủ khi có thời gian.</p>
         </div>
         <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
@@ -105,8 +106,9 @@ export function IncidentQuickReportClient({
       </label>
       <label className="field">
         <span>Mô tả ngắn gọn về sự cố *</span>
-        <textarea rows={4} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Việc gì xảy ra, ở đâu, với ai — ghi nhanh sự việc, chi tiết bổ sung sau." />
+        <textarea rows={4} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Việc gì xảy ra, ở đâu, với ai - ghi nhanh sự việc, chi tiết bổ sung sau." />
       </label>
+      <DuplicateHint type="INCIDENT" title={description} departmentId={departmentId} date={new Date().toISOString().slice(0, 10)} hrefBase="/incidents" />
       <div className="field">
         <span>Mức độ ảnh hưởng ban đầu (tuỳ chọn)</span>
         <div style={{ display: "flex", gap: 8 }}>

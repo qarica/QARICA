@@ -10,7 +10,7 @@ export function MyWorkHanded({ rows, error }: { rows: HandedRow[]; error: string
       {error ? <div className="alert error">Không tải được: {error}</div> : null}
       <div className="table-wrap">
         <table>
-          <thead><tr><th>#</th><th>Việc</th><th>Chuyển cho</th><th>Ngày chuyển</th><th>Lý do</th><th>Tình trạng hiện tại</th></tr></thead>
+          <thead><tr><th>STT</th><th>Việc</th><th>Chuyển cho</th><th>Ngày chuyển</th><th>Lý do</th><th>Tình trạng hiện tại</th></tr></thead>
           <tbody>
             {rows.map((r, i) => (
               <tr key={r.key}>

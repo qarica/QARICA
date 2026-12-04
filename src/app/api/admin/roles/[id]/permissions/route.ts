@@ -3,7 +3,7 @@ import { requireApiPermission } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Real gap: role_permissions (what a Role grants by default) had NO UI path
-// at all — only per-user overrides (user_permissions) were editable via
+// at all - only per-user overrides (user_permissions) were editable via
 // /admin/users. Changing a Role's own default set required editing the
 // database directly. This route is the missing piece: toggle one
 // role<->permission pair, audited like every other admin mutation.
@@ -27,7 +27,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   if (granted) {
     // role_permissions predates this repo's tracked migrations, so its exact
-    // unique-constraint name isn't known here — check-then-insert instead of
+    // unique-constraint name isn't known here - check-then-insert instead of
     // upsert(onConflict:...), matching the "not exists" pattern every
     // existing role_permissions migration in this codebase already uses.
     const { data: existing, error: existingError } = await admin.from("role_permissions").select("role_id").eq("role_id", roleId).eq("permission_id", permissionId).maybeSingle();

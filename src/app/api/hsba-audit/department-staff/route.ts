@@ -3,7 +3,7 @@ import { callerOrganizationId, requireApiPermission } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Danh sách nhân viên đang hoạt động của 1 khoa/phòng, dùng để gán "nhân viên
-// phụ trách" (owner_user_id) cho 1 lỗi HSBA/Phác đồ/QTKT — chỉ người có
+// phụ trách" (owner_user_id) cho 1 lỗi HSBA/Phác đồ/QTKT - chỉ người có
 // hsba_audit.manage mới được gán, nên route này cũng yêu cầu đúng quyền đó.
 export async function GET(request: Request) {
   const auth = await requireApiPermission("hsba_audit.manage");

@@ -8,11 +8,11 @@ const SELECT_COLUMNS =
   "id,procedure_code,procedure_name,drafting_unit,effective_date,trainer,session_1_time,session_1_location,session_1_method,status,feedback_qlcl,notes,test_score_max,pass_threshold,is_open_for_registration,is_attendance_only,is_open_for_attendance";
 
 // "1 chủ đề đào tạo có thể có nhiều lớp khác nhau, chủ động khai báo thông
-// tin lớp và kế thừa thông tin đợt cũ, cho phép sửa lại" — tạo 1 lớp
+// tin lớp và kế thừa thông tin đợt cũ, cho phép sửa lại" - tạo 1 lớp
 // (procedure_trainings) MỚI kế thừa thông tin chủ đề/giảng viên/thang điểm
 // từ lớp nguồn + sao chép bộ câu hỏi (procedure_training_questions), còn
 // thời gian/địa điểm/trạng thái/ghi chú/đợt kiểm tra/nhân sự của lớp mới
-// luôn bắt đầu trống — đây là 1 đợt đào tạo khác, không phải mở thêm đợt
+// luôn bắt đầu trống - đây là 1 đợt đào tạo khác, không phải mở thêm đợt
 // kiểm tra ở lớp cũ (xem CLAUDE.md nguyên tắc 2: không có 2 nguồn sự thật).
 export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiPermission("procedure_training.manage");
@@ -32,7 +32,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   if (!source) return NextResponse.json({ error: "Không tìm thấy quy trình nguồn." }, { status: 404 });
 
   // Báo cáo thực tế: "Chưa có mã hoá lớp đào tạo. Nếu cùng chủ đề thì cùng
-  // mã lớp nhưng .1 hoặc .2, .n" — trước đây lớp mới copy y nguyên
+  // mã lớp nhưng .1 hoặc .2, .n" - trước đây lớp mới copy y nguyên
   // procedure_code của lớp nguồn, không phân biệt được lớp nào là lớp nào.
   // Chỉ tính số thứ tự khi lớp nguồn có mã; dùng lại topicKeyFor (đã dùng ở
   // màn "Theo chủ đề") để xác định đúng các lớp cùng chủ đề trong tổ chức.

@@ -1,3 +1,5 @@
+import { csvToRows } from "@/lib/xlsx-rows";
+import { xlsxResponse } from "@/lib/xlsx-node";
 import { NextResponse } from "next/server";
 import { callerOrganizationId, requireApiPermission } from "@/lib/api-auth";
 import { INTERNAL_AUDIT_TYPE_LABEL, normalizeInternalAuditType } from "@/lib/internal-audit-types";
@@ -48,7 +50,7 @@ export async function GET(request: Request) {
   const naCountByAudit = new Map<string, number>();
   for (const r of itemResultsRes.data ?? []) {
     // NA không tính vào mẫu số Đạt/Đạt 1 phần/Không đạt (cùng quy ước đã dùng
-    // ở module Giám sát/Bảng kiểm chung) — nhưng vẫn cần 1 cột riêng đếm NA,
+    // ở module Giám sát/Bảng kiểm chung) - nhưng vẫn cần 1 cột riêng đếm NA,
     // nếu không tổng 3 cột Đạt/Đạt 1 phần/Không đạt sẽ không khớp tổng số
     // tiêu chí đã chấm của những lượt kiểm có NA (Phác đồ/QTKT nội trú).
     const target = r.result === "FAIL" ? failCountByAudit : r.result === "PARTIAL" ? partialCountByAudit : r.result === "PASS" ? passCountByAudit : r.result === "NA" ? naCountByAudit : null;
@@ -61,7 +63,7 @@ export async function GET(request: Request) {
     lines.push(
       [
         a.record_reference,
-        departmentName.get(a.department_id) || "—",
+        departmentName.get(a.department_id) || "-",
         a.period,
         auditorName.get(a.audited_by) || a.audited_by,
         a.audited_at,
@@ -80,11 +82,6 @@ export async function GET(request: Request) {
   const bom = "﻿";
   const typeLabel = INTERNAL_AUDIT_TYPE_LABEL[auditType].normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, "-").toLowerCase();
   const filenameSuffix = period && PERIOD_RE.test(period) ? period : "tat-ca-ky";
-  return new NextResponse(bom + lines.join("\r\n"), {
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="ket-qua-kiem-${typeLabel}-${filenameSuffix}.csv"`,
-      "Cache-Control": "private, no-store",
-    },
-  });
+  void bom;
+  return xlsxResponse(csvToRows(lines.join("\r\n")), `ket-qua-kiem-${typeLabel}-${filenameSuffix}.xlsx`, "Kết quả kiểm");
 }

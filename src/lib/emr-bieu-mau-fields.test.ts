@@ -5,7 +5,7 @@ import { EMR_CATEGORIES, EMR_CATEGORY_FIELDS } from "./emr-categories";
 // Regression for two new Biểu mẫu (BIEU_MAU) fields requested by the user:
 // - "Đối tượng thực hiện" (target_roles): which roles perform/use this form,
 //   a genuine multi-select (a form can involve several roles at once), so it
-//   needs its own "multiselect" field type — reusing "select" would only
+//   needs its own "multiselect" field type - reusing "select" would only
 //   allow one role per form.
 // - "Nhóm gáy" (binding_group): which physical binder/chapter group this
 //   form files into. Left as free text (no fixed option list was given) so
@@ -16,10 +16,10 @@ import { EMR_CATEGORIES, EMR_CATEGORY_FIELDS } from "./emr-categories";
 // API processes it. EMR_CATEGORY_FIELDS is read generically by both the
 // create form (emr-category-client.tsx) and sanitizeDetails() in both
 // POST (items/route.ts) and PATCH (items/[id]/route.ts), and the `details`
-// column is already in every SELECT — so declaring the field here is both
+// column is already in every SELECT - so declaring the field here is both
 // necessary AND (for a plain text/multiselect-as-string field) sufficient
 // for the full chain to work, as long as the UI actually renders the type.
-describe("EMR Biểu mẫu — target_roles and binding_group fields", () => {
+describe("EMR Biểu mẫu - target_roles and binding_group fields", () => {
   const fields = EMR_CATEGORY_FIELDS.BIEU_MAU;
   const client = readFileSync("src/components/emr-category-client.tsx", "utf8");
 
@@ -55,7 +55,7 @@ describe("EMR Biểu mẫu — target_roles and binding_group fields", () => {
     expect(client).toContain('.split(",").map((s) => s.trim()).filter(Boolean)');
   });
 
-  it("sanitizeDetails on both the create (POST) and update (PATCH) routes handles the new fields generically — no special-casing needed since neither is type \"number\"", () => {
+  it("sanitizeDetails on both the create (POST) and update (PATCH) routes handles the new fields generically - no special-casing needed since neither is type \"number\"", () => {
     const postRoute = readFileSync("src/app/api/emr/items/route.ts", "utf8");
     const patchRoute = readFileSync("src/app/api/emr/items/[id]/route.ts", "utf8");
     for (const route of [postRoute, patchRoute]) {
@@ -67,7 +67,7 @@ describe("EMR Biểu mẫu — target_roles and binding_group fields", () => {
 
   // signing_sequence was initially free text; the user explicitly rejected
   // that ("ko nhập freetexxt nhé") and asked for an ordered role picker
-  // instead — see emr-signing-sequence.test.ts for the full regression.
+  // instead - see emr-signing-sequence.test.ts for the full regression.
   it("declares signing_sequence (Trình tự ký) as an ordered 'sequence' field, not free text", () => {
     const field = fields.find((f) => f.key === "signing_sequence");
     expect(field).toBeTruthy();
@@ -90,7 +90,7 @@ describe("EMR Biểu mẫu — target_roles and binding_group fields", () => {
   it("overrides the generic 'Mô tả' label to 'Nguồn tham chiếu' for Biểu mẫu only, without touching the shared description column or other categories", () => {
     const bieuMau = EMR_CATEGORIES.find((c) => c.code === "BIEU_MAU");
     expect(bieuMau?.descriptionLabel).toBe("Nguồn tham chiếu");
-    // every other category must NOT have a descriptionLabel override — this is
+    // every other category must NOT have a descriptionLabel override - this is
     // a per-category exception, not a renamed shared column/label
     for (const c of EMR_CATEGORIES) {
       if (c.code !== "BIEU_MAU") expect(c.descriptionLabel).toBeUndefined();
@@ -103,7 +103,7 @@ describe("EMR Biểu mẫu — target_roles and binding_group fields", () => {
     expect(page).toContain("descriptionLabel={category.descriptionLabel}");
   });
 
-  it("declares execution_platform (Nơi thực hiện) as free text, not a fixed dropdown — the user explicitly asked to self-declare the source (HIS, Web, …)", () => {
+  it("declares execution_platform (Nơi thực hiện) as free text, not a fixed dropdown - the user explicitly asked to self-declare the source (HIS, Web, …)", () => {
     const field = fields.find((f) => f.key === "execution_platform");
     expect(field).toBeTruthy();
     expect(field?.type).toBe("text");

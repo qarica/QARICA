@@ -4,14 +4,14 @@ import { describe, expect, it } from "vitest";
 const read = (p: string) => readFileSync(p, "utf8");
 
 // Phát hiện Thấp: dropdown "Nhân viên phụ trách" chỉ liệt kê nhân sự ĐANG
-// hoạt động của khoa (department-staff/route.ts lọc is_active=true) — nếu
+// hoạt động của khoa (department-staff/route.ts lọc is_active=true) - nếu
 // người đã gán trước đó đã ngưng hoạt động hoặc đổi khoa/phòng, dropdown
 // không có option khớp giá trị owner_user_id hiện tại, hiện ra như "chưa
 // gán" dù DB vẫn lưu đúng. Cùng nguyên tắc "groupOptions" đã dùng cho Nhóm
 // gáy (luôn giữ giá trị hiện tại trong danh sách dù không còn đạt điều kiện
-// chọn mới) — resolve tên không lọc is_active ở trang server, luôn hiện
+// chọn mới) - resolve tên không lọc is_active ở trang server, luôn hiện
 // đúng option ở client dù không còn trong danh sách nhân sự đang hoạt động.
-describe("HSBA audit — dropdown Nhân viên phụ trách không hiện sai khi người đã gán ngưng hoạt động/đổi khoa", () => {
+describe("HSBA audit - dropdown Nhân viên phụ trách không hiện sai khi người đã gán ngưng hoạt động/đổi khoa", () => {
   const page = read("src/app/(app)/hsba-audit/page.tsx");
   const client = read("src/components/hsba-audit-overview-client.tsx");
 

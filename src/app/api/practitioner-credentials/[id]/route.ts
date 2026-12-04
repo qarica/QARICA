@@ -69,7 +69,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (has("notes")) patch.notes = clean(body.notes) || null;
 
   // Gate "Đã ký" (go-live-style, cùng tinh thần emr_rollout_items): KHÔNG cho
-  // đặt decision_status='DA_KY' qua patch field thường — chỉ đạt được qua
+  // đặt decision_status='DA_KY' qua patch field thường - chỉ đạt được qua
   // verify_completed:true bên dưới, đòi hỏi có file quyết định thật + người
   // xác minh khác người vừa sửa gần nhất (kiểm soát 4 mắt).
   if (has("decision_status")) {
@@ -84,12 +84,12 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   let justVerified = false;
   if (body.verify_completed === true) {
     // decision_file_path chỉ được ghi qua route upload riêng
-    // ([id]/file/route.ts), không qua PATCH này — luôn đọc giá trị hiện có.
+    // ([id]/file/route.ts), không qua PATCH này - luôn đọc giá trị hiện có.
     if (!existing.decision_file_path) return NextResponse.json({ error: "Cần đính kèm file quyết định trước khi xác minh." }, { status: 400 });
     // Kiểm soát "4 mắt": người xác minh phải khác người vừa cập nhật hồ sơ
-    // này gần nhất — không được tự xác minh quyết định do chính mình soạn.
+    // này gần nhất - không được tự xác minh quyết định do chính mình soạn.
     if (existing.updated_by && existing.updated_by === auth.user.id) {
-      return NextResponse.json({ error: "Người xác minh phải khác người vừa cập nhật hồ sơ này — không thể tự xác minh quyết định do chính mình soạn." }, { status: 403 });
+      return NextResponse.json({ error: "Người xác minh phải khác người vừa cập nhật hồ sơ này - không thể tự xác minh quyết định do chính mình soạn." }, { status: 403 });
     }
     patch.decision_status = "DA_KY";
     patch.decision_verified_at = new Date().toISOString();

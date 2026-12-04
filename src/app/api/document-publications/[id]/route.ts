@@ -8,13 +8,13 @@ import { addDaysISO, createTrainingForDocument, recordDocumentVersion, REVIEW_CY
 const SELECT_COLUMNS =
   "id,title,document_type,drafting_department_id,requested_by_name,reason,version_label,stage,stage_due_date,current_owner_label,document_code,effective_date,review_date,dissemination_type,file_name,created_at,request_type,target_document_id,retracted_at";
 
-// Sửa thông tin 1 văn bản đã tạo — chữa lỗi gõ nhầm tên/đơn vị soạn thảo/
+// Sửa thông tin 1 văn bản đã tạo - chữa lỗi gõ nhầm tên/đơn vị soạn thảo/
 // người đề nghị/lý do ở mọi bước ("xoá rồi tạo lại" không áp dụng được cho
 // văn bản đã qua REQUESTED, DELETE chỉ cho phép ở REQUESTED). KHÔNG còn sửa
-// được mã văn bản/ngày hiệu lực/lần phát hành ở đây nữa — "cập nhật hay thu
+// được mã văn bản/ngày hiệu lực/lần phát hành ở đây nữa - "cập nhật hay thu
 // hồi hay viết mới đều phải qua đề nghị (Tạo yêu cầu)" nên những thay đổi đó
 // giờ bắt buộc qua 1 yêu cầu loại UPDATE/RETRACT, có kiểm soát/phê duyệt,
-// thay vì sửa tại chỗ không qua duyệt — xem nhánh request_type==="UPDATE"/
+// thay vì sửa tại chỗ không qua duyệt - xem nhánh request_type==="UPDATE"/
 // "RETRACT" trong PATCH ADVANCE bên dưới.
 async function handleEdit(admin: ReturnType<typeof createAdminClient>, userId: string, organizationId: string, id: string, body: Record<string, unknown>) {
   const { data: current, error: currentError } = await admin
@@ -70,7 +70,7 @@ async function handleEdit(admin: ReturnType<typeof createAdminClient>, userId: s
 }
 
 // Mọi bước sau "Đề nghị" (kiểm soát nội dung, góp ý, rà soát, phê duyệt,
-// phát hành) đều cần document_publication.manage — Đợt 1 chưa tách quyền
+// phát hành) đều cần document_publication.manage - Đợt 1 chưa tách quyền
 // theo từng vai cụ thể (ĐVKS/BGĐ) như bản tham khảo, vì QARICA chưa có phân
 // vai Ban Giám đốc ở mức đó.
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -113,11 +113,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   };
 
   // "Nếu a muốn cập nhật hay thu hồi hay viết mới đều phải qua đề nghị văn
-  // bản mới" — khi 1 yêu cầu chạm PUBLISHED, hiệu ứng áp dụng khác nhau theo
+  // bản mới" - khi 1 yêu cầu chạm PUBLISHED, hiệu ứng áp dụng khác nhau theo
   // request_type: NEW tự nó trở thành văn bản (như cũ); UPDATE áp version
   // mới lên target_document_id (văn bản ĐÃ PUBLISHED), ghi lịch sử phiên bản
   // cho TARGET chứ không phải cho chính yêu cầu; RETRACT chuyển
-  // target_document_id sang stage RETRACTED — không cần mã/ngày/phổ biến/
+  // target_document_id sang stage RETRACTED - không cần mã/ngày/phổ biến/
   // phiên bản vì không phải phát hành nội dung gì mới.
   if (upcoming === "PUBLISHED" && requestType === "RETRACT") {
     if (!current.target_document_id) return NextResponse.json({ error: "Yêu cầu thu hồi thiếu văn bản đích." }, { status: 400 });
@@ -150,7 +150,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       version_label: versionLabel,
     };
     if (requestType === "UPDATE") {
-      // Yêu cầu UPDATE có thể kèm sửa tên/loại/đơn vị soạn thảo — áp luôn
+      // Yêu cầu UPDATE có thể kèm sửa tên/loại/đơn vị soạn thảo - áp luôn
       // cho văn bản gốc, vì từ lúc này target mới là văn bản hiển thị thật.
       targetUpdate.title = current.title;
       targetUpdate.document_type = documentType;
@@ -214,7 +214,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   return NextResponse.json({ ok: true, document: data });
 }
 
-// Xoá văn bản khai báo nhầm — chỉ cho phép ở bước "Đề nghị" (REQUESTED), vì
+// Xoá văn bản khai báo nhầm - chỉ cho phép ở bước "Đề nghị" (REQUESTED), vì
 // đây là bước duy nhất chưa ai đầu tư công sức kiểm soát/góp ý/phê duyệt; từ
 // DRAFTING trở đi phải tiếp tục đi hết quy trình, không xoá ngang được.
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {

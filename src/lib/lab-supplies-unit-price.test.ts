@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { formatMoney, lineAmount, parseUnitPrice } from "./lab-supplies";
 import { buildReportSheets, buildStockSheets } from "./lab-supplies-export";
 
-describe("Kho xét nghiệm — đơn giá & thành tiền", () => {
+describe("Kho xét nghiệm - đơn giá & thành tiền", () => {
   it("đọc đơn giá nhập tay theo cách người Việt gõ", () => {
     expect(parseUnitPrice("")).toBeNull();
     expect(parseUnitPrice("5607")).toBe(5607);
@@ -23,7 +23,7 @@ describe("Kho xét nghiệm — đơn giá & thành tiền", () => {
     expect(lineAmount(0, 100)).toBe(0);
   });
   it("định dạng tiền VNĐ", () => {
-    expect(formatMoney(null)).toBe("—");
+    expect(formatMoney(null)).toBe("-");
     expect(formatMoney(224280000)).toContain("224.280.000");
     expect(formatMoney(224280000)).toContain("₫");
   });

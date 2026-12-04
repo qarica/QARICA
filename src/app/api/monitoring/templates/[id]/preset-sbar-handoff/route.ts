@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireApiPermission } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-// Preset "Bàn giao người bệnh tại giường theo SBAR" — theo mô hình đã áp dụng thực tế
+// Preset "Bàn giao người bệnh tại giường theo SBAR" - theo mô hình đã áp dụng thực tế
 // tại BV ĐHYD TPHCM (Khoa Ngoại Tiêu hoá): 4 nhóm mục tương ứng 4 cấu phần SBAR
 // (Situation/Background/Assessment/Recommendation), mỗi cấu phần có các tiêu chí
 // PASS/FAIL để tính được tỷ lệ tuân thủ RIÊNG theo từng cấu phần (không chỉ tỷ lệ
@@ -15,7 +15,7 @@ function isSbarHandoffTemplate(name: string) {
 const SECTION_DEFS = [
   {
     code: "S",
-    title: "1. Situation — Tình huống",
+    title: "1. Situation - Tình huống",
     description: "Thông tin nhận diện người bệnh và lý do bàn giao hiện tại.",
     items: [
       { content: "Nêu rõ họ tên, tuổi, chẩn đoán và lý do bàn giao hiện tại của người bệnh", is_critical: true },
@@ -24,7 +24,7 @@ const SECTION_DEFS = [
   },
   {
     code: "B",
-    title: "2. Background — Nền tảng",
+    title: "2. Background - Nền tảng",
     description: "Bối cảnh bệnh sử và diễn biến điều trị liên quan đến ca trực tiếp theo.",
     items: [
       { content: "Tóm tắt tiền sử bệnh, lý do nhập viện và diễn biến điều trị liên quan", is_critical: false },
@@ -33,7 +33,7 @@ const SECTION_DEFS = [
   },
   {
     code: "A",
-    title: "3. Assessment — Đánh giá",
+    title: "3. Assessment - Đánh giá",
     description: "Nhận định lâm sàng và các nguy cơ an toàn người bệnh hiện tại.",
     items: [
       { content: "Nêu đánh giá lâm sàng hiện tại của điều dưỡng giao ca", is_critical: true },
@@ -42,7 +42,7 @@ const SECTION_DEFS = [
   },
   {
     code: "R",
-    title: "4. Recommendation — Đề xuất",
+    title: "4. Recommendation - Đề xuất",
     description: "Việc cần làm tiếp theo và xác nhận hai chiều giữa điều dưỡng giao/nhận.",
     items: [
       { content: "Nêu rõ việc cần theo dõi/thực hiện tiếp theo và thời điểm thực hiện", is_critical: true, finding_on_fail: true },

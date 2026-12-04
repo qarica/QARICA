@@ -10,7 +10,7 @@ describe("serious incident visibility", () => {
 
   it("shows a persistent critical banner and prevents unchecking severe/death classification", () => {
     const client=readFileSync("src/components/incident-workflow-client.tsx","utf8");
-    expect(client).toContain("Sự cố nghiêm trọng — ưu tiên xử lý");
+    expect(client).toContain("Sự cố nghiêm trọng - ưu tiên xử lý");
     expect(client).toContain("disabled={seriousByHarm}");
     expect(client).toContain("displaySerious=seriousEvent||serious||seriousByHarm");
   });

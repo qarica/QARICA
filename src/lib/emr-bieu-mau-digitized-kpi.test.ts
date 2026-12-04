@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// Real report: "Đã có 1 số biểu mẫu đã số hóa nhưng báo cáo vẫn 0" — the
+// Real report: "Đã có 1 số biểu mẫu đã số hóa nhưng báo cáo vẫn 0" - the
 // Biểu mẫu category page's "Đã số hóa" KPI counted the generic status field
 // (TODO/IN_PROGRESS/DONE/BLOCKED), while the table's own "Tình trạng số hóa"
 // column reads the independent details.digitized select field a user can
-// set without ever touching the generic status dropdown — so rows already
+// set without ever touching the generic status dropdown - so rows already
 // shown as "Đã số hóa" in the table never counted toward the KPI.
 describe("EMR Biểu mẫu 'Đã số hóa' KPI also counts details.digitized, not just the generic status field", () => {
   const source = readFileSync("src/components/emr-category-client.tsx", "utf8");
@@ -25,7 +25,7 @@ describe("EMR Biểu mẫu 'Đã số hóa' KPI also counts details.digitized, n
     expect(source).toContain('case "OVERDUE": return (i) => !done(i) && !!i.due_date && i.due_date < today;');
   });
 
-  it("does not change what DONE means outside the KPI card — go-live gate verification keeps reading the real status field", () => {
+  it("does not change what DONE means outside the KPI card - go-live gate verification keeps reading the real status field", () => {
     const route = readFileSync("src/app/api/emr/items/[id]/route.ts", "utf8");
     expect(route).toContain('if (effectiveStatus !== "DONE" || !effectiveEvidence)');
     expect(route).not.toContain("digitized");

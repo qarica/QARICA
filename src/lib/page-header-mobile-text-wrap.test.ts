@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 // PageHeader (src/components/page-header.tsx) renders .page-header-main as a
 // flex row (icon + a copy div holding eyebrow/h1/p) with no min-width:0 on
 // the copy div, and at the ≤620px breakpoint .page-header switches to
-// flex-direction:column with align-items:flex-start — which means
+// flex-direction:column with align-items:flex-start - which means
 // .page-header-main is NOT stretched to the column's full width, so it (and
 // the text inside it) is only constrained by its own content's natural
 // size instead of the viewport. .page-actions already got width:100% in
@@ -17,9 +17,9 @@ import { describe, expect, it } from "vitest";
 // .page-header-main used to only render when the `icon` prop was set, so
 // every RegistryModulePage config without an icon (indicators, fmea,
 // directives, findings, inspections, reports) rendered a bare, unwrapped
-// copy div with none of the width/min-width safety net below — PageHeader
+// copy div with none of the width/min-width safety net below - PageHeader
 // must always wrap in .page-header-main regardless of icon.
-describe("PageHeader — .page-header-main gets the same mobile width/wrap safety net as .page-actions", () => {
+describe("PageHeader - .page-header-main gets the same mobile width/wrap safety net as .page-actions", () => {
   const css = readFileSync("src/app/globals.css", "utf8");
   const component = readFileSync("src/components/page-header.tsx", "utf8");
 

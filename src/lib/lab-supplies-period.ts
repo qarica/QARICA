@@ -1,4 +1,4 @@
-// Kỳ sổ kho (đã chốt / đang mở) và nhật ký sổ — hàm thuần dùng chung cho API, màn hình và test.
+// Kỳ sổ kho (đã chốt / đang mở) và nhật ký sổ - hàm thuần dùng chung cho API, màn hình và test.
 // KHÔNG import "@/..." ở file này (Vitest của repo không resolve alias).
 import { CATEGORY_LABEL, fmtDate, type SupplyCategory } from "./lab-supplies";
 
@@ -88,7 +88,7 @@ export function journalSummary(actionType: string, oldValue: Json, newValue: Jso
       return `Chốt kỳ đến hết ngày ${fmtDate(str(nv.period_end))}`;
     case "LAB_SUPPLY_REOPEN_PERIOD": {
       const why = str(nv.reason) || reason;
-      return `Mở lại kỳ đến hết ngày ${fmtDate(str(nv.reopened_period_end))}${why ? ` — lý do: ${why}` : ""}`;
+      return `Mở lại kỳ đến hết ngày ${fmtDate(str(nv.reopened_period_end))}${why ? ` - lý do: ${why}` : ""}`;
     }
     case "LAB_SUPPLY_CLOSING_START_SET":
       return `Kỳ ${fmtDate(str(nv.period_start))} → ${fmtDate(str(nv.period_end))}`;
@@ -100,7 +100,7 @@ export function journalSummary(actionType: string, oldValue: Json, newValue: Jso
     }
     case "LAB_SUPPLY_TEST_ITEM_DELETE": {
       const item = (ov.item ?? {}) as Record<string, unknown>;
-      return `${str(item.code)} — ${str(item.name)}${Array.isArray(ov.movements) ? ` (kèm ${ov.movements.length} phiếu, ${Array.isArray(ov.lots) ? ov.lots.length : 0} lô; bản sao lưu trong nhật ký)` : ""}`;
+      return `${str(item.code)} - ${str(item.name)}${Array.isArray(ov.movements) ? ` (kèm ${ov.movements.length} phiếu, ${Array.isArray(ov.lots) ? ov.lots.length : 0} lô; bản sao lưu trong nhật ký)` : ""}`;
     }
     default:
       return reason ?? "";

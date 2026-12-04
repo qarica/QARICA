@@ -61,7 +61,7 @@ export default async function QualityAssistantPage() {
   const today = hcmToday();
 
   // Trợ lý QLCL chỉ gắn quyền rộng dashboard.view ở layout, nhưng mỗi loại
-  // việc dưới đây thuộc về 1 module có quyền xem riêng hẹp hơn — dùng chung
+  // việc dưới đây thuộc về 1 module có quyền xem riêng hẹp hơn - dùng chung
   // RECORD_VIEW_PERMISSIONS (khớp đúng permissions mỗi trang module tự đòi
   // hỏi) để không lộ nội dung Finding/CAPA/Risk/... cho người chỉ có quyền
   // xem Dashboard tổng hợp.

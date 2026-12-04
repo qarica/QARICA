@@ -6,9 +6,9 @@ const read = (p: string) => readFileSync(p, "utf8");
 // Real finding from a full-app review: "Tiền tố mã hồ sơ" (record code
 // prefix) still rendered, saved and round-tripped through Cài đặt hệ thống,
 // but next_record_code() (migration 20260918_record_code_no_org_prefix_v1.sql
-// — an intentional, already-shipped design decision) stopped using any org
+// - an intentional, already-shipped design decision) stopped using any org
 // prefix when generating codes ("TYPE-YEAR-0001", no prefix at all). Changing
-// this field did nothing — a classic UI-field-with-no-backend-effect bug.
+// this field did nothing - a classic UI-field-with-no-backend-effect bug.
 // Removed from UI/API (not resurrected into code generation, since dropping
 // the org prefix from codes was a deliberate earlier decision this session
 // has no reason to reverse).

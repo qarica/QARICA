@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { callerOrganizationId, requireApiPermission } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-// Cột trả về cho danh mục/sổ — dùng chung giữa API và trang để form → body →
+// Cột trả về cho danh mục/sổ - dùng chung giữa API và trang để form → body →
 // API → SELECT luôn khớp (CLAUDE.md nguyên tắc 5).
 export const ITEM_SELECT = "id,code,barcode,name,category,unit,manufacturer,storage_condition,min_stock,unit_price,expiry_warning_days,is_active,notes,created_at,updated_at";
 export const MOVEMENT_SELECT =

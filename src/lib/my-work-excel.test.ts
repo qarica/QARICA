@@ -7,11 +7,11 @@ const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 const row = (o: Partial<MyWorkExportRow> = {}): MyWorkExportRow => ({
   title: "Nộp báo cáo <Quý 3> & \"minh chứng\"",
   type: "Note cá nhân",
-  relatedTo: "—",
+  relatedTo: "-",
   createdAt: "01/11/2026",
   priority: "Cao",
   dueDate: "30/11/2026",
-  completedAt: "—",
+  completedAt: "-",
   status: "Đang thực hiện",
   note: "Chờ khoa A",
   ...o,

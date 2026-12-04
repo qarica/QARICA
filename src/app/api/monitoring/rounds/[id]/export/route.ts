@@ -1,3 +1,5 @@
+import { csvToRows } from "@/lib/xlsx-rows";
+import { xlsxResponse } from "@/lib/xlsx-node";
 import { NextResponse } from "next/server";
 import { buildMonitoringCsv, exportFileName } from "@/lib/monitoring-export";
 import { createClient } from "@/lib/supabase/server";
@@ -64,7 +66,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       const correction = response?.answer_value?.correction;
       const recheck = correction?.recheck_result;
       return {
-        section: section?.title || "—",
+        section: section?.title || "-",
         content: item.content,
         result: RESULT_LABELS[response?.result_status] || response?.result_status || "Chưa đánh giá",
         score: response?.score,
@@ -86,11 +88,5 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     ["Trạng thái", round.workflow_status || ""],
   ], rows);
 
-  return new NextResponse(csv, {
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${exportFileName(record?.record_code)}"`,
-      "Cache-Control": "private, no-store",
-    },
-  });
+  return xlsxResponse(csvToRows(csv), exportFileName(record?.record_code), "Giám sát", false);
 }

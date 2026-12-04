@@ -4,15 +4,15 @@ import { EMR_CATEGORY_FIELDS } from "./emr-categories";
 
 // Regression for a requested feature: "các biểu mẫu có tick cần đào tạo
 // chưa link tạo task bên menu đào tạo, chỉ cần xác nhận là approve đào
-// tạo" — a form needing training only linked to the whole Đào tạo category
+// tạo" - a form needing training only linked to the whole Đào tạo category
 // page, forcing the trainer to re-type the form's name into a new entry.
 // Fixed generically: Đào tạo declares a "reference" field back to Biểu mẫu
 // (reusing the existing cross-category reference mechanism, not a new
 // link type), and Biểu mẫu's training_required cell deep-links into Đào
-// tạo's create modal with that reference pre-filled — or, once a linked
+// tạo's create modal with that reference pre-filled - or, once a linked
 // Đào tạo item already exists, links straight to it so the trainer just
 // approves/updates it instead of creating a duplicate.
-describe("EMR — Cần đào tạo deep-links into a pre-filled Đào tạo item", () => {
+describe("EMR - Cần đào tạo deep-links into a pre-filled Đào tạo item", () => {
   const client = readFileSync("src/components/emr-category-client.tsx", "utf8");
 
   it("declares DAO_TAO's related_form_id as a reference back to BIEU_MAU, the same mechanism Lỗi and Tài liệu hướng dẫn already use", () => {
@@ -35,7 +35,7 @@ describe("EMR — Cần đào tạo deep-links into a pre-filled Đào tạo ite
     expect(client).toContain('{existing ? "Duyệt đào tạo →" : "Tạo nhiệm vụ đào tạo →"}');
   });
 
-  it("Đào tạo's own page reads ref_field/ref_id from the URL and pre-fills+opens its create modal — a generic mechanism, not hardcoded to this one pair", () => {
+  it("Đào tạo's own page reads ref_field/ref_id from the URL and pre-fills+opens its create modal - a generic mechanism, not hardcoded to this one pair", () => {
     expect(client).toContain('const refField = params.get("ref_field");');
     expect(client).toContain('const refId = params.get("ref_id");');
     expect(client).toContain("extraFields.some((f) => f.key === refField)");

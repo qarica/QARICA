@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 const css = readFileSync("src/app/mobile-responsive-fixes.css", "utf8");
 
-describe("Mobile responsive fixes — dashboard/report grids reflow to one column", () => {
+describe("Mobile responsive fixes - dashboard/report grids reflow to one column", () => {
   it("overrides .kpi-grid, .exec-kpis and .legacy-grid3 to a single column on mobile", () => {
     expect(css).toContain(".workspace-app .kpi-grid,");
     expect(css).toContain(".workspace-app .exec-kpis,");
@@ -49,7 +49,7 @@ describe("Mobile responsive fixes — dashboard/report grids reflow to one colum
     }
   });
 
-  it("does NOT blanket-target every *-grid class — real multi-column visualizations (calendar/gantt/heatmap) must keep their own column math", () => {
+  it("does NOT blanket-target every *-grid class - real multi-column visualizations (calendar/gantt/heatmap) must keep their own column math", () => {
     for (const diagramClass of ["calendar-grid", "tqm-gantt-grid", "risk-heatmap-grid", "fishbone-grid", "timeline-grid"]) {
       expect(css).not.toContain(`.${diagramClass}`);
     }
@@ -61,7 +61,7 @@ describe("Mobile responsive fixes — dashboard/report grids reflow to one colum
   });
 });
 
-describe("Mobile responsive fixes — Admin (and every workspace-root module) tab strip", () => {
+describe("Mobile responsive fixes - Admin (and every workspace-root module) tab strip", () => {
   const workspaceShell = readFileSync("src/app/workspace-shell.css", "utf8");
 
   it("the base .workspace-tabs rule wraps (safe from overflow, but tall on a phone with 8 Admin tabs)", () => {

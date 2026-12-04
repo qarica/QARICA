@@ -29,7 +29,7 @@ async function loadItem(admin: ReturnType<typeof createAdminClient>, id: string)
 
 // Tự rà sau khi ship tính năng duyệt phát hành: route này update() thẳng
 // emr_rollout_items, KHÔNG đi qua PATCH /api/emr/items/[id] nên bỏ sót hoàn
-// toàn logic "sửa nội dung tự đưa về Nháp" — đính kèm/thay/xoá file của 1
+// toàn logic "sửa nội dung tự đưa về Nháp" - đính kèm/thay/xoá file của 1
 // Biểu mẫu ĐÃ duyệt (chính nội dung biểu mẫu, không kém gì sửa title/
 // description) lẽ ra cũng phải yêu cầu duyệt lại. Dùng chung đúng điều kiện
 // revert-to-draft với items/[id]/route.ts.
@@ -55,7 +55,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (itemError) return NextResponse.json({ error: itemError.message }, { status: 400 });
   if (!item || item.organization_id !== organizationId) return NextResponse.json({ error: "Không tìm thấy mục này." }, { status: 404 });
 
-  const formData = await request.formData();
+  const formData = await request.formData().catch(() => null);
+  if (!formData) return NextResponse.json({ error: "Yêu cầu phải gửi dạng form (multipart)." }, { status: 400 });
   const fileValue = formData.get("file");
   if (!(fileValue instanceof File)) return NextResponse.json({ error: "Vui lòng chọn file." }, { status: 400 });
   if (fileValue.size <= 0) return NextResponse.json({ error: "File đang trống." }, { status: 400 });

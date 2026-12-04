@@ -3,13 +3,13 @@ import { describe, expect, it } from "vitest";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
-// Module mới theo yêu cầu tường minh: "Sổ quản lý TTBYT" — sổ tài sản thiết
+// Module mới theo yêu cầu tường minh: "Sổ quản lý TTBYT" - sổ tài sản thiết
 // bị y tế thực tế (hãng SX, năm SX/SD, mã máy, số lưu hành, hạn hợp đồng/
 // hiệu lực, khoa sử dụng), KHÁC với danh mục EMR "Thiết bị y tế"
 // (emr_rollout_items, chỉ theo dõi trạng thái kết nối EMR) và KHÔNG dùng lại
 // bảng emr_medical_equipment cũ đã bị thu hồi quyền truy cập
 // (20260926_emr_legacy_quarantine_v1.sql).
-describe("Sổ quản lý TTBYT — bảng/quyền độc lập, không trộn với EMR", () => {
+describe("Sổ quản lý TTBYT - bảng/quyền độc lập, không trộn với EMR", () => {
   it("migration tạo bảng medical_equipment (không phải emr_medical_equipment), bật RLS theo organization_id, và khai báo quyền module riêng", () => {
     const migration = read("supabase/migrations/20261019_medical_equipment_registry_v1.sql");
     expect(migration).toContain("create table if not exists public.medical_equipment");
@@ -20,7 +20,7 @@ describe("Sổ quản lý TTBYT — bảng/quyền độc lập, không trộn v
   });
 });
 
-describe("API /api/medical-equipment — ranh giới view/manage nhất quán", () => {
+describe("API /api/medical-equipment - ranh giới view/manage nhất quán", () => {
   it("GET danh sách dùng medical_equipment.view, lọc theo organization_id", () => {
     const route = read("src/app/api/medical-equipment/route.ts");
     expect(route).toContain('requireApiPermission("medical_equipment.view")');
@@ -55,11 +55,12 @@ describe("Trang /medical-equipment và điều hướng", () => {
   });
 });
 
-describe("medical-equipment-client.tsx — đúng quy ước UI chung của repo", () => {
+describe("medical-equipment-client.tsx - đúng quy ước UI chung của repo", () => {
   const client = read("src/components/medical-equipment-client.tsx");
 
-  it("bảng danh sách bọc trong .table-wrap", () => {
-    expect(client).toContain('<div className="table-wrap">');
+  it("bảng danh sách dùng DataTable chung (DataTable bọc bảng trong .table-wrap)", () => {
+    expect(client).toContain('<DataTable');
+    expect(read("src/components/data-table.tsx")).toContain('<div className="table-wrap">');
   });
 
   it("tiêu đề modal bọc trong .modal-head, không đặt h2 trực tiếp trong .modal-card", () => {
@@ -72,12 +73,12 @@ describe("medical-equipment-client.tsx — đúng quy ước UI chung của repo
   });
 });
 
-// Phản hồi thực tế: "chưa set đúng tên khoa phòng đã khai báo cấu hình" —
+// Phản hồi thực tế: "chưa set đúng tên khoa phòng đã khai báo cấu hình" -
 // department_label (text tự do từ đợt số hóa đầu tiên) để UI vẫn cho gõ tay
 // thay vì chọn từ danh mục khoa/phòng đã cấu hình ở Admin, lặp lại đúng kiểu
 // lệch tên đã có trong dữ liệu (CẤP CỨU/Khoa Cấp Cứu, XN/Xét nghiệm/Xét
-// Nghiệm/Khoa XN...). Thêm department_id tham chiếu departments — nguồn cấu
-// hình duy nhất — và chuyển UI sang dropdown, không tạo thêm biến thể tên.
+// Nghiệm/Khoa XN...). Thêm department_id tham chiếu departments - nguồn cấu
+// hình duy nhất - và chuyển UI sang dropdown, không tạo thêm biến thể tên.
 describe("Sổ quản lý TTBYT: Khoa sử dụng chọn từ danh mục đã cấu hình (department_id), không gõ tay tự do nữa", () => {
   it("migration thêm department_id tham chiếu departments, backfill CHỈ các nhãn khớp rõ ràng, không ép map nhãn mơ hồ", () => {
     const migration = read("supabase/migrations/20261112_medical_equipment_department_id_v1.sql");
@@ -94,7 +95,7 @@ describe("Sổ quản lý TTBYT: Khoa sử dụng chọn từ danh mục đã c�
     expect(page).toContain("departments={(departmentsRes.data ?? []) as any[]}");
   });
 
-  it("API POST/PATCH nhận department_id, xác nhận khoa/phòng thuộc đúng tổ chức trước khi gán — không còn nhận department_label tự do từ client", () => {
+  it("API POST/PATCH nhận department_id, xác nhận khoa/phòng thuộc đúng tổ chức trước khi gán - không còn nhận department_label tự do từ client", () => {
     const createRoute = read("src/app/api/medical-equipment/route.ts");
     expect(createRoute).toContain('.from("departments").select("id").eq("id", departmentId).eq("organization_id", organizationId).eq("is_active", true).maybeSingle();');
     expect(createRoute).toContain('"Khoa/phòng không hợp lệ."');

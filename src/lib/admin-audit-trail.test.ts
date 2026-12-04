@@ -5,7 +5,7 @@ const read = (p: string) => readFileSync(p, "utf8");
 
 // Real finding from a full-app review: not a single admin route (user access
 // changes, department create/update/deactivate, organization settings,
-// work-calendar holidays) wrote to audit_logs — "Nhật ký hệ thống" never
+// work-calendar holidays) wrote to audit_logs - "Nhật ký hệ thống" never
 // showed who changed a permission, deactivated a department, or edited
 // settings. Every other module (CAPA, EMR, plans, criteria...) already
 // writes audit_logs on sensitive writes; this closes the gap for admin.

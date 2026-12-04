@@ -1,4 +1,4 @@
-// Quyết định thành lập khoa/phòng — một nguồn kiểm tra cho cả API tạo (POST) và sửa (PATCH).
+// Quyết định thành lập khoa/phòng - một nguồn kiểm tra cho cả API tạo (POST) và sửa (PATCH).
 export type DepartmentEstablishment = {
   establishment_decision_no: string | null;
   establishment_decision_date: string | null;
@@ -24,7 +24,7 @@ export function parseEstablishment(body: Record<string, unknown>): { value: Depa
   };
 }
 
-// "1262/QĐ/TCNS-HĐIII · 01/02/2019" — hiển thị gọn trên ô sơ đồ.
+// "1262/QĐ/TCNS-HĐIII · 01/02/2019" - hiển thị gọn trên ô sơ đồ.
 export function formatEstablishment(d: { establishment_decision_no?: string | null; establishment_decision_date?: string | null }): string | null {
   const day = d.establishment_decision_date ? d.establishment_decision_date.slice(0, 10).split("-").reverse().join("/") : null;
   const parts = [d.establishment_decision_no ? `QĐ ${d.establishment_decision_no}` : null, day].filter(Boolean);

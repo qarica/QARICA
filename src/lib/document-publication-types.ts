@@ -1,7 +1,7 @@
 // Phát hành văn bản: 6-stage pipeline + 4 document types, modeled off a real
 // reference workflow the user built and ran before. Generalized (no
 // hard-coded hospital/department names) per QARICA's multi-organization
-// architecture — see supabase/migrations/20261020_document_publications_v1.sql.
+// architecture - see supabase/migrations/20261020_document_publications_v1.sql.
 export const DOCUMENT_PUBLICATION_STAGES = [
   "REQUESTED",
   "DRAFTING",
@@ -11,7 +11,7 @@ export const DOCUMENT_PUBLICATION_STAGES = [
   "PUBLISHED",
 ] as const;
 // RETRACTED không nằm trong pipeline 6 bước (nextStage() không bao giờ tiến
-// tới nó) — đây là trạng thái CUỐI của VĂN BẢN GỐC (target_document_id), gán
+// tới nó) - đây là trạng thái CUỐI của VĂN BẢN GỐC (target_document_id), gán
 // trực tiếp khi 1 yêu cầu loại RETRACT tới PUBLISHED (xem PATCH .../[id]
 // route.ts), không phải 1 bước mà chính yêu cầu đó tự đi qua.
 export type DocumentPublicationStage = (typeof DOCUMENT_PUBLICATION_STAGES)[number] | "RETRACTED";
@@ -48,9 +48,9 @@ export const DOCUMENT_TYPE_LABEL: Record<DocumentPublicationType, string> = {
   CLINICAL_GUIDELINE: "Hướng dẫn chẩn đoán và điều trị",
 };
 
-// Cấp phê duyệt tương ứng từng loại tài liệu — chỉ hiển thị để biết hồ sơ cần
+// Cấp phê duyệt tương ứng từng loại tài liệu - chỉ hiển thị để biết hồ sơ cần
 // trình ai; Đợt 1 chưa khoá cứng theo vai trò cụ thể (GĐ Điều hành/GĐ Chuyên
-// môn), vì QARICA chưa có phân vai Ban Giám đốc ở mức đó — bước Phê duyệt vẫn
+// môn), vì QARICA chưa có phân vai Ban Giám đốc ở mức đó - bước Phê duyệt vẫn
 // dùng chung quyền document_publication.manage như mọi bước kiểm soát khác.
 export const DOCUMENT_TYPE_APPROVER_LABEL: Record<DocumentPublicationType, string> = {
   OPERATIONAL: "GĐ Điều hành",
@@ -65,10 +65,10 @@ export function isDocumentPublicationStage(value: unknown): value is DocumentPub
 }
 
 // "Nếu a muốn cập nhật hay thu hồi hay viết mới đều phải qua đề nghị văn bản
-// mới. Có thể đổi thành Tạo yêu cầu" — đối chiếu với QT.06 (quy trình thật,
+// mới. Có thể đổi thành Tạo yêu cầu" - đối chiếu với QT.06 (quy trình thật,
 // lưu đồ 4.2/4.4/4.5): 1 yêu cầu ("Tạo yêu cầu") có 3 loại. NEW/UPDATE đi đủ
 // pipeline 6 bước (soạn thảo→góp ý→rà soát→phê duyệt→trình ký→phát hành).
-// RETRACT chỉ qua đúng 1 bước duyệt (REQUESTED) rồi thực hiện ngay — xem
+// RETRACT chỉ qua đúng 1 bước duyệt (REQUESTED) rồi thực hiện ngay - xem
 // nextStage() bên dưới. Hiệu ứng áp dụng lúc chạm PUBLISHED: NEW tự nó trở
 // thành văn bản; UPDATE/RETRACT áp hiệu ứng lên target_document_id (văn bản
 // ĐÃ PUBLISHED được chọn lúc tạo yêu cầu).
@@ -88,7 +88,7 @@ export function isDocumentPublicationType(value: unknown): value is DocumentPubl
   return typeof value === "string" && (DOCUMENT_TYPES as readonly string[]).includes(value);
 }
 
-// Hình thức phổ biến, chọn lúc Phát hành — mô phỏng lại "Phiếu xác nhận
+// Hình thức phổ biến, chọn lúc Phát hành - mô phỏng lại "Phiếu xác nhận
 // thông hiểu tài liệu" thực tế (2 hình thức: Tự đọc hiểu / Được đào tạo).
 export const DISSEMINATION_TYPES = ["SELF_READ", "TRAINING_REQUIRED"] as const;
 export type DisseminationType = (typeof DISSEMINATION_TYPES)[number];
@@ -104,10 +104,10 @@ export function isDisseminationType(value: unknown): value is DisseminationType 
 
 // Theo đúng quy trình thực tế (QT.06, lưu đồ 4.2/4.4/4.5): "Thu hồi tài
 // liệu" KHÔNG đi qua soạn thảo/góp ý/rà soát/phê duyệt/trình ký như viết
-// mới/sửa đổi — sau khi "Duyệt yêu cầu" (REQUESTED, 2 ngày) là thực hiện
+// mới/sửa đổi - sau khi "Duyệt yêu cầu" (REQUESTED, 2 ngày) là thực hiện
 // thu hồi ngay. requestType="RETRACT" ở REQUESTED nên nhảy thẳng tới
 // PUBLISHED (bước mà PATCH .../[id] route.ts áp hiệu ứng thu hồi lên
-// target_document_id), bỏ qua 4 bước giữa — NEW/UPDATE vẫn đi đủ 6 bước.
+// target_document_id), bỏ qua 4 bước giữa - NEW/UPDATE vẫn đi đủ 6 bước.
 export function nextStage(stage: DocumentPublicationStage, requestType?: DocumentPublicationRequestType): DocumentPublicationStage | null {
   if (requestType === "RETRACT" && stage === "REQUESTED") return "PUBLISHED";
   const idx = (DOCUMENT_PUBLICATION_STAGES as readonly string[]).indexOf(stage);
@@ -115,7 +115,7 @@ export function nextStage(stage: DocumentPublicationStage, requestType?: Documen
   return DOCUMENT_PUBLICATION_STAGES[idx + 1];
 }
 
-// Nhãn "Đang xử lý" hiển thị trên danh sách — ai/đơn vị nào đang giữ hồ sơ ở
+// Nhãn "Đang xử lý" hiển thị trên danh sách - ai/đơn vị nào đang giữ hồ sơ ở
 // bước hiện tại. PUBLISHED không còn ai xử lý (đã xong, rời "Việc cần làm").
 export function currentOwnerLabel(stage: DocumentPublicationStage, documentType: DocumentPublicationType, draftingDepartmentName: string | null): string | null {
   switch (stage) {

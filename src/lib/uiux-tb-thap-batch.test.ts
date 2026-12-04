@@ -8,19 +8,19 @@ describe("UIUX TB/Thấp batch", () => {
     const page = read("src/app/(app)/dashboard/page.tsx");
     expect(page).not.toMatch(/<svg width="(18|20|26|16)"/);
     // 2026-11-14: module icon badge ("building-2" size=20) next to the page
-    // title was removed when the hero greeting replaced that title row —
+    // title was removed when the hero greeting replaced that title row -
     // "building-2" is still rendered via the shared Icon component elsewhere
     // on the page (compliance-rows), just at a different size now.
     expect(page).toContain('<Icon name="building-2" size={14}/>');
     // 2026-11-13: the "Cảnh báo & công việc cần chú ý" row's circle-alert icon
     // moved into AlertStrip (src/components/alert-strip.tsx) when the alerts
-    // list became a horizontal strip near the top of the page — it still
+    // list became a horizontal strip near the top of the page - it still
     // uses the shared Icon component there, not a raw <svg>.
     expect(read("src/components/alert-strip.tsx")).toContain('<Icon name={item.icon} size={14} />');
     expect(read("src/components/alert-strip.tsx")).not.toMatch(/<svg width="(18|20|26|16)"/);
   });
 
-  it("checkbox sizing no longer relies on repeated inline style overrides — uses .inline-check/.check-card like CLAUDE.md documents", () => {
+  it("checkbox sizing no longer relies on repeated inline style overrides - uses .inline-check/.check-card like CLAUDE.md documents", () => {
     expect(read("src/components/plan-composer-client.tsx")).not.toContain('style={{ width: "auto", minHeight: 0, marginTop: 2 }}');
     expect(read("src/components/plan-action-create-client.tsx")).not.toContain('style={{ width: 18, height: 18, minHeight: 18, flex: "0 0 auto" }}');
     expect(read("src/components/record-action-create-client.tsx")).toContain('className="inline-check"');

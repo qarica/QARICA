@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { EMR_CATEGORIES } from "@/lib/emr-categories";
+import { emrGatePendingSummary, mondayKey } from "@/lib/emr-gate-pending";
 import { routeForRecord } from "@/lib/record-route";
 import { queueAndDeliverZalo } from "@/lib/notification-delivery";
 
@@ -149,7 +150,7 @@ export async function syncEmrRemindersForUser(admin: AdminClient, userId: string
       const { data, error } = await admin.from("emr_rollout_items").select("id,category,title,status,due_date,owner_department_id,details,publish_status").eq("owner_department_id", primaryDepartmentId);
       if (error) return { error: error.message };
       // Báo cáo thực tế "Tổng quan EMR chưa đồng bộ" (sau khi reset Biểu mẫu
-      // về Nháp): nhắc hạn cũng phải nhất quán, không chỉ Tổng quan — Biểu
+      // về Nháp): nhắc hạn cũng phải nhất quán, không chỉ Tổng quan - Biểu
       // mẫu còn Nháp chưa được duyệt để chính thức theo dõi tiến độ, không
       // nên gửi nhắc nhở đến hạn cho trưởng khoa như thể đã triển khai chính
       // thức.
@@ -209,6 +210,36 @@ export async function syncEmrRemindersForUser(admin: AdminClient, userId: string
   if (insertError) return { error: insertError.message };
   await pushHighPriorityToZalo(admin, userId, inserted);
   return { created: inserted?.length || 0, candidates: payload.length };
+}
+
+// --- EMR: Go-live gate đã "Hoàn thành" nhưng chưa PASS (thiếu minh chứng / chờ xác minh) ---------------------
+// Gate chỉ PASS khi status=DONE + có evidence_url + đã verified_at (CLAUDE.md nguyên tắc 3). Hạng mục gate đã DONE nhưng
+// chưa đủ minh chứng/xác minh không có hạn nên không rơi vào nhắc hạn; nếu không ai nhắc thì gate kẹt mãi. Nhắc 1 lần/tuần
+// cho người có emr.manage. CHỈ nhắc - không tự xác minh, không nới điều kiện gate.
+export async function syncEmrGatePendingForUser(admin: AdminClient, userId: string) {
+  if (!(await userHasPermission(admin, userId, "emr.manage"))) return { created: 0, candidates: 0 };
+  const { data: profile } = await admin.from("profiles").select("organization_id").eq("user_id", userId).maybeSingle();
+  if (!profile?.organization_id) return { created: 0, candidates: 0 };
+  const { data, error } = await admin.from("emr_rollout_items").select("category,status,is_go_live_gate,evidence_url,verified_at,publish_status").eq("organization_id", profile.organization_id).eq("is_go_live_gate", true).eq("status", "DONE");
+  if (error) return { error: error.message };
+  const sum = emrGatePendingSummary((data ?? []) as any[]);
+  if (!sum.total) return { created: 0, candidates: 0 };
+  const parts = [sum.missingEvidence ? `${sum.missingEvidence} chưa có minh chứng` : "", sum.awaitingVerify ? `${sum.awaitingVerify} chờ xác minh` : ""].filter(Boolean).join(", ");
+  const payload = [{
+    recipient_user_id: userId,
+    notification_type: "EMR_GATE_PENDING",
+    priority: "HIGH",
+    title: "Go-live gate đã hoàn thành nhưng chưa PASS",
+    message: `${sum.total} hạng mục Go-live gate ở trạng thái Hoàn thành chưa đủ điều kiện PASS (${parts}). Bổ sung minh chứng và xác minh để gate được tính.`,
+    target_record_id: null,
+    target_route: "/emr",
+    notification_event_key: `emr_gate_pending:${userId}:week:${mondayKey(hcmToday())}`,
+    is_read: false,
+  }];
+  const { data: inserted, error: insertError } = await admin.from("notifications").upsert(payload, { onConflict: "recipient_user_id,notification_event_key", ignoreDuplicates: true }).select("id,priority");
+  if (insertError) return { error: insertError.message };
+  await pushHighPriorityToZalo(admin, userId, inserted);
+  return { created: inserted?.length || 0, candidates: 1 };
 }
 
 // --- Monitoring (5S) recheck + awaiting-confirmation reminders ---------------
@@ -383,7 +414,7 @@ function attentionPhaseFor(value: string | null | undefined, today: string, soon
 }
 
 function attentionDueMessage(phase: string, date: string | null | undefined, subject: string) {
-  const clean = date ? String(date).slice(0, 10).split("-").reverse().join("/") : "—";
+  const clean = date ? String(date).slice(0, 10).split("-").reverse().join("/") : "-";
   if (phase === "OVERDUE") return `${subject} đã quá hạn ${clean}.`;
   if (phase === "DUE_TODAY") return `${subject} đến hạn hôm nay (${clean}).`;
   return `${subject} sẽ đến hạn vào ${clean}.`;
@@ -413,10 +444,10 @@ export async function syncQualityAttentionForUser(admin: AdminClient, userId: st
 
   // "manage"-permission holders bên dưới (canManageDirectives, canVerifyIndicators,
   // canManageCapa, canManageFeedback, canManageInspections, canManageFindings) bỏ qua
-  // hẳn kiểm tra mine() theo chủ ý — một Trưởng phòng QLCL cần thấy TẤT CẢ chỉ đạo/CAPA/
+  // hẳn kiểm tra mine() theo chủ ý - một Trưởng phòng QLCL cần thấy TẤT CẢ chỉ đạo/CAPA/
   // feedback/tiếp đoàn của tổ chức mình, không chỉ của riêng họ. Nhưng records trước đây
   // không lọc organization_id, nên "tất cả" đó thành "tất cả của MỌI bệnh viện dùng chung
-  // QARICA" — lộ chéo tổ chức cho bất kỳ ai có quyền manage. Lọc ngay tại nguồn duy nhất
+  // QARICA" - lộ chéo tổ chức cho bất kỳ ai có quyền manage. Lọc ngay tại nguồn duy nhất
   // này (records) để mọi nhánh bên dưới tự động đúng phạm vi tổ chức.
   const { data: records, error: recordsError } = await admin.from("records").select("id,record_type,record_code,title,owner_user_id,owner_department_id").eq("organization_id", profile.organization_id).eq("work_year", year).eq("lifecycle_status", "ACTIVE");
   if (recordsError) return { error: recordsError.message };
@@ -550,7 +581,7 @@ export async function syncQualityAttentionForUser(admin: AdminClient, userId: st
 // --- Physician license registration reminders --------------------------------
 //
 // physician-license-client.tsx only ever showed "Quá hạn" AFTER the deadline
-// had already passed (deadline < today, computed client-side) — nothing
+// had already passed (deadline < today, computed client-side) - nothing
 // warned proactively while there was still time to act, even though the
 // registration windows here are short (10/14/60 ngày) and missing one risks
 // BHYT xuất toán. Folded into the same notifications pipeline/thresholds as
@@ -597,7 +628,7 @@ export async function syncPhysicianLicenseRemindersForUser(admin: AdminClient, u
 // --- Practitioner credential (GPHN/CCHN) expiry reminders ---------------------
 //
 // Rà soát nghiệp vụ sau khi ship practitioner_credentials: license_expiry_date
-// chỉ tô màu trên bảng (phải mở app mới thấy) — không có cảnh báo chủ động
+// chỉ tô màu trên bảng (phải mở app mới thấy) - không có cảnh báo chủ động
 // nào, trong khi để GPHN/CCHN hết hạn mà không gia hạn kịp là rủi ro tuân thủ
 // nghiêm trọng hơn cả hạn đăng ký cổng SYT/BHYT. Gấp vào đúng pipeline/
 // ngưỡng chung (60 ngày, rộng hơn mức 5 ngày của physician_license vì GPHN
@@ -644,7 +675,7 @@ export async function syncPractitionerCredentialExpiryRemindersForUser(admin: Ad
 // --- Document publication review reminders -----------------------------------
 //
 // document_publications.review_date (= effective_date + REVIEW_CYCLE_DAYS,
-// tính ngay khi Phát hành) được lưu nhưng chưa ai đọc lại — một "quy trình
+// tính ngay khi Phát hành) được lưu nhưng chưa ai đọc lại - một "quy trình
 // đến hạn xem xét lại" có thể trễ nhiều năm mà không ai được báo (CLAUDE.md
 // nguyên tắc 5: field có trong DB không có nghĩa là tính năng đã hoàn
 // chỉnh). Gấp vào đúng pipeline/ngưỡng thông báo chung, chỉ dành cho người
@@ -692,7 +723,7 @@ export async function syncDocumentPublicationReviewRemindersForUser(admin: Admin
 // --- Personal reminders ("Đặt nhắc nhở" cá nhân) -----------------------------
 //
 // personal_reminders.remind_at was written on create/edit but never read back
-// anywhere — a dead feature (CLAUDE.md principle 5). This folds it into the
+// anywhere - a dead feature (CLAUDE.md principle 5). This folds it into the
 // same notification pipeline as every other due-date reminder: once remind_at
 // has passed for an OPEN reminder, fire one notification keyed by the
 // reminder id + its exact remind_at (so editing remind_at produces a fresh
@@ -742,7 +773,7 @@ export async function syncWorkFollowupDueForUser(admin: AdminClient, userId: str
     notification_type: "WORK_FOLLOWUP_DUE",
     priority: "NORMAL",
     title: "Đến hạn hỏi lại",
-    message: `Đến hạn hỏi lại${f.waiting_for_label ? `: ${f.waiting_for_label}` : ""}${f.note ? ` — ${String(f.note).slice(0, 120)}` : ""}`,
+    message: `Đến hạn hỏi lại${f.waiting_for_label ? `: ${f.waiting_for_label}` : ""}${f.note ? ` - ${String(f.note).slice(0, 120)}` : ""}`,
     target_record_id: null,
     target_route: "/tasks?tab=WAITING#all-work",
     notification_event_key: `work_followup_due:${f.id}:${String(f.follow_up_at)}`,

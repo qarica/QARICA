@@ -1,3 +1,5 @@
+import { htmlToRows } from "@/lib/xlsx-rows";
+import { xlsxResponse } from "@/lib/xlsx-node";
 import { NextResponse } from "next/server";
 import { callerOrganizationId, requireApiPermission } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -37,8 +39,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         <tr><td>Tên kế hoạch</td><td>${esc(data.record.title)}</td></tr>
         <tr><td>Năm</td><td>${esc(data.record.work_year)}</td></tr>
         <tr><td>Thời gian</td><td>${viDate(data.program.start_date)} – ${viDate(data.program.end_date)}</td></tr>
-        <tr><td>Khoa/phòng chủ trì & phối hợp</td><td>${esc(data.departmentNames.join("; ") || "—")}</td></tr>
-        <tr><td>Người phụ trách / phối hợp</td><td>${esc(data.ownerNames.join("; ") || "—")}</td></tr>
+        <tr><td>Khoa/phòng chủ trì & phối hợp</td><td>${esc(data.departmentNames.join("; ") || "-")}</td></tr>
+        <tr><td>Người phụ trách / phối hợp</td><td>${esc(data.ownerNames.join("; ") || "-")}</td></tr>
         ${refs ? `<tr><td>Căn cứ lập kế hoạch</td><td>${nl(refs)}</td></tr>` : ""}
         <tr><td>Mục tiêu chung</td><td>${nl(data.program.general_objective || data.program.description || "")}</td></tr>
         ${specifics ? `<tr><td>Mục tiêu cụ thể</td><td>${nl(specifics)}</td></tr>` : ""}
@@ -47,7 +49,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       <table><thead><tr><th>STT</th><th>Nội dung nhiệm vụ</th><th>Kết quả kỳ vọng</th><th>Ngày bắt đầu</th><th>Hạn hoàn thành</th></tr></thead><tbody>${rows || '<tr><td colspan="5">Chưa có nhiệm vụ.</td></tr>'}</tbody></table>
     </body></html>`;
     const safe = String(data.record.record_code || "ke-hoach").replace(/[^A-Za-z0-9._-]+/g, "_");
-    return new NextResponse(html, { headers: { "Content-Type": "application/vnd.ms-excel; charset=utf-8", "Content-Disposition": `attachment; filename="${safe}.xls"`, "Cache-Control": "no-store" } });
+    return xlsxResponse(htmlToRows(html), `${safe}.xlsx`, "Kế hoạch", false);
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Không xuất được Excel." }, { status: 400 });
   }

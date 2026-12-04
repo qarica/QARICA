@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// Explicit request: a personal space that follows the user across hospitals —
+// Explicit request: a personal space that follows the user across hospitals -
 // "dùng bất cứ đâu, không phụ thuộc bệnh viện nào". Unlike personal_reminders
 // (organization_id NOT NULL, RLS checks org membership), personal_workspace_items
-// must never read or write organization_id — only owner_user_id — so it survives
+// must never read or write organization_id - only owner_user_id - so it survives
 // the user's profile.organization_id changing.
 describe("Personal workspace is scoped to the user only, never to an organization", () => {
   const page = readFileSync("src/app/(app)/me/page.tsx", "utf8");
@@ -30,11 +30,11 @@ describe("Personal workspace is scoped to the user only, never to an organizatio
 
   // /me is intentionally no longer a sidebar nav entry (explicit request,
   // 2026-10-15: "sổ tay nên là 1 nút linh động trên màn hình", not hard-coded
-  // on the master menu) — it's still reachable from every logged-in user,
+  // on the master menu) - it's still reachable from every logged-in user,
   // without any permission gate, via the "Mở sổ tay cá nhân đầy đủ" link in
   // the always-rendered floating quick-capture button (see navigation-v2.test.ts
   // for the corresponding assertions on navigation.ts/app-shell.tsx/layout.tsx).
-  it("is reachable from every logged-in user via the floating quick-capture button — no permission gate", () => {
+  it("is reachable from every logged-in user via the floating quick-capture button - no permission gate", () => {
     expect(quickCapture).toContain('href="/me"');
     expect(quickCapture).not.toContain("permission");
   });

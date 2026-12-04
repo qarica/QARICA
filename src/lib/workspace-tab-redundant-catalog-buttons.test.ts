@@ -5,21 +5,21 @@ import { WORKSPACES } from "./workspace-navigation";
 // Regression for 2 explicit reports asking to declutter the top workspace
 // tab strip by removing a tab that duplicates a button already on its
 // sibling page:
-// - "Dời danh mục chỉ số vào nút quản lý chỉ số" — Đo lường & Giám sát's
+// - "Dời danh mục chỉ số vào nút quản lý chỉ số" - Đo lường & Giám sát's
 //   "Danh mục chỉ số" tab pointed at the same /indicators/catalog page the
 //   "Quản lý chỉ số" button on /indicators already linked to (that button
 //   used to point at the older, now-unlinked /indicators/manage page
-//   instead — repointed to /indicators/catalog so nothing is lost).
-// - "Dời nút bộ tiêu chí vào nút quản lý bộ tiêu chí" — Đánh giá & Tiếp
+//   instead - repointed to /indicators/catalog so nothing is lost).
+// - "Dời nút bộ tiêu chí vào nút quản lý bộ tiêu chí" - Đánh giá & Tiếp
 //   đoàn's "Bộ tiêu chí" tab pointed at the exact same /assessments/catalog
 //   href the "Quản lý bộ tiêu chí" button on /assessments already used.
 //
 // /indicators later moved its "Quản lý chỉ số" link again (separate report:
-// "chỉ số chất lượng là khoảng cách" — a standalone flex-end wrapper div
+// "chỉ số chất lượng là khoảng cách" - a standalone flex-end wrapper div
 // holding just that one right-aligned link rendered as a wide, mostly-empty
 // bar above the page header). Its own RegistryModuleConfig.tabs field (the
 // exact same module-tabs strip mechanism /assessments' "Quản lý bộ tiêu chí"
-// already used — see below) was the fix: reusing the module's own tab row
+// already used - see below) was the fix: reusing the module's own tab row
 // instead of a one-off wrapper removes the empty bar AND makes the two
 // pages consistent with each other.
 describe("Workspace tabs don't duplicate a 'Quản lý ...' button already on a sibling page", () => {

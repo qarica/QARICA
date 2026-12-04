@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 // và Trang thiết bị (medical_equipment.department_id) đã có sẵn. Thêm field
 // cấu hình floor_order/floor_label/room_label/area_sqm/bed_count/org_origin/
 // org_summary (nhập ở trang Khoa/Phòng, không hard-code mặt bằng/lịch sử 1
-// bệnh viện cụ thể). Báo cáo thực tế "Gộp lại 2 sơ đồ" — panel "Sơ đồ bố
+// bệnh viện cụ thể). Báo cáo thực tế "Gộp lại 2 sơ đồ" - panel "Sơ đồ bố
 // trí" gộp 2 cách nhóm (theo tầng / theo khối) vào 1 chỗ qua toggle, dùng
 // chung 1 trục màu (department_type), không còn 2 panel + 2 chú thích riêng.
 export default async function OrgChartPage() {
@@ -25,7 +25,7 @@ export default async function OrgChartPage() {
       <PageHeader
         eyebrow="QUẢN TRỊ"
         title="Sơ đồ tổ chức"
-        description="Cây khoa/phòng theo đơn vị cha và sơ đồ bố trí (theo tầng hoặc theo khối) — bấm vào một đơn vị để xem nhân sự và trang thiết bị đang gắn tại đó."
+        description="Cây khoa/phòng theo đơn vị cha và sơ đồ bố trí (theo tầng hoặc theo khối) - bấm vào một đơn vị để xem nhân sự và trang thiết bị đang gắn tại đó."
         icon="network"
       />
       {error ? <div className="alert error">Không tải được danh mục: {error.message}</div> : null}

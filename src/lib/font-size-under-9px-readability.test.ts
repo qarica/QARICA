@@ -4,11 +4,11 @@ import { describe, expect, it } from "vitest";
 const read = (p: string) => readFileSync(p, "utf8");
 
 // Rà soát cỡ chữ toàn app: tìm thấy vài chỗ dưới 9px chứa nội dung thật
-// (không phải icon/badge trang trí) — khó đọc kể cả trên máy tính, không
+// (không phải icon/badge trang trí) - khó đọc kể cả trên máy tính, không
 // chỉ điện thoại. Nâng tối thiểu lên 9-10px, khớp thang .tiny/.subline/
 // .code-pill (9-10px) đã có trong globals.css. Không đổi toàn bộ hệ thống
 // cỡ chữ (phạm vi rộng hơn, để sau).
-describe("Các chỗ chữ dưới 9px đã phát hiện qua rà soát toàn app — không lùi lại mức cũ", () => {
+describe("Các chỗ chữ dưới 9px đã phát hiện qua rà soát toàn app - không lùi lại mức cũ", () => {
   it("calendar/page.tsx: tên ngày nghỉ và nhãn thứ trong lịch mini không còn dưới 9px", () => {
     const source = read("src/app/(app)/calendar/page.tsx");
     expect(source).not.toContain("calendar-mini-weekday{text-align:center;font-size:8px");

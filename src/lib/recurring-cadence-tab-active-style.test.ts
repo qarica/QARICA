@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 // trò (pill-shape + số đếm) ở /tasks (.work-tab.active: nền navy đặc, chữ
 // trắng). Hài hòa màu active theo đúng quy ước đó mà không đổi cấu trúc
 // component (tránh rủi ro lỗi styled-jsx scoping qua helper function).
-describe("Recurring (Sổ tay QLCL) — tab lọc chu kỳ dùng màu active đồng bộ với .work-tab", () => {
+describe("Recurring (Sổ tay QLCL) - tab lọc chu kỳ dùng màu active đồng bộ với .work-tab", () => {
   const source = readFileSync("src/components/recurring-work-client.tsx", "utf8");
 
   it(".recurring-cadence-tab.active tô nền navy đặc + chữ trắng, khớp quy ước .work-tab.active ở /tasks", () => {

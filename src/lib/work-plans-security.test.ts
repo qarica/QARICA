@@ -7,7 +7,7 @@ const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8")
 // Yêu cầu tường minh: "Áp dụng được vào qarica ok ko" -> "Xây thành tính
 // năng trong QARICA" -> module mới "Kế hoạch công việc" áp dụng đủ 4 quy
 // tắc: SMART (cấp kế hoạch) + 5W1H + Eisenhower + người phụ trách (cấp đầu việc; RACI đã bỏ).
-// Bảng riêng, KHÔNG dùng lại actions/plans (Plan Composer QLCL chính thức —
+// Bảng riêng, KHÔNG dùng lại actions/plans (Plan Composer QLCL chính thức -
 // khác nghiệp vụ, xem comment migration).
 describe("Kế hoạch công việc: bảng riêng, không trùng/song song hoá actions/plans hiện có", () => {
   it("migration v1 tạo các bảng work_plans/work_plan_items (+ bảng RACI cũ đã bỏ ở migration 20261202000008), không đụng vào actions/plans", () => {
@@ -31,12 +31,12 @@ describe("Kế hoạch công việc: bảng riêng, không trùng/song song hoá
     expect(m).toContain("drop table if exists public.work_plan_item_raci;");
   });
 
-  it("là bảng riêng — không tái dùng supabase_migrations/schema module name 'plans' đã có (tránh đụng Plan Composer)", () => {
+  it("là bảng riêng - không tái dùng supabase_migrations/schema module name 'plans' đã có (tránh đụng Plan Composer)", () => {
     const migration = read("supabase/migrations/20261127000000_work_plans_v1.sql");
     expect(migration).toContain("'work_plans'");
   });
 
-  // Explicit request (2026-11-13): "Xoá luôn menu kế hoạch công việc" — the
+  // Explicit request (2026-11-13): "Xoá luôn menu kế hoạch công việc" - the
   // sidebar entry point is removed; /work-plans and its API/table are left
   // untouched and still work, just unreachable from the sidebar now.
   it("không còn nhóm menu 'Kế hoạch công việc' trên sidebar, nhưng route/API /work-plans vẫn còn nguyên", () => {

@@ -5,7 +5,7 @@
 export type WorkKanbanColumnKey = "OVERDUE" | "TODAY" | "NEXT7" | "LATER" | "WAITING" | "DONE";
 
 export const WORK_KANBAN_COLUMNS: { key: WorkKanbanColumnKey; label: string; hint: string; tone: "danger" | "warning" | "info" | "muted" | "wait" | "success" }[] = [
-  { key: "OVERDUE", label: "Quá hạn", hint: "Hạn đã qua, chưa xong — xử lý trước", tone: "danger" },
+  { key: "OVERDUE", label: "Quá hạn", hint: "Hạn đã qua, chưa xong - xử lý trước", tone: "danger" },
   { key: "TODAY", label: "Hôm nay", hint: "Đến hạn hôm nay", tone: "warning" },
   { key: "NEXT7", label: "7 ngày tới", hint: "Hạn trong 7 ngày tới", tone: "info" },
   { key: "LATER", label: "Sau này / chưa có hạn", hint: "Hạn xa hơn 7 ngày hoặc chưa đặt hạn", tone: "muted" },

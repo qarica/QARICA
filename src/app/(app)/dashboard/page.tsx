@@ -6,6 +6,7 @@ import { TqmSmartCommandCenter } from "@/components/tqm-smart-command-center";
 import { TqmInterventionLoop } from "@/components/tqm-intervention-loop";
 import { TqmPriorityBoard, type PriorityItem } from "@/components/tqm-priority-board";
 import { CeoDecisionInbox } from "@/components/ceo-decision-inbox";
+import { DashboardAttentionCards } from "@/components/dashboard-attention-cards";
 import { redirect } from "next/navigation";
 import { hasPermission, requireUserContext } from "@/lib/auth";
 import { visibleNavGroups } from "@/lib/navigation";
@@ -20,11 +21,11 @@ const CLOSED = new Set(["CANCELLED", "ARCHIVED", "INACTIVE", "RETIRED"]);
 
 function todayHcm() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date()); }
 // Lời chào cá nhân hoá đầu Dashboard, đúng tinh thần "Chào buổi sáng, Emily"
-// trong ảnh tham khảo Oryvia — là tiêu đề CHÍNH (h1) của trang, thay cho
+// trong ảnh tham khảo Oryvia - là tiêu đề CHÍNH (h1) của trang, thay cho
 // "Trung tâm Điều hành Chất lượng" (chuyển xuống dòng phụ). 2026-11-14:
 // người dùng xác nhận đổi hướng so với quyết định cũ (từng xoá hẳn banner
-// chào hỏi trước đó vì "không thêm thông tin, chỉ trang trí thừa" —
-// xem src/lib/ui-consistency-fixes.test.ts) — lần này lời chào THAY h1,
+// chào hỏi trước đó vì "không thêm thông tin, chỉ trang trí thừa" -
+// xem src/lib/ui-consistency-fixes.test.ts) - lần này lời chào THAY h1,
 // không phải banner trang trí thêm bên cạnh h1 cũ, nên không lặp lại đúng
 // vấn đề đã bị phản ánh trước đó.
 function greetingParts(fullName?: string | null) {
@@ -61,7 +62,7 @@ function pctChange(current: number, previous: number): { text: string; tone: "up
   if (pct === 0) return { text: "Không thay đổi", tone: "flat" };
   return { text: `${pct > 0 ? "+" : ""}${pct}% so với tháng trước`, tone: pct > 0 ? "up" : "down" };
 }
-// Badge ngắn cho KpiCard (chỉ hiện %, không hiện câu đầy đủ của pctChange —
+// Badge ngắn cho KpiCard (chỉ hiện %, không hiện câu đầy đủ của pctChange -
 // giữ đúng nội dung hiển thị cũ trước khi có KpiCard, chỉ gom lại 1 hàm
 // dùng chung thay vì lặp lại ternary này 4 lần trong JSX).
 function trendBadge(current: number, previous: number): KpiTrend {
@@ -115,10 +116,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const selectedDept = isHospitalScope ? String(query.dept || "").trim() : "";
   const months = monthsBetween(from.slice(0, 7), today.slice(0, 7));
 
-  // Báo cáo thực tế: "Dashboard thiếu văn bản cần xem xét lại" — Kiểm soát
+  // Báo cáo thực tế: "Dashboard thiếu văn bản cần xem xét lại" - Kiểm soát
   // tài liệu (document_publications) đã có review_date + badge "Quá hạn rà
   // soát" ngay trong trang riêng, nhưng không hề xuất hiện ở Dashboard tổng
-  // (Cảnh báo & công việc cần chú ý) như CAPA quá hạn/chỉ số vượt ngưỡng —
+  // (Cảnh báo & công việc cần chú ý) như CAPA quá hạn/chỉ số vượt ngưỡng -
   // không liên quan work_year/records nên truy vấn độc lập, không qua
   // recordIdList.
   const [recordsRes, docPublicationsRes] = await Promise.all([
@@ -131,16 +132,30 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const docReviewOverdue = ((docPublicationsRes.data ?? []) as any[]).filter((d: any) => d.review_date && d.review_date < today && (!selectedDept || d.drafting_department_id === selectedDept)).length;
 
   // Tự rà lại sau phản hồi "rà chưa sát" (lỗi KPI "Việc của tôi" bỏ sót note
-  // cá nhân): kiểm tra cùng lớp lỗi ở Dashboard — risks và audits là 2 nguồn
+  // cá nhân): kiểm tra cùng lớp lỗi ở Dashboard - risks và audits là 2 nguồn
   // DUY NHẤT trong Promise.all này không lọc theo recordIdList (năm công
   // tác + khoa/phòng đã chọn), khác hẳn incidents/capas/indicators ngay bên
   // cạnh. Với audits còn nghiêm trọng hơn: dùng admin (service-role, bỏ qua
   // RLS) trong khi bảng audits đã có policy tổ chức riêng
-  // (qlcl_authenticated_select ... record_in_current_organization) — không
+  // (qlcl_authenticated_select ... record_in_current_organization) - không
   // lọc gì thêm nghĩa là KPI "Audit đang thực hiện"/"Hoạt động Audit" gộp
   // cả audit của MỌI bệnh viện khác dùng chung QARICA, không riêng bệnh
   // viện hiện tại. Đổi về supabase (client RLS đúng tổ chức) + lọc
   // recordIdList như mọi nguồn khác trên trang.
+  // Các truy vấn độc lập khởi chạy cùng lúc với nhóm bên dưới (trước đây nối đuôi nhau, mỗi vòng chờ mạng riêng).
+  const batch2P = Promise.all([
+    supabase.from("vw_program_progress").select("program_id,record_id,record_code,title,work_year,required_actions,completed_actions,progress_pct,overdue_actions").eq("work_year", year),
+    supabase.from("departments").select("id,name,short_name").eq("is_active", true).order("name"),
+    supabase.from("monitoring_rounds").select("id,record_id,scheduled_date,target_department_id,workflow_status").eq("work_year", year).neq("workflow_status", "CANCELLED"),
+  ]);
+  const batch3P = recordIdList.length ? Promise.all([
+    supabase.from("indicator_measurements").select("id,record_id,workflow_status,result_level,period_end").in("record_id",recordIdList),
+    supabase.from("improvement_projects").select("id,record_id,workflow_status,start_date,target_end_date,actual_end_date,problem_statement").in("record_id",recordIdList),
+    supabase.from("findings").select("id,record_id,workflow_status,due_date,severity").in("record_id",recordIdList),
+    supabase.from("record_links").select("source_record_id,target_record_id").eq("relation_type", "HAS_ACTION"),
+  ]) : Promise.resolve([{ data: [], error: null }, { data: [], error: null }, { data: [], error: null }, { data: [], error: null }]);
+  const domainLinksP = Promise.resolve(incidentRecordIds.size ? supabase.from("record_quality_domain_links").select("record_id,domain_id").in("record_id", Array.from(incidentRecordIds)) : { data: [], error: null });
+
   const [incidentsAllRes, capasRes, risksRes, auditsRes, indicatorsRes] = recordIdList.length ? await Promise.all([
     supabase.from("incidents").select("id,record_id,workflow_status,serious_event_flag,harm_status,reported_at").in("record_id",recordIdList),
     supabase.from("capas").select("id,record_id,workflow_status,effectiveness_due_date,priority").in("record_id",recordIdList),
@@ -185,7 +200,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const deptCoveragePct = records.length ? Math.round((records.filter((r: any) => r.owner_department_id).length / records.length) * 100) : 0;
 
 
-  const domainLinksRes = incidentRecordIds.size ? await supabase.from("record_quality_domain_links").select("record_id,domain_id").in("record_id", Array.from(incidentRecordIds)) : { data: [], error: null };
+  const domainLinksRes = await domainLinksP;
   const domainIds = Array.from(new Set(((domainLinksRes.data ?? []) as any[]).map((x: any) => String(x.domain_id || "")).filter(Boolean)));
   const domainsRes = domainIds.length ? await supabase.from("quality_domains").select("id,name,sort_order,is_active").in("id", domainIds).eq("is_active", true) : { data: [], error: null };
   const domainDistribution = incidentDomainDistribution(Array.from(incidentRecordIds) as string[], (domainLinksRes.data ?? []) as any[], (domainsRes.data ?? []) as any[]);
@@ -222,11 +237,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   // Legacy TQM operational sections (Plan/Indicator/Monitoring/Finding/Improvement) - kept
   // fully intact per "existing functionality must survive": this is a visual migration for
   // the new command-center sections above, not a rewrite of these modules' business logic.
-  const [programProgressRes, departmentsRes, monitoringRes] = await Promise.all([
-    supabase.from("vw_program_progress").select("program_id,record_id,record_code,title,work_year,required_actions,completed_actions,progress_pct,overdue_actions").eq("work_year", year),
-    supabase.from("departments").select("id,name,short_name").eq("is_active", true).order("name"),
-    supabase.from("monitoring_rounds").select("id,record_id,scheduled_date,target_department_id,workflow_status").eq("work_year", year).neq("workflow_status", "CANCELLED"),
-  ]);
+  const [programProgressRes, departmentsRes, monitoringRes] = await batch2P;
   const recordMap = new Map(records.map((r: any) => [r.id, r]));
   const activeRecordIds = new Set(recordIdList);
   const depMap = new Map(((departmentsRes.data ?? []) as any[]).map((d: any) => [d.id, d.short_name || d.name]));
@@ -237,12 +248,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const planOverdue = sumOverduePlanActions(plans);
   const planPct = planReq ? Math.round((planDone / planReq) * 100) : (plans.length ? Math.round(plans.reduce((s: any, x: any) => s + Number(x.progress_pct || 0), 0) / plans.length) : 0);
 
-  const [legacyIndicatorsRes, projectsRes, legacyFindingsRes, evidenceLinksRes] = recordIdList.length ? await Promise.all([
-    supabase.from("indicator_measurements").select("id,record_id,workflow_status,result_level,period_end").in("record_id",recordIdList),
-    supabase.from("improvement_projects").select("id,record_id,workflow_status,start_date,target_end_date,actual_end_date,problem_statement").in("record_id",recordIdList),
-    supabase.from("findings").select("id,record_id,workflow_status,due_date,severity").in("record_id",recordIdList),
-    supabase.from("record_links").select("source_record_id,target_record_id").eq("relation_type", "HAS_ACTION"),
-  ]) : [{ data: [], error: null }, { data: [], error: null }, { data: [], error: null }, { data: [], error: null }];
+  const [legacyIndicatorsRes, projectsRes, legacyFindingsRes, evidenceLinksRes] = await batch3P;
   const indicatorKpi = buildIndicatorKpi((legacyIndicatorsRes.data ?? []) as any[]);
   const legacyOutTarget = countOutOfTargetIndicators((legacyIndicatorsRes.data ?? []) as any[]); const indicatorTrend = indicatorKpi.trend;
 
@@ -263,7 +269,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const projectActionMap = new Map(((projectActionsRes.data ?? []) as any[]).map((x: any) => [x.record_id, x]));
   const projectActionsByProject = new Map<string, any[]>();
   for (const l of links) { const a = projectActionMap.get(l.target_record_id); if (!a) continue; const arr = projectActionsByProject.get(l.source_record_id) ?? []; arr.push(a); projectActionsByProject.set(l.source_record_id, arr); }
-  const projectRows = legacyProjects.map((p: any) => { const r: any = recordMap.get(p.record_id); const acts = (projectActionsByProject.get(p.record_id) ?? []).filter((a: any) => !["CANCELLED", "NOT_APPLICABLE"].includes(String(a.workflow_status))); const done = acts.filter((a: any) => a.workflow_status === "COMPLETED").length; const progress = acts.length ? Math.round((done / acts.length) * 100) : 0; const overdue = acts.filter((a: any) => a.workflow_status !== "COMPLETED" && a.due_date && a.due_date < today).length; return { ...p, title: r?.title || "Đề án cải tiến", record_code: r?.record_code || "—", actions: acts.length, completed: done, progress, overdue }; });
+  const projectRows = legacyProjects.map((p: any) => { const r: any = recordMap.get(p.record_id); const acts = (projectActionsByProject.get(p.record_id) ?? []).filter((a: any) => !["CANCELLED", "NOT_APPLICABLE"].includes(String(a.workflow_status))); const done = acts.filter((a: any) => a.workflow_status === "COMPLETED").length; const progress = acts.length ? Math.round((done / acts.length) * 100) : 0; const overdue = acts.filter((a: any) => a.workflow_status !== "COMPLETED" && a.due_date && a.due_date < today).length; return { ...p, title: r?.title || "Đề án cải tiến", record_code: r?.record_code || "-", actions: acts.length, completed: done, progress, overdue }; });
   const projectKpi = buildProjectActionKpi(projectRows); const projectPct = projectKpi.percentage;
   const ganttRows = projectRows.filter((x: any) => x.start_date && x.target_end_date).map((x: any) => ({ label: x.title, start: x.start_date, end: x.target_end_date, progress: x.progress, tone: (x.overdue ? "red" : x.progress >= 75 ? "green" : "blue") as any }));
 
@@ -400,9 +406,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
 
     <div className="qcc-legacy-divider"><span>Kế hoạch, giám sát &amp; cải tiến chất lượng</span></div>
+    <DashboardAttentionCards year={year} recordIds={recordIdList} departmentId={selectedDept || null} />
     <TqmSmartCommandCenter year={year} departmentId={selectedDept || null} />
     <TqmInterventionLoop openFindings={legacyFindings.length} overdueFindings={legacyOverdueFindings} capaDue={legacyCapaDue} projectPct={projectPct} />
-    <section className="grid2"><article className="panel"><div className="head"><h2>Xu hướng chỉ số đạt mục tiêu 12 tháng</h2><p>Tỷ lệ MEETS_TARGET trong các kỳ VERIFIED/LOCKED đã có kết luận mục tiêu.</p></div><TqmTrend points={indicatorTrend} /></article><article className="panel"><div className="head"><h2>Giám sát theo khoa/phòng</h2><p>Đơn vị có tỷ lệ mục đạt thấp được đưa lên trước.</p></div>{deptBars.length ? <TqmHorizontalBars rows={deptBars} max={100} /> : <div className="empty-state">Chưa có dữ liệu giám sát đủ để so sánh.</div>}</article></section>
+    <section className="grid2"><article className="panel"><div className="head"><h2>Xu hướng chỉ số đạt mục tiêu 12 tháng</h2><p>Tỷ lệ đạt mục tiêu trong các kỳ đã xác minh/đã khoá đã có kết luận mục tiêu.</p></div><TqmTrend points={indicatorTrend} /></article><article className="panel"><div className="head"><h2>Giám sát theo khoa/phòng</h2><p>Đơn vị có tỷ lệ mục đạt thấp được đưa lên trước.</p></div>{deptBars.length ? <TqmHorizontalBars rows={deptBars} max={100} /> : <div className="empty-state">Chưa có dữ liệu giám sát đủ để so sánh.</div>}</article></section>
 
     <section className="legacy-grid3" style={{gridTemplateColumns:".7fr 1.3fr"}}><article className="panel"><div className="head"><h2>Tiến độ kế hoạch chất lượng năm</h2><p>Từ Action thực tế của các kế hoạch.</p></div><TqmDonut value={planPct} label="Hoàn thành" segments={[{ label: "Đã hoàn thành", value: planDone, tone: "brand" }, { label: "Còn lại", value: Math.max(0, planReq - planDone), tone: "blue" }, { label: "Quá hạn", value: planOverdue, tone: "red" }]} /></article><article className="panel"><div className="head"><h2>Gantt đề án cải tiến trọng tâm</h2><p>Thời gian và tiến độ lấy từ dữ liệu đề án/Action thật.</p></div>{ganttRows.length ? <TqmGantt year={year} rows={ganttRows} /> : <div className="empty-state">Chưa đủ mốc thời gian đề án để dựng Gantt.</div>}</article></section>
 

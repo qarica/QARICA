@@ -158,11 +158,11 @@ export async function DomainWorkflowPanel({ recordId, recordType }: { recordId: 
           recordId: x.record_id,
           code: rec?.record_code || "Finding",
           title: rec?.title || "",
-          sourceRef: String(trace?.audit_source_ref || "—"),
-          severity: x.severity || "—",
+          sourceRef: String(trace?.audit_source_ref || "-"),
+          severity: x.severity || "-",
           dueDate: x.due_date || "",
           status: x.workflow_status || "OPEN",
-          department: departmentMap.get(x.lead_department_id) || "—",
+          department: departmentMap.get(x.lead_department_id) || "-",
           href: `/findings/${x.record_id}`,
         };
       })}
@@ -204,7 +204,7 @@ export async function DomainWorkflowPanel({ recordId, recordType }: { recordId: 
     const actionIds = (links ?? []).map((x: any) => x.action_id).filter(Boolean);
     const { data: actions } = actionIds.length ? await supabase.from("actions").select("id,due_date,workflow_status").in("id", actionIds) : { data: [] as any[] };
     const actionMap = new Map((actions ?? []).map((x: any) => [x.id, x]));
-    const milestones = (links ?? []).map((x: any) => ({ offset: Number(x.offset_days), status: actionMap.get(x.action_id)?.workflow_status || "NOT_STARTED", dueDate: actionMap.get(x.action_id)?.due_date || "—" }));
+    const milestones = (links ?? []).map((x: any) => ({ offset: Number(x.offset_days), status: actionMap.get(x.action_id)?.workflow_status || "NOT_STARTED", dueDate: actionMap.get(x.action_id)?.due_date || "-" }));
     const incomplete = (actions ?? []).filter((x: any) => !["COMPLETED", "CANCELLED", "NOT_APPLICABLE"].includes(String(x.workflow_status))).length;
     return <InspectionWorkflowClient recordId={recordId} status={event.workflow_status} visitDate={event.visit_date} canManage={user.permissions.includes("inspections.manage") || user.permissions.includes("plans.manage")} departments={(departments ?? []) as any[]} profiles={(profiles ?? []).map((p: any) => ({ ...p, id: p.user_id }))} milestones={milestones} evidenceCount={evidenceCount ?? 0} incompleteCount={incomplete} />;
   }

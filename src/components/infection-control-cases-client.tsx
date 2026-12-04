@@ -51,7 +51,7 @@ export function InfectionControlCasesClient({ departments, initialCases, canMana
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: "success" | "error"; text: string } | null>(null);
 
-  const departmentName = (id: string | null) => (id ? departments.find((d) => d.id === id)?.name : null) || "—";
+  const departmentName = (id: string | null) => (id ? departments.find((d) => d.id === id)?.name : null) || "-";
 
   const kpis = useMemo(() => {
     const total = initialCases.length;
@@ -149,11 +149,11 @@ export function InfectionControlCasesClient({ departments, initialCases, canMana
                   <td>{c.detected_date.split("-").reverse().join("/")}</td>
                   <td>{departmentName(c.department_id)}</td>
                   <td><strong>{c.infection_site}</strong></td>
-                  <td>{c.pathogen || "—"}</td>
-                  <td>{c.related_procedure || "—"}</td>
-                  <td>{c.patient_code || "—"}</td>
+                  <td>{c.pathogen || "-"}</td>
+                  <td>{c.related_procedure || "-"}</td>
+                  <td>{c.patient_code || "-"}</td>
                   <td><span className={`status-badge ${STATUS_TONE[c.status]}`}>{STATUS_LABEL[c.status]}</span></td>
-                  <td>{c.notes || "—"}</td>
+                  <td>{c.notes || "-"}</td>
                   {canManage ? (
                     <td>
                       <button className="button tertiary small" onClick={() => { setForm(toForm(c)); setMessage(null); }}>
@@ -187,7 +187,7 @@ export function InfectionControlCasesClient({ departments, initialCases, canMana
                   <label>
                     Khoa/phòng
                     <select value={form.department_id} onChange={(e) => setForm({ ...form, department_id: e.target.value })}>
-                      <option value="">— Chưa chọn —</option>
+                      <option value="">- Chưa chọn -</option>
                       {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                     </select>
                   </label>

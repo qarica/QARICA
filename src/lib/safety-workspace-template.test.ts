@@ -21,7 +21,7 @@ describe("Sự cố & Phản ánh theo khuôn Kho hóa chất", () => {
     expect(inc).not.toContain("<h2>Hồ sơ cần chú ý</h2>");
     expect(inc).not.toContain('<div className="alert warning"><strong>{unclassified}');
     expect(bar).toContain('href: "/incidents?filter=unclassified"');
-    expect(table).toContain("<th>Việc tiếp theo</th>");
+    expect(table).toContain(`label: "Việc tiếp theo"`);
     expect(inc).toContain("const tabRows=attentionRows.filter(");
   });
 

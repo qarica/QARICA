@@ -1,6 +1,6 @@
 // Cảnh báo xu hướng xấu dần cho một chỉ số/phân công: phát hiện khi kết quả đang
 // đi đúng chiều "xấu hơn" trong nhiều kỳ liên tiếp gần nhất, NGAY CẢ KHI kỳ mới
-// nhất vẫn còn MEETS_TARGET — mục tiêu là báo sớm trước khi thật sự vượt ngưỡng,
+// nhất vẫn còn MEETS_TARGET - mục tiêu là báo sớm trước khi thật sự vượt ngưỡng,
 // không phải thay thế cảnh báo OUT_OF_TARGET đã có.
 //
 // Chỉ đánh giá cho chiều HIGHER_IS_BETTER / LOWER_IS_BETTER (có nghĩa rõ ràng thế

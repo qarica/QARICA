@@ -1,10 +1,10 @@
 import { createClient } from "@/lib/supabase/client";
 
 /**
- * Ghim/bỏ ghim mục menu sidebar — ưu tiên cá nhân, đồng bộ qua mọi thiết bị
+ * Ghim/bỏ ghim mục menu sidebar - ưu tiên cá nhân, đồng bộ qua mọi thiết bị
  * (bảng sidebar_pinned_items, RLS theo auth.uid(), cùng kiểu với
  * personal_reminders). Gọi thẳng Supabase client từ phía trình duyệt, dựa
- * vào RLS để chặn, không cần route API riêng — đúng quy ước đã có sẵn ở
+ * vào RLS để chặn, không cần route API riêng - đúng quy ước đã có sẵn ở
  * personal-reminders.tsx (không phải mọi thao tác cá nhân đều cần 1 route
  * API riêng khi RLS đã đủ chặt).
  */

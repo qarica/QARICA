@@ -5,7 +5,7 @@ import path from "node:path";
 const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
 
 // Báo cáo thực tế: "Qarica ko xoay ngang theo quay ngang màn hình điện
-// thoại" — khi cài như PWA (display: "standalone"), manifest orientation
+// thoại" - khi cài như PWA (display: "standalone"), manifest orientation
 // "portrait" khoá hẳn app ở chế độ đứng, màn hình điện thoại xoay ngang
 // không có tác dụng. Đổi thành "any" để app xoay theo thiết bị như 1 trang
 // web thường.

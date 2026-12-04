@@ -20,11 +20,11 @@ type Item = {
 
 function formatDue(value: string | null) {
   if (!value) return "Không đặt hạn";
-  return new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short" }).format(new Date(value));
+  return new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(value));
 }
 
 // Chắt lọc từ tài liệu "Mô tả công việc – Phòng KHTH" (Tâm Anh): chỉ các đầu
-// việc mang tính điều hành/giám sát/phê duyệt ở tầm Trưởng phòng — không lấy
+// việc mang tính điều hành/giám sát/phê duyệt ở tầm Trưởng phòng - không lấy
 // các đầu việc chi tiết gắn tên nhân sự cụ thể (Vinh, Hà, Huy...) của từng tổ.
 const HEAD_OF_DEPARTMENT_TEMPLATES: { title: string; category: string; content: string }[] = [
   { title: "Rà soát & giải trình xuất toán BHYT với Đoàn giám định", category: "BHYT", content: "Hàng quý: rà soát hồ sơ, giải trình chuyên môn với Đoàn giám định về thanh quyết toán BHYT; phối hợp Tổ HSBA cập nhật/điều chỉnh nội dung, trình BGĐ duyệt biện pháp khắc phục xuất toán; thông báo kết quả cho các KLS ngay sau khi duyệt." },
@@ -364,12 +364,12 @@ export function PersonalWorkspaceClient({ initialRows, userId, highlightedItemId
             + Nhập {pendingImportCount} mục mẫu Trưởng phòng
           </button>
         ) : null}
-        {/* Báo cáo thực tế: "rà soát vị trí Thùng rác" — trước đây là nút ĐẦU
+        {/* Báo cáo thực tế: "rà soát vị trí Thùng rác" - trước đây là nút ĐẦU
             TIÊN của hàng, đứng trước cả 2 tab nội dung chính (Việc cần làm/
             Ghi chú), đọc như thể nó cũng là 1 tab ngang hàng dù chỉ là tác
             vụ phụ (xem đã xoá). Dời xuống cuối hàng + đẩy sát phải
             (pw-trash-btn) để tách bạch rõ: tab chính bên trái, tác vụ phụ
-            bên phải — đúng quy ước thường gặp trong chính app này (vd nút
+            bên phải - đúng quy ước thường gặp trong chính app này (vd nút
             "Lưu trữ" ở Sổ tay cá nhân cũng không nằm lẫn với các tab lọc). */}
         <button type="button" className="button secondary small pw-trash-btn" disabled={trashBusy || mutationBusy} onClick={() => void openTrash()}>{trashBusy ? "Đang tải..." : showTrash ? "Quay lại" : "Thùng rác"}</button>
       </div>

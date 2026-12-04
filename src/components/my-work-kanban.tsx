@@ -41,7 +41,7 @@ export function MyWorkKanban({ rows, today }: { rows: MyWorkKanbanRow[]; today: 
                 return (
                   <Link key={r.key} href={r.href} className={`kb-card ${col.key === "OVERDUE" ? "late" : ""}`}>
                     <span className="kb-title">{r.title}</span>
-                    <span className="kb-meta">{r.typeLabel}{r.relatedTo && r.relatedTo !== "—" && !r.typeLabel.includes(r.relatedTo) ? ` · ${r.relatedTo}` : ""}</span>
+                    <span className="kb-meta">{r.typeLabel}{r.relatedTo && r.relatedTo !== "-" && !r.typeLabel.includes(r.relatedTo) ? ` · ${r.relatedTo}` : ""}</span>
                     <span className="kb-foot">
                       <span className={`status-badge ${r.priorityTone}`}>{r.priorityLabel}</span>
                       <span className="kb-due">
@@ -53,7 +53,7 @@ export function MyWorkKanban({ rows, today }: { rows: MyWorkKanbanRow[]; today: 
                 );
               })}
               {!shown.length ? <div className="kb-empty">Không có việc</div> : null}
-              {items.length > shown.length ? <div className="kb-more">và {items.length - shown.length} việc nữa — xem ở dạng Danh sách</div> : null}
+              {items.length > shown.length ? <div className="kb-more">và {items.length - shown.length} việc nữa - xem ở dạng Danh sách</div> : null}
             </div>
           </section>
         );

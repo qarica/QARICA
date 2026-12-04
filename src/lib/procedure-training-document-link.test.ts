@@ -5,7 +5,7 @@ const read = (p: string) => readFileSync(p, "utf8");
 
 // Khi phát hành văn bản với dissemination_type=TRAINING_REQUIRED, route đã tự
 // tạo 1 dòng procedure_trainings kèm document_publication_id từ trước (xem
-// document-publications/[id]/route.ts) — nhưng màn hình "Theo dõi quy trình
+// document-publications/[id]/route.ts) - nhưng màn hình "Theo dõi quy trình
 // đào tạo" chưa từng đọc/hiện cột đó, nên không ai biết 1 dòng đào tạo đến từ
 // văn bản nào. document-publications chưa có trang chi tiết theo id nên chỉ
 // liên kết về trang danh sách.
@@ -24,7 +24,7 @@ describe("Đào tạo quy trình hiện liên kết ngược tới văn bản đ
     expect(client).toContain('href="/document-publications"');
   });
 
-  it("không tự dựng link tới 1 trang chi tiết văn bản chưa tồn tại — chỉ về trang danh sách (API fetch tới /api/document-publications/${doc.id}/acknowledge là route có thật, không phải link UI, nên không tính)", () => {
+  it("không tự dựng link tới 1 trang chi tiết văn bản chưa tồn tại - chỉ về trang danh sách (API fetch tới /api/document-publications/${doc.id}/acknowledge là route có thật, không phải link UI, nên không tính)", () => {
     const client = read("src/components/procedure-trainings-client.tsx");
     expect(client).not.toContain("href={`/document-publications/${");
     expect(client).not.toContain('href="/document-publications/${');

@@ -1,4 +1,4 @@
-// Ghi bảng ra file .xlsx THẬT (Office Open XML) bằng write-excel-file — chỉ chạy phía máy chủ (Node).
+// Ghi bảng ra file .xlsx THẬT (Office Open XML) bằng write-excel-file - chỉ chạy phía máy chủ (Node).
 // Dòng 1 = tiêu đề (đậm, gộp ô), dòng 2 = tên cột (đậm, nền xám, cố định khi cuộn), từ dòng 3 = dữ liệu;
 // số là ô SỐ, chữ là ô chữ. Mỗi SheetSpec là một trang tính.
 import writeXlsxFile from "write-excel-file/node";

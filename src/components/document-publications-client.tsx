@@ -1,7 +1,11 @@
 "use client";
 
+import { downloadXlsx } from "@/lib/xlsx-browser";
+import { htmlToRows } from "@/lib/xlsx-rows";
 import Link from "next/link";
 import { Fragment, useMemo, useState } from "react";
+import { departmentIconName } from "@/lib/department-icons";
+import { DataTable, type DataTableColumn } from "@/components/data-table";
 import { Icon } from "@/components/icon";
 import { DOCUMENT_FILE_BUCKET, DOCUMENT_FILE_MAX_SIZE, DOCUMENT_FILE_MAX_SIZE_LABEL } from "@/lib/document-publication-file-limits";
 import { EVIDENCE_ALLOWED_EXTENSIONS, evidenceFilePolicy } from "@/lib/evidence-file-policy";
@@ -59,18 +63,20 @@ function hcmToday() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
 }
 function formatDate(value: string | null) {
-  if (!value) return "—";
+  if (!value) return "-";
   const [y, m, d] = value.slice(0, 10).split("-");
   return `${d}/${m}/${y}`;
 }
 
-type StatsRow = { drafting_department_id: string | null; document_type: DocumentPublicationType };
+type StatsRow = { drafting_department_id: string | null; document_type: DocumentPublicationType; stage?: string | null; request_type?: string | null; review_date?: string | null };
+type KpiBase = { total: number; inProgress: number; published: number; needsReview: number };
 
 export function DocumentPublicationsClient({
   departments,
   initialDocuments,
   staffRoster,
   initialStatsRows,
+  kpiBase,
   canManage,
   attention,
 }: {
@@ -78,21 +84,21 @@ export function DocumentPublicationsClient({
   initialDocuments: DocumentPublication[];
   staffRoster: Staff[];
   initialStatsRows: StatsRow[];
+  kpiBase: KpiBase;
   canManage: boolean;
   // Bộ lọc từ thanh "Cần xử lý": văn bản đang xử lý quá hạn bước / văn bản đã phát hành quá hạn rà soát.
   attention?: "stage_overdue" | "review_overdue";
 }) {
   const [mobileFormOpen, setMobileFormOpen] = useState(false);
   const [documents, setDocuments] = useState(initialDocuments);
-  // "Thống kê toàn viện" phải đếm ĐỦ mọi văn bản — documents ở trên bị giới
+  // "Thống kê toàn viện" phải đếm ĐỦ mọi văn bản - documents ở trên bị giới
   // hạn 300 bản gần nhất (phục vụ danh sách làm việc), không đủ để ra tổng
   // số chính xác cho tổ chức có >300 văn bản. Nguồn riêng, không giới hạn.
   const [statsRows, setStatsRows] = useState<StatsRow[]>(initialStatsRows);
-  // Mặc định đóng — liệt kê đủ mọi khoa/phòng (đa số đang là 0) từng đẩy
+  // Mặc định đóng - liệt kê đủ mọi khoa/phòng (đa số đang là 0) từng đẩy
   // "Đề nghị văn bản mới"/"Đang xử lý" (thao tác chính, dùng hằng ngày)
   // xuống dưới fold trên mobile. Dời xuống gần Thư viện văn bản + thu gọn
   // mặc định thay vì tách hẳn sang tab/menu con riêng.
-  const [statsOpen, setStatsOpen] = useState(false);
   const [listQuery, setListQuery] = useState("");
   const [title, setTitle] = useState("");
   const [documentType, setDocumentType] = useState<DocumentPublicationType>(DOCUMENT_TYPES[0]);
@@ -100,16 +106,16 @@ export function DocumentPublicationsClient({
   const [requestedByName, setRequestedByName] = useState("");
   const [reason, setReason] = useState("");
   // "Nếu a muốn cập nhật hay thu hồi hay viết mới đều phải qua đề nghị văn
-  // bản mới. Có thể đổi thành Tạo yêu cầu" — 1 yêu cầu giờ có 3 loại, cùng đi
+  // bản mới. Có thể đổi thành Tạo yêu cầu" - 1 yêu cầu giờ có 3 loại, cùng đi
   // qua pipeline 6 bước như cũ. UPDATE/RETRACT bắt buộc chọn targetDocumentId
-  // (1 văn bản ĐANG Phát hành) — chọn xong tự nạp sẵn tên/loại/đơn vị soạn
+  // (1 văn bản ĐANG Phát hành) - chọn xong tự nạp sẵn tên/loại/đơn vị soạn
   // thảo từ văn bản đó (vẫn sửa được tên nếu cần), đỡ gõ lại từ đầu.
   const [requestType, setRequestType] = useState<DocumentPublicationRequestType>("NEW");
   const [targetDocumentId, setTargetDocumentId] = useState("");
   // "Chỗ chọn văn bản cập nhật/thu hồi nên cho phép gõ tìm nhanh hơn là kéo
-  // list" — thay <select> (phải kéo/dò qua hàng trăm văn bản) bằng ô gõ tìm
+  // list" - thay <select> (phải kéo/dò qua hàng trăm văn bản) bằng ô gõ tìm
   // theo tên/mã, hiện tối đa 20 gợi ý khớp nhất; bấm chọn 1 gợi ý mới chốt
-  // targetDocumentId (gõ dở chưa chọn thì chưa gửi được — nút Gửi yêu cầu
+  // targetDocumentId (gõ dở chưa chọn thì chưa gửi được - nút Gửi yêu cầu
   // vẫn đòi targetDocumentId).
   const [targetQuery, setTargetQuery] = useState("");
   const [targetMenuOpen, setTargetMenuOpen] = useState(false);
@@ -120,11 +126,11 @@ export function DocumentPublicationsClient({
   const [effectiveDate, setEffectiveDate] = useState("");
   const [disseminationType, setDisseminationType] = useState<DisseminationType>(DISSEMINATION_TYPES[0]);
   // Báo cáo thực tế: "khi nhập thiếu lần phát hành để kiểm soát phiên bản đó"
-  // — version_label đã có sẵn trong DB (default 'Dự thảo 01') nhưng không
+  // - version_label đã có sẵn trong DB (default 'Dự thảo 01') nhưng không
   // nơi nào trong UI từng hỏi/ghi giá trị thật, nên mọi văn bản đều hiện
   // đúng y chang default. Thêm input ở cả 3 nơi version_label thật sự có ý
   // nghĩa: Phát hành tại chỗ, Nhập văn bản đã phát hành, và Sửa văn bản đã
-  // phát hành — không thêm ở bước "Đề nghị" vì lúc đó chưa có bản phát hành
+  // phát hành - không thêm ở bước "Đề nghị" vì lúc đó chưa có bản phát hành
   // chính thức nào để gắn số.
   const [versionLabel, setVersionLabel] = useState("01");
 
@@ -133,20 +139,22 @@ export function DocumentPublicationsClient({
   // tìm kiếm riêng (lọc trong từng thư mục, không gộp phẳng) để tra nhanh
   // khi số văn bản tăng lên, không phải bấm mở từng thư mục dò bằng mắt.
   const [openFolders, setOpenFolders] = useState<Set<string>>(new Set());
+  const [openDocIds, setOpenDocIds] = useState<Set<string>>(new Set());
+  const [folderLimit, setFolderLimit] = useState<Record<string, number>>({});
   // Báo cáo thực tế: "Lỗi ko đính nhiều file lên cùng lúc, đính cái này thì
-  // cái kia ngưng" — fileBusyId trước đây là 1 giá trị DÙNG CHUNG cho mọi
+  // cái kia ngưng" - fileBusyId trước đây là 1 giá trị DÙNG CHUNG cho mọi
   // dòng (string | null), không phải theo từng dòng. Đính/xem/xoá file ở
   // dòng A xong rồi bấm sang dòng B TRƯỚC KHI dòng A xong, fileBusyId bị
-  // ghi đè sang id của B — dòng A mất luôn trạng thái "đang xử lý" (nút hết
+  // ghi đè sang id của B - dòng A mất luôn trạng thái "đang xử lý" (nút hết
   // disabled) dù request vẫn đang chạy ngầm, nhìn như bị dừng/đứng giữa
   // chừng. Đổi sang Set<string> để nhiều dòng cùng "đang xử lý" độc lập,
   // không dòng nào đè mất trạng thái của dòng khác.
   const [fileBusyIds, setFileBusyIds] = useState<Set<string>>(new Set());
   const [libraryQuery, setLibraryQuery] = useState("");
 
-  // Sửa thông tin 1 văn bản đã tạo — chữa lỗi gõ nhầm tên/đơn vị soạn thảo/
+  // Sửa thông tin 1 văn bản đã tạo - chữa lỗi gõ nhầm tên/đơn vị soạn thảo/
   // người đề nghị/lý do ở mọi bước. KHÔNG còn sửa được mã văn bản/ngày hiệu
-  // lực/lần phát hành ở đây — những thay đổi đó giờ bắt buộc qua 1 yêu cầu
+  // lực/lần phát hành ở đây - những thay đổi đó giờ bắt buộc qua 1 yêu cầu
   // loại Cập nhật/Thu hồi (Tạo yêu cầu), có kiểm soát/phê duyệt.
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
@@ -157,7 +165,7 @@ export function DocumentPublicationsClient({
   const [editBusy, setEditBusy] = useState(false);
   const [editError, setEditError] = useState("");
 
-  // "Khi phát hành phiên bản mới phải có lịch sử chứ" — mỗi lần văn bản được
+  // "Khi phát hành phiên bản mới phải có lịch sử chứ" - mỗi lần văn bản được
   // phát hành (lần đầu) hoặc phát hành lại (Sửa khi đã PUBLISHED), server ghi
   // thêm 1 dòng vào document_publication_versions (append-only, không mất
   // phiên bản cũ). Tải theo-yêu-cầu khi bấm "Lịch sử" trên 1 dòng, cache lại
@@ -188,7 +196,7 @@ export function DocumentPublicationsClient({
   }
 
   // Nhập trực tiếp văn bản ĐÃ PHÁT HÀNH từ trước (QT/quy định/thông báo đã có
-  // sẵn ngoài thực tế) — bỏ qua toàn bộ vòng Đề nghị -> ... -> Phê duyệt, vì
+  // sẵn ngoài thực tế) - bỏ qua toàn bộ vòng Đề nghị -> ... -> Phê duyệt, vì
   // bắt khai lại từ đầu rồi bấm "Chuyển bước" 5 lần cho một văn bản đã xong là
   // vô nghĩa. Dùng state riêng (tiền tố direct*) để không đụng vào state của
   // luồng "Phát hành" tại chỗ (documentCode/effectiveDate/disseminationType ở
@@ -205,11 +213,11 @@ export function DocumentPublicationsClient({
   const [directError, setDirectError] = useState("");
 
   const today = hcmToday();
-  const departmentName = (id: string | null) => departments.find((d) => d.id === id)?.name || "—";
+  const departmentName = (id: string | null) => departments.find((d) => d.id === id)?.name || "-";
   const documentById = new Map(documents.map((d) => [d.id, d]));
-  // "Cập nhật hay thu hồi hay viết mới đều phải qua đề nghị" — 1 yêu cầu
+  // "Cập nhật hay thu hồi hay viết mới đều phải qua đề nghị" - 1 yêu cầu
   // UPDATE/RETRACT cũng tạm chạm stage PUBLISHED khi chạy xong (xem PATCH
-  // .../[id] route.ts), nhưng KHÔNG phải là văn bản thật — lọc request_type
+  // .../[id] route.ts), nhưng KHÔNG phải là văn bản thật - lọc request_type
   // "NEW" để Thư viện văn bản/Đang xử lý/Tài liệu hết hiệu lực chỉ hiện đúng
   // văn bản thật (target), không lẫn các yêu cầu đã xử lý xong.
   const inProgress = documents
@@ -222,8 +230,26 @@ export function DocumentPublicationsClient({
     .filter((d) => d.stage === "RETRACTED")
     .sort((a, b) => (b.retracted_at || "").localeCompare(a.retracted_at || ""));
   // KPI "Cần rà soát": cùng ngưỡng "Quá hạn rà soát" với badge trong Thư viện
-  // văn bản (reviewStatus() bên dưới) — review_date đã qua hôm nay.
-  const needsReviewCount = published.filter((d) => d.review_date && d.review_date.slice(0, 10) < today).length;
+  // văn bản (reviewStatus() bên dưới) - review_date đã qua hôm nay.
+  const deriveKpi = (docs: DocumentPublication[]): KpiBase => {
+    const pub = docs.filter((d) => d.stage === "PUBLISHED" && d.request_type === "NEW");
+    return {
+      total: docs.length,
+      inProgress: docs.filter((d) => d.stage !== "PUBLISHED" && d.stage !== "RETRACTED").length,
+      published: pub.length,
+      needsReview: pub.filter((d) => d.review_date && d.review_date.slice(0, 10) < today).length,
+    };
+  };
+  // KPI = số liệu toàn viện từ máy chủ (đủ mọi văn bản) + chênh lệch do thao tác ngay trên trang này (thêm/xoá/ban hành).
+  const kpiNow = deriveKpi(documents);
+  const kpiInit = deriveKpi(initialDocuments);
+  const kpi: KpiBase = {
+    total: kpiBase.total + kpiNow.total - kpiInit.total,
+    inProgress: kpiBase.inProgress + kpiNow.inProgress - kpiInit.inProgress,
+    published: kpiBase.published + kpiNow.published - kpiInit.published,
+    needsReview: kpiBase.needsReview + kpiNow.needsReview - kpiInit.needsReview,
+  };
+  const needsReviewCount = kpi.needsReview;
   // Thư viện văn bản: thư mục theo khoa/phòng soạn thảo, giữ thứ tự xuất
   // hiện đầu tiên (khoa có văn bản phát hành gần nhất lên trước).
   const publishedGroups: { key: string; name: string; docs: DocumentPublication[] }[] = [];
@@ -234,13 +260,10 @@ export function DocumentPublicationsClient({
     else publishedGroups.push({ key, name: departmentName(d.drafting_department_id), docs: [d] });
   }
   // Thống kê toàn viện: tổng số văn bản (mọi bước, không chỉ Đã phát hành)
-  // theo khoa/phòng soạn thảo và theo loại văn bản — liệt kê đủ mọi khoa/
+  // theo khoa/phòng soạn thảo và theo loại văn bản - liệt kê đủ mọi khoa/
   // phòng đang hoạt động (kể cả khoa chưa có văn bản nào) để thấy rõ khoa
   // nào chưa tham gia, không chỉ khoa đã có dữ liệu. Tính từ statsRows (đếm
   // đủ), không phải từ documents (bị giới hạn 300 bản gần nhất).
-  const statsByDepartment = departments
-    .map((d) => ({ key: d.id, name: d.name, count: statsRows.filter((row) => row.drafting_department_id === d.id).length }))
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "vi"));
   const statsByType = DOCUMENT_TYPES.map((t) => ({ key: t, name: DOCUMENT_TYPE_LABEL[t], count: statsRows.filter((row) => row.document_type === t).length }));
 
   function targetLabel(d: DocumentPublication) {
@@ -412,12 +435,21 @@ export function DocumentPublicationsClient({
 
   // Theo QT.06 (quy trình thật): "Thu hồi" chỉ qua đúng 1 bước duyệt
   // (REQUESTED), không qua Soạn thảo/Góp ý/Rà soát/Phê duyệt như viết mới/
-  // sửa đổi — nextStage() đã nhảy thẳng REQUESTED→PUBLISHED cho loại RETRACT
+  // sửa đổi - nextStage() đã nhảy thẳng REQUESTED→PUBLISHED cho loại RETRACT
   // nên không cần form "Phát hành" (startPublish/publishingId), chỉ cần xác
   // nhận rồi advance() thẳng.
   async function confirmRetract(doc: DocumentPublication) {
     if (!window.confirm('Xác nhận thu hồi? Văn bản đích sẽ chuyển sang "Tài liệu hết hiệu lực", không còn hiện trong Thư viện văn bản và không còn nhắc rà soát lại.')) return;
     await advance(doc);
+  }
+
+  function toggleDoc(id: string) {
+    setOpenDocIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   }
 
   function toggleFolder(key: string) {
@@ -451,7 +483,7 @@ export function DocumentPublicationsClient({
     window.open(body.url, "_blank", "noopener,noreferrer");
   }
 
-  // Đính kèm theo 3 bước, TẢI THẲNG lên storage (không đi qua route Vercel — body
+  // Đính kèm theo 3 bước, TẢI THẲNG lên storage (không đi qua route Vercel - body
   // của hàm Vercel bị giới hạn ~4,5 MB nên file lớn hơn trước đây lỗi chung chung):
   // (1) xin đường dẫn tải có chữ ký, (2) trình duyệt tải thẳng lên Supabase,
   // (3) server kiểm lại dung lượng/loại file thật rồi mới gắn vào văn bản.
@@ -510,7 +542,7 @@ export function DocumentPublicationsClient({
   }
 
   // File của PHIÊN BẢN CŨ trong "Lịch sử" (lưu lại khi văn bản phát hành phiên bản
-  // mới) — khóa theo id của chính dòng lịch sử, không đụng trạng thái bận của dòng văn bản.
+  // mới) - khóa theo id của chính dòng lịch sử, không đụng trạng thái bận của dòng văn bản.
   async function viewVersionFile(doc: DocumentPublication, version: VersionRow) {
     markFileBusy(version.id, true);
     setHistoryError("");
@@ -597,7 +629,7 @@ export function DocumentPublicationsClient({
   }
 
   // "Rà soát thời hạn": trước đây ngày xem xét lại chỉ hiển thị thuần, phải tự
-  // đối chiếu với hôm nay mới biết đã quá hạn hay chưa — nay gắn badge trực
+  // đối chiếu với hôm nay mới biết đã quá hạn hay chưa - nay gắn badge trực
   // quan ngay trong Thư viện văn bản, cùng ngưỡng 30 ngày với nhắc nhở nền
   // (syncDocumentPublicationReviewRemindersForUser) để không lệch luật.
   function reviewStatus(reviewDate: string | null): { label: string; tone: "danger" | "warning" | "success" } | null {
@@ -610,7 +642,7 @@ export function DocumentPublicationsClient({
   }
 
   // Xuất Excel: xuất đúng danh sách đang tải trên trang (tối đa 300 văn bản
-  // gần nhất, giống giới hạn của danh sách làm việc) — theo đúng quy ước
+  // gần nhất, giống giới hạn của danh sách làm việc) - theo đúng quy ước
   // "xuất .xls bằng bảng HTML" đã dùng ở EMR/Kế hoạch, không cần route riêng.
   function exportExcel() {
     const header = ["Mã văn bản", "Tên văn bản", "Phiên bản", "Loại", "Khoa/phòng soạn thảo", "Bước", "Ngày hiệu lực", "Ngày xem xét lại", "Trạng thái rà soát", "Phổ biến"];
@@ -635,16 +667,60 @@ export function DocumentPublicationsClient({
           .join("");
       });
     const html = `<!doctype html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>table{border-collapse:collapse;font-family:Arial;font-size:10pt}th,td{border:1px solid #777;padding:5px;vertical-align:top}th{background:#e5e7eb;font-weight:bold}</style></head><body><table><thead><tr>${header.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r}</tr>`).join("") || `<tr><td colspan="${header.length}">Chưa có dữ liệu.</td></tr>`}</tbody></table></body></html>`;
-    const blob = new Blob([html], { type: "application/vnd.ms-excel;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = "kiem-soat-tai-lieu.xls";
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    URL.revokeObjectURL(url);
+    void downloadXlsx("kiem-soat-tai-lieu.xlsx", htmlToRows(html), "Tài liệu");
   }
+
+  const libraryColumns: DataTableColumn<DocumentPublication>[] = [
+    { key: "code", label: "Mã văn bản", kind: "code", sortValue: (d) => d.document_code, exportValue: (d) => d.document_code || "", render: (d) => d.document_code || "-" },
+    {
+      key: "title", label: "Tên văn bản", kind: "title", sortValue: (d) => d.title, exportValue: (d) => d.title,
+      // Văn bản đã có file: bấm vào tên để mở file xem luôn; chưa có file thì chỉ hiện tên.
+      render: (d) => (d.file_name ? (
+        <button type="button" className="dp-title-link" disabled={fileBusyIds.has(d.id)} onClick={() => void viewFile(d)} title={`Mở file đính kèm: ${d.file_name}`} aria-label={`Mở file đính kèm của ${d.title}: ${d.file_name}`}>{d.title}</button>
+      ) : d.title),
+    },
+    { key: "version", label: "Phiên bản", exportValue: (d) => d.version_label, render: (d) => d.version_label },
+    { key: "type", label: "Loại", sortValue: (d) => DOCUMENT_TYPE_LABEL[d.document_type], exportValue: (d) => DOCUMENT_TYPE_LABEL[d.document_type], render: (d) => DOCUMENT_TYPE_LABEL[d.document_type] },
+    { key: "effective", label: "Ngày hiệu lực", kind: "code", sortValue: (d) => d.effective_date, exportValue: (d) => formatDate(d.effective_date), render: (d) => formatDate(d.effective_date) },
+    {
+      key: "review", label: "Ngày xem xét lại", sortValue: (d) => d.review_date, exportValue: (d) => formatDate(d.review_date),
+      render: (d) => { const status = reviewStatus(d.review_date); return <>{formatDate(d.review_date)}{status ? <span className={`status-badge ${status.tone}`}> {status.label}</span> : null}</>; },
+    },
+    {
+      // Việc tự xác nhận đã đọc / theo dõi đào tạo nằm ở /procedure-trainings và /tu-doc-hieu; ở đây chỉ còn liên kết trỏ sang.
+      key: "dissem", label: "Phổ biến",
+      render: (d) => (d.dissemination_type === "TRAINING_REQUIRED" ? (
+        <Link href="/procedure-trainings" className="dp-dissemination-link">Cần đào tạo - xem tiến độ →</Link>
+      ) : d.dissemination_type === "SELF_READ" ? (
+        <Link href="/tu-doc-hieu" className="dp-dissemination-link">Tự đọc hiểu - xem tiến độ →</Link>
+      ) : "-"),
+    },
+    {
+      // Cột đính kèm chỉ hiện icon: có file thì tô màu brand, bấm để xem; tên file xem qua title/aria-label.
+      key: "file", label: "Tệp đính kèm",
+      render: (d) => (d.file_name ? (
+        <div className="dp-file-cell">
+          <button type="button" className="doc-file-icon has-file" disabled={fileBusyIds.has(d.id)} onClick={() => void viewFile(d)} title={d.file_name} aria-label={`Xem file đính kèm: ${d.file_name}`}><Icon name="paperclip" size={16} /></button>
+        </div>
+      ) : canManage ? (
+        <label className="doc-file-icon dp-file-input" title="Đính kèm file" aria-label="Đính kèm file">
+          <Icon name="paperclip" size={16} />
+          <input type="file" disabled={fileBusyIds.has(d.id)} onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void uploadFile(d, file); }} />
+        </label>
+      ) : (
+        <span className="doc-file-icon" aria-label="Không có tệp đính kèm" title="Không có tệp đính kèm"><Icon name="paperclip" size={16} /></span>
+      )),
+    },
+    {
+      key: "actions", label: "Thao tác",
+      render: (d) => (
+        <div className="dp-row-actions">
+          {canManage && editingId !== d.id ? <button type="button" className="button tertiary small" onClick={() => startEdit(d)}>Sửa</button> : null}
+          <button type="button" className="button tertiary small" disabled={historyBusy === d.id} onClick={() => void toggleHistory(d)}>{historyBusy === d.id ? "..." : `Lịch sử ${historyOpenId === d.id ? "▾" : "▸"}`}</button>
+        </div>
+      ),
+    },
+  ];
 
   return (
     <div className="document-publications-overview mobile-module-redesign">
@@ -652,17 +728,17 @@ export function DocumentPublicationsClient({
         <div>
           <span className="dp-kpi-icon info"><Icon name="file-text" size={18} /></span>
           <small>Tổng văn bản</small>
-          <strong>{documents.length}</strong>
+          <strong>{kpi.total}</strong>
         </div>
         <div>
           <span className="dp-kpi-icon warning"><Icon name="clipboard-check" size={18} /></span>
           <small>Đang xử lý</small>
-          <strong>{inProgress.length}</strong>
+          <strong>{kpi.inProgress}</strong>
         </div>
         <div>
           <span className="dp-kpi-icon success"><Icon name="folder-check" size={18} /></span>
           <small>Đã ban hành</small>
-          <strong>{published.length}</strong>
+          <strong>{kpi.published}</strong>
         </div>
         <div>
           <span className="dp-kpi-icon danger"><Icon name="triangle-alert" size={18} /></span>
@@ -750,54 +826,6 @@ export function DocumentPublicationsClient({
         </div>
       </section>
 
-      {canManage ? (
-        <section className="panel">
-          <div className="panel-title">
-            <div>
-              <h2><span className="dp-section-icon"><Icon name="save" size={15} /></span>Nhập văn bản đã phát hành</h2>
-              <p>Dành cho QT/quy định/thông báo đã ban hành từ trước (ngoài thực tế) - lưu thẳng vào &ldquo;Đã phát hành&rdquo;, không cần đi qua các bước kiểm soát.</p>
-            </div>
-          </div>
-          <button type="button" className="button secondary mobile-form-toggle" aria-expanded={directPublishOpen} onClick={() => setDirectPublishOpen((v) => !v)}>{directPublishOpen ? "Thu gọn" : "+ Nhập văn bản đã có"}</button>
-          <div className={directPublishOpen ? "dp-form dp-form-direct mobile-collapsible-form is-open" : "dp-form dp-form-direct mobile-collapsible-form"}>
-            <input className="input" aria-label="Mã văn bản" placeholder="Mã văn bản..." value={directDocumentCode} onChange={(e) => setDirectDocumentCode(e.target.value)} />
-            <input className="input" aria-label="Tên văn bản" placeholder="Tên văn bản..." value={directTitle} maxLength={300} onChange={(e) => setDirectTitle(e.target.value)} />
-            <div className="dp-form-row">
-              <VnDateInput className="input" value={directEffectiveDate} onChange={(e) => setDirectEffectiveDate(e.target.value)} />
-              <input className="input" placeholder="Lần phát hành (vd: Lần ban hành 01)..." value={directVersionLabel} onChange={(e) => setDirectVersionLabel(e.target.value)} />
-            </div>
-            <div className="dp-form-row">
-              <select className="input" value={directDocumentType} onChange={(e) => setDirectDocumentType(e.target.value as DocumentPublicationType)}>
-                {DOCUMENT_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {DOCUMENT_TYPE_LABEL[t]}
-                  </option>
-                ))}
-              </select>
-              <select className="input" value={directDraftingDepartmentId} onChange={(e) => setDirectDraftingDepartmentId(e.target.value)} disabled={!departments.length}>
-                <option value="">{departments.length ? "- Chọn khoa/phòng soạn thảo -" : "- Chưa có khoa/phòng nào -"}</option>
-                {departments.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <select className="input" value={directDisseminationType} onChange={(e) => setDirectDisseminationType(e.target.value as DisseminationType)}>
-              {DISSEMINATION_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {DISSEMINATION_TYPE_LABEL[t]}
-                </option>
-              ))}
-            </select>
-            {directError ? <div className="alert error">{directError}</div> : null}
-            <button className="button primary" disabled={directBusy || !directTitle.trim() || !directDraftingDepartmentId || !directDocumentCode.trim() || !directEffectiveDate || !directVersionLabel.trim()} onClick={() => void submitDirectPublish()}>
-              Lưu văn bản đã phát hành
-            </button>
-          </div>
-        </section>
-      ) : null}
-
       <section className="panel">
         <div className="panel-title">
           <h2><span className="dp-section-icon"><Icon name="clipboard-check" size={15} /></span>Đang xử lý</h2>
@@ -814,9 +842,9 @@ export function DocumentPublicationsClient({
                   </strong>
                   <small>
                     {DOCUMENT_TYPE_LABEL[d.document_type]} · {departmentName(d.drafting_department_id)} · {d.version_label}
-                    {d.request_type !== "NEW" && d.target_document_id ? <> · Văn bản đích: {documentById.get(d.target_document_id)?.title || "—"}</> : null}
+                    {d.request_type !== "NEW" && d.target_document_id ? <> · Văn bản đích: {documentById.get(d.target_document_id)?.title || "-"}</> : null}
                     <br />
-                    Bước: {STAGE_LABEL[d.stage]} · Đang xử lý: {d.current_owner_label || "—"} · Hạn:{" "}
+                    Bước: {STAGE_LABEL[d.stage]} · Đang xử lý: {d.current_owner_label || "-"} · Hạn:{" "}
                     <span className={overdue ? "text-danger" : ""}>{formatDate(d.stage_due_date)}</span>
                   </small>
                   {publishingId === d.id ? (
@@ -910,31 +938,63 @@ export function DocumentPublicationsClient({
         </div>
       </section>
 
+      {canManage ? (
+        <section className="panel">
+          <div className="panel-title">
+            <div>
+              <h2><span className="dp-section-icon"><Icon name="save" size={15} /></span>Nhập văn bản đã phát hành</h2>
+              <p>Dành cho QT/quy định/thông báo đã ban hành từ trước (ngoài thực tế) - lưu thẳng vào &ldquo;Đã phát hành&rdquo;, không cần đi qua các bước kiểm soát.</p>
+            </div>
+          </div>
+          <button type="button" className="button secondary mobile-form-toggle" aria-expanded={directPublishOpen} onClick={() => setDirectPublishOpen((v) => !v)}>{directPublishOpen ? "Thu gọn" : "+ Nhập văn bản đã có"}</button>
+          <div className={directPublishOpen ? "dp-form dp-form-direct mobile-collapsible-form is-open" : "dp-form dp-form-direct mobile-collapsible-form"}>
+            <input className="input" aria-label="Mã văn bản" placeholder="Mã văn bản..." value={directDocumentCode} onChange={(e) => setDirectDocumentCode(e.target.value)} />
+            <input className="input" aria-label="Tên văn bản" placeholder="Tên văn bản..." value={directTitle} maxLength={300} onChange={(e) => setDirectTitle(e.target.value)} />
+            <div className="dp-form-row">
+              <VnDateInput className="input" value={directEffectiveDate} onChange={(e) => setDirectEffectiveDate(e.target.value)} />
+              <input className="input" placeholder="Lần phát hành (vd: Lần ban hành 01)..." value={directVersionLabel} onChange={(e) => setDirectVersionLabel(e.target.value)} />
+            </div>
+            <div className="dp-form-row">
+              <select className="input" value={directDocumentType} onChange={(e) => setDirectDocumentType(e.target.value as DocumentPublicationType)}>
+                {DOCUMENT_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {DOCUMENT_TYPE_LABEL[t]}
+                  </option>
+                ))}
+              </select>
+              <select className="input" value={directDraftingDepartmentId} onChange={(e) => setDirectDraftingDepartmentId(e.target.value)} disabled={!departments.length}>
+                <option value="">{departments.length ? "- Chọn khoa/phòng soạn thảo -" : "- Chưa có khoa/phòng nào -"}</option>
+                {departments.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <select className="input" value={directDisseminationType} onChange={(e) => setDirectDisseminationType(e.target.value as DisseminationType)}>
+              {DISSEMINATION_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {DISSEMINATION_TYPE_LABEL[t]}
+                </option>
+              ))}
+            </select>
+            {directError ? <div className="alert error">{directError}</div> : null}
+            <button className="button primary" disabled={directBusy || !directTitle.trim() || !directDraftingDepartmentId || !directDocumentCode.trim() || !directEffectiveDate || !directVersionLabel.trim()} onClick={() => void submitDirectPublish()}>
+              Lưu văn bản đã phát hành
+            </button>
+          </div>
+        </section>
+      ) : null}
+
       <section className="panel">
         <div className="panel-title">
-          <h2><span className="dp-section-icon"><Icon name="pie-chart" size={15} /></span>Thống kê toàn viện</h2>
+          <h2><span className="dp-section-icon"><Icon name="pie-chart" size={15} /></span>Thống kê theo loại văn bản</h2>
         </div>
-        <button type="button" className="button secondary mobile-form-toggle" aria-expanded={statsOpen} onClick={() => setStatsOpen((v) => !v)}>
-          {statsOpen ? "Thu gọn" : "+ Xem thống kê theo khoa/phòng và loại"}
-        </button>
-        <div className={statsOpen ? "dp-stats-grid mobile-collapsible-form is-open" : "dp-stats-grid mobile-collapsible-form"}>
+        <div className="dp-stats-grid">
           <div>
-            <h3>Theo khoa/phòng soạn thảo</h3>
-            <ul className="dp-stats-list">
-              {statsByDepartment.map((row) => (
-                <li key={row.key}>
-                  <span>{row.name}</span>
-                  <strong>{row.count}</strong>
-                </li>
-              ))}
-              {!statsByDepartment.length ? <li className="dp-stats-empty">Chưa có khoa/phòng nào.</li> : null}
-            </ul>
-          </div>
-          <div>
-            <h3>Theo loại văn bản</h3>
             <ul className="dp-stats-list">
               {statsByType.map((row) => (
-                <li key={row.key}>
+                <li key={row.key} style={{ ["--w" as string]: `${Math.round((row.count / Math.max(1, ...statsByType.map((r) => r.count))) * 100)}%` }}>
                   <span>{row.name}</span>
                   <strong>{row.count}</strong>
                 </li>
@@ -963,238 +1023,157 @@ export function DocumentPublicationsClient({
           if (!matchingDocs.length) return null;
           const isOpen = openFolders.has(group.key) || !!q || attention === "review_overdue";
           return (
-            <div className="dp-folder" key={group.key}>
+            <div className={`dp-folder ${isOpen ? "open" : ""}`} key={group.key}>
               <button type="button" className="dp-folder-head" onClick={() => toggleFolder(group.key)}>
                 <span className="dp-folder-label">
-                  <Icon name="folder-archive" size={16} className="dp-folder-icon" /> {group.name}
+                  <Icon name={departmentIconName(group.name)} size={16} className="dp-folder-icon" /> {group.name}
                 </span>
                 <span className="dp-folder-count">{matchingDocs.length} văn bản {isOpen ? "▾" : "▸"}</span>
               </button>
               {isOpen ? (
-                <div className="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Mã văn bản</th>
-                        <th>Tên văn bản</th>
-                        <th>Phiên bản</th>
-                        <th>Loại</th>
-                        <th>Ngày hiệu lực</th>
-                        <th>Ngày xem xét lại</th>
-                        <th>Phổ biến</th>
-                        <th>Tệp đính kèm</th>
-                        <th>Thao tác</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {matchingDocs.map((d) => {
-                        const status = reviewStatus(d.review_date);
-                        return (
-                          <Fragment key={d.id}>
-                            <tr>
-                              <td>{d.document_code || "—"}</td>
-                              <td>
-                                {/* Yêu cầu thực tế: văn bản đã có file thì tên đổi màu và bấm vào tên
-                                   để mở file xem luôn; chưa có file thì giữ nguyên như cũ. */}
-                                {d.file_name ? (
-                                  <button
-                                    type="button"
-                                    className="dp-title-link"
-                                    disabled={fileBusyIds.has(d.id)}
-                                    onClick={() => void viewFile(d)}
-                                    title={`Mở file đính kèm: ${d.file_name}`}
-                                    aria-label={`Mở file đính kèm của ${d.title}: ${d.file_name}`}
-                                  >
-                                    {d.title}
-                                  </button>
-                                ) : (
-                                  d.title
-                                )}
-                              </td>
-                              <td>{d.version_label}</td>
-                              <td>{DOCUMENT_TYPE_LABEL[d.document_type]}</td>
-                              <td>{formatDate(d.effective_date)}</td>
-                              <td>
-                                {formatDate(d.review_date)}
-                                {status ? <span className={`status-badge ${status.tone}`}> {status.label}</span> : null}
-                              </td>
-                              <td>
-                                {/* Báo cáo thực tế: "Phần theo dõi quy trình đào tạo chưa thấy kết nối
-                                    với kiểm soát tài liệu... nên làm menu theo dõi gồm cả 2 nội dung
-                                    [Tự đọc hiểu + Cần đào tạo] để control chứ ko đưa phần xác nhận vào
-                                    thư viện văn bản" — toàn bộ việc tự xác nhận đã đọc & theo dõi "Tự
-                                    đọc hiểu" (đếm đã xác nhận, danh sách chưa xác nhận, nút tự xác nhận)
-                                    đã dời sang trang /procedure-trainings (tab "Tự đọc hiểu"), cùng 1 nơi
-                                    với "Cần đào tạo" thay vì tách rời 2 nơi. Thư viện văn bản chỉ còn 1
-                                    liên kết trỏ sang, giống hệt cách TRAINING_REQUIRED đã làm từ trước. */}
-                                {d.dissemination_type === "TRAINING_REQUIRED" ? (
-                                  <Link href="/procedure-trainings" className="dp-dissemination-link">
-                                    Cần đào tạo - xem tiến độ →
-                                  </Link>
-                                ) : d.dissemination_type === "SELF_READ" ? (
-                                  <Link href="/tu-doc-hieu" className="dp-dissemination-link">
-                                    Tự đọc hiểu - xem tiến độ →
-                                  </Link>
-                                ) : (
-                                  "—"
-                                )}
-                              </td>
-                              <td>
-                                {/* Báo cáo thực tế: "Xem làm tương tự như đính kèm công văn" — trước đây
-                                   hiện cả tên file đầy đủ + nút "Xoá file" riêng, chiếm nhiều chỗ ngang
-                                   trong bảng. Đổi sang cùng khuôn mẫu icon-only đã dùng ở incoming-
-                                   documents-client.tsx (.doc-file-icon): có file thì icon tô màu brand,
-                                   bấm để xem; tên file vẫn xem được qua title/aria-label. */}
-                                {d.file_name ? (
-                                  <div className="dp-file-cell">
-                                    <button
-                                      type="button"
-                                      className="doc-file-icon has-file"
-                                      disabled={fileBusyIds.has(d.id)}
-                                      onClick={() => void viewFile(d)}
-                                      title={d.file_name}
-                                      aria-label={`Xem file đính kèm: ${d.file_name}`}
-                                    >
-                                      <Icon name="paperclip" size={16} />
-                                    </button>
-                                  </div>
-                                ) : canManage ? (
-                                  <label className="doc-file-icon dp-file-input" title="Đính kèm file" aria-label="Đính kèm file">
-                                    <Icon name="paperclip" size={16} />
-                                    <input
-                                      type="file"
-                                      disabled={fileBusyIds.has(d.id)}
-                                      onChange={(e) => {
-                                        const file = e.target.files?.[0];
-                                        e.target.value = "";
-                                        if (file) void uploadFile(d, file);
-                                      }}
-                                    />
-                                  </label>
-                                ) : (
-                                  <span className="doc-file-icon" aria-label="Không có tệp đính kèm" title="Không có tệp đính kèm">
-                                    <Icon name="paperclip" size={16} />
-                                  </span>
-                                )}
-                              </td>
-                              <td>
-                                <div className="dp-row-actions">
-                                  {canManage && editingId !== d.id ? (
-                                    <button type="button" className="button tertiary small" onClick={() => startEdit(d)}>
-                                      Sửa
-                                    </button>
-                                  ) : null}
-                                  <button type="button" className="button tertiary small" disabled={historyBusy === d.id} onClick={() => void toggleHistory(d)}>
-                                    {historyBusy === d.id ? "..." : `Lịch sử ${historyOpenId === d.id ? "▾" : "▸"}`}
-                                  </button>
+                <div className="dp-doc-list">
+                  {matchingDocs.slice(0, folderLimit[group.key] ?? 30).map((d) => {
+                    const extras = () => {
+                    if (historyOpenId !== d.id && editingId !== d.id) return null;
+                    return (
+                      <>
+                        {historyOpenId === d.id ? (
+                          <div className="dp-version-history">
+                            {historyError ? <div className="alert error">{historyError}</div> : null}
+                            {(versionHistory[d.id] || []).length ? (
+                              <table className="dp-version-history-table">
+                                <thead>
+                                  <tr>
+                                    <th>Phiên bản</th>
+                                    <th>Mã văn bản</th>
+                                    <th>Ngày hiệu lực</th>
+                                    <th>Người phát hành</th>
+                                    <th>Thời điểm</th>
+                                    <th>Tệp</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {(versionHistory[d.id] || []).map((v) => (
+                                    <tr key={v.id}>
+                                      <td>{v.version_label}</td>
+                                      <td>{v.document_code || "-"}</td>
+                                      <td>{formatDate(v.effective_date)}</td>
+                                      <td>{staffNameById.get(v.created_by) || "-"}</td>
+                                      <td>{new Date(v.created_at).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</td>
+                                      <td>
+                                        {v.has_file ? (
+                                          <button
+                                            type="button"
+                                            className="doc-file-icon has-file"
+                                            disabled={fileBusyIds.has(v.id)}
+                                            onClick={() => void viewVersionFile(d, v)}
+                                            title={`Mở file của phiên bản ${v.version_label}: ${v.file_name || ""}`}
+                                            aria-label={`Mở file của phiên bản ${v.version_label}`}
+                                          >
+                                            <Icon name="paperclip" size={16} />
+                                          </button>
+                                        ) : (
+                                          "-"
+                                        )}
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            ) : !historyError ? (
+                              <div className="empty-state compact">Chưa có lịch sử phiên bản.</div>
+                            ) : null}
+                          </div>
+                        ) : null}
+                        {editingId === d.id ? (
+                          <div className="dp-edit-form">
+                            <input className="input" aria-label="Tên văn bản" placeholder="Tên văn bản..." value={editTitle} maxLength={300} onChange={(e) => setEditTitle(e.target.value)} />
+                            <div className="dp-form-row">
+                              <select className="input" value={editDocumentType} onChange={(e) => setEditDocumentType(e.target.value as DocumentPublicationType)}>
+                                {DOCUMENT_TYPES.map((t) => (
+                                  <option key={t} value={t}>
+                                    {DOCUMENT_TYPE_LABEL[t]}
+                                  </option>
+                                ))}
+                              </select>
+                              <select className="input" value={editDraftingDepartmentId} onChange={(e) => setEditDraftingDepartmentId(e.target.value)} disabled={!departments.length}>
+                                {departments.map((dep) => (
+                                  <option key={dep.id} value={dep.id}>
+                                    {dep.name}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                            <input className="input" placeholder="Người đề nghị (tùy chọn)" value={editRequestedByName} onChange={(e) => setEditRequestedByName(e.target.value)} />
+                            <textarea className="input" rows={2} placeholder="Lý do (tùy chọn)..." value={editReason} onChange={(e) => setEditReason(e.target.value)} />
+                            {d.file_name ? (
+                              <div className="dp-edit-file">
+                                <span className="dp-edit-file-name">File đính kèm: {d.file_name}</span>
+                                <button type="button" className="button danger small" disabled={fileBusyIds.has(d.id)} onClick={() => void removeFile(d)}>
+                                  Xoá file
+                                </button>
+                              </div>
+                            ) : null}
+                            {editError ? <div className="alert error">{editError}</div> : null}
+                            <div className="dp-publish-actions">
+                              <button
+                                className="button primary small"
+                                disabled={editBusy || !editTitle.trim() || !editDraftingDepartmentId}
+                                onClick={() => void saveEdit(d)}
+                              >
+                                Lưu
+                              </button>
+                              <button className="button tertiary small" onClick={cancelEdit}>
+                                Hủy
+                              </button>
+                            </div>
+                          </div>
+                        ) : null}
+                      </>
+                    );
+                    };
+                    const detailOpen = openDocIds.has(d.id) || historyOpenId === d.id || editingId === d.id;
+                    const rs = reviewStatus(d.review_date);
+                    const col = (key: string) => libraryColumns.find((c) => c.key === key)!;
+                    return (
+                      <div className={`dp-doc ${detailOpen ? "open" : ""}`} key={d.id}>
+                        <div className="dp-doc-head">
+                          <div className="dp-doc-main">
+                            <div className="dp-doc-title">{col("title").render(d)}</div>
+                            <div className="dp-doc-meta">
+                              {d.document_code ? <code className="code-pill">{d.document_code}</code> : null}
+                              <span className="chip">{DOCUMENT_TYPE_LABEL[d.document_type]}</span>
+                              <span className="chip">{d.version_label}</span>
+                              <span className="chip">Hiệu lực {formatDate(d.effective_date)}</span>
+                              {rs ? <span className={`status-badge ${rs.tone}`}>{rs.label}</span> : null}
+                            </div>
+                          </div>
+                          <button type="button" className="dp-doc-toggle" aria-expanded={detailOpen} onClick={() => toggleDoc(d.id)}>
+                            {detailOpen ? "Thu gọn" : "Chi tiết"} <span aria-hidden="true">{detailOpen ? "▴" : "▾"}</span>
+                          </button>
+                        </div>
+                        {detailOpen ? (
+                          <div className="dp-doc-detail">
+                            <div className="dp-doc-fields">
+                              {["review", "dissem", "file", "actions"].map((k) => (
+                                <div className="dp-doc-field" key={k}>
+                                  <span className="dp-doc-label">{col(k).label}</span>
+                                  <div>{col(k).render(d)}</div>
                                 </div>
-                              </td>
-                            </tr>
-                            {historyOpenId === d.id ? (
-                              <tr key={`${d.id}-history`}>
-                                <td colSpan={9}>
-                                  <div className="dp-version-history">
-                                    {historyError ? <div className="alert error">{historyError}</div> : null}
-                                    {(versionHistory[d.id] || []).length ? (
-                                      <table className="dp-version-history-table">
-                                        <thead>
-                                          <tr>
-                                            <th>Phiên bản</th>
-                                            <th>Mã văn bản</th>
-                                            <th>Ngày hiệu lực</th>
-                                            <th>Người phát hành</th>
-                                            <th>Thời điểm</th>
-                                            <th>Tệp</th>
-                                          </tr>
-                                        </thead>
-                                        <tbody>
-                                          {(versionHistory[d.id] || []).map((v) => (
-                                            <tr key={v.id}>
-                                              <td>{v.version_label}</td>
-                                              <td>{v.document_code || "—"}</td>
-                                              <td>{formatDate(v.effective_date)}</td>
-                                              <td>{staffNameById.get(v.created_by) || "—"}</td>
-                                              <td>{new Date(v.created_at).toLocaleString("vi-VN")}</td>
-                                              <td>
-                                                {v.has_file ? (
-                                                  <button
-                                                    type="button"
-                                                    className="doc-file-icon has-file"
-                                                    disabled={fileBusyIds.has(v.id)}
-                                                    onClick={() => void viewVersionFile(d, v)}
-                                                    title={`Mở file của phiên bản ${v.version_label}: ${v.file_name || ""}`}
-                                                    aria-label={`Mở file của phiên bản ${v.version_label}`}
-                                                  >
-                                                    <Icon name="paperclip" size={16} />
-                                                  </button>
-                                                ) : (
-                                                  "—"
-                                                )}
-                                              </td>
-                                            </tr>
-                                          ))}
-                                        </tbody>
-                                      </table>
-                                    ) : !historyError ? (
-                                      <div className="empty-state compact">Chưa có lịch sử phiên bản.</div>
-                                    ) : null}
-                                  </div>
-                                </td>
-                              </tr>
-                            ) : null}
-                            {editingId === d.id ? (
-                              <tr key={`${d.id}-edit`}>
-                                <td colSpan={9}>
-                                  <div className="dp-edit-form">
-                                    <input className="input" aria-label="Tên văn bản" placeholder="Tên văn bản..." value={editTitle} maxLength={300} onChange={(e) => setEditTitle(e.target.value)} />
-                                    <div className="dp-form-row">
-                                      <select className="input" value={editDocumentType} onChange={(e) => setEditDocumentType(e.target.value as DocumentPublicationType)}>
-                                        {DOCUMENT_TYPES.map((t) => (
-                                          <option key={t} value={t}>
-                                            {DOCUMENT_TYPE_LABEL[t]}
-                                          </option>
-                                        ))}
-                                      </select>
-                                      <select className="input" value={editDraftingDepartmentId} onChange={(e) => setEditDraftingDepartmentId(e.target.value)} disabled={!departments.length}>
-                                        {departments.map((dep) => (
-                                          <option key={dep.id} value={dep.id}>
-                                            {dep.name}
-                                          </option>
-                                        ))}
-                                      </select>
-                                    </div>
-                                    <input className="input" placeholder="Người đề nghị (tùy chọn)" value={editRequestedByName} onChange={(e) => setEditRequestedByName(e.target.value)} />
-                                    <textarea className="input" rows={2} placeholder="Lý do (tùy chọn)..." value={editReason} onChange={(e) => setEditReason(e.target.value)} />
-                                    {d.file_name ? (
-                                      <div className="dp-edit-file">
-                                        <span className="dp-edit-file-name">File đính kèm: {d.file_name}</span>
-                                        <button type="button" className="button danger small" disabled={fileBusyIds.has(d.id)} onClick={() => void removeFile(d)}>
-                                          Xoá file
-                                        </button>
-                                      </div>
-                                    ) : null}
-                                    {editError ? <div className="alert error">{editError}</div> : null}
-                                    <div className="dp-publish-actions">
-                                      <button
-                                        className="button primary small"
-                                        disabled={editBusy || !editTitle.trim() || !editDraftingDepartmentId}
-                                        onClick={() => void saveEdit(d)}
-                                      >
-                                        Lưu
-                                      </button>
-                                      <button className="button tertiary small" onClick={cancelEdit}>
-                                        Hủy
-                                      </button>
-                                    </div>
-                                  </div>
-                                </td>
-                              </tr>
-                            ) : null}
-                          </Fragment>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+                              ))}
+                            </div>
+                            {extras()}
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                  {matchingDocs.length > (folderLimit[group.key] ?? 30) ? (
+                    <div className="dp-doc-more">
+                      <span className="muted">Hiển thị {folderLimit[group.key] ?? 30}/{matchingDocs.length} văn bản</span>
+                      <button type="button" className="umc-toggle" onClick={() => setFolderLimit((m) => ({ ...m, [group.key]: (m[group.key] ?? 30) + 30 }))}>Xem thêm</button>
+                    </div>
+                  ) : null}
                 </div>
               ) : null}
             </div>
@@ -1203,9 +1182,9 @@ export function DocumentPublicationsClient({
         {!published.length ? <div className="empty-state compact">Chưa có văn bản nào được phát hành.</div> : null}
       </section>
 
-      {/* "Phải có 1 chổ là Tài liệu hết hiệu lực để lưu" — văn bản đã được
+      {/* "Phải có 1 chổ là Tài liệu hết hiệu lực để lưu" - văn bản đã được
           duyệt thu hồi (stage RETRACTED) không còn trong Thư viện văn bản,
-          nhưng vẫn giữ nguyên dữ liệu (không xoá) — tra lại ở đây. */}
+          nhưng vẫn giữ nguyên dữ liệu (không xoá) - tra lại ở đây. */}
       <section className="panel">
         <div className="panel-title">
           <div>
@@ -1214,37 +1193,62 @@ export function DocumentPublicationsClient({
           </div>
         </div>
         {retracted.length ? (
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Mã văn bản</th>
-                  <th>Tên văn bản</th>
-                  <th>Phiên bản cuối</th>
-                  <th>Loại</th>
-                  <th>Khoa/phòng soạn thảo</th>
-                  <th>Ngày thu hồi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {retracted.map((d) => (
-                  <tr key={d.id}>
-                    <td>{d.document_code || "—"}</td>
-                    <td>{d.title}</td>
-                    <td>{d.version_label}</td>
-                    <td>{DOCUMENT_TYPE_LABEL[d.document_type]}</td>
-                    <td>{departmentName(d.drafting_department_id)}</td>
-                    <td>{d.retracted_at ? formatDate(d.retracted_at) : "—"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable<DocumentPublication>
+            columns={[
+              { key: "code", label: "Mã văn bản", kind: "code", sortValue: (d) => d.document_code, exportValue: (d) => d.document_code || "", render: (d) => d.document_code || "-" },
+              { key: "title", label: "Tên văn bản", kind: "title", sortValue: (d) => d.title, exportValue: (d) => d.title, render: (d) => d.title },
+              { key: "version", label: "Phiên bản cuối", exportValue: (d) => d.version_label, render: (d) => d.version_label },
+              { key: "type", label: "Loại", sortValue: (d) => DOCUMENT_TYPE_LABEL[d.document_type], exportValue: (d) => DOCUMENT_TYPE_LABEL[d.document_type], render: (d) => DOCUMENT_TYPE_LABEL[d.document_type] },
+              { key: "dept", label: "Khoa/phòng soạn thảo", sortValue: (d) => departmentName(d.drafting_department_id), exportValue: (d) => departmentName(d.drafting_department_id), render: (d) => departmentName(d.drafting_department_id) },
+              { key: "retracted", label: "Ngày thu hồi", kind: "code", sortValue: (d) => d.retracted_at, exportValue: (d) => (d.retracted_at ? formatDate(d.retracted_at) : ""), render: (d) => (d.retracted_at ? formatDate(d.retracted_at) : "-") },
+            ]}
+            rows={retracted}
+            rowKey={(d) => d.id}
+            pageSize={50}
+            exportName="tai-lieu-het-hieu-luc"
+          />
         ) : (
           <div className="empty-state compact">Chưa có văn bản nào bị thu hồi.</div>
         )}
       </section>
 
+      {/* Các ô trong cột của DataTable (libraryColumns) nằm ngoài cây JSX của return nên CSS styled-jsx bên dưới KHÔNG áp dụng
+          cho chúng (xem CLAUDE.md, gotcha styled-jsx): các luật dưới đây là bản <style> thường, tiền tố .document-publications-overview. */}
+      <style>{`
+        .document-publications-overview .dp-dissemination-link{font-size:13px;font-weight:600}
+        .document-publications-overview .dp-row-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+        .document-publications-overview .dp-file-cell{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+        .document-publications-overview .dp-file-input{position:relative;overflow:hidden;display:inline-flex;align-items:center}
+        .document-publications-overview .dp-file-input input[type="file"]{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer}
+        .document-publications-overview .doc-file-icon{display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;padding:0;color:var(--muted)}
+        .document-publications-overview .doc-file-icon.has-file{color:var(--brand);cursor:pointer}
+        .document-publications-overview .dp-title-link{border:0;background:transparent;padding:0;margin:0;font:inherit;text-align:left;color:var(--brand);font-weight:700;cursor:pointer}
+        .document-publications-overview .dp-title-link:hover{text-decoration:underline}
+        .document-publications-overview .dp-folder.open{margin:8px 0!important;border:1px solid #bcd0ee!important;border-radius:14px;background:#f4f8fd;overflow:hidden}
+        .document-publications-overview .dp-folder.open>.dp-folder-head{background:var(--brand,#1D4ED8)!important;color:#fff!important;padding:12px 14px!important;border-radius:0}
+        .document-publications-overview .dp-folder.open>.dp-folder-head .dp-folder-label,.document-publications-overview .dp-folder.open>.dp-folder-head .dp-folder-count,.document-publications-overview .dp-folder.open>.dp-folder-head svg{color:#fff!important;font-weight:700}
+        .document-publications-overview .dp-folder.open .dp-doc-list{padding:10px 10px 12px 14px;border-left:4px solid #bcd0ee;margin-left:10px}
+        .document-publications-overview .dp-doc-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:8px 0}
+        .document-publications-overview .dp-doc{min-width:0;border:1px solid #e3eaf3;border-radius:12px;background:#fff;padding:12px 14px;transition:background .15s,border-color .15s}
+        .document-publications-overview .dp-doc:hover{border-color:#c5d5ea}
+        .document-publications-overview .dp-doc.open{background:#f7faff;border-color:#bcd0ee;box-shadow:inset 3px 0 0 var(--brand,#1D4ED8)}
+        .document-publications-overview .dp-doc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+        .document-publications-overview .dp-doc-main{min-width:0;flex:1}
+        .document-publications-overview .dp-doc-title{font-size:14.5px;font-weight:600;line-height:1.4;color:#1e293b;overflow-wrap:anywhere}
+        .document-publications-overview .dp-doc-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px}
+        .document-publications-overview .dp-doc-meta .chip{display:inline-flex;align-items:center;min-height:22px;padding:0 9px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:12px;font-weight:500;line-height:1;white-space:nowrap}
+        .document-publications-overview .dp-doc-meta .code-pill{font-size:12px}
+        .document-publications-overview .dp-doc-meta .status-badge{min-height:22px;padding:0 9px;font-size:12px;font-weight:600;margin:0}
+        .document-publications-overview .dp-doc-meta .chip{font-weight:500}
+        @media (max-width:480px){.document-publications-overview .dp-doc-title{font-size:14px}.document-publications-overview .dp-doc{padding:11px 12px}.document-publications-overview .dp-doc-head{gap:8px}}
+        .document-publications-overview .dp-doc-toggle{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:28px;width:auto;padding:0 12px;border:1px solid #cfe0f7;border-radius:999px;background:#fff;color:var(--brand,#1D4ED8);font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap}
+        .document-publications-overview .dp-doc-toggle:hover{background:var(--brand-soft,#e8f1fb)}
+        .document-publications-overview .dp-doc-detail{min-width:0;margin-top:12px;padding-top:12px;border-top:1px dashed #c9d6e8;display:grid;gap:12px}
+        .document-publications-overview .dp-doc-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 20px}
+        .document-publications-overview .dp-doc-field{min-width:0;font-size:13.5px;line-height:1.45}
+        .document-publications-overview .dp-doc-label{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#7b8aa0;margin-bottom:3px}
+        .document-publications-overview .dp-doc-more{display:flex;justify-content:center;align-items:center;gap:12px;padding:10px 0}
+      `}</style>
       <style jsx>{`
         .document-publications-overview {
           display: grid;
@@ -1513,8 +1517,8 @@ export function DocumentPublicationsClient({
           cursor: pointer;
         }
         /* Cùng khuôn mẫu .doc-file-icon đã dùng ở incoming-documents-client.tsx
-           ("Đính kèm chỉ cần hiện icon — có tệp thì hiện nổi xanh, ko có thì
-           chìm thôi, thu gọn cột") — áp dụng lại ở đây theo yêu cầu "làm tương
+           ("Đính kèm chỉ cần hiện icon - có tệp thì hiện nổi xanh, ko có thì
+           chìm thôi, thu gọn cột") - áp dụng lại ở đây theo yêu cầu "làm tương
            tự như đính kèm công văn". */
         .doc-file-icon {
           display: inline-flex;

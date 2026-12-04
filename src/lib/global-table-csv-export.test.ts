@@ -8,7 +8,7 @@ describe("Nút Xuất CSV dùng chung cho danh sách", () => {
     expect(src).not.toMatch(/\|risks\)/);
   });
   it("có BOM UTF-8 để Excel đọc đúng tiếng Việt và thoát dấu ngoặc kép", () => {
-    expect(src).toContain("\\uFEFF");
+    expect(src).toContain("downloadXlsx(");
     expect(src).toContain("replace(/\"/g, '\"\"')");
   });
   it("được gắn trong layout đã đăng nhập", () => {

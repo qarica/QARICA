@@ -10,9 +10,9 @@ type LoadState =
   | { kind: "closed"; trainingName: string; roundLabel: string }
   | { kind: "open"; trainingName: string; roundLabel: string; scoreMax: number | null; questions: Question[]; departments: Department[] };
 
-// Khớp đúng lựa chọn "Chức danh chuyên môn" trong khảo sát giấy gốc —
+// Khớp đúng lựa chọn "Chức danh chuyên môn" trong khảo sát giấy gốc -
 // "Khác" cho gõ tay (phát hiện từ dữ liệu thật: có người chọn Khác và ghi
-// "BS Trưởng Khoa"). Báo cáo thực tế: "Bổ sung chức danh Dược sĩ" — thiếu
+// "BS Trưởng Khoa"). Báo cáo thực tế: "Bổ sung chức danh Dược sĩ" - thiếu
 // hẳn lựa chọn Dược sĩ dù dữ liệu nhập tay/import cũ đã có người mang chức
 // danh này (thấy ở biểu đồ "So sánh trước/sau theo chức danh").
 const JOB_TITLE_OPTIONS = ["Bác sĩ", "Dược sĩ", "Điều dưỡng/Hộ sinh/Kỹ thuật viên", "Nhân viên văn phòng", "Khác"] as const;
@@ -33,7 +33,7 @@ export default function PublicTrainingTestPage({ params }: { params: Promise<{ r
   const [submitError, setSubmitError] = useState("");
   const [result, setResult] = useState<SubmitResult | null>(null);
 
-  // "Xem lại bài đã làm" — nhân viên không có tài khoản nên không đăng nhập
+  // "Xem lại bài đã làm" - nhân viên không có tài khoản nên không đăng nhập
   // lại tra cứu được, chỉ tự nhận diện lại bằng mã NV (như lúc nộp bài) khi
   // họ thắc mắc về điểm/đáp án đã chọn. Hoạt động được cả khi đợt đã ĐÓNG
   // (khác điều kiện nộp bài mới) vì thường tra lại sau khi buổi đã kết thúc.
@@ -111,7 +111,7 @@ export default function PublicTrainingTestPage({ params }: { params: Promise<{ r
       return;
     }
     // Kết quả chi tiết phải theo ĐÚNG thứ tự người làm bài vừa thấy (khi đợt bật trộn câu
-    // hỏi, thứ tự trên màn hình khác thứ tự gốc theo question_no — để nguyên sẽ thấy số
+    // hỏi, thứ tự trên màn hình khác thứ tự gốc theo question_no - để nguyên sẽ thấy số
     // "Câu n" ở kết quả lệch với lúc làm bài).
     const seenOrder = new Map(state.questions.map((q, i) => [q.question_no, i]));
     const submitted = body as SubmitResult;
@@ -164,7 +164,7 @@ export default function PublicTrainingTestPage({ params }: { params: Promise<{ r
             <label>
               <span>Đơn vị công tác *</span>
               <select value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} required>
-                <option value="">— Chọn khoa/phòng —</option>
+                <option value="">- Chọn khoa/phòng -</option>
                 {state.departments.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.name}
@@ -255,13 +255,13 @@ export default function PublicTrainingTestPage({ params }: { params: Promise<{ r
                       {r.choices.map((choice) => (
                         <li key={choice} className={choice === r.answer_text ? (r.is_correct ? "chosen is-correct" : "chosen is-wrong") : ""}>
                           {choice}
-                          {choice === r.answer_text ? (r.is_correct ? " — bạn đã chọn (Đúng)" : " — bạn đã chọn (Sai)") : ""}
+                          {choice === r.answer_text ? (r.is_correct ? " - bạn đã chọn (Đúng)" : " - bạn đã chọn (Sai)") : ""}
                         </li>
                       ))}
                     </ul>
                   ) : (
                     <span>
-                      Bạn chọn: {r.answer_text || "(không trả lời)"} — {r.is_correct ? "Đúng" : "Sai"}
+                      Bạn chọn: {r.answer_text || "(không trả lời)"} - {r.is_correct ? "Đúng" : "Sai"}
                     </span>
                   )}
                 </li>
@@ -297,7 +297,7 @@ export default function PublicTrainingTestPage({ params }: { params: Promise<{ r
             ) : (
               <>
                 <p className="muted">
-                  {lookupResult.employeeName} · {lookupResult.roundLabel} · nộp lúc {new Date(lookupResult.submittedAt).toLocaleString("vi-VN")}
+                  {lookupResult.employeeName} · {lookupResult.roundLabel} · nộp lúc {new Date(lookupResult.submittedAt).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}
                 </p>
                 <div className="pbt-score">
                   {lookupResult.score}
@@ -317,13 +317,13 @@ export default function PublicTrainingTestPage({ params }: { params: Promise<{ r
                           {r.choices.map((choice) => (
                             <li key={choice} className={choice === r.answer_text ? (r.is_correct ? "chosen is-correct" : "chosen is-wrong") : ""}>
                               {choice}
-                              {choice === r.answer_text ? (r.is_correct ? " — đã chọn (Đúng)" : " — đã chọn (Sai)") : ""}
+                              {choice === r.answer_text ? (r.is_correct ? " - đã chọn (Đúng)" : " - đã chọn (Sai)") : ""}
                             </li>
                           ))}
                         </ul>
                       ) : (
                         <span>
-                          Đã chọn: {r.answer_text || "(không trả lời)"} — {r.is_correct ? "Đúng" : "Sai"}
+                          Đã chọn: {r.answer_text || "(không trả lời)"} - {r.is_correct ? "Đúng" : "Sai"}
                         </span>
                       )}
                     </li>
@@ -396,7 +396,7 @@ export default function PublicTrainingTestPage({ params }: { params: Promise<{ r
           line-height: 1.4;
         }
         /* Báo cáo thực tế: "Tăng size chữ và cho các ô chọn thẳng 1 hàng
-           không nên chia 2 cột" — .radio-row dùng chung toàn app (globals.css,
+           không nên chia 2 cột" - .radio-row dùng chung toàn app (globals.css,
            flex-wrap 2 cột khi đủ chỗ), ở đây scope riêng (không đụng tới nơi
            khác đang dùng .radio-row) vì trang làm bài chủ yếu dùng trên điện
            thoại, xếp dọc 1 cột dễ đọc/bấm hơn 2 cột bị bóp hẹp. */

@@ -1,16 +1,16 @@
 // Mức 1 của đề xuất "đưa ý tưởng Javis OS vào QARICA" (báo qua Zalo OA thay/
-// kèm chuông in-app) — tái dùng logic tính "ai cần báo gì" đã có trong
+// kèm chuông in-app) - tái dùng logic tính "ai cần báo gì" đã có trong
 // notification-sync.ts, chỉ thêm 1 kênh gửi. Không đổi gì ở logic tính toán
 // thông báo hiện có.
 //
 // Cần ZALO_OA_ACCESS_TOKEN (Access token của Zalo Official Account, lấy ở
-// Zalo for Developers — OA của chính bệnh viện/đơn vị vận hành QARICA, không
+// Zalo for Developers - OA của chính bệnh viện/đơn vị vận hành QARICA, không
 // phải của người dùng). Thiếu env var → no-op có log, không throw, không
 // chặn luồng tạo thông báo in-app vẫn đang hoạt động.
 //
 // Giới hạn thật của Zalo OA (không phải lỗi QARICA): API "tin tư vấn"
 // (message/cs) chỉ gửi được cho user đã từng tương tác với OA trong 7 ngày
-// gần nhất. Quá 7 ngày, Zalo trả lỗi — hàm này coi đó là thất bại bình
+// gần nhất. Quá 7 ngày, Zalo trả lỗi - hàm này coi đó là thất bại bình
 // thường (ok:false), không retry, không throw.
 const ZALO_SEND_URL = "https://openapi.zalo.me/v3.0/oa/message/cs";
 

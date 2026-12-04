@@ -8,7 +8,7 @@ import type { PassStatusResult, PassStatusRound } from "./procedure-training-pas
 // đào tạo nhưng chỉ khác ngày hoàn thành."
 describe("procedure-training-topic-rollup", () => {
   describe("topicKeyFor", () => {
-    it("gộp theo document_publication_id khi có — kể cả tên khác nhau", () => {
+    it("gộp theo document_publication_id khi có - kể cả tên khác nhau", () => {
       const a = topicKeyFor({ document_publication_id: "doc-1", procedure_name: "ATPT đợt 1" });
       const b = topicKeyFor({ document_publication_id: "doc-1", procedure_name: "ATPT đợt 2 (tên gõ khác)" });
       expect(a).toBe(b);
@@ -93,10 +93,10 @@ describe("procedure-training-topic-rollup", () => {
       expect(rollup[0].passedTraining).toBeNull();
     });
 
-    // Báo cáo thực tế: "Nút theo chủ đề ko lấy đủ số lượng" — người không có
+    // Báo cáo thực tế: "Nút theo chủ đề ko lấy đủ số lượng" - người không có
     // mã NV trước đây bị loại HẲN khỏi bảng gộp; giờ vẫn phải xuất hiện,
     // gộp theo tên đã chuẩn hoá (không có mã để hiển thị thì cột Mã NV là
-    // null, UI hiện "—").
+    // null, UI hiện "-").
     it("người không có mã NV vẫn xuất hiện trong bảng gộp (gộp theo tên đã chuẩn hoá), employeeCode là null", () => {
       const attendees: TopicAttendee[] = [{ id: "c1", training_id: "t1", employee_code: null, employee_name: "Không Mã", department: null, job_title: null, attended: true }];
       const rollup = buildTopicCompletion(trainings, attendees, roundsByTraining, new Map());

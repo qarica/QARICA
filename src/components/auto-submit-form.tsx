@@ -2,7 +2,7 @@
 
 import { useRef, type ReactNode } from "react";
 
-// Bộ lọc kiểu Kho hóa chất: chọn là lọc, gõ là lọc (chờ người dùng ngừng gõ một chút) — không cần nút "Áp dụng lọc".
+// Bộ lọc kiểu Kho hóa chất: chọn là lọc, gõ là lọc (chờ người dùng ngừng gõ một chút) - không cần nút "Áp dụng lọc".
 // Vẫn là form GET thường nên Enter, bookmark và chia sẻ link lọc vẫn chạy như cũ.
 export function AutoSubmitForm({ className, children }: { className?: string; children: ReactNode }) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);

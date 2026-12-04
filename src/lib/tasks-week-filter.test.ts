@@ -4,13 +4,13 @@ import { describe, expect, it } from "vitest";
 
 // Báo cáo thực tế: "Việc của tôi" chưa có lọc theo tuần để báo cáo công việc
 // trong tuần. Thêm ?week=YYYY-MM-DD (mặc định KHÔNG lọc, giữ đúng hành vi cũ)
-// — quy về đúng Thứ 2 của tuần chứa ngày đó, lọc theo completedAt ở tab Đã
+// - quy về đúng Thứ 2 của tuần chứa ngày đó, lọc theo completedAt ở tab Đã
 // hoàn thành (báo cáo "đã làm gì trong tuần") và theo dueDate ở các tab khác.
 const source = readFileSync("src/app/(app)/tasks/page.tsx", "utf8");
 
 // Cùng kỹ thuật đã dùng ở emr-bieu-mau-tree-group-change-publish-status.test.ts:
 // trích đúng thân hàm thuần từ source thật rồi biên dịch/chạy thật, không chỉ
-// so khớp chuỗi — vì mondayOfWeek/addDays là hàm nội bộ của page.tsx (không
+// so khớp chuỗi - vì mondayOfWeek/addDays là hàm nội bộ của page.tsx (không
 // export), không thể import trực tiếp theo quy ước test của repo này (không
 // resolve alias "@/", và page.tsx kéo theo các import server-only).
 function loadDateHelpers(): { mondayOfWeek: (d: string) => string; addDays: (d: string, n: number) => string } {
@@ -25,7 +25,7 @@ function loadDateHelpers(): { mondayOfWeek: (d: string) => string; addDays: (d: 
   return factory({});
 }
 
-describe("Việc của tôi (/tasks) — lọc theo tuần để báo cáo công việc trong tuần", () => {
+describe("Việc của tôi (/tasks) - lọc theo tuần để báo cáo công việc trong tuần", () => {
   it("mondayOfWeek quy mọi ngày trong tuần về đúng Thứ 2 (quy ước VN, không lệch sang tuần sau với Chủ nhật)", () => {
     const { mondayOfWeek } = loadDateHelpers();
     // 2026-10-15 là Thứ Năm (theo system reminder "Today's date is 2026-10-15").
@@ -43,7 +43,7 @@ describe("Việc của tôi (/tasks) — lọc theo tuần để báo cáo công
     expect(addDays("2026-01-01", -1)).toBe("2025-12-31");
   });
 
-  it("?week= mặc định KHÔNG lọc gì cả (weekStart/weekEnd null khi không truyền) — không đổi hành vi cũ", () => {
+  it("?week= mặc định KHÔNG lọc gì cả (weekStart/weekEnd null khi không truyền) - không đổi hành vi cũ", () => {
     expect(source).toContain("const rawWeekValue=String(rawWeek||\"\").trim();");
     expect(source).toContain('const weekStart=/^\\d{4}-\\d{2}-\\d{2}$/.test(rawWeekValue)&&!Number.isNaN(Date.parse(rawWeekValue))?mondayOfWeek(rawWeekValue):null;');
     expect(source).toContain("const weekScoped=pStart&&pEnd?searched.filter(");
@@ -81,7 +81,7 @@ describe("Việc của tôi (/tasks) — lọc theo tuần để báo cáo công
   // định 2 con số tổng này).
   it("tính weekDoneRows/weekPendingRows từ TOÀN BỘ allWorkRows, không phụ thuộc tab đang mở", () => {
     expect(source).toContain("const weekDoneRows=pStart&&pEnd?allWorkRows.filter(r=>r.isDone&&r.completedAt&&r.completedAt>=pStart&&r.completedAt<=pEnd):[];");
-    // Không chặn cận dưới weekStart cho việc CHƯA xong — xem test "việc CHƯA
+    // Không chặn cận dưới weekStart cho việc CHƯA xong - xem test "việc CHƯA
     // xong..." bên dưới (việc quá hạn từ trước vẫn phải tính vào tuần đang xem).
     expect(source).toContain("const weekPendingRows=pStart&&pEnd?allWorkRows.filter(r=>!r.isDone&&r.dueDate&&r.dueDate<=pEnd):[];");
   });
@@ -93,7 +93,7 @@ describe("Việc của tôi (/tasks) — lọc theo tuần để báo cáo công
   });
 
   // Báo cáo thực tế từ ảnh chụp: việc đã hoàn thành vẫn chỉ hiện hạn xử lý cũ
-  // (vd "08/10/2026") thay vì ngày hoàn thành thật — không biết việc đó xong
+  // (vd "08/10/2026") thay vì ngày hoàn thành thật - không biết việc đó xong
   // lúc nào, trong khi đây chính là màn hình dùng để báo cáo việc đã xong
   // trong tuần. Cả bảng (desktop) lẫn thẻ (mobile) đều phải đổi sang hiện
   // "Hoàn thành: DD/MM/YYYY" cho việc đã xong.
@@ -103,16 +103,16 @@ describe("Việc của tôi (/tasks) — lọc theo tuần để báo cáo công
 
   it("cả bảng desktop lẫn thẻ mobile đều dùng dueOrCompletedLabel thay vì chỉ hiện dueDate thô", () => {
     expect(source).toContain('<td className={r.isOverdue?"text-danger":r.isDone?"text-success":""}>{dueOrCompletedLabel(r)}</td>');
-    expect(source).toContain('<small>{!r.isDone?<>{pBadge(r)}{" "}</>:null}{r.typeLabel} · Giao: {r.createdAt?formatDate(r.createdAt):"—"} · {dueOrCompletedLabel(r)}</small>');
+    expect(source).toContain('Giao: {r.createdAt?formatDate(r.createdAt):"-"} · {r.isDone?"":"Hạn: "}{dueOrCompletedLabel(r)}');
     expect(source).not.toContain('{r.dueDate?formatDate(r.dueDate):"Không có hạn"}');
-    expect(source).not.toContain('{r.dueDate?formatDate(r.dueDate):"—"}');
+    expect(source).not.toContain('{r.dueDate?formatDate(r.dueDate):"-"}');
   });
 
   // Báo cáo tiếp theo: "Khi bấm lọc theo tuần thì chỉ lọc các việc đang open,
-  // thiếu các việc đã quá hạn nhưng chưa hoàn thành" — việc chưa xong trước
+  // thiếu các việc đã quá hạn nhưng chưa hoàn thành" - việc chưa xong trước
   // đây bị chặn bởi cận dưới weekStart, nên việc quá hạn từ tuần trước biến
   // mất khỏi báo cáo tuần này. Bỏ cận dưới: chỉ cần dueDate<=weekEnd.
-  it("việc CHƯA xong trong báo cáo tuần không bị chặn cận dưới — việc quá hạn từ trước vẫn tính vào tuần đang xem", () => {
+  it("việc CHƯA xong trong báo cáo tuần không bị chặn cận dưới - việc quá hạn từ trước vẫn tính vào tuần đang xem", () => {
     expect(source).toContain("const weekPendingRows=pStart&&pEnd?allWorkRows.filter(r=>!r.isDone&&r.dueDate&&r.dueDate<=pEnd):[];");
     expect(source).not.toContain("r.dueDate>=weekStart&&r.dueDate<=weekEnd):[];");
     expect(source).toContain('const weekScoped=pStart&&pEnd?searched.filter(r=>r.isDone?(!!r.completedAt&&r.completedAt>=pStart&&r.completedAt<=pEnd):(!!r.dueDate&&r.dueDate<=pEnd)):searched;');
@@ -122,8 +122,8 @@ describe("Việc của tôi (/tasks) — lọc theo tuần để báo cáo công
   // theo thứ tự gần nhất đến xa nhất".
   it("có cột/ô Ngày giao việc (createdAt) ở cả bảng desktop lẫn thẻ mobile", () => {
     expect(source).toContain("<th>Ngày giao việc</th>");
-    expect(source).toContain('<td>{r.createdAt?formatDate(r.createdAt):"—"}</td>');
-    expect(source).toContain('Giao: {r.createdAt?formatDate(r.createdAt):"—"}');
+    expect(source).toContain('<td>{r.createdAt?formatDate(r.createdAt):"-"}</td>');
+    expect(source).toContain('Giao: {r.createdAt?formatDate(r.createdAt):"-"}');
   });
 
   it("tab Đã hoàn thành sắp xếp theo completedAt gần nhất đến xa nhất", () => {
@@ -131,23 +131,23 @@ describe("Việc của tôi (/tasks) — lọc theo tuần để báo cáo công
   });
 
   // Báo cáo tiếp theo (ảnh chụp): ô chọn dòng, "Liên quan đến", "Người giao"
-  // luôn trống/không có tác dụng với note/việc cá nhân — đã bỏ khỏi bảng.
+  // luôn trống/không có tác dụng với note/việc cá nhân - đã bỏ khỏi bảng.
   it("bỏ cột chọn dòng, Liên quan đến, Người giao khỏi bảng desktop (không còn ý nghĩa với note cá nhân)", () => {
     expect(source).not.toContain("<th>Liên quan đến</th>");
     expect(source).not.toContain("<th>Người giao</th>");
-    expect(source).toContain('<th>#</th><th>Tiêu đề công việc</th><th>Loại</th><th>Ngày giao việc</th><th>Ưu tiên</th><th title="Ma trận Eisenhower: P1 làm ngay · P2 lên lịch · P3 giao/ủy thác · P4 bỏ qua">P</th><th>Hạn xử lý / Hoàn thành</th><th>Trạng thái</th><th>Thao tác</th>');
+    expect(source).toContain('<th>STT</th><th>Tiêu đề công việc</th><th>Loại</th><th>Ngày giao việc</th><th>Ưu tiên</th><th title="Ma trận Eisenhower: P1 làm ngay · P2 lên lịch · P3 giao/ủy thác · P4 bỏ qua">P</th><th>Hạn xử lý / Hoàn thành</th><th>Trạng thái</th><th>Thao tác</th>');
     expect(source).toContain("colSpan={9}");
   });
 
   // Báo cáo tiếp theo (ảnh chụp): khối "Lịch cá nhân" + "Việc cần chú ý theo
-  // hạn" bên phải bị gọi là "khó xem" — đã bỏ hẳn, bảng chính giờ full width.
+  // hạn" bên phải bị gọi là "khó xem" - đã bỏ hẳn, bảng chính giờ full width.
   it("bỏ khối Lịch cá nhân / Việc cần chú ý theo hạn bên phải", () => {
     expect(source).not.toContain("Lịch cá nhân");
     expect(source).not.toContain("Việc cần chú ý theo hạn");
   });
 
   // Báo cáo tiếp theo (ảnh chụp): "Việc cần làm trước" (secretaryQueue) rỗng
-  // vẫn hiện khung trống — yêu cầu "ẩn".
+  // vẫn hiện khung trống - yêu cầu "ẩn".
   it("không còn khối Việc cần làm trước (lặp lại các việc đầu danh sách); thay bằng nút lọc nhanh Quá hạn/Hôm nay", () => {
     expect(source).not.toContain("secretaryQueue");
     expect(source).not.toContain('Không có việc khẩn hoặc sát hạn cần xử lý.');
@@ -161,7 +161,7 @@ describe("Việc của tôi (/tasks) — lọc theo tuần để báo cáo công
     expect(source).not.toContain("roleViewLabel");
   });
 
-  // Báo cáo tiếp theo (ảnh chụp): "3 loại này là gì, nếu ko có thì bỏ" — 3 tab
+  // Báo cáo tiếp theo (ảnh chụp): "3 loại này là gì, nếu ko có thì bỏ" - 3 tab
   // Việc được giao/Chờ phản hồi/Cần theo dõi chỉ hiện khi có ít nhất 1 việc.
   it("7 nút lọc nhanh thay cho 7 tab; liên kết cũ ?tab=REMINDER/ASSIGNED/WATCH vẫn được nhận", () => {
     expect(source).toContain('type WorkTab="HANDED"|"ALL"|"OPEN"|"OVERDUE"|"TODAY"|"NEXT7"|"REMINDER"|"ASSIGNED"|"WAITING"|"WATCH"|"DONE"');
@@ -173,17 +173,17 @@ describe("Việc của tôi (/tasks) — lọc theo tuần để báo cáo công
   // Người giao), cột "Loại" hiện ra một khoảng trống rất lớn (gần như trống
   // trơn) giữa "LOẠI" và "NGÀY GIAO VIỆC". Nguyên nhân: rule CSS cũ
   // `nth-child(3)` từng nhắm đúng cột "Liên quan đến" (cột rộng, chứa text
-  // dài) ở vị trí thứ 3 trong bảng CŨ — sau khi bỏ cột chọn dòng, mọi cột đều
+  // dài) ở vị trí thứ 3 trong bảng CŨ - sau khi bỏ cột chọn dòng, mọi cột đều
   // dịch lên 1 bậc, cột thứ 3 giờ là "Loại" (giá trị ngắn như "Note cá
-  // nhân") nhưng vẫn bị ép width:26% — để lại khoảng trắng rất lớn. Cột cần
-  // width:26% bây giờ là cột 2 (Tiêu đề công việc — nội dung dài).
+  // nhân") nhưng vẫn bị ép width:26% - để lại khoảng trắng rất lớn. Cột cần
+  // width:26% bây giờ là cột 2 (Tiêu đề công việc - nội dung dài).
   it("rule width:26% nhắm đúng cột Tiêu đề công việc (cột 2) sau khi bỏ cột chọn dòng, không còn ép nhầm cột Loại (cột 3)", () => {
     expect(source).toContain(".tqm-my-work .all-table th:nth-child(2),.tqm-my-work .all-table td:nth-child(2){min-width:180px;width:26%}");
     expect(source).not.toMatch(/\.tqm-my-work \.all-table th:nth-child\(3\),\.tqm-my-work \.all-table td:nth-child\(3\)/);
   });
 });
 
-describe("Việc của tôi — lọc theo THÁNG (?month=YYYY-MM)", () => {
+describe("Việc của tôi - lọc theo THÁNG (?month=YYYY-MM)", () => {
   const source = readFileSync("src/app/(app)/tasks/page.tsx", "utf8");
   it("nhận ?month=, tuần ưu tiên hơn tháng, khoảng tháng = ngày đầu → ngày cuối tháng", () => {
     expect(source).toContain("month?:string");
@@ -196,5 +196,15 @@ describe("Việc của tôi — lọc theo THÁNG (?month=YYYY-MM)", () => {
     expect(source).toContain('aria-label="Tháng sau"');
     expect(source).toContain("Bỏ lọc tháng");
     expect(source).toContain('const periodParam=weekStart?`&week=${weekStart}`:monthKey?`&month=${monthKey}`:"";');
+  });
+});
+
+describe("Việc của tôi mobile: thẻ gọn bấm Chi tiết (như Thư viện văn bản)", () => {
+  it("dùng MyWorkCard: chip ưu tiên/loại/hạn + nút Chi tiết, nút thao tác nằm trong phần xổ", () => {
+    const page = readFileSync("src/app/(app)/tasks/page.tsx", "utf8");
+    const card = readFileSync("src/components/my-work-card.tsx", "utf8");
+    expect(page).toContain("<MyWorkCard");
+    expect(card).toContain('className="mw-toggle"');
+    expect(card).toContain("{open ? <div className=\"mw-detail\">{detail}</div> : null}");
   });
 });

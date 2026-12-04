@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 // Regression for an approved gap: EMR items had due dates and cert-expiry
-// KPIs but nothing ever reminded anyone — the generic QLCL notification
+// KPIs but nothing ever reminded anyone - the generic QLCL notification
 // system (notifications table, upsert-by-event-key, sync routes polled from
 // the client) never touched emr_rollout_items. This adds a 4th sync route
 // modeled directly on sync-action-reminders/route.ts's phase thresholds and
@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 // instead of inventing a second notification mechanism. Certificate expiry
 // (Chữ ký số) is folded into the SAME route/table rather than a separate
 // certificate-specific reminder mechanism, per the one-source-of-truth rule.
-describe("EMR — due-date and certificate-expiry reminders", () => {
+describe("EMR - due-date and certificate-expiry reminders", () => {
   const route = readFileSync("src/lib/notification-sync.ts", "utf8");
   const bell = readFileSync("src/components/notification-bell.tsx", "utf8");
   const myWork = readFileSync("src/components/my-work-sync-client.tsx", "utf8");
@@ -34,7 +34,7 @@ describe("EMR — due-date and certificate-expiry reminders", () => {
   });
 
   // "Người phụ trách" (a single named owner) was later replaced by "Đơn vị
-  // phụ trách" (owner_department_id) — reminders now go to the
+  // phụ trách" (owner_department_id) - reminders now go to the
   // HEAD/QUALITY_NETWORK_MEMBER of that department, the same department-wide
   // escalation audience sync-action-reminders already uses.
   it("notifies the HEAD/QUALITY_NETWORK_MEMBER of the item's owner_department_id, the same department-escalation pattern Actions use", () => {
@@ -47,15 +47,15 @@ describe("EMR — due-date and certificate-expiry reminders", () => {
   });
 
   // Báo cáo thực tế "Tổng quan EMR chưa đồng bộ" sau khi reset Biểu mẫu về
-  // Nháp: nhắc hạn cũng phải nhất quán, không chỉ Tổng quan — Biểu mẫu còn
+  // Nháp: nhắc hạn cũng phải nhất quán, không chỉ Tổng quan - Biểu mẫu còn
   // Nháp chưa được duyệt để chính thức theo dõi tiến độ, không nên gửi nhắc
   // nhở đến hạn cho trưởng khoa như thể đã triển khai chính thức.
-  it("loại Biểu mẫu còn Nháp khỏi nhắc hạn — chưa duyệt phát hành thì chưa coi là đang triển khai", () => {
+  it("loại Biểu mẫu còn Nháp khỏi nhắc hạn - chưa duyệt phát hành thì chưa coi là đang triển khai", () => {
     expect(route).toContain('.select("id,category,title,status,due_date,owner_department_id,details,publish_status")');
     expect(route).toContain('!(i.category === "BIEU_MAU" && i.publish_status === "DRAFT")');
   });
 
-  it("is polled from both entry points that already drive every other sync route — the bell (60s quality-attention bucket) and the 'Việc của tôi' mount-time sync", () => {
+  it("is polled from both entry points that already drive every other sync route - the bell (60s quality-attention bucket) and the 'Việc của tôi' mount-time sync", () => {
     const orchestrator = readFileSync("src/lib/notification-orchestrator.ts", "utf8");
     expect(bell).toContain("syncNotifications");
     expect(myWork).toContain("syncNotifications");

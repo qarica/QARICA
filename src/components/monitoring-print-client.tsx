@@ -11,7 +11,7 @@ export function MonitoringPrintClient({ roundId, isConfirmed = false }: { roundI
 
   return <>
     <a className="button secondary no-print" href={`/api/monitoring/rounds/${roundId}/export`} download>
-      Xuất Excel (CSV)
+      Xuất Excel
     </a>
     <button type="button" className="button primary no-print" onClick={printRecord}>
       {isConfirmed ? "Xuất PDF / In" : "In bản chưa xác nhận"}

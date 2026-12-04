@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getWorkYear } from "@/lib/work-year";
 
 // Khuôn Kho hóa chất cho các nhóm menu ngoài QLCL (Điều hành, Văn bản, Hành nghề, Kiểm soát nhiễm khuẩn):
-// tab = đúng các dòng của nhóm đó trong sidebar (lấy từ navigation.ts — cùng một nguồn, cùng quyền xem), cộng thanh "Cần xử lý".
+// tab = đúng các dòng của nhóm đó trong sidebar (lấy từ navigation.ts - cùng một nguồn, cùng quyền xem), cộng thanh "Cần xử lý".
 // Không thêm hay bớt trang nào; tab chỉ là lối đi nhanh giữa các trang cùng nhóm.
 
 export type NavGroupKey = "operations" | "document-publications" | "physician-license" | "infection-control" | "incoming-documents" | "procurement" | "medical-equipment";
@@ -94,10 +94,8 @@ async function groupChips(group: NavGroupKey, year: number, hrefs: Set<string>):
     const req = await supabase.from("procurement_requests").select("status");
     const rows = (req.data ?? []) as any[];
     const bgd = rows.filter((x) => st(x) === "SUBMITTED").length;
-    const tgd = rows.filter((x) => st(x) === "BGD_APPROVED").length;
     return [
       { n: bgd, tone: "warning", text: `${bgd} đề xuất chờ BGĐ duyệt`, href: "/procurement?filter=bgd" },
-      { n: tgd, tone: "info", text: `${tgd} đề xuất BGĐ đã duyệt — chờ TGĐ`, href: "/procurement?filter=tgd" },
     ];
   }
   if (group === "medical-equipment" && hrefs.has("/medical-equipment")) {
@@ -113,7 +111,7 @@ export async function NavGroupBar({ group, active, year, ariaLabel, emptyText, e
   const { user } = await requireUserContext();
   const workYear = year ?? await getWorkYear();
   const items = visibleNavGroups(user).find((g) => g.id === group)?.children ?? [];
-  // Nhóm Điều hành trong sidebar có thêm "Tổng quan QLCL" (Dashboard) — đó là trang tổng, không phải một bước của nhóm.
+  // Nhóm Điều hành trong sidebar có thêm "Tổng quan QLCL" (Dashboard) - đó là trang tổng, không phải một bước của nhóm.
   // Dòng sidebar là 1 nhóm (workspaceRoot) thì tab ngang = các trang của nhóm đó (cùng nguồn workspace-navigation, cùng quyền).
   const pages = items.flatMap((c) => c.workspaceRoot ? (visibleWorkspaceForPath(c.workspaceRoot, user)?.tabs ?? []).map((t) => ({ label: t.label, href: t.href })) : [{ label: c.label, href: c.href }]);
   const tabs: FlowTab[] = pages.filter((c) => c.href.split("?")[0] !== "/dashboard").map((c) => ({ key: c.href.split("?")[0], label: c.label, href: c.href, count: null }));

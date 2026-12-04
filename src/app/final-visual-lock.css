@@ -32,10 +32,10 @@ html,body{background:var(--qf-bg)!important;color:var(--qf-text)!important}
    hẳn hoi): icon "Việc của tôi" ở topbar vẫn hiện nền xanh nhạt khi đang ở
    trang /tasks. Rà toàn bộ CSS trong repo xác nhận KHÔNG có bất kỳ rule
    nào định nghĩa .header-icon.active/:focus/:focus-visible với nền riêng
-   — nghĩa là việc ép nền ở class .active không giải quyết được gì vì bản
+   - nghĩa là việc ép nền ở class .active không giải quyết được gì vì bản
    thân class đó vốn không có hiệu lực tô màu. Gốc rễ thật sự nằm ở chính
    className={`...${pathname.startsWith(...) ? "active" : ""}`} trong
-   app-shell.tsx — bỏ hẳn cơ chế gắn class "active" cho 4 icon này (xem
+   app-shell.tsx - bỏ hẳn cơ chế gắn class "active" cho 4 icon này (xem
    app-shell.tsx) để class đó không bao giờ còn xuất hiện trên các icon
    topbar nữa, dù nguồn tô màu thật sự là gì. Vẫn giữ ép nền/viền ở :focus/
    :focus-visible làm lớp phòng vệ thứ 2 (không đụng outline bàn phím
@@ -43,7 +43,7 @@ html,body{background:var(--qf-bg)!important;color:var(--qf-text)!important}
 .workspace-app .header-icon:focus,
 .workspace-app .header-icon:focus-visible{background:#fff!important;border-color:var(--qf-line)!important;color:#475569!important;box-shadow:none!important}
 /* Yêu cầu tường minh (sau khi xác nhận icon đã về trung tính): "Việc của
-   tôi" cần NỔI BẬT có chủ đích để dễ tìm trong topbar — khác hẳn bug nền
+   tôi" cần NỔI BẬT có chủ đích để dễ tìm trong topbar - khác hẳn bug nền
    xanh nhạt rò rỉ ngoài ý muốn ở trên. Tô nền brand navy cố định (không
    phụ thuộc pathname/active) để không lặp lại lỗi "active" đã gỡ. */
 .workspace-app .header-icon.my-work-launcher{background:var(--brand)!important;border-color:var(--brand)!important;color:#fff!important}
@@ -438,7 +438,7 @@ html,body{background:var(--qf-bg)!important;color:var(--qf-text)!important}
 }
 
 
-/* Mobile form and worklist density — scoped to reusable primitives.
+/* Mobile form and worklist density - scoped to reusable primitives.
    Avoid transforming semantic tables or hiding required form fields. */
 @media(max-width:760px){
  .workspace-app .panel form,
@@ -755,7 +755,7 @@ html,body{background:var(--qf-bg)!important;color:var(--qf-text)!important}
 
 /* Audit giao diện QARICA: .search-box kế thừa flex-basis:190px tính cho layout
    ROW ở breakpoint trên, nhưng .toolbar/.toolbar-left chuyển flex-direction:column
-   ở breakpoint hẹp hơn (620px, xem globals.css) — flex-basis 190px khi đó áp lên
+   ở breakpoint hẹp hơn (620px, xem globals.css) - flex-basis 190px khi đó áp lên
    chiều CAO thay vì rộng, ô tìm kiếm bị bóp cao gần 190px, đẩy nội dung phía dưới
    (nút lọc/tab, FAB che nội dung...) trên mọi trang dùng .toolbar+.search-box. */
 @media(max-width:620px){
@@ -932,12 +932,12 @@ html,body{background:var(--qf-bg)!important;color:var(--qf-text)!important}
  .incoming-doc-overview .table-wrap tbody td{display:grid!important;grid-template-columns:105px minmax(0,1fr);gap:9px;align-items:start;min-width:0!important;width:100%!important;padding:9px 0!important;border:0!important;border-bottom:1px solid #edf1f5!important;overflow-wrap:anywhere;white-space:normal!important}
  .incoming-doc-overview .table-wrap tbody td:last-child{border-bottom:0!important}
  .incoming-doc-overview .table-wrap tbody td[data-label]::before{content:attr(data-label);font-size:12px;font-weight:700;color:#64748b}
- .incoming-doc-overview .table-wrap tbody td:nth-child(2){font-weight:700;color:#12324d}
+ .incoming-doc-overview .table-wrap tbody td:nth-child(3){font-weight:700;color:#12324d}
  .incoming-doc-overview .table-wrap tbody td :is(input,select){min-width:0;width:100%;font-size:16px}
  .incoming-doc-overview .doc-edit-actions{display:flex;flex-wrap:wrap;gap:8px}
  .incoming-doc-overview .table-wrap tbody td.empty-state{display:block!important}
  /* Real report (phone screenshot): clicking "Công việc" expands a colSpan
-    td (.doc-task-panel-cell, no data-label — it's a full-width panel, not a
+    td (.doc-task-panel-cell, no data-label - it's a full-width panel, not a
     label:value pair) into the task-assignment form, but the generic td rule
     above forces display:grid with a 105px label column + 1fr value column
     on EVERY td regardless of content. With no data-label text to fill the
@@ -945,7 +945,7 @@ html,body{background:var(--qf-bg)!important;color:var(--qf-text)!important}
     Chủ trì, Phối hợp, Mô tả, Giao công việc) got placed in the remaining
     ~minmax(0,1fr) column, squeezed to a narrow strip instead of the full
     row width. Same fix already applied to the other full-width exception,
-    td.empty-state, two lines above — this cell needs the identical
+    td.empty-state, two lines above - this cell needs the identical
     override. */
  .incoming-doc-overview .table-wrap tbody td.doc-task-panel-cell{display:block!important}
 }
@@ -972,7 +972,7 @@ html,body{background:var(--qf-bg)!important;color:var(--qf-text)!important}
 .incoming-doc-overview .doc-view-tabs{display:flex;gap:7px;padding:0 12px 12px;overflow-x:auto}
 .incoming-doc-overview .doc-view-tabs button{border:1px solid var(--qf-line);border-radius:999px;background:#fff;padding:9px 13px;white-space:nowrap;color:var(--qf-muted);font-weight:700;font-size:12px;cursor:pointer}
 .incoming-doc-overview .doc-view-tabs button.active{background:var(--qf-blue);color:white;border-color:var(--qf-blue)}
-/* Hàng chip tình trạng (Tất cả / Đang xử lý / Đã xử lý xong): xuống dòng thay vì cuộn ngang — trên điện thoại chip thứ 3 từng bị cắt mép phải kèm thanh cuộn xám. */
+/* Hàng chip tình trạng (Tất cả / Đang xử lý / Đã xử lý xong): xuống dòng thay vì cuộn ngang - trên điện thoại chip thứ 3 từng bị cắt mép phải kèm thanh cuộn xám. */
 .incoming-doc-overview .doc-view-tabs.doc-status-tabs{flex-wrap:wrap;overflow-x:visible;padding-top:0}
 @media(max-width:760px){.incoming-doc-overview .doc-view-tabs.doc-status-tabs button{padding:7px 11px}}
 .incoming-doc-overview .doc-search{display:block;margin:0 12px 12px;width:calc(100% - 24px);box-sizing:border-box}
@@ -1003,7 +1003,7 @@ html,body{background:var(--qf-bg)!important;color:var(--qf-text)!important}
  .pt-overview .mobile-form-toggle{display:none!important}
 }
 
-/* "Đề nghị văn bản mới" thu gọn mặc định ở cả desktop (không chỉ mobile) —
+/* "Đề nghị văn bản mới" thu gọn mặc định ở cả desktop (không chỉ mobile) -
    form ít dùng hằng ngày hơn "Đang xử lý"/"Thư viện văn bản", thu gọn giúp
    trang đỡ dài mà không cần tách hẳn thành menu con riêng. */
 @media(min-width:761px){
@@ -1023,7 +1023,7 @@ html,body{background:var(--qf-bg)!important;color:var(--qf-text)!important}
 
 /* Document publications: 4 KPI (thêm "Cần rà soát") thay vì 3 như các module
    khác dùng chung .mobile-workflow-kpis (emr-bieu-mau-groups, procedure-
-   trainings, procurement-requests) — override riêng bằng class .dp-kpis,
+   trainings, procurement-requests) - override riêng bằng class .dp-kpis,
    không đổi rule chung ở trên để khỏi vỡ layout 3 cột của 3 module kia. */
 .document-publications-overview .dp-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:760px){.document-publications-overview .dp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1058,10 +1058,10 @@ html,body{background:var(--qf-bg)!important;color:var(--qf-text)!important}
 }
 
 /* Audit giao diện QARICA: FAB "Quick Capture" toàn cục (position:fixed,
-   right/bottom:14px, 52px cao ở mobile — xem global-quick-capture.tsx) che
+   right/bottom:14px, 52px cao ở mobile - xem global-quick-capture.tsx) che
    mất link/nút cuối trang trên màn hình ngắn (vd "Việc của tôi →",
    "Findings →"). .content ở đây bị rất nhiều rule !important khác giành
-   quyền set padding-bottom qua nhiều breakpoint — đặt rule này cuối file
+   quyền set padding-bottom qua nhiều breakpoint - đặt rule này cuối file
    (final-visual-lock.css nạp sau cùng trong layout.tsx) để thắng cascade
    cho đúng 1 property padding-bottom, không đụng padding-top/left/right
    các rule khác đã set. */
@@ -1071,7 +1071,7 @@ html,body{background:var(--qf-bg)!important;color:var(--qf-text)!important}
 
 /* Khung tìm kiếm bị viền đôi: .search-box đã có viền riêng, nhưng rule chung .workspace-app input (!important)
    vẫn vẽ thêm viền/nền/bóng/chiều cao cho ô nhập bên trong. Chỉ ô nhập nằm TRONG .search-box được bỏ các thuộc
-   tính đó — viền và vòng focus do chính .search-box (:focus-within) đảm nhận. */
+   tính đó - viền và vòng focus do chính .search-box (:focus-within) đảm nhận. */
 .workspace-app .search-box input,
 .workspace-app .search-box input:focus,
 .workspace-app .search-box input:hover{

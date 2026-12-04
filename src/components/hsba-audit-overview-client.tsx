@@ -25,9 +25,9 @@ type Finding = {
 
 const STATUS_LABEL: Record<string, string> = {
   OPEN: "Chưa gửi khoa",
-  SENT_TO_DEPT: "Đã gửi khoa — chờ phản hồi",
+  SENT_TO_DEPT: "Đã gửi khoa - chờ phản hồi",
   DEPT_ACKNOWLEDGED: "Khoa đã đồng thuận",
-  DEPT_DISPUTED: "Khoa giải trình — chờ TP quyết định",
+  DEPT_DISPUTED: "Khoa giải trình - chờ TP quyết định",
   HEAD_APPROVED: "TP đã quyết định",
   RESOLVED: "Đã xử lý xong",
 };
@@ -63,16 +63,16 @@ export function HsbaAuditOverviewClient({
   const [recordReference, setRecordReference] = useState("");
   const [period, setPeriod] = useState(currentPeriod());
   // HSBA: báo cáo tháng phải tính theo tháng hồ sơ RA VIỆN (audit thường làm
-  // sau khi bệnh nhân đã ra viện, có thể rơi sang tháng sau) — period cho
+  // sau khi bệnh nhân đã ra viện, có thể rơi sang tháng sau) - period cho
   // HSBA luôn được suy ra từ dischargeDate, không cho chọn tay, để tránh 2
   // nguồn sự thật lệch nhau cho "hồ sơ thuộc tháng nào". Phác đồ điều trị/
   // QTKT nội trú không gắn với ngày ra viện nên vẫn dùng period chọn tay.
   const [dischargeDate, setDischargeDate] = useState("");
   const effectivePeriod = auditType === "HSBA" ? dischargeDate.slice(0, 7) : period;
-  // Chỉ HSBA giữ đúng 2 mức Đạt/Không đạt như cũ — Phác đồ điều trị và QTKT
+  // Chỉ HSBA giữ đúng 2 mức Đạt/Không đạt như cũ - Phác đồ điều trị và QTKT
   // nội trú là kiểm bổ sung, cần 4 mức: Đạt/Đạt 1 phần/Không đạt/Không áp
   // dụng (yêu cầu tường minh của người dùng). type vẫn khai báo chung 1 union
-  // vì cùng 1 state — nhánh render theo auditType quyết định thực tế có hiện
+  // vì cùng 1 state - nhánh render theo auditType quyết định thực tế có hiện
   // PARTIAL/NA hay không, HSBA không bao giờ set 2 giá trị đó.
   const [resultsByItem, setResultsByItem] = useState<Record<string, "PASS" | "FAIL" | "PARTIAL" | "NA">>({});
   const [notesByItem, setNotesByItem] = useState<Record<string, string>>({});
@@ -117,15 +117,15 @@ export function HsbaAuditOverviewClient({
 
   // Switching audit_type (via the workspace nav) re-runs the server page with
   // new initialFindings props but keeps this same client component instance
-  // mounted — resync local state so the list actually reflects the new type.
+  // mounted - resync local state so the list actually reflects the new type.
   useEffect(() => {
     setFindings(initialFindings);
   }, [auditType, initialFindings]);
 
-  const departmentName = (id: string) => departments.find((d) => d.id === id)?.name || "—";
+  const departmentName = (id: string) => departments.find((d) => d.id === id)?.name || "-";
 
   // Danh sách nhân viên để gán "phụ trách" (owner_user_id) chỉ cần tải 1 lần
-  // cho mỗi khoa/phòng có lỗi — nạp lười theo từng khoa thay vì tải hết nhân
+  // cho mỗi khoa/phòng có lỗi - nạp lười theo từng khoa thay vì tải hết nhân
   // sự toàn viện cùng lúc.
   useEffect(() => {
     if (!canManage) return;
@@ -221,8 +221,8 @@ export function HsbaAuditOverviewClient({
     // buộc, Không đạt chỉ được ghi nhận vào báo cáo, không trả về khoa.
     setMessage(
       auditType === "HSBA"
-        ? `Đã lưu lượt kiểm tra "${recordReference.trim()}" — kỳ báo cáo ${effectivePeriod} (theo ngày ra viện) — ${body.findings_created || 0} lỗi được tạo và gửi khoa.`
-        : `Đã ghi nhận kết quả chấm "${recordReference.trim()}" — ${body.failed_count || 0}/${results.length} tiêu chí không đạt (chỉ tính vào báo cáo, không gửi khoa).`,
+        ? `Đã lưu lượt kiểm tra "${recordReference.trim()}" - kỳ báo cáo ${effectivePeriod} (theo ngày ra viện) - ${body.findings_created || 0} lỗi được tạo và gửi khoa.`
+        : `Đã ghi nhận kết quả chấm "${recordReference.trim()}" - ${body.failed_count || 0}/${results.length} tiêu chí không đạt (chỉ tính vào báo cáo, không gửi khoa).`,
     );
     setRecordReference("");
     setDischargeDate("");
@@ -256,14 +256,14 @@ export function HsbaAuditOverviewClient({
   }
 
   const ATTENTION_STATUSES: Record<string, Finding["status"][]> = { open: ["OPEN"], sent: ["SENT_TO_DEPT"], disputed: ["DEPT_DISPUTED"], confirm: ["DEPT_ACKNOWLEDGED", "HEAD_APPROVED"] };
-  const ATTENTION_LABEL: Record<string, string> = { open: "Lỗi chưa gửi khoa", sent: "Lỗi chờ khoa phản hồi", disputed: "Lỗi khoa phản đối — chờ quyết định", confirm: "Lỗi chờ xác nhận khắc phục xong" };
+  const ATTENTION_LABEL: Record<string, string> = { open: "Lỗi chưa gửi khoa", sent: "Lỗi chờ khoa phản hồi", disputed: "Lỗi khoa phản đối - chờ quyết định", confirm: "Lỗi chờ xác nhận khắc phục xong" };
   const countOf = (key: string) => findings.filter((f) => ATTENTION_STATUSES[key].includes(f.status)).length;
   const attentionHref = (key: string) => `/hsba-audit?type=${auditType}&attention=${key}`;
   const shownFindings = attention ? findings.filter((f) => ATTENTION_STATUSES[attention].includes(f.status)) : findings;
   return (
     <div className="hsba-audit-overview">
       {auditType === "HSBA" ? <WorkspaceFlowBar ariaLabel="Cần xử lý · Quản lý HSBA" tabs={[]} active="" emptyText="Không có lỗi hồ sơ nào cần xử lý." chips={[
-        { n: countOf("disputed"), tone: "danger", text: `${countOf("disputed")} lỗi khoa phản đối — chờ quyết định`, href: attentionHref("disputed") },
+        { n: countOf("disputed"), tone: "danger", text: `${countOf("disputed")} lỗi khoa phản đối - chờ quyết định`, href: attentionHref("disputed") },
         { n: countOf("sent"), tone: "warning", text: `${countOf("sent")} lỗi chờ khoa phản hồi`, href: attentionHref("sent") },
         { n: countOf("open"), tone: "warning", text: `${countOf("open")} lỗi chưa gửi khoa`, href: attentionHref("open") },
         { n: countOf("confirm"), tone: "info", text: `${countOf("confirm")} lỗi chờ xác nhận khắc phục xong`, href: attentionHref("confirm") },
@@ -274,12 +274,12 @@ export function HsbaAuditOverviewClient({
           <div className="panel-title">
             <div>
               <h2>Tạo lượt kiểm tra mới</h2>
-              <p>Chấm theo bảng kiểm — tiêu chí chưa đạt sẽ tự tạo lỗi gửi khoa.</p>
+              <p>Chấm theo bảng kiểm - tiêu chí chưa đạt sẽ tự tạo lỗi gửi khoa.</p>
             </div>
           </div>
           <div className="hsba-form-row">
             <select className="input" value={templateId} onChange={(e) => setTemplateId(e.target.value)} disabled={!templates.length}>
-              {templates.length ? null : <option value="">— Chưa có mẫu bảng kiểm đã phát hành —</option>}
+              {templates.length ? null : <option value="">- Chưa có mẫu bảng kiểm đã phát hành -</option>}
               {templates.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name} (v{t.versionNo})
@@ -287,7 +287,7 @@ export function HsbaAuditOverviewClient({
               ))}
             </select>
             <select className="input" value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} disabled={!departments.length}>
-              {departments.length ? null : <option value="">— Chưa có khoa/phòng nào —</option>}
+              {departments.length ? null : <option value="">- Chưa có khoa/phòng nào -</option>}
               {departments.map((d) => (
                 <option key={d.id} value={d.id}>
                   {d.name}
@@ -302,7 +302,7 @@ export function HsbaAuditOverviewClient({
             )}
           </div>
           {auditType === "HSBA" ? (
-            <p className="subline hsba-period-hint">Kỳ báo cáo: {effectivePeriod || "—"} (tự động theo ngày ra viện, không chọn tay).</p>
+            <p className="subline hsba-period-hint">Kỳ báo cáo: {effectivePeriod || "-"} (tự động theo ngày ra viện, không chọn tay).</p>
           ) : null}
           <div className="table-wrap hsba-scoring-mobile">
             <table>
@@ -356,7 +356,7 @@ export function HsbaAuditOverviewClient({
                               onChange={(e) => setNotesByItem((v) => ({ ...v, [item.id]: e.target.value }))}
                             />
                           ) : (
-                            "—"
+                            "-"
                           )}
                         </td>
                       </tr>
@@ -368,11 +368,11 @@ export function HsbaAuditOverviewClient({
                     <td colSpan={3} className="empty-state compact">
                       {!templates.length
                         ? canManage
-                          ? 'Chưa có mẫu bảng kiểm nào đã phát hành — vào tab "Bảng kiểm" để tạo và phát hành.'
+                          ? 'Chưa có mẫu bảng kiểm nào đã phát hành - vào tab "Bảng kiểm" để tạo và phát hành.'
                           : 'Chưa có mẫu bảng kiểm nào đã phát hành. Liên hệ quản trị viên.'
                         : canManage
-                          ? 'Mẫu bảng kiểm này chưa có tiêu chí nào — vào tab "Bảng kiểm" để khai báo.'
-                          : 'Chưa có tiêu chí nào. Việc khai báo cần quyền "Quản lý kiểm tra chất lượng HSBA" — liên hệ quản trị viên.'}
+                          ? 'Mẫu bảng kiểm này chưa có tiêu chí nào - vào tab "Bảng kiểm" để khai báo.'
+                          : 'Chưa có tiêu chí nào. Việc khai báo cần quyền "Quản lý kiểm tra chất lượng HSBA" - liên hệ quản trị viên.'}
                     </td>
                   </tr>
                 ) : null}
@@ -414,9 +414,9 @@ export function HsbaAuditOverviewClient({
                       value={f.owner_user_id || ""}
                       onChange={(e) => void assignOwner(f, e.target.value)}
                     >
-                      <option value="">— Chưa gán —</option>
+                      <option value="">- Chưa gán -</option>
                       {/* Người đã gán trước đó có thể đã ngưng hoạt động hoặc đổi
-                          khoa/phòng — vẫn phải hiện đúng tên hiện lưu trong DB,
+                          khoa/phòng - vẫn phải hiện đúng tên hiện lưu trong DB,
                           không để dropdown trông như "chưa gán" một cách sai lệch. */}
                       {f.owner_user_id && !(staffByDept[f.department_id] || []).some((s) => s.id === f.owner_user_id) ? (
                         <option value={f.owner_user_id}>{f.owner_name || f.owner_user_id} (đã ngưng hoạt động/đổi khoa)</option>
@@ -484,7 +484,7 @@ export function HsbaAuditOverviewClient({
             <div>
               <h2>Kết quả chấm</h2>
               <p>
-                {INTERNAL_AUDIT_TYPE_LABEL[auditType]} là kiểm bổ sung không bắt buộc — kết quả Không đạt chỉ được ghi nhận vào báo cáo tháng, không tạo lỗi gửi khoa xử lý như bảng kiểm Hồ sơ bệnh án.
+                {INTERNAL_AUDIT_TYPE_LABEL[auditType]} là kiểm bổ sung không bắt buộc - kết quả Không đạt chỉ được ghi nhận vào báo cáo tháng, không tạo lỗi gửi khoa xử lý như bảng kiểm Hồ sơ bệnh án.
               </p>
             </div>
           </div>

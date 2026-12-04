@@ -1,4 +1,4 @@
-// Chấm điểm bài làm tự nộp qua QR (không đăng nhập) — logic thuần, không
+// Chấm điểm bài làm tự nộp qua QR (không đăng nhập) - logic thuần, không
 // đụng DB, để test được độc lập với route công khai
 // (/api/public/training-test/[roundId]).
 
@@ -10,7 +10,7 @@ export type GradableQuestion = { question_no: number; correct_answer: string };
 export type SubmittedAnswer = { question_no: number; answer_text: string };
 export type GradedResponse = { question_no: number; answer_text: string; is_correct: boolean };
 
-// So khớp không phân biệt hoa/thường, bỏ khoảng trắng thừa — người làm bài
+// So khớp không phân biệt hoa/thường, bỏ khoảng trắng thừa - người làm bài
 // gõ tay nên không đòi hỏi trùng tuyệt đối từng ký tự.
 function answersMatch(a: string, b: string): boolean {
   return a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -32,9 +32,9 @@ export function computeScore(responses: GradedResponse[], scoreMax: number | nul
   return Math.round(((correctCount / total) * scoreMax) * 100) / 100;
 }
 
-// Trộn thứ tự câu hỏi (Fisher–Yates) — "chưa có chức năng trộn thứ tự câu hỏi".
+// Trộn thứ tự câu hỏi (Fisher–Yates) - "chưa có chức năng trộn thứ tự câu hỏi".
 // Hàm THUẦN: không sửa mảng đầu vào, nhận hàm random để test được (mặc định dùng
-// crypto.getRandomValues, không dùng Math.random — thứ tự khó đoán hơn giữa các người
+// crypto.getRandomValues, không dùng Math.random - thứ tự khó đoán hơn giữa các người
 // làm bài). Chỉ đổi THỨ TỰ HIỂN THỊ: đáp án vẫn gắn theo question_no nên chấm điểm
 // không đổi, và điểm của câu không phụ thuộc vị trí câu.
 export function randomUnit(): number {

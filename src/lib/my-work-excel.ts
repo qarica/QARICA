@@ -1,4 +1,4 @@
-// Xuất Excel "Việc của tôi" — file .xlsx THẬT (Office Open XML), dựng ngay trên trình duyệt bằng write-excel-file.
+// Xuất Excel "Việc của tôi" - file .xlsx THẬT (Office Open XML), dựng ngay trên trình duyệt bằng write-excel-file.
 // Dữ liệu là ĐÚNG danh sách
 // trang /tasks đang hiển thị (đã áp dụng tab + tìm kiếm + lọc tuần, KHÔNG cắt theo trang 10 dòng):
 // trang server dựng 1 lần rồi truyền xuống, không viết lại truy vấn/gộp nguồn ở chỗ khác
@@ -9,7 +9,7 @@ export type MyWorkExportRow = {
   title: string;
   type: string;
   relatedTo: string;
-  createdAt: string; // đã định dạng dd/MM/yyyy hoặc "—"
+  createdAt: string; // đã định dạng dd/MM/yyyy hoặc "-"
   priority: string;
   dueDate: string;
   completedAt: string;

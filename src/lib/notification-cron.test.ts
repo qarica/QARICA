@@ -5,7 +5,7 @@ const read = (p: string) => readFileSync(p, "utf8");
 
 // Real finding from the audit report: all 4 existing /api/notifications/sync-*
 // routes derive userId from the CALLER's own session and only ever run when
-// that user's browser is polling (notification-bell.tsx's setInterval) — a
+// that user's browser is polling (notification-bell.tsx's setInterval) - a
 // user who never opens the app (on leave, forgets, etc.) never gets an
 // overdue reminder, and personal_reminders.remind_at was written on create
 // but never read back anywhere (a second dead feature). Fixed by extracting
@@ -13,7 +13,7 @@ const read = (p: string) => readFileSync(p, "utf8");
 // parameterized by an explicit userId, so (a) each existing route becomes a
 // thin wrapper around the same function it always ran, and (b) a new
 // Vercel-Cron-triggered endpoint can loop over every active user and call the
-// identical functions — closing the "nobody has the app open" gap without
+// identical functions - closing the "nobody has the app open" gap without
 // duplicating any business rule (CLAUDE.md: một nghiệp vụ chỉ có một nguồn
 // sự thật).
 describe("Notification reminders run on a schedule, not only when a user's browser polls", () => {

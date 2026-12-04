@@ -36,23 +36,23 @@ describe("sidebar collapsed state hides group header labels too", () => {
 // Real, screenshotted bug: collapsing the desktop sidebar made every
 // single-child group (AUDIT HSBA, THEO DÕI HÀNH NGHỀ, QUẢN LÝ CÔNG VĂN,
 // KIỂM SOÁT TÀI LIỆU, ĐÀO TẠO QUY TRÌNH, MUA SẮM & SỬA CHỮA, CẤU HÌNH HỆ
-// THỐNG) show a completely blank icon — only the 2-3 groups rendered as a
+// THỐNG) show a completely blank icon - only the 2-3 groups rendered as a
 // real accordion (<button class="nav-group-header">) kept their icon.
 // Root cause, found by rendering the real markup + every loaded global CSS
 // file in a headless browser and inspecting computed styles: qlvb-theme.css
 // (a legacy "QLVB-style shell" stylesheet predating the icon+label split)
-// has `.sidebar.collapsed .nav-link span{display:none!important}` — it
+// has `.sidebar.collapsed .nav-link span{display:none!important}` - it
 // meant to hide just the text label, but `renderChild()`'s single-child
 // promoted link (`<Link class="nav-link nav-group-link">`) wraps its icon
 // in a `<span class="nav-icon ...">` too, which is ALSO a `span` inside
-// `.nav-link` — so the blanket `span` selector hid the icon wrapper itself
+// `.nav-link` - so the blanket `span` selector hid the icon wrapper itself
 // (display:none, not just a color/size issue). renderGroup()'s accordion
 // header uses a `<button class="nav-group-header">`, which never matches
 // `.nav-link span` at all, which is why those groups' icons were unaffected.
 describe("collapsed sidebar does not blank out single-child promoted links' icons (qlvb-theme.css)", () => {
   const qlvbTheme = readFileSync("src/app/qlvb-theme.css", "utf8");
 
-  it("targets only the label span (.nav-link-label), not every span inside .nav-link — a bare 'span' selector also matches the icon-wrapping span", () => {
+  it("targets only the label span (.nav-link-label), not every span inside .nav-link - a bare 'span' selector also matches the icon-wrapping span", () => {
     expect(qlvbTheme).not.toContain(".nav-link span");
     expect(qlvbTheme).toContain(".sidebar.collapsed .sidebar-brand-copy,.sidebar.collapsed .nav-label,.sidebar.collapsed .nav-link-label,.sidebar.collapsed .sidebar-footer{display:none!important}");
   });
@@ -67,16 +67,16 @@ describe("collapsed sidebar does not blank out single-child promoted links' icon
 // every other KPI row in the app (Tổng quan QLCL, Admin, Analytics). Root
 // cause: Kpi/Compliance are separate function components rendered BY
 // EmrCommandCenter, and styled-jsx only scopes CSS to elements written
-// directly in the JSX of the component that owns the <style jsx> tag — a
+// directly in the JSX of the component that owns the <style jsx> tag - a
 // documented gotcha in this repo's CLAUDE.md. The .emr-kpi-icon CSS in the
 // <style jsx> block compiled fine but never matched these elements at all,
 // not even for sizing. Fix: style them inline instead of relying on scoped
 // CSS, using the exact same flat-tint badge convention as Tổng quan QLCL's
 // own .kpi-icon classes (not a gradient, and not reinventing the palette).
-describe("EMR Command Center KPI icons — fixed styled-jsx child-component scoping bug", () => {
+describe("EMR Command Center KPI icons - fixed styled-jsx child-component scoping bug", () => {
   const command = readFileSync("src/components/emr-command-center.tsx", "utf8");
 
-  it("no longer defines dead .emr-kpi-icon / per-tone gradient rules in the scoped <style jsx> block (Kpi is a child component — this CSS never reached it)", () => {
+  it("no longer defines dead .emr-kpi-icon / per-tone gradient rules in the scoped <style jsx> block (Kpi is a child component - this CSS never reached it)", () => {
     expect(command).not.toContain(".emr-command .emr-kpi-icon{");
     expect(command).not.toContain(".emr-command .emr-kpi.blue .emr-kpi-icon{background:linear-gradient");
     expect(command).not.toContain(".emr-compliance-icon{width:28px");

@@ -1,0 +1,668 @@
+/* =========================================================
+   QARICA - CLEAN UI SYSTEM (v2 - post-mortem fixes applied)
+   Navy palette · readable typography · viewport-safe modals
+   ========================================================= */
+
+:root {
+  /* --bg/--surface/--text/--muted/--line removed (2026-11-13) - globals.css
+     is the sole source of truth for these; a plain, non-!important :root
+     redeclaration here still silently outranked it by import order alone
+     (the exact bug class already fixed once for qlvb-theme.css - see
+     brand-token-single-source.test.ts). */
+  --navy: #1D4ED8;
+  --navy-dark: #172554;
+  --navy-mid: #3B5BDB;
+  --navy-soft: #EEF2FF;
+  --focus: #93c5fd;
+
+  /* Type scale - single source of truth. Reference these tokens
+     instead of hard-coding new font-size values in component CSS. */
+  --fs-2xl: 28px;
+  --fs-xl: 20px;
+  --fs-lg: 17px;
+  --fs-md: 14px;
+  --fs-sm: 13px;
+  --fs-xs: 12px;
+  --fs-2xs: 11px;
+  --fs-3xs: 10px;
+
+  /* Layout constants used by calc() below - change here, not inline */
+  --mobile-nav-h: 70px;
+  --mobile-nav-gap: 14px;
+}
+
+/* =========================
+   Global readable typography
+   ========================= */
+
+html,
+body {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+  text-shadow: none !important;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html, body, .workspace-app, .workspace-app * {
+    transition-duration: 0.001ms !important;
+    animation-duration: 0.001ms !important;
+  }
+}
+
+.workspace-app,
+.workspace-app button,
+.workspace-app input,
+.workspace-app select,
+.workspace-app textarea {
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif !important;
+  text-shadow: none !important;
+}
+
+.workspace-app {
+  min-height: 100vh;
+  background: var(--bg) !important;
+  color: var(--text) !important;
+  /* --brand/--brand-dark/--brand-soft now live only in globals.css -
+     see the comment there. Do not redeclare here. */
+  /* FIX: --line and --muted were previously self-referencing
+     (literally set to var() of themselves) inside this same rule, which the
+     CSS spec treats as a cycle -> invalid value at computed time.
+     Any child rule using var(--line) or var(--muted) silently fell
+     back to the browser default (transparent / inherited), which is
+     very likely the real source of the "nền giao diện chưa đồng nhất"
+     and stray border/teal artifacts reported in the post-mortem.
+     Fix: do not redeclare tokens that are unchanged from :root -
+     they already inherit correctly without being restated here. */
+}
+
+/* Universal keyboard-focus ring - was entirely missing before.
+   Required for BK01/checklist data entry done via keyboard/tab. */
+.workspace-app *:focus-visible {
+  outline: 2px solid var(--focus) !important;
+  outline-offset: 2px !important;
+  border-radius: 6px;
+}
+
+/* =========================
+   Master sidebar
+   ========================= */
+
+.workspace-app .sidebar {
+  background: linear-gradient(
+    180deg,
+    var(--navy-dark) 0%,
+    #16324f 100%
+  ) !important;
+  color: #edf4fc !important;
+  border-right: 1px solid #294f82 !important;
+  box-shadow: 8px 0 24px rgba(16, 40, 72, 0.16) !important;
+}
+
+.workspace-app .sidebar-brand {
+  min-height: 82px !important;
+  padding: 14px 16px !important;
+  background: var(--navy-dark) !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+.workspace-app .brand-mark {
+  width: 50px !important;
+  height: 50px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.workspace-app .brand-mark img {
+  width: 50px !important;
+  height: 50px !important;
+  display: block !important;
+}
+
+.workspace-app .sidebar-brand-copy strong {
+  color: #ffffff !important;
+  font-size: var(--fs-lg) !important;
+  line-height: 1.1 !important;
+  font-weight: 850 !important;
+}
+
+.workspace-app .sidebar-brand-copy span {
+  color: #c2d3e8 !important;
+  font-size: var(--fs-2xs) !important;
+  font-weight: 650 !important;
+}
+
+.workspace-app .sidebar-nav {
+  padding: 14px 9px 90px !important;
+  scrollbar-gutter: stable;
+}
+
+.workspace-app .nav-section {
+  margin-bottom: 16px !important;
+}
+
+.workspace-app .nav-label {
+  padding: 10px 12px 6px !important;
+  color: #c2d3e8 !important;
+  font-size: var(--fs-3xs) !important;
+  line-height: 1.25 !important;
+  font-weight: 850 !important;
+  letter-spacing: 0.09em !important;
+}
+
+.workspace-app .nav-link {
+  min-height: 44px !important;
+  margin: 3px 0 !important;
+  padding: 10px 12px !important;
+  border-radius: 12px !important;
+  color: #edf4fc !important;
+  font-size: var(--fs-sm) !important;
+  line-height: 1.2 !important;
+  font-weight: 750 !important;
+}
+
+.workspace-app .nav-link svg {
+  width: 18px !important;
+  height: 18px !important;
+  flex: 0 0 auto;
+}
+
+.workspace-app .nav-link:hover {
+  background: rgba(159, 196, 235, 0.16) !important;
+  color: #ffffff !important;
+}
+
+.workspace-app .nav-link.active {
+  background: var(--navy-mid) !important;
+  color: #ffffff !important;
+  box-shadow: inset 4px 0 0 var(--focus) !important;
+}
+
+.workspace-app .sidebar-footer,
+.workspace-app .scope-chip {
+  display: none !important;
+}
+
+/* =========================
+   Topbar and workspace tabs
+   ========================= */
+
+.workspace-app .topbar {
+  min-height: 70px !important;
+  background: #ffffff !important;
+  border-bottom: 1px solid var(--line) !important;
+  box-shadow: 0 3px 16px rgba(16, 40, 72, 0.05) !important;
+}
+
+.workspace-app .org-title strong {
+  color: var(--text) !important;
+  font-size: var(--fs-md) !important;
+  font-weight: 850 !important;
+}
+
+.workspace-app .org-title span {
+  color: var(--muted) !important;
+  font-size: var(--fs-3xs) !important;
+  font-weight: 650 !important;
+}
+
+.workspace-app .assistant-topbar {
+  color: var(--navy) !important;
+  background: var(--navy-soft) !important;
+  border: 1px solid #b9cbe1 !important;
+  font-size: var(--fs-xs) !important;
+  font-weight: 800 !important;
+}
+
+.workspace-app .avatar {
+  background: linear-gradient(
+    135deg,
+    var(--navy-mid),
+    var(--navy)
+  ) !important;
+  color: #ffffff !important;
+}
+
+.workspace-app .workspace-strip {
+  background: #eef4fb !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+
+/* FIX: .workspace-strip-inner, .workspace-context và .workspace-tabs
+   chưa từng có quy tắc bố cục (display/gap/padding) ở bất kỳ đâu trong
+   toàn bộ codebase - chỉ có màu chữ nằm rải rác ở 2 file CSS đã xóa.
+   Đây là nguyên nhân "nghĩa vụĐiều hành QLCL" dính liền nhau và các tab
+   con (Kế hoạch/Lịch QLCL/Chỉ đạo.../Nghĩa vụ báo cáo) chen chúc không
+   có khoảng cách. Viết đầy đủ bố cục ở đây - nơi duy nhất còn tồn tại
+   lâu dài, không rải ra file khác nữa. */
+.workspace-app .workspace-strip-inner {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 20px !important;
+  padding: 10px 24px !important;
+  min-height: 58px !important;
+}
+
+.workspace-app .workspace-context {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  flex: 0 0 auto !important;
+}
+
+.workspace-app .workspace-context span {
+  font-size: var(--fs-3xs) !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: var(--muted) !important;
+  font-weight: 800 !important;
+}
+
+.workspace-app .workspace-context strong {
+  font-size: var(--fs-md) !important;
+  color: var(--text) !important;
+  font-weight: 850 !important;
+}
+
+.workspace-app .workspace-tabs {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+  flex: 1 1 auto !important;
+}
+
+.workspace-app .workspace-tab {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 8px 14px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--line) !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+  color: #5d6f84 !important;
+  font-size: var(--fs-xs) !important;
+  font-weight: 750 !important;
+}
+
+.workspace-app .workspace-tab svg {
+  flex: 0 0 auto !important;
+  width: 16px !important;
+  height: 16px !important;
+}
+
+.workspace-app .workspace-tab:hover {
+  background: var(--navy-soft) !important;
+  color: var(--navy) !important;
+}
+
+.workspace-app .workspace-tab.active {
+  background: var(--navy-soft) !important;
+  color: var(--navy) !important;
+  border-color: var(--navy) !important;
+}
+
+@media (max-width: 760px) {
+  .workspace-app .workspace-strip-inner {
+    padding: 8px 14px !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+  }
+  .workspace-app .workspace-context {
+    width: 100% !important;
+  }
+  .workspace-app .workspace-tabs {
+    flex-wrap: wrap !important;
+    overflow-x: visible !important;
+    width: 100% !important;
+    gap: 6px !important;
+  }
+  .workspace-app .workspace-tab {
+    flex: 1 1 auto !important;
+    justify-content: center !important;
+    padding: 9px 10px !important;
+    font-size: var(--fs-2xs) !important;
+  }
+}
+
+/* =========================
+   Main content
+   ========================= */
+
+.workspace-app .content {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+}
+
+.workspace-app .page-header h1 {
+  color: var(--text) !important;
+  font-size: var(--fs-2xl) !important;
+  line-height: 1.2 !important;
+  font-weight: 850 !important;
+  letter-spacing: -0.025em !important;
+}
+
+.workspace-app .page-header p,
+.workspace-app .muted {
+  color: var(--muted) !important;
+  opacity: 1 !important;
+}
+
+.workspace-app .eyebrow {
+  color: var(--navy) !important;
+  font-size: var(--fs-3xs) !important;
+  font-weight: 850 !important;
+  letter-spacing: 0.1em !important;
+}
+
+.workspace-app .panel,
+.workspace-app .card,
+.workspace-app .kpi-card {
+  background: #ffffff !important;
+  border-color: var(--line) !important;
+}
+
+.workspace-app .kpi-card span {
+  color: var(--muted) !important;
+  font-size: var(--fs-2xs) !important;
+  font-weight: 750 !important;
+}
+
+.workspace-app .kpi-card strong {
+  color: var(--text) !important;
+  font-size: 30px !important;
+  font-weight: 850 !important;
+}
+
+.workspace-app .button.primary {
+  background: var(--navy) !important;
+  border-color: var(--navy-dark) !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+}
+
+.workspace-app .button.primary:hover {
+  background: var(--navy-mid) !important;
+}
+
+/* =========================
+   Modal contract
+   Header and footer fixed,
+   only body scrolls.
+
+   IMPORTANT - root cause of "một số modal đúng, một số modal lỗi":
+   this contract only matches THREE named wrapper classes
+   (.modal-card, .domain-create-modal, .lifecycle-modal-card).
+   The post-mortem lists 15+ distinct modal screens (Finding, CAPA,
+   Audit/Tracer, báo cáo sự cố, v.v.) - any of those whose React
+   component uses a different wrapper class name will NOT get this
+   contract and will keep breaking, regardless of how many times this
+   file is edited.
+
+   Two things need to happen, in order:
+   1) Run this to find every distinct wrapper class actually used:
+        grep -rn "modal-backdrop" src/ --include="*.tsx" -A 3 | grep -v node_modules
+   2) Standardize: every modal wrapper component should render with
+      the shared attribute below, in addition to (not instead of) its
+      existing class, so this contract only needs to be written once:
+        <div className="modal-backdrop">
+          <div className="modal-card" data-modal-root>
+   The selectors below match on [data-modal-root] as the durable,
+   naming-independent hook, and keep the three legacy class names as
+   a fallback so nothing regresses before the JSX is updated.
+   ========================= */
+
+.modal-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important; /* fallback for browsers without dvh */
+  height: 100dvh !important;
+  z-index: 1000 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 8px !important;
+  overflow: hidden !important;
+}
+
+.modal-backdrop > .modal-card,
+.modal-backdrop > .domain-create-modal,
+.modal-backdrop > .lifecycle-modal-card,
+.modal-backdrop > [data-modal-root] {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  width: min(920px, 100%) !important;
+  height: calc(100vh - 16px) !important;
+  height: calc(100dvh - 16px) !important;
+  max-height: calc(100dvh - 16px) !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+
+.modal-backdrop > .modal-card > .modal-head,
+.modal-backdrop > .domain-create-modal > .modal-head,
+.modal-backdrop > .lifecycle-modal-card > .modal-head,
+.modal-backdrop > [data-modal-root] > .modal-head {
+  flex: 0 0 auto !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 5 !important;
+  background: #ffffff !important;
+}
+
+.modal-backdrop > .modal-card > .modal-body,
+.modal-backdrop > .domain-create-modal > .domain-create-grid,
+.modal-backdrop > .lifecycle-modal-card > .lifecycle-modal-body,
+.modal-backdrop > [data-modal-root] > .modal-body {
+  flex: 1 1 auto !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+.modal-backdrop > .modal-card > .modal-footer,
+.modal-backdrop > .modal-card > .modal-actions,
+.modal-backdrop > .domain-create-modal > .modal-footer,
+.modal-backdrop > .lifecycle-modal-card > .lifecycle-modal-footer,
+.modal-backdrop > [data-modal-root] > .modal-footer,
+.modal-backdrop > [data-modal-root] > .modal-actions,
+.modal-backdrop > .modal-card > form > .modal-footer,
+.modal-backdrop > .modal-card > form > .modal-actions {
+  flex: 0 0 auto !important;
+  min-height: 70px !important;
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 6 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  background: #f8fbff !important;
+  border-top: 1px solid var(--line) !important;
+  box-shadow: 0 -10px 22px rgba(16, 40, 72, 0.12) !important;
+}
+
+/* FIX: domain-create-client.tsx (dùng cho Chỉ đạo/Yêu cầu, Nghĩa vụ báo
+   cáo, Tự đánh giá, Audit/Tracer, Tiếp đoàn...) lồng nội dung trong
+   <form> và đặt tên vùng cuộn là .domain-create-grid thay vì
+   .modal-body - rule .modal-body phía trên không khớp nên vùng này
+   không được lệnh co giãn/cuộn chắc chắn, đẩy nút Lưu khuất khỏi màn
+   hình. Thêm đúng selector cho trường hợp này. */
+.modal-backdrop > .modal-card > form > .domain-create-grid {
+  flex: 1 1 auto !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+.modal-backdrop > .modal-card > form,
+.modal-backdrop > [data-modal-root] > form {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+.modal-backdrop > .modal-card > form > .modal-body,
+.modal-backdrop > [data-modal-root] > form > .modal-body {
+  flex: 1 1 auto !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+}
+
+.workspace-app .mobile-bottom-nav {
+  display: none;
+}
+
+/* =========================
+   Responsive mobile
+   ========================= */
+
+@media (max-width: 860px) {
+  .workspace-app {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .workspace-app .sidebar {
+    width: min(326px, 88vw) !important;
+    transform: translateX(-105%);
+    transition: transform 0.22s ease;
+  }
+
+  .workspace-app .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .workspace-app .sidebar-close {
+    display: inline-flex !important;
+    margin-left: auto;
+    color: #ffffff !important;
+  }
+
+  .workspace-app .topbar {
+    min-height: 64px !important;
+  }
+
+  .workspace-app .nav-link {
+    min-height: 46px !important;
+    font-size: var(--fs-md) !important;
+  }
+
+  .workspace-app .page-header h1 {
+    font-size: 24px !important;
+  }
+
+  .workspace-app .workspace-tab {
+    font-size: var(--fs-xs) !important;
+  }
+
+  .modal-backdrop {
+    align-items: center !important;
+    padding: 8px 8px 76px !important;
+  }
+
+  .modal-backdrop > .modal-card,
+  .modal-backdrop > .domain-create-modal,
+  .modal-backdrop > .lifecycle-modal-card,
+  .modal-backdrop > [data-modal-root] {
+    width: 100% !important;
+    /* FIX: 84px was an undocumented magic number that happened to be
+       ~2px off from (--mobile-nav-h + padding). Derive it instead. */
+    height: calc(100vh - var(--mobile-nav-h) - var(--mobile-nav-gap)) !important;
+    height: calc(100dvh - var(--mobile-nav-h) - var(--mobile-nav-gap)) !important;
+    max-height: calc(100dvh - var(--mobile-nav-h) - var(--mobile-nav-gap)) !important;
+    border-radius: 18px !important;
+  }
+
+  .modal-backdrop > .modal-card > .modal-footer,
+  .modal-backdrop > .modal-card > .modal-actions,
+  .modal-backdrop > [data-modal-root] > .modal-footer,
+  .modal-backdrop > [data-modal-root] > .modal-actions {
+    min-height: 70px !important;
+    padding: 10px 14px !important;
+  }
+
+  .modal-backdrop > .modal-card > .modal-footer .button,
+  .modal-backdrop > .modal-card > .modal-actions .button,
+  .modal-backdrop > [data-modal-root] > .modal-footer .button,
+  .modal-backdrop > [data-modal-root] > .modal-actions .button {
+    min-height: 44px !important;
+  }
+
+  .mobile-bottom-nav {
+    position: fixed !important;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 900 !important;
+    min-height: var(--mobile-nav-h);
+    background: #ffffff !important;
+    border-top: 1px solid var(--line) !important;
+    display: flex !important;
+    align-items: stretch !important;
+    justify-content: space-around !important;
+    padding: 0 !important;
+    padding-bottom: env(safe-area-inset-bottom) !important;
+  }
+
+  /* FIX: .mobile-bottom-nav chưa từng có CSS cho từng mục con (link,
+     button "Menu") - chỉ có khung ngoài, nên icon/chữ trôi tự do không
+     căn giữa, nút Menu hiện viền mặc định của trình duyệt. Viết đầy đủ
+     ở đây, áp dụng chung cho cả <a> và <button> bên trong. */
+  .mobile-bottom-nav > a,
+  .mobile-bottom-nav > button {
+    all: unset !important;
+    box-sizing: border-box !important;
+    flex: 1 1 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    padding: 8px 4px !important;
+    color: var(--muted) !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    text-align: center !important;
+    cursor: pointer !important;
+  }
+
+  .mobile-bottom-nav > a svg,
+  .mobile-bottom-nav > button svg {
+    flex: 0 0 auto !important;
+  }
+
+  .mobile-bottom-nav > a.active,
+  .mobile-bottom-nav > button.active {
+    color: var(--navy) !important;
+  }
+
+  .mobile-bottom-nav .mobile-assistant-icon {
+    position: relative !important;
+    display: inline-flex !important;
+  }
+}

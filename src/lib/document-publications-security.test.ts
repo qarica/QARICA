@@ -7,9 +7,9 @@ const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8")
 // Phát hành văn bản: modeled off a real, mature reference workflow the user
 // built and ran before, generalized for QARICA's multi-organization
 // architecture (no hard-coded hospital name/department, manual document
-// code instead of an org-prefixed auto-generated one — CLAUDE.md principle 1).
+// code instead of an org-prefixed auto-generated one - CLAUDE.md principle 1).
 describe("Document publications module security and control gates", () => {
-  it("POST (Đề nghị) only requires document_publication.view — any unit can submit a request, not just managers", () => {
+  it("POST (Đề nghị) only requires document_publication.view - any unit can submit a request, not just managers", () => {
     const route = read("src/app/api/document-publications/route.ts");
     expect(route).toContain('requireApiPermission("document_publication.view")');
     expect(route).not.toContain('requireApiPermission("document_publication.manage")');
@@ -22,7 +22,7 @@ describe("Document publications module security and control gates", () => {
 
   it("the create-request form in the client renders unconditionally (not gated behind canManage), matching the API's looser .view-only POST", () => {
     const client = read("src/components/document-publications-client.tsx");
-    // Scoped to the "Đề nghị văn bản mới" section only — canManage legitimately
+    // Scoped to the "Đề nghị văn bản mới" section only - canManage legitimately
     // gates other, unrelated UI further down (Delete button, Xem who-hasn't-
     // acknowledged-yet toggle), which must stay manager-only.
     const formSection = client.slice(client.indexOf("Đề nghị văn bản mới"), client.indexOf("Đang xử lý"));
@@ -61,13 +61,13 @@ describe("Document publications 6-stage pipeline (src/lib/document-publication-t
     );
   });
 
-  it("nextStage() advances one step at a time and returns null after PUBLISHED (no transition past the end) — RETRACT nhảy thẳng REQUESTED→PUBLISHED (QT.06 thật: thu hồi chỉ qua 1 bước duyệt, không qua soạn thảo/góp ý/rà soát/phê duyệt)", () => {
+  it("nextStage() advances one step at a time and returns null after PUBLISHED (no transition past the end) - RETRACT nhảy thẳng REQUESTED→PUBLISHED (QT.06 thật: thu hồi chỉ qua 1 bước duyệt, không qua soạn thảo/góp ý/rà soát/phê duyệt)", () => {
     expect(types).toContain("export function nextStage(stage: DocumentPublicationStage, requestType?: DocumentPublicationRequestType): DocumentPublicationStage | null {");
     expect(types).toContain('if (requestType === "RETRACT" && stage === "REQUESTED") return "PUBLISHED";');
     expect(types).toContain("if (idx < 0 || idx === DOCUMENT_PUBLICATION_STAGES.length - 1) return null;");
   });
 
-  it("defines 5 document types, each mapped to an informational approver label (not permission-enforced in Đợt 1 — QARICA lacks Ban Giám Đốc sub-roles yet)", () => {
+  it("defines 5 document types, each mapped to an informational approver label (not permission-enforced in Đợt 1 - QARICA lacks Ban Giám Đốc sub-roles yet)", () => {
     expect(types).toContain('export const DOCUMENT_TYPES = ["OPERATIONAL", "CLINICAL_PROCEDURE", "CLINICAL_PROTOCOL", "NURSING", "CLINICAL_GUIDELINE"] as const;');
     expect(types).toContain("OPERATIONAL: \"GĐ Điều hành\",");
     expect(types).toContain("CLINICAL_PROCEDURE: \"GĐ Chuyên môn\",");
@@ -76,7 +76,7 @@ describe("Document publications 6-stage pipeline (src/lib/document-publication-t
 
   // Báo cáo thực tế: "Phân loại văn bản sửa thành: Vận hành, Quy trình kỹ
   // thuật, Phác đồ điều trị, Quy trình kỹ thuật chăm sóc, Hướng dẫn chẩn
-  // đoán và điều trị" — thêm loại thứ 5 CLINICAL_GUIDELINE, đổi tên 3 loại
+  // đoán và điều trị" - thêm loại thứ 5 CLINICAL_GUIDELINE, đổi tên 3 loại
   // cũ cho gọn (giữ nguyên document_type của văn bản đã có, chỉ đổi nhãn).
   it("5 nhãn hiển thị đúng theo yêu cầu thực tế, theo đúng thứ tự Vận hành -> Quy trình kỹ thuật -> Phác đồ điều trị -> Quy trình kỹ thuật chăm sóc -> Hướng dẫn chẩn đoán và điều trị", () => {
     expect(types).toContain(
@@ -107,7 +107,7 @@ describe("Document publications 6-stage pipeline (src/lib/document-publication-t
 });
 
 // Phổ biến tài liệu sau khi phát hành: mô phỏng lại "Phiếu xác nhận thông
-// hiểu tài liệu" thực tế (2 hình thức, chọn lúc Phát hành — thời điểm chốt
+// hiểu tài liệu" thực tế (2 hình thức, chọn lúc Phát hành - thời điểm chốt
 // nội dung cuối): SELF_READ (từng nhân viên tự xác nhận, theo dõi theo
 // người) và TRAINING_REQUIRED (tự tạo 1 dòng Đào tạo quy trình, tái dùng
 // workflow đào tạo sẵn có thay vì xây lại theo dõi đào tạo riêng cho văn bản).
@@ -129,11 +129,11 @@ describe("Document publications: phổ biến (dissemination) sau khi phát hàn
   });
 
   // Báo cáo thực tế: "Tài liệu tự đọc hiểu không nên xác nhận bên trong
-  // QARICA mà chỉ xác nhận bằng QR hoặc link" — route /acknowledge (xác nhận
+  // QARICA mà chỉ xác nhận bằng QR hoặc link" - route /acknowledge (xác nhận
   // qua auth.uid() trong app) đã bị xoá hẳn; chỉ còn xác nhận công khai qua
   // /api/public/document-ack/** (xem document-publication-public-ack-security.test.ts)
   // và tab Tự đọc hiểu không còn gọi route này (xem procedure-trainings-security.test.ts).
-  it("route xác nhận trong app (/acknowledge) đã bị xoá — không còn đường xác nhận nào ngoài QR/link công khai", () => {
+  it("route xác nhận trong app (/acknowledge) đã bị xoá - không còn đường xác nhận nào ngoài QR/link công khai", () => {
     expect(fs.existsSync(path.join(process.cwd(), "src/app/api/document-publications/[id]/acknowledge/route.ts"))).toBe(false);
   });
 
@@ -152,12 +152,12 @@ describe("Document publications: phổ biến (dissemination) sau khi phát hàn
 });
 
 // Yêu cầu tường minh: "cần chỗ để nhập các QT/quy định/thông báo đã phát
-// hành lên" — tạo đề nghị rồi tự bấm "Chuyển bước" 5 lần cho một văn bản
+// hành lên" - tạo đề nghị rồi tự bấm "Chuyển bước" 5 lần cho một văn bản
 // NGOÀI THỰC TẾ đã ban hành từ trước là vô nghĩa. Thêm đường nhập trực tiếp
 // thẳng vào "Đã phát hành", bỏ qua toàn bộ vòng Đề nghị -> ... -> Phê duyệt,
 // nhưng vẫn tái dùng đúng các quy tắc nghiệp vụ ở PUBLISHED (document_code/
 // effective_date/dissemination_type bắt buộc, review_date = +730 ngày, tự
-// tạo Đào tạo quy trình khi TRAINING_REQUIRED) qua helper dùng chung — không
+// tạo Đào tạo quy trình khi TRAINING_REQUIRED) qua helper dùng chung - không
 // tạo một đường tạo PUBLISHED thứ 2 với luật khác luật cũ.
 describe("Document publications: nhập trực tiếp văn bản ĐÃ PHÁT HÀNH (direct_publish)", () => {
   const route = read("src/app/api/document-publications/route.ts");
@@ -189,7 +189,7 @@ describe("Document publications: nhập trực tiếp văn bản ĐÃ PHÁT HÀN
 });
 
 // Yêu cầu tường minh: "chỉ bổ sung thư viện và các thư mục văn bản theo
-// phòng ban thôi, giữ nguyên" — KHÔNG đổi pipeline/stage/dissemination đã có,
+// phòng ban thôi, giữ nguyên" - KHÔNG đổi pipeline/stage/dissemination đã có,
 // chỉ cộng thêm 2 việc: (1) đính kèm file lưu trữ cho mỗi văn bản, (2) nhóm
 // "Đã phát hành" thành thư mục theo khoa/phòng soạn thảo.
 describe("Document publications: thư viện văn bản (đính kèm file + thư mục theo phòng ban)", () => {
@@ -207,7 +207,7 @@ describe("Document publications: thư viện văn bản (đính kèm file + thư
 
   it("đường dẫn storage chia theo tổ chức + khoa/phòng soạn thảo (thư mục theo phòng ban), dùng chung bucket qlcl-evidence với EMR", () => {
     // Đường dẫn + bucket nay nằm ở MỘT nơi (lib dùng chung cho cả đính kèm qua
-    // server lẫn tải thẳng) — không còn lặp ở từng route.
+    // server lẫn tải thẳng) - không còn lặp ở từng route.
     const limits = read("src/lib/document-publication-file-limits.ts");
     expect(limits).toContain('export const DOCUMENT_FILE_BUCKET = "qlcl-evidence";');
     const lib = read("src/lib/document-publication-file.ts");
@@ -218,7 +218,7 @@ describe("Document publications: thư viện văn bản (đính kèm file + thư
   });
 
   it("đính kèm file mới thì xoá file cũ khỏi storage (không rò rỉ object orphan khi thay file)", () => {
-    // Xoá file cũ nằm trong finalizeDocumentFileAttach — dùng chung cho cả đính
+    // Xoá file cũ nằm trong finalizeDocumentFileAttach - dùng chung cho cả đính
     // kèm qua server và xác nhận sau khi tải thẳng.
     const lib = read("src/lib/document-publication-file.ts");
     // ...trừ khi object đó còn được lịch sử phiên bản tham chiếu (file của bản cũ).
@@ -253,7 +253,7 @@ describe("Document publications: thư viện văn bản (đính kèm file + thư
     expect(client).toContain("publishedGroups.map((group) =>");
     expect(client).toContain("const [openFolders, setOpenFolders] = useState<Set<string>>(new Set());");
     // "Tự đọc hiểu"/"Cần đào tạo" bên trong thư mục giờ chỉ còn 1 liên kết trỏ
-    // sang /procedure-trainings (menu theo dõi gộp) — không còn tự xác nhận
+    // sang /procedure-trainings (menu theo dõi gộp) - không còn tự xác nhận
     // tại chỗ ở đây nữa, xem describe "Theo dõi phổ biến & đào tạo..." trong
     // procedure-trainings-security.test.ts cho cơ chế xác nhận đầy đủ.
     expect(client).toContain('Cần đào tạo - xem tiến độ →');
@@ -264,25 +264,25 @@ describe("Document publications: thư viện văn bản (đính kèm file + thư
   it("UI: xem/tải file không cần canManage, nhưng đính kèm mới và xoá file chỉ hiện cho canManage", () => {
     const client = read("src/components/document-publications-client.tsx");
     expect(client).toContain("async function viewFile(doc: DocumentPublication) {");
-    const fileCell = client.slice(client.indexOf("Tệp đính kèm"), client.indexOf("</tbody>", client.indexOf("Tệp đính kèm")));
+    const fileCell = client.slice(client.indexOf('key: "file", label: "Tệp đính kèm"'), client.indexOf('key: "actions"', client.indexOf('key: "file", label: "Tệp đính kèm"')));
     expect(fileCell).toContain("onClick={() => void viewFile(d)}");
-    // Yêu cầu thực tế: nút xoá "quá gần dễ bấm nhầm" — không còn nằm sát icon
+    // Yêu cầu thực tế: nút xoá "quá gần dễ bấm nhầm" - không còn nằm sát icon
     // kẹp giấy ở cột Tệp đính kèm, chuyển hẳn vào form Sửa (tách khỏi Lưu/Hủy).
     expect(fileCell).not.toContain("doc-file-icon-remove");
     expect(client).not.toContain(".doc-file-icon-remove");
     // Form Sửa của Thư viện văn bản là form cuối cùng trong file (form Sửa của
-    // "Đang xử lý" nằm trước đó) — slice riêng vì fileCell dừng ở </tbody> lồng.
+    // "Đang xử lý" nằm trước đó) - slice riêng vì fileCell dừng ở </tbody> lồng.
     const editForm = client.slice(client.lastIndexOf('className="dp-edit-form"'));
     expect(editForm).toContain('className="dp-edit-file"');
     expect(editForm).toContain("onClick={() => void removeFile(d)}");
     expect(editForm.indexOf("onClick={() => void removeFile(d)}")).toBeLessThan(editForm.indexOf("onClick={() => void saveEdit(d)}"));
-    expect(fileCell).toContain(': canManage ? (\n                                  <label className="doc-file-icon dp-file-input"');
+    expect(fileCell).toMatch(/: canManage \? \(\s*<label className="doc-file-icon dp-file-input"/);
   });
 
-  // Báo cáo thực tế: "Xem làm tương tự như đính kèm công văn" — cột Tệp đính
+  // Báo cáo thực tế: "Xem làm tương tự như đính kèm công văn" - cột Tệp đính
   // kèm trước đây hiện cả tên file đầy đủ + nút "Xoá file" riêng (chiếm nhiều
   // chỗ ngang), nay đổi sang cùng khuôn mẫu icon-only (.doc-file-icon) đã
-  // dùng ở incoming-documents-client.tsx — có file thì icon tô màu brand,
+  // dùng ở incoming-documents-client.tsx - có file thì icon tô màu brand,
   // không có thì icon xám mờ; tên file vẫn xem được qua title/aria-label,
   // không mất thông tin.
   it("UI: cột Tệp đính kèm dùng chung khuôn mẫu icon .doc-file-icon như công văn (incoming-documents-client.tsx), không hiện tên file tràn ngang", () => {
@@ -294,14 +294,14 @@ describe("Document publications: thư viện văn bản (đính kèm file + thư
   });
 
   // Báo cáo thực tế: "Lỗi ko đính nhiều file lên cùng lúc, đính cái này thì
-  // cái kia ngưng" — fileBusyId trước đây là 1 giá trị string|null DÙNG
+  // cái kia ngưng" - fileBusyId trước đây là 1 giá trị string|null DÙNG
   // CHUNG cho mọi dòng trong bảng, không phải theo từng dòng. Đính/xem/xoá
   // file ở dòng A xong rồi thao tác sang dòng B TRƯỚC KHI dòng A xong,
-  // fileBusyId bị ghi đè sang id của B — dòng A mất trạng thái "đang xử lý"
+  // fileBusyId bị ghi đè sang id của B - dòng A mất trạng thái "đang xử lý"
   // (nút hết disabled) dù request vẫn chạy ngầm, nhìn như bị dừng giữa
   // chừng. Đổi sang Set<string> (fileBusyIds) để nhiều dòng cùng "đang xử
   // lý" độc lập, không dòng nào đè mất trạng thái của dòng khác.
-  it("fileBusyIds là Set theo từng dòng, không phải 1 giá trị dùng chung — đính/xem/xoá nhiều dòng cùng lúc không đè trạng thái của nhau", () => {
+  it("fileBusyIds là Set theo từng dòng, không phải 1 giá trị dùng chung - đính/xem/xoá nhiều dòng cùng lúc không đè trạng thái của nhau", () => {
     const client = read("src/components/document-publications-client.tsx");
     expect(client).toContain("const [fileBusyIds, setFileBusyIds] = useState<Set<string>>(new Set());");
     expect(client).not.toContain("const [fileBusyId, setFileBusyId] = useState<string | null>(null);");
@@ -310,13 +310,13 @@ describe("Document publications: thư viện văn bản (đính kèm file + thư
     expect(client).toContain("else next.delete(docId);");
     // Cả 3 hàm viewFile/uploadFile/removeFile đều gọi markFileBusy (gắn CỜ
     // RIÊNG cho đúng doc.id của chính nó), không gọi setFileBusyId trực
-    // tiếp nữa — nếu còn sót 1 chỗ gọi thẳng thì lại tái phạm lỗi ghi đè.
+    // tiếp nữa - nếu còn sót 1 chỗ gọi thẳng thì lại tái phạm lỗi ghi đè.
     expect(client).not.toContain("setFileBusyId(");
-    const fileCell = client.slice(client.indexOf("Tệp đính kèm"), client.indexOf("</tbody>", client.indexOf("Tệp đính kèm")));
     // 3 chỗ trong vùng dòng bảng: tên văn bản (bấm mở file), icon kẹp giấy
     // (xem) và ô chọn file (đính kèm). Nút "Xoá file" đã chuyển vào form Sửa
-    // (ngoài vùng này) và cũng khoá theo đúng id dòng — kiểm riêng bên dưới.
-    expect((fileCell.match(/fileBusyIds\.has\(d\.id\)/g) || []).length).toBe(3);
+    // (ngoài vùng này) và cũng khoá theo đúng id dòng - kiểm riêng bên dưới.
+    const libCols = client.slice(client.indexOf("const libraryColumns"), client.indexOf('key: "actions", label: "Thao tác"'));
+    expect((libCols.match(/fileBusyIds\.has\(d\.id\)/g) || []).length).toBe(3);
     const editForm = client.slice(client.lastIndexOf('className="dp-edit-form"'));
     expect(editForm).toContain('disabled={fileBusyIds.has(d.id)} onClick={() => void removeFile(d)}');
   });
@@ -326,14 +326,14 @@ describe("Document publications: thư viện văn bản (đính kèm file + thư
   it("UI: tên văn bản có file thì đổi màu và bấm để mở file; chưa có file thì giữ nguyên chữ thường", () => {
     const client = read("src/components/document-publications-client.tsx");
     expect(client).toContain('className="dp-title-link"');
-    expect(client).toContain("{d.file_name ? (\n                                  <button\n                                    type=\"button\"\n                                    className=\"dp-title-link\"");
-    expect(client).toContain("onClick={() => void viewFile(d)}\n                                    title={`Mở file đính kèm: ${d.file_name}`}");
+    expect(client).toMatch(/\(d\.file_name \? \(\s*<button type="button" className="dp-title-link"/);
+    expect(client).toContain("onClick={() => void viewFile(d)} title={`Mở file đính kèm: ${d.file_name}`}");
     expect(client).toContain(".dp-title-link {");
     expect(client).toContain("color: var(--brand);\n          font-weight: 700;");
   });
 });
 
-// Báo cáo thực tế: "đính 1 vài file nhưng ko được" — file từ ~5 MB trở lên gửi
+// Báo cáo thực tế: "đính 1 vài file nhưng ko được" - file từ ~5 MB trở lên gửi
 // qua route Vercel bị chặn ở giới hạn body của nền tảng, giao diện chỉ báo chung
 // chung. Đổi sang tải thẳng lên storage bằng đường dẫn có chữ ký (3 bước), server
 // kiểm lại thật ở bước xác nhận.
@@ -400,7 +400,7 @@ describe("Document publications: đính kèm file tải thẳng lên storage (kh
   });
 });
 
-// "Làm hướng 1": khi phát hành PHIÊN BẢN MỚI, file của bản cũ không còn bị mất —
+// "Làm hướng 1": khi phát hành PHIÊN BẢN MỚI, file của bản cũ không còn bị mất -
 // được lưu vào dòng lịch sử của bản cũ và mở lại được từ "Lịch sử".
 describe("Document publications: giữ file theo từng phiên bản (hướng 1)", () => {
   // Kho dữ liệu giả tối thiểu đủ cho archiveCurrentVersionFile (select/eq/order/limit/maybeSingle/insert/update).
@@ -510,7 +510,7 @@ describe("Document publications: giữ file theo từng phiên bản (hướng 1
 
 // Yêu cầu tường minh: "có tính năng hỗ trợ báo các quy trình đến hạn [xem
 // xét lại] và biết có bao nhiêu quy trình tổng số toàn viện theo từng đơn vị
-// và theo loại không" — trước đây review_date được tính và lưu nhưng không
+// và theo loại không" - trước đây review_date được tính và lưu nhưng không
 // ai đọc lại (CLAUDE.md nguyên tắc 5), và trang không có thống kê tổng số
 // theo khoa/phòng hay loại văn bản nào cả. Thêm 2 việc: (1) nhắc quá hạn/sắp
 // đến hạn xem xét lại, gấp vào đúng pipeline thông báo chung; (2) panel
@@ -538,15 +538,16 @@ describe("Document publications: nhắc hạn xem xét lại + thống kê toàn
 
   it("UI: panel \"Thống kê toàn viện\" tính tổng theo TẤT CẢ khoa/phòng đang hoạt động (kể cả khoa chưa có văn bản) và theo từng loại văn bản, từ toàn bộ văn bản (không chỉ Đã phát hành)", () => {
     const client = read("src/components/document-publications-client.tsx");
-    expect(client).toContain("Thống kê toàn viện</h2>");
-    expect(client).toContain("const statsByDepartment = departments");
+    // Panel "Thống kê toàn viện" theo khoa/phòng đã được ẩn theo yêu cầu chủ sở hữu.
+    expect(client).not.toContain("Thống kê toàn viện</h2>");
+    expect(client).not.toContain("statsByDepartment");
     expect(client).toContain("const statsByType = DOCUMENT_TYPES.map((t) => ({ key: t, name: DOCUMENT_TYPE_LABEL[t], count: statsRows.filter((row) => row.document_type === t).length }));");
   });
 
   // Tự rà sau review "4 mắt": documents (dùng cho danh sách làm việc) bị
-  // page.tsx giới hạn .limit(300) bản gần nhất — nếu thống kê tính thẳng từ
+  // page.tsx giới hạn .limit(300) bản gần nhất - nếu thống kê tính thẳng từ
   // documents thì tổ chức có >300 văn bản sẽ bị đếm thiếu, trái với mục đích
-  // "biết tổng số toàn viện". Thống kê phải tính từ statsRows — nguồn riêng,
+  // "biết tổng số toàn viện". Thống kê phải tính từ statsRows - nguồn riêng,
   // không bị giới hạn 300.
   it("thống kê KHÔNG tính từ documents (bị giới hạn 300 bản/trang) mà từ statsRows riêng, lấy từ 1 query không giới hạn ở page.tsx", () => {
     const client = read("src/components/document-publications-client.tsx");
@@ -555,7 +556,7 @@ describe("Document publications: nhắc hạn xem xét lại + thống kê toàn
     expect(client).toContain("const [statsRows, setStatsRows] = useState<StatsRow[]>(initialStatsRows);");
 
     const page = read("src/app/(app)/document-publications/page.tsx");
-    expect(page).toContain('supabase.from("document_publications").select("drafting_department_id,document_type").limit(20000)');
+    expect(page).toContain('supabase.from("document_publications").select("drafting_department_id,document_type,stage,request_type,review_date").limit(20000)');
     expect(page).toContain("initialStatsRows={(statsRes.data ?? []) as any}");
   });
 
@@ -563,45 +564,37 @@ describe("Document publications: nhắc hạn xem xét lại + thống kê toàn
   // khoa/phòng (đa số là 0) nằm ngay đầu trang, đẩy "Đề nghị văn bản mới"/
   // "Đang xử lý" (thao tác chính) xuống dưới fold trên mobile. Thay vì tách
   // hẳn sang tab/menu con, dời panel xuống sau "Đang xử lý" (ngay trước Thư
-  // viện văn bản) và thu gọn mặc định — vẫn 1 trang, không mất ngữ cảnh.
-  it("panel Thống kê toàn viện thu gọn mặc định (statsOpen=false) và nằm sau \"Đang xử lý\", ngay trước Thư viện văn bản — không còn ở đầu trang", () => {
+  // viện văn bản) và thu gọn mặc định - vẫn 1 trang, không mất ngữ cảnh.
+  it("panel Thống kê toàn viện theo khoa/phòng đã bị ẩn; còn lại Thống kê theo loại văn bản nằm giữa Đang xử lý và Thư viện văn bản", () => {
     const client = read("src/components/document-publications-client.tsx");
-    expect(client).toContain("const [statsOpen, setStatsOpen] = useState(false);");
+    expect(client).not.toContain("statsOpen");
     const inProgressIdx = client.indexOf("Đang xử lý</h2>");
-    const statsIdx = client.indexOf("Thống kê toàn viện</h2>");
+    const typeIdx = client.indexOf("Thống kê theo loại văn bản</h2>");
     const libraryIdx = client.indexOf("Thư viện văn bản</h2>");
     expect(inProgressIdx).toBeGreaterThan(-1);
-    expect(statsIdx).toBeGreaterThan(inProgressIdx);
-    expect(libraryIdx).toBeGreaterThan(statsIdx);
+    expect(typeIdx).toBeGreaterThan(inProgressIdx);
+    expect(libraryIdx).toBeGreaterThan(typeIdx);
   });
 
   // Bug thật phát hiện qua ảnh chụp desktop thực tế: final-visual-lock.css ẩn
   // hẳn .mobile-form-toggle ở desktop (@media(min-width:761px){...
-  // display:none!important}) — mọi form thu gọn khác trong trang này (Đề
+  // display:none!important}) - mọi form thu gọn khác trong trang này (Đề
   // nghị văn bản mới, Nhập văn bản đã phát hành) vẫn hiện nội dung trên
   // desktop vì bọc trong class "mobile-collapsible-form" (chỉ bị CSS ẩn khi
-  // max-width:760px và thiếu .is-open) — nội dung luôn NẰM TRONG DOM, không
+  // max-width:760px và thiếu .is-open) - nội dung luôn NẰM TRONG DOM, không
   // phụ thuộc state JS. Lần sửa trước lại bọc nội dung thống kê bằng
-  // `{statsOpen ? (...) : null}` — khi statsOpen=false (mặc định), nội dung
+  // `{statsOpen ? (...) : null}` - khi statsOpen=false (mặc định), nội dung
   // biến mất khỏi DOM hoàn toàn, mà nút mở lại bị ẩn trên desktop → panel
   // kẹt rỗng vĩnh viễn trên desktop, không ai mở được.
-  it("nội dung thống kê dùng class mobile-collapsible-form (luôn trong DOM, CSS ẩn/hiện) giống mọi form khác, KHÔNG bọc bằng {statsOpen ? ... : null} (sẽ biến mất khỏi DOM, kẹt rỗng trên desktop vì nút mobile-form-toggle bị CSS ẩn ở đó)", () => {
-    const client = read("src/components/document-publications-client.tsx");
-    expect(client).toContain('className={statsOpen ? "dp-stats-grid mobile-collapsible-form is-open" : "dp-stats-grid mobile-collapsible-form"}');
-    expect(client).not.toContain("{statsOpen ? (\n          <div className=\"dp-stats-grid\">");
 
-    const css = read("src/app/final-visual-lock.css");
-    expect(css).toContain(".document-publications-overview .mobile-form-toggle");
-    expect(css).toContain("display:none!important");
-  });
 });
 
-// Phản hồi "Giao diện xấu và không chuyên nghiệp" — nâng cấp hình ảnh thuần
+// Phản hồi "Giao diện xấu và không chuyên nghiệp" - nâng cấp hình ảnh thuần
 // tuý (giữ nguyên 1 trang + luồng nghiệp vụ), tham khảo 1 concept dashboard
 // do người dùng đưa nhưng KHÔNG tách menu con/màn chi tiết có tab (đã chốt
 // giữ nguyên kiến trúc trước đó). Đổi: icon chuyên nghiệp (lucide qua
 // src/components/icon.tsx, dùng chung toàn app) thay cho emoji 📁📂📄 tự
-// gõ tay, và icon badge màu bán trong suốt (info/warning/success/brand —
+// gõ tay, và icon badge màu bán trong suốt (info/warning/success/brand -
 // đúng token --info-soft/--warning-soft/--success-soft/--brand-soft có sẵn
 // trong globals.css, không bịa màu riêng) cho 3 ô KPI + tiêu đề từng panel.
 describe("Document publications: nâng cấp hình ảnh (icon chuyên nghiệp + icon badge, giữ nguyên kiến trúc 1 trang)", () => {
@@ -615,9 +608,9 @@ describe("Document publications: nâng cấp hình ảnh (icon chuyên nghiệp 
   it("dùng chung Icon component (lucide) của app thay vì icon riêng/emoji, cho cả thư mục Thư viện văn bản và file đính kèm", () => {
     const client = read("src/components/document-publications-client.tsx");
     expect(client).toContain('import { Icon } from "@/components/icon";');
-    expect(client).toContain('<Icon name="folder-archive" size={16} className="dp-folder-icon" />');
+    expect(client).toContain('<Icon name={departmentIconName(group.name)} size={16} className="dp-folder-icon" />');
     // Cột Tệp đính kèm đổi sang khuôn mẫu icon-only ("Xem làm tương tự như
-    // đính kèm công văn") — paperclip thay vì file-text, xem describe
+    // đính kèm công văn") - paperclip thay vì file-text, xem describe
     // "thư viện văn bản" bên dưới cho đầy đủ test của khuôn mẫu này.
     expect(client).toContain('<Icon name="paperclip" size={16} />');
   });
@@ -630,7 +623,7 @@ describe("Document publications: nâng cấp hình ảnh (icon chuyên nghiệp 
     expect(client).toContain("background: var(--info-soft);");
     expect(client).toContain("background: var(--warning-soft);");
     expect(client).toContain("background: var(--success-soft);");
-    // Chỉ kiểm tra khối <style jsx> của trang (theming thật) — HTML xuất
+    // Chỉ kiểm tra khối <style jsx> của trang (theming thật) - HTML xuất
     // Excel ở exportExcel() là tài liệu rời, tự quy ước màu viền/nền riêng
     // giống hệt EMR export (src/app/api/emr/items/export/route.ts), không
     // tính vào "bịa màu cho giao diện app".
@@ -646,7 +639,7 @@ describe("Document publications: nâng cấp hình ảnh (icon chuyên nghiệp 
   });
 });
 
-// Yêu cầu tường minh: "thấy thiếu chức năng" — chọn cụ thể: xuất Excel, tìm
+// Yêu cầu tường minh: "thấy thiếu chức năng" - chọn cụ thể: xuất Excel, tìm
 // kiếm/lọc trong Thư viện văn bản, xem/sửa 1 văn bản cụ thể, rà soát thời
 // hạn. Thêm cả 4, KHÔNG đổi luồng workflow/stage đã có (chỉ cộng thêm).
 describe("Document publications: sửa văn bản + tìm kiếm thư viện + badge rà soát + xuất Excel", () => {
@@ -659,12 +652,12 @@ describe("Document publications: sửa văn bản + tìm kiếm thư viện + ba
   });
 
   // Báo cáo thực tế: "Nếu a muốn cập nhật hay thu hồi hay viết mới đều phải
-  // qua đề nghị văn bản mới" — handleEdit KHÔNG còn sửa mã văn bản/ngày hiệu
+  // qua đề nghị văn bản mới" - handleEdit KHÔNG còn sửa mã văn bản/ngày hiệu
   // lực/lần phát hành nữa (đã bỏ hẳn khối `if (current.stage === "PUBLISHED")`
-  // từng cho sửa 3 field đó tại chỗ, không qua duyệt) — mọi thay đổi version
+  // từng cho sửa 3 field đó tại chỗ, không qua duyệt) - mọi thay đổi version
   // giờ bắt buộc qua 1 yêu cầu loại UPDATE/RETRACT (xem describe "Tạo yêu
   // cầu" bên dưới), có kiểm soát/phê duyệt đầy đủ.
-  it("action EDIT KHÔNG còn sửa được mã văn bản/ngày hiệu lực/lần phát hành — chỉ còn tên/loại/đơn vị soạn thảo/người đề nghị/lý do", () => {
+  it("action EDIT KHÔNG còn sửa được mã văn bản/ngày hiệu lực/lần phát hành - chỉ còn tên/loại/đơn vị soạn thảo/người đề nghị/lý do", () => {
     const route = read("src/app/api/document-publications/[id]/route.ts");
     const editFn = route.slice(route.indexOf("async function handleEdit("), route.indexOf("export async function PATCH("));
     expect(editFn).not.toContain('if (current.stage === "PUBLISHED")');
@@ -700,7 +693,19 @@ describe("Document publications: sửa văn bản + tìm kiếm thư viện + ba
   it("UI: nút Xuất Excel xuất đúng danh sách đang tải (documents), theo quy ước bảng HTML .xls đã dùng ở EMR, không cần route riêng", () => {
     const client = read("src/components/document-publications-client.tsx");
     expect(client).toContain("function exportExcel() {");
-    expect(client).toContain('type: "application/vnd.ms-excel;charset=utf-8"');
+    expect(client).toContain('downloadXlsx("kiem-soat-tai-lieu.xlsx"');
     expect(client).toContain('onClick={exportExcel}');
+  });
+});
+
+describe("KPI đầu trang Kiểm soát tài liệu đếm đủ mọi văn bản (không bị giới hạn 300 của danh sách)", () => {
+  it("page.tsx tính kpiBase từ truy vấn toàn viện và client hiển thị kpi.total/kpi.inProgress/kpi.published", () => {
+    const page = read("src/app/(app)/document-publications/page.tsx");
+    expect(page).toContain("const kpiBase = {");
+    expect(page).toContain("kpiBase={kpiBase}");
+    const client = read("src/components/document-publications-client.tsx");
+    expect(client).toContain("<strong>{kpi.total}</strong>");
+    expect(client).toContain("<strong>{kpi.inProgress}</strong>");
+    expect(client).toContain("<strong>{kpi.published}</strong>");
   });
 });

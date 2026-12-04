@@ -1,5 +1,5 @@
 // Nhập danh mục vật tư từ Excel/CSV cho Kho hóa chất & VTYT XN. Hàm thuần (không import "@/...") để kiểm thử.
-// Cột nhận theo TÊN tiêu đề (không phân biệt hoa/thường/dấu), không cố định thứ tự — vì file do người dùng tự soạn.
+// Cột nhận theo TÊN tiêu đề (không phân biệt hoa/thường/dấu), không cố định thứ tự - vì file do người dùng tự soạn.
 import { CATEGORY_LABEL, parseUnitPrice, type SupplyCategory } from "./lab-supplies";
 
 export const MAX_IMPORT_ROWS = 2000;
