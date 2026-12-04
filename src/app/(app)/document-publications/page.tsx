@@ -16,7 +16,7 @@ export default async function DocumentPublicationsPage({ searchParams }: { searc
   const canManage = hasPermission(user, "document_publication.manage");
   const supabase = await createClient();
 
-  const [departmentsRes, documentsRes, staffRes, statsRes] = await Promise.all([
+  const [departmentsRes, documentsRes, staffRes, statsRes, publishedRes] = await Promise.all([
     supabase.from("departments").select("id,name").eq("is_active", true).order("name"),
     supabase
       .from("document_publications")
@@ -33,7 +33,20 @@ export default async function DocumentPublicationsPage({ searchParams }: { searc
     // nhất mà documentsRes giới hạn cho danh sách làm việc - truy vấn riêng,
     // chỉ lấy 2 cột nhẹ nên đếm được toàn bộ mà không tải lại nội dung đầy đủ.
     supabase.from("document_publications").select("drafting_department_id,document_type,stage,request_type,review_date").limit(20000),
+    // Thư viện theo khoa phải có ĐỦ mọi văn bản đã phát hành: nếu chỉ lấy 300 bản gần nhất thì khoa có văn bản cũ (vd Khoa Dược) biến mất khỏi thư viện.
+    supabase
+      .from("document_publications")
+      .select(
+        "id,title,document_type,drafting_department_id,requested_by_name,reason,version_label,stage,stage_due_date,current_owner_label,document_code,effective_date,review_date,dissemination_type,file_name,created_at,request_type,target_document_id,retracted_at",
+      )
+      .eq("stage", "PUBLISHED")
+      .order("created_at", { ascending: false })
+      .limit(5000),
   ]);
+  const docById = new Map<string, unknown>();
+  for (const d of [...(documentsRes.data ?? []), ...(publishedRes.data ?? [])] as Array<{ id: string }>) if (!docById.has(d.id)) docById.set(d.id, d);
+  const mergedDocuments = [...docById.values()] as Array<{ created_at?: string | null }>;
+  mergedDocuments.sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
 
   // KPI đầu trang phải đếm ĐỦ mọi văn bản (danh sách làm việc chỉ tải 300 bản gần nhất) - cùng định nghĩa với client.
   const today = hcmToday();
@@ -57,7 +70,7 @@ export default async function DocumentPublicationsPage({ searchParams }: { searc
       {filter ? <div className="scope-note">Đang lọc: <strong>{FILTER_LABEL[filter]}</strong> · <Link className="table-link" href="/document-publications">Bỏ lọc</Link></div> : null}
       <DocumentPublicationsClient attention={(filter || undefined) as "stage_overdue" | "review_overdue" | undefined}
         departments={(departmentsRes.data ?? []) as any}
-        initialDocuments={(documentsRes.data ?? []) as any}
+        initialDocuments={mergedDocuments as any}
         staffRoster={((staffRes.data ?? []) as any[]).map((p) => ({ id: p.user_id, name: p.full_name || p.email || p.user_id }))}
         initialStatsRows={(statsRes.data ?? []) as any}
         kpiBase={kpiBase}
