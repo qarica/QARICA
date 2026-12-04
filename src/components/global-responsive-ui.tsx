@@ -12,10 +12,23 @@ const FIT_MIN_VIEWPORT = 900;
 
 // React 18 chỉ gắn khóa __reactFiber$… vào phần tử DOM SAU KHI đã hydrate nó. Sửa DOM (chèn cột STT, đổi chữ ngày...) trước lúc đó
 // làm hydrate lệch HTML từ server → React báo lỗi #418 và phải dựng lại cả khung. Vì vậy chỉ đụng vào phần tử đã hydrate.
+// Khóa fiber được gắn vào phần tử ngay khi React BẮT ĐẦU hydrate nó (con của nó có thể còn chờ do hydrate nhả luồng giữa chừng),
+// nên 1 lần thấy khóa chưa đủ an toàn: trong giai đoạn hydrate đầu trang (HYDRATE_SETTLE_MS) phải thấy khóa ở ít nhất 2 lượt quét
+// liên tiếp. Sau giai đoạn đó, phần tử mới là do React dựng ở client (không có HTML server để lệch) nên xử lý ngay.
+const HYDRATE_SETTLE_MS = 1500;
+let hydrateStart = 0;
+const seenHydrated = new WeakMap<Element, number>(); // phần tử → mốc thời gian lần đầu thấy khóa fiber
 function isHydrated(el: Element | null): boolean {
   if (!el) return false;
-  for (const k in el) if (k.startsWith("__reactFiber$")) return true;
-  return false;
+  let has = false;
+  for (const k in el) if (k.startsWith("__reactFiber$")) { has = true; break; }
+  if (!has) return false;
+  if (!hydrateStart || performance.now() - hydrateStart > HYDRATE_SETTLE_MS) return true;
+  // Lần đầu thấy khóa: ghi mốc; chỉ coi là xong khi đã thấy khóa từ ≥80ms trước (tức một lượt quét trước đó), không đếm trùng trong cùng lượt.
+  const now = performance.now();
+  const first = seenHydrated.get(el);
+  if (first === undefined) { seenHydrated.set(el, now); return false; }
+  return now - first >= 80;
 }
 
 function labelCells(table: HTMLTableElement) {
@@ -188,6 +201,7 @@ export function GlobalResponsiveUi() {
       observer?.observe(main, opts);
       run();
     }) : null;
+    hydrateStart = performance.now();
     applyQuickUi();
     run();
     // Phần chưa hydrate bị bỏ qua ở lượt đầu → thử lại ngắn (≈4s) cho tới khi React hydrate xong.
