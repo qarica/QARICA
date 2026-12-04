@@ -2,6 +2,7 @@
 import { notFound, redirect } from "next/navigation";
 import { FiveSChecklistRunClient } from "@/components/five-s-checklist-run-client";
 import { FiveSOfflineStatus } from "@/components/five-s-offline-status";
+import { DomainCreateClient } from "@/components/domain-create-client";
 import { GenericChecklistRunClient } from "@/components/generic-checklist-run-client";
 import { MonitoringBackButton } from "@/components/monitoring-back-button";
 import { MonitoringConfirmClient } from "@/components/monitoring-confirm-client";
@@ -162,6 +163,23 @@ export default async function MonitoringRoundPage({ params }: { params: Promise<
         <KpiCard icon="triangle-alert" tone="amber" label="Không đạt" value={failCount} caption={`${partialCount} đạt 1 phần · ${naCount} nội dung "/"`} />
         <KpiCard icon="chart-no-axes-column-increasing" tone="blue" label="Tỷ lệ đạt" value={`${compliance}%`} caption="Đạt / (Đạt + Không đạt)" />
       </section>
+
+      {failCount > 0 && user.permissions.includes("capa.manage") ? (
+        <div className="no-print" style={{ margin: "8px 0" }}>
+          <DomainCreateClient
+            recordType="CAPA"
+            workYear={round.work_year}
+            label="Tạo CAPA từ mục Không đạt"
+            prefill={{
+              title: `CAPA - ${record?.title || "Đợt giám sát"}`,
+              department: round.target_department_id || "",
+              fields: {
+                problem_statement: `${record?.record_code || "Đợt giám sát"}: ${failCount} nội dung Không đạt.\n` + rows.filter((x: any) => x.response?.result_status === "FAIL").slice(0, 10).map((x: any) => `- ${x.item?.content || ""}`).join("\n"),
+              },
+            }}
+          />
+        </div>
+      ) : null}
 
       <section className="panel monitoring-info-panel" style={{ padding: 18 }}><div className="form-grid two"><div><div className="eyebrow">KHU VỰC ĐÁNH GIÁ</div><strong>{round.target_area || "-"}</strong></div><div><div className="eyebrow">NGƯỜI GIÁM SÁT</div><strong>{assessorName || "-"}</strong></div></div>{confirmation ? <div className="scope-note" style={{ marginTop: 14 }}><strong>Phòng QLCL đã xác nhận:</strong> {confirmation.full_name || "Tài khoản QLCL"} · {formatHcmDateTime(confirmation.confirmed_at)}</div> : isConfirmed ? <div className="scope-note" style={{ marginTop: 14 }}><strong>Phòng QLCL đã xác nhận trên hệ thống.</strong></div> : null}</section>
 

@@ -6,6 +6,7 @@ import { downloadXlsx } from "@/lib/xlsx-browser";
 import type { XlsxCell } from "@/lib/xlsx-rows";
 import { Icon } from "@/components/icon";
 import { IncomingDuplicateHint } from "@/components/incoming-duplicate-hint";
+import { suggestForDocument } from "@/lib/incoming-doc-suggestions";
 import { IncomingAssignmentHint } from "@/components/incoming-assignment-hint";
 import { VnDateInput } from "@/components/vn-date-input";
 import {
@@ -526,6 +527,7 @@ export function IncomingDocumentsClient({
                 </div>
                 {detailOpen ? (
                   <div className="doc-item-detail">
+                    {suggestForDocument(doc.summary).length ? <div className="doc-item-suggest">{suggestForDocument(doc.summary).map((x) => <span className="chip" key={x.key}>💡 {x.label}</span>)}</div> : null}
                     <div className="doc-item-fields">
                       {["note", "dept", "due", "file", "tasks", "actions"].filter((k) => columns.some((c) => c.key === k)).map((k) => (
                         <div className="doc-item-field" key={k}>
@@ -642,6 +644,7 @@ export function IncomingDocumentsClient({
         .incoming-doc-overview .doc-item-toggle{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:28px;width:auto;padding:0 12px;border:1px solid #cfe0f7;border-radius:999px;background:#fff;color:var(--brand,#1D4ED8);font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap}
         .incoming-doc-overview .doc-item-toggle:hover{background:var(--brand-soft,#e8f1fb)}
         .incoming-doc-overview .doc-item-detail{min-width:0;margin-top:12px;padding-top:12px;border-top:1px dashed #c9d6e8;display:grid;gap:12px}
+        .incoming-doc-overview .doc-item-suggest{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
         .incoming-doc-overview .doc-item-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 20px}
         .incoming-doc-overview .doc-item-field{min-width:0;font-size:13.5px;line-height:1.45}
         .incoming-doc-overview .doc-item-label{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#7b8aa0;margin-bottom:3px}
