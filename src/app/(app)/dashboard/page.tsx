@@ -342,6 +342,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     .qcc-dashboard .qcc-legacy-divider{display:flex;align-items:center;gap:14px;margin:8px 0 2px;color:#94a3b8;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
       .qcc-dashboard .qcc-legacy-divider:before,.qcc-dashboard .qcc-legacy-divider:after{content:"";flex:1;height:1px;background:#e5eaf2}
       .qcc-dashboard .legacy-grid3{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
+      .qcc-dashboard .ops-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+      .qcc-dashboard .ops-row>*:only-child{grid-column:1/-1}
+      .qcc-dashboard .ops-row>*{margin:0;min-width:0}
+      @media(max-width:1100px){.qcc-dashboard .ops-row{grid-template-columns:1fr}}
       @media(max-width:920px){.qcc-dashboard .legacy-grid3{grid-template-columns:1fr}}
     `}</style>
 
@@ -361,7 +365,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
     {firstError ? <div className="alert error">Một phần dữ liệu chưa tải được: {firstError.message}</div> : null}
 
-    <CeoDecisionInbox user={user} />
 
 
     <section className="kpis">
@@ -372,7 +375,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       <KpiCard icon="check-square" tone="purple" label="Audit đang thực hiện" value={auditInProgress} trend={trendBadge(auditInProgress, auditInProgressLastMonth)} />
     </section>
 
-    <TqmPriorityBoard serious={legacySeriousOpen} overdueFindings={legacyOverdueFindings} capaDue={legacyCapaDue} outTarget={legacyOutTarget} planOverdue={planOverdue} extraItems={priorityExtra} />
+    <div className="qcc-legacy-divider"><span>Cần hành động hôm nay</span></div>
+    <div className="ops-row">
+      <CeoDecisionInbox user={user} />
+      <TqmPriorityBoard serious={legacySeriousOpen} overdueFindings={legacyOverdueFindings} capaDue={legacyCapaDue} outTarget={legacyOutTarget} planOverdue={planOverdue} extraItems={priorityExtra} />
+    </div>
+
+    <div className="qcc-legacy-divider"><span>Sự cố, CAPA &amp; Audit</span></div>
 
     <section className="grid2">
       <article className="panel"><div className="head"><div><h2>Xu hướng sự cố y khoa</h2><p>Số lượng sự cố theo {RANGE_LABEL[range].toLowerCase()} và theo mức độ tổn hại (taxonomy thật của hệ thống).</p></div>
