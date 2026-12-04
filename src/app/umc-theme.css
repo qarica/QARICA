@@ -622,3 +622,26 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 /* Tiêu đề trang: nền chuyển sắc nhẹ, biểu tượng thành ô bo tròn nổi */
 .workspace-app .page-header{background:linear-gradient(135deg,#fff 0,#f3f8ff 100%)!important;border-radius:18px!important}
 .workspace-app .page-header :is(.page-icon,.icon-box,.ph-icon){background:var(--umc-blue)!important;color:var(--umc-blue-ink)!important;border-radius:14px!important;box-shadow:0 1px 3px rgba(31,64,128,.15)}
+
+/* ===== UMC v4 (05/12/2026): tiêu đề trang dạng "hero" thương hiệu, dải tiêu đề đậm màu hơn, chữ to rõ ===== */
+.workspace-app .page-header{position:relative;overflow:hidden;background:linear-gradient(135deg,#0b2a66 0%,#1448b8 55%,#2a7de1 100%)!important;border:0!important;border-radius:20px!important;box-shadow:0 10px 28px rgba(20,72,184,.28)!important;color:#fff!important}
+.workspace-app .page-header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),rgba(255,255,255,0) 70%);pointer-events:none}
+.workspace-app .page-header h1{color:#fff!important;font-weight:800!important;letter-spacing:-.01em}
+.workspace-app .page-header p{color:rgba(255,255,255,.86)!important}
+.workspace-app .page-header .page-header-icon{background:rgba(255,255,255,.18)!important;color:#fff!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:14px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)!important;backdrop-filter:blur(4px)}
+.workspace-app .page-header .button.primary{background:#fff!important;color:#0b2a66!important;border-color:#fff!important;box-shadow:0 4px 14px rgba(0,0,0,.18)!important}
+.workspace-app .page-header .button.primary:hover{background:#eaf2ff!important}
+.workspace-app .page-header .button:not(.primary){background:rgba(255,255,255,.14)!important;color:#fff!important;border-color:rgba(255,255,255,.4)!important}
+.workspace-app .page-header .button:not(.primary):hover{background:rgba(255,255,255,.26)!important}
+/* dải tiêu đề thẻ: đậm hơn, chữ cùng tông, đường kẻ dưới màu */
+.workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head){background:linear-gradient(90deg,color-mix(in srgb,var(--u-bg) 82%,var(--u-dot) 18%),var(--u-bg))!important;border-bottom:2px solid color-mix(in srgb,var(--u-dot) 28%,#fff)!important}
+.workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head) :is(h2,h3,strong){font-size:16.5px!important;font-weight:800!important}
+/* chip trạng thái: chữ đậm hơn, dễ đọc */
+.workspace-app :is(.status-badge,.badge,.pill,.chip){font-weight:700!important}
+@media(max-width:640px){
+  .workspace-app .page-header{padding:16px!important}
+  .workspace-app .page-header h1{font-size:23px!important}
+  .workspace-app .page-header .page-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+  .workspace-app .page-header .page-actions .button{width:100%;justify-content:center;min-height:42px;padding-left:8px;padding-right:8px;font-size:13px}
+  .workspace-app .page-header .page-actions .button.primary{grid-column:1/-1}
+}
