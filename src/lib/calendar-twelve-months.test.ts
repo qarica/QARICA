@@ -10,4 +10,16 @@ describe("Lịch công tác chỉ hết tháng 12 của năm công tác", () => 
     expect(src).toContain("const cycleEnd = `${workYear}-12-31`;");
     expect(src).toContain("workYear * 12 + 11");
   });
+  it("bảng chọn tháng và điều hướng quý không vượt năm công tác", () => {
+    expect(src).not.toContain("length:15");
+    expect(src).toContain("isVisibleCycleMonth(workYear, shiftMonth(selected.year, quarterMonthList[0].month, 3)");
+  });
+});
+
+describe("Gantt không ghi chu kỳ sang năm sau", () => {
+  it("thẻ KPI chu kỳ chỉ nêu năm công tác", () => {
+    const g = readFileSync("src/app/(app)/calendar/gantt/page.tsx", "utf8");
+    expect(g).not.toContain("Đến hết tháng 03");
+    expect(g).not.toContain("${workYear+1}");
+  });
 });
