@@ -1,6 +1,6 @@
 import { PageHeader } from "@/components/page-header";
 import { EmrTimelineMilestonesClient } from "@/components/emr-timeline-milestones-client";
-import { TQM_CHART_CSS } from "@/components/tqm-charts";
+import { TQM_CHART_CSS } from "@/lib/tqm-chart-css";
 import { hasPermission, requirePermission, requireUserContext } from "@/lib/auth";
 import { getWorkYear } from "@/lib/work-year";
 

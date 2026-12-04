@@ -1,6 +1,7 @@
 import { KpiRow } from "@/components/kpi-row";
 import { AssessmentRoundsTable, type AssessmentRoundRow } from "@/components/assessment-rounds-table";
-import { TQM_CHART_CSS, TqmDonut, TqmHorizontalBars, TqmTrend } from "@/components/tqm-charts";
+import { TqmDonut, TqmHorizontalBars, TqmTrend } from "@/components/tqm-charts";
+import { TQM_CHART_CSS } from "@/lib/tqm-chart-css";
 import { humanStatus } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 

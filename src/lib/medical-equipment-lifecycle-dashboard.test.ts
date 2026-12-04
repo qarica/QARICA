@@ -143,7 +143,7 @@ describe("Danh sách /medical-equipment - dashboard tổng quan + liên kết sa
   const client = read("src/components/medical-equipment-client.tsx");
 
   it("dashboard tính trên toàn bộ initialEquipment (không phụ thuộc bộ lọc bảng), dùng TqmDonut/TqmHorizontalBars đã có sẵn", () => {
-    expect(client).toContain('import { TQM_CHART_CSS, TqmDonut, TqmHorizontalBars } from "@/components/tqm-charts";');
+    expect(client).toContain('import { TqmDonut, TqmHorizontalBars } from "@/components/tqm-charts";\nimport { TQM_CHART_CSS } from "@/lib/tqm-chart-css";');
     expect(client).toContain("const dashboard = useMemo(() => {");
     expect(client).toContain("const total = initialEquipment.length;");
   });

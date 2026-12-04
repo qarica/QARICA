@@ -47,7 +47,7 @@ describe("Ưu tiên #5: TqmHorizontalBars có empty-state; /hsba-audit/report c�
 
   it("hsba-audit/report/page.tsx dùng TqmHorizontalBars cho bảng Lỗi theo khoa/phòng", () => {
     const src = read("src/app/(app)/hsba-audit/report/page.tsx");
-    expect(src).toContain('import { TQM_CHART_CSS, TqmHorizontalBars } from "@/components/tqm-charts"');
+    expect(src).toContain('import { TqmHorizontalBars } from "@/components/tqm-charts";\nimport { TQM_CHART_CSS } from "@/lib/tqm-chart-css"');
     expect(src).toContain("<TqmHorizontalBars");
   });
 });

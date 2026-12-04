@@ -19,7 +19,7 @@ import { describe, expect, it } from "vitest";
 // margin auto về 0 (neo trái, y hệt không canh giữa), cuộn ngang bình
 // thường từ đầu tới cuối - không còn phần nào bị kẹt ngoài tầm cuộn.
 describe("TqmColumnBars/TqmGroupedBars: canh giữa khi hẹp nhưng không kẹt nội dung khi tràn (scroll ngang)", () => {
-  const css = readFileSync("src/components/tqm-charts.tsx", "utf8");
+  const css = readFileSync("src/components/tqm-charts.tsx", "utf8") + readFileSync("src/lib/tqm-chart-css.ts", "utf8");
 
   it("KHÔNG còn dùng display:flex;justify-content:center trên container cuộn ngang (gây kẹt nội dung bên trái khi tràn)", () => {
     expect(css).not.toContain(".tqm-grouped-bars-scroll{overflow-x:auto;display:flex;justify-content:center}");

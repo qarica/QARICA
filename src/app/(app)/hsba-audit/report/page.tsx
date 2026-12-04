@@ -2,7 +2,8 @@ import { normalizeInternalAuditType } from "@/lib/internal-audit-types";
 import { requireUserContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { KpiCard } from "@/components/kpi-card";
-import { TQM_CHART_CSS, TqmHorizontalBars } from "@/components/tqm-charts";
+import { TqmHorizontalBars } from "@/components/tqm-charts";
+import { TQM_CHART_CSS } from "@/lib/tqm-chart-css";
 
 function currentPeriod() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date()).slice(0, 7);
