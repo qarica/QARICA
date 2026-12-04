@@ -684,3 +684,5 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 
 /* Thư viện văn bản: ngày xem xét lại + huy hiệu không dính sát nhau */
 .workspace-app .dp-review{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+/* Thẻ văn bản đã có huy hiệu rà soát ở đầu thẻ — không lặp lại ở phần chi tiết */
+.workspace-app .dp-doc-detail .dp-review .status-badge{display:none!important}

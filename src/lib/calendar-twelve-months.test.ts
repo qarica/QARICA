@@ -32,3 +32,10 @@ describe("Lịch: mốc đã xong khác hẳn mốc còn mở", () => {
     expect(css).toContain("text-decoration:line-through");
   });
 });
+
+describe("Thư viện văn bản: huy hiệu rà soát không lặp", () => {
+  it("ẩn huy hiệu trùng trong phần chi tiết của thẻ", () => {
+    const css = readFileSync("src/app/umc-theme.css", "utf8");
+    expect(css).toContain(".dp-doc-detail .dp-review .status-badge{display:none!important}");
+  });
+});
