@@ -5,7 +5,8 @@ import { CreateModalButton, CreateModalProvider } from "@/components/create-moda
 import { KpiCard } from "@/components/kpi-card";
 import { PlansClient } from "@/components/plans-client";
 import { PageHeader } from "@/components/page-header";
-import { TQM_CHART_CSS, TqmDonut, TqmGantt } from "@/components/tqm-charts";
+import { TqmDonut, TqmGantt } from "@/components/tqm-charts";
+import { TQM_CHART_CSS } from "@/lib/tqm-chart-css";
 import { hasAnyPermission, requireUserContext } from "@/lib/auth";
 import { isOperationallyHiddenStatus } from "@/lib/operational-record";
 import { loadPlanReferenceOptions } from "@/lib/plan-reference-options";

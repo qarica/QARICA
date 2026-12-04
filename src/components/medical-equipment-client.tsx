@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { DataTable } from "@/components/data-table";
 import { Icon } from "@/components/icon";
-import { TQM_CHART_CSS, TqmDonut, TqmHorizontalBars } from "@/components/tqm-charts";
+import { TqmDonut, TqmHorizontalBars } from "@/components/tqm-charts";
+import { TQM_CHART_CSS } from "@/lib/tqm-chart-css";
 
 import { VnDateInput } from "@/components/vn-date-input";
 type Department = { id: string; name: string };

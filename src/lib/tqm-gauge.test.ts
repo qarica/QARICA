@@ -10,7 +10,7 @@ const read = (p: string) => readFileSync(p, "utf8");
 // xem comment đầu navigation-v2.test.ts: Vitest ở đây không resolve alias
 // "@/", và không file test nào trong repo dùng @testing-library/render).
 describe("TqmGauge (src/components/tqm-charts.tsx): gauge hình cung 270°, không phải donut tròn", () => {
-  const source = read("src/components/tqm-charts.tsx");
+  const source = read("src/components/tqm-charts.tsx") + read("src/lib/tqm-chart-css.ts");
 
   it("export TqmGauge với đúng props value/max/label/tone/target", () => {
     expect(source).toContain("export function TqmGauge({ value, max = 100, label, tone = \"brand\", target }: {");
@@ -64,5 +64,13 @@ describe("TqmGauge (src/components/tqm-charts.tsx): gauge hình cung 270°, khô
   // 100px (khớp svg) + flex:0 0 100px để không co giãn theo nội dung chữ.
   it("khoá cứng chiều rộng .tqm-gauge = chiều rộng svg (100px), nhãn tự xuống dòng bên trong thay vì đẩy cả khối tràn ra ngoài card khi tên dài", () => {
     expect(source).toContain(".tqm-gauge-label{font-size:10px;color:#718187;text-align:center;width:100%}");
+  });
+});
+
+describe("TQM_CHART_CSS nằm ở module không-client (server component import được)", () => {
+  it("không export từ tqm-charts.tsx ('use client') và không còn trang nào import nó từ đó", () => {
+    expect(read("src/components/tqm-charts.tsx")).not.toContain("export const TQM_CHART_CSS");
+    expect(read("src/lib/tqm-chart-css.ts")).not.toContain("use client");
+    expect(read("src/lib/tqm-chart-css.ts")).toContain("export const TQM_CHART_CSS");
   });
 });
