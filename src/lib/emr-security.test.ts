@@ -157,3 +157,13 @@ describe("EMR security and control gates", () => {
     expect(route).toContain("doneGates.filter(isGatePassed).length");
   });
 });
+
+describe("EMR seed-department (luồng nạp sẵn khoa trống)", () => {
+  it("dùng emr.manage, không tạo Go-live gate", () => {
+    const route = read("src/app/api/emr/seed-department/route.ts");
+    expect(route).toContain('requireApiPermission("emr.manage")');
+    expect(route).toContain("is_go_live_gate: false");
+    expect(route).not.toContain("verified_at");
+    expect(route).not.toContain("evidence_url");
+  });
+});

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { syncSeriousIncidentChainForUser } from "@/lib/smart-flows";
+import { syncDataHealthForUser, syncIncomingDocMilestonesForUser, syncLeadershipDigestForUser, syncSeriousIncidentChainForUser } from "@/lib/smart-flows";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getWorkYear } from "@/lib/work-year";
 import { syncActionRemindersForUser, syncDocumentPublicationReviewRemindersForUser, syncEmrGatePendingForUser, syncEmrRemindersForUser, syncMonitoringOverdueForUser, syncQualityAttentionForUser, syncPersonalRemindersForUser, syncPhysicianLicenseRemindersForUser, syncWorkFollowupDueForUser } from "@/lib/notification-sync";
@@ -49,6 +49,9 @@ export async function GET(request: Request) {
       syncPhysicianLicenseRemindersForUser(admin, userId),
       syncDocumentPublicationReviewRemindersForUser(admin, userId),
       syncSeriousIncidentChainForUser(admin, userId),
+      syncDataHealthForUser(admin, userId),
+      syncIncomingDocMilestonesForUser(admin, userId),
+      syncLeadershipDigestForUser(admin, userId),
     ]);
     usersProcessed += 1;
     for (const result of results) {
