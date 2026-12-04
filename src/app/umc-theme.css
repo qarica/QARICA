@@ -622,3 +622,7 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 /* Tiêu đề trang: nền chuyển sắc nhẹ, biểu tượng thành ô bo tròn nổi */
 .workspace-app .page-header{background:linear-gradient(135deg,#fff 0,#f3f8ff 100%)!important;border-radius:18px!important}
 .workspace-app .page-header :is(.page-icon,.icon-box,.ph-icon){background:var(--umc-blue)!important;color:var(--umc-blue-ink)!important;border-radius:14px!important;box-shadow:0 1px 3px rgba(31,64,128,.15)}
+
+/* ===== Bố cục (05/12/2026) ===== */
+/* Trạng thái rỗng gọn lại: không chiếm cả khối lớn chỉ để nói "chưa có dữ liệu". */
+.workspace-app .panel .empty-state{padding:14px 12px!important;min-height:0!important;font-size:12.5px;color:#64748b}
