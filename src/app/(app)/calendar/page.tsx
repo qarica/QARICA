@@ -34,15 +34,15 @@ function hcmToday() {
 }
 
 function parseMonth(value: string | undefined, workYear: number, today: string) {
-  const fallback = today.startsWith(`${workYear}-`) || today.startsWith(`${workYear + 1}-`) ? today.slice(0, 7) : `${workYear}-01`;
+  const fallback = today.startsWith(`${workYear}-`) ? today.slice(0, 7) : `${workYear}-01`;
   const raw = /^\d{4}-\d{2}$/.test(value ?? "") ? value! : fallback;
   const [year, month] = raw.split("-").map(Number);
   if (!Number.isInteger(year) || !Number.isInteger(month) || month < 1 || month > 12) return { year: workYear, month: 1 };
   const minKey = workYear * 12;
-  const maxKey = (workYear + 1) * 12 + 2; // Cho phép chu kỳ năm kéo tới hết tháng 03 năm sau.
+  const maxKey = workYear * 12 + 11; // Chu kỳ = đúng 12 tháng của năm công tác (01–12).
   const key = year * 12 + month - 1;
   if (key < minKey) return { year: workYear, month: 1 };
-  if (key > maxKey) return { year: workYear + 1, month: 3 };
+  if (key > maxKey) return { year: workYear, month: 12 };
   return { year, month };
 }
 
@@ -87,7 +87,7 @@ function kindClass(kind: EventKind) {
 
 function isVisibleCycleMonth(workYear: number, year: number, month: number) {
   const key = year * 12 + month - 1;
-  return key >= workYear * 12 && key <= (workYear + 1) * 12 + 2;
+  return key >= workYear * 12 && key <= workYear * 12 + 11;
 }
 
 type ViewMode = "month" | "week" | "quarter" | "year";
@@ -130,7 +130,7 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
   const hiddenKinds = new Set<EventKind>(String(query.hidden || "").split(",").filter((x): x is EventKind => allEventKinds.includes(x as EventKind)));
   const selectedPrefix = `${selected.year}-${pad(selected.month)}-`;
   const cycleStart = `${workYear}-01-01`;
-  const cycleEnd = `${workYear + 1}-03-31`;
+  const cycleEnd = `${workYear}-12-31`;
   const supabase = await createClient();
 
   const [actionsRes, programsRes, monitoringRes, assessmentsRes, reportingRes, inspectionsRes, recurringRunsRes, recurringTemplatesRes, holidaysRes, remindersRes, emrRes] = await Promise.all([
