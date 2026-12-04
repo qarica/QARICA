@@ -385,11 +385,11 @@ describe("Navigation V3 - accordion behavior (src/components/app-shell.tsx)", ()
     expect(shell).toContain(".nav-group.active-context>.nav-group-header{");
     // .workspace-app.workspace-app doubles specificity so these always win,
     // regardless of stylesheet load order against other files' `.nav-link{color:...!important}` rules
-    expect(shell).toMatch(/\.workspace-app\.workspace-app \.nav-group-header,\.workspace-app\.workspace-app \.nav-group-label\{color:#475569!important;font-weight:800!important;font-size:14px!important/);
-    expect(shell).toMatch(/\.workspace-app\.workspace-app \.nav-child-link,\.workspace-app\.workspace-app \.nav-child-link \.nav-link-label\{color:#475569!important;font-weight:600!important;font-size:12px!important\}/);
+    expect(shell).toMatch(/\.workspace-app\.workspace-app \.nav-group-header,\.workspace-app\.workspace-app \.nav-group-label\{color:#475569!important;font-weight:500!important;font-size:14px!important/);
+    expect(shell).toMatch(/\.workspace-app\.workspace-app \.nav-child-link,\.workspace-app\.workspace-app \.nav-child-link \.nav-link-label\{color:#475569!important;font-weight:400!important;font-size:12px!important\}/);
     // parent (14px/800) must be strictly bolder AND larger than child (12px/600)
     expect(14).toBeGreaterThan(12);
-    expect(800).toBeGreaterThan(600);
+    expect(14).toBeGreaterThan(12); // phân cấp bằng cỡ chữ/màu (cùng 500 vs 400); Roboto chỉ nạp 400/500/700: 600/800 bị ép đậm giả, nhìn xấu
   });
 
   // Lịch sử: thiết kế trước (theo yêu cầu "cùng 1 hue, phân biệt cấp bằng
@@ -420,7 +420,7 @@ describe("Navigation V3 - accordion behavior (src/components/app-shell.tsx)", ()
   });
 
   it("a promoted single-child link reads as Level 1 (bold gray, 14px/800), not Level 2 (lighter-weight gray, 12px/600)", () => {
-    expect(shell).toMatch(/\.workspace-app\.workspace-app \.nav-group-link\{color:#475569!important;font-weight:800!important;font-size:14px!important;margin:6px 10px!important\}/);
+    expect(shell).toMatch(/\.workspace-app\.workspace-app \.nav-group-link\{color:#475569!important;font-weight:500!important;font-size:14px!important;margin:6px 10px!important\}/);
   });
 
   it("survives qms-enterprise-redesign.css's competing !important .nav-link{margin:2px 6px} and generic .nav-icon{width:27px;height:27px} rules - a second real collision found via real-device screenshots after the first fix (colors only) still left EMR/Cấu hình hệ thống visually indistinguishable from a child row, because their margin and icon size were still being silently overridden", () => {
@@ -466,6 +466,6 @@ describe("Navigation V3 - accordion behavior (src/components/app-shell.tsx)", ()
 
   it("active state nổi bật hơn: thanh nhấn trái dày hơn (4px) và có bóng nhẹ, không đổi cơ chế active hiện có", () => {
     expect(shell).toContain('.workspace-app .nav-link.active:before{content:"";position:absolute;left:-10px;top:7px;bottom:7px;width:4px;border-radius:0 4px 4px 0;background:#1D4ED8}');
-    expect(shell).toContain(".workspace-app .nav-link.active{background:#EEF2FF;border-color:#C7D2FE;color:#172554;font-weight:800;box-shadow:0 1px 3px rgba(29,78,216,.08)}");
+    expect(shell).toContain(".workspace-app .nav-link.active{background:#EEF2FF;border-color:#C7D2FE;color:#172554;font-weight:700;box-shadow:0 1px 3px rgba(29,78,216,.08)}");
   });
 });
