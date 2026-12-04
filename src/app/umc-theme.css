@@ -681,3 +681,6 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .quality-calendar-page .calendar-agenda-item.success strong{text-decoration:line-through;text-decoration-color:#94a3b8;font-weight:500!important}
 .workspace-app .quality-calendar-page .cal-done-mark{color:#16a34a;font-weight:800;text-decoration:none;display:inline-block}
 .workspace-app .quality-calendar-page .calendar-event.success small{color:#94a3b8!important}
+
+/* Thư viện văn bản: ngày xem xét lại + huy hiệu không dính sát nhau */
+.workspace-app .dp-review{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
