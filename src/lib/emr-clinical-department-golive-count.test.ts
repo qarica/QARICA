@@ -27,7 +27,8 @@ describe("EMR dashboard - KPI 'Khoa đã Go-live' chỉ đếm Khoa, không đ�
   it("client loại Phòng (MANAGEMENT/SUPPORT) khỏi mẫu số/tử số KPI Khoa đã Go-live, khoa chưa phân loại (null) vẫn được tính", () => {
     expect(client).toContain('const NON_CLINICAL_DEPARTMENT_TYPES=new Set(["MANAGEMENT","SUPPORT"]);');
     expect(client).toContain('function isClinicalDepartment(d:Dept){return !NON_CLINICAL_DEPARTMENT_TYPES.has((d.department_type||"").trim().toUpperCase());}');
-    expect(client).toContain("const clinicalDepartments=data.departmentMatrix.filter(isClinicalDepartment);");
+    expect(client).toContain("const clinicalAll=data.departmentMatrix.filter(isClinicalDepartment);");
+    expect(client).toContain("const clinicalDepartments=clinicalAll.filter(d=>d.total>0);");
     expect(client).toContain("const totalDepartmentsWithData=clinicalDepartments.length;");
     expect(client).toContain("const liveDepartments=clinicalDepartments.filter(d=>d.total>0&&d.completion===100).length;");
   });
@@ -55,9 +56,11 @@ describe("EMR dashboard - KPI 'Khoa đã Go-live' chỉ đếm Khoa, không đ�
   });
 
   it("bảng ma trận theo khoa/phòng chỉ hiện Khoa lâm sàng (qua clinicalDepartments, cùng định nghĩa với KPI), không còn Phòng (Ban Giám đốc,...) và không cắt 10 dòng", () => {
-    expect(client).toContain("clinicalDepartments.length?");
+    expect(client).toContain("clinicalAll.length?");
     // Sắp xếp/lọc chỉ áp lên chính clinicalDepartments, không đưa Phòng vào ma trận.
-    expect(client).toContain("const matrixRows=clinicalDepartments.filter(");
+    expect(client).toContain("const matrixRows=clinicalAll.filter(");
+    // Khoa chưa có hạng mục EMR nào vẫn hiện trong ma trận (không bị ẩn), API không còn lọc total>0.
+    expect(route).not.toContain(".filter(d => d.total > 0)");
     expect(client).toContain("matrixRows.map((d,idx)=>");
     expect(client).not.toContain("data.departmentMatrix.slice(0,10)");
   });
