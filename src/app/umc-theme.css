@@ -673,3 +673,16 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .cal-focus-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .workspace-app a.cal-focus-item:hover .cal-focus-title{text-decoration:underline}
 .workspace-app .cal-focus-empty{font-size:12.5px;color:#64748b;padding:6px 0}
+
+/* Lịch: mốc ĐÃ XONG phải khác hẳn mốc còn mở — xám phẳng, gạch ngang, dấu ✓ (không chỉ mờ nhẹ) */
+.workspace-app .quality-calendar-page .calendar-event.success,
+.workspace-app .quality-calendar-page .calendar-agenda-item.success{opacity:1!important;background:#f1f5f9!important;border-left-color:#94a3b8!important;color:#64748b!important}
+.workspace-app .quality-calendar-page .calendar-event.success strong,
+.workspace-app .quality-calendar-page .calendar-agenda-item.success strong{text-decoration:line-through;text-decoration-color:#94a3b8;font-weight:500!important}
+.workspace-app .quality-calendar-page .cal-done-mark{color:#16a34a;font-weight:800;text-decoration:none;display:inline-block}
+.workspace-app .quality-calendar-page .calendar-event.success small{color:#94a3b8!important}
+
+/* Thư viện văn bản: ngày xem xét lại + huy hiệu không dính sát nhau */
+.workspace-app .dp-review{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+/* Thẻ văn bản đã có huy hiệu rà soát ở đầu thẻ — không lặp lại ở phần chi tiết */
+.workspace-app .dp-doc-detail .dp-review .status-badge{display:none!important}

@@ -684,7 +684,7 @@ export function DocumentPublicationsClient({
     { key: "effective", label: "Ngày hiệu lực", kind: "code", sortValue: (d) => d.effective_date, exportValue: (d) => formatDate(d.effective_date), render: (d) => formatDate(d.effective_date) },
     {
       key: "review", label: "Ngày xem xét lại", sortValue: (d) => d.review_date, exportValue: (d) => formatDate(d.review_date),
-      render: (d) => { const status = reviewStatus(d.review_date); return <>{formatDate(d.review_date)}{status ? <span className={`status-badge ${status.tone}`}> {status.label}</span> : null}</>; },
+      render: (d) => { const status = reviewStatus(d.review_date); return <span className="dp-review"><span>{formatDate(d.review_date)}</span>{status ? <span className={`status-badge ${status.tone}`}>{status.label}</span> : null}</span>; },
     },
     {
       // Việc tự xác nhận đã đọc / theo dõi đào tạo nằm ở /procedure-trainings và /tu-doc-hieu; ở đây chỉ còn liên kết trỏ sang.

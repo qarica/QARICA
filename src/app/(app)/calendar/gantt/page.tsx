@@ -151,7 +151,7 @@ export default async function QualityGanttPage(){
       <KpiCard icon="calendar-range" tone="blue" label="Kế hoạch có mốc" value={planCount} caption="Plan trong chu kỳ" />
       <KpiCard icon="workflow" tone="purple" label="Action có mốc" value={actionCount} caption="Action năm công tác" />
       <KpiCard icon="list-checks" tone="green" label="Tổng dòng Gantt" value={rows.length} caption="Không sinh dữ liệu giả" />
-      <KpiCard icon="calendar-days" tone="amber" label="Chu kỳ hiển thị" value={`${workYear}–${workYear+1}`} caption={`Đến hết tháng 03/${workYear+1}`} />
+      <KpiCard icon="calendar-days" tone="amber" label="Chu kỳ hiển thị" value={`${workYear}`} caption={`01/${workYear} – 12/${workYear}`} />
     </section>
 
     <section className="gantt-shell">
