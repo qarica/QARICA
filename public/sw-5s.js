@@ -72,7 +72,7 @@ self.addEventListener("sync", (event) => {
 const CACHE_NAME = "qarica-5s-shell-v2";
 const STATIC_ALLOWLIST = [/^\/icons\//, /^\/manifest\.webmanifest$/, /^\/apple-icon\.png$/, /^\/icon\.svg$/];
 
-self.addEventListener("install", (event) => {
+self.addEventListener("install", () => {
   self.skipWaiting();
 });
 

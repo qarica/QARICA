@@ -128,7 +128,7 @@ export function IncomingDocumentsClient({
 }) {
   const [documents, setDocuments] = useState(initialDocuments);
   const [showIntake, setShowIntake] = useState(false);
-  const [view, setView] = useState<"intake" | "assign" | "tracking">("tracking");
+  const [view] = useState<"intake" | "assign" | "tracking">("tracking");
   // Báo cáo thực tế: "công văn đã xử lý xong biến mất" - tab mặc định "Theo dõi xử lý"
   // từng ẩn mọi công văn đã có completed_at nên xử lý xong là mất khỏi màn hình (dữ liệu
   // vẫn còn nguyên, chỉ bị lọc). Nay tab này hiện CẢ đang xử lý lẫn đã xong, có thêm
