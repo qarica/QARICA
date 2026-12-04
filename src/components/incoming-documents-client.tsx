@@ -516,7 +516,7 @@ export function IncomingDocumentsClient({
                       <span className="chip">{formatDate(doc.received_at)}</span>
                       {doc.document_no ? <code className="code-pill">{doc.document_no}</code> : null}
                       <span className="chip">{doc.issuing_authority}</span>
-                      {doc.document_type ? <span className={`status-badge ${docTypeTone(doc.document_type)}`}>{doc.document_type}</span> : null}
+                      {doc.document_type ? <span className="chip chip-type">{doc.document_type}</span> : null}
                       <span className={`status-badge ${st.tone}`}>{st.label}</span>
                       {doc.due_date ? <span className="chip">Hạn {formatDate(doc.due_date)}</span> : null}
                     </div>
