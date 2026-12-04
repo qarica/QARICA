@@ -461,7 +461,8 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
 
   const renderEvent = (event: CalendarEvent, mobile = false) => {
     const className = `${mobile ? "calendar-agenda-item" : "calendar-event"} ${kindClass(event.kind)} ${event.tone}`;
-    const content = <><strong>{event.title}</strong><small>{event.subtitle}</small></>;
+    const done = event.tone === "success";
+    const content = <><strong>{done ? <span className="cal-done-mark" aria-label="Đã xong">✓ </span> : null}{event.title}</strong><small>{event.subtitle}</small></>;
     return event.href
       ? <Link key={event.id} href={event.href} className={className} title={`${event.title} · ${event.subtitle}`}>{content}</Link>
       : <div key={event.id} className={className} title={`${event.title} · ${event.subtitle}`}>{content}</div>;

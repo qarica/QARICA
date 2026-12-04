@@ -23,3 +23,12 @@ describe("Gantt không ghi chu kỳ sang năm sau", () => {
     expect(g).not.toContain("${workYear+1}");
   });
 });
+
+describe("Lịch: mốc đã xong khác hẳn mốc còn mở", () => {
+  it("có dấu ✓ và kiểu gạch ngang, không chỉ giảm opacity", () => {
+    expect(src).toContain("cal-done-mark");
+    const css = readFileSync("src/app/umc-theme.css", "utf8");
+    expect(css).toContain(".calendar-event.success");
+    expect(css).toContain("text-decoration:line-through");
+  });
+});
