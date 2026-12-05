@@ -16,7 +16,7 @@ describe("Phiếu chấm Quản lý HSBA", () => {
   });
   it("có chấm đạt hết cả phiếu và cả nhóm, chỉ điền mục còn trống", () => {
     expect(src).toContain("passAll(items)");
-    expect(src).toContain("passAll(group.items)");
+    expect(src).not.toContain("passAll(group.items)");
     expect(src).toContain("hsba-score-col-all");
     expect(src).toContain("setColumn(group.items, option.value, allOn)");
     expect(src).toContain("if (!next[item.id]) next[item.id] = \"PASS\"");

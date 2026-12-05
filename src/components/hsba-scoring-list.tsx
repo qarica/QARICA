@@ -8,8 +8,8 @@ export type ScoreResult = "PASS" | "FAIL" | "PARTIAL" | "NA";
 // QTKT dùng đúng nhãn biểu mẫu giấy Có / Không / Sai (lưu vẫn là PASS / FAIL / PARTIAL của engine audit).
 export function scoringLabels(auditType: InternalAuditType) {
   return auditType === "QTKT_NOI_TRU"
-    ? { options: [{ value: "PASS", label: "Có" }, { value: "FAIL", label: "Không" }, { value: "PARTIAL", label: "Sai" }] as const, passAll: "Chấm Có cho mục còn trống", passGroup: "Có cả nhóm" }
-    : { options: [{ value: "PASS", label: "Đạt" }, { value: "PARTIAL", label: "Đạt một phần" }, { value: "FAIL", label: "Không đạt" }, { value: "NA", label: "Không áp dụng" }] as const, passAll: "Chấm Đạt cho mục còn trống", passGroup: "Đạt cả nhóm" };
+    ? { options: [{ value: "PASS", label: "Có" }, { value: "FAIL", label: "Không" }, { value: "PARTIAL", label: "Sai" }] as const, passAll: "Chấm Có cho mục còn trống" }
+    : { options: [{ value: "PASS", label: "Đạt" }, { value: "PARTIAL", label: "Đạt một phần" }, { value: "FAIL", label: "Không đạt" }, { value: "NA", label: "Không áp dụng" }] as const, passAll: "Chấm Đạt cho mục còn trống" };
 }
 
 export function HsbaScoringList({
@@ -91,7 +91,6 @@ export function HsbaScoringList({
               <div className="hsba-score-group-head">
                 <strong>{group.name}</strong>
                 <span className="hsba-score-group-count">{groupGraded}/{group.items.length}</span>
-                <button type="button" className="button small primary" onClick={() => passAll(group.items)} disabled={disabled || groupGraded === group.items.length}>{labels.passGroup}</button>
               </div>
             )}
             <div className="hsba-score-grid-head" style={gridStyle} aria-hidden="true">

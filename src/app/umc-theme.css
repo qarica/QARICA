@@ -778,14 +778,19 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .hsba-score-grid-head{margin:0 10px;padding:4px 12px;font-size:12px;font-weight:700;color:#5b6f86}
 .workspace-app .hsba-score-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;cursor:pointer;margin:0}
 .workspace-app .hsba-score-cell input[type=radio]{position:absolute;opacity:0;width:1px;min-height:0;height:1px;margin:0;pointer-events:none}
-.workspace-app .hsba-score-radio{width:22px;height:22px;border-radius:50%;border:2px solid #94a3b8;background:#fff;display:inline-block;transition:border-color .12s,box-shadow .12s}
-.workspace-app .hsba-score-cell:hover .hsba-score-radio{border-color:#1d4ed8}
+.workspace-app .hsba-score-radio{position:relative;width:22px;height:22px;border-radius:50%;border:1.5px solid #c3cddb;background:#fff;display:inline-block;transition:border-color .12s,background .12s,transform .12s}
+.workspace-app .hsba-score-radio::after{content:"";position:absolute;inset:4px;border-radius:50%;background:transparent;transform:scale(.4);transition:transform .15s,background .15s}
+.workspace-app .hsba-score-cell:hover .hsba-score-radio{border-color:#8da2c0;background:#f5f8fd}
 .workspace-app .hsba-score-cell input:focus-visible+.hsba-score-radio{box-shadow:0 0 0 3px rgba(29,78,216,.3)}
-.workspace-app .hsba-score-cell.active .hsba-score-radio{border-width:7px}
+.workspace-app .hsba-score-cell.active .hsba-score-radio::after{transform:scale(1)}
 .workspace-app .hsba-score-cell.is-pass.active .hsba-score-radio{border-color:var(--umc-green-dot)}
+.workspace-app .hsba-score-cell.is-pass.active .hsba-score-radio::after{background:var(--umc-green-dot)}
 .workspace-app .hsba-score-cell.is-fail.active .hsba-score-radio{border-color:#e5484d}
+.workspace-app .hsba-score-cell.is-fail.active .hsba-score-radio::after{background:#e5484d}
 .workspace-app .hsba-score-cell.is-partial.active .hsba-score-radio{border-color:var(--umc-amber-dot)}
+.workspace-app .hsba-score-cell.is-partial.active .hsba-score-radio::after{background:var(--umc-amber-dot)}
 .workspace-app .hsba-score-cell.is-na.active .hsba-score-radio{border-color:#64748b}
+.workspace-app .hsba-score-cell.is-na.active .hsba-score-radio::after{background:#64748b}
 .workspace-app .hsba-score-cell input:disabled+.hsba-score-radio{opacity:.5;cursor:not-allowed}
 .workspace-app .hsba-score-cell-label{display:none;font-size:11px;color:#64748b;margin-top:2px}
 .workspace-app .hsba-score-note{width:100%}
