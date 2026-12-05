@@ -99,6 +99,19 @@ const NAV_GROUPS: NavGroupDef[] = [
     ],
   },
   {
+    id: "technique-catalog",
+    label: "Danh mục kỹ thuật",
+    icon: "list-checks",
+    children: [
+      { label: "Danh mục kỹ thuật", href: "/technique-catalog", icon: "list-checks", permission: "technique_catalog.view" },
+      { label: "Phê duyệt theo khoa", href: "/technique-catalog/phe-duyet", icon: "clipboard-check", permission: "technique_catalog.view" },
+      { label: "Chuẩn hóa TT23", href: "/technique-catalog/chuan-hoa-tt23", icon: "file-text", permission: "technique_catalog.view" },
+      { label: "Phân quyền bác sĩ", href: "/technique-catalog/phan-quyen", icon: "badge-check", permission: "technique_catalog.view" },
+      { label: "Đối chiếu nguồn", href: "/technique-catalog/doi-chieu", icon: "list-checks", permission: "technique_catalog.view" },
+      { label: "Nhập dữ liệu nguồn", href: "/technique-catalog/nhap-nguon", icon: "file-input", permission: "technique_catalog.view" },
+    ],
+  },
+  {
     id: "physician-license",
     label: "Quản lý hành nghề",
     icon: "badge-check",

@@ -1,0 +1,94 @@
+// Nguồn đối chiếu danh mục kỹ thuật theo Thông tư 23/2024/TT-BYT: Phụ lục 1 (danh mục cũ), Phụ lục 2 (danh mục mới),
+// ánh xạ mã cũ -> mới, và 3 nguồn theo bệnh viện (BYT đã phê duyệt, cổng giám định BHYT, HIS kèm giá).
+export const SOURCE_TARGETS = ["PL1", "PL2", "MAPPING", "BYT_APPROVED", "BHYT_PORTAL", "HIS"] as const;
+export type SourceTarget = (typeof SOURCE_TARGETS)[number];
+export const SOURCE_TARGET_LABEL: Record<SourceTarget, string> = {
+  PL1: "Phụ lục 1 TT23 (danh mục cũ)",
+  PL2: "Phụ lục 2 TT23 (danh mục mới)",
+  MAPPING: "Ánh xạ mã Phụ lục 1 → Phụ lục 2",
+  BYT_APPROVED: "Kỹ thuật BYT đã phê duyệt cho bệnh viện",
+  BHYT_PORTAL: "Kỹ thuật đã áp cổng giám định BHYT",
+  HIS: "Kỹ thuật đã tạo trên HIS (kèm giá)",
+};
+export const REFERENCE_TARGETS: SourceTarget[] = ["PL1", "PL2", "MAPPING"];
+export const MAX_SOURCE_ROWS = 20000;
+
+export const normHeader = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const text = (v: unknown) => (v instanceof Date ? "" : String(v ?? "").trim());
+
+const ALIASES: Record<string, string[]> = {
+  code: ["ma", "ma ky thuat", "ma dich vu", "ma dvkt", "ma dich vu ky thuat", "ma noi bo", "ma his", "code", "ma tt23", "ma phu luc"],
+  name: ["ten", "ten ky thuat", "ten dich vu", "ten dvkt", "ten dich vu ky thuat", "name"],
+  chapter: ["chuong", "ten chuong", "nhom", "chuyen khoa", "nhom ky thuat"],
+  technique_class: ["loai", "phan loai", "loai pttt", "loai phau thuat thu thuat", "loai ky thuat"],
+  pl1_code: ["ma phu luc 1", "ma pl1", "ma pl 1", "ma cu", "ma ky thuat cu", "pl1"],
+  pl2_code: ["ma phu luc 2", "ma pl2", "ma pl 2", "ma moi", "ma ky thuat moi", "pl2"],
+  ref_code: ["ma tt23", "ma tuong duong", "ma tuong duong tt23", "ma ky thuat tt23", "ma dvkt tt23", "ma phu luc", "ma pl2", "ma pl1", "ma theo tt23"],
+  price_bhyt: ["gia bhyt", "gia bao hiem", "gia bao hiem y te", "don gia bhyt", "gia thanh toan bhyt"],
+  price_fee: ["gia vien phi", "gia thu vien phi", "gia dich vu", "gia thu", "don gia vien phi", "gia thu phi"],
+  decision_ref: ["so quyet dinh", "quyet dinh", "so qd", "so van ban", "so cong van"],
+  decision_date: ["ngay quyet dinh", "ngay qd", "ngay phe duyet", "ngay day cong", "ngay ap dung", "ngay hieu luc"],
+  department_name: ["khoa", "khoa phong", "ten khoa"],
+};
+
+export function parseNumber(v: unknown): number | null {
+  if (typeof v === "number") return Number.isFinite(v) && v >= 0 ? v : null;
+  let s = text(v).replace(/[^\d.,-]/g, "");
+  if (!s) return null;
+  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, "").replace(",", ".");
+  else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, "");
+  else s = s.replace(",", ".");
+  const n = Number(s);
+  return Number.isFinite(n) && n >= 0 ? n : null;
+}
+
+export function parseDate(v: unknown): string | null {
+  if (v instanceof Date && !Number.isNaN(v.getTime())) return v.toISOString().slice(0, 10);
+  const s = text(v);
+  let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(s);
+  if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  return null;
+}
+
+function findColumns(header: unknown[], fields: string[]) {
+  const h = header.map((c) => normHeader(text(c)));
+  const col: Record<string, number> = {};
+  for (const f of fields) {
+    const idx = h.findIndex((x) => ALIASES[f].includes(x));
+    if (idx >= 0 && !Object.values(col).includes(idx)) col[f] = idx;
+  }
+  return col;
+}
+
+export type ParsedSource = { records: Record<string, unknown>[]; skipped: number; columns: string[]; error?: string };
+
+// Đọc dòng thô (hàng 1 là tiêu đề) thành bản ghi chuẩn cho từng loại nguồn. Tiêu đề không phân biệt dấu/hoa thường.
+export function parseSourceRows(target: SourceTarget, rows: unknown[][]): ParsedSource {
+  if (!rows.length) return { records: [], skipped: 0, columns: [], error: "File không có dữ liệu." };
+  const wanted = target === "MAPPING" ? ["pl1_code", "pl2_code"]
+    : target === "PL1" || target === "PL2" ? ["code", "name", "chapter", "technique_class"]
+    : ["code", "name", "ref_code", "price_bhyt", "price_fee", "decision_ref", "decision_date", "department_name"];
+  // Với nguồn có cả "mã" và "mã TT23": cột trùng tiêu đề chỉ gán cho một trường, ưu tiên ref_code nếu tiêu đề nói rõ TT23.
+  const ordered = target === "PL1" || target === "PL2" || target === "MAPPING" ? wanted : ["ref_code", ...wanted.filter((f) => f !== "ref_code")];
+  const col = findColumns(rows[0], ordered);
+  const required = target === "MAPPING" ? ["pl1_code", "pl2_code"] : target === "PL1" || target === "PL2" ? ["code", "name"] : ["code"];
+  // Nguồn chỉ có cột "Mã TT23" (không có cột mã riêng): dùng chính mã đó làm mã dòng.
+  if (col.code === undefined && col.ref_code !== undefined && target !== "MAPPING" && target !== "PL1" && target !== "PL2") col.code = col.ref_code;
+  const columns = Object.keys(col);
+  const missing = required.filter((f) => col[f] === undefined);
+  if (missing.length) return { records: [], skipped: rows.length - 1, columns, error: `Thiếu cột bắt buộc: ${missing.join(", ")}. Kiểm tra hàng tiêu đề của file.` };
+  const records: Record<string, unknown>[] = [];
+  let skipped = 0;
+  for (const row of rows.slice(1)) {
+    const rec: Record<string, unknown> = {};
+    for (const f of columns) {
+      const v = row[col[f]];
+      rec[f] = f === "price_bhyt" || f === "price_fee" ? parseNumber(v) : f === "decision_date" ? parseDate(v) : text(v) || null;
+    }
+    if (required.some((f) => !rec[f])) { skipped++; continue; }
+    records.push(rec);
+  }
+  return { records, skipped, columns };
+}

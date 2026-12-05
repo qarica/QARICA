@@ -1,0 +1,459 @@
+"use client";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { csvToRows } from "@/lib/xlsx-rows";
+import {
+  APPROVAL_STATUS_LABEL, TT23_STATUS_LABEL, TT23_STATUSES,
+  type ApprovalStatus, type TechniqueApproval, type TechniqueItem, type Tt23Status,
+} from "@/lib/technique-catalog";
+
+type Dept = { id: string; name: string };
+const APPROVAL_TONE: Record<string, string> = { PROPOSED: "warning", APPROVED: "success", SUSPENDED: "muted", REVOKED: "danger" };
+
+async function call(url: string, method: string, body?: unknown) {
+  const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error || "Thao tác không thành công.");
+  return json;
+}
+
+function Pager({ page, total, pageSize, onPage }: { page: number; total: number; pageSize: number; onPage: (p: number) => void }) {
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  return (
+    <div className="tc-pager">
+      <span>{total} kết quả · trang {page}/{pages}</span>
+      <button type="button" className="button small secondary" disabled={page <= 1} onClick={() => onPage(page - 1)}>Trước</button>
+      <button type="button" className="button small secondary" disabled={page >= pages} onClick={() => onPage(page + 1)}>Sau</button>
+    </div>
+  );
+}
+
+function useDebounced<T>(value: T, ms = 300) {
+  const [v, setV] = useState(value);
+  useEffect(() => { const t = setTimeout(() => setV(value), ms); return () => clearTimeout(t); }, [value, ms]);
+  return v;
+}
+
+/* ───────── Danh mục ───────── */
+export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: { departments: Dept[]; groups: string[]; canManage: boolean; kpi: { total: number; converted: number; pending: number } }) {
+  const [items, setItems] = useState<TechniqueItem[]>([]);
+  const [approvals, setApprovals] = useState<TechniqueApproval[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [q, setQ] = useState("");
+  const [group, setGroup] = useState("");
+  const [tt23, setTt23] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [msg, setMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
+  const [edit, setEdit] = useState<Partial<TechniqueItem> | null>(null);
+  const [propose, setPropose] = useState<TechniqueItem | null>(null);
+  const [proposeDepts, setProposeDepts] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const dq = useDebounced(q);
+  const deptName = useMemo(() => new Map(departments.map((d) => [d.id, d.name])), [departments]);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const sp = new URLSearchParams({ page: String(page) });
+      if (dq) sp.set("q", dq);
+      if (group) sp.set("group", group);
+      if (tt23) sp.set("tt23_status", tt23);
+      const json = await call(`/api/technique-catalog?${sp}`, "GET");
+      setItems(json.items); setApprovals(json.approvals); setTotal(json.total);
+    } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    setLoading(false);
+  }, [page, dq, group, tt23]);
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => { setPage(1); }, [dq, group, tt23]);
+
+  async function save() {
+    if (!edit) return;
+    setBusy(true); setMsg(null);
+    try {
+      if (edit.id) await call(`/api/technique-catalog/${edit.id}`, "PATCH", edit);
+      else await call("/api/technique-catalog", "POST", edit);
+      setEdit(null); setMsg({ tone: "success", text: "Đã lưu kỹ thuật." }); await load();
+    } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    setBusy(false);
+  }
+  async function submitPropose() {
+    if (!propose) return;
+    setBusy(true); setMsg(null);
+    try {
+      await call("/api/technique-catalog/approvals", "POST", { technique_id: propose.id, department_ids: proposeDepts });
+      setPropose(null); setProposeDepts([]); setMsg({ tone: "success", text: "Đã đề xuất kỹ thuật cho khoa. Chờ phê duyệt ở tab Phê duyệt theo khoa." }); await load();
+    } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    setBusy(false);
+  }
+  async function importFile(file: File) {
+    setBusy(true); setMsg(null);
+    try {
+      const rows = csvToRows(await file.text());
+      const json = await call("/api/technique-catalog/import", "POST", { rows });
+      setMsg({ tone: "success", text: `Import xong: thêm ${json.inserted}, cập nhật ${json.updated}, bỏ qua ${json.skipped} dòng.` }); await load();
+    } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    setBusy(false);
+    if (fileRef.current) fileRef.current.value = "";
+  }
+
+  const pct = kpi.total ? Math.round((kpi.converted / kpi.total) * 100) : 0;
+  return (
+    <>
+      <div className="tc-kpis">
+        <div className="tc-kpi"><span>Tổng kỹ thuật đang dùng</span><strong>{kpi.total}</strong></div>
+        <div className="tc-kpi"><span>Đã chuyển đổi Phụ lục 2 TT23</span><strong>{pct}%</strong><em>{kpi.converted}/{kpi.total}</em></div>
+        <div className="tc-kpi"><span>Đề xuất chờ phê duyệt</span><strong>{kpi.pending}</strong></div>
+      </div>
+      {msg ? <div className={`alert ${msg.tone}`}>{msg.text}</div> : null}
+      <section className="panel">
+        <div className="toolbar">
+          <div className="toolbar-left">
+            <label className="search-box"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm theo mã, tên hoặc mã TT23..." aria-label="Tìm kỹ thuật" /></label>
+            <select value={group} onChange={(e) => setGroup(e.target.value)} aria-label="Nhóm kỹ thuật" className="tc-select"><option value="">Tất cả nhóm</option>{groups.map((g) => <option key={g} value={g}>{g}</option>)}</select>
+            <select value={tt23} onChange={(e) => setTt23(e.target.value)} aria-label="Trạng thái TT23" className="tc-select"><option value="">Mọi trạng thái TT23</option>{TT23_STATUSES.map((s) => <option key={s} value={s}>{TT23_STATUS_LABEL[s]}</option>)}</select>
+          </div>
+          {canManage ? (
+            <div className="toolbar-left">
+              <input ref={fileRef} type="file" accept=".csv,text/csv" hidden onChange={(e) => e.target.files?.[0] && importFile(e.target.files[0])} />
+              <button type="button" className="button secondary" disabled={busy} onClick={() => fileRef.current?.click()}>Import CSV</button>
+              <button type="button" className="button primary" onClick={() => setEdit({ tt23_status: "NOT_CONVERTED" })}>Thêm kỹ thuật</button>
+            </div>
+          ) : null}
+        </div>
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>Mã</th><th>Tên kỹ thuật</th><th>Nhóm</th><th>Loại</th><th>TT23</th><th>Khoa được duyệt</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
+            <tbody>
+              {items.map((it) => {
+                const ap = approvals.filter((a) => a.technique_id === it.id);
+                return (
+                  <tr key={it.id} className={it.is_active ? "" : "tc-inactive"}>
+                    <td><span className="code-pill">{it.code}</span></td>
+                    <td>{it.name}{it.is_active ? null : <span className="subline">Ngừng sử dụng</span>}</td>
+                    <td>{it.group_name || "—"}</td>
+                    <td>{it.technique_class || "—"}</td>
+                    <td><span className={`status-badge ${it.tt23_status === "CONVERTED" ? "success" : it.tt23_status === "NOT_APPLICABLE" ? "muted" : "warning"}`}>{TT23_STATUS_LABEL[it.tt23_status]}</span>{it.tt23_code ? <span className="subline">{it.tt23_code}</span> : null}</td>
+                    <td><div className="chip-row">{ap.length ? ap.map((a) => <span key={a.id} className={`status-badge ${APPROVAL_TONE[a.status]}`} title={APPROVAL_STATUS_LABEL[a.status]}>{deptName.get(a.department_id) || "Khoa"}</span>) : "—"}</div></td>
+                    {canManage ? <td><div className="tc-actions"><button type="button" className="button small secondary" onClick={() => setEdit(it)}>Sửa</button><button type="button" className="button small secondary" disabled={!it.is_active} onClick={() => { setPropose(it); setProposeDepts([]); }}>Đề xuất khoa</button></div></td> : null}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {!loading && !items.length ? <div className="empty-state">Chưa có kỹ thuật nào khớp bộ lọc.{canManage ? " Dùng Import CSV (cột Mã, Tên, Nhóm, Loại, Mã TT23) hoặc Thêm kỹ thuật." : ""}</div> : null}
+          {loading ? <div className="empty-state compact">Đang tải...</div> : null}
+        </div>
+        <Pager page={page} total={total} pageSize={50} onPage={setPage} />
+      </section>
+
+      {edit ? (
+        <div className="modal-backdrop" role="dialog" aria-modal="true">
+          <div className="modal-card">
+            <div className="modal-head"><h2>{edit.id ? "Sửa kỹ thuật" : "Thêm kỹ thuật"}</h2></div>
+            <div className="modal-body">
+              <div className="form-grid two">
+                <label><span>Mã kỹ thuật *</span><input value={edit.code || ""} disabled={!!edit.id} onChange={(e) => setEdit({ ...edit, code: e.target.value })} /></label>
+                <label><span>Nhóm</span><input list="tc-groups" value={edit.group_name || ""} onChange={(e) => setEdit({ ...edit, group_name: e.target.value })} /><datalist id="tc-groups">{groups.map((g) => <option key={g} value={g} />)}</datalist></label>
+                <label className="span-2"><span>Tên kỹ thuật *</span><input value={edit.name || ""} onChange={(e) => setEdit({ ...edit, name: e.target.value })} /></label>
+                <label><span>Loại (phân loại PTTT...)</span><input value={edit.technique_class || ""} onChange={(e) => setEdit({ ...edit, technique_class: e.target.value })} /></label>
+                <label><span>Mã theo Phụ lục 2 TT23</span><input value={edit.tt23_code || ""} onChange={(e) => setEdit({ ...edit, tt23_code: e.target.value })} /></label>
+                {edit.id ? (
+                  <>
+                    <label><span>Trạng thái chuyển đổi TT23</span><select value={edit.tt23_status || "NOT_CONVERTED"} onChange={(e) => setEdit({ ...edit, tt23_status: e.target.value as Tt23Status })}>{TT23_STATUSES.map((s) => <option key={s} value={s}>{TT23_STATUS_LABEL[s]}</option>)}</select></label>
+                    <label className="inline-check"><input type="checkbox" checked={edit.is_active !== false} onChange={(e) => setEdit({ ...edit, is_active: e.target.checked })} /> Đang sử dụng</label>
+                  </>
+                ) : null}
+                <label className="span-2"><span>Ghi chú</span><textarea rows={2} value={edit.note || ""} onChange={(e) => setEdit({ ...edit, note: e.target.value })} /></label>
+              </div>
+            </div>
+            <div className="modal-footer"><button type="button" className="button secondary" onClick={() => setEdit(null)}>Hủy</button><button type="button" className="button primary" disabled={busy || !edit.code?.trim() || !edit.name?.trim()} onClick={save}>Lưu</button></div>
+          </div>
+        </div>
+      ) : null}
+
+      {propose ? (
+        <div className="modal-backdrop" role="dialog" aria-modal="true">
+          <div className="modal-card">
+            <div className="modal-head"><h2>Đề xuất khoa thực hiện</h2></div>
+            <div className="modal-body">
+              <p className="scope-note"><strong>{propose.code}</strong> — {propose.name}</p>
+              <div className="department-checks">
+                {departments.map((d) => <label key={d.id} className="inline-check"><input type="checkbox" checked={proposeDepts.includes(d.id)} onChange={(e) => setProposeDepts(e.target.checked ? [...proposeDepts, d.id] : proposeDepts.filter((x) => x !== d.id))} /> {d.name}</label>)}
+              </div>
+            </div>
+            <div className="modal-footer"><button type="button" className="button secondary" onClick={() => setPropose(null)}>Hủy</button><button type="button" className="button primary" disabled={busy || !proposeDepts.length} onClick={submitPropose}>Gửi đề xuất</button></div>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+/* ───────── Phê duyệt theo khoa ───────── */
+type ApprovalRow = TechniqueApproval & { technique?: { code: string; name: string } | null };
+export function TechniqueApprovalsClient({ departments, canManage }: { departments: Dept[]; canManage: boolean }) {
+  const [rows, setRows] = useState<ApprovalRow[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [status, setStatus] = useState<string>("PROPOSED");
+  const [dept, setDept] = useState("");
+  const [q, setQ] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [msg, setMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
+  const [approving, setApproving] = useState<ApprovalRow | null>(null);
+  const [ref, setRef] = useState("");
+  const [effective, setEffective] = useState("");
+  const [busy, setBusy] = useState(false);
+  const dq = useDebounced(q);
+  const deptName = useMemo(() => new Map(departments.map((d) => [d.id, d.name])), [departments]);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const sp = new URLSearchParams({ page: String(page) });
+      if (status) sp.set("status", status);
+      if (dept) sp.set("department_id", dept);
+      if (dq) sp.set("q", dq);
+      const json = await call(`/api/technique-catalog/approvals?${sp}`, "GET");
+      setRows(json.approvals); setTotal(json.total);
+    } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    setLoading(false);
+  }, [page, status, dept, dq]);
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => { setPage(1); }, [status, dept, dq]);
+
+  async function act(row: ApprovalRow, action: string, extra: Record<string, unknown> = {}) {
+    setBusy(true); setMsg(null);
+    try {
+      await call(`/api/technique-catalog/approvals/${row.id}`, "PATCH", { action, ...extra });
+      setApproving(null); setRef(""); setEffective(""); setMsg({ tone: "success", text: "Đã cập nhật." }); await load();
+    } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    setBusy(false);
+  }
+
+  return (
+    <>
+      {msg ? <div className={`alert ${msg.tone}`}>{msg.text}</div> : null}
+      <section className="panel">
+        <div className="toolbar">
+          <div className="toolbar-left">
+            <label className="search-box"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm mã hoặc tên kỹ thuật..." aria-label="Tìm" /></label>
+            <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Trạng thái" className="tc-select"><option value="">Mọi trạng thái</option>{(Object.keys(APPROVAL_STATUS_LABEL) as ApprovalStatus[]).map((s) => <option key={s} value={s}>{APPROVAL_STATUS_LABEL[s]}</option>)}</select>
+            <select value={dept} onChange={(e) => setDept(e.target.value)} aria-label="Khoa" className="tc-select"><option value="">Tất cả khoa</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>
+          </div>
+        </div>
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>Kỹ thuật</th><th>Khoa</th><th>Trạng thái</th><th>Số quyết định</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id}>
+                  <td><span className="code-pill">{r.technique?.code}</span> {r.technique?.name}</td>
+                  <td>{deptName.get(r.department_id) || "—"}</td>
+                  <td><span className={`status-badge ${APPROVAL_TONE[r.status]}`}>{APPROVAL_STATUS_LABEL[r.status]}</span></td>
+                  <td>{r.approval_ref || "—"}{r.effective_date ? <span className="subline">Hiệu lực {r.effective_date}</span> : null}</td>
+                  {canManage ? (
+                    <td><div className="tc-actions">
+                      {(r.status === "PROPOSED" || r.status === "SUSPENDED") ? <button type="button" className="button small primary" disabled={busy} onClick={() => { setApproving(r); setRef(r.approval_ref || ""); }}>Phê duyệt</button> : null}
+                      {r.status === "PROPOSED" ? <button type="button" className="button small danger" disabled={busy} onClick={() => act(r, "reject")}>Từ chối</button> : null}
+                      {r.status === "APPROVED" ? <button type="button" className="button small secondary" disabled={busy} onClick={() => act(r, "suspend")}>Tạm dừng</button> : null}
+                      {(r.status === "APPROVED" || r.status === "SUSPENDED") ? <button type="button" className="button small danger" disabled={busy} onClick={() => act(r, "revoke")}>Thu hồi</button> : null}
+                      {r.status === "REVOKED" ? <button type="button" className="button small secondary" disabled={busy} onClick={() => act(r, "reopen")}>Đề xuất lại</button> : null}
+                    </div></td>
+                  ) : null}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!loading && !rows.length ? <div className="empty-state">Không có mục nào.</div> : null}
+          {loading ? <div className="empty-state compact">Đang tải...</div> : null}
+        </div>
+        <Pager page={page} total={total} pageSize={50} onPage={setPage} />
+      </section>
+      {approving ? (
+        <div className="modal-backdrop" role="dialog" aria-modal="true">
+          <div className="modal-card">
+            <div className="modal-head"><h2>Phê duyệt kỹ thuật cho khoa</h2></div>
+            <div className="modal-body">
+              <p className="scope-note"><strong>{approving.technique?.code}</strong> — {approving.technique?.name} · {deptName.get(approving.department_id)}</p>
+              <div className="form-grid two">
+                <label><span>Số quyết định phê duyệt *</span><input value={ref} onChange={(e) => setRef(e.target.value)} /></label>
+                <label><span>Ngày hiệu lực (yyyy-mm-dd)</span><input value={effective} placeholder="2026-01-31" onChange={(e) => setEffective(e.target.value)} /></label>
+              </div>
+            </div>
+            <div className="modal-footer"><button type="button" className="button secondary" onClick={() => setApproving(null)}>Hủy</button><button type="button" className="button primary" disabled={busy || !ref.trim()} onClick={() => act(approving, "approve", { approval_ref: ref, effective_date: effective || undefined })}>Phê duyệt</button></div>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+/* ───────── Chuẩn hóa TT23 ───────── */
+export function TechniqueTt23Client({ progress, canManage }: { progress: { group_name: string | null; total: number; converted: number; not_applicable: number }[]; canManage: boolean }) {
+  const [items, setItems] = useState<TechniqueItem[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [msg, setMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const json = await call(`/api/technique-catalog?tt23_status=NOT_CONVERTED&page=${page}`, "GET");
+      setItems(json.items); setTotal(json.total);
+    } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    setLoading(false);
+  }, [page]);
+  useEffect(() => { load(); }, [load]);
+
+  async function convert(it: TechniqueItem) {
+    setMsg(null);
+    try {
+      await call(`/api/technique-catalog/${it.id}`, "PATCH", { tt23_code: drafts[it.id], tt23_status: "CONVERTED" });
+      setMsg({ tone: "success", text: `Đã chuyển đổi ${it.code}. Làm mới trang để cập nhật tiến độ.` }); await load();
+    } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+  }
+  async function markNa(it: TechniqueItem) {
+    setMsg(null);
+    try { await call(`/api/technique-catalog/${it.id}`, "PATCH", { tt23_status: "NOT_APPLICABLE" }); await load(); } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+  }
+
+  const sum = progress.reduce((s, p) => ({ total: s.total + Number(p.total), done: s.done + Number(p.converted) + Number(p.not_applicable) }), { total: 0, done: 0 });
+  return (
+    <>
+      {msg ? <div className={`alert ${msg.tone}`}>{msg.text}</div> : null}
+      <section className="panel">
+        <div className="panel-title"><h2>Tiến độ chuyển đổi sang Phụ lục 2 Thông tư 23</h2><span>{sum.done}/{sum.total} kỹ thuật đã xử lý</span></div>
+        <div className="tc-progress">
+          {progress.length ? progress.map((p) => {
+            const done = Number(p.converted) + Number(p.not_applicable);
+            const pct = p.total ? Math.round((done / Number(p.total)) * 100) : 0;
+            return (
+              <div className="tc-progress-row" key={p.group_name ?? "__none"}>
+                <span className="tc-progress-name">{p.group_name || "Chưa phân nhóm"}</span>
+                <span className="progress-track"><span style={{ width: `${pct}%` }} /></span>
+                <span className="tc-progress-num">{done}/{p.total} · {pct}%</span>
+              </div>
+            );
+          }) : <div className="empty-state compact">Chưa có kỹ thuật nào trong danh mục.</div>}
+        </div>
+      </section>
+      <section className="panel">
+        <div className="panel-title"><h2>Kỹ thuật chưa chuyển đổi</h2><span>{total} kỹ thuật</span></div>
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>Mã</th><th>Tên kỹ thuật</th><th>Nhóm</th>{canManage ? <th>Mã Phụ lục 2 TT23</th> : null}</tr></thead>
+            <tbody>
+              {items.map((it) => (
+                <tr key={it.id}>
+                  <td><span className="code-pill">{it.code}</span></td>
+                  <td>{it.name}</td>
+                  <td>{it.group_name || "—"}</td>
+                  {canManage ? <td><div className="tc-actions"><input className="tc-inline-input" value={drafts[it.id] ?? ""} placeholder="Nhập mã TT23" onChange={(e) => setDrafts({ ...drafts, [it.id]: e.target.value })} aria-label={`Mã TT23 cho ${it.code}`} /><button type="button" className="button small primary" disabled={!(drafts[it.id] || "").trim()} onClick={() => convert(it)}>Chuyển đổi</button><button type="button" className="button small secondary" onClick={() => markNa(it)}>Không áp dụng</button></div></td> : null}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!loading && !items.length ? <div className="empty-state">Đã chuyển đổi hết danh mục.</div> : null}
+        </div>
+        <Pager page={page} total={total} pageSize={50} onPage={setPage} />
+      </section>
+    </>
+  );
+}
+
+/* ───────── Phân quyền bác sĩ ───────── */
+type Priv = { id: string; technique_id: string; status: "GRANTED" | "REVOKED"; decision_ref: string | null; granted_at: string; department_approval: string | null; technique: { code: string; name: string } };
+export function TechniquePrivilegesClient({ credentials, departments, canManage }: { credentials: { id: string; full_name: string; department_id: string | null; professional_title: string | null }[]; departments: Dept[]; canManage: boolean }) {
+  const [cid, setCid] = useState("");
+  const [privs, setPrivs] = useState<Priv[]>([]);
+  const [deptId, setDeptId] = useState<string | null>(null);
+  const [options, setOptions] = useState<{ id: string; technique: { code: string; name: string } | null; technique_id: string }[]>([]);
+  const [pick, setPick] = useState("");
+  const [decision, setDecision] = useState("");
+  const [msg, setMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const deptName = useMemo(() => new Map(departments.map((d) => [d.id, d.name])), [departments]);
+  const cred = credentials.find((c) => c.id === cid);
+
+  const load = useCallback(async () => {
+    if (!cid) { setPrivs([]); setOptions([]); return; }
+    try {
+      const json = await call(`/api/technique-catalog/privileges?credential_id=${cid}`, "GET");
+      setPrivs(json.privileges); setDeptId(json.department_id);
+      if (json.department_id) {
+        const ap = await call(`/api/technique-catalog/approvals?status=APPROVED&department_id=${json.department_id}&page=1`, "GET");
+        setOptions(ap.approvals);
+      } else setOptions([]);
+    } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+  }, [cid]);
+  useEffect(() => { load(); }, [load]);
+
+  const grantedIds = new Set(privs.filter((p) => p.status === "GRANTED").map((p) => p.technique_id));
+  async function grant() {
+    setBusy(true); setMsg(null);
+    try {
+      await call("/api/technique-catalog/privileges", "POST", { technique_id: pick, credential_id: cid, decision_ref: decision || undefined });
+      setPick(""); setDecision(""); setMsg({ tone: "success", text: "Đã cấp quyền kỹ thuật." }); await load();
+    } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    setBusy(false);
+  }
+  async function revoke(p: Priv) {
+    setBusy(true); setMsg(null);
+    try { await call(`/api/technique-catalog/privileges/${p.id}`, "PATCH", {}); setMsg({ tone: "success", text: "Đã thu hồi quyền." }); await load(); } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    setBusy(false);
+  }
+
+  return (
+    <>
+      {msg ? <div className={`alert ${msg.tone}`}>{msg.text}</div> : null}
+      <section className="panel">
+        <div className="toolbar">
+          <div className="toolbar-left">
+            <select value={cid} onChange={(e) => { setCid(e.target.value); setMsg(null); }} aria-label="Chọn bác sĩ" className="tc-select tc-select-wide">
+              <option value="">Chọn bác sĩ / nhân viên y tế...</option>
+              {credentials.map((c) => <option key={c.id} value={c.id}>{c.full_name}{c.department_id ? ` — ${deptName.get(c.department_id) || ""}` : ""}</option>)}
+            </select>
+          </div>
+        </div>
+        {!cid ? <div className="empty-state">Chọn một người để xem và cấp quyền thực hiện kỹ thuật.</div> : null}
+        {cid && !deptId ? <div className="alert error tc-margin">Hồ sơ này chưa gắn khoa/phòng nên chưa thể cấp quyền kỹ thuật. Cập nhật khoa ở Hồ sơ năng lực hành nghề.</div> : null}
+        {cid && deptId && canManage ? (
+          <div className="tc-grant">
+            <select value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Kỹ thuật" className="tc-select tc-select-wide">
+              <option value="">Chọn kỹ thuật khoa {cred ? deptName.get(deptId) : ""} đã được duyệt...</option>
+              {options.filter((o) => !grantedIds.has(o.technique_id)).map((o) => <option key={o.id} value={o.technique_id}>{o.technique?.code} — {o.technique?.name}</option>)}
+            </select>
+            <input className="tc-inline-input" value={decision} onChange={(e) => setDecision(e.target.value)} placeholder="Số quyết định phân quyền" aria-label="Số quyết định" />
+            <button type="button" className="button primary" disabled={busy || !pick} onClick={grant}>Cấp quyền</button>
+          </div>
+        ) : null}
+        {cid ? (
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>Kỹ thuật</th><th>Quyền</th><th>Hiệu lực</th><th>Số quyết định</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
+              <tbody>
+                {privs.map((p) => {
+                  const effective = p.status === "GRANTED" && p.department_approval === "APPROVED";
+                  return (
+                    <tr key={p.id}>
+                      <td><span className="code-pill">{p.technique.code}</span> {p.technique.name}</td>
+                      <td><span className={`status-badge ${p.status === "GRANTED" ? "success" : "muted"}`}>{p.status === "GRANTED" ? "Đã cấp" : "Đã thu hồi"}</span></td>
+                      <td>{p.status !== "GRANTED" ? "—" : effective ? <span className="status-badge success">Có hiệu lực</span> : <span className="status-badge danger" title="Khoa không còn được duyệt kỹ thuật này">Khoa chưa còn được duyệt</span>}</td>
+                      <td>{p.decision_ref || "—"}</td>
+                      {canManage ? <td>{p.status === "GRANTED" ? <button type="button" className="button small danger" disabled={busy} onClick={() => revoke(p)}>Thu hồi</button> : null}</td> : null}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            {!privs.length ? <div className="empty-state">Chưa cấp quyền kỹ thuật nào.</div> : null}
+          </div>
+        ) : null}
+      </section>
+    </>
+  );
+}
