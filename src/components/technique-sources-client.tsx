@@ -1,12 +1,39 @@
 "use client";
 import { NumberedPager } from "@/components/numbered-pager";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { SOURCE_TARGETS, SOURCE_TARGET_LABEL, REFERENCE_TARGETS, type SourceTarget } from "@/lib/technique-sources";
 
 type Stats = Record<string, number>;
-type ScopeRow = { id: string; code: string; name: string | null; technique_class: string | null; equiv_code: string | null; his_code: string | null; his_name: string | null; his_price_bhyt: number | null; nq_price_min: number | null; nq_price_max: number | null; nq_price_count: number; has_shared: boolean; on_his: boolean; on_portal: boolean; not_portal_reason: "no_shared" | "no_price" | "ready" | null; price_mismatch: boolean };
+type ScopeRow = { id: string; code: string; name: string | null; technique_class: string | null; equiv_code: string | null; his_code: string | null; his_name: string | null; his_price_bhyt: number | null; nq_price_min: number | null; nq_price_max: number | null; nq_price_count: number; variants_total: number; variants_on_portal: number; has_shared: boolean; on_his: boolean; on_portal: boolean; not_portal_reason: "no_shared" | "no_price" | "ready" | null; price_mismatch: boolean };
 const REASON_LABEL: Record<string, string> = { no_shared: "Chưa có mã dùng chung QĐ 2010", no_price: "Chưa có giá BHYT theo NQ (PL III.1)", ready: "Đủ điều kiện, cần đẩy bổ sung lên cổng" };
 const priceText = (min: number | null, max: number | null, n: number) => (n <= 0 || min === null ? "—" : min === max ? money(min) : `${money(min)} – ${money(max)} (${n} mức)`);
+
+type Variant = { equiv_code: string; variant_name: string | null; in_shared: boolean; price_bhyt: number | null; on_portal: boolean };
+
+// Kỹ thuật nhiều biến thể: bấm mở danh sách mã tương đương, tên cụ thể, giá BHYT theo NQ và trạng thái áp cổng của từng biến thể.
+function VariantRows({ code, colSpan }: { code: string; colSpan: number }) {
+  const [vars, setVars] = useState<Variant[] | null>(null);
+  const [err, setErr] = useState("");
+  useEffect(() => { getJson(`/api/technique-catalog/compare/variants?code=${encodeURIComponent(code)}`).then((j) => setVars(j.variants)).catch((e) => setErr(e.message)); }, [code]);
+  return (
+    <tr className="tc-variants"><td colSpan={colSpan}>
+      {err ? <span className="text-danger">{err}</span> : !vars ? "Đang tải..." : (
+        <table>
+          <thead><tr><th>Mã tương đương</th><th>Biến thể (tên cụ thể)</th><th>Giá BHYT theo NQ</th><th>Mã dùng chung QĐ 2010</th><th>Cổng BHYT</th></tr></thead>
+          <tbody>{vars.map((v) => (
+            <tr key={v.equiv_code}>
+              <td><span className="code-pill">{v.equiv_code}</span></td>
+              <td>{v.variant_name || "—"}</td>
+              <td className="tc-num">{money(v.price_bhyt)}</td>
+              <td>{v.in_shared ? "Có" : "Chưa có"}</td>
+              <td>{v.on_portal ? <span className="status-badge success">Đã áp</span> : <span className="status-badge danger">Chưa áp</span>}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      )}
+    </td></tr>
+  );
+}
 
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 1000) / 10}%` : "—");
 const money = (n: number | null) => (n === null || n === undefined ? "—" : new Intl.NumberFormat("vi-VN").format(Number(n)));
@@ -107,6 +134,7 @@ export function TechniqueCompareClient() {
   }, [page, issue, dq]);
   useEffect(() => { load(); }, [load]);
 
+  const [open, setOpen] = useState("");
   const s = stats;
   const scope = s?.scope_total ?? 0;
   const empty = s && !s.pl2_total && !s.pl1_total && !scope;
@@ -114,6 +142,7 @@ export function TechniqueCompareClient() {
     { label: "Kỹ thuật BYT đã phê duyệt (phạm vi quản lý)", value: String(scope), sub: `${pct(scope, s.pl1_total)} Phụ lục 1 TT23 (${scope}/${s.pl1_total})` },
     { label: "Đã áp cổng giám định BHYT", value: pct(s.scope_on_portal, scope), sub: `${s.scope_on_portal}/${scope}` },
     { label: "Đã áp cổng và có giá BHYT theo NQ", value: pct(s.scope_portal_priced, scope), sub: `${s.scope_portal_priced}/${scope}` },
+    { label: "Biến thể (mã tương đương) đã áp cổng", value: pct(s.scope_variants_on_portal, s.scope_variants_total), sub: `${s.scope_variants_on_portal}/${s.scope_variants_total} biến thể, ${s.scope_multi_variant} kỹ thuật nhiều biến thể` },
     { label: "Đã có trên HIS", value: pct(s.scope_on_his, scope), sub: `${s.scope_on_his}/${scope}` },
     { label: "Mã PL1 đã ánh xạ sang PL2", value: pct(s.pl1_mapped, s.pl1_total), sub: `${s.pl1_mapped}/${s.pl1_total}` },
   ] : [];
@@ -150,19 +179,20 @@ export function TechniqueCompareClient() {
           <table>
             <thead><tr><th>Mã TT23 (PL1)</th><th>Tên kỹ thuật theo TT23</th><th>Phân loại</th><th>Mã tương đương</th><th>Cổng BHYT</th><th>Giá thanh toán BHYT (NQ)</th><th>Mã HIS</th><th>Tên HIS</th><th>Giá BHYT trên HIS</th></tr></thead>
             <tbody>
-              {rows.map((r) => (
-                <tr key={r.id}>
-                  <td><span className="code-pill">{r.code}</span></td>
+              {rows.map((r) => (<Fragment key={r.id}>
+                <tr>
+                  <td><span className="code-pill">{r.code}</span>{r.variants_total > 1 ? <button type="button" className="tc-expand" onClick={() => setOpen(open === r.code ? "" : r.code)} aria-expanded={open === r.code}>{open === r.code ? "▾" : "▸"} {r.variants_total} biến thể</button> : null}</td>
                   <td>{r.name || "—"}</td>
                   <td>{r.technique_class || "—"}</td>
                   <td>{r.equiv_code ? <span className="code-pill">{r.equiv_code}</span> : <span className="subline">Chưa có mã dùng chung</span>}</td>
-                  <td>{r.on_portal ? <span className="status-badge success">Đã áp</span> : <><span className="status-badge danger">Chưa áp</span>{r.not_portal_reason ? <span className="subline">{REASON_LABEL[r.not_portal_reason]}</span> : null}</>}</td>
+                  <td>{r.on_portal ? <><span className="status-badge success">Đã áp</span>{r.variants_total > 1 ? <span className="subline">{r.variants_on_portal}/{r.variants_total} biến thể</span> : null}</> : <><span className="status-badge danger">Chưa áp</span>{r.not_portal_reason ? <span className="subline">{REASON_LABEL[r.not_portal_reason]}</span> : null}</>}</td>
                   <td className="tc-num">{priceText(r.nq_price_min, r.nq_price_max, r.nq_price_count)}</td>
                   <td>{r.on_his ? <span className="code-pill">{r.his_code}</span> : <span className="subline">Chưa có trên HIS</span>}</td>
                   <td>{r.on_his ? r.his_name || "—" : "—"}</td>
                   <td className={`tc-num${r.price_mismatch ? " text-danger" : ""}`}>{r.on_his ? money(r.his_price_bhyt) : "—"}</td>
                 </tr>
-              ))}
+                {open === r.code ? <VariantRows code={r.code} colSpan={9} /> : null}
+              </Fragment>))}
             </tbody>
           </table>
           {!loading && !rows.length ? <div className="empty-state">Không có kỹ thuật nào khớp bộ lọc.</div> : null}

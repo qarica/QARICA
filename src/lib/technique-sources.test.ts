@@ -210,3 +210,17 @@ describe("technique-sources: ô nhiều mã trên cổng BHYT và bảng mã dù
     expect(read("src/components/technique-sources-client.tsx")).not.toContain("his_out_of_scope");
   });
 });
+
+describe("biến thể kỹ thuật (mã tương đương)", () => {
+  it("migration và API biến thể chỉ service_role, UI mở rộng theo biến thể", () => {
+    const sql = read("supabase/migrations/20261206000013_technique_variants_v1.sql");
+    expect(sql).toContain("qlcl_technique_variants_v1");
+    expect(sql).toMatch(/grant execute on function public\.qlcl_technique_variants_v1\(uuid, text\) to service_role/);
+    expect(sql).toContain("scope_variants_on_portal");
+    const api = read("src/app/api/technique-catalog/compare/variants/route.ts");
+    expect(api).toContain('techniqueApiContext("technique_catalog.view")');
+    const ui = read("src/components/technique-sources-client.tsx");
+    expect(ui).toContain("VariantRows");
+    expect(ui).toContain("variants_total");
+  });
+});
