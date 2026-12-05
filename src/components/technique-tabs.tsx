@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const TABS = [
+  { href: "/technique-catalog/tong-quan", label: "Tổng quan" },
   { href: "/technique-catalog", label: "Danh mục kỹ thuật" },
   { href: "/technique-catalog/phe-duyet", label: "Phê duyệt theo khoa" },
   { href: "/technique-catalog/chuan-hoa-tt23", label: "Chuẩn hóa TT23" },

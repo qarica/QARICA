@@ -130,4 +130,13 @@ describe("technique-sources: ô nhiều mã trên cổng BHYT và bảng mã dù
     expect(sql).toContain("grant execute on function public.qlcl_technique_exceptions_v1(uuid, text) to service_role");
     expect(sql).not.toMatch(/grant execute on function public\.qlcl_technique_\w+\([^)]*\) to (anon|authenticated)/);
   });
+  it("tổng quan: route chỉ đọc theo technique_catalog.view, hàm chỉ cấp service_role, có tab và mục menu", () => {
+    const route = read("src/app/api/technique-catalog/dashboard/route.ts");
+    expect(route).toContain('techniqueApiContext("technique_catalog.view")');
+    expect(route).toContain("ctx.organizationId");
+    const sql = read("supabase/migrations/20261206000007_technique_dashboard_v1.sql");
+    expect(sql).toContain("grant execute on function public.qlcl_technique_dashboard_v1(uuid) to service_role");
+    expect(read("src/components/technique-tabs.tsx")).toContain("/technique-catalog/tong-quan");
+    expect(read("src/lib/navigation.ts")).toContain("/technique-catalog/tong-quan");
+  });
 });

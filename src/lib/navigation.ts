@@ -103,6 +103,7 @@ const NAV_GROUPS: NavGroupDef[] = [
     label: "Danh mục kỹ thuật",
     icon: "list-checks",
     children: [
+      { label: "Tổng quan", href: "/technique-catalog/tong-quan", icon: "layout-dashboard", permission: "technique_catalog.view" },
       { label: "Danh mục kỹ thuật", href: "/technique-catalog", icon: "list-checks", permission: "technique_catalog.view" },
       { label: "Phê duyệt theo khoa", href: "/technique-catalog/phe-duyet", icon: "clipboard-check", permission: "technique_catalog.view" },
       { label: "Chuẩn hóa TT23", href: "/technique-catalog/chuan-hoa-tt23", icon: "file-text", permission: "technique_catalog.view" },
