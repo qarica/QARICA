@@ -58,9 +58,8 @@ describe("HSBA audit module security and control gates", () => {
     const checklistClient = read("src/components/hsba-checklist-client.tsx");
     expect(checklistClient).toContain("Tài khoản của bạn chưa có quyền");
     expect(checklistClient).toContain("Quản lý kiểm tra chất lượng HSBA");
-    const overviewClient = read("src/components/hsba-audit-overview-client.tsx");
-    expect(overviewClient).toContain("? canManage\n");
-    expect(overviewClient).toContain('Việc khai báo cần quyền "Quản lý kiểm tra chất lượng HSBA"');
+    // Phiếu "Kiểm hồ sơ" chỉ hiện cho người có hsba_audit.manage (xem overview client).
+    expect(read("src/components/hsba-audit-overview-client.tsx")).toContain("{canManage ? (");
   });
 
   it("is reachable from the sidebar only behind hsba_audit.view, as its own top-level menu (not nested under Quản lý chất lượng - explicit request)", () => {
@@ -295,9 +294,10 @@ describe("HSBA audit supports multiple named checklist templates per audit_type 
   it("requires a template dropdown in the new-audit form, scoped to PUBLISHED versions of the current audit_type", () => {
     const page = read("src/app/(app)/hsba-audit/page.tsx");
     expect(page).toContain('find((v: any) => v.status === "PUBLISHED")');
-    const client = read("src/components/hsba-audit-overview-client.tsx");
-    expect(client).toContain("templates: ChecklistTemplateOption[]");
-    expect(client).toContain("checklist_version_id: selectedTemplate.versionId");
+    const client = read("src/components/hsba-record-audit-client.tsx");
+    expect(client).toContain("templates: RecordTemplateOption[]");
+    expect(client).toContain("checklist_version_id: template.versionId");
+    expect(page).toContain("auditType: normalizeInternalAuditType(t.audit_type)");
   });
 
   it("the Bảng kiểm tab lists templates with their DRAFT/PUBLISHED version status and offers clone + publish actions", () => {

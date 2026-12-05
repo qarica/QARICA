@@ -1,3 +1,4 @@
+import type { RecordTemplateOption } from "@/components/hsba-record-audit-client";
 import { HsbaAuditOverviewClient } from "@/components/hsba-audit-overview-client";
 import { normalizeInternalAuditType } from "@/lib/internal-audit-types";
 import { hasPermission, requireUserContext } from "@/lib/auth";
@@ -15,9 +16,8 @@ export default async function HsbaAuditOverviewPage({ searchParams }: { searchPa
     supabase.from("departments").select("id,name").eq("is_active", true).order("name"),
     supabase
       .from("hsba_checklist_templates")
-      .select("id,name,hsba_checklist_versions(id,status,version_no)")
+      .select("id,name,audit_type,document_publication_id,hsba_checklist_versions(id,status,version_no)")
       .eq("organization_id", user.organizationId)
-      .eq("audit_type", auditType)
       .eq("is_active", true)
       .order("name"),
     supabase
@@ -32,12 +32,25 @@ export default async function HsbaAuditOverviewPage({ searchParams }: { searchPa
       .limit(100),
   ]);
 
-  const templates = ((templatesRes.data ?? []) as any[])
+  // Kiểm một hồ sơ có thể làm cả 3 phép (HSBA / Phác đồ / QTKT) nên nạp bảng kiểm đã phát hành của cả 3 loại.
+  const documentIds = Array.from(new Set(((templatesRes.data ?? []) as any[]).map((t) => t.document_publication_id).filter(Boolean)));
+  const documentsRes = documentIds.length ? await supabase.from("document_publications").select("id,title,document_code").in("id", documentIds) : { data: [] as any[] };
+  const documentById = new Map(((documentsRes.data ?? []) as any[]).map((d) => [d.id, d]));
+  const templates: RecordTemplateOption[] = ((templatesRes.data ?? []) as any[])
     .map((t) => {
       const published = (t.hsba_checklist_versions ?? []).find((v: any) => v.status === "PUBLISHED");
-      return published ? { id: t.id, name: t.name, versionId: published.id, versionNo: published.version_no } : null;
+      if (!published) return null;
+      const doc = t.document_publication_id ? documentById.get(t.document_publication_id) : null;
+      return {
+        id: t.id,
+        name: t.name,
+        versionId: published.id,
+        versionNo: published.version_no,
+        auditType: normalizeInternalAuditType(t.audit_type),
+        document: doc ? { id: doc.id, title: doc.title, document_code: doc.document_code } : null,
+      } as RecordTemplateOption;
     })
-    .filter((t): t is { id: string; name: string; versionId: string; versionNo: number } => t !== null);
+    .filter((t): t is RecordTemplateOption => t !== null);
 
   // "Nhân viên phụ trách" trong dropdown chỉ liệt kê nhân sự ĐANG hoạt động
   // của đúng khoa (xem department-staff/route.ts) - nếu người đã gán trước đó
