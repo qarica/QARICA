@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
+import { csvToRows } from "./xlsx-rows";
 import { findHeaderRow, parseDate, parseNumber, parseSourceRows } from "./technique-sources";
 
 const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
@@ -51,6 +52,18 @@ describe("technique-sources: file danh mục BV được BYT duyệt (mã TT43/2
     const sql = read("supabase/migrations/20261206000005_technique_code_key_v1.sql");
     expect(sql).toContain("lpad(split_part(c, '.', 1), 2, '0')");
     expect(sql).toContain("qlcl_technique_key_v1(coalesce(nullif(btrim(r.ref_code), ''), r.code))");
+  });
+});
+
+describe("đọc CSV giữ nguyên mã dạng số", () => {
+  it("keepText giữ '1.10' và '10.0100' (không đổi thành số 1.1 / 10.01)", () => {
+    const rows = csvToRows("Mã,Tên\n1.10,a\n10.0100,b\n1.1,c", true);
+    expect(rows.map((r) => r[0])).toEqual(["Mã", "1.10", "10.0100", "1.1"]);
+    expect(csvToRows("1.10", false)[0][0]).toBe(1.1);
+  });
+  it("các route import dùng keepText cho cột mã", () => {
+    expect(read("src/app/api/technique-catalog/sources/import/route.ts")).toContain("csvToRows(await file.text(), true)");
+    expect(read("src/components/technique-catalog-client.tsx")).toContain("csvToRows(await file.text(), true)");
   });
 });
 

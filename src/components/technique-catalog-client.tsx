@@ -89,7 +89,7 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
   async function importFile(file: File) {
     setBusy(true); setMsg(null);
     try {
-      const rows = csvToRows(await file.text());
+      const rows = csvToRows(await file.text(), true);
       const json = await call("/api/technique-catalog/import", "POST", { rows });
       setMsg({ tone: "success", text: `Import xong: thêm ${json.inserted}, cập nhật ${json.updated}, bỏ qua ${json.skipped} dòng.` }); await load();
     } catch (e: any) { setMsg({ tone: "error", text: e.message }); }

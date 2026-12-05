@@ -11,7 +11,8 @@ export function toCell(value: unknown): XlsxCell {
 }
 
 /** CSV (RFC 4180, có thể có BOM) → dòng. */
-export function csvToRows(csv: string): XlsxRows {
+// keepText: giữ nguyên mọi ô là chuỗi. Bắt buộc khi cột là MÃ (vd "1.10" không được thành số 1.1 làm gộp nhầm với mã "1.1").
+export function csvToRows(csv: string, keepText = false): XlsxRows {
   const text = csv.replace(/^﻿/, "");
   const rows: string[][] = [];
   let row: string[] = [];
@@ -29,7 +30,8 @@ export function csvToRows(csv: string): XlsxRows {
     } else cell += ch;
   }
   if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
-  return rows.filter((r) => r.some((c) => c !== "")).map((r) => r.map(toCell));
+  const kept = rows.filter((r) => r.some((c) => c !== ""));
+  return keepText ? kept : kept.map((r) => r.map(toCell));
 }
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };

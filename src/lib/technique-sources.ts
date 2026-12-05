@@ -18,7 +18,7 @@ const text = (v: unknown) => (v instanceof Date ? "" : String(v ?? "").trim());
 
 const ALIASES: Record<string, string[]> = {
   code: ["ma", "ma ky thuat", "ma dich vu", "ma dvkt", "ma dich vu ky thuat", "ma noi bo", "ma his", "code", "ma tt23", "ma phu luc"],
-  name: ["ten ky thuat tt23 pl1", "ten", "ten ky thuat", "ten dich vu", "ten dvkt", "ten dich vu ky thuat", "ten ky thuat tt43 2013", "name"],
+  name: ["ten ky thuat tt23 pl1", "ten dvkt phe duyet", "ten", "ten ky thuat", "ten dich vu", "ten dvkt", "ten dich vu ky thuat", "ten ky thuat tt43 2013", "name"],
   chapter: ["chuong", "ten chuong", "nhom", "chuyen khoa", "nhom ky thuat"],
   technique_class: ["loai", "phan loai", "loai pttt", "loai phau thuat thu thuat", "loai ky thuat"],
   pl1_code: ["ma phu luc 1", "ma pl1", "ma pl 1", "ma cu", "ma ky thuat cu", "pl1"],
