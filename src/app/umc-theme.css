@@ -686,3 +686,12 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .dp-review{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
 /* Thẻ văn bản đã có huy hiệu rà soát ở đầu thẻ — không lặp lại ở phần chi tiết */
 .workspace-app .dp-doc-detail .dp-review .status-badge{display:none!important}
+
+/* Bảng kiểm quy trình kỹ thuật dựng sẵn */
+.workspace-app .procedure-presets h2{margin:2px 0 4px;font-size:17px}
+.workspace-app .procedure-presets-dept{display:block;max-width:420px;margin:10px 0}
+.workspace-app .procedure-presets-list{display:grid;gap:10px}
+.workspace-app .procedure-preset-card{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px;border:1px solid #e2e8f0;border-radius:12px;background:#fff}
+.workspace-app .procedure-preset-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.workspace-app .procedure-preset-meta span{padding:2px 9px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:12px;font-weight:600}
+@media(max-width:680px){.workspace-app .procedure-preset-card{flex-direction:column;align-items:stretch}}
