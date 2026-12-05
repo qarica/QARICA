@@ -1,6 +1,6 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { PROCEDURE_ANSWER_OPTIONS, PROCEDURE_CHECKLIST_PRESETS, findProcedureChecklistPreset, procedurePresetItemCount } from "./procedure-checklist-presets";
+import { PROCEDURE_CHECKLIST_PRESETS, PROCEDURE_RESULT_MAPPING, findProcedureChecklistPreset, procedurePresetItemCount } from "./procedure-checklist-presets";
 
 // Số tiêu chí "CHUẨN" theo từng nhóm trong biểu mẫu nguồn BM.20.QLCL.06–10.
 const EXPECTED: Record<string, number[]> = {
@@ -21,20 +21,22 @@ describe("Bảng kiểm quy trình kỹ thuật dựng sẵn (Khoa Lọc thận)
     for (const s of preset.sections) for (const item of s.items) expect(item.trim().length).toBeGreaterThan(5);
     expect(procedurePresetItemCount(preset)).toBe(EXPECTED[code].reduce((a, b) => a + b, 0));
   });
-  it("thang Có/Không/Sai: Có đạt, Không và Sai cùng không đạt nhưng phân biệt được", () => {
-    expect(PROCEDURE_ANSWER_OPTIONS.map((o) => o.label)).toEqual(["Có", "Không", "Sai"]);
-    expect(PROCEDURE_ANSWER_OPTIONS.map((o) => o.value)).toEqual(["1", "0", "0"]);
+  it("ánh xạ Có/Không/Sai sang Đạt/Không đạt/Một phần của engine audit HSBA", () => {
+    expect(PROCEDURE_RESULT_MAPPING.map((o) => o.result)).toEqual(["PASS", "FAIL", "PARTIAL"]);
+    for (const p of PROCEDURE_CHECKLIST_PRESETS) expect(p.description).toContain("Sai = Một phần");
   });
   it("tra cứu theo khóa", () => {
     expect(findProcedureChecklistPreset("HD_PREP_PATIENT")?.sourceCode).toBe("BM.20.QLCL.08");
     expect(findProcedureChecklistPreset("KHONG_CO")).toBeNull();
   });
-  it("API chỉ tạo bản nháp, cần checklists.manage và kiểm tra khoa/phòng cùng tổ chức", () => {
-    const api = readFileSync("src/app/api/monitoring/templates/preset-procedure/route.ts", "utf8");
-    expect(api).toContain('requireApiPermission("checklists.manage")');
-    expect(api).toContain('status: "DRAFT"');
-    expect(api).not.toContain('status: "PUBLISHED"');
-    expect(api).toContain("department.organization_id !== caller.organization_id");
-    expect(api).toContain("checklist_item_options");
+  it("API nằm trong Quản lý HSBA (QTKT nội trú), chỉ tạo bản nháp, cần hsba_audit.manage, không còn preset bên Giám sát", () => {
+    const api = readFileSync("src/app/api/hsba-audit/checklist-templates/preset-qtkt/route.ts", "utf8");
+    expect(api).toContain('requireApiPermission("hsba_audit.manage")');
+    expect(api).toContain('"QTKT_NOI_TRU"');
+    expect(api).toContain("qlcl_create_hsba_checklist_template_v1");
+    expect(api).toContain("create_finding_on_partial: true");
+    expect(api).not.toContain("PUBLISHED");
+    expect(existsSync("src/app/api/monitoring/templates/preset-procedure/route.ts")).toBe(false);
+    expect(readFileSync("src/app/(app)/monitoring/page.tsx", "utf8")).not.toContain("ProcedurePresetCreateClient");
   });
 });

@@ -13,15 +13,16 @@ export type ProcedureChecklistPreset = {
   sections: ProcedureChecklistSection[];
 };
 
-// Thang đánh giá của biểu mẫu nguồn: Có / Không / Sai. "Không" và "Sai" đều là chưa đạt (cùng điểm 0);
-// lựa chọn cụ thể vẫn được lưu để phân biệt "không thực hiện" với "thực hiện nhưng sai quy trình".
-export const PROCEDURE_ANSWER_OPTIONS = [
-  { code: "CO", label: "Có", value: "1" },
-  { code: "KHONG", label: "Không", value: "0" },
-  { code: "SAI", label: "Sai", value: "0" },
+// Thang đánh giá của biểu mẫu nguồn: Có / Không / Sai. Bảng kiểm nằm trong Quản lý HSBA (audit QTKT nội trú) nên
+// kết quả từng tiêu chí dùng engine chung Đạt / Không đạt / Một phần: Có = Đạt; Không = Không đạt (không thực hiện);
+// Sai = Một phần (thực hiện nhưng sai quy trình, tự tạo phát hiện).
+export const PROCEDURE_RESULT_MAPPING = [
+  { source: "Có", result: "PASS" },
+  { source: "Không", result: "FAIL" },
+  { source: "Sai", result: "PARTIAL" },
 ] as const;
 
-const SCALE_NOTE = "Thang đánh giá: Có = thực hiện đúng quy trình kỹ thuật; Không = không thực hiện; Sai = thực hiện nhưng sai quy trình kỹ thuật.";
+const SCALE_NOTE = "Quy ước chấm trên QARICA: Có = Đạt (thực hiện đúng quy trình kỹ thuật); Không = Không đạt (không thực hiện); Sai = Một phần (thực hiện nhưng sai quy trình kỹ thuật, tự tạo phát hiện).";
 const SOURCE_NOTE = "Biểu mẫu nguồn Khoa Lọc thận, ngày áp dụng 28/03/2020.";
 
 const IDENTIFY_BASIC = ["Nhận diện người bệnh", "Kiểm tra chỉ định (HSBA)"];
