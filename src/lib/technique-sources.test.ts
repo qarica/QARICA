@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { parseDate, parseNumber, parseSourceRows } from "./technique-sources";
+import { findHeaderRow, parseDate, parseNumber, parseSourceRows } from "./technique-sources";
 
 const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
 
@@ -35,6 +35,22 @@ describe("technique-sources: đọc file nguồn đối chiếu TT23", () => {
     expect(parseSourceRows("PL2", [["Mã"], ["1"]]).error).toMatch(/name/);
     expect(parseSourceRows("MAPPING", [["Mã phụ lục 1", "Mã phụ lục 2"], ["a", "b"]]).records).toHaveLength(1);
     expect(parseSourceRows("MAPPING", [["Mã phụ lục 1"], ["a"]]).error).toMatch(/pl2_code/);
+  });
+});
+
+describe("technique-sources: file danh mục BV được BYT duyệt (mã TT43/2013, mã tương đương trên Cổng)", () => {
+  const header = ["STT", "Dòng ở file DMKT", "Mã kỹ thuật", "Tên chương", "Tên kỹ thuật (TT43/2013)", "Tên kỹ thuật (TT23 PL1)", "TÌNH TRẠNG CỔNG", "Mã tương đương còn hiệu lực", "Đơn giá còn hiệu lực"];
+  it("tự tìm hàng tiêu đề khi phía trên có dòng ghi chú", () => {
+    const rows = [["DMKT ĐƯỢC BYT PHÊ DUYỆT"], [], header, [1, 7, "1.2", "01.HỒI SỨC", "Ghi điện tim (43)", "Ghi điện tim cấp cứu tại giường", "Còn hiệu lực", "01.0002.1778", "39,900"]];
+    expect(findHeaderRow(rows, ["code", "name", "ref_code", "price_bhyt", "price_fee", "chapter"])).toBe(2);
+    const r = parseSourceRows("BYT_APPROVED", rows);
+    expect(r.error).toBeUndefined();
+    expect(r.records[0]).toMatchObject({ code: "1.2", name: "Ghi điện tim cấp cứu tại giường", ref_code: "01.0002.1778", price_fee: 39900 });
+  });
+  it("migration chuẩn hóa mã về hai cụm đầu CC.NNNN cho cả mã chương.số và mã tương đương", () => {
+    const sql = read("supabase/migrations/20261206000005_technique_code_key_v1.sql");
+    expect(sql).toContain("lpad(split_part(c, '.', 1), 2, '0')");
+    expect(sql).toContain("qlcl_technique_key_v1(coalesce(nullif(btrim(r.ref_code), ''), r.code))");
   });
 });
 
