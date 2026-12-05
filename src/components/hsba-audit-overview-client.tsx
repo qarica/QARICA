@@ -2,8 +2,10 @@
 import Link from "next/link";
 
 import { useEffect, useState } from "react";
+import { hsbaAuditHref } from "@/lib/hsba-audit-routes";
 import { INTERNAL_AUDIT_TYPE_LABEL, type InternalAuditType } from "@/lib/internal-audit-types";
 
+import { HsbaTodayPanel, type HsbaTodayData } from "@/components/hsba-today-panel";
 import { HsbaRecordAuditClient, type RecordTemplateOption } from "@/components/hsba-record-audit-client";
 import { WorkspaceFlowBar } from "@/components/workspace-flow-bar";
 type Department = { id: string; name: string };
@@ -18,6 +20,7 @@ type Finding = {
   department_response: string | null;
   head_decision: "UPHELD" | "WAIVED" | null;
   created_at: string;
+  recurrence_count?: number;
 };
 
 const STATUS_LABEL: Record<string, string> = {
@@ -36,12 +39,14 @@ export function HsbaAuditOverviewClient({
   initialFindings,
   canManage,
   attention,
+  today,
 }: {
   auditType: InternalAuditType;
   departments: Department[];
   templates: RecordTemplateOption[];
   initialFindings: Finding[];
   canManage: boolean;
+  today: HsbaTodayData;
   // Bộ lọc từ thanh "Cần xử lý" (khuôn Kho hóa chất): chỉ lọc danh sách "Lỗi cần xử lý", không đổi dữ liệu.
   attention?: "open" | "sent" | "disputed" | "confirm";
 }) {
@@ -126,7 +131,7 @@ export function HsbaAuditOverviewClient({
   const ATTENTION_STATUSES: Record<string, Finding["status"][]> = { open: ["OPEN"], sent: ["SENT_TO_DEPT"], disputed: ["DEPT_DISPUTED"], confirm: ["DEPT_ACKNOWLEDGED", "HEAD_APPROVED"] };
   const ATTENTION_LABEL: Record<string, string> = { open: "Lỗi chưa gửi khoa", sent: "Lỗi chờ khoa phản hồi", disputed: "Lỗi khoa phản đối - chờ quyết định", confirm: "Lỗi chờ xác nhận khắc phục xong" };
   const countOf = (key: string) => findings.filter((f) => ATTENTION_STATUSES[key].includes(f.status)).length;
-  const attentionHref = (key: string) => `/hsba-audit?type=${auditType}&attention=${key}`;
+  const attentionHref = (key: string) => hsbaAuditHref(auditType, "overview", `attention=${key}`);
   const shownFindings = attention ? findings.filter((f) => ATTENTION_STATUSES[attention].includes(f.status)) : findings;
   return (
     <div className="hsba-audit-overview">
@@ -136,7 +141,8 @@ export function HsbaAuditOverviewClient({
         { n: countOf("open"), tone: "warning", text: `${countOf("open")} lỗi chưa gửi khoa`, href: attentionHref("open") },
         { n: countOf("confirm"), tone: "info", text: `${countOf("confirm")} lỗi chờ xác nhận khắc phục xong`, href: attentionHref("confirm") },
       ]} /> : null}
-      {auditType === "HSBA" && attention ? <div className="scope-note">Đang lọc: <strong>{ATTENTION_LABEL[attention]}</strong> · <Link className="table-link" href={`/hsba-audit?type=${auditType}`}>Bỏ lọc</Link></div> : null}
+      {auditType === "HSBA" && attention ? <div className="scope-note">Đang lọc: <strong>{ATTENTION_LABEL[attention]}</strong> · <Link className="table-link" href={hsbaAuditHref(auditType)}>Bỏ lọc</Link></div> : null}
+      <HsbaTodayPanel data={today} canManage={canManage} />
       {canManage ? (
         <HsbaRecordAuditClient currentType={auditType} departments={departments} templates={templates} onSaved={afterRecordSaved} />
       ) : null}
@@ -154,7 +160,7 @@ export function HsbaAuditOverviewClient({
           {shownFindings.map((f) => (
             <div className="work-row" key={f.id}>
               <div className="work-main">
-                <strong>{f.description}</strong>
+                <strong>{f.description}{(f.recurrence_count || 1) > 1 ? <span className="status-badge warning hsba-recur-badge">Lặp lại {f.recurrence_count} lần</span> : null}</strong>
                 <small>
                   {departmentName(f.department_id)} · {STATUS_LABEL[f.status] || f.status}
                   {f.department_response ? ` · Phản hồi: ${f.department_response}` : ""}
@@ -248,28 +254,6 @@ export function HsbaAuditOverviewClient({
           display: grid;
           gap: 16px;
         }
-        .hsba-form-row {
-          display: grid;
-          grid-template-columns: 1fr 1fr 1fr 160px;
-          gap: 8px;
-          padding: 0 12px 12px;
-        }
-        .hsba-save-row {
-          display: flex;
-          align-items: center;
-          justify-content: flex-end;
-          flex-wrap: wrap;
-          gap: 10px;
-          padding: 12px;
-        }
-        .hsba-save-row .alert {
-          margin-right: auto;
-        }
-        .hsba-result-toggle {
-          display: flex;
-          gap: 6px;
-          flex-wrap: wrap;
-        }
         .hsba-owner-pick {
           display: flex;
           align-items: center;
@@ -283,13 +267,6 @@ export function HsbaAuditOverviewClient({
           min-height: 30px;
           font-size: 11px;
           padding: 3px 6px;
-        }
-        .hsba-category-row td {
-          background: #f8fafb;
-          font-size: 11px;
-          text-transform: uppercase;
-          letter-spacing: 0.04em;
-          color: #475569;
         }
         .hsba-respond {
           display: grid;
@@ -306,11 +283,6 @@ export function HsbaAuditOverviewClient({
           gap: 6px;
           flex-wrap: wrap;
           align-items: flex-start;
-        }
-        @media (max-width: 760px) {
-          .hsba-form-row {
-            grid-template-columns: 1fr;
-          }
         }
       `}</style>
     </div>

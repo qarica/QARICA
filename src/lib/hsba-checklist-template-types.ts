@@ -26,6 +26,7 @@ export type ChecklistTemplateSummary = {
   description: string | null;
   is_active: boolean;
   document: ChecklistLinkedDocument | null;
+  document_review_needed: boolean;
   published_version: ChecklistVersionSummary | null;
   draft_version: ChecklistVersionSummary | null;
 };

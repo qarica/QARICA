@@ -698,34 +698,22 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 
 /* Quản lý HSBA: phiếu chấm - nút kết quả ngay cạnh tiêu chí, chấm cả nhóm / cả phiếu */
 .workspace-app .hsba-score{display:grid;gap:12px}
-.workspace-app .hsba-score-toolbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.workspace-app .hsba-score-toolbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid #d9e2ee;border-radius:var(--umc-r);background:#fff;box-shadow:var(--umc-shadow)}
 .workspace-app .hsba-score-progress{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px}
-.workspace-app .hsba-score-fail-count{color:#b42318;font-weight:600}
+.workspace-app .hsba-score-fail-count{color:#c2262b;font-weight:600}
 .workspace-app .hsba-score-bar{display:block;width:140px;height:6px;border-radius:999px;background:#e5e9f2;overflow:hidden;margin-left:6px}
-.workspace-app .hsba-score-bar>span{display:block;height:100%;background:#1d4ed8;transition:width .2s}
+.workspace-app .hsba-score-bar>span{display:block;height:100%;background:var(--umc-blue-dot);transition:width .2s}
 .workspace-app .hsba-score-actions{display:flex;gap:8px;flex-wrap:wrap}
-.workspace-app .hsba-score-group{display:grid;gap:8px}
-.workspace-app .hsba-score-group-head{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:#eef2ff;color:#172554}
+.workspace-app .hsba-score-group{display:grid;gap:8px;padding:0 0 10px;border:1px solid #d9e2ee;border-radius:var(--umc-r);background:#fff;box-shadow:var(--umc-shadow);overflow:hidden}
+.workspace-app .hsba-score-group-head{position:relative;display:flex;align-items:center;gap:10px;padding:13px 18px 13px 40px;background:var(--umc-blue);color:var(--umc-blue-ink);border-bottom:1px solid rgba(15,76,129,.08)}
+.workspace-app .hsba-score-group-head::before{content:"";position:absolute;left:18px;top:50%;width:11px;height:11px;margin-top:-5.5px;border-radius:50%;background:var(--umc-blue-dot);box-shadow:0 0 0 4px rgba(43,127,208,.18)}
 .workspace-app .hsba-score-group-head strong{flex:1;min-width:0}
-.workspace-app .hsba-score-group-count{font-size:13px;color:#475569}
-.workspace-app .hsba-score-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
-.workspace-app .hsba-score-item.is-pass{border-color:#a7d8b8;background:#f4fbf6}
-.workspace-app .hsba-score-item.is-fail{border-color:#f1b0aa;background:#fff6f5}
-.workspace-app .hsba-score-item.is-partial{border-color:#efd08a;background:#fffaf0}
+.workspace-app .hsba-score-group-count{font-size:12px;font-weight:600;padding:3px 11px;border-radius:999px;background:#fff;color:var(--umc-blue-ink)}
+.workspace-app .hsba-score-item.is-pass{border-color:#b6e0c4;background:var(--umc-green)}
+.workspace-app .hsba-score-item.is-fail{border-color:#f3b9bb;background:#fdecec}
+.workspace-app .hsba-score-item.is-partial{border-color:#f5cf9f;background:var(--umc-amber)}
 .workspace-app .hsba-score-title{display:flex;gap:10px;line-height:1.45;font-weight:600;min-width:0;overflow-wrap:anywhere}
 .workspace-app .hsba-score-no{flex:0 0 auto;min-width:22px;color:#64748b;font-weight:500}
-.workspace-app .hsba-score-buttons{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.workspace-app .hsba-score-btn{min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#334155;font-weight:600;cursor:pointer}
-.workspace-app .hsba-score-btn.active.is-pass{background:#16794a;border-color:#16794a;color:#fff}
-.workspace-app .hsba-score-btn.active.is-fail{background:#b42318;border-color:#b42318;color:#fff}
-.workspace-app .hsba-score-btn.active.is-partial{background:#b7791f;border-color:#b7791f;color:#fff}
-.workspace-app .hsba-score-btn.active.is-na{background:#64748b;border-color:#64748b;color:#fff}
-.workspace-app .hsba-score-note{grid-column:1/-1}
-@media(max-width:720px){
-  .workspace-app .hsba-score-item{grid-template-columns:minmax(0,1fr)}
-  .workspace-app .hsba-score-buttons{justify-content:stretch}
-  .workspace-app .hsba-score-btn{flex:1 1 30%;min-height:42px}
-}
 
 /* Quản lý HSBA: gắn bảng kiểm với văn bản trong Thư viện */
 .workspace-app .hsba-doc-picker{display:grid;gap:8px}
@@ -744,3 +732,114 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .hsba-check-body{display:grid;gap:10px;margin-top:10px}
 .workspace-app .hsba-check-template{display:flex;gap:8px;flex-wrap:wrap}
 .workspace-app .hsba-check-template select{flex:1 1 280px;min-width:0}
+
+/* Quản lý HSBA: màn Hôm nay */
+.workspace-app .hsba-today-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 16px 16px}
+.workspace-app .hsba-today-card{border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px 14px;min-width:0}
+.workspace-app .hsba-today-card h3{margin:0 0 8px;font-size:14px;color:#172554}
+.workspace-app .hsba-today-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.workspace-app .hsba-today-list li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.workspace-app .hsba-today-list li.is-danger{color:#b42318;font-weight:600}
+.workspace-app .hsba-today-list li.is-warning{color:#92400e;font-weight:600}
+.workspace-app .hsba-today-recent{grid-column:1/-1}
+.workspace-app .hsba-today-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.workspace-app .hsba-today-stats div{display:grid;gap:2px}
+.workspace-app .hsba-today-stats strong{font-size:22px;color:#172554}
+.workspace-app .hsba-today-stats span{font-size:12px;color:#64748b}
+.workspace-app .hsba-recur-badge{margin-left:8px;font-size:12px}
+@media(max-width:860px){.workspace-app .hsba-today-grid{grid-template-columns:1fr}}
+
+/* Panel lồng trong panel không có padding riêng: tiêu đề dính viền (Bảng kiểm QTKT dựng sẵn) */
+.workspace-app .procedure-presets{padding:16px 18px}
+
+/* Quản lý HSBA: danh sách mẫu bảng kiểm dạng thẻ + trình sửa full width */
+.workspace-app .hsba-tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.workspace-app .hsba-tpl-card{display:grid;gap:6px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer}
+.workspace-app .hsba-tpl-card.is-selected{border-color:#1d4ed8;background:#eef2ff}
+.workspace-app .hsba-tpl-card strong{line-height:1.35}
+.workspace-app .hsba-tpl-meta{display:flex;gap:6px;flex-wrap:wrap;font-size:12px}
+.workspace-app .hsba-tpl-details{border:1px solid var(--line);border-radius:14px;background:#fff;padding:10px 14px}
+.workspace-app .hsba-tpl-details>summary{cursor:pointer;font-weight:700;color:#172554}
+.workspace-app .hsba-tpl-details[open]>summary{margin-bottom:10px}
+.workspace-app .hsba-items-table td:nth-child(2){min-width:320px}
+
+/* Quản lý HSBA: phiếu Kiểm hồ sơ. KHÔNG đặt trong <style jsx> của trang tổng quan: styled-jsx không scope xuống
+   component con (HsbaRecordAuditClient) nên các class này từng mất hết kiểu (ô nhập xếp dọc, nút Lưu dính viền). */
+.workspace-app .hsba-form-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 180px 160px;gap:8px;padding:0 16px 8px}
+.workspace-app .hsba-period-hint{padding:0 16px 8px;margin:0}
+.workspace-app .hsba-check-grid{padding:0 16px}
+.workspace-app .hsba-save-row{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;padding:14px 16px}
+.workspace-app .hsba-save-row .alert{margin-right:auto}
+@media(max-width:760px){.workspace-app .hsba-form-row{grid-template-columns:1fr}}
+
+/* Phiếu chấm dạng lưới (kiểu Google Form): tiêu đề cột ở trên, ô tròn chọn ở dưới */
+.workspace-app .hsba-score-item{display:grid;gap:8px;margin:0 10px;padding:8px 12px;border:1px solid #d9e2ee;border-radius:var(--umc-r-sm);background:#fff}
+.workspace-app .hsba-score-grid-head,.workspace-app .hsba-score-row{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--score-cols,4),96px);align-items:center;gap:0 4px}
+.workspace-app .hsba-score-grid-head{margin:0 10px;padding:4px 12px;font-size:12px;font-weight:700;color:#5b6f86}
+.workspace-app .hsba-score-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;cursor:pointer;margin:0}
+.workspace-app .hsba-score-cell input[type=radio]{position:absolute;opacity:0;width:1px;min-height:0;height:1px;margin:0;pointer-events:none}
+.workspace-app .hsba-score-radio{position:relative;width:22px;height:22px;border-radius:50%;border:1.5px solid #c3cddb;background:#fff;display:inline-block;transition:border-color .12s,background .12s,transform .12s}
+.workspace-app .hsba-score-radio::after{content:"";position:absolute;inset:4px;border-radius:50%;background:transparent;transform:scale(.4);transition:transform .15s,background .15s}
+.workspace-app .hsba-score-cell:hover .hsba-score-radio{border-color:#8da2c0;background:#f5f8fd}
+.workspace-app .hsba-score-cell input:focus-visible+.hsba-score-radio{box-shadow:0 0 0 3px rgba(29,78,216,.3)}
+.workspace-app .hsba-score-cell.active .hsba-score-radio::after{transform:scale(1)}
+.workspace-app .hsba-score-cell.is-pass.active .hsba-score-radio{border-color:var(--umc-green-dot)}
+.workspace-app .hsba-score-cell.is-pass.active .hsba-score-radio::after{background:var(--umc-green-dot)}
+.workspace-app .hsba-score-cell.is-fail.active .hsba-score-radio{border-color:#e5484d}
+.workspace-app .hsba-score-cell.is-fail.active .hsba-score-radio::after{background:#e5484d}
+.workspace-app .hsba-score-cell.is-partial.active .hsba-score-radio{border-color:var(--umc-amber-dot)}
+.workspace-app .hsba-score-cell.is-partial.active .hsba-score-radio::after{background:var(--umc-amber-dot)}
+.workspace-app .hsba-score-cell.is-na.active .hsba-score-radio{border-color:#64748b}
+.workspace-app .hsba-score-cell.is-na.active .hsba-score-radio::after{background:#64748b}
+.workspace-app .hsba-score-cell input:disabled+.hsba-score-radio{opacity:.5;cursor:not-allowed}
+.workspace-app .hsba-score-cell-label{display:none;font-size:11px;color:#64748b;margin-top:2px}
+.workspace-app .hsba-score-note{width:100%}
+@media(max-width:760px){
+  .workspace-app .hsba-score-grid-head{display:none}
+  .workspace-app .hsba-score-row{grid-template-columns:repeat(var(--score-cols,4),minmax(0,1fr))}
+  .workspace-app .hsba-score-row .hsba-score-title{grid-column:1/-1;margin-bottom:6px}
+  .workspace-app .hsba-score-cell-label{display:block;text-align:center;line-height:1.2}
+  .workspace-app .hsba-score-cell{justify-content:flex-start;align-self:start;min-height:56px}
+}
+
+/* Kiểm soát tài liệu: thống kê theo loại - ô nhỏ đều nhau ngay dưới KPI, thanh tỷ trọng ở đáy */
+.workspace-app .dp-type-tiles{list-style:none;margin:0;padding:14px 16px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.workspace-app .dp-type-tile{--t-dot:var(--umc-blue-dot);--t-bg:var(--umc-blue);--t-ink:var(--umc-blue-ink);position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:12px 14px;border:1px solid #d9e2ee;border-radius:var(--umc-r-sm);background:#fff}
+.workspace-app .dp-type-tile.tone-1{--t-dot:var(--umc-green-dot);--t-bg:var(--umc-green);--t-ink:var(--umc-green-ink)}
+.workspace-app .dp-type-tile.tone-2{--t-dot:var(--umc-amber-dot);--t-bg:var(--umc-amber);--t-ink:var(--umc-amber-ink)}
+.workspace-app .dp-type-tile.tone-3{--t-dot:var(--umc-violet-dot);--t-bg:var(--umc-violet);--t-ink:var(--umc-violet-ink)}
+.workspace-app .dp-type-name{min-width:0;font-size:13px;font-weight:500;color:#1f2d3d;line-height:1.35;overflow-wrap:anywhere}
+.workspace-app .dp-type-count{padding:2px 11px;border-radius:999px;background:var(--t-bg);color:var(--t-ink);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.workspace-app .dp-type-bar{grid-column:1/-1;display:block;height:4px;border-radius:4px;background:#edf1f7;overflow:hidden}
+.workspace-app .dp-type-bar>span{display:block;height:100%;width:var(--w,0%);background:var(--t-dot);border-radius:4px}
+/* Thư viện nhiều văn bản: bỏ qua dựng khung hình cho thư mục ngoài màn hình để gõ tìm không giật */
+.workspace-app .document-publications-overview .dp-folder{content-visibility:auto;contain-intrinsic-size:auto 56px}
+/* Tick cả cột: ô vuông nhỏ cạnh nhãn cột, đầy khi mọi tiêu chí trong nhóm đã chọn kết quả đó */
+/* Tiêu đề cột phiếu chấm: chữ gọn như Google Form; hàng "Chọn tất cả" là một dải xám mảnh với ô tròn thẳng cột */
+.workspace-app .hsba-score-grid-head{padding:10px 12px 2px;font-size:12.5px;font-weight:600;color:#475569}
+.workspace-app .hsba-score-grid-head .hsba-score-col{text-align:center;line-height:1.25}
+.workspace-app .hsba-score-grid-head .is-pass{color:var(--umc-green-ink)}
+.workspace-app .hsba-score-grid-head .is-partial{color:var(--umc-amber-ink)}
+.workspace-app .hsba-score-grid-head .is-fail{color:#a61d24}
+.workspace-app .hsba-score-all-row{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--score-cols,4),96px);align-items:center;gap:0 4px;margin:0 10px;padding:2px 12px;border-radius:var(--umc-r-sm);background:#f4f7fb}
+.workspace-app .hsba-score-all-label{font-size:12.5px;color:#64748b}
+.workspace-app button.hsba-score-col-all{border:0;background:transparent;padding:0;font:inherit}
+.workspace-app button.hsba-score-col-all:disabled{opacity:.5;cursor:default}
+@media(min-width:761px) and (max-width:1100px){.workspace-app .hsba-score-grid-head,.workspace-app .hsba-score-row,.workspace-app .hsba-score-all-row{grid-template-columns:minmax(0,1fr) repeat(var(--score-cols,4),72px)}.workspace-app .hsba-score-grid-head{font-size:11.5px}}
+@media(max-width:760px){
+  .workspace-app .hsba-score-all-row{grid-template-columns:repeat(var(--score-cols,4),minmax(0,1fr))}
+  .workspace-app .hsba-score-all-label{grid-column:1/-1;padding-top:6px}
+}
+
+/* Quản lý HSBA - báo cáo theo giai đoạn: chip chọn nhanh, khoảng tháng tùy chọn, lưới biểu đồ tròn */
+.workspace-app .hsba-report{display:grid;gap:16px}
+.workspace-app .hsba-report-presets{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px 0}
+.workspace-app .hsba-report-chip{display:inline-flex;align-items:center;min-height:34px;padding:0 14px;border:1px solid #d9e2ee;border-radius:999px;background:#fff;color:#334155;font-size:13px;font-weight:600;text-decoration:none}
+.workspace-app .hsba-report-chip:hover{border-color:var(--umc-blue-dot);color:var(--umc-blue-ink)}
+.workspace-app .hsba-report-chip.active{background:var(--umc-blue);border-color:var(--umc-blue-dot);color:var(--umc-blue-ink)}
+.workspace-app .hsba-report-range{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;padding:12px 18px 16px}
+.workspace-app .hsba-report-range label{display:grid;gap:4px;font-size:13px;font-weight:600;color:#475569}
+.workspace-app .hsba-report-range .input{width:auto;min-width:150px}
+.workspace-app .hsba-report-pies{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.workspace-app .hsba-report-pies .tqm-donut-wrap{padding:14px 18px 18px}
+.workspace-app .hsba-report-pies .tqm-donut-legend small{font-weight:400;color:#64748b}

@@ -153,18 +153,55 @@ export async function POST(request: Request) {
   const findingCandidates = (itemResults ?? []).filter((r: any) =>
     r.result === "FAIL" || (r.result === "PARTIAL" && partialFindingById.get(r.checklist_item_id) === true)
   );
+  // Gộp lỗi lặp: cùng khoa + cùng tiêu chí mà đang có lỗi chưa xử lý xong thì không tạo lỗi trùng,
+  // chỉ tăng số lần lặp của lỗi đang mở (lỗi vẫn theo dõi một chỗ, khoa không nhận nhiều thông báo trùng).
+  let findingsCreated = 0;
+  let findingsMerged = 0;
   if (auditType === "HSBA" && findingCandidates.length) {
-    const findingsPayload = findingCandidates.map((r: any) => ({
-      organization_id: organizationId,
-      audit_id: audit.id,
-      item_result_id: r.id,
-      department_id: departmentId,
-      description: `${itemContentById.get(r.checklist_item_id) || "Tiêu chí"}${r.note ? ` - ${r.note}` : ""}`,
-      status: "OPEN",
-      audit_type: auditType,
-    }));
-    const { error: findingsError } = await admin.from("hsba_audit_findings").insert(findingsPayload);
-    if (findingsError) return NextResponse.json({ error: findingsError.message }, { status: 400 });
+    const candidateItemIds = findingCandidates.map((r: any) => r.checklist_item_id);
+    const { data: openFindings, error: openError } = await admin
+      .from("hsba_audit_findings")
+      .select("id,recurrence_count,hsba_audit_item_results!inner(checklist_item_id)")
+      .eq("organization_id", organizationId)
+      .eq("department_id", departmentId)
+      .eq("audit_type", auditType)
+      .neq("status", "RESOLVED")
+      .in("hsba_audit_item_results.checklist_item_id", candidateItemIds);
+    if (openError) return NextResponse.json({ error: openError.message }, { status: 400 });
+    const openByItem = new Map<string, { id: string; recurrence_count: number }>();
+    for (const f of (openFindings ?? []) as any[]) {
+      const itemId = f.hsba_audit_item_results?.checklist_item_id;
+      if (itemId && !openByItem.has(itemId)) openByItem.set(itemId, { id: f.id, recurrence_count: f.recurrence_count || 1 });
+    }
+    const fresh: any[] = [];
+    for (const r of findingCandidates as any[]) {
+      const existing = openByItem.get(r.checklist_item_id);
+      if (existing) {
+        const { error: mergeError } = await admin
+          .from("hsba_audit_findings")
+          .update({ recurrence_count: existing.recurrence_count + 1, last_recurred_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+          .eq("id", existing.id);
+        if (mergeError) return NextResponse.json({ error: mergeError.message }, { status: 400 });
+        existing.recurrence_count += 1;
+        findingsMerged += 1;
+      } else {
+        fresh.push(r);
+      }
+    }
+    if (fresh.length) {
+      const findingsPayload = fresh.map((r: any) => ({
+        organization_id: organizationId,
+        audit_id: audit.id,
+        item_result_id: r.id,
+        department_id: departmentId,
+        description: `${itemContentById.get(r.checklist_item_id) || "Tiêu chí"}${r.note ? ` - ${r.note}` : ""}`,
+        status: "OPEN",
+        audit_type: auditType,
+      }));
+      const { error: findingsError } = await admin.from("hsba_audit_findings").insert(findingsPayload);
+      if (findingsError) return NextResponse.json({ error: findingsError.message }, { status: 400 });
+      findingsCreated = fresh.length;
+    }
   }
 
   const { error: auditLogError } = await admin.from("audit_logs").insert({
@@ -172,10 +209,10 @@ export async function POST(request: Request) {
     table_name: "hsba_audits",
     row_id: audit.id,
     action_type: "HSBA_AUDIT_CREATE",
-    new_value: { audit_type: auditType, department_id: departmentId, record_reference: recordReference, period, discharge_date: dischargeDate, overall_result: overallResult, item_count: normalizedResults.length, failed_count: failedResults.length, findings_created: auditType === "HSBA" ? findingCandidates.length : 0 },
+    new_value: { audit_type: auditType, department_id: departmentId, record_reference: recordReference, period, discharge_date: dischargeDate, overall_result: overallResult, item_count: normalizedResults.length, failed_count: failedResults.length, findings_created: findingsCreated, findings_merged: findingsMerged },
     request_meta: { source: "qlcl-ui" },
   });
   if (auditLogError) return NextResponse.json({ error: `Đã lưu nhưng không ghi được audit trail: ${auditLogError.message}` }, { status: 500 });
 
-  return NextResponse.json({ ok: true, audit, results: itemResults, failed_count: failedResults.length, findings_created: auditType === "HSBA" ? findingCandidates.length : 0 });
+  return NextResponse.json({ ok: true, audit, results: itemResults, failed_count: failedResults.length, findings_created: findingsCreated, findings_merged: findingsMerged });
 }

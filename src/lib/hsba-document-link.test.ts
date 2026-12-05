@@ -42,11 +42,18 @@ describe("Bảng kiểm Phác đồ/QTKT bám vào văn bản trong Thư viện"
     expect(read("src/app/api/hsba-audit/checklist-templates/[id]/route.ts")).toContain("resolveLinkedDocument");
     expect(read("src/app/api/hsba-audit/checklist-templates/route.ts")).toContain("resolveLinkedDocument");
   });
-  it("phiếu Kiểm hồ sơ: mỗi hồ sơ tối đa 3 phép kiểm tùy chọn, lưu tuần tự từng lượt riêng", () => {
+  it("phiếu Kiểm hồ sơ: chọn nút loại nào chỉ hiện bảng kiểm của loại đó, không hiện cả 3 rồi mới chọn", () => {
     const client = read("src/components/hsba-record-audit-client.tsx");
-    expect(client).toContain("INTERNAL_AUDIT_TYPES.map((type) =>");
+    expect(client).toContain("INTERNAL_AUDIT_TYPES.filter((t) => t === currentType).map((type) =>");
+    expect(client).not.toContain("setEnabled");
+    expect(client).not.toContain('type="checkbox"');
     expect(client).toContain("for (const type of pendingTypes)");
     expect(client).toContain('fetch("/api/hsba-audit/audits"');
-    expect(client).toContain("HSBA: true");
+  });
+  it("tên 3 nút loại: Bảng kiểm chất lượng / phác đồ điều trị / quy trình kỹ thuật", () => {
+    const types = read("src/lib/internal-audit-types.ts");
+    expect(types).toContain('HSBA: "Bảng kiểm chất lượng"');
+    expect(types).toContain('PHAC_DO_DIEU_TRI: "Bảng kiểm phác đồ điều trị"');
+    expect(types).toContain('QTKT_NOI_TRU: "Bảng kiểm quy trình kỹ thuật"');
   });
 });

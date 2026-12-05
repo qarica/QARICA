@@ -6,9 +6,9 @@ export const INTERNAL_AUDIT_TYPES = ["HSBA", "PHAC_DO_DIEU_TRI", "QTKT_NOI_TRU"]
 export type InternalAuditType = (typeof INTERNAL_AUDIT_TYPES)[number];
 
 export const INTERNAL_AUDIT_TYPE_LABEL: Record<InternalAuditType, string> = {
-  HSBA: "Hồ sơ bệnh án",
-  PHAC_DO_DIEU_TRI: "Phác đồ điều trị",
-  QTKT_NOI_TRU: "QTKT nội trú",
+  HSBA: "Bảng kiểm chất lượng",
+  PHAC_DO_DIEU_TRI: "Bảng kiểm phác đồ điều trị",
+  QTKT_NOI_TRU: "Bảng kiểm quy trình kỹ thuật",
 };
 
 export function isInternalAuditType(value: unknown): value is InternalAuditType {

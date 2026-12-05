@@ -12,7 +12,7 @@ const read = (p: string) => readFileSync(p, "utf8");
 // chọn mới) - resolve tên không lọc is_active ở trang server, luôn hiện
 // đúng option ở client dù không còn trong danh sách nhân sự đang hoạt động.
 describe("HSBA audit - dropdown Nhân viên phụ trách không hiện sai khi người đã gán ngưng hoạt động/đổi khoa", () => {
-  const page = read("src/app/(app)/hsba-audit/page.tsx");
+  const page = read("src/app/(app)/hsba-audit/_views/overview-view.tsx");
   const client = read("src/components/hsba-audit-overview-client.tsx");
 
   it("trang server resolve owner_name không lọc is_active (khác hẳn department-staff chỉ liệt kê active)", () => {

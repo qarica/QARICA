@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useDeferredValue, useEffect, useState } from "react";
 
 type Group = { id: string; name: string; code: string | null; sort_order: number; is_active: boolean };
 type Item = { id: string; details: Record<string, unknown>; publish_status: string };
@@ -13,6 +13,8 @@ type Item = { id: string; details: Record<string, unknown>; publish_status: stri
 export function EmrBieuMauGroupsClient({ canManage }: { canManage: boolean }) {
   const [showGroupForm, setShowGroupForm] = useState(false);
   const [groupSearch, setGroupSearch] = useState("");
+  // Gõ tìm không khóa ô nhập: lọc theo giá trị hoãn để danh sách lớn không làm giật.
+  const deferredGroupSearch = useDeferredValue(groupSearch);
   const [groups, setGroups] = useState<Group[]>([]);
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
@@ -155,7 +157,7 @@ export function EmrBieuMauGroupsClient({ canManage }: { canManage: boolean }) {
               </tr>
             </thead>
             <tbody>
-              {groups.filter((g) => !groupSearch.trim() || [g.name, g.code].some((v) => String(v ?? "").toLocaleLowerCase("vi").includes(groupSearch.trim().toLocaleLowerCase("vi")))).map((group) => {
+              {groups.filter((g) => !deferredGroupSearch.trim() || [g.name, g.code].some((v) => String(v ?? "").toLocaleLowerCase("vi").includes(deferredGroupSearch.trim().toLocaleLowerCase("vi")))).map((group) => {
                 const publishedCount = publishedCountByName.get(group.name) || 0;
                 const draftCount = draftCountByName.get(group.name) || 0;
                 const totalCount = publishedCount + draftCount;

@@ -1,9 +1,23 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 function hrefsFrom(file: string) {
   const source = readFileSync(file, "utf8");
   return [...source.matchAll(/(?:href|root):\s*"(\/[^"]*)"/g)].map((match) => match[1].split("?")[0]);
+}
+
+// Next.js cũng phân giải segment động ([kind]) - vd /hsba-audit/chat-luong -> hsba-audit/[kind]/page.tsx.
+function resolvePage(href: string) {
+  let dir = "src/app/(app)";
+  for (const segment of href.split("/").filter(Boolean)) {
+    if (existsSync(`${dir}/${segment}`)) dir = `${dir}/${segment}`;
+    else {
+      const dynamic = existsSync(dir) ? readdirSync(dir).find((name) => /^\[[^\]]+\]$/.test(name)) : undefined;
+      if (!dynamic) return null;
+      dir = `${dir}/${dynamic}`;
+    }
+  }
+  return `${dir}/page.tsx`;
 }
 
 describe("navigation route existence", () => {
@@ -23,7 +37,7 @@ describe("navigation route existence", () => {
     // nav href must have its own page.tsx, not just a directory that happens
     // to exist because nested routes live under it.
     it(`${href} resolves to a real page.tsx, not just a directory`, () => {
-      const page = `src/app/(app)${href === "/" ? "" : href}/page.tsx`;
+      const page = resolvePage(href) ?? "";
       expect(existsSync(page)).toBe(true);
     });
   }
