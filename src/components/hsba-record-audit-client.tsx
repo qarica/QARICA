@@ -14,6 +14,7 @@ export type RecordTemplateOption = {
   versionNo: number;
   auditType: InternalAuditType;
   document: { id: string; title: string; document_code: string | null } | null;
+  documentReviewNeeded?: boolean;
 };
 type Department = { id: string; name: string };
 type SectionState = { results: Record<string, ScoreResult>; notes: Record<string, string>; saved: string | null; error: string; items: ScoringItem[]; groups: ScoringGroup[]; loading: boolean };
@@ -127,7 +128,7 @@ export function HsbaRecordAuditClient({
     if (!res.ok) return `${INTERNAL_AUDIT_TYPE_LABEL[type]}: ${body.error || "không lưu được."}`;
     patchSection(type, {
       saved: type === "HSBA"
-        ? `Đã lưu - ${body.findings_created || 0} lỗi gửi khoa.`
+        ? `Đã lưu - ${body.findings_created || 0} lỗi mới gửi khoa${body.findings_merged ? `, ${body.findings_merged} lỗi gộp vào lỗi đã có (lặp lại)` : ""}.`
         : `Đã lưu - ${results.filter((r) => r.result === "FAIL" || r.result === "PARTIAL").length}/${results.length} tiêu chí chưa đạt (chỉ tính vào báo cáo).`,
       error: "",
     });
@@ -216,6 +217,7 @@ export function HsbaRecordAuditClient({
                   {pickNotice[type] ? (
                     <div className="alert">{pickNotice[type]} <Link className="table-link" href={`/hsba-audit/checklist?type=${type}`}>Tạo bảng kiểm cho văn bản này</Link></div>
                   ) : null}
+                  {template?.documentReviewNeeded ? <div className="alert">Văn bản này đã lên bản mới trong Thư viện, bảng kiểm chưa được rà lại. Vẫn chấm được; nên rà bảng kiểm ở tab Bảng kiểm. <Link className="table-link" href={`/hsba-audit/checklist?type=${type}`}>Rà bảng kiểm</Link></div> : null}
                   {template?.document ? <p className="subline">Giám sát văn bản: {template.document.title}{template.document.document_code ? ` (${template.document.document_code})` : ""}</p> : null}
                   {template ? (
                     <HsbaScoringList

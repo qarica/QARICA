@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { INTERNAL_AUDIT_TYPE_LABEL, type InternalAuditType } from "@/lib/internal-audit-types";
 
+import { HsbaTodayPanel, type HsbaTodayData } from "@/components/hsba-today-panel";
 import { HsbaRecordAuditClient, type RecordTemplateOption } from "@/components/hsba-record-audit-client";
 import { WorkspaceFlowBar } from "@/components/workspace-flow-bar";
 type Department = { id: string; name: string };
@@ -18,6 +19,7 @@ type Finding = {
   department_response: string | null;
   head_decision: "UPHELD" | "WAIVED" | null;
   created_at: string;
+  recurrence_count?: number;
 };
 
 const STATUS_LABEL: Record<string, string> = {
@@ -36,12 +38,14 @@ export function HsbaAuditOverviewClient({
   initialFindings,
   canManage,
   attention,
+  today,
 }: {
   auditType: InternalAuditType;
   departments: Department[];
   templates: RecordTemplateOption[];
   initialFindings: Finding[];
   canManage: boolean;
+  today: HsbaTodayData;
   // Bộ lọc từ thanh "Cần xử lý" (khuôn Kho hóa chất): chỉ lọc danh sách "Lỗi cần xử lý", không đổi dữ liệu.
   attention?: "open" | "sent" | "disputed" | "confirm";
 }) {
@@ -137,6 +141,7 @@ export function HsbaAuditOverviewClient({
         { n: countOf("confirm"), tone: "info", text: `${countOf("confirm")} lỗi chờ xác nhận khắc phục xong`, href: attentionHref("confirm") },
       ]} /> : null}
       {auditType === "HSBA" && attention ? <div className="scope-note">Đang lọc: <strong>{ATTENTION_LABEL[attention]}</strong> · <Link className="table-link" href={`/hsba-audit?type=${auditType}`}>Bỏ lọc</Link></div> : null}
+      <HsbaTodayPanel data={today} canManage={canManage} />
       {canManage ? (
         <HsbaRecordAuditClient currentType={auditType} departments={departments} templates={templates} onSaved={afterRecordSaved} />
       ) : null}
@@ -154,7 +159,7 @@ export function HsbaAuditOverviewClient({
           {shownFindings.map((f) => (
             <div className="work-row" key={f.id}>
               <div className="work-main">
-                <strong>{f.description}</strong>
+                <strong>{f.description}{(f.recurrence_count || 1) > 1 ? <span className="status-badge warning hsba-recur-badge">Lặp lại {f.recurrence_count} lần</span> : null}</strong>
                 <small>
                   {departmentName(f.department_id)} · {STATUS_LABEL[f.status] || f.status}
                   {f.department_response ? ` · Phản hồi: ${f.department_response}` : ""}

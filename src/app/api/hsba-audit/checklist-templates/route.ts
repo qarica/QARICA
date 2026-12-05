@@ -19,7 +19,7 @@ export async function GET(request: Request) {
 
   const { data: templates, error: templatesError } = await auth.supabase
     .from("hsba_checklist_templates")
-    .select("id,name,description,is_active,document_publication_id")
+    .select("id,name,description,is_active,document_publication_id,linked_document_version_label")
     .eq("organization_id", organizationId)
     .eq("audit_type", auditType)
     .order("name");
@@ -70,6 +70,8 @@ export async function GET(request: Request) {
       description: t.description,
       is_active: t.is_active,
       document: t.document_publication_id ? documentById.get(t.document_publication_id) ?? null : null,
+      // Văn bản trong Thư viện đã lên bản mới kể từ lần gắn/rà lại gần nhất: bảng kiểm cần được rà lại.
+      document_review_needed: !!t.document_publication_id && !!t.linked_document_version_label && (documentById.get(t.document_publication_id)?.version_label ?? null) !== t.linked_document_version_label,
       published_version: published ? toSummary(published) : null,
       draft_version: draft ? toSummary(draft) : null,
     };
@@ -118,7 +120,7 @@ export async function POST(request: Request) {
   if (!id || !versionId) return NextResponse.json({ error: "Kết quả tạo mẫu bảng kiểm không hợp lệ." }, { status: 409 });
 
   if (linkedDocument) {
-    const { error: linkError } = await admin.from("hsba_checklist_templates").update({ document_publication_id: linkedDocument.id }).eq("id", id);
+    const { error: linkError } = await admin.from("hsba_checklist_templates").update({ document_publication_id: linkedDocument.id, linked_document_version_label: linkedDocument.version_label }).eq("id", id);
     if (linkError) return NextResponse.json({ error: `Đã tạo mẫu nhưng chưa gắn được văn bản: ${linkError.message}` }, { status: 500 });
   }
 
@@ -130,6 +132,7 @@ export async function POST(request: Request) {
       description,
       is_active: true,
       document: linkedDocument,
+      document_review_needed: false,
       published_version: null,
       draft_version: { id: versionId, version_no: 1, status: "DRAFT", published_at: null, item_count: 0 },
     } satisfies ChecklistTemplateSummary,

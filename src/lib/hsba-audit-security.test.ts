@@ -131,7 +131,9 @@ describe("HSBA audit creation four-state finding rules", () => {
   // finding/SEND-to-department.
   it("only creates findings (sent to department) for audit_type HSBA - Phác đồ/QTKT fails are recorded but never become a sendable finding", () => {
     expect(route).toContain('if (auditType === "HSBA" && findingCandidates.length)');
-    expect(route).toContain("findings_created: auditType === \"HSBA\" ? findingCandidates.length : 0");
+    // findingsCreated chỉ tăng trong nhánh HSBA ở trên; Phác đồ/QTKT luôn trả 0.
+    expect(route).toContain("let findingsCreated = 0;");
+    expect(route).toContain("findings_created: findingsCreated");
   });
 
   it("creates one finding per FAIL item result, not per PASS", () => {

@@ -128,6 +128,25 @@ export function HsbaChecklistClient({ auditType, canManage }: { auditType: Inter
     }
   }
 
+  async function ackDocument() {
+    if (!selectedTemplate) return;
+    setTemplateBusy(true);
+    try {
+      const res = await fetch(`/api/hsba-audit/checklist-templates/${selectedTemplate.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ack_document_version: true }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) throw new Error(json.error || "Không ghi nhận được việc rà lại.");
+      await loadTemplates({ silent: true, keepSelection: true });
+    } catch (e) {
+      window.alert(e instanceof Error ? e.message : "Có lỗi xảy ra.");
+    } finally {
+      setTemplateBusy(false);
+    }
+  }
+
   async function cloneVersion() {
     if (!selectedTemplate) return;
     setTemplateBusy(true);
@@ -263,42 +282,40 @@ export function HsbaChecklistClient({ auditType, canManage }: { auditType: Inter
 
   return (
     <div className="panel" style={{ display: "flex", flexDirection: "column", gap: 12, padding: 12 }}>
-      {auditType === "QTKT_NOI_TRU" && canManage ? (
-        <QtktPresetCreateClient
-          presets={PROCEDURE_CHECKLIST_PRESETS.map((p) => ({ key: p.key, name: p.name, summary: p.summary, sectionCount: p.sections.length, itemCount: procedurePresetItemCount(p) }))}
-          existingNames={templates.map((t) => t.name)}
-          onCreated={async (templateId) => {
-            await loadTemplates({ silent: true, keepSelection: true });
-            setSelectedTemplateId(templateId);
-          }}
-        />
-      ) : null}
-      <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
-        <div style={{ flex: "0 0 260px", minWidth: 220 }}>
-          <div style={{ fontSize: 12, fontWeight: 700, color: "#64748b", marginBottom: 6 }}>Mẫu bảng kiểm</div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 10 }}>
-            {templates.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setSelectedTemplateId(t.id)}
-                className="button tertiary small"
-                style={{
-                  justifyContent: "flex-start",
-                  textAlign: "left",
-                  background: t.id === selectedTemplateId ? "#EEF2FF" : "transparent",
-                  color: t.id === selectedTemplateId ? "#172554" : undefined,
+      <div className="hsba-tpl-grid" aria-label="Mẫu bảng kiểm">
+        {templates.map((t) => (
+          <button key={t.id} type="button" onClick={() => setSelectedTemplateId(t.id)} className={`hsba-tpl-card${t.id === selectedTemplateId ? " is-selected" : ""}`} aria-pressed={t.id === selectedTemplateId}>
+            <strong>{t.name}</strong>
+            <span className="hsba-tpl-meta">
+              <span className={`status-badge ${t.published_version ? "success" : "muted"}`}>{t.published_version ? `Đã phát hành v${t.published_version.version_no}` : "Chưa phát hành"}</span>
+              {t.draft_version && t.published_version ? <span className="status-badge muted">Có bản nháp</span> : null}
+              {!t.is_active ? <span className="status-badge muted">Ngừng dùng</span> : null}
+              {t.document_review_needed ? <span className="status-badge warning">Cần rà lại</span> : null}
+              <span className="muted">{(t.draft_version || t.published_version)?.item_count ?? 0} tiêu chí</span>
+            </span>
+            {t.document ? <span className="muted">Văn bản: {t.document.title}</span> : null}
+          </button>
+        ))}
+        {!templates.length ? <div className="empty-state compact">Chưa có mẫu bảng kiểm nào.</div> : null}
+      </div>
+      {canManage ? (
+        <div className="hsba-tpl-tools">
+          {auditType === "QTKT_NOI_TRU" ? (
+            <details className="hsba-tpl-details">
+              <summary>Tạo từ mẫu dựng sẵn (QTKT Khoa Lọc thận)</summary>
+              <QtktPresetCreateClient
+                presets={PROCEDURE_CHECKLIST_PRESETS.map((p) => ({ key: p.key, name: p.name, summary: p.summary, sectionCount: p.sections.length, itemCount: procedurePresetItemCount(p) }))}
+                existingNames={templates.map((t) => t.name)}
+                onCreated={async (templateId) => {
+                  await loadTemplates({ silent: true, keepSelection: true });
+                  setSelectedTemplateId(templateId);
                 }}
-              >
-                {t.name}
-                {!t.is_active ? " (Ngừng dùng)" : ""}
-                {!t.published_version ? " · Chưa phát hành" : ""}
-              </button>
-            ))}
-            {!templates.length ? <div className="empty-state compact">Chưa có mẫu bảng kiểm nào.</div> : null}
-          </div>
-          {canManage ? (
-            <form onSubmit={createTemplate} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              />
+            </details>
+          ) : null}
+          <details className="hsba-tpl-details">
+            <summary>+ Tạo mẫu mới{usesDocument ? " (gợi ý văn bản liên quan)" : ""}</summary>
+            <form onSubmit={createTemplate} style={{ display: "flex", flexDirection: "column", gap: 8, maxWidth: 640 }}>
               <input value={newTemplateName} onChange={(e) => setNewTemplateName(e.target.value)} placeholder="Tên mẫu bảng kiểm mới..." />
               <input value={newTemplateDescription} onChange={(e) => setNewTemplateDescription(e.target.value)} placeholder="Mô tả (tùy chọn)" />
               {usesDocument ? (
@@ -320,10 +337,12 @@ export function HsbaChecklistClient({ auditType, canManage }: { auditType: Inter
                 {creatingTemplate ? "Đang tạo..." : "+ Tạo mẫu mới"}
               </button>
             </form>
-          ) : null}
+          </details>
         </div>
+      ) : null}
 
-        <div style={{ flex: "1 1 400px", minWidth: 280 }}>
+      <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+        <div style={{ flex: "1 1 100%", minWidth: 0 }}>
           {!selectedTemplate ? (
             <div className="empty-state">Chọn một mẫu bảng kiểm để xem/sửa tiêu chí.</div>
           ) : (
@@ -371,6 +390,12 @@ export function HsbaChecklistClient({ auditType, canManage }: { auditType: Inter
                   ) : null}
                 </div>
               ) : null}
+              {usesDocument && selectedTemplate.document_review_needed ? (
+                <div className="alert" style={{ marginBottom: 10 }}>
+                  Văn bản này đã lên bản mới trong Thư viện (bản {selectedTemplate.document?.version_label || "-"}). Hãy rà lại tiêu chí cho khớp văn bản.
+                  {canManage ? <> <button type="button" className="button secondary small" disabled={templateBusy} onClick={() => void ackDocument()}>Đã rà, giữ nguyên</button></> : null}
+                </div>
+              ) : null}
               {usesDocument && canManage && changingDocument ? (
                 <div style={{ marginBottom: 10 }}>
                   <HsbaDocumentPicker auditType={auditType} seedQuery={selectedTemplate.name} onPick={(doc) => void linkDocument(doc.id)} />
@@ -415,14 +440,14 @@ export function HsbaChecklistClient({ auditType, canManage }: { auditType: Inter
                 <div className="empty-state">Chưa có tiêu chí nào trong phiên bản này.</div>
               ) : (
                 <div className="table-wrap">
-                  <table>
+                  <table className="hsba-items-table">
                     <thead>
                       <tr>
                         {canEditItems ? <th style={{ width: 70 }}>STT</th> : null}
                         <th>Nội dung tiêu chí</th>
                         <th style={{ width: 180 }}>Nhóm</th>
                         <th style={{ width: 140 }}>Phân loại phụ</th>
-                        <th style={{ width: 130 }}>PARTIAL tạo lỗi</th>
+                        {auditType === "HSBA" ? <th style={{ width: 130 }}>Một phần tạo lỗi</th> : null}
                         <th style={{ width: 130 }}>Trạng thái</th>
                         {canEditItems ? <th style={{ width: 220 }}>Thao tác</th> : null}
                       </tr>
@@ -471,7 +496,7 @@ export function HsbaChecklistClient({ auditType, canManage }: { auditType: Inter
                           </td>
                           <td>{canEditItems ? <select className="input" value={item.group_id || ""} onChange={(e) => void patch(item, { group_id: e.target.value || null })}><option value="">- Chưa phân nhóm -</option>{groups.filter((g) => g.is_active).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select> : (groups.find((g) => g.id === item.group_id)?.name || "-")}</td>
                           <td>{item.category || "-"}</td>
-                          <td>{canEditItems ? <span className="inline-check"><input type="checkbox" checked={item.create_finding_on_partial} onChange={(e) => void patch(item, { create_finding_on_partial: e.target.checked })} aria-label="Đạt một phần tạo lỗi" /></span> : (item.create_finding_on_partial ? "Có" : "Không")}</td>
+                          {auditType === "HSBA" ? <td>{canEditItems ? <span className="inline-check"><input type="checkbox" checked={item.create_finding_on_partial} onChange={(e) => void patch(item, { create_finding_on_partial: e.target.checked })} aria-label="Đạt một phần tạo lỗi" /></span> : (item.create_finding_on_partial ? "Có" : "Không")}</td> : null}
                           <td>
                             <span className={`status-badge ${item.is_active ? "success" : "muted"}`}>{item.is_active ? "Đang dùng" : "Ngừng sử dụng"}</span>
                           </td>
