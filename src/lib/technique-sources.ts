@@ -1,6 +1,6 @@
 // Nguồn đối chiếu danh mục kỹ thuật theo Thông tư 23/2024/TT-BYT: Phụ lục 1 (danh mục cũ), Phụ lục 2 (danh mục mới),
 // ánh xạ mã cũ -> mới, và 3 nguồn theo bệnh viện (BYT đã phê duyệt, cổng giám định BHYT, HIS kèm giá).
-export const SOURCE_TARGETS = ["PL1", "PL2", "MAPPING", "SHARED_CODES", "BYT_APPROVED", "BHYT_PORTAL", "HIS", "NQ_PRICE"] as const;
+export const SOURCE_TARGETS = ["PL1", "PL2", "MAPPING", "SHARED_CODES", "BYT_APPROVED", "BHYT_PORTAL", "HIS", "NQ_PRICE", "PRACTICE_SCOPE"] as const;
 export type SourceTarget = (typeof SOURCE_TARGETS)[number];
 export const SOURCE_TARGET_LABEL: Record<SourceTarget, string> = {
   PL1: "Phụ lục 1 TT23 (danh mục cũ)",
@@ -11,8 +11,9 @@ export const SOURCE_TARGET_LABEL: Record<SourceTarget, string> = {
   BHYT_PORTAL: "Kỹ thuật đã áp cổng giám định BHYT",
   HIS: "Kỹ thuật đã tạo trên HIS (kèm giá)",
   NQ_PRICE: "Bảng giá thanh toán BHYT theo Nghị quyết (Phụ lục III.1)",
+  PRACTICE_SCOPE: "Phạm vi hành nghề theo TT 32/2023 (Phụ lục V–XVIII)",
 };
-export const REFERENCE_TARGETS: SourceTarget[] = ["PL1", "PL2", "MAPPING", "SHARED_CODES"];
+export const REFERENCE_TARGETS: SourceTarget[] = ["PL1", "PL2", "MAPPING", "SHARED_CODES", "PRACTICE_SCOPE"];
 export const MAX_SOURCE_ROWS = 20000;
 
 export const normHeader = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
