@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { TECHNIQUE_APPROVAL_SELECT, TECHNIQUE_ITEM_SELECT, TT23_STATUSES, clean, cleanOrNull } from "@/lib/technique-catalog";
+import { TECHNIQUE_APPROVAL_SELECT, TECHNIQUE_CLASSES, TECHNIQUE_CLASS_NONE, TECHNIQUE_ITEM_SELECT, TT23_STATUSES, clean, cleanOrNull } from "@/lib/technique-catalog";
 import { techniqueApiContext, techniqueAudit } from "@/lib/technique-catalog-server";
 
 const PAGE_SIZE = 50;
 const like = (value: string) => `%${value.replace(/[%_\\,()]/g, " ").trim()}%`;
 
-// Danh mục có thể hàng nghìn kỹ thuật: lọc và phân trang ở máy chủ (q, group, tt23_status, active, page).
+// Danh mục có thể hàng nghìn kỹ thuật: lọc và phân trang ở máy chủ (q, group, tt23_status, class, active, page).
 export async function GET(request: Request) {
   const ctx = await techniqueApiContext("technique_catalog.view");
   if (!ctx.ok) return ctx.response;
@@ -14,10 +14,13 @@ export async function GET(request: Request) {
   const q = clean(sp.get("q"));
   const group = clean(sp.get("group"));
   const tt23 = clean(sp.get("tt23_status"));
+  const cls = clean(sp.get("class"));
   let query = ctx.admin.from("technique_catalog_items").select(TECHNIQUE_ITEM_SELECT, { count: "exact" }).eq("organization_id", ctx.organizationId);
   if (q) query = query.or(`code.ilike.${like(q)},name.ilike.${like(q)},tt23_code.ilike.${like(q)}`);
   if (group) query = query.eq("group_name", group);
   if (tt23 && (TT23_STATUSES as readonly string[]).includes(tt23)) query = query.eq("tt23_status", tt23);
+  if (cls === TECHNIQUE_CLASS_NONE) query = query.is("technique_class", null);
+  else if ((TECHNIQUE_CLASSES as readonly string[]).includes(cls)) query = query.eq("technique_class", cls);
   if (sp.get("active") !== "all") query = query.eq("is_active", true);
   const { data, error, count } = await query.order("code", { ascending: true }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });

@@ -19,9 +19,15 @@ export async function POST(request: Request) {
   for (const it of items) seen.set(it.code.toLowerCase(), it);
   const unique = Array.from(seen.values());
 
-  const { data: existing, error: existingError } = await ctx.admin.from("technique_catalog_items").select("id,code").eq("organization_id", ctx.organizationId).limit(20000);
-  if (existingError) return NextResponse.json({ error: existingError.message }, { status: 400 });
-  const idByCode = new Map((existing ?? []).map((e: any) => [String(e.code).toLowerCase(), e.id as string]));
+  // PostgREST giới hạn 1000 dòng mỗi lần đọc nên phải đọc theo trang, nếu không mã đã có sẽ bị coi là mới và gây trùng khóa.
+  const existing: { id: string; code: string }[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data: part, error: existingError } = await ctx.admin.from("technique_catalog_items").select("id,code").eq("organization_id", ctx.organizationId).order("id").range(from, from + 999);
+    if (existingError) return NextResponse.json({ error: existingError.message }, { status: 400 });
+    existing.push(...((part ?? []) as { id: string; code: string }[]));
+    if ((part ?? []).length < 1000) break;
+  }
+  const idByCode = new Map(existing.map((e) => [String(e.code).toLowerCase(), e.id as string]));
 
   const toInsert = unique.filter((it) => !idByCode.has(it.code.toLowerCase()));
   const toUpdate = unique.filter((it) => idByCode.has(it.code.toLowerCase()));

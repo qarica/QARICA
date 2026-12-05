@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { csvToRows } from "@/lib/xlsx-rows";
 import {
-  APPROVAL_STATUS_LABEL, TT23_STATUS_LABEL, TT23_STATUSES,
+  APPROVAL_STATUS_LABEL, TECHNIQUE_CLASSES, TECHNIQUE_CLASS_NONE, TT23_STATUS_LABEL, TT23_STATUSES,
   type ApprovalStatus, type TechniqueApproval, type TechniqueItem, type Tt23Status,
 } from "@/lib/technique-catalog";
 
@@ -42,6 +42,7 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
   const [q, setQ] = useState("");
   const [group, setGroup] = useState("");
   const [tt23, setTt23] = useState("");
+  const [cls, setCls] = useState("");
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [edit, setEdit] = useState<Partial<TechniqueItem> | null>(null);
@@ -59,13 +60,14 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
       if (dq) sp.set("q", dq);
       if (group) sp.set("group", group);
       if (tt23) sp.set("tt23_status", tt23);
+      if (cls) sp.set("class", cls);
       const json = await call(`/api/technique-catalog?${sp}`, "GET");
       setItems(json.items); setApprovals(json.approvals); setTotal(json.total);
     } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
     setLoading(false);
-  }, [page, dq, group, tt23]);
+  }, [page, dq, group, tt23, cls]);
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { setPage(1); }, [dq, group, tt23]);
+  useEffect(() => { setPage(1); }, [dq, group, tt23, cls]);
 
   async function save() {
     if (!edit) return;
@@ -112,6 +114,7 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
             <label className="search-box"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm theo mã, tên hoặc mã TT23..." aria-label="Tìm kỹ thuật" /></label>
             <select value={group} onChange={(e) => setGroup(e.target.value)} aria-label="Nhóm kỹ thuật" className="tc-select"><option value="">Tất cả nhóm</option>{groups.map((g) => <option key={g} value={g}>{g}</option>)}</select>
             <select value={tt23} onChange={(e) => setTt23(e.target.value)} aria-label="Trạng thái TT23" className="tc-select"><option value="">Mọi trạng thái TT23</option>{TT23_STATUSES.map((s) => <option key={s} value={s}>{TT23_STATUS_LABEL[s]}</option>)}</select>
+            <select value={cls} onChange={(e) => setCls(e.target.value)} aria-label="Phân loại PTTT (TT50)" className="tc-select"><option value="">Mọi phân loại PTTT</option>{TECHNIQUE_CLASSES.map((c) => <option key={c} value={c}>{c}</option>)}<option value={TECHNIQUE_CLASS_NONE}>Chưa phân loại</option></select>
           </div>
           {canManage ? (
             <div className="toolbar-left">
@@ -123,7 +126,7 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
         </div>
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Mã</th><th>Tên kỹ thuật</th><th>Nhóm</th><th>Loại</th><th>TT23</th><th>Khoa được duyệt</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
+            <thead><tr><th>Mã</th><th>Tên kỹ thuật</th><th>Nhóm</th><th>Phân loại PTTT</th><th>TT23</th><th>Khoa được duyệt</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
             <tbody>
               {items.map((it) => {
                 const ap = approvals.filter((a) => a.technique_id === it.id);
