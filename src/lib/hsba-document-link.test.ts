@@ -20,6 +20,8 @@ describe("Bảng kiểm Phác đồ/QTKT bám vào văn bản trong Thư viện"
     const stroke = documentRelevance("Phác đồ đột quỵ", "Phác đồ chẩn đoán và điều trị đột quỵ thiếu máu não");
     const copd = documentRelevance("Phác đồ đột quỵ", "Phác đồ chẩn đoán và điều trị đợt cấp bệnh phổi tắc nghẽn mãn tính");
     expect(stroke).toBeGreaterThan(copd);
+    // Khớp theo từ: không có văn bản nào về đột quỵ thì không gợi ý nhầm các văn bản chỉ trùng chuỗi con.
+    expect(documentRelevance("Phác đồ đột quỵ", "Phác đồ điều trị cơn hen phế quản nặng và nguy kịch")).toBe(0);
   });
   it("migration thêm cột liên kết nullable, ON DELETE SET NULL (không xóa dây chuyền bảng kiểm)", () => {
     const sql = read("supabase/migrations/20261205000001_hsba_checklist_document_link_v1.sql");
