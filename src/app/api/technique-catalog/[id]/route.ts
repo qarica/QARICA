@@ -35,8 +35,32 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     patch.tt23_status = status;
   }
 
+  // Sửa tay mã tương đương và giá: ghi vào bản ghi nguồn HIS (một nguồn sự thật cho giá), không tạo bảng giá song song.
+  const priceFields: Record<string, number | null> = {};
+  for (const f of ["price_bhyt", "price_fee"] as const) {
+    if (!(f in body)) continue;
+    const raw = clean(body[f]).replace(/[\s.,]/g, "");
+    if (!raw) { priceFields[f] = null; continue; }
+    const n = Number(raw);
+    if (!Number.isFinite(n) || n < 0 || n > 1e12) return NextResponse.json({ error: "Giá phải là số không âm (đồng)." }, { status: 400 });
+    priceFields[f] = n;
+  }
+  const hasEquiv = "equiv_code" in body;
+  const equiv = hasEquiv ? cleanOrNull(body.equiv_code) : null;
+  if (equiv && (equiv.length > 60 || !/^[0-9A-Za-z._-]+$/.test(equiv))) return NextResponse.json({ error: "Mã tương đương chỉ gồm chữ, số, dấu chấm (ví dụ 01.0002.1778)." }, { status: 400 });
+
   const { data, error } = await ctx.admin.from("technique_catalog_items").update(patch).eq("id", id).eq("organization_id", ctx.organizationId).select(TECHNIQUE_ITEM_SELECT).single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (hasEquiv || Object.keys(priceFields).length) {
+    const { data: his } = await ctx.admin.from("technique_source_records").select("id").eq("organization_id", ctx.organizationId).eq("source", "HIS").ilike("code", String(before.code).replace(/[%_\\]/g, "\\$&")).limit(1).maybeSingle();
+    const fields: Record<string, unknown> = { ...priceFields, ...(hasEquiv ? { ref_code: equiv } : {}), updated_at: new Date().toISOString() };
+    const res = his
+      ? await ctx.admin.from("technique_source_records").update({ ...fields, name: data.name }).eq("id", his.id)
+      : (hasEquiv && equiv) || Object.values(priceFields).some((v) => v !== null)
+        ? await ctx.admin.from("technique_source_records").insert({ organization_id: ctx.organizationId, source: "HIS", code: before.code, name: data.name, imported_by: ctx.user.id, ...fields })
+        : { error: null };
+    if (res.error) return NextResponse.json({ error: `Đã lưu kỹ thuật nhưng không lưu được mã tương đương/giá: ${res.error.message}` }, { status: 400 });
+  }
   await techniqueAudit(ctx.admin, ctx.user.id, "technique_catalog_items", id, "TECHNIQUE_UPDATE", before, data, "Cập nhật kỹ thuật trong danh mục.");
   return NextResponse.json({ ok: true, item: data });
 }

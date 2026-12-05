@@ -1,3 +1,4 @@
+import { pageList } from "../components/numbered-pager";
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
@@ -147,5 +148,79 @@ describe("technique-sources: ô nhiều mã trên cổng BHYT và bảng mã dù
     const imp = read("src/app/api/technique-catalog/import/route.ts");
     expect(imp).not.toContain("limit(20000)");
     expect(imp).toContain(".range(from, from + 999)");
+  });
+  it("thống kê theo phân loại PTTT: route chỉ đọc theo technique_catalog.view, hàm chỉ cấp service_role, có tab", () => {
+    const route = read("src/app/api/technique-catalog/dashboard/classes/route.ts");
+    expect(route).toContain('techniqueApiContext("technique_catalog.view")');
+    expect(route).toContain("ctx.organizationId");
+    const sql = read("supabase/migrations/20261206000008_technique_class_dashboard_v1.sql");
+    expect(sql).toContain("grant execute on function public.qlcl_technique_class_dashboard_v1(uuid) to service_role");
+    expect(sql).not.toMatch(/grant execute on function public\.qlcl_technique_class_dashboard_v1\([^)]*\) to (anon|authenticated)/);
+    expect(read("src/components/technique-dashboard-client.tsx")).toContain("/api/technique-catalog/dashboard/classes");
+  });
+  it("tra cứu mã tương đương/giá, sửa tay ghi vào nguồn HIS, nhóm lọc đầy đủ, phân trang có số trang", () => {
+    const sql = read("supabase/migrations/20261206000009_technique_lookup_perf_v1.sql");
+    expect(sql).toContain("grant execute on function public.qlcl_technique_lookup_v1(uuid, text[]) to service_role");
+    expect(sql).toContain("technique_reference_items_key_idx");
+    expect(read("src/app/api/technique-catalog/route.ts")).toContain("qlcl_technique_lookup_v1");
+    const patch = read("src/app/api/technique-catalog/[id]/route.ts");
+    expect(patch).toContain('techniqueApiContext("technique_catalog.manage")');
+    expect(patch).toContain('eq("source", "HIS")');
+    expect(read("src/app/(app)/technique-catalog/page.tsx")).toContain("qlcl_technique_groups_v1");
+    expect(read("src/components/technique-catalog-client.tsx")).toContain("Mã tương đương");
+    expect(read("src/components/technique-sources-client.tsx")).toContain("NumberedPager");
+  });
+  it("pageList: 1 2 3 … n, luôn có trang đầu, cuối và lân cận", () => {
+    expect(pageList(1, 3)).toEqual([1, 2, 3]);
+    expect(pageList(1, 10)).toEqual([1, 2, 3, "gap", 10]);
+    expect(pageList(5, 10)).toEqual([1, "gap", 3, 4, 5, 6, 7, "gap", 10]);
+    expect(pageList(10, 10)).toEqual([1, "gap", 8, 9, 10]);
+  });
+  it("đối chiếu theo phạm vi kỹ thuật BYT duyệt: hàm chỉ cấp service_role, HIS ngoài phạm vi không đưa vào danh sách", () => {
+    const sql = read("supabase/migrations/20261206000010_technique_scope_v1.sql");
+    expect(sql).toContain("grant execute on function public.qlcl_technique_scope_rows_v1(uuid) to service_role");
+    expect(sql).toContain("grant execute on function public.qlcl_technique_scope_stats_v1(uuid) to service_role");
+    expect(sql).not.toMatch(/grant execute on function public\.qlcl_technique_scope_\w+\([^)]*\) to (anon|authenticated)/);
+    const rows = read("src/app/api/technique-catalog/compare/rows/route.ts");
+    expect(rows).toContain("qlcl_technique_scope_rows_v1");
+    expect(rows).toContain('techniqueApiContext("technique_catalog.view")');
+    expect(read("src/app/api/technique-catalog/compare/route.ts")).toContain("qlcl_technique_scope_stats_v1");
+  });
+  it("bảng giá NQ PL III.1: đọc mã tương đương + mức giá, bỏ mục B, nguồn NQ_PRICE được phép", () => {
+    const rows = [
+      ["PHỤ LỤC III.1"], [], ["STT", "Mã tương đương", "Tên chương", "Mã kỹ thuật (TT23/2024)", "Tên dịch vụ kỹ thuật (TT23/2024)", "Mức giá"],
+      ["1", "01.0002.1778", "01. HSCC", "1.2", "Ghi điện tim", 39900],
+      ["2", "01.0048.0290", "01. HSCC", "1.48", "Lọc máu", 5655200],
+      ["3", "01.0048.0291", "01. HSCC", "1.48", "Lọc máu", 1665900],
+      ["4", "01.0002.1778", "01. HSCC", "1.2", "Trùng mã", 39900],
+      ["B. DANH MỤC KHÔNG THUỘC QUỸ BHYT"], ["5", "05.0001.0001", "05", "5.1", "Không BHYT", 100],
+    ];
+    const r = parseSourceRows("NQ_PRICE", rows as unknown[][]);
+    expect(r.error).toBeUndefined();
+    expect(r.records.map((x) => x.code)).toEqual(["01.0002.1778", "01.0048.0290", "01.0048.0291"]);
+    expect(r.records[0]).toMatchObject({ ref_code: "1.2", price_bhyt: 39900 });
+    expect(read("supabase/migrations/20261206000011_technique_nq_price_v1.sql")).toContain("'NQ_PRICE'");
+  });
+  it("gốc là mã + tên TT23; HIS/NQ ngoài danh sách BYT duyệt không được lưu", () => {
+    const sql = read("supabase/migrations/20261206000012_technique_tt23_root_v1.sql");
+    expect(sql).toContain("p_source not in ('HIS', 'NQ_PRICE')");
+    expect(sql).toContain("coalesce(i.name, b.name) as name");
+    expect(read("src/components/technique-sources-client.tsx")).toContain("Tên kỹ thuật theo TT23");
+    expect(read("src/components/technique-catalog-client.tsx")).toContain("Mã TT23 (PL1)");
+    expect(read("src/components/technique-sources-client.tsx")).not.toContain("his_out_of_scope");
+  });
+});
+
+describe("biến thể kỹ thuật (mã tương đương)", () => {
+  it("migration và API biến thể chỉ service_role, UI mở rộng theo biến thể", () => {
+    const sql = read("supabase/migrations/20261206000013_technique_variants_v1.sql");
+    expect(sql).toContain("qlcl_technique_variants_v1");
+    expect(sql).toMatch(/grant execute on function public\.qlcl_technique_variants_v1\(uuid, text\) to service_role/);
+    expect(sql).toContain("scope_variants_on_portal");
+    const api = read("src/app/api/technique-catalog/compare/variants/route.ts");
+    expect(api).toContain('techniqueApiContext("technique_catalog.view")');
+    const ui = read("src/components/technique-sources-client.tsx");
+    expect(ui).toContain("VariantRows");
+    expect(ui).toContain("variants_total");
   });
 });

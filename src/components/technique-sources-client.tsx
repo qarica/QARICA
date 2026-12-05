@@ -1,9 +1,39 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { NumberedPager } from "@/components/numbered-pager";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { SOURCE_TARGETS, SOURCE_TARGET_LABEL, REFERENCE_TARGETS, type SourceTarget } from "@/lib/technique-sources";
 
 type Stats = Record<string, number>;
-type HisRow = { id: string; code: string; name: string | null; ref_code: string | null; price_bhyt: number | null; price_fee: number | null; department_name: string | null; matched_appendix: number | null; tt23_codes: string | null; in_byt: boolean; in_portal: boolean; missing_price: boolean; fee_below_bhyt: boolean };
+type ScopeRow = { id: string; code: string; name: string | null; technique_class: string | null; equiv_code: string | null; his_code: string | null; his_name: string | null; his_price_bhyt: number | null; nq_price_min: number | null; nq_price_max: number | null; nq_price_count: number; variants_total: number; variants_on_portal: number; has_shared: boolean; on_his: boolean; on_portal: boolean; not_portal_reason: "no_shared" | "no_price" | "ready" | null; price_mismatch: boolean };
+const REASON_LABEL: Record<string, string> = { no_shared: "Chưa có mã dùng chung QĐ 2010", no_price: "Chưa có giá BHYT theo NQ (PL III.1)", ready: "Đủ điều kiện, cần đẩy bổ sung lên cổng" };
+const priceText = (min: number | null, max: number | null, n: number) => (n <= 0 || min === null ? "—" : min === max ? money(min) : `${money(min)} – ${money(max)} (${n} mức)`);
+
+type Variant = { equiv_code: string; variant_name: string | null; in_shared: boolean; price_bhyt: number | null; on_portal: boolean };
+
+// Kỹ thuật nhiều biến thể: bấm mở danh sách mã tương đương, tên cụ thể, giá BHYT theo NQ và trạng thái áp cổng của từng biến thể.
+function VariantRows({ code, colSpan }: { code: string; colSpan: number }) {
+  const [vars, setVars] = useState<Variant[] | null>(null);
+  const [err, setErr] = useState("");
+  useEffect(() => { getJson(`/api/technique-catalog/compare/variants?code=${encodeURIComponent(code)}`).then((j) => setVars(j.variants)).catch((e) => setErr(e.message)); }, [code]);
+  return (
+    <tr className="tc-variants"><td colSpan={colSpan}>
+      {err ? <span className="text-danger">{err}</span> : !vars ? "Đang tải..." : (
+        <table>
+          <thead><tr><th>Mã tương đương</th><th>Biến thể (tên cụ thể)</th><th>Giá BHYT theo NQ</th><th>Mã dùng chung QĐ 2010</th><th>Cổng BHYT</th></tr></thead>
+          <tbody>{vars.map((v) => (
+            <tr key={v.equiv_code}>
+              <td><span className="code-pill">{v.equiv_code}</span></td>
+              <td>{v.variant_name || "—"}</td>
+              <td className="tc-num">{money(v.price_bhyt)}</td>
+              <td>{v.in_shared ? "Có" : "Chưa có"}</td>
+              <td>{v.on_portal ? <span className="status-badge success">Đã áp</span> : <span className="status-badge danger">Chưa áp</span>}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      )}
+    </td></tr>
+  );
+}
 
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 1000) / 10}%` : "—");
 const money = (n: number | null) => (n === null || n === undefined ? "—" : new Intl.NumberFormat("vi-VN").format(Number(n)));
@@ -60,28 +90,26 @@ function ExceptionList({ stats }: { stats: Stats | null }) {
         {!loading && !rows.length ? <div className="empty-state">Không có kỹ thuật nào trong danh sách này.</div> : null}
         {loading ? <div className="empty-state compact">Đang tải...</div> : null}
       </div>
-      <div className="tc-pager">
-        <span>{total} kết quả · trang {page}/{Math.max(1, Math.ceil(total / 50))}</span>
-        <button type="button" className="button small secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>Trước</button>
-        <button type="button" className="button small secondary" disabled={page >= Math.ceil(total / 50)} onClick={() => setPage(page + 1)}>Sau</button>
-      </div>
+      <NumberedPager page={page} total={total} pageSize={50} onPage={setPage} />
     </section>
   );
 }
 
 const ISSUES: { key: string; label: string }[] = [
-  { key: "", label: "Tất cả kỹ thuật HIS" },
-  { key: "not_byt", label: "Chưa được BYT phê duyệt" },
-  { key: "not_portal", label: "Chưa áp cổng giám định BHYT" },
-  { key: "missing_price", label: "Thiếu giá BHYT hoặc viện phí" },
-  { key: "fee_below_bhyt", label: "Giá viện phí thấp hơn giá BHYT" },
-  { key: "pl1_unmapped", label: "Mã Phụ lục 1 chưa có mã Phụ lục 2" },
-  { key: "unmatched", label: "Chưa gán được mã TT23" },
+  { key: "", label: "Tất cả kỹ thuật BYT đã duyệt" },
+  { key: "on_portal", label: "Đã áp cổng BHYT" },
+  { key: "not_portal", label: "Chưa áp cổng BHYT" },
+  { key: "no_shared", label: "Chưa áp cổng: chưa có mã dùng chung QĐ 2010" },
+  { key: "no_price", label: "Chưa áp cổng: có mã dùng chung, chưa có giá BHYT theo NQ" },
+  { key: "ready", label: "Chưa áp cổng: đủ mã và giá, cần đẩy bổ sung" },
+  { key: "portal_no_price", label: "Đã áp cổng nhưng chưa có giá BHYT theo NQ" },
+  { key: "price_mismatch", label: "Giá BHYT trên HIS lệch giá theo NQ" },
+  { key: "portal_not_his", label: "Đã áp cổng, chưa có trên HIS" },
 ];
 
 export function TechniqueCompareClient() {
   const [stats, setStats] = useState<Stats | null>(null);
-  const [rows, setRows] = useState<HisRow[]>([]);
+  const [rows, setRows] = useState<ScopeRow[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [issue, setIssue] = useState("");
@@ -106,32 +134,32 @@ export function TechniqueCompareClient() {
   }, [page, issue, dq]);
   useEffect(() => { load(); }, [load]);
 
+  const [open, setOpen] = useState("");
   const s = stats;
-  const his = s?.his_total ?? 0;
-  const empty = s && !s.pl2_total && !s.pl1_total && !his;
+  const scope = s?.scope_total ?? 0;
+  const empty = s && !s.pl2_total && !s.pl1_total && !scope;
   const cards = s ? [
-    { label: "Kỹ thuật PL2 TT23 đã có trên HIS", value: pct(s.pl2_in_his, s.pl2_total), sub: `${s.pl2_in_his}/${s.pl2_total}` },
-    { label: "Kỹ thuật HIS đã gán mã TT23", value: pct(s.his_on_pl2, his), sub: `${s.his_on_pl2}/${his}` },
-    { label: "HIS đã được BYT phê duyệt", value: pct(s.his_in_byt, his), sub: `${s.his_in_byt}/${his}` },
-    { label: "HIS đã áp cổng giám định BHYT", value: pct(s.his_in_portal, his), sub: `${s.his_in_portal}/${his}` },
+    { label: "Kỹ thuật BYT đã phê duyệt (phạm vi quản lý)", value: String(scope), sub: `${pct(scope, s.pl1_total)} Phụ lục 1 TT23 (${scope}/${s.pl1_total})` },
+    { label: "Đã áp cổng giám định BHYT", value: pct(s.scope_on_portal, scope), sub: `${s.scope_on_portal}/${scope}` },
+    { label: "Đã áp cổng và có giá BHYT theo NQ", value: pct(s.scope_portal_priced, scope), sub: `${s.scope_portal_priced}/${scope}` },
+    { label: "Biến thể (mã tương đương) đã áp cổng", value: pct(s.scope_variants_on_portal, s.scope_variants_total), sub: `${s.scope_variants_on_portal}/${s.scope_variants_total} biến thể, ${s.scope_multi_variant} kỹ thuật nhiều biến thể` },
+    { label: "Đã có trên HIS", value: pct(s.scope_on_his, scope), sub: `${s.scope_on_his}/${scope}` },
     { label: "Mã PL1 đã ánh xạ sang PL2", value: pct(s.pl1_mapped, s.pl1_total), sub: `${s.pl1_mapped}/${s.pl1_total}` },
-    { label: "Kỹ thuật BYT duyệt trong danh mục TT23 PL1", value: pct(s.byt_total, s.pl1_total), sub: `${s.byt_total}/${s.pl1_total}` },
-    { label: "Dòng cổng BHYT thuộc kỹ thuật BYT duyệt", value: pct(s.portal_in_byt, s.portal_total), sub: `${s.portal_in_byt}/${s.portal_total}` },
-    { label: "Kỹ thuật BYT duyệt có mã dùng chung đã áp cổng", value: pct(s.byt_claimable - s.byt_claimable_not_portal, s.byt_claimable), sub: `${s.byt_claimable - s.byt_claimable_not_portal}/${s.byt_claimable}` },
   ] : [];
+  // Chưa áp cổng: tách theo nguyên nhân để biết việc cần làm (xin mã dùng chung, xin giá theo NQ, hay chỉ cần đẩy bổ sung).
   const alerts = s ? [
-    { key: "not_byt", label: "Chưa BYT phê duyệt", n: his - s.his_in_byt },
-    { key: "not_portal", label: "Chưa lên cổng BHYT", n: his - s.his_in_portal },
-    { key: "missing_price", label: `Thiếu giá (BHYT ${s.his_missing_bhyt_price} · viện phí ${s.his_missing_fee_price})`, n: Math.max(s.his_missing_bhyt_price, s.his_missing_fee_price) },
-    { key: "fee_below_bhyt", label: "Viện phí < giá BHYT", n: s.his_fee_below_bhyt },
-    { key: "pl1_unmapped", label: "Mã PL1 chưa có mã PL2", n: s.his_pl1_unmapped },
-    { key: "unmatched", label: "Chưa gán mã TT23", n: s.his_unmatched },
+    { key: "no_shared", label: "Chưa áp cổng: chưa có mã dùng chung QĐ 2010", n: s.scope_no_shared },
+    { key: "no_price", label: "Chưa áp cổng: chưa có giá BHYT theo NQ", n: s.scope_no_price },
+    { key: "ready", label: "Chưa áp cổng: đủ điều kiện, cần đẩy bổ sung", n: s.scope_ready },
+    { key: "portal_no_price", label: "Đã áp cổng nhưng chưa có giá theo NQ", n: s.scope_portal_no_price },
+    { key: "price_mismatch", label: "Giá BHYT trên HIS lệch giá NQ", n: s.scope_price_mismatch },
   ] : [];
 
   return (
     <>
       {msg ? <div className="alert error">{msg}</div> : null}
       {empty ? <div className="scope-note">Chưa có dữ liệu đối chiếu. Vào tab <strong>Nhập dữ liệu nguồn</strong> để tải Phụ lục 1, Phụ lục 2 TT23 và danh sách BYT, cổng BHYT, HIS.</div> : null}
+      {s ? <div className="scope-note">Phạm vi là {scope} kỹ thuật BYT đã phê duyệt, lấy mã và tên theo TT23 làm gốc rồi ánh xạ ra mã tương đương, HIS và giá; kỹ thuật được duyệt bổ sung sau sẽ cập nhật sau. Chỉ xét giá thanh toán BHYT, không xét giá viện phí.{!s.nq_total ? " Chưa nhập Bảng giá BHYT theo Nghị quyết (Phụ lục III.1) ở tab Nhập dữ liệu nguồn nên chưa xác định được giá." : ""}</div> : null}
       <div className="tc-kpis">{cards.map((c) => <div className="tc-kpi" key={c.label}><span>{c.label}</span><strong>{c.value}</strong><em>{c.sub}</em></div>)}</div>
       <div className="tc-alerts">
         {alerts.map((a) => (
@@ -143,35 +171,34 @@ export function TechniqueCompareClient() {
       <section className="panel">
         <div className="toolbar">
           <div className="toolbar-left">
-            <label className="search-box"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm mã hoặc tên kỹ thuật HIS..." aria-label="Tìm" /></label>
+            <label className="search-box"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm mã hoặc tên kỹ thuật (BYT hoặc HIS)..." aria-label="Tìm" /></label>
             <select value={issue} onChange={(e) => setIssue(e.target.value)} aria-label="Vấn đề cần xử lý" className="tc-select tc-select-wide">{ISSUES.map((i) => <option key={i.key} value={i.key}>{i.label}</option>)}</select>
           </div>
         </div>
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Mã HIS</th><th>Tên kỹ thuật</th><th>Mã TT23 (PL2)</th><th>BYT duyệt</th><th>Cổng BHYT</th><th>Giá BHYT</th><th>Giá viện phí</th></tr></thead>
+            <thead><tr><th>Mã TT23 (PL1)</th><th>Tên kỹ thuật theo TT23</th><th>Phân loại</th><th>Mã tương đương</th><th>Cổng BHYT</th><th>Giá thanh toán BHYT (NQ)</th><th>Mã HIS</th><th>Tên HIS</th><th>Giá BHYT trên HIS</th></tr></thead>
             <tbody>
-              {rows.map((r) => (
-                <tr key={r.id}>
-                  <td><span className="code-pill">{r.code}</span></td>
-                  <td>{r.name || "—"}{r.department_name ? <span className="subline">{r.department_name}</span> : null}</td>
-                  <td>{r.tt23_codes || (r.matched_appendix === 1 ? <span className="status-badge warning">PL1, chưa có PL2</span> : <span className="status-badge danger">Chưa gán</span>)}</td>
-                  <td><span className={`status-badge ${r.in_byt ? "success" : "danger"}`}>{r.in_byt ? "Đã duyệt" : "Chưa"}</span></td>
-                  <td><span className={`status-badge ${r.in_portal ? "success" : "danger"}`}>{r.in_portal ? "Đã áp" : "Chưa"}</span></td>
-                  <td>{money(r.price_bhyt)}</td>
-                  <td className={r.fee_below_bhyt ? "text-danger" : ""}>{money(r.price_fee)}</td>
+              {rows.map((r) => (<Fragment key={r.id}>
+                <tr>
+                  <td><span className="code-pill">{r.code}</span>{r.variants_total > 1 ? <button type="button" className="tc-expand" onClick={() => setOpen(open === r.code ? "" : r.code)} aria-expanded={open === r.code}>{open === r.code ? "▾" : "▸"} {r.variants_total} biến thể</button> : null}</td>
+                  <td>{r.name || "—"}</td>
+                  <td>{r.technique_class || "—"}</td>
+                  <td>{r.equiv_code ? <span className="code-pill">{r.equiv_code}</span> : <span className="subline">Chưa có mã dùng chung</span>}</td>
+                  <td>{r.on_portal ? <><span className="status-badge success">Đã áp</span>{r.variants_total > 1 ? <span className="subline">{r.variants_on_portal}/{r.variants_total} biến thể</span> : null}</> : <><span className="status-badge danger">Chưa áp</span>{r.not_portal_reason ? <span className="subline">{REASON_LABEL[r.not_portal_reason]}</span> : null}</>}</td>
+                  <td className="tc-num">{priceText(r.nq_price_min, r.nq_price_max, r.nq_price_count)}</td>
+                  <td>{r.on_his ? <span className="code-pill">{r.his_code}</span> : <span className="subline">Chưa có trên HIS</span>}</td>
+                  <td>{r.on_his ? r.his_name || "—" : "—"}</td>
+                  <td className={`tc-num${r.price_mismatch ? " text-danger" : ""}`}>{r.on_his ? money(r.his_price_bhyt) : "—"}</td>
                 </tr>
-              ))}
+                {open === r.code ? <VariantRows code={r.code} colSpan={9} /> : null}
+              </Fragment>))}
             </tbody>
           </table>
           {!loading && !rows.length ? <div className="empty-state">Không có kỹ thuật nào khớp bộ lọc.</div> : null}
           {loading ? <div className="empty-state compact">Đang tải...</div> : null}
         </div>
-        <div className="tc-pager">
-          <span>{total} kết quả · trang {page}/{Math.max(1, Math.ceil(total / 50))}</span>
-          <button type="button" className="button small secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>Trước</button>
-          <button type="button" className="button small secondary" disabled={page >= Math.ceil(total / 50)} onClick={() => setPage(page + 1)}>Sau</button>
-        </div>
+        <NumberedPager page={page} total={total} pageSize={50} onPage={setPage} />
       </section>
       <ExceptionList stats={stats} />
     </>
@@ -201,7 +228,7 @@ export function TechniqueSourceImportClient({ canManage, canReference }: { canMa
       if (mode === "preview") setPreview(json);
       else {
         setPreview(null); setSheet(""); if (fileRef.current) fileRef.current.value = "";
-        setMsg({ tone: "success", text: target === "MAPPING" ? `Đã ánh xạ ${json.inserted} cặp mã, ${json.missing} cặp không tìm thấy mã tương ứng.` : `Import xong: thêm ${json.inserted}, cập nhật ${json.updated}, bỏ qua ${json.skipped} dòng thiếu dữ liệu.` });
+        setMsg({ tone: "success", text: target === "MAPPING" ? `Đã ánh xạ ${json.inserted} cặp mã, ${json.missing} cặp không tìm thấy mã tương ứng.` : `Import xong: thêm ${json.inserted}, cập nhật ${json.updated}, bỏ qua ${json.skipped} dòng thiếu dữ liệu.${json.outOfScope ? ` ${json.outOfScope} dòng ngoài danh sách BYT đã duyệt không được lưu.` : ""}` });
       }
     } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
     setBusy(false);
@@ -221,6 +248,7 @@ export function TechniqueSourceImportClient({ canManage, canReference }: { canMa
           <div className="scope-note">
             {target === "PL1" || target === "PL2" ? "Cột cần có: Mã, Tên kỹ thuật. Tùy chọn: Chương/Nhóm, Loại PTTT." : null}
             {target === "MAPPING" ? "Cột cần có: Mã Phụ lục 1 và Mã Phụ lục 2 (mỗi dòng một cặp). Phải nhập Phụ lục 1 và 2 trước." : null}
+            {target === "NQ_PRICE" ? "Bảng giá thanh toán BHYT theo Nghị quyết (Phụ lục III.1). Cột cần có: Mã tương đương và Mức giá; nên có Mã kỹ thuật TT23, Tên dịch vụ. Chỉ nhập mục A (dịch vụ do quỹ BHYT thanh toán), mục B tự động bị bỏ qua." : null}
             {target === "SHARED_CODES" ? "Danh mục mã dùng chung của Bộ (QĐ 2010/QĐ-BYT). Cột cần có: Mã DVKT dùng chung (MA_DICH_VU) và Mã kỹ thuật theo TT23; nên có Mã tương đương, Tên chương, Tên dịch vụ. Mỗi sheet nhập một lần." : null}
             {target === "BYT_APPROVED" || target === "BHYT_PORTAL" ? "Cột cần có: Mã. Nên có Mã TT23 (hoặc mã tương đương) để ghép chính xác; ô có nhiều mã cách nhau bằng dấu chấm phẩy sẽ được tách thành từng mã. Tùy chọn: Tên, Số quyết định, Ngày." : null}
             {target === "HIS" ? "Cột cần có: Mã. Nên có Mã TT23/mã tương đương, Giá BHYT, Giá viện phí; tùy chọn: Tên, Khoa. Không đưa dữ liệu bệnh nhân vào file." : null}

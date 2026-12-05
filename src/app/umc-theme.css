@@ -873,3 +873,19 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .technique-catalog .tc-bar{height:8px;min-width:120px;background:#e5eaee;border-radius:4px;overflow:hidden}
 .workspace-app .technique-catalog .tc-bar i{display:block;height:100%;background:var(--brand);border-radius:4px}
 .workspace-app .technique-catalog .tc-bar-cell{min-width:140px}
+
+/* Danh mục kỹ thuật: cùng ngôn ngữ với Công văn đến (ô chỉ số viền màu phía trên), tiêu đề không sát mép, phân trang có số trang */
+.workspace-app .technique-catalog .tc-kpi{border:1px solid rgba(150,178,216,.38);border-top:3px solid var(--umc-blue-dot);border-radius:16px;box-shadow:0 1px 2px rgba(31,64,128,.05),0 6px 16px rgba(31,64,128,.06)}
+.workspace-app .technique-catalog .tc-kpi:nth-child(4n+2){border-top-color:var(--umc-amber-dot)}
+.workspace-app .technique-catalog .tc-kpi:nth-child(4n+3){border-top-color:#2f9e63}
+.workspace-app .technique-catalog .tc-kpi:nth-child(4n+4){border-top-color:#7c5cd6}
+.workspace-app .technique-catalog .tc-kpi strong{font-weight:800;letter-spacing:-.02em}
+.workspace-app .technique-catalog .page-header{padding-left:16px!important}
+.workspace-app .technique-catalog .tc-pager{flex-wrap:wrap}
+.workspace-app .technique-catalog .tc-pager>span:first-child{margin-right:auto}
+.workspace-app .technique-catalog .tc-pager .button.small{min-width:34px;justify-content:center}
+.workspace-app .technique-catalog .tc-pager-gap{padding:0 2px}
+.workspace-app .technique-catalog .tc-num{text-align:right;white-space:nowrap}
+
+.technique-catalog .tc-expand{display:block;margin-top:4px;border:0;background:none;color:var(--primary,#1d4ed8);font-size:12px;cursor:pointer;padding:0}
+.technique-catalog tr.tc-variants>td{background:#f8fafc;padding:8px 16px}

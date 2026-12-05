@@ -27,6 +27,20 @@ export type TechniqueItem = {
   tt23_note: string | null;
   is_active: boolean;
   note: string | null;
+  // Tra cứu (không lưu trong bảng danh mục): mã tương đương, giá thanh toán BHYT theo NQ và giá BHYT trên HIS.
+  equiv_code?: string | null;
+  equiv_count?: number;
+  price_bhyt?: number | null;
+  nq_price_min?: number | null;
+  nq_price_max?: number | null;
+  nq_price_count?: number;
+  // Mỗi hệ thống có thể dùng mã và tên khác nhau cho cùng một DVKT: mã/tên nội bộ (HIS), tên Phụ lục 1, mã/tên Phụ lục 2 (qua ánh xạ).
+  his_code?: string | null;
+  his_name?: string | null;
+  pl1_name?: string | null;
+  pl2_code?: string | null;
+  pl2_name?: string | null;
+  pl2_count?: number;
 };
 export type TechniqueApproval = {
   id: string;
