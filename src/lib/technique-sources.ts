@@ -19,14 +19,14 @@ const text = (v: unknown) => (v instanceof Date ? "" : String(v ?? "").trim());
 
 const ALIASES: Record<string, string[]> = {
   code: ["ma", "ma ky thuat", "ma dich vu", "ma dvkt", "ma dich vu ky thuat", "ma noi bo", "ma his", "code", "ma tt23", "ma phu luc"],
-  name: ["ten ky thuat tt23 pl1", "ten dvkt phe duyet", "ten", "ten ky thuat", "ten dich vu", "ten dvkt", "ten dich vu ky thuat", "ten ky thuat tt43 2013", "name"],
+  name: ["ten ky thuat tt23 pl1", "dich vu", "ten dvkt phe duyet", "ten", "ten ky thuat", "ten dich vu", "ten dvkt", "ten dich vu ky thuat", "ten ky thuat tt43 2013", "name"],
   chapter: ["chuong", "ten chuong", "nhom", "chuyen khoa", "nhom ky thuat"],
   technique_class: ["loai", "phan loai", "loai pttt", "loai phau thuat thu thuat", "loai ky thuat"],
   pl1_code: ["ma phu luc 1", "ma pl1", "ma pl 1", "ma cu", "ma ky thuat cu", "pl1"],
   pl2_code: ["ma phu luc 2", "ma pl2", "ma pl 2", "ma moi", "ma ky thuat moi", "pl2"],
-  ref_code: ["ma tt23", "ma tuong duong", "ma tuong duong tt23", "ma tuong duong con hieu luc", "ma ky thuat tt23", "ma dvkt tt23", "ma phu luc", "ma pl2", "ma pl1", "ma theo tt23"],
+  ref_code: ["ma tt23", "ma bhyt", "ma tuong duong", "ma tuong duong tt23", "ma tuong duong con hieu luc", "ma ky thuat tt23", "ma dvkt tt23", "ma phu luc", "ma pl2", "ma pl1", "ma theo tt23"],
   price_bhyt: ["gia bhyt", "gia bao hiem", "gia bao hiem y te", "don gia bhyt", "gia thanh toan bhyt", "gia theo nq pl iii 1 muc a"],
-  price_fee: ["don gia con hieu luc", "gia vien phi", "gia thu vien phi", "gia dich vu", "gia thu", "don gia vien phi", "gia thu phi"],
+  price_fee: ["don gia con hieu luc", "gia chuan", "gia vien phi", "gia thu vien phi", "gia dich vu", "gia thu", "don gia vien phi", "gia thu phi"],
   decision_ref: ["so quyet dinh", "quyet dinh", "so qd", "so van ban", "so cong van"],
   decision_date: ["ngay quyet dinh", "ngay qd", "ngay phe duyet", "ngay day cong", "ngay ap dung", "ngay hieu luc"],
   department_name: ["khoa", "khoa phong", "ten khoa"],

@@ -31,7 +31,7 @@ export async function GET(request: Request) {
   const lookup = new Map(((lookupRes.data ?? []) as any[]).map((l) => [String(l.code).toLowerCase(), l]));
   const items = (data ?? []).map((i: any) => {
     const l = lookup.get(String(i.code).toLowerCase());
-    return { ...i, equiv_code: l?.equiv_code ?? null, equiv_count: l?.equiv_count ?? 0, price_bhyt: l?.price_bhyt ?? null, price_fee: l?.price_fee ?? null, price_source: l?.price_source ?? null };
+    return { ...i, equiv_code: l?.equiv_code ?? null, equiv_count: l?.equiv_count ?? 0, price_bhyt: l?.price_bhyt ?? null, price_fee: l?.price_fee ?? null, price_source: l?.price_source ?? null, his_code: l?.his_code ?? null, his_name: l?.his_name ?? null, pl1_name: l?.pl1_name ?? null, pl2_code: l?.pl2_code ?? null, pl2_name: l?.pl2_name ?? null, pl2_count: l?.pl2_count ?? 0 };
   });
   return NextResponse.json({ ok: true, items, approvals: approvalsRes.data ?? [], total: count ?? 0, page, pageSize: PAGE_SIZE });
 }

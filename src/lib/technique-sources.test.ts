@@ -176,4 +176,14 @@ describe("technique-sources: ô nhiều mã trên cổng BHYT và bảng mã dù
     expect(pageList(5, 10)).toEqual([1, "gap", 3, 4, 5, 6, 7, "gap", 10]);
     expect(pageList(10, 10)).toEqual([1, "gap", 8, 9, 10]);
   });
+  it("đối chiếu theo phạm vi kỹ thuật BYT duyệt: hàm chỉ cấp service_role, HIS ngoài phạm vi không đưa vào danh sách", () => {
+    const sql = read("supabase/migrations/20261206000010_technique_scope_v1.sql");
+    expect(sql).toContain("grant execute on function public.qlcl_technique_scope_rows_v1(uuid) to service_role");
+    expect(sql).toContain("grant execute on function public.qlcl_technique_scope_stats_v1(uuid) to service_role");
+    expect(sql).not.toMatch(/grant execute on function public\.qlcl_technique_scope_\w+\([^)]*\) to (anon|authenticated)/);
+    const rows = read("src/app/api/technique-catalog/compare/rows/route.ts");
+    expect(rows).toContain("qlcl_technique_scope_rows_v1");
+    expect(rows).toContain('techniqueApiContext("technique_catalog.view")');
+    expect(read("src/app/api/technique-catalog/compare/route.ts")).toContain("qlcl_technique_scope_stats_v1");
+  });
 });
