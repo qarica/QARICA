@@ -43,7 +43,7 @@ export function HsbaRecordAuditClient({
   templates: RecordTemplateOption[];
   onSaved: (type: InternalAuditType, result: { findingsCreated: number }) => void | Promise<void>;
 }) {
-  const [departmentId, setDepartmentId] = useState(departments[0]?.id || "");
+  const [departmentId, setDepartmentId] = useState("");
   const [recordReference, setRecordReference] = useState("");
   const [dischargeDate, setDischargeDate] = useState("");
   const [period, setPeriod] = useState(today().slice(0, 7));
@@ -181,7 +181,7 @@ export function HsbaRecordAuditClient({
       </div>
       <div className="hsba-form-row">
         <select className="input" aria-label="Khoa/phòng" value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} disabled={!departments.length || anySaved}>
-          {departments.length ? null : <option value="">- Chưa có khoa/phòng nào -</option>}
+          <option value="">{departments.length ? "- Chọn khoa/phòng -" : "- Chưa có khoa/phòng nào -"}</option>
           {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
         </select>
         <input className="input" placeholder="Mã/số hồ sơ (PID)" aria-label="Mã/số hồ sơ" value={recordReference} onChange={(e) => setRecordReference(e.target.value)} disabled={anySaved} />

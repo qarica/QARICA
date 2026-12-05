@@ -14,11 +14,9 @@ describe("Phiếu chấm Quản lý HSBA", () => {
   it("QTKT hiện nhãn Có / Không / Sai nhưng lưu PASS / FAIL / PARTIAL", () => {
     expect(src).toContain('{ value: "PASS", label: "Có" }, { value: "FAIL", label: "Không" }, { value: "PARTIAL", label: "Sai" }');
   });
-  it("có chấm đạt hết cả phiếu và cả nhóm, chỉ điền mục còn trống", () => {
-    expect(src).toContain("passAll(items)");
-    expect(src).not.toContain("passAll(group.items)");
-    expect(src).toContain("hsba-score-col-all");
+  it("không còn nút 'Chấm Đạt cho mục còn trống'; chỉ tick cả cột trong nhóm và Xóa chấm", () => {
+    expect(src).not.toContain("passAll");
     expect(src).toContain("setColumn(group.items, option.value, allOn)");
-    expect(src).toContain("if (!next[item.id]) next[item.id] = \"PASS\"");
+    expect(src).toContain("Xóa chấm");
   });
 });

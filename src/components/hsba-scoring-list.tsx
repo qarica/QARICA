@@ -8,8 +8,8 @@ export type ScoreResult = "PASS" | "FAIL" | "PARTIAL" | "NA";
 // QTKT dùng đúng nhãn biểu mẫu giấy Có / Không / Sai (lưu vẫn là PASS / FAIL / PARTIAL của engine audit).
 export function scoringLabels(auditType: InternalAuditType) {
   return auditType === "QTKT_NOI_TRU"
-    ? { options: [{ value: "PASS", label: "Có" }, { value: "FAIL", label: "Không" }, { value: "PARTIAL", label: "Sai" }] as const, passAll: "Chấm Có cho mục còn trống" }
-    : { options: [{ value: "PASS", label: "Đạt" }, { value: "PARTIAL", label: "Đạt một phần" }, { value: "FAIL", label: "Không đạt" }, { value: "NA", label: "Không áp dụng" }] as const, passAll: "Chấm Đạt cho mục còn trống" };
+    ? { options: [{ value: "PASS", label: "Có" }, { value: "FAIL", label: "Không" }, { value: "PARTIAL", label: "Sai" }] as const }
+    : { options: [{ value: "PASS", label: "Đạt" }, { value: "PARTIAL", label: "Đạt một phần" }, { value: "FAIL", label: "Không đạt" }, { value: "NA", label: "Không áp dụng" }] as const };
 }
 
 export function HsbaScoringList({
@@ -47,12 +47,6 @@ export function HsbaScoringList({
   const ungrouped = byGroup.get(null) || [];
   if (ungrouped.length) grouped.push({ id: "__ungrouped__", name: "Chưa phân nhóm", items: ungrouped });
 
-  // "Chấm đạt hết": chỉ điền các tiêu chí còn trống, giữ nguyên mục đã chấm (kể cả ngoại lệ đã ghi lỗi).
-  function passAll(target: ScoringItem[]) {
-    const next = { ...results };
-    for (const item of target) if (!next[item.id]) next[item.id] = "PASS";
-    onResults(next);
-  }
   // Tick cả cột trong nhóm: đặt mọi tiêu chí về một kết quả; bấm lại khi đã chọn hết thì bỏ chọn cột đó.
   function setColumn(target: ScoringItem[], value: ScoreResult, allOn: boolean) {
     const next = { ...results };
@@ -77,7 +71,6 @@ export function HsbaScoringList({
             <span className="hsba-score-bar" aria-hidden="true"><span style={{ width: `${Math.round((gradedCount / items.length) * 100)}%` }} /></span>
           </div>
           <div className="hsba-score-actions">
-            <button type="button" className="button small primary" onClick={() => passAll(items)} disabled={disabled || gradedCount === items.length}>{labels.passAll}</button>
             <button type="button" className="button small secondary" onClick={clearAll} disabled={disabled || !gradedCount}>Xóa chấm</button>
           </div>
         </div>
