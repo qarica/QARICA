@@ -122,7 +122,8 @@ export function TechniqueCompareClient() {
 
 export function TechniqueSourceImportClient({ canManage, canReference }: { canManage: boolean; canReference: boolean }) {
   const [target, setTarget] = useState<SourceTarget>(canManage ? "HIS" : "PL2");
-  const [preview, setPreview] = useState<{ columns: string[]; total: number; skipped: number; sample: Record<string, unknown>[] } | null>(null);
+  const [sheet, setSheet] = useState("");
+  const [preview, setPreview] = useState<{ sheets?: string[]; sheet?: string; columns: string[]; total: number; skipped: number; sample: Record<string, unknown>[] } | null>(null);
   const [msg, setMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -134,13 +135,14 @@ export function TechniqueSourceImportClient({ canManage, canReference }: { canMa
     setBusy(true); setMsg(null);
     try {
       const fd = new FormData();
-      fd.set("target", target); fd.set("mode", mode); fd.set("file", file);
+      fd.set("target", target); fd.set("mode", mode); fd.set("file", file); if (sheet) fd.set("sheet", sheet);
       const res = await fetch("/api/technique-catalog/sources/import", { method: "POST", body: fd });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error || "Import không thành công.");
+      if (json.sheets && !sheet) setSheet(json.sheet || "");
+      if (!res.ok) { if (json.sheets) setPreview({ sheets: json.sheets, sheet: json.sheet, columns: [], total: 0, skipped: 0, sample: [] }); throw new Error(json.error || "Import không thành công."); }
       if (mode === "preview") setPreview(json);
       else {
-        setPreview(null); if (fileRef.current) fileRef.current.value = "";
+        setPreview(null); setSheet(""); if (fileRef.current) fileRef.current.value = "";
         setMsg({ tone: "success", text: target === "MAPPING" ? `Đã ánh xạ ${json.inserted} cặp mã, ${json.missing} cặp không tìm thấy mã tương ứng.` : `Import xong: thêm ${json.inserted}, cập nhật ${json.updated}, bỏ qua ${json.skipped} dòng thiếu dữ liệu.` });
       }
     } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
@@ -153,11 +155,11 @@ export function TechniqueSourceImportClient({ canManage, canReference }: { canMa
       {!targets.length ? <div className="empty-state">Tài khoản không có quyền nhập dữ liệu.</div> : (
         <div className="tc-import">
           <label><span>Loại nguồn</span>
-            <select value={target} onChange={(e) => { setTarget(e.target.value as SourceTarget); setPreview(null); setMsg(null); }}>
+            <select value={target} onChange={(e) => { setTarget(e.target.value as SourceTarget); setPreview(null); setMsg(null); setSheet(""); }}>
               {targets.map((t) => <option key={t} value={t}>{SOURCE_TARGET_LABEL[t]}</option>)}
             </select>
           </label>
-          <label><span>File</span><input ref={fileRef} type="file" accept=".xlsx,.csv" onChange={() => { setPreview(null); setMsg(null); }} /></label>
+          <label><span>File</span><input ref={fileRef} type="file" accept=".xlsx,.csv" onChange={() => { setPreview(null); setMsg(null); setSheet(""); }} /></label>
           <div className="scope-note">
             {target === "PL1" || target === "PL2" ? "Cột cần có: Mã, Tên kỹ thuật. Tùy chọn: Chương/Nhóm, Loại PTTT." : null}
             {target === "MAPPING" ? "Cột cần có: Mã Phụ lục 1 và Mã Phụ lục 2 (mỗi dòng một cặp). Phải nhập Phụ lục 1 và 2 trước." : null}
@@ -167,10 +169,16 @@ export function TechniqueSourceImportClient({ canManage, canReference }: { canMa
           </div>
           <div className="tc-actions">
             <button type="button" className="button secondary" disabled={busy} onClick={() => send("preview")}>Xem trước</button>
-            <button type="button" className="button primary" disabled={busy || !preview} onClick={() => send("commit")}>Nhập dữ liệu</button>
+            <button type="button" className="button primary" disabled={busy || !preview?.columns.length} onClick={() => send("commit")}>Nhập dữ liệu</button>
           </div>
           {msg ? <div className={`alert ${msg.tone}`}>{msg.text}</div> : null}
-          {preview ? (
+          {preview?.sheets && preview.sheets.length > 1 ? (
+            <label><span>Sheet trong file</span>
+              <select value={sheet} onChange={(e) => { setSheet(e.target.value); setPreview(null); }}>{preview.sheets.map((n) => <option key={n} value={n}>{n}</option>)}</select>
+              <small>Đổi sheet rồi bấm Xem trước lại.</small>
+            </label>
+          ) : null}
+          {preview && preview.columns.length ? (
             <div>
               <p className="scope-note">Đọc được <strong>{preview.total}</strong> dòng hợp lệ ({preview.skipped} dòng thiếu dữ liệu). Cột nhận diện: {preview.columns.join(", ")}.</p>
               <div className="table-wrap"><table>
