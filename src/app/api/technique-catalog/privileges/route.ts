@@ -51,14 +51,22 @@ export async function POST(request: Request) {
   const { data: approval } = await ctx.admin.from("technique_department_approvals").select("status").eq("technique_id", techniqueId).eq("department_id", credential.department_id).maybeSingle();
   if (!approval || approval.status !== "APPROVED") return NextResponse.json({ error: "Kỹ thuật này chưa được phê duyệt cho khoa/phòng của bác sĩ." }, { status: 409 });
 
+  // Phạm vi hành nghề (TT 32/2023): kỹ thuật ngoài phạm vi chức danh vẫn có thể giao nếu người chịu trách nhiệm chuyên môn cho phép và phù hợp chứng nhận đào tạo,
+  // nên không chặn cứng mà bắt buộc ghi lý do (scope_justification) và lưu vào ghi chú/nhật ký.
+  const scopeRes = await ctx.admin.rpc("qlcl_practice_scope_check_v1", { p_organization_id: ctx.organizationId, p_credential_id: credentialId, p_technique_ids: [techniqueId] });
+  const scopeStatus: string = (scopeRes.data as { status: string }[] | null)?.[0]?.status ?? "NO_SCOPE_CONFIG";
+  const justification = cleanOrNull(body.scope_justification);
+  if (scopeStatus === "OUT_OF_SCOPE" && (!justification || justification.length < 10)) {
+    return NextResponse.json({ error: "Kỹ thuật nằm ngoài phạm vi hành nghề của chức danh. Nhập lý do giao kỹ thuật (tối thiểu 10 ký tự, phù hợp chứng nhận đào tạo) để tiếp tục.", code: "OUT_OF_SCOPE", requires_justification: true }, { status: 409 });
+  }
   const { data: before } = await ctx.admin.from("technique_practitioner_privileges").select(TECHNIQUE_PRIVILEGE_SELECT).eq("technique_id", techniqueId).eq("credential_id", credentialId).maybeSingle();
   if (before?.status === "GRANTED") return NextResponse.json({ ok: true, privilege: before, existing: true });
-  const payload = { status: "GRANTED", decision_ref: cleanOrNull(body.decision_ref), note: cleanOrNull(body.note), granted_by: ctx.user.id, granted_at: new Date().toISOString(), revoked_by: null, revoked_at: null };
+  const payload = { status: "GRANTED", decision_ref: cleanOrNull(body.decision_ref), note: [cleanOrNull(body.note), scopeStatus === "OUT_OF_SCOPE" ? `Ngoài phạm vi hành nghề, lý do: ${justification}` : null].filter(Boolean).join(" | ") || null, granted_by: ctx.user.id, granted_at: new Date().toISOString(), revoked_by: null, revoked_at: null };
   const query = before
     ? ctx.admin.from("technique_practitioner_privileges").update(payload).eq("id", before.id).eq("organization_id", ctx.organizationId)
     : ctx.admin.from("technique_practitioner_privileges").insert({ ...payload, organization_id: ctx.organizationId, technique_id: techniqueId, credential_id: credentialId });
   const { data, error } = await query.select(TECHNIQUE_PRIVILEGE_SELECT).single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   await techniqueAudit(ctx.admin, ctx.user.id, "technique_practitioner_privileges", data.id, "TECHNIQUE_PRIVILEGE_GRANT", before ?? null, data, "Phân quyền thực hiện kỹ thuật cho bác sĩ.");
-  return NextResponse.json({ ok: true, privilege: data });
+  return NextResponse.json({ ok: true, privilege: data, scope_status: scopeStatus });
 }

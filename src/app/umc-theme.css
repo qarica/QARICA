@@ -889,3 +889,5 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 
 .technique-catalog .tc-expand{display:block;margin-top:4px;border:0;background:none;color:var(--primary,#1d4ed8);font-size:12px;cursor:pointer;padding:0}
 .technique-catalog tr.tc-variants>td{background:#f8fafc;padding:8px 16px}
+
+.technique-catalog .tc-multi{min-height:160px;margin:8px 16px;width:calc(100% - 32px)}
