@@ -253,28 +253,6 @@ export function HsbaAuditOverviewClient({
           display: grid;
           gap: 16px;
         }
-        .hsba-form-row {
-          display: grid;
-          grid-template-columns: 1fr 1fr 1fr 160px;
-          gap: 8px;
-          padding: 0 12px 12px;
-        }
-        .hsba-save-row {
-          display: flex;
-          align-items: center;
-          justify-content: flex-end;
-          flex-wrap: wrap;
-          gap: 10px;
-          padding: 12px;
-        }
-        .hsba-save-row .alert {
-          margin-right: auto;
-        }
-        .hsba-result-toggle {
-          display: flex;
-          gap: 6px;
-          flex-wrap: wrap;
-        }
         .hsba-owner-pick {
           display: flex;
           align-items: center;
@@ -288,13 +266,6 @@ export function HsbaAuditOverviewClient({
           min-height: 30px;
           font-size: 11px;
           padding: 3px 6px;
-        }
-        .hsba-category-row td {
-          background: #f8fafb;
-          font-size: 11px;
-          text-transform: uppercase;
-          letter-spacing: 0.04em;
-          color: #475569;
         }
         .hsba-respond {
           display: grid;
@@ -311,11 +282,6 @@ export function HsbaAuditOverviewClient({
           gap: 6px;
           flex-wrap: wrap;
           align-items: flex-start;
-        }
-        @media (max-width: 760px) {
-          .hsba-form-row {
-            grid-template-columns: 1fr;
-          }
         }
       `}</style>
     </div>

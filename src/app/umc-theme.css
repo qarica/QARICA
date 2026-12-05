@@ -774,3 +774,12 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .hsba-tpl-details>summary{cursor:pointer;font-weight:700;color:#172554}
 .workspace-app .hsba-tpl-details[open]>summary{margin-bottom:10px}
 .workspace-app .hsba-items-table td:nth-child(2){min-width:320px}
+
+/* Quản lý HSBA: phiếu Kiểm hồ sơ. KHÔNG đặt trong <style jsx> của trang tổng quan: styled-jsx không scope xuống
+   component con (HsbaRecordAuditClient) nên các class này từng mất hết kiểu (ô nhập xếp dọc, nút Lưu dính viền). */
+.workspace-app .hsba-form-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 180px 160px;gap:8px;padding:0 16px 8px}
+.workspace-app .hsba-period-hint{padding:0 16px 8px;margin:0}
+.workspace-app .hsba-check-grid{padding:0 16px}
+.workspace-app .hsba-save-row{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;padding:14px 16px}
+.workspace-app .hsba-save-row .alert{margin-right:auto}
+@media(max-width:760px){.workspace-app .hsba-form-row{grid-template-columns:1fr}}
