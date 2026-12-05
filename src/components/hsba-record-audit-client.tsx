@@ -126,7 +126,9 @@ export function HsbaRecordAuditClient({
     const body = await res.json().catch(() => ({}));
     if (!res.ok) return `${INTERNAL_AUDIT_TYPE_LABEL[type]}: ${body.error || "không lưu được."}`;
     patchSection(type, {
-      saved: type === "HSBA" ? `Đã lưu - ${body.findings_created || 0} lỗi gửi khoa.` : `Đã lưu - ${body.failed_count || 0}/${results.length} tiêu chí không đạt (chỉ tính vào báo cáo).`,
+      saved: type === "HSBA"
+        ? `Đã lưu - ${body.findings_created || 0} lỗi gửi khoa.`
+        : `Đã lưu - ${results.filter((r) => r.result === "FAIL" || r.result === "PARTIAL").length}/${results.length} tiêu chí chưa đạt (chỉ tính vào báo cáo).`,
       error: "",
     });
     await onSaved(type, { findingsCreated: body.findings_created || 0 });
