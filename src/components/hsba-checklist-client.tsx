@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { InternalAuditType } from "@/lib/internal-audit-types";
+import { QtktPresetCreateClient } from "@/components/qtkt-preset-create-client";
+import { PROCEDURE_CHECKLIST_PRESETS, procedurePresetItemCount } from "@/lib/procedure-checklist-presets";
 import { CHECKLIST_VERSION_STATUS_LABEL, type ChecklistTemplateSummary } from "@/lib/hsba-checklist-template-types";
 
 type Item = { id: string; content: string; category: string | null; sort_order: number; is_active: boolean; group_id: string | null; create_finding_on_partial: boolean };
@@ -235,6 +237,16 @@ export function HsbaChecklistClient({ auditType, canManage }: { auditType: Inter
 
   return (
     <div className="panel" style={{ display: "flex", flexDirection: "column", gap: 12, padding: 12 }}>
+      {auditType === "QTKT_NOI_TRU" && canManage ? (
+        <QtktPresetCreateClient
+          presets={PROCEDURE_CHECKLIST_PRESETS.map((p) => ({ key: p.key, name: p.name, summary: p.summary, sectionCount: p.sections.length, itemCount: procedurePresetItemCount(p) }))}
+          existingNames={templates.map((t) => t.name)}
+          onCreated={async (templateId) => {
+            await loadTemplates({ silent: true, keepSelection: true });
+            setSelectedTemplateId(templateId);
+          }}
+        />
+      ) : null}
       <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
         <div style={{ flex: "0 0 260px", minWidth: 220 }}>
           <div style={{ fontSize: 12, fontWeight: 700, color: "#64748b", marginBottom: 6 }}>Mẫu bảng kiểm</div>
