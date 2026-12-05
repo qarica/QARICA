@@ -148,4 +148,13 @@ describe("technique-sources: ô nhiều mã trên cổng BHYT và bảng mã dù
     expect(imp).not.toContain("limit(20000)");
     expect(imp).toContain(".range(from, from + 999)");
   });
+  it("thống kê theo phân loại PTTT: route chỉ đọc theo technique_catalog.view, hàm chỉ cấp service_role, có tab", () => {
+    const route = read("src/app/api/technique-catalog/dashboard/classes/route.ts");
+    expect(route).toContain('techniqueApiContext("technique_catalog.view")');
+    expect(route).toContain("ctx.organizationId");
+    const sql = read("supabase/migrations/20261206000008_technique_class_dashboard_v1.sql");
+    expect(sql).toContain("grant execute on function public.qlcl_technique_class_dashboard_v1(uuid) to service_role");
+    expect(sql).not.toMatch(/grant execute on function public\.qlcl_technique_class_dashboard_v1\([^)]*\) to (anon|authenticated)/);
+    expect(read("src/components/technique-dashboard-client.tsx")).toContain("/api/technique-catalog/dashboard/classes");
+  });
 });

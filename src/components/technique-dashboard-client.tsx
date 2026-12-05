@@ -3,7 +3,13 @@ import { useEffect, useState } from "react";
 
 type Chapter = { chapter_no: number; chapter: string | null; total: number; approved: number };
 type Dashboard = { pl1: Chapter[]; pl2: Chapter[]; totals: Record<string, number> };
-type View = "pl1" | "pl2" | "all";
+type View = "pl1" | "pl2" | "all" | "class";
+type ClassRow = { cls: string; total: number; on_portal: number };
+type ClassChapter = { chapter_no: number; chapter: string | null; total: number; counts: Record<string, number> };
+type ClassData = { classes: ClassRow[]; chapters: ClassChapter[]; totals: Record<string, number> };
+// Thứ tự hiển thị phân loại PTTT (TT50); "NONE" là chưa phân loại.
+const CLASS_ORDER = ["PĐB", "P1", "P2", "P3", "TĐB", "T1", "T2", "T3", "NONE"];
+const className = (c: string) => (c === "NONE" ? "Chưa phân loại" : c);
 
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 1000) / 10}%` : "—");
 const fmt = (n: number) => new Intl.NumberFormat("vi-VN").format(n);
@@ -36,15 +42,63 @@ function ChapterTable({ rows, basis }: { rows: Chapter[]; basis: string }) {
   );
 }
 
+function ClassView({ data }: { data: ClassData }) {
+  const t = data.totals;
+  const byCls = new Map(data.classes.map((c) => [c.cls, c]));
+  const order = [...CLASS_ORDER, ...data.classes.map((c) => c.cls).filter((c) => !CLASS_ORDER.includes(c))].filter((c) => byCls.has(c));
+  return (
+    <>
+      <div className="tc-kpis">
+        <div className="tc-kpi"><span>Nhóm phẫu thuật (P)</span><strong>{fmt(t.surgery)}</strong><em>{pct(t.surgery, t.total)} danh mục</em></div>
+        <div className="tc-kpi"><span>Nhóm thủ thuật (T)</span><strong>{fmt(t.procedure)}</strong><em>{pct(t.procedure, t.total)} danh mục</em></div>
+        <div className="tc-kpi"><span>Chưa phân loại</span><strong>{fmt(t.unclassified)}</strong><em>{pct(t.unclassified, t.total)} · cần bổ sung phân loại</em></div>
+        <div className="tc-kpi"><span>Đã áp cổng BHYT</span><strong>{pct(t.on_portal, t.total)}</strong><em>{fmt(t.on_portal)}/{fmt(t.total)} kỹ thuật</em></div>
+      </div>
+      <section className="panel">
+        <div className="panel-title"><h2>Theo phân loại PTTT (TT50)</h2><span>Kỹ thuật BV đang dùng, kèm trạng thái áp cổng BHYT</span></div>
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>Phân loại</th><th>Số kỹ thuật</th><th>Tỷ trọng</th><th>Đã áp cổng BHYT</th><th>Chưa áp cổng</th><th>Tỷ lệ áp cổng</th><th /></tr></thead>
+            <tbody>
+              {order.map((c) => { const r = byCls.get(c)!; return (
+                <tr key={c}><td>{className(c)}</td><td>{fmt(r.total)}</td><td>{pct(r.total, t.total)}</td><td>{fmt(r.on_portal)}</td><td>{fmt(r.total - r.on_portal)}</td><td>{pct(r.on_portal, r.total)}</td><td className="tc-bar-cell"><Bar value={r.on_portal} total={r.total} /></td></tr>
+              ); })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section className="panel">
+        <div className="panel-title"><h2>Phân loại theo chương</h2><span>Số kỹ thuật BV ở từng loại trong mỗi chương Phụ lục 1</span></div>
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>Chương</th>{order.map((c) => <th key={c}>{className(c)}</th>)}<th>Tổng</th></tr></thead>
+            <tbody>
+              {data.chapters.map((ch) => (
+                <tr key={ch.chapter_no}><td>{ch.chapter_no ? `${ch.chapter_no}. ` : ""}{(ch.chapter || `Chương ${ch.chapter_no}`).replace(/^\d+\s*\.\s*/, "")}</td>{order.map((c) => <td key={c}>{ch.counts[c] ? fmt(ch.counts[c]) : "—"}</td>)}<td>{fmt(ch.total)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </>
+  );
+}
+
 export function TechniqueDashboardClient() {
   const [data, setData] = useState<Dashboard | null>(null);
   const [view, setView] = useState<View>("pl1");
+  const [classData, setClassData] = useState<ClassData | null>(null);
   const [err, setErr] = useState("");
   useEffect(() => {
     fetch("/api/technique-catalog/dashboard").then(async (r) => {
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "Không tải được dữ liệu.");
       setData(j);
+    }).catch((e) => setErr(e.message));
+    fetch("/api/technique-catalog/dashboard/classes").then(async (r) => {
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "Không tải được thống kê phân loại.");
+      setClassData(j);
     }).catch((e) => setErr(e.message));
   }, []);
 
@@ -53,21 +107,22 @@ export function TechniqueDashboardClient() {
   const kpi = (title: string, a: number, b: number, sub: string) => (
     <div className="tc-kpi" key={title}><span>{title}</span><strong>{pct(a, b)}</strong><em>{fmt(a)}/{fmt(b)} · {sub}</em></div>
   );
-  const showPl1 = view !== "pl2";
-  const showPl2 = view !== "pl1";
+  const showPl1 = view === "pl1" || view === "all";
+  const showPl2 = view === "pl2" || view === "all";
 
   return (
     <>
       {err ? <div className="alert error">{err}</div> : null}
       <div className="toolbar">
         <div className="toolbar-left" role="tablist" aria-label="Chọn phụ lục xem">
-          {([["pl1", "Theo Phụ lục 1 (đang áp dụng)"], ["pl2", "Theo Phụ lục 2 (từ 1/1/2028)"], ["all", "Tổng hợp"]] as [View, string][]).map(([k, l]) => (
+          {([["pl1", "Theo Phụ lục 1 (đang áp dụng)"], ["pl2", "Theo Phụ lục 2 (từ 1/1/2028)"], ["all", "Tổng hợp"], ["class", "Theo phân loại PTTT"]] as [View, string][]).map(([k, l]) => (
             <button type="button" role="tab" aria-selected={view === k} key={k} className={`button small ${view === k ? "primary" : "secondary"}`} onClick={() => setView(k)}>{l}</button>
           ))}
         </div>
       </div>
       {empty ? <div className="scope-note">Chưa có dữ liệu Phụ lục TT23. Vào tab <strong>Nhập dữ liệu nguồn</strong> để nhập Phụ lục 1, Phụ lục 2 và danh sách BYT đã phê duyệt.</div> : null}
-      {t ? (
+      {view === "class" ? (classData ? <ClassView data={classData} /> : null) : null}
+      {t && view !== "class" ? (
         <div className="tc-kpis">
           {showPl1 ? kpi("BV được duyệt / Phụ lục 1", t.pl1_approved, t.pl1_total, `${fmt(t.pl1_total - t.pl1_approved)} chưa được duyệt`) : null}
           {showPl2 ? kpi("Đã ánh xạ sang Phụ lục 2", t.pl2_approved, t.pl2_total, `${fmt(t.pl2_total - t.pl2_approved)} chưa ánh xạ`) : null}
