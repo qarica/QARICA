@@ -139,4 +139,13 @@ describe("technique-sources: ô nhiều mã trên cổng BHYT và bảng mã dù
     expect(read("src/components/technique-tabs.tsx")).toContain("/technique-catalog/tong-quan");
     expect(read("src/lib/navigation.ts")).toContain("/technique-catalog/tong-quan");
   });
+  it("danh mục: lọc theo phân loại PTTT (TT50) và import đọc mã đã có theo trang 1000 dòng", () => {
+    const route = read("src/app/api/technique-catalog/route.ts");
+    expect(route).toContain('sp.get("class")');
+    expect(route).toContain("TECHNIQUE_CLASSES");
+    expect(read("src/components/technique-catalog-client.tsx")).toContain('sp.set("class", cls)');
+    const imp = read("src/app/api/technique-catalog/import/route.ts");
+    expect(imp).not.toContain("limit(20000)");
+    expect(imp).toContain(".range(from, from + 999)");
+  });
 });
