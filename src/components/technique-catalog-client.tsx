@@ -125,16 +125,18 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
         </div>
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Mã</th><th>Tên kỹ thuật</th><th>Mã nội bộ (HIS)</th><th>Mã tương đương</th><th>Giá BHYT theo NQ</th><th>Giá BHYT trên HIS</th><th>Nhóm</th><th>Phân loại PTTT</th><th>Mã TT23 (PL2)</th><th>Khoa được duyệt</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
+            <thead><tr><th>Mã TT23 (PL1)</th><th>Tên kỹ thuật theo TT23</th><th>Mã TT23 (PL2)</th><th>Mã tương đương</th><th>Mã HIS</th><th>Tên HIS</th><th>Giá BHYT theo NQ</th><th>Giá BHYT trên HIS</th><th>Nhóm</th><th>Phân loại PTTT</th><th>Khoa được duyệt</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
             <tbody>
               {items.map((it) => {
                 const ap = approvals.filter((a) => a.technique_id === it.id);
                 return (
                   <tr key={it.id} className={it.is_active ? "" : "tc-inactive"}>
                     <td><span className="code-pill">{it.code}</span></td>
-                    <td>{it.name}{it.pl1_name && it.pl1_name.trim().toLowerCase() !== it.name.trim().toLowerCase() ? <span className="subline" title="Tên theo Phụ lục 1 TT23">TT23 PL1: {it.pl1_name}</span> : null}{it.is_active ? null : <span className="subline">Ngừng sử dụng</span>}</td>
-                    <td>{it.his_code ? <span className="code-pill">{it.his_code}</span> : "—"}{it.his_name ? <span className="subline" title="Tên dịch vụ trên HIS">{it.his_name}</span> : null}</td>
+                    <td>{it.pl1_name || it.name}{it.pl1_name && it.pl1_name.trim().toLowerCase() !== it.name.trim().toLowerCase() ? <span className="subline" title="Tên đang lưu trong danh mục của bệnh viện">Tên trong danh mục BV: {it.name}</span> : null}{it.is_active ? null : <span className="subline">Ngừng sử dụng</span>}</td>
+                    <td>{it.tt23_code || it.pl2_code ? <span className="code-pill">{it.tt23_code || it.pl2_code}</span> : "—"}{!it.tt23_code && (it.pl2_count ?? 0) > 1 ? <span className="subline">+{(it.pl2_count ?? 1) - 1} mã PL2 khác</span> : null}{it.pl2_name ? <span className="subline" title="Tên theo Phụ lục 2 TT23">{it.pl2_name}</span> : null}<span className={`status-badge ${it.tt23_status === "CONVERTED" ? "success" : it.tt23_status === "NOT_APPLICABLE" ? "muted" : "warning"}`}>{TT23_STATUS_LABEL[it.tt23_status]}</span></td>
                     <td>{it.equiv_code ? <span className="code-pill">{it.equiv_code}</span> : "—"}{(it.equiv_count ?? 0) > 1 ? <span className="subline">+{(it.equiv_count ?? 1) - 1} mã khác</span> : null}</td>
+                    <td>{it.his_code ? <span className="code-pill">{it.his_code}</span> : "—"}</td>
+                    <td>{it.his_name || "—"}</td>
                     <td className="tc-num">{(it.nq_price_count ?? 0) <= 0 || it.nq_price_min == null ? "—" : it.nq_price_min === it.nq_price_max ? money(it.nq_price_min) : `${money(it.nq_price_min)} – ${money(it.nq_price_max)}`}{(it.nq_price_count ?? 0) > 1 ? <span className="subline">{it.nq_price_count} mức theo mã tương đương</span> : null}</td>
                     <td className="tc-num">{money(it.price_bhyt)}</td>
                     <td>{it.group_name || "—"}</td>

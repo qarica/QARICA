@@ -23,7 +23,7 @@ export async function GET(request: Request) {
   else if (issue === "portal_no_price") query = query.eq("on_portal", true).eq("nq_price_count", 0);
   else if (issue === "price_mismatch") query = query.eq("price_mismatch", true);
   else if (issue === "portal_not_his") query = query.eq("on_portal", true).eq("on_his", false);
-  if (q) query = query.or(`code.ilike.${like(q)},name.ilike.${like(q)},his_code.ilike.${like(q)},his_name.ilike.${like(q)}`);
+  if (q) query = query.or(`code.ilike.${like(q)},name.ilike.${like(q)},equiv_code.ilike.${like(q)},his_code.ilike.${like(q)},his_name.ilike.${like(q)}`);
   const { data, error, count } = await query.order("code", { ascending: true }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   return NextResponse.json({ ok: true, rows: data ?? [], total: count ?? 0, page, pageSize: PAGE_SIZE });

@@ -201,4 +201,12 @@ describe("technique-sources: ô nhiều mã trên cổng BHYT và bảng mã dù
     expect(r.records[0]).toMatchObject({ ref_code: "1.2", price_bhyt: 39900 });
     expect(read("supabase/migrations/20261206000011_technique_nq_price_v1.sql")).toContain("'NQ_PRICE'");
   });
+  it("gốc là mã + tên TT23; HIS/NQ ngoài danh sách BYT duyệt không được lưu", () => {
+    const sql = read("supabase/migrations/20261206000012_technique_tt23_root_v1.sql");
+    expect(sql).toContain("p_source not in ('HIS', 'NQ_PRICE')");
+    expect(sql).toContain("coalesce(i.name, b.name) as name");
+    expect(read("src/components/technique-sources-client.tsx")).toContain("Tên kỹ thuật theo TT23");
+    expect(read("src/components/technique-catalog-client.tsx")).toContain("Mã TT23 (PL1)");
+    expect(read("src/components/technique-sources-client.tsx")).not.toContain("his_out_of_scope");
+  });
 });

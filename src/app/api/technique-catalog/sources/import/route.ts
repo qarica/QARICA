@@ -62,7 +62,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, preview: true, sheets: sheetNames, sheet: chosen.sheet, columns: parsed.columns, total: parsed.records.length, skipped: parsed.skipped, sample: parsed.records.slice(0, 5) });
   }
 
-  let inserted = 0, updated = 0, missing = 0;
+  let inserted = 0, updated = 0, missing = 0, outOfScope = 0;
   for (let i = 0; i < parsed.records.length; i += BATCH) {
     const chunk = parsed.records.slice(i, i + BATCH);
     const res = target === "MAPPING" ? await admin.rpc("qlcl_technique_upsert_mappings_v1", { p_rows: chunk })
@@ -72,8 +72,12 @@ export async function POST(request: Request) {
     if (res.error) return NextResponse.json({ error: res.error.message, inserted, updated }, { status: 400 });
     const row = (res.data as any[])?.[0] ?? {};
     if (target === "MAPPING") { inserted += Number(row.linked ?? 0); missing += Number(row.missing ?? 0); }
-    else { inserted += Number(row.inserted ?? 0); updated += Number(row.updated ?? 0); }
+    else {
+      inserted += Number(row.inserted ?? 0); updated += Number(row.updated ?? 0);
+      // HIS và bảng giá NQ chỉ giữ kỹ thuật thuộc danh sách BYT đã duyệt; phần còn lại bị hàm SQL bỏ qua (không lưu).
+      if (target === "HIS" || target === "NQ_PRICE") outOfScope += Math.max(0, chunk.length - Number(row.inserted ?? 0) - Number(row.updated ?? 0));
+    }
   }
-  await techniqueAudit(admin, userId, "technique_source_records", organizationId || "00000000-0000-0000-0000-000000000000", "TECHNIQUE_SOURCE_IMPORT", null, { target, file: file.name, inserted, updated, missing, skipped: parsed.skipped }, `Import ${SOURCE_TARGET_LABEL[target]}.`);
-  return NextResponse.json({ ok: true, inserted, updated, missing, skipped: parsed.skipped });
+  await techniqueAudit(admin, userId, "technique_source_records", organizationId || "00000000-0000-0000-0000-000000000000", "TECHNIQUE_SOURCE_IMPORT", null, { target, file: file.name, inserted, updated, missing, skipped: parsed.skipped, out_of_scope: outOfScope }, `Import ${SOURCE_TARGET_LABEL[target]}.`);
+  return NextResponse.json({ ok: true, inserted, updated, missing, skipped: parsed.skipped, outOfScope });
 }
