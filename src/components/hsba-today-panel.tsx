@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { hsbaAuditHref } from "@/lib/hsba-audit-routes";
 import { INTERNAL_AUDIT_TYPE_LABEL, type InternalAuditType } from "@/lib/internal-audit-types";
 
 export type HsbaTodayData = {
@@ -28,9 +29,9 @@ function formatDate(value: string) {
 // Màn "Hôm nay": việc cần làm ngay, số liệu tháng và hồ sơ vừa kiểm - mở trang là biết hôm nay làm gì.
 export function HsbaTodayPanel({ data, canManage }: { data: HsbaTodayData; canManage: boolean }) {
   const todo: { key: string; tone: string; text: string; href?: string }[] = [];
-  if (data.myFindings) todo.push({ key: "mine", tone: "danger", text: `${data.myFindings} lỗi đang giao cho bạn xử lý`, href: "/hsba-audit?type=HSBA" });
-  if (data.recurringFindings) todo.push({ key: "recur", tone: "warning", text: `${data.recurringFindings} lỗi lặp lại (cùng khoa, cùng tiêu chí)`, href: "/hsba-audit?type=HSBA" });
-  for (const t of data.reviewNeeded) todo.push({ key: `review-${t.id}`, tone: "warning", text: `Văn bản đã lên bản mới - rà lại bảng kiểm "${t.name}"`, href: `/hsba-audit/checklist?type=${t.auditType}` });
+  if (data.myFindings) todo.push({ key: "mine", tone: "danger", text: `${data.myFindings} lỗi đang giao cho bạn xử lý`, href: hsbaAuditHref("HSBA") });
+  if (data.recurringFindings) todo.push({ key: "recur", tone: "warning", text: `${data.recurringFindings} lỗi lặp lại (cùng khoa, cùng tiêu chí)`, href: hsbaAuditHref("HSBA") });
+  for (const t of data.reviewNeeded) todo.push({ key: `review-${t.id}`, tone: "warning", text: `Văn bản đã lên bản mới - rà lại bảng kiểm "${t.name}"`, href: hsbaAuditHref(t.auditType, "checklist") });
 
   return (
     <section className="panel hsba-today">

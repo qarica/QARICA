@@ -1,9 +1,7 @@
-import { HsbaChecklistClient } from "@/components/hsba-checklist-client";
+import { redirect } from "next/navigation";
+import { hsbaAuditHref } from "@/lib/hsba-audit-routes";
 import { normalizeInternalAuditType } from "@/lib/internal-audit-types";
-import { hasPermission, requireUserContext } from "@/lib/auth";
 
-export default async function HsbaChecklistPage({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
-  const { user } = await requireUserContext();
-  const { type } = await searchParams;
-  return <HsbaChecklistClient auditType={normalizeInternalAuditType(type)} canManage={hasPermission(user, "hsba_audit.manage")} />;
+export default async function HsbaChecklistLegacyPage({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
+  redirect(hsbaAuditHref(normalizeInternalAuditType((await searchParams).type), "checklist"));
 }

@@ -25,7 +25,7 @@ describe("HSBA: Cần xử lý theo bước xử lý lỗi", () => {
     const c = read("src/components/hsba-audit-overview-client.tsx");
     expect(c).toContain('sent: ["SENT_TO_DEPT"], disputed: ["DEPT_DISPUTED"]');
     expect(c).toContain("{shownFindings.map((f) => (");
-    expect(read("src/app/(app)/hsba-audit/page.tsx")).toContain("attention={attention}");
+    expect(read("src/app/(app)/hsba-audit/_views/overview-view.tsx")).toContain("attention={attention}");
   });
 });
 

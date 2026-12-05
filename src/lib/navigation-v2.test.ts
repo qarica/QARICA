@@ -111,12 +111,18 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
     const expectations: [string, string, string][] = [
       ["procurement", "Mua sắm & sửa chữa", "/procurement"],
       ["incoming-documents", "Quản lý công văn", "/incoming-documents"],
-      ["hsba-audit", "Quản lý HSBA", "/hsba-audit"],
-    ];
+          ];
     for (const [id, label, href] of expectations) {
       const block = groupBlock(navigation, id);
       expect(block).toContain(`label: "${label}", href: "${href}"`);
     }
+  });
+
+  it("Quản lý HSBA tách thành 3 menu con: Bảng kiểm chất lượng / phác đồ điều trị / quy trình kỹ thuật", () => {
+    const block = groupBlock(navigation, "hsba-audit");
+    expect(block).toContain('label: "Bảng kiểm chất lượng", href: "/hsba-audit/chat-luong"');
+    expect(block).toContain('label: "Bảng kiểm phác đồ điều trị", href: "/hsba-audit/phac-do-dieu-tri"');
+    expect(block).toContain('label: "Bảng kiểm quy trình kỹ thuật", href: "/hsba-audit/quy-trinh-ky-thuat"');
   });
 
   // Gộp theo yêu cầu tường minh "Gộp 2 menu hành nghề lại" - THEO DÕI HÀNH

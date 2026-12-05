@@ -2,6 +2,7 @@
 import Link from "next/link";
 
 import { useEffect, useState } from "react";
+import { hsbaAuditHref } from "@/lib/hsba-audit-routes";
 import { INTERNAL_AUDIT_TYPE_LABEL, type InternalAuditType } from "@/lib/internal-audit-types";
 
 import { HsbaTodayPanel, type HsbaTodayData } from "@/components/hsba-today-panel";
@@ -130,7 +131,7 @@ export function HsbaAuditOverviewClient({
   const ATTENTION_STATUSES: Record<string, Finding["status"][]> = { open: ["OPEN"], sent: ["SENT_TO_DEPT"], disputed: ["DEPT_DISPUTED"], confirm: ["DEPT_ACKNOWLEDGED", "HEAD_APPROVED"] };
   const ATTENTION_LABEL: Record<string, string> = { open: "Lỗi chưa gửi khoa", sent: "Lỗi chờ khoa phản hồi", disputed: "Lỗi khoa phản đối - chờ quyết định", confirm: "Lỗi chờ xác nhận khắc phục xong" };
   const countOf = (key: string) => findings.filter((f) => ATTENTION_STATUSES[key].includes(f.status)).length;
-  const attentionHref = (key: string) => `/hsba-audit?type=${auditType}&attention=${key}`;
+  const attentionHref = (key: string) => hsbaAuditHref(auditType, "overview", `attention=${key}`);
   const shownFindings = attention ? findings.filter((f) => ATTENTION_STATUSES[attention].includes(f.status)) : findings;
   return (
     <div className="hsba-audit-overview">
@@ -140,7 +141,7 @@ export function HsbaAuditOverviewClient({
         { n: countOf("open"), tone: "warning", text: `${countOf("open")} lỗi chưa gửi khoa`, href: attentionHref("open") },
         { n: countOf("confirm"), tone: "info", text: `${countOf("confirm")} lỗi chờ xác nhận khắc phục xong`, href: attentionHref("confirm") },
       ]} /> : null}
-      {auditType === "HSBA" && attention ? <div className="scope-note">Đang lọc: <strong>{ATTENTION_LABEL[attention]}</strong> · <Link className="table-link" href={`/hsba-audit?type=${auditType}`}>Bỏ lọc</Link></div> : null}
+      {auditType === "HSBA" && attention ? <div className="scope-note">Đang lọc: <strong>{ATTENTION_LABEL[attention]}</strong> · <Link className="table-link" href={hsbaAuditHref(auditType)}>Bỏ lọc</Link></div> : null}
       <HsbaTodayPanel data={today} canManage={canManage} />
       {canManage ? (
         <HsbaRecordAuditClient currentType={auditType} departments={departments} templates={templates} onSaved={afterRecordSaved} />

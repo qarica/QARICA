@@ -45,10 +45,11 @@ describe("Ưu tiên #5: TqmHorizontalBars có empty-state; /hsba-audit/report c�
     expect(src).toContain('if(!rows.length) return <div className="empty-state compact">Chưa có dữ liệu.</div>;');
   });
 
-  it("hsba-audit/report/page.tsx dùng TqmHorizontalBars cho bảng Lỗi theo khoa/phòng", () => {
-    const src = read("src/app/(app)/hsba-audit/report/page.tsx");
-    expect(src).toContain('import { TqmHorizontalBars } from "@/components/tqm-charts";\nimport { TQM_CHART_CSS } from "@/lib/tqm-chart-css"');
-    expect(src).toContain("<TqmHorizontalBars");
+  it("báo cáo Quản lý HSBA dùng biểu đồ tròn (HsbaPie) cho kết quả và tiêu chí chưa đạt theo khoa/phòng", () => {
+    const src = read("src/app/(app)/hsba-audit/_views/report-view.tsx");
+    expect(src).toContain('import { HsbaPie, type PieSegment } from "@/components/hsba-report-pie";');
+    expect(src).toContain("<HsbaPie");
+    expect(src).toContain("TQM_CHART_CSS");
   });
 });
 
@@ -62,11 +63,11 @@ describe("Ưu tiên #5: TqmHorizontalBars có empty-state; /hsba-audit/report c�
 // được mất tông màu ngữ nghĩa) vẫn đúng, chỉ đổi cách diễn đạt.
 describe("Ưu tiên #7 (lặt vặt): KpiCard dùng chung giữ đúng tông màu ngữ nghĩa, status-badge nhất quán, tương phản đủ chuẩn, không báo động giả khi chưa có dữ liệu", () => {
   it("hsba-audit/report/page.tsx dùng KpiCard dùng chung (tone=\"green\"/\"red\") thay vì .kpi-card cục bộ cũ", () => {
-    const src = read("src/app/(app)/hsba-audit/report/page.tsx");
+    const src = read("src/app/(app)/hsba-audit/_views/report-view.tsx");
     expect(src).toContain('import { KpiCard } from "@/components/kpi-card";');
     expect(src).toContain('<section className="kpi-grid"');
-    expect(src).toContain('<KpiCard icon="badge-check" tone="green" label="Đạt" value={passCount} />');
-    expect(src).toContain('<KpiCard icon="circle-alert" tone="red" label="Chưa đạt" value={failCount} />');
+    expect(src).toContain('tone="green" label="Tỷ lệ tiêu chí đạt"');
+    expect(src).toContain('tone="red" label="Lỗi gửi khoa"');
     expect(src).not.toContain('className="kpi-card');
   });
 

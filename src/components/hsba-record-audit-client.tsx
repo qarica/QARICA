@@ -5,6 +5,7 @@ import { HsbaDocumentPicker, type SuggestedDocument } from "@/components/hsba-do
 import { HsbaScoringList, type ScoreResult, type ScoringGroup, type ScoringItem } from "@/components/hsba-scoring-list";
 import { VnDateInput } from "@/components/vn-date-input";
 import { auditTypeUsesDocument } from "@/lib/hsba-document-link";
+import { hsbaAuditHref } from "@/lib/hsba-audit-routes";
 import { INTERNAL_AUDIT_TYPES, INTERNAL_AUDIT_TYPE_LABEL, type InternalAuditType } from "@/lib/internal-audit-types";
 
 export type RecordTemplateOption = {
@@ -213,9 +214,9 @@ export function HsbaRecordAuditClient({
                   </div>
                   {usesDocument && pickerOpen[type] ? <HsbaDocumentPicker auditType={type} label="Văn bản đã ban hành cần giám sát" onPick={(doc) => pickDocument(type, doc)} /> : null}
                   {pickNotice[type] ? (
-                    <div className="alert">{pickNotice[type]} <Link className="table-link" href={`/hsba-audit/checklist?type=${type}`}>Tạo bảng kiểm cho văn bản này</Link></div>
+                    <div className="alert">{pickNotice[type]} <Link className="table-link" href={hsbaAuditHref(type, "checklist")}>Tạo bảng kiểm cho văn bản này</Link></div>
                   ) : null}
-                  {template?.documentReviewNeeded ? <div className="alert">Văn bản này đã lên bản mới trong Thư viện, bảng kiểm chưa được rà lại. Vẫn chấm được; nên rà bảng kiểm ở tab Bảng kiểm. <Link className="table-link" href={`/hsba-audit/checklist?type=${type}`}>Rà bảng kiểm</Link></div> : null}
+                  {template?.documentReviewNeeded ? <div className="alert">Văn bản này đã lên bản mới trong Thư viện, bảng kiểm chưa được rà lại. Vẫn chấm được; nên rà bảng kiểm ở tab Mẫu bảng kiểm. <Link className="table-link" href={hsbaAuditHref(type, "checklist")}>Rà bảng kiểm</Link></div> : null}
                   {template?.document ? <p className="subline">Giám sát văn bản: {template.document.title}{template.document.document_code ? ` (${template.document.document_code})` : ""}</p> : null}
                   {template ? (
                     <HsbaScoringList
@@ -226,13 +227,13 @@ export function HsbaRecordAuditClient({
                       notes={section.notes}
                       loading={section.loading}
                       disabled={!!section.saved}
-                      emptyText="Bảng kiểm này chưa có tiêu chí nào - vào tab Bảng kiểm để khai báo."
+                      emptyText="Bảng kiểm này chưa có tiêu chí nào - vào tab Mẫu bảng kiểm để khai báo."
                       onResults={(results) => patchSection(type, { results })}
                       onNotes={(notes) => patchSection(type, { notes })}
                     />
                   ) : (
                     <div className="empty-state compact">
-                      Chọn bảng kiểm để bắt đầu chấm. Chưa có? <Link className="table-link" href={`/hsba-audit/checklist?type=${type}`}>Tạo ở tab Bảng kiểm</Link>
+                      Chọn bảng kiểm để bắt đầu chấm. Chưa có? <Link className="table-link" href={hsbaAuditHref(type, "checklist")}>Tạo ở tab Mẫu bảng kiểm</Link>
                     </div>
                   )}
                   {section.saved ? <div className="alert success">{section.saved}</div> : null}

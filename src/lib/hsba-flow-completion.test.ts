@@ -24,7 +24,7 @@ describe("Quản lý HSBA: gộp lỗi lặp, nhắc rà lại bảng kiểm, m�
   it("màn Hôm nay: việc cần làm, số liệu tháng, hồ sơ vừa kiểm; lấy từ bảng audit/finding hiện có", () => {
     const panel = read("src/components/hsba-today-panel.tsx");
     for (const text of ["Việc cần làm", "Tháng này", "Hồ sơ vừa kiểm"]) expect(panel).toContain(text);
-    const page = read("src/app/(app)/hsba-audit/page.tsx");
+    const page = read("src/app/(app)/hsba-audit/_views/overview-view.tsx");
     expect(page).toContain('.from("hsba_audits")');
     expect(page).toContain("recurringFindings");
   });
