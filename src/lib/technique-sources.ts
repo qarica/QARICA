@@ -1,16 +1,17 @@
 // Nguồn đối chiếu danh mục kỹ thuật theo Thông tư 23/2024/TT-BYT: Phụ lục 1 (danh mục cũ), Phụ lục 2 (danh mục mới),
 // ánh xạ mã cũ -> mới, và 3 nguồn theo bệnh viện (BYT đã phê duyệt, cổng giám định BHYT, HIS kèm giá).
-export const SOURCE_TARGETS = ["PL1", "PL2", "MAPPING", "BYT_APPROVED", "BHYT_PORTAL", "HIS"] as const;
+export const SOURCE_TARGETS = ["PL1", "PL2", "MAPPING", "SHARED_CODES", "BYT_APPROVED", "BHYT_PORTAL", "HIS"] as const;
 export type SourceTarget = (typeof SOURCE_TARGETS)[number];
 export const SOURCE_TARGET_LABEL: Record<SourceTarget, string> = {
   PL1: "Phụ lục 1 TT23 (danh mục cũ)",
   PL2: "Phụ lục 2 TT23 (danh mục mới)",
   MAPPING: "Ánh xạ mã Phụ lục 1 → Phụ lục 2",
+  SHARED_CODES: "Danh mục mã dịch vụ kỹ thuật dùng chung (QĐ 2010/QĐ-BYT)",
   BYT_APPROVED: "Kỹ thuật BYT đã phê duyệt cho bệnh viện",
   BHYT_PORTAL: "Kỹ thuật đã áp cổng giám định BHYT",
   HIS: "Kỹ thuật đã tạo trên HIS (kèm giá)",
 };
-export const REFERENCE_TARGETS: SourceTarget[] = ["PL1", "PL2", "MAPPING"];
+export const REFERENCE_TARGETS: SourceTarget[] = ["PL1", "PL2", "MAPPING", "SHARED_CODES"];
 export const MAX_SOURCE_ROWS = 20000;
 
 export const normHeader = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -29,6 +30,18 @@ const ALIASES: Record<string, string[]> = {
   decision_ref: ["so quyet dinh", "quyet dinh", "so qd", "so van ban", "so cong van"],
   decision_date: ["ngay quyet dinh", "ngay qd", "ngay phe duyet", "ngay day cong", "ngay ap dung", "ngay hieu luc"],
   department_name: ["khoa", "khoa phong", "ten khoa"],
+};
+
+// Danh mục mã dùng chung (QĐ 2010/QĐ-BYT): mã dịch vụ (MA_DICH_VU) nối với mã kỹ thuật Phụ lục 1 TT23 và mã tương đương trên cổng BHYT.
+const SHARED_ALIASES: Record<string, string[]> = {
+  ma_dich_vu: ["ma dvkt dung chung ma dich vu", "ma dich vu", "ma dung chung"],
+  equiv_code: ["ma tuong duong"],
+  pl1_code: ["ma ky thuat theo tt23 2024", "ma ky thuat"],
+  chapter: ["ten chuong theo tt 23 2024 tt byt"],
+  name_tt23: ["ten dich vu ky thuat theo thong tu 23 2024 tt byt", "ten ky thuat theo tt23 2024 tt byt"],
+  name_price: ["ten dich vu phe duyet gia"],
+  name_tt43: ["ten theo danh muc ky thuat tai thong tu 43 50 21"],
+  pttt_class: ["phan loai pttt"],
 };
 
 export function parseNumber(v: unknown): number | null {
@@ -52,12 +65,12 @@ export function parseDate(v: unknown): string | null {
   return null;
 }
 
-function findColumns(header: unknown[], fields: string[]) {
+function findColumns(header: unknown[], fields: string[], aliases: Record<string, string[]> = ALIASES) {
   const h = header.map((c) => normHeader(text(c)));
   const col: Record<string, number> = {};
   for (const f of fields) {
     // Theo thứ tự ưu tiên của danh sách tên cột (vd tên theo TT23 PL1 được ưu tiên hơn tên theo TT43/2013).
-    for (const alias of ALIASES[f]) {
+    for (const alias of aliases[f]) {
       const idx = h.indexOf(alias);
       if (idx >= 0 && !Object.values(col).includes(idx)) { col[f] = idx; break; }
     }
@@ -69,17 +82,52 @@ export type ParsedSource = { records: Record<string, unknown>[]; skipped: number
 
 // Đọc dòng thô (hàng 1 là tiêu đề) thành bản ghi chuẩn cho từng loại nguồn. Tiêu đề không phân biệt dấu/hoa thường.
 // Tìm hàng tiêu đề trong 20 hàng đầu (nhiều file có dòng tiêu đề/ghi chú phía trên bảng): hàng nhận diện được nhiều cột nhất.
-export function findHeaderRow(rows: unknown[][], fields: string[]): number {
+export function findHeaderRow(rows: unknown[][], fields: string[], aliases: Record<string, string[]> = ALIASES): number {
   let best = 0, bestScore = -1;
   for (let i = 0; i < Math.min(rows.length, 20); i++) {
-    const score = Object.keys(findColumns(rows[i] ?? [], fields)).length;
+    const score = Object.keys(findColumns(rows[i] ?? [], fields, aliases)).length;
     if (score > bestScore) { best = i; bestScore = score; }
   }
   return best;
 }
 
+// Một ô mã trên cổng BHYT có thể chứa nhiều mã tương đương cách nhau bằng dấu chấm phẩy ("01.0101.0125; 01.0101.0125_TT");
+// hậu tố biến thể "_TT", "_GT" chỉ là biến thể giá của cùng một mã. Tách thành từng mã, bỏ hậu tố, bỏ trùng.
+export function splitCodes(value: unknown): string[] {
+  const out: string[] = [];
+  for (const part of text(value).split(";")) {
+    const raw = part.trim();
+    // Chỉ bỏ hậu tố của mã dạng TT23 (CC.NNNN[.XXXX]_XX), không đụng tới mã nội bộ HIS có dấu gạch dưới.
+    const code = /^\d{1,2}\.\d+(\.\d+)?_[A-Za-z]+$/.test(raw) ? raw.replace(/_[A-Za-z]+$/, "") : raw;
+    if (code && !out.some((c) => c.toLowerCase() === code.toLowerCase())) out.push(code);
+  }
+  return out;
+}
+
+function parseSharedRows(allRows: unknown[][]): ParsedSource {
+  const fields = Object.keys(SHARED_ALIASES);
+  const rows = allRows.slice(findHeaderRow(allRows, fields, SHARED_ALIASES));
+  const col = findColumns(rows[0] ?? [], fields, SHARED_ALIASES);
+  const columns = Object.keys(col);
+  const missing = ["ma_dich_vu", "pl1_code"].filter((f) => col[f] === undefined);
+  if (missing.length) return { records: [], skipped: Math.max(0, rows.length - 1), columns, error: `Thiếu cột bắt buộc: ${missing.join(", ")}. Kiểm tra hàng tiêu đề của file.` };
+  const records: Record<string, unknown>[] = [];
+  const seen = new Set<string>();
+  let skipped = 0;
+  for (const row of rows.slice(1)) {
+    const rec: Record<string, unknown> = {};
+    for (const f of columns) rec[f] = text(row[col[f]]) || null;
+    const key = String(rec.ma_dich_vu ?? "").toLowerCase();
+    if (!rec.ma_dich_vu || !rec.pl1_code || seen.has(key)) { skipped++; continue; }
+    seen.add(key);
+    records.push(rec);
+  }
+  return { records, skipped, columns };
+}
+
 export function parseSourceRows(target: SourceTarget, allRows: unknown[][]): ParsedSource {
   if (!allRows.length) return { records: [], skipped: 0, columns: [], error: "File không có dữ liệu." };
+  if (target === "SHARED_CODES") return parseSharedRows(allRows);
   const headerFields = target === "MAPPING" ? ["pl1_code", "pl2_code"] : ["code", "name", "ref_code", "price_bhyt", "price_fee", "chapter"];
   const rows = allRows.slice(findHeaderRow(allRows, headerFields));
   const wanted = target === "MAPPING" ? ["pl1_code", "pl2_code"]
@@ -95,6 +143,7 @@ export function parseSourceRows(target: SourceTarget, allRows: unknown[][]): Par
   const missing = required.filter((f) => col[f] === undefined);
   if (missing.length) return { records: [], skipped: rows.length - 1, columns, error: `Thiếu cột bắt buộc: ${missing.join(", ")}. Kiểm tra hàng tiêu đề của file.` };
   const records: Record<string, unknown>[] = [];
+  const seenCodes = new Set<string>();
   let skipped = 0;
   for (const row of rows.slice(1)) {
     const rec: Record<string, unknown> = {};
@@ -103,7 +152,16 @@ export function parseSourceRows(target: SourceTarget, allRows: unknown[][]): Par
       rec[f] = f === "price_bhyt" || f === "price_fee" ? parseNumber(v) : f === "decision_date" ? parseDate(v) : text(v) || null;
     }
     if (required.some((f) => !rec[f])) { skipped++; continue; }
-    records.push(rec);
+    if (target === "PL1" || target === "PL2" || target === "MAPPING") { records.push(rec); continue; }
+    // Nguồn BYT/cổng BHYT/HIS: tách ô nhiều mã thành từng bản ghi (cùng tên, giá, ngày).
+    const atoms = splitCodes(rec.code);
+    const refSameAsCode = rec.ref_code === rec.code;
+    for (const atom of atoms) {
+      if (seenCodes.has(atom.toLowerCase())) continue;
+      seenCodes.add(atom.toLowerCase());
+      records.push({ ...rec, code: atom, ...(refSameAsCode && rec.ref_code ? { ref_code: atom } : {}) });
+    }
+    if (!atoms.length) skipped++;
   }
   return { records, skipped, columns };
 }

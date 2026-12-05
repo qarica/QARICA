@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { csvToRows } from "./xlsx-rows";
-import { findHeaderRow, parseDate, parseNumber, parseSourceRows } from "./technique-sources";
+import { findHeaderRow, parseDate, parseNumber, parseSourceRows, splitCodes } from "./technique-sources";
 
 const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
 
@@ -87,5 +87,47 @@ describe("technique-sources: ranh giới quyền", () => {
     for (const t of ["technique_reference_items", "technique_reference_mappings", "technique_source_records"]) expect(sql).toContain(`alter table public.${t} enable row level security`);
     expect(sql).toMatch(/grant execute on function public\.qlcl_technique_compare_v1\(uuid\) to service_role/);
     expect(sql).not.toMatch(/grant execute[^;]*to (anon|authenticated)/);
+  });
+});
+
+describe("technique-sources: ô nhiều mã trên cổng BHYT và bảng mã dùng chung", () => {
+  it("splitCodes tách theo dấu chấm phẩy, bỏ hậu tố _TT/_GT của mã TT23, bỏ trùng", () => {
+    expect(splitCodes("01.0101.0125; 01.0101.0125_TT")).toEqual(["01.0101.0125"]);
+    expect(splitCodes("03.1677.0788; 03.1677.0789;03.1677.0790")).toEqual(["03.1677.0788", "03.1677.0789", "03.1677.0790"]);
+    expect(splitCodes("")).toEqual([]);
+  });
+  it("splitCodes không đụng tới mã nội bộ HIS có dấu gạch dưới", () => {
+    expect(splitCodes("KH_ABC")).toEqual(["KH_ABC"]);
+  });
+  it("cổng BHYT: một dòng nhiều mã thành nhiều bản ghi cùng tên và giá, mã không trùng", () => {
+    const r = parseSourceRows("BHYT_PORTAL", [["Mã tương đương", "Tên kỹ thuật (TT23 PL1)", "Đơn giá còn hiệu lực"], ["02.0243.0077; 02.0243.0078", "Chọc dò", "85.000"], ["02.0243.0077", "Chọc dò lặp", "1"]]);
+    expect(r.error).toBeUndefined();
+    expect(r.records.map((x) => x.code)).toEqual(["02.0243.0077", "02.0243.0078"]);
+    expect(r.records.every((x) => x.ref_code === x.code)).toBe(true);
+    expect(r.records[1]).toMatchObject({ name: "Chọc dò", price_fee: 85000 });
+  });
+  it("mã dùng chung QĐ 2010: nhận cột MA_DICH_VU, mã TT23, mã tương đương; bỏ dòng thiếu mã hoặc trùng", () => {
+    const r = parseSourceRows("SHARED_CODES", [
+      ["PHỤ LỤC 1. DANH MỤC", null, null],
+      ["STT", "Mã tương đương", "Mã DVKT \r\ndùng chung\r\n(MA_DICH_VU)", "Tên chương theo TT 23/2024/TT-BYT", "Mã kỹ thuật theo TT23/2024", "Tên dịch vụ kỹ thuật theo Thông tư 23/2024/TT-BYT"],
+      [1, "01.0303.0001", "01.0303.0001", "01. HỒI SỨC", "1.20", "Siêu âm cấp cứu"],
+      [2, "01.0303.0001", "01.0303.0001", "01. HỒI SỨC", "1.20", "Trùng"],
+      [3, "x", "", "01", "1.1", "Thiếu mã dịch vụ"],
+    ]);
+    expect(r.error).toBeUndefined();
+    expect(r.records).toHaveLength(1);
+    expect(r.records[0]).toMatchObject({ ma_dich_vu: "01.0303.0001", pl1_code: "1.20", equiv_code: "01.0303.0001", name_tt23: "Siêu âm cấp cứu" });
+    expect(r.skipped).toBe(2);
+    expect(parseSourceRows("SHARED_CODES", [["Mã kỹ thuật"], ["1.1"]]).error).toMatch(/ma_dich_vu/);
+  });
+  it("mã dùng chung và ngoại lệ: quyền, RLS, hàm chỉ cấp service_role", () => {
+    expect(read("src/app/api/technique-catalog/sources/import/route.ts")).toContain("qlcl_technique_upsert_shared_v1");
+    const exc = read("src/app/api/technique-catalog/compare/exceptions/route.ts");
+    expect(exc).toContain('techniqueApiContext("technique_catalog.view")');
+    expect(exc).toContain("ctx.organizationId");
+    const sql = read("supabase/migrations/20261206000006_technique_shared_codes_v1.sql");
+    expect(sql).toContain("alter table public.technique_shared_codes enable row level security");
+    expect(sql).toContain("grant execute on function public.qlcl_technique_exceptions_v1(uuid, text) to service_role");
+    expect(sql).not.toMatch(/grant execute on function public\.qlcl_technique_\w+\([^)]*\) to (anon|authenticated)/);
   });
 });
