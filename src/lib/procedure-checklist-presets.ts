@@ -15,14 +15,14 @@ export type ProcedureChecklistPreset = {
 
 // Thang đánh giá của biểu mẫu nguồn: Có / Không / Sai. Bảng kiểm nằm trong Quản lý HSBA (audit QTKT nội trú) nên
 // kết quả từng tiêu chí dùng engine chung Đạt / Không đạt / Một phần: Có = Đạt; Không = Không đạt (không thực hiện);
-// Sai = Một phần (thực hiện nhưng sai quy trình, tự tạo phát hiện).
+// Sai = Một phần (thực hiện nhưng sai quy trình). QTKT chỉ ghi nhận vào báo cáo, không tạo lỗi gửi khoa.
 export const PROCEDURE_RESULT_MAPPING = [
   { source: "Có", result: "PASS" },
   { source: "Không", result: "FAIL" },
   { source: "Sai", result: "PARTIAL" },
 ] as const;
 
-const SCALE_NOTE = "Quy ước chấm trên QARICA: Có = Đạt (thực hiện đúng quy trình kỹ thuật); Không = Không đạt (không thực hiện); Sai = Một phần (thực hiện nhưng sai quy trình kỹ thuật, tự tạo phát hiện).";
+const SCALE_NOTE = "Quy ước chấm trên QARICA: Có = Đạt (thực hiện đúng quy trình kỹ thuật); Không = Không đạt (không thực hiện); Sai = Một phần (thực hiện nhưng sai quy trình kỹ thuật). Kết quả chỉ ghi nhận vào báo cáo.";
 const SOURCE_NOTE = "Biểu mẫu nguồn Khoa Lọc thận, ngày áp dụng 28/03/2020.";
 
 const IDENTIFY_BASIC = ["Nhận diện người bệnh", "Kiểm tra chỉ định (HSBA)"];

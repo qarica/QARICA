@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { callerOrganizationId, requireApiPermission } from "@/lib/api-auth";
+import { resolveLinkedDocument } from "@/lib/hsba-document-link-server";
+import { normalizeInternalAuditType } from "@/lib/internal-audit-types";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -13,7 +15,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (callerError) return NextResponse.json({ error: callerError.message }, { status: 400 });
   if (!organizationId) return NextResponse.json({ error: "Tài khoản chưa gắn tổ chức." }, { status: 400 });
 
-  const { data: template } = await admin.from("hsba_checklist_templates").select("id,organization_id,name,description,is_active").eq("id", id).maybeSingle();
+  const { data: template } = await admin.from("hsba_checklist_templates").select("id,organization_id,name,description,is_active,audit_type,document_publication_id").eq("id", id).maybeSingle();
   if (!template || template.organization_id !== organizationId) return NextResponse.json({ error: "Không tìm thấy mẫu bảng kiểm." }, { status: 404 });
 
   const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
@@ -29,6 +31,17 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     patch.is_active = body.is_active === true;
   }
 
+  if (Object.prototype.hasOwnProperty.call(body, "document_publication_id")) {
+    const documentId = body.document_publication_id ? String(body.document_publication_id).trim() : "";
+    if (!documentId) {
+      patch.document_publication_id = null;
+    } else {
+      const linked = await resolveLinkedDocument(admin, organizationId, normalizeInternalAuditType(template.audit_type), documentId);
+      if ("error" in linked) return NextResponse.json({ error: linked.error }, { status: linked.status });
+      patch.document_publication_id = linked.document.id;
+    }
+  }
+
   const { error } = await admin.from("hsba_checklist_templates").update(patch).eq("id", id);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
@@ -39,7 +52,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     table_name: "hsba_checklist_templates",
     row_id: id,
     action_type: "HSBA_CHECKLIST_TEMPLATE_UPDATE",
-    old_value: { name: template.name, description: template.description, is_active: template.is_active },
+    old_value: { name: template.name, description: template.description, is_active: template.is_active, document_publication_id: template.document_publication_id },
     new_value: patch,
     request_meta: { source: "qlcl-ui" },
   });

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { callerOrganizationId, requireApiPermission } from "@/lib/api-auth";
 import { normalizeInternalAuditType } from "@/lib/internal-audit-types";
 import type { ChecklistTemplateSummary, ChecklistVersionSummary } from "@/lib/hsba-checklist-template-types";
+import { resolveLinkedDocument } from "@/lib/hsba-document-link-server";
 import { rpcErrorMessage } from "@/lib/rpc-compat";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -18,13 +19,18 @@ export async function GET(request: Request) {
 
   const { data: templates, error: templatesError } = await auth.supabase
     .from("hsba_checklist_templates")
-    .select("id,name,description,is_active")
+    .select("id,name,description,is_active,document_publication_id")
     .eq("organization_id", organizationId)
     .eq("audit_type", auditType)
     .order("name");
   if (templatesError) return NextResponse.json({ error: templatesError.message }, { status: 400 });
 
   const templateIds = (templates ?? []).map((t) => t.id);
+  const documentIds = Array.from(new Set((templates ?? []).map((t) => t.document_publication_id).filter((id): id is string => !!id)));
+  const { data: documents } = documentIds.length
+    ? await auth.supabase.from("document_publications").select("id,title,document_code,version_label").in("id", documentIds)
+    : { data: [] as Array<{ id: string; title: string; document_code: string | null; version_label: string | null }> };
+  const documentById = new Map((documents ?? []).map((d) => [d.id, d]));
   const [versionsRes, itemsRes] = await Promise.all([
     templateIds.length
       ? auth.supabase.from("hsba_checklist_versions").select("id,checklist_template_id,version_no,status,published_at").in("checklist_template_id", templateIds)
@@ -63,6 +69,7 @@ export async function GET(request: Request) {
       name: t.name,
       description: t.description,
       is_active: t.is_active,
+      document: t.document_publication_id ? documentById.get(t.document_publication_id) ?? null : null,
       published_version: published ? toSummary(published) : null,
       draft_version: draft ? toSummary(draft) : null,
     };
@@ -82,6 +89,16 @@ export async function POST(request: Request) {
   if (!name) return NextResponse.json({ error: "Tên mẫu bảng kiểm là bắt buộc." }, { status: 400 });
 
   const admin = createAdminClient();
+  // Văn bản liên quan (tùy chọn) được kiểm tra TRƯỚC khi tạo mẫu để không để lại mẫu nửa vời.
+  const documentId = body.document_publication_id ? String(body.document_publication_id).trim() : "";
+  let linkedDocument: { id: string; title: string; document_code: string | null; version_label: string | null } | null = null;
+  if (documentId) {
+    const { organizationId } = await callerOrganizationId(admin, auth.user.id);
+    if (!organizationId) return NextResponse.json({ error: "Tài khoản chưa gắn tổ chức." }, { status: 400 });
+    const linked = await resolveLinkedDocument(admin, organizationId, auditType, documentId);
+    if ("error" in linked) return NextResponse.json({ error: linked.error }, { status: linked.status });
+    linkedDocument = linked.document;
+  }
   const { data: tx, error } = await admin.rpc(CREATE_RPC, {
     p_actor_user_id: auth.user.id,
     p_audit_type: auditType,
@@ -100,6 +117,11 @@ export async function POST(request: Request) {
   const versionId = typeof result.version_id === "string" ? result.version_id : null;
   if (!id || !versionId) return NextResponse.json({ error: "Kết quả tạo mẫu bảng kiểm không hợp lệ." }, { status: 409 });
 
+  if (linkedDocument) {
+    const { error: linkError } = await admin.from("hsba_checklist_templates").update({ document_publication_id: linkedDocument.id }).eq("id", id);
+    if (linkError) return NextResponse.json({ error: `Đã tạo mẫu nhưng chưa gắn được văn bản: ${linkError.message}` }, { status: 500 });
+  }
+
   return NextResponse.json({
     ok: true,
     template: {
@@ -107,6 +129,7 @@ export async function POST(request: Request) {
       name,
       description,
       is_active: true,
+      document: linkedDocument,
       published_version: null,
       draft_version: { id: versionId, version_no: 1, status: "DRAFT", published_at: null, item_count: 0 },
     } satisfies ChecklistTemplateSummary,

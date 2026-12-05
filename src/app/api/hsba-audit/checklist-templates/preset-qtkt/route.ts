@@ -69,8 +69,8 @@ export async function POST(request: Request) {
     group_id: groups[sIndex].id,
     content,
     category: preset.sourceCode,
-    // "Sai" ánh xạ sang kết quả Một phần: tự tạo phát hiện để khoa xử lý.
-    create_finding_on_partial: true,
+    // QTKT chỉ ghi nhận vào báo cáo (không có vòng đời lỗi gửi khoa), nên không bật tạo phát hiện.
+    create_finding_on_partial: false,
     sort_order: order++,
   })));
   const { error: itemError } = await admin.from("hsba_checklist_items").insert(itemRows);

@@ -18,11 +18,14 @@ export type ChecklistVersionSummary = {
   item_count: number;
 };
 
+export type ChecklistLinkedDocument = { id: string; title: string; document_code: string | null; version_label: string | null };
+
 export type ChecklistTemplateSummary = {
   id: string;
   name: string;
   description: string | null;
   is_active: boolean;
+  document: ChecklistLinkedDocument | null;
   published_version: ChecklistVersionSummary | null;
   draft_version: ChecklistVersionSummary | null;
 };

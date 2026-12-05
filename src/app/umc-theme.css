@@ -695,3 +695,52 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .procedure-preset-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .workspace-app .procedure-preset-meta span{padding:2px 9px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:12px;font-weight:600}
 @media(max-width:680px){.workspace-app .procedure-preset-card{flex-direction:column;align-items:stretch}}
+
+/* Quản lý HSBA: phiếu chấm - nút kết quả ngay cạnh tiêu chí, chấm cả nhóm / cả phiếu */
+.workspace-app .hsba-score{display:grid;gap:12px}
+.workspace-app .hsba-score-toolbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.workspace-app .hsba-score-progress{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px}
+.workspace-app .hsba-score-fail-count{color:#b42318;font-weight:600}
+.workspace-app .hsba-score-bar{display:block;width:140px;height:6px;border-radius:999px;background:#e5e9f2;overflow:hidden;margin-left:6px}
+.workspace-app .hsba-score-bar>span{display:block;height:100%;background:#1d4ed8;transition:width .2s}
+.workspace-app .hsba-score-actions{display:flex;gap:8px;flex-wrap:wrap}
+.workspace-app .hsba-score-group{display:grid;gap:8px}
+.workspace-app .hsba-score-group-head{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:#eef2ff;color:#172554}
+.workspace-app .hsba-score-group-head strong{flex:1;min-width:0}
+.workspace-app .hsba-score-group-count{font-size:13px;color:#475569}
+.workspace-app .hsba-score-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.workspace-app .hsba-score-item.is-pass{border-color:#a7d8b8;background:#f4fbf6}
+.workspace-app .hsba-score-item.is-fail{border-color:#f1b0aa;background:#fff6f5}
+.workspace-app .hsba-score-item.is-partial{border-color:#efd08a;background:#fffaf0}
+.workspace-app .hsba-score-title{display:flex;gap:10px;line-height:1.45;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.workspace-app .hsba-score-no{flex:0 0 auto;min-width:22px;color:#64748b;font-weight:500}
+.workspace-app .hsba-score-buttons{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.workspace-app .hsba-score-btn{min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#334155;font-weight:600;cursor:pointer}
+.workspace-app .hsba-score-btn.active.is-pass{background:#16794a;border-color:#16794a;color:#fff}
+.workspace-app .hsba-score-btn.active.is-fail{background:#b42318;border-color:#b42318;color:#fff}
+.workspace-app .hsba-score-btn.active.is-partial{background:#b7791f;border-color:#b7791f;color:#fff}
+.workspace-app .hsba-score-btn.active.is-na{background:#64748b;border-color:#64748b;color:#fff}
+.workspace-app .hsba-score-note{grid-column:1/-1}
+@media(max-width:720px){
+  .workspace-app .hsba-score-item{grid-template-columns:minmax(0,1fr)}
+  .workspace-app .hsba-score-buttons{justify-content:stretch}
+  .workspace-app .hsba-score-btn{flex:1 1 30%;min-height:42px}
+}
+
+/* Quản lý HSBA: gắn bảng kiểm với văn bản trong Thư viện */
+.workspace-app .hsba-doc-picker{display:grid;gap:8px}
+.workspace-app .hsba-doc-picker-label{display:grid;gap:4px;font-size:13px;font-weight:600;color:#334155}
+.workspace-app .hsba-doc-picker-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:280px;overflow:auto}
+.workspace-app .hsba-doc-picker-item{display:grid;gap:2px;width:100%;text-align:left;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+.workspace-app .hsba-doc-picker-item:hover{border-color:#93a8e8;background:#f5f8ff}
+.workspace-app .hsba-doc-linked{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#f8fafc;font-size:14px}
+
+/* Quản lý HSBA: kiểm một hồ sơ, tối đa 3 phép kiểm */
+.workspace-app .hsba-check-grid{display:grid;gap:12px;margin-top:12px}
+.workspace-app .hsba-check-card{border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px 14px}
+.workspace-app .hsba-check-card.is-on{border-color:#93a8e8;background:#fbfcff}
+.workspace-app .hsba-check-head{display:flex;align-items:flex-start;gap:10px}
+.workspace-app .hsba-check-head small{font-weight:400}
+.workspace-app .hsba-check-body{display:grid;gap:10px;margin-top:10px}
+.workspace-app .hsba-check-template{display:flex;gap:8px;flex-wrap:wrap}
+.workspace-app .hsba-check-template select{flex:1 1 280px;min-width:0}

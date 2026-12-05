@@ -34,7 +34,7 @@ describe("Bảng kiểm quy trình kỹ thuật dựng sẵn (Khoa Lọc thận)
     expect(api).toContain('requireApiPermission("hsba_audit.manage")');
     expect(api).toContain('"QTKT_NOI_TRU"');
     expect(api).toContain("qlcl_create_hsba_checklist_template_v1");
-    expect(api).toContain("create_finding_on_partial: true");
+    expect(api).toContain("create_finding_on_partial: false");
     expect(api).not.toContain("PUBLISHED");
     expect(existsSync("src/app/api/monitoring/templates/preset-procedure/route.ts")).toBe(false);
     expect(readFileSync("src/app/(app)/monitoring/page.tsx", "utf8")).not.toContain("ProcedurePresetCreateClient");
