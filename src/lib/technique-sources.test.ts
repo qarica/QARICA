@@ -1,3 +1,4 @@
+import { pageList } from "../components/numbered-pager";
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
@@ -156,5 +157,23 @@ describe("technique-sources: ô nhiều mã trên cổng BHYT và bảng mã dù
     expect(sql).toContain("grant execute on function public.qlcl_technique_class_dashboard_v1(uuid) to service_role");
     expect(sql).not.toMatch(/grant execute on function public\.qlcl_technique_class_dashboard_v1\([^)]*\) to (anon|authenticated)/);
     expect(read("src/components/technique-dashboard-client.tsx")).toContain("/api/technique-catalog/dashboard/classes");
+  });
+  it("tra cứu mã tương đương/giá, sửa tay ghi vào nguồn HIS, nhóm lọc đầy đủ, phân trang có số trang", () => {
+    const sql = read("supabase/migrations/20261206000009_technique_lookup_perf_v1.sql");
+    expect(sql).toContain("grant execute on function public.qlcl_technique_lookup_v1(uuid, text[]) to service_role");
+    expect(sql).toContain("technique_reference_items_key_idx");
+    expect(read("src/app/api/technique-catalog/route.ts")).toContain("qlcl_technique_lookup_v1");
+    const patch = read("src/app/api/technique-catalog/[id]/route.ts");
+    expect(patch).toContain('techniqueApiContext("technique_catalog.manage")');
+    expect(patch).toContain('eq("source", "HIS")');
+    expect(read("src/app/(app)/technique-catalog/page.tsx")).toContain("qlcl_technique_groups_v1");
+    expect(read("src/components/technique-catalog-client.tsx")).toContain("Mã tương đương");
+    expect(read("src/components/technique-sources-client.tsx")).toContain("NumberedPager");
+  });
+  it("pageList: 1 2 3 … n, luôn có trang đầu, cuối và lân cận", () => {
+    expect(pageList(1, 3)).toEqual([1, 2, 3]);
+    expect(pageList(1, 10)).toEqual([1, 2, 3, "gap", 10]);
+    expect(pageList(5, 10)).toEqual([1, "gap", 3, 4, 5, 6, 7, "gap", 10]);
+    expect(pageList(10, 10)).toEqual([1, "gap", 8, 9, 10]);
   });
 });

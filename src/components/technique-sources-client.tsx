@@ -1,4 +1,5 @@
 "use client";
+import { NumberedPager } from "@/components/numbered-pager";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SOURCE_TARGETS, SOURCE_TARGET_LABEL, REFERENCE_TARGETS, type SourceTarget } from "@/lib/technique-sources";
 
@@ -60,11 +61,7 @@ function ExceptionList({ stats }: { stats: Stats | null }) {
         {!loading && !rows.length ? <div className="empty-state">Không có kỹ thuật nào trong danh sách này.</div> : null}
         {loading ? <div className="empty-state compact">Đang tải...</div> : null}
       </div>
-      <div className="tc-pager">
-        <span>{total} kết quả · trang {page}/{Math.max(1, Math.ceil(total / 50))}</span>
-        <button type="button" className="button small secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>Trước</button>
-        <button type="button" className="button small secondary" disabled={page >= Math.ceil(total / 50)} onClick={() => setPage(page + 1)}>Sau</button>
-      </div>
+      <NumberedPager page={page} total={total} pageSize={50} onPage={setPage} />
     </section>
   );
 }
@@ -167,11 +164,7 @@ export function TechniqueCompareClient() {
           {!loading && !rows.length ? <div className="empty-state">Không có kỹ thuật nào khớp bộ lọc.</div> : null}
           {loading ? <div className="empty-state compact">Đang tải...</div> : null}
         </div>
-        <div className="tc-pager">
-          <span>{total} kết quả · trang {page}/{Math.max(1, Math.ceil(total / 50))}</span>
-          <button type="button" className="button small secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>Trước</button>
-          <button type="button" className="button small secondary" disabled={page >= Math.ceil(total / 50)} onClick={() => setPage(page + 1)}>Sau</button>
-        </div>
+        <NumberedPager page={page} total={total} pageSize={50} onPage={setPage} />
       </section>
       <ExceptionList stats={stats} />
     </>

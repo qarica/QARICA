@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { NumberedPager as Pager } from "@/components/numbered-pager";
 import { csvToRows } from "@/lib/xlsx-rows";
 import {
   APPROVAL_STATUS_LABEL, TECHNIQUE_CLASSES, TECHNIQUE_CLASS_NONE, TT23_STATUS_LABEL, TT23_STATUSES,
@@ -7,6 +8,7 @@ import {
 } from "@/lib/technique-catalog";
 
 type Dept = { id: string; name: string };
+const money = (v: number | null | undefined) => (v === null || v === undefined ? "—" : new Intl.NumberFormat("vi-VN").format(v));
 const APPROVAL_TONE: Record<string, string> = { PROPOSED: "warning", APPROVED: "success", SUSPENDED: "muted", REVOKED: "danger" };
 
 async function call(url: string, method: string, body?: unknown) {
@@ -14,17 +16,6 @@ async function call(url: string, method: string, body?: unknown) {
   const json = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(json.error || "Thao tác không thành công.");
   return json;
-}
-
-function Pager({ page, total, pageSize, onPage }: { page: number; total: number; pageSize: number; onPage: (p: number) => void }) {
-  const pages = Math.max(1, Math.ceil(total / pageSize));
-  return (
-    <div className="tc-pager">
-      <span>{total} kết quả · trang {page}/{pages}</span>
-      <button type="button" className="button small secondary" disabled={page <= 1} onClick={() => onPage(page - 1)}>Trước</button>
-      <button type="button" className="button small secondary" disabled={page >= pages} onClick={() => onPage(page + 1)}>Sau</button>
-    </div>
-  );
 }
 
 function useDebounced<T>(value: T, ms = 300) {
@@ -73,7 +64,15 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
     if (!edit) return;
     setBusy(true); setMsg(null);
     try {
-      if (edit.id) await call(`/api/technique-catalog/${edit.id}`, "PATCH", edit);
+      if (edit.id) {
+        // Chỉ gửi mã tương đương/giá khi người dùng đã đổi, để không tạo bản ghi HIS từ giá trị chỉ để xem.
+        const orig = items.find((i) => i.id === edit.id);
+        const body: Record<string, unknown> = { ...edit };
+        if ((edit.equiv_code || "") === (orig?.equiv_code || "")) delete body.equiv_code;
+        const origHis = orig?.price_source === "HIS";
+        for (const f of ["price_bhyt", "price_fee"] as const) if (String(edit[f] ?? "") === String(origHis ? orig?.[f] ?? "" : "")) delete body[f];
+        await call(`/api/technique-catalog/${edit.id}`, "PATCH", body);
+      }
       else await call("/api/technique-catalog", "POST", edit);
       setEdit(null); setMsg({ tone: "success", text: "Đã lưu kỹ thuật." }); await load();
     } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
@@ -126,7 +125,7 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
         </div>
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Mã</th><th>Tên kỹ thuật</th><th>Nhóm</th><th>Phân loại PTTT</th><th>TT23</th><th>Khoa được duyệt</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
+            <thead><tr><th>Mã</th><th>Tên kỹ thuật</th><th>Mã tương đương</th><th>Giá BHYT</th><th>Giá viện phí</th><th>Nhóm</th><th>Phân loại PTTT</th><th>Mã TT23 (PL2)</th><th>Khoa được duyệt</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
             <tbody>
               {items.map((it) => {
                 const ap = approvals.filter((a) => a.technique_id === it.id);
@@ -134,11 +133,14 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
                   <tr key={it.id} className={it.is_active ? "" : "tc-inactive"}>
                     <td><span className="code-pill">{it.code}</span></td>
                     <td>{it.name}{it.is_active ? null : <span className="subline">Ngừng sử dụng</span>}</td>
+                    <td>{it.equiv_code ? <span className="code-pill">{it.equiv_code}</span> : "—"}{(it.equiv_count ?? 0) > 1 ? <span className="subline">+{(it.equiv_count ?? 1) - 1} mã khác</span> : null}</td>
+                    <td className="tc-num">{money(it.price_bhyt)}</td>
+                    <td className="tc-num">{money(it.price_fee)}{it.price_source === "BHYT_PORTAL" ? <span className="subline" title="Giá lấy từ dữ liệu cổng giám định BHYT, HIS chưa có">giá cổng BHYT</span> : null}</td>
                     <td>{it.group_name || "—"}</td>
                     <td>{it.technique_class || "—"}</td>
                     <td><span className={`status-badge ${it.tt23_status === "CONVERTED" ? "success" : it.tt23_status === "NOT_APPLICABLE" ? "muted" : "warning"}`}>{TT23_STATUS_LABEL[it.tt23_status]}</span>{it.tt23_code ? <span className="subline">{it.tt23_code}</span> : null}</td>
                     <td><div className="chip-row">{ap.length ? ap.map((a) => <span key={a.id} className={`status-badge ${APPROVAL_TONE[a.status]}`} title={APPROVAL_STATUS_LABEL[a.status]}>{deptName.get(a.department_id) || "Khoa"}</span>) : "—"}</div></td>
-                    {canManage ? <td><div className="tc-actions"><button type="button" className="button small secondary" onClick={() => setEdit(it)}>Sửa</button><button type="button" className="button small secondary" disabled={!it.is_active} onClick={() => { setPropose(it); setProposeDepts([]); }}>Đề xuất khoa</button></div></td> : null}
+                    {canManage ? <td><div className="tc-actions"><button type="button" className="button small secondary" onClick={() => setEdit({ ...it, price_bhyt: it.price_source === "HIS" ? it.price_bhyt : null, price_fee: it.price_source === "HIS" ? it.price_fee : null })}>Sửa</button><button type="button" className="button small secondary" disabled={!it.is_active} onClick={() => { setPropose(it); setProposeDepts([]); }}>Đề xuất khoa</button></div></td> : null}
                   </tr>
                 );
               })}
@@ -165,6 +167,14 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
                   <>
                     <label><span>Trạng thái chuyển đổi TT23</span><select value={edit.tt23_status || "NOT_CONVERTED"} onChange={(e) => setEdit({ ...edit, tt23_status: e.target.value as Tt23Status })}>{TT23_STATUSES.map((s) => <option key={s} value={s}>{TT23_STATUS_LABEL[s]}</option>)}</select></label>
                     <label className="inline-check"><input type="checkbox" checked={edit.is_active !== false} onChange={(e) => setEdit({ ...edit, is_active: e.target.checked })} /> Đang sử dụng</label>
+                  </>
+                ) : null}
+                {edit.id ? (
+                  <>
+                    <label><span>Mã tương đương (cổng BHYT)</span><input value={edit.equiv_code || ""} placeholder="01.0002.1778" onChange={(e) => setEdit({ ...edit, equiv_code: e.target.value })} /></label>
+                    <label><span>Giá BHYT (đồng)</span><input inputMode="numeric" value={edit.price_bhyt ?? ""} onChange={(e) => setEdit({ ...edit, price_bhyt: e.target.value as unknown as number })} /></label>
+                    <label><span>Giá viện phí (đồng)</span><input inputMode="numeric" value={edit.price_fee ?? ""} onChange={(e) => setEdit({ ...edit, price_fee: e.target.value as unknown as number })} /></label>
+                    <p className="subline span-2">Mã tương đương và giá lưu vào nguồn HIS của bệnh viện, dùng cho tra cứu và đối chiếu.</p>
                   </>
                 ) : null}
                 <label className="span-2"><span>Ghi chú</span><textarea rows={2} value={edit.note || ""} onChange={(e) => setEdit({ ...edit, note: e.target.value })} /></label>

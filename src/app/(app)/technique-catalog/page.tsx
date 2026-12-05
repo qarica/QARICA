@@ -12,7 +12,8 @@ export default async function TechniqueCatalogPage() {
     count(supabase.from("technique_catalog_items").select("id", { count: "exact", head: true }).eq("organization_id", org).eq("is_active", true)),
     count(supabase.from("technique_catalog_items").select("id", { count: "exact", head: true }).eq("organization_id", org).eq("is_active", true).eq("tt23_status", "CONVERTED")),
     count(supabase.from("technique_department_approvals").select("id", { count: "exact", head: true }).eq("organization_id", org).eq("status", "PROPOSED")),
-    supabase.from("technique_catalog_items").select("group_name").eq("organization_id", org).not("group_name", "is", null).limit(5000),
+    // Danh sách nhóm lấy bằng hàm SQL: đọc bảng trực tiếp bị PostgREST cắt ở 1000 dòng nên chỉ thấy vài nhóm đầu.
+    supabase.rpc("qlcl_technique_groups_v1", { p_organization_id: org }),
   ]);
   const groupNames = Array.from(new Set(((groups.data ?? []) as any[]).map((g) => String(g.group_name)))).sort((a, b) => a.localeCompare(b, "vi"));
   return (

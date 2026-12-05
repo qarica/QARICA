@@ -27,6 +27,12 @@ export type TechniqueItem = {
   tt23_note: string | null;
   is_active: boolean;
   note: string | null;
+  // Tra cứu (không lưu trong bảng danh mục): mã tương đương, giá từ nguồn HIS (hoặc cổng BHYT nếu HIS chưa có).
+  equiv_code?: string | null;
+  equiv_count?: number;
+  price_bhyt?: number | null;
+  price_fee?: number | null;
+  price_source?: "HIS" | "BHYT_PORTAL" | null;
 };
 export type TechniqueApproval = {
   id: string;

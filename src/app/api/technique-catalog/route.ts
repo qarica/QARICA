@@ -26,7 +26,14 @@ export async function GET(request: Request) {
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   const ids = (data ?? []).map((i: any) => i.id);
   const approvalsRes = ids.length ? await ctx.admin.from("technique_department_approvals").select(TECHNIQUE_APPROVAL_SELECT).in("technique_id", ids) : { data: [] as any[] };
-  return NextResponse.json({ ok: true, items: data ?? [], approvals: approvalsRes.data ?? [], total: count ?? 0, page, pageSize: PAGE_SIZE });
+  // Mã tương đương + giá BHYT/viện phí cho đúng các dòng của trang hiện tại (một lần gọi cho cả lô).
+  const lookupRes = (data ?? []).length ? await ctx.admin.rpc("qlcl_technique_lookup_v1", { p_organization_id: ctx.organizationId, p_codes: (data ?? []).map((i: any) => i.code) }) : { data: [] as any[], error: null };
+  const lookup = new Map(((lookupRes.data ?? []) as any[]).map((l) => [String(l.code).toLowerCase(), l]));
+  const items = (data ?? []).map((i: any) => {
+    const l = lookup.get(String(i.code).toLowerCase());
+    return { ...i, equiv_code: l?.equiv_code ?? null, equiv_count: l?.equiv_count ?? 0, price_bhyt: l?.price_bhyt ?? null, price_fee: l?.price_fee ?? null, price_source: l?.price_source ?? null };
+  });
+  return NextResponse.json({ ok: true, items, approvals: approvalsRes.data ?? [], total: count ?? 0, page, pageSize: PAGE_SIZE });
 }
 
 export async function POST(request: Request) {
