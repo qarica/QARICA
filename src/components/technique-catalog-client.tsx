@@ -69,8 +69,8 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
         const orig = items.find((i) => i.id === edit.id);
         const body: Record<string, unknown> = { ...edit };
         if ((edit.equiv_code || "") === (orig?.equiv_code || "")) delete body.equiv_code;
-        const origHis = orig?.price_source === "HIS";
-        for (const f of ["price_bhyt", "price_fee"] as const) if (String(edit[f] ?? "") === String(origHis ? orig?.[f] ?? "" : "")) delete body[f];
+        if (String(edit.price_bhyt ?? "") === String(orig?.price_bhyt ?? "")) delete body.price_bhyt;
+        delete body.price_fee;
         await call(`/api/technique-catalog/${edit.id}`, "PATCH", body);
       }
       else await call("/api/technique-catalog", "POST", edit);
@@ -125,7 +125,7 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
         </div>
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Mã</th><th>Tên kỹ thuật</th><th>Mã nội bộ (HIS)</th><th>Mã tương đương</th><th>Giá BHYT</th><th>Giá viện phí</th><th>Nhóm</th><th>Phân loại PTTT</th><th>Mã TT23 (PL2)</th><th>Khoa được duyệt</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
+            <thead><tr><th>Mã</th><th>Tên kỹ thuật</th><th>Mã nội bộ (HIS)</th><th>Mã tương đương</th><th>Giá BHYT theo NQ</th><th>Giá BHYT trên HIS</th><th>Nhóm</th><th>Phân loại PTTT</th><th>Mã TT23 (PL2)</th><th>Khoa được duyệt</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
             <tbody>
               {items.map((it) => {
                 const ap = approvals.filter((a) => a.technique_id === it.id);
@@ -135,13 +135,13 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
                     <td>{it.name}{it.pl1_name && it.pl1_name.trim().toLowerCase() !== it.name.trim().toLowerCase() ? <span className="subline" title="Tên theo Phụ lục 1 TT23">TT23 PL1: {it.pl1_name}</span> : null}{it.is_active ? null : <span className="subline">Ngừng sử dụng</span>}</td>
                     <td>{it.his_code ? <span className="code-pill">{it.his_code}</span> : "—"}{it.his_name ? <span className="subline" title="Tên dịch vụ trên HIS">{it.his_name}</span> : null}</td>
                     <td>{it.equiv_code ? <span className="code-pill">{it.equiv_code}</span> : "—"}{(it.equiv_count ?? 0) > 1 ? <span className="subline">+{(it.equiv_count ?? 1) - 1} mã khác</span> : null}</td>
+                    <td className="tc-num">{(it.nq_price_count ?? 0) <= 0 || it.nq_price_min == null ? "—" : it.nq_price_min === it.nq_price_max ? money(it.nq_price_min) : `${money(it.nq_price_min)} – ${money(it.nq_price_max)}`}{(it.nq_price_count ?? 0) > 1 ? <span className="subline">{it.nq_price_count} mức theo mã tương đương</span> : null}</td>
                     <td className="tc-num">{money(it.price_bhyt)}</td>
-                    <td className="tc-num">{money(it.price_fee)}{it.price_source === "BHYT_PORTAL" ? <span className="subline" title="Giá lấy từ dữ liệu cổng giám định BHYT, HIS chưa có">giá cổng BHYT</span> : null}</td>
                     <td>{it.group_name || "—"}</td>
                     <td>{it.technique_class || "—"}</td>
                     <td><span className={`status-badge ${it.tt23_status === "CONVERTED" ? "success" : it.tt23_status === "NOT_APPLICABLE" ? "muted" : "warning"}`}>{TT23_STATUS_LABEL[it.tt23_status]}</span>{it.tt23_code ? <span className="subline">{it.tt23_code}</span> : it.pl2_code ? <span className="subline" title="Mã Phụ lục 2 theo ánh xạ mã cũ - mới">{it.pl2_code}{(it.pl2_count ?? 0) > 1 ? ` (+${(it.pl2_count ?? 1) - 1})` : ""} · ánh xạ</span> : null}{it.pl2_name ? <span className="subline" title="Tên theo Phụ lục 2 TT23">{it.pl2_name}</span> : null}</td>
                     <td><div className="chip-row">{ap.length ? ap.map((a) => <span key={a.id} className={`status-badge ${APPROVAL_TONE[a.status]}`} title={APPROVAL_STATUS_LABEL[a.status]}>{deptName.get(a.department_id) || "Khoa"}</span>) : "—"}</div></td>
-                    {canManage ? <td><div className="tc-actions"><button type="button" className="button small secondary" onClick={() => setEdit({ ...it, price_bhyt: it.price_source === "HIS" ? it.price_bhyt : null, price_fee: it.price_source === "HIS" ? it.price_fee : null })}>Sửa</button><button type="button" className="button small secondary" disabled={!it.is_active} onClick={() => { setPropose(it); setProposeDepts([]); }}>Đề xuất khoa</button></div></td> : null}
+                    {canManage ? <td><div className="tc-actions"><button type="button" className="button small secondary" onClick={() => setEdit({ ...it })}>Sửa</button><button type="button" className="button small secondary" disabled={!it.is_active} onClick={() => { setPropose(it); setProposeDepts([]); }}>Đề xuất khoa</button></div></td> : null}
                   </tr>
                 );
               })}
@@ -173,9 +173,8 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
                 {edit.id ? (
                   <>
                     <label><span>Mã tương đương (cổng BHYT)</span><input value={edit.equiv_code || ""} placeholder="01.0002.1778" onChange={(e) => setEdit({ ...edit, equiv_code: e.target.value })} /></label>
-                    <label><span>Giá BHYT (đồng)</span><input inputMode="numeric" value={edit.price_bhyt ?? ""} onChange={(e) => setEdit({ ...edit, price_bhyt: e.target.value as unknown as number })} /></label>
-                    <label><span>Giá viện phí (đồng)</span><input inputMode="numeric" value={edit.price_fee ?? ""} onChange={(e) => setEdit({ ...edit, price_fee: e.target.value as unknown as number })} /></label>
-                    <p className="subline span-2">Mã tương đương và giá lưu vào nguồn HIS của bệnh viện, dùng cho tra cứu và đối chiếu.</p>
+                    <label><span>Giá BHYT trên HIS (đồng)</span><input inputMode="numeric" value={edit.price_bhyt ?? ""} onChange={(e) => setEdit({ ...edit, price_bhyt: e.target.value as unknown as number })} /></label>
+                    <p className="subline span-2">Mã tương đương và giá BHYT trên HIS lưu vào nguồn HIS của bệnh viện, dùng cho tra cứu và đối chiếu. Giá theo NQ lấy từ Bảng giá nhập ở tab Nhập dữ liệu nguồn.</p>
                   </>
                 ) : null}
                 <label className="span-2"><span>Ghi chú</span><textarea rows={2} value={edit.note || ""} onChange={(e) => setEdit({ ...edit, note: e.target.value })} /></label>

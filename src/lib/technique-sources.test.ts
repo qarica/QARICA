@@ -186,4 +186,19 @@ describe("technique-sources: ô nhiều mã trên cổng BHYT và bảng mã dù
     expect(rows).toContain('techniqueApiContext("technique_catalog.view")');
     expect(read("src/app/api/technique-catalog/compare/route.ts")).toContain("qlcl_technique_scope_stats_v1");
   });
+  it("bảng giá NQ PL III.1: đọc mã tương đương + mức giá, bỏ mục B, nguồn NQ_PRICE được phép", () => {
+    const rows = [
+      ["PHỤ LỤC III.1"], [], ["STT", "Mã tương đương", "Tên chương", "Mã kỹ thuật (TT23/2024)", "Tên dịch vụ kỹ thuật (TT23/2024)", "Mức giá"],
+      ["1", "01.0002.1778", "01. HSCC", "1.2", "Ghi điện tim", 39900],
+      ["2", "01.0048.0290", "01. HSCC", "1.48", "Lọc máu", 5655200],
+      ["3", "01.0048.0291", "01. HSCC", "1.48", "Lọc máu", 1665900],
+      ["4", "01.0002.1778", "01. HSCC", "1.2", "Trùng mã", 39900],
+      ["B. DANH MỤC KHÔNG THUỘC QUỸ BHYT"], ["5", "05.0001.0001", "05", "5.1", "Không BHYT", 100],
+    ];
+    const r = parseSourceRows("NQ_PRICE", rows as unknown[][]);
+    expect(r.error).toBeUndefined();
+    expect(r.records.map((x) => x.code)).toEqual(["01.0002.1778", "01.0048.0290", "01.0048.0291"]);
+    expect(r.records[0]).toMatchObject({ ref_code: "1.2", price_bhyt: 39900 });
+    expect(read("supabase/migrations/20261206000011_technique_nq_price_v1.sql")).toContain("'NQ_PRICE'");
+  });
 });
