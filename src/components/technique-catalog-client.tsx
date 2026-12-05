@@ -382,7 +382,59 @@ export function TechniqueTt23Client({ progress, canManage }: { progress: { group
 
 /* ───────── Phân quyền bác sĩ ───────── */
 type Priv = { id: string; technique_id: string; status: "GRANTED" | "REVOKED"; decision_ref: string | null; granted_at: string; department_approval: string | null; technique: { code: string; name: string } };
-export function TechniquePrivilegesClient({ credentials, departments, canManage }: { credentials: { id: string; full_name: string; department_id: string | null; professional_title: string | null }[]; departments: Dept[]; canManage: boolean }) {
+// Cấu hình phạm vi hành nghề mặc định của khoa/phòng (dùng khi hồ sơ bác sĩ chưa tự đặt chức danh) và thống kê danh mục TT 32/2023 đã nhập.
+function PracticeScopePanel({ departments, canManage }: { departments: Dept[]; canManage: boolean }) {
+  const [info, setInfo] = useState<{ professions: { code: string; label: string }[]; stats: { profession: string; specialty: string; items: number; matched: number }[]; departments: { department_id: string; profession: string; specialty: string }[] } | null>(null);
+  const [dept, setDept] = useState("");
+  const [picked, setPicked] = useState<string[]>([]);
+  const [msg, setMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { call("/api/technique-catalog/practice-scope", "GET").then(setInfo).catch((e) => setMsg({ tone: "error", text: e.message })); }, []);
+  useEffect(() => { setPicked((info?.departments ?? []).filter((d) => d.department_id === dept).map((d) => `${d.profession}|${d.specialty}`)); }, [dept, info]);
+  const options = useMemo(() => {
+    const out: { key: string; label: string }[] = [];
+    for (const p of info?.professions ?? []) {
+      if (p.code !== "BS_CHUYEN_KHOA") out.push({ key: `${p.code}|`, label: p.label });
+      else for (const x of new Set((info?.stats ?? []).filter((s) => s.profession === p.code && s.specialty).map((s) => s.specialty))) out.push({ key: `${p.code}|${x}`, label: `${p.label}: ${x}` });
+    }
+    return out;
+  }, [info]);
+  const total = (info?.stats ?? []).reduce((a, b) => a + Number(b.items), 0);
+  const matched = (info?.stats ?? []).reduce((a, b) => a + Number(b.matched), 0);
+  async function save() {
+    setBusy(true); setMsg(null);
+    try {
+      const scopes = picked.map((k) => { const [profession, specialty] = k.split("|"); return { profession, specialty }; });
+      await call("/api/technique-catalog/practice-scope/departments", "PUT", { department_id: dept, scopes });
+      setInfo((cur) => cur ? { ...cur, departments: [...cur.departments.filter((d) => d.department_id !== dept), ...scopes.map((x) => ({ department_id: dept, ...x }))] } : cur);
+      setMsg({ tone: "success", text: "Đã lưu phạm vi hành nghề của khoa/phòng." });
+    } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    setBusy(false);
+  }
+  return (
+    <section className="panel">
+      <div className="panel-head"><h3>Phạm vi hành nghề theo khoa/phòng (TT 32/2023)</h3></div>
+      {msg ? <div className={`alert ${msg.tone}`}>{msg.text}</div> : null}
+      <div className="scope-note">{total ? `Danh mục phạm vi đã nhập: ${total} mục, ${matched} mục (${Math.round((matched / total) * 1000) / 10}%) khớp Phụ lục 1 TT23 theo mã TT43 hoặc tên.` : "Chưa nhập danh mục phạm vi hành nghề. SYSTEM_ADMIN nhập ở tab Nhập dữ liệu nguồn (Phụ lục V–XVIII TT 32/2023)."} Kỹ thuật ngoài phạm vi chỉ cảnh báo và yêu cầu ghi lý do, không chặn cứng.</div>
+      <div className="tc-grant">
+        <select value={dept} onChange={(e) => setDept(e.target.value)} aria-label="Khoa/phòng" className="tc-select tc-select-wide">
+          <option value="">Chọn khoa/phòng...</option>
+          {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+        </select>
+      </div>
+      {dept ? (
+        <>
+          <select multiple value={picked} onChange={(e) => setPicked([...e.target.selectedOptions].map((o) => o.value))} disabled={!canManage} aria-label="Chức danh/chuyên khoa của khoa" className="tc-select tc-select-wide tc-multi">
+            {options.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
+          </select>
+          {canManage ? <div className="tc-grant"><button type="button" className="button primary" disabled={busy} onClick={save}>Lưu phạm vi của khoa</button></div> : null}
+        </>
+      ) : null}
+    </section>
+  );
+}
+
+export function TechniquePrivilegesClient({ credentials, departments, canManage }: { credentials: { id: string; full_name: string; department_id: string | null; professional_title: string | null; practice_profession?: string | null; practice_specialties?: string[] | null }[]; departments: Dept[]; canManage: boolean }) {
   const [cid, setCid] = useState("");
   const [privs, setPrivs] = useState<Priv[]>([]);
   const [deptId, setDeptId] = useState<string | null>(null);
@@ -393,6 +445,24 @@ export function TechniquePrivilegesClient({ credentials, departments, canManage 
   const [busy, setBusy] = useState(false);
   const deptName = useMemo(() => new Map(departments.map((d) => [d.id, d.name])), [departments]);
   const cred = credentials.find((c) => c.id === cid);
+  // Phạm vi hành nghề (TT 32/2023): chức danh/chuyên khoa của hồ sơ, trạng thái từng kỹ thuật và lý do khi giao ngoài phạm vi.
+  const [scopeInfo, setScopeInfo] = useState<{ professions: { code: string; label: string }[]; stats: { profession: string; specialty: string; items: number; matched: number }[] } | null>(null);
+  const [profession, setProfession] = useState("");
+  const [specialties, setSpecialties] = useState<string[]>([]);
+  const [statuses, setStatuses] = useState<Record<string, string>>({});
+  const [justification, setJustification] = useState("");
+  useEffect(() => { call("/api/technique-catalog/practice-scope", "GET").then(setScopeInfo).catch(() => {}); }, []);
+  useEffect(() => { setProfession(cred?.practice_profession ?? ""); setSpecialties(cred?.practice_specialties ?? []); setStatuses({}); }, [cred]);
+  const specialtyList = useMemo(() => [...new Set((scopeInfo?.stats ?? []).filter((x) => x.profession === "BS_CHUYEN_KHOA" && x.specialty).map((x) => x.specialty))], [scopeInfo]);
+  async function saveScope() {
+    setBusy(true); setMsg(null);
+    try {
+      await call("/api/technique-catalog/practice-scope/credentials", "PUT", { credential_id: cid, profession, specialties });
+      if (cred) { cred.practice_profession = profession || null; cred.practice_specialties = specialties; }
+      setStatuses({}); setMsg({ tone: "success", text: "Đã lưu phạm vi hành nghề." });
+    } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    setBusy(false);
+  }
 
   const load = useCallback(async () => {
     if (!cid) { setPrivs([]); setOptions([]); return; }
@@ -402,6 +472,9 @@ export function TechniquePrivilegesClient({ credentials, departments, canManage 
       if (json.department_id) {
         const ap = await call(`/api/technique-catalog/approvals?status=APPROVED&department_id=${json.department_id}&page=1`, "GET");
         setOptions(ap.approvals);
+        const ids = (ap.approvals as { technique_id: string }[]).map((a) => a.technique_id).slice(0, 200).join(",");
+        const chk = ids ? await call(`/api/technique-catalog/practice-scope/check?credential_id=${cid}&technique_ids=${ids}`, "GET").catch(() => null) : null;
+        setStatuses(chk?.statuses ?? {});
       } else setOptions([]);
     } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
   }, [cid]);
@@ -411,8 +484,8 @@ export function TechniquePrivilegesClient({ credentials, departments, canManage 
   async function grant() {
     setBusy(true); setMsg(null);
     try {
-      await call("/api/technique-catalog/privileges", "POST", { technique_id: pick, credential_id: cid, decision_ref: decision || undefined });
-      setPick(""); setDecision(""); setMsg({ tone: "success", text: "Đã cấp quyền kỹ thuật." }); await load();
+      await call("/api/technique-catalog/privileges", "POST", { technique_id: pick, credential_id: cid, decision_ref: decision || undefined, scope_justification: justification || undefined });
+      setPick(""); setDecision(""); setJustification(""); setMsg({ tone: "success", text: "Đã cấp quyền kỹ thuật." }); await load();
     } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
     setBusy(false);
   }
@@ -436,12 +509,23 @@ export function TechniquePrivilegesClient({ credentials, departments, canManage 
         </div>
         {!cid ? <div className="empty-state">Chọn một người để xem và cấp quyền thực hiện kỹ thuật.</div> : null}
         {cid && !deptId ? <div className="alert error tc-margin">Hồ sơ này chưa gắn khoa/phòng nên chưa thể cấp quyền kỹ thuật. Cập nhật khoa ở Hồ sơ năng lực hành nghề.</div> : null}
+        {cid ? (
+          <div className="tc-grant">
+            <select value={profession} onChange={(e) => setProfession(e.target.value)} disabled={!canManage} aria-label="Chức danh hành nghề" className="tc-select tc-select-wide">
+              <option value="">Chức danh hành nghề: theo phạm vi của khoa</option>
+              {(scopeInfo?.professions ?? []).map((p) => <option key={p.code} value={p.code}>{p.label}</option>)}
+            </select>
+            {profession === "BS_CHUYEN_KHOA" ? <select multiple value={specialties} onChange={(e) => setSpecialties([...e.target.selectedOptions].map((o) => o.value))} disabled={!canManage} aria-label="Chuyên khoa được cấp chứng chỉ" className="tc-select tc-select-wide">{specialtyList.map((x) => <option key={x} value={x}>{x}</option>)}</select> : null}
+            {canManage ? <button type="button" className="button" disabled={busy} onClick={saveScope}>Lưu phạm vi hành nghề</button> : null}
+          </div>
+        ) : null}
         {cid && deptId && canManage ? (
           <div className="tc-grant">
             <select value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Kỹ thuật" className="tc-select tc-select-wide">
               <option value="">Chọn kỹ thuật khoa {cred ? deptName.get(deptId) : ""} đã được duyệt...</option>
-              {options.filter((o) => !grantedIds.has(o.technique_id)).map((o) => <option key={o.id} value={o.technique_id}>{o.technique?.code} — {o.technique?.name}</option>)}
+              {options.filter((o) => !grantedIds.has(o.technique_id)).map((o) => <option key={o.id} value={o.technique_id}>{o.technique?.code} — {o.technique?.name}{statuses[o.technique_id] === "OUT_OF_SCOPE" ? " (ngoài phạm vi hành nghề)" : ""}</option>)}
             </select>
+            {statuses[pick] === "OUT_OF_SCOPE" ? <input className="tc-inline-input" value={justification} onChange={(e) => setJustification(e.target.value)} placeholder="Lý do giao kỹ thuật ngoài phạm vi (bắt buộc)" aria-label="Lý do ngoài phạm vi" /> : null}
             <input className="tc-inline-input" value={decision} onChange={(e) => setDecision(e.target.value)} placeholder="Số quyết định phân quyền" aria-label="Số quyết định" />
             <button type="button" className="button primary" disabled={busy || !pick} onClick={grant}>Cấp quyền</button>
           </div>
@@ -469,6 +553,7 @@ export function TechniquePrivilegesClient({ credentials, departments, canManage 
           </div>
         ) : null}
       </section>
+      <PracticeScopePanel departments={departments} canManage={canManage} />
     </>
   );
 }

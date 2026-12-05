@@ -224,3 +224,37 @@ describe("biến thể kỹ thuật (mã tương đương)", () => {
     expect(ui).toContain("variants_total");
   });
 });
+
+describe("phạm vi hành nghề TT 32/2023", () => {
+  it("nhận diện sheet và đọc danh mục kỹ thuật", async () => {
+    const { classifySheet, parseScopeSheet } = await import("./practice-scope");
+    expect(classifySheet("XII - Điều dưỡng")?.profession).toBe("DIEU_DUONG");
+    expect(classifySheet("BS Y KHOA (ĐA KHOA)")?.profession).toBe("BS_DA_KHOA");
+    expect(classifySheet("II. NỘI KHOA")).toEqual({ profession: "BS_CHUYEN_KHOA", specialty: "NỘI KHOA" });
+    expect(classifySheet("DM DD có sao")).toBeNull();
+    const rows = [
+      ["PHỤ LỤC SỐ X", null, null],
+      ["DANH MỤC KỸ THUẬT CHUYÊN MÔN KHÁM BỆNH, CHỮA BỆNH", null, null],
+      ["Số TT", "Số TT theo Thông tư 43/2013/TT-BYT", "DANH MỤC KỸ THUẬT"],
+      [null, null, "HỆ THẦN KINH"],
+      ["1", "2.128", "Chăm sóc mắt ở người liệt VII ngoại biên (một lần)*"],
+      ["2", null, "Kỹ thuật chưa có mã"],
+    ];
+    const r = parseScopeSheet("X - Y sỹ đa khoa", rows);
+    expect(r.items).toHaveLength(2);
+    expect(r.items[0]).toMatchObject({ profession: "YS_DA_KHOA", tt43_code: "2.128", flags: "*" });
+    expect(r.items[1].tt43_code).toBeNull();
+  });
+  it("migration, route và cảnh báo ngoài phạm vi", () => {
+    const sql = read("supabase/migrations/20261206000014_practice_scope_v1.sql");
+    expect(sql).toMatch(/grant execute on function public\.qlcl_practice_scope_check_v1\(uuid, uuid, uuid\[\]\) to service_role/);
+    expect(sql).toContain("OUT_OF_SCOPE");
+    expect(read("src/app/api/technique-catalog/practice-scope/departments/route.ts")).toContain('techniqueApiContext("technique_catalog.manage")');
+    expect(read("src/app/api/technique-catalog/practice-scope/credentials/route.ts")).toContain('techniqueApiContext("technique_catalog.manage")');
+    expect(read("src/app/api/technique-catalog/practice-scope/check/route.ts")).toContain('techniqueApiContext("technique_catalog.view")');
+    const priv = read("src/app/api/technique-catalog/privileges/route.ts");
+    expect(priv).toContain("scope_justification");
+    expect(priv).toContain("requires_justification");
+    expect(read("src/lib/technique-sources.ts")).toMatch(/REFERENCE_TARGETS[^\n]*PRACTICE_SCOPE/);
+  });
+});

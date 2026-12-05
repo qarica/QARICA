@@ -4,6 +4,7 @@ import { requireApiPermission } from "@/lib/api-auth";
 import { csvToRows } from "@/lib/xlsx-rows";
 import { MAX_SOURCE_ROWS, REFERENCE_TARGETS, SOURCE_TARGETS, SOURCE_TARGET_LABEL, parseSourceRows, type SourceTarget } from "@/lib/technique-sources";
 import { techniqueApiContext, techniqueAudit } from "@/lib/technique-catalog-server";
+import { parsePracticeScopeWorkbook } from "@/lib/practice-scope";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -52,6 +53,22 @@ export async function POST(request: Request) {
   let chosen = wanted ? sheets.find((s) => s.sheet === wanted) : sheets.find((s) => !parseSourceRows(target, s.data).error);
   chosen = chosen ?? sheets[0];
   if (!chosen) return NextResponse.json({ error: "File không có sheet nào." }, { status: 400 });
+  // Phạm vi hành nghề: mỗi sheet là một chức danh/chuyên khoa nên đọc toàn bộ workbook thay vì một sheet.
+  if (target === "PRACTICE_SCOPE") {
+    const ps = parsePracticeScopeWorkbook(sheets);
+    if (!ps.items.length) return NextResponse.json({ error: "Không nhận ra sheet phạm vi hành nghề nào (cần cột DANH MỤC KỸ THUẬT).", sheets: sheets.map((s) => s.sheet) }, { status: 400 });
+    const columns = ["profession", "specialty", "appendix", "tt43_code", "name", "level"];
+    if (String(form?.get("mode") ?? "commit") === "preview") return NextResponse.json({ ok: true, preview: true, sheets: sheets.map((s) => s.sheet), sheet: "(tất cả)", columns, total: ps.items.length, skipped: ps.skipped, sample: ps.items.slice(0, 5) });
+    let ins = 0, upd = 0;
+    for (let i = 0; i < ps.items.length; i += BATCH) {
+      const res = await admin.rpc("qlcl_practice_scope_upsert_v1", { p_rows: ps.items.slice(i, i + BATCH) });
+      if (res.error) return NextResponse.json({ error: res.error.message, inserted: ins, updated: upd }, { status: 400 });
+      const row = (res.data as any[])?.[0] ?? {};
+      ins += Number(row.inserted ?? 0); upd += Number(row.updated ?? 0);
+    }
+    await techniqueAudit(admin, userId, "practice_scope_items", "00000000-0000-0000-0000-000000000000", "PRACTICE_SCOPE_IMPORT", null, { file: file.name, inserted: ins, updated: upd, skipped: ps.skipped }, "Import danh mục phạm vi hành nghề TT 32/2023.");
+    return NextResponse.json({ ok: true, inserted: ins, updated: upd, missing: 0, skipped: ps.skipped, outOfScope: 0 });
+  }
   const rows = chosen.data;
   if (rows.length > MAX_SOURCE_ROWS + 1) return NextResponse.json({ error: `Mỗi lần import tối đa ${MAX_SOURCE_ROWS} dòng.` }, { status: 400 });
 
