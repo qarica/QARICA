@@ -481,8 +481,8 @@ describe("Document publications: giữ file theo từng phiên bản (hướng 1
     expect(clearAt).toBeLessThan(updateAt);
     expect(route.slice(archiveAt, clearAt)).toContain("if (!archived.ok) return NextResponse.json(");
     expect(route).toContain("targetUpdate.file_name = null;");
-    // recordDocumentVersion (ghi bản MỚI) vẫn chỉ còn 1 chỗ gọi như test cũ khoá.
-    expect((route.match(/recordDocumentVersion\(admin, \{/g) ?? []).length).toBe(1);
+    // recordDocumentVersion (ghi bản MỚI): ADVANCE→PUBLISHED + DIRECT_UPDATE (cập nhật trực tiếp, có audit).
+    expect((route.match(/recordDocumentVersion\(admin, \{/g) ?? []).length).toBe(2);
   });
 
   it("route lịch sử không lộ file_path, chỉ báo has_file; route file của phiên bản đòi .view + chặn theo tổ chức và theo văn bản", () => {

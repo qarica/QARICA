@@ -236,7 +236,7 @@ describe("Document publications - lịch sử phiên bản (document_publication
     expect(listRoute).toContain("recordDocumentVersion(admin, {");
     const itemRoute = read("src/app/api/document-publications/[id]/route.ts");
     const occurrences = (itemRoute.match(/recordDocumentVersion\(admin, \{/g) ?? []).length;
-    expect(occurrences).toBe(1); // chỉ còn trong ADVANCE→PUBLISHED, dùng chung NEW/UPDATE qua targetId
+    expect(occurrences).toBe(2); // ADVANCE→PUBLISHED (dùng chung NEW/UPDATE qua targetId) + DIRECT_UPDATE (bản mới đã ban hành ngoài hệ thống, có audit)
     const editFn = itemRoute.slice(itemRoute.indexOf("async function handleEdit("), itemRoute.indexOf("export async function PATCH("));
     expect(editFn).not.toContain("recordDocumentVersion(");
   });
