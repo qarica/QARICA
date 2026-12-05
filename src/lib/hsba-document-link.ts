@@ -20,12 +20,15 @@ export function normalizeVietnamese(value: string) {
     .toLowerCase();
 }
 
-const STOP_WORDS = new Set(["bang", "kiem", "quy", "trinh", "ky", "thuat", "cua", "cho", "va", "de", "mau", "bm", "so"]);
+// Từ chung có mặt trong hầu hết tên văn bản/bảng kiểm nên không giúp phân biệt (lọc theo token đã bỏ dấu).
+const STOP_WORDS = new Set(["bang", "kiem", "trinh", "ky", "thuat", "cua", "cho", "va", "de", "mau", "bm", "so", "phac", "do", "dieu", "tri", "chan", "doan"]);
 
 export function searchTokens(value: string) {
-  return normalizeVietnamese(value)
-    .split(/[^a-z0-9]+/)
-    .filter((token) => token.length >= 2 && !STOP_WORDS.has(token));
+  // "quy trình" là cụm chung; tách theo cụm để không làm mất từ "quỵ" (đột quỵ) vốn trùng "quy" khi bỏ dấu.
+  const text = normalizeVietnamese(value).replace(/quy trinh/g, " ");
+  const tokens = text.split(/[^a-z0-9]+/).filter((token) => token.length >= 2);
+  const specific = tokens.filter((token) => !STOP_WORDS.has(token));
+  return specific.length ? specific : tokens;
 }
 
 // Điểm liên quan giữa chuỗi người dùng gõ (tên bảng kiểm) và tiêu đề/mã văn bản: số từ khóa khớp, ưu tiên khớp cả cụm.
