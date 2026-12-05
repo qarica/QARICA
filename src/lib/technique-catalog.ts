@@ -49,6 +49,10 @@ export type TechniquePrivilege = {
   note: string | null;
 };
 
+// Phân loại phẫu thuật, thủ thuật theo TT50 (cấu trúc nghiệp vụ chung); "NONE" là bộ lọc chưa phân loại.
+export const TECHNIQUE_CLASSES = ["PĐB", "P1", "P2", "P3", "TĐB", "T1", "T2", "T3"] as const;
+export const TECHNIQUE_CLASS_NONE = "NONE";
+
 export const TECHNIQUE_ITEM_SELECT = "id,code,name,group_name,technique_class,tt23_code,tt23_status,tt23_note,is_active,note";
 export const TECHNIQUE_APPROVAL_SELECT = "id,technique_id,department_id,status,approval_ref,effective_date,proposed_at,decided_at,note";
 export const TECHNIQUE_PRIVILEGE_SELECT = "id,technique_id,credential_id,status,decision_ref,granted_at,note";
