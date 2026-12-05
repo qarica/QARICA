@@ -36,6 +36,7 @@ export function HsbaScoringList({
   onNotes: (next: Record<string, string>) => void;
 }) {
   const labels = scoringLabels(auditType);
+  const gridStyle = { "--score-cols": labels.options.length } as React.CSSProperties;
   const gradedCount = items.filter((i) => results[i.id]).length;
   const failCount = items.filter((i) => results[i.id] === "FAIL" || results[i.id] === "PARTIAL").length;
 
@@ -45,7 +46,6 @@ export function HsbaScoringList({
   const grouped = groups.map((g) => ({ id: g.id, name: g.name, items: byGroup.get(g.id) || [] })).filter((g) => g.items.length);
   const ungrouped = byGroup.get(null) || [];
   if (ungrouped.length) grouped.push({ id: "__ungrouped__", name: "Chưa phân nhóm", items: ungrouped });
-  const showGroupHeaders = groups.length > 0;
 
   // "Chấm đạt hết": chỉ điền các tiêu chí còn trống, giữ nguyên mục đã chấm (kể cả ngoại lệ đã ghi lỗi).
   function passAll(target: ScoringItem[]) {
@@ -78,30 +78,40 @@ export function HsbaScoringList({
         const groupGraded = group.items.filter((i) => results[i.id]).length;
         return (
           <section className="hsba-score-group" key={group.id}>
-            {showGroupHeaders ? (
+            {(
               <div className="hsba-score-group-head">
                 <strong>{group.name}</strong>
                 <span className="hsba-score-group-count">{groupGraded}/{group.items.length}</span>
-                <button type="button" className="button small secondary" onClick={() => passAll(group.items)} disabled={disabled || groupGraded === group.items.length}>{labels.passGroup}</button>
+                <button type="button" className="button small primary" onClick={() => passAll(group.items)} disabled={disabled || groupGraded === group.items.length}>{labels.passGroup}</button>
               </div>
-            ) : null}
+            )}
+            <div className="hsba-score-grid-head" style={gridStyle}>
+              <span>Tiêu chí</span>
+              {labels.options.map((option) => option.value === "PASS" ? (
+                <button type="button" key={option.value} className="hsba-score-col is-pass hsba-score-col-all" disabled={disabled || groupGraded === group.items.length} onClick={() => passAll(group.items)} title={`${labels.passGroup} (chỉ điền mục còn trống)`}>
+                  {option.label}<span className="hsba-score-col-hint">chọn tất cả</span>
+                </button>
+              ) : <span key={option.value} className={`hsba-score-col is-${option.value.toLowerCase()}`}>{option.label}</span>)}
+            </div>
             {group.items.map((item, index) => {
               const current = results[item.id];
               return (
                 <div className={`hsba-score-item${current ? ` is-${current.toLowerCase()}` : ""}`} key={item.id}>
-                  <div className="hsba-score-title"><span className="hsba-score-no">{index + 1}</span><span>{item.content}</span></div>
-                  <div className="hsba-score-buttons" role="group" aria-label={`Kết quả: ${item.content}`}>
+                  <div className="hsba-score-row" style={gridStyle} role="radiogroup" aria-label={`Kết quả: ${item.content}`}>
+                    <div className="hsba-score-title"><span className="hsba-score-no">{index + 1}</span><span>{item.content}</span></div>
                     {labels.options.map((option) => (
-                      <button
-                        type="button"
-                        key={option.value}
-                        disabled={disabled}
-                        className={`hsba-score-btn is-${option.value.toLowerCase()}${current === option.value ? " active" : ""}`}
-                        aria-pressed={current === option.value}
-                        onClick={() => onResults({ ...results, [item.id]: option.value })}
-                      >
-                        {option.label}
-                      </button>
+                      <label key={option.value} className={`hsba-score-cell is-${option.value.toLowerCase()}${current === option.value ? " active" : ""}`}>
+                        <input
+                          type="radio"
+                          name={`score-${item.id}`}
+                          value={option.value}
+                          disabled={disabled}
+                          checked={current === option.value}
+                          onChange={() => onResults({ ...results, [item.id]: option.value })}
+                        />
+                        <span className="hsba-score-radio" aria-hidden="true" />
+                        <span className="hsba-score-cell-label">{option.label}</span>
+                      </label>
                     ))}
                   </div>
                   {current === "FAIL" || current === "PARTIAL" ? (
