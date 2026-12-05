@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { readSheet } from "read-excel-file/node";
+import readXlsxFile from "read-excel-file/node";
 import { requireApiPermission } from "@/lib/api-auth";
 import { csvToRows } from "@/lib/xlsx-rows";
 import { MAX_SOURCE_ROWS, REFERENCE_TARGETS, SOURCE_TARGETS, SOURCE_TARGET_LABEL, parseSourceRows, type SourceTarget } from "@/lib/technique-sources";
@@ -38,19 +38,28 @@ export async function POST(request: Request) {
   const file = form?.get("file");
   if (!(file instanceof File)) return NextResponse.json({ error: "Chưa chọn file." }, { status: 400 });
   if (file.size > MAX_FILE_SIZE) return NextResponse.json({ error: "File vượt quá 10MB." }, { status: 400 });
-  let rows: unknown[][];
+  // File Excel có thể nhiều sheet (vd File A/B có sheet tóm tắt + danh sách): đọc hết, cho chọn sheet; mặc định lấy sheet đầu tiên đọc được.
+  let sheets: { sheet: string; data: unknown[][] }[];
   try {
     const name = file.name.toLowerCase();
-    rows = name.endsWith(".csv") ? (csvToRows(await file.text()) as unknown[][]) : ((await readSheet(Buffer.from(await file.arrayBuffer()))) as unknown[][]);
+    sheets = name.endsWith(".csv")
+      ? [{ sheet: "CSV", data: csvToRows(await file.text()) as unknown[][] }]
+      : ((await readXlsxFile(Buffer.from(await file.arrayBuffer()))) as unknown as { sheet: string; data: unknown[][] }[]);
   } catch {
     return NextResponse.json({ error: "Không đọc được file. Dùng .xlsx hoặc .csv." }, { status: 400 });
   }
+  const wanted = String(form?.get("sheet") ?? "");
+  let chosen = wanted ? sheets.find((s) => s.sheet === wanted) : sheets.find((s) => !parseSourceRows(target, s.data).error);
+  chosen = chosen ?? sheets[0];
+  if (!chosen) return NextResponse.json({ error: "File không có sheet nào." }, { status: 400 });
+  const rows = chosen.data;
   if (rows.length > MAX_SOURCE_ROWS + 1) return NextResponse.json({ error: `Mỗi lần import tối đa ${MAX_SOURCE_ROWS} dòng.` }, { status: 400 });
 
   const parsed = parseSourceRows(target, rows);
-  if (parsed.error) return NextResponse.json({ error: parsed.error, columns: parsed.columns }, { status: 400 });
+  const sheetNames = sheets.map((s) => s.sheet);
+  if (parsed.error) return NextResponse.json({ error: parsed.error, columns: parsed.columns, sheets: sheetNames, sheet: chosen.sheet }, { status: 400 });
   if (String(form?.get("mode") ?? "commit") === "preview") {
-    return NextResponse.json({ ok: true, preview: true, columns: parsed.columns, total: parsed.records.length, skipped: parsed.skipped, sample: parsed.records.slice(0, 5) });
+    return NextResponse.json({ ok: true, preview: true, sheets: sheetNames, sheet: chosen.sheet, columns: parsed.columns, total: parsed.records.length, skipped: parsed.skipped, sample: parsed.records.slice(0, 5) });
   }
 
   let inserted = 0, updated = 0, missing = 0;
