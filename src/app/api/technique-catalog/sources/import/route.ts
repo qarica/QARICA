@@ -66,6 +66,7 @@ export async function POST(request: Request) {
   for (let i = 0; i < parsed.records.length; i += BATCH) {
     const chunk = parsed.records.slice(i, i + BATCH);
     const res = target === "MAPPING" ? await admin.rpc("qlcl_technique_upsert_mappings_v1", { p_rows: chunk })
+      : target === "SHARED_CODES" ? await admin.rpc("qlcl_technique_upsert_shared_v1", { p_rows: chunk, p_user: userId })
       : isReference ? await admin.rpc("qlcl_technique_upsert_reference_v1", { p_appendix: target === "PL1" ? 1 : 2, p_rows: chunk, p_user: userId })
       : await admin.rpc("qlcl_technique_upsert_sources_v1", { p_organization_id: organizationId, p_source: target, p_rows: chunk, p_user: userId });
     if (res.error) return NextResponse.json({ error: res.error.message, inserted, updated }, { status: 400 });

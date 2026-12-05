@@ -869,3 +869,7 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .technique-catalog .tc-alert span{font-size:11px;font-weight:700;color:#46545a}
 .workspace-app .technique-catalog .tc-alert.active{border-color:var(--brand);box-shadow:0 0 0 2px rgba(29,78,216,.12)}
 .workspace-app .technique-catalog .tc-import{display:flex;flex-direction:column;gap:14px;padding:6px 18px 18px;max-width:760px}
+
+.workspace-app .technique-catalog .tc-bar{height:8px;min-width:120px;background:#e5eaee;border-radius:4px;overflow:hidden}
+.workspace-app .technique-catalog .tc-bar i{display:block;height:100%;background:var(--brand);border-radius:4px}
+.workspace-app .technique-catalog .tc-bar-cell{min-width:140px}
