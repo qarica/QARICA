@@ -1,10 +1,9 @@
-// Danh mục bảng kiểm "quy trình kỹ thuật" dựng sẵn. Đây là cấu trúc nghiệp vụ chung (không gắn với
-// một bệnh viện/năm cụ thể): thêm quy trình mới = thêm một phần tử vào PROCEDURE_CHECKLIST_PRESETS.
-// Nội dung là BẢN NHÁP chuẩn hoá từ thực hành điều dưỡng - kỹ thuật phổ biến; API chỉ tạo phiên bản
-// DRAFT để khoa chuyên môn thẩm định/chỉnh theo quy trình nội bộ rồi mới phát hành.
+// Danh mục bảng kiểm "quy trình kỹ thuật" dựng sẵn. Cơ chế dùng chung (không gắn một bệnh viện/năm):
+// thêm biểu mẫu mới = thêm một phần tử vào PROCEDURE_CHECKLIST_PRESETS. Nội dung các mẫu dưới đây số hóa
+// nguyên văn từ biểu mẫu nguồn BM.20.QLCL.06–10 (Khoa Lọc thận, áp dụng 28/03/2020). API chỉ tạo phiên bản
+// DRAFT: khoa chuyên môn rà lại rồi mới phát hành.
 
-export type ProcedureChecklistItem = { content: string; critical?: boolean; findingOnFail?: boolean };
-export type ProcedureChecklistSection = { title: string; description?: string; items: ProcedureChecklistItem[] };
+export type ProcedureChecklistSection = { code: string; title: string; items: string[] };
 export type ProcedureChecklistPreset = {
   key: string;
   sourceCode: string;
@@ -14,86 +13,152 @@ export type ProcedureChecklistPreset = {
   sections: ProcedureChecklistSection[];
 };
 
-export const HEMODIALYSIS_PRESET: ProcedureChecklistPreset = {
-  key: "HEMODIALYSIS",
-  sourceCode: "PRESET:QTKT-LOC-THAN:V1",
-  name: "Bảng kiểm quy trình kỹ thuật lọc máu (thận nhân tạo)",
-  summary: "Một buổi lọc máu chu kỳ: chuẩn bị – bắt đầu – theo dõi – kết thúc – kiểm soát nhiễm khuẩn.",
-  description:
-    "Bảng kiểm quan sát việc thực hiện quy trình kỹ thuật lọc máu chu kỳ. Nội dung là bản nháp chuẩn hoá từ thực hành kỹ thuật phổ biến, " +
-    "cần được Đơn vị Lọc máu/Khoa chuyên môn thẩm định và điều chỉnh theo quy trình nội bộ trước khi phát hành. " +
-    "Mục đánh dấu 'then chốt' là mục ảnh hưởng trực tiếp đến an toàn người bệnh.",
-  sections: [
-    {
-      title: "1. Chuẩn bị máy và hệ thống",
-      description: "Trước khi tiếp nhận người bệnh vào buổi lọc.",
-      items: [
-        { content: "Máy lọc đã khử khuẩn/súc rửa và hoàn tất tự kiểm tra (self-test) theo hướng dẫn nhà sản xuất", critical: true },
-        { content: "Kiểm tra chất lượng nước và dịch lọc đạt yêu cầu trước khi sử dụng (ghi nhận kết quả theo sổ theo dõi)" },
-        { content: "Quả lọc và bộ dây còn hạn, bao gói nguyên vẹn, đúng loại theo chỉ định", critical: true },
-        { content: "Lắp bộ dây và quả lọc đúng chiều, mồi và đuổi khí đầy đủ theo quy trình", critical: true },
-        { content: "Các thông số cảnh báo/báo động của máy được bật và đặt đúng", critical: true },
-      ],
-    },
-    {
-      title: "2. Chuẩn bị người bệnh",
-      description: "Nhận diện, đối chiếu y lệnh và đánh giá trước lọc.",
-      items: [
-        { content: "Nhận diện đúng người bệnh bằng tối thiểu 2 thông tin (họ tên, ngày sinh/mã người bệnh)", critical: true },
-        { content: "Đối chiếu y lệnh lọc máu: thời gian, tốc độ máu, dịch lọc, chống đông, cân nặng khô mục tiêu", critical: true },
-        { content: "Cân người bệnh và tính lượng dịch cần rút; ghi hồ sơ" },
-        { content: "Đo và ghi dấu hiệu sinh tồn trước lọc (mạch, huyết áp, nhiệt độ)", critical: true, findingOnFail: true },
-        { content: "Đánh giá đường vào mạch máu (cầu nối/FAV hoặc catheter): sờ rung, nghe thổi, dấu hiệu viêm, chảy máu" },
-        { content: "Hỏi tiền sử dị ứng, triệu chứng bất thường và tuân thủ điều trị của người bệnh" },
-      ],
-    },
-    {
-      title: "3. Bắt đầu buổi lọc",
-      description: "Tiếp cận mạch máu và kết nối hệ thống.",
-      items: [
-        { content: "Vệ sinh tay và mang phương tiện phòng hộ phù hợp trước khi tiếp cận đường vào mạch máu", critical: true },
-        { content: "Sát khuẩn vùng chọc/đầu nối đúng kỹ thuật vô khuẩn, đủ thời gian tiếp xúc", critical: true },
-        { content: "Đặt kim/kết nối catheter đúng kỹ thuật, cố định chắc chắn", critical: true },
-        { content: "Cho chống đông theo y lệnh (hoặc ghi rõ lý do không dùng)" },
-        { content: "Kiểm tra mọi điểm nối khoá chặt, kẹp mở đúng; bẫy khí và đầu dò áp lực hoạt động", critical: true },
-        { content: "Tăng tốc độ máu từ từ về mức theo y lệnh; kiểm tra lại thông số trước khi để máy chạy" },
-      ],
-    },
-    {
-      title: "4. Theo dõi trong buổi lọc",
-      items: [
-        { content: "Theo dõi và ghi dấu hiệu sinh tồn đúng tần suất quy định trong buổi lọc", critical: true },
-        { content: "Theo dõi áp lực tĩnh mạch/áp lực xuyên màng, tốc độ siêu lọc và ghi vào phiếu theo dõi" },
-        { content: "Quan sát người bệnh: chuột rút, hạ huyết áp, buồn nôn, đau ngực, sốt/rét run; xử trí đúng phác đồ và báo bác sĩ khi cần", critical: true, findingOnFail: true },
-        { content: "Mọi báo động của máy được xử lý kịp thời và ghi nhận" },
-        { content: "Điều dưỡng ở vị trí có thể quan sát được người bệnh và máy trong suốt buổi lọc" },
-      ],
-    },
-    {
-      title: "5. Kết thúc buổi lọc",
-      items: [
-        { content: "Trả máu đúng quy trình, không để tồn máu trong dây và quả lọc không có chỉ định", critical: true },
-        { content: "Rút kim/ngắt kết nối và cầm máu đủ thời gian; băng ép đúng kỹ thuật; catheter được khoá/đóng đúng quy định", critical: true },
-        { content: "Cân người bệnh và đo dấu hiệu sinh tồn sau lọc; ghi hồ sơ" },
-        { content: "Người bệnh ổn định trước khi rời đơn vị; được dặn dò chăm sóc đường vào mạch máu và chế độ ăn uống/nước" },
-        { content: "Hoàn tất ghi chép buổi lọc (thông số, sự cố, người thực hiện) vào hồ sơ/sổ theo dõi" },
-      ],
-    },
-    {
-      title: "6. Kiểm soát nhiễm khuẩn và xử lý sau buổi lọc",
-      items: [
-        { content: "Vệ sinh tay đủ 5 thời điểm khi chăm sóc người bệnh lọc máu", critical: true },
-        { content: "Thay găng giữa các người bệnh; không dùng chung vật dụng dễ lây chéo giữa các người bệnh", critical: true },
-        { content: "Xử lý chất thải sắc nhọn và chất thải lây nhiễm đúng quy định, thùng không đầy quá mức quy định" },
-        { content: "Khử khuẩn bề mặt máy, giường/ghế sau mỗi buổi lọc theo quy trình" },
-        { content: "Người bệnh có nguy cơ lây nhiễm (viêm gan, HIV...) được bố trí theo quy định của đơn vị" },
-      ],
-    },
-  ],
-};
+// Thang đánh giá của biểu mẫu nguồn: Có / Không / Sai. "Không" và "Sai" đều là chưa đạt (cùng điểm 0);
+// lựa chọn cụ thể vẫn được lưu để phân biệt "không thực hiện" với "thực hiện nhưng sai quy trình".
+export const PROCEDURE_ANSWER_OPTIONS = [
+  { code: "CO", label: "Có", value: "1" },
+  { code: "KHONG", label: "Không", value: "0" },
+  { code: "SAI", label: "Sai", value: "0" },
+] as const;
 
-export const PROCEDURE_CHECKLIST_PRESETS: ProcedureChecklistPreset[] = [HEMODIALYSIS_PRESET];
+const SCALE_NOTE = "Thang đánh giá: Có = thực hiện đúng quy trình kỹ thuật; Không = không thực hiện; Sai = thực hiện nhưng sai quy trình kỹ thuật.";
+const SOURCE_NOTE = "Biểu mẫu nguồn Khoa Lọc thận, ngày áp dụng 28/03/2020.";
+
+const IDENTIFY_BASIC = ["Nhận diện người bệnh", "Kiểm tra chỉ định (HSBA)"];
+const CONTRAINDICATIONS = ["Tụt huyết áp", "Suy hô hấp", "Động kinh", "Rối loạn huyết động nặng"];
+const STAFF = ["Bác sĩ: 01", "Điều dưỡng: 01"];
+const CATHETER_CARE_EQUIPMENT = ["Giường thực hiện thủ thuật", "Găng tay vô trùng", "Khẩu trang", "Dung dịch Povidine", "Bộ thay băng"];
+const CATHETER_CARE_STEPS = [
+  "Kiểm tra hồ sơ",
+  "Kiểm tra người bệnh",
+  "Đo huyết áp, mạch",
+  "Cho người bệnh nằm nghiêng",
+  "Bác sĩ rửa tay, mang găng",
+  "Tháo băng catheter",
+  "Sát trùng sạch vùng chân catheter",
+  "Kiểm tra chỉ cố định chân catheter có bị đứt hay không",
+  "Băng vùng chân catheter",
+  "Cho người bệnh về giường bệnh",
+];
+const ESRD_INDICATION = ["Bệnh suy thận mạn giai đoạn cuối phụ thuộc chạy thận nhân tạo"];
+const FEMORAL_INDICATION = ["Bệnh nhân có chỉ định chạy thận nhân tạo nhưng chưa mổ FAV"];
+const FEMORAL_IDENTIFY = ["Nhận diện người bệnh", "Kiểm tra chỉ định (HSBA)", "Người bệnh / thân nhân ký cam kết đồng ý thực hiện thủ thuật"];
+const FEMORAL_DRUGS = ["Kháng đông", "Gây tê"];
+const FEMORAL_STEPS_HEAD = [
+  "Kiểm tra hồ sơ",
+  "Kiểm tra người bệnh",
+  "Người bệnh được thử phản ứng với thuốc gây tê lidocain.",
+  "Người bệnh được theo dõi mạch, huyết áp trước khi tiến hành thủ thuật.",
+  "Người bệnh được nằm ngửa, thoải mái",
+  "Bác sĩ rửa tay, đi găng vô trùng, mặc áo thủ thuật.",
+  "Sát trùng da vùng định đặt catheter. Trải săng vô trùng loại có lỗ.",
+  "Bọc vô trùng đầu dò máy siêu âm - Xác định vị trí động mạch đùi, tĩnh mạch đùi trên siêu âm.",
+  "Gây tê da và tổ chức dưới da vùng đặt catheter.",
+];
+const FEMORAL_STEPS_TAIL = [
+  "Đưa kim dẫn đường chính xác theo đường đi của kim thăm dò, dưới hướng dẫn siêu âm, khi có máu tĩnh mạch ra tiến hành đặt catheter luôn theo guidewire",
+  "Khâu cố định chân catheter.",
+  "Băng vùng chân catheter.",
+  "Cho người bệnh về giường bệnh.",
+];
+const FEMORAL_EQUIP_COMMON = ["Dung dịch Betadin sát trùng", "Nước muối sinh lý 0,9%", "Heparin 3-5 ml", "Bông băng, gạc vô trùng", "Bơm tiêm", "Găng tay vô trùng", "Bộ dụng cụ và thuốc chống choáng, chống sốc phản vệ"];
+
+export const PROCEDURE_CHECKLIST_PRESETS: ProcedureChecklistPreset[] = [
+  {
+    key: "HD_PREP_PATIENT",
+    sourceCode: "BM.20.QLCL.08",
+    name: "Bảng kiểm quy trình chuẩn bị người bệnh vào lọc máu chu kỳ",
+    summary: "BM.20.QLCL.08 · Khoa Lọc thận · tiếp nhận, kiểm tra chỉ định/chống chỉ định, xếp lịch lọc máu.",
+    description: `Số hóa từ BM.20.QLCL.08 – Bảng kiểm quy trình chuẩn bị người bệnh vào lọc máu chu kỳ. ${SOURCE_NOTE} ${SCALE_NOTE}`,
+    sections: [
+      { code: "A", title: "A. Nhận diện đúng người bệnh", items: ["Nhận diện người bệnh", "Kiểm tra chỉ định ( HSBA)", "Người bệnh / thân nhân ký cam kết đồng ý thực hiện thủ thuật"] },
+      { code: "B", title: "B. Chỉ định phù hợp", items: ESRD_INDICATION },
+      { code: "C", title: "C. Đã loại trừ các chống chỉ định", items: CONTRAINDICATIONS },
+      { code: "D", title: "D. Nhân sự tham gia", items: STAFF },
+      { code: "E", title: "E. Phương tiện và trang thiết bị", items: ["Giấy tờ, sổ sách", "Máy tính", "Lịch chạy thận"] },
+      {
+        code: "G",
+        title: "G. Trình tự quy trình",
+        items: [
+          "Điều dưỡng hành chính kiểm tra hồ sơ, giấy tờ, hướng dẫn người bệnh chuẩn bị các giấy tờ cần thiết như: BHYT, CMND, giấy chuyển tuyến…",
+          "Điều dưỡng mời bác sĩ thăm khám , đồng ý tiếp nhận bệnh nhân",
+          "Điều dưỡng hành chính tư vấn cho bệnh nhân: (1) Quy chế bệnh viện; (2) Chi phí dự kiến cho quá trình lọc máu",
+          "Điều dưỡng hành chính hướng dẫn bệnh nhân: (1) Ký giấy cam kết; (2) Xếp lịch chạy thận tạm thời",
+          "Người bệnh được vào phòng lọc máu theo lịch, bác sĩ cho chỉ định, thăm khám",
+          "Điều dưỡng bàn giao HSBA, giấy tờ cho điều dưỡng phòng",
+          "Điều dưỡng hành chính xếp lịch lọc máu định kỳ cho người bệnh",
+        ],
+      },
+    ],
+  },
+  {
+    key: "HD_CVC_CARE",
+    sourceCode: "BM.20.QLCL.09",
+    name: "Bảng kiểm quy trình chăm sóc catheter tĩnh mạch trung tâm cho lọc máu",
+    summary: "BM.20.QLCL.09 · Khoa Lọc thận · thay băng, sát trùng chân catheter tĩnh mạch trung tâm.",
+    description: `Số hóa từ BM.20.QLCL.09 – Bảng kiểm quy trình chăm sóc catheter tĩnh mạch trung tâm cho lọc máu. ${SOURCE_NOTE} ${SCALE_NOTE}`,
+    sections: [
+      { code: "A", title: "A. Nhận diện đúng người bệnh", items: IDENTIFY_BASIC },
+      { code: "B", title: "B. Chỉ định phù hợp", items: ESRD_INDICATION },
+      { code: "C", title: "C. Đã loại trừ các chống chỉ định", items: CONTRAINDICATIONS },
+      { code: "D", title: "D. Nhân sự tham gia", items: STAFF },
+      { code: "E", title: "E. Phương tiện và trang thiết bị", items: CATHETER_CARE_EQUIPMENT },
+      { code: "F", title: "F. Trình tự kỹ thuật", items: CATHETER_CARE_STEPS },
+    ],
+  },
+  {
+    key: "HD_TUNNELED_CATHETER_CARE",
+    sourceCode: "BM.20.QLCL.10",
+    name: "Bảng kiểm quy trình chăm sóc catheter đường hầm có cuff để lọc máu",
+    summary: "BM.20.QLCL.10 · Khoa Lọc thận · thay băng, sát trùng chân catheter đường hầm có cuff.",
+    description: `Số hóa từ BM.20.QLCL.10 – Bảng kiểm quy trình chăm sóc catheter đường hầm có cuff để lọc máu. ${SOURCE_NOTE} ${SCALE_NOTE}`,
+    sections: [
+      { code: "A", title: "A. Nhận diện đúng người bệnh", items: IDENTIFY_BASIC },
+      { code: "B", title: "B. Chỉ định phù hợp", items: ESRD_INDICATION },
+      { code: "C", title: "C. Đã loại trừ các chống chỉ định", items: CONTRAINDICATIONS },
+      { code: "D", title: "D. Nhân sự tham gia", items: STAFF },
+      { code: "E", title: "E. Phương tiện và trang thiết bị", items: CATHETER_CARE_EQUIPMENT },
+      { code: "F", title: "F. Trình tự kỹ thuật", items: CATHETER_CARE_STEPS },
+    ],
+  },
+  {
+    key: "HD_FEMORAL_CATHETER_EMERGENCY",
+    sourceCode: "BM.20.QLCL.06",
+    name: "Bảng kiểm quy trình đặt catheter tĩnh mạch đùi một nòng hoặc hai nòng để lọc máu (thận nhân tạo cấp cứu)",
+    summary: "BM.20.QLCL.06 · Khoa Lọc thận · đặt catheter tĩnh mạch đùi để lọc máu cấp cứu.",
+    description: `Số hóa từ BM.20.QLCL.06 – Bảng kiểm quy trình đặt catheter tĩnh mạch đùi một nòng hoặc hai nòng để lọc máu (thận nhân tạo cấp cứu). ${SOURCE_NOTE} ${SCALE_NOTE}`,
+    sections: [
+      { code: "A", title: "A. Nhận diện đúng người bệnh", items: FEMORAL_IDENTIFY },
+      { code: "B", title: "B. Chỉ định phù hợp", items: FEMORAL_INDICATION },
+      { code: "C", title: "C. Đã loại trừ các chống chỉ định", items: CONTRAINDICATIONS },
+      { code: "D", title: "D. Nhân sự tham gia", items: STAFF },
+      { code: "E", title: "E. Phương tiện và trang thiết bị", items: ["Giường thực hiện thủ thuật", "Catheter", ...FEMORAL_EQUIP_COMMON] },
+      { code: "F", title: "F. Thuốc", items: FEMORAL_DRUGS },
+      { code: "G", title: "G. Trình tự kỹ thuật", items: [...FEMORAL_STEPS_HEAD, ...FEMORAL_STEPS_TAIL] },
+    ],
+  },
+  {
+    key: "HD_FEMORAL_CATHETER_ULTRASOUND",
+    sourceCode: "BM.20.QLCL.07",
+    name: "Bảng kiểm quy trình đặt catheter tĩnh mạch đùi để lọc máu cấp cứu dưới hướng dẫn của siêu âm",
+    summary: "BM.20.QLCL.07 · Khoa Lọc thận · đặt catheter tĩnh mạch đùi hai nòng dưới hướng dẫn siêu âm.",
+    description: `Số hóa từ BM.20.QLCL.07 – Bảng kiểm quy trình đặt catheter tĩnh mạch đùi để lọc máu cấp cứu dưới hướng dẫn của siêu âm. ${SOURCE_NOTE} ${SCALE_NOTE}`,
+    sections: [
+      { code: "A", title: "A. Nhận diện đúng người bệnh", items: FEMORAL_IDENTIFY },
+      { code: "B", title: "B. Chỉ định phù hợp", items: FEMORAL_INDICATION },
+      { code: "C", title: "C. Đã loại trừ các chống chỉ định", items: CONTRAINDICATIONS },
+      { code: "D", title: "D. Nhân sự tham gia", items: STAFF },
+      { code: "E", title: "E. Phương tiện và trang thiết bị", items: ["Giường thực hiện thủ thuật", "Máy siêu âm", "Catheter hai nòng", ...FEMORAL_EQUIP_COMMON] },
+      { code: "F", title: "F. Thuốc", items: FEMORAL_DRUGS },
+      { code: "G", title: "G. Trình tự kỹ thuật", items: [...FEMORAL_STEPS_HEAD, "Thăm dò tĩnh mạch đùi trên siêu âm", ...FEMORAL_STEPS_TAIL] },
+    ],
+  },
+];
 
 export function findProcedureChecklistPreset(key: string) {
   return PROCEDURE_CHECKLIST_PRESETS.find((preset) => preset.key === key) ?? null;
+}
+
+export function procedurePresetItemCount(preset: ProcedureChecklistPreset) {
+  return preset.sections.reduce((n, s) => n + s.items.length, 0);
 }

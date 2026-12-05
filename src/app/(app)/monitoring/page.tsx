@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/page-header";
 import { TqmPrincipleLine } from "@/components/tqm-principle-line";
 import { Preset5SCreateClient } from "@/components/preset-5s-create-client";
 import { ProcedurePresetCreateClient } from "@/components/procedure-preset-create-client";
-import { PROCEDURE_CHECKLIST_PRESETS } from "@/lib/procedure-checklist-presets";
+import { PROCEDURE_CHECKLIST_PRESETS, procedurePresetItemCount } from "@/lib/procedure-checklist-presets";
 import { TqmDonut, TqmHorizontalBars, TqmTrend } from "@/components/tqm-charts";
 import { TQM_CHART_CSS } from "@/lib/tqm-chart-css";
 import { hasAnyPermission, requireUserContext } from "@/lib/auth";
@@ -106,7 +106,7 @@ export default async function MonitoringPage({ searchParams }: { searchParams: P
     {tab==="analytics"?<><section className="tqm-grid"><article className="panel"><div className="tqm-head"><h2>Xu hướng lượt giám sát 12 tháng</h2><p>Cho biết nhịp triển khai giám sát trong năm.</p></div><TqmTrend points={months} unit=""/></article><article className="panel"><div className="tqm-head"><h2>Kết quả bảng kiểm</h2><p>Tổng hợp PASS/FAIL từ các mục đã chấm.</p></div><TqmDonut value={passPct} label="Mục đạt" segments={[{label:"Đạt",value:allPass,tone:"brand"},{label:"Chưa đạt",value:allFail,tone:"red"}]} /></article></section>
     <section className="panel"><div className="tqm-head"><h2>Giám sát theo khoa/phòng</h2><p>Xếp đơn vị có tỷ lệ mục đạt thấp lên trước để QLCL ưu tiên hỗ trợ và giám sát lại.</p></div>{depBars.length?<TqmHorizontalBars rows={depBars} max={100}/>:<div className="empty-state">Chưa có dữ liệu chấm điểm theo khoa/phòng.</div>}</section></>:null}
     {tab==="monitoring"?<><div className="detail-label">BẢNG KIỂM & ĐỢT GIÁM SÁT CHI TIẾT</div>
-    <ProcedurePresetCreateClient departments={departments} canManage={canManageTemplates} presets={PROCEDURE_CHECKLIST_PRESETS.map((p) => ({ key: p.key, name: p.name, summary: p.summary, sectionCount: p.sections.length, itemCount: p.sections.reduce((n, s) => n + s.items.length, 0), criticalCount: p.sections.reduce((n, s) => n + s.items.filter((i) => i.critical).length, 0), created: templateRows.some((t: any) => t.source_code === p.sourceCode) }))} />
+    <ProcedurePresetCreateClient departments={departments} canManage={canManageTemplates} presets={PROCEDURE_CHECKLIST_PRESETS.map((p) => ({ key: p.key, name: p.name, summary: p.summary, sectionCount: p.sections.length, itemCount: procedurePresetItemCount(p), created: templateRows.some((t: any) => t.source_code === p.sourceCode) }))} />
     {!templateRows.some((t: any) => t.source_code === "BK01.V1_QLCL.QĐ.06" || t.code === "BK01.V1_QLCL.QĐ.06") ? <Preset5SCreateClient departments={departments} canManage={canManageTemplates} /> : null}
     {overdueOnly ? <div className="scope-note">Đang lọc: <strong>Đợt giám sát quá ngày dự kiến chưa thực hiện</strong> · <Link className="table-link" href="/monitoring">Bỏ lọc</Link></div> : null}
     <MonitoringClient initialRoundFilter={overdueOnly ? "OVERDUE" : undefined} year={year} canManageTemplates={canManageTemplates} canCreateRounds={canCreateRounds} templateRows={templateRows as any[]} monitoringRows={monitoringRows as any[]} departments={departments} /></>:null}

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icon";
 
 type Department = { id: string; name: string; short_name: string | null };
-type PresetCard = { key: string; name: string; summary: string; sectionCount: number; itemCount: number; criticalCount: number; created: boolean };
+type PresetCard = { key: string; name: string; summary: string; sectionCount: number; itemCount: number; created: boolean };
 
 export function ProcedurePresetCreateClient({ presets, departments, canManage }: { presets: PresetCard[]; departments: Department[]; canManage: boolean }) {
   const router = useRouter();
@@ -42,7 +42,7 @@ export function ProcedurePresetCreateClient({ presets, departments, canManage }:
     <section className="panel procedure-presets">
       <div className="eyebrow">BẢNG KIỂM QUY TRÌNH KỸ THUẬT</div>
       <h2>Tạo bảng kiểm quy trình kỹ thuật từ mẫu dựng sẵn</h2>
-      <p className="muted">Nội dung là bản nháp; khoa chuyên môn thẩm định, chỉnh sửa rồi mới phát hành.</p>
+      <p className="muted">Số hóa nguyên văn từ biểu mẫu nguồn của Khoa Lọc thận; tạo ở dạng nháp để khoa rà lại rồi mới phát hành.</p>
       <label className="procedure-presets-dept"><span>Khoa/phòng quản lý</span>
         <select value={departmentId} disabled={!!busyKey} onChange={(e) => setDepartmentId(e.target.value)}>
           <option value="">- Chọn khoa/phòng -</option>
@@ -55,7 +55,7 @@ export function ProcedurePresetCreateClient({ presets, departments, canManage }:
             <div>
               <strong>{p.name}</strong>
               <div className="muted">{p.summary}</div>
-              <div className="procedure-preset-meta"><span>{p.sectionCount} nhóm</span><span>{p.itemCount} tiêu chí</span><span>{p.criticalCount} then chốt</span></div>
+              <div className="procedure-preset-meta"><span>{p.sectionCount} nhóm</span><span>{p.itemCount} tiêu chí</span><span>Có · Không · Sai</span></div>
             </div>
             <button className="button primary" disabled={!!busyKey || !departmentId} onClick={() => void create(p.key)}>
               <Icon name="check-square" size={16} /> {busyKey === p.key ? "Đang tạo..." : p.created ? "Mở bảng kiểm" : "Tạo bảng kiểm"}

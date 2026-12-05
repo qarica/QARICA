@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
 import { requireApiPermission } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { findProcedureChecklistPreset } from "@/lib/procedure-checklist-presets";
+import { findProcedureChecklistPreset, PROCEDURE_ANSWER_OPTIONS } from "@/lib/procedure-checklist-presets";
 
-// Tạo bảng kiểm "quy trình kỹ thuật" từ danh mục dựng sẵn (vd lọc máu). Chỉ tạo phiên bản DRAFT:
-// nội dung là bản nháp cần khoa chuyên môn thẩm định trước khi phát hành (bước phát hành vẫn qua
-// quy trình/quyền checklists.manage hiện có). Idempotent theo (đơn vị quản lý, source_code).
+// Tạo bảng kiểm "quy trình kỹ thuật" từ danh mục dựng sẵn (số hóa từ biểu mẫu nguồn). Chỉ tạo phiên bản
+// DRAFT để khoa chuyên môn rà lại trước khi phát hành (phát hành vẫn qua quy trình/quyền checklists.manage). Idempotent theo (đơn vị quản lý, source_code).
 export async function POST(request: Request) {
   const auth = await requireApiPermission("checklists.manage");
   if (!auth.ok) return auth.response;
@@ -68,34 +67,48 @@ export async function POST(request: Request) {
   }
 
   const { data: sections, error: sectionError } = await admin.from("checklist_sections").insert(
-    preset.sections.map((s, index) => ({ checklist_version_id: version.id, title: s.title, description: s.description ?? null, sequence_no: (index + 1) * 10 })),
+    preset.sections.map((s, index) => ({ checklist_version_id: version.id, title: s.title, description: `Chuẩn: ${s.items.length} tiêu chí`, sequence_no: (index + 1) * 10 })),
   ).select("id,sequence_no").order("sequence_no", { ascending: true });
   if (sectionError || !sections || sections.length !== preset.sections.length) {
     await rollback();
     return NextResponse.json({ error: sectionError?.message || "Không tạo được nhóm mục." }, { status: 400 });
   }
 
-  const itemRows = preset.sections.flatMap((s, sIndex) => s.items.map((item, iIndex) => ({
+  const itemRows = preset.sections.flatMap((s, sIndex) => s.items.map((content, iIndex) => ({
     checklist_version_id: version.id,
     section_id: sections[sIndex].id,
-    content: item.content,
-    answer_type: "PASS_FAIL",
+    code: `${s.code}.${iIndex + 1}`,
+    content,
+    answer_type: "SINGLE_CHOICE",
     is_required: true,
-    allow_na: true,
-    na_reason_required: true,
-    is_critical: item.critical === true,
+    allow_na: false,
+    na_reason_required: false,
+    is_critical: false,
     scoring_enabled: true,
     score_value: 1,
-    weight: item.critical ? 2 : 1,
-    finding_on_fail: item.findingOnFail === true,
+    weight: 1,
+    finding_on_fail: false,
     evidence_required_on_fail: false,
     sequence_no: (iIndex + 1) * 10,
-    metadata: { preset_key: preset.key, preset_source_code: preset.sourceCode, preset_status: "DRAFT_NEEDS_CLINICAL_REVIEW" },
+    metadata: { preset_key: preset.key, source_code: preset.sourceCode, answer_scale: "CO_KHONG_SAI" },
   })));
-  const { error: itemError } = await admin.from("checklist_items").insert(itemRows);
-  if (itemError) {
+  const { data: insertedItems, error: itemError } = await admin.from("checklist_items").insert(itemRows).select("id");
+  if (itemError || !insertedItems || insertedItems.length !== itemRows.length) {
     await rollback();
-    return NextResponse.json({ error: itemError.message }, { status: 400 });
+    return NextResponse.json({ error: itemError?.message || "Không tạo được tiêu chí." }, { status: 400 });
+  }
+
+  const optionRows = insertedItems.flatMap((item) => PROCEDURE_ANSWER_OPTIONS.map((option, index) => ({
+    checklist_item_id: item.id,
+    option_code: option.code,
+    option_label: option.label,
+    option_value: option.value,
+    sort_order: index + 1,
+  })));
+  const { error: optionError } = await admin.from("checklist_item_options").insert(optionRows);
+  if (optionError) {
+    await rollback();
+    return NextResponse.json({ error: optionError.message }, { status: 400 });
   }
 
   return NextResponse.json({ ok: true, existing: false, id: template.id, code: template.code, name: template.name, version_id: version.id, section_count: preset.sections.length, item_count: itemRows.length });
