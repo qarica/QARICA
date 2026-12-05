@@ -30,7 +30,7 @@ function today() {
 }
 const emptySection = (): SectionState => ({ results: {}, notes: {}, saved: null, error: "", items: [], groups: [], loading: false });
 
-// Một hồ sơ - tối đa 3 phép kiểm (HSBA / Phác đồ / QTKT), mỗi phép tùy chọn, mỗi phép lưu riêng thành một lượt kiểm tra.
+// Kiểm một hồ sơ theo loại bảng kiểm đang chọn ở thanh loại (chất lượng / phác đồ / quy trình kỹ thuật); mỗi loại lưu riêng thành một lượt kiểm tra.
 export function HsbaRecordAuditClient({
   currentType,
   departments,
@@ -46,11 +46,12 @@ export function HsbaRecordAuditClient({
   const [recordReference, setRecordReference] = useState("");
   const [dischargeDate, setDischargeDate] = useState("");
   const [period, setPeriod] = useState(today().slice(0, 7));
-  const [enabled, setEnabled] = useState<Record<InternalAuditType, boolean>>({ HSBA: true, PHAC_DO_DIEU_TRI: currentType === "PHAC_DO_DIEU_TRI", QTKT_NOI_TRU: currentType === "QTKT_NOI_TRU" });
+  // Chọn nút loại nào (Bảng kiểm chất lượng / phác đồ / quy trình kỹ thuật) thì chỉ hiện đúng bảng kiểm của loại đó để chấm.
+  const enabled: Record<InternalAuditType, boolean> = { HSBA: currentType === "HSBA", PHAC_DO_DIEU_TRI: currentType === "PHAC_DO_DIEU_TRI", QTKT_NOI_TRU: currentType === "QTKT_NOI_TRU" };
   const [templateByType, setTemplateByType] = useState<Record<InternalAuditType, string>>({
     HSBA: templates.find((t) => t.auditType === "HSBA")?.id || "",
-    PHAC_DO_DIEU_TRI: "",
-    QTKT_NOI_TRU: "",
+    PHAC_DO_DIEU_TRI: templates.find((t) => t.auditType === "PHAC_DO_DIEU_TRI")?.id || "",
+    QTKT_NOI_TRU: templates.find((t) => t.auditType === "QTKT_NOI_TRU")?.id || "",
   });
   const [sections, setSections] = useState<Record<InternalAuditType, SectionState>>({ HSBA: emptySection(), PHAC_DO_DIEU_TRI: emptySection(), QTKT_NOI_TRU: emptySection() });
   const [pickerOpen, setPickerOpen] = useState<Record<InternalAuditType, boolean>>({ HSBA: false, PHAC_DO_DIEU_TRI: false, QTKT_NOI_TRU: false });
@@ -144,7 +145,7 @@ export function HsbaRecordAuditClient({
     setMessage("");
     if (!departmentId) return setError("Chưa chọn khoa/phòng.");
     if (!recordReference.trim()) return setError("Chưa nhập mã/số hồ sơ.");
-    if (!pendingTypes.length) return setError("Chưa chọn phép kiểm nào (hoặc tất cả đã lưu).");
+    if (!pendingTypes.length) return setError("Lượt kiểm này đã lưu - bấm Hồ sơ mới để kiểm hồ sơ khác.");
     if (pendingTypes.includes("HSBA") && !dischargeDate) return setError("Chưa nhập ngày ra viện (cần cho kiểm chất lượng HSBA).");
     setBusy(true);
     const problems: string[] = [];
@@ -155,7 +156,7 @@ export function HsbaRecordAuditClient({
     }
     setBusy(false);
     if (problems.length) setError(problems.join(" "));
-    else setMessage(`Đã lưu ${pendingTypes.length} phép kiểm cho hồ sơ "${recordReference.trim()}".`);
+    else setMessage(`Đã lưu lượt kiểm cho hồ sơ "${recordReference.trim()}".`);
   }
 
   function resetRecord() {
@@ -173,7 +174,7 @@ export function HsbaRecordAuditClient({
       <div className="panel-title">
         <div>
           <h2>Kiểm hồ sơ</h2>
-          <p>Nhập hồ sơ một lần, tích các phép kiểm cần làm. Không bắt buộc kiểm đủ cả ba.</p>
+          <p>{INTERNAL_AUDIT_TYPE_LABEL[currentType]}: {CHECK_HINT[currentType]} Cần kiểm loại khác cho cùng hồ sơ thì chọn nút loại tương ứng phía trên.</p>
         </div>
         {anySaved ? <button type="button" className="button secondary small" onClick={resetRecord}>Hồ sơ mới</button> : null}
       </div>
@@ -191,17 +192,14 @@ export function HsbaRecordAuditClient({
       {enabled.HSBA ? <p className="subline hsba-period-hint">Kỳ báo cáo HSBA tự động theo ngày ra viện{dischargeDate ? ` (${dischargeDate.slice(0, 7)})` : ""}.</p> : null}
 
       <div className="hsba-check-grid">
-        {INTERNAL_AUDIT_TYPES.map((type) => {
+        {INTERNAL_AUDIT_TYPES.filter((t) => t === currentType).map((type) => {
           const usesDocument = auditTypeUsesDocument(type);
           const options = templates.filter((t) => t.auditType === type);
           const template = templateOf(type);
           const section = sections[type];
           return (
             <section key={type} className={`hsba-check-card${enabled[type] ? " is-on" : ""}`}>
-              <label className="inline-check hsba-check-head">
-                <input type="checkbox" checked={enabled[type]} disabled={!!section.saved} onChange={(e) => setEnabled((v) => ({ ...v, [type]: e.target.checked }))} />
-                <span><strong>{INTERNAL_AUDIT_TYPE_LABEL[type]}</strong><small className="muted"> {CHECK_HINT[type]}</small></span>
-              </label>
+              <div className="hsba-check-head"><strong>{INTERNAL_AUDIT_TYPE_LABEL[type]}</strong></div>
               {enabled[type] ? (
                 <div className="hsba-check-body">
                   <div className="hsba-check-template">
@@ -249,7 +247,7 @@ export function HsbaRecordAuditClient({
         {error ? <div className="alert error">{error}</div> : null}
         {message ? <div className="alert success">{message}</div> : null}
         <button type="button" className="button primary" disabled={busy || !pendingTypes.length || !departmentId} onClick={() => void submit()}>
-          {busy ? "Đang lưu..." : pendingTypes.length > 1 ? `Lưu ${pendingTypes.length} phép kiểm` : "Lưu lượt kiểm tra"}
+          {busy ? "Đang lưu..." : "Lưu lượt kiểm tra"}
         </button>
       </div>
     </section>

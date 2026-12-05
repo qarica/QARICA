@@ -228,9 +228,9 @@ describe("Audit nội bộ KHTH splits QTKT nội trú into its own third audit_
 
   it("labels each of the 3 types distinctly, no longer combining phác đồ and QTKT under one label", () => {
     const types = read("src/lib/internal-audit-types.ts");
-    expect(types).toContain('HSBA: "Hồ sơ bệnh án",');
-    expect(types).toContain('PHAC_DO_DIEU_TRI: "Phác đồ điều trị",');
-    expect(types).toContain('QTKT_NOI_TRU: "QTKT nội trú",');
+    expect(types).toContain('HSBA: "Bảng kiểm chất lượng",');
+    expect(types).toContain('PHAC_DO_DIEU_TRI: "Bảng kiểm phác đồ điều trị",');
+    expect(types).toContain('QTKT_NOI_TRU: "Bảng kiểm quy trình kỹ thuật",');
     expect(types).not.toContain("Phác đồ & QTKT nội trú");
   });
 });
