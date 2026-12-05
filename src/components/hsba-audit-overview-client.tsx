@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { INTERNAL_AUDIT_TYPE_LABEL, type InternalAuditType } from "@/lib/internal-audit-types";
 
 import { VnDateInput } from "@/components/vn-date-input";
@@ -162,6 +162,25 @@ export function HsbaAuditOverviewClient({
     setResultsByItem((v) => ({ ...v, [itemId]: result }));
   }
 
+  // QTKT dùng đúng nhãn biểu mẫu giấy Có / Không / Sai (lưu vẫn là PASS / FAIL / PARTIAL của engine audit).
+  const labels = auditType === "QTKT_NOI_TRU"
+    ? { options: [{ value: "PASS", label: "Có" }, { value: "FAIL", label: "Không" }, { value: "PARTIAL", label: "Sai" }] as const, passAll: "Chấm Có cho mục còn trống", passGroup: "Có cả nhóm" }
+    : { options: [{ value: "PASS", label: "Đạt" }, { value: "PARTIAL", label: "Đạt một phần" }, { value: "FAIL", label: "Không đạt" }, { value: "NA", label: "Không áp dụng" }] as const, passAll: "Chấm Đạt cho mục còn trống", passGroup: "Đạt cả nhóm" };
+  const gradedCount = checklistItems.filter((i) => resultsByItem[i.id]).length;
+  const failCount = checklistItems.filter((i) => resultsByItem[i.id] === "FAIL" || resultsByItem[i.id] === "PARTIAL").length;
+  // "Chấm đạt hết": chỉ điền các tiêu chí còn trống, giữ nguyên mục đã chấm (kể cả ngoại lệ đã ghi lỗi).
+  function passAll(items: ChecklistItem[]) {
+    setResultsByItem((v) => {
+      const next = { ...v };
+      for (const item of items) if (!next[item.id]) next[item.id] = "PASS";
+      return next;
+    });
+  }
+  function clearAll() {
+    setResultsByItem({});
+    setNotesByItem({});
+  }
+
   // Structural grouping uses group_id only. category is auxiliary metadata.
   const groupedItems = (() => {
     const byGroup = new Map<string | null, ChecklistItem[]>();
@@ -304,80 +323,82 @@ export function HsbaAuditOverviewClient({
           {auditType === "HSBA" ? (
             <p className="subline hsba-period-hint">Kỳ báo cáo: {effectivePeriod || "-"} (tự động theo ngày ra viện, không chọn tay).</p>
           ) : null}
-          <div className="table-wrap hsba-scoring-mobile">
-            <table>
-              <thead>
-                <tr>
-                  <th>Tiêu chí</th>
-                  <th style={{ width: 360 }}>Kết quả</th>
-                  <th style={{ width: 220 }}>Ghi chú lỗi (nếu có)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {loadingItems ? (
-                  <tr>
-                    <td colSpan={3} className="empty-state compact">
-                      Đang tải tiêu chí...
-                    </td>
-                  </tr>
-                ) : null}
-                {!loadingItems && groupedItems.map((group) => (
-                  <Fragment key={group.id}>
-                    {showGroupHeaders ? (
-                      <tr className="hsba-category-row">
-                        <td colSpan={3}><strong>{group.name}</strong></td>
-                      </tr>
-                    ) : null}
-                    {group.items.map((item) => (
-                      <tr key={item.id}>
-                        <td>{item.content}</td>
-                        <td>
-                          <div className="hsba-result-toggle">
-                            <button type="button" className={`button small ${resultsByItem[item.id] === "PASS" ? "primary" : "secondary"}`} onClick={() => setResult(item.id, "PASS")}>
-                              Đạt
+          <div className="hsba-score" aria-busy={loadingItems}>
+            {checklistItems.length ? (
+              <div className="hsba-score-toolbar">
+                <div className="hsba-score-progress" role="status">
+                  <strong>{gradedCount}/{checklistItems.length}</strong> tiêu chí đã chấm
+                  {failCount ? <span className="hsba-score-fail-count"> · {failCount} chưa đạt</span> : null}
+                  <span className="hsba-score-bar" aria-hidden="true"><span style={{ width: `${Math.round((gradedCount / checklistItems.length) * 100)}%` }} /></span>
+                </div>
+                <div className="hsba-score-actions">
+                  <button type="button" className="button small primary" onClick={() => passAll(checklistItems)} disabled={gradedCount === checklistItems.length}>
+                    {labels.passAll}
+                  </button>
+                  <button type="button" className="button small secondary" onClick={clearAll} disabled={!gradedCount}>
+                    Xóa chấm
+                  </button>
+                </div>
+              </div>
+            ) : null}
+            {loadingItems ? <div className="empty-state compact">Đang tải tiêu chí...</div> : null}
+            {!loadingItems && groupedItems.map((group) => {
+              const groupGraded = group.items.filter((i) => resultsByItem[i.id]).length;
+              return (
+                <section className="hsba-score-group" key={group.id}>
+                  {showGroupHeaders ? (
+                    <div className="hsba-score-group-head">
+                      <strong>{group.name}</strong>
+                      <span className="hsba-score-group-count">{groupGraded}/{group.items.length}</span>
+                      <button type="button" className="button small secondary" onClick={() => passAll(group.items)} disabled={groupGraded === group.items.length}>
+                        {labels.passGroup}
+                      </button>
+                    </div>
+                  ) : null}
+                  {group.items.map((item, index) => {
+                    const current = resultsByItem[item.id];
+                    return (
+                      <div className={`hsba-score-item${current ? ` is-${current.toLowerCase()}` : ""}`} key={item.id}>
+                        <div className="hsba-score-title"><span className="hsba-score-no">{index + 1}</span><span>{item.content}</span></div>
+                        <div className="hsba-score-buttons" role="group" aria-label={`Kết quả: ${item.content}`}>
+                          {labels.options.map((option) => (
+                            <button
+                              type="button"
+                              key={option.value}
+                              className={`hsba-score-btn is-${option.value.toLowerCase()}${current === option.value ? " active" : ""}`}
+                              aria-pressed={current === option.value}
+                              onClick={() => setResult(item.id, option.value)}
+                            >
+                              {option.label}
                             </button>
-                            <button type="button" className={`button small ${resultsByItem[item.id] === "PARTIAL" ? "primary" : "secondary"}`} onClick={() => setResult(item.id, "PARTIAL")}>
-                              Đạt một phần
-                            </button>
-                            <button type="button" className={`button small ${resultsByItem[item.id] === "FAIL" ? "primary" : "secondary"}`} onClick={() => setResult(item.id, "FAIL")}>
-                              Không đạt
-                            </button>
-                            <button type="button" className={`button small ${resultsByItem[item.id] === "NA" ? "primary" : "secondary"}`} onClick={() => setResult(item.id, "NA")}>
-                              Không áp dụng
-                            </button>
-                          </div>
-                        </td>
-                        <td>
-                          {resultsByItem[item.id] === "FAIL" || resultsByItem[item.id] === "PARTIAL" ? (
-                            <input
-                              className="input"
-                              placeholder="Mô tả lỗi cụ thể..."
-                              value={notesByItem[item.id] || ""}
-                              onChange={(e) => setNotesByItem((v) => ({ ...v, [item.id]: e.target.value }))}
-                            />
-                          ) : (
-                            "-"
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </Fragment>
-                ))}
-                {!loadingItems && !checklistItems.length ? (
-                  <tr>
-                    <td colSpan={3} className="empty-state compact">
-                      {!templates.length
-                        ? canManage
-                          ? 'Chưa có mẫu bảng kiểm nào đã phát hành - vào tab "Bảng kiểm" để tạo và phát hành.'
-                          : 'Chưa có mẫu bảng kiểm nào đã phát hành. Liên hệ quản trị viên.'
-                        : canManage
-                          ? 'Mẫu bảng kiểm này chưa có tiêu chí nào - vào tab "Bảng kiểm" để khai báo.'
-                          : 'Chưa có tiêu chí nào. Việc khai báo cần quyền "Quản lý kiểm tra chất lượng HSBA" - liên hệ quản trị viên.'}
-                    </td>
-                  </tr>
-                ) : null}
-              </tbody>
-            </table>
+                          ))}
+                        </div>
+                        {current === "FAIL" || current === "PARTIAL" ? (
+                          <input
+                            className="input hsba-score-note"
+                            placeholder="Mô tả lỗi cụ thể..."
+                            aria-label={`Ghi chú lỗi: ${item.content}`}
+                            value={notesByItem[item.id] || ""}
+                            onChange={(e) => setNotesByItem((v) => ({ ...v, [item.id]: e.target.value }))}
+                          />
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </section>
+              );
+            })}
+            {!loadingItems && !checklistItems.length ? (
+              <div className="empty-state compact">
+                {!templates.length
+                  ? canManage
+                    ? 'Chưa có mẫu bảng kiểm nào đã phát hành - vào tab "Bảng kiểm" để tạo và phát hành.'
+                    : 'Chưa có mẫu bảng kiểm nào đã phát hành. Liên hệ quản trị viên.'
+                  : canManage
+                    ? 'Mẫu bảng kiểm này chưa có tiêu chí nào - vào tab "Bảng kiểm" để khai báo.'
+                    : 'Chưa có tiêu chí nào. Việc khai báo cần quyền "Quản lý kiểm tra chất lượng HSBA" - liên hệ quản trị viên.'}
+              </div>
+            ) : null}
           </div>
           <div className="hsba-save-row">
             {error ? <div className="alert error">{error}</div> : null}
