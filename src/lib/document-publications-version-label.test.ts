@@ -160,11 +160,10 @@ describe("Document publications - thu gọn 'Đề nghị văn bản mới' mặ
     expect(client).toContain('mobileFormOpen ? "dp-form mobile-collapsible-form dp-request-form is-open" : "dp-form mobile-collapsible-form dp-request-form"');
   });
 
-  it("CSS thu gọn dp-request-form ở desktop (min-width:761px), không đụng mobile-form-toggle dùng chung", () => {
-    const block = css.slice(css.indexOf("thu gọn mặc định ở cả desktop"), css.indexOf("thu gọn mặc định ở cả desktop") + 500);
-    expect(block).toContain(".document-publications-overview .dp-request-toggle{display:flex!important");
-    expect(block).toContain(".document-publications-overview .dp-request-form:not(.is-open){display:none!important}");
-    expect(block).toContain(".document-publications-overview .dp-request-form.is-open{display:grid!important}");
+  it("desktop: form Tạo yêu cầu luôn hiện (nút bật bị ẩn ≥761px nên thu gọn ở desktop làm mất ô thao tác); mobile vẫn thu gọn", () => {
+    const block = css.slice(css.indexOf('"Tạo yêu cầu": trên desktop form luôn hiện'), css.indexOf('"Tạo yêu cầu": trên desktop form luôn hiện') + 500);
+    expect(block).toContain(".document-publications-overview .dp-request-form{display:grid!important}");
+    expect(block).not.toContain(":not(.is-open){display:none!important}");
   });
 
   it("mobileFormOpen vẫn khởi tạo false - thu gọn là mặc định, không phải mở sẵn", () => {

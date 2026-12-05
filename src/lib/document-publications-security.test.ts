@@ -565,15 +565,30 @@ describe("Document publications: nhắc hạn xem xét lại + thống kê toàn
   // "Đang xử lý" (thao tác chính) xuống dưới fold trên mobile. Thay vì tách
   // hẳn sang tab/menu con, dời panel xuống sau "Đang xử lý" (ngay trước Thư
   // viện văn bản) và thu gọn mặc định - vẫn 1 trang, không mất ngữ cảnh.
-  it("panel Thống kê toàn viện theo khoa/phòng đã bị ẩn; còn lại Thống kê theo loại văn bản nằm giữa Đang xử lý và Thư viện văn bản", () => {
+  it("Thống kê theo loại văn bản nằm trên cùng, trước Tạo yêu cầu (đã dời lên theo yêu cầu); không còn panel thống kê theo khoa/phòng", () => {
     const client = read("src/components/document-publications-client.tsx");
     expect(client).not.toContain("statsOpen");
-    const inProgressIdx = client.indexOf("Đang xử lý</h2>");
     const typeIdx = client.indexOf("Thống kê theo loại văn bản</h2>");
+    const requestIdx = client.indexOf("Tạo yêu cầu</h2>");
+    const inProgressIdx = client.indexOf("Đang xử lý</h2>");
     const libraryIdx = client.indexOf("Thư viện văn bản</h2>");
-    expect(inProgressIdx).toBeGreaterThan(-1);
-    expect(typeIdx).toBeGreaterThan(inProgressIdx);
-    expect(libraryIdx).toBeGreaterThan(typeIdx);
+    expect(typeIdx).toBeGreaterThan(-1);
+    expect(requestIdx).toBeGreaterThan(typeIdx);
+    expect(inProgressIdx).toBeGreaterThan(requestIdx);
+    expect(libraryIdx).toBeGreaterThan(inProgressIdx);
+  });
+
+  it("form Tạo yêu cầu luôn hiện trên desktop (nút bật bị ẩn ≥761px nên không được thu gọn ở desktop) - không mất ô thao tác", () => {
+    const css = read("src/app/final-visual-lock.css");
+    expect(css).not.toMatch(/\.dp-request-form:not\(\.is-open\)\{display:none!important\}\s*\n\s*\.document-publications-overview \.dp-request-form\.is-open/);
+    expect(css).toContain(".document-publications-overview .dp-request-form{display:grid!important}");
+  });
+
+  it("ô tìm kiếm dùng giá trị hoãn (useDeferredValue) để gõ không bị giật khi lọc danh sách lớn", () => {
+    const client = read("src/components/document-publications-client.tsx");
+    expect(client).toContain("useDeferredValue(libraryQuery)");
+    expect(client).toContain("useDeferredValue(listQuery)");
+    expect(client).toContain("deferredLibraryQuery.trim()");
   });
 
   // Bug thật phát hiện qua ảnh chụp desktop thực tế: final-visual-lock.css ẩn

@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useDeferredValue, useMemo, useState } from "react";
 import type { DataTableColumn } from "@/components/data-table-shared";
 import { downloadXlsx } from "@/lib/xlsx-browser";
 import type { XlsxCell } from "@/lib/xlsx-rows";
@@ -136,6 +136,8 @@ export function IncomingDocumentsClient({
   // bộ lọc tình trạng; mặc định "Tất cả".
   const [trackingStatus, setTrackingStatus] = useState<"all" | "active" | "done">("all");
   const [query, setQuery] = useState("");
+  // Gõ tìm không khóa ô nhập: lọc theo giá trị hoãn để danh sách lớn không làm giật.
+  const deferredQuery = useDeferredValue(query);
   const [receivedAt, setReceivedAt] = useState(today());
   const [issuingAuthority, setIssuingAuthority] = useState("");
   const [summary, setSummary] = useState("");
@@ -177,7 +179,7 @@ export function IncomingDocumentsClient({
     if (view === "assign" && (!!d.department_id || !!d.completed_at)) return false;
     if (view === "tracking" && trackingStatus === "active" && !!d.completed_at) return false;
     if (view === "tracking" && trackingStatus === "done" && !d.completed_at) return false;
-    const needle = query.trim().toLocaleLowerCase("vi");
+    const needle = deferredQuery.trim().toLocaleLowerCase("vi");
     return !needle || [d.summary, d.issuing_authority, d.document_no, d.received_no, departmentName(d.department_id)].some((v) => String(v ?? "").toLocaleLowerCase("vi").includes(needle));
   });
 

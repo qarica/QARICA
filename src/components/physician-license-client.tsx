@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useDeferredValue, useState } from "react";
 
 import { DataTable, type DataTableColumn } from "@/components/data-table";
 import { VnDateInput } from "@/components/vn-date-input";
@@ -52,6 +52,8 @@ export function PhysicianLicenseClient({
   const [registrations, setRegistrations] = useState(initialRegistrations);
   const [showCreate, setShowCreate] = useState(false);
   const [search, setSearch] = useState("");
+  // Gõ tìm không khóa ô nhập: lọc theo giá trị hoãn để danh sách lớn không làm giật.
+  const deferredSearch = useDeferredValue(search);
   const [departmentId, setDepartmentId] = useState(departments[0]?.id || "");
   const [physicianName, setPhysicianName] = useState("");
   const [physicianCode, setPhysicianCode] = useState("");
@@ -188,7 +190,7 @@ export function PhysicianLicenseClient({
   const attentionDay = today();
   const attentionLimit = new Date(Date.parse(`${attentionDay}T00:00:00Z`) + 7 * 86400000).toISOString().slice(0, 10);
   const byAttention = (r: Registration) => !attention || (r.status === "PENDING" && (attention === "overdue" ? r.deadline < attentionDay : r.deadline >= attentionDay && r.deadline <= attentionLimit));
-  const visible = (onlyPending ? registrations.filter((r) => r.status === "PENDING") : registrations).filter(byAttention).filter((r) => !search.trim() || [r.physician_name, r.physician_code, departmentName(r.department_id)].some((v) => String(v ?? "").toLocaleLowerCase("vi").includes(search.trim().toLocaleLowerCase("vi"))));
+  const visible = (onlyPending ? registrations.filter((r) => r.status === "PENDING") : registrations).filter(byAttention).filter((r) => !deferredSearch.trim() || [r.physician_name, r.physician_code, departmentName(r.department_id)].some((v) => String(v ?? "").toLocaleLowerCase("vi").includes(deferredSearch.trim().toLocaleLowerCase("vi"))));
   const now = today();
 
   // Cột của bảng "Danh sách theo dõi". Dòng đang sửa (editingId) hiển thị ô nhập thay cho giá trị.

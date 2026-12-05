@@ -1003,13 +1003,10 @@ html,body{background:var(--qf-bg)!important;color:var(--qf-text)!important}
  .pt-overview .mobile-form-toggle{display:none!important}
 }
 
-/* "Đề nghị văn bản mới" thu gọn mặc định ở cả desktop (không chỉ mobile) -
-   form ít dùng hằng ngày hơn "Đang xử lý"/"Thư viện văn bản", thu gọn giúp
-   trang đỡ dài mà không cần tách hẳn thành menu con riêng. */
+/* "Tạo yêu cầu": trên desktop form luôn hiện (nút bật bị ẩn bởi umc-theme.css từ ≥761px, nên không thể thu gọn
+   ở desktop - từng gây mất ô thao tác). Mobile vẫn thu gọn bằng nút bật ở khối @media(max-width:760px) phía trên. */
 @media(min-width:761px){
- .document-publications-overview .dp-request-toggle{display:flex!important;width:auto;margin:0 0 12px}
- .document-publications-overview .dp-request-form:not(.is-open){display:none!important}
- .document-publications-overview .dp-request-form.is-open{display:grid!important}
+ .document-publications-overview .dp-request-form{display:grid!important}
 }
 
 .mobile-module-redesign .mobile-workflow-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}

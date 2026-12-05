@@ -53,6 +53,15 @@ export function HsbaScoringList({
     for (const item of target) if (!next[item.id]) next[item.id] = "PASS";
     onResults(next);
   }
+  // Tick cả cột trong nhóm: đặt mọi tiêu chí về một kết quả; bấm lại khi đã chọn hết thì bỏ chọn cột đó.
+  function setColumn(target: ScoringItem[], value: ScoreResult, allOn: boolean) {
+    const next = { ...results };
+    for (const item of target) {
+      if (allOn) delete next[item.id];
+      else next[item.id] = value;
+    }
+    onResults(next);
+  }
   function clearAll() {
     onResults({});
     onNotes({});
@@ -87,11 +96,23 @@ export function HsbaScoringList({
             )}
             <div className="hsba-score-grid-head" style={gridStyle}>
               <span>Tiêu chí</span>
-              {labels.options.map((option) => option.value === "PASS" ? (
-                <button type="button" key={option.value} className="hsba-score-col is-pass hsba-score-col-all" disabled={disabled || groupGraded === group.items.length} onClick={() => passAll(group.items)} title={`${labels.passGroup} (chỉ điền mục còn trống)`}>
-                  {option.label}<span className="hsba-score-col-hint">chọn tất cả</span>
-                </button>
-              ) : <span key={option.value} className={`hsba-score-col is-${option.value.toLowerCase()}`}>{option.label}</span>)}
+              {labels.options.map((option) => {
+                const allOn = group.items.length > 0 && group.items.every((i) => results[i.id] === option.value);
+                return (
+                  <button
+                    type="button"
+                    key={option.value}
+                    className={`hsba-score-col hsba-score-col-all is-${option.value.toLowerCase()}${allOn ? " on" : ""}`}
+                    disabled={disabled}
+                    aria-pressed={allOn}
+                    onClick={() => setColumn(group.items, option.value, allOn)}
+                    title={allOn ? `Bỏ chọn "${option.label}" cả nhóm` : `Chọn "${option.label}" cho tất cả tiêu chí trong nhóm`}
+                  >
+                    <span className="hsba-score-colbox" aria-hidden="true" />
+                    <span>{option.label}</span>
+                  </button>
+                );
+              })}
             </div>
             {group.items.map((item, index) => {
               const current = results[item.id];

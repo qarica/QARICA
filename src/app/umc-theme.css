@@ -799,7 +799,24 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
   .workspace-app .hsba-score-row .hsba-score-title{grid-column:1/-1;margin-bottom:6px}
   .workspace-app .hsba-score-cell-label{display:block}
 }
-.workspace-app .hsba-score-col-all{display:flex;flex-direction:column;align-items:center;gap:1px;border:1px dashed #86c9a3;border-radius:8px;background:#f1faf5;padding:3px 4px;font:inherit;font-weight:700;cursor:pointer}
-.workspace-app .hsba-score-col-all:hover:not(:disabled){background:#dcf3e6}
+
+/* Kiểm soát tài liệu: thống kê theo loại - ô nhỏ đều nhau ngay dưới KPI, thanh tỷ trọng ở đáy */
+.workspace-app .dp-type-tiles{list-style:none;margin:0;padding:14px 16px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.workspace-app .dp-type-tile{--t-dot:var(--umc-blue-dot);--t-bg:var(--umc-blue);--t-ink:var(--umc-blue-ink);position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:12px 14px;border:1px solid #d9e2ee;border-radius:var(--umc-r-sm);background:#fff}
+.workspace-app .dp-type-tile.tone-1{--t-dot:var(--umc-green-dot);--t-bg:var(--umc-green);--t-ink:var(--umc-green-ink)}
+.workspace-app .dp-type-tile.tone-2{--t-dot:var(--umc-amber-dot);--t-bg:var(--umc-amber);--t-ink:var(--umc-amber-ink)}
+.workspace-app .dp-type-tile.tone-3{--t-dot:var(--umc-violet-dot);--t-bg:var(--umc-violet);--t-ink:var(--umc-violet-ink)}
+.workspace-app .dp-type-name{min-width:0;font-size:13px;font-weight:500;color:#1f2d3d;line-height:1.35;overflow-wrap:anywhere}
+.workspace-app .dp-type-count{padding:2px 11px;border-radius:999px;background:var(--t-bg);color:var(--t-ink);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.workspace-app .dp-type-bar{grid-column:1/-1;display:block;height:4px;border-radius:4px;background:#edf1f7;overflow:hidden}
+.workspace-app .dp-type-bar>span{display:block;height:100%;width:var(--w,0%);background:var(--t-dot);border-radius:4px}
+/* Thư viện nhiều văn bản: bỏ qua dựng khung hình cho thư mục ngoài màn hình để gõ tìm không giật */
+.workspace-app .document-publications-overview .dp-folder{content-visibility:auto;contain-intrinsic-size:auto 56px}
+/* Tick cả cột: ô vuông nhỏ cạnh nhãn cột, đầy khi mọi tiêu chí trong nhóm đã chọn kết quả đó */
+.workspace-app .hsba-score-col-all{display:flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:3px 4px;border:1px solid transparent;border-radius:8px;background:transparent;font:inherit;font-size:12px;font-weight:700;line-height:1.2;text-align:left;cursor:pointer}
+.workspace-app .hsba-score-col-all:hover:not(:disabled){background:#f1f5fb;border-color:#d9e2ee}
 .workspace-app .hsba-score-col-all:disabled{opacity:.5;cursor:default}
-.workspace-app .hsba-score-col-hint{font-size:10px;font-weight:500;color:var(--umc-green-ink)}
+.workspace-app .hsba-score-colbox{flex:0 0 auto;width:16px;height:16px;border:2px solid currentColor;border-radius:4px;background:#fff;position:relative}
+.workspace-app .hsba-score-col-all.on .hsba-score-colbox{background:currentColor}
+.workspace-app .hsba-score-col-all.on .hsba-score-colbox::after{content:"";position:absolute;left:3px;top:0;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.workspace-app .hsba-score-col-all.is-na{color:#5b6f86}

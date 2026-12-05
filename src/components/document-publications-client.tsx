@@ -3,7 +3,7 @@
 import { downloadXlsx } from "@/lib/xlsx-browser";
 import { htmlToRows } from "@/lib/xlsx-rows";
 import Link from "next/link";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useDeferredValue, useMemo, useState } from "react";
 import { departmentIconName } from "@/lib/department-icons";
 import { DataTable, type DataTableColumn } from "@/components/data-table";
 import { Icon } from "@/components/icon";
@@ -100,6 +100,8 @@ export function DocumentPublicationsClient({
   // xuống dưới fold trên mobile. Dời xuống gần Thư viện văn bản + thu gọn
   // mặc định thay vì tách hẳn sang tab/menu con riêng.
   const [listQuery, setListQuery] = useState("");
+  // Gõ tìm không khóa ô nhập: danh sách lọc theo giá trị hoãn (React ưu tiên cập nhật ô nhập trước).
+  const deferredListQuery = useDeferredValue(listQuery);
   const [title, setTitle] = useState("");
   const [documentType, setDocumentType] = useState<DocumentPublicationType>(DOCUMENT_TYPES[0]);
   const [draftingDepartmentId, setDraftingDepartmentId] = useState("");
@@ -151,6 +153,7 @@ export function DocumentPublicationsClient({
   // không dòng nào đè mất trạng thái của dòng khác.
   const [fileBusyIds, setFileBusyIds] = useState<Set<string>>(new Set());
   const [libraryQuery, setLibraryQuery] = useState("");
+  const deferredLibraryQuery = useDeferredValue(libraryQuery);
 
   // Sửa thông tin 1 văn bản đã tạo - chữa lỗi gõ nhầm tên/đơn vị soạn thảo/
   // người đề nghị/lý do ở mọi bước. KHÔNG còn sửa được mã văn bản/ngày hiệu
@@ -792,6 +795,27 @@ export function DocumentPublicationsClient({
         </button>
       </div>
 
+      <section className="panel dp-type-panel">
+        <div className="panel-title">
+          <div>
+            <h2><span className="dp-section-icon"><Icon name="pie-chart" size={15} /></span>Thống kê theo loại văn bản</h2>
+            <p>Tỷ trọng từng loại trên toàn bộ văn bản của tổ chức.</p>
+          </div>
+        </div>
+        <ul className="dp-type-tiles">
+          {statsByType.map((row, index) => {
+            const max = Math.max(1, ...statsByType.map((r) => r.count));
+            return (
+              <li key={row.key} className={`dp-type-tile tone-${index % 4}`} style={{ ["--w" as string]: `${Math.max(3, Math.round((row.count / max) * 100))}%` }}>
+                <span className="dp-type-name">{row.name}</span>
+                <strong className="dp-type-count">{row.count}</strong>
+                <span className="dp-type-bar" aria-hidden="true"><span /></span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
       <section className="panel">
         <div className="panel-title">
           <div>
@@ -871,7 +895,7 @@ export function DocumentPublicationsClient({
         </div>
         <div className="mobile-workflow-filters"><input className="input" aria-label="Tìm văn bản" placeholder="Tìm tên văn bản đang xử lý..." value={listQuery} onChange={(e) => setListQuery(e.target.value)} /></div>
         <div className="work-list">
-          {inProgress.filter((d) => attention !== "stage_overdue" || (!!d.stage_due_date && d.stage_due_date.slice(0, 10) < today)).filter((d) => !listQuery.trim() || d.title.toLocaleLowerCase("vi").includes(listQuery.trim().toLocaleLowerCase("vi"))).map((d) => {
+          {inProgress.filter((d) => attention !== "stage_overdue" || (!!d.stage_due_date && d.stage_due_date.slice(0, 10) < today)).filter((d) => !deferredListQuery.trim() || d.title.toLocaleLowerCase("vi").includes(deferredListQuery.trim().toLocaleLowerCase("vi"))).map((d) => {
             const overdue = !!d.stage_due_date && d.stage_due_date < today;
             return (
               <div className="work-row" key={d.id}>
@@ -1027,24 +1051,6 @@ export function DocumentPublicationsClient({
 
       <section className="panel">
         <div className="panel-title">
-          <h2><span className="dp-section-icon"><Icon name="pie-chart" size={15} /></span>Thống kê theo loại văn bản</h2>
-        </div>
-        <div className="dp-stats-grid">
-          <div>
-            <ul className="dp-stats-list">
-              {statsByType.map((row) => (
-                <li key={row.key} style={{ ["--w" as string]: `${Math.round((row.count / Math.max(1, ...statsByType.map((r) => r.count))) * 100)}%` }}>
-                  <span>{row.name}</span>
-                  <strong>{row.count}</strong>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section className="panel">
-        <div className="panel-title">
           <div>
             <h2><span className="dp-section-icon"><Icon name="folder-archive" size={15} /></span>Thư viện văn bản</h2>
             <p>Văn bản đã phát hành, chia theo thư mục khoa/phòng soạn thảo - bấm vào thư mục để xem, có thể đính kèm file lưu trữ cho từng văn bản.</p>
@@ -1056,7 +1062,7 @@ export function DocumentPublicationsClient({
           </div>
         ) : null}
         {publishedGroups.map((group) => {
-          const q = libraryQuery.trim().toLocaleLowerCase("vi");
+          const q = deferredLibraryQuery.trim().toLocaleLowerCase("vi");
           const reviewDocs = attention === "review_overdue" ? group.docs.filter((d) => !!d.review_date && d.review_date.slice(0, 10) < today) : group.docs;
           const matchingDocs = q ? reviewDocs.filter((d) => d.title.toLocaleLowerCase("vi").includes(q) || (d.document_code || "").toLocaleLowerCase("vi").includes(q)) : reviewDocs;
           if (!matchingDocs.length) return null;

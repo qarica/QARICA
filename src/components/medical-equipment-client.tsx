@@ -1,5 +1,5 @@
 "use client";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useDeferredValue, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { DataTable } from "@/components/data-table";
@@ -94,6 +94,8 @@ function toForm(e: Equipment): Form {
 export function MedicalEquipmentClient({ initialEquipment, departments, canManage, onlyStatus }: { initialEquipment: Equipment[]; departments: Department[]; canManage: boolean; onlyStatus?: EquipmentStatus }) {
   const router = useRouter();
   const [search, setSearch] = useState("");
+  // Gõ tìm không khóa ô nhập: lọc theo giá trị hoãn để danh sách lớn không làm giật.
+  const deferredSearch = useDeferredValue(search);
   const [showInactive, setShowInactive] = useState(false);
   // Phản hồi thực tế: department_label nhập tự do đợt số hóa đầu không khớp
   // tên khoa/phòng đã cấu hình - bộ lọc này giúp tìm nhanh các dòng còn
@@ -106,13 +108,13 @@ export function MedicalEquipmentClient({ initialEquipment, departments, canManag
   const unmappedCount = useMemo(() => initialEquipment.filter((e) => !e.department_id && e.department_label).length, [initialEquipment]);
 
   const rows = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = deferredSearch.trim().toLowerCase();
     return initialEquipment
       .filter((e) => !onlyStatus || e.status === onlyStatus)
       .filter((e) => showInactive || e.status !== "INACTIVE")
       .filter((e) => !onlyUnmapped || (!e.department_id && e.department_label))
       .filter((e) => !q || [e.equipment_name, e.model_code, e.manufacturer, e.machine_code, e.registration_number, departments.find((d) => d.id === e.department_id)?.name, e.department_label].some((v) => (v || "").toLowerCase().includes(q)));
-  }, [initialEquipment, search, showInactive, onlyUnmapped, departments, onlyStatus]);
+  }, [initialEquipment, deferredSearch, showInactive, onlyUnmapped, departments, onlyStatus]);
 
   // Phân trang phía trình duyệt: sổ có ~280+ thiết bị, vẽ hết một lần làm trang rất nặng.
   const EQUIPMENT_PAGE_SIZE = 40;

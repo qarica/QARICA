@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useDeferredValue, useState } from "react";
 
 type Department = { id: string; name: string };
 type Req = {
@@ -47,6 +47,8 @@ export function ProcurementRequestsClient({
   const [mobileFormOpen, setMobileFormOpen] = useState(false);
   const [requests, setRequests] = useState(initialRequests);
   const [listQuery, setListQuery] = useState("");
+  // Gõ tìm không khóa ô nhập: lọc theo giá trị hoãn để danh sách lớn không làm giật.
+  const deferredListQuery = useDeferredValue(listQuery);
   const [urgentOnly, setUrgentOnly] = useState(false);
   const [departmentId, setDepartmentId] = useState(departments[0]?.id || "");
   const [requestType, setRequestType] = useState<"NEW_PURCHASE" | "REPAIR" | "TRANSFER">("NEW_PURCHASE");
@@ -174,7 +176,7 @@ export function ProcurementRequestsClient({
         </div>
         <div className="mobile-workflow-filters"><input className="input" aria-label="Tìm đề xuất" placeholder="Tìm tên đề xuất, khoa/phòng..." value={listQuery} onChange={(e) => setListQuery(e.target.value)} /><label className="inline-check"><input type="checkbox" checked={urgentOnly} onChange={(e) => setUrgentOnly(e.target.checked)} /> Chỉ đề xuất khẩn</label></div>
         <div className="work-list">
-          {requests.filter((r) => (!attention || r.status === (attention === "bgd" ? "SUBMITTED" : "BGD_APPROVED")) && (!urgentOnly || r.urgency === "URGENT") && (!listQuery.trim() || [r.title, departmentName(r.department_id)].some((v) => v.toLocaleLowerCase("vi").includes(listQuery.trim().toLocaleLowerCase("vi"))))).map((r) => (
+          {requests.filter((r) => (!attention || r.status === (attention === "bgd" ? "SUBMITTED" : "BGD_APPROVED")) && (!urgentOnly || r.urgency === "URGENT") && (!deferredListQuery.trim() || [r.title, departmentName(r.department_id)].some((v) => v.toLocaleLowerCase("vi").includes(deferredListQuery.trim().toLocaleLowerCase("vi"))))).map((r) => (
             <div className="work-row" key={r.id}>
               <div className="work-main">
                 <strong>{r.title}</strong>
