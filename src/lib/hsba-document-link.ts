@@ -36,8 +36,10 @@ export function documentRelevance(query: string, title: string, code?: string | 
   const tokens = searchTokens(query);
   if (!tokens.length) return 0;
   const haystack = normalizeVietnamese(`${title} ${code || ""}`);
+  // Khớp theo TỪ hoặc đầu từ (đang gõ dở), không khớp chuỗi con để "quy" không dính vào "nguy", "dot" không dính vào "thoát vị".
+  const words = new Set(haystack.split(/[^a-z0-9]+/).filter(Boolean));
   let score = 0;
-  for (const token of tokens) if (haystack.includes(token)) score += 1;
+  for (const token of tokens) if (words.has(token) || (token.length >= 3 && [...words].some((w) => w.startsWith(token)))) score += 1;
   const phrase = normalizeVietnamese(query).trim();
   if (phrase.length >= 4 && haystack.includes(phrase)) score += tokens.length;
   return score;
