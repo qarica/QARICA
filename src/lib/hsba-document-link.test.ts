@@ -22,6 +22,10 @@ describe("Bảng kiểm Phác đồ/QTKT bám vào văn bản trong Thư viện"
     expect(stroke).toBeGreaterThan(copd);
     // Khớp theo từ: không có văn bản nào về đột quỵ thì không gợi ý nhầm các văn bản chỉ trùng chuỗi con.
     expect(documentRelevance("Phác đồ đột quỵ", "Phác đồ điều trị cơn hen phế quản nặng và nguy kịch")).toBe(0);
+    // Bỏ dấu làm "đợt" trùng "đột": một từ lẻ không đủ để gợi ý.
+    expect(documentRelevance("Phác đồ đột quỵ", "Phác đồ chẩn đoán và điều trị đợt cấp bệnh phổi tắc nghẽn")).toBe(0);
+    expect(documentRelevance("đái tháo đường", "Phác đồ điều trị thoát vị bẹn chéo dài")).toBe(0);
+    expect(documentRelevance("đái tháo đường", "Phác đồ điều trị bệnh đái tháo đường type 2")).toBeGreaterThan(0);
   });
   it("migration thêm cột liên kết nullable, ON DELETE SET NULL (không xóa dây chuyền bảng kiểm)", () => {
     const sql = read("supabase/migrations/20261205000001_hsba_checklist_document_link_v1.sql");

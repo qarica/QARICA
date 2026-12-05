@@ -40,6 +40,8 @@ export function documentRelevance(query: string, title: string, code?: string | 
   const words = new Set(haystack.split(/[^a-z0-9]+/).filter(Boolean));
   let score = 0;
   for (const token of tokens) if (words.has(token) || (token.length >= 3 && [...words].some((w) => w.startsWith(token)))) score += 1;
+  // Phải khớp đủ phần lớn từ khóa: bỏ dấu làm "đợt" trùng "đột", "dài" trùng "đái"... nên 1 từ lẻ không đủ để gợi ý.
+  if (score < Math.max(1, Math.ceil(tokens.length * 0.6))) return 0;
   const phrase = normalizeVietnamese(query).trim();
   if (phrase.length >= 4 && haystack.includes(phrase)) score += tokens.length;
   return score;
