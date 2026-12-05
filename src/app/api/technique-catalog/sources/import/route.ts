@@ -43,7 +43,7 @@ export async function POST(request: Request) {
   try {
     const name = file.name.toLowerCase();
     sheets = name.endsWith(".csv")
-      ? [{ sheet: "CSV", data: csvToRows(await file.text()) as unknown[][] }]
+      ? [{ sheet: "CSV", data: csvToRows(await file.text(), true) as unknown[][] }]
       : ((await readXlsxFile(Buffer.from(await file.arrayBuffer()))) as unknown as { sheet: string; data: unknown[][] }[]);
   } catch {
     return NextResponse.json({ error: "Không đọc được file. Dùng .xlsx hoặc .csv." }, { status: 400 });
