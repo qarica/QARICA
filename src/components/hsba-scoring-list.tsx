@@ -94,22 +94,27 @@ export function HsbaScoringList({
                 <button type="button" className="button small primary" onClick={() => passAll(group.items)} disabled={disabled || groupGraded === group.items.length}>{labels.passGroup}</button>
               </div>
             )}
-            <div className="hsba-score-grid-head" style={gridStyle}>
+            <div className="hsba-score-grid-head" style={gridStyle} aria-hidden="true">
               <span>Tiêu chí</span>
+              {labels.options.map((option) => <span key={option.value} className={`hsba-score-col is-${option.value.toLowerCase()}`}>{option.label}</span>)}
+            </div>
+            <div className="hsba-score-all-row" style={gridStyle} role="group" aria-label="Chọn tất cả tiêu chí trong nhóm">
+              <span className="hsba-score-all-label">Chọn tất cả</span>
               {labels.options.map((option) => {
                 const allOn = group.items.length > 0 && group.items.every((i) => results[i.id] === option.value);
                 return (
                   <button
                     type="button"
                     key={option.value}
-                    className={`hsba-score-col hsba-score-col-all is-${option.value.toLowerCase()}${allOn ? " on" : ""}`}
+                    className={`hsba-score-col-all hsba-score-cell is-${option.value.toLowerCase()}${allOn ? " active" : ""}`}
                     disabled={disabled}
                     aria-pressed={allOn}
-                    onClick={() => setColumn(group.items, option.value, allOn)}
+                    aria-label={`${option.label} cho tất cả tiêu chí trong nhóm`}
                     title={allOn ? `Bỏ chọn "${option.label}" cả nhóm` : `Chọn "${option.label}" cho tất cả tiêu chí trong nhóm`}
+                    onClick={() => setColumn(group.items, option.value, allOn)}
                   >
-                    <span className="hsba-score-colbox" aria-hidden="true" />
-                    <span>{option.label}</span>
+                    <span className="hsba-score-radio" aria-hidden="true" />
+                    <span className="hsba-score-cell-label">{option.label}</span>
                   </button>
                 );
               })}
