@@ -157,7 +157,7 @@ export function TechniqueDashboardClient() {
       {err ? <div className="alert error">{err}</div> : null}
       <div className="toolbar">
         <div className="toolbar-left" role="tablist" aria-label="Chọn phụ lục xem">
-          {([["pl1", "Theo Phụ lục 1 (đang áp dụng)"], ["pl2", "Theo Phụ lục 2 (từ 1/1/2028)"], ["all", "Tổng hợp"], ["class", "Theo phân loại PTTT"]] as [View, string][]).map(([k, l]) => (
+          {([["pl1", "Theo Phụ lục 1 (đang áp dụng)"], ["pl2", "Theo Phụ lục 2 (từ 1/1/2028)"], ["class", "Theo phân loại PTTT"]] as [View, string][]).map(([k, l]) => (
             <button type="button" role="tab" aria-selected={view === k} key={k} className={`button small ${view === k ? "primary" : "secondary"}`} onClick={() => setView(k)}>{l}</button>
           ))}
         </div>

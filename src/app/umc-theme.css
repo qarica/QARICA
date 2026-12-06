@@ -850,6 +850,9 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .technique-catalog .tc-kpi span{font-size:12px;color:var(--muted);font-weight:700}
 .workspace-app .technique-catalog .tc-kpi strong{font-size:24px;line-height:1.1}
 .workspace-app .technique-catalog .tc-kpi em{font-style:normal;font-size:11px;color:var(--muted)}
+.workspace-app .technique-catalog details.tc-fold{border:1px solid var(--line);border-radius:12px;background:#fff}
+.workspace-app .technique-catalog details.tc-fold>summary{cursor:pointer;padding:12px 16px;font-size:13px;font-weight:700;color:#46555c}
+.workspace-app .technique-catalog details.tc-fold[open]>summary{border-bottom:1px solid var(--line)}
 .workspace-app .technique-catalog .tc-select{width:auto;min-width:170px;max-width:260px}
 .workspace-app .technique-catalog .tc-select-wide{min-width:min(420px,100%);max-width:100%}
 .workspace-app .technique-catalog .tc-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -910,3 +913,27 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .technique-catalog .tc-qtkt ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .workspace-app .technique-catalog .tc-qtkt-add{margin-top:8px;max-width:520px}
 .workspace-app .technique-catalog .tc-qtkt-found{margin-top:6px!important;border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff}
+
+/* Sinh hoạt chuyên môn: việc rút kinh nghiệm dưới mỗi buổi */
+.workspace-app .clinical-meetings .cm-actions{margin-top:12px}
+.workspace-app .clinical-meetings .cm-actions ul{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.workspace-app .clinical-meetings .cm-actions li.done label{text-decoration:line-through;color:var(--muted)}
+.workspace-app .clinical-meetings .cm-add{display:grid;grid-template-columns:2fr 1fr 150px auto;gap:8px;align-items:center;margin-top:8px}
+.workspace-app .clinical-meetings dl.tc-detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 24px;margin:0}
+.workspace-app .clinical-meetings dl.tc-detail dt{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:3px}
+.workspace-app .clinical-meetings dl.tc-detail dd{margin:0;font-size:12px}
+.workspace-app .clinical-meetings tr.tc-variants>td{background:#f8fafc;padding:12px 16px}
+.workspace-app .clinical-meetings .tc-expand{display:block;margin-top:4px;border:0;background:none;color:var(--primary,#1d4ed8);font-size:12px;cursor:pointer;padding:0}
+.workspace-app .clinical-meetings .tc-chips{display:flex;gap:6px;flex-wrap:wrap}
+.workspace-app .clinical-meetings .tc-chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;color:#46555c;cursor:pointer}
+.workspace-app .clinical-meetings .tc-chip.active{background:var(--brand-soft,#eff4ff);border-color:#93b4ee;color:var(--brand-dark,#1d4ed8)}
+.workspace-app .clinical-meetings .tc-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.workspace-app .clinical-meetings .tc-kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.workspace-app .clinical-meetings .tc-kpi span{font-size:12px;color:var(--muted);font-weight:700}
+.workspace-app .clinical-meetings .tc-kpi strong{font-size:24px;line-height:1.1}
+@media(max-width:760px){.workspace-app .clinical-meetings .cm-add{grid-template-columns:1fr}}
+
+/* Phân quyền bác sĩ: phần cấu hình ít dùng thu gọn bằng <details> */
+.workspace-app .technique-catalog details.tc-details{margin:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.workspace-app .technique-catalog details.tc-details>summary{cursor:pointer;padding:10px 14px;font-size:12px;font-weight:700;color:#46555c}
+.workspace-app .technique-catalog details.tc-details[open]>summary{border-bottom:1px solid var(--line)}
