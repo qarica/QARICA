@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icon";
 
@@ -8,8 +8,7 @@ type Department = { id: string; name: string; short_name: string | null };
 
 export function Preset5SCreateClient({ departments, canManage }: { departments: Department[]; canManage: boolean }) {
   const router = useRouter();
-  const suggested = useMemo(() => departments.find((d) => /qlcl/i.test(`${d.name} ${d.short_name || ""}`))?.id || departments[0]?.id || "", [departments]);
-  const [departmentId, setDepartmentId] = useState(suggested);
+  const [departmentId, setDepartmentId] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: "success" | "error"; text: string } | null>(null);
 

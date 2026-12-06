@@ -50,7 +50,7 @@ export function ProcurementRequestsClient({
   // Gõ tìm không khóa ô nhập: lọc theo giá trị hoãn để danh sách lớn không làm giật.
   const deferredListQuery = useDeferredValue(listQuery);
   const [urgentOnly, setUrgentOnly] = useState(false);
-  const [departmentId, setDepartmentId] = useState(departments[0]?.id || "");
+  const [departmentId, setDepartmentId] = useState("");
   const [requestType, setRequestType] = useState<"NEW_PURCHASE" | "REPAIR" | "TRANSFER">("NEW_PURCHASE");
   const [urgency, setUrgency] = useState<"NORMAL" | "URGENT">("NORMAL");
   const [title, setTitle] = useState("");
@@ -139,7 +139,7 @@ export function ProcurementRequestsClient({
             <input className="input" aria-label="Tên đề xuất" placeholder="Tên đề xuất..." value={title} maxLength={300} onChange={(e) => setTitle(e.target.value)} />
             <div className="procurement-form-row">
               <select className="input" value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} disabled={!departments.length}>
-                {departments.length ? null : <option value="">- Chưa có khoa/phòng nào -</option>}
+                <option value="">{departments.length ? "- Chọn khoa/phòng -" : "- Chưa có khoa/phòng nào -"}</option>
                 {departments.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.name}

@@ -99,7 +99,7 @@ export function ResearchClient({ departments, canManage }: { departments: Dept[]
               {rows.map((r) => (
                 <Fragment key={r.id}>
                   <tr>
-                    <td>{r.title}<button type="button" className="tc-expand" aria-expanded={openId === r.id} onClick={() => setOpenId(openId === r.id ? "" : r.id)}>{openId === r.id ? "▾ Thu gọn" : "▸ Chi tiết"}</button></td>
+                    <td>{r.title}<button type="button" className="tc-expand" aria-expanded={openId === r.id} onClick={() => setOpenId(openId === r.id ? "" : r.id)}>{openId === r.id ? "Thu gọn ▴" : "Chi tiết ▾"}</button></td>
                     <td>{LEVEL_LABEL[r.level]}</td>
                     <td>{r.lead_name}{r.department_id ? <span className="subline">{deptName.get(r.department_id) || ""}</span> : null}</td>
                     <td>{dmy(r.start_date)} – {dmy(r.end_date)}</td>

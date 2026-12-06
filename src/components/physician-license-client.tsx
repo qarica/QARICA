@@ -54,7 +54,7 @@ export function PhysicianLicenseClient({
   const [search, setSearch] = useState("");
   // Gõ tìm không khóa ô nhập: lọc theo giá trị hoãn để danh sách lớn không làm giật.
   const deferredSearch = useDeferredValue(search);
-  const [departmentId, setDepartmentId] = useState(departments[0]?.id || "");
+  const [departmentId, setDepartmentId] = useState("");
   const [physicianName, setPhysicianName] = useState("");
   const [physicianCode, setPhysicianCode] = useState("");
   const [roleType, setRoleType] = useState<"GDTT_TK" | "BS">("BS");
@@ -292,7 +292,7 @@ export function PhysicianLicenseClient({
             <input className="input" placeholder="Tên bác sĩ..." value={physicianName} onChange={(e) => setPhysicianName(e.target.value)} />
             <div className="pl-form-row">
               <select className="input" value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} disabled={!departments.length}>
-                {departments.length ? null : <option value="">- Chưa có khoa/phòng nào -</option>}
+                <option value="">{departments.length ? "- Chọn khoa/phòng -" : "- Chưa có khoa/phòng nào -"}</option>
                 {departments.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.name}

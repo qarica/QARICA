@@ -93,7 +93,7 @@ export function AdvisoryClient({ canManage }: { canManage: boolean }) {
                 <Fragment key={r.id}>
                   <tr>
                     <td>{dmy(r.recommendation_date)}</td>
-                    <td>{r.title}<button type="button" className="tc-expand" aria-expanded={openId === r.id} onClick={() => setOpenId(openId === r.id ? "" : r.id)}>{openId === r.id ? "▾ Thu gọn" : "▸ Chi tiết"}</button></td>
+                    <td>{r.title}<button type="button" className="tc-expand" aria-expanded={openId === r.id} onClick={() => setOpenId(openId === r.id ? "" : r.id)}>{openId === r.id ? "Thu gọn ▴" : "Chi tiết ▾"}</button></td>
                     <td>{TOPIC_LABEL[r.topic]}<span className="subline">Ưu tiên: {PRIORITY_LABEL[r.priority]}</span></td>
                     <td>{r.addressed_to}</td>
                     <td>{dmy(r.response_due_date)}{r.status === "SENT" && r.response_due_date && r.response_due_date < today ? <span className="subline text-danger">QUÁ HẠN</span> : null}</td>
