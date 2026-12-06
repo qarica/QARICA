@@ -937,3 +937,6 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .technique-catalog details.tc-details{margin:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .workspace-app .technique-catalog details.tc-details>summary{cursor:pointer;padding:10px 14px;font-size:12px;font-weight:700;color:#46555c}
 .workspace-app .technique-catalog details.tc-details[open]>summary{border-bottom:1px solid var(--line)}
+
+/* Thanh tiêu đề trang: icon và nút thao tác không sát mép khung (trước đây chỉ Danh mục kỹ thuật có lề) */
+.workspace-app .page-header{padding-left:20px!important;padding-right:20px!important}
