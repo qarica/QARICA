@@ -16,6 +16,8 @@ export type ResolverContext = {
   icdDeny?: Map<string, string[]>;
   /** Khóa tên dịch vụ đã chuẩn hóa → ICD chỉ định / chống chỉ định (quy tắc nạp từ văn bản hướng dẫn). */
   nameRules?: Map<string, { allow: string[]; deny: string[] }>;
+  /** Mã dịch vụ (chữ thường) → các mã không được thanh toán đồng thời trong cùng ca/ngày. */
+  exclusions?: Map<string, Set<string>>;
 };
 
 /** Chuẩn hóa tên dịch vụ để so khớp: bỏ dấu, chữ thường, bỏ ký tự không phải chữ/số, bỏ phần mã trong ngoặc. */
@@ -44,15 +46,15 @@ export function icdMatches(icd: string, pattern: string): boolean {
 const icdList = (icd: string | null) => (icd ? icd.split(/[;,|\s]+/).map((x) => x.trim().toUpperCase()).filter(Boolean) : []);
 
 export const LINE_ALIASES: Record<keyof ReviewLine, string[]> = {
-  case_ref: ["ma ca", "ma hsba", "ma ho so", "ma ho so benh an", "ma luot kham", "ma dot dieu tri", "so ho so", "ma noi bo", "ma ba", "ma benh an", "so benh an"],
+  case_ref: ["ma ca", "ma hsba", "ma ho so", "ma ho so benh an", "ma luot kham", "ma dot dieu tri", "so ho so", "ma noi bo", "ma ba", "ma benh an", "so benh an", "ma lk"],
   department: ["khoa", "khoa phong", "ten khoa", "khoa dieu tri"],
   icd: ["ma icd", "icd", "ma benh", "ma icd chinh", "ma benh chinh", "chan doan icd"],
-  item_code: ["ma dich vu", "ma thuoc", "ma vtyt", "ma muc", "ma dvkt", "ma"],
-  item_name: ["ten dich vu", "ten thuoc", "ten vtyt", "ten muc", "ten"],
+  item_code: ["ma dich vu", "ma thuoc", "ma vtyt", "ma muc", "ma dvkt", "ma cp", "ma"],
+  item_name: ["ten dich vu", "ten thuoc", "ten vtyt", "ten muc", "ten cp", "ten"],
   quantity: ["so luong", "sl"],
   unit_price: ["don gia", "don gia bhyt", "gia"],
   amount: ["thanh tien", "thanh tien bhyt", "tong tien"],
-  order_date: ["ngay chi dinh", "ngay y lenh", "ngay su dung", "ngay"],
+  order_date: ["ngay chi dinh", "ngay y lenh", "ngay yl", "ngay su dung", "ngay"],
 };
 
 const text = (v: unknown) => (v === null || v === undefined ? "" : String(v).trim());
@@ -83,12 +85,14 @@ export function parseReviewLines(rows: unknown[][]): { lines: ReviewLine[]; skip
   const lines: ReviewLine[] = [];
   let skipped = 0;
   if (missing.length) return { lines, skipped, columns: Object.keys(cols), missing };
+  // File XML BHXH có thêm cột bệnh kèm theo (MA_BENHKHAC): gộp vào ICD của ca.
+  const otherIcd = (rows[h] ?? []).findIndex((c, i) => i !== cols.icd && ["ma benhkhac", "ma benh khac", "ma benh kem theo"].includes(normHeader(text(c))));
   const cell = (r: unknown[], f: keyof ReviewLine) => (cols[f] === undefined ? undefined : r[cols[f]!]);
   for (const r of rows.slice(h + 1)) {
     if (!r || !r.some((c) => text(c))) continue;
     const case_ref = text(cell(r, "case_ref")); const item_code = text(cell(r, "item_code"));
     if (!case_ref || !item_code) { skipped++; continue; }
-    lines.push({ case_ref, item_code, department: text(cell(r, "department")) || null, icd: text(cell(r, "icd")).toUpperCase() || null, item_name: text(cell(r, "item_name")) || null, quantity: parseNumber(cell(r, "quantity")), unit_price: parseNumber(cell(r, "unit_price")), amount: parseNumber(cell(r, "amount")), order_date: parseDate(cell(r, "order_date")) });
+    lines.push({ case_ref, item_code, department: text(cell(r, "department")) || null, icd: [text(cell(r, "icd")), otherIcd >= 0 ? text(r[otherIcd]) : ""].filter(Boolean).join(";").toUpperCase() || null, item_name: text(cell(r, "item_name")) || null, quantity: parseNumber(cell(r, "quantity")), unit_price: parseNumber(cell(r, "unit_price")), amount: parseNumber(cell(r, "amount")), order_date: parseDate(cell(r, "order_date")) });
   }
   return { lines, skipped, columns: Object.keys(cols), missing };
 }
@@ -127,6 +131,19 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDra
     const approved = ctx.approvedDepartments.get(code);
     if (approved && l.department && !approved.has(l.department.toLowerCase())) {
       out.push({ case_ref: l.case_ref, department: l.department, rule_code: "TECHNIQUE_NOT_APPROVED_FOR_DEPT", issue_type: "KY_THUAT_NGOAI_DANH_MUC", risk_level: "HIGH", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, amount_at_risk: lineAmount(l), description: `Kỹ thuật chưa được duyệt cho khoa ${l.department}.` });
+    }
+  }
+  // 5) Hai dịch vụ không được thanh toán đồng thời xuất hiện trong cùng ca (cùng ngày nếu có ngày).
+  if (ctx.exclusions?.size) {
+    const byCase = new Map<string, ReviewLine[]>();
+    for (const l of lines) { const k = l.case_ref.toLowerCase(); byCase.set(k, [...(byCase.get(k) ?? []), l]); }
+    for (const group of byCase.values()) {
+      for (const a of group) {
+        const ex = ctx.exclusions.get(a.item_code.toLowerCase());
+        if (!ex) continue;
+        const b = group.find((x) => x !== a && ex.has(x.item_code.toLowerCase()) && x.item_code.toLowerCase() !== a.item_code.toLowerCase() && (a.order_date ?? "") === (x.order_date ?? ""));
+        if (b) out.push({ case_ref: a.case_ref, department: a.department, rule_code: "NOT_CONCURRENT", issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: a.item_code, item_name: a.item_name, order_date: a.order_date, amount_at_risk: lineAmount(a), description: `Không thanh toán đồng thời với ${b.item_code}${b.item_name ? ` (${b.item_name})` : ""} trong cùng ca${a.order_date ? " cùng ngày" : ""}.` });
+      }
     }
   }
   const emitted = new Set<string>();
@@ -184,4 +201,22 @@ export function parseRuleWorkbook(sheets: { name: string; rows: unknown[][] }[])
     report.push({ name: sh.name, used: true, services: names.size });
   }
   return { rules: [...rules.values()], sheets: report };
+}
+
+const CODE_RE = /\d{2}\.\d{4}\.\d{4}/g;
+/** Đọc sheet "DVKT không thanh toán đồng thời": cột tên có mã trong ngoặc + cột các DVKT không thanh toán đồng thời. Dòng không có mã ở cả hai cột bị bỏ qua. */
+export function parseExclusionSheets(sheets: { name: string; rows: unknown[][] }[]): { pairs: { code_a: string; code_b: string }[]; sheets: string[] } {
+  const pairs = new Map<string, { code_a: string; code_b: string }>();
+  const used: string[] = [];
+  for (const sh of sheets) {
+    const hasHeader = sh.rows.slice(0, 5).some((r) => (r ?? []).some((c) => normHeader(String(c ?? "")).includes("khong thanh toan dong thoi")));
+    if (!hasHeader) continue;
+    used.push(sh.name);
+    for (const row of sh.rows) {
+      const a = String(row[1] ?? "").match(CODE_RE) ?? [];
+      const b = String(row[2] ?? "").match(CODE_RE) ?? [];
+      for (const x of a) for (const y of b) { if (x === y) continue; const [lo, hi] = x < y ? [x, y] : [y, x]; pairs.set(`${lo}|${hi}`, { code_a: lo, code_b: hi }); }
+    }
+  }
+  return { pairs: [...pairs.values()], sheets: used };
 }

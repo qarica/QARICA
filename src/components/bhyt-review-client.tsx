@@ -8,7 +8,7 @@ type Dept = { id: string; name: string };
 type Row = Finding & { source: string; rule_code: string | null; item_code: string | null; item_name: string | null };
 type Summary = { open: number; high_open: number; amount_open: number; amount_rejected: number; by_issue: { issue_type: string; n: number }[] | null; by_department: { department_id: string | null; n: number }[] | null };
 type Preview = { lines: number; skipped: number; unknown_department_lines: number; findings: number; by_rule: Record<string, number>; rules_loaded: number; name_rules_matched: number; price_checked_items: number; dept_checked_items: number; sample?: { case_ref: string; description: string; risk_level: string }[]; inserted?: number; duplicates?: number };
-const RULE_LABEL: Record<string, string> = { PRICE_ABOVE_NQ: "Đơn giá vượt giá NQ", ICD_MISSING: "Thiếu ICD", ICD_MISMATCH: "ICD không thuộc nhóm chỉ định", ICD_CONTRAINDICATED: "ICD thuộc nhóm chống chỉ định", TECHNIQUE_NOT_APPROVED_FOR_DEPT: "Kỹ thuật chưa duyệt cho khoa", DUPLICATE_ITEM: "Chỉ định lặp" };
+const RULE_LABEL: Record<string, string> = { PRICE_ABOVE_NQ: "Đơn giá vượt giá NQ", ICD_MISSING: "Thiếu ICD", ICD_MISMATCH: "ICD không thuộc nhóm chỉ định", ICD_CONTRAINDICATED: "ICD thuộc nhóm chống chỉ định", TECHNIQUE_NOT_APPROVED_FOR_DEPT: "Kỹ thuật chưa duyệt cho khoa", DUPLICATE_ITEM: "Chỉ định lặp", NOT_CONCURRENT: "DVKT không thanh toán đồng thời" };
 const RISK_TONE: Record<string, string> = { LOW: "muted", MEDIUM: "warning", HIGH: "danger" };
 const STATUS_TONE: Record<string, string> = { OPEN: "warning", EXPLAINED: "info", CORRECTED: "success", REJECTED: "danger", CLOSED: "muted" };
 const money = (v: number | null | undefined) => (v === null || v === undefined ? "—" : new Intl.NumberFormat("vi-VN").format(v) + " đ");
@@ -93,7 +93,7 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
     try { const j = await call("/api/bhyt-review/rules", "GET"); setRulesText((j.rules as any[]).map((r) => [r.item_code, r.icd_prefix, r.note ?? ""].join("\t")).join("\n")); } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
   }
   const rulesFileRef = useRef<HTMLInputElement>(null);
-  const [rulesPreview, setRulesPreview] = useState<{ total: number; allow: number; deny: number; services: number; sheets: { name: string; used: boolean; services: number }[] } | null>(null);
+  const [rulesPreview, setRulesPreview] = useState<{ exclusion_pairs?: number; total: number; allow: number; deny: number; services: number; sheets: { name: string; used: boolean; services: number }[] } | null>(null);
   async function importRules(mode: "preview" | "commit") {
     const file = rulesFileRef.current?.files?.[0];
     if (!file) { setMsg({ tone: "error", text: "Chọn file Excel quy tắc ICD (.xlsx)." }); return; }
@@ -152,9 +152,9 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
               <div className="tc-actions">
                 <input ref={rulesFileRef} type="file" accept=".xlsx" aria-label="File quy tắc ICD" onChange={() => setRulesPreview(null)} />
                 <button type="button" className="button secondary" disabled={busy} onClick={() => importRules("preview")}>Kiểm tra thử</button>
-                {rulesPreview ? <button type="button" className="button primary" disabled={busy} onClick={() => importRules("commit")}>Nạp {rulesPreview.total} quy tắc</button> : null}
+                {rulesPreview ? <button type="button" className="button primary" disabled={busy} onClick={() => importRules("commit")}>Nạp quy tắc</button> : null}
               </div>
-              {rulesPreview ? <p className="subline">{rulesPreview.services} dịch vụ: {rulesPreview.allow} dòng chỉ định, {rulesPreview.deny} dòng chống chỉ định. Sheet dùng được: {rulesPreview.sheets.filter((x) => x.used).map((x) => `${x.name} (${x.services})`).join(", ") || "không có"}.</p> : null}
+              {rulesPreview ? <p className="subline">{rulesPreview.services} dịch vụ: {rulesPreview.allow} dòng chỉ định, {rulesPreview.deny} dòng chống chỉ định, {rulesPreview.exclusion_pairs ?? 0} cặp không thanh toán đồng thời. Sheet dùng được: {rulesPreview.sheets.filter((x) => x.used).map((x) => `${x.name} (${x.services})`).join(", ") || "không có"}.</p> : null}
               {rulesText !== null ? (
                 <>
                   <p className="subline">Khai tay theo mã. Mỗi dòng: mã dịch vụ/thuốc, tiền tố ICD được phép (vd J18), ghi chú — cách nhau bằng Tab hoặc dấu chấm phẩy. Mã không có quy tắc thì không kiểm ICD.</p>

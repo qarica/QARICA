@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { validateStatusChange } from "./bhyt-review";
-import { equivToPl1, icdMatches, nameKey, parseIcdPatterns, parseReviewLines, parseRuleWorkbook, runChecks, type ResolverContext } from "./bhyt-review-engine";
+import { equivToPl1, icdMatches, nameKey, parseIcdPatterns, parseReviewLines, parseExclusionSheets, parseRuleWorkbook, runChecks, type ResolverContext } from "./bhyt-review-engine";
 
 const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
 const API = "src/app/api/bhyt-review";
@@ -108,5 +108,24 @@ describe("Rà soát BHYT: quy tắc ICD theo tên dịch vụ", () => {
       { ...base, case_ref: "C", icd: "S06.1", item_code: "X1", item_name: "Chụp CT sọ não" },
     ], ctx);
     expect(f.map((x) => `${x.case_ref}:${x.rule_code}`).sort()).toEqual(["A:ICD_MISMATCH", "B:ICD_CONTRAINDICATED", "B:ICD_MISMATCH"]);
+  });
+});
+
+describe("Rà soát BHYT: file XML BHXH và cặp không thanh toán đồng thời", () => {
+  it("nhận cột XML (MA_LK, MA_BENH + MA_BENHKHAC, MA_CP, TEN_CP, NGAY_YL) và không đọc cột định danh", () => {
+    const rows = [["MA_LK", "MA_BN", "HO_TEN", "MA_BENH", "MA_BENHKHAC", "MA_CP", "TEN_CP", "SO_LUONG", "DON_GIA", "THANH_TIEN", "NGAY_YL"], ["LK1", "BN1", "TEN", "N18.5", "D50;I10", "01.0175.0196", "Thận nhân tạo", 1, 560000, 560000, "2026-03-01 07:00:00"]];
+    const p = parseReviewLines(rows);
+    expect(p.missing).toEqual([]);
+    expect(p.lines[0]).toMatchObject({ case_ref: "LK1", icd: "N18.5;D50;I10", item_code: "01.0175.0196", order_date: "2026-03-01" });
+    expect(JSON.stringify(p.lines[0])).not.toContain("TEN\"");
+  });
+  it("đọc cặp mã không thanh toán đồng thời và cảnh báo khi cùng ca cùng ngày", () => {
+    const { pairs } = parseExclusionSheets([{ name: "S", rows: [[null, "Cột", "DỊCH VỤ KỸ THUẬT KHÔNG THANH TOÁN ĐỒNG THỜI"], [null, "A (01.0175.0196)", "B (02.0209.0194), A (01.0175.0196)"]] }]);
+    expect(pairs).toEqual([{ code_a: "01.0175.0196", code_b: "02.0209.0194" }]);
+    const ex = new Map([["01.0175.0196", new Set(["02.0209.0194"])], ["02.0209.0194", new Set(["01.0175.0196"])]]);
+    const base = { department: null, icd: null, item_name: null, quantity: 1, unit_price: null, amount: null };
+    const ctx: ResolverContext = { priceCeiling: new Map(), icdRules: new Map(), approvedDepartments: new Map(), exclusions: ex };
+    const f = runChecks([{ ...base, case_ref: "C", item_code: "01.0175.0196", order_date: "2026-03-01" }, { ...base, case_ref: "C", item_code: "02.0209.0194", order_date: "2026-03-01" }, { ...base, case_ref: "D", item_code: "01.0175.0196", order_date: "2026-03-01" }, { ...base, case_ref: "D", item_code: "02.0209.0194", order_date: "2026-03-02" }], ctx);
+    expect(f.filter((x) => x.rule_code === "NOT_CONCURRENT").map((x) => x.case_ref)).toEqual(["C", "C"]);
   });
 });

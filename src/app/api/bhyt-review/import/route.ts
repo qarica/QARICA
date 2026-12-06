@@ -50,6 +50,9 @@ export async function POST(request: Request) {
     if (r.item_code) { const m = r.rule_type === "DENY" ? ctxData.icdDeny : ctxData.icdRules; const k = r.item_code.toLowerCase(); m.set(k, [...(m.get(k) ?? []), r.icd_prefix]); }
     if (r.item_name_key) { const e = ctxData.nameRules.get(r.item_name_key) ?? { allow: [], deny: [] }; (r.rule_type === "DENY" ? e.deny : e.allow).push(r.icd_prefix); ctxData.nameRules.set(r.item_name_key, e); }
   }
+  const { data: exs } = await ctx.admin.from("bhyt_review_exclusions").select("code_a,code_b").eq("organization_id", org).limit(20000);
+  ctxData.exclusions = new Map();
+  for (const e of (exs ?? []) as { code_a: string; code_b: string }[]) { const a = e.code_a.toLowerCase(), b = e.code_b.toLowerCase(); ctxData.exclusions.set(a, new Set([...(ctxData.exclusions.get(a) ?? []), b])); ctxData.exclusions.set(b, new Set([...(ctxData.exclusions.get(b) ?? []), a])); }
   const nameMatched = new Set(lines.filter((l) => l.item_name && ctxData.nameRules!.has(nameKey(l.item_name))).map((l) => nameKey(l.item_name!))).size;
   // Giá trần BHYT theo NQ: trực tiếp theo mã tương đương, hoặc qua mã HIS → mã tham chiếu.
   const refOf = new Map<string, string>();
