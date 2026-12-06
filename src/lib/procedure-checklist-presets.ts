@@ -154,6 +154,72 @@ export const PROCEDURE_CHECKLIST_PRESETS: ProcedureChecklistPreset[] = [
       { code: "G", title: "G. Trình tự kỹ thuật", items: [...FEMORAL_STEPS_HEAD, "Thăm dò tĩnh mạch đùi trên siêu âm", ...FEMORAL_STEPS_TAIL] },
     ],
   },
+  {
+    key: "WHO_SURGICAL_SAFETY",
+    sourceCode: "WHO-SSC",
+    name: "Bảng kiểm an toàn phẫu thuật/thủ thuật (theo WHO Surgical Safety Checklist)",
+    summary: "WHO-SSC · 3 thời điểm: trước khi gây mê, trước rạch da, trước khi người bệnh rời phòng mổ.",
+    description: "Dựng sẵn theo Bảng kiểm an toàn phẫu thuật của WHO (Sign in - Time out - Sign out). Chỉ là bản nháp để Hội đồng chuyên môn/khoa phẫu thuật rà lại và điều chỉnh theo quy trình của bệnh viện trước khi phát hành. Quy ước chấm: Có = Đạt, Không = Không đạt, Sai = Một phần.",
+    sections: [
+      { code: "A", title: "A. Trước khi gây mê/gây tê (Sign in)", items: [
+        "Người bệnh (hoặc người đại diện) xác nhận danh tính, vị trí phẫu thuật, loại phẫu thuật và đã ký cam kết",
+        "Vị trí phẫu thuật đã được đánh dấu (nếu áp dụng)",
+        "Máy đo SpO2 đã gắn và hoạt động",
+        "Đã kiểm tra tiền sử dị ứng của người bệnh",
+        "Đã đánh giá nguy cơ đường thở khó/nguy cơ hít sặc và có sẵn thiết bị, người hỗ trợ",
+        "Đã đánh giá nguy cơ mất máu trên 500 ml (7 ml/kg ở trẻ em) và chuẩn bị dịch truyền, máu",
+      ] },
+      { code: "B", title: "B. Trước khi rạch da (Time out)", items: [
+        "Cả kíp xác nhận đã tự giới thiệu tên và vai trò",
+        "Cả kíp xác nhận lại danh tính người bệnh, vị trí và loại phẫu thuật",
+        "Kháng sinh dự phòng đã được dùng trong vòng 60 phút trước rạch da (hoặc ghi rõ không áp dụng)",
+        "Phẫu thuật viên nêu các bước quan trọng/không thường quy, thời gian dự kiến, nguy cơ mất máu",
+        "Bác sĩ gây mê nêu các lưu ý riêng của người bệnh",
+        "Điều dưỡng xác nhận dụng cụ đã tiệt trùng (có chỉ thị) và không có vấn đề về thiết bị",
+        "Hình ảnh chẩn đoán cần thiết đã được hiển thị",
+      ] },
+      { code: "C", title: "C. Trước khi người bệnh rời phòng mổ (Sign out)", items: [
+        "Điều dưỡng xác nhận với kíp tên thủ thuật đã thực hiện",
+        "Đã kiểm đếm đủ dụng cụ, gạc, kim",
+        "Bệnh phẩm đã được dán nhãn đúng (tên người bệnh, loại bệnh phẩm)",
+        "Đã nêu các vấn đề về trang thiết bị cần xử lý (nếu có)",
+        "Phẫu thuật viên và bác sĩ gây mê nêu các lưu ý chính cho hồi tỉnh và chăm sóc sau mổ",
+      ] },
+    ],
+  },
+  {
+    key: "PRESCRIPTION_RULES",
+    sourceCode: "KE-DON",
+    name: "Bảng kiểm tuân thủ quy chế kê đơn thuốc",
+    summary: "KE-DON · thông tin đơn thuốc, cách ghi tên thuốc, liều dùng, thuốc đặc biệt và kiểm soát tương tác.",
+    description: "Dựng sẵn theo các nội dung chính của quy định kê đơn thuốc hiện hành do Bộ Y tế ban hành (ví dụ Thông tư 52/2017/TT-BYT với thuốc hóa dược, sinh phẩm điều trị ngoại trú) và quy chế dược bệnh viện. Chỉ là bản nháp để Hội đồng thuốc và điều trị/khoa Dược rà lại, đối chiếu với văn bản đang hiệu lực và điều chỉnh trước khi phát hành. Quy ước chấm: Có = Đạt, Không = Không đạt, Sai = Một phần.",
+    sections: [
+      { code: "A", title: "A. Thông tin đơn thuốc", items: [
+        "Ghi đầy đủ họ tên, tuổi (hoặc tháng tuổi với trẻ nhỏ), giới tính, địa chỉ người bệnh",
+        "Có chẩn đoán bệnh (ghi mã ICD hoặc tên bệnh đầy đủ)",
+        "Có ngày kê đơn, họ tên, chữ ký của người kê đơn; đúng thẩm quyền kê đơn",
+        "Đơn thuốc không tẩy xóa; nếu sửa có ký xác nhận bên cạnh",
+      ] },
+      { code: "B", title: "B. Cách ghi thuốc", items: [
+        "Ghi tên thuốc theo tên chung quốc tế (hoạt chất) hoặc tên thương mại theo quy định",
+        "Ghi đủ hàm lượng/nồng độ, dạng bào chế, số lượng",
+        "Ghi rõ liều dùng một lần, số lần trong ngày, đường dùng và thời điểm dùng",
+        "Ghi số ngày dùng đúng giới hạn quy định cho nhóm thuốc/bệnh",
+        "Có hướng dẫn sử dụng cho người bệnh/điều dưỡng khi cần",
+      ] },
+      { code: "C", title: "C. Thuốc kiểm soát đặc biệt", items: [
+        "Thuốc gây nghiện, hướng thần, tiền chất: kê đúng mẫu đơn, đúng số lượng/ngày tối đa theo quy định",
+        "Kháng sinh, thuốc hạn chế sử dụng: có chỉ định và phê duyệt theo quy định bệnh viện",
+        "Thuốc ngoài danh mục/ngoài chỉ định đăng ký: có hội chẩn hoặc phê duyệt theo quy định",
+      ] },
+      { code: "D", title: "D. An toàn và hợp lý", items: [
+        "Đã kiểm tra tiền sử dị ứng thuốc của người bệnh trước khi kê",
+        "Đã rà tương tác thuốc, trùng lặp hoạt chất trong đơn",
+        "Liều dùng phù hợp tuổi, cân nặng, chức năng gan thận (nếu cần hiệu chỉnh)",
+        "Chỉ định thuốc phù hợp chẩn đoán và phác đồ điều trị đã ban hành",
+      ] },
+    ],
+  },
 ];
 
 export function findProcedureChecklistPreset(key: string) {
