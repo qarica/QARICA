@@ -150,14 +150,6 @@ const NAV_GROUPS: NavGroupDef[] = [
     ],
   },
   {
-    id: "procurement",
-    label: "Mua sắm & sửa chữa",
-    icon: "archive",
-    children: [
-      { label: "Mua sắm & sửa chữa", href: "/procurement", icon: "archive", permission: "procurement.view" },
-    ],
-  },
-  {
     id: "medical-equipment",
     label: "Quản lý TTBYT",
     icon: "cog",
