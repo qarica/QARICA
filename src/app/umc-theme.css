@@ -988,3 +988,6 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .emr-command .emr-filter-field .vn-date{height:40px!important;min-height:40px!important;align-items:stretch}
 .workspace-app .emr-command .emr-filter-field .vn-date>input[type=text]{height:40px;min-height:40px;box-sizing:border-box;padding:0 36px 0 12px;font-size:13px}
 .workspace-app .emr-command .emr-filter-field .vn-date-native{border:0!important;padding:0!important;width:1px!important;height:1px!important;min-height:0!important}
+
+/* Thanh tiêu đề trang: icon và nút thao tác không sát mép khung (trước đây chỉ Danh mục kỹ thuật có lề) */
+.workspace-app .page-header{padding-left:20px!important;padding-right:20px!important}
