@@ -125,7 +125,7 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
         </div>
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Mã TT23 (PL1)</th><th>Tên kỹ thuật theo TT23</th><th>Mã TT23 (PL2)</th><th>Mã tương đương</th><th>Mã HIS</th><th>Tên HIS</th><th>Giá BHYT theo NQ</th><th>Giá BHYT trên HIS</th><th>Nhóm</th><th>Phân loại PTTT</th><th>Khoa được duyệt</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
+            <thead><tr><th>Mã TT23 (PL1)</th><th>Tên kỹ thuật theo TT23</th><th>Mã TT23 (PL2)</th><th>Mã tương đương</th><th>Giá BHYT theo NQ</th><th>Trên HIS (mã, tên, giá BHYT)</th><th>Nhóm / phân loại PTTT</th><th>Khoa được duyệt</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
             <tbody>
               {items.map((it) => {
                 const ap = approvals.filter((a) => a.technique_id === it.id);
@@ -135,13 +135,9 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
                     <td>{it.pl1_name || it.name}{it.pl1_name && it.pl1_name.trim().toLowerCase() !== it.name.trim().toLowerCase() ? <span className="subline" title="Tên đang lưu trong danh mục của bệnh viện">Tên trong danh mục BV: {it.name}</span> : null}{it.is_active ? null : <span className="subline">Ngừng sử dụng</span>}</td>
                     <td>{it.tt23_code || it.pl2_code ? <span className="code-pill">{it.tt23_code || it.pl2_code}</span> : "—"}{!it.tt23_code && (it.pl2_count ?? 0) > 1 ? <span className="subline">+{(it.pl2_count ?? 1) - 1} mã PL2 khác</span> : null}{it.pl2_name ? <span className="subline" title="Tên theo Phụ lục 2 TT23">{it.pl2_name}</span> : null}<span className={`status-badge ${it.tt23_status === "CONVERTED" ? "success" : it.tt23_status === "NOT_APPLICABLE" ? "muted" : "warning"}`}>{TT23_STATUS_LABEL[it.tt23_status]}</span></td>
                     <td>{it.equiv_code ? <span className="code-pill">{it.equiv_code}</span> : "—"}{(it.equiv_count ?? 0) > 1 ? <span className="subline">+{(it.equiv_count ?? 1) - 1} mã khác</span> : null}</td>
-                    <td>{it.his_code ? <span className="code-pill">{it.his_code}</span> : "—"}</td>
-                    <td>{it.his_name || "—"}</td>
                     <td className="tc-num">{(it.nq_price_count ?? 0) <= 0 || it.nq_price_min == null ? "—" : it.nq_price_min === it.nq_price_max ? money(it.nq_price_min) : `${money(it.nq_price_min)} – ${money(it.nq_price_max)}`}{(it.nq_price_count ?? 0) > 1 ? <span className="subline">{it.nq_price_count} mức theo mã tương đương</span> : null}</td>
-                    <td className="tc-num">{money(it.price_bhyt)}</td>
-                    <td>{it.group_name || "—"}</td>
-                    <td>{it.technique_class || "—"}</td>
-                    <td><span className={`status-badge ${it.tt23_status === "CONVERTED" ? "success" : it.tt23_status === "NOT_APPLICABLE" ? "muted" : "warning"}`}>{TT23_STATUS_LABEL[it.tt23_status]}</span>{it.tt23_code ? <span className="subline">{it.tt23_code}</span> : it.pl2_code ? <span className="subline" title="Mã Phụ lục 2 theo ánh xạ mã cũ - mới">{it.pl2_code}{(it.pl2_count ?? 0) > 1 ? ` (+${(it.pl2_count ?? 1) - 1})` : ""} · ánh xạ</span> : null}{it.pl2_name ? <span className="subline" title="Tên theo Phụ lục 2 TT23">{it.pl2_name}</span> : null}</td>
+                    <td>{it.his_code ? <><span className="code-pill">{it.his_code}</span>{it.his_name ? <span className="subline">{it.his_name}</span> : null}<span className="subline">Giá BHYT: {money(it.price_bhyt)}</span></> : "—"}</td>
+                    <td>{it.group_name || "—"}{it.technique_class ? <span className="subline">{it.technique_class}</span> : null}</td>
                     <td><div className="chip-row">{ap.length ? ap.map((a) => <span key={a.id} className={`status-badge ${APPROVAL_TONE[a.status]}`} title={APPROVAL_STATUS_LABEL[a.status]}>{deptName.get(a.department_id) || "Khoa"}</span>) : "—"}</div></td>
                     {canManage ? <td><div className="tc-actions"><button type="button" className="button small secondary" onClick={() => setEdit({ ...it })}>Sửa</button><button type="button" className="button small secondary" disabled={!it.is_active} onClick={() => { setPropose(it); setProposeDepts([]); }}>Đề xuất khoa</button></div></td> : null}
                   </tr>
@@ -381,7 +377,7 @@ export function TechniqueTt23Client({ progress, canManage }: { progress: { group
 }
 
 /* ───────── Phân quyền bác sĩ ───────── */
-type Priv = { id: string; technique_id: string; status: "GRANTED" | "REVOKED"; decision_ref: string | null; granted_at: string; department_approval: string | null; technique: { code: string; name: string } };
+type Priv = { id: string; technique_id: string; status: "GRANTED" | "REVOKED"; decision_ref: string | null; granted_at: string; note?: string | null; department_approval: string | null; technique: { code: string; name: string } };
 // Cấu hình phạm vi hành nghề mặc định của khoa/phòng (dùng khi hồ sơ bác sĩ chưa tự đặt chức danh) và thống kê danh mục TT 32/2023 đã nhập.
 function PracticeScopePanel({ departments, canManage }: { departments: Dept[]; canManage: boolean }) {
   const [info, setInfo] = useState<{ professions: { code: string; label: string }[]; stats: { profession: string; specialty: string; items: number; matched: number }[]; departments: { department_id: string; profession: string; specialty: string }[] } | null>(null);
@@ -539,7 +535,7 @@ export function TechniquePrivilegesClient({ credentials, departments, canManage 
                   const effective = p.status === "GRANTED" && p.department_approval === "APPROVED";
                   return (
                     <tr key={p.id}>
-                      <td><span className="code-pill">{p.technique.code}</span> {p.technique.name}</td>
+                      <td><span className="code-pill">{p.technique.code}</span> {p.technique.name}{p.note?.includes("Ngoài phạm vi hành nghề") ? <span className="subline">{p.note}</span> : null}</td>
                       <td><span className={`status-badge ${p.status === "GRANTED" ? "success" : "muted"}`}>{p.status === "GRANTED" ? "Đã cấp" : "Đã thu hồi"}</span></td>
                       <td>{p.status !== "GRANTED" ? "—" : effective ? <span className="status-badge success">Có hiệu lực</span> : <span className="status-badge danger" title="Khoa không còn được duyệt kỹ thuật này">Khoa chưa còn được duyệt</span>}</td>
                       <td>{p.decision_ref || "—"}</td>
