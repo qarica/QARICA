@@ -9,7 +9,6 @@ import { TqmDonut, TqmGantt } from "@/components/tqm-charts";
 import { TQM_CHART_CSS } from "@/lib/tqm-chart-css";
 import { hasAnyPermission, requireUserContext } from "@/lib/auth";
 import { isOperationallyHiddenStatus } from "@/lib/operational-record";
-import { loadPlanReferenceOptions } from "@/lib/plan-reference-options";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkYear } from "@/lib/work-year";
 import { NavGroupBar } from "@/components/nav-group-bar";
@@ -27,13 +26,12 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
 
   const year = await getWorkYear();
   const supabase = await createClient();
-  const [programsRes, recordsRes, progressRes, departmentsRes, profilesRes, referenceOptions] = await Promise.all([
+  const [programsRes, recordsRes, progressRes, departmentsRes, profilesRes] = await Promise.all([
     supabase.from("work_programs").select("id,record_id,program_type,description,objective,start_date,end_date,lead_department_id,owner_user_id,workflow_status,created_at,updated_at").order("created_at", { ascending: false }),
     supabase.from("records").select("id,record_code,title,work_year,lifecycle_status,owner_department_id,owner_user_id").eq("record_type", "PROGRAM").eq("work_year", year).order("created_at", { ascending: false }),
     supabase.from("vw_program_progress").select("program_id,record_id,record_code,title,work_year,required_actions,completed_actions,progress_pct,overdue_actions").eq("work_year", year),
     supabase.from("departments").select("id,name,short_name,is_active").eq("is_active", true).order("name"),
     supabase.from("profiles").select("user_id,full_name,email,primary_department_id,is_active").eq("is_active", true).order("full_name", { ascending: true, nullsFirst: false }),
-    user.organizationId ? loadPlanReferenceOptions(user.organizationId) : Promise.resolve([]),
   ]);
 
   const firstError = [programsRes, recordsRes, progressRes, departmentsRes, profilesRes].find((r) => r.error)?.error;
@@ -78,7 +76,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
       @media(max-width:900px){.tqm-workspace .tqm-overview-grid{grid-template-columns:1fr}}
     `}</style>
     <PageHeader eyebrow={`ĐIỀU HÀNH QLCL · ${year}`} title="Kế hoạch & Điều hành" description="Theo dõi mức hoàn thành kế hoạch, tiến độ Action, các đầu việc quá hạn và lộ trình triển khai trong năm. Danh sách chi tiết chỉ là lớp drill-down phía dưới." icon="calendar-range" actions={canManage ? <CreateModalButton><Icon name="plus" size={18}/> Tạo kế hoạch mới</CreateModalButton> : null} />
-    <NavGroupBar group="operations" active={isAnalytics ? "/plans?tab=analytics" : "/plans"} extraTabs={[{ key: "/plans?tab=analytics", label: "Phân tích kế hoạch", href: "/plans?tab=analytics", count: null }]} ariaLabel="Luồng việc Điều hành chất lượng" emptyText="Không có nghĩa vụ báo cáo hay Action kế hoạch nào quá hạn." />
+    <NavGroupBar group="operations" active={isAnalytics ? "/plans?tab=analytics" : "/plans"} extraTabs={[{ key: "/plans?tab=analytics", label: "Phân tích kế hoạch", href: "/plans?tab=analytics", count: null }]} ariaLabel="Luồng việc Điều hành chất lượng" emptyText="Không có Action kế hoạch nào quá hạn." />
     {firstError ? <div className="alert error">Không tải được dữ liệu kế hoạch: {firstError.message}</div> : null}
 
     <section className="kpis">
@@ -96,7 +94,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
     {!isAnalytics ? <>
     <div className="plans-detail-label">CHI TIẾT KẾ HOẠCH & THAO TÁC NGHIỆP VỤ</div>
     {filter ? <div className="scope-note">Đang lọc: <strong>{FILTER_LABEL[filter]}</strong> · <Link className="table-link" href="/plans">Bỏ lọc</Link></div> : null}
-      <PlansClient overdueOnly={filter === "overdue"} year={year} canManage={canManage} rows={rows} departments={(departmentsRes.data ?? []) as any[]} profiles={(profilesRes.data ?? []) as any[]} referenceOptions={referenceOptions} />
+      <PlansClient overdueOnly={filter === "overdue"} year={year} canManage={canManage} rows={rows} departments={(departmentsRes.data ?? []) as any[]} profiles={(profilesRes.data ?? []) as any[]} />
     </> : null}
   </div></CreateModalProvider>;
 }

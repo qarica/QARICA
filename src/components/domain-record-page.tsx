@@ -27,7 +27,7 @@ const SHARED_DOMAIN_TYPES = new Set(["INCIDENT", "CAPA", "RISK", "FMEA", "INDICA
 const RECORD_TYPE_ICON: Record<string, string> = {
   INCIDENT: "shield-alert", CAPA: "workflow", RISK: "triangle-alert", FMEA: "workflow",
   AUDIT: "search-check", INSPECTION: "clipboard-search", FINDING: "circle-alert", FEEDBACK: "message-circle-warning",
-  DIRECTIVE: "file-input", REPORT: "send", ASSESSMENT: "badge-check", EXTERNAL_ASSESSMENT: "search-check",
+  ASSESSMENT: "badge-check", EXTERNAL_ASSESSMENT: "search-check",
   INDICATOR_MEASUREMENT: "chart-no-axes-column-increasing", IMPROVEMENT_PROJECT: "lightbulb",
   IMPROVEMENT_PROPOSAL: "file-input", SAFETY_ALERT: "megaphone",
 };

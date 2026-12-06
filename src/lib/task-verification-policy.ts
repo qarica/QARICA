@@ -24,8 +24,6 @@ const VERIFIER_LABELS: Record<string, string> = {
   RISK: "Người quản lý rủi ro",
   FMEA: "Người quản lý rủi ro/FMEA",
   AUDIT: "Người quản lý Audit/Tracer",
-  DIRECTIVE: "Người quản lý chỉ đạo/yêu cầu",
-  REPORT: "Người quản lý báo cáo",
   INSPECTION: "Người quản lý đợt kiểm tra",
   IMPROVEMENT_PROPOSAL: "Người quản lý cải tiến",
   IMPROVEMENT_PROJECT: "Người quản lý cải tiến",

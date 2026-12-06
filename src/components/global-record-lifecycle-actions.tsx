@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 type RecordInfo = { id:string; record_type:string; record_code:string; title:string; lifecycle_status:string };
 type LifecycleResponse = { record:RecordInfo|null; canManage?:boolean };
 
-const DETAIL_RE = /^\/(tasks|plans|monitoring|directives|reports|inspections|indicators\/measurements|findings|incidents|capa|risks|fmea|improvement\/projects|improvement\/proposals|assessments|external-assessments|audits|safety-alerts|feedback)\/[0-9a-f-]{36}$/i;
+const DETAIL_RE = /^\/(tasks|plans|monitoring|inspections|indicators\/measurements|findings|incidents|capa|risks|fmea|improvement\/projects|improvement\/proposals|assessments|external-assessments|audits|safety-alerts|feedback)\/[0-9a-f-]{36}$/i;
 const TERMINAL = new Set(["CANCELLED","ARCHIVED","INACTIVE","RETIRED"]);
 
 function parentHref(pathname:string){

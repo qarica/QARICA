@@ -12,7 +12,6 @@ import { formatDate, formatDateTime } from "@/lib/format";
 import { routeForRecord } from "@/lib/record-route";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { loadPlanReferenceOptions } from "@/lib/plan-reference-options";
 import { loadWorkGroupOptions } from "@/lib/work-group-options";
 
 const TYPE_LABELS: Record<string, string> = {
@@ -39,12 +38,7 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
   if (programError) return <div className="alert error">Không tải được kế hoạch: {programError.message}</div>;
   if (!program) notFound();
 
-  const [referenceOptions, referenceLinksRes, workGroupOptions] = await Promise.all([
-    user.organizationId ? loadPlanReferenceOptions(user.organizationId) : Promise.resolve([]),
-    admin.from("program_reference_links").select("directive_id,sequence_no").eq("program_id", id).order("sequence_no", { ascending: true, nullsFirst: false }),
-    user.organizationId ? loadWorkGroupOptions(user.organizationId) : Promise.resolve([]),
-  ]);
-  const initialReferenceIds = (referenceLinksRes.data ?? []).map((x: any) => x.directive_id);
+  const workGroupOptions = user.organizationId ? await loadWorkGroupOptions(user.organizationId) : [];
 
   let criteriaVersion83Id: string | null = null;
   if (user.organizationId) {
@@ -85,7 +79,6 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
   const countOutput = (kind: string) => draftTasks.reduce((sum, task) => sum + outputsOf(task).filter((output) => String(output?.kind || "").toUpperCase() === kind).length, 0);
   const draftIndicatorCount = countOutput("INDICATOR");
   const draftMonitoringCount = countOutput("MONITORING");
-  const draftReportCount = countOutput("REPORT");
   const draftAssessmentCount = countOutput("ASSESSMENT");
   const draftAuditCount = countOutput("AUDIT");
   const draftImprovementCount = countOutput("IMPROVEMENT");
@@ -243,7 +236,7 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
       actions={<div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
         <Link className="button secondary" href="/plans">← Danh sách kế hoạch</Link>
         <PlanPrintActions planId={id} compact />
-        <PlanWorkflowClient planId={id} currentStatus={program.workflow_status} canManage={canManage} requiredActions={requiredActions} completedActions={completedActions} composerReady={planHealthReady} draftActionCount={draftActionCount} draftIndicatorCount={draftIndicatorCount} draftMonitoringCount={draftMonitoringCount} draftRecurringMonitoringCount={draftRecurringMonitoringCount} draftReportCount={draftReportCount} draftAssessmentCount={draftAssessmentCount} draftAuditCount={draftAuditCount} draftImprovementCount={draftImprovementCount} />
+        <PlanWorkflowClient planId={id} currentStatus={program.workflow_status} canManage={canManage} requiredActions={requiredActions} completedActions={completedActions} composerReady={planHealthReady} draftActionCount={draftActionCount} draftIndicatorCount={draftIndicatorCount} draftMonitoringCount={draftMonitoringCount} draftRecurringMonitoringCount={draftRecurringMonitoringCount} draftAssessmentCount={draftAssessmentCount} draftAuditCount={draftAuditCount} draftImprovementCount={draftImprovementCount} />
       </div>}
     />
     {firstError ? <div className="alert error">Một phần dữ liệu chưa tải được: {firstError.message}</div> : null}
@@ -282,8 +275,6 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
       initialDepartmentIds={Array.isArray((program as any).lead_department_ids) && (program as any).lead_department_ids.length ? (program as any).lead_department_ids : (program.lead_department_id ? [program.lead_department_id] : [])}
       initialOwnerUserId={program.owner_user_id}
       initialOwnerUserIds={Array.isArray((program as any).owner_user_ids) && (program as any).owner_user_ids.length ? (program as any).owner_user_ids : (program.owner_user_id ? [program.owner_user_id] : [])}
-      referenceOptions={referenceOptions}
-      initialReferenceIds={initialReferenceIds}
       workGroupOptions={workGroupOptions}
       initialAssignedGroupIds={Array.isArray((program as any).assigned_group_ids) ? (program as any).assigned_group_ids : []}
       initialStartDate={program.start_date}
@@ -344,7 +335,7 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
         Chỉ được giao nhiệm vụ/Action chính thức khi kế hoạch đã được phê duyệt và chuyển sang <strong>Đang triển khai</strong>. Kế hoạch Nháp hoặc Chờ phê duyệt không phát sinh giao việc mới.
       </div> : null}
       <div className="table-wrap"><table><thead><tr><th>Mã</th><th>Nội dung</th><th>Phụ trách</th><th>Ưu tiên</th><th>Hạn</th><th>Tự động tạo</th><th>Trạng thái</th></tr></thead><tbody>
-        {linkedActions.map((x: any) => { const outputs = outputsByActionRecord.get(String(x.action.record_id)) ?? []; return <tr key={x.action_id}><td><Link className="table-link" href={`/tasks/${x.action.record_id}`}>{x.action.record_code}</Link></td><td><strong>{x.action.title}</strong>{x.milestone_group ? <span className="subline">{x.milestone_group}</span> : null}{!x.is_required ? <span className="subline">Không tính vào tiến độ bắt buộc</span> : null}</td><td>{deptMap.get(x.action.lead_department_id) || "-"}<span className="subline">{profileMap.get(x.action.assignee_user_id) || "Chưa phân công"}</span></td><td>{x.action.priority}</td><td className={x.action.is_overdue ? "text-danger" : ""}>{formatDate(x.action.due_date)}</td><td>{outputs.length ? <div style={{display:"grid",gap:4}}>{outputs.map((output:any) => { const href = routeForRecord(output.record_type, output.id); const label = output.record_type === "MONITORING" ? "Đợt giám sát" : output.record_type === "INDICATOR_MEASUREMENT" ? "Kỳ đo chỉ số" : output.record_type === "REPORT" ? "Báo cáo" : output.record_type === "ASSESSMENT" ? "Tự đánh giá" : output.record_type === "AUDIT" ? "Audit / Tracer" : output.record_type === "IMPROVEMENT_PROJECT" ? "Đề án cải tiến" : output.record_type; return <Link key={output.id} className="table-link" href={href}>{label} · {output.record_code}</Link>; })}</div> : <span className="muted">Chỉ Action</span>}</td><td><StatusBadge status={x.action.is_overdue ? "OVERDUE" : x.action.workflow_status} /></td></tr>})}
+        {linkedActions.map((x: any) => { const outputs = outputsByActionRecord.get(String(x.action.record_id)) ?? []; return <tr key={x.action_id}><td><Link className="table-link" href={`/tasks/${x.action.record_id}`}>{x.action.record_code}</Link></td><td><strong>{x.action.title}</strong>{x.milestone_group ? <span className="subline">{x.milestone_group}</span> : null}{!x.is_required ? <span className="subline">Không tính vào tiến độ bắt buộc</span> : null}</td><td>{deptMap.get(x.action.lead_department_id) || "-"}<span className="subline">{profileMap.get(x.action.assignee_user_id) || "Chưa phân công"}</span></td><td>{x.action.priority}</td><td className={x.action.is_overdue ? "text-danger" : ""}>{formatDate(x.action.due_date)}</td><td>{outputs.length ? <div style={{display:"grid",gap:4}}>{outputs.map((output:any) => { const href = routeForRecord(output.record_type, output.id); const label = output.record_type === "MONITORING" ? "Đợt giám sát" : output.record_type === "INDICATOR_MEASUREMENT" ? "Kỳ đo chỉ số" : output.record_type === "ASSESSMENT" ? "Tự đánh giá" : output.record_type === "AUDIT" ? "Audit / Tracer" : output.record_type === "IMPROVEMENT_PROJECT" ? "Đề án cải tiến" : output.record_type; return <Link key={output.id} className="table-link" href={href}>{label} · {output.record_code}</Link>; })}</div> : <span className="muted">Chỉ Action</span>}</td><td><StatusBadge status={x.action.is_overdue ? "OVERDUE" : x.action.workflow_status} /></td></tr>})}
         {!linkedActions.length ? <tr><td colSpan={7}><div className="empty-state">Kế hoạch chưa có nhiệm vụ/Action liên kết.</div></td></tr> : null}
       </tbody></table></div>
     </section>

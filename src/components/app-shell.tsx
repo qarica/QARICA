@@ -63,7 +63,7 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
   // LƯỢNG (mở nhóm rồi mới bấm được) - đưa ra topbar để xem lịch trong 1 lần
   // bấm từ bất kỳ màn hình nào, giống cách "Việc của tôi" đã làm. Gate theo
   // đúng permission set mà /calendar/page.tsx đã yêu cầu.
-  const canSeeCalendar = ["dashboard.view","tasks.view","plans.view","plans.manage","monitoring.view","monitoring.perform","reports.view","inspections.view"].some((code) => user.permissions.includes(code));
+  const canSeeCalendar = ["dashboard.view","tasks.view","plans.view","plans.manage","monitoring.view","monitoring.perform","inspections.view"].some((code) => user.permissions.includes(code));
   // Báo cáo thực tế: "Mất chổ xem sổ ghi chú" - sau khi bỏ "Sổ tay cá nhân"
   // khỏi sidebar, cách DUY NHẤT để XEM lại các ghi chú đã lưu là mở panel ghi
   // nhanh (FAB góc dưới phải, biểu tượng bút - gợi ý "viết mới" chứ không

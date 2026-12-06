@@ -2,7 +2,6 @@ import { WorkspaceFlowBar, type FlowChip, type FlowTab } from "@/components/work
 import { requireUserContext } from "@/lib/auth";
 import { visibleNavGroups } from "@/lib/navigation";
 import { visibleWorkspaceForPath } from "@/lib/workspace-navigation";
-import { isOperationallyHiddenStatus } from "@/lib/operational-record";
 import { isPastDue } from "@/lib/quality-priority-signals";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkYear } from "@/lib/work-year";
@@ -23,13 +22,6 @@ async function groupChips(group: NavGroupKey, year: number, hrefs: Set<string>):
   const st = (x: any) => String(x.workflow_status ?? x.status ?? x.stage ?? "").toUpperCase();
   if (group === "operations") {
     const chips: FlowChip[] = [];
-    if (hrefs.has("/reports")) {
-      const rec = await supabase.from("records").select("id,lifecycle_status").eq("record_type", "REPORT").eq("work_year", year);
-      const ids = ((rec.data ?? []) as any[]).filter((r) => !isOperationallyHiddenStatus(r.lifecycle_status)).map((r) => r.id);
-      const ob = ids.length ? await supabase.from("reporting_obligations").select("record_id,workflow_status,due_date").in("record_id", ids) : { data: [] as any[] };
-      const n = ((ob.data ?? []) as any[]).filter((x) => !["COMPLETED", "CANCELLED"].includes(st(x)) && isPastDue(x.due_date, today)).length;
-      chips.push({ n, tone: "danger", text: `${n} nghĩa vụ báo cáo quá hạn`, href: "/reports?attention=overdue" });
-    }
     if (hrefs.has("/plans")) {
       const pp = await supabase.from("vw_program_progress").select("overdue_actions").eq("work_year", year);
       const n = ((pp.data ?? []) as any[]).reduce((s, x) => s + Number(x.overdue_actions || 0), 0);

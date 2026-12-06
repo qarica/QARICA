@@ -3,8 +3,6 @@ export const QUALITY_RECORD_EDIT_STATES: Record<string, Set<string>> = {
   CAPA: new Set(["DRAFT"]),
   RISK: new Set(["IDENTIFIED"]),
   IMPROVEMENT_PROPOSAL: new Set(["DRAFT", "RETURNED"]),
-  DIRECTIVE: new Set(["OPEN"]),
-  REPORT: new Set(["NOT_DUE"]),
   FMEA: new Set(["DRAFT"]),
 };
 

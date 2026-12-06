@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getWorkYear } from "@/lib/work-year";
 import { NavGroupBar } from "@/components/nav-group-bar";
 
-type EventKind = "ACTION" | "PROGRAM" | "MONITORING" | "ASSESSMENT" | "REPORT" | "INSPECTION" | "RECURRING" | "REMINDER" | "EMR";
+type EventKind = "ACTION" | "PROGRAM" | "MONITORING" | "ASSESSMENT" | "INSPECTION" | "RECURRING" | "REMINDER" | "EMR";
 type EventTone = "danger" | "warning" | "info" | "success" | "neutral";
 
 type CalendarEvent = {
@@ -116,7 +116,7 @@ function quarterMonths(year: number, quarterIndex: number) {
 
 export default async function QualityCalendarPage({ searchParams }: { searchParams: Promise<{ month?: string; hidden?: string; view?: string; week?: string }> }) {
   const { user } = await requireUserContext();
-  if (!hasAnyPermission(user, ["dashboard.view", "tasks.view", "plans.view", "plans.manage", "monitoring.view", "monitoring.perform", "reports.view", "inspections.view"])) redirect("/dashboard?forbidden=1");
+  if (!hasAnyPermission(user, ["dashboard.view", "tasks.view", "plans.view", "plans.manage", "monitoring.view", "monitoring.perform", "inspections.view"])) redirect("/dashboard?forbidden=1");
 
   const workYear = await getWorkYear();
   const today = hcmToday();
@@ -126,14 +126,14 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
   const weekAnchor = /^\d{4}-\d{2}-\d{2}$/.test(query.week ?? "") ? query.week! : today;
   const weekStart = weekStartOf(weekAnchor);
   const weekDates = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
-  const allEventKinds: EventKind[] = ["ACTION","PROGRAM","MONITORING","ASSESSMENT","REPORT","INSPECTION","RECURRING","REMINDER","EMR"];
+  const allEventKinds: EventKind[] = ["ACTION","PROGRAM","MONITORING","ASSESSMENT","INSPECTION","RECURRING","REMINDER","EMR"];
   const hiddenKinds = new Set<EventKind>(String(query.hidden || "").split(",").filter((x): x is EventKind => allEventKinds.includes(x as EventKind)));
   const selectedPrefix = `${selected.year}-${pad(selected.month)}-`;
   const cycleStart = `${workYear}-01-01`;
   const cycleEnd = `${workYear}-12-31`;
   const supabase = await createClient();
 
-  const [actionsRes, programsRes, monitoringRes, assessmentsRes, reportingRes, inspectionsRes, recurringRunsRes, recurringTemplatesRes, holidaysRes, remindersRes, emrRes] = await Promise.all([
+  const [actionsRes, programsRes, monitoringRes, assessmentsRes, inspectionsRes, recurringRunsRes, recurringTemplatesRes, holidaysRes, remindersRes, emrRes] = await Promise.all([
     supabase
       .from("vw_actions_dashboard")
       .select("action_id,record_id,record_code,title,work_year,workflow_status,priority,due_date,is_overdue,days_to_due")
@@ -151,10 +151,6 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
       .from("assessment_rounds")
       .select("id,record_id,work_year,start_date,submission_deadline,review_deadline,finalization_date,workflow_status")
       .eq("work_year", workYear),
-    supabase
-      .from("reporting_obligations")
-      .select("id,record_id,due_date,workflow_status")
-      .not("due_date", "is", null),
     supabase
       .from("inspection_events")
       .select("id,record_id,visit_date,workflow_status")
@@ -180,7 +176,6 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
     ...(programsRes.data ?? []).map((row: any) => row.record_id),
     ...(monitoringRes.data ?? []).map((row: any) => row.record_id),
     ...(assessmentsRes.data ?? []).map((row: any) => row.record_id),
-    ...(reportingRes.data ?? []).map((row: any) => row.record_id),
     ...(inspectionsRes.data ?? []).map((row: any) => row.record_id),
   ].filter(Boolean))) as string[];
 
@@ -314,23 +309,6 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
     }
   }
 
-  for (const report of (reportingRes.data ?? []) as any[]) {
-    const record = recordMap.get(report.record_id);
-    if (!record || !report.due_date || report.workflow_status === "CANCELLED") continue;
-    const completed = ["SUBMITTED", "COMPLETED"].includes(report.workflow_status);
-    const overdue = !completed && report.due_date < today;
-    const dueToday = !completed && report.due_date === today;
-    events.push({
-      id: `report:${report.id}`,
-      date: report.due_date,
-      title: record.title,
-      subtitle: `${record.record_code} · Hạn báo cáo`,
-      href: `/reports/${report.record_id}`,
-      kind: "REPORT",
-      tone: overdue ? "danger" : dueToday ? "warning" : completed ? "success" : "info",
-    });
-  }
-
   for (const inspection of (inspectionsRes.data ?? []) as any[]) {
     const record = recordMap.get(inspection.record_id);
     if (!record || !inspection.visit_date || ["CANCELLED", "ARCHIVED"].includes(inspection.workflow_status)) continue;
@@ -449,13 +427,13 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
   };
   const currentTodayYear = Number(today.slice(0, 4));
   const currentTodayMonth = Number(today.slice(5, 7));
-  const KIND_LABEL: Record<EventKind, string> = { ACTION: "Action", REMINDER: "Nhắc việc cá nhân", PROGRAM: "Kế hoạch", ASSESSMENT: "Đánh giá", REPORT: "Báo cáo", MONITORING: "Giám sát", INSPECTION: "Tiếp đoàn", RECURRING: "Sổ tay QLCL", EMR: "Dự án EMR" };
+  const KIND_LABEL: Record<EventKind, string> = { ACTION: "Action", REMINDER: "Nhắc việc cá nhân", PROGRAM: "Kế hoạch", ASSESSMENT: "Đánh giá", MONITORING: "Giám sát", INSPECTION: "Tiếp đoàn", RECURRING: "Sổ tay QLCL", EMR: "Dự án EMR" };
   const kindCounts = new Map<EventKind, number>();
   for (const event of periodEvents) kindCounts.set(event.kind, (kindCounts.get(event.kind) ?? 0) + 1);
   const overdueOpen = events.filter((event) => event.tone === "danger").length;
   const todayCount = events.filter((event) => event.date === today && !["success"].includes(event.tone)).length;
   const recurringMonthCount = periodEvents.filter((event) => event.kind === "RECURRING" || event.kind === "MONITORING").length;
-  const firstError = [actionsRes, programsRes, monitoringRes, reportingRes, inspectionsRes, recurringRunsRes, recurringTemplatesRes, holidaysRes, remindersRes, emrRes]
+  const firstError = [actionsRes, programsRes, monitoringRes, inspectionsRes, recurringRunsRes, recurringTemplatesRes, holidaysRes, remindersRes, emrRes]
     .find((result: any) => result.error)?.error || recordsError;
   const activeTemplates = ((recurringTemplatesRes.data ?? []) as any[]).filter((template) => template.automation_kind === "REMINDER");
 
@@ -538,7 +516,7 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
       icon="calendar-days"
       actions={<div className="calendar-sub-links"><Link className="button secondary" href="/calendar/recurring">Công việc định kỳ</Link><Link className="button secondary" href="/calendar/blueprint">Bộ lịch nền & nguồn</Link><Link className="button secondary" href="/calendar/gantt">Gantt tiến độ</Link></div>}
     />
-    <NavGroupBar group="operations" active="/calendar" ariaLabel="Luồng việc Điều hành chất lượng" emptyText="Không có nghĩa vụ báo cáo hay Action kế hoạch nào quá hạn." />
+    <NavGroupBar group="operations" active="/calendar" ariaLabel="Luồng việc Điều hành chất lượng" emptyText="Không có Action kế hoạch nào quá hạn." />
 
     {firstError ? <div className="alert error">Một phần dữ liệu lịch chưa tải được: {firstError.message}</div> : null}
 

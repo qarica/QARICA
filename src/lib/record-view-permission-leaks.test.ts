@@ -19,8 +19,6 @@ describe("cross-module permission leaks (Trợ lý QLCL, Hồ sơ đã hủy)", 
     expect(map).toContain('FINDING: ["findings.view", "findings.manage"]');
     expect(map).toContain('CAPA: ["capa.view", "capa.manage"]');
     expect(map).toContain('RISK: ["risk.view", "risk.manage"]');
-    expect(map).toContain('REPORT: ["reports.view", "reports.manage"]');
-    expect(map).toContain('DIRECTIVE: ["directives.view", "directives.manage"]');
     expect(map).toContain('INSPECTION: ["inspections.view", "inspections.manage"]');
     expect(map).toContain('FEEDBACK: ["feedback.view", "feedback.manage"]');
     expect(map).toContain('ACTION: ["tasks.view"]');
@@ -39,8 +37,6 @@ describe("cross-module permission leaks (Trợ lý QLCL, Hồ sơ đã hủy)", 
     expect(page).toContain('canViewRecordType(user, "FINDING")');
     expect(page).toContain('canViewRecordType(user, "CAPA")');
     expect(page).toContain('canViewRecordType(user, "RISK")');
-    expect(page).toContain('canViewRecordType(user, "REPORT")');
-    expect(page).toContain('canViewRecordType(user, "DIRECTIVE")');
     expect(page).toContain('canViewRecordType(user, "INSPECTION")');
     expect(page).toContain('canViewRecordType(user, "INDICATOR_MEASUREMENT")');
     expect(page).toContain('canViewRecordType(user, "FEEDBACK")');

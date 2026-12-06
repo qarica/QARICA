@@ -4,7 +4,6 @@ import { AssessmentInspectionOverviewV2 } from "@/components/assessment-inspecti
 import { CorrectiveSafetyOverview } from "@/components/corrective-safety-overview";
 import { DomainCreateClient } from "@/components/domain-create-client";
 import { IndicatorQualityOverview } from "@/components/indicator-quality-overview";
-import { OperationsObligationsOverview } from "@/components/operations-obligations-overview";
 import { PageHeader } from "@/components/page-header";
 import { RegistryModuleWorkspace } from "@/components/registry-module-workspace";
 import { RiskProactiveOverview } from "@/components/risk-proactive-overview";
@@ -24,7 +23,6 @@ export type RegistryModuleConfig={eyebrow:string;title:string;description:string
 
 const ASSESSMENT_ANALYTICS_TYPES = new Set(["ASSESSMENT", "EXTERNAL_ASSESSMENT", "AUDIT", "INSPECTION"]);
 const CORRECTIVE_ANALYTICS_TYPES = new Set(["FINDING", "FEEDBACK"]);
-const OPERATIONS_ANALYTICS_TYPES = new Set(["DIRECTIVE", "REPORT"]);
 const RISK_PROACTIVE_TYPES = new Set(["FMEA"]);
 const REGISTRY_PAGE_SIZE = 1000;
 
@@ -42,7 +40,6 @@ export async function RegistryModulePage({config,topSlot,recordFilter}:{config:R
  const rows=raw.map(r=>({...r,department_name:depMap.get(r.owner_department_id)||"-",owner_name:profileMap.get(r.owner_user_id)||"Chưa gán người",route:routeForRecord(r.record_type,r.id)}));
  const assessmentType=createType&&ASSESSMENT_ANALYTICS_TYPES.has(createType)?createType:null;
  const correctiveType=createType&&CORRECTIVE_ANALYTICS_TYPES.has(createType)?createType:null;
- const operationsType=createType&&OPERATIONS_ANALYTICS_TYPES.has(createType)?createType:null;
  const proactiveRiskType=createType&&RISK_PROACTIVE_TYPES.has(createType)?createType:null;
  const indicatorType=createType==="INDICATOR_MEASUREMENT";
  return <div className="page-stack registry-module-page modern-module-page tqm-registry-page">
@@ -55,7 +52,7 @@ export async function RegistryModulePage({config,topSlot,recordFilter}:{config:R
   {config.tabs?.length?<nav className="module-tabs" aria-label="Chức năng liên quan">{config.tabs.map(tab=><a href={tab.href} key={tab.href}>{tab.label}</a>)}</nav>:null}
   {error?<div className="alert error">Không tải được dữ liệu: {error.message}</div>:null}
   {registryTruncated?<div className="alert warning">Danh sách đang hiển thị {REGISTRY_PAGE_SIZE} hồ sơ cập nhật gần nhất. Hãy dùng bộ lọc hoặc phân trang trước khi xem đây là toàn bộ dữ liệu.</div>:null}
-  {indicatorType?<IndicatorQualityOverview rows={rows} year={year} canSync={user.permissions.includes("indicators.enter")||user.permissions.includes("indicators.manage")}/>:assessmentType?<AssessmentInspectionOverviewV2 rows={rows} recordType={assessmentType}/>:correctiveType?<CorrectiveSafetyOverview rows={rows} recordType={correctiveType}/>:operationsType?<OperationsObligationsOverview rows={rows} recordType={operationsType}/>:proactiveRiskType?<RiskProactiveOverview rows={rows} recordType={proactiveRiskType}/>:<TqmRegistryOverview rows={rows} recordType={createType||config.recordTypes[0]||"RECORD"}/>} 
+  {indicatorType?<IndicatorQualityOverview rows={rows} year={year} canSync={user.permissions.includes("indicators.enter")||user.permissions.includes("indicators.manage")}/>:assessmentType?<AssessmentInspectionOverviewV2 rows={rows} recordType={assessmentType}/>:correctiveType?<CorrectiveSafetyOverview rows={rows} recordType={correctiveType}/>:proactiveRiskType?<RiskProactiveOverview rows={rows} recordType={proactiveRiskType}/>:<TqmRegistryOverview rows={rows} recordType={createType||config.recordTypes[0]||"RECORD"}/>} 
   {createType!=="ASSESSMENT"?<RegistryModuleWorkspace year={year} rows={rows} recordType={createType||config.recordTypes[0]||"RECORD"} workflow={ux.workflow} principle={ux.principle} related={ux.related} operatingSpec={spec} hideProcessCard={!!topSlot}/>:null}
  </div>;
 }

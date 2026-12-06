@@ -54,12 +54,12 @@ describe("Plan Composer V2 helpers", () => {
       expected_result: "B",
       automation_outputs: [
         { kind: "MONITORING", ref_id: "checklist-v1", target_department_id: "d2" },
-        { kind: "REPORT", report_recipient: "BGĐ", report_method: "Email", report_period: "Tháng 12/2026" },
+        { kind: "ASSESSMENT", ref_id: "criteria-v1" },
       ],
     }]);
     expect(task.automation_outputs).toHaveLength(2);
     expect(task.automation_outputs[0]).toMatchObject({ kind: "MONITORING", ref_id: "checklist-v1" });
-    expect(task.automation_outputs[1]).toMatchObject({ kind: "REPORT", report_recipient: "BGĐ" });
+    expect(task.automation_outputs[1]).toMatchObject({ kind: "ASSESSMENT", ref_id: "criteria-v1" });
     expect(validatePlanDraftAction(task, "2026-01-01", "2026-12-31")).toBeNull();
   });
 
@@ -245,7 +245,6 @@ describe("Plan Composer V2 helpers", () => {
 
   it("asks only for missing business-output configuration", () => {
     const base = { title: "A", lead_department_id: "d1", assignee_user_id: "u1", due_date: "2026-12-01", expected_result: "B", automation_confirmed: true };
-    expect(validatePlanDraftAction(cleanPlanDraftActions([{ ...base, automation_kind: "REPORT" }])[0], null, null)).toContain("nơi nhận");
     expect(validatePlanDraftAction(cleanPlanDraftActions([{ ...base, automation_kind: "ASSESSMENT" }])[0], null, null)).toContain("bộ tiêu chí");
     expect(validatePlanDraftAction(cleanPlanDraftActions([{ ...base, automation_kind: "AUDIT" }])[0], null, null)).toContain("loại đánh giá");
     expect(validatePlanDraftAction(cleanPlanDraftActions([{ ...base, automation_kind: "IMPROVEMENT" }])[0], null, null)).toBeNull();

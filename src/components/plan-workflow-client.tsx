@@ -16,7 +16,6 @@ export function PlanWorkflowClient({
   draftIndicatorCount = 0,
   draftMonitoringCount = 0,
   draftRecurringMonitoringCount = 0,
-  draftReportCount = 0,
   draftAssessmentCount = 0,
   draftAuditCount = 0,
   draftImprovementCount = 0,
@@ -31,7 +30,6 @@ export function PlanWorkflowClient({
   draftIndicatorCount?: number;
   draftMonitoringCount?: number;
   draftRecurringMonitoringCount?: number;
-  draftReportCount?: number;
   draftAssessmentCount?: number;
   draftAuditCount?: number;
   draftImprovementCount?: number;
@@ -55,7 +53,6 @@ export function PlanWorkflowClient({
       if (draftIndicatorCount > 0) parts.push(`${draftIndicatorCount} kỳ đo chỉ số`);
       if (draftMonitoringCount > 0) parts.push(`${draftMonitoringCount} đợt giám sát`);
       if (draftRecurringMonitoringCount > 0) parts.push(`${draftRecurringMonitoringCount} lịch giám sát định kỳ`);
-      if (draftReportCount > 0) parts.push(`${draftReportCount} nghĩa vụ báo cáo`);
       if (draftAssessmentCount > 0) parts.push(`${draftAssessmentCount} đợt tự đánh giá`);
       if (draftAuditCount > 0) parts.push(`${draftAuditCount} Audit/Tracer`);
       if (draftImprovementCount > 0) parts.push(`${draftImprovementCount} đề án cải tiến nháp`);

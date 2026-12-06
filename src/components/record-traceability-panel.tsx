@@ -18,8 +18,6 @@ const RELATION_LABEL: Record<string, string> = {
 
 export const RECORD_TYPE_LABEL: Record<string, string> = {
   ACTION: "Action",
-  DIRECTIVE: "Chỉ đạo/Yêu cầu",
-  REPORT: "Báo cáo",
   INSPECTION: "Tiếp đoàn",
   INDICATOR_MEASUREMENT: "Chỉ số",
   MONITORING: "Giám sát",

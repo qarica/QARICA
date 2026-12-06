@@ -1,8 +1,6 @@
 export const RECORD_LIFECYCLE_PERMISSION: Record<string, string> = {
   ACTION: "plans.manage",
   PROGRAM: "plans.manage",
-  DIRECTIVE: "directives.manage",
-  REPORT: "reports.manage",
   INSPECTION: "inspections.manage",
   INDICATOR_MEASUREMENT: "indicators.manage",
   MONITORING: "checklists.manage",

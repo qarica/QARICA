@@ -29,17 +29,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const requirements = String(data.program.requirements || "").trim();
     const departments = data.departmentNames.length ? data.departmentNames.join("; ") : "-";
     const owners = data.ownerNames.length ? data.ownerNames.join("; ") : "-";
-    const references = data.references.length
-      ? `<ol>${data.references.map((ref:any) => {
-          const parts = [
-            ref.authority,
-            ref.number,
-            ref.title,
-            ref.issuedDate ? `ngày ${viDate(ref.issuedDate)}` : "",
-          ].filter(Boolean);
-          return `<li>${nl(parts.join(" · "))}</li>`;
-        }).join("")}</ol>`
-      : "";
     const rows = data.tasks.map((t:any, i:number)=>`<tr><td>${i+1}</td><td>${nl(t.title)}</td><td>${nl(t.expectedResult)}</td><td>${viDate(t.startDate)}</td><td>${viDate(t.dueDate)}</td></tr>`).join("");
     let sectionNo = 0;
     const roman = ["I","II","III","IV","V","VI","VII"];
@@ -55,7 +44,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       <div class="meta"><strong>Thời gian:</strong> ${viDate(data.program.start_date)} – ${viDate(data.program.end_date)}</div>
       <div class="meta"><strong>Khoa/phòng chủ trì & phối hợp:</strong> ${esc(departments)}</div>
       <div class="meta"><strong>Người phụ trách / phối hợp:</strong> ${esc(owners)}</div>
-      ${references ? `${heading("Căn cứ lập kế hoạch")}${references}` : ""}
       ${heading("Mục tiêu chung")}<div class="pre">${nl(data.program.general_objective || data.program.description || "")}</div>
       ${specifics ? `${heading("Mục tiêu cụ thể")}${specifics}` : ""}
       ${requirements ? `${heading("Yêu cầu")}<div class="pre">${nl(requirements)}</div>` : ""}

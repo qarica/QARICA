@@ -1,7 +1,7 @@
 "use client";
 import { useEffect,useMemo,useState } from "react";
 import { DuplicateHint, type DuplicateRecordType } from "@/components/duplicate-hint";
-const DUP_HREF_BASE:Record<string,string>={CAPA:"/capa",FINDING:"/findings",RISK:"/risks",FMEA:"/fmea",AUDIT:"/audits",IMPROVEMENT_PROJECT:"/improvement/projects",IMPROVEMENT_PROPOSAL:"/improvement/proposals",SAFETY_ALERT:"/safety-alerts",DIRECTIVE:"/directives",REPORT:"/reports"};
+const DUP_HREF_BASE:Record<string,string>={CAPA:"/capa",FINDING:"/findings",RISK:"/risks",FMEA:"/fmea",AUDIT:"/audits",IMPROVEMENT_PROJECT:"/improvement/projects",IMPROVEMENT_PROPOSAL:"/improvement/proposals",SAFETY_ALERT:"/safety-alerts"};
 import { useRouter } from "next/navigation";
 import { VnDateInput } from "@/components/vn-date-input";
 import { getDomainCreateSpec, type CreateField } from "@/lib/domain-create-spec";

@@ -50,7 +50,6 @@ export async function POST(request: Request) {
   const ids = (templates ?? []).map((row: any) => String(row.id)).filter(Boolean);
   let createdActions = 0;
   let createdMonitoringRounds = 0;
-  let createdReports = 0;
   let createdReminders = 0;
   let existingRuns = 0;
   let skippedTemplates = 0;
@@ -74,7 +73,6 @@ export async function POST(request: Request) {
     for (const { id, result } of results) {
       createdActions += Number(result.createdActions || 0);
       createdMonitoringRounds += Number(result.createdMonitoringRounds || 0);
-      createdReports += Number(result.createdReports || 0);
       createdReminders += Number(result.createdReminders || 0);
       existingRuns += Number(result.existing || 0);
       if (result.skipped) skippedTemplates += 1;
@@ -94,7 +92,6 @@ export async function POST(request: Request) {
     templates: ids.length,
     created_actions: createdActions,
     created_monitoring_rounds: createdMonitoringRounds,
-    created_reports: createdReports,
     created_reminders: createdReminders,
     existing_runs: existingRuns,
     skipped_templates: skippedTemplates,

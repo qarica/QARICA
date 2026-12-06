@@ -13,7 +13,7 @@ describe("EMR items surface in Lịch QLCL (calendar) as their own event kind", 
   const calendar = readFileSync("src/app/(app)/calendar/page.tsx", "utf8");
 
   it("declares an EMR event kind and label alongside the existing ones", () => {
-    expect(calendar).toContain('type EventKind = "ACTION" | "PROGRAM" | "MONITORING" | "ASSESSMENT" | "REPORT" | "INSPECTION" | "RECURRING" | "REMINDER" | "EMR";');
+    expect(calendar).toContain('type EventKind = "ACTION" | "PROGRAM" | "MONITORING" | "ASSESSMENT" | "INSPECTION" | "RECURRING" | "REMINDER" | "EMR";');
     expect(calendar).toContain('EMR: "Dự án EMR"');
   });
 

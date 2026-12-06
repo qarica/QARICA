@@ -28,7 +28,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   try {
     const data = await loadPlanExportData(id, organizationId);
     const rows = data.tasks.map((t:any, i:number)=>`<tr><td>${i+1}</td><td>${nl(t.title)}</td><td>${nl(t.expectedResult)}</td><td>${viDate(t.startDate)}</td><td>${viDate(t.dueDate)}</td></tr>`).join("");
-    const refs = data.references.map((ref:any) => [ref.authority, ref.number, ref.title, ref.issuedDate ? `ngày ${viDate(ref.issuedDate)}` : ""].filter(Boolean).join(" · ")).join("\n");
     const specifics = data.specifics.join("\n");
     const requirements = String(data.program.requirements || "").trim();
     const html = `<!doctype html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>
@@ -41,7 +40,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         <tr><td>Thời gian</td><td>${viDate(data.program.start_date)} – ${viDate(data.program.end_date)}</td></tr>
         <tr><td>Khoa/phòng chủ trì & phối hợp</td><td>${esc(data.departmentNames.join("; ") || "-")}</td></tr>
         <tr><td>Người phụ trách / phối hợp</td><td>${esc(data.ownerNames.join("; ") || "-")}</td></tr>
-        ${refs ? `<tr><td>Căn cứ lập kế hoạch</td><td>${nl(refs)}</td></tr>` : ""}
         <tr><td>Mục tiêu chung</td><td>${nl(data.program.general_objective || data.program.description || "")}</td></tr>
         ${specifics ? `<tr><td>Mục tiêu cụ thể</td><td>${nl(specifics)}</td></tr>` : ""}
         ${requirements ? `<tr><td>Yêu cầu</td><td>${nl(requirements)}</td></tr>` : ""}
