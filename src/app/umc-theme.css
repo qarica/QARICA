@@ -982,3 +982,9 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 /* Nút Chi tiết / Thu gọn (mọi danh sách): cùng kiểu viên thuốc của Kiểm soát tài liệu */
 .workspace-app button.tc-expand{display:inline-flex;align-items:center;gap:5px;min-height:28px;width:auto;margin-top:6px;padding:0 12px;border:1px solid #cfe0f7;border-radius:999px;background:#fff;color:var(--brand,#1D4ED8);font-weight:600;font-size:12px;line-height:1;cursor:pointer;white-space:nowrap}
 .workspace-app button.tc-expand:hover{background:var(--brand-soft,#e8f1fb)}
+
+/* EMR Tổng quan: ô ngày cao bằng nút Áp dụng/Xóa lọc (40px), căn đáy thẳng hàng, ô ngày ẩn của lịch không làm lệch */
+.workspace-app .emr-command .emr-filter-field{line-height:1.2}
+.workspace-app .emr-command .emr-filter-field .vn-date{height:40px!important;min-height:40px!important;align-items:stretch}
+.workspace-app .emr-command .emr-filter-field .vn-date>input[type=text]{height:40px;min-height:40px;box-sizing:border-box;padding:0 36px 0 12px;font-size:13px}
+.workspace-app .emr-command .emr-filter-field .vn-date-native{border:0!important;padding:0!important;width:1px!important;height:1px!important;min-height:0!important}
