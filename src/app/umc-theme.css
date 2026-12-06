@@ -937,3 +937,12 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .technique-catalog details.tc-details{margin:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .workspace-app .technique-catalog details.tc-details>summary{cursor:pointer;padding:10px 14px;font-size:12px;font-weight:700;color:#46555c}
 .workspace-app .technique-catalog details.tc-details[open]>summary{border-bottom:1px solid var(--line)}
+
+/* Thanh tab của mọi module (Bảng kiểm, Danh mục kỹ thuật, ...): cùng 1 kiểu với Kiểm soát tài liệu - nền xám bo tròn, đánh số bước, tab chọn nền trắng */
+.workspace-app .module-tabs{display:flex;flex-wrap:wrap;gap:2px!important;padding:4px;margin:0!important;background:#eef2f7;border-radius:12px;counter-reset:mtstep}
+.workspace-app .module-tabs>:is(a,button){flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:0;border:0;border-radius:9px;background:transparent;padding:9px 10px;font-weight:700;font-size:13px;color:#475569;white-space:nowrap;box-shadow:none;counter-increment:mtstep}
+.workspace-app .module-tabs>:is(a,button)::before{content:counter(mtstep);font-size:10px;font-weight:800;color:#94a3b8}
+.workspace-app .module-tabs>:is(a,button):hover{background:#f8fafc;border:0}
+.workspace-app .module-tabs>:is(a,button)+:is(a,button){border-left:1px dashed #cdd8e6;border-radius:0}
+.workspace-app .module-tabs>:is(a,button).active{background:#fff;color:var(--brand-dark,#172554);box-shadow:0 1px 4px rgba(15,31,54,.14);border-left-color:transparent;border-radius:9px}
+@media(max-width:760px){.workspace-app .module-tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}}
