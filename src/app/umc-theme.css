@@ -900,3 +900,8 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .technique-catalog dl.tc-detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 24px;margin:0}
 .workspace-app .technique-catalog dl.tc-detail dt{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:3px}
 .workspace-app .technique-catalog dl.tc-detail dd{margin:0;font-size:12px}
+
+/* Phê duyệt theo khoa: chọn trạng thái bằng nhóm nút thay cho ô chọn */
+.workspace-app .technique-catalog .tc-chips{display:flex;gap:6px;flex-wrap:wrap}
+.workspace-app .technique-catalog .tc-chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;color:#46555c;cursor:pointer}
+.workspace-app .technique-catalog .tc-chip.active{background:var(--brand-soft,#eff4ff);border-color:#93b4ee;color:var(--brand-dark,#1d4ed8)}

@@ -1,6 +1,7 @@
 "use client";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NumberedPager as Pager } from "@/components/numbered-pager";
+import { VnDateInput } from "@/components/vn-date-input";
 import { csvToRows } from "@/lib/xlsx-rows";
 import {
   APPROVAL_STATUS_LABEL, TECHNIQUE_CLASSES, TECHNIQUE_CLASS_NONE, TT23_STATUS_LABEL, TT23_STATUSES,
@@ -261,7 +262,7 @@ export function TechniqueApprovalsClient({ departments, canManage }: { departmen
         <div className="toolbar">
           <div className="toolbar-left">
             <label className="search-box"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm mã hoặc tên kỹ thuật..." aria-label="Tìm" /></label>
-            <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Trạng thái" className="tc-select"><option value="">Mọi trạng thái</option>{(Object.keys(APPROVAL_STATUS_LABEL) as ApprovalStatus[]).map((s) => <option key={s} value={s}>{APPROVAL_STATUS_LABEL[s]}</option>)}</select>
+            <div className="tc-chips" role="group" aria-label="Trạng thái">{[["PROPOSED", "Chờ duyệt"], ["APPROVED", "Đã duyệt"], ["SUSPENDED", "Tạm dừng"], ["REVOKED", "Thu hồi"], ["", "Tất cả"]].map(([v, l]) => <button key={v || "ALL"} type="button" className={`tc-chip${status === v ? " active" : ""}`} aria-pressed={status === v} onClick={() => setStatus(v)}>{l}</button>)}</div>
             <select value={dept} onChange={(e) => setDept(e.target.value)} aria-label="Khoa" className="tc-select"><option value="">Tất cả khoa</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>
           </div>
         </div>
@@ -278,9 +279,9 @@ export function TechniqueApprovalsClient({ departments, canManage }: { departmen
                   {canManage ? (
                     <td><div className="tc-actions">
                       {(r.status === "PROPOSED" || r.status === "SUSPENDED") ? <button type="button" className="button small primary" disabled={busy} onClick={() => { setApproving(r); setRef(r.approval_ref || ""); }}>Phê duyệt</button> : null}
-                      {r.status === "PROPOSED" ? <button type="button" className="button small danger" disabled={busy} onClick={() => act(r, "reject")}>Từ chối</button> : null}
-                      {r.status === "APPROVED" ? <button type="button" className="button small secondary" disabled={busy} onClick={() => act(r, "suspend")}>Tạm dừng</button> : null}
-                      {(r.status === "APPROVED" || r.status === "SUSPENDED") ? <button type="button" className="button small danger" disabled={busy} onClick={() => act(r, "revoke")}>Thu hồi</button> : null}
+                      {r.status === "PROPOSED" ? <button type="button" className="button small danger" disabled={busy} onClick={() => { if (window.confirm("Từ chối đề xuất này?")) act(r, "reject"); }}>Từ chối</button> : null}
+                      {r.status === "APPROVED" ? <button type="button" className="button small secondary" disabled={busy} onClick={() => { if (window.confirm("Tạm dừng phê duyệt này?")) act(r, "suspend"); }}>Tạm dừng</button> : null}
+                      {(r.status === "APPROVED" || r.status === "SUSPENDED") ? <button type="button" className="button small danger" disabled={busy} onClick={() => { if (window.confirm("Thu hồi phê duyệt này? Khoa sẽ không còn được thực hiện kỹ thuật này.")) act(r, "revoke"); }}>Thu hồi</button> : null}
                       {r.status === "REVOKED" ? <button type="button" className="button small secondary" disabled={busy} onClick={() => act(r, "reopen")}>Đề xuất lại</button> : null}
                     </div></td>
                   ) : null}
@@ -301,7 +302,7 @@ export function TechniqueApprovalsClient({ departments, canManage }: { departmen
               <p className="scope-note"><strong>{approving.technique?.code}</strong> — {approving.technique?.name} · {deptName.get(approving.department_id)}</p>
               <div className="form-grid two">
                 <label><span>Số quyết định phê duyệt *</span><input value={ref} onChange={(e) => setRef(e.target.value)} /></label>
-                <label><span>Ngày hiệu lực (yyyy-mm-dd)</span><input value={effective} placeholder="2026-01-31" onChange={(e) => setEffective(e.target.value)} /></label>
+                <label><span>Ngày hiệu lực</span><VnDateInput aria-label="Ngày hiệu lực" value={effective} onChange={(e) => setEffective(e.target.value)} /></label>
               </div>
             </div>
             <div className="modal-footer"><button type="button" className="button secondary" onClick={() => setApproving(null)}>Hủy</button><button type="button" className="button primary" disabled={busy || !ref.trim()} onClick={() => act(approving, "approve", { approval_ref: ref, effective_date: effective || undefined })}>Phê duyệt</button></div>
