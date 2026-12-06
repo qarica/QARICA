@@ -1,0 +1,136 @@
+import { NextResponse } from "next/server";
+import readXlsxFile from "read-excel-file/node";
+import { csvToRows } from "@/lib/xlsx-rows";
+import { MAX_SOURCE_ROWS } from "@/lib/technique-sources";
+import { equivToPl1, parseReviewLines, runChecks, nameKey, licenseKey, type ResolverContext } from "@/lib/bhyt-review-engine";
+import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
+
+export const runtime = "nodejs";
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
+const CHUNK = 200;
+const chunks = <T,>(a: T[], n = CHUNK) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, (i + 1) * n));
+
+// Nhập file xuất từ HIS (mã ca, khoa, ICD, mã dịch vụ/thuốc/VTYT, số lượng, đơn giá...) và chạy bộ quy tắc rà soát.
+// KHÔNG lưu dòng dữ liệu gốc: chỉ lưu kết quả nghi sai lệch. Nhập lại cùng file không tạo trùng (giữ nguyên trạng thái xử lý đã có).
+export async function POST(request: Request) {
+  const ctx = await bhytApiContext("bhyt_review.manage");
+  if (!ctx.ok) return ctx.response;
+  const form = await request.formData().catch(() => null);
+  const mode = String(form?.get("mode") ?? "preview");
+  const file = form?.get("file");
+  if (!(file instanceof File)) return NextResponse.json({ error: "Chưa chọn file." }, { status: 400 });
+  if (file.size > MAX_FILE_SIZE) return NextResponse.json({ error: "File vượt quá 10MB." }, { status: 400 });
+  let rows: unknown[][];
+  try {
+    const name = file.name.toLowerCase();
+    rows = name.endsWith(".csv")
+      ? (csvToRows(await file.text(), true) as unknown[][])
+      : ((await readXlsxFile(Buffer.from(await file.arrayBuffer()))) as unknown as { sheet: string; data: unknown[][] }[])[0]?.data ?? [];
+  } catch { return NextResponse.json({ error: "Không đọc được file. Dùng .xlsx hoặc .csv." }, { status: 400 }); }
+  if (rows.length > MAX_SOURCE_ROWS + 20) return NextResponse.json({ error: `File vượt quá ${MAX_SOURCE_ROWS} dòng.` }, { status: 400 });
+
+  const parsed = parseReviewLines(rows);
+  if (parsed.missing.length) return NextResponse.json({ error: `Thiếu cột bắt buộc: ${parsed.missing.join(", ")}.` }, { status: 400 });
+  if (!parsed.lines.length) return NextResponse.json({ error: "Không có dòng hợp lệ trong file." }, { status: 400 });
+
+  const org = ctx.organizationId;
+  const { data: deps } = await ctx.admin.from("departments").select("id,name").eq("organization_id", org).eq("is_active", true);
+  const deptByName = new Map((deps ?? []).map((d: any) => [String(d.name).trim().toLowerCase(), d.id as string]));
+  // Khoa không nhận dạng được thì bỏ qua kiểm tra theo khoa (tránh báo sai do khác cách gọi tên).
+  let unknownDept = 0;
+  for (const l of parsed.lines) { if (l.department && !deptByName.has(l.department.trim().toLowerCase())) { unknownDept++; } }
+  const lines = parsed.lines.map((l) => ({ ...l, department: l.department && deptByName.has(l.department.trim().toLowerCase()) ? l.department.trim() : l.department }));
+
+  const itemCodes = [...new Set(lines.map((l) => l.item_code))];
+  const ctxData: ResolverContext = { priceCeiling: new Map(), icdRules: new Map(), approvedDepartments: new Map() };
+  // Quy tắc ICD: theo mã (khai tay) hoặc theo tên dịch vụ (nạp từ file hướng dẫn); ALLOW = chỉ định, DENY = chống chỉ định.
+  const { data: rules } = await ctx.admin.from("bhyt_review_rules").select("item_code,item_name_key,rule_type,icd_prefix").eq("organization_id", org).limit(20000);
+  ctxData.icdDeny = new Map(); ctxData.nameRules = new Map();
+  for (const r of (rules ?? []) as { item_code: string | null; item_name_key: string | null; rule_type: "ALLOW" | "DENY"; icd_prefix: string }[]) {
+    if (r.item_code) { const m = r.rule_type === "DENY" ? ctxData.icdDeny : ctxData.icdRules; const k = r.item_code.toLowerCase(); m.set(k, [...(m.get(k) ?? []), r.icd_prefix]); }
+    if (r.item_name_key) { const e = ctxData.nameRules.get(r.item_name_key) ?? { allow: [], deny: [] }; (r.rule_type === "DENY" ? e.deny : e.allow).push(r.icd_prefix); ctxData.nameRules.set(r.item_name_key, e); }
+  }
+  const { data: exs } = await ctx.admin.from("bhyt_review_exclusions").select("code_a,code_b").eq("organization_id", org).limit(20000);
+  ctxData.exclusions = new Map();
+  for (const e of (exs ?? []) as { code_a: string; code_b: string }[]) { const a = e.code_a.toLowerCase(), b = e.code_b.toLowerCase(); ctxData.exclusions.set(a, new Set([...(ctxData.exclusions.get(a) ?? []), b])); ctxData.exclusions.set(b, new Set([...(ctxData.exclusions.get(b) ?? []), a])); }
+  const { data: lims } = await ctx.admin.from("bhyt_review_limits").select("scope,match_type,match_value,max_quantity,note").eq("organization_id", org).limit(500);
+  ctxData.limits = ((lims ?? []) as any[]).map((l) => ({ ...l, max_quantity: Number(l.max_quantity) }));
+  const nameMatched = new Set(lines.filter((l) => l.item_name && ctxData.nameRules!.has(nameKey(l.item_name))).map((l) => nameKey(l.item_name!))).size;
+  // Giá trần BHYT theo NQ: trực tiếp theo mã tương đương, hoặc qua mã HIS → mã tham chiếu.
+  const refOf = new Map<string, string>();
+  const priceOfEquiv = new Map<string, number>();
+  for (const part of chunks(itemCodes)) {
+    const [his, nq] = await Promise.all([
+      ctx.admin.from("technique_source_records").select("code,ref_code").eq("organization_id", org).eq("source", "HIS").in("code", part),
+      ctx.admin.from("technique_source_records").select("code,price_bhyt").eq("organization_id", org).eq("source", "NQ_PRICE").in("code", part),
+    ]);
+    for (const h of (his.data ?? []) as any[]) if (h.ref_code) refOf.set(String(h.code).toLowerCase(), String(h.ref_code));
+    for (const n of (nq.data ?? []) as any[]) if (n.price_bhyt !== null) priceOfEquiv.set(String(n.code).toLowerCase(), Number(n.price_bhyt));
+  }
+  const refCodes = [...new Set([...refOf.values()])];
+  for (const part of chunks(refCodes)) {
+    const nq = await ctx.admin.from("technique_source_records").select("code,price_bhyt").eq("organization_id", org).eq("source", "NQ_PRICE").in("code", part);
+    for (const n of (nq.data ?? []) as any[]) if (n.price_bhyt !== null) priceOfEquiv.set(String(n.code).toLowerCase(), Number(n.price_bhyt));
+  }
+  const pl1Of = new Map<string, string>();
+  for (const c of itemCodes) {
+    const key = c.toLowerCase();
+    const p = priceOfEquiv.get(key) ?? (refOf.has(key) ? priceOfEquiv.get(refOf.get(key)!.toLowerCase()) : undefined);
+    if (p !== undefined) ctxData.priceCeiling.set(key, p);
+    const pl1 = equivToPl1(c) ?? (refOf.has(key) ? equivToPl1(refOf.get(key)!) : null);
+    if (pl1) pl1Of.set(key, pl1);
+  }
+  // Kỹ thuật đã duyệt theo khoa (chỉ mã khớp danh mục kỹ thuật của bệnh viện).
+  const pl1Codes = [...new Set(pl1Of.values())];
+  const catalogId = new Map<string, string>();
+  for (const part of chunks(pl1Codes)) {
+    const { data } = await ctx.admin.from("technique_catalog_items").select("id,code").eq("organization_id", org).eq("is_active", true).in("code", part);
+    for (const t of (data ?? []) as any[]) catalogId.set(String(t.code).toLowerCase(), t.id);
+  }
+  const deptNameById = new Map((deps ?? []).map((d: any) => [d.id as string, String(d.name).trim().toLowerCase()]));
+  const approvedByTech = new Map<string, Set<string>>();
+  for (const part of chunks([...catalogId.values()])) {
+    const { data } = await ctx.admin.from("technique_department_approvals").select("technique_id,department_id").eq("organization_id", org).eq("status", "APPROVED").in("technique_id", part);
+    for (const a of (data ?? []) as any[]) { const s = approvedByTech.get(a.technique_id) ?? new Set<string>(); const n = deptNameById.get(a.department_id); if (n) s.add(n); approvedByTech.set(a.technique_id, s); }
+  }
+  for (const [code, pl1] of pl1Of) { const id = catalogId.get(pl1.toLowerCase()); if (id) ctxData.approvedDepartments.set(code, approvedByTech.get(id) ?? new Set()); }
+  // Chuẩn hóa tên khoa về chữ thường để so khớp.
+  const normLines = lines.map((l) => ({ ...l, department: l.department && deptByName.has(l.department.toLowerCase()) ? l.department.toLowerCase() : null as string | null }));
+  const nameOfLower = new Map((deps ?? []).map((d: any) => [String(d.name).trim().toLowerCase(), String(d.name).trim()]));
+
+  const drafts = runChecks(normLines, ctxData).map((f) => ({ ...f, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
+  const byRule: Record<string, number> = {};
+  for (const f of drafts) byRule[f.rule_code] = (byRule[f.rule_code] ?? 0) + 1;
+  // Truy người chỉ định/thực hiện: nối mã hành nghề trong file với hồ sơ hành nghề đã quản lý (khớp số CCHN).
+  const { data: creds } = await ctx.admin.from("practitioner_credentials").select("id,license_number").eq("organization_id", org).not("license_number", "is", null).limit(10000);
+  const credByKey = new Map<string, string | null>();
+  for (const c of (creds ?? []) as { id: string; license_number: string }[]) { for (const k of [licenseKey(c.license_number), licenseKey(c.license_number.split("/")[0])]) credByKey.set(k, credByKey.has(k) && credByKey.get(k) !== c.id ? null : c.id); }
+  const resolvePractitioner = (code: string | null | undefined) => (code ? credByKey.get(licenseKey(code)) ?? credByKey.get(licenseKey(code.split("/")[0])) ?? null : null);
+  const staffCodes = new Set(drafts.map((d) => d.ordering_staff).filter(Boolean) as string[]);
+  const summary = { staff_codes: staffCodes.size, staff_resolved: [...staffCodes].filter((c) => resolvePractitioner(c)).length, lines: lines.length, staff_columns: parsed.columns.includes("ordering_staff"), skipped: parsed.skipped, unknown_department_lines: unknownDept, findings: drafts.length, by_rule: byRule, rules_loaded: (rules ?? []).length, name_rules_matched: nameMatched, price_checked_items: ctxData.priceCeiling.size, dept_checked_items: ctxData.approvedDepartments.size };
+  if (mode !== "commit") return NextResponse.json({ ok: true, preview: true, ...summary, sample: drafts.slice(0, 20) });
+
+  // Ghi: bỏ qua ca + quy tắc + mã mục đã có (giữ trạng thái xử lý); chỉ thêm dòng mới.
+  const caseRefs = [...new Set(drafts.map((d) => d.case_ref))];
+  const existing = new Set<string>();
+  for (const part of chunks(caseRefs)) {
+    const { data } = await ctx.admin.from("bhyt_review_findings").select("case_ref,rule_code,item_code").eq("organization_id", org).eq("source", "IMPORT").in("case_ref", part);
+    for (const e of (data ?? []) as any[]) existing.add(`${String(e.case_ref).toLowerCase()}|${e.rule_code}|${String(e.item_code ?? "").toLowerCase()}`);
+  }
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
+  const fresh = drafts.filter((d) => !existing.has(`${d.case_ref.toLowerCase()}|${d.rule_code}|${d.item_code.toLowerCase()}`)).map((d) => ({
+    organization_id: org, review_date: d.order_date ?? today, department_id: d.department ? deptByName.get(d.department.toLowerCase()) ?? null : null,
+    case_ref: d.case_ref, issue_type: d.issue_type, risk_level: d.risk_level, amount_at_risk: d.amount_at_risk === null ? null : Math.round(d.amount_at_risk),
+    description: d.description, source: "IMPORT", rule_code: d.rule_code, item_code: d.item_code, item_name: d.item_name, created_by: ctx.user.id, updated_by: ctx.user.id,
+    ordering_staff_code: d.ordering_staff ?? null, performing_staff_code: d.performing_staff ?? null,
+    ordering_practitioner_id: resolvePractitioner(d.ordering_staff), performing_practitioner_id: resolvePractitioner(d.performing_staff),
+  }));
+  let inserted = 0;
+  for (const part of chunks(fresh, 500)) {
+    const { error } = await ctx.admin.from("bhyt_review_findings").insert(part);
+    if (error) return NextResponse.json({ error: error.message, inserted }, { status: 400 });
+    inserted += part.length;
+  }
+  await bhytAudit(ctx.admin, ctx.user.id, org, "BHYT_REVIEW_IMPORT", null, { ...summary, inserted, duplicates: drafts.length - fresh.length }, "Nhập file HIS và chạy rà soát rủi ro BHYT.");
+  return NextResponse.json({ ok: true, ...summary, inserted, duplicates: drafts.length - fresh.length });
+}
