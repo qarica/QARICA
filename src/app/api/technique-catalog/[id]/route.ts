@@ -49,6 +49,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const equiv = hasEquiv ? cleanOrNull(body.equiv_code) : null;
   if (equiv && (equiv.length > 60 || !/^[0-9A-Za-z._-]+$/.test(equiv))) return NextResponse.json({ error: "Mã tương đương chỉ gồm chữ, số, dấu chấm (ví dụ 01.0002.1778)." }, { status: 400 });
 
+  // Chỉ kỹ thuật thuộc danh sách BYT đã phê duyệt mới có mã tương đương/giá HIS; ngoài danh sách đó không lưu (đúng phạm vi quản lý, giống bước import).
+  if (hasEquiv || Object.keys(priceFields).length) {
+    const { data: inScope } = await ctx.admin.from("technique_source_records").select("id").eq("organization_id", ctx.organizationId).eq("source", "BYT_APPROVED").ilike("code", String(before.code).replace(/[%_\\]/g, "\\$&")).limit(1).maybeSingle();
+    if (!inScope) return NextResponse.json({ error: "Kỹ thuật này không thuộc danh sách BYT đã phê duyệt nên không lưu mã tương đương và giá BHYT trên HIS." }, { status: 400 });
+  }
   const { data, error } = await ctx.admin.from("technique_catalog_items").update(patch).eq("id", id).eq("organization_id", ctx.organizationId).select(TECHNIQUE_ITEM_SELECT).single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   if (hasEquiv || Object.keys(priceFields).length) {

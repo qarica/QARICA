@@ -251,6 +251,7 @@ export function TechniqueSourceImportClient({ canManage, canReference }: { canMa
             {target === "NQ_PRICE" ? "Bảng giá thanh toán BHYT theo Nghị quyết (Phụ lục III.1). Cột cần có: Mã tương đương và Mức giá; nên có Mã kỹ thuật TT23, Tên dịch vụ. Chỉ nhập mục A (dịch vụ do quỹ BHYT thanh toán), mục B tự động bị bỏ qua." : null}
             {target === "SHARED_CODES" ? "Danh mục mã dùng chung của Bộ (QĐ 2010/QĐ-BYT). Cột cần có: Mã DVKT dùng chung (MA_DICH_VU) và Mã kỹ thuật theo TT23; nên có Mã tương đương, Tên chương, Tên dịch vụ. Mỗi sheet nhập một lần." : null}
             {target === "BYT_APPROVED" || target === "BHYT_PORTAL" ? "Cột cần có: Mã. Nên có Mã TT23 (hoặc mã tương đương) để ghép chính xác; ô có nhiều mã cách nhau bằng dấu chấm phẩy sẽ được tách thành từng mã. Tùy chọn: Tên, Số quyết định, Ngày." : null}
+            {target === "PRACTICE_SCOPE" ? "Phạm vi hành nghề theo Thông tư 32/2023/TT-BYT (Phụ lục V–XVIII). Chọn file có nhiều sheet, mỗi sheet là một chức danh hoặc chuyên khoa, cột DANH MỤC KỸ THUẬT và (nếu có) cột Số TT theo TT 43/21. Dữ liệu dùng chung, chỉ SYSTEM_ADMIN nhập." : null}
             {target === "HIS" ? "Cột cần có: Mã. Nên có Mã TT23/mã tương đương, Giá BHYT, Giá viện phí; tùy chọn: Tên, Khoa. Không đưa dữ liệu bệnh nhân vào file." : null}
             {" "}Nhập lại cùng mã sẽ cập nhật, không xóa dòng nào.
           </div>

@@ -258,3 +258,12 @@ describe("phạm vi hành nghề TT 32/2023", () => {
     expect(read("src/lib/technique-sources.ts")).toMatch(/REFERENCE_TARGETS[^\n]*PRACTICE_SCOPE/);
   });
 });
+
+describe("QC e2e: sửa tay chỉ trong phạm vi BYT đã duyệt", () => {
+  it("PATCH từ chối lưu mã tương đương/giá HIS cho kỹ thuật ngoài danh sách BYT", () => {
+    const api = read("src/app/api/technique-catalog/[id]/route.ts");
+    expect(api).toContain('eq("source", "BYT_APPROVED")');
+    expect(api).toContain("không thuộc danh sách BYT đã phê duyệt");
+    expect(read("src/components/technique-sources-client.tsx")).toContain('target === "PRACTICE_SCOPE"');
+  });
+});
