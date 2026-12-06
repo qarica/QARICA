@@ -77,6 +77,7 @@ export function DataTable<T>({
 
   const serverPages = serverPage ? Math.max(1, Math.ceil(serverPage.total / serverPage.pageSize)) : 0;
   const exportable = columns.filter((c) => c.exportValue);
+  const tableCols = columns.filter((c) => !c.detail);
   function exportExcel() {
     if (!exportName || !exportable.length || !rows.length) return;
     const data: XlsxCell[][] = [["STT", ...exportable.map((c) => c.label)], ...rows.map((r, i) => [i + 1, ...exportable.map((c) => c.exportValue!(r))])];
@@ -97,7 +98,7 @@ export function DataTable<T>({
           <thead>
             <tr>
               <th className="dt-stt" data-stt="1">STT</th>
-              {columns.map((c) => {
+              {tableCols.map((c) => {
                 const active = sort?.key === c.key ? sort.dir : null;
                 return (
                   <th key={c.key} className={c.kind ? `dt-${c.kind}` : undefined} aria-sort={active ? (active === "asc" ? "ascending" : "descending") : undefined}>
@@ -114,13 +115,13 @@ export function DataTable<T>({
                 <Fragment key={rowKey(row)}>
                   <tr className={rowClassName?.(row)}>
                     <td className="dt-stt" data-stt="1" data-label="STT">{rowOffset + i + 1}</td>
-                    {columns.map((c) => <td key={c.key} data-label={c.label || undefined} className={c.kind ? `dt-${c.kind}` : undefined}>{c.render(row)}</td>)}
+                    {tableCols.map((c) => <td key={c.key} data-label={c.label || undefined} className={c.kind ? `dt-${c.kind}` : undefined}>{c.render(row)}</td>)}
                   </tr>
-                  {extra ? <tr className="dt-expanded"><td colSpan={columns.length + 1} data-stt-span="">{extra}</td></tr> : null}
+                  {extra ? <tr className="dt-expanded"><td colSpan={tableCols.length + 1} data-stt-span="">{extra}</td></tr> : null}
                 </Fragment>
               );
             })}
-            {!rows.length ? <tr><td colSpan={columns.length + 1} data-stt-span=""><div className="empty-state">{emptyText}</div></td></tr> : null}
+            {!rows.length ? <tr><td colSpan={tableCols.length + 1} data-stt-span=""><div className="empty-state">{emptyText}</div></td></tr> : null}
           </tbody>
           {footer ? <tfoot>{footer}</tfoot> : null}
         </table>
