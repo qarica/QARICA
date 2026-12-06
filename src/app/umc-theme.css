@@ -941,9 +941,9 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 /* Sổ Kiến nghị tham mưu / Nghiên cứu khoa học: bộ lọc và nút thao tác cùng kiểu danh mục kỹ thuật */
 .workspace-app :is(.advisory,.research,.bhyt-review) .tc-select{width:auto;min-width:170px;max-width:260px}
 .workspace-app :is(.advisory,.research,.bhyt-review) .tc-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.workspace-app :is(.advisory,.research,.bhyt-review) .toolbar{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;padding:14px 16px}
-.workspace-app :is(.advisory,.research,.bhyt-review) .toolbar-left{display:flex;gap:10px;flex-wrap:wrap;align-items:center;flex:1 1 auto}
-.workspace-app :is(.advisory,.research,.bhyt-review) .toolbar .search-box{flex:1 1 280px;max-width:420px}
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) .toolbar{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;padding:14px 16px}
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) .toolbar-left{display:flex;gap:10px;flex-wrap:wrap;align-items:center;flex:1 1 auto}
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) .toolbar .search-box{flex:1 1 280px;max-width:420px}
 .workspace-app :is(.advisory,.research,.bhyt-review) .tc-kpis{margin-bottom:2px}
 .workspace-app :is(.advisory,.research,.bhyt-review) .tc-pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;padding:12px 14px;font-size:12px;color:var(--muted)}
 .workspace-app :is(.advisory,.research,.bhyt-review) .tc-pager>span:first-child{margin-right:auto}
@@ -961,3 +961,16 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .bhyt-review input[type="file"]{width:auto;flex:1 1 280px;min-height:44px;padding:9px 12px;border:1px dashed var(--line);border-radius:12px;background:#f8fafc;font-size:13px;cursor:pointer}
 .workspace-app .bhyt-review input[type="file"]::file-selector-button{margin-right:12px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;font-size:12px;font-weight:700;color:#46555c;cursor:pointer}
 .workspace-app .bhyt-review details.tc-details{margin:0}
+
+/* Thẻ KPI + phân trang các sổ mới: cùng chuẩn Danh mục kỹ thuật (viền trên màu theo thứ tự, bóng nhẹ) */
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) .tc-kpi{border:1px solid rgba(150,178,216,.38);border-top:3px solid var(--umc-blue-dot);border-radius:16px;box-shadow:0 1px 2px rgba(31,64,128,.05),0 6px 16px rgba(31,64,128,.06)}
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) .tc-kpi:nth-child(4n+2){border-top-color:var(--umc-amber-dot)}
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) .tc-kpi:nth-child(4n+3){border-top-color:#2f9e63}
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) .tc-kpi:nth-child(4n+4){border-top-color:#7c5cd6}
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) .tc-kpi em{font-style:normal;font-size:11px;color:var(--muted)}
+.workspace-app .clinical-meetings .tc-pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;padding:12px 14px;font-size:12px;color:var(--muted)}
+.workspace-app .clinical-meetings .tc-pager>span:first-child{margin-right:auto}
+.workspace-app .clinical-meetings .tc-pager .button.small{min-width:34px;justify-content:center}
+.workspace-app .clinical-meetings .tc-pager-gap{padding:0 2px}
+.workspace-app .clinical-meetings .tc-select{width:auto;min-width:170px;max-width:260px}
+.workspace-app .clinical-meetings .tc-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
