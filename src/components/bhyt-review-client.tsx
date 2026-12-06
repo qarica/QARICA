@@ -10,7 +10,7 @@ type StaffRow = { staff_code: string; practitioner_id: string | null; cnt: numbe
 type Row = Finding & { source: string; rule_code: string | null; item_code: string | null; item_name: string | null };
 type Summary = { open: number; high_open: number; amount_open: number; amount_rejected: number; by_issue: { issue_type: string; n: number }[] | null; by_department: { department_id: string | null; n: number }[] | null };
 type Preview = { lines: number; skipped: number; unknown_department_lines: number; findings: number; by_rule: Record<string, number>; rules_loaded: number; name_rules_matched: number; staff_codes: number; staff_resolved: number; price_checked_items: number; dept_checked_items: number; sample?: { case_ref: string; description: string; risk_level: string }[]; inserted?: number; duplicates?: number };
-const RULE_LABEL: Record<string, string> = { PRICE_ABOVE_NQ: "Đơn giá vượt giá NQ", ICD_MISSING: "Thiếu ICD", ICD_MISMATCH: "ICD không thuộc nhóm chỉ định", ICD_CONTRAINDICATED: "ICD thuộc nhóm chống chỉ định", TECHNIQUE_NOT_APPROVED_FOR_DEPT: "Kỹ thuật chưa duyệt cho khoa", DUPLICATE_ITEM: "Chỉ định lặp", NOT_CONCURRENT: "DVKT không thanh toán đồng thời" };
+const RULE_LABEL: Record<string, string> = { PRICE_ABOVE_NQ: "Đơn giá vượt giá NQ", ICD_MISSING: "Thiếu ICD", ICD_MISMATCH: "ICD không thuộc nhóm chỉ định", ICD_CONTRAINDICATED: "ICD thuộc nhóm chống chỉ định", TECHNIQUE_NOT_APPROVED_FOR_DEPT: "Kỹ thuật chưa duyệt cho khoa", DUPLICATE_ITEM: "Chỉ định lặp", NOT_CONCURRENT: "DVKT không thanh toán đồng thời", LIMIT_EXCEEDED: "Vượt giới hạn số lượng" };
 const RISK_TONE: Record<string, string> = { LOW: "muted", MEDIUM: "warning", HIGH: "danger" };
 const STATUS_TONE: Record<string, string> = { OPEN: "warning", EXPLAINED: "info", CORRECTED: "success", REJECTED: "danger", CLOSED: "muted" };
 const money = (v: number | null | undefined) => (v === null || v === undefined ? "—" : new Intl.NumberFormat("vi-VN").format(v) + " đ");
@@ -114,6 +114,16 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
     } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
     setBusy(false);
   }
+  const [limitsText, setLimitsText] = useState<string | null>(null);
+  async function openLimits() {
+    try { const j = await call("/api/bhyt-review/limits", "GET"); setLimitsText((j.limits as any[]).map((l) => [l.scope, l.match_type, l.match_value, l.max_quantity, l.note ?? ""].join(" ; ")).join("\n")); } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+  }
+  async function saveLimits() {
+    if (limitsText === null || !window.confirm("Thay toàn bộ giới hạn hiện có bằng danh sách này?")) return;
+    setBusy(true); setMsg(null);
+    try { const j = await call("/api/bhyt-review/limits", "PUT", { text: limitsText }); setMsg({ tone: "success", text: `Đã lưu ${j.count} giới hạn.` }); setLimitsText(null); } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    setBusy(false);
+  }
   async function saveRules() {
     if (rulesText === null) return;
     const rules = rulesText.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => { const [item_code, icd_prefix, ...note] = l.split(/\t|;/); return { item_code, icd_prefix, note: note.join(" ") }; });
@@ -151,6 +161,16 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
                 {preview.sample?.length ? <ul>{preview.sample.slice(0, 5).map((s, i) => <li key={i}>{s.case_ref} — {s.description}</li>)}</ul> : null}
               </div>
             ) : null}
+            <details className="tc-details" onToggle={(e) => { if ((e.target as HTMLDetailsElement).open && limitsText === null) openLimits(); }}>
+              <summary>Giới hạn số lượng theo ngày/ca (tùy chọn)</summary>
+              {limitsText !== null ? (
+                <>
+                  <p className="subline">Mỗi dòng một giới hạn: <code>phạm vi ; kiểu khớp ; giá trị ; tối đa ; ghi chú</code>. Phạm vi: CASE_DAY (tổng trong một ca một ngày), CASE (tổng trong một ca), FACILITY_DAY (số ca trong ngày toàn cơ sở, vd công suất chạy thận). Kiểu khớp: CODE (đúng mã), PREFIX (đầu mã, vd 17. là phục hồi chức năng), NAME (tên chứa cụm từ). Ví dụ: <code>FACILITY_DAY ; NAME ; thận nhân tạo ; 40 ; 10 máy x 4 ca</code></p>
+                  <textarea rows={5} value={limitsText} onChange={(e) => setLimitsText(e.target.value)} aria-label="Giới hạn số lượng" />
+                  <button type="button" className="button primary" disabled={busy} onClick={saveLimits}>Lưu giới hạn</button>
+                </>
+              ) : <p className="subline">Đang tải...</p>}
+            </details>
             <details className="tc-details" onToggle={(e) => { if ((e.target as HTMLDetailsElement).open && rulesText === null) openRules(); }}>
               <summary>Quy tắc chẩn đoán - chỉ định (tùy chọn)</summary>
               <p className="subline"><strong>Nạp từ file Excel hướng dẫn</strong> (cột tên DVKT + cột ICD chỉ định/chống chỉ định). Quy tắc chỉ để cảnh báo, không tự kết luận xuất toán; khớp theo tên dịch vụ, nên tên trong file HIS cần giống tên trong file quy tắc.</p>

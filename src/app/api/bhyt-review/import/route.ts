@@ -53,6 +53,8 @@ export async function POST(request: Request) {
   const { data: exs } = await ctx.admin.from("bhyt_review_exclusions").select("code_a,code_b").eq("organization_id", org).limit(20000);
   ctxData.exclusions = new Map();
   for (const e of (exs ?? []) as { code_a: string; code_b: string }[]) { const a = e.code_a.toLowerCase(), b = e.code_b.toLowerCase(); ctxData.exclusions.set(a, new Set([...(ctxData.exclusions.get(a) ?? []), b])); ctxData.exclusions.set(b, new Set([...(ctxData.exclusions.get(b) ?? []), a])); }
+  const { data: lims } = await ctx.admin.from("bhyt_review_limits").select("scope,match_type,match_value,max_quantity,note").eq("organization_id", org).limit(500);
+  ctxData.limits = ((lims ?? []) as any[]).map((l) => ({ ...l, max_quantity: Number(l.max_quantity) }));
   const nameMatched = new Set(lines.filter((l) => l.item_name && ctxData.nameRules!.has(nameKey(l.item_name))).map((l) => nameKey(l.item_name!))).size;
   // Giá trần BHYT theo NQ: trực tiếp theo mã tương đương, hoặc qua mã HIS → mã tham chiếu.
   const refOf = new Map<string, string>();

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { validateStatusChange } from "./bhyt-review";
-import { equivToPl1, icdMatches, nameKey, parseIcdPatterns, parseReviewLines, parseExclusionSheets, parseRuleWorkbook, runChecks, type ResolverContext } from "./bhyt-review-engine";
+import { equivToPl1, icdMatches, nameKey, parseIcdPatterns, parseReviewLines, parseExclusionSheets, parseLimitLines, parseRuleWorkbook, runChecks, type ResolverContext } from "./bhyt-review-engine";
 
 const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
 const API = "src/app/api/bhyt-review";
@@ -20,6 +20,7 @@ describe("Rà soát BHYT: ranh giới quyền view/manage", () => {
     [`${API}/rules/route.ts`, ["GET"], ["PUT"]],
     [`${API}/import/route.ts`, [], ["POST"]],
     [`${API}/rules/import/route.ts`, [], ["POST"]],
+    [`${API}/limits/route.ts`, ["GET"], ["PUT"]],
   ];
   for (const [file, reads, writes] of routes) {
     it(`${file}: đọc dùng bhyt_review.view, ghi dùng bhyt_review.manage`, () => {
@@ -144,5 +145,25 @@ describe("Rà soát BHYT: truy người chỉ định", () => {
     expect(sql).toContain("ordering_practitioner_id");
     expect(sql).toContain("grant execute on function public.qlcl_bhyt_review_by_staff_v1(uuid, int) to service_role");
     expect(handler(read(`${API}/route.ts`), "GET")).toContain("qlcl_bhyt_review_by_staff_v1");
+  });
+});
+
+describe("Rà soát BHYT: giới hạn số lượng theo ngày/ca", () => {
+  it("đọc cấu hình giới hạn và báo lỗi dòng sai", () => {
+    const r = parseLimitLines("FACILITY_DAY ; NAME ; thận nhân tạo ; 2 ; 1 máy x 2 ca\nCASE_DAY;PREFIX;17.;3\nSAI ; CODE ; x ; 1");
+    expect(r.limits).toHaveLength(2);
+    expect(r.limits[0]).toMatchObject({ scope: "FACILITY_DAY", match_type: "NAME", max_quantity: 2, note: "1 máy x 2 ca" });
+    expect(r.errors).toHaveLength(1);
+  });
+  it("cảnh báo vượt giới hạn theo ca-ngày và theo công suất cơ sở", () => {
+    const base = { department: null, icd: null, unit_price: null, amount: null };
+    const L = (case_ref: string, item_code: string, item_name: string, order_date: string, quantity = 1) => ({ ...base, case_ref, item_code, item_name, order_date, quantity });
+    const lines = [L("A", "17.0001.0001", "Xoa bóp", "2026-03-01", 2), L("A", "17.0002.0001", "Điện xung", "2026-03-01", 2), L("A", "17.0002.0001", "Điện xung", "2026-03-02", 1),
+      L("B", "01.0175.0196", "Thận nhân tạo thường quy", "2026-03-01"), L("C", "01.0175.0196", "Thận nhân tạo thường quy", "2026-03-01"), L("D", "01.0175.0196", "Thận nhân tạo thường quy", "2026-03-02")];
+    const ctx: ResolverContext = { priceCeiling: new Map(), icdRules: new Map(), approvedDepartments: new Map(), limits: [
+      { scope: "CASE_DAY", match_type: "PREFIX", match_value: "17.", max_quantity: 3 },
+      { scope: "FACILITY_DAY", match_type: "NAME", match_value: "thận nhân tạo", max_quantity: 1 }] };
+    const f = runChecks(lines, ctx).filter((x) => x.rule_code === "LIMIT_EXCEEDED");
+    expect(f.map((x) => x.case_ref).sort()).toEqual(["A", "B", "C"]);
   });
 });

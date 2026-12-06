@@ -18,7 +18,15 @@ export type ResolverContext = {
   nameRules?: Map<string, { allow: string[]; deny: string[] }>;
   /** Mã dịch vụ (chữ thường) → các mã không được thanh toán đồng thời trong cùng ca/ngày. */
   exclusions?: Map<string, Set<string>>;
+  /** Giới hạn số lượng theo ngày/ca (cấu hình theo dịch vụ hoặc nhóm). */
+  limits?: ReviewLimit[];
 };
+export type ReviewLimit = { scope: "CASE_DAY" | "CASE" | "FACILITY_DAY"; match_type: "CODE" | "PREFIX" | "NAME"; match_value: string; max_quantity: number; note?: string | null };
+export function limitMatches(l: ReviewLimit, line: { item_code: string; item_name?: string | null }): boolean {
+  if (l.match_type === "CODE") return line.item_code.toLowerCase() === l.match_value.toLowerCase();
+  if (l.match_type === "PREFIX") return line.item_code.toLowerCase().startsWith(l.match_value.toLowerCase());
+  return !!line.item_name && nameKey(line.item_name).includes(nameKey(l.match_value));
+}
 
 /** Chuẩn hóa tên dịch vụ để so khớp: bỏ dấu, chữ thường, bỏ ký tự không phải chữ/số, bỏ phần mã trong ngoặc. */
 export function nameKey(name: string): string {
@@ -148,6 +156,28 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDra
       }
     }
   }
+  // 6) Giới hạn số lượng theo ngày/ca/công suất cơ sở.
+  for (const lim of ctx.limits ?? []) {
+    const matched = lines.filter((l) => limitMatches(lim, l));
+    const label = `${lim.match_value}${lim.note ? ` — ${lim.note}` : ""}`;
+    if (lim.scope === "FACILITY_DAY") {
+      const byDay = new Map<string, Set<string>>();
+      for (const l of matched) { const d = l.order_date ?? ""; if (!d) continue; byDay.set(d, (byDay.get(d) ?? new Set()).add(l.case_ref.toLowerCase())); }
+      for (const [day, cases] of byDay) {
+        if (cases.size <= lim.max_quantity) continue;
+        for (const l of matched.filter((x) => x.order_date === day)) out.push({ case_ref: l.case_ref, department: l.department, rule_code: "LIMIT_EXCEEDED", issue_type: "KHAC", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: lineAmount(l), description: `Ngày ${day} có ${cases.size} ca ${label}, vượt ngưỡng ${lim.max_quantity} ca/ngày.` });
+      }
+      continue;
+    }
+    const groups = new Map<string, ReviewLine[]>();
+    for (const l of matched) { const k = `${l.case_ref.toLowerCase()}|${lim.scope === "CASE_DAY" ? l.order_date ?? "" : ""}`; groups.set(k, [...(groups.get(k) ?? []), l]); }
+    for (const g of groups.values()) {
+      const qty = g.reduce((n, l) => n + (l.quantity ?? 1), 0);
+      if (qty <= lim.max_quantity) continue;
+      const first = g[0];
+      out.push({ case_ref: first.case_ref, department: first.department, rule_code: "LIMIT_EXCEEDED", issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: first.item_code, item_name: first.item_name, order_date: first.order_date, ordering_staff: first.ordering_staff, performing_staff: first.performing_staff, amount_at_risk: g.reduce((n, l) => n + (lineAmount(l) ?? 0), 0) || null, description: `${label}: ${qty} lần${lim.scope === "CASE_DAY" ? ` trong ngày ${first.order_date ?? "?"}` : " trong ca"}, vượt ngưỡng ${lim.max_quantity}.` });
+    }
+  }
   const emitted = new Set<string>();
   for (const l of lines) {
     const key = `${l.case_ref.toLowerCase()}|${l.item_code.toLowerCase()}|${l.order_date ?? ""}`;
@@ -225,3 +255,15 @@ export function parseExclusionSheets(sheets: { name: string; rows: unknown[][] }
 
 /** Chuẩn hóa số chứng chỉ hành nghề để so khớp (bỏ khoảng trắng, chữ thường). */
 export const licenseKey = (v: string) => v.toLowerCase().replace(/\s+/g, "");
+
+/** Đọc danh sách giới hạn dạng văn bản: mỗi dòng "phạm vi ; kiểu khớp ; giá trị ; tối đa ; ghi chú" (cách nhau bằng Tab hoặc dấu chấm phẩy). */
+export function parseLimitLines(text: string): { limits: ReviewLimit[]; errors: string[] } {
+  const limits: ReviewLimit[] = []; const errors: string[] = [];
+  text.split("\n").map((l) => l.trim()).filter(Boolean).forEach((line, i) => {
+    const [scope, type, value, max, ...note] = line.split(/\t|;/).map((x) => x.trim());
+    const n = Number((max ?? "").replace(",", "."));
+    if (!["CASE_DAY", "CASE", "FACILITY_DAY"].includes((scope ?? "").toUpperCase()) || !["CODE", "PREFIX", "NAME"].includes((type ?? "").toUpperCase()) || !value || !Number.isFinite(n) || n < 0) { errors.push(`Dòng ${i + 1}: cần dạng "CASE_DAY|CASE|FACILITY_DAY ; CODE|PREFIX|NAME ; giá trị ; số tối đa ; ghi chú".`); return; }
+    limits.push({ scope: scope.toUpperCase() as ReviewLimit["scope"], match_type: type.toUpperCase() as ReviewLimit["match_type"], match_value: value, max_quantity: n, note: note.join(" ").trim() || null });
+  });
+  return { limits, errors };
+}
