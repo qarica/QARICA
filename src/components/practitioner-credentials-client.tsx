@@ -324,22 +324,23 @@ export function PractitionerCredentialsClient({ departments, initialCredentials,
   const dmy = (v: string | null | undefined) => (v ? v.split("-").reverse().join("/") : "");
   const docsOf = (c: Credential, t: DocumentType) => c.practitioner_credential_documents.filter((d) => d.document_type === t);
   const latestScope = (c: Credential) => { const a = docsOf(c, "SCOPE_ADJUSTMENT"); return a[a.length - 1]; };
+  const [openId, setOpenId] = useState("");
   const columns: DataTableColumn<Credential>[] = [
-    { key: "name", label: "Họ và tên", kind: "title", sortValue: (c) => c.full_name, exportValue: (c) => c.full_name, render: (c) => <><strong>{c.full_name}</strong>{c.date_of_birth ? <span className="subline">{dmy(c.date_of_birth)}</span> : null}</> },
-    { key: "gender", label: "Giới tính", exportValue: (c) => c.gender || "", render: (c) => c.gender || "-" },
-    { key: "nid", label: "CCCD", exportValue: (c) => c.national_id || "", render: (c) => c.national_id || "-" },
-    { key: "contact", label: "SĐT / Email", exportValue: (c) => [c.phone, c.email].filter(Boolean).join(" / "), render: (c) => <>{c.phone || "-"}{c.email ? <span className="subline">{c.email}</span> : null}</> },
+    { key: "name", label: "Họ và tên", kind: "title", sortValue: (c) => c.full_name, exportValue: (c) => c.full_name, render: (c) => <><strong>{c.full_name}</strong>{c.date_of_birth ? <span className="subline">{dmy(c.date_of_birth)}</span> : null}<button type="button" className="tc-expand" aria-expanded={openId === c.id} onClick={() => setOpenId(openId === c.id ? "" : c.id)}>{openId === c.id ? "▾ Thu gọn" : "▸ Chi tiết"}</button></> },
+    { key: "gender", detail: true, label: "Giới tính", exportValue: (c) => c.gender || "", render: (c) => c.gender || "-" },
+    { key: "nid", detail: true, label: "CCCD", exportValue: (c) => c.national_id || "", render: (c) => c.national_id || "-" },
+    { key: "contact", detail: true, label: "SĐT / Email", exportValue: (c) => [c.phone, c.email].filter(Boolean).join(" / "), render: (c) => <>{c.phone || "-"}{c.email ? <span className="subline">{c.email}</span> : null}</> },
     { key: "dept", label: "Khoa", sortValue: (c) => departmentName(c.department_id), exportValue: (c) => departmentName(c.department_id), render: (c) => departmentName(c.department_id) },
     { key: "license", label: "Loại hồ sơ / Số", exportValue: (c) => [c.license_type ? LICENSE_TYPE_LABEL[c.license_type] : "", c.license_number].filter(Boolean).join(" "), render: (c) => (c.license_number ? <>{c.license_type ? LICENSE_TYPE_LABEL[c.license_type] : ""}<span className="subline">{c.license_number}</span></> : "-") },
-    { key: "issued", label: "Ngày cấp / Nơi cấp", exportValue: (c) => [dmy(c.license_issued_at), c.license_issued_by].filter(Boolean).join(" / "), render: (c) => <>{c.license_issued_at ? dmy(c.license_issued_at) : "-"}{c.license_issued_by ? <span className="subline">{c.license_issued_by}</span> : null}</> },
+    { key: "issued", detail: true, label: "Ngày cấp / Nơi cấp", exportValue: (c) => [dmy(c.license_issued_at), c.license_issued_by].filter(Boolean).join(" / "), render: (c) => <>{c.license_issued_at ? dmy(c.license_issued_at) : "-"}{c.license_issued_by ? <span className="subline">{c.license_issued_by}</span> : null}</> },
     { key: "title", label: "Chức danh", exportValue: (c) => c.display_title || c.professional_title || "", render: (c) => c.display_title || c.professional_title || "-" },
-    { key: "scope", label: "Phạm vi hành nghề", exportValue: (c) => c.scope_of_practice || "", render: (c) => c.scope_of_practice || "-" },
-    { key: "scopeAdj", label: "Phạm vi bổ sung/điều chỉnh", exportValue: (c) => latestScope(c)?.title || "", render: (c) => { const l = latestScope(c); return l ? <>{l.title}{l.document_no ? <span className="subline">{l.document_no}{l.issued_at ? ` · ${dmy(l.issued_at)}` : ""}</span> : null}</> : "-"; } },
-    { key: "degree", label: "Văn bằng chuyên môn", exportValue: (c) => docsOf(c, "DEGREE")[0]?.title || "", render: (c) => { const d = docsOf(c, "DEGREE")[0]; return d ? <>{d.title}{d.issued_by ? <span className="subline">{d.issued_by}</span> : null}</> : "-"; } },
-    { key: "spec", label: "Văn bằng chuyên khoa", exportValue: (c) => docsOf(c, "SPECIALIST_DEGREE")[0]?.title || "", render: (c) => { const d = docsOf(c, "SPECIALIST_DEGREE")[0]; return d ? <>{d.title}{d.specialization ? <span className="subline">{d.specialization}</span> : null}</> : "-"; } },
-    { key: "certs", label: "Chứng chỉ", exportValue: (c) => docsOf(c, "CERTIFICATE").map((x) => x.title).join("; "), render: (c) => { const l = docsOf(c, "CERTIFICATE"); return l.length ? <>{l.map((cert) => <div key={cert.id}>{cert.title}{cert.document_no ? <span className="subline">{cert.document_no}</span> : null}</div>)}</> : "-"; } },
-    { key: "technique", label: "Kỹ thuật đề xuất", exportValue: (c) => c.proposed_technique || "", render: (c) => c.proposed_technique || "-" },
-    { key: "reg", label: "Ngày ĐK HN", kind: "code", sortValue: (c) => c.registration_date, exportValue: (c) => dmy(c.registration_date), render: (c) => (c.registration_date ? dmy(c.registration_date) : "-") },
+    { key: "scope", detail: true, label: "Phạm vi hành nghề", exportValue: (c) => c.scope_of_practice || "", render: (c) => c.scope_of_practice || "-" },
+    { key: "scopeAdj", detail: true, label: "Phạm vi bổ sung/điều chỉnh", exportValue: (c) => latestScope(c)?.title || "", render: (c) => { const l = latestScope(c); return l ? <>{l.title}{l.document_no ? <span className="subline">{l.document_no}{l.issued_at ? ` · ${dmy(l.issued_at)}` : ""}</span> : null}</> : "-"; } },
+    { key: "degree", detail: true, label: "Văn bằng chuyên môn", exportValue: (c) => docsOf(c, "DEGREE")[0]?.title || "", render: (c) => { const d = docsOf(c, "DEGREE")[0]; return d ? <>{d.title}{d.issued_by ? <span className="subline">{d.issued_by}</span> : null}</> : "-"; } },
+    { key: "spec", detail: true, label: "Văn bằng chuyên khoa", exportValue: (c) => docsOf(c, "SPECIALIST_DEGREE")[0]?.title || "", render: (c) => { const d = docsOf(c, "SPECIALIST_DEGREE")[0]; return d ? <>{d.title}{d.specialization ? <span className="subline">{d.specialization}</span> : null}</> : "-"; } },
+    { key: "certs", detail: true, label: "Chứng chỉ", exportValue: (c) => docsOf(c, "CERTIFICATE").map((x) => x.title).join("; "), render: (c) => { const l = docsOf(c, "CERTIFICATE"); return l.length ? <>{l.map((cert) => <div key={cert.id}>{cert.title}{cert.document_no ? <span className="subline">{cert.document_no}</span> : null}</div>)}</> : "-"; } },
+    { key: "technique", detail: true, label: "Kỹ thuật đề xuất", exportValue: (c) => c.proposed_technique || "", render: (c) => c.proposed_technique || "-" },
+    { key: "reg", detail: true, label: "Ngày ĐK HN", kind: "code", sortValue: (c) => c.registration_date, exportValue: (c) => dmy(c.registration_date), render: (c) => (c.registration_date ? dmy(c.registration_date) : "-") },
     {
       key: "decision", label: "Quyết định phân công", exportValue: (c) => `${DECISION_STATUS_LABEL[c.decision_status]}${c.decision_no ? ` ${c.decision_no}` : ""}`,
       render: (c) => (
@@ -351,9 +352,9 @@ export function PractitionerCredentialsClient({ departments, initialCredentials,
         </>
       ),
     },
-    { key: "practice", label: "Tình trạng hành nghề", exportValue: (c) => c.practice_status_note || "", render: (c) => c.practice_status_note || "-" },
+    { key: "practice", detail: true, label: "Tình trạng hành nghề", exportValue: (c) => c.practice_status_note || "", render: (c) => c.practice_status_note || "-" },
     { key: "expiry", label: "Hạn GPHN/CME", kind: "code", sortValue: (c) => c.license_expiry_date, exportValue: (c) => dmy(c.license_expiry_date), render: (c) => (c.license_expiry_date ? <span className={`status-badge ${expiryTone(c.license_expiry_date)}`}>{dmy(c.license_expiry_date)}</span> : "-") },
-    { key: "notes", label: "Ghi chú", exportValue: (c) => c.notes || "", render: (c) => c.notes || "-" },
+    { key: "notes", detail: true, label: "Ghi chú", exportValue: (c) => c.notes || "", render: (c) => c.notes || "-" },
     { key: "draft", label: "", render: (c) => <button className="button tertiary small" onClick={() => { setDecisionFor(c); setCopied(false); }}><Icon name="file-text" size={15} /> Soạn QĐ</button> },
     ...(canManage ? [{ key: "edit", label: "", render: (c: Credential) => <button className="button tertiary small" onClick={() => { setForm(toForm(c)); setDocDraft(DOC_DRAFT_EMPTY); setMessage(null); }}><Icon name="pencil" size={15} /> Sửa</button> }] : []),
   ];
@@ -374,19 +375,18 @@ export function PractitionerCredentialsClient({ departments, initialCredentials,
             </button>
           ) : null}
         </div>
-        {/* Bảng hiện đầy đủ cột trực tiếp như sheet INPUT của file Excel gốc
-            (không ẩn vào modal Sửa) - cuộn ngang khi màn hình hẹp, theo đúng
-            quy ước .table-wrap đã dùng cho mọi bảng nhiều cột khác trong repo. */}
+        {/* Bảng chỉ giữ cột chính; các cột còn lại hiện ở dòng Chi tiết (bấm dưới tên) và vẫn có đủ trong file Excel xuất ra. */}
         <DataTable<Credential>
           columns={columns}
           rows={rows}
           rowKey={(c) => c.id}
           pageSize={50}
           exportName="ho-so-nang-luc-hanh-nghe"
+          expandedRow={(c) => openId === c.id ? <dl className="pc-detail">{columns.filter((x) => x.detail).map((x) => <div key={x.key}><dt>{x.label}</dt><dd>{x.render(c)}</dd></div>)}</dl> : null}
           emptyText="Chưa có hồ sơ năng lực hành nghề nào phù hợp."
         />
       </section>
-      <style>{`@media(max-width:760px){.practitioner-credentials-panel .table-wrap{overflow:visible!important}.practitioner-credentials-panel .table-wrap table{display:block!important;min-width:0!important;width:100%!important}.practitioner-credentials-panel .table-wrap thead{display:none!important}.practitioner-credentials-panel .table-wrap tbody{display:grid!important;gap:12px}.practitioner-credentials-panel .table-wrap tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0;padding:12px;border:1px solid #dce5ee;border-radius:14px;background:#fff;box-shadow:0 3px 12px #10233a0a}.practitioner-credentials-panel .table-wrap tbody td{display:grid!important;grid-template-columns:140px minmax(0,1fr);gap:9px;align-items:start;min-width:0!important;width:100%!important;padding:9px 0!important;border:0!important;border-bottom:1px solid #edf1f5!important;overflow-wrap:anywhere;white-space:normal!important}.practitioner-credentials-panel .table-wrap tbody td:last-child{border-bottom:0!important}.practitioner-credentials-panel .table-wrap tbody td[data-label]::before{content:attr(data-label);font-size:12px;font-weight:700;color:#64748b}.practitioner-credentials-panel .table-wrap tbody td.empty-state{display:block!important}}`}</style>
+      <style>{`.practitioner-credentials-panel dl.pc-detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 24px;margin:0;padding:6px 4px}.practitioner-credentials-panel dl.pc-detail dt{font-size:11px;font-weight:700;color:#64748b;margin-bottom:3px}.practitioner-credentials-panel dl.pc-detail dd{margin:0;font-size:12px}.practitioner-credentials-panel .tc-expand{display:block;margin-top:4px;border:0;background:none;color:#1d4ed8;font-size:12px;cursor:pointer;padding:0}@media(max-width:760px){.practitioner-credentials-panel .table-wrap{overflow:visible!important}.practitioner-credentials-panel .table-wrap table{display:block!important;min-width:0!important;width:100%!important}.practitioner-credentials-panel .table-wrap thead{display:none!important}.practitioner-credentials-panel .table-wrap tbody{display:grid!important;gap:12px}.practitioner-credentials-panel .table-wrap tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0;padding:12px;border:1px solid #dce5ee;border-radius:14px;background:#fff;box-shadow:0 3px 12px #10233a0a}.practitioner-credentials-panel .table-wrap tbody td{display:grid!important;grid-template-columns:140px minmax(0,1fr);gap:9px;align-items:start;min-width:0!important;width:100%!important;padding:9px 0!important;border:0!important;border-bottom:1px solid #edf1f5!important;overflow-wrap:anywhere;white-space:normal!important}.practitioner-credentials-panel .table-wrap tbody td:last-child{border-bottom:0!important}.practitioner-credentials-panel .table-wrap tbody td[data-label]::before{content:attr(data-label);font-size:12px;font-weight:700;color:#64748b}.practitioner-credentials-panel .table-wrap tbody td.empty-state{display:block!important}}`}</style>
 
       {form ? (
         <div className="modal-backdrop">
