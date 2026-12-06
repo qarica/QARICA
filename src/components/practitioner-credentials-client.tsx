@@ -326,7 +326,7 @@ export function PractitionerCredentialsClient({ departments, initialCredentials,
   const latestScope = (c: Credential) => { const a = docsOf(c, "SCOPE_ADJUSTMENT"); return a[a.length - 1]; };
   const [openId, setOpenId] = useState("");
   const columns: DataTableColumn<Credential>[] = [
-    { key: "name", label: "Họ và tên", kind: "title", sortValue: (c) => c.full_name, exportValue: (c) => c.full_name, render: (c) => <><strong>{c.full_name}</strong>{c.date_of_birth ? <span className="subline">{dmy(c.date_of_birth)}</span> : null}<button type="button" className="tc-expand" aria-expanded={openId === c.id} onClick={() => setOpenId(openId === c.id ? "" : c.id)}>{openId === c.id ? "▾ Thu gọn" : "▸ Chi tiết"}</button></> },
+    { key: "name", label: "Họ và tên", kind: "title", sortValue: (c) => c.full_name, exportValue: (c) => c.full_name, render: (c) => <><strong>{c.full_name}</strong>{c.date_of_birth ? <span className="subline">{dmy(c.date_of_birth)}</span> : null}<button type="button" className="tc-expand" aria-expanded={openId === c.id} onClick={() => setOpenId(openId === c.id ? "" : c.id)}>{openId === c.id ? "Thu gọn ▴" : "Chi tiết ▾"}</button></> },
     { key: "gender", detail: true, label: "Giới tính", exportValue: (c) => c.gender || "", render: (c) => c.gender || "-" },
     { key: "nid", detail: true, label: "CCCD", exportValue: (c) => c.national_id || "", render: (c) => c.national_id || "-" },
     { key: "contact", detail: true, label: "SĐT / Email", exportValue: (c) => [c.phone, c.email].filter(Boolean).join(" / "), render: (c) => <>{c.phone || "-"}{c.email ? <span className="subline">{c.email}</span> : null}</> },

@@ -126,7 +126,7 @@ export function ClinicalMeetingsClient({ departments, canManage }: { departments
                   <tr>
                     <td>{dmy(m.meeting_date)}</td>
                     <td>{MEETING_TYPE_LABEL[m.meeting_type]}</td>
-                    <td>{m.title}{m.case_ref ? <span className="subline">Mã ca: {m.case_ref}</span> : null}<button type="button" className="tc-expand" aria-expanded={openId === m.id} onClick={() => setOpenId(openId === m.id ? "" : m.id)}>{openId === m.id ? "▾ Thu gọn" : "▸ Biên bản và việc cần làm"}</button></td>
+                    <td>{m.title}{m.case_ref ? <span className="subline">Mã ca: {m.case_ref}</span> : null}<button type="button" className="tc-expand" aria-expanded={openId === m.id} onClick={() => setOpenId(openId === m.id ? "" : m.id)}>{openId === m.id ? "Thu gọn ▴" : "Biên bản và việc cần làm ▾"}</button></td>
                     <td>{m.department_id ? deptName.get(m.department_id) || "—" : "—"}</td>
                     <td>{m.chair_name || "—"}{m.secretary_name ? <span className="subline">Thư ký: {m.secretary_name}</span> : null}</td>
                     <td><span className={`status-badge ${STATUS_TONE[m.status]}`}>{MEETING_STATUS_LABEL[m.status]}</span></td>

@@ -937,3 +937,7 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .technique-catalog details.tc-details{margin:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .workspace-app .technique-catalog details.tc-details>summary{cursor:pointer;padding:10px 14px;font-size:12px;font-weight:700;color:#46555c}
 .workspace-app .technique-catalog details.tc-details[open]>summary{border-bottom:1px solid var(--line)}
+
+/* Nút Chi tiết / Thu gọn (mọi danh sách): cùng kiểu viên thuốc của Kiểm soát tài liệu */
+.workspace-app button.tc-expand{display:inline-flex;align-items:center;gap:5px;min-height:28px;width:auto;margin-top:6px;padding:0 12px;border:1px solid #cfe0f7;border-radius:999px;background:#fff;color:var(--brand,#1D4ED8);font-weight:600;font-size:12px;line-height:1;cursor:pointer;white-space:nowrap}
+.workspace-app button.tc-expand:hover{background:var(--brand-soft,#e8f1fb)}
