@@ -298,11 +298,11 @@ table.role-matrix td:not(:first-child) input[type=checkbox]{margin:0}
 @media(max-width:1100px){.workspace-app .doc-form-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Ô chỉ số của Kiểm soát tài liệu / Đào tạo / Tự đọc hiểu: dải màu trên cùng như mọi ô KPI khác (thay viền trái) */
-.workspace-app .mobile-workflow-kpi>div{position:relative;overflow:hidden;border:1px solid #d9e2ee!important;border-left-width:1px!important;border-radius:var(--umc-r-sm)!important;padding-top:18px!important;box-shadow:var(--umc-shadow)}
-.workspace-app .mobile-workflow-kpi>div::before{content:"";position:absolute;left:0;top:0;right:0;height:5px;background:var(--umc-blue-dot)}
-.workspace-app .mobile-workflow-kpi>div:nth-child(4n+2)::before{background:var(--umc-green-dot)}
-.workspace-app .mobile-workflow-kpi>div:nth-child(4n+3)::before{background:var(--umc-amber-dot)}
-.workspace-app .mobile-workflow-kpi>div:nth-child(4n+4)::before{background:var(--umc-violet-dot)}
+.workspace-app :is(.mobile-workflow-kpi,.mobile-workflow-kpis)>div{position:relative;overflow:hidden;border:1px solid #d9e2ee!important;border-left-width:1px!important;border-radius:var(--umc-r-sm)!important;padding-top:18px!important;box-shadow:var(--umc-shadow)}
+.workspace-app :is(.mobile-workflow-kpi,.mobile-workflow-kpis)>div::before{content:"";position:absolute;left:0;top:0;right:0;height:5px;background:var(--umc-blue-dot)}
+.workspace-app :is(.mobile-workflow-kpi,.mobile-workflow-kpis)>div:nth-child(4n+2)::before{background:var(--umc-green-dot)}
+.workspace-app :is(.mobile-workflow-kpi,.mobile-workflow-kpis)>div:nth-child(4n+3)::before{background:var(--umc-amber-dot)}
+.workspace-app :is(.mobile-workflow-kpi,.mobile-workflow-kpis)>div:nth-child(4n+4)::before{background:var(--umc-violet-dot)}
 
 /* Bảng trong panel: chữ ô đầu/cuối không sát mép khung (vd Sổ rủi ro) */
 .workspace-app .panel>.table-wrap{margin:0 16px 16px;width:auto}
@@ -991,3 +991,12 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 
 /* Thanh tiêu đề trang: icon và nút thao tác không sát mép khung (trước đây chỉ Danh mục kỹ thuật có lề) */
 .workspace-app .page-header{padding-left:20px!important;padding-right:20px!important}
+
+/* Thanh tab của mọi module (Bảng kiểm, Danh mục kỹ thuật, ...): cùng 1 kiểu với Kiểm soát tài liệu - nền xám bo tròn, đánh số bước, tab chọn nền trắng */
+.workspace-app .module-tabs{display:flex;flex-wrap:wrap;gap:2px!important;padding:4px;margin:0!important;background:#eef2f7;border-radius:12px;counter-reset:mtstep}
+.workspace-app .module-tabs>:is(a,button){flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:0;border:0;border-radius:9px;background:transparent;padding:9px 10px;font-weight:700;font-size:13px;color:#475569;white-space:nowrap;box-shadow:none;counter-increment:mtstep}
+.workspace-app .module-tabs>:is(a,button)::before{content:counter(mtstep);font-size:10px;font-weight:800;color:#94a3b8}
+.workspace-app .module-tabs>:is(a,button):hover{background:#f8fafc;border:0}
+.workspace-app .module-tabs>:is(a,button)+:is(a,button){border-left:1px dashed #cdd8e6;border-radius:0}
+.workspace-app .module-tabs>:is(a,button).active{background:#fff;color:var(--brand-dark,#172554);box-shadow:0 1px 4px rgba(15,31,54,.14);border-left-color:transparent;border-radius:9px}
+@media(max-width:760px){.workspace-app .module-tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}}
