@@ -97,6 +97,7 @@ const NAV_GROUPS: NavGroupDef[] = [
       { label: "Bảng kiểm phác đồ điều trị", href: "/hsba-audit/phac-do-dieu-tri", icon: "clipboard-check", permission: "hsba_audit.view" },
       { label: "Bảng kiểm quy trình kỹ thuật", href: "/hsba-audit/quy-trinh-ky-thuat", icon: "file-text", permission: "hsba_audit.view" },
       { label: "Rà soát rủi ro BHYT", href: "/bhyt-review", icon: "shield-check", permission: "bhyt_review.view" },
+      { label: "Sinh hoạt chuyên môn", href: "/clinical-meetings", icon: "users", permission: "clinical_meeting.view" },
     ],
   },
   {

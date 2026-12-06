@@ -84,6 +84,48 @@ function ClassView({ data }: { data: ClassData }) {
   );
 }
 
+
+type QtktGap = { technique_id: string; code: string; name: string; group_name: string | null; departments: string[] };
+type QtktData = { approved: number; covered: number; gaps: QtktGap[]; total: number; page: number; pageSize: number };
+// Độ phủ QTKT/phác đồ: kỹ thuật đã duyệt cho khoa mà chưa có văn bản hiệu lực (PUBLISHED) trong Kiểm soát tài liệu.
+function QtktCoverage() {
+  const [page, setPage] = useState(1);
+  const [d, setD] = useState<QtktData | null>(null);
+  const [err, setErr] = useState("");
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    fetch(`/api/technique-catalog/qtkt?page=${page}`).then(async (r) => {
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "Không tải được độ phủ QTKT.");
+      setD(j);
+    }).catch((e) => setErr(e.message));
+  }, [page]);
+  if (err) return <div className="alert error">{err}</div>;
+  if (!d) return null;
+  const missing = d.approved - d.covered;
+  const pages = Math.max(1, Math.ceil(d.total / d.pageSize));
+  return (
+    <section className="panel">
+      <div className="panel-title"><h2>Độ phủ QTKT / phác đồ</h2><span>Kỹ thuật đã duyệt cho khoa, có văn bản hiệu lực trong Kiểm soát tài liệu</span></div>
+      <div className="tc-kpis">
+        <div className="tc-kpi"><span>Có QTKT/phác đồ hiệu lực</span><strong>{pct(d.covered, d.approved)}</strong><em>{fmt(d.covered)}/{fmt(d.approved)} kỹ thuật đã duyệt cho khoa</em></div>
+        <div className="tc-kpi"><span>Chưa có văn bản hiệu lực</span><strong>{fmt(missing)}</strong><em>{missing ? "cần soạn hoặc gắn văn bản" : "đã đủ"}</em></div>
+      </div>
+      {missing ? <button type="button" className="tc-expand" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "▾ Ẩn" : "▸ Xem"} danh sách kỹ thuật còn thiếu</button> : null}
+      {open ? (
+        <>
+          <div className="table-wrap"><table>
+            <thead><tr><th>Mã</th><th>Tên kỹ thuật</th><th>Khoa được duyệt</th></tr></thead>
+            <tbody>{d.gaps.map((g) => <tr key={g.technique_id}><td><span className="code-pill">{g.code}</span></td><td>{g.name}{g.group_name ? <span className="subline">{g.group_name}</span> : null}</td><td>{g.departments.join(", ")}</td></tr>)}</tbody>
+          </table></div>
+          {pages > 1 ? <div className="tc-actions"><button type="button" className="button small secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>Trước</button><span>Trang {page}/{pages}</span><button type="button" className="button small secondary" disabled={page >= pages} onClick={() => setPage(page + 1)}>Sau</button></div> : null}
+          <p className="subline">Gắn văn bản ở Danh mục kỹ thuật → bấm Chi tiết của kỹ thuật → QTKT / phác đồ. Văn bản phải đã phát hành (bước Phát hành) trong Kiểm soát tài liệu.</p>
+        </>
+      ) : null}
+    </section>
+  );
+}
+
 export function TechniqueDashboardClient() {
   const [data, setData] = useState<Dashboard | null>(null);
   const [view, setView] = useState<View>("pl1");
@@ -115,11 +157,12 @@ export function TechniqueDashboardClient() {
       {err ? <div className="alert error">{err}</div> : null}
       <div className="toolbar">
         <div className="toolbar-left" role="tablist" aria-label="Chọn phụ lục xem">
-          {([["pl1", "Theo Phụ lục 1 (đang áp dụng)"], ["pl2", "Theo Phụ lục 2 (từ 1/1/2028)"], ["all", "Tổng hợp"], ["class", "Theo phân loại PTTT"]] as [View, string][]).map(([k, l]) => (
+          {([["pl1", "Theo Phụ lục 1 (đang áp dụng)"], ["pl2", "Theo Phụ lục 2 (từ 1/1/2028)"], ["class", "Theo phân loại PTTT"]] as [View, string][]).map(([k, l]) => (
             <button type="button" role="tab" aria-selected={view === k} key={k} className={`button small ${view === k ? "primary" : "secondary"}`} onClick={() => setView(k)}>{l}</button>
           ))}
         </div>
       </div>
+      <QtktCoverage />
       {empty ? <div className="scope-note">Chưa có dữ liệu Phụ lục TT23. Vào tab <strong>Nhập dữ liệu nguồn</strong> để nhập Phụ lục 1, Phụ lục 2 và danh sách BYT đã phê duyệt.</div> : null}
       {view === "class" ? (classData ? <ClassView data={classData} /> : null) : null}
       {t && view !== "class" ? (
