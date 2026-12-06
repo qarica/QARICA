@@ -56,7 +56,6 @@ const NAV_GROUPS: NavGroupDef[] = [
     children: [
       { label: "Tổng quan QLCL", href: "/dashboard", icon: "layout-dashboard", permission: "dashboard.view" },
       { label: "Kế hoạch & Điều hành", icon: "target", workspaceRoot: "/plans" },
-      { label: "Kiến nghị tham mưu", href: "/advisory", icon: "send", permission: "advisory.view" },
       { label: "Nghiên cứu khoa học", href: "/research", icon: "book-open", permission: "research.view" },
     ],
   },
