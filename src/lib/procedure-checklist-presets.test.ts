@@ -9,12 +9,15 @@ const EXPECTED: Record<string, number[]> = {
   "BM.20.QLCL.10": [2, 1, 4, 2, 5, 10],
   "BM.20.QLCL.06": [3, 1, 4, 2, 9, 2, 13],
   "BM.20.QLCL.07": [3, 1, 4, 2, 10, 2, 14],
+  // Mẫu dựng sẵn dùng chung (không thuộc một khoa): WHO Surgical Safety Checklist và quy chế kê đơn.
+  "WHO-SSC": [6, 7, 5],
+  "KE-DON": [4, 5, 3, 4],
 };
 
 describe("Bảng kiểm quy trình kỹ thuật dựng sẵn (Khoa Lọc thận)", () => {
-  it("5 biểu mẫu nguồn, khóa và mã nguồn duy nhất", () => {
+  it("7 biểu mẫu nguồn (5 của Khoa Lọc thận + an toàn phẫu thuật WHO + quy chế kê đơn), khóa và mã nguồn duy nhất", () => {
     expect(PROCEDURE_CHECKLIST_PRESETS.map((p) => p.sourceCode).sort()).toEqual(Object.keys(EXPECTED).sort());
-    expect(new Set(PROCEDURE_CHECKLIST_PRESETS.map((p) => p.key)).size).toBe(5);
+    expect(new Set(PROCEDURE_CHECKLIST_PRESETS.map((p) => p.key)).size).toBe(7);
   });
   it.each(PROCEDURE_CHECKLIST_PRESETS.map((p) => [p.sourceCode, p] as const))("%s: số tiêu chí từng nhóm khớp cột CHUẨN của biểu mẫu", (code, preset) => {
     expect(preset.sections.map((s) => s.items.length)).toEqual(EXPECTED[code]);
