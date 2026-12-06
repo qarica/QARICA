@@ -937,3 +937,9 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .technique-catalog details.tc-details{margin:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .workspace-app .technique-catalog details.tc-details>summary{cursor:pointer;padding:10px 14px;font-size:12px;font-weight:700;color:#46555c}
 .workspace-app .technique-catalog details.tc-details[open]>summary{border-bottom:1px solid var(--line)}
+
+/* EMR Tổng quan: ô ngày cao bằng nút Áp dụng/Xóa lọc (40px), căn đáy thẳng hàng, ô ngày ẩn của lịch không làm lệch */
+.workspace-app .emr-command .emr-filter-field{line-height:1.2}
+.workspace-app .emr-command .emr-filter-field .vn-date{height:40px!important;min-height:40px!important;align-items:stretch}
+.workspace-app .emr-command .emr-filter-field .vn-date>input[type=text]{height:40px;min-height:40px;box-sizing:border-box;padding:0 36px 0 12px;font-size:13px}
+.workspace-app .emr-command .emr-filter-field .vn-date-native{border:0!important;padding:0!important;width:1px!important;height:1px!important;min-height:0!important}
