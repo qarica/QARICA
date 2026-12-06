@@ -12,7 +12,36 @@ export type ResolverContext = {
   icdRules: Map<string, string[]>;
   /** Mã mục (chữ thường) → khoa (chữ thường) đã được duyệt thực hiện kỹ thuật đó. Chỉ gồm mã đã khớp danh mục kỹ thuật. */
   approvedDepartments: Map<string, Set<string>>;
+  /** Mã mục (chữ thường) → ICD chống chỉ định (quy tắc theo mã). */
+  icdDeny?: Map<string, string[]>;
+  /** Khóa tên dịch vụ đã chuẩn hóa → ICD chỉ định / chống chỉ định (quy tắc nạp từ văn bản hướng dẫn). */
+  nameRules?: Map<string, { allow: string[]; deny: string[] }>;
 };
+
+/** Chuẩn hóa tên dịch vụ để so khớp: bỏ dấu, chữ thường, bỏ ký tự không phải chữ/số, bỏ phần mã trong ngoặc. */
+export function nameKey(name: string): string {
+  return normHeader(name.replace(/\([^)]*\)/g, " ")).replace(/\s+/g, " ").replace(/ sai chi dinh$/, "").trim();
+}
+/** Đọc chuỗi ICD ("C00.- đến C97.-; J96.-; E10.0-E10.9; H28.0*") thành các mẫu: tiền tố (J96, G06.0) hoặc khoảng 3 ký tự (C00~C97). */
+export function parseIcdPatterns(text: string): string[] {
+  const out = new Set<string>();
+  const clean = (t: string) => t.trim().toUpperCase().replace(/\*/g, "").replace(/[.\-]+$/, "");
+  for (const raw of text.replace(/\s+đến\s+/gi, "~").split(/[;,/+|\n]/)) {
+    const t = raw.trim().toUpperCase();
+    const range = /^([A-Z]\d{2})[\d.]*[.\-*]*[~-]\s*([A-Z]\d{2})[\d.]*[.\-*]*$/.exec(t);
+    if (range) { out.add(range[1] === range[2] ? range[1] : `${range[1]}~${range[2]}`); continue; }
+    const c = clean(t);
+    const m = /^[A-Z]\d{2}(\.\d+)?/.exec(c);
+    if (m) out.add(m[0]);
+  }
+  return [...out];
+}
+export function icdMatches(icd: string, pattern: string): boolean {
+  const code = icd.trim().toUpperCase();
+  if (pattern.includes("~")) { const [a, b] = pattern.split("~"); const c = code.slice(0, 3); return c >= a && c <= b; }
+  return code.startsWith(pattern.toUpperCase());
+}
+const icdList = (icd: string | null) => (icd ? icd.split(/[;,|\s]+/).map((x) => x.trim().toUpperCase()).filter(Boolean) : []);
 
 export const LINE_ALIASES: Record<keyof ReviewLine, string[]> = {
   case_ref: ["ma ca", "ma hsba", "ma ho so", "ma ho so benh an", "ma luot kham", "ma dot dieu tri", "so ho so", "ma noi bo", "ma ba", "ma benh an", "so benh an"],
@@ -80,12 +109,19 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDra
       out.push({ case_ref: l.case_ref, department: l.department, rule_code: "PRICE_ABOVE_NQ", issue_type: "SAI_MA_DICH_VU", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date,
         amount_at_risk: (l.unit_price - ceiling) * (l.quantity ?? 1), description: `Đơn giá ${l.unit_price.toLocaleString("vi-VN")} vượt giá BHYT theo NQ ${ceiling.toLocaleString("vi-VN")}.` });
     }
-    // 3) Chẩn đoán không nằm trong tiền tố ICD cho phép của mã mục (quy tắc do bệnh viện khai báo).
-    const allowed = ctx.icdRules.get(code);
-    if (allowed?.length) {
-      const icd = l.icd || "";
-      if (!icd) out.push({ case_ref: l.case_ref, department: l.department, rule_code: "ICD_MISSING", issue_type: "CHI_DINH_KHONG_PHU_HOP_CHAN_DOAN", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, amount_at_risk: lineAmount(l), description: "Mục có quy tắc chẩn đoán nhưng ca không có mã ICD." });
-      else if (!allowed.some((p) => icd.startsWith(p.toUpperCase()))) out.push({ case_ref: l.case_ref, department: l.department, rule_code: "ICD_MISMATCH", issue_type: "CHI_DINH_KHONG_PHU_HOP_CHAN_DOAN", risk_level: "HIGH", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, amount_at_risk: lineAmount(l), description: `Chẩn đoán ${icd} không thuộc nhóm được chỉ định (${allowed.join(", ")}).` });
+    // 3) Chẩn đoán so với quy tắc chỉ định (ALLOW) / chống chỉ định (DENY), theo mã mục hoặc theo tên dịch vụ đã chuẩn hóa.
+    const byName = l.item_name ? ctx.nameRules?.get(nameKey(l.item_name)) : undefined;
+    const allowed = [...(ctx.icdRules.get(code) ?? []), ...(byName?.allow ?? [])];
+    const denied = [...(ctx.icdDeny?.get(code) ?? []), ...(byName?.deny ?? [])];
+    const codes = icdList(l.icd);
+    const base = { case_ref: l.case_ref, department: l.department, item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, amount_at_risk: lineAmount(l), issue_type: "CHI_DINH_KHONG_PHU_HOP_CHAN_DOAN" as IssueType };
+    if (denied.length) {
+      const hit = codes.find((c) => denied.some((p) => icdMatches(c, p)));
+      if (hit) out.push({ ...base, rule_code: "ICD_CONTRAINDICATED", risk_level: "HIGH", description: `Chẩn đoán ${hit} thuộc nhóm chống chỉ định của dịch vụ này; cần đối chiếu hồ sơ.` });
+    }
+    if (allowed.length) {
+      if (!codes.length) out.push({ ...base, rule_code: "ICD_MISSING", risk_level: "MEDIUM", description: "Mục có quy tắc chẩn đoán nhưng ca không có mã ICD." });
+      else if (!codes.some((c) => allowed.some((p) => icdMatches(c, p)))) out.push({ ...base, rule_code: "ICD_MISMATCH", risk_level: "MEDIUM", description: `Chẩn đoán ${codes.join(", ")} không thuộc nhóm được chỉ định. Chỉ là cảnh báo: cần đối chiếu triệu chứng, cận lâm sàng trong hồ sơ.` });
     }
     // 4) Kỹ thuật chưa được duyệt cho khoa chỉ định (chỉ xét mã đã khớp danh mục kỹ thuật).
     const approved = ctx.approvedDepartments.get(code);
@@ -111,4 +147,41 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDra
 export function equivToPl1(code: string): string | null {
   const m = /^(\d{1,2})\.(\d{1,4})(?:\.|$)/.exec(code.trim());
   return m ? `${Number(m[1])}.${Number(m[2])}` : null;
+}
+
+
+export type WorkbookRule = { item_code: string | null; item_name: string | null; item_name_key: string | null; rule_type: "ALLOW" | "DENY"; icd_prefix: string; basis: string | null };
+/** Đọc các sheet quy tắc ICD (cột tên DVKT + cột ICD chỉ định/chống chỉ định) thành danh sách quy tắc; sheet không có cột phù hợp thì bỏ qua. */
+export function parseRuleWorkbook(sheets: { name: string; rows: unknown[][] }[]): { rules: WorkbookRule[]; sheets: { name: string; used: boolean; services: number }[] } {
+  const rules = new Map<string, WorkbookRule>();
+  const report: { name: string; used: boolean; services: number }[] = [];
+  const cellText = (v: unknown) => (v === null || v === undefined ? "" : String(v).trim());
+  for (const sh of sheets) {
+    let h = -1, nameCol = -1, codeCol = -1, basisCol = -1; let icdCols: { i: number; type: "ALLOW" | "DENY" }[] = [];
+    for (let r = 0; r < Math.min(sh.rows.length, 6) && h < 0; r++) {
+      const hdr = (sh.rows[r] ?? []).map((c) => normHeader(cellText(c)));
+      const nc = hdr.findIndex((x) => /(^| )(ten )?dvkt( |$)/.test(x) || x.startsWith("dvkt"));
+      const ic = hdr.map((x, i) => ({ x, i })).filter(({ x }) => x.includes("icd") && !x.includes("ma icd")).map(({ x, i }) => ({ i, type: (x.includes("chong chi dinh") ? "DENY" : "ALLOW") as "ALLOW" | "DENY" }));
+      if (nc >= 0 && ic.length) { h = r; nameCol = nc; icdCols = ic; codeCol = hdr.findIndex((x) => x.startsWith("ma dvkt")); basisCol = hdr.findIndex((x) => x.startsWith("can cu")); }
+    }
+    if (h < 0) { report.push({ name: sh.name, used: false, services: 0 }); continue; }
+    const names = new Set<string>();
+    for (const row of sh.rows.slice(h + 1)) {
+      const name = cellText(row[nameCol]);
+      const code = codeCol >= 0 ? cellText(row[codeCol]) : "";
+      if (!name && !code) continue;
+      const basis = basisCol >= 0 ? cellText(row[basisCol]).slice(0, 500) || null : null;
+      for (const { i, type } of icdCols) {
+        for (const pattern of parseIcdPatterns(cellText(row[i]))) {
+          const key = name ? nameKey(name) : null;
+          if (!key && !code) continue;
+          const k = `${code.toLowerCase()}|${key ?? ""}|${type}|${pattern}`;
+          if (!rules.has(k)) rules.set(k, { item_code: code || null, item_name: name || null, item_name_key: key, rule_type: type, icd_prefix: pattern, basis });
+          names.add(key ?? code);
+        }
+      }
+    }
+    report.push({ name: sh.name, used: true, services: names.size });
+  }
+  return { rules: [...rules.values()], sheets: report };
 }

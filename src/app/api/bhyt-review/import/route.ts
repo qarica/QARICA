@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import readXlsxFile from "read-excel-file/node";
 import { csvToRows } from "@/lib/xlsx-rows";
 import { MAX_SOURCE_ROWS } from "@/lib/technique-sources";
-import { equivToPl1, parseReviewLines, runChecks, type ResolverContext } from "@/lib/bhyt-review-engine";
+import { equivToPl1, parseReviewLines, runChecks, nameKey, type ResolverContext } from "@/lib/bhyt-review-engine";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 
 export const runtime = "nodejs";
@@ -43,9 +43,14 @@ export async function POST(request: Request) {
 
   const itemCodes = [...new Set(lines.map((l) => l.item_code))];
   const ctxData: ResolverContext = { priceCeiling: new Map(), icdRules: new Map(), approvedDepartments: new Map() };
-  // Quy tắc chẩn đoán - chỉ định của bệnh viện.
-  const { data: rules } = await ctx.admin.from("bhyt_review_rules").select("item_code,icd_prefix").eq("organization_id", org).limit(5000);
-  for (const r of (rules ?? []) as { item_code: string; icd_prefix: string }[]) { const k = r.item_code.toLowerCase(); ctxData.icdRules.set(k, [...(ctxData.icdRules.get(k) ?? []), r.icd_prefix]); }
+  // Quy tắc ICD: theo mã (khai tay) hoặc theo tên dịch vụ (nạp từ file hướng dẫn); ALLOW = chỉ định, DENY = chống chỉ định.
+  const { data: rules } = await ctx.admin.from("bhyt_review_rules").select("item_code,item_name_key,rule_type,icd_prefix").eq("organization_id", org).limit(20000);
+  ctxData.icdDeny = new Map(); ctxData.nameRules = new Map();
+  for (const r of (rules ?? []) as { item_code: string | null; item_name_key: string | null; rule_type: "ALLOW" | "DENY"; icd_prefix: string }[]) {
+    if (r.item_code) { const m = r.rule_type === "DENY" ? ctxData.icdDeny : ctxData.icdRules; const k = r.item_code.toLowerCase(); m.set(k, [...(m.get(k) ?? []), r.icd_prefix]); }
+    if (r.item_name_key) { const e = ctxData.nameRules.get(r.item_name_key) ?? { allow: [], deny: [] }; (r.rule_type === "DENY" ? e.deny : e.allow).push(r.icd_prefix); ctxData.nameRules.set(r.item_name_key, e); }
+  }
+  const nameMatched = new Set(lines.filter((l) => l.item_name && ctxData.nameRules!.has(nameKey(l.item_name))).map((l) => nameKey(l.item_name!))).size;
   // Giá trần BHYT theo NQ: trực tiếp theo mã tương đương, hoặc qua mã HIS → mã tham chiếu.
   const refOf = new Map<string, string>();
   const priceOfEquiv = new Map<string, number>();
@@ -91,7 +96,7 @@ export async function POST(request: Request) {
   const drafts = runChecks(normLines, ctxData).map((f) => ({ ...f, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
   const byRule: Record<string, number> = {};
   for (const f of drafts) byRule[f.rule_code] = (byRule[f.rule_code] ?? 0) + 1;
-  const summary = { lines: lines.length, skipped: parsed.skipped, unknown_department_lines: unknownDept, findings: drafts.length, by_rule: byRule, rules_loaded: (rules ?? []).length, price_checked_items: ctxData.priceCeiling.size, dept_checked_items: ctxData.approvedDepartments.size };
+  const summary = { lines: lines.length, skipped: parsed.skipped, unknown_department_lines: unknownDept, findings: drafts.length, by_rule: byRule, rules_loaded: (rules ?? []).length, name_rules_matched: nameMatched, price_checked_items: ctxData.priceCeiling.size, dept_checked_items: ctxData.approvedDepartments.size };
   if (mode !== "commit") return NextResponse.json({ ok: true, preview: true, ...summary, sample: drafts.slice(0, 20) });
 
   // Ghi: bỏ qua ca + quy tắc + mã mục đã có (giữ trạng thái xử lý); chỉ thêm dòng mới.

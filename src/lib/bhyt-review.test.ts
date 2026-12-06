@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { validateStatusChange } from "./bhyt-review";
-import { equivToPl1, parseReviewLines, runChecks, type ResolverContext } from "./bhyt-review-engine";
+import { equivToPl1, icdMatches, nameKey, parseIcdPatterns, parseReviewLines, parseRuleWorkbook, runChecks, type ResolverContext } from "./bhyt-review-engine";
 
 const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
 const API = "src/app/api/bhyt-review";
@@ -19,6 +19,7 @@ describe("Rà soát BHYT: ranh giới quyền view/manage", () => {
     [`${API}/[id]/route.ts`, [], ["PATCH"]],
     [`${API}/rules/route.ts`, ["GET"], ["PUT"]],
     [`${API}/import/route.ts`, [], ["POST"]],
+    [`${API}/rules/import/route.ts`, [], ["POST"]],
   ];
   for (const [file, reads, writes] of routes) {
     it(`${file}: đọc dùng bhyt_review.view, ghi dùng bhyt_review.manage`, () => {
@@ -77,5 +78,35 @@ describe("Rà soát BHYT: đọc file HIS và quy tắc", () => {
   it("equivToPl1 đổi mã tương đương sang mã Phụ lục 1", () => {
     expect(equivToPl1("01.0010.0001")).toBe("1.10");
     expect(equivToPl1("abc")).toBeNull();
+  });
+});
+
+describe("Rà soát BHYT: quy tắc ICD theo tên dịch vụ", () => {
+  it("đọc dải ICD và khớp tiền tố/khoảng", () => {
+    expect(parseIcdPatterns("C00.- đến C97.-; J96.-; E10.0-E10.9; H28.0*; F10.2-")).toEqual(["C00~C97", "J96", "E10", "H28.0", "F10.2"]);
+    expect(icdMatches("C34.1", "C00~C97")).toBe(true);
+    expect(icdMatches("D10", "C00~C97")).toBe(false);
+    expect(icdMatches("H28.01", "H28.0")).toBe(true);
+  });
+  it("đọc sheet có cột DVKT + ICD chỉ định / chống chỉ định", () => {
+    const r = parseRuleWorkbook([
+      { name: "A", rows: [["STT", "DVKT/Xét nghiệm", "ICD-10 CHỈ ĐỊNH"], [1, "Chụp CT sọ não (01.0001)", "S06.-; G04.-"]] },
+      { name: "B", rows: [["STT", "DVKT", "ICD-10 chống chỉ định"], [1, "Điều trị bằng sóng ngắn", "I50.-"]] },
+      { name: "C", rows: [["x", "y"]] },
+    ]);
+    expect(r.rules.map((x) => `${x.rule_type}:${x.icd_prefix}`)).toEqual(["ALLOW:S06", "ALLOW:G04", "DENY:I50"]);
+    expect(r.sheets.map((s) => s.used)).toEqual([true, true, false]);
+    expect(nameKey("Chụp CT sọ não (01.0001)")).toBe("chup ct so nao");
+  });
+  it("cảnh báo khi ICD ngoài nhóm chỉ định hoặc thuộc chống chỉ định", () => {
+    const base = { department: null, quantity: 1, unit_price: null, amount: null, order_date: null };
+    const nameRules = new Map([[nameKey("Chụp CT sọ não"), { allow: ["S06"], deny: ["I50"] }]]);
+    const ctx: ResolverContext = { priceCeiling: new Map(), icdRules: new Map(), approvedDepartments: new Map(), nameRules };
+    const f = runChecks([
+      { ...base, case_ref: "A", icd: "K29", item_code: "X1", item_name: "Chụp CT sọ não" },
+      { ...base, case_ref: "B", icd: "I50.0", item_code: "X1", item_name: "Chụp CT sọ não" },
+      { ...base, case_ref: "C", icd: "S06.1", item_code: "X1", item_name: "Chụp CT sọ não" },
+    ], ctx);
+    expect(f.map((x) => `${x.case_ref}:${x.rule_code}`).sort()).toEqual(["A:ICD_MISMATCH", "B:ICD_CONTRAINDICATED", "B:ICD_MISMATCH"]);
   });
 });

@@ -7,7 +7,7 @@ const MAX_RULES = 5000;
 export async function GET() {
   const ctx = await bhytApiContext("bhyt_review.view");
   if (!ctx.ok) return ctx.response;
-  const { data, error } = await ctx.admin.from("bhyt_review_rules").select("item_code,icd_prefix,note").eq("organization_id", ctx.organizationId).order("item_code").limit(MAX_RULES);
+  const { data, error } = await ctx.admin.from("bhyt_review_rules").select("item_code,icd_prefix,note").eq("organization_id", ctx.organizationId).is("source_ref", null).not("item_code", "is", null).order("item_code").limit(MAX_RULES);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   return NextResponse.json({ ok: true, rules: data ?? [] });
 }
@@ -30,7 +30,7 @@ export async function PUT(request: Request) {
     seen.add(k);
     rows.push({ organization_id: ctx.organizationId, item_code: item, icd_prefix: icd, note: clean(r?.note) || null, created_by: ctx.user.id });
   }
-  const del = await ctx.admin.from("bhyt_review_rules").delete().eq("organization_id", ctx.organizationId);
+  const del = await ctx.admin.from("bhyt_review_rules").delete().eq("organization_id", ctx.organizationId).is("source_ref", null);
   if (del.error) return NextResponse.json({ error: del.error.message }, { status: 400 });
   for (let i = 0; i < rows.length; i += 500) {
     const ins = await ctx.admin.from("bhyt_review_rules").insert(rows.slice(i, i + 500));
