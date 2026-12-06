@@ -1000,3 +1000,17 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .module-tabs>:is(a,button)+:is(a,button){border-left:1px dashed #cdd8e6;border-radius:0}
 .workspace-app .module-tabs>:is(a,button).active{background:#fff;color:var(--brand-dark,#172554);box-shadow:0 1px 4px rgba(15,31,54,.14);border-left-color:transparent;border-radius:9px}
 @media(max-width:760px){.workspace-app .module-tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+
+/* Ô chỉ số còn lại (Vật tư XN, Trợ lý QLCL): cùng dải màu trên cùng như mọi ô KPI */
+.workspace-app :is(.ls-kpi,.qa-kpis>*){position:relative;overflow:hidden;border:1px solid #d9e2ee!important;border-radius:var(--umc-r-sm)!important;box-shadow:var(--umc-shadow);padding-top:18px}
+.workspace-app :is(.ls-kpi,.qa-kpis>*)::before{content:"";position:absolute;left:0;top:0;right:0;height:5px;background:var(--umc-blue-dot)}
+.workspace-app :is(.ls-kpi,.qa-kpis>*):nth-child(4n+2)::before{background:var(--umc-green-dot)}
+.workspace-app :is(.ls-kpi,.qa-kpis>*):nth-child(4n+3)::before{background:var(--umc-amber-dot)}
+.workspace-app :is(.ls-kpi,.qa-kpis>*):nth-child(4n+4)::before{background:var(--umc-violet-dot)}
+
+/* Mọi bộ chuyển chế độ/lọc dạng tab trong app (Việc của tôi, Đào tạo, Vật tư XN, Công việc định kỳ, Văn bản đến...): cùng 1 kiểu với thanh tab Kiểm soát tài liệu */
+.workspace-app :is(.gqc-tabs,.doc-view-tabs,.pt-view-tabs,.pw-tabs,.ls-tabs,.recurring-cadence-tabs,.ptd-tabs,.work-tabs){display:flex!important;flex-wrap:wrap;gap:2px!important;padding:4px!important;background:#eef2f7!important;border:0!important;border-radius:12px!important;box-shadow:none!important}
+.workspace-app :is(.gqc-tabs,.doc-view-tabs,.pt-view-tabs,.pw-tabs,.ls-tabs,.recurring-cadence-tabs,.ptd-tabs,.work-tabs)>:is(a,button){flex:0 0 auto;display:inline-flex!important;align-items:center;gap:7px;min-height:0!important;border:0!important;border-radius:9px!important;background:transparent!important;padding:9px 12px!important;font-weight:700!important;font-size:13px!important;color:#475569!important;white-space:nowrap;box-shadow:none!important}
+.workspace-app :is(.gqc-tabs,.doc-view-tabs,.pt-view-tabs,.pw-tabs,.ls-tabs,.recurring-cadence-tabs,.ptd-tabs,.work-tabs)>:is(a,button):hover{background:#f8fafc!important}
+.workspace-app :is(.gqc-tabs,.doc-view-tabs,.pt-view-tabs,.pw-tabs,.ls-tabs,.recurring-cadence-tabs,.ptd-tabs,.work-tabs)>:is(a,button):is(.active,[aria-selected="true"],[aria-pressed="true"],[aria-current]){background:#fff!important;color:var(--brand-dark,#172554)!important;box-shadow:0 1px 4px rgba(15,31,54,.14)!important}
+@media(max-width:760px){.workspace-app :is(.gqc-tabs,.doc-view-tabs,.pt-view-tabs,.pw-tabs,.ls-tabs,.recurring-cadence-tabs,.ptd-tabs,.work-tabs){flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}}
