@@ -885,7 +885,7 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .technique-catalog .tc-pager>span:first-child{margin-right:auto}
 .workspace-app .technique-catalog .tc-pager .button.small{min-width:34px;justify-content:center}
 .workspace-app .technique-catalog .tc-pager-gap{padding:0 2px}
-.workspace-app .technique-catalog .tc-num{text-align:right;white-space:nowrap}
+.workspace-app .technique-catalog .tc-num{text-align:right;min-width:84px}
 
 .technique-catalog .tc-expand{display:block;margin-top:4px;border:0;background:none;color:var(--primary,#1d4ed8);font-size:12px;cursor:pointer;padding:0}
 .technique-catalog tr.tc-variants>td{background:#f8fafc;padding:8px 16px}
