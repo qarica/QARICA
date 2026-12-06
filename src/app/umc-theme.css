@@ -298,11 +298,11 @@ table.role-matrix td:not(:first-child) input[type=checkbox]{margin:0}
 @media(max-width:1100px){.workspace-app .doc-form-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Ô chỉ số của Kiểm soát tài liệu / Đào tạo / Tự đọc hiểu: dải màu trên cùng như mọi ô KPI khác (thay viền trái) */
-.workspace-app .mobile-workflow-kpi>div{position:relative;overflow:hidden;border:1px solid #d9e2ee!important;border-left-width:1px!important;border-radius:var(--umc-r-sm)!important;padding-top:18px!important;box-shadow:var(--umc-shadow)}
-.workspace-app .mobile-workflow-kpi>div::before{content:"";position:absolute;left:0;top:0;right:0;height:5px;background:var(--umc-blue-dot)}
-.workspace-app .mobile-workflow-kpi>div:nth-child(4n+2)::before{background:var(--umc-green-dot)}
-.workspace-app .mobile-workflow-kpi>div:nth-child(4n+3)::before{background:var(--umc-amber-dot)}
-.workspace-app .mobile-workflow-kpi>div:nth-child(4n+4)::before{background:var(--umc-violet-dot)}
+.workspace-app :is(.mobile-workflow-kpi,.mobile-workflow-kpis)>div{position:relative;overflow:hidden;border:1px solid #d9e2ee!important;border-left-width:1px!important;border-radius:var(--umc-r-sm)!important;padding-top:18px!important;box-shadow:var(--umc-shadow)}
+.workspace-app :is(.mobile-workflow-kpi,.mobile-workflow-kpis)>div::before{content:"";position:absolute;left:0;top:0;right:0;height:5px;background:var(--umc-blue-dot)}
+.workspace-app :is(.mobile-workflow-kpi,.mobile-workflow-kpis)>div:nth-child(4n+2)::before{background:var(--umc-green-dot)}
+.workspace-app :is(.mobile-workflow-kpi,.mobile-workflow-kpis)>div:nth-child(4n+3)::before{background:var(--umc-amber-dot)}
+.workspace-app :is(.mobile-workflow-kpi,.mobile-workflow-kpis)>div:nth-child(4n+4)::before{background:var(--umc-violet-dot)}
 
 /* Bảng trong panel: chữ ô đầu/cuối không sát mép khung (vd Sổ rủi ro) */
 .workspace-app .panel>.table-wrap{margin:0 16px 16px;width:auto}
