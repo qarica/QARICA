@@ -135,6 +135,7 @@ export function TechniqueCompareClient() {
   useEffect(() => { load(); }, [load]);
 
   const [open, setOpen] = useState("");
+  const [showExc, setShowExc] = useState(false);
   const s = stats;
   const scope = s?.scope_total ?? 0;
   const empty = s && !s.pl2_total && !s.pl1_total && !scope;
@@ -177,21 +178,18 @@ export function TechniqueCompareClient() {
         </div>
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Mã TT23 (PL1)</th><th>Tên kỹ thuật theo TT23</th><th>Phân loại</th><th>Mã tương đương</th><th>Cổng BHYT</th><th>Giá thanh toán BHYT (NQ)</th><th>Mã HIS</th><th>Tên HIS</th><th>Giá BHYT trên HIS</th></tr></thead>
+            <thead><tr><th>Mã TT23 (PL1)</th><th>Tên kỹ thuật theo TT23</th><th>Mã tương đương</th><th>Cổng BHYT</th><th>Giá BHYT theo NQ</th><th>Trên HIS (mã, tên, giá BHYT)</th></tr></thead>
             <tbody>
               {rows.map((r) => (<Fragment key={r.id}>
                 <tr>
                   <td><span className="code-pill">{r.code}</span>{r.variants_total > 1 ? <button type="button" className="tc-expand" onClick={() => setOpen(open === r.code ? "" : r.code)} aria-expanded={open === r.code}>{open === r.code ? "▾" : "▸"} {r.variants_total} biến thể</button> : null}</td>
-                  <td>{r.name || "—"}</td>
-                  <td>{r.technique_class || "—"}</td>
+                  <td>{r.name || "—"}{r.technique_class ? <span className="subline">{r.technique_class}</span> : null}</td>
                   <td>{r.equiv_code ? <span className="code-pill">{r.equiv_code}</span> : <span className="subline">Chưa có mã dùng chung</span>}</td>
                   <td>{r.on_portal ? <><span className="status-badge success">Đã áp</span>{r.variants_total > 1 ? <span className="subline">{r.variants_on_portal}/{r.variants_total} biến thể</span> : null}</> : <><span className="status-badge danger">Chưa áp</span>{r.not_portal_reason ? <span className="subline">{REASON_LABEL[r.not_portal_reason]}</span> : null}</>}</td>
                   <td className="tc-num">{priceText(r.nq_price_min, r.nq_price_max, r.nq_price_count)}</td>
-                  <td>{r.on_his ? <span className="code-pill">{r.his_code}</span> : <span className="subline">Chưa có trên HIS</span>}</td>
-                  <td>{r.on_his ? r.his_name || "—" : "—"}</td>
-                  <td className={`tc-num${r.price_mismatch ? " text-danger" : ""}`}>{r.on_his ? money(r.his_price_bhyt) : "—"}</td>
+                  <td>{r.on_his ? <><span className="code-pill">{r.his_code}</span>{r.his_name ? <span className="subline">{r.his_name}</span> : null}<span className={`subline${r.price_mismatch ? " text-danger" : ""}`}>Giá BHYT: {money(r.his_price_bhyt)}{r.price_mismatch ? " (lệch giá NQ)" : ""}</span></> : <span className="subline">Chưa có trên HIS</span>}</td>
                 </tr>
-                {open === r.code ? <VariantRows code={r.code} colSpan={9} /> : null}
+                {open === r.code ? <VariantRows code={r.code} colSpan={6} /> : null}
               </Fragment>))}
             </tbody>
           </table>
@@ -200,7 +198,7 @@ export function TechniqueCompareClient() {
         </div>
         <NumberedPager page={page} total={total} pageSize={50} onPage={setPage} />
       </section>
-      <ExceptionList stats={stats} />
+      <details className="tc-fold" onToggle={(e) => setShowExc((e.currentTarget as HTMLDetailsElement).open)}><summary>Xem danh sách ngoại lệ</summary>{showExc ? <ExceptionList stats={stats} /> : null}</details>
     </>
   );
 }
@@ -239,12 +237,12 @@ export function TechniqueSourceImportClient({ canManage, canReference }: { canMa
       <div className="panel-title"><h2>Nhập dữ liệu nguồn đối chiếu</h2><span>Excel (.xlsx) hoặc CSV, hàng 1 là tiêu đề cột</span></div>
       {!targets.length ? <div className="empty-state">Tài khoản không có quyền nhập dữ liệu.</div> : (
         <div className="tc-import">
-          <label><span>Loại nguồn</span>
+          <label><span>Bước 1 — Loại nguồn</span>
             <select value={target} onChange={(e) => { setTarget(e.target.value as SourceTarget); setPreview(null); setMsg(null); setSheet(""); }}>
               {targets.map((t) => <option key={t} value={t}>{SOURCE_TARGET_LABEL[t]}</option>)}
             </select>
           </label>
-          <label><span>File</span><input ref={fileRef} type="file" accept=".xlsx,.csv" onChange={() => { setPreview(null); setMsg(null); setSheet(""); }} /></label>
+          <label><span>Bước 2 — Chọn file</span><input ref={fileRef} type="file" accept=".xlsx,.csv" onChange={() => { setPreview(null); setMsg(null); setSheet(""); }} /></label>
           <div className="scope-note">
             {target === "PL1" || target === "PL2" ? "Cột cần có: Mã, Tên kỹ thuật. Tùy chọn: Chương/Nhóm, Loại PTTT." : null}
             {target === "MAPPING" ? "Cột cần có: Mã Phụ lục 1 và Mã Phụ lục 2 (mỗi dòng một cặp). Phải nhập Phụ lục 1 và 2 trước." : null}
@@ -256,8 +254,8 @@ export function TechniqueSourceImportClient({ canManage, canReference }: { canMa
             {" "}Nhập lại cùng mã sẽ cập nhật, không xóa dòng nào.
           </div>
           <div className="tc-actions">
-            <button type="button" className="button secondary" disabled={busy} onClick={() => send("preview")}>Xem trước</button>
-            <button type="button" className="button primary" disabled={busy || !preview?.columns.length} onClick={() => send("commit")}>Nhập dữ liệu</button>
+            <button type="button" className="button secondary" disabled={busy} onClick={() => send("preview")}>Bước 3 — Xem trước</button>
+            <button type="button" className="button primary" disabled={busy || !preview?.columns.length} onClick={() => { if (window.confirm(`Nhập ${preview?.total ?? 0} dòng vào "${SOURCE_TARGET_LABEL[target]}"? Dòng trùng mã sẽ được cập nhật.`)) send("commit"); }}>Bước 4 — Nhập dữ liệu</button>
           </div>
           {msg ? <div className={`alert ${msg.tone}`}>{msg.text}</div> : null}
           {preview?.sheets && preview.sheets.length > 1 ? (

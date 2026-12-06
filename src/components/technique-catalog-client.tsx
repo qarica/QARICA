@@ -1,4 +1,5 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NumberedPager as Pager } from "@/components/numbered-pager";
 import { VnDateInput } from "@/components/vn-date-input";
@@ -318,6 +319,8 @@ export function TechniqueTt23Client({ progress, canManage }: { progress: { group
   const [items, setItems] = useState<TechniqueItem[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
+  const router = useRouter();
+  const [showDone, setShowDone] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [loading, setLoading] = useState(true);
@@ -336,14 +339,28 @@ export function TechniqueTt23Client({ progress, canManage }: { progress: { group
     setMsg(null);
     try {
       await call(`/api/technique-catalog/${it.id}`, "PATCH", { tt23_code: drafts[it.id], tt23_status: "CONVERTED" });
-      setMsg({ tone: "success", text: `Đã chuyển đổi ${it.code}. Làm mới trang để cập nhật tiến độ.` }); await load();
+      setMsg({ tone: "success", text: `Đã chuyển đổi ${it.code}.` }); await load(); router.refresh();
     } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
   }
   async function markNa(it: TechniqueItem) {
     setMsg(null);
-    try { await call(`/api/technique-catalog/${it.id}`, "PATCH", { tt23_status: "NOT_APPLICABLE" }); await load(); } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    if (!window.confirm(`Đánh dấu ${it.code} là "Không áp dụng" Phụ lục 2 TT23?`)) return;
+    try { await call(`/api/technique-catalog/${it.id}`, "PATCH", { tt23_status: "NOT_APPLICABLE" }); await load(); router.refresh(); } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
   }
 
+  const rowInfo = (p: (typeof progress)[number]) => { const done = Number(p.converted) + Number(p.not_applicable); const pct = Number(p.total) ? Math.round((done / Number(p.total)) * 100) : 0; return { done, pct }; };
+  const renderRow = (p: (typeof progress)[number]) => {
+    const { done, pct } = rowInfo(p);
+    return (
+      <div className="tc-progress-row" key={p.group_name ?? "__none"}>
+        <span className="tc-progress-name">{p.group_name || "Chưa phân nhóm"}</span>
+        <span className="progress-track"><span style={{ width: `${pct}%` }} /></span>
+        <span className="tc-progress-num">{done}/{p.total} · {pct}%</span>
+      </div>
+    );
+  };
+  const pendingGroups = progress.filter((p) => rowInfo(p).pct < 100).sort((x, y) => rowInfo(x).pct - rowInfo(y).pct);
+  const doneGroups = progress.filter((p) => rowInfo(p).pct >= 100);
   const sum = progress.reduce((s, p) => ({ total: s.total + Number(p.total), done: s.done + Number(p.converted) + Number(p.not_applicable) }), { total: 0, done: 0 });
   return (
     <>
@@ -351,17 +368,13 @@ export function TechniqueTt23Client({ progress, canManage }: { progress: { group
       <section className="panel">
         <div className="panel-title"><h2>Tiến độ chuyển đổi sang Phụ lục 2 Thông tư 23</h2><span>{sum.done}/{sum.total} kỹ thuật đã xử lý</span></div>
         <div className="tc-progress">
-          {progress.length ? progress.map((p) => {
-            const done = Number(p.converted) + Number(p.not_applicable);
-            const pct = p.total ? Math.round((done / Number(p.total)) * 100) : 0;
-            return (
-              <div className="tc-progress-row" key={p.group_name ?? "__none"}>
-                <span className="tc-progress-name">{p.group_name || "Chưa phân nhóm"}</span>
-                <span className="progress-track"><span style={{ width: `${pct}%` }} /></span>
-                <span className="tc-progress-num">{done}/{p.total} · {pct}%</span>
-              </div>
-            );
-          }) : <div className="empty-state compact">Chưa có kỹ thuật nào trong danh mục.</div>}
+          {progress.length ? (
+            <>
+              {pendingGroups.length ? pendingGroups.map(renderRow) : <div className="empty-state compact">Tất cả {progress.length} nhóm đã xử lý xong.</div>}
+              {doneGroups.length ? <button type="button" className="tc-expand" aria-expanded={showDone} onClick={() => setShowDone(!showDone)}>{showDone ? "▾ Ẩn" : "▸ Xem"} {doneGroups.length} nhóm đã hoàn tất</button> : null}
+              {showDone ? doneGroups.map(renderRow) : null}
+            </>
+          ) : <div className="empty-state compact">Chưa có kỹ thuật nào trong danh mục.</div>}
         </div>
       </section>
       <section className="panel">
@@ -444,6 +457,9 @@ function PracticeScopePanel({ departments, canManage }: { departments: Dept[]; c
 
 export function TechniquePrivilegesClient({ credentials, departments, canManage }: { credentials: { id: string; full_name: string; department_id: string | null; professional_title: string | null; practice_profession?: string | null; practice_specialties?: string[] | null }[]; departments: Dept[]; canManage: boolean }) {
   const [cid, setCid] = useState("");
+  const [credQ, setCredQ] = useState("");
+  const [techQ, setTechQ] = useState("");
+  const dTechQ = useDebounced(techQ);
   const [privs, setPrivs] = useState<Priv[]>([]);
   const [deptId, setDeptId] = useState<string | null>(null);
   const [options, setOptions] = useState<{ id: string; technique: { code: string; name: string } | null; technique_id: string }[]>([]);
@@ -477,16 +493,27 @@ export function TechniquePrivilegesClient({ credentials, departments, canManage 
     try {
       const json = await call(`/api/technique-catalog/privileges?credential_id=${cid}`, "GET");
       setPrivs(json.privileges); setDeptId(json.department_id);
-      if (json.department_id) {
-        const ap = await call(`/api/technique-catalog/approvals?status=APPROVED&department_id=${json.department_id}&page=1`, "GET");
-        setOptions(ap.approvals);
-        const ids = (ap.approvals as { technique_id: string }[]).map((a) => a.technique_id).slice(0, 200).join(",");
-        const chk = ids ? await call(`/api/technique-catalog/practice-scope/check?credential_id=${cid}&technique_ids=${ids}`, "GET").catch(() => null) : null;
-        setStatuses(chk?.statuses ?? {});
-      } else setOptions([]);
     } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
   }, [cid]);
   useEffect(() => { load(); }, [load]);
+  // Danh sách kỹ thuật khoa đã được duyệt: tìm theo mã/tên (không chỉ 50 dòng đầu).
+  useEffect(() => {
+    if (!cid || !deptId) { setOptions([]); return; }
+    let live = true;
+    (async () => {
+      try {
+        const sp = new URLSearchParams({ status: "APPROVED", department_id: deptId, page: "1" });
+        if (dTechQ.trim()) sp.set("q", dTechQ.trim());
+        const ap = await call(`/api/technique-catalog/approvals?${sp}`, "GET");
+        if (!live) return;
+        setOptions(ap.approvals);
+        const ids = (ap.approvals as { technique_id: string }[]).map((a) => a.technique_id).slice(0, 200).join(",");
+        const chk = ids ? await call(`/api/technique-catalog/practice-scope/check?credential_id=${cid}&technique_ids=${ids}`, "GET").catch(() => null) : null;
+        if (live) setStatuses(chk?.statuses ?? {});
+      } catch (e: any) { if (live) setMsg({ tone: "error", text: e.message }); }
+    })();
+    return () => { live = false; };
+  }, [cid, deptId, dTechQ, privs.length]);
 
   const grantedIds = new Set(privs.filter((p) => p.status === "GRANTED").map((p) => p.technique_id));
   async function grant() {
@@ -509,15 +536,18 @@ export function TechniquePrivilegesClient({ credentials, departments, canManage 
       <section className="panel">
         <div className="toolbar">
           <div className="toolbar-left">
-            <select value={cid} onChange={(e) => { setCid(e.target.value); setMsg(null); }} aria-label="Chọn bác sĩ" className="tc-select tc-select-wide">
+            <label className="search-box"><input value={credQ} onChange={(e) => setCredQ(e.target.value)} placeholder="Tìm bác sĩ theo tên hoặc khoa..." aria-label="Tìm bác sĩ" /></label>
+            <select value={cid} onChange={(e) => { setCid(e.target.value); setMsg(null); setTechQ(""); }} aria-label="Chọn bác sĩ" className="tc-select tc-select-wide">
               <option value="">Chọn bác sĩ / nhân viên y tế...</option>
-              {credentials.map((c) => <option key={c.id} value={c.id}>{c.full_name}{c.department_id ? ` — ${deptName.get(c.department_id) || ""}` : ""}</option>)}
+              {credentials.filter((c) => c.id === cid || !credQ.trim() || `${c.full_name} ${c.department_id ? deptName.get(c.department_id) || "" : ""}`.toLowerCase().includes(credQ.trim().toLowerCase())).map((c) => <option key={c.id} value={c.id}>{c.full_name}{c.department_id ? ` — ${deptName.get(c.department_id) || ""}` : ""}</option>)}
             </select>
           </div>
         </div>
         {!cid ? <div className="empty-state">Chọn một người để xem và cấp quyền thực hiện kỹ thuật.</div> : null}
         {cid && !deptId ? <div className="alert error tc-margin">Hồ sơ này chưa gắn khoa/phòng nên chưa thể cấp quyền kỹ thuật. Cập nhật khoa ở Hồ sơ năng lực hành nghề.</div> : null}
         {cid ? (
+          <details className="tc-details">
+            <summary>Phạm vi hành nghề: {(scopeInfo?.professions ?? []).find((x) => x.code === profession)?.label || "theo phạm vi của khoa"}{profession === "BS_CHUYEN_KHOA" && specialties.length ? ` (${specialties.join(", ")})` : ""} — bấm để xem/sửa</summary>
           <div className="tc-grant">
             <select value={profession} onChange={(e) => setProfession(e.target.value)} disabled={!canManage} aria-label="Chức danh hành nghề" className="tc-select tc-select-wide">
               <option value="">Chức danh hành nghề: theo phạm vi của khoa</option>
@@ -526,9 +556,11 @@ export function TechniquePrivilegesClient({ credentials, departments, canManage 
             {profession === "BS_CHUYEN_KHOA" ? <select multiple value={specialties} onChange={(e) => setSpecialties([...e.target.selectedOptions].map((o) => o.value))} disabled={!canManage} aria-label="Chuyên khoa được cấp chứng chỉ" className="tc-select tc-select-wide">{specialtyList.map((x) => <option key={x} value={x}>{x}</option>)}</select> : null}
             {canManage ? <button type="button" className="button" disabled={busy} onClick={saveScope}>Lưu phạm vi hành nghề</button> : null}
           </div>
+          </details>
         ) : null}
         {cid && deptId && canManage ? (
           <div className="tc-grant">
+            <label className="search-box"><input value={techQ} onChange={(e) => setTechQ(e.target.value)} placeholder="Tìm kỹ thuật theo mã hoặc tên..." aria-label="Tìm kỹ thuật cần cấp" /></label>
             <select value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Kỹ thuật" className="tc-select tc-select-wide">
               <option value="">Chọn kỹ thuật khoa {cred ? deptName.get(deptId) : ""} đã được duyệt...</option>
               {options.filter((o) => !grantedIds.has(o.technique_id)).map((o) => <option key={o.id} value={o.technique_id}>{o.technique?.code} — {o.technique?.name}{statuses[o.technique_id] === "OUT_OF_SCOPE" ? " (ngoài phạm vi hành nghề)" : ""}</option>)}
@@ -551,7 +583,7 @@ export function TechniquePrivilegesClient({ credentials, departments, canManage 
                       <td><span className={`status-badge ${p.status === "GRANTED" ? "success" : "muted"}`}>{p.status === "GRANTED" ? "Đã cấp" : "Đã thu hồi"}</span></td>
                       <td>{p.status !== "GRANTED" ? "—" : effective ? <span className="status-badge success">Có hiệu lực</span> : <span className="status-badge danger" title="Khoa không còn được duyệt kỹ thuật này">Khoa chưa còn được duyệt</span>}</td>
                       <td>{p.decision_ref || "—"}</td>
-                      {canManage ? <td>{p.status === "GRANTED" ? <button type="button" className="button small danger" disabled={busy} onClick={() => revoke(p)}>Thu hồi</button> : null}</td> : null}
+                      {canManage ? <td>{p.status === "GRANTED" ? <button type="button" className="button small danger" disabled={busy} onClick={() => { if (window.confirm(`Thu hồi quyền ${p.technique.code} của người này?`)) revoke(p); }}>Thu hồi</button> : null}</td> : null}
                     </tr>
                   );
                 })}
@@ -561,7 +593,7 @@ export function TechniquePrivilegesClient({ credentials, departments, canManage 
           </div>
         ) : null}
       </section>
-      <PracticeScopePanel departments={departments} canManage={canManage} />
+      <details className="tc-details tc-details-panel"><summary>Cấu hình phạm vi hành nghề mặc định của khoa/phòng</summary><PracticeScopePanel departments={departments} canManage={canManage} /></details>
     </>
   );
 }
