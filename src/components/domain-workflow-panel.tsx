@@ -3,7 +3,6 @@ import { AssessmentWorkflowClient } from "@/components/assessment-workflow-clien
 import { AssessmentCriteriaClient } from "@/components/assessment-criteria-client";
 import { AuditWorkflowClient } from "@/components/audit-workflow-client";
 import { CapaWorkflowClient } from "@/components/capa-workflow-client";
-import { DirectiveWorkflowClient } from "@/components/directive-workflow-client";
 import { FindingWorkflowClient } from "@/components/finding-workflow-client";
 import { FmeaWorkflowClient } from "@/components/fmea-workflow-client";
 import { ExternalAssessmentWorkflowClient } from "@/components/external-assessment-workflow-client";
@@ -14,7 +13,6 @@ import { ImprovementProposalWorkflowClient } from "@/components/improvement-prop
 import { InspectionWorkflowClient } from "@/components/inspection-workflow-client";
 import { IndicatorWorkflowClient } from "@/components/indicator-workflow-client";
 import { RiskWorkflowClient } from "@/components/risk-workflow-client";
-import { ReportWorkflowClient } from "@/components/report-workflow-client";
 import { SafetyAlertWorkflowClient } from "@/components/safety-alert-workflow-client";
 import { requireUserContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -26,14 +24,6 @@ function todayHcm() {
 export async function DomainWorkflowPanel({ recordId, recordType }: { recordId: string; recordType: string }) {
   const { user } = await requireUserContext();
   const supabase = await createClient();
-
-  if (recordType === "DIRECTIVE") {
-    const {data:d}=await supabase.from("external_directives").select("id,workflow_status,requirements,lead_department_id,owner_user_id").eq("record_id",recordId).maybeSingle();if(!d)return null;const[{data:links},{count:evidence}]=await Promise.all([supabase.from("directive_action_links").select("action_id").eq("directive_id",d.id),supabase.from("evidence_links").select("id",{count:"exact",head:true}).eq("record_id",recordId)]);const ids=(links??[]).map((x:any)=>x.action_id).filter(Boolean);const{data:actions}=ids.length?await supabase.from("actions").select("workflow_status").in("id",ids):{data:[] as any[]};const active=(actions??[]).filter((x:any)=>!["CANCELLED","NOT_APPLICABLE"].includes(String(x.workflow_status)));return <DirectiveWorkflowClient recordId={recordId} status={d.workflow_status} canManage={user.permissions.includes("directives.manage")} hasOwner={!!d.lead_department_id&&!!d.owner_user_id} hasRequirements={!!String(d.requirements||"").trim()} actions={active.length} incomplete={active.filter((x:any)=>x.workflow_status!=="COMPLETED").length} evidence={evidence??0}/>;
-  }
-
-  if (recordType === "REPORT") {
-    const {data:report}=await supabase.from("reporting_obligations").select("id,workflow_status,due_date,recipient_name,preparing_department_id,preparer_user_id").eq("record_id",recordId).maybeSingle();if(!report)return null;const[{data:links},{count:evidence},{count:submissions}]=await Promise.all([supabase.from("record_links").select("target_record_id").eq("source_record_id",recordId).eq("relation_type","HAS_ACTION"),supabase.from("evidence_links").select("id",{count:"exact",head:true}).eq("record_id",recordId),supabase.from("report_submissions").select("id",{count:"exact",head:true}).eq("reporting_obligation_id",report.id)]);const ids=(links??[]).map((x:any)=>x.target_record_id).filter(Boolean);const{data:actions}=ids.length?await supabase.from("actions").select("workflow_status").in("record_id",ids):{data:[] as any[]};const active=(actions??[]).filter((x:any)=>!["CANCELLED","NOT_APPLICABLE"].includes(String(x.workflow_status)));return <ReportWorkflowClient recordId={recordId} status={report.workflow_status} canManage={user.permissions.includes("reports.manage")} ready={!!report.due_date&&!!report.recipient_name&&!!report.preparing_department_id&&!!report.preparer_user_id} actions={active.length} incomplete={active.filter((x:any)=>x.workflow_status!=="COMPLETED").length} evidence={evidence??0} submissions={submissions??0}/>;
-  }
 
   if (recordType === "FEEDBACK") {
     const { data: feedback } = await supabase.from("feedback_records").select("id,workflow_status").eq("record_id", recordId).maybeSingle();

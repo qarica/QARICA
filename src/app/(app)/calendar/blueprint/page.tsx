@@ -49,13 +49,6 @@ const WORKFLOW_ENGINES = [
     note: "Mốc mở/chốt lấy từ đợt đánh giá thực tế, không hard-code theo năm.",
   },
   {
-    title: "Nghĩa vụ báo cáo",
-    source: "reporting_obligations",
-    dateRule: "Hạn báo cáo đã cấu hình",
-    destination: "Calendar",
-    note: "Theo dõi đúng hạn/trễ hạn từ dữ liệu nghĩa vụ báo cáo.",
-  },
-  {
     title: "Kiểm tra ngoài / tiếp đoàn",
     source: "inspection_events",
     dateRule: "Ngày đoàn đến",
@@ -100,7 +93,7 @@ function kindLabel(kind?: string | null) {
 
 export default async function CalendarBlueprintPage() {
   const { user } = await requireUserContext();
-  if (!hasAnyPermission(user, ["dashboard.view", "plans.view", "plans.manage", "monitoring.view", "reports.view", "inspections.view"])) {
+  if (!hasAnyPermission(user, ["dashboard.view", "plans.view", "plans.manage", "monitoring.view", "inspections.view"])) {
     redirect("/dashboard?forbidden=1");
   }
 
@@ -159,7 +152,7 @@ export default async function CalendarBlueprintPage() {
       icon="calendar-days"
       actions={<div style={{display:"flex",gap:8,flexWrap:"wrap"}}><Link className="button secondary" href="/calendar">Lịch công tác</Link><Link className="button primary" href="/calendar/recurring">Cấu hình Recurring Work →</Link></div>}
     />
-    <NavGroupBar group="operations" active="/calendar" ariaLabel="Luồng việc Điều hành chất lượng" emptyText="Không có nghĩa vụ báo cáo hay Action kế hoạch nào quá hạn." />
+    <NavGroupBar group="operations" active="/calendar" ariaLabel="Luồng việc Điều hành chất lượng" emptyText="Không có Action kế hoạch nào quá hạn." />
 
     {firstError ? <div className="alert error">Không tải được một phần blueprint runtime: {firstError.message}</div> : null}
 

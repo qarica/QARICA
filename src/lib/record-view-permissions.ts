@@ -10,8 +10,6 @@ import type { UserContext } from "@/lib/types";
 export const RECORD_VIEW_PERMISSIONS: Record<string, string[]> = {
   ACTION: ["tasks.view"],
   PROGRAM: ["plans.view", "plans.manage"],
-  DIRECTIVE: ["directives.view", "directives.manage"],
-  REPORT: ["reports.view", "reports.manage"],
   INSPECTION: ["inspections.view", "inspections.manage"],
   INDICATOR_MEASUREMENT: ["indicators.view", "indicators.manage", "indicators.enter", "indicators.verify"],
   MONITORING: ["monitoring.view", "monitoring.perform", "checklists.view", "checklists.manage"],

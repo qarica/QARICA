@@ -43,7 +43,7 @@ describe("Khuôn Kho hóa chất cho thao tác hằng ngày", () => {
 
 describe("Một kiểu ô chỉ số cho mọi menu", () => {
   it("các khối tổng quan dùng KpiRow (KpiCard chuẩn), không còn ô tự vẽ nhãn in hoa", () => {
-    for (const f of ["corrective-safety-overview", "operations-obligations-overview", "risk-proactive-overview", "assessment-inspection-overview-v2", "tqm-registry-overview", "indicator-quality-overview"]) {
+    for (const f of ["corrective-safety-overview", "risk-proactive-overview", "assessment-inspection-overview-v2", "tqm-registry-overview", "indicator-quality-overview"]) {
       const s = read(`src/components/${f}.tsx`);
       expect(s).toContain("<KpiRow");
       expect(s).not.toMatch(/<article className="(cs|ops|rp|av2|iq|tqm-registry)-kpi"/);

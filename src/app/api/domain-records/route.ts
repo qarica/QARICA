@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { rpcErrorMessage } from "@/lib/rpc-compat";
 
-const SUPPORTED=new Set(["DIRECTIVE","REPORT","INSPECTION","INDICATOR_MEASUREMENT","FINDING","INCIDENT","CAPA","RISK","FMEA","IMPROVEMENT_PROPOSAL","IMPROVEMENT_PROJECT","ASSESSMENT","EXTERNAL_ASSESSMENT","AUDIT","SAFETY_ALERT","FEEDBACK"]);
+const SUPPORTED=new Set(["INSPECTION","INDICATOR_MEASUREMENT","FINDING","INCIDENT","CAPA","RISK","FMEA","IMPROVEMENT_PROPOSAL","IMPROVEMENT_PROJECT","ASSESSMENT","EXTERNAL_ASSESSMENT","AUDIT","SAFETY_ALERT","FEEDBACK"]);
 const CREATE_RPC="qlcl_create_domain_record_v1";
 const text=(v:unknown)=>v===null||v===undefined?null:String(v).trim()||null;
 

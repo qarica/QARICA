@@ -13,14 +13,9 @@ describe("NavGroupBar cho Điều hành, Văn bản, Hành nghề, Kiểm soát 
   });
 
   it("gắn vào đủ các trang của 4 nhóm", () => {
-    for (const [page, group] of [["plans", "operations"], ["calendar", "operations"], ["directives", "operations"], ["reports", "operations"], ["physician-license", "physician-license"], ["practitioner-credentials", "physician-license"], ["document-publications", "document-publications"], ["infection-control", "infection-control"], ["infection-control/hand-hygiene", "infection-control"]]) {
+    for (const [page, group] of [["plans", "operations"], ["calendar", "operations"], ["physician-license", "physician-license"], ["practitioner-credentials", "physician-license"], ["document-publications", "document-publications"], ["infection-control", "infection-control"], ["infection-control/hand-hygiene", "infection-control"]]) {
       expect(read(`src/app/(app)/${page}/page.tsx`)).toContain(`<NavGroupBar group="${group}"`);
     }
     expect(read("src/components/procedure-trainings-page.tsx")).toContain('<NavGroupBar group="document-publications" active={mode === "self_read" ? "/tu-doc-hieu" : "/procedure-trainings"}');
-  });
-
-  it("nghĩa vụ báo cáo quá hạn lọc đúng danh sách ở /reports", () => {
-    expect(read("src/components/nav-group-bar.tsx")).toContain('href: "/reports?attention=overdue"');
-    expect(read("src/app/(app)/reports/page.tsx")).toContain('label: "Nghĩa vụ báo cáo quá hạn"');
   });
 });

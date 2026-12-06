@@ -11,8 +11,6 @@ const common = [
 ];
 
 const map: Record<string, ModuleUx> = {
-  DIRECTIVE: { workflow: ["Tiếp nhận", "Phân công", "Thực hiện", "Minh chứng", "Xác nhận"], principle: "Mỗi yêu cầu cần rõ đơn vị chịu trách nhiệm, hạn xử lý và bằng chứng hoàn tất.", related: common },
-  REPORT: { workflow: ["Ghi nhận nghĩa vụ", "Chuẩn bị", "Rà soát", "Gửi", "Lưu bằng chứng"], principle: "Báo cáo chỉ hoàn tất khi có bằng chứng đã gửi hoặc đã tiếp nhận.", related: common },
   INSPECTION: { workflow: ["Chuẩn bị", "Countdown", "Tiếp đoàn", "Finding", "Theo dõi sau kiểm tra"], principle: "Tồn tại sau kiểm tra đi qua Finding → Action → Evidence → Recheck.", related: [{ label: "Lịch công tác", href: "/calendar" }, { label: "Findings", href: "/findings" }, { label: "Kho minh chứng", href: "/evidence" }] },
   INDICATOR_MEASUREMENT: { workflow: ["Định nghĩa", "Thu thập", "Xác minh", "Phân tích", "Hành động"], principle: "Chỉ số cần rõ định nghĩa, nguồn dữ liệu, kỳ đo và người xác minh.", related: common },
   FINDING: { workflow: ["Ghi nhận", "Phân loại", "Giao Action", "Minh chứng", "Recheck", "Đóng"], principle: "Không đóng Finding chỉ vì đã giao việc; cần minh chứng và kiểm tra lại.", related: [{ label: "Việc của tôi", href: "/tasks" }, { label: "CAPA", href: "/capa" }, { label: "Kho minh chứng", href: "/evidence" }] },

@@ -12,8 +12,6 @@ import { getWorkYear } from "@/lib/work-year";
 const TYPE_LABELS: Record<string, string> = {
   ACTION: "Tác vụ / Action",
   PROGRAM: "Kế hoạch",
-  DIRECTIVE: "Chỉ đạo / Yêu cầu",
-  REPORT: "Báo cáo",
   INSPECTION: "Tiếp đoàn",
   INDICATOR_MEASUREMENT: "Kỳ đo chỉ số",
   MONITORING: "Đợt giám sát",

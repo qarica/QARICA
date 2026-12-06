@@ -9,7 +9,4 @@ describe("criteria and monitoring closure guards", () => {
   it("keeps monitoring export regression coverage", () => {
     expect(readFileSync("src/lib/monitoring-export.test.ts", "utf8").trim().length).toBeGreaterThan(0);
   });
-  it("keeps report transitions atomic", () => {
-    expect(readFileSync("src/lib/report-transition-atomic.test.ts", "utf8")).toContain("atomic");
-  });
 });

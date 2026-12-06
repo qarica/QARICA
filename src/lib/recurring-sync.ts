@@ -131,7 +131,6 @@ export type RecurringSyncResult = {
   ok: boolean;
   createdActions: number;
   createdMonitoringRounds: number;
-  createdReports: number;
   createdReminders: number;
   existing?: number;
   errors: number;
@@ -159,8 +158,8 @@ export async function syncRecurringTemplateNow(input: {
     .eq("id", templateId)
     .eq("organization_id", organizationId)
     .maybeSingle();
-  if (templateError || !template) return { ok: false, createdActions: 0, createdMonitoringRounds: 0, createdReports: 0, createdReminders: 0, errors: 1, error: templateError?.message || "Không tìm thấy mẫu định kỳ." };
-  if (!template.is_active) return { ok: true, createdActions: 0, createdMonitoringRounds: 0, createdReports: 0, createdReminders: 0, errors: 0, skipped: true };
+  if (templateError || !template) return { ok: false, createdActions: 0, createdMonitoringRounds: 0, createdReminders: 0, errors: 1, error: templateError?.message || "Không tìm thấy mẫu định kỳ." };
+  if (!template.is_active) return { ok: true, createdActions: 0, createdMonitoringRounds: 0, createdReminders: 0, errors: 0, skipped: true };
   const assignmentTargetType = String(template.assignment_target_type || "USER").toUpperCase();
   const automationKind = String(template.automation_kind || "ACTION").toUpperCase();
   const hasAssignee = assignmentTargetType === "GROUP" ? !!template.assignee_group_id : !!template.assignee_user_id;
@@ -172,14 +171,14 @@ export async function syncRecurringTemplateNow(input: {
     || !hasAssignee
     || (requiresActionPayload && (!template.expected_result || !template.evidence_requirement))
   ) {
-    return { ok: false, createdActions: 0, createdMonitoringRounds: 0, createdReports: 0, createdReminders: 0, errors: 1, error: "Mẫu định kỳ chưa đủ dữ liệu để đồng bộ lịch." };
+    return { ok: false, createdActions: 0, createdMonitoringRounds: 0, createdReminders: 0, errors: 1, error: "Mẫu định kỳ chưa đủ dữ liệu để đồng bộ lịch." };
   }
-  if (!["REMINDER","ACTION","MONITORING","REPORT"].includes(automationKind)) {
-    return { ok: false, createdActions: 0, createdMonitoringRounds: 0, createdReports: 0, createdReminders: 0, errors: 1, error: "Loại đầu ra định kỳ không thuộc engine nghiệp vụ chính thức." };
+  if (!["REMINDER","ACTION","MONITORING"].includes(automationKind)) {
+    return { ok: false, createdActions: 0, createdMonitoringRounds: 0, createdReminders: 0, errors: 1, error: "Loại đầu ra định kỳ không thuộc engine nghiệp vụ chính thức." };
   }
 
   const dates = recurringOccurrences(template as RecurringTemplate, today, horizonEnd);
-  if (dates.length > 400) return { ok: false, createdActions: 0, createdMonitoringRounds: 0, createdReports: 0, createdReminders: 0, errors: 1, error: "Số kỳ của một mẫu vượt 400 trong khoảng đồng bộ." };
+  if (dates.length > 400) return { ok: false, createdActions: 0, createdMonitoringRounds: 0, createdReminders: 0, errors: 1, error: "Số kỳ của một mẫu vượt 400 trong khoảng đồng bộ." };
 
   const { data: existingRows, error: existingError } = await admin
     .from("recurring_work_runs")
@@ -187,12 +186,11 @@ export async function syncRecurringTemplateNow(input: {
     .eq("template_id", templateId)
     .gte("planned_date", today)
     .lte("planned_date", horizonEnd);
-  if (existingError) return { ok: false, createdActions: 0, createdMonitoringRounds: 0, createdReports: 0, createdReminders: 0, errors: 1, error: existingError.message };
+  if (existingError) return { ok: false, createdActions: 0, createdMonitoringRounds: 0, createdReminders: 0, errors: 1, error: existingError.message };
 
   const byKey = new Map((existingRows || []).map((row: any) => [String(row.period_key), row]));
   let createdActions = 0;
   let createdMonitoringRounds = 0;
-  let createdReports = 0;
   let createdReminders = 0;
   let existing = 0;
   const errors: string[] = [];
@@ -262,7 +260,6 @@ export async function syncRecurringTemplateNow(input: {
     if (!materialized.data.already_generated) {
       createdActions += 1;
       if (materialized.data.output_record_id && template.automation_kind === "MONITORING") createdMonitoringRounds += 1;
-      if (materialized.data.output_record_id && template.automation_kind === "REPORT") createdReports += 1;
     } else {
       existing += 1;
     }
@@ -272,7 +269,6 @@ export async function syncRecurringTemplateNow(input: {
     ok: errors.length === 0,
     createdActions,
     createdMonitoringRounds,
-    createdReports,
     createdReminders,
     existing,
     errors: errors.length,

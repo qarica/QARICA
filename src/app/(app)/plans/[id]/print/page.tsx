@@ -51,13 +51,11 @@ export default async function PlanPrintPage({ params }: { params: Promise<{ id: 
   const draftTasks: any[] = isDraftBundle && Array.isArray(program.draft_actions) ? program.draft_actions : [];
   const specifics: string[] = Array.isArray(program.specific_objectives) ? program.specific_objectives : [];
   const requirements = String(program.requirements || "").trim();
-  const references = exportData?.references || [];
   const departmentNames = exportData?.departmentNames?.length ? exportData.departmentNames : [((department as any)?.short_name || (department as any)?.name || "-")];
   const ownerNames = exportData?.ownerNames?.length ? exportData.ownerNames : [((owner as any)?.full_name || (owner as any)?.email || "-")];
   let sectionNo = 1;
   const roman = ["I","II","III","IV","V","VI","VII","VIII"];
   const nextSection = (title: string) => `${roman[sectionNo++ - 1] || sectionNo - 1}. ${title}`;
-  const referenceHeading = references.length ? nextSection("Căn cứ lập kế hoạch") : null;
   const objectiveHeading = nextSection("Mục tiêu chung");
   const specificsHeading = specifics.length ? nextSection("Mục tiêu cụ thể") : null;
   const requirementsHeading = requirements ? nextSection("Yêu cầu") : null;
@@ -106,14 +104,6 @@ export default async function PlanPrintPage({ params }: { params: Promise<{ id: 
       <h2>{record.title}</h2>
     </div>
     <p className="ppr-meta">{TYPE_LABELS[program.program_type] || program.program_type} · Năm {record.work_year} · Thời gian thực hiện: {formatDate(program.start_date)} – {formatDate(program.end_date)}</p>
-
-    {references.length && referenceHeading ? <section className="ppr-section">
-      <h3>{referenceHeading}</h3>
-      <ol className="ppr-list">{references.map((ref: any) => {
-        const parts = [ref.authority, ref.number, ref.title, ref.issuedDate ? `ngày ${formatDate(ref.issuedDate)}` : ""].filter(Boolean);
-        return <li key={ref.id}>{parts.join(" · ")}</li>;
-      })}</ol>
-    </section> : null}
 
     <section className="ppr-section">
       <h3>{objectiveHeading}</h3>

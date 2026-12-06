@@ -98,7 +98,7 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
   // (AppShell), gated on the real permission set /calendar/page.tsx checks,
   // not the narrower dashboard.view the old sidebar entry used.
   it("Lịch QLCL moves to a dedicated topbar icon button, gated on the full permission set /calendar/page.tsx checks", () => {
-    expect(shell).toContain('const canSeeCalendar = ["dashboard.view","tasks.view","plans.view","plans.manage","monitoring.view","monitoring.perform","reports.view","inspections.view"].some((code) => user.permissions.includes(code));');
+    expect(shell).toContain('const canSeeCalendar = ["dashboard.view","tasks.view","plans.view","plans.manage","monitoring.view","monitoring.perform","inspections.view"].some((code) => user.permissions.includes(code));');
     expect(shell).toContain('{canSeeCalendar ? <Link href="/calendar" prefetch={false} className="icon-button header-icon calendar-launcher"');
   });
 

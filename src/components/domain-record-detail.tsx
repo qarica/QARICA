@@ -52,35 +52,6 @@ export async function DomainRecordDetail({ recordType, recordId }: { recordType:
     }
   }
 
-  if (recordType === "DIRECTIVE") {
-    const { data: row } = await supabase.from("external_directives").select("id,source_authority,directive_type,received_date,implementation_due_date,report_due_date,summary,requirements,priority,workflow_status").eq("record_id", recordId).maybeSingle();
-    if (row) {
-      const actions = await countRows(supabase, "directive_action_links", "directive_id", row.id);
-      sections.push({ title: "Nội dung chỉ đạo / yêu cầu", metrics: [{ label: "Action phải thực hiện", value: actions }], fields: [
-        { label: "Cơ quan/nguồn", value: row.source_authority }, { label: "Loại yêu cầu", value: row.directive_type }, { label: "Ưu tiên", value: row.priority }, { label: "Trạng thái", value: row.workflow_status, kind: "status" },
-        { label: "Ngày tiếp nhận", value: row.received_date, kind: "date" }, { label: "Hạn thực hiện", value: row.implementation_due_date, kind: "date" }, { label: "Hạn báo cáo", value: row.report_due_date, kind: "date" },
-        { label: "Tóm tắt", value: row.summary, wide: true }, { label: "Yêu cầu phải thực hiện", value: row.requirements, wide: true }
-      ]});
-    }
-  }
-
-  if (recordType === "REPORT") {
-    const { data: row } = await supabase.from("reporting_obligations").select("id,report_type,reporting_period,reporting_period_start,reporting_period_end,data_cutoff_date,due_date,recipient_name,submission_method,workflow_status,recurrence_rule,recurrence_end_date,notes").eq("record_id", recordId).maybeSingle();
-    if (row) {
-      const { data: submission } = await supabase.from("report_submissions").select("submission_version,submission_type,submitted_at,recipient,channel,official_document_number").eq("reporting_obligation_id", row.id).order("submission_version", { ascending: false }).limit(1).maybeSingle();
-      const submissions = await countRows(supabase, "report_submissions", "reporting_obligation_id", row.id);
-      sections.push({ title: "Nghĩa vụ báo cáo", metrics: [{ label: "Lần gửi", value: submissions }], fields: [
-        { label: "Loại báo cáo", value: row.report_type }, { label: "Kỳ báo cáo", value: row.reporting_period }, { label: "Trạng thái", value: row.workflow_status, kind: "status" },
-        { label: "Từ ngày", value: row.reporting_period_start, kind: "date" }, { label: "Đến ngày", value: row.reporting_period_end, kind: "date" }, { label: "Ngày chốt dữ liệu", value: row.data_cutoff_date, kind: "date" }, { label: "Hạn nộp", value: row.due_date, kind: "date" },
-        { label: "Nơi nhận", value: row.recipient_name }, { label: "Phương thức gửi", value: row.submission_method }, { label: "Lặp lại", value: row.recurrence_rule }, { label: "Kết thúc lặp", value: row.recurrence_end_date, kind: "date" }, { label: "Ghi chú", value: row.notes, wide: true }
-      ]});
-      if (submission) sections.push({ title: "Lần gửi gần nhất", fields: [
-        { label: "Phiên bản", value: submission.submission_version, kind: "number" }, { label: "Loại gửi", value: submission.submission_type }, { label: "Thời điểm gửi", value: submission.submitted_at, kind: "datetime" },
-        { label: "Nơi nhận", value: submission.recipient }, { label: "Kênh gửi", value: submission.channel }, { label: "Số văn bản", value: submission.official_document_number }
-      ]});
-    }
-  }
-
   if (recordType === "INSPECTION") {
     const { data: row } = await supabase.from("inspection_events").select("id,inspection_type,authority,visit_date,workflow_status").eq("record_id", recordId).maybeSingle();
     if (row) {

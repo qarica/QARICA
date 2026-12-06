@@ -51,8 +51,8 @@ const lanes: Record<string, { title: string; files: string[] }> = {
     files: ["src/lib/risk-nonterminal-atomic.test.ts", "src/lib/fmea-transition-atomic.test.ts", "src/lib/improvement-workflow-audit.test.ts"],
   },
   M: {
-    title: "Feedback / Directive / Report",
-    files: ["src/lib/feedback-transition-atomic.test.ts", "src/lib/directive-transition-atomic.test.ts", "src/lib/report-transition-atomic.test.ts"],
+    title: "Feedback",
+    files: ["src/lib/feedback-transition-atomic.test.ts"],
   },
   N: {
     title: "Notifications",
@@ -87,7 +87,7 @@ describe("A-S full-lane UAT guard inventory", () => {
     expect(lanes.J.title).toBe("Dashboard sự cố");
     expect(lanes.K.title).toBe("CAPA / Evidence / Verification / Effectiveness");
     expect(lanes.L.title).toBe("Risk / FMEA / Improvement");
-    expect(lanes.M.title).toBe("Feedback / Directive / Report");
+    expect(lanes.M.title).toBe("Feedback");
     expect(lanes.N.title).toBe("Notifications");
     expect(lanes.O.title).toBe("UX / UI");
     expect(lanes.P.title).toBe("Permission / Organization / RLS");

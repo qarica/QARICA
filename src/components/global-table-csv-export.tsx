@@ -8,7 +8,7 @@ import { usePathname } from "next/navigation";
 
 // Danh sách chưa có nút xuất riêng: thêm nút "Xuất Excel" dùng chung vào thanh thao tác của tiêu đề trang.
 // Xuất đúng những gì đang hiển thị trong bảng danh sách đầu tiên (đã áp bộ lọc/tìm kiếm). Không gọi máy chủ.
-const EXPORT_PATHS = /^\/(incidents|monitoring|feedback|inspections|assessments|external-assessments|indicators|improvement\/(projects|proposals)|safety-alerts|directives|reports|fmea)\/?$/;
+const EXPORT_PATHS = /^\/(incidents|monitoring|feedback|inspections|assessments|external-assessments|indicators|improvement\/(projects|proposals)|safety-alerts|fmea)\/?$/;
 
 function csvCell(value: string) {
   const text = value.replace(/\s+/g, " ").trim();

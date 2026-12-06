@@ -4,8 +4,6 @@ import { describe, expect, it } from "vitest";
 describe("quality attention notification de-duplication", () => {
   it("deduplicates within a deadline phase while allowing urgency escalation", () => {
     const source = readFileSync("src/lib/notification-sync.ts", "utf8");
-    expect(source).toContain("quality:directive:${row.id}:${phase.phase}:due:");
-    expect(source).toContain("quality:report:${row.id}:${phase.phase}:due:");
     expect(source).toContain("quality:risk:${row.id}:${phase.phase}:review:");
     expect(source).toContain("quality:capa:${row.id}:${phase.phase}:effectiveness:");
     expect(source).toContain("quality:feedback:${row.id}:${phase.phase}:response:");

@@ -20,8 +20,6 @@ const LABELS:Record<string,{total:string;active:string;closed:string;unassigned:
  FINDING:{total:"Finding",active:"Đang khắc phục",closed:"Đã đóng",unassigned:"Chưa có người phụ trách",trend:"Finding được ghi nhận theo tháng",dept:"Finding theo đơn vị"},
  CAPA:{total:"CAPA",active:"Đang triển khai",closed:"Đã xác nhận",unassigned:"Chưa có người phụ trách",trend:"CAPA được khởi tạo theo tháng",dept:"CAPA theo đơn vị"},
  IMPROVEMENT_PROPOSAL:{total:"Đề xuất",active:"Đang xem xét",closed:"Đã xử lý",unassigned:"Chưa có người phụ trách",trend:"Đề xuất được ghi nhận theo tháng",dept:"Đề xuất theo đơn vị"},
- DIRECTIVE:{total:"Chỉ đạo / yêu cầu",active:"Đang thực hiện",closed:"Đã hoàn tất",unassigned:"Chưa có người phụ trách",trend:"Yêu cầu được ghi nhận theo tháng",dept:"Chỉ đạo theo đơn vị"},
- REPORT:{total:"Nghĩa vụ báo cáo",active:"Đang chuẩn bị",closed:"Đã hoàn tất",unassigned:"Chưa có người phụ trách",trend:"Nghĩa vụ báo cáo được ghi nhận",dept:"Báo cáo theo đơn vị"},
 };
 
 function monthKey(value:string){const month=hcmMonthNumber(value);return month===null?null:month-1;}

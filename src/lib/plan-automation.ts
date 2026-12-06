@@ -1,4 +1,4 @@
-export const PLAN_AUTOMATION_KINDS = ["ACTION", "INDICATOR", "MONITORING", "REPORT", "ASSESSMENT", "AUDIT", "IMPROVEMENT"] as const;
+export const PLAN_AUTOMATION_KINDS = ["ACTION", "INDICATOR", "MONITORING", "ASSESSMENT", "AUDIT", "IMPROVEMENT"] as const;
 export type PlanAutomationKind = (typeof PLAN_AUTOMATION_KINDS)[number];
 
 export type PlanAutomationResource = { id: string; label: string };
@@ -25,7 +25,6 @@ export function suggestPlanAutomationKinds(input: {
     ["IMPROVEMENT", [/\bde an cai tien\b/, /\bcai tien chat luong\b/, /\bpdsa\b/, /\bpdca\b/]],
     ["ASSESSMENT", [/\btu danh gia\b/, /\bcham tieu chi\b/, /\bbo tieu chi\b.*\bdanh gia\b/, /\bassessment\b/]],
     ["AUDIT", [/\baudit\b/, /\btracer\b/, /\bdanh gia noi bo\b/, /\bkiem tra cheo\b/]],
-    ["REPORT", [/\bbao cao\b/, /\bnop bao cao\b/, /\bgui bao cao\b/, /\btong hop\b.*\bbao cao\b/]],
     ["INDICATOR", [/\bchi so\b/, /\bty le\b/, /\bkpi\b/, /\bindicator\b/, /\bdo luong\b/, /\btheo doi\b.*\b(chi so|ty le)\b/]],
     ["MONITORING", [/\bgiam sat\b/, /\bbang kiem\b/, /\bkiem tra tuan thu\b/, /\bkiem tra dinh ky\b/, /\bmonitoring\b/]],
   ];
@@ -72,7 +71,6 @@ export function suggestPlanAutomationResource(
 export function automationKindLabel(kind: PlanAutomationKind) {
   if (kind === "INDICATOR") return "Chỉ số chất lượng";
   if (kind === "MONITORING") return "Đợt giám sát";
-  if (kind === "REPORT") return "Nghĩa vụ báo cáo";
   if (kind === "ASSESSMENT") return "Tự đánh giá chất lượng";
   if (kind === "AUDIT") return "Audit / Tracer";
   if (kind === "IMPROVEMENT") return "Đề án cải tiến";

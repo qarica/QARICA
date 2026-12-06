@@ -22,12 +22,10 @@ export const WORKSPACES: WorkspaceDefinition[] = [
   {
     root: "/plans",
     title: "Điều hành QLCL",
-    eyebrow: "Kế hoạch · điều phối · nghĩa vụ",
+    eyebrow: "Kế hoạch · điều phối",
     tabs: [
       { label: "Kế hoạch", href: "/plans", icon: "calendar-range", anyPermissions: ["plans.view", "plans.manage"] },
       { label: "Lịch công tác", href: "/calendar", icon: "calendar-days", permission: "dashboard.view" },
-      { label: "Chỉ đạo / Yêu cầu", href: "/directives", icon: "file-input", anyPermissions: ["directives.view", "directives.manage"] },
-      { label: "Nghĩa vụ báo cáo", href: "/reports", icon: "send", anyPermissions: ["reports.view", "reports.manage"] },
     ],
   },
   {

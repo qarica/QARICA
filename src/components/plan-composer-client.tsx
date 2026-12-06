@@ -21,14 +21,12 @@ import {
 
 type Department = { id: string; name: string; short_name: string | null };
 type Profile = { user_id: string; full_name: string | null; email: string | null; primary_department_id?: string | null };
-type ReferenceOption = { id: string; label: string; description?: string | null };
 type WorkGroupOption = { id: string; label: string; description?: string | null; memberUserIds: string[]; leaderUserId: string | null; leadDepartmentId: string | null };
 type CriterionItem = { id: string; code: string; title: string };
 type AutomationOption = { id: string; label: string };
 const OUTPUT_KIND_OPTIONS = [
   { id: "INDICATOR", label: "Chỉ số chất lượng" },
   { id: "MONITORING", label: "Đợt giám sát" },
-  { id: "REPORT", label: "Nghĩa vụ báo cáo" },
   { id: "ASSESSMENT", label: "Tự đánh giá chất lượng" },
   { id: "AUDIT", label: "Audit / Tracer" },
   { id: "IMPROVEMENT", label: "Đề án cải tiến" },
@@ -135,14 +133,14 @@ function emptyOutput(kind: AutomationOutputKind, refId = ""): AutomationOutput {
 }
 
 function toTask(raw: any): DraftTask {
-  const legacyKind = ["ACTION", "INDICATOR", "MONITORING", "REPORT", "ASSESSMENT", "AUDIT", "IMPROVEMENT"].includes(String(raw?.automation_kind || "").toUpperCase())
+  const legacyKind = ["ACTION", "INDICATOR", "MONITORING", "ASSESSMENT", "AUDIT", "IMPROVEMENT"].includes(String(raw?.automation_kind || "").toUpperCase())
     ? String(raw.automation_kind).toUpperCase() as PlanAutomationKind
     : "ACTION";
   const rawOutputs = Array.isArray(raw?.automation_outputs) ? raw.automation_outputs : [];
   const parsedOutputs: AutomationOutput[] = rawOutputs
     .map((row: any) => {
       const kind = String(row?.kind || "").toUpperCase();
-      if (!["INDICATOR","MONITORING","REPORT","ASSESSMENT","AUDIT","IMPROVEMENT"].includes(kind)) return null;
+      if (!["INDICATOR","MONITORING","ASSESSMENT","AUDIT","IMPROVEMENT"].includes(kind)) return null;
       return {
         kind: kind as AutomationOutputKind,
         ref_id: row?.ref_id || "",
@@ -234,8 +232,6 @@ export function PlanComposerClient({
   initialDepartmentIds,
   initialOwnerUserId,
   initialOwnerUserIds,
-  referenceOptions,
-  initialReferenceIds,
   workGroupOptions,
   initialStartDate,
   initialEndDate,
@@ -258,8 +254,6 @@ export function PlanComposerClient({
   initialDepartmentIds: string[];
   initialOwnerUserId: string | null;
   initialOwnerUserIds: string[];
-  referenceOptions: ReferenceOption[];
-  initialReferenceIds: string[];
   workGroupOptions: WorkGroupOption[];
   initialAssignedGroupIds: string[];
   initialStartDate: string | null;
@@ -278,7 +272,6 @@ export function PlanComposerClient({
       : [""],
   );
   const [requirements, setRequirements] = useState(initialRequirements || "");
-  const [referenceIds, setReferenceIds] = useState<string[]>(initialReferenceIds);
   const [tasks, setTasks] = useState<DraftTask[]>(
     Array.isArray(initialDraftActions) && initialDraftActions.length
       ? (initialDraftActions as any[]).map(toTask)
@@ -449,7 +442,7 @@ export function PlanComposerClient({
   }
 
   function setAutomationKinds(index: number, kinds: string[]) {
-    const selected = kinds.filter((kind): kind is AutomationOutputKind => ["INDICATOR","MONITORING","REPORT","ASSESSMENT","AUDIT","IMPROVEMENT"].includes(kind));
+    const selected = kinds.filter((kind): kind is AutomationOutputKind => ["INDICATOR","MONITORING","ASSESSMENT","AUDIT","IMPROVEMENT"].includes(kind));
     setTasks((prev) => prev.map((task, i) => {
       if (i !== index) return task;
       const current = new Map(task.automation_outputs.map((output) => [output.kind, output]));
@@ -522,7 +515,6 @@ export function PlanComposerClient({
           specific_objectives: cleanedSpecifics,
           requirements,
           draft_actions: cleanedTasks,
-          reference_ids: referenceIds,
           start_date: planStartDate || null,
           end_date: planEndDate || null,
         }),
@@ -604,16 +596,8 @@ export function PlanComposerClient({
         </div>
       </section>
 
-      <section className="panel" style={{ padding: 13, background: "#fbfdfd" }}>
-        <div style={{ marginBottom: 10 }}>
-          <strong>2. Căn cứ lập kế hoạch</strong>
-          <div className="tiny muted" style={{ marginTop: 3 }}>Chọn từ Thư viện Văn bản / Chỉ đạo; không nhập lại nội dung văn bản.</div>
-        </div>
-        <MultiCheckSelect options={referenceOptions} value={referenceIds} onChange={setReferenceIds} placeholder="Chọn văn bản BYT/SYT/Bệnh viện..." emptyText="Chưa có văn bản trong module Văn bản / Chỉ đạo." />
-      </section>
-
       <section>
-        <strong>3. Mục tiêu & yêu cầu</strong>
+        <strong>2. Mục tiêu & yêu cầu</strong>
         <div style={{ marginTop: 10 }}>
           <label>Mục tiêu chung *<textarea rows={3} value={generalObjective} onChange={(e) => setGeneralObjective(e.target.value)} /></label>
         </div>
@@ -633,7 +617,7 @@ export function PlanComposerClient({
       <label>Yêu cầu (không bắt buộc)<textarea rows={3} value={requirements} onChange={(e) => setRequirements(e.target.value)} /></label>
 
       <div>
-        <span className="tiny muted"><strong>4. Nhiệm vụ kế hoạch *</strong> · Phân công thực hiện nằm tại từng nhiệm vụ; không khai báo lặp ở đầu kế hoạch.</span>
+        <span className="tiny muted"><strong>3. Nhiệm vụ kế hoạch *</strong> · Phân công thực hiện nằm tại từng nhiệm vụ; không khai báo lặp ở đầu kế hoạch.</span>
 
         <div className="task-tree">
         {taskTreeRows.map((row) => {
@@ -849,30 +833,6 @@ export function PlanComposerClient({
                               <input value={output.assessment_round_type} onChange={(e) => updateAutomationOutput(i, output.kind, { assessment_round_type: e.target.value })} placeholder="Ví dụ: Tự đánh giá định kỳ" />
                             </label>
                             {!assessmentCriteriaVersions.length ? <div className="qa-note">Chưa có bộ tiêu chí PUBLISHED. Cần phát hành bộ tiêu chí trước.</div> : null}
-                          </>
-                        ) : output.kind === "REPORT" ? (
-                          <>
-                            <label>Nơi nhận *
-                              <input value={output.report_recipient} onChange={(e) => updateAutomationOutput(i, output.kind, { report_recipient: e.target.value })} placeholder="Ví dụ: Sở Y tế TP.HCM" />
-                            </label>
-                            <label>Phương thức gửi *
-                              <input value={output.report_method} onChange={(e) => updateAutomationOutput(i, output.kind, { report_method: e.target.value })} placeholder="Phần mềm / Email / Văn bản..." />
-                            </label>
-                            <label>Kỳ báo cáo *
-                              <input value={output.report_period} onChange={(e) => updateAutomationOutput(i, output.kind, { report_period: e.target.value })} placeholder="Ví dụ: Tháng 9/2026" />
-                            </label>
-                            <label>Chu kỳ
-                              <select value={output.report_recurrence_rule} onChange={(e) => updateAutomationOutput(i, output.kind, { report_recurrence_rule: e.target.value })}>
-                                <option value="">Một lần</option>
-                                <option value="MONTHLY">Hàng tháng</option>
-                                <option value="QUARTERLY">Hàng quý</option>
-                                <option value="SEMIANNUAL">6 tháng</option>
-                                <option value="ANNUAL">Hàng năm</option>
-                              </select>
-                            </label>
-                            {output.report_recurrence_rule ? <label className="span-2">Kết thúc chu kỳ
-                              <VnDateInput value={output.report_recurrence_end_date} onChange={(e) => updateAutomationOutput(i, output.kind, { report_recurrence_end_date: e.target.value })} />
-                            </label> : null}
                           </>
                         ) : output.kind === "AUDIT" ? (
                           <label className="span-2">Loại Audit / Tracer *

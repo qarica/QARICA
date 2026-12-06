@@ -20,7 +20,6 @@ export async function POST(request: Request) {
   const ownerUserId = ownerUserIds[0] || (body.owner_user_id ? planText(body.owner_user_id) : null);
   const normalizedLeadDepartmentIds = Array.from(new Set([leadDepartmentId, ...leadDepartmentIds].filter(Boolean) as string[])).slice(0, 50);
   const normalizedOwnerUserIds = Array.from(new Set([ownerUserId, ...ownerUserIds].filter(Boolean) as string[])).slice(0, 100);
-  const referenceIds = cleanPlanList(body.reference_ids);
   const assignedGroupIds = cleanPlanList(body.assigned_group_ids);
   const startDate = body.start_date ? planText(body.start_date) : null;
   const endDate = body.end_date ? planText(body.end_date) : null;
@@ -51,13 +50,6 @@ export async function POST(request: Request) {
   if (deptError || (validDepartments ?? []).length !== normalizedLeadDepartmentIds.length) return NextResponse.json({ error: "Có khoa/phòng cấp kế hoạch không hợp lệ." }, { status: 400 });
   if (ownerError || (validOwners ?? []).length !== normalizedOwnerUserIds.length) return NextResponse.json({ error: "Có người phụ trách cấp kế hoạch không hợp lệ hoặc đã ngưng hoạt động." }, { status: 400 });
 
-  if (referenceIds.length) {
-    const { data: refs, error: refError } = await admin.from("external_directives").select("id,record_id").in("id", referenceIds);
-    if (refError || (refs ?? []).length !== new Set(referenceIds).size) return NextResponse.json({ error: "Có căn cứ văn bản không tồn tại." }, { status: 400 });
-    const refRecordIds = (refs ?? []).map((x: any) => x.record_id);
-    const { data: refRecords } = await admin.from("records").select("id").in("id", refRecordIds).eq("organization_id", caller.organization_id).eq("lifecycle_status", "ACTIVE");
-    if ((refRecords ?? []).length !== refRecordIds.length) return NextResponse.json({ error: "Có căn cứ văn bản nằm ngoài bệnh viện hoặc đã lưu trữ." }, { status: 400 });
-  }
   if (assignedGroupIds.length) {
     const { data: groups, error: groupError } = await admin.from("work_groups").select("id").in("id", assignedGroupIds).eq("organization_id", caller.organization_id).eq("is_active", true);
     if (groupError || (groups ?? []).length !== new Set(assignedGroupIds).size) return NextResponse.json({ error: "Có nhóm công tác không hợp lệ hoặc đã ngưng hoạt động." }, { status: 400 });
@@ -121,24 +113,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: programError?.message || "Không tạo được nội dung kế hoạch." }, { status: 400 });
   }
 
-  if (referenceIds.length) {
-    const { error: referenceError } = await admin.from("program_reference_links").insert(
-      referenceIds.map((directiveId, index) => ({
-        program_id: program.id,
-        directive_id: directiveId,
-        relation_type: "LEGAL_BASIS",
-        sequence_no: index + 1,
-        created_by: auth.user.id,
-      })),
-    );
-    if (referenceError) {
-      await admin.from("work_programs").delete().eq("id", program.id);
-      await admin.from("records").update({ lifecycle_status: "ARCHIVED" }).eq("id", record.id);
-      return NextResponse.json({ error: `Không lưu được căn cứ kế hoạch: ${referenceError.message}` }, { status: 400 });
-    }
-  }
 
-  const { error: auditError } = await admin.from("audit_logs").insert({ actor_user_id: auth.user.id, record_id: record.id, table_name: "work_programs", row_id: program.id, action_type: "CREATE_PLAN_DRAFT", new_value: { title, specific_objective_count: specificObjectives.length, draft_action_count: draftActions.length, lead_department_ids: normalizedLeadDepartmentIds, owner_user_ids: normalizedOwnerUserIds, assigned_group_ids: assignedGroupIds, reference_count: referenceIds.length }, request_meta: { source: "qlcl-ui", composer: "v2" } });
+  const { error: auditError } = await admin.from("audit_logs").insert({ actor_user_id: auth.user.id, record_id: record.id, table_name: "work_programs", row_id: program.id, action_type: "CREATE_PLAN_DRAFT", new_value: { title, specific_objective_count: specificObjectives.length, draft_action_count: draftActions.length, lead_department_ids: normalizedLeadDepartmentIds, owner_user_ids: normalizedOwnerUserIds, assigned_group_ids: assignedGroupIds }, request_meta: { source: "qlcl-ui", composer: "v2" } });
   if (auditError) {
     await admin.from("work_programs").delete().eq("id", program.id);
     await admin.from("records").update({ lifecycle_status: "ARCHIVED" }).eq("id", record.id);

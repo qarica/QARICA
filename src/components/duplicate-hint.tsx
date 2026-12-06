@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-export type DuplicateRecordType = "INCIDENT" | "CAPA" | "FINDING" | "RISK" | "FMEA" | "AUDIT" | "IMPROVEMENT_PROJECT" | "IMPROVEMENT_PROPOSAL" | "SAFETY_ALERT" | "DIRECTIVE" | "REPORT";
+export type DuplicateRecordType = "INCIDENT" | "CAPA" | "FINDING" | "RISK" | "FMEA" | "AUDIT" | "IMPROVEMENT_PROJECT" | "IMPROVEMENT_PROPOSAL" | "SAFETY_ALERT";
 type Match = { id: string; record_code: string; title: string; created_at: string; reasons: string[] };
 
 // Cảnh báo trùng (không chặn lưu): tự gọi gợi ý sau khi người dùng ngừng gõ ~600ms.

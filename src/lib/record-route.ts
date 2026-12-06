@@ -1,8 +1,6 @@
 const FALLBACK_ROUTES: Record<string, string> = {
   ACTION: "/tasks/{id}",
   PROGRAM: "/plans/{id}",
-  DIRECTIVE: "/directives/{id}",
-  REPORT: "/reports/{id}",
   MONITORING: "/monitoring/{id}",
   INDICATOR_MEASUREMENT: "/indicators/measurements/{id}",
   FINDING: "/findings/{id}",
