@@ -905,3 +905,8 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .technique-catalog .tc-chips{display:flex;gap:6px;flex-wrap:wrap}
 .workspace-app .technique-catalog .tc-chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;color:#46555c;cursor:pointer}
 .workspace-app .technique-catalog .tc-chip.active{background:var(--brand-soft,#eff4ff);border-color:#93b4ee;color:var(--brand-dark,#1d4ed8)}
+
+/* Phân quyền bác sĩ: phần cấu hình ít dùng thu gọn bằng <details> */
+.workspace-app .technique-catalog details.tc-details{margin:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.workspace-app .technique-catalog details.tc-details>summary{cursor:pointer;padding:10px 14px;font-size:12px;font-weight:700;color:#46555c}
+.workspace-app .technique-catalog details.tc-details[open]>summary{border-bottom:1px solid var(--line)}
