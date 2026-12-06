@@ -1,0 +1,216 @@
+"use client";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { NumberedPager as Pager } from "@/components/numbered-pager";
+import { VnDateInput } from "@/components/vn-date-input";
+import { FINDING_STATUSES, ISSUE_LABEL, ISSUE_TYPES, RISK_LABEL, RISK_LEVELS, STATUS_LABEL, type Finding, type FindingStatus } from "@/lib/bhyt-review";
+
+type Dept = { id: string; name: string };
+type Row = Finding & { source: string; rule_code: string | null; item_code: string | null; item_name: string | null };
+type Summary = { open: number; high_open: number; amount_open: number; amount_rejected: number; by_issue: { issue_type: string; n: number }[] | null; by_department: { department_id: string | null; n: number }[] | null };
+type Preview = { lines: number; skipped: number; unknown_department_lines: number; findings: number; by_rule: Record<string, number>; rules_loaded: number; price_checked_items: number; dept_checked_items: number; sample?: { case_ref: string; description: string; risk_level: string }[]; inserted?: number; duplicates?: number };
+const RULE_LABEL: Record<string, string> = { PRICE_ABOVE_NQ: "Đơn giá vượt giá NQ", ICD_MISSING: "Thiếu ICD", ICD_MISMATCH: "ICD không khớp chỉ định", TECHNIQUE_NOT_APPROVED_FOR_DEPT: "Kỹ thuật chưa duyệt cho khoa", DUPLICATE_ITEM: "Chỉ định lặp" };
+const RISK_TONE: Record<string, string> = { LOW: "muted", MEDIUM: "warning", HIGH: "danger" };
+const STATUS_TONE: Record<string, string> = { OPEN: "warning", EXPLAINED: "info", CORRECTED: "success", REJECTED: "danger", CLOSED: "muted" };
+const money = (v: number | null | undefined) => (v === null || v === undefined ? "—" : new Intl.NumberFormat("vi-VN").format(v) + " đ");
+const dmy = (v: string | null | undefined) => (v ? v.split("-").reverse().join("/") : "—");
+const todayVn = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
+
+async function call(url: string, method: string, body?: unknown) {
+  const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error || "Thao tác không thành công.");
+  return json;
+}
+function useDebounced<T>(value: T, ms = 300) {
+  const [v, setV] = useState(value);
+  useEffect(() => { const t = setTimeout(() => setV(value), ms); return () => clearTimeout(t); }, [value, ms]);
+  return v;
+}
+
+export function BhytReviewClient({ departments, canManage }: { departments: Dept[]; canManage: boolean }) {
+  const [rows, setRows] = useState<Row[]>([]);
+  const [summary, setSummary] = useState<Summary | null>(null);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [status, setStatus] = useState("");
+  const [issue, setIssue] = useState("");
+  const [risk, setRisk] = useState("");
+  const [dept, setDept] = useState("");
+  const [q, setQ] = useState("");
+  const dq = useDebounced(q);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
+  const [form, setForm] = useState<Record<string, any> | null>(null);
+  const [handle, setHandle] = useState<{ row: Row; status: FindingStatus; note: string } | null>(null);
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [rulesText, setRulesText] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const deptName = useMemo(() => new Map(departments.map((d) => [d.id, d.name])), [departments]);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const sp = new URLSearchParams({ page: String(page) });
+      for (const [k, v] of [["status", status], ["issue_type", issue], ["risk_level", risk], ["department_id", dept], ["q", dq]]) if (v) sp.set(k, v);
+      const j = await call(`/api/bhyt-review?${sp}`, "GET");
+      setRows(j.findings); setTotal(j.total); setSummary(j.summary);
+    } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    setLoading(false);
+  }, [page, status, issue, risk, dept, dq]);
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => { setPage(1); }, [status, issue, risk, dept, dq]);
+
+  async function runImport(mode: "preview" | "commit") {
+    const file = fileRef.current?.files?.[0];
+    if (!file) { setMsg({ tone: "error", text: "Chọn file xuất từ HIS (.xlsx hoặc .csv)." }); return; }
+    if (mode === "commit" && !window.confirm("Ghi các ca nghi sai lệch vào sổ rà soát? Ca đã có (cùng mã ca + quy tắc + mã mục) được giữ nguyên, không tạo trùng.")) return;
+    setBusy(true); setMsg(null);
+    try {
+      const fd = new FormData(); fd.append("file", file); fd.append("mode", mode);
+      const res = await fetch("/api/bhyt-review/import", { method: "POST", body: fd });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(j.error || "Không nhập được file.");
+      setPreview(j);
+      if (mode === "commit") { setMsg({ tone: "success", text: `Đã ghi ${j.inserted} ca mới (${j.duplicates} ca đã có, bỏ qua).` }); if (fileRef.current) fileRef.current.value = ""; setPreview(null); await load(); }
+    } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    setBusy(false);
+  }
+  async function saveManual() {
+    if (!form) return;
+    setBusy(true); setMsg(null);
+    try { await call("/api/bhyt-review", "POST", form); setForm(null); setMsg({ tone: "success", text: "Đã ghi nhận ca." }); await load(); } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    setBusy(false);
+  }
+  async function saveHandle() {
+    if (!handle) return;
+    if (handle.status === "CLOSED" && !window.confirm("Đóng ca? Ca đã đóng không đổi trạng thái được nữa.")) return;
+    setBusy(true); setMsg(null);
+    try { await call(`/api/bhyt-review/${handle.row.id}`, "PATCH", { status: handle.status, resolution_note: handle.note }); setHandle(null); setMsg({ tone: "success", text: "Đã cập nhật xử lý." }); await load(); } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    setBusy(false);
+  }
+  async function openRules() {
+    try { const j = await call("/api/bhyt-review/rules", "GET"); setRulesText((j.rules as any[]).map((r) => [r.item_code, r.icd_prefix, r.note ?? ""].join("\t")).join("\n")); } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+  }
+  async function saveRules() {
+    if (rulesText === null) return;
+    const rules = rulesText.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => { const [item_code, icd_prefix, ...note] = l.split(/\t|;/); return { item_code, icd_prefix, note: note.join(" ") }; });
+    if (!window.confirm(`Thay toàn bộ quy tắc hiện có bằng ${rules.length} dòng này?`)) return;
+    setBusy(true); setMsg(null);
+    try { const j = await call("/api/bhyt-review/rules", "PUT", { rules }); setMsg({ tone: "success", text: `Đã lưu ${j.count} quy tắc.` }); setRulesText(null); } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    setBusy(false);
+  }
+
+  const kpis = summary ? [
+    { label: "Ca chưa xử lý", value: summary.open },
+    { label: "Nguy cơ cao chưa xử lý", value: summary.high_open },
+    { label: "Tiền nguy cơ (chưa xử lý)", value: money(summary.amount_open) },
+    { label: "Đã bị xuất toán", value: money(summary.amount_rejected) },
+  ] : [];
+
+  return (
+    <>
+      <div className="tc-kpis">{kpis.map((k) => <div className="tc-kpi" key={k.label}><span>{k.label}</span><strong>{k.value}</strong></div>)}</div>
+      {msg ? <div className={`alert ${msg.tone}`}>{msg.text}</div> : null}
+      {canManage ? (
+        <section className="panel">
+          <div className="panel-head"><h2>Nhập file từ HIS</h2></div>
+          <div className="panel-body">
+            <p className="scope-note">Phần mềm không nối HIS: xuất file từ HIS (.xlsx/.csv) gồm mã ca/mã HSBA, khoa, ICD, mã dịch vụ/thuốc/VTYT, số lượng, đơn giá, thành tiền, ngày. <strong>Không đưa họ tên, ngày sinh, CCCD</strong>. Dòng dữ liệu gốc không được lưu, chỉ lưu các ca nghi sai lệch.</p>
+            <div className="tc-actions">
+              <input ref={fileRef} type="file" accept=".xlsx,.csv" aria-label="File xuất từ HIS" onChange={() => setPreview(null)} />
+              <button type="button" className="button secondary" disabled={busy} onClick={() => runImport("preview")}>Kiểm tra thử</button>
+              {preview && !preview.sample ? null : preview ? <button type="button" className="button primary" disabled={busy || !preview.findings} onClick={() => runImport("commit")}>Ghi {preview.findings} ca vào sổ</button> : null}
+            </div>
+            {preview ? (
+              <div className="subline" style={{ marginTop: 8 }}>
+                <p>Đọc {preview.lines} dòng (bỏ {preview.skipped}); kiểm giá {preview.price_checked_items} mã, kiểm phạm vi khoa {preview.dept_checked_items} mã, {preview.rules_loaded} quy tắc ICD; {preview.unknown_department_lines} dòng có khoa không nhận dạng được (không kiểm theo khoa).</p>
+                <p>Phát hiện {preview.findings} ca nghi sai lệch: {Object.entries(preview.by_rule).map(([k, n]) => `${RULE_LABEL[k] ?? k}: ${n}`).join(" · ") || "không có"}.</p>
+                {preview.sample?.length ? <ul>{preview.sample.slice(0, 5).map((s, i) => <li key={i}>{s.case_ref} — {s.description}</li>)}</ul> : null}
+              </div>
+            ) : null}
+            <details className="tc-details" onToggle={(e) => { if ((e.target as HTMLDetailsElement).open && rulesText === null) openRules(); }}>
+              <summary>Quy tắc chẩn đoán - chỉ định (tùy chọn)</summary>
+              {rulesText !== null ? (
+                <>
+                  <p className="subline">Mỗi dòng: mã dịch vụ/thuốc, tiền tố ICD được phép (vd J18), ghi chú — cách nhau bằng Tab hoặc dấu chấm phẩy. Mã không có quy tắc thì không kiểm ICD.</p>
+                  <textarea rows={6} value={rulesText} onChange={(e) => setRulesText(e.target.value)} aria-label="Quy tắc ICD" />
+                  <button type="button" className="button primary" disabled={busy} onClick={saveRules}>Lưu quy tắc</button>
+                </>
+              ) : <p className="subline">Đang tải...</p>}
+            </details>
+          </div>
+        </section>
+      ) : null}
+      <section className="panel">
+        <div className="toolbar">
+          <div className="toolbar-left">
+            <label className="search-box"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm mã ca, mã dịch vụ, mô tả..." aria-label="Tìm ca" /></label>
+            <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Trạng thái" className="tc-select"><option value="">Mọi trạng thái</option>{FINDING_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select>
+            <select value={issue} onChange={(e) => setIssue(e.target.value)} aria-label="Loại sai lệch" className="tc-select"><option value="">Mọi loại</option>{ISSUE_TYPES.map((s) => <option key={s} value={s}>{ISSUE_LABEL[s]}</option>)}</select>
+            <select value={risk} onChange={(e) => setRisk(e.target.value)} aria-label="Mức nguy cơ" className="tc-select"><option value="">Mọi mức</option>{RISK_LEVELS.map((s) => <option key={s} value={s}>{RISK_LABEL[s]}</option>)}</select>
+            <select value={dept} onChange={(e) => setDept(e.target.value)} aria-label="Khoa" className="tc-select"><option value="">Mọi khoa</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>
+          </div>
+          {canManage ? <button type="button" className="button primary" onClick={() => { setForm({ review_date: todayVn(), issue_type: "KHAC", risk_level: "MEDIUM" }); setMsg(null); }}>Ghi nhận ca</button> : null}
+        </div>
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>Ngày</th><th>Mã ca</th><th>Khoa</th><th>Sai lệch</th><th>Nguy cơ</th><th>Tiền nguy cơ</th><th>Trạng thái</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id}>
+                  <td>{dmy(r.review_date)}</td>
+                  <td>{r.case_ref}{r.item_code ? <span className="subline">{r.item_code}{r.item_name ? ` · ${r.item_name}` : ""}</span> : null}</td>
+                  <td>{r.department_id ? deptName.get(r.department_id) || "—" : "—"}</td>
+                  <td>{ISSUE_LABEL[r.issue_type]}<span className="subline">{r.description}</span>{r.resolution_note ? <span className="subline">Xử lý: {r.resolution_note}</span> : null}</td>
+                  <td><span className={`status-badge ${RISK_TONE[r.risk_level]}`}>{RISK_LABEL[r.risk_level]}</span></td>
+                  <td>{money(r.amount_at_risk)}</td>
+                  <td><span className={`status-badge ${STATUS_TONE[r.status]}`}>{STATUS_LABEL[r.status]}</span></td>
+                  {canManage ? <td>{r.status !== "CLOSED" ? <button type="button" className="button small secondary" onClick={() => setHandle({ row: r, status: r.status === "OPEN" ? "EXPLAINED" : r.status, note: r.resolution_note ?? "" })}>Xử lý</button> : null}</td> : null}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!loading && !rows.length ? <div className="empty-state">Chưa có ca nào.{canManage ? " Nhập file từ HIS hoặc bấm Ghi nhận ca." : ""}</div> : null}
+          {loading ? <div className="empty-state compact">Đang tải...</div> : null}
+        </div>
+        <Pager page={page} total={total} pageSize={50} onPage={setPage} />
+      </section>
+
+      {form ? (
+        <div className="modal-backdrop" role="dialog" aria-modal="true">
+          <div className="modal-card">
+            <div className="modal-head"><h2>Ghi nhận ca nghi sai lệch</h2></div>
+            <div className="modal-body">
+              <p className="scope-note">Chỉ ghi mã ca/mã HSBA nội bộ, không ghi họ tên, ngày sinh hay CCCD người bệnh.</p>
+              <div className="form-grid two">
+                <label><span>Ngày rà soát *</span><VnDateInput aria-label="Ngày rà soát" value={form.review_date || ""} onChange={(e) => setForm({ ...form, review_date: e.target.value })} /></label>
+                <label><span>Mã ca / mã HSBA *</span><input value={form.case_ref || ""} onChange={(e) => setForm({ ...form, case_ref: e.target.value })} /></label>
+                <label><span>Loại sai lệch *</span><select value={form.issue_type} onChange={(e) => setForm({ ...form, issue_type: e.target.value })}>{ISSUE_TYPES.map((t) => <option key={t} value={t}>{ISSUE_LABEL[t]}</option>)}</select></label>
+                <label><span>Mức nguy cơ</span><select value={form.risk_level} onChange={(e) => setForm({ ...form, risk_level: e.target.value })}>{RISK_LEVELS.map((t) => <option key={t} value={t}>{RISK_LABEL[t]}</option>)}</select></label>
+                <label><span>Khoa/phòng</span><select value={form.department_id || ""} onChange={(e) => setForm({ ...form, department_id: e.target.value || null })}><option value="">—</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
+                <label><span>Số tiền nguy cơ (đ)</span><input type="number" min={0} value={form.amount_at_risk ?? ""} onChange={(e) => setForm({ ...form, amount_at_risk: e.target.value })} /></label>
+                <label className="span-2"><span>Mô tả sai lệch *</span><textarea rows={3} value={form.description || ""} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
+              </div>
+            </div>
+            <div className="modal-footer"><button type="button" className="button secondary" onClick={() => setForm(null)}>Hủy</button><button type="button" className="button primary" disabled={busy || !(form.case_ref || "").trim() || !(form.description || "").trim() || !form.review_date} onClick={saveManual}>Lưu</button></div>
+          </div>
+        </div>
+      ) : null}
+      {handle ? (
+        <div className="modal-backdrop" role="dialog" aria-modal="true">
+          <div className="modal-card">
+            <div className="modal-head"><h2>Xử lý ca {handle.row.case_ref}</h2></div>
+            <div className="modal-body">
+              <div className="form-grid">
+                <label><span>Trạng thái</span><select value={handle.status} onChange={(e) => setHandle({ ...handle, status: e.target.value as FindingStatus })}>{FINDING_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select></label>
+                <label><span>Ghi chú xử lý {handle.status !== "OPEN" && handle.status !== "EXPLAINED" ? "*" : ""}</span><textarea rows={3} value={handle.note} onChange={(e) => setHandle({ ...handle, note: e.target.value })} /></label>
+              </div>
+            </div>
+            <div className="modal-footer"><button type="button" className="button secondary" onClick={() => setHandle(null)}>Hủy</button><button type="button" className="button primary" disabled={busy} onClick={saveHandle}>Lưu</button></div>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}
