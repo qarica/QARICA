@@ -21,7 +21,6 @@ const GROUP_IDS = [
   "physician-license",
   "incoming-documents",
   "document-publications",
-  "procurement",
   "medical-equipment",
   "lab-supplies",
   "infection-control",
@@ -42,10 +41,10 @@ function groupBlock(source: string, id: string) {
 }
 
 describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
-  it("defines exactly 13 primary groups (Việc của tôi is intentionally not a sidebar group - see the topbar test below; Kế hoạch công việc removed from the sidebar by explicit request, 2026-11-13)", () => {
+  it("defines exactly 12 primary groups (Việc của tôi is intentionally not a sidebar group - see the topbar test below; Kế hoạch công việc removed from the sidebar by explicit request, 2026-11-13)", () => {
     for (const id of GROUP_IDS) expect(navigation.match(new RegExp(`id: "${id}"`, "g"))?.length).toBe(1);
     // no additional group ids besides these twelve
-    expect(navigation.match(/id: "[a-z-]+"/g)?.length).toBe(13);
+    expect(navigation.match(/id: "[a-z-]+"/g)?.length).toBe(12);
     expect(navigation).not.toContain('id: "work-plans"');
     expect(navigation).toContain('label: "Điều hành chất lượng"');
     expect(navigation).toContain('label: "Quản lý chất lượng"');
@@ -60,8 +59,8 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
     }
   });
 
-  it("orders the main (non-footer) groups exactly as requested: điều hành chất lượng, quản lý chất lượng, bệnh án điện tử, audit nội bộ KHTH, theo dõi hành nghề, quản lý công văn, quản lý văn bản, mua sắm & sửa chữa", () => {
-    const mainOrder = ["operations", "quality-management", "digital-systems", "hsba-audit", "physician-license", "incoming-documents", "document-publications", "procurement"];
+  it("orders the main (non-footer) groups exactly as requested: điều hành chất lượng, quản lý chất lượng, bệnh án điện tử, audit nội bộ KHTH, theo dõi hành nghề, quản lý công văn, quản lý văn bản ", () => {
+    const mainOrder = ["operations", "quality-management", "digital-systems", "hsba-audit", "physician-license", "incoming-documents", "document-publications"];
     const positions = mainOrder.map((id) => navigation.indexOf(`id: "${id}"`));
     for (const position of positions) expect(position).toBeGreaterThanOrEqual(0);
     for (let i = 1; i < positions.length; i += 1) expect(positions[i]).toBeGreaterThan(positions[i - 1]);
@@ -76,7 +75,7 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
       const block = groupBlock(navigation, id);
       expect(block).not.toContain("footer: true");
     }
-    const lastMainPosition = navigation.indexOf('id: "procurement"');
+    const lastMainPosition = navigation.indexOf('id: "document-publications"');
     for (const id of FOOTER_GROUP_IDS) expect(navigation.indexOf(`id: "${id}"`)).toBeGreaterThan(lastMainPosition);
   });
 
@@ -107,9 +106,8 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
     expect(navigation).not.toContain('label: "CÁ NHÂN & VIỆC CỦA TÔI"');
   });
 
-  it("promotes Mua sắm & sửa chữa, Quản lý công văn and Quản lý HSBA to their own top-level single-item groups, in normal Title Case to match the other level-1 menus", () => {
+  it("promotes Quản lý công văn and Quản lý HSBA to their own top-level single-item groups, in normal Title Case to match the other level-1 menus", () => {
     const expectations: [string, string, string][] = [
-      ["procurement", "Mua sắm & sửa chữa", "/procurement"],
       ["incoming-documents", "Quản lý công văn", "/incoming-documents"],
           ];
     for (const [id, label, href] of expectations) {

@@ -25,7 +25,6 @@ export const MODULE_DESCRIPTIONS: Record<string, string> = {
   "Quản lý công văn": "Công văn đến, công văn đi.",
   "Kiểm soát tài liệu": "Ban hành, kiểm soát văn bản quy trình.",
   "Đào tạo quy trình": "Kế hoạch đào tạo, khóa học, cấp chứng nhận.",
-  "Mua sắm & sửa chữa": "Yêu cầu mua sắm, sửa chữa thiết bị.",
   "Quản lý TTBYT": "Sổ tài sản trang thiết bị y tế.",
   "Cấu hình hệ thống": "Người dùng, vai trò, danh mục, nhật ký hệ thống.",
   ...Object.fromEntries(EMR_CATEGORIES.map((c) => [c.label, c.description])),

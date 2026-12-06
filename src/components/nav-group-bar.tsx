@@ -10,7 +10,7 @@ import { getWorkYear } from "@/lib/work-year";
 // tab = đúng các dòng của nhóm đó trong sidebar (lấy từ navigation.ts - cùng một nguồn, cùng quyền xem), cộng thanh "Cần xử lý".
 // Không thêm hay bớt trang nào; tab chỉ là lối đi nhanh giữa các trang cùng nhóm.
 
-export type NavGroupKey = "operations" | "document-publications" | "physician-license" | "infection-control" | "incoming-documents" | "procurement" | "medical-equipment";
+export type NavGroupKey = "operations" | "document-publications" | "physician-license" | "infection-control" | "incoming-documents" | "medical-equipment";
 
 function addDays(day: string, n: number) {
   return new Date(new Date(`${day}T00:00:00Z`).getTime() + n * 86400000).toISOString().slice(0, 10);
@@ -80,14 +80,6 @@ async function groupChips(group: NavGroupKey, year: number, hrefs: Set<string>):
     return [
       { n: overdue, tone: "danger", text: `${overdue} công văn trễ hạn xử lý`, href: "/incoming-documents?filter=overdue" },
       { n: unassigned, tone: "warning", text: `${unassigned} công văn chưa giao khoa/phòng`, href: "/incoming-documents?filter=unassigned" },
-    ];
-  }
-  if (group === "procurement" && hrefs.has("/procurement")) {
-    const req = await supabase.from("procurement_requests").select("status");
-    const rows = (req.data ?? []) as any[];
-    const bgd = rows.filter((x) => st(x) === "SUBMITTED").length;
-    return [
-      { n: bgd, tone: "warning", text: `${bgd} đề xuất chờ BGĐ duyệt`, href: "/procurement?filter=bgd" },
     ];
   }
   if (group === "medical-equipment" && hrefs.has("/medical-equipment")) {

@@ -43,18 +43,6 @@ describe("Công văn/Phát hành văn bản/Mua sắm: audit_logs + validate dep
     expect(idRoute).toContain('action_type: "DOCUMENT_PUBLICATION_DELETE"');
   });
 
-  it("procurement: department_id đề xuất được validate thuộc đúng tổ chức (lỗ hổng cũ: nhận thẳng từ client không kiểm tra)", () => {
-    const route = read("src/app/api/procurement/requests/route.ts");
-    expect(route).toContain('.from("departments").select("id").eq("id", departmentId).eq("organization_id", organizationId).eq("is_active", true).maybeSingle();');
-    expect(route).toContain('"Khoa/phòng đề xuất không hợp lệ."');
-  });
-
-  it("procurement: POST và PATCH (workflow duyệt) đều ghi audit_logs", () => {
-    const route = read("src/app/api/procurement/requests/route.ts");
-    expect(route).toContain('action_type: "PROCUREMENT_REQUEST_CREATE"');
-    const idRoute = read("src/app/api/procurement/requests/[id]/route.ts");
-    expect(idRoute).toContain("action_type: `PROCUREMENT_REQUEST_${action}`");
-  });
 });
 
 // "Tự đọc hiểu" dời sang /procedure-trainings (menu theo dõi gộp chung với

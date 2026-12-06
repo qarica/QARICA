@@ -33,9 +33,7 @@ describe("Khuôn Kho hóa chất cho thao tác hằng ngày", () => {
   it("CEO: hộp 'Việc chờ quyết định' dùng đúng quyền và đúng API workflow sẵn có; bảng ưu tiên ẩn mục bằng 0", () => {
     const inbox = read("src/components/ceo-decision-inbox.tsx");
     expect(inbox).toContain('hasPermission(user, "capa.manage")');
-    expect(inbox).toContain('hasPermission(user, "procurement.approve_bgd")');
     expect(inbox).toContain("/api/capa/${c.record_id}/workflow");
-    expect(inbox).toContain("/api/procurement/requests/${q.id}");
     expect(read("src/app/(app)/dashboard/page.tsx")).toContain("<CeoDecisionInbox user={user} />");
     expect(read("src/components/tqm-priority-board.tsx")).toContain("items.filter((item) => item.value > 0)");
   });

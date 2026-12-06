@@ -26,13 +26,6 @@ describe("Ưu tiên #4: input chính có nhãn (label cố định hoặc aria-l
     for (const line of lines) expect(line).toMatch(/aria-label="(Mã văn bản|Tên văn bản)"/);
   });
 
-  it("procurement-requests-client.tsx: Tên đề xuất/Số lượng/Đơn giá/Chi phí dự kiến đều có aria-label", () => {
-    const src = read("src/components/procurement-requests-client.tsx");
-    expect(src).toContain('aria-label="Tên đề xuất"');
-    expect(src).toContain('aria-label="Số lượng"');
-    expect(src).toContain('aria-label="Đơn giá - VNĐ"');
-    expect(src).toContain('aria-label="Chi phí dự kiến"');
-  });
 });
 
 // Ưu tiên #5: TqmHorizontalBars (component biểu đồ dùng chung) thiếu
