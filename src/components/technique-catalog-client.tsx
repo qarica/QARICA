@@ -1,4 +1,5 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NumberedPager as Pager } from "@/components/numbered-pager";
 import { VnDateInput } from "@/components/vn-date-input";
@@ -318,6 +319,8 @@ export function TechniqueTt23Client({ progress, canManage }: { progress: { group
   const [items, setItems] = useState<TechniqueItem[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
+  const router = useRouter();
+  const [showDone, setShowDone] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [loading, setLoading] = useState(true);
@@ -336,14 +339,28 @@ export function TechniqueTt23Client({ progress, canManage }: { progress: { group
     setMsg(null);
     try {
       await call(`/api/technique-catalog/${it.id}`, "PATCH", { tt23_code: drafts[it.id], tt23_status: "CONVERTED" });
-      setMsg({ tone: "success", text: `Đã chuyển đổi ${it.code}. Làm mới trang để cập nhật tiến độ.` }); await load();
+      setMsg({ tone: "success", text: `Đã chuyển đổi ${it.code}.` }); await load(); router.refresh();
     } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
   }
   async function markNa(it: TechniqueItem) {
     setMsg(null);
-    try { await call(`/api/technique-catalog/${it.id}`, "PATCH", { tt23_status: "NOT_APPLICABLE" }); await load(); } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    if (!window.confirm(`Đánh dấu ${it.code} là "Không áp dụng" Phụ lục 2 TT23?`)) return;
+    try { await call(`/api/technique-catalog/${it.id}`, "PATCH", { tt23_status: "NOT_APPLICABLE" }); await load(); router.refresh(); } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
   }
 
+  const rowInfo = (p: (typeof progress)[number]) => { const done = Number(p.converted) + Number(p.not_applicable); const pct = Number(p.total) ? Math.round((done / Number(p.total)) * 100) : 0; return { done, pct }; };
+  const renderRow = (p: (typeof progress)[number]) => {
+    const { done, pct } = rowInfo(p);
+    return (
+      <div className="tc-progress-row" key={p.group_name ?? "__none"}>
+        <span className="tc-progress-name">{p.group_name || "Chưa phân nhóm"}</span>
+        <span className="progress-track"><span style={{ width: `${pct}%` }} /></span>
+        <span className="tc-progress-num">{done}/{p.total} · {pct}%</span>
+      </div>
+    );
+  };
+  const pendingGroups = progress.filter((p) => rowInfo(p).pct < 100).sort((x, y) => rowInfo(x).pct - rowInfo(y).pct);
+  const doneGroups = progress.filter((p) => rowInfo(p).pct >= 100);
   const sum = progress.reduce((s, p) => ({ total: s.total + Number(p.total), done: s.done + Number(p.converted) + Number(p.not_applicable) }), { total: 0, done: 0 });
   return (
     <>
@@ -351,17 +368,13 @@ export function TechniqueTt23Client({ progress, canManage }: { progress: { group
       <section className="panel">
         <div className="panel-title"><h2>Tiến độ chuyển đổi sang Phụ lục 2 Thông tư 23</h2><span>{sum.done}/{sum.total} kỹ thuật đã xử lý</span></div>
         <div className="tc-progress">
-          {progress.length ? progress.map((p) => {
-            const done = Number(p.converted) + Number(p.not_applicable);
-            const pct = p.total ? Math.round((done / Number(p.total)) * 100) : 0;
-            return (
-              <div className="tc-progress-row" key={p.group_name ?? "__none"}>
-                <span className="tc-progress-name">{p.group_name || "Chưa phân nhóm"}</span>
-                <span className="progress-track"><span style={{ width: `${pct}%` }} /></span>
-                <span className="tc-progress-num">{done}/{p.total} · {pct}%</span>
-              </div>
-            );
-          }) : <div className="empty-state compact">Chưa có kỹ thuật nào trong danh mục.</div>}
+          {progress.length ? (
+            <>
+              {pendingGroups.length ? pendingGroups.map(renderRow) : <div className="empty-state compact">Tất cả {progress.length} nhóm đã xử lý xong.</div>}
+              {doneGroups.length ? <button type="button" className="tc-expand" aria-expanded={showDone} onClick={() => setShowDone(!showDone)}>{showDone ? "▾ Ẩn" : "▸ Xem"} {doneGroups.length} nhóm đã hoàn tất</button> : null}
+              {showDone ? doneGroups.map(renderRow) : null}
+            </>
+          ) : <div className="empty-state compact">Chưa có kỹ thuật nào trong danh mục.</div>}
         </div>
       </section>
       <section className="panel">
