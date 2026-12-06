@@ -894,4 +894,3 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 
 /* Bảng Danh mục kỹ thuật: ô HIS/nhóm cho phép xuống dòng để bảng vừa khung, không rơi về dạng thẻ */
 .workspace-app table.umc-fit td.tc-his,.workspace-app table.umc-fit td.tc-group{max-width:170px!important;overflow-wrap:anywhere!important}
-.workspace-app .technique-catalog table.umc-fit td .status-badge{white-space:normal}
