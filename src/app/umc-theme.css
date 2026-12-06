@@ -949,3 +949,6 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app :is(.advisory,.research) .tc-pager>span:first-child{margin-right:auto}
 .workspace-app :is(.advisory,.research) .tc-pager .button.small{min-width:34px;justify-content:center}
 .workspace-app :is(.advisory,.research) .tc-pager-gap{padding:0 2px}
+
+/* Đã chuyển đổi PL2: chỉ hiện dấu tick xanh, chú thích bằng tooltip */
+.workspace-app .technique-catalog .tc-tick{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:999px;background:#e7f6ec;color:#16803c;font-size:13px;font-weight:800;margin-left:6px}
