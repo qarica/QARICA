@@ -21,6 +21,9 @@ describe("Danh mục kỹ thuật: ranh giới quyền view/manage", () => {
     [`${API}/approvals/[id]/route.ts`, [], ["PATCH"]],
     [`${API}/privileges/route.ts`, ["GET"], ["POST"]],
     [`${API}/privileges/[id]/route.ts`, [], ["PATCH"]],
+    [`${API}/qtkt/route.ts`, ["GET"], []],
+    [`${API}/qtkt/documents/route.ts`, ["GET"], []],
+    [`${API}/[id]/documents/route.ts`, ["GET"], ["POST", "DELETE"]],
   ];
   for (const [file, reads, writes] of routes) {
     it(`${file}: đọc dùng technique_catalog.view, ghi dùng technique_catalog.manage`, () => {

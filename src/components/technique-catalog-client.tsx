@@ -25,6 +25,59 @@ function useDebounced<T>(value: T, ms = 300) {
   return v;
 }
 
+
+/* ───────── QTKT / phác đồ gắn với kỹ thuật ───────── */
+type LinkedDoc = { id: string; title: string; document_code: string | null; version_label: string | null; stage: string; review_date: string | null };
+function QtktLinks({ techniqueId, canManage, onChanged }: { techniqueId: string; canManage: boolean; onChanged?: () => void }) {
+  const [docs, setDocs] = useState<LinkedDoc[] | null>(null);
+  const [q, setQ] = useState("");
+  const dq = useDebounced(q);
+  const [found, setFound] = useState<{ id: string; title: string; document_code: string | null; version_label: string | null }[]>([]);
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const reload = useCallback(async () => {
+    try { const j = await call(`/api/technique-catalog/${techniqueId}/documents`, "GET"); setDocs(j.documents); } catch (e: any) { setErr(e.message); }
+  }, [techniqueId]);
+  useEffect(() => { reload(); }, [reload]);
+  useEffect(() => {
+    if (!canManage || dq.trim().length < 2) { setFound([]); return; }
+    call(`/api/technique-catalog/qtkt/documents?q=${encodeURIComponent(dq.trim())}`, "GET").then((j) => setFound(j.documents)).catch(() => setFound([]));
+  }, [dq, canManage]);
+  async function link(documentId: string) {
+    setBusy(true); setErr("");
+    try { await call(`/api/technique-catalog/${techniqueId}/documents`, "POST", { document_id: documentId }); setQ(""); setFound([]); await reload(); onChanged?.(); } catch (e: any) { setErr(e.message); }
+    setBusy(false);
+  }
+  async function unlink(documentId: string) {
+    if (!window.confirm("Bỏ gắn văn bản này khỏi kỹ thuật?")) return;
+    setBusy(true); setErr("");
+    try { await call(`/api/technique-catalog/${techniqueId}/documents?document_id=${documentId}`, "DELETE"); await reload(); onChanged?.(); } catch (e: any) { setErr(e.message); }
+    setBusy(false);
+  }
+  const effective = (docs ?? []).filter((d) => d.stage === "PUBLISHED");
+  return (
+    <div className="tc-qtkt">
+      {err ? <span className="text-danger">{err}</span> : null}
+      {!docs ? "Đang tải..." : docs.length ? (
+        <ul>{docs.map((d) => (
+          <li key={d.id}>
+            <span className={`status-badge ${d.stage === "PUBLISHED" ? "success" : "warning"}`}>{d.stage === "PUBLISHED" ? "Hiệu lực" : "Chưa ban hành"}</span> {d.title}
+            <span className="subline">{[d.document_code, d.version_label].filter(Boolean).join(" · ") || "—"}</span>
+            {canManage ? <button type="button" className="tc-expand" disabled={busy} onClick={() => unlink(d.id)}>Bỏ gắn</button> : null}
+          </li>
+        ))}</ul>
+      ) : <span className="text-danger">Chưa có QTKT/phác đồ gắn với kỹ thuật này.</span>}
+      {docs && docs.length && !effective.length ? <span className="subline text-danger">Chưa có văn bản nào đang hiệu lực.</span> : null}
+      {canManage ? (
+        <div className="tc-qtkt-add">
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm QTKT/phác đồ đã phát hành để gắn (gõ ≥ 2 ký tự)" aria-label="Tìm văn bản để gắn" />
+          {found.length ? <ul className="tc-qtkt-found">{found.filter((f) => !(docs ?? []).some((d) => d.id === f.id)).map((f) => <li key={f.id}><button type="button" className="button small secondary" disabled={busy} onClick={() => link(f.id)}>Gắn</button> {f.title}<span className="subline">{[f.document_code, f.version_label].filter(Boolean).join(" · ")}</span></li>)}</ul> : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 /* ───────── Danh mục ───────── */
 export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: { departments: Dept[]; groups: string[]; canManage: boolean; kpi: { total: number; converted: number; pending: number } }) {
   const [items, setItems] = useState<TechniqueItem[]>([]);
@@ -149,6 +202,7 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
                         <div><dt>Mã tương đương</dt><dd>{it.equiv_code ? <span className="code-pill">{it.equiv_code}</span> : "—"}{(it.equiv_count ?? 0) > 1 ? <span className="subline">+{(it.equiv_count ?? 1) - 1} mã khác</span> : null}</dd></div>
                         <div><dt>Trên HIS (mã, tên, giá BHYT)</dt><dd>{it.his_code ? <><span className="code-pill">{it.his_code}</span>{it.his_name ? <span className="subline">{it.his_name}</span> : null}<span className="subline">Giá BHYT: {money(it.price_bhyt)}</span></> : "—"}</dd></div>
                         <div><dt>Nhóm / phân loại PTTT</dt><dd>{it.group_name || "—"}{it.technique_class ? <span className="subline">{it.technique_class}</span> : null}</dd></div>
+                      <div><dt>QTKT / phác đồ</dt><dd><QtktLinks techniqueId={it.id} canManage={canManage} /></dd></div>
                       </dl>
                     </td></tr>
                   ) : null}

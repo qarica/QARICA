@@ -112,3 +112,6 @@ export function mapImportRows(rows: unknown[][]): { items: { code: string; name:
   }
   return { items, skipped };
 }
+
+// Nhóm văn bản trong Kiểm soát tài liệu được coi là QTKT/phác đồ/hướng dẫn gắn với kỹ thuật (không gồm quy trình vận hành).
+export const QTKT_DOC_TYPES = ["CLINICAL_PROCEDURE", "CLINICAL_PROTOCOL", "CLINICAL_GUIDELINE", "NURSING"] as const;
