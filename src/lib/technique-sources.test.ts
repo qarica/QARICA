@@ -267,3 +267,19 @@ describe("QC e2e: sửa tay chỉ trong phạm vi BYT đã duyệt", () => {
     expect(read("src/components/technique-sources-client.tsx")).toContain('target === "PRACTICE_SCOPE"');
   });
 });
+
+describe("Liên kết QTKT/phác đồ với kỹ thuật", () => {
+  const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
+  it("migration: bảng quan hệ có RLS, hàm tổng hợp chỉ cấp service_role, 'hiệu lực' = PUBLISHED", () => {
+    const sql = read("supabase/migrations/20261206000017_technique_qtkt_link_v1.sql");
+    expect(sql).toContain("alter table public.document_publication_techniques enable row level security");
+    expect(sql).toContain("d.stage = 'PUBLISHED'");
+    expect(sql).toContain("grant execute on function public.qlcl_technique_qtkt_gaps_v1(uuid, int, int) to service_role");
+    expect(sql).toContain("revoke all on function public.qlcl_technique_qtkt_summary_v1(uuid) from public, anon, authenticated");
+  });
+  it("API gắn văn bản chỉ nhận văn bản cùng tổ chức và đúng nhóm QTKT/phác đồ", () => {
+    const src = read("src/app/api/technique-catalog/[id]/documents/route.ts");
+    expect(src).toContain('.eq("organization_id", ctx.organizationId)');
+    expect(src).toContain("QTKT_DOC_TYPES");
+  });
+});

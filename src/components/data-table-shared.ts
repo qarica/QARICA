@@ -11,6 +11,8 @@ export type DataTableColumn<T> = {
   exportValue?: (row: T) => XlsxCell;
   /** Có giá trị này thì tiêu đề cột bấm để sắp xếp (tăng, giảm, bỏ sắp xếp) ở phía client (chỉ DataTable). */
   sortValue?: (row: T) => string | number | null | undefined;
+  /** true = không là cột của bảng (DataTable): chỉ dùng cho xuất Excel và phần chi tiết bên gọi tự dựng bằng expandedRow. */
+  detail?: boolean;
 };
 
 /** Phân trang phía server: `rows` chỉ là các dòng của trang hiện tại; STT tính theo (page-1)*pageSize. */
