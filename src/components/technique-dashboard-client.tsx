@@ -111,7 +111,7 @@ function QtktCoverage() {
         <div className="tc-kpi"><span>Có QTKT/phác đồ hiệu lực</span><strong>{pct(d.covered, d.approved)}</strong><em>{fmt(d.covered)}/{fmt(d.approved)} kỹ thuật đã duyệt cho khoa</em></div>
         <div className="tc-kpi"><span>Chưa có văn bản hiệu lực</span><strong>{fmt(missing)}</strong><em>{missing ? "cần soạn hoặc gắn văn bản" : "đã đủ"}</em></div>
       </div>
-      {missing ? <button type="button" className="tc-expand" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "▾ Ẩn" : "▸ Xem"} danh sách kỹ thuật còn thiếu</button> : null}
+      {missing ? <div className="tc-gap-bar"><button type="button" className="button small secondary" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Ẩn danh sách kỹ thuật còn thiếu" : `Xem danh sách kỹ thuật còn thiếu (${fmt(missing)})`}</button></div> : null}
       {open ? (
         <>
           <div className="table-wrap"><table>

@@ -937,3 +937,6 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .technique-catalog details.tc-details{margin:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .workspace-app .technique-catalog details.tc-details>summary{cursor:pointer;padding:10px 14px;font-size:12px;font-weight:700;color:#46555c}
 .workspace-app .technique-catalog details.tc-details[open]>summary{border-bottom:1px solid var(--line)}
+
+/* Độ phủ QTKT: nút mở danh sách kỹ thuật thiếu căn lề theo thẻ KPI, đúng kiểu nút phụ của hệ thống */
+.workspace-app .technique-catalog .tc-gap-bar{padding:12px 16px 14px;display:flex;justify-content:flex-start}
