@@ -129,3 +129,20 @@ describe("Rà soát BHYT: file XML BHXH và cặp không thanh toán đồng th�
     expect(f.filter((x) => x.rule_code === "NOT_CONCURRENT").map((x) => x.case_ref)).toEqual(["C", "C"]);
   });
 });
+
+describe("Rà soát BHYT: truy người chỉ định", () => {
+  it("đọc mã bác sĩ chỉ định/thực hiện và chuyển sang kết quả rà soát", () => {
+    const rows = [["MA_LK", "MA_BENH", "MA_CP", "TEN_CP", "MA_BAC_SI", "MA_BSI_THUC_HIEN", "NGAY_YL"], ["LK1", "J32", "02.0001.0001", "DV", "0017170/HCM-CCHN", "004854/HCM-CCHN", "2026-03-01"], ["LK1", "J32", "02.0001.0001", "DV", "0017170/HCM-CCHN", "004854/HCM-CCHN", "2026-03-01"]];
+    const p = parseReviewLines(rows);
+    expect(p.lines[0]).toMatchObject({ ordering_staff: "0017170/HCM-CCHN", performing_staff: "004854/HCM-CCHN" });
+    const f = runChecks(p.lines, { priceCeiling: new Map(), icdRules: new Map(), approvedDepartments: new Map() });
+    expect(f).toHaveLength(1);
+    expect(f[0]).toMatchObject({ rule_code: "DUPLICATE_ITEM", ordering_staff: "0017170/HCM-CCHN" });
+  });
+  it("migration thêm cột người chỉ định, RPC chỉ cho service_role; GET trả thống kê theo người", () => {
+    const sql = read("supabase/migrations/20261206000021_bhyt_review_accountability_v1.sql");
+    expect(sql).toContain("ordering_practitioner_id");
+    expect(sql).toContain("grant execute on function public.qlcl_bhyt_review_by_staff_v1(uuid, int) to service_role");
+    expect(handler(read(`${API}/route.ts`), "GET")).toContain("qlcl_bhyt_review_by_staff_v1");
+  });
+});

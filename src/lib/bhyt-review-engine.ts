@@ -3,8 +3,8 @@ import type { IssueType, RiskLevel } from "./bhyt-review";
 
 // Bộ máy rà soát rủi ro BHYT từ file xuất HIS. Hàm thuần (không đọc DB) để kiểm thử; dữ liệu tra cứu do API nạp vào ResolverContext.
 // KHÔNG lưu và KHÔNG yêu cầu định danh người bệnh: chỉ dùng mã ca/mã HSBA nội bộ.
-export type ReviewLine = { case_ref: string; department: string | null; icd: string | null; item_code: string; item_name: string | null; quantity: number | null; unit_price: number | null; amount: number | null; order_date: string | null };
-export type FindingDraft = { case_ref: string; department: string | null; rule_code: string; issue_type: IssueType; risk_level: RiskLevel; item_code: string; item_name: string | null; amount_at_risk: number | null; description: string; order_date: string | null };
+export type ReviewLine = { case_ref: string; department: string | null; icd: string | null; item_code: string; item_name: string | null; quantity: number | null; unit_price: number | null; amount: number | null; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
+export type FindingDraft = { case_ref: string; department: string | null; rule_code: string; issue_type: IssueType; risk_level: RiskLevel; item_code: string; item_name: string | null; amount_at_risk: number | null; description: string; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
 export type ResolverContext = {
   /** Trần giá BHYT (theo NQ) theo mã mục (chữ thường). Không có thì bỏ qua kiểm tra giá. */
   priceCeiling: Map<string, number>;
@@ -54,6 +54,8 @@ export const LINE_ALIASES: Record<keyof ReviewLine, string[]> = {
   quantity: ["so luong", "sl"],
   unit_price: ["don gia", "don gia bhyt", "gia"],
   amount: ["thanh tien", "thanh tien bhyt", "tong tien"],
+  ordering_staff: ["ma bac si", "ma bs chi dinh", "bac si chi dinh", "ma cchn bac si"],
+  performing_staff: ["ma bsi thuc hien", "ma bs thuc hien", "bac si thuc hien"],
   order_date: ["ngay chi dinh", "ngay y lenh", "ngay yl", "ngay su dung", "ngay"],
 };
 
@@ -92,7 +94,7 @@ export function parseReviewLines(rows: unknown[][]): { lines: ReviewLine[]; skip
     if (!r || !r.some((c) => text(c))) continue;
     const case_ref = text(cell(r, "case_ref")); const item_code = text(cell(r, "item_code"));
     if (!case_ref || !item_code) { skipped++; continue; }
-    lines.push({ case_ref, item_code, department: text(cell(r, "department")) || null, icd: [text(cell(r, "icd")), otherIcd >= 0 ? text(r[otherIcd]) : ""].filter(Boolean).join(";").toUpperCase() || null, item_name: text(cell(r, "item_name")) || null, quantity: parseNumber(cell(r, "quantity")), unit_price: parseNumber(cell(r, "unit_price")), amount: parseNumber(cell(r, "amount")), order_date: parseDate(cell(r, "order_date")) });
+    lines.push({ case_ref, item_code, department: text(cell(r, "department")) || null, icd: [text(cell(r, "icd")), otherIcd >= 0 ? text(r[otherIcd]) : ""].filter(Boolean).join(";").toUpperCase() || null, item_name: text(cell(r, "item_name")) || null, quantity: parseNumber(cell(r, "quantity")), unit_price: parseNumber(cell(r, "unit_price")), amount: parseNumber(cell(r, "amount")), order_date: parseDate(cell(r, "order_date")), ordering_staff: text(cell(r, "ordering_staff")) || null, performing_staff: text(cell(r, "performing_staff")) || null });
   }
   return { lines, skipped, columns: Object.keys(cols), missing };
 }
@@ -110,7 +112,7 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDra
     // 2) Đơn giá vượt trần BHYT theo Nghị quyết.
     const ceiling = ctx.priceCeiling.get(code);
     if (ceiling !== undefined && l.unit_price !== null && l.unit_price > ceiling) {
-      out.push({ case_ref: l.case_ref, department: l.department, rule_code: "PRICE_ABOVE_NQ", issue_type: "SAI_MA_DICH_VU", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date,
+      out.push({ case_ref: l.case_ref, department: l.department, rule_code: "PRICE_ABOVE_NQ", issue_type: "SAI_MA_DICH_VU", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff,
         amount_at_risk: (l.unit_price - ceiling) * (l.quantity ?? 1), description: `Đơn giá ${l.unit_price.toLocaleString("vi-VN")} vượt giá BHYT theo NQ ${ceiling.toLocaleString("vi-VN")}.` });
     }
     // 3) Chẩn đoán so với quy tắc chỉ định (ALLOW) / chống chỉ định (DENY), theo mã mục hoặc theo tên dịch vụ đã chuẩn hóa.
@@ -118,7 +120,7 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDra
     const allowed = [...(ctx.icdRules.get(code) ?? []), ...(byName?.allow ?? [])];
     const denied = [...(ctx.icdDeny?.get(code) ?? []), ...(byName?.deny ?? [])];
     const codes = icdList(l.icd);
-    const base = { case_ref: l.case_ref, department: l.department, item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, amount_at_risk: lineAmount(l), issue_type: "CHI_DINH_KHONG_PHU_HOP_CHAN_DOAN" as IssueType };
+    const base = { case_ref: l.case_ref, department: l.department, item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: lineAmount(l), issue_type: "CHI_DINH_KHONG_PHU_HOP_CHAN_DOAN" as IssueType };
     if (denied.length) {
       const hit = codes.find((c) => denied.some((p) => icdMatches(c, p)));
       if (hit) out.push({ ...base, rule_code: "ICD_CONTRAINDICATED", risk_level: "HIGH", description: `Chẩn đoán ${hit} thuộc nhóm chống chỉ định của dịch vụ này; cần đối chiếu hồ sơ.` });
@@ -130,7 +132,7 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDra
     // 4) Kỹ thuật chưa được duyệt cho khoa chỉ định (chỉ xét mã đã khớp danh mục kỹ thuật).
     const approved = ctx.approvedDepartments.get(code);
     if (approved && l.department && !approved.has(l.department.toLowerCase())) {
-      out.push({ case_ref: l.case_ref, department: l.department, rule_code: "TECHNIQUE_NOT_APPROVED_FOR_DEPT", issue_type: "KY_THUAT_NGOAI_DANH_MUC", risk_level: "HIGH", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, amount_at_risk: lineAmount(l), description: `Kỹ thuật chưa được duyệt cho khoa ${l.department}.` });
+      out.push({ case_ref: l.case_ref, department: l.department, rule_code: "TECHNIQUE_NOT_APPROVED_FOR_DEPT", issue_type: "KY_THUAT_NGOAI_DANH_MUC", risk_level: "HIGH", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: lineAmount(l), description: `Kỹ thuật chưa được duyệt cho khoa ${l.department}.` });
     }
   }
   // 5) Hai dịch vụ không được thanh toán đồng thời xuất hiện trong cùng ca (cùng ngày nếu có ngày).
@@ -142,7 +144,7 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDra
         const ex = ctx.exclusions.get(a.item_code.toLowerCase());
         if (!ex) continue;
         const b = group.find((x) => x !== a && ex.has(x.item_code.toLowerCase()) && x.item_code.toLowerCase() !== a.item_code.toLowerCase() && (a.order_date ?? "") === (x.order_date ?? ""));
-        if (b) out.push({ case_ref: a.case_ref, department: a.department, rule_code: "NOT_CONCURRENT", issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: a.item_code, item_name: a.item_name, order_date: a.order_date, amount_at_risk: lineAmount(a), description: `Không thanh toán đồng thời với ${b.item_code}${b.item_name ? ` (${b.item_name})` : ""} trong cùng ca${a.order_date ? " cùng ngày" : ""}.` });
+        if (b) out.push({ case_ref: a.case_ref, department: a.department, rule_code: "NOT_CONCURRENT", issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: a.item_code, item_name: a.item_name, order_date: a.order_date, ordering_staff: a.ordering_staff, performing_staff: a.performing_staff, amount_at_risk: lineAmount(a), description: `Không thanh toán đồng thời với ${b.item_code}${b.item_name ? ` (${b.item_name})` : ""} trong cùng ca${a.order_date ? " cùng ngày" : ""}.` });
       }
     }
   }
@@ -151,7 +153,7 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDra
     const key = `${l.case_ref.toLowerCase()}|${l.item_code.toLowerCase()}|${l.order_date ?? ""}`;
     if ((seen.get(key) ?? 0) > 1 && !emitted.has(key)) {
       emitted.add(key);
-      out.push({ case_ref: l.case_ref, department: l.department, rule_code: "DUPLICATE_ITEM", issue_type: "CAN_LAM_SANG_LAP", risk_level: "LOW", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, amount_at_risk: lineAmount(l), description: `Mục xuất hiện ${seen.get(key)} lần trong cùng ca${l.order_date ? " cùng ngày" : ""}.` });
+      out.push({ case_ref: l.case_ref, department: l.department, rule_code: "DUPLICATE_ITEM", issue_type: "CAN_LAM_SANG_LAP", risk_level: "LOW", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: lineAmount(l), description: `Mục xuất hiện ${seen.get(key)} lần trong cùng ca${l.order_date ? " cùng ngày" : ""}.` });
     }
   }
   // Một ca + quy tắc + mã mục chỉ một dòng kết quả.
@@ -220,3 +222,6 @@ export function parseExclusionSheets(sheets: { name: string; rows: unknown[][] }
   }
   return { pairs: [...pairs.values()], sheets: used };
 }
+
+/** Chuẩn hóa số chứng chỉ hành nghề để so khớp (bỏ khoảng trắng, chữ thường). */
+export const licenseKey = (v: string) => v.toLowerCase().replace(/\s+/g, "");

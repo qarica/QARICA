@@ -21,8 +21,9 @@ export const STATUS_LABEL: Record<FindingStatus, string> = { OPEN: "Mới phát 
 export type Finding = {
   id: string; review_date: string; department_id: string | null; case_ref: string; issue_type: IssueType; risk_level: RiskLevel;
   amount_at_risk: number | null; description: string; technique_id: string | null; status: FindingStatus; resolution_note: string | null;
+  ordering_staff_code: string | null; performing_staff_code: string | null; ordering_practitioner_id: string | null; performing_practitioner_id: string | null;
 };
-export const FINDING_SELECT = "id,review_date,department_id,case_ref,issue_type,risk_level,amount_at_risk,description,technique_id,status,resolution_note,updated_at";
+export const FINDING_SELECT = "id,review_date,department_id,case_ref,issue_type,risk_level,amount_at_risk,description,technique_id,status,resolution_note,updated_at,ordering_staff_code,performing_staff_code,ordering_practitioner_id,performing_practitioner_id";
 export const clean = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 export const cleanOrNull = (v: unknown) => clean(v) || null;
 export const isDate = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));

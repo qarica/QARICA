@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import readXlsxFile from "read-excel-file/node";
 import { csvToRows } from "@/lib/xlsx-rows";
 import { MAX_SOURCE_ROWS } from "@/lib/technique-sources";
-import { equivToPl1, parseReviewLines, runChecks, nameKey, type ResolverContext } from "@/lib/bhyt-review-engine";
+import { equivToPl1, parseReviewLines, runChecks, nameKey, licenseKey, type ResolverContext } from "@/lib/bhyt-review-engine";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 
 export const runtime = "nodejs";
@@ -99,7 +99,13 @@ export async function POST(request: Request) {
   const drafts = runChecks(normLines, ctxData).map((f) => ({ ...f, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
   const byRule: Record<string, number> = {};
   for (const f of drafts) byRule[f.rule_code] = (byRule[f.rule_code] ?? 0) + 1;
-  const summary = { lines: lines.length, skipped: parsed.skipped, unknown_department_lines: unknownDept, findings: drafts.length, by_rule: byRule, rules_loaded: (rules ?? []).length, name_rules_matched: nameMatched, price_checked_items: ctxData.priceCeiling.size, dept_checked_items: ctxData.approvedDepartments.size };
+  // Truy người chỉ định/thực hiện: nối mã hành nghề trong file với hồ sơ hành nghề đã quản lý (khớp số CCHN).
+  const { data: creds } = await ctx.admin.from("practitioner_credentials").select("id,license_number").eq("organization_id", org).not("license_number", "is", null).limit(10000);
+  const credByKey = new Map<string, string | null>();
+  for (const c of (creds ?? []) as { id: string; license_number: string }[]) { for (const k of [licenseKey(c.license_number), licenseKey(c.license_number.split("/")[0])]) credByKey.set(k, credByKey.has(k) && credByKey.get(k) !== c.id ? null : c.id); }
+  const resolvePractitioner = (code: string | null | undefined) => (code ? credByKey.get(licenseKey(code)) ?? credByKey.get(licenseKey(code.split("/")[0])) ?? null : null);
+  const staffCodes = new Set(drafts.map((d) => d.ordering_staff).filter(Boolean) as string[]);
+  const summary = { staff_codes: staffCodes.size, staff_resolved: [...staffCodes].filter((c) => resolvePractitioner(c)).length, lines: lines.length, staff_columns: parsed.columns.includes("ordering_staff"), skipped: parsed.skipped, unknown_department_lines: unknownDept, findings: drafts.length, by_rule: byRule, rules_loaded: (rules ?? []).length, name_rules_matched: nameMatched, price_checked_items: ctxData.priceCeiling.size, dept_checked_items: ctxData.approvedDepartments.size };
   if (mode !== "commit") return NextResponse.json({ ok: true, preview: true, ...summary, sample: drafts.slice(0, 20) });
 
   // Ghi: bỏ qua ca + quy tắc + mã mục đã có (giữ trạng thái xử lý); chỉ thêm dòng mới.
@@ -114,6 +120,8 @@ export async function POST(request: Request) {
     organization_id: org, review_date: d.order_date ?? today, department_id: d.department ? deptByName.get(d.department.toLowerCase()) ?? null : null,
     case_ref: d.case_ref, issue_type: d.issue_type, risk_level: d.risk_level, amount_at_risk: d.amount_at_risk === null ? null : Math.round(d.amount_at_risk),
     description: d.description, source: "IMPORT", rule_code: d.rule_code, item_code: d.item_code, item_name: d.item_name, created_by: ctx.user.id, updated_by: ctx.user.id,
+    ordering_staff_code: d.ordering_staff ?? null, performing_staff_code: d.performing_staff ?? null,
+    ordering_practitioner_id: resolvePractitioner(d.ordering_staff), performing_practitioner_id: resolvePractitioner(d.performing_staff),
   }));
   let inserted = 0;
   for (const part of chunks(fresh, 500)) {

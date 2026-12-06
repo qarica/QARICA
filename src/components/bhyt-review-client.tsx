@@ -5,9 +5,11 @@ import { VnDateInput } from "@/components/vn-date-input";
 import { FINDING_STATUSES, ISSUE_LABEL, ISSUE_TYPES, RISK_LABEL, RISK_LEVELS, STATUS_LABEL, type Finding, type FindingStatus } from "@/lib/bhyt-review";
 
 type Dept = { id: string; name: string };
+type Person = { full_name: string; department_id: string | null };
+type StaffRow = { staff_code: string; practitioner_id: string | null; cnt: number; high_cnt: number; amount: number };
 type Row = Finding & { source: string; rule_code: string | null; item_code: string | null; item_name: string | null };
 type Summary = { open: number; high_open: number; amount_open: number; amount_rejected: number; by_issue: { issue_type: string; n: number }[] | null; by_department: { department_id: string | null; n: number }[] | null };
-type Preview = { lines: number; skipped: number; unknown_department_lines: number; findings: number; by_rule: Record<string, number>; rules_loaded: number; name_rules_matched: number; price_checked_items: number; dept_checked_items: number; sample?: { case_ref: string; description: string; risk_level: string }[]; inserted?: number; duplicates?: number };
+type Preview = { lines: number; skipped: number; unknown_department_lines: number; findings: number; by_rule: Record<string, number>; rules_loaded: number; name_rules_matched: number; staff_codes: number; staff_resolved: number; price_checked_items: number; dept_checked_items: number; sample?: { case_ref: string; description: string; risk_level: string }[]; inserted?: number; duplicates?: number };
 const RULE_LABEL: Record<string, string> = { PRICE_ABOVE_NQ: "Đơn giá vượt giá NQ", ICD_MISSING: "Thiếu ICD", ICD_MISMATCH: "ICD không thuộc nhóm chỉ định", ICD_CONTRAINDICATED: "ICD thuộc nhóm chống chỉ định", TECHNIQUE_NOT_APPROVED_FOR_DEPT: "Kỹ thuật chưa duyệt cho khoa", DUPLICATE_ITEM: "Chỉ định lặp", NOT_CONCURRENT: "DVKT không thanh toán đồng thời" };
 const RISK_TONE: Record<string, string> = { LOW: "muted", MEDIUM: "warning", HIGH: "danger" };
 const STATUS_TONE: Record<string, string> = { OPEN: "warning", EXPLAINED: "info", CORRECTED: "success", REJECTED: "danger", CLOSED: "muted" };
@@ -37,6 +39,9 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
   const [risk, setRisk] = useState("");
   const [dept, setDept] = useState("");
   const [q, setQ] = useState("");
+  const [staff, setStaff] = useState("");
+  const [people, setPeople] = useState<Record<string, Person>>({});
+  const [byStaff, setByStaff] = useState<StaffRow[]>([]);
   const dq = useDebounced(q);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -52,14 +57,14 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
     setLoading(true);
     try {
       const sp = new URLSearchParams({ page: String(page) });
-      for (const [k, v] of [["status", status], ["issue_type", issue], ["risk_level", risk], ["department_id", dept], ["q", dq]]) if (v) sp.set(k, v);
+      for (const [k, v] of [["status", status], ["issue_type", issue], ["risk_level", risk], ["department_id", dept], ["staff", staff], ["q", dq]]) if (v) sp.set(k, v);
       const j = await call(`/api/bhyt-review?${sp}`, "GET");
-      setRows(j.findings); setTotal(j.total); setSummary(j.summary);
+      setRows(j.findings); setTotal(j.total); setSummary(j.summary); setPeople(j.people ?? {}); setByStaff(j.by_staff ?? []);
     } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
     setLoading(false);
-  }, [page, status, issue, risk, dept, dq]);
+  }, [page, status, issue, risk, dept, staff, dq]);
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { setPage(1); }, [status, issue, risk, dept, dq]);
+  useEffect(() => { setPage(1); }, [status, issue, risk, dept, staff, dq]);
 
   async function runImport(mode: "preview" | "commit") {
     const file = fileRef.current?.files?.[0];
@@ -141,7 +146,7 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
             </div>
             {preview ? (
               <div className="subline" style={{ marginTop: 8 }}>
-                <p>Đọc {preview.lines} dòng (bỏ {preview.skipped}); kiểm giá {preview.price_checked_items} mã, kiểm phạm vi khoa {preview.dept_checked_items} mã, {preview.rules_loaded} quy tắc ICD (khớp tên {preview.name_rules_matched} dịch vụ trong file); {preview.unknown_department_lines} dòng có khoa không nhận dạng được (không kiểm theo khoa).</p>
+                <p>Đọc {preview.lines} dòng (bỏ {preview.skipped}); kiểm giá {preview.price_checked_items} mã, kiểm phạm vi khoa {preview.dept_checked_items} mã, {preview.rules_loaded} quy tắc ICD (khớp tên {preview.name_rules_matched} dịch vụ trong file); người chỉ định: {preview.staff_codes} mã, nối được hồ sơ hành nghề {preview.staff_resolved}; {preview.unknown_department_lines} dòng có khoa không nhận dạng được (không kiểm theo khoa).</p>
                 <p>Phát hiện {preview.findings} ca nghi sai lệch: {Object.entries(preview.by_rule).map(([k, n]) => `${RULE_LABEL[k] ?? k}: ${n}`).join(" · ") || "không có"}.</p>
                 {preview.sample?.length ? <ul>{preview.sample.slice(0, 5).map((s, i) => <li key={i}>{s.case_ref} — {s.description}</li>)}</ul> : null}
               </div>
@@ -166,6 +171,16 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
           </div>
         </section>
       ) : null}
+      {byStaff.length ? (
+        <details className="tc-details">
+          <summary>Truy trách nhiệm: ca chưa đóng theo người chỉ định ({byStaff.length} người nhiều nhất)</summary>
+          <p className="subline">Chỉ để rà soát và rút kinh nghiệm, không phải kết luận lỗi cá nhân: cần đối chiếu hồ sơ trước khi quy trách nhiệm. Bấm một dòng để lọc các ca của người đó.</p>
+          <div className="table-wrap"><table>
+            <thead><tr><th>Người chỉ định</th><th>Mã hành nghề</th><th>Số ca</th><th>Nguy cơ cao</th><th>Tiền nguy cơ</th><th>Lọc</th></tr></thead>
+            <tbody>{byStaff.map((b) => <tr key={b.staff_code}><td>{b.practitioner_id && people[b.practitioner_id] ? people[b.practitioner_id].full_name : "Chưa nối hồ sơ hành nghề"}</td><td>{b.staff_code}</td><td>{b.cnt}</td><td>{b.high_cnt}</td><td>{money(b.amount)}</td><td><button type="button" className="button small secondary" onClick={() => setStaff(staff === b.staff_code ? "" : b.staff_code)}>{staff === b.staff_code ? "Bỏ lọc" : "Xem ca"}</button></td></tr>)}</tbody>
+          </table></div>
+        </details>
+      ) : null}
       <section className="panel">
         <div className="toolbar">
           <div className="toolbar-left">
@@ -179,13 +194,14 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
         </div>
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Ngày</th><th>Mã ca</th><th>Khoa</th><th>Sai lệch</th><th>Nguy cơ</th><th>Tiền nguy cơ</th><th>Trạng thái</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
+            <thead><tr><th>Ngày</th><th>Mã ca</th><th>Khoa</th><th>Người chỉ định / thực hiện</th><th>Sai lệch</th><th>Nguy cơ</th><th>Tiền nguy cơ</th><th>Trạng thái</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
                   <td>{dmy(r.review_date)}</td>
                   <td>{r.case_ref}{r.item_code ? <span className="subline">{r.item_code}{r.item_name ? ` · ${r.item_name}` : ""}</span> : null}</td>
                   <td>{r.department_id ? deptName.get(r.department_id) || "—" : "—"}</td>
+                  <td>{r.ordering_staff_code || r.ordering_practitioner_id ? <>{r.ordering_practitioner_id && people[r.ordering_practitioner_id] ? people[r.ordering_practitioner_id].full_name : "Chưa nối hồ sơ hành nghề"}<span className="subline">Chỉ định: {r.ordering_staff_code || "—"}</span></> : "—"}{r.performing_staff_code && r.performing_staff_code !== r.ordering_staff_code ? <span className="subline">Thực hiện: {r.performing_practitioner_id && people[r.performing_practitioner_id] ? people[r.performing_practitioner_id].full_name : r.performing_staff_code}</span> : null}</td>
                   <td>{ISSUE_LABEL[r.issue_type]}<span className="subline">{r.description}</span>{r.resolution_note ? <span className="subline">Xử lý: {r.resolution_note}</span> : null}</td>
                   <td><span className={`status-badge ${RISK_TONE[r.risk_level]}`}>{RISK_LABEL[r.risk_level]}</span></td>
                   <td>{money(r.amount_at_risk)}</td>
@@ -213,6 +229,7 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
                 <label><span>Loại sai lệch *</span><select value={form.issue_type} onChange={(e) => setForm({ ...form, issue_type: e.target.value })}>{ISSUE_TYPES.map((t) => <option key={t} value={t}>{ISSUE_LABEL[t]}</option>)}</select></label>
                 <label><span>Mức nguy cơ</span><select value={form.risk_level} onChange={(e) => setForm({ ...form, risk_level: e.target.value })}>{RISK_LEVELS.map((t) => <option key={t} value={t}>{RISK_LABEL[t]}</option>)}</select></label>
                 <label><span>Khoa/phòng</span><select value={form.department_id || ""} onChange={(e) => setForm({ ...form, department_id: e.target.value || null })}><option value="">—</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
+                <label><span>Mã hành nghề người chỉ định (số CCHN)</span><input value={form.ordering_staff_code || ""} onChange={(e) => setForm({ ...form, ordering_staff_code: e.target.value })} /></label>
                 <label><span>Số tiền nguy cơ (đ)</span><input type="number" min={0} value={form.amount_at_risk ?? ""} onChange={(e) => setForm({ ...form, amount_at_risk: e.target.value })} /></label>
                 <label className="span-2"><span>Mô tả sai lệch *</span><textarea rows={3} value={form.description || ""} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
               </div>
