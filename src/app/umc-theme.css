@@ -895,3 +895,8 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 /* Bảng Danh mục kỹ thuật: ô HIS/nhóm cho phép xuống dòng để bảng vừa khung, không rơi về dạng thẻ */
 .workspace-app table.umc-fit td.tc-his,.workspace-app table.umc-fit td.tc-group{max-width:170px!important;overflow-wrap:anywhere!important}
 .workspace-app .technique-catalog table.umc-fit td .status-badge{white-space:normal}
+
+/* Danh mục kỹ thuật: dòng chi tiết mở rộng (mã PL2, mã tương đương, HIS, nhóm) thay cho các cột phụ */
+.workspace-app .technique-catalog dl.tc-detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 24px;margin:0}
+.workspace-app .technique-catalog dl.tc-detail dt{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:3px}
+.workspace-app .technique-catalog dl.tc-detail dd{margin:0;font-size:12px}
