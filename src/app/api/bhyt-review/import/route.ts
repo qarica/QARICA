@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import readXlsxFile from "read-excel-file/node";
 import { csvToRows } from "@/lib/xlsx-rows";
 import { MAX_SOURCE_ROWS } from "@/lib/technique-sources";
-import { equivToPl1, parseReviewLines, runChecks, nameKey, licenseKey, type ResolverContext } from "@/lib/bhyt-review-engine";
+import { equivToPl1, findLinesHeader, parseReviewLines, runChecks, nameKey, licenseKey, type ResolverContext } from "@/lib/bhyt-review-engine";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
+import { parseXmlExtras, runXmlStandardChecks } from "@/lib/bhyt-xml-standard";
 
 export const runtime = "nodejs";
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -98,7 +99,10 @@ export async function POST(request: Request) {
   const normLines = lines.map((l) => ({ ...l, department: l.department && deptByName.has(l.department.toLowerCase()) ? l.department.toLowerCase() : null as string | null }));
   const nameOfLower = new Map((deps ?? []).map((d: any) => [String(d.name).trim().toLowerCase(), String(d.name).trim()]));
 
-  const drafts = runChecks(normLines, ctxData).map((f) => ({ ...f, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
+  // Chuẩn dữ liệu XML (QĐ 130/4750/3176/3556): chỉ chạy khi file có cột XML; lương cơ sở do người dùng nhập (không hard-code).
+  const basicSalary = Number(String(form?.get("basic_salary") ?? "").replace(/[^\d.]/g, "")) || null;
+  const xmlDrafts = runXmlStandardChecks(parseXmlExtras(rows, findLinesHeader(rows)), { basicSalary });
+  const drafts = [...runChecks(normLines, ctxData), ...xmlDrafts].map((f) => ({ ...f, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
   const byRule: Record<string, number> = {};
   for (const f of drafts) byRule[f.rule_code] = (byRule[f.rule_code] ?? 0) + 1;
   // Truy người chỉ định/thực hiện: nối mã hành nghề trong file với hồ sơ hành nghề đã quản lý (khớp số CCHN).

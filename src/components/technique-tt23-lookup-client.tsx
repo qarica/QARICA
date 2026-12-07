@@ -1,0 +1,112 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { NumberedPager as Pager } from "@/components/numbered-pager";
+import { TT23_LOOKUP_LABEL, TT23_LOOKUP_STATUSES, TT23_LOOKUP_TONE, type Tt23LookupStatus } from "@/lib/technique-tt23-lookup";
+
+type Row = {
+  ref_id: string; code: string; name: string; chapter: string | null; technique_class: string | null;
+  catalog_id: string | null; catalog_code: string | null; catalog_active: boolean | null;
+  approved_count: number; proposed_count: number; approved_depts: string | null; lookup_status: Tt23LookupStatus; pl1_codes: string | null;
+};
+
+function useDebounced<T>(value: T, ms = 300) {
+  const [v, setV] = useState(value);
+  useEffect(() => { const t = setTimeout(() => setV(value), ms); return () => clearTimeout(t); }, [value, ms]);
+  return v;
+}
+
+export function Tt23LookupClient({ chaptersByAppendix }: { chaptersByAppendix: Record<1 | 2, string[]> }) {
+  const [appendix, setAppendix] = useState<1 | 2>(1);
+  const chapters = chaptersByAppendix[appendix];
+  const [q, setQ] = useState("");
+  const [chapter, setChapter] = useState("");
+  const [status, setStatus] = useState("");
+  const [page, setPage] = useState(1);
+  const [rows, setRows] = useState<Row[]>([]);
+  const [total, setTotal] = useState(0);
+  const [stats, setStats] = useState<Record<string, number> | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const dq = useDebounced(q);
+
+  useEffect(() => { setPage(1); }, [dq, chapter, status, appendix]);
+  useEffect(() => { setChapter(""); setStats(null); }, [appendix]);
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    const sp = new URLSearchParams({ page: String(page), appendix: String(appendix) });
+    if (dq.trim()) sp.set("q", dq.trim());
+    if (chapter) sp.set("chapter", chapter);
+    if (status) sp.set("status", status);
+    if (!stats) sp.set("stats", "1");
+    fetch(`/api/technique-catalog/tt23?${sp}`)
+      .then(async (r) => ({ ok: r.ok, json: await r.json().catch(() => ({})) }))
+      .then(({ ok, json }) => {
+        if (!alive) return;
+        if (!ok) { setError(json.error || "Không tải được dữ liệu."); setRows([]); setTotal(0); return; }
+        setError(""); setRows(json.items ?? []); setTotal(json.total ?? 0);
+        if (json.stats) setStats(json.stats);
+      })
+      .catch(() => alive && setError("Không tải được dữ liệu."))
+      .finally(() => alive && setLoading(false));
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dq, chapter, status, page, appendix]);
+
+  const all = stats ? Object.values(stats).reduce((a, b) => a + b, 0) : 0;
+  return (
+    <section className="panel">
+      <div className="panel-title"><h2>Bộ danh mục kỹ thuật theo Thông tư 23</h2></div>
+      <div className="module-tabs" role="tablist" aria-label="Phụ lục TT23" style={{ margin: "0 19px 12px" }}>
+        <button type="button" role="tab" aria-selected={appendix === 1} className={appendix === 1 ? "active" : ""} onClick={() => setAppendix(1)}>Phụ lục 1 (mã chương.số)</button>
+        <button type="button" role="tab" aria-selected={appendix === 2} className={appendix === 2 ? "active" : ""} onClick={() => setAppendix(2)}>Phụ lục 2 (mã số)</button>
+      </div>
+      <div className="tc-kpis">
+        <div className="tc-kpi"><span>Tổng Phụ lục {appendix}</span><strong>{stats ? all.toLocaleString("vi-VN") : "…"}</strong></div>
+        {TT23_LOOKUP_STATUSES.map((s) => (
+          <div className="tc-kpi" key={s}><span>{TT23_LOOKUP_LABEL[s]}</span><strong>{stats ? (stats[s] ?? 0).toLocaleString("vi-VN") : "…"}</strong></div>
+        ))}
+      </div>
+      <div className="toolbar">
+        <div className="toolbar-left">
+          <input type="search" placeholder="Tìm theo mã hoặc tên kỹ thuật (vd: 18.132, nội soi dạ dày)…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Tìm kỹ thuật" />
+          <select value={chapter} onChange={(e) => setChapter(e.target.value)} aria-label="Chương" className="tc-select">
+            <option value="">Tất cả chương</option>
+            {chapters.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Tình trạng duyệt" className="tc-select">
+            <option value="">Mọi tình trạng duyệt</option>
+            {TT23_LOOKUP_STATUSES.map((s) => <option key={s} value={s}>{TT23_LOOKUP_LABEL[s]}</option>)}
+          </select>
+        </div>
+      </div>
+      {error ? <div className="alert error">{error}</div> : null}
+      <div className="table-wrap">
+        <table>
+          <thead><tr><th>Mã PL{appendix}</th><th>Tên kỹ thuật</th><th>Chương</th><th>Loại</th><th>Tình trạng duyệt</th><th>Khoa được duyệt</th></tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.ref_id}>
+                <td><span className="record-code-pill">{r.code}</span></td>
+                <td>{r.name}{appendix === 2 ? <small style={{ display: "block" }}>{r.pl1_codes ? `Tương ứng PL1: ${r.pl1_codes}` : "Chưa ánh xạ sang PL1"}</small> : null}</td>
+                <td>{r.chapter || "-"}</td>
+                <td>{r.technique_class || "-"}</td>
+                <td>
+                  <span className={`status-badge ${TT23_LOOKUP_TONE[r.lookup_status]}`}>{TT23_LOOKUP_LABEL[r.lookup_status]}</span>
+                  {r.lookup_status === "PROPOSED" ? <small> ({r.proposed_count} khoa đề xuất)</small> : null}
+                  {r.catalog_id && r.catalog_active === false ? <small> · ngưng dùng</small> : null}
+                </td>
+                <td>{r.lookup_status === "APPROVED" ? (r.approved_depts || `${r.approved_count} khoa`) : r.catalog_id ? <Link href="/technique-catalog/phe-duyet">Đề xuất/duyệt</Link> : "-"}</td>
+              </tr>
+            ))}
+            {!loading && !rows.length && !error ? <tr><td colSpan={6} className="empty-inline">Không có kỹ thuật phù hợp.</td></tr> : null}
+            {loading && !rows.length ? <tr><td colSpan={6} className="empty-inline">Đang tải…</td></tr> : null}
+          </tbody>
+        </table>
+      </div>
+      <Pager page={page} total={total} pageSize={50} onPage={setPage} />
+    </section>
+  );
+}

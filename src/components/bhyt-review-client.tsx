@@ -10,7 +10,7 @@ type StaffRow = { staff_code: string; practitioner_id: string | null; cnt: numbe
 type Row = Finding & { source: string; rule_code: string | null; item_code: string | null; item_name: string | null };
 type Summary = { open: number; high_open: number; amount_open: number; amount_rejected: number; by_issue: { issue_type: string; n: number }[] | null; by_department: { department_id: string | null; n: number }[] | null };
 type Preview = { lines: number; skipped: number; unknown_department_lines: number; findings: number; by_rule: Record<string, number>; rules_loaded: number; name_rules_matched: number; staff_codes: number; staff_resolved: number; price_checked_items: number; dept_checked_items: number; sample?: { case_ref: string; description: string; risk_level: string }[]; inserted?: number; duplicates?: number };
-const RULE_LABEL: Record<string, string> = { PRICE_ABOVE_NQ: "Đơn giá vượt giá NQ", ICD_MISSING: "Thiếu ICD", ICD_MISMATCH: "ICD không thuộc nhóm chỉ định", ICD_CONTRAINDICATED: "ICD thuộc nhóm chống chỉ định", TECHNIQUE_NOT_APPROVED_FOR_DEPT: "Kỹ thuật chưa duyệt cho khoa", DUPLICATE_ITEM: "Chỉ định lặp", NOT_CONCURRENT: "DVKT không thanh toán đồng thời", LIMIT_EXCEEDED: "Vượt giới hạn số lượng" };
+const RULE_LABEL: Record<string, string> = { PRICE_ABOVE_NQ: "Đơn giá vượt giá NQ", ICD_MISSING: "Thiếu ICD", ICD_MISMATCH: "ICD không thuộc nhóm chỉ định", ICD_CONTRAINDICATED: "ICD thuộc nhóm chống chỉ định", TECHNIQUE_NOT_APPROVED_FOR_DEPT: "Kỹ thuật chưa duyệt cho khoa", DUPLICATE_ITEM: "Chỉ định lặp", NOT_CONCURRENT: "DVKT không thanh toán đồng thời", LIMIT_EXCEEDED: "Vượt giới hạn số lượng", XML_BED_CODE_FORMAT: "Mã giường sai định dạng (QĐ 3556)", XML_ICD_MAIN_MULTIPLE: "Mã bệnh chính có nhiều hơn 1 mã", XML_ICD_SECONDARY_OVER_12: "Mã bệnh kèm theo vượt 12 mã", XML_COPAY_OVER_6TLCS: "Cùng chi trả lũy kế vượt 6 TLCS" };
 const RISK_TONE: Record<string, string> = { LOW: "muted", MEDIUM: "warning", HIGH: "danger" };
 const STATUS_TONE: Record<string, string> = { OPEN: "warning", EXPLAINED: "info", CORRECTED: "success", REJECTED: "danger", CLOSED: "muted" };
 const money = (v: number | null | undefined) => (v === null || v === undefined ? "—" : new Intl.NumberFormat("vi-VN").format(v) + " đ");
@@ -66,13 +66,14 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
   useEffect(() => { load(); }, [load]);
   useEffect(() => { setPage(1); }, [status, issue, risk, dept, staff, dq]);
 
+  const [basicSalary, setBasicSalary] = useState("");
   async function runImport(mode: "preview" | "commit") {
     const file = fileRef.current?.files?.[0];
     if (!file) { setMsg({ tone: "error", text: "Chọn file xuất từ HIS (.xlsx hoặc .csv)." }); return; }
     if (mode === "commit" && !window.confirm("Ghi các ca nghi sai lệch vào sổ rà soát? Ca đã có (cùng mã ca + quy tắc + mã mục) được giữ nguyên, không tạo trùng.")) return;
     setBusy(true); setMsg(null);
     try {
-      const fd = new FormData(); fd.append("file", file); fd.append("mode", mode);
+      const fd = new FormData(); fd.append("file", file); fd.append("mode", mode); if (basicSalary.trim()) fd.append("basic_salary", basicSalary);
       const res = await fetch("/api/bhyt-review/import", { method: "POST", body: fd });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error || "Không nhập được file.");
@@ -151,6 +152,7 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
             <p className="scope-note">Phần mềm không nối HIS: xuất file từ HIS (.xlsx/.csv) gồm mã ca/mã HSBA, khoa, ICD, mã dịch vụ/thuốc/VTYT, số lượng, đơn giá, thành tiền, ngày. <strong>Không đưa họ tên, ngày sinh, CCCD</strong>. Dòng dữ liệu gốc không được lưu, chỉ lưu các ca nghi sai lệch.</p>
             <div className="tc-actions">
               <input ref={fileRef} type="file" accept=".xlsx,.csv" aria-label="File xuất từ HIS" onChange={() => setPreview(null)} />
+              <input type="text" inputMode="numeric" value={basicSalary} onChange={(e) => { setBasicSalary(e.target.value); setPreview(null); }} placeholder="Lương cơ sở (VNĐ) — để kiểm trần cùng chi trả 6 TLCS" aria-label="Lương cơ sở" title="Chỉ dùng cho quy tắc cùng chi trả lũy kế vượt 6 tháng lương cơ sở (QĐ 3556). Để trống thì bỏ qua quy tắc này." />
               <button type="button" className="button secondary" disabled={busy} onClick={() => runImport("preview")}>Kiểm tra thử</button>
               {preview && !preview.sample ? null : preview ? <button type="button" className="button primary" disabled={busy || !preview.findings} onClick={() => runImport("commit")}>Ghi {preview.findings} ca vào sổ</button> : null}
             </div>
