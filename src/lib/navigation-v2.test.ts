@@ -15,6 +15,7 @@ const quickCapture = readFileSync("src/components/global-quick-capture.tsx", "ut
 
 const GROUP_IDS = [
   "operations",
+  "calendar",
   "quality-management",
   "digital-systems",
   "hsba-audit",
@@ -41,10 +42,10 @@ function groupBlock(source: string, id: string) {
 }
 
 describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
-  it("defines exactly 12 primary groups (Việc của tôi is intentionally not a sidebar group - see the topbar test below; Kế hoạch công việc removed from the sidebar by explicit request, 2026-11-13)", () => {
+  it("defines exactly 13 primary groups (Việc của tôi is intentionally not a sidebar group - see the topbar test below; Kế hoạch công việc removed from the sidebar by explicit request, 2026-11-13)", () => {
     for (const id of GROUP_IDS) expect(navigation.match(new RegExp(`id: "${id}"`, "g"))?.length).toBe(1);
     // no additional group ids besides these twelve
-    expect(navigation.match(/id: "[a-z-]+"/g)?.length).toBe(12);
+    expect(navigation.match(/id: "[a-z-]+"/g)?.length).toBe(13);
     expect(navigation).not.toContain('id: "work-plans"');
     expect(navigation).toContain('label: "Điều hành chất lượng"');
     expect(navigation).toContain('label: "Quản lý chất lượng"');

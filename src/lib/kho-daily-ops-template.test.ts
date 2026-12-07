@@ -65,7 +65,7 @@ describe("Sidebar = nhóm, tab ngang = trang trong nhóm", () => {
   });
   it("trang Lịch chỉ còn 1 hàng tab; trang con có cùng thanh tab nhóm", () => {
     expect(read("src/app/(app)/calendar/layout.tsx")).not.toContain("<nav");
-    for (const sub of ["recurring", "blueprint", "gantt"]) expect(read(`src/app/(app)/calendar/${sub}/page.tsx`)).toContain('<NavGroupBar group="operations" active="/calendar"');
+    for (const sub of ["recurring", "blueprint", "gantt"]) expect(read(`src/app/(app)/calendar/${sub}/page.tsx`)).toContain('<NavGroupBar group="calendar" active="/calendar"');
   });
 });
 

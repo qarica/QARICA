@@ -25,7 +25,6 @@ export const WORKSPACES: WorkspaceDefinition[] = [
     eyebrow: "Kế hoạch · điều phối",
     tabs: [
       { label: "Kế hoạch", href: "/plans", icon: "calendar-range", anyPermissions: ["plans.view", "plans.manage"] },
-      { label: "Lịch công tác", href: "/calendar", icon: "calendar-days", permission: "dashboard.view" },
     ],
   },
   {

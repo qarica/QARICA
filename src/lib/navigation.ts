@@ -58,6 +58,15 @@ const NAV_GROUPS: NavGroupDef[] = [
       { label: "Kế hoạch & Điều hành", icon: "target", workspaceRoot: "/plans" },
     ],
   },
+  // Yêu cầu tường minh: "Tách lịch công tác thành menu riêng" - không còn là tab con của Kế hoạch & Điều hành.
+  {
+    id: "calendar",
+    label: "Lịch công tác",
+    icon: "calendar-days",
+    children: [
+      { label: "Lịch công tác", href: "/calendar", icon: "calendar-days", anyPermissions: ["dashboard.view", "tasks.view", "plans.view", "plans.manage", "monitoring.view", "monitoring.perform", "inspections.view"] },
+    ],
+  },
   {
     id: "quality-management",
     label: "Quản lý chất lượng",
