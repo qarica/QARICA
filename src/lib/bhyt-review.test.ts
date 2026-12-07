@@ -167,3 +167,37 @@ describe("Rà soát BHYT: giới hạn số lượng theo ngày/ca", () => {
     expect(f.map((x) => x.case_ref).sort()).toEqual(["A", "B", "C"]);
   });
 });
+
+import { BED_CODE_RE, parseXmlExtras, runXmlStandardChecks } from "./bhyt-xml-standard";
+describe("Chuẩn dữ liệu XML theo QĐ 3556", () => {
+  const rows = [
+    ["MA_LK", "MA_DICH_VU", "MA_BENH_CHINH", "MA_BENH_KT", "MA_GIUONG", "T_BNCCT", "T_BNCCT_LK"],
+    ["C1", "X1", "I10;E11", "A00;A01;A02;A03;A04;A05;A06;A07;A08;A09;A10;A11;A12;A13", "H.4.020", "5000000", "10000000"],
+    ["C1", "X2", "I10;E11", "", "H4020", "", ""],
+    ["C2", "X1", "I10", "", "T.1.001.K03", "100", "0"],
+  ];
+  it("mã giường đúng/sai định dạng", () => {
+    expect(BED_CODE_RE.test("H.4.020")).toBe(true);
+    expect(BED_CODE_RE.test("H.4.020.K03")).toBe(true);
+    expect(BED_CODE_RE.test("H4020")).toBe(false);
+    expect(BED_CODE_RE.test("H.5.020")).toBe(false);
+  });
+  it("phát hiện nhiều mã bệnh chính, >12 mã kèm theo, sai mã giường", () => {
+    const f = runXmlStandardChecks(parseXmlExtras(rows, 0));
+    const codes = f.map((x) => `${x.case_ref}:${x.rule_code}`);
+    expect(codes).toContain("C1:XML_ICD_MAIN_MULTIPLE");
+    expect(codes).toContain("C1:XML_ICD_SECONDARY_OVER_12");
+    expect(codes).toContain("C1:XML_BED_CODE_FORMAT");
+    expect(codes.filter((c) => c.startsWith("C2:"))).toEqual([]);
+  });
+  it("trần cùng chi trả 6 TLCS chỉ chạy khi có lương cơ sở, không hard-code", () => {
+    expect(runXmlStandardChecks(parseXmlExtras(rows, 0)).some((x) => x.rule_code === "XML_COPAY_OVER_6TLCS")).toBe(false);
+    const f = runXmlStandardChecks(parseXmlExtras(rows, 0), { basicSalary: 2_000_000 });
+    const c = f.find((x) => x.rule_code === "XML_COPAY_OVER_6TLCS");
+    expect(c?.case_ref).toBe("C1");
+    expect(c?.amount_at_risk).toBe(3_000_000);
+  });
+  it("file không có cột chuẩn XML thì không phát sinh kết quả", () => {
+    expect(parseXmlExtras([["Mã ca", "Mã dịch vụ"], ["C1", "X"]], 0)).toEqual([]);
+  });
+});

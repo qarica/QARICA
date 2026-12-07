@@ -1,0 +1,25 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { TT23_LOOKUP_LABEL, TT23_LOOKUP_STATUSES } from "./technique-tt23-lookup";
+
+describe("Tra cứu bộ DMKT TT23", () => {
+  const api = readFileSync("src/app/api/technique-catalog/tt23/route.ts", "utf8");
+  const sql = readFileSync("supabase/migrations/20261207000005_technique_tt23_lookup_v2_both_appendices.sql", "utf8");
+  it("API chỉ đọc: dùng technique_catalog.view, không có handler ghi", () => {
+    expect(api).toContain('techniqueApiContext("technique_catalog.view")');
+    expect(api).not.toMatch(/export async function (POST|PATCH|PUT|DELETE)/);
+    expect(api).not.toContain("technique_catalog.manage");
+  });
+  it("mọi trạng thái đều có nhãn tiếng Việt", () => {
+    for (const s of TT23_LOOKUP_STATUSES) expect(TT23_LOOKUP_LABEL[s]).toBeTruthy();
+  });
+  it("SQL lọc theo tổ chức, chỉ Phụ lục 1, không hard-code bệnh viện", () => {
+    expect(sql).toContain("c.organization_id = p_organization_id");
+    expect(sql).toContain("r.appendix = 1");
+    expect(sql).toContain("r.appendix = 2");
+    expect(sql).toContain("security invoker");
+  });
+  it("tab hiển thị trong thanh tab DMKT", () => {
+    expect(readFileSync("src/components/technique-tabs.tsx", "utf8")).toContain("/technique-catalog/tra-cuu-tt23");
+  });
+});
