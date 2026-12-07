@@ -4,6 +4,7 @@ import { useState } from "react";
 import { DuplicateHint } from "@/components/duplicate-hint";
 import Link from "next/link";
 import { routeForRecord } from "@/lib/record-route";
+import { suggestIncidentClassification } from "@/lib/incident-suggest";
 
 type Department = { id: string; label: string };
 
@@ -34,6 +35,8 @@ export function IncidentQuickReportClient({
   const [harm, setHarm] = useState<string>("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const suggestion = suggestIncidentClassification(description);
+  const harmLabel = HARM_OPTIONS.find((o) => o.value === suggestion.harm)?.label;
   const [result, setResult] = useState<{ record_id: string; record_code: string } | null>(null);
 
   async function submit(e: React.FormEvent) {
@@ -108,6 +111,11 @@ export function IncidentQuickReportClient({
         <span>Mô tả ngắn gọn về sự cố *</span>
         <textarea rows={4} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Việc gì xảy ra, ở đâu, với ai - ghi nhanh sự việc, chi tiết bổ sung sau." />
       </label>
+      {(suggestion.harm && suggestion.harm !== harm) || suggestion.topics.length ? <div className="alert info" role="note" style={{ fontSize: 13 }}>
+        <strong>Gợi ý ban đầu (bạn quyết định):</strong>
+        {suggestion.topics.length ? <div>Có vẻ liên quan: {suggestion.topics.join(", ")}.</div> : null}
+        {suggestion.harm && suggestion.harm !== harm ? <div>Mức ảnh hưởng có thể là <strong>{harmLabel}</strong> vì {suggestion.harmReason}. <button type="button" className="button tertiary small" onClick={() => setHarm(suggestion.harm!)}>Áp dụng</button></div> : null}
+      </div> : null}
       <DuplicateHint type="INCIDENT" title={description} departmentId={departmentId} date={new Date().toISOString().slice(0, 10)} hrefBase="/incidents" />
       <div className="field">
         <span>Mức độ ảnh hưởng ban đầu (tuỳ chọn)</span>
