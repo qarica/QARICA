@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Icon } from "@/components/icon";
 
 import { VnDateInput } from "@/components/vn-date-input";
@@ -68,9 +68,8 @@ export function EmrCommandCenter({canManage=false}:{canManage?:boolean}){
   fetch(`/api/emr/dashboard${qs.toString()?`?${qs.toString()}`:""}`).then(async r=>{const j=await r.json().catch(()=>null);if(!r.ok||!j?.ok)throw new Error(j?.error||"Không tải được dữ liệu EMR.");setData(j)}).catch(e=>setError(e instanceof Error?e.message:"Không tải được dữ liệu EMR."));
  }
  // eslint-disable-next-line react-hooks/exhaustive-deps
- useEffect(()=>{load(from,to)},[]);
+ useEffect(()=>{load(from,to)},[from,to]); // tự tải lại khi đổi khoảng ngày (mặc định: đầu năm → hôm nay), không cần nút Áp dụng
  async function seedDept(id:string){const r=await fetch("/api/emr/seed-department",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({department_id:id})});const j=await r.json().catch(()=>null);if(!r.ok){setError(j?.error||"Không nạp được hạng mục khởi đầu.");return}load(from,to);}
- function applyFilter(e:FormEvent){e.preventDefault();load(from,to);}
  if(error)return <div className="alert error">{error}</div>; if(!data)return <div className="empty-state">Đang tổng hợp dữ liệu EMR...</div>;
  const blocked=data.counts.BLOCKED||0, active=data.counts.IN_PROGRESS||0, todo=data.counts.TODO||0, done=data.counts.DONE||0;
  const donutTotal=Math.max(1,data.total); const doneDeg=done/donutTotal*360; const activeDeg=(done+active)/donutTotal*360; const todoDeg=(done+active+todo)/donutTotal*360;
@@ -82,15 +81,12 @@ export function EmrCommandCenter({canManage=false}:{canManage?:boolean}){
  const signatureCategory=data.categories.find(c=>c.code==="CHU_KY_SO");
  return <div className="emr-command emr-mobile-redesign">
   <div className="emr-title"><div className="title-with-icon"><span className="icon-badge"><Icon name="building-2" size={20}/></span><div><div className="crumb">EMR <b>›</b> Tổng quan</div><h2>Trung tâm Điều hành Bệnh án điện tử (EMR)</h2><p>Theo dõi tiến độ triển khai, vận hành và tuân thủ bệnh án điện tử</p></div></div>
-   <form className="emr-filters" onSubmit={applyFilter}>
+   <form className="emr-filters" onSubmit={(e)=>e.preventDefault()}>
     <span><Icon name="calendar-days" size={15}/> Cập nhật {new Date(data.generatedAt).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}</span>
     <label className="emr-filter-field">Từ ngày<VnDateInput value={from} max={to||undefined} onChange={(e)=>setFrom(e.target.value)}/></label>
     <label className="emr-filter-field">Đến ngày<VnDateInput value={to} min={from||undefined} onChange={(e)=>setTo(e.target.value)}/></label>
-    <button type="submit" className="button primary small">Áp dụng</button>
-    {data.filter?.active ? <button type="button" className="button tertiary small" onClick={()=>{setFrom("");setTo("");load("","");}}>Xóa lọc</button> : null}
    </form>
   </div>
-  {data.filter?.active ? <div className="emr-filter-note"><Icon name="info" size={14}/> Đang lọc theo hạng mục có hạn xử lý (due date) trong khoảng {data.filter.from||"…"} - {data.filter.to||"…"}.</div> : null}
   <div className="emr-kpis">
    <Kpi icon="gauge" label="Mức độ triển khai EMR" value={data.completion===null?"-":`${data.completion}%`} note={`${done}/${data.total} hạng mục hoàn tất`} tone="blue"/>
    <Kpi icon="building-2" label="Khoa đã Go-live" value={`${liveDepartments}/${totalDepartmentsWithData}`} note="Đã hoàn tất 100% hạng mục" tone="green"/>

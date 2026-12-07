@@ -42,6 +42,10 @@ export async function LabSuppliesKindPage({ kind }: { kind: SupplyKind }) {
   return (
     <div className="page-stack">
       <PageHeader eyebrow="KHOA XÉT NGHIỆM" title={KIND_LABEL[kind]} description={KIND_DESCRIPTION[kind]} icon={kind === "chemical" ? "droplets" : "archive"} />
+      <nav className="cw-tabs" aria-label="Loại kho">
+        <a href="/lab-supplies/hoa-chat" className={kind === "chemical" ? "active" : ""} aria-current={kind === "chemical" ? "page" : undefined}>Kho hóa chất</a>
+        <a href="/lab-supplies/vat-tu" className={kind === "supply" ? "active" : ""} aria-current={kind === "supply" ? "page" : undefined}>Kho vật tư</a>
+      </nav>
       {loadError ? <div className="alert error">Không tải được dữ liệu kho: {loadError.message}</div> : null}
       <LabSuppliesClient
         supplyKind={kind}

@@ -7,7 +7,6 @@ import { IndicatorQualityOverview } from "@/components/indicator-quality-overvie
 import { PageHeader } from "@/components/page-header";
 import { RegistryModuleWorkspace } from "@/components/registry-module-workspace";
 import { RiskProactiveOverview } from "@/components/risk-proactive-overview";
-import { TqmPrincipleLine } from "@/components/tqm-principle-line";
 import { TqmRegistryOverview } from "@/components/tqm-registry-overview";
 import { hasAnyPermission, requireUserContext } from "@/lib/auth";
 import { canCreateDomainRecord } from "@/lib/domain-create-spec";
@@ -43,13 +42,9 @@ export async function RegistryModulePage({config,topSlot,recordFilter,headerExtr
  const proactiveRiskType=createType&&RISK_PROACTIVE_TYPES.has(createType)?createType:null;
  const indicatorType=createType==="INDICATOR_MEASUREMENT";
  return <div className="page-stack registry-module-page modern-module-page tqm-registry-page">
-  <PageHeader eyebrow={`${config.eyebrow} · NĂM ${year}`} title={config.title} description={config.description} icon={config.icon} actions={headerExtra||(canCreate&&createType)?<>{headerExtra}{canCreate&&createType?<DomainCreateClient recordType={createType} workYear={year}/>:null}</>:null}/>
-  {/* Nguyên tắc TQM của module: gộp banner "Quản lý theo quá trình" cũ (khối riêng + 2 ô số) thành 1 dòng ngay dưới tiêu đề.
-      Giữ đủ nội dung: mục đích, số bước quy trình và các nghiệp vụ liên kết (bấm được). */}
-  <TqmPrincipleLine purpose={spec?.purpose||config.foundationNote||ux.principle} workflow={ux.workflow} principle={ux.principle} related={ux.related} showSteps={!!topSlot}/>
+  <PageHeader eyebrow={`${config.eyebrow} · NĂM ${year}`} title={config.title} description={config.description} icon={config.icon} actions={headerExtra||config.tabs?.length||(canCreate&&createType)?<>{config.tabs?.map(tab=><a className="button secondary" href={tab.href} key={tab.href}>{tab.label}</a>)}{headerExtra}{canCreate&&createType?<DomainCreateClient recordType={createType} workYear={year}/>:null}</>:null}/>
   {topSlot}
   {recordFilter?<div className="scope-note registry-filter-note">Đang lọc: <strong>{recordFilter.label}</strong> ({raw.length} hồ sơ) · <Link className="table-link" href={recordFilter.clearHref}>Bỏ lọc</Link></div>:null}
-  {config.tabs?.length?<nav className="module-tabs" aria-label="Chức năng liên quan">{config.tabs.map(tab=><a href={tab.href} key={tab.href}>{tab.label}</a>)}</nav>:null}
   {error?<div className="alert error">Không tải được dữ liệu: {error.message}</div>:null}
   {registryTruncated?<div className="alert warning">Danh sách đang hiển thị {REGISTRY_PAGE_SIZE} hồ sơ cập nhật gần nhất. Hãy dùng bộ lọc hoặc phân trang trước khi xem đây là toàn bộ dữ liệu.</div>:null}
   {indicatorType?<IndicatorQualityOverview rows={rows} year={year} canSync={user.permissions.includes("indicators.enter")||user.permissions.includes("indicators.manage")}/>:assessmentType?<AssessmentInspectionOverviewV2 rows={rows} recordType={assessmentType}/>:correctiveType?<CorrectiveSafetyOverview rows={rows} recordType={correctiveType}/>:proactiveRiskType?<RiskProactiveOverview rows={rows} recordType={proactiveRiskType}/>:<TqmRegistryOverview rows={rows} recordType={createType||config.recordTypes[0]||"RECORD"}/>} 

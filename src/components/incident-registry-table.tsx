@@ -87,7 +87,7 @@ export function IncidentRegistryTable({ rows, title = "Danh sách sự cố & ph
         { key: "status", label: "Trạng thái", render: (r) => <StatusBadge status={r.status} /> },
         ...(mode === "feedback" ? [] : [{ key: "harm", label: mode === "mixed" ? "Mức tổn hại / Loại phản ánh" : "Mức tổn hại", render: (r: IncidentRegistryRow) => <HarmBadge label={r.harmLabel} tone={r.harmTone} /> }]),
         ...(mode === "feedback" ? [{ key: "reporter", label: "Kênh tiếp nhận", render: (r: IncidentRegistryRow) => r.reporterLabel }] : mode === "mixed" ? [] : [{ key: "reporter", label: "Người báo cáo", render: (r: IncidentRegistryRow) => r.reporterLabel }]),
-        { key: "act", label: "Thao tác", render: (r) => <Link className="incident-registry-view" href={r.route} title="Xem chi tiết"><Icon name="eye" size={16} /></Link> },
+        { key: "act", label: "Thao tác", render: (r) => <Link className="umc-detail-btn incident-registry-view" href={r.route} title="Xem chi tiết">Chi tiết <span aria-hidden="true">▾</span></Link> },
       ]}
     />
   </section>;

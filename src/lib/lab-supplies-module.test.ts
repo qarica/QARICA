@@ -128,9 +128,8 @@ describe("Trang /lab-supplies, điều hướng độc lập và UI", () => {
     const nav = read("src/lib/navigation.ts");
     expect(nav).toContain('id: "lab-supplies"');
     expect(nav).toContain('href: "/lab-supplies/hoa-chat"');
-    expect(nav).toContain('href: "/lab-supplies/vat-tu"');
     expect(nav).toContain('permission: "lab_supplies.view"');
-    expect(nav.match(/href: "\/lab-supplies\//g)?.length).toBe(2);
+    expect(nav.match(/href: "\/lab-supplies\//g)?.length).toBe(1);
   });
 
   const client = read("src/components/lab-supplies-client.tsx");

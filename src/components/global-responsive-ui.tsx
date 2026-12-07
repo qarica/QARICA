@@ -143,7 +143,21 @@ function formatIsoTexts(root: ParentNode) {
 
 // Bước nhanh (chèn cột STT + đổi ngày): chạy NGAY trong callback của MutationObserver (trước lúc vẽ)
 // để bảng không "nhảy" cột/chữ sau khi đã hiện - nguyên nhân cảm giác giật khi đổi màn hình.
+// Mọi nút "Xuất Excel/Xuất danh sách…" đều thành 1 nút biểu tượng Excel duy nhất (chỉ CSS + title, không đụng nội dung do React quản lý).
+const XLSX_LABEL = /^\s*(xuất|tải)\s+(excel|danh sách|báo cáo excel|file excel)/i;
+function markExcelButtons(root: ParentNode) {
+  for (const el of Array.from(root.querySelectorAll<HTMLElement>("main :is(button,a,summary)"))) {
+    if (el.classList.contains("umc-xlsx")) continue;
+    const text = (el.textContent || "").trim();
+    if (text.length > 40 || !XLSX_LABEL.test(text)) continue;
+    el.classList.add("umc-xlsx");
+    if (!el.getAttribute("title")) el.setAttribute("title", text.replace(/\s*\(\d+\)\s*$/, ""));
+    if (!el.getAttribute("aria-label")) el.setAttribute("aria-label", text);
+  }
+}
+
 export function applyQuickUi(root: ParentNode = document) {
+  markExcelButtons(root);
   for (const table of Array.from(root.querySelectorAll<HTMLTableElement>("main table"))) ensureStt(table);
   formatIsoTexts(root);
 }
@@ -165,6 +179,8 @@ function layoutTable(table: HTMLTableElement) {
     if (!overflows()) return;
     table.classList.remove("umc-fit");
   }
+  // Màn hình rộng: giữ mỗi bản ghi 1 hàng (cho cuộn ngang nếu cần), KHÔNG đổi sang thẻ nhiều cột làm trang dài ra.
+  if (window.innerWidth >= 900) return;
   // Ma trận có ô tick (vd phân quyền theo vai trò) giữ dạng bảng: chuyển thẻ làm mất so sánh giữa các cột.
   if (cols < 5 || table.querySelectorAll('tbody input[type="checkbox"]').length >= 3) return;
   labelCells(table);

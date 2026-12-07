@@ -44,12 +44,12 @@ describe("EMR Timeline - declare đầu việc lớn / đầu việc con", () =>
   });
 
   it("the client has a create button for đầu việc lớn, and a per-row create button for đầu việc con", () => {
-    expect(client).toContain("+ Thêm đầu việc lớn");
+    expect(client).toContain("+ Thêm mới");
     expect(client).toContain("+ Đầu việc con");
   });
 
   it("only canManage can see the create/edit/delete controls - read-only users just see the list", () => {
-    expect(client).toContain("{canManage ? <button type=\"button\" className=\"button primary small\" onClick={openCreateParent}>+ Thêm đầu việc lớn</button> : null}");
+    expect(client).toContain("{canManage ? <button type=\"button\" className=\"button primary small\" onClick={openCreateParent}>+ Thêm mới</button> : null}");
   });
 
   // 3 cấp: cuộn tiến độ Gantt phải tính trên LÁ (leaf) ở đáy cây (khoa, hoặc
