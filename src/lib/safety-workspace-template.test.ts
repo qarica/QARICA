@@ -18,7 +18,8 @@ describe("Sự cố & Phản ánh theo khuôn Kho hóa chất", () => {
     expect(bar).toContain('export const SAFETY_ALERT_PERMISSIONS = ["safety_alert.view", "safety_alert.edit", "safety_alert.publish"];');
     expect(readFileSync("src/app/(app)/feedback/page.tsx", "utf8")).toContain('redirect(overdue === "1" ? "/incidents?kind=feedback&filter=feedback_overdue" : "/incidents?kind=feedback")');
     expect(inc).toContain('kind={kind}');
-    expect(inc).toContain('recordType="FEEDBACK"');
+    expect(inc).toContain("<IntakeCreateMenu");
+    expect(readFileSync("src/components/intake-create-menu.tsx", "utf8")).toContain('recordType="FEEDBACK"');
     expect(table).toContain('label: "Loại"');
     expect(readFileSync("src/app/(app)/safety-alerts/page.tsx", "utf8")).toContain('<SafetyWorkspaceBar active="lessons" year={year} />');
     expect(inc).toContain("<SafetyWorkspaceBar active={tab} year={year} kind={kind}/>");
