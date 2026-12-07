@@ -5,6 +5,28 @@ import { createClient } from "@/lib/supabase/server";
 
 const WORKFLOW_RPC = "qlcl_indicator_measurement_transition_v1";
 
+// Thông báo lỗi của hàm DB là tiếng Anh; dịch sang tiếng Việt để người dùng biết sai ở đâu.
+const INDICATOR_ERRORS: [RegExp, string][] = [
+  [/cannot be negative/i, "Số liệu không được âm."],
+  [/numerator and positive denominator/i, "Cần nhập tử số và mẫu số lớn hơn 0."],
+  [/average requires/i, "Chỉ số trung bình cần giá trị đo hoặc tử số và mẫu số lớn hơn 0."],
+  [/count value is required/i, "Cần nhập giá trị đếm."],
+  [/raw indicator value is required/i, "Cần nhập giá trị đo."],
+  [/only draft or returned/i, "Chỉ sửa được kỳ đo ở trạng thái Nháp hoặc Bị trả lại."],
+  [/only submitted measurements may be verified/i, "Chỉ xác minh được kỳ đo đã gửi."],
+  [/only submitted measurements may be returned/i, "Chỉ trả lại được kỳ đo đã gửi."],
+  [/only verified measurements may be locked/i, "Chỉ khóa được kỳ đo đã xác minh."],
+  [/calculated indicator value is required/i, "Chưa có kết quả tính toán, không thể xác minh."],
+  [/return reason is required/i, "Cần ghi lý do trả lại."],
+  [/target_range requires/i, "Chỉ số dạng khoảng mục tiêu cần cấu hình cận dưới và cận trên."],
+  [/assignment is not active/i, "Phân công chỉ số không còn hoạt động."],
+  [/required indicator workflow parameters/i, "Thiếu thông tin bắt buộc của kỳ đo."],
+];
+function indicatorErrorMessage(raw: string, fallback: string) {
+  for (const [re, text] of INDICATOR_ERRORS) if (re.test(raw)) return text;
+  return fallback;
+}
+
 function numberOrNull(value: unknown) {
   if (value === null || value === undefined || value === "") return null;
   const parsed = Number(value);
@@ -52,10 +74,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   });
 
   if (error) {
-    const message = rpcErrorMessage(error, "Không thể cập nhật kỳ đo chỉ số.");
+    const rawMessage = rpcErrorMessage(error, "");
+    const message = indicatorErrorMessage(String(error.message || ""), rpcErrorMessage(error, "Không thể cập nhật kỳ đo chỉ số."));
     const status =
-      /outside current organization|not active/i.test(message) ? 403 :
-      /only draft|only returned|only submitted|only verified|required|unsupported|cannot be negative|positive denominator|not found|target_range/i.test(message) ? 409 :
+      /outside current organization|not active/i.test(String(error.message || "") + rawMessage) ? 403 :
+      /only draft|only returned|only submitted|only verified|required|unsupported|cannot be negative|positive denominator|not found|target_range/i.test(String(error.message || "") + rawMessage) ? 409 :
       400;
     return NextResponse.json({ error: message }, { status });
   }
