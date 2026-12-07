@@ -14,7 +14,6 @@ export default async function IndicatorsPage({ searchParams }: { searchParams: P
   const recordFilter: RegistryRecordFilter | undefined = hit ? { recordIds: hit.ids, label: hit.label, clearHref: "/indicators" } : undefined;
   return (
     <div className="indicators-mobile-redesign">
-      {canEnter ? <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}><IndicatorImportButton /></div> : null}
       <RegistryModulePage
         config={{
           eyebrow: "ĐO LƯỜNG & GIÁM SÁT",
@@ -27,6 +26,7 @@ export default async function IndicatorsPage({ searchParams }: { searchParams: P
         }}
         topSlot={<MeasureWorkspaceBar active="indicators" year={year} />}
         recordFilter={recordFilter}
+        headerExtra={canEnter ? <IndicatorImportButton /> : undefined}
       />
     </div>
   );

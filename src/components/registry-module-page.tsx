@@ -29,7 +29,7 @@ const REGISTRY_PAGE_SIZE = 1000;
 // topSlot: khối điều hướng/“Cần xử lý” của cụm nghiệp vụ (vd Khắc phục & CAPA) đặt ngay dưới tiêu đề.
 // recordFilter: lọc danh sách theo 1 tập hồ sơ cụ thể khi người dùng bấm một mục “Cần xử lý” (vd điểm chưa đạt quá hạn).
 export type RegistryRecordFilter={recordIds:string[];label:string;clearHref:string};
-export async function RegistryModulePage({config,topSlot,recordFilter}:{config:RegistryModuleConfig;topSlot?:React.ReactNode;recordFilter?:RegistryRecordFilter}){
+export async function RegistryModulePage({config,topSlot,recordFilter,headerExtra}:{config:RegistryModuleConfig;topSlot?:React.ReactNode;recordFilter?:RegistryRecordFilter;headerExtra?:React.ReactNode}){
  const {user}=await requireUserContext();if(!hasAnyPermission(user,config.permissions))redirect("/dashboard?forbidden=1");
  const supabase=await createClient();const year=await getWorkYear();const ux=getModuleUx(config.recordTypes);const spec=getModuleOperatingSpec(config.recordTypes);const createType=config.recordTypes.length===1?config.recordTypes[0]:null;const canCreate=!!createType&&canCreateDomainRecord(user.permissions,createType);
  const {data,error}=await supabase.from("records").select("id,record_type,record_code,title,lifecycle_status,owner_department_id,owner_user_id,created_at,updated_at").in("record_type",config.recordTypes).eq("work_year",year).order("updated_at",{ascending:false}).range(0,REGISTRY_PAGE_SIZE-1);
@@ -43,7 +43,7 @@ export async function RegistryModulePage({config,topSlot,recordFilter}:{config:R
  const proactiveRiskType=createType&&RISK_PROACTIVE_TYPES.has(createType)?createType:null;
  const indicatorType=createType==="INDICATOR_MEASUREMENT";
  return <div className="page-stack registry-module-page modern-module-page tqm-registry-page">
-  <PageHeader eyebrow={`${config.eyebrow} · NĂM ${year}`} title={config.title} description={config.description} icon={config.icon} actions={canCreate&&createType?<DomainCreateClient recordType={createType} workYear={year}/>:null}/>
+  <PageHeader eyebrow={`${config.eyebrow} · NĂM ${year}`} title={config.title} description={config.description} icon={config.icon} actions={headerExtra||(canCreate&&createType)?<>{headerExtra}{canCreate&&createType?<DomainCreateClient recordType={createType} workYear={year}/>:null}</>:null}/>
   {/* Nguyên tắc TQM của module: gộp banner "Quản lý theo quá trình" cũ (khối riêng + 2 ô số) thành 1 dòng ngay dưới tiêu đề.
       Giữ đủ nội dung: mục đích, số bước quy trình và các nghiệp vụ liên kết (bấm được). */}
   <TqmPrincipleLine purpose={spec?.purpose||config.foundationNote||ux.principle} workflow={ux.workflow} principle={ux.principle} related={ux.related} showSteps={!!topSlot}/>
