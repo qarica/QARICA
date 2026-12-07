@@ -6,7 +6,7 @@ describe("Đánh giá & Kiểm tra theo khuôn Kho hóa chất", () => {
   const bar = readFileSync("src/components/assessment-workspace-bar.tsx", "utf8");
 
   it("thanh dùng chung có đủ 3 tab (Đoàn ngoài gộp Đánh giá ngoài + Tiếp đoàn), gắn vào các trang", () => {
-    for (const label of ["Tự đánh giá", "Đoàn ngoài", "Audit / Tracer"]) expect(bar).toContain(`label: "${label}"`);
+    for (const label of ["Tự đánh giá", "Đoàn ngoài", "Đánh giá nội bộ / Truy vết"]) expect(bar).toContain(`label: "${label}"`);
     expect(bar).toContain("<WorkspaceFlowBar ");
     for (const [page, active] of [["assessments", "self"], ["external-assessments", "external"], ["audits", "audit"]]) {
       expect(readFileSync(`src/app/(app)/${page}/page.tsx`, "utf8")).toContain(`<AssessmentWorkspaceBar active="${active}" year={year} />`);

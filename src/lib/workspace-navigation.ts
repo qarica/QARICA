@@ -49,7 +49,7 @@ export const WORKSPACES: WorkspaceDefinition[] = [
     tabs: [
       { label: "Tự đánh giá", href: "/assessments", icon: "badge-check", anyPermissions: ["criteria.view", "criteria.assess", "criteria.review", "criteria.manage"] },
       { label: "Đoàn ngoài", href: "/external-assessments", icon: "search-check", anyPermissions: ["criteria.view", "criteria.assess", "criteria.review", "criteria.manage", "inspections.view", "inspections.manage"] },
-      { label: "Audit / Tracer", href: "/audits", icon: "search-check", anyPermissions: ["audit.view", "audit.perform", "audit.manage"] },
+      { label: "Đánh giá nội bộ / Truy vết", href: "/audits", icon: "search-check", anyPermissions: ["audit.view", "audit.perform", "audit.manage"] },
     ],
   },
   {

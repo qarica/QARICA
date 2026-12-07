@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
-// Audit HSBA (Hồ sơ bệnh án): kỳ báo cáo (period) phải tính theo tháng hồ sơ
+// đánh giá nội bộ HSBA (Hồ sơ bệnh án): kỳ báo cáo (period) phải tính theo tháng hồ sơ
 // RA VIỆN, không phải tháng thực hiện audit (audit thường làm sau khi bệnh
 // nhân đã ra viện, có thể rơi sang tháng sau - nếu không tính theo tháng ra
 // viện, báo cáo tháng sẽ sai). discharge_date chỉ là mốc ngày - không phải

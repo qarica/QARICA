@@ -179,7 +179,7 @@ export function validatePlanAutomationOutput(output: PlanAutomationOutput, dueDa
   if (output.kind === "MONITORING" && output.monitoring_recurrence !== "ONCE" && !output.monitoring_recurrence_end_date && !planEnd) return "Giám sát định kỳ cần ngày kết thúc lịch hoặc ngày kết thúc kế hoạch.";
   if (output.kind === "MONITORING" && output.monitoring_recurrence_end_date && dueDate && output.monitoring_recurrence_end_date < dueDate) return "Ngày kết thúc lịch giám sát không được trước đợt đầu tiên.";
   if (output.kind === "ASSESSMENT" && !output.ref_id) return "Tự đánh giá cần chọn bộ tiêu chí đã phát hành.";
-  if (output.kind === "AUDIT" && !output.audit_type) return "Audit/Tracer cần xác định loại đánh giá.";
+  if (output.kind === "AUDIT" && !output.audit_type) return "Đánh giá nội bộ / Truy vết cần xác định loại đánh giá.";
   return null;
 }
 

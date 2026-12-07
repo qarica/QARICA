@@ -24,7 +24,7 @@ const TYPE_LABELS: Record<string, string> = {
   IMPROVEMENT_PROPOSAL: "Đề xuất cải tiến",
   ASSESSMENT: "Tự đánh giá",
   EXTERNAL_ASSESSMENT: "Đánh giá ngoài",
-  AUDIT: "Audit / Tracer",
+  AUDIT: "Đánh giá nội bộ / Truy vết",
   SAFETY_ALERT: "Bài học / Cảnh báo",
   FEEDBACK: "Phản ánh / Góp ý",
 };

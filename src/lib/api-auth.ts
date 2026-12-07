@@ -41,7 +41,7 @@ export async function requireApiContext(permission?: string) {
 // Legacy compatibility for routes not yet moved to requireApiContext().
 // Fail-closed: callers must stop when error is non-null or organizationId is null.
 //
-// Audit giao diện QARICA (ưu tiên #2): trước đây đòi admin client cụ thể -
+// đánh giá nội bộ giao diện QARICA (ưu tiên #2): trước đây đòi admin client cụ thể -
 // nhưng việc này chỉ tra organization_id của CHÍNH người gọi, và bảng
 // `profiles` đã có policy RLS select đúng phạm vi tổ chức từ trước (không
 // phải lỗ hổng). Đổi sang nhận bất kỳ SupabaseClient nào (client thường

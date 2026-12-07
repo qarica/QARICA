@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
-// Audit giao diện QARICA - ưu tiên #4: input chính dùng placeholder-only,
+// đánh giá nội bộ giao diện QARICA - ưu tiên #4: input chính dùng placeholder-only,
 // không có label cố định (nhãn biến mất khi gõ xong, bất lợi cho screen
 // reader). /incoming-documents đã có sẵn quy ước <label className=
 // "doc-task-field"><span>...</span><input/></label> cho các field cạnh đó

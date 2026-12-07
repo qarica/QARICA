@@ -54,7 +54,7 @@ export function PlanWorkflowClient({
       if (draftMonitoringCount > 0) parts.push(`${draftMonitoringCount} đợt giám sát`);
       if (draftRecurringMonitoringCount > 0) parts.push(`${draftRecurringMonitoringCount} lịch giám sát định kỳ`);
       if (draftAssessmentCount > 0) parts.push(`${draftAssessmentCount} đợt tự đánh giá`);
-      if (draftAuditCount > 0) parts.push(`${draftAuditCount} Audit/Tracer`);
+      if (draftAuditCount > 0) parts.push(`${draftAuditCount} Đánh giá nội bộ / Truy vết`);
       if (draftImprovementCount > 0) parts.push(`${draftImprovementCount} đề án cải tiến nháp`);
       const summary = parts.join(", ");
       if (!window.confirm(`Xác nhận triển khai kế hoạch đã ban hành sẽ TẠO NGAY công việc thật:\n\n${summary}.\n\nChỉ tiếp tục khi dữ liệu đã đối chiếu đúng văn bản ban hành. Xác nhận triển khai?`)) return;

@@ -1,4 +1,4 @@
-// Shared "Audit nội bộ KHTH" engine: one set of tables (hsba_checklist_items,
+// Shared "Đánh giá nội bộ nội bộ KHTH" engine: one set of tables (hsba_checklist_items,
 // hsba_audits, hsba_audit_item_results, hsba_audit_findings), discriminated
 // by audit_type, instead of duplicating the checklist/audit/finding shape per
 // kind of internal audit (mirrors EMR_CATEGORIES serving emr_rollout_items).

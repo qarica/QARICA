@@ -10,7 +10,7 @@ const LABELS:Record<string,{total:string;active:string;closed:string;unassigned:
  INDICATOR_MEASUREMENT:{total:"Kỳ đo",active:"Đang xử lý",closed:"Đã hoàn tất",unassigned:"Thiếu phân công",trend:"Kỳ đo được ghi nhận theo tháng",dept:"Phân bố chỉ số theo đơn vị"},
  ASSESSMENT:{total:"Đợt tự đánh giá",active:"Đang đánh giá",closed:"Đã hoàn tất",unassigned:"Thiếu phân công",trend:"Đợt tự đánh giá được mở theo tháng",dept:"Khối lượng tự đánh giá theo đơn vị"},
  EXTERNAL_ASSESSMENT:{total:"Đợt đánh giá ngoài",active:"Đang xử lý",closed:"Đã hoàn tất",unassigned:"Thiếu phân công",trend:"Đợt đánh giá ngoài được ghi nhận",dept:"Phân bố hồ sơ theo đơn vị"},
- AUDIT:{total:"Đợt audit / tracer",active:"Đang thực hiện",closed:"Đã đóng",unassigned:"Thiếu phân công",trend:"Đợt Audit / Tracer được ghi nhận",dept:"Audit theo đơn vị"},
+ AUDIT:{total:"Đợt đánh giá nội bộ / truy vết",active:"Đang thực hiện",closed:"Đã đóng",unassigned:"Thiếu phân công",trend:"Đợt Đánh giá nội bộ / Truy vết được ghi nhận",dept:"Đánh giá nội bộ theo đơn vị"},
  INSPECTION:{total:"Đợt tiếp đoàn",active:"Đang chuẩn bị",closed:"Đã kết thúc",unassigned:"Thiếu phân công",trend:"Đợt tiếp đoàn được ghi nhận",dept:"Tiếp đoàn theo đơn vị"},
  INCIDENT:{total:"Sự cố",active:"Đang xử lý",closed:"Đã đóng",unassigned:"Thiếu phân công",trend:"Hồ sơ sự cố được ghi nhận",dept:"Sự cố theo đơn vị"},
  FEEDBACK:{total:"Phản ánh / góp ý",active:"Đang xử lý",closed:"Đã đóng",unassigned:"Thiếu phân công",trend:"Phản ánh được ghi nhận theo tháng",dept:"Phản ánh theo đơn vị"},

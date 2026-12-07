@@ -12,22 +12,22 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { data: auth } = await s.auth.getUser();
   if (!auth.user) return NextResponse.json({ error: "Chưa đăng nhập." }, { status: 401 });
   const { data: allowed } = await s.rpc("has_permission", { p_permission_code: "audit.manage" });
-  if (!allowed) return NextResponse.json({ error: "Bạn chưa có quyền quản lý Audit/Tracer." }, { status: 403 });
+  if (!allowed) return NextResponse.json({ error: "Bạn chưa có quyền quản lý Đánh giá nội bộ / Truy vết." }, { status: 403 });
 
   const { id: recordId } = await params;
   const b: any = await request.json().catch(() => ({}));
   const cmd = String(b.action || "").toUpperCase();
   const { data: record } = await s.from("records").select("id,lifecycle_status").eq("id", recordId).eq("record_type", "AUDIT").maybeSingle();
-  if (!record) return NextResponse.json({ error: "Không tìm thấy hồ sơ Audit/Tracer." }, { status: 404 });
+  if (!record) return NextResponse.json({ error: "Không tìm thấy hồ sơ Đánh giá nội bộ / Truy vết." }, { status: 404 });
 
   const a: any = createAdminClient();
   const { data: audit } = await a.from("audits").select("id,workflow_status").eq("record_id", recordId).maybeSingle();
-  if (!audit) return NextResponse.json({ error: "Không tìm thấy dữ liệu Audit." }, { status: 404 });
+  if (!audit) return NextResponse.json({ error: "Không tìm thấy dữ liệu đánh giá nội bộ." }, { status: 404 });
   const old = String(audit.workflow_status || "DRAFT");
   const now = new Date().toISOString();
   const reason = String(b.comment || "").trim() || null;
   let next = old;
-  let message = "Đã cập nhật Audit.";
+  let message = "Đã cập nhật đánh giá nội bộ.";
 
   const [{ count: scopes }, { count: sessions }, { data: flinks }, { count: evidence }] = await Promise.all([
     a.from("audit_scopes").select("id", { count: "exact", head: true }).eq("audit_id", audit.id),
@@ -38,7 +38,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   if (cmd === "CREATE_FINDING") {
     if (!["IN_PROGRESS", "DRAFT_REPORT", "REPORT_REVIEW", "FOLLOW_UP"].includes(old)) {
-      return NextResponse.json({ error: "Audit chưa ở giai đoạn được ghi nhận Finding." }, { status: 409 });
+      return NextResponse.json({ error: "Đánh giá nội bộ chưa ở giai đoạn được ghi nhận Finding." }, { status: 409 });
     }
     const sourceRef = String(b.source_ref || "").trim();
     const description = String(b.description || "").trim();
@@ -63,7 +63,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       p_owner_user_id: ownerUserId,
     });
     if (txError) {
-      const txMessage = rpcErrorMessage(txError, "Không thể tạo Finding từ Audit.");
+      const txMessage = rpcErrorMessage(txError, "Không thể tạo Finding từ đánh giá nội bộ.");
       return NextResponse.json({ error: txMessage }, { status: /already|duplicate|outside|not active|status|invalid/i.test(txMessage) ? 409 : 400 });
     }
     const findingCode = tx && typeof tx === "object" && "finding_code" in tx ? String((tx as Record<string, unknown>).finding_code || "") : "";
@@ -72,20 +72,20 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       ok: true,
       transaction: "atomic",
       result: tx,
-      message: alreadyExists ? "Finding này đã tồn tại; QARICA mở lại liên kết hiện có thay vì tạo trùng." : findingCode ? `Đã tạo Finding ${findingCode} từ Audit và giao người phụ trách.` : "Đã tạo Finding từ Audit và giữ liên kết truy vết.",
+      message: alreadyExists ? "Finding này đã tồn tại; QARICA mở lại liên kết hiện có thay vì tạo trùng." : findingCode ? `Đã tạo Finding ${findingCode} từ đánh giá nội bộ và giao người phụ trách.` : "Đã tạo Finding từ đánh giá nội bộ và giữ liên kết truy vết.",
     });
   } else if (cmd === "START") {
-    if (old !== "DRAFT" || !scopes) return NextResponse.json({ error: "Cần phạm vi Audit trước khi bắt đầu." }, { status: 409 });
+    if (old !== "DRAFT" || !scopes) return NextResponse.json({ error: "Cần phạm vi đánh giá nội bộ trước khi bắt đầu." }, { status: 409 });
     next = "IN_PROGRESS";
-    message = "Đã bắt đầu Audit/Tracer.";
+    message = "Đã bắt đầu Đánh giá nội bộ / Truy vết.";
   } else if (cmd === "SUBMIT_REPORT") {
-    if (old !== "IN_PROGRESS" || !sessions || !evidence) return NextResponse.json({ error: "Cần phiên thực hiện và bằng chứng Audit trước khi gửi báo cáo." }, { status: 409 });
+    if (old !== "IN_PROGRESS" || !sessions || !evidence) return NextResponse.json({ error: "Cần phiên thực hiện và bằng chứng đánh giá nội bộ trước khi gửi báo cáo." }, { status: 409 });
     next = "DRAFT_REPORT";
-    message = "Đã gửi báo cáo Audit để rà soát.";
+    message = "Đã gửi báo cáo đánh giá nội bộ để rà soát.";
   } else if (cmd === "START_FOLLOW_UP") {
-    if (!["DRAFT_REPORT", "REPORT_REVIEW"].includes(old)) return NextResponse.json({ error: "Báo cáo Audit chưa ở bước rà soát." }, { status: 409 });
+    if (!["DRAFT_REPORT", "REPORT_REVIEW"].includes(old)) return NextResponse.json({ error: "Báo cáo đánh giá nội bộ chưa ở bước rà soát." }, { status: 409 });
     next = "FOLLOW_UP";
-    message = "Đã chuyển theo dõi Finding sau Audit.";
+    message = "Đã chuyển theo dõi Finding sau đánh giá nội bộ.";
   } else if (cmd === "CLOSE") {
     if (old !== "FOLLOW_UP" || !reason) return NextResponse.json({ error: "Cần hoàn tất theo dõi và ghi kết luận đóng." }, { status: 409 });
     const ids = (flinks || []).map((x: any) => x.finding_id).filter(Boolean);
@@ -100,13 +100,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     });
     if (txError) {
       if (isMissingRpcFunction(txError, CLOSE_RPC)) {
-        return NextResponse.json({ error: "Chức năng đóng Audit chưa sẵn sàng trên cơ sở dữ liệu." }, { status: 503 });
+        return NextResponse.json({ error: "Chức năng đóng đánh giá nội bộ chưa sẵn sàng trên cơ sở dữ liệu." }, { status: 503 });
       }
-      const txMessage = rpcErrorMessage(txError, "Không thể đóng Audit.");
+      const txMessage = rpcErrorMessage(txError, "Không thể đóng đánh giá nội bộ.");
       return NextResponse.json({ error: txMessage }, { status: /not active|must be follow_up|open finding|not found|required/i.test(txMessage) ? 409 : 400 });
     }
-    return NextResponse.json({ ok: true, status: "CLOSED", message: "Đã đóng Audit sau khi theo dõi Finding.", transaction: "atomic", result: tx });
-  } else return NextResponse.json({ error: "Thao tác Audit không hợp lệ." }, { status: 400 });
+    return NextResponse.json({ ok: true, status: "CLOSED", message: "Đã đóng đánh giá nội bộ sau khi theo dõi Finding.", transaction: "atomic", result: tx });
+  } else return NextResponse.json({ error: "Thao tác đánh giá nội bộ không hợp lệ." }, { status: 400 });
 
   const { data: tx, error: txError } = await a.rpc(TRANSITION_RPC, {
     p_audit_record_id: recordId,
@@ -116,16 +116,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   });
   if (txError) {
     if (isMissingRpcFunction(txError, TRANSITION_RPC)) {
-      return NextResponse.json({ error: "Chức năng chuyển trạng thái Audit chưa sẵn sàng trên cơ sở dữ liệu." }, { status: 503 });
+      return NextResponse.json({ error: "Chức năng chuyển trạng thái đánh giá nội bộ chưa sẵn sàng trên cơ sở dữ liệu." }, { status: 503 });
     }
-    const txMessage = rpcErrorMessage(txError, "Không thể chuyển trạng thái Audit.");
+    const txMessage = rpcErrorMessage(txError, "Không thể chuyển trạng thái đánh giá nội bộ.");
     return NextResponse.json({ error: txMessage }, { status: /required|must be|outside current organization|not active|not found|under review|unsupported/i.test(txMessage) ? 409 : 400 });
   }
 
   const result = tx && typeof tx === "object" ? tx as Record<string, unknown> : {};
   const persistedStatus = typeof result.status === "string" ? result.status : null;
   if (!persistedStatus || persistedStatus !== next) {
-    return NextResponse.json({ error: "Trạng thái Audit sau giao dịch không hợp lệ." }, { status: 409 });
+    return NextResponse.json({ error: "Trạng thái đánh giá nội bộ sau giao dịch không hợp lệ." }, { status: 409 });
   }
 
   return NextResponse.json({ ok: true, status: persistedStatus, message, transaction: "atomic", result: tx });

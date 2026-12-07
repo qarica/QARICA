@@ -23,7 +23,7 @@ const VERIFIER_LABELS: Record<string, string> = {
   CAPA: "Người quản lý CAPA",
   RISK: "Người quản lý rủi ro",
   FMEA: "Người quản lý rủi ro/FMEA",
-  AUDIT: "Người quản lý Audit/Tracer",
+  AUDIT: "Người quản lý Đánh giá nội bộ / Truy vết",
   INSPECTION: "Người quản lý đợt kiểm tra",
   IMPROVEMENT_PROPOSAL: "Người quản lý cải tiến",
   IMPROVEMENT_PROJECT: "Người quản lý cải tiến",

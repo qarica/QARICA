@@ -12,7 +12,7 @@ type Department={id:string;name:string;short_name:string|null};
 type Profile={user_id:string;full_name:string|null;email:string|null;primary_department_id:string|null};
 
 const TYPE_LABELS:Record<string,string>={
- WORKING_GROUP:"Nhóm phân công",AUDIT_TEAM:"Nhóm Audit/Tracer",ASSESSMENT_TEAM:"Nhóm đánh giá",RCA_TEAM:"Nhóm RCA",IMPROVEMENT_TEAM:"Nhóm cải tiến",MONITORING_TEAM:"Nhóm giám sát",OTHER:"Khác"
+ WORKING_GROUP:"Nhóm phân công",AUDIT_TEAM:"Nhóm Đánh giá nội bộ / Truy vết",ASSESSMENT_TEAM:"Nhóm đánh giá",RCA_TEAM:"Nhóm RCA",IMPROVEMENT_TEAM:"Nhóm cải tiến",MONITORING_TEAM:"Nhóm giám sát",OTHER:"Khác"
 };
 function emptyForm(){return {id:"",code:"",name:"",group_type:"WORKING_GROUP",description:"",lead_department_id:"",leader_user_id:"",valid_from:"",valid_to:"",is_active:true,member_ids:[] as string[],member_roles:{} as Record<string,string>};}
 

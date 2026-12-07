@@ -19,7 +19,7 @@ export const MODULE_DESCRIPTIONS: Record<string, string> = {
   "Báo cáo & Phân tích QLCL": "Báo cáo tổng hợp, phân tích đa chiều.",
   "Tổng quan EMR": "Tiến độ triển khai bệnh án điện tử.",
   "Timeline": "Dòng thời gian triển khai EMR.",
-  "Quản lý HSBA": "Audit hồ sơ bệnh án nội trú.",
+  "Quản lý HSBA": "Đánh giá nội bộ hồ sơ bệnh án nội trú.",
   "Theo dõi hạn đăng ký hành nghề": "Hạn đăng ký hành nghề trên cổng SYT/BHYT.",
   "Hồ sơ năng lực hành nghề": "GPHN/CCHN, văn bằng, chứng chỉ, phạm vi hành nghề.",
   "Quản lý công văn": "Công văn đến, công văn đi.",

@@ -18,7 +18,7 @@ describe("plan automation assistant", () => {
   it("suggests self-assessment, audit and improvement from source-like task text", () => {
     expect(suggestPlanAutomationKind({ title: "Báo cáo kết quả về Sở Y tế ngày 15 hằng tháng" })).toBe("ACTION");
     expect(suggestPlanAutomationKind({ title: "Tự đánh giá theo Bộ tiêu chí chất lượng" })).toBe("ASSESSMENT");
-    expect(suggestPlanAutomationKind({ title: "Audit nội bộ quy trình cấp phát thuốc" })).toBe("AUDIT");
+    expect(suggestPlanAutomationKind({ title: "Đánh giá nội bộ nội bộ quy trình cấp phát thuốc" })).toBe("AUDIT");
     expect(suggestPlanAutomationKind({ title: "Đề án cải tiến chất lượng giảm thời gian chờ" })).toBe("IMPROVEMENT");
   });
 

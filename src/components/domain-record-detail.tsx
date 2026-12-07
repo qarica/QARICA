@@ -200,8 +200,8 @@ export async function DomainRecordDetail({ recordType, recordId }: { recordType:
     const { data: row } = await supabase.from("audits").select("id,audit_type,objective,start_date,end_date,workflow_status,report_finalized_at,closed_at").eq("record_id", recordId).maybeSingle();
     if (row) {
       const [scopes, sessions, findings] = await Promise.all([countRows(supabase, "audit_scopes", "audit_id", row.id), countRows(supabase, "audit_sessions", "audit_id", row.id), countRows(supabase, "audit_finding_links", "audit_id", row.id)]);
-      sections.push({ title: "Audit / Tracer", metrics: [{ label: "Phạm vi", value: scopes }, { label: "Phiên đánh giá", value: sessions }, { label: "Finding", value: findings }], fields: [
-        { label: "Loại audit", value: row.audit_type }, { label: "Trạng thái", value: row.workflow_status, kind: "status" }, { label: "Bắt đầu", value: row.start_date, kind: "date" }, { label: "Kết thúc", value: row.end_date, kind: "date" }, { label: "Báo cáo final", value: row.report_finalized_at, kind: "datetime" }, { label: "Đóng", value: row.closed_at, kind: "datetime" }, { label: "Mục tiêu", value: row.objective, wide: true }
+      sections.push({ title: "Đánh giá nội bộ / Truy vết", metrics: [{ label: "Phạm vi", value: scopes }, { label: "Phiên đánh giá", value: sessions }, { label: "Finding", value: findings }], fields: [
+        { label: "Loại đánh giá nội bộ", value: row.audit_type }, { label: "Trạng thái", value: row.workflow_status, kind: "status" }, { label: "Bắt đầu", value: row.start_date, kind: "date" }, { label: "Kết thúc", value: row.end_date, kind: "date" }, { label: "Báo cáo final", value: row.report_finalized_at, kind: "datetime" }, { label: "Đóng", value: row.closed_at, kind: "datetime" }, { label: "Mục tiêu", value: row.objective, wide: true }
       ]});
     }
   }

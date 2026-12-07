@@ -15,7 +15,7 @@ import { getWorkYear } from "@/lib/work-year";
 
 function riskLevelIsHigh(level:string){const v=String(level||"").toUpperCase();return["EXTREME","CRITICAL","VERY_HIGH","HIGH","RED"].includes(v)}
 
-const TYPE_LABELS:Record<string,string>={ACTION:"Action",PROGRAM:"Kế hoạch",INSPECTION:"Tiếp đoàn",INDICATOR_MEASUREMENT:"Chỉ số",MONITORING:"Giám sát",FINDING:"Finding",INCIDENT:"Sự cố",CAPA:"CAPA",RISK:"Rủi ro",FMEA:"FMEA",IMPROVEMENT_PROJECT:"Đề án cải tiến",IMPROVEMENT_PROPOSAL:"Đề xuất cải tiến",ASSESSMENT:"Tự đánh giá",EXTERNAL_ASSESSMENT:"Đánh giá ngoài",AUDIT:"Audit",SAFETY_ALERT:"Bài học/cảnh báo",FEEDBACK:"Phản ánh"};
+const TYPE_LABELS:Record<string,string>={ACTION:"Action",PROGRAM:"Kế hoạch",INSPECTION:"Tiếp đoàn",INDICATOR_MEASUREMENT:"Chỉ số",MONITORING:"Giám sát",FINDING:"Finding",INCIDENT:"Sự cố",CAPA:"CAPA",RISK:"Rủi ro",FMEA:"FMEA",IMPROVEMENT_PROJECT:"Đề án cải tiến",IMPROVEMENT_PROPOSAL:"Đề xuất cải tiến",ASSESSMENT:"Tự đánh giá",EXTERNAL_ASSESSMENT:"Đánh giá ngoài",AUDIT:"Đánh giá nội bộ",SAFETY_ALERT:"Bài học/cảnh báo",FEEDBACK:"Phản ánh"};
 
 function one(value:string|string[]|undefined){return Array.isArray(value)?value[0]:value}
 

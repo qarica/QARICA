@@ -38,7 +38,7 @@ describe("Workspace tabs don't duplicate a 'Quản lý ...' button already on a 
   it("Đánh giá & Tiếp đoàn workspace no longer has a separate 'Bộ tiêu chí' tab", () => {
     const assessments = WORKSPACES.find((w) => w.root === "/assessments");
     expect(assessments?.tabs.some((t) => t.label === "Bộ tiêu chí")).toBe(false);
-    expect(assessments?.tabs.map((t) => t.label)).toEqual(["Tự đánh giá", "Đoàn ngoài", "Audit / Tracer"]);
+    expect(assessments?.tabs.map((t) => t.label)).toEqual(["Tự đánh giá", "Đoàn ngoài", "Đánh giá nội bộ / Truy vết"]);
   });
 
   it("/assessments already has a 'Quản lý bộ tiêu chí' button pointing at the same /assessments/catalog href the removed tab used", () => {

@@ -1,4 +1,4 @@
-// Audit HSBA: nhiều mẫu bảng kiểm (template) cho mỗi loại audit, mỗi mẫu có
+// đánh giá nội bộ HSBA: nhiều mẫu bảng kiểm (template) cho mỗi loại audit, mỗi mẫu có
 // nhiều phiên bản (Nháp/Đã phát hành/Ngừng dùng) - xem migration
 // 20261022_hsba_checklist_templates_v1.sql để biết lý do kiến trúc.
 export const CHECKLIST_VERSION_STATUSES = ["DRAFT", "PUBLISHED", "RETIRED"] as const;

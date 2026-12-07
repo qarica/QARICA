@@ -4,7 +4,7 @@ import path from "node:path";
 
 const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
 
-// Audit giao diện QARICA (Claude Docs, phiên 2026-11-12): fix ưu tiên #1
+// đánh giá nội bộ giao diện QARICA (Claude Docs, phiên 2026-11-12): fix ưu tiên #1
 // (≥11 bảng chưa xử lý mobile) + #3 (2 lỗi component dùng chung toàn cục).
 //
 // Phát hiện quan trọng khi verify bằng Playwright: thêm `data-label` +
@@ -20,7 +20,7 @@ const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8")
 // .physician-license-overview) là luôn thêm `!important` cho mọi rule
 // card-conversion - các test dưới đây khóa đúng quy ước đó cho các bảng
 // mới sửa, để không lặp lại lỗi "trông như đã sửa nhưng CSS không thắng".
-describe("Audit giao diện QARICA - ưu tiên #1: bảng mobile dùng !important đúng quy ước", () => {
+describe("Đánh giá nội bộ giao diện QARICA - ưu tiên #1: bảng mobile dùng !important đúng quy ước", () => {
   const targets = [
     { file: "src/app/(app)/cancelled-records/page.tsx", cls: "cancelled-records-page" },
     { file: "src/components/indicator-catalog-client.tsx", cls: "indicator-catalog-panel" },
@@ -74,7 +74,7 @@ describe("Audit giao diện QARICA - ưu tiên #1: bảng mobile dùng !importan
   });
 });
 
-describe("Audit giao diện QARICA - ưu tiên #3: 2 lỗi component dùng chung toàn cục", () => {
+describe("Đánh giá nội bộ giao diện QARICA - ưu tiên #3: 2 lỗi component dùng chung toàn cục", () => {
   it("toolbar .search-box không còn bị bóp cao ~190px dưới 620px (flex-basis:190px từ layout ROW áp nhầm lên chiều cao khi .toolbar chuyển flex-direction:column)", () => {
     const css = read("src/app/final-visual-lock.css");
     expect(css).toContain(".workspace-app .toolbar .search-box{flex:1 1 190px;min-width:0;max-width:100%;}");

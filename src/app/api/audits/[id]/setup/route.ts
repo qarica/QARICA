@@ -19,7 +19,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const actorUserId = auth.user.id;
 
   const { data: allowed } = await supabase.rpc("has_permission", { p_permission_code: "audit.manage" });
-  if (!allowed) return NextResponse.json({ error: "Bạn chưa có quyền quản lý Audit/Tracer." }, { status: 403 });
+  if (!allowed) return NextResponse.json({ error: "Bạn chưa có quyền quản lý Đánh giá nội bộ / Truy vết." }, { status: 403 });
 
   const { id: recordId } = await params;
   const body = await request.json().catch(() => ({}));
@@ -34,7 +34,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   ]);
 
   if (!caller?.is_active || !caller.organization_id || !record || record.organization_id !== caller.organization_id || record.lifecycle_status !== "ACTIVE" || !audit) {
-    return NextResponse.json({ error: "Hồ sơ Audit không thuộc phạm vi bệnh viện hiện tại hoặc đã đóng." }, { status: 403 });
+    return NextResponse.json({ error: "Hồ sơ đánh giá nội bộ không thuộc phạm vi bệnh viện hiện tại hoặc đã đóng." }, { status: 403 });
   }
 
   const departmentId = text(body.department_id) || null;
@@ -51,7 +51,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   if (["ADD_SCOPE", "UPDATE_SCOPE", "DELETE_SCOPE"].includes(action)) {
     if (audit.workflow_status !== "DRAFT") {
-      return NextResponse.json({ error: "Chỉ được sửa phạm vi khi Audit còn ở trạng thái Nháp." }, { status: 409 });
+      return NextResponse.json({ error: "Chỉ được sửa phạm vi khi đánh giá nội bộ còn ở trạng thái Nháp." }, { status: 409 });
     }
 
     const scopeId = text(body.scope_id) || null;
@@ -82,13 +82,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     });
 
     if (error) {
-      const message = rpcErrorMessage(error, "Không thể cập nhật phạm vi Audit.");
+      const message = rpcErrorMessage(error, "Không thể cập nhật phạm vi đánh giá nội bộ.");
       return NextResponse.json({ error: message }, { status: rpcStatus(message) });
     }
 
     const message =
-      action === "ADD_SCOPE" ? "Đã thêm phạm vi Audit." :
-      action === "UPDATE_SCOPE" ? "Đã cập nhật phạm vi Audit và lưu audit trail." :
+      action === "ADD_SCOPE" ? "Đã thêm phạm vi đánh giá nội bộ." :
+      action === "UPDATE_SCOPE" ? "Đã cập nhật phạm vi đánh giá nội bộ và lưu audit trail." :
       "Đã xóa phạm vi nhập nhầm và lưu audit trail.";
 
     return NextResponse.json({ ok: true, message, transaction: "atomic", result: tx });
@@ -96,15 +96,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   if (["ADD_SESSION", "UPDATE_SESSION", "DELETE_SESSION"].includes(action)) {
     if (audit.workflow_status !== "IN_PROGRESS") {
-      return NextResponse.json({ error: "Chỉ được chỉnh phiên khi Audit đang thực hiện." }, { status: 409 });
+      return NextResponse.json({ error: "Chỉ được chỉnh phiên khi đánh giá nội bộ đang thực hiện." }, { status: 409 });
     }
 
     const sessionId = text(body.session_id) || null;
     const rpcAction = action.replace("_SESSION", "");
 
     if (action === "DELETE_SESSION") {
-      if (!sessionId) return NextResponse.json({ error: "Thiếu phiên Audit cần xóa." }, { status: 400 });
-      if (!reason || reason.length < 3) return NextResponse.json({ error: "Cần nhập lý do xóa phiên Audit để truy vết." }, { status: 400 });
+      if (!sessionId) return NextResponse.json({ error: "Thiếu phiên đánh giá nội bộ cần xóa." }, { status: 400 });
+      if (!reason || reason.length < 3) return NextResponse.json({ error: "Cần nhập lý do xóa phiên đánh giá nội bộ để truy vết." }, { status: 400 });
     }
 
     let startIso: string | null = null;
@@ -115,11 +115,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       const start = text(body.scheduled_start);
       const end = text(body.scheduled_end);
       if (!validAuditSessionWindow(start, end)) {
-        return NextResponse.json({ error: !start ? "Thời gian bắt đầu phiên Audit là bắt buộc." : "Thời gian kết thúc phải sau thời gian bắt đầu." }, { status: 400 });
+        return NextResponse.json({ error: !start ? "Thời gian bắt đầu phiên đánh giá nội bộ là bắt buộc." : "Thời gian kết thúc phải sau thời gian bắt đầu." }, { status: 400 });
       }
       startIso = hcmLocalInputToIso(start);
       endIso = end ? hcmLocalInputToIso(end) : null;
-      if (!startIso || (end && !endIso)) return NextResponse.json({ error: "Thời gian phiên Audit không hợp lệ." }, { status: 400 });
+      if (!startIso || (end && !endIso)) return NextResponse.json({ error: "Thời gian phiên đánh giá nội bộ không hợp lệ." }, { status: 400 });
     }
 
     const { data: tx, error } = await admin.rpc(SESSION_RPC, {
@@ -135,17 +135,17 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     });
 
     if (error) {
-      const message = rpcErrorMessage(error, "Không thể cập nhật phiên Audit.");
+      const message = rpcErrorMessage(error, "Không thể cập nhật phiên đánh giá nội bộ.");
       return NextResponse.json({ error: message }, { status: rpcStatus(message) });
     }
 
     const message =
-      action === "ADD_SESSION" ? "Đã tạo phiên Audit." :
-      action === "UPDATE_SESSION" ? "Đã cập nhật phiên Audit và lưu audit trail." :
+      action === "ADD_SESSION" ? "Đã tạo phiên đánh giá nội bộ." :
+      action === "UPDATE_SESSION" ? "Đã cập nhật phiên đánh giá nội bộ và lưu audit trail." :
       "Đã xóa phiên PLANNED nhập nhầm và lưu audit trail.";
 
     return NextResponse.json({ ok: true, message, transaction: "atomic", result: tx });
   }
 
-  return NextResponse.json({ error: "Thao tác thiết lập Audit không hợp lệ." }, { status: 400 });
+  return NextResponse.json({ error: "Thao tác thiết lập đánh giá nội bộ không hợp lệ." }, { status: 400 });
 }

@@ -92,7 +92,7 @@ export function AdminRolePermissionsClient({ roles, groupedPermissions, initialG
       <style>{`
         .role-matrix-hint{display:none;margin:0 18px 8px;font-size:12px;color:#64748b}
         @media(max-width:700px){.role-matrix-hint{display:block}}
-        /* Audit giao diện QARICA: mỗi module 1 bảng riêng (thiết kế đúng, giữ
+        /* đánh giá nội bộ giao diện QARICA: mỗi module 1 bảng riêng (thiết kế đúng, giữ
            nguyên) nhưng trên mobile chỉ 2/7 vai trò thấy được theo chiều ngang,
            không có dấu hiệu còn cột để cuộn - thêm bóng mờ 2 cạnh báo còn nội
            dung, cùng kỹ thuật dùng cho Risk Heatmap ở /risks. */

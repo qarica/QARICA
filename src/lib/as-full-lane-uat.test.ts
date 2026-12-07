@@ -19,7 +19,7 @@ const lanes: Record<string, { title: string; files: string[] }> = {
     files: ["src/lib/assessment-transition-atomic.test.ts", "src/lib/external-assessment-atomic.test.ts", "src/lib/quality-record-edit.test.ts"],
   },
   E: {
-    title: "Bảng kiểm / Giám sát / Audit",
+    title: "Bảng kiểm / Giám sát / đánh giá nội bộ",
     files: ["src/lib/checklist-template-create-atomic.test.ts", "src/lib/monitoring-export.test.ts", "src/lib/audit-setup.test.ts"],
   },
   F: {
