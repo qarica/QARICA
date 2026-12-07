@@ -10,7 +10,7 @@ import { getWorkYear } from "@/lib/work-year";
 // tab = đúng các dòng của nhóm đó trong sidebar (lấy từ navigation.ts - cùng một nguồn, cùng quyền xem), cộng thanh "Cần xử lý".
 // Không thêm hay bớt trang nào; tab chỉ là lối đi nhanh giữa các trang cùng nhóm.
 
-export type NavGroupKey = "operations" | "document-publications" | "physician-license" | "infection-control" | "incoming-documents" | "medical-equipment";
+export type NavGroupKey = "operations" | "calendar" | "document-publications" | "physician-license" | "infection-control" | "incoming-documents" | "medical-equipment";
 
 function addDays(day: string, n: number) {
   return new Date(new Date(`${day}T00:00:00Z`).getTime() + n * 86400000).toISOString().slice(0, 10);
@@ -20,9 +20,9 @@ async function groupChips(group: NavGroupKey, year: number, hrefs: Set<string>):
   const supabase = await createClient();
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
   const st = (x: any) => String(x.workflow_status ?? x.status ?? x.stage ?? "").toUpperCase();
-  if (group === "operations") {
+  if (group === "operations" || group === "calendar") {
     const chips: FlowChip[] = [];
-    if (hrefs.has("/plans")) {
+    if (group === "calendar" || hrefs.has("/plans")) {
       const pp = await supabase.from("vw_program_progress").select("overdue_actions").eq("work_year", year);
       const n = ((pp.data ?? []) as any[]).reduce((s, x) => s + Number(x.overdue_actions || 0), 0);
       chips.push({ n, tone: "warning", text: `${n} Action kế hoạch quá hạn`, href: "/plans?filter=overdue" });

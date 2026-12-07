@@ -115,8 +115,10 @@
 .workspace-app [class*="grid"]>.panel .tqm-donut-wrap{align-content:center;height:100%}
 /* Biểu đồ tròn: chú giải sát biểu đồ, không dạt hẳn sang phải */
 .workspace-app .tqm-donut-wrap{grid-template-columns:auto minmax(0,280px)!important;justify-content:center;gap:28px!important}
-.workspace-app .tqm-donut-legend>div{grid-template-columns:10px auto auto!important;justify-content:start;gap:10px!important}
-.workspace-app .tqm-donut-legend strong{margin-left:10px}
+/* Chú giải: một lưới chung cho mọi dòng để cột số thẳng hàng (trước đây mỗi dòng là lưới riêng nên số lệch nhau). */
+.workspace-app .tqm-donut-legend{grid-template-columns:10px max-content max-content;column-gap:10px;row-gap:10px;justify-content:start;align-items:center}
+.workspace-app .tqm-donut-legend>div{display:contents}
+.workspace-app .tqm-donut-legend strong{margin-left:10px;text-align:right}
 /* Biểu đồ đường: không phóng quá cao */
 .workspace-app .tqm-trend svg{max-height:260px}
 @media(max-width:640px){.workspace-app .tqm-donut-wrap{grid-template-columns:1fr!important}}

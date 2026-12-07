@@ -152,7 +152,7 @@ export default async function CalendarBlueprintPage() {
       icon="calendar-days"
       actions={<div style={{display:"flex",gap:8,flexWrap:"wrap"}}><Link className="button secondary" href="/calendar">Lịch công tác</Link><Link className="button primary" href="/calendar/recurring">Cấu hình Recurring Work →</Link></div>}
     />
-    <NavGroupBar group="operations" active="/calendar" ariaLabel="Luồng việc Điều hành chất lượng" emptyText="Không có Action kế hoạch nào quá hạn." />
+    <NavGroupBar group="calendar" active="/calendar" ariaLabel="Luồng việc Lịch công tác" emptyText="Không có Action kế hoạch nào quá hạn." />
 
     {firstError ? <div className="alert error">Không tải được một phần blueprint runtime: {firstError.message}</div> : null}
 

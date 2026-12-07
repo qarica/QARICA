@@ -31,7 +31,11 @@ export async function DomainWorkflowPanel({ recordId, recordType }: { recordId: 
     const [{ count: evidence }, { data: link }] = await Promise.all([supabase.from("evidence_links").select("id", { count: "exact", head: true }).eq("record_id", recordId), supabase.from("record_links").select("target_record_id").eq("source_record_id", recordId).eq("relation_type", "GENERATED_FINDING").maybeSingle()]);
     let finding: { href: string; status: string } | null = null;
     if (link?.target_record_id) { const { data } = await supabase.from("findings").select("workflow_status").eq("record_id", link.target_record_id).maybeSingle(); finding = { href: `/findings/${link.target_record_id}`, status: String(data?.workflow_status || "OPEN") }; }
-    return <FeedbackWorkflowClient recordId={recordId} status={feedback.workflow_status} canManage={user.permissions.includes("feedback.manage")} evidence={evidence ?? 0} finding={finding} />;
+    const { data: incLink } = await supabase.from("record_links").select("target_record_id").eq("source_record_id", recordId).eq("relation_type", "CONVERTED_TO_INCIDENT").maybeSingle();
+    let incident: { href: string; code: string } | null = null;
+    if (incLink?.target_record_id) { const { data: ir } = await supabase.from("records").select("record_code").eq("id", incLink.target_record_id).maybeSingle(); incident = { href: `/incidents/${incLink.target_record_id}`, code: String(ir?.record_code || "Sự cố") }; }
+    const canConvert = user.permissions.includes("incident.report") || user.permissions.includes("incident.triage");
+    return <FeedbackWorkflowClient recordId={recordId} status={feedback.workflow_status} canManage={user.permissions.includes("feedback.manage")} evidence={evidence ?? 0} finding={finding} incident={incident} canConvert={canConvert} />;
   }
 
   if (recordType === "SAFETY_ALERT") {

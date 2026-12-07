@@ -72,7 +72,7 @@ export function automationKindLabel(kind: PlanAutomationKind) {
   if (kind === "INDICATOR") return "Chỉ số chất lượng";
   if (kind === "MONITORING") return "Đợt giám sát";
   if (kind === "ASSESSMENT") return "Tự đánh giá chất lượng";
-  if (kind === "AUDIT") return "Audit / Tracer";
+  if (kind === "AUDIT") return "Đánh giá nội bộ / Truy vết";
   if (kind === "IMPROVEMENT") return "Đề án cải tiến";
   return "Chỉ Action";
 }

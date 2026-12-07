@@ -1,5 +1,6 @@
-import { TechniqueCompareClient } from "@/components/technique-sources-client";
+import { redirect } from "next/navigation";
 
-export default function TechniqueComparePage() {
-  return <TechniqueCompareClient />;
+// Đã gộp vào tab "Dữ liệu nguồn & chuẩn hóa".
+export default function Page() {
+  redirect("/technique-catalog/du-lieu-nguon?step=doi-chieu");
 }

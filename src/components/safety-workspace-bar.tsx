@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { WorkspaceFlowBar, type FlowChip, type FlowTab } from "@/components/workspace-flow-bar";
 import { hasAnyPermission, requireUserContext } from "@/lib/auth";
 import { incidentHarmClassification } from "@/lib/incident-dashboard";
@@ -6,7 +7,9 @@ import { countSeriousOpenIncidents, INCIDENT_CLOSED, isPastDue } from "@/lib/qua
 import { createClient } from "@/lib/supabase/server";
 
 // SỰ CỐ & PHẢN ÁNH - cùng khuôn Kho hóa chất / Khắc phục & CAPA: tab theo luồng việc + thanh "Cần xử lý".
-//   Sự cố đang xử lý → Điều tra / RCA → Đã đóng → Phản ánh / Góp ý → Bài học / Cảnh báo → Phân tích.
+//   Tiếp nhận & xử lý (Sự cố / Phản ánh - cùng một cửa vào, chọn loại ở hàng chuyển bên dưới) → Điều tra / RCA → Bài học / Cảnh báo → Phân tích.
+// Sự cố và phản ánh là 2 nguồn đầu vào cùng đổ về Finding/Action/CAPA nhưng quy trình khác nhau (cổng RCA/mức tổn hại vs phản hồi người
+// phản ánh) nên giữ 2 loại hồ sơ; chỉ gộp phần menu. "Đã đóng" là một lựa chọn trong hàng chuyển, không còn là tab riêng.
 // Không xóa trang nào: /incidents, /feedback, /safety-alerts vẫn là 3 trang thật; tab nào chỉ hiện khi người dùng có quyền
 // xem trang đó (đúng quyền mà chính trang kiểm tra). Số sự cố nghiêm trọng dùng chung quality-priority-signals với Dashboard.
 
@@ -56,16 +59,24 @@ export async function SafetyWorkspaceBar({ active, year }: { active: SafetyTab; 
     ...(canFeedback ? [{ n: feedbackOverdue, tone: "danger" as const, text: `${feedbackOverdue} phản ánh quá hạn phản hồi`, href: "/feedback?overdue=1" }] : []),
   ];
 
+  const intakeCount = (canIncident ? openIncidents.length : 0) + (canFeedback ? feedbackOpen.length : 0);
   const tabs: FlowTab[] = [
-    ...(canIncident ? [
-      { key: "open", label: "Sự cố đang xử lý", href: "/incidents", count: openIncidents.length },
-      { key: "investigating", label: "Điều tra / RCA", href: "/incidents?tab=investigating", count: investigating },
-      { key: "closed", label: "Đã đóng", href: "/incidents?tab=closed", count: incidents.length - openIncidents.length },
-    ] : []),
-    ...(canFeedback ? [{ key: "feedback", label: "Phản ánh / Góp ý", href: "/feedback", count: feedbackOpen.length }] : []),
+    ...(canIncident || canFeedback ? [{ key: "open", label: "Tiếp nhận & xử lý", href: canIncident ? "/incidents" : "/feedback", count: intakeCount }] : []),
+    ...(canIncident ? [{ key: "investigating", label: "Điều tra / RCA", href: "/incidents?tab=investigating", count: investigating }] : []),
     ...(canLessons ? [{ key: "lessons", label: "Bài học / Cảnh báo", href: "/safety-alerts", count: null }] : []),
     ...(canIncident ? [{ key: "analytics", label: "Phân tích", href: "/incidents?tab=analytics", count: null }] : []),
   ];
+  const tabActive = active === "closed" || active === "feedback" ? "open" : active;
+  const intakeSwitch: { key: SafetyTab; label: string; href: string; count: number }[] = [
+    ...(canIncident ? [{ key: "open" as const, label: "Sự cố đang xử lý", href: "/incidents", count: openIncidents.length }, { key: "closed" as const, label: "Sự cố đã đóng", href: "/incidents?tab=closed", count: incidents.length - openIncidents.length }] : []),
+    ...(canFeedback ? [{ key: "feedback" as const, label: "Phản ánh / Góp ý", href: "/feedback", count: feedbackOpen.length }] : []),
+  ];
+  const showSwitch = (active === "open" || active === "closed" || active === "feedback") && intakeSwitch.length > 1;
 
-  return <WorkspaceFlowBar ariaLabel="Luồng việc Sự cố & Phản ánh" tabs={tabs} active={active} chips={chips} emptyText="Không có sự cố hay phản ánh nào cần xử lý gấp." />;
+  return <>
+    <WorkspaceFlowBar ariaLabel="Luồng việc Sự cố & Phản ánh" tabs={tabs} active={tabActive} chips={chips} emptyText="Không có sự cố hay phản ánh nào cần xử lý gấp." />
+    {showSwitch ? <div role="tablist" aria-label="Loại hồ sơ tiếp nhận" style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "4px 0" }}>
+      {intakeSwitch.map((item) => <Link key={item.key} role="tab" aria-selected={item.key === active} className={`button ${item.key === active ? "" : "secondary"}`} href={item.href}>{item.label} ({item.count})</Link>)}
+    </div> : null}
+  </>;
 }

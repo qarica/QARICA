@@ -1,4 +1,6 @@
 "use client";
+
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NumberedPager as Pager } from "@/components/numbered-pager";
@@ -509,8 +511,8 @@ function PracticeScopePanel({ departments, canManage }: { departments: Dept[]; c
   );
 }
 
-export function TechniquePrivilegesClient({ credentials, departments, canManage }: { credentials: { id: string; full_name: string; department_id: string | null; professional_title: string | null; practice_profession?: string | null; practice_specialties?: string[] | null }[]; departments: Dept[]; canManage: boolean }) {
-  const [cid, setCid] = useState("");
+export function TechniquePrivilegesClient({ initialCredentialId = "", credentials, departments, canManage }: { initialCredentialId?: string; credentials: { id: string; full_name: string; department_id: string | null; professional_title: string | null; practice_profession?: string | null; practice_specialties?: string[] | null }[]; departments: Dept[]; canManage: boolean }) {
+  const [cid, setCid] = useState(initialCredentialId);
   const [credQ, setCredQ] = useState("");
   const [techQ, setTechQ] = useState("");
   const dTechQ = useDebounced(techQ);
@@ -595,6 +597,7 @@ export function TechniquePrivilegesClient({ credentials, departments, canManage 
               <option value="">Chọn bác sĩ / nhân viên y tế...</option>
               {credentials.filter((c) => c.id === cid || !credQ.trim() || `${c.full_name} ${c.department_id ? deptName.get(c.department_id) || "" : ""}`.toLowerCase().includes(credQ.trim().toLowerCase())).map((c) => <option key={c.id} value={c.id}>{c.full_name}{c.department_id ? ` — ${deptName.get(c.department_id) || ""}` : ""}</option>)}
             </select>
+            {cred ? <Link className="button tertiary small" href={`/practitioner-credentials?q=${encodeURIComponent(cred.full_name)}`}>Xem hồ sơ năng lực →</Link> : null}
           </div>
         </div>
         {!cid ? <div className="empty-state">Chọn một người để xem và cấp quyền thực hiện kỹ thuật.</div> : null}

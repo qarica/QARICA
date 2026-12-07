@@ -38,7 +38,7 @@ const TABLES: Record<string, string> = {
   profiles: "Người dùng", risks: "Rủi ro", rca_analyses: "Phân tích RCA", improvement_proposals: "Đề xuất cải tiến", procurement_requests: "Đề xuất mua sắm",
   feedback_records: "Phản ánh", indicator_measurements: "Kỳ đo chỉ số", safety_alerts: "Cảnh báo an toàn", inspection_events: "Đợt kiểm tra",
   improvement_projects: "Dự án cải tiến", monitoring_rounds: "Đợt giám sát", external_directives: "Chỉ đạo", assessment_rounds: "Đợt đánh giá",
-  reporting_obligations: "Nghĩa vụ báo cáo", audit_sessions: "Phiên audit", audits: "Audit", fmea_studies: "FMEA", reports: "Báo cáo", organizations: "Tổ chức",
+  reporting_obligations: "Nghĩa vụ báo cáo", audit_sessions: "Phiên audit", audits: "Đánh giá nội bộ", fmea_studies: "FMEA", reports: "Báo cáo", organizations: "Tổ chức",
   work_groups: "Nhóm công việc", practitioner_credentials: "Chứng chỉ hành nghề", infection_control_cases: "Ca nhiễm khuẩn", hsba_audits: "Kiểm tra HSBA",
 };
 // Sửa thứ tự từ cho các cụm danh từ ghép tiếng Anh thường gặp.

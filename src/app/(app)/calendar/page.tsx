@@ -516,7 +516,7 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
       icon="calendar-days"
       actions={<div className="calendar-sub-links"><Link className="button secondary" href="/calendar/recurring">Công việc định kỳ</Link><Link className="button secondary" href="/calendar/blueprint">Bộ lịch nền & nguồn</Link><Link className="button secondary" href="/calendar/gantt">Gantt tiến độ</Link></div>}
     />
-    <NavGroupBar group="operations" active="/calendar" ariaLabel="Luồng việc Điều hành chất lượng" emptyText="Không có Action kế hoạch nào quá hạn." />
+    <NavGroupBar group="calendar" active="/calendar" ariaLabel="Luồng việc Lịch công tác" emptyText="Không có Action kế hoạch nào quá hạn." />
 
     {firstError ? <div className="alert error">Một phần dữ liệu lịch chưa tải được: {firstError.message}</div> : null}
 

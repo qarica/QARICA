@@ -139,7 +139,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   // cạnh. Với audits còn nghiêm trọng hơn: dùng admin (service-role, bỏ qua
   // RLS) trong khi bảng audits đã có policy tổ chức riêng
   // (qlcl_authenticated_select ... record_in_current_organization) - không
-  // lọc gì thêm nghĩa là KPI "Audit đang thực hiện"/"Hoạt động Audit" gộp
+  // lọc gì thêm nghĩa là KPI "Đánh giá nội bộ đang thực hiện"/"Hoạt động đánh giá nội bộ" gộp
   // cả audit của MỌI bệnh viện khác dùng chung QARICA, không riêng bệnh
   // viện hiện tại. Đổi về supabase (client RLS đúng tổ chức) + lọc
   // recordIdList như mọi nguồn khác trên trang.
@@ -288,7 +288,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     ...(hasPermission(user, "capa.manage") ? [{ label: "CAPA chờ phê duyệt", value: capaPendingApproval, href: "/dashboard#viec-cho-quyet-dinh", tone: "risk" as const, statusText: "Chờ duyệt", action: "Phê duyệt CAPA" }] : []),
     ...(hasPermission(user, "projects.manage") ? [{ label: "Đề án chờ phê duyệt", value: projectPendingApproval, href: "/dashboard#viec-cho-quyet-dinh", tone: "risk" as const, statusText: "Chờ duyệt", action: "Phê duyệt đề án" }] : []),
     { label: "Văn bản quá hạn rà soát", value: docReviewOverdue, href: "/document-publications?filter=review_overdue", tone: "watch", statusText: "Cần theo dõi", action: "Rà soát văn bản" },
-    { label: "Audit sắp đến hạn (7 ngày)", value: auditNearDue.length, href: "/audits?attention=soon", tone: "watch", statusText: "Cần theo dõi", action: "Chuẩn bị đóng audit" },
+    { label: "Đánh giá nội bộ sắp đến hạn (7 ngày)", value: auditNearDue.length, href: "/audits?attention=soon", tone: "watch", statusText: "Cần theo dõi", action: "Chuẩn bị đóng đợt đánh giá" },
   ];
 
   const firstError = [recordsRes, docPublicationsRes, incidentsAllRes, capasRes, risksRes, auditsRes, indicatorsRes, domainLinksRes, domainsRes, programProgressRes, departmentsRes, monitoringRes].find((x: any) => x.error)?.error;
@@ -311,8 +311,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       @media(max-width:640px){.qcc-dashboard .quick-links{grid-template-columns:repeat(2,1fr)}}
       .qcc-dashboard .grid2b{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
       .qcc-dashboard .grid3b{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-      .qcc-dashboard .capa-stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px 18px 18px}
-      .qcc-dashboard .capa-stat{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+      .qcc-dashboard .capa-stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px 18px 18px;align-content:center}
+      .qcc-dashboard .capa-stat{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:14px 6px;border:1px solid #e5eaf2;border-radius:12px;background:#f8fafc}
       .qcc-dashboard .capa-stat-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center}
       .qcc-dashboard .capa-stat strong{font-size:20px;display:block}
       .qcc-dashboard .capa-stat span{font-size:11px;color:#64748b}
@@ -330,7 +330,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       .qcc-dashboard .head h2{margin:0;font-size:15px}
       .qcc-dashboard .head p{margin:4px 0 0;color:#74838a;font-size:11px}
       .qcc-dashboard .stacked-trend{padding:8px 18px 18px;overflow-x:auto}
-      .qcc-dashboard .stacked-trend-legend{display:flex;gap:14px;padding:0 18px;font-size:11px;color:#475569}
+      .qcc-dashboard .stacked-trend-legend{display:flex;gap:14px;flex-wrap:wrap;padding:12px 18px 0;font-size:11px;color:#475569}
       .qcc-dashboard .stacked-trend-legend span{display:inline-flex;align-items:center;gap:5px}
       .qcc-dashboard .stacked-trend-legend i{width:9px;height:9px;border-radius:3px}
       .qcc-dashboard .stacked-bars{display:flex;align-items:flex-end;gap:14px;height:200px;min-width:480px;padding-top:10px}
@@ -372,7 +372,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       <KpiCard icon="search" tone="green" label="Đang phân tích RCA" value={investigating} trend={trendBadge(investigating, investigatingLastMonth)} />
       <KpiCard icon="calendar-days" tone="amber" label="CAPA quá hạn" value={capaOverdue.length} trend={trendBadge(capaOverdue.length, capaOverdueLastMonth)} />
       <KpiCard icon="triangle-alert" tone="red" label="Rủi ro mức cao" value={highRiskCount} trend={{ tone: "flat", text: "0%" }} />
-      <KpiCard icon="check-square" tone="purple" label="Audit đang thực hiện" value={auditInProgress} trend={trendBadge(auditInProgress, auditInProgressLastMonth)} />
+      <KpiCard icon="check-square" tone="purple" label="Đánh giá nội bộ đang thực hiện" value={auditInProgress} trend={trendBadge(auditInProgress, auditInProgressLastMonth)} />
     </section>
 
     <div className="qcc-legacy-divider"><span>Cần hành động hôm nay</span></div>
@@ -401,7 +401,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <div className="capa-stat"><span className="capa-stat-icon" style={{background:"#fee2e2",color:"#dc2626"}}><Icon name="triangle-alert" size={16}/></span><strong>{capaByStatus.OVERDUE}</strong><span>Quá hạn</span></div>
         </div>
       </article>
-      <article className="panel"><div className="head"><h2>Hoạt động Audit</h2><Link className="button tertiary small" href="/audits">Xem chi tiết →</Link></div>{auditActive.length ? <TqmDonut value={auditActive.length ? Math.round((auditDone/auditActive.length)*100) : 0} label={`${auditDone}/${auditActive.length}`} segments={[{ label: "Đã hoàn thành", value: auditDone, tone: "green" as const }, { label: "Đang thực hiện", value: auditInProgress, tone: "blue" as const }, { label: "Chưa bắt đầu", value: auditNotStarted, tone: "slate" as const }].filter((s) => s.value > 0)} /> : <div className="empty-state">Chưa có Audit trong năm.</div>}</article>
+      <article className="panel"><div className="head"><h2>Hoạt động Audit</h2><Link className="button tertiary small" href="/audits">Xem chi tiết →</Link></div>{auditActive.length ? <TqmDonut value={auditActive.length ? Math.round((auditDone/auditActive.length)*100) : 0} label={`${auditDone}/${auditActive.length}`} segments={[{ label: "Đã hoàn thành", value: auditDone, tone: "green" as const }, { label: "Đang thực hiện", value: auditInProgress, tone: "blue" as const }, { label: "Chưa bắt đầu", value: auditNotStarted, tone: "slate" as const }].filter((s) => s.value > 0)} /> : <div className="empty-state">Chưa có đánh giá nội bộ trong năm.</div>}</article>
     </section>
 
     <section className="grid3b">

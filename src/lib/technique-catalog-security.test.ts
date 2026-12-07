@@ -50,7 +50,7 @@ describe("Danh mục kỹ thuật: ranh giới quyền view/manage", () => {
 
   it("trang giao diện kiểm quyền xem ở layout và truyền canManage từ technique_catalog.manage", () => {
     expect(read("src/app/(app)/technique-catalog/layout.tsx")).toContain('requirePermission(user, "technique_catalog.view")');
-    for (const p of ["page.tsx", "phe-duyet/page.tsx", "chuan-hoa-tt23/page.tsx", "phan-quyen/page.tsx"]) {
+    for (const p of ["page.tsx", "phe-duyet/page.tsx", "du-lieu-nguon/page.tsx", "phan-quyen/page.tsx"]) {
       expect(read(`src/app/(app)/technique-catalog/${p}`)).toContain('hasPermission(user, "technique_catalog.manage")');
     }
   });

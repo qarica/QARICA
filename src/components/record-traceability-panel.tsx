@@ -30,7 +30,7 @@ export const RECORD_TYPE_LABEL: Record<string, string> = {
   IMPROVEMENT_PROJECT: "Đề án cải tiến",
   ASSESSMENT: "Tự đánh giá",
   EXTERNAL_ASSESSMENT: "Đánh giá ngoài",
-  AUDIT: "Audit/Tracer",
+  AUDIT: "Đánh giá nội bộ / Truy vết",
   SAFETY_ALERT: "Cảnh báo an toàn",
   FEEDBACK: "Phản ánh/Góp ý",
   PROGRAM: "Kế hoạch",

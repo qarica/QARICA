@@ -144,7 +144,7 @@ export default async function QualityGanttPage(){
       icon="calendar-days"
       actions={<Link className="button secondary" href="/calendar">← Lịch công tác</Link>}
     />
-    <NavGroupBar group="operations" active="/calendar" ariaLabel="Luồng việc Điều hành chất lượng" emptyText="Không có Action kế hoạch nào quá hạn." />
+    <NavGroupBar group="calendar" active="/calendar" ariaLabel="Luồng việc Lịch công tác" emptyText="Không có Action kế hoạch nào quá hạn." />
 
     {firstError?<div className="alert error">Một phần dữ liệu Gantt chưa tải được: {firstError.message}</div>:null}
     <section className="kpi-grid">

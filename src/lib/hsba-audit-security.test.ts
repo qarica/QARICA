@@ -147,11 +147,11 @@ describe("HSBA audit creation four-state finding rules", () => {
   });
 });
 
-// Generalized into a shared "Audit nội bộ KHTH" engine (explicit request:
+// Generalized into a shared "Đánh giá nội bộ nội bộ KHTH" engine (explicit request:
 // "Giám sát phác đồ điều trị & QTKT nội trú" reuses the exact same
 // checklist/audit/finding shape as HSBA, via an audit_type discriminator,
 // instead of a second set of near-duplicate tables).
-describe("Audit nội bộ KHTH is generalized across audit_type, not duplicated per kind", () => {
+describe("Đánh giá nội bộ nội bộ KHTH is generalized across audit_type, not duplicated per kind", () => {
   it("adds audit_type to the existing tables instead of creating parallel ones", () => {
     const migration = read("supabase/migrations/20261013_hsba_audit_type_generalization_v1.sql");
     expect(migration).toContain("alter table public.hsba_checklist_items add column if not exists audit_type");
@@ -217,14 +217,14 @@ describe("Audit nội bộ KHTH is generalized across audit_type, not duplicated
   });
 });
 
-// Explicit request: "Audit KHTH ko có nút khai báo bảng kiểm chất lượng hsba,
+// Explicit request: "Đánh giá nội bộ KHTH ko có nút khai báo bảng kiểm chất lượng hsba,
 // bảng kiểm phác đồ, bảng kiểm qtkt" - the combined "Phác đồ & QTKT nội trú"
 // audit_type didn't give QTKT its own checklist/declare button. Split it into
 // its own third audit_type (QTKT_NOI_TRU) alongside HSBA and the now
 // phác-đồ-only PHAC_DO_DIEU_TRI, reusing the same shared engine - no new
 // tables, just a third discriminator value, so the workspace nav's generic
 // `INTERNAL_AUDIT_TYPES.map(...)` picks it up automatically.
-describe("Audit nội bộ KHTH splits QTKT nội trú into its own third audit_type", () => {
+describe("Đánh giá nội bộ nội bộ KHTH splits QTKT nội trú into its own third audit_type", () => {
   it("widens the CHECK constraint on all 3 shared tables to accept QTKT_NOI_TRU", () => {
     const migration = read("supabase/migrations/20261019_hsba_audit_type_split_qtkt_v1.sql");
     for (const table of ["hsba_checklist_items", "hsba_audits", "hsba_audit_findings"]) {
@@ -242,7 +242,7 @@ describe("Audit nội bộ KHTH splits QTKT nội trú into its own third audit_
   });
 });
 
-// Explicit request: "Audit hsba có nhiều loại bảng kiểm khác nhau chứ ko phải
+// Explicit request: "Đánh giá nội bộ hsba có nhiều loại bảng kiểm khác nhau chứ ko phải
 // 1 loại như đang thiết kế" - reuses the Giám sát module's own architecture
 // (Template -> Version DRAFT/PUBLISHED/RETIRED -> Items), simplified (no
 // sections/answer_type/scoring, still flat PASS/FAIL) since HSBA's checklist

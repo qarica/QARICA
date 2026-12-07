@@ -53,7 +53,7 @@ export default async function CapaPage({searchParams}:{searchParams:Promise<{q?:
  const sourceRecordIds=Array.from(new Set(((sourceLinksRes.data??[]) as any[]).map((l:any)=>String(l.source_record_id))));
  const sourceRecordsRes=sourceRecordIds.length?await supabase.from("records").select("id,record_type").in("id",sourceRecordIds):{data:[],error:null};
  const sourceTypeById=new Map(((sourceRecordsRes.data??[]) as any[]).map((r:any)=>[String(r.id),String(r.record_type)]));
- const SOURCE_LABEL:Record<string,string>={INCIDENT:"Sự cố",FINDING:"Finding",AUDIT:"Audit",ASSESSMENT:"Tự đánh giá",EXTERNAL_ASSESSMENT:"Đánh giá ngoài",RISK:"Rủi ro",FEEDBACK:"Phản ánh"};
+ const SOURCE_LABEL:Record<string,string>={INCIDENT:"Sự cố",FINDING:"Finding",AUDIT:"Đánh giá nội bộ",ASSESSMENT:"Tự đánh giá",EXTERNAL_ASSESSMENT:"Đánh giá ngoài",RISK:"Rủi ro",FEEDBACK:"Phản ánh"};
  const sourceLabelByCapaRecord=new Map<string,string>();((sourceLinksRes.data??[]) as any[]).forEach((l:any)=>{const t=sourceTypeById.get(String(l.source_record_id));if(!t)return;sourceLabelByCapaRecord.set(String(l.target_record_id),SOURCE_LABEL[t]||t)});
  const depMap=new Map((depsRes.data??[]).map((d:any)=>[d.id,d.short_name||d.name]));const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Ho_Chi_Minh"}).format(new Date());
  const allRows=capas.map(c=>{const rec:any=recordMap.get(c.record_id);return{...c,...rec,review:latest.get(c.id),department:String(depMap.get(c.lead_department_id||rec.owner_department_id)||"Chưa xác định"),route:routeForRecord("CAPA",c.record_id)}});

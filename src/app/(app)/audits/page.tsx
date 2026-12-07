@@ -10,7 +10,7 @@ export default async function AuditsPage({ searchParams }: { searchParams: Promi
   const recordFilter: RegistryRecordFilter | undefined = hit ? { recordIds: hit.ids, label: hit.label, clearHref: "/audits" } : undefined;
   return <RegistryModulePage config={{
     eyebrow: "ĐÁNH GIÁ CHẤT LƯỢNG",
-    title: "Audit / Tracer",
+    title: "Đánh giá nội bộ / Truy vết",
     description: "Theo dõi audit, tracer, đơn vị được đánh giá và các follow-up phát sinh.",
     permissions: ["audit.view", "audit.perform", "audit.manage"],
     recordTypes: ["AUDIT"],

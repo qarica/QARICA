@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
-// Audit giao diện QARICA, hạng Cao #6: toàn bộ 10 route /api/emr/* dùng
+// đánh giá nội bộ giao diện QARICA, hạng Cao #6: toàn bộ 10 route /api/emr/* dùng
 // createAdminClient() kể cả cho GET (khác với phần còn lại của app). Khi
 // fetch lỗi (mạng, server 500, hoặc body không phải JSON hợp lệ), hầu hết
 // client component KHÔNG bọc res.json() an toàn, nên lỗi parser thô

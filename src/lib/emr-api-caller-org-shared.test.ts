@@ -39,7 +39,7 @@ describe("EMR API routes - callerOrganizationId lookup shared, not copy-pasted p
     }
   });
 
-  // Audit giao diện QARICA (ưu tiên #2): callerOrganizationId chỉ tra
+  // đánh giá nội bộ giao diện QARICA (ưu tiên #2): callerOrganizationId chỉ tra
   // organization_id của chính người gọi - profiles đã có RLS policy đúng
   // phạm vi - nên đổi sang nhận auth.supabase (client thường, tôn trọng
   // RLS) thay vì bắt buộc admin client, để route chỉ đọc không còn crash ở

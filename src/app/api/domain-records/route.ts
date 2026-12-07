@@ -72,7 +72,7 @@ export async function POST(request:Request){
   if(v?.status!=="PUBLISHED")return NextResponse.json({error:"Chỉ được tạo đợt từ bộ tiêu chí đã PUBLISHED."},{status:400});
  }
  if(recordType==="EXTERNAL_ASSESSMENT"&&!required("authority"))return NextResponse.json({error:"Cơ quan/đoàn đánh giá là bắt buộc."},{status:400});
- if(recordType==="AUDIT"&&!required("audit_type"))return NextResponse.json({error:"Loại Audit / Tracer là bắt buộc."},{status:400});
+ if(recordType==="AUDIT"&&!required("audit_type"))return NextResponse.json({error:"Loại Đánh giá nội bộ / Truy vết là bắt buộc."},{status:400});
  if(recordType==="FEEDBACK"&&!required("description"))return NextResponse.json({error:"Nội dung phản ánh là bắt buộc."},{status:400});
 
  const {data:tx,error:txError}=await admin.rpc(CREATE_RPC,{

@@ -1,7 +1,6 @@
-import { TechniqueSourceImportClient } from "@/components/technique-sources-client";
-import { hasPermission, requireUserContext } from "@/lib/auth";
+import { redirect } from "next/navigation";
 
-export default async function TechniqueSourceImportPage() {
-  const { user } = await requireUserContext();
-  return <TechniqueSourceImportClient canManage={hasPermission(user, "technique_catalog.manage")} canReference={hasPermission(user, "technique_reference.manage")} />;
+// Đã gộp vào tab "Dữ liệu nguồn & chuẩn hóa".
+export default function Page() {
+  redirect("/technique-catalog/du-lieu-nguon?step=nhap");
 }

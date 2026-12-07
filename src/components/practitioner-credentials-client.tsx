@@ -1,4 +1,6 @@
 "use client";
+
+import Link from "next/link";
 import { FormEvent, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { DataTable, type DataTableColumn } from "@/components/data-table";
@@ -141,9 +143,9 @@ function expiryTone(dateStr: string | null): "muted" | "warning" | "danger" | "s
 
 const DOC_DRAFT_EMPTY = { document_type: "CERTIFICATE" as DocumentType, title: "", specialization: "", document_no: "", issued_at: "", issued_by: "", note: "" };
 
-export function PractitionerCredentialsClient({ departments, initialCredentials, canManage, expiringWithinDays }: { departments: Department[]; initialCredentials: Credential[]; canManage: boolean; expiringWithinDays?: number }) {
+export function PractitionerCredentialsClient({ departments, initialCredentials, canManage, expiringWithinDays, initialSearch = "", canViewTechniques = false }: { departments: Department[]; initialCredentials: Credential[]; canManage: boolean; expiringWithinDays?: number; initialSearch?: string; canViewTechniques?: boolean }) {
   const router = useRouter();
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialSearch);
   const [form, setForm] = useState<Form | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: "success" | "error"; text: string } | null>(null);
@@ -356,6 +358,7 @@ export function PractitionerCredentialsClient({ departments, initialCredentials,
     { key: "expiry", label: "Hạn GPHN/CME", kind: "code", sortValue: (c) => c.license_expiry_date, exportValue: (c) => dmy(c.license_expiry_date), render: (c) => (c.license_expiry_date ? <span className={`status-badge ${expiryTone(c.license_expiry_date)}`}>{dmy(c.license_expiry_date)}</span> : "-") },
     { key: "notes", detail: true, label: "Ghi chú", exportValue: (c) => c.notes || "", render: (c) => c.notes || "-" },
     { key: "draft", label: "", render: (c) => <button className="button tertiary small" onClick={() => { setDecisionFor(c); setCopied(false); }}><Icon name="file-text" size={15} /> Soạn QĐ</button> },
+    ...(canViewTechniques ? [{ key: "techniques", label: "", render: (c: Credential) => <Link className="button tertiary small" href={`/technique-catalog/phan-quyen?credential=${c.id}`}><Icon name="list-checks" size={15} /> Kỹ thuật được cấp</Link> }] : []),
     ...(canManage ? [{ key: "edit", label: "", render: (c: Credential) => <button className="button tertiary small" onClick={() => { setForm(toForm(c)); setDocDraft(DOC_DRAFT_EMPTY); setMessage(null); }}><Icon name="pencil" size={15} /> Sửa</button> }] : []),
   ];
 

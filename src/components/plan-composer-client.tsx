@@ -28,7 +28,7 @@ const OUTPUT_KIND_OPTIONS = [
   { id: "INDICATOR", label: "Chỉ số chất lượng" },
   { id: "MONITORING", label: "Đợt giám sát" },
   { id: "ASSESSMENT", label: "Tự đánh giá chất lượng" },
-  { id: "AUDIT", label: "Audit / Tracer" },
+  { id: "AUDIT", label: "Đánh giá nội bộ / Truy vết" },
   { id: "IMPROVEMENT", label: "Đề án cải tiến" },
 ];
 type AutomationOutputKind = Exclude<PlanAutomationKind, "ACTION">;
@@ -562,7 +562,7 @@ export function PlanComposerClient({
       <div className="panel-title" style={{ padding: 0 }}>
         <div>
           <h2>Soạn nội dung kế hoạch</h2>
-          <p>Nhập một lần tại kế hoạch. QARICA sẽ gợi ý đầu ra và kế thừa dữ liệu sang Action, Chỉ số, Giám sát, Báo cáo, Tự đánh giá, Audit hoặc Đề án cải tiến sau khi anh/chị xác nhận.</p>
+          <p>Nhập một lần tại kế hoạch. QARICA sẽ gợi ý đầu ra và kế thừa dữ liệu sang Action, Chỉ số, Giám sát, Báo cáo, Tự đánh giá, đánh giá nội bộ hoặc Đề án cải tiến sau khi anh/chị xác nhận.</p>
         </div>
       </div>
 
@@ -763,7 +763,7 @@ export function PlanComposerClient({
                         emptyText="Không có loại đầu ra."
                       />
                     </label>
-                    <div className="tiny muted" style={{ marginTop: 5 }}>Không chọn mục nào = chỉ tạo Action. Có thể chọn đồng thời Giám sát, Báo cáo, Tự đánh giá, Audit, Chỉ số hoặc Đề án cải tiến.</div>
+                    <div className="tiny muted" style={{ marginTop: 5 }}>Không chọn mục nào = chỉ tạo Action. Có thể chọn đồng thời Giám sát, Báo cáo, Tự đánh giá, Đánh giá nội bộ, Chỉ số hoặc Đề án cải tiến.</div>
                   </div>
 
                   {task.automation_outputs.map((output) => {
@@ -835,8 +835,8 @@ export function PlanComposerClient({
                             {!assessmentCriteriaVersions.length ? <div className="qa-note">Chưa có bộ tiêu chí PUBLISHED. Cần phát hành bộ tiêu chí trước.</div> : null}
                           </>
                         ) : output.kind === "AUDIT" ? (
-                          <label className="span-2">Loại Audit / Tracer *
-                            <input value={output.audit_type} onChange={(e) => updateAutomationOutput(i, output.kind, { audit_type: e.target.value })} placeholder="Ví dụ: Audit nội bộ / Tracer / Kiểm tra chéo" />
+                          <label className="span-2">Loại Đánh giá nội bộ / Truy vết *
+                            <input value={output.audit_type} onChange={(e) => updateAutomationOutput(i, output.kind, { audit_type: e.target.value })} placeholder="Ví dụ: Đánh giá nội bộ nội bộ / Truy vết / Kiểm tra chéo" />
                           </label>
                         ) : (
                           <div className="qa-note">QARICA sẽ tạo hồ sơ Đề án cải tiến ở trạng thái Nháp, kế thừa người phụ trách và thời gian. Baseline, SMART và PDSA phải được hoàn thiện trong workflow đề án.</div>

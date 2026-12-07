@@ -58,6 +58,15 @@ const NAV_GROUPS: NavGroupDef[] = [
       { label: "Kế hoạch & Điều hành", icon: "target", workspaceRoot: "/plans" },
     ],
   },
+  // Yêu cầu tường minh: "Tách lịch công tác thành menu riêng" - không còn là tab con của Kế hoạch & Điều hành.
+  {
+    id: "calendar",
+    label: "Lịch công tác",
+    icon: "calendar-days",
+    children: [
+      { label: "Lịch công tác", href: "/calendar", icon: "calendar-days", anyPermissions: ["dashboard.view", "tasks.view", "plans.view", "plans.manage", "monitoring.view", "monitoring.perform", "inspections.view"] },
+    ],
+  },
   {
     id: "quality-management",
     label: "Quản lý chất lượng",
@@ -108,10 +117,8 @@ const NAV_GROUPS: NavGroupDef[] = [
       { label: "Tổng quan", href: "/technique-catalog/tong-quan", icon: "layout-dashboard", permission: "technique_catalog.view" },
       { label: "Danh mục kỹ thuật", href: "/technique-catalog", icon: "list-checks", permission: "technique_catalog.view" },
       { label: "Phê duyệt theo khoa", href: "/technique-catalog/phe-duyet", icon: "clipboard-check", permission: "technique_catalog.view" },
-      { label: "Chuẩn hóa TT23", href: "/technique-catalog/chuan-hoa-tt23", icon: "file-text", permission: "technique_catalog.view" },
       { label: "Phân quyền bác sĩ", href: "/technique-catalog/phan-quyen", icon: "badge-check", permission: "technique_catalog.view" },
-      { label: "Đối chiếu nguồn", href: "/technique-catalog/doi-chieu", icon: "list-checks", permission: "technique_catalog.manage" },
-      { label: "Nhập dữ liệu nguồn", href: "/technique-catalog/nhap-nguon", icon: "file-input", permission: "technique_catalog.manage" },
+      { label: "Dữ liệu nguồn & chuẩn hóa", href: "/technique-catalog/du-lieu-nguon", icon: "file-input", permission: "technique_catalog.view" },
     ],
   },
   {

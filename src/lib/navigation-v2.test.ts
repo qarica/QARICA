@@ -15,6 +15,7 @@ const quickCapture = readFileSync("src/components/global-quick-capture.tsx", "ut
 
 const GROUP_IDS = [
   "operations",
+  "calendar",
   "quality-management",
   "digital-systems",
   "hsba-audit",
@@ -41,10 +42,10 @@ function groupBlock(source: string, id: string) {
 }
 
 describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
-  it("defines exactly 12 primary groups (Việc của tôi is intentionally not a sidebar group - see the topbar test below; Kế hoạch công việc removed from the sidebar by explicit request, 2026-11-13)", () => {
+  it("defines exactly 13 primary groups (Việc của tôi is intentionally not a sidebar group - see the topbar test below; Kế hoạch công việc removed from the sidebar by explicit request, 2026-11-13)", () => {
     for (const id of GROUP_IDS) expect(navigation.match(new RegExp(`id: "${id}"`, "g"))?.length).toBe(1);
     // no additional group ids besides these twelve
-    expect(navigation.match(/id: "[a-z-]+"/g)?.length).toBe(12);
+    expect(navigation.match(/id: "[a-z-]+"/g)?.length).toBe(13);
     expect(navigation).not.toContain('id: "work-plans"');
     expect(navigation).toContain('label: "Điều hành chất lượng"');
     expect(navigation).toContain('label: "Quản lý chất lượng"');
@@ -195,7 +196,7 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
     expect(quickCapture).toContain("owner_user_id: userId");
   });
 
-  it("assigns the correct children to Group 2 - QUẢN LÝ CHẤT LƯỢNG (Audit nội bộ KHTH was moved OUT to its own top-level menu, not shared under Quản lý chất lượng, per explicit request)", () => {
+  it("assigns the correct children to Group 2 - QUẢN LÝ CHẤT LƯỢNG (Đánh giá nội bộ nội bộ KHTH was moved OUT to its own top-level menu, not shared under Quản lý chất lượng, per explicit request)", () => {
     const block = groupBlock(navigation, "quality-management");
     for (const label of [
       "Đo lường & Giám sát", "Đánh giá & Kiểm tra", "Sự cố & Phản ánh", "Rủi ro & FMEA",
@@ -205,7 +206,7 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
     }
     expect(block).not.toContain('label: "EMR"');
     expect(block).not.toContain("Tổng quan QLCL");
-    expect(block).not.toContain("Audit nội bộ KHTH");
+    expect(block).not.toContain("Đánh giá nội bộ nội bộ KHTH");
     expect(block).not.toContain("hsba_audit.view");
   });
 
@@ -249,7 +250,7 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
 
   // Real bug found from a screenshot: in the collapsed sidebar rail, icons
   // are the only identifying cue (labels are hidden) - but EMR reused
-  // Điều hành's "layout-dashboard", Mua sắm reused Audit's "list-checks",
+  // Điều hành's "layout-dashboard", Mua sắm reused đánh giá nội bộ's "list-checks",
   // and Cá nhân reused Đào tạo's "book-open", making those pairs
   // indistinguishable without hovering for the flyout.
   it("never assigns the same icon to two different top-level sidebar entries (collapsed rail relies on icons alone)", () => {
