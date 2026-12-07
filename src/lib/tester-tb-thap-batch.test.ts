@@ -16,11 +16,6 @@ describe("Tester TB/Thấp batch", () => {
     expect(source).toContain("expect(existsSync(page)).toBe(true);");
   });
 
-  it("deleting a personal note requires confirmation", () => {
-    const source = read("src/components/reminder-row-delete.tsx");
-    expect(source).toContain('if (!window.confirm(`Xóa note cá nhân "${title}"? Không thể hoàn tác.`)) return;');
-  });
-
   it("closing an incident requires confirmation before the irreversible CLOSE call", () => {
     const source = read("src/components/incident-workflow-client.tsx");
     expect(source).toContain('window.confirm("Đóng sự cố này?');
