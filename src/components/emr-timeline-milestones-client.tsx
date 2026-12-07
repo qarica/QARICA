@@ -181,7 +181,7 @@ export function EmrTimelineMilestonesClient({ canManage, year }: { canManage: bo
     <section className="panel">
       <div className="toolbar" style={{ padding: "14px 16px 4px" }}>
         <div className="toolbar-left"><strong>Đầu việc dự án (khai báo thủ công)</strong></div>
-        {canManage ? <button type="button" className="button primary small" onClick={openCreateParent}>+ Thêm đầu việc lớn</button> : null}
+        {canManage ? <button type="button" className="button primary small" onClick={openCreateParent}>+ Thêm mới</button> : null}
       </div>
       {error ? <div className="alert error">{error}</div> : null}
       {loading ? (

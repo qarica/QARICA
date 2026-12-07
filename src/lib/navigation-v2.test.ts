@@ -44,7 +44,7 @@ function groupBlock(source: string, id: string) {
 
 describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
   it("defines exactly 14 primary groups (Việc của tôi is intentionally not a sidebar group - see the topbar test below; Kế hoạch công việc removed from the sidebar by explicit request, 2026-11-13)", () => {
-    for (const id of GROUP_IDS) expect(navigation.match(new RegExp(`id: "${id}"`, "g"))?.length).toBe(1);
+    for (const id of GROUP_IDS.filter((g) => g !== "lab-supplies")) expect(navigation.match(new RegExp(`id: "${id}"`, "g"))?.length).toBe(1);
     // no additional group ids besides these twelve
     expect(navigation.match(/id: "[a-z-]+"/g)?.length).toBe(14);
     expect(navigation).not.toContain('id: "work-plans"');
@@ -83,7 +83,7 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
 
   it("assigns the correct children to Group 1 - ĐIỀU HÀNH CHẤT LƯỢNG (Việc của tôi, Sổ tay cá nhân and Lịch QLCL moved out of the sidebar entirely - topbar + floating capture, not a footer group; the other single-item modules were never here)", () => {
     const block = groupBlock(navigation, "operations");
-    for (const label of ["Tổng quan QLCL", "Kế hoạch & Điều hành"]) {
+    for (const label of ["Tổng quan chất lượng", "Kế hoạch & Điều hành"]) {
       expect(block).toContain(`label: "${label}"`);
     }
     expect(block).not.toContain("Đo lường & Giám sát");
@@ -208,7 +208,7 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
     expect(block).not.toContain('label: "Sự cố & Phản ánh"'); // đã tách thành không gian riêng "Báo cáo & Phản hồi"
     expect(groupBlock(navigation, "incident-intake")).toContain('section: "Báo cáo & Phản hồi"');
     expect(block).not.toContain('label: "EMR"');
-    expect(block).not.toContain("Tổng quan QLCL");
+    expect(block).not.toContain("Tổng quan chất lượng");
     expect(block).not.toContain("Đánh giá nội bộ nội bộ KHTH");
     expect(block).not.toContain("hsba_audit.view");
   });
@@ -479,10 +479,10 @@ describe("Navigation V3 - accordion behavior (src/components/app-shell.tsx)", ()
 });
 
 describe("Menu theo 6 không gian vai trò", () => {
-  it("mỗi nhóm thuộc đúng một không gian; Kho xét nghiệm đứng riêng", () => {
-    for (const id of GROUP_IDS) expect(groupBlock(navigation, id), id).toMatch(/section: "[^"]+"/);
+  it("mỗi nhóm thuộc đúng một không gian; Kho xét nghiệm là 1 hàng riêng, không tiêu đề nhóm", () => {
+    for (const id of GROUP_IDS.filter((g) => g !== "lab-supplies")) expect(groupBlock(navigation, id), id).toMatch(/section: "[^"]+"/);
     const sections = new Set(Array.from(navigation.matchAll(/section: "([^"]+)"/g)).map((m) => m[1]));
-    expect([...sections].sort()).toEqual(["Báo cáo & Phản hồi", "Chuyên môn & Hồ sơ", "Chất lượng & Khắc phục", "Kho xét nghiệm", "Tài liệu & Thiết bị", "Điều hành & Quản trị"].sort());
-    expect(groupBlock(navigation, "lab-supplies")).toContain('section: "Kho xét nghiệm"');
+    expect([...sections].sort()).toEqual(["Báo cáo & Phản hồi", "Chuyên môn & Hồ sơ", "Chất lượng & Khắc phục", "Tài liệu & Thiết bị", "Điều hành & Quản trị"].sort());
+    expect(groupBlock(navigation, "lab-supplies")).not.toContain("section:");
   });
 });

@@ -161,13 +161,11 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
       .workspace-app .main-shell.sidebar-collapsed{margin-left:var(--sidebar-collapsed-width)}
       .workspace-app .sidebar{width:var(--sidebar-width);transition:width .2s,transform .2s}
       /* Đường dọc + nút tròn ở mép sidebar (kiểu UMC): bấm để thu gọn/mở rộng. Chỉ hiện trên màn hình rộng. */
-      .workspace-app .sidebar-edge{position:fixed;top:0;bottom:0;left:calc(var(--sidebar-width) - 1px);width:2px;z-index:41;pointer-events:none;background:linear-gradient(180deg,transparent 0,#bcd3f1 18%,#8fb4e8 50%,#bcd3f1 82%,transparent 100%);transition:left .2s}
-      .workspace-app .sidebar-edge.collapsed{left:calc(var(--sidebar-collapsed-width) - 1px)}
       .workspace-app .sidebar-handle{position:fixed;top:50%;left:calc(var(--sidebar-width) - 15px);width:30px;height:30px;margin-top:-15px;z-index:42;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #8fb4e8;background:#fff;color:#1d4ed8;box-shadow:0 2px 8px rgba(29,78,216,.22);padding:0;transition:left .2s,background-color .15s,box-shadow .15s}
       .workspace-app .sidebar-handle.collapsed{left:calc(var(--sidebar-collapsed-width) - 15px)}
       .workspace-app .sidebar-handle:hover{background:#eef2ff;box-shadow:0 3px 12px rgba(29,78,216,.35)}
       .workspace-app .sidebar-handle:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
-      @media(max-width:860px){.workspace-app .sidebar-edge,.workspace-app .sidebar-handle{display:none}}
+      @media(max-width:860px){.workspace-app .sidebar-handle{display:none}}
       .workspace-app .sidebar.collapsed{width:var(--sidebar-collapsed-width)}
       .workspace-app .sidebar.collapsed .sidebar-brand-copy,.workspace-app .sidebar.collapsed .nav-label,.workspace-app .sidebar.collapsed .nav-link-label,.workspace-app .sidebar.collapsed .nav-group-label,.workspace-app .sidebar.collapsed .sidebar-bottom{display:none}
       .workspace-app .sidebar.collapsed .sidebar-brand{padding:14px 8px;justify-content:center}
@@ -377,17 +375,16 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
     `}</style>
     {navigating ? <div className="route-progress" aria-label="Đang chuyển trang"><span /></div> : null}
     <aside className={`sidebar ${mobileOpen ? "open" : ""} ${sidebarCollapsed ? "collapsed" : ""}`}>
-      <div className="sidebar-brand"><div className="brand-mark"><Image src="/brand/qarica-mark-v2.svg" alt="" width={32} height={32} aria-hidden="true" /></div><div className="sidebar-brand-copy"><strong>QARICA</strong><span>Quality</span></div><button className="icon-button sidebar-collapse" onClick={toggleSidebarCollapsed} title={sidebarCollapsed ? "Mở rộng menu" : "Thu gọn menu"} aria-label={sidebarCollapsed ? "Mở rộng menu" : "Thu gọn menu"}><Icon name={sidebarCollapsed ? "panel-left-open" : "panel-left-close"} size={18} /></button><button className="icon-button sidebar-close" onClick={() => setMobileOpen(false)} aria-label="Đóng menu"><Icon name="x" /></button></div>
+      <div className="sidebar-brand"><div className="brand-mark"><Image src="/brand/qarica-mark-v2.svg" alt="" width={32} height={32} aria-hidden="true" /></div><div className="sidebar-brand-copy"><strong>QARICA</strong><span>Quality</span></div><button className="icon-button sidebar-close" onClick={() => setMobileOpen(false)} aria-label="Đóng menu"><Icon name="x" /></button></div>
       <nav id="qarica-main-navigation" className="sidebar-nav" aria-label="Điều hướng chính">
         {mainNavGroups.map(renderGroup)}
         <div className="nav-footer-divider" aria-hidden="true" />
         {footerNavGroups.map(renderGroup)}
       </nav>
       <div className="sidebar-bottom">
-        <div className="sidebar-footer"><div className="scope-chip">{user.scopeTypes.includes("HOSPITAL") ? "Phạm vi: Toàn viện" : `Phạm vi: ${user.primaryDepartmentName || "Được phân công"}`}</div><button type="button" className="sidebar-collapse-text" onClick={toggleSidebarCollapsed}><Icon name="panel-left-close" size={16} /><span>Thu gọn</span></button></div>
+        <div className="sidebar-footer"><div className="scope-chip">{user.scopeTypes.includes("HOSPITAL") ? "Phạm vi: Toàn viện" : `Phạm vi: ${user.primaryDepartmentName || "Được phân công"}`}</div></div>
       </div>
     </aside>
-    <div className={`sidebar-edge ${sidebarCollapsed ? "collapsed" : ""}`} aria-hidden="true" />
     <button type="button" className={`sidebar-handle ${sidebarCollapsed ? "collapsed" : ""}`} onClick={toggleSidebarCollapsed} aria-label={sidebarCollapsed ? "Mở rộng menu" : "Thu gọn menu"} title={sidebarCollapsed ? "Mở rộng menu" : "Thu gọn menu"}><Icon name={sidebarCollapsed ? "panel-left-open" : "panel-left-close"} size={15} /></button>
     {mobileOpen ? <button className="sidebar-overlay" onClick={() => setMobileOpen(false)} aria-label="Đóng menu" /> : null}
     <div className={`main-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>

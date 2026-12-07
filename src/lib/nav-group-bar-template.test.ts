@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 const read = (p: string) => readFileSync(p, "utf8");
 
 describe("NavGroupBar cho Điều hành, Văn bản, Hành nghề, Kiểm soát nhiễm khuẩn", () => {
-  it("tab lấy từ visibleNavGroups (không khai báo lại danh sách trang), bỏ Tổng quan QLCL khỏi nhóm Điều hành", () => {
+  it("tab lấy từ visibleNavGroups (không khai báo lại danh sách trang), bỏ Tổng quan chất lượng khỏi nhóm Điều hành", () => {
     const bar = read("src/components/nav-group-bar.tsx");
     expect(bar).toContain("visibleNavGroups(user).find((g) => g.id === group)");
     expect(bar).toContain('c.href.split("?")[0] !== "/dashboard"');

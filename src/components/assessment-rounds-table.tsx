@@ -80,7 +80,7 @@ export function AssessmentRoundsTable({ rows }: { rows: AssessmentRoundRow[] }) 
         { key: "time", label: "Thời gian", render: (r) => <>{r.startDate ? formatDate(r.startDate) : "-"}{r.deadline ? ` - ${formatDate(r.deadline)}` : ""}</> },
         { key: "status", label: "Trạng thái", render: (r) => <StatusBadge status={r.status} /> },
         { key: "result", label: "Kết quả", render: (r) => <ResultBadge label={r.resultLabel} tone={r.resultTone} /> },
-        { key: "act", label: "Thao tác", render: (r) => <Link className="av2-round-view" href={r.route} title="Xem chi tiết"><Icon name="eye" size={16} /></Link> },
+        { key: "act", label: "Thao tác", render: (r) => <Link className="umc-detail-btn av2-round-view" href={r.route} title="Xem chi tiết">Chi tiết <span aria-hidden="true">▾</span></Link> },
       ]}
     />
   </section>;

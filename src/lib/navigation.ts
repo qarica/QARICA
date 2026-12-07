@@ -10,7 +10,7 @@ function isWorkspaceChild(child: ChildDef): child is WorkspaceChildDef {
   return "workspaceRoot" in child;
 }
 
-type NavGroupDef = { id: string; label: string; icon: string; section: string; children: ChildDef[]; footer?: boolean };
+type NavGroupDef = { id: string; label: string; icon: string; section?: string; children: ChildDef[]; footer?: boolean };
 
 // Navigation V3: main sidebar presentation only. Groups children under four
 // accordion sections; underlying routes/permissions/workspace semantics are
@@ -55,7 +55,7 @@ const NAV_GROUPS: NavGroupDef[] = [
     icon: "layout-dashboard",
     section: "Điều hành & Quản trị",
     children: [
-      { label: "Tổng quan QLCL", href: "/dashboard", icon: "layout-dashboard", permission: "dashboard.view" },
+      { label: "Tổng quan chất lượng", href: "/dashboard", icon: "layout-dashboard", permission: "dashboard.view" },
       { label: "Kế hoạch & Điều hành", icon: "target", workspaceRoot: "/plans" },
     ],
   },
@@ -200,10 +200,8 @@ const NAV_GROUPS: NavGroupDef[] = [
     id: "lab-supplies",
     label: "Kho xét nghiệm",
     icon: "droplets",
-    section: "Kho xét nghiệm",
     children: [
-      { label: "Kho hóa chất", href: "/lab-supplies/hoa-chat", icon: "droplets", permission: "lab_supplies.view" },
-      { label: "Kho vật tư", href: "/lab-supplies/vat-tu", icon: "archive", permission: "lab_supplies.view" },
+      { label: "Kho xét nghiệm", href: "/lab-supplies/hoa-chat", icon: "droplets", permission: "lab_supplies.view" },
     ],
   },
   // Yêu cầu tường minh: xoá menu "Kế hoạch công việc" khỏi sidebar

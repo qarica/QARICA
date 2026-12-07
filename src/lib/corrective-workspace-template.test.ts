@@ -10,7 +10,6 @@ describe("Khắc phục & CAPA theo khuôn Kho hóa chất", () => {
 
   it("thanh dùng chung có đủ 5 bước của luồng việc và thanh Cần xử lý", () => {
     for (const label of ["Phát hiện", "CAPA đang xử lý", "Đánh giá hiệu lực", "CAPA đã đóng", "Phân tích"]) expect(bar).toContain(`label: "${label}"`);
-    expect(readFileSync("src/components/workspace-flow-bar.tsx", "utf8")).toContain("<strong>Cần xử lý</strong>");
     expect(bar).toContain("<WorkspaceFlowBar ");
     expect(findings).toContain('topSlot={<CorrectiveWorkspaceBar active="findings" year={year} />}');
     expect(capa).toContain("<CorrectiveWorkspaceBar active={tab} year={year}/>");
@@ -42,7 +41,7 @@ describe("Khắc phục & CAPA theo khuôn Kho hóa chất", () => {
   it("không còn 2 dãy bước chồng nhau: các bước của hồ sơ gộp vào dòng 'Quản lý theo quá trình' khi trang có thanh luồng việc", () => {
     const page = readFileSync("src/components/registry-module-page.tsx", "utf8");
     const ws = readFileSync("src/components/registry-module-workspace.tsx", "utf8");
-    expect(page).toContain("showSteps={!!topSlot}");
+    expect(page).not.toContain("TqmPrincipleLine");
     expect(page).toContain("hideProcessCard={!!topSlot}");
     expect(ws).toContain("{p.hideProcessCard?null:");
     expect(capa).toContain("<TqmPrincipleLine ");

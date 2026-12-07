@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { Icon } from "@/components/icon";
-import { AttentionTicker } from "@/components/attention-ticker";
 
 // Khuôn dùng chung (lấy từ Kho hóa chất) cho mọi cụm nghiệp vụ: các tab theo ĐÚNG LUỒNG VIỆC nằm ngay trong trang
 // + 1 thanh "Cần xử lý" dạng chip (bấm là tới đúng danh sách cần làm). Chỉ hiển thị; mỗi cụm tự tính số và quyền xem.
@@ -8,7 +6,7 @@ export type FlowTab = { key: string; label: string; href: string; count: number 
 export type FlowChip = { n: number; tone: "danger" | "warning" | "info"; text: string; href: string };
 
 export function WorkspaceFlowBar({ ariaLabel, tabs, active, chips, emptyText }: { ariaLabel: string; tabs: FlowTab[]; active: string; chips: FlowChip[]; emptyText: string }) {
-  const visible = chips.filter((c) => c.n > 0);
+  void chips; void emptyText; // Dòng "Cần xử lý" đã bỏ: Dashboard đã có.
   return <div className="cw-bar">
     <style>{`
       .cw-bar{display:flex;flex-direction:column;gap:10px}
@@ -44,9 +42,5 @@ export function WorkspaceFlowBar({ ariaLabel, tabs, active, chips, emptyText }: 
         <span className="cw-step">{i + 1}</span>{t.label}{t.count !== null ? <span className="cw-count">{t.count}</span> : null}
       </Link>)}
     </nav> : null}
-    <div className="cw-attn">
-      <span className="cw-attn-title"><Icon name="bell" size={16} /><strong>Cần xử lý</strong></span>
-      {visible.length ? <AttentionTicker items={visible.map((c) => ({ text: c.text, href: c.href, tone: c.tone }))} /> : <span className="cw-attn-none">{emptyText}</span>}
-    </div>
   </div>;
 }

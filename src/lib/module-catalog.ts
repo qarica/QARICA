@@ -7,7 +7,7 @@ import { EMR_CATEGORIES } from "@/lib/emr-categories";
 // vì href. Mô tả của 9 danh mục EMR tái dùng thẳng EMR_CATEGORIES.description
 // có sẵn - một nguồn duy nhất, không chép tay lệch sau này.
 export const MODULE_DESCRIPTIONS: Record<string, string> = {
-  "Tổng quan QLCL": "KPI, biểu đồ chỉ số chất lượng toàn viện.",
+  "Tổng quan chất lượng": "KPI, biểu đồ chỉ số chất lượng toàn viện.",
   "Kế hoạch & Điều hành": "Kế hoạch QLCL theo năm, phân công nhiệm vụ.",
   "Đo lường & Giám sát": "Chỉ số chất lượng, đo lường định kỳ.",
   "Đánh giá & Kiểm tra": "Checklist đánh giá, chấm điểm tiêu chí.",
