@@ -1041,3 +1041,15 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 /* Đường chấm giữa các dòng bảng, thay cho nét liền */
 .workspace-app tbody tr td{border-bottom:1px dotted #c3d1e4}
 .workspace-app tbody tr:last-child td{border-bottom-color:transparent}
+
+/* Đường chấm kiểu vé UMC: hai bán nguyệt khuyết ở mép trái/phải tại mỗi đường ngăn dòng.
+   Chỉ áp cho bảng danh sách trong khung (.table-wrap); bán nguyệt dùng màu nền trang để "cắt" vào thẻ,
+   phần nhô ra ngoài mép bị .panel/.table-wrap cắt mất nên chỉ còn nửa trong. */
+.workspace-app .table-wrap>table tbody tr:not(:last-child)>td:first-child,
+.workspace-app .table-wrap>table tbody tr:not(:last-child)>td:last-child{position:relative}
+.workspace-app .table-wrap>table tbody tr:not(:last-child)>td:first-child::before,
+.workspace-app .table-wrap>table tbody tr:not(:last-child)>td:last-child::after{
+  content:"";position:absolute;bottom:-7px;width:13px;height:13px;border-radius:50%;
+  background:var(--bg,#f5f8fc);border:1px solid #c3d1e4;box-sizing:border-box;z-index:1;pointer-events:none}
+.workspace-app .table-wrap>table tbody tr:not(:last-child)>td:first-child::before{left:-7px}
+.workspace-app .table-wrap>table tbody tr:not(:last-child)>td:last-child::after{right:-7px}
