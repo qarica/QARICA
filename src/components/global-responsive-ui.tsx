@@ -168,7 +168,20 @@ function markEditButtons(root: ParentNode) {
   }
 }
 
+// Mọi nút "Chi tiết / Xem / Xem chi tiết / Mở / Mở hồ sơ" (không phải tab) dùng chung 1 kiểu viên thuốc + nhấp nháy.
+const DETAIL_LABEL = /^(chi tiết|xem chi tiết|xem|mở|mở hồ sơ|xem hồ sơ|mở chi tiết)(\s*[▾▸▴▶])?$/i;
+function markDetailButtons(root: ParentNode) {
+  for (const el of Array.from(root.querySelectorAll<HTMLElement>("main :is(button,a)"))) {
+    const text = (el.textContent || "").trim();
+    if (text.length > 20 || !DETAIL_LABEL.test(text)) continue;
+    if (el.closest('[role="tablist"],.cw-tabs,nav,.modal-card,[class*="tabs"]') || el.getAttribute("role") === "tab" || el.getAttribute("type") === "submit") continue;
+    el.classList.add("umc-detail-btn");
+    el.classList.toggle("is-open", el.getAttribute("aria-expanded") === "true");
+  }
+}
+
 export function applyQuickUi(root: ParentNode = document) {
+  markDetailButtons(root);
   markExcelButtons(root);
   markEditButtons(root);
   for (const table of Array.from(root.querySelectorAll<HTMLTableElement>("main table"))) ensureStt(table);
