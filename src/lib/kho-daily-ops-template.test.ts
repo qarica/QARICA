@@ -6,11 +6,8 @@ const read = (p: string) => readFileSync(p, "utf8");
 // Phản hồi: "Các giao diện các menu ... ngoại trừ kho xét nghiệm rất khó thao tác cho người dùng hàng ngày và giám sát
 // hàng ngày của CEO" - áp khuôn Kho hóa chất: lọc tức thì, nút việc ngay trên dòng, nguyên tắc TQM 1 dòng, màn CEO duyệt tại chỗ.
 describe("Khuôn Kho hóa chất cho thao tác hằng ngày", () => {
-  it("Quản lý theo quá trình còn 1 dòng, bấm mới xổ - vẫn giữ đủ quy trình, nguyên tắc, liên kết", () => {
-    const line = read("src/components/tqm-principle-line.tsx");
-    expect(line).toContain('<details className="tqm-principle-line">');
-    expect(line).toContain("Quy trình hồ sơ (");
-    expect(line).toContain("Liên kết:");
+  it("dòng Quản lý theo quá trình đã được gỡ khỏi mọi trang (yêu cầu giảm diện tích)", () => {
+    expect(read("src/components/tqm-principle-line.tsx")).toContain("return null");
   });
 
   it("bộ lọc tự áp dụng - không còn nút 'Áp dụng lọc' ở CAPA/Rủi ro", () => {
