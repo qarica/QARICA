@@ -367,6 +367,24 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
 
 
+    {(() => {
+      // Ba câu hỏi lãnh đạo cần trả lời ngay: cái gì nguy cấp, cái gì đang trễ, cái gì đang xấu đi.
+      // Chỉ tổng hợp lại các số đã tính ở trang này (cùng bộ lọc kỳ/khoa), không thêm nguồn dữ liệu mới.
+      const urgent = legacySeriousOpen + highRiskCount;
+      const late = legacyOverdueFindings + capaOverdue.length + planOverdue;
+      const incidentUp = thisMonthNew > lastMonthNew ? thisMonthNew - lastMonthNew : 0;
+      const worse = legacyOutTarget + incidentUp;
+      const items = [
+        { tone: "danger", q: "Cái gì đang nguy cấp?", n: urgent, href: "/incidents?filter=serious", detail: `${legacySeriousOpen} sự cố nghiêm trọng đang mở · ${highRiskCount} rủi ro mức cao` },
+        { tone: "warning", q: "Cái gì đang trễ?", n: late, href: "/findings?overdue=1", detail: `${legacyOverdueFindings} điểm chưa đạt quá hạn · ${capaOverdue.length} CAPA quá hạn đánh giá hiệu lực · ${planOverdue} nhiệm vụ kế hoạch quá hạn` },
+        { tone: "info", q: "Cái gì đang xấu đi?", n: worse, href: "/indicators", detail: `${legacyOutTarget} chỉ số chưa đạt mục tiêu · sự cố mới ${incidentUp > 0 ? `tăng ${incidentUp} so với tháng trước` : "không tăng so với tháng trước"}` },
+      ];
+      return <section className="ceo-three" aria-label="Ba câu hỏi lãnh đạo">
+        <style>{`.ceo-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}.ceo-three a{display:block;padding:16px 18px;border:1px solid #e2e8f0;border-left-width:4px;border-radius:12px;background:#fff;color:inherit;text-decoration:none}.ceo-three a:hover{box-shadow:0 2px 10px rgba(15,23,42,.08)}.ceo-three .q{font-size:13px;font-weight:800;color:#475569}.ceo-three .n{font-size:32px;font-weight:900;line-height:1.1;margin:4px 0}.ceo-three .d{font-size:12.5px;color:#64748b}.ceo-three .danger{border-left-color:#dc2626}.ceo-three .danger .n{color:#b91c1c}.ceo-three .warning{border-left-color:#d97706}.ceo-three .warning .n{color:#b45309}.ceo-three .info{border-left-color:#2563eb}.ceo-three .info .n{color:#1d4ed8}.ceo-three .ok .n{color:#15803d}@media(max-width:900px){.ceo-three{grid-template-columns:1fr}}`}</style>
+        {items.map((it) => <Link key={it.q} href={it.href} className={it.n === 0 ? "ok" : it.tone}><div className="q">{it.q}</div><div className="n">{it.n === 0 ? "Ổn" : it.n}</div><div className="d">{it.detail}</div></Link>)}
+      </section>;
+    })()}
+
     <section className="kpis">
       <KpiCard icon="file-text" tone="blue" label="Sự cố mới" value={thisMonthNew} trend={trendBadge(thisMonthNew, lastMonthNew)} />
       <KpiCard icon="search" tone="green" label="Đang phân tích RCA" value={investigating} trend={trendBadge(investigating, investigatingLastMonth)} />

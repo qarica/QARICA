@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { NavGroup, NavItem, OrganizationInfo, UserContext } from "@/lib/types";
 import { menuQuestionForPath } from "@/lib/menu-questions";
@@ -134,6 +134,11 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
   // instead, styled like a Level-1 item, so there is never an "expand reveals
   // only 1 item" moment.
   function renderGroup(group: NavGroup, index: number) {
+    const prev = navGroups.filter((g) => !g.footer)[index - 1];
+    const title = !group.footer && group.section && group.section !== prev?.section ? <div className="nav-section-title" key={`${group.id}-section`}>{group.section}</div> : null;
+    return <Fragment key={group.id}>{title}{renderGroupBody(group, index)}</Fragment>;
+  }
+  function renderGroupBody(group: NavGroup, index: number) {
     const expanded = expandedGroupId === group.id;
     const isActiveGroup = group.children.some((child) => isChildActive(pathname, child, currentWorkspaceRoot));
     const tone = GROUP_TONES[index % GROUP_TONES.length];
@@ -340,6 +345,8 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
       .workspace-app .sidebar.collapsed .nav-group-flyout .nav-attention-badge{position:static;min-width:20px;height:20px;padding:0 6px;font-size:11px;border:0}
       .workspace-app .sidebar-bottom{position:absolute;left:0;right:0;bottom:0;background:#fff}
       .workspace-app .sidebar-footer{position:static;border-top:1px solid #f1f5f9;padding:12px 14px}
+      .workspace-app .nav-section-title{padding:14px 18px 4px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#64748b}
+      .workspace-app .sidebar.collapsed .nav-section-title{display:none}
       .workspace-app .nav-footer-divider{height:1px;background:#eef2f7;margin:10px 14px}
       .workspace-app .sidebar-nav{padding-bottom:110px}
       .workspace-app .scope-chip{color:#64748b;font-size:11px;margin-bottom:8px}
