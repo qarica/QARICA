@@ -1029,7 +1029,7 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 
 /* ===== Nút "Xem chi tiết" nhấp nháy nhẹ (kiểu UMC) + đường chấm ngăn dòng =====
    Nhịp nhấp nháy chậm, chỉ khi chưa mở; tắt hoàn toàn nếu người dùng chọn giảm chuyển động. */
-@keyframes umcDetailPulse{0%,100%{background-color:#fff;border-color:#cfe0f7}50%{background-color:#e3eeff;border-color:#7aa7ee}}
+@keyframes umcDetailPulse{0%,100%{border-color:#cfe0f7;box-shadow:0 0 0 0 rgba(29,78,216,0)}50%{border-color:#1d4ed8;box-shadow:0 0 0 3px rgba(29,78,216,.16)}}
 .workspace-app :is(.umc-detail-btn:not(.is-open),.incident-registry-view,.av2-round-view,.doc-item-toggle[aria-expanded="false"]){border-radius:999px;animation:umcDetailPulse 2.6s ease-in-out infinite}
 .workspace-app :is(.umc-detail-btn,.incident-registry-view,.av2-round-view,.doc-item-toggle):hover{animation:none;background:#dbeafe;color:#1d4ed8}
 @media (prefers-reduced-motion:reduce){.workspace-app :is(.umc-detail-btn,.incident-registry-view,.av2-round-view,.doc-item-toggle){animation:none!important}}
@@ -1082,7 +1082,7 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 /* Nút Chi tiết: luôn là viên thuốc, không pseudo-element/bóng tròn; nhấp nháy bằng nền+viền (không dùng box-shadow) */
 .workspace-app :is(.umc-detail-btn,.incident-registry-view,.av2-round-view)::before,
 .workspace-app :is(.umc-detail-btn,.incident-registry-view,.av2-round-view)::after{content:none!important;display:none!important}
-.workspace-app :is(.umc-detail-btn,.incident-registry-view,.av2-round-view){box-shadow:none!important;border-radius:999px!important;width:auto!important;height:auto!important;min-width:0!important;aspect-ratio:auto!important}
+.workspace-app :is(.umc-detail-btn,.incident-registry-view,.av2-round-view){border-radius:999px!important;width:auto!important;height:auto!important;min-width:0!important;aspect-ratio:auto!important}
 /* Tab loại kho (Kho hóa chất / Kho vật tư) dùng ngoài .cw-bar nên cần style riêng */
 .workspace-app .page-stack>.cw-tabs{display:flex;gap:2px;padding:3px;background:#eef2f7;border-radius:10px;width:fit-content;max-width:100%;overflow-x:auto}
 .workspace-app .page-stack>.cw-tabs a{flex:0 0 auto;display:inline-flex;align-items:center;padding:6px 14px;font-weight:700;font-size:13px;color:#475569;white-space:nowrap;text-decoration:none;border-radius:8px}
@@ -1109,7 +1109,7 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app td.ls-act .umc-edit{min-width:32px;width:32px!important}
 
 /* Chi tiết/Xem/Mở: ép đồng nhất khi nút còn mang class .button */
-.workspace-app :is(button,a).umc-detail-btn{display:inline-flex!important;align-items:center;gap:5px;min-height:28px!important;height:auto!important;width:auto!important;padding:0 12px!important;border:1px solid #cfe0f7!important;border-radius:999px!important;background:#fff;color:var(--brand,#1D4ED8)!important;font-weight:600!important;font-size:12px!important;line-height:1!important;white-space:nowrap!important;text-decoration:none}
+.workspace-app :is(button,a).umc-detail-btn{display:inline-flex!important;align-items:center;gap:5px;min-height:28px!important;height:auto!important;width:auto!important;padding:0 12px!important;border-width:1px!important;border-style:solid!important;border-color:#cfe0f7;border-radius:999px!important;background:#fff;color:var(--brand,#1D4ED8)!important;font-weight:600!important;font-size:12px!important;line-height:1!important;white-space:nowrap!important;text-decoration:none}
 .workspace-app :is(button,a).umc-detail-btn:hover,.workspace-app :is(button,a).umc-detail-btn.is-open{background:#e8f1fb!important}
 .workspace-app :is(button,a).umc-detail-btn:not(.is-open){animation:umcDetailPulse 2.6s ease-in-out infinite}
 .workspace-app :is(button,a).umc-detail-btn:hover{animation:none}
