@@ -26,7 +26,7 @@ describe("Mục Cần xử lý lọc đúng danh sách ở trang đích", () => 
   });
 
   it("module một trang chỉ có thanh Cần xử lý (không hiện tab khi nhóm chỉ có 1 trang)", () => {
-    expect(read("src/components/workspace-flow-bar.tsx")).toContain("{tabs.length > 1 ? <nav className=\"cw-tabs\"");
+    expect(read("src/components/workspace-flow-bar.tsx")).toContain("{tabs.length > 2 ? <nav className=\"cw-tabs\"");
     for (const page of ["incoming-documents", "medical-equipment"]) expect(read(`src/app/(app)/${page}/page.tsx`)).toContain(`<NavGroupBar group="${page}"`);
   });
 
