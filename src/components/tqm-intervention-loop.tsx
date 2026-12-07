@@ -26,7 +26,7 @@ export function TqmInterventionLoop({ openFindings, overdueFindings, capaDue, pr
         .tqm-loop-connector{flex:0 0 auto;width:26px;display:flex;align-items:center;justify-content:center;color:#94a3b8}
         @media(max-width:680px){.tqm-loop-grid{flex-direction:column}.tqm-loop-connector{width:100%;height:20px;transform:rotate(90deg)}}
       `}</style>
-      <div className="tqm-loop-head"><h2>Vòng can thiệp chất lượng</h2><p>Điểm chưa đạt → RCA/Action → CAPA → đánh giá hiệu lực → cải tiến duy trì.</p></div>
+      <div className="tqm-loop-head"><h2>Vòng can thiệp chất lượng</h2><p>Điểm chưa đạt → RCA/việc khắc phục → CAPA → đánh giá hiệu lực → cải tiến duy trì.</p></div>
       <div className="tqm-loop-grid">
         {stages.map((stage, i) => <>
           <Link href={stage.href} className={`tqm-loop-card ${stage.tone}`} key={stage.label}>

@@ -37,6 +37,7 @@ export function RecordActionCreateClient({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [departmentId, setDepartmentId] = useState("");
+  const [deptOpen, setDeptOpen] = useState(false);
   const [assignmentToken, setAssignmentToken] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -87,6 +88,11 @@ export function RecordActionCreateClient({
     } else {
       raw.assignee_user_id = assignmentTarget.id;
       delete raw.assignee_group_id;
+    }
+    if (!departmentId) {
+      setDeptOpen(true);
+      setError("Chưa xác định được khoa/phòng phụ trách của người/nhóm được giao. Hãy chọn khoa/phòng ở mục 'Điều chỉnh đơn vị phụ trách' bên dưới.");
+      return;
     }
     raw.root_cause_ids = selectedRootCauseIds;
     // The department selector lives inside <details>. Browsers submit it normally,
@@ -139,9 +145,9 @@ export function RecordActionCreateClient({
             />
             <span className="subline">Chọn một lần; QARICA tự nhận biết cá nhân hay nhóm và tự lấy đơn vị mặc định.</span>
           </label>
-          <details className="span-2">
+          <details className="span-2" open={deptOpen || (!!assignmentToken && !departmentId)} onToggle={(e) => setDeptOpen((e.currentTarget as HTMLDetailsElement).open)}>
             <summary className="subline" style={{ cursor: "pointer", fontWeight: 700 }}>Điều chỉnh đơn vị phụ trách</summary>
-            <label style={{ marginTop: 8 }}>Khoa/Phòng phụ trách<select name="lead_department_id" required value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}><option value="">Chọn khoa/phòng</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.short_name || d.name}</option>)}</select></label>
+            <label style={{ marginTop: 8 }}>Khoa/Phòng phụ trách<select name="lead_department_id" value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}><option value="">Chọn khoa/phòng</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.short_name || d.name}</option>)}</select></label>
           </details>
           <label>Ngày bắt đầu<VnDateInput name="start_date" /></label><label>Hạn hoàn thành<VnDateInput name="due_date" required /></label>
           <label>Mức ưu tiên<select name="priority" defaultValue="NORMAL"><option value="LOW">Thấp</option><option value="NORMAL">Bình thường</option><option value="HIGH">Cao</option><option value="URGENT">Khẩn</option><option value="CRITICAL">Rất khẩn / trọng yếu</option></select></label>

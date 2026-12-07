@@ -372,7 +372,7 @@ export async function TqmSmartCommandCenter({ year, departmentId = null }: { yea
       key: "feedback",
       title: `${feedbackOverdue} phản ánh quá hạn phản hồi`,
       detail:
-        "Xác minh và phản hồi đúng luồng; vấn đề mang tính hệ thống cần chuyển điểm chưa đạt/Action/CAPA.",
+        "Xác minh và phản hồi đúng luồng; vấn đề mang tính hệ thống cần chuyển điểm chưa đạt/việc khắc phục/CAPA.",
       href: "/feedback",
       severity: "warning",
       rank: 80,
