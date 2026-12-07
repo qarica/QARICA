@@ -1029,9 +1029,9 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 /* ===== Nút "Xem chi tiết" nhấp nháy nhẹ (kiểu UMC) + đường chấm ngăn dòng =====
    Nhịp nhấp nháy chậm, chỉ khi chưa mở; tắt hoàn toàn nếu người dùng chọn giảm chuyển động. */
 @keyframes umcDetailPulse{0%,100%{box-shadow:0 0 0 0 rgba(29,78,216,.0)}50%{box-shadow:0 0 0 5px rgba(29,78,216,.16)}}
-.workspace-app :is(.umc-detail-btn:not(.is-open),.incident-registry-view,.av2-round-view){border-radius:8px;animation:umcDetailPulse 2.6s ease-in-out infinite}
-.workspace-app :is(.umc-detail-btn,.incident-registry-view,.av2-round-view):hover{animation:none;background:#dbeafe;color:#1d4ed8}
-@media (prefers-reduced-motion:reduce){.workspace-app :is(.umc-detail-btn,.incident-registry-view,.av2-round-view){animation:none!important}}
+.workspace-app :is(.umc-detail-btn:not(.is-open),.incident-registry-view,.av2-round-view,.doc-item-toggle[aria-expanded="false"]){border-radius:999px;animation:umcDetailPulse 2.6s ease-in-out infinite}
+.workspace-app :is(.umc-detail-btn,.incident-registry-view,.av2-round-view,.doc-item-toggle):hover{animation:none;background:#dbeafe;color:#1d4ed8}
+@media (prefers-reduced-motion:reduce){.workspace-app :is(.umc-detail-btn,.incident-registry-view,.av2-round-view,.doc-item-toggle){animation:none!important}}
 /* Đường chấm giữa các dòng bảng, thay cho nét liền */
 .workspace-app tbody tr td{border-bottom:1px dotted #c3d1e4}
 .workspace-app tbody tr:last-child td{border-bottom-color:transparent}
