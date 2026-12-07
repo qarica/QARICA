@@ -16,6 +16,7 @@ const quickCapture = readFileSync("src/components/global-quick-capture.tsx", "ut
 const GROUP_IDS = [
   "operations",
   "calendar",
+  "incident-intake",
   "quality-management",
   "digital-systems",
   "hsba-audit",
@@ -42,10 +43,10 @@ function groupBlock(source: string, id: string) {
 }
 
 describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
-  it("defines exactly 13 primary groups (Việc của tôi is intentionally not a sidebar group - see the topbar test below; Kế hoạch công việc removed from the sidebar by explicit request, 2026-11-13)", () => {
+  it("defines exactly 14 primary groups (Việc của tôi is intentionally not a sidebar group - see the topbar test below; Kế hoạch công việc removed from the sidebar by explicit request, 2026-11-13)", () => {
     for (const id of GROUP_IDS) expect(navigation.match(new RegExp(`id: "${id}"`, "g"))?.length).toBe(1);
     // no additional group ids besides these twelve
-    expect(navigation.match(/id: "[a-z-]+"/g)?.length).toBe(13);
+    expect(navigation.match(/id: "[a-z-]+"/g)?.length).toBe(14);
     expect(navigation).not.toContain('id: "work-plans"');
     expect(navigation).toContain('label: "Điều hành chất lượng"');
     expect(navigation).toContain('label: "Quản lý chất lượng"');
@@ -61,7 +62,7 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
   });
 
   it("orders the main (non-footer) groups exactly as requested: điều hành chất lượng, quản lý chất lượng, bệnh án điện tử, audit nội bộ KHTH, theo dõi hành nghề, quản lý công văn, quản lý văn bản ", () => {
-    const mainOrder = ["operations", "quality-management", "digital-systems", "hsba-audit", "physician-license", "incoming-documents", "document-publications"];
+    const mainOrder = ["operations", "incident-intake", "quality-management", "digital-systems", "hsba-audit", "physician-license", "infection-control", "incoming-documents", "document-publications"];
     const positions = mainOrder.map((id) => navigation.indexOf(`id: "${id}"`));
     for (const position of positions) expect(position).toBeGreaterThanOrEqual(0);
     for (let i = 1; i < positions.length; i += 1) expect(positions[i]).toBeGreaterThan(positions[i - 1]);
@@ -199,11 +200,13 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
   it("assigns the correct children to Group 2 - QUẢN LÝ CHẤT LƯỢNG (Đánh giá nội bộ nội bộ KHTH was moved OUT to its own top-level menu, not shared under Quản lý chất lượng, per explicit request)", () => {
     const block = groupBlock(navigation, "quality-management");
     for (const label of [
-      "Đo lường & Giám sát", "Đánh giá & Kiểm tra", "Sự cố & Phản ánh", "Rủi ro & FMEA",
+      "Đo lường & Giám sát", "Đánh giá & Kiểm tra", "Rủi ro & FMEA",
       "Khắc phục & CAPA", "Cải tiến chất lượng", "Kho minh chứng", "Báo cáo & Phân tích QLCL",
     ]) {
       expect(block).toContain(`label: "${label}"`);
     }
+    expect(block).not.toContain('label: "Sự cố & Phản ánh"'); // đã tách thành không gian riêng "Báo cáo & Phản hồi"
+    expect(groupBlock(navigation, "incident-intake")).toContain('section: "Báo cáo & Phản hồi"');
     expect(block).not.toContain('label: "EMR"');
     expect(block).not.toContain("Tổng quan QLCL");
     expect(block).not.toContain("Đánh giá nội bộ nội bộ KHTH");
@@ -472,5 +475,14 @@ describe("Navigation V3 - accordion behavior (src/components/app-shell.tsx)", ()
   it("active state nổi bật hơn: thanh nhấn trái dày hơn (4px) và có bóng nhẹ, không đổi cơ chế active hiện có", () => {
     expect(shell).toContain('.workspace-app .nav-link.active:before{content:"";position:absolute;left:-10px;top:7px;bottom:7px;width:4px;border-radius:0 4px 4px 0;background:#1D4ED8}');
     expect(shell).toContain(".workspace-app .nav-link.active{background:#EEF2FF;border-color:#C7D2FE;color:#172554;font-weight:700;box-shadow:0 1px 3px rgba(29,78,216,.08)}");
+  });
+});
+
+describe("Menu theo 6 không gian vai trò", () => {
+  it("mỗi nhóm thuộc đúng một không gian; Kho xét nghiệm đứng riêng", () => {
+    for (const id of GROUP_IDS) expect(groupBlock(navigation, id), id).toMatch(/section: "[^"]+"/);
+    const sections = new Set(Array.from(navigation.matchAll(/section: "([^"]+)"/g)).map((m) => m[1]));
+    expect([...sections].sort()).toEqual(["Báo cáo & Phản hồi", "Chuyên môn & Hồ sơ", "Chất lượng & Khắc phục", "Kho xét nghiệm", "Tài liệu & Thiết bị", "Điều hành & Quản trị"].sort());
+    expect(groupBlock(navigation, "lab-supplies")).toContain('section: "Kho xét nghiệm"');
   });
 });

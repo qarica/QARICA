@@ -41,4 +41,5 @@ export type NavGroup = {
   icon: string;
   children: NavItem[];
   footer?: boolean;
+  section?: string;
 };
