@@ -156,8 +156,21 @@ function markExcelButtons(root: ParentNode) {
   }
 }
 
+// Mọi nút "Sửa" (không phải nút gửi form) thành nút biểu tượng cây bút gọn; chỉ CSS + title/aria-label.
+function markEditButtons(root: ParentNode) {
+  for (const el of Array.from(root.querySelectorAll<HTMLElement>("main :is(button,a)"))) {
+    if (el.classList.contains("umc-edit")) continue;
+    if ((el.textContent || "").trim() !== "Sửa") continue;
+    if (el.getAttribute("type") === "submit") continue;
+    el.classList.add("umc-edit");
+    if (!el.getAttribute("title")) el.setAttribute("title", "Sửa");
+    if (!el.getAttribute("aria-label")) el.setAttribute("aria-label", "Sửa");
+  }
+}
+
 export function applyQuickUi(root: ParentNode = document) {
   markExcelButtons(root);
+  markEditButtons(root);
   for (const table of Array.from(root.querySelectorAll<HTMLTableElement>("main table"))) ensureStt(table);
   formatIsoTexts(root);
 }
