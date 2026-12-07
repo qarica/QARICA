@@ -311,8 +311,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       @media(max-width:640px){.qcc-dashboard .quick-links{grid-template-columns:repeat(2,1fr)}}
       .qcc-dashboard .grid2b{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
       .qcc-dashboard .grid3b{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-      .qcc-dashboard .capa-stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px 18px 18px}
-      .qcc-dashboard .capa-stat{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+      .qcc-dashboard .capa-stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px 18px 18px;align-content:center}
+      .qcc-dashboard .capa-stat{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:14px 6px;border:1px solid #e5eaf2;border-radius:12px;background:#f8fafc}
       .qcc-dashboard .capa-stat-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center}
       .qcc-dashboard .capa-stat strong{font-size:20px;display:block}
       .qcc-dashboard .capa-stat span{font-size:11px;color:#64748b}
@@ -330,7 +330,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       .qcc-dashboard .head h2{margin:0;font-size:15px}
       .qcc-dashboard .head p{margin:4px 0 0;color:#74838a;font-size:11px}
       .qcc-dashboard .stacked-trend{padding:8px 18px 18px;overflow-x:auto}
-      .qcc-dashboard .stacked-trend-legend{display:flex;gap:14px;padding:0 18px;font-size:11px;color:#475569}
+      .qcc-dashboard .stacked-trend-legend{display:flex;gap:14px;flex-wrap:wrap;padding:12px 18px 0;font-size:11px;color:#475569}
       .qcc-dashboard .stacked-trend-legend span{display:inline-flex;align-items:center;gap:5px}
       .qcc-dashboard .stacked-trend-legend i{width:9px;height:9px;border-radius:3px}
       .qcc-dashboard .stacked-bars{display:flex;align-items:flex-end;gap:14px;height:200px;min-width:480px;padding-top:10px}
