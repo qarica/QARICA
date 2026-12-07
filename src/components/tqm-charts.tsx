@@ -39,7 +39,7 @@ export function TqmHorizontalBars({rows,max}:{rows:{label:string;value:number;to
 export function TqmTrend({points,unit="%",targetLine,targetLabel="Mục tiêu"}:{points:{label:string;value:number}[];unit?:string;targetLine?:number|null;targetLabel?:string}){
   const width=640,height=230,pad=34;
   const [hover,setHover]=useState<number|null>(null);
-  const [showTable,setShowTable]=useState(false);
+  const [showTable,setShowTable]=useState(true);
   const gradId=useId().replace(/:/g,"");
   const hasTarget=targetLine!==null&&targetLine!==undefined&&Number.isFinite(targetLine);
   const vals=points.map(p=>p.value).concat(hasTarget?[targetLine as number]:[]);
@@ -62,7 +62,8 @@ export function TqmTrend({points,unit="%",targetLine,targetLabel="Mục tiêu"}:
     return best;
   }
 
-  return <div className="tqm-trend">
+  return <div className="tqm-trend tqm-trend-split">
+    <div className="tqm-trend-plot">
     <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Biểu đồ xu hướng, rê chuột hoặc dùng phím mũi tên để xem từng điểm"
       onMouseMove={(e)=>setHover(nearestIndex(e.clientX,e.currentTarget))}
       onMouseLeave={()=>setHover(null)}
@@ -91,10 +92,13 @@ export function TqmTrend({points,unit="%",targetLine,targetLabel="Mục tiêu"}:
       <strong>{active.value}{unit}</strong><span>{active.label}</span>
       {hasTarget?<em>{targetLabel}: {targetLine}{unit}</em>:null}
     </div>:null}
+    </div>
+    <div className="tqm-trend-side">
     <button type="button" className="tqm-trend-table-toggle" onClick={()=>setShowTable((v)=>!v)} aria-expanded={showTable}>
       {showTable?"Ẩn bảng số liệu":"Xem bảng số liệu"}
     </button>
     {showTable?<div className="table-wrap"><table className="tqm-trend-table"><thead><tr><th>Kỳ</th><th>Giá trị</th></tr></thead><tbody>{pts.map((p,i)=><tr key={i}><td>{p.label}</td><td>{p.value}{unit}</td></tr>)}</tbody></table></div>:null}
+    </div>
   </div>
 }
 
@@ -106,14 +110,15 @@ export function TqmTrend({points,unit="%",targetLine,targetLabel="Mục tiêu"}:
  */
 export function TqmMultiTrend({series,unit=""}:{series:{label:string;tone:Tone;points:{label:string;value:number}[]}[];unit?:string}){
   const width=640,height=230,pad=34;
-  const [showTable,setShowTable]=useState(false);
+  const [showTable,setShowTable]=useState(true);
   const labels=series[0]?.points.map(p=>p.label)||[];
   const allVals=series.flatMap(s=>s.points.map(p=>p.value));
   const min=Math.min(0,...allVals),max=Math.max(1,...allVals);const span=Math.max(1,max-min);
   const yFor=(v:number)=>height-pad-(v-min)/span*(height-pad*2);
   const xFor=(i:number,len:number)=>pad+(len<=1?0:i*(width-pad*2)/(len-1));
   const seriesPts=series.map(s=>s.points.map((p,i)=>({x:xFor(i,s.points.length),y:yFor(p.value),...p})));
-  return <div className="tqm-trend tqm-multi-trend">
+  return <div className="tqm-trend tqm-multi-trend tqm-trend-split">
+    <div className="tqm-trend-plot">
     <div className="tqm-multi-trend-legend">{series.map((s,i)=><span key={`${s.label}-${i}`}><i style={{background:COLORS[s.tone]}}/>{s.label}</span>)}</div>
     <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Biểu đồ xu hướng nhiều chuỗi: ${series.map(s=>s.label).join(", ")}`}>
       <line x1={pad} y1={height-pad} x2={width-pad} y2={height-pad} stroke="#dce7ea"/>
@@ -123,10 +128,13 @@ export function TqmMultiTrend({series,unit=""}:{series:{label:string;tone:Tone;p
       </g>)}
       {labels.map((l,i)=><text key={i} x={xFor(i,labels.length)} y={height-10} textAnchor="middle" fontSize="10" fill="#71848b">{l}</text>)}
     </svg>
+    </div>
+    <div className="tqm-trend-side">
     <button type="button" className="tqm-trend-table-toggle" onClick={()=>setShowTable((v)=>!v)} aria-expanded={showTable}>
       {showTable?"Ẩn bảng số liệu":"Xem bảng số liệu"}
     </button>
     {showTable?<div className="table-wrap"><table className="tqm-trend-table"><thead><tr><th>Kỳ</th>{series.map((s,i)=><th key={i}>{s.label}</th>)}</tr></thead><tbody>{labels.map((l,i)=><tr key={i}><td>{l}</td>{series.map((s,si)=><td key={si}>{s.points[i]?.value ?? 0}{unit}</td>)}</tr>)}</tbody></table></div>:null}
+    </div>
   </div>
 }
 
