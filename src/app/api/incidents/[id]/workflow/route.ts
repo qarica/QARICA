@@ -151,21 +151,21 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       const tracedIncomplete = Number(trace?.incomplete_action_count || 0);
       const ineffectiveCapas = Number(trace?.ineffective_capa_count || 0);
       if (!trace?.rca_analysis_id || requiredRoots < 1) return NextResponse.json({ error: "RCA phải hoàn tất và xác định ít nhất một nguyên nhân gốc cần hành động." }, { status: 409 });
-      if (uncoveredRoots > 0) return NextResponse.json({ error: `Còn ${uncoveredRoots} nguyên nhân gốc chưa liên kết Action đang hoạt động.` }, { status: 409 });
-      if (tracedActions < 1 || tracedIncomplete > 0) return NextResponse.json({ error: "Action từ RCA chưa đầy đủ hoặc chưa hoàn tất." }, { status: 409 });
+      if (uncoveredRoots > 0) return NextResponse.json({ error: `Còn ${uncoveredRoots} nguyên nhân gốc chưa liên kết hành động đang hoạt động.` }, { status: 409 });
+      if (tracedActions < 1 || tracedIncomplete > 0) return NextResponse.json({ error: "Hành động từ RCA chưa đầy đủ hoặc chưa hoàn tất." }, { status: 409 });
       if (ineffectiveCapas > 0) return NextResponse.json({ error: "CAPA liên kết phải được đánh giá EFFECTIVE hoặc CLOSED trước khi chờ đóng." }, { status: 409 });
     } else if (ids.length > 0 && !noActionRequired) {
-      // Sự cố TRIAGED (không qua điều tra/RCA) vẫn phải chứng minh Action là
-      // biện pháp thật - không chỉ tạo Action cho có để vượt gate đóng. Yêu
-      // cầu ít nhất 1 minh chứng gắn trực tiếp vào chính Action, không chỉ
+      // Sự cố TRIAGED (không qua điều tra/RCA) vẫn phải chứng minh hành động là
+      // biện pháp thật - không chỉ tạo hành động cho có để vượt gate đóng. Yêu
+      // cầu ít nhất 1 minh chứng gắn trực tiếp vào chính hành động, không chỉ
       // minh chứng chung chung ở hồ sơ sự cố.
       const { count: actionEvidenceCount } = await admin.from("evidence_links").select("id", { count: "exact", head: true }).in("record_id", ids);
       if (!actionEvidenceCount) {
-        return NextResponse.json({ error: "Action phòng ngừa/khắc phục phải có minh chứng riêng gắn vào chính Action (không chỉ minh chứng chung của hồ sơ sự cố) trước khi đóng." }, { status: 409 });
+        return NextResponse.json({ error: "Hành động phòng ngừa/khắc phục phải có minh chứng riêng gắn vào chính hành động (không chỉ minh chứng chung của hồ sơ sự cố) trước khi đóng." }, { status: 409 });
       }
     }
     newStatus = "AWAITING_CLOSURE";
-    reason = reason || (noActionRequired ? `Không cần Action bổ sung: ${noActionReason}` : null);
+    reason = reason || (noActionRequired ? `Không cần hành động bổ sung: ${noActionReason}` : null);
     const { data: tx, error: txError } = await admin.rpc(TRANSITION_RPC, { p_incident_record_id: recordId, p_actor_user_id: auth.user.id, p_command: command, p_reason: reason });
     if (txError) return NextResponse.json({ error: rpcErrorMessage(txError, "Không thể chuyển hồ sơ sang chờ đóng.") }, { status: 409 });
     return NextResponse.json({ ok: true, status: newStatus, message: "Hồ sơ đã đủ gate và chờ xác nhận đóng.", transaction: "atomic", result: tx });

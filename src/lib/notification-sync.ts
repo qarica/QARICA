@@ -501,7 +501,7 @@ export async function syncQualityAttentionForUser(admin: AdminClient, userId: st
       }
       if (row.result_level === "OUT_OF_TARGET") {
         const periodKey = row.period_end ? String(row.period_end).slice(0, 10) : "current";
-        add(row.record_id, "INDICATOR_OUT_OF_TARGET", "HIGH", "Chỉ số lệch mục tiêu", "Kết quả kỳ đo đang ngoài mục tiêu. Cần xác minh dữ liệu và phân tích nguyên nhân trước khi quyết định Action/CAPA.", `quality:indicator:${row.id}:OUT_OF_TARGET:${periodKey}`);
+        add(row.record_id, "INDICATOR_OUT_OF_TARGET", "HIGH", "Chỉ số lệch mục tiêu", "Kết quả kỳ đo đang ngoài mục tiêu. Cần xác minh dữ liệu và phân tích nguyên nhân trước khi quyết định hành động/CAPA.", `quality:indicator:${row.id}:OUT_OF_TARGET:${periodKey}`);
       }
     }
   }
@@ -544,7 +544,7 @@ export async function syncQualityAttentionForUser(admin: AdminClient, userId: st
     const phase = attentionPhaseFor(row.due_date, today, ATTENTION_WINDOW_DAYS.finding);
     if (!phase) continue;
     const severity = row.severity ? ` Mức: ${row.severity}.` : "";
-    add(row.record_id, `FINDING_${phase.phase}`, phase.priority, phase.phase === "OVERDUE" ? "Finding quá hạn" : "Finding sắp đến hạn", `${attentionDueMessage(phase.phase, row.due_date, "Finding")}${severity}`, `quality:finding:${row.id}:${phase.phase}:due:${String(row.due_date).slice(0, 10)}`);
+    add(row.record_id, `FINDING_${phase.phase}`, phase.priority, phase.phase === "OVERDUE" ? "Phát hiện quá hạn" : "Phát hiện sắp đến hạn", `${attentionDueMessage(phase.phase, row.due_date, "Phát hiện")}${severity}`, `quality:finding:${row.id}:${phase.phase}:due:${String(row.due_date).slice(0, 10)}`);
   }
 
   if (!payload.length) return { created: 0, candidates: 0, warnings: queryErrors.slice(0, 3) };

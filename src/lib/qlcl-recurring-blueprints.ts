@@ -94,7 +94,7 @@ export const QLCL_RECURRING_BLUEPRINTS: QlclRecurringBlueprint[] = [
     cadence:"WEEKLY", criteria:["D3.2"], departmentHint:"Phòng Quản lý chất lượng", ownerHint:"QLCL",
     expectedResult:"Kết quả tuần được tổng hợp và phản hồi đúng đơn vị phụ trách.",
     evidenceRequirement:"Bản tổng hợp tuần; phản hồi/đôn đốc; danh sách việc tồn.",
-    description:"Tổng hợp giám sát, sự cố, tồn tại và Action trong tuần để phản hồi khoa/phòng.",
+    description:"Tổng hợp giám sát, sự cố, tồn tại và hành động trong tuần để phản hồi khoa/phòng.",
     scheduleHint:"Cuối mỗi tuần.", scheduleNeedsChoice:true, weekday:"FR", priority:"NORMAL",
   },
   {
@@ -165,7 +165,7 @@ export const QLCL_RECURRING_BLUEPRINTS: QlclRecurringBlueprint[] = [
   {
     code:"HQ-03", title:"Đánh giá tiến độ kế hoạch cải tiến và các đề án", sourceLabel:SOURCE,
     cadence:"QUARTERLY", criteria:["D1.2"], departmentHint:"Phòng Quản lý chất lượng", ownerHint:"QLCL",
-    expectedResult:"Tiến độ đề án và Action được rà soát; blocker và việc trễ có người xử lý.",
+    expectedResult:"Tiến độ đề án và hành động được rà soát; blocker và việc trễ có người xử lý.",
     evidenceRequirement:"Báo cáo/biên bản rà soát tiến độ; danh sách blocker và hành động tiếp theo.",
     description:"Rà soát tiến độ danh mục đề án cải tiến, SMART/PDSA và Action.",
     scheduleHint:"Mỗi quý; nguồn không ấn định ngày.", scheduleNeedsChoice:true, monthDay:20, priority:"HIGH",
@@ -272,7 +272,7 @@ export const QLCL_RECURRING_BLUEPRINTS: QlclRecurringBlueprint[] = [
     cadence:"YEARLY", criteria:["D3.1"], departmentHint:"Phòng Quản lý chất lượng", ownerHint:"QLCL",
     expectedResult:"Tồn tại sau kiểm tra được chuyển thành kế hoạch hành động có người, hạn và minh chứng.",
     evidenceRequirement:"Kế hoạch khắc phục; bảng theo dõi Action; bằng chứng đóng tồn tại.",
-    description:"Chuyển nhận xét/kiến nghị của đoàn thành Action theo dõi đến khi đóng.",
+    description:"Chuyển nhận xét/kiến nghị của đoàn thành hành động theo dõi đến khi đóng.",
     scheduleHint:"Trong 30 ngày sau kiểm tra; cần chọn ngày sau khi có biên bản chính thức.", scheduleNeedsChoice:true, startMonth:7, monthDay:15, priority:"CRITICAL",
   },
   {

@@ -64,7 +64,7 @@ export function IncidentCapaLinkClient({ recordId }: { recordId: string }) {
       <div className="icl-row">
         <div>
           <h3>CAPA từ sự cố</h3>
-          <p>Dùng Action cho việc cụ thể. Dùng CAPA khi cần Corrective + Preventive Action và đánh giá hiệu lực sau triển khai.</p>
+          <p>Dùng hành động cho việc cụ thể. Dùng CAPA khi cần Corrective + Preventive hành động và đánh giá hiệu lực sau triển khai.</p>
         </div>
         {state?.linked_capa ? (
           <Link className="button secondary small" href={`/capa/${state.linked_capa.id}`}>

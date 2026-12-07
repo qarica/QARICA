@@ -11,7 +11,7 @@ describe("Sidebar attention projection excludes cancelled/hidden records", () =>
     expect(projection).toContain("continue;");
   });
 
-  it("AppShell reads the projection endpoint instead of rescanning Action/domain tables", () => {
+  it("AppShell reads the projection endpoint instead of rescanning hành động/domain tables", () => {
     expect(shell).toContain("/api/notifications/attention");
     expect(shell).not.toContain('supabase.from("vw_actions_dashboard")');
   });

@@ -4,7 +4,7 @@ import { workKanbanColumn } from "./my-work-kanban";
 
 // Lỗi gốc (báo cáo thực tế): note cá nhân hạn 7/10 đã quá hạn nhưng số "Quá hạn" vẫn hiện 0 vì bộ đếm chỉ gộp Action.
 // Thiết kế mới bỏ 5 thẻ số: các nút lọc nhanh (Quá hạn/Hôm nay/7 ngày tới/Chờ phản hồi/Đã xong) đếm từ CÙNG danh sách thống nhất
-// allWorkRows (Action + EMR + kế hoạch + việc cá nhân) và dùng đúng hàm phân cột của Kanban, nên mọi nguồn đều được tính.
+// allWorkRows (Hành động + EMR + kế hoạch + việc cá nhân) và dùng đúng hàm phân cột của Kanban, nên mọi nguồn đều được tính.
 describe("Việc của tôi (/tasks) - số đếm lọc nhanh phải tính cả việc cá nhân", () => {
   const source = readFileSync("src/app/(app)/tasks/page.tsx", "utf8");
 

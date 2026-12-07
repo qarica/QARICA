@@ -5,7 +5,7 @@ type Props = { openFindings: number; overdueFindings: number; capaDue: number; p
 export function TqmInterventionLoop({ openFindings, overdueFindings, capaDue, projectPct }: Props) {
   const statusText = { good: "Ổn định", watch: "Cần theo dõi", risk: "Ưu tiên xử lý" } as const;
   const stages = [
-    { label: "Finding & RCA", value: `${openFindings} đang mở`, note: overdueFindings ? `${overdueFindings} quá hạn xử lý` : "Không có Finding quá hạn", href: "/findings", tone: overdueFindings ? "risk" : "watch" },
+    { label: "Phát hiện & RCA", value: `${openFindings} đang mở`, note: overdueFindings ? `${overdueFindings} quá hạn xử lý` : "Không có phát hiện quá hạn", href: "/findings", tone: overdueFindings ? "risk" : "watch" },
     { label: "CAPA & đánh giá hiệu lực", value: `${capaDue} cần đánh giá`, note: "Không đóng nếu chưa có bằng chứng hiệu lực", href: "/capa", tone: capaDue ? "risk" : "good" },
     { label: "Cải tiến & duy trì", value: `${projectPct}% tiến độ`, note: "Theo dõi kết quả, duy trì và nhân rộng", href: "/improvement/projects", tone: projectPct >= 85 ? "good" : "watch" },
   ] as const;
@@ -26,7 +26,7 @@ export function TqmInterventionLoop({ openFindings, overdueFindings, capaDue, pr
         .tqm-loop-connector{flex:0 0 auto;width:26px;display:flex;align-items:center;justify-content:center;color:#94a3b8}
         @media(max-width:680px){.tqm-loop-grid{flex-direction:column}.tqm-loop-connector{width:100%;height:20px;transform:rotate(90deg)}}
       `}</style>
-      <div className="tqm-loop-head"><h2>Vòng can thiệp chất lượng</h2><p>Finding → RCA/Action → CAPA → đánh giá hiệu lực → cải tiến duy trì.</p></div>
+      <div className="tqm-loop-head"><h2>Vòng can thiệp chất lượng</h2><p>Phát hiện → RCA/Action → CAPA → đánh giá hiệu lực → cải tiến duy trì.</p></div>
       <div className="tqm-loop-grid">
         {stages.map((stage, i) => <>
           <Link href={stage.href} className={`tqm-loop-card ${stage.tone}`} key={stage.label}>

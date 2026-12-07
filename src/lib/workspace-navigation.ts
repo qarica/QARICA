@@ -57,8 +57,7 @@ export const WORKSPACES: WorkspaceDefinition[] = [
     title: "Sự cố & Phản ánh",
     eyebrow: "Phát hiện · phản hồi · bài học an toàn",
     tabs: [
-      { label: "Sự cố y khoa", href: "/incidents", icon: "shield-alert", anyPermissions: ["incident.report", "incident.view_summary", "incident.view_case", "incident.triage"] },
-      { label: "Phản ánh / Góp ý", href: "/feedback", icon: "message-circle-warning", anyPermissions: ["feedback.view", "feedback.manage"] },
+      { label: "Sự cố & Phản ánh", href: "/incidents", icon: "shield-alert", anyPermissions: ["incident.report", "incident.view_summary", "incident.view_case", "incident.triage", "feedback.view", "feedback.manage"] },
       { label: "Bài học / Cảnh báo", href: "/safety-alerts", icon: "megaphone", anyPermissions: ["incident.view_summary", "incident.view_case"] },
     ],
   },
@@ -75,7 +74,7 @@ export const WORKSPACES: WorkspaceDefinition[] = [
   {
     root: "/findings",
     title: "Khắc phục & CAPA",
-    eyebrow: "Finding · hành động · hiệu lực",
+    eyebrow: "Phát hiện · hành động · hiệu lực",
     tabs: [
       { label: "Findings", href: "/findings", icon: "circle-alert", anyPermissions: ["findings.view", "findings.manage"] },
       { label: "CAPA", href: "/capa", icon: "workflow", anyPermissions: ["capa.view", "capa.manage"] },

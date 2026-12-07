@@ -26,7 +26,7 @@ describe("transaction RPC compatibility", () => {
 
 describe("rpcErrorMessage Vietnamese UI guard", () => {
   it("translates known English business exceptions", () => {
-    expect(rpcErrorMessage({ message: "Finding record is not active" }, "Không xử lý được Finding.")).toBe("Finding không còn hoạt động.");
+    expect(rpcErrorMessage({ message: "Finding record is not active" }, "Không xử lý được Finding.")).toBe("Phát hiện không còn hoạt động.");
     expect(rpcErrorMessage({ message: "CAPA can only effective close" }, "Không đóng được CAPA.")).toBe("Chỉ CAPA đã xác nhận có hiệu lực mới được đóng.");
     expect(rpcErrorMessage({ message: "Record is outside organization scope" }, "Không xử lý được hồ sơ.")).toBe("Hồ sơ nằm ngoài phạm vi tổ chức hiện tại.");
   });

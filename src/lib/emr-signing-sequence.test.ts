@@ -79,7 +79,7 @@ describe("EMR Biểu mẫu - signing_sequence as an ordered role sequence", () =
     expect(client).toContain("Xoá bước");
   });
 
-  // Finding từ tự rà: field "sequence" không khai báo methodOptions (hiện
+  // phát hiện từ tự rà: field "sequence" không khai báo methodOptions (hiện
   // chưa có field nào khác signing_sequence, nhưng type "sequence" là
   // generic) sẽ không render <select> phương thức - CSS .sequence-step-row
   // vẫn phải tự co lại đúng 5 cột (bỏ cột method) thay vì giữ cố định 6 cột
@@ -108,7 +108,7 @@ describe("EMR Biểu mẫu - signing_sequence as an ordered role sequence", () =
     expect(client).toContain('placeholder="Nhập vai trò..."');
   });
 
-  // Finding từ tự rà: parseSequenceStep/formatSequenceStep tách chuỗi theo
+  // phát hiện từ tự rà: parseSequenceStep/formatSequenceStep tách chuỗi theo
   // "::" và SEQUENCE_SEPARATOR (" → ") mà không escape - nếu ô nhập tự do
   // "Khác" cho gõ nguyên 2 chuỗi này, dữ liệu sẽ bị tách sai khi đọc lại (vd
   // "BS trực::ca đêm" bị hiểu nhầm method="ca đêm"; " → " bị hiểu nhầm là

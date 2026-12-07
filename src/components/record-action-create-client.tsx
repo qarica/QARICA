@@ -98,7 +98,7 @@ export function RecordActionCreateClient({
       const response = await fetch(`/api/records/${recordId}/actions`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(raw) });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Không tạo được công việc.");
-      if (!result?.record_id || !result?.action_id) throw new Error("Máy chủ chưa trả về Action đã tạo. Vui lòng thử lại.");
+      if (!result?.record_id || !result?.action_id) throw new Error("Máy chủ chưa trả về hành động đã tạo. Vui lòng thử lại.");
       form.reset();
       setDepartmentId("");
       setAssignmentToken("");
@@ -122,7 +122,7 @@ export function RecordActionCreateClient({
       <form onSubmit={submit}><div className="modal-body form-stack">
         {error ? <div className="alert error">{error}</div> : null}
         {recordType === "FMEA" ? <label>Failure mode cần xử lý<select name="failure_mode_id" required><option value="">Chọn failure mode</option>{failureModes.map((m) => <option key={m.id} value={m.id}>{m.high ? "[Ưu tiên cao] " : ""}{m.label}</option>)}</select></label> : null}
-        {rootCauses.length ? <div className="form-stack" style={{ gap: 7 }}><div style={{ fontSize: 12, fontWeight: 800 }}>Nguyên nhân gốc RCA mà Action này xử lý</div><div style={{ display: "grid", gap: 7 }}>{rootCauses.map((root) => <label key={root.id} className="inline-check" style={{ alignItems: "flex-start" }}><input type="checkbox" checked={selectedRootCauseIds.includes(root.id)} onChange={(e) => toggleRootCause(root.id, e.target.checked)} /><span>{root.actionRequired ? "[Cần hành động] " : ""}{root.label}</span></label>)}</div><div className="subline">Có thể chọn nhiều nguyên nhân gốc. Liên kết này được dùng để kiểm tra gate đóng sự cố và truy vết hiệu lực CAPA.</div></div> : null}
+        {rootCauses.length ? <div className="form-stack" style={{ gap: 7 }}><div style={{ fontSize: 12, fontWeight: 800 }}>Nguyên nhân gốc RCA mà hành động này xử lý</div><div style={{ display: "grid", gap: 7 }}>{rootCauses.map((root) => <label key={root.id} className="inline-check" style={{ alignItems: "flex-start" }}><input type="checkbox" checked={selectedRootCauseIds.includes(root.id)} onChange={(e) => toggleRootCause(root.id, e.target.checked)} /><span>{root.actionRequired ? "[Cần hành động] " : ""}{root.label}</span></label>)}</div><div className="subline">Có thể chọn nhiều nguyên nhân gốc. Liên kết này được dùng để kiểm tra gate đóng sự cố và truy vết hiệu lực CAPA.</div></div> : null}
         <label>Nội dung công việc<input name="title" required placeholder="Việc cần thực hiện" /></label>
         <div className="form-grid two">
           <label className="span-2">Giao cho *

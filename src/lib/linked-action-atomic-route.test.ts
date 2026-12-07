@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-describe("linked Action creation route", () => {
+describe("linked hành động creation route", () => {
   it("fails closed instead of using the legacy multi-write fallback", () => {
     const source = readFileSync("src/app/api/records/[id]/actions/route.ts", "utf8");
     expect(source).toContain('const CREATE_LINKED_ACTION_RPC = "qlcl_create_linked_action_v2"');

@@ -562,7 +562,7 @@ export function PlanComposerClient({
       <div className="panel-title" style={{ padding: 0 }}>
         <div>
           <h2>Soạn nội dung kế hoạch</h2>
-          <p>Nhập một lần tại kế hoạch. QARICA sẽ gợi ý đầu ra và kế thừa dữ liệu sang Action, Chỉ số, Giám sát, Báo cáo, Tự đánh giá, đánh giá nội bộ hoặc Đề án cải tiến sau khi anh/chị xác nhận.</p>
+          <p>Nhập một lần tại kế hoạch. QARICA sẽ gợi ý đầu ra và kế thừa dữ liệu sang hành động, Chỉ số, Giám sát, Báo cáo, Tự đánh giá, đánh giá nội bộ hoặc Đề án cải tiến sau khi anh/chị xác nhận.</p>
         </div>
       </div>
 
@@ -729,7 +729,7 @@ export function PlanComposerClient({
                       {task.automation_outputs.length ? (
                         <>
                           <div className="qa-title">Đã chọn {task.automation_outputs.length} đầu ra bổ sung</div>
-                          <div className="qa-copy">Một nhiệm vụ luôn tạo 01 Action. Các đầu ra dưới đây được tạo thêm và liên kết cùng Action khi kế hoạch được phê duyệt.</div>
+                          <div className="qa-copy">Một nhiệm vụ luôn tạo 01 Action. Các đầu ra dưới đây được tạo thêm và liên kết cùng hành động khi kế hoạch được phê duyệt.</div>
                         </>
                       ) : suggestions.length ? (
                         <>

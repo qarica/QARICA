@@ -26,8 +26,8 @@ export function summarizeDataGaps(input: { actions: Row[]; findings: Row[]; capa
   const f = count(input.findings, FINDING_CLOSED, (r) => !blank(r.owner_user_id), (r) => !blank(r.due_date), (r) => !blank(r.lead_department_id));
   const c = count(input.capas, CAPA_CLOSED, (r) => !blank(r.owner_user_id), (r) => !blank(r.implementation_due_date), (r) => !blank(r.lead_department_id));
   return [
-    { key: "actions", label: "Action", href: "/plans", ...a },
-    { key: "findings", label: "Finding", href: "/findings", ...f },
+    { key: "actions", label: "Hành động", href: "/plans", ...a },
+    { key: "findings", label: "Phát hiện", href: "/findings", ...f },
     { key: "capas", label: "CAPA", href: "/capa", ...c },
   ];
 }

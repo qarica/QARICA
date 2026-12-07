@@ -100,7 +100,7 @@ const NAV_GROUPS: NavGroupDef[] = [
   {
     id: "hsba-audit",
     label: "Quản lý HSBA",
-    icon: "list-checks",
+    icon: "clipboard-list",
     children: [
       { label: "Bảng kiểm chất lượng", href: "/hsba-audit/chat-luong", icon: "list-checks", permission: "hsba_audit.view" },
       { label: "Bảng kiểm phác đồ điều trị", href: "/hsba-audit/phac-do-dieu-tri", icon: "clipboard-check", permission: "hsba_audit.view" },
@@ -112,7 +112,7 @@ const NAV_GROUPS: NavGroupDef[] = [
   {
     id: "technique-catalog",
     label: "Danh mục kỹ thuật",
-    icon: "list-checks",
+    icon: "stethoscope",
     children: [
       { label: "Tổng quan", href: "/technique-catalog/tong-quan", icon: "layout-dashboard", permission: "technique_catalog.view" },
       { label: "Danh mục kỹ thuật", href: "/technique-catalog", icon: "list-checks", permission: "technique_catalog.view" },

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-describe("Finding review transaction hardening", () => {
+describe("Phát hiện review transaction hardening", () => {
   const source = readFileSync("src/app/api/findings/[id]/workflow/route.ts", "utf8");
 
   it("uses canonical atomic RPCs for all review outcomes", () => {

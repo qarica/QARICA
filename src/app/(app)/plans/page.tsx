@@ -19,7 +19,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const isAnalytics = sp.tab === "analytics";
   const filterRaw = String(sp.filter || "");
-  const FILTER_LABEL: Record<string, string> = { overdue: "Kế hoạch có Action quá hạn" };
+  const FILTER_LABEL: Record<string, string> = { overdue: "Kế hoạch có hành động quá hạn" };
   const filter = FILTER_LABEL[filterRaw] ? filterRaw : "";
   const { user } = await requireUserContext();
   if (!hasAnyPermission(user, ["plans.view", "plans.manage"])) redirect("/dashboard?forbidden=1");
@@ -75,8 +75,8 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
       @media(max-width:1100px){.tqm-workspace .kpis{grid-template-columns:repeat(2,1fr)}}
       @media(max-width:900px){.tqm-workspace .tqm-overview-grid{grid-template-columns:1fr}}
     `}</style>
-    <PageHeader eyebrow={`ĐIỀU HÀNH QLCL · ${year}`} title="Kế hoạch & Điều hành" description="Theo dõi mức hoàn thành kế hoạch, tiến độ Action, các đầu việc quá hạn và lộ trình triển khai trong năm. Danh sách chi tiết chỉ là lớp drill-down phía dưới." icon="calendar-range" actions={canManage ? <CreateModalButton><Icon name="plus" size={18}/> Tạo kế hoạch mới</CreateModalButton> : null} />
-    <NavGroupBar group="operations" active={isAnalytics ? "/plans?tab=analytics" : "/plans"} extraTabs={[{ key: "/plans?tab=analytics", label: "Phân tích kế hoạch", href: "/plans?tab=analytics", count: null }]} ariaLabel="Luồng việc Điều hành chất lượng" emptyText="Không có Action kế hoạch nào quá hạn." />
+    <PageHeader eyebrow={`ĐIỀU HÀNH QLCL · ${year}`} title="Kế hoạch & Điều hành" description="Theo dõi mức hoàn thành kế hoạch, tiến độ hành động, các đầu việc quá hạn và lộ trình triển khai trong năm. Danh sách chi tiết chỉ là lớp drill-down phía dưới." icon="calendar-range" actions={canManage ? <CreateModalButton><Icon name="plus" size={18}/> Tạo kế hoạch mới</CreateModalButton> : null} />
+    <NavGroupBar group="operations" active={isAnalytics ? "/plans?tab=analytics" : "/plans"} extraTabs={[{ key: "/plans?tab=analytics", label: "Phân tích kế hoạch", href: "/plans?tab=analytics", count: null }]} ariaLabel="Luồng việc Điều hành chất lượng" emptyText="Không có hành động kế hoạch nào quá hạn." />
     {firstError ? <div className="alert error">Không tải được dữ liệu kế hoạch: {firstError.message}</div> : null}
 
     <section className="kpis">
@@ -87,7 +87,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
     </section>
 
     {isAnalytics ? <section className="tqm-overview-grid">
-      <article className="panel"><div className="tqm-section-head"><h2>Tình trạng thực hiện kế hoạch</h2><p>Mỗi kế hoạch được xếp vào đúng 1 nhóm theo trạng thái và Action quá hạn.</p></div><TqmDonut value={donutValue} label="Hoàn thành" segments={[{label:"Hoàn thành",value:completedCount,tone:"green"},{label:"Đang triển khai",value:inProgressCount,tone:"blue"},{label:"Chưa bắt đầu",value:notStartedCount,tone:"slate"},{label:"Quá hạn",value:overdueCount,tone:"red"}]} /></article>
+      <article className="panel"><div className="tqm-section-head"><h2>Tình trạng thực hiện kế hoạch</h2><p>Mỗi kế hoạch được xếp vào đúng 1 nhóm theo trạng thái và hành động quá hạn.</p></div><TqmDonut value={donutValue} label="Hoàn thành" segments={[{label:"Hoàn thành",value:completedCount,tone:"green"},{label:"Đang triển khai",value:inProgressCount,tone:"blue"},{label:"Chưa bắt đầu",value:notStartedCount,tone:"slate"},{label:"Quá hạn",value:overdueCount,tone:"red"}]} /></article>
       <article className="panel"><div className="tqm-section-head"><h2>Tiến độ kế hoạch theo thời gian</h2><p>Mỗi dòng là một kế hoạch trong năm công tác; thời gian lấy trực tiếp từ ngày bắt đầu – kết thúc của kế hoạch.</p></div>{ganttRows.length?<TqmGantt year={year} rows={ganttRows}/>:<div className="empty-state">Chưa đủ ngày bắt đầu/kết thúc để dựng Gantt.</div>}</article>
     </section> : null}
 

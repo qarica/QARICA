@@ -12,7 +12,7 @@ const TRANSITION_COMMANDS = new Set(["TRIAGE","START_COORDINATION","MARK_RESPOND
 const MESSAGE:Record<string,string>={
   TRIAGE:"Đã phân loại phản ánh.",
   START_COORDINATION:"Đã chuyển phối hợp xác minh/xử lý.",
-  MARK_RESPONDED:"Đã ghi nhận phản hồi được gửi; luồng Finding vẫn tiếp tục độc lập.",
+  MARK_RESPONDED:"Đã ghi nhận phản hồi được gửi; luồng phát hiện vẫn tiếp tục độc lập.",
 };
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -85,7 +85,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     });
 
     if (txError) {
-      const txMessage = rpcErrorMessage(txError, "Không tạo được Finding từ phản ánh.");
+      const txMessage = rpcErrorMessage(txError, "Không tạo được phát hiện từ phản ánh.");
       return NextResponse.json({
         error: txMessage,
       }, {
@@ -100,7 +100,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({
       ok: true,
       message: findingCode
-        ? `Đã tạo Finding ${findingCode}; phản ánh gốc vẫn được giữ nguyên.`
+        ? `Đã tạo phát hiện ${findingCode}; phản ánh gốc vẫn được giữ nguyên.`
         : "Đã tạo Finding; phản ánh gốc vẫn được giữ nguyên.",
       transaction: "atomic",
       result: tx,
@@ -153,7 +153,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({
       ok: true,
       status: "CLOSED",
-      message: "Đã đóng luồng phản hồi; Finding/Action liên quan không bị đóng theo.",
+      message: "Đã đóng luồng phản hồi; phát hiện/Action liên quan không bị đóng theo.",
       transaction: "atomic",
       result: tx,
     });

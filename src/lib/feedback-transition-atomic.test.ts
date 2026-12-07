@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 describe("Feedback workflow route", () => {
-  it("uses atomic RPCs for transitions, Finding creation and close", () => {
+  it("uses atomic RPCs for transitions, phát hiện creation and close", () => {
     const source = readFileSync("src/app/api/feedback/[id]/workflow/route.ts", "utf8");
     expect(source).toContain('const TRANSITION_RPC = "qlcl_transition_feedback_v1"');
     expect(source).toContain('const CREATE_FINDING_RPC = "qlcl_create_feedback_finding_v1"');

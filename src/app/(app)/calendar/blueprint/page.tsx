@@ -28,18 +28,18 @@ const WORKFLOW_ENGINES = [
     note: "Mốc một lần của từng kế hoạch; không tự biến thành lịch lặp cho năm sau.",
   },
   {
-    title: "Action / nhiệm vụ",
+    title: "Hành động / nhiệm vụ",
     source: "actions",
     dateRule: "Ngày bắt đầu và hạn hoàn thành",
     destination: "My Work + Calendar + Gantt",
-    note: "Owner, deadline, evidence và verification đi theo Action engine chung.",
+    note: "Owner, deadline, evidence và verification đi theo hành động engine chung.",
   },
   {
     title: "Giám sát / bảng kiểm",
     source: "monitoring_rounds",
     dateRule: "Ngày giám sát đã lập",
     destination: "Calendar",
-    note: "Phát hiện không đạt đi tiếp sang Finding/Action; không chỉ lưu điểm kiểm tra.",
+    note: "Phát hiện không đạt đi tiếp sang phát hiện/Action; không chỉ lưu điểm kiểm tra.",
   },
   {
     title: "Tự đánh giá",
@@ -53,21 +53,21 @@ const WORKFLOW_ENGINES = [
     source: "inspection_events",
     dateRule: "Ngày đoàn đến",
     destination: "Inspection Mode + Calendar",
-    note: "Đếm ngược và checklist bám ngày sự kiện; finding sau đoàn dùng Finding engine chung.",
+    note: "Đếm ngược và checklist bám ngày sự kiện; finding sau đoàn dùng phát hiện engine chung.",
   },
   {
-    title: "Finding → Action → Evidence → Recheck",
+    title: "Phát hiện → hành động → minh chứng → tái kiểm",
     source: "workflow",
     dateRule: "Theo sự kiện",
-    destination: "Finding / Action",
+    destination: "Phát hiện / hành động",
     note: "Không tạo recurrence. Mọi bước phải truy vết được về nguồn và bằng chứng.",
   },
   {
     title: "CAPA → đánh giá hiệu lực",
     source: "workflow",
-    dateRule: "Theo Finding/RCA/CAPA",
+    dateRule: "Theo phát hiện/RCA/CAPA",
     destination: "CAPA",
-    note: "Hoàn thành Action không đồng nghĩa đóng CAPA; phải có xác nhận hiệu lực.",
+    note: "Hoàn thành hành động không đồng nghĩa đóng CAPA; phải có xác nhận hiệu lực.",
   },
 ] as const;
 
@@ -87,7 +87,7 @@ function cadenceLabel(rule?: string | null) {
 
 function kindLabel(kind?: string | null) {
   if (kind === "REMINDER") return "Nhắc việc";
-  if (kind === "ACTION") return "Sinh Action";
+  if (kind === "ACTION") return "Sinh hành động";
   return kind || "Recurring Work";
 }
 
@@ -152,12 +152,12 @@ export default async function CalendarBlueprintPage() {
       icon="calendar-days"
       actions={<div style={{display:"flex",gap:8,flexWrap:"wrap"}}><Link className="button secondary" href="/calendar">Lịch công tác</Link><Link className="button primary" href="/calendar/recurring">Cấu hình Recurring Work →</Link></div>}
     />
-    <NavGroupBar group="calendar" active="/calendar" ariaLabel="Luồng việc Lịch công tác" emptyText="Không có Action kế hoạch nào quá hạn." />
+    <NavGroupBar group="calendar" active="/calendar" ariaLabel="Luồng việc Lịch công tác" emptyText="Không có hành động kế hoạch nào quá hạn." />
 
     {firstError ? <div className="alert error">Không tải được một phần blueprint runtime: {firstError.message}</div> : null}
 
     <section className="blueprint-principles">
-      <article className="blueprint-principle"><strong>1. Không hard-code theo năm/tổ chức</strong><p>Kế hoạch từng năm chỉ là dữ liệu. Cấu trúc Calendar, Action, Evidence, Finding, CAPA và Recurring Work phải dùng lại cho mọi chu kỳ.</p></article>
+      <article className="blueprint-principle"><strong>1. Không hard-code theo năm/tổ chức</strong><p>Kế hoạch từng năm chỉ là dữ liệu. Cấu trúc Calendar, hành động, minh chứng, phát hiện, CAPA và Recurring Work phải dùng lại cho mọi chu kỳ.</p></article>
       <article className="blueprint-principle"><strong>2. Tần suất không phải ngày</strong><p>“Hằng tuần”, “mỗi quý”, “2 lần/tháng” chỉ là cadence. Hệ thống không tự bịa ngày/thứ khi người dùng chưa cấu hình lịch thực tế.</p></article>
       <article className="blueprint-principle"><strong>3. Một nguồn dữ liệu – nhiều góc nhìn</strong><p>Calendar, Gantt và My Work đọc cùng Plan/Action/Recurring dữ liệu nguồn; không tạo kho lịch song song.</p></article>
     </section>
@@ -166,7 +166,7 @@ export default async function CalendarBlueprintPage() {
       <KpiCard icon="list-checks" tone="blue" label="Recurring template" value={templates.length} caption="Tổng cấu hình hiện có" />
       <KpiCard icon="refresh-cw" tone="green" label="Đang hoạt động" value={active.length} caption="Template đang bật" />
       <KpiCard icon="calendar-days" tone="amber" label="Thiếu ngày bắt đầu" value={missingStart.length} caption="Cần cấu hình trước khi vận hành" />
-      <KpiCard icon="workflow" tone="purple" label="Action / Reminder" value={`${actionTemplates.length} / ${reminderTemplates.length}`} caption="Hai cơ chế tự động chính" />
+      <KpiCard icon="workflow" tone="purple" label="Hành động / Reminder" value={`${actionTemplates.length} / ${reminderTemplates.length}`} caption="Hai cơ chế tự động chính" />
     </section>
 
     <section className="panel">

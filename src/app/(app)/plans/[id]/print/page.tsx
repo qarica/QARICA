@@ -135,7 +135,7 @@ export default async function PlanPrintPage({ params }: { params: Promise<{ id: 
       </tbody></table> : draftTasks.length ? <table className="ppr-table"><thead><tr><th>Nội dung (nháp – chưa phê duyệt)</th><th>Kết quả kỳ vọng</th><th>Ngày bắt đầu</th><th>Hạn hoàn thành</th></tr></thead><tbody>
         {draftTasks.map((t: any, i: number) => <tr key={i}><td>{text(t.title)}</td><td>{text(t.expected_result)}</td><td>{t.start_date ? formatDate(t.start_date) : "-"}</td><td>{t.due_date ? formatDate(t.due_date) : "-"}</td></tr>)}
       </tbody></table> : <p style={{ margin: 0 }}>Chưa có nhiệm vụ nào.</p>}
-      {isDraftBundle && draftTasks.length ? <p style={{ fontSize: 11, fontStyle: "italic", color: "#64748b", marginTop: 6 }}>* Danh sách nhiệm vụ ở dạng nháp, sẽ được tạo thành hồ sơ Action chính thức sau khi kế hoạch được phê duyệt trên hệ thống.</p> : null}
+      {isDraftBundle && draftTasks.length ? <p style={{ fontSize: 11, fontStyle: "italic", color: "#64748b", marginTop: 6 }}>* Danh sách nhiệm vụ ở dạng nháp, sẽ được tạo thành hồ sơ hành động chính thức sau khi kế hoạch được phê duyệt trên hệ thống.</p> : null}
     </section>
 
     <div className="ppr-sign">
