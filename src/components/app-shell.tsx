@@ -342,7 +342,7 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
       .workspace-app .sidebar.collapsed .nav-group-flyout .nav-attention-badge{position:static;min-width:20px;height:20px;padding:0 6px;font-size:11px;border:0}
       .workspace-app .sidebar-bottom{position:absolute;left:0;right:0;bottom:0;background:#fff}
       .workspace-app .sidebar-footer{position:static;border-top:1px solid #f1f5f9;padding:12px 14px}
-      .workspace-app .nav-section-title{padding:14px 18px 4px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#64748b}
+      .workspace-app .nav-section-title{margin:10px 12px 2px;padding:6px 8px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#1d4ed8;background:#eef2ff;border-radius:6px}
       .workspace-app .sidebar.collapsed .nav-section-title{display:none}
       .workspace-app .nav-footer-divider{height:1px;background:#eef2f7;margin:10px 14px}
       .workspace-app .sidebar-nav{padding-bottom:110px}
