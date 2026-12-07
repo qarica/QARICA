@@ -116,7 +116,7 @@ function formatIsoTexts(root: ParentNode) {
     nodes.push(t);
   }
   for (const t of nodes) {
-    // Ô chỉ có 1 từ ngắn (Hành động, phát hiện, 2026…): không bẻ từng ký tự khi bảng bị ép hẹp.
+    // Ô chỉ có 1 từ ngắn (Việc khắc phục, điểm chưa đạt, 2026…): không bẻ từng ký tự khi bảng bị ép hẹp.
     const cell = t.parentElement?.closest("td");
     if (cell && /^\S{2,16}$/.test(t.data.trim()) && (cell.textContent || "").trim().length <= 16) cell.classList.add("umc-nowrap");
     if (t.data.length < 8) continue;

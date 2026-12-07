@@ -46,7 +46,7 @@ export function getIncidentJourneyState(
       step: 2,
       title: "Làm ngay: xác minh và phân loại sự cố",
       instruction: "Đọc báo cáo ban đầu, kiểm tra xử trí tức thời, sau đó nhập mô tả đã xác minh và mức tổn hại.",
-      next: "Nếu cần điều tra → mở điều tra/RCA. Nếu không cần điều tra → chuyển sang hành động/CAPA.",
+      next: "Nếu cần điều tra → mở điều tra/RCA. Nếu không cần điều tra → chuyển sang việc khắc phục/CAPA.",
       targetId: "incident-triage",
     };
   }
@@ -55,8 +55,8 @@ export function getIncidentJourneyState(
     return {
       step: 4,
       title: "Làm ngay: quyết định hành động sau xác minh",
-      instruction: "Sự cố đã xác minh và không cần điều tra sâu. Chỉ tạo hành động/CAPA khi thực sự cần biện pháp phòng ngừa; không tạo công việc chỉ để vượt gate.",
-      next: "Nếu cần hành động → tạo hành động/CAPA. Nếu không cần → ghi lý do và chuyển gate đóng.",
+      instruction: "Sự cố đã xác minh và không cần điều tra sâu. Chỉ tạo việc khắc phục/CAPA khi thực sự cần biện pháp phòng ngừa; không tạo công việc chỉ để vượt gate.",
+      next: "Nếu cần hành động → tạo việc khắc phục/CAPA. Nếu không cần → ghi lý do và chuyển gate đóng.",
       targetId: "incident-follow-up-transition",
       skippedInvestigation: true,
     };
@@ -80,7 +80,7 @@ export function getIncidentJourneyState(
       instruction: options.rcaRequired
         ? "Hoàn thiện PLIV và RCA: dùng dữ kiện đã xác minh làm Timeline; Fishbone/Five Why là công cụ hỗ trợ khi cần, sau đó chốt nguyên nhân gốc có căn cứ."
         : "Hoàn thiện PLIV từ dữ kiện đã xác minh và chốt kết luận điều tra; không nhập lại thông tin đã có.",
-      next: "Khi điều tra đủ gate, hồ sơ chuyển sang hành động/CAPA.",
+      next: "Khi điều tra đủ gate, hồ sơ chuyển sang việc khắc phục/CAPA.",
       targetId: options.canInvestigate ? "incident-investigation" : null,
       waitForQlcl: !options.canInvestigate,
     };
@@ -89,9 +89,9 @@ export function getIncidentJourneyState(
   if (normalized === "ACTION_FOLLOW_UP") {
     return {
       step: 4,
-      title: "Làm ngay: tạo và theo dõi hành động/CAPA",
-      instruction: "Tạo hành động cho việc cụ thể; CAPA dùng cho nguyên nhân hệ thống/lặp lại/nghiêm trọng. Dữ liệu nguyên nhân gốc phải được mang sang, không nhập lại.",
-      next: "Nếu có hành động/CAPA: hoàn thành, bổ sung minh chứng và đánh giá hiệu lực. Nếu không cần: lưu lý do được duyệt → gate đóng.",
+      title: "Làm ngay: tạo và theo dõi việc khắc phục/CAPA",
+      instruction: "Tạo việc khắc phục cho việc cụ thể; CAPA dùng cho nguyên nhân hệ thống/lặp lại/nghiêm trọng. Dữ liệu nguyên nhân gốc phải được mang sang, không nhập lại.",
+      next: "Nếu có việc khắc phục/CAPA: hoàn thành, bổ sung minh chứng và đánh giá hiệu lực. Nếu không cần: lưu lý do được duyệt → gate đóng.",
       targetId: "incident-actions",
     };
   }
@@ -100,7 +100,7 @@ export function getIncidentJourneyState(
     return {
       step: 5,
       title: options.canClose ? "Làm ngay: xác nhận đóng sự cố" : "Đã đủ gate - chờ người có quyền đóng",
-      instruction: "Các hành động áp dụng đã hoàn tất và đã có minh chứng. Kiểm tra lần cuối trước khi đóng hồ sơ.",
+      instruction: "Các việc khắc phục áp dụng đã hoàn tất và đã có minh chứng. Kiểm tra lần cuối trước khi đóng hồ sơ.",
       next: "Sau khi đóng: biên soạn/duyệt bài học kinh nghiệm để đưa vào Learning Hub nếu cần phổ biến.",
       targetId: options.canClose ? "incident-close" : null,
       waitForQlcl: !options.canClose,
@@ -111,7 +111,7 @@ export function getIncidentJourneyState(
     return {
       step: 6,
       title: "Sự cố đã đóng",
-      instruction: "Hồ sơ nghiệp vụ đã hoàn tất. Báo cáo gốc, điều tra, RCA, hành động/CAPA và audit trail được giữ nguyên.",
+      instruction: "Hồ sơ nghiệp vụ đã hoàn tất. Báo cáo gốc, điều tra, RCA, việc khắc phục/CAPA và audit trail được giữ nguyên.",
       next: "Nếu có giá trị học tập: hoàn thiện bài học đã khử định danh và phát hành vào Kho bài học / Cảnh báo.",
       targetId: "incident-lessons",
     };
@@ -121,7 +121,7 @@ export function getIncidentJourneyState(
     return {
       step: 6,
       title: normalized === "CANCELLED" ? "Hồ sơ đã hủy/kết thúc" : "Hồ sơ đã đóng vì không phải sự cố y khoa",
-      instruction: normalized === "CANCELLED" ? "Hồ sơ lịch sử đã kết thúc. Không tiếp tục điều tra, hành động/CAPA hay gate đóng." : "Lý do từ chối được lưu trong lịch sử. Không tiếp tục điều tra, hành động/CAPA hay gate đóng.",
+      instruction: normalized === "CANCELLED" ? "Hồ sơ lịch sử đã kết thúc. Không tiếp tục điều tra, việc khắc phục/CAPA hay gate đóng." : "Lý do từ chối được lưu trong lịch sử. Không tiếp tục điều tra, việc khắc phục/CAPA hay gate đóng.",
       next: "Không còn thao tác nghiệp vụ.",
       targetId: null,
     };

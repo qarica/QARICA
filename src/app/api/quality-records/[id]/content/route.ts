@@ -40,12 +40,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (!row) return NextResponse.json({ error: "Không tìm thấy dữ liệu Finding." }, { status: 404 });
     const canManage = await permission(supabase, "findings.manage");
     canEdit = canManage || row.owner_user_id === user.id || record.owner_user_id === user.id;
-    if (!canEdit) return NextResponse.json({ error: "Bạn không phải người được phép chỉnh sửa phát hiện này." }, { status: 403 });
-    if (!canEditQualityRecord(recordType, row.workflow_status)) return NextResponse.json({ error: "Phát hiện đã qua giai đoạn được phép sửa nội dung nền." }, { status: 409 });
+    if (!canEdit) return NextResponse.json({ error: "Bạn không phải người được phép chỉnh sửa điểm chưa đạt này." }, { status: 403 });
+    if (!canEditQualityRecord(recordType, row.workflow_status)) return NextResponse.json({ error: "Điểm chưa đạt đã qua giai đoạn được phép sửa nội dung nền." }, { status: 409 });
     const description = cleanRequiredText(body.description);
     if (!description) return NextResponse.json({ error: "Mô tả phát hiện là bắt buộc." }, { status: 400 });
     const severityText = cleanOptionalText(body.severity);
-    if (severityText && !["MINOR", "MAJOR", "CRITICAL"].includes(String(severityText).toUpperCase())) return NextResponse.json({ error: "Mức độ phát hiện phải là Nhẹ, Nghiêm trọng hoặc Tới hạn." }, { status: 400 });
+    if (severityText && !["MINOR", "MAJOR", "CRITICAL"].includes(String(severityText).toUpperCase())) return NextResponse.json({ error: "Mức độ điểm chưa đạt phải là Nhẹ, Nghiêm trọng hoặc Tới hạn." }, { status: 400 });
     patch = {
       finding_type: cleanOptionalText(body.finding_type),
       severity: severityText ? String(severityText).toUpperCase() : null,

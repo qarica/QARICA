@@ -24,7 +24,7 @@ export function QualityRecordEditClient({ recordId, recordType, workflowStatus, 
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  const title = useMemo(() => recordType === "FINDING" ? "Chỉnh sửa phát hiện" : recordType === "CAPA" ? "Chỉnh sửa CAPA nháp" : recordType === "IMPROVEMENT_PROPOSAL" ? "Chỉnh sửa đề xuất cải tiến" : recordType === "FMEA" ? "Chỉnh sửa FMEA / HFMEA nháp" : "Chỉnh sửa Risk Register", [recordType]);
+  const title = useMemo(() => recordType === "FINDING" ? "Chỉnh sửa điểm chưa đạt" : recordType === "CAPA" ? "Chỉnh sửa CAPA nháp" : recordType === "IMPROVEMENT_PROPOSAL" ? "Chỉnh sửa đề xuất cải tiến" : recordType === "FMEA" ? "Chỉnh sửa FMEA / HFMEA nháp" : "Chỉnh sửa Risk Register", [recordType]);
   const set = (key: string, value: string | boolean) => setValues((current) => ({ ...current, [key]: value }));
 
   async function submit(event: FormEvent) {
@@ -53,7 +53,7 @@ export function QualityRecordEditClient({ recordId, recordType, workflowStatus, 
     <style>{`
       .qre-panel{overflow:hidden}.qre-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px}.qre-head h3{margin:0;font-size:15px}.qre-head p{margin:5px 0 0;color:#64748b;font-size:11px;line-height:1.45}.qre-status{font-size:10px;font-weight:800;color:#0f766e;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:999px;padding:5px 8px;white-space:nowrap}.qre-body{border-top:1px solid #e2e8f0;padding:16px 18px;display:grid;gap:12px}.qre-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qre-grid .wide{grid-column:1/-1}.qre-grid label{display:grid;gap:5px;font-size:11px;font-weight:750;color:#334155}.qre-grid input,.qre-grid textarea,.qre-grid select{width:100%}.qre-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.qre-help{font-size:10px;color:#64748b;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:9px 10px}@media(max-width:720px){.qre-grid{grid-template-columns:1fr}.qre-grid .wide{grid-column:auto}}
     `}</style>
-    <div className="qre-head"><div><h3>{title}</h3><p>Chỉ sửa dữ liệu nền khi hồ sơ còn ở giai đoạn cho phép. Mỗi lần lưu đều được ghi audit trail.</p></div><span className="qre-status">{workflowStatus}</span></div>
+    <div className="qre-head"><div><h3>{title}</h3><p>Chỉ sửa dữ liệu nền khi hồ sơ còn ở giai đoạn cho phép. Mỗi lần lưu đều được ghi nhật ký thay đổi.</p></div><span className="qre-status">{workflowStatus}</span></div>
     {notice ? <div className="alert success" style={{margin:"0 18px 14px"}}>{notice}</div> : null}
     {!open ? <div className="qre-body"><div className="qre-help">Nếu nhập sai nội dung nhưng hồ sơ chưa qua gate nghiệp vụ, có thể sửa tại đây thay vì hủy và tạo lại.</div><div className="qre-actions"><button className="button secondary" type="button" onClick={() => { setError(""); setNotice(""); setOpen(true); }}>Sửa nội dung</button></div></div> :
     <form className="qre-body" onSubmit={submit}>

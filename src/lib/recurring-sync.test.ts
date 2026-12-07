@@ -67,7 +67,7 @@ describe("recurring sync canonical materializer", () => {
     expect(source).not.toContain("recurringOccurrences");
   });
 
-  it("keeps REMINDER calendar-only and never routes it through the hành động materializer", () => {
+  it("keeps REMINDER calendar-only and never routes it through the việc khắc phục materializer", () => {
     const source = readFileSync("src/lib/recurring-sync.ts", "utf8");
     expect(source).toContain('automationKind === "REMINDER"');
     expect(source).toContain('status: automationKind === "REMINDER" ? "PLANNED" : "PENDING"');

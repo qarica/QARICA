@@ -74,7 +74,7 @@ export const WORKSPACES: WorkspaceDefinition[] = [
   {
     root: "/findings",
     title: "Khắc phục & CAPA",
-    eyebrow: "Phát hiện · hành động · hiệu lực",
+    eyebrow: "Điểm chưa đạt · hành động · hiệu lực",
     tabs: [
       { label: "Findings", href: "/findings", icon: "circle-alert", anyPermissions: ["findings.view", "findings.manage"] },
       { label: "CAPA", href: "/capa", icon: "workflow", anyPermissions: ["capa.view", "capa.manage"] },

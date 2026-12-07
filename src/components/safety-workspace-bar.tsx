@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 
 // SỰ CỐ & PHẢN ÁNH - cùng khuôn Kho hóa chất / Khắc phục & CAPA: tab theo luồng việc + thanh "Cần xử lý".
 //   Tiếp nhận & xử lý (Sự cố / Phản ánh - cùng một cửa vào, chọn loại ở hàng chuyển bên dưới) → Điều tra / RCA → Bài học / Cảnh báo → Phân tích.
-// Sự cố và phản ánh là 2 nguồn đầu vào cùng đổ về phát hiện/Action/CAPA nhưng quy trình khác nhau (cổng RCA/mức tổn hại vs phản hồi người
+// Sự cố và phản ánh là 2 nguồn đầu vào cùng đổ về điểm chưa đạt/Action/CAPA nhưng quy trình khác nhau (cổng RCA/mức tổn hại vs phản hồi người
 // phản ánh) nên giữ 2 loại hồ sơ; chỉ gộp phần menu. "Đã đóng" là một lựa chọn trong hàng chuyển, không còn là tab riêng.
 // Không xóa trang nào: /incidents, /feedback, /safety-alerts vẫn là 3 trang thật; tab nào chỉ hiện khi người dùng có quyền
 // xem trang đó (đúng quyền mà chính trang kiểm tra). Số sự cố nghiêm trọng dùng chung quality-priority-signals với Dashboard.

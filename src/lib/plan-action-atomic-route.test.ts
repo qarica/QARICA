@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-describe("Plan hành động creation route", () => {
+describe("Plan việc khắc phục creation route", () => {
   it("fails closed when the canonical RPC is missing and has no multi-write fallback", () => {
     const source=readFileSync("src/app/api/plans/[id]/actions/route.ts","utf8");
     expect(source).toContain('const CREATE_PLAN_ACTION_RPC = "qlcl_create_plan_action_v2"');

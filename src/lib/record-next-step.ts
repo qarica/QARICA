@@ -6,7 +6,7 @@ export type NextStepInput = {
   workflowStatus?: string | null;
   dueDate?: string | null; // hạn xử lý / hạn đánh giá hiệu quả (YYYY-MM-DD)
   hasRca?: boolean | null; // CAPA: đã có rca_analysis_id
-  hasLinkedCapa?: boolean | null; // phát hiện: đã có CAPA liên kết
+  hasLinkedCapa?: boolean | null; // điểm chưa đạt: đã có CAPA liên kết
   hasOwner?: boolean;
   today: string; // YYYY-MM-DD
 };
@@ -30,11 +30,11 @@ export function suggestNextSteps(i: NextStepInput): NextStep[] {
 
   if (i.hasOwner === false) steps.push({ tone: "warn", text: "Chưa có người phụ trách: gán người phụ trách để hồ sơ không bị bỏ quên." });
 
-  // Trạng thái thực trong DB (đã đối chiếu): Phát hiện OPEN/ASSIGNED/IN_PROGRESS/RETURNED/ESCALATED_TO_CAPA/CLOSED;
+  // Trạng thái thực trong DB (đã đối chiếu): Điểm chưa đạt OPEN/ASSIGNED/IN_PROGRESS/RETURNED/ESCALATED_TO_CAPA/CLOSED;
   // CAPA DRAFT/PENDING_APPROVAL/ROOT_CAUSE_ANALYSIS/IN_PROGRESS/EFFECTIVENESS_REVIEW/EFFECTIVE/CLOSED.
   // ESCALATED_TO_CAPA nghĩa là đã chuyển thành CAPA nên không gợi ý tạo CAPA nữa.
   if (i.recordType === "FINDING" && i.hasLinkedCapa === false && status !== "ESCALATED_TO_CAPA") {
-    steps.push({ tone: "info", text: "Phát hiện chưa có CAPA/RCA liên kết: nếu cần khắc phục, tạo CAPA và phân tích nguyên nhân gốc (RCA) từ finding này." });
+    steps.push({ tone: "info", text: "Điểm chưa đạt chưa có CAPA/RCA liên kết: nếu cần khắc phục, tạo CAPA và phân tích nguyên nhân gốc (RCA) từ finding này." });
   }
   if (i.recordType === "CAPA") {
     if (i.hasRca === false && status !== "DRAFT") steps.push({ tone: "warn", text: "CAPA chưa có phân tích nguyên nhân gốc (RCA): hoàn tất RCA trước khi triển khai hành động." });

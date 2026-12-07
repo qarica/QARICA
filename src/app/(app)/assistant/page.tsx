@@ -63,7 +63,7 @@ export default async function QualityAssistantPage() {
   // Trợ lý QLCL chỉ gắn quyền rộng dashboard.view ở layout, nhưng mỗi loại
   // việc dưới đây thuộc về 1 module có quyền xem riêng hẹp hơn - dùng chung
   // RECORD_VIEW_PERMISSIONS (khớp đúng permissions mỗi trang module tự đòi
-  // hỏi) để không lộ nội dung phát hiện/CAPA/Risk/... cho người chỉ có quyền
+  // hỏi) để không lộ nội dung điểm chưa đạt/CAPA/Risk/... cho người chỉ có quyền
   // xem Dashboard tổng hợp.
   const canSeeTasks = canViewRecordType(user, "ACTION");
   const canSeeFindings = canViewRecordType(user, "FINDING");
@@ -125,7 +125,7 @@ export default async function QualityAssistantPage() {
     if (days === null || days > 7) continue;
     items.push({
       key: `finding-${finding.id}`,
-      category: days < 0 ? "Phát hiện quá hạn" : "Phát hiện cần xử lý",
+      category: days < 0 ? "Điểm chưa đạt quá hạn" : "Điểm chưa đạt cần xử lý",
       title: recordLabel(recordMap, finding.record_id),
       detail: `${finding.severity || "Chưa phân mức"} · ${dueText(days, finding.due_date)}`,
       href: routeForRecord("FINDING", finding.record_id),
@@ -133,7 +133,7 @@ export default async function QualityAssistantPage() {
       tone: days < 0 ? "danger" : "warning",
       priority: days < 0 ? 96 : 74 - days,
       mine: isMine(finding.record_id),
-      nextAction: "Kiểm tra hành động khắc phục, minh chứng và kế hoạch recheck trước khi đóng Finding.",
+      nextAction: "Kiểm tra việc khắc phục khắc phục, minh chứng và kế hoạch recheck trước khi đóng Finding.",
     });
   }
 
@@ -186,7 +186,7 @@ export default async function QualityAssistantPage() {
         tone: "warning",
         priority: 84,
         mine: isMine(indicator.record_id),
-        nextAction: "Xác minh dữ liệu trước; sau đó phân tích nguyên nhân và chỉ tạo hành động/CAPA khi thực sự cần can thiệp.",
+        nextAction: "Xác minh dữ liệu trước; sau đó phân tích nguyên nhân và chỉ tạo việc khắc phục/CAPA khi thực sự cần can thiệp.",
       });
     } else if (indicator.workflow_status === "SUBMITTED" && (user.permissions.includes("indicators.verify") || user.permissions.includes("indicators.manage"))) {
       items.push({
@@ -236,7 +236,7 @@ export default async function QualityAssistantPage() {
       tone: days < 0 ? "danger" : "warning",
       priority: days < 0 ? 92 : 79 - days,
       mine: isMine(feedback.record_id),
-      nextAction: "Xác minh nội dung và phản hồi đúng hạn; nếu là vấn đề hệ thống, chuyển phát hiện/Action/CAPA.",
+      nextAction: "Xác minh nội dung và phản hồi đúng hạn; nếu là vấn đề hệ thống, chuyển điểm chưa đạt/Action/CAPA.",
     });
   }
 
@@ -253,7 +253,7 @@ export default async function QualityAssistantPage() {
       tone: "info",
       priority: 67,
       mine: isMine(round.record_id),
-      nextAction: "Rà kết quả, minh chứng và phát hiện phát sinh trước khi xác nhận đợt giám sát.",
+      nextAction: "Rà kết quả, minh chứng và điểm chưa đạt phát sinh trước khi xác nhận đợt giám sát.",
     });
   }
 
@@ -282,7 +282,7 @@ export default async function QualityAssistantPage() {
     <div className="qa-hero">
       <section className="qa-brief">
         <h2>{myItems.length ? `Có ${myItems.length} việc liên quan trực tiếp đến bạn/đơn vị` : "Không có việc khẩn gắn trực tiếp với bạn"}</h2>
-        <p>{dangerCount ? `Toàn phạm vi bạn được xem hiện có ${dangerCount} cảnh báo mức cao. ` : "Hiện chưa có cảnh báo mức cao trong phạm vi bạn được xem. "}Trợ lý chỉ gợi ý từ dữ liệu đã ghi nhận; quyết định nghiệp vụ vẫn thực hiện trong workflow gốc để giữ audit trail.</p>
+        <p>{dangerCount ? `Toàn phạm vi bạn được xem hiện có ${dangerCount} cảnh báo mức cao. ` : "Hiện chưa có cảnh báo mức cao trong phạm vi bạn được xem. "}Trợ lý chỉ gợi ý từ dữ liệu đã ghi nhận; quyết định nghiệp vụ vẫn thực hiện trong workflow gốc để giữ nhật ký thay đổi.</p>
       </section>
       <section className="qa-score">
         <h2>Ưu tiên hôm nay · {systemPriority}/100</h2>

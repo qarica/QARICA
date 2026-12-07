@@ -229,8 +229,8 @@ export async function syncEmrGatePendingForUser(admin: AdminClient, userId: stri
     recipient_user_id: userId,
     notification_type: "EMR_GATE_PENDING",
     priority: "HIGH",
-    title: "Go-live gate đã hoàn thành nhưng chưa PASS",
-    message: `${sum.total} hạng mục Go-live gate ở trạng thái Hoàn thành chưa đủ điều kiện PASS (${parts}). Bổ sung minh chứng và xác minh để gate được tính.`,
+    title: "Cổng điều kiện vận hành đã hoàn thành nhưng chưa ĐẠT",
+    message: `${sum.total} hạng mục cổng điều kiện vận hành ở trạng thái Hoàn thành chưa đủ điều kiện PASS (${parts}). Bổ sung minh chứng và xác minh để gate được tính.`,
     target_record_id: null,
     target_route: "/emr",
     notification_event_key: `emr_gate_pending:${userId}:week:${mondayKey(hcmToday())}`,
@@ -501,7 +501,7 @@ export async function syncQualityAttentionForUser(admin: AdminClient, userId: st
       }
       if (row.result_level === "OUT_OF_TARGET") {
         const periodKey = row.period_end ? String(row.period_end).slice(0, 10) : "current";
-        add(row.record_id, "INDICATOR_OUT_OF_TARGET", "HIGH", "Chỉ số lệch mục tiêu", "Kết quả kỳ đo đang ngoài mục tiêu. Cần xác minh dữ liệu và phân tích nguyên nhân trước khi quyết định hành động/CAPA.", `quality:indicator:${row.id}:OUT_OF_TARGET:${periodKey}`);
+        add(row.record_id, "INDICATOR_OUT_OF_TARGET", "HIGH", "Chỉ số lệch mục tiêu", "Kết quả kỳ đo đang ngoài mục tiêu. Cần xác minh dữ liệu và phân tích nguyên nhân trước khi quyết định việc khắc phục/CAPA.", `quality:indicator:${row.id}:OUT_OF_TARGET:${periodKey}`);
       }
     }
   }
@@ -544,7 +544,7 @@ export async function syncQualityAttentionForUser(admin: AdminClient, userId: st
     const phase = attentionPhaseFor(row.due_date, today, ATTENTION_WINDOW_DAYS.finding);
     if (!phase) continue;
     const severity = row.severity ? ` Mức: ${row.severity}.` : "";
-    add(row.record_id, `FINDING_${phase.phase}`, phase.priority, phase.phase === "OVERDUE" ? "Phát hiện quá hạn" : "Phát hiện sắp đến hạn", `${attentionDueMessage(phase.phase, row.due_date, "Phát hiện")}${severity}`, `quality:finding:${row.id}:${phase.phase}:due:${String(row.due_date).slice(0, 10)}`);
+    add(row.record_id, `FINDING_${phase.phase}`, phase.priority, phase.phase === "OVERDUE" ? "Điểm chưa đạt quá hạn" : "Điểm chưa đạt sắp đến hạn", `${attentionDueMessage(phase.phase, row.due_date, "Điểm chưa đạt")}${severity}`, `quality:finding:${row.id}:${phase.phase}:due:${String(row.due_date).slice(0, 10)}`);
   }
 
   if (!payload.length) return { created: 0, candidates: 0, warnings: queryErrors.slice(0, 3) };

@@ -55,7 +55,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       status: "PREPARATION",
       transaction: "atomic",
       result: tx,
-      message: created ? `Đã tạo ${created} hành động countdown.` : "Các mốc countdown đã tồn tại; không tạo trùng.",
+      message: created ? `Đã tạo ${created} việc khắc phục countdown.` : "Các mốc countdown đã tồn tại; không tạo trùng.",
     });
   } else if (command === "START_VISIT" || command === "COMPLETE_VISIT") {
     if (command === "COMPLETE_VISIT" && !reason) {

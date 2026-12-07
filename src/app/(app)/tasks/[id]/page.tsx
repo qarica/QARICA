@@ -143,7 +143,7 @@ export default async function TaskDetailPage({ params, searchParams }: { params:
     </div>
 
     <section className="kpi-grid">
-      <KpiCard icon="workflow" tone="blue" label="Trạng thái" value={<StatusBadge status={status} />} caption="Workflow của hành động" />
+      <KpiCard icon="workflow" tone="blue" label="Trạng thái" value={<StatusBadge status={status} />} caption="Workflow của nhiệm vụ" />
       <KpiCard icon="target" tone="purple" label="Ưu tiên" value={PRIORITY_LABELS[action.priority] || action.priority} caption="Mức độ ưu tiên xử lý" />
       <KpiCard icon="calendar-days" tone={isOverdue ? "red" : "blue"} urgent={isOverdue} label="Hạn hoàn thành" value={formatDate(action.due_date)} caption={isOverdue ? "Đã quá hạn" : "Theo kế hoạch"} />
       <KpiCard icon="paperclip" tone="green" label="Minh chứng" value={evidenceItems.length} caption="Đã liên kết với công việc" />

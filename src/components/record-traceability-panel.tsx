@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 
 const RELATION_LABEL: Record<string, string> = {
   HAS_ACTION: "Có hành động xử lý",
-  GENERATED_FINDING: "Sinh phát hiện",
+  GENERATED_FINDING: "Sinh điểm chưa đạt",
   GENERATED_CAPA: "Sinh CAPA",
   GENERATED_PROJECT: "Chuyển thành đề án",
   CREATED_PROJECT: "Chuyển thành đề án",
@@ -17,11 +17,11 @@ const RELATION_LABEL: Record<string, string> = {
 };
 
 export const RECORD_TYPE_LABEL: Record<string, string> = {
-  ACTION: "Hành động",
+  ACTION: "Việc khắc phục",
   INSPECTION: "Tiếp đoàn",
   INDICATOR_MEASUREMENT: "Chỉ số",
   MONITORING: "Giám sát",
-  FINDING: "Phát hiện",
+  FINDING: "Điểm chưa đạt",
   INCIDENT: "Sự cố",
   CAPA: "CAPA",
   RISK: "Rủi ro",

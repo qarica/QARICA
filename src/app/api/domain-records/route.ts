@@ -53,8 +53,8 @@ export async function POST(request:Request){
   if(!required("indicator_assignment_id")||!periodStart||!periodEnd)return NextResponse.json({error:"Cần chọn chỉ số và kỳ đo."},{status:400});
   if(periodEnd<periodStart)return NextResponse.json({error:"Ngày kết thúc kỳ đo không được trước ngày bắt đầu."},{status:400});
  }
- if(recordType==="FINDING"&&!required("description"))return NextResponse.json({error:"Mô tả phát hiện là bắt buộc."},{status:400});
- if(recordType==="FINDING"&&required("severity")&&!["MINOR","MAJOR","CRITICAL"].includes(String(required("severity")).toUpperCase()))return NextResponse.json({error:"Mức độ phát hiện phải là Nhẹ, Nghiêm trọng hoặc Tới hạn."},{status:400});
+ if(recordType==="FINDING"&&!required("description"))return NextResponse.json({error:"Mô tả điểm chưa đạt là bắt buộc."},{status:400});
+ if(recordType==="FINDING"&&required("severity")&&!["MINOR","MAJOR","CRITICAL"].includes(String(required("severity")).toUpperCase()))return NextResponse.json({error:"Mức độ điểm chưa đạt phải là Nhẹ, Nghiêm trọng hoặc Tới hạn."},{status:400});
  if(recordType==="INCIDENT"){
   if(!required("initial_description"))return NextResponse.json({error:"Mô tả sự cố là bắt buộc."},{status:400});
   if(!required("incident_location_primary_department_id"))return NextResponse.json({error:"Khoa/phòng nơi xảy ra là bắt buộc."},{status:400});

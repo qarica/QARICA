@@ -50,7 +50,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       return NextResponse.json({ error: "Cần đủ mã phát hiện, mô tả, khoa/phòng, người phụ trách và hạn khắc phục." }, { status: 400 });
     }
     if (!["MINOR", "MAJOR", "CRITICAL"].includes(severity)) {
-      return NextResponse.json({ error: "Mức độ phát hiện không hợp lệ." }, { status: 400 });
+      return NextResponse.json({ error: "Mức độ điểm chưa đạt không hợp lệ." }, { status: 400 });
     }
     const { data: tx, error: txError } = await a.rpc(CREATE_FINDING_RPC, {
       p_audit_record_id: recordId,
@@ -63,7 +63,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       p_owner_user_id: ownerUserId,
     });
     if (txError) {
-      const txMessage = rpcErrorMessage(txError, "Không thể tạo phát hiện từ đánh giá nội bộ.");
+      const txMessage = rpcErrorMessage(txError, "Không thể tạo điểm chưa đạt từ đánh giá nội bộ.");
       return NextResponse.json({ error: txMessage }, { status: /already|duplicate|outside|not active|status|invalid/i.test(txMessage) ? 409 : 400 });
     }
     const findingCode = tx && typeof tx === "object" && "finding_code" in tx ? String((tx as Record<string, unknown>).finding_code || "") : "";
@@ -72,7 +72,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       ok: true,
       transaction: "atomic",
       result: tx,
-      message: alreadyExists ? "Phát hiện này đã tồn tại; QARICA mở lại liên kết hiện có thay vì tạo trùng." : findingCode ? `Đã tạo phát hiện ${findingCode} từ đánh giá nội bộ và giao người phụ trách.` : "Đã tạo phát hiện từ đánh giá nội bộ và giữ liên kết truy vết.",
+      message: alreadyExists ? "Điểm chưa đạt này đã tồn tại; QARICA mở lại liên kết hiện có thay vì tạo trùng." : findingCode ? `Đã tạo điểm chưa đạt ${findingCode} từ đánh giá nội bộ và giao người phụ trách.` : "Đã tạo điểm chưa đạt từ đánh giá nội bộ và giữ liên kết truy vết.",
     });
   } else if (cmd === "START") {
     if (old !== "DRAFT" || !scopes) return NextResponse.json({ error: "Cần phạm vi đánh giá nội bộ trước khi bắt đầu." }, { status: 409 });
@@ -85,13 +85,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   } else if (cmd === "START_FOLLOW_UP") {
     if (!["DRAFT_REPORT", "REPORT_REVIEW"].includes(old)) return NextResponse.json({ error: "Báo cáo đánh giá nội bộ chưa ở bước rà soát." }, { status: 409 });
     next = "FOLLOW_UP";
-    message = "Đã chuyển theo dõi phát hiện sau đánh giá nội bộ.";
+    message = "Đã chuyển theo dõi điểm chưa đạt sau đánh giá nội bộ.";
   } else if (cmd === "CLOSE") {
     if (old !== "FOLLOW_UP" || !reason) return NextResponse.json({ error: "Cần hoàn tất theo dõi và ghi kết luận đóng." }, { status: 409 });
     const ids = (flinks || []).map((x: any) => x.finding_id).filter(Boolean);
     const { data: findings } = ids.length ? await a.from("findings").select("workflow_status").in("id", ids) : { data: [] };
     const open = (findings || []).filter((x: any) => !["CLOSED", "CANCELLED"].includes(String(x.workflow_status))).length;
-    if (open) return NextResponse.json({ error: `Còn ${open} phát hiện chưa đóng/recheck.` }, { status: 409 });
+    if (open) return NextResponse.json({ error: `Còn ${open} điểm chưa đạt chưa đóng/recheck.` }, { status: 409 });
 
     const { data: tx, error: txError } = await a.rpc(CLOSE_RPC, {
       p_audit_record_id: recordId,

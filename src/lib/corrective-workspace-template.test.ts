@@ -34,7 +34,7 @@ describe("Khắc phục & CAPA theo khuôn Kho hóa chất", () => {
     expect(capa).toContain('className="capa-kanban"');
   });
 
-  it("Phát hiện quá hạn trong thanh Cần xử lý lọc đúng danh sách, cùng cách tính với Dashboard", () => {
+  it("Điểm chưa đạt quá hạn trong thanh Cần xử lý lọc đúng danh sách, cùng cách tính với Dashboard", () => {
     expect(bar).toContain('href: "/findings?overdue=1"');
     expect(findings).toContain("countOverdueFindings([x], today) === 1");
   });

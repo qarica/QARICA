@@ -11,7 +11,7 @@ const lanes: Record<string, { title: string; files: string[] }> = {
     files: ["src/lib/plan-automation.test.ts", "src/lib/plan-composer.test.ts"],
   },
   C: {
-    title: "Hành động / My Work / Calendar",
+    title: "Việc khắc phục / My Work / Calendar",
     files: ["src/lib/action-verify-atomic.test.ts", "src/lib/task-verification-policy.test.ts", "src/lib/calendar-assessment-milestones.test.ts"],
   },
   D: {

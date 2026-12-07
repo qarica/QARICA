@@ -88,14 +88,14 @@ export default async function IncidentPrintPage({ params }: { params: Promise<{ 
       <Row label="Sự kiện đã xác minh" value={text(investigation?.verified_event_summary || incident.verified_description)} wide/><Row label="Kết luận tổn hại" value={text(investigation?.harm_conclusion || (incident.harm_status ? (HARM[incident.harm_status] || incident.harm_status) : null))} wide/><Row label="Kết luận điều tra/RCA" value={text(investigation?.conclusion)} wide/>
     </div></section>
 
-    <section className="ipr-section"><h2>5. Hành động khắc phục / phòng ngừa liên kết</h2>{printableActions.length ? <table className="ipr-table"><thead><tr><th>Mã</th><th>Hành động</th><th>Ưu tiên</th><th>Hạn</th><th>Trạng thái</th></tr></thead><tbody>{printableActions.map((action:any)=><tr key={action.id}><td>{action.record_code}</td><td>{action.title}</td><td>{text(action.priority)}</td><td>{text(action.due_date)}</td><td>{text(action.workflow_status)}</td></tr>)}</tbody></table> : <div className="ipr-grid"><Row label="Hành động" value="Chưa có hành động liên kết" wide/></div>}</section>
+    <section className="ipr-section"><h2>5. Hành động khắc phục / phòng ngừa liên kết</h2>{printableActions.length ? <table className="ipr-table"><thead><tr><th>Mã</th><th>Hành động</th><th>Ưu tiên</th><th>Hạn</th><th>Trạng thái</th></tr></thead><tbody>{printableActions.map((action:any)=><tr key={action.id}><td>{action.record_code}</td><td>{action.title}</td><td>{text(action.priority)}</td><td>{text(action.due_date)}</td><td>{text(action.workflow_status)}</td></tr>)}</tbody></table> : <div className="ipr-grid"><Row label="Hành động" value="Chưa có việc khắc phục liên kết" wide/></div>}</section>
 
     <section className="ipr-section"><h2>6. Trạng thái kết thúc hồ sơ</h2><div className="ipr-grid">
       <Row label="Registry" value={record.lifecycle_status}/><Row label="Workflow sự cố" value={STATUS[incident.workflow_status] || incident.workflow_status}/>
       <Row label="Đóng lúc" value={incident.closed_at || record.closed_at ? formatDateTime(incident.closed_at || record.closed_at) : "-"}/><Row label="Số minh chứng" value={String(evidenceCount ?? 0)}/>
     </div></section>
 
-    <p className="ipr-note">Lưu ý: Phiếu này là bản tổng hợp từ dữ liệu hồ sơ điện tử tại thời điểm xuất. Nội dung báo cáo ban đầu được trình bày tách biệt với kết quả xác minh/điều tra để bảo toàn lời báo cáo gốc và audit trail. Các trường không có dữ liệu hiển thị “-”; hệ thống không tự suy diễn hoặc bổ sung thông tin.</p>
+    <p className="ipr-note">Lưu ý: Phiếu này là bản tổng hợp từ dữ liệu hồ sơ điện tử tại thời điểm xuất. Nội dung báo cáo ban đầu được trình bày tách biệt với kết quả xác minh/điều tra để bảo toàn lời báo cáo gốc và nhật ký thay đổi. Các trường không có dữ liệu hiển thị “-”; hệ thống không tự suy diễn hoặc bổ sung thông tin.</p>
     <footer className="ipr-footer"><span>Xuất lúc: {generatedAt}</span><span>Người xuất: {user.fullName || user.email}</span></footer>
   </div>;
 }

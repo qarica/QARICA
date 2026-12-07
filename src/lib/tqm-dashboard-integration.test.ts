@@ -7,7 +7,7 @@ describe("TQM dashboard integration", () => {
     expect(source).toContain("TqmSmartCommandCenter");
     expect(source).toContain("TqmPriorityBoard");
   });
-  it("reuses operational Plan, Indicator, Monitoring, phát hiện, CAPA and Incident data", () => {
+  it("reuses operational Plan, Indicator, Monitoring, điểm chưa đạt, CAPA and Incident data", () => {
     for (const token of ["vw_program_progress","indicator_measurements","monitoring_rounds","findings","capas","incidents"]) expect(source).toContain(token);
   });
   it("keeps Risk in the Smart Command Center orchestration", () => {

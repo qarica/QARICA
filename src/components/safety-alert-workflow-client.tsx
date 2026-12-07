@@ -79,7 +79,7 @@ export function SafetyAlertWorkflowClient({ recordId, status, canEdit, canPublis
   const draftReady = !!summary.trim() && !!lesson.trim() && !!recommendation.trim();
 
   return <section className="panel">
-    <div className="panel-title"><div><h2>Safety Alert Workflow</h2><p>Soạn bài học → rà soát → phát hành → hết hiệu lực; nguồn và quyết định được lưu audit trail.</p></div><strong>{LABEL[status] || status}</strong></div>
+    <div className="panel-title"><div><h2>Safety Alert Workflow</h2><p>Soạn bài học → rà soát → phát hành → hết hiệu lực; nguồn và quyết định được lưu nhật ký thay đổi.</p></div><strong>{LABEL[status] || status}</strong></div>
     <div style={{ padding: "0 18px 18px", display: "grid", gap: 12 }}>
       {error ? <div className="alert error">{error}</div> : null}
       {notice ? <div className="alert success">{notice}</div> : null}
