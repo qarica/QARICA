@@ -28,7 +28,7 @@ describe("Việc của tôi: chuyển việc cho người khác - hàm DB", () =
     expect(sql).toContain("r.owner_user_id <> p_actor_user_id");
     expect(sql).toContain("r.status <> 'OPEN'");
   });
-  it("Hành động: chỉ giao trực tiếp cho cá nhân (USER) và chính người chuyển; chỉ NOT_STARTED/IN_PROGRESS/RETURNED; giữ nguyên hạn/minh chứng", () => {
+  it("Việc khắc phục: chỉ giao trực tiếp cho cá nhân (USER) và chính người chuyển; chỉ NOT_STARTED/IN_PROGRESS/RETURNED; giữ nguyên hạn/minh chứng", () => {
     expect(sql).toContain("a.assignment_target_type <> 'USER' or a.assignee_user_id is distinct from p_actor_user_id");
     expect(sql).toContain("a.workflow_status not in ('NOT_STARTED', 'IN_PROGRESS', 'RETURNED')");
     expect(sql).toContain("update public.actions set assignee_user_id = p_to_user_id, updated_at = now()");
@@ -64,7 +64,7 @@ describe("chuyển việc - API và giao diện", () => {
   it("trang: nút Chuyển chỉ hiện cho việc đủ điều kiện, ở cả bảng và thẻ điện thoại", () => {
     expect(page).toContain('canReassign:r.assignment_target_type==="USER"&&r.assignee_user_id===user.id&&["NOT_STARTED","IN_PROGRESS","RETURNED"]');
     expect(page).toContain('canReassign:p.status==="OPEN",reassignSource:"REMINDER"');
-    // Việc cá nhân: nút Chuyển nằm trong menu "⋯" của UnifiedPersonalTaskActions; việc khác (Hành động): nút ngoài, ở cả bảng và thẻ điện thoại.
+    // Việc cá nhân: nút Chuyển nằm trong menu "⋯" của UnifiedPersonalTaskActions; việc khác (Việc khắc phục): nút ngoài, ở cả bảng và thẻ điện thoại.
     expect((page.match(/>\{reassignBtn\(r\)\}\{waitCtl\(r\)\}<\/UnifiedPersonalTaskActions>/g) || []).length).toBe(2);
     expect((page.match(/:<>\{incomingBtn\(r\)\}\{reassignBtn\(r\)\}<\/>\}/g) || []).length).toBe(2);
   });

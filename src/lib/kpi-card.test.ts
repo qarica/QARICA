@@ -15,7 +15,7 @@ describe("KpiCard (src/components/kpi-card.tsx): component chung cho KPI, dùng 
     expect(source).toContain("icon, tone = \"blue\", label, value, trend, visual, caption, urgent, footer, href,");
   });
 
-  it("caption là slot tuỳ chọn (vd '12/20 hành động'), chỉ render khi có - dùng cho các trang có dòng phụ dưới giá trị (improvement/projects...)", () => {
+  it("caption là slot tuỳ chọn (vd '12/20 việc khắc phục'), chỉ render khi có - dùng cho các trang có dòng phụ dưới giá trị (improvement/projects...)", () => {
     expect(source).toContain("{caption ? <div className=\"kpi-tile-caption\">{caption}</div> : null}");
   });
 

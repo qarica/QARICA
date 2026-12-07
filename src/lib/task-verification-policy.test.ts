@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { canVerifyTask, taskStepResponsibility, taskVerificationPermissions } from "./task-verification-policy";
 
 describe("task verification policy", () => {
-  it("uses incident workflow permissions for an incident hành động", () => {
+  it("uses incident workflow permissions for an incident việc khắc phục", () => {
     expect(canVerifyTask(["incident.triage"], ["INCIDENT"], false)).toBe(true);
     expect(canVerifyTask(["incident.investigate"], ["INCIDENT"], false)).toBe(true);
     expect(canVerifyTask(["plans.manage"], ["INCIDENT"], false)).toBe(false);
@@ -21,7 +21,7 @@ describe("task verification policy", () => {
     expect(canVerifyTask(["audit.manage"], ["AUDIT"], false)).toBe(true);
   });
 
-  it("keeps the legacy manager fallback only for a standalone hành động", () => {
+  it("keeps the legacy manager fallback only for a standalone việc khắc phục", () => {
     expect(canVerifyTask(["plans.manage"], [], false)).toBe(true);
   });
 

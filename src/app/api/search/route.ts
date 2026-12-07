@@ -3,7 +3,7 @@ import { callerOrganizationId, requireApiContext } from "@/lib/api-auth";
 import { canViewRecordType } from "@/lib/record-view-permissions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { routeForRecord } from "@/lib/record-route";
-const RECORD_TYPE_LABELS:Record<string,string>={INCIDENT:"Sự cố y khoa",CAPA:"CAPA",FINDING:"Phát hiện",RISK:"Rủi ro",FMEA:"FMEA",AUDIT:"Đánh giá nội bộ",ASSESSMENT:"Tự đánh giá",INSPECTION:"Tiếp đoàn",ACTION:"Hành động",IMPROVEMENT_PROJECT:"Đề án cải tiến",IMPROVEMENT_PROPOSAL:"Đề xuất cải tiến",FEEDBACK:"Phản ánh",SAFETY_ALERT:"Bài học/Cảnh báo"};
+const RECORD_TYPE_LABELS:Record<string,string>={INCIDENT:"Sự cố y khoa",CAPA:"CAPA",FINDING:"Điểm chưa đạt",RISK:"Rủi ro",FMEA:"FMEA",AUDIT:"Đánh giá nội bộ",ASSESSMENT:"Tự đánh giá",INSPECTION:"Tiếp đoàn",ACTION:"Việc khắc phục",IMPROVEMENT_PROJECT:"Đề án cải tiến",IMPROVEMENT_PROPOSAL:"Đề xuất cải tiến",FEEDBACK:"Phản ánh",SAFETY_ALERT:"Bài học/Cảnh báo"};
 const KNOWLEDGE_TYPE_LABELS:Record<string,string>={NOTE:"Knowledge · Ghi chú",JOURNAL:"Knowledge · Nhật ký",DECISION:"Knowledge · Quyết định",LESSON:"Knowledge · Bài học",REFERENCE:"Knowledge · Tham khảo"};
 export async function GET(request:Request){const auth=await requireApiContext();if(!auth.ok)return auth.response;const{searchParams}=new URL(request.url);const q=(searchParams.get("q")||"").trim();if(q.length<2)return NextResponse.json({ok:true,results:[]});
  const admin=createAdminClient();const{organizationId,error:callerError}=await callerOrganizationId(admin,auth.user.id);if(callerError)return NextResponse.json({error:callerError.message},{status:400});

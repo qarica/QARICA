@@ -26,7 +26,7 @@ describe("plan automation assistant", () => {
     expect(suggestPlanAutomationKinds({ title: "Giám sát tuân thủ và báo cáo kết quả hàng tháng" })).toEqual(expect.arrayContaining(["MONITORING"]));
   });
 
-  it("keeps ordinary work as hành động", () => {
+  it("keeps ordinary work as việc khắc phục", () => {
     expect(suggestPlanAutomationKind({ title: "Soạn quy trình tiếp nhận người bệnh" })).toBe("ACTION");
   });
 

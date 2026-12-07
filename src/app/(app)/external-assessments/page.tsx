@@ -31,10 +31,10 @@ export default async function ExternalAssessmentsPage({ searchParams }: { search
       eyebrow: "ĐÁNH GIÁ & TIẾP ĐOÀN",
       icon: "clipboard-check",
       title: "Đoàn ngoài · Chuẩn bị tiếp đoàn",
-      description: "Quản lý đợt kiểm tra ngoài, mốc chuẩn bị trước - sau đoàn và liên kết phát hiện phát sinh.",
+      description: "Quản lý đợt kiểm tra ngoài, mốc chuẩn bị trước - sau đoàn và liên kết điểm chưa đạt phát sinh.",
       permissions: INSPECTION_PERMISSIONS,
       recordTypes: ["INSPECTION"],
-      foundationNote: "Khung Inspection Mode đã được tạo để sau đó bổ sung countdown D-30, D-14, D-7, D-3, D-1, D và các việc sau đoàn mà không tách khỏi phát hiện/Action chung.",
+      foundationNote: "Khung Inspection Mode đã được tạo để sau đó bổ sung countdown D-30, D-14, D-7, D-3, D-1, D và các việc sau đoàn mà không tách khỏi điểm chưa đạt/Action chung.",
     }} topSlot={topSlot} recordFilter={recordFilter} />;
   }
   return <RegistryModulePage config={{

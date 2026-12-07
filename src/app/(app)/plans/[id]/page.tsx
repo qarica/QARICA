@@ -241,10 +241,10 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
     />
     {firstError ? <div className="alert error">Một phần dữ liệu chưa tải được: {firstError.message}</div> : null}
     {program.returned_reason && program.workflow_status === "DRAFT" ? <div className="alert error"><strong>Kế hoạch bị trả lại chỉnh sửa:</strong> {program.returned_reason}</div> : null}
-    {program.workflow_status === "DRAFT" && draftActionCount === 0 ? <div className="alert info"><strong>Kế hoạch mới có hồ sơ, chưa có nhiệm vụ thực thi.</strong> Vì chưa có nhiệm vụ nên QARICA chưa thể tạo hành động, đợt giám sát/bảng kiểm hoặc đầu ra liên quan. Hãy thêm/kế thừa nhiệm vụ trong phần Soạn nội dung kế hoạch; các đầu ra chỉ được tạo thật sau khi dữ liệu nguồn được xác nhận và kế hoạch đã ban hành được đưa vào triển khai.</div> : null}
+    {program.workflow_status === "DRAFT" && draftActionCount === 0 ? <div className="alert info"><strong>Kế hoạch mới có hồ sơ, chưa có nhiệm vụ thực thi.</strong> Vì chưa có nhiệm vụ nên QARICA chưa thể tạo nhiệm vụ, đợt giám sát/bảng kiểm hoặc đầu ra liên quan. Hãy thêm/kế thừa nhiệm vụ trong phần Soạn nội dung kế hoạch; các đầu ra chỉ được tạo thật sau khi dữ liệu nguồn được xác nhận và kế hoạch đã ban hành được đưa vào triển khai.</div> : null}
 
     {program.workflow_status === "DRAFT" && draftActionCount > 0 ? <section className="panel" style={{borderColor: planHealthReady ? "#b8d8c5" : "#e8cf9d"}}>
-      <div className="panel-title"><div><h2>Kiểm tra trước khi triển khai</h2><p>QARICA kiểm tra dữ liệu nguồn trước khi sinh hành động và đưa mốc lên lịch.</p></div><span className={planHealthReady ? "status-badge success" : "status-badge warning"}>{planHealthReady ? "Sẵn sàng" : "Cần hoàn thiện"}</span></div>
+      <div className="panel-title"><div><h2>Kiểm tra trước khi triển khai</h2><p>QARICA kiểm tra dữ liệu nguồn trước khi sinh nhiệm vụ và đưa mốc lên lịch.</p></div><span className={planHealthReady ? "status-badge success" : "status-badge warning"}>{planHealthReady ? "Sẵn sàng" : "Cần hoàn thiện"}</span></div>
       <div style={{padding:"0 19px 20px"}} className="form-grid two">
         <div><span className="tiny muted">Nhiệm vụ nguồn</span><div style={{marginTop:5}}><strong>{draftActionCount}</strong></div></div>
         <div><span className="tiny muted">Cần xác nhận</span><div style={{marginTop:5}}><strong>{draftNeedsConfirmationCount}</strong></div></div>
@@ -285,7 +285,7 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
     <section className="kpi-grid">
       <KpiCard icon="workflow" tone="blue" label="Trạng thái" value={<StatusBadge status={program.workflow_status} />} caption="Vòng đời kế hoạch" />
       <KpiCard icon="trending-up" tone="green" label="Tiến độ" value={`${pct}%`} caption={`${completedActions}/${requiredActions} việc bắt buộc hoàn thành`} />
-      <KpiCard icon="triangle-alert" tone="red" urgent={Number(progress?.overdue_actions ?? 0) > 0} label="Việc quá hạn" value={Number(progress?.overdue_actions ?? 0)} caption="Hành động đang trễ hạn" />
+      <KpiCard icon="triangle-alert" tone="red" urgent={Number(progress?.overdue_actions ?? 0) > 0} label="Việc quá hạn" value={Number(progress?.overdue_actions ?? 0)} caption="Nhiệm vụ đang trễ hạn" />
       <KpiCard icon="building-2" tone="purple" label="Khoa/Phòng chủ trì" value={(departmentRes.data as any)?.short_name || (departmentRes.data as any)?.name || "-"} caption={(ownerRes.data as any)?.full_name || (ownerRes.data as any)?.email || "Chưa chỉ định người phụ trách"} />
     </section>
 
@@ -304,7 +304,7 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
       </article>
 
       <article className="panel">
-        <div className="panel-title"><div><h2>Tiến độ tổng hợp</h2><p>Tính tự động từ hành động/Task được liên kết.</p></div></div>
+        <div className="panel-title"><div><h2>Tiến độ tổng hợp</h2><p>Tính tự động từ nhiệm vụ/Task được liên kết.</p></div></div>
         <div style={{ padding: "8px 19px 24px" }}>
           <div className="progress-cell" style={{ minWidth: 0 }}><div className="progress-track" style={{ height: 12 }}><span style={{ width: `${pct}%` }} /></div><strong>{pct}%</strong></div>
           <div className="form-grid two" style={{ marginTop: 22 }}>
@@ -321,14 +321,14 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
         <div style={{ minWidth: 720, display: "grid", gap: 8 }}>
           <div style={{ display: "grid", gridTemplateColumns: "260px 1fr", gap: 12 }}><strong className="tiny">NHIỆM VỤ</strong><div style={{ display: "flex", justifyContent: "space-between" }}><span className="tiny muted">{formatDate(program.start_date)}</span><span className="tiny muted">{formatDate(program.end_date)}</span></div></div>
           {ganttRows.map((x: any) => <div key={`gantt-${x.action_id}`} style={{ display: "grid", gridTemplateColumns: "260px 1fr", gap: 12, alignItems: "center" }}><div style={{ minWidth: 0 }}><Link className="table-link" href={`/tasks/${x.action.record_id}`}>{x.action.title}</Link><div className="subline">{formatDate(x.action.start_date || program.start_date)} – {formatDate(x.action.due_date || x.action.start_date || program.end_date)}</div></div><div style={{ position: "relative", height: 24, borderRadius: 8, background: "#eef3f4", overflow: "hidden" }}><span style={{ position: "absolute", left: `${x.ganttLeft}%`, width: `${x.ganttWidth}%`, top: 4, bottom: 4, borderRadius: 6, background: x.action.is_overdue ? "#b42318" : x.action.workflow_status === "COMPLETED" ? "#15803d" : "#0f5b78" }} /></div></div>)}
-          {!ganttRows.length ? <div className="empty-state">Chưa có hành động để hiển thị trên Gantt.</div> : null}
+          {!ganttRows.length ? <div className="empty-state">Chưa có nhiệm vụ để hiển thị trên Gantt.</div> : null}
         </div>
       </div>
     </section>
 
     <section className="panel">
       <div className="panel-title">
-        <div><h2>Nhiệm vụ / hành động của kế hoạch</h2><p>Mỗi nhiệm vụ là một hành động dùng chung, có người phụ trách, hạn xử lý, minh chứng và xác minh.</p></div>
+        <div><h2>Nhiệm vụ / nhiệm vụ của kế hoạch</h2><p>Mỗi nhiệm vụ là một nhiệm vụ dùng chung, có người phụ trách, hạn xử lý, minh chứng và xác minh.</p></div>
         {canManage && program.workflow_status === "IN_PROGRESS" ? <PlanActionCreateClient planId={id} departments={(departmentsRes.data ?? []) as any[]} profiles={(profilesRes.data ?? []) as any[]} defaultDepartmentId={program.lead_department_id} defaultStartDate={program.start_date} defaultDueDate={program.end_date} /> : null}
       </div>
       {canManage && program.workflow_status !== "IN_PROGRESS" && program.workflow_status !== "COMPLETED" ? <div className="scope-note" style={{ margin: "0 18px 18px" }}>

@@ -15,8 +15,8 @@ describe("quality calendar kind filters", () => {
     expect(source).not.toContain(',"PLAN"');
   });
 
-  it("keeps hành động, personal reminders and operational event sources available", () => {
-    for (const label of ["Hành động","Nhắc việc","Kế hoạch","Đánh giá","Báo cáo","Giám sát","Tiếp đoàn","Sổ tay QLCL"]) {
+  it("keeps nhiệm vụ, personal reminders and operational event sources available", () => {
+    for (const label of ["Nhiệm vụ","Nhắc việc","Kế hoạch","Đánh giá","Báo cáo","Giám sát","Tiếp đoàn","Sổ tay QLCL"]) {
       expect(source).toContain(label);
     }
   });

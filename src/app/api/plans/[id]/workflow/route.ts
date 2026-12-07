@@ -158,7 +158,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (program.workflow_status !== "PENDING_APPROVAL") return NextResponse.json({ error: "Chỉ kế hoạch đã xác nhận ban hành và đang chờ tạo công việc mới được triển khai." }, { status: 409 });
     const { data: tx, error: txError } = await admin.rpc(APPROVE_PLAN_BUNDLE_RPC, { p_program_id: programId, p_actor_user_id: actorUserId });
     if (txError) {
-      if (isMissingRpcFunction(txError, APPROVE_PLAN_BUNDLE_RPC)) return NextResponse.json({ error: "Plan Automation V2 chưa được kích hoạt trên cơ sở dữ liệu. Không triển khai để tránh tạo hành động/đầu ra không đầy đủ." }, { status: 503 });
+      if (isMissingRpcFunction(txError, APPROVE_PLAN_BUNDLE_RPC)) return NextResponse.json({ error: "Plan Automation V2 chưa được kích hoạt trên cơ sở dữ liệu. Không triển khai để tránh tạo việc khắc phục/đầu ra không đầy đủ." }, { status: 503 });
       return NextResponse.json({ error: rpcErrorMessage(txError, "Không thể tạo trọn bộ công việc triển khai kế hoạch.") }, { status: 400 });
     }
     const recurringTemplateIds: string[] = Array.isArray((tx as any)?.recurring_template_ids)

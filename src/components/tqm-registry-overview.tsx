@@ -17,7 +17,7 @@ const LABELS:Record<string,{total:string;active:string;closed:string;unassigned:
  SAFETY_ALERT:{total:"Bài học / cảnh báo",active:"Đang hiệu lực",closed:"Đã kết thúc",unassigned:"Thiếu phân công",trend:"Cảnh báo được ghi nhận theo tháng",dept:"Cảnh báo theo đơn vị"},
  RISK:{total:"Rủi ro",active:"Đang theo dõi",closed:"Đã đóng",unassigned:"Chưa có người phụ trách",trend:"Rủi ro được ghi nhận theo tháng",dept:"Rủi ro theo đơn vị"},
  FMEA:{total:"FMEA / HFMEA",active:"Đang phân tích",closed:"Đã hoàn tất",unassigned:"Chưa có người phụ trách",trend:"FMEA / HFMEA được khởi tạo",dept:"FMEA theo đơn vị"},
- FINDING:{total:"Phát hiện",active:"Đang khắc phục",closed:"Đã đóng",unassigned:"Chưa có người phụ trách",trend:"Phát hiện được ghi nhận theo tháng",dept:"Phát hiện theo đơn vị"},
+ FINDING:{total:"Điểm chưa đạt",active:"Đang khắc phục",closed:"Đã đóng",unassigned:"Chưa có người phụ trách",trend:"Điểm chưa đạt được ghi nhận theo tháng",dept:"Điểm chưa đạt theo đơn vị"},
  CAPA:{total:"CAPA",active:"Đang triển khai",closed:"Đã xác nhận",unassigned:"Chưa có người phụ trách",trend:"CAPA được khởi tạo theo tháng",dept:"CAPA theo đơn vị"},
  IMPROVEMENT_PROPOSAL:{total:"Đề xuất",active:"Đang xem xét",closed:"Đã xử lý",unassigned:"Chưa có người phụ trách",trend:"Đề xuất được ghi nhận theo tháng",dept:"Đề xuất theo đơn vị"},
 };

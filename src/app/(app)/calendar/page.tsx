@@ -323,7 +323,7 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
     });
   }
 
-  // Sổ tay QLCL là reminder vận hành độc lập; không dùng hành động làm wrapper.
+  // Sổ tay QLCL là reminder vận hành độc lập; không dùng nhiệm vụ làm wrapper.
   for (const run of (recurringRunsRes.data ?? []) as any[]) {
     if (!run.planned_date) continue;
     const template = templateMap.get(run.template_id);
@@ -427,7 +427,7 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
   };
   const currentTodayYear = Number(today.slice(0, 4));
   const currentTodayMonth = Number(today.slice(5, 7));
-  const KIND_LABEL: Record<EventKind, string> = { ACTION: "Hành động", REMINDER: "Nhắc việc cá nhân", PROGRAM: "Kế hoạch", ASSESSMENT: "Đánh giá", MONITORING: "Giám sát", INSPECTION: "Tiếp đoàn", RECURRING: "Sổ tay QLCL", EMR: "Dự án EMR" };
+  const KIND_LABEL: Record<EventKind, string> = { ACTION: "Nhiệm vụ", REMINDER: "Nhắc việc cá nhân", PROGRAM: "Kế hoạch", ASSESSMENT: "Đánh giá", MONITORING: "Giám sát", INSPECTION: "Tiếp đoàn", RECURRING: "Sổ tay QLCL", EMR: "Dự án EMR" };
   const kindCounts = new Map<EventKind, number>();
   for (const event of periodEvents) kindCounts.set(event.kind, (kindCounts.get(event.kind) ?? 0) + 1);
   const overdueOpen = events.filter((event) => event.tone === "danger").length;
@@ -512,17 +512,17 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
     <PageHeader
       eyebrow={`KẾ HOẠCH & ĐIỀU HÀNH · CHU KỲ ${workYear}`}
       title="Lịch công tác"
-      description="Một lịch chung lấy trực tiếp từ dữ liệu vận hành: hạn hành động, kế hoạch, báo cáo, giám sát, tiếp đoàn và công việc định kỳ. Không hiển thị mốc tĩnh ngoài dữ liệu đã cấu hình trên hệ thống."
+      description="Một lịch chung lấy trực tiếp từ dữ liệu vận hành: hạn nhiệm vụ, kế hoạch, báo cáo, giám sát, tiếp đoàn và công việc định kỳ. Không hiển thị mốc tĩnh ngoài dữ liệu đã cấu hình trên hệ thống."
       icon="calendar-days"
       actions={<div className="calendar-sub-links"><Link className="button secondary" href="/calendar/recurring">Công việc định kỳ</Link><Link className="button secondary" href="/calendar/blueprint">Bộ lịch nền & nguồn</Link><Link className="button secondary" href="/calendar/gantt">Gantt tiến độ</Link></div>}
     />
-    <NavGroupBar group="calendar" active="/calendar" ariaLabel="Luồng việc Lịch công tác" emptyText="Không có hành động kế hoạch nào quá hạn." />
+    <NavGroupBar group="calendar" active="/calendar" ariaLabel="Luồng việc Lịch công tác" emptyText="Không có nhiệm vụ kế hoạch nào quá hạn." />
 
     {firstError ? <div className="alert error">Một phần dữ liệu lịch chưa tải được: {firstError.message}</div> : null}
 
     <section className="kpi-grid">
       <KpiCard icon="calendar-days" tone="amber" label="Cần xử lý hôm nay" value={todayCount} caption="Từ dữ liệu vận hành" />
-      <KpiCard icon="triangle-alert" tone="red" label="Đang quá hạn" value={overdueOpen} caption="Hành động/hồ sơ vận hành" />
+      <KpiCard icon="triangle-alert" tone="red" label="Đang quá hạn" value={overdueOpen} caption="Nhiệm vụ/hồ sơ vận hành" />
       <KpiCard icon="list-checks" tone="blue" label={`Mốc ${periodLabel}`} value={periodEvents.length} caption="Từ dữ liệu hệ thống" />
       <KpiCard icon="refresh-cw" tone="green" label="Giám sát/định kỳ" value={recurringMonthCount} caption="Đợt đã lập hoặc run định kỳ" />
     </section>
@@ -590,7 +590,7 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
               if (!dayEvents.length && !holiday) return null;
               return <div className="calendar-agenda-row" key={date}><div className="calendar-agenda-date">{formatShortDate(date).slice(0, 5)}</div><div className="calendar-agenda-items">{holiday?<div className="calendar-agenda-item plan"><strong>{holiday.name}</strong><small>{holiday.note||"Ngày nghỉ"}</small></div>:null}{dayEvents.map((event) => renderEvent(event, true))}</div></div>;
             })}
-            {!monthEvents.length ? <div className="empty-state compact"><strong>Tháng này chưa có mốc nào.</strong><p>Khi hành động, báo cáo, giám sát hoặc công việc định kỳ được tạo, lịch sẽ tự tổng hợp ở đây.</p></div> : null}
+            {!monthEvents.length ? <div className="empty-state compact"><strong>Tháng này chưa có mốc nào.</strong><p>Khi nhiệm vụ, báo cáo, giám sát hoặc công việc định kỳ được tạo, lịch sẽ tự tổng hợp ở đây.</p></div> : null}
           </div></> : null}
 
           {view === "week" ? <div className="calendar-week-grid">
@@ -632,7 +632,7 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
     </section>
 
     <section className="panel">
-      <div className="calendar-section-head"><div><strong>Sổ tay QLCL · Công việc định kỳ</strong><div><span>Lịch nhắc vận hành; không phải hành động/CAPA.</span></div></div><span>{activeTemplates.length} công việc đang bật</span></div>
+      <div className="calendar-section-head"><div><strong>Sổ tay QLCL · Công việc định kỳ</strong><div><span>Lịch nhắc vận hành; không phải nhiệm vụ/CAPA.</span></div></div><span>{activeTemplates.length} công việc đang bật</span></div>
       {activeTemplates.length ? <div className="calendar-recurrence-grid">{activeTemplates.map((template: any) => <article className="calendar-recurrence-card" key={template.id}><div className="cadence">{cadenceLabel(template.recurrence_rule)}</div><strong>{template.title}</strong><small>Ưu tiên {priorityText(template.priority)}{template.end_date ? ` · đến ${formatShortDate(template.end_date)}` : ""}</small></article>)}</div> : <div className="empty-state compact"><strong>Chưa có công việc định kỳ được kích hoạt.</strong><p>Khi cấu hình Sổ tay QLCL, lịch sẽ tự tổng hợp ở đây.</p></div>}
     </section>
   </div>;

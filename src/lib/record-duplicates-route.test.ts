@@ -19,7 +19,7 @@ describe("/api/records/duplicates (chỉ đọc, theo quyền xem hiện có)", 
       expect(perms).toContain(`${t}:`);
     }
   });
-  it("form tạo phát hiện từ đánh giá nội bộ và form tạo chung đều gắn DuplicateHint, không chặn lưu", () => {
+  it("form tạo điểm chưa đạt từ đánh giá nội bộ và form tạo chung đều gắn DuplicateHint, không chặn lưu", () => {
     const audit = readFileSync("src/components/audit-workflow-client.tsx", "utf8");
     expect(audit).toContain('<DuplicateHint type="FINDING"');
     const create = readFileSync("src/components/domain-create-client.tsx", "utf8");

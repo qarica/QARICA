@@ -259,7 +259,7 @@ export async function TqmSmartCommandCenter({ year, departmentId = null }: { yea
       key: "improvement",
       label: "Cải tiến liên tục",
       score: improvementScore,
-      detail: `${overdueFindings} phát hiện quá hạn · ${capaEffectivenessDue} CAPA cần đánh giá hiệu lực`,
+      detail: `${overdueFindings} điểm chưa đạt quá hạn · ${capaEffectivenessDue} CAPA cần đánh giá hiệu lực`,
     },
     {
       key: "data",
@@ -285,8 +285,8 @@ export async function TqmSmartCommandCenter({ year, departmentId = null }: { yea
       score: leadershipScore,
       detail:
         requiredPlanActions > 0
-          ? `${completedPlanActions}/${requiredPlanActions} hành động kế hoạch hoàn thành · ${overduePlanActions} quá hạn`
-          : "Chưa có hành động kế hoạch đủ dữ liệu",
+          ? `${completedPlanActions}/${requiredPlanActions} việc khắc phục kế hoạch hoàn thành · ${overduePlanActions} quá hạn`
+          : "Chưa có việc khắc phục kế hoạch đủ dữ liệu",
     },
   ];
 
@@ -317,7 +317,7 @@ export async function TqmSmartCommandCenter({ year, departmentId = null }: { yea
       key: "incident",
       title: `${seriousIncidents} sự cố nghiêm trọng đang mở`,
       detail:
-        "Ưu tiên xác minh, điều tra/RCA theo mức độ và bảo đảm hành động an toàn được theo dõi đến minh chứng.",
+        "Ưu tiên xác minh, điều tra/RCA theo mức độ và bảo đảm việc khắc phục an toàn được theo dõi đến minh chứng.",
       href: "/incidents",
       severity: "critical",
       rank: 100,
@@ -326,9 +326,9 @@ export async function TqmSmartCommandCenter({ year, departmentId = null }: { yea
   if (overdueFindings > 0) {
     recommendations.push({
       key: "finding",
-      title: `${overdueFindings} phát hiện đã quá hạn`,
+      title: `${overdueFindings} điểm chưa đạt đã quá hạn`,
       detail:
-        "Rà người phụ trách, hành động khắc phục, minh chứng và lịch recheck; không đóng khi chưa chứng minh kết quả.",
+        "Rà người phụ trách, việc khắc phục khắc phục, minh chứng và lịch recheck; không đóng khi chưa chứng minh kết quả.",
       href: "/findings",
       severity: "critical",
       rank: 94,
@@ -350,7 +350,7 @@ export async function TqmSmartCommandCenter({ year, departmentId = null }: { yea
       key: "indicator",
       title: `${outOfTarget} kỳ chỉ số ngoài mục tiêu`,
       detail:
-        "Xác minh dữ liệu trước, phân tích nguyên nhân sau; chỉ sinh hành động/CAPA khi có căn cứ nghiệp vụ.",
+        "Xác minh dữ liệu trước, phân tích nguyên nhân sau; chỉ sinh việc khắc phục/CAPA khi có căn cứ nghiệp vụ.",
       href: "/indicators",
       severity: "warning",
       rank: 86,
@@ -359,9 +359,9 @@ export async function TqmSmartCommandCenter({ year, departmentId = null }: { yea
   if (overdueActions > 0) {
     recommendations.push({
       key: "action",
-      title: `${overdueActions} hành động đang quá hạn`,
+      title: `${overdueActions} việc khắc phục đang quá hạn`,
       detail:
-        "Ưu tiên hành động gắn sự cố/Finding/CAPA/chỉ đạo trước, sau đó xử lý các hành động kế hoạch còn lại.",
+        "Ưu tiên việc khắc phục gắn sự cố/Finding/CAPA/chỉ đạo trước, sau đó xử lý các việc khắc phục kế hoạch còn lại.",
       href: "/tasks",
       severity: "warning",
       rank: 82,
@@ -372,7 +372,7 @@ export async function TqmSmartCommandCenter({ year, departmentId = null }: { yea
       key: "feedback",
       title: `${feedbackOverdue} phản ánh quá hạn phản hồi`,
       detail:
-        "Xác minh và phản hồi đúng luồng; vấn đề mang tính hệ thống cần chuyển phát hiện/Action/CAPA.",
+        "Xác minh và phản hồi đúng luồng; vấn đề mang tính hệ thống cần chuyển điểm chưa đạt/Action/CAPA.",
       href: "/feedback",
       severity: "warning",
       rank: 80,
@@ -383,7 +383,7 @@ export async function TqmSmartCommandCenter({ year, departmentId = null }: { yea
       key: "risk",
       title: `${riskReviewDue} rủi ro đến hạn rà soát`,
       detail:
-        "Đánh giá lại mức rủi ro và residual risk theo dữ liệu hiện có; chỉ tạo/điều chỉnh hành động khi có căn cứ.",
+        "Đánh giá lại mức rủi ro và residual risk theo dữ liệu hiện có; chỉ tạo/điều chỉnh việc khắc phục khi có căn cứ.",
       href: "/risks",
       severity: "warning",
       rank: 78,
@@ -476,8 +476,8 @@ export async function TqmSmartCommandCenter({ year, departmentId = null }: { yea
           <h3>Smart Quality Priority Index</h3>
           <div className="tqm-priority-number">{priorityIndex}/100</div>
           <p>
-            Chỉ số ưu tiên vận hành từ tín hiệu thực tế: sự cố nghiêm trọng, phát hiện/CAPA,
-            chỉ số lệch mục tiêu, phản ánh, rủi ro đến hạn và hành động quá hạn.
+            Chỉ số ưu tiên vận hành từ tín hiệu thực tế: sự cố nghiêm trọng, điểm chưa đạt/CAPA,
+            chỉ số lệch mục tiêu, phản ánh, rủi ro đến hạn và việc khắc phục quá hạn.
             Đây không phải điểm rủi ro lâm sàng.
           </p>
         </article>

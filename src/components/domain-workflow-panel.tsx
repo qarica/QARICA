@@ -150,7 +150,7 @@ export async function DomainWorkflowPanel({ recordId, recordType }: { recordId: 
         return {
           id: x.id,
           recordId: x.record_id,
-          code: rec?.record_code || "Phát hiện",
+          code: rec?.record_code || "Điểm chưa đạt",
           title: rec?.title || "",
           sourceRef: String(trace?.audit_source_ref || "-"),
           severity: x.severity || "-",

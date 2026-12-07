@@ -27,7 +27,7 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
   return <RegistryModulePage config={{
     eyebrow: "SỰ CỐ & PHẢN ÁNH",
     title: "Phản ánh / Góp ý",
-    description: "Ghi nhận phản ánh, góp ý và các hồ sơ cần chuyển tiếp thành phát hiện, hành động hoặc CAPA khi phù hợp.",
+    description: "Ghi nhận phản ánh, góp ý và các hồ sơ cần chuyển tiếp thành điểm chưa đạt, việc khắc phục hoặc CAPA khi phù hợp.",
     permissions: ["feedback.view", "feedback.manage"],
     recordTypes: ["FEEDBACK"],
     icon: "message-circle-warning",

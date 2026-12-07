@@ -41,7 +41,7 @@ describe("quality-priority-signals - một cách tính cho cả hai khối ưu t
     expect(countCapaEffectivenessDue(rows, today)).toBe(2);
   });
 
-  it("Phát hiện quá hạn, chỉ số ngoài mục tiêu, hành động", () => {
+  it("Điểm chưa đạt quá hạn, chỉ số ngoài mục tiêu, việc khắc phục", () => {
     expect(countOverdueFindings([{ workflow_status: "OPEN", due_date: "2026-11-01" }, { workflow_status: "CLOSED", due_date: "2026-11-01" }], today)).toBe(1);
     expect(countOutOfTargetIndicators([{ workflow_status: "VERIFIED", result_level: "OUT_OF_TARGET" }, { workflow_status: "SUBMITTED", result_level: "OUT_OF_TARGET" }])).toBe(1);
     expect(sumOverduePlanActions([{ overdue_actions: 2 }, { overdue_actions: "3" }, {}])).toBe(5);

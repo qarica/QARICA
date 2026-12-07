@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { booleanValue, canEditQualityRecord, cleanOptionalText, cleanRequiredText } from "./quality-record-edit";
 
 describe("quality record edit rules", () => {
-  it("keeps phát hiện editable before verification and locks submitted/closed states", () => {
+  it("keeps điểm chưa đạt editable before verification and locks submitted/closed states", () => {
     expect(canEditQualityRecord("FINDING", "OPEN")).toBe(true);
     expect(canEditQualityRecord("FINDING", "RETURNED")).toBe(true);
     expect(canEditQualityRecord("FINDING", "EVIDENCE_SUBMITTED")).toBe(false);

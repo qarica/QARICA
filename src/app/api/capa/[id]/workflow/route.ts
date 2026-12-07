@@ -89,7 +89,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       p_actor_user_id: auth.user.id,
     });
     if (txError) {
-      const txMessage = rpcErrorMessage(txError, "Không thể bắt đầu triển khai hành động của CAPA.");
+      const txMessage = rpcErrorMessage(txError, "Không thể bắt đầu triển khai việc khắc phục của CAPA.");
       return NextResponse.json({ error: txMessage }, { status: 409 });
     }
     return NextResponse.json({

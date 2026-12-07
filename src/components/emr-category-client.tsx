@@ -660,7 +660,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
                     <td>{idx + 1}</td>
                     {beforeTitleFields.map((f)=><td key={f.key}>{item.details?.[f.key]!=null&&item.details[f.key]!==""?String(item.details[f.key]):"-"}</td>)}
                     <td className="emr-col-title"><strong>{item.title}</strong></td>
-                    {showDescription?<td>{item.description || "-"}{item.is_go_live_gate ? <div><small>Go-live gate</small></div> : null}</td>:null}
+                    {showDescription?<td>{item.description || "-"}{item.is_go_live_gate ? <div><small>cổng điều kiện vận hành</small></div> : null}</td>:null}
                     {visibleInfoColumns.map((f)=><td key={f.key}>{fieldDisplayContent(f, item)}</td>)}
                     {visibleProgressColumns.map((f)=><td key={f.key}>{fieldDisplayContent(f, item)}</td>)}
                     {showPriorityDueStatus?<>
@@ -939,7 +939,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
               <label className="inline-check"><input type="checkbox" checked={form.is_go_live_gate} onChange={(e) => setForm({ ...form, is_go_live_gate: e.target.checked })} /> Điều kiện bắt buộc trước Go-live</label>
               <label>Minh chứng / liên kết xác minh<input value={form.evidence_url} onChange={(e) => setForm({ ...form, evidence_url: e.target.value, verify_completed:false })} placeholder="URL hoặc tham chiếu minh chứng" /></label>
               {editing&&form.status==="DONE"&&form.evidence_url?<label className="inline-check"><input type="checkbox" checked={form.verify_completed} onChange={(e)=>setForm({...form,verify_completed:e.target.checked})}/> Xác minh hoàn thành dựa trên minh chứng</label>:null}
-              {form.is_go_live_gate ? <GateHint title="Để Go-live gate đạt, còn cần:" steps={gateMissingSteps({ is_go_live_gate: form.is_go_live_gate, status: form.status, evidence_url: form.evidence_url, verified: !!editing && form.verify_completed })} /> : null}
+              {form.is_go_live_gate ? <GateHint title="Để cổng điều kiện vận hành đạt, còn cần:" steps={gateMissingSteps({ is_go_live_gate: form.is_go_live_gate, status: form.status, evidence_url: form.evidence_url, verified: !!editing && form.verify_completed })} /> : null}
             </div>
             <div className="modal-footer">
               <button type="button" className="button tertiary" onClick={closeModal} disabled={saving}>Huỷ</button>

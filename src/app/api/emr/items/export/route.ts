@@ -119,7 +119,7 @@ export async function GET(request: Request) {
       table{border-collapse:collapse;font-family:Arial;font-size:10pt}th,td{border:1px solid #777;padding:5px;vertical-align:top;white-space:pre-wrap}th{background:#e5e7eb;font-weight:bold}
     </style></head><body>
       <table>
-        <thead><tr><th>STT</th><th>Tiêu đề</th><th>${esc(descriptionLabel)}</th>${extraHeaders}<th>Khoa/Phòng</th><th>Đơn vị phụ trách</th><th>Ưu tiên</th><th>Hạn</th><th>Trạng thái triển khai</th><th>Go-live gate</th>${isBieuMau ? "<th>Duyệt phát hành</th>" : ""}</tr></thead>
+        <thead><tr><th>STT</th><th>Tiêu đề</th><th>${esc(descriptionLabel)}</th>${extraHeaders}<th>Khoa/Phòng</th><th>Đơn vị phụ trách</th><th>Ưu tiên</th><th>Hạn</th><th>Trạng thái triển khai</th><th>Cổng điều kiện vận hành</th>${isBieuMau ? "<th>Duyệt phát hành</th>" : ""}</tr></thead>
         <tbody>${rows || `<tr><td colspan="${colCount}">Chưa có dữ liệu.</td></tr>`}</tbody>
       </table>
     </body></html>`;
