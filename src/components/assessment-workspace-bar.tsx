@@ -60,14 +60,13 @@ export async function AssessmentWorkspaceBar({ active, year }: { active: Assessm
       { n: auditOverdue, tone: "danger" as const, text: `${auditOverdue} audit quá hạn kết thúc`, href: "/audits?attention=overdue" },
       { n: auditNearDue, tone: "warning" as const, text: `${auditNearDue} audit sắp đến hạn (7 ngày)`, href: "/audits?attention=soon" },
     ] : []),
-    ...(can.inspection ? [{ n: inspectionSoon, tone: "info" as const, text: `${inspectionSoon} đợt tiếp đoàn trong 14 ngày tới - cần chuẩn bị`, href: "/inspections?attention=soon" }] : []),
+    ...(can.inspection ? [{ n: inspectionSoon, tone: "info" as const, text: `${inspectionSoon} đợt tiếp đoàn trong 14 ngày tới - cần chuẩn bị`, href: "/external-assessments?view=inspection&attention=soon" }] : []),
   ];
 
   const tabs: FlowTab[] = [
     ...(can.self ? [{ key: "self", label: "Tự đánh giá", href: "/assessments", count: idsOf("ASSESSMENT").length }] : []),
-    ...(can.external ? [{ key: "external", label: "Đánh giá ngoài", href: "/external-assessments", count: idsOf("EXTERNAL_ASSESSMENT").length }] : []),
+    ...(can.external || can.inspection ? [{ key: "external", label: "Đoàn ngoài", href: can.external ? "/external-assessments" : "/external-assessments?view=inspection", count: idsOf("EXTERNAL_ASSESSMENT").length + idsOf("INSPECTION").length }] : []),
     ...(can.audit ? [{ key: "audit", label: "Audit / Tracer", href: "/audits", count: idsOf("AUDIT").length }] : []),
-    ...(can.inspection ? [{ key: "inspection", label: "Tiếp đoàn", href: "/inspections", count: idsOf("INSPECTION").length }] : []),
   ];
 
   return <WorkspaceFlowBar ariaLabel="Luồng việc Đánh giá & Kiểm tra" tabs={tabs} active={active} chips={chips} emptyText="Không có đợt đánh giá, audit hay tiếp đoàn nào cần xử lý gấp." />;

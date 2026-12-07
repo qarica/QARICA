@@ -42,15 +42,14 @@ export const WORKSPACES: WorkspaceDefinition[] = [
   {
     root: "/assessments",
     title: "Đánh giá & Tiếp đoàn",
-    eyebrow: "Tự đánh giá · đánh giá ngoài · tracer · tiếp đoàn",
+    eyebrow: "Tự đánh giá · đoàn ngoài · tracer",
     // Yêu cầu thực tế: "Dời nút bộ tiêu chí vào nút quản lý bộ tiêu chí" - bỏ
     // tab "Bộ tiêu chí" riêng (trùng với nút "Quản lý bộ tiêu chí" sẵn có ở
     // trang /assessments, cùng trỏ tới /assessments/catalog).
     tabs: [
       { label: "Tự đánh giá", href: "/assessments", icon: "badge-check", anyPermissions: ["criteria.view", "criteria.assess", "criteria.review", "criteria.manage"] },
-      { label: "Đánh giá ngoài", href: "/external-assessments", icon: "search-check", anyPermissions: ["criteria.view", "criteria.assess", "criteria.review", "criteria.manage"] },
+      { label: "Đoàn ngoài", href: "/external-assessments", icon: "search-check", anyPermissions: ["criteria.view", "criteria.assess", "criteria.review", "criteria.manage", "inspections.view", "inspections.manage"] },
       { label: "Audit / Tracer", href: "/audits", icon: "search-check", anyPermissions: ["audit.view", "audit.perform", "audit.manage"] },
-      { label: "Tiếp đoàn", href: "/inspections", icon: "clipboard-search", anyPermissions: ["inspections.view", "inspections.manage"] },
     ],
   },
   {

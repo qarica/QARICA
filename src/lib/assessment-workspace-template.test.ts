@@ -5,12 +5,13 @@ import { describe, expect, it } from "vitest";
 describe("Đánh giá & Kiểm tra theo khuôn Kho hóa chất", () => {
   const bar = readFileSync("src/components/assessment-workspace-bar.tsx", "utf8");
 
-  it("thanh dùng chung có đủ 4 trang, gắn vào cả 4 trang", () => {
-    for (const label of ["Tự đánh giá", "Đánh giá ngoài", "Audit / Tracer", "Tiếp đoàn"]) expect(bar).toContain(`label: "${label}"`);
+  it("thanh dùng chung có đủ 3 tab (Đoàn ngoài gộp Đánh giá ngoài + Tiếp đoàn), gắn vào các trang", () => {
+    for (const label of ["Tự đánh giá", "Đoàn ngoài", "Audit / Tracer"]) expect(bar).toContain(`label: "${label}"`);
     expect(bar).toContain("<WorkspaceFlowBar ");
-    for (const [page, active] of [["assessments", "self"], ["external-assessments", "external"], ["audits", "audit"], ["inspections", "inspection"]]) {
-      expect(readFileSync(`src/app/(app)/${page}/page.tsx`, "utf8")).toContain(`topSlot={<AssessmentWorkspaceBar active="${active}" year={year} />}`);
+    for (const [page, active] of [["assessments", "self"], ["external-assessments", "external"], ["audits", "audit"]]) {
+      expect(readFileSync(`src/app/(app)/${page}/page.tsx`, "utf8")).toContain(`<AssessmentWorkspaceBar active="${active}" year={year} />`);
     }
+    expect(readFileSync("src/app/(app)/inspections/page.tsx", "utf8")).toContain("/external-assessments?view=inspection");
   });
 
   it("giữ yêu cầu cũ: Bộ tiêu chí vào bằng nút 'Quản lý bộ tiêu chí', không thành tab riêng", () => {
