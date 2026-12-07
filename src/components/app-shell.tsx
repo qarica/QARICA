@@ -6,7 +6,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { NavGroup, NavItem, OrganizationInfo, UserContext } from "@/lib/types";
-import { menuQuestionForPath } from "@/lib/menu-questions";
 import { adminLandingHref, visibleWorkspaceForPath, workspaceRootForPath } from "@/lib/workspace-navigation";
 import { Icon } from "@/components/icon";
 import { YearSelector } from "@/components/year-selector";
@@ -147,7 +146,6 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
   }
   const mainNavGroups = navGroups.filter((group) => !group.footer);
   const footerNavGroups = navGroups.filter((group) => group.footer);
-  const menuQuestion = menuQuestionForPath(pathname);
   const currentNavLabel = navGroups.flatMap((group) => group.children)
     .filter((item) => pathname === item.href.split("?")[0] || pathname.startsWith(item.href.split("?")[0] + "/"))
     .sort((a, b) => b.href.length - a.href.length)[0]?.label ?? workspace?.title ?? "Tổng quan";
@@ -259,7 +257,6 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
       .workspace-app .nav-group-chevron{flex:0 0 auto;color:#94a3b8;transform:rotate(-90deg);transition:transform .16s}
       .workspace-app .nav-group-chevron.expanded{transform:rotate(0deg)}
       .workspace-app .nav-group-children{display:flex;flex-direction:column;padding-bottom:4px}
-      .workspace-app .menu-question{margin:0 0 10px;color:#475569;font-size:14px;font-weight:700;line-height:1.4}
       .workspace-app .nav-group-flyout{display:none}
       .workspace-app .nav-group-flyout-title{padding:6px 10px 8px;font-size:11px;font-weight:700;letter-spacing:.06em;color:#94a3b8;text-transform:uppercase}
       .workspace-app .nav-child-link{margin:1px 10px 1px 26px;padding:7px 10px}
@@ -385,7 +382,7 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
     {mobileOpen ? <button className="sidebar-overlay" onClick={() => setMobileOpen(false)} aria-label="Đóng menu" /> : null}
     <div className={`main-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
       <header className="topbar qarica-topbar"><div className="topbar-left"><button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Mở menu" aria-expanded={mobileOpen} aria-controls="qarica-main-navigation"><Icon name="menu" /></button><span className="mobile-current-page" title={currentNavLabel}>{currentNavLabel}</span><div className="qarica-header-brand"><Image className="qarica-header-mark" src="/brand/qarica-mark-v2.svg" alt="" width={26} height={26} aria-hidden="true" /><strong className="qarica-header-name">QARICA</strong><span className="qarica-header-divider" aria-hidden="true"/></div></div><div className="topbar-right"><GlobalSearch /><YearSelector value={year} />{canSeeCalendar ? <Link href="/calendar" prefetch={false} className="icon-button header-icon calendar-launcher" onClick={() => startNavigation("/calendar")} title="Lịch công tác" aria-label="Lịch công tác"><Icon name="calendar-days" size={18} /></Link> : null}{canSeeMyWork ? <Link href="/tasks" prefetch={false} className="icon-button header-icon my-work-launcher" onClick={() => startNavigation("/tasks")} title={`Việc của tôi${myWorkBadgeCount ? ` · ${myWorkBadgeCount} việc cần chú ý` : ""}`} aria-label="Việc của tôi"><Icon name="inbox" size={18} />{myWorkBadgeCount ? <span className="notification-badge">{myWorkBadgeCount > 99 ? "99+" : myWorkBadgeCount}</span> : null}</Link> : null}<Link href="/modules" prefetch={false} className="icon-button header-icon modules-launcher" onClick={() => startNavigation("/modules")} title="Danh mục module" aria-label="Danh mục module"><Icon name="layers" size={18} /></Link><NotificationBell />{adminHref ? <Link href={adminHref} className="icon-button header-icon admin-launcher" onClick={() => startNavigation(adminHref)} title="Quản trị hệ thống" aria-label="Quản trị hệ thống"><Icon name="settings" size={18} /></Link> : null}<div className="profile-menu-wrap"><button className="profile-button" onClick={() => setProfileOpen((value) => !value)} aria-expanded={profileOpen}><span className="avatar">{initials}</span><span className="profile-copy"><strong>{displayName}</strong><small>{user.roleNames[0] || user.roleCodes[0] || user.primaryDepartmentName || user.email}</small></span><Icon name="chevron-down" size={16} /></button>{profileOpen ? <div className="profile-dropdown"><div className="profile-dropdown-head"><strong>{displayName}</strong><span>{user.roleNames.join(" · ") || user.roleCodes.join(" · ") || "USER"}</span></div><button onClick={logout}><Icon name="logout" size={17} /> Đăng xuất</button></div> : null}</div></div></header>
-      <main className="content">{menuQuestion ? <p className="menu-question" role="note">{menuQuestion}</p> : null}{children}</main>
+      <main className="content">{children}</main>
     </div>
   </div>;
 }
