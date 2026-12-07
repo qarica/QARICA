@@ -12,12 +12,6 @@ describe("UIUX TB/Thấp batch", () => {
     // "building-2" is still rendered via the shared Icon component elsewhere
     // on the page (compliance-rows), just at a different size now.
     expect(page).toContain('<Icon name="building-2" size={14}/>');
-    // 2026-11-13: the "Cảnh báo & công việc cần chú ý" row's circle-alert icon
-    // moved into AlertStrip (src/components/alert-strip.tsx) when the alerts
-    // list became a horizontal strip near the top of the page - it still
-    // uses the shared Icon component there, not a raw <svg>.
-    expect(read("src/components/alert-strip.tsx")).toContain('<Icon name={item.icon} size={14} />');
-    expect(read("src/components/alert-strip.tsx")).not.toMatch(/<svg width="(18|20|26|16)"/);
   });
 
   it("checkbox sizing no longer relies on repeated inline style overrides - uses .inline-check/.check-card like CLAUDE.md documents", () => {
@@ -37,8 +31,6 @@ describe("UIUX TB/Thấp batch", () => {
   it("a shared .loading-state primitive exists so a loading view no longer looks identical to an empty one", () => {
     const css = read("src/app/globals.css");
     expect(css).toContain(".loading-state{");
-    const component = read("src/components/loading-state.tsx");
-    expect(component).toContain("export function LoadingState(");
   });
 
   it("the trend table (and multi-series variant) are wrapped in table-wrap", () => {

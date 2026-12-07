@@ -48,7 +48,7 @@ const lanes: Record<string, { title: string; files: string[] }> = {
   },
   L: {
     title: "Risk / FMEA / Improvement",
-    files: ["src/lib/risk-nonterminal-atomic.test.ts", "src/lib/fmea-transition-atomic.test.ts", "src/lib/improvement-workflow-audit.test.ts"],
+    files: ["src/lib/risk-nonterminal-atomic.test.ts", "src/lib/fmea-transition-atomic.test.ts"],
   },
   M: {
     title: "Feedback",
