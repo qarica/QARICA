@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 describe("quality record content edit atomic path", () => {
-  it("does not use route-side rollback writes for Finding, CAPA or Risk", () => {
+  it("does not use route-side rollback writes for phát hiện, CAPA or Risk", () => {
     const source=readFileSync("src/app/api/quality-records/[id]/content/route.ts","utf8");
     const migration=readFileSync("supabase/migrations/20260924190500_quality_record_content_atomic_v1.sql","utf8");
     expect(source).toContain('admin.rpc("qlcl_update_quality_record_content_v1"');

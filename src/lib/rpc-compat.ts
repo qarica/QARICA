@@ -13,14 +13,14 @@ const VIETNAMESE_CHARS = /[àáạảãâầấậẩẫăằắặẳẵèéẹ
 
 function translatedRpcMessage(raw: string): string | null {
   const value = raw.toLowerCase();
-  if (/finding.*not active|finding record is not active/.test(value)) return "Finding không còn hoạt động.";
+  if (/finding.*not active|finding record is not active/.test(value)) return "Phát hiện không còn hoạt động.";
   if (/capa.*not active|capa record is not active/.test(value)) return "CAPA không còn hoạt động.";
   if (/record.*not active|must be active/.test(value)) return "Hồ sơ không còn ở trạng thái hoạt động.";
   if (/outside organization|organization scope|different organization/.test(value)) return "Hồ sơ nằm ngoài phạm vi tổ chức hiện tại.";
   if (/only effective/.test(value)) return "Chỉ CAPA đã xác nhận có hiệu lực mới được đóng.";
   if (/root cause.*required|requires.*root cause|root cause.*missing/.test(value)) return "Cần hoàn tất nguyên nhân gốc trước khi tiếp tục.";
   if (/evidence.*required|requires.*evidence|missing evidence/.test(value)) return "Chưa đủ minh chứng để thực hiện bước này.";
-  if (/incomplete.*action|action.*incomplete/.test(value)) return "Vẫn còn Action chưa hoàn tất.";
+  if (/incomplete.*action|action.*incomplete/.test(value)) return "Vẫn còn hành động chưa hoàn tất.";
   if (/already closed|already completed/.test(value)) return "Hồ sơ đã hoàn tất hoặc đã đóng.";
   if (/not found/.test(value)) return "Không tìm thấy dữ liệu phù hợp hoặc ngoài phạm vi truy cập.";
   if (/invalid status|status.*invalid/.test(value)) return "Trạng thái hồ sơ không hợp lệ cho thao tác này.";

@@ -656,7 +656,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
                 {filtered.slice(0, rowLimit).map((item, idx) => (
                   <Fragment key={item.id}>
                   <tr>
-                    <td><button type="button" className="icon-button" onClick={() => toggleExpanded(item.id)} aria-label={expandedIds.has(item.id) ? "Thu gọn chi tiết" : "Xem chi tiết"} aria-expanded={expandedIds.has(item.id)}>{expandedIds.has(item.id) ? "▾" : "▸"}</button></td>
+                    <td><button type="button" className="icon-button" style={expandedIds.has(item.id) ? { background: "#dbeafe", color: "#1d4ed8" } : undefined} title={expandedIds.has(item.id) ? "Thu gọn chi tiết" : "Xem chi tiết"} onClick={() => toggleExpanded(item.id)} aria-label={expandedIds.has(item.id) ? "Thu gọn chi tiết" : "Xem chi tiết"} aria-expanded={expandedIds.has(item.id)}><Icon name="eye" size={16} /></button></td>
                     <td>{idx + 1}</td>
                     {beforeTitleFields.map((f)=><td key={f.key}>{item.details?.[f.key]!=null&&item.details[f.key]!==""?String(item.details[f.key]):"-"}</td>)}
                     <td className="emr-col-title"><strong>{item.title}</strong></td>

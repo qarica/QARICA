@@ -1,5 +1,5 @@
 // Một nguồn tính "đề án cần can thiệp" dùng chung cho trang Danh mục đề án và thanh "Cần xử lý" của nhóm Cải tiến:
-// có Action quá hạn, hoặc mốc (milestone) quá hạn, hoặc đã quá ngày kết thúc dự kiến mà đề án chưa đánh giá/đóng.
+// có hành động quá hạn, hoặc mốc (milestone) quá hạn, hoặc đã quá ngày kết thúc dự kiến mà đề án chưa đánh giá/đóng.
 export const PROJECT_CLOSED = new Set(["EVALUATED", "CLOSED"]);
 export const MILESTONE_DONE = new Set(["COMPLETED", "CANCELLED", "NOT_APPLICABLE"]);
 

@@ -20,7 +20,7 @@ describe("EMR - due-date and certificate-expiry reminders", () => {
     expect(route).toContain('.upsert(payload, { onConflict: "recipient_user_id,notification_event_key", ignoreDuplicates: true })');
   });
 
-  it("reuses the same urgency phase thresholds as Action reminders (OVERDUE_7/OVERDUE_3/OVERDUE/DUE_TODAY/DUE_SOON) instead of a new scale", () => {
+  it("reuses the same urgency phase thresholds as hành động reminders (OVERDUE_7/OVERDUE_3/OVERDUE/DUE_TODAY/DUE_SOON) instead of a new scale", () => {
     for (const code of ["OVERDUE_7", "OVERDUE_3", "OVERDUE", "DUE_TODAY", "DUE_SOON"]) {
       expect(route).toContain(`code: "${code}"`);
     }

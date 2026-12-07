@@ -5,7 +5,7 @@ const read = (p: string) => readFileSync(p, "utf8");
 
 // Real finding from a full-app security review: "Trợ lý QLCL" (assistant)
 // and "Hồ sơ đã hủy" (cancelled-records) both gate their page on the broad
-// dashboard.view permission only, but then displayed Finding/CAPA/Risk/
+// dashboard.view permission only, but then displayed phát hiện/CAPA/Risk/
 // Feedback/... content (titles, due dates, cancellation reasons, owner
 // names) that each has its OWN narrower view permission elsewhere (e.g.
 // /risks requires risk.view/risk.manage). A user with only dashboard.view

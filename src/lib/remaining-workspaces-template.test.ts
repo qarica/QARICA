@@ -45,7 +45,7 @@ describe("Kho minh chứng", () => {
     const ev = read("src/app/(app)/evidence/page.tsx");
     expect(ev).toContain('<WorkspaceFlowBar ariaLabel="Luồng việc Kho minh chứng"');
     expect(ev).not.toContain('<section className="module-shortcuts-grid">');
-    expect(ev).toContain('label: "Việc của tôi - nộp minh chứng từ Action", href: "/tasks"');
+    expect(ev).toContain('label: "Việc của tôi - nộp minh chứng từ hành động", href: "/tasks"');
     expect(ev).toContain('href="/evidence?filter=pending" active={filter==="pending"}');
   });
 });

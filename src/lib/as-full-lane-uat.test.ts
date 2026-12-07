@@ -11,7 +11,7 @@ const lanes: Record<string, { title: string; files: string[] }> = {
     files: ["src/lib/plan-automation.test.ts", "src/lib/plan-composer.test.ts"],
   },
   C: {
-    title: "Action / My Work / Calendar",
+    title: "Hành động / My Work / Calendar",
     files: ["src/lib/action-verify-atomic.test.ts", "src/lib/task-verification-policy.test.ts", "src/lib/calendar-assessment-milestones.test.ts"],
   },
   D: {
@@ -43,7 +43,7 @@ const lanes: Record<string, { title: string; files: string[] }> = {
     files: ["src/lib/incident-dashboard.test.ts", "src/lib/dashboard-kpi.test.ts"],
   },
   K: {
-    title: "CAPA / Evidence / Verification / Effectiveness",
+    title: "CAPA / minh chứng / Verification / Effectiveness",
     files: ["src/lib/capa-effectiveness-atomic.test.ts", "src/lib/capa-core-transition-atomic.test.ts", "src/lib/dynamic-evidence-image-lint.test.ts"],
   },
   L: {
@@ -85,7 +85,7 @@ describe("A-S full-lane UAT guard inventory", () => {
     expect(Object.keys(lanes)).toEqual("ABCDEFGHIJKLMNOPQRS".split(""));
     expect(lanes.I.title).toBe("Phân loại chất lượng & ATNB");
     expect(lanes.J.title).toBe("Dashboard sự cố");
-    expect(lanes.K.title).toBe("CAPA / Evidence / Verification / Effectiveness");
+    expect(lanes.K.title).toBe("CAPA / minh chứng / Verification / Effectiveness");
     expect(lanes.L.title).toBe("Risk / FMEA / Improvement");
     expect(lanes.M.title).toBe("Feedback");
     expect(lanes.N.title).toBe("Notifications");

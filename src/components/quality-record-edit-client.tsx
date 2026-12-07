@@ -24,7 +24,7 @@ export function QualityRecordEditClient({ recordId, recordType, workflowStatus, 
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  const title = useMemo(() => recordType === "FINDING" ? "Chỉnh sửa Finding" : recordType === "CAPA" ? "Chỉnh sửa CAPA nháp" : recordType === "IMPROVEMENT_PROPOSAL" ? "Chỉnh sửa đề xuất cải tiến" : recordType === "FMEA" ? "Chỉnh sửa FMEA / HFMEA nháp" : "Chỉnh sửa Risk Register", [recordType]);
+  const title = useMemo(() => recordType === "FINDING" ? "Chỉnh sửa phát hiện" : recordType === "CAPA" ? "Chỉnh sửa CAPA nháp" : recordType === "IMPROVEMENT_PROPOSAL" ? "Chỉnh sửa đề xuất cải tiến" : recordType === "FMEA" ? "Chỉnh sửa FMEA / HFMEA nháp" : "Chỉnh sửa Risk Register", [recordType]);
   const set = (key: string, value: string | boolean) => setValues((current) => ({ ...current, [key]: value }));
 
   async function submit(event: FormEvent) {

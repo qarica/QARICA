@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-describe("department Action verification route", () => {
+describe("department hành động verification route", () => {
   it("uses the atomic verification RPC without a legacy write fallback", () => {
     const source = readFileSync("src/app/api/tasks/[id]/workflow/route.ts", "utf8");
     expect(source).toContain('const VERIFY_EXECUTION_RPC = "qlcl_verify_action_department_execution_v1"');

@@ -27,7 +27,7 @@ const RISK_PROACTIVE_TYPES = new Set(["FMEA"]);
 const REGISTRY_PAGE_SIZE = 1000;
 
 // topSlot: khối điều hướng/“Cần xử lý” của cụm nghiệp vụ (vd Khắc phục & CAPA) đặt ngay dưới tiêu đề.
-// recordFilter: lọc danh sách theo 1 tập hồ sơ cụ thể khi người dùng bấm một mục “Cần xử lý” (vd Finding quá hạn).
+// recordFilter: lọc danh sách theo 1 tập hồ sơ cụ thể khi người dùng bấm một mục “Cần xử lý” (vd phát hiện quá hạn).
 export type RegistryRecordFilter={recordIds:string[];label:string;clearHref:string};
 export async function RegistryModulePage({config,topSlot,recordFilter}:{config:RegistryModuleConfig;topSlot?:React.ReactNode;recordFilter?:RegistryRecordFilter}){
  const {user}=await requireUserContext();if(!hasAnyPermission(user,config.permissions))redirect("/dashboard?forbidden=1");

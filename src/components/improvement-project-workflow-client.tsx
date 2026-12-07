@@ -254,7 +254,7 @@ export function ImprovementProjectWorkflowClient({ recordId, status, canManage, 
     <div style={{ padding: 18, display: "flex", justifyContent: "space-between", gap: 12 }}>
       <div>
         <h2 style={{ margin: 0, fontSize: 18 }}>Improvement Project · SMART & PDSA</h2>
-        <p style={{ color: "#64748b", fontSize: 12 }}>Baseline → mục tiêu SMART → milestone/PDSA → Action → dữ liệu trước-sau → sustain/spread.</p>
+        <p style={{ color: "#64748b", fontSize: 12 }}>Baseline → mục tiêu SMART → milestone/PDSA → hành động → dữ liệu trước-sau → sustain/spread.</p>
       </div>
       <strong>{L[status] || status}</strong>
     </div>
@@ -265,7 +265,7 @@ export function ImprovementProjectWorkflowClient({ recordId, status, canManage, 
       <div className="domain-metrics">
         <div><strong>{liveObjectives}</strong><span>Mục tiêu SMART</span></div>
         <div><strong>{completedMilestones}/{liveMilestones}</strong><span>Milestone hoàn thành</span></div>
-        <div><strong>{actions}/{incomplete}</strong><span>Action / chưa xong</span></div>
+        <div><strong>{actions}/{incomplete}</strong><span>Hành động / chưa xong</span></div>
         <div><strong>{evidence}</strong><span>Minh chứng</span></div>
       </div>
 

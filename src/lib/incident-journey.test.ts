@@ -31,7 +31,7 @@ describe("incident journey", () => {
     expect(state.title).toContain("RCA");
   });
 
-  it("routes follow-up incidents to Action/CAPA", () => {
+  it("routes follow-up incidents to hành động/CAPA", () => {
     const state = getIncidentJourneyState("ACTION_FOLLOW_UP");
     expect(state.step).toBe(4);
     expect(state.targetId).toBe("incident-actions");

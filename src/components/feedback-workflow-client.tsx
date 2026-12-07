@@ -109,7 +109,7 @@ export function FeedbackWorkflowClient({
       <div className="panel-title">
         <div>
           <h2>Feedback Workflow</h2>
-          <p>Tách phản hồi khách hàng khỏi khắc phục hệ thống; Finding tiếp tục độc lập sau khi phản hồi được đóng.</p>
+          <p>Tách phản hồi khách hàng khỏi khắc phục hệ thống; phát hiện tiếp tục độc lập sau khi phản hồi được đóng.</p>
         </div>
         <strong>{LABEL[status] || status}</strong>
       </div>
@@ -120,12 +120,12 @@ export function FeedbackWorkflowClient({
 
         <div className="domain-metrics">
           <div><strong>{evidence}</strong><span>Minh chứng xác minh/phản hồi</span></div>
-          <div><strong>{finding ? 1 : 0}</strong><span>Finding hệ thống</span></div>
+          <div><strong>{finding ? 1 : 0}</strong><span>Phát hiện hệ thống</span></div>
         </div>
 
         {finding ? (
           <div className="alert info">
-            Finding liên quan: <Link href={finding.href}><strong>{finding.status}</strong></Link>. Việc đóng phản ánh không làm mất luồng khắc phục này.
+            Phát hiện liên quan: <Link href={finding.href}><strong>{finding.status}</strong></Link>. Việc đóng phản ánh không làm mất luồng khắc phục này.
           </div>
         ) : null}
 
@@ -149,7 +149,7 @@ export function FeedbackWorkflowClient({
           ) : null}
 
           {canManage && ["TRIAGED", "COORDINATING"].includes(status) && !finding ? (
-            <button className="button secondary" disabled={busy} onClick={() => openDraft("CREATE_FINDING")}>Tạo Finding hệ thống</button>
+            <button className="button secondary" disabled={busy} onClick={() => openDraft("CREATE_FINDING")}>Tạo phát hiện hệ thống</button>
           ) : null}
 
           {canManage && ["TRIAGED", "COORDINATING"].includes(status) ? (

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 // Báo cáo thực tế (ảnh chụp /calendar, khung "Việc của tôi" → chú giải bên
-// phải): mọi loại mốc (Action, Nhắc việc cá nhân, Kế hoạch, Báo cáo, Giám
+// phải): mọi loại mốc (Hành động, Nhắc việc cá nhân, Kế hoạch, Báo cáo, Giám
 // sát, Tiếp đoàn, Sổ tay QLCL, Dự án EMR) đều có chấm tròn màu đứng trước
 // tên, riêng "Đánh giá" (ASSESSMENT) không có chấm tròn nào - vì
 // .calendar-dot.assessment chưa từng được định nghĩa trong CSS (ASSESSMENT

@@ -4,7 +4,7 @@ import { suggestNextSteps } from "./record-next-step";
 const base = { today: "2026-12-03" };
 
 describe("gợi ý bước kế tiếp cho hồ sơ", () => {
-  it("Finding chưa có CAPA/RCA thì gợi ý tạo CAPA", () => {
+  it("Phát hiện chưa có CAPA/RCA thì gợi ý tạo CAPA", () => {
     const s = suggestNextSteps({ ...base, recordType: "FINDING", workflowStatus: "CONFIRMED", hasLinkedCapa: false });
     expect(s.some((x) => x.text.includes("CAPA"))).toBe(true);
   });
@@ -28,7 +28,7 @@ describe("gợi ý bước kế tiếp cho hồ sơ", () => {
   it("chưa có người phụ trách thì nhắc gán", () => {
     expect(suggestNextSteps({ ...base, recordType: "RISK", workflowStatus: "OPEN", hasOwner: false })[0].text).toContain("người phụ trách");
   });
-  it("Finding đã chuyển thành CAPA (ESCALATED_TO_CAPA) thì không gợi ý tạo CAPA lần nữa", () => {
+  it("Phát hiện đã chuyển thành CAPA (ESCALATED_TO_CAPA) thì không gợi ý tạo CAPA lần nữa", () => {
     expect(suggestNextSteps({ ...base, recordType: "FINDING", workflowStatus: "ESCALATED_TO_CAPA", hasLinkedCapa: false })).toEqual([]);
   });
   it("CAPA ở ROOT_CAUSE_ANALYSIS và EFFECTIVE có gợi ý đúng bước", () => {

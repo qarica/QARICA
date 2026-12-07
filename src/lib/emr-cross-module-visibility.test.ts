@@ -55,7 +55,7 @@ describe("EMR items surface in Việc của tôi (My Work), scoped to the viewer
   });
 
   // EMR items are scoped to a department (owner_department_id / department_ids),
-  // not a specific assignee user like Action - "my work" for EMR means "my
+  // not a specific assignee user like hành động - "my work" for EMR means "my
   // department's open EMR items", filtered client-side like the EMR
   // dashboard route already does for the same array-column reason.
   it("scopes to the viewer's own department - owner or member of department_ids - not every item in the org", () => {

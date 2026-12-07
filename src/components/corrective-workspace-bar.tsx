@@ -36,7 +36,7 @@ export async function CorrectiveWorkspaceBar({ active, year }: { active: Correct
   const capaClosed = capas.length - capaActive.length;
 
   const chips: FlowChip[] = [
-    { n: findingOverdue, tone: "danger", text: `${findingOverdue} Finding quá hạn - cần rà Action & minh chứng`, href: "/findings?overdue=1" },
+    { n: findingOverdue, tone: "danger", text: `${findingOverdue} phát hiện quá hạn - cần rà hành động & minh chứng`, href: "/findings?overdue=1" },
     { n: capaReviewOverdue, tone: "danger", text: `${capaReviewOverdue} CAPA quá hạn đánh giá hiệu lực`, href: "/capa?tab=review" },
     { n: capaPendingApproval, tone: "warning", text: `${capaPendingApproval} CAPA chờ phê duyệt`, href: "/capa?status=PENDING_APPROVAL" },
     { n: capaReviewDue - capaReviewOverdue, tone: "info", text: `${Math.max(0, capaReviewDue - capaReviewOverdue)} CAPA đang chờ đánh giá hiệu lực`, href: "/capa?tab=review" },
@@ -50,5 +50,5 @@ export async function CorrectiveWorkspaceBar({ active, year }: { active: Correct
     { key: "analytics", label: "Phân tích", href: "/capa?tab=analytics", count: null },
   ];
 
-  return <WorkspaceFlowBar ariaLabel="Luồng việc Khắc phục & CAPA" tabs={tabs} active={active} chips={chips} emptyText="Không có Finding hay CAPA nào cần xử lý gấp." />;
+  return <WorkspaceFlowBar ariaLabel="Luồng việc Khắc phục & CAPA" tabs={tabs} active={active} chips={chips} emptyText="Không có phát hiện hay CAPA nào cần xử lý gấp." />;
 }

@@ -49,7 +49,7 @@ export function PlanWorkflowClient({
     if (action === "SUBMIT" && !composerReady) { setMessage("Chưa đủ điều kiện xác nhận ban hành: cần hoàn thiện dữ liệu nguồn và ít nhất 01 nhiệm vụ đầy đủ."); return; }
     if (action === "SUBMIT" && !window.confirm(`Xác nhận kế hoạch đã được ký/đóng dấu ban hành và chuẩn bị tạo ${draftActionCount} nhiệm vụ triển khai?`)) return;
     if (action === "APPROVE") {
-      const parts = [`${draftActionCount} Action`];
+      const parts = [`${draftActionCount} hành động`];
       if (draftIndicatorCount > 0) parts.push(`${draftIndicatorCount} kỳ đo chỉ số`);
       if (draftMonitoringCount > 0) parts.push(`${draftMonitoringCount} đợt giám sát`);
       if (draftRecurringMonitoringCount > 0) parts.push(`${draftRecurringMonitoringCount} lịch giám sát định kỳ`);

@@ -18,7 +18,7 @@ describe("QLCL recurring blueprints", () => {
     expect(findRecurringBlueprint("N-05")?.scheduleNeedsChoice).toBe(true);
   });
 
-  it("maps KSK H2 to a monthly Action (reporting-obligation module was removed)", () => {
+  it("maps KSK H2 to a monthly hành động (reporting-obligation module was removed)", () => {
     const item = findRecurringBlueprint("KSK-H2-2026");
     expect(item?.automationKind).toBe("ACTION");
     expect(item?.monthDay).toBe(15);

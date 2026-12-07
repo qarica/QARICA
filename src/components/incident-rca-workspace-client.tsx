@@ -244,7 +244,7 @@ export function IncidentRcaWorkspaceClient({ recordId, onReadyChange }: { record
       <div className="rca-head">
         <div>
           <h3>RCA có cấu trúc · Timeline → Five Why → Fishbone → Root Cause</h3>
-          <p>Phân tích theo chuỗi nguyên nhân hệ thống. Không dùng RCA để tìm cá nhân chịu lỗi; nguyên nhân gốc phải dẫn được đến Action/CAPA có thể kiểm soát.</p>
+          <p>Phân tích theo chuỗi nguyên nhân hệ thống. Không dùng RCA để tìm cá nhân chịu lỗi; nguyên nhân gốc phải dẫn được đến hành động/CAPA có thể kiểm soát.</p>
         </div>
         <span className="rca-status">{ready ? "Đủ gate RCA" : status === "COMPLETED" ? "RCA đã hoàn tất" : "RCA chưa đủ gate"}</span>
       </div>
@@ -302,7 +302,7 @@ export function IncidentRcaWorkspaceClient({ recordId, onReadyChange }: { record
 
         <div className="rca-section">
           <h4>4. Nguyên nhân gốc</h4>
-          <p>Chỉ chốt nguyên nhân có thể giải thích chuỗi sự kiện và có căn cứ. Nguyên nhân gốc phải đủ cụ thể để chuyển thành Action/CAPA.</p>
+          <p>Chỉ chốt nguyên nhân có thể giải thích chuỗi sự kiện và có căn cứ. Nguyên nhân gốc phải đủ cụ thể để chuyển thành hành động/CAPA.</p>
           {similarCases.length ? <div className="alert warning" style={{ marginBottom: 10 }}>
             <strong>Sự cố tương tự đã có RCA hoàn tất - tham khảo, không sao chép nguyên văn:</strong>
             <div style={{ display: "grid", gap: 6, marginTop: 6 }}>
@@ -325,7 +325,7 @@ export function IncidentRcaWorkspaceClient({ recordId, onReadyChange }: { record
               <label>Nhóm<select disabled={!editable} value={row.category_code} onChange={(e) => patchRoot(index, { category_code: e.target.value })}><option value="">Chưa phân nhóm</option>{CATEGORIES.map((category) => <option key={category.code} value={category.code}>{category.label}</option>)}</select></label>
               <label>Nguyên nhân gốc *<DictationTextarea rows={2} disabled={!editable} value={row.cause_statement} onValueChange={(value) => patchRoot(index, { cause_statement: value })} placeholder="Nêu vấn đề hệ thống có thể can thiệp để giảm tái diễn; tránh chỉ ghi tên hoặc lỗi của một cá nhân." /></label>
               <label className="wide">Căn cứ chứng minh<DictationTextarea rows={2} disabled={!editable} value={row.evidence_basis} onValueChange={(value) => patchRoot(index, { evidence_basis: value })} placeholder="Nêu căn cứ dẫn đến kết luận nguyên nhân gốc: mốc Timeline, yếu tố Fishbone, Five Why (nếu dùng), HSBA hoặc dữ liệu liên quan." /></label>
-              <label className="root-check wide"><input type="checkbox" disabled={!editable} checked={row.action_required} onChange={(e) => patchRoot(index, { action_required: e.target.checked })} /> Cần Action/CAPA để kiểm soát nguyên nhân này</label>
+              <label className="root-check wide"><input type="checkbox" disabled={!editable} checked={row.action_required} onChange={(e) => patchRoot(index, { action_required: e.target.checked })} /> Cần hành động/CAPA để kiểm soát nguyên nhân này</label>
             </div>
             {editable && roots.length > 1 ? <div className="row-actions"><button type="button" className="button tertiary small" onClick={() => setRoots((current) => current.filter((_, i) => i !== index))}>Xóa nguyên nhân</button></div> : null}
           </div>)}

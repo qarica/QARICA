@@ -7,10 +7,10 @@ export function TqmPriorityBoard({ serious, overdueFindings, capaDue, outTarget,
   const items: PriorityItem[] = [
     ...extraItems,
     { label: "Sự cố nghiêm trọng", value: serious, href: "/incidents?filter=serious", tone: "risk", statusText: "Nghiêm trọng", action: "Mở điều tra/RCA" },
-    { label: "Finding quá hạn", value: overdueFindings, href: "/findings?overdue=1", tone: "risk", statusText: "Nghiêm trọng", action: "Rà Action & Evidence" },
+    { label: "Phát hiện quá hạn", value: overdueFindings, href: "/findings?overdue=1", tone: "risk", statusText: "Nghiêm trọng", action: "Rà hành động & minh chứng" },
     { label: "CAPA cần đánh giá", value: capaDue, href: "/capa?tab=review", tone: "watch", statusText: "Cần theo dõi", action: "Đánh giá hiệu lực" },
     { label: "Chỉ số ngoài mục tiêu", value: outTarget, href: "/indicators?attention=out", tone: "watch", statusText: "Cần theo dõi", action: "Xác minh dữ liệu" },
-    { label: "Action kế hoạch quá hạn", value: planOverdue, href: "/plans?filter=overdue", tone: "watch", statusText: "Cần theo dõi", action: "Điều phối lại" },
+    { label: "Hành động kế hoạch quá hạn", value: planOverdue, href: "/plans?filter=overdue", tone: "watch", statusText: "Cần theo dõi", action: "Điều phối lại" },
   ];
 
   // Khuôn Kho hóa chất cho CEO: chỉ hiện mục khác 0 (giống thanh "Cần xử lý"); tất cả bằng 0 thì 1 dòng báo yên.

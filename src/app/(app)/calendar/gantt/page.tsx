@@ -140,16 +140,16 @@ export default async function QualityGanttPage(){
     <PageHeader
       eyebrow={`KẾ HOẠCH & ĐIỀU HÀNH · CHU KỲ ${workYear}`}
       title="Gantt tiến độ"
-      description="Hiển thị trực tiếp Plan và Action có ngày thực tế trong hệ thống. Nếu hồ sơ chỉ có một mốc ngày, Gantt hiển thị milestone một ngày và không tự suy diễn ngày còn thiếu."
+      description="Hiển thị trực tiếp Plan và hành động có ngày thực tế trong hệ thống. Nếu hồ sơ chỉ có một mốc ngày, Gantt hiển thị milestone một ngày và không tự suy diễn ngày còn thiếu."
       icon="calendar-days"
       actions={<Link className="button secondary" href="/calendar">← Lịch công tác</Link>}
     />
-    <NavGroupBar group="calendar" active="/calendar" ariaLabel="Luồng việc Lịch công tác" emptyText="Không có Action kế hoạch nào quá hạn." />
+    <NavGroupBar group="calendar" active="/calendar" ariaLabel="Luồng việc Lịch công tác" emptyText="Không có hành động kế hoạch nào quá hạn." />
 
     {firstError?<div className="alert error">Một phần dữ liệu Gantt chưa tải được: {firstError.message}</div>:null}
     <section className="kpi-grid">
       <KpiCard icon="calendar-range" tone="blue" label="Kế hoạch có mốc" value={planCount} caption="Plan trong chu kỳ" />
-      <KpiCard icon="workflow" tone="purple" label="Action có mốc" value={actionCount} caption="Action năm công tác" />
+      <KpiCard icon="workflow" tone="purple" label="Hành động có mốc" value={actionCount} caption="Hành động năm công tác" />
       <KpiCard icon="list-checks" tone="green" label="Tổng dòng Gantt" value={rows.length} caption="Không sinh dữ liệu giả" />
       <KpiCard icon="calendar-days" tone="amber" label="Chu kỳ hiển thị" value={`${workYear}`} caption={`01/${workYear} – 12/${workYear}`} />
     </section>
