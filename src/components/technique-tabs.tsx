@@ -6,10 +6,8 @@ const TABS: { href: string; label: string; admin?: boolean }[] = [
   { href: "/technique-catalog/tong-quan", label: "Tổng quan" },
   { href: "/technique-catalog", label: "Danh mục kỹ thuật" },
   { href: "/technique-catalog/phe-duyet", label: "Phê duyệt theo khoa" },
-  { href: "/technique-catalog/chuan-hoa-tt23", label: "Chuẩn hóa TT23" },
   { href: "/technique-catalog/phan-quyen", label: "Phân quyền bác sĩ" },
-  { href: "/technique-catalog/doi-chieu", label: "Đối chiếu nguồn", admin: true },
-  { href: "/technique-catalog/nhap-nguon", label: "Nhập dữ liệu nguồn", admin: true },
+  { href: "/technique-catalog/du-lieu-nguon", label: "Dữ liệu nguồn & chuẩn hóa" },
 ];
 
 export function TechniqueTabs({ canManage = false }: { canManage?: boolean }) {

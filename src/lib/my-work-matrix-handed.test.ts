@@ -67,7 +67,7 @@ describe("Danh sách Việc của tôi có cột P1–P4 để nhìn nhanh", () 
 
 describe("hộp chuyển việc: lựa chọn gõ tên tự do chỉ hiện sau khi danh sách người đã tải xong", () => {
   it("điều kiện list !== null", () => {
-    expect(read("src/components/work-reassign-button.tsx")).toContain('source !== "WORK_PLAN" && list !== null && q.trim().length >= 2');
+    expect(read("src/components/work-reassign-button.tsx")).toContain('list !== null && q.trim().length >= 2');
   });
 });
 
@@ -83,7 +83,7 @@ describe("Việc của tôi đồng bộ việc giao từ module Công văn đ�
   it("hàng có nhãn Chủ trì/Phối hợp, hạn lấy từ việc (dự phòng hạn công văn), gộp vào danh sách việc được giao", () => {
     expect(page).toContain('`Công văn đến · ${t.lead_user_id===user.id||(user.primaryDepartmentId&&t.lead_department_id===user.primaryDepartmentId)?"Chủ trì":"Phối hợp"}`');
     expect(page).toContain("const dueDate=t.due_date||doc?.due_date||null;");
-    expect(page).toContain("...unifiedWorkPlanRows,...unifiedIncomingRows]");
+    expect(page).toContain("...unifiedEmrRows,...unifiedIncomingRows]");
   });
   it("liên kết về /incoming-documents khi có quyền xem công văn", () => {
     expect(page).toContain('href:canOpenIncoming?"/incoming-documents":"/tasks"');

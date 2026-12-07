@@ -9,7 +9,6 @@ describe("cách ly vai trò chỉ có menu Kho", () => {
     ["document-publications", 'requirePermission(user, "document_publication.view")'],
     ["incoming-documents", 'requirePermission(user, "incoming_documents.view")'],
     ["physician-license", 'requirePermission(user, "physician_license.view")'],
-    ["work-plans", 'requirePermission(user, "work_plans.view")'],
   ];
   for (const [dir, guard] of pages) {
     it(`trang /${dir} kiểm tra quyền xem ở cấp trang`, () => {
