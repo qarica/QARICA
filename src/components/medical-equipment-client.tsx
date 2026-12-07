@@ -288,8 +288,8 @@ export function MedicalEquipmentClient({ initialEquipment, departments, canManag
             { key: "status", label: "Trạng thái", render: (e) => <span className={`status-badge ${STATUS_BADGE_TONE[e.status]}`}>{STATUS_LABEL[e.status]}</span> },
             { key: "risk", label: "Phân loại", render: (e) => (e.risk_classification ? <span className="code-pill" title={RISK_CLASSIFICATION_LABEL[e.risk_classification]}>{e.risk_classification}</span> : "-") },
             { key: "qr", label: "QR / Lịch sử", render: (e) => (
-              <Link className="button tertiary small" href={`/medical-equipment/${e.id}`}>
-                <Icon name="qr-code" size={15} /> Chi tiết
+              <Link className="umc-detail-btn" href={`/medical-equipment/${e.id}`} title="Chi tiết / QR / Lịch sử">
+                Chi tiết <span aria-hidden="true">▾</span>
               </Link>
             ) },
             ...(canManage ? [{ key: "edit", label: "Sửa", render: (e: Equipment) => (

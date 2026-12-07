@@ -14,15 +14,20 @@ describe("Dashboard scope controls - removed the non-functional 'Phạm vi đư�
     expect(dashboard).not.toContain('style={{ pointerEvents: "none" }}');
   });
 
-  it("keeps the functional department <select> for hospital-scope users untouched", () => {
-    expect(dashboard).toContain('{isHospitalScope ? <select name="dept"');
-    expect(dashboard).toContain(": null}");
+  it("keeps the functional department <select> for hospital-scope users (in DashboardScopeForm)", () => {
+    const form = readFileSync("src/components/dashboard-scope-form.tsx", "utf8");
+    expect(dashboard).toContain("showDept={isHospitalScope}");
+    expect(form).toContain('<select name="dept"');
+    expect(form).toContain(": null}");
   });
 
-  it("still has exactly 3 scope controls left (from-date, asOf-date, Áp dụng) for the single-row layout", () => {
-    expect(dashboard).toContain('<VnDateInput name="from"');
-    expect(dashboard).toContain('<VnDateInput name="asOf"');
-    expect(dashboard).toContain('<button type="submit" className="button primary">Áp dụng</button>');
+  it("auto-loads on date/department change: from-date, asOf-date, no Áp dụng button", () => {
+    const form = readFileSync("src/components/dashboard-scope-form.tsx", "utf8");
+    expect(form).toContain('<VnDateInput name="from"');
+    expect(form).toContain('<VnDateInput name="asOf"');
+    expect(form).toContain("requestSubmit");
+    expect(form).not.toContain("Áp dụng");
+    expect(dashboard).not.toContain("Áp dụng</button>");
   });
 });
 

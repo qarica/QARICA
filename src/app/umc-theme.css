@@ -1029,7 +1029,7 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 
 /* ===== Nút "Xem chi tiết" nhấp nháy nhẹ (kiểu UMC) + đường chấm ngăn dòng =====
    Nhịp nhấp nháy chậm, chỉ khi chưa mở; tắt hoàn toàn nếu người dùng chọn giảm chuyển động. */
-@keyframes umcDetailPulse{0%,100%{box-shadow:0 0 0 0 rgba(29,78,216,.0)}50%{box-shadow:0 0 0 5px rgba(29,78,216,.16)}}
+@keyframes umcDetailPulse{0%,100%{background-color:#fff;border-color:#cfe0f7}50%{background-color:#e3eeff;border-color:#7aa7ee}}
 .workspace-app :is(.umc-detail-btn:not(.is-open),.incident-registry-view,.av2-round-view,.doc-item-toggle[aria-expanded="false"]){border-radius:999px;animation:umcDetailPulse 2.6s ease-in-out infinite}
 .workspace-app :is(.umc-detail-btn,.incident-registry-view,.av2-round-view,.doc-item-toggle):hover{animation:none;background:#dbeafe;color:#1d4ed8}
 @media (prefers-reduced-motion:reduce){.workspace-app :is(.umc-detail-btn,.incident-registry-view,.av2-round-view,.doc-item-toggle){animation:none!important}}
@@ -1076,3 +1076,27 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app :is(.toolbar,.toolbar-right,.module-toolbar,.page-actions,.table-toolbar,.panel-title,.actions)>.umc-xlsx,
 .workspace-app :is(.toolbar,.module-toolbar,.table-toolbar)>*>.umc-xlsx:last-child{margin-left:auto}
 .workspace-app details.umc-xlsx{display:inline-flex}
+
+
+/* ===== Lô chỉnh giao diện #8 ===== */
+/* Nút Chi tiết: luôn là viên thuốc, không pseudo-element/bóng tròn; nhấp nháy bằng nền+viền (không dùng box-shadow) */
+.workspace-app :is(.umc-detail-btn,.incident-registry-view,.av2-round-view)::before,
+.workspace-app :is(.umc-detail-btn,.incident-registry-view,.av2-round-view)::after{content:none!important;display:none!important}
+.workspace-app :is(.umc-detail-btn,.incident-registry-view,.av2-round-view){box-shadow:none!important;border-radius:999px!important;width:auto!important;height:auto!important;min-width:0!important;aspect-ratio:auto!important}
+/* Tab loại kho (Kho hóa chất / Kho vật tư) dùng ngoài .cw-bar nên cần style riêng */
+.workspace-app .page-stack>.cw-tabs{display:flex;gap:2px;padding:3px;background:#eef2f7;border-radius:10px;width:fit-content;max-width:100%;overflow-x:auto}
+.workspace-app .page-stack>.cw-tabs a{flex:0 0 auto;display:inline-flex;align-items:center;padding:6px 14px;font-weight:700;font-size:13px;color:#475569;white-space:nowrap;text-decoration:none;border-radius:8px}
+.workspace-app .page-stack>.cw-tabs a.active{background:#fff;color:var(--brand-dark,#172554);box-shadow:0 1px 4px rgba(15,31,54,.14)}
+.workspace-app .page-stack>.cw-tabs a+a{border-left:0}
+/* Cột thao tác Danh mục vật tư: không bóp nút Sửa */
+.workspace-app td.ls-act{white-space:nowrap;width:1%;text-align:right}
+.workspace-app td.ls-act .button{white-space:nowrap!important;width:auto!important;min-width:64px;overflow:visible}
+/* Ô chọn tệp dùng chung (thay nút "Choose File" mặc định của trình duyệt) */
+.workspace-app input[type="file"]{width:100%;min-height:44px;padding:8px 12px;border:1px dashed var(--line,#d5dfec);border-radius:12px;background:#f8fafc;font-size:13px;color:#46555c;cursor:pointer}
+.workspace-app input[type="file"]::file-selector-button{margin-right:12px;border:1px solid var(--line,#d5dfec);background:#fff;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;color:var(--brand,#1D4ED8);cursor:pointer}
+.workspace-app input[type="file"]:hover{background:#eff5ff}
+/* Thanh cuộn sidebar: ẩn thanh (vẫn cuộn được) để không bị nút thu gọn cắt đứt */
+.workspace-app .sidebar-nav{scrollbar-width:none}
+.workspace-app .sidebar-nav::-webkit-scrollbar{display:none}
+.workspace-app .doc-form-row .doc-task-field :is(input,select,.vn-date-input){height:48px;min-height:48px;box-sizing:border-box}
+.workspace-app .doc-form-row .doc-task-field .vn-date-input input{height:100%;min-height:0}

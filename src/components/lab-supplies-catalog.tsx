@@ -81,7 +81,7 @@ export function LabCatalog({ supplyKind, items, canManage, search, seed, onOpen,
                 <td className="ls-num">{i.unit_price === null || i.unit_price === undefined ? "-" : formatMoney(i.unit_price)}</td>
                 <td className="ls-num">{i.expiry_warning_days} ngày</td>
                 {canManage ? (
-                  <td className="ls-num"><button type="button" className="button tertiary small" onClick={() => { setFormError(""); setForm({ id: i.id, code: i.code, barcode: i.barcode || "", name: i.name, category: i.category, unit: i.unit, manufacturer: i.manufacturer || "", storage_condition: i.storage_condition || "", min_stock: String(num(i.min_stock)), unit_price: i.unit_price === null || i.unit_price === undefined ? "" : String(i.unit_price), expiry_warning_days: String(i.expiry_warning_days), is_active: i.is_active, notes: i.notes || "" }); }}><Icon name="pencil" size={15} /> Sửa</button></td>
+                  <td className="ls-act"><button type="button" className="button tertiary small" onClick={() => { setFormError(""); setForm({ id: i.id, code: i.code, barcode: i.barcode || "", name: i.name, category: i.category, unit: i.unit, manufacturer: i.manufacturer || "", storage_condition: i.storage_condition || "", min_stock: String(num(i.min_stock)), unit_price: i.unit_price === null || i.unit_price === undefined ? "" : String(i.unit_price), expiry_warning_days: String(i.expiry_warning_days), is_active: i.is_active, notes: i.notes || "" }); }}><Icon name="pencil" size={15} /> Sửa</button></td>
                 ) : null}
               </tr>
             ))}

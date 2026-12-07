@@ -154,7 +154,7 @@ export function EmrTimelineMilestonesClient({ canManage, year }: { canManage: bo
     return (
       <Fragment key={node.id}>
         <tr className={depth > 0 ? "emr-timeline-child-row" : undefined}>
-          <td>{kids.length ? <button type="button" className="icon-button" onClick={() => toggleExpanded(node.id)} aria-expanded={isOpen} aria-label={isOpen ? "Thu gọn" : "Mở rộng"}>{isOpen ? "▾" : "▸"}</button> : null}</td>
+          <td>{kids.length ? <button type="button" className={`umc-detail-btn${isOpen ? " is-open" : ""}`} onClick={() => toggleExpanded(node.id)} aria-expanded={isOpen} aria-label={isOpen ? "Thu gọn" : "Mở rộng"}>Chi tiết <span aria-hidden="true">{isOpen ? "▴" : "▾"}</span></button> : null}</td>
           <td style={depth ? { paddingLeft: depth * 28 } : undefined}>
             {depth ? "↳ " : null}
             <strong>{node.title}</strong>

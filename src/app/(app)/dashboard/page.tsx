@@ -17,7 +17,7 @@ import { getWorkYear } from "@/lib/work-year";
 import { countCapaEffectivenessDue, countOutOfTargetIndicators, countOverdueFindings, countSeriousOpenIncidents, sumOverduePlanActions } from "@/lib/quality-priority-signals";
 import { incidentHarmClassification, incidentDomainDistribution } from "@/lib/incident-dashboard";
 
-import { VnDateInput } from "@/components/vn-date-input";
+import { DashboardScopeForm } from "@/components/dashboard-scope-form";
 const CLOSED = new Set(["CANCELLED", "ARCHIVED", "INACTIVE", "RETIRED"]);
 
 function todayHcm() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date()); }
@@ -354,12 +354,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <h1>{greeting.heading}</h1>
         <p>{greeting.dateLabel} · Tình hình chất lượng toàn bệnh viện</p>
       </div>
-      <form className="scope-controls" method="get">
-        <VnDateInput name="from" defaultValue={from} max={today} className="button secondary" title="Từ ngày" />
-        <VnDateInput name="asOf" defaultValue={today} max={todayHcm()} className="button secondary" title="Đến ngày" />
-        {isHospitalScope ? <select name="dept" defaultValue={selectedDept} className="button secondary"><option value="">Toàn bệnh viện</option>{((departmentsRes.data ?? []) as any[]).map((d: any) => <option key={d.id} value={d.id}>{d.short_name || d.name}</option>)}</select> : null}
-        <button type="submit" className="button primary">Áp dụng</button>
-      </form>
+      <DashboardScopeForm from={from} asOf={today} maxDate={todayHcm()} showDept={isHospitalScope} dept={selectedDept} departments={((departmentsRes.data ?? []) as any[]).map((d: any) => ({ id: d.id, label: d.short_name || d.name }))} />
     </div>
 
 
