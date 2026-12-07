@@ -69,7 +69,7 @@ export function PersonalReminders({organizationId,userId}:{organizationId:string
    .pr-more>summary{cursor:pointer;font-size:12px;font-weight:700;color:#52656d;padding:2px 0}
    .pr-more-body{display:grid;gap:8px;padding:8px 0 2px}
    .pr-chip-row{display:flex;gap:6px;flex-wrap:wrap}
-   .pr-chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:700;color:#475569}
+   .pr-chip{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font-size:11px;font-weight:700;color:#475569}
    .pr-chip.active{background:var(--brand);border-color:var(--brand);color:#fff}
    .pr-remind-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
    .pr-time{width:auto;min-width:110px}
