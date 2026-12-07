@@ -1016,3 +1016,18 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app :is(.gqc-tabs,.doc-view-tabs,.pt-view-tabs,.pw-tabs,.ls-tabs,.recurring-cadence-tabs,.ptd-tabs,.work-tabs)>:is(a,button):hover{background:#f8fafc!important}
 .workspace-app :is(.gqc-tabs,.doc-view-tabs,.pt-view-tabs,.pw-tabs,.ls-tabs,.recurring-cadence-tabs,.ptd-tabs,.work-tabs)>:is(a,button):is(.active,[aria-selected="true"],[aria-pressed="true"],[aria-current]){background:#fff!important;color:var(--brand-dark,#172554)!important;box-shadow:0 1px 4px rgba(15,31,54,.14)!important}
 @media(max-width:760px){.workspace-app :is(.gqc-tabs,.doc-view-tabs,.pt-view-tabs,.pw-tabs,.ls-tabs,.recurring-cadence-tabs,.ptd-tabs,.work-tabs){flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+
+/* ===== Hệ nút/tab/chip thống nhất cho MỌI màn hình (nạp cuối cùng, thắng các lớp trước) =====
+   Một bán kính (8px), một cách đổ bóng/hover/focus; huy hiệu trạng thái và ô đếm số vẫn là viên thuốc (không thao tác được). */
+.workspace-app :is(.button,button.button,a.button){
+  border-radius:8px!important;font-weight:600;letter-spacing:.005em;
+  transition:background-color .15s,border-color .15s,box-shadow .15s,color .15s}
+.workspace-app :is(.button.secondary,.button.tertiary){border-color:#cdd8e6;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.workspace-app .button.secondary:hover:not(:disabled),.workspace-app .button.tertiary:hover:not(:disabled){background:#f1f5fb;border-color:#a9bbd3;color:#172554}
+.workspace-app .button.primary:hover:not(:disabled){background:#1e40af;box-shadow:0 3px 10px rgba(29,78,216,.32)!important}
+.workspace-app .button.danger:hover:not(:disabled){background:#fecaca}
+.workspace-app :is(.button,.icon-button,.cw-tabs a,.cw-attn-item,.pr-chip,.recurring-cadence-tabs button):focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+.workspace-app :is(.cw-attn-item,.pr-chip,.recurring-cadence-tabs button,.notification-filters button){border-radius:8px!important}
+.workspace-app .cw-tabs a{border-radius:8px!important}
+.workspace-app .cw-tabs a:hover{background:rgba(255,255,255,.7);color:#172554}
+.workspace-app :is(.icon-button,.header-icon){border-radius:8px!important}
