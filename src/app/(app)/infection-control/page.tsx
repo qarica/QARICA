@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/page-header";
 import { InfectionControlCasesClient } from "@/components/infection-control-cases-client";
 import { hasPermission, requirePermission, requireUserContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getWorkYear } from "@/lib/work-year";
 import { NavGroupBar } from "@/components/nav-group-bar";
 
@@ -23,7 +24,7 @@ export default async function InfectionControlCasesPage({ searchParams }: { sear
 
   const [departmentsRes, casesRes] = await Promise.all([
     supabase.from("departments").select("id,name").eq("organization_id", user.organizationId).eq("is_active", true).order("name"),
-    supabase.from("infection_control_cases").select(SELECT).eq("organization_id", user.organizationId).gte("detected_date", yearFrom).lte("detected_date", yearTo).order("detected_date", { ascending: false }),
+    createAdminClient().from("infection_control_cases").select(SELECT).eq("organization_id", user.organizationId).gte("detected_date", yearFrom).lte("detected_date", yearTo).order("detected_date", { ascending: false }),
   ]);
 
   return (
