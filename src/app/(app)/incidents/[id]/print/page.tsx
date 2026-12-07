@@ -4,6 +4,7 @@ import { IncidentPrintActions } from "@/components/incident-print-actions";
 import { hasAnyPermission, requireUserContext } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 const HARM: Record<string,string> = { NEAR_MISS:"Near-miss", NO_HARM:"Không tổn hại", MILD:"Nhẹ", MODERATE:"Trung bình", SEVERE:"Nặng", DEATH:"Tử vong" };
 const STATUS: Record<string,string> = { REPORTED:"Mới báo cáo", RETURNED:"Cần bổ sung", TRIAGED:"Đã xác minh", INVESTIGATION_REQUIRED:"Cần điều tra", INVESTIGATING:"Đang điều tra", ACTION_FOLLOW_UP:"Theo dõi hành động", AWAITING_CLOSURE:"Chờ đóng", CLOSED:"Đã đóng" };
@@ -24,7 +25,7 @@ export default async function IncidentPrintPage({ params }: { params: Promise<{ 
   if (!incident) notFound();
 
   const [{ data: report }, { data: investigation }, { data: department }, { data: actions }, { count: evidenceCount }] = await Promise.all([
-    supabase.from("incident_reports").select("report_type,reporter_name_snapshot,reporter_department_name_snapshot,reporter_identity_confidential,initial_description,initial_harm_assessment,initial_response_description,patient_name,patient_code,mandatory_report_flag,created_at").eq("incident_id", incident.id).order("created_at", { ascending: true }).limit(1).maybeSingle(),
+    createAdminClient().from("incident_reports").select("report_type,reporter_name_snapshot,reporter_department_name_snapshot,reporter_identity_confidential,initial_description,initial_harm_assessment,initial_response_description,patient_name,patient_code,mandatory_report_flag,created_at").eq("incident_id", incident.id).order("created_at", { ascending: true }).limit(1).maybeSingle(),
     supabase.from("incident_investigations").select("investigation_type,started_at,completed_at,verified_event_summary,harm_conclusion,rca_required,conclusion,status").eq("incident_id", incident.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     incident.incident_location_department_id ? supabase.from("departments").select("name,short_name").eq("id", incident.incident_location_department_id).maybeSingle() : Promise.resolve({ data: null }),
     supabase.from("record_links").select("target_record_id").eq("source_record_id", recordId).eq("relation_type", "HAS_ACTION"),

@@ -11,6 +11,7 @@ import { hcmMonthNumber, incidentAttentionRank, incidentDomainDistribution, inci
 import { isOperationallyHiddenStatus } from "@/lib/operational-record";
 import { routeForRecord } from "@/lib/record-route";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getModuleUx } from "@/lib/module-ux";
 import { INCIDENT_CLOSED } from "@/lib/quality-priority-signals";
 import { getWorkYear } from "@/lib/work-year";
@@ -39,7 +40,7 @@ export default async function IncidentsPage({searchParams}:{searchParams:Promise
  const domainNameById=new Map<string,string>((domainsRes.data??[]).map((d:any)=>[String(d.id),String(d.name)]));
  const domainLabelByRecord=new Map<string,string>();((domainLinksRes.data??[]) as any[]).forEach((l:any)=>{const name=domainNameById.get(String(l.domain_id));if(!name)return;const key=String(l.record_id);const cur=domainLabelByRecord.get(key);domainLabelByRecord.set(key,cur?`${cur}, ${name}`:name)});
  const incidentIds=((incidentsRes.data??[]) as any[]).map((x:any)=>x.id);
- const incidentReportsRes=incidentIds.length?await supabase.from("incident_reports").select("incident_id,reporter_name_snapshot,reporter_identity_confidential,created_at").in("incident_id",incidentIds):{data:[],error:null} as any;
+ const incidentReportsRes=incidentIds.length?await createAdminClient().from("incident_reports").select("incident_id,reporter_name_snapshot,reporter_identity_confidential,created_at").in("incident_id",incidentIds):{data:[],error:null} as any;
  const reporterByIncident=new Map<string,{name:string;confidential:boolean;createdAt:string}>();((incidentReportsRes.data??[]) as any[]).forEach((r:any)=>{const key=String(r.incident_id);const createdAt=String(r.created_at||"");const cur=reporterByIncident.get(key);if(!cur||createdAt<cur.createdAt)reporterByIncident.set(key,{name:r.reporter_name_snapshot||"",confidential:!!r.reporter_identity_confidential,createdAt})});
  const incidentIdByRecordId=new Map(((incidentsRes.data??[]) as any[]).map((x:any)=>[String(x.record_id),String(x.id)]));
  const domainBars=domainDistribution.rows.map((row,index)=>({label:row.label,value:row.value,tone:(index<3?"brand":index<6?"blue":"slate") as any}));
