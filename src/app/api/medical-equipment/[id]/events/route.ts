@@ -11,7 +11,7 @@ const dateOrNull = (value: unknown) => {
 };
 
 async function loadEquipment(admin: ReturnType<typeof createAdminClient>, id: string) {
-  const { data } = await admin.from("medical_equipment").select("id,organization_id").eq("id", id).maybeSingle();
+  const { data } = await admin.from("medical_equipment").select("id,organization_id,status").eq("id", id).maybeSingle();
   return data;
 }
 
@@ -60,6 +60,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (departmentError) return NextResponse.json({ error: departmentError.message }, { status: 400 });
     if (!department) return NextResponse.json({ error: "Khoa/phòng không hợp lệ." }, { status: 400 });
   }
+
+  if ((eventType === "ASSIGN" || eventType === "TRANSFER") && !toDepartmentId) return NextResponse.json({ error: "Chọn khoa/phòng nhận khi giao hoặc điều chuyển thiết bị." }, { status: 400 });
+  if ((eventType === "MAINTENANCE_START" || eventType === "MAINTENANCE_DONE") && (equipment as any).status === "INACTIVE") return NextResponse.json({ error: "Thiết bị đã ngừng sử dụng, không ghi nhận bảo trì." }, { status: 409 });
+  if (eventType === "MAINTENANCE_DONE" && (equipment as any).status !== "MAINTENANCE") return NextResponse.json({ error: "Thiết bị chưa ở trạng thái bảo trì để ghi nhận hoàn tất." }, { status: 409 });
+  if (clean(body.event_date) && !dateOrNull(body.event_date)) return NextResponse.json({ error: "Ngày sự kiện không hợp lệ." }, { status: 400 });
 
   const eventDate = dateOrNull(body.event_date) || new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
 
