@@ -95,7 +95,8 @@
 /* Bảng rộng trên màn hình lớn: ép vừa khung, ô xuống dòng; chỉ khi vẫn tràn mới chuyển thẻ */
 .workspace-app table.umc-fit{width:100%!important;min-width:0!important;table-layout:auto}
 .workspace-app table.umc-fit :is(th,td){white-space:normal!important;padding:8px 6px!important;min-width:0!important;max-width:none!important}
-.workspace-app table.umc-fit :is(.button,.status-badge){white-space:nowrap}
+.workspace-app table.umc-fit .status-badge{white-space:nowrap}
+.workspace-app table.umc-fit .button{white-space:normal;text-align:left;line-height:1.3;height:auto;padding-top:5px;padding-bottom:5px}
 .workspace-app table.umc-fit td{overflow-wrap:break-word}
 .workspace-app table.umc-fit th{overflow-wrap:normal;word-break:normal}
 .workspace-app .status-badge{white-space:nowrap}
@@ -1071,3 +1072,7 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .umc-xlsx::before{content:"";width:20px;height:20px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='3' width='18' height='18' rx='3' fill='%23107c41'/%3E%3Cpath d='M8 7.5l8 9M16 7.5l-8 9' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")}
 .workspace-app .umc-xlsx:hover{background:#e8f1fb!important}
 .workspace-app .umc-xlsx[disabled],.workspace-app .umc-xlsx[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+/* Vị trí nút Excel thống nhất: luôn ở mép PHẢI của thanh công cụ/tiêu đề chứa nó */
+.workspace-app :is(.toolbar,.toolbar-right,.module-toolbar,.page-actions,.table-toolbar,.panel-title,.actions)>.umc-xlsx,
+.workspace-app :is(.toolbar,.module-toolbar,.table-toolbar)>*>.umc-xlsx:last-child{margin-left:auto}
+.workspace-app details.umc-xlsx{display:inline-flex}
