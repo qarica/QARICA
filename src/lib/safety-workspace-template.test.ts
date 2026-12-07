@@ -9,7 +9,7 @@ describe("Sự cố & Phản ánh theo khuôn Kho hóa chất", () => {
   const table = readFileSync("src/components/incident-registry-table.tsx", "utf8");
 
   it("thanh dùng chung có đủ luồng việc, mỗi tab theo đúng quyền của trang đích, dùng chung khuôn WorkspaceFlowBar", () => {
-    for (const label of ["Sự cố đang xử lý", "Điều tra / RCA", "Đã đóng", "Phản ánh / Góp ý", "Bài học / Cảnh báo", "Phân tích"]) expect(bar).toContain(`label: "${label}"`);
+    for (const label of ["Tiếp nhận & xử lý", "Điều tra / RCA", "Bài học / Cảnh báo", "Phân tích", "Sự cố đang xử lý", "Sự cố đã đóng", "Phản ánh / Góp ý"]) expect(bar).toContain(`label: "${label}"`);
     expect(bar).toContain("<WorkspaceFlowBar ");
     expect(bar).toContain('export const SAFETY_ALERT_PERMISSIONS = ["safety_alert.view", "safety_alert.edit", "safety_alert.publish"];');
     expect(readFileSync("src/app/(app)/feedback/page.tsx", "utf8")).toContain('topSlot={<SafetyWorkspaceBar active="feedback" year={year} />}');

@@ -14,7 +14,7 @@ const LABEL: Record<string, string> = {
   CLOSED: "Đã đóng",
 };
 
-type DraftAction = "TRIAGE" | "CREATE_FINDING" | "MARK_RESPONDED" | "CLOSE" | null;
+type DraftAction = "TRIAGE" | "CREATE_FINDING" | "MARK_RESPONDED" | "CLOSE" | "CONVERT_TO_INCIDENT" | null;
 
 export function FeedbackWorkflowClient({
   recordId,
@@ -22,12 +22,16 @@ export function FeedbackWorkflowClient({
   canManage,
   evidence,
   finding,
+  incident = null,
+  canConvert = false,
 }: {
   recordId: string;
   status: string;
   canManage: boolean;
   evidence: number;
   finding: { href: string; status: string } | null;
+  incident?: { href: string; code: string } | null;
+  canConvert?: boolean;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -97,6 +101,7 @@ export function FeedbackWorkflowClient({
     : draftAction === "CREATE_FINDING" ? "Mô tả vấn đề hệ thống cần khắc phục"
     : draftAction === "MARK_RESPONDED" ? "Nội dung/kết quả phản hồi đã gửi khách hàng"
     : draftAction === "CLOSE" ? "Kết luận đóng luồng phản hồi"
+    : draftAction === "CONVERT_TO_INCIDENT" ? "Lý do chuyển thành sự cố (vì sao đây là sự cố an toàn)"
     : "";
 
   return (
@@ -124,7 +129,17 @@ export function FeedbackWorkflowClient({
           </div>
         ) : null}
 
+        {incident ? (
+          <div className="alert info">
+            Đã chuyển thành sự cố: <Link href={incident.href}><strong>{incident.code}</strong></Link>. Phản ánh này vẫn cần phản hồi người phản ánh.
+          </div>
+        ) : null}
+
         <div className="feedback-actions">
+          {canManage && canConvert && !incident && status !== "CLOSED" ? (
+            <button className="button secondary" disabled={busy} onClick={() => openDraft("CONVERT_TO_INCIDENT")}>Chuyển thành sự cố</button>
+          ) : null}
+
           {canManage && status === "RECEIVED" ? (
             <button className="button primary" disabled={busy} onClick={() => openDraft("TRIAGE")}>Phân loại phản ánh</button>
           ) : null}
