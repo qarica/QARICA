@@ -87,13 +87,7 @@
 /* Cỡ chữ nền dễ đọc, không to quá */
 .workspace-app main{font-size:14.5px;line-height:1.5}
 .workspace-app .page-header h1{font-size:clamp(21px,2.1vw,26px)!important}
-/* màn hình rộng: thẻ chia 3 cột, nhãn nằm trên giá trị để thẻ không bị quá dài */
-@media(min-width:900px){
-  .workspace-app table.umc-cards tbody tr{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 18px;padding:10px 16px}
-  .workspace-app table.umc-cards tbody td{grid-template-columns:1fr;gap:2px;border-bottom:0!important;padding:5px 0!important}
-  .workspace-app table.umc-cards tbody td[colspan]{grid-column:1/-1}
-  .workspace-app table.umc-cards tbody td:last-child{grid-column:1/-1;border-top:1px dashed #d9e2ee!important;padding-top:8px!important}
-}
+/* Màn hình rộng: KHÔNG chia thẻ nhiều cột — mỗi bản ghi giữ 1 hàng (thẻ chỉ dùng cho màn hẹp). */
 .workspace-app table.umc-cards tbody td>*{justify-self:start;max-width:100%}
 .workspace-app table.umc-cards tbody td>.status-badge,.workspace-app table.umc-cards tbody td>.pill{width:fit-content}
 
@@ -343,7 +337,7 @@ table.role-matrix td:not(:first-child) input[type=checkbox]{margin:0}
 .workspace-app table.umc-fit :is(th,td):last-child{padding-right:14px!important}
 /* Hàng KPI 6 ô: 6 ô một hàng (rộng), 3 ô/hàng (vừa), 2 ô/hàng (hẹp) - không để 5 + 1 */
 .workspace-app :is(.kpi-grid,.kpis,.kpi-row,.iq-kpis):has(>:nth-child(6):last-child){grid-template-columns:repeat(6,minmax(0,1fr))!important}
-@media(max-width:1100px){.workspace-app :is(.kpi-grid,.kpis,.kpi-row,.iq-kpis):has(>:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:760px){.workspace-app :is(.kpi-grid,.kpis,.kpi-row,.iq-kpis):has(>:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:600px){.workspace-app :is(.kpi-grid,.kpis,.kpi-row,.iq-kpis):has(>:nth-child(6):last-child){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 /* Việc của tôi: cột Loại đủ rộng để không bẻ 3-5 dòng; nhãn ô ma trận thu gọn được xuống dòng thay vì cắt "..." */
 .workspace-app .tqm-my-work .all-table :is(th,td):nth-child(3){min-width:100px}
