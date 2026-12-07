@@ -729,7 +729,7 @@ export function PlanComposerClient({
                       {task.automation_outputs.length ? (
                         <>
                           <div className="qa-title">Đã chọn {task.automation_outputs.length} đầu ra bổ sung</div>
-                          <div className="qa-copy">Một nhiệm vụ luôn tạo 01 Action. Các đầu ra dưới đây được tạo thêm và liên kết cùng việc khắc phục khi kế hoạch được phê duyệt.</div>
+                          <div className="qa-copy">Một nhiệm vụ luôn tạo 01 việc khắc phục. Các đầu ra dưới đây được tạo thêm và liên kết cùng việc khắc phục khi kế hoạch được phê duyệt.</div>
                         </>
                       ) : suggestions.length ? (
                         <>
@@ -738,7 +738,7 @@ export function PlanComposerClient({
                         </>
                       ) : (
                         <>
-                          <div className="qa-title">Đầu ra mặc định: Chỉ Action</div>
+                          <div className="qa-title">Đầu ra mặc định: Chỉ việc khắc phục</div>
                           <div className="qa-copy">Nếu đây là đầu việc thông thường, không cần chọn thêm đầu ra.</div>
                         </>
                       )}
@@ -763,7 +763,7 @@ export function PlanComposerClient({
                         emptyText="Không có loại đầu ra."
                       />
                     </label>
-                    <div className="tiny muted" style={{ marginTop: 5 }}>Không chọn mục nào = chỉ tạo Action. Có thể chọn đồng thời Giám sát, Báo cáo, Tự đánh giá, Đánh giá nội bộ, Chỉ số hoặc Đề án cải tiến.</div>
+                    <div className="tiny muted" style={{ marginTop: 5 }}>Không chọn mục nào = chỉ tạo việc khắc phục. Có thể chọn đồng thời Giám sát, Báo cáo, Tự đánh giá, Đánh giá nội bộ, Chỉ số hoặc Đề án cải tiến.</div>
                   </div>
 
                   {task.automation_outputs.map((output) => {
@@ -843,7 +843,7 @@ export function PlanComposerClient({
                         )}
 
                         <div className="qa-preview">
-                          Khi phê duyệt: <strong>Action</strong> + <strong>{automationKindLabel(output.kind)}</strong>.
+                          Khi phê duyệt: <strong>Việc khắc phục</strong> + <strong>{automationKindLabel(output.kind)}</strong>.
                           {selectedLabel ? <> Dữ liệu nguồn: <strong>{selectedLabel}</strong>.</> : null}
                         </div>
                       </div>

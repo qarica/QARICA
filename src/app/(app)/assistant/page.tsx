@@ -236,7 +236,7 @@ export default async function QualityAssistantPage() {
       tone: days < 0 ? "danger" : "warning",
       priority: days < 0 ? 92 : 79 - days,
       mine: isMine(feedback.record_id),
-      nextAction: "Xác minh nội dung và phản hồi đúng hạn; nếu là vấn đề hệ thống, chuyển điểm chưa đạt/Action/CAPA.",
+      nextAction: "Xác minh nội dung và phản hồi đúng hạn; nếu là vấn đề hệ thống, chuyển điểm chưa đạt/việc khắc phục/CAPA.",
     });
   }
 
