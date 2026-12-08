@@ -183,7 +183,7 @@ describe("Chuẩn dữ liệu XML theo QĐ 3556", () => {
     expect(BED_CODE_RE.test("H.5.020")).toBe(false);
   });
   it("phát hiện nhiều mã bệnh chính, >12 mã kèm theo, sai mã giường", () => {
-    const f = runXmlStandardChecks(parseXmlExtras(rows, 0));
+    const f = runXmlStandardChecks(parseXmlExtras(rows, 0), { standard: "3556" });
     const codes = f.map((x) => `${x.case_ref}:${x.rule_code}`);
     expect(codes).toContain("C1:XML_ICD_MAIN_MULTIPLE");
     expect(codes).toContain("C1:XML_ICD_SECONDARY_OVER_12");
@@ -191,8 +191,8 @@ describe("Chuẩn dữ liệu XML theo QĐ 3556", () => {
     expect(codes.filter((c) => c.startsWith("C2:"))).toEqual([]);
   });
   it("trần cùng chi trả 6 TLCS chỉ chạy khi có lương cơ sở, không hard-code", () => {
-    expect(runXmlStandardChecks(parseXmlExtras(rows, 0)).some((x) => x.rule_code === "XML_COPAY_OVER_6TLCS")).toBe(false);
-    const f = runXmlStandardChecks(parseXmlExtras(rows, 0), { basicSalary: 2_000_000 });
+    expect(runXmlStandardChecks(parseXmlExtras(rows, 0), { standard: "3556" }).some((x) => x.rule_code === "XML_COPAY_OVER_6TLCS")).toBe(false);
+    const f = runXmlStandardChecks(parseXmlExtras(rows, 0), { basicSalary: 2_000_000, standard: "3556" });
     const c = f.find((x) => x.rule_code === "XML_COPAY_OVER_6TLCS");
     expect(c?.case_ref).toBe("C1");
     expect(c?.amount_at_risk).toBe(3_000_000);
@@ -240,7 +240,7 @@ describe("danh mục thuốc có ICD chỉ định/chống chỉ định (file D
 
 describe("QĐ 3556 cột H: trường mới/sửa đổi", () => {
   const hdr = ["MA_LK", "MA_DICH_VU", "MA_BENH_CHINH", "MA_BENH_KT", "MA_BENH_KHAC", "MA_LOAI_KCB", "MAHUYEN_CU_TRU"];
-  const codes = (data: string[][]) => runXmlStandardChecks(parseXmlExtras([hdr, ...data], 0)).map((x) => `${x.case_ref}:${x.rule_code}`);
+  const codes = (data: string[][]) => runXmlStandardChecks(parseXmlExtras([hdr, ...data], 0), { standard: "3556" }).map((x) => `${x.case_ref}:${x.rule_code}`);
   it("bắt độ dài, dấu phân cách, MA_BENH_KHAC trùng và mã huyện", () => {
     const f = codes([
       ["A", "X", "I10.123456", "E11,E78", "E11", "01;02;03;04", "123"],
@@ -248,5 +248,20 @@ describe("QĐ 3556 cột H: trường mới/sửa đổi", () => {
     ]);
     expect(f).toEqual(expect.arrayContaining(["A:XML_FIELD_TOO_LONG", "A:XML_ICD_SEPARATOR", "A:XML_ICD_OTHER_OVERLAP", "A:XML_HUYEN_NOT_NULL"]));
     expect(f.filter((c) => c.startsWith("B:"))).toEqual([]);
+  });
+});
+
+describe("Mặc định theo chuẩn 3176 (cổng đang chạy): không báo sai theo quy định 3556", () => {
+  const hdr = ["MA_LK", "MA_DICH_VU", "MA_BENH_CHINH", "MA_BENH_KT", "MA_BENH_KHAC", "MA_GIUONG", "MAHUYEN_CU_TRU", "T_BNCCT", "T_BNCCT_LK"];
+  const data = [["A", "X", "I10", "E11", "E11", "H001", "123", "5000000", "10000000"]];
+  it("giường H001 và mã huyện hợp lệ ở 3176, nhưng bị cảnh báo ở 3556", () => {
+    const old = runXmlStandardChecks(parseXmlExtras([hdr, ...data], 0), { basicSalary: 2_000_000 });
+    expect(old).toEqual([]);
+    const next = runXmlStandardChecks(parseXmlExtras([hdr, ...data], 0), { basicSalary: 2_000_000, standard: "3556" }).map((x) => x.rule_code);
+    expect(next).toEqual(expect.arrayContaining(["XML_BED_CODE_FORMAT", "XML_HUYEN_NOT_NULL", "XML_ICD_OTHER_OVERLAP", "XML_COPAY_OVER_6TLCS"]));
+  });
+  it("chuẩn 3176 vẫn bắt mã giường sai và nhiều mã bệnh chính", () => {
+    const f = runXmlStandardChecks(parseXmlExtras([hdr, ["B", "X", "I10;E11", "", "", "H.4.020", "", "", ""]], 0)).map((x) => x.rule_code);
+    expect(f).toEqual(expect.arrayContaining(["XML_BED_CODE_FORMAT", "XML_ICD_MAIN_MULTIPLE"]));
   });
 });
