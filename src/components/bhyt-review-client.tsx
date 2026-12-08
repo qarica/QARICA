@@ -153,6 +153,10 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
             <p className="scope-note">Phần mềm không nối HIS: xuất file từ HIS (.xlsx/.csv) gồm mã ca/mã HSBA, khoa, ICD, mã dịch vụ/thuốc/VTYT, số lượng, đơn giá, thành tiền, ngày. <strong>Không đưa họ tên, ngày sinh, CCCD</strong>. Dòng dữ liệu gốc không được lưu, chỉ lưu các ca nghi sai lệch.</p>
             <div className="tc-actions">
               <input ref={fileRef} type="file" accept=".xlsx,.csv" aria-label="File xuất từ HIS" onChange={() => setPreview(null)} />
+              <select value={xmlStandard} onChange={(e) => { setXmlStandard(e.target.value as "3176" | "3556"); setPreview(null); }} aria-label="Chuẩn dữ liệu XML" className="tc-select">
+                <option value="3176">QĐ 3176 (chuẩn cổng giám định đang chạy)</option>
+                <option value="3556">QĐ 3556 (chuẩn mới, cổng chưa áp dụng)</option>
+              </select>
               <button type="button" className="button secondary" disabled={busy} onClick={() => runImport("preview")}>Kiểm tra thử</button>
               {preview && !preview.sample ? null : preview ? <button type="button" className="button primary" disabled={busy || !preview.findings} onClick={() => runImport("commit")}>Ghi {preview.findings} ca vào sổ</button> : null}
             </div>
@@ -166,11 +170,7 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
             <details className="tc-details bhyt-advanced">
               <summary>Thiết lập nâng cao (tùy chọn, cấu hình một lần)</summary>
               <p className="subline">Chỉ cần khi muốn kiểm trần cùng chi trả, giới hạn số lượng hoặc quy tắc chẩn đoán. Nhập file HIS ở trên không cần các mục này.</p>
-              <label className="field">Chuẩn dữ liệu XML để rà soát</label>
-              <select value={xmlStandard} onChange={(e) => { setXmlStandard(e.target.value as "3176" | "3556"); setPreview(null); }} aria-label="Chuẩn dữ liệu XML" className="tc-select">
-                <option value="3176">QĐ 3176 (chuẩn cổng giám định đang chạy)</option>
-                <option value="3556">QĐ 3556 (chuẩn mới, cổng chưa áp dụng)</option>
-              </select>
+              
               <label className="field">Lương cơ sở (VNĐ) — kiểm trần cùng chi trả 6 TLCS</label>
   <input type="text" inputMode="numeric" value={basicSalary} onChange={(e) => { setBasicSalary(e.target.value); setPreview(null); }} placeholder="Ví dụ 2340000" aria-label="Lương cơ sở" title="Chỉ dùng cho quy tắc cùng chi trả lũy kế vượt 6 tháng lương cơ sở (QĐ 3556). Để trống thì bỏ qua quy tắc này." />
               <details className="tc-details" onToggle={(e) => { if ((e.target as HTMLDetailsElement).open && limitsText === null) openLimits(); }}>
