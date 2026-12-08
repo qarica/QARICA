@@ -102,7 +102,7 @@ export async function POST(request: Request) {
 
   // Chuẩn dữ liệu XML (QĐ 130/4750/3176/3556): chỉ chạy khi file có cột XML; lương cơ sở do người dùng nhập (không hard-code).
   const basicSalary = Number(String(form?.get("basic_salary") ?? "").replace(/[^\d.]/g, "")) || null;
-  const xmlDrafts = runXmlStandardChecks(parseXmlExtras(rows, findLinesHeader(rows)), { basicSalary });
+  const xmlDrafts = runXmlStandardChecks(parseXmlExtras(rows, findLinesHeader(rows)), { basicSalary, standard: String(form?.get("xml_standard") ?? "") === "3556" ? "3556" : "3176" });
   const drafts = [...runChecks(normLines, ctxData), ...runExamFeeChecks(normLines), ...xmlDrafts].map((f) => ({ ...f, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
   const byRule: Record<string, number> = {};
   for (const f of drafts) byRule[f.rule_code] = (byRule[f.rule_code] ?? 0) + 1;
