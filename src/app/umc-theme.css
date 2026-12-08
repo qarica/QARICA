@@ -1119,3 +1119,8 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .tc-actions .tc-expand{margin-top:0}
 .workspace-app .incoming-doc-overview .doc-item-head{align-items:center}
 .workspace-app .incoming-doc-overview .doc-item-toggle{min-width:84px;justify-content:center}
+
+/* Nút Chi tiết đứng riêng ở mép phải ô tên (như UMC): tên bên trái, nút bên phải, tách hẳn nhóm Sửa/Đề xuất để không bấm nhầm. */
+.workspace-app .tc-name-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.workspace-app .tc-name-row>div{min-width:0;flex:1}
+.workspace-app .tc-name-row>button{flex:0 0 auto;margin-top:0}

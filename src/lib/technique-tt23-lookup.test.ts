@@ -40,12 +40,13 @@ describe("Tra cứu bộ DMKT TT23", () => {
     expect(v5).toContain("when cat.id is not null and cat.is_active then 'APPROVED'");
     expect(v5).toContain("security invoker");
   });
-  it("nút Chi tiết nằm trong cột Thao tác (không lẫn trong ô tên) ở Danh mục kỹ thuật và Hồ sơ hành nghề", () => {
+  it("nút Chi tiết đứng riêng ở mép phải ô tên, không nằm chung nhóm Sửa / Đề xuất khoa", () => {
     const cat = readFileSync("src/components/technique-catalog-client.tsx", "utf8");
-    expect(cat).toContain('<td><div className="tc-actions"><button type="button" className="tc-expand"');
-    expect(cat).toContain("<th>Thao tác</th>");
+    expect(cat).toContain('<td><div className="tc-name-row">');
+    expect(cat).not.toContain('<div className="tc-actions"><button type="button" className="tc-expand"');
     const pc = readFileSync("src/components/practitioner-credentials-client.tsx", "utf8");
-    expect(pc).toContain('label: "Thao tác", render: (c) => <div className="tc-actions"><button type="button" className="tc-expand"');
+    expect(pc).toContain('<div className="tc-name-row">');
+    expect(pc).not.toContain('<div className="tc-actions"><button type="button" className="tc-expand"');
   });
   it("tab hiển thị trong thanh tab DMKT", () => {
     expect(readFileSync("src/components/technique-tabs.tsx", "utf8")).toContain("/technique-catalog/tra-cuu-tt23");
