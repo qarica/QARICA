@@ -1,6 +1,7 @@
 import { formatDateTime } from "@/lib/format";
 import { AssessmentWorkflowClient } from "@/components/assessment-workflow-client";
 import { AssessmentCriteriaClient } from "@/components/assessment-criteria-client";
+import { LeveledRankingPanel } from "@/components/leveled-ranking-panel";
 import { AuditWorkflowClient } from "@/components/audit-workflow-client";
 import { CapaWorkflowClient } from "@/components/capa-workflow-client";
 import { FindingWorkflowClient } from "@/components/finding-workflow-client";
@@ -19,6 +20,28 @@ import { createClient } from "@/lib/supabase/server";
 
 function todayHcm() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
+}
+
+// PostgREST mặc định trả tối đa 1.000 dòng; bộ tiêu chí lớn (TCCS 2.026 tiêu chí) phải đọc theo trang / theo lô id.
+async function selectAllRows(page: (from: number, to: number) => PromiseLike<{ data: any[] | null; error: any }>) {
+  const out: any[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await page(from, from + 999);
+    if (error) return { data: out, error };
+    out.push(...(data ?? []));
+    if (!data || data.length < 1000) break;
+  }
+  return { data: out, error: null };
+}
+async function selectAllIn(ids: string[], page: (ids: string[], from: number, to: number) => PromiseLike<{ data: any[] | null; error: any }>) {
+  const out: any[] = [];
+  for (let i = 0; i < ids.length; i += 100) {
+    const { data, error } = await page(ids.slice(i, i + 100), 0, 999);
+    if (error) return { data: out, error };
+    out.push(...(data ?? []));
+  }
+  out.sort((x, y) => (x.sequence_no ?? 0) - (y.sequence_no ?? 0));
+  return { data: out, error: null };
 }
 
 export async function DomainWorkflowPanel({ recordId, recordType }: { recordId: string; recordType: string }) {
@@ -74,8 +97,8 @@ export async function DomainWorkflowPanel({ recordId, recordType }: { recordId: 
     const { data: round } = await supabase.from("assessment_rounds").select("id,workflow_status").eq("record_id", recordId).maybeSingle();
     if (!round) return null;
     const [{ data: scopeRows }, { data: assessments }, { count: evidence }] = await Promise.all([
-      supabase.from("assessment_round_criteria").select("criteria_item_id,criterion_id,is_required,applicability_status,not_applicable_reason,lead_department_id,support_department_ids").eq("assessment_round_id", round.id),
-      supabase.from("criterion_assessments").select("criteria_item_id,workflow_status").eq("assessment_round_id", round.id),
+      selectAllRows((from, to) => supabase.from("assessment_round_criteria").select("criteria_item_id,criterion_id,is_required,applicability_status,not_applicable_reason,lead_department_id,support_department_ids").eq("assessment_round_id", round.id).order("criteria_item_id").range(from, to)),
+      selectAllRows((from, to) => supabase.from("criterion_assessments").select("criteria_item_id,workflow_status").eq("assessment_round_id", round.id).order("criteria_item_id").range(from, to)),
       supabase.from("evidence_links").select("id", { count: "exact", head: true }).eq("record_id", recordId),
     ]);
     const applicableIds = new Set((scopeRows ?? [])
@@ -90,17 +113,17 @@ export async function DomainWorkflowPanel({ recordId, recordType }: { recordId: 
     const canManage = user.permissions.includes("criteria.manage");
     const criterionIds = Array.from(new Set((scopeRows ?? []).map((x: any) => x.criteria_item_id || x.criterion_id).filter(Boolean)));
     const [{ data: criterionRows }, { data: assessmentRows }, { data: assessmentDepartments }] = criterionIds.length ? await Promise.all([
-      supabase.from("criteria_items").select("id,code,title,sequence_no,parent_criteria_item_id,item_type,max_score").in("id", criterionIds).order("sequence_no"),
-      supabase.from("criterion_assessments").select("criteria_item_id,score,result,note,workflow_status,assessed_by").eq("assessment_round_id", round.id),
+      selectAllIn(criterionIds as string[], (ids, from, to) => supabase.from("criteria_items").select("id,code,title,sequence_no,parent_criteria_item_id,item_type,max_score,maturity_level,standard_code,standard_name,assessment_method,evidence_hint").in("id", ids).order("sequence_no").range(from, to)),
+      selectAllRows((from, to) => supabase.from("criterion_assessments").select("criteria_item_id,score,result,note,workflow_status,assessed_by,leveled_result,sample_total,sample_pass,risk_frequency,risk_consequence,risk_level").eq("assessment_round_id", round.id).order("criteria_item_id").range(from, to)),
       supabase.from("departments").select("id,name,short_name").eq("is_active",true),
     ]) : [{ data: [] }, { data: [] }, { data: [] }] as any;
     const savedByCriterion = new Map((assessmentRows ?? []).map((x: any) => [x.criteria_item_id, x]));
     const scopeMap = new Map((scopeRows ?? []).map((x: any) => [x.criteria_item_id || x.criterion_id, x.is_required !== false]));
     const scopeById = new Map((scopeRows ?? []).map((x:any)=>[x.criteria_item_id||x.criterion_id,x]));
     const assessmentDepartmentMap = new Map((assessmentDepartments ?? []).map((x:any)=>[x.id,x.short_name||x.name]));
-    const criteria = (criterionRows ?? []).map((criterion: any) => { const saved: any = savedByCriterion.get(criterion.id); const scoped:any=scopeById.get(criterion.id); const supportIds:string[]=Array.isArray(scoped?.support_department_ids)?scoped.support_department_ids:[]; return { id: criterion.id, code: criterion.code || "", name: criterion.title || "Chưa đặt tên", required: scopeMap.get(criterion.id) !== false, applicability: scoped?.applicability_status || "APPLICABLE", notApplicableReason: scoped?.not_applicable_reason || "", leadDepartmentId: scoped?.lead_department_id || null, leadDepartmentName: scoped?.lead_department_id ? (assessmentDepartmentMap.get(scoped.lead_department_id)||"Khoa/phòng đã phân công") : "Chưa gán khoa/phòng", supportDepartmentNames: supportIds.map((id:string)=>assessmentDepartmentMap.get(id)||"Khoa/phòng đã phân công"), maxScore: criterion.max_score == null ? null : Number(criterion.max_score), score: saved?.score ?? null, result: saved?.result || "", comment: saved?.note || "", status: saved?.workflow_status || "NOT_STARTED" }; });
+    const criteria = (criterionRows ?? []).map((criterion: any) => { const saved: any = savedByCriterion.get(criterion.id); const scoped:any=scopeById.get(criterion.id); const supportIds:string[]=Array.isArray(scoped?.support_department_ids)?scoped.support_department_ids:[]; return { id: criterion.id, code: criterion.code || "", name: criterion.title || "Chưa đặt tên", required: scopeMap.get(criterion.id) !== false, applicability: scoped?.applicability_status || "APPLICABLE", notApplicableReason: scoped?.not_applicable_reason || "", leadDepartmentId: scoped?.lead_department_id || null, leadDepartmentName: scoped?.lead_department_id ? (assessmentDepartmentMap.get(scoped.lead_department_id)||"Khoa/phòng đã phân công") : "Chưa gán khoa/phòng", supportDepartmentNames: supportIds.map((id:string)=>assessmentDepartmentMap.get(id)||"Khoa/phòng đã phân công"), maxScore: criterion.max_score == null ? null : Number(criterion.max_score), score: saved?.score ?? null, result: saved?.result || "", comment: saved?.note || "", status: saved?.workflow_status || "NOT_STARTED", level: criterion.maturity_level ?? null, standardCode: criterion.standard_code || "", standardName: criterion.standard_name || "", leveled: saved?.leveled_result || "", sampleTotal: saved?.sample_total ?? null, samplePass: saved?.sample_pass ?? null, riskFreq: saved?.risk_frequency || "", riskConseq: saved?.risk_consequence || "", riskLevel: saved?.risk_level || "", method: criterion.assessment_method || "", evidenceHint: criterion.evidence_hint || "" }; });
     const canAssess = user.permissions.includes("criteria.assess") || canManage;
-    return <><AssessmentWorkflowClient recordId={recordId} status={round.workflow_status} canManage={canManage} canReview={canManage || user.permissions.includes("criteria.review")} scope={scope} submitted={submitted} evidence={evidence ?? 0} /><AssessmentCriteriaClient recordId={recordId} editable={round.workflow_status === "IN_PROGRESS" && canAssess} criteria={criteria} /></>;
+    return <><AssessmentWorkflowClient recordId={recordId} status={round.workflow_status} canManage={canManage} canReview={canManage || user.permissions.includes("criteria.review")} scope={scope} submitted={submitted} evidence={evidence ?? 0} /><LeveledRankingPanel rows={criteria.filter((c: any) => c.level != null).map((c: any) => ({ level: c.level, standardCode: c.standardCode, leveled: c.leveled, sampleTotal: c.sampleTotal, samplePass: c.samplePass, riskLevel: c.riskLevel, applicable: c.applicability !== "NOT_APPLICABLE" }))} /><AssessmentCriteriaClient recordId={recordId} editable={round.workflow_status === "IN_PROGRESS" && canAssess} criteria={criteria} /></>;
   }
 
   if (recordType === "AUDIT") {

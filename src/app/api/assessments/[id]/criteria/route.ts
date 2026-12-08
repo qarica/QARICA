@@ -5,6 +5,8 @@ import { rpcErrorMessage } from "@/lib/rpc-compat";
 
 const ACTIONS=new Set(["SAVE_DRAFT","SUBMIT"]);
 const SAVE_RPC="qlcl_save_criterion_assessment_v1";
+const LEVELED_RPC="qlcl_save_leveled_assessment_v1";
+const intOrNull=(v:unknown)=>v===""||v==null?null:Number.isInteger(Number(v))?Number(v):NaN;
 
 export async function POST(request:Request,{params}:{params:Promise<{id:string}>}){
   const supabase=await createClient();
@@ -25,6 +27,28 @@ export async function POST(request:Request,{params}:{params:Promise<{id:string}>
   const score=scoreRaw===""||scoreRaw==null?null:Number(scoreRaw);
   const result=String(body.result||"").trim()||null;
   const note=String(body.summary_comment||"").trim()||null;
+
+  const leveledResult=String(body.leveled_result||"").toUpperCase();
+  const isLeveledSave=!!leveledResult;
+  if(isLeveledSave){
+    const sampleTotal=intOrNull(body.sample_total),samplePass=intOrNull(body.sample_pass);
+    if(!ACTIONS.has(action)||!criterionId||!["PASS","FAIL","NA"].includes(leveledResult)||Number.isNaN(sampleTotal)||Number.isNaN(samplePass)){
+      return NextResponse.json({error:"Kết quả, cỡ mẫu hoặc thao tác không hợp lệ."},{status:400});
+    }
+    const adminLv=createAdminClient();
+    const{data:lv,error:lvError}=await adminLv.rpc(LEVELED_RPC,{
+      p_assessment_record_id:recordId,p_actor_user_id:auth.user.id,p_criteria_item_id:criterionId,p_action:action,
+      p_leveled_result:leveledResult,p_sample_total:sampleTotal,p_sample_pass:samplePass,
+      p_risk_frequency:body.risk_frequency?String(body.risk_frequency):null,
+      p_risk_consequence:body.risk_consequence?String(body.risk_consequence):null,
+      p_note:note,
+    });
+    if(lvError){
+      const message=rpcErrorMessage(lvError,"Không lưu được đánh giá tiêu chí.");
+      return NextResponse.json({error:message},{status:/quyền|đơn vị khác|ngoài phạm vi/i.test(message)?403:400});
+    }
+    return NextResponse.json({ok:true,status:lv?.status||(action==="SUBMIT"?"SUBMITTED":"DRAFT"),message:lv?.message,leveled_result:lv?.leveled_result,risk_level:lv?.risk_level,transaction:"atomic"});
+  }
 
   if(!ACTIONS.has(action)||!criterionId||(score==null&&!result)||(score!=null&&!Number.isFinite(score))){
     return NextResponse.json({error:"Thiếu tiêu chí, kết quả đánh giá hoặc thao tác không hợp lệ."},{status:400});
