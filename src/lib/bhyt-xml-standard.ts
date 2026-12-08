@@ -7,6 +7,7 @@ import type { FindingDraft } from "./bhyt-review-engine";
 export type XmlExtras = {
   case_ref: string; item_code: string; department: string | null; order_date: string | null;
   bed_code: string | null; icd_main: string | null; icd_secondary: string | null;
+  icd_other: string | null; loai_kcb: string | null; huyen_cu_tru: string | null;
   t_bncct: number | null; t_bncct_lk: number | null; t_bhtt: number | null;
 };
 
@@ -16,6 +17,9 @@ const ALIASES = {
   bed_code: ["ma giuong"],
   icd_main: ["ma benh chinh", "ma benh"],
   icd_secondary: ["ma benh kt", "ma benh kem theo"],
+  icd_other: ["ma benh khac", "ma benhkhac"],
+  loai_kcb: ["ma loai kcb"],
+  huyen_cu_tru: ["mahuyen cu tru", "ma huyen cu tru"],
   t_bncct: ["t bncct", "tien cung chi tra"],
   t_bncct_lk: ["t bncct lk"],
   t_bhtt: ["t bhtt"],
@@ -35,7 +39,7 @@ export function locateXmlColumns(header: unknown[]): Partial<Record<keyof typeof
 /** Đọc các cột chuẩn XML (nếu có) cạnh mỗi dòng dữ liệu. Trả về rỗng nếu file không có cột nào thuộc chuẩn XML. */
 export function parseXmlExtras(rows: unknown[][], headerRow: number): XmlExtras[] {
   const cols = locateXmlColumns(rows[headerRow] ?? []);
-  const xmlOnly = ["bed_code", "icd_secondary", "t_bncct", "t_bncct_lk", "t_bhtt"] as const;
+  const xmlOnly = ["bed_code", "icd_secondary", "icd_other", "huyen_cu_tru", "t_bncct", "t_bncct_lk", "t_bhtt"] as const;
   if (cols.case_ref === undefined || !xmlOnly.some((f) => cols[f] !== undefined)) return [];
   const cell = (r: unknown[], f: keyof typeof ALIASES) => (cols[f] === undefined ? "" : text(r[cols[f]!]));
   const out: XmlExtras[] = [];
@@ -46,6 +50,7 @@ export function parseXmlExtras(rows: unknown[][], headerRow: number): XmlExtras[
     out.push({
       case_ref, item_code: cell(r, "item_code") || "XML", department: null, order_date: null,
       bed_code: cell(r, "bed_code") || null, icd_main: cell(r, "icd_main") || null, icd_secondary: cell(r, "icd_secondary") || null,
+      icd_other: cell(r, "icd_other") || null, loai_kcb: cell(r, "loai_kcb") || null, huyen_cu_tru: cell(r, "huyen_cu_tru") || null,
       t_bncct: cols.t_bncct === undefined ? null : parseNumber(r[cols.t_bncct]), t_bncct_lk: cols.t_bncct_lk === undefined ? null : parseNumber(r[cols.t_bncct_lk]),
       t_bhtt: cols.t_bhtt === undefined ? null : parseNumber(r[cols.t_bhtt]),
     });
@@ -77,6 +82,21 @@ export function runXmlStandardChecks(extras: XmlExtras[], opts: { basicSalary?: 
     if (sec && splitIcd(sec).length > 12) {
       out.push({ ...base(e), item_code: "XML1", rule_code: "XML_ICD_SECONDARY_OVER_12", issue_type: "KHAC", risk_level: "LOW", description: `Có ${splitIcd(sec).length} mã bệnh kèm theo; chuẩn chỉ cho phép tối đa 12.` });
     }
+    // Cột H QĐ 3556: MA_BENH_CHINH tối đa 7 ký tự; MA_BENH_KT tối đa 100 ký tự, phân cách ";" (không dùng dấu phẩy); MA_LOAI_KCB tối đa 10 ký tự;
+    // MAHUYEN_CU_TRU để null (bỏ cấp huyện); MA_BENH_KHAC (chẩn đoán đã loại trừ) không được trùng mã bệnh chính/kèm theo.
+    if (main && main.length > 7 && splitIcd(main).length === 1) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_FIELD_TOO_LONG", issue_type: "KHAC", risk_level: "LOW", description: `MA_BENH_CHINH "${main}" dài ${main.length} ký tự, tối đa 7 (QĐ 3556).` });
+    if (sec && sec.length > 100) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_FIELD_TOO_LONG", issue_type: "KHAC", risk_level: "LOW", description: `MA_BENH_KT dài ${sec.length} ký tự, tối đa 100 (QĐ 3556).` });
+    const kcb = group.map((x) => x.loai_kcb).find(Boolean) ?? null;
+    if (kcb && kcb.length > 10) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_FIELD_TOO_LONG", issue_type: "KHAC", risk_level: "LOW", description: `MA_LOAI_KCB "${kcb}" dài ${kcb.length} ký tự, tối đa 10 (QĐ 3556).` });
+    const other = group.map((x) => x.icd_other).find(Boolean) ?? null;
+    if (sec?.includes(",") || other?.includes(",")) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_ICD_SEPARATOR", issue_type: "KHAC", risk_level: "LOW", description: "Mã bệnh kèm theo/mã bệnh khác phải phân cách bằng dấu chấm phẩy (;), không dùng dấu phẩy (QĐ 3556)." });
+    if (other) {
+      const confirmed = new Set([...(main ? splitIcd(main) : []), ...(sec ? splitIcd(sec) : [])].map((c) => c.toUpperCase()));
+      const dup = splitIcd(other).filter((c) => confirmed.has(c.toUpperCase()));
+      if (dup.length) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_ICD_OTHER_OVERLAP", issue_type: "KHAC", risk_level: "MEDIUM", description: `MA_BENH_KHAC (chẩn đoán nghi ngờ đã loại trừ) trùng mã đã xác định: ${dup.join(", ")}. Cần xem lại hồ sơ (QĐ 3556).` });
+    }
+    const huyen = group.map((x) => x.huyen_cu_tru).find(Boolean) ?? null;
+    if (huyen) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_HUYEN_NOT_NULL", issue_type: "KHAC", risk_level: "LOW", description: `MAHUYEN_CU_TRU = "${huyen}" nhưng QĐ 3556 yêu cầu để giá trị null (chỉ ghi mã tỉnh và mã xã mới).` });
     const cc = group.map((x) => x.t_bncct).find((v) => v !== null && v !== undefined) ?? null;
     const lk = group.map((x) => x.t_bncct_lk).find((v) => v !== null && v !== undefined) ?? null;
     const cap = opts.basicSalary && opts.basicSalary > 0 ? 6 * opts.basicSalary : null;
