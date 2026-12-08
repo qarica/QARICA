@@ -1,10 +1,11 @@
 "use client";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useDeferredValue, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { DataTable } from "@/components/data-table";
 import { Icon } from "@/components/icon";
-import { TQM_CHART_CSS, TqmDonut, TqmHorizontalBars } from "@/components/tqm-charts";
+import { TqmDonut, TqmHorizontalBars } from "@/components/tqm-charts";
+import { TQM_CHART_CSS } from "@/lib/tqm-chart-css";
 
 import { VnDateInput } from "@/components/vn-date-input";
 type Department = { id: string; name: string };
@@ -93,6 +94,8 @@ function toForm(e: Equipment): Form {
 export function MedicalEquipmentClient({ initialEquipment, departments, canManage, onlyStatus }: { initialEquipment: Equipment[]; departments: Department[]; canManage: boolean; onlyStatus?: EquipmentStatus }) {
   const router = useRouter();
   const [search, setSearch] = useState("");
+  // Gõ tìm không khóa ô nhập: lọc theo giá trị hoãn để danh sách lớn không làm giật.
+  const deferredSearch = useDeferredValue(search);
   const [showInactive, setShowInactive] = useState(false);
   // Phản hồi thực tế: department_label nhập tự do đợt số hóa đầu không khớp
   // tên khoa/phòng đã cấu hình - bộ lọc này giúp tìm nhanh các dòng còn
@@ -105,13 +108,13 @@ export function MedicalEquipmentClient({ initialEquipment, departments, canManag
   const unmappedCount = useMemo(() => initialEquipment.filter((e) => !e.department_id && e.department_label).length, [initialEquipment]);
 
   const rows = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = deferredSearch.trim().toLowerCase();
     return initialEquipment
       .filter((e) => !onlyStatus || e.status === onlyStatus)
       .filter((e) => showInactive || e.status !== "INACTIVE")
       .filter((e) => !onlyUnmapped || (!e.department_id && e.department_label))
       .filter((e) => !q || [e.equipment_name, e.model_code, e.manufacturer, e.machine_code, e.registration_number, departments.find((d) => d.id === e.department_id)?.name, e.department_label].some((v) => (v || "").toLowerCase().includes(q)));
-  }, [initialEquipment, search, showInactive, onlyUnmapped, departments, onlyStatus]);
+  }, [initialEquipment, deferredSearch, showInactive, onlyUnmapped, departments, onlyStatus]);
 
   // Phân trang phía trình duyệt: sổ có ~280+ thiết bị, vẽ hết một lần làm trang rất nặng.
   const EQUIPMENT_PAGE_SIZE = 40;
@@ -285,8 +288,8 @@ export function MedicalEquipmentClient({ initialEquipment, departments, canManag
             { key: "status", label: "Trạng thái", render: (e) => <span className={`status-badge ${STATUS_BADGE_TONE[e.status]}`}>{STATUS_LABEL[e.status]}</span> },
             { key: "risk", label: "Phân loại", render: (e) => (e.risk_classification ? <span className="code-pill" title={RISK_CLASSIFICATION_LABEL[e.risk_classification]}>{e.risk_classification}</span> : "-") },
             { key: "qr", label: "QR / Lịch sử", render: (e) => (
-              <Link className="button tertiary small" href={`/medical-equipment/${e.id}`}>
-                <Icon name="qr-code" size={15} /> Chi tiết
+              <Link className="umc-detail-btn" href={`/medical-equipment/${e.id}`} title="Chi tiết / QR / Lịch sử">
+                Chi tiết <span aria-hidden="true">▾</span>
               </Link>
             ) },
             ...(canManage ? [{ key: "edit", label: "Sửa", render: (e: Equipment) => (

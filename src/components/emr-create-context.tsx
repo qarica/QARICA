@@ -21,5 +21,5 @@ export function useEmrCreateSignal() {
 
 export function EmrCreateButton({ label }: { label: string }) {
   const { requestOpen } = useEmrCreateSignal();
-  return <button type="button" className="button primary" onClick={requestOpen}>+ Thêm mục {label.toLowerCase()}</button>;
+  return <button type="button" className="button primary small" title={`Thêm mục ${label.toLowerCase()}`} onClick={requestOpen}>+ Thêm mới</button>;
 }

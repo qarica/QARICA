@@ -27,7 +27,7 @@ const SHARED_DOMAIN_TYPES = new Set(["INCIDENT", "CAPA", "RISK", "FMEA", "INDICA
 const RECORD_TYPE_ICON: Record<string, string> = {
   INCIDENT: "shield-alert", CAPA: "workflow", RISK: "triangle-alert", FMEA: "workflow",
   AUDIT: "search-check", INSPECTION: "clipboard-search", FINDING: "circle-alert", FEEDBACK: "message-circle-warning",
-  DIRECTIVE: "file-input", REPORT: "send", ASSESSMENT: "badge-check", EXTERNAL_ASSESSMENT: "search-check",
+  ASSESSMENT: "badge-check", EXTERNAL_ASSESSMENT: "search-check",
   INDICATOR_MEASUREMENT: "chart-no-axes-column-increasing", IMPROVEMENT_PROJECT: "lightbulb",
   IMPROVEMENT_PROPOSAL: "file-input", SAFETY_ALERT: "megaphone",
 };
@@ -110,7 +110,7 @@ export async function DomainRecordPage({ id, moduleTitle, listHref, permissions 
     <RecordNextStepHint steps={nextSteps} />
 
     {isPriorityWorkflow ? <>
-      <div className="priority-context"><strong>Ưu tiên xử lý:</strong> {isIncident ? "xem bước nghiệp vụ hiện tại trước; báo cáo gốc và audit trail vẫn được giữ nguyên. Hoàn tất điều tra/RCA và Action/CAPA áp dụng trước khi qua gate đóng." : "thực hiện theo chuỗi RCA → Corrective/Preventive Action → minh chứng → đánh giá hiệu lực → đóng. Không đóng CAPA chỉ vì Action đã hoàn tất."}</div>
+      <div className="priority-context"><strong>Ưu tiên xử lý:</strong> {isIncident ? "xem bước nghiệp vụ hiện tại trước; báo cáo gốc và nhật ký thay đổi vẫn được giữ nguyên. Hoàn tất điều tra/RCA và việc khắc phục/CAPA áp dụng trước khi qua gate đóng." : "thực hiện theo chuỗi RCA → Corrective/Preventive việc khắc phục → minh chứng → đánh giá hiệu lực → đóng. Không đóng CAPA chỉ vì việc khắc phục đã hoàn tất."}</div>
       {isIncident ? <div className="priority-record-stack">
         {incidentAtIntake ? <section className="panel" id="incident-source-report"><div className="panel-title"><div><h2>Bước 1 · Đọc báo cáo ban đầu</h2><p>Đây là nội dung gốc người báo cáo đã gửi. Đọc trước khi thực hiện Bước 2 · Xác minh và phân loại.</p></div></div><DomainRecordDetail recordType={record.record_type} recordId={record.id} /></section> : null}
         <DomainWorkflowPanel recordId={record.id} recordType={record.record_type} />

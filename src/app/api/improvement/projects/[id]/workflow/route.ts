@@ -63,9 +63,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (milestoneError) return NextResponse.json({ error: milestoneError.message }, { status: 400 });
     const milestoneStatuses: string[] = (milestoneRows || []).map((row: any, index: number) => normalizeProjectMilestone(row, index).status);
     if (!arePdsaMilestonesComplete(milestoneStatuses)) return NextResponse.json({ error: `Còn ${milestoneStatuses.filter((status:string)=>status!=="COMPLETED").length || milestoneStatuses.length || 1} milestone PDSA chưa hoàn thành.` }, { status: 409 });
-    const ids=(links||[]).map((x:any)=>x.target_record_id).filter(Boolean); if(!ids.length)return NextResponse.json({error:"Cần Action/can thiệp trước khi đánh giá."},{status:409});
+    const ids=(links||[]).map((x:any)=>x.target_record_id).filter(Boolean); if(!ids.length)return NextResponse.json({error:"Cần việc khắc phục/can thiệp trước khi đánh giá."},{status:409});
     const {data:actions}=await admin.from("actions").select("workflow_status").in("record_id",ids); const incomplete=(actions||[]).filter((x:any)=>!["COMPLETED","CANCELLED","NOT_APPLICABLE"].includes(String(x.workflow_status))).length;
-    if(incomplete)return NextResponse.json({error:`Còn ${incomplete} Action chưa hoàn thành.`},{status:409}); if(!evidence)return NextResponse.json({error:"Cần minh chứng và dữ liệu kết quả trước-sau."},{status:409});
+    if(incomplete)return NextResponse.json({error:`Còn ${incomplete} việc khắc phục chưa hoàn thành.`},{status:409}); if(!evidence)return NextResponse.json({error:"Cần minh chứng và dữ liệu kết quả trước-sau."},{status:409});
     const summary=String(body.objective_achievement_summary||"").trim(); const result=String(body.overall_result||"").toUpperCase(); if(!summary||!["ACHIEVED","PARTIAL","NOT_ACHIEVED"].includes(result))return NextResponse.json({error:"Cần kết luận mức đạt mục tiêu hợp lệ."},{status:400});
     newStatus=result==="ACHIEVED"?"EVALUATED":"IN_PROGRESS"; message=result==="ACHIEVED"?"Đã xác nhận đề án đạt mục tiêu.":"Kết quả chưa đạt đầy đủ; tiếp tục chu trình PDSA.";
   } else if (command === "CLOSE") {

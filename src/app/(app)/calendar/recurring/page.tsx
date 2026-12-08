@@ -97,7 +97,7 @@ export default async function RecurringWorkPage() {
       icon="calendar-days"
       actions={<Link className="button secondary" href="/calendar">← Lịch công tác</Link>}
     />
-    <NavGroupBar group="operations" active="/calendar" ariaLabel="Luồng việc Điều hành chất lượng" emptyText="Không có nghĩa vụ báo cáo hay Action kế hoạch nào quá hạn." />
+    <NavGroupBar group="calendar" active="/calendar" ariaLabel="Luồng việc Lịch công tác" emptyText="Không có nhiệm vụ kế hoạch nào quá hạn." />
 
     <div className="scope-note">
       <strong>Nguyên tắc vận hành:</strong> Engine chỉ sinh công việc từ ngày hiện tại trở đi. Nội dung trong Kế hoạch QLCL chỉ được chuyển thành template khi đã xác định được lịch vận hành cụ thể, khoa/phòng và người chịu trách nhiệm; không tự dựng lịch sử hoặc tự chọn ngày cho yêu cầu nguồn còn mơ hồ.

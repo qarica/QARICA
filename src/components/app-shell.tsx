@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { NavGroup, NavItem, OrganizationInfo, UserContext } from "@/lib/types";
 import { adminLandingHref, visibleWorkspaceForPath, workspaceRootForPath } from "@/lib/workspace-navigation";
@@ -63,7 +63,7 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
   // LƯỢNG (mở nhóm rồi mới bấm được) - đưa ra topbar để xem lịch trong 1 lần
   // bấm từ bất kỳ màn hình nào, giống cách "Việc của tôi" đã làm. Gate theo
   // đúng permission set mà /calendar/page.tsx đã yêu cầu.
-  const canSeeCalendar = ["dashboard.view","tasks.view","plans.view","plans.manage","monitoring.view","monitoring.perform","reports.view","inspections.view"].some((code) => user.permissions.includes(code));
+  const canSeeCalendar = ["dashboard.view","tasks.view","plans.view","plans.manage","monitoring.view","monitoring.perform","inspections.view"].some((code) => user.permissions.includes(code));
   // Báo cáo thực tế: "Mất chổ xem sổ ghi chú" - sau khi bỏ "Sổ tay cá nhân"
   // khỏi sidebar, cách DUY NHẤT để XEM lại các ghi chú đã lưu là mở panel ghi
   // nhanh (FAB góc dưới phải, biểu tượng bút - gợi ý "viết mới" chứ không
@@ -133,6 +133,11 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
   // instead, styled like a Level-1 item, so there is never an "expand reveals
   // only 1 item" moment.
   function renderGroup(group: NavGroup, index: number) {
+    const prev = navGroups.filter((g) => !g.footer)[index - 1];
+    const title = !group.footer && group.section && group.section !== prev?.section ? <div className="nav-section-title" key={`${group.id}-section`}>{group.section}</div> : null;
+    return <Fragment key={group.id}>{title}{renderGroupBody(group, index)}</Fragment>;
+  }
+  function renderGroupBody(group: NavGroup, index: number) {
     const expanded = expandedGroupId === group.id;
     const isActiveGroup = group.children.some((child) => isChildActive(pathname, child, currentWorkspaceRoot));
     const tone = GROUP_TONES[index % GROUP_TONES.length];
@@ -155,6 +160,12 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
       .workspace-app .main-shell{margin-left:var(--sidebar-width);padding-top:68px;transition:margin-left .2s}
       .workspace-app .main-shell.sidebar-collapsed{margin-left:var(--sidebar-collapsed-width)}
       .workspace-app .sidebar{width:var(--sidebar-width);transition:width .2s,transform .2s}
+      /* Đường dọc + nút tròn ở mép sidebar (kiểu UMC): bấm để thu gọn/mở rộng. Chỉ hiện trên màn hình rộng. */
+      .workspace-app .sidebar-handle{position:fixed;top:50%;left:calc(var(--sidebar-width) - 15px);width:30px;height:30px;margin-top:-15px;z-index:42;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #8fb4e8;background:#fff;color:#1d4ed8;box-shadow:0 2px 8px rgba(29,78,216,.22);padding:0;transition:left .2s,background-color .15s,box-shadow .15s}
+      .workspace-app .sidebar-handle.collapsed{left:calc(var(--sidebar-collapsed-width) - 15px)}
+      .workspace-app .sidebar-handle:hover{background:#eef2ff;box-shadow:0 3px 12px rgba(29,78,216,.35)}
+      .workspace-app .sidebar-handle:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+      @media(max-width:860px){.workspace-app .sidebar-handle{display:none}}
       .workspace-app .sidebar.collapsed{width:var(--sidebar-collapsed-width)}
       .workspace-app .sidebar.collapsed .sidebar-brand-copy,.workspace-app .sidebar.collapsed .nav-label,.workspace-app .sidebar.collapsed .nav-link-label,.workspace-app .sidebar.collapsed .nav-group-label,.workspace-app .sidebar.collapsed .sidebar-bottom{display:none}
       .workspace-app .sidebar.collapsed .sidebar-brand{padding:14px 8px;justify-content:center}
@@ -337,6 +348,8 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
       .workspace-app .sidebar.collapsed .nav-group-flyout .nav-attention-badge{position:static;min-width:20px;height:20px;padding:0 6px;font-size:11px;border:0}
       .workspace-app .sidebar-bottom{position:absolute;left:0;right:0;bottom:0;background:#fff}
       .workspace-app .sidebar-footer{position:static;border-top:1px solid #f1f5f9;padding:12px 14px}
+      .workspace-app .nav-section-title{margin:10px 12px 2px;padding:6px 8px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#1d4ed8;background:#eef2ff;border-radius:6px}
+      .workspace-app .sidebar.collapsed .nav-section-title{display:none}
       .workspace-app .nav-footer-divider{height:1px;background:#eef2f7;margin:10px 14px}
       .workspace-app .sidebar-nav{padding-bottom:110px}
       .workspace-app .scope-chip{color:#64748b;font-size:11px;margin-bottom:8px}
@@ -362,16 +375,17 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
     `}</style>
     {navigating ? <div className="route-progress" aria-label="Đang chuyển trang"><span /></div> : null}
     <aside className={`sidebar ${mobileOpen ? "open" : ""} ${sidebarCollapsed ? "collapsed" : ""}`}>
-      <div className="sidebar-brand"><div className="brand-mark"><Image src="/brand/qarica-mark-v2.svg" alt="" width={32} height={32} aria-hidden="true" /></div><div className="sidebar-brand-copy"><strong>QARICA</strong><span>Quality</span></div><button className="icon-button sidebar-collapse" onClick={toggleSidebarCollapsed} title={sidebarCollapsed ? "Mở rộng menu" : "Thu gọn menu"} aria-label={sidebarCollapsed ? "Mở rộng menu" : "Thu gọn menu"}><Icon name={sidebarCollapsed ? "panel-left-open" : "panel-left-close"} size={18} /></button><button className="icon-button sidebar-close" onClick={() => setMobileOpen(false)} aria-label="Đóng menu"><Icon name="x" /></button></div>
+      <div className="sidebar-brand"><div className="brand-mark"><Image src="/brand/qarica-mark-v2.svg" alt="" width={32} height={32} aria-hidden="true" /></div><div className="sidebar-brand-copy"><strong>QARICA</strong><span>Quality</span></div><button className="icon-button sidebar-close" onClick={() => setMobileOpen(false)} aria-label="Đóng menu"><Icon name="x" /></button></div>
       <nav id="qarica-main-navigation" className="sidebar-nav" aria-label="Điều hướng chính">
         {mainNavGroups.map(renderGroup)}
         <div className="nav-footer-divider" aria-hidden="true" />
         {footerNavGroups.map(renderGroup)}
       </nav>
       <div className="sidebar-bottom">
-        <div className="sidebar-footer"><div className="scope-chip">{user.scopeTypes.includes("HOSPITAL") ? "Phạm vi: Toàn viện" : `Phạm vi: ${user.primaryDepartmentName || "Được phân công"}`}</div><button type="button" className="sidebar-collapse-text" onClick={toggleSidebarCollapsed}><Icon name="panel-left-close" size={16} /><span>Thu gọn</span></button></div>
+        <div className="sidebar-footer"><div className="scope-chip">{user.scopeTypes.includes("HOSPITAL") ? "Phạm vi: Toàn viện" : `Phạm vi: ${user.primaryDepartmentName || "Được phân công"}`}</div></div>
       </div>
     </aside>
+    <button type="button" className={`sidebar-handle ${sidebarCollapsed ? "collapsed" : ""}`} onClick={toggleSidebarCollapsed} aria-label={sidebarCollapsed ? "Mở rộng menu" : "Thu gọn menu"} title={sidebarCollapsed ? "Mở rộng menu" : "Thu gọn menu"}><Icon name={sidebarCollapsed ? "panel-left-open" : "panel-left-close"} size={15} /></button>
     {mobileOpen ? <button className="sidebar-overlay" onClick={() => setMobileOpen(false)} aria-label="Đóng menu" /> : null}
     <div className={`main-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
       <header className="topbar qarica-topbar"><div className="topbar-left"><button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Mở menu" aria-expanded={mobileOpen} aria-controls="qarica-main-navigation"><Icon name="menu" /></button><span className="mobile-current-page" title={currentNavLabel}>{currentNavLabel}</span><div className="qarica-header-brand"><Image className="qarica-header-mark" src="/brand/qarica-mark-v2.svg" alt="" width={26} height={26} aria-hidden="true" /><strong className="qarica-header-name">QARICA</strong><span className="qarica-header-divider" aria-hidden="true"/></div></div><div className="topbar-right"><GlobalSearch /><YearSelector value={year} />{canSeeCalendar ? <Link href="/calendar" prefetch={false} className="icon-button header-icon calendar-launcher" onClick={() => startNavigation("/calendar")} title="Lịch công tác" aria-label="Lịch công tác"><Icon name="calendar-days" size={18} /></Link> : null}{canSeeMyWork ? <Link href="/tasks" prefetch={false} className="icon-button header-icon my-work-launcher" onClick={() => startNavigation("/tasks")} title={`Việc của tôi${myWorkBadgeCount ? ` · ${myWorkBadgeCount} việc cần chú ý` : ""}`} aria-label="Việc của tôi"><Icon name="inbox" size={18} />{myWorkBadgeCount ? <span className="notification-badge">{myWorkBadgeCount > 99 ? "99+" : myWorkBadgeCount}</span> : null}</Link> : null}<Link href="/modules" prefetch={false} className="icon-button header-icon modules-launcher" onClick={() => startNavigation("/modules")} title="Danh mục module" aria-label="Danh mục module"><Icon name="layers" size={18} /></Link><NotificationBell />{adminHref ? <Link href={adminHref} className="icon-button header-icon admin-launcher" onClick={() => startNavigation(adminHref)} title="Quản trị hệ thống" aria-label="Quản trị hệ thống"><Icon name="settings" size={18} /></Link> : null}<div className="profile-menu-wrap"><button className="profile-button" onClick={() => setProfileOpen((value) => !value)} aria-expanded={profileOpen}><span className="avatar">{initials}</span><span className="profile-copy"><strong>{displayName}</strong><small>{user.roleNames[0] || user.roleCodes[0] || user.primaryDepartmentName || user.email}</small></span><Icon name="chevron-down" size={16} /></button>{profileOpen ? <div className="profile-dropdown"><div className="profile-dropdown-head"><strong>{displayName}</strong><span>{user.roleNames.join(" · ") || user.roleCodes.join(" · ") || "USER"}</span></div><button onClick={logout}><Icon name="logout" size={17} /> Đăng xuất</button></div> : null}</div></div></header>

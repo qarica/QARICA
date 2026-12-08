@@ -28,7 +28,7 @@ describe("Việc của tôi: chuyển việc cho người khác - hàm DB", () =
     expect(sql).toContain("r.owner_user_id <> p_actor_user_id");
     expect(sql).toContain("r.status <> 'OPEN'");
   });
-  it("Action: chỉ giao trực tiếp cho cá nhân (USER) và chính người chuyển; chỉ NOT_STARTED/IN_PROGRESS/RETURNED; giữ nguyên hạn/minh chứng", () => {
+  it("Việc khắc phục: chỉ giao trực tiếp cho cá nhân (USER) và chính người chuyển; chỉ NOT_STARTED/IN_PROGRESS/RETURNED; giữ nguyên hạn/minh chứng", () => {
     expect(sql).toContain("a.assignment_target_type <> 'USER' or a.assignee_user_id is distinct from p_actor_user_id");
     expect(sql).toContain("a.workflow_status not in ('NOT_STARTED', 'IN_PROGRESS', 'RETURNED')");
     expect(sql).toContain("update public.actions set assignee_user_id = p_to_user_id, updated_at = now()");
@@ -50,7 +50,7 @@ describe("chuyển việc - API và giao diện", () => {
     expect(reassign.split("async function handoverToExternal")[0]).not.toMatch(/\.from\("(actions|personal_reminders|notifications)"\)/);
   });
   it("API kiểm tra loại việc, UUID và lý do trước khi gọi DB", () => {
-    expect(reassign).toContain('new Set(["REMINDER", "ACTION", "WORK_PLAN"])');
+    expect(reassign).toContain('new Set(["REMINDER", "ACTION"])');
     expect(reassign).toContain("UUID_RE.test(sourceId)");
     expect(reassign).toContain("reason.length < 5");
   });
@@ -64,7 +64,7 @@ describe("chuyển việc - API và giao diện", () => {
   it("trang: nút Chuyển chỉ hiện cho việc đủ điều kiện, ở cả bảng và thẻ điện thoại", () => {
     expect(page).toContain('canReassign:r.assignment_target_type==="USER"&&r.assignee_user_id===user.id&&["NOT_STARTED","IN_PROGRESS","RETURNED"]');
     expect(page).toContain('canReassign:p.status==="OPEN",reassignSource:"REMINDER"');
-    // Việc cá nhân: nút Chuyển nằm trong menu "⋯" của UnifiedPersonalTaskActions; việc khác (Action): nút ngoài, ở cả bảng và thẻ điện thoại.
+    // Việc cá nhân: nút Chuyển nằm trong menu "⋯" của UnifiedPersonalTaskActions; việc khác (Việc khắc phục): nút ngoài, ở cả bảng và thẻ điện thoại.
     expect((page.match(/>\{reassignBtn\(r\)\}\{waitCtl\(r\)\}<\/UnifiedPersonalTaskActions>/g) || []).length).toBe(2);
     expect((page.match(/:<>\{incomingBtn\(r\)\}\{reassignBtn\(r\)\}<\/>\}/g) || []).length).toBe(2);
   });
@@ -87,24 +87,16 @@ describe("giao diện Việc của tôi đã gộp gọn", () => {
   });
 });
 
-describe("chuyển việc - mở rộng cho đầu việc Kế hoạch công việc (WORK_PLAN)", () => {
-  const sql = readFileSync("supabase/migrations/20261202000009_work_reassign_work_plan_v1.sql", "utf8");
-  it("hàm DB có nhánh WORK_PLAN: chỉ người đang phụ trách + đang mở, người nhận phải có work_plans.view", () => {
-    expect(sql).toContain("p_source not in ('REMINDER', 'ACTION', 'WORK_PLAN')");
-    expect(sql).toContain("w.assignee_user_id is distinct from p_actor_user_id");
-    expect(sql).toContain("w.status <> 'OPEN'");
-    expect(sql).toContain("'work_plans.view'");
-    expect(sql).toContain("update public.work_plan_items set assignee_user_id = p_to_user_id");
-    expect(sql).toContain("revoke all on function public.qlcl_reassign_work_v1(uuid, uuid, text, uuid, uuid, text) from public, anon, authenticated;");
+describe("chuyển việc - đã gỡ nhánh Kế hoạch công việc (WORK_PLAN)", () => {
+  const sql = readFileSync("supabase/migrations/20261207000002_remove_work_plans_v1.sql", "utf8");
+  it("hàm DB chỉ còn REMINDER/ACTION; quyền và bảng work_plans bị gỡ", () => {
+    expect(sql).toContain("p_source not in ('REMINDER', 'ACTION')");
+    expect(sql).not.toContain("elsif p_source = 'WORK_PLAN'");
+    expect(sql).toContain("drop table if exists public.work_plans");
   });
-  it("API và giao diện nhận nguồn WORK_PLAN; không cho gõ tên tự do với đầu việc kế hoạch", () => {
-    expect(readFileSync("src/app/api/work/reassign/route.ts", "utf8")).toContain('new Set(["REMINDER", "ACTION", "WORK_PLAN"])');
-    expect(readFileSync("src/app/api/work/reassign/route.ts", "utf8")).toContain('source === "WORK_PLAN") return NextResponse.json({ error: "Đầu việc kế hoạch chỉ chuyển được');
-    expect(readFileSync("src/components/work-reassign-button.tsx", "utf8")).toContain('source !== "WORK_PLAN" && list !== null && q.trim().length >= 2');
-    expect(readFileSync("src/app/api/work/assignees/route.ts", "utf8")).toContain('"work_plans.view"');
-  });
-  it("hàng đầu việc kế hoạch trong Việc của tôi có nút Chuyển khi đang mở; mục Đã chuyển đi hiển thị được", () => {
-    expect(readFileSync("src/app/(app)/tasks/page.tsx", "utf8")).toContain('canReassign:item.status==="OPEN",reassignSource:"WORK_PLAN"');
-    expect(readFileSync("src/lib/my-work-handed.ts", "utf8")).toContain('table_name === "work_plan_items"');
+  it("API/giao diện không còn nguồn WORK_PLAN", () => {
+    expect(readFileSync("src/app/api/work/reassign/route.ts", "utf8")).not.toContain("WORK_PLAN");
+    expect(readFileSync("src/components/work-reassign-button.tsx", "utf8")).not.toContain("WORK_PLAN");
+    expect(readFileSync("src/lib/my-work-handed.ts", "utf8")).not.toContain("work_plan");
   });
 });

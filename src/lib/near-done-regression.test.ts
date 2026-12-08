@@ -8,7 +8,6 @@ const guards = [
   "src/lib/feedback-close-atomic.test.ts",
   "src/lib/risk-nonterminal-atomic.test.ts",
   "src/lib/fmea-transition-atomic.test.ts",
-  "src/lib/directive-transition-atomic.test.ts",
   "src/lib/safety-alert-transition-atomic.test.ts",
   "src/lib/inspection-transition-atomic.test.ts",
   "src/lib/incident-atomic-route.test.ts",

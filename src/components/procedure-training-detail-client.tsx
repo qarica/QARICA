@@ -7,7 +7,8 @@ import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
 import { Icon } from "@/components/icon";
 import { KpiCard } from "@/components/kpi-card";
-import { TQM_CHART_CSS, TqmColumnBars, TqmGroupedBars } from "@/components/tqm-charts";
+import { TqmColumnBars, TqmGroupedBars } from "@/components/tqm-charts";
+import { TQM_CHART_CSS } from "@/lib/tqm-chart-css";
 import { computePassStatus } from "@/lib/procedure-training-pass-status";
 import { stepOfTab, stepsFor, type DetailTab } from "@/lib/procedure-training-detail-nav";
 import { normalizeEmployeeCode } from "@/lib/training-self-test";
@@ -666,19 +667,6 @@ function InfoTab({
               </dl>
             </section>
           )}
-          <section className="ptd-info-block">
-            <h3>Ghi nhận</h3>
-            <dl className="ptd-info-grid ptd-info-grid-wide">
-              <div>
-                <dt>Phản hồi QLCL</dt>
-                <dd>{training.feedback_qlcl || "-"}</dd>
-              </div>
-              <div>
-                <dt>Ghi chú</dt>
-                <dd>{training.notes || "-"}</dd>
-              </div>
-            </dl>
-          </section>
         </div>
         {canManage ? (
           <div className="pt-edit-actions" style={{ padding: "0 19px 19px" }}>
@@ -750,7 +738,7 @@ function InfoTab({
           }
           .ptd-info-grid dd {
             margin: 0;
-            font-size: 16px;
+            font-size: 14px;
             font-weight: 600;
             line-height: 1.5;
             overflow-wrap: anywhere;

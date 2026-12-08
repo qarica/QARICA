@@ -1,0 +1,267 @@
+import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import { validateStatusChange } from "./bhyt-review";
+import { equivToPl1, icdMatches, nameKey, parseIcdPatterns, parseReviewLines, parseExclusionSheets, parseLimitLines, parseRuleWorkbook, runChecks, type ResolverContext } from "./bhyt-review-engine";
+
+const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
+const API = "src/app/api/bhyt-review";
+const handler = (src: string, method: string) => {
+  const start = src.indexOf(`export async function ${method}`);
+  expect(start).toBeGreaterThanOrEqual(0);
+  const next = src.indexOf("export async function", start + 10);
+  return src.slice(start, next === -1 ? undefined : next);
+};
+
+describe("Rà soát BHYT: ranh giới quyền view/manage", () => {
+  const routes: [string, string[], string[]][] = [
+    [`${API}/route.ts`, ["GET"], ["POST"]],
+    [`${API}/[id]/route.ts`, [], ["PATCH"]],
+    [`${API}/rules/route.ts`, ["GET"], ["PUT"]],
+    [`${API}/import/route.ts`, [], ["POST"]],
+    [`${API}/rules/import/route.ts`, [], ["POST"]],
+    [`${API}/limits/route.ts`, ["GET"], ["PUT"]],
+  ];
+  for (const [file, reads, writes] of routes) {
+    it(`${file}: đọc dùng bhyt_review.view, ghi dùng bhyt_review.manage`, () => {
+      const src = read(file);
+      for (const m of reads) expect(handler(src, m)).toContain('bhytApiContext("bhyt_review.view")');
+      for (const m of writes) expect(handler(src, m)).toContain('bhytApiContext("bhyt_review.manage")');
+      expect(src).toContain("organizationId");
+    });
+  }
+  it("trang kiểm quyền xem ở layout và truyền canManage", () => {
+    expect(read("src/app/(app)/bhyt-review/layout.tsx")).toContain('requirePermission(user, "bhyt_review.view")');
+    expect(read("src/app/(app)/bhyt-review/page.tsx")).toContain('hasPermission(user, "bhyt_review.manage")');
+  });
+  it("import không lưu dòng dữ liệu gốc, migration bật RLS và không có cột định danh người bệnh", () => {
+    expect(read(`${API}/import/route.ts`)).not.toMatch(/from\("[a-z_]*lines?"\)\.insert/);
+    const sql = read("supabase/migrations/20261206000018_bhyt_review_v1.sql").split("\n").filter((l) => !l.trim().startsWith("--")).join("\n");
+    expect(sql).toContain("alter table public.bhyt_review_findings enable row level security");
+    expect(sql).toContain("alter table public.bhyt_review_rules enable row level security");
+    expect(sql).toContain("bhyt_review.view");
+    expect(sql).toContain("bhyt_review.manage");
+    expect(sql).not.toMatch(/patient_name|national_id|cccd|date_of_birth/i);
+  });
+});
+
+describe("Rà soát BHYT: chuyển trạng thái", () => {
+  it("ca đã đóng không đổi; xuất toán/điều chỉnh/đóng cần ghi chú", () => {
+    expect(validateStatusChange("CLOSED", "OPEN", "x")).toMatch(/đã đóng/);
+    expect(validateStatusChange("OPEN", "REJECTED", "")).toMatch(/ghi chú/);
+    expect(validateStatusChange("OPEN", "EXPLAINED", "")).toBeNull();
+    expect(validateStatusChange("EXPLAINED", "CLOSED", "đã xong")).toBeNull();
+  });
+});
+
+describe("Rà soát BHYT: đọc file HIS và quy tắc", () => {
+  const rows = [
+    ["Mã BA", "Khoa", "ICD", "Mã dịch vụ", "Tên dịch vụ", "Số lượng", "Đơn giá", "Thành tiền", "Ngày chỉ định"],
+    ["BA001", "Khoa A", "j18.9", "01.0010.0001", "DV1", 1, 200000, 200000, "05/12/2026"],
+    ["BA001", "Khoa A", "J18.9", "01.0010.0001", "DV1", 1, 200000, 200000, "05/12/2026"],
+    ["BA002", "Khoa B", "", "02.0001.0001", "DV2", 2, 50000, 100000, "2026-12-05"],
+    ["", "Khoa B", "", "", "", null, null, null, null],
+  ];
+  const ctx = (): ResolverContext => ({ priceCeiling: new Map([["01.0010.0001", 150000]]), icdRules: new Map([["02.0001.0001", ["E10"]]]), approvedDepartments: new Map([["01.0010.0001", new Set(["khoa b"])]]) });
+  it("nhận cột, bỏ dòng thiếu mã ca/mã mục", () => {
+    const p = parseReviewLines(rows);
+    expect(p.missing).toEqual([]);
+    expect(p.lines).toHaveLength(3);
+    expect(p.skipped).toBe(1);
+    expect(p.lines[0].icd).toBe("J18.9");
+  });
+  it("sinh đủ các loại phát hiện, mỗi ca + quy tắc + mã chỉ một dòng", () => {
+    const f = runChecks(parseReviewLines(rows).lines.map((l) => ({ ...l, department: l.department?.toLowerCase() ?? null })), ctx());
+    const rules = f.map((x) => x.rule_code).sort();
+    expect(rules).toEqual(["DUPLICATE_ITEM", "ICD_MISSING", "PRICE_ABOVE_NQ", "TECHNIQUE_NOT_APPROVED_FOR_DEPT"]);
+    expect(f.find((x) => x.rule_code === "PRICE_ABOVE_NQ")!.amount_at_risk).toBe(50000);
+  });
+  it("equivToPl1 đổi mã tương đương sang mã Phụ lục 1", () => {
+    expect(equivToPl1("01.0010.0001")).toBe("1.10");
+    expect(equivToPl1("abc")).toBeNull();
+  });
+});
+
+describe("Rà soát BHYT: quy tắc ICD theo tên dịch vụ", () => {
+  it("đọc dải ICD và khớp tiền tố/khoảng", () => {
+    expect(parseIcdPatterns("C00.- đến C97.-; J96.-; E10.0-E10.9; H28.0*; F10.2-")).toEqual(["C00~C97", "J96", "E10", "H28.0", "F10.2"]);
+    expect(icdMatches("C34.1", "C00~C97")).toBe(true);
+    expect(icdMatches("D10", "C00~C97")).toBe(false);
+    expect(icdMatches("H28.01", "H28.0")).toBe(true);
+  });
+  it("đọc sheet có cột DVKT + ICD chỉ định / chống chỉ định", () => {
+    const r = parseRuleWorkbook([
+      { name: "A", rows: [["STT", "DVKT/Xét nghiệm", "ICD-10 CHỈ ĐỊNH"], [1, "Chụp CT sọ não (01.0001)", "S06.-; G04.-"]] },
+      { name: "B", rows: [["STT", "DVKT", "ICD-10 chống chỉ định"], [1, "Điều trị bằng sóng ngắn", "I50.-"]] },
+      { name: "C", rows: [["x", "y"]] },
+    ]);
+    expect(r.rules.map((x) => `${x.rule_type}:${x.icd_prefix}`)).toEqual(["ALLOW:S06", "ALLOW:G04", "DENY:I50"]);
+    expect(r.sheets.map((s) => s.used)).toEqual([true, true, false]);
+    expect(nameKey("Chụp CT sọ não (01.0001)")).toBe("chup ct so nao");
+  });
+  it("cảnh báo khi ICD ngoài nhóm chỉ định hoặc thuộc chống chỉ định", () => {
+    const base = { department: null, quantity: 1, unit_price: null, amount: null, order_date: null };
+    const nameRules = new Map([[nameKey("Chụp CT sọ não"), { allow: ["S06"], deny: ["I50"] }]]);
+    const ctx: ResolverContext = { priceCeiling: new Map(), icdRules: new Map(), approvedDepartments: new Map(), nameRules };
+    const f = runChecks([
+      { ...base, case_ref: "A", icd: "K29", item_code: "X1", item_name: "Chụp CT sọ não" },
+      { ...base, case_ref: "B", icd: "I50.0", item_code: "X1", item_name: "Chụp CT sọ não" },
+      { ...base, case_ref: "C", icd: "S06.1", item_code: "X1", item_name: "Chụp CT sọ não" },
+    ], ctx);
+    expect(f.map((x) => `${x.case_ref}:${x.rule_code}`).sort()).toEqual(["A:ICD_MISMATCH", "B:ICD_CONTRAINDICATED", "B:ICD_MISMATCH"]);
+  });
+});
+
+describe("Rà soát BHYT: file XML BHXH và cặp không thanh toán đồng thời", () => {
+  it("nhận cột XML (MA_LK, MA_BENH + MA_BENHKHAC, MA_CP, TEN_CP, NGAY_YL) và không đọc cột định danh", () => {
+    const rows = [["MA_LK", "MA_BN", "HO_TEN", "MA_BENH", "MA_BENHKHAC", "MA_CP", "TEN_CP", "SO_LUONG", "DON_GIA", "THANH_TIEN", "NGAY_YL"], ["LK1", "BN1", "TEN", "N18.5", "D50;I10", "01.0175.0196", "Thận nhân tạo", 1, 560000, 560000, "2026-03-01 07:00:00"]];
+    const p = parseReviewLines(rows);
+    expect(p.missing).toEqual([]);
+    expect(p.lines[0]).toMatchObject({ case_ref: "LK1", icd: "N18.5;D50;I10", item_code: "01.0175.0196", order_date: "2026-03-01" });
+    expect(JSON.stringify(p.lines[0])).not.toContain("TEN\"");
+  });
+  it("đọc cặp mã không thanh toán đồng thời và cảnh báo khi cùng ca cùng ngày", () => {
+    const { pairs } = parseExclusionSheets([{ name: "S", rows: [[null, "Cột", "DỊCH VỤ KỸ THUẬT KHÔNG THANH TOÁN ĐỒNG THỜI"], [null, "A (01.0175.0196)", "B (02.0209.0194), A (01.0175.0196)"]] }]);
+    expect(pairs).toEqual([{ code_a: "01.0175.0196", code_b: "02.0209.0194" }]);
+    const ex = new Map([["01.0175.0196", new Set(["02.0209.0194"])], ["02.0209.0194", new Set(["01.0175.0196"])]]);
+    const base = { department: null, icd: null, item_name: null, quantity: 1, unit_price: null, amount: null };
+    const ctx: ResolverContext = { priceCeiling: new Map(), icdRules: new Map(), approvedDepartments: new Map(), exclusions: ex };
+    const f = runChecks([{ ...base, case_ref: "C", item_code: "01.0175.0196", order_date: "2026-03-01" }, { ...base, case_ref: "C", item_code: "02.0209.0194", order_date: "2026-03-01" }, { ...base, case_ref: "D", item_code: "01.0175.0196", order_date: "2026-03-01" }, { ...base, case_ref: "D", item_code: "02.0209.0194", order_date: "2026-03-02" }], ctx);
+    expect(f.filter((x) => x.rule_code === "NOT_CONCURRENT").map((x) => x.case_ref)).toEqual(["C", "C"]);
+  });
+});
+
+describe("Rà soát BHYT: truy người chỉ định", () => {
+  it("đọc mã bác sĩ chỉ định/thực hiện và chuyển sang kết quả rà soát", () => {
+    const rows = [["MA_LK", "MA_BENH", "MA_CP", "TEN_CP", "MA_BAC_SI", "MA_BSI_THUC_HIEN", "NGAY_YL"], ["LK1", "J32", "02.0001.0001", "DV", "0017170/HCM-CCHN", "004854/HCM-CCHN", "2026-03-01"], ["LK1", "J32", "02.0001.0001", "DV", "0017170/HCM-CCHN", "004854/HCM-CCHN", "2026-03-01"]];
+    const p = parseReviewLines(rows);
+    expect(p.lines[0]).toMatchObject({ ordering_staff: "0017170/HCM-CCHN", performing_staff: "004854/HCM-CCHN" });
+    const f = runChecks(p.lines, { priceCeiling: new Map(), icdRules: new Map(), approvedDepartments: new Map() });
+    expect(f).toHaveLength(1);
+    expect(f[0]).toMatchObject({ rule_code: "DUPLICATE_ITEM", ordering_staff: "0017170/HCM-CCHN" });
+  });
+  it("migration thêm cột người chỉ định, RPC chỉ cho service_role; GET trả thống kê theo người", () => {
+    const sql = read("supabase/migrations/20261206000021_bhyt_review_accountability_v1.sql");
+    expect(sql).toContain("ordering_practitioner_id");
+    expect(sql).toContain("grant execute on function public.qlcl_bhyt_review_by_staff_v1(uuid, int) to service_role");
+    expect(handler(read(`${API}/route.ts`), "GET")).toContain("qlcl_bhyt_review_by_staff_v1");
+  });
+});
+
+describe("Rà soát BHYT: giới hạn số lượng theo ngày/ca", () => {
+  it("đọc cấu hình giới hạn và báo lỗi dòng sai", () => {
+    const r = parseLimitLines("FACILITY_DAY ; NAME ; thận nhân tạo ; 2 ; 1 máy x 2 ca\nCASE_DAY;PREFIX;17.;3\nSAI ; CODE ; x ; 1");
+    expect(r.limits).toHaveLength(2);
+    expect(r.limits[0]).toMatchObject({ scope: "FACILITY_DAY", match_type: "NAME", max_quantity: 2, note: "1 máy x 2 ca" });
+    expect(r.errors).toHaveLength(1);
+  });
+  it("cảnh báo vượt giới hạn theo ca-ngày và theo công suất cơ sở", () => {
+    const base = { department: null, icd: null, unit_price: null, amount: null };
+    const L = (case_ref: string, item_code: string, item_name: string, order_date: string, quantity = 1) => ({ ...base, case_ref, item_code, item_name, order_date, quantity });
+    const lines = [L("A", "17.0001.0001", "Xoa bóp", "2026-03-01", 2), L("A", "17.0002.0001", "Điện xung", "2026-03-01", 2), L("A", "17.0002.0001", "Điện xung", "2026-03-02", 1),
+      L("B", "01.0175.0196", "Thận nhân tạo thường quy", "2026-03-01"), L("C", "01.0175.0196", "Thận nhân tạo thường quy", "2026-03-01"), L("D", "01.0175.0196", "Thận nhân tạo thường quy", "2026-03-02")];
+    const ctx: ResolverContext = { priceCeiling: new Map(), icdRules: new Map(), approvedDepartments: new Map(), limits: [
+      { scope: "CASE_DAY", match_type: "PREFIX", match_value: "17.", max_quantity: 3 },
+      { scope: "FACILITY_DAY", match_type: "NAME", match_value: "thận nhân tạo", max_quantity: 1 }] };
+    const f = runChecks(lines, ctx).filter((x) => x.rule_code === "LIMIT_EXCEEDED");
+    expect(f.map((x) => x.case_ref).sort()).toEqual(["A", "B", "C"]);
+  });
+});
+
+import { BED_CODE_RE, parseXmlExtras, runXmlStandardChecks } from "./bhyt-xml-standard";
+describe("Chuẩn dữ liệu XML theo QĐ 3556", () => {
+  const rows = [
+    ["MA_LK", "MA_DICH_VU", "MA_BENH_CHINH", "MA_BENH_KT", "MA_GIUONG", "T_BNCCT", "T_BNCCT_LK"],
+    ["C1", "X1", "I10;E11", "A00;A01;A02;A03;A04;A05;A06;A07;A08;A09;A10;A11;A12;A13", "H.4.020", "5000000", "10000000"],
+    ["C1", "X2", "I10;E11", "", "H4020", "", ""],
+    ["C2", "X1", "I10", "", "T.1.001.K03", "100", "0"],
+  ];
+  it("mã giường đúng/sai định dạng", () => {
+    expect(BED_CODE_RE.test("H.4.020")).toBe(true);
+    expect(BED_CODE_RE.test("H.4.020.K03")).toBe(true);
+    expect(BED_CODE_RE.test("H4020")).toBe(false);
+    expect(BED_CODE_RE.test("H.5.020")).toBe(false);
+  });
+  it("phát hiện nhiều mã bệnh chính, >12 mã kèm theo, sai mã giường", () => {
+    const f = runXmlStandardChecks(parseXmlExtras(rows, 0), { standard: "3556" });
+    const codes = f.map((x) => `${x.case_ref}:${x.rule_code}`);
+    expect(codes).toContain("C1:XML_ICD_MAIN_MULTIPLE");
+    expect(codes).toContain("C1:XML_ICD_SECONDARY_OVER_12");
+    expect(codes).toContain("C1:XML_BED_CODE_FORMAT");
+    expect(codes.filter((c) => c.startsWith("C2:"))).toEqual([]);
+  });
+  it("trần cùng chi trả 6 TLCS chỉ chạy khi có lương cơ sở, không hard-code", () => {
+    expect(runXmlStandardChecks(parseXmlExtras(rows, 0), { standard: "3556" }).some((x) => x.rule_code === "XML_COPAY_OVER_6TLCS")).toBe(false);
+    const f = runXmlStandardChecks(parseXmlExtras(rows, 0), { basicSalary: 2_000_000, standard: "3556" });
+    const c = f.find((x) => x.rule_code === "XML_COPAY_OVER_6TLCS");
+    expect(c?.case_ref).toBe("C1");
+    expect(c?.amount_at_risk).toBe(3_000_000);
+  });
+  it("file không có cột chuẩn XML thì không phát sinh kết quả", () => {
+    expect(parseXmlExtras([["Mã ca", "Mã dịch vụ"], ["C1", "X"]], 0)).toEqual([]);
+  });
+});
+
+import { runExamFeeChecks } from "./bhyt-exam-fee-rules";
+describe("chuyên đề giảm trừ tiền khám", () => {
+  const L = (case_ref: string, item_code: string, item_name: string, order_date: string | null, amount = 40000) => ({ case_ref, department: null, icd: null, item_code, item_name, quantity: 1, unit_price: amount, amount, order_date });
+  it("công khám TMH cùng ngày nội soi TMH bị cảnh báo, khác ngày thì không", () => {
+    const f = runExamFeeChecks([L("A", "K1", "Khám Tai mũi họng", "2026-01-05"), L("A", "N1", "Nội soi tai mũi họng", "2026-01-05", 200000)]);
+    expect(f.map((x) => x.rule_code)).toEqual(["EXAM_WITH_ENT_ENDOSCOPY"]);
+    expect(f[0].item_code).toBe("K1");
+    expect(runExamFeeChecks([L("B", "K1", "Khám Tai mũi họng", "2026-01-05"), L("B", "N1", "Nội soi tai mũi họng", "2026-01-09")])).toEqual([]);
+  });
+  it("khám RHM/YHCT lặp ở ngày sau lần đầu trong cùng ca", () => {
+    const f = runExamFeeChecks([L("C", "K2", "Khám Răng hàm mặt", "2026-02-01"), L("C", "K2", "Khám Răng hàm mặt", "2026-02-03"), L("D", "K3", "Khám Nội", "2026-02-01"), L("D", "K3", "Khám Nội", "2026-02-03")]);
+    expect(f.map((x) => `${x.case_ref}:${x.rule_code}:${x.order_date}`)).toEqual(["C:EXAM_REPEATED_SPECIALTY:2026-02-03"]);
+  });
+});
+
+describe("danh mục thuốc có ICD chỉ định/chống chỉ định (file Drive)", () => {
+  const sheet = { name: "TÂN DƯỢC", rows: [
+    ["DANH MỤC THUỐC TÂN DƯỢC SỬ DỤNG NĂM 2024 - 2025"],
+    ["TT", "Mã (HSMT)", "Tên hoạt chất", "Tên thương mại", "Nồng độ, hàm lượng", "Dạng sử dụng", "ĐVT", "Giá trúng thầu", "Mã ICD chẩn đoán", "Mã ICD chống chỉ định", "Ghi chú"],
+    ["1", "G2210072", "Diacerein", "Cytan", "50mg", "Uống", "Viên", "524", "M17.0 - M17.5, M17.9", "> 65t, K72, K77", "Thoái hóa khớp hông hoặc gối"],
+    ["2", "", "Meloxicam", "Mebilax 15", "15mg", "Uống", "Viên", "390", "", "K74, I50, K25, K27,K28, J45, TE<18t", ""],
+  ] };
+  it("đọc thuốc theo tên thương mại, ICD chỉ định và chống chỉ định", () => {
+    const { rules, sheets } = parseRuleWorkbook([sheet]);
+    expect(sheets[0].used).toBe(true);
+    const cytan = rules.filter((r) => r.item_name === "Cytan");
+    expect(cytan.filter((r) => r.rule_type === "ALLOW").map((r) => r.icd_prefix).sort()).toEqual(["M17", "M17.9"]);
+    expect(cytan.filter((r) => r.rule_type === "DENY").map((r) => r.icd_prefix).sort()).toEqual(["K72", "K77"]);
+    expect(cytan[0].item_code).toBe("G2210072");
+    expect(rules.filter((r) => r.item_name === "Mebilax 15" && r.rule_type === "DENY").map((r) => r.icd_prefix).sort()).toEqual(["I50", "J45", "K25", "K27", "K28", "K74"]);
+  });
+  it("khoảng ICD có dấu gạch cách khoảng trắng được hiểu là khoảng", () => {
+    expect(parseIcdPatterns("C00.- - C97.-")).toEqual(["C00~C97"]);
+  });
+});
+
+describe("QĐ 3556 cột H: trường mới/sửa đổi", () => {
+  const hdr = ["MA_LK", "MA_DICH_VU", "MA_BENH_CHINH", "MA_BENH_KT", "MA_BENH_KHAC", "MA_LOAI_KCB", "MAHUYEN_CU_TRU"];
+  const codes = (data: string[][]) => runXmlStandardChecks(parseXmlExtras([hdr, ...data], 0), { standard: "3556" }).map((x) => `${x.case_ref}:${x.rule_code}`);
+  it("bắt độ dài, dấu phân cách, MA_BENH_KHAC trùng và mã huyện", () => {
+    const f = codes([
+      ["A", "X", "I10.123456", "E11,E78", "E11", "01;02;03;04", "123"],
+      ["B", "X", "I10", "E11;E78", "J18", "01", ""],
+    ]);
+    expect(f).toEqual(expect.arrayContaining(["A:XML_FIELD_TOO_LONG", "A:XML_ICD_SEPARATOR", "A:XML_ICD_OTHER_OVERLAP", "A:XML_HUYEN_NOT_NULL"]));
+    expect(f.filter((c) => c.startsWith("B:"))).toEqual([]);
+  });
+});
+
+describe("Mặc định theo chuẩn 3176 (cổng đang chạy): không báo sai theo quy định 3556", () => {
+  const hdr = ["MA_LK", "MA_DICH_VU", "MA_BENH_CHINH", "MA_BENH_KT", "MA_BENH_KHAC", "MA_GIUONG", "MAHUYEN_CU_TRU", "T_BNCCT", "T_BNCCT_LK"];
+  const data = [["A", "X", "I10", "E11", "E11", "H001", "123", "5000000", "10000000"]];
+  it("giường H001 và mã huyện hợp lệ ở 3176, nhưng bị cảnh báo ở 3556", () => {
+    const old = runXmlStandardChecks(parseXmlExtras([hdr, ...data], 0), { basicSalary: 2_000_000 });
+    expect(old).toEqual([]);
+    const next = runXmlStandardChecks(parseXmlExtras([hdr, ...data], 0), { basicSalary: 2_000_000, standard: "3556" }).map((x) => x.rule_code);
+    expect(next).toEqual(expect.arrayContaining(["XML_BED_CODE_FORMAT", "XML_HUYEN_NOT_NULL", "XML_ICD_OTHER_OVERLAP", "XML_COPAY_OVER_6TLCS"]));
+  });
+  it("chuẩn 3176 vẫn bắt mã giường sai và nhiều mã bệnh chính", () => {
+    const f = runXmlStandardChecks(parseXmlExtras([hdr, ["B", "X", "I10;E11", "", "", "H.4.020", "", "", ""]], 0)).map((x) => x.rule_code);
+    expect(f).toEqual(expect.arrayContaining(["XML_BED_CODE_FORMAT", "XML_ICD_MAIN_MULTIPLE"]));
+  });
+});

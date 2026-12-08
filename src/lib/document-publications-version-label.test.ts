@@ -160,11 +160,10 @@ describe("Document publications - thu gọn 'Đề nghị văn bản mới' mặ
     expect(client).toContain('mobileFormOpen ? "dp-form mobile-collapsible-form dp-request-form is-open" : "dp-form mobile-collapsible-form dp-request-form"');
   });
 
-  it("CSS thu gọn dp-request-form ở desktop (min-width:761px), không đụng mobile-form-toggle dùng chung", () => {
-    const block = css.slice(css.indexOf("thu gọn mặc định ở cả desktop"), css.indexOf("thu gọn mặc định ở cả desktop") + 500);
-    expect(block).toContain(".document-publications-overview .dp-request-toggle{display:flex!important");
-    expect(block).toContain(".document-publications-overview .dp-request-form:not(.is-open){display:none!important}");
-    expect(block).toContain(".document-publications-overview .dp-request-form.is-open{display:grid!important}");
+  it("desktop: form Tạo yêu cầu luôn hiện (nút bật bị ẩn ≥761px nên thu gọn ở desktop làm mất ô thao tác); mobile vẫn thu gọn", () => {
+    const block = css.slice(css.indexOf('"Tạo yêu cầu": trên desktop form luôn hiện'), css.indexOf('"Tạo yêu cầu": trên desktop form luôn hiện') + 500);
+    expect(block).toContain(".document-publications-overview .dp-request-form{display:grid!important}");
+    expect(block).not.toContain(":not(.is-open){display:none!important}");
   });
 
   it("mobileFormOpen vẫn khởi tạo false - thu gọn là mặc định, không phải mở sẵn", () => {
@@ -236,7 +235,7 @@ describe("Document publications - lịch sử phiên bản (document_publication
     expect(listRoute).toContain("recordDocumentVersion(admin, {");
     const itemRoute = read("src/app/api/document-publications/[id]/route.ts");
     const occurrences = (itemRoute.match(/recordDocumentVersion\(admin, \{/g) ?? []).length;
-    expect(occurrences).toBe(1); // chỉ còn trong ADVANCE→PUBLISHED, dùng chung NEW/UPDATE qua targetId
+    expect(occurrences).toBe(2); // ADVANCE→PUBLISHED (dùng chung NEW/UPDATE qua targetId) + DIRECT_UPDATE (bản mới đã ban hành ngoài hệ thống, có audit)
     const editFn = itemRoute.slice(itemRoute.indexOf("async function handleEdit("), itemRoute.indexOf("export async function PATCH("));
     expect(editFn).not.toContain("recordDocumentVersion(");
   });

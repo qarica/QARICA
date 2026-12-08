@@ -1,15 +1,14 @@
 "use client";
 import Link from "next/link";
 
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { hsbaAuditHref } from "@/lib/hsba-audit-routes";
 import { INTERNAL_AUDIT_TYPE_LABEL, type InternalAuditType } from "@/lib/internal-audit-types";
 
-import { VnDateInput } from "@/components/vn-date-input";
+import { HsbaTodayPanel, type HsbaTodayData } from "@/components/hsba-today-panel";
+import { HsbaRecordAuditClient, type RecordTemplateOption } from "@/components/hsba-record-audit-client";
 import { WorkspaceFlowBar } from "@/components/workspace-flow-bar";
 type Department = { id: string; name: string };
-type ChecklistItem = { id: string; content: string; category: string | null; is_active: boolean; group_id: string | null; create_finding_on_partial: boolean };
-type ChecklistGroup = { id: string; name: string; sort_order: number; is_active: boolean };
-type ChecklistTemplateOption = { id: string; name: string; versionId: string; versionNo: number };
 type Finding = {
   id: string;
   audit_id: string;
@@ -21,6 +20,7 @@ type Finding = {
   department_response: string | null;
   head_decision: "UPHELD" | "WAIVED" | null;
   created_at: string;
+  recurrence_count?: number;
 };
 
 const STATUS_LABEL: Record<string, string> = {
@@ -32,13 +32,6 @@ const STATUS_LABEL: Record<string, string> = {
   RESOLVED: "Đã xử lý xong",
 };
 
-function today() {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
-}
-function currentPeriod() {
-  return today().slice(0, 7);
-}
-
 export function HsbaAuditOverviewClient({
   auditType,
   departments,
@@ -46,74 +39,22 @@ export function HsbaAuditOverviewClient({
   initialFindings,
   canManage,
   attention,
+  today,
 }: {
   auditType: InternalAuditType;
   departments: Department[];
-  templates: ChecklistTemplateOption[];
+  templates: RecordTemplateOption[];
   initialFindings: Finding[];
   canManage: boolean;
+  today: HsbaTodayData;
   // Bộ lọc từ thanh "Cần xử lý" (khuôn Kho hóa chất): chỉ lọc danh sách "Lỗi cần xử lý", không đổi dữ liệu.
   attention?: "open" | "sent" | "disputed" | "confirm";
 }) {
-  const [departmentId, setDepartmentId] = useState(departments[0]?.id || "");
-  const [templateId, setTemplateId] = useState(templates[0]?.id || "");
-  const [checklistItems, setChecklistItems] = useState<ChecklistItem[]>([]);
-  const [checklistGroups, setChecklistGroups] = useState<ChecklistGroup[]>([]);
-  const [loadingItems, setLoadingItems] = useState(false);
-  const [recordReference, setRecordReference] = useState("");
-  const [period, setPeriod] = useState(currentPeriod());
-  // HSBA: báo cáo tháng phải tính theo tháng hồ sơ RA VIỆN (audit thường làm
-  // sau khi bệnh nhân đã ra viện, có thể rơi sang tháng sau) - period cho
-  // HSBA luôn được suy ra từ dischargeDate, không cho chọn tay, để tránh 2
-  // nguồn sự thật lệch nhau cho "hồ sơ thuộc tháng nào". Phác đồ điều trị/
-  // QTKT nội trú không gắn với ngày ra viện nên vẫn dùng period chọn tay.
-  const [dischargeDate, setDischargeDate] = useState("");
-  const effectivePeriod = auditType === "HSBA" ? dischargeDate.slice(0, 7) : period;
-  // Chỉ HSBA giữ đúng 2 mức Đạt/Không đạt như cũ - Phác đồ điều trị và QTKT
-  // nội trú là kiểm bổ sung, cần 4 mức: Đạt/Đạt 1 phần/Không đạt/Không áp
-  // dụng (yêu cầu tường minh của người dùng). type vẫn khai báo chung 1 union
-  // vì cùng 1 state - nhánh render theo auditType quyết định thực tế có hiện
-  // PARTIAL/NA hay không, HSBA không bao giờ set 2 giá trị đó.
-  const [resultsByItem, setResultsByItem] = useState<Record<string, "PASS" | "FAIL" | "PARTIAL" | "NA">>({});
-  const [notesByItem, setNotesByItem] = useState<Record<string, string>>({});
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const [findings, setFindings] = useState(initialFindings);
   const [respondingId, setRespondingId] = useState<string | null>(null);
   const [responseText, setResponseText] = useState("");
   const [staffByDept, setStaffByDept] = useState<Record<string, { id: string; name: string }[]>>({});
-
-  const selectedTemplate = templates.find((t) => t.id === templateId) || null;
-
-  useEffect(() => {
-    setTemplateId(templates[0]?.id || "");
-  }, [templates]);
-
-  useEffect(() => {
-    if (!selectedTemplate) {
-      setChecklistItems([]);
-      return;
-    }
-    let cancelled = false;
-    setLoadingItems(true);
-    fetch(`/api/hsba-audit/checklist-items?checklist_version_id=${selectedTemplate.versionId}`)
-      .then((r) => r.json())
-      .then((res) => {
-        if (cancelled) return;
-        setChecklistItems(res.ok ? (res.items || []).filter((i: ChecklistItem) => i.is_active) : []);
-        setChecklistGroups(res.ok ? (res.groups || []).filter((g: ChecklistGroup) => g.is_active) : []);
-      })
-      .finally(() => {
-        if (!cancelled) setLoadingItems(false);
-      });
-    setResultsByItem({});
-    setNotesByItem({});
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedTemplate?.versionId]);
 
   // Switching audit_type (via the workspace nav) re-runs the server page with
   // new initialFindings props but keeps this same client component instance
@@ -158,77 +99,9 @@ export function HsbaAuditOverviewClient({
     setFindings((v) => v.map((f) => (f.id === finding.id ? { ...f, owner_user_id: body.finding.owner_user_id, owner_name: newOwnerName } : f)));
   }
 
-  function setResult(itemId: string, result: "PASS" | "FAIL" | "PARTIAL" | "NA") {
-    setResultsByItem((v) => ({ ...v, [itemId]: result }));
-  }
-
-  // Structural grouping uses group_id only. category is auxiliary metadata.
-  const groupedItems = (() => {
-    const byGroup = new Map<string | null, ChecklistItem[]>();
-    for (const item of checklistItems) byGroup.set(item.group_id, [...(byGroup.get(item.group_id) || []), item]);
-    const rows = checklistGroups
-      .map((group) => ({ id: group.id, name: group.name, items: byGroup.get(group.id) || [] }))
-      .filter((group) => group.items.length);
-    const ungrouped = byGroup.get(null) || [];
-    if (ungrouped.length) rows.push({ id: "__ungrouped__", name: "Chưa phân nhóm", items: ungrouped });
-    return rows;
-  })();
-  const showGroupHeaders = checklistGroups.length > 0;
-
-  async function submitAudit() {
-    const results = checklistItems
-      .filter((i) => resultsByItem[i.id])
-      .map((i) => ({ checklist_item_id: i.id, result: resultsByItem[i.id], note: notesByItem[i.id] || "" }));
-    if (!selectedTemplate) {
-      setError("Chưa chọn mẫu bảng kiểm.");
-      return;
-    }
-    if (!recordReference.trim()) {
-      setError("Chưa nhập mã/số hồ sơ.");
-      return;
-    }
-    if (auditType === "HSBA" && !dischargeDate) {
-      setError("Chưa nhập ngày ra viện.");
-      return;
-    }
-    if (!results.length) {
-      setError("Chưa chấm tiêu chí nào.");
-      return;
-    }
-    setBusy(true);
-    setError("");
-    setMessage("");
-    const res = await fetch("/api/hsba-audit/audits", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        department_id: departmentId,
-        record_reference: recordReference.trim(),
-        period,
-        discharge_date: auditType === "HSBA" ? dischargeDate : null,
-        results,
-        audit_type: auditType,
-        checklist_version_id: selectedTemplate.versionId,
-      }),
-    });
-    const body = await res.json().catch(() => ({}));
-    setBusy(false);
-    if (!res.ok) {
-      setError(body.error || "Không lưu được lượt kiểm tra.");
-      return;
-    }
-    // Chỉ HSBA mới có "lỗi gửi khoa"; Phác đồ/QTKT là kiểm bổ sung không bắt
-    // buộc, Không đạt chỉ được ghi nhận vào báo cáo, không trả về khoa.
-    setMessage(
-      auditType === "HSBA"
-        ? `Đã lưu lượt kiểm tra "${recordReference.trim()}" - kỳ báo cáo ${effectivePeriod} (theo ngày ra viện) - ${body.findings_created || 0} lỗi được tạo và gửi khoa.`
-        : `Đã ghi nhận kết quả chấm "${recordReference.trim()}" - ${body.failed_count || 0}/${results.length} tiêu chí không đạt (chỉ tính vào báo cáo, không gửi khoa).`,
-    );
-    setRecordReference("");
-    setDischargeDate("");
-    setResultsByItem({});
-    setNotesByItem({});
-    if (auditType === "HSBA" && body.findings_created) {
+  // Sau khi lưu một phép kiểm HSBA có lỗi: nạp lại danh sách lỗi cần xử lý.
+  async function afterRecordSaved(savedType: InternalAuditType, result: { findingsCreated: number }) {
+    if (savedType === "HSBA" && result.findingsCreated && auditType === "HSBA") {
       const refreshed = await fetch(`/api/hsba-audit/findings?audit_type=${auditType}`).then((r) => r.json()).catch(() => null);
       if (refreshed?.ok) setFindings(refreshed.findings.filter((f: Finding) => f.status !== "RESOLVED"));
     }
@@ -258,7 +131,7 @@ export function HsbaAuditOverviewClient({
   const ATTENTION_STATUSES: Record<string, Finding["status"][]> = { open: ["OPEN"], sent: ["SENT_TO_DEPT"], disputed: ["DEPT_DISPUTED"], confirm: ["DEPT_ACKNOWLEDGED", "HEAD_APPROVED"] };
   const ATTENTION_LABEL: Record<string, string> = { open: "Lỗi chưa gửi khoa", sent: "Lỗi chờ khoa phản hồi", disputed: "Lỗi khoa phản đối - chờ quyết định", confirm: "Lỗi chờ xác nhận khắc phục xong" };
   const countOf = (key: string) => findings.filter((f) => ATTENTION_STATUSES[key].includes(f.status)).length;
-  const attentionHref = (key: string) => `/hsba-audit?type=${auditType}&attention=${key}`;
+  const attentionHref = (key: string) => hsbaAuditHref(auditType, "overview", `attention=${key}`);
   const shownFindings = attention ? findings.filter((f) => ATTENTION_STATUSES[attention].includes(f.status)) : findings;
   return (
     <div className="hsba-audit-overview">
@@ -268,125 +141,10 @@ export function HsbaAuditOverviewClient({
         { n: countOf("open"), tone: "warning", text: `${countOf("open")} lỗi chưa gửi khoa`, href: attentionHref("open") },
         { n: countOf("confirm"), tone: "info", text: `${countOf("confirm")} lỗi chờ xác nhận khắc phục xong`, href: attentionHref("confirm") },
       ]} /> : null}
-      {auditType === "HSBA" && attention ? <div className="scope-note">Đang lọc: <strong>{ATTENTION_LABEL[attention]}</strong> · <Link className="table-link" href={`/hsba-audit?type=${auditType}`}>Bỏ lọc</Link></div> : null}
+      {auditType === "HSBA" && attention ? <div className="scope-note">Đang lọc: <strong>{ATTENTION_LABEL[attention]}</strong> · <Link className="table-link" href={hsbaAuditHref(auditType)}>Bỏ lọc</Link></div> : null}
+      <HsbaTodayPanel data={today} canManage={canManage} />
       {canManage ? (
-        <section className="panel hsba-form-panel">
-          <div className="panel-title">
-            <div>
-              <h2>Tạo lượt kiểm tra mới</h2>
-              <p>Chấm theo bảng kiểm - tiêu chí chưa đạt sẽ tự tạo lỗi gửi khoa.</p>
-            </div>
-          </div>
-          <div className="hsba-form-row">
-            <select className="input" value={templateId} onChange={(e) => setTemplateId(e.target.value)} disabled={!templates.length}>
-              {templates.length ? null : <option value="">- Chưa có mẫu bảng kiểm đã phát hành -</option>}
-              {templates.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name} (v{t.versionNo})
-                </option>
-              ))}
-            </select>
-            <select className="input" value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} disabled={!departments.length}>
-              {departments.length ? null : <option value="">- Chưa có khoa/phòng nào -</option>}
-              {departments.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name}
-                </option>
-              ))}
-            </select>
-            <input className="input" placeholder="Mã/số hồ sơ (PID)" value={recordReference} onChange={(e) => setRecordReference(e.target.value)} />
-            {auditType === "HSBA" ? (
-              <VnDateInput className="input" aria-label="Ngày ra viện" max={today()} value={dischargeDate} onChange={(e) => setDischargeDate(e.target.value)} />
-            ) : (
-              <input className="input" type="month" value={period} onChange={(e) => setPeriod(e.target.value)} />
-            )}
-          </div>
-          {auditType === "HSBA" ? (
-            <p className="subline hsba-period-hint">Kỳ báo cáo: {effectivePeriod || "-"} (tự động theo ngày ra viện, không chọn tay).</p>
-          ) : null}
-          <div className="table-wrap hsba-scoring-mobile">
-            <table>
-              <thead>
-                <tr>
-                  <th>Tiêu chí</th>
-                  <th style={{ width: 360 }}>Kết quả</th>
-                  <th style={{ width: 220 }}>Ghi chú lỗi (nếu có)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {loadingItems ? (
-                  <tr>
-                    <td colSpan={3} className="empty-state compact">
-                      Đang tải tiêu chí...
-                    </td>
-                  </tr>
-                ) : null}
-                {!loadingItems && groupedItems.map((group) => (
-                  <Fragment key={group.id}>
-                    {showGroupHeaders ? (
-                      <tr className="hsba-category-row">
-                        <td colSpan={3}><strong>{group.name}</strong></td>
-                      </tr>
-                    ) : null}
-                    {group.items.map((item) => (
-                      <tr key={item.id}>
-                        <td>{item.content}</td>
-                        <td>
-                          <div className="hsba-result-toggle">
-                            <button type="button" className={`button small ${resultsByItem[item.id] === "PASS" ? "primary" : "secondary"}`} onClick={() => setResult(item.id, "PASS")}>
-                              Đạt
-                            </button>
-                            <button type="button" className={`button small ${resultsByItem[item.id] === "PARTIAL" ? "primary" : "secondary"}`} onClick={() => setResult(item.id, "PARTIAL")}>
-                              Đạt một phần
-                            </button>
-                            <button type="button" className={`button small ${resultsByItem[item.id] === "FAIL" ? "primary" : "secondary"}`} onClick={() => setResult(item.id, "FAIL")}>
-                              Không đạt
-                            </button>
-                            <button type="button" className={`button small ${resultsByItem[item.id] === "NA" ? "primary" : "secondary"}`} onClick={() => setResult(item.id, "NA")}>
-                              Không áp dụng
-                            </button>
-                          </div>
-                        </td>
-                        <td>
-                          {resultsByItem[item.id] === "FAIL" || resultsByItem[item.id] === "PARTIAL" ? (
-                            <input
-                              className="input"
-                              placeholder="Mô tả lỗi cụ thể..."
-                              value={notesByItem[item.id] || ""}
-                              onChange={(e) => setNotesByItem((v) => ({ ...v, [item.id]: e.target.value }))}
-                            />
-                          ) : (
-                            "-"
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </Fragment>
-                ))}
-                {!loadingItems && !checklistItems.length ? (
-                  <tr>
-                    <td colSpan={3} className="empty-state compact">
-                      {!templates.length
-                        ? canManage
-                          ? 'Chưa có mẫu bảng kiểm nào đã phát hành - vào tab "Bảng kiểm" để tạo và phát hành.'
-                          : 'Chưa có mẫu bảng kiểm nào đã phát hành. Liên hệ quản trị viên.'
-                        : canManage
-                          ? 'Mẫu bảng kiểm này chưa có tiêu chí nào - vào tab "Bảng kiểm" để khai báo.'
-                          : 'Chưa có tiêu chí nào. Việc khai báo cần quyền "Quản lý kiểm tra chất lượng HSBA" - liên hệ quản trị viên.'}
-                    </td>
-                  </tr>
-                ) : null}
-              </tbody>
-            </table>
-          </div>
-          <div className="hsba-save-row">
-            {error ? <div className="alert error">{error}</div> : null}
-            {message ? <div className="alert success">{message}</div> : null}
-            <button className="button primary" disabled={busy || !checklistItems.length || !departmentId || !selectedTemplate} onClick={() => void submitAudit()}>
-              Lưu lượt kiểm tra
-            </button>
-          </div>
-        </section>
+        <HsbaRecordAuditClient currentType={auditType} departments={departments} templates={templates} onSaved={afterRecordSaved} />
       ) : null}
 
       {auditType === "HSBA" ? (
@@ -397,11 +155,12 @@ export function HsbaAuditOverviewClient({
             <p>Theo dõi lỗi từ khi phát hiện đến khi khắc phục xong.</p>
           </div>
         </div>
+        {error ? <div className="alert error">{error}</div> : null}
         <div className="work-list">
           {shownFindings.map((f) => (
             <div className="work-row" key={f.id}>
               <div className="work-main">
-                <strong>{f.description}</strong>
+                <strong>{f.description}{(f.recurrence_count || 1) > 1 ? <span className="status-badge warning hsba-recur-badge">Lặp lại {f.recurrence_count} lần</span> : null}</strong>
                 <small>
                   {departmentName(f.department_id)} · {STATUS_LABEL[f.status] || f.status}
                   {f.department_response ? ` · Phản hồi: ${f.department_response}` : ""}
@@ -495,28 +254,6 @@ export function HsbaAuditOverviewClient({
           display: grid;
           gap: 16px;
         }
-        .hsba-form-row {
-          display: grid;
-          grid-template-columns: 1fr 1fr 1fr 160px;
-          gap: 8px;
-          padding: 0 12px 12px;
-        }
-        .hsba-save-row {
-          display: flex;
-          align-items: center;
-          justify-content: flex-end;
-          flex-wrap: wrap;
-          gap: 10px;
-          padding: 12px;
-        }
-        .hsba-save-row .alert {
-          margin-right: auto;
-        }
-        .hsba-result-toggle {
-          display: flex;
-          gap: 6px;
-          flex-wrap: wrap;
-        }
         .hsba-owner-pick {
           display: flex;
           align-items: center;
@@ -530,13 +267,6 @@ export function HsbaAuditOverviewClient({
           min-height: 30px;
           font-size: 11px;
           padding: 3px 6px;
-        }
-        .hsba-category-row td {
-          background: #f8fafb;
-          font-size: 11px;
-          text-transform: uppercase;
-          letter-spacing: 0.04em;
-          color: #475569;
         }
         .hsba-respond {
           display: grid;
@@ -553,11 +283,6 @@ export function HsbaAuditOverviewClient({
           gap: 6px;
           flex-wrap: wrap;
           align-items: flex-start;
-        }
-        @media (max-width: 760px) {
-          .hsba-form-row {
-            grid-template-columns: 1fr;
-          }
         }
       `}</style>
     </div>

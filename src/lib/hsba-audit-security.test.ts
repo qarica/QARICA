@@ -27,8 +27,10 @@ describe("HSBA audit module security and control gates", () => {
     expect(route).toContain(".eq(\"audit_type\", auditType)");
     expect(route).toContain("passCountByAudit");
     expect(route).toContain("failCountByAudit");
-    const reportPage = read("src/app/(app)/hsba-audit/report/page.tsx");
-    expect(reportPage).toContain("/api/hsba-audit/audits/export?audit_type=${auditType}&period=${period}");
+    expect(route).toContain('query.gte("period", from)');
+    expect(route).toContain('query.lte("period", to)');
+    const reportPage = read("src/app/(app)/hsba-audit/_views/report-view.tsx");
+    expect(reportPage).toContain("/api/hsba-audit/audits/export?${exportParams.toString()}");
   });
 
   // Fixed real bug found by a full-app review: the "Khoa phản hồi" (ACK/
@@ -58,14 +60,16 @@ describe("HSBA audit module security and control gates", () => {
     const checklistClient = read("src/components/hsba-checklist-client.tsx");
     expect(checklistClient).toContain("Tài khoản của bạn chưa có quyền");
     expect(checklistClient).toContain("Quản lý kiểm tra chất lượng HSBA");
-    const overviewClient = read("src/components/hsba-audit-overview-client.tsx");
-    expect(overviewClient).toContain("? canManage\n");
-    expect(overviewClient).toContain('Việc khai báo cần quyền "Quản lý kiểm tra chất lượng HSBA"');
+    // Phiếu "Kiểm hồ sơ" chỉ hiện cho người có hsba_audit.manage (xem overview client).
+    expect(read("src/components/hsba-audit-overview-client.tsx")).toContain("{canManage ? (");
   });
 
-  it("is reachable from the sidebar only behind hsba_audit.view, as its own top-level menu (not nested under Quản lý chất lượng - explicit request)", () => {
+  it("is reachable from the sidebar only behind hsba_audit.view, as its own top-level menu with 3 sub-menus, one per audit type (not nested under Quản lý chất lượng - explicit request)", () => {
     const nav = read("src/lib/navigation.ts");
-    expect(nav).toContain('{ label: "Quản lý HSBA", href: "/hsba-audit", icon: "list-checks", permission: "hsba_audit.view" }');
+    for (const slug of ["chat-luong", "phac-do-dieu-tri", "quy-trinh-ky-thuat"]) {
+      expect(nav).toContain(`href: "/hsba-audit/${slug}", icon:`);
+    }
+    expect(nav.match(/permission: "hsba_audit\.view"/g)?.length).toBe(3);
   });
 
   it("keeps every write tenant-scoped by organization_id", () => {
@@ -132,7 +136,9 @@ describe("HSBA audit creation four-state finding rules", () => {
   // finding/SEND-to-department.
   it("only creates findings (sent to department) for audit_type HSBA - Phác đồ/QTKT fails are recorded but never become a sendable finding", () => {
     expect(route).toContain('if (auditType === "HSBA" && findingCandidates.length)');
-    expect(route).toContain("findings_created: auditType === \"HSBA\" ? findingCandidates.length : 0");
+    // findingsCreated chỉ tăng trong nhánh HSBA ở trên; Phác đồ/QTKT luôn trả 0.
+    expect(route).toContain("let findingsCreated = 0;");
+    expect(route).toContain("findings_created: findingsCreated");
   });
 
   it("creates one finding per FAIL item result, not per PASS", () => {
@@ -141,11 +147,11 @@ describe("HSBA audit creation four-state finding rules", () => {
   });
 });
 
-// Generalized into a shared "Audit nội bộ KHTH" engine (explicit request:
+// Generalized into a shared "Đánh giá nội bộ nội bộ KHTH" engine (explicit request:
 // "Giám sát phác đồ điều trị & QTKT nội trú" reuses the exact same
 // checklist/audit/finding shape as HSBA, via an audit_type discriminator,
 // instead of a second set of near-duplicate tables).
-describe("Audit nội bộ KHTH is generalized across audit_type, not duplicated per kind", () => {
+describe("Đánh giá nội bộ nội bộ KHTH is generalized across audit_type, not duplicated per kind", () => {
   it("adds audit_type to the existing tables instead of creating parallel ones", () => {
     const migration = read("supabase/migrations/20261013_hsba_audit_type_generalization_v1.sql");
     expect(migration).toContain("alter table public.hsba_checklist_items add column if not exists audit_type");
@@ -178,11 +184,14 @@ describe("Audit nội bộ KHTH is generalized across audit_type, not duplicated
     expect(route).toContain('if (version.status !== "PUBLISHED")');
   });
 
-  it("the workspace nav lets the user switch audit_type and preserves it across the 3 sub-pages", () => {
+  it("each audit type is its own menu with 3 pages: Tổng quan, Mẫu bảng kiểm, Báo cáo (type comes from the route, no type tab)", () => {
     const nav = read("src/components/hsba-audit-workspace-nav.tsx");
-    expect(nav).toContain("INTERNAL_AUDIT_TYPES.map((type) =>");
-    expect(nav).toContain('params.set("type", type);');
-    expect(nav).toContain("href = `${d.slug ? `/hsba-audit/${d.slug}` : \"/hsba-audit\"}?type=${auditType}`;");
+    expect(nav).toContain("HSBA_AUDIT_DESTINATIONS.map((d) =>");
+    expect(nav).toContain("hsbaAuditHref(auditType, d.dest)");
+    expect(nav).not.toContain("INTERNAL_AUDIT_TYPES");
+    const routes = read("src/lib/hsba-audit-routes.ts");
+    for (const label of ["Tổng quan", "Mẫu bảng kiểm", "Báo cáo"]) expect(routes).toContain(`label: "${label}"`);
+    for (const f of ["src/app/(app)/hsba-audit/[kind]/page.tsx", "src/app/(app)/hsba-audit/[kind]/mau-bang-kiem/page.tsx", "src/app/(app)/hsba-audit/[kind]/bao-cao/page.tsx"]) expect(fs.existsSync(f)).toBe(true);
   });
 
   // Real bug reported from screenshots: the "Tổng quan / Bảng kiểm / Báo
@@ -204,19 +213,18 @@ describe("Audit nội bộ KHTH is generalized across audit_type, not duplicated
     const nav = read("src/components/hsba-audit-workspace-nav.tsx");
     expect(nav).not.toContain("<style jsx>{`");
     expect(nav).toContain('className="module-tabs"');
-    expect(nav).toContain('className={auditType === type ? "active" : ""}');
-    expect(nav).toContain('className={active ? "active" : ""}');
+    expect(nav).toContain('className={pathname === href ? "active" : ""}');
   });
 });
 
-// Explicit request: "Audit KHTH ko có nút khai báo bảng kiểm chất lượng hsba,
+// Explicit request: "Đánh giá nội bộ KHTH ko có nút khai báo bảng kiểm chất lượng hsba,
 // bảng kiểm phác đồ, bảng kiểm qtkt" - the combined "Phác đồ & QTKT nội trú"
 // audit_type didn't give QTKT its own checklist/declare button. Split it into
 // its own third audit_type (QTKT_NOI_TRU) alongside HSBA and the now
 // phác-đồ-only PHAC_DO_DIEU_TRI, reusing the same shared engine - no new
 // tables, just a third discriminator value, so the workspace nav's generic
 // `INTERNAL_AUDIT_TYPES.map(...)` picks it up automatically.
-describe("Audit nội bộ KHTH splits QTKT nội trú into its own third audit_type", () => {
+describe("Đánh giá nội bộ nội bộ KHTH splits QTKT nội trú into its own third audit_type", () => {
   it("widens the CHECK constraint on all 3 shared tables to accept QTKT_NOI_TRU", () => {
     const migration = read("supabase/migrations/20261019_hsba_audit_type_split_qtkt_v1.sql");
     for (const table of ["hsba_checklist_items", "hsba_audits", "hsba_audit_findings"]) {
@@ -227,14 +235,14 @@ describe("Audit nội bộ KHTH splits QTKT nội trú into its own third audit_
 
   it("labels each of the 3 types distinctly, no longer combining phác đồ and QTKT under one label", () => {
     const types = read("src/lib/internal-audit-types.ts");
-    expect(types).toContain('HSBA: "Hồ sơ bệnh án",');
-    expect(types).toContain('PHAC_DO_DIEU_TRI: "Phác đồ điều trị",');
-    expect(types).toContain('QTKT_NOI_TRU: "QTKT nội trú",');
+    expect(types).toContain('HSBA: "Bảng kiểm chất lượng",');
+    expect(types).toContain('PHAC_DO_DIEU_TRI: "Bảng kiểm phác đồ điều trị",');
+    expect(types).toContain('QTKT_NOI_TRU: "Bảng kiểm quy trình kỹ thuật",');
     expect(types).not.toContain("Phác đồ & QTKT nội trú");
   });
 });
 
-// Explicit request: "Audit hsba có nhiều loại bảng kiểm khác nhau chứ ko phải
+// Explicit request: "Đánh giá nội bộ hsba có nhiều loại bảng kiểm khác nhau chứ ko phải
 // 1 loại như đang thiết kế" - reuses the Giám sát module's own architecture
 // (Template -> Version DRAFT/PUBLISHED/RETIRED -> Items), simplified (no
 // sections/answer_type/scoring, still flat PASS/FAIL) since HSBA's checklist
@@ -293,11 +301,12 @@ describe("HSBA audit supports multiple named checklist templates per audit_type 
   });
 
   it("requires a template dropdown in the new-audit form, scoped to PUBLISHED versions of the current audit_type", () => {
-    const page = read("src/app/(app)/hsba-audit/page.tsx");
+    const page = read("src/app/(app)/hsba-audit/_views/overview-view.tsx");
     expect(page).toContain('find((v: any) => v.status === "PUBLISHED")');
-    const client = read("src/components/hsba-audit-overview-client.tsx");
-    expect(client).toContain("templates: ChecklistTemplateOption[]");
-    expect(client).toContain("checklist_version_id: selectedTemplate.versionId");
+    const client = read("src/components/hsba-record-audit-client.tsx");
+    expect(client).toContain("templates: RecordTemplateOption[]");
+    expect(client).toContain("checklist_version_id: template.versionId");
+    expect(page).toContain("auditType: normalizeInternalAuditType(t.audit_type)");
   });
 
   it("the Bảng kiểm tab lists templates with their DRAFT/PUBLISHED version status and offers clone + publish actions", () => {

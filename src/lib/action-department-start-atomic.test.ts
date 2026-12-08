@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-describe("department Action start/resume route", () => {
+describe("department việc khắc phục start/resume route", () => {
   it("uses the atomic start RPC without manual rollback writes", () => {
     const source = readFileSync("src/app/api/tasks/[id]/workflow/route.ts", "utf8");
     expect(source).toContain('const START_EXECUTION_RPC = "qlcl_start_action_department_execution_v1"');

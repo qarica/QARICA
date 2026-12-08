@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
-// Audit giao diện QARICA - ưu tiên #4: input chính dùng placeholder-only,
+// đánh giá nội bộ giao diện QARICA - ưu tiên #4: input chính dùng placeholder-only,
 // không có label cố định (nhãn biến mất khi gõ xong, bất lợi cho screen
 // reader). /incoming-documents đã có sẵn quy ước <label className=
 // "doc-task-field"><span>...</span><input/></label> cho các field cạnh đó
@@ -26,13 +26,6 @@ describe("Ưu tiên #4: input chính có nhãn (label cố định hoặc aria-l
     for (const line of lines) expect(line).toMatch(/aria-label="(Mã văn bản|Tên văn bản)"/);
   });
 
-  it("procurement-requests-client.tsx: Tên đề xuất/Số lượng/Đơn giá/Chi phí dự kiến đều có aria-label", () => {
-    const src = read("src/components/procurement-requests-client.tsx");
-    expect(src).toContain('aria-label="Tên đề xuất"');
-    expect(src).toContain('aria-label="Số lượng"');
-    expect(src).toContain('aria-label="Đơn giá - VNĐ"');
-    expect(src).toContain('aria-label="Chi phí dự kiến"');
-  });
 });
 
 // Ưu tiên #5: TqmHorizontalBars (component biểu đồ dùng chung) thiếu
@@ -45,10 +38,11 @@ describe("Ưu tiên #5: TqmHorizontalBars có empty-state; /hsba-audit/report c�
     expect(src).toContain('if(!rows.length) return <div className="empty-state compact">Chưa có dữ liệu.</div>;');
   });
 
-  it("hsba-audit/report/page.tsx dùng TqmHorizontalBars cho bảng Lỗi theo khoa/phòng", () => {
-    const src = read("src/app/(app)/hsba-audit/report/page.tsx");
-    expect(src).toContain('import { TQM_CHART_CSS, TqmHorizontalBars } from "@/components/tqm-charts"');
-    expect(src).toContain("<TqmHorizontalBars");
+  it("báo cáo Quản lý HSBA dùng biểu đồ tròn (HsbaPie) cho kết quả và tiêu chí chưa đạt theo khoa/phòng", () => {
+    const src = read("src/app/(app)/hsba-audit/_views/report-view.tsx");
+    expect(src).toContain('import { HsbaPie, type PieSegment } from "@/components/hsba-report-pie";');
+    expect(src).toContain("<HsbaPie");
+    expect(src).toContain("TQM_CHART_CSS");
   });
 });
 
@@ -62,11 +56,11 @@ describe("Ưu tiên #5: TqmHorizontalBars có empty-state; /hsba-audit/report c�
 // được mất tông màu ngữ nghĩa) vẫn đúng, chỉ đổi cách diễn đạt.
 describe("Ưu tiên #7 (lặt vặt): KpiCard dùng chung giữ đúng tông màu ngữ nghĩa, status-badge nhất quán, tương phản đủ chuẩn, không báo động giả khi chưa có dữ liệu", () => {
   it("hsba-audit/report/page.tsx dùng KpiCard dùng chung (tone=\"green\"/\"red\") thay vì .kpi-card cục bộ cũ", () => {
-    const src = read("src/app/(app)/hsba-audit/report/page.tsx");
+    const src = read("src/app/(app)/hsba-audit/_views/report-view.tsx");
     expect(src).toContain('import { KpiCard } from "@/components/kpi-card";');
     expect(src).toContain('<section className="kpi-grid"');
-    expect(src).toContain('<KpiCard icon="badge-check" tone="green" label="Đạt" value={passCount} />');
-    expect(src).toContain('<KpiCard icon="circle-alert" tone="red" label="Chưa đạt" value={failCount} />');
+    expect(src).toContain('tone="green" label="Tỷ lệ tiêu chí đạt"');
+    expect(src).toContain('tone="red" label="Lỗi gửi khoa"');
     expect(src).not.toContain('className="kpi-card');
   });
 

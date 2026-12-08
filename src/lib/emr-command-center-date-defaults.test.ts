@@ -14,7 +14,7 @@ describe("EMR overview - due-date filter defaults to year-start..today", () => {
   });
 
   it("loads the dashboard with this default range on mount instead of unfiltered", () => {
-    expect(command).toContain("useEffect(()=>{load(from,to)},[]);");
+    expect(command).toContain("useEffect(()=>{load(from,to)},[from,to]);");
   });
 
   it("the date inputs remain plain editable controlled inputs, not disabled/readOnly", () => {

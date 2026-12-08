@@ -6,7 +6,8 @@ import { MonitoringClient } from "@/components/monitoring-client";
 import { PageHeader } from "@/components/page-header";
 import { TqmPrincipleLine } from "@/components/tqm-principle-line";
 import { Preset5SCreateClient } from "@/components/preset-5s-create-client";
-import { TQM_CHART_CSS, TqmDonut, TqmHorizontalBars, TqmTrend } from "@/components/tqm-charts";
+import { TqmDonut, TqmHorizontalBars, TqmTrend } from "@/components/tqm-charts";
+import { TQM_CHART_CSS } from "@/lib/tqm-chart-css";
 import { hasAnyPermission, requireUserContext } from "@/lib/auth";
 import { isOperationallyHiddenStatus } from "@/lib/operational-record";
 import { createClient } from "@/lib/supabase/server";
@@ -91,7 +92,7 @@ export default async function MonitoringPage({ searchParams }: { searchParams: P
     <PageHeader title="Giám sát & Bảng kiểm" description={`Nhìn tình hình giám sát toàn viện trước, sau đó drill-down vào từng bảng kiểm và từng đợt · ${templateRows.length} mẫu bảng kiểm (${publishedTemplates} đã phát hành).`} icon="list-checks"/>
     {/* Gộp từ hero cũ: "Luồng TQM" thành dòng Quản lý theo quá trình; link Tổng hợp 5S thành tab của thanh luồng việc;
         số đợt / việc cần xử lý đã có ở ô chỉ số bên dưới nên không lặp lại. */}
-    <TqmPrincipleLine purpose="Giám sát theo bảng kiểm chuẩn để phát hiện điểm chưa đạt, khắc phục, kiểm tra lại và chuẩn hóa." workflow={["Chuẩn", "Giám sát", "Phát hiện", "Khắc phục", "Recheck", "Chuẩn hóa"]} related={[{ label: "Findings", href: "/findings" }, { label: "Chỉ số chất lượng", href: "/indicators" }]} showSteps/>
+    <TqmPrincipleLine purpose="Giám sát theo bảng kiểm chuẩn để phát hiện điểm chưa đạt, khắc phục, kiểm tra lại và chuẩn hóa." workflow={["Chuẩn", "Giám sát", "Phát hiện", "Khắc phục", "Kiểm tra lại", "Chuẩn hóa"]} related={[{ label: "Findings", href: "/findings" }, { label: "Chỉ số chất lượng", href: "/indicators" }]} showSteps/>
     <MeasureWorkspaceBar active={tab} year={year}/>
     {firstError ? <div className="alert error">Một phần dữ liệu chưa tải được: {firstError.message}</div> : null}
     <section className="tqm-kpis">

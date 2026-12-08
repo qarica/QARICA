@@ -84,6 +84,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   const body = await request.json().catch(() => ({}));
   if (body.action === "EDIT") return handleEdit(admin, auth.user.id, organizationId, id, body);
+  if (body.action === "DIRECT_UPDATE") return handleDirectUpdate(admin, auth.user.id, organizationId, id, body);
   if (body.action !== "ADVANCE") return NextResponse.json({ error: "Thao tác không hợp lệ." }, { status: 400 });
 
   const { data: current, error: currentError } = await admin
@@ -251,4 +252,79 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
   if (auditError) return NextResponse.json({ error: `Đã xoá nhưng không ghi được audit trail: ${auditError.message}` }, { status: 500 });
 
   return NextResponse.json({ ok: true });
+}
+
+// Cập nhật phiên bản ĐÃ PHÁT HÀNH trực tiếp (DIRECT_UPDATE): dành cho trường hợp nhập
+// văn bản đã phát hành (direct_publish) rồi mới phát hiện thực tế đã có phiên bản sau đó
+// phát hành luôn. Không qua quy trình soạn thảo/phê duyệt vì văn bản đã được ban hành ngoài
+// hệ thống - tương tự direct_publish. Vẫn giữ kiểm soát: chỉ văn bản PUBLISHED (loại NEW),
+// không còn yêu cầu cập nhật/thu hồi đang xử lý, ngày hiệu lực không lùi, lưu file bản cũ vào
+// lịch sử, ghi version history + audit.
+async function handleDirectUpdate(admin: ReturnType<typeof createAdminClient>, userId: string, organizationId: string, id: string, body: Record<string, unknown>) {
+  const { data: current, error: currentError } = await admin
+    .from("document_publications")
+    .select("id,stage,title,request_type,document_code,version_label,effective_date,dissemination_type,drafting_department_id")
+    .eq("id", id)
+    .eq("organization_id", organizationId)
+    .maybeSingle();
+  if (currentError) return NextResponse.json({ error: currentError.message }, { status: 400 });
+  if (!current) return NextResponse.json({ error: "Không tìm thấy văn bản." }, { status: 404 });
+  if (current.stage !== "PUBLISHED" || current.request_type !== "NEW") return NextResponse.json({ error: "Chỉ cập nhật trực tiếp được văn bản đang phát hành." }, { status: 400 });
+
+  const versionLabel = String(body.version_label || "").trim();
+  const effectiveDate = String(body.effective_date || "").trim();
+  const documentCode = String(body.document_code || "").trim() || current.document_code || "";
+  const disseminationType = body.dissemination_type ?? current.dissemination_type;
+  if (!versionLabel) return NextResponse.json({ error: "Chưa nhập lần phát hành mới." }, { status: 400 });
+  if (versionLabel === current.version_label) return NextResponse.json({ error: "Lần phát hành mới phải khác lần hiện tại." }, { status: 400 });
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate)) return NextResponse.json({ error: "Ngày hiệu lực không hợp lệ." }, { status: 400 });
+  if (current.effective_date && effectiveDate < String(current.effective_date).slice(0, 10)) return NextResponse.json({ error: "Ngày hiệu lực mới không được trước ngày hiệu lực hiện tại." }, { status: 400 });
+  if (!documentCode) return NextResponse.json({ error: "Chưa nhập mã văn bản." }, { status: 400 });
+  if (!isDisseminationType(disseminationType)) return NextResponse.json({ error: "Chưa chọn hình thức phổ biến." }, { status: 400 });
+
+  const { data: pending, error: pendingError } = await admin.from("document_publications").select("id").eq("target_document_id", id).neq("stage", "PUBLISHED").limit(1);
+  if (pendingError) return NextResponse.json({ error: pendingError.message }, { status: 400 });
+  if (pending && pending.length) return NextResponse.json({ error: "Văn bản đang có yêu cầu cập nhật/thu hồi chưa xử lý xong - hoàn tất yêu cầu đó trước." }, { status: 400 });
+
+  const archived = await archiveCurrentVersionFile(admin, { organizationId, documentId: id, createdBy: userId });
+  if (!archived.ok) return NextResponse.json({ error: `Không lưu được file của phiên bản cũ vào lịch sử: ${archived.error}` }, { status: 500 });
+
+  const update: Record<string, unknown> = {
+    document_code: documentCode,
+    effective_date: effectiveDate,
+    review_date: addDaysISO(effectiveDate, REVIEW_CYCLE_DAYS),
+    dissemination_type: disseminationType,
+    version_label: versionLabel,
+    file_path: null,
+    file_name: null,
+    updated_at: new Date().toISOString(),
+  };
+  const { data, error } = await admin.from("document_publications").update(update).eq("id", id).eq("organization_id", organizationId).select(SELECT_COLUMNS).single();
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+
+  if (disseminationType === "TRAINING_REQUIRED") {
+    let departmentName: string | null = null;
+    if (current.drafting_department_id) {
+      const { data: department } = await admin.from("departments").select("name").eq("id", current.drafting_department_id).maybeSingle();
+      departmentName = department?.name ?? null;
+    }
+    const { error: trainingError } = await createTrainingForDocument(admin, { organizationId, documentCode, title: current.title, draftingDepartmentName: departmentName, effectiveDate, documentPublicationId: id, createdBy: userId });
+    if (trainingError) return NextResponse.json({ error: trainingError.message }, { status: 400 });
+  }
+
+  const { error: versionError } = await recordDocumentVersion(admin, { organizationId, documentPublicationId: id, versionLabel, documentCode, effectiveDate, fileName: null, createdBy: userId });
+  if (versionError) return NextResponse.json({ error: `Đã lưu nhưng không ghi được lịch sử phiên bản: ${versionError.message}` }, { status: 500 });
+
+  const { error: auditError } = await admin.from("audit_logs").insert({
+    actor_user_id: userId,
+    table_name: "document_publications",
+    row_id: id,
+    action_type: "DOCUMENT_PUBLICATION_DIRECT_UPDATE",
+    old_value: { version_label: current.version_label, effective_date: current.effective_date, document_code: current.document_code },
+    new_value: { version_label: versionLabel, effective_date: effectiveDate, document_code: documentCode, dissemination_type: disseminationType, note: body.note ? String(body.note).trim() || null : null },
+    request_meta: { source: "qlcl-ui" },
+  });
+  if (auditError) return NextResponse.json({ error: `Đã lưu nhưng không ghi được audit trail: ${auditError.message}` }, { status: 500 });
+
+  return NextResponse.json({ ok: true, document: data });
 }

@@ -1,11 +1,12 @@
 "use client";
 
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useDeferredValue, useMemo, useState } from "react";
 import type { DataTableColumn } from "@/components/data-table-shared";
 import { downloadXlsx } from "@/lib/xlsx-browser";
 import type { XlsxCell } from "@/lib/xlsx-rows";
 import { Icon } from "@/components/icon";
 import { IncomingDuplicateHint } from "@/components/incoming-duplicate-hint";
+import { suggestForDocument } from "@/lib/incoming-doc-suggestions";
 import { IncomingAssignmentHint } from "@/components/incoming-assignment-hint";
 import { VnDateInput } from "@/components/vn-date-input";
 import {
@@ -128,13 +129,15 @@ export function IncomingDocumentsClient({
 }) {
   const [documents, setDocuments] = useState(initialDocuments);
   const [showIntake, setShowIntake] = useState(false);
-  const [view, setView] = useState<"intake" | "assign" | "tracking">("tracking");
+  const [view] = useState<"intake" | "assign" | "tracking">("tracking");
   // Báo cáo thực tế: "công văn đã xử lý xong biến mất" - tab mặc định "Theo dõi xử lý"
   // từng ẩn mọi công văn đã có completed_at nên xử lý xong là mất khỏi màn hình (dữ liệu
   // vẫn còn nguyên, chỉ bị lọc). Nay tab này hiện CẢ đang xử lý lẫn đã xong, có thêm
   // bộ lọc tình trạng; mặc định "Tất cả".
   const [trackingStatus, setTrackingStatus] = useState<"all" | "active" | "done">("all");
   const [query, setQuery] = useState("");
+  // Gõ tìm không khóa ô nhập: lọc theo giá trị hoãn để danh sách lớn không làm giật.
+  const deferredQuery = useDeferredValue(query);
   const [receivedAt, setReceivedAt] = useState(today());
   const [issuingAuthority, setIssuingAuthority] = useState("");
   const [summary, setSummary] = useState("");
@@ -176,7 +179,7 @@ export function IncomingDocumentsClient({
     if (view === "assign" && (!!d.department_id || !!d.completed_at)) return false;
     if (view === "tracking" && trackingStatus === "active" && !!d.completed_at) return false;
     if (view === "tracking" && trackingStatus === "done" && !d.completed_at) return false;
-    const needle = query.trim().toLocaleLowerCase("vi");
+    const needle = deferredQuery.trim().toLocaleLowerCase("vi");
     return !needle || [d.summary, d.issuing_authority, d.document_no, d.received_no, departmentName(d.department_id)].some((v) => String(v ?? "").toLocaleLowerCase("vi").includes(needle));
   });
 
@@ -515,7 +518,7 @@ export function IncomingDocumentsClient({
                       <span className="chip">{formatDate(doc.received_at)}</span>
                       {doc.document_no ? <code className="code-pill">{doc.document_no}</code> : null}
                       <span className="chip">{doc.issuing_authority}</span>
-                      {doc.document_type ? <span className={`status-badge ${docTypeTone(doc.document_type)}`}>{doc.document_type}</span> : null}
+                      {doc.document_type ? <span className="chip chip-type">{doc.document_type}</span> : null}
                       <span className={`status-badge ${st.tone}`}>{st.label}</span>
                       {doc.due_date ? <span className="chip">Hạn {formatDate(doc.due_date)}</span> : null}
                     </div>
@@ -526,6 +529,7 @@ export function IncomingDocumentsClient({
                 </div>
                 {detailOpen ? (
                   <div className="doc-item-detail">
+                    {suggestForDocument(doc.summary).length ? <div className="doc-item-suggest">{suggestForDocument(doc.summary).map((x) => <span className="chip" key={x.key}>💡 {x.label}</span>)}</div> : null}
                     <div className="doc-item-fields">
                       {["note", "dept", "due", "file", "tasks", "actions"].filter((k) => columns.some((c) => c.key === k)).map((k) => (
                         <div className="doc-item-field" key={k}>
@@ -642,6 +646,7 @@ export function IncomingDocumentsClient({
         .incoming-doc-overview .doc-item-toggle{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:28px;width:auto;padding:0 12px;border:1px solid #cfe0f7;border-radius:999px;background:#fff;color:var(--brand,#1D4ED8);font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap}
         .incoming-doc-overview .doc-item-toggle:hover{background:var(--brand-soft,#e8f1fb)}
         .incoming-doc-overview .doc-item-detail{min-width:0;margin-top:12px;padding-top:12px;border-top:1px dashed #c9d6e8;display:grid;gap:12px}
+        .incoming-doc-overview .doc-item-suggest{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
         .incoming-doc-overview .doc-item-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 20px}
         .incoming-doc-overview .doc-item-field{min-width:0;font-size:13.5px;line-height:1.45}
         .incoming-doc-overview .doc-item-label{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#7b8aa0;margin-bottom:3px}

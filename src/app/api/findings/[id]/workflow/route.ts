@@ -34,8 +34,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     .eq("record_type", "FINDING")
     .maybeSingle();
 
-  if (!visibleRecord) return NextResponse.json({ error: "Không tìm thấy Finding hoặc bạn không có quyền truy cập." }, { status: 404 });
-  if (visibleRecord.lifecycle_status !== "ACTIVE") return NextResponse.json({ error: "Finding không còn ở trạng thái hoạt động." }, { status: 409 });
+  if (!visibleRecord) return NextResponse.json({ error: "Không tìm thấy điểm chưa đạt hoặc bạn không có quyền truy cập." }, { status: 404 });
+  if (visibleRecord.lifecycle_status !== "ACTIVE") return NextResponse.json({ error: "Điểm chưa đạt không còn ở trạng thái hoạt động." }, { status: 409 });
   const recordCode = visibleRecord.record_code;
   const recordTitle = visibleRecord.title;
 
@@ -52,9 +52,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const findingOwnerUserId = finding.owner_user_id;
   const canManage = await hasPermission(supabase, "findings.manage");
   const canOperate = canManage || finding.owner_user_id === actorUserId || visibleRecord.owner_user_id === actorUserId;
-  if (!canOperate) return NextResponse.json({ error: "Bạn không phải người phụ trách Finding này." }, { status: 403 });
+  if (!canOperate) return NextResponse.json({ error: "Bạn không phải người phụ trách điểm chưa đạt này." }, { status: 403 });
   if (REVIEW_ACTIONS.has(command) && !canManage) {
-    return NextResponse.json({ error: "Chỉ người có quyền quản lý Finding mới được xác minh kết quả." }, { status: 403 });
+    return NextResponse.json({ error: "Chỉ người có quyền quản lý điểm chưa đạt mới được xác minh kết quả." }, { status: 403 });
   }
 
   const oldStatus = String(finding.workflow_status || "OPEN");
@@ -68,10 +68,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       notification_type: `FINDING_${action}`,
       priority: action === "RETURN" ? "HIGH" : "NORMAL",
       title: action === "RETURN"
-        ? "Finding được trả lại bổ sung"
+        ? "Điểm chưa đạt được trả lại bổ sung"
         : action === "ACCEPT"
-          ? "Finding đã được xác nhận đóng"
-          : "Finding đã chuyển sang CAPA",
+          ? "Điểm chưa đạt đã được xác nhận đóng"
+          : "Điểm chưa đạt đã chuyển sang CAPA",
       message: `${recordCode} · ${recordTitle}`,
       target_record_id: recordId,
       target_route: `/findings/${recordId}`,
@@ -81,7 +81,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
 
   if (command === "ACCEPT") {
-    if (oldStatus !== "VERIFYING") return NextResponse.json({ error: "Finding chưa ở bước xác minh." }, { status: 409 });
+    if (oldStatus !== "VERIFYING") return NextResponse.json({ error: "Điểm chưa đạt chưa ở bước xác minh." }, { status: 409 });
     if (!reason) return NextResponse.json({ error: "Nhận xét xác minh là bắt buộc." }, { status: 400 });
 
     const { data: tx, error: txError } = await admin.rpc(ACCEPT_RPC, {
@@ -98,7 +98,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
 
   if (command === "RETURN") {
-    if (oldStatus !== "VERIFYING") return NextResponse.json({ error: "Finding chưa ở bước xác minh." }, { status: 409 });
+    if (oldStatus !== "VERIFYING") return NextResponse.json({ error: "Điểm chưa đạt chưa ở bước xác minh." }, { status: 409 });
     if (!reason) return NextResponse.json({ error: "Nhận xét xác minh là bắt buộc." }, { status: 400 });
     const nextDueDate = String(body.next_due_date || "").trim();
     if (!nextDueDate) return NextResponse.json({ error: "Cần xác định hạn bổ sung tiếp theo." }, { status: 400 });
@@ -110,7 +110,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       p_reason: reason,
     });
     if (txError) {
-      const message = rpcErrorMessage(txError, "Không thể trả Finding để bổ sung.");
+      const message = rpcErrorMessage(txError, "Không thể trả điểm chưa đạt để bổ sung.");
       return NextResponse.json({ error: message }, { status: /not active|xác minh|not found|trạng thái/i.test(message) ? 409 : 400 });
     }
     await notifyReview("RETURN");
@@ -118,7 +118,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
 
   if (command === "ESCALATE_CAPA") {
-    if (oldStatus !== "VERIFYING") return NextResponse.json({ error: "Finding chưa ở bước xác minh." }, { status: 409 });
+    if (oldStatus !== "VERIFYING") return NextResponse.json({ error: "Điểm chưa đạt chưa ở bước xác minh." }, { status: 409 });
     if (!reason) return NextResponse.json({ error: "Nhận xét xác minh là bắt buộc." }, { status: 400 });
 
     const capaPriority = String(body.capa_priority || "HIGH").toUpperCase();
@@ -131,7 +131,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       p_reason: reason,
     });
     if (txError) {
-      const message = rpcErrorMessage(txError, "Không thể chuyển Finding sang CAPA.");
+      const message = rpcErrorMessage(txError, "Không thể chuyển điểm chưa đạt sang CAPA.");
       return NextResponse.json({ error: message }, { status: /already|duplicate|not active|must be verifying|not found/i.test(message) ? 409 : 400 });
     }
     await notifyReview("ESCALATE_CAPA");
@@ -143,12 +143,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   if (command === "START") {
     if (!["OPEN", "ASSIGNED"].includes(oldStatus)) {
-      return NextResponse.json({ error: "Finding không ở trạng thái có thể bắt đầu xử lý." }, { status: 409 });
+      return NextResponse.json({ error: "Điểm chưa đạt không ở trạng thái có thể bắt đầu xử lý." }, { status: 409 });
     }
     newStatus = "IN_PROGRESS";
   } else if (command === "SUBMIT") {
     if (!["OPEN", "ASSIGNED", "IN_PROGRESS", "RETURNED"].includes(oldStatus)) {
-      return NextResponse.json({ error: "Finding không ở trạng thái có thể gửi xác minh." }, { status: 409 });
+      return NextResponse.json({ error: "Điểm chưa đạt không ở trạng thái có thể gửi xác minh." }, { status: 409 });
     }
     const { data: links } = await admin.from("finding_action_links").select("action_id").eq("finding_id", findingId);
     const actionIds = (links ?? []).map((row: any) => row.action_id).filter(Boolean);
@@ -161,15 +161,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const gate = findingSubmitGate({ actionCount: actionIds.length, unfinishedActionCount: unfinished, evidenceCount: count ?? 0 });
     if (!gate.ok) return NextResponse.json({ error: gate.error }, { status: 409 });
     newStatus = "EVIDENCE_SUBMITTED";
-    auditReason = auditReason || "Đã hoàn thành Action và nộp minh chứng; gửi Phòng QLCL xác minh.";
+    auditReason = auditReason || "Đã hoàn thành việc khắc phục và nộp minh chứng; gửi Phòng QLCL xác minh.";
   } else if (command === "BEGIN_VERIFY") {
     if (!canManage) return NextResponse.json({ error: "Bạn không có quyền bắt đầu xác minh Finding." }, { status: 403 });
     if (oldStatus !== "EVIDENCE_SUBMITTED") {
-      return NextResponse.json({ error: "Finding chưa ở trạng thái Đã nộp minh chứng." }, { status: 409 });
+      return NextResponse.json({ error: "Điểm chưa đạt chưa ở trạng thái Đã nộp minh chứng." }, { status: 409 });
     }
     newStatus = "VERIFYING";
   } else {
-    return NextResponse.json({ error: "Thao tác Finding không hợp lệ." }, { status: 400 });
+    return NextResponse.json({ error: "Thao tác điểm chưa đạt không hợp lệ." }, { status: 400 });
   }
 
   const { data: tx, error: txError } = await admin.rpc(TRANSITION_RPC, {

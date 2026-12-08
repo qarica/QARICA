@@ -63,13 +63,11 @@ export default async function QualityAssistantPage() {
   // Trợ lý QLCL chỉ gắn quyền rộng dashboard.view ở layout, nhưng mỗi loại
   // việc dưới đây thuộc về 1 module có quyền xem riêng hẹp hơn - dùng chung
   // RECORD_VIEW_PERMISSIONS (khớp đúng permissions mỗi trang module tự đòi
-  // hỏi) để không lộ nội dung Finding/CAPA/Risk/... cho người chỉ có quyền
+  // hỏi) để không lộ nội dung điểm chưa đạt/CAPA/Risk/... cho người chỉ có quyền
   // xem Dashboard tổng hợp.
   const canSeeTasks = canViewRecordType(user, "ACTION");
   const canSeeFindings = canViewRecordType(user, "FINDING");
   const canSeeCapa = canViewRecordType(user, "CAPA");
-  const canSeeReports = canViewRecordType(user, "REPORT");
-  const canSeeDirectives = canViewRecordType(user, "DIRECTIVE");
   const canSeeInspections = canViewRecordType(user, "INSPECTION");
   const canSeeRisks = canViewRecordType(user, "RISK");
   const canSeeIndicators = canViewRecordType(user, "INDICATOR_MEASUREMENT");
@@ -77,13 +75,11 @@ export default async function QualityAssistantPage() {
   const canSeeMonitoring = canViewRecordType(user, "MONITORING");
   const EMPTY_RES = Promise.resolve({ data: [] as any[], error: null });
 
-  const [recordsRes, actionsRes, findingsRes, capasRes, reportsRes, directivesRes, inspectionsRes, risksRes, indicatorsRes, feedbackRes, monitoringRes] = await Promise.all([
+  const [recordsRes, actionsRes, findingsRes, capasRes, inspectionsRes, risksRes, indicatorsRes, feedbackRes, monitoringRes] = await Promise.all([
     supabase.from("records").select("id,record_type,record_code,title,lifecycle_status,owner_department_id,owner_user_id,updated_at").eq("work_year", year),
     canSeeTasks ? supabase.from("vw_actions_dashboard").select("action_id,record_id,record_code,title,lead_department_id,assignee_user_id,workflow_status,priority,due_date,is_overdue,days_to_due").eq("work_year", year) : EMPTY_RES,
     canSeeFindings ? supabase.from("findings").select("id,record_id,workflow_status,due_date,severity") : EMPTY_RES,
     canSeeCapa ? supabase.from("capas").select("id,record_id,workflow_status,effectiveness_due_date,priority") : EMPTY_RES,
-    canSeeReports ? supabase.from("reporting_obligations").select("id,record_id,due_date,workflow_status,recipient_name") : EMPTY_RES,
-    canSeeDirectives ? supabase.from("external_directives").select("id,record_id,workflow_status,implementation_due_date,report_due_date,priority") : EMPTY_RES,
     canSeeInspections ? supabase.from("inspection_events").select("id,record_id,visit_date,workflow_status,authority") : EMPTY_RES,
     canSeeRisks ? supabase.from("risks").select("id,record_id,workflow_status,next_review_date") : EMPTY_RES,
     canSeeIndicators ? supabase.from("indicator_measurements").select("id,record_id,workflow_status,result_level,period_end") : EMPTY_RES,
@@ -91,7 +87,7 @@ export default async function QualityAssistantPage() {
     canSeeMonitoring ? supabase.from("monitoring_rounds").select("id,record_id,scheduled_date,workflow_status") : EMPTY_RES,
   ]);
 
-  const errors = [recordsRes, actionsRes, findingsRes, capasRes, reportsRes, directivesRes, inspectionsRes, risksRes, indicatorsRes, feedbackRes, monitoringRes]
+  const errors = [recordsRes, actionsRes, findingsRes, capasRes, inspectionsRes, risksRes, indicatorsRes, feedbackRes, monitoringRes]
     .map((result: any) => result.error?.message)
     .filter(Boolean);
 
@@ -129,7 +125,7 @@ export default async function QualityAssistantPage() {
     if (days === null || days > 7) continue;
     items.push({
       key: `finding-${finding.id}`,
-      category: days < 0 ? "Finding quá hạn" : "Finding cần xử lý",
+      category: days < 0 ? "Điểm chưa đạt quá hạn" : "Điểm chưa đạt cần xử lý",
       title: recordLabel(recordMap, finding.record_id),
       detail: `${finding.severity || "Chưa phân mức"} · ${dueText(days, finding.due_date)}`,
       href: routeForRecord("FINDING", finding.record_id),
@@ -137,7 +133,7 @@ export default async function QualityAssistantPage() {
       tone: days < 0 ? "danger" : "warning",
       priority: days < 0 ? 96 : 74 - days,
       mine: isMine(finding.record_id),
-      nextAction: "Kiểm tra Action khắc phục, minh chứng và kế hoạch recheck trước khi đóng Finding.",
+      nextAction: "Kiểm tra việc khắc phục khắc phục, minh chứng và kế hoạch recheck trước khi đóng Finding.",
     });
   }
 
@@ -156,43 +152,6 @@ export default async function QualityAssistantPage() {
       priority: days !== null && days < 0 ? 94 : 78,
       mine: isMine(capa.record_id),
       nextAction: "Đối chiếu mục tiêu với kết quả thực tế; không đóng CAPA nếu chưa chứng minh hiệu lực.",
-    });
-  }
-
-  for (const report of ((reportsRes.data ?? []) as any[])) {
-    if (!visibleIds.has(report.record_id) || ["COMPLETED", "CANCELLED"].includes(String(report.workflow_status))) continue;
-    const days = dayDiff(report.due_date, today);
-    if (days === null || days > 7) continue;
-    items.push({
-      key: `report-${report.id}`,
-      category: days < 0 ? "Báo cáo quá hạn" : "Báo cáo sắp đến hạn",
-      title: recordLabel(recordMap, report.record_id),
-      detail: `${report.recipient_name || "Chưa rõ nơi nhận"} · ${dueText(days, report.due_date)}`,
-      href: routeForRecord("REPORT", report.record_id),
-      due: report.due_date,
-      tone: days < 0 ? "danger" : days <= 2 ? "warning" : "info",
-      priority: days < 0 ? 99 : 82 - days,
-      mine: isMine(report.record_id),
-      nextAction: "Kiểm tra Action, bản dự thảo/minh chứng và thông tin nơi nhận trước khi gửi.",
-    });
-  }
-
-  for (const directive of ((directivesRes.data ?? []) as any[])) {
-    if (!visibleIds.has(directive.record_id) || ["COMPLETED", "CANCELLED"].includes(String(directive.workflow_status))) continue;
-    const due = directive.report_due_date || directive.implementation_due_date;
-    const days = dayDiff(due, today);
-    if (days === null || days > 7) continue;
-    items.push({
-      key: `directive-${directive.id}`,
-      category: days < 0 ? "Chỉ đạo/Yêu cầu quá hạn" : "Chỉ đạo/Yêu cầu đến hạn",
-      title: recordLabel(recordMap, directive.record_id),
-      detail: dueText(days, due),
-      href: routeForRecord("DIRECTIVE", directive.record_id),
-      due,
-      tone: days < 0 ? "danger" : days <= 2 ? "warning" : "info",
-      priority: days < 0 ? 98 : 80 - days,
-      mine: isMine(directive.record_id),
-      nextAction: "Rà Action đang giao, sản phẩm phải nộp và evidence trước khi xác nhận hoàn tất.",
     });
   }
 
@@ -227,7 +186,7 @@ export default async function QualityAssistantPage() {
         tone: "warning",
         priority: 84,
         mine: isMine(indicator.record_id),
-        nextAction: "Xác minh dữ liệu trước; sau đó phân tích nguyên nhân và chỉ tạo Action/CAPA khi thực sự cần can thiệp.",
+        nextAction: "Xác minh dữ liệu trước; sau đó phân tích nguyên nhân và chỉ tạo việc khắc phục/CAPA khi thực sự cần can thiệp.",
       });
     } else if (indicator.workflow_status === "SUBMITTED" && (user.permissions.includes("indicators.verify") || user.permissions.includes("indicators.manage"))) {
       items.push({
@@ -277,7 +236,7 @@ export default async function QualityAssistantPage() {
       tone: days < 0 ? "danger" : "warning",
       priority: days < 0 ? 92 : 79 - days,
       mine: isMine(feedback.record_id),
-      nextAction: "Xác minh nội dung và phản hồi đúng hạn; nếu là vấn đề hệ thống, chuyển Finding/Action/CAPA.",
+      nextAction: "Xác minh nội dung và phản hồi đúng hạn; nếu là vấn đề hệ thống, chuyển điểm chưa đạt/việc khắc phục/CAPA.",
     });
   }
 
@@ -294,7 +253,7 @@ export default async function QualityAssistantPage() {
       tone: "info",
       priority: 67,
       mine: isMine(round.record_id),
-      nextAction: "Rà kết quả, minh chứng và Finding phát sinh trước khi xác nhận đợt giám sát.",
+      nextAction: "Rà kết quả, minh chứng và điểm chưa đạt phát sinh trước khi xác nhận đợt giám sát.",
     });
   }
 
@@ -323,7 +282,7 @@ export default async function QualityAssistantPage() {
     <div className="qa-hero">
       <section className="qa-brief">
         <h2>{myItems.length ? `Có ${myItems.length} việc liên quan trực tiếp đến bạn/đơn vị` : "Không có việc khẩn gắn trực tiếp với bạn"}</h2>
-        <p>{dangerCount ? `Toàn phạm vi bạn được xem hiện có ${dangerCount} cảnh báo mức cao. ` : "Hiện chưa có cảnh báo mức cao trong phạm vi bạn được xem. "}Trợ lý chỉ gợi ý từ dữ liệu đã ghi nhận; quyết định nghiệp vụ vẫn thực hiện trong workflow gốc để giữ audit trail.</p>
+        <p>{dangerCount ? `Toàn phạm vi bạn được xem hiện có ${dangerCount} cảnh báo mức cao. ` : "Hiện chưa có cảnh báo mức cao trong phạm vi bạn được xem. "}Trợ lý chỉ gợi ý từ dữ liệu đã ghi nhận; quyết định nghiệp vụ vẫn thực hiện trong workflow gốc để giữ nhật ký thay đổi.</p>
       </section>
       <section className="qa-score">
         <h2>Ưu tiên hôm nay · {systemPriority}/100</h2>

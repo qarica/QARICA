@@ -22,7 +22,7 @@ describe("'Bút phê GĐ' hiện được ai ghi và lúc nào, không cần mig
     expect(client).toContain("Bởi {doc.director_note_by}");
   });
 
-  it("các audit_logs.insert ở Công văn/Phát hành văn bản/Mua sắm giờ kiểm tra lỗi thay vì ghi âm thầm bỏ qua (tính năng Bút phê GĐ phụ thuộc audit_logs ghi thành công)", () => {
+  it("các audit_logs.insert ở Công văn/Phát hành văn bản giờ kiểm tra lỗi thay vì ghi âm thầm bỏ qua (tính năng Bút phê GĐ phụ thuộc audit_logs ghi thành công)", () => {
     const incomingPatch = read("src/app/api/incoming-documents/[id]/route.ts");
     expect(incomingPatch).toContain("const { error: auditError } = await admin.from(\"audit_logs\").insert({");
     expect(incomingPatch).toContain("if (auditError) return NextResponse.json({ error: `Đã lưu nhưng không ghi được audit trail");
@@ -33,11 +33,7 @@ describe("'Bút phê GĐ' hiện được ai ghi và lúc nào, không cần mig
     const docPubPost = read("src/app/api/document-publications/route.ts");
     expect(docPubPost).toContain("const { error: auditError } = await admin.from(\"audit_logs\").insert({");
     const docPubPatch = read("src/app/api/document-publications/[id]/route.ts");
-    expect((docPubPatch.match(/const \{ error: auditError \} = await admin\.from\("audit_logs"\)\.insert\(\{/g) || []).length).toBe(3);
+    expect((docPubPatch.match(/const \{ error: auditError \} = await admin\.from\("audit_logs"\)\.insert\(\{/g) || []).length).toBe(4);
 
-    const procPost = read("src/app/api/procurement/requests/route.ts");
-    expect(procPost).toContain("const { error: auditError } = await admin.from(\"audit_logs\").insert({");
-    const procPatch = read("src/app/api/procurement/requests/[id]/route.ts");
-    expect(procPatch).toContain("const { error: auditError } = await admin.from(\"audit_logs\").insert({");
   });
 });

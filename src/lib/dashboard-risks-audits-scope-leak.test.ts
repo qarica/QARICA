@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 // Dashboard. Phát hiện 2 lỗi trong cùng Promise.all: risks và audits là 2
 // nguồn DUY NHẤT không lọc theo recordIdList (năm công tác + khoa/phòng đã
 // chọn trên Dashboard), khác hẳn incidents/capas/indicators ngay bên cạnh -
-// "Rủi ro mức cao" và "Audit đang thực hiện" luôn hiện số liệu CỦA MỌI NĂM,
+// "Rủi ro mức cao" và "Đánh giá nội bộ đang thực hiện" luôn hiện số liệu CỦA MỌI NĂM,
 // không đổi theo bộ lọc năm/khoa phòng trên trang.
 //
 // Nghiêm trọng hơn: audits còn dùng admin (service-role, bỏ qua RLS) dù

@@ -2,7 +2,6 @@ import { WorkspaceFlowBar, type FlowChip, type FlowTab } from "@/components/work
 import { requireUserContext } from "@/lib/auth";
 import { visibleNavGroups } from "@/lib/navigation";
 import { visibleWorkspaceForPath } from "@/lib/workspace-navigation";
-import { isOperationallyHiddenStatus } from "@/lib/operational-record";
 import { isPastDue } from "@/lib/quality-priority-signals";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkYear } from "@/lib/work-year";
@@ -11,7 +10,7 @@ import { getWorkYear } from "@/lib/work-year";
 // tab = đúng các dòng của nhóm đó trong sidebar (lấy từ navigation.ts - cùng một nguồn, cùng quyền xem), cộng thanh "Cần xử lý".
 // Không thêm hay bớt trang nào; tab chỉ là lối đi nhanh giữa các trang cùng nhóm.
 
-export type NavGroupKey = "operations" | "document-publications" | "physician-license" | "infection-control" | "incoming-documents" | "procurement" | "medical-equipment";
+export type NavGroupKey = "operations" | "calendar" | "document-publications" | "physician-license" | "infection-control" | "incoming-documents" | "medical-equipment";
 
 function addDays(day: string, n: number) {
   return new Date(new Date(`${day}T00:00:00Z`).getTime() + n * 86400000).toISOString().slice(0, 10);
@@ -21,19 +20,12 @@ async function groupChips(group: NavGroupKey, year: number, hrefs: Set<string>):
   const supabase = await createClient();
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
   const st = (x: any) => String(x.workflow_status ?? x.status ?? x.stage ?? "").toUpperCase();
-  if (group === "operations") {
+  if (group === "operations" || group === "calendar") {
     const chips: FlowChip[] = [];
-    if (hrefs.has("/reports")) {
-      const rec = await supabase.from("records").select("id,lifecycle_status").eq("record_type", "REPORT").eq("work_year", year);
-      const ids = ((rec.data ?? []) as any[]).filter((r) => !isOperationallyHiddenStatus(r.lifecycle_status)).map((r) => r.id);
-      const ob = ids.length ? await supabase.from("reporting_obligations").select("record_id,workflow_status,due_date").in("record_id", ids) : { data: [] as any[] };
-      const n = ((ob.data ?? []) as any[]).filter((x) => !["COMPLETED", "CANCELLED"].includes(st(x)) && isPastDue(x.due_date, today)).length;
-      chips.push({ n, tone: "danger", text: `${n} nghĩa vụ báo cáo quá hạn`, href: "/reports?attention=overdue" });
-    }
-    if (hrefs.has("/plans")) {
+    if (group === "calendar" || hrefs.has("/plans")) {
       const pp = await supabase.from("vw_program_progress").select("overdue_actions").eq("work_year", year);
       const n = ((pp.data ?? []) as any[]).reduce((s, x) => s + Number(x.overdue_actions || 0), 0);
-      chips.push({ n, tone: "warning", text: `${n} Action kế hoạch quá hạn`, href: "/plans?filter=overdue" });
+      chips.push({ n, tone: "warning", text: `${n} nhiệm vụ kế hoạch quá hạn`, href: "/plans?filter=overdue" });
     }
     return chips;
   }
@@ -90,14 +82,6 @@ async function groupChips(group: NavGroupKey, year: number, hrefs: Set<string>):
       { n: unassigned, tone: "warning", text: `${unassigned} công văn chưa giao khoa/phòng`, href: "/incoming-documents?filter=unassigned" },
     ];
   }
-  if (group === "procurement" && hrefs.has("/procurement")) {
-    const req = await supabase.from("procurement_requests").select("status");
-    const rows = (req.data ?? []) as any[];
-    const bgd = rows.filter((x) => st(x) === "SUBMITTED").length;
-    return [
-      { n: bgd, tone: "warning", text: `${bgd} đề xuất chờ BGĐ duyệt`, href: "/procurement?filter=bgd" },
-    ];
-  }
   if (group === "medical-equipment" && hrefs.has("/medical-equipment")) {
     const eq = await supabase.from("medical_equipment").select("status");
     const n = ((eq.data ?? []) as any[]).filter((x) => st(x) === "MAINTENANCE").length;
@@ -111,7 +95,7 @@ export async function NavGroupBar({ group, active, year, ariaLabel, emptyText, e
   const { user } = await requireUserContext();
   const workYear = year ?? await getWorkYear();
   const items = visibleNavGroups(user).find((g) => g.id === group)?.children ?? [];
-  // Nhóm Điều hành trong sidebar có thêm "Tổng quan QLCL" (Dashboard) - đó là trang tổng, không phải một bước của nhóm.
+  // Nhóm Điều hành trong sidebar có thêm "Tổng quan chất lượng" (Dashboard) - đó là trang tổng, không phải một bước của nhóm.
   // Dòng sidebar là 1 nhóm (workspaceRoot) thì tab ngang = các trang của nhóm đó (cùng nguồn workspace-navigation, cùng quyền).
   const pages = items.flatMap((c) => c.workspaceRoot ? (visibleWorkspaceForPath(c.workspaceRoot, user)?.tabs ?? []).map((t) => ({ label: t.label, href: t.href })) : [{ label: c.label, href: c.href }]);
   const tabs: FlowTab[] = pages.filter((c) => c.href.split("?")[0] !== "/dashboard").map((c) => ({ key: c.href.split("?")[0], label: c.label, href: c.href, count: null }));

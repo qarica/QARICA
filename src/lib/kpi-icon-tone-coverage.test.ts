@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 // Phát hiện từ ảnh chụp thực tế: icon "Đã hoàn thành" ở trang CAPA mất hẳn
 // khung nền màu (dùng className="kpi-icon green" nhưng CSS của trang chỉ
 // định nghĩa .kpi-icon.blue/.amber/.purple/.red, thiếu .green) - cùng lỗi
-// lặp lại ở trang Evidence (thiếu .kpi-icon.red). Quét TOÀN BỘ codebase 1
+// lặp lại ở trang minh chứng (thiếu .kpi-icon.red). Quét TOÀN BỘ codebase 1
 // lần cho đúng nguyên tắc "sửa tận gốc, chặn tái diễn" thay vì chỉ test 2
 // chỗ đã biết - mọi className="kpi-icon <tone>" (class gốc dùng chung, KHÔNG
 // tính các biến thể riêng đã tự đặt tên và tự định nghĩa đủ màu như

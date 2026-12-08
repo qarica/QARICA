@@ -622,7 +622,7 @@ describe("Procedure trainings: import điểm từ file khảo sát (Google/Micr
   // test khác) - vẫn giữ nguyên, không đổi thêm lần này.
   it("AnalysisTab dùng TqmColumnBars (cột dọc) cho 4 biểu đồ theo đợt/đơn vị/chức danh/độ khó câu, TqmGroupedBars riêng cho so sánh trước/sau - không còn TqmHorizontalBars nào, và nạp đúng TQM_CHART_CSS (plain <style>, không phải <style jsx>)", () => {
     const client = read("src/components/procedure-training-detail-client.tsx");
-    expect(client).toContain('import { TQM_CHART_CSS, TqmColumnBars, TqmGroupedBars } from "@/components/tqm-charts"');
+    expect(client).toContain('import { TqmColumnBars, TqmGroupedBars } from "@/components/tqm-charts";\nimport { TQM_CHART_CSS } from "@/lib/tqm-chart-css"');
     expect(client).not.toContain("TqmHorizontalBars");
     const analysisStart = client.indexOf("function AnalysisTab");
     const analysisEnd = client.indexOf("function groupByBeforeAfter");

@@ -1,6 +1,4 @@
 const MANAGE_PERMISSIONS: Record<string, string[]> = {
-  DIRECTIVE: ["directives.manage"],
-  REPORT: ["reports.manage"],
   INSPECTION: ["inspections.manage", "plans.manage"],
   INDICATOR_MEASUREMENT: ["indicators.manage"],
   FINDING: ["findings.manage"],

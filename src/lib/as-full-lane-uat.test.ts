@@ -11,7 +11,7 @@ const lanes: Record<string, { title: string; files: string[] }> = {
     files: ["src/lib/plan-automation.test.ts", "src/lib/plan-composer.test.ts"],
   },
   C: {
-    title: "Action / My Work / Calendar",
+    title: "Việc khắc phục / My Work / Calendar",
     files: ["src/lib/action-verify-atomic.test.ts", "src/lib/task-verification-policy.test.ts", "src/lib/calendar-assessment-milestones.test.ts"],
   },
   D: {
@@ -19,7 +19,7 @@ const lanes: Record<string, { title: string; files: string[] }> = {
     files: ["src/lib/assessment-transition-atomic.test.ts", "src/lib/external-assessment-atomic.test.ts", "src/lib/quality-record-edit.test.ts"],
   },
   E: {
-    title: "Bảng kiểm / Giám sát / Audit",
+    title: "Bảng kiểm / Giám sát / đánh giá nội bộ",
     files: ["src/lib/checklist-template-create-atomic.test.ts", "src/lib/monitoring-export.test.ts", "src/lib/audit-setup.test.ts"],
   },
   F: {
@@ -43,16 +43,16 @@ const lanes: Record<string, { title: string; files: string[] }> = {
     files: ["src/lib/incident-dashboard.test.ts", "src/lib/dashboard-kpi.test.ts"],
   },
   K: {
-    title: "CAPA / Evidence / Verification / Effectiveness",
+    title: "CAPA / minh chứng / Verification / Effectiveness",
     files: ["src/lib/capa-effectiveness-atomic.test.ts", "src/lib/capa-core-transition-atomic.test.ts", "src/lib/dynamic-evidence-image-lint.test.ts"],
   },
   L: {
     title: "Risk / FMEA / Improvement",
-    files: ["src/lib/risk-nonterminal-atomic.test.ts", "src/lib/fmea-transition-atomic.test.ts", "src/lib/improvement-workflow-audit.test.ts"],
+    files: ["src/lib/risk-nonterminal-atomic.test.ts", "src/lib/fmea-transition-atomic.test.ts"],
   },
   M: {
-    title: "Feedback / Directive / Report",
-    files: ["src/lib/feedback-transition-atomic.test.ts", "src/lib/directive-transition-atomic.test.ts", "src/lib/report-transition-atomic.test.ts"],
+    title: "Feedback",
+    files: ["src/lib/feedback-transition-atomic.test.ts"],
   },
   N: {
     title: "Notifications",
@@ -85,9 +85,9 @@ describe("A-S full-lane UAT guard inventory", () => {
     expect(Object.keys(lanes)).toEqual("ABCDEFGHIJKLMNOPQRS".split(""));
     expect(lanes.I.title).toBe("Phân loại chất lượng & ATNB");
     expect(lanes.J.title).toBe("Dashboard sự cố");
-    expect(lanes.K.title).toBe("CAPA / Evidence / Verification / Effectiveness");
+    expect(lanes.K.title).toBe("CAPA / minh chứng / Verification / Effectiveness");
     expect(lanes.L.title).toBe("Risk / FMEA / Improvement");
-    expect(lanes.M.title).toBe("Feedback / Directive / Report");
+    expect(lanes.M.title).toBe("Feedback");
     expect(lanes.N.title).toBe("Notifications");
     expect(lanes.O.title).toBe("UX / UI");
     expect(lanes.P.title).toBe("Permission / Organization / RLS");

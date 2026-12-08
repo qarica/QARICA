@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { rpcErrorMessage } from "@/lib/rpc-compat";
 
-const SUPPORTED=new Set(["DIRECTIVE","REPORT","INSPECTION","INDICATOR_MEASUREMENT","FINDING","INCIDENT","CAPA","RISK","FMEA","IMPROVEMENT_PROPOSAL","IMPROVEMENT_PROJECT","ASSESSMENT","EXTERNAL_ASSESSMENT","AUDIT","SAFETY_ALERT","FEEDBACK"]);
+const SUPPORTED=new Set(["INSPECTION","INDICATOR_MEASUREMENT","FINDING","INCIDENT","CAPA","RISK","FMEA","IMPROVEMENT_PROPOSAL","IMPROVEMENT_PROJECT","ASSESSMENT","EXTERNAL_ASSESSMENT","AUDIT","SAFETY_ALERT","FEEDBACK"]);
 const CREATE_RPC="qlcl_create_domain_record_v1";
 const text=(v:unknown)=>v===null||v===undefined?null:String(v).trim()||null;
 
@@ -53,8 +53,8 @@ export async function POST(request:Request){
   if(!required("indicator_assignment_id")||!periodStart||!periodEnd)return NextResponse.json({error:"Cần chọn chỉ số và kỳ đo."},{status:400});
   if(periodEnd<periodStart)return NextResponse.json({error:"Ngày kết thúc kỳ đo không được trước ngày bắt đầu."},{status:400});
  }
- if(recordType==="FINDING"&&!required("description"))return NextResponse.json({error:"Mô tả Finding là bắt buộc."},{status:400});
- if(recordType==="FINDING"&&required("severity")&&!["MINOR","MAJOR","CRITICAL"].includes(String(required("severity")).toUpperCase()))return NextResponse.json({error:"Mức độ Finding phải là Nhẹ, Nghiêm trọng hoặc Tới hạn."},{status:400});
+ if(recordType==="FINDING"&&!required("description"))return NextResponse.json({error:"Mô tả điểm chưa đạt là bắt buộc."},{status:400});
+ if(recordType==="FINDING"&&required("severity")&&!["MINOR","MAJOR","CRITICAL"].includes(String(required("severity")).toUpperCase()))return NextResponse.json({error:"Mức độ điểm chưa đạt phải là Nhẹ, Nghiêm trọng hoặc Tới hạn."},{status:400});
  if(recordType==="INCIDENT"){
   if(!required("initial_description"))return NextResponse.json({error:"Mô tả sự cố là bắt buộc."},{status:400});
   if(!required("incident_location_primary_department_id"))return NextResponse.json({error:"Khoa/phòng nơi xảy ra là bắt buộc."},{status:400});
@@ -72,7 +72,7 @@ export async function POST(request:Request){
   if(v?.status!=="PUBLISHED")return NextResponse.json({error:"Chỉ được tạo đợt từ bộ tiêu chí đã PUBLISHED."},{status:400});
  }
  if(recordType==="EXTERNAL_ASSESSMENT"&&!required("authority"))return NextResponse.json({error:"Cơ quan/đoàn đánh giá là bắt buộc."},{status:400});
- if(recordType==="AUDIT"&&!required("audit_type"))return NextResponse.json({error:"Loại Audit / Tracer là bắt buộc."},{status:400});
+ if(recordType==="AUDIT"&&!required("audit_type"))return NextResponse.json({error:"Loại Đánh giá nội bộ / Truy vết là bắt buộc."},{status:400});
  if(recordType==="FEEDBACK"&&!required("description"))return NextResponse.json({error:"Nội dung phản ánh là bắt buộc."},{status:400});
 
  const {data:tx,error:txError}=await admin.rpc(CREATE_RPC,{

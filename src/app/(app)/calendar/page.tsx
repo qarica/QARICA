@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getWorkYear } from "@/lib/work-year";
 import { NavGroupBar } from "@/components/nav-group-bar";
 
-type EventKind = "ACTION" | "PROGRAM" | "MONITORING" | "ASSESSMENT" | "REPORT" | "INSPECTION" | "RECURRING" | "REMINDER" | "EMR";
+type EventKind = "ACTION" | "PROGRAM" | "MONITORING" | "ASSESSMENT" | "INSPECTION" | "RECURRING" | "REMINDER" | "EMR";
 type EventTone = "danger" | "warning" | "info" | "success" | "neutral";
 
 type CalendarEvent = {
@@ -34,15 +34,15 @@ function hcmToday() {
 }
 
 function parseMonth(value: string | undefined, workYear: number, today: string) {
-  const fallback = today.startsWith(`${workYear}-`) || today.startsWith(`${workYear + 1}-`) ? today.slice(0, 7) : `${workYear}-01`;
+  const fallback = today.startsWith(`${workYear}-`) ? today.slice(0, 7) : `${workYear}-01`;
   const raw = /^\d{4}-\d{2}$/.test(value ?? "") ? value! : fallback;
   const [year, month] = raw.split("-").map(Number);
   if (!Number.isInteger(year) || !Number.isInteger(month) || month < 1 || month > 12) return { year: workYear, month: 1 };
   const minKey = workYear * 12;
-  const maxKey = (workYear + 1) * 12 + 2; // Cho phép chu kỳ năm kéo tới hết tháng 03 năm sau.
+  const maxKey = workYear * 12 + 11; // Chu kỳ = đúng 12 tháng của năm công tác (01–12).
   const key = year * 12 + month - 1;
   if (key < minKey) return { year: workYear, month: 1 };
-  if (key > maxKey) return { year: workYear + 1, month: 3 };
+  if (key > maxKey) return { year: workYear, month: 12 };
   return { year, month };
 }
 
@@ -87,7 +87,7 @@ function kindClass(kind: EventKind) {
 
 function isVisibleCycleMonth(workYear: number, year: number, month: number) {
   const key = year * 12 + month - 1;
-  return key >= workYear * 12 && key <= (workYear + 1) * 12 + 2;
+  return key >= workYear * 12 && key <= workYear * 12 + 11;
 }
 
 type ViewMode = "month" | "week" | "quarter" | "year";
@@ -116,7 +116,7 @@ function quarterMonths(year: number, quarterIndex: number) {
 
 export default async function QualityCalendarPage({ searchParams }: { searchParams: Promise<{ month?: string; hidden?: string; view?: string; week?: string }> }) {
   const { user } = await requireUserContext();
-  if (!hasAnyPermission(user, ["dashboard.view", "tasks.view", "plans.view", "plans.manage", "monitoring.view", "monitoring.perform", "reports.view", "inspections.view"])) redirect("/dashboard?forbidden=1");
+  if (!hasAnyPermission(user, ["dashboard.view", "tasks.view", "plans.view", "plans.manage", "monitoring.view", "monitoring.perform", "inspections.view"])) redirect("/dashboard?forbidden=1");
 
   const workYear = await getWorkYear();
   const today = hcmToday();
@@ -126,14 +126,14 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
   const weekAnchor = /^\d{4}-\d{2}-\d{2}$/.test(query.week ?? "") ? query.week! : today;
   const weekStart = weekStartOf(weekAnchor);
   const weekDates = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
-  const allEventKinds: EventKind[] = ["ACTION","PROGRAM","MONITORING","ASSESSMENT","REPORT","INSPECTION","RECURRING","REMINDER","EMR"];
+  const allEventKinds: EventKind[] = ["ACTION","PROGRAM","MONITORING","ASSESSMENT","INSPECTION","RECURRING","REMINDER","EMR"];
   const hiddenKinds = new Set<EventKind>(String(query.hidden || "").split(",").filter((x): x is EventKind => allEventKinds.includes(x as EventKind)));
   const selectedPrefix = `${selected.year}-${pad(selected.month)}-`;
   const cycleStart = `${workYear}-01-01`;
-  const cycleEnd = `${workYear + 1}-03-31`;
+  const cycleEnd = `${workYear}-12-31`;
   const supabase = await createClient();
 
-  const [actionsRes, programsRes, monitoringRes, assessmentsRes, reportingRes, inspectionsRes, recurringRunsRes, recurringTemplatesRes, holidaysRes, remindersRes, emrRes] = await Promise.all([
+  const [actionsRes, programsRes, monitoringRes, assessmentsRes, inspectionsRes, recurringRunsRes, recurringTemplatesRes, holidaysRes, remindersRes, emrRes] = await Promise.all([
     supabase
       .from("vw_actions_dashboard")
       .select("action_id,record_id,record_code,title,work_year,workflow_status,priority,due_date,is_overdue,days_to_due")
@@ -151,10 +151,6 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
       .from("assessment_rounds")
       .select("id,record_id,work_year,start_date,submission_deadline,review_deadline,finalization_date,workflow_status")
       .eq("work_year", workYear),
-    supabase
-      .from("reporting_obligations")
-      .select("id,record_id,due_date,workflow_status")
-      .not("due_date", "is", null),
     supabase
       .from("inspection_events")
       .select("id,record_id,visit_date,workflow_status")
@@ -180,7 +176,6 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
     ...(programsRes.data ?? []).map((row: any) => row.record_id),
     ...(monitoringRes.data ?? []).map((row: any) => row.record_id),
     ...(assessmentsRes.data ?? []).map((row: any) => row.record_id),
-    ...(reportingRes.data ?? []).map((row: any) => row.record_id),
     ...(inspectionsRes.data ?? []).map((row: any) => row.record_id),
   ].filter(Boolean))) as string[];
 
@@ -314,23 +309,6 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
     }
   }
 
-  for (const report of (reportingRes.data ?? []) as any[]) {
-    const record = recordMap.get(report.record_id);
-    if (!record || !report.due_date || report.workflow_status === "CANCELLED") continue;
-    const completed = ["SUBMITTED", "COMPLETED"].includes(report.workflow_status);
-    const overdue = !completed && report.due_date < today;
-    const dueToday = !completed && report.due_date === today;
-    events.push({
-      id: `report:${report.id}`,
-      date: report.due_date,
-      title: record.title,
-      subtitle: `${record.record_code} · Hạn báo cáo`,
-      href: `/reports/${report.record_id}`,
-      kind: "REPORT",
-      tone: overdue ? "danger" : dueToday ? "warning" : completed ? "success" : "info",
-    });
-  }
-
   for (const inspection of (inspectionsRes.data ?? []) as any[]) {
     const record = recordMap.get(inspection.record_id);
     if (!record || !inspection.visit_date || ["CANCELLED", "ARCHIVED"].includes(inspection.workflow_status)) continue;
@@ -345,7 +323,7 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
     });
   }
 
-  // Sổ tay QLCL là reminder vận hành độc lập; không dùng Action làm wrapper.
+  // Sổ tay QLCL là reminder vận hành độc lập; không dùng nhiệm vụ làm wrapper.
   for (const run of (recurringRunsRes.data ?? []) as any[]) {
     if (!run.planned_date) continue;
     const template = templateMap.get(run.template_id);
@@ -449,19 +427,20 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
   };
   const currentTodayYear = Number(today.slice(0, 4));
   const currentTodayMonth = Number(today.slice(5, 7));
-  const KIND_LABEL: Record<EventKind, string> = { ACTION: "Action", REMINDER: "Nhắc việc cá nhân", PROGRAM: "Kế hoạch", ASSESSMENT: "Đánh giá", REPORT: "Báo cáo", MONITORING: "Giám sát", INSPECTION: "Tiếp đoàn", RECURRING: "Sổ tay QLCL", EMR: "Dự án EMR" };
+  const KIND_LABEL: Record<EventKind, string> = { ACTION: "Nhiệm vụ", REMINDER: "Nhắc việc cá nhân", PROGRAM: "Kế hoạch", ASSESSMENT: "Đánh giá", MONITORING: "Giám sát", INSPECTION: "Tiếp đoàn", RECURRING: "Sổ tay QLCL", EMR: "Dự án EMR" };
   const kindCounts = new Map<EventKind, number>();
   for (const event of periodEvents) kindCounts.set(event.kind, (kindCounts.get(event.kind) ?? 0) + 1);
   const overdueOpen = events.filter((event) => event.tone === "danger").length;
   const todayCount = events.filter((event) => event.date === today && !["success"].includes(event.tone)).length;
   const recurringMonthCount = periodEvents.filter((event) => event.kind === "RECURRING" || event.kind === "MONITORING").length;
-  const firstError = [actionsRes, programsRes, monitoringRes, reportingRes, inspectionsRes, recurringRunsRes, recurringTemplatesRes, holidaysRes, remindersRes, emrRes]
+  const firstError = [actionsRes, programsRes, monitoringRes, inspectionsRes, recurringRunsRes, recurringTemplatesRes, holidaysRes, remindersRes, emrRes]
     .find((result: any) => result.error)?.error || recordsError;
   const activeTemplates = ((recurringTemplatesRes.data ?? []) as any[]).filter((template) => template.automation_kind === "REMINDER");
 
   const renderEvent = (event: CalendarEvent, mobile = false) => {
     const className = `${mobile ? "calendar-agenda-item" : "calendar-event"} ${kindClass(event.kind)} ${event.tone}`;
-    const content = <><strong>{event.title}</strong><small>{event.subtitle}</small></>;
+    const done = event.tone === "success";
+    const content = <><strong>{done ? <span className="cal-done-mark" aria-label="Đã xong">✓ </span> : null}{event.title}</strong><small>{event.subtitle}</small></>;
     return event.href
       ? <Link key={event.id} href={event.href} className={className} title={`${event.title} · ${event.subtitle}`}>{content}</Link>
       : <div key={event.id} className={className} title={`${event.title} · ${event.subtitle}`}>{content}</div>;
@@ -533,17 +512,17 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
     <PageHeader
       eyebrow={`KẾ HOẠCH & ĐIỀU HÀNH · CHU KỲ ${workYear}`}
       title="Lịch công tác"
-      description="Một lịch chung lấy trực tiếp từ dữ liệu vận hành: hạn Action, kế hoạch, báo cáo, giám sát, tiếp đoàn và công việc định kỳ. Không hiển thị mốc tĩnh ngoài dữ liệu đã cấu hình trên hệ thống."
+      description="Một lịch chung lấy trực tiếp từ dữ liệu vận hành: hạn nhiệm vụ, kế hoạch, báo cáo, giám sát, tiếp đoàn và công việc định kỳ. Không hiển thị mốc tĩnh ngoài dữ liệu đã cấu hình trên hệ thống."
       icon="calendar-days"
       actions={<div className="calendar-sub-links"><Link className="button secondary" href="/calendar/recurring">Công việc định kỳ</Link><Link className="button secondary" href="/calendar/blueprint">Bộ lịch nền & nguồn</Link><Link className="button secondary" href="/calendar/gantt">Gantt tiến độ</Link></div>}
     />
-    <NavGroupBar group="operations" active="/calendar" ariaLabel="Luồng việc Điều hành chất lượng" emptyText="Không có nghĩa vụ báo cáo hay Action kế hoạch nào quá hạn." />
+    <NavGroupBar group="calendar" active="/calendar" ariaLabel="Luồng việc Lịch công tác" emptyText="Không có nhiệm vụ kế hoạch nào quá hạn." />
 
     {firstError ? <div className="alert error">Một phần dữ liệu lịch chưa tải được: {firstError.message}</div> : null}
 
     <section className="kpi-grid">
       <KpiCard icon="calendar-days" tone="amber" label="Cần xử lý hôm nay" value={todayCount} caption="Từ dữ liệu vận hành" />
-      <KpiCard icon="triangle-alert" tone="red" label="Đang quá hạn" value={overdueOpen} caption="Action/hồ sơ vận hành" />
+      <KpiCard icon="triangle-alert" tone="red" label="Đang quá hạn" value={overdueOpen} caption="Nhiệm vụ/hồ sơ vận hành" />
       <KpiCard icon="list-checks" tone="blue" label={`Mốc ${periodLabel}`} value={periodEvents.length} caption="Từ dữ liệu hệ thống" />
       <KpiCard icon="refresh-cw" tone="green" label="Giám sát/định kỳ" value={recurringMonthCount} caption="Đợt đã lập hoặc run định kỳ" />
     </section>
@@ -554,7 +533,7 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
           {view === "month" ? <>
             {isVisibleCycleMonth(workYear, currentTodayYear, currentTodayMonth) ? <Link className="button tertiary small" href={monthHref(currentTodayYear, currentTodayMonth)}>Hôm nay</Link> : null}
             {isVisibleCycleMonth(workYear, previous.year, previous.month) ? <Link className="button secondary small" href={monthHref(previous.year, previous.month)}>←</Link> : <span className="button secondary small" style={{ opacity: .35 }}>←</span>}
-            <details className="calendar-month-picker"><summary className="calendar-month-title">{MONTH_NAMES[selected.month - 1]} năm {selected.year} ▾</summary><div className="calendar-month-popover"><div className="calendar-picker-year"><strong>Chọn tháng · Chu kỳ {workYear}</strong></div><div className="calendar-picker-months">{Array.from({length:15},(_,i)=>{const d=shiftMonth(workYear,1,i);return d;}).map(({year,month})=><Link key={`${year}-${month}`} className={`button small ${year===selected.year&&month===selected.month?"primary":"secondary"}`} href={monthHref(year,month)}>{month <= 12 ? `T${month}` : `T${month}`} {year !== workYear ? `/${String(year).slice(-2)}` : ""}</Link>)}</div></div></details>
+            <details className="calendar-month-picker"><summary className="calendar-month-title">{MONTH_NAMES[selected.month - 1]} năm {selected.year} ▾</summary><div className="calendar-month-popover"><div className="calendar-picker-year"><strong>Chọn tháng · Chu kỳ {workYear}</strong></div><div className="calendar-picker-months">{Array.from({length:12},(_,i)=>{const d=shiftMonth(workYear,1,i);return d;}).map(({year,month})=><Link key={`${year}-${month}`} className={`button small ${year===selected.year&&month===selected.month?"primary":"secondary"}`} href={monthHref(year,month)}>T{month}</Link>)}</div></div></details>
             {isVisibleCycleMonth(workYear, next.year, next.month) ? <Link className="button secondary small" href={monthHref(next.year, next.month)}>→</Link> : <span className="button secondary small" style={{ opacity: .35 }}>→</span>}
           </> : null}
           {view === "week" ? <>
@@ -565,9 +544,9 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
           </> : null}
           {view === "quarter" ? <>
             <Link className="button tertiary small" href={buildHref({ view: "quarter", month: monthParam(currentTodayYear, currentTodayMonth) })}>Hôm nay</Link>
-            <Link className="button secondary small" href={buildHref({ view: "quarter", month: monthParam(shiftMonth(selected.year, quarterMonthList[0].month, -1).year, shiftMonth(selected.year, quarterMonthList[0].month, -1).month) })}>←</Link>
+            {isVisibleCycleMonth(workYear, shiftMonth(selected.year, quarterMonthList[0].month, -1).year, shiftMonth(selected.year, quarterMonthList[0].month, -1).month) ? <Link className="button secondary small" href={buildHref({ view: "quarter", month: monthParam(shiftMonth(selected.year, quarterMonthList[0].month, -1).year, shiftMonth(selected.year, quarterMonthList[0].month, -1).month) })}>←</Link> : <span className="button secondary small" style={{ opacity: .35 }}>←</span>}
             <span className="calendar-month-title">Quý {activeQuarterIndex + 1} năm {selected.year}</span>
-            <Link className="button secondary small" href={buildHref({ view: "quarter", month: monthParam(shiftMonth(selected.year, quarterMonthList[0].month, 3).year, shiftMonth(selected.year, quarterMonthList[0].month, 3).month) })}>→</Link>
+            {isVisibleCycleMonth(workYear, shiftMonth(selected.year, quarterMonthList[0].month, 3).year, shiftMonth(selected.year, quarterMonthList[0].month, 3).month) ? <Link className="button secondary small" href={buildHref({ view: "quarter", month: monthParam(shiftMonth(selected.year, quarterMonthList[0].month, 3).year, shiftMonth(selected.year, quarterMonthList[0].month, 3).month) })}>→</Link> : <span className="button secondary small" style={{ opacity: .35 }}>→</span>}
           </> : null}
           {view === "year" ? <span className="calendar-month-title">Năm {workYear} <small style={{fontWeight:600,fontSize:11,color:"#64748b"}}>· theo năm công tác đang chọn</small></span> : null}
         </div>
@@ -581,11 +560,11 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
           <Link className="button secondary small" href="/tasks">Việc của tôi</Link>
         </div>
       </div>
-      <nav className="calendar-kind-filters" aria-label="Ẩn/hiện nguồn dữ liệu trên lịch">
+      <nav className="calendar-kind-filters cal-legend-row" aria-label="Ẩn/hiện nguồn dữ liệu trên lịch">
         {(Object.keys(KIND_LABEL) as EventKind[]).map((kind) => {
           const on = !hiddenKinds.has(kind);
-          return <Link key={kind} href={toggleKindHref(kind)} className={`calendar-kind-filter calendar-kind-toggle ${on ? "on" : "off"}`} aria-pressed={on}>
-            <i className={`calendar-dot ${kindClass(kind)}`} /> {KIND_LABEL[kind]} <span className="calendar-kind-switch" />
+          return <Link key={kind} href={toggleKindHref(kind)} className={`calendar-kind-filter calendar-kind-toggle cal-chip ${on ? "on" : "off"}`} aria-pressed={on} title={on ? "Bấm để ẩn nguồn này" : "Bấm để hiện nguồn này"}>
+            <i className={`calendar-dot ${kindClass(kind)}`} />{KIND_LABEL[kind]}<b>{kindCounts.get(kind) ?? 0}</b>
           </Link>;
         })}
       </nav>
@@ -611,7 +590,7 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
               if (!dayEvents.length && !holiday) return null;
               return <div className="calendar-agenda-row" key={date}><div className="calendar-agenda-date">{formatShortDate(date).slice(0, 5)}</div><div className="calendar-agenda-items">{holiday?<div className="calendar-agenda-item plan"><strong>{holiday.name}</strong><small>{holiday.note||"Ngày nghỉ"}</small></div>:null}{dayEvents.map((event) => renderEvent(event, true))}</div></div>;
             })}
-            {!monthEvents.length ? <div className="empty-state compact"><strong>Tháng này chưa có mốc nào.</strong><p>Khi Action, báo cáo, giám sát hoặc công việc định kỳ được tạo, lịch sẽ tự tổng hợp ở đây.</p></div> : null}
+            {!monthEvents.length ? <div className="empty-state compact"><strong>Tháng này chưa có mốc nào.</strong><p>Khi nhiệm vụ, báo cáo, giám sát hoặc công việc định kỳ được tạo, lịch sẽ tự tổng hợp ở đây.</p></div> : null}
           </div></> : null}
 
           {view === "week" ? <div className="calendar-week-grid">
@@ -629,15 +608,31 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
           {view === "quarter" ? <div className="calendar-mini-month-grid quarter">{quarterMonthList.map((m) => renderMiniMonth(m.year, m.month))}</div> : null}
           {view === "year" ? <div className="calendar-mini-month-grid year">{yearMonthList.map((m) => renderMiniMonth(m.year, m.month))}</div> : null}
         </div>
-        <aside className="calendar-legend-side">
-          <h3>Chú giải · {periodLabel}</h3>
-          {(Object.keys(KIND_LABEL) as EventKind[]).map((kind) => <div className="calendar-legend-side-row" key={kind}><span><i className={`calendar-dot ${kindClass(kind)}`} />{KIND_LABEL[kind]}</span><b>{kindCounts.get(kind) ?? 0}</b></div>)}
+        <aside className="calendar-legend-side cal-focus">
+          <h3>Cần chú ý</h3>
+          {(() => {
+            const open = events.filter((e) => e.tone !== "success");
+            const overdue = open.filter((e) => e.tone === "danger" || e.date < today).slice(0, 5);
+            const todayList = open.filter((e) => e.date === today).slice(0, 5);
+            const weekEnd = addDays(today, 7);
+            const soon = open.filter((e) => e.date > today && e.date <= weekEnd).slice(0, 6);
+            const groups = [
+              { key: "overdue", label: "Quá hạn", list: overdue },
+              { key: "today", label: "Hôm nay", list: todayList },
+              { key: "soon", label: "7 ngày tới", list: soon },
+            ];
+            if (!groups.some((g) => g.list.length)) return <div className="cal-focus-empty">Không có mốc nào cần xử lý gấp. Lịch đang ổn.</div>;
+            return groups.filter((g) => g.list.length).map((g) => <div className={`cal-focus-group ${g.key}`} key={g.key}>
+              <div className="cal-focus-label">{g.label}<b>{g.list.length}</b></div>
+              {g.list.map((e) => { const inner = <><span className="cal-focus-date">{formatShortDate(e.date).slice(0, 5)}</span><span className="cal-focus-title">{e.title}</span></>; return e.href ? <Link key={`${e.kind}-${e.id}`} className="cal-focus-item" href={e.href}>{inner}</Link> : <div key={`${e.kind}-${e.id}`} className="cal-focus-item">{inner}</div>; })}
+            </div>);
+          })()}
         </aside>
       </div>
     </section>
 
     <section className="panel">
-      <div className="calendar-section-head"><div><strong>Sổ tay QLCL · Công việc định kỳ</strong><div><span>Lịch nhắc vận hành; không phải Action/CAPA.</span></div></div><span>{activeTemplates.length} công việc đang bật</span></div>
+      <div className="calendar-section-head"><div><strong>Sổ tay QLCL · Công việc định kỳ</strong><div><span>Lịch nhắc vận hành; không phải nhiệm vụ/CAPA.</span></div></div><span>{activeTemplates.length} công việc đang bật</span></div>
       {activeTemplates.length ? <div className="calendar-recurrence-grid">{activeTemplates.map((template: any) => <article className="calendar-recurrence-card" key={template.id}><div className="cadence">{cadenceLabel(template.recurrence_rule)}</div><strong>{template.title}</strong><small>Ưu tiên {priorityText(template.priority)}{template.end_date ? ` · đến ${formatShortDate(template.end_date)}` : ""}</small></article>)}</div> : <div className="empty-state compact"><strong>Chưa có công việc định kỳ được kích hoạt.</strong><p>Khi cấu hình Sổ tay QLCL, lịch sẽ tự tổng hợp ở đây.</p></div>}
     </section>
   </div>;

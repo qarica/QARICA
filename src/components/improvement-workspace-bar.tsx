@@ -38,7 +38,7 @@ export async function ImprovementWorkspaceBar({ active, year }: { active: Improv
   const pending = projects.filter((p) => st(p) === "PENDING_APPROVAL").length;
 
   const chips: FlowChip[] = [
-    { n: delayed, tone: "danger", text: `${delayed} đề án cần can thiệp (Action/mốc/đề án quá hạn)`, href: "/improvement/projects?status=attention" },
+    { n: delayed, tone: "danger", text: `${delayed} đề án cần can thiệp (Việc khắc phục/mốc/đề án quá hạn)`, href: "/improvement/projects?status=attention" },
     { n: pending, tone: "warning", text: `${pending} đề án chờ phê duyệt`, href: "/improvement/projects?status=pending" },
   ];
   const tabs: FlowTab[] = [

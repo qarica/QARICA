@@ -5,7 +5,7 @@ import { isPastDue } from "@/lib/quality-priority-signals";
 import { createClient } from "@/lib/supabase/server";
 
 // ĐÁNH GIÁ & KIỂM TRA - cùng khuôn Kho hóa chất / Khắc phục & CAPA / Sự cố / Rủi ro: tab theo luồng việc + thanh "Cần xử lý".
-//   Tự đánh giá → Đánh giá ngoài → Audit / Tracer → Tiếp đoàn.
+//   Tự đánh giá → Đánh giá ngoài → Đánh giá nội bộ / Truy vết → Tiếp đoàn.
 // Bộ tiêu chí KHÔNG là tab (yêu cầu cũ: "Dời nút bộ tiêu chí vào nút quản lý bộ tiêu chí") - vào bằng nút "Quản lý bộ tiêu chí" ở /assessments.
 // Không xóa trang nào; tab chỉ hiện khi người dùng có đúng quyền mà chính trang đó kiểm tra.
 
@@ -57,20 +57,19 @@ export async function AssessmentWorkspaceBar({ active, year }: { active: Assessm
   const chips: FlowChip[] = [
     ...(can.self ? [{ n: roundOverdue, tone: "danger" as const, text: `${roundOverdue} đợt tự đánh giá quá hạn nộp`, href: "/assessments?attention=overdue" }] : []),
     ...(can.audit ? [
-      { n: auditOverdue, tone: "danger" as const, text: `${auditOverdue} audit quá hạn kết thúc`, href: "/audits?attention=overdue" },
-      { n: auditNearDue, tone: "warning" as const, text: `${auditNearDue} audit sắp đến hạn (7 ngày)`, href: "/audits?attention=soon" },
+      { n: auditOverdue, tone: "danger" as const, text: `${auditOverdue} đợt đánh giá nội bộ quá hạn kết thúc`, href: "/audits?attention=overdue" },
+      { n: auditNearDue, tone: "warning" as const, text: `${auditNearDue} đợt đánh giá nội bộ sắp đến hạn (7 ngày)`, href: "/audits?attention=soon" },
     ] : []),
-    ...(can.inspection ? [{ n: inspectionSoon, tone: "info" as const, text: `${inspectionSoon} đợt tiếp đoàn trong 14 ngày tới - cần chuẩn bị`, href: "/inspections?attention=soon" }] : []),
+    ...(can.inspection ? [{ n: inspectionSoon, tone: "info" as const, text: `${inspectionSoon} đợt tiếp đoàn trong 14 ngày tới - cần chuẩn bị`, href: "/external-assessments?view=inspection&attention=soon" }] : []),
   ];
 
   const tabs: FlowTab[] = [
     ...(can.self ? [{ key: "self", label: "Tự đánh giá", href: "/assessments", count: idsOf("ASSESSMENT").length }] : []),
-    ...(can.external ? [{ key: "external", label: "Đánh giá ngoài", href: "/external-assessments", count: idsOf("EXTERNAL_ASSESSMENT").length }] : []),
-    ...(can.audit ? [{ key: "audit", label: "Audit / Tracer", href: "/audits", count: idsOf("AUDIT").length }] : []),
-    ...(can.inspection ? [{ key: "inspection", label: "Tiếp đoàn", href: "/inspections", count: idsOf("INSPECTION").length }] : []),
+    ...(can.external || can.inspection ? [{ key: "external", label: "Đoàn ngoài", href: can.external ? "/external-assessments" : "/external-assessments?view=inspection", count: idsOf("EXTERNAL_ASSESSMENT").length + idsOf("INSPECTION").length }] : []),
+    ...(can.audit ? [{ key: "audit", label: "Đánh giá nội bộ / Truy vết", href: "/audits", count: idsOf("AUDIT").length }] : []),
   ];
 
-  return <WorkspaceFlowBar ariaLabel="Luồng việc Đánh giá & Kiểm tra" tabs={tabs} active={active} chips={chips} emptyText="Không có đợt đánh giá, audit hay tiếp đoàn nào cần xử lý gấp." />;
+  return <WorkspaceFlowBar ariaLabel="Luồng việc Đánh giá & Kiểm tra" tabs={tabs} active={active} chips={chips} emptyText="Không có đợt đánh giá, đánh giá nội bộ hay tiếp đoàn nào cần xử lý gấp." />;
 }
 
 // Lọc danh sách khi bấm một mục "Cần xử lý" (?attention=overdue|soon) - cùng điều kiện với thanh ở trên.
@@ -86,9 +85,9 @@ export async function assessmentAttentionRecordIds(kind: "self" | "audit" | "ins
   if (kind === "audit") {
     const { data } = await supabase.from("audits").select("record_id,end_date,workflow_status");
     const rows = ((data ?? []) as any[]).filter((x) => !AUDIT_DONE.has(st(x)));
-    if (attention === "overdue") return { ids: rows.filter((x) => isPastDue(x.end_date, today)).map((x) => String(x.record_id)), label: "Audit quá hạn kết thúc" };
+    if (attention === "overdue") return { ids: rows.filter((x) => isPastDue(x.end_date, today)).map((x) => String(x.record_id)), label: "Đánh giá nội bộ quá hạn kết thúc" };
     const in7 = addDays(today, 7);
-    return { ids: rows.filter((x) => x.end_date && String(x.end_date).slice(0, 10) >= today && String(x.end_date).slice(0, 10) <= in7).map((x) => String(x.record_id)), label: "Audit sắp đến hạn (7 ngày)" };
+    return { ids: rows.filter((x) => x.end_date && String(x.end_date).slice(0, 10) >= today && String(x.end_date).slice(0, 10) <= in7).map((x) => String(x.record_id)), label: "Đánh giá nội bộ sắp đến hạn (7 ngày)" };
   }
   if (kind === "inspection" && attention === "soon") {
     const { data } = await supabase.from("inspection_events").select("record_id,visit_date,workflow_status");

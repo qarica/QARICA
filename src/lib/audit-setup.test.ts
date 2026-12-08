@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import { canEditAuditScope, canEditAuditSession, hasAuditScopeContent, hcmLocalInputToIso, validAuditSessionWindow } from "./audit-setup";
 
 describe("audit setup edit rules", () => {
-  it("allows scope changes only while Audit is draft", () => {
+  it("allows scope changes only while đánh giá nội bộ is draft", () => {
     expect(canEditAuditScope("DRAFT")).toBe(true);
     expect(canEditAuditScope("IN_PROGRESS")).toBe(false);
     expect(canEditAuditScope("CLOSED")).toBe(false);
   });
 
-  it("allows session changes only for planned sessions while Audit is in progress", () => {
+  it("allows session changes only for planned sessions while đánh giá nội bộ is in progress", () => {
     expect(canEditAuditSession("IN_PROGRESS", "PLANNED")).toBe(true);
     expect(canEditAuditSession("IN_PROGRESS", "COMPLETED")).toBe(false);
     expect(canEditAuditSession("DRAFT_REPORT", "PLANNED")).toBe(false);

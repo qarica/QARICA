@@ -3,7 +3,7 @@
 import { downloadXlsx } from "@/lib/xlsx-browser";
 import { htmlToRows } from "@/lib/xlsx-rows";
 import Link from "next/link";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useDeferredValue, useMemo, useState } from "react";
 import { departmentIconName } from "@/lib/department-icons";
 import { DataTable, type DataTableColumn } from "@/components/data-table";
 import { Icon } from "@/components/icon";
@@ -100,6 +100,8 @@ export function DocumentPublicationsClient({
   // xuống dưới fold trên mobile. Dời xuống gần Thư viện văn bản + thu gọn
   // mặc định thay vì tách hẳn sang tab/menu con riêng.
   const [listQuery, setListQuery] = useState("");
+  // Gõ tìm không khóa ô nhập: danh sách lọc theo giá trị hoãn (React ưu tiên cập nhật ô nhập trước).
+  const deferredListQuery = useDeferredValue(listQuery);
   const [title, setTitle] = useState("");
   const [documentType, setDocumentType] = useState<DocumentPublicationType>(DOCUMENT_TYPES[0]);
   const [draftingDepartmentId, setDraftingDepartmentId] = useState("");
@@ -151,6 +153,7 @@ export function DocumentPublicationsClient({
   // không dòng nào đè mất trạng thái của dòng khác.
   const [fileBusyIds, setFileBusyIds] = useState<Set<string>>(new Set());
   const [libraryQuery, setLibraryQuery] = useState("");
+  const deferredLibraryQuery = useDeferredValue(libraryQuery);
 
   // Sửa thông tin 1 văn bản đã tạo - chữa lỗi gõ nhầm tên/đơn vị soạn thảo/
   // người đề nghị/lý do ở mọi bước. KHÔNG còn sửa được mã văn bản/ngày hiệu
@@ -164,6 +167,44 @@ export function DocumentPublicationsClient({
   const [editReason, setEditReason] = useState("");
   const [editBusy, setEditBusy] = useState(false);
   const [editError, setEditError] = useState("");
+
+  // Cập nhật trực tiếp phiên bản đã phát hành: văn bản đã nhập rồi mới phát hiện thực tế đã có phiên bản
+  // sau đó phát hành luôn - không qua quy trình soạn thảo/phê duyệt, nhưng ghi lịch sử phiên bản + audit.
+  const [bumpId, setBumpId] = useState<string | null>(null);
+  const [bumpVersion, setBumpVersion] = useState("");
+  const [bumpEffective, setBumpEffective] = useState("");
+  const [bumpCode, setBumpCode] = useState("");
+  const [bumpDissem, setBumpDissem] = useState<DisseminationType>(DISSEMINATION_TYPES[0]);
+  const [bumpNote, setBumpNote] = useState("");
+  const [bumpBusy, setBumpBusy] = useState(false);
+  const [bumpError, setBumpError] = useState("");
+
+  function startBump(doc: DocumentPublication) {
+    setBumpId(doc.id);
+    setBumpError("");
+    setBumpVersion("");
+    setBumpEffective("");
+    setBumpCode(doc.document_code || "");
+    setBumpDissem((doc.dissemination_type as DisseminationType) || DISSEMINATION_TYPES[0]);
+    setBumpNote("");
+  }
+
+  async function saveBump(doc: DocumentPublication) {
+    if (!bumpVersion.trim()) { setBumpError("Chưa nhập lần phát hành mới."); return; }
+    if (!bumpEffective) { setBumpError("Chưa chọn ngày hiệu lực của phiên bản mới."); return; }
+    setBumpBusy(true);
+    setBumpError("");
+    const res = await fetch(`/api/document-publications/${doc.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "DIRECT_UPDATE", version_label: bumpVersion.trim(), effective_date: bumpEffective, document_code: bumpCode.trim(), dissemination_type: bumpDissem, note: bumpNote.trim() || null }),
+    });
+    const body = await res.json().catch(() => ({}));
+    setBumpBusy(false);
+    if (!res.ok) { setBumpError(body.error || "Không cập nhật được."); return; }
+    setDocuments((v) => v.map((d) => (d.id === doc.id ? { ...d, ...body.document } : d)));
+    setBumpId(null);
+  }
 
   // "Khi phát hành phiên bản mới phải có lịch sử chứ" - mỗi lần văn bản được
   // phát hành (lần đầu) hoặc phát hành lại (Sửa khi đã PUBLISHED), server ghi
@@ -684,7 +725,7 @@ export function DocumentPublicationsClient({
     { key: "effective", label: "Ngày hiệu lực", kind: "code", sortValue: (d) => d.effective_date, exportValue: (d) => formatDate(d.effective_date), render: (d) => formatDate(d.effective_date) },
     {
       key: "review", label: "Ngày xem xét lại", sortValue: (d) => d.review_date, exportValue: (d) => formatDate(d.review_date),
-      render: (d) => { const status = reviewStatus(d.review_date); return <>{formatDate(d.review_date)}{status ? <span className={`status-badge ${status.tone}`}> {status.label}</span> : null}</>; },
+      render: (d) => { const status = reviewStatus(d.review_date); return <span className="dp-review"><span>{formatDate(d.review_date)}</span>{status ? <span className={`status-badge ${status.tone}`}>{status.label}</span> : null}</span>; },
     },
     {
       // Việc tự xác nhận đã đọc / theo dõi đào tạo nằm ở /procedure-trainings và /tu-doc-hieu; ở đây chỉ còn liên kết trỏ sang.
@@ -716,6 +757,7 @@ export function DocumentPublicationsClient({
       render: (d) => (
         <div className="dp-row-actions">
           {canManage && editingId !== d.id ? <button type="button" className="button tertiary small" onClick={() => startEdit(d)}>Sửa</button> : null}
+          {canManage && d.stage === "PUBLISHED" && (d.request_type || "NEW") === "NEW" && bumpId !== d.id ? <button type="button" className="button tertiary small" onClick={() => startBump(d)} title="Văn bản đã có phiên bản mới hơn được phát hành">Cập nhật bản mới</button> : null}
           <button type="button" className="button tertiary small" disabled={historyBusy === d.id} onClick={() => void toggleHistory(d)}>{historyBusy === d.id ? "..." : `Lịch sử ${historyOpenId === d.id ? "▾" : "▸"}`}</button>
         </div>
       ),
@@ -752,6 +794,27 @@ export function DocumentPublicationsClient({
           <Icon name="save" size={14} /> Xuất Excel
         </button>
       </div>
+
+      <section className="panel dp-type-panel">
+        <div className="panel-title">
+          <div>
+            <h2><span className="dp-section-icon"><Icon name="pie-chart" size={15} /></span>Thống kê theo loại văn bản</h2>
+            <p>Tỷ trọng từng loại trên toàn bộ văn bản của tổ chức.</p>
+          </div>
+        </div>
+        <ul className="dp-type-tiles">
+          {statsByType.map((row, index) => {
+            const max = Math.max(1, ...statsByType.map((r) => r.count));
+            return (
+              <li key={row.key} className={`dp-type-tile tone-${index % 4}`} style={{ ["--w" as string]: `${Math.max(3, Math.round((row.count / max) * 100))}%` }}>
+                <span className="dp-type-name">{row.name}</span>
+                <strong className="dp-type-count">{row.count}</strong>
+                <span className="dp-type-bar" aria-hidden="true"><span /></span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
       <section className="panel">
         <div className="panel-title">
@@ -832,7 +895,7 @@ export function DocumentPublicationsClient({
         </div>
         <div className="mobile-workflow-filters"><input className="input" aria-label="Tìm văn bản" placeholder="Tìm tên văn bản đang xử lý..." value={listQuery} onChange={(e) => setListQuery(e.target.value)} /></div>
         <div className="work-list">
-          {inProgress.filter((d) => attention !== "stage_overdue" || (!!d.stage_due_date && d.stage_due_date.slice(0, 10) < today)).filter((d) => !listQuery.trim() || d.title.toLocaleLowerCase("vi").includes(listQuery.trim().toLocaleLowerCase("vi"))).map((d) => {
+          {inProgress.filter((d) => attention !== "stage_overdue" || (!!d.stage_due_date && d.stage_due_date.slice(0, 10) < today)).filter((d) => !deferredListQuery.trim() || d.title.toLocaleLowerCase("vi").includes(deferredListQuery.trim().toLocaleLowerCase("vi"))).map((d) => {
             const overdue = !!d.stage_due_date && d.stage_due_date < today;
             return (
               <div className="work-row" key={d.id}>
@@ -988,24 +1051,6 @@ export function DocumentPublicationsClient({
 
       <section className="panel">
         <div className="panel-title">
-          <h2><span className="dp-section-icon"><Icon name="pie-chart" size={15} /></span>Thống kê theo loại văn bản</h2>
-        </div>
-        <div className="dp-stats-grid">
-          <div>
-            <ul className="dp-stats-list">
-              {statsByType.map((row) => (
-                <li key={row.key} style={{ ["--w" as string]: `${Math.round((row.count / Math.max(1, ...statsByType.map((r) => r.count))) * 100)}%` }}>
-                  <span>{row.name}</span>
-                  <strong>{row.count}</strong>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section className="panel">
-        <div className="panel-title">
           <div>
             <h2><span className="dp-section-icon"><Icon name="folder-archive" size={15} /></span>Thư viện văn bản</h2>
             <p>Văn bản đã phát hành, chia theo thư mục khoa/phòng soạn thảo - bấm vào thư mục để xem, có thể đính kèm file lưu trữ cho từng văn bản.</p>
@@ -1017,7 +1062,7 @@ export function DocumentPublicationsClient({
           </div>
         ) : null}
         {publishedGroups.map((group) => {
-          const q = libraryQuery.trim().toLocaleLowerCase("vi");
+          const q = deferredLibraryQuery.trim().toLocaleLowerCase("vi");
           const reviewDocs = attention === "review_overdue" ? group.docs.filter((d) => !!d.review_date && d.review_date.slice(0, 10) < today) : group.docs;
           const matchingDocs = q ? reviewDocs.filter((d) => d.title.toLocaleLowerCase("vi").includes(q) || (d.document_code || "").toLocaleLowerCase("vi").includes(q)) : reviewDocs;
           if (!matchingDocs.length) return null;
@@ -1034,7 +1079,7 @@ export function DocumentPublicationsClient({
                 <div className="dp-doc-list">
                   {matchingDocs.slice(0, folderLimit[group.key] ?? 30).map((d) => {
                     const extras = () => {
-                    if (historyOpenId !== d.id && editingId !== d.id) return null;
+                    if (historyOpenId !== d.id && editingId !== d.id && bumpId !== d.id) return null;
                     return (
                       <>
                         {historyOpenId === d.id ? (
@@ -1085,6 +1130,28 @@ export function DocumentPublicationsClient({
                             ) : null}
                           </div>
                         ) : null}
+                        {bumpId === d.id ? (
+                          <div className="dp-edit-form dp-bump-form">
+                            <strong>Cập nhật phiên bản đã phát hành</strong>
+                            <small className="muted">Dùng khi văn bản đã được ban hành bản mới hơn ngoài hệ thống. File bản hiện tại sẽ lưu vào Lịch sử; đính kèm file bản mới sau khi lưu.</small>
+                            <div className="dp-form-row">
+                              <input className="input" placeholder="Lần phát hành mới (vd 02)" value={bumpVersion} onChange={(e) => setBumpVersion(e.target.value)} />
+                              <VnDateInput className="input" value={bumpEffective} onChange={(e) => setBumpEffective(e.target.value)} />
+                            </div>
+                            <div className="dp-form-row">
+                              <input className="input" aria-label="Mã văn bản" placeholder="Mã văn bản" value={bumpCode} onChange={(e) => setBumpCode(e.target.value)} />
+                              <select className="input" value={bumpDissem} onChange={(e) => setBumpDissem(e.target.value as DisseminationType)}>
+                                {DISSEMINATION_TYPES.map((t) => (<option key={t} value={t}>{DISSEMINATION_TYPE_LABEL[t]}</option>))}
+                              </select>
+                            </div>
+                            <input className="input" placeholder="Ghi chú (tùy chọn)" value={bumpNote} onChange={(e) => setBumpNote(e.target.value)} />
+                            {bumpError ? <div className="alert error">{bumpError}</div> : null}
+                            <div className="dp-publish-actions">
+                              <button className="button primary small" disabled={bumpBusy} onClick={() => void saveBump(d)}>Lưu phiên bản mới</button>
+                              <button className="button tertiary small" onClick={() => setBumpId(null)}>Hủy</button>
+                            </div>
+                          </div>
+                        ) : null}
                         {editingId === d.id ? (
                           <div className="dp-edit-form">
                             <input className="input" aria-label="Tên văn bản" placeholder="Tên văn bản..." value={editTitle} maxLength={300} onChange={(e) => setEditTitle(e.target.value)} />
@@ -1132,7 +1199,7 @@ export function DocumentPublicationsClient({
                       </>
                     );
                     };
-                    const detailOpen = openDocIds.has(d.id) || historyOpenId === d.id || editingId === d.id;
+                    const detailOpen = openDocIds.has(d.id) || historyOpenId === d.id || editingId === d.id || bumpId === d.id;
                     const rs = reviewStatus(d.review_date);
                     const col = (key: string) => libraryColumns.find((c) => c.key === key)!;
                     return (

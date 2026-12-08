@@ -108,21 +108,31 @@ export async function ProcedureTrainingsPageContent({ mode, initialStatusFilter,
   // CHỈ còn xác nhận qua /xac-nhan-doc-hieu/[id] (công khai, không đăng
   // nhập). Dữ liệu acks cũ có user_id (từ cơ chế cũ) vẫn giữ nguyên, không
   // xoá, chỉ không còn đường ghi mới qua app nữa.
-  let selfReadQuery = supabase
-    .from("document_publications")
-    .select("id,title,document_code,version_label,effective_date")
-    .eq("stage", "PUBLISHED")
-    .eq("request_type", "NEW")
-    .eq("dissemination_type", "SELF_READ");
-  if (yb) selfReadQuery = selfReadQuery.gte("effective_date", yb.startDate).lte("effective_date", yb.endDate);
-  const { data: selfReadData } = await selfReadQuery
-    .order("effective_date", { ascending: false })
-    .limit(mode === "training" ? 0 : 300);
-  const selfReadDocs = selfReadData ?? [];
+  // Không dùng .limit(300): số văn bản tự đọc hiểu đã vượt 300 (392 lúc kiểm tra) nên bị cắt mất phần cũ.
+  // Lấy HẾT bằng cách phân trang .range (PostgREST trần 1000 dòng/lần), và tra xác nhận theo từng lô id
+  // (một .in() quá dài làm URL vượt giới hạn).
+  const selfReadDocs: { id: string; title: string; document_code: string | null; version_label: string | null; effective_date: string | null }[] = [];
+  if (mode !== "training") {
+    const PAGE = 1000;
+    for (let from = 0; from < 20000; from += PAGE) {
+      let q = supabase
+        .from("document_publications")
+        .select("id,title,document_code,version_label,effective_date")
+        .eq("stage", "PUBLISHED")
+        .eq("request_type", "NEW")
+        .eq("dissemination_type", "SELF_READ");
+      if (yb) q = q.gte("effective_date", yb.startDate).lte("effective_date", yb.endDate);
+      const { data: pageRows } = await q.order("effective_date", { ascending: false }).order("id").range(from, from + PAGE - 1);
+      selfReadDocs.push(...((pageRows ?? []) as typeof selfReadDocs));
+      if ((pageRows ?? []).length < PAGE) break;
+    }
+  }
   const selfReadIds = selfReadDocs.map((d) => d.id);
-  const { data: acknowledgmentsData } = selfReadIds.length
-    ? await supabase.from("document_publication_acknowledgments").select("document_publication_id,user_id,department_id").in("document_publication_id", selfReadIds)
-    : { data: [] as { document_publication_id: string; user_id: string | null; department_id: string | null }[] };
+  const acknowledgmentsData: { document_publication_id: string; user_id: string | null; department_id: string | null }[] = [];
+  for (let i = 0; i < selfReadIds.length; i += 100) {
+    const { data: chunk } = await supabase.from("document_publication_acknowledgments").select("document_publication_id,user_id,department_id").in("document_publication_id", selfReadIds.slice(i, i + 100));
+    acknowledgmentsData.push(...((chunk ?? []) as typeof acknowledgmentsData));
+  }
   // Báo cáo thực tế: "bên loại tự đọc hiểu cũng chưa có dashboard thống kê
   // giám sát" - vì xác nhận giờ ẩn danh qua QR (không có tài khoản QARICA để
   // so khớp từng người), tính tuân thủ theo CÙNG quy ước đã dùng ở module

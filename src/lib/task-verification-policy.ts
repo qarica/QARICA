@@ -19,13 +19,11 @@ export function canVerifyTask(userPermissions: string[], sourceRecordTypes: stri
 
 const VERIFIER_LABELS: Record<string, string> = {
   INCIDENT: "QLCL / người có quyền phân loại hoặc điều tra sự cố",
-  FINDING: "Người quản lý Finding",
+  FINDING: "Người quản lý điểm chưa đạt",
   CAPA: "Người quản lý CAPA",
   RISK: "Người quản lý rủi ro",
   FMEA: "Người quản lý rủi ro/FMEA",
-  AUDIT: "Người quản lý Audit/Tracer",
-  DIRECTIVE: "Người quản lý chỉ đạo/yêu cầu",
-  REPORT: "Người quản lý báo cáo",
+  AUDIT: "Người quản lý Đánh giá nội bộ / Truy vết",
   INSPECTION: "Người quản lý đợt kiểm tra",
   IMPROVEMENT_PROPOSAL: "Người quản lý cải tiến",
   IMPROVEMENT_PROJECT: "Người quản lý cải tiến",

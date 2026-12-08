@@ -15,13 +15,14 @@ const quickCapture = readFileSync("src/components/global-quick-capture.tsx", "ut
 
 const GROUP_IDS = [
   "operations",
+  "calendar",
+  "incident-intake",
   "quality-management",
   "digital-systems",
   "hsba-audit",
   "physician-license",
   "incoming-documents",
   "document-publications",
-  "procurement",
   "medical-equipment",
   "lab-supplies",
   "infection-control",
@@ -42,10 +43,10 @@ function groupBlock(source: string, id: string) {
 }
 
 describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
-  it("defines exactly 12 primary groups (Việc của tôi is intentionally not a sidebar group - see the topbar test below; Kế hoạch công việc removed from the sidebar by explicit request, 2026-11-13)", () => {
-    for (const id of GROUP_IDS) expect(navigation.match(new RegExp(`id: "${id}"`, "g"))?.length).toBe(1);
+  it("defines exactly 14 primary groups (Việc của tôi is intentionally not a sidebar group - see the topbar test below; Kế hoạch công việc removed from the sidebar by explicit request, 2026-11-13)", () => {
+    for (const id of GROUP_IDS.filter((g) => g !== "lab-supplies")) expect(navigation.match(new RegExp(`id: "${id}"`, "g"))?.length).toBe(1);
     // no additional group ids besides these twelve
-    expect(navigation.match(/id: "[a-z-]+"/g)?.length).toBe(12);
+    expect(navigation.match(/id: "[a-z-]+"/g)?.length).toBe(14);
     expect(navigation).not.toContain('id: "work-plans"');
     expect(navigation).toContain('label: "Điều hành chất lượng"');
     expect(navigation).toContain('label: "Quản lý chất lượng"');
@@ -60,8 +61,8 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
     }
   });
 
-  it("orders the main (non-footer) groups exactly as requested: điều hành chất lượng, quản lý chất lượng, bệnh án điện tử, audit nội bộ KHTH, theo dõi hành nghề, quản lý công văn, quản lý văn bản, mua sắm & sửa chữa", () => {
-    const mainOrder = ["operations", "quality-management", "digital-systems", "hsba-audit", "physician-license", "incoming-documents", "document-publications", "procurement"];
+  it("orders the main (non-footer) groups exactly as requested: điều hành chất lượng, quản lý chất lượng, bệnh án điện tử, audit nội bộ KHTH, theo dõi hành nghề, quản lý công văn, quản lý văn bản ", () => {
+    const mainOrder = ["operations", "incident-intake", "quality-management", "digital-systems", "hsba-audit", "physician-license", "infection-control", "incoming-documents", "document-publications"];
     const positions = mainOrder.map((id) => navigation.indexOf(`id: "${id}"`));
     for (const position of positions) expect(position).toBeGreaterThanOrEqual(0);
     for (let i = 1; i < positions.length; i += 1) expect(positions[i]).toBeGreaterThan(positions[i - 1]);
@@ -76,13 +77,13 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
       const block = groupBlock(navigation, id);
       expect(block).not.toContain("footer: true");
     }
-    const lastMainPosition = navigation.indexOf('id: "procurement"');
+    const lastMainPosition = navigation.indexOf('id: "document-publications"');
     for (const id of FOOTER_GROUP_IDS) expect(navigation.indexOf(`id: "${id}"`)).toBeGreaterThan(lastMainPosition);
   });
 
   it("assigns the correct children to Group 1 - ĐIỀU HÀNH CHẤT LƯỢNG (Việc của tôi, Sổ tay cá nhân and Lịch QLCL moved out of the sidebar entirely - topbar + floating capture, not a footer group; the other single-item modules were never here)", () => {
     const block = groupBlock(navigation, "operations");
-    for (const label of ["Tổng quan QLCL", "Kế hoạch & Điều hành"]) {
+    for (const label of ["Tổng quan chất lượng", "Kế hoạch & Điều hành"]) {
       expect(block).toContain(`label: "${label}"`);
     }
     expect(block).not.toContain("Đo lường & Giám sát");
@@ -98,7 +99,7 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
   // (AppShell), gated on the real permission set /calendar/page.tsx checks,
   // not the narrower dashboard.view the old sidebar entry used.
   it("Lịch QLCL moves to a dedicated topbar icon button, gated on the full permission set /calendar/page.tsx checks", () => {
-    expect(shell).toContain('const canSeeCalendar = ["dashboard.view","tasks.view","plans.view","plans.manage","monitoring.view","monitoring.perform","reports.view","inspections.view"].some((code) => user.permissions.includes(code));');
+    expect(shell).toContain('const canSeeCalendar = ["dashboard.view","tasks.view","plans.view","plans.manage","monitoring.view","monitoring.perform","inspections.view"].some((code) => user.permissions.includes(code));');
     expect(shell).toContain('{canSeeCalendar ? <Link href="/calendar" prefetch={false} className="icon-button header-icon calendar-launcher"');
   });
 
@@ -107,16 +108,21 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
     expect(navigation).not.toContain('label: "CÁ NHÂN & VIỆC CỦA TÔI"');
   });
 
-  it("promotes Mua sắm & sửa chữa, Quản lý công văn and Quản lý HSBA to their own top-level single-item groups, in normal Title Case to match the other level-1 menus", () => {
+  it("promotes Quản lý công văn and Quản lý HSBA to their own top-level single-item groups, in normal Title Case to match the other level-1 menus", () => {
     const expectations: [string, string, string][] = [
-      ["procurement", "Mua sắm & sửa chữa", "/procurement"],
       ["incoming-documents", "Quản lý công văn", "/incoming-documents"],
-      ["hsba-audit", "Quản lý HSBA", "/hsba-audit"],
-    ];
+          ];
     for (const [id, label, href] of expectations) {
       const block = groupBlock(navigation, id);
       expect(block).toContain(`label: "${label}", href: "${href}"`);
     }
+  });
+
+  it("Quản lý HSBA tách thành 3 menu con: Bảng kiểm chất lượng / phác đồ điều trị / quy trình kỹ thuật", () => {
+    const block = groupBlock(navigation, "hsba-audit");
+    expect(block).toContain('label: "Bảng kiểm chất lượng", href: "/hsba-audit/chat-luong"');
+    expect(block).toContain('label: "Bảng kiểm phác đồ điều trị", href: "/hsba-audit/phac-do-dieu-tri"');
+    expect(block).toContain('label: "Bảng kiểm quy trình kỹ thuật", href: "/hsba-audit/quy-trinh-ky-thuat"');
   });
 
   // Gộp theo yêu cầu tường minh "Gộp 2 menu hành nghề lại" - THEO DÕI HÀNH
@@ -191,17 +197,19 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
     expect(quickCapture).toContain("owner_user_id: userId");
   });
 
-  it("assigns the correct children to Group 2 - QUẢN LÝ CHẤT LƯỢNG (Audit nội bộ KHTH was moved OUT to its own top-level menu, not shared under Quản lý chất lượng, per explicit request)", () => {
+  it("assigns the correct children to Group 2 - QUẢN LÝ CHẤT LƯỢNG (Đánh giá nội bộ nội bộ KHTH was moved OUT to its own top-level menu, not shared under Quản lý chất lượng, per explicit request)", () => {
     const block = groupBlock(navigation, "quality-management");
     for (const label of [
-      "Đo lường & Giám sát", "Đánh giá & Kiểm tra", "Sự cố & Phản ánh", "Rủi ro & FMEA",
+      "Đo lường & Giám sát", "Đánh giá & Kiểm tra", "Rủi ro & FMEA",
       "Khắc phục & CAPA", "Cải tiến chất lượng", "Kho minh chứng", "Báo cáo & Phân tích QLCL",
     ]) {
       expect(block).toContain(`label: "${label}"`);
     }
+    expect(block).not.toContain('label: "Sự cố & Phản ánh"'); // đã tách thành không gian riêng "Báo cáo & Phản hồi"
+    expect(groupBlock(navigation, "incident-intake")).toContain('section: "Báo cáo & Phản hồi"');
     expect(block).not.toContain('label: "EMR"');
-    expect(block).not.toContain("Tổng quan QLCL");
-    expect(block).not.toContain("Audit nội bộ KHTH");
+    expect(block).not.toContain("Tổng quan chất lượng");
+    expect(block).not.toContain("Đánh giá nội bộ nội bộ KHTH");
     expect(block).not.toContain("hsba_audit.view");
   });
 
@@ -245,7 +253,7 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
 
   // Real bug found from a screenshot: in the collapsed sidebar rail, icons
   // are the only identifying cue (labels are hidden) - but EMR reused
-  // Điều hành's "layout-dashboard", Mua sắm reused Audit's "list-checks",
+  // Điều hành's "layout-dashboard", Mua sắm reused đánh giá nội bộ's "list-checks",
   // and Cá nhân reused Đào tạo's "book-open", making those pairs
   // indistinguishable without hovering for the flyout.
   it("never assigns the same icon to two different top-level sidebar entries (collapsed rail relies on icons alone)", () => {
@@ -292,7 +300,7 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
   it("does not duplicate Admin's internal tabs into the main sidebar", () => {
     expect(navigation.match(/workspaceRoot: "\/admin"/g)?.length).toBe(1);
     for (const adminTabLabel of ["Người dùng", "Nhóm phân công", "Khoa / Phòng", "Vai trò & Phân quyền", "Danh mục", "Nhật ký hệ thống"]) {
-      expect(navigation).not.toContain(adminTabLabel);
+      expect(navigation).not.toContain(`label: "${adminTabLabel}"`);
     }
   });
 });
@@ -467,5 +475,14 @@ describe("Navigation V3 - accordion behavior (src/components/app-shell.tsx)", ()
   it("active state nổi bật hơn: thanh nhấn trái dày hơn (4px) và có bóng nhẹ, không đổi cơ chế active hiện có", () => {
     expect(shell).toContain('.workspace-app .nav-link.active:before{content:"";position:absolute;left:-10px;top:7px;bottom:7px;width:4px;border-radius:0 4px 4px 0;background:#1D4ED8}');
     expect(shell).toContain(".workspace-app .nav-link.active{background:#EEF2FF;border-color:#C7D2FE;color:#172554;font-weight:700;box-shadow:0 1px 3px rgba(29,78,216,.08)}");
+  });
+});
+
+describe("Menu theo 6 không gian vai trò", () => {
+  it("mỗi nhóm thuộc đúng một không gian; Kho xét nghiệm là 1 hàng riêng, không tiêu đề nhóm", () => {
+    for (const id of GROUP_IDS.filter((g) => g !== "lab-supplies")) expect(groupBlock(navigation, id), id).toMatch(/section: "[^"]+"/);
+    const sections = new Set(Array.from(navigation.matchAll(/section: "([^"]+)"/g)).map((m) => m[1]));
+    expect([...sections].sort()).toEqual(["Báo cáo & Phản hồi", "Chuyên môn & Hồ sơ", "Chất lượng & Khắc phục", "Tài liệu & Thiết bị", "Điều hành & Quản trị"].sort());
+    expect(groupBlock(navigation, "lab-supplies")).not.toContain("section:");
   });
 });

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 const read = (p: string) => readFileSync(p, "utf8");
 
 describe("HSBA four-state + structural grouping", () => {
-  const client = read("src/components/hsba-audit-overview-client.tsx");
+  const client = read("src/components/hsba-scoring-list.tsx");
   const route = read("src/app/api/hsba-audit/audits/route.ts");
   it("shows PASS/PARTIAL/FAIL/NA for every audit type with final Vietnamese wording", () => {
     expect(client).not.toContain("supportsPartialAndNa");
@@ -17,7 +17,7 @@ describe("HSBA four-state + structural grouping", () => {
     expect(route).toContain('normalizedResults.some((r) => r.result === "FAIL") ? "FAIL" : normalizedResults.some((r) => r.result === "PARTIAL") ? "PARTIAL" : "PASS"');
   });
   it("uses real group_id hierarchy instead of category", () => {
-    expect(client).toContain("checklistGroups");
+    expect(client).toContain("groups.map");
     expect(client).toContain("item.group_id");
     expect(client).toContain("Chưa phân nhóm");
   });

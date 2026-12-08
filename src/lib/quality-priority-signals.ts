@@ -25,7 +25,7 @@ export function countSeriousOpenIncidents(incidents: Row[]) {
   return incidents.filter((x) => Boolean(x.serious_event_flag) && !INCIDENT_CLOSED.has(status(x))).length;
 }
 
-/** Finding quá hạn: chưa đóng/hủy và hạn xử lý đã qua. */
+/** điểm chưa đạt quá hạn: chưa đóng/hủy và hạn xử lý đã qua. */
 export function countOverdueFindings(findings: Row[], today: string) {
   return findings.filter((x) => !FINDING_CLOSED.has(status(x)) && isPastDue(x.due_date, today)).length;
 }
@@ -40,12 +40,12 @@ export function countOutOfTargetIndicators(measurements: Row[]) {
   return measurements.filter((x) => ["VERIFIED", "LOCKED"].includes(status(x)) && String(x.result_level ?? "").toUpperCase() === "OUT_OF_TARGET").length;
 }
 
-/** Action kế hoạch quá hạn: tổng overdue_actions của vw_program_progress (chỉ Action thuộc kế hoạch). */
+/** việc khắc phục kế hoạch quá hạn: tổng overdue_actions của vw_program_progress (chỉ việc khắc phục thuộc kế hoạch). */
 export function sumOverduePlanActions(plans: Row[]) {
   return plans.reduce((sum, x) => sum + Number(x.overdue_actions || 0), 0);
 }
 
-/** Toàn bộ Action quá hạn (mọi nguồn: kế hoạch, sự cố, Finding, CAPA, chỉ đạo...) từ vw_actions_dashboard. */
+/** Toàn bộ việc khắc phục quá hạn (mọi nguồn: kế hoạch, sự cố, điểm chưa đạt, CAPA, chỉ đạo...) từ vw_actions_dashboard. */
 export function countOverdueActions(actions: Row[], today: string) {
   return actions.filter((x) => !ACTION_DONE.has(status(x)) && (Boolean(x.is_overdue) || isPastDue(x.due_date, today))).length;
 }

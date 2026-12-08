@@ -254,7 +254,7 @@ export function ImprovementProjectWorkflowClient({ recordId, status, canManage, 
     <div style={{ padding: 18, display: "flex", justifyContent: "space-between", gap: 12 }}>
       <div>
         <h2 style={{ margin: 0, fontSize: 18 }}>Improvement Project · SMART & PDSA</h2>
-        <p style={{ color: "#64748b", fontSize: 12 }}>Baseline → mục tiêu SMART → milestone/PDSA → Action → dữ liệu trước-sau → sustain/spread.</p>
+        <p style={{ color: "#64748b", fontSize: 12 }}>Baseline → mục tiêu SMART → milestone/PDSA → việc khắc phục → dữ liệu trước-sau → sustain/spread.</p>
       </div>
       <strong>{L[status] || status}</strong>
     </div>
@@ -265,12 +265,12 @@ export function ImprovementProjectWorkflowClient({ recordId, status, canManage, 
       <div className="domain-metrics">
         <div><strong>{liveObjectives}</strong><span>Mục tiêu SMART</span></div>
         <div><strong>{completedMilestones}/{liveMilestones}</strong><span>Milestone hoàn thành</span></div>
-        <div><strong>{actions}/{incomplete}</strong><span>Action / chưa xong</span></div>
+        <div><strong>{actions}/{incomplete}</strong><span>Việc khắc phục / chưa xong</span></div>
         <div><strong>{evidence}</strong><span>Minh chứng</span></div>
       </div>
 
       {canManage ? <div className="alert" style={{ fontSize: 12 }}>
-        <strong>Khung thời gian đề án:</strong> {projectStart || "chưa đặt"} → {projectEnd || "chưa đặt"}. Mục tiêu SMART được khóa sau khi gửi phê duyệt; milestone đã bắt đầu cũng bị khóa nội dung để giữ lịch sử PDSA. Khi cần sửa sai trạng thái, phải hoàn/mở lại có lý do và audit trail.
+        <strong>Khung thời gian đề án:</strong> {projectStart || "chưa đặt"} → {projectEnd || "chưa đặt"}. Mục tiêu SMART được khóa sau khi gửi phê duyệt; milestone đã bắt đầu cũng bị khóa nội dung để giữ lịch sử PDSA. Khi cần sửa sai trạng thái, phải hoàn/mở lại có lý do và nhật ký thay đổi.
       </div> : null}
 
       {status === "DRAFT" && canManage ? <section style={{ display: "grid", gap: 10 }}>
@@ -339,7 +339,7 @@ export function ImprovementProjectWorkflowClient({ recordId, status, canManage, 
 
       {pendingReason ? <div className="page-stack" style={{ border: "1px solid #dfe8ea", borderRadius: 12, padding: 12 }}>
         <strong>{pendingReason.kind === "MILESTONE_STATUS" ? `${pendingReason.action === "RESET" ? "Hoàn về dự kiến" : "Mở lại"} · ${pendingReason.title}` : `Xác nhận xóa · ${pendingReason.title}`}</strong>
-        <label>Lý do *<DictationTextarea rows={3} value={pendingReasonText} onValueChange={setPendingReasonText} disabled={busy} placeholder="Nêu lý do để lưu audit trail." /></label>
+        <label>Lý do *<DictationTextarea rows={3} value={pendingReasonText} onValueChange={setPendingReasonText} disabled={busy} placeholder="Nêu lý do để lưu nhật ký thay đổi." /></label>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><button type="button" className="button secondary" disabled={busy} onClick={() => { setPendingReason(null); setPendingReasonText(""); }}>Hủy</button><button type="button" className="button primary" disabled={busy || !pendingReasonText.trim()} onClick={() => void confirmPendingReason()}>Xác nhận</button></div>
       </div> : null}
 

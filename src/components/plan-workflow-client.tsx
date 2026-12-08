@@ -16,7 +16,6 @@ export function PlanWorkflowClient({
   draftIndicatorCount = 0,
   draftMonitoringCount = 0,
   draftRecurringMonitoringCount = 0,
-  draftReportCount = 0,
   draftAssessmentCount = 0,
   draftAuditCount = 0,
   draftImprovementCount = 0,
@@ -31,7 +30,6 @@ export function PlanWorkflowClient({
   draftIndicatorCount?: number;
   draftMonitoringCount?: number;
   draftRecurringMonitoringCount?: number;
-  draftReportCount?: number;
   draftAssessmentCount?: number;
   draftAuditCount?: number;
   draftImprovementCount?: number;
@@ -51,13 +49,12 @@ export function PlanWorkflowClient({
     if (action === "SUBMIT" && !composerReady) { setMessage("Chưa đủ điều kiện xác nhận ban hành: cần hoàn thiện dữ liệu nguồn và ít nhất 01 nhiệm vụ đầy đủ."); return; }
     if (action === "SUBMIT" && !window.confirm(`Xác nhận kế hoạch đã được ký/đóng dấu ban hành và chuẩn bị tạo ${draftActionCount} nhiệm vụ triển khai?`)) return;
     if (action === "APPROVE") {
-      const parts = [`${draftActionCount} Action`];
+      const parts = [`${draftActionCount} nhiệm vụ`];
       if (draftIndicatorCount > 0) parts.push(`${draftIndicatorCount} kỳ đo chỉ số`);
       if (draftMonitoringCount > 0) parts.push(`${draftMonitoringCount} đợt giám sát`);
       if (draftRecurringMonitoringCount > 0) parts.push(`${draftRecurringMonitoringCount} lịch giám sát định kỳ`);
-      if (draftReportCount > 0) parts.push(`${draftReportCount} nghĩa vụ báo cáo`);
       if (draftAssessmentCount > 0) parts.push(`${draftAssessmentCount} đợt tự đánh giá`);
-      if (draftAuditCount > 0) parts.push(`${draftAuditCount} Audit/Tracer`);
+      if (draftAuditCount > 0) parts.push(`${draftAuditCount} Đánh giá nội bộ / Truy vết`);
       if (draftImprovementCount > 0) parts.push(`${draftImprovementCount} đề án cải tiến nháp`);
       const summary = parts.join(", ");
       if (!window.confirm(`Xác nhận triển khai kế hoạch đã ban hành sẽ TẠO NGAY công việc thật:\n\n${summary}.\n\nChỉ tiếp tục khi dữ liệu đã đối chiếu đúng văn bản ban hành. Xác nhận triển khai?`)) return;

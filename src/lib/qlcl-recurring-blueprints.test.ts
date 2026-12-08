@@ -18,18 +18,16 @@ describe("QLCL recurring blueprints", () => {
     expect(findRecurringBlueprint("N-05")?.scheduleNeedsChoice).toBe(true);
   });
 
-  it("maps KSK H2 to a monthly source-backed report without inventing the submission method", () => {
+  it("maps KSK H2 to a monthly việc khắc phục (reporting-obligation module was removed)", () => {
     const item = findRecurringBlueprint("KSK-H2-2026");
-    expect(item?.automationKind).toBe("REPORT");
+    expect(item?.automationKind).toBe("ACTION");
     expect(item?.monthDay).toBe(15);
     expect(item?.endDate).toBe("2026-12-15");
-    expect(item?.automationReportRecipient).toBe("Sở Y tế");
-    expect(item?.automationReportMethod).toBeUndefined();
   });
 
-  it("maps existing quality reports to report outputs", () => {
-    expect(findRecurringBlueprint("HTh-05")?.automationKind).toBe("REPORT");
-    expect(findRecurringBlueprint("HQ-05")?.automationKind).toBe("REPORT");
+  it("maps quality-report jobs to plain Actions", () => {
+    expect(findRecurringBlueprint("HTh-05")?.automationKind).toBe("ACTION");
+    expect(findRecurringBlueprint("HQ-05")?.automationKind).toBe("ACTION");
   });
 
   it("maps the fall-risk source to the published checklist code and hospital-wide area", () => {

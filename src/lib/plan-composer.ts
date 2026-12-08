@@ -1,9 +1,9 @@
 export const PLAN_TYPES = new Set(["ANNUAL_PLAN", "THEMATIC_PLAN", "DEPARTMENT_PLAN", "PROGRAM", "OTHER"]);
 export const PLAN_ACTION_PRIORITIES = new Set(["LOW", "NORMAL", "HIGH", "URGENT", "CRITICAL"]);
-export const PLAN_AUTOMATION_KINDS = new Set(["ACTION", "INDICATOR", "MONITORING", "REPORT", "ASSESSMENT", "AUDIT", "IMPROVEMENT"]);
+export const PLAN_AUTOMATION_KINDS = new Set(["ACTION", "INDICATOR", "MONITORING", "ASSESSMENT", "AUDIT", "IMPROVEMENT"]);
 
 export type PlanAutomationOutput = {
-  kind: "INDICATOR" | "MONITORING" | "REPORT" | "ASSESSMENT" | "AUDIT" | "IMPROVEMENT";
+  kind: "INDICATOR" | "MONITORING" | "ASSESSMENT" | "AUDIT" | "IMPROVEMENT";
   ref_id: string | null;
   target_department_id: string | null;
   target_area: string | null;
@@ -40,7 +40,7 @@ export type PlanDraftAction = {
   milestone_group: string | null;
   is_required: boolean;
   criteria_refs: unknown[];
-  automation_kind: "ACTION" | "INDICATOR" | "MONITORING" | "REPORT" | "ASSESSMENT" | "AUDIT" | "IMPROVEMENT";
+  automation_kind: "ACTION" | "INDICATOR" | "MONITORING" | "ASSESSMENT" | "AUDIT" | "IMPROVEMENT";
   automation_confirmed: boolean;
   automation_outputs: PlanAutomationOutput[];
   automation_ref_id: string | null;
@@ -61,7 +61,7 @@ export const planText = (value: unknown) => String(value ?? "").trim();
 export function cleanPlanList(value: unknown): string[] { return Array.isArray(value) ? value.map(planText).filter(Boolean).slice(0, 100) : []; }
 function cleanPlanIdList(value: unknown, limit: number): string[] { return Array.isArray(value) ? Array.from(new Set(value.map(planText).filter(Boolean))).slice(0, limit) : []; }
 export function cleanPlanAutomationOutputs(raw: any): PlanAutomationOutput[] {
-  const validKinds = new Set(["INDICATOR","MONITORING","REPORT","ASSESSMENT","AUDIT","IMPROVEMENT"]);
+  const validKinds = new Set(["INDICATOR","MONITORING","ASSESSMENT","AUDIT","IMPROVEMENT"]);
   const normalize = (row: any): PlanAutomationOutput | null => {
     const kind = planText(row?.kind).toUpperCase();
     if (!validKinds.has(kind)) return null;
@@ -179,11 +179,7 @@ export function validatePlanAutomationOutput(output: PlanAutomationOutput, dueDa
   if (output.kind === "MONITORING" && output.monitoring_recurrence !== "ONCE" && !output.monitoring_recurrence_end_date && !planEnd) return "Giám sát định kỳ cần ngày kết thúc lịch hoặc ngày kết thúc kế hoạch.";
   if (output.kind === "MONITORING" && output.monitoring_recurrence_end_date && dueDate && output.monitoring_recurrence_end_date < dueDate) return "Ngày kết thúc lịch giám sát không được trước đợt đầu tiên.";
   if (output.kind === "ASSESSMENT" && !output.ref_id) return "Tự đánh giá cần chọn bộ tiêu chí đã phát hành.";
-  if (output.kind === "REPORT" && !output.report_recipient) return "Báo cáo cần nơi nhận.";
-  if (output.kind === "REPORT" && !output.report_method) return "Báo cáo cần phương thức gửi.";
-  if (output.kind === "REPORT" && !output.report_period) return "Báo cáo cần xác định kỳ báo cáo.";
-  if (output.kind === "REPORT" && output.report_recurrence_end_date && dueDate && output.report_recurrence_end_date < dueDate) return "Ngày kết thúc chu kỳ báo cáo không được trước hạn báo cáo đầu tiên.";
-  if (output.kind === "AUDIT" && !output.audit_type) return "Audit/Tracer cần xác định loại đánh giá.";
+  if (output.kind === "AUDIT" && !output.audit_type) return "Đánh giá nội bộ / Truy vết cần xác định loại đánh giá.";
   return null;
 }
 

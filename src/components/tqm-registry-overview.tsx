@@ -1,5 +1,6 @@
 import { KpiRow } from "@/components/kpi-row";
-import { TQM_CHART_CSS, TqmDonut, TqmHorizontalBars, TqmTrend } from "@/components/tqm-charts";
+import { TqmDonut, TqmHorizontalBars, TqmTrend } from "@/components/tqm-charts";
+import { TQM_CHART_CSS } from "@/lib/tqm-chart-css";
 import { humanStatus } from "@/lib/format";
 import { hcmMonthNumber } from "@/lib/hcm-date";
 
@@ -9,18 +10,16 @@ const LABELS:Record<string,{total:string;active:string;closed:string;unassigned:
  INDICATOR_MEASUREMENT:{total:"Kỳ đo",active:"Đang xử lý",closed:"Đã hoàn tất",unassigned:"Thiếu phân công",trend:"Kỳ đo được ghi nhận theo tháng",dept:"Phân bố chỉ số theo đơn vị"},
  ASSESSMENT:{total:"Đợt tự đánh giá",active:"Đang đánh giá",closed:"Đã hoàn tất",unassigned:"Thiếu phân công",trend:"Đợt tự đánh giá được mở theo tháng",dept:"Khối lượng tự đánh giá theo đơn vị"},
  EXTERNAL_ASSESSMENT:{total:"Đợt đánh giá ngoài",active:"Đang xử lý",closed:"Đã hoàn tất",unassigned:"Thiếu phân công",trend:"Đợt đánh giá ngoài được ghi nhận",dept:"Phân bố hồ sơ theo đơn vị"},
- AUDIT:{total:"Đợt audit / tracer",active:"Đang thực hiện",closed:"Đã đóng",unassigned:"Thiếu phân công",trend:"Đợt Audit / Tracer được ghi nhận",dept:"Audit theo đơn vị"},
+ AUDIT:{total:"Đợt đánh giá nội bộ / truy vết",active:"Đang thực hiện",closed:"Đã đóng",unassigned:"Thiếu phân công",trend:"Đợt Đánh giá nội bộ / Truy vết được ghi nhận",dept:"Đánh giá nội bộ theo đơn vị"},
  INSPECTION:{total:"Đợt tiếp đoàn",active:"Đang chuẩn bị",closed:"Đã kết thúc",unassigned:"Thiếu phân công",trend:"Đợt tiếp đoàn được ghi nhận",dept:"Tiếp đoàn theo đơn vị"},
  INCIDENT:{total:"Sự cố",active:"Đang xử lý",closed:"Đã đóng",unassigned:"Thiếu phân công",trend:"Hồ sơ sự cố được ghi nhận",dept:"Sự cố theo đơn vị"},
  FEEDBACK:{total:"Phản ánh / góp ý",active:"Đang xử lý",closed:"Đã đóng",unassigned:"Thiếu phân công",trend:"Phản ánh được ghi nhận theo tháng",dept:"Phản ánh theo đơn vị"},
  SAFETY_ALERT:{total:"Bài học / cảnh báo",active:"Đang hiệu lực",closed:"Đã kết thúc",unassigned:"Thiếu phân công",trend:"Cảnh báo được ghi nhận theo tháng",dept:"Cảnh báo theo đơn vị"},
  RISK:{total:"Rủi ro",active:"Đang theo dõi",closed:"Đã đóng",unassigned:"Chưa có người phụ trách",trend:"Rủi ro được ghi nhận theo tháng",dept:"Rủi ro theo đơn vị"},
  FMEA:{total:"FMEA / HFMEA",active:"Đang phân tích",closed:"Đã hoàn tất",unassigned:"Chưa có người phụ trách",trend:"FMEA / HFMEA được khởi tạo",dept:"FMEA theo đơn vị"},
- FINDING:{total:"Finding",active:"Đang khắc phục",closed:"Đã đóng",unassigned:"Chưa có người phụ trách",trend:"Finding được ghi nhận theo tháng",dept:"Finding theo đơn vị"},
+ FINDING:{total:"Điểm chưa đạt",active:"Đang khắc phục",closed:"Đã đóng",unassigned:"Chưa có người phụ trách",trend:"Điểm chưa đạt được ghi nhận theo tháng",dept:"Điểm chưa đạt theo đơn vị"},
  CAPA:{total:"CAPA",active:"Đang triển khai",closed:"Đã xác nhận",unassigned:"Chưa có người phụ trách",trend:"CAPA được khởi tạo theo tháng",dept:"CAPA theo đơn vị"},
  IMPROVEMENT_PROPOSAL:{total:"Đề xuất",active:"Đang xem xét",closed:"Đã xử lý",unassigned:"Chưa có người phụ trách",trend:"Đề xuất được ghi nhận theo tháng",dept:"Đề xuất theo đơn vị"},
- DIRECTIVE:{total:"Chỉ đạo / yêu cầu",active:"Đang thực hiện",closed:"Đã hoàn tất",unassigned:"Chưa có người phụ trách",trend:"Yêu cầu được ghi nhận theo tháng",dept:"Chỉ đạo theo đơn vị"},
- REPORT:{total:"Nghĩa vụ báo cáo",active:"Đang chuẩn bị",closed:"Đã hoàn tất",unassigned:"Chưa có người phụ trách",trend:"Nghĩa vụ báo cáo được ghi nhận",dept:"Báo cáo theo đơn vị"},
 };
 
 function monthKey(value:string){const month=hcmMonthNumber(value);return month===null?null:month-1;}

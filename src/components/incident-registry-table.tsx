@@ -21,6 +21,7 @@ export type IncidentRegistryRow = {
   // Gộp từ danh sách "Hồ sơ cần chú ý" cũ: bước cần làm tiếp và cờ sự cố nghiêm trọng (bảng đã xếp theo mức cần chú ý).
   nextStep?: string;
   serious?: boolean;
+  kind?: "incident" | "feedback";
 };
 
 const PAGE_SIZE = 10;
@@ -29,7 +30,7 @@ function HarmBadge({ label, tone }: { label: string; tone: IncidentRegistryRow["
   return <span className={`incident-registry-harm ${tone}`}>{label}</span>;
 }
 
-export function IncidentRegistryTable({ rows, title = "Danh sách sự cố & phản ánh", headerExtra }: { rows: IncidentRegistryRow[]; title?: string; headerExtra?: React.ReactNode }) {
+export function IncidentRegistryTable({ rows, title = "Danh sách sự cố & phản ánh", headerExtra, showKind = false, mode = "incident" }: { rows: IncidentRegistryRow[]; title?: string; headerExtra?: React.ReactNode; showKind?: boolean; mode?: "incident" | "feedback" | "mixed" }) {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("ALL");
   const [domain, setDomain] = useState("ALL");
@@ -76,16 +77,17 @@ export function IncidentRegistryTable({ rows, title = "Danh sách sự cố & ph
       pagination="pages"
       emptyText="Không có hồ sơ phù hợp."
       columns={[
-        { key: "code", label: "Mã sự cố", kind: "code", render: (r) => <span className="record-code-pill">{r.code}</span> },
-        { key: "domain", label: "Lĩnh vực", render: (r) => r.domainLabel || "-" },
+        { key: "code", label: "Mã hồ sơ", kind: "code", render: (r) => <span className="record-code-pill">{r.code}</span> },
+        ...(showKind ? [{ key: "kind", label: "Loại", render: (r: IncidentRegistryRow) => <span className={`status-badge ${r.kind === "feedback" ? "warning" : "muted"}`}>{r.kind === "feedback" ? "Phản ánh" : "Sự cố"}</span> }] : []),
+        ...(mode === "incident" ? [{ key: "domain", label: "Lĩnh vực", render: (r: IncidentRegistryRow) => r.domainLabel || "-" }] : []),
         { key: "title", label: "Tiêu đề", kind: "title", render: (r) => <><Link className="record-title-link" href={r.route}>{r.title}</Link>{r.serious ? <span className="incident-serious-flag">⚠ Nghiêm trọng</span> : null}</> },
         { key: "next", label: "Việc tiếp theo", render: (r) => r.nextStep ? <Link className={`button small ${r.serious ? "danger" : "secondary"}`} href={r.route}>{r.nextStep}</Link> : <span className="empty-inline">-</span> },
         { key: "dept", label: "Khoa/phòng", render: (r) => r.department },
-        { key: "date", label: "Ngày xảy ra", render: (r) => r.occurredAt ? formatDate(r.occurredAt) : "-" },
+        { key: "date", label: mode === "feedback" ? "Ngày tiếp nhận" : mode === "mixed" ? "Ngày xảy ra / tiếp nhận" : "Ngày xảy ra", render: (r) => r.occurredAt ? formatDate(r.occurredAt) : "-" },
         { key: "status", label: "Trạng thái", render: (r) => <StatusBadge status={r.status} /> },
-        { key: "harm", label: "Mức tổn hại", render: (r) => <HarmBadge label={r.harmLabel} tone={r.harmTone} /> },
-        { key: "reporter", label: "Người báo cáo", render: (r) => r.reporterLabel },
-        { key: "act", label: "Thao tác", render: (r) => <Link className="incident-registry-view" href={r.route} title="Xem chi tiết"><Icon name="eye" size={16} /></Link> },
+        ...(mode === "feedback" ? [] : [{ key: "harm", label: mode === "mixed" ? "Mức tổn hại / Loại phản ánh" : "Mức tổn hại", render: (r: IncidentRegistryRow) => <HarmBadge label={r.harmLabel} tone={r.harmTone} /> }]),
+        ...(mode === "feedback" ? [{ key: "reporter", label: "Kênh tiếp nhận", render: (r: IncidentRegistryRow) => r.reporterLabel }] : mode === "mixed" ? [] : [{ key: "reporter", label: "Người báo cáo", render: (r: IncidentRegistryRow) => r.reporterLabel }]),
+        { key: "act", label: "Thao tác", render: (r) => <Link className="umc-detail-btn incident-registry-view" href={r.route} title="Xem chi tiết">Chi tiết <span aria-hidden="true">▾</span></Link> },
       ]}
     />
   </section>;

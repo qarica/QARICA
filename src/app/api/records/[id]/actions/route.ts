@@ -20,9 +20,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (source.lifecycle_status !== "ACTIVE") return NextResponse.json({ error: "Chỉ được giao việc từ hồ sơ đang hoạt động." }, { status: 409 });
 
   const permissions = actionCreatePermissions(source.record_type);
-  if (!permissions.length) return NextResponse.json({ error: "Loại hồ sơ này không dùng chức năng giao Action chung." }, { status: 403 });
+  if (!permissions.length) return NextResponse.json({ error: "Loại hồ sơ này không dùng chức năng giao việc khắc phục chung." }, { status: 403 });
   const permissionResults = await Promise.all(permissions.map((permission) => supabase.rpc("has_permission", { p_permission_code: permission })));
-  if (!permissionResults.some((result) => result.data === true)) return NextResponse.json({ error: "Bạn chưa có quyền giao Action từ hồ sơ này." }, { status: 403 });
+  if (!permissionResults.some((result) => result.data === true)) return NextResponse.json({ error: "Bạn chưa có quyền giao việc khắc phục từ hồ sơ này." }, { status: 403 });
 
   const body = await request.json().catch(() => ({}));
   const title = String(body.title || "").trim();
@@ -52,8 +52,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (startDate && dueDate < startDate) return NextResponse.json({ error: "Hạn hoàn thành không được trước ngày bắt đầu." }, { status: 400 });
   if (source.record_type === "CAPA" && !CAPA_TYPES.has(capaActionType)) return NextResponse.json({ error: "Loại hành động CAPA không hợp lệ." }, { status: 400 });
   if (source.record_type === "RISK" && !RISK_TYPES.has(riskTreatmentType)) return NextResponse.json({ error: "Biện pháp xử lý rủi ro không hợp lệ." }, { status: 400 });
-  if (source.record_type === "FMEA" && !failureModeId) return NextResponse.json({ error: "Cần chọn failure mode mà Action này xử lý." }, { status: 400 });
-  if (!(["INCIDENT", "CAPA"].includes(source.record_type)) && rootCauseIds.length) return NextResponse.json({ error: "Chỉ Action từ Sự cố/CAPA mới được gắn nguyên nhân gốc RCA." }, { status: 400 });
+  if (source.record_type === "FMEA" && !failureModeId) return NextResponse.json({ error: "Cần chọn failure mode mà việc khắc phục này xử lý." }, { status: 400 });
+  if (!(["INCIDENT", "CAPA"].includes(source.record_type)) && rootCauseIds.length) return NextResponse.json({ error: "Chỉ việc khắc phục từ Sự cố/CAPA mới được gắn nguyên nhân gốc RCA." }, { status: 400 });
 
   const admin = createAdminClient();
   const [{ data: caller, error: callerError }, { data: department }] = await Promise.all([
@@ -104,7 +104,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const result = (tx || {}) as Record<string, unknown>;
     return NextResponse.json({ ok: true, action_id: result.action_id, record_id: result.record_id, record_code: result.record_code, transaction: "atomic", result: tx });
   }
-  const txMessage = rpcErrorMessage(txError, "Không tạo được Action liên kết.");
+  const txMessage = rpcErrorMessage(txError, "Không tạo được việc khắc phục liên kết.");
   return NextResponse.json(
     { error: txMessage },
     { status: /required|invalid|outside organization|not found|must be active|does not support|failure mode|root cause|rca/i.test(txMessage) ? 409 : 400 },

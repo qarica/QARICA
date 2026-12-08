@@ -44,39 +44,10 @@ export async function DomainRecordDetail({ recordType, recordId }: { recordType:
     const { data: row } = await supabase.from("work_programs").select("id,program_type,description,objective,start_date,end_date,workflow_status,approved_at").eq("record_id", recordId).maybeSingle();
     if (row) {
       const actions = await countRows(supabase, "program_action_links", "program_id", row.id);
-      sections.push({ title: "Thông tin kế hoạch", metrics: [{ label: "Action liên kết", value: actions }], fields: [
+      sections.push({ title: "Thông tin kế hoạch", metrics: [{ label: "Việc khắc phục liên kết", value: actions }], fields: [
         { label: "Loại chương trình", value: row.program_type }, { label: "Trạng thái nghiệp vụ", value: row.workflow_status, kind: "status" },
         { label: "Bắt đầu", value: row.start_date, kind: "date" }, { label: "Kết thúc", value: row.end_date, kind: "date" },
         { label: "Mục tiêu", value: row.objective, wide: true }, { label: "Mô tả", value: row.description, wide: true }, { label: "Phê duyệt lúc", value: row.approved_at, kind: "datetime" }
-      ]});
-    }
-  }
-
-  if (recordType === "DIRECTIVE") {
-    const { data: row } = await supabase.from("external_directives").select("id,source_authority,directive_type,received_date,implementation_due_date,report_due_date,summary,requirements,priority,workflow_status").eq("record_id", recordId).maybeSingle();
-    if (row) {
-      const actions = await countRows(supabase, "directive_action_links", "directive_id", row.id);
-      sections.push({ title: "Nội dung chỉ đạo / yêu cầu", metrics: [{ label: "Action phải thực hiện", value: actions }], fields: [
-        { label: "Cơ quan/nguồn", value: row.source_authority }, { label: "Loại yêu cầu", value: row.directive_type }, { label: "Ưu tiên", value: row.priority }, { label: "Trạng thái", value: row.workflow_status, kind: "status" },
-        { label: "Ngày tiếp nhận", value: row.received_date, kind: "date" }, { label: "Hạn thực hiện", value: row.implementation_due_date, kind: "date" }, { label: "Hạn báo cáo", value: row.report_due_date, kind: "date" },
-        { label: "Tóm tắt", value: row.summary, wide: true }, { label: "Yêu cầu phải thực hiện", value: row.requirements, wide: true }
-      ]});
-    }
-  }
-
-  if (recordType === "REPORT") {
-    const { data: row } = await supabase.from("reporting_obligations").select("id,report_type,reporting_period,reporting_period_start,reporting_period_end,data_cutoff_date,due_date,recipient_name,submission_method,workflow_status,recurrence_rule,recurrence_end_date,notes").eq("record_id", recordId).maybeSingle();
-    if (row) {
-      const { data: submission } = await supabase.from("report_submissions").select("submission_version,submission_type,submitted_at,recipient,channel,official_document_number").eq("reporting_obligation_id", row.id).order("submission_version", { ascending: false }).limit(1).maybeSingle();
-      const submissions = await countRows(supabase, "report_submissions", "reporting_obligation_id", row.id);
-      sections.push({ title: "Nghĩa vụ báo cáo", metrics: [{ label: "Lần gửi", value: submissions }], fields: [
-        { label: "Loại báo cáo", value: row.report_type }, { label: "Kỳ báo cáo", value: row.reporting_period }, { label: "Trạng thái", value: row.workflow_status, kind: "status" },
-        { label: "Từ ngày", value: row.reporting_period_start, kind: "date" }, { label: "Đến ngày", value: row.reporting_period_end, kind: "date" }, { label: "Ngày chốt dữ liệu", value: row.data_cutoff_date, kind: "date" }, { label: "Hạn nộp", value: row.due_date, kind: "date" },
-        { label: "Nơi nhận", value: row.recipient_name }, { label: "Phương thức gửi", value: row.submission_method }, { label: "Lặp lại", value: row.recurrence_rule }, { label: "Kết thúc lặp", value: row.recurrence_end_date, kind: "date" }, { label: "Ghi chú", value: row.notes, wide: true }
-      ]});
-      if (submission) sections.push({ title: "Lần gửi gần nhất", fields: [
-        { label: "Phiên bản", value: submission.submission_version, kind: "number" }, { label: "Loại gửi", value: submission.submission_type }, { label: "Thời điểm gửi", value: submission.submitted_at, kind: "datetime" },
-        { label: "Nơi nhận", value: submission.recipient }, { label: "Kênh gửi", value: submission.channel }, { label: "Số văn bản", value: submission.official_document_number }
       ]});
     }
   }
@@ -85,7 +56,7 @@ export async function DomainRecordDetail({ recordType, recordId }: { recordType:
     const { data: row } = await supabase.from("inspection_events").select("id,inspection_type,authority,visit_date,workflow_status").eq("record_id", recordId).maybeSingle();
     if (row) {
       const actions = await countRows(supabase, "inspection_action_links", "inspection_event_id", row.id);
-      sections.push({ title: "Inspection Mode", subtitle: "Đếm ngược chuẩn bị và theo dõi sau đoàn từ cùng hồ sơ nguồn.", metrics: [{ label: "Action countdown", value: actions }], fields: [
+      sections.push({ title: "Inspection Mode", subtitle: "Đếm ngược chuẩn bị và theo dõi sau đoàn từ cùng hồ sơ nguồn.", metrics: [{ label: "Việc khắc phục countdown", value: actions }], fields: [
         { label: "Loại kiểm tra", value: row.inspection_type }, { label: "Cơ quan/đoàn", value: row.authority }, { label: "Ngày đoàn đến", value: row.visit_date, kind: "date" }, { label: "Trạng thái", value: row.workflow_status, kind: "status" }
       ]});
     }
@@ -116,11 +87,11 @@ export async function DomainRecordDetail({ recordType, recordId }: { recordType:
     if (row) {
       const actions = await countRows(supabase, "finding_action_links", "finding_id", row.id);
       const { data: verification } = await supabase.from("finding_verifications").select("verification_no,reviewed_at,result,comment,next_due_date").eq("finding_id", row.id).order("verification_no", { ascending: false }).limit(1).maybeSingle();
-      sections.push({ title: "Finding", metrics: [{ label: "Action liên kết", value: actions }, { label: "Lần recheck", value: verification?.verification_no ?? 0 }], fields: [
+      sections.push({ title: "Điểm chưa đạt", metrics: [{ label: "Việc khắc phục liên kết", value: actions }, { label: "Lần recheck", value: verification?.verification_no ?? 0 }], fields: [
         { label: "Loại phát hiện", value: row.finding_type }, { label: "Mức độ", value: row.severity, kind: "status" }, { label: "Trạng thái", value: row.workflow_status, kind: "status" }, { label: "Ngày phát hiện", value: row.identified_at, kind: "datetime" }, { label: "Hạn khắc phục", value: row.due_date, kind: "date" },
         { label: "Mô tả phát hiện", value: row.description, wide: true }, { label: "Khắc phục tức thời", value: row.immediate_action, wide: true }, { label: "Xác nhận lúc", value: row.confirmed_at, kind: "datetime" }
       ]});
-      if (verification) sections.push({ title: "Recheck gần nhất", fields: [
+      if (verification) sections.push({ title: "Kiểm tra lại gần nhất", fields: [
         { label: "Lần", value: verification.verification_no, kind: "number" }, { label: "Kết quả", value: verification.result, kind: "status" }, { label: "Ngày kiểm tra lại", value: verification.reviewed_at, kind: "datetime" }, { label: "Hạn tiếp theo", value: verification.next_due_date, kind: "date" }, { label: "Nhận xét", value: verification.comment, wide: true }
       ]});
     }
@@ -150,7 +121,7 @@ export async function DomainRecordDetail({ recordType, recordId }: { recordType:
       const reviews = await countRows(supabase, "capa_effectiveness_reviews", "capa_id", row.id);
       const { data: review } = await supabase.from("capa_effectiveness_reviews").select("review_no,planned_review_date,actual_review_date,evaluation_method,target_description,actual_result,result,comment").eq("capa_id", row.id).order("review_no", { ascending: false }).limit(1).maybeSingle();
       let rca: any = null;if (row.rca_analysis_id) rca = (await supabase.from("rca_analyses").select("method,status,started_at,completed_at,conclusion").eq("id", row.rca_analysis_id).maybeSingle()).data;
-      sections.push({ title: "CAPA", metrics: [{ label: "Action CAPA", value: actions }, { label: "Đánh giá hiệu lực", value: reviews }], fields: [
+      sections.push({ title: "CAPA", metrics: [{ label: "Việc khắc phục CAPA", value: actions }, { label: "Đánh giá hiệu lực", value: reviews }], fields: [
         { label: "Ưu tiên", value: row.priority }, { label: "Trạng thái", value: row.workflow_status, kind: "status" }, { label: "Cần phê duyệt", value: row.approval_required, kind: "boolean" }, { label: "Phê duyệt lúc", value: row.approved_at, kind: "datetime" }, { label: "Hạn kiểm tra hiệu lực", value: row.effectiveness_due_date, kind: "date" },
         { label: "Vấn đề", value: row.problem_statement, wide: true }, { label: "Khắc phục tức thời", value: row.immediate_correction, wide: true }, { label: "Đóng lúc", value: row.closed_at, kind: "datetime" }
       ]});
@@ -164,7 +135,7 @@ export async function DomainRecordDetail({ recordType, recordId }: { recordType:
     if (row) {
       const [controls, actions] = await Promise.all([countRows(supabase, "risk_controls", "risk_id", row.id), countRows(supabase, "risk_action_links", "risk_id", row.id)]);
       const { data: assessment } = await supabase.from("risk_assessments").select("assessment_date,assessment_type,severity,likelihood,calculated_score,calculated_level,rationale,evidence_summary").eq("risk_id", row.id).order("assessment_date", { ascending: false }).limit(1).maybeSingle();
-      sections.push({ title: "Risk Register", metrics: [{ label: "Kiểm soát", value: controls }, { label: "Action xử lý", value: actions }, { label: "Risk score hiện tại", value: assessment?.calculated_score ?? "-" }], fields: [
+      sections.push({ title: "Risk Register", metrics: [{ label: "Kiểm soát", value: controls }, { label: "Việc khắc phục xử lý", value: actions }, { label: "Risk score hiện tại", value: assessment?.calculated_score ?? "-" }], fields: [
         { label: "Trạng thái", value: row.workflow_status, kind: "status" }, { label: "Ngày nhận diện", value: row.identified_at, kind: "datetime" }, { label: "Quy trình", value: row.process_name }, { label: "Rà soát tiếp", value: row.next_review_date, kind: "date" }, { label: "Tần suất rà soát", value: row.review_frequency },
         { label: "Sự kiện rủi ro", value: row.risk_event, wide: true }, { label: "Nguyên nhân", value: row.cause_summary, wide: true }, { label: "Hậu quả tiềm tàng", value: row.potential_consequence, wide: true }, { label: "Lý do retire", value: row.retired_reason, wide: true }
       ]});
@@ -229,8 +200,8 @@ export async function DomainRecordDetail({ recordType, recordId }: { recordType:
     const { data: row } = await supabase.from("audits").select("id,audit_type,objective,start_date,end_date,workflow_status,report_finalized_at,closed_at").eq("record_id", recordId).maybeSingle();
     if (row) {
       const [scopes, sessions, findings] = await Promise.all([countRows(supabase, "audit_scopes", "audit_id", row.id), countRows(supabase, "audit_sessions", "audit_id", row.id), countRows(supabase, "audit_finding_links", "audit_id", row.id)]);
-      sections.push({ title: "Audit / Tracer", metrics: [{ label: "Phạm vi", value: scopes }, { label: "Phiên đánh giá", value: sessions }, { label: "Finding", value: findings }], fields: [
-        { label: "Loại audit", value: row.audit_type }, { label: "Trạng thái", value: row.workflow_status, kind: "status" }, { label: "Bắt đầu", value: row.start_date, kind: "date" }, { label: "Kết thúc", value: row.end_date, kind: "date" }, { label: "Báo cáo final", value: row.report_finalized_at, kind: "datetime" }, { label: "Đóng", value: row.closed_at, kind: "datetime" }, { label: "Mục tiêu", value: row.objective, wide: true }
+      sections.push({ title: "Đánh giá nội bộ / Truy vết", metrics: [{ label: "Phạm vi", value: scopes }, { label: "Phiên đánh giá", value: sessions }, { label: "Điểm chưa đạt", value: findings }], fields: [
+        { label: "Loại đánh giá nội bộ", value: row.audit_type }, { label: "Trạng thái", value: row.workflow_status, kind: "status" }, { label: "Bắt đầu", value: row.start_date, kind: "date" }, { label: "Kết thúc", value: row.end_date, kind: "date" }, { label: "Báo cáo final", value: row.report_finalized_at, kind: "datetime" }, { label: "Đóng", value: row.closed_at, kind: "datetime" }, { label: "Mục tiêu", value: row.objective, wide: true }
       ]});
     }
   }

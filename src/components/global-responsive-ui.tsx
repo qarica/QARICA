@@ -12,10 +12,23 @@ const FIT_MIN_VIEWPORT = 900;
 
 // React 18 chỉ gắn khóa __reactFiber$… vào phần tử DOM SAU KHI đã hydrate nó. Sửa DOM (chèn cột STT, đổi chữ ngày...) trước lúc đó
 // làm hydrate lệch HTML từ server → React báo lỗi #418 và phải dựng lại cả khung. Vì vậy chỉ đụng vào phần tử đã hydrate.
+// Khóa fiber được gắn vào phần tử ngay khi React BẮT ĐẦU hydrate nó (con của nó có thể còn chờ do hydrate nhả luồng giữa chừng),
+// nên 1 lần thấy khóa chưa đủ an toàn: trong giai đoạn hydrate đầu trang (HYDRATE_SETTLE_MS) phải thấy khóa ở ít nhất 2 lượt quét
+// liên tiếp. Sau giai đoạn đó, phần tử mới là do React dựng ở client (không có HTML server để lệch) nên xử lý ngay.
+const HYDRATE_SETTLE_MS = 1500;
+let hydrateStart = 0;
+const seenHydrated = new WeakMap<Element, number>(); // phần tử → mốc thời gian lần đầu thấy khóa fiber
 function isHydrated(el: Element | null): boolean {
   if (!el) return false;
-  for (const k in el) if (k.startsWith("__reactFiber$")) return true;
-  return false;
+  let has = false;
+  for (const k in el) if (k.startsWith("__reactFiber$")) { has = true; break; }
+  if (!has) return false;
+  if (!hydrateStart || performance.now() - hydrateStart > HYDRATE_SETTLE_MS) return true;
+  // Lần đầu thấy khóa: ghi mốc; chỉ coi là xong khi đã thấy khóa từ ≥80ms trước (tức một lượt quét trước đó), không đếm trùng trong cùng lượt.
+  const now = performance.now();
+  const first = seenHydrated.get(el);
+  if (first === undefined) { seenHydrated.set(el, now); return false; }
+  return now - first >= 80;
 }
 
 function labelCells(table: HTMLTableElement) {
@@ -103,7 +116,7 @@ function formatIsoTexts(root: ParentNode) {
     nodes.push(t);
   }
   for (const t of nodes) {
-    // Ô chỉ có 1 từ ngắn (Action, Finding, 2026…): không bẻ từng ký tự khi bảng bị ép hẹp.
+    // Ô chỉ có 1 từ ngắn (Việc khắc phục, điểm chưa đạt, 2026…): không bẻ từng ký tự khi bảng bị ép hẹp.
     const cell = t.parentElement?.closest("td");
     if (cell && /^\S{2,16}$/.test(t.data.trim()) && (cell.textContent || "").trim().length <= 16) cell.classList.add("umc-nowrap");
     if (t.data.length < 8) continue;
@@ -130,7 +143,47 @@ function formatIsoTexts(root: ParentNode) {
 
 // Bước nhanh (chèn cột STT + đổi ngày): chạy NGAY trong callback của MutationObserver (trước lúc vẽ)
 // để bảng không "nhảy" cột/chữ sau khi đã hiện - nguyên nhân cảm giác giật khi đổi màn hình.
+// Mọi nút "Xuất Excel/Xuất danh sách…" đều thành 1 nút biểu tượng Excel duy nhất (chỉ CSS + title, không đụng nội dung do React quản lý).
+const XLSX_LABEL = /^\s*(xuất|tải)\s+(excel|danh sách|báo cáo excel|file excel)/i;
+function markExcelButtons(root: ParentNode) {
+  for (const el of Array.from(root.querySelectorAll<HTMLElement>("main :is(button,a,summary)"))) {
+    if (el.classList.contains("umc-xlsx")) continue;
+    const text = (el.textContent || "").trim();
+    if (text.length > 40 || !XLSX_LABEL.test(text)) continue;
+    el.classList.add("umc-xlsx");
+    if (!el.getAttribute("title")) el.setAttribute("title", text.replace(/\s*\(\d+\)\s*$/, ""));
+    if (!el.getAttribute("aria-label")) el.setAttribute("aria-label", text);
+  }
+}
+
+// Mọi nút "Sửa" (không phải nút gửi form) thành nút biểu tượng cây bút gọn; chỉ CSS + title/aria-label.
+function markEditButtons(root: ParentNode) {
+  for (const el of Array.from(root.querySelectorAll<HTMLElement>("main :is(button,a)"))) {
+    if (el.classList.contains("umc-edit")) continue;
+    if ((el.textContent || "").trim() !== "Sửa") continue;
+    if (el.getAttribute("type") === "submit") continue;
+    el.classList.add("umc-edit");
+    if (!el.getAttribute("title")) el.setAttribute("title", "Sửa");
+    if (!el.getAttribute("aria-label")) el.setAttribute("aria-label", "Sửa");
+  }
+}
+
+// Mọi nút "Chi tiết / Xem / Xem chi tiết / Mở / Mở hồ sơ" (không phải tab) dùng chung 1 kiểu viên thuốc + nhấp nháy.
+const DETAIL_LABEL = /^(chi tiết|xem chi tiết|xem|mở|mở hồ sơ|xem hồ sơ|mở chi tiết)(\s*[▾▸▴▶])?$/i;
+function markDetailButtons(root: ParentNode) {
+  for (const el of Array.from(root.querySelectorAll<HTMLElement>("main :is(button,a)"))) {
+    const text = (el.textContent || "").trim();
+    if (text.length > 20 || !DETAIL_LABEL.test(text)) continue;
+    if (el.closest('[role="tablist"],.cw-tabs,nav,.modal-card,[class*="tabs"]') || el.getAttribute("role") === "tab" || el.getAttribute("type") === "submit") continue;
+    el.classList.add("umc-detail-btn");
+    el.classList.toggle("is-open", el.getAttribute("aria-expanded") === "true");
+  }
+}
+
 export function applyQuickUi(root: ParentNode = document) {
+  markDetailButtons(root);
+  markExcelButtons(root);
+  markEditButtons(root);
   for (const table of Array.from(root.querySelectorAll<HTMLTableElement>("main table"))) ensureStt(table);
   formatIsoTexts(root);
 }
@@ -152,6 +205,8 @@ function layoutTable(table: HTMLTableElement) {
     if (!overflows()) return;
     table.classList.remove("umc-fit");
   }
+  // Màn hình rộng: giữ mỗi bản ghi 1 hàng (cho cuộn ngang nếu cần), KHÔNG đổi sang thẻ nhiều cột làm trang dài ra.
+  if (window.innerWidth >= 900) return;
   // Ma trận có ô tick (vd phân quyền theo vai trò) giữ dạng bảng: chuyển thẻ làm mất so sánh giữa các cột.
   if (cols < 5 || table.querySelectorAll('tbody input[type="checkbox"]').length >= 3) return;
   labelCells(table);
@@ -188,6 +243,7 @@ export function GlobalResponsiveUi() {
       observer?.observe(main, opts);
       run();
     }) : null;
+    hydrateStart = performance.now();
     applyQuickUi();
     run();
     // Phần chưa hydrate bị bỏ qua ở lượt đầu → thử lại ngắn (≈4s) cho tới khi React hydrate xong.

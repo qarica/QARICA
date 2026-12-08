@@ -20,6 +20,8 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const auditType = normalizeInternalAuditType(searchParams.get("audit_type"));
   const period = searchParams.get("period");
+  const from = searchParams.get("from");
+  const to = searchParams.get("to");
 
   let query = admin
     .from("hsba_audits")
@@ -28,6 +30,9 @@ export async function GET(request: Request) {
     .eq("audit_type", auditType)
     .order("audited_at", { ascending: false });
   if (period && PERIOD_RE.test(period)) query = query.eq("period", period);
+  // Giai đoạn tùy chọn (từ tháng - đến tháng), không bắt buộc theo từng tháng.
+  if (from && PERIOD_RE.test(from)) query = query.gte("period", from);
+  if (to && PERIOD_RE.test(to)) query = query.lte("period", to);
 
   const { data: audits, error } = await query;
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });

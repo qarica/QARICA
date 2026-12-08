@@ -229,8 +229,8 @@ export async function syncEmrGatePendingForUser(admin: AdminClient, userId: stri
     recipient_user_id: userId,
     notification_type: "EMR_GATE_PENDING",
     priority: "HIGH",
-    title: "Go-live gate đã hoàn thành nhưng chưa PASS",
-    message: `${sum.total} hạng mục Go-live gate ở trạng thái Hoàn thành chưa đủ điều kiện PASS (${parts}). Bổ sung minh chứng và xác minh để gate được tính.`,
+    title: "Cổng điều kiện vận hành đã hoàn thành nhưng chưa ĐẠT",
+    message: `${sum.total} hạng mục cổng điều kiện vận hành ở trạng thái Hoàn thành chưa đủ điều kiện PASS (${parts}). Bổ sung minh chứng và xác minh để gate được tính.`,
     target_record_id: null,
     target_route: "/emr",
     notification_event_key: `emr_gate_pending:${userId}:week:${mondayKey(hcmToday())}`,
@@ -389,7 +389,7 @@ export async function syncMonitoringOverdueForUser(admin: AdminClient, userId: s
 
 // --- Quality attention (chỉ đạo/báo cáo/rủi ro/CAPA/phản ánh/thanh tra/finding) ---
 
-const ATTENTION_WINDOW_DAYS = { directive: 7, report: 7, risk: 7, capa: 7, feedback: 3, inspection: 14, finding: 7, document: 30 } as const;
+const ATTENTION_WINDOW_DAYS = { risk: 7, capa: 7, feedback: 3, inspection: 14, finding: 7, document: 30 } as const;
 
 function hcmToday() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
@@ -423,10 +423,8 @@ function attentionDueMessage(phase: string, date: string | null | undefined, sub
 export async function syncQualityAttentionForUser(admin: AdminClient, userId: string, year: number) {
   const today = hcmToday();
 
-  const [{ data: profile }, canManageDirectives, canManageReports, canManageRisks, indicatorVerify, indicatorManage, canManageCapa, canManageFeedback, inspectionManage, planManage, canManageFindings] = await Promise.all([
+  const [{ data: profile }, canManageRisks, indicatorVerify, indicatorManage, canManageCapa, canManageFeedback, inspectionManage, planManage, canManageFindings] = await Promise.all([
     admin.from("profiles").select("organization_id,primary_department_id").eq("user_id", userId).maybeSingle(),
-    userHasPermission(admin, userId, "directives.manage"),
-    userHasPermission(admin, userId, "reports.manage"),
     userHasPermission(admin, userId, "risk.manage"),
     userHasPermission(admin, userId, "indicators.verify"),
     userHasPermission(admin, userId, "indicators.manage"),
@@ -442,7 +440,7 @@ export async function syncQualityAttentionForUser(admin: AdminClient, userId: st
   const primaryDepartmentId = profile?.primary_department_id || null;
   if (!profile?.organization_id) return { created: 0, candidates: 0 };
 
-  // "manage"-permission holders bên dưới (canManageDirectives, canVerifyIndicators,
+  // "manage"-permission holders bên dưới (canVerifyIndicators,
   // canManageCapa, canManageFeedback, canManageInspections, canManageFindings) bỏ qua
   // hẳn kiểm tra mine() theo chủ ý - một Trưởng phòng QLCL cần thấy TẤT CẢ chỉ đạo/CAPA/
   // feedback/tiếp đoàn của tổ chức mình, không chỉ của riêng họ. Nhưng records trước đây
@@ -460,9 +458,7 @@ export async function syncQualityAttentionForUser(admin: AdminClient, userId: st
     return ownerUserId === userId || record?.owner_user_id === userId || (!!primaryDepartmentId && (departmentId === primaryDepartmentId || record?.owner_department_id === primaryDepartmentId));
   };
 
-  const [directivesRes, reportsRes, risksRes, indicatorsRes, capasRes, feedbackRes, inspectionsRes, findingsRes] = await Promise.all([
-    admin.from("external_directives").select("id,record_id,workflow_status,implementation_due_date,report_due_date,lead_department_id,owner_user_id").in("record_id", recordIds),
-    admin.from("reporting_obligations").select("id,record_id,workflow_status,due_date,recipient_name,preparing_department_id,preparer_user_id").in("record_id", recordIds),
+  const [risksRes, indicatorsRes, capasRes, feedbackRes, inspectionsRes, findingsRes] = await Promise.all([
     admin.from("risks").select("id,record_id,workflow_status,next_review_date,owner_user_id").in("record_id", recordIds),
     admin.from("indicator_measurements").select("id,record_id,workflow_status,result_level,period_end").in("record_id", recordIds),
     admin.from("capas").select("id,record_id,workflow_status,effectiveness_due_date").in("record_id", recordIds),
@@ -471,7 +467,7 @@ export async function syncQualityAttentionForUser(admin: AdminClient, userId: st
     admin.from("findings").select("id,record_id,workflow_status,due_date,owner_user_id,severity").in("record_id", recordIds),
   ]);
 
-  const queryErrors = [directivesRes, reportsRes, risksRes, indicatorsRes, capasRes, feedbackRes, inspectionsRes, findingsRes].map((x: any) => x.error?.message).filter(Boolean);
+  const queryErrors = [risksRes, indicatorsRes, capasRes, feedbackRes, inspectionsRes, findingsRes].map((x: any) => x.error?.message).filter(Boolean);
 
   const payload: any[] = [];
   const add = (recordId: string, type: string, priority: string, title: string, message: string, eventKey: string) => {
@@ -490,24 +486,6 @@ export async function syncQualityAttentionForUser(admin: AdminClient, userId: st
     });
   };
 
-  for (const row of (directivesRes.data ?? []) as any[]) {
-    if (["COMPLETED", "CANCELLED"].includes(String(row.workflow_status))) continue;
-    if (!canManageDirectives && !mine(row.record_id, row.owner_user_id, row.lead_department_id)) continue;
-    const due = row.report_due_date || row.implementation_due_date;
-    const phase = attentionPhaseFor(due, today, ATTENTION_WINDOW_DAYS.directive);
-    if (!phase) continue;
-    add(row.record_id, `DIRECTIVE_${phase.phase}`, phase.priority, phase.phase === "OVERDUE" ? "Chỉ đạo/Yêu cầu quá hạn" : "Chỉ đạo/Yêu cầu sắp đến hạn", attentionDueMessage(phase.phase, due, "Chỉ đạo/Yêu cầu"), `quality:directive:${row.id}:${phase.phase}:due:${String(due).slice(0, 10)}`);
-  }
-
-  for (const row of (reportsRes.data ?? []) as any[]) {
-    if (["COMPLETED", "CANCELLED"].includes(String(row.workflow_status))) continue;
-    if (!canManageReports && !mine(row.record_id, row.preparer_user_id, row.preparing_department_id)) continue;
-    const phase = attentionPhaseFor(row.due_date, today, ATTENTION_WINDOW_DAYS.report);
-    if (!phase) continue;
-    const recipient = row.recipient_name ? ` Nơi nhận: ${row.recipient_name}.` : "";
-    add(row.record_id, `REPORT_${phase.phase}`, phase.priority, phase.phase === "OVERDUE" ? "Báo cáo quá hạn" : "Báo cáo sắp đến hạn", `${attentionDueMessage(phase.phase, row.due_date, "Báo cáo")}${recipient}`, `quality:report:${row.id}:${phase.phase}:due:${String(row.due_date).slice(0, 10)}`);
-  }
-
   for (const row of (risksRes.data ?? []) as any[]) {
     if (row.workflow_status === "RETIRED") continue;
     if (!canManageRisks && !mine(row.record_id, row.owner_user_id, null)) continue;
@@ -523,7 +501,7 @@ export async function syncQualityAttentionForUser(admin: AdminClient, userId: st
       }
       if (row.result_level === "OUT_OF_TARGET") {
         const periodKey = row.period_end ? String(row.period_end).slice(0, 10) : "current";
-        add(row.record_id, "INDICATOR_OUT_OF_TARGET", "HIGH", "Chỉ số lệch mục tiêu", "Kết quả kỳ đo đang ngoài mục tiêu. Cần xác minh dữ liệu và phân tích nguyên nhân trước khi quyết định Action/CAPA.", `quality:indicator:${row.id}:OUT_OF_TARGET:${periodKey}`);
+        add(row.record_id, "INDICATOR_OUT_OF_TARGET", "HIGH", "Chỉ số lệch mục tiêu", "Kết quả kỳ đo đang ngoài mục tiêu. Cần xác minh dữ liệu và phân tích nguyên nhân trước khi quyết định việc khắc phục/CAPA.", `quality:indicator:${row.id}:OUT_OF_TARGET:${periodKey}`);
       }
     }
   }
@@ -566,7 +544,7 @@ export async function syncQualityAttentionForUser(admin: AdminClient, userId: st
     const phase = attentionPhaseFor(row.due_date, today, ATTENTION_WINDOW_DAYS.finding);
     if (!phase) continue;
     const severity = row.severity ? ` Mức: ${row.severity}.` : "";
-    add(row.record_id, `FINDING_${phase.phase}`, phase.priority, phase.phase === "OVERDUE" ? "Finding quá hạn" : "Finding sắp đến hạn", `${attentionDueMessage(phase.phase, row.due_date, "Finding")}${severity}`, `quality:finding:${row.id}:${phase.phase}:due:${String(row.due_date).slice(0, 10)}`);
+    add(row.record_id, `FINDING_${phase.phase}`, phase.priority, phase.phase === "OVERDUE" ? "Điểm chưa đạt quá hạn" : "Điểm chưa đạt sắp đến hạn", `${attentionDueMessage(phase.phase, row.due_date, "Điểm chưa đạt")}${severity}`, `quality:finding:${row.id}:${phase.phase}:due:${String(row.due_date).slice(0, 10)}`);
   }
 
   if (!payload.length) return { created: 0, candidates: 0, warnings: queryErrors.slice(0, 3) };

@@ -49,7 +49,7 @@ describe("QLCL TB/Thấp batch", () => {
     expect(client).toContain("expected_total_score:expectedTotalScore");
   });
 
-  it("Action verification (individual and department) blocks the same person who submitted from also being the verifier", () => {
+  it("Việc khắc phục verification (individual and department) blocks the same person who submitted from also being the verifier", () => {
     const individual = read("supabase/migrations/20261026_action_verify_self_block_v1.sql");
     expect(individual).toContain("if v_action.assignment_target_type='USER' and v_action.assignee_user_id=p_actor_user_id then");
 
@@ -57,7 +57,7 @@ describe("QLCL TB/Thấp batch", () => {
     expect(department).toContain("if v_submitted_by is not null and v_submitted_by = p_actor_user_id then");
   });
 
-  it("a TRIAGED incident (skipped investigation/RCA) cannot close on an Action with no evidence of its own, not just generic incident-level evidence", () => {
+  it("a TRIAGED incident (skipped investigation/RCA) cannot close on an việc khắc phục with no evidence of its own, not just generic incident-level evidence", () => {
     const route = read("src/app/api/incidents/[id]/workflow/route.ts");
     expect(route).toContain("} else if (ids.length > 0 && !noActionRequired) {");
     expect(route).toContain('.from("evidence_links").select("id", { count: "exact", head: true }).in("record_id", ids)');

@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- Mã QR là data URL tạo client-side (qrcode), không phải ảnh tĩnh/remote để Next tối ưu (cùng quy ước đã dùng ở medical-equipment-detail-client.tsx và procedure-training-detail-client.tsx). */
 import Link from "next/link";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useDeferredValue, useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { Icon } from "@/components/icon";
 import { KpiCard } from "@/components/kpi-card";
@@ -99,6 +99,8 @@ export function ProcedureTrainingsClient({
   const [docLimit, setDocLimit] = useState(50);
   const [trainings, setTrainings] = useState(initialTrainings);
   const [listQuery, setListQuery] = useState("");
+  // Gõ tìm không khóa ô nhập: lọc theo giá trị hoãn để danh sách lớn không làm giật.
+  const deferredListQuery = useDeferredValue(listQuery);
   const [statusFilter, setStatusFilter] = useState(initialStatusFilter || "ALL");
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [deptBreakdownOpen, setDeptBreakdownOpen] = useState(false);
@@ -255,7 +257,7 @@ export function ProcedureTrainingsClient({
               </tr>
             </thead>
             <tbody>
-              {groupRowsByTopic(trainings.filter((t) => (statusFilter === "ALL" || t.status === statusFilter) && (!listQuery.trim() || [t.procedure_name, t.procedure_code, t.drafting_unit].some((v) => String(v ?? "").toLocaleLowerCase("vi").includes(listQuery.trim().toLocaleLowerCase("vi")))))).map(({ key, items }) => {
+              {groupRowsByTopic(trainings.filter((t) => (statusFilter === "ALL" || t.status === statusFilter) && (!deferredListQuery.trim() || [t.procedure_name, t.procedure_code, t.drafting_unit].some((v) => String(v ?? "").toLocaleLowerCase("vi").includes(deferredListQuery.trim().toLocaleLowerCase("vi")))))).map(({ key, items }) => {
                 const t = items[0];
                 const multi = items.length > 1;
                 const open = expandedRows.has(key);

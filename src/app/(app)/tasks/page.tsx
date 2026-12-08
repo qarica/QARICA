@@ -41,15 +41,6 @@ function addDays(dateStr:string,days:number){const [y,m,d]=dateStr.split("-").ma
 function priorityLabel(value?:string|null){if(value==="CRITICAL")return"Rất khẩn";if(value==="URGENT")return"Khẩn";if(value==="HIGH")return"Cao";if(value==="LOW")return"Thấp";return"Bình thường"}
 function priorityTone(value?:string|null){if(["CRITICAL","URGENT"].includes(String(value)))return"danger";if(value==="HIGH")return"warning";if(value==="LOW")return"muted";return"info"}
 function workScore(row:any){const days=Number(row.days_to_due||0);let score=0;if(row.is_overdue)score+=200+Math.abs(days)*5;if(row.workflow_status==="RETURNED")score+=150;if(["EVIDENCE_SUBMITTED","VERIFYING"].includes(String(row.workflow_status)))score+=135;if(days===0)score+=160;if(days>0&&days<=3)score+=100;if(row.priority==="CRITICAL")score+=90;else if(row.priority==="URGENT")score+=70;else if(row.priority==="HIGH")score+=40;return score}
-// Đề xuất báo cáo kiểm thử menu: "gắn đầu việc Kế hoạch công việc
-// vào Việc của tôi" - work_plan_items không có priority riêng, chỉ có
-// eisenhower_quadrant (2 trục quan trọng x khẩn cấp). Quy đổi gần đúng sang
-// thang priority 1 trục sẵn có để tái dùng đúng priorityLabel/priorityTone,
-// không tạo badge/màu riêng cho 1 nguồn dữ liệu: P1 (quan trọng+khẩn cấp)
-// ->CRITICAL, P2 (quan trọng, không khẩn)->HIGH, P3 (không quan trọng,
-// khẩn cấp)->URGENT (giữ tính khẩn cấp vì đó là tín hiệu quan trọng hơn ở
-// màn hình này), P4->LOW.
-function eisenhowerToPriority(quadrant?:string|null){if(quadrant==="P1")return"CRITICAL";if(quadrant==="P2")return"HIGH";if(quadrant==="P3")return"URGENT";return"LOW"}
 function workCue(row:any){const days=Number(row.days_to_due||0);if(row.is_overdue){const late=Math.abs(days);if(late>=7)return`Đôn đốc ngay · quá hạn ${late} ngày`;return`Xử lý ngay · quá hạn ${late} ngày`}if(["EVIDENCE_SUBMITTED","VERIFYING"].includes(String(row.workflow_status)))return"Cần kiểm tra / xác minh";if(row.workflow_status==="RETURNED")return"Cần bổ sung sau khi bị trả lại";if(days===0)return"Hoàn tất trong hôm nay";if(days>0&&days<=3)return`Chuẩn bị xử lý · còn ${days} ngày`;if(["CRITICAL","URGENT"].includes(String(row.priority)))return"Ưu tiên xử lý sớm";return days>0?`Theo dõi · còn ${days} ngày`:"Cần kiểm tra tiến độ"}
 // Báo cáo thực tế: việc đã hoàn thành vẫn chỉ hiện hạn xử lý cũ ("08/10/2026")
 // thay vì ngày hoàn thành thật - nhìn vào không biết việc đó xong lúc nào,
@@ -99,7 +90,7 @@ export default async function TasksPage({searchParams}:{searchParams:Promise<{ta
  const weekHref=(w:string|null)=>{const params=new URLSearchParams();params.set("tab",tab);if(searchQuery)params.set("q",searchQuery);if(w)params.set("week",w);if(view!=="list")params.set("view",view);return `?${params.toString()}#all-work`};
  const isQlcl=user.roleCodes.includes("QLCL_MANAGER")||user.roleCodes.includes("HOI_DONG_QLCL");const isDepartmentHead=user.roleCodes.includes("DEPARTMENT_HEAD");
  // Các truy vấn độc lập chạy song song (trước đây nối đuôi nhau, mỗi lượt thêm 1 vòng chờ mạng).
- const [groupAssignmentRes,departmentRoleRes,recurringLegacyRes,emrItemsRes,workPlanItemsRes,incomingTasksRes,legacyPersonalRes]=await Promise.all([
+ const [groupAssignmentRes,departmentRoleRes,recurringLegacyRes,emrItemsRes,incomingTasksRes,legacyPersonalRes]=await Promise.all([
   supabase
   .from("work_group_assignment_snapshots")
   .select("target_record_id,group_id,member_snapshot")
@@ -109,7 +100,6 @@ export default async function TasksPage({searchParams}:{searchParams:Promise<{ta
   hasPermission(user,"emr.view")&&user.organizationId
   ?supabase.from("emr_rollout_items").select("id,category,title,status,due_date,priority,owner_department_id,department_ids,publish_status").eq("organization_id",user.organizationId).neq("status","DONE").not("due_date","is",null)
   :{data:[] as any[],error:null},
-  supabase.from("work_plan_items").select("id,work_plan_id,title,due_date,eisenhower_quadrant,status,created_at,updated_at").eq("assignee_user_id",user.id).neq("status","CANCELLED"),
   supabase.from("incoming_document_tasks").select("id,incoming_document_id,title,description,lead_user_id,collaborating_user_ids,lead_department_id,collaborating_department_ids,due_date,completed_at,created_at").or(`lead_user_id.eq.${user.id},collaborating_user_ids.cs.{${user.id}}${user.primaryDepartmentId?`,lead_department_id.eq.${user.primaryDepartmentId},collaborating_department_ids.cs.{${user.primaryDepartmentId}}`:""}`).order("due_date",{ascending:true,nullsFirst:false}),
   supabase.from("personal_workspace_items").select("id,title,content,category,due_at,status,completed_at,item_type,created_at").eq("owner_user_id",user.id).eq("item_type","TASK").is("deleted_at",null).limit(500)
  ]) as any[];
@@ -140,15 +130,6 @@ export default async function TasksPage({searchParams}:{searchParams:Promise<{ta
  const myEmrItems=user.primaryDepartmentId
   ?(emrItemsRes.data??[]).filter((item:any)=>!(item.category==="BIEU_MAU"&&item.publish_status==="DRAFT")&&(item.owner_department_id===user.primaryDepartmentId||item.department_ids?.includes(user.primaryDepartmentId)))
   :[];
- // Đề xuất báo cáo kiểm thử menu: người được gán vai trò R (thực hiện) hoặc
- // A (chịu trách nhiệm chính) trên 1 đầu việc Kế hoạch công việc trước đây
- // không thấy việc đó ở "Việc của tôi" trừ khi tự vào module riêng kiểm
- // tra - dễ bỏ sót việc được giao. work_plan_items vẫn là nguồn dữ liệu
- // duy nhất (không copy sang bảng khác); chỉ lấy đầu việc có mình là người phụ trách.
-  const myWorkPlanItems=(workPlanItemsRes.data??[]) as any[];
- const workPlanIds=Array.from(new Set(myWorkPlanItems.map((i:any)=>i.work_plan_id)));
- const workPlansRes=workPlanIds.length?await supabase.from("work_plans").select("id,title").in("id",workPlanIds):{data:[] as any[],error:null};
- const workPlanTitleMap=new Map((workPlansRes.data??[]).map((p:any)=>[p.id,p.title]));
  // Việc giao từ module Công văn đến (incoming_document_tasks): mình là Chủ trì hoặc Phối hợp. Đọc trực tiếp từ bảng
  // của module công văn (một nguồn sự thật, không sao chép) nên hoàn thành ở công văn là Việc của tôi tự cập nhật.
   const myIncomingTasks=(incomingTasksRes.data??[]) as any[];
@@ -168,7 +149,7 @@ export default async function TasksPage({searchParams}:{searchParams:Promise<{ta
  const recordCreatedByMap=new Map((recordRes.data??[]).map((r:any)=>[r.id,r.created_by]));
  const createdByForRecord=(recordId:string)=>{const creatorId=recordCreatedByMap.get(recordId);return creatorId?creatorNameMap.get(creatorId)||"-":"-"};
  const roleDepartmentIds=Array.from(new Set([...scopeSourceRows.map(r=>r.lead_department_id),user.primaryDepartmentId].filter(Boolean)));const roleDepartmentsRes=roleDepartmentIds.length?await supabase.from("departments").select("id,name,short_name").in("id",roleDepartmentIds):{data:[],error:null};const roleDepartmentMap=new Map((roleDepartmentsRes.data??[]).map((d:any)=>[d.id,d.short_name||d.name]));
- const assignedGroupIds=Array.from(new Set([...sourceRows,...scopeSourceRows].map((r:any)=>r.assignee_group_id).filter(Boolean))) as string[];const assignedGroupsRes=assignedGroupIds.length?await supabase.from("work_groups").select("id,name,code").in("id",assignedGroupIds):{data:[],error:null};const assignedGroupMap=new Map((assignedGroupsRes.data??[]).map((g:any)=>[g.id,[g.code,g.name].filter(Boolean).join(" · ")]));
+ const assignedGroupIds=Array.from(new Set([...sourceRows,...scopeSourceRows].map((r:any)=>r.assignee_group_id).filter(Boolean))) as string[];const assignedGroupsRes=assignedGroupIds.length?await supabase.from("work_groups").select("id,name,code").in("id",assignedGroupIds):{data:[],error:null};
  const rows=sourceRows.filter(r=>r.workflow_status!=="CANCELLED"&&!hidden.has(r.record_id)&&!legacyReminderActionIds.has(r.action_id));const personalReminders=(personalRemindersRes.data??[]) as any[];
  const {data:legacyPersonalTasks,error:legacyPersonalError}=legacyPersonalRes;const workFollowupSourceIds=Array.from(new Set([...rows.map((r:any)=>r.action_id),...myEmrItems.map((r:any)=>r.id),...((personalRemindersRes.data??[]) as any[]).map((r:any)=>r.id)].filter(Boolean))) as string[];
  const workFollowupsRes=workFollowupSourceIds.length
@@ -176,11 +157,11 @@ export default async function TasksPage({searchParams}:{searchParams:Promise<{ta
   : {data:[],error:null};
  const workFollowups=(workFollowupsRes.data??[]) as any[];
  const followupBySource=new Map(workFollowups.map((f:any)=>[f.source_type+":"+f.source_id,f]));
- const scopedRows=scopeSourceRows.filter(r=>!["COMPLETED","CANCELLED","CLOSED","NOT_APPLICABLE"].includes(String(r.workflow_status))&&!hidden.has(r.record_id)&&!legacyReminderActionIds.has(r.action_id));const firstError=legacyPersonalError||actionsRes.error||personalRemindersRes.error||scopeActionsRes.error||recordRes.error||creatorsRes.error||roleDepartmentsRes.error||assignedGroupsRes.error||recurringLegacyRes.error||emrItemsRes.error||workFollowupsRes.error||workPlanItemsRes.error||workPlansRes.error||incomingTasksRes.error||incomingDocsRes.error;
+ const scopedRows=scopeSourceRows.filter(r=>!["COMPLETED","CANCELLED","CLOSED","NOT_APPLICABLE"].includes(String(r.workflow_status))&&!hidden.has(r.record_id)&&!legacyReminderActionIds.has(r.action_id));const firstError=legacyPersonalError||actionsRes.error||personalRemindersRes.error||scopeActionsRes.error||recordRes.error||creatorsRes.error||roleDepartmentsRes.error||assignedGroupsRes.error||recurringLegacyRes.error||emrItemsRes.error||workFollowupsRes.error||incomingTasksRes.error||incomingDocsRes.error;
  const roleQueue=[...scopedRows].filter(r=>r.is_overdue||Number(r.days_to_due)===0||(Number(r.days_to_due)>0&&Number(r.days_to_due)<=3)||["RETURNED","EVIDENCE_SUBMITTED","VERIFYING"].includes(String(r.workflow_status))||["CRITICAL","URGENT"].includes(String(r.priority))).sort((a,b)=>workScore(b)-workScore(a)).slice(0,8);
  const roleQueueTitle=isQlcl?"Hàng đợi điều phối QLCL":isDepartmentHead?"Hàng đợi của khoa/phòng":"";
 
- type UnifiedRow={key:string;title:string;typeLabel:string;relatedTo:string;priority:string|null;dueDate:string|null;completedAt:string|null;createdAt:string|null;statusLabel:string;isOverdue:boolean;isDone:boolean;isWatch:boolean;assignedBy:string;href:string;source:"action"|"reminder"|"emr"|"legacy"|"work_plan"|"incoming_task";sourceId:string|null;sourceType:"ACTION"|"EMR"|"REMINDER"|null;followup:any|null;noteText?:string|null;canReassign?:boolean;reassignSource?:"REMINDER"|"ACTION"|"WORK_PLAN"};
+ type UnifiedRow={key:string;title:string;typeLabel:string;relatedTo:string;priority:string|null;dueDate:string|null;completedAt:string|null;createdAt:string|null;statusLabel:string;isOverdue:boolean;isDone:boolean;isWatch:boolean;assignedBy:string;href:string;source:"action"|"reminder"|"emr"|"legacy"|"incoming_task";sourceId:string|null;sourceType:"ACTION"|"EMR"|"REMINDER"|null;followup:any|null;noteText?:string|null;canReassign?:boolean;reassignSource?:"REMINDER"|"ACTION"};
  const unifiedActionRows:UnifiedRow[]=rows.map(r=>({
   key:`a-${r.action_id}`,title:r.title,typeLabel:RECORD_TYPE_LABEL[recordTypeMap.get(r.record_id)||""]||"-",
   relatedTo:recordCodeMap.get(r.record_id)||"-",priority:r.priority,dueDate:r.due_date,
@@ -221,24 +202,6 @@ export default async function TasksPage({searchParams}:{searchParams:Promise<{ta
    isWatch:!overdueItem,assignedBy:"-",href:category?`/emr/${category.slug}`:"/emr",source:"emr",sourceId:item.id,sourceType:"EMR",followup:followupBySource.get("EMR:"+item.id)??null,
   };
  });
- // Đề xuất báo cáo kiểm thử menu: đầu việc Kế hoạch công việc giao cho
- // mình - chưa có trang chi tiết theo id (giống Cần đào tạo/Tự đọc hiểu ở
- // module khác) nên chỉ liên kết về trang danh sách /work-plans, không có
- // WorkFollowupControl (chưa có cơ chế "đang chờ" cho nguồn này).
- const unifiedWorkPlanRows:UnifiedRow[]=myWorkPlanItems.map((item:any):UnifiedRow=>{
-  const isDone=item.status==="DONE";
-  const isOverdue=!isDone&&!!item.due_date&&item.due_date<today;
-  return{
-   key:`wp-${item.id}`,title:item.title,
-   typeLabel:"Kế hoạch công việc · Phụ trách",
-   relatedTo:workPlanTitleMap.get(item.work_plan_id)||"-",priority:eisenhowerToPriority(item.eisenhower_quadrant),
-   dueDate:item.due_date,completedAt:isDone&&item.updated_at?dateOnly(item.updated_at):null,
-   createdAt:item.created_at?dateOnly(item.created_at):null,
-   statusLabel:isDone?"COMPLETED":(isOverdue?"OVERDUE":item.status),isOverdue,isDone,
-   isWatch:!isDone&&(!item.due_date||item.due_date>=today),
-   assignedBy:"-",href:"/work-plans",source:"work_plan",sourceId:item.id,sourceType:null,followup:null,canReassign:item.status==="OPEN",reassignSource:"WORK_PLAN",
-  };
- });
  const canOpenIncoming=hasPermission(user,"incoming_documents.view");
  const unifiedIncomingRows:UnifiedRow[]=myIncomingTasks.map((t:any):UnifiedRow=>{
   const doc=incomingDocMap.get(t.incoming_document_id);
@@ -257,7 +220,7 @@ export default async function TasksPage({searchParams}:{searchParams:Promise<{ta
    assignedBy:"-",href:canOpenIncoming?"/incoming-documents":"/tasks",source:"incoming_task",sourceId:t.id,sourceType:null,followup:null,
   };
  });
- const unifiedAssignedRows=[...unifiedActionRows,...unifiedEmrRows,...unifiedWorkPlanRows,...unifiedIncomingRows];
+ const unifiedAssignedRows=[...unifiedActionRows,...unifiedEmrRows,...unifiedIncomingRows];
  const allWorkRows=[...unifiedAssignedRows,...unifiedReminderRows].sort((a,b)=>(a.dueDate||"9999").localeCompare(b.dueDate||"9999"));
  // Báo cáo thực tế: tab trống (0 việc) vẫn luôn hiện trong thanh tab, gây
  // thắc mắc "3 loại này là gì" - ẩn hẳn pill của tab khi không có việc nào

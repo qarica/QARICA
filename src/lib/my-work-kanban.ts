@@ -1,6 +1,6 @@
 // Kanban "Việc của tôi": cách xem khác của CÙNG danh sách đang lọc (tab, tìm kiếm, tuần), xếp cột theo hạn xử lý.
 // Hàm thuần (không import "@/...") để kiểm thử. Chỉ xem: không đổi trạng thái việc (mỗi nguồn việc có quy trình riêng:
-// Action cần minh chứng, hạng mục EMR có cổng Go-live DONE + minh chứng + xác minh) nên đổi trạng thái vẫn làm ở trang chi tiết.
+// việc khắc phục cần minh chứng, hạng mục EMR có cổng Go-live DONE + minh chứng + xác minh) nên đổi trạng thái vẫn làm ở trang chi tiết.
 
 export type WorkKanbanColumnKey = "OVERDUE" | "TODAY" | "NEXT7" | "LATER" | "WAITING" | "DONE";
 

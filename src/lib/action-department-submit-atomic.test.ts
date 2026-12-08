@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-describe("department Action submission route", () => {
+describe("department việc khắc phục submission route", () => {
   it("uses the atomic submission RPC for department execution", () => {
     const source = readFileSync("src/app/api/tasks/[id]/workflow/route.ts", "utf8");
     expect(source).toContain('const SUBMIT_EXECUTION_RPC = "qlcl_submit_action_department_execution_v1"');

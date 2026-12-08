@@ -110,7 +110,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: "Chỉ được nộp minh chứng khi công việc đang thực hiện." }, { status: 409 });
   }
 
-  // Nếu Action thuộc kế hoạch, việc nộp minh chứng chỉ được thực hiện khi
+  // Nếu việc khắc phục thuộc kế hoạch, việc nộp minh chứng chỉ được thực hiện khi
   // ít nhất một kế hoạch nguồn đang ở trạng thái IN_PROGRESS.
   const { data: planLinks, error: planLinksError } = await admin
     .from("program_action_links")

@@ -13,7 +13,7 @@ describe("EMR items surface in Lịch QLCL (calendar) as their own event kind", 
   const calendar = readFileSync("src/app/(app)/calendar/page.tsx", "utf8");
 
   it("declares an EMR event kind and label alongside the existing ones", () => {
-    expect(calendar).toContain('type EventKind = "ACTION" | "PROGRAM" | "MONITORING" | "ASSESSMENT" | "REPORT" | "INSPECTION" | "RECURRING" | "REMINDER" | "EMR";');
+    expect(calendar).toContain('type EventKind = "ACTION" | "PROGRAM" | "MONITORING" | "ASSESSMENT" | "INSPECTION" | "RECURRING" | "REMINDER" | "EMR";');
     expect(calendar).toContain('EMR: "Dự án EMR"');
   });
 
@@ -55,7 +55,7 @@ describe("EMR items surface in Việc của tôi (My Work), scoped to the viewer
   });
 
   // EMR items are scoped to a department (owner_department_id / department_ids),
-  // not a specific assignee user like Action - "my work" for EMR means "my
+  // not a specific assignee user like việc khắc phục - "my work" for EMR means "my
   // department's open EMR items", filtered client-side like the EMR
   // dashboard route already does for the same array-column reason.
   it("scopes to the viewer's own department - owner or member of department_ids - not every item in the org", () => {
@@ -68,7 +68,7 @@ describe("EMR items surface in Việc của tôi (My Work), scoped to the viewer
 
   it("folds EMR rows into the unified work list, the Đã giao filter, and the quick-filter chip counts", () => {
     expect(tasks).toContain("const unifiedEmrRows:UnifiedRow[]=myEmrItems.map");
-    expect(tasks).toContain("const unifiedAssignedRows=[...unifiedActionRows,...unifiedEmrRows,...unifiedWorkPlanRows,...unifiedIncomingRows];");
+    expect(tasks).toContain("const unifiedAssignedRows=[...unifiedActionRows,...unifiedEmrRows,...unifiedIncomingRows];");
     // Số đếm các nút lọc nhanh (Quá hạn/Hôm nay/7 ngày tới...) tính từ CÙNG danh sách thống nhất nên gồm cả việc EMR.
     expect(tasks).toContain("const allWorkRows=[...unifiedAssignedRows,...unifiedReminderRows]");
     expect(tasks).toContain("const colCounts={ALL:allWorkRows.length");

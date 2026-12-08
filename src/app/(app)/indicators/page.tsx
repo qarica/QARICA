@@ -1,9 +1,13 @@
 import { indicatorAttentionRecordIds, MeasureWorkspaceBar } from "@/components/measure-workspace-bar";
 import { RegistryModulePage, type RegistryRecordFilter } from "@/components/registry-module-page";
+import { IndicatorImportButton } from "@/components/indicator-import-dialog";
+import { hasAnyPermission, requireUserContext } from "@/lib/auth";
 import { getWorkYear } from "@/lib/work-year";
 
 export default async function IndicatorsPage({ searchParams }: { searchParams: Promise<{ attention?: string }> }) {
   const year = await getWorkYear();
+  const { user } = await requireUserContext();
+  const canEnter = hasAnyPermission(user, ["indicators.enter", "indicators.manage"]);
   const { attention } = await searchParams;
   // Mục ở thanh Cần xử lý trỏ về đây (?attention=out|submitted|returned): lọc đúng các kỳ đo đó, cùng điều kiện với thanh.
   const hit = await indicatorAttentionRecordIds(attention);
@@ -22,6 +26,7 @@ export default async function IndicatorsPage({ searchParams }: { searchParams: P
         }}
         topSlot={<MeasureWorkspaceBar active="indicators" year={year} />}
         recordFilter={recordFilter}
+        headerExtra={canEnter ? <IndicatorImportButton /> : undefined}
       />
     </div>
   );

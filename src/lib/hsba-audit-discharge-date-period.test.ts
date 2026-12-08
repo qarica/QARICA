@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
-// Audit HSBA (Hồ sơ bệnh án): kỳ báo cáo (period) phải tính theo tháng hồ sơ
+// đánh giá nội bộ HSBA (Hồ sơ bệnh án): kỳ báo cáo (period) phải tính theo tháng hồ sơ
 // RA VIỆN, không phải tháng thực hiện audit (audit thường làm sau khi bệnh
 // nhân đã ra viện, có thể rơi sang tháng sau - nếu không tính theo tháng ra
 // viện, báo cáo tháng sẽ sai). discharge_date chỉ là mốc ngày - không phải
@@ -31,16 +31,16 @@ describe("HSBA audit: period suy ra từ discharge_date (1 nguồn sự thật),
   });
 
   it("UI: form HSBA hiện ô ngày ra viện thay cho ô chọn tháng tay, Phác đồ/QTKT vẫn dùng ô chọn tháng cũ", () => {
-    const source = read("src/components/hsba-audit-overview-client.tsx");
-    expect(source).toContain('auditType === "HSBA" ? dischargeDate.slice(0, 7) : period');
+    const source = read("src/components/hsba-record-audit-client.tsx");
+    expect(source).toContain('(${dischargeDate.slice(0, 7)})');
     expect(source).toContain('<VnDateInput className="input" aria-label="Ngày ra viện"');
-    expect(source).toContain('<input className="input" type="month" value={period} onChange={(e) => setPeriod(e.target.value)} />');
+    expect(source).toContain('<input className="input" type="month" aria-label="Kỳ báo cáo" value={period} onChange={(e) => setPeriod(e.target.value)} />');
   });
 
   it("UI: không submit được khi HSBA chưa nhập ngày ra viện, body POST gửi discharge_date", () => {
-    const source = read("src/components/hsba-audit-overview-client.tsx");
-    expect(source).toContain('if (auditType === "HSBA" && !dischargeDate) {');
-    expect(source).toContain("Chưa nhập ngày ra viện.");
-    expect(source).toContain('discharge_date: auditType === "HSBA" ? dischargeDate : null,');
+    const source = read("src/components/hsba-record-audit-client.tsx");
+    expect(source).toContain('pendingTypes.includes("HSBA") && !dischargeDate');
+    expect(source).toContain("Chưa nhập ngày ra viện");
+    expect(source).toContain('discharge_date: type === "HSBA" ? dischargeDate : null,');
   });
 });

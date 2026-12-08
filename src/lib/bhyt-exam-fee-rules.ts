@@ -1,0 +1,47 @@
+import { nameKey, type FindingDraft, type ReviewLine } from "./bhyt-review-engine";
+
+// Chuyên đề giám định BHYT về TIỀN KHÁM (CV 285/BHXH-CSYT, CV 4861/BHXH-CSYT, TT 52/2017/TT-BYT, QĐ 4210/QĐ-BYT).
+// Hàm thuần, chỉ dùng cột đã có trong file xuất HIS (mã ca, tên dịch vụ, ngày y lệnh, số tiền). Là cảnh báo "cần xem lại", không tự kết luận sai.
+// Các chuyên đề cần dữ liệu mà file hiện chưa có (loại đợt nội/ngoại trú, ngày vào/ra viện, định danh liên ca, lý do vào viện)
+// chưa chạy được: sau nội trú ≤7 ngày, ĐTĐ/THA < 3 tuần, công khám của BN cấp cứu, tách lượt thay băng/YHCT/thận nhân tạo.
+export const EXAM_FEE_RULE_LABEL = {
+  EXAM_WITH_ENT_ENDOSCOPY: "Công khám TMH cùng ngày nội soi TMH",
+  EXAM_REPEATED_SPECIALTY: "Công khám lặp trong đợt (RHM/YHCT/PHCN)",
+} as const;
+
+const SPECIALTIES: { key: string; test: (k: string) => boolean; label: string }[] = [
+  { key: "RHM", label: "Răng hàm mặt", test: (k) => k.includes("rang ham mat") || /\brhm\b/.test(k) },
+  { key: "YHCT", label: "Y học cổ truyền", test: (k) => k.includes("y hoc co truyen") || /\byhct\b/.test(k) },
+  { key: "PHCN", label: "Phục hồi chức năng", test: (k) => k.includes("phuc hoi chuc nang") || /\bphcn\b/.test(k) },
+];
+const isExam = (l: ReviewLine) => !!l.item_name && /^kham\b/.test(nameKey(l.item_name));
+const isEntExam = (l: ReviewLine) => { const k = nameKey(l.item_name ?? ""); return /^kham\b/.test(k) && (k.includes("tai mui hong") || /\btmh\b/.test(k)); };
+const isEntEndoscopy = (l: ReviewLine) => { const k = nameKey(l.item_name ?? ""); return k.includes("noi soi") && (k.includes("tai mui hong") || /\btmh\b/.test(k) || /noi soi (tai|mui|hong|thanh quan)/.test(k)); };
+const amountOf = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
+const mk = (l: ReviewLine, rule_code: keyof typeof EXAM_FEE_RULE_LABEL, description: string): FindingDraft => ({
+  case_ref: l.case_ref, department: l.department, rule_code, issue_type: "KHAC", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name,
+  order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: amountOf(l), description,
+});
+
+export function runExamFeeChecks(lines: ReviewLine[]): FindingDraft[] {
+  const out: FindingDraft[] = [];
+  const byCase = new Map<string, ReviewLine[]>();
+  for (const l of lines) { const k = l.case_ref.toLowerCase(); byCase.set(k, [...(byCase.get(k) ?? []), l]); }
+  for (const group of byCase.values()) {
+    // CV 285 + CV 4861: khám TMH bằng máy nội soi thì chỉ thanh toán tiền khám, không thanh toán thêm nội soi TMH cùng ngày y lệnh.
+    for (const e of group.filter(isEntExam)) {
+      const scope = group.filter((x) => isEntEndoscopy(x) && (e.order_date && x.order_date ? x.order_date === e.order_date : true));
+      if (scope.length) out.push(mk(e, "EXAM_WITH_ENT_ENDOSCOPY", `Có công khám Tai mũi họng cùng ${e.order_date ? "ngày y lệnh" : "ca"} với ${scope.map((x) => x.item_code).join(", ")} (nội soi TMH). Nếu bác sĩ dùng máy nội soi để khám thì chỉ thanh toán tiền khám, không thanh toán nội soi (CV 285, CV 4861): cần xem lại hồ sơ.`));
+    }
+    // CV 285: trong một đợt điều trị ngoại trú RHM/YHCT/PHCN chỉ tính 01 lần công khám — các lần khám ngày sau lần đầu là nghi giảm trừ.
+    for (const sp of SPECIALTIES) {
+      const exams = group.filter((l) => isExam(l) && sp.test(nameKey(l.item_name ?? "")) && l.order_date).sort((a, b) => a.order_date!.localeCompare(b.order_date!));
+      const first = exams[0]?.order_date;
+      if (!first) continue;
+      for (const l of exams) if (l.order_date! > first) out.push(mk(l, "EXAM_REPEATED_SPECIALTY", `Công khám ${sp.label} ngày ${l.order_date} sau lần khám đầu (${first}) trong cùng ca/đợt điều trị; chỉ tính 01 lần công khám cho cả đợt (CV 285). Cần xem lại có phải lượt khám mới hay không.`));
+    }
+  }
+  const uniq = new Map<string, FindingDraft>();
+  for (const f of out) { const k = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}`; if (!uniq.has(k)) uniq.set(k, f); }
+  return [...uniq.values()];
+}

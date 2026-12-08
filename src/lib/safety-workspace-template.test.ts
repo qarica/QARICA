@@ -9,12 +9,20 @@ describe("Sự cố & Phản ánh theo khuôn Kho hóa chất", () => {
   const table = readFileSync("src/components/incident-registry-table.tsx", "utf8");
 
   it("thanh dùng chung có đủ luồng việc, mỗi tab theo đúng quyền của trang đích, dùng chung khuôn WorkspaceFlowBar", () => {
-    for (const label of ["Sự cố đang xử lý", "Điều tra / RCA", "Đã đóng", "Phản ánh / Góp ý", "Bài học / Cảnh báo", "Phân tích"]) expect(bar).toContain(`label: "${label}"`);
+    for (const label of ["Tiếp nhận & xử lý", "Điều tra / RCA", "Bài học / Cảnh báo", "Phân tích"]) expect(bar).toContain(`label: "${label}"`);
+    // Một danh sách chung: chuyển loại (Tất cả / Sự cố / Phản ánh) và trạng thái (Đang xử lý / Đã đóng) ngay trên cùng màn.
+    for (const label of ["Tất cả", "Sự cố", "Phản ánh / Góp ý"]) expect(bar).toContain(`label: "${label}"`);
+    expect(bar).toContain("Đang xử lý");
+    expect(bar).toContain("Đã đóng");
     expect(bar).toContain("<WorkspaceFlowBar ");
     expect(bar).toContain('export const SAFETY_ALERT_PERMISSIONS = ["safety_alert.view", "safety_alert.edit", "safety_alert.publish"];');
-    expect(readFileSync("src/app/(app)/feedback/page.tsx", "utf8")).toContain('topSlot={<SafetyWorkspaceBar active="feedback" year={year} />}');
+    expect(readFileSync("src/app/(app)/feedback/page.tsx", "utf8")).toContain('redirect(overdue === "1" ? "/incidents?kind=feedback&filter=feedback_overdue" : "/incidents?kind=feedback")');
+    expect(inc).toContain('kind={kind}');
+    expect(inc).toContain("<IntakeCreateMenu");
+    expect(readFileSync("src/components/intake-create-menu.tsx", "utf8")).toContain('recordType="FEEDBACK"');
+    expect(table).toContain('label: "Loại"');
     expect(readFileSync("src/app/(app)/safety-alerts/page.tsx", "utf8")).toContain('<SafetyWorkspaceBar active="lessons" year={year} />');
-    expect(inc).toContain("<SafetyWorkspaceBar active={tab} year={year}/>");
+    expect(inc).toContain("<SafetyWorkspaceBar active={tab} year={year} kind={kind}/>");
   });
 
   it("cảnh báo 'chưa phân loại mức tổn hại' và danh sách 'Hồ sơ cần chú ý' gộp vào thanh Cần xử lý và bảng (không còn khối lặp)", () => {

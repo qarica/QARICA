@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Icon } from "@/components/icon";
 import { KpiCard, type KpiTrend } from "@/components/kpi-card";
-import { TQM_CHART_CSS, TqmDonut, TqmGantt, TqmHorizontalBars, TqmTrend } from "@/components/tqm-charts";
+import { TqmDonut, TqmGantt, TqmHorizontalBars, TqmTrend } from "@/components/tqm-charts";
+import { TQM_CHART_CSS } from "@/lib/tqm-chart-css";
 import { TqmSmartCommandCenter } from "@/components/tqm-smart-command-center";
 import { TqmInterventionLoop } from "@/components/tqm-intervention-loop";
 import { TqmPriorityBoard, type PriorityItem } from "@/components/tqm-priority-board";
@@ -16,7 +17,7 @@ import { getWorkYear } from "@/lib/work-year";
 import { countCapaEffectivenessDue, countOutOfTargetIndicators, countOverdueFindings, countSeriousOpenIncidents, sumOverduePlanActions } from "@/lib/quality-priority-signals";
 import { incidentHarmClassification, incidentDomainDistribution } from "@/lib/incident-dashboard";
 
-import { VnDateInput } from "@/components/vn-date-input";
+import { DashboardScopeForm } from "@/components/dashboard-scope-form";
 const CLOSED = new Set(["CANCELLED", "ARCHIVED", "INACTIVE", "RETIRED"]);
 
 function todayHcm() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date()); }
@@ -138,7 +139,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   // cạnh. Với audits còn nghiêm trọng hơn: dùng admin (service-role, bỏ qua
   // RLS) trong khi bảng audits đã có policy tổ chức riêng
   // (qlcl_authenticated_select ... record_in_current_organization) - không
-  // lọc gì thêm nghĩa là KPI "Audit đang thực hiện"/"Hoạt động Audit" gộp
+  // lọc gì thêm nghĩa là KPI "Đánh giá nội bộ đang thực hiện"/"Hoạt động đánh giá nội bộ" gộp
   // cả audit của MỌI bệnh viện khác dùng chung QARICA, không riêng bệnh
   // viện hiện tại. Đổi về supabase (client RLS đúng tổ chức) + lọc
   // recordIdList như mọi nguồn khác trên trang.
@@ -287,7 +288,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     ...(hasPermission(user, "capa.manage") ? [{ label: "CAPA chờ phê duyệt", value: capaPendingApproval, href: "/dashboard#viec-cho-quyet-dinh", tone: "risk" as const, statusText: "Chờ duyệt", action: "Phê duyệt CAPA" }] : []),
     ...(hasPermission(user, "projects.manage") ? [{ label: "Đề án chờ phê duyệt", value: projectPendingApproval, href: "/dashboard#viec-cho-quyet-dinh", tone: "risk" as const, statusText: "Chờ duyệt", action: "Phê duyệt đề án" }] : []),
     { label: "Văn bản quá hạn rà soát", value: docReviewOverdue, href: "/document-publications?filter=review_overdue", tone: "watch", statusText: "Cần theo dõi", action: "Rà soát văn bản" },
-    { label: "Audit sắp đến hạn (7 ngày)", value: auditNearDue.length, href: "/audits?attention=soon", tone: "watch", statusText: "Cần theo dõi", action: "Chuẩn bị đóng audit" },
+    { label: "Đánh giá nội bộ sắp đến hạn (7 ngày)", value: auditNearDue.length, href: "/audits?attention=soon", tone: "watch", statusText: "Cần theo dõi", action: "Chuẩn bị đóng đợt đánh giá" },
   ];
 
   const firstError = [recordsRes, docPublicationsRes, incidentsAllRes, capasRes, risksRes, auditsRes, indicatorsRes, domainLinksRes, domainsRes, programProgressRes, departmentsRes, monitoringRes].find((x: any) => x.error)?.error;
@@ -310,8 +311,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       @media(max-width:640px){.qcc-dashboard .quick-links{grid-template-columns:repeat(2,1fr)}}
       .qcc-dashboard .grid2b{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
       .qcc-dashboard .grid3b{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-      .qcc-dashboard .capa-stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px 18px 18px}
-      .qcc-dashboard .capa-stat{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+      .qcc-dashboard .capa-stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px 18px 18px;align-content:center}
+      .qcc-dashboard .capa-stat{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:14px 6px;border:1px solid #e5eaf2;border-radius:12px;background:#f8fafc}
       .qcc-dashboard .capa-stat-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center}
       .qcc-dashboard .capa-stat strong{font-size:20px;display:block}
       .qcc-dashboard .capa-stat span{font-size:11px;color:#64748b}
@@ -329,7 +330,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       .qcc-dashboard .head h2{margin:0;font-size:15px}
       .qcc-dashboard .head p{margin:4px 0 0;color:#74838a;font-size:11px}
       .qcc-dashboard .stacked-trend{padding:8px 18px 18px;overflow-x:auto}
-      .qcc-dashboard .stacked-trend-legend{display:flex;gap:14px;padding:0 18px;font-size:11px;color:#475569}
+      .qcc-dashboard .stacked-trend-legend{display:flex;gap:14px;flex-wrap:wrap;padding:12px 18px 0;font-size:11px;color:#475569}
       .qcc-dashboard .stacked-trend-legend span{display:inline-flex;align-items:center;gap:5px}
       .qcc-dashboard .stacked-trend-legend i{width:9px;height:9px;border-radius:3px}
       .qcc-dashboard .stacked-bars{display:flex;align-items:flex-end;gap:14px;height:200px;min-width:480px;padding-top:10px}
@@ -341,6 +342,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     .qcc-dashboard .qcc-legacy-divider{display:flex;align-items:center;gap:14px;margin:8px 0 2px;color:#94a3b8;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
       .qcc-dashboard .qcc-legacy-divider:before,.qcc-dashboard .qcc-legacy-divider:after{content:"";flex:1;height:1px;background:#e5eaf2}
       .qcc-dashboard .legacy-grid3{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
+      .qcc-dashboard .ops-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+      .qcc-dashboard .ops-row>*:only-child{grid-column:1/-1}
+      .qcc-dashboard .ops-row>*{margin:0;min-width:0}
+      @media(max-width:1100px){.qcc-dashboard .ops-row{grid-template-columns:1fr}}
       @media(max-width:920px){.qcc-dashboard .legacy-grid3{grid-template-columns:1fr}}
     `}</style>
 
@@ -349,29 +354,47 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <h1>{greeting.heading}</h1>
         <p>{greeting.dateLabel} · Tình hình chất lượng toàn bệnh viện</p>
       </div>
-      <form className="scope-controls" method="get">
-        <VnDateInput name="from" defaultValue={from} max={today} className="button secondary" title="Từ ngày" />
-        <VnDateInput name="asOf" defaultValue={today} max={todayHcm()} className="button secondary" title="Đến ngày" />
-        {isHospitalScope ? <select name="dept" defaultValue={selectedDept} className="button secondary"><option value="">Toàn bệnh viện</option>{((departmentsRes.data ?? []) as any[]).map((d: any) => <option key={d.id} value={d.id}>{d.short_name || d.name}</option>)}</select> : null}
-        <button type="submit" className="button primary">Áp dụng</button>
-      </form>
+      <DashboardScopeForm from={from} asOf={today} maxDate={todayHcm()} showDept={isHospitalScope} dept={selectedDept} departments={((departmentsRes.data ?? []) as any[]).map((d: any) => ({ id: d.id, label: d.short_name || d.name }))} />
     </div>
 
 
     {firstError ? <div className="alert error">Một phần dữ liệu chưa tải được: {firstError.message}</div> : null}
 
-    <CeoDecisionInbox user={user} />
 
+
+    {(() => {
+      // Ba câu hỏi lãnh đạo cần trả lời ngay: cái gì nguy cấp, cái gì đang trễ, cái gì đang xấu đi.
+      // Chỉ tổng hợp lại các số đã tính ở trang này (cùng bộ lọc kỳ/khoa), không thêm nguồn dữ liệu mới.
+      const urgent = legacySeriousOpen + highRiskCount;
+      const late = legacyOverdueFindings + capaOverdue.length + planOverdue;
+      const incidentUp = thisMonthNew > lastMonthNew ? thisMonthNew - lastMonthNew : 0;
+      const worse = legacyOutTarget + incidentUp;
+      const items = [
+        { tone: "danger", q: "Cái gì đang nguy cấp?", n: urgent, href: "/incidents?filter=serious", detail: `${legacySeriousOpen} sự cố nghiêm trọng đang mở · ${highRiskCount} rủi ro mức cao` },
+        { tone: "warning", q: "Cái gì đang trễ?", n: late, href: "/findings?overdue=1", detail: `${legacyOverdueFindings} điểm chưa đạt quá hạn · ${capaOverdue.length} CAPA quá hạn đánh giá hiệu lực · ${planOverdue} nhiệm vụ kế hoạch quá hạn` },
+        { tone: "info", q: "Cái gì đang xấu đi?", n: worse, href: "/indicators", detail: `${legacyOutTarget} chỉ số chưa đạt mục tiêu · sự cố mới ${incidentUp > 0 ? `tăng ${incidentUp} so với tháng trước` : "không tăng so với tháng trước"}` },
+      ];
+      return <section className="ceo-three" aria-label="Ba câu hỏi lãnh đạo">
+        <style>{`.ceo-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}.ceo-three a{display:block;padding:16px 18px;border:1px solid #e2e8f0;border-left-width:4px;border-radius:12px;background:#fff;color:inherit;text-decoration:none}.ceo-three a:hover{box-shadow:0 2px 10px rgba(15,23,42,.08)}.ceo-three .q{font-size:13px;font-weight:800;color:#475569}.ceo-three .n{font-size:22px;font-weight:800;line-height:1.2;margin:4px 0}.ceo-three .d{font-size:12.5px;color:#64748b}.ceo-three .danger{border-left-color:#dc2626}.ceo-three .danger .n{color:#b91c1c}.ceo-three .warning{border-left-color:#d97706}.ceo-three .warning .n{color:#b45309}.ceo-three .info{border-left-color:#2563eb}.ceo-three .info .n{color:#1d4ed8}.ceo-three .ok .n{color:#15803d}@media(max-width:900px){.ceo-three{grid-template-columns:1fr}}`}</style>
+        {items.map((it) => <Link key={it.q} href={it.href} className={it.n === 0 ? "ok" : it.tone}><div className="q">{it.q}</div><div className="n">{it.n === 0 ? "Ổn" : it.n}</div><div className="d">{it.detail}</div></Link>)}
+      </section>;
+    })()}
 
     <section className="kpis">
       <KpiCard icon="file-text" tone="blue" label="Sự cố mới" value={thisMonthNew} trend={trendBadge(thisMonthNew, lastMonthNew)} />
       <KpiCard icon="search" tone="green" label="Đang phân tích RCA" value={investigating} trend={trendBadge(investigating, investigatingLastMonth)} />
       <KpiCard icon="calendar-days" tone="amber" label="CAPA quá hạn" value={capaOverdue.length} trend={trendBadge(capaOverdue.length, capaOverdueLastMonth)} />
       <KpiCard icon="triangle-alert" tone="red" label="Rủi ro mức cao" value={highRiskCount} trend={{ tone: "flat", text: "0%" }} />
-      <KpiCard icon="check-square" tone="purple" label="Audit đang thực hiện" value={auditInProgress} trend={trendBadge(auditInProgress, auditInProgressLastMonth)} />
+      <KpiCard icon="check-square" tone="purple" label="Đánh giá nội bộ đang thực hiện" value={auditInProgress} trend={trendBadge(auditInProgress, auditInProgressLastMonth)} />
     </section>
 
-    <TqmPriorityBoard serious={legacySeriousOpen} overdueFindings={legacyOverdueFindings} capaDue={legacyCapaDue} outTarget={legacyOutTarget} planOverdue={planOverdue} extraItems={priorityExtra} />
+    <div className="qcc-legacy-divider"><span>Cần hành động hôm nay</span></div>
+    <div className="ops-row">
+      <CeoDecisionInbox user={user} />
+      <TqmPriorityBoard serious={legacySeriousOpen} overdueFindings={legacyOverdueFindings} capaDue={legacyCapaDue} outTarget={legacyOutTarget} planOverdue={planOverdue} extraItems={priorityExtra} />
+    </div>
+
+    <div className="qcc-legacy-divider"><span>Sự cố, CAPA &amp; Audit</span></div>
 
     <section className="grid2">
       <article className="panel"><div className="head"><div><h2>Xu hướng sự cố y khoa</h2><p>Số lượng sự cố theo {RANGE_LABEL[range].toLowerCase()} và theo mức độ tổn hại (taxonomy thật của hệ thống).</p></div>
@@ -391,7 +414,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <div className="capa-stat"><span className="capa-stat-icon" style={{background:"#fee2e2",color:"#dc2626"}}><Icon name="triangle-alert" size={16}/></span><strong>{capaByStatus.OVERDUE}</strong><span>Quá hạn</span></div>
         </div>
       </article>
-      <article className="panel"><div className="head"><h2>Hoạt động Audit</h2><Link className="button tertiary small" href="/audits">Xem chi tiết →</Link></div>{auditActive.length ? <TqmDonut value={auditActive.length ? Math.round((auditDone/auditActive.length)*100) : 0} label={`${auditDone}/${auditActive.length}`} segments={[{ label: "Đã hoàn thành", value: auditDone, tone: "green" as const }, { label: "Đang thực hiện", value: auditInProgress, tone: "blue" as const }, { label: "Chưa bắt đầu", value: auditNotStarted, tone: "slate" as const }].filter((s) => s.value > 0)} /> : <div className="empty-state">Chưa có Audit trong năm.</div>}</article>
+      <article className="panel"><div className="head"><h2>Hoạt động Audit</h2><Link className="button tertiary small" href="/audits">Xem chi tiết →</Link></div>{auditActive.length ? <TqmDonut value={auditActive.length ? Math.round((auditDone/auditActive.length)*100) : 0} label={`${auditDone}/${auditActive.length}`} segments={[{ label: "Đã hoàn thành", value: auditDone, tone: "green" as const }, { label: "Đang thực hiện", value: auditInProgress, tone: "blue" as const }, { label: "Chưa bắt đầu", value: auditNotStarted, tone: "slate" as const }].filter((s) => s.value > 0)} /> : <div className="empty-state">Chưa có đánh giá nội bộ trong năm.</div>}</article>
     </section>
 
     <section className="grid3b">
@@ -411,7 +434,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     <TqmInterventionLoop openFindings={legacyFindings.length} overdueFindings={legacyOverdueFindings} capaDue={legacyCapaDue} projectPct={projectPct} />
     <section className="grid2"><article className="panel"><div className="head"><h2>Xu hướng chỉ số đạt mục tiêu 12 tháng</h2><p>Tỷ lệ đạt mục tiêu trong các kỳ đã xác minh/đã khoá đã có kết luận mục tiêu.</p></div><TqmTrend points={indicatorTrend} /></article><article className="panel"><div className="head"><h2>Giám sát theo khoa/phòng</h2><p>Đơn vị có tỷ lệ mục đạt thấp được đưa lên trước.</p></div>{deptBars.length ? <TqmHorizontalBars rows={deptBars} max={100} /> : <div className="empty-state">Chưa có dữ liệu giám sát đủ để so sánh.</div>}</article></section>
 
-    <section className="legacy-grid3" style={{gridTemplateColumns:".7fr 1.3fr"}}><article className="panel"><div className="head"><h2>Tiến độ kế hoạch chất lượng năm</h2><p>Từ Action thực tế của các kế hoạch.</p></div><TqmDonut value={planPct} label="Hoàn thành" segments={[{ label: "Đã hoàn thành", value: planDone, tone: "brand" }, { label: "Còn lại", value: Math.max(0, planReq - planDone), tone: "blue" }, { label: "Quá hạn", value: planOverdue, tone: "red" }]} /></article><article className="panel"><div className="head"><h2>Gantt đề án cải tiến trọng tâm</h2><p>Thời gian và tiến độ lấy từ dữ liệu đề án/Action thật.</p></div>{ganttRows.length ? <TqmGantt year={year} rows={ganttRows} /> : <div className="empty-state">Chưa đủ mốc thời gian đề án để dựng Gantt.</div>}</article></section>
+    <section className="legacy-grid3" style={{gridTemplateColumns:".7fr 1.3fr"}}><article className="panel"><div className="head"><h2>Tiến độ kế hoạch chất lượng năm</h2><p>Từ nhiệm vụ thực tế của các kế hoạch.</p></div><TqmDonut value={planPct} label="Hoàn thành" segments={[{ label: "Đã hoàn thành", value: planDone, tone: "brand" }, { label: "Còn lại", value: Math.max(0, planReq - planDone), tone: "blue" }, { label: "Quá hạn", value: planOverdue, tone: "red" }]} /></article><article className="panel"><div className="head"><h2>Gantt đề án cải tiến trọng tâm</h2><p>Thời gian và tiến độ lấy từ dữ liệu đề án/việc khắc phục thật.</p></div>{ganttRows.length ? <TqmGantt year={year} rows={ganttRows} /> : <div className="empty-state">Chưa đủ mốc thời gian đề án để dựng Gantt.</div>}</article></section>
 
 
   </div>;

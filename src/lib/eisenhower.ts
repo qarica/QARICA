@@ -46,7 +46,7 @@ export function personalReminderQuadrant(priority: string, dueDateOnly: string |
   return eisenhowerQuadrant({ important, urgent });
 }
 
-// Việc trong "Việc của tôi" (mọi nguồn: Action, EMR, kế hoạch, việc cá nhân): quan trọng = ưu tiên
+// Việc trong "Việc của tôi" (mọi nguồn: Việc khắc phục, EMR, kế hoạch, việc cá nhân): quan trọng = ưu tiên
 // Cao/Khẩn/Rất khẩn; khẩn cấp = đã quá hạn hoặc hạn trong 2 ngày tới (dateStr dạng YYYY-MM-DD).
 export function workRowQuadrant(priority: string | null, dueDateOnly: string | null, todayDateOnly: string): EisenhowerQuadrant {
   const important = priority === "HIGH" || priority === "URGENT" || priority === "CRITICAL";

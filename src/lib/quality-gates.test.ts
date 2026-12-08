@@ -2,15 +2,15 @@ import { describe, expect, it } from "vitest";
 import { actionSubmitGate, capaEffectivenessGate, externalComparisonCloseGate, findingSubmitGate, incidentReadyToCloseGate, inspectionCloseGate } from "./quality-gates";
 
 describe("quality workflow gates", () => {
-  it("blocks Finding submit without actions", () => {
+  it("blocks điểm chưa đạt submit without actions", () => {
     expect(findingSubmitGate({ actionCount: 0, unfinishedActionCount: 0, evidenceCount: 1 }).ok).toBe(false);
   });
 
-  it("blocks Finding submit while actions are unfinished", () => {
-    expect(findingSubmitGate({ actionCount: 2, unfinishedActionCount: 1, evidenceCount: 1 })).toEqual({ ok: false, error: "Còn 1 Action chưa hoàn thành." });
+  it("blocks điểm chưa đạt submit while actions are unfinished", () => {
+    expect(findingSubmitGate({ actionCount: 2, unfinishedActionCount: 1, evidenceCount: 1 })).toEqual({ ok: false, error: "Còn 1 việc khắc phục chưa hoàn thành." });
   });
 
-  it("allows Finding submit only with completed actions and evidence", () => {
+  it("allows điểm chưa đạt submit only with completed actions and evidence", () => {
     expect(findingSubmitGate({ actionCount: 2, unfinishedActionCount: 0, evidenceCount: 1 })).toEqual({ ok: true });
   });
 
@@ -23,7 +23,7 @@ describe("quality workflow gates", () => {
   });
 
   it("blocks external assessment close while gap Findings remain open", () => {
-    expect(externalComparisonCloseGate({ hasComparison: true, evidenceCount: 1, openFindingCount: 2 })).toEqual({ ok: false, error: "Còn 2 Finding chênh lệch chưa recheck/đóng." });
+    expect(externalComparisonCloseGate({ hasComparison: true, evidenceCount: 1, openFindingCount: 2 })).toEqual({ ok: false, error: "Còn 2 điểm chưa đạt chênh lệch chưa recheck/đóng." });
   });
 
   it("allows external assessment close when comparison, evidence and Findings are complete", () => {
@@ -38,12 +38,12 @@ describe("quality workflow gates", () => {
     expect(inspectionCloseGate({ incompleteActionCount: 0, evidenceCount: 1, hasConclusion: true })).toEqual({ ok: true });
   });
 
-  it("blocks incident closure readiness without an Action", () => {
+  it("blocks incident closure readiness without an việc khắc phục", () => {
     expect(incidentReadyToCloseGate({ actionCount: 0, incompleteActionCount: 0, evidenceCount: 1 }).ok).toBe(false);
   });
 
-  it("blocks incident closure readiness while an Action is unfinished", () => {
-    expect(incidentReadyToCloseGate({ actionCount: 2, incompleteActionCount: 1, evidenceCount: 1 })).toEqual({ ok: false, error: "Còn 1 Action chưa hoàn thành." });
+  it("blocks incident closure readiness while an việc khắc phục is unfinished", () => {
+    expect(incidentReadyToCloseGate({ actionCount: 2, incompleteActionCount: 1, evidenceCount: 1 })).toEqual({ ok: false, error: "Còn 1 việc khắc phục chưa hoàn thành." });
   });
 
   it("allows incident closure readiness only with completed Actions and evidence", () => {

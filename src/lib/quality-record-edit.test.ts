@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { booleanValue, canEditQualityRecord, cleanOptionalText, cleanRequiredText } from "./quality-record-edit";
 
 describe("quality record edit rules", () => {
-  it("keeps Finding editable before verification and locks submitted/closed states", () => {
+  it("keeps điểm chưa đạt editable before verification and locks submitted/closed states", () => {
     expect(canEditQualityRecord("FINDING", "OPEN")).toBe(true);
     expect(canEditQualityRecord("FINDING", "RETURNED")).toBe(true);
     expect(canEditQualityRecord("FINDING", "EVIDENCE_SUBMITTED")).toBe(false);
@@ -26,13 +26,6 @@ describe("quality record edit rules", () => {
     expect(canEditQualityRecord("IMPROVEMENT_PROPOSAL", "RETURNED")).toBe(true);
     expect(canEditQualityRecord("IMPROVEMENT_PROPOSAL", "SUBMITTED")).toBe(false);
     expect(canEditQualityRecord("IMPROVEMENT_PROPOSAL", "APPROVED")).toBe(false);
-  });
-
-  it("allows editing directives only while OPEN and reports only while NOT_DUE", () => {
-    expect(canEditQualityRecord("DIRECTIVE", "OPEN")).toBe(true);
-    expect(canEditQualityRecord("DIRECTIVE", "ASSIGNED")).toBe(false);
-    expect(canEditQualityRecord("REPORT", "NOT_DUE")).toBe(true);
-    expect(canEditQualityRecord("REPORT", "PREPARING")).toBe(false);
   });
 
   it("allows editing FMEA only while DRAFT", () => {

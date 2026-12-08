@@ -6,11 +6,8 @@ const read = (p: string) => readFileSync(p, "utf8");
 // Phản hồi: "Các giao diện các menu ... ngoại trừ kho xét nghiệm rất khó thao tác cho người dùng hàng ngày và giám sát
 // hàng ngày của CEO" - áp khuôn Kho hóa chất: lọc tức thì, nút việc ngay trên dòng, nguyên tắc TQM 1 dòng, màn CEO duyệt tại chỗ.
 describe("Khuôn Kho hóa chất cho thao tác hằng ngày", () => {
-  it("Quản lý theo quá trình còn 1 dòng, bấm mới xổ - vẫn giữ đủ quy trình, nguyên tắc, liên kết", () => {
-    const line = read("src/components/tqm-principle-line.tsx");
-    expect(line).toContain('<details className="tqm-principle-line">');
-    expect(line).toContain("Quy trình hồ sơ (");
-    expect(line).toContain("Liên kết:");
+  it("dòng Quản lý theo quá trình đã được gỡ khỏi mọi trang (yêu cầu giảm diện tích)", () => {
+    expect(read("src/components/tqm-principle-line.tsx")).toContain("return null");
   });
 
   it("bộ lọc tự áp dụng - không còn nút 'Áp dụng lọc' ở CAPA/Rủi ro", () => {
@@ -33,9 +30,7 @@ describe("Khuôn Kho hóa chất cho thao tác hằng ngày", () => {
   it("CEO: hộp 'Việc chờ quyết định' dùng đúng quyền và đúng API workflow sẵn có; bảng ưu tiên ẩn mục bằng 0", () => {
     const inbox = read("src/components/ceo-decision-inbox.tsx");
     expect(inbox).toContain('hasPermission(user, "capa.manage")');
-    expect(inbox).toContain('hasPermission(user, "procurement.approve_bgd")');
     expect(inbox).toContain("/api/capa/${c.record_id}/workflow");
-    expect(inbox).toContain("/api/procurement/requests/${q.id}");
     expect(read("src/app/(app)/dashboard/page.tsx")).toContain("<CeoDecisionInbox user={user} />");
     expect(read("src/components/tqm-priority-board.tsx")).toContain("items.filter((item) => item.value > 0)");
   });
@@ -43,7 +38,7 @@ describe("Khuôn Kho hóa chất cho thao tác hằng ngày", () => {
 
 describe("Một kiểu ô chỉ số cho mọi menu", () => {
   it("các khối tổng quan dùng KpiRow (KpiCard chuẩn), không còn ô tự vẽ nhãn in hoa", () => {
-    for (const f of ["corrective-safety-overview", "operations-obligations-overview", "risk-proactive-overview", "assessment-inspection-overview-v2", "tqm-registry-overview", "indicator-quality-overview"]) {
+    for (const f of ["corrective-safety-overview", "risk-proactive-overview", "assessment-inspection-overview-v2", "tqm-registry-overview", "indicator-quality-overview"]) {
       const s = read(`src/components/${f}.tsx`);
       expect(s).toContain("<KpiRow");
       expect(s).not.toMatch(/<article className="(cs|ops|rp|av2|iq|tqm-registry)-kpi"/);
@@ -67,7 +62,7 @@ describe("Sidebar = nhóm, tab ngang = trang trong nhóm", () => {
   });
   it("trang Lịch chỉ còn 1 hàng tab; trang con có cùng thanh tab nhóm", () => {
     expect(read("src/app/(app)/calendar/layout.tsx")).not.toContain("<nav");
-    for (const sub of ["recurring", "blueprint", "gantt"]) expect(read(`src/app/(app)/calendar/${sub}/page.tsx`)).toContain('<NavGroupBar group="operations" active="/calendar"');
+    for (const sub of ["recurring", "blueprint", "gantt"]) expect(read(`src/app/(app)/calendar/${sub}/page.tsx`)).toContain('<NavGroupBar group="calendar" active="/calendar"');
   });
 });
 

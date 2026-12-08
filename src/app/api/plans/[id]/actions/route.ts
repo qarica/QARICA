@@ -48,10 +48,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (visibleProgram.workflow_status !== "IN_PROGRESS") return NextResponse.json({ error: "Chỉ được giao nhiệm vụ khi kế hoạch đã được phê duyệt và đang ở trạng thái Đang triển khai." }, { status: 409 });
   if (!visibleProgram.approved_at) return NextResponse.json({ error: "Kế hoạch chưa có thời điểm phê duyệt hợp lệ." }, { status: 409 });
 
-  // Locked business rule: every Action created from a Plan starts on the Plan approval date.
+  // Locked business rule: every việc khắc phục created from a Plan starts on the Plan approval date.
   const startDate = hcmDate(visibleProgram.approved_at);
   const deadlineWarning = dueDate < startDate
-    ? "Hạn Action nằm trước ngày kế hoạch được phê duyệt; Action sẽ ở trạng thái quá hạn ngay khi tạo để giữ nguyên mốc đã được phê duyệt."
+    ? "Hạn việc khắc phục nằm trước ngày kế hoạch được phê duyệt; việc khắc phục sẽ ở trạng thái quá hạn ngay khi tạo để giữ nguyên mốc đã được phê duyệt."
     : null;
 
   const { data: visibleRecord } = await auth.supabase.from("records").select("id,organization_id,work_year,lifecycle_status,record_code").eq("id", visibleProgram.record_id).maybeSingle();
@@ -100,7 +100,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
   if (isMissingRpcFunction(txError, CREATE_PLAN_ACTION_RPC)) {
     return NextResponse.json(
-      { error: "Cơ sở dữ liệu chưa có RPC tạo Action từ Kế hoạch. Cần cập nhật migration trước khi tiếp tục." },
+      { error: "Cơ sở dữ liệu chưa có RPC tạo việc khắc phục từ Kế hoạch. Cần cập nhật migration trước khi tiếp tục." },
       { status: 503 },
     );
   }

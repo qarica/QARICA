@@ -1,3 +1,6 @@
+import { redirect } from "next/navigation";
+import { hasAnyPermission, requireUserContext } from "@/lib/auth";
+import { INCIDENT_PERMISSIONS } from "@/components/safety-workspace-bar";
 import { RegistryModulePage, type RegistryRecordFilter } from "@/components/registry-module-page";
 import { SafetyWorkspaceBar } from "@/components/safety-workspace-bar";
 import { isPastDue } from "@/lib/quality-priority-signals";
@@ -7,6 +10,9 @@ import { getWorkYear } from "@/lib/work-year";
 export default async function FeedbackPage({ searchParams }: { searchParams: Promise<{ overdue?: string }> }) {
   const year = await getWorkYear();
   const { overdue } = await searchParams;
+  // Người có quyền sự cố dùng màn tiếp nhận chung; trang riêng này chỉ còn cho người chỉ có quyền phản ánh.
+  const { user } = await requireUserContext();
+  if (hasAnyPermission(user, INCIDENT_PERMISSIONS)) redirect(overdue === "1" ? "/incidents?kind=feedback&filter=feedback_overdue" : "/incidents?kind=feedback");
   // Mục "phản ánh quá hạn phản hồi" ở thanh Cần xử lý trỏ về đây (?overdue=1): lọc đúng các phản ánh chưa đóng đã quá hạn phản hồi.
   let recordFilter: RegistryRecordFilter | undefined;
   if (overdue === "1") {
@@ -21,7 +27,7 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
   return <RegistryModulePage config={{
     eyebrow: "SỰ CỐ & PHẢN ÁNH",
     title: "Phản ánh / Góp ý",
-    description: "Ghi nhận phản ánh, góp ý và các hồ sơ cần chuyển tiếp thành Finding, Action hoặc CAPA khi phù hợp.",
+    description: "Ghi nhận phản ánh, góp ý và các hồ sơ cần chuyển tiếp thành điểm chưa đạt, việc khắc phục hoặc CAPA khi phù hợp.",
     permissions: ["feedback.view", "feedback.manage"],
     recordTypes: ["FEEDBACK"],
     icon: "message-circle-warning",

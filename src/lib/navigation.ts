@@ -10,7 +10,7 @@ function isWorkspaceChild(child: ChildDef): child is WorkspaceChildDef {
   return "workspaceRoot" in child;
 }
 
-type NavGroupDef = { id: string; label: string; icon: string; children: ChildDef[]; footer?: boolean };
+type NavGroupDef = { id: string; label: string; icon: string; section?: string; children: ChildDef[]; footer?: boolean };
 
 // Navigation V3: main sidebar presentation only. Groups children under four
 // accordion sections; underlying routes/permissions/workspace semantics are
@@ -53,19 +53,40 @@ const NAV_GROUPS: NavGroupDef[] = [
     id: "operations",
     label: "Điều hành chất lượng",
     icon: "layout-dashboard",
+    section: "Điều hành & Quản trị",
     children: [
-      { label: "Tổng quan QLCL", href: "/dashboard", icon: "layout-dashboard", permission: "dashboard.view" },
+      { label: "Tổng quan chất lượng", href: "/dashboard", icon: "layout-dashboard", permission: "dashboard.view" },
       { label: "Kế hoạch & Điều hành", icon: "target", workspaceRoot: "/plans" },
+    ],
+  },
+  // Yêu cầu tường minh: "Tách lịch công tác thành menu riêng" - không còn là tab con của Kế hoạch & Điều hành.
+  {
+    id: "calendar",
+    label: "Lịch công tác",
+    icon: "calendar-days",
+    section: "Điều hành & Quản trị",
+    children: [
+      { label: "Lịch công tác", href: "/calendar", icon: "calendar-days", anyPermissions: ["dashboard.view", "tasks.view", "plans.view", "plans.manage", "monitoring.view", "monitoring.perform", "inspections.view"] },
+    ],
+  },
+  // Không gian "Báo cáo & Phản hồi": nơi mọi người (kể cả nhân viên ngoài QLCL) ghi nhận sự cố/phản ánh - tách khỏi nhóm xử lý chất lượng.
+  {
+    id: "incident-intake",
+    label: "Sự cố & Phản ánh",
+    icon: "message-circle-warning",
+    section: "Báo cáo & Phản hồi",
+    children: [
+      { label: "Sự cố & Phản ánh", icon: "message-circle-warning", workspaceRoot: "/incidents" },
     ],
   },
   {
     id: "quality-management",
     label: "Quản lý chất lượng",
     icon: "shield-check",
+    section: "Chất lượng & Khắc phục",
     children: [
       { label: "Đo lường & Giám sát", icon: "gauge", workspaceRoot: "/indicators" },
       { label: "Đánh giá & Kiểm tra", icon: "clipboard-check", workspaceRoot: "/assessments" },
-      { label: "Sự cố & Phản ánh", icon: "shield-alert", workspaceRoot: "/incidents" },
       { label: "Rủi ro & FMEA", icon: "triangle-alert", workspaceRoot: "/risks" },
       { label: "Khắc phục & CAPA", icon: "refresh-cw", workspaceRoot: "/findings" },
       { label: "Cải tiến chất lượng", icon: "lightbulb", workspaceRoot: "/improvement/projects" },
@@ -77,6 +98,7 @@ const NAV_GROUPS: NavGroupDef[] = [
     id: "digital-systems",
     label: "Bệnh án điện tử",
     icon: "network",
+    section: "Chuyên môn & Hồ sơ",
     // Explicit request: show all 11 EMR destinations as individual sidebar
     // rows instead of EMR's own horizontal EmrWorkspaceNav strip (removed).
     // Generated from EMR_CATEGORIES (single source of truth, also used by
@@ -91,24 +113,54 @@ const NAV_GROUPS: NavGroupDef[] = [
   {
     id: "hsba-audit",
     label: "Quản lý HSBA",
-    icon: "list-checks",
+    icon: "clipboard-list",
+    section: "Chuyên môn & Hồ sơ",
     children: [
-      { label: "Quản lý HSBA", href: "/hsba-audit", icon: "list-checks", permission: "hsba_audit.view" },
+      { label: "Bảng kiểm chất lượng", href: "/hsba-audit/chat-luong", icon: "list-checks", permission: "hsba_audit.view" },
+      { label: "Bảng kiểm phác đồ điều trị", href: "/hsba-audit/phac-do-dieu-tri", icon: "clipboard-check", permission: "hsba_audit.view" },
+      { label: "Bảng kiểm quy trình kỹ thuật", href: "/hsba-audit/quy-trinh-ky-thuat", icon: "file-text", permission: "hsba_audit.view" },
+      { label: "Rà soát rủi ro BHYT", href: "/bhyt-review", icon: "shield-check", permission: "bhyt_review.view" },
+      { label: "Sinh hoạt chuyên môn", href: "/clinical-meetings", icon: "users", permission: "clinical_meeting.view" },
+    ],
+  },
+  {
+    id: "technique-catalog",
+    label: "Danh mục kỹ thuật",
+    icon: "stethoscope",
+    section: "Chuyên môn & Hồ sơ",
+    children: [
+      { label: "Tổng quan", href: "/technique-catalog/tong-quan", icon: "layout-dashboard", permission: "technique_catalog.view" },
+      { label: "Danh mục kỹ thuật", href: "/technique-catalog", icon: "list-checks", permission: "technique_catalog.view" },
+      { label: "Phê duyệt theo khoa", href: "/technique-catalog/phe-duyet", icon: "clipboard-check", permission: "technique_catalog.view" },
+      { label: "Phân quyền bác sĩ", href: "/technique-catalog/phan-quyen", icon: "badge-check", permission: "technique_catalog.view" },
+      { label: "Dữ liệu nguồn & chuẩn hóa", href: "/technique-catalog/du-lieu-nguon", icon: "file-input", permission: "technique_catalog.view" },
     ],
   },
   {
     id: "physician-license",
     label: "Quản lý hành nghề",
     icon: "badge-check",
+    section: "Chuyên môn & Hồ sơ",
     children: [
       { label: "Theo dõi hạn đăng ký hành nghề", href: "/physician-license", icon: "badge-check", permission: "physician_license.view" },
       { label: "Hồ sơ năng lực hành nghề", href: "/practitioner-credentials", icon: "folder-check", permission: "practitioner_credentials.view" },
     ],
   },
   {
+    id: "infection-control",
+    label: "Kiểm soát nhiễm khuẩn",
+    icon: "shield-alert",
+    section: "Chuyên môn & Hồ sơ",
+    children: [
+      { label: "Giám sát nhiễm khuẩn bệnh viện", href: "/infection-control", icon: "shield-alert", permission: "infection_control.view" },
+      { label: "Giám sát vệ sinh tay", href: "/infection-control/hand-hygiene", icon: "droplets", permission: "infection_control.view" },
+    ],
+  },
+  {
     id: "incoming-documents",
     label: "Quản lý công văn",
     icon: "file-input",
+    section: "Tài liệu & Thiết bị",
     children: [
       { label: "Quản lý công văn", href: "/incoming-documents", icon: "file-input", permission: "incoming_documents.view" },
     ],
@@ -117,6 +169,7 @@ const NAV_GROUPS: NavGroupDef[] = [
     id: "document-publications",
     label: "Quản lý văn bản",
     icon: "file-text",
+    section: "Tài liệu & Thiết bị",
     children: [
       { label: "Kiểm soát tài liệu", href: "/document-publications", icon: "file-text", permission: "document_publication.view" },
       // Báo cáo thực tế: "Phần theo dõi quy trình đào tạo chưa thấy kết nối với
@@ -132,17 +185,10 @@ const NAV_GROUPS: NavGroupDef[] = [
     ],
   },
   {
-    id: "procurement",
-    label: "Mua sắm & sửa chữa",
-    icon: "archive",
-    children: [
-      { label: "Mua sắm & sửa chữa", href: "/procurement", icon: "archive", permission: "procurement.view" },
-    ],
-  },
-  {
     id: "medical-equipment",
     label: "Quản lý TTBYT",
     icon: "cog",
+    section: "Tài liệu & Thiết bị",
     children: [
       { label: "Quản lý TTBYT", href: "/medical-equipment", icon: "cog", permission: "medical_equipment.view" },
     ],
@@ -155,17 +201,7 @@ const NAV_GROUPS: NavGroupDef[] = [
     label: "Kho xét nghiệm",
     icon: "droplets",
     children: [
-      { label: "Kho hóa chất", href: "/lab-supplies/hoa-chat", icon: "droplets", permission: "lab_supplies.view" },
-      { label: "Kho vật tư", href: "/lab-supplies/vat-tu", icon: "archive", permission: "lab_supplies.view" },
-    ],
-  },
-  {
-    id: "infection-control",
-    label: "Kiểm soát nhiễm khuẩn",
-    icon: "shield-alert",
-    children: [
-      { label: "Giám sát nhiễm khuẩn bệnh viện", href: "/infection-control", icon: "shield-alert", permission: "infection_control.view" },
-      { label: "Giám sát vệ sinh tay", href: "/infection-control/hand-hygiene", icon: "droplets", permission: "infection_control.view" },
+      { label: "Kho xét nghiệm", href: "/lab-supplies/hoa-chat", icon: "droplets", permission: "lab_supplies.view" },
     ],
   },
   // Yêu cầu tường minh: xoá menu "Kế hoạch công việc" khỏi sidebar
@@ -175,6 +211,7 @@ const NAV_GROUPS: NavGroupDef[] = [
     id: "system-config",
     label: "Cấu hình hệ thống",
     icon: "settings",
+    section: "Điều hành & Quản trị",
     footer: true,
     children: [
       { label: "Cấu hình hệ thống", icon: "settings", workspaceRoot: "/admin" },
@@ -219,6 +256,7 @@ export function visibleNavGroups(user: UserContext): NavGroup[] {
     label: group.label,
     icon: group.icon,
     footer: group.footer,
+    section: group.section,
     children: group.children.flatMap((child) => expandWorkspaceChild(child, user)),
   })).filter((group) => group.children.length > 0);
 }

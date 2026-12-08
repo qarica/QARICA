@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { detectControlChartSignals } from "@/lib/indicator-anomaly";
 import { detectDecliningTrend } from "@/lib/indicator-trend-warning";
 import { summarizeDataGaps, totalDataGaps } from "@/lib/data-completeness";
 import { createClient } from "@/lib/supabase/server";
@@ -49,7 +50,16 @@ export async function DashboardAttentionCards({ year, recordIds, departmentId }:
     })
     .filter(Boolean) as { id: string; name: string; periods: { period_end: string; value: number }[] }[];
 
-  if (!gapTotal && !warnings.length) return null;
+  const anomalies = assignments
+    .map((a) => {
+      const v = versionMap.get(a.indicator_version_id);
+      const d = v ? defMap.get(v.indicator_definition_id) : null;
+      const r = detectControlChartSignals(byAssignment.get(a.id) ?? [], v?.desired_direction);
+      return r.signals.length && d ? { id: a.id, name: d.name || d.code, signals: r.signals } : null;
+    })
+    .filter(Boolean) as { id: string; name: string; signals: { kind: string; message: string }[] }[];
+
+  if (!gapTotal && !warnings.length && !anomalies.length) return null;
 
   return (
     <section className="dac-grid" aria-label="Gợi ý cần chú ý">
@@ -95,6 +105,21 @@ export async function DashboardAttentionCards({ year, recordIds, departmentId }:
             ))}
           </ul>
           {warnings.length > 5 ? <p style={{ marginTop: 8 }}>và {warnings.length - 5} chỉ số khác tại <Link href="/indicators">Chỉ số chất lượng</Link>.</p> : null}
+        </article>
+      ) : null}
+      {anomalies.length ? (
+        <article className="dac-card">
+          <h2>Chỉ số lệch bất thường</h2>
+          <p>Phát hiện bằng biểu đồ kiểm soát trên các kỳ đã xác minh (cần từ 8 kỳ): kỳ mới nhất lệch quá 3 độ lệch chuẩn, hoặc 7 kỳ liền nằm phía xấu của đường trung bình.</p>
+          <ul className="dac-list">
+            {anomalies.slice(0, 5).map((w) => (
+              <li key={w.id}>
+                <Link href="/indicators">{w.name}</Link>
+                <span className="dac-trend">{w.signals.map((x) => x.message).join("; ")}</span>
+              </li>
+            ))}
+          </ul>
+          {anomalies.length > 5 ? <p style={{ marginTop: 8 }}>và {anomalies.length - 5} chỉ số khác tại <Link href="/indicators">Chỉ số chất lượng</Link>.</p> : null}
         </article>
       ) : null}
     </section>

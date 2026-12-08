@@ -37,6 +37,7 @@ export function RecordActionCreateClient({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [departmentId, setDepartmentId] = useState("");
+  const [deptOpen, setDeptOpen] = useState(false);
   const [assignmentToken, setAssignmentToken] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -88,6 +89,11 @@ export function RecordActionCreateClient({
       raw.assignee_user_id = assignmentTarget.id;
       delete raw.assignee_group_id;
     }
+    if (!departmentId) {
+      setDeptOpen(true);
+      setError("Chưa xác định được khoa/phòng phụ trách của người/nhóm được giao. Hãy chọn khoa/phòng ở mục 'Điều chỉnh đơn vị phụ trách' bên dưới.");
+      return;
+    }
     raw.root_cause_ids = selectedRootCauseIds;
     // The department selector lives inside <details>. Browsers submit it normally,
     // but keep React state authoritative so auto-filled departments are never lost.
@@ -98,7 +104,7 @@ export function RecordActionCreateClient({
       const response = await fetch(`/api/records/${recordId}/actions`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(raw) });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Không tạo được công việc.");
-      if (!result?.record_id || !result?.action_id) throw new Error("Máy chủ chưa trả về Action đã tạo. Vui lòng thử lại.");
+      if (!result?.record_id || !result?.action_id) throw new Error("Máy chủ chưa trả về việc khắc phục đã tạo. Vui lòng thử lại.");
       form.reset();
       setDepartmentId("");
       setAssignmentToken("");
@@ -122,7 +128,7 @@ export function RecordActionCreateClient({
       <form onSubmit={submit}><div className="modal-body form-stack">
         {error ? <div className="alert error">{error}</div> : null}
         {recordType === "FMEA" ? <label>Failure mode cần xử lý<select name="failure_mode_id" required><option value="">Chọn failure mode</option>{failureModes.map((m) => <option key={m.id} value={m.id}>{m.high ? "[Ưu tiên cao] " : ""}{m.label}</option>)}</select></label> : null}
-        {rootCauses.length ? <div className="form-stack" style={{ gap: 7 }}><div style={{ fontSize: 12, fontWeight: 800 }}>Nguyên nhân gốc RCA mà Action này xử lý</div><div style={{ display: "grid", gap: 7 }}>{rootCauses.map((root) => <label key={root.id} className="inline-check" style={{ alignItems: "flex-start" }}><input type="checkbox" checked={selectedRootCauseIds.includes(root.id)} onChange={(e) => toggleRootCause(root.id, e.target.checked)} /><span>{root.actionRequired ? "[Cần hành động] " : ""}{root.label}</span></label>)}</div><div className="subline">Có thể chọn nhiều nguyên nhân gốc. Liên kết này được dùng để kiểm tra gate đóng sự cố và truy vết hiệu lực CAPA.</div></div> : null}
+        {rootCauses.length ? <div className="form-stack" style={{ gap: 7 }}><div style={{ fontSize: 12, fontWeight: 800 }}>Nguyên nhân gốc RCA mà việc khắc phục này xử lý</div><div style={{ display: "grid", gap: 7 }}>{rootCauses.map((root) => <label key={root.id} className="inline-check" style={{ alignItems: "flex-start" }}><input type="checkbox" checked={selectedRootCauseIds.includes(root.id)} onChange={(e) => toggleRootCause(root.id, e.target.checked)} /><span>{root.actionRequired ? "[Cần hành động] " : ""}{root.label}</span></label>)}</div><div className="subline">Có thể chọn nhiều nguyên nhân gốc. Liên kết này được dùng để kiểm tra gate đóng sự cố và truy vết hiệu lực CAPA.</div></div> : null}
         <label>Nội dung công việc<input name="title" required placeholder="Việc cần thực hiện" /></label>
         <div className="form-grid two">
           <label className="span-2">Giao cho *
@@ -139,9 +145,9 @@ export function RecordActionCreateClient({
             />
             <span className="subline">Chọn một lần; QARICA tự nhận biết cá nhân hay nhóm và tự lấy đơn vị mặc định.</span>
           </label>
-          <details className="span-2">
+          <details className="span-2" open={deptOpen || (!!assignmentToken && !departmentId)} onToggle={(e) => setDeptOpen((e.currentTarget as HTMLDetailsElement).open)}>
             <summary className="subline" style={{ cursor: "pointer", fontWeight: 700 }}>Điều chỉnh đơn vị phụ trách</summary>
-            <label style={{ marginTop: 8 }}>Khoa/Phòng phụ trách<select name="lead_department_id" required value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}><option value="">Chọn khoa/phòng</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.short_name || d.name}</option>)}</select></label>
+            <label style={{ marginTop: 8 }}>Khoa/Phòng phụ trách<select name="lead_department_id" value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}><option value="">Chọn khoa/phòng</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.short_name || d.name}</option>)}</select></label>
           </details>
           <label>Ngày bắt đầu<VnDateInput name="start_date" /></label><label>Hạn hoàn thành<VnDateInput name="due_date" required /></label>
           <label>Mức ưu tiên<select name="priority" defaultValue="NORMAL"><option value="LOW">Thấp</option><option value="NORMAL">Bình thường</option><option value="HIGH">Cao</option><option value="URGENT">Khẩn</option><option value="CRITICAL">Rất khẩn / trọng yếu</option></select></label>

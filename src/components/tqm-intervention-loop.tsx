@@ -5,7 +5,7 @@ type Props = { openFindings: number; overdueFindings: number; capaDue: number; p
 export function TqmInterventionLoop({ openFindings, overdueFindings, capaDue, projectPct }: Props) {
   const statusText = { good: "Ổn định", watch: "Cần theo dõi", risk: "Ưu tiên xử lý" } as const;
   const stages = [
-    { label: "Finding & RCA", value: `${openFindings} đang mở`, note: overdueFindings ? `${overdueFindings} quá hạn xử lý` : "Không có Finding quá hạn", href: "/findings", tone: overdueFindings ? "risk" : "watch" },
+    { label: "Điểm chưa đạt & RCA", value: `${openFindings} đang mở`, note: overdueFindings ? `${overdueFindings} quá hạn xử lý` : "Không có điểm chưa đạt quá hạn", href: "/findings", tone: overdueFindings ? "risk" : "watch" },
     { label: "CAPA & đánh giá hiệu lực", value: `${capaDue} cần đánh giá`, note: "Không đóng nếu chưa có bằng chứng hiệu lực", href: "/capa", tone: capaDue ? "risk" : "good" },
     { label: "Cải tiến & duy trì", value: `${projectPct}% tiến độ`, note: "Theo dõi kết quả, duy trì và nhân rộng", href: "/improvement/projects", tone: projectPct >= 85 ? "good" : "watch" },
   ] as const;
@@ -21,12 +21,12 @@ export function TqmInterventionLoop({ openFindings, overdueFindings, capaDue, pr
         .tqm-loop-card header{display:flex;justify-content:space-between;gap:8px;align-items:center}.tqm-loop-card header strong{color:#244148;font-size:12px}
         .tqm-loop-status{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:800;color:#166534}
         .tqm-loop-status i{width:9px;height:9px;border-radius:50%;background:#16a34a;flex:none}.tqm-loop-card.watch .tqm-loop-status{color:#9a5a05}.tqm-loop-card.watch .tqm-loop-status i{background:#d97706}.tqm-loop-card.risk .tqm-loop-status{color:#a72b35}.tqm-loop-card.risk .tqm-loop-status i{background:#dc2626}
-        .tqm-loop-value{display:block;margin-top:16px;color:#173f45;font-size:23px;font-weight:850}
+        .tqm-loop-value{display:block;margin-top:12px;color:#173f45;font-size:16px;font-weight:800;line-height:1.3}
         .tqm-loop-note{display:block;margin-top:5px;color:#74868a;font-size:10px;line-height:1.4}
         .tqm-loop-connector{flex:0 0 auto;width:26px;display:flex;align-items:center;justify-content:center;color:#94a3b8}
         @media(max-width:680px){.tqm-loop-grid{flex-direction:column}.tqm-loop-connector{width:100%;height:20px;transform:rotate(90deg)}}
       `}</style>
-      <div className="tqm-loop-head"><h2>Vòng can thiệp chất lượng</h2><p>Finding → RCA/Action → CAPA → đánh giá hiệu lực → cải tiến duy trì.</p></div>
+      <div className="tqm-loop-head"><h2>Vòng can thiệp chất lượng</h2><p>Điểm chưa đạt → RCA/việc khắc phục → CAPA → đánh giá hiệu lực → cải tiến duy trì.</p></div>
       <div className="tqm-loop-grid">
         {stages.map((stage, i) => <>
           <Link href={stage.href} className={`tqm-loop-card ${stage.tone}`} key={stage.label}>

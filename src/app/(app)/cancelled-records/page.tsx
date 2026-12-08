@@ -10,14 +10,12 @@ import { createClient } from "@/lib/supabase/server";
 import { getWorkYear } from "@/lib/work-year";
 
 const TYPE_LABELS: Record<string, string> = {
-  ACTION: "Tác vụ / Action",
+  ACTION: "Tác vụ / việc khắc phục",
   PROGRAM: "Kế hoạch",
-  DIRECTIVE: "Chỉ đạo / Yêu cầu",
-  REPORT: "Báo cáo",
   INSPECTION: "Tiếp đoàn",
   INDICATOR_MEASUREMENT: "Kỳ đo chỉ số",
   MONITORING: "Đợt giám sát",
-  FINDING: "Finding",
+  FINDING: "Điểm chưa đạt",
   INCIDENT: "Sự cố",
   CAPA: "CAPA",
   RISK: "Rủi ro",
@@ -26,7 +24,7 @@ const TYPE_LABELS: Record<string, string> = {
   IMPROVEMENT_PROPOSAL: "Đề xuất cải tiến",
   ASSESSMENT: "Tự đánh giá",
   EXTERNAL_ASSESSMENT: "Đánh giá ngoài",
-  AUDIT: "Audit / Tracer",
+  AUDIT: "Đánh giá nội bộ / Truy vết",
   SAFETY_ALERT: "Bài học / Cảnh báo",
   FEEDBACK: "Phản ánh / Góp ý",
 };

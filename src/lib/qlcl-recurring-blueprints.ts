@@ -24,10 +24,7 @@ export type QlclRecurringBlueprint = {
   weekOfMonth?: number;
   startMonth?: number;
   priority?: "LOW" | "NORMAL" | "HIGH" | "URGENT" | "CRITICAL";
-  automationKind?: "ACTION" | "MONITORING" | "REPORT";
-  automationReportRecipient?: string;
-  automationReportMethod?: string;
-  automationReportType?: string;
+  automationKind?: "ACTION" | "MONITORING";
   endDate?: string;
   automationChecklistCode?: string;
   automationTargetArea?: string;
@@ -97,7 +94,7 @@ export const QLCL_RECURRING_BLUEPRINTS: QlclRecurringBlueprint[] = [
     cadence:"WEEKLY", criteria:["D3.2"], departmentHint:"Phòng Quản lý chất lượng", ownerHint:"QLCL",
     expectedResult:"Kết quả tuần được tổng hợp và phản hồi đúng đơn vị phụ trách.",
     evidenceRequirement:"Bản tổng hợp tuần; phản hồi/đôn đốc; danh sách việc tồn.",
-    description:"Tổng hợp giám sát, sự cố, tồn tại và Action trong tuần để phản hồi khoa/phòng.",
+    description:"Tổng hợp giám sát, sự cố, tồn tại và nhiệm vụ trong tuần để phản hồi khoa/phòng.",
     scheduleHint:"Cuối mỗi tuần.", scheduleNeedsChoice:true, weekday:"FR", priority:"NORMAL",
   },
   {
@@ -139,7 +136,7 @@ export const QLCL_RECURRING_BLUEPRINTS: QlclRecurringBlueprint[] = [
     evidenceRequirement:"Báo cáo chất lượng tháng; bằng chứng trình/nhận; kết luận chỉ đạo nếu có.",
     description:"Tổng hợp chỉ số, giám sát, sự cố, tồn tại và tiến độ cải tiến thành báo cáo tháng.",
     scheduleHint:"Trước ngày 10 tháng sau; cần chọn ngày trình nội bộ.", scheduleNeedsChoice:true, monthDay:8, priority:"HIGH",
-    automationKind:"REPORT", automationReportRecipient:"Ban Giám đốc", automationReportType:"Báo cáo chất lượng tháng",
+    automationKind:"ACTION",
   },
   {
     code:"HTh-06", title:"Cập nhật hồ sơ minh chứng theo mã tiêu chí", sourceLabel:SOURCE,
@@ -168,7 +165,7 @@ export const QLCL_RECURRING_BLUEPRINTS: QlclRecurringBlueprint[] = [
   {
     code:"HQ-03", title:"Đánh giá tiến độ kế hoạch cải tiến và các đề án", sourceLabel:SOURCE,
     cadence:"QUARTERLY", criteria:["D1.2"], departmentHint:"Phòng Quản lý chất lượng", ownerHint:"QLCL",
-    expectedResult:"Tiến độ đề án và Action được rà soát; blocker và việc trễ có người xử lý.",
+    expectedResult:"Tiến độ đề án và nhiệm vụ được rà soát; blocker và việc trễ có người xử lý.",
     evidenceRequirement:"Báo cáo/biên bản rà soát tiến độ; danh sách blocker và hành động tiếp theo.",
     description:"Rà soát tiến độ danh mục đề án cải tiến, SMART/PDSA và Action.",
     scheduleHint:"Mỗi quý; nguồn không ấn định ngày.", scheduleNeedsChoice:true, monthDay:20, priority:"HIGH",
@@ -188,7 +185,7 @@ export const QLCL_RECURRING_BLUEPRINTS: QlclRecurringBlueprint[] = [
     evidenceRequirement:"Báo cáo chất lượng quý; bằng chứng trình/gửi; phản hồi tiếp nhận nếu có.",
     description:"Tổng hợp tình hình chất lượng quý cho Ban Giám đốc và cơ quan quản lý khi được yêu cầu.",
     scheduleHint:"Mỗi quý; cần chọn ngày chốt/trình.", scheduleNeedsChoice:true, monthDay:28, priority:"NORMAL",
-    automationKind:"REPORT", automationReportType:"Báo cáo chất lượng quý",
+    automationKind:"ACTION",
   },
   {
     code:"6T-01", title:"Tự kiểm tra giữa năm theo 83 tiêu chí", sourceLabel:SOURCE,
@@ -275,7 +272,7 @@ export const QLCL_RECURRING_BLUEPRINTS: QlclRecurringBlueprint[] = [
     cadence:"YEARLY", criteria:["D3.1"], departmentHint:"Phòng Quản lý chất lượng", ownerHint:"QLCL",
     expectedResult:"Tồn tại sau kiểm tra được chuyển thành kế hoạch hành động có người, hạn và minh chứng.",
     evidenceRequirement:"Kế hoạch khắc phục; bảng theo dõi Action; bằng chứng đóng tồn tại.",
-    description:"Chuyển nhận xét/kiến nghị của đoàn thành Action theo dõi đến khi đóng.",
+    description:"Chuyển nhận xét/kiến nghị của đoàn thành nhiệm vụ theo dõi đến khi đóng.",
     scheduleHint:"Trong 30 ngày sau kiểm tra; cần chọn ngày sau khi có biên bản chính thức.", scheduleNeedsChoice:true, startMonth:7, monthDay:15, priority:"CRITICAL",
   },
   {
@@ -293,7 +290,7 @@ export const QLCL_RECURRING_BLUEPRINTS: QlclRecurringBlueprint[] = [
     evidenceRequirement:"Báo cáo định kỳ gần nhất; kết xuất phần mềm cùng kỳ; bằng chứng gửi/tiếp nhận.",
     description:"Thực hiện báo cáo định kỳ về Sở Y tế và đối chiếu số liệu báo cáo với số liệu trên phần mềm.",
     scheduleHint:"Ngày 15 hằng tháng đến 15/12/2026.", scheduleNeedsChoice:false, monthDay:15, priority:"HIGH", endDate:"2026-12-15",
-    automationKind:"REPORT", automationReportRecipient:"Sở Y tế", automationReportType:"Báo cáo KSK định kỳ",
+    automationKind:"ACTION",
   },
   {
     code:"GS-TRUOTNGA-2026", title:"Giám sát các vị trí có nguy cơ trượt, ngã", sourceLabel:"Kế hoạch giám sát các vị trí có nguy cơ trượt, ngã năm 2026",

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 const read = (p: string) => readFileSync(p, "utf8");
 
 // Tự rà theo đúng lớp lỗi "4 mắt" đã sửa cho EMR go-live gate (tách quyền
-// verify, chặn tự xác minh), CAPA (chặn tự phê duyệt), và Action cá nhân
+// verify, chặn tự xác minh), CAPA (chặn tự phê duyệt), và việc khắc phục cá nhân
 // (20261026_action_verify_self_block_v1.sql) — chỉ số chất lượng đã tách
 // riêng indicators.enter/indicators.verify đúng ý định "người xác minh
 // phải khác người nhập", nhưng nhánh VERIFY của

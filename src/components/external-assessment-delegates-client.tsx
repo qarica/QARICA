@@ -48,6 +48,7 @@ export function ExternalAssessmentDelegatesClient({ recordId, canManage }: { rec
 
   useEffect(() => {
     loadAll();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ nạp lại khi đổi hồ sơ; loadAll là hàm cục bộ dùng state mới nhất
   }, [recordId]);
 
   async function add(e: React.FormEvent) {

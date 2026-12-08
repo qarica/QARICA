@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
-// Tự rà theo đúng lớp lỗi "4 mắt" đã sửa cho EMR go-live gate, CAPA, Action
+// Tự rà theo đúng lớp lỗi "4 mắt" đã sửa cho EMR go-live gate, CAPA, việc khắc phục
 // cá nhân, và chỉ số chất lượng: đợt Giám sát (5S/bảng kiểm chung) tách
 // riêng quyền monitoring.perform (đi kiểm tra) và checklists.manage
 // (Phòng QLCL xác nhận) - đúng ý định "người xác nhận phải khác người đi

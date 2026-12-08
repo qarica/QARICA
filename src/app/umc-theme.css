@@ -87,13 +87,7 @@
 /* Cỡ chữ nền dễ đọc, không to quá */
 .workspace-app main{font-size:14.5px;line-height:1.5}
 .workspace-app .page-header h1{font-size:clamp(21px,2.1vw,26px)!important}
-/* màn hình rộng: thẻ chia 3 cột, nhãn nằm trên giá trị để thẻ không bị quá dài */
-@media(min-width:900px){
-  .workspace-app table.umc-cards tbody tr{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 18px;padding:10px 16px}
-  .workspace-app table.umc-cards tbody td{grid-template-columns:1fr;gap:2px;border-bottom:0!important;padding:5px 0!important}
-  .workspace-app table.umc-cards tbody td[colspan]{grid-column:1/-1}
-  .workspace-app table.umc-cards tbody td:last-child{grid-column:1/-1;border-top:1px dashed #d9e2ee!important;padding-top:8px!important}
-}
+/* Màn hình rộng: KHÔNG chia thẻ nhiều cột — mỗi bản ghi giữ 1 hàng (thẻ chỉ dùng cho màn hẹp). */
 .workspace-app table.umc-cards tbody td>*{justify-self:start;max-width:100%}
 .workspace-app table.umc-cards tbody td>.status-badge,.workspace-app table.umc-cards tbody td>.pill{width:fit-content}
 
@@ -101,7 +95,8 @@
 /* Bảng rộng trên màn hình lớn: ép vừa khung, ô xuống dòng; chỉ khi vẫn tràn mới chuyển thẻ */
 .workspace-app table.umc-fit{width:100%!important;min-width:0!important;table-layout:auto}
 .workspace-app table.umc-fit :is(th,td){white-space:normal!important;padding:8px 6px!important;min-width:0!important;max-width:none!important}
-.workspace-app table.umc-fit :is(.button,.status-badge){white-space:nowrap}
+.workspace-app table.umc-fit .status-badge{white-space:nowrap}
+.workspace-app table.umc-fit .button{white-space:normal;text-align:left;line-height:1.3;height:auto;padding-top:5px;padding-bottom:5px}
 .workspace-app table.umc-fit td{overflow-wrap:break-word}
 .workspace-app table.umc-fit th{overflow-wrap:normal;word-break:normal}
 .workspace-app .status-badge{white-space:nowrap}
@@ -115,8 +110,10 @@
 .workspace-app [class*="grid"]>.panel .tqm-donut-wrap{align-content:center;height:100%}
 /* Biểu đồ tròn: chú giải sát biểu đồ, không dạt hẳn sang phải */
 .workspace-app .tqm-donut-wrap{grid-template-columns:auto minmax(0,280px)!important;justify-content:center;gap:28px!important}
-.workspace-app .tqm-donut-legend>div{grid-template-columns:10px auto auto!important;justify-content:start;gap:10px!important}
-.workspace-app .tqm-donut-legend strong{margin-left:10px}
+/* Chú giải: một lưới chung cho mọi dòng để cột số thẳng hàng (trước đây mỗi dòng là lưới riêng nên số lệch nhau). */
+.workspace-app .tqm-donut-legend{grid-template-columns:10px max-content max-content;column-gap:10px;row-gap:10px;justify-content:start;align-items:center}
+.workspace-app .tqm-donut-legend>div{display:contents}
+.workspace-app .tqm-donut-legend strong{margin-left:10px;text-align:right}
 /* Biểu đồ đường: không phóng quá cao */
 .workspace-app .tqm-trend svg{max-height:260px}
 @media(max-width:640px){.workspace-app .tqm-donut-wrap{grid-template-columns:1fr!important}}
@@ -298,11 +295,11 @@ table.role-matrix td:not(:first-child) input[type=checkbox]{margin:0}
 @media(max-width:1100px){.workspace-app .doc-form-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Ô chỉ số của Kiểm soát tài liệu / Đào tạo / Tự đọc hiểu: dải màu trên cùng như mọi ô KPI khác (thay viền trái) */
-.workspace-app .mobile-workflow-kpi>div{position:relative;overflow:hidden;border:1px solid #d9e2ee!important;border-left-width:1px!important;border-radius:var(--umc-r-sm)!important;padding-top:18px!important;box-shadow:var(--umc-shadow)}
-.workspace-app .mobile-workflow-kpi>div::before{content:"";position:absolute;left:0;top:0;right:0;height:5px;background:var(--umc-blue-dot)}
-.workspace-app .mobile-workflow-kpi>div:nth-child(4n+2)::before{background:var(--umc-green-dot)}
-.workspace-app .mobile-workflow-kpi>div:nth-child(4n+3)::before{background:var(--umc-amber-dot)}
-.workspace-app .mobile-workflow-kpi>div:nth-child(4n+4)::before{background:var(--umc-violet-dot)}
+.workspace-app :is(.mobile-workflow-kpi,.mobile-workflow-kpis)>div{position:relative;overflow:hidden;border:1px solid #d9e2ee!important;border-left-width:1px!important;border-radius:var(--umc-r-sm)!important;padding-top:18px!important;box-shadow:var(--umc-shadow)}
+.workspace-app :is(.mobile-workflow-kpi,.mobile-workflow-kpis)>div::before{content:"";position:absolute;left:0;top:0;right:0;height:5px;background:var(--umc-blue-dot)}
+.workspace-app :is(.mobile-workflow-kpi,.mobile-workflow-kpis)>div:nth-child(4n+2)::before{background:var(--umc-green-dot)}
+.workspace-app :is(.mobile-workflow-kpi,.mobile-workflow-kpis)>div:nth-child(4n+3)::before{background:var(--umc-amber-dot)}
+.workspace-app :is(.mobile-workflow-kpi,.mobile-workflow-kpis)>div:nth-child(4n+4)::before{background:var(--umc-violet-dot)}
 
 /* Bảng trong panel: chữ ô đầu/cuối không sát mép khung (vd Sổ rủi ro) */
 .workspace-app .panel>.table-wrap{margin:0 16px 16px;width:auto}
@@ -341,7 +338,7 @@ table.role-matrix td:not(:first-child) input[type=checkbox]{margin:0}
 .workspace-app table.umc-fit :is(th,td):last-child{padding-right:14px!important}
 /* Hàng KPI 6 ô: 6 ô một hàng (rộng), 3 ô/hàng (vừa), 2 ô/hàng (hẹp) - không để 5 + 1 */
 .workspace-app :is(.kpi-grid,.kpis,.kpi-row,.iq-kpis):has(>:nth-child(6):last-child){grid-template-columns:repeat(6,minmax(0,1fr))!important}
-@media(max-width:1100px){.workspace-app :is(.kpi-grid,.kpis,.kpi-row,.iq-kpis):has(>:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:760px){.workspace-app :is(.kpi-grid,.kpis,.kpi-row,.iq-kpis):has(>:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:600px){.workspace-app :is(.kpi-grid,.kpis,.kpi-row,.iq-kpis):has(>:nth-child(6):last-child){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 /* Việc của tôi: cột Loại đủ rộng để không bẻ 3-5 dòng; nhãn ô ma trận thu gọn được xuống dòng thay vì cắt "..." */
 .workspace-app .tqm-my-work .all-table :is(th,td):nth-child(3){min-width:100px}
@@ -548,3 +545,600 @@ table.role-matrix td:not(:first-child) input[type=checkbox]{margin:0}
 .workspace-app table.umc-cards tr:has(>td[data-stt-span]){display:block!important}
 .workspace-app table:not(.umc-cards) td[data-stt-span] .empty-state{width:100%;max-width:none;box-sizing:border-box}
 .workspace-app .ls-qty{white-space:nowrap}
+
+/* ===== UMC v2 (05/12/2026): nhẹ, phẳng, nền xanh nhạt; dải tiêu đề tràn mép thẻ; bớt thẻ lồng thẻ ===== */
+:root{--umc-page:#eaf1fa;--umc-line:#dbe5f1;--umc-brand:#1d5fd0}
+html,body,.workspace-app,.workspace-app main.content{background:var(--umc-page)!important}
+.workspace-app .panel,.workspace-app .modal-card{border-color:var(--umc-line)!important;box-shadow:0 1px 2px rgba(32,58,114,.06)!important}
+/* thẻ lồng trong thẻ: phẳng, không bóng */
+.workspace-app .panel .panel{box-shadow:none!important;border-color:#e4ebf5!important;border-radius:12px!important}
+/* nút chính: xanh đặc, gọn, không gradient navy */
+.workspace-app .button.primary{background:var(--umc-brand)!important;border-color:var(--umc-brand)!important;box-shadow:none!important;min-height:40px;border-radius:10px!important;font-weight:600!important}
+.workspace-app .button.primary:hover{background:#174fb0!important;transform:none!important;box-shadow:0 2px 8px rgba(29,95,208,.25)!important}
+/* thanh nhấn mỏng hơn */
+.workspace-app .page-header{box-shadow:inset 0 3px 0 var(--umc-blue-dot),0 1px 2px rgba(32,58,114,.06)!important}
+.workspace-app .kpi-tile::before{height:3px!important}
+.workspace-app .kpi-tile{padding-top:12px!important}
+@media(max-width:640px){
+  .workspace-app main.content{padding-left:10px!important;padding-right:10px!important}
+  /* dải tiêu đề tràn hết mép thẻ (thẻ mobile có padding 14px) */
+  .workspace-app .panel:has(>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head)){padding:14px!important}
+  .workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head){margin:-14px -14px 12px!important;border-radius:16px 16px 0 0}
+  .workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head)::before{left:16px}
+}
+
+/* ===== UMC v3 (05/12/2026): "đẹp từ UMC trở lên" - nền chuyển sắc nhẹ, thẻ nổi mềm, dải tiêu đề đậm nét,
+   chữ dễ đọc, vùng chạm >=44px, số KPI theo tông màu, tab dạng viên, chuyển động tinh tế ===== */
+html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%) fixed!important}
+.workspace-app,.workspace-app main.content{background:transparent!important}
+.workspace-app .panel,.workspace-app .modal-card{border-radius:18px!important;border:1px solid rgba(150,178,216,.38)!important;box-shadow:0 1px 2px rgba(31,64,128,.05),0 8px 24px rgba(31,64,128,.07)!important;transition:box-shadow .18s ease,transform .18s ease}
+.workspace-app .panel .panel{border-radius:14px!important}
+/* dải tiêu đề: chữ 16px đậm cùng tông, số đếm thành viên thuốc */
+.workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head){background:linear-gradient(90deg,var(--u-bg),color-mix(in srgb,var(--u-bg) 55%,#fff))!important;border-radius:18px 18px 0 0}
+.workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head) :is(h2,h3,strong){font-size:16px!important;font-weight:700!important;letter-spacing:-.005em}
+.workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head) :is(.badge,.count,.pill){background:#fff!important;color:var(--u-ink)!important;box-shadow:0 1px 2px rgba(31,64,128,.12)}
+/* KPI: số lớn theo tông màu */
+.workspace-app .kpi-tile{border-radius:16px!important;border-color:rgba(150,178,216,.38)!important;box-shadow:0 1px 2px rgba(31,64,128,.05),0 6px 16px rgba(31,64,128,.06)!important}
+.workspace-app .kpi-tile .kpi-tile-value{font-weight:800!important;letter-spacing:-.02em;color:var(--umc-blue-ink)}
+.workspace-app .kpi-tile.tone-green .kpi-tile-value{color:var(--umc-green-ink)}
+.workspace-app .kpi-tile.tone-amber .kpi-tile-value{color:var(--umc-amber-ink)}
+.workspace-app .kpi-tile.tone-red .kpi-tile-value{color:#b42318}
+.workspace-app .kpi-tile.tone-purple .kpi-tile-value,.workspace-app .kpi-tile.tone-violet .kpi-tile-value{color:var(--umc-violet-ink)}
+.workspace-app .kpi-tile .kpi-tile-label{color:#4a607b!important;font-weight:600!important}
+/* chip: nổi nhẹ như UMC */
+.workspace-app :is(.status-badge,.badge,.pill,.chip){box-shadow:0 1px 2px rgba(31,64,128,.08)}
+/* ô nhập: bo 12px, viền rõ, vòng focus xanh */
+.workspace-app :is(input:not([type=checkbox]):not([type=radio]),select,textarea){border-radius:12px!important;border-color:#c9d8ec!important;background-color:#fff}
+.workspace-app :is(input,select,textarea):focus-visible{outline:none!important;border-color:var(--umc-brand)!important;box-shadow:0 0 0 4px rgba(29,95,208,.14)!important}
+.workspace-app :is(.button,button.button,a.button){transition:background .15s,box-shadow .15s,transform .1s}
+.workspace-app .button:not(.primary){border-radius:10px!important;border-color:#c9d8ec!important;background:#fff}
+.workspace-app .button:not(.primary):hover{background:#f2f7fe!important;border-color:#9db9e0!important}
+/* tab dạng viên */
+.workspace-app :is(.segmented,.seg,.view-tabs,.tabs,.tab-bar){background:#e6eefa!important;border-radius:999px!important;padding:3px!important}
+.workspace-app :is(.segmented,.seg,.view-tabs,.tabs,.tab-bar) :is(button,a){border-radius:999px!important}
+.workspace-app :is(.segmented,.seg,.view-tabs,.tabs,.tab-bar) :is(button,a)[aria-pressed=true],.workspace-app :is(.segmented,.seg,.view-tabs,.tabs,.tab-bar) :is(button,a).active,.workspace-app :is(.segmented,.seg,.view-tabs,.tabs,.tab-bar) :is(button,a)[aria-selected=true]{background:#fff!important;color:var(--umc-brand)!important;box-shadow:0 1px 3px rgba(31,64,128,.18)}
+/* thanh trên cùng: kính mờ */
+.workspace-app header.topbar,.workspace-app .topbar{background:rgba(255,255,255,.86)!important;backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid rgba(150,178,216,.35)!important;box-shadow:0 2px 12px rgba(31,64,128,.05)!important}
+@media(max-width:640px){
+  /* vùng chạm >=44px, chữ đọc thoải mái */
+  .workspace-app :is(.button,button.button){min-height:44px}
+  .workspace-app :is(input:not([type=checkbox]):not([type=radio]),select){min-height:44px}
+  .workspace-app .panel{font-size:14px}
+  .workspace-app .panel :is(.muted,small,.caption){font-size:12.5px}
+  .workspace-app :is(.status-badge,.badge,.pill,.chip){font-size:12.5px!important}
+  .workspace-app .page-header h1{font-size:22px!important;line-height:1.25}
+  .workspace-app .button:active{transform:scale(.98)}
+}
+@media(hover:hover){.workspace-app .panel:hover{box-shadow:0 2px 4px rgba(31,64,128,.06),0 12px 28px rgba(31,64,128,.09)!important}}
+@media(prefers-reduced-motion:reduce){.workspace-app .panel,.workspace-app .button{transition:none!important}}
+/* Ô chỉ số cục bộ (Công văn đến…) cùng ngôn ngữ với KPI chung */
+.workspace-app .doc-overview-kpis>div{border:1px solid rgba(150,178,216,.38)!important;border-top:3px solid var(--umc-blue-dot)!important;border-radius:16px!important;box-shadow:0 1px 2px rgba(31,64,128,.05),0 6px 16px rgba(31,64,128,.06)!important;background:#fff!important}
+.workspace-app .doc-overview-kpis>div:nth-child(2){border-top-color:var(--umc-amber-dot)!important}
+.workspace-app .doc-overview-kpis>div:nth-child(3){border-top-color:#e5484d!important}
+.workspace-app .doc-overview-kpis>div strong{font-weight:800!important;letter-spacing:-.02em}
+/* Tiêu đề trang: nền chuyển sắc nhẹ, biểu tượng thành ô bo tròn nổi */
+.workspace-app .page-header{background:linear-gradient(135deg,#fff 0,#f3f8ff 100%)!important;border-radius:18px!important}
+.workspace-app .page-header :is(.page-icon,.icon-box,.ph-icon){background:var(--umc-blue)!important;color:var(--umc-blue-ink)!important;border-radius:14px!important;box-shadow:0 1px 3px rgba(31,64,128,.15)}
+
+/* ===== Bố cục (05/12/2026) ===== */
+/* Trạng thái rỗng gọn lại: không chiếm cả khối lớn chỉ để nói "chưa có dữ liệu". */
+.workspace-app .panel .empty-state{padding:14px 12px!important;min-height:0!important;font-size:12.5px;color:#64748b}
+/* ===== Bảng (05/12/2026) ===== */
+/* Tiêu đề cột đồng bộ MỌI bảng trên desktop: chữ thường, đậm 600, không giãn chữ (trước đây chỗ HOA chỗ thường
+   do mỗi trang tự khai báo text-transform riêng; ép một quy tắc duy nhất, kể cả bảng không có <thead>). */
+.workspace-app table th,.workspace-app table thead th{text-transform:none!important;letter-spacing:0!important;font-weight:600!important;font-size:12.5px;color:#35547a}
+/* DataTable đặt thẳng trong thẻ không có padding (vd Hồ sơ năng lực hành nghề): thanh "N dòng / Xuất Excel",
+   bảng và phân trang không còn sát mép thẻ. */
+.workspace-app .panel>.dt-root{padding:0 14px 14px}
+.workspace-app .panel>.dt-root .dt-bar{padding-left:0;padding-right:0}
+
+/* ===== Kỷ luật màu (05/12/2026): màu CHỈ dành cho trạng thái; thông tin thường dùng trung tính ===== */
+/* Ngày, số hiệu, cơ quan ban hành, hạn, loại công văn: xám trung tính (loại công văn phân biệt bằng viền, không bằng màu). */
+.workspace-app :is(.doc-item-meta,.mw-chips,.dp-doc-meta) :is(.chip,.code-pill){background:#eef2f7!important;color:#475569!important;border:1px solid transparent!important;box-shadow:none!important}
+.workspace-app :is(.doc-item-meta,.mw-chips) .chip.chip-type{background:#fff!important;border-color:#cbd5e1!important;color:#334155!important;font-weight:600!important}
+/* Việc của tôi: chỉ P1 (đỏ) và P2 (hổ phách) có màu; P3/P4 trung tính. "Hôm nay" không tô cam (chỉ "Quá hạn" đỏ). */
+.workspace-app .p-badge.info{background:#fff1dc!important;color:#9a4a07!important}
+.workspace-app .p-badge.warning,.workspace-app .p-badge.muted{background:#eef2f7!important;color:#475569!important}
+.workspace-app .tqm-my-work .mw-chip.warning:not(.active) b{color:#475569!important}
+
+/* ===== Lịch công tác — gọn, chuyên nghiệp, có khối "Cần chú ý" ===== */
+.workspace-app .quality-calendar-page .cal-legend-row{display:flex!important;flex-wrap:wrap;gap:6px;padding:10px 14px!important;border-bottom:1px solid #e6edf3;background:#fff}
+.workspace-app .quality-calendar-page .cal-chip{display:inline-flex!important;align-items:center;gap:6px;padding:4px 10px!important;border:1px solid #dbe4ec!important;border-radius:999px!important;background:#fff!important;color:#334155!important;font-size:12px!important;font-weight:600!important;text-decoration:none;min-height:0!important}
+.workspace-app .quality-calendar-page .cal-chip b{font-weight:700;color:#64748b;font-size:11px}
+.workspace-app .quality-calendar-page .cal-chip.off{opacity:.45;text-decoration:line-through}
+.workspace-app .quality-calendar-page .cal-chip:hover{border-color:#94a3b8!important}
+.workspace-app .quality-calendar-page .calendar-kind-switch{display:none!important}
+.workspace-app .quality-calendar-page .calendar-weekday{background:#f8fafc!important;color:#64748b!important;font-size:11px!important;font-weight:700!important;letter-spacing:.02em}
+.workspace-app .quality-calendar-page .calendar-cell{min-height:118px!important;padding:6px!important}
+.workspace-app .quality-calendar-page .calendar-cell.sunday{background:#fafbfc!important;box-shadow:none!important}
+.workspace-app .quality-calendar-page .calendar-cell.holiday{background:#fff5f5!important;box-shadow:none!important}
+.workspace-app .quality-calendar-page .calendar-cell.today{background:#f0f7ff!important;box-shadow:inset 0 0 0 2px #2563eb!important}
+.workspace-app .quality-calendar-page .calendar-day-number{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:999px;font-size:12px!important;font-weight:700!important;color:#334155}
+.workspace-app .quality-calendar-page .calendar-cell.today .calendar-day-number{background:#2563eb;color:#fff}
+.workspace-app .quality-calendar-page .calendar-event{border-radius:6px!important;padding:3px 6px!important;font-size:11px!important;margin-top:3px!important}
+.workspace-app .quality-calendar-page .calendar-event small{display:none!important}
+.workspace-app .quality-calendar-page .calendar-body{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;align-items:start}
+@media(max-width:1100px){.workspace-app .quality-calendar-page .calendar-body{grid-template-columns:minmax(0,1fr)}}
+.workspace-app .cal-focus{border:1px solid #e2e8f0;border-radius:12px;background:#fff;padding:12px!important}
+.workspace-app .cal-focus h3{margin:0 0 8px;font-size:14px;font-weight:700;color:#0f172a}
+.workspace-app .cal-focus-group{margin-bottom:10px}
+.workspace-app .cal-focus-label{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:#64748b;margin-bottom:4px}
+.workspace-app .cal-focus-group.overdue .cal-focus-label{color:#b91c1c}
+.workspace-app .cal-focus-group.today .cal-focus-label{color:#b45309}
+.workspace-app .cal-focus-item{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-top:1px solid #f1f5f9;font-size:12.5px;color:#1e293b;text-decoration:none}
+.workspace-app .cal-focus-date{flex:0 0 auto;font-weight:700;color:#64748b;font-size:11.5px}
+.workspace-app .cal-focus-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.workspace-app a.cal-focus-item:hover .cal-focus-title{text-decoration:underline}
+.workspace-app .cal-focus-empty{font-size:12.5px;color:#64748b;padding:6px 0}
+
+/* Lịch: mốc ĐÃ XONG phải khác hẳn mốc còn mở — xám phẳng, gạch ngang, dấu ✓ (không chỉ mờ nhẹ) */
+.workspace-app .quality-calendar-page .calendar-event.success,
+.workspace-app .quality-calendar-page .calendar-agenda-item.success{opacity:1!important;background:#f1f5f9!important;border-left-color:#94a3b8!important;color:#64748b!important}
+.workspace-app .quality-calendar-page .calendar-event.success strong,
+.workspace-app .quality-calendar-page .calendar-agenda-item.success strong{text-decoration:line-through;text-decoration-color:#94a3b8;font-weight:500!important}
+.workspace-app .quality-calendar-page .cal-done-mark{color:#16a34a;font-weight:800;text-decoration:none;display:inline-block}
+.workspace-app .quality-calendar-page .calendar-event.success small{color:#94a3b8!important}
+
+/* Thư viện văn bản: ngày xem xét lại + huy hiệu không dính sát nhau */
+.workspace-app .dp-review{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+/* Thẻ văn bản đã có huy hiệu rà soát ở đầu thẻ — không lặp lại ở phần chi tiết */
+.workspace-app .dp-doc-detail .dp-review .status-badge{display:none!important}
+
+/* Bảng kiểm quy trình kỹ thuật dựng sẵn */
+.workspace-app .procedure-presets h2{margin:2px 0 4px;font-size:17px}
+.workspace-app .procedure-presets-dept{display:block;max-width:420px;margin:10px 0}
+.workspace-app .procedure-presets-list{display:grid;gap:10px}
+.workspace-app .procedure-preset-card{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px;border:1px solid #e2e8f0;border-radius:12px;background:#fff}
+.workspace-app .procedure-preset-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.workspace-app .procedure-preset-meta span{padding:2px 9px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:12px;font-weight:600}
+@media(max-width:680px){.workspace-app .procedure-preset-card{flex-direction:column;align-items:stretch}}
+
+/* Quản lý HSBA: phiếu chấm - nút kết quả ngay cạnh tiêu chí, chấm cả nhóm / cả phiếu */
+.workspace-app .hsba-score{display:grid;gap:12px}
+.workspace-app .hsba-score-toolbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid #d9e2ee;border-radius:var(--umc-r);background:#fff;box-shadow:var(--umc-shadow)}
+.workspace-app .hsba-score-progress{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px}
+.workspace-app .hsba-score-fail-count{color:#c2262b;font-weight:600}
+.workspace-app .hsba-score-bar{display:block;width:140px;height:6px;border-radius:999px;background:#e5e9f2;overflow:hidden;margin-left:6px}
+.workspace-app .hsba-score-bar>span{display:block;height:100%;background:var(--umc-blue-dot);transition:width .2s}
+.workspace-app .hsba-score-actions{display:flex;gap:8px;flex-wrap:wrap}
+.workspace-app .hsba-score-group{display:grid;gap:8px;padding:0 0 10px;border:1px solid #d9e2ee;border-radius:var(--umc-r);background:#fff;box-shadow:var(--umc-shadow);overflow:hidden}
+.workspace-app .hsba-score-group-head{position:relative;display:flex;align-items:center;gap:10px;padding:13px 18px 13px 40px;background:var(--umc-blue);color:var(--umc-blue-ink);border-bottom:1px solid rgba(15,76,129,.08)}
+.workspace-app .hsba-score-group-head::before{content:"";position:absolute;left:18px;top:50%;width:11px;height:11px;margin-top:-5.5px;border-radius:50%;background:var(--umc-blue-dot);box-shadow:0 0 0 4px rgba(43,127,208,.18)}
+.workspace-app .hsba-score-group-head strong{flex:1;min-width:0}
+.workspace-app .hsba-score-group-count{font-size:12px;font-weight:600;padding:3px 11px;border-radius:999px;background:#fff;color:var(--umc-blue-ink)}
+.workspace-app .hsba-score-item.is-pass{border-color:#b6e0c4;background:var(--umc-green)}
+.workspace-app .hsba-score-item.is-fail{border-color:#f3b9bb;background:#fdecec}
+.workspace-app .hsba-score-item.is-partial{border-color:#f5cf9f;background:var(--umc-amber)}
+.workspace-app .hsba-score-title{display:flex;gap:10px;line-height:1.45;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.workspace-app .hsba-score-no{flex:0 0 auto;min-width:22px;color:#64748b;font-weight:500}
+
+/* Quản lý HSBA: gắn bảng kiểm với văn bản trong Thư viện */
+.workspace-app .hsba-doc-picker{display:grid;gap:8px}
+.workspace-app .hsba-doc-picker-label{display:grid;gap:4px;font-size:13px;font-weight:600;color:#334155}
+.workspace-app .hsba-doc-picker-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:280px;overflow:auto}
+.workspace-app .hsba-doc-picker-item{display:grid;gap:2px;width:100%;text-align:left;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+.workspace-app .hsba-doc-picker-item:hover{border-color:#93a8e8;background:#f5f8ff}
+.workspace-app .hsba-doc-linked{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#f8fafc;font-size:14px}
+
+/* Quản lý HSBA: kiểm một hồ sơ, tối đa 3 phép kiểm */
+.workspace-app .hsba-check-grid{display:grid;gap:12px;margin-top:12px}
+.workspace-app .hsba-check-card{border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px 14px}
+.workspace-app .hsba-check-card.is-on{border-color:#93a8e8;background:#fbfcff}
+.workspace-app .hsba-check-head{display:flex;align-items:flex-start;gap:10px}
+.workspace-app .hsba-check-head small{font-weight:400}
+.workspace-app .hsba-check-body{display:grid;gap:10px;margin-top:10px}
+.workspace-app .hsba-check-template{display:flex;gap:8px;flex-wrap:wrap}
+.workspace-app .hsba-check-template select{flex:1 1 280px;min-width:0}
+
+/* Quản lý HSBA: màn Hôm nay */
+.workspace-app .hsba-today-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 16px 16px}
+.workspace-app .hsba-today-card{border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px 14px;min-width:0}
+.workspace-app .hsba-today-card h3{margin:0 0 8px;font-size:14px;color:#172554}
+.workspace-app .hsba-today-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.workspace-app .hsba-today-list li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.workspace-app .hsba-today-list li.is-danger{color:#b42318;font-weight:600}
+.workspace-app .hsba-today-list li.is-warning{color:#92400e;font-weight:600}
+.workspace-app .hsba-today-recent{grid-column:1/-1}
+.workspace-app .hsba-today-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.workspace-app .hsba-today-stats div{display:grid;gap:2px}
+.workspace-app .hsba-today-stats strong{font-size:22px;color:#172554}
+.workspace-app .hsba-today-stats span{font-size:12px;color:#64748b}
+.workspace-app .hsba-recur-badge{margin-left:8px;font-size:12px}
+@media(max-width:860px){.workspace-app .hsba-today-grid{grid-template-columns:1fr}}
+
+/* Panel lồng trong panel không có padding riêng: tiêu đề dính viền (Bảng kiểm QTKT dựng sẵn) */
+.workspace-app .procedure-presets{padding:16px 18px}
+
+/* Quản lý HSBA: danh sách mẫu bảng kiểm dạng thẻ + trình sửa full width */
+.workspace-app .hsba-tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.workspace-app .hsba-tpl-card{display:grid;gap:6px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer}
+.workspace-app .hsba-tpl-card.is-selected{border-color:#1d4ed8;background:#eef2ff}
+.workspace-app .hsba-tpl-card strong{line-height:1.35}
+.workspace-app .hsba-tpl-meta{display:flex;gap:6px;flex-wrap:wrap;font-size:12px}
+.workspace-app .hsba-tpl-details{border:1px solid var(--line);border-radius:14px;background:#fff;padding:10px 14px}
+.workspace-app .hsba-tpl-details>summary{cursor:pointer;font-weight:700;color:#172554}
+.workspace-app .hsba-tpl-details[open]>summary{margin-bottom:10px}
+.workspace-app .hsba-items-table td:nth-child(2){min-width:320px}
+
+/* Quản lý HSBA: phiếu Kiểm hồ sơ. KHÔNG đặt trong <style jsx> của trang tổng quan: styled-jsx không scope xuống
+   component con (HsbaRecordAuditClient) nên các class này từng mất hết kiểu (ô nhập xếp dọc, nút Lưu dính viền). */
+.workspace-app .hsba-form-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 180px 160px;gap:8px;padding:0 16px 8px}
+.workspace-app .hsba-period-hint{padding:0 16px 8px;margin:0}
+.workspace-app .hsba-check-grid{padding:0 16px}
+.workspace-app .hsba-save-row{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;padding:14px 16px}
+.workspace-app .hsba-save-row .alert{margin-right:auto}
+@media(max-width:760px){.workspace-app .hsba-form-row{grid-template-columns:1fr}}
+
+/* Phiếu chấm dạng lưới (kiểu Google Form): tiêu đề cột ở trên, ô tròn chọn ở dưới */
+.workspace-app .hsba-score-item{display:grid;gap:8px;margin:0 10px;padding:8px 12px;border:1px solid #d9e2ee;border-radius:var(--umc-r-sm);background:#fff}
+.workspace-app .hsba-score-grid-head,.workspace-app .hsba-score-row{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--score-cols,4),96px);align-items:center;gap:0 4px}
+.workspace-app .hsba-score-grid-head{margin:0 10px;padding:4px 12px;font-size:12px;font-weight:700;color:#5b6f86}
+.workspace-app .hsba-score-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;cursor:pointer;margin:0}
+.workspace-app .hsba-score-cell input[type=radio]{position:absolute;opacity:0;width:1px;min-height:0;height:1px;margin:0;pointer-events:none}
+.workspace-app .hsba-score-radio{position:relative;width:22px;height:22px;border-radius:50%;border:1.5px solid #c3cddb;background:#fff;display:inline-block;transition:border-color .12s,background .12s,transform .12s}
+.workspace-app .hsba-score-radio::after{content:"";position:absolute;inset:4px;border-radius:50%;background:transparent;transform:scale(.4);transition:transform .15s,background .15s}
+.workspace-app .hsba-score-cell:hover .hsba-score-radio{border-color:#8da2c0;background:#f5f8fd}
+.workspace-app .hsba-score-cell input:focus-visible+.hsba-score-radio{box-shadow:0 0 0 3px rgba(29,78,216,.3)}
+.workspace-app .hsba-score-cell.active .hsba-score-radio::after{transform:scale(1)}
+.workspace-app .hsba-score-cell.is-pass.active .hsba-score-radio{border-color:var(--umc-green-dot)}
+.workspace-app .hsba-score-cell.is-pass.active .hsba-score-radio::after{background:var(--umc-green-dot)}
+.workspace-app .hsba-score-cell.is-fail.active .hsba-score-radio{border-color:#e5484d}
+.workspace-app .hsba-score-cell.is-fail.active .hsba-score-radio::after{background:#e5484d}
+.workspace-app .hsba-score-cell.is-partial.active .hsba-score-radio{border-color:var(--umc-amber-dot)}
+.workspace-app .hsba-score-cell.is-partial.active .hsba-score-radio::after{background:var(--umc-amber-dot)}
+.workspace-app .hsba-score-cell.is-na.active .hsba-score-radio{border-color:#64748b}
+.workspace-app .hsba-score-cell.is-na.active .hsba-score-radio::after{background:#64748b}
+.workspace-app .hsba-score-cell input:disabled+.hsba-score-radio{opacity:.5;cursor:not-allowed}
+.workspace-app .hsba-score-cell-label{display:none;font-size:11px;color:#64748b;margin-top:2px}
+.workspace-app .hsba-score-note{width:100%}
+@media(max-width:760px){
+  .workspace-app .hsba-score-grid-head{display:none}
+  .workspace-app .hsba-score-row{grid-template-columns:repeat(var(--score-cols,4),minmax(0,1fr))}
+  .workspace-app .hsba-score-row .hsba-score-title{grid-column:1/-1;margin-bottom:6px}
+  .workspace-app .hsba-score-cell-label{display:block;text-align:center;line-height:1.2}
+  .workspace-app .hsba-score-cell{justify-content:flex-start;align-self:start;min-height:56px}
+}
+
+/* Kiểm soát tài liệu: thống kê theo loại - ô nhỏ đều nhau ngay dưới KPI, thanh tỷ trọng ở đáy */
+.workspace-app .dp-type-tiles{list-style:none;margin:0;padding:14px 16px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.workspace-app .dp-type-tile{--t-dot:var(--umc-blue-dot);--t-bg:var(--umc-blue);--t-ink:var(--umc-blue-ink);position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:12px 14px;border:1px solid #d9e2ee;border-radius:var(--umc-r-sm);background:#fff}
+.workspace-app .dp-type-tile.tone-1{--t-dot:var(--umc-green-dot);--t-bg:var(--umc-green);--t-ink:var(--umc-green-ink)}
+.workspace-app .dp-type-tile.tone-2{--t-dot:var(--umc-amber-dot);--t-bg:var(--umc-amber);--t-ink:var(--umc-amber-ink)}
+.workspace-app .dp-type-tile.tone-3{--t-dot:var(--umc-violet-dot);--t-bg:var(--umc-violet);--t-ink:var(--umc-violet-ink)}
+.workspace-app .dp-type-name{min-width:0;font-size:13px;font-weight:500;color:#1f2d3d;line-height:1.35;overflow-wrap:anywhere}
+.workspace-app .dp-type-count{padding:2px 11px;border-radius:999px;background:var(--t-bg);color:var(--t-ink);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.workspace-app .dp-type-bar{grid-column:1/-1;display:block;height:4px;border-radius:4px;background:#edf1f7;overflow:hidden}
+.workspace-app .dp-type-bar>span{display:block;height:100%;width:var(--w,0%);background:var(--t-dot);border-radius:4px}
+/* Thư viện nhiều văn bản: bỏ qua dựng khung hình cho thư mục ngoài màn hình để gõ tìm không giật */
+.workspace-app .document-publications-overview .dp-folder{content-visibility:auto;contain-intrinsic-size:auto 56px}
+/* Tick cả cột: ô vuông nhỏ cạnh nhãn cột, đầy khi mọi tiêu chí trong nhóm đã chọn kết quả đó */
+/* Tiêu đề cột phiếu chấm: chữ gọn như Google Form; hàng "Chọn tất cả" là một dải xám mảnh với ô tròn thẳng cột */
+.workspace-app .hsba-score-grid-head{padding:10px 12px 2px;font-size:12.5px;font-weight:600;color:#475569}
+.workspace-app .hsba-score-grid-head .hsba-score-col{text-align:center;line-height:1.25}
+.workspace-app .hsba-score-grid-head .is-pass{color:var(--umc-green-ink)}
+.workspace-app .hsba-score-grid-head .is-partial{color:var(--umc-amber-ink)}
+.workspace-app .hsba-score-grid-head .is-fail{color:#a61d24}
+.workspace-app .hsba-score-all-row{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--score-cols,4),96px);align-items:center;gap:0 4px;margin:0 10px;padding:2px 12px;border-radius:var(--umc-r-sm);background:#f4f7fb}
+.workspace-app .hsba-score-all-label{font-size:12.5px;color:#64748b}
+.workspace-app button.hsba-score-col-all{border:0;background:transparent;padding:0;font:inherit}
+.workspace-app button.hsba-score-col-all:disabled{opacity:.5;cursor:default}
+@media(min-width:761px) and (max-width:1100px){.workspace-app .hsba-score-grid-head,.workspace-app .hsba-score-row,.workspace-app .hsba-score-all-row{grid-template-columns:minmax(0,1fr) repeat(var(--score-cols,4),72px)}.workspace-app .hsba-score-grid-head{font-size:11.5px}}
+@media(max-width:760px){
+  .workspace-app .hsba-score-all-row{grid-template-columns:repeat(var(--score-cols,4),minmax(0,1fr))}
+  .workspace-app .hsba-score-all-label{grid-column:1/-1;padding-top:6px}
+}
+
+/* Quản lý HSBA - báo cáo theo giai đoạn: chip chọn nhanh, khoảng tháng tùy chọn, lưới biểu đồ tròn */
+.workspace-app .hsba-report{display:grid;gap:16px}
+.workspace-app .hsba-report-presets{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px 0}
+.workspace-app .hsba-report-chip{display:inline-flex;align-items:center;min-height:34px;padding:0 14px;border:1px solid #d9e2ee;border-radius:999px;background:#fff;color:#334155;font-size:13px;font-weight:600;text-decoration:none}
+.workspace-app .hsba-report-chip:hover{border-color:var(--umc-blue-dot);color:var(--umc-blue-ink)}
+.workspace-app .hsba-report-chip.active{background:var(--umc-blue);border-color:var(--umc-blue-dot);color:var(--umc-blue-ink)}
+.workspace-app .hsba-report-range{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;padding:12px 18px 16px}
+.workspace-app .hsba-report-range label{display:grid;gap:4px;font-size:13px;font-weight:600;color:#475569}
+.workspace-app .hsba-report-range .input{width:auto;min-width:150px}
+.workspace-app .hsba-report-pies{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.workspace-app .hsba-report-pies .tqm-donut-wrap{padding:14px 18px 18px}
+.workspace-app .hsba-report-pies .tqm-donut-legend small{font-weight:400;color:#64748b}
+
+/* ===== Danh mục kỹ thuật ===== */
+.workspace-app .technique-catalog .tc-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.workspace-app .technique-catalog .tc-kpi{background:#fff;border:1px solid var(--line);border-radius:var(--umc-r);box-shadow:var(--umc-shadow);padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.workspace-app .technique-catalog .tc-kpi span{font-size:12px;color:var(--muted);font-weight:700}
+.workspace-app .technique-catalog .tc-kpi strong{font-size:24px;line-height:1.1}
+.workspace-app .technique-catalog .tc-kpi em{font-style:normal;font-size:11px;color:var(--muted)}
+.workspace-app .technique-catalog details.tc-fold{border:1px solid var(--line);border-radius:12px;background:#fff}
+.workspace-app .technique-catalog details.tc-fold>summary{cursor:pointer;padding:12px 16px;font-size:13px;font-weight:700;color:#46555c}
+.workspace-app .technique-catalog details.tc-fold[open]>summary{border-bottom:1px solid var(--line)}
+.workspace-app .technique-catalog .tc-select{width:auto;min-width:170px;max-width:260px}
+.workspace-app .technique-catalog .tc-select-wide{min-width:min(420px,100%);max-width:100%}
+.workspace-app .technique-catalog .tc-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.workspace-app .technique-catalog .tc-inline-input{width:auto;min-width:170px;min-height:32px;padding:4px 8px}
+.workspace-app .technique-catalog .tc-grant{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:0 14px 14px}
+.workspace-app .technique-catalog .tc-margin{margin:0 14px 14px}
+.workspace-app .technique-catalog .tc-inactive td{opacity:.6}
+.workspace-app .technique-catalog .tc-pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:12px 14px;font-size:12px;color:var(--muted)}
+.workspace-app .technique-catalog .tc-progress{display:flex;flex-direction:column;gap:12px;padding:6px 18px 18px}
+.workspace-app .technique-catalog .tc-progress-row{display:grid;grid-template-columns:minmax(140px,240px) 1fr 110px;gap:12px;align-items:center}
+.workspace-app .technique-catalog .tc-progress-name{font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.workspace-app .technique-catalog .tc-progress-num{font-size:11px;color:var(--muted);text-align:right}
+.workspace-app .technique-catalog .tc-alerts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.workspace-app .technique-catalog .tc-alert{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:var(--umc-r-sm);padding:10px 12px;cursor:pointer;color:var(--text)}
+.workspace-app .technique-catalog .tc-alert strong{font-size:20px;min-width:52px;flex:none;text-align:right;color:var(--danger)}
+.workspace-app .technique-catalog .tc-alert.zero strong{color:var(--success)}
+.workspace-app .technique-catalog .tc-alert span{font-size:11px;font-weight:700;color:#46545a}
+.workspace-app .technique-catalog .tc-alert.active{border-color:var(--brand);box-shadow:0 0 0 2px rgba(29,78,216,.12)}
+.workspace-app .technique-catalog .tc-import{display:flex;flex-direction:column;gap:14px;padding:6px 18px 18px;max-width:760px}
+
+.workspace-app .technique-catalog .tc-bar{height:8px;min-width:120px;background:#e5eaee;border-radius:4px;overflow:hidden}
+.workspace-app .technique-catalog .tc-bar i{display:block;height:100%;background:var(--brand);border-radius:4px}
+.workspace-app .technique-catalog .tc-bar-cell{min-width:140px}
+
+/* Danh mục kỹ thuật: cùng ngôn ngữ với Công văn đến (ô chỉ số viền màu phía trên), tiêu đề không sát mép, phân trang có số trang */
+.workspace-app .technique-catalog .tc-kpi{border:1px solid rgba(150,178,216,.38);border-top:3px solid var(--umc-blue-dot);border-radius:16px;box-shadow:0 1px 2px rgba(31,64,128,.05),0 6px 16px rgba(31,64,128,.06)}
+.workspace-app .technique-catalog .tc-kpi:nth-child(4n+2){border-top-color:var(--umc-amber-dot)}
+.workspace-app .technique-catalog .tc-kpi:nth-child(4n+3){border-top-color:#2f9e63}
+.workspace-app .technique-catalog .tc-kpi:nth-child(4n+4){border-top-color:#7c5cd6}
+.workspace-app .technique-catalog .tc-kpi strong{font-weight:800;letter-spacing:-.02em}
+.workspace-app .technique-catalog .page-header{padding-left:16px!important}
+.workspace-app .technique-catalog .tc-pager{flex-wrap:wrap}
+.workspace-app .technique-catalog .tc-pager>span:first-child{margin-right:auto}
+.workspace-app .technique-catalog .tc-pager .button.small{min-width:34px;justify-content:center}
+.workspace-app .technique-catalog .tc-pager-gap{padding:0 2px}
+.workspace-app .technique-catalog .tc-num{text-align:right;min-width:84px}
+
+.technique-catalog .tc-expand{display:block;margin-top:4px;border:0;background:none;color:var(--primary,#1d4ed8);font-size:12px;cursor:pointer;padding:0}
+.technique-catalog tr.tc-variants>td{background:#f8fafc;padding:8px 16px}
+
+.technique-catalog .tc-multi{min-height:160px;margin:8px 16px;width:calc(100% - 32px)}
+
+/* Bảng Danh mục kỹ thuật: ô HIS/nhóm cho phép xuống dòng để bảng vừa khung, không rơi về dạng thẻ */
+.workspace-app table.umc-fit td.tc-his,.workspace-app table.umc-fit td.tc-group{max-width:170px!important;overflow-wrap:anywhere!important}
+.workspace-app .technique-catalog table.umc-fit td .status-badge{white-space:normal}
+
+/* Danh mục kỹ thuật: dòng chi tiết mở rộng (mã PL2, mã tương đương, HIS, nhóm) thay cho các cột phụ */
+.workspace-app .technique-catalog dl.tc-detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 24px;margin:0}
+.workspace-app .technique-catalog dl.tc-detail dt{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:3px}
+.workspace-app .technique-catalog dl.tc-detail dd{margin:0;font-size:12px}
+
+/* Phê duyệt theo khoa: chọn trạng thái bằng nhóm nút thay cho ô chọn */
+.workspace-app .technique-catalog .tc-chips{display:flex;gap:6px;flex-wrap:wrap}
+.workspace-app .technique-catalog .tc-chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;color:#46555c;cursor:pointer}
+.workspace-app .technique-catalog .tc-chip.active{background:var(--brand-soft,#eff4ff);border-color:#93b4ee;color:var(--brand-dark,#1d4ed8)}
+
+/* Danh mục kỹ thuật: văn bản QTKT/phác đồ gắn với kỹ thuật */
+.workspace-app .technique-catalog .tc-qtkt ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.workspace-app .technique-catalog .tc-qtkt-add{margin-top:8px;max-width:520px}
+.workspace-app .technique-catalog .tc-qtkt-found{margin-top:6px!important;border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff}
+
+/* Sinh hoạt chuyên môn: việc rút kinh nghiệm dưới mỗi buổi */
+.workspace-app .clinical-meetings .cm-actions{margin-top:12px}
+.workspace-app .clinical-meetings .cm-actions ul{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.workspace-app .clinical-meetings .cm-actions li.done label{text-decoration:line-through;color:var(--muted)}
+.workspace-app .clinical-meetings .cm-add{display:grid;grid-template-columns:2fr 1fr 150px auto;gap:8px;align-items:center;margin-top:8px}
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) dl.tc-detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 24px;margin:0}
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) dl.tc-detail dt{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:3px}
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) dl.tc-detail dd{margin:0;font-size:12px}
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) tr.tc-variants>td{background:#f8fafc;padding:12px 16px}
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) .tc-expand{display:block;margin-top:4px;border:0;background:none;color:var(--primary,#1d4ed8);font-size:12px;cursor:pointer;padding:0}
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) .tc-chips{display:flex;gap:6px;flex-wrap:wrap}
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) .tc-chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;color:#46555c;cursor:pointer}
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) .tc-chip.active{background:var(--brand-soft,#eff4ff);border-color:#93b4ee;color:var(--brand-dark,#1d4ed8)}
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) .tc-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) .tc-kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) .tc-kpi span{font-size:12px;color:var(--muted);font-weight:700}
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) .tc-kpi strong{font-size:24px;line-height:1.1}
+@media(max-width:760px){.workspace-app .clinical-meetings .cm-add{grid-template-columns:1fr}}
+
+/* Phân quyền bác sĩ: phần cấu hình ít dùng thu gọn bằng <details> */
+.workspace-app :is(.technique-catalog,.bhyt-review) details.tc-details{margin:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.workspace-app :is(.technique-catalog,.bhyt-review) details.tc-details>summary{cursor:pointer;padding:10px 14px;font-size:12px;font-weight:700;color:#46555c}
+.workspace-app :is(.technique-catalog,.bhyt-review) details.tc-details[open]>summary{border-bottom:1px solid var(--line)}
+
+/* Sổ Kiến nghị tham mưu / Nghiên cứu khoa học: bộ lọc và nút thao tác cùng kiểu danh mục kỹ thuật */
+.workspace-app :is(.advisory,.research,.bhyt-review) .tc-select{width:auto;min-width:170px;max-width:260px}
+.workspace-app :is(.advisory,.research,.bhyt-review) .tc-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) .toolbar{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;padding:14px 16px}
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) .toolbar-left{display:flex;gap:10px;flex-wrap:wrap;align-items:center;flex:1 1 auto}
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) .toolbar .search-box{flex:1 1 280px;max-width:420px}
+.workspace-app :is(.advisory,.research,.bhyt-review) .tc-kpis{margin-bottom:2px}
+.workspace-app :is(.advisory,.research,.bhyt-review) .tc-pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;padding:12px 14px;font-size:12px;color:var(--muted)}
+.workspace-app :is(.advisory,.research,.bhyt-review) .tc-pager>span:first-child{margin-right:auto}
+.workspace-app :is(.advisory,.research,.bhyt-review) .tc-pager .button.small{min-width:34px;justify-content:center}
+.workspace-app :is(.advisory,.research,.bhyt-review) .tc-pager-gap{padding:0 2px}
+
+/* Đã chuyển đổi PL2: chỉ hiện dấu tick xanh, chú thích bằng tooltip */
+.workspace-app .technique-catalog .tc-tick{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:999px;background:#e7f6ec;color:#16803c;font-size:13px;font-weight:800;margin-left:6px}
+
+/* Độ phủ QTKT: nút mở danh sách kỹ thuật thiếu căn lề theo thẻ KPI, đúng kiểu nút phụ của hệ thống */
+.workspace-app .technique-catalog .tc-gap-bar{padding:12px 16px 14px;display:flex;justify-content:flex-start}
+
+/* Rà soát rủi ro BHYT: khối nhập file, tải tệp, phần cấu hình thu gọn cùng kiểu các trang khác */
+.workspace-app .bhyt-review .panel-body{padding:14px 16px;display:grid;gap:12px}
+.workspace-app .bhyt-review input[type="file"]{width:auto;flex:1 1 280px;min-height:44px;padding:9px 12px;border:1px dashed var(--line);border-radius:12px;background:#f8fafc;font-size:13px;cursor:pointer}
+.workspace-app .bhyt-review input[type="file"]::file-selector-button{margin-right:12px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;font-size:12px;font-weight:700;color:#46555c;cursor:pointer}
+.workspace-app .bhyt-review details.tc-details{margin:0}
+
+/* Thẻ KPI + phân trang các sổ mới: cùng chuẩn Danh mục kỹ thuật (viền trên màu theo thứ tự, bóng nhẹ) */
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) .tc-kpi{border:1px solid rgba(150,178,216,.38);border-top:3px solid var(--umc-blue-dot);border-radius:16px;box-shadow:0 1px 2px rgba(31,64,128,.05),0 6px 16px rgba(31,64,128,.06)}
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) .tc-kpi:nth-child(4n+2){border-top-color:var(--umc-amber-dot)}
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) .tc-kpi:nth-child(4n+3){border-top-color:#2f9e63}
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) .tc-kpi:nth-child(4n+4){border-top-color:#7c5cd6}
+.workspace-app :is(.clinical-meetings,.advisory,.research,.bhyt-review) .tc-kpi em{font-style:normal;font-size:11px;color:var(--muted)}
+.workspace-app .clinical-meetings .tc-pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;padding:12px 14px;font-size:12px;color:var(--muted)}
+.workspace-app .clinical-meetings .tc-pager>span:first-child{margin-right:auto}
+.workspace-app .clinical-meetings .tc-pager .button.small{min-width:34px;justify-content:center}
+.workspace-app .clinical-meetings .tc-pager-gap{padding:0 2px}
+.workspace-app .clinical-meetings .tc-select{width:auto;min-width:170px;max-width:260px}
+.workspace-app .clinical-meetings .tc-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+.workspace-app .technique-catalog details.tc-details{margin:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.workspace-app .technique-catalog details.tc-details>summary{cursor:pointer;padding:10px 14px;font-size:12px;font-weight:700;color:#46555c}
+.workspace-app .technique-catalog details.tc-details[open]>summary{border-bottom:1px solid var(--line)}
+
+/* Nút Chi tiết / Thu gọn (mọi danh sách): cùng kiểu viên thuốc của Kiểm soát tài liệu */
+.workspace-app button.tc-expand{display:inline-flex;align-items:center;gap:5px;min-height:28px;width:auto;margin-top:6px;padding:0 12px;border:1px solid #cfe0f7;border-radius:999px;background:#fff;color:var(--brand,#1D4ED8);font-weight:600;font-size:12px;line-height:1;cursor:pointer;white-space:nowrap}
+.workspace-app button.tc-expand:hover{background:var(--brand-soft,#e8f1fb)}
+
+/* EMR Tổng quan: ô ngày cao bằng nút Áp dụng/Xóa lọc (40px), căn đáy thẳng hàng, ô ngày ẩn của lịch không làm lệch */
+.workspace-app .emr-command .emr-filter-field{line-height:1.2}
+.workspace-app .emr-command .emr-filter-field .vn-date{height:40px!important;min-height:40px!important;align-items:stretch}
+.workspace-app .emr-command .emr-filter-field .vn-date>input[type=text]{height:40px;min-height:40px;box-sizing:border-box;padding:0 36px 0 12px;font-size:13px}
+.workspace-app .emr-command .emr-filter-field .vn-date-native{border:0!important;padding:0!important;width:1px!important;height:1px!important;min-height:0!important}
+
+/* Thanh tiêu đề trang: icon và nút thao tác không sát mép khung (trước đây chỉ Danh mục kỹ thuật có lề) */
+.workspace-app .page-header{padding-left:20px!important;padding-right:20px!important}
+
+/* Thanh tab của mọi module (Bảng kiểm, Danh mục kỹ thuật, ...): cùng 1 kiểu với Kiểm soát tài liệu - nền xám bo tròn, đánh số bước, tab chọn nền trắng */
+.workspace-app .module-tabs{display:flex;flex-wrap:wrap;gap:2px!important;padding:4px;margin:0!important;background:#eef2f7;border-radius:12px;counter-reset:mtstep}
+.workspace-app .module-tabs>:is(a,button){flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:0;border:0;border-radius:9px;background:transparent;padding:9px 10px;font-weight:700;font-size:13px;color:#475569;white-space:nowrap;box-shadow:none;counter-increment:mtstep}
+.workspace-app .module-tabs>:is(a,button)::before{content:counter(mtstep);font-size:10px;font-weight:800;color:#94a3b8}
+.workspace-app .module-tabs>:is(a,button):hover{background:#f8fafc;border:0}
+.workspace-app .module-tabs>:is(a,button)+:is(a,button){border-left:1px dashed #cdd8e6;border-radius:0}
+.workspace-app .module-tabs>:is(a,button).active{background:#fff;color:var(--brand-dark,#172554);box-shadow:0 1px 4px rgba(15,31,54,.14);border-left-color:transparent;border-radius:9px}
+@media(max-width:760px){.workspace-app .module-tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+
+/* Ô chỉ số còn lại (Vật tư XN, Trợ lý QLCL): cùng dải màu trên cùng như mọi ô KPI */
+.workspace-app :is(.ls-kpi,.qa-kpis>*){position:relative;overflow:hidden;border:1px solid #d9e2ee!important;border-radius:var(--umc-r-sm)!important;box-shadow:var(--umc-shadow);padding-top:18px}
+.workspace-app :is(.ls-kpi,.qa-kpis>*)::before{content:"";position:absolute;left:0;top:0;right:0;height:5px;background:var(--umc-blue-dot)}
+.workspace-app :is(.ls-kpi,.qa-kpis>*):nth-child(4n+2)::before{background:var(--umc-green-dot)}
+.workspace-app :is(.ls-kpi,.qa-kpis>*):nth-child(4n+3)::before{background:var(--umc-amber-dot)}
+.workspace-app :is(.ls-kpi,.qa-kpis>*):nth-child(4n+4)::before{background:var(--umc-violet-dot)}
+
+/* Mọi bộ chuyển chế độ/lọc dạng tab trong app (Việc của tôi, Đào tạo, Vật tư XN, Công việc định kỳ, Văn bản đến...): cùng 1 kiểu với thanh tab Kiểm soát tài liệu */
+.workspace-app :is(.gqc-tabs,.doc-view-tabs,.pt-view-tabs,.pw-tabs,.ls-tabs,.recurring-cadence-tabs,.ptd-tabs,.work-tabs){display:flex!important;flex-wrap:wrap;gap:2px!important;padding:4px!important;background:#eef2f7!important;border:0!important;border-radius:12px!important;box-shadow:none!important}
+.workspace-app :is(.gqc-tabs,.doc-view-tabs,.pt-view-tabs,.pw-tabs,.ls-tabs,.recurring-cadence-tabs,.ptd-tabs,.work-tabs)>:is(a,button){flex:0 0 auto;display:inline-flex!important;align-items:center;gap:7px;min-height:0!important;border:0!important;border-radius:9px!important;background:transparent!important;padding:9px 12px!important;font-weight:700!important;font-size:13px!important;color:#475569!important;white-space:nowrap;box-shadow:none!important}
+.workspace-app :is(.gqc-tabs,.doc-view-tabs,.pt-view-tabs,.pw-tabs,.ls-tabs,.recurring-cadence-tabs,.ptd-tabs,.work-tabs)>:is(a,button):hover{background:#f8fafc!important}
+.workspace-app :is(.gqc-tabs,.doc-view-tabs,.pt-view-tabs,.pw-tabs,.ls-tabs,.recurring-cadence-tabs,.ptd-tabs,.work-tabs)>:is(a,button):is(.active,[aria-selected="true"],[aria-pressed="true"],[aria-current]){background:#fff!important;color:var(--brand-dark,#172554)!important;box-shadow:0 1px 4px rgba(15,31,54,.14)!important}
+@media(max-width:760px){.workspace-app :is(.gqc-tabs,.doc-view-tabs,.pt-view-tabs,.pw-tabs,.ls-tabs,.recurring-cadence-tabs,.ptd-tabs,.work-tabs){flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+
+/* ===== Hệ nút/tab/chip thống nhất cho MỌI màn hình (nạp cuối cùng, thắng các lớp trước) =====
+   Một bán kính (8px), một cách đổ bóng/hover/focus; huy hiệu trạng thái và ô đếm số vẫn là viên thuốc (không thao tác được). */
+.workspace-app :is(.button,button.button,a.button){
+  border-radius:8px!important;font-weight:600;letter-spacing:.005em;
+  transition:background-color .15s,border-color .15s,box-shadow .15s,color .15s}
+.workspace-app :is(.button.secondary,.button.tertiary){border-color:#cdd8e6;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.workspace-app .button.secondary:hover:not(:disabled),.workspace-app .button.tertiary:hover:not(:disabled){background:#f1f5fb;border-color:#a9bbd3;color:#172554}
+.workspace-app .button.primary:hover:not(:disabled){background:#1e40af;box-shadow:0 3px 10px rgba(29,78,216,.32)!important}
+.workspace-app .button.danger:hover:not(:disabled){background:#fecaca}
+.workspace-app :is(.button,.icon-button,.cw-tabs a,.cw-attn-item,.pr-chip,.recurring-cadence-tabs button):focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+.workspace-app :is(.cw-attn-item,.pr-chip,.recurring-cadence-tabs button,.notification-filters button){border-radius:8px!important}
+.workspace-app .cw-tabs a{border-radius:8px!important}
+.workspace-app .cw-tabs a:hover{background:rgba(255,255,255,.7);color:#172554}
+.workspace-app :is(.icon-button,.header-icon){border-radius:8px!important}
+
+/* ===== Nút "Xem chi tiết" nhấp nháy nhẹ (kiểu UMC) + đường chấm ngăn dòng =====
+   Nhịp nhấp nháy chậm, chỉ khi chưa mở; tắt hoàn toàn nếu người dùng chọn giảm chuyển động. */
+@keyframes umcDetailPulse{0%,100%{border-color:#cfe0f7;box-shadow:0 0 0 0 rgba(29,78,216,0)}50%{border-color:#1d4ed8;box-shadow:0 0 0 3px rgba(29,78,216,.16)}}
+.workspace-app :is(.umc-detail-btn:not(.is-open),.incident-registry-view,.av2-round-view,.doc-item-toggle[aria-expanded="false"]){border-radius:999px;animation:umcDetailPulse 2.6s ease-in-out infinite}
+.workspace-app :is(.umc-detail-btn,.incident-registry-view,.av2-round-view,.doc-item-toggle):hover{animation:none;background:#dbeafe;color:#1d4ed8}
+@media (prefers-reduced-motion:reduce){.workspace-app :is(.umc-detail-btn,.incident-registry-view,.av2-round-view,.doc-item-toggle){animation:none!important}}
+/* Đường chấm giữa các dòng bảng, thay cho nét liền */
+.workspace-app tbody tr td{border-bottom:1px dotted #c3d1e4}
+.workspace-app tbody tr:last-child td{border-bottom-color:transparent}
+
+/* Đường chấm kiểu vé UMC: hai bán nguyệt khuyết ở mép trái/phải tại mỗi đường ngăn dòng.
+   Chỉ áp cho bảng danh sách trong khung (.table-wrap); bán nguyệt dùng màu nền trang để "cắt" vào thẻ,
+   phần nhô ra ngoài mép bị .panel/.table-wrap cắt mất nên chỉ còn nửa trong. */
+.workspace-app .table-wrap>table tbody tr:not(:last-child)>td:first-child,
+.workspace-app .table-wrap>table tbody tr:not(:last-child)>td:last-child{position:relative}
+.workspace-app .table-wrap>table tbody tr:not(:last-child)>td:first-child::before,
+.workspace-app .table-wrap>table tbody tr:not(:last-child)>td:last-child::after{
+  content:"";position:absolute;bottom:-7px;width:13px;height:13px;border-radius:50%;
+  background:var(--bg,#f5f8fc);border:1px solid #c3d1e4;box-sizing:border-box;z-index:1;pointer-events:none}
+.workspace-app .table-wrap>table tbody tr:not(:last-child)>td:first-child::before{left:-7px}
+.workspace-app .table-wrap>table tbody tr:not(:last-child)>td:last-child::after{right:-7px}
+
+/* Sidebar thu gọn: mọi mục cấp 1 (liên kết đơn và đầu nhóm) cùng một hộp 44×44 canh giữa → icon thẳng hàng tuyệt đối. */
+.workspace-app .sidebar.collapsed .sidebar-nav{padding-left:0;padding-right:0}
+.workspace-app .sidebar.collapsed .sidebar-nav>.nav-group{margin:0!important}
+.workspace-app .sidebar.collapsed .sidebar-nav>:is(.nav-link,.nav-group>.nav-group-header),
+.workspace-app .sidebar.collapsed .sidebar-nav>.nav-group>.nav-group-header{
+  width:44px!important;height:44px!important;min-height:44px!important;margin:4px auto!important;padding:0!important;
+  display:flex!important;align-items:center;justify-content:center;gap:0!important;box-sizing:border-box;border-radius:10px}
+.workspace-app .sidebar.collapsed .sidebar-nav>:is(.nav-link,.nav-group>.nav-group-header) .nav-icon,
+.workspace-app .sidebar.collapsed .sidebar-nav>.nav-group>.nav-group-header .nav-icon{
+  margin:0!important;width:24px!important;height:24px!important;display:inline-flex;align-items:center;justify-content:center;flex:0 0 24px}
+
+/* Nút "Chi tiết ▾" dùng chung — theo kiểu Quản lý công văn (viên thuốc viền xanh nhạt, chữ xanh thương hiệu) */
+.workspace-app .umc-detail-btn,.workspace-app .incident-registry-view,.workspace-app .av2-round-view{display:inline-flex;align-items:center;gap:5px;min-height:28px;width:auto;height:auto;padding:0 12px;border:1px solid #cfe0f7;border-radius:999px;background:#fff;color:var(--brand,#1D4ED8);font-weight:600;font-size:12px;line-height:1;cursor:pointer;white-space:nowrap;text-decoration:none}
+.workspace-app .umc-detail-btn:hover,.workspace-app .umc-detail-btn.is-open,.workspace-app .incident-registry-view:hover,.workspace-app .av2-round-view:hover{background:var(--brand-soft,#e8f1fb);color:var(--brand,#1D4ED8)}
+.workspace-app :is(.umc-detail-btn:not(.is-open),.incident-registry-view,.av2-round-view){border-radius:999px}
+
+/* Nút xuất Excel thống nhất: chỉ 1 biểu tượng Excel (bảng tính xanh), cùng kích thước ở mọi màn hình */
+.workspace-app .umc-xlsx{position:relative;display:inline-flex!important;align-items:center;justify-content:center;width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;margin:0;border:1px solid #cfe0f7!important;border-radius:8px!important;background:#fff!important;font-size:0!important;line-height:0;color:transparent!important;overflow:hidden;cursor:pointer;list-style:none;flex:0 0 auto;animation:none}
+.workspace-app .umc-xlsx>*{display:none!important}
+.workspace-app .umc-xlsx::-webkit-details-marker{display:none}
+.workspace-app .umc-xlsx::before{content:"";width:20px;height:20px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='3' width='18' height='18' rx='3' fill='%23107c41'/%3E%3Cpath d='M8 7.5l8 9M16 7.5l-8 9' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")}
+.workspace-app .umc-xlsx:hover{background:#e8f1fb!important}
+.workspace-app .umc-xlsx[disabled],.workspace-app .umc-xlsx[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+/* Vị trí nút Excel thống nhất: luôn ở mép PHẢI của thanh công cụ/tiêu đề chứa nó */
+.workspace-app :is(.toolbar,.toolbar-right,.module-toolbar,.page-actions,.table-toolbar,.panel-title,.actions)>.umc-xlsx,
+.workspace-app :is(.toolbar,.module-toolbar,.table-toolbar)>*>.umc-xlsx:last-child{margin-left:auto}
+.workspace-app details.umc-xlsx{display:inline-flex}
+
+
+/* ===== Lô chỉnh giao diện #8 ===== */
+/* Nút Chi tiết: luôn là viên thuốc, không pseudo-element/bóng tròn; nhấp nháy bằng nền+viền (không dùng box-shadow) */
+.workspace-app :is(.umc-detail-btn,.incident-registry-view,.av2-round-view)::before,
+.workspace-app :is(.umc-detail-btn,.incident-registry-view,.av2-round-view)::after{content:none!important;display:none!important}
+.workspace-app :is(.umc-detail-btn,.incident-registry-view,.av2-round-view){border-radius:999px!important;width:auto!important;height:auto!important;min-width:0!important;aspect-ratio:auto!important}
+/* Tab loại kho (Kho hóa chất / Kho vật tư) dùng ngoài .cw-bar nên cần style riêng */
+.workspace-app .page-stack>.cw-tabs{display:flex;gap:2px;padding:3px;background:#eef2f7;border-radius:10px;width:fit-content;max-width:100%;overflow-x:auto}
+.workspace-app .page-stack>.cw-tabs a{flex:0 0 auto;display:inline-flex;align-items:center;padding:6px 14px;font-weight:700;font-size:13px;color:#475569;white-space:nowrap;text-decoration:none;border-radius:8px}
+.workspace-app .page-stack>.cw-tabs a.active{background:#fff;color:var(--brand-dark,#172554);box-shadow:0 1px 4px rgba(15,31,54,.14)}
+.workspace-app .page-stack>.cw-tabs a+a{border-left:0}
+/* Cột thao tác Danh mục vật tư: không bóp nút Sửa */
+.workspace-app td.ls-act{white-space:nowrap;width:1%;text-align:right}
+.workspace-app td.ls-act .button{white-space:nowrap!important;width:auto!important;min-width:64px;overflow:visible}
+/* Ô chọn tệp dùng chung (thay nút "Choose File" mặc định của trình duyệt) */
+.workspace-app input[type="file"]{width:100%;min-height:44px;padding:8px 12px;border:1px dashed var(--line,#d5dfec);border-radius:12px;background:#f8fafc;font-size:13px;color:#46555c;cursor:pointer}
+.workspace-app input[type="file"]::file-selector-button{margin-right:12px;border:1px solid var(--line,#d5dfec);background:#fff;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;color:var(--brand,#1D4ED8);cursor:pointer}
+.workspace-app input[type="file"]:hover{background:#eff5ff}
+/* Thanh cuộn sidebar: ẩn thanh (vẫn cuộn được) để không bị nút thu gọn cắt đứt */
+.workspace-app .sidebar-nav{scrollbar-width:none}
+.workspace-app .sidebar-nav::-webkit-scrollbar{display:none}
+.workspace-app .doc-form-row .doc-task-field :is(input,select,.vn-date-input){height:48px;min-height:48px;box-sizing:border-box}
+.workspace-app .doc-form-row .doc-task-field .vn-date-input input{height:100%;min-height:0}
+
+/* Nút "Sửa" → biểu tượng cây bút gọn, đồng bộ toàn hệ thống */
+.workspace-app .umc-edit{display:inline-flex!important;align-items:center;justify-content:center;width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;padding:0!important;font-size:0!important;border:1px solid #cfe0f7!important;border-radius:8px!important;background:#fff!important;color:var(--brand,#1D4ED8)!important;cursor:pointer;white-space:nowrap}
+.workspace-app .umc-edit>*{display:none!important}
+.workspace-app .umc-edit::before{content:"";width:16px;height:16px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231D4ED8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E")}
+.workspace-app .umc-edit:hover{background:#e8f1fb!important}
+.workspace-app td.ls-act .umc-edit{min-width:32px;width:32px!important}
+
+/* Chi tiết/Xem/Mở: ép đồng nhất khi nút còn mang class .button */
+.workspace-app :is(button,a).umc-detail-btn{display:inline-flex!important;align-items:center;gap:5px;min-height:28px!important;height:auto!important;width:auto!important;padding:0 12px!important;border-width:1px!important;border-style:solid!important;border-color:#cfe0f7;border-radius:999px!important;background:#fff;color:var(--brand,#1D4ED8)!important;font-weight:600!important;font-size:12px!important;line-height:1!important;white-space:nowrap!important;text-decoration:none}
+.workspace-app :is(button,a).umc-detail-btn:hover,.workspace-app :is(button,a).umc-detail-btn.is-open{background:#e8f1fb!important}
+.workspace-app :is(button,a).umc-detail-btn:not(.is-open){animation:umcDetailPulse 2.6s ease-in-out infinite}
+.workspace-app :is(button,a).umc-detail-btn:hover{animation:none}
+
+/* Nút Chi tiết/Thu gọn: cùng chiều rộng, chữ canh giữa để các hàng thẳng cột; nằm ở cột Thao tác, không lẫn trong ô chữ. */
+.workspace-app :is(button,a).umc-detail-btn,.workspace-app button.tc-expand{min-width:84px!important;justify-content:center}
+.workspace-app .tc-actions .tc-expand{margin-top:0}
+.workspace-app .incoming-doc-overview .doc-item-head{align-items:center}
+.workspace-app .incoming-doc-overview .doc-item-toggle{min-width:84px;justify-content:center}
+
+/* Nút Chi tiết đứng riêng ở mép phải ô tên (như UMC): tên bên trái, nút bên phải, tách hẳn nhóm Sửa/Đề xuất để không bấm nhầm. */
+.workspace-app .tc-name-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.workspace-app .tc-name-row>div{min-width:0;flex:1}
+.workspace-app .tc-name-row>button{flex:0 0 auto;margin-top:0}
+
+/* Danh mục kỹ thuật: nút thao tác trong hàng gọn, cùng chiều cao 32px với nút bút chì, nằm chung một hàng. */
+.workspace-app .technique-catalog .tc-actions{flex-wrap:nowrap;gap:6px}
+.workspace-app .technique-catalog .tc-actions .button{height:32px!important;min-height:32px!important;padding:0 11px!important;font-size:13px!important;white-space:nowrap;width:auto!important}
+
+/* Nút "+n mã" (xem đủ danh sách mã): nhỏ, bấm được, không phải chữ chết. */
+.workspace-app button.tc-more-codes{display:inline-flex;align-items:center;min-height:24px;width:auto;margin:0;padding:0 9px;border:1px solid #cfe0f7;border-radius:999px;background:#fff;color:var(--brand,#1D4ED8);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.workspace-app button.tc-more-codes:hover{background:var(--brand-soft,#e8f1fb)}
+
+/* Nút thao tác trong bảng toàn app: gọn như nút bút chì (cao tối thiểu 32px, chữ 13px), tự cao thêm nếu chữ dài xuống dòng.
+   Loại trừ nút bút chì (.umc-edit) và nút Chi tiết/Mở (.umc-detail-btn) vì đã có kích thước riêng. */
+.workspace-app main td :is(button,a).button:not(.umc-edit):not(.umc-detail-btn){min-height:32px!important;height:auto!important;padding:5px 12px!important;font-size:13px!important;line-height:1.3!important;width:auto!important}
+
+/* Thanh dọc (mép phải) của sidebar: đậm nhất ở giữa (chỗ nút thu gọn), mờ dần về hai đầu trên/dưới như UMC. */
+.workspace-app .sidebar{border-right:0!important;box-shadow:6px 0 22px rgba(29,78,216,.07)!important}
+.workspace-app .sidebar::after{content:"";position:absolute;top:0;bottom:0;right:-1px;width:3px;pointer-events:none;z-index:5;
+  background:linear-gradient(to bottom,rgba(59,130,246,0) 0%,rgba(59,130,246,.45) 22%,#2563EB 50%,rgba(59,130,246,.45) 78%,rgba(59,130,246,0) 100%)}
+.workspace-app .sidebar-handle{border:1.5px solid #5B8DD6!important;color:#1D4ED8!important;box-shadow:0 2px 8px rgba(29,78,216,.25)!important}

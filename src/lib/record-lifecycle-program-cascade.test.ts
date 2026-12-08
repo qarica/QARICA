@@ -3,13 +3,13 @@ import { describe, expect, it } from "vitest";
 
 // Regression for a real reported bug: "a xóa kế hoạch [test] thì action test
 // cũng phải xóa chứ đâu có dùng thật" - cancelling a Kế hoạch (PROGRAM) left
-// every Action/Giám sát/Báo cáo... it had already spawned on approval
+// every việc khắc phục/Giám sát/Báo cáo... it had already spawned on approval
 // (qlcl_approve_plan_bundle_v10) sitting ACTIVE forever, so Báo cáo & Phân
 // tích QLCL kept counting phantom work from a plan that no longer exists.
 // Fixed by cascading CANCEL, through the SAME generic lifecycle RPC (not a
 // new bespoke mechanism), to every record qlcl_approve_plan_bundle_v10
 // itself already links back to the plan via record_links
-// (HAS_ACTION/HAS_OUTPUT) - covers every automation kind (Action, Indicator,
+// (HAS_ACTION/HAS_OUTPUT) - covers every automation kind (Việc khắc phục, Indicator,
 // Monitoring, Report, Assessment, Audit, Improvement) generically, since all
 // of them get that same link row on creation.
 describe("qlcl_change_record_lifecycle_v1 - cancelling a Plan cascades to its spawned outputs", () => {

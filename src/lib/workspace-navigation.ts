@@ -22,12 +22,9 @@ export const WORKSPACES: WorkspaceDefinition[] = [
   {
     root: "/plans",
     title: "Điều hành QLCL",
-    eyebrow: "Kế hoạch · điều phối · nghĩa vụ",
+    eyebrow: "Kế hoạch · điều phối",
     tabs: [
       { label: "Kế hoạch", href: "/plans", icon: "calendar-range", anyPermissions: ["plans.view", "plans.manage"] },
-      { label: "Lịch công tác", href: "/calendar", icon: "calendar-days", permission: "dashboard.view" },
-      { label: "Chỉ đạo / Yêu cầu", href: "/directives", icon: "file-input", anyPermissions: ["directives.view", "directives.manage"] },
-      { label: "Nghĩa vụ báo cáo", href: "/reports", icon: "send", anyPermissions: ["reports.view", "reports.manage"] },
     ],
   },
   {
@@ -45,15 +42,14 @@ export const WORKSPACES: WorkspaceDefinition[] = [
   {
     root: "/assessments",
     title: "Đánh giá & Tiếp đoàn",
-    eyebrow: "Tự đánh giá · đánh giá ngoài · tracer · tiếp đoàn",
+    eyebrow: "Tự đánh giá · đoàn ngoài · tracer",
     // Yêu cầu thực tế: "Dời nút bộ tiêu chí vào nút quản lý bộ tiêu chí" - bỏ
     // tab "Bộ tiêu chí" riêng (trùng với nút "Quản lý bộ tiêu chí" sẵn có ở
     // trang /assessments, cùng trỏ tới /assessments/catalog).
     tabs: [
       { label: "Tự đánh giá", href: "/assessments", icon: "badge-check", anyPermissions: ["criteria.view", "criteria.assess", "criteria.review", "criteria.manage"] },
-      { label: "Đánh giá ngoài", href: "/external-assessments", icon: "search-check", anyPermissions: ["criteria.view", "criteria.assess", "criteria.review", "criteria.manage"] },
-      { label: "Audit / Tracer", href: "/audits", icon: "search-check", anyPermissions: ["audit.view", "audit.perform", "audit.manage"] },
-      { label: "Tiếp đoàn", href: "/inspections", icon: "clipboard-search", anyPermissions: ["inspections.view", "inspections.manage"] },
+      { label: "Đoàn ngoài", href: "/external-assessments", icon: "search-check", anyPermissions: ["criteria.view", "criteria.assess", "criteria.review", "criteria.manage", "inspections.view", "inspections.manage"] },
+      { label: "Đánh giá nội bộ / Truy vết", href: "/audits", icon: "search-check", anyPermissions: ["audit.view", "audit.perform", "audit.manage"] },
     ],
   },
   {
@@ -61,8 +57,7 @@ export const WORKSPACES: WorkspaceDefinition[] = [
     title: "Sự cố & Phản ánh",
     eyebrow: "Phát hiện · phản hồi · bài học an toàn",
     tabs: [
-      { label: "Sự cố y khoa", href: "/incidents", icon: "shield-alert", anyPermissions: ["incident.report", "incident.view_summary", "incident.view_case", "incident.triage"] },
-      { label: "Phản ánh / Góp ý", href: "/feedback", icon: "message-circle-warning", anyPermissions: ["feedback.view", "feedback.manage"] },
+      { label: "Sự cố & Phản ánh", href: "/incidents", icon: "shield-alert", anyPermissions: ["incident.report", "incident.view_summary", "incident.view_case", "incident.triage", "feedback.view", "feedback.manage"] },
       { label: "Bài học / Cảnh báo", href: "/safety-alerts", icon: "megaphone", anyPermissions: ["incident.view_summary", "incident.view_case"] },
     ],
   },
@@ -79,7 +74,7 @@ export const WORKSPACES: WorkspaceDefinition[] = [
   {
     root: "/findings",
     title: "Khắc phục & CAPA",
-    eyebrow: "Finding · hành động · hiệu lực",
+    eyebrow: "Điểm chưa đạt · hành động · hiệu lực",
     tabs: [
       { label: "Findings", href: "/findings", icon: "circle-alert", anyPermissions: ["findings.view", "findings.manage"] },
       { label: "CAPA", href: "/capa", icon: "workflow", anyPermissions: ["capa.view", "capa.manage"] },
