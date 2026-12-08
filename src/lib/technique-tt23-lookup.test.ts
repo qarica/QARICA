@@ -53,6 +53,16 @@ describe("Tra cứu bộ DMKT TT23", () => {
     expect(css).toContain(".workspace-app .technique-catalog .tc-actions .button{height:32px!important");
     expect(css).toContain(".workspace-app .technique-catalog .tc-actions{flex-wrap:nowrap");
   });
+  it("danh sách mã có nút +n mã bấm được để xem đủ (không chỉ tooltip)", () => {
+    const ui = readFileSync("src/components/technique-tt23-lookup-client.tsx", "utf8");
+    expect(ui).toContain('className="tc-more-codes"');
+    expect(ui).toContain("setOpen((v) => !v)");
+    expect(ui).not.toContain("title={codes.join");
+  });
+  it("nút thao tác trong bảng toàn app gọn 32px, trừ nút bút chì và nút Chi tiết", () => {
+    const css = readFileSync("src/app/umc-theme.css", "utf8");
+    expect(css).toContain(".workspace-app main td :is(button,a).button:not(.umc-edit):not(.umc-detail-btn){min-height:32px!important");
+  });
   it("tab hiển thị trong thanh tab DMKT", () => {
     expect(readFileSync("src/components/technique-tabs.tsx", "utf8")).toContain("/technique-catalog/tra-cuu-tt23");
   });
