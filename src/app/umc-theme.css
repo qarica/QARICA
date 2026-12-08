@@ -1128,3 +1128,11 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 /* Danh mục kỹ thuật: nút thao tác trong hàng gọn, cùng chiều cao 32px với nút bút chì, nằm chung một hàng. */
 .workspace-app .technique-catalog .tc-actions{flex-wrap:nowrap;gap:6px}
 .workspace-app .technique-catalog .tc-actions .button{height:32px!important;min-height:32px!important;padding:0 11px!important;font-size:13px!important;white-space:nowrap;width:auto!important}
+
+/* Nút "+n mã" (xem đủ danh sách mã): nhỏ, bấm được, không phải chữ chết. */
+.workspace-app button.tc-more-codes{display:inline-flex;align-items:center;min-height:24px;width:auto;margin:0;padding:0 9px;border:1px solid #cfe0f7;border-radius:999px;background:#fff;color:var(--brand,#1D4ED8);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.workspace-app button.tc-more-codes:hover{background:var(--brand-soft,#e8f1fb)}
+
+/* Nút thao tác trong bảng toàn app: gọn như nút bút chì (cao tối thiểu 32px, chữ 13px), tự cao thêm nếu chữ dài xuống dòng.
+   Loại trừ nút bút chì (.umc-edit) và nút Chi tiết/Mở (.umc-detail-btn) vì đã có kích thước riêng. */
+.workspace-app main td :is(button,a).button:not(.umc-edit):not(.umc-detail-btn){min-height:32px!important;height:auto!important;padding:5px 12px!important;font-size:13px!important;line-height:1.3!important;width:auto!important}

@@ -19,13 +19,18 @@ function useDebounced<T>(value: T, ms = 300) {
 
 function CodeList({ value }: { value: string | null }) {
   // Mã dùng chung (MA_DICH_VU) và mã tương đương trên cổng BHYT gần như trùng nhau (khác nhau chủ yếu ở hậu tố _BS): gộp 1 cột, bỏ trùng.
+  // Mặc định hiện 3 mã đầu; bấm "+n mã" để xem đủ (không chỉ rê chuột, vì màn cảm ứng không rê được).
+  const [open, setOpen] = useState(false);
   const codes = Array.from(new Set((value ?? "").split(",").map((c) => c.trim()).filter(Boolean)));
   if (!codes.length) return <>-</>;
-  const shown = codes.slice(0, 3);
+  const shown = open ? codes : codes.slice(0, 3);
+  const hidden = codes.length - 3;
   return (
-    <span title={codes.join(", ")}>
+    <span>
       {shown.map((c) => <span key={c} className="record-code-pill" style={{ marginRight: 4, display: "inline-block" }}>{c}</span>)}
-      {codes.length > shown.length ? <small>+{codes.length - shown.length}</small> : null}
+      {hidden > 0 ? (
+        <button type="button" className="tc-more-codes" aria-expanded={open} onClick={() => setOpen((v) => !v)}>{open ? "Thu gọn" : `+${hidden} mã`}</button>
+      ) : null}
     </span>
   );
 }
