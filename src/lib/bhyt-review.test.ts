@@ -237,3 +237,16 @@ describe("danh mục thuốc có ICD chỉ định/chống chỉ định (file D
     expect(parseIcdPatterns("C00.- - C97.-")).toEqual(["C00~C97"]);
   });
 });
+
+describe("QĐ 3556 cột H: trường mới/sửa đổi", () => {
+  const hdr = ["MA_LK", "MA_DICH_VU", "MA_BENH_CHINH", "MA_BENH_KT", "MA_BENH_KHAC", "MA_LOAI_KCB", "MAHUYEN_CU_TRU"];
+  const codes = (data: string[][]) => runXmlStandardChecks(parseXmlExtras([hdr, ...data], 0)).map((x) => `${x.case_ref}:${x.rule_code}`);
+  it("bắt độ dài, dấu phân cách, MA_BENH_KHAC trùng và mã huyện", () => {
+    const f = codes([
+      ["A", "X", "I10.123456", "E11,E78", "E11", "01;02;03;04", "123"],
+      ["B", "X", "I10", "E11;E78", "J18", "01", ""],
+    ]);
+    expect(f).toEqual(expect.arrayContaining(["A:XML_FIELD_TOO_LONG", "A:XML_ICD_SEPARATOR", "A:XML_ICD_OTHER_OVERLAP", "A:XML_HUYEN_NOT_NULL"]));
+    expect(f.filter((c) => c.startsWith("B:"))).toEqual([]);
+  });
+});
