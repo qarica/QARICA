@@ -26,13 +26,14 @@ export function Tt23LookupClient({ chaptersByAppendix }: { chaptersByAppendix: R
   const [page, setPage] = useState(1);
   const [rows, setRows] = useState<Row[]>([]);
   const [total, setTotal] = useState(0);
-  const [stats, setStats] = useState<Record<string, number> | null>(null);
+  const [statsBox, setStatsBox] = useState<{ appendix: number; data: Record<string, number> } | null>(null);
+  const stats = statsBox && statsBox.appendix === appendix ? statsBox.data : null;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const dq = useDebounced(q);
 
   useEffect(() => { setPage(1); }, [dq, chapter, status, appendix]);
-  useEffect(() => { setChapter(""); setStats(null); }, [appendix]);
+  useEffect(() => { setChapter(""); }, [appendix]);
   useEffect(() => {
     let alive = true;
     setLoading(true);
@@ -47,7 +48,7 @@ export function Tt23LookupClient({ chaptersByAppendix }: { chaptersByAppendix: R
         if (!alive) return;
         if (!ok) { setError(json.error || "Không tải được dữ liệu."); setRows([]); setTotal(0); return; }
         setError(""); setRows(json.items ?? []); setTotal(json.total ?? 0);
-        if (json.stats) setStats(json.stats);
+        if (json.stats) setStatsBox({ appendix, data: json.stats });
       })
       .catch(() => alive && setError("Không tải được dữ liệu."))
       .finally(() => alive && setLoading(false));
