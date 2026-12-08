@@ -185,7 +185,7 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
         </div>
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Mã TT23 (PL1)</th><th>Tên kỹ thuật theo TT23</th><th>Mã tương đương</th><th>Chương / phân loại PTTT</th><th>Giá BHYT theo NQ</th><th>Khoa được duyệt</th><th>Thao tác</th></tr></thead>
+            <thead><tr><th>Mã TT23 (PL1)</th><th>Tên kỹ thuật theo TT23</th><th>Mã tương đương</th><th>Chương / phân loại PTTT</th><th>Giá BHYT theo NQ</th><th>Khoa được duyệt</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
             <tbody>
               {items.map((it) => {
                 const ap = approvals.filter((a) => a.technique_id === it.id);
@@ -193,15 +193,15 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
                   <Fragment key={it.id}>
                   <tr className={it.is_active ? "" : "tc-inactive"}>
                     <td><span className="code-pill">{it.code}</span></td>
-                    <td>{it.pl1_name || it.name}{it.pl1_name && it.pl1_name.trim().toLowerCase() !== it.name.trim().toLowerCase() ? <span className="subline" title="Tên đang lưu trong danh mục của bệnh viện">Tên trong danh mục BV: {it.name}</span> : null}{it.is_active ? null : <span className="subline">Ngừng sử dụng</span>}</td>
+                    <td><div className="tc-name-row"><div>{it.pl1_name || it.name}{it.pl1_name && it.pl1_name.trim().toLowerCase() !== it.name.trim().toLowerCase() ? <span className="subline" title="Tên đang lưu trong danh mục của bệnh viện">Tên trong danh mục BV: {it.name}</span> : null}{it.is_active ? null : <span className="subline">Ngừng sử dụng</span>}</div><button type="button" className="tc-expand" aria-expanded={openId === it.id} onClick={() => setOpenId(openId === it.id ? "" : it.id)}>{openId === it.id ? "Thu gọn ▴" : "Chi tiết ▾"}</button></div></td>
                     <td>{it.equiv_code ? <span className="code-pill">{it.equiv_code}</span> : "—"}{(it.equiv_count ?? 0) > 1 ? <span className="subline">+{(it.equiv_count ?? 1) - 1} mã khác</span> : null}</td>
                     <td>{it.group_name || "—"}{it.technique_class ? <span className="subline">{it.technique_class}</span> : null}</td>
                     <td className="tc-num">{(it.nq_price_count ?? 0) <= 0 || it.nq_price_min == null ? "—" : it.nq_price_min === it.nq_price_max ? money(it.nq_price_min) : `${money(it.nq_price_min)} – ${money(it.nq_price_max)}`}{(it.nq_price_count ?? 0) > 1 ? <span className="subline">{it.nq_price_count} mức theo mã tương đương</span> : null}</td>
                     <td><div className="chip-row">{ap.length ? ap.map((a) => <span key={a.id} className={`status-badge ${APPROVAL_TONE[a.status]}`} title={APPROVAL_STATUS_LABEL[a.status]}>{deptName.get(a.department_id) || "Khoa"}</span>) : "—"}</div></td>
-                    <td><div className="tc-actions"><button type="button" className="tc-expand" aria-expanded={openId === it.id} onClick={() => setOpenId(openId === it.id ? "" : it.id)}>{openId === it.id ? "Thu gọn ▴" : "Chi tiết ▾"}</button>{canManage ? <><button type="button" className="button small secondary" onClick={() => setEdit({ ...it })}>Sửa</button><button type="button" className="button small secondary" disabled={!it.is_active} onClick={() => { setPropose(it); setProposeDepts([]); }}>Đề xuất khoa</button></> : null}</div></td>
+                    {canManage ? <td><div className="tc-actions"><button type="button" className="button small secondary" onClick={() => setEdit({ ...it })}>Sửa</button><button type="button" className="button small secondary" disabled={!it.is_active} onClick={() => { setPropose(it); setProposeDepts([]); }}>Đề xuất khoa</button></div></td> : null}
                   </tr>
                   {openId === it.id ? (
-                    <tr className="tc-variants"><td colSpan={7}>
+                    <tr className="tc-variants"><td colSpan={canManage ? 7 : 6}>
                       <dl className="tc-detail">
                         <div><dt>Mã TT23 (PL2)</dt><dd>{it.tt23_code || it.pl2_code ? <span className="code-pill">{it.tt23_code || it.pl2_code}</span> : "—"}{!it.tt23_code && (it.pl2_count ?? 0) > 1 ? <span className="subline">+{(it.pl2_count ?? 1) - 1} mã PL2 khác</span> : null}{it.pl2_name ? <span className="subline" title="Tên theo Phụ lục 2 TT23">{it.pl2_name}</span> : null}{it.tt23_status === "CONVERTED" ? <span className="tc-tick" role="img" aria-label={TT23_STATUS_LABEL[it.tt23_status]} title={TT23_STATUS_LABEL[it.tt23_status]}>✓</span> : <span className={`status-badge ${it.tt23_status === "NOT_APPLICABLE" ? "muted" : "warning"}`}>{TT23_STATUS_LABEL[it.tt23_status]}</span>}</dd></div>
                         <div><dt>Trên HIS (mã, tên, giá BHYT)</dt><dd>{it.his_code ? <><span className="code-pill">{it.his_code}</span>{it.his_name ? <span className="subline">{it.his_name}</span> : null}<span className="subline">Giá BHYT: {money(it.price_bhyt)}</span></> : "—"}</dd></div>
