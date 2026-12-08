@@ -19,6 +19,16 @@ describe("Tra cứu bộ DMKT TT23", () => {
     expect(sql).toContain("r.appendix = 2");
     expect(sql).toContain("security invoker");
   });
+  it("tra cứu có Mã dùng chung và Mã tương đương, nối từ bảng mã dùng chung, tìm được theo hai mã", () => {
+    const v3 = readFileSync("supabase/migrations/20261207000006_technique_tt23_lookup_v3_shared_equiv_codes.sql", "utf8");
+    expect(v3).toContain("technique_shared_codes");
+    expect(v3).toContain("b.shared_codes ilike");
+    expect(v3).toContain("b.equiv_codes ilike");
+    expect(v3).toContain("security invoker");
+    const ui = readFileSync("src/components/technique-tt23-lookup-client.tsx", "utf8");
+    expect(ui).toContain("Mã dùng chung");
+    expect(ui).toContain("Mã tương đương");
+  });
   it("tab hiển thị trong thanh tab DMKT", () => {
     expect(readFileSync("src/components/technique-tabs.tsx", "utf8")).toContain("/technique-catalog/tra-cuu-tt23");
   });

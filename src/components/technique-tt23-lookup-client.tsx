@@ -8,13 +8,25 @@ import { TT23_LOOKUP_LABEL, TT23_LOOKUP_STATUSES, TT23_LOOKUP_TONE, type Tt23Loo
 type Row = {
   ref_id: string; code: string; name: string; chapter: string | null; technique_class: string | null;
   catalog_id: string | null; catalog_code: string | null; catalog_active: boolean | null;
-  approved_count: number; proposed_count: number; approved_depts: string | null; lookup_status: Tt23LookupStatus; pl1_codes: string | null;
+  approved_count: number; proposed_count: number; approved_depts: string | null; lookup_status: Tt23LookupStatus; pl1_codes: string | null; shared_codes: string | null; equiv_codes: string | null;
 };
 
 function useDebounced<T>(value: T, ms = 300) {
   const [v, setV] = useState(value);
   useEffect(() => { const t = setTimeout(() => setV(value), ms); return () => clearTimeout(t); }, [value, ms]);
   return v;
+}
+
+function CodeList({ value }: { value: string | null }) {
+  const codes = (value ?? "").split(",").map((c) => c.trim()).filter(Boolean);
+  if (!codes.length) return <>-</>;
+  const shown = codes.slice(0, 3);
+  return (
+    <span title={codes.join(", ")}>
+      {shown.map((c) => <span key={c} className="record-code-pill" style={{ marginRight: 4, display: "inline-block" }}>{c}</span>)}
+      {codes.length > shown.length ? <small>+{codes.length - shown.length}</small> : null}
+    </span>
+  );
 }
 
 export function Tt23LookupClient({ chaptersByAppendix }: { chaptersByAppendix: Record<1 | 2, string[]> }) {
@@ -86,12 +98,14 @@ export function Tt23LookupClient({ chaptersByAppendix }: { chaptersByAppendix: R
       {error ? <div className="alert error">{error}</div> : null}
       <div className="table-wrap">
         <table>
-          <thead><tr><th>Mã PL{appendix}</th><th>Tên kỹ thuật</th><th>Chương</th><th>Loại</th><th>Tình trạng duyệt</th><th>Khoa được duyệt</th></tr></thead>
+          <thead><tr><th>Mã PL{appendix}</th><th>Tên kỹ thuật</th><th>Mã dùng chung</th><th>Mã tương đương</th><th>Chương</th><th>Loại</th><th>Tình trạng duyệt</th><th>Khoa được duyệt</th></tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.ref_id}>
                 <td><span className="record-code-pill">{r.code}</span></td>
                 <td>{r.name}{appendix === 2 ? <small style={{ display: "block" }}>{r.pl1_codes ? `Tương ứng PL1: ${r.pl1_codes}` : "Chưa ánh xạ sang PL1"}</small> : null}</td>
+                <td><CodeList value={r.shared_codes} /></td>
+                <td><CodeList value={r.equiv_codes} /></td>
                 <td>{r.chapter || "-"}</td>
                 <td>{r.technique_class || "-"}</td>
                 <td>
