@@ -201,3 +201,18 @@ describe("Chuẩn dữ liệu XML theo QĐ 3556", () => {
     expect(parseXmlExtras([["Mã ca", "Mã dịch vụ"], ["C1", "X"]], 0)).toEqual([]);
   });
 });
+
+import { runExamFeeChecks } from "./bhyt-exam-fee-rules";
+describe("chuyên đề giảm trừ tiền khám", () => {
+  const L = (case_ref: string, item_code: string, item_name: string, order_date: string | null, amount = 40000) => ({ case_ref, department: null, icd: null, item_code, item_name, quantity: 1, unit_price: amount, amount, order_date });
+  it("công khám TMH cùng ngày nội soi TMH bị cảnh báo, khác ngày thì không", () => {
+    const f = runExamFeeChecks([L("A", "K1", "Khám Tai mũi họng", "2026-01-05"), L("A", "N1", "Nội soi tai mũi họng", "2026-01-05", 200000)]);
+    expect(f.map((x) => x.rule_code)).toEqual(["EXAM_WITH_ENT_ENDOSCOPY"]);
+    expect(f[0].item_code).toBe("K1");
+    expect(runExamFeeChecks([L("B", "K1", "Khám Tai mũi họng", "2026-01-05"), L("B", "N1", "Nội soi tai mũi họng", "2026-01-09")])).toEqual([]);
+  });
+  it("khám RHM/YHCT lặp ở ngày sau lần đầu trong cùng ca", () => {
+    const f = runExamFeeChecks([L("C", "K2", "Khám Răng hàm mặt", "2026-02-01"), L("C", "K2", "Khám Răng hàm mặt", "2026-02-03"), L("D", "K3", "Khám Nội", "2026-02-01"), L("D", "K3", "Khám Nội", "2026-02-03")]);
+    expect(f.map((x) => `${x.case_ref}:${x.rule_code}:${x.order_date}`)).toEqual(["C:EXAM_REPEATED_SPECIALTY:2026-02-03"]);
+  });
+});
