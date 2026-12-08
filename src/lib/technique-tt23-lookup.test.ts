@@ -48,6 +48,11 @@ describe("Tra cứu bộ DMKT TT23", () => {
     expect(pc).toContain('<div className="tc-name-row">');
     expect(pc).not.toContain('<div className="tc-actions"><button type="button" className="tc-expand"');
   });
+  it("nút thao tác trong hàng Danh mục kỹ thuật gọn (32px) và nằm chung một hàng", () => {
+    const css = readFileSync("src/app/umc-theme.css", "utf8");
+    expect(css).toContain(".workspace-app .technique-catalog .tc-actions .button{height:32px!important");
+    expect(css).toContain(".workspace-app .technique-catalog .tc-actions{flex-wrap:nowrap");
+  });
   it("tab hiển thị trong thanh tab DMKT", () => {
     expect(readFileSync("src/components/technique-tabs.tsx", "utf8")).toContain("/technique-catalog/tra-cuu-tt23");
   });
