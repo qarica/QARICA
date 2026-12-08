@@ -13,10 +13,10 @@ describe("bộ tiêu chí chuẩn đóng gói sẵn", () => {
       expect(new Set(d.children.map(c => c.code)).size).toBe(meta.child_count);
     });
   }
-  it("TCCS: 712/732/582 tiêu chí theo Mức 1/2/3", async () => {
+  it("TCCS: 702/742/582 tiêu chí theo Mức 1/2/3 (10 tiêu chí 4.2.3 STT 5–14 là Mức 2 theo bản chính thức)", async () => {
     const d = await loadPresetData("tccs-01-2026");
     const n = (l: number) => d.children.filter(c => c.level === l).length;
-    expect([n(1), n(2), n(3)]).toEqual([712, 732, 582]);
+    expect([n(1), n(2), n(3)]).toEqual([702, 742, 582]);
   });
   it("Bộ 2.0: 146/282/427/381/368 theo Mức 1..5, đủ phương pháp + minh chứng", async () => {
     const d = await loadPresetData("bv20-2026");

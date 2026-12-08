@@ -18,9 +18,24 @@ export async function POST(request: Request) {
   if (orgError || !organizationId) return NextResponse.json({ error: "Tài khoản chưa gắn tổ chức." }, { status: 400 });
 
   const { data: existing } = await admin.from("criteria_sets").select("id").eq("organization_id", organizationId).eq("code", preset.code).maybeSingle();
+  const data = await loadPresetData(preset.key);
+  if (existing && body?.mode === "enrich") {
+    // Bổ sung/sửa phương pháp, minh chứng, mức của tiểu mục đã nhập (không tạo mới, không đổi cấu trúc).
+    let updated = 0;
+    for (const part of chunk(data.children, 300)) {
+      const rows = part.map(c => ({ code: c.code, level: c.level, method: c.method, evidence: c.evidence }));
+      const { data: n, error } = await admin.rpc("qlcl_enrich_criteria_items_v1", { p_organization_id: organizationId, p_set_code: preset.code, p_rows: rows });
+      if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+      updated += Number(n ?? 0);
+    }
+    await admin.from("audit_logs").insert({
+      actor_user_id: auth.user.id, table_name: "criteria_sets", row_id: existing.id, action_type: "CRITERIA_PRESET_ENRICH",
+      new_value: { preset: preset.key, code: preset.code, updated }, reason: "Bổ sung phương pháp/minh chứng/mức từ bộ chuẩn đóng gói.", request_meta: { source: "qlcl-ui" },
+    });
+    return NextResponse.json({ ok: true, mode: "enrich", updated });
+  }
   if (existing) return NextResponse.json({ error: `Bộ ${preset.code} đã có trong danh mục của tổ chức.` }, { status: 409 });
 
-  const data = await loadPresetData(preset.key);
   if (data.parents.length !== preset.parent_count || data.children.length !== preset.child_count) {
     return NextResponse.json({ error: "Dữ liệu đóng gói không khớp số lượng kỳ vọng." }, { status: 500 });
   }

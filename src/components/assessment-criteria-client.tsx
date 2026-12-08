@@ -207,6 +207,11 @@ export function AssessmentCriteriaClient({
               {row.standardCode?<span className="code-pill">TC {row.standardCode}</span>:null}
               {dirtyIds.has(row.id)?<span className="tiny" style={{color:"#b45309",fontWeight:800}}>● Chưa lưu</span>:null}
             </div>
+            {row.method||row.evidenceHint?<details style={{marginTop:6}}>
+              <summary className="tiny" style={{cursor:"pointer",fontWeight:700}}>Phương pháp đánh giá &amp; gợi ý minh chứng</summary>
+              {row.method?<div className="tiny" style={{marginTop:4}}><strong>Phương pháp:</strong> {row.method}</div>:null}
+              {row.evidenceHint?<div className="tiny" style={{marginTop:4,whiteSpace:"pre-wrap"}}><strong>Minh chứng:</strong> {row.evidenceHint}</div>:null}
+            </details>:null}
           </div>
           <div className="detail-grid">
             {row.applicability==="NOT_APPLICABLE"
