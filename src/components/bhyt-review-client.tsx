@@ -10,7 +10,7 @@ type StaffRow = { staff_code: string; practitioner_id: string | null; cnt: numbe
 type Row = Finding & { source: string; rule_code: string | null; item_code: string | null; item_name: string | null };
 type Summary = { open: number; high_open: number; amount_open: number; amount_rejected: number; by_issue: { issue_type: string; n: number }[] | null; by_department: { department_id: string | null; n: number }[] | null };
 type Preview = { lines: number; skipped: number; unknown_department_lines: number; findings: number; by_rule: Record<string, number>; rules_loaded: number; name_rules_matched: number; staff_codes: number; staff_resolved: number; price_checked_items: number; dept_checked_items: number; sample?: { case_ref: string; description: string; risk_level: string }[]; inserted?: number; duplicates?: number };
-const RULE_LABEL: Record<string, string> = { PRICE_ABOVE_NQ: "Đơn giá vượt giá NQ", ICD_MISSING: "Thiếu ICD", ICD_MISMATCH: "ICD không thuộc nhóm chỉ định", ICD_CONTRAINDICATED: "ICD thuộc nhóm chống chỉ định", TECHNIQUE_NOT_APPROVED_FOR_DEPT: "Kỹ thuật chưa duyệt cho khoa", DUPLICATE_ITEM: "Chỉ định lặp", NOT_CONCURRENT: "DVKT không thanh toán đồng thời", LIMIT_EXCEEDED: "Vượt giới hạn số lượng", XML_BED_CODE_FORMAT: "Mã giường sai định dạng (QĐ 3556)", XML_ICD_MAIN_MULTIPLE: "Mã bệnh chính có nhiều hơn 1 mã", XML_ICD_SECONDARY_OVER_12: "Mã bệnh kèm theo vượt 12 mã", XML_COPAY_OVER_6TLCS: "Cùng chi trả lũy kế vượt 6 TLCS" };
+const RULE_LABEL: Record<string, string> = { PRICE_ABOVE_NQ: "Đơn giá vượt giá NQ", ICD_MISSING: "Thiếu ICD", ICD_MISMATCH: "ICD không thuộc nhóm chỉ định", ICD_CONTRAINDICATED: "ICD thuộc nhóm chống chỉ định", TECHNIQUE_NOT_APPROVED_FOR_DEPT: "Kỹ thuật chưa duyệt cho khoa", DUPLICATE_ITEM: "Chỉ định lặp", NOT_CONCURRENT: "DVKT không thanh toán đồng thời", LIMIT_EXCEEDED: "Vượt giới hạn số lượng", XML_BED_CODE_FORMAT: "Mã giường sai định dạng (QĐ 3556)", XML_ICD_MAIN_MULTIPLE: "Mã bệnh chính có nhiều hơn 1 mã", XML_ICD_SECONDARY_OVER_12: "Mã bệnh kèm theo vượt 12 mã", XML_COPAY_OVER_6TLCS: "Cùng chi trả lũy kế vượt 6 TLCS", EXAM_WITH_ENT_ENDOSCOPY: "Công khám TMH cùng ngày nội soi TMH", EXAM_REPEATED_SPECIALTY: "Công khám lặp trong đợt (RHM/YHCT/PHCN)" };
 const RISK_TONE: Record<string, string> = { LOW: "muted", MEDIUM: "warning", HIGH: "danger" };
 const STATUS_TONE: Record<string, string> = { OPEN: "warning", EXPLAINED: "info", CORRECTED: "success", REJECTED: "danger", CLOSED: "muted" };
 const money = (v: number | null | undefined) => (v === null || v === undefined ? "—" : new Intl.NumberFormat("vi-VN").format(v) + " đ");
@@ -152,7 +152,6 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
             <p className="scope-note">Phần mềm không nối HIS: xuất file từ HIS (.xlsx/.csv) gồm mã ca/mã HSBA, khoa, ICD, mã dịch vụ/thuốc/VTYT, số lượng, đơn giá, thành tiền, ngày. <strong>Không đưa họ tên, ngày sinh, CCCD</strong>. Dòng dữ liệu gốc không được lưu, chỉ lưu các ca nghi sai lệch.</p>
             <div className="tc-actions">
               <input ref={fileRef} type="file" accept=".xlsx,.csv" aria-label="File xuất từ HIS" onChange={() => setPreview(null)} />
-              <input type="text" inputMode="numeric" value={basicSalary} onChange={(e) => { setBasicSalary(e.target.value); setPreview(null); }} placeholder="Lương cơ sở (VNĐ) — để kiểm trần cùng chi trả 6 TLCS" aria-label="Lương cơ sở" title="Chỉ dùng cho quy tắc cùng chi trả lũy kế vượt 6 tháng lương cơ sở (QĐ 3556). Để trống thì bỏ qua quy tắc này." />
               <button type="button" className="button secondary" disabled={busy} onClick={() => runImport("preview")}>Kiểm tra thử</button>
               {preview && !preview.sample ? null : preview ? <button type="button" className="button primary" disabled={busy || !preview.findings} onClick={() => runImport("commit")}>Ghi {preview.findings} ca vào sổ</button> : null}
             </div>
@@ -163,32 +162,38 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
                 {preview.sample?.length ? <ul>{preview.sample.slice(0, 5).map((s, i) => <li key={i}>{s.case_ref} — {s.description}</li>)}</ul> : null}
               </div>
             ) : null}
-            <details className="tc-details" onToggle={(e) => { if ((e.target as HTMLDetailsElement).open && limitsText === null) openLimits(); }}>
-              <summary>Giới hạn số lượng theo ngày/ca (tùy chọn)</summary>
-              {limitsText !== null ? (
-                <>
-                  <p className="subline">Mỗi dòng một giới hạn: <code>phạm vi ; kiểu khớp ; giá trị ; tối đa ; ghi chú</code>. Phạm vi: CASE_DAY (tổng trong một ca một ngày), CASE (tổng trong một ca), FACILITY_DAY (số ca trong ngày toàn cơ sở, vd công suất chạy thận). Kiểu khớp: CODE (đúng mã), PREFIX (đầu mã, vd 17. là phục hồi chức năng), NAME (tên chứa cụm từ). Ví dụ: <code>FACILITY_DAY ; NAME ; thận nhân tạo ; 40 ; 10 máy x 4 ca</code></p>
-                  <textarea rows={5} value={limitsText} onChange={(e) => setLimitsText(e.target.value)} aria-label="Giới hạn số lượng" />
-                  <button type="button" className="button primary" disabled={busy} onClick={saveLimits}>Lưu giới hạn</button>
-                </>
-              ) : <p className="subline">Đang tải...</p>}
-            </details>
-            <details className="tc-details" onToggle={(e) => { if ((e.target as HTMLDetailsElement).open && rulesText === null) openRules(); }}>
-              <summary>Quy tắc chẩn đoán - chỉ định (tùy chọn)</summary>
-              <p className="subline"><strong>Nạp từ file Excel hướng dẫn</strong> (cột tên DVKT + cột ICD chỉ định/chống chỉ định). Quy tắc chỉ để cảnh báo, không tự kết luận xuất toán; khớp theo tên dịch vụ, nên tên trong file HIS cần giống tên trong file quy tắc.</p>
-              <div className="tc-actions">
-                <input ref={rulesFileRef} type="file" accept=".xlsx" aria-label="File quy tắc ICD" onChange={() => setRulesPreview(null)} />
-                <button type="button" className="button secondary" disabled={busy} onClick={() => importRules("preview")}>Kiểm tra thử</button>
-                {rulesPreview ? <button type="button" className="button primary" disabled={busy} onClick={() => importRules("commit")}>Nạp quy tắc</button> : null}
-              </div>
-              {rulesPreview ? <p className="subline">{rulesPreview.services} dịch vụ: {rulesPreview.allow} dòng chỉ định, {rulesPreview.deny} dòng chống chỉ định, {rulesPreview.exclusion_pairs ?? 0} cặp không thanh toán đồng thời. Sheet dùng được: {rulesPreview.sheets.filter((x) => x.used).map((x) => `${x.name} (${x.services})`).join(", ") || "không có"}.</p> : null}
-              {rulesText !== null ? (
-                <>
-                  <p className="subline">Khai tay theo mã. Mỗi dòng: mã dịch vụ/thuốc, tiền tố ICD được phép (vd J18), ghi chú — cách nhau bằng Tab hoặc dấu chấm phẩy. Mã không có quy tắc thì không kiểm ICD.</p>
-                  <textarea rows={6} value={rulesText} onChange={(e) => setRulesText(e.target.value)} aria-label="Quy tắc ICD" />
-                  <button type="button" className="button primary" disabled={busy} onClick={saveRules}>Lưu quy tắc</button>
-                </>
-              ) : <p className="subline">Đang tải...</p>}
+            <details className="tc-details bhyt-advanced">
+              <summary>Thiết lập nâng cao (tùy chọn, cấu hình một lần)</summary>
+              <p className="subline">Chỉ cần khi muốn kiểm trần cùng chi trả, giới hạn số lượng hoặc quy tắc chẩn đoán. Nhập file HIS ở trên không cần các mục này.</p>
+              <label className="field">Lương cơ sở (VNĐ) — kiểm trần cùng chi trả 6 TLCS</label>
+  <input type="text" inputMode="numeric" value={basicSalary} onChange={(e) => { setBasicSalary(e.target.value); setPreview(null); }} placeholder="Ví dụ 2340000" aria-label="Lương cơ sở" title="Chỉ dùng cho quy tắc cùng chi trả lũy kế vượt 6 tháng lương cơ sở (QĐ 3556). Để trống thì bỏ qua quy tắc này." />
+              <details className="tc-details" onToggle={(e) => { if ((e.target as HTMLDetailsElement).open && limitsText === null) openLimits(); }}>
+                <summary>Giới hạn số lượng theo ngày/ca (tùy chọn)</summary>
+                {limitsText !== null ? (
+                  <>
+                    <p className="subline">Mỗi dòng một giới hạn: <code>phạm vi ; kiểu khớp ; giá trị ; tối đa ; ghi chú</code>. Phạm vi: CASE_DAY (tổng trong một ca một ngày), CASE (tổng trong một ca), FACILITY_DAY (số ca trong ngày toàn cơ sở, vd công suất chạy thận). Kiểu khớp: CODE (đúng mã), PREFIX (đầu mã, vd 17. là phục hồi chức năng), NAME (tên chứa cụm từ). Ví dụ: <code>FACILITY_DAY ; NAME ; thận nhân tạo ; 40 ; 10 máy x 4 ca</code></p>
+                    <textarea rows={5} value={limitsText} onChange={(e) => setLimitsText(e.target.value)} aria-label="Giới hạn số lượng" />
+                    <button type="button" className="button primary" disabled={busy} onClick={saveLimits}>Lưu giới hạn</button>
+                  </>
+                ) : <p className="subline">Đang tải...</p>}
+              </details>
+              <details className="tc-details" onToggle={(e) => { if ((e.target as HTMLDetailsElement).open && rulesText === null) openRules(); }}>
+                <summary>Quy tắc chẩn đoán - chỉ định (tùy chọn)</summary>
+                <p className="subline"><strong>Nạp từ file Excel hướng dẫn</strong> (cột tên DVKT + cột ICD chỉ định/chống chỉ định). Quy tắc chỉ để cảnh báo, không tự kết luận xuất toán; khớp theo tên dịch vụ, nên tên trong file HIS cần giống tên trong file quy tắc.</p>
+                <div className="tc-actions">
+                  <input ref={rulesFileRef} type="file" accept=".xlsx" aria-label="File quy tắc ICD" onChange={() => setRulesPreview(null)} />
+                  <button type="button" className="button secondary" disabled={busy} onClick={() => importRules("preview")}>Kiểm tra thử</button>
+                  {rulesPreview ? <button type="button" className="button primary" disabled={busy} onClick={() => importRules("commit")}>Nạp quy tắc</button> : null}
+                </div>
+                {rulesPreview ? <p className="subline">{rulesPreview.services} dịch vụ: {rulesPreview.allow} dòng chỉ định, {rulesPreview.deny} dòng chống chỉ định, {rulesPreview.exclusion_pairs ?? 0} cặp không thanh toán đồng thời. Sheet dùng được: {rulesPreview.sheets.filter((x) => x.used).map((x) => `${x.name} (${x.services})`).join(", ") || "không có"}.</p> : null}
+                {rulesText !== null ? (
+                  <>
+                    <p className="subline">Khai tay theo mã. Mỗi dòng: mã dịch vụ/thuốc, tiền tố ICD được phép (vd J18), ghi chú — cách nhau bằng Tab hoặc dấu chấm phẩy. Mã không có quy tắc thì không kiểm ICD.</p>
+                    <textarea rows={6} value={rulesText} onChange={(e) => setRulesText(e.target.value)} aria-label="Quy tắc ICD" />
+                    <button type="button" className="button primary" disabled={busy} onClick={saveRules}>Lưu quy tắc</button>
+                  </>
+                ) : <p className="subline">Đang tải...</p>}
+              </details>
             </details>
           </div>
         </section>
