@@ -1,0 +1,33 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
+
+describe("chấm Đạt/Không đạt theo mức: UI ↔ API ↔ DB", () => {
+  const api = read("src/app/api/assessments/[id]/criteria/route.ts");
+  const ui = read("src/components/assessment-criteria-client.tsx");
+  const loader = read("src/components/domain-workflow-panel.tsx");
+  const rpc = read("supabase/migrations/20261209000005_leveled_criterion_assessment_v1.sql");
+  const scope = read("supabase/migrations/20261209000006_leveled_round_scope_children_only_v1.sql");
+
+  it("trường form → body → RPC → SELECT khớp nhau", () => {
+    for (const f of ["leveled_result", "sample_total", "sample_pass", "risk_frequency", "risk_consequence"]) {
+      expect(ui).toContain(f);
+      expect(api).toContain(f);
+      expect(rpc).toContain(f);
+    }
+    expect(loader).toContain("leveled_result,sample_total,sample_pass,risk_frequency,risk_consequence,risk_level");
+  });
+  it("RPC bọc hàm cũ nên giữ nguyên kiểm tra quyền/trạng thái, chỉ service_role gọi được", () => {
+    expect(rpc).toContain("public.qlcl_save_criterion_assessment_v1(");
+    expect(rpc).toMatch(/revoke all on function public\.qlcl_save_leveled_assessment_v1[^;]*from public, anon, authenticated/);
+  });
+  it("phạm vi đợt của bộ chấm theo mức loại tiêu chuẩn cha (trigger BEFORE INSERT)", () => {
+    expect(scope).toMatch(/before insert on public\.assessment_round_criteria/);
+    expect(scope).toContain("LEVELED_PASS_FAIL");
+  });
+  it("đọc đủ >1.000 dòng (phân trang) cho bộ tiêu chí lớn", () => {
+    expect(loader).toContain("selectAllRows");
+    expect(loader).toContain("selectAllIn");
+  });
+});

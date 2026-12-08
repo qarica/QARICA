@@ -18,7 +18,25 @@ type Criterion = {
   result:string;
   comment:string;
   status:string;
+  level?:number|null;
+  standardCode?:string;
+  standardName?:string;
+  leveled?:string;
+  sampleTotal?:number|null;
+  samplePass?:number|null;
+  riskFreq?:string;
+  riskConseq?:string;
+  riskLevel?:string;
+  method?:string;
+  evidenceHint?:string;
 };
+
+const LEVEL_NAME:Record<number,string>={1:"Mức 1 · Nhận thức & Cấu trúc",2:"Mức 2 · Quy trình & Triển khai",3:"Mức 3 · Kết quả & Thực hành tốt nhất"};
+const FREQ:[string,string][]=[["RARE","Hiếm khi xảy ra"],["UNLIKELY","Thỉnh thoảng có thể xảy ra"],["POSSIBLE","Có thể xảy ra"],["LIKELY","Hầu hết xảy ra"],["CERTAIN","Chắc chắn xảy ra"]];
+const CONSEQ:[string,string][]=[["NONE","Không ảnh hưởng"],["MINOR","Nhỏ"],["MODERATE","Trung bình"],["MAJOR","Lớn"],["SEVERE","Nghiêm trọng"]];
+const RISK_VI:Record<string,string>={LOW:"Thấp",MEDIUM:"Trung bình",HIGH:"Cao",VERY_HIGH:"Rất cao"};
+const isLeveled=(r:Criterion)=>r.level!=null;
+const hasResult=(r:Criterion)=>isLeveled(r)?!!r.leveled:(r.score!=null||!!r.result.trim());
 
 const STATUS:Record<string,string>={
   NOT_STARTED:"Chưa thực hiện",
@@ -49,6 +67,7 @@ export function AssessmentCriteriaClient({
   const [query,setQuery]=useState("");
   const [statusFilter,setStatusFilter]=useState("ALL");
   const [dirtyIds,setDirtyIds]=useState<Set<string>>(new Set());
+  const [limit,setLimit]=useState(50);
 
   useEffect(()=>setRows(criteria),[criteria]);
 
@@ -85,8 +104,12 @@ export function AssessmentCriteriaClient({
       setError("Tiêu chí Không áp dụng không cần chấm.");
       return;
     }
-    if(row.score==null&&!row.result.trim()){
-      setError("Vui lòng nhập điểm hoặc kết quả đánh giá.");
+    if(!hasResult(row)){
+      setError(isLeveled(row)?"Vui lòng chọn Đạt, Không đạt hoặc Không áp dụng.":"Vui lòng nhập điểm hoặc kết quả đánh giá.");
+      return;
+    }
+    if(isLeveled(row)&&row.samplePass!=null&&(row.sampleTotal==null||row.samplePass>row.sampleTotal)){
+      setError("Số mẫu đạt không được lớn hơn cỡ mẫu.");
       return;
     }
     if(row.score!=null && row.score<0){
@@ -105,7 +128,16 @@ export function AssessmentCriteriaClient({
       const response=await fetch("/api/assessments/"+recordId+"/criteria",{
         method:"POST",
         headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({
+        body:JSON.stringify(isLeveled(row)?{
+          action,
+          criterion_id:row.id,
+          leveled_result:row.leveled,
+          sample_total:row.sampleTotal??null,
+          sample_pass:row.samplePass??null,
+          risk_frequency:row.leveled==="FAIL"?row.riskFreq||null:null,
+          risk_consequence:row.leveled==="FAIL"?row.riskConseq||null:null,
+          summary_comment:row.comment,
+        }:{
           action,
           criterion_id:row.id,
           score:row.score,
@@ -115,7 +147,7 @@ export function AssessmentCriteriaClient({
       });
       const json=await response.json().catch(()=>({}));
       if(!response.ok) throw new Error(json.error||"Không lưu được tiêu chí.");
-      setRows(current=>current.map(item=>item.id===row.id?{...item,status:json.status}:item));
+      setRows(current=>current.map(item=>item.id===row.id?{...item,status:json.status,...(json.leveled_result?{leveled:json.leveled_result,riskLevel:json.risk_level||""}:{})}:item));
       setDirtyIds(current=>{
         const next=new Set(current);
         next.delete(row.id);
@@ -163,7 +195,7 @@ export function AssessmentCriteriaClient({
       {message?<div className="alert success">{message}</div>:null}
       {rows.length===0?<div className="empty-state">Đợt này chưa có tiêu chí trong phạm vi.</div>
         :visibleRows.length===0?<div className="empty-state">Không có tiêu chí phù hợp bộ lọc.</div>
-        :visibleRows.map(row=><article key={row.id} className="operating-spec-card" style={{display:"grid",gap:10}}>
+        :visibleRows.slice(0,limit).map(row=><article key={row.id} className="operating-spec-card" style={{display:"grid",gap:10}}>
           <div>
             <strong>{row.code} · {row.name}</strong>
             <div style={{display:"flex",gap:7,flexWrap:"wrap",alignItems:"center",marginTop:4}}>
@@ -171,12 +203,28 @@ export function AssessmentCriteriaClient({
               <span className="code-pill">{row.leadDepartmentName||"Chưa gán khoa/phòng"}</span>
               {row.supportDepartmentNames.length?<span className="code-pill">Hỗ trợ: {row.supportDepartmentNames.join(", ")}</span>:null}
               {row.maxScore!=null?<span className="code-pill">Tối đa {row.maxScore} điểm</span>:null}
+              {row.level!=null?<span className="code-pill">{LEVEL_NAME[row.level]||"Mức "+row.level}</span>:null}
+              {row.standardCode?<span className="code-pill">TC {row.standardCode}</span>:null}
               {dirtyIds.has(row.id)?<span className="tiny" style={{color:"#b45309",fontWeight:800}}>● Chưa lưu</span>:null}
             </div>
           </div>
           <div className="detail-grid">
             {row.applicability==="NOT_APPLICABLE"
               ?<div className="wide"><strong>Không áp dụng</strong><div>{row.notApplicableReason||"Chưa có lý do"}</div></div>
+              :isLeveled(row)?<>
+                <div className="wide" style={{display:"flex",gap:14,flexWrap:"wrap"}}>
+                  {([["PASS","Đạt"],["FAIL","Không đạt"],["NA","Không áp dụng"]] as [string,string][]).map(([v,l])=><label key={v} className="radio-row"><input type="radio" name={"lv-"+row.id} disabled={!editable||busyId===row.id} checked={row.leveled===v} onChange={()=>change(row.id,{leveled:v})}/> {l}</label>)}
+                </div>
+                {row.leveled&&row.leveled!=="NA"?<>
+                  <label><span>Cỡ mẫu (hồ sơ/quan sát/phỏng vấn)</span><input type="number" min={1} disabled={!editable||busyId===row.id} value={row.sampleTotal??""} onChange={e=>change(row.id,{sampleTotal:e.target.value===""?null:Number(e.target.value)})}/></label>
+                  <label><span>Số mẫu đạt (≥80% tự tính là Đạt)</span><input type="number" min={0} disabled={!editable||busyId===row.id} value={row.samplePass??""} onChange={e=>change(row.id,{samplePass:e.target.value===""?null:Number(e.target.value)})}/></label>
+                </>:null}
+                {row.leveled==="FAIL"?<>
+                  <label><span>Tần suất xảy ra</span><select disabled={!editable||busyId===row.id} value={row.riskFreq||""} onChange={e=>change(row.id,{riskFreq:e.target.value})}><option value="">— chọn —</option>{FREQ.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
+                  <label><span>Hậu quả nếu xảy ra</span><select disabled={!editable||busyId===row.id} value={row.riskConseq||""} onChange={e=>change(row.id,{riskConseq:e.target.value})}><option value="">— chọn —</option>{CONSEQ.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
+                  {row.riskLevel?<div className="wide"><strong>Mức nguy cơ: {RISK_VI[row.riskLevel]||row.riskLevel}</strong>{row.riskLevel==="HIGH"||row.riskLevel==="VERY_HIGH"?<span className="tiny" style={{color:"#b91c1c",marginLeft:8}}>Nguy cơ Cao/Rất cao: chặn xếp hạng (mục 5.2)</span>:null}</div>:null}
+                </>:null}
+              </>
               :<>
                 <label><span>Điểm</span><input
                   type="number"
@@ -194,11 +242,12 @@ export function AssessmentCriteriaClient({
           <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
             <span>Trạng thái: <strong>{STATUS[row.status]||row.status||"Chưa thực hiện"}</strong></span>
             {editable&&row.applicability!=="NOT_APPLICABLE"?<>
-              <button className="button secondary small" disabled={busyId===row.id||(row.score==null&&!row.result.trim())} onClick={()=>save(row,"SAVE_DRAFT")}>Lưu để làm tiếp</button>
-              <button className="button primary small" disabled={busyId===row.id||(row.score==null&&!row.result.trim())} onClick={()=>save(row,"SUBMIT")}>Hoàn tất & gửi</button>
+              <button className="button secondary small" disabled={busyId===row.id||!hasResult(row)} onClick={()=>save(row,"SAVE_DRAFT")}>Lưu để làm tiếp</button>
+              <button className="button primary small" disabled={busyId===row.id||!hasResult(row)} onClick={()=>save(row,"SUBMIT")}>Hoàn tất & gửi</button>
             </>:null}
           </div>
         </article>)}
+      {visibleRows.length>limit?<button className="button secondary" onClick={()=>setLimit(l=>l+100)}>Hiện thêm ({visibleRows.length-limit} tiêu chí còn lại)</button>:null}
     </div>
   </section>;
 }
