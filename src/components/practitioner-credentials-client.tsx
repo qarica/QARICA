@@ -328,7 +328,7 @@ export function PractitionerCredentialsClient({ departments, initialCredentials,
   const latestScope = (c: Credential) => { const a = docsOf(c, "SCOPE_ADJUSTMENT"); return a[a.length - 1]; };
   const [openId, setOpenId] = useState("");
   const columns: DataTableColumn<Credential>[] = [
-    { key: "name", label: "Họ và tên", kind: "title", sortValue: (c) => c.full_name, exportValue: (c) => c.full_name, render: (c) => <><strong>{c.full_name}</strong>{c.date_of_birth ? <span className="subline">{dmy(c.date_of_birth)}</span> : null}<button type="button" className="tc-expand" aria-expanded={openId === c.id} onClick={() => setOpenId(openId === c.id ? "" : c.id)}>{openId === c.id ? "Thu gọn ▴" : "Chi tiết ▾"}</button></> },
+    { key: "name", label: "Họ và tên", kind: "title", sortValue: (c) => c.full_name, exportValue: (c) => c.full_name, render: (c) => <><strong>{c.full_name}</strong>{c.date_of_birth ? <span className="subline">{dmy(c.date_of_birth)}</span> : null}</> },
     { key: "gender", detail: true, label: "Giới tính", exportValue: (c) => c.gender || "", render: (c) => c.gender || "-" },
     { key: "nid", detail: true, label: "CCCD", exportValue: (c) => c.national_id || "", render: (c) => c.national_id || "-" },
     { key: "contact", detail: true, label: "SĐT / Email", exportValue: (c) => [c.phone, c.email].filter(Boolean).join(" / "), render: (c) => <>{c.phone || "-"}{c.email ? <span className="subline">{c.email}</span> : null}</> },
@@ -357,7 +357,7 @@ export function PractitionerCredentialsClient({ departments, initialCredentials,
     { key: "practice", detail: true, label: "Tình trạng hành nghề", exportValue: (c) => c.practice_status_note || "", render: (c) => c.practice_status_note || "-" },
     { key: "expiry", label: "Hạn GPHN/CME", kind: "code", sortValue: (c) => c.license_expiry_date, exportValue: (c) => dmy(c.license_expiry_date), render: (c) => (c.license_expiry_date ? <span className={`status-badge ${expiryTone(c.license_expiry_date)}`}>{dmy(c.license_expiry_date)}</span> : "-") },
     { key: "notes", detail: true, label: "Ghi chú", exportValue: (c) => c.notes || "", render: (c) => c.notes || "-" },
-    { key: "draft", label: "", render: (c) => <button className="button tertiary small" onClick={() => { setDecisionFor(c); setCopied(false); }}><Icon name="file-text" size={15} /> Soạn QĐ</button> },
+    { key: "draft", label: "Thao tác", render: (c) => <div className="tc-actions"><button type="button" className="tc-expand" aria-expanded={openId === c.id} onClick={() => setOpenId(openId === c.id ? "" : c.id)}>{openId === c.id ? "Thu gọn ▴" : "Chi tiết ▾"}</button><button className="button tertiary small" onClick={() => { setDecisionFor(c); setCopied(false); }}><Icon name="file-text" size={15} /> Soạn QĐ</button></div> },
     ...(canViewTechniques ? [{ key: "techniques", label: "", render: (c: Credential) => <Link className="button tertiary small" href={`/technique-catalog/phan-quyen?credential=${c.id}`}><Icon name="list-checks" size={15} /> Kỹ thuật được cấp</Link> }] : []),
     ...(canManage ? [{ key: "edit", label: "", render: (c: Credential) => <button className="button tertiary small" onClick={() => { setForm(toForm(c)); setDocDraft(DOC_DRAFT_EMPTY); setMessage(null); }}><Icon name="pencil" size={15} /> Sửa</button> }] : []),
   ];

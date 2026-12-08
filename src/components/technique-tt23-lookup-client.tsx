@@ -18,7 +18,8 @@ function useDebounced<T>(value: T, ms = 300) {
 }
 
 function CodeList({ value }: { value: string | null }) {
-  const codes = (value ?? "").split(",").map((c) => c.trim()).filter(Boolean);
+  // Mã dùng chung (MA_DICH_VU) và mã tương đương trên cổng BHYT gần như trùng nhau (khác nhau chủ yếu ở hậu tố _BS): gộp 1 cột, bỏ trùng.
+  const codes = Array.from(new Set((value ?? "").split(",").map((c) => c.trim()).filter(Boolean)));
   if (!codes.length) return <>-</>;
   const shown = codes.slice(0, 3);
   return (
@@ -98,21 +99,20 @@ export function Tt23LookupClient({ chaptersByAppendix }: { chaptersByAppendix: R
       {error ? <div className="alert error">{error}</div> : null}
       <div className="table-wrap">
         <table>
-          <thead><tr><th>Mã PL{appendix}</th><th>Tên kỹ thuật</th><th>Mã dùng chung</th><th>Mã tương đương</th><th>Chương</th><th>Loại</th><th>Tình trạng duyệt</th><th>Khoa được duyệt</th></tr></thead>
+          <thead><tr><th>Mã PL{appendix}</th><th>Tên kỹ thuật</th><th>Mã dùng chung / tương đương</th><th>Chương</th><th>Loại</th><th>Tình trạng duyệt</th><th>Khoa được duyệt</th></tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.ref_id}>
                 <td><span className="record-code-pill">{r.code}</span></td>
                 <td>{r.name}{appendix === 2 ? <small style={{ display: "block" }}>{r.pl1_codes ? `Tương ứng PL1: ${r.pl1_codes}` : "Chưa ánh xạ sang PL1"}</small> : null}</td>
-                <td><CodeList value={r.shared_codes} /></td>
-                <td><CodeList value={r.equiv_codes} /></td>
+                <td><CodeList value={[r.equiv_codes, r.shared_codes].filter(Boolean).join(", ")} /></td>
                 <td>{r.chapter || "-"}</td>
                 <td>{r.technique_class || "-"}</td>
                 <td>
                   <span className={`status-badge ${TT23_LOOKUP_TONE[r.lookup_status]}`}>{TT23_LOOKUP_LABEL[r.lookup_status]}</span>
                   {r.catalog_id && r.catalog_active === false ? <small> · ngưng dùng</small> : null}
                 </td>
-                <td>{r.lookup_status === "APPROVED" ? (r.approved_depts || `${r.approved_count} khoa`) : r.catalog_id ? <Link href="/technique-catalog/phe-duyet">Đề xuất/duyệt</Link> : "-"}</td>
+                <td>{r.lookup_status === "APPROVED" ? (r.approved_depts || "Trong danh mục viện") : r.catalog_id ? <Link href="/technique-catalog/phe-duyet">Đề xuất/duyệt</Link> : "-"}</td>
               </tr>
             ))}
             {!loading && !rows.length && !error ? <tr><td colSpan={6} className="empty-inline">Không có kỹ thuật phù hợp.</td></tr> : null}

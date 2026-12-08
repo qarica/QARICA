@@ -1113,3 +1113,9 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app :is(button,a).umc-detail-btn:hover,.workspace-app :is(button,a).umc-detail-btn.is-open{background:#e8f1fb!important}
 .workspace-app :is(button,a).umc-detail-btn:not(.is-open){animation:umcDetailPulse 2.6s ease-in-out infinite}
 .workspace-app :is(button,a).umc-detail-btn:hover{animation:none}
+
+/* Nút Chi tiết/Thu gọn: cùng chiều rộng, chữ canh giữa để các hàng thẳng cột; nằm ở cột Thao tác, không lẫn trong ô chữ. */
+.workspace-app :is(button,a).umc-detail-btn,.workspace-app button.tc-expand{min-width:84px;justify-content:center}
+.workspace-app .tc-actions .tc-expand{margin-top:0}
+.workspace-app .incoming-doc-overview .doc-item-head{align-items:center}
+.workspace-app .incoming-doc-overview .doc-item-toggle{min-width:84px;justify-content:center}
