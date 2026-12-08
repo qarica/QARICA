@@ -29,6 +29,13 @@ describe("Tra cứu bộ DMKT TT23", () => {
     expect(ui).toContain("Mã dùng chung");
     expect(ui).toContain("Mã tương đương");
   });
+  it("tình trạng duyệt chỉ có 2 giá trị: đã được duyệt / chưa được duyệt", () => {
+    expect([...TT23_LOOKUP_STATUSES]).toEqual(["APPROVED", "NOT_APPROVED"]);
+    const v4 = readFileSync("supabase/migrations/20261207000007_technique_tt23_lookup_v4_two_statuses.sql", "utf8");
+    expect(v4).not.toContain("'PROPOSED' else");
+    expect(v4).not.toContain("'NOT_IN_CATALOG'");
+    expect(v4).toContain("security invoker");
+  });
   it("tab hiển thị trong thanh tab DMKT", () => {
     expect(readFileSync("src/components/technique-tabs.tsx", "utf8")).toContain("/technique-catalog/tra-cuu-tt23");
   });

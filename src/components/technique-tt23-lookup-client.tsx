@@ -110,7 +110,6 @@ export function Tt23LookupClient({ chaptersByAppendix }: { chaptersByAppendix: R
                 <td>{r.technique_class || "-"}</td>
                 <td>
                   <span className={`status-badge ${TT23_LOOKUP_TONE[r.lookup_status]}`}>{TT23_LOOKUP_LABEL[r.lookup_status]}</span>
-                  {r.lookup_status === "PROPOSED" ? <small> ({r.proposed_count} khoa đề xuất)</small> : null}
                   {r.catalog_id && r.catalog_active === false ? <small> · ngưng dùng</small> : null}
                 </td>
                 <td>{r.lookup_status === "APPROVED" ? (r.approved_depts || `${r.approved_count} khoa`) : r.catalog_id ? <Link href="/technique-catalog/phe-duyet">Đề xuất/duyệt</Link> : "-"}</td>
