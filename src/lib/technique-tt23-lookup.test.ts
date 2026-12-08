@@ -26,8 +26,7 @@ describe("Tra cứu bộ DMKT TT23", () => {
     expect(v3).toContain("b.equiv_codes ilike");
     expect(v3).toContain("security invoker");
     const ui = readFileSync("src/components/technique-tt23-lookup-client.tsx", "utf8");
-    expect(ui).toContain("Mã dùng chung");
-    expect(ui).toContain("Mã tương đương");
+    expect(ui).toContain("Mã dùng chung / tương đương");
   });
   it("tình trạng duyệt chỉ có 2 giá trị: đã được duyệt / chưa được duyệt", () => {
     expect([...TT23_LOOKUP_STATUSES]).toEqual(["APPROVED", "NOT_APPROVED"]);
@@ -35,6 +34,18 @@ describe("Tra cứu bộ DMKT TT23", () => {
     expect(v4).not.toContain("'PROPOSED' else");
     expect(v4).not.toContain("'NOT_IN_CATALOG'");
     expect(v4).toContain("security invoker");
+  });
+  it("Đã được duyệt = kỹ thuật nằm trong danh mục viện đang dùng (không phụ thuộc duyệt từng khoa)", () => {
+    const v5 = readFileSync("supabase/migrations/20261207000008_technique_tt23_lookup_v5_approved_by_catalog.sql", "utf8");
+    expect(v5).toContain("when cat.id is not null and cat.is_active then 'APPROVED'");
+    expect(v5).toContain("security invoker");
+  });
+  it("nút Chi tiết nằm trong cột Thao tác (không lẫn trong ô tên) ở Danh mục kỹ thuật và Hồ sơ hành nghề", () => {
+    const cat = readFileSync("src/components/technique-catalog-client.tsx", "utf8");
+    expect(cat).toContain('<td><div className="tc-actions"><button type="button" className="tc-expand"');
+    expect(cat).toContain("<th>Thao tác</th>");
+    const pc = readFileSync("src/components/practitioner-credentials-client.tsx", "utf8");
+    expect(pc).toContain('label: "Thao tác", render: (c) => <div className="tc-actions"><button type="button" className="tc-expand"');
   });
   it("tab hiển thị trong thanh tab DMKT", () => {
     expect(readFileSync("src/components/technique-tabs.tsx", "utf8")).toContain("/technique-catalog/tra-cuu-tt23");
