@@ -1124,3 +1124,7 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .tc-name-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .workspace-app .tc-name-row>div{min-width:0;flex:1}
 .workspace-app .tc-name-row>button{flex:0 0 auto;margin-top:0}
+
+/* Danh mục kỹ thuật: nút thao tác trong hàng gọn, cùng chiều cao 32px với nút bút chì, nằm chung một hàng. */
+.workspace-app .technique-catalog .tc-actions{flex-wrap:nowrap;gap:6px}
+.workspace-app .technique-catalog .tc-actions .button{height:32px!important;min-height:32px!important;padding:0 11px!important;font-size:13px!important;white-space:nowrap;width:auto!important}
