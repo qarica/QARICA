@@ -216,3 +216,24 @@ describe("chuyên đề giảm trừ tiền khám", () => {
     expect(f.map((x) => `${x.case_ref}:${x.rule_code}:${x.order_date}`)).toEqual(["C:EXAM_REPEATED_SPECIALTY:2026-02-03"]);
   });
 });
+
+describe("danh mục thuốc có ICD chỉ định/chống chỉ định (file Drive)", () => {
+  const sheet = { name: "TÂN DƯỢC", rows: [
+    ["DANH MỤC THUỐC TÂN DƯỢC SỬ DỤNG NĂM 2024 - 2025"],
+    ["TT", "Mã (HSMT)", "Tên hoạt chất", "Tên thương mại", "Nồng độ, hàm lượng", "Dạng sử dụng", "ĐVT", "Giá trúng thầu", "Mã ICD chẩn đoán", "Mã ICD chống chỉ định", "Ghi chú"],
+    ["1", "G2210072", "Diacerein", "Cytan", "50mg", "Uống", "Viên", "524", "M17.0 - M17.5, M17.9", "> 65t, K72, K77", "Thoái hóa khớp hông hoặc gối"],
+    ["2", "", "Meloxicam", "Mebilax 15", "15mg", "Uống", "Viên", "390", "", "K74, I50, K25, K27,K28, J45, TE<18t", ""],
+  ] };
+  it("đọc thuốc theo tên thương mại, ICD chỉ định và chống chỉ định", () => {
+    const { rules, sheets } = parseRuleWorkbook([sheet]);
+    expect(sheets[0].used).toBe(true);
+    const cytan = rules.filter((r) => r.item_name === "Cytan");
+    expect(cytan.filter((r) => r.rule_type === "ALLOW").map((r) => r.icd_prefix).sort()).toEqual(["M17", "M17.9"]);
+    expect(cytan.filter((r) => r.rule_type === "DENY").map((r) => r.icd_prefix).sort()).toEqual(["K72", "K77"]);
+    expect(cytan[0].item_code).toBe("G2210072");
+    expect(rules.filter((r) => r.item_name === "Mebilax 15" && r.rule_type === "DENY").map((r) => r.icd_prefix).sort()).toEqual(["I50", "J45", "K25", "K27", "K28", "K74"]);
+  });
+  it("khoảng ICD có dấu gạch cách khoảng trắng được hiểu là khoảng", () => {
+    expect(parseIcdPatterns("C00.- - C97.-")).toEqual(["C00~C97"]);
+  });
+});

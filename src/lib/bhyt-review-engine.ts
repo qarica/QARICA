@@ -36,7 +36,7 @@ export function nameKey(name: string): string {
 export function parseIcdPatterns(text: string): string[] {
   const out = new Set<string>();
   const clean = (t: string) => t.trim().toUpperCase().replace(/\*/g, "").replace(/[.\-]+$/, "");
-  for (const raw of text.replace(/\s+đến\s+/gi, "~").split(/[;,/+|\n]/)) {
+  for (const raw of text.replace(/\s+đến\s+/gi, "~").replace(/([A-Z]\d{2}[\d.]*[.\-*]*)\s+-\s+(?=[A-Z]\d{2})/gi, "$1~").split(/[;,/+|\n]/)) {
     const t = raw.trim().toUpperCase();
     const range = /^([A-Z]\d{2})[\d.]*[.\-*]*[~-]\s*([A-Z]\d{2})[\d.]*[.\-*]*$/.exec(t);
     if (range) { out.add(range[1] === range[2] ? range[1] : `${range[1]}~${range[2]}`); continue; }
@@ -211,7 +211,11 @@ export function parseRuleWorkbook(sheets: { name: string; rows: unknown[][] }[])
       const hdr = (sh.rows[r] ?? []).map((c) => normHeader(cellText(c)));
       const nc = hdr.findIndex((x) => /(^| )(ten )?dvkt( |$)/.test(x) || x.startsWith("dvkt"));
       const ic = hdr.map((x, i) => ({ x, i })).filter(({ x }) => x.includes("icd") && !x.includes("ma icd")).map(({ x, i }) => ({ i, type: (x.includes("chong chi dinh") ? "DENY" : "ALLOW") as "ALLOW" | "DENY" }));
-      if (nc >= 0 && ic.length) { h = r; nameCol = nc; icdCols = ic; codeCol = hdr.findIndex((x) => x.startsWith("ma dvkt")); basisCol = hdr.findIndex((x) => x.startsWith("can cu")); }
+      if (nc >= 0 && ic.length) { h = r; nameCol = nc; icdCols = ic; codeCol = hdr.findIndex((x) => x.startsWith("ma dvkt")); basisCol = hdr.findIndex((x) => x.startsWith("can cu")); continue; }
+      // Danh mục thuốc: cột "Tên thương mại" (khớp tên thuốc trong file HIS) + "Mã ICD chẩn đoán" (chỉ định) / "Mã ICD chống chỉ định".
+      const dn = hdr.findIndex((x) => x === "ten thuong mai");
+      const di = hdr.map((x, i) => ({ x, i })).filter(({ x }) => x.startsWith("ma icd")).map(({ x, i }) => ({ i, type: (x.includes("chong chi dinh") ? "DENY" : "ALLOW") as "ALLOW" | "DENY" }));
+      if (dn >= 0 && di.length) { h = r; nameCol = dn; icdCols = di; codeCol = hdr.findIndex((x) => x === "ma hsmt"); basisCol = hdr.findIndex((x) => x.startsWith("ghi chu")); }
     }
     if (h < 0) { report.push({ name: sh.name, used: false, services: 0 }); continue; }
     const names = new Set<string>();
