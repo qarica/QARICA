@@ -3,7 +3,7 @@ import { EMR_CATEGORIES } from "@/lib/emr-categories";
 import { visibleWorkspaceForPath, workspaceLandingHref } from "@/lib/workspace-navigation";
 
 type WorkspaceChildDef = { label: string; icon: string; workspaceRoot: string };
-type DirectChildDef = { label: string; icon: string; href: string; permission?: string; anyPermissions?: string[] };
+type DirectChildDef = { label: string; icon: string; href: string; permission?: string; anyPermissions?: string[]; tabGroup?: string };
 type ChildDef = WorkspaceChildDef | DirectChildDef;
 
 function isWorkspaceChild(child: ChildDef): child is WorkspaceChildDef {
@@ -107,7 +107,7 @@ const NAV_GROUPS: NavGroupDef[] = [
     children: [
       { label: "Tổng quan EMR", href: "/emr", icon: "layout-dashboard", permission: "emr.view" },
       { label: "Timeline", href: "/emr/timeline", icon: "chart-spline", permission: "emr.view" },
-      ...EMR_CATEGORIES.map((c) => ({ label: c.label, href: `/emr/${c.slug}`, icon: c.icon, permission: "emr.view" })),
+      ...EMR_CATEGORIES.map((c) => ({ label: c.label, href: `/emr/${c.slug}`, icon: c.icon, permission: "emr.view", tabGroup: "Hạng mục" })),
     ],
   },
   {
@@ -116,9 +116,9 @@ const NAV_GROUPS: NavGroupDef[] = [
     icon: "clipboard-list",
     section: "Chuyên môn & Hồ sơ",
     children: [
-      { label: "Bảng kiểm chất lượng", href: "/hsba-audit/chat-luong", icon: "list-checks", permission: "hsba_audit.view" },
-      { label: "Bảng kiểm phác đồ điều trị", href: "/hsba-audit/phac-do-dieu-tri", icon: "clipboard-check", permission: "hsba_audit.view" },
-      { label: "Bảng kiểm quy trình kỹ thuật", href: "/hsba-audit/quy-trinh-ky-thuat", icon: "file-text", permission: "hsba_audit.view" },
+      { label: "Bảng kiểm chất lượng", href: "/hsba-audit/chat-luong", icon: "list-checks", permission: "hsba_audit.view", tabGroup: "Bảng kiểm" },
+      { label: "Bảng kiểm phác đồ điều trị", href: "/hsba-audit/phac-do-dieu-tri", icon: "clipboard-check", permission: "hsba_audit.view", tabGroup: "Bảng kiểm" },
+      { label: "Bảng kiểm quy trình kỹ thuật", href: "/hsba-audit/quy-trinh-ky-thuat", icon: "file-text", permission: "hsba_audit.view", tabGroup: "Bảng kiểm" },
       { label: "Rà soát rủi ro BHYT", href: "/bhyt-review", icon: "shield-check", permission: "bhyt_review.view" },
       { label: "Sinh hoạt chuyên môn", href: "/clinical-meetings", icon: "users", permission: "clinical_meeting.view" },
     ],
@@ -227,7 +227,7 @@ function resolveChild(child: ChildDef, user: UserContext): NavItem | null {
   }
   if (child.permission && !permissionSet.has(child.permission)) return null;
   if (child.anyPermissions?.length && !child.anyPermissions.some((permission) => permissionSet.has(permission))) return null;
-  return { label: child.label, href: child.href, icon: child.icon };
+  return { label: child.label, href: child.href, icon: child.icon, ...(child.tabGroup ? { tabGroup: child.tabGroup } : {}) };
 }
 
 // Thanh tab ngang của workspace đã bỏ (yêu cầu tường minh: "giữ sidebar, bỏ thanh ngang"): mọi trang con trước đây chỉ vào được

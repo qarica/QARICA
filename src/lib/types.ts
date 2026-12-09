@@ -33,6 +33,8 @@ export type NavItem = {
   permission?: string;
   anyPermissions?: string[];
   workspaceRoot?: string;
+  // Các dòng cùng tabGroup (liền nhau) được gộp thành một nút xổ xuống trên thanh tab trang (vd "Hạng mục" của EMR).
+  tabGroup?: string;
 };
 
 export type NavGroup = {

@@ -52,6 +52,13 @@ const SECTION_TABS_CSS = `
 .section-tabs a{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;border-radius:8px;padding:7px 12px;font-weight:700;font-size:12px;color:#475569;white-space:nowrap}
 .section-tabs a:hover{background:#f8fafc}
 .section-tabs a.active{background:#fff;color:#172554;box-shadow:0 1px 4px rgba(15,31,54,.14)}
+.section-tabs .st-menu{position:relative;flex:0 0 auto}
+.section-tabs .st-menu>button{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;border-radius:8px;padding:7px 12px;font-weight:700;font-size:12px;color:#475569;white-space:nowrap;cursor:pointer}
+.section-tabs .st-menu>button:hover{background:#f8fafc}
+.section-tabs .st-menu>button.active{background:#fff;color:#172554;box-shadow:0 1px 4px rgba(15,31,54,.14)}
+.section-tabs .st-menu-list{position:absolute;z-index:30;top:calc(100% + 4px);left:0;min-width:230px;max-height:60vh;overflow-y:auto;background:#fff;border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 12px 32px rgba(15,31,54,.16);padding:4px;display:flex;flex-direction:column}
+.section-tabs .st-menu-list a{border-radius:7px;padding:8px 10px}
+.section-tabs{overflow:visible;flex-wrap:wrap}
 .section-tabs .st-badge{font-size:10px;font-weight:800;background:#fef3c7;color:#92400e;border-radius:999px;padding:1px 6px}
 .section-tabs .st-badge.urgent{background:#fee2e2;color:#b91c1c}
 `;
@@ -80,7 +87,15 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
   // làm - /me (PersonalWorkspacePage) không yêu cầu permission riêng nào nên
   // nút này hiện cho mọi người dùng đã đăng nhập.
 
-  useEffect(() => { setNavigating(false); setProfileOpen(false); setMobileOpen(false); }, [pathname]);
+  const [openTabMenu, setOpenTabMenu] = useState<string | null>(null);
+  useEffect(() => { setNavigating(false); setProfileOpen(false); setMobileOpen(false); setOpenTabMenu(null); }, [pathname]);
+  useEffect(() => {
+    if (!openTabMenu) return;
+    const close = (e: Event) => { if (!(e.target as HTMLElement | null)?.closest?.(".st-menu")) setOpenTabMenu(null); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpenTabMenu(null); };
+    document.addEventListener("click", close); document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("click", close); document.removeEventListener("keydown", esc); };
+  }, [openTabMenu]);
   useEffect(() => { try { setSidebarCollapsed(window.localStorage.getItem("qlcl-sidebar-collapsed") === "1"); } catch {} }, []);
 
   useEffect(() => {
@@ -155,10 +170,30 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
   // Thanh tab cấp 2: các trang con của nhóm đang mở (cùng nguồn navGroups, cùng quyền với sidebar). Nhóm đã tự có thanh tab trong trang
   // thì không lặp lại (hiện chỉ Danh mục kỹ thuật).
   const activeGroup = navGroups.find((g) => g.children.some((c) => isChildActive(pathname, c, currentWorkspaceRoot)));
+  // Các dòng liền nhau cùng tabGroup gộp thành một nút xổ xuống (vd "Hạng mục" của EMR, "Bảng kiểm" của HSBA).
+  const tabEntries: Array<{ kind: "link"; item: NavItem } | { kind: "menu"; label: string; items: NavItem[] }> = [];
+  for (const c of activeGroup?.children ?? []) {
+    const last = tabEntries[tabEntries.length - 1];
+    if (c.tabGroup && last?.kind === "menu" && last.label === c.tabGroup) last.items.push(c);
+    else if (c.tabGroup) tabEntries.push({ kind: "menu", label: c.tabGroup, items: [c] });
+    else tabEntries.push({ kind: "link", item: c });
+  }
+  function renderTabLink(c: NavItem, inMenu = false) {
+    const on = isChildActive(pathname, c, currentWorkspaceRoot); const b = attention[c.workspaceRoot || c.href.split("?")[0]];
+    return <Link key={`${c.href}:${c.label}`} href={c.href} prefetch={false} role={inMenu ? "menuitem" : undefined} aria-current={on ? "page" : undefined} className={on ? "active" : ""} onClick={() => startNavigation(c.href)}>{c.label}{b?.count ? <span className={`st-badge ${b.urgent ? "urgent" : ""}`}>{b.count > 99 ? "99+" : b.count}</span> : null}</Link>;
+  }
   const sectionTabs = activeGroup && activeGroup.children.length > 1 && !isModuleGroup(activeGroup) && !GROUPS_WITH_OWN_TABS.has(activeGroup.id)
     ? <nav className="section-tabs" aria-label={activeGroup.label}>
         <style>{SECTION_TABS_CSS}</style>
-        {activeGroup.children.map((c) => { const on = isChildActive(pathname, c, currentWorkspaceRoot); const b = attention[c.workspaceRoot || c.href.split("?")[0]]; return <Link key={`${c.href}:${c.label}`} href={c.href} prefetch={false} aria-current={on ? "page" : undefined} className={on ? "active" : ""} onClick={() => startNavigation(c.href)}>{c.label}{b?.count ? <span className={`st-badge ${b.urgent ? "urgent" : ""}`}>{b.count > 99 ? "99+" : b.count}</span> : null}</Link>; })}
+        {tabEntries.map((entry) => {
+          if (entry.kind === "link") return renderTabLink(entry.item);
+          const activeChild = entry.items.find((c) => isChildActive(pathname, c, currentWorkspaceRoot));
+          const open = openTabMenu === entry.label;
+          return <span className="st-menu" key={`menu:${entry.label}`}>
+            <button type="button" className={activeChild ? "active" : ""} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpenTabMenu(open ? null : entry.label)}>{activeChild ? activeChild.label : entry.label}<Icon name="chevron-down" size={13} /></button>
+            {open ? <div className="st-menu-list" role="menu">{entry.items.map((c) => renderTabLink(c, true))}</div> : null}
+          </span>;
+        })}
       </nav>
     : null;
   const mainNavGroups = navGroups.filter((group) => !group.footer);

@@ -18,7 +18,7 @@ describe("EMR navigation - 11 destinations reachable from the main sidebar (no s
     expect(navigation).toContain('import { EMR_CATEGORIES } from "@/lib/emr-categories";');
     expect(navigation).toContain('{ label: "Tổng quan EMR", href: "/emr", icon: "layout-dashboard", permission: "emr.view" }');
     expect(navigation).toContain('{ label: "Timeline", href: "/emr/timeline", icon: "chart-spline", permission: "emr.view" }');
-    expect(navigation).toContain('...EMR_CATEGORIES.map((c) => ({ label: c.label, href: `/emr/${c.slug}`, icon: c.icon, permission: "emr.view" }))');
+    expect(navigation).toContain('...EMR_CATEGORIES.map((c) => ({ label: c.label, href: `/emr/${c.slug}`, icon: c.icon, permission: "emr.view", tabGroup: "Hạng mục" }))');
     const codeCount = (categories.match(/code: "[A-Z_]+"/g) ?? []).length;
     expect(codeCount).toBe(9);
   });
