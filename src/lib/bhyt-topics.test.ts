@@ -74,3 +74,12 @@ describe("lọc trùng khi nhập", () => {
     expect(readFileSync("supabase/migrations/20261206000018_bhyt_review_v1.sql", "utf8")).toContain("bhyt_review_import_uidx");
   });
 });
+
+describe("gộp ca theo mã người bệnh", () => {
+  it("API gộp nhóm theo patient_code (giữ bản ghi từng ca), UI hiển thị hàng nhóm", () => {
+    const api = readFileSync("src/app/api/bhyt-review/route.ts", "utf8");
+    expect(api).toContain("groupMap"); expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain("is(\"patient_code\", null)"); expect(api).toContain("patient_code"); expect(api).toContain("groups,");
+    const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
+    expect(ui).toContain("group-row"); expect(ui).toContain("g.rows.map");
+  });
+});
