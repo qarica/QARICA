@@ -72,8 +72,10 @@ export async function POST(request: Request) {
     for (const r of ins ?? []) idByCode.set(r.code, r.id);
   }
   const parentByCode = new Map(data.parents.map(p => [p.code, p]));
+  const { data: deptRows } = await admin.from("departments").select("id,name").eq("organization_id", organizationId);
+  const deptIdByName = new Map<string, string>((deptRows ?? []).map((d: any) => [d.name, d.id]));
   for (const part of chunk(data.children, 300)) {
-    const rows = part.map(c => childRow(version.id, parentByCode.get(c.parent)!, idByCode.get(c.parent)!, c));
+    const rows = part.map(c => childRow(version.id, parentByCode.get(c.parent)!, idByCode.get(c.parent)!, c, deptIdByName));
     const { error } = await admin.from("criteria_items").insert(rows);
     if (error) return fail(error.message);
   }

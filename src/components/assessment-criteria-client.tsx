@@ -27,6 +27,8 @@ type Criterion = {
   riskFreq?:string;
   riskConseq?:string;
   riskLevel?:string;
+  passFail?:boolean;
+  crossHint?:string;
   method?:string;
   evidenceHint?:string;
 };
@@ -35,7 +37,7 @@ const LEVEL_NAME:Record<number,string>={1:"Mức 1 · Nhận thức & Cấu trú
 const FREQ:[string,string][]=[["RARE","Hiếm khi xảy ra"],["UNLIKELY","Thỉnh thoảng có thể xảy ra"],["POSSIBLE","Có thể xảy ra"],["LIKELY","Hầu hết xảy ra"],["CERTAIN","Chắc chắn xảy ra"]];
 const CONSEQ:[string,string][]=[["NONE","Không ảnh hưởng"],["MINOR","Nhỏ"],["MODERATE","Trung bình"],["MAJOR","Lớn"],["SEVERE","Nghiêm trọng"]];
 const RISK_VI:Record<string,string>={LOW:"Thấp",MEDIUM:"Trung bình",HIGH:"Cao",VERY_HIGH:"Rất cao"};
-const isLeveled=(r:Criterion)=>r.level!=null;
+const isLeveled=(r:Criterion)=>r.level!=null||!!r.passFail;
 const hasResult=(r:Criterion)=>isLeveled(r)?!!r.leveled:(r.score!=null||!!r.result.trim());
 
 const STATUS:Record<string,string>={
@@ -207,10 +209,11 @@ export function AssessmentCriteriaClient({
               {row.standardCode?<span className="code-pill">TC {row.standardCode}</span>:null}
               {dirtyIds.has(row.id)?<span className="tiny" style={{color:"#b45309",fontWeight:800}}>● Chưa lưu</span>:null}
             </div>
-            {row.method||row.evidenceHint?<details style={{marginTop:6}}>
+            {row.method||row.evidenceHint||row.crossHint?<details style={{marginTop:6}}>
               <summary className="tiny" style={{cursor:"pointer",fontWeight:700}}>Phương pháp đánh giá &amp; gợi ý minh chứng</summary>
               {row.method?<div className="tiny" style={{marginTop:4}}><strong>Phương pháp:</strong> {row.method}</div>:null}
               {row.evidenceHint?<div className="tiny" style={{marginTop:4,whiteSpace:"pre-wrap"}}><strong>Minh chứng:</strong> {row.evidenceHint}</div>:null}
+            {row.crossHint?<div className="tiny" style={{marginTop:6,whiteSpace:"pre-wrap",opacity:.85}}><strong>Gợi ý tham khảo:</strong> {row.crossHint}</div>:null}
             </details>:null}
           </div>
           <div className="detail-grid">

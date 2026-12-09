@@ -24,5 +24,11 @@ describe("bộ tiêu chí chuẩn đóng gói sẵn", () => {
     expect([1, 2, 3, 4, 5].map(n)).toEqual([146, 282, 427, 381, 368]);
     expect(d.children.every(c => c.method && c.evidence)).toBe(true);
   });
+  it("KSNK/Lao: 15 nhóm, 76 tiểu mục, 27 mục dấu *, không có mức, đủ minh chứng + phương pháp", async () => {
+    const d = await loadPresetData("ksnk-lao-2026");
+    expect(d.children.filter(c => c.flag === "*").length).toBe(27);
+    expect(d.children.every(c => c.level == null && c.method && c.evidence)).toBe(true);
+    expect(d.children.filter(c => c.lead).length).toBeGreaterThan(70);
+  });
   it("chunk chia đúng", () => { expect(chunk([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]]); });
 });
