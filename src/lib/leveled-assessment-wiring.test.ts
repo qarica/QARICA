@@ -96,4 +96,13 @@ describe("phân công khoa/phòng theo đợt (bộ tiêu chí là mẫu)", () =
     expect(page).toContain("<SetOverview");
     expect(read("src/components/set-overview.tsx")).toContain("Khớp văn bản gốc");
   });
+  it("hiệu ứng lật trang: template dựng lại mỗi lần đổi trang, tôn trọng reduced-motion, không giữ transform", () => {
+    const t = read("src/app/(app)/template.tsx");
+    expect(t).toContain("page-flip-stage"); expect(t).toContain("page-flip");
+    const css = read("src/app/globals.css");
+    expect(css).toContain("@keyframes page-flip-in");
+    expect(css).toContain("prefers-reduced-motion:reduce){.page-flip,.page-flip::after{animation:none}");
+    expect(css).toContain("backwards"); // không dùng forwards → không để lại transform làm lệch position:fixed
+    expect(css).not.toMatch(/page-flip-in[^;]*forwards/);
+  });
 });
