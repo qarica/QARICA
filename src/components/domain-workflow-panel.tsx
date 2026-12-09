@@ -150,7 +150,23 @@ export async function DomainWorkflowPanel({ recordId, recordType }: { recordId: 
     }
     const assignGroups = Array.from(groupMap.values());
     const assignDepartments = (assessmentDepartments ?? []).map((d: any) => ({ id: d.id, name: d.name }));
-    return <><AssessmentWorkflowClient recordId={recordId} status={round.workflow_status} canManage={canManage} canReview={canManage || user.permissions.includes("criteria.review")} scope={scope} submitted={submitted} evidence={evidence ?? 0} /><LeveledRankingPanel rows={criteria.filter((c: any) => c.level != null).map((c: any) => ({ level: c.level, standardCode: c.standardCode, leveled: c.leveled, sampleTotal: c.sampleTotal, samplePass: c.samplePass, riskLevel: c.riskLevel, applicable: c.applicability !== "NOT_APPLICABLE" }))} /><RoundAssignmentPanel recordId={recordId} status={round.workflow_status} groups={assignGroups} departments={assignDepartments} canManage={canManage} /><div className="actions" style={{margin:"8px 0"}}><a className="button secondary small" href={`/api/assessments/${recordId}/improvement-plan`} download>Xuất kế hoạch cải tiến (tiêu chí Không đạt, CSV)</a></div><AssessmentCriteriaClient recordId={recordId} editable={round.workflow_status === "IN_PROGRESS" && canAssess} criteria={criteria} /></>;
+    // Người chỉ tự đánh giá (không quản lý/rà soát) chỉ thấy tiêu chí được giao cho khoa/phòng của mình
+    // (chủ trì hoặc phối hợp). DB vẫn là lớp chặn ghi cuối cùng (qlcl_save_criterion_assessment_v1).
+    const restricted = !canManage && !user.permissions.includes("criteria.review");
+    let myDeptId = ""; let myDeptName = "";
+    if (restricted) {
+      const { data: me } = await supabase.from("profiles").select("primary_department_id,department_id").eq("user_id", user.id).maybeSingle();
+      myDeptId = (me as any)?.primary_department_id || (me as any)?.department_id || "";
+      myDeptName = myDeptId ? (String(assessmentDepartmentMap.get(myDeptId) || "khoa/phòng của bạn")) : "";
+    }
+    const visibleCriteria = restricted
+      ? (criteria as any[]).filter((c: any) => !!myDeptId && (c.leadDepartmentId === myDeptId || (c.supportDepartmentIds ?? []).includes(myDeptId)))
+      : criteria;
+    const scopeNote = !restricted ? null
+      : !myDeptId ? "Tài khoản của bạn chưa được gắn khoa/phòng nên chưa có tiêu chí nào để tự đánh giá. Liên hệ quản trị để gắn khoa/phòng."
+      : visibleCriteria.length === 0 ? `Đợt này chưa phân công tiêu chí nào cho ${myDeptName}. Liên hệ đơn vị Quản lý chất lượng nếu cần.`
+      : `Bạn đang xem ${visibleCriteria.length}/${criteria.length} tiêu chí được giao cho ${myDeptName} (chủ trì hoặc phối hợp).`;
+    return <><AssessmentWorkflowClient recordId={recordId} status={round.workflow_status} canManage={canManage} canReview={canManage || user.permissions.includes("criteria.review")} scope={scope} submitted={submitted} evidence={evidence ?? 0} />{restricted ? null : <LeveledRankingPanel rows={criteria.filter((c: any) => c.level != null).map((c: any) => ({ level: c.level, standardCode: c.standardCode, leveled: c.leveled, sampleTotal: c.sampleTotal, samplePass: c.samplePass, riskLevel: c.riskLevel, applicable: c.applicability !== "NOT_APPLICABLE" }))} />}<RoundAssignmentPanel recordId={recordId} status={round.workflow_status} groups={assignGroups} departments={assignDepartments} canManage={canManage} /><div className="actions" style={{margin:"8px 0"}}><a className="button secondary small" href={`/api/assessments/${recordId}/improvement-plan`} download>Xuất kế hoạch cải tiến (tiêu chí Không đạt, CSV)</a></div>{scopeNote ? <div className="alert info" style={{margin:"8px 0"}}>{scopeNote}</div> : null}<AssessmentCriteriaClient recordId={recordId} editable={round.workflow_status === "IN_PROGRESS" && canAssess} criteria={visibleCriteria as any} /></>;
   }
 
   if (recordType === "AUDIT") {

@@ -69,4 +69,12 @@ describe("phân công khoa/phòng theo đợt (bộ tiêu chí là mẫu)", () =
     expect(loader).toContain("RoundAssignmentPanel");
     expect(loader).toContain("supportDepartmentIds");
   });
+  it("người chỉ tự đánh giá chỉ thấy tiêu chí của khoa mình; quản lý/rà soát thấy hết", () => {
+    expect(loader).toContain('const restricted = !canManage && !user.permissions.includes("criteria.review")');
+    expect(loader).toContain("primary_department_id");
+    expect(loader).toContain("c.leadDepartmentId === myDeptId");
+    expect(loader).toContain('(c.supportDepartmentIds ?? []).includes(myDeptId)');
+    expect(loader).toContain("criteria={visibleCriteria");
+    expect(loader).not.toContain("criteria={criteria} />");
+  });
 });
