@@ -164,6 +164,13 @@ export async function POST(request: Request) {
       else if (one.error.code !== "23505") return NextResponse.json({ error: one.error.message, inserted }, { status: 400 });
     }
   }
+  // Ca đã có trong sổ từ trước khi lưu mã người bệnh: bổ sung mã (chỉ điền chỗ trống, không ghi đè) để gộp được theo người bệnh.
+  const backfill = new Map<string, Set<string>>();
+  for (const d of drafts) if (d.patient_code && !isNew(d)) { const k = String(d.patient_code).slice(0, 60); backfill.set(k, (backfill.get(k) ?? new Set()).add(d.case_ref)); }
+  const entries = [...backfill.entries()];
+  for (let i = 0; i < entries.length; i += 20) {
+    await Promise.all(entries.slice(i, i + 20).map(([code, cases]) => ctx.admin.from("bhyt_review_findings").update({ patient_code: code }).eq("organization_id", org).eq("source", "IMPORT").is("patient_code", null).in("case_ref", [...cases])));
+  }
   const duplicatesTotal = drafts.length - inserted;
   await bhytAudit(ctx.admin, ctx.user.id, org, "BHYT_REVIEW_IMPORT", null, { ...summary, inserted, duplicates: duplicatesTotal }, "Nhập file HIS và chạy rà soát rủi ro BHYT.");
   return NextResponse.json({ ok: true, ...summary, inserted, duplicates: duplicatesTotal });

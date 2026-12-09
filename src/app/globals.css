@@ -76,3 +76,5 @@
 /* Cuộn mềm và nhẹ: danh sách dài chỉ vẽ phần đang nhìn thấy. */
 .operating-spec-card{content-visibility:auto;contain-intrinsic-size:auto 230px}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+tr.group-row td{background:var(--brand-soft);color:var(--brand-dark);border-top:2px solid var(--line)}

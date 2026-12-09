@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { FINDING_SELECT, ISSUE_TYPES, RISK_LEVELS, clean, cleanOrNull, isDate } from "@/lib/bhyt-review";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = 25; // số nhóm (người bệnh) mỗi trang
+const MAX_ROWS = 5000; // số ca tối đa đem đi gộp theo người bệnh (đủ cho một đợt giám định)
 
 // Danh sách ca nghi sai lệch BHYT + tổng quan (chưa xử lý, nguy cơ cao, tiền nguy cơ, theo loại và theo khoa).
 export async function GET(request: Request) {
@@ -16,21 +17,27 @@ export async function GET(request: Request) {
   if (staff) query = query.ilike("ordering_staff_code", staff.replace(/[%_\\,()]/g, " ").trim());
   const q = clean(sp.get("q"));
   if (q) { const needle = `%${q.replace(/[%_\\,()]/g, " ").trim()}%`; query = query.or(`case_ref.ilike.${needle},patient_code.ilike.${needle},item_code.ilike.${needle},ordering_staff_code.ilike.${needle},description.ilike.${needle}`); }
-  const { data, error, count } = await query.order("review_date", { ascending: false }).order("created_at", { ascending: false }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+  const { data, error, count } = await query.order("review_date", { ascending: false }).order("created_at", { ascending: false }).limit(MAX_ROWS);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  // Gộp theo mã người bệnh (mã nội bộ HIS): mỗi người một nhóm; ca không có mã người bệnh tự thành một nhóm riêng. Bản ghi từng ca giữ nguyên để còn xử lý/đóng riêng từng ca.
+  const groupMap = new Map<string, any[]>();
+  for (const f of (data ?? []) as any[]) { const key = f.patient_code ? `p:${String(f.patient_code).toLowerCase()}` : `c:${String(f.case_ref).toLowerCase()}:${f.id}`; groupMap.set(key, [...(groupMap.get(key) ?? []), f]); }
+  const allGroups = [...groupMap.entries()].map(([key, rows]) => ({ key, patient_code: rows[0].patient_code ?? null, case_count: new Set(rows.map((r) => String(r.case_ref).toLowerCase())).size, finding_count: rows.length, high: rows.filter((r) => r.risk_level === "HIGH" && r.status !== "CLOSED").length, open: rows.filter((r) => r.status === "OPEN").length, amount: rows.reduce((n, r) => n + (r.amount_at_risk ?? 0), 0), rows }));
+  const groups = allGroups.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const pageRows = groups.flatMap((g) => g.rows);
   const summary = await ctx.admin.rpc("qlcl_bhyt_review_summary_v1", { p_organization_id: ctx.organizationId });
   if (summary.error) return NextResponse.json({ error: summary.error.message }, { status: 400 });
   // Truy người chỉ định: tên theo hồ sơ hành nghề (khi khớp số CCHN) và thống kê theo người chỉ định.
   const byStaff = await ctx.admin.rpc("qlcl_bhyt_review_by_staff_v1", { p_organization_id: ctx.organizationId, p_limit: 15 });
   const ids = new Set<string>();
-  for (const f of (data ?? []) as any[]) { if (f.ordering_practitioner_id) ids.add(f.ordering_practitioner_id); if (f.performing_practitioner_id) ids.add(f.performing_practitioner_id); }
+  for (const f of pageRows) { if (f.ordering_practitioner_id) ids.add(f.ordering_practitioner_id); if (f.performing_practitioner_id) ids.add(f.performing_practitioner_id); }
   for (const r of ((byStaff.data ?? []) as any[])) if (r.practitioner_id) ids.add(r.practitioner_id);
   const people: Record<string, { full_name: string; department_id: string | null }> = {};
   if (ids.size) {
     const { data: pcs } = await ctx.admin.from("practitioner_credentials").select("id,full_name,department_id").eq("organization_id", ctx.organizationId).in("id", [...ids]);
     for (const p of (pcs ?? []) as any[]) people[p.id] = { full_name: p.full_name, department_id: p.department_id };
   }
-  return NextResponse.json({ ok: true, findings: data ?? [], total: count ?? 0, page, pageSize: PAGE_SIZE, summary: summary.data, by_staff: byStaff.data ?? [], people });
+  return NextResponse.json({ ok: true, findings: pageRows, groups, total: allGroups.length, total_findings: count ?? 0, capped: (count ?? 0) > MAX_ROWS, page, pageSize: PAGE_SIZE, summary: summary.data, by_staff: byStaff.data ?? [], people });
 }
 
 // Ghi nhận tay một ca nghi sai lệch (khi rà soát trực tiếp trên HIS).
