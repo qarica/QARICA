@@ -49,3 +49,24 @@ describe("trang chi tiết bộ tiêu chí: đọc đủ dòng + xem theo cấu 
     for (const f of ["maturity_level", "assessment_method", "evidence_hint", "level_descriptions"]) expect(page).toContain(f);
   });
 });
+
+describe("phân công khoa/phòng theo đợt (bộ tiêu chí là mẫu)", () => {
+  const mig = read("supabase/migrations/20261209000009_assessment_round_assign_departments_v1.sql");
+  const route = read("src/app/api/assessments/[id]/assignments/route.ts");
+  const ui = read("src/components/round-assignment-panel.tsx");
+  const loader = read("src/components/domain-workflow-panel.tsx");
+  it("RPC chỉ service_role, giới hạn trạng thái, bắt lý do khi đang chạy, ghi audit, kiểm tra khoa/phòng cùng tổ chức", () => {
+    expect(mig).toMatch(/revoke all on function public\.qlcl_assign_round_departments_v1[^;]*from public, anon, authenticated/);
+    expect(mig).toContain("('DRAFT','IN_PROGRESS')");
+    expect(mig).toContain("cần ghi lý do");
+    expect(mig).toContain("ASSESSMENT_ROUND_ASSIGN_DEPARTMENTS");
+    expect(mig).toContain("không thuộc tổ chức");
+    expect(mig).toContain("coalesce(ci.standard_code, ci.code)");
+  });
+  it("route cần criteria.manage; UI gửi đúng trường; loader gắn panel", () => {
+    expect(route).toContain("criteria.manage");
+    for (const f of ["key", "lead_department_id", "support_department_ids", "reason"]) { expect(route).toContain(f); expect(ui).toContain(f); }
+    expect(loader).toContain("RoundAssignmentPanel");
+    expect(loader).toContain("supportDepartmentIds");
+  });
+});
