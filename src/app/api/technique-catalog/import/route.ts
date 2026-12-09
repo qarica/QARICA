@@ -1,3 +1,4 @@
+import { invalidateTechniqueAggregates } from "@/lib/technique-cache";
 import { NextResponse } from "next/server";
 import { mapImportRows } from "@/lib/technique-catalog";
 import { techniqueApiContext, techniqueAudit } from "@/lib/technique-catalog-server";
@@ -59,5 +60,6 @@ export async function POST(request: Request) {
     updated++;
   }
   await techniqueAudit(ctx.admin, ctx.user.id, "technique_catalog_items", ctx.organizationId, "TECHNIQUE_IMPORT", null, { inserted, updated, skipped }, "Import danh mục kỹ thuật.");
+  invalidateTechniqueAggregates(ctx.organizationId);
   return NextResponse.json({ ok: true, inserted, updated, skipped });
 }

@@ -78,7 +78,7 @@
 @property --pf{syntax:"<number>";inherits:true;initial-value:86}
 .page-flip-stage{position:relative;overflow-x:clip}
 .page-flip-turn{position:absolute;z-index:40;top:0;left:0;right:0;height:100dvh;max-height:100%;overflow:hidden;pointer-events:none;
-  animation:page-peel .9s cubic-bezier(.45,0,.55,1) forwards}
+  animation:page-peel 1.8s cubic-bezier(.4,0,.3,1) forwards}
 .pf-rot{position:absolute;left:50%;top:50%;width:max(220vw,220dvh);height:max(220vw,220dvh);transform:translate(-50%,-50%) rotate(32deg)}
 .pf-rot>*{position:absolute;top:0;bottom:0}
 .pf-front{left:0;right:0;background:linear-gradient(90deg,#fff 0,#fff 90%,#f1f4f6 100%);clip-path:inset(0 calc(100% - var(--pf)*1%) 0 0)}
@@ -88,7 +88,7 @@
 .pf-roll{left:calc(var(--pf)*1% - 22px);width:44px;
   background:linear-gradient(90deg,rgba(20,35,50,0) 0,rgba(20,35,50,.2) 26%,rgba(255,255,255,.96) 50%,rgba(20,35,50,.3) 74%,rgba(20,35,50,0) 100%)}
 @keyframes page-peel{0%{--pf:83}100%{--pf:12}}
-@media (max-width:620px){.page-flip-turn{animation-duration:.7s}}
+@media (max-width:620px){.page-flip-turn{animation-duration:1.5s}}
 @media (prefers-reduced-motion:reduce){.page-flip-turn{display:none}}
 
 /* Cuộn mềm và nhẹ: danh sách dài chỉ vẽ phần đang nhìn thấy. */

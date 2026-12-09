@@ -1,3 +1,4 @@
+import { invalidateTechniqueAggregates } from "@/lib/technique-cache";
 import { NextResponse } from "next/server";
 import readXlsxFile from "read-excel-file/node";
 import { requireApiPermission } from "@/lib/api-auth";
@@ -67,6 +68,7 @@ export async function POST(request: Request) {
       ins += Number(row.inserted ?? 0); upd += Number(row.updated ?? 0);
     }
     await techniqueAudit(admin, userId, "practice_scope_items", "00000000-0000-0000-0000-000000000000", "PRACTICE_SCOPE_IMPORT", null, { file: file.name, inserted: ins, updated: upd, skipped: ps.skipped }, "Import danh mục phạm vi hành nghề TT 32/2023.");
+    invalidateTechniqueAggregates(organizationId);
     return NextResponse.json({ ok: true, inserted: ins, updated: upd, missing: 0, skipped: ps.skipped, outOfScope: 0 });
   }
   const rows = chosen.data;
@@ -96,5 +98,6 @@ export async function POST(request: Request) {
     }
   }
   await techniqueAudit(admin, userId, "technique_source_records", organizationId || "00000000-0000-0000-0000-000000000000", "TECHNIQUE_SOURCE_IMPORT", null, { target, file: file.name, inserted, updated, missing, skipped: parsed.skipped, out_of_scope: outOfScope }, `Import ${SOURCE_TARGET_LABEL[target]}.`);
+  invalidateTechniqueAggregates(organizationId);
   return NextResponse.json({ ok: true, inserted, updated, missing, skipped: parsed.skipped, outOfScope });
 }

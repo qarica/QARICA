@@ -1,3 +1,4 @@
+import { invalidateTechniqueAggregates } from "@/lib/technique-cache";
 import { NextResponse } from "next/server";
 import { TECHNIQUE_APPROVAL_SELECT, clean, cleanOrNull } from "@/lib/technique-catalog";
 import { techniqueApiContext, techniqueAudit } from "@/lib/technique-catalog-server";
@@ -60,5 +61,6 @@ export async function POST(request: Request) {
     await techniqueAudit(ctx.admin, ctx.user.id, "technique_department_approvals", data.id, "TECHNIQUE_APPROVAL_PROPOSE", current ?? null, data, "Đề xuất kỹ thuật cho khoa/phòng.");
     results.push(data);
   }
+  invalidateTechniqueAggregates(ctx.organizationId);
   return NextResponse.json({ ok: true, approvals: results });
 }

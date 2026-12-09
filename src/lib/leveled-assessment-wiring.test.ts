@@ -96,9 +96,16 @@ describe("phân công khoa/phòng theo đợt (bộ tiêu chí là mẫu)", () =
     expect(page).toContain("<SetOverview");
     expect(read("src/components/set-overview.tsx")).toContain("Khớp văn bản gốc");
   });
+  it("khung bọc trang KHÔNG tạo containing block cho position:fixed (perspective/transform/filter làm modal Tạo/Thêm bị lệch và cụt nút Lưu)", () => {
+    const css = read("src/app/globals.css");
+    const m = css.match(/\.page-flip-stage\{[^}]*\}/);
+    expect(m).not.toBeNull();
+    for (const bad of ["perspective", "transform", "filter", "contain:", "will-change", "backdrop-filter"]) expect(m![0]).not.toContain(bad);
+  });
   it("hiệu ứng bóc trang như giấy thật: nếp gấp + trục cuộn + mặt sau, không biến đổi nội dung thật, tôn trọng reduced-motion", () => {
-    const t = read("src/app/(app)/template.tsx");
-    for (const c of ["page-flip-turn", "pf-rot", "pf-front", "pf-back", "pf-roll", "pf-shadow"]) expect(t).toContain(c);
+    const t = read("src/components/page-turn.tsx");
+    for (const c of ["page-flip-turn", "pf-rot", "pf-front", "pf-back", "pf-roll", "pf-shadow", "usePathname", "key={pathname}"]) expect(t).toContain(c);
+    expect(read("src/app/(app)/template.tsx")).toContain("<PageTurn");
     const css = read("src/app/globals.css");
     expect(css).toContain("@property --pf");
     expect(css).toContain("@keyframes page-peel");
