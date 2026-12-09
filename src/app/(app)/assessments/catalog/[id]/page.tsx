@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { CriteriaStructuredViewer } from "@/components/criteria-structured-viewer";
-import { CriteriaSetEditorClient } from "@/components/criteria-set-editor-client";
+import { CriteriaEditorToggle } from "@/components/criteria-editor-toggle";
 import { hasAnyPermission, requireUserContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -17,12 +17,12 @@ export default async function CriteriaSetDetailPage({params}:{params:Promise<{id
  const items:any[]=[];let itemsError:any=null;
  if(current){for(let from=0;;from+=1000){const {data,error}=await supabase.from("criteria_items").select(COLS).eq("criteria_version_id",current.id).order("sequence_no",{ascending:true}).order("id",{ascending:true}).range(from,from+999);if(error){itemsError=error;break}items.push(...(data??[]));if(!data||data.length<1000)break}}
  const {data:departments,error:departmentsError}=await supabase.from("departments").select("id,name,short_name").eq("is_active",true).order("name");
- const structured=items.some((x:any)=>x.maturity_level!=null||x.standard_code);
+ const structured=items.length>0;
  const firstError=versionsError||itemsError||departmentsError;
  return <div className="page-stack" style={{maxWidth:1280,margin:"0 auto"}}>
   <section className="panel" style={{padding:20}}><Link className="table-link" href="/assessments/catalog">← Bộ tiêu chí</Link><div className="eyebrow" style={{marginTop:12}}>BỘ TIÊU CHÍ · {set.code||"CHƯA CÓ MÃ"}</div><h1 style={{margin:"5px 0 6px"}}>{set.name}</h1><p className="muted" style={{margin:0}}>{set.description||"Khai báo cấu trúc tiêu chí và tiểu mục của bộ tiêu chí."}</p></section>
   {firstError?<div className="alert error">Không tải được đầy đủ cấu trúc: {firstError.message}</div>:null}
   {structured?<CriteriaStructuredViewer items={items as any[]} departments={(departments??[]) as any[]}/>:null}
-  {!structured||current?.status==="DRAFT"?<CriteriaSetEditorClient criteriaSet={set as any} versions={(versions??[]) as any[]} version={current as any} items={(items??[]) as any[]} departments={(departments??[]) as any[]} canManage={user.permissions.includes("criteria.manage")}/>:null}
+  <CriteriaEditorToggle defaultOpen={!structured||current?.status==="DRAFT"} criteriaSet={set as any} versions={(versions??[]) as any[]} version={current as any} items={(items??[]) as any[]} departments={(departments??[]) as any[]} canManage={user.permissions.includes("criteria.manage")}/>
  </div>;
 }
