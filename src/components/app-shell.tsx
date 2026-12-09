@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Fragment, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { createClient } from "@/lib/supabase/client";
 import type { NavGroup, NavItem, OrganizationInfo, UserContext } from "@/lib/types";
 import { adminLandingHref, visibleWorkspaceForPath, workspaceRootForPath } from "@/lib/workspace-navigation";
@@ -59,6 +60,7 @@ const SECTION_TABS_CSS = `
 .section-tabs .st-menu-list{position:absolute;z-index:30;top:calc(100% + 4px);left:0;min-width:230px;max-height:60vh;overflow-y:auto;background:#fff;border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 12px 32px rgba(15,31,54,.16);padding:4px;display:flex;flex-direction:column}
 .section-tabs .st-menu-list a{border-radius:7px;padding:8px 10px}
 .section-tabs{overflow:visible;flex-wrap:wrap}
+.section-tabs-slot .section-tabs{margin:0}
 .section-tabs .st-badge{font-size:10px;font-weight:800;background:#fef3c7;color:#92400e;border-radius:999px;padding:1px 6px}
 .section-tabs .st-badge.urgent{background:#fee2e2;color:#b91c1c}
 `;
@@ -88,6 +90,10 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
   // nút này hiện cho mọi người dùng đã đăng nhập.
 
   const [openTabMenu, setOpenTabMenu] = useState<string | null>(null);
+  // Thanh tab đặt NGAY DƯỚI ô tiêu đề của trang (không nằm trên đầu). Tiêu đề trang do từng page tự vẽ nên shell tìm tiêu đề
+  // (h1, hoặc h2 của EMR) rồi chèn một "slot" ngay sau khối tiêu đề và portal thanh tab vào đó. Không tìm thấy thì để tab ở đầu trang.
+  const [tabSlot, setTabSlot] = useState<HTMLElement | null>(null);
+  const [tabsWanted, setTabsWanted] = useState<string | null>(null); // tên module (sidebar) khi trang có thanh tab
   useEffect(() => { setNavigating(false); setProfileOpen(false); setMobileOpen(false); setOpenTabMenu(null); }, [pathname]);
   useEffect(() => {
     if (!openTabMenu) return;
@@ -196,6 +202,36 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
         })}
       </nav>
     : null;
+  const tabsLabel = sectionTabs && activeGroup ? activeGroup.label : null;
+  useEffect(() => {
+    setTabsWanted(tabsLabel);
+    if (!tabsLabel) { setTabSlot(null); return; }
+    const content = document.querySelector("main.content");
+    if (!content) return;
+    let slot: HTMLElement | null = null;
+    let heading: HTMLElement | null = null; let original: string | null = null;
+    const restoreTitle = () => { if (heading?.firstChild && original !== null && heading.childNodes.length === 1) heading.firstChild.nodeValue = original; heading = null; original = null; };
+    const sync = () => {
+      const h = (content.querySelector("h1") ?? content.querySelector(".emr-title h2")) as HTMLElement | null;
+      if (!h) return;
+      // Tên tiêu đề trang = tên module ở sidebar (đổi nội dung nút văn bản sẵn có để không phá việc React cập nhật).
+      if (h !== heading) { restoreTitle(); heading = h; original = h.childNodes.length === 1 && h.firstChild?.nodeType === 3 ? h.firstChild.nodeValue : null; }
+      if (original !== null && h.firstChild && h.firstChild.nodeValue !== tabsLabel) h.firstChild.nodeValue = tabsLabel;
+      if (slot && slot.isConnected && slot.previousElementSibling) return;
+      let el: HTMLElement = h.closest(".page-header") as HTMLElement | null ?? h;
+      while (el.parentElement && el.parentElement !== content && !el.parentElement.classList.contains("page-flip-stage") && el.parentElement.children.length < 3) el = el.parentElement;
+      if (!el.parentElement || el.parentElement === content || el.parentElement.classList.contains("page-flip-stage") || !el.nextElementSibling) return; // không tìm được khối tiêu đề riêng → giữ tab ở đầu trang
+      slot?.remove();
+      slot = document.createElement("div"); slot.className = "section-tabs-slot";
+      el.insertAdjacentElement("afterend", slot);
+      setTabSlot(slot);
+    };
+    sync();
+    let raf = 0;
+    const mo = new MutationObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(sync); });
+    mo.observe(content, { childList: true, subtree: true });
+    return () => { mo.disconnect(); cancelAnimationFrame(raf); restoreTitle(); slot?.remove(); setTabSlot(null); };
+  }, [pathname, tabsLabel]);
   const mainNavGroups = navGroups.filter((group) => !group.footer);
   const footerNavGroups = navGroups.filter((group) => group.footer);
   const currentNavLabel = navGroups.flatMap((group) => group.children)
@@ -441,7 +477,7 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
     {mobileOpen ? <button className="sidebar-overlay" onClick={() => setMobileOpen(false)} aria-label="Đóng menu" /> : null}
     <div className={`main-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
       <header className="topbar qarica-topbar"><div className="topbar-left"><button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Mở menu" aria-expanded={mobileOpen} aria-controls="qarica-main-navigation"><Icon name="menu" /></button><span className="mobile-current-page" title={currentNavLabel}>{currentNavLabel}</span><div className="qarica-header-brand"><Image className="qarica-header-mark" src="/brand/qarica-mark-v2.svg" alt="" width={26} height={26} aria-hidden="true" /><strong className="qarica-header-name">QARICA</strong><span className="qarica-header-divider" aria-hidden="true"/></div></div><div className="topbar-right"><GlobalSearch /><YearSelector value={year} />{canSeeCalendar ? <Link href="/calendar" prefetch={false} className="icon-button header-icon calendar-launcher" onClick={() => startNavigation("/calendar")} title="Lịch công tác" aria-label="Lịch công tác"><Icon name="calendar-days" size={18} /></Link> : null}{canSeeMyWork ? <Link href="/tasks" prefetch={false} className="icon-button header-icon my-work-launcher" onClick={() => startNavigation("/tasks")} title={`Việc của tôi${myWorkBadgeCount ? ` · ${myWorkBadgeCount} việc cần chú ý` : ""}`} aria-label="Việc của tôi"><Icon name="inbox" size={18} />{myWorkBadgeCount ? <span className="notification-badge">{myWorkBadgeCount > 99 ? "99+" : myWorkBadgeCount}</span> : null}</Link> : null}<Link href="/modules" prefetch={false} className="icon-button header-icon modules-launcher" onClick={() => startNavigation("/modules")} title="Danh mục module" aria-label="Danh mục module"><Icon name="layers" size={18} /></Link><NotificationBell />{adminHref ? <Link href={adminHref} className="icon-button header-icon admin-launcher" onClick={() => startNavigation(adminHref)} title="Quản trị hệ thống" aria-label="Quản trị hệ thống"><Icon name="settings" size={18} /></Link> : null}<div className="profile-menu-wrap"><button className="profile-button" onClick={() => setProfileOpen((value) => !value)} aria-expanded={profileOpen}><span className="avatar">{initials}</span><span className="profile-copy"><strong>{displayName}</strong><small>{user.roleNames[0] || user.roleCodes[0] || user.primaryDepartmentName || user.email}</small></span><Icon name="chevron-down" size={16} /></button>{profileOpen ? <div className="profile-dropdown"><div className="profile-dropdown-head"><strong>{displayName}</strong><span>{user.roleNames.join(" · ") || user.roleCodes.join(" · ") || "USER"}</span></div><button onClick={logout}><Icon name="logout" size={17} /> Đăng xuất</button></div> : null}</div></div></header>
-      <main className="content">{sectionTabs}{children}</main>
+      <main className="content">{tabSlot && tabsWanted ? null : sectionTabs}{children}{tabSlot && tabsWanted && sectionTabs ? createPortal(sectionTabs, tabSlot) : null}</main>
     </div>
   </div>;
 }

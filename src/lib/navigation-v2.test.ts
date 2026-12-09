@@ -318,7 +318,7 @@ describe("Navigation V3 - accordion behavior (src/components/app-shell.tsx)", ()
     expect(shell).not.toContain("expandedGroupId");
     expect(shell).toContain("nav-group-level1");
     expect(shell).toContain('className="section-tabs"');
-    expect(shell).toContain("{sectionTabs}{children}");
+    expect(shell).toContain("{children}{tabSlot && tabsWanted && sectionTabs ? createPortal(sectionTabs, tabSlot)");
     expect(shell).toContain("function isModuleGroup(group: NavGroup)"); // nhóm nhiều module (QLCL) bung thành từng dòng cấp 1
     expect(shell).toContain("renderChild(c, true, tone)");
     // Mỗi nhóm "các trang của một module" phải có đúng MỘT thanh tab: SectionTabs, trừ Danh mục kỹ thuật (layout có TechniqueTabs đầy đủ hơn).
@@ -491,5 +491,18 @@ describe("Menu theo 6 không gian vai trò", () => {
     const sections = new Set(Array.from(navigation.matchAll(/section: "([^"]+)"/g)).map((m) => m[1]));
     expect([...sections].sort()).toEqual(["Báo cáo & Phản hồi", "Chuyên môn & Hồ sơ", "Chất lượng & Khắc phục", "Tài liệu & Thiết bị", "Điều hành & Quản trị"].sort());
     expect(groupBlock(navigation, "lab-supplies")).not.toContain("section:");
+  });
+});
+
+describe("thanh tab đặt dưới ô tiêu đề, tiêu đề khớp sidebar", () => {
+  const shell = readFileSync("src/components/app-shell.tsx", "utf8");
+  it("portal thanh tab vào slot ngay sau khối tiêu đề, có fallback đầu trang", () => {
+    expect(shell).toContain("createPortal(sectionTabs, tabSlot)");
+    expect(shell).toContain("section-tabs-slot");
+    expect(shell).toContain("tabSlot && tabsWanted ? null : sectionTabs");
+  });
+  it("tên tiêu đề trang = tên module ở sidebar (activeGroup.label)", () => {
+    expect(shell).toContain("const tabsLabel = sectionTabs && activeGroup ? activeGroup.label : null");
+    expect(shell).toContain("h.firstChild.nodeValue = tabsLabel");
   });
 });
