@@ -50,11 +50,15 @@ export function chunkRows(rows: unknown[][], opts: { maxRows?: number; maxBytes?
   const maxRows = opts.maxRows ?? 4000, maxBytes = opts.maxBytes ?? 2_500_000;
   const h = findLinesHeader(rows);
   const header = rows.slice(0, h + 1);
-  const caseIdx = locateColumns(rows[h] ?? []).case_ref;
+  const cols = locateColumns(rows[h] ?? []);
+  // Có mã người bệnh: gom mọi lượt của cùng một người vào một lô (để dò khoảng cách giữa các lần khám); không thì gom theo ca.
+  const caseIdx = cols.patient_code ?? cols.case_ref;
   const chunks: unknown[][][] = [];
   let cur: unknown[][] = [], bytes = 0;
   const caseOf = (r: unknown[]) => (caseIdx === undefined ? "" : String(r?.[caseIdx] ?? "").trim());
-  for (const r of rows.slice(h + 1)) {
+  let body = rows.slice(h + 1);
+  if (cols.patient_code !== undefined) body = body.map((r, i) => ({ r, i, k: caseOf(r ?? []) })).sort((a, b) => (a.k < b.k ? -1 : a.k > b.k ? 1 : a.i - b.i)).map((x) => x.r);
+  for (const r of body) {
     if (!r || !r.some((c) => String(c ?? "").trim())) continue;
     const size = JSON.stringify(r).length;
     const prev = cur[cur.length - 1];
@@ -94,7 +98,7 @@ export async function readHisSheets(file: File): Promise<{ sheet: string; rows: 
   return sheets.map((s) => ({ sheet: s.sheet, rows: trimTrailingEmptyCols(s.data) })).filter((s) => s.rows.length > 1);
 }
 
-const IDENTIFIER_HEADERS = new Set(["ho ten", "ngay sinh", "ma the", "ma bn", "dia chi", "so cccd", "cccd", "ma so bhxh", "dien thoai", "sdt", "ho ten cha me", "ma the tam", "gt the tu", "gt the den"]);
+const IDENTIFIER_HEADERS = new Set(["ho ten", "ngay sinh", "ma the", "dia chi", "so cccd", "cccd", "ma so bhxh", "dien thoai", "sdt", "ho ten cha me", "ma the tam", "gt the tu", "gt the den"]);
 /** Xóa nội dung các cột định danh người bệnh (họ tên, ngày sinh, số thẻ, mã BN, địa chỉ…) ngay trên trình duyệt: không gửi lên máy chủ. */
 export function redactIdentifiers(rows: unknown[][]): unknown[][] {
   const h = findLinesHeader(rows);

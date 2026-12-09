@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NumberedPager as Pager } from "@/components/numbered-pager";
 import { VnDateInput } from "@/components/vn-date-input";
 import { NOTICE_RULE_LABEL } from "@/lib/bhyt-notice-rules";
+import { BhytTopicsPanel } from "@/components/bhyt-topics-panel";
 import { chunkRows, readHisFile, readHisSheets, redactIdentifiers } from "@/lib/bhyt-file-read";
 import { FINDING_STATUSES, ISSUE_LABEL, ISSUE_TYPES, RISK_LABEL, RISK_LEVELS, STATUS_LABEL, type Finding, type FindingStatus } from "@/lib/bhyt-review";
 
@@ -12,7 +13,7 @@ type StaffRow = { staff_code: string; practitioner_id: string | null; cnt: numbe
 type Row = Finding & { source: string; rule_code: string | null; item_code: string | null; item_name: string | null };
 type Summary = { open: number; high_open: number; amount_open: number; amount_rejected: number; by_issue: { issue_type: string; n: number }[] | null; by_department: { department_id: string | null; n: number }[] | null };
 type Preview = { lines: number; skipped: number; unknown_department_lines: number; findings: number; by_rule: Record<string, number>; rules_loaded: number; name_rules_matched: number; staff_codes: number; staff_resolved: number; price_checked_items: number; dept_checked_items: number; sample?: { case_ref: string; description: string; risk_level: string }[]; inserted?: number; duplicates?: number };
-const ruleLabel = (k: string) => RULE_LABEL[k] ?? (NOTICE_RULE_LABEL as Record<string, string>)[k] ?? (k.startsWith("BHXH_") ? `BHXH nêu — ${k.slice(5).replace(/_/g, " ").toLowerCase()}` : k);
+const ruleLabel = (k: string) => RULE_LABEL[k] ?? (NOTICE_RULE_LABEL as Record<string, string>)[k] ?? (k.startsWith("INTERVAL_") ? `Khoảng cách giữa các lần — ${k.slice(9).replace(/_/g, ".")}` : k.startsWith("BHXH_") ? `BHXH nêu — ${k.slice(5).replace(/_/g, " ").toLowerCase()}` : k);
 const RULE_LABEL: Record<string, string> = { PRICE_ABOVE_NQ: "Đơn giá vượt giá NQ", ICD_MISSING: "Thiếu ICD", ICD_MISMATCH: "ICD không thuộc nhóm chỉ định", ICD_CONTRAINDICATED: "ICD thuộc nhóm chống chỉ định", TECHNIQUE_NOT_APPROVED_FOR_DEPT: "Kỹ thuật chưa duyệt cho khoa", DUPLICATE_ITEM: "Chỉ định lặp", NOT_CONCURRENT: "DVKT không thanh toán đồng thời", LIMIT_EXCEEDED: "Vượt giới hạn số lượng", XML_BED_CODE_FORMAT: "Mã giường sai định dạng (QĐ 3556)", XML_ICD_MAIN_MULTIPLE: "Mã bệnh chính có nhiều hơn 1 mã", XML_ICD_SECONDARY_OVER_12: "Mã bệnh kèm theo vượt 12 mã", XML_COPAY_OVER_6TLCS: "Cùng chi trả lũy kế vượt 6 TLCS", XML_FIELD_TOO_LONG: "Trường XML vượt độ dài tối đa", XML_ICD_SEPARATOR: "Mã bệnh phân cách sai (phải dùng ;)", XML_ICD_OTHER_OVERLAP: "Mã bệnh khác trùng mã đã xác định", XML_HUYEN_NOT_NULL: "Mã huyện cư trú phải để null", EXAM_WITH_ENT_ENDOSCOPY: "Công khám TMH cùng ngày nội soi TMH", EXAM_REPEATED_SPECIALTY: "Công khám lặp trong đợt (RHM/YHCT/PHCN)" };
 const RISK_TONE: Record<string, string> = { LOW: "muted", MEDIUM: "warning", HIGH: "danger" };
 const STATUS_TONE: Record<string, string> = { OPEN: "warning", EXPLAINED: "info", CORRECTED: "success", REJECTED: "danger", CLOSED: "muted" };
@@ -207,7 +208,7 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
         <section className="panel">
           <div className="panel-head"><h2>Nhập file từ HIS</h2></div>
           <div className="panel-body">
-            <p className="scope-note">Phần mềm không nối HIS: xuất file từ HIS (.xlsx/.csv) gồm mã ca/mã HSBA, khoa, ICD, mã dịch vụ/thuốc/VTYT, số lượng, đơn giá, thành tiền, ngày. <strong>Không đưa họ tên, ngày sinh, CCCD</strong>. Dòng dữ liệu gốc không được lưu, chỉ lưu các ca nghi sai lệch.</p>
+            <p className="scope-note">Phần mềm không nối HIS: xuất file từ HIS (.xlsx/.csv) gồm mã ca/mã HSBA, khoa, ICD, mã dịch vụ/thuốc/VTYT, số lượng, đơn giá, thành tiền, ngày. <strong>Không đưa họ tên, ngày sinh, CCCD</strong> (trình duyệt tự bỏ các cột này); mã người bệnh (MA_BN) được giữ để dò lại trên HIS và nối các lần khám cho quy tắc khoảng cách. Dòng dữ liệu gốc không được lưu, chỉ lưu các ca nghi sai lệch.</p>
             <div className="tc-actions">
               <select value={fileKind} onChange={(e) => { setFileKind(e.target.value as "HIS" | "INSURER"); setPreview(null); }} aria-label="Loại file" className="tc-select">
                 <option value="HIS">File xuất từ HIS — hệ thống tự rà soát</option>
@@ -276,10 +277,11 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
           </table></div>
         </details>
       ) : null}
+      <BhytTopicsPanel canManage={canManage} />
       <section className="panel">
         <div className="toolbar">
           <div className="toolbar-left">
-            <label className="search-box"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm mã ca, mã dịch vụ, mô tả..." aria-label="Tìm ca" /></label>
+            <label className="search-box"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm mã ca, mã BN, mã dịch vụ, mô tả..." aria-label="Tìm ca" /></label>
             <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Trạng thái" className="tc-select"><option value="">Mọi trạng thái</option>{FINDING_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select>
             <select value={issue} onChange={(e) => setIssue(e.target.value)} aria-label="Loại sai lệch" className="tc-select"><option value="">Mọi loại</option>{ISSUE_TYPES.map((s) => <option key={s} value={s}>{ISSUE_LABEL[s]}</option>)}</select>
             <select value={risk} onChange={(e) => setRisk(e.target.value)} aria-label="Mức nguy cơ" className="tc-select"><option value="">Mọi mức</option>{RISK_LEVELS.map((s) => <option key={s} value={s}>{RISK_LABEL[s]}</option>)}</select>
@@ -294,7 +296,7 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
               {rows.map((r) => (
                 <tr key={r.id}>
                   <td>{dmy(r.review_date)}</td>
-                  <td>{r.case_ref}{r.item_code ? <span className="subline">{r.item_code}{r.item_name ? ` · ${r.item_name}` : ""}</span> : null}</td>
+                  <td>{r.case_ref}{r.patient_code ? <span className="subline">Mã BN: {r.patient_code}</span> : null}{r.item_code ? <span className="subline">{r.item_code}{r.item_name ? ` · ${r.item_name}` : ""}</span> : null}</td>
                   <td>{r.department_id ? deptName.get(r.department_id) || "—" : "—"}</td>
                   <td>{r.ordering_staff_code || r.ordering_practitioner_id ? <>{r.ordering_practitioner_id && people[r.ordering_practitioner_id] ? people[r.ordering_practitioner_id].full_name : "Chưa nối hồ sơ hành nghề"}<span className="subline">Chỉ định: {r.ordering_staff_code || "—"}</span></> : "—"}{r.performing_staff_code && r.performing_staff_code !== r.ordering_staff_code ? <span className="subline">Thực hiện: {r.performing_practitioner_id && people[r.performing_practitioner_id] ? people[r.performing_practitioner_id].full_name : r.performing_staff_code}</span> : null}</td>
                   <td>{ISSUE_LABEL[r.issue_type]}<span className="subline">{r.description}</span>{r.resolution_note ? <span className="subline">Xử lý: {r.resolution_note}</span> : null}</td>

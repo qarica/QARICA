@@ -1,0 +1,67 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { chunkRows, redactIdentifiers } from "./bhyt-file-read";
+import { intervalRuleCode, runIntervalChecks } from "./bhyt-interval-rules";
+import { parseReviewLines } from "./bhyt-review-engine";
+import { mergeTopic, parseCostCodes, parseIntervalDays, parseTopicSheets, topicKey } from "./bhyt-topics";
+
+const header = ["Mã chuyên đề", "Nhóm chuyên đề", "Tên chuyên đề", "Mã chi phí", "Quy tắc giám định", "Cơ sở pháp lý"];
+
+describe("thư viện chuyên đề", () => {
+  it("trích mã chi phí và số ngày", () => {
+    expect(parseCostCodes("'24.0001.1714'\t24.0002.1715, 40.156")).toEqual(["24.0001.1714", "24.0002.1715", "40.156"]);
+    expect(parseIntervalDays("Thực hiện < 90 ngày")).toBe(90);
+    expect(parseIntervalDays("3 tháng/lần")).toBe(90);
+    expect(parseIntervalDays("không có")).toBeNull();
+  });
+  it("đọc sheet chuyên đề, gộp trùng theo tên", () => {
+    const rows = [["ghi chú"], header, ["XN.KC.0006", "Xét nghiệm", "HbA1c lặp", "24.0001.1714", "Lặp < 90 ngày", "TT 15"], ["", "", "HbA1c lặp", "24.0002.1715", "", ""]];
+    const r = parseTopicSheets([{ name: "S", rows }], "f");
+    expect(r.topics).toHaveLength(1);
+    const t = r.topics[0];
+    expect(t.error_type).toBe("KC"); expect(t.min_interval_days).toBe(90); expect(t.cost_codes).toEqual(["24.0001.1714", "24.0002.1715"]); expect(t.group_name).toBe("Xét nghiệm");
+    expect(t.topic_key).toBe(topicKey("HbA1c lặp"));
+  });
+  it("mergeTopic: giá trị mới không rỗng thắng", () => {
+    const a = { topic_key: "k", code: "A.B.1", group_name: null, name: "x", error_type: null, cost_codes: ["1.1"], legal_basis: "cũ", payment_basis: null, audit_rule: null, deduction_code: null, deduction_reason: null, min_interval_days: null, source_ref: null };
+    const m = mergeTopic(a, { ...a, code: null, legal_basis: "mới", cost_codes: ["2.2"], min_interval_days: 30 });
+    expect(m.code).toBe("A.B.1"); expect(m.legal_basis).toBe("mới"); expect(m.cost_codes).toEqual(["1.1", "2.2"]); expect(m.min_interval_days).toBe(30);
+  });
+});
+
+describe("mã người bệnh và quy tắc khoảng cách", () => {
+  const hdr = ["MA_LK", "MA_BN", "MA_CP", "TEN_CP", "NGAY_YL", "HO_TEN"];
+  it("giữ MA_BN, vẫn bỏ HO_TEN", () => {
+    const rows = [hdr, ["L1", "BN1", "24.0001.1714", "HbA1c", "20260101", "Nguyen A"]];
+    const red = redactIdentifiers(rows);
+    expect(red[1][1]).toBe("BN1"); expect(red[1][5]).toBe("");
+    expect(parseReviewLines(red).lines[0].patient_code).toBe("BN1");
+  });
+  it("chunkRows gom cùng người bệnh vào một lô", () => {
+    const rows: unknown[][] = [hdr];
+    for (let i = 0; i < 20; i++) rows.push([`L${i}`, `BN${i % 2}`, "24.0001.1714", "x", "20260101", ""]);
+    const ch = chunkRows(rows, { maxRows: 5 });
+    const owners = ch.map((c) => new Set(c.slice(1).map((r) => r[1])));
+    for (const a of owners) for (const b of owners) if (a !== b) for (const x of a) expect(b.has(x)).toBe(false);
+  });
+  const topic = { code: "XN.KC.0006", name: "HbA1c", cost_codes: ["24.0001.1714"], min_interval_days: 90, error_type: "KC" };
+  const line = (case_ref: string, patient_code: string, order_date: string, item_code = "24.0001.1714") => ({ case_ref, patient_code, order_date, item_code, department: null, icd: null, item_name: null, quantity: 1, unit_price: 100, amount: 100 });
+  it("gắn cờ lần sau nếu cách lần trước ngắn hơn tối thiểu, khác ca", () => {
+    const f = runIntervalChecks([line("L1", "BN1", "2026-01-01"), line("L2", "BN1", "2026-02-15"), line("L3", "BN1", "2026-07-01"), line("L4", "BN2", "2026-02-15")], [topic]);
+    expect(f.map((x) => x.case_ref)).toEqual(["L2"]);
+    expect(f[0].rule_code).toBe(intervalRuleCode(topic)); expect(f[0].patient_code).toBe("BN1");
+  });
+  it("không cờ khi cùng ca, thiếu mã BN hoặc chuyên đề không có số ngày", () => {
+    expect(runIntervalChecks([line("L1", "BN1", "2026-01-01"), line("L1", "BN1", "2026-01-05")], [topic])).toHaveLength(0);
+    expect(runIntervalChecks([{ ...line("L1", "", "2026-01-01") }, { ...line("L2", "", "2026-01-05") }], [topic])).toHaveLength(0);
+    expect(runIntervalChecks([line("L1", "BN1", "2026-01-01"), line("L2", "BN1", "2026-01-05")], [{ ...topic, min_interval_days: null }])).toHaveLength(0);
+  });
+  it("nối UI ↔ API ↔ DB", () => {
+    const api = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
+    expect(api).toContain("runIntervalChecks"); expect(api).toContain("patient_code");
+    expect(readFileSync("src/lib/bhyt-review.ts", "utf8")).toContain("patient_code");
+    expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain("BhytTopicsPanel");
+    expect(readFileSync("src/app/api/bhyt-review/topics/route.ts", "utf8")).toContain('"bhyt_review.manage"');
+    expect(readFileSync("supabase/migrations/20261209000011_bhyt_topics_library_v1.sql", "utf8")).toContain("patient_code");
+  });
+});
