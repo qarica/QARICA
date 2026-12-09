@@ -319,6 +319,8 @@ describe("Navigation V3 - accordion behavior (src/components/app-shell.tsx)", ()
     expect(shell).toContain("nav-group-level1");
     expect(shell).toContain('className="section-tabs"');
     expect(shell).toContain("{sectionTabs}{children}");
+    expect(shell).toContain("function isModuleGroup(group: NavGroup)"); // nhóm nhiều module (QLCL) bung thành từng dòng cấp 1
+    expect(shell).toContain("renderChild(c, true, tone)");
   });
 
   it("does not hard-code a 3-group assumption - group rendering is generic over navGroups, split into main vs footer groups", () => {
