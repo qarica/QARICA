@@ -12,7 +12,7 @@ export function SetOverview({ items, expected, hasLevels }: { items: StructureIt
     <div style={{ padding: "0 18px 18px", display: "grid", gap: 10 }}>
       <div className="table-wrap"><table><thead><tr><th>Chương/nhóm</th><th>Tiêu chuẩn</th>{levels.map(k => <th key={k}>Mức {k}</th>)}<th>Tổng tiêu chí</th></tr></thead><tbody>
         {o.rows.map(r => <tr key={r.key}><td data-label="Chương"><strong>{r.key}</strong></td><td data-label="Tiêu chuẩn">{r.standards}</td>{levels.map(k => <td key={k} data-label={`Mức ${k}`}>{r.byLevel[k] ?? 0}</td>)}<td data-label="Tổng">{r.total}</td></tr>)}
-        <tr><td><strong>Tổng cộng</strong></td><td><strong>{o.parents}</strong></td>{levels.map(k => <td key={k}><strong>{totals(k)}</strong></td>)}<td><strong>{o.children || o.parents}</strong></td></tr>
+        <tr className="row-total detail-total"><td><strong>Tổng cộng</strong></td><td><strong>{o.parents}</strong></td>{levels.map(k => <td key={k}><strong>{totals(k)}</strong></td>)}<td><strong>{o.children || o.parents}</strong></td></tr>
       </tbody></table></div>
       {o.check ? <p className="tiny muted">Đối chiếu văn bản gốc: {o.check.expected.parents} tiêu chuẩn / {o.check.expected.children} tiêu chí — hiện có {o.check.parents} / {o.check.children}.</p> : null}
     </div>

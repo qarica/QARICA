@@ -96,13 +96,14 @@ describe("phân công khoa/phòng theo đợt (bộ tiêu chí là mẫu)", () =
     expect(page).toContain("<SetOverview");
     expect(read("src/components/set-overview.tsx")).toContain("Khớp văn bản gốc");
   });
-  it("hiệu ứng lật trang: template dựng lại mỗi lần đổi trang, tôn trọng reduced-motion, không giữ transform", () => {
+  it("hiệu ứng lật trang chỉ biến đổi một tờ giấy cỡ khung nhìn (không xoay nội dung), tôn trọng reduced-motion", () => {
     const t = read("src/app/(app)/template.tsx");
-    expect(t).toContain("page-flip-stage"); expect(t).toContain("page-flip");
+    expect(t).toContain("page-flip-sheet"); expect(t).toContain("page-flip-stage");
     const css = read("src/app/globals.css");
-    expect(css).toContain("@keyframes page-flip-in");
-    expect(css).toContain("prefers-reduced-motion:reduce){.page-flip,.page-flip::after{animation:none}");
-    expect(css).toContain("backwards"); // không dùng forwards → không để lại transform làm lệch position:fixed
-    expect(css).not.toMatch(/page-flip-in[^;]*forwards/);
+    expect(css).toContain("@keyframes page-flip-away");
+    expect(css).toContain("prefers-reduced-motion:reduce){.page-flip-sheet{display:none}");
+    expect(css).toContain("pointer-events:none");
+    expect(css).not.toMatch(/\.page-flip\{[^}]*animation/); // không animate lớp chứa nội dung thật
+    expect(css).toContain(".operating-spec-card{content-visibility:auto");
   });
 });
