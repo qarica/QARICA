@@ -22,7 +22,7 @@ describe("mobile navigation responsive contract", () => {
 
   it("closes and locks the mobile drawer safely", () => {
     const shell = readFileSync("src/components/app-shell.tsx", "utf8");
-    expect(shell).toContain("setMobileOpen(false); }, [pathname]");
+    expect(shell).toContain("setMobileOpen(false); setOpenTabMenu(null); }, [pathname]");
     expect(shell).toContain('document.body.style.overflow = "hidden"');
     expect(shell).toContain('event.key === "Escape"');
   });

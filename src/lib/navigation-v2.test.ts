@@ -325,6 +325,10 @@ describe("Navigation V3 - accordion behavior (src/components/app-shell.tsx)", ()
     expect(shell).toContain('new Set(["technique-catalog"])');
     expect(readFileSync("src/components/nav-group-bar.tsx", "utf8")).toContain("if (!items.some((c) => c.workspaceRoot)) return null;");
     expect(readFileSync("src/app/(app)/technique-catalog/layout.tsx", "utf8")).toContain("TechniqueTabs");
+    // Nhiều trang cùng một loại gộp thành nút xổ xuống trên thanh tab (EMR: 9 hạng mục; HSBA: 3 bảng kiểm).
+    expect(shell).toContain('className="st-menu"');
+    expect(navigation).toContain('tabGroup: "Hạng mục"');
+    expect((navigation.match(/tabGroup: "Bảng kiểm"/g) ?? []).length).toBe(3);
   });
 
   it("does not hard-code a 3-group assumption - group rendering is generic over navGroups, split into main vs footer groups", () => {
