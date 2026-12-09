@@ -98,10 +98,11 @@ describe("phân công khoa/phòng theo đợt (bộ tiêu chí là mẫu)", () =
   });
   it("hiệu ứng bóc trang như giấy thật: nếp gấp + trục cuộn + mặt sau, không biến đổi nội dung thật, tôn trọng reduced-motion", () => {
     const t = read("src/app/(app)/template.tsx");
-    for (const c of ["page-flip-turn", "pf-front", "pf-back", "pf-roll", "pf-shadow"]) expect(t).toContain(c);
+    for (const c of ["page-flip-turn", "pf-rot", "pf-front", "pf-back", "pf-roll", "pf-shadow"]) expect(t).toContain(c);
     const css = read("src/app/globals.css");
     expect(css).toContain("@property --pf");
     expect(css).toContain("@keyframes page-peel");
+    expect(css).toContain("rotate(32deg)"); // nếp gấp chéo như bóc từ góc
     expect(css).toContain("prefers-reduced-motion:reduce){.page-flip-turn{display:none}");
     expect(css).toContain("pointer-events:none");
     expect(css).toContain(".operating-spec-card{content-visibility:auto");
