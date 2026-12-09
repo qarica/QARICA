@@ -102,16 +102,10 @@ describe("phân công khoa/phòng theo đợt (bộ tiêu chí là mẫu)", () =
     expect(m).not.toBeNull();
     for (const bad of ["perspective", "transform", "filter", "contain:", "will-change", "backdrop-filter"]) expect(m![0]).not.toContain(bad);
   });
-  it("hiệu ứng bóc trang như giấy thật: nếp gấp + trục cuộn + mặt sau, không biến đổi nội dung thật, tôn trọng reduced-motion", () => {
-    const t = read("src/components/page-turn.tsx");
-    for (const c of ["page-flip-turn", "pf-rot", "pf-front", "pf-back", "pf-roll", "pf-shadow", "usePathname", "key={pathname}"]) expect(t).toContain(c);
-    expect(read("src/app/(app)/template.tsx")).toContain("<PageTurn");
+  it("hiệu ứng lật trang đã tắt; vẫn giữ content-visibility cho danh sách dài", () => {
+    expect(read("src/app/(app)/template.tsx")).not.toContain("PageTurn");
     const css = read("src/app/globals.css");
-    expect(css).toContain("@property --pf");
-    expect(css).toContain("@keyframes page-peel");
-    expect(css).toContain("rotate(32deg)"); // nếp gấp chéo như bóc từ góc
-    expect(css).toContain("prefers-reduced-motion:reduce){.page-flip-turn{display:none}");
-    expect(css).toContain("pointer-events:none");
+    expect(css).not.toContain("@keyframes page-peel");
     expect(css).toContain(".operating-spec-card{content-visibility:auto");
   });
   it("tốc độ tải: phân trang song song, trình soạn thảo chỉ nhận dữ liệu khi mở", () => {
