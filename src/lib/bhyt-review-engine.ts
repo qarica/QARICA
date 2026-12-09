@@ -107,6 +107,43 @@ export function parseReviewLines(rows: unknown[][]): { lines: ReviewLine[]; skip
   return { lines, skipped, columns: Object.keys(cols), missing };
 }
 
+
+/**
+ * File BHXH nêu sai sót để bệnh viện giải trình: mỗi sheet là một chuyên đề (tên sheet), dòng phía trên tiêu đề có thể là ghi chú.
+ * Chỉ cần cột mã ca; thiếu mã dịch vụ thì dùng tên dịch vụ (sheet "chuyển giá" có thể không có cột mã).
+ */
+export function parseFlaggedLines(rows: unknown[][]): { lines: ReviewLine[]; skipped: number; note: string; missing: string[] } {
+  const h = findLinesHeader(rows);
+  const cols = locateColumns(rows[h] ?? []);
+  const note = rows.slice(0, h).flatMap((r) => (r ?? []).map((c) => text(c))).filter(Boolean).join(" ").slice(0, 300);
+  if (cols.case_ref === undefined) return { lines: [], skipped: 0, note, missing: ["Mã ca/Mã HSBA (MA_LK)"] };
+  const cell = (r: unknown[], f: keyof ReviewLine) => (cols[f] === undefined ? undefined : r[cols[f]!]);
+  const num = (v: unknown) => { const n = Number(String(v ?? "").replace(/,/g, "")); return Number.isFinite(n) && text(v) !== "" ? n : null; };
+  const lines: ReviewLine[] = []; let skipped = 0;
+  for (const r of rows.slice(h + 1)) {
+    if (!r || !r.some((c) => text(c))) continue;
+    const case_ref = text(cell(r, "case_ref"));
+    if (!case_ref) { skipped++; continue; }
+    const item_name = text(cell(r, "item_name")) || null;
+    const item_code = text(cell(r, "item_code")) || (item_name ? item_name.slice(0, 60) : "KHONG_MA");
+    const date = text(cell(r, "order_date")).slice(0, 10);
+    lines.push({ case_ref, item_code, item_name, department: text(cell(r, "department")) || null, icd: text(cell(r, "icd")).toUpperCase() || null,
+      quantity: num(cell(r, "quantity")), unit_price: num(cell(r, "unit_price")), amount: num(cell(r, "amount")), order_date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null,
+      ordering_staff: text(cell(r, "ordering_staff")) || null, performing_staff: text(cell(r, "performing_staff")) || null });
+  }
+  return { lines, skipped, note, missing: [] };
+}
+/** Mã quy tắc của chuyên đề BHXH nêu (từ tên sheet), ổn định giữa các lần nhập để không tạo trùng. */
+export const flaggedRuleCode = (topic: string) => `BHXH_${nameKey(topic).replace(/\s+/g, "_").toUpperCase().slice(0, 60) || "KHAC"}`;
+/** Loại sai sót gợi ý từ tên chuyên đề (tên sheet); không nhận ra thì "Khác". Chỉ để phân loại, không kết luận xuất toán. */
+export function flaggedIssueType(topic: string): IssueType {
+  const k = nameKey(topic);
+  if (/\bgia\b|chuyen gia|sai ma/.test(k)) return "SAI_MA_DICH_VU";
+  if (/\b(te|me)\b|tuong trinh|ho so|chung tu/.test(k)) return "THIEU_HO_SO";
+  if (/cong suat|vuot|nhieu|dong thoi|\bcung\b|\blap\b|trung/.test(k)) return "CAN_LAM_SANG_LAP";
+  return "KHAC";
+}
+
 const lineAmount = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
 
 export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDraft[] {
