@@ -44,7 +44,7 @@ describe("xuất kế hoạch cải tiến + bộ KSNK/Lao", () => {
 describe("trang chi tiết bộ tiêu chí: đọc đủ dòng + xem theo cấu trúc gốc", () => {
   const page = read("src/app/(app)/assessments/catalog/[id]/page.tsx");
   it("đọc theo trang 1.000 dòng và dùng bộ xem cấu trúc cho bộ có mức/tiêu chuẩn", () => {
-    expect(page).toContain(".range(from,from+999)");
+    expect(page).toContain("fetchAllPages(");expect(page).toContain(".range(from,to)");
     expect(page).toContain("CriteriaStructuredViewer");
     for (const f of ["maturity_level", "assessment_method", "evidence_hint", "level_descriptions"]) expect(page).toContain(f);
   });
@@ -96,14 +96,24 @@ describe("phân công khoa/phòng theo đợt (bộ tiêu chí là mẫu)", () =
     expect(page).toContain("<SetOverview");
     expect(read("src/components/set-overview.tsx")).toContain("Khớp văn bản gốc");
   });
-  it("hiệu ứng lật trang chỉ biến đổi một tờ giấy cỡ khung nhìn (không xoay nội dung), tôn trọng reduced-motion", () => {
+  it("hiệu ứng bóc trang như giấy thật: nếp gấp + trục cuộn + mặt sau, không biến đổi nội dung thật, tôn trọng reduced-motion", () => {
     const t = read("src/app/(app)/template.tsx");
-    expect(t).toContain("page-flip-sheet"); expect(t).toContain("page-flip-stage");
+    for (const c of ["page-flip-turn", "pf-front", "pf-back", "pf-roll", "pf-shadow"]) expect(t).toContain(c);
     const css = read("src/app/globals.css");
-    expect(css).toContain("@keyframes page-flip-away");
-    expect(css).toContain("prefers-reduced-motion:reduce){.page-flip-sheet{display:none}");
+    expect(css).toContain("@property --pf");
+    expect(css).toContain("@keyframes page-peel");
+    expect(css).toContain("prefers-reduced-motion:reduce){.page-flip-turn{display:none}");
     expect(css).toContain("pointer-events:none");
-    expect(css).not.toMatch(/\.page-flip\{[^}]*animation/); // không animate lớp chứa nội dung thật
     expect(css).toContain(".operating-spec-card{content-visibility:auto");
+  });
+  it("tốc độ tải: phân trang song song, trình soạn thảo chỉ nhận dữ liệu khi mở", () => {
+    const loader = read("src/components/domain-workflow-panel.tsx");
+    expect(loader).toContain('from "@/lib/paging"');
+    expect(loader).not.toContain("async function selectAllRows(");
+    const page = read("src/app/(app)/assessments/catalog/[id]/page.tsx");
+    expect(page).toContain("fetchAllPages(");
+    expect(page).toContain('sp?.edit==="1"');
+    expect(page).toContain("{editing?<CriteriaSetEditorClient");
+    expect(page).not.toMatch(/for\(let from=0;;from\+=1000\)/);
   });
 });

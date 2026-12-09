@@ -72,20 +72,25 @@
 .vn-date-btn:hover{background:#eef2f7;color:#1e3a5f}
 .vn-date-native{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0;min-height:0}
 
-/* Hiệu ứng lật trang như quyển sách khi chuyển màn hình (src/app/(app)/template.tsx).
-   Chỉ MỘT tờ giấy cỡ khung nhìn lật khỏi mép trái để lộ trang mới: nội dung thật không bị biến đổi nên cuộn
-   vẫn mượt kể cả trang dài hàng nghìn dòng, và không để lại transform làm lệch modal/position:fixed. */
-.page-flip-stage{position:relative;perspective:2200px;perspective-origin:0 50%;overflow-x:clip}
-.page-flip-sheet{position:absolute;z-index:40;top:0;left:0;right:0;height:100dvh;max-height:100%;pointer-events:none;transform-origin:left center;
-  background:linear-gradient(90deg,#e9eef3 0,#fdfefe 14%,#fff 100%);border-radius:0 12px 12px 0;box-shadow:6px 0 28px rgba(15,35,52,.22);
-  animation:page-flip-away .6s cubic-bezier(.45,.05,.25,1) forwards;will-change:transform,opacity}
-@keyframes page-flip-away{
-  0%{transform:rotateY(0);opacity:1}
-  70%{opacity:1}
-  100%{transform:rotateY(-105deg);opacity:0;visibility:hidden}
-}
-@media (max-width:620px){.page-flip-sheet{animation-duration:.45s}}
-@media (prefers-reduced-motion:reduce){.page-flip-sheet{display:none}}
+/* Hiệu ứng lật trang như giấy thật (src/app/(app)/template.tsx): tờ giấy bị bóc từ mép phải sang trái.
+   --pf (%) là vị trí nếp gấp. Mặt trước bị cắt theo nếp gấp; phần bị bóc cuộn tròn quanh một trục (bóng trụ tròn)
+   rồi gập sang mặt sau; nếp gấp đổ bóng lên trang mới bên dưới. Nội dung thật không bị biến đổi nên cuộn vẫn mượt. */
+@property --pf{syntax:"<number>";inherits:true;initial-value:100}
+.page-flip-stage{position:relative;overflow-x:clip}
+.page-flip-turn{position:absolute;z-index:40;top:0;left:0;right:0;height:100dvh;max-height:100%;overflow:hidden;pointer-events:none;
+  animation:page-peel .9s cubic-bezier(.55,.05,.3,1) forwards}
+.page-flip-turn>*{position:absolute;top:0;bottom:0}
+.pf-front{left:0;right:0;background:linear-gradient(90deg,#fff 0,#fff 82%,#eef2f5 100%);clip-path:inset(0 calc(100% - var(--pf)*1%) 0 0)}
+.pf-shadow{left:calc(var(--pf)*1% - 2px);width:clamp(40px,9%,120px);background:linear-gradient(90deg,rgba(15,30,45,.28),rgba(15,30,45,.1) 35%,rgba(15,30,45,0));opacity:calc(var(--pf)/100)}
+.pf-back{left:calc((2*var(--pf) - 100)*1%);width:calc((100 - var(--pf))*1%);
+  background:linear-gradient(90deg,#f1f4f7 0,#fbfcfd 40%,#fff 62%,#e6ebef 90%,#c4ccd3 100%);
+  border-radius:60% 0 0 60%/9% 0 0 9%;box-shadow:-10px 0 24px rgba(15,30,45,.16)}
+.pf-roll{left:calc(var(--pf)*1% - 17px);width:34px;
+  background:linear-gradient(90deg,rgba(20,35,50,.0) 0,rgba(20,35,50,.22) 28%,rgba(255,255,255,.95) 50%,rgba(20,35,50,.26) 72%,rgba(20,35,50,0) 100%);
+  border-radius:50%/6%;opacity:min(1,calc(var(--pf)/8))}
+@keyframes page-peel{0%{--pf:97}100%{--pf:-6}}
+@media (max-width:620px){.page-flip-turn{animation-duration:.6s}}
+@media (prefers-reduced-motion:reduce){.page-flip-turn{display:none}}
 
 /* Cuộn mềm và nhẹ: danh sách dài chỉ vẽ phần đang nhìn thấy. */
 .operating-spec-card{content-visibility:auto;contain-intrinsic-size:auto 230px}
