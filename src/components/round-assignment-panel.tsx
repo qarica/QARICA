@@ -13,6 +13,7 @@ export function RoundAssignmentPanel({ recordId, status, groups, departments, ca
   const router = useRouter();
   const editable = canManage && ["DRAFT", "IN_PROGRESS"].includes(status);
   const [draft, setDraft] = useState<Record<string, { lead: string; support: string[] }>>({});
+  const [saved, setSaved] = useState<Record<string, { lead: string; support: string[] }>>({}); // đã lưu trong phiên này (màn hình cập nhật ngay, không chờ tải lại)
   const [q, setQ] = useState("");
   const [onlyEmpty, setOnlyEmpty] = useState(false);
   const [reason, setReason] = useState("");
@@ -21,10 +22,11 @@ export function RoundAssignmentPanel({ recordId, status, groups, departments, ca
   const [open, setOpen] = useState(() => groups.some(g => !g.leadId)); // chỉ mở sẵn lúc đầu; sau đó do người dùng điều khiển
   const [msg, setMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
 
-  const cur = (g: AssignGroup) => draft[g.key] ?? { lead: g.leadId, support: g.supportIds };
-  const dirtyKeys = Object.keys(draft).filter(k => { const g = groups.find(x => x.key === k)!; const d = draft[k]; return d.lead !== g.leadId || d.support.join() !== g.supportIds.join(); });
+  const base = (g: AssignGroup) => saved[g.key] ?? { lead: g.leadId, support: g.supportIds };
+  const cur = (g: AssignGroup) => draft[g.key] ?? base(g);
+  const dirtyKeys = Object.keys(draft).filter(k => { const g = groups.find(x => x.key === k)!; const d = draft[k]; const b0 = base(g); return d.lead !== b0.lead || d.support.join() !== b0.support.join(); });
   const missing = groups.filter(g => !cur(g).lead).length;
-  const rows = useMemo(() => groups.filter(g => (!onlyEmpty || !cur(g).lead) && (!q.trim() || (g.key + " " + g.title + " " + g.chapter).toLowerCase().includes(q.toLowerCase()))), [groups, q, onlyEmpty, draft]); // eslint-disable-line react-hooks/exhaustive-deps
+  const rows = useMemo(() => groups.filter(g => (!onlyEmpty || !cur(g).lead) && (!q.trim() || (g.key + " " + g.title + " " + g.chapter).toLowerCase().includes(q.toLowerCase()))), [groups, q, onlyEmpty, draft, saved]); // eslint-disable-line react-hooks/exhaustive-deps
   const set = (g: AssignGroup, patch: Partial<{ lead: string; support: string[] }>) => setDraft(d => ({ ...d, [g.key]: { ...cur(g), ...patch } }));
   const dn = (id: string) => departments.find(d => d.id === id)?.name || "";
 
@@ -38,7 +40,7 @@ export function RoundAssignmentPanel({ recordId, status, groups, departments, ca
       const data = await res.json().catch(() => ({}));
       if (!res.ok) return setMsg({ tone: "error", text: data.error || "Không lưu được phân công." });
       setMsg({ tone: "success", text: `Đã lưu phân công (${data.updated_count} tiêu chí được cập nhật).` });
-      setDraft({}); setReason(""); router.refresh();
+      setSaved(s0 => ({ ...s0, ...Object.fromEntries(dirtyKeys.map(k => [k, draft[k]])) })); setDraft({}); setReason(""); router.refresh();
     } finally { setBusy(false); }
   }
 
