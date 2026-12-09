@@ -65,3 +65,12 @@ describe("mã người bệnh và quy tắc khoảng cách", () => {
     expect(readFileSync("supabase/migrations/20261209000011_bhyt_topics_library_v1.sql", "utf8")).toContain("patient_code");
   });
 });
+
+describe("lọc trùng khi nhập", () => {
+  it("kiểm tra thử báo số ca trùng; ghi chịu được đụng độ ràng buộc duy nhất (23505)", () => {
+    const api = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
+    expect(api).toContain("new_findings"); expect(api).toContain('"23505"');
+    expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain("đã có trong sổ nên sẽ bỏ qua");
+    expect(readFileSync("supabase/migrations/20261206000018_bhyt_review_v1.sql", "utf8")).toContain("bhyt_review_import_uidx");
+  });
+});

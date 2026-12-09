@@ -134,7 +134,6 @@ export async function POST(request: Request) {
   const resolvePractitioner = (code: string | null | undefined) => (code ? credByKey.get(licenseKey(code)) ?? credByKey.get(licenseKey(code.split("/")[0])) ?? null : null);
   const staffCodes = new Set(drafts.map((d) => d.ordering_staff).filter(Boolean) as string[]);
   const summary = { staff_codes: staffCodes.size, staff_resolved: [...staffCodes].filter((c) => resolvePractitioner(c)).length, lines: lines.length, staff_columns: parsed.columns.includes("ordering_staff"), skipped: parsed.skipped, unknown_department_lines: unknownDept, findings: drafts.length, by_rule: byRule, rules_loaded: (rules ?? []).length, name_rules_matched: nameMatched, price_checked_items: ctxData.priceCeiling.size, dept_checked_items: ctxData.approvedDepartments.size };
-  if (mode !== "commit") return NextResponse.json({ ok: true, preview: true, ...summary, sample: drafts.slice(0, 20) });
 
   // Ghi: bỏ qua ca + quy tắc + mã mục đã có (giữ trạng thái xử lý); chỉ thêm dòng mới.
   const caseRefs = [...new Set(drafts.map((d) => d.case_ref))];
@@ -143,6 +142,8 @@ export async function POST(request: Request) {
     const { data } = await ctx.admin.from("bhyt_review_findings").select("case_ref,rule_code,item_code").eq("organization_id", org).eq("source", "IMPORT").in("case_ref", part);
     for (const e of (data ?? []) as any[]) existing.add(`${String(e.case_ref).toLowerCase()}|${e.rule_code}|${String(e.item_code ?? "").toLowerCase()}`);
   }
+  const isNew = (d: { case_ref: string; rule_code: string; item_code: string }) => !existing.has(`${d.case_ref.toLowerCase()}|${d.rule_code}|${d.item_code.toLowerCase()}`);
+  if (mode !== "commit") return NextResponse.json({ ok: true, preview: true, ...summary, new_findings: drafts.filter(isNew).length, duplicates: drafts.filter((d) => !isNew(d)).length, sample: drafts.slice(0, 20) });
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
   const fresh = drafts.filter((d) => !existing.has(`${d.case_ref.toLowerCase()}|${d.rule_code}|${d.item_code.toLowerCase()}`)).map((d) => ({
     organization_id: org, review_date: d.order_date ?? today, department_id: d.department ? deptByName.get(d.department.toLowerCase()) ?? null : null,
@@ -154,11 +155,18 @@ export async function POST(request: Request) {
   let inserted = 0;
   for (const part of chunks(fresh, 500)) {
     const { error } = await ctx.admin.from("bhyt_review_findings").insert(part);
-    if (error) return NextResponse.json({ error: error.message, inserted }, { status: 400 });
-    inserted += part.length;
+    if (!error) { inserted += part.length; continue; }
+    if (error.code !== "23505") return NextResponse.json({ error: error.message, inserted }, { status: 400 });
+    // Có người vừa ghi cùng ca (ràng buộc duy nhất trong database): ghi từng dòng, bỏ qua dòng đã có thay vì hỏng cả lô.
+    for (const row of part) {
+      const one = await ctx.admin.from("bhyt_review_findings").insert(row);
+      if (!one.error) inserted++;
+      else if (one.error.code !== "23505") return NextResponse.json({ error: one.error.message, inserted }, { status: 400 });
+    }
   }
-  await bhytAudit(ctx.admin, ctx.user.id, org, "BHYT_REVIEW_IMPORT", null, { ...summary, inserted, duplicates: drafts.length - fresh.length }, "Nhập file HIS và chạy rà soát rủi ro BHYT.");
-  return NextResponse.json({ ok: true, ...summary, inserted, duplicates: drafts.length - fresh.length });
+  const duplicatesTotal = drafts.length - inserted;
+  await bhytAudit(ctx.admin, ctx.user.id, org, "BHYT_REVIEW_IMPORT", null, { ...summary, inserted, duplicates: duplicatesTotal }, "Nhập file HIS và chạy rà soát rủi ro BHYT.");
+  return NextResponse.json({ ok: true, ...summary, inserted, duplicates: duplicatesTotal });
 }
 
 async function importFlagged(ctx: { admin: any; organizationId: string; user: { id: string } }, mode: string, rows: unknown[][], topic: string) {
