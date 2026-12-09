@@ -1,0 +1,93 @@
+import { normHeader } from "./technique-sources";
+import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
+
+// Bộ quy tắc "chuyên đề giám định BHYT" cho nhóm lỗi thanh toán trùng/không đồng thời. Chỉ dùng cột đã có trong file xuất HIS
+// (mã ca, mã/tên dịch vụ, ngày y lệnh, ICD). Hàm thuần, KHÔNG gắn với một bệnh viện: căn cứ là văn bản quy phạm dùng chung
+// (VBHN 17/VBHN-BYT Điều 4 khoản 4 điểm a: không thanh toán DVKT thuộc quy trình của DVKT khác đã tính trong giá; CV 285/4861/4262 BHXH-CSYT;
+// chuyên đề giám định DV.SQ.0001, DV.TK.0005, DV.KH.0003, DV.CN.0003; QĐ 2482/QĐ-BYT...).
+// Là cảnh báo "cần đối chiếu hồ sơ" (có thể có chỉ định/thời điểm/kết quả riêng), không tự kết luận xuất toán.
+export const NOTICE_RULE_LABEL = {
+  ENDOSCOPY_DIAG_WITH_INTERVENTION: "Nội soi chẩn đoán tính thêm khi đã nội soi can thiệp",
+  SINUS_SURGERY_WITH_NASAL_POLYP: "Cắt polyp mũi tính thêm trong PTNS mở xoang",
+  ENT_ENDOSCOPY_WITH_EAR_WAX: "Nội soi TMH tính cùng lấy nút biểu bì ống tai",
+  THYROID_US_WITH_NECK_US: "Siêu âm tuyến giáp cùng siêu âm hạch cổ/phần mềm cổ",
+  HD_WITH_HDF_SAME_DAY: "Thận nhân tạo + HDF Online cùng ngày",
+  HD_AND_HDF_SAME_MONTH: "Thận nhân tạo + HDF Online cùng tháng",
+  DENGUE_NS1_AND_ANTIBODY: "Test nhanh Dengue NS1 và IgM/IgG cùng ca",
+  UTEROTONIC_WITH_NORMAL_DELIVERY: "Thuốc co hồi tử cung kê riêng cùng đỡ đẻ thường",
+  ICD_Z_PAID_BY_BHYT: "Mã ICD nhóm Z (khám sàng lọc/sức khỏe) thanh toán BHYT",
+} as const;
+export type NoticeRuleCode = keyof typeof NOTICE_RULE_LABEL;
+
+const k = (l: ReviewLine) => normHeader(`${l.item_name ?? ""}`); // giữ cả phần trong ngoặc (khác nameKey)
+const code = (l: ReviewLine) => l.item_code.toLowerCase();
+const amountOf = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
+
+const isIntervEndo = (l: ReviewLine) => /noi soi/.test(k(l)) && /(cat polyp|cam mau|lay di vat|can thiep)/.test(k(l)) && !/mui|xoang/.test(k(l));
+const isDiagColonEndo = (l: ReviewLine) => /noi soi (dai|truc|sigma)/.test(k(l)) && !/(cat polyp|cam mau|lay di vat|can thiep)/.test(k(l));
+const isSinus = (l: ReviewLine) => /noi soi mo xoang/.test(k(l));
+const isNasalPolyp = (l: ReviewLine) => /cat polyp mui/.test(k(l));
+const isEarWax = (l: ReviewLine) => /lay nut bieu bi/.test(k(l));
+const isEntEndo = (l: ReviewLine) => /noi soi (tai|mui|hong|thanh quan)/.test(k(l)) && !isEarWax(l) && !/phau thuat|mo xoang|cat polyp/.test(k(l));
+const isThyroidUs = (l: ReviewLine) => /sieu am tuyen giap/.test(k(l));
+const isNeckUs = (l: ReviewLine) => /sieu am (hach|phan mem)/.test(k(l)) && /(co|hach)/.test(k(l));
+const isHdf = (l: ReviewLine) => /(hemodiafiltration|\bhdf\b|tham tach sieu loc)/.test(k(l));
+const isHd = (l: ReviewLine) => /than nhan tao/.test(k(l)) && !isHdf(l);
+const isNs1 = (l: ReviewLine) => code(l).startsWith("24.0184") || /dengue.*(ns1|khang nguyen)/.test(k(l));
+const isDengueAb = (l: ReviewLine) => code(l).startsWith("24.0187") || /dengue.*(igm|igg|khang the)/.test(k(l));
+const isUterotonic = (l: ReviewLine) => /(methylergometrin|oxytocin)/.test(k(l));
+const isNormalDelivery = (l: ReviewLine) => code(l).startsWith("13.0033") || /do de thuong/.test(k(l));
+
+const sameDay = (a: ReviewLine, b: ReviewLine) => !!a.order_date && !!b.order_date && a.order_date === b.order_date;
+const month = (l: ReviewLine) => (l.order_date ?? "").slice(0, 7);
+
+export function runNoticeChecks(lines: ReviewLine[]): FindingDraft[] {
+  const out: FindingDraft[] = [];
+  const mk = (l: ReviewLine, rule_code: NoticeRuleCode, risk: "LOW" | "MEDIUM" | "HIGH", description: string): FindingDraft => ({
+    case_ref: l.case_ref, department: l.department, rule_code, issue_type: "CAN_LAM_SANG_LAP", risk_level: risk, item_code: l.item_code, item_name: l.item_name,
+    order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: amountOf(l), description,
+  });
+  const byCase = new Map<string, ReviewLine[]>();
+  for (const l of lines) { const key = l.case_ref.toLowerCase(); byCase.set(key, [...(byCase.get(key) ?? []), l]); }
+  for (const g of byCase.values()) {
+    // Nội soi chẩn đoán đại/trực tràng khi đã cắt polyp (DV.SQ.0001, DV.TK.0005): cùng ngày = nghi trùng; khác ngày = xem lại chỉ định/kết quả riêng.
+    for (const d of g.filter(isDiagColonEndo)) {
+      const iv = g.find((x) => isIntervEndo(x) && sameDay(x, d)) ?? g.find(isIntervEndo);
+      if (iv) out.push(mk(d, "ENDOSCOPY_DIAG_WITH_INTERVENTION", sameDay(d, iv) ? "MEDIUM" : "LOW",
+        `Có nội soi can thiệp (${iv.item_code}) ${sameDay(d, iv) ? "cùng ngày" : "cùng ca (khác ngày)"}. Nội soi chẩn đoán chỉ tính riêng khi là lần độc lập có chỉ định, thời điểm và kết quả riêng (VBHN 17 Điều 4 khoản 4a; DV.SQ.0001, DV.TK.0005).`));
+    }
+    // PTNS mở xoang hàm đã gồm lấy bệnh tích/polyp trong xoang: không tính thêm cắt polyp mũi (QĐ 915/QĐ-BYT; VBHN 17 Điều 4 khoản 4a).
+    for (const p of g.filter(isNasalPolyp)) {
+      const s = g.find((x) => isSinus(x) && sameDay(x, p)) ?? g.find(isSinus);
+      if (s) out.push(mk(p, "SINUS_SURGERY_WITH_NASAL_POLYP", sameDay(p, s) ? "MEDIUM" : "LOW",
+        `Có PTNS mở xoang (${s.item_code}) ${sameDay(p, s) ? "cùng ngày" : "cùng ca"}; polyp lấy trong xoang là một phần quy trình mở xoang. Chỉ tính thêm khi polyp mũi là tổn thương độc lập, có ghi nhận riêng (VBHN 17 Điều 4 khoản 4a, Điều 4d khoản 2).`));
+    }
+    // Lấy nút biểu bì ống tai ngoài + nội soi TMH cùng lượt (CV 4861 mục 7a; CV 4262 mục 2.5; DV.KH.0003/DV.CN.0003).
+    for (const e of g.filter(isEntEndo)) {
+      const w = g.find((x) => isEarWax(x) && sameDay(x, e)) ?? g.find(isEarWax);
+      if (w) out.push(mk(e, "ENT_ENDOSCOPY_WITH_EAR_WAX", sameDay(e, w) ? "MEDIUM" : "LOW",
+        `Có lấy nút biểu bì ống tai ngoài (${w.item_code}) ${sameDay(e, w) ? "cùng ngày" : "cùng ca"}; nội soi chỉ là phương tiện quan sát thủ thuật, chỉ tính 01 công DVKT lấy nút biểu bì (CV 4861 mục 7a, CV 4262 mục 2.5).`));
+    }
+    // Siêu âm tuyến giáp + siêu âm hạch cổ/phần mềm cổ cùng ngày y lệnh.
+    for (const n of g.filter(isNeckUs)) {
+      const t = g.find((x) => isThyroidUs(x) && sameDay(x, n));
+      if (t) out.push(mk(n, "THYROID_US_WITH_NECK_US", "MEDIUM", `Đã có siêu âm tuyến giáp (${t.item_code}) cùng ngày y lệnh; siêu âm hạch cổ/phần mềm vùng cổ chỉ chỉ định thêm khi có hội chẩn và lý do rõ trong hồ sơ.`));
+    }
+    // Thận nhân tạo: một buổi lọc một công; HDF Online thay thế một buổi HD, không tính thêm HD cùng buổi; trong tháng cần rà log máy/y lệnh.
+    const hds = g.filter(isHd), hdfs = g.filter(isHdf);
+    for (const h of hds) { const f = hdfs.find((x) => sameDay(x, h)); if (f) out.push(mk(h, "HD_WITH_HDF_SAME_DAY", "HIGH", `Cùng ngày đã có HDF Online (${f.item_code}); HDF thay thế một buổi HD, không tính thêm HD cùng buổi.`)); }
+    for (const f of hdfs) { const m = hds.filter((x) => month(x) && month(x) === month(f)); if (m.length && !hds.some((x) => sameDay(x, f))) out.push(mk(f, "HD_AND_HDF_SAME_MONTH", "LOW", `Trong tháng ${month(f)} ca có cả HD (${m.length} lượt) và HDF Online; cần rà log máy, y lệnh, giờ lọc để bảo đảm một buổi một công.`)); }
+    // Test nhanh Dengue: NS1 (ngày bệnh 1–4) và IgM/IgG (từ ngày 5) — cùng ca có cả hai thì xem lại ngày bệnh (không có cột ngày bệnh trong file).
+    const ns1 = g.find(isNs1), ab = g.find(isDengueAb);
+    if (ns1 && ab) out.push(mk(ab, "DENGUE_NS1_AND_ANTIBODY", "LOW", `Ca có cả test NS1 (${ns1.item_code}) và IgM/IgG (${ab.item_code}); cần đối chiếu ngày bệnh ghi trong hồ sơ (NS1 ngày 1–4; IgM/IgG từ ngày 5).`));
+    // Thuốc co hồi tử cung kê riêng cùng đỡ đẻ thường (DVKT 13.0033 đã gồm thuốc trong gói): chỉ kê thêm khi có biến chứng, ghi rõ trong hồ sơ.
+    const nd = g.find(isNormalDelivery);
+    if (nd) for (const u of g.filter(isUterotonic)) out.push(mk(u, "UTEROTONIC_WITH_NORMAL_DELIVERY", "MEDIUM", `Thuốc co hồi tử cung kê riêng cùng đỡ đẻ thường (${nd.item_code}); thuốc trong định mức gói chỉ được tính thêm khi có biến chứng (đờ tử cung, chảy máu sau sinh...) ghi rõ trong hồ sơ.`));
+    // Mã ICD nhóm Z (khám sức khỏe/sàng lọc: Z00, Z02, Z11–Z13) không dùng để thanh toán BHYT: một dòng cho mỗi ca.
+    const z = g.find((x) => (x.icd ?? "").split(/[;,]/).some((c) => /^Z(00|02|1[1-3])/.test(c.trim())));
+    if (z) out.push(mk(z, "ICD_Z_PAID_BY_BHYT", "MEDIUM", `Ca có mã ICD nhóm Z (${(z.icd ?? "").split(/[;,]/).find((c) => /^Z/.test(c.trim()))?.trim()}) thuộc khám sức khỏe/sàng lọc; không dùng mã này khi thanh toán BHYT, cần xem lại mục đích khám và mã bệnh.`));
+  }
+  const uniq = new Map<string, FindingDraft>();
+  for (const f of out) { const key = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}`; if (!uniq.has(key)) uniq.set(key, f); }
+  return [...uniq.values()];
+}

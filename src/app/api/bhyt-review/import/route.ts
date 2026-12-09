@@ -6,6 +6,7 @@ import { equivToPl1, findLinesHeader, flaggedIssueType, flaggedRuleCode, parseFl
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 import { parseXmlExtras, runXmlStandardChecks } from "@/lib/bhyt-xml-standard";
 import { runExamFeeChecks } from "@/lib/bhyt-exam-fee-rules";
+import { runNoticeChecks } from "@/lib/bhyt-notice-rules";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -119,7 +120,7 @@ export async function POST(request: Request) {
   // Chuẩn dữ liệu XML (QĐ 130/4750/3176/3556): chỉ chạy khi file có cột XML; lương cơ sở do người dùng nhập (không hard-code).
   const basicSalary = Number(String(param("basic_salary") ?? "").replace(/[^\d.]/g, "")) || null;
   const xmlDrafts = runXmlStandardChecks(parseXmlExtras(rows, findLinesHeader(rows)), { basicSalary, standard: String(param("xml_standard") ?? "") === "3556" ? "3556" : "3176" });
-  const drafts = [...runChecks(normLines, ctxData), ...runExamFeeChecks(normLines), ...xmlDrafts].map((f) => ({ ...f, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
+  const drafts = [...runChecks(normLines, ctxData), ...runExamFeeChecks(normLines), ...runNoticeChecks(normLines), ...xmlDrafts].map((f) => ({ ...f, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
   const byRule: Record<string, number> = {};
   for (const f of drafts) byRule[f.rule_code] = (byRule[f.rule_code] ?? 0) + 1;
   // Truy người chỉ định/thực hiện: nối mã hành nghề trong file với hồ sơ hành nghề đã quản lý (khớp số CCHN).
