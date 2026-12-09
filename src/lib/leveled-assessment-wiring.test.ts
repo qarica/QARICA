@@ -124,4 +124,8 @@ describe("phân công khoa/phòng theo đợt (bộ tiêu chí là mẫu)", () =
     expect(page).toContain("{editing?<CriteriaSetEditorClient");
     expect(page).not.toMatch(/for\(let from=0;;from\+=1000\)/);
   });
+  it("lịch không hiện đợt/kế hoạch của hồ sơ đã hủy (nguồn sự thật: lifecycle_status của hồ sơ cha)", () => {
+    const cal = read("src/app/(app)/calendar/page.tsx");
+    expect(cal).toContain("isOperationallyHiddenStatus((record as any).lifecycle_status)");
+  });
 });
