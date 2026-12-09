@@ -46,7 +46,7 @@ function isChildActive(pathname: string, child: NavItem, currentWorkspaceRoot: s
 
 // Nhóm là tập các module độc lập (có ít nhất một dòng là workspace) → bung thành các dòng cấp 1; nhóm chỉ là các trang của một module thì giữ 1 dòng + thanh tab.
 function isModuleGroup(group: NavGroup) { return group.children.length > 1 && group.children.some((c) => !!c.workspaceRoot); }
-const GROUPS_WITH_OWN_TABS = new Set(["operations", "document-publications", "physician-license", "infection-control"]);
+const GROUPS_WITH_OWN_TABS = new Set(["technique-catalog"]); // trang có thanh tab riêng đầy đủ hơn (kèm "Bộ DMKT TT23")
 const SECTION_TABS_CSS = `
 .section-tabs{display:flex;gap:2px;padding:3px;margin:0 0 14px;background:#eef2f7;border-radius:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .section-tabs a{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;border-radius:8px;padding:7px 12px;font-weight:700;font-size:12px;color:#475569;white-space:nowrap}
@@ -153,7 +153,7 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
     return <div className={`nav-group nav-group-level1 ${isActiveGroup ? "active-context" : ""}`} key={group.id}><Link href={landing.href} prefetch={false} aria-current={isActiveGroup ? "page" : undefined} className={`nav-link nav-group-link ${isActiveGroup ? "active" : ""}`} title={group.label} onMouseEnter={() => router.prefetch(landing.href)} onFocus={() => router.prefetch(landing.href)} onClick={() => startNavigation(landing.href)}><span className={`nav-icon nav-group-icon tone-${tone}`} aria-hidden="true"><Icon name={group.icon} size={18} /></span><span className="nav-link-label">{group.label}</span>{renderBadge(groupBadge ? { count: groupBadge, urgent: groupUrgent } : undefined)}</Link><div className="nav-group-flyout"><div className="nav-group-flyout-title">{group.label}</div>{group.children.map((c) => renderChild(c))}</div></div>;
   }
   // Thanh tab cấp 2: các trang con của nhóm đang mở (cùng nguồn navGroups, cùng quyền với sidebar). Nhóm đã tự có thanh tab trong trang
-  // (NavGroupBar: Điều hành, Văn bản, Hành nghề, KSNK) thì không lặp lại.
+  // thì không lặp lại (hiện chỉ Danh mục kỹ thuật).
   const activeGroup = navGroups.find((g) => g.children.some((c) => isChildActive(pathname, c, currentWorkspaceRoot)));
   const sectionTabs = activeGroup && activeGroup.children.length > 1 && !isModuleGroup(activeGroup) && !GROUPS_WITH_OWN_TABS.has(activeGroup.id)
     ? <nav className="section-tabs" aria-label={activeGroup.label}>

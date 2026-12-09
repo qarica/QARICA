@@ -321,6 +321,10 @@ describe("Navigation V3 - accordion behavior (src/components/app-shell.tsx)", ()
     expect(shell).toContain("{sectionTabs}{children}");
     expect(shell).toContain("function isModuleGroup(group: NavGroup)"); // nhóm nhiều module (QLCL) bung thành từng dòng cấp 1
     expect(shell).toContain("renderChild(c, true, tone)");
+    // Mỗi nhóm "các trang của một module" phải có đúng MỘT thanh tab: SectionTabs, trừ Danh mục kỹ thuật (layout có TechniqueTabs đầy đủ hơn).
+    expect(shell).toContain('new Set(["technique-catalog"])');
+    expect(readFileSync("src/components/nav-group-bar.tsx", "utf8")).toContain("if (!items.some((c) => c.workspaceRoot)) return null;");
+    expect(readFileSync("src/app/(app)/technique-catalog/layout.tsx", "utf8")).toContain("TechniqueTabs");
   });
 
   it("does not hard-code a 3-group assumption - group rendering is generic over navGroups, split into main vs footer groups", () => {

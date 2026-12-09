@@ -95,6 +95,8 @@ export async function NavGroupBar({ group, active, year, ariaLabel, emptyText, e
   const { user } = await requireUserContext();
   const workYear = year ?? await getWorkYear();
   const items = visibleNavGroups(user).find((g) => g.id === group)?.children ?? [];
+  // Nhóm chỉ là các trang của một module: thanh tab cấp 2 do AppShell (SectionTabs) hiển thị, không lặp lại ở đây.
+  if (!items.some((c) => c.workspaceRoot)) return null;
   // Nhóm Điều hành trong sidebar có thêm "Tổng quan chất lượng" (Dashboard) - đó là trang tổng, không phải một bước của nhóm.
   // Dòng sidebar là 1 nhóm (workspaceRoot) thì tab ngang = các trang của nhóm đó (cùng nguồn workspace-navigation, cùng quyền).
   const pages = items.flatMap((c) => c.workspaceRoot ? (visibleWorkspaceForPath(c.workspaceRoot, user)?.tabs ?? []).map((t) => ({ label: t.label, href: t.href })) : [{ label: c.label, href: c.href }]);
