@@ -272,6 +272,59 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
 
 /* ───────── Phê duyệt theo khoa ───────── */
 type ApprovalRow = TechniqueApproval & { technique?: { code: string; name: string } | null };
+type GroupRow = { group_name: string; techniques: number; approved_any: number; proposed_any: number };
+type AssignResult = { dry: boolean; techniques: number; departments: number; pairs: number; existing: number; new: number; status: string };
+
+/** Chia kỹ thuật cho khoa theo chương: chọn chương + các khoa, xem trước số mục mới rồi chia. Có số quyết định thì ghi đã duyệt, để trống thì chờ phê duyệt. */
+function AssignByGroupPanel({ departments, onDone }: { departments: Dept[]; onDone: () => void }) {
+  const [groups, setGroups] = useState<GroupRow[]>([]);
+  const [group, setGroup] = useState<string | null>(null);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [ref, setRef] = useState("");
+  const [effective, setEffective] = useState("");
+  const [result, setResult] = useState<AssignResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
+  const load = useCallback(async () => { try { const j = await call("/api/technique-catalog/approvals/bulk", "GET"); setGroups(j.groups ?? []); } catch (e: any) { setMsg({ tone: "error", text: e.message }); } }, []);
+  useEffect(() => { load(); }, [load]);
+  const toggle = (id: string) => { setResult(null); setPicked((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; }); };
+  async function run(dry: boolean) {
+    if (group === null || !picked.size) { setMsg({ tone: "error", text: "Chọn chương và ít nhất một khoa/phòng." }); return; }
+    if (!dry && !window.confirm(`Chia ${result?.new ?? ""} mục kỹ thuật cho ${picked.size} khoa/phòng${ref.trim() ? ` và ghi ĐÃ PHÊ DUYỆT theo ${ref.trim()}` : " ở trạng thái chờ phê duyệt"}?`)) return;
+    setBusy(true); setMsg(null);
+    try {
+      const j = await call("/api/technique-catalog/approvals/bulk", "POST", { group_name: group, department_ids: [...picked], approval_ref: ref, effective_date: effective || null, dry });
+      setResult(j);
+      if (!dry) { setMsg({ tone: "success", text: `Đã chia: thêm ${j.new} mục (${j.existing} mục đã có từ trước, giữ nguyên).` }); setResult(null); await load(); onDone(); }
+    } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    setBusy(false);
+  }
+  return (
+    <details className="tc-details">
+      <summary>Chia kỹ thuật cho khoa theo chương</summary>
+      <p className="subline">Chọn một chương của danh mục và các khoa/phòng được thực hiện. Một kỹ thuật có thể chia cho nhiều khoa. Mục đã có (mọi trạng thái) được giữ nguyên. Việc cấp quyền thực hiện cho từng bác sĩ vẫn làm riêng ở “Phân quyền” theo phạm vi hành nghề.</p>
+      {msg ? <div className={`alert ${msg.tone}`}>{msg.text}</div> : null}
+      <label className="field">Chương (nhóm kỹ thuật)</label>
+      <select value={group === null ? "" : `g:${group}`} onChange={(e) => { setGroup(e.target.value ? e.target.value.slice(2) : null); setResult(null); }} aria-label="Chương" className="tc-select">
+        <option value="">— Chọn chương —</option>
+        {groups.map((g) => <option key={g.group_name} value={`g:${g.group_name}`}>{g.group_name || "(chưa có chương)"} — {g.techniques.toLocaleString("vi-VN")} kỹ thuật, {g.approved_any.toLocaleString("vi-VN")} đã duyệt cho ít nhất một khoa</option>)}
+      </select>
+      <label className="field">Khoa/phòng thực hiện ({picked.size} đã chọn)</label>
+      <div className="tc-actions" style={{ flexWrap: "wrap", maxHeight: 180, overflowY: "auto" }}>
+        {departments.map((d) => <label key={d.id} className="inline-check"><input type="checkbox" checked={picked.has(d.id)} onChange={() => toggle(d.id)} />{d.name}</label>)}
+      </div>
+      <label className="field">Số quyết định phê duyệt (để trống nếu chỉ đề xuất, chờ phê duyệt sau)</label>
+      <input value={ref} onChange={(e) => { setRef(e.target.value); setResult(null); }} aria-label="Số quyết định" placeholder="Ví dụ 123/QĐ-BV" />
+      {ref.trim() ? <><label className="field">Ngày hiệu lực</label><VnDateInput aria-label="Ngày hiệu lực" value={effective} onChange={(e) => setEffective(e.target.value)} /></> : null}
+      <div className="tc-actions" style={{ marginTop: 8 }}>
+        <button type="button" className="button secondary" disabled={busy} onClick={() => run(true)}>Xem trước</button>
+        {result ? <button type="button" className="button primary" disabled={busy || !result.new} onClick={() => run(false)}>Chia {result.new.toLocaleString("vi-VN")} mục mới</button> : null}
+      </div>
+      {result ? <p className="subline">{result.techniques.toLocaleString("vi-VN")} kỹ thuật × {result.departments} khoa = {result.pairs.toLocaleString("vi-VN")} cặp; đã có {result.existing.toLocaleString("vi-VN")}, sẽ thêm {result.new.toLocaleString("vi-VN")} ở trạng thái {result.status === "APPROVED" ? "ĐÃ PHÊ DUYỆT" : "chờ phê duyệt"}.</p> : null}
+    </details>
+  );
+}
+
 export function TechniqueApprovalsClient({ departments, canManage }: { departments: Dept[]; canManage: boolean }) {
   const [rows, setRows] = useState<ApprovalRow[]>([]);
   const [total, setTotal] = useState(0);
@@ -315,6 +368,7 @@ export function TechniqueApprovalsClient({ departments, canManage }: { departmen
   return (
     <>
       {msg ? <div className={`alert ${msg.tone}`}>{msg.text}</div> : null}
+      {canManage ? <AssignByGroupPanel departments={departments} onDone={load} /> : null}
       <section className="panel">
         <div className="toolbar">
           <div className="toolbar-left">

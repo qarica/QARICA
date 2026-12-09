@@ -18,6 +18,7 @@ describe("Danh mục kỹ thuật: ranh giới quyền view/manage", () => {
     [`${API}/[id]/route.ts`, [], ["PATCH"]],
     [`${API}/import/route.ts`, [], ["POST"]],
     [`${API}/approvals/route.ts`, ["GET"], ["POST"]],
+    [`${API}/approvals/bulk/route.ts`, ["GET"], ["POST"]],
     [`${API}/approvals/[id]/route.ts`, [], ["PATCH"]],
     [`${API}/privileges/route.ts`, ["GET"], ["POST"]],
     [`${API}/privileges/[id]/route.ts`, [], ["PATCH"]],
@@ -60,5 +61,17 @@ describe("Danh mục kỹ thuật: ranh giới quyền view/manage", () => {
     expect(items).toHaveLength(1);
     expect(items[0]).toMatchObject({ code: "K1", name: "Nội soi", group_name: "Thủ thuật" });
     expect(skipped).toBe(1);
+  });
+});
+
+describe("Chia kỹ thuật cho khoa theo chương", () => {
+  it("API gọi hàm SQL, xem trước mặc định, có số quyết định mới ghi APPROVED; UI gắn vào trang phê duyệt", () => {
+    const api = read(`${API}/approvals/bulk/route.ts`);
+    expect(api).toContain("qlcl_technique_assign_group_v1"); expect(api).toContain("body.dry !== false");
+    const sql = read("supabase/migrations/20261209000012_technique_assign_by_group_v1.sql");
+    expect(sql).toContain("on conflict (technique_id, department_id) do nothing");
+    expect(sql).toMatch(/revoke all on function public\.qlcl_technique_assign_group_v1[^;]*from public, anon, authenticated/);
+    expect(sql).toMatch(/grant execute on function public\.qlcl_technique_assign_group_v1[^;]*to service_role/);
+    expect(read("src/components/technique-catalog-client.tsx")).toContain("AssignByGroupPanel");
   });
 });
