@@ -79,7 +79,7 @@ describe("technique-sources: ranh giới quyền", () => {
     for (const f of ["compare/route.ts", "compare/rows/route.ts"]) {
       const src = read(`src/app/api/technique-catalog/${f}`);
       expect(src).toContain('techniqueApiContext("technique_catalog.view")');
-      expect(src).toContain("p_organization_id: ctx.organizationId");
+      expect(src).toMatch(/p_organization_id: ctx\.organizationId|cachedTechniqueRpc\(ctx\.admin, "[a-z_0-9]+", ctx\.organizationId\)/);
       expect(src).not.toContain("export async function POST");
     }
   });

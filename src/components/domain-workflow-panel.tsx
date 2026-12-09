@@ -1,6 +1,7 @@
 import { formatDateTime } from "@/lib/format";
 import { AssessmentWorkflowClient } from "@/components/assessment-workflow-client";
 import { AssessmentCriteriaClient } from "@/components/assessment-criteria-client";
+import { fetchAllIn as selectAllIn, fetchAllPages as selectAllRows } from "@/lib/paging";
 import { RoundDashboard } from "@/components/round-dashboard";
 import type { DashRow, ScoringModel } from "@/lib/set-dashboard";
 import { RoundAssignmentPanel, type AssignGroup } from "@/components/round-assignment-panel";
@@ -26,27 +27,6 @@ function todayHcm() {
 }
 
 // PostgREST mặc định trả tối đa 1.000 dòng; bộ tiêu chí lớn (TCCS 2.026 tiêu chí) phải đọc theo trang / theo lô id.
-async function selectAllRows(page: (from: number, to: number) => PromiseLike<{ data: any[] | null; error: any }>) {
-  const out: any[] = [];
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await page(from, from + 999);
-    if (error) return { data: out, error };
-    out.push(...(data ?? []));
-    if (!data || data.length < 1000) break;
-  }
-  return { data: out, error: null };
-}
-async function selectAllIn(ids: string[], page: (ids: string[], from: number, to: number) => PromiseLike<{ data: any[] | null; error: any }>) {
-  const out: any[] = [];
-  for (let i = 0; i < ids.length; i += 100) {
-    const { data, error } = await page(ids.slice(i, i + 100), 0, 999);
-    if (error) return { data: out, error };
-    out.push(...(data ?? []));
-  }
-  out.sort((x, y) => (x.sequence_no ?? 0) - (y.sequence_no ?? 0));
-  return { data: out, error: null };
-}
-
 export async function DomainWorkflowPanel({ recordId, recordType }: { recordId: string; recordType: string }) {
   const { user } = await requireUserContext();
   const supabase = await createClient();

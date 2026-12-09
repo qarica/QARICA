@@ -1,3 +1,4 @@
+import { invalidateTechniqueAggregates } from "@/lib/technique-cache";
 import { NextResponse } from "next/server";
 import { TECHNIQUE_ITEM_SELECT, TT23_STATUSES, clean, cleanOrNull } from "@/lib/technique-catalog";
 import { techniqueApiContext, techniqueAudit } from "@/lib/technique-catalog-server";
@@ -67,5 +68,6 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (res.error) return NextResponse.json({ error: `Đã lưu kỹ thuật nhưng không lưu được mã tương đương/giá: ${res.error.message}` }, { status: 400 });
   }
   await techniqueAudit(ctx.admin, ctx.user.id, "technique_catalog_items", id, "TECHNIQUE_UPDATE", before, data, "Cập nhật kỹ thuật trong danh mục.");
+  invalidateTechniqueAggregates(ctx.organizationId);
   return NextResponse.json({ ok: true, item: data });
 }
