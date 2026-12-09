@@ -59,10 +59,10 @@ describe("đọc file HIS ở trình duyệt", () => {
 
   it("nối UI ↔ API: giao diện đọc file ở trình duyệt, gửi JSON từng phần; API nhận JSON (không chỉ multipart)", () => {
     const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
-    expect(ui).toContain("readHisFile(file)");
-    expect(ui).toContain("chunkRows(rows)");
+    expect(ui).toContain("readHisSheets(file)");
+    expect(ui).toContain("chunkRows(redactIdentifiers(sh.rows))");
     expect(ui).toContain('"Content-Type": "application/json"');
-    expect(ui).toContain("Máy chủ báo lỗi"); // lỗi không phải JSON (413/504) vẫn có thông báo đọc được
+    expect(ui).toContain("quá lớn so với giới hạn máy chủ"); // lỗi không phải JSON (413/504) vẫn có thông báo đọc được
     const api = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
     expect(api).toContain('includes("application/json")');
     expect(api).toContain("MAX_CHUNK_ROWS");
@@ -111,9 +111,9 @@ describe("file BHXH nêu sai sót (giải trình)", () => {
     const wide = [["A", "B", ...Array(16000).fill(null)], ["1", "2", ...Array(16000).fill(null)]];
     expect(trimTrailingEmptyCols(wide)[0]).toHaveLength(2);
   });
-  it("nối UI ↔ API: kind INSURER gửi theo từng sheet, API có nhánh importFlagged", () => {
+  it("nối UI ↔ API: một ô chọn file, rà soát mọi sheet dòng HIS; API vẫn giữ nhánh importFlagged", () => {
     const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
-    expect(ui).toContain('kind: "INSURER"'); expect(ui).toContain("readHisSheets(file)"); expect(ui).toContain("redactIdentifiers("); expect(ui).toContain("topic: sheets.length > 1");
+    expect(ui).toContain("readHisSheets(file)"); expect(ui).toContain("redactIdentifiers("); expect(ui).toContain("isLinesSheet(sh.rows)");
     const api = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
     expect(api).toContain('param("kind")'); expect(api).toContain("importFlagged(");
   });
