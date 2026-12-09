@@ -16,7 +16,7 @@ export type PresetData = { parents: PresetParent[]; children: PresetChild[] };
 
 export type PresetMeta = {
   key: PresetKey; code: string; name: string; description: string; source_note: string;
-  scoring_model: "SCORE" | "LEVELED_PASS_FAIL"; is_reference: boolean; effective_from: string;
+  scoring_model: "SCORE" | "LEVELED_PASS_FAIL" | "LADDER_1_5"; is_reference: boolean; effective_from: string;
   parent_count: number; child_count: number;
 };
 
@@ -32,8 +32,8 @@ export const PRESETS: PresetMeta[] = [
     key: "bv20-2026", code: "BV2.0-2026",
     name: "Bộ tiêu chí chất lượng bệnh viện 2.0 (bản update 2026, bậc thang 1–5)",
     description: "80 tiêu chí (mã A1.1…E2.1 theo QĐ 6858) chia 1.604 tiểu mục bậc thang Mức 1–5, kèm phương pháp đánh giá và gợi ý minh chứng.",
-    source_note: "Tài liệu tham khảo do tác giả biên soạn, không phải văn bản ban hành của Bộ Y tế. Cờ \"Update mới 2026\" chỉ mang tính tham khảo.",
-    scoring_model: "SCORE", is_reference: true, effective_from: "2026-01-01", parent_count: 80, child_count: 1604,
+    source_note: "Tài liệu do tác giả biên soạn, không phải văn bản ban hành của Bộ Y tế. Mỗi tiểu mục chấm Đạt/Không đạt; mức 1–5 của tiêu chí suy ra từ bậc thang (Mức 1 là lỗi loại trừ). Cờ \"Update mới 2026\" chỉ mang tính tham khảo.",
+    scoring_model: "LADDER_1_5", is_reference: false, effective_from: "2026-01-01", parent_count: 80, child_count: 1604,
   },
   {
     key: "ksnk-lao-2026", code: "KSNK-LAO-2026",

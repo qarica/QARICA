@@ -77,4 +77,32 @@ describe("phân công khoa/phòng theo đợt (bộ tiêu chí là mẫu)", () =
     expect(loader).toContain("criteria={visibleCriteria");
     expect(loader).not.toContain("criteria={criteria} />");
   });
+  it("Bộ 2.0 chấm bậc thang 1–5: migration, phạm vi đợt, nhãn Mức 1, dashboard theo loại bộ", () => {
+    const mig = read("supabase/migrations/20261209000010_criteria_ladder_scoring_v1.sql");
+    expect(mig).toContain("'LADDER_1_5'");
+    expect(mig).toContain("is_reference = false");
+    expect(mig).toContain("s.scoring_model in ('LEVELED_PASS_FAIL','LADDER_1_5')");
+    expect(read("src/lib/criteria-presets-meta.ts")).toContain('scoring_model: "LADDER_1_5", is_reference: false');
+    expect(read("src/components/assessment-criteria-client.tsx")).toContain("Không có lỗi (Đạt)");
+    expect(loader).toContain("ladder: roundModel === \"LADDER_1_5\"");
+    expect(loader).toContain("<RoundDashboard model={roundModel}");
+    expect(loader).toContain('roundModel !== "LEVELED_PASS_FAIL" ? null : <LeveledRankingPanel');
+    expect(read("src/components/criteria-catalog-client.tsx")).toContain("Bậc thang 1–5");
+  });
+  it("dashboard đủ các phần như sheet Excel: tổng quan, xếp mức, danh mục tiêu chuẩn, ma trận nguy cơ, khoa/phòng", () => {
+    const d = read("src/components/round-dashboard.tsx");
+    for (const t of ["Tổng quan theo chương", "Xếp mức chất lượng", "Danh mục tiêu chuẩn", "Ma trận nguy cơ", "Tiến độ theo khoa/phòng chủ trì", "Phân bố mức theo chương", "Điểm theo chương/nhóm"]) expect(d).toContain(t);
+    const page = read("src/app/(app)/assessments/catalog/[id]/page.tsx");
+    expect(page).toContain("<SetOverview");
+    expect(read("src/components/set-overview.tsx")).toContain("Khớp văn bản gốc");
+  });
+  it("hiệu ứng lật trang: template dựng lại mỗi lần đổi trang, tôn trọng reduced-motion, không giữ transform", () => {
+    const t = read("src/app/(app)/template.tsx");
+    expect(t).toContain("page-flip-stage"); expect(t).toContain("page-flip");
+    const css = read("src/app/globals.css");
+    expect(css).toContain("@keyframes page-flip-in");
+    expect(css).toContain("prefers-reduced-motion:reduce){.page-flip,.page-flip::after{animation:none}");
+    expect(css).toContain("backwards"); // không dùng forwards → không để lại transform làm lệch position:fixed
+    expect(css).not.toMatch(/page-flip-in[^;]*forwards/);
+  });
 });

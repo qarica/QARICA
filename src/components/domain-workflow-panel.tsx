@@ -1,6 +1,8 @@
 import { formatDateTime } from "@/lib/format";
 import { AssessmentWorkflowClient } from "@/components/assessment-workflow-client";
 import { AssessmentCriteriaClient } from "@/components/assessment-criteria-client";
+import { RoundDashboard } from "@/components/round-dashboard";
+import type { DashRow, ScoringModel } from "@/lib/set-dashboard";
 import { RoundAssignmentPanel, type AssignGroup } from "@/components/round-assignment-panel";
 import { LeveledRankingPanel } from "@/components/leveled-ranking-panel";
 import { AuditWorkflowClient } from "@/components/audit-workflow-client";
@@ -95,8 +97,11 @@ export async function DomainWorkflowPanel({ recordId, recordType }: { recordId: 
   }
 
   if (recordType === "ASSESSMENT") {
-    const { data: round } = await supabase.from("assessment_rounds").select("id,workflow_status").eq("record_id", recordId).maybeSingle();
+    const { data: round } = await supabase.from("assessment_rounds").select("id,workflow_status,criteria_version_id").eq("record_id", recordId).maybeSingle();
     if (!round) return null;
+    // Loại bộ tiêu chí của đợt (SCORE | LEVELED_PASS_FAIL | LADDER_1_5) quyết định dashboard và cách chấm.
+    const { data: setInfo } = (round as any).criteria_version_id ? await supabase.from("criteria_set_versions").select("criteria_sets(code,scoring_model)").eq("id", (round as any).criteria_version_id).maybeSingle() : { data: null as any };
+    const roundModel = ((setInfo as any)?.criteria_sets?.scoring_model || "SCORE") as ScoringModel;
     const [{ data: scopeRows }, { data: assessments }, { count: evidence }] = await Promise.all([
       selectAllRows((from, to) => supabase.from("assessment_round_criteria").select("criteria_item_id,criterion_id,is_required,applicability_status,not_applicable_reason,lead_department_id,support_department_ids").eq("assessment_round_id", round.id).order("criteria_item_id").range(from, to)),
       selectAllRows((from, to) => supabase.from("criterion_assessments").select("criteria_item_id,workflow_status").eq("assessment_round_id", round.id).order("criteria_item_id").range(from, to)),
@@ -137,7 +142,7 @@ export async function DomainWorkflowPanel({ recordId, recordType }: { recordId: 
         }
       }
     } catch { /* gợi ý chỉ là phụ trợ */ }
-    const criteria = (criterionRows ?? []).map((criterion: any) => { const saved: any = savedByCriterion.get(criterion.id); const scoped:any=scopeById.get(criterion.id); const supportIds:string[]=Array.isArray(scoped?.support_department_ids)?scoped.support_department_ids:[]; return { id: criterion.id, code: criterion.code || "", name: criterion.title || "Chưa đặt tên", required: scopeMap.get(criterion.id) !== false, applicability: scoped?.applicability_status || "APPLICABLE", notApplicableReason: scoped?.not_applicable_reason || "", leadDepartmentId: scoped?.lead_department_id || null, leadDepartmentName: scoped?.lead_department_id ? (assessmentDepartmentMap.get(scoped.lead_department_id)||"Khoa/phòng đã phân công") : "Chưa gán khoa/phòng", supportDepartmentNames: supportIds.map((id:string)=>assessmentDepartmentMap.get(id)||"Khoa/phòng đã phân công"), maxScore: criterion.max_score == null ? null : Number(criterion.max_score), score: saved?.score ?? null, result: saved?.result || "", comment: saved?.note || "", status: saved?.workflow_status || "NOT_STARTED", supportDepartmentIds: supportIds, partName: criterion.part_name || "", chapterName: criterion.chapter_name || "", level: criterion.maturity_level ?? null, passFail: criterion.item_type === "SUBITEM", standardCode: criterion.standard_code || "", standardName: criterion.standard_name || "", leveled: saved?.leveled_result || "", sampleTotal: saved?.sample_total ?? null, samplePass: saved?.sample_pass ?? null, riskFreq: saved?.risk_frequency || "", riskConseq: saved?.risk_consequence || "", riskLevel: saved?.risk_level || "", method: criterion.assessment_method || "", evidenceHint: criterion.evidence_hint || "", crossHint: crossByStd.get(criterion.standard_code) || "" }; });
+    const criteria = (criterionRows ?? []).map((criterion: any) => { const saved: any = savedByCriterion.get(criterion.id); const scoped:any=scopeById.get(criterion.id); const supportIds:string[]=Array.isArray(scoped?.support_department_ids)?scoped.support_department_ids:[]; return { id: criterion.id, code: criterion.code || "", name: criterion.title || "Chưa đặt tên", required: scopeMap.get(criterion.id) !== false, applicability: scoped?.applicability_status || "APPLICABLE", notApplicableReason: scoped?.not_applicable_reason || "", leadDepartmentId: scoped?.lead_department_id || null, leadDepartmentName: scoped?.lead_department_id ? (assessmentDepartmentMap.get(scoped.lead_department_id)||"Khoa/phòng đã phân công") : "Chưa gán khoa/phòng", supportDepartmentNames: supportIds.map((id:string)=>assessmentDepartmentMap.get(id)||"Khoa/phòng đã phân công"), maxScore: criterion.max_score == null ? null : Number(criterion.max_score), score: saved?.score ?? null, result: saved?.result || "", comment: saved?.note || "", status: saved?.workflow_status || "NOT_STARTED", supportDepartmentIds: supportIds, partName: criterion.part_name || "", chapterName: criterion.chapter_name || "", level: criterion.maturity_level ?? null, passFail: criterion.item_type === "SUBITEM", ladder: roundModel === "LADDER_1_5", standardCode: criterion.standard_code || "", standardName: criterion.standard_name || "", leveled: saved?.leveled_result || "", sampleTotal: saved?.sample_total ?? null, samplePass: saved?.sample_pass ?? null, riskFreq: saved?.risk_frequency || "", riskConseq: saved?.risk_consequence || "", riskLevel: saved?.risk_level || "", method: criterion.assessment_method || "", evidenceHint: criterion.evidence_hint || "", crossHint: crossByStd.get(criterion.standard_code) || "" }; });
     const canAssess = user.permissions.includes("criteria.assess") || canManage;
     // Gom theo tiêu chuẩn (hoặc từng tiêu chí với bộ phẳng) để phân công theo đợt; bỏ tiêu chí cha không nằm trong phạm vi.
     const groupMap = new Map<string, AssignGroup>();
@@ -162,11 +167,17 @@ export async function DomainWorkflowPanel({ recordId, recordType }: { recordId: 
     const visibleCriteria = restricted
       ? (criteria as any[]).filter((c: any) => !!myDeptId && (c.leadDepartmentId === myDeptId || (c.supportDepartmentIds ?? []).includes(myDeptId)))
       : criteria;
+    const dashRows: DashRow[] = (criteria as any[]).map((c: any) => ({
+      code: c.code, standardCode: c.standardCode, standardName: c.standardName, part: c.partName, chapter: c.chapterName,
+      level: c.level, applicable: c.applicability !== "NOT_APPLICABLE", leveled: c.leveled || "", score: c.score, maxScore: c.maxScore,
+      status: c.status, dept: c.leadDepartmentId ? c.leadDepartmentName : "", sampleTotal: c.sampleTotal, samplePass: c.samplePass,
+      riskFreq: c.riskFreq, riskConseq: c.riskConseq, riskLevel: c.riskLevel,
+    }));
     const scopeNote = !restricted ? null
       : !myDeptId ? "Tài khoản của bạn chưa được gắn khoa/phòng nên chưa có tiêu chí nào để tự đánh giá. Liên hệ quản trị để gắn khoa/phòng."
       : visibleCriteria.length === 0 ? `Đợt này chưa phân công tiêu chí nào cho ${myDeptName}. Liên hệ đơn vị Quản lý chất lượng nếu cần.`
       : `Bạn đang xem ${visibleCriteria.length}/${criteria.length} tiêu chí được giao cho ${myDeptName} (chủ trì hoặc phối hợp).`;
-    return <><AssessmentWorkflowClient recordId={recordId} status={round.workflow_status} canManage={canManage} canReview={canManage || user.permissions.includes("criteria.review")} scope={scope} submitted={submitted} evidence={evidence ?? 0} />{restricted ? null : <LeveledRankingPanel rows={criteria.filter((c: any) => c.level != null).map((c: any) => ({ level: c.level, standardCode: c.standardCode, leveled: c.leveled, sampleTotal: c.sampleTotal, samplePass: c.samplePass, riskLevel: c.riskLevel, applicable: c.applicability !== "NOT_APPLICABLE" }))} />}<RoundAssignmentPanel recordId={recordId} status={round.workflow_status} groups={assignGroups} departments={assignDepartments} canManage={canManage} /><div className="actions" style={{margin:"8px 0"}}><a className="button secondary small" href={`/api/assessments/${recordId}/improvement-plan`} download>Xuất kế hoạch cải tiến (tiêu chí Không đạt, CSV)</a></div>{scopeNote ? <div className="alert info" style={{margin:"8px 0"}}>{scopeNote}</div> : null}<AssessmentCriteriaClient recordId={recordId} editable={round.workflow_status === "IN_PROGRESS" && canAssess} criteria={visibleCriteria as any} /></>;
+    return <><AssessmentWorkflowClient recordId={recordId} status={round.workflow_status} canManage={canManage} canReview={canManage || user.permissions.includes("criteria.review")} scope={scope} submitted={submitted} evidence={evidence ?? 0} />{restricted || roundModel !== "LEVELED_PASS_FAIL" ? null : <LeveledRankingPanel rows={criteria.filter((c: any) => c.level != null).map((c: any) => ({ level: c.level, standardCode: c.standardCode, leveled: c.leveled, sampleTotal: c.sampleTotal, samplePass: c.samplePass, riskLevel: c.riskLevel, applicable: c.applicability !== "NOT_APPLICABLE" }))} />}{restricted ? null : <RoundDashboard model={roundModel} rows={dashRows} />}<RoundAssignmentPanel recordId={recordId} status={round.workflow_status} groups={assignGroups} departments={assignDepartments} canManage={canManage} /><div className="actions" style={{margin:"8px 0"}}><a className="button secondary small" href={`/api/assessments/${recordId}/improvement-plan`} download>Xuất kế hoạch cải tiến (tiêu chí Không đạt, CSV)</a></div>{scopeNote ? <div className="alert info" style={{margin:"8px 0"}}>{scopeNote}</div> : null}<AssessmentCriteriaClient recordId={recordId} editable={round.workflow_status === "IN_PROGRESS" && canAssess} criteria={visibleCriteria as any} /></>;
   }
 
   if (recordType === "AUDIT") {
