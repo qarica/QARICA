@@ -6,12 +6,14 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { NumberedPager as Pager } from "@/components/numbered-pager";
 import { VnDateInput } from "@/components/vn-date-input";
 import { csvToRows } from "@/lib/xlsx-rows";
+import { readHisSheets } from "@/lib/bhyt-file-read";
+import { parseGroupDeptMap, type GroupDeptMapResult } from "@/lib/technique-group-map";
 import {
   APPROVAL_STATUS_LABEL, TECHNIQUE_CLASSES, TECHNIQUE_CLASS_NONE, TT23_STATUS_LABEL, TT23_STATUSES,
   type ApprovalStatus, type TechniqueApproval, type TechniqueItem, type Tt23Status,
 } from "@/lib/technique-catalog";
 
-type Dept = { id: string; name: string };
+type Dept = { id: string; name: string; code?: string | null; short_name?: string | null };
 const money = (v: number | null | undefined) => (v === null || v === undefined ? "—" : new Intl.NumberFormat("vi-VN").format(v));
 const APPROVAL_TONE: Record<string, string> = { PROPOSED: "warning", APPROVED: "success", SUSPENDED: "muted", REVOKED: "danger" };
 
@@ -283,8 +285,36 @@ function AssignByGroupPanel({ departments, onDone }: { departments: Dept[]; onDo
   const [ref, setRef] = useState("");
   const [effective, setEffective] = useState("");
   const [result, setResult] = useState<AssignResult | null>(null);
+  const [plan, setPlan] = useState<GroupDeptMapResult | null>(null);
+  const [planTotal, setPlanTotal] = useState<{ pairs: number; existing: number; new: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  async function readPlan(file: File) {
+    setBusy(true); setMsg(null); setPlanTotal(null);
+    try {
+      const sheets = (await readHisSheets(file)).map((x) => ({ name: x.sheet, rows: x.rows }));
+      const r = parseGroupDeptMap(sheets, groups.map((g) => g.group_name), departments);
+      if (!r.rows) throw new Error("Không thấy bảng có cột Chương (hoặc Nhóm) và cột Khoa trong file.");
+      setPlan(r);
+    } catch (e: any) { setPlan(null); setMsg({ tone: "error", text: e.message }); }
+    setBusy(false);
+  }
+  async function runPlan(dry: boolean) {
+    if (!plan?.pairs.length) return;
+    if (!dry && !window.confirm(`Chia kỹ thuật của ${plan.pairs.length} chương cho các khoa trong bảng${ref.trim() ? ` và ghi ĐÃ PHÊ DUYỆT theo ${ref.trim()}` : " ở trạng thái chờ phê duyệt"}?`)) return;
+    setBusy(true); setMsg(null);
+    try {
+      const total = { pairs: 0, existing: 0, new: 0 };
+      for (const p of plan.pairs) {
+        const j = await call("/api/technique-catalog/approvals/bulk", "POST", { group_name: p.group_name, department_ids: p.department_ids, approval_ref: ref, effective_date: effective || null, dry });
+        total.pairs += j.pairs; total.existing += j.existing; total.new += j.new;
+      }
+      if (dry) setPlanTotal(total);
+      else { setMsg({ tone: "success", text: `Đã chia theo bảng: thêm ${total.new.toLocaleString("vi-VN")} mục (${total.existing.toLocaleString("vi-VN")} mục đã có, giữ nguyên).` }); setPlan(null); setPlanTotal(null); if (fileRef.current) fileRef.current.value = ""; await load(); onDone(); }
+    } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    setBusy(false);
+  }
   const load = useCallback(async () => { try { const j = await call("/api/technique-catalog/approvals/bulk", "GET"); setGroups(j.groups ?? []); } catch (e: any) { setMsg({ tone: "error", text: e.message }); } }, []);
   useEffect(() => { load(); }, [load]);
   const toggle = (id: string) => { setResult(null); setPicked((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; }); };
@@ -304,7 +334,19 @@ function AssignByGroupPanel({ departments, onDone }: { departments: Dept[]; onDo
       <summary>Chia kỹ thuật cho khoa theo chương</summary>
       <p className="subline">Chọn một chương của danh mục và các khoa/phòng được thực hiện. Một kỹ thuật có thể chia cho nhiều khoa. Mục đã có (mọi trạng thái) được giữ nguyên. Việc cấp quyền thực hiện cho từng bác sĩ vẫn làm riêng ở “Phân quyền” theo phạm vi hành nghề.</p>
       {msg ? <div className={`alert ${msg.tone}`}>{msg.text}</div> : null}
-      <label className="field">Chương (nhóm kỹ thuật)</label>
+      <label className="field">Cách nhanh: nạp bảng chương → khoa từ Excel (cột “Chương” và cột “Khoa”, khoa ghi tên hoặc mã, nhiều khoa ngăn bằng dấu ;)</label>
+      <input ref={fileRef} type="file" accept=".xlsx,.csv" disabled={busy || !groups.length} aria-label="Bảng chương khoa" onChange={(e) => { const f = e.target.files?.[0]; setPlanTotal(null); if (f) void readPlan(f); else setPlan(null); }} />
+      {plan ? (
+        <div className="subline">
+          <p>Khớp {plan.pairs.length} chương với {new Set(plan.pairs.flatMap((p) => p.department_ids)).size} khoa (từ {plan.rows} dòng).{plan.unmatched_groups.length ? ` Chương không khớp danh mục: ${plan.unmatched_groups.join("; ")}.` : ""}{plan.unmatched_departments.length ? ` Khoa không khớp: ${plan.unmatched_departments.join("; ")}.` : ""} Chương/khoa không khớp sẽ bị bỏ qua.</p>
+          <div className="tc-actions">
+            <button type="button" className="button secondary" disabled={busy || !plan.pairs.length} onClick={() => runPlan(true)}>Xem trước theo bảng</button>
+            {planTotal ? <button type="button" className="button primary" disabled={busy || !planTotal.new} onClick={() => runPlan(false)}>Chia {planTotal.new.toLocaleString("vi-VN")} mục mới</button> : null}
+          </div>
+          {planTotal ? <p>{planTotal.pairs.toLocaleString("vi-VN")} cặp kỹ thuật–khoa; đã có {planTotal.existing.toLocaleString("vi-VN")}, sẽ thêm {planTotal.new.toLocaleString("vi-VN")}. Số quyết định/ngày hiệu lực ở dưới áp cho toàn bộ bảng.</p> : null}
+        </div>
+      ) : null}
+      <label className="field">Hoặc chọn từng chương (nhóm kỹ thuật)</label>
       <select value={group === null ? "" : `g:${group}`} onChange={(e) => { setGroup(e.target.value ? e.target.value.slice(2) : null); setResult(null); }} aria-label="Chương" className="tc-select">
         <option value="">— Chọn chương —</option>
         {groups.map((g) => <option key={g.group_name} value={`g:${g.group_name}`}>{g.group_name || "(chưa có chương)"} — {g.techniques.toLocaleString("vi-VN")} kỹ thuật, {g.approved_any.toLocaleString("vi-VN")} đã duyệt cho ít nhất một khoa</option>)}
