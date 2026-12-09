@@ -15,7 +15,7 @@ export async function GET(request: Request) {
   const staff = clean(sp.get("staff"));
   if (staff) query = query.ilike("ordering_staff_code", staff.replace(/[%_\\,()]/g, " ").trim());
   const q = clean(sp.get("q"));
-  if (q) { const needle = `%${q.replace(/[%_\\,()]/g, " ").trim()}%`; query = query.or(`case_ref.ilike.${needle},item_code.ilike.${needle},ordering_staff_code.ilike.${needle},description.ilike.${needle}`); }
+  if (q) { const needle = `%${q.replace(/[%_\\,()]/g, " ").trim()}%`; query = query.or(`case_ref.ilike.${needle},patient_code.ilike.${needle},item_code.ilike.${needle},ordering_staff_code.ilike.${needle},description.ilike.${needle}`); }
   const { data, error, count } = await query.order("review_date", { ascending: false }).order("created_at", { ascending: false }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   const summary = await ctx.admin.rpc("qlcl_bhyt_review_summary_v1", { p_organization_id: ctx.organizationId });

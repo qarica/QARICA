@@ -3,8 +3,8 @@ import type { IssueType, RiskLevel } from "./bhyt-review";
 
 // Bộ máy rà soát rủi ro BHYT từ file xuất HIS. Hàm thuần (không đọc DB) để kiểm thử; dữ liệu tra cứu do API nạp vào ResolverContext.
 // KHÔNG lưu và KHÔNG yêu cầu định danh người bệnh: chỉ dùng mã ca/mã HSBA nội bộ.
-export type ReviewLine = { case_ref: string; department: string | null; icd: string | null; item_code: string; item_name: string | null; quantity: number | null; unit_price: number | null; amount: number | null; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
-export type FindingDraft = { case_ref: string; department: string | null; rule_code: string; issue_type: IssueType; risk_level: RiskLevel; item_code: string; item_name: string | null; amount_at_risk: number | null; description: string; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
+export type ReviewLine = { case_ref: string; patient_code?: string | null; department: string | null; icd: string | null; item_code: string; item_name: string | null; quantity: number | null; unit_price: number | null; amount: number | null; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
+export type FindingDraft = { case_ref: string; patient_code?: string | null; department: string | null; rule_code: string; issue_type: IssueType; risk_level: RiskLevel; item_code: string; item_name: string | null; amount_at_risk: number | null; description: string; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
 export type ResolverContext = {
   /** Trần giá BHYT (theo NQ) theo mã mục (chữ thường). Không có thì bỏ qua kiểm tra giá. */
   priceCeiling: Map<string, number>;
@@ -55,6 +55,7 @@ const icdList = (icd: string | null) => (icd ? icd.split(/[;,|\s]+/).map((x) => 
 
 export const LINE_ALIASES: Record<keyof ReviewLine, string[]> = {
   case_ref: ["ma ca", "ma hsba", "ma ho so", "ma ho so benh an", "ma luot kham", "ma dot dieu tri", "so ho so", "ma noi bo", "ma ba", "ma benh an", "so benh an", "ma lk"],
+  patient_code: ["ma bn", "ma benh nhan", "ma nguoi benh", "id benh nhan", "ma bn his"],
   department: ["khoa", "khoa phong", "ten khoa", "khoa dieu tri"],
   icd: ["ma icd", "icd", "ma benh", "ma icd chinh", "ma benh chinh", "chan doan icd"],
   item_code: ["ma dich vu", "ma thuoc", "ma vtyt", "ma muc", "ma dvkt", "ma cp", "ma"],
@@ -102,7 +103,7 @@ export function parseReviewLines(rows: unknown[][]): { lines: ReviewLine[]; skip
     if (!r || !r.some((c) => text(c))) continue;
     const case_ref = text(cell(r, "case_ref")); const item_code = text(cell(r, "item_code"));
     if (!case_ref || !item_code) { skipped++; continue; }
-    lines.push({ case_ref, item_code, department: text(cell(r, "department")) || null, icd: [text(cell(r, "icd")), otherIcd >= 0 ? text(r[otherIcd]) : ""].filter(Boolean).join(";").toUpperCase() || null, item_name: text(cell(r, "item_name")) || null, quantity: parseNumber(cell(r, "quantity")), unit_price: parseNumber(cell(r, "unit_price")), amount: parseNumber(cell(r, "amount")), order_date: parseDate(cell(r, "order_date")), ordering_staff: text(cell(r, "ordering_staff")) || null, performing_staff: text(cell(r, "performing_staff")) || null });
+    lines.push({ case_ref, item_code, patient_code: text(cell(r, "patient_code")) || null, department: text(cell(r, "department")) || null, icd: [text(cell(r, "icd")), otherIcd >= 0 ? text(r[otherIcd]) : ""].filter(Boolean).join(";").toUpperCase() || null, item_name: text(cell(r, "item_name")) || null, quantity: parseNumber(cell(r, "quantity")), unit_price: parseNumber(cell(r, "unit_price")), amount: parseNumber(cell(r, "amount")), order_date: parseDate(cell(r, "order_date")), ordering_staff: text(cell(r, "ordering_staff")) || null, performing_staff: text(cell(r, "performing_staff")) || null });
   }
   return { lines, skipped, columns: Object.keys(cols), missing };
 }
