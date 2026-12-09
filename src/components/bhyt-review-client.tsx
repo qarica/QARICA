@@ -1,5 +1,5 @@
 "use client";
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NumberedPager as Pager } from "@/components/numbered-pager";
 import { VnDateInput } from "@/components/vn-date-input";
 import { NOTICE_RULE_LABEL } from "@/lib/bhyt-notice-rules";
@@ -17,7 +17,6 @@ type Summary = { open: number; high_open: number; amount_open: number; amount_re
 type Preview = { lines: number; skipped: number; unknown_department_lines: number; findings: number; by_rule: Record<string, number>; rules_loaded: number; name_rules_matched: number; staff_codes: number; staff_resolved: number; price_checked_items: number; dept_checked_items: number; sample?: { case_ref: string; description: string; risk_level: string }[]; inserted?: number; duplicates?: number; new_findings?: number };
 const ruleLabel = (k: string) => RULE_LABEL[k] ?? (NOTICE_RULE_LABEL as Record<string, string>)[k] ?? (k.startsWith("INTERVAL_") ? `Khoảng cách giữa các lần — ${k.slice(9).replace(/_/g, ".")}` : k.startsWith("BHXH_") ? `BHXH nêu — ${k.slice(5).replace(/_/g, " ").toLowerCase()}` : k);
 const RULE_LABEL: Record<string, string> = { PRICE_ABOVE_NQ: "Đơn giá vượt giá NQ", ICD_MISSING: "Thiếu ICD", ICD_MISMATCH: "ICD không thuộc nhóm chỉ định", ICD_CONTRAINDICATED: "ICD thuộc nhóm chống chỉ định", TECHNIQUE_NOT_APPROVED_FOR_DEPT: "Kỹ thuật chưa duyệt cho khoa", DUPLICATE_ITEM: "Chỉ định lặp", NOT_CONCURRENT: "DVKT không thanh toán đồng thời", LIMIT_EXCEEDED: "Vượt giới hạn số lượng", XML_BED_CODE_FORMAT: "Mã giường sai định dạng (QĐ 3556)", XML_ICD_MAIN_MULTIPLE: "Mã bệnh chính có nhiều hơn 1 mã", XML_ICD_SECONDARY_OVER_12: "Mã bệnh kèm theo vượt 12 mã", XML_COPAY_OVER_6TLCS: "Cùng chi trả lũy kế vượt 6 TLCS", XML_FIELD_TOO_LONG: "Trường XML vượt độ dài tối đa", XML_ICD_SEPARATOR: "Mã bệnh phân cách sai (phải dùng ;)", XML_ICD_OTHER_OVERLAP: "Mã bệnh khác trùng mã đã xác định", XML_HUYEN_NOT_NULL: "Mã huyện cư trú phải để null", EXAM_WITH_ENT_ENDOSCOPY: "Công khám TMH cùng ngày nội soi TMH", EXAM_REPEATED_SPECIALTY: "Công khám lặp trong đợt (RHM/YHCT/PHCN)" };
-type Group = { key: string; patient_code: string | null; case_count: number; finding_count: number; high: number; open: number; amount: number; rows: Row[] };
 const RISK_TONE: Record<string, string> = { LOW: "muted", MEDIUM: "warning", HIGH: "danger" };
 const STATUS_TONE: Record<string, string> = { OPEN: "warning", EXPLAINED: "info", CORRECTED: "success", REJECTED: "danger", CLOSED: "muted" };
 const money = (v: number | null | undefined) => (v === null || v === undefined ? "—" : new Intl.NumberFormat("vi-VN").format(v) + " đ");
@@ -40,8 +39,6 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
   const [rows, setRows] = useState<Row[]>([]);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [total, setTotal] = useState(0);
-  const [groups, setGroups] = useState<Group[]>([]);
-  const [capped, setCapped] = useState(false);
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState("");
   const [issue, setIssue] = useState("");
@@ -71,7 +68,7 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
       const sp = new URLSearchParams({ page: String(page) });
       for (const [k, v] of [["status", status], ["issue_type", issue], ["risk_level", risk], ["department_id", dept], ["staff", staff], ["q", dq]]) if (v) sp.set(k, v);
       const j = await call(`/api/bhyt-review?${sp}`, "GET");
-      setRows(j.findings); setGroups(j.groups ?? []); setCapped(!!j.capped); setTotal(j.total); setSummary(j.summary); setPeople(j.people ?? {}); setByStaff(j.by_staff ?? []);
+      setRows(j.findings); setTotal(j.total); setSummary(j.summary); setPeople(j.people ?? {}); setByStaff(j.by_staff ?? []);
     } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
     setLoading(false);
   }, [page, status, issue, risk, dept, staff, dq]);
@@ -288,11 +285,7 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
           <table>
             <thead><tr><th>Ngày</th><th>Mã ca</th><th>Khoa</th><th>Người chỉ định / thực hiện</th><th>Sai lệch</th><th>Nguy cơ</th><th>Tiền nguy cơ</th><th>Trạng thái</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
             <tbody>
-              {groups.map((g) => (
-                <Fragment key={g.key}>
-                  {g.finding_count > 1 ? <tr className="group-row"><td colSpan={canManage ? 9 : 8}><strong>{g.patient_code ? `Mã BN ${g.patient_code}` : "Ca"}</strong> · {g.case_count} ca · {g.finding_count} sai lệch{g.high ? ` · ${g.high} nguy cơ cao chưa đóng` : ""} · {g.open} chưa xử lý · tiền nguy cơ {money(g.amount)}</td></tr> : null}
-                  {g.rows.map((r) => (
-
+              {rows.map((r) => (
                 <tr key={r.id}>
                   <td>{dmy(r.review_date)}</td>
                   <td>{r.case_ref}{r.patient_code ? <span className="subline">Mã BN: {r.patient_code}</span> : null}{r.item_code ? <span className="subline">{r.item_code}{r.item_name ? ` · ${r.item_name}` : ""}</span> : null}</td>
@@ -304,16 +297,13 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
                   <td><span className={`status-badge ${STATUS_TONE[r.status]}`}>{STATUS_LABEL[r.status]}</span></td>
                   {canManage ? <td>{r.status !== "CLOSED" ? <button type="button" className="button small secondary" onClick={() => setHandle({ row: r, status: r.status === "OPEN" ? "EXPLAINED" : r.status, note: r.resolution_note ?? "" })}>Xử lý</button> : null}</td> : null}
                 </tr>
-                  ))}
-                </Fragment>
               ))}
             </tbody>
           </table>
           {!loading && !rows.length ? <div className="empty-state">Chưa có ca nào.{canManage ? " Nhập file từ HIS hoặc bấm Ghi nhận ca." : ""}</div> : null}
           {loading ? <div className="empty-state compact">Đang tải...</div> : null}
         </div>
-        {capped ? <p className="subline">Chỉ gộp 5.000 ca mới nhất khớp bộ lọc: hãy lọc thêm để xem phần còn lại.</p> : null}
-        <Pager page={page} total={total} pageSize={25} onPage={setPage} />
+        <Pager page={page} total={total} pageSize={50} onPage={setPage} />
       </section>
 
       {form ? (
