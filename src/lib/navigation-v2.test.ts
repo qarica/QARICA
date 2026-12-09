@@ -314,14 +314,11 @@ describe("Navigation V3 - layout wiring", () => {
 });
 
 describe("Navigation V3 - accordion behavior (src/components/app-shell.tsx)", () => {
-  it("keeps a single expanded-group id (true accordion, not independent per-group booleans)", () => {
-    expect(shell).toContain("expandedGroupId");
-    expect(shell.match(/useState<string \| null>/g)?.length).toBe(1);
-  });
-
-  it("auto-expands the group containing the active route, on mount and on every navigation", () => {
-    expect(shell).toContain("useState<string | null>(() => resolveActiveGroupId(pathname, navGroups, currentWorkspaceRoot));");
-    expect(shell).toContain("useEffect(() => { setExpandedGroupId(resolveActiveGroupId(pathname, navGroups, workspaceRootForPath(pathname))); }, [pathname, navGroups]);");
+  it("sidebar chỉ hiện cấp 1: nhóm nhiều trang là một link vào trang đầu, trang con ở thanh tab SectionTabs", () => {
+    expect(shell).not.toContain("expandedGroupId");
+    expect(shell).toContain("nav-group-level1");
+    expect(shell).toContain('className="section-tabs"');
+    expect(shell).toContain("{sectionTabs}{children}");
   });
 
   it("does not hard-code a 3-group assumption - group rendering is generic over navGroups, split into main vs footer groups", () => {
@@ -344,9 +341,10 @@ describe("Navigation V3 - accordion behavior (src/components/app-shell.tsx)", ()
     expect(shell).not.toContain("bệnh viện bạn");
   });
 
-  it("toggling a group collapses it when already expanded, and never navigates", () => {
-    expect(shell).toContain('function toggleGroup(id: string) { setExpandedGroupId((current) => (current === id ? null : id)); }');
-    expect(shell).toContain('<button type="button" className="nav-group-header"');
+  it("nhóm không còn nút bung/thu (không accordion); chỉ flyout khi sidebar thu gọn", () => {
+    expect(shell).not.toContain("toggleGroup");
+    expect(shell).not.toContain('className="nav-group-header"');
+    expect(shell).toContain("nav-group-flyout");
   });
 
   it("renders child links from existing routes only (no new routes minted for the parent groups)", () => {
@@ -359,7 +357,6 @@ describe("Navigation V3 - accordion behavior (src/components/app-shell.tsx)", ()
     const occurrences = shell.split(activeCheckPattern).length - 1;
     expect(occurrences).toBe(1);
     expect(shell).toContain("function isChildActive(pathname: string, child: NavItem, currentWorkspaceRoot: string | null)");
-    expect(shell).toContain("function resolveActiveGroupId(pathname: string, navGroups: NavGroup[], currentWorkspaceRoot: string | null)");
   });
 
   it("thanh tab ngang của workspace đã bỏ; các trang con vào bằng sidebar (mỗi tab thành một dòng)", () => {

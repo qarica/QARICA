@@ -44,9 +44,15 @@ function isChildActive(pathname: string, child: NavItem, currentWorkspaceRoot: s
   return !ALL_NAV_HREFS.some((href) => href.split("?")[0].length > own && hrefMatches(pathname, href));
 }
 
-function resolveActiveGroupId(pathname: string, navGroups: NavGroup[], currentWorkspaceRoot: string | null) {
-  return navGroups.find((group) => group.children.some((child) => isChildActive(pathname, child, currentWorkspaceRoot)))?.id ?? null;
-}
+const GROUPS_WITH_OWN_TABS = new Set(["operations", "document-publications", "physician-license", "infection-control"]);
+const SECTION_TABS_CSS = `
+.section-tabs{display:flex;gap:2px;padding:3px;margin:0 0 14px;background:#eef2f7;border-radius:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.section-tabs a{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;border-radius:8px;padding:7px 12px;font-weight:700;font-size:12px;color:#475569;white-space:nowrap}
+.section-tabs a:hover{background:#f8fafc}
+.section-tabs a.active{background:#fff;color:#172554;box-shadow:0 1px 4px rgba(15,31,54,.14)}
+.section-tabs .st-badge{font-size:10px;font-weight:800;background:#fef3c7;color:#92400e;border-radius:999px;padding:1px 6px}
+.section-tabs .st-badge.urgent{background:#fee2e2;color:#b91c1c}
+`;
 
 export function AppShell({ children, user, organization, navGroups, year }: { children: React.ReactNode; user: UserContext; organization: OrganizationInfo | null; navGroups: NavGroup[]; year: number; }) {
   const pathname = usePathname(); const router = useRouter(); const supabase = useMemo(() => createClient(), []);
@@ -71,15 +77,9 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
   // hẳn 1 nút topbar riêng dẫn thẳng /me, cùng cách Việc của tôi/Lịch QLCL đã
   // làm - /me (PersonalWorkspacePage) không yêu cầu permission riêng nào nên
   // nút này hiện cho mọi người dùng đã đăng nhập.
-  const [expandedGroupId, setExpandedGroupId] = useState<string | null>(() => resolveActiveGroupId(pathname, navGroups, currentWorkspaceRoot));
 
   useEffect(() => { setNavigating(false); setProfileOpen(false); setMobileOpen(false); }, [pathname]);
   useEffect(() => { try { setSidebarCollapsed(window.localStorage.getItem("qlcl-sidebar-collapsed") === "1"); } catch {} }, []);
-  // Re-sync on every navigation (not merely when the resolved id differs from
-  // its last value) so the active group always re-expands even if the user
-  // had manually switched to peek at another group in between.
-  useEffect(() => { setExpandedGroupId(resolveActiveGroupId(pathname, navGroups, workspaceRootForPath(pathname))); }, [pathname, navGroups]);
-  function toggleGroup(id: string) { setExpandedGroupId((current) => (current === id ? null : id)); }
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -138,12 +138,25 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
     return <Fragment key={group.id}>{title}{renderGroupBody(group, index)}</Fragment>;
   }
   function renderGroupBody(group: NavGroup, index: number) {
-    const expanded = expandedGroupId === group.id;
     const isActiveGroup = group.children.some((child) => isChildActive(pathname, child, currentWorkspaceRoot));
     const tone = GROUP_TONES[index % GROUP_TONES.length];
     if (group.children.length === 1) return renderChild(group.children[0], true, tone);
-    return <div className={`nav-group ${expanded ? "expanded" : ""} ${isActiveGroup ? "active-context" : ""}`} key={group.id}><button type="button" className="nav-group-header" aria-expanded={expanded} onClick={() => toggleGroup(group.id)}><span className={`nav-icon nav-group-icon tone-${tone}`} aria-hidden="true"><Icon name={group.icon} size={18} /></span><span className="nav-group-label">{group.label}</span><Icon name="chevron-down" size={15} className={`nav-group-chevron ${expanded ? "expanded" : ""}`} /></button><div className="nav-group-children" aria-hidden={!expanded}>{expanded ? group.children.map((c) => renderChild(c)) : null}</div><div className="nav-group-flyout"><div className="nav-group-flyout-title">{group.label}</div>{group.children.map((c) => renderChild(c))}</div></div>;
+    // Sidebar chỉ hiện cấp 1: bấm nhóm là vào trang đầu của nhóm; các trang con nằm ở thanh tab ngang đầu trang (SectionTabs).
+    // Khi thu gọn sidebar, di chuột vào biểu tượng vẫn bung danh sách trang con (flyout) để đi nhanh.
+    const landing = group.children[0];
+    const groupBadge = group.children.reduce((n, c) => n + (attention[c.workspaceRoot || c.href.split("?")[0]]?.count ?? 0), 0);
+    const groupUrgent = group.children.some((c) => attention[c.workspaceRoot || c.href.split("?")[0]]?.urgent);
+    return <div className={`nav-group nav-group-level1 ${isActiveGroup ? "active-context" : ""}`} key={group.id}><Link href={landing.href} prefetch={false} aria-current={isActiveGroup ? "page" : undefined} className={`nav-link nav-group-link ${isActiveGroup ? "active" : ""}`} title={group.label} onMouseEnter={() => router.prefetch(landing.href)} onFocus={() => router.prefetch(landing.href)} onClick={() => startNavigation(landing.href)}><span className={`nav-icon nav-group-icon tone-${tone}`} aria-hidden="true"><Icon name={group.icon} size={18} /></span><span className="nav-link-label">{group.label}</span>{renderBadge(groupBadge ? { count: groupBadge, urgent: groupUrgent } : undefined)}</Link><div className="nav-group-flyout"><div className="nav-group-flyout-title">{group.label}</div>{group.children.map((c) => renderChild(c))}</div></div>;
   }
+  // Thanh tab cấp 2: các trang con của nhóm đang mở (cùng nguồn navGroups, cùng quyền với sidebar). Nhóm đã tự có thanh tab trong trang
+  // (NavGroupBar: Điều hành, Văn bản, Hành nghề, KSNK) thì không lặp lại.
+  const activeGroup = navGroups.find((g) => g.children.some((c) => isChildActive(pathname, c, currentWorkspaceRoot)));
+  const sectionTabs = activeGroup && activeGroup.children.length > 1 && !GROUPS_WITH_OWN_TABS.has(activeGroup.id)
+    ? <nav className="section-tabs" aria-label={activeGroup.label}>
+        <style>{SECTION_TABS_CSS}</style>
+        {activeGroup.children.map((c) => { const on = isChildActive(pathname, c, currentWorkspaceRoot); const b = attention[c.workspaceRoot || c.href.split("?")[0]]; return <Link key={`${c.href}:${c.label}`} href={c.href} prefetch={false} aria-current={on ? "page" : undefined} className={on ? "active" : ""} onClick={() => startNavigation(c.href)}>{c.label}{b?.count ? <span className={`st-badge ${b.urgent ? "urgent" : ""}`}>{b.count > 99 ? "99+" : b.count}</span> : null}</Link>; })}
+      </nav>
+    : null;
   const mainNavGroups = navGroups.filter((group) => !group.footer);
   const footerNavGroups = navGroups.filter((group) => group.footer);
   const currentNavLabel = navGroups.flatMap((group) => group.children)
@@ -389,7 +402,7 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
     {mobileOpen ? <button className="sidebar-overlay" onClick={() => setMobileOpen(false)} aria-label="Đóng menu" /> : null}
     <div className={`main-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
       <header className="topbar qarica-topbar"><div className="topbar-left"><button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Mở menu" aria-expanded={mobileOpen} aria-controls="qarica-main-navigation"><Icon name="menu" /></button><span className="mobile-current-page" title={currentNavLabel}>{currentNavLabel}</span><div className="qarica-header-brand"><Image className="qarica-header-mark" src="/brand/qarica-mark-v2.svg" alt="" width={26} height={26} aria-hidden="true" /><strong className="qarica-header-name">QARICA</strong><span className="qarica-header-divider" aria-hidden="true"/></div></div><div className="topbar-right"><GlobalSearch /><YearSelector value={year} />{canSeeCalendar ? <Link href="/calendar" prefetch={false} className="icon-button header-icon calendar-launcher" onClick={() => startNavigation("/calendar")} title="Lịch công tác" aria-label="Lịch công tác"><Icon name="calendar-days" size={18} /></Link> : null}{canSeeMyWork ? <Link href="/tasks" prefetch={false} className="icon-button header-icon my-work-launcher" onClick={() => startNavigation("/tasks")} title={`Việc của tôi${myWorkBadgeCount ? ` · ${myWorkBadgeCount} việc cần chú ý` : ""}`} aria-label="Việc của tôi"><Icon name="inbox" size={18} />{myWorkBadgeCount ? <span className="notification-badge">{myWorkBadgeCount > 99 ? "99+" : myWorkBadgeCount}</span> : null}</Link> : null}<Link href="/modules" prefetch={false} className="icon-button header-icon modules-launcher" onClick={() => startNavigation("/modules")} title="Danh mục module" aria-label="Danh mục module"><Icon name="layers" size={18} /></Link><NotificationBell />{adminHref ? <Link href={adminHref} className="icon-button header-icon admin-launcher" onClick={() => startNavigation(adminHref)} title="Quản trị hệ thống" aria-label="Quản trị hệ thống"><Icon name="settings" size={18} /></Link> : null}<div className="profile-menu-wrap"><button className="profile-button" onClick={() => setProfileOpen((value) => !value)} aria-expanded={profileOpen}><span className="avatar">{initials}</span><span className="profile-copy"><strong>{displayName}</strong><small>{user.roleNames[0] || user.roleCodes[0] || user.primaryDepartmentName || user.email}</small></span><Icon name="chevron-down" size={16} /></button>{profileOpen ? <div className="profile-dropdown"><div className="profile-dropdown-head"><strong>{displayName}</strong><span>{user.roleNames.join(" · ") || user.roleCodes.join(" · ") || "USER"}</span></div><button onClick={logout}><Icon name="logout" size={17} /> Đăng xuất</button></div> : null}</div></div></header>
-      <main className="content">{children}</main>
+      <main className="content">{sectionTabs}{children}</main>
     </div>
   </div>;
 }
