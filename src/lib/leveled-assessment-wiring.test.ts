@@ -122,4 +122,11 @@ describe("phân công khoa/phòng theo đợt (bộ tiêu chí là mẫu)", () =
     const cal = read("src/app/(app)/calendar/page.tsx");
     expect(cal).toContain("isOperationallyHiddenStatus((record as any).lifecycle_status)");
   });
+  it("danh sách đợt đánh giá trống phải có trạng thái rỗng (không để trắng cả vùng nội dung)", () => {
+    expect(read("src/components/assessment-inspection-overview-v2.tsx")).toContain("Chưa có {what} nào trong năm đang chọn.");
+  });
+  it("menu Ghi nhận mới dùng các dòng đồng nhất (tiêu đề + mô tả), không trộn button và link khác kiểu", () => {
+    const m = read("src/components/intake-create-menu.tsx");
+    expect((m.match(/className="im-item"/g) ?? []).length).toBe(3);
+  });
 });
