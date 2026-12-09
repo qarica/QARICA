@@ -221,7 +221,7 @@ export function AssessmentCriteriaClient({
               ?<div className="wide"><strong>Không áp dụng</strong><div>{row.notApplicableReason||"Chưa có lý do"}</div></div>
               :isLeveled(row)?<>
                 <div className="wide" style={{display:"flex",gap:14,flexWrap:"wrap"}}>
-                  {([["PASS","Đạt"],["FAIL","Không đạt"],["NA","Không áp dụng"]] as [string,string][]).map(([v,l])=><label key={v} className="radio-row"><input type="radio" name={"lv-"+row.id} disabled={!editable||busyId===row.id} checked={row.leveled===v} onChange={()=>change(row.id,{leveled:v})}/> {l}</label>)}
+                  {([["PASS","Đạt"],["FAIL","Không đạt"],["NA","Không áp dụng"]] as [string,string][]).map(([v,l])=><label key={v} className="inline-check"><input type="radio" name={"lv-"+row.id} disabled={!editable||busyId===row.id} checked={row.leveled===v} onChange={()=>change(row.id,{leveled:v})}/> {l}</label>)}
                 </div>
                 {row.leveled&&row.leveled!=="NA"?<>
                   <label><span>Cỡ mẫu (hồ sơ/quan sát/phỏng vấn)</span><input type="number" min={1} disabled={!editable||busyId===row.id} value={row.sampleTotal??""} onChange={e=>change(row.id,{sampleTotal:e.target.value===""?null:Number(e.target.value)})}/></label>
