@@ -11,7 +11,10 @@ export async function GET(request: Request) {
   const sp = new URL(request.url).searchParams;
   const page = Math.max(1, Number(sp.get("page")) || 1);
   let query = ctx.admin.from("bhyt_review_findings").select(FINDING_SELECT + ",source,rule_code,item_code,item_name", { count: "exact" }).eq("organization_id", ctx.organizationId);
-  for (const [param, col] of [["status", "status"], ["issue_type", "issue_type"], ["risk_level", "risk_level"], ["department_id", "department_id"], ["ordering_practitioner_id", "ordering_practitioner_id"]] as const) { const v = clean(sp.get(param)); if (v) query = query.eq(col, v); }
+  const statusFilter = clean(sp.get("status"));
+  if (statusFilter && statusFilter !== "NOT_CLOSED") query = query.eq("status", statusFilter);
+  for (const [param, col] of [["issue_type", "issue_type"], ["risk_level", "risk_level"], ["department_id", "department_id"], ["ordering_practitioner_id", "ordering_practitioner_id"]] as const) { const v = clean(sp.get(param)); if (v) query = query.eq(col, v); }
+  if (clean(sp.get("status")) === "NOT_CLOSED") query = query.neq("status", "CLOSED");
   const staff = clean(sp.get("staff"));
   if (staff) query = query.ilike("ordering_staff_code", staff.replace(/[%_\\,()]/g, " ").trim());
   const q = clean(sp.get("q"));

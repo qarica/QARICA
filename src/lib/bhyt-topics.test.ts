@@ -94,3 +94,11 @@ describe("kỹ thuật cận lâm sàng không so khoa chỉ định", () => {
     expect(runChecks([line], { ...base, skipDeptCheck: new Set(["18.0001.0001"]) }).some((f) => f.rule_code === "TECHNIQUE_NOT_APPROVED_FOR_DEPT")).toBe(false);
   });
 });
+
+describe("ca đã đóng mặc định được ẩn", () => {
+  it("UI mặc định NOT_CLOSED, API loại CLOSED, vẫn xem được tất cả", () => {
+    expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain('useState("NOT_CLOSED")');
+    const api = readFileSync("src/app/api/bhyt-review/route.ts", "utf8");
+    expect(api).toContain('neq("status", "CLOSED")'); expect(api).toContain('eq("status", statusFilter)');
+  });
+});
