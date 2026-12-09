@@ -79,14 +79,19 @@ export async function DomainWorkflowPanel({ recordId, recordType }: { recordId: 
   if (recordType === "ASSESSMENT") {
     const { data: round } = await supabase.from("assessment_rounds").select("id,workflow_status,criteria_version_id").eq("record_id", recordId).maybeSingle();
     if (!round) return null;
-    // Loại bộ tiêu chí của đợt (SCORE | LEVELED_PASS_FAIL | LADDER_1_5) quyết định dashboard và cách chấm.
-    const { data: setInfo } = (round as any).criteria_version_id ? await supabase.from("criteria_set_versions").select("criteria_sets(code,scoring_model)").eq("id", (round as any).criteria_version_id).maybeSingle() : { data: null as any };
-    const roundModel = ((setInfo as any)?.criteria_sets?.scoring_model || "SCORE") as ScoringModel;
-    const [{ data: scopeRows }, { data: assessments }, { count: evidence }] = await Promise.all([
+    // Gộp mọi truy vấn chỉ phụ thuộc vào `round` vào MỘT đợt chạy song song (trước đây 3 đợt nối tiếp).
+    const canManage = user.permissions.includes("criteria.manage");
+    const restricted = !canManage && !user.permissions.includes("criteria.review");
+    const [{ data: setInfo }, { data: scopeRows }, { data: assessments }, { count: evidence }, { data: assessmentRows }, { data: assessmentDepartments }, meRes] = await Promise.all([
+      (round as any).criteria_version_id ? supabase.from("criteria_set_versions").select("criteria_sets(code,scoring_model)").eq("id", (round as any).criteria_version_id).maybeSingle() : Promise.resolve({ data: null as any }),
       selectAllRows((from, to) => supabase.from("assessment_round_criteria").select("criteria_item_id,criterion_id,is_required,applicability_status,not_applicable_reason,lead_department_id,support_department_ids").eq("assessment_round_id", round.id).order("criteria_item_id").range(from, to)),
       selectAllRows((from, to) => supabase.from("criterion_assessments").select("criteria_item_id,workflow_status").eq("assessment_round_id", round.id).order("criteria_item_id").range(from, to)),
       supabase.from("evidence_links").select("id", { count: "exact", head: true }).eq("record_id", recordId),
+      selectAllRows((from, to) => supabase.from("criterion_assessments").select("criteria_item_id,score,result,note,workflow_status,assessed_by,leveled_result,sample_total,sample_pass,risk_frequency,risk_consequence,risk_level").eq("assessment_round_id", round.id).order("criteria_item_id").range(from, to)),
+      supabase.from("departments").select("id,name,short_name").eq("is_active",true),
+      restricted ? supabase.from("profiles").select("primary_department_id,department_id").eq("user_id", user.id).maybeSingle() : Promise.resolve({ data: null as any }),
     ]);
+    const roundModel = ((setInfo as any)?.criteria_sets?.scoring_model || "SCORE") as ScoringModel;
     const applicableIds = new Set((scopeRows ?? [])
       .filter((x: any) => String(x.applicability_status || "APPLICABLE") !== "NOT_APPLICABLE")
       .map((x: any) => x.criteria_item_id || x.criterion_id)
@@ -96,13 +101,10 @@ export async function DomainWorkflowPanel({ recordId, recordType }: { recordId: 
       applicableIds.has(x.criteria_item_id)
       && ["SUBMITTED", "REVIEWED", "FINALIZED", "COMPLETED", "APPROVED"].includes(String(x.workflow_status))
     ).length;
-    const canManage = user.permissions.includes("criteria.manage");
     const criterionIds = Array.from(new Set((scopeRows ?? []).map((x: any) => x.criteria_item_id || x.criterion_id).filter(Boolean)));
-    const [{ data: criterionRows }, { data: assessmentRows }, { data: assessmentDepartments }] = criterionIds.length ? await Promise.all([
-      selectAllIn(criterionIds as string[], (ids, from, to) => supabase.from("criteria_items").select("id,code,title,sequence_no,parent_criteria_item_id,item_type,max_score,maturity_level,standard_code,standard_name,part_name,chapter_name,assessment_method,evidence_hint").in("id", ids).order("sequence_no").range(from, to)),
-      selectAllRows((from, to) => supabase.from("criterion_assessments").select("criteria_item_id,score,result,note,workflow_status,assessed_by,leveled_result,sample_total,sample_pass,risk_frequency,risk_consequence,risk_level").eq("assessment_round_id", round.id).order("criteria_item_id").range(from, to)),
-      supabase.from("departments").select("id,name,short_name").eq("is_active",true),
-    ]) : [{ data: [] }, { data: [] }, { data: [] }] as any;
+    const { data: criterionRows } = criterionIds.length
+      ? await selectAllIn(criterionIds as string[], (ids, from, to) => supabase.from("criteria_items").select("id,code,title,sequence_no,parent_criteria_item_id,item_type,max_score,maturity_level,standard_code,standard_name,part_name,chapter_name,assessment_method,evidence_hint").in("id", ids).order("sequence_no").range(from, to))
+      : { data: [] as any[] };
     const savedByCriterion = new Map((assessmentRows ?? []).map((x: any) => [x.criteria_item_id, x]));
     const scopeMap = new Map((scopeRows ?? []).map((x: any) => [x.criteria_item_id || x.criterion_id, x.is_required !== false]));
     const scopeById = new Map((scopeRows ?? []).map((x:any)=>[x.criteria_item_id||x.criterion_id,x]));
@@ -111,7 +113,7 @@ export async function DomainWorkflowPanel({ recordId, recordType }: { recordId: 
     const crossByStd = new Map<string, string>();
     try {
       const stdCodes = Array.from(new Set((criterionRows ?? []).map((c: any) => c.standard_code).filter(Boolean))) as string[];
-      if (stdCodes.length) {
+      if (stdCodes.length && (setInfo as any)?.criteria_sets?.code === "TCCS-01-2026-BYT") { // bảng ghép chỉ có đích TCCS; bộ khác khỏi tốn 2 truy vấn
         const { data: xw } = await supabase.from("criteria_crosswalk").select("source_item_code,target_item_code,confidence").eq("target_set_code", "TCCS-01-2026-BYT").in("target_item_code", stdCodes.slice(0, 200));
         const srcCodes = Array.from(new Set((xw ?? []).map((x: any) => x.source_item_code)));
         if (srcCodes.length) {
@@ -137,10 +139,9 @@ export async function DomainWorkflowPanel({ recordId, recordType }: { recordId: 
     const assignDepartments = (assessmentDepartments ?? []).map((d: any) => ({ id: d.id, name: d.name }));
     // Người chỉ tự đánh giá (không quản lý/rà soát) chỉ thấy tiêu chí được giao cho khoa/phòng của mình
     // (chủ trì hoặc phối hợp). DB vẫn là lớp chặn ghi cuối cùng (qlcl_save_criterion_assessment_v1).
-    const restricted = !canManage && !user.permissions.includes("criteria.review");
     let myDeptId = ""; let myDeptName = "";
     if (restricted) {
-      const { data: me } = await supabase.from("profiles").select("primary_department_id,department_id").eq("user_id", user.id).maybeSingle();
+      const me = (meRes as any)?.data;
       myDeptId = (me as any)?.primary_department_id || (me as any)?.department_id || "";
       myDeptName = myDeptId ? (String(assessmentDepartmentMap.get(myDeptId) || "khoa/phòng của bạn")) : "";
     }
