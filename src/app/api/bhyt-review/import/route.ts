@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import readXlsxFile from "read-excel-file/node";
 import { csvToRows } from "@/lib/xlsx-rows";
 import { MAX_SOURCE_ROWS } from "@/lib/technique-sources";
-import { equivToPl1, findLinesHeader, parseReviewLines, runChecks, nameKey, licenseKey, type ResolverContext } from "@/lib/bhyt-review-engine";
+import { equivToPl1, findLinesHeader, flaggedIssueType, flaggedRuleCode, parseFlaggedLines, parseReviewLines, runChecks, nameKey, licenseKey, type ResolverContext } from "@/lib/bhyt-review-engine";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 import { parseXmlExtras, runXmlStandardChecks } from "@/lib/bhyt-xml-standard";
 import { runExamFeeChecks } from "@/lib/bhyt-exam-fee-rules";
@@ -43,6 +43,9 @@ export async function POST(request: Request) {
     } catch { return NextResponse.json({ error: "Không đọc được file. Dùng .xlsx hoặc .csv." }, { status: 400 }); }
     if (rows.length > MAX_SOURCE_ROWS + 20) return NextResponse.json({ error: `File vượt quá ${MAX_SOURCE_ROWS} dòng.` }, { status: 400 });
   }
+
+  // File BHXH nêu sai sót (mỗi sheet một chuyên đề): đưa thẳng vào sổ để theo dõi giải trình, không chạy bộ quy tắc tự phát hiện.
+  if (String(param("kind") ?? "") === "INSURER") return importFlagged(ctx, mode, rows, String(param("topic") ?? "").trim().slice(0, 80) || "BHXH nêu");
 
   const parsed = parseReviewLines(rows);
   if (parsed.missing.length) return NextResponse.json({ error: `Thiếu cột bắt buộc: ${parsed.missing.join(", ")}.` }, { status: 400 });
@@ -151,4 +154,41 @@ export async function POST(request: Request) {
   }
   await bhytAudit(ctx.admin, ctx.user.id, org, "BHYT_REVIEW_IMPORT", null, { ...summary, inserted, duplicates: drafts.length - fresh.length }, "Nhập file HIS và chạy rà soát rủi ro BHYT.");
   return NextResponse.json({ ok: true, ...summary, inserted, duplicates: drafts.length - fresh.length });
+}
+
+async function importFlagged(ctx: { admin: any; organizationId: string; user: { id: string } }, mode: string, rows: unknown[][], topic: string) {
+  const parsed = parseFlaggedLines(rows);
+  if (parsed.missing.length) return NextResponse.json({ error: `Sheet "${topic}" thiếu cột bắt buộc: ${parsed.missing.join(", ")}.` }, { status: 400 });
+  if (!parsed.lines.length) return NextResponse.json({ ok: true, flagged: true, topic, lines: 0, skipped: parsed.skipped, findings: 0, inserted: 0, duplicates: 0 });
+  const org = ctx.organizationId;
+  const rule_code = flaggedRuleCode(topic);
+  const issue_type = flaggedIssueType(topic);
+  const { data: deps } = await ctx.admin.from("departments").select("id,name").eq("organization_id", org).eq("is_active", true);
+  const deptByName = new Map((deps ?? []).map((d: any) => [String(d.name).trim().toLowerCase(), d.id as string]));
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
+  const desc = `BHXH nêu: ${topic}${parsed.note ? ` — ${parsed.note}` : ""}. Cần giải trình hoặc điều chỉnh.`;
+  const amountOf = (l: { amount: number | null; unit_price: number | null; quantity: number | null }) => { const a = l.amount ?? (l.unit_price !== null ? l.unit_price * (l.quantity ?? 1) : null); return a === null ? null : Math.round(a); };
+  const drafts = parsed.lines.map((l) => ({ l, key: `${l.case_ref.toLowerCase()}|${rule_code}|${l.item_code.toLowerCase()}` }));
+  const uniq = new Map(drafts.map((d) => [d.key, d.l]));
+  const summary = { ok: true, flagged: true, topic, rule_code, lines: parsed.lines.length, skipped: parsed.skipped, findings: uniq.size };
+  if (mode !== "commit") return NextResponse.json({ ...summary, preview: true, sample: [...uniq.values()].slice(0, 5).map((l) => ({ case_ref: l.case_ref, description: `${l.item_name ?? l.item_code}` })) });
+  const existing = new Set<string>();
+  const caseRefs = [...new Set([...uniq.values()].map((l) => l.case_ref))];
+  for (const part of chunks(caseRefs)) {
+    const { data } = await ctx.admin.from("bhyt_review_findings").select("case_ref,rule_code,item_code").eq("organization_id", org).eq("source", "IMPORT").eq("rule_code", rule_code).in("case_ref", part);
+    for (const e of (data ?? []) as any[]) existing.add(`${String(e.case_ref).toLowerCase()}|${e.rule_code}|${String(e.item_code ?? "").toLowerCase()}`);
+  }
+  const fresh = [...uniq.entries()].filter(([k]) => !existing.has(k)).map(([, l]) => ({
+    organization_id: org, review_date: l.order_date ?? today, department_id: l.department ? deptByName.get(l.department.trim().toLowerCase()) ?? null : null,
+    case_ref: l.case_ref, issue_type, risk_level: "MEDIUM", amount_at_risk: amountOf(l), description: desc, source: "IMPORT", rule_code, item_code: l.item_code, item_name: l.item_name,
+    created_by: ctx.user.id, updated_by: ctx.user.id, ordering_staff_code: l.ordering_staff, performing_staff_code: l.performing_staff,
+  }));
+  let inserted = 0;
+  for (const part of chunks(fresh, 500)) {
+    const { error } = await ctx.admin.from("bhyt_review_findings").insert(part);
+    if (error) return NextResponse.json({ error: error.message, inserted }, { status: 400 });
+    inserted += part.length;
+  }
+  await bhytAudit(ctx.admin, ctx.user.id, org, "BHYT_REVIEW_IMPORT_INSURER", null, { ...summary, inserted, duplicates: uniq.size - fresh.length }, "Nhập danh sách BHXH nêu sai sót để theo dõi giải trình.");
+  return NextResponse.json({ ...summary, inserted, duplicates: uniq.size - fresh.length });
 }

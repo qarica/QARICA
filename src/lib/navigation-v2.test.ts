@@ -503,6 +503,7 @@ describe("thanh tab đặt dưới ô tiêu đề, tiêu đề khớp sidebar", 
   });
   it("tên tiêu đề trang = tên module ở sidebar (activeGroup.label)", () => {
     expect(shell).toContain("const tabsLabel = sectionTabs && activeGroup ? activeGroup.label : null");
-    expect(shell).toContain("h.firstChild.nodeValue = tabsLabel");
+    expect(shell).toContain("normPath(pathname) === normPath(activeEntry.href)"); // chỉ trang danh sách của mục, không đụng trang chi tiết
+    expect(shell).toContain("h.firstChild.nodeValue = titleLabel");
   });
 });

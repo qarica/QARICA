@@ -69,3 +69,52 @@ describe("đọc file HIS ở trình duyệt", () => {
     expect(api).toContain('bhytApiContext("bhyt_review.manage")'); // ranh giới quyền không đổi
   });
 });
+
+import { flaggedIssueType, flaggedRuleCode, parseFlaggedLines } from "./bhyt-review-engine";
+import { redactIdentifiers, trimTrailingEmptyCols } from "./bhyt-file-read";
+describe("file BHXH nêu sai sót (giải trình)", () => {
+  // Cấu trúc đúng như file thật: ghi chú phía trên, tiêu đề ở dòng 4, cột dẫn đầu lạ, mã dịch vụ XML3 để trống, họ tên/số thẻ có mặt.
+  const rows: unknown[][] = [
+    ["màu vàng trừ bv xem gt, màu đỏ sai dữ liệu, đẩy lại"], [], [],
+    ["sum(SO_LUONG)", "XML1_ID", "MA_LK", "HO_TEN", "MA_THE", "NGAY_SINH", "MA_CP", "TEN_CP", "SO_LUONG", "DON_GIA", "THANH_TIEN", "NGAY_YL", "MA_KHOA"],
+    ["1", "10", "CA001", "NGUYEN VAN A", "GD123", "1980-01-01", "01.0175.0196", "Thận nhân tạo thường quy", "1", "588500", "588500", "2026-03-02 14:29:00", "K02"],
+    ["12", "11", "CA001", "NGUYEN VAN A", "GD123", "1980-01-01", "02.0209.0194", "HDF-Online", "1", "1570000", "1570000", "2026-03-02 15:00:00", "K02"],
+    ["", "", "", "", "", "", "", "", "", "", "", "", ""],
+  ];
+  it("đọc đúng dòng, giữ ghi chú, ngày về YYYY-MM-DD", () => {
+    const r = parseFlaggedLines(rows);
+    expect(r.lines).toHaveLength(2);
+    expect(r.note).toContain("màu vàng");
+    expect(r.lines[0]).toMatchObject({ case_ref: "CA001", item_code: "01.0175.0196", amount: 588500, order_date: "2026-03-02" });
+  });
+  it("thiếu cột mã dịch vụ vẫn nhận (dùng tên dịch vụ); thiếu mã ca thì báo", () => {
+    const noCode = [["MA_LK", "TEN_CP", "SO_LUONG"], ["CA9", "Cắt u lành phần mềm", "1"]];
+    expect(parseFlaggedLines(noCode).lines[0].item_code).toBe("Cắt u lành phần mềm");
+    expect(parseFlaggedLines([["TEN_CP"], ["x"]]).missing.length).toBe(1);
+  });
+  it("mã quy tắc theo tên sheet ổn định; loại sai sót gợi ý", () => {
+    expect(flaggedRuleCode("tê mê")).toBe("BHXH_TE_ME");
+    expect(flaggedRuleCode("tê mê")).toBe(flaggedRuleCode("Tê  mê"));
+    expect(flaggedIssueType("tê mê")).toBe("THIEU_HO_SO");
+    expect(flaggedIssueType("chuyển giá")).toBe("SAI_MA_DICH_VU");
+    expect(flaggedIssueType("vượt công suất chạy thận")).toBe("CAN_LAM_SANG_LAP");
+    expect(flaggedIssueType("công khám")).toBe("KHAC");
+  });
+  it("xóa cột định danh người bệnh trước khi gửi, giữ cột nghiệp vụ", () => {
+    const out = redactIdentifiers(rows);
+    const h = rows[3] as string[];
+    for (const col of ["HO_TEN", "MA_THE", "NGAY_SINH"]) expect((out[4] as unknown[])[h.indexOf(col)]).toBe("");
+    expect((out[4] as unknown[])[h.indexOf("MA_CP")]).toBe("01.0175.0196");
+    expect(JSON.stringify(out)).not.toContain("NGUYEN VAN A");
+  });
+  it("cắt cột trống ở cuối (sheet khai báo hàng nghìn cột)", () => {
+    const wide = [["A", "B", ...Array(16000).fill(null)], ["1", "2", ...Array(16000).fill(null)]];
+    expect(trimTrailingEmptyCols(wide)[0]).toHaveLength(2);
+  });
+  it("nối UI ↔ API: kind INSURER gửi theo từng sheet, API có nhánh importFlagged", () => {
+    const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
+    expect(ui).toContain('kind: "INSURER"'); expect(ui).toContain("readHisSheets(file)"); expect(ui).toContain("redactIdentifiers("); expect(ui).toContain("topic: sheets.length > 1");
+    const api = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
+    expect(api).toContain('param("kind")'); expect(api).toContain("importFlagged(");
+  });
+});

@@ -1,3 +1,4 @@
+import { normHeader } from "./technique-sources";
 import { csvToRows } from "./xlsx-rows";
 import { findLinesHeader, locateColumns } from "./bhyt-review-engine";
 
@@ -74,4 +75,31 @@ export async function readHisFile(file: File): Promise<unknown[][]> {
   const { default: readXlsxFile } = await import("read-excel-file/browser");
   const sheets = (await readXlsxFile(file)) as unknown as { sheet: string; data: unknown[][] }[];
   return pickLinesSheet(sheets);
+}
+
+/** Cắt các cột trống ở cuối (sheet xuất từ công cụ có thể khai báo hàng chục nghìn cột). */
+export function trimTrailingEmptyCols(rows: unknown[][]): unknown[][] {
+  let width = 0;
+  for (const r of rows) { for (let i = (r?.length ?? 0) - 1; i >= width; i--) { if (String(r[i] ?? "").trim()) { width = i + 1; break; } } }
+  return rows.map((r) => (r ?? []).slice(0, width));
+}
+
+/** Trình duyệt: đọc mọi sheet (mỗi sheet là một chuyên đề) — dùng cho file BHXH nêu sai sót cần giải trình. */
+export async function readHisSheets(file: File): Promise<{ sheet: string; rows: unknown[][] }[]> {
+  const name = file.name.toLowerCase();
+  if (name.endsWith(".csv") || name.endsWith(".txt") || name.endsWith(".tsv")) return [{ sheet: file.name.replace(/\.[^.]+$/, ""), rows: trimTrailingEmptyCols(readCsvRows(await file.arrayBuffer())) }];
+  if (!name.endsWith(".xlsx")) throw new Error("Chỉ đọc được file .xlsx hoặc .csv (file .xls cũ: mở bằng Excel rồi Lưu thành .xlsx).");
+  const { default: readXlsxFile } = await import("read-excel-file/browser");
+  const sheets = (await readXlsxFile(file)) as unknown as { sheet: string; data: unknown[][] }[];
+  return sheets.map((s) => ({ sheet: s.sheet, rows: trimTrailingEmptyCols(s.data) })).filter((s) => s.rows.length > 1);
+}
+
+const IDENTIFIER_HEADERS = new Set(["ho ten", "ngay sinh", "ma the", "ma bn", "dia chi", "so cccd", "cccd", "ma so bhxh", "dien thoai", "sdt", "ho ten cha me", "ma the tam", "gt the tu", "gt the den"]);
+/** Xóa nội dung các cột định danh người bệnh (họ tên, ngày sinh, số thẻ, mã BN, địa chỉ…) ngay trên trình duyệt: không gửi lên máy chủ. */
+export function redactIdentifiers(rows: unknown[][]): unknown[][] {
+  const h = findLinesHeader(rows);
+  const drop = new Set<number>();
+  (rows[h] ?? []).forEach((c, i) => { if (IDENTIFIER_HEADERS.has(normHeader(String(c ?? "")))) drop.add(i); });
+  if (!drop.size) return rows;
+  return rows.map((r, ri) => (ri <= h ? r : (r ?? []).map((c, i) => (drop.has(i) ? "" : c))));
 }

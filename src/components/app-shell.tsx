@@ -203,9 +203,15 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
       </nav>
     : null;
   const tabsLabel = sectionTabs && activeGroup ? activeGroup.label : null;
+  // Tên tiêu đề trang = tên dòng ở sidebar, chỉ áp cho trang danh sách của mục (đúng href của mục), không đụng trang chi tiết
+  // (tiêu đề của bản ghi). Nhóm có thanh tab: tên nhóm; mục đơn / module: tên mục.
+  const activeEntry = activeGroup?.children.find((c) => isChildActive(pathname, c, currentWorkspaceRoot));
+  const normPath = (v: string) => v.split("?")[0].replace(/\/+$/, "") || "/";
+  const titleLabel = activeGroup && activeEntry && normPath(pathname) === normPath(activeEntry.href)
+    ? (tabsLabel ? activeGroup.label : activeEntry.label) : null;
   useEffect(() => {
     setTabsWanted(tabsLabel);
-    if (!tabsLabel) { setTabSlot(null); return; }
+    if (!tabsLabel && !titleLabel) { setTabSlot(null); return; }
     const content = document.querySelector("main.content");
     if (!content) return;
     let slot: HTMLElement | null = null;
@@ -216,8 +222,8 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
       if (!h) return;
       // Tên tiêu đề trang = tên module ở sidebar (đổi nội dung nút văn bản sẵn có để không phá việc React cập nhật).
       if (h !== heading) { restoreTitle(); heading = h; original = h.childNodes.length === 1 && h.firstChild?.nodeType === 3 ? h.firstChild.nodeValue : null; }
-      if (original !== null && h.firstChild && h.firstChild.nodeValue !== tabsLabel) h.firstChild.nodeValue = tabsLabel;
-      if (slot && slot.isConnected && slot.previousElementSibling) return;
+      if (original !== null && h.firstChild && titleLabel && h.firstChild.nodeValue !== titleLabel) h.firstChild.nodeValue = titleLabel;
+      if (!tabsLabel || (slot && slot.isConnected && slot.previousElementSibling)) return;
       let el: HTMLElement = h.closest(".page-header") as HTMLElement | null ?? h;
       while (el.parentElement && el.parentElement !== content && !el.parentElement.classList.contains("page-flip-stage") && el.parentElement.children.length < 3) el = el.parentElement;
       if (!el.parentElement || el.parentElement === content || el.parentElement.classList.contains("page-flip-stage") || !el.nextElementSibling) return; // không tìm được khối tiêu đề riêng → giữ tab ở đầu trang
@@ -231,7 +237,7 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
     const mo = new MutationObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(sync); });
     mo.observe(content, { childList: true, subtree: true });
     return () => { mo.disconnect(); cancelAnimationFrame(raf); restoreTitle(); slot?.remove(); setTabSlot(null); };
-  }, [pathname, tabsLabel]);
+  }, [pathname, tabsLabel, titleLabel]);
   const mainNavGroups = navGroups.filter((group) => !group.footer);
   const footerNavGroups = navGroups.filter((group) => group.footer);
   const currentNavLabel = navGroups.flatMap((group) => group.children)
