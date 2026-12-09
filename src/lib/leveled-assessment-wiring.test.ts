@@ -40,3 +40,12 @@ describe("xuất kế hoạch cải tiến + bộ KSNK/Lao", () => {
     for (const f of ["leveled_result", "risk_level", "lead_department_id", "support_department_ids"]) expect(route).toContain(f);
   });
 });
+
+describe("trang chi tiết bộ tiêu chí: đọc đủ dòng + xem theo cấu trúc gốc", () => {
+  const page = read("src/app/(app)/assessments/catalog/[id]/page.tsx");
+  it("đọc theo trang 1.000 dòng và dùng bộ xem cấu trúc cho bộ có mức/tiêu chuẩn", () => {
+    expect(page).toContain(".range(from,from+999)");
+    expect(page).toContain("CriteriaStructuredViewer");
+    for (const f of ["maturity_level", "assessment_method", "evidence_hint", "level_descriptions"]) expect(page).toContain(f);
+  });
+});
