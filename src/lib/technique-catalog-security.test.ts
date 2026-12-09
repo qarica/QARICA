@@ -75,3 +75,11 @@ describe("Chia kỹ thuật cho khoa theo chương", () => {
     expect(read("src/components/technique-catalog-client.tsx")).toContain("AssignByGroupPanel");
   });
 });
+
+describe("Nạp bảng chương → khoa", () => {
+  it("UI đọc Excel, khớp tên/mã khoa, xem trước rồi chia qua API bulk", () => {
+    const ui = read("src/components/technique-catalog-client.tsx");
+    expect(ui).toContain("parseGroupDeptMap"); expect(ui).toContain("runPlan(true)");
+    expect(read("src/app/(app)/technique-catalog/phe-duyet/page.tsx")).toContain("code,short_name");
+  });
+});
