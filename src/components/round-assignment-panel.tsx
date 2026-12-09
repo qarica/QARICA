@@ -18,6 +18,7 @@ export function RoundAssignmentPanel({ recordId, status, groups, departments, ca
   const [reason, setReason] = useState("");
   const [bulk, setBulk] = useState("");
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(() => groups.some(g => !g.leadId)); // chỉ mở sẵn lúc đầu; sau đó do người dùng điều khiển
   const [msg, setMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
 
   const cur = (g: AssignGroup) => draft[g.key] ?? { lead: g.leadId, support: g.supportIds };
@@ -43,7 +44,7 @@ export function RoundAssignmentPanel({ recordId, status, groups, departments, ca
 
   return (
     <section className="panel" style={{ marginBottom: 12 }}>
-      <details open={missing > 0}>
+      <details open={open} onToggle={e => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
         <summary style={{ cursor: "pointer", padding: "14px 18px", fontWeight: 800 }}>
           Phân công khoa/phòng theo đợt <span className="tiny muted" style={{ fontWeight: 400 }}>· {groups.length} dòng · {missing ? `${missing} dòng chưa có khoa/phòng chủ trì` : "đã đủ khoa/phòng chủ trì"}</span>
         </summary>
