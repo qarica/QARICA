@@ -30,14 +30,15 @@ export function CriteriaStructuredViewer({ items, departments }: { items: Struct
   const total = items.length - parents.length;
   return (
     <section className="panel" style={{ padding: 18 }}>
-      <div className="panel-title"><div><h2>Cấu trúc theo văn bản gốc</h2><p>{parents.length} tiêu chuẩn/tiêu chí · {total} tiểu mục. Bấm vào từng phần/chương để mở.</p></div></div>
+      <div className="panel-title"><div><h2>Cấu trúc theo văn bản gốc</h2><p>{parents.length} tiêu chuẩn/tiêu chí{total ? ` · ${total} tiểu mục` : ""}. Bấm vào từng phần/chương để mở.</p></div></div>
       {parts.map(pg => (
         <details key={pg.part || "_"} open={parts.length === 1} style={{ marginBottom: 8 }}>
           <summary style={{ cursor: "pointer", fontWeight: 800 }}>{pg.part || "Toàn bộ"} <span className="tiny muted">({pg.chapters.reduce((n, c) => n + c.list.length, 0)} tiêu chuẩn)</span></summary>
           {pg.chapters.map(cg => cg.same
             ? <div key={cg.chapter} style={{ margin: "6px 0 6px 14px" }}>
               {cg.list.map(p => {
-                const ch = (kids.get(p.id) ?? []).slice().sort((a, b) => (a.maturity_level ?? 0) - (b.maturity_level ?? 0) || (a.item_no ?? 0) - (b.item_no ?? 0) || byCode(a, b));
+                const own = (kids.get(p.id) ?? []).slice().sort((a, b) => (a.maturity_level ?? 0) - (b.maturity_level ?? 0) || (a.item_no ?? 0) - (b.item_no ?? 0) || byCode(a, b));
+                const ch = own.length ? own : [p]; // bộ phẳng (không có tiêu chí con): chính tiêu chí là một dòng
                 const levels = Array.from(new Set(ch.map(c => c.maturity_level))).filter((l): l is number => l != null).sort();
                 return (
                   <details key={p.id} style={{ margin: "6px 0 6px 14px", borderLeft: "3px solid #cbd5e1", paddingLeft: 10 }}>
