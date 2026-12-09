@@ -220,7 +220,7 @@ export function AssessmentCriteriaClient({
             {row.applicability==="NOT_APPLICABLE"
               ?<div className="wide"><strong>Không áp dụng</strong><div>{row.notApplicableReason||"Chưa có lý do"}</div></div>
               :isLeveled(row)?<>
-                <div className="wide" style={{display:"flex",gap:14,flexWrap:"wrap"}}>
+                <div className="wide" style={{display:"flex",flexDirection:"row",gap:18,flexWrap:"wrap",alignItems:"center"}}>
                   {([["PASS","Đạt"],["FAIL","Không đạt"],["NA","Không áp dụng"]] as [string,string][]).map(([v,l])=><label key={v} className="inline-check"><input type="radio" name={"lv-"+row.id} disabled={!editable||busyId===row.id} checked={row.leveled===v} onChange={()=>change(row.id,{leveled:v})}/> {l}</label>)}
                 </div>
                 {row.leveled&&row.leveled!=="NA"?<>
