@@ -61,7 +61,7 @@ export function RoundDashboard({ model, rows }: { model: ScoringModel; rows: Das
       <Section title="Phân bố mức theo chương" hint="Mức tiêu chí suy ra từ bậc thang: Mức 1 là lỗi loại trừ; mức cao hơn chỉ công nhận khi đạt mọi tiểu mục của mức đó và các mức dưới.">
         <div className="table-wrap"><table><thead><tr><th>Chương</th><th>Tiêu chí</th><th>Đã có mức</th><th>Mức 1</th><th>Mức 2</th><th>Mức 3</th><th>Mức 4</th><th>Mức 5</th><th>Mức TB</th></tr></thead><tbody>
           {l.groups.map(g => <tr key={g.key}><td data-label="Chương"><strong>{g.key}</strong></td><td data-label="Tiêu chí">{g.criteria}</td><td data-label="Đã có mức">{g.assessed}</td>{[1, 2, 3, 4, 5].map(k => <td key={k} data-label={`Mức ${k}`}>{g.dist[k as 1]}</td>)}<td data-label="Mức TB">{g.avg == null ? "—" : g.avg.toFixed(2)}</td></tr>)}
-          <tr><td><strong>Toàn bộ</strong></td><td>{l.overall.criteria}</td><td>{l.overall.assessed}</td>{[1, 2, 3, 4, 5].map(k => <td key={k}><strong>{l.overall.dist[k as 1]}</strong></td>)}<td><strong>{l.overall.avg == null ? "—" : l.overall.avg.toFixed(2)}</strong></td></tr>
+          <tr className="row-total detail-total"><td><strong>Toàn bộ</strong></td><td>{l.overall.criteria}</td><td>{l.overall.assessed}</td>{[1, 2, 3, 4, 5].map(k => <td key={k}><strong>{l.overall.dist[k as 1]}</strong></td>)}<td><strong>{l.overall.avg == null ? "—" : l.overall.avg.toFixed(2)}</strong></td></tr>
         </tbody></table></div>
       </Section>
       <Section title="Mức của từng tiêu chí" hint="Dấu * = tạm tính (còn tiểu mục chưa chấm).">
@@ -93,7 +93,7 @@ export function RoundDashboard({ model, rows }: { model: ScoringModel; rows: Das
     <Section title={isTccs ? "Tổng quan theo chương" : "Tổng quan theo trụ cột/nhóm"} hint={isTccs ? "Tương ứng sheet “Tổng quan” của Excel: số tiêu chuẩn, tiêu chí theo Mức 1/2/3 và kết quả chấm." : "Kết quả chấm theo từng trụ cột và nhóm của bộ công cụ."}>
       <div className="table-wrap"><table><thead><tr><th>{isTccs ? "Chương" : "Trụ cột"}</th>{isTccs ? <><th>Tiêu chuẩn</th><th>Mức 1</th><th>Mức 2</th><th>Mức 3</th></> : <th>Tiêu chí</th>}<th>Đạt</th><th>Không đạt</th><th>N/A</th><th>Chưa chấm</th><th>Tỷ lệ đạt</th></tr></thead><tbody>
         {groups.map(g => <tr key={g.key}><td data-label="Nhóm"><strong>{g.key}</strong></td>{isTccs ? <><td data-label="Tiêu chuẩn">{g.standards}</td>{[1, 2, 3].map(k => <td key={k} data-label={`Mức ${k}`}>{g.byLevel[k]?.pass ?? 0}/{(g.byLevel[k]?.total ?? 0) - (g.byLevel[k]?.na ?? 0)}</td>)}</> : <td data-label="Tiêu chí">{g.counts.total}</td>}<CountCells c={g.counts} /></tr>)}
-        <tr><td><strong>Tổng cộng</strong></td>{isTccs ? <><td>{new Set(rows.map(r => r.standardCode)).size}</td>{[1, 2, 3].map(k => { const c = emptyCounts(); for (const r of rows) if (r.level === k) addCount(c, resultOf(r)); return <td key={k}>{c.pass}/{c.total - c.na}</td>; })}</> : <td>{all.total}</td>}<CountCells c={all} /></tr>
+        <tr className="row-total detail-total"><td><strong>Tổng cộng</strong></td>{isTccs ? <><td>{new Set(rows.map(r => r.standardCode)).size}</td>{[1, 2, 3].map(k => { const c = emptyCounts(); for (const r of rows) if (r.level === k) addCount(c, resultOf(r)); return <td key={k}>{c.pass}/{c.total - c.na}</td>; })}</> : <td>{all.total}</td>}<CountCells c={all} /></tr>
       </tbody></table></div>
       {isTccs ? <p className="tiny muted">Cột Mức = số tiêu chí Đạt / số tiêu chí áp dụng.</p> : null}
     </Section>
