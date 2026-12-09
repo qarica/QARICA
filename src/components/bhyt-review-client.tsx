@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NumberedPager as Pager } from "@/components/numbered-pager";
 import { VnDateInput } from "@/components/vn-date-input";
+import { chunkRows, readHisFile } from "@/lib/bhyt-file-read";
 import { FINDING_STATUSES, ISSUE_LABEL, ISSUE_TYPES, RISK_LABEL, RISK_LEVELS, STATUS_LABEL, type Finding, type FindingStatus } from "@/lib/bhyt-review";
 
 type Dept = { id: string; name: string };
@@ -49,6 +50,7 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
   const [form, setForm] = useState<Record<string, any> | null>(null);
   const [handle, setHandle] = useState<{ row: Row; status: FindingStatus; note: string } | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
+  const [progress, setProgress] = useState("");
   const [rulesText, setRulesText] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const deptName = useMemo(() => new Map(departments.map((d) => [d.id, d.name])), [departments]);
@@ -72,15 +74,39 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
     const file = fileRef.current?.files?.[0];
     if (!file) { setMsg({ tone: "error", text: "Chọn file xuất từ HIS (.xlsx hoặc .csv)." }); return; }
     if (mode === "commit" && !window.confirm("Ghi các ca nghi sai lệch vào sổ rà soát? Ca đã có (cùng mã ca + quy tắc + mã mục) được giữ nguyên, không tạo trùng.")) return;
-    setBusy(true); setMsg(null);
+    setBusy(true); setMsg(null); setPreview(null);
+    let done = 0;
     try {
-      const fd = new FormData(); fd.append("file", file); fd.append("mode", mode); if (basicSalary.trim()) fd.append("basic_salary", basicSalary); fd.append("xml_standard", xmlStandard);
-      const res = await fetch("/api/bhyt-review/import", { method: "POST", body: fd });
-      const j = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(j.error || "Không nhập được file.");
-      setPreview(j);
-      if (mode === "commit") { setMsg({ tone: "success", text: `Đã ghi ${j.inserted} ca mới (${j.duplicates} ca đã có, bỏ qua).` }); if (fileRef.current) fileRef.current.value = ""; setPreview(null); await load(); }
-    } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+      // Đọc file ngay trên trình duyệt rồi gửi từng phần (không cắt ngang một ca): file lớn không bị chặn 413 và hiện được tiến độ.
+      setProgress("Đang đọc file…");
+      const rows = await readHisFile(file);
+      const chunks = chunkRows(rows);
+      if (!chunks.length) throw new Error("Không có dòng dữ liệu nào trong file (kiểm tra sheet/dòng tiêu đề).");
+      const agg: Preview = { lines: 0, skipped: 0, unknown_department_lines: 0, findings: 0, by_rule: {}, rules_loaded: 0, name_rules_matched: 0, staff_codes: 0, staff_resolved: 0, price_checked_items: 0, dept_checked_items: 0, sample: [], inserted: 0, duplicates: 0 };
+      for (let i = 0; i < chunks.length; i++) {
+        setProgress(`Đang ${mode === "commit" ? "ghi" : "kiểm tra"} phần ${i + 1}/${chunks.length}… (${agg.lines.toLocaleString("vi-VN")} dòng đã xử lý)`);
+        const res = await fetch("/api/bhyt-review/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, rows: chunks[i], basic_salary: basicSalary.trim() || undefined, xml_standard: xmlStandard }) });
+        const raw = await res.text();
+        let j: any = null; try { j = JSON.parse(raw); } catch { /* máy chủ trả trang lỗi, không phải JSON */ }
+        if (!res.ok) throw new Error(j?.error || (res.status === 413 ? "Một phần dữ liệu quá lớn so với giới hạn máy chủ." : res.status === 504 || res.status === 502 ? "Máy chủ xử lý quá lâu, hãy thử lại hoặc tách file nhỏ hơn." : `Máy chủ báo lỗi ${res.status}.`));
+        agg.lines += j.lines ?? 0; agg.skipped += j.skipped ?? 0; agg.unknown_department_lines += j.unknown_department_lines ?? 0; agg.findings += j.findings ?? 0;
+        for (const [k, n] of Object.entries((j.by_rule ?? {}) as Record<string, number>)) agg.by_rule[k] = (agg.by_rule[k] ?? 0) + n;
+        agg.rules_loaded = Math.max(agg.rules_loaded, j.rules_loaded ?? 0); agg.name_rules_matched += j.name_rules_matched ?? 0;
+        agg.staff_codes += j.staff_codes ?? 0; agg.staff_resolved += j.staff_resolved ?? 0;
+        agg.price_checked_items += j.price_checked_items ?? 0; agg.dept_checked_items += j.dept_checked_items ?? 0;
+        if ((agg.sample?.length ?? 0) < 20) agg.sample = [...(agg.sample ?? []), ...((j.sample ?? []) as any[])].slice(0, 20);
+        agg.inserted = (agg.inserted ?? 0) + (j.inserted ?? 0); agg.duplicates = (agg.duplicates ?? 0) + (j.duplicates ?? 0);
+        done = i + 1;
+      }
+      setProgress("");
+      if (agg.lines === 0) throw new Error("Không đọc được dòng dữ liệu nào: kiểm tra file có cột Mã ca/Mã HSBA và Mã dịch vụ/thuốc/VTYT.");
+      setPreview(agg);
+      if (mode === "commit") { setMsg({ tone: "success", text: `Đã ghi ${agg.inserted} ca mới (${agg.duplicates} ca đã có, bỏ qua) từ ${agg.lines.toLocaleString("vi-VN")} dòng.` }); if (fileRef.current) fileRef.current.value = ""; setPreview(null); await load(); }
+    } catch (e: any) {
+      setProgress("");
+      setMsg({ tone: "error", text: mode === "commit" && done > 0 ? `${e.message} Đã ghi xong ${done} phần trước đó; nhập lại cùng file là an toàn (ca đã có được giữ nguyên, không tạo trùng).` : e.message });
+      if (mode === "commit" && done > 0) await load();
+    }
     setBusy(false);
   }
   async function saveManual() {
@@ -152,7 +178,7 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
           <div className="panel-body">
             <p className="scope-note">Phần mềm không nối HIS: xuất file từ HIS (.xlsx/.csv) gồm mã ca/mã HSBA, khoa, ICD, mã dịch vụ/thuốc/VTYT, số lượng, đơn giá, thành tiền, ngày. <strong>Không đưa họ tên, ngày sinh, CCCD</strong>. Dòng dữ liệu gốc không được lưu, chỉ lưu các ca nghi sai lệch.</p>
             <div className="tc-actions">
-              <input ref={fileRef} type="file" accept=".xlsx,.csv" aria-label="File xuất từ HIS" onChange={() => setPreview(null)} />
+              <input ref={fileRef} type="file" accept=".xlsx,.csv,.tsv,.txt" aria-label="File xuất từ HIS" onChange={() => setPreview(null)} />
               <select value={xmlStandard} onChange={(e) => { setXmlStandard(e.target.value as "3176" | "3556"); setPreview(null); }} aria-label="Chuẩn dữ liệu XML" className="tc-select">
                 <option value="3176">QĐ 3176 (chuẩn cổng giám định đang chạy)</option>
                 <option value="3556">QĐ 3556 (chuẩn mới, cổng chưa áp dụng)</option>
@@ -160,6 +186,7 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
               <button type="button" className="button secondary" disabled={busy} onClick={() => runImport("preview")}>Kiểm tra thử</button>
               {preview && !preview.sample ? null : preview ? <button type="button" className="button primary" disabled={busy || !preview.findings} onClick={() => runImport("commit")}>Ghi {preview.findings} ca vào sổ</button> : null}
             </div>
+            {progress ? <p className="tiny" role="status" aria-live="polite">{progress}</p> : null}
             {preview ? (
               <div className="subline" style={{ marginTop: 8 }}>
                 <p>Đọc {preview.lines} dòng (bỏ {preview.skipped}); kiểm giá {preview.price_checked_items} mã, kiểm phạm vi khoa {preview.dept_checked_items} mã, {preview.rules_loaded} quy tắc ICD (khớp tên {preview.name_rules_matched} dịch vụ trong file); người chỉ định: {preview.staff_codes} mã, nối được hồ sơ hành nghề {preview.staff_resolved}; {preview.unknown_department_lines} dòng có khoa không nhận dạng được (không kiểm theo khoa).</p>

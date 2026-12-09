@@ -12,7 +12,7 @@ export function toCell(value: unknown): XlsxCell {
 
 /** CSV (RFC 4180, có thể có BOM) → dòng. */
 // keepText: giữ nguyên mọi ô là chuỗi. Bắt buộc khi cột là MÃ (vd "1.10" không được thành số 1.1 làm gộp nhầm với mã "1.1").
-export function csvToRows(csv: string, keepText = false): XlsxRows {
+export function csvToRows(csv: string, keepText = false, delimiter = ","): XlsxRows {
   const text = csv.replace(/^﻿/, "");
   const rows: string[][] = [];
   let row: string[] = [];
@@ -23,7 +23,7 @@ export function csvToRows(csv: string, keepText = false): XlsxRows {
     if (quoted) {
       if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false; } else cell += ch;
     } else if (ch === '"') quoted = true;
-    else if (ch === ",") { row.push(cell); cell = ""; }
+    else if (ch === delimiter) { row.push(cell); cell = ""; }
     else if (ch === "\n" || ch === "\r") {
       if (ch === "\r" && text[i + 1] === "\n") i++;
       row.push(cell); cell = ""; rows.push(row); row = [];

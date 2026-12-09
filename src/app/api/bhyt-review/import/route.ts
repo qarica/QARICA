@@ -8,8 +8,10 @@ import { parseXmlExtras, runXmlStandardChecks } from "@/lib/bhyt-xml-standard";
 import { runExamFeeChecks } from "@/lib/bhyt-exam-fee-rules";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const CHUNK = 200;
+const MAX_CHUNK_ROWS = 6000;
 const chunks = <T,>(a: T[], n = CHUNK) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, (i + 1) * n));
 
 // Nhập file xuất từ HIS (mã ca, khoa, ICD, mã dịch vụ/thuốc/VTYT, số lượng, đơn giá...) và chạy bộ quy tắc rà soát.
@@ -17,19 +19,30 @@ const chunks = <T,>(a: T[], n = CHUNK) => Array.from({ length: Math.ceil(a.lengt
 export async function POST(request: Request) {
   const ctx = await bhytApiContext("bhyt_review.manage");
   if (!ctx.ok) return ctx.response;
-  const form = await request.formData().catch(() => null);
-  const mode = String(form?.get("mode") ?? "preview");
-  const file = form?.get("file");
-  if (!(file instanceof File)) return NextResponse.json({ error: "Chưa chọn file." }, { status: 400 });
-  if (file.size > MAX_FILE_SIZE) return NextResponse.json({ error: "File vượt quá 10MB." }, { status: 400 });
+  // Hai đường vào: (1) JSON từng phần do trình duyệt đã đọc file (không giới hạn 4,5 MB của máy chủ, dùng cho file lớn);
+  // (2) multipart cả file (giữ cho tương thích, chỉ phù hợp file nhỏ).
+  const isJson = (request.headers.get("content-type") ?? "").includes("application/json");
+  const body: any = isJson ? await request.json().catch(() => null) : null;
+  const form = isJson ? null : await request.formData().catch(() => null);
+  const param = (k: string) => (isJson ? body?.[k] : form?.get(k));
+  const mode = String(param("mode") ?? "preview");
   let rows: unknown[][];
-  try {
-    const name = file.name.toLowerCase();
-    rows = name.endsWith(".csv")
-      ? (csvToRows(await file.text(), true) as unknown[][])
-      : ((await readXlsxFile(Buffer.from(await file.arrayBuffer()))) as unknown as { sheet: string; data: unknown[][] }[])[0]?.data ?? [];
-  } catch { return NextResponse.json({ error: "Không đọc được file. Dùng .xlsx hoặc .csv." }, { status: 400 }); }
-  if (rows.length > MAX_SOURCE_ROWS + 20) return NextResponse.json({ error: `File vượt quá ${MAX_SOURCE_ROWS} dòng.` }, { status: 400 });
+  if (isJson) {
+    if (!Array.isArray(body?.rows) || !body.rows.every((r: unknown) => Array.isArray(r))) return NextResponse.json({ error: "Dữ liệu gửi lên không hợp lệ." }, { status: 400 });
+    if (body.rows.length > MAX_CHUNK_ROWS + 20) return NextResponse.json({ error: `Mỗi phần tối đa ${MAX_CHUNK_ROWS} dòng.` }, { status: 400 });
+    rows = body.rows as unknown[][];
+  } else {
+    const file = form?.get("file");
+    if (!(file instanceof File)) return NextResponse.json({ error: "Chưa chọn file." }, { status: 400 });
+    if (file.size > MAX_FILE_SIZE) return NextResponse.json({ error: "File vượt quá 10MB." }, { status: 400 });
+    try {
+      const name = file.name.toLowerCase();
+      rows = name.endsWith(".csv")
+        ? (csvToRows(await file.text(), true) as unknown[][])
+        : ((await readXlsxFile(Buffer.from(await file.arrayBuffer()))) as unknown as { sheet: string; data: unknown[][] }[])[0]?.data ?? [];
+    } catch { return NextResponse.json({ error: "Không đọc được file. Dùng .xlsx hoặc .csv." }, { status: 400 }); }
+    if (rows.length > MAX_SOURCE_ROWS + 20) return NextResponse.json({ error: `File vượt quá ${MAX_SOURCE_ROWS} dòng.` }, { status: 400 });
+  }
 
   const parsed = parseReviewLines(rows);
   if (parsed.missing.length) return NextResponse.json({ error: `Thiếu cột bắt buộc: ${parsed.missing.join(", ")}.` }, { status: 400 });
@@ -101,8 +114,8 @@ export async function POST(request: Request) {
   const nameOfLower = new Map((deps ?? []).map((d: any) => [String(d.name).trim().toLowerCase(), String(d.name).trim()]));
 
   // Chuẩn dữ liệu XML (QĐ 130/4750/3176/3556): chỉ chạy khi file có cột XML; lương cơ sở do người dùng nhập (không hard-code).
-  const basicSalary = Number(String(form?.get("basic_salary") ?? "").replace(/[^\d.]/g, "")) || null;
-  const xmlDrafts = runXmlStandardChecks(parseXmlExtras(rows, findLinesHeader(rows)), { basicSalary, standard: String(form?.get("xml_standard") ?? "") === "3556" ? "3556" : "3176" });
+  const basicSalary = Number(String(param("basic_salary") ?? "").replace(/[^\d.]/g, "")) || null;
+  const xmlDrafts = runXmlStandardChecks(parseXmlExtras(rows, findLinesHeader(rows)), { basicSalary, standard: String(param("xml_standard") ?? "") === "3556" ? "3556" : "3176" });
   const drafts = [...runChecks(normLines, ctxData), ...runExamFeeChecks(normLines), ...xmlDrafts].map((f) => ({ ...f, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
   const byRule: Record<string, number> = {};
   for (const f of drafts) byRule[f.rule_code] = (byRule[f.rule_code] ?? 0) + 1;

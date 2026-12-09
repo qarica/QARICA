@@ -1,0 +1,77 @@
+import { csvToRows } from "./xlsx-rows";
+import { findLinesHeader, locateColumns } from "./bhyt-review-engine";
+
+// Đọc file xuất từ HIS ngay trên trình duyệt rồi gửi lên theo từng phần nhỏ: file lớn (hàng chục nghìn dòng) vượt giới hạn 4,5 MB
+// của máy chủ nếu gửi nguyên file (lỗi 413 FUNCTION_PAYLOAD_TOO_LARGE). Mọi hàm ở đây thuần (không đụng DOM) để kiểm thử.
+
+/** Giải mã byte của file văn bản: UTF-16 (BOM), UTF-8, rồi Windows-1258/1252 (CSV xuất từ Excel/HIS cũ không phải UTF-8). */
+export function decodeText(buf: ArrayBuffer): string {
+  const b = new Uint8Array(buf);
+  if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder("utf-16le").decode(b.subarray(2));
+  if (b[0] === 0xfe && b[1] === 0xff) return new TextDecoder("utf-16be").decode(b.subarray(2));
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(b); } catch { /* không phải UTF-8 */ }
+  for (const label of ["windows-1258", "windows-1252"]) { try { return new TextDecoder(label).decode(b); } catch { /* thử bảng mã kế tiếp */ } }
+  return new TextDecoder("utf-8").decode(b);
+}
+
+/** Dấu phân cách CSV: HIS Việt Nam thường xuất ";" hoặc Tab (Excel vùng Việt Nam dùng ";") chứ không chỉ ",". */
+export function detectDelimiter(text: string): string {
+  const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter((l) => l.trim()).slice(0, 8);
+  let best = ",", bestScore = 0;
+  for (const d of [",", ";", "\t", "|"]) {
+    const counts = lines.map((l) => l.split(d).length - 1);
+    const min = Math.min(...counts, Infinity);
+    if (!Number.isFinite(min)) continue;
+    const score = min > 0 ? min * 1000 + counts.reduce((a, c) => a + c, 0) : 0;
+    if (score > bestScore) { best = d; bestScore = score; }
+  }
+  return best;
+}
+
+export function readCsvRows(buf: ArrayBuffer): unknown[][] {
+  const text = decodeText(buf);
+  return csvToRows(text, true, detectDelimiter(text)) as unknown[][];
+}
+
+/** Workbook nhiều sheet: chọn sheet có bảng dòng dịch vụ (nhiều cột nhận dạng nhất), không mặc định sheet đầu. */
+export function pickLinesSheet(sheets: { sheet?: string; data: unknown[][] }[]): unknown[][] {
+  let best: unknown[][] = sheets[0]?.data ?? [], score = -1;
+  for (const s of sheets) {
+    const h = findLinesHeader(s.data);
+    const sc = Object.keys(locateColumns(s.data[h] ?? [])).length;
+    if (sc > score) { best = s.data; score = sc; }
+  }
+  return best;
+}
+
+/** Chia thành các phần (mỗi phần lặp lại dòng tiêu đề), KHÔNG cắt ngang một ca: các quy tắc theo ca/ngày cần đủ dòng của ca. */
+export function chunkRows(rows: unknown[][], opts: { maxRows?: number; maxBytes?: number } = {}): unknown[][][] {
+  const maxRows = opts.maxRows ?? 4000, maxBytes = opts.maxBytes ?? 2_500_000;
+  const h = findLinesHeader(rows);
+  const header = rows.slice(0, h + 1);
+  const caseIdx = locateColumns(rows[h] ?? []).case_ref;
+  const chunks: unknown[][][] = [];
+  let cur: unknown[][] = [], bytes = 0;
+  const caseOf = (r: unknown[]) => (caseIdx === undefined ? "" : String(r?.[caseIdx] ?? "").trim());
+  for (const r of rows.slice(h + 1)) {
+    if (!r || !r.some((c) => String(c ?? "").trim())) continue;
+    const size = JSON.stringify(r).length;
+    const prev = cur[cur.length - 1];
+    const overflow = cur.length >= maxRows || bytes + size > maxBytes;
+    const hardOverflow = cur.length >= maxRows * 3 || bytes + size > maxBytes * 2; // một ca quá lớn: buộc phải cắt
+    if (cur.length && ((overflow && (!prev || caseOf(prev) !== caseOf(r))) || hardOverflow)) { chunks.push([...header, ...cur]); cur = []; bytes = 0; }
+    cur.push(r); bytes += size;
+  }
+  if (cur.length) chunks.push([...header, ...cur]);
+  return chunks;
+}
+
+/** Trình duyệt: đọc .xlsx/.csv thành dòng ô. */
+export async function readHisFile(file: File): Promise<unknown[][]> {
+  const name = file.name.toLowerCase();
+  if (name.endsWith(".csv") || name.endsWith(".txt") || name.endsWith(".tsv")) return readCsvRows(await file.arrayBuffer());
+  if (!name.endsWith(".xlsx")) throw new Error("Chỉ đọc được file .xlsx hoặc .csv (file .xls cũ: mở bằng Excel rồi Lưu thành .xlsx).");
+  const { default: readXlsxFile } = await import("read-excel-file/browser");
+  const sheets = (await readXlsxFile(file)) as unknown as { sheet: string; data: unknown[][] }[];
+  return pickLinesSheet(sheets);
+}
