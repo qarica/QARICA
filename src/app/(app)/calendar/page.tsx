@@ -1,3 +1,4 @@
+import { isOperationallyHiddenStatus } from "@/lib/operational-record";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
@@ -187,7 +188,8 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
       .select("id,record_code,title,work_year,lifecycle_status,record_type")
       .in("id", linkedRecordIds);
     recordsError = recordsRes.error;
-    for (const record of recordsRes.data ?? []) recordMap.set((record as any).id, record);
+    // Hồ sơ đã hủy/lưu trữ/ngưng không được còn xuất hiện trên lịch (đợt/kế hoạch con vẫn giữ trạng thái cũ sau khi hồ sơ cha bị hủy).
+    for (const record of recordsRes.data ?? []) if (!isOperationallyHiddenStatus((record as any).lifecycle_status)) recordMap.set((record as any).id, record);
   }
 
   const templateMap = new Map<string, any>();

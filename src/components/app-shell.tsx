@@ -44,6 +44,8 @@ function isChildActive(pathname: string, child: NavItem, currentWorkspaceRoot: s
   return !ALL_NAV_HREFS.some((href) => href.split("?")[0].length > own && hrefMatches(pathname, href));
 }
 
+// Nhóm là tập các module độc lập (có ít nhất một dòng là workspace) → bung thành các dòng cấp 1; nhóm chỉ là các trang của một module thì giữ 1 dòng + thanh tab.
+function isModuleGroup(group: NavGroup) { return group.children.length > 1 && group.children.some((c) => !!c.workspaceRoot); }
 const GROUPS_WITH_OWN_TABS = new Set(["operations", "document-publications", "physician-license", "infection-control"]);
 const SECTION_TABS_CSS = `
 .section-tabs{display:flex;gap:2px;padding:3px;margin:0 0 14px;background:#eef2f7;border-radius:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
@@ -141,6 +143,8 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
     const isActiveGroup = group.children.some((child) => isChildActive(pathname, child, currentWorkspaceRoot));
     const tone = GROUP_TONES[index % GROUP_TONES.length];
     if (group.children.length === 1) return renderChild(group.children[0], true, tone);
+    // Nhóm gồm nhiều module độc lập (mỗi dòng là một workspace có thanh tab riêng, vd Quản lý chất lượng): mỗi module là một dòng cấp 1.
+    if (isModuleGroup(group)) return <Fragment key={group.id}>{group.children.map((c) => renderChild(c, true, tone))}</Fragment>;
     // Sidebar chỉ hiện cấp 1: bấm nhóm là vào trang đầu của nhóm; các trang con nằm ở thanh tab ngang đầu trang (SectionTabs).
     // Khi thu gọn sidebar, di chuột vào biểu tượng vẫn bung danh sách trang con (flyout) để đi nhanh.
     const landing = group.children[0];
@@ -151,7 +155,7 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
   // Thanh tab cấp 2: các trang con của nhóm đang mở (cùng nguồn navGroups, cùng quyền với sidebar). Nhóm đã tự có thanh tab trong trang
   // (NavGroupBar: Điều hành, Văn bản, Hành nghề, KSNK) thì không lặp lại.
   const activeGroup = navGroups.find((g) => g.children.some((c) => isChildActive(pathname, c, currentWorkspaceRoot)));
-  const sectionTabs = activeGroup && activeGroup.children.length > 1 && !GROUPS_WITH_OWN_TABS.has(activeGroup.id)
+  const sectionTabs = activeGroup && activeGroup.children.length > 1 && !isModuleGroup(activeGroup) && !GROUPS_WITH_OWN_TABS.has(activeGroup.id)
     ? <nav className="section-tabs" aria-label={activeGroup.label}>
         <style>{SECTION_TABS_CSS}</style>
         {activeGroup.children.map((c) => { const on = isChildActive(pathname, c, currentWorkspaceRoot); const b = attention[c.workspaceRoot || c.href.split("?")[0]]; return <Link key={`${c.href}:${c.label}`} href={c.href} prefetch={false} aria-current={on ? "page" : undefined} className={on ? "active" : ""} onClick={() => startNavigation(c.href)}>{c.label}{b?.count ? <span className={`st-badge ${b.urgent ? "urgent" : ""}`}>{b.count > 99 ? "99+" : b.count}</span> : null}</Link>; })}
