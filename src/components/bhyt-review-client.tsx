@@ -40,7 +40,7 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
   const [summary, setSummary] = useState<Summary | null>(null);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState("NOT_CLOSED"); // mặc định ẩn ca đã đóng
   const [issue, setIssue] = useState("");
   const [risk, setRisk] = useState("");
   const [dept, setDept] = useState("");
@@ -274,7 +274,7 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
         <div className="toolbar">
           <div className="toolbar-left">
             <label className="search-box"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm mã ca, mã BN, mã dịch vụ, mô tả..." aria-label="Tìm ca" /></label>
-            <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Trạng thái" className="tc-select"><option value="">Mọi trạng thái</option>{FINDING_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select>
+            <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Trạng thái" className="tc-select"><option value="NOT_CLOSED">Chưa đóng (mặc định)</option><option value="">Tất cả, kể cả đã đóng</option>{FINDING_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select>
             <select value={issue} onChange={(e) => setIssue(e.target.value)} aria-label="Loại sai lệch" className="tc-select"><option value="">Mọi loại</option>{ISSUE_TYPES.map((s) => <option key={s} value={s}>{ISSUE_LABEL[s]}</option>)}</select>
             <select value={risk} onChange={(e) => setRisk(e.target.value)} aria-label="Mức nguy cơ" className="tc-select"><option value="">Mọi mức</option>{RISK_LEVELS.map((s) => <option key={s} value={s}>{RISK_LABEL[s]}</option>)}</select>
             <select value={dept} onChange={(e) => setDept(e.target.value)} aria-label="Khoa" className="tc-select"><option value="">Mọi khoa</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>

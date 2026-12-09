@@ -12,6 +12,8 @@ export type ResolverContext = {
   icdRules: Map<string, string[]>;
   /** Mã mục (chữ thường) → khoa (chữ thường) đã được duyệt thực hiện kỹ thuật đó. Chỉ gồm mã đã khớp danh mục kỹ thuật. */
   approvedDepartments: Map<string, Set<string>>;
+  /** Mã mục (chữ thường) thuộc chương cận lâm sàng do khoa khác thực hiện: không so khoa chỉ định với khoa được duyệt. */
+  skipDeptCheck?: Set<string>;
   /** Mã mục (chữ thường) → ICD chống chỉ định (quy tắc theo mã). */
   icdDeny?: Map<string, string[]>;
   /** Khóa tên dịch vụ đã chuẩn hóa → ICD chỉ định / chống chỉ định (quy tắc nạp từ văn bản hướng dẫn). */
@@ -177,7 +179,7 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDra
     }
     // 4) Kỹ thuật chưa được duyệt cho khoa chỉ định (chỉ xét mã đã khớp danh mục kỹ thuật).
     const approved = ctx.approvedDepartments.get(code);
-    if (approved && l.department && !approved.has(l.department.toLowerCase())) {
+    if (approved && l.department && !ctx.skipDeptCheck?.has(code) && !approved.has(l.department.toLowerCase())) {
       out.push({ case_ref: l.case_ref, department: l.department, rule_code: "TECHNIQUE_NOT_APPROVED_FOR_DEPT", issue_type: "KY_THUAT_NGOAI_DANH_MUC", risk_level: "HIGH", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: lineAmount(l), description: `Kỹ thuật chưa được duyệt cho khoa ${l.department}.` });
     }
   }
@@ -308,4 +310,10 @@ export function parseLimitLines(text: string): { limits: ReviewLimit[]; errors: 
     limits.push({ scope: scope.toUpperCase() as ReviewLimit["scope"], match_type: type.toUpperCase() as ReviewLimit["match_type"], match_value: value, max_quantity: n, note: note.join(" ").trim() || null });
   });
   return { limits, errors };
+}
+
+/** Chương cận lâm sàng (khoa chỉ định khác khoa thực hiện): chẩn đoán hình ảnh, xét nghiệm, thăm dò chức năng, giải phẫu bệnh. Nhận theo tên chương của danh mục. */
+export function isPerformingOnlyGroup(groupName: string | null | undefined): boolean {
+  const k = nameKey(groupName ?? "");
+  return /\b(dien quang|chan doan hinh anh|huyet hoc|hoa sinh|vi sinh|ky sinh trung|xet nghiem|tham do chuc nang|giai phau benh)\b/.test(k);
 }

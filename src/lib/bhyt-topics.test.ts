@@ -82,3 +82,23 @@ describe("sổ rà soát giữ từng dòng, mã người bệnh để tìm/đi�
     expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain('is("patient_code", null)');
   });
 });
+
+describe("kỹ thuật cận lâm sàng không so khoa chỉ định", () => {
+  it("nhận diện chương cận lâm sàng và bỏ qua kiểm tra khoa", async () => {
+    const { isPerformingOnlyGroup, runChecks } = await import("./bhyt-review-engine");
+    for (const g of ["18. ĐIỆN QUANG", "23. HÓA SINH", "22. HUYẾT HỌC-TRUYỀN MÁU", "24. VI SINH-KÝ SINH TRÙNG", "21. THĂM DÒ CHỨC NĂNG", "25. GIẢI PHẪU BỆNH"]) expect(isPerformingOnlyGroup(g)).toBe(true);
+    for (const g of ["02. NỘI KHOA", "10. NGOẠI KHOA", null]) expect(isPerformingOnlyGroup(g)).toBe(false);
+    const line = { case_ref: "L1", department: "khoa ung buou", icd: null, item_code: "18.0001.0001", item_name: "x", quantity: 1, unit_price: 1, amount: 1, order_date: "2026-01-01" };
+    const base = { priceCeiling: new Map(), icdRules: new Map(), approvedDepartments: new Map([["18.0001.0001", new Set(["khoa chan doan hinh anh"])]]) };
+    expect(runChecks([line], base).some((f) => f.rule_code === "TECHNIQUE_NOT_APPROVED_FOR_DEPT")).toBe(true);
+    expect(runChecks([line], { ...base, skipDeptCheck: new Set(["18.0001.0001"]) }).some((f) => f.rule_code === "TECHNIQUE_NOT_APPROVED_FOR_DEPT")).toBe(false);
+  });
+});
+
+describe("ca đã đóng mặc định được ẩn", () => {
+  it("UI mặc định NOT_CLOSED, API loại CLOSED, vẫn xem được tất cả", () => {
+    expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain('useState("NOT_CLOSED")');
+    const api = readFileSync("src/app/api/bhyt-review/route.ts", "utf8");
+    expect(api).toContain('neq("status", "CLOSED")'); expect(api).toContain('eq("status", statusFilter)');
+  });
+});

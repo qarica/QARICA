@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import readXlsxFile from "read-excel-file/node";
 import { csvToRows } from "@/lib/xlsx-rows";
 import { MAX_SOURCE_ROWS } from "@/lib/technique-sources";
-import { equivToPl1, findLinesHeader, flaggedIssueType, flaggedRuleCode, parseFlaggedLines, parseReviewLines, runChecks, nameKey, licenseKey, type ResolverContext } from "@/lib/bhyt-review-engine";
+import { equivToPl1, findLinesHeader, flaggedIssueType, flaggedRuleCode, parseFlaggedLines, parseReviewLines, runChecks, isPerformingOnlyGroup, nameKey, licenseKey, type ResolverContext } from "@/lib/bhyt-review-engine";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 import { parseXmlExtras, runXmlStandardChecks } from "@/lib/bhyt-xml-standard";
 import { runExamFeeChecks } from "@/lib/bhyt-exam-fee-rules";
@@ -103,9 +103,10 @@ export async function POST(request: Request) {
   // Kỹ thuật đã duyệt theo khoa (chỉ mã khớp danh mục kỹ thuật của bệnh viện).
   const pl1Codes = [...new Set(pl1Of.values())];
   const catalogId = new Map<string, string>();
+  const performingOnly = new Set<string>(); // mã PL1 thuộc chương cận lâm sàng
   for (const part of chunks(pl1Codes)) {
-    const { data } = await ctx.admin.from("technique_catalog_items").select("id,code").eq("organization_id", org).eq("is_active", true).in("code", part);
-    for (const t of (data ?? []) as any[]) catalogId.set(String(t.code).toLowerCase(), t.id);
+    const { data } = await ctx.admin.from("technique_catalog_items").select("id,code,group_name").eq("organization_id", org).eq("is_active", true).in("code", part);
+    for (const t of (data ?? []) as any[]) { catalogId.set(String(t.code).toLowerCase(), t.id); if (isPerformingOnlyGroup(t.group_name)) performingOnly.add(String(t.code).toLowerCase()); }
   }
   const deptNameById = new Map((deps ?? []).map((d: any) => [d.id as string, String(d.name).trim().toLowerCase()]));
   const approvedByTech = new Map<string, Set<string>>();
@@ -113,7 +114,7 @@ export async function POST(request: Request) {
     const { data } = await ctx.admin.from("technique_department_approvals").select("technique_id,department_id").eq("organization_id", org).eq("status", "APPROVED").in("technique_id", part);
     for (const a of (data ?? []) as any[]) { const s = approvedByTech.get(a.technique_id) ?? new Set<string>(); const n = deptNameById.get(a.department_id); if (n) s.add(n); approvedByTech.set(a.technique_id, s); }
   }
-  for (const [code, pl1] of pl1Of) { const id = catalogId.get(pl1.toLowerCase()); if (id) ctxData.approvedDepartments.set(code, approvedByTech.get(id) ?? new Set()); }
+  for (const [code, pl1] of pl1Of) { if (performingOnly.has(pl1.toLowerCase())) (ctxData.skipDeptCheck ??= new Set()).add(code); const id = catalogId.get(pl1.toLowerCase()); if (id) ctxData.approvedDepartments.set(code, approvedByTech.get(id) ?? new Set()); }
   // Chuẩn hóa tên khoa về chữ thường để so khớp.
   const normLines = lines.map((l) => ({ ...l, department: l.department && deptByName.has(l.department.toLowerCase()) ? l.department.toLowerCase() : null as string | null }));
   const nameOfLower = new Map((deps ?? []).map((d: any) => [String(d.name).trim().toLowerCase(), String(d.name).trim()]));
