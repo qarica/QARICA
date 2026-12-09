@@ -31,3 +31,12 @@ describe("chấm Đạt/Không đạt theo mức: UI ↔ API ↔ DB", () => {
     expect(loader).toContain("selectAllIn");
   });
 });
+
+describe("xuất kế hoạch cải tiến + bộ KSNK/Lao", () => {
+  const route = read("src/app/api/assessments/[id]/improvement-plan/route.ts");
+  it("route chỉ đọc, kiểm tra quyền, lấy tiêu chí Không đạt kèm khoa/phòng + nguy cơ", () => {
+    expect(route).toContain("has_permission");
+    expect(route).not.toMatch(/\.(insert|update|delete|upsert)\(/);
+    for (const f of ["leveled_result", "risk_level", "lead_department_id", "support_department_ids"]) expect(route).toContain(f);
+  });
+});
