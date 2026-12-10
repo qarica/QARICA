@@ -1,5 +1,6 @@
 import { normHeader, minutesBetween } from "./technique-sources";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
+import { PTTT_CDHA_PAIRS, PTTT_CDHA_RULE_CODES, PTTT_CDHA_RULE_GUIDE, runPtttCdhaChecks } from "./bhyt-pttt-cdha-rules";
 
 // Chuyên đề giám định BHYT về DỊCH VỤ KỸ THUẬT (Phụ lục 3): nhận diện theo TÊN dịch vụ, không phụ thuộc mã nội bộ của bệnh viện.
 // Căn cứ: VBHN 17/VBHN-BYT Điều 4 khoản 4 điểm a (không thanh toán DVKT thuộc quy trình của DVKT khác); TT 39/2024/TT-BYT;
@@ -38,6 +39,7 @@ export const PAIR_RULES: PairRule[] = [
   { id: "LAPAROTOMY_WITH_ULCER_REPAIR", label: "Mở bụng thăm dò cùng khâu lỗ thủng dạ dày tá tràng", todo: "Không thanh toán thêm mở bụng thăm dò, lau rửa, dẫn lưu khi đã khâu lỗ thủng.", a: re(/khau (lo )?thung (da day|ta trang)/), b: re(/mo bung tham do/), drop: "b", basis: "Chuyên đề DVKT" },
   { id: "DURAL_REPAIR_WITH_BRAIN_TUMOR", label: "Vá/tạo hình màng cứng cùng phẫu thuật u não", todo: "Cùng ngày y lệnh giữ dịch vụ giá cao, bỏ dịch vụ giá thấp.", a: re(/(cat|lay|phau thuat) u (nao|so nao)|u nao/), b: re(/(va|tao hinh) mang cung/), drop: "cheaper", basis: "Chuyên đề PTTT" },
   JOINT("goi"), JOINT("co tay"), JOINT("hang"),
+  ...PTTT_CDHA_PAIRS,
   { id: "DSA_ANGIOGRAPHY_WITH_CARDIAC_INTERVENTION", label: "Chụp động mạch DSA cùng can thiệp tim mạch", todo: "Chụp mạch nằm trong can thiệp; bỏ dịch vụ chụp động mạch DSA riêng.", a: re(/(dat|nong).*(stent|dong mach vanh)|can thiep tim mach/), b: re(/chup (dong )?mach.*(dsa|xoa nen)|chup dong mach vanh/), drop: "b", basis: "Chuyên đề DVKT" },
   { id: "THROMBUS_ASPIRATION_WITH_STENTING", label: "Hút huyết khối ĐMV cùng chụp, nong, đặt stent ĐMV", todo: "Từ chối hút huyết khối ĐMV khi thực hiện đồng thời trong chụp, nong và đặt stent.", a: re(/(nong|dat).*stent.*dong mach vanh|stent dong mach vanh/), b: re(/hut huyet khoi/), drop: "b", basis: "Chuyên đề DVKT (S054.1)" },
 ];
@@ -50,8 +52,9 @@ export const DVKT_RULE_CODES = { ...Object.fromEntries(PAIR_RULES.map((r) => [`D
   DVKT_BIOPSY_WITHOUT_PATHOLOGY: "Nội soi sinh thiết/PT ruột thừa không có giải phẫu bệnh",
   DVKT_CATHETER_IN_SURGERY: "Đặt sonde bàng quang trong cơ cấu phẫu thuật",
   DVKT_CESAREAN_DRESSING_OVER_3: "Thay băng vết mổ lấy thai từ lần thứ 4",
+  ...PTTT_CDHA_RULE_CODES,
 } as Record<string, string>;
-export const DVKT_RULE_GUIDE: Record<string, { title: string; todo: string }> = { ...Object.fromEntries(PAIR_RULES.map((r) => [`DVKT_PAIR_${r.id}`, { title: r.label, todo: r.todo }])),
+export const DVKT_RULE_GUIDE: Record<string, { title: string; todo: string }> = { ...Object.fromEntries(PAIR_RULES.map((r) => [`DVKT_PAIR_${r.id}`, { title: r.label, todo: r.todo }])), ...PTTT_CDHA_RULE_GUIDE,
   DVKT_SEX_MISMATCH: { title: DVKT_RULE_CODES.DVKT_SEX_MISMATCH, todo: "Kiểm tra giới tính mã hóa hoặc dịch vụ chỉ định nhầm người bệnh; sửa trên HIS." },
   DVKT_OBSTETRIC_MONITOR_REPEAT: { title: DVKT_RULE_CODES.DVKT_OBSTETRIC_MONITOR_REPEAT, todo: "Chỉ thanh toán 01 lần monitoring sản khoa mỗi ngày y lệnh; bỏ các lần thừa." },
   DVKT_CHEST_DRAIN_REPEAT: { title: DVKT_RULE_CODES.DVKT_CHEST_DRAIN_REPEAT, todo: "Hút dẫn lưu liên tục tính 01 lần/ngày y lệnh; bỏ các lần thừa." },
@@ -139,5 +142,5 @@ export function runDvktChecks(lines: ReviewLine[]): FindingDraft[] {
 
   const uniq = new Map<string, FindingDraft>();
   for (const f of out) { const k = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}`; if (!uniq.has(k)) uniq.set(k, f); }
-  return [...uniq.values()];
+  return [...uniq.values(), ...runPtttCdhaChecks(lines)];
 }
