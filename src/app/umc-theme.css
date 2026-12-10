@@ -1145,3 +1145,7 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .technique-catalog button.tc-kpi-action{text-align:left;cursor:pointer;font:inherit;color:inherit;width:100%}
 .workspace-app .technique-catalog button.tc-kpi-action:hover{box-shadow:0 0 0 2px rgba(29,78,216,.18)}
 .workspace-app .technique-catalog button.tc-kpi-action:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+/* Sổ rà soát BHYT: cột Sai lệch có bề rộng tối thiểu, các cột còn lại gọn để bảng không phải kéo ngang */
+.workspace-app th.bhyt-col-desc{min-width:200px}
+.workspace-app .bhyt-dept{display:block;font-weight:700}
