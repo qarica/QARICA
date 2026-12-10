@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import readXlsxFile from "read-excel-file/node";
 import { csvToRows } from "@/lib/xlsx-rows";
 import { MAX_SOURCE_ROWS } from "@/lib/technique-sources";
-import { equivToPl1, findLinesHeader, flaggedIssueType, flaggedRuleCode, parseFlaggedLines, parseReviewLines, runChecks, isPerformingOnlyGroup, nameKey, licenseKey, type ResolverContext } from "@/lib/bhyt-review-engine";
+import { equivToPl1, findLinesHeader, flaggedIssueType, flaggedRuleCode, parseFlaggedLines, parseReviewLines, runChecks, isPerformingOnlyGroup, normDeptKey, nameKey, licenseKey, type ResolverContext } from "@/lib/bhyt-review-engine";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 import { parseXmlExtras, runXmlStandardChecks } from "@/lib/bhyt-xml-standard";
 import { runExamFeeChecks } from "@/lib/bhyt-exam-fee-rules";
@@ -58,10 +58,14 @@ export async function POST(request: Request) {
   const org = ctx.organizationId;
   const { data: deps } = await ctx.admin.from("departments").select("id,name").eq("organization_id", org).eq("is_active", true);
   const deptByName = new Map((deps ?? []).map((d: any) => [String(d.name).trim().toLowerCase(), d.id as string]));
+  // Khớp tên khoa theo khóa chuẩn hóa (bỏ dấu, bỏ tiền tố Khoa/Phòng...): "Khoa Ung bướu" ≡ "ung bướu". Khóa trùng nhau giữa 2 khoa thì không đoán (coi như không nhận dạng).
+  const lowerByKey = new Map<string, string | null>();
+  for (const d of (deps ?? []) as any[]) { const key = normDeptKey(String(d.name)), lower = String(d.name).trim().toLowerCase(); lowerByKey.set(key, lowerByKey.has(key) && lowerByKey.get(key) !== lower ? null : lower); }
+  const resolveDept = (name: string | null | undefined): string | null => { if (!name) return null; const lower = name.trim().toLowerCase(); if (deptByName.has(lower)) return lower; return lowerByKey.get(normDeptKey(name)) ?? null; };
   // Khoa không nhận dạng được thì bỏ qua kiểm tra theo khoa (tránh báo sai do khác cách gọi tên).
   let unknownDept = 0;
-  for (const l of parsed.lines) { if (l.department && !deptByName.has(l.department.trim().toLowerCase())) { unknownDept++; } }
-  const lines = parsed.lines.map((l) => ({ ...l, department: l.department && deptByName.has(l.department.trim().toLowerCase()) ? l.department.trim() : l.department }));
+  for (const l of parsed.lines) { if (l.department && !resolveDept(l.department)) { unknownDept++; } }
+  const lines = parsed.lines.map((l) => ({ ...l, department: l.department && resolveDept(l.department) ? l.department.trim() : l.department }));
 
   const itemCodes = [...new Set(lines.map((l) => l.item_code))];
   const ctxData: ResolverContext = { priceCeiling: new Map(), icdRules: new Map(), approvedDepartments: new Map() };
@@ -118,7 +122,7 @@ export async function POST(request: Request) {
   }
   for (const [code, pl1] of pl1Of) { if (performingOnly.has(pl1.toLowerCase())) (ctxData.skipDeptCheck ??= new Set()).add(code); const id = catalogId.get(pl1.toLowerCase()); if (id) ctxData.approvedDepartments.set(code, approvedByTech.get(id) ?? new Set()); }
   // Chuẩn hóa tên khoa về chữ thường để so khớp.
-  const normLines = lines.map((l) => ({ ...l, department: l.department && deptByName.has(l.department.toLowerCase()) ? l.department.toLowerCase() : null as string | null }));
+  const normLines = lines.map((l) => ({ ...l, department: resolveDept(l.department) }));
   const nameOfLower = new Map((deps ?? []).map((d: any) => [String(d.name).trim().toLowerCase(), String(d.name).trim()]));
 
   // Chuẩn dữ liệu XML (QĐ 130/4750/3176/3556): chỉ chạy khi file có cột XML; lương cơ sở do người dùng nhập (không hard-code).
@@ -173,6 +177,12 @@ export async function POST(request: Request) {
   const entries = [...backfill.entries()];
   for (let i = 0; i < entries.length; i += 20) {
     await Promise.all(entries.slice(i, i + 20).map(([code, cases]) => ctx.admin.from("bhyt_review_findings").update({ patient_code: code }).eq("organization_id", org).eq("source", "IMPORT").is("patient_code", null).in("case_ref", [...cases])));
+  }
+  // Ca đã có nhưng trước đây chưa nhận dạng được khoa: bổ sung khoa (chỉ điền chỗ trống, không ghi đè).
+  const deptBackfill = new Map<string, Set<string>>();
+  for (const d of drafts) { const id = d.department ? deptByName.get(d.department.toLowerCase()) : null; if (id && !isNew(d)) deptBackfill.set(id, (deptBackfill.get(id) ?? new Set()).add(d.case_ref)); }
+  for (const [deptId, cases] of deptBackfill) {
+    for (const part of chunks([...cases], 100)) await ctx.admin.from("bhyt_review_findings").update({ department_id: deptId }).eq("organization_id", org).eq("source", "IMPORT").is("department_id", null).in("case_ref", part);
   }
   const duplicatesTotal = drafts.length - inserted;
   await bhytAudit(ctx.admin, ctx.user.id, org, "BHYT_REVIEW_IMPORT", null, { ...summary, inserted, duplicates: duplicatesTotal }, "Nhập file HIS và chạy rà soát rủi ro BHYT.");

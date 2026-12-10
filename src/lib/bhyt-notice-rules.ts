@@ -30,7 +30,12 @@ const isNasalPolyp = (l: ReviewLine) => /cat polyp mui/.test(k(l));
 const isEarWax = (l: ReviewLine) => /lay nut bieu bi/.test(k(l));
 const isEntEndo = (l: ReviewLine) => /noi soi (tai|mui|hong|thanh quan)/.test(k(l)) && !isEarWax(l) && !/phau thuat|mo xoang|cat polyp/.test(k(l));
 const isThyroidUs = (l: ReviewLine) => /sieu am tuyen giap/.test(k(l));
-const isNeckUs = (l: ReviewLine) => /sieu am (hach|phan mem)/.test(k(l)) && /(co|hach)/.test(k(l));
+// "cổ" và "cơ" cùng thành "co" khi bỏ dấu ("Siêu âm phần mềm (da, tổ chức dưới da, cơ)" bị tính nhầm là vùng cổ): kiểm trên chữ có dấu khi tên có dấu.
+const isNeckUs = (l: ReviewLine) => {
+  if (!/sieu am (hach|phan mem)/.test(k(l))) return false;
+  const raw = (l.item_name ?? "").toLowerCase().normalize("NFC");
+  return /[^\u0000-\u007f]/.test(raw) ? /(^|[^\p{L}])(cổ|hạch)($|[^\p{L}])/u.test(raw) : /\b(co|hach)\b/.test(raw);
+};
 const isHdf = (l: ReviewLine) => /(hemodiafiltration|\bhdf\b|tham tach sieu loc)/.test(k(l));
 const isHd = (l: ReviewLine) => /than nhan tao/.test(k(l)) && !isHdf(l);
 const isNs1 = (l: ReviewLine) => code(l).startsWith("24.0184") || /dengue.*(ns1|khang nguyen)/.test(k(l));
@@ -76,7 +81,8 @@ export function runNoticeChecks(lines: ReviewLine[]): FindingDraft[] {
     // Thận nhân tạo: một buổi lọc một công; HDF Online thay thế một buổi HD, không tính thêm HD cùng buổi; trong tháng cần rà log máy/y lệnh.
     const hds = g.filter(isHd), hdfs = g.filter(isHdf);
     for (const h of hds) { const f = hdfs.find((x) => sameDay(x, h)); if (f) out.push(mk(h, "HD_WITH_HDF_SAME_DAY", "HIGH", `Cùng ngày đã có HDF Online (${f.item_code}); HDF thay thế một buổi HD, không tính thêm HD cùng buổi.`)); }
-    for (const f of hdfs) { const m = hds.filter((x) => month(x) && month(x) === month(f)); if (m.length && !hds.some((x) => sameDay(x, f))) out.push(mk(f, "HD_AND_HDF_SAME_MONTH", "LOW", `Trong tháng ${month(f)} ca có cả HD (${m.length} lượt) và HDF Online; cần rà log máy, y lệnh, giờ lọc để bảo đảm một buổi một công.`)); }
+    // Cùng tháng chỉ là tín hiệu cần rà log máy (HDF thay một buổi HD là hợp lệ): không ước tính tiền nguy cơ, để không làm phồng tổng.
+    for (const f of hdfs) { const m = hds.filter((x) => month(x) && month(x) === month(f)); if (m.length && !hds.some((x) => sameDay(x, f))) out.push({ ...mk(f, "HD_AND_HDF_SAME_MONTH", "LOW", `Trong tháng ${month(f)} ca có cả HD (${m.length} lượt) và HDF Online; cần rà log máy, y lệnh, giờ lọc để bảo đảm một buổi một công.`), amount_at_risk: null }); }
     // Test nhanh Dengue: NS1 (ngày bệnh 1–4) và IgM/IgG (từ ngày 5) — cùng ca có cả hai thì xem lại ngày bệnh (không có cột ngày bệnh trong file).
     const ns1 = g.find(isNs1), ab = g.find(isDengueAb);
     if (ns1 && ab) out.push(mk(ab, "DENGUE_NS1_AND_ANTIBODY", "LOW", `Ca có cả test NS1 (${ns1.item_code}) và IgM/IgG (${ab.item_code}); cần đối chiếu ngày bệnh ghi trong hồ sơ (NS1 ngày 1–4; IgM/IgG từ ngày 5).`));

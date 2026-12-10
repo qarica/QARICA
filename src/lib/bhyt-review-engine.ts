@@ -147,16 +147,22 @@ export function flaggedIssueType(topic: string): IssueType {
   return "KHAC";
 }
 
+/** Khóa so khớp tên khoa: bỏ dấu, chữ thường, bỏ tiền tố "Khoa/Phòng/Đơn vị/Tổ" và khoảng trắng thừa ("Khoa Ung bướu" ≡ "ung buou"). */
+export const normDeptKey = (name: string) => normHeader(name).replace(/^(khoa|phong|don vi|to)\s+/, "").replace(/\s+/g, " ").trim();
+/** Dòng giường nằm theo ngày (mã giường dạng K03.NO1 của HIS hoặc tên có "giường"): lặp trong ca là hiển nhiên. */
+export const isBedDayLine = (l: ReviewLine) => /^K\d{2}\.[A-Z]{2}\d$/i.test(l.item_code.trim()) || /giuong/.test(normHeader(l.item_name ?? ""));
 const lineAmount = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
 
 export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDraft[] {
   const out: FindingDraft[] = [];
   const seen = new Map<string, number>();
+  const groupAmount = new Map<string, number>(); const firstAmount = new Map<string, number>();
   for (const l of lines) {
     const code = l.item_code.toLowerCase();
     // 1) Cận lâm sàng/dịch vụ lặp trong cùng ca (cùng ngày nếu có ngày).
     const key = `${l.case_ref.toLowerCase()}|${code}|${l.order_date ?? ""}`;
     seen.set(key, (seen.get(key) ?? 0) + 1);
+    groupAmount.set(key, (groupAmount.get(key) ?? 0) + (lineAmount(l) ?? 0)); if (!firstAmount.has(key)) firstAmount.set(key, lineAmount(l) ?? 0);
     // 2) Đơn giá vượt trần BHYT theo Nghị quyết.
     const ceiling = ctx.priceCeiling.get(code);
     if (ceiling !== undefined && l.unit_price !== null && l.unit_price > ceiling) {
@@ -180,7 +186,7 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDra
     // 4) Kỹ thuật chưa được duyệt cho khoa chỉ định (chỉ xét mã đã khớp danh mục kỹ thuật).
     const approved = ctx.approvedDepartments.get(code);
     if (approved && l.department && !ctx.skipDeptCheck?.has(code) && !approved.has(l.department.toLowerCase())) {
-      out.push({ case_ref: l.case_ref, department: l.department, rule_code: "TECHNIQUE_NOT_APPROVED_FOR_DEPT", issue_type: "KY_THUAT_NGOAI_DANH_MUC", risk_level: "HIGH", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: lineAmount(l), description: `Kỹ thuật chưa được duyệt cho khoa ${l.department}.` });
+      out.push({ case_ref: l.case_ref, department: l.department, rule_code: "TECHNIQUE_NOT_APPROVED_FOR_DEPT", issue_type: "KY_THUAT_NGOAI_DANH_MUC", risk_level: "HIGH", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: lineAmount(l), description: `Kỹ thuật chưa được duyệt cho ${/^(khoa|phong|don vi|to)\b/.test(normHeader(l.department ?? "")) ? "" : "khoa "}${l.department}.` });
     }
   }
   // 5) Hai dịch vụ không được thanh toán đồng thời xuất hiện trong cùng ca (cùng ngày nếu có ngày).
@@ -221,9 +227,10 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDra
   const emitted = new Set<string>();
   for (const l of lines) {
     const key = `${l.case_ref.toLowerCase()}|${l.item_code.toLowerCase()}|${l.order_date ?? ""}`;
-    if ((seen.get(key) ?? 0) > 1 && !emitted.has(key)) {
+    // Dòng giường theo ngày lặp nhiều lần trong ca là bình thường (mỗi ngày nằm viện một dòng), không phải chỉ định lặp.
+    if ((seen.get(key) ?? 0) > 1 && !emitted.has(key) && !isBedDayLine(l)) {
       emitted.add(key);
-      out.push({ case_ref: l.case_ref, department: l.department, rule_code: "DUPLICATE_ITEM", issue_type: "CAN_LAM_SANG_LAP", risk_level: "LOW", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: lineAmount(l), description: `Mục xuất hiện ${seen.get(key)} lần trong cùng ca${l.order_date ? " cùng ngày" : ""}.` });
+      out.push({ case_ref: l.case_ref, department: l.department, rule_code: "DUPLICATE_ITEM", issue_type: "CAN_LAM_SANG_LAP", risk_level: "LOW", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: Math.max(0, (groupAmount.get(key) ?? 0) - (firstAmount.get(key) ?? 0)), description: `Mục xuất hiện ${seen.get(key)} lần trong cùng ca${l.order_date ? " cùng ngày" : ""}.` });
     }
   }
   // Một ca + quy tắc + mã mục chỉ một dòng kết quả.

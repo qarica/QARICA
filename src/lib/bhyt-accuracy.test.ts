@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { isBedDayLine, normDeptKey, runChecks, type ReviewLine } from "./bhyt-review-engine";
+import { runNoticeChecks } from "./bhyt-notice-rules";
+
+const line = (o: Partial<ReviewLine>): ReviewLine => ({ case_ref: "C1", department: null, icd: null, item_code: "X", item_name: null, quantity: 1, unit_price: 100, amount: 100, order_date: "2026-01-01", ...o });
+const ctx = { priceCeiling: new Map(), icdRules: new Map(), approvedDepartments: new Map() };
+
+describe("chỉ định lặp: không báo dòng giường theo ngày, tiền nguy cơ chỉ là phần lặp thêm", () => {
+  it("giường nằm theo ngày lặp nhiều lần trong ca không bị báo", () => {
+    const beds = Array.from({ length: 7 }, () => line({ item_code: "K03.NO1", amount: 500 }));
+    expect(runChecks(beds, ctx).filter((f) => f.rule_code === "DUPLICATE_ITEM")).toHaveLength(0);
+    expect(isBedDayLine(line({ item_code: "K48.NO1" }))).toBe(true); expect(isBedDayLine(line({ item_code: "03.0001.0001", item_name: "Ngày giường bệnh nội khoa" }))).toBe(true);
+    expect(isBedDayLine(line({ item_code: "24.0001.1714" }))).toBe(false);
+  });
+  it("dịch vụ khác lặp 3 lần: tiền nguy cơ = tổng trừ dòng đầu (không phải cả dòng đầu)", () => {
+    const f = runChecks([line({ item_code: "16.0068.1031", amount: 200 }), line({ item_code: "16.0068.1031", amount: 200 }), line({ item_code: "16.0068.1031", amount: 200 })], ctx).filter((x) => x.rule_code === "DUPLICATE_ITEM");
+    expect(f).toHaveLength(1); expect(f[0].amount_at_risk).toBe(400);
+  });
+});
+describe("siêu âm vùng cổ: 'cơ' không bị nhầm thành 'cổ'", () => {
+  const us = (name: string) => line({ item_code: "18.0044.0001", item_name: name });
+  const thyroid = line({ item_code: "18.0001.0001", item_name: "Siêu âm tuyến giáp" });
+  it("phần mềm (da, tổ chức dưới da, cơ) cùng siêu âm giáp → không báo", () => {
+    expect(runNoticeChecks([thyroid, us("Siêu âm phần mềm (da, tổ chức dưới da, cơ….)")]).filter((f) => f.rule_code === "THYROID_US_WITH_NECK_US")).toHaveLength(0);
+  });
+  it("hạch vùng cổ cùng siêu âm giáp → vẫn báo", () => {
+    expect(runNoticeChecks([thyroid, us("Siêu âm hạch vùng cổ")]).filter((f) => f.rule_code === "THYROID_US_WITH_NECK_US")).toHaveLength(1);
+    expect(runNoticeChecks([thyroid, us("Siêu âm phần mềm vùng cổ")]).filter((f) => f.rule_code === "THYROID_US_WITH_NECK_US")).toHaveLength(1);
+  });
+});
+describe("HD + HDF cùng tháng chỉ là tín hiệu rà soát, không ước tính tiền", () => {
+  it("amount_at_risk null; cùng ngày vẫn tính tiền", () => {
+    const hd = line({ item_code: "01.0175.0196", item_name: "Thận nhân tạo thường quy", order_date: "2026-06-01", amount: 588500 });
+    const hdf = line({ item_code: "02.0209.0194", item_name: "Lọc máu HDF-Online (Hemodiafiltration Online)", order_date: "2026-06-12", amount: 1570000 });
+    const m = runNoticeChecks([hd, hdf]).filter((f) => f.rule_code === "HD_AND_HDF_SAME_MONTH");
+    expect(m).toHaveLength(1); expect(m[0].amount_at_risk).toBeNull();
+    const d = runNoticeChecks([hd, { ...hdf, order_date: "2026-06-01" }]).filter((f) => f.rule_code === "HD_WITH_HDF_SAME_DAY");
+    expect(d[0].amount_at_risk).toBe(588500);
+  });
+});
+describe("khớp tên khoa", () => {
+  it("bỏ dấu, bỏ tiền tố Khoa/Phòng/Đơn vị", () => {
+    expect(normDeptKey("Khoa Ung bướu")).toBe(normDeptKey("ung bướu"));
+    expect(normDeptKey("Đơn vị Lọc máu")).toBe("loc mau");
+    expect(normDeptKey("Khoa Nội tổng quát")).not.toBe(normDeptKey("Khoa Ngoại tổng quát"));
+  });
+});
