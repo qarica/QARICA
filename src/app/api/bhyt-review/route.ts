@@ -13,7 +13,10 @@ export async function GET(request: Request) {
   const todayStr = vnToday();
   const applyFilters = (qb: any) => applyFindingFilters(qb, ctx.organizationId, sp, todayStr, ctx.scope);
   const query = applyFilters(ctx.admin.from("bhyt_review_findings").select(FINDING_SELECT + ",source,rule_code,item_code,item_name", { count: "exact" }));
-  const { data, error, count } = await query.order("review_date", { ascending: false }).order("created_at", { ascending: false }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+  // Xem theo một lô (file): đúng thứ tự dòng như file gốc; các trường hợp khác: mới nhất trước.
+  const inBatch = /^[0-9a-f-]{36}$/i.test((sp.get("batch_id") ?? "").trim());
+  const ordered = inBatch ? query.order("source_row_no", { ascending: true, nullsFirst: false }).order("created_at", { ascending: true }) : query.order("review_date", { ascending: false }).order("created_at", { ascending: false });
+  const { data, error, count } = await ordered.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   // Tổng số ca/tiền nguy cơ theo đúng bộ lọc hiện tại và theo khoa (đọc từng 1.000 dòng, tối đa 30.000 dòng).
   const byDept = new Map<string, { count: number; amount: number }>();

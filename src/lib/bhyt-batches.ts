@@ -1,0 +1,10 @@
+// Lô nhập sổ rà soát BHYT: loại, nhãn và quy tắc cộng tiền dùng chung giữa API, trang và test.
+export const BATCH_KINDS = ["SELF_CHECK", "TOPIC", "QUARTERLY", "OTHER"] as const;
+export type BatchKind = (typeof BATCH_KINDS)[number];
+export const BATCH_KIND_LABEL: Record<BatchKind, string> = { SELF_CHECK: "Bệnh viện tự kiểm tra", TOPIC: "Giám định chuyên đề", QUARTERLY: "Giám định quý", OTHER: "Khác" };
+/** Tự kiểm tra là phát hiện nội bộ, chưa phải khoản BHXH nêu: không cộng vào tiền theo quý/chuyên đề/tổng hợp bác sĩ. */
+export const COUNTS_TOWARD_TOTAL: Record<BatchKind, boolean> = { SELF_CHECK: false, TOPIC: true, QUARTERLY: true, OTHER: true };
+export const OBJECT_TYPES = ["DRUG", "TECHNIQUE", "SUPPLY", "OTHER"] as const;
+export const OBJECT_LABEL: Record<(typeof OBJECT_TYPES)[number], string> = { DRUG: "Thuốc", TECHNIQUE: "Dịch vụ kỹ thuật", SUPPLY: "Vật tư y tế", OTHER: "Khác" };
+export const isPeriod = (v: unknown) => typeof v === "string" && /^\d{4}-Q[1-4]$/.test(v);
+export const batchTitle = (b: { kind: string; label: string; period?: string | null; source_file?: string | null }) => `${BATCH_KIND_LABEL[b.kind as BatchKind] ?? b.kind} · ${b.label}${b.source_file ? ` · ${b.source_file}` : ""}`;

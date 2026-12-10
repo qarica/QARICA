@@ -30,6 +30,14 @@ export async function POST(request: Request) {
   const mode = String(param("mode") ?? "preview");
   // Tên file người dùng đã chọn (chỉ để truy nguồn ca; bỏ phần đường dẫn, cắt tối đa 200 ký tự).
   const sourceFile = String(param("file_name") ?? (!isJson && form?.get("file") instanceof File ? (form.get("file") as File).name : "")).split(/[\\/]/).pop()!.trim().slice(0, 200) || null;
+  // Lô nhập: ca ghi vào đúng một lô (một file); số thứ tự dòng tiếp nối giữa các phần để xem lại đúng như file gốc.
+  const batchId = String(param("batch_id") ?? "").trim() || null;
+  const rowOffset = Math.max(0, Math.floor(Number(param("row_offset")) || 0));
+  if (batchId) {
+    const { data: batch } = await ctx.admin.from("bhyt_import_batches").select("id").eq("id", batchId).eq("organization_id", ctx.organizationId).maybeSingle();
+    if (!batch) return NextResponse.json({ error: "Không tìm thấy lô nhập." }, { status: 400 });
+  }
+  if (String(param("mode") ?? "preview") === "commit" && !batchId) return NextResponse.json({ error: "Cần chọn loại và tạo lô nhập trước khi ghi." }, { status: 400 });
   let rows: unknown[][];
   if (isJson) {
     if (!Array.isArray(body?.rows) || !body.rows.every((r: unknown) => Array.isArray(r))) return NextResponse.json({ error: "Dữ liệu gửi lên không hợp lệ." }, { status: 400 });
@@ -49,7 +57,7 @@ export async function POST(request: Request) {
   }
 
   // File BHXH nêu sai sót (mỗi sheet một chuyên đề): đưa thẳng vào sổ để theo dõi giải trình, không chạy bộ quy tắc tự phát hiện.
-  if (String(param("kind") ?? "") === "INSURER") return importFlagged(ctx, mode, rows, String(param("topic") ?? "").trim().slice(0, 80) || "BHXH nêu", sourceFile);
+  if (String(param("kind") ?? "") === "INSURER") return importFlagged(ctx, mode, rows, String(param("topic") ?? "").trim().slice(0, 80) || "BHXH nêu", sourceFile, batchId, rowOffset);
 
   const parsed = parseReviewLines(rows);
   if (parsed.missing.length) return NextResponse.json({ error: `Thiếu cột bắt buộc: ${parsed.missing.join(", ")}.` }, { status: 400 });
@@ -146,14 +154,15 @@ export async function POST(request: Request) {
   const caseRefs = [...new Set(drafts.map((d) => d.case_ref))];
   const existing = new Set<string>();
   for (const part of chunks(caseRefs)) {
-    const { data } = await ctx.admin.from("bhyt_review_findings").select("case_ref,rule_code,item_code").eq("organization_id", org).eq("source", "IMPORT").in("case_ref", part);
+    if (!batchId) break;
+    const { data } = await ctx.admin.from("bhyt_review_findings").select("case_ref,rule_code,item_code").eq("organization_id", org).eq("batch_id", batchId).eq("source", "IMPORT").in("case_ref", part);
     for (const e of (data ?? []) as any[]) existing.add(`${String(e.case_ref).toLowerCase()}|${e.rule_code}|${String(e.item_code ?? "").toLowerCase()}`);
   }
   const isNew = (d: { case_ref: string; rule_code: string; item_code: string }) => !existing.has(`${d.case_ref.toLowerCase()}|${d.rule_code}|${d.item_code.toLowerCase()}`);
   if (mode !== "commit") return NextResponse.json({ ok: true, preview: true, ...summary, new_findings: drafts.filter(isNew).length, duplicates: drafts.filter((d) => !isNew(d)).length, sample: drafts.slice(0, 20) });
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
-  const fresh = drafts.filter((d) => !existing.has(`${d.case_ref.toLowerCase()}|${d.rule_code}|${d.item_code.toLowerCase()}`)).map((d) => ({
-    organization_id: org, review_date: d.order_date ?? today, department_id: d.department ? deptByName.get(d.department.toLowerCase()) ?? null : null,
+  const fresh = drafts.map((d, i) => ({ d, row_no: rowOffset + i + 1 })).filter(({ d }) => !existing.has(`${d.case_ref.toLowerCase()}|${d.rule_code}|${d.item_code.toLowerCase()}`)).map(({ d, row_no }) => ({
+    batch_id: batchId, source_row_no: row_no, organization_id: org, review_date: d.order_date ?? today, department_id: d.department ? deptByName.get(d.department.toLowerCase()) ?? null : null,
     case_ref: d.case_ref, patient_code: d.patient_code ? String(d.patient_code).slice(0, 60) : null, issue_type: d.issue_type, risk_level: d.risk_level, amount_at_risk: d.amount_at_risk === null ? null : Math.round(d.amount_at_risk),
     description: d.description, source: "IMPORT", source_file: sourceFile, rule_code: d.rule_code, item_code: d.item_code, item_name: d.item_name, created_by: ctx.user.id, updated_by: ctx.user.id,
     ordering_staff_code: d.ordering_staff ?? null, performing_staff_code: d.performing_staff ?? null,
@@ -189,7 +198,7 @@ export async function POST(request: Request) {
   return NextResponse.json({ ok: true, ...summary, inserted, duplicates: duplicatesTotal });
 }
 
-async function importFlagged(ctx: { admin: any; organizationId: string; user: { id: string } }, mode: string, rows: unknown[][], topic: string, sourceFile: string | null) {
+async function importFlagged(ctx: { admin: any; organizationId: string; user: { id: string } }, mode: string, rows: unknown[][], topic: string, sourceFile: string | null, batchId: string | null, rowOffset: number) {
   const parsed = parseFlaggedLines(rows);
   if (parsed.missing.length) return NextResponse.json({ error: `Sheet "${topic}" thiếu cột bắt buộc: ${parsed.missing.join(", ")}.` }, { status: 400 });
   if (!parsed.lines.length) return NextResponse.json({ ok: true, flagged: true, topic, lines: 0, skipped: parsed.skipped, findings: 0, inserted: 0, duplicates: 0 });
@@ -215,11 +224,12 @@ async function importFlagged(ctx: { admin: any; organizationId: string; user: { 
   const existing = new Set<string>();
   const caseRefs = [...new Set([...uniq.values()].map((l) => l.case_ref))];
   for (const part of chunks(caseRefs)) {
-    const { data } = await ctx.admin.from("bhyt_review_findings").select("case_ref,rule_code,item_code").eq("organization_id", org).eq("source", "IMPORT").eq("rule_code", rule_code).in("case_ref", part);
+    if (!batchId) break;
+    const { data } = await ctx.admin.from("bhyt_review_findings").select("case_ref,rule_code,item_code").eq("organization_id", org).eq("batch_id", batchId).eq("source", "IMPORT").eq("rule_code", rule_code).in("case_ref", part);
     for (const e of (data ?? []) as any[]) existing.add(`${String(e.case_ref).toLowerCase()}|${e.rule_code}|${String(e.item_code ?? "").toLowerCase()}`);
   }
-  const fresh = [...uniq.entries()].filter(([k]) => !existing.has(k)).map(([, l]) => ({
-    organization_id: org, review_date: l.order_date ?? today, department_id: l.department ? deptByName.get(l.department.trim().toLowerCase()) ?? null : null,
+  const fresh = [...uniq.entries()].map(([k, l], i) => ({ k, l, row_no: rowOffset + i + 1 })).filter(({ k }) => !existing.has(k)).map(({ l, row_no }) => ({
+    batch_id: batchId, source_row_no: row_no, organization_id: org, review_date: l.order_date ?? today, department_id: l.department ? deptByName.get(l.department.trim().toLowerCase()) ?? null : null,
     case_ref: l.case_ref, patient_code: l.patient_code ? String(l.patient_code).slice(0, 60) : null, issue_type, risk_level: "MEDIUM", amount_at_risk: amountOf(l), description: desc, source: "IMPORT", source_file: sourceFile, rule_code, item_code: l.item_code, item_name: l.item_name,
     created_by: ctx.user.id, updated_by: ctx.user.id, ordering_staff_code: l.ordering_staff, performing_staff_code: l.performing_staff,
   }));

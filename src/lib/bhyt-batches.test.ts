@@ -1,0 +1,33 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { BATCH_KINDS, COUNTS_TOWARD_TOTAL, batchTitle, isPeriod } from "./bhyt-batches";
+
+describe("lô nhập sổ rà soát BHYT", () => {
+  it("tự kiểm tra không cộng vào tiền; quý/chuyên đề có cộng", () => {
+    expect(COUNTS_TOWARD_TOTAL.SELF_CHECK).toBe(false);
+    expect(COUNTS_TOWARD_TOTAL.QUARTERLY).toBe(true);
+    expect(COUNTS_TOWARD_TOTAL.TOPIC).toBe(true);
+    expect(BATCH_KINDS).toHaveLength(4);
+  });
+  it("kiểm tra quý và nhãn", () => {
+    expect(isPeriod("2026-Q3")).toBe(true);
+    expect(isPeriod("2026-Q5")).toBe(false);
+    expect(batchTitle({ kind: "TOPIC", label: "Chuyên đề Q3", source_file: "a.xlsx" })).toBe("Giám định chuyên đề · Chuyên đề Q3 · a.xlsx");
+  });
+  it("API nhập bắt buộc lô khi ghi; số dòng nối tiếp; chống trùng theo lô", () => {
+    const imp = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
+    expect(imp).toContain("Cần chọn loại và tạo lô nhập trước khi ghi.");
+    expect(imp).toContain("source_row_no: row_no");
+    expect(imp).toContain('.eq("batch_id", batchId)');
+    const sql = readFileSync("supabase/migrations/20261210000005_bhyt_import_batches_v1.sql", "utf8");
+    expect(sql).toContain("drop index if exists public.bhyt_review_import_uidx");
+    expect(sql).toContain("(batch_id, lower(case_ref), rule_code");
+  });
+  it("API lô chỉ cho quản lý ghi; xem theo lô sắp theo dòng gốc; xuất file có lỗi gì + cần làm", () => {
+    const b = readFileSync("src/app/api/bhyt-review/batches/route.ts", "utf8");
+    expect(b.match(/bhytApiContext\("bhyt_review\.manage"\)/g)).toHaveLength(2);
+    expect(readFileSync("src/app/api/bhyt-review/route.ts", "utf8")).toContain('order("source_row_no"');
+    const ex = readFileSync("src/app/api/bhyt-review/export/route.ts", "utf8");
+    expect(ex).toContain('"Dòng trong file", "Lỗi gì", "Cần làm"');
+  });
+});

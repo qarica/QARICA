@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NumberedPager as Pager, ResultCount } from "@/components/numbered-pager";
 import { VnDateInput } from "@/components/vn-date-input";
 import { caseGuide, RISK_ICON } from "@/lib/bhyt-explain";
+import { BATCH_KINDS, BATCH_KIND_LABEL, OBJECT_TYPES, OBJECT_LABEL, batchTitle, type BatchKind } from "@/lib/bhyt-batches";
 import { NOTICE_RULE_LABEL } from "@/lib/bhyt-notice-rules";
 import { detectFileKind, isLinesSheet, type FileKind } from "@/lib/bhyt-file-detect";
 import { BhytLookupPanel } from "@/components/bhyt-lookup-panel";
@@ -16,6 +17,8 @@ type Dept = { id: string; name: string };
 type Person = { full_name: string; department_id: string | null };
 type StaffRow = { staff_code: string; practitioner_id: string | null; cnt: number; high_cnt: number; amount: number };
 type Row = Finding & { source: string; rule_code: string | null; item_code: string | null; item_name: string | null };
+type Batch = { id: string; kind: BatchKind; label: string; period: string | null; source_file: string | null; object_type: string | null; rows_checked: number | null; finding_count: number };
+type Group = { rule_code: string | null; n: number; amount: number };
 type Today = { insurer_open: number; high_open: number; explained: number; new_7d: number; overdue: number };
 type Summary = { open: number; high_open: number; amount_open: number; amount_rejected: number; by_issue: { issue_type: string; n: number }[] | null; by_department: { department_id: string | null; n: number }[] | null };
 type Preview = { lines: number; skipped: number; unknown_department_lines: number; findings: number; by_rule: Record<string, number>; rules_loaded: number; name_rules_matched: number; staff_codes: number; staff_resolved: number; price_checked_items: number; dept_checked_items: number; sample?: { case_ref: string; description: string; risk_level: string }[]; inserted?: number; duplicates?: number; new_findings?: number };
@@ -51,6 +54,15 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [dept, setDept] = useState("");
   const [quarter, setQuarter] = useState("");
   const [origin, setOrigin] = useState("");
+  const [batches, setBatches] = useState<Batch[]>([]);
+  const [groups, setGroups] = useState<Group[]>([]);
+  const [kindFilter, setKindFilter] = useState("");
+  const [batchFilter, setBatchFilter] = useState("");
+  const [groupFilter, setGroupFilter] = useState("");
+  const [importKind, setImportKind] = useState("");
+  const [importLabel, setImportLabel] = useState("");
+  const [importPeriod, setImportPeriod] = useState("");
+  const [importObject, setImportObject] = useState("");
   const [newDays, setNewDays] = useState("");
   const [overdue, setOverdue] = useState("");
   const [sentFilter, setSentFilter] = useState("");
@@ -81,9 +93,10 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
 
   const filterParams = useCallback(() => {
     const sp = new URLSearchParams();
-    for (const [k, v] of [["status", status], ["issue_type", issue], ["risk_level", risk], ["department_id", dept], ["quarter", quarter], ["origin", origin], ["new_days", newDays], ["overdue", overdue], ["sent", sentFilter], ["staff", staff], ["q", dq]]) if (v) sp.set(k, v);
+    for (const [k, v] of [["status", status], ["issue_type", issue], ["risk_level", risk], ["department_id", dept], ["quarter", quarter], ["origin", origin], ["new_days", newDays], ["overdue", overdue], ["sent", sentFilter], ["staff", staff], ["q", dq], ["batch_id", batchFilter], ["rule_code", groupFilter]]) if (v) sp.set(k, v);
+    if (kindFilter && !batchFilter) { const ids = batches.filter((b) => b.kind === kindFilter).map((b) => b.id); sp.set("batch_ids", ids.length ? ids.join(",") : "00000000-0000-0000-0000-000000000000"); }
     return sp;
-  }, [status, issue, risk, dept, quarter, origin, newDays, overdue, sentFilter, staff, dq]);
+  }, [status, issue, risk, dept, quarter, origin, newDays, overdue, sentFilter, staff, dq, batchFilter, groupFilter, kindFilter, batches]);
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -94,14 +107,21 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
     setLoading(false);
   }, [page, filterParams]);
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { setPage(1); }, [status, issue, risk, dept, quarter, origin, newDays, overdue, sentFilter, staff, dq]);
+  useEffect(() => { setPage(1); }, [status, issue, risk, dept, quarter, origin, newDays, overdue, sentFilter, staff, dq, batchFilter, groupFilter, kindFilter]);
+  const loadBatches = useCallback(async () => {
+    if (!canManage) return;
+    try { const j = await call(`/api/bhyt-review/batches${batchFilter ? `?id=${batchFilter}` : ""}`, "GET"); setBatches(j.batches ?? []); setGroups(j.groups ?? []); } catch { /* danh sách lô chỉ để lọc */ }
+  }, [canManage, batchFilter]);
+  useEffect(() => { loadBatches(); }, [loadBatches]);
+  const importFieldsError = () => !importKind ? "Chọn loại nhập (tự kiểm tra, chuyên đề, giám định quý hoặc khác) trước khi ghi." : !importLabel.trim() ? "Nhập tên lô (ví dụ: Giám định quý 3/2026)." : (importKind === "TOPIC" || importKind === "QUARTERLY") && !importPeriod ? "Chọn quý của lô." : null;
+  const createBatch = async (fileName: string): Promise<string> => (await call("/api/bhyt-review/batches", "POST", { kind: importKind, label: importLabel.trim(), period: importPeriod || null, object_type: importObject || null, source_file: fileName })).id;
 
   const [basicSalary, setBasicSalary] = useState("");
   const [xmlStandard, setXmlStandard] = useState<"3176" | "3556">("3176");
   async function runImport(mode: "preview" | "commit") {
     const file = fileRef.current?.files?.[0];
     if (!file) { setMsg({ tone: "error", text: "Chọn file xuất từ HIS (.xlsx hoặc .csv)." }); return; }
-    if (mode === "commit" && !pending && !window.confirm("Ghi các ca nghi sai lệch vào sổ rà soát? Ca đã có (cùng mã ca + quy tắc + mã mục) được giữ nguyên, không tạo trùng.")) return;
+    if (mode === "commit" && !pending && !window.confirm("Ghi các ca nghi sai lệch vào sổ rà soát thành một lô mới? Mỗi file là một lô riêng; cùng ca ở file khác vẫn hiện riêng trong lô đó.")) return;
     setBusy(true); setMsg(null); setPreview(null);
     let done = 0;
     try {
@@ -111,6 +131,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       let kind = detectFileKind(sheets);
       if ((kind === "LINES" || kind === "INSURER") && forceKind) kind = forceKind;
       setDetected(kind);
+      if (mode === "commit" && (kind === "INSURER" || kind === "LINES")) { const err = importFieldsError(); if (err) throw new Error(err); }
       if (kind === "INSURER") { await handleInsurer(sheets, mode, file.name); return; }
       if (kind === "TOPICS") { await handleTopics(sheets, file.name, mode); return; }
       if (kind === "RULES") { setProgress(""); await importRules(mode, file); setBusy(false); return; }
@@ -119,9 +140,10 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       const chunks = sheets.filter((sh) => isLinesSheet(sh.rows)).flatMap((sh) => chunkRows(redactIdentifiers(sh.rows)));
       if (!chunks.length) throw new Error("Không có dòng dữ liệu nào trong file (kiểm tra sheet/dòng tiêu đề).");
       const agg: Preview = { lines: 0, skipped: 0, unknown_department_lines: 0, findings: 0, by_rule: {}, rules_loaded: 0, name_rules_matched: 0, staff_codes: 0, staff_resolved: 0, price_checked_items: 0, dept_checked_items: 0, sample: [], inserted: 0, duplicates: 0 };
+      const batchId = mode === "commit" ? await createBatch(file.name) : null;
       for (let i = 0; i < chunks.length; i++) {
         setProgress(`Đang ${mode === "commit" ? "ghi" : "kiểm tra"} phần ${i + 1}/${chunks.length}… (${agg.lines.toLocaleString("vi-VN")} dòng đã xử lý)`);
-        const res = await fetch("/api/bhyt-review/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, file_name: file.name, rows: chunks[i], basic_salary: basicSalary.trim() || undefined, xml_standard: xmlStandard }) });
+        const res = await fetch("/api/bhyt-review/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, file_name: file.name, batch_id: batchId ?? undefined, row_offset: agg.findings, rows: chunks[i], basic_salary: basicSalary.trim() || undefined, xml_standard: xmlStandard }) });
         const raw = await res.text();
         let j: any = null; try { j = JSON.parse(raw); } catch { /* máy chủ trả trang lỗi, không phải JSON */ }
         if (!res.ok) throw new Error(j?.error || (res.status === 413 ? "Một phần dữ liệu quá lớn so với giới hạn máy chủ." : res.status === 504 || res.status === 502 ? "Máy chủ xử lý quá lâu, hãy thử lại hoặc tách file nhỏ hơn." : `Máy chủ báo lỗi ${res.status}.`));
@@ -136,8 +158,9 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       }
       setProgress("");
       if (agg.lines === 0) throw new Error("Không đọc được dòng dữ liệu nào: kiểm tra file có cột Mã ca/Mã HSBA và Mã dịch vụ/thuốc/VTYT.");
+      if (batchId) await call("/api/bhyt-review/batches", "PATCH", { id: batchId, rows_checked: agg.lines });
       setPreview(agg);
-      if (mode === "commit") { setMsg({ tone: "success", text: `Đã ghi ${agg.inserted} ca mới (${agg.duplicates} ca đã có, bỏ qua) từ ${agg.lines.toLocaleString("vi-VN")} dòng.` }); if (fileRef.current) fileRef.current.value = ""; setPreview(null); await load(); }
+      if (mode === "commit") { setMsg({ tone: "success", text: `Đã ghi ${agg.inserted} ca mới (${agg.duplicates} ca đã có, bỏ qua) từ ${agg.lines.toLocaleString("vi-VN")} dòng.` }); if (fileRef.current) fileRef.current.value = ""; setPreview(null); await Promise.all([load(), loadBatches()]); }
     } catch (e: any) {
       setProgress("");
       setMsg({ tone: "error", text: mode === "commit" && done > 0 ? `${e.message} Đã ghi xong ${done} phần trước đó; nhập lại cùng file là an toàn (ca đã có được giữ nguyên, không tạo trùng).` : e.message });
@@ -150,23 +173,26 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
     const tally: { topic: string; lines: number; findings: number }[] = [];
     let inserted = 0, duplicates = 0, cases = 0, preWarned = 0;
     const targets = sheets.filter((sh) => isLinesSheet(sh.rows));
+    const batchId = mode === "commit" ? await createBatch(fileName) : null; let offset = 0, allLines = 0;
     for (let i = 0; i < targets.length; i++) {
       const sh = targets[i]; let lines = 0, findings = 0;
       for (const ch of chunkRows(redactIdentifiers(sh.rows))) {
         setProgress(`Đang ${mode === "commit" ? "ghi" : "kiểm tra"} chuyên đề ${i + 1}/${targets.length}: ${sh.sheet}…`);
-        const j = await call("/api/bhyt-review/import", "POST", { mode, kind: "INSURER", topic: sh.sheet, file_name: fileName, rows: ch });
+        const j = await call("/api/bhyt-review/import", "POST", { mode, kind: "INSURER", topic: sh.sheet, file_name: fileName, batch_id: batchId ?? undefined, row_offset: offset, rows: ch });
+        offset += j.findings ?? 0; allLines += j.lines ?? 0;
         lines += j.lines ?? 0; findings += j.findings ?? 0; inserted += j.inserted ?? 0; duplicates += j.duplicates ?? 0; cases += j.cases ?? 0; preWarned += j.pre_warned_cases ?? 0;
       }
       tally.push({ topic: sh.sheet, lines, findings });
     }
     setProgress("");
+    if (batchId) await call("/api/bhyt-review/batches", "PATCH", { id: batchId, rows_checked: allLines });
     const total = tally.reduce((a, t) => a + t.findings, 0);
     if (mode === "preview") {
       setInsurer(tally); setPending({ kind: "INSURER", findings: total });
       setMsg({ tone: "success", text: `Nhận diện: file BHXH báo lỗi, ${tally.length} chuyên đề, ${total.toLocaleString("vi-VN")} ca. Hệ thống đã cảnh báo trước ${preWarned.toLocaleString("vi-VN")}/${cases.toLocaleString("vi-VN")} ca (cộng theo từng chuyên đề). Bấm “Ghi” để đưa vào sổ theo dõi giải trình (ca đã có thì bỏ qua).` });
     } else {
       setMsg({ tone: "success", text: `Đã ghi ${inserted} ca BHXH nêu vào sổ (${duplicates} ca đã có, bỏ qua).` });
-      setInsurer(null); setPending(null); setDetected(null); setForceKind(null); if (fileRef.current) fileRef.current.value = ""; await load();
+      setInsurer(null); setPending(null); setDetected(null); setForceKind(null); if (fileRef.current) fileRef.current.value = ""; await Promise.all([load(), loadBatches()]);
     }
     setBusy(false);
   }
@@ -312,6 +338,13 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
           <div className="panel-head"><h2>Nhập file</h2></div>
           <div className="panel-body">
             <p className="scope-note">Chỉ cần chọn một file, hệ thống tự nhận diện: file dòng dịch vụ xuất từ HIS (rà soát tự động), file thư viện chuyên đề, hoặc file quy tắc chẩn đoán. Với file HIS (.xlsx/.csv), cần có cột mã ca/mã HSBA, khoa, ICD, mã dịch vụ/thuốc/VTYT, số lượng, đơn giá, thành tiền, ngày. <strong>Không đưa họ tên, ngày sinh, CCCD</strong> (trình duyệt tự bỏ các cột này); mã người bệnh (MA_BN) được giữ để dò lại trên HIS và nối các lần khám cho quy tắc khoảng cách. Dòng dữ liệu gốc không được lưu, chỉ lưu các ca nghi sai lệch.</p>
+            <div className="form-grid two">
+              <label><span>Loại nhập *</span><select value={importKind} onChange={(e) => setImportKind(e.target.value)} aria-label="Loại nhập"><option value="">Chọn loại…</option>{BATCH_KINDS.map((k) => <option key={k} value={k}>{BATCH_KIND_LABEL[k]}</option>)}</select></label>
+              <label><span>Tên lô *</span><input value={importLabel} onChange={(e) => setImportLabel(e.target.value)} placeholder="Ví dụ: Giám định quý 3/2026" aria-label="Tên lô" /></label>
+              <label><span>Quý{importKind === "TOPIC" || importKind === "QUARTERLY" ? " *" : ""}</span><select value={importPeriod} onChange={(e) => setImportPeriod(e.target.value)} aria-label="Quý của lô"><option value="">—</option>{quarterOptions().map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select></label>
+              <label><span>Đối tượng</span><select value={importObject} onChange={(e) => setImportObject(e.target.value)} aria-label="Đối tượng"><option value="">—</option>{OBJECT_TYPES.map((k) => <option key={k} value={k}>{OBJECT_LABEL[k]}</option>)}</select></label>
+            </div>
+            <p className="subline">Mỗi file là một lô: xem lại đúng thứ tự dòng như file gốc. Lô “Bệnh viện tự kiểm tra” không được cộng vào tiền theo quý, chuyên đề hay tổng hợp bác sĩ.</p>
             <div className="tc-actions">
               <input ref={fileRef} type="file" accept=".xlsx,.csv,.tsv,.txt" aria-label="Chọn file để nhập" onChange={() => { setPreview(null); setPending(null); setInsurer(null); setDetected(null); setForceKind(null); }} />
               <button type="button" className="button secondary" disabled={busy} onClick={() => runImport("preview")}>Kiểm tra thử</button>
@@ -388,6 +421,9 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
             <select value={issue} onChange={(e) => setIssue(e.target.value)} aria-label="Loại sai lệch" className="tc-select"><option value="">Mọi loại</option>{ISSUE_TYPES.map((s) => <option key={s} value={s}>{ISSUE_LABEL[s]}</option>)}</select>
             <select value={risk} onChange={(e) => setRisk(e.target.value)} aria-label="Mức nguy cơ" className="tc-select"><option value="">Mọi mức</option>{RISK_LEVELS.map((s) => <option key={s} value={s}>{RISK_LABEL[s]}</option>)}</select>
             <select value={quarter} onChange={(e) => setQuarter(e.target.value)} aria-label="Quý" className="tc-select"><option value="">Mọi quý</option>{quarterOptions().map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select>
+            {deptView ? null : <select value={kindFilter} onChange={(e) => { setKindFilter(e.target.value); setBatchFilter(""); setGroupFilter(""); }} aria-label="Loại nhập" className="tc-select"><option value="">Mọi loại nhập</option>{BATCH_KINDS.map((k) => <option key={k} value={k}>{BATCH_KIND_LABEL[k]}</option>)}</select>}
+            {deptView ? null : <select value={batchFilter} onChange={(e) => { setBatchFilter(e.target.value); setGroupFilter(""); }} aria-label="Lô (file)" className="tc-select"><option value="">Mọi lô (file)</option>{batches.filter((b) => !kindFilter || b.kind === kindFilter).map((b) => <option key={b.id} value={b.id}>{batchTitle(b)} ({b.finding_count})</option>)}</select>}
+            {deptView || !batchFilter ? null : <select value={groupFilter} onChange={(e) => setGroupFilter(e.target.value)} aria-label="Nhóm lỗi" className="tc-select"><option value="">Mọi nhóm lỗi trong file</option>{groups.map((g) => <option key={g.rule_code ?? ""} value={g.rule_code ?? ""}>{caseGuide(g.rule_code)?.title ?? ruleLabel(g.rule_code ?? "")} ({g.n})</option>)}</select>}
             {deptView ? null : <select value={dept} onChange={(e) => setDept(e.target.value)} aria-label="Khoa" className="tc-select"><option value="">Mọi khoa</option><option value="NONE">Chưa gắn khoa</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>}
           </div>
           {canManage ? <button type="button" className="button primary" onClick={() => { setForm({ review_date: todayVn(), issue_type: "KHAC", risk_level: "MEDIUM" }); setMsg(null); }}>Ghi nhận ca</button> : null}
@@ -438,6 +474,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
             </>
           ) : null}
         </details> : null}
+        {batchFilter ? (() => { const b = batches.find((x) => x.id === batchFilter); return b ? <p className="scope-note">Đang xem lô <strong>{batchTitle(b)}</strong>: {b.finding_count.toLocaleString("vi-VN")} ca, đúng thứ tự dòng như file gốc{b.kind === "SELF_CHECK" ? ` · đã kiểm ${b.rows_checked?.toLocaleString("vi-VN") ?? "?"} dòng, phát hiện ${b.finding_count.toLocaleString("vi-VN")} ca lỗi (không cộng vào tiền quý/chuyên đề)` : ""}.</p> : null; })() : null}
         <ResultCount total={total} loading={loading} />
         <div className="bhyt-cards">
           {rows.map((r) => {
@@ -456,7 +493,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                 </header>
                 <h3 className="bhyt-card-item">{r.item_name || r.item_code || ISSUE_LABEL[r.issue_type]}</h3>
                 <p className="bhyt-card-meta">
-                  Ca {r.case_ref}{r.patient_code ? ` · BN ${r.patient_code}` : ""} · {dmy(r.review_date)}
+                  {r.source_row_no ? `Dòng ${r.source_row_no} · ` : ""}Ca {r.case_ref}{r.patient_code ? ` · BN ${r.patient_code}` : ""} · {dmy(r.review_date)}
                   {deptView ? "" : <> · <strong className="bhyt-dept-inline">{r.department_id ? deptName.get(r.department_id) || "—" : "Chưa gắn khoa"}</strong></>}
                   {person ? ` · ${person}` : ""}
                 </p>
