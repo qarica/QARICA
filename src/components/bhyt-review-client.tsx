@@ -146,14 +146,14 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
   // File BHXH báo lỗi: mỗi sheet là một chuyên đề (tên sheet). Đưa thẳng vào sổ để theo dõi giải trình, không chạy bộ quy tắc tự phát hiện.
   async function handleInsurer(sheets: { sheet: string; rows: unknown[][] }[], mode: "preview" | "commit", fileName: string) {
     const tally: { topic: string; lines: number; findings: number }[] = [];
-    let inserted = 0, duplicates = 0;
+    let inserted = 0, duplicates = 0, cases = 0, preWarned = 0;
     const targets = sheets.filter((sh) => isLinesSheet(sh.rows));
     for (let i = 0; i < targets.length; i++) {
       const sh = targets[i]; let lines = 0, findings = 0;
       for (const ch of chunkRows(redactIdentifiers(sh.rows))) {
         setProgress(`Đang ${mode === "commit" ? "ghi" : "kiểm tra"} chuyên đề ${i + 1}/${targets.length}: ${sh.sheet}…`);
         const j = await call("/api/bhyt-review/import", "POST", { mode, kind: "INSURER", topic: sh.sheet, file_name: fileName, rows: ch });
-        lines += j.lines ?? 0; findings += j.findings ?? 0; inserted += j.inserted ?? 0; duplicates += j.duplicates ?? 0;
+        lines += j.lines ?? 0; findings += j.findings ?? 0; inserted += j.inserted ?? 0; duplicates += j.duplicates ?? 0; cases += j.cases ?? 0; preWarned += j.pre_warned_cases ?? 0;
       }
       tally.push({ topic: sh.sheet, lines, findings });
     }
@@ -161,7 +161,7 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
     const total = tally.reduce((a, t) => a + t.findings, 0);
     if (mode === "preview") {
       setInsurer(tally); setPending({ kind: "INSURER", findings: total });
-      setMsg({ tone: "success", text: `Nhận diện: file BHXH báo lỗi, ${tally.length} chuyên đề, ${total.toLocaleString("vi-VN")} ca. Bấm “Ghi” để đưa vào sổ theo dõi giải trình (ca đã có thì bỏ qua).` });
+      setMsg({ tone: "success", text: `Nhận diện: file BHXH báo lỗi, ${tally.length} chuyên đề, ${total.toLocaleString("vi-VN")} ca. Hệ thống đã cảnh báo trước ${preWarned.toLocaleString("vi-VN")}/${cases.toLocaleString("vi-VN")} ca (cộng theo từng chuyên đề). Bấm “Ghi” để đưa vào sổ theo dõi giải trình (ca đã có thì bỏ qua).` });
     } else {
       setMsg({ tone: "success", text: `Đã ghi ${inserted} ca BHXH nêu vào sổ (${duplicates} ca đã có, bỏ qua).` });
       setInsurer(null); setPending(null); setDetected(null); setForceKind(null); if (fileRef.current) fileRef.current.value = ""; await load();

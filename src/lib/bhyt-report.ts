@@ -27,7 +27,7 @@ export function outcomeOf(status: string, note: string | null | undefined, outco
   return "OPEN";
 }
 
-export type ReportRow = { status: string; resolution_note: string | null; outcome_status?: string | null; amount_at_risk: number | null; rule_code: string | null; department_id: string | null };
+export type ReportRow = { case_ref?: string; status: string; resolution_note: string | null; outcome_status?: string | null; amount_at_risk: number | null; rule_code: string | null; department_id: string | null };
 type Cell = { count: number; amount: number };
 export type Breakdown = { key: string | null; total: Cell; outcomes: Record<Outcome, Cell>; confirmed: number; reviewed: number; rate: number | null };
 const emptyOutcomes = () => Object.fromEntries(OUTCOMES.map((o) => [o, { count: 0, amount: 0 }])) as Record<Outcome, Cell>;
@@ -58,4 +58,16 @@ export function previousQuarter(v: string | null | undefined): string | null {
   const m = /^(\d{4})-Q([1-4])$/.exec(v ?? ""); if (!m) return null;
   const y = Number(m[1]), q = Number(m[2]);
   return q === 1 ? `${y - 1}-Q4` : `${y}-Q${q - 1}`;
+}
+
+export const INSURER_RULE_PREFIX = "BHXH_";
+/**
+ * Độ phủ: trong các ca BHXH nêu (mã quy tắc BHXH_*), bao nhiêu ca hệ thống đã cảnh báo trước bằng một quy tắc khác (cùng mã ca).
+ * Chỉ tính ca còn trong sổ (cảnh báo sai đã xóa không còn nên tỷ lệ có thể thấp hơn thực tế). Tỷ lệ chỉ hiện khi đủ MIN_SAMPLE ca BHXH nêu.
+ */
+export function insurerCoverage(rows: { case_ref?: string; rule_code: string | null }[]) {
+  const insurer = new Set<string>(), warned = new Set<string>();
+  for (const r of rows) { const c = (r.case_ref ?? "").toLowerCase(); if (!c) continue; if ((r.rule_code ?? "").startsWith(INSURER_RULE_PREFIX)) insurer.add(c); else warned.add(c); }
+  const pre = [...insurer].filter((c) => warned.has(c)).length;
+  return { insurer_cases: insurer.size, pre_warned: pre, rate: insurer.size >= MIN_SAMPLE ? pre / insurer.size : null };
 }

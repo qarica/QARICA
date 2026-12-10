@@ -203,7 +203,14 @@ async function importFlagged(ctx: { admin: any; organizationId: string; user: { 
   const amountOf = (l: { amount: number | null; unit_price: number | null; quantity: number | null }) => { const a = l.amount ?? (l.unit_price !== null ? l.unit_price * (l.quantity ?? 1) : null); return a === null ? null : Math.round(a); };
   const drafts = parsed.lines.map((l) => ({ l, key: `${l.case_ref.toLowerCase()}|${rule_code}|${l.item_code.toLowerCase()}` }));
   const uniq = new Map(drafts.map((d) => [d.key, d.l]));
-  const summary = { ok: true, flagged: true, topic, rule_code, lines: parsed.lines.length, skipped: parsed.skipped, findings: uniq.size };
+  // Độ phủ: ca BHXH nêu mà hệ thống đã cảnh báo trước bằng quy tắc khác (cùng mã ca).
+  const flaggedCases = [...new Set([...uniq.values()].map((l) => l.case_ref.toLowerCase()))];
+  const warnedCases = new Set<string>();
+  for (const part of chunks(flaggedCases)) {
+    const { data } = await ctx.admin.from("bhyt_review_findings").select("case_ref").eq("organization_id", org).not("rule_code", "like", "BHXH\\_%").in("case_ref", part);
+    for (const e of (data ?? []) as any[]) warnedCases.add(String(e.case_ref).toLowerCase());
+  }
+  const summary = { ok: true, flagged: true, topic, rule_code, lines: parsed.lines.length, skipped: parsed.skipped, findings: uniq.size, cases: flaggedCases.length, pre_warned_cases: flaggedCases.filter((c) => warnedCases.has(c)).length };
   if (mode !== "commit") return NextResponse.json({ ...summary, preview: true, sample: [...uniq.values()].slice(0, 5).map((l) => ({ case_ref: l.case_ref, description: `${l.item_name ?? l.item_code}` })) });
   const existing = new Set<string>();
   const caseRefs = [...new Set([...uniq.values()].map((l) => l.case_ref))];
