@@ -430,18 +430,16 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         </details> : null}
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Ngày</th><th>Mã ca</th>{deptView ? null : <th>Nguồn file tải lên</th>}{deptView ? null : <th>Khoa</th>}<th>Người chỉ định / thực hiện</th><th>Sai lệch</th><th>Nguy cơ</th><th>Tiền nguy cơ</th><th>Trạng thái</th>{canManage || canRespond ? <th>Thao tác</th> : null}</tr></thead>
+            <thead><tr><th>Ngày</th><th>Mã ca</th>{deptView ? null : <th>Nguồn file tải lên</th>}<th>{deptView ? "Người chỉ định / thực hiện" : "Khoa · người chỉ định"}</th><th className="bhyt-col-desc">Sai lệch</th><th>Nguy cơ · tiền</th><th>Trạng thái</th>{canManage || canRespond ? <th>Thao tác</th> : null}</tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
                   <td>{dmy(r.review_date)}</td>
                   <td>{r.case_ref}{r.patient_code ? <span className="subline">Mã BN: {r.patient_code}</span> : null}{r.item_code ? <span className="subline">{r.item_code}{r.item_name ? ` · ${r.item_name}` : ""}</span> : null}</td>
                   {deptView ? null : <td>{r.source_file ? r.source_file : r.source === "MANUAL" ? "Nhập tay" : <span className="subline">Không rõ (nhập trước khi lưu tên file)</span>}</td>}
-                  {deptView ? null : <td>{r.department_id ? deptName.get(r.department_id) || "—" : "—"}</td>}
-                  <td>{r.ordering_staff_code || r.ordering_practitioner_id ? <>{r.ordering_practitioner_id && people[r.ordering_practitioner_id] ? people[r.ordering_practitioner_id].full_name : "Chưa nối hồ sơ hành nghề"}<span className="subline">Chỉ định: {r.ordering_staff_code || "—"}</span></> : "—"}{r.performing_staff_code && r.performing_staff_code !== r.ordering_staff_code ? <span className="subline">Thực hiện: {r.performing_practitioner_id && people[r.performing_practitioner_id] ? people[r.performing_practitioner_id].full_name : r.performing_staff_code}</span> : null}</td>
+                  <td>{deptView ? null : <strong className="bhyt-dept">{r.department_id ? deptName.get(r.department_id) || "—" : "Chưa gắn khoa"}</strong>}{r.ordering_staff_code || r.ordering_practitioner_id ? <>{r.ordering_practitioner_id && people[r.ordering_practitioner_id] ? people[r.ordering_practitioner_id].full_name : "Chưa nối hồ sơ hành nghề"}<span className="subline">Chỉ định: {r.ordering_staff_code || "—"}</span></> : "—"}{r.performing_staff_code && r.performing_staff_code !== r.ordering_staff_code ? <span className="subline">Thực hiện: {r.performing_practitioner_id && people[r.performing_practitioner_id] ? people[r.performing_practitioner_id].full_name : r.performing_staff_code}</span> : null}</td>
                   <td>{ISSUE_LABEL[r.issue_type]}<span className="subline">{r.description}</span>{r.resolution_note ? <span className="subline">Xử lý: {r.resolution_note}</span> : null}</td>
-                  <td><span className={`status-badge ${RISK_TONE[r.risk_level]}`}>{RISK_LABEL[r.risk_level]}</span></td>
-                  <td>{money(r.amount_at_risk)}</td>
+                  <td><span className={`status-badge ${RISK_TONE[r.risk_level]}`}>{RISK_LABEL[r.risk_level]}</span><span className="subline">{money(r.amount_at_risk)}</span></td>
                   <td><span className={`status-badge ${STATUS_TONE[r.status]}`}>{STATUS_LABEL[r.status]}</span>{r.sent_at ? <span className="subline">Đã gửi khoa {dmy(r.sent_at.slice(0, 10))}{r.due_date ? ` · hạn ${dmy(r.due_date)}` : ""}</span> : null}{r.status === "OPEN" && r.due_date && r.due_date < todayVn() ? <span className="status-badge danger">Quá hạn</span> : null}</td>
                   {!canManage && canRespond ? <td>{r.status === "OPEN" || r.status === "EXPLAINED" ? <button type="button" className="button small secondary" onClick={() => setRespond({ row: r, status: "EXPLAINED", note: r.resolution_note ?? "" })}>Trả lời</button> : null}</td> : null}
                   {canManage ? <td>{r.status !== "CLOSED" ? <button type="button" className="button small secondary" onClick={() => setHandle({ row: r, status: r.status === "OPEN" ? "EXPLAINED" : r.status, note: r.resolution_note ?? "" })}>Xử lý</button> : null}</td> : null}
