@@ -8,13 +8,13 @@ import { BhytLookupPanel } from "@/components/bhyt-lookup-panel";
 import { parseTopicSheets, type TopicDraft } from "@/lib/bhyt-topics";
 import { BhytTopicsPanel } from "@/components/bhyt-topics-panel";
 import { chunkRows, readHisSheets, redactIdentifiers } from "@/lib/bhyt-file-read";
-import { FINDING_STATUSES, ISSUE_LABEL, ISSUE_TYPES, RISK_LABEL, RISK_LEVELS, STATUS_LABEL, type Finding, type FindingStatus } from "@/lib/bhyt-review";
+import { FINDING_STATUSES, NOTE_TEMPLATES, ISSUE_LABEL, ISSUE_TYPES, RISK_LABEL, RISK_LEVELS, STATUS_LABEL, type Finding, type FindingStatus } from "@/lib/bhyt-review";
 
 type Dept = { id: string; name: string };
 type Person = { full_name: string; department_id: string | null };
 type StaffRow = { staff_code: string; practitioner_id: string | null; cnt: number; high_cnt: number; amount: number };
 type Row = Finding & { source: string; rule_code: string | null; item_code: string | null; item_name: string | null };
-type Today = { insurer_open: number; high_open: number; explained: number; new_7d: number };
+type Today = { insurer_open: number; high_open: number; explained: number; new_7d: number; overdue: number };
 type Summary = { open: number; high_open: number; amount_open: number; amount_rejected: number; by_issue: { issue_type: string; n: number }[] | null; by_department: { department_id: string | null; n: number }[] | null };
 type Preview = { lines: number; skipped: number; unknown_department_lines: number; findings: number; by_rule: Record<string, number>; rules_loaded: number; name_rules_matched: number; staff_codes: number; staff_resolved: number; price_checked_items: number; dept_checked_items: number; sample?: { case_ref: string; description: string; risk_level: string }[]; inserted?: number; duplicates?: number; new_findings?: number };
 const ruleLabel = (k: string) => RULE_LABEL[k] ?? (NOTICE_RULE_LABEL as Record<string, string>)[k] ?? (k.startsWith("INTERVAL_") ? `Khoảng cách giữa các lần — ${k.slice(9).replace(/_/g, ".")}` : k.startsWith("BHXH_") ? `BHXH nêu — ${k.slice(5).replace(/_/g, " ").toLowerCase()}` : k);
@@ -50,6 +50,8 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
   const [quarter, setQuarter] = useState("");
   const [origin, setOrigin] = useState("");
   const [newDays, setNewDays] = useState("");
+  const [overdue, setOverdue] = useState("");
+  const [sentFilter, setSentFilter] = useState("");
   const [tab, setTab] = useState<"ledger" | "lookup">("ledger");
   const [today, setToday] = useState<Today | null>(null);
   const [detected, setDetected] = useState<FileKind | null>(null);
@@ -74,18 +76,22 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
   const fileRef = useRef<HTMLInputElement>(null);
   const deptName = useMemo(() => new Map(departments.map((d) => [d.id, d.name])), [departments]);
 
+  const filterParams = useCallback(() => {
+    const sp = new URLSearchParams();
+    for (const [k, v] of [["status", status], ["issue_type", issue], ["risk_level", risk], ["department_id", dept], ["quarter", quarter], ["origin", origin], ["new_days", newDays], ["overdue", overdue], ["sent", sentFilter], ["staff", staff], ["q", dq]]) if (v) sp.set(k, v);
+    return sp;
+  }, [status, issue, risk, dept, quarter, origin, newDays, overdue, sentFilter, staff, dq]);
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const sp = new URLSearchParams({ page: String(page) });
-      for (const [k, v] of [["status", status], ["issue_type", issue], ["risk_level", risk], ["department_id", dept], ["quarter", quarter], ["origin", origin], ["new_days", newDays], ["staff", staff], ["q", dq]]) if (v) sp.set(k, v);
+      const sp = filterParams(); sp.set("page", String(page));
       const j = await call(`/api/bhyt-review?${sp}`, "GET");
       setRows(j.findings); setFiltered(j.filtered ?? null); setTotal(j.total); setSummary(j.summary); setToday(j.today ?? null); setPeople(j.people ?? {}); setByStaff(j.by_staff ?? []);
     } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
     setLoading(false);
-  }, [page, status, issue, risk, dept, quarter, origin, newDays, staff, dq]);
+  }, [page, filterParams]);
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { setPage(1); }, [status, issue, risk, dept, quarter, origin, newDays, staff, dq]);
+  useEffect(() => { setPage(1); }, [status, issue, risk, dept, quarter, origin, newDays, overdue, sentFilter, staff, dq]);
 
   const [basicSalary, setBasicSalary] = useState("");
   const [xmlStandard, setXmlStandard] = useState<"3176" | "3556">("3176");
@@ -211,6 +217,19 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
     } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
     setBusy(false);
   }
+  const [bulkDue, setBulkDue] = useState("");
+  const [bulkStatus, setBulkStatus] = useState<FindingStatus>("EXPLAINED");
+  const [bulkNote, setBulkNote] = useState("");
+  const [bulkPlan, setBulkPlan] = useState<{ action: "SEND" | "SET_STATUS"; affected: number; amount: number; skipped_no_department: number } | null>(null);
+  async function runBulk(action: "SEND" | "SET_STATUS", dry: boolean) {
+    setBusy(true); setMsg(null);
+    try {
+      const j = await call("/api/bhyt-review/bulk", "POST", { action, dry, filters: Object.fromEntries(filterParams()), due_date: bulkDue || undefined, status: bulkStatus, note: bulkNote });
+      if (dry) setBulkPlan({ action, affected: j.affected, amount: j.amount, skipped_no_department: j.skipped_no_department ?? 0 });
+      else { setBulkPlan(null); setMsg({ tone: "success", text: `${action === "SEND" ? "Đã gửi về khoa" : "Đã cập nhật"} ${j.affected.toLocaleString("vi-VN")} ca.` }); await load(); }
+    } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    setBusy(false);
+  }
   const [limitsText, setLimitsText] = useState<string | null>(null);
   async function openLimits() {
     try { const j = await call("/api/bhyt-review/limits", "GET"); setLimitsText((j.limits as any[]).map((l) => [l.scope, l.match_type, l.match_value, l.max_quantity, l.note ?? ""].join(" ; ")).join("\n")); } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
@@ -237,8 +256,9 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
     { label: "Đã bị xuất toán", value: money(summary.amount_rejected) },
   ] : [];
 
-  const goto = (f: { status?: string; risk?: string; origin?: string; newDays?: string }) => { setStatus(f.status ?? "NOT_CLOSED"); setRisk(f.risk ?? ""); setOrigin(f.origin ?? ""); setNewDays(f.newDays ?? ""); setIssue(""); setDept(""); setQuarter(""); setStaff(""); setQ(""); setTab("ledger"); };
+  const goto = (f: { status?: string; risk?: string; origin?: string; newDays?: string; overdue?: string }) => { setStatus(f.status ?? "NOT_CLOSED"); setRisk(f.risk ?? ""); setOrigin(f.origin ?? ""); setNewDays(f.newDays ?? ""); setOverdue(f.overdue ?? ""); setSentFilter(""); setIssue(""); setDept(""); setQuarter(""); setStaff(""); setQ(""); setTab("ledger"); };
   const todayCards = today ? [
+    { key: "od", label: "Khoa quá hạn trả lời", n: today.overdue, hint: "Nhắc khoa hoặc xử lý", on: () => goto({ status: "OPEN", overdue: "1" }) },
     { key: "ins", label: "BHXH nêu, chưa giải trình", n: today.insurer_open, hint: "Cần trả lời BHXH", on: () => goto({ status: "OPEN", origin: "INSURER" }) },
     { key: "high", label: "Nguy cơ cao, chưa xử lý", n: today.high_open, hint: "Ưu tiên xem trước", on: () => goto({ status: "OPEN", risk: "HIGH" }) },
     { key: "exp", label: "Đã giải trình, chờ duyệt", n: today.explained, hint: "Duyệt để đóng ca", on: () => goto({ status: "EXPLAINED" }) },
@@ -360,6 +380,35 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
             </table></div>
           </details>
         ) : null}
+        <details className="tc-details">
+          <summary><strong>Gửi khoa, đổi trạng thái hàng loạt, tải danh sách</strong> (áp dụng cho {total.toLocaleString("vi-VN")} ca đang lọc)</summary>
+          <p className="subline">Mọi thao tác dưới đây dùng đúng bộ lọc đang chọn ở trên (khoa, quý, loại…). Luôn xem trước số ca và số tiền rồi mới thực hiện. Gợi ý: chọn một khoa, trạng thái “Mới phát hiện”, bấm Gửi khoa.</p>
+          <div className="tc-actions">
+            <a className="button secondary" href={`/api/bhyt-review/export?${filterParams()}`} download>Tải danh sách (CSV, mở bằng Excel)</a>
+          </div>
+          {canManage ? (
+            <>
+              <h3>Gửi các ca “Mới phát hiện” về khoa</h3>
+              <div className="tc-actions">
+                <label><span>Hạn trả lời *</span><VnDateInput aria-label="Hạn trả lời" value={bulkDue} onChange={(e) => { setBulkDue(e.target.value); setBulkPlan(null); }} /></label>
+                <button type="button" className="button secondary" disabled={busy || !bulkDue} onClick={() => runBulk("SEND", true)}>Xem trước</button>
+                {bulkPlan?.action === "SEND" && bulkPlan.affected > 0 ? <button type="button" className="button primary" disabled={busy} onClick={() => runBulk("SEND", false)}>Gửi {bulkPlan.affected.toLocaleString("vi-VN")} ca</button> : null}
+              </div>
+              {bulkPlan?.action === "SEND" ? <p className="subline">Sẽ gửi {bulkPlan.affected.toLocaleString("vi-VN")} ca · tiền nguy cơ {money(bulkPlan.amount)}{bulkPlan.skipped_no_department ? ` · bỏ qua ${bulkPlan.skipped_no_department} ca chưa gắn khoa` : ""}.</p> : null}
+              <h3>Đổi trạng thái hàng loạt</h3>
+              <div className="tc-actions">
+                <select value={bulkStatus} onChange={(e) => { setBulkStatus(e.target.value as FindingStatus); setBulkPlan(null); }} aria-label="Trạng thái mới" className="tc-select">{FINDING_STATUSES.filter((s) => s !== "OPEN").map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select>
+              </div>
+              <div className="chip-row">{NOTE_TEMPLATES.map((t) => <button type="button" key={t.label} className="button small secondary" onClick={() => { setBulkNote(t.text); setBulkPlan(null); }}>{t.label}</button>)}</div>
+              <textarea rows={2} value={bulkNote} onChange={(e) => { setBulkNote(e.target.value); setBulkPlan(null); }} aria-label="Ghi chú xử lý chung" placeholder="Ghi chú xử lý chung cho các ca (bắt buộc khi điều chỉnh, xuất toán hoặc đóng)" />
+              <div className="tc-actions">
+                <button type="button" className="button secondary" disabled={busy} onClick={() => runBulk("SET_STATUS", true)}>Xem trước</button>
+                {bulkPlan?.action === "SET_STATUS" && bulkPlan.affected > 0 ? <button type="button" className="button primary" disabled={busy} onClick={() => { if (bulkStatus !== "CLOSED" || window.confirm("Đóng các ca này? Ca đã đóng không đổi trạng thái được nữa.")) void runBulk("SET_STATUS", false); }}>Áp dụng cho {bulkPlan.affected.toLocaleString("vi-VN")} ca</button> : null}
+              </div>
+              {bulkPlan?.action === "SET_STATUS" ? <p className="subline">Sẽ chuyển {bulkPlan.affected.toLocaleString("vi-VN")} ca sang “{STATUS_LABEL[bulkStatus]}” · tiền nguy cơ {money(bulkPlan.amount)}.</p> : null}
+            </>
+          ) : null}
+        </details>
         <div className="table-wrap">
           <table>
             <thead><tr><th>Ngày</th><th>Mã ca</th><th>Khoa</th><th>Người chỉ định / thực hiện</th><th>Sai lệch</th><th>Nguy cơ</th><th>Tiền nguy cơ</th><th>Trạng thái</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
@@ -373,7 +422,7 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
                   <td>{ISSUE_LABEL[r.issue_type]}<span className="subline">{r.description}</span>{r.resolution_note ? <span className="subline">Xử lý: {r.resolution_note}</span> : null}</td>
                   <td><span className={`status-badge ${RISK_TONE[r.risk_level]}`}>{RISK_LABEL[r.risk_level]}</span></td>
                   <td>{money(r.amount_at_risk)}</td>
-                  <td><span className={`status-badge ${STATUS_TONE[r.status]}`}>{STATUS_LABEL[r.status]}</span></td>
+                  <td><span className={`status-badge ${STATUS_TONE[r.status]}`}>{STATUS_LABEL[r.status]}</span>{r.sent_at ? <span className="subline">Đã gửi khoa {dmy(r.sent_at.slice(0, 10))}{r.due_date ? ` · hạn ${dmy(r.due_date)}` : ""}</span> : null}{r.status === "OPEN" && r.due_date && r.due_date < todayVn() ? <span className="status-badge danger">Quá hạn</span> : null}</td>
                   {canManage ? <td>{r.status !== "CLOSED" ? <button type="button" className="button small secondary" onClick={() => setHandle({ row: r, status: r.status === "OPEN" ? "EXPLAINED" : r.status, note: r.resolution_note ?? "" })}>Xử lý</button> : null}</td> : null}
                 </tr>
               ))}
@@ -413,6 +462,7 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
             <div className="modal-body">
               <div className="form-grid">
                 <label><span>Trạng thái</span><select value={handle.status} onChange={(e) => setHandle({ ...handle, status: e.target.value as FindingStatus })}>{FINDING_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select></label>
+                <div className="chip-row">{NOTE_TEMPLATES.map((t) => <button type="button" key={t.label} className="button small secondary" onClick={() => setHandle({ ...handle, note: t.text })}>{t.label}</button>)}</div>
                 <label><span>Ghi chú xử lý {handle.status !== "OPEN" && handle.status !== "EXPLAINED" ? "*" : ""}</span><textarea rows={3} value={handle.note} onChange={(e) => setHandle({ ...handle, note: e.target.value })} /></label>
               </div>
             </div>
