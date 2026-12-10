@@ -40,3 +40,16 @@ describe("báo cáo", () => {
     expect(readFileSync("src/lib/bhyt-report.ts", "utf8")).toContain('"Tự đóng khi đồng bộ"');
   });
 });
+
+import { insurerCoverage } from "./bhyt-report";
+describe("độ phủ: BHXH nêu mà hệ thống đã cảnh báo trước", () => {
+  const mk = (c: string, r: string) => ({ case_ref: c, rule_code: r });
+  it("đếm theo mã ca, không phân biệt hoa thường; ca BHXH nêu không tự tính là đã cảnh báo", () => {
+    const rows = [mk("A1", "BHXH_XN_LAP"), mk("a1", "DUPLICATE_ITEM"), mk("B2", "BHXH_XN_LAP"), mk("C3", "DUPLICATE_ITEM")];
+    expect(insurerCoverage(rows)).toEqual({ insurer_cases: 2, pre_warned: 1, rate: null });
+  });
+  it("đủ mẫu thì có tỷ lệ", () => {
+    const rows = Array.from({ length: MIN_SAMPLE }, (_, i) => mk("C" + i, "BHXH_X")).concat(Array.from({ length: MIN_SAMPLE / 2 }, (_, i) => mk("C" + i, "R1")));
+    expect(insurerCoverage(rows).rate).toBeCloseTo(0.5);
+  });
+});

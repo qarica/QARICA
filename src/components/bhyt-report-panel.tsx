@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { MIN_SAMPLE, OUTCOMES, OUTCOME_LABEL, type Breakdown } from "@/lib/bhyt-report";
 
-type Data = { quarter: string | null; previous_quarter: string | null; report: { overall: Breakdown; by_rule: Breakdown[]; by_department: Breakdown[] }; previous: Breakdown | null };
+type Data = { quarter: string | null; previous_quarter: string | null; report: { overall: Breakdown; by_rule: Breakdown[]; by_department: Breakdown[] }; previous: Breakdown | null; coverage?: { insurer_cases: number; pre_warned: number; rate: number | null } };
 const money = (v: number) => new Intl.NumberFormat("vi-VN").format(v) + " đ";
 const pct = (v: number | null) => (v === null ? `chưa đủ mẫu (cần ≥ ${MIN_SAMPLE} ca có kết luận)` : `${Math.round(v * 100)}%`);
 const csvCell = (v: unknown) => { const t = String(v ?? ""); return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
@@ -61,6 +61,9 @@ export function BhytReportPanel({ quarters, deptName, ruleLabel }: { quarters: {
               <tbody>{OUTCOMES.map((k) => <tr key={k}><td>{OUTCOME_LABEL[k]}</td><td>{o.outcomes[k].count.toLocaleString("vi-VN")}</td><td>{money(o.outcomes[k].amount)}</td></tr>)}</tbody>
             </table></div>
             <p className="scope-note">Cách đọc: “tránh được” chỉ tính ca được ghi nhận <strong>Đã điều chỉnh</strong>; ca tự đóng khi danh mục khoa được cập nhật <strong>không</strong> tính là tránh được vì đó là cảnh báo không còn đúng. Ca đóng thẳng không rõ kết cục không được dùng để tính tỷ lệ. Nên ghi nhận Đã điều chỉnh hoặc Bị xuất toán trước rồi mới đóng ca; kết cục được giữ lại sau khi đóng. Ca đóng thẳng từ “Mới phát hiện” sẽ không có kết cục.</p>
+            {data?.coverage && data.coverage.insurer_cases > 0 ? (
+              <p className="scope-note"><strong>Độ phủ:</strong> BHXH nêu {data.coverage.insurer_cases.toLocaleString("vi-VN")} ca; hệ thống đã cảnh báo trước {data.coverage.pre_warned.toLocaleString("vi-VN")} ca ({data.coverage.rate === null ? `chưa đủ mẫu, cần ≥ ${MIN_SAMPLE} ca BHXH nêu` : Math.round(data.coverage.rate * 100) + "%"}). Ca BHXH nêu mà hệ thống không cảnh báo là chỗ cần bổ sung quy tắc. Chỉ tính ca còn trong sổ nên tỷ lệ có thể thấp hơn thực tế.</p>
+            ) : null}
             <h3>Quy tắc nào cảnh báo đúng?</h3>
             <div className="table-wrap"><table>
               <thead><tr><th>Quy tắc</th><th>Số ca</th><th>Tiền nguy cơ</th><th>Đã sửa / xuất toán</th><th>Đã giải trình</th><th>Tỷ lệ phải sửa hoặc xuất toán</th></tr></thead>
