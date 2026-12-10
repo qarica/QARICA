@@ -5,11 +5,12 @@ import { MAX_SOURCE_ROWS } from "@/lib/technique-sources";
 import { equivToPl1, findLinesHeader, flaggedIssueType, flaggedRuleCode, parseFlaggedLines, parseReviewLines, runChecks, isPerformingOnlyGroup, normDeptKey, nameKey, licenseKey, type ResolverContext } from "@/lib/bhyt-review-engine";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 import { parseXmlExtras, runXmlStandardChecks } from "@/lib/bhyt-xml-standard";
-import { loadDeptCodeMap, translateDeptCode } from "@/lib/bhyt-department-codes";
+import { loadBedsByDept, loadDeptCodeMap, translateDeptCode } from "@/lib/bhyt-department-codes";
 import { runExamFeeChecks } from "@/lib/bhyt-exam-fee-rules";
 import { runNoticeChecks } from "@/lib/bhyt-notice-rules";
 import { runIntervalChecks } from "@/lib/bhyt-interval-rules";
 import { runDataQualityChecks } from "@/lib/bhyt-data-quality";
+import { runInpatientChecks } from "@/lib/bhyt-inpatient-rules";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -69,6 +70,7 @@ export async function POST(request: Request) {
   const { data: deps } = await ctx.admin.from("departments").select("id,name").eq("organization_id", org).eq("is_active", true);
   const deptByName = new Map((deps ?? []).map((d: any) => [String(d.name).trim().toLowerCase(), d.id as string]));
   const deptCodes = await loadDeptCodeMap(ctx.admin, org);
+  const bedsByDept = await loadBedsByDept(ctx.admin, org);
   // Khớp tên khoa theo khóa chuẩn hóa (bỏ dấu, bỏ tiền tố Khoa/Phòng...): "Khoa Ung bướu" ≡ "ung bướu". Khóa trùng nhau giữa 2 khoa thì không đoán (coi như không nhận dạng).
   const lowerByKey = new Map<string, string | null>();
   for (const d of (deps ?? []) as any[]) { const key = normDeptKey(String(d.name)), lower = String(d.name).trim().toLowerCase(); lowerByKey.set(key, lowerByKey.has(key) && lowerByKey.get(key) !== lower ? null : lower); }
@@ -142,7 +144,7 @@ export async function POST(request: Request) {
   const { data: topicRows } = await ctx.admin.from("bhyt_review_topics").select("code,name,error_type,cost_codes,min_interval_days").eq("organization_id", org).eq("is_active", true).not("min_interval_days", "is", null).limit(2000);
   const patientOfCase = new Map<string, string>();
   for (const l of lines) if (l.patient_code && !patientOfCase.has(l.case_ref.toLowerCase())) patientOfCase.set(l.case_ref.toLowerCase(), l.patient_code);
-  const drafts = [...runChecks(normLines, ctxData), ...runExamFeeChecks(normLines), ...runNoticeChecks(normLines), ...runDataQualityChecks(normLines), ...runIntervalChecks(normLines, (topicRows ?? []) as any[]), ...xmlDrafts].map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
+  const drafts = [...runChecks(normLines, ctxData), ...runExamFeeChecks(normLines), ...runNoticeChecks(normLines), ...runDataQualityChecks(normLines), ...runInpatientChecks(normLines, { bedsByDept }), ...runIntervalChecks(normLines, (topicRows ?? []) as any[]), ...xmlDrafts].map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
   const byRule: Record<string, number> = {};
   for (const f of drafts) byRule[f.rule_code] = (byRule[f.rule_code] ?? 0) + 1;
   // Truy người chỉ định/thực hiện: nối mã hành nghề trong file với hồ sơ hành nghề đã quản lý (khớp số CCHN).

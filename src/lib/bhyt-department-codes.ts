@@ -1,3 +1,5 @@
+import { normDeptKey } from "./bhyt-review-engine";
+
 // Mã khoa trong dữ liệu HIS/XML (MA_KHOA, ví dụ "K03") → tên khoa của tổ chức. Cấu hình theo tổ chức (bảng bhyt_department_codes), không viết cứng.
 
 /** Tách mã khoa khỏi ô khoa: "K03", "k03 - Khoa Nội", "K03: Khoa Nội", "K03 Khoa Nội". Trả về mã (chữ thường) hoặc null. */
@@ -23,6 +25,19 @@ export async function loadDeptCodeMap(admin: any, organizationId: string): Promi
   const { data } = await admin.from("bhyt_department_codes").select("his_code,departments(name)").eq("organization_id", organizationId);
   const m = new Map<string, string>();
   for (const r of (data ?? []) as any[]) { const name = Array.isArray(r.departments) ? r.departments[0]?.name : r.departments?.name; if (name) m.set(String(r.his_code).trim().toLowerCase(), String(name).trim().toLowerCase()); }
+  return m;
+}
+
+/** Số giường thực kê theo tên khoa (đã chuẩn hóa nameKey), cộng các mã HIS cùng trỏ về một khoa. Rỗng nếu chưa nạp Mẫu 01. */
+export async function loadBedsByDept(admin: any, organizationId: string): Promise<Map<string, number>> {
+  const { data } = await admin.from("bhyt_department_codes").select("beds_actual,departments(name)").eq("organization_id", organizationId).not("beds_actual", "is", null);
+  const m = new Map<string, number>();
+  for (const r of (data ?? []) as any[]) {
+    const name = Array.isArray(r.departments) ? r.departments[0]?.name : r.departments?.name;
+    const beds = Number(r.beds_actual);
+    if (!name || !Number.isFinite(beds) || beds <= 0) continue;
+    const key = normDeptKey(String(name)); m.set(key, (m.get(key) ?? 0) + beds);
+  }
   return m;
 }
 

@@ -1,0 +1,168 @@
+import { isBedDayLine, nameKey, normDeptKey, type FindingDraft, type ReviewLine } from "./bhyt-review-engine";
+import { minutesBetween } from "./technique-sources";
+
+// Chuyên đề giám định BHYT về TIỀN GIƯỜNG (Phụ lục 2) và TIỀN KHÁM nội/ngoại trú (Phụ lục 1, phần cần giờ/liên ca).
+// Căn cứ: TT 39/2024/TT-BYT Điều 4b, 4c (giường nằm ghép, băng ca, nhiều khoa/ngày, khám bệnh); QĐ 3556/QĐ-BYT (TYLE_TT_DV, MA_GIUONG, SO_LUONG giường).
+// Hàm thuần, không gắn với bệnh viện/năm: sức chứa giường lấy từ cấu hình (Mẫu 01) truyền vào; ngưỡng định mức là hằng số của văn bản dùng chung.
+// Quy tắc nào thiếu cột cần thiết thì tự bỏ qua. Là cảnh báo "cần đối chiếu hồ sơ", không tự kết luận xuất toán.
+export const INPATIENT_RULE_LABEL = {
+  BED_STATISTICAL_EXCESS: "Giường thống kê thừa so với thời gian vào–ra viện",
+  BED_SHORT_STAY: "Giường tính cho đợt nằm viện ≤ 4 giờ hoặc < 24 giờ",
+  BED_FOLDING_FULL_PRICE: "Băng ca/giường gấp (mã K) tính nguyên giá",
+  BED_NO_CARE_DAY: "Ngày giường không có thuốc/DVKT trong ngày",
+  BED_EARLY_DISCHARGE: "Ra viện trước 9 giờ vẫn tính giường ngày cuối",
+  BED_OVER_CAPACITY: "Số người nằm giường trong ngày vượt số giường thực kê (chưa tính nằm ghép)",
+  BED_DELIVERY_OVER_NORM: "Giường đẻ/mổ lấy thai vượt định mức ngày",
+  EXAM_IN_INPATIENT_WARD: "Công khám tính tại khoa lâm sàng của người bệnh nội trú",
+  EXAM_EMERGENCY_ADMIT: "Công khám tính cho người bệnh vào thẳng cấp cứu/hồi sức",
+  EXAM_PICKUP_ONLY: "Công khám tính khi chỉ nhận thuốc theo hẹn",
+  EXAM_OVER_CAPACITY: "Công khám vượt 65 lượt/ngày/bác sĩ (từ lượt 66 chỉ 50%)",
+  EXAM_AFTER_INPATIENT: "Công khám ngoại trú ngay sau đợt nội trú",
+  EXAM_CHRONIC_UNDER_3W: "Khám ngoại trú ĐTĐ/THA cách lần trước ≤ 3 tuần",
+} as const;
+export type InpatientRuleCode = keyof typeof INPATIENT_RULE_LABEL;
+
+export const MAX_EXAMS_PER_DOCTOR_DAY = 65;
+export const NORMAL_DELIVERY_BED_DAYS = 3;
+export const CESAREAN_BED_DAYS = 7;
+export const CHRONIC_VISIT_MIN_DAYS = 21;
+const DAY_BED_GROUPS = new Set(["14", "15"]);
+const CARE_GROUPS = new Set(["4", "5", "6", "7", "8", "9", "17", "18"]);
+
+export type InpatientCtx = { bedsByDept?: Map<string, number> };
+
+const amountOf = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
+const isBed = (l: ReviewLine) => isBedDayLine(l) || (!!l.group_code && DAY_BED_GROUPS.has(l.group_code.trim()));
+const ratio = (l: ReviewLine) => (l.pay_ratio ?? 100) / 100;
+const bedQty = (l: ReviewLine) => (l.quantity ?? 1) * ratio(l);
+const isExam = (l: ReviewLine) => /^kham\b/.test(nameKey(l.item_name ?? ""));
+const dayOf = (v: string | null | undefined) => (v ? v.slice(0, 10) : null);
+const addDays = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+const diffDays = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
+const isFoldingBed = (l: ReviewLine) => /^K\d{3}/i.test((l.bed_code ?? "").trim());
+const mk = (l: ReviewLine, rule_code: InpatientRuleCode, risk: FindingDraft["risk_level"], description: string, amount: number | null = amountOf(l)): FindingDraft => ({
+  case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code, issue_type: "KHAC", risk_level: risk, item_code: l.item_code, item_name: l.item_name,
+  order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: amount, description,
+});
+const money = (n: number) => Math.round(n);
+
+export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}): FindingDraft[] {
+  const out: FindingDraft[] = [];
+  const byCase = new Map<string, ReviewLine[]>();
+  for (const l of lines) { const k = l.case_ref.toLowerCase(); byCase.set(k, [...(byCase.get(k) ?? []), l]); }
+
+  for (const group of byCase.values()) {
+    const beds = group.filter(isBed);
+    const first = group[0];
+    const admitAt = group.map((l) => l.admit_at ?? l.admit_date).find(Boolean) ?? null;
+    const dischargeAt = group.map((l) => l.discharge_at ?? l.discharge_date).find(Boolean) ?? null;
+    const stayMin = minutesBetween(admitAt, dischargeAt);
+    const bedTotal = beds.reduce((n, l) => n + bedQty(l), 0);
+    const unit = beds.find((l) => l.unit_price)?.unit_price ?? 0;
+
+    if (beds.length) {
+      // GIƯ17: tổng ngày giường (đã nhân tỷ lệ) không quá (ngày ra − ngày vào + 1).
+      if (dayOf(admitAt) && dayOf(dischargeAt)) {
+        const cap = diffDays(dayOf(admitAt)!, dayOf(dischargeAt)!) + 1;
+        if (bedTotal > cap + 1e-9) out.push(mk(beds[0], "BED_STATISTICAL_EXCESS", "MEDIUM", `Tổng ngày giường đề nghị ${bedTotal} (đã nhân tỷ lệ) lớn hơn ngày ra − ngày vào + 1 = ${cap} (${dayOf(admitAt)} → ${dayOf(dischargeAt)}).`, money((bedTotal - cap) * unit) || null));
+      }
+      // GIƯ19: ≤ 4 giờ trừ toàn bộ tiền giường; > 4 giờ và < 24 giờ chỉ tính 01 giường.
+      if (stayMin !== null) {
+        if (stayMin <= 240) out.push(mk(beds[0], "BED_SHORT_STAY", "HIGH", `Nằm viện ${Math.floor(stayMin / 60)} giờ ${stayMin % 60} phút (≤ 4 giờ) nhưng có tiền giường.`, money(beds.reduce((n, l) => n + (amountOf(l) ?? 0), 0)) || null));
+        else if (stayMin < 1440 && bedTotal > 1 + 1e-9) out.push(mk(beds[0], "BED_SHORT_STAY", "MEDIUM", `Nằm viện ${Math.floor(stayMin / 60)} giờ ${stayMin % 60} phút (< 24 giờ) chỉ tính 01 giường, đang đề nghị ${bedTotal}.`, money((bedTotal - 1) * unit) || null));
+      }
+      // GIƯ20: ra viện trước 9 giờ nhưng vẫn tính giường ngày cuối (ngày y lệnh thuốc/DVKT cuối không phải ngày ra).
+      if (dischargeAt && dischargeAt.length > 10 && dischargeAt.slice(11, 16) < "09:00") {
+        const dd = dayOf(dischargeAt)!;
+        const lastCare = group.filter((l) => !isBed(l) && l.order_date).map((l) => l.order_date!).sort().pop();
+        const lastBed = beds.map((l) => l.order_date).filter(Boolean).sort().pop();
+        if (lastCare && lastBed && lastBed >= dd && lastCare < dd) out.push(mk(beds[0], "BED_EARLY_DISCHARGE", "LOW", `Ra viện ${dischargeAt.slice(11, 16)} (trước 09:00), ngày y lệnh thuốc/DVKT cuối là ${lastCare} nhưng vẫn tính giường đến ${lastBed}.`, money(unit) || null));
+      }
+      // GIƯ25: băng ca/giường gấp mã K phải tính 50%.
+      for (const l of beds.filter((x) => isFoldingBed(x) && (x.pay_ratio ?? 100) >= 100)) out.push(mk(l, "BED_FOLDING_FULL_PRICE", "MEDIUM", `Mã giường ${l.bed_code} (băng ca/giường gấp) thanh toán ${l.pay_ratio ?? 100}%, phải là 50%.`, money((amountOf(l) ?? 0) / 2) || null));
+      // GIƯ15: số ngày giường không quá số ngày có y lệnh thuốc/DVKT (chỉ khi file có mã nhóm).
+      if (group.some((l) => l.group_code)) {
+        const careDays = new Set(group.filter((l) => !isBed(l) && l.group_code && CARE_GROUPS.has(l.group_code.trim()) && l.order_date).map((l) => l.order_date!));
+        if (careDays.size && bedTotal > careDays.size + 1e-9) out.push(mk(beds[0], "BED_NO_CARE_DAY", "MEDIUM", `Đề nghị ${bedTotal} ngày giường nhưng chỉ có ${careDays.size} ngày có y lệnh thuốc/DVKT.`, money((bedTotal - careDays.size) * unit) || null));
+      }
+      // GIƯ10/11: định mức giường đẻ thường 3 ngày, mổ lấy thai 7 ngày.
+      const names = group.map((l) => nameKey(l.item_name ?? "")).join(" | ");
+      const cesarean = /(mo|phau thuat) lay thai/.test(names);
+      const normal = !cesarean && /(do de|de) thuong|de thuong/.test(names);
+      const norm = cesarean ? CESAREAN_BED_DAYS : normal ? NORMAL_DELIVERY_BED_DAYS : null;
+      if (norm && bedTotal > norm + 1e-9) out.push(mk(beds[0], "BED_DELIVERY_OVER_NORM", "LOW", `${cesarean ? "Mổ lấy thai" : "Đẻ thường"} có ${bedTotal} ngày giường, định mức ${norm} ngày.`, money((bedTotal - norm) * unit) || null));
+    }
+
+    // PL1 — khám trong đợt nội trú.
+    const exams = group.filter(isExam);
+    if (beds.length && exams.length) {
+      const bedDepts = new Set(beds.map((b) => nameKey(b.department ?? "")).filter(Boolean));
+      for (const e of exams) {
+        const emergency = beds.some((b) => /cap cuu|hoi suc|icu|chong doc/.test(nameKey(b.department ?? "")) || /^[HT]\.[12]\./i.test((b.bed_code ?? "").trim()));
+        const sameDayAdmit = e.order_date && dayOf(admitAt) === e.order_date && beds.some((b) => b.order_date === e.order_date);
+        if (emergency && sameDayAdmit) out.push(mk(e, "EXAM_EMERGENCY_ADMIT", "MEDIUM", "Công khám cùng ngày vào viện với giường cấp cứu/hồi sức (người bệnh vào thẳng khoa cấp cứu, không qua khoa khám bệnh)."));
+        else if (e.department && bedDepts.has(nameKey(e.department)) && !/kham|ngoai tru/.test(nameKey(e.department))) out.push(mk(e, "EXAM_IN_INPATIENT_WARD", "LOW", `Công khám tính tại khoa lâm sàng "${e.department}" của người bệnh nội trú (vào thẳng khoa không thanh toán thêm tiền khám).`));
+      }
+    }
+    if (exams.length && first.visit_type && /^0?7$/.test(first.visit_type.trim())) for (const e of exams) out.push(mk(e, "EXAM_PICKUP_ONLY", "MEDIUM", `Loại KCB ${first.visit_type} (nhận thuốc theo hẹn, không khám bệnh) nhưng có công khám.`));
+  }
+
+  // GIƯ22: số người nằm giường/khoa/ngày vượt số giường thực kê → phải thanh toán nằm ghép (50%/33%).
+  if (ctx.bedsByDept?.size) {
+    const occ = new Map<string, Map<string, { cases: Set<string>; lines: Map<string, ReviewLine> }>>();
+    for (const l of lines.filter((x) => isBed(x) && x.order_date && x.department && ratio(x) >= 1 && !isFoldingBed(x))) {
+      const dept = normDeptKey(l.department!);
+      const days = Math.max(1, Math.ceil(l.quantity ?? 1));
+      for (let i = 0; i < days; i++) {
+        const day = addDays(l.order_date!, i);
+        const m = occ.get(dept) ?? new Map(); occ.set(dept, m);
+        const e = m.get(day) ?? { cases: new Set<string>(), lines: new Map<string, ReviewLine>() }; m.set(day, e);
+        const ck = l.case_ref.toLowerCase(); e.cases.add(ck); if (!e.lines.has(ck)) e.lines.set(ck, l);
+      }
+    }
+    const flagged = new Map<string, { l: ReviewLine; dates: string[]; cap: number; n: number }>();
+    for (const [dept, days] of occ) {
+      const cap = ctx.bedsByDept.get(dept);
+      if (!cap || cap <= 0) continue;
+      for (const [day, e] of days) {
+        if (e.cases.size <= cap) continue;
+        for (const ck of [...e.cases].sort().slice(cap)) { const f = flagged.get(`${dept}|${ck}`) ?? { l: e.lines.get(ck)!, dates: [], cap, n: e.cases.size }; f.dates.push(day); flagged.set(`${dept}|${ck}`, f); }
+      }
+    }
+    for (const f of flagged.values()) out.push(mk(f.l, "BED_OVER_CAPACITY", "MEDIUM", `Khoa ${f.l.department} có tối đa ${f.n} người/${f.cap} giường thực kê vào ngày ${f.dates.slice(0, 3).join(", ")}${f.dates.length > 3 ? "…" : ""}; phần vượt phải thanh toán nằm ghép (50% khi 2 người, 33% từ 3 người).`));
+  }
+
+  // GIƯ... KHÁ11: bác sĩ khám quá 65 lượt/ngày.
+  const perDoc = new Map<string, ReviewLine[]>();
+  for (const l of lines.filter((x) => isExam(x) && x.ordering_staff && x.order_date)) { const k = `${l.ordering_staff}|${l.order_date}`; perDoc.set(k, [...(perDoc.get(k) ?? []), l]); }
+  for (const g of perDoc.values()) {
+    const seen = new Set<string>(); const uniq = g.filter((l) => { const k = l.case_ref.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+    for (const l of uniq.slice(MAX_EXAMS_PER_DOCTOR_DAY)) out.push(mk(l, "EXAM_OVER_CAPACITY", "LOW", `Lượt khám thứ ${uniq.indexOf(l) + 1} trong ngày ${l.order_date} của mã bác sĩ ${l.ordering_staff}; từ lượt 66 chỉ thanh toán 50% giá khám.`, money((amountOf(l) ?? 0) / 2) || null));
+  }
+
+  // Liên ca theo mã người bệnh: khám ngay sau nội trú; ĐTĐ/THA khám cách ≤ 3 tuần.
+  const episodes = new Map<string, { ref: string; lines: ReviewLine[]; inpatient: boolean; start: string | null; end: string | null; icd: string }[]>();
+  for (const [ref, g] of byCase) {
+    const p = g.find((l) => l.patient_code)?.patient_code; if (!p) continue;
+    const dates = g.map((l) => l.order_date).filter(Boolean).sort() as string[];
+    const start = dayOf(g.map((l) => l.admit_at ?? l.admit_date).find(Boolean)) ?? dates[0] ?? null;
+    const end = dayOf(g.map((l) => l.discharge_at ?? l.discharge_date).find(Boolean)) ?? dates[dates.length - 1] ?? null;
+    const arr = episodes.get(p) ?? []; arr.push({ ref, lines: g, inpatient: g.some(isBed), start, end, icd: (g.find((l) => l.icd)?.icd ?? "").toUpperCase() }); episodes.set(p, arr);
+  }
+  for (const eps of episodes.values()) {
+    for (const o of eps.filter((e) => !e.inpatient && e.start)) {
+      const exam = o.lines.find(isExam); if (!exam) continue;
+      const prevIn = eps.find((i) => i.inpatient && i.end && i.end === o.start && i.icd.slice(0, 3) && i.icd.slice(0, 3) === o.icd.slice(0, 3));
+      if (prevIn) out.push(mk(exam, "EXAM_AFTER_INPATIENT", "MEDIUM", `Đợt ngoại trú bắt đầu đúng ngày ra viện nội trú (${prevIn.ref}, ${prevIn.end}), cùng nhóm bệnh ${o.icd.slice(0, 3)}; nếu được cấp thuốc ≤ 7 ngày thì không tính tiền khám.`));
+    }
+    const chronic = eps.filter((e) => !e.inpatient && e.start && /^(E1[0-4]|I1[0-5])/.test(e.icd) && e.lines.some(isExam)).sort((a, b) => a.start!.localeCompare(b.start!));
+    for (let i = 1; i < chronic.length; i++) {
+      const gap = diffDays(chronic[i - 1].start!, chronic[i].start!);
+      if (gap >= 0 && gap <= CHRONIC_VISIT_MIN_DAYS) out.push(mk(chronic[i].lines.find(isExam)!, "EXAM_CHRONIC_UNDER_3W", "LOW", `Khám ngoại trú ${chronic[i].icd.slice(0, 3)} cách lần trước (${chronic[i - 1].ref}, ${chronic[i - 1].start}) ${gap} ngày (≤ 21 ngày); bệnh mạn tính thường cấp thuốc 1 tháng/lần.`));
+    }
+  }
+
+  const uniq = new Map<string, FindingDraft>();
+  for (const f of out) { const k = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}`; if (!uniq.has(k)) uniq.set(k, f); }
+  return [...uniq.values()];
+}

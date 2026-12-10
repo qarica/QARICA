@@ -6,6 +6,19 @@ export type CaseGuide = { title: string; todo: string };
 const GENERIC_TODO = "Đối chiếu hồ sơ theo mô tả, rồi giải trình (nếu đúng) hoặc điều chỉnh trên HIS.";
 
 const GUIDES: Record<string, CaseGuide> = {
+  BED_STATISTICAL_EXCESS: { title: "Giường thống kê thừa", todo: "Tổng ngày giường (nhân tỷ lệ) không vượt ngày ra − ngày vào + 1; bỏ các dòng giường thừa hoặc điều chỉnh ngày ra/vào." },
+  BED_SHORT_STAY: { title: "Giường cho đợt nằm viện ngắn", todo: "≤ 4 giờ: không tính tiền giường (tính khám + DVKT + thuốc). Trên 4 giờ đến dưới 24 giờ: chỉ 01 giường (TT 39/2024)." },
+  BED_FOLDING_FULL_PRICE: { title: "Băng ca/giường gấp tính nguyên giá", todo: "Giường mã K áp 50% giá ngày giường (TYLE_TT_DV = 50); sửa tỷ lệ hoặc mã giường." },
+  BED_NO_CARE_DAY: { title: "Ngày giường không có chăm sóc y tế", todo: "Chỉ tính ngày giường khi trong ngày có thuốc/DVKT; điều chỉnh số ngày giường." },
+  BED_EARLY_DISCHARGE: { title: "Ra viện sớm vẫn tính giường ngày cuối", todo: "Rà bệnh án: ra viện trước 9 giờ và không còn y lệnh ngày ra thì bỏ ngày giường cuối." },
+  BED_OVER_CAPACITY: { title: "Số người nằm giường vượt giường thực kê", todo: "Phần vượt phải ghi nằm ghép: 2 người TYLE_TT_DV = 50, từ 3 người = 33 (nằm chung ≥ 4 giờ); hoặc kiểm tra lại mã khoa/số giường trong Mẫu 01." },
+  BED_DELIVERY_OVER_NORM: { title: "Giường đẻ/mổ lấy thai vượt định mức", todo: "Định mức đẻ thường 3 ngày, mổ lấy thai 5–7 ngày; giải trình biến chứng nếu kéo dài." },
+  EXAM_IN_INPATIENT_WARD: { title: "Công khám tại khoa lâm sàng nội trú", todo: "Người bệnh vào thẳng khoa điều trị không tính thêm tiền khám; bỏ dòng khám hoặc giải trình." },
+  EXAM_EMERGENCY_ADMIT: { title: "Công khám của người bệnh cấp cứu", todo: "Vào thẳng khoa cấp cứu/hồi sức không qua khoa khám bệnh thì không tính tiền khám (TT 39/2024 Điều 4b)." },
+  EXAM_PICKUP_ONLY: { title: "Công khám khi chỉ nhận thuốc theo hẹn", todo: "Loại KCB nhận thuốc theo hẹn không tính tiền khám; sửa loại KCB hoặc bỏ dòng khám." },
+  EXAM_OVER_CAPACITY: { title: "Bác sĩ khám vượt 65 lượt/ngày", todo: "Từ lượt 66 chỉ thanh toán 50% giá khám; kiểm tra mã bác sĩ hoặc điều chỉnh tỷ lệ." },
+  EXAM_AFTER_INPATIENT: { title: "Công khám ngay sau nội trú", todo: "Người bệnh ra nội trú được cấp thuốc tiếp ≤ 7 ngày không tính tiền khám cho đợt ngoại trú đó." },
+  EXAM_CHRONIC_UNDER_3W: { title: "Khám ĐTĐ/THA cách lần trước ≤ 3 tuần", todo: "Bệnh mạn tính thường cấp thuốc 1 tháng/lần; giải trình lý do khám sớm hoặc gộp lượt." },
   DQ_RESULT_BEFORE_ORDER: { title: "Kết quả có trước y lệnh", todo: "Đối chiếu giờ y lệnh và giờ trả kết quả trên HIS/LIS; sửa thời điểm sai trước khi gửi cổng (Tiết 2.6 Khoản 2 Điều 21 QĐ 3618/QĐ-BHXH)." },
   DQ_RESULT_AFTER_DISCHARGE: { title: "Kết quả có sau thời điểm ra viện", todo: "Nếu là kết quả đánh giá điều trị thì bổ sung đầy đủ và gửi hồ sơ thay thế; nếu không thì kiểm tra giờ ra viện hoặc giờ trả kết quả." },
   DQ_ORDER_OUTSIDE_STAY: { title: "Y lệnh ngoài thời gian đợt điều trị", todo: "Kiểm tra giờ vào/ra viện và giờ y lệnh; sửa thời điểm sai hoặc loại dịch vụ không thuộc đợt này." },
