@@ -20,6 +20,9 @@ export async function GET(request: Request) {
     if (statusFilter === "NOT_CLOSED") qb = qb.neq("status", "CLOSED"); else if (statusFilter) qb = qb.eq("status", statusFilter);
     for (const [param, col] of [["issue_type", "issue_type"], ["risk_level", "risk_level"], ["department_id", "department_id"], ["ordering_practitioner_id", "ordering_practitioner_id"]] as const) { const v = clean(sp.get(param)); if (v) qb = qb.eq(col, v); }
     if (range) qb = qb.gte("review_date", range.from).lt("review_date", range.to);
+    // origin=INSURER: ca do BHXH nêu (mã quy tắc BHXH_*); new_days=N: ca nhập vào sổ trong N ngày qua.
+    if (clean(sp.get("origin")) === "INSURER") qb = qb.like("rule_code", "BHXH\\_%");
+    const newDays = Number(sp.get("new_days")); if (Number.isInteger(newDays) && newDays > 0 && newDays <= 90) qb = qb.gte("created_at", new Date(Date.now() - newDays * 86400_000).toISOString());
     if (staff) qb = qb.ilike("ordering_staff_code", staff.replace(/[%_\\,()]/g, " ").trim());
     if (q) { const needle = `%${q.replace(/[%_\\,()]/g, " ").trim()}%`; qb = qb.or(`case_ref.ilike.${needle},patient_code.ilike.${needle},item_code.ilike.${needle},ordering_staff_code.ilike.${needle},description.ilike.${needle}`); }
     return qb;
@@ -37,6 +40,15 @@ export async function GET(request: Request) {
     if ((part ?? []).length < 1000) break;
   }
   const filteredTotals = { count: totalCount, amount: totalAmount, by_department: [...byDept.entries()].map(([department_id, v]) => ({ department_id: department_id || null, ...v })).sort((x, y) => y.amount - x.amount) };
+  // "Việc hôm nay": đếm nhanh các nhóm việc cần người xử lý (mỗi nhóm bấm vào là lọc đúng nhóm đó).
+  const countWhere = async (build: (qb: any) => any) => { const { count: c } = await build(ctx.admin.from("bhyt_review_findings").select("id", { count: "exact", head: true }).eq("organization_id", ctx.organizationId)); return c ?? 0; };
+  const [tInsurer, tHigh, tExplained, tNew] = await Promise.all([
+    countWhere((qb: any) => qb.eq("status", "OPEN").like("rule_code", "BHXH\\_%")),
+    countWhere((qb: any) => qb.eq("status", "OPEN").eq("risk_level", "HIGH")),
+    countWhere((qb: any) => qb.eq("status", "EXPLAINED")),
+    countWhere((qb: any) => qb.neq("status", "CLOSED").gte("created_at", new Date(Date.now() - 7 * 86400_000).toISOString())),
+  ]);
+  const today = { insurer_open: tInsurer, high_open: tHigh, explained: tExplained, new_7d: tNew };
   const summary = await ctx.admin.rpc("qlcl_bhyt_review_summary_v1", { p_organization_id: ctx.organizationId });
   if (summary.error) return NextResponse.json({ error: summary.error.message }, { status: 400 });
   // Truy người chỉ định: tên theo hồ sơ hành nghề (khi khớp số CCHN) và thống kê theo người chỉ định.
@@ -49,7 +61,7 @@ export async function GET(request: Request) {
     const { data: pcs } = await ctx.admin.from("practitioner_credentials").select("id,full_name,department_id").eq("organization_id", ctx.organizationId).in("id", [...ids]);
     for (const p of (pcs ?? []) as any[]) people[p.id] = { full_name: p.full_name, department_id: p.department_id };
   }
-  return NextResponse.json({ ok: true, findings: data ?? [], total: count ?? 0, filtered: filteredTotals, page, pageSize: PAGE_SIZE, summary: summary.data, by_staff: byStaff.data ?? [], people });
+  return NextResponse.json({ ok: true, findings: data ?? [], total: count ?? 0, filtered: filteredTotals, page, pageSize: PAGE_SIZE, summary: summary.data, today, by_staff: byStaff.data ?? [], people });
 }
 
 // Ghi nhận tay một ca nghi sai lệch (khi rà soát trực tiếp trên HIS).

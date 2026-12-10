@@ -201,7 +201,7 @@ async function importFlagged(ctx: { admin: any; organizationId: string; user: { 
   }
   const fresh = [...uniq.entries()].filter(([k]) => !existing.has(k)).map(([, l]) => ({
     organization_id: org, review_date: l.order_date ?? today, department_id: l.department ? deptByName.get(l.department.trim().toLowerCase()) ?? null : null,
-    case_ref: l.case_ref, issue_type, risk_level: "MEDIUM", amount_at_risk: amountOf(l), description: desc, source: "IMPORT", rule_code, item_code: l.item_code, item_name: l.item_name,
+    case_ref: l.case_ref, patient_code: l.patient_code ? String(l.patient_code).slice(0, 60) : null, issue_type, risk_level: "MEDIUM", amount_at_risk: amountOf(l), description: desc, source: "IMPORT", rule_code, item_code: l.item_code, item_name: l.item_name,
     created_by: ctx.user.id, updated_by: ctx.user.id, ordering_staff_code: l.ordering_staff, performing_staff_code: l.performing_staff,
   }));
   let inserted = 0;
