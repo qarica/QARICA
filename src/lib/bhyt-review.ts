@@ -21,9 +21,9 @@ export const STATUS_LABEL: Record<FindingStatus, string> = { OPEN: "Mới phát 
 export type Finding = {
   id: string; review_date: string; department_id: string | null; case_ref: string; patient_code: string | null; issue_type: IssueType; risk_level: RiskLevel;
   amount_at_risk: number | null; description: string; technique_id: string | null; status: FindingStatus; resolution_note: string | null;
-  ordering_staff_code: string | null; performing_staff_code: string | null; ordering_practitioner_id: string | null; performing_practitioner_id: string | null;
+  due_date?: string | null; sent_at?: string | null; ordering_staff_code: string | null; performing_staff_code: string | null; ordering_practitioner_id: string | null; performing_practitioner_id: string | null;
 };
-export const FINDING_SELECT = "id,review_date,department_id,case_ref,patient_code,issue_type,risk_level,amount_at_risk,description,technique_id,status,resolution_note,updated_at,ordering_staff_code,performing_staff_code,ordering_practitioner_id,performing_practitioner_id";
+export const FINDING_SELECT = "id,review_date,department_id,case_ref,patient_code,issue_type,risk_level,amount_at_risk,description,technique_id,status,resolution_note,updated_at,due_date,sent_at,ordering_staff_code,performing_staff_code,ordering_practitioner_id,performing_practitioner_id";
 export const clean = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 export const cleanOrNull = (v: unknown) => clean(v) || null;
 export const isDate = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
@@ -44,3 +44,34 @@ export function quarterRange(v: string | null | undefined): { from: string; to: 
   const to = qn === 4 ? `${y + 1}-01-01` : `${y}-${String(qn * 3 + 1).padStart(2, "0")}-01`;
   return { from, to };
 }
+
+/** Mẫu ghi chú xử lý dùng chung (chọn một mẫu rồi sửa tiếp); không chứa dữ liệu theo bệnh viện nào. */
+export const NOTE_TEMPLATES: { label: string; text: string }[] = [
+  { label: "Đã sửa trên HIS", text: "Khoa đã điều chỉnh chỉ định/dữ liệu trên HIS trước khi gửi quyết toán." },
+  { label: "Giải trình: đúng chỉ định", text: "Chỉ định phù hợp tình trạng người bệnh theo hồ sơ bệnh án; đính kèm giải trình của bác sĩ điều trị." },
+  { label: "Giải trình: ghi sai mã", text: "Sai sót khi nhập mã/khoa trên HIS, thực tế chỉ định đúng quy định; đã chỉnh lại." },
+  { label: "Chấp nhận rủi ro", text: "Chấp nhận khả năng bị xuất toán, không điều chỉnh được hồ sơ." },
+  { label: "Không đồng ý với kết luận", text: "Bệnh viện không đồng ý với kết luận; đề nghị giám định xem xét lại theo quy định." },
+];
+
+/** Bộ lọc dùng chung cho danh sách, tổng theo bộ lọc, thao tác hàng loạt và xuất file (một nguồn sự thật). */
+export function applyFindingFilters(qb: any, organizationId: string, sp: URLSearchParams, todayVn: string) {
+  qb = qb.eq("organization_id", organizationId);
+  const statusFilter = clean(sp.get("status"));
+  if (statusFilter === "NOT_CLOSED") qb = qb.neq("status", "CLOSED"); else if (statusFilter) qb = qb.eq("status", statusFilter);
+  for (const [param, col] of [["issue_type", "issue_type"], ["risk_level", "risk_level"], ["department_id", "department_id"], ["ordering_practitioner_id", "ordering_practitioner_id"]] as const) { const v = clean(sp.get(param)); if (v) qb = qb.eq(col, v); }
+  const range = quarterRange(clean(sp.get("quarter")));
+  if (range) qb = qb.gte("review_date", range.from).lt("review_date", range.to);
+  // origin=INSURER: ca do BHXH nêu (mã quy tắc BHXH_*); new_days=N: ca nhập vào sổ trong N ngày qua.
+  if (clean(sp.get("origin")) === "INSURER") qb = qb.like("rule_code", "BHXH\\_%");
+  const newDays = Number(sp.get("new_days")); if (Number.isInteger(newDays) && newDays > 0 && newDays <= 90) qb = qb.gte("created_at", new Date(Date.now() - newDays * 86400_000).toISOString());
+  // sent=1: đã gửi khoa; sent=0: chưa gửi; overdue=1: đã gửi, quá hạn trả lời mà ca vẫn "Mới phát hiện".
+  const sent = clean(sp.get("sent")); if (sent === "1") qb = qb.not("sent_at", "is", null); else if (sent === "0") qb = qb.is("sent_at", null);
+  if (clean(sp.get("overdue")) === "1") qb = qb.eq("status", "OPEN").not("due_date", "is", null).lt("due_date", todayVn);
+  const staff = clean(sp.get("staff"));
+  if (staff) qb = qb.ilike("ordering_staff_code", staff.replace(/[%_\\,()]/g, " ").trim());
+  const q = clean(sp.get("q"));
+  if (q) { const needle = `%${q.replace(/[%_\\,()]/g, " ").trim()}%`; qb = qb.or(`case_ref.ilike.${needle},patient_code.ilike.${needle},item_code.ilike.${needle},ordering_staff_code.ilike.${needle},description.ilike.${needle}`); }
+  return qb;
+}
+export const vnToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());

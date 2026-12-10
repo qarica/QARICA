@@ -98,7 +98,7 @@ describe("kỹ thuật cận lâm sàng không so khoa chỉ định", () => {
 describe("ca đã đóng mặc định được ẩn", () => {
   it("UI mặc định NOT_CLOSED, API loại CLOSED, vẫn xem được tất cả", () => {
     expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain('useState("NOT_CLOSED")');
-    const api = readFileSync("src/app/api/bhyt-review/route.ts", "utf8");
+    const api = readFileSync("src/lib/bhyt-review.ts", "utf8");
     expect(api).toContain('neq("status", "CLOSED")'); expect(api).toContain('eq("status", statusFilter)');
   });
 });
@@ -113,7 +113,7 @@ describe("lọc theo quý, khoa và tổng tiền theo bộ lọc", () => {
   });
   it("API dùng một bộ lọc cho danh sách và tổng; UI có ô quý và bảng theo khoa", () => {
     const api = readFileSync("src/app/api/bhyt-review/route.ts", "utf8");
-    expect(api).toContain("applyFilters"); expect(api).toContain("filtered: filteredTotals"); expect(api).toContain('sp.get("quarter")');
+    expect(api).toContain("applyFilters"); expect(api).toContain("filtered: filteredTotals"); expect(readFileSync("src/lib/bhyt-review.ts", "utf8")).toContain('sp.get("quarter")');
     const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
     expect(ui).toContain('aria-label="Quý"'); expect(ui).toContain("Theo bộ lọc hiện tại"); expect(ui).toContain('["quarter", quarter]');
   });

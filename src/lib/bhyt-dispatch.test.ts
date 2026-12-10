@@ -1,0 +1,38 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { NOTE_TEMPLATES, applyFindingFilters, validateStatusChange } from "./bhyt-review";
+
+// Bộ lọc giả ghi lại các lệnh gọi để kiểm tra mà không cần database.
+function fakeQb() { const calls: [string, ...unknown[]][] = []; const qb: any = new Proxy({}, { get: (_, name: string) => (...a: unknown[]) => { calls.push([name, ...a]); return qb; } }); return { qb, calls }; }
+const run = (qs: string) => { const f = fakeQb(); applyFindingFilters(f.qb, "org1", new URLSearchParams(qs), "2026-12-10"); return f.calls; };
+
+describe("bộ lọc dùng chung cho danh sách, hàng loạt và xuất file", () => {
+  it("luôn khóa theo tổ chức; mặc định không lọc trạng thái khác", () => { expect(run("")[0]).toEqual(["eq", "organization_id", "org1"]); });
+  it("NOT_CLOSED loại ca đã đóng", () => expect(run("status=NOT_CLOSED")).toContainEqual(["neq", "status", "CLOSED"]));
+  it("quá hạn = còn Mới phát hiện, có hạn và hạn < hôm nay", () => {
+    const c = run("overdue=1");
+    expect(c).toContainEqual(["eq", "status", "OPEN"]); expect(c).toContainEqual(["lt", "due_date", "2026-12-10"]);
+  });
+  it("đã gửi / chưa gửi khoa", () => { expect(run("sent=1")).toContainEqual(["not", "sent_at", "is", null]); expect(run("sent=0")).toContainEqual(["is", "sent_at", null]); });
+  it("BHXH nêu lọc theo mã quy tắc BHXH_", () => expect(run("origin=INSURER")).toContainEqual(["like", "rule_code", "BHXH\\_%"]));
+});
+
+describe("gửi khoa và thao tác hàng loạt", () => {
+  const bulk = readFileSync("src/app/api/bhyt-review/bulk/route.ts", "utf8");
+  it("chỉ quyền quản lý; mặc định xem trước, không ghi", () => {
+    expect(bulk).toContain('bhytApiContext("bhyt_review.manage")'); expect(bulk).toContain("body.dry !== false");
+  });
+  it("không đụng ca đã đóng và có trần số ca một lần", () => {
+    expect(bulk).toContain('neq("status", "CLOSED")'); expect(bulk).toContain("MAX_ROWS");
+  });
+  it("đóng/xuất toán/điều chỉnh hàng loạt vẫn bắt buộc ghi chú như xử lý từng ca", () => { expect(validateStatusChange("OPEN", "CLOSED", null)).not.toBeNull(); expect(bulk).toContain("validateStatusChange"); });
+  it("xuất file chỉ quyền xem, chống chèn công thức", () => {
+    const exp = readFileSync("src/app/api/bhyt-review/export/route.ts", "utf8");
+    expect(exp).toContain('bhytApiContext("bhyt_review.view")'); expect(exp).not.toMatch(/\.(insert|update|delete)\(/); expect(exp).toContain("chống chèn công thức");
+  });
+  it("mẫu ghi chú không rỗng và nối vào cả hộp xử lý từng ca lẫn hàng loạt", () => {
+    expect(NOTE_TEMPLATES.length).toBeGreaterThan(3);
+    const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
+    expect(ui.match(/NOTE_TEMPLATES\.map/g)?.length).toBe(2); expect(ui).toContain("/api/bhyt-review/bulk"); expect(ui).toContain("Khoa quá hạn trả lời");
+  });
+});

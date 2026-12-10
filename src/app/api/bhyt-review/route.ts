@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { FINDING_SELECT, quarterRange, ISSUE_TYPES, RISK_LEVELS, clean, cleanOrNull, isDate } from "@/lib/bhyt-review";
+import { FINDING_SELECT, applyFindingFilters, vnToday, ISSUE_TYPES, RISK_LEVELS, clean, cleanOrNull, isDate } from "@/lib/bhyt-review";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 
 const PAGE_SIZE = 50;
@@ -10,23 +10,8 @@ export async function GET(request: Request) {
   if (!ctx.ok) return ctx.response;
   const sp = new URL(request.url).searchParams;
   const page = Math.max(1, Number(sp.get("page")) || 1);
-  const statusFilter = clean(sp.get("status"));
-  const staff = clean(sp.get("staff"));
-  const q = clean(sp.get("q"));
-  const range = quarterRange(clean(sp.get("quarter")));
-  // Cùng một bộ lọc cho danh sách (phân trang) và cho tổng tiền/số ca theo bộ lọc.
-  const applyFilters = (qb: any) => {
-    qb = qb.eq("organization_id", ctx.organizationId);
-    if (statusFilter === "NOT_CLOSED") qb = qb.neq("status", "CLOSED"); else if (statusFilter) qb = qb.eq("status", statusFilter);
-    for (const [param, col] of [["issue_type", "issue_type"], ["risk_level", "risk_level"], ["department_id", "department_id"], ["ordering_practitioner_id", "ordering_practitioner_id"]] as const) { const v = clean(sp.get(param)); if (v) qb = qb.eq(col, v); }
-    if (range) qb = qb.gte("review_date", range.from).lt("review_date", range.to);
-    // origin=INSURER: ca do BHXH nêu (mã quy tắc BHXH_*); new_days=N: ca nhập vào sổ trong N ngày qua.
-    if (clean(sp.get("origin")) === "INSURER") qb = qb.like("rule_code", "BHXH\\_%");
-    const newDays = Number(sp.get("new_days")); if (Number.isInteger(newDays) && newDays > 0 && newDays <= 90) qb = qb.gte("created_at", new Date(Date.now() - newDays * 86400_000).toISOString());
-    if (staff) qb = qb.ilike("ordering_staff_code", staff.replace(/[%_\\,()]/g, " ").trim());
-    if (q) { const needle = `%${q.replace(/[%_\\,()]/g, " ").trim()}%`; qb = qb.or(`case_ref.ilike.${needle},patient_code.ilike.${needle},item_code.ilike.${needle},ordering_staff_code.ilike.${needle},description.ilike.${needle}`); }
-    return qb;
-  };
+  const todayStr = vnToday();
+  const applyFilters = (qb: any) => applyFindingFilters(qb, ctx.organizationId, sp, todayStr);
   const query = applyFilters(ctx.admin.from("bhyt_review_findings").select(FINDING_SELECT + ",source,rule_code,item_code,item_name", { count: "exact" }));
   const { data, error, count } = await query.order("review_date", { ascending: false }).order("created_at", { ascending: false }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
@@ -42,13 +27,14 @@ export async function GET(request: Request) {
   const filteredTotals = { count: totalCount, amount: totalAmount, by_department: [...byDept.entries()].map(([department_id, v]) => ({ department_id: department_id || null, ...v })).sort((x, y) => y.amount - x.amount) };
   // "Việc hôm nay": đếm nhanh các nhóm việc cần người xử lý (mỗi nhóm bấm vào là lọc đúng nhóm đó).
   const countWhere = async (build: (qb: any) => any) => { const { count: c } = await build(ctx.admin.from("bhyt_review_findings").select("id", { count: "exact", head: true }).eq("organization_id", ctx.organizationId)); return c ?? 0; };
-  const [tInsurer, tHigh, tExplained, tNew] = await Promise.all([
+  const [tInsurer, tHigh, tExplained, tNew, tOverdue] = await Promise.all([
     countWhere((qb: any) => qb.eq("status", "OPEN").like("rule_code", "BHXH\\_%")),
     countWhere((qb: any) => qb.eq("status", "OPEN").eq("risk_level", "HIGH")),
     countWhere((qb: any) => qb.eq("status", "EXPLAINED")),
     countWhere((qb: any) => qb.neq("status", "CLOSED").gte("created_at", new Date(Date.now() - 7 * 86400_000).toISOString())),
+    countWhere((qb: any) => qb.eq("status", "OPEN").not("due_date", "is", null).lt("due_date", todayStr)),
   ]);
-  const today = { insurer_open: tInsurer, high_open: tHigh, explained: tExplained, new_7d: tNew };
+  const today = { insurer_open: tInsurer, high_open: tHigh, explained: tExplained, new_7d: tNew, overdue: tOverdue };
   const summary = await ctx.admin.rpc("qlcl_bhyt_review_summary_v1", { p_organization_id: ctx.organizationId });
   if (summary.error) return NextResponse.json({ error: summary.error.message }, { status: 400 });
   // Truy người chỉ định: tên theo hồ sơ hành nghề (khi khớp số CCHN) và thống kê theo người chỉ định.

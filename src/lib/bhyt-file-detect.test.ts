@@ -31,7 +31,7 @@ describe("một đầu vào tự nhận diện loại file", () => {
     const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
     expect(ui).toContain("Việc hôm nay"); expect(ui).toContain("BhytLookupPanel"); expect(ui).toContain('kind: "INSURER"'); expect(ui).toContain("forceKind");
     const api = readFileSync("src/app/api/bhyt-review/route.ts", "utf8");
-    expect(api).toContain('"origin"'); expect(api).toContain("new_days"); expect(api).toContain("today");
+    expect(readFileSync("src/lib/bhyt-review.ts", "utf8")).toContain('"origin"'); expect(readFileSync("src/lib/bhyt-review.ts", "utf8")).toContain("new_days"); expect(api).toContain("today");
   });
   it("route tra cứu: chỉ quyền xem, không ghi dữ liệu nghiệp vụ (chỉ nhật ký truy vết)", () => {
     const api = readFileSync("src/app/api/bhyt-review/lookup/route.ts", "utf8");
