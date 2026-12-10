@@ -109,7 +109,7 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
       let kind = detectFileKind(sheets);
       if ((kind === "LINES" || kind === "INSURER") && forceKind) kind = forceKind;
       setDetected(kind);
-      if (kind === "INSURER") { await handleInsurer(sheets, mode); return; }
+      if (kind === "INSURER") { await handleInsurer(sheets, mode, file.name); return; }
       if (kind === "TOPICS") { await handleTopics(sheets, file.name, mode); return; }
       if (kind === "RULES") { setProgress(""); await importRules(mode, file); setBusy(false); return; }
       if (kind === "UNKNOWN") throw new Error("Không nhận ra loại file. File dòng HIS cần cột Mã ca/Mã liên kết và Mã dịch vụ; file chuyên đề cần cột Tên chuyên đề; file quy tắc cần cột tên DVKT và ICD.");
@@ -119,7 +119,7 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
       const agg: Preview = { lines: 0, skipped: 0, unknown_department_lines: 0, findings: 0, by_rule: {}, rules_loaded: 0, name_rules_matched: 0, staff_codes: 0, staff_resolved: 0, price_checked_items: 0, dept_checked_items: 0, sample: [], inserted: 0, duplicates: 0 };
       for (let i = 0; i < chunks.length; i++) {
         setProgress(`Đang ${mode === "commit" ? "ghi" : "kiểm tra"} phần ${i + 1}/${chunks.length}… (${agg.lines.toLocaleString("vi-VN")} dòng đã xử lý)`);
-        const res = await fetch("/api/bhyt-review/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, rows: chunks[i], basic_salary: basicSalary.trim() || undefined, xml_standard: xmlStandard }) });
+        const res = await fetch("/api/bhyt-review/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, file_name: file.name, rows: chunks[i], basic_salary: basicSalary.trim() || undefined, xml_standard: xmlStandard }) });
         const raw = await res.text();
         let j: any = null; try { j = JSON.parse(raw); } catch { /* máy chủ trả trang lỗi, không phải JSON */ }
         if (!res.ok) throw new Error(j?.error || (res.status === 413 ? "Một phần dữ liệu quá lớn so với giới hạn máy chủ." : res.status === 504 || res.status === 502 ? "Máy chủ xử lý quá lâu, hãy thử lại hoặc tách file nhỏ hơn." : `Máy chủ báo lỗi ${res.status}.`));
@@ -144,7 +144,7 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
     setBusy(false);
   }
   // File BHXH báo lỗi: mỗi sheet là một chuyên đề (tên sheet). Đưa thẳng vào sổ để theo dõi giải trình, không chạy bộ quy tắc tự phát hiện.
-  async function handleInsurer(sheets: { sheet: string; rows: unknown[][] }[], mode: "preview" | "commit") {
+  async function handleInsurer(sheets: { sheet: string; rows: unknown[][] }[], mode: "preview" | "commit", fileName: string) {
     const tally: { topic: string; lines: number; findings: number }[] = [];
     let inserted = 0, duplicates = 0;
     const targets = sheets.filter((sh) => isLinesSheet(sh.rows));
@@ -152,7 +152,7 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
       const sh = targets[i]; let lines = 0, findings = 0;
       for (const ch of chunkRows(redactIdentifiers(sh.rows))) {
         setProgress(`Đang ${mode === "commit" ? "ghi" : "kiểm tra"} chuyên đề ${i + 1}/${targets.length}: ${sh.sheet}…`);
-        const j = await call("/api/bhyt-review/import", "POST", { mode, kind: "INSURER", topic: sh.sheet, rows: ch });
+        const j = await call("/api/bhyt-review/import", "POST", { mode, kind: "INSURER", topic: sh.sheet, file_name: fileName, rows: ch });
         lines += j.lines ?? 0; findings += j.findings ?? 0; inserted += j.inserted ?? 0; duplicates += j.duplicates ?? 0;
       }
       tally.push({ topic: sh.sheet, lines, findings });
@@ -414,12 +414,13 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
         </details>
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Ngày</th><th>Mã ca</th><th>Khoa</th><th>Người chỉ định / thực hiện</th><th>Sai lệch</th><th>Nguy cơ</th><th>Tiền nguy cơ</th><th>Trạng thái</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
+            <thead><tr><th>Ngày</th><th>Mã ca</th><th>Nguồn file tải lên</th><th>Khoa</th><th>Người chỉ định / thực hiện</th><th>Sai lệch</th><th>Nguy cơ</th><th>Tiền nguy cơ</th><th>Trạng thái</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
                   <td>{dmy(r.review_date)}</td>
                   <td>{r.case_ref}{r.patient_code ? <span className="subline">Mã BN: {r.patient_code}</span> : null}{r.item_code ? <span className="subline">{r.item_code}{r.item_name ? ` · ${r.item_name}` : ""}</span> : null}</td>
+                  <td>{r.source_file ? r.source_file : r.source === "MANUAL" ? "Nhập tay" : <span className="subline">Không rõ (nhập trước khi lưu tên file)</span>}</td>
                   <td>{r.department_id ? deptName.get(r.department_id) || "—" : "—"}</td>
                   <td>{r.ordering_staff_code || r.ordering_practitioner_id ? <>{r.ordering_practitioner_id && people[r.ordering_practitioner_id] ? people[r.ordering_practitioner_id].full_name : "Chưa nối hồ sơ hành nghề"}<span className="subline">Chỉ định: {r.ordering_staff_code || "—"}</span></> : "—"}{r.performing_staff_code && r.performing_staff_code !== r.ordering_staff_code ? <span className="subline">Thực hiện: {r.performing_practitioner_id && people[r.performing_practitioner_id] ? people[r.performing_practitioner_id].full_name : r.performing_staff_code}</span> : null}</td>
                   <td>{ISSUE_LABEL[r.issue_type]}<span className="subline">{r.description}</span>{r.resolution_note ? <span className="subline">Xử lý: {r.resolution_note}</span> : null}</td>

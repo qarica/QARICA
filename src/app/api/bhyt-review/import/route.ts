@@ -28,6 +28,8 @@ export async function POST(request: Request) {
   const form = isJson ? null : await request.formData().catch(() => null);
   const param = (k: string) => (isJson ? body?.[k] : form?.get(k));
   const mode = String(param("mode") ?? "preview");
+  // Tên file người dùng đã chọn (chỉ để truy nguồn ca; bỏ phần đường dẫn, cắt tối đa 200 ký tự).
+  const sourceFile = String(param("file_name") ?? (!isJson && form?.get("file") instanceof File ? (form.get("file") as File).name : "")).split(/[\\/]/).pop()!.trim().slice(0, 200) || null;
   let rows: unknown[][];
   if (isJson) {
     if (!Array.isArray(body?.rows) || !body.rows.every((r: unknown) => Array.isArray(r))) return NextResponse.json({ error: "Dữ liệu gửi lên không hợp lệ." }, { status: 400 });
@@ -47,7 +49,7 @@ export async function POST(request: Request) {
   }
 
   // File BHXH nêu sai sót (mỗi sheet một chuyên đề): đưa thẳng vào sổ để theo dõi giải trình, không chạy bộ quy tắc tự phát hiện.
-  if (String(param("kind") ?? "") === "INSURER") return importFlagged(ctx, mode, rows, String(param("topic") ?? "").trim().slice(0, 80) || "BHXH nêu");
+  if (String(param("kind") ?? "") === "INSURER") return importFlagged(ctx, mode, rows, String(param("topic") ?? "").trim().slice(0, 80) || "BHXH nêu", sourceFile);
 
   const parsed = parseReviewLines(rows);
   if (parsed.missing.length) return NextResponse.json({ error: `Thiếu cột bắt buộc: ${parsed.missing.join(", ")}.` }, { status: 400 });
@@ -149,7 +151,7 @@ export async function POST(request: Request) {
   const fresh = drafts.filter((d) => !existing.has(`${d.case_ref.toLowerCase()}|${d.rule_code}|${d.item_code.toLowerCase()}`)).map((d) => ({
     organization_id: org, review_date: d.order_date ?? today, department_id: d.department ? deptByName.get(d.department.toLowerCase()) ?? null : null,
     case_ref: d.case_ref, patient_code: d.patient_code ? String(d.patient_code).slice(0, 60) : null, issue_type: d.issue_type, risk_level: d.risk_level, amount_at_risk: d.amount_at_risk === null ? null : Math.round(d.amount_at_risk),
-    description: d.description, source: "IMPORT", rule_code: d.rule_code, item_code: d.item_code, item_name: d.item_name, created_by: ctx.user.id, updated_by: ctx.user.id,
+    description: d.description, source: "IMPORT", source_file: sourceFile, rule_code: d.rule_code, item_code: d.item_code, item_name: d.item_name, created_by: ctx.user.id, updated_by: ctx.user.id,
     ordering_staff_code: d.ordering_staff ?? null, performing_staff_code: d.performing_staff ?? null,
     ordering_practitioner_id: resolvePractitioner(d.ordering_staff), performing_practitioner_id: resolvePractitioner(d.performing_staff),
   }));
@@ -177,7 +179,7 @@ export async function POST(request: Request) {
   return NextResponse.json({ ok: true, ...summary, inserted, duplicates: duplicatesTotal });
 }
 
-async function importFlagged(ctx: { admin: any; organizationId: string; user: { id: string } }, mode: string, rows: unknown[][], topic: string) {
+async function importFlagged(ctx: { admin: any; organizationId: string; user: { id: string } }, mode: string, rows: unknown[][], topic: string, sourceFile: string | null) {
   const parsed = parseFlaggedLines(rows);
   if (parsed.missing.length) return NextResponse.json({ error: `Sheet "${topic}" thiếu cột bắt buộc: ${parsed.missing.join(", ")}.` }, { status: 400 });
   if (!parsed.lines.length) return NextResponse.json({ ok: true, flagged: true, topic, lines: 0, skipped: parsed.skipped, findings: 0, inserted: 0, duplicates: 0 });
@@ -201,7 +203,7 @@ async function importFlagged(ctx: { admin: any; organizationId: string; user: { 
   }
   const fresh = [...uniq.entries()].filter(([k]) => !existing.has(k)).map(([, l]) => ({
     organization_id: org, review_date: l.order_date ?? today, department_id: l.department ? deptByName.get(l.department.trim().toLowerCase()) ?? null : null,
-    case_ref: l.case_ref, patient_code: l.patient_code ? String(l.patient_code).slice(0, 60) : null, issue_type, risk_level: "MEDIUM", amount_at_risk: amountOf(l), description: desc, source: "IMPORT", rule_code, item_code: l.item_code, item_name: l.item_name,
+    case_ref: l.case_ref, patient_code: l.patient_code ? String(l.patient_code).slice(0, 60) : null, issue_type, risk_level: "MEDIUM", amount_at_risk: amountOf(l), description: desc, source: "IMPORT", source_file: sourceFile, rule_code, item_code: l.item_code, item_name: l.item_name,
     created_by: ctx.user.id, updated_by: ctx.user.id, ordering_staff_code: l.ordering_staff, performing_staff_code: l.performing_staff,
   }));
   let inserted = 0;
