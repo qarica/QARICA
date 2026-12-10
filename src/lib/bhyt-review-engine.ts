@@ -130,7 +130,7 @@ export function parseFlaggedLines(rows: unknown[][]): { lines: ReviewLine[]; ski
     const item_name = text(cell(r, "item_name")) || null;
     const item_code = text(cell(r, "item_code")) || (item_name ? item_name.slice(0, 60) : "KHONG_MA");
     const date = text(cell(r, "order_date")).slice(0, 10);
-    lines.push({ case_ref, item_code, item_name, department: text(cell(r, "department")) || null, icd: text(cell(r, "icd")).toUpperCase() || null,
+    lines.push({ case_ref, item_code, item_name, patient_code: text(cell(r, "patient_code")) || null, department: text(cell(r, "department")) || null, icd: text(cell(r, "icd")).toUpperCase() || null,
       quantity: num(cell(r, "quantity")), unit_price: num(cell(r, "unit_price")), amount: num(cell(r, "amount")), order_date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null,
       ordering_staff: text(cell(r, "ordering_staff")) || null, performing_staff: text(cell(r, "performing_staff")) || null });
   }
