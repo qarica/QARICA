@@ -1162,3 +1162,19 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app table.bhyt-ledger td:nth-child(2){white-space:nowrap!important}
 .workspace-app table.bhyt-ledger td:nth-child(3),.workspace-app table.bhyt-ledger td:nth-child(4){overflow-wrap:anywhere}
 .workspace-app table.bhyt-ledger td:nth-child(3) .subline{overflow-wrap:anywhere}
+/* BHYT: sổ rà soát dạng thẻ — mỗi thẻ trả lời: ca nào/mục nào · vì sao · mất bao nhiêu · cần làm gì */
+.workspace-app .bhyt-cards{display:grid;gap:10px;padding:4px 0}
+.workspace-app .bhyt-card{background:#fff;border:1px solid var(--line);border-left:4px solid #cbd5e1;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.workspace-app .bhyt-card.risk-high{border-left-color:#dc2626}
+.workspace-app .bhyt-card.risk-medium{border-left-color:#f59e0b}
+.workspace-app .bhyt-card-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.workspace-app .bhyt-card-money{font-size:15px}
+.workspace-app .bhyt-card-status{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.workspace-app .bhyt-card-item{margin:0;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.workspace-app .bhyt-card-meta{margin:0;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+.workspace-app .bhyt-dept-inline{color:var(--text)}
+.workspace-app .bhyt-card-why{margin:4px 0 0;display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 10px;font-size:12px}
+.workspace-app .bhyt-card-why dt{color:var(--muted);font-weight:700}
+.workspace-app .bhyt-card-why dd{margin:0;overflow-wrap:anywhere}
+.workspace-app .bhyt-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:2px}
+@media(max-width:520px){.workspace-app .bhyt-card-why{grid-template-columns:1fr}}

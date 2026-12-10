@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NumberedPager as Pager, ResultCount } from "@/components/numbered-pager";
 import { VnDateInput } from "@/components/vn-date-input";
+import { caseGuide, RISK_ICON } from "@/lib/bhyt-explain";
 import { NOTICE_RULE_LABEL } from "@/lib/bhyt-notice-rules";
 import { detectFileKind, isLinesSheet, type FileKind } from "@/lib/bhyt-file-detect";
 import { BhytLookupPanel } from "@/components/bhyt-lookup-panel";
@@ -438,25 +439,43 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
           ) : null}
         </details> : null}
         <ResultCount total={total} loading={loading} />
+        <div className="bhyt-cards">
+          {rows.map((r) => {
+            const guide = caseGuide(r.rule_code, r.source_file);
+            const person = r.ordering_practitioner_id && people[r.ordering_practitioner_id] ? people[r.ordering_practitioner_id].full_name : r.ordering_staff_code || null;
+            const overdue = r.status === "OPEN" && r.due_date && r.due_date < todayVn();
+            return (
+              <article key={r.id} className={`bhyt-card risk-${r.risk_level.toLowerCase()}`}>
+                <header className="bhyt-card-head">
+                  <span className={`status-badge ${RISK_TONE[r.risk_level]}`}>{RISK_ICON[r.risk_level]} {RISK_LABEL[r.risk_level]}</span>
+                  <strong className="bhyt-card-money">{r.amount_at_risk === null ? "Cần rà soát" : money(r.amount_at_risk)}</strong>
+                  <span className="bhyt-card-status">
+                    <span className={`status-badge ${STATUS_TONE[r.status]}`}>{STATUS_LABEL[r.status]}</span>
+                    {overdue ? <span className="status-badge danger">Quá hạn</span> : null}
+                  </span>
+                </header>
+                <h3 className="bhyt-card-item">{r.item_name || r.item_code || ISSUE_LABEL[r.issue_type]}</h3>
+                <p className="bhyt-card-meta">
+                  Ca {r.case_ref}{r.patient_code ? ` · BN ${r.patient_code}` : ""} · {dmy(r.review_date)}
+                  {deptView ? "" : <> · <strong className="bhyt-dept-inline">{r.department_id ? deptName.get(r.department_id) || "—" : "Chưa gắn khoa"}</strong></>}
+                  {person ? ` · ${person}` : ""}
+                </p>
+                <dl className="bhyt-card-why">
+                  <dt>Vì sao</dt>
+                  <dd><strong>{guide?.title ?? ISSUE_LABEL[r.issue_type]}</strong>{r.rule_code?.startsWith("BHXH_") ? null : <span className="subline">{r.description}</span>}</dd>
+                  {guide ? <><dt>Cần làm</dt><dd>{guide.todo}</dd></> : null}
+                  {r.resolution_note ? <><dt>Đã xử lý</dt><dd>{r.resolution_note}</dd></> : null}
+                </dl>
+                <footer className="bhyt-card-foot">
+                  <span className="subline">{r.sent_at ? `Đã gửi khoa ${dmy(r.sent_at.slice(0, 10))}${r.due_date ? ` · hạn ${dmy(r.due_date)}` : ""}` : r.source_file && !deptView ? `Nguồn: ${r.source_file}` : r.source === "MANUAL" ? "Nhập tay" : ""}</span>
+                  {!canManage && canRespond && (r.status === "OPEN" || r.status === "EXPLAINED") ? <button type="button" className="button small primary" onClick={() => setRespond({ row: r, status: "EXPLAINED", note: r.resolution_note ?? "" })}>Trả lời</button> : null}
+                  {canManage && r.status !== "CLOSED" ? <button type="button" className="button small primary" onClick={() => setHandle({ row: r, status: r.status === "OPEN" ? "EXPLAINED" : r.status, note: r.resolution_note ?? "" })}>Xử lý</button> : null}
+                </footer>
+              </article>
+            );
+          })}
+        </div>
         <div className="table-wrap">
-          <table className="bhyt-ledger">
-            <thead><tr><th>Ngày</th><th>Mã ca</th>{deptView ? null : <th>Nguồn file tải lên</th>}<th>{deptView ? "Người chỉ định / thực hiện" : "Khoa · người chỉ định"}</th><th className="bhyt-col-desc">Sai lệch</th><th>Nguy cơ · tiền</th><th>Trạng thái</th>{canManage || canRespond ? <th>Thao tác</th> : null}</tr></thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id}>
-                  <td>{dmy(r.review_date)}</td>
-                  <td>{r.case_ref}{r.patient_code ? <span className="subline">Mã BN: {r.patient_code}</span> : null}{r.item_code ? <span className="subline">{r.item_code}{r.item_name ? ` · ${r.item_name}` : ""}</span> : null}</td>
-                  {deptView ? null : <td>{r.source_file ? r.source_file : r.source === "MANUAL" ? "Nhập tay" : <span className="subline">Không rõ (nhập trước khi lưu tên file)</span>}</td>}
-                  <td>{deptView ? null : <strong className="bhyt-dept">{r.department_id ? deptName.get(r.department_id) || "—" : "Chưa gắn khoa"}</strong>}{r.ordering_staff_code || r.ordering_practitioner_id ? <>{r.ordering_practitioner_id && people[r.ordering_practitioner_id] ? people[r.ordering_practitioner_id].full_name : "Chưa nối hồ sơ hành nghề"}<span className="subline">Chỉ định: {r.ordering_staff_code || "—"}</span></> : "—"}{r.performing_staff_code && r.performing_staff_code !== r.ordering_staff_code ? <span className="subline">Thực hiện: {r.performing_practitioner_id && people[r.performing_practitioner_id] ? people[r.performing_practitioner_id].full_name : r.performing_staff_code}</span> : null}</td>
-                  <td>{ISSUE_LABEL[r.issue_type]}<span className="subline">{r.description}</span>{r.resolution_note ? <span className="subline">Xử lý: {r.resolution_note}</span> : null}</td>
-                  <td><span className={`status-badge ${RISK_TONE[r.risk_level]}`}>{RISK_LABEL[r.risk_level]}</span><span className="subline">{money(r.amount_at_risk)}</span></td>
-                  <td><span className={`status-badge ${STATUS_TONE[r.status]}`}>{STATUS_LABEL[r.status]}</span>{r.sent_at ? <span className="subline">Đã gửi khoa {dmy(r.sent_at.slice(0, 10))}{r.due_date ? ` · hạn ${dmy(r.due_date)}` : ""}</span> : null}{r.status === "OPEN" && r.due_date && r.due_date < todayVn() ? <span className="status-badge danger">Quá hạn</span> : null}</td>
-                  {!canManage && canRespond ? <td>{r.status === "OPEN" || r.status === "EXPLAINED" ? <button type="button" className="button small secondary" onClick={() => setRespond({ row: r, status: "EXPLAINED", note: r.resolution_note ?? "" })}>Trả lời</button> : null}</td> : null}
-                  {canManage ? <td>{r.status !== "CLOSED" ? <button type="button" className="button small secondary" onClick={() => setHandle({ row: r, status: r.status === "OPEN" ? "EXPLAINED" : r.status, note: r.resolution_note ?? "" })}>Xử lý</button> : null}</td> : null}
-                </tr>
-              ))}
-            </tbody>
-          </table>
           {!loading && !rows.length ? <div className="empty-state">Chưa có ca nào.{canManage ? " Nhập file từ HIS hoặc bấm Ghi nhận ca." : ""}</div> : null}
           {loading ? <div className="empty-state compact">Đang tải...</div> : null}
         </div>
