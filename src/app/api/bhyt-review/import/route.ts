@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import readXlsxFile from "read-excel-file/node";
 import { csvToRows } from "@/lib/xlsx-rows";
 import { MAX_SOURCE_ROWS } from "@/lib/technique-sources";
-import { equivToPl1, findLinesHeader, flaggedIssueType, flaggedRuleCode, parseFlaggedLines, parseReviewLines, runChecks, isPerformingOnlyGroup, nameKey, licenseKey, type ResolverContext } from "@/lib/bhyt-review-engine";
+import { equivToPl1, findLinesHeader, flaggedIssueType, flaggedRuleCode, parseFlaggedLines, parseReviewLines, runChecks, isPerformingOnlyGroup, normDeptKey, nameKey, licenseKey, type ResolverContext } from "@/lib/bhyt-review-engine";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 import { parseXmlExtras, runXmlStandardChecks } from "@/lib/bhyt-xml-standard";
 import { runExamFeeChecks } from "@/lib/bhyt-exam-fee-rules";
@@ -28,6 +28,8 @@ export async function POST(request: Request) {
   const form = isJson ? null : await request.formData().catch(() => null);
   const param = (k: string) => (isJson ? body?.[k] : form?.get(k));
   const mode = String(param("mode") ?? "preview");
+  // Tên file người dùng đã chọn (chỉ để truy nguồn ca; bỏ phần đường dẫn, cắt tối đa 200 ký tự).
+  const sourceFile = String(param("file_name") ?? (!isJson && form?.get("file") instanceof File ? (form.get("file") as File).name : "")).split(/[\\/]/).pop()!.trim().slice(0, 200) || null;
   let rows: unknown[][];
   if (isJson) {
     if (!Array.isArray(body?.rows) || !body.rows.every((r: unknown) => Array.isArray(r))) return NextResponse.json({ error: "Dữ liệu gửi lên không hợp lệ." }, { status: 400 });
@@ -47,7 +49,7 @@ export async function POST(request: Request) {
   }
 
   // File BHXH nêu sai sót (mỗi sheet một chuyên đề): đưa thẳng vào sổ để theo dõi giải trình, không chạy bộ quy tắc tự phát hiện.
-  if (String(param("kind") ?? "") === "INSURER") return importFlagged(ctx, mode, rows, String(param("topic") ?? "").trim().slice(0, 80) || "BHXH nêu");
+  if (String(param("kind") ?? "") === "INSURER") return importFlagged(ctx, mode, rows, String(param("topic") ?? "").trim().slice(0, 80) || "BHXH nêu", sourceFile);
 
   const parsed = parseReviewLines(rows);
   if (parsed.missing.length) return NextResponse.json({ error: `Thiếu cột bắt buộc: ${parsed.missing.join(", ")}.` }, { status: 400 });
@@ -56,10 +58,14 @@ export async function POST(request: Request) {
   const org = ctx.organizationId;
   const { data: deps } = await ctx.admin.from("departments").select("id,name").eq("organization_id", org).eq("is_active", true);
   const deptByName = new Map((deps ?? []).map((d: any) => [String(d.name).trim().toLowerCase(), d.id as string]));
+  // Khớp tên khoa theo khóa chuẩn hóa (bỏ dấu, bỏ tiền tố Khoa/Phòng...): "Khoa Ung bướu" ≡ "ung bướu". Khóa trùng nhau giữa 2 khoa thì không đoán (coi như không nhận dạng).
+  const lowerByKey = new Map<string, string | null>();
+  for (const d of (deps ?? []) as any[]) { const key = normDeptKey(String(d.name)), lower = String(d.name).trim().toLowerCase(); lowerByKey.set(key, lowerByKey.has(key) && lowerByKey.get(key) !== lower ? null : lower); }
+  const resolveDept = (name: string | null | undefined): string | null => { if (!name) return null; const lower = name.trim().toLowerCase(); if (deptByName.has(lower)) return lower; return lowerByKey.get(normDeptKey(name)) ?? null; };
   // Khoa không nhận dạng được thì bỏ qua kiểm tra theo khoa (tránh báo sai do khác cách gọi tên).
   let unknownDept = 0;
-  for (const l of parsed.lines) { if (l.department && !deptByName.has(l.department.trim().toLowerCase())) { unknownDept++; } }
-  const lines = parsed.lines.map((l) => ({ ...l, department: l.department && deptByName.has(l.department.trim().toLowerCase()) ? l.department.trim() : l.department }));
+  for (const l of parsed.lines) { if (l.department && !resolveDept(l.department)) { unknownDept++; } }
+  const lines = parsed.lines.map((l) => ({ ...l, department: l.department && resolveDept(l.department) ? l.department.trim() : l.department }));
 
   const itemCodes = [...new Set(lines.map((l) => l.item_code))];
   const ctxData: ResolverContext = { priceCeiling: new Map(), icdRules: new Map(), approvedDepartments: new Map() };
@@ -116,7 +122,7 @@ export async function POST(request: Request) {
   }
   for (const [code, pl1] of pl1Of) { if (performingOnly.has(pl1.toLowerCase())) (ctxData.skipDeptCheck ??= new Set()).add(code); const id = catalogId.get(pl1.toLowerCase()); if (id) ctxData.approvedDepartments.set(code, approvedByTech.get(id) ?? new Set()); }
   // Chuẩn hóa tên khoa về chữ thường để so khớp.
-  const normLines = lines.map((l) => ({ ...l, department: l.department && deptByName.has(l.department.toLowerCase()) ? l.department.toLowerCase() : null as string | null }));
+  const normLines = lines.map((l) => ({ ...l, department: resolveDept(l.department) }));
   const nameOfLower = new Map((deps ?? []).map((d: any) => [String(d.name).trim().toLowerCase(), String(d.name).trim()]));
 
   // Chuẩn dữ liệu XML (QĐ 130/4750/3176/3556): chỉ chạy khi file có cột XML; lương cơ sở do người dùng nhập (không hard-code).
@@ -149,7 +155,7 @@ export async function POST(request: Request) {
   const fresh = drafts.filter((d) => !existing.has(`${d.case_ref.toLowerCase()}|${d.rule_code}|${d.item_code.toLowerCase()}`)).map((d) => ({
     organization_id: org, review_date: d.order_date ?? today, department_id: d.department ? deptByName.get(d.department.toLowerCase()) ?? null : null,
     case_ref: d.case_ref, patient_code: d.patient_code ? String(d.patient_code).slice(0, 60) : null, issue_type: d.issue_type, risk_level: d.risk_level, amount_at_risk: d.amount_at_risk === null ? null : Math.round(d.amount_at_risk),
-    description: d.description, source: "IMPORT", rule_code: d.rule_code, item_code: d.item_code, item_name: d.item_name, created_by: ctx.user.id, updated_by: ctx.user.id,
+    description: d.description, source: "IMPORT", source_file: sourceFile, rule_code: d.rule_code, item_code: d.item_code, item_name: d.item_name, created_by: ctx.user.id, updated_by: ctx.user.id,
     ordering_staff_code: d.ordering_staff ?? null, performing_staff_code: d.performing_staff ?? null,
     ordering_practitioner_id: resolvePractitioner(d.ordering_staff), performing_practitioner_id: resolvePractitioner(d.performing_staff),
   }));
@@ -172,12 +178,18 @@ export async function POST(request: Request) {
   for (let i = 0; i < entries.length; i += 20) {
     await Promise.all(entries.slice(i, i + 20).map(([code, cases]) => ctx.admin.from("bhyt_review_findings").update({ patient_code: code }).eq("organization_id", org).eq("source", "IMPORT").is("patient_code", null).in("case_ref", [...cases])));
   }
+  // Ca đã có nhưng trước đây chưa nhận dạng được khoa: bổ sung khoa (chỉ điền chỗ trống, không ghi đè).
+  const deptBackfill = new Map<string, Set<string>>();
+  for (const d of drafts) { const id = d.department ? deptByName.get(d.department.toLowerCase()) : null; if (id && !isNew(d)) deptBackfill.set(id, (deptBackfill.get(id) ?? new Set()).add(d.case_ref)); }
+  for (const [deptId, cases] of deptBackfill) {
+    for (const part of chunks([...cases], 100)) await ctx.admin.from("bhyt_review_findings").update({ department_id: deptId }).eq("organization_id", org).eq("source", "IMPORT").is("department_id", null).in("case_ref", part);
+  }
   const duplicatesTotal = drafts.length - inserted;
   await bhytAudit(ctx.admin, ctx.user.id, org, "BHYT_REVIEW_IMPORT", null, { ...summary, inserted, duplicates: duplicatesTotal }, "Nhập file HIS và chạy rà soát rủi ro BHYT.");
   return NextResponse.json({ ok: true, ...summary, inserted, duplicates: duplicatesTotal });
 }
 
-async function importFlagged(ctx: { admin: any; organizationId: string; user: { id: string } }, mode: string, rows: unknown[][], topic: string) {
+async function importFlagged(ctx: { admin: any; organizationId: string; user: { id: string } }, mode: string, rows: unknown[][], topic: string, sourceFile: string | null) {
   const parsed = parseFlaggedLines(rows);
   if (parsed.missing.length) return NextResponse.json({ error: `Sheet "${topic}" thiếu cột bắt buộc: ${parsed.missing.join(", ")}.` }, { status: 400 });
   if (!parsed.lines.length) return NextResponse.json({ ok: true, flagged: true, topic, lines: 0, skipped: parsed.skipped, findings: 0, inserted: 0, duplicates: 0 });
@@ -201,7 +213,7 @@ async function importFlagged(ctx: { admin: any; organizationId: string; user: { 
   }
   const fresh = [...uniq.entries()].filter(([k]) => !existing.has(k)).map(([, l]) => ({
     organization_id: org, review_date: l.order_date ?? today, department_id: l.department ? deptByName.get(l.department.trim().toLowerCase()) ?? null : null,
-    case_ref: l.case_ref, patient_code: l.patient_code ? String(l.patient_code).slice(0, 60) : null, issue_type, risk_level: "MEDIUM", amount_at_risk: amountOf(l), description: desc, source: "IMPORT", rule_code, item_code: l.item_code, item_name: l.item_name,
+    case_ref: l.case_ref, patient_code: l.patient_code ? String(l.patient_code).slice(0, 60) : null, issue_type, risk_level: "MEDIUM", amount_at_risk: amountOf(l), description: desc, source: "IMPORT", source_file: sourceFile, rule_code, item_code: l.item_code, item_name: l.item_name,
     created_by: ctx.user.id, updated_by: ctx.user.id, ordering_staff_code: l.ordering_staff, performing_staff_code: l.performing_staff,
   }));
   let inserted = 0;

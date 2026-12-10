@@ -21,9 +21,9 @@ export const STATUS_LABEL: Record<FindingStatus, string> = { OPEN: "Mới phát 
 export type Finding = {
   id: string; review_date: string; department_id: string | null; case_ref: string; patient_code: string | null; issue_type: IssueType; risk_level: RiskLevel;
   amount_at_risk: number | null; description: string; technique_id: string | null; status: FindingStatus; resolution_note: string | null;
-  due_date?: string | null; sent_at?: string | null; ordering_staff_code: string | null; performing_staff_code: string | null; ordering_practitioner_id: string | null; performing_practitioner_id: string | null;
+  due_date?: string | null; sent_at?: string | null; source_file?: string | null; ordering_staff_code: string | null; performing_staff_code: string | null; ordering_practitioner_id: string | null; performing_practitioner_id: string | null;
 };
-export const FINDING_SELECT = "id,review_date,department_id,case_ref,patient_code,issue_type,risk_level,amount_at_risk,description,technique_id,status,resolution_note,updated_at,due_date,sent_at,ordering_staff_code,performing_staff_code,ordering_practitioner_id,performing_practitioner_id";
+export const FINDING_SELECT = "id,review_date,department_id,case_ref,patient_code,issue_type,risk_level,amount_at_risk,description,technique_id,status,resolution_note,updated_at,due_date,sent_at,source_file,ordering_staff_code,performing_staff_code,ordering_practitioner_id,performing_practitioner_id";
 export const clean = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 export const cleanOrNull = (v: unknown) => clean(v) || null;
 export const isDate = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
@@ -71,7 +71,7 @@ export function applyFindingFilters(qb: any, organizationId: string, sp: URLSear
   const staff = clean(sp.get("staff"));
   if (staff) qb = qb.ilike("ordering_staff_code", staff.replace(/[%_\\,()]/g, " ").trim());
   const q = clean(sp.get("q"));
-  if (q) { const needle = `%${q.replace(/[%_\\,()]/g, " ").trim()}%`; qb = qb.or(`case_ref.ilike.${needle},patient_code.ilike.${needle},item_code.ilike.${needle},ordering_staff_code.ilike.${needle},description.ilike.${needle}`); }
+  if (q) { const needle = `%${q.replace(/[%_\\,()]/g, " ").trim()}%`; qb = qb.or(`case_ref.ilike.${needle},patient_code.ilike.${needle},item_code.ilike.${needle},ordering_staff_code.ilike.${needle},description.ilike.${needle},source_file.ilike.${needle}`); }
   return qb;
 }
 export const vnToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
