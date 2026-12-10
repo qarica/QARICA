@@ -69,6 +69,8 @@ export function LabStock({ supplyKind, items, lots, movements = [], today, canMa
       </div>
 
       {view === "list" ? (
+        <>
+        <p className="result-count" role="status"><strong>{visible.length.toLocaleString("vi-VN")}</strong> vật tư</p>
         <div className="table-wrap">
           <table>
             <thead><tr><th className="ls-stt">STT</th><th>Mã</th><th>Vật tư</th><th>Hãng SX</th><th className="ls-num">Tồn</th><th className="ls-num">Định mức</th><th className="ls-num">Đơn giá</th><th className="ls-num">Giá trị tồn</th><th>Tình trạng</th><th>Hạn gần nhất</th>{canManage ? <th /> : null}</tr></thead>
@@ -109,6 +111,7 @@ export function LabStock({ supplyKind, items, lots, movements = [], today, canMa
           </div>
         ) : null}
         </div>
+        </>
       ) : (
         <div className="ls-kanban">
           {KANBAN_COLUMNS.map((col) => {

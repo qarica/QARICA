@@ -22,3 +22,9 @@ describe("số kết quả đặt phía trên danh sách", () => {
     for (const f of ["data-table", "data-table-static", "registry-module-workspace", "emr-category-client"]) expect(src(f), f).toContain("result-count");
   });
 });
+
+describe("rà soát bổ sung: màn có ô lọc tự viết riêng", () => {
+  it("công việc, vật tư (tồn kho, danh mục), công văn đến có số kết quả phía trên danh sách", () => {
+    for (const f of ["src/app/(app)/tasks/page.tsx", "src/components/lab-supplies-stock.tsx", "src/components/lab-supplies-catalog.tsx", "src/components/incoming-documents-client.tsx"]) expect(readFileSync(f, "utf8"), f).toContain("result-count");
+  });
+});
