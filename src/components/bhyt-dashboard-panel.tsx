@@ -42,12 +42,12 @@ export function BhytDashboardPanel({ quarters, deptName, onOpenDoctor }: { quart
   }, [year, quarter]);
   const cur = data?.current, prev = data?.previous;
   const doctorName = (d: DoctorRow) => (d.practitioner_id && data?.people[d.practitioner_id]) || "Chưa nối hồ sơ hành nghề";
-  const quarterTable = useMemo(() => { if (!data || data.quarter) return []; return ["Q1", "Q2", "Q3", "Q4"].map((q) => ({ q, now: cur?.by_period.find((p) => p.key.endsWith(q))?.money, before: prev?.by_period.find((p) => p.key.endsWith(q))?.money })); }, [data, cur, prev]);
+  const quarterTable = useMemo(() => { if (!data || data.quarter) return []; return ["Q1", "Q2", "Q3", "Q4"].map((q) => ({ q, now: cur?.by_period.find((p) => p.key.endsWith(q))?.money, before: prev?.by_period.find((p) => p.key.endsWith(q))?.money })).filter((r) => (r.now?.n ?? 0) > 0 || (r.before?.n ?? 0) > 0); }, [data, cur, prev]);
   const exportCsv = () => {
     if (!cur) return;
     const cell = (v: unknown) => { let t = String(v ?? ""); if (/^[=+\-@\t\r]/.test(t) && !/^-?\d+(\.\d+)?$/.test(t)) t = "'" + t; return /[",\n\r;]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
-    const lines = [["Mã hành nghề", "Bác sĩ", "Giám định quý (đ)", "Chuyên đề (đ)", "Khác (đ)", "Tổng đã gộp trùng (đ)", "Số dòng", "Xuất toán thật (đ)"].map(cell).join(",")];
-    for (const d of cur.by_doctor) lines.push([d.staff_code, doctorName(d), d.quarterly.amount, d.topic.amount, d.other.amount, d.total.amount, d.total.n, d.total.rejected].map(cell).join(","));
+    const lines = [["Mã hành nghề", "Bác sĩ", "Giám định quý (đ)", "Chuyên đề (đ)", "Khác (đ)", "Tổng đã gộp trùng (đ)", "Số dòng"].map(cell).join(",")];
+    for (const d of cur.by_doctor) lines.push([d.staff_code, doctorName(d), d.quarterly.amount, d.topic.amount, d.other.amount, d.total.amount, d.total.n].map(cell).join(","));
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" })); a.download = `bhyt-theo-bac-si-${quarter || year}.csv`; a.click(); URL.revokeObjectURL(a.href);
   };
   return (
@@ -65,9 +65,7 @@ export function BhytDashboardPanel({ quarters, deptName, onOpenDoctor }: { quart
         <>
           <div className="tc-kpis">
             <div className="tc-kpi"><span>BHXH nêu (tiền nguy cơ)</span><strong>{money(cur.total.amount)}</strong><em>{delta(cur.total.amount, prev?.total.amount)}</em></div>
-            <div className="tc-kpi"><span>Xuất toán thật</span><strong>{money(cur.total.rejected)}</strong><em>{delta(cur.total.rejected, prev?.total.rejected)}</em></div>
             <div className="tc-kpi"><span>Số ca · số dòng</span><strong>{cur.cases.toLocaleString("vi-VN")} · {cur.total.n.toLocaleString("vi-VN")}</strong><em>{cur.deduped_away ? `đã gộp ${cur.deduped_away.toLocaleString("vi-VN")} dòng trùng` : "không có dòng trùng"}</em></div>
-            <div className="tc-kpi"><span>Tự kiểm tra (không cộng)</span><strong>{cur.self_check_rows.toLocaleString("vi-VN")}</strong><em>dòng, xem riêng trong sổ</em></div>
           </div>
           {cur.total.n === 0 ? <div className="empty-state">Chưa có dữ liệu giám định quý hoặc chuyên đề trong kỳ này. Nhập file ở tab “Sổ rà soát” và chọn đúng loại, quý của lô.</div> : (
             <>
@@ -84,19 +82,22 @@ export function BhytDashboardPanel({ quarters, deptName, onOpenDoctor }: { quart
               <section className="panel">
                 <div className="panel-head"><h2>Theo bác sĩ (mã hành nghề người chỉ định)</h2><button type="button" className="button small secondary" onClick={exportCsv}>Tải CSV</button></div>
                 <div className="table-wrap"><table>
-                  <thead><tr><th>Bác sĩ</th><th>Giám định quý</th><th>Chuyên đề</th><th>Tổng (đã gộp trùng)</th><th>Xuất toán thật</th><th>Xem ca</th></tr></thead>
-                  <tbody>{cur.by_doctor.slice(0, 30).map((d) => <tr key={d.staff_code}><td><strong>{doctorName(d)}</strong><span className="subline">Mã {d.staff_code}</span></td><td>{money(d.quarterly.amount)}<span className="subline">{d.quarterly.n} dòng</span></td><td>{money(d.topic.amount)}<span className="subline">{d.topic.n} dòng</span></td><td><strong>{money(d.total.amount)}</strong><span className="subline">{d.total.n} dòng</span></td><td>{money(d.total.rejected)}</td><td>{d.staff_code.startsWith("(") ? null : <button type="button" className="button small secondary" onClick={() => onOpenDoctor(d.staff_code)}>Xem ca</button>}</td></tr>)}</tbody>
+                  <thead><tr><th>Bác sĩ</th><th>Giám định quý</th><th>Chuyên đề</th><th>Tổng (đã gộp trùng)</th><th>Xem ca</th></tr></thead>
+                  <tbody>{cur.by_doctor.slice(0, 30).map((d) => <tr key={d.staff_code}><td><strong>{doctorName(d)}</strong><span className="subline">Mã {d.staff_code}</span></td><td>{money(d.quarterly.amount)}<span className="subline">{d.quarterly.n} dòng</span></td><td>{money(d.topic.amount)}<span className="subline">{d.topic.n} dòng</span></td><td><strong>{money(d.total.amount)}</strong><span className="subline">{d.total.n} dòng</span></td><td>{d.staff_code.startsWith("(") ? null : <button type="button" className="button small secondary" onClick={() => onOpenDoctor(d.staff_code)}>Xem ca</button>}</td></tr>)}</tbody>
                 </table></div>
                 <p className="subline" style={{ padding: "0 14px 12px" }}>Chỉ để rà soát và rút kinh nghiệm, không phải kết luận lỗi cá nhân. Hiển thị tối đa 30 người nhiều nhất; tải CSV để xem đủ.</p>
               </section>
               <section className="panel">
                 <div className="panel-head"><h2>Theo khoa</h2></div>
+                {(() => { const rows = cur.by_department.slice(0, 10); const max = Math.max(1, ...rows.map((d) => d.money.amount)); return (
+                  <div className="bhyt-bars" role="img" aria-label="Biểu đồ tiền BHXH nêu theo khoa">{rows.map((d) => <div className="bhyt-bar" key={d.key ?? "none"}><span>{d.key ? deptName.get(d.key) ?? "—" : "Chưa gắn khoa"}</span><span className="bhyt-bar-track"><span className="bhyt-bar-fill" style={{ width: `${Math.max(2, (d.money.amount / max) * 100)}%` }} /></span><strong>{money(d.money.amount)}</strong></div>)}</div>
+                ); })()}
                 <div className="table-wrap"><table>
-                  <thead><tr><th>Khoa</th><th>Tiền BHXH nêu</th><th>Số dòng</th><th>Xuất toán thật</th></tr></thead>
-                  <tbody>{cur.by_department.slice(0, 15).map((d) => <tr key={d.key ?? "none"}><td>{d.key ? deptName.get(d.key) ?? "—" : "Chưa gắn khoa"}</td><td>{money(d.money.amount)}</td><td>{d.money.n}</td><td>{money(d.money.rejected)}</td></tr>)}</tbody>
+                  <thead><tr><th>Khoa</th><th>Tiền BHXH nêu</th><th>Số dòng</th></tr></thead>
+                  <tbody>{cur.by_department.slice(0, 15).map((d) => <tr key={d.key ?? "none"}><td>{d.key ? deptName.get(d.key) ?? "—" : "Chưa gắn khoa"}</td><td>{money(d.money.amount)}</td><td>{d.money.n}</td></tr>)}</tbody>
                 </table></div>
               </section>
-              <p className="scope-note">Cách tính: chỉ cộng lô Giám định quý, Giám định chuyên đề và Khác; lô Bệnh viện tự kiểm tra không cộng. Hai dòng cùng mã liên kết, cùng nội dung lỗi, cùng mã mục, cùng ngày y lệnh và ngày trả kết quả chỉ tính một lần. “BHXH nêu” là tiền nguy cơ, chưa phải khoản đã bị xuất toán; chỉ các ca ở trạng thái “Bị xuất toán” được tính vào “Xuất toán thật”. Kỳ lấy theo quý của lô, không theo ngày nhập.</p>
+              <p className="scope-note">Cách tính: chỉ cộng lô Giám định quý, Giám định chuyên đề và Khác; lô Bệnh viện tự kiểm tra không cộng. Hai dòng cùng mã liên kết, cùng nội dung lỗi, cùng mã mục, cùng ngày y lệnh và ngày trả kết quả chỉ tính một lần. “BHXH nêu” là tiền nguy cơ, chưa phải khoản đã bị xuất toán. Kỳ lấy theo quý của lô, không theo ngày nhập.</p>
             </>
           )}
         </>
