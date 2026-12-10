@@ -34,3 +34,13 @@ export function validateStatusChange(from: FindingStatus, to: FindingStatus, not
   if (to !== "OPEN" && to !== "EXPLAINED" && !(note || "").trim()) return "Cần ghi chú xử lý khi điều chỉnh, ghi nhận xuất toán hoặc đóng ca.";
   return null;
 }
+
+/** "2026-Q3" → [2026-07-01, 2026-10-01). Không hợp lệ → null (không lọc). */
+export function quarterRange(v: string | null | undefined): { from: string; to: string } | null {
+  const m = /^(\d{4})-Q([1-4])$/.exec(v ?? "");
+  if (!m) return null;
+  const y = Number(m[1]), qn = Number(m[2]);
+  const from = `${y}-${String((qn - 1) * 3 + 1).padStart(2, "0")}-01`;
+  const to = qn === 4 ? `${y + 1}-01-01` : `${y}-${String(qn * 3 + 1).padStart(2, "0")}-01`;
+  return { from, to };
+}
