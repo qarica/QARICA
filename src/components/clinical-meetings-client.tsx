@@ -1,6 +1,6 @@
 "use client";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
-import { NumberedPager as Pager } from "@/components/numbered-pager";
+import { NumberedPager as Pager, ResultCount } from "@/components/numbered-pager";
 import { VnDateInput } from "@/components/vn-date-input";
 import { MEETING_STATUS_LABEL, MEETING_TYPES, MEETING_TYPE_LABEL, type Meeting, type MeetingAction, type MeetingStatus } from "@/lib/clinical-meetings";
 
@@ -117,6 +117,7 @@ export function ClinicalMeetingsClient({ departments, canManage }: { departments
           </div>
           {canManage ? <button type="button" className="button primary" onClick={() => { setForm({ ...EMPTY }); setMsg(null); }}>Thêm buổi</button> : null}
         </div>
+        <ResultCount total={total} loading={loading} />
         <div className="table-wrap">
           <table>
             <thead><tr><th>Ngày</th><th>Loại</th><th>Nội dung</th><th>Khoa</th><th>Chủ trì / Thư ký</th><th>Trạng thái</th><th>Việc rút kinh nghiệm</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>

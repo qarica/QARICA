@@ -1,5 +1,5 @@
 "use client";
-import { NumberedPager } from "@/components/numbered-pager";
+import { NumberedPager, ResultCount } from "@/components/numbered-pager";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { SOURCE_TARGETS, SOURCE_TARGET_LABEL, REFERENCE_TARGETS, type SourceTarget } from "@/lib/technique-sources";
 
@@ -82,6 +82,7 @@ function ExceptionList({ stats }: { stats: Stats | null }) {
         ))}
       </div>
       {err ? <div className="alert error">{err}</div> : null}
+      <ResultCount total={total} loading={loading} />
       <div className="table-wrap">
         <table>
           <thead><tr><th>Mã</th><th>Tên kỹ thuật</th><th>Chi tiết</th></tr></thead>
@@ -176,6 +177,7 @@ export function TechniqueCompareClient() {
             <select value={issue} onChange={(e) => setIssue(e.target.value)} aria-label="Vấn đề cần xử lý" className="tc-select tc-select-wide">{ISSUES.map((i) => <option key={i.key} value={i.key}>{i.label}</option>)}</select>
           </div>
         </div>
+        <ResultCount total={total} loading={loading} />
         <div className="table-wrap">
           <table>
             <thead><tr><th>Mã TT23 (PL1)</th><th>Tên kỹ thuật theo TT23</th><th>Mã tương đương</th><th>Cổng BHYT</th><th>Giá BHYT theo NQ</th><th>Trên HIS (mã, tên, giá BHYT)</th></tr></thead>

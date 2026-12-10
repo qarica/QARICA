@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { NumberedPager as Pager } from "@/components/numbered-pager";
+import { NumberedPager as Pager, ResultCount } from "@/components/numbered-pager";
 import { VnDateInput } from "@/components/vn-date-input";
 import { NOTICE_RULE_LABEL } from "@/lib/bhyt-notice-rules";
 import { detectFileKind, isLinesSheet, type FileKind } from "@/lib/bhyt-file-detect";
@@ -428,8 +428,9 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
             </>
           ) : null}
         </details> : null}
+        <ResultCount total={total} loading={loading} />
         <div className="table-wrap">
-          <table>
+          <table className="bhyt-ledger">
             <thead><tr><th>Ngày</th><th>Mã ca</th>{deptView ? null : <th>Nguồn file tải lên</th>}<th>{deptView ? "Người chỉ định / thực hiện" : "Khoa · người chỉ định"}</th><th className="bhyt-col-desc">Sai lệch</th><th>Nguy cơ · tiền</th><th>Trạng thái</th>{canManage || canRespond ? <th>Thao tác</th> : null}</tr></thead>
             <tbody>
               {rows.map((r) => (

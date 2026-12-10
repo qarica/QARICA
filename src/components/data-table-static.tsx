@@ -33,6 +33,7 @@ export function StaticDataTable<T>({
   return (
     <div className="dt-root">
       <style>{DATA_TABLE_CSS}</style>
+      {serverPage && serverPage.total > 0 ? <p className="result-count" role="status"><strong>{serverPage.total.toLocaleString("vi-VN")}</strong> kết quả{paginationNote ? ` ${paginationNote}` : ""}</p> : null}
       <div className="table-wrap">
         <table className="dt-table">
           <thead>
