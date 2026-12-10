@@ -14,3 +14,18 @@ describe("caseGuide", () => {
     expect(caseGuide(null)).toBeNull();
   });
 });
+
+import { caseGuide as caseGuideKt251 } from "./bhyt-explain";
+import { parseFlaggedLines as parseKt251 } from "./bhyt-review-engine";
+describe("KT251 giường nằm ghép", () => {
+  it("diễn giải riêng, có cả mã có/không hậu tố _RESULTS", () => {
+    expect(caseGuideKt251("BHXH_KT251_RESULTS")?.title).toContain("nằm ghép");
+    expect(caseGuideKt251("BHXH_KT251")?.todo).toContain("50%");
+  });
+  it("lấy tiền từ cột T_KIEM_TRA_BHYT (tiền bị từ chối), không lấy THANH_TIEN", () => {
+    const rows = [["Ghi chú"], ["MA_LK", "MA_BN", "MA_CP", "NGAY_YL", "THANH_TIEN", "T_KIEM_TRA_BHYT"], ["LK1", "BN1", "G01", "2026-07-01", 500000, 120000]];
+    const p = parseKt251(rows);
+    expect(p.lines[0].refused_amount).toBe(120000);
+    expect(p.lines[0].amount).toBe(500000);
+  });
+});
