@@ -55,8 +55,10 @@ export const NOTE_TEMPLATES: { label: string; text: string }[] = [
 ];
 
 /** Bộ lọc dùng chung cho danh sách, tổng theo bộ lọc, thao tác hàng loạt và xuất file (một nguồn sự thật). */
-export function applyFindingFilters(qb: any, organizationId: string, sp: URLSearchParams, todayVn: string) {
+export function applyFindingFilters(qb: any, organizationId: string, sp: URLSearchParams, todayVn: string, scope?: { all: boolean; departmentIds: string[] }) {
   qb = qb.eq("organization_id", organizationId);
+  // Người xem theo khoa: chỉ ca đã gửi về khoa mình (chưa gửi là bản nháp của phòng QLCL, khoa không thấy).
+  if (scope && !scope.all) qb = scope.departmentIds.length ? qb.in("department_id", scope.departmentIds).not("sent_at", "is", null) : qb.eq("id", "00000000-0000-0000-0000-000000000000");
   const statusFilter = clean(sp.get("status"));
   if (statusFilter === "NOT_CLOSED") qb = qb.neq("status", "CLOSED"); else if (statusFilter) qb = qb.eq("status", statusFilter);
   for (const [param, col] of [["issue_type", "issue_type"], ["risk_level", "risk_level"], ["department_id", "department_id"], ["ordering_practitioner_id", "ordering_practitioner_id"]] as const) { const v = clean(sp.get(param)); if (v) qb = qb.eq(col, v); }

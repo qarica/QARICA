@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   const sp = new URL(request.url).searchParams;
   const page = Math.max(1, Number(sp.get("page")) || 1);
   const todayStr = vnToday();
-  const applyFilters = (qb: any) => applyFindingFilters(qb, ctx.organizationId, sp, todayStr);
+  const applyFilters = (qb: any) => applyFindingFilters(qb, ctx.organizationId, sp, todayStr, ctx.scope);
   const query = applyFilters(ctx.admin.from("bhyt_review_findings").select(FINDING_SELECT + ",source,rule_code,item_code,item_name", { count: "exact" }));
   const { data, error, count } = await query.order("review_date", { ascending: false }).order("created_at", { ascending: false }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
@@ -26,7 +26,7 @@ export async function GET(request: Request) {
   }
   const filteredTotals = { count: totalCount, amount: totalAmount, by_department: [...byDept.entries()].map(([department_id, v]) => ({ department_id: department_id || null, ...v })).sort((x, y) => y.amount - x.amount) };
   // "Việc hôm nay": đếm nhanh các nhóm việc cần người xử lý (mỗi nhóm bấm vào là lọc đúng nhóm đó).
-  const countWhere = async (build: (qb: any) => any) => { const { count: c } = await build(ctx.admin.from("bhyt_review_findings").select("id", { count: "exact", head: true }).eq("organization_id", ctx.organizationId)); return c ?? 0; };
+  const countWhere = async (build: (qb: any) => any) => { const { count: c } = await build(applyFindingFilters(ctx.admin.from("bhyt_review_findings").select("id", { count: "exact", head: true }), ctx.organizationId, new URLSearchParams(), todayStr, ctx.scope)); return c ?? 0; };
   const [tInsurer, tHigh, tExplained, tNew, tOverdue] = await Promise.all([
     countWhere((qb: any) => qb.eq("status", "OPEN").like("rule_code", "BHXH\\_%")),
     countWhere((qb: any) => qb.eq("status", "OPEN").eq("risk_level", "HIGH")),
@@ -35,10 +35,22 @@ export async function GET(request: Request) {
     countWhere((qb: any) => qb.eq("status", "OPEN").not("due_date", "is", null).lt("due_date", todayStr)),
   ]);
   const today = { insurer_open: tInsurer, high_open: tHigh, explained: tExplained, new_7d: tNew, overdue: tOverdue };
-  const summary = await ctx.admin.rpc("qlcl_bhyt_review_summary_v1", { p_organization_id: ctx.organizationId });
+  // Toàn viện dùng RPC tổng hợp; người xem theo khoa chỉ được số của ca đã gửi về khoa mình (tính tại đây, không dùng số toàn viện).
+  let summary: { data: any; error: { message: string } | null };
+  if (ctx.scope.all) summary = await ctx.admin.rpc("qlcl_bhyt_review_summary_v1", { p_organization_id: ctx.organizationId });
+  else {
+    let open = 0, highOpen = 0, amountOpen = 0, amountRejected = 0;
+    for (let from = 0; from < 30000; from += 1000) {
+      const { data: part, error: e3 } = await applyFindingFilters(ctx.admin.from("bhyt_review_findings").select("status,risk_level,amount_at_risk"), ctx.organizationId, new URLSearchParams(), todayStr, ctx.scope).order("id").range(from, from + 999);
+      if (e3) return NextResponse.json({ error: e3.message }, { status: 400 });
+      for (const r of (part ?? []) as any[]) { if (r.status === "OPEN") { open++; if (r.risk_level === "HIGH") highOpen++; } if (r.status === "OPEN" || r.status === "EXPLAINED") amountOpen += r.amount_at_risk ?? 0; if (r.status === "REJECTED") amountRejected += r.amount_at_risk ?? 0; }
+      if ((part ?? []).length < 1000) break;
+    }
+    summary = { data: { open, high_open: highOpen, amount_open: amountOpen, amount_rejected: amountRejected, by_issue: null, by_department: null }, error: null };
+  }
   if (summary.error) return NextResponse.json({ error: summary.error.message }, { status: 400 });
   // Truy người chỉ định: tên theo hồ sơ hành nghề (khi khớp số CCHN) và thống kê theo người chỉ định.
-  const byStaff = await ctx.admin.rpc("qlcl_bhyt_review_by_staff_v1", { p_organization_id: ctx.organizationId, p_limit: 15 });
+  const byStaff = ctx.scope.all ? await ctx.admin.rpc("qlcl_bhyt_review_by_staff_v1", { p_organization_id: ctx.organizationId, p_limit: 15 }) : { data: [] as any[] };
   const ids = new Set<string>();
   for (const f of (data ?? []) as any[]) { if (f.ordering_practitioner_id) ids.add(f.ordering_practitioner_id); if (f.performing_practitioner_id) ids.add(f.performing_practitioner_id); }
   for (const r of ((byStaff.data ?? []) as any[])) if (r.practitioner_id) ids.add(r.practitioner_id);
@@ -47,7 +59,7 @@ export async function GET(request: Request) {
     const { data: pcs } = await ctx.admin.from("practitioner_credentials").select("id,full_name,department_id").eq("organization_id", ctx.organizationId).in("id", [...ids]);
     for (const p of (pcs ?? []) as any[]) people[p.id] = { full_name: p.full_name, department_id: p.department_id };
   }
-  return NextResponse.json({ ok: true, findings: data ?? [], total: count ?? 0, filtered: filteredTotals, page, pageSize: PAGE_SIZE, summary: summary.data, today, by_staff: byStaff.data ?? [], people });
+  return NextResponse.json({ ok: true, findings: data ?? [], total: count ?? 0, filtered: filteredTotals, page, pageSize: PAGE_SIZE, summary: summary.data, scope: { all: ctx.scope.all }, today, by_staff: byStaff.data ?? [], people });
 }
 
 // Ghi nhận tay một ca nghi sai lệch (khi rà soát trực tiếp trên HIS).

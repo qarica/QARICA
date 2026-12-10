@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { clean, FINDING_SELECT } from "@/lib/bhyt-review";
+import { applyFindingFilters, clean, FINDING_SELECT, vnToday } from "@/lib/bhyt-review";
 import { equivToPl1, nameKey } from "@/lib/bhyt-review-engine";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 
@@ -20,7 +20,7 @@ export async function GET(request: Request) {
     ctx.admin.from("bhyt_review_rules").select("item_code,item_name,rule_type,icd_prefix,note,basis").eq("organization_id", org).ilike("item_code", needle).limit(40),
     key.length >= 3 ? ctx.admin.from("bhyt_review_rules").select("item_code,item_name,rule_type,icd_prefix,note,basis").eq("organization_id", org).like("item_name_key", `%${key.replace(/[%_\\]/g, " ")}%`).limit(40) : Promise.resolve({ data: [] as any[] }),
     ctx.admin.from("bhyt_review_topics").select("code,name,group_name,error_type,min_interval_days,legal_basis,payment_basis,deduction_reason").eq("organization_id", org).eq("is_active", true).or(`name.ilike.${needle},code.ilike.${needle}`).limit(6),
-    ctx.admin.from("bhyt_review_findings").select(FINDING_SELECT + ",source,rule_code,item_code,item_name").eq("organization_id", org).or(`case_ref.ilike.${needle},patient_code.ilike.${needle},item_code.ilike.${needle}`).order("review_date", { ascending: false }).limit(20),
+    applyFindingFilters(ctx.admin.from("bhyt_review_findings").select(FINDING_SELECT + ",source,rule_code,item_code,item_name"), org, new URLSearchParams(), vnToday(), ctx.scope).or(`case_ref.ilike.${needle},patient_code.ilike.${needle},item_code.ilike.${needle}`).order("review_date", { ascending: false }).limit(20),
   ]);
   for (const r of [techRes, ruleCodeRes, ruleNameRes, topicRes, findRes] as any[]) if (r.error) return NextResponse.json({ error: r.error.message }, { status: 400 });
 

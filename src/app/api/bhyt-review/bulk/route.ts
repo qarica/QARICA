@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   // Chọn đúng tập ca bị tác động.
   const ids: string[] = []; let noDept = 0, amount = 0;
   for (let from = 0; from <= MAX_ROWS; from += 1000) {
-    let qb = applyFindingFilters(ctx.admin.from("bhyt_review_findings").select("id,department_id,amount_at_risk,status"), ctx.organizationId, sp, vnToday());
+    let qb = applyFindingFilters(ctx.admin.from("bhyt_review_findings").select("id,department_id,amount_at_risk,status"), ctx.organizationId, sp, vnToday(), ctx.scope);
     qb = action === "SEND" ? qb.eq("status", "OPEN") : qb.neq("status", "CLOSED");
     const { data, error } = await qb.order("id").range(from, from + 999);
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
