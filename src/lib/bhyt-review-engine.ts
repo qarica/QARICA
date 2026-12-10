@@ -32,16 +32,29 @@ export function limitMatches(l: ReviewLimit, line: { item_code: string; item_nam
 
 /** Chuẩn hóa tên dịch vụ để so khớp: bỏ dấu, chữ thường, bỏ ký tự không phải chữ/số, bỏ phần mã trong ngoặc. */
 export function nameKey(name: string): string {
-  return normHeader(name.replace(/\([^)]*\)/g, " ")).replace(/\s+/g, " ").replace(/ sai chi dinh$/, "").trim();
+  return normHeader(name.replace(/\(([^)]*)\)/g, (_m, inner: string) => (/[A-Z]\d{2}/i.test(inner) ? ` ${inner} ` : " "))).replace(/\s+/g, " ").replace(/ sai chi dinh$/, "").trim();
 }
 /** Đọc chuỗi ICD ("C00.- đến C97.-; J96.-; E10.0-E10.9; H28.0*") thành các mẫu: tiền tố (J96, G06.0) hoặc khoảng 3 ký tự (C00~C97). */
 export function parseIcdPatterns(text: string): string[] {
   const out = new Set<string>();
   const clean = (t: string) => t.trim().toUpperCase().replace(/\*/g, "").replace(/[.\-]+$/, "");
-  for (const raw of text.replace(/\s+đến\s+/gi, "~").replace(/([A-Z]\d{2}[\d.]*[.\-*]*)\s+-\s+(?=[A-Z]\d{2})/gi, "$1~").split(/[;,/+|\n]/)) {
-    const t = raw.trim().toUpperCase();
-    const range = /^([A-Z]\d{2})[\d.]*[.\-*]*[~-]\s*([A-Z]\d{2})[\d.]*[.\-*]*$/.exec(t);
-    if (range) { out.add(range[1] === range[2] ? range[1] : `${range[1]}~${range[2]}`); continue; }
+  // Bỏ chú thích trong ngoặc ("(thai kỳ)"), đánh số đầu dòng ("2. Z34.-") và coi "hoặc/và" là dấu ngăn như ";" — nếu không các mã sau đó bị bỏ sót.
+  const prepared = text
+    .replace(/\(([^)]*)\)/g, (_m, inner: string) => (/[A-Z]\d{2}/i.test(inner) ? ` ${inner} ` : " "))
+    .replace(/\s+đến\s+/gi, "~")
+    .replace(/([A-Z]\d{2}[\d.]*[.\-*]*)\s+-\s+(?=[A-Z]\d{2})/gi, "$1~")
+    .replace(/\s+(hoặc|và|or|and)\s+/gi, ";");
+  for (const raw of prepared.split(/[;,/+|\n]/)) {
+    const t = raw.trim().toUpperCase().replace(/^\d+[.)]\s+/, "");
+    const range = /^([A-Z]\d{2})(?:\.(\d))?[\d.]*[.\-*]*[~-]\s*([A-Z]\d{2})(?:\.(\d))?[\d.]*[.\-*]*$/.exec(t);
+    if (range) {
+      const [, c1, d1, c2, d2] = range;
+      if (c1 !== c2) { out.add(`${c1}~${c2}`); continue; }
+      // Cùng nhóm 3 ký tự: S02.6-S02.8 chỉ là S02.6/S02.7/S02.8 (không phải cả S02); phủ kín 0-9 thì là cả nhóm.
+      if (d1 !== undefined && d2 !== undefined && Number(d1) <= Number(d2) && !(d1 === "0" && d2 === "9")) { for (let d = Number(d1); d <= Number(d2); d++) out.add(`${c1}.${d}`); }
+      else out.add(c1);
+      continue;
+    }
     const c = clean(t);
     const m = /^[A-Z]\d{2}(\.\d+)?/.exec(c);
     if (m) out.add(m[0]);
@@ -280,13 +293,17 @@ export function parseRuleWorkbook(sheets: { name: string; rows: unknown[][] }[])
     let h = -1, nameCol = -1, codeCol = -1, basisCol = -1; let icdCols: { i: number; type: "ALLOW" | "DENY" }[] = [];
     for (let r = 0; r < Math.min(sh.rows.length, 6) && h < 0; r++) {
       const hdr = (sh.rows[r] ?? []).map((c) => normHeader(cellText(c)));
-      const nc = hdr.findIndex((x) => /(^| )(ten )?dvkt( |$)/.test(x) || x.startsWith("dvkt"));
+      const nc = hdr.findIndex((x) => /(^| )(ten )?dvkt( |$)/.test(x) || x.startsWith("dvkt") || x === "ten dich vu" || x === "ten danh muc ky thuat");
       const ic = hdr.map((x, i) => ({ x, i })).filter(({ x }) => x.includes("icd") && !x.includes("ma icd")).map(({ x, i }) => ({ i, type: (x.includes("chong chi dinh") ? "DENY" : "ALLOW") as "ALLOW" | "DENY" }));
-      if (nc >= 0 && ic.length) { h = r; nameCol = nc; icdCols = ic; codeCol = hdr.findIndex((x) => x.startsWith("ma dvkt")); basisCol = hdr.findIndex((x) => x.startsWith("can cu")); continue; }
+      if (nc >= 0 && ic.length) { h = r; nameCol = nc; icdCols = ic; codeCol = hdr.findIndex((x) => x.startsWith("ma dvkt")); basisCol = hdr.findIndex((x) => x.startsWith("can cu") || x.startsWith("dieu kien thanh toan") || x === "chi dinh"); continue; }
       // Danh mục thuốc: cột "Tên thương mại" (khớp tên thuốc trong file HIS) + "Mã ICD chẩn đoán" (chỉ định) / "Mã ICD chống chỉ định".
       const dn = hdr.findIndex((x) => x === "ten thuong mai");
       const di = hdr.map((x, i) => ({ x, i })).filter(({ x }) => x.startsWith("ma icd")).map(({ x, i }) => ({ i, type: (x.includes("chong chi dinh") ? "DENY" : "ALLOW") as "ALLOW" | "DENY" }));
       if (dn >= 0 && di.length) { h = r; nameCol = dn; icdCols = di; codeCol = hdr.findIndex((x) => x === "ma hsmt"); basisCol = hdr.findIndex((x) => x.startsWith("ghi chu")); }
+      // Bảng thuốc theo mã BYT: "ma_thuoc", "ten_thuoc", "chong_chi_dinh_MA_BENH" (DENY), "buoc_chi_dinh_MA_BENH" (ALLOW: phải có một trong các mã này). Cột tuổi/giới/DVKT chưa dùng.
+      const tn = hdr.findIndex((x) => x === "ten thuoc");
+      const ti = hdr.map((x, i) => ({ x, i })).filter(({ x }) => /(chong|buoc) chi dinh ma benh/.test(x)).map(({ x, i }) => ({ i, type: (x.startsWith("chong") ? "DENY" : "ALLOW") as "ALLOW" | "DENY" }));
+      if (h < 0 && tn >= 0 && ti.length) { h = r; nameCol = tn; icdCols = ti; codeCol = hdr.findIndex((x) => x === "ma thuoc"); basisCol = -1; }
     }
     if (h < 0) { report.push({ name: sh.name, used: false, services: 0 }); continue; }
     const names = new Set<string>();

@@ -224,11 +224,25 @@ describe("danh mục thuốc có ICD chỉ định/chống chỉ định (file D
     ["1", "G2210072", "Diacerein", "Cytan", "50mg", "Uống", "Viên", "524", "M17.0 - M17.5, M17.9", "> 65t, K72, K77", "Thoái hóa khớp hông hoặc gối"],
     ["2", "", "Meloxicam", "Mebilax 15", "15mg", "Uống", "Viên", "390", "", "K74, I50, K25, K27,K28, J45, TE<18t", ""],
   ] };
+  it("ICD: danh sách đánh số, 'hoặc', chú thích trong ngoặc và khoảng cùng nhóm không làm mất mã", () => {
+    expect(parseIcdPatterns("1. E10.- đến E14.-\r\n2. Z34.- hoặc O26.9 (thai kỳ); O14.- đến O15.-")).toEqual(["E10~E14", "Z34", "O26.9", "O14~O15"]);
+    expect(parseIcdPatterns("S02.4- / S02.6- đến S02.8- / J01.-")).toEqual(["S02.4", "S02.6", "S02.7", "S02.8", "J01"]);
+    expect(parseIcdPatterns("(I46.- + R40.2) / [mã bệnh cần phẫu thuật]")).toEqual(["I46", "R40.2"]);
+  });
+  it("sheet 'Tên dịch vụ' + 'ICD-10 và logic kết hợp' (điều kiện thanh toán) được đọc", () => {
+    const r = parseRuleWorkbook([{ name: "DK", rows: [["STT", "Tên dịch vụ", "Điều kiện thanh toán", "ICD-10 và logic kết hợp"], [1, "Đo đa ký hô hấp", "Chẩn đoán ngừng thở khi ngủ", "G47.3"], [2, "Thở máy hai phổi", "x", null]] }]);
+    expect(r.rules.map((x) => `${x.item_name}:${x.icd_prefix}`)).toEqual(["Đo đa ký hô hấp:G47.3"]);
+    expect(r.rules[0].basis).toBe("Chẩn đoán ngừng thở khi ngủ");
+  });
+  it("bảng thuốc theo mã BYT: chống chỉ định → DENY, bắt buộc chỉ định → ALLOW", () => {
+    const r = parseRuleWorkbook([{ name: "CCĐ", rows: [["ma_thuoc", "ten_thuoc", "so_dang_ky", "chong_chi_dinh_MA_BENH", "buoc_chi_dinh_MA_BENH", "gioi_tinh", "tuoi_min"], ["40.229", "OZANIER 500MG", "x", "G40;G40.1", null, null, "18"], ["40.138", "GAPENAGI 100", "y", null, "G41.0;G41.1", null, "17"]] }]);
+    expect(r.rules.map((x) => `${x.item_code}:${x.rule_type}:${x.icd_prefix}`).sort()).toEqual(["40.138:ALLOW:G41.0", "40.138:ALLOW:G41.1", "40.229:DENY:G40", "40.229:DENY:G40.1"]);
+  });
   it("đọc thuốc theo tên thương mại, ICD chỉ định và chống chỉ định", () => {
     const { rules, sheets } = parseRuleWorkbook([sheet]);
     expect(sheets[0].used).toBe(true);
     const cytan = rules.filter((r) => r.item_name === "Cytan");
-    expect(cytan.filter((r) => r.rule_type === "ALLOW").map((r) => r.icd_prefix).sort()).toEqual(["M17", "M17.9"]);
+    expect(cytan.filter((r) => r.rule_type === "ALLOW").map((r) => r.icd_prefix).sort()).toEqual(["M17.0", "M17.1", "M17.2", "M17.3", "M17.4", "M17.5", "M17.9"]);
     expect(cytan.filter((r) => r.rule_type === "DENY").map((r) => r.icd_prefix).sort()).toEqual(["K72", "K77"]);
     expect(cytan[0].item_code).toBe("G2210072");
     expect(rules.filter((r) => r.item_name === "Mebilax 15" && r.rule_type === "DENY").map((r) => r.icd_prefix).sort()).toEqual(["I50", "J45", "K25", "K27", "K28", "K74"]);
