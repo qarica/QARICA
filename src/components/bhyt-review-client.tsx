@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NumberedPager as Pager, ResultCount } from "@/components/numbered-pager";
 import { VnDateInput } from "@/components/vn-date-input";
+import { caseGuide, RISK_ICON } from "@/lib/bhyt-explain";
 import { NOTICE_RULE_LABEL } from "@/lib/bhyt-notice-rules";
 import { detectFileKind, isLinesSheet, type FileKind } from "@/lib/bhyt-file-detect";
 import { BhytLookupPanel } from "@/components/bhyt-lookup-panel";
@@ -228,13 +229,14 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [bulkDue, setBulkDue] = useState("");
   const [bulkStatus, setBulkStatus] = useState<FindingStatus>("EXPLAINED");
   const [bulkNote, setBulkNote] = useState("");
-  const [bulkPlan, setBulkPlan] = useState<{ action: "SEND" | "SET_STATUS"; affected: number; amount: number; skipped_no_department: number } | null>(null);
-  async function runBulk(action: "SEND" | "SET_STATUS", dry: boolean) {
+  const [assignDept, setAssignDept] = useState("");
+  const [bulkPlan, setBulkPlan] = useState<{ action: "SEND" | "SET_STATUS" | "ASSIGN_DEPARTMENT"; affected: number; amount: number; skipped_no_department: number } | null>(null);
+  async function runBulk(action: "SEND" | "SET_STATUS" | "ASSIGN_DEPARTMENT", dry: boolean) {
     setBusy(true); setMsg(null);
     try {
-      const j = await call("/api/bhyt-review/bulk", "POST", { action, dry, filters: Object.fromEntries(filterParams()), due_date: bulkDue || undefined, status: bulkStatus, note: bulkNote });
+      const j = await call("/api/bhyt-review/bulk", "POST", { action, dry, filters: Object.fromEntries(filterParams()), due_date: bulkDue || undefined, status: bulkStatus, note: bulkNote, department_id: assignDept || undefined });
       if (dry) setBulkPlan({ action, affected: j.affected, amount: j.amount, skipped_no_department: j.skipped_no_department ?? 0 });
-      else { setBulkPlan(null); setMsg({ tone: "success", text: `${action === "SEND" ? "Đã gửi về khoa" : "Đã cập nhật"} ${j.affected.toLocaleString("vi-VN")} ca.` }); await load(); }
+      else { setBulkPlan(null); setMsg({ tone: "success", text: `${action === "SEND" ? "Đã gửi về khoa" : action === "ASSIGN_DEPARTMENT" ? "Đã gán khoa cho" : "Đã cập nhật"} ${j.affected.toLocaleString("vi-VN")} ca.` }); await load(); }
     } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
     setBusy(false);
   }
@@ -386,7 +388,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
             <select value={issue} onChange={(e) => setIssue(e.target.value)} aria-label="Loại sai lệch" className="tc-select"><option value="">Mọi loại</option>{ISSUE_TYPES.map((s) => <option key={s} value={s}>{ISSUE_LABEL[s]}</option>)}</select>
             <select value={risk} onChange={(e) => setRisk(e.target.value)} aria-label="Mức nguy cơ" className="tc-select"><option value="">Mọi mức</option>{RISK_LEVELS.map((s) => <option key={s} value={s}>{RISK_LABEL[s]}</option>)}</select>
             <select value={quarter} onChange={(e) => setQuarter(e.target.value)} aria-label="Quý" className="tc-select"><option value="">Mọi quý</option>{quarterOptions().map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select>
-            {deptView ? null : <select value={dept} onChange={(e) => setDept(e.target.value)} aria-label="Khoa" className="tc-select"><option value="">Mọi khoa</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>}
+            {deptView ? null : <select value={dept} onChange={(e) => setDept(e.target.value)} aria-label="Khoa" className="tc-select"><option value="">Mọi khoa</option><option value="NONE">Chưa gắn khoa</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>}
           </div>
           {canManage ? <button type="button" className="button primary" onClick={() => { setForm({ review_date: todayVn(), issue_type: "KHAC", risk_level: "MEDIUM" }); setMsg(null); }}>Ghi nhận ca</button> : null}
         </div>
@@ -414,6 +416,14 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                 {bulkPlan?.action === "SEND" && bulkPlan.affected > 0 ? <button type="button" className="button primary" disabled={busy} onClick={() => runBulk("SEND", false)}>Gửi {bulkPlan.affected.toLocaleString("vi-VN")} ca</button> : null}
               </div>
               {bulkPlan?.action === "SEND" ? <p className="subline">Sẽ gửi {bulkPlan.affected.toLocaleString("vi-VN")} ca · tiền nguy cơ {money(bulkPlan.amount)}{bulkPlan.skipped_no_department ? ` · bỏ qua ${bulkPlan.skipped_no_department} ca chưa gắn khoa` : ""}.</p> : null}
+              <h3>Gán khoa cho ca chưa có khoa</h3>
+              <p className="subline">Chỉ đổi các ca chưa có khoa trong tập đang lọc (ca đã có khoa giữ nguyên). Nên lọc “Chưa gắn khoa” và một quy tắc/nguồn file rồi mới gán; thao tác được ghi nhật ký kèm danh sách ca để hoàn tác.</p>
+              <div className="tc-actions">
+                <select value={assignDept} onChange={(e) => { setAssignDept(e.target.value); setBulkPlan(null); }} aria-label="Khoa cần gán" className="tc-select"><option value="">Chọn khoa…</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>
+                <button type="button" className="button secondary" disabled={busy || !assignDept} onClick={() => runBulk("ASSIGN_DEPARTMENT", true)}>Xem trước</button>
+                {bulkPlan?.action === "ASSIGN_DEPARTMENT" && bulkPlan.affected > 0 ? <button type="button" className="button primary" disabled={busy} onClick={() => { if (window.confirm(`Gán “${departments.find((d) => d.id === assignDept)?.name ?? ""}” cho ${bulkPlan.affected.toLocaleString("vi-VN")} ca chưa có khoa?`)) void runBulk("ASSIGN_DEPARTMENT", false); }}>Gán cho {bulkPlan.affected.toLocaleString("vi-VN")} ca</button> : null}
+              </div>
+              {bulkPlan?.action === "ASSIGN_DEPARTMENT" ? <p className="subline">Sẽ gán khoa cho {bulkPlan.affected.toLocaleString("vi-VN")} ca chưa có khoa · tiền nguy cơ {money(bulkPlan.amount)}.</p> : null}
               <h3>Đổi trạng thái hàng loạt</h3>
               <div className="tc-actions">
                 <select value={bulkStatus} onChange={(e) => { setBulkStatus(e.target.value as FindingStatus); setBulkPlan(null); }} aria-label="Trạng thái mới" className="tc-select">{FINDING_STATUSES.filter((s) => s !== "OPEN").map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select>
@@ -429,25 +439,43 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
           ) : null}
         </details> : null}
         <ResultCount total={total} loading={loading} />
+        <div className="bhyt-cards">
+          {rows.map((r) => {
+            const guide = caseGuide(r.rule_code, r.source_file);
+            const person = r.ordering_practitioner_id && people[r.ordering_practitioner_id] ? people[r.ordering_practitioner_id].full_name : r.ordering_staff_code || null;
+            const overdue = r.status === "OPEN" && r.due_date && r.due_date < todayVn();
+            return (
+              <article key={r.id} className={`bhyt-card risk-${r.risk_level.toLowerCase()}`}>
+                <header className="bhyt-card-head">
+                  <span className={`status-badge ${RISK_TONE[r.risk_level]}`}>{RISK_ICON[r.risk_level]} {RISK_LABEL[r.risk_level]}</span>
+                  <strong className="bhyt-card-money">{r.amount_at_risk === null ? "Cần rà soát" : money(r.amount_at_risk)}</strong>
+                  <span className="bhyt-card-status">
+                    <span className={`status-badge ${STATUS_TONE[r.status]}`}>{STATUS_LABEL[r.status]}</span>
+                    {overdue ? <span className="status-badge danger">Quá hạn</span> : null}
+                  </span>
+                </header>
+                <h3 className="bhyt-card-item">{r.item_name || r.item_code || ISSUE_LABEL[r.issue_type]}</h3>
+                <p className="bhyt-card-meta">
+                  Ca {r.case_ref}{r.patient_code ? ` · BN ${r.patient_code}` : ""} · {dmy(r.review_date)}
+                  {deptView ? "" : <> · <strong className="bhyt-dept-inline">{r.department_id ? deptName.get(r.department_id) || "—" : "Chưa gắn khoa"}</strong></>}
+                  {person ? ` · ${person}` : ""}
+                </p>
+                <dl className="bhyt-card-why">
+                  <dt>Vì sao</dt>
+                  <dd><strong>{guide?.title ?? ISSUE_LABEL[r.issue_type]}</strong>{r.rule_code?.startsWith("BHXH_") ? null : <span className="subline">{r.description}</span>}</dd>
+                  {guide ? <><dt>Cần làm</dt><dd>{guide.todo}</dd></> : null}
+                  {r.resolution_note ? <><dt>Đã xử lý</dt><dd>{r.resolution_note}</dd></> : null}
+                </dl>
+                <footer className="bhyt-card-foot">
+                  <span className="subline">{r.sent_at ? `Đã gửi khoa ${dmy(r.sent_at.slice(0, 10))}${r.due_date ? ` · hạn ${dmy(r.due_date)}` : ""}` : r.source_file && !deptView ? `Nguồn: ${r.source_file}` : r.source === "MANUAL" ? "Nhập tay" : ""}</span>
+                  {!canManage && canRespond && (r.status === "OPEN" || r.status === "EXPLAINED") ? <button type="button" className="button small primary" onClick={() => setRespond({ row: r, status: "EXPLAINED", note: r.resolution_note ?? "" })}>Trả lời</button> : null}
+                  {canManage && r.status !== "CLOSED" ? <button type="button" className="button small primary" onClick={() => setHandle({ row: r, status: r.status === "OPEN" ? "EXPLAINED" : r.status, note: r.resolution_note ?? "" })}>Xử lý</button> : null}
+                </footer>
+              </article>
+            );
+          })}
+        </div>
         <div className="table-wrap">
-          <table className="bhyt-ledger">
-            <thead><tr><th>Ngày</th><th>Mã ca</th>{deptView ? null : <th>Nguồn file tải lên</th>}<th>{deptView ? "Người chỉ định / thực hiện" : "Khoa · người chỉ định"}</th><th className="bhyt-col-desc">Sai lệch</th><th>Nguy cơ · tiền</th><th>Trạng thái</th>{canManage || canRespond ? <th>Thao tác</th> : null}</tr></thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id}>
-                  <td>{dmy(r.review_date)}</td>
-                  <td>{r.case_ref}{r.patient_code ? <span className="subline">Mã BN: {r.patient_code}</span> : null}{r.item_code ? <span className="subline">{r.item_code}{r.item_name ? ` · ${r.item_name}` : ""}</span> : null}</td>
-                  {deptView ? null : <td>{r.source_file ? r.source_file : r.source === "MANUAL" ? "Nhập tay" : <span className="subline">Không rõ (nhập trước khi lưu tên file)</span>}</td>}
-                  <td>{deptView ? null : <strong className="bhyt-dept">{r.department_id ? deptName.get(r.department_id) || "—" : "Chưa gắn khoa"}</strong>}{r.ordering_staff_code || r.ordering_practitioner_id ? <>{r.ordering_practitioner_id && people[r.ordering_practitioner_id] ? people[r.ordering_practitioner_id].full_name : "Chưa nối hồ sơ hành nghề"}<span className="subline">Chỉ định: {r.ordering_staff_code || "—"}</span></> : "—"}{r.performing_staff_code && r.performing_staff_code !== r.ordering_staff_code ? <span className="subline">Thực hiện: {r.performing_practitioner_id && people[r.performing_practitioner_id] ? people[r.performing_practitioner_id].full_name : r.performing_staff_code}</span> : null}</td>
-                  <td>{ISSUE_LABEL[r.issue_type]}<span className="subline">{r.description}</span>{r.resolution_note ? <span className="subline">Xử lý: {r.resolution_note}</span> : null}</td>
-                  <td><span className={`status-badge ${RISK_TONE[r.risk_level]}`}>{RISK_LABEL[r.risk_level]}</span><span className="subline">{money(r.amount_at_risk)}</span></td>
-                  <td><span className={`status-badge ${STATUS_TONE[r.status]}`}>{STATUS_LABEL[r.status]}</span>{r.sent_at ? <span className="subline">Đã gửi khoa {dmy(r.sent_at.slice(0, 10))}{r.due_date ? ` · hạn ${dmy(r.due_date)}` : ""}</span> : null}{r.status === "OPEN" && r.due_date && r.due_date < todayVn() ? <span className="status-badge danger">Quá hạn</span> : null}</td>
-                  {!canManage && canRespond ? <td>{r.status === "OPEN" || r.status === "EXPLAINED" ? <button type="button" className="button small secondary" onClick={() => setRespond({ row: r, status: "EXPLAINED", note: r.resolution_note ?? "" })}>Trả lời</button> : null}</td> : null}
-                  {canManage ? <td>{r.status !== "CLOSED" ? <button type="button" className="button small secondary" onClick={() => setHandle({ row: r, status: r.status === "OPEN" ? "EXPLAINED" : r.status, note: r.resolution_note ?? "" })}>Xử lý</button> : null}</td> : null}
-                </tr>
-              ))}
-            </tbody>
-          </table>
           {!loading && !rows.length ? <div className="empty-state">Chưa có ca nào.{canManage ? " Nhập file từ HIS hoặc bấm Ghi nhận ca." : ""}</div> : null}
           {loading ? <div className="empty-state compact">Đang tải...</div> : null}
         </div>

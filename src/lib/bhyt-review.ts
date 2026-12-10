@@ -23,6 +23,8 @@ export type Finding = {
   amount_at_risk: number | null; description: string; technique_id: string | null; status: FindingStatus; resolution_note: string | null;
   due_date?: string | null; sent_at?: string | null; source_file?: string | null; ordering_staff_code: string | null; performing_staff_code: string | null; ordering_practitioner_id: string | null; performing_practitioner_id: string | null;
 };
+/** Giá trị lọc "chưa gắn khoa" (department_id=NONE). */
+export const NO_DEPARTMENT = "NONE";
 export const FINDING_SELECT = "id,review_date,department_id,case_ref,patient_code,issue_type,risk_level,amount_at_risk,description,technique_id,status,resolution_note,updated_at,due_date,sent_at,source_file,ordering_staff_code,performing_staff_code,ordering_practitioner_id,performing_practitioner_id";
 export const clean = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 export const cleanOrNull = (v: unknown) => clean(v) || null;
@@ -61,7 +63,7 @@ export function applyFindingFilters(qb: any, organizationId: string, sp: URLSear
   if (scope && !scope.all) qb = scope.departmentIds.length ? qb.in("department_id", scope.departmentIds).not("sent_at", "is", null) : qb.eq("id", "00000000-0000-0000-0000-000000000000");
   const statusFilter = clean(sp.get("status"));
   if (statusFilter === "NOT_CLOSED") qb = qb.neq("status", "CLOSED"); else if (statusFilter) qb = qb.eq("status", statusFilter);
-  for (const [param, col] of [["issue_type", "issue_type"], ["risk_level", "risk_level"], ["department_id", "department_id"], ["ordering_practitioner_id", "ordering_practitioner_id"]] as const) { const v = clean(sp.get(param)); if (v) qb = qb.eq(col, v); }
+  for (const [param, col] of [["issue_type", "issue_type"], ["risk_level", "risk_level"], ["department_id", "department_id"], ["ordering_practitioner_id", "ordering_practitioner_id"]] as const) { const v = clean(sp.get(param)); if (!v) continue; qb = param === "department_id" && v === NO_DEPARTMENT ? qb.is(col, null) : qb.eq(col, v); }
   const range = quarterRange(clean(sp.get("quarter")));
   if (range) qb = qb.gte("review_date", range.from).lt("review_date", range.to);
   // origin=INSURER: ca do BHXH nêu (mã quy tắc BHXH_*); new_days=N: ca nhập vào sổ trong N ngày qua.

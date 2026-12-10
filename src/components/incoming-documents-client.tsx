@@ -504,6 +504,7 @@ export function IncomingDocumentsClient({
           <button type="button" className="button secondary small" disabled={!filteredDocuments.length} onClick={exportExcel}>Xuất Excel</button>
         </div>
         <div className="doc-list">
+          {filteredDocuments.length ? <p className="result-count" role="status"><strong>{filteredDocuments.length.toLocaleString("vi-VN")}</strong> công văn</p> : null}
           {filteredDocuments.slice(0, listLimit).map((doc) => {
             const col = (key: string) => columns.find((c) => c.key === key)!;
             const detailOpen = openDocIds.has(doc.id) || editingId === doc.id || expandedTaskDocId === doc.id;

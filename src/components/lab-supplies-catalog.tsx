@@ -65,6 +65,7 @@ export function LabCatalog({ supplyKind, items, canManage, search, seed, onOpen,
           </>
         ) : null}
       </div>
+      <p className="result-count" role="status"><strong>{rows.length.toLocaleString("vi-VN")}</strong> vật tư</p>
       <div className="table-wrap">
         <table>
           <thead><tr><th className="ls-stt">STT</th><th>Mã</th><th>Tên vật tư</th><th>Nhóm</th><th>ĐVT</th><th>Hãng SX</th><th className="ls-num">Định mức</th><th className="ls-num">Đơn giá</th><th className="ls-num">Báo hết hạn trước</th>{canManage ? <th /> : null}</tr></thead>

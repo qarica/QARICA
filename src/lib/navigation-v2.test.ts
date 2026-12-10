@@ -20,6 +20,7 @@ const GROUP_IDS = [
   "quality-management",
   "digital-systems",
   "hsba-audit",
+  "bhyt-review",
   "physician-license",
   "incoming-documents",
   "document-publications",
@@ -43,10 +44,10 @@ function groupBlock(source: string, id: string) {
 }
 
 describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
-  it("defines exactly 14 primary groups (Việc của tôi is intentionally not a sidebar group - see the topbar test below; Kế hoạch công việc removed from the sidebar by explicit request, 2026-11-13)", () => {
+  it("defines exactly 15 primary groups (Việc của tôi is intentionally not a sidebar group - see the topbar test below; Kế hoạch công việc removed from the sidebar by explicit request, 2026-11-13)", () => {
     for (const id of GROUP_IDS.filter((g) => g !== "lab-supplies")) expect(navigation.match(new RegExp(`id: "${id}"`, "g"))?.length).toBe(1);
     // no additional group ids besides these twelve
-    expect(navigation.match(/id: "[a-z-]+"/g)?.length).toBe(14);
+    expect(navigation.match(/id: "[a-z-]+"/g)?.length).toBe(15);
     expect(navigation).not.toContain('id: "work-plans"');
     expect(navigation).toContain('label: "Điều hành chất lượng"');
     expect(navigation).toContain('label: "Quản lý chất lượng"');
@@ -62,7 +63,7 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
   });
 
   it("orders the main (non-footer) groups exactly as requested: điều hành chất lượng, quản lý chất lượng, bệnh án điện tử, audit nội bộ KHTH, theo dõi hành nghề, quản lý công văn, quản lý văn bản ", () => {
-    const mainOrder = ["operations", "incident-intake", "quality-management", "digital-systems", "hsba-audit", "physician-license", "infection-control", "incoming-documents", "document-publications"];
+    const mainOrder = ["operations", "incident-intake", "quality-management", "digital-systems", "hsba-audit", "bhyt-review", "physician-license", "infection-control", "incoming-documents", "document-publications"];
     const positions = mainOrder.map((id) => navigation.indexOf(`id: "${id}"`));
     for (const position of positions) expect(position).toBeGreaterThanOrEqual(0);
     for (let i = 1; i < positions.length; i += 1) expect(positions[i]).toBeGreaterThan(positions[i - 1]);
@@ -123,6 +124,14 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
     expect(block).toContain('label: "Bảng kiểm chất lượng", href: "/hsba-audit/chat-luong"');
     expect(block).toContain('label: "Bảng kiểm phác đồ điều trị", href: "/hsba-audit/phac-do-dieu-tri"');
     expect(block).toContain('label: "Bảng kiểm quy trình kỹ thuật", href: "/hsba-audit/quy-trinh-ky-thuat"');
+  });
+
+  it("Rà soát BHYT là menu cấp 1 riêng, không còn là tab con của Quản lý HSBA", () => {
+    expect(groupBlock(navigation, "hsba-audit")).not.toContain("/bhyt-review");
+    const block = groupBlock(navigation, "bhyt-review");
+    expect(block).toContain('label: "Rà soát BHYT"');
+    expect(block).toContain('href: "/bhyt-review"');
+    expect(block).toContain('permission: "bhyt_review.view"');
   });
 
   // Gộp theo yêu cầu tường minh "Gộp 2 menu hành nghề lại" - THEO DÕI HÀNH

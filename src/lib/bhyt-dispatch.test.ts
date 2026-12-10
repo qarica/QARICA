@@ -40,10 +40,24 @@ describe("gửi khoa và thao tác hàng loạt", () => {
 describe("nguồn file tải lên", () => {
   it("UI gửi tên file; API ghi vào ca (cả file HIS lẫn file BHXH báo lỗi); bảng, CSV và tìm kiếm có cột nguồn", () => {
     const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
-    expect(ui.match(/file_name/g)?.length).toBeGreaterThanOrEqual(2); expect(ui).toContain("Nguồn file tải lên");
+    expect(ui.match(/file_name/g)?.length).toBeGreaterThanOrEqual(2); expect(ui).toContain("Nguồn: ${r.source_file}");
     const api = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
     expect(api.match(/source_file: sourceFile/g)?.length).toBe(2);
     expect(readFileSync("src/app/api/bhyt-review/export/route.ts", "utf8")).toContain("source_file");
     expect(readFileSync("src/lib/bhyt-review.ts", "utf8")).toContain("source_file.ilike");
+  });
+});
+
+describe("gán khoa cho ca chưa có khoa", () => {
+  it("lọc khoa = NONE lấy ca chưa gắn khoa; lọc khoa thường vẫn so bằng", () => {
+    expect(run("department_id=NONE")).toContainEqual(["is", "department_id", null]);
+    expect(run("department_id=abc")).toContainEqual(["eq", "department_id", "abc"]);
+  });
+  it("hàng loạt ASSIGN_DEPARTMENT: chỉ ca chưa có khoa, kiểm tra khoa thuộc tổ chức, không ghi đè khi cập nhật, có audit kèm danh sách ca", () => {
+    const bulk = readFileSync("src/app/api/bhyt-review/bulk/route.ts", "utf8");
+    expect(bulk).toContain('action === "ASSIGN_DEPARTMENT") qb = qb.is("department_id", null)');
+    expect(bulk).toContain('.eq("organization_id", ctx.organizationId).eq("is_active", true)');
+    expect(bulk).toContain('up = up.is("department_id", null)');
+    expect(bulk).toContain("BHYT_REVIEW_BULK_ASSIGN_DEPT"); expect(bulk).toContain("finding_ids: ids");
   });
 });

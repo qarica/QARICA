@@ -36,7 +36,7 @@ describe("giao diện tài khoản khoa", () => {
     expect(ui).toContain("const deptView = !canManage && canRespond");
     expect(ui).toContain("{deptView ? null : <div className=\"tabs\"");
     expect(ui).toContain("{deptView ? null : <BhytTopicsPanel");
-    expect(ui).toContain("{deptView ? null : <th>Nguồn file tải lên</th>}");
+    expect(ui).toContain("r.source_file && !deptView");
     expect(ui).toContain("Việc của khoa");
     expect(ui).toContain("{canManage ? <details className=\"tc-details\">");
   });

@@ -119,8 +119,18 @@ const NAV_GROUPS: NavGroupDef[] = [
       { label: "Bảng kiểm chất lượng", href: "/hsba-audit/chat-luong", icon: "list-checks", permission: "hsba_audit.view", tabGroup: "Bảng kiểm" },
       { label: "Bảng kiểm phác đồ điều trị", href: "/hsba-audit/phac-do-dieu-tri", icon: "clipboard-check", permission: "hsba_audit.view", tabGroup: "Bảng kiểm" },
       { label: "Bảng kiểm quy trình kỹ thuật", href: "/hsba-audit/quy-trinh-ky-thuat", icon: "file-text", permission: "hsba_audit.view", tabGroup: "Bảng kiểm" },
-      { label: "Rà soát rủi ro BHYT", href: "/bhyt-review", icon: "shield-check", permission: "bhyt_review.view" },
       { label: "Sinh hoạt chuyên môn", href: "/clinical-meetings", icon: "users", permission: "clinical_meeting.view" },
+    ],
+  },
+  {
+    // Menu cấp 1 riêng (yêu cầu tường minh 2026-12-10): trước đây là một tab con của "Quản lý HSBA".
+    // Một mục con duy nhất nên hiển thị như liên kết trực tiếp ở thanh bên.
+    id: "bhyt-review",
+    label: "Rà soát BHYT",
+    icon: "search-check",
+    section: "Chuyên môn & Hồ sơ",
+    children: [
+      { label: "Rà soát rủi ro BHYT", href: "/bhyt-review", icon: "shield-check", permission: "bhyt_review.view" },
     ],
   },
   {
