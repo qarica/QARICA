@@ -1,0 +1,143 @@
+import { normHeader, minutesBetween } from "./technique-sources";
+import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
+
+// Chuyên đề giám định BHYT về DỊCH VỤ KỸ THUẬT (Phụ lục 3): nhận diện theo TÊN dịch vụ, không phụ thuộc mã nội bộ của bệnh viện.
+// Căn cứ: VBHN 17/VBHN-BYT Điều 4 khoản 4 điểm a (không thanh toán DVKT thuộc quy trình của DVKT khác); TT 39/2024/TT-BYT;
+// QĐ 3805/QĐ-BYT (quy trình kỹ thuật), QĐ 4068/QĐ-BYT; các chuyên đề DVKT của Tổ giám định BHXH.
+// Bảng cặp dịch vụ bên dưới là dữ liệu quy phạm dùng chung (không theo bệnh viện/năm); khi cần bổ sung thì thêm một dòng.
+// Là cảnh báo "cần đối chiếu hồ sơ" (có thể có chỉ định/thời điểm/vị trí riêng), không tự kết luận xuất toán.
+type NameTest = (k: string) => boolean;
+const re = (r: RegExp): NameTest => (k) => r.test(k);
+type Drop = "a" | "b" | "cheaper";
+export type PairRule = { id: string; label: string; todo: string; a: NameTest; b: NameTest; drop: Drop; basis: string };
+
+const UPPER_GI = /noi soi thuc quan da day ta trang/;
+const INTERVENTION = /(can thiep|cam mau|cat polyp|that|lay di vat|gian tinh mach)/;
+const JOINT = (j: string): PairRule => ({
+  id: `JOINT_ASPIRATION_INJECTION_${j.toUpperCase().replace(/ /g, "_")}`, label: `Hút dịch khớp ${j} tính cùng tiêm khớp ${j}`, todo: `Chỉ tính hút dịch khớp ${j}, bỏ tiêm khớp ${j} cùng ngày.`,
+  a: re(new RegExp(`hut dich khop ${j}`)), b: re(new RegExp(`tiem khop ${j}`)), drop: "b", basis: "Chuyên đề DVKT: hút dịch khớp không thanh toán thêm tiêm khớp.",
+});
+
+export const PAIR_RULES: PairRule[] = [
+  { id: "US_ABDOMEN_WITH_URO_GYN", label: "Siêu âm ổ bụng cùng siêu âm tiết niệu/tử cung phần phụ", todo: "Cùng ngày y lệnh chỉ giữ 01 chi phí siêu âm (giữ dòng giá cao, bỏ dòng thấp) theo quy trình số 73 QĐ 3805/QĐ-BYT.", a: re(/sieu am o bung/), b: re(/sieu am (he tiet nieu|tiet nieu|tu cung phan phu|tu cung buong trung)/), drop: "cheaper", basis: "QĐ 3805/QĐ-BYT quy trình 73" },
+  { id: "DOPPLER_HEART_WITH_CONTRAST_ECHO", label: "Siêu âm Doppler tim cùng siêu âm tim cản âm", todo: "Không thanh toán Doppler tim khi chỉ định cùng thời điểm với siêu âm tim cản âm.", a: re(/sieu am tim can am/), b: re(/sieu am doppler tim/), drop: "b", basis: "TT 39/2024/TT-BYT" },
+  { id: "UPPER_ENDOSCOPY_BIOPSY_AND_PLAIN", label: "Nội soi TQ-DD-TT có sinh thiết cùng nội soi không sinh thiết", todo: "Chỉ tính nội soi có sinh thiết; bỏ dòng nội soi không sinh thiết cùng ngày.", a: (k) => UPPER_GI.test(k) && /sinh thiet/.test(k), b: (k) => UPPER_GI.test(k) && !/sinh thiet/.test(k) && !INTERVENTION.test(k), drop: "b", basis: "QĐ 3805/QĐ-BYT" },
+  { id: "UPPER_ENDOSCOPY_WITH_INTERVENTION", label: "Nội soi TQ-DD-TT cùng nội soi can thiệp", todo: "Nội soi chẩn đoán nằm trong nội soi can thiệp cùng đợt; bỏ dòng nội soi chẩn đoán trừ khi có chỉ định riêng.", a: (k) => /noi soi/.test(k) && INTERVENTION.test(k) && /(thuc quan|da day|ta trang)/.test(k), b: (k) => UPPER_GI.test(k) && !INTERVENTION.test(k) && !/sinh thiet/.test(k), drop: "b", basis: "VBHN 17/VBHN-BYT Điều 4" },
+  { id: "COLON_ENDOSCOPY_WITH_GENERAL_ANESTHESIA", label: "Gây mê khác tính cùng nội soi đại trực tràng", todo: "Quy về 01 dịch vụ nội soi đại trực tràng có gây mê; bỏ dòng gây mê riêng.", a: re(/noi soi (dai|truc|dai truc|sigma)/), b: re(/^gay me/), drop: "b", basis: "Chuyên đề DVKT gây mê khác" },
+  { id: "FNA_WITH_MGG_STAIN", label: "Chọc hút kim nhỏ cùng nhuộm May-Grünwald-Giemsa", todo: "Giảm trừ chọc hút kim nhỏ khi làm cùng nhuộm May trong cùng đợt.", a: re(/nhuom may|may grunwald/), b: re(/choc hut kim nho/), drop: "b", basis: "Chuyên đề DVKT" },
+  { id: "BACTERIAL_AUTO_ID_AND_RESISTANCE", label: "Nuôi cấy/định danh/kháng thuốc tự động cùng kháng thuốc tự động", todo: "Cùng tác dụng trong ngày y lệnh: giữ dịch vụ giá cao, bỏ dịch vụ giá thấp.", a: re(/vi khuan nuoi cay.*dinh danh.*he thong tu dong/), b: re(/vi khuan khang thuoc he thong tu dong/), drop: "cheaper", basis: "Chuyên đề DVKT" },
+  { id: "EAR_MEDICATION_WITH_WAX_REMOVAL", label: "Làm thuốc tai cùng lấy nút biểu bì ống tai", todo: "Chỉ tính lấy nút biểu bì; bỏ làm thuốc tai cùng ngày.", a: re(/lay nut bieu bi/), b: re(/lam thuoc tai/), drop: "b", basis: "Chuyên đề DVKT" },
+  { id: "BLADDER_WASH_WITH_CATHETER", label: "Rửa bàng quang cùng đặt sonde bàng quang", todo: "Bỏ rửa bàng quang khi đã tính đặt sonde bàng quang.", a: re(/dat (ong )?(thong|sonde) bang quang/), b: re(/rua bang quang/), drop: "b", basis: "Chuyên đề DVKT" },
+  { id: "MASTOID_WITH_TYMPANOPLASTY", label: "Mở sào bào cùng tạo hình tai giữa", todo: "Không thanh toán thêm mở sào bào khi đã thanh toán phẫu thuật tạo hình tai giữa.", a: re(/tao hinh tai giua/), b: re(/mo sao bao/), drop: "b", basis: "Chuyên đề PTTT" },
+  { id: "CHOLECYSTECTOMY_WITH_LIVER_SURGERY", label: "Cắt túi mật cùng phẫu thuật gan", todo: "Không thanh toán thêm cắt túi mật khi đã thanh toán phẫu thuật gan.", a: (k) => /\bgan\b/.test(k) && /(phau thuat|cat )/.test(k) && !/tui mat/.test(k), b: re(/cat tui mat/), drop: "b", basis: "Chuyên đề PTTT" },
+  { id: "DOUGLAS_DRAIN_WITH_ABDOMINAL_SURGERY", label: "Dẫn lưu Douglas cùng phẫu thuật ổ bụng", todo: "Không thanh toán thêm dẫn lưu cùng đồ Douglas khi đã thanh toán cắt ruột thừa, chửa ngoài tử cung vỡ hoặc lấy thai.", a: re(/(cat ruot thua|chua ngoai tu cung|lay thai)/), b: re(/dan luu (cung do )?douglas/), drop: "b", basis: "Chuyên đề DVKT" },
+  { id: "TRACHEOSTOMY_WITH_THYROID_CARTILAGE_SURGERY", label: "Mở khí quản cùng mở sụn giáp dây thanh", todo: "Không thanh toán thêm mở khí quản khi đã thanh toán phẫu thuật mở sụn giáp dây thanh.", a: re(/mo sun giap day thanh/), b: re(/mo khi quan/), drop: "b", basis: "Chuyên đề DVKT" },
+  { id: "LYMPH_DISSECTION_WITH_LIVER_RESECTION", label: "Nạo vét hạch cùng cắt gan nội soi", todo: "Không thanh toán thêm nạo vét hạch khi đã thanh toán cắt gan/cắt thùy gan trái.", a: re(/cat (gan|thuy gan)/), b: re(/nao vet hach/), drop: "b", basis: "Chuyên đề DVKT" },
+  { id: "LYMPH_DISSECTION_WITH_GASTRIC_SURGERY", label: "Nạo vét hạch cùng phẫu thuật dạ dày", todo: "Không thanh toán thêm nạo vét hạch khi đã thanh toán phẫu thuật dạ dày các loại.", a: re(/(phau thuat|cat).*da day|cat ban phan da day/), b: re(/nao vet hach/), drop: "b", basis: "Chuyên đề DVKT" },
+  { id: "INGUINAL_HERNIA_WITH_SPERMATIC_CYST", label: "Thoát vị bẹn cùng cắt nang thừng tinh", todo: "Không thanh toán thêm phẫu thuật thoát vị bẹn khi đã thanh toán cắt nang thừng tinh một bên.", a: re(/cat nang thung tinh/), b: re(/thoat vi ben/), drop: "b", basis: "Chuyên đề DVKT" },
+  { id: "LAPAROTOMY_WITH_ULCER_REPAIR", label: "Mở bụng thăm dò cùng khâu lỗ thủng dạ dày tá tràng", todo: "Không thanh toán thêm mở bụng thăm dò, lau rửa, dẫn lưu khi đã khâu lỗ thủng.", a: re(/khau (lo )?thung (da day|ta trang)/), b: re(/mo bung tham do/), drop: "b", basis: "Chuyên đề DVKT" },
+  { id: "DURAL_REPAIR_WITH_BRAIN_TUMOR", label: "Vá/tạo hình màng cứng cùng phẫu thuật u não", todo: "Cùng ngày y lệnh giữ dịch vụ giá cao, bỏ dịch vụ giá thấp.", a: re(/(cat|lay|phau thuat) u (nao|so nao)|u nao/), b: re(/(va|tao hinh) mang cung/), drop: "cheaper", basis: "Chuyên đề PTTT" },
+  JOINT("goi"), JOINT("co tay"), JOINT("hang"),
+  { id: "DSA_ANGIOGRAPHY_WITH_CARDIAC_INTERVENTION", label: "Chụp động mạch DSA cùng can thiệp tim mạch", todo: "Chụp mạch nằm trong can thiệp; bỏ dịch vụ chụp động mạch DSA riêng.", a: re(/(dat|nong).*(stent|dong mach vanh)|can thiep tim mach/), b: re(/chup (dong )?mach.*(dsa|xoa nen)|chup dong mach vanh/), drop: "b", basis: "Chuyên đề DVKT" },
+  { id: "THROMBUS_ASPIRATION_WITH_STENTING", label: "Hút huyết khối ĐMV cùng chụp, nong, đặt stent ĐMV", todo: "Từ chối hút huyết khối ĐMV khi thực hiện đồng thời trong chụp, nong và đặt stent.", a: re(/(nong|dat).*stent.*dong mach vanh|stent dong mach vanh/), b: re(/hut huyet khoi/), drop: "b", basis: "Chuyên đề DVKT (S054.1)" },
+];
+
+export const DVKT_RULE_CODES = { ...Object.fromEntries(PAIR_RULES.map((r) => [`DVKT_PAIR_${r.id}`, r.label])),
+  DVKT_SEX_MISMATCH: "DVKT không phù hợp giới tính",
+  DVKT_OBSTETRIC_MONITOR_REPEAT: "Monitoring sản khoa nhiều hơn 1 lần/ngày",
+  DVKT_CHEST_DRAIN_REPEAT: "Hút dẫn lưu màng phổi áp lực âm nhiều hơn 1 lần/ngày",
+  DVKT_HDF_ONLINE_FREQUENCY: "HDF Online quá 2 lần trong 3 tháng",
+  DVKT_BIOPSY_WITHOUT_PATHOLOGY: "Nội soi sinh thiết/PT ruột thừa không có giải phẫu bệnh",
+  DVKT_CATHETER_IN_SURGERY: "Đặt sonde bàng quang trong cơ cấu phẫu thuật",
+  DVKT_CESAREAN_DRESSING_OVER_3: "Thay băng vết mổ lấy thai từ lần thứ 4",
+} as Record<string, string>;
+export const DVKT_RULE_GUIDE: Record<string, { title: string; todo: string }> = { ...Object.fromEntries(PAIR_RULES.map((r) => [`DVKT_PAIR_${r.id}`, { title: r.label, todo: r.todo }])),
+  DVKT_SEX_MISMATCH: { title: DVKT_RULE_CODES.DVKT_SEX_MISMATCH, todo: "Kiểm tra giới tính mã hóa hoặc dịch vụ chỉ định nhầm người bệnh; sửa trên HIS." },
+  DVKT_OBSTETRIC_MONITOR_REPEAT: { title: DVKT_RULE_CODES.DVKT_OBSTETRIC_MONITOR_REPEAT, todo: "Chỉ thanh toán 01 lần monitoring sản khoa mỗi ngày y lệnh; bỏ các lần thừa." },
+  DVKT_CHEST_DRAIN_REPEAT: { title: DVKT_RULE_CODES.DVKT_CHEST_DRAIN_REPEAT, todo: "Hút dẫn lưu liên tục tính 01 lần/ngày y lệnh; bỏ các lần thừa." },
+  DVKT_HDF_ONLINE_FREQUENCY: { title: DVKT_RULE_CODES.DVKT_HDF_ONLINE_FREQUENCY, todo: "HDF Online chỉ thanh toán tối đa 2 lần trong 3 tháng; rà chỉ định và log máy." },
+  DVKT_BIOPSY_WITHOUT_PATHOLOGY: { title: DVKT_RULE_CODES.DVKT_BIOPSY_WITHOUT_PATHOLOGY, todo: "Kiểm tra có giải phẫu bệnh/mô bệnh học không; nếu không thì điều chỉnh về giá nội soi không sinh thiết." },
+  DVKT_CATHETER_IN_SURGERY: { title: DVKT_RULE_CODES.DVKT_CATHETER_IN_SURGERY, todo: "Đặt sonde bàng quang trong vòng 1 giờ trước/sau phẫu thuật đã nằm trong cơ cấu giá; bỏ dòng riêng." },
+  DVKT_CESAREAN_DRESSING_OVER_3: { title: DVKT_RULE_CODES.DVKT_CESAREAN_DRESSING_OVER_3, todo: "Thay băng vết mổ lấy thai dài 15–30 cm không thanh toán từ lần thứ 4 (TT 39/2024 Điều 4d khoản 4 điểm d)." },
+};
+
+const FEMALE_ONLY = /(tu cung|buong trung|am dao|am ho|co tu cung|phan phu|sieu am thai|do de|lay thai|nao hut thai|san khoa|vong tranh thai|khung chau)/;
+const MALE_ONLY = /(tuyen tien liet|tinh hoan|tinh hoang|bui|duong vat|bao quy dau|tinh dich|tinh duc|thung tinh|ong dan tinh)/;
+
+const norm = (l: ReviewLine) => normHeader(l.item_name ?? "");
+const amountOf = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
+const genderOf = (g: string | null | undefined): "M" | "F" | null => { const t = normHeader(g ?? ""); return t === "1" || t === "nam" ? "M" : t === "2" || t === "nu" ? "F" : null; };
+const sameDay = (a: ReviewLine, b: ReviewLine) => !a.order_date || !b.order_date || a.order_date === b.order_date;
+const mk = (l: ReviewLine, rule_code: string, risk: FindingDraft["risk_level"], description: string, amount: number | null = amountOf(l)): FindingDraft => ({
+  case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code, issue_type: "CAN_LAM_SANG_LAP", risk_level: risk, item_code: l.item_code, item_name: l.item_name,
+  order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: amount, description,
+});
+
+export function runDvktChecks(lines: ReviewLine[]): FindingDraft[] {
+  const out: FindingDraft[] = [];
+  const byCase = new Map<string, ReviewLine[]>();
+  for (const l of lines) { const k = l.case_ref.toLowerCase(); byCase.set(k, [...(byCase.get(k) ?? []), l]); }
+  const hasName = (g: ReviewLine[], r: RegExp) => g.some((l) => r.test(norm(l)));
+
+  for (const g of byCase.values()) {
+    const keyed = g.map((l) => ({ l, k: norm(l) })).filter((x) => x.k);
+    for (const rule of PAIR_RULES) {
+      const A = keyed.filter((x) => rule.a(x.k)); const B = keyed.filter((x) => rule.b(x.k));
+      if (!A.length || !B.length) continue;
+      for (const y of B) {
+        const x = A.find((c) => c.l !== y.l && sameDay(c.l, y.l)); if (!x) continue;
+        const dropB = rule.drop === "b" || (rule.drop === "cheaper" && (amountOf(y.l) ?? 0) <= (amountOf(x.l) ?? 0));
+        const [keep, drop] = dropB ? [x.l, y.l] : [y.l, x.l];
+        out.push(mk(drop, `DVKT_PAIR_${rule.id}`, "MEDIUM", `${rule.label}: có ${keep.item_code}${keep.item_name ? ` (${keep.item_name})` : ""} ${drop.order_date ? `cùng ngày ${drop.order_date}` : "cùng ca"}. Cơ sở: ${rule.basis}.`));
+      }
+    }
+    // Giới tính: dịch vụ chỉ dành cho một giới nhưng người bệnh mã hóa giới kia.
+    const gender = genderOf(g.find((l) => l.gender)?.gender);
+    if (gender) for (const { l, k } of keyed) {
+      if ((gender === "M" && FEMALE_ONLY.test(k)) || (gender === "F" && MALE_ONLY.test(k))) out.push(mk(l, "DVKT_SEX_MISMATCH", "HIGH", `Dịch vụ "${l.item_name}" dành cho ${gender === "M" ? "nữ" : "nam"} nhưng người bệnh mã hóa giới tính ${gender === "M" ? "nam" : "nữ"}.`));
+    }
+    // Số lần/ngày.
+    const repeat = (test: RegExp, rule: string, label: string) => {
+      const perDay = new Map<string, ReviewLine[]>();
+      for (const { l, k } of keyed) if (test.test(k)) perDay.set(l.order_date ?? "", [...(perDay.get(l.order_date ?? "") ?? []), l]);
+      for (const [day, ls] of perDay) {
+        const qty = ls.reduce((n, l) => n + (l.quantity ?? 1), 0);
+        if (qty > 1 + 1e-9) out.push(mk(ls[0], rule, "MEDIUM", `${label}: ${qty} lần${day ? ` trong ngày ${day}` : ""}, chỉ thanh toán 01 lần/ngày.`, Math.round((amountOf(ls[0]) ?? 0) * (qty - 1) / (ls[0].quantity || 1)) || null));
+      }
+    };
+    repeat(/monitoring san khoa|theo doi tim thai.*monitor/, "DVKT_OBSTETRIC_MONITOR_REPEAT", "Monitoring sản khoa");
+    repeat(/hut dan luu.*mang phoi.*(ap luc am|lien tuc)|dan luu mang phoi.*ap luc am/, "DVKT_CHEST_DRAIN_REPEAT", "Hút dẫn lưu màng phổi áp lực âm");
+    // Nội soi sinh thiết / PT nội soi ruột thừa phải có giải phẫu bệnh.
+    const hasPatho = hasName(g, /(giai phau benh|mo benh hoc|te bao hoc|patholog)/);
+    if (!hasPatho) for (const { l, k } of keyed) {
+      if ((/noi soi/.test(k) && /sinh thiet/.test(k)) || /phau thuat noi soi cat ruot thua/.test(k)) out.push(mk(l, "DVKT_BIOPSY_WITHOUT_PATHOLOGY", "LOW", `"${l.item_name}" nhưng trong ca không có xét nghiệm giải phẫu bệnh/mô bệnh học.`));
+    }
+    // Sonde bàng quang trong vòng 1 giờ quanh phẫu thuật.
+    const surgeries = keyed.filter((x) => /^phau thuat/.test(x.k) && (x.l.order_at ?? "").length > 10);
+    for (const { l } of keyed.filter((x) => /dat (ong )?(thong|sonde) bang quang|thong tieu/.test(x.k))) {
+      const near = surgeries.find((s) => { const m = minutesBetween(l.order_at, s.l.order_at); return m !== null && Math.abs(m) <= 60; });
+      if (near) out.push(mk(l, "DVKT_CATHETER_IN_SURGERY", "MEDIUM", `Đặt sonde bàng quang lúc ${l.order_at} cách phẫu thuật ${near.l.item_code} (${near.l.order_at}) ≤ 1 giờ; đã nằm trong cơ cấu giá phẫu thuật.`));
+    }
+    // Thay băng vết mổ 15–30 cm trong mổ lấy thai: từ lần thứ 4 trở đi không thanh toán.
+    if (hasName(g, /lay thai/)) {
+      const dr = keyed.filter((x) => /thay bang vet mo/.test(x.k) && /(tren 15|15 ?cm|15 den 30|tren 15cm)/.test(x.k));
+      const qty = dr.reduce((n, x) => n + (x.l.quantity ?? 1), 0);
+      if (dr.length && qty > 3 + 1e-9) out.push(mk(dr[0].l, "DVKT_CESAREAN_DRESSING_OVER_3", "MEDIUM", `Thay băng vết mổ lấy thai dài 15–30 cm: ${qty} lần, không thanh toán từ lần thứ 4.`, Math.round((amountOf(dr[0].l) ?? 0) * (qty - 3) / (dr[0].l.quantity || 1)) || null));
+    }
+  }
+
+  // HDF Online quá 2 lần trong 3 tháng theo mã người bệnh.
+  const hdf = new Map<string, ReviewLine[]>();
+  for (const l of lines) if (l.patient_code && l.order_date && /hdf on ?line|hemodiafiltration offline|sieu loc mau/.test(norm(l))) hdf.set(l.patient_code, [...(hdf.get(l.patient_code) ?? []), l]);
+  for (const ls of hdf.values()) {
+    const days = [...new Map(ls.map((l) => [l.order_date!, l])).values()].sort((a, b) => a.order_date!.localeCompare(b.order_date!));
+    for (let i = 2; i < days.length; i++) {
+      const span = (Date.parse(`${days[i].order_date}T00:00:00Z`) - Date.parse(`${days[i - 2].order_date}T00:00:00Z`)) / 86400000;
+      if (span <= 92) out.push(mk(days[i], "DVKT_HDF_ONLINE_FREQUENCY", "MEDIUM", `HDF Online lần thứ 3 trong ${span} ngày (${days[i - 2].order_date} → ${days[i].order_date}); tối đa 2 lần/3 tháng.`));
+    }
+  }
+
+  const uniq = new Map<string, FindingDraft>();
+  for (const f of out) { const k = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}`; if (!uniq.has(k)) uniq.set(k, f); }
+  return [...uniq.values()];
+}

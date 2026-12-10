@@ -1,0 +1,74 @@
+import { describe, expect, it } from "vitest";
+import { runDvktChecks, PAIR_RULES, DVKT_RULE_CODES } from "./bhyt-dvkt-rules";
+import { caseGuide } from "./bhyt-explain";
+import { readFileSync } from "node:fs";
+
+const L = (name: string, o: object = {}) => ({ case_ref: "LK1", patient_code: "BN1", department: null, icd: null, item_code: name.slice(0, 6), item_name: name, quantity: 1, unit_price: 100, amount: 100, order_date: "2026-12-10", ordering_staff: null, performing_staff: null, ...o });
+const run = (l: object[]) => runDvktChecks(l as never);
+const rules = (l: object[]) => run(l).map((f) => f.rule_code);
+
+describe("PL3 DVKT — cặp dịch vụ", () => {
+  it("siêu âm ổ bụng + siêu âm tiết niệu: bỏ dòng giá thấp", () => {
+    const f = run([L("Siêu âm ổ bụng", { amount: 300 }), L("Siêu âm hệ tiết niệu", { amount: 200 })]);
+    expect(f.map((x) => x.rule_code)).toEqual(["DVKT_PAIR_US_ABDOMEN_WITH_URO_GYN"]);
+    expect(f[0].item_name).toBe("Siêu âm hệ tiết niệu");
+  });
+  it("khác ngày thì không báo", () => {
+    expect(rules([L("Siêu âm ổ bụng"), L("Siêu âm hệ tiết niệu", { order_date: "2026-12-11" })])).toEqual([]);
+  });
+  it("nội soi TQ-DD-TT: có sinh thiết + không sinh thiết → bỏ dòng không sinh thiết", () => {
+    const f = run([L("Nội soi thực quản dạ dày tá tràng có sinh thiết", { item_code: "A" }), L("Nội soi thực quản dạ dày tá tràng", { item_code: "B" })]);
+    expect(f.find((x) => x.rule_code === "DVKT_PAIR_UPPER_ENDOSCOPY_BIOPSY_AND_PLAIN")?.item_code).toBe("B");
+  });
+  it("nội soi can thiệp + chẩn đoán", () => {
+    expect(rules([L("Nội soi can thiệp cắt polyp thực quản dạ dày tá tràng", { item_code: "A" }), L("Nội soi thực quản dạ dày tá tràng", { item_code: "B" })])).toContain("DVKT_PAIR_UPPER_ENDOSCOPY_WITH_INTERVENTION");
+  });
+  it("hút dịch khớp gối + tiêm khớp gối; khác khớp thì không", () => {
+    expect(rules([L("Hút dịch khớp gối"), L("Tiêm khớp gối")])).toEqual(["DVKT_PAIR_JOINT_ASPIRATION_INJECTION_GOI"]);
+    expect(rules([L("Hút dịch khớp gối"), L("Tiêm khớp háng")])).toEqual([]);
+  });
+  it("cắt túi mật cùng phẫu thuật gan", () => {
+    expect(rules([L("Phẫu thuật cắt gan phải"), L("Cắt túi mật nội soi")])).toEqual(["DVKT_PAIR_CHOLECYSTECTOMY_WITH_LIVER_SURGERY"]);
+    expect(rules([L("Cắt túi mật nội soi")])).toEqual([]);
+  });
+  it("mọi cặp có mã, nhãn và hướng dẫn", () => {
+    for (const r of PAIR_RULES) { const c = `DVKT_PAIR_${r.id}`; expect(DVKT_RULE_CODES[c]).toBeTruthy(); expect(caseGuide(c)).not.toBeNull(); }
+    expect(new Set(PAIR_RULES.map((r) => r.id)).size).toBe(PAIR_RULES.length);
+  });
+});
+
+describe("PL3 DVKT — quy tắc khác", () => {
+  it("giới tính", () => {
+    expect(rules([L("Siêu âm tử cung phần phụ", { gender: "1" })])).toContain("DVKT_SEX_MISMATCH");
+    expect(rules([L("Siêu âm tử cung phần phụ", { gender: "2" })])).not.toContain("DVKT_SEX_MISMATCH");
+    expect(rules([L("Nội soi tuyến tiền liệt", { gender: "2" })])).toContain("DVKT_SEX_MISMATCH");
+    expect(rules([L("Siêu âm tử cung phần phụ")])).not.toContain("DVKT_SEX_MISMATCH");
+  });
+  it("monitoring sản khoa > 1 lần/ngày", () => {
+    expect(rules([L("Monitoring sản khoa", { quantity: 2 })])).toEqual(["DVKT_OBSTETRIC_MONITOR_REPEAT"]);
+    expect(rules([L("Monitoring sản khoa", { quantity: 1 })])).toEqual([]);
+  });
+  it("nội soi sinh thiết không có giải phẫu bệnh", () => {
+    expect(rules([L("Nội soi đại tràng có sinh thiết")])).toContain("DVKT_BIOPSY_WITHOUT_PATHOLOGY");
+    expect(rules([L("Nội soi đại tràng có sinh thiết"), L("Xét nghiệm mô bệnh học")])).not.toContain("DVKT_BIOPSY_WITHOUT_PATHOLOGY");
+  });
+  it("sonde bàng quang trong vòng 1 giờ quanh phẫu thuật cần giờ", () => {
+    const s = L("Phẫu thuật cắt u bàng quang", { order_at: "2026-12-10T09:00" });
+    expect(rules([s, L("Đặt sonde bàng quang", { order_at: "2026-12-10T08:30" })])).toContain("DVKT_CATHETER_IN_SURGERY");
+    expect(rules([s, L("Đặt sonde bàng quang", { order_at: "2026-12-10T06:00" })])).not.toContain("DVKT_CATHETER_IN_SURGERY");
+    expect(rules([L("Phẫu thuật cắt u bàng quang"), L("Đặt sonde bàng quang")])).not.toContain("DVKT_CATHETER_IN_SURGERY");
+  });
+  it("thay băng vết mổ lấy thai từ lần 4", () => {
+    const lt = L("Phẫu thuật lấy thai lần đầu");
+    expect(rules([lt, L("Thay băng vết mổ chiều dài trên 15cm đến 30cm", { quantity: 4 })])).toContain("DVKT_CESAREAN_DRESSING_OVER_3");
+    expect(rules([lt, L("Thay băng vết mổ chiều dài trên 15cm đến 30cm", { quantity: 3 })])).not.toContain("DVKT_CESAREAN_DRESSING_OVER_3");
+  });
+  it("HDF online lần 3 trong 3 tháng theo mã người bệnh", () => {
+    const h = (d: string, c: string) => L("Thẩm tách siêu lọc máu (Hemodiafiltration offline: HDF ON-LINE)", { case_ref: c, order_date: d });
+    expect(rules([h("2026-10-01", "A"), h("2026-11-01", "B"), h("2026-12-01", "C")])).toEqual(["DVKT_HDF_ONLINE_FREQUENCY"]);
+    expect(rules([h("2026-06-01", "A"), h("2026-09-01", "B"), h("2026-12-01", "C")])).toEqual([]);
+  });
+  it("route gọi bộ quy tắc", () => {
+    expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain("runDvktChecks(normLines)");
+  });
+});

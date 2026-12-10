@@ -1,3 +1,5 @@
+import { DVKT_RULE_GUIDE } from "./bhyt-dvkt-rules";
+
 // Diễn giải một ca rà soát BHYT bằng ngôn ngữ nghiệp vụ: "vì sao" và "cần làm gì".
 // Thuần hàm, không phụ thuộc tổ chức/năm; mã quy tắc lạ rơi về hướng dẫn chung.
 
@@ -6,6 +8,7 @@ export type CaseGuide = { title: string; todo: string };
 const GENERIC_TODO = "Đối chiếu hồ sơ theo mô tả, rồi giải trình (nếu đúng) hoặc điều chỉnh trên HIS.";
 
 const GUIDES: Record<string, CaseGuide> = {
+  ...DVKT_RULE_GUIDE,
   BED_STATISTICAL_EXCESS: { title: "Giường thống kê thừa", todo: "Tổng ngày giường (nhân tỷ lệ) không vượt ngày ra − ngày vào + 1; bỏ các dòng giường thừa hoặc điều chỉnh ngày ra/vào." },
   BED_SHORT_STAY: { title: "Giường cho đợt nằm viện ngắn", todo: "≤ 4 giờ: không tính tiền giường (tính khám + DVKT + thuốc). Trên 4 giờ đến dưới 24 giờ: chỉ 01 giường (TT 39/2024)." },
   BED_FOLDING_FULL_PRICE: { title: "Băng ca/giường gấp tính nguyên giá", todo: "Giường mã K áp 50% giá ngày giường (TYLE_TT_DV = 50); sửa tỷ lệ hoặc mã giường." },

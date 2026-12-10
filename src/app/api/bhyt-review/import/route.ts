@@ -11,6 +11,7 @@ import { runNoticeChecks } from "@/lib/bhyt-notice-rules";
 import { runIntervalChecks } from "@/lib/bhyt-interval-rules";
 import { runDataQualityChecks } from "@/lib/bhyt-data-quality";
 import { runInpatientChecks } from "@/lib/bhyt-inpatient-rules";
+import { runDvktChecks } from "@/lib/bhyt-dvkt-rules";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -144,7 +145,7 @@ export async function POST(request: Request) {
   const { data: topicRows } = await ctx.admin.from("bhyt_review_topics").select("code,name,error_type,cost_codes,min_interval_days").eq("organization_id", org).eq("is_active", true).not("min_interval_days", "is", null).limit(2000);
   const patientOfCase = new Map<string, string>();
   for (const l of lines) if (l.patient_code && !patientOfCase.has(l.case_ref.toLowerCase())) patientOfCase.set(l.case_ref.toLowerCase(), l.patient_code);
-  const drafts = [...runChecks(normLines, ctxData), ...runExamFeeChecks(normLines), ...runNoticeChecks(normLines), ...runDataQualityChecks(normLines), ...runInpatientChecks(normLines, { bedsByDept }), ...runIntervalChecks(normLines, (topicRows ?? []) as any[]), ...xmlDrafts].map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
+  const drafts = [...runChecks(normLines, ctxData), ...runExamFeeChecks(normLines), ...runNoticeChecks(normLines), ...runDataQualityChecks(normLines), ...runInpatientChecks(normLines, { bedsByDept }), ...runDvktChecks(normLines), ...runIntervalChecks(normLines, (topicRows ?? []) as any[]), ...xmlDrafts].map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
   const byRule: Record<string, number> = {};
   for (const f of drafts) byRule[f.rule_code] = (byRule[f.rule_code] ?? 0) + 1;
   // Truy người chỉ định/thực hiện: nối mã hành nghề trong file với hồ sơ hành nghề đã quản lý (khớp số CCHN).
