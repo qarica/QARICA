@@ -20,7 +20,7 @@ const GUIDES: Record<string, CaseGuide> = {
 export function caseGuide(ruleCode: string | null | undefined, sourceFile?: string | null): CaseGuide | null {
   if (!ruleCode) return null;
   if (GUIDES[ruleCode]) return GUIDES[ruleCode];
-  const m = /^BHXH_(.+)_RESULTS$/.exec(ruleCode);
+  const m = /^BHXH_(.+?)(?:_RESULTS)?$/.exec(ruleCode);
   if (m) {
     const sheet = m[1];
     return {

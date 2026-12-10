@@ -6,6 +6,7 @@ describe("caseGuide", () => {
     const g = caseGuide("BHXH_TH72_RESULTS", "THUOC_CDDT_Q3.xlsx")!;
     expect(g.title).toContain("TH72");
     expect(g.todo).toContain("THUOC_CDDT_Q3.xlsx");
+    expect(caseGuide("BHXH_KT32")!.title).toContain("KT32");
   });
   it("có hướng dẫn cho quy tắc nội bộ và có mặc định cho mã lạ", () => {
     expect(caseGuide("DUPLICATE_ITEM")!.todo).toContain("HIS");
