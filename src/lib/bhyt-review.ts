@@ -21,11 +21,11 @@ export const STATUS_LABEL: Record<FindingStatus, string> = { OPEN: "Mới phát 
 export type Finding = {
   id: string; review_date: string; department_id: string | null; case_ref: string; patient_code: string | null; issue_type: IssueType; risk_level: RiskLevel;
   amount_at_risk: number | null; description: string; technique_id: string | null; status: FindingStatus; resolution_note: string | null;
-  due_date?: string | null; sent_at?: string | null; source_file?: string | null; ordering_staff_code: string | null; performing_staff_code: string | null; ordering_practitioner_id: string | null; performing_practitioner_id: string | null;
+  due_date?: string | null; sent_at?: string | null; source_file?: string | null; batch_id?: string | null; source_row_no?: number | null; ordering_staff_code: string | null; performing_staff_code: string | null; ordering_practitioner_id: string | null; performing_practitioner_id: string | null;
 };
 /** Giá trị lọc "chưa gắn khoa" (department_id=NONE). */
 export const NO_DEPARTMENT = "NONE";
-export const FINDING_SELECT = "id,review_date,department_id,case_ref,patient_code,issue_type,risk_level,amount_at_risk,description,technique_id,status,resolution_note,updated_at,due_date,sent_at,source_file,ordering_staff_code,performing_staff_code,ordering_practitioner_id,performing_practitioner_id";
+export const FINDING_SELECT = "id,review_date,department_id,case_ref,patient_code,issue_type,risk_level,amount_at_risk,description,technique_id,status,resolution_note,updated_at,due_date,sent_at,source_file,batch_id,source_row_no,ordering_staff_code,performing_staff_code,ordering_practitioner_id,performing_practitioner_id";
 export const clean = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 export const cleanOrNull = (v: unknown) => clean(v) || null;
 export const isDate = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
@@ -72,6 +72,12 @@ export function applyFindingFilters(qb: any, organizationId: string, sp: URLSear
   // sent=1: đã gửi khoa; sent=0: chưa gửi; overdue=1: đã gửi, quá hạn trả lời mà ca vẫn "Mới phát hiện".
   const sent = clean(sp.get("sent")); if (sent === "1") qb = qb.not("sent_at", "is", null); else if (sent === "0") qb = qb.is("sent_at", null);
   if (clean(sp.get("overdue")) === "1") qb = qb.eq("status", "OPEN").not("due_date", "is", null).lt("due_date", todayVn);
+  // Lô nhập: một lô (file) hoặc nhiều lô cùng loại; nhóm lỗi = mã quy tắc (mỗi sheet BHXH là một nhóm).
+  const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const batchId = clean(sp.get("batch_id"));
+  if (batchId && uuidRe.test(batchId)) qb = qb.eq("batch_id", batchId);
+  else { const ids = clean(sp.get("batch_ids")).split(",").map((x) => x.trim()).filter((x) => uuidRe.test(x)).slice(0, 200); if (ids.length) qb = qb.in("batch_id", ids); }
+  const ruleCode = clean(sp.get("rule_code")); if (ruleCode && /^[A-Za-z0-9_]{1,80}$/.test(ruleCode)) qb = qb.eq("rule_code", ruleCode);
   const staff = clean(sp.get("staff"));
   if (staff) qb = qb.ilike("ordering_staff_code", staff.replace(/[%_\\,()]/g, " ").trim());
   const q = clean(sp.get("q"));
