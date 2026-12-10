@@ -39,7 +39,7 @@ function useDebounced<T>(value: T, ms = 300) {
   return v;
 }
 
-export function BhytReviewClient({ departments, canManage }: { departments: Dept[]; canManage: boolean }) {
+export function BhytReviewClient({ departments, canManage, canRespond = false }: { departments: Dept[]; canManage: boolean; canRespond?: boolean }) {
   const [rows, setRows] = useState<Row[]>([]);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [total, setTotal] = useState(0);
@@ -67,6 +67,7 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [form, setForm] = useState<Record<string, any> | null>(null);
+  const [respond, setRespond] = useState<{ row: Row; status: "EXPLAINED" | "CORRECTED"; note: string } | null>(null);
   const [handle, setHandle] = useState<{ row: Row; status: FindingStatus; note: string } | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [progress, setProgress] = useState("");
@@ -191,6 +192,12 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
     try { await call("/api/bhyt-review", "POST", form); setForm(null); setMsg({ tone: "success", text: "Đã ghi nhận ca." }); await load(); } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
     setBusy(false);
   }
+  async function saveRespond() {
+    if (!respond) return;
+    if (!respond.note.trim()) { setMsg({ tone: "error", text: "Cần ghi nội dung giải trình/điều chỉnh." }); return; }
+    setBusy(true);
+    try { await call(`/api/bhyt-review/${respond.row.id}/respond`, "PATCH", { status: respond.status, note: respond.note }); setRespond(null); setMsg({ tone: "success", text: "Đã gửi trả lời về phòng QLCL/BHYT." }); await load(); } catch (e: any) { setMsg({ tone: "error", text: e.message }); } finally { setBusy(false); }
+  }
   async function saveHandle() {
     if (!handle) return;
     if (handle.status === "CLOSED" && !window.confirm("Đóng ca? Ca đã đóng không đổi trạng thái được nữa.")) return;
@@ -273,6 +280,7 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
         <button type="button" role="tab" aria-selected={tab === "lookup"} className={tab === "lookup" ? "active" : ""} onClick={() => setTab("lookup")}>Tra cứu nhanh</button>
         <button type="button" role="tab" aria-selected={tab === "report"} className={tab === "report" ? "active" : ""} onClick={() => setTab("report")}>Báo cáo kết quả</button>
       </div>
+      {!canManage && canRespond ? <p className="scope-note">Bạn chỉ thấy các ca phòng QLCL/BHYT đã gửi về khoa của bạn. Bấm “Trả lời” để giải trình hoặc báo đã điều chỉnh; phòng QLCL/BHYT sẽ xem xét và đóng ca.</p> : null}
       {tab === "lookup" ? <BhytLookupPanel /> : null}
       {tab === "report" ? <BhytReportPanel quarters={quarterOptions()} deptName={deptName} ruleLabel={ruleLabel} /> : null}
       {tab === "ledger" ? (
@@ -414,7 +422,7 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
         </details>
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Ngày</th><th>Mã ca</th><th>Nguồn file tải lên</th><th>Khoa</th><th>Người chỉ định / thực hiện</th><th>Sai lệch</th><th>Nguy cơ</th><th>Tiền nguy cơ</th><th>Trạng thái</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
+            <thead><tr><th>Ngày</th><th>Mã ca</th><th>Nguồn file tải lên</th><th>Khoa</th><th>Người chỉ định / thực hiện</th><th>Sai lệch</th><th>Nguy cơ</th><th>Tiền nguy cơ</th><th>Trạng thái</th>{canManage || canRespond ? <th>Thao tác</th> : null}</tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
@@ -427,6 +435,7 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
                   <td><span className={`status-badge ${RISK_TONE[r.risk_level]}`}>{RISK_LABEL[r.risk_level]}</span></td>
                   <td>{money(r.amount_at_risk)}</td>
                   <td><span className={`status-badge ${STATUS_TONE[r.status]}`}>{STATUS_LABEL[r.status]}</span>{r.sent_at ? <span className="subline">Đã gửi khoa {dmy(r.sent_at.slice(0, 10))}{r.due_date ? ` · hạn ${dmy(r.due_date)}` : ""}</span> : null}{r.status === "OPEN" && r.due_date && r.due_date < todayVn() ? <span className="status-badge danger">Quá hạn</span> : null}</td>
+                  {!canManage && canRespond ? <td>{r.status === "OPEN" || r.status === "EXPLAINED" ? <button type="button" className="button small secondary" onClick={() => setRespond({ row: r, status: "EXPLAINED", note: r.resolution_note ?? "" })}>Trả lời</button> : null}</td> : null}
                   {canManage ? <td>{r.status !== "CLOSED" ? <button type="button" className="button small secondary" onClick={() => setHandle({ row: r, status: r.status === "OPEN" ? "EXPLAINED" : r.status, note: r.resolution_note ?? "" })}>Xử lý</button> : null}</td> : null}
                 </tr>
               ))}
@@ -456,6 +465,21 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
               </div>
             </div>
             <div className="modal-footer"><button type="button" className="button secondary" onClick={() => setForm(null)}>Hủy</button><button type="button" className="button primary" disabled={busy || !(form.case_ref || "").trim() || !(form.description || "").trim() || !form.review_date} onClick={saveManual}>Lưu</button></div>
+          </div>
+        </div>
+      ) : null}
+      {respond ? (
+        <div className="modal-backdrop" role="dialog" aria-modal="true">
+          <div className="modal-card">
+            <div className="modal-head"><h2>Trả lời ca {respond.row.case_ref}</h2></div>
+            <div className="modal-body form-grid">
+              <p className="scope-note">{respond.row.description}</p>
+              <label><span>Khoa trả lời</span><select value={respond.status} onChange={(e) => setRespond({ ...respond, status: e.target.value as "EXPLAINED" | "CORRECTED" })}><option value="EXPLAINED">Đã giải trình (chỉ định đúng, có lý do)</option><option value="CORRECTED">Đã điều chỉnh trên HIS</option></select></label>
+              <div className="chip-row">{NOTE_TEMPLATES.map((t) => <button type="button" key={t.label} className="button small secondary" onClick={() => setRespond({ ...respond, note: t.text })}>{t.label}</button>)}</div>
+              <label><span>Nội dung *</span><textarea rows={3} value={respond.note} onChange={(e) => setRespond({ ...respond, note: e.target.value })} /></label>
+              <p className="scope-note">Phòng QLCL/BHYT sẽ xem xét và đóng ca. Không ghi họ tên, ngày sinh, CCCD người bệnh.</p>
+            </div>
+            <div className="modal-footer"><button type="button" className="button secondary" onClick={() => setRespond(null)}>Hủy</button><button type="button" className="button primary" disabled={busy} onClick={saveRespond}>Gửi trả lời</button></div>
           </div>
         </div>
       ) : null}

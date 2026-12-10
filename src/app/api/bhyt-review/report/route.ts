@@ -14,7 +14,7 @@ export async function GET(request: Request) {
     const dept = clean(src.get("department_id")); if (dept) sp.set("department_id", dept);
     const rows: ReportRow[] = [];
     for (let from = 0; from < 30000; from += 1000) {
-      const { data, error } = await applyFindingFilters(ctx.admin.from("bhyt_review_findings").select("case_ref,status,resolution_note,outcome_status,amount_at_risk,rule_code,department_id"), ctx.organizationId, sp, vnToday()).order("id").range(from, from + 999);
+      const { data, error } = await applyFindingFilters(ctx.admin.from("bhyt_review_findings").select("case_ref,status,resolution_note,outcome_status,amount_at_risk,rule_code,department_id"), ctx.organizationId, sp, vnToday(), ctx.scope).order("id").range(from, from + 999);
       if (error) throw new Error(error.message);
       rows.push(...((data ?? []) as ReportRow[]));
       if ((data ?? []).length < 1000) break;
