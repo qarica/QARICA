@@ -636,6 +636,7 @@ export function EmrCategoryClient({ categoryCode, categoryLabel, canManage, desc
         </div>
       ) : (
         <div className="panel">
+          <p className="result-count" role="status"><strong>{filtered.length.toLocaleString("vi-VN")}</strong> mục</p>
           <div className="table-wrap">
             {/* Phản hồi người dùng: cột Tiêu đề bị bóp thành dải hẹp, chữ xuống dòng từng từ,
                trong khi các cột phụ (nguồn tham chiếu, ngày, tình trạng...) lại giữ nguyên 1 dòng

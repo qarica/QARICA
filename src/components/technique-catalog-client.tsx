@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { NumberedPager as Pager } from "@/components/numbered-pager";
+import { NumberedPager as Pager, ResultCount } from "@/components/numbered-pager";
 import { VnDateInput } from "@/components/vn-date-input";
 import { csvToRows } from "@/lib/xlsx-rows";
 import { readHisSheets } from "@/lib/bhyt-file-read";
@@ -185,6 +185,7 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
             </div>
           ) : null}
         </div>
+        <ResultCount total={total} loading={loading} />
         <div className="table-wrap">
           <table>
             <thead><tr><th>Mã TT23 (PL1)</th><th>Tên kỹ thuật theo TT23</th><th>Mã tương đương</th><th>Chương / phân loại PTTT</th><th>Giá BHYT theo NQ</th><th>Khoa được duyệt</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
@@ -419,6 +420,7 @@ export function TechniqueApprovalsClient({ departments, canManage }: { departmen
             <select value={dept} onChange={(e) => setDept(e.target.value)} aria-label="Khoa" className="tc-select"><option value="">Tất cả khoa</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>
           </div>
         </div>
+        <ResultCount total={total} loading={loading} />
         <div className="table-wrap">
           <table>
             <thead><tr><th>Kỹ thuật</th><th>Khoa</th><th>Trạng thái</th><th>Số quyết định</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
@@ -531,6 +533,7 @@ export function TechniqueTt23Client({ progress, canManage }: { progress: { group
       </section>
       <section className="panel">
         <div className="panel-title"><h2>Kỹ thuật chưa chuyển đổi</h2><span>{total} kỹ thuật</span></div>
+        <ResultCount total={total} loading={loading} />
         <div className="table-wrap">
           <table>
             <thead><tr><th>Mã</th><th>Tên kỹ thuật</th><th>Chương</th>{canManage ? <th>Mã Phụ lục 2 TT23</th> : null}</tr></thead>

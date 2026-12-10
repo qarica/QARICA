@@ -1149,3 +1149,16 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 /* Sổ rà soát BHYT: cột Sai lệch có bề rộng tối thiểu, các cột còn lại gọn để bảng không phải kéo ngang */
 .workspace-app th.bhyt-col-desc{min-width:200px}
 .workspace-app .bhyt-dept{display:block;font-weight:700}
+
+/* Chế độ thẻ (điện thoại): hàng nhập mã + nút trong ô thẻ được xuống dòng, ô nhập chiếm cả hàng, nút không tràn khỏi thẻ */
+.workspace-app table.umc-cards tbody td .tc-actions{flex-wrap:wrap!important;width:100%;min-width:0}
+.workspace-app table.umc-cards tbody td .tc-actions .tc-inline-input{flex:1 1 100%;min-width:0;width:100%}
+.workspace-app table.umc-cards tbody td .tc-actions .button{flex:0 0 auto;max-width:100%}
+
+/* Số kết quả nằm trên danh sách (ngay dưới ô lọc) */
+.workspace-app .result-count{margin:6px 16px 8px;font-size:12px;color:var(--umc-muted,#5b6f86)}
+.workspace-app .result-count strong{color:#0f2a4d;font-size:13px}
+.workspace-app table.bhyt-ledger td{white-space:normal!important}
+.workspace-app table.bhyt-ledger td:nth-child(2){white-space:nowrap!important}
+.workspace-app table.bhyt-ledger td:nth-child(3),.workspace-app table.bhyt-ledger td:nth-child(4){overflow-wrap:anywhere}
+.workspace-app table.bhyt-ledger td:nth-child(3) .subline{overflow-wrap:anywhere}

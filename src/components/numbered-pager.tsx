@@ -21,3 +21,8 @@ export function NumberedPager({ page, total, pageSize, onPage }: { page: number;
     </div>
   );
 }
+
+// Số kết quả đặt phía TRÊN danh sách (ngay dưới ô lọc) để nhìn nhanh, không phải kéo xuống cuối trang.
+export function ResultCount({ total, loading }: { total: number; loading?: boolean }) {
+  return <p className="result-count" role="status" aria-live="polite">{loading && !total ? "Đang tải…" : <><strong>{total.toLocaleString("vi-VN")}</strong> kết quả</>}</p>;
+}

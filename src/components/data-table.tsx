@@ -89,10 +89,11 @@ export function DataTable<T>({
       <style>{DATA_TABLE_CSS}</style>
       {exportName && exportable.length ? (
         <div className="dt-bar">
-          <span>{rows.length} dòng</span>
+          <span>{serverPage ? serverPage.total : rows.length} dòng</span>
           <button type="button" className="button secondary small" disabled={!rows.length} onClick={exportExcel}>Xuất Excel</button>
         </div>
       ) : null}
+      {!(exportName && exportable.length) && (serverPage ? serverPage.total > 0 : (byPages || rows.length > limit) && rows.length > 0) ? <p className="result-count" role="status"><strong>{(serverPage ? serverPage.total : rows.length).toLocaleString("vi-VN")}</strong> kết quả</p> : null}
       <div className="table-wrap">
         <table className="dt-table">
           <thead>

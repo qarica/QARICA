@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { NumberedPager as Pager } from "@/components/numbered-pager";
+import { NumberedPager as Pager, ResultCount } from "@/components/numbered-pager";
 import { TT23_LOOKUP_LABEL, TT23_LOOKUP_STATUSES, TT23_LOOKUP_TONE, type Tt23LookupStatus } from "@/lib/technique-tt23-lookup";
 
 type Row = {
@@ -102,6 +102,7 @@ export function Tt23LookupClient({ chaptersByAppendix }: { chaptersByAppendix: R
         </div>
       </div>
       {error ? <div className="alert error">{error}</div> : null}
+      <ResultCount total={total} loading={loading} />
       <div className="table-wrap">
         <table>
           <thead><tr><th>Mã PL{appendix}</th><th>Tên kỹ thuật</th><th>Mã dùng chung / tương đương</th><th>Chương</th><th>Loại</th><th>Tình trạng duyệt</th><th>Khoa được duyệt</th></tr></thead>
