@@ -102,3 +102,19 @@ describe("ca đã đóng mặc định được ẩn", () => {
     expect(api).toContain('neq("status", "CLOSED")'); expect(api).toContain('eq("status", statusFilter)');
   });
 });
+
+describe("lọc theo quý, khoa và tổng tiền theo bộ lọc", () => {
+  it("quarterRange đổi quý thành khoảng ngày", async () => {
+    const { quarterRange } = await import("./bhyt-review");
+    expect(quarterRange("2026-Q3")).toEqual({ from: "2026-07-01", to: "2026-10-01" });
+    expect(quarterRange("2026-Q4")).toEqual({ from: "2026-10-01", to: "2027-01-01" });
+    expect(quarterRange("2026-Q1")).toEqual({ from: "2026-01-01", to: "2026-04-01" });
+    expect(quarterRange("rác")).toBeNull(); expect(quarterRange("2026-Q5")).toBeNull();
+  });
+  it("API dùng một bộ lọc cho danh sách và tổng; UI có ô quý và bảng theo khoa", () => {
+    const api = readFileSync("src/app/api/bhyt-review/route.ts", "utf8");
+    expect(api).toContain("applyFilters"); expect(api).toContain("filtered: filteredTotals"); expect(api).toContain('sp.get("quarter")');
+    const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
+    expect(ui).toContain('aria-label="Quý"'); expect(ui).toContain("Theo bộ lọc hiện tại"); expect(ui).toContain('["quarter", quarter]');
+  });
+});

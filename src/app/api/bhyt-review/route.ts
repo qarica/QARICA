@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { FINDING_SELECT, ISSUE_TYPES, RISK_LEVELS, clean, cleanOrNull, isDate } from "@/lib/bhyt-review";
+import { FINDING_SELECT, quarterRange, ISSUE_TYPES, RISK_LEVELS, clean, cleanOrNull, isDate } from "@/lib/bhyt-review";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 
 const PAGE_SIZE = 50;
@@ -10,17 +10,33 @@ export async function GET(request: Request) {
   if (!ctx.ok) return ctx.response;
   const sp = new URL(request.url).searchParams;
   const page = Math.max(1, Number(sp.get("page")) || 1);
-  let query = ctx.admin.from("bhyt_review_findings").select(FINDING_SELECT + ",source,rule_code,item_code,item_name", { count: "exact" }).eq("organization_id", ctx.organizationId);
   const statusFilter = clean(sp.get("status"));
-  if (statusFilter && statusFilter !== "NOT_CLOSED") query = query.eq("status", statusFilter);
-  for (const [param, col] of [["issue_type", "issue_type"], ["risk_level", "risk_level"], ["department_id", "department_id"], ["ordering_practitioner_id", "ordering_practitioner_id"]] as const) { const v = clean(sp.get(param)); if (v) query = query.eq(col, v); }
-  if (clean(sp.get("status")) === "NOT_CLOSED") query = query.neq("status", "CLOSED");
   const staff = clean(sp.get("staff"));
-  if (staff) query = query.ilike("ordering_staff_code", staff.replace(/[%_\\,()]/g, " ").trim());
   const q = clean(sp.get("q"));
-  if (q) { const needle = `%${q.replace(/[%_\\,()]/g, " ").trim()}%`; query = query.or(`case_ref.ilike.${needle},patient_code.ilike.${needle},item_code.ilike.${needle},ordering_staff_code.ilike.${needle},description.ilike.${needle}`); }
+  const range = quarterRange(clean(sp.get("quarter")));
+  // Cùng một bộ lọc cho danh sách (phân trang) và cho tổng tiền/số ca theo bộ lọc.
+  const applyFilters = (qb: any) => {
+    qb = qb.eq("organization_id", ctx.organizationId);
+    if (statusFilter === "NOT_CLOSED") qb = qb.neq("status", "CLOSED"); else if (statusFilter) qb = qb.eq("status", statusFilter);
+    for (const [param, col] of [["issue_type", "issue_type"], ["risk_level", "risk_level"], ["department_id", "department_id"], ["ordering_practitioner_id", "ordering_practitioner_id"]] as const) { const v = clean(sp.get(param)); if (v) qb = qb.eq(col, v); }
+    if (range) qb = qb.gte("review_date", range.from).lt("review_date", range.to);
+    if (staff) qb = qb.ilike("ordering_staff_code", staff.replace(/[%_\\,()]/g, " ").trim());
+    if (q) { const needle = `%${q.replace(/[%_\\,()]/g, " ").trim()}%`; qb = qb.or(`case_ref.ilike.${needle},patient_code.ilike.${needle},item_code.ilike.${needle},ordering_staff_code.ilike.${needle},description.ilike.${needle}`); }
+    return qb;
+  };
+  const query = applyFilters(ctx.admin.from("bhyt_review_findings").select(FINDING_SELECT + ",source,rule_code,item_code,item_name", { count: "exact" }));
   const { data, error, count } = await query.order("review_date", { ascending: false }).order("created_at", { ascending: false }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  // Tổng số ca/tiền nguy cơ theo đúng bộ lọc hiện tại và theo khoa (đọc từng 1.000 dòng, tối đa 30.000 dòng).
+  const byDept = new Map<string, { count: number; amount: number }>();
+  let totalAmount = 0, totalCount = 0;
+  for (let from = 0; from < 30000; from += 1000) {
+    const { data: part, error: e2 } = await applyFilters(ctx.admin.from("bhyt_review_findings").select("department_id,amount_at_risk")).order("id").range(from, from + 999);
+    if (e2) return NextResponse.json({ error: e2.message }, { status: 400 });
+    for (const r of (part ?? []) as any[]) { const k = r.department_id ?? ""; const e = byDept.get(k) ?? { count: 0, amount: 0 }; e.count++; e.amount += r.amount_at_risk ?? 0; byDept.set(k, e); totalAmount += r.amount_at_risk ?? 0; totalCount++; }
+    if ((part ?? []).length < 1000) break;
+  }
+  const filteredTotals = { count: totalCount, amount: totalAmount, by_department: [...byDept.entries()].map(([department_id, v]) => ({ department_id: department_id || null, ...v })).sort((x, y) => y.amount - x.amount) };
   const summary = await ctx.admin.rpc("qlcl_bhyt_review_summary_v1", { p_organization_id: ctx.organizationId });
   if (summary.error) return NextResponse.json({ error: summary.error.message }, { status: 400 });
   // Truy người chỉ định: tên theo hồ sơ hành nghề (khi khớp số CCHN) và thống kê theo người chỉ định.
@@ -33,7 +49,7 @@ export async function GET(request: Request) {
     const { data: pcs } = await ctx.admin.from("practitioner_credentials").select("id,full_name,department_id").eq("organization_id", ctx.organizationId).in("id", [...ids]);
     for (const p of (pcs ?? []) as any[]) people[p.id] = { full_name: p.full_name, department_id: p.department_id };
   }
-  return NextResponse.json({ ok: true, findings: data ?? [], total: count ?? 0, page, pageSize: PAGE_SIZE, summary: summary.data, by_staff: byStaff.data ?? [], people });
+  return NextResponse.json({ ok: true, findings: data ?? [], total: count ?? 0, filtered: filteredTotals, page, pageSize: PAGE_SIZE, summary: summary.data, by_staff: byStaff.data ?? [], people });
 }
 
 // Ghi nhận tay một ca nghi sai lệch (khi rà soát trực tiếp trên HIS).

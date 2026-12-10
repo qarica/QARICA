@@ -78,7 +78,7 @@ describe("Đánh giá nội bộ giao diện QARICA - ưu tiên #3: 2 lỗi comp
   it("toolbar .search-box không còn bị bóp cao ~190px dưới 620px (flex-basis:190px từ layout ROW áp nhầm lên chiều cao khi .toolbar chuyển flex-direction:column)", () => {
     const css = read("src/app/final-visual-lock.css");
     expect(css).toContain(".workspace-app .toolbar .search-box{flex:1 1 190px;min-width:0;max-width:100%;}");
-    expect(css).toContain('.workspace-app .toolbar .search-box,\n .workspace-app .toolbar-left .search-box{flex:1 1 auto;}');
+    expect(css).toContain('.workspace-app .toolbar .search-box,\n .workspace-app .toolbar-left .search-box{flex:0 0 auto;width:100%;}'); // flex-grow:1 làm ô kéo cao theo cột trên điện thoại
   });
 
   it("FAB Quick Capture (global-quick-capture.tsx, position:fixed góc dưới-phải) không còn che nội dung cuối trang trên mobile - .content có padding-bottom dự phòng, đặt ở final-visual-lock.css (nạp sau cùng) để thắng ~10 rule !important khác đang tranh chấp padding của .workspace-app .content qua nhiều breakpoint", () => {

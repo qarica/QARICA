@@ -21,6 +21,7 @@ const RISK_TONE: Record<string, string> = { LOW: "muted", MEDIUM: "warning", HIG
 const STATUS_TONE: Record<string, string> = { OPEN: "warning", EXPLAINED: "info", CORRECTED: "success", REJECTED: "danger", CLOSED: "muted" };
 const money = (v: number | null | undefined) => (v === null || v === undefined ? "—" : new Intl.NumberFormat("vi-VN").format(v) + " đ");
 const dmy = (v: string | null | undefined) => (v ? v.split("-").reverse().join("/") : "—");
+const quarterOptions = () => { const now = new Date(Date.now() + 7 * 3600_000); let y = now.getUTCFullYear(), qn = Math.floor(now.getUTCMonth() / 3) + 1; const out: { v: string; l: string }[] = []; for (let i = 0; i < 8; i++) { out.push({ v: `${y}-Q${qn}`, l: `Quý ${qn}/${y}` }); qn--; if (qn === 0) { qn = 4; y--; } } return out; };
 const todayVn = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
 
 async function call(url: string, method: string, body?: unknown) {
@@ -44,6 +45,8 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
   const [issue, setIssue] = useState("");
   const [risk, setRisk] = useState("");
   const [dept, setDept] = useState("");
+  const [quarter, setQuarter] = useState("");
+  const [filtered, setFiltered] = useState<{ count: number; amount: number; by_department: { department_id: string | null; count: number; amount: number }[] } | null>(null);
   const [q, setQ] = useState("");
   const [staff, setStaff] = useState("");
   const [people, setPeople] = useState<Record<string, Person>>({});
@@ -66,14 +69,14 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
     setLoading(true);
     try {
       const sp = new URLSearchParams({ page: String(page) });
-      for (const [k, v] of [["status", status], ["issue_type", issue], ["risk_level", risk], ["department_id", dept], ["staff", staff], ["q", dq]]) if (v) sp.set(k, v);
+      for (const [k, v] of [["status", status], ["issue_type", issue], ["risk_level", risk], ["department_id", dept], ["quarter", quarter], ["staff", staff], ["q", dq]]) if (v) sp.set(k, v);
       const j = await call(`/api/bhyt-review?${sp}`, "GET");
-      setRows(j.findings); setTotal(j.total); setSummary(j.summary); setPeople(j.people ?? {}); setByStaff(j.by_staff ?? []);
+      setRows(j.findings); setFiltered(j.filtered ?? null); setTotal(j.total); setSummary(j.summary); setPeople(j.people ?? {}); setByStaff(j.by_staff ?? []);
     } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
     setLoading(false);
-  }, [page, status, issue, risk, dept, staff, dq]);
+  }, [page, status, issue, risk, dept, quarter, staff, dq]);
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { setPage(1); }, [status, issue, risk, dept, staff, dq]);
+  useEffect(() => { setPage(1); }, [status, issue, risk, dept, quarter, staff, dq]);
 
   const [basicSalary, setBasicSalary] = useState("");
   const [xmlStandard, setXmlStandard] = useState<"3176" | "3556">("3176");
@@ -277,10 +280,20 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
             <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Trạng thái" className="tc-select"><option value="NOT_CLOSED">Chưa đóng (mặc định)</option><option value="">Tất cả, kể cả đã đóng</option>{FINDING_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select>
             <select value={issue} onChange={(e) => setIssue(e.target.value)} aria-label="Loại sai lệch" className="tc-select"><option value="">Mọi loại</option>{ISSUE_TYPES.map((s) => <option key={s} value={s}>{ISSUE_LABEL[s]}</option>)}</select>
             <select value={risk} onChange={(e) => setRisk(e.target.value)} aria-label="Mức nguy cơ" className="tc-select"><option value="">Mọi mức</option>{RISK_LEVELS.map((s) => <option key={s} value={s}>{RISK_LABEL[s]}</option>)}</select>
+            <select value={quarter} onChange={(e) => setQuarter(e.target.value)} aria-label="Quý" className="tc-select"><option value="">Mọi quý</option>{quarterOptions().map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select>
             <select value={dept} onChange={(e) => setDept(e.target.value)} aria-label="Khoa" className="tc-select"><option value="">Mọi khoa</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>
           </div>
           {canManage ? <button type="button" className="button primary" onClick={() => { setForm({ review_date: todayVn(), issue_type: "KHAC", risk_level: "MEDIUM" }); setMsg(null); }}>Ghi nhận ca</button> : null}
         </div>
+        {filtered ? (
+          <details className="tc-details">
+            <summary><strong>Theo bộ lọc hiện tại: {filtered.count.toLocaleString("vi-VN")} ca · tiền nguy cơ {money(filtered.amount)}</strong> (bấm để xem theo khoa)</summary>
+            <div className="table-wrap"><table>
+              <thead><tr><th>Khoa</th><th>Số ca</th><th>Tiền nguy cơ</th><th>Lọc</th></tr></thead>
+              <tbody>{filtered.by_department.map((d) => <tr key={d.department_id ?? "none"}><td>{d.department_id ? deptName.get(d.department_id) || "—" : "Chưa gắn khoa"}</td><td>{d.count.toLocaleString("vi-VN")}</td><td>{money(d.amount)}</td><td>{d.department_id ? <button type="button" className="button small secondary" onClick={() => setDept(dept === d.department_id ? "" : d.department_id!)}>{dept === d.department_id ? "Bỏ lọc" : "Xem ca"}</button> : null}</td></tr>)}</tbody>
+            </table></div>
+          </details>
+        ) : null}
         <div className="table-wrap">
           <table>
             <thead><tr><th>Ngày</th><th>Mã ca</th><th>Khoa</th><th>Người chỉ định / thực hiện</th><th>Sai lệch</th><th>Nguy cơ</th><th>Tiền nguy cơ</th><th>Trạng thái</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
