@@ -33,7 +33,7 @@ describe("gửi khoa và thao tác hàng loạt", () => {
   it("mẫu ghi chú không rỗng và nối vào cả hộp xử lý từng ca lẫn hàng loạt và hộp trả lời của khoa", () => {
     expect(NOTE_TEMPLATES.length).toBeGreaterThan(3);
     const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
-    expect(ui.match(/NOTE_TEMPLATES\.map/g)?.length).toBe(3); expect(ui).toContain("/api/bhyt-review/bulk"); expect(ui).toContain("Khoa quá hạn trả lời");
+    expect(ui.match(/NOTE_TEMPLATES\.map/g)?.length).toBe(3); expect(ui).toContain("/api/bhyt-review/bulk"); expect(ui).not.toContain("Việc hôm nay");
   });
 });
 

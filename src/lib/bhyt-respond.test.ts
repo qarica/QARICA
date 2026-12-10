@@ -34,10 +34,10 @@ describe("giao diện tài khoản khoa", () => {
   const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
   it("chỉ thấy việc của khoa: ẩn tab tra cứu/báo cáo, thư viện chuyên đề, lọc khoa, cột nguồn file, tiền xuất toán", () => {
     expect(ui).toContain("const deptView = !canManage && canRespond");
-    expect(ui).toContain("{deptView ? null : <div className=\"tabs\"");
+    expect(ui).toContain("{deptView ? null : <nav className=\"module-tabs\"");
     expect(ui).toContain("{deptView ? null : <BhytTopicsPanel");
     expect(ui).toContain("r.source_file && !deptView");
-    expect(ui).toContain("Việc của khoa");
+    expect(ui).not.toContain("Việc của khoa");
     expect(ui).toContain("{canManage ? <details className=\"tc-details\">");
   });
 });

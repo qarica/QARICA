@@ -42,7 +42,7 @@ export function BhytDashboardPanel({ quarters, deptName, onOpenDoctor }: { quart
   }, [year, quarter]);
   const cur = data?.current, prev = data?.previous;
   const doctorName = (d: DoctorRow) => (d.practitioner_id && data?.people[d.practitioner_id]) || "Chưa nối hồ sơ hành nghề";
-  const quarterTable = useMemo(() => { if (!data || data.quarter) return []; return ["Q1", "Q2", "Q3", "Q4"].map((q) => ({ q, now: cur?.by_period.find((p) => p.key.endsWith(q))?.money, before: prev?.by_period.find((p) => p.key.endsWith(q))?.money })); }, [data, cur, prev]);
+  const quarterTable = useMemo(() => { if (!data || data.quarter) return []; return ["Q1", "Q2", "Q3", "Q4"].map((q) => ({ q, now: cur?.by_period.find((p) => p.key.endsWith(q))?.money, before: prev?.by_period.find((p) => p.key.endsWith(q))?.money })).filter((r) => (r.now?.n ?? 0) > 0 || (r.before?.n ?? 0) > 0); }, [data, cur, prev]);
   const exportCsv = () => {
     if (!cur) return;
     const cell = (v: unknown) => { let t = String(v ?? ""); if (/^[=+\-@\t\r]/.test(t) && !/^-?\d+(\.\d+)?$/.test(t)) t = "'" + t; return /[",\n\r;]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
@@ -91,6 +91,9 @@ export function BhytDashboardPanel({ quarters, deptName, onOpenDoctor }: { quart
               </section>
               <section className="panel">
                 <div className="panel-head"><h2>Theo khoa</h2></div>
+                {(() => { const rows = cur.by_department.slice(0, 10); const max = Math.max(1, ...rows.map((d) => d.money.amount)); return (
+                  <div className="bhyt-bars" role="img" aria-label="Biểu đồ tiền BHXH nêu theo khoa">{rows.map((d) => <div className="bhyt-bar" key={d.key ?? "none"}><span>{d.key ? deptName.get(d.key) ?? "—" : "Chưa gắn khoa"}</span><span className="bhyt-bar-track"><span className="bhyt-bar-fill" style={{ width: `${Math.max(2, (d.money.amount / max) * 100)}%` }} /></span><strong>{money(d.money.amount)}</strong></div>)}</div>
+                ); })()}
                 <div className="table-wrap"><table>
                   <thead><tr><th>Khoa</th><th>Tiền BHXH nêu</th><th>Số dòng</th><th>Xuất toán thật</th></tr></thead>
                   <tbody>{cur.by_department.slice(0, 15).map((d) => <tr key={d.key ?? "none"}><td>{d.key ? deptName.get(d.key) ?? "—" : "Chưa gắn khoa"}</td><td>{money(d.money.amount)}</td><td>{d.money.n}</td><td>{money(d.money.rejected)}</td></tr>)}</tbody>

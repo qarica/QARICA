@@ -1189,3 +1189,10 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .bhyt-legend-k{overflow-wrap:anywhere}
 .workspace-app .bhyt-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
 @media(max-width:620px){.workspace-app .bhyt-donut{grid-template-columns:1fr;justify-items:center}.workspace-app .bhyt-legend{width:100%}}
+@media(max-width:760px){.workspace-app .bhyt-review .toolbar .search-box{flex:0 0 auto;width:100%;max-width:100%;min-height:0;height:auto}.workspace-app .bhyt-review .toolbar .search-box input{min-height:40px}}
+.workspace-app .bhyt-review .bhyt-more-filters .toolbar-left{padding:8px 0;display:flex;flex-wrap:wrap;gap:8px}
+.workspace-app .bhyt-bars{display:grid;gap:8px;padding:12px 14px}
+.workspace-app .bhyt-bar{display:grid;grid-template-columns:minmax(90px,200px) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12px}
+.workspace-app .bhyt-bar-track{background:#edf2f3;border-radius:6px;height:14px;overflow:hidden}
+.workspace-app .bhyt-bar-fill{display:block;height:100%;background:#1d4ed8;border-radius:6px}
+@media(max-width:620px){.workspace-app .bhyt-bar{grid-template-columns:1fr auto}.workspace-app .bhyt-bar-track{grid-column:1/3}}

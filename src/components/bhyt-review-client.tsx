@@ -54,7 +54,6 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [risk, setRisk] = useState("");
   const [dept, setDept] = useState("");
   const [quarter, setQuarter] = useState("");
-  const [origin, setOrigin] = useState("");
   const [batches, setBatches] = useState<Batch[]>([]);
   const [groups, setGroups] = useState<Group[]>([]);
   const [kindFilter, setKindFilter] = useState("");
@@ -64,9 +63,6 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [importLabel, setImportLabel] = useState("");
   const [importPeriod, setImportPeriod] = useState("");
   const [importObject, setImportObject] = useState("");
-  const [newDays, setNewDays] = useState("");
-  const [overdue, setOverdue] = useState("");
-  const [sentFilter, setSentFilter] = useState("");
   const [tab, setTab] = useState<"ledger" | "lookup" | "report" | "dashboard">("ledger");
   const [today, setToday] = useState<Today | null>(null);
   const [detected, setDetected] = useState<FileKind | null>(null);
@@ -94,10 +90,10 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
 
   const filterParams = useCallback(() => {
     const sp = new URLSearchParams();
-    for (const [k, v] of [["status", status], ["issue_type", issue], ["risk_level", risk], ["department_id", dept], ["quarter", quarter], ["origin", origin], ["new_days", newDays], ["overdue", overdue], ["sent", sentFilter], ["staff", staff], ["q", dq], ["batch_id", batchFilter], ["rule_code", groupFilter]]) if (v) sp.set(k, v);
+    for (const [k, v] of [["status", status], ["issue_type", issue], ["risk_level", risk], ["department_id", dept], ["quarter", quarter], ["staff", staff], ["q", dq], ["batch_id", batchFilter], ["rule_code", groupFilter]]) if (v) sp.set(k, v);
     if (kindFilter && !batchFilter) { const ids = batches.filter((b) => b.kind === kindFilter).map((b) => b.id); sp.set("batch_ids", ids.length ? ids.join(",") : "00000000-0000-0000-0000-000000000000"); }
     return sp;
-  }, [status, issue, risk, dept, quarter, origin, newDays, overdue, sentFilter, staff, dq, batchFilter, groupFilter, kindFilter, batches]);
+  }, [status, issue, risk, dept, quarter, staff, dq, batchFilter, groupFilter, kindFilter, batches]);
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -108,7 +104,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
     setLoading(false);
   }, [page, filterParams]);
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { setPage(1); }, [status, issue, risk, dept, quarter, origin, newDays, overdue, sentFilter, staff, dq, batchFilter, groupFilter, kindFilter]);
+  useEffect(() => { setPage(1); }, [status, issue, risk, dept, quarter, staff, dq, batchFilter, groupFilter, kindFilter]);
   const loadBatches = useCallback(async () => {
     if (!canManage) return;
     try { const j = await call(`/api/bhyt-review/batches${batchFilter ? `?id=${batchFilter}` : ""}`, "GET"); setBatches(j.batches ?? []); setGroups(j.groups ?? []); } catch { /* danh sách lô chỉ để lọc */ }
@@ -297,43 +293,20 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
     { label: "Đã bị xuất toán", value: money(summary.amount_rejected) },
   ]) : [];
 
-  const goto = (f: { status?: string; risk?: string; origin?: string; newDays?: string; overdue?: string }) => { setStatus(f.status ?? "NOT_CLOSED"); setRisk(f.risk ?? ""); setOrigin(f.origin ?? ""); setNewDays(f.newDays ?? ""); setOverdue(f.overdue ?? ""); setSentFilter(""); setIssue(""); setDept(""); setQuarter(""); setStaff(""); setQ(""); setTab("ledger"); };
-  const todayCards = today ? (deptView ? [
-    { key: "od", label: "Quá hạn trả lời", n: today.overdue, hint: "Trả lời sớm", on: () => goto({ status: "OPEN", overdue: "1" }) },
-    { key: "open", label: "Chờ khoa trả lời", n: summary?.open ?? 0, hint: "Bấm Trả lời ở từng ca", on: () => goto({ status: "OPEN" }) },
-    { key: "exp", label: "Đã trả lời, chờ duyệt", n: today.explained, hint: "Phòng QLCL/BHYT xem xét", on: () => goto({ status: "EXPLAINED" }) },
-  ] : [
-    { key: "od", label: "Khoa quá hạn trả lời", n: today.overdue, hint: "Nhắc khoa hoặc xử lý", on: () => goto({ status: "OPEN", overdue: "1" }) },
-    { key: "ins", label: "BHXH nêu, chưa giải trình", n: today.insurer_open, hint: "Cần trả lời BHXH", on: () => goto({ status: "OPEN", origin: "INSURER" }) },
-    { key: "high", label: "Nguy cơ cao, chưa xử lý", n: today.high_open, hint: "Ưu tiên xem trước", on: () => goto({ status: "OPEN", risk: "HIGH" }) },
-    { key: "exp", label: "Đã giải trình, chờ duyệt", n: today.explained, hint: "Duyệt để đóng ca", on: () => goto({ status: "EXPLAINED" }) },
-    { key: "new", label: "Mới nhập 7 ngày qua", n: today.new_7d, hint: "Chưa đóng", on: () => goto({ newDays: "7" }) },
-  ]) : [];
-
   return (
     <>
-      {deptView ? null : <div className="tabs" role="tablist">
+      {deptView ? null : <nav className="module-tabs" role="tablist" aria-label="Các màn của Rà soát BHYT">
         <button type="button" role="tab" aria-selected={tab === "ledger"} className={tab === "ledger" ? "active" : ""} onClick={() => setTab("ledger")}>Sổ rà soát</button>
         <button type="button" role="tab" aria-selected={tab === "lookup"} className={tab === "lookup" ? "active" : ""} onClick={() => setTab("lookup")}>Tra cứu nhanh</button>
         <button type="button" role="tab" aria-selected={tab === "report"} className={tab === "report" ? "active" : ""} onClick={() => setTab("report")}>Báo cáo kết quả</button>
         <button type="button" role="tab" aria-selected={tab === "dashboard"} className={tab === "dashboard" ? "active" : ""} onClick={() => setTab("dashboard")}>Tổng hợp & dashboard</button>
-      </div>}
+      </nav>}
       {!canManage && canRespond ? <p className="scope-note">Bạn chỉ thấy các ca phòng QLCL/BHYT đã gửi về khoa của bạn. Bấm “Trả lời” để giải trình hoặc báo đã điều chỉnh; phòng QLCL/BHYT sẽ xem xét và đóng ca.</p> : null}
       {tab === "lookup" ? <BhytLookupPanel /> : null}
       {tab === "dashboard" ? <BhytDashboardPanel quarters={quarterOptions()} deptName={deptName} onOpenDoctor={(code) => { setStaff(code); setTab("ledger"); }} /> : null}
       {tab === "report" ? <BhytReportPanel quarters={quarterOptions()} deptName={deptName} ruleLabel={ruleLabel} /> : null}
       {tab === "ledger" ? (
     <>
-      {today ? (
-        <section className="panel bhyt-today">
-          <div className="panel-head"><h2>{deptView ? "Việc của khoa" : "Việc hôm nay"}</h2></div>
-          <div className="panel-body">
-            {todayCards.every((c) => c.n === 0) ? <p className="subline">{deptView ? "Hiện không có ca nào chờ khoa trả lời." : "Không có ca nào cần xử lý ngay."}</p> : (
-              <div className="tc-kpis">{todayCards.map((c) => <button type="button" key={c.key} className="tc-kpi tc-kpi-action" onClick={c.on} aria-label={`${c.label}: ${c.n} ca. Bấm để xem danh sách`}><span>{c.label}</span><strong>{c.n.toLocaleString("vi-VN")}</strong><em>{c.hint}</em></button>)}</div>
-            )}
-          </div>
-        </section>
-      ) : null}
       <div className="tc-kpis">{kpis.map((k) => <div className="tc-kpi" key={k.label}><span>{k.label}</span><strong>{k.value}</strong></div>)}</div>
       {msg ? <div className={`alert ${msg.tone}`}>{msg.text}</div> : null}
       {canManage ? (
@@ -421,16 +394,21 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
           <div className="toolbar-left">
             <label className="search-box"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm mã ca, mã BN, mã dịch vụ, mô tả..." aria-label="Tìm ca" /></label>
             <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Trạng thái" className="tc-select"><option value="NOT_CLOSED">Chưa đóng (mặc định)</option><option value="">Tất cả, kể cả đã đóng</option>{FINDING_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select>
-            <select value={issue} onChange={(e) => setIssue(e.target.value)} aria-label="Loại sai lệch" className="tc-select"><option value="">Mọi loại</option>{ISSUE_TYPES.map((s) => <option key={s} value={s}>{ISSUE_LABEL[s]}</option>)}</select>
-            <select value={risk} onChange={(e) => setRisk(e.target.value)} aria-label="Mức nguy cơ" className="tc-select"><option value="">Mọi mức</option>{RISK_LEVELS.map((s) => <option key={s} value={s}>{RISK_LABEL[s]}</option>)}</select>
             <select value={quarter} onChange={(e) => setQuarter(e.target.value)} aria-label="Quý" className="tc-select"><option value="">Mọi quý</option>{quarterOptions().map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select>
-            {deptView ? null : <select value={kindFilter} onChange={(e) => { setKindFilter(e.target.value); setBatchFilter(""); setGroupFilter(""); }} aria-label="Loại nhập" className="tc-select"><option value="">Mọi loại nhập</option>{BATCH_KINDS.map((k) => <option key={k} value={k}>{BATCH_KIND_LABEL[k]}</option>)}</select>}
-            {deptView ? null : <select value={batchFilter} onChange={(e) => { setBatchFilter(e.target.value); setGroupFilter(""); }} aria-label="Lô (file)" className="tc-select"><option value="">Mọi lô (file)</option>{batches.filter((b) => !kindFilter || b.kind === kindFilter).map((b) => <option key={b.id} value={b.id}>{batchTitle(b)} ({b.finding_count})</option>)}</select>}
-            {deptView || !batchFilter ? null : <select value={groupFilter} onChange={(e) => setGroupFilter(e.target.value)} aria-label="Nhóm lỗi" className="tc-select"><option value="">Mọi nhóm lỗi trong file</option>{groups.map((g) => <option key={g.rule_code ?? ""} value={g.rule_code ?? ""}>{caseGuide(g.rule_code)?.title ?? ruleLabel(g.rule_code ?? "")} ({g.n})</option>)}</select>}
             {deptView ? null : <select value={dept} onChange={(e) => setDept(e.target.value)} aria-label="Khoa" className="tc-select"><option value="">Mọi khoa</option><option value="NONE">Chưa gắn khoa</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>}
           </div>
           {canManage ? <button type="button" className="button primary" onClick={() => { setForm({ review_date: todayVn(), issue_type: "KHAC", risk_level: "MEDIUM" }); setMsg(null); }}>Ghi nhận ca</button> : null}
         </div>
+        <details className="tc-details bhyt-more-filters">
+          <summary>Lọc thêm: loại sai lệch, mức nguy cơ, lô (file), nhóm lỗi</summary>
+          <div className="toolbar-left">
+              <select value={issue} onChange={(e) => setIssue(e.target.value)} aria-label="Loại sai lệch" className="tc-select"><option value="">Mọi loại</option>{ISSUE_TYPES.map((s) => <option key={s} value={s}>{ISSUE_LABEL[s]}</option>)}</select>
+              <select value={risk} onChange={(e) => setRisk(e.target.value)} aria-label="Mức nguy cơ" className="tc-select"><option value="">Mọi mức</option>{RISK_LEVELS.map((s) => <option key={s} value={s}>{RISK_LABEL[s]}</option>)}</select>
+              {deptView ? null : <select value={kindFilter} onChange={(e) => { setKindFilter(e.target.value); setBatchFilter(""); setGroupFilter(""); }} aria-label="Loại nhập" className="tc-select"><option value="">Mọi loại nhập</option>{BATCH_KINDS.map((k) => <option key={k} value={k}>{BATCH_KIND_LABEL[k]}</option>)}</select>}
+              {deptView ? null : <select value={batchFilter} onChange={(e) => { setBatchFilter(e.target.value); setGroupFilter(""); }} aria-label="Lô (file)" className="tc-select"><option value="">Mọi lô (file)</option>{batches.filter((b) => !kindFilter || b.kind === kindFilter).map((b) => <option key={b.id} value={b.id}>{batchTitle(b)} ({b.finding_count})</option>)}</select>}
+              {deptView || !batchFilter ? null : <select value={groupFilter} onChange={(e) => setGroupFilter(e.target.value)} aria-label="Nhóm lỗi" className="tc-select"><option value="">Mọi nhóm lỗi trong file</option>{groups.map((g) => <option key={g.rule_code ?? ""} value={g.rule_code ?? ""}>{caseGuide(g.rule_code)?.title ?? ruleLabel(g.rule_code ?? "")} ({g.n})</option>)}</select>}
+          </div>
+        </details>
         {filtered ? (
           <details className="tc-details">
             <summary><strong>Theo bộ lọc hiện tại: {filtered.count.toLocaleString("vi-VN")} ca · tiền nguy cơ {money(filtered.amount)}</strong> (bấm để xem theo khoa)</summary>
