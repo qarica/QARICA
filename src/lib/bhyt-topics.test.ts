@@ -60,7 +60,7 @@ describe("mã người bệnh và quy tắc khoảng cách", () => {
     const api = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
     expect(api).toContain("runIntervalChecks"); expect(api).toContain("patient_code");
     expect(readFileSync("src/lib/bhyt-review.ts", "utf8")).toContain("patient_code");
-    expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain("BhytTopicsPanel");
+    expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).not.toContain("BhytTopicsPanel");
     expect(readFileSync("src/app/api/bhyt-review/topics/route.ts", "utf8")).toContain('"bhyt_review.manage"');
     expect(readFileSync("supabase/migrations/20261209000011_bhyt_topics_library_v1.sql", "utf8")).toContain("patient_code");
   });
@@ -115,6 +115,6 @@ describe("lọc theo quý, khoa và tổng tiền theo bộ lọc", () => {
     const api = readFileSync("src/app/api/bhyt-review/route.ts", "utf8");
     expect(api).toContain("applyFilters"); expect(api).toContain("filtered: filteredTotals"); expect(readFileSync("src/lib/bhyt-review.ts", "utf8")).toContain('sp.get("quarter")');
     const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
-    expect(ui).toContain('aria-label="Quý"'); expect(ui).toContain("Theo bộ lọc hiện tại"); expect(ui).toContain('["quarter", quarter]');
+    expect(ui).toContain('aria-label="Quý"'); expect(ui).not.toContain("Theo bộ lọc hiện tại"); expect(ui).toContain('["quarter", quarter]');
   });
 });

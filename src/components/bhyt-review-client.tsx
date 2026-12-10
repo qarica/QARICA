@@ -10,13 +10,11 @@ import { BhytLookupPanel } from "@/components/bhyt-lookup-panel";
 import { BhytReportPanel } from "@/components/bhyt-report-panel";
 import { BhytDashboardPanel } from "@/components/bhyt-dashboard-panel";
 import { parseTopicSheets, type TopicDraft } from "@/lib/bhyt-topics";
-import { BhytTopicsPanel } from "@/components/bhyt-topics-panel";
 import { chunkRows, readHisSheets, redactIdentifiers } from "@/lib/bhyt-file-read";
 import { FINDING_STATUSES, NOTE_TEMPLATES, ISSUE_LABEL, ISSUE_TYPES, RISK_LABEL, RISK_LEVELS, STATUS_LABEL, type Finding, type FindingStatus } from "@/lib/bhyt-review";
 
 type Dept = { id: string; name: string };
 type Person = { full_name: string; department_id: string | null };
-type StaffRow = { staff_code: string; practitioner_id: string | null; cnt: number; high_cnt: number; amount: number };
 type Row = Finding & { source: string; rule_code: string | null; item_code: string | null; item_name: string | null };
 type Batch = { id: string; kind: BatchKind; label: string; period: string | null; source_file: string | null; object_type: string | null; rows_checked: number | null; finding_count: number };
 type Group = { rule_code: string | null; n: number; amount: number };
@@ -67,11 +65,9 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [today, setToday] = useState<Today | null>(null);
   const [detected, setDetected] = useState<FileKind | null>(null);
   const [forceKind, setForceKind] = useState<"LINES" | "INSURER" | null>(null);
-  const [filtered, setFiltered] = useState<{ count: number; amount: number; by_department: { department_id: string | null; count: number; amount: number }[] } | null>(null);
   const [q, setQ] = useState("");
   const [staff, setStaff] = useState("");
   const [people, setPeople] = useState<Record<string, Person>>({});
-  const [byStaff, setByStaff] = useState<StaffRow[]>([]);
   const dq = useDebounced(q);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -83,7 +79,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [progress, setProgress] = useState("");
   const [pending, setPending] = useState<{ kind: "TOPICS"; topics: TopicDraft[]; fileName: string } | { kind: "RULES" } | { kind: "INSURER"; findings: number } | null>(null);
   const [insurer, setInsurer] = useState<{ topic: string; lines: number; findings: number }[] | null>(null);
-  const [topicsVersion, setTopicsVersion] = useState(0);
+  const [showConfig, setShowConfig] = useState(false);
   const [rulesText, setRulesText] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const deptName = useMemo(() => new Map(departments.map((d) => [d.id, d.name])), [departments]);
@@ -99,7 +95,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
     try {
       const sp = filterParams(); sp.set("page", String(page));
       const j = await call(`/api/bhyt-review?${sp}`, "GET");
-      setRows(j.findings); setFiltered(j.filtered ?? null); setTotal(j.total); setSummary(j.summary); setToday(j.today ?? null); setPeople(j.people ?? {}); setByStaff(j.by_staff ?? []);
+      setRows(j.findings); setTotal(j.total); setSummary(j.summary); setToday(j.today ?? null); setPeople(j.people ?? {});
     } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
     setLoading(false);
   }, [page, filterParams]);
@@ -207,7 +203,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       added += j.added ?? 0; updated += j.updated ?? 0;
     }
     setMsg({ tone: "success", text: `Đã nạp ${parsed.topics.length} chuyên đề: thêm mới ${added}, cập nhật ${updated}.` });
-    setPending(null); setTopicsVersion((v) => v + 1); if (fileRef.current) fileRef.current.value = "";
+    setPending(null); if (fileRef.current) fileRef.current.value = "";
     setBusy(false);
   }
   async function saveManual() {
@@ -339,8 +335,13 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                 {preview.sample?.length ? <ul>{preview.sample.slice(0, 5).map((s, i) => <li key={i}>{s.case_ref} — {s.description}</li>)}</ul> : null}
               </div>
             ) : null}
-            <details className="tc-details bhyt-advanced">
-              <summary>Thiết lập nâng cao (tùy chọn, cấu hình một lần)</summary>
+          </div>
+        </section>
+      ) : null}
+      {canManage && showConfig ? (
+        <section className="panel">
+          <div className="panel-head"><h2>Cấu hình (thiết lập một lần)</h2></div>
+          <div className="panel-body">
               <p className="subline">Chỉ cần khi muốn kiểm trần cùng chi trả, giới hạn số lượng hoặc quy tắc chẩn đoán. Nhập file HIS ở trên không cần các mục này.</p>
               
               <label className="field">Chuẩn dữ liệu XML</label>
@@ -374,21 +375,9 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                   </>
                 ) : <p className="subline">Đang tải...</p>}
               </details>
-            </details>
           </div>
         </section>
       ) : null}
-      {byStaff.length ? (
-        <details className="tc-details">
-          <summary>Truy trách nhiệm: ca chưa đóng theo người chỉ định ({byStaff.length} người nhiều nhất)</summary>
-          <p className="subline">Chỉ để rà soát và rút kinh nghiệm, không phải kết luận lỗi cá nhân: cần đối chiếu hồ sơ trước khi quy trách nhiệm. Bấm một dòng để lọc các ca của người đó.</p>
-          <div className="table-wrap"><table>
-            <thead><tr><th>Người chỉ định</th><th>Mã hành nghề</th><th>Số ca</th><th>Nguy cơ cao</th><th>Tiền nguy cơ</th><th>Lọc</th></tr></thead>
-            <tbody>{byStaff.map((b) => <tr key={b.staff_code}><td>{b.practitioner_id && people[b.practitioner_id] ? people[b.practitioner_id].full_name : "Chưa nối hồ sơ hành nghề"}</td><td>{b.staff_code}</td><td>{b.cnt}</td><td>{b.high_cnt}</td><td>{money(b.amount)}</td><td><button type="button" className="button small secondary" onClick={() => setStaff(staff === b.staff_code ? "" : b.staff_code)}>{staff === b.staff_code ? "Bỏ lọc" : "Xem ca"}</button></td></tr>)}</tbody>
-          </table></div>
-        </details>
-      ) : null}
-      {deptView ? null : <BhytTopicsPanel refreshKey={topicsVersion} />}
       <section className="panel">
         <div className="toolbar">
           <div className="toolbar-left">
@@ -397,6 +386,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
             <select value={quarter} onChange={(e) => setQuarter(e.target.value)} aria-label="Quý" className="tc-select"><option value="">Mọi quý</option>{quarterOptions().map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select>
             {deptView ? null : <select value={dept} onChange={(e) => setDept(e.target.value)} aria-label="Khoa" className="tc-select"><option value="">Mọi khoa</option><option value="NONE">Chưa gắn khoa</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>}
           </div>
+          {canManage ? <button type="button" className="button secondary" aria-expanded={showConfig} onClick={() => setShowConfig((v) => !v)}>Cấu hình</button> : null}
           {canManage ? <button type="button" className="button primary" onClick={() => { setForm({ review_date: todayVn(), issue_type: "KHAC", risk_level: "MEDIUM" }); setMsg(null); }}>Ghi nhận ca</button> : null}
         </div>
         <details className="tc-details bhyt-more-filters">
@@ -409,15 +399,6 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
               {deptView || !batchFilter ? null : <select value={groupFilter} onChange={(e) => setGroupFilter(e.target.value)} aria-label="Nhóm lỗi" className="tc-select"><option value="">Mọi nhóm lỗi trong file</option>{groups.map((g) => <option key={g.rule_code ?? ""} value={g.rule_code ?? ""}>{caseGuide(g.rule_code)?.title ?? ruleLabel(g.rule_code ?? "")} ({g.n})</option>)}</select>}
           </div>
         </details>
-        {filtered ? (
-          <details className="tc-details">
-            <summary><strong>Theo bộ lọc hiện tại: {filtered.count.toLocaleString("vi-VN")} ca · tiền nguy cơ {money(filtered.amount)}</strong> (bấm để xem theo khoa)</summary>
-            <div className="table-wrap"><table>
-              <thead><tr><th>Khoa</th><th>Số ca</th><th>Tiền nguy cơ</th><th>Lọc</th></tr></thead>
-              <tbody>{filtered.by_department.map((d) => <tr key={d.department_id ?? "none"}><td>{d.department_id ? deptName.get(d.department_id) || "—" : "Chưa gắn khoa"}</td><td>{d.count.toLocaleString("vi-VN")}</td><td>{money(d.amount)}</td><td>{d.department_id ? <button type="button" className="button small secondary" onClick={() => setDept(dept === d.department_id ? "" : d.department_id!)}>{dept === d.department_id ? "Bỏ lọc" : "Xem ca"}</button> : null}</td></tr>)}</tbody>
-            </table></div>
-          </details>
-        ) : null}
         {canManage ? <details className="tc-details">
           <summary><strong>Gửi khoa, đổi trạng thái hàng loạt, tải danh sách</strong> (áp dụng cho {total.toLocaleString("vi-VN")} ca đang lọc)</summary>
           <p className="subline">Mọi thao tác dưới đây dùng đúng bộ lọc đang chọn ở trên (khoa, quý, loại…). Luôn xem trước số ca và số tiền rồi mới thực hiện. Gợi ý: chọn một khoa, trạng thái “Mới phát hiện”, bấm Gửi khoa.</p>
