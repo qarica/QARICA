@@ -1178,3 +1178,14 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .bhyt-card-why dd{margin:0;overflow-wrap:anywhere}
 .workspace-app .bhyt-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:2px}
 @media(max-width:520px){.workspace-app .bhyt-card-why{grid-template-columns:1fr}}
+/* BHYT dashboard: donut + chú giải */
+.workspace-app .bhyt-donut{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center}
+.workspace-app .bhyt-donut svg{width:150px;height:150px}
+.workspace-app .bhyt-donut-n{font-size:16px;font-weight:800;fill:var(--text)}
+.workspace-app .bhyt-donut-u{font-size:8px;fill:var(--muted)}
+.workspace-app .bhyt-legend{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:12px}
+.workspace-app .bhyt-legend li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:6px 8px;align-items:center}
+.workspace-app .bhyt-legend em{grid-column:2/4;color:var(--muted);font-style:normal;font-size:11px}
+.workspace-app .bhyt-legend-k{overflow-wrap:anywhere}
+.workspace-app .bhyt-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+@media(max-width:620px){.workspace-app .bhyt-donut{grid-template-columns:1fr;justify-items:center}.workspace-app .bhyt-legend{width:100%}}
