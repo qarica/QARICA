@@ -760,7 +760,7 @@ html,body{background:var(--qf-bg)!important;color:var(--qf-text)!important}
    (nút lọc/tab, FAB che nội dung...) trên mọi trang dùng .toolbar+.search-box. */
 @media(max-width:620px){
  .workspace-app .toolbar .search-box,
- .workspace-app .toolbar-left .search-box{flex:1 1 auto;}
+ .workspace-app .toolbar-left .search-box{flex:0 0 auto;width:100%;}
 }
 
 /* Visibly redesigned mobile operations: distinguish input and record sections. */
