@@ -5,9 +5,12 @@ import { VnDateInput } from "@/components/vn-date-input";
 import { caseGuide, RISK_ICON } from "@/lib/bhyt-explain";
 import { BATCH_KINDS, BATCH_KIND_LABEL, OBJECT_TYPES, OBJECT_LABEL, batchTitle, type BatchKind } from "@/lib/bhyt-batches";
 import { NOTICE_RULE_LABEL } from "@/lib/bhyt-notice-rules";
+import { DATA_QUALITY_LABEL } from "@/lib/bhyt-data-quality";
+import { INPATIENT_RULE_LABEL } from "@/lib/bhyt-inpatient-rules";
 import { detectFileKind, isLinesSheet, type FileKind } from "@/lib/bhyt-file-detect";
 import { BhytLookupPanel } from "@/components/bhyt-lookup-panel";
 import { BhytReportPanel } from "@/components/bhyt-report-panel";
+import { BhytDepartmentCodesPanel } from "@/components/bhyt-department-codes-panel";
 import { BhytDashboardPanel } from "@/components/bhyt-dashboard-panel";
 import { parseTopicSheets, type TopicDraft } from "@/lib/bhyt-topics";
 import { chunkRows, readHisSheets, redactIdentifiers } from "@/lib/bhyt-file-read";
@@ -21,7 +24,7 @@ type Group = { rule_code: string | null; n: number; amount: number };
 type Today = { insurer_open: number; high_open: number; explained: number; new_7d: number; overdue: number };
 type Summary = { open: number; high_open: number; amount_open: number; amount_rejected: number; by_issue: { issue_type: string; n: number }[] | null; by_department: { department_id: string | null; n: number }[] | null };
 type Preview = { lines: number; skipped: number; unknown_department_lines: number; findings: number; by_rule: Record<string, number>; rules_loaded: number; name_rules_matched: number; staff_codes: number; staff_resolved: number; price_checked_items: number; dept_checked_items: number; sample?: { case_ref: string; description: string; risk_level: string }[]; inserted?: number; duplicates?: number; new_findings?: number };
-const ruleLabel = (k: string) => RULE_LABEL[k] ?? (NOTICE_RULE_LABEL as Record<string, string>)[k] ?? (k.startsWith("INTERVAL_") ? `Khoảng cách giữa các lần — ${k.slice(9).replace(/_/g, ".")}` : k.startsWith("BHXH_") ? `BHXH nêu — ${k.slice(5).replace(/_/g, " ").toLowerCase()}` : k);
+const ruleLabel = (k: string) => RULE_LABEL[k] ?? (NOTICE_RULE_LABEL as Record<string, string>)[k] ?? (DATA_QUALITY_LABEL as Record<string, string>)[k] ?? (INPATIENT_RULE_LABEL as Record<string, string>)[k] ?? (k.startsWith("INTERVAL_") ? `Khoảng cách giữa các lần — ${k.slice(9).replace(/_/g, ".")}` : k.startsWith("BHXH_") ? `BHXH nêu — ${k.slice(5).replace(/_/g, " ").toLowerCase()}` : k);
 const RULE_LABEL: Record<string, string> = { PRICE_ABOVE_NQ: "Đơn giá vượt giá NQ", ICD_MISSING: "Thiếu ICD", ICD_MISMATCH: "ICD không thuộc nhóm chỉ định", ICD_CONTRAINDICATED: "ICD thuộc nhóm chống chỉ định", TECHNIQUE_NOT_APPROVED_FOR_DEPT: "Kỹ thuật chưa duyệt cho khoa", DUPLICATE_ITEM: "Chỉ định lặp", NOT_CONCURRENT: "DVKT không thanh toán đồng thời", LIMIT_EXCEEDED: "Vượt giới hạn số lượng", XML_BED_CODE_FORMAT: "Mã giường sai định dạng (QĐ 3556)", XML_ICD_MAIN_MULTIPLE: "Mã bệnh chính có nhiều hơn 1 mã", XML_ICD_SECONDARY_OVER_12: "Mã bệnh kèm theo vượt 12 mã", XML_COPAY_OVER_6TLCS: "Cùng chi trả lũy kế vượt 6 TLCS", XML_FIELD_TOO_LONG: "Trường XML vượt độ dài tối đa", XML_ICD_SEPARATOR: "Mã bệnh phân cách sai (phải dùng ;)", XML_ICD_OTHER_OVERLAP: "Mã bệnh khác trùng mã đã xác định", XML_HUYEN_NOT_NULL: "Mã huyện cư trú phải để null", EXAM_WITH_ENT_ENDOSCOPY: "Công khám TMH cùng ngày nội soi TMH", EXAM_REPEATED_SPECIALTY: "Công khám lặp trong đợt (RHM/YHCT/PHCN)" };
 const RISK_TONE: Record<string, string> = { LOW: "muted", MEDIUM: "warning", HIGH: "danger" };
 const STATUS_TONE: Record<string, string> = { OPEN: "warning", EXPLAINED: "info", CORRECTED: "success", REJECTED: "danger", CLOSED: "muted" };
@@ -342,6 +345,9 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         <section className="panel">
           <div className="panel-head"><h2>Cấu hình (thiết lập một lần)</h2></div>
           <div className="panel-body">
+              <h3>Mã khoa trong file HIS/XML</h3>
+              <BhytDepartmentCodesPanel departments={departments} />
+              <h3>Kiểm tra nâng cao</h3>
               <p className="subline">Chỉ cần khi muốn kiểm trần cùng chi trả, giới hạn số lượng hoặc quy tắc chẩn đoán. Nhập file HIS ở trên không cần các mục này.</p>
               
               <label className="field">Chuẩn dữ liệu XML</label>

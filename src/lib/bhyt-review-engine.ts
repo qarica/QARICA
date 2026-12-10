@@ -1,9 +1,9 @@
-import { normHeader, parseNumber, parseDate } from "./technique-sources";
+import { normHeader, parseNumber, parseDate, parseDateTime } from "./technique-sources";
 import type { IssueType, RiskLevel } from "./bhyt-review";
 
 // Bộ máy rà soát rủi ro BHYT từ file xuất HIS. Hàm thuần (không đọc DB) để kiểm thử; dữ liệu tra cứu do API nạp vào ResolverContext.
 // KHÔNG lưu và KHÔNG yêu cầu định danh người bệnh: chỉ dùng mã ca/mã HSBA nội bộ.
-export type ReviewLine = { refused_amount?: number | null; case_ref: string; patient_code?: string | null; department: string | null; icd: string | null; item_code: string; item_name: string | null; quantity: number | null; unit_price: number | null; amount: number | null; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
+export type ReviewLine = { gender?: string | null; treat_days?: number | null; treat_result?: string | null; order_at?: string | null; result_at?: string | null; admit_at?: string | null; discharge_at?: string | null; refused_amount?: number | null; result_date?: string | null; admit_date?: string | null; discharge_date?: string | null; bed_code?: string | null; pay_ratio?: number | null; benefit_rate?: number | null; group_code?: string | null; visit_type?: string | null; case_ref: string; patient_code?: string | null; department: string | null; icd: string | null; item_code: string; item_name: string | null; quantity: number | null; unit_price: number | null; amount: number | null; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
 export type FindingDraft = { case_ref: string; patient_code?: string | null; department: string | null; rule_code: string; issue_type: IssueType; risk_level: RiskLevel; item_code: string; item_name: string | null; amount_at_risk: number | null; description: string; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
 export type ResolverContext = {
   /** Trần giá BHYT (theo NQ) theo mã mục (chữ thường). Không có thì bỏ qua kiểm tra giá. */
@@ -55,20 +55,32 @@ export function icdMatches(icd: string, pattern: string): boolean {
 }
 const icdList = (icd: string | null) => (icd ? icd.split(/[;,|\s]+/).map((x) => x.trim().toUpperCase()).filter(Boolean) : []);
 
-export const LINE_ALIASES: Record<keyof ReviewLine, string[]> = {
+export const LINE_ALIASES: Record<Exclude<keyof ReviewLine, "order_at" | "result_at" | "admit_at" | "discharge_at">, string[]> = {
   case_ref: ["ma ca", "ma hsba", "ma ho so", "ma ho so benh an", "ma luot kham", "ma dot dieu tri", "so ho so", "ma noi bo", "ma ba", "ma benh an", "so benh an", "ma lk"],
   patient_code: ["ma bn", "ma benh nhan", "ma nguoi benh", "id benh nhan", "ma bn his"],
-  department: ["khoa", "khoa phong", "ten khoa", "khoa dieu tri"],
+  department: ["khoa", "khoa phong", "ten khoa", "khoa dieu tri", "ma khoa"],
   icd: ["ma icd", "icd", "ma benh", "ma icd chinh", "ma benh chinh", "chan doan icd"],
-  item_code: ["ma dich vu", "ma thuoc", "ma vtyt", "ma muc", "ma dvkt", "ma cp", "ma"],
-  item_name: ["ten dich vu", "ten thuoc", "ten vtyt", "ten muc", "ten cp", "ten"],
+  item_code: ["ma dich vu", "ma thuoc", "ma vtyt", "ma vat tu", "ma muc", "ma dvkt", "ma cp", "ma"],
+  item_name: ["ten dich vu", "ten thuoc", "ten vtyt", "ten vat tu", "ten muc", "ten cp", "ten"],
   quantity: ["so luong", "sl"],
-  unit_price: ["don gia", "don gia bhyt", "gia"],
-  amount: ["thanh tien", "thanh tien bhyt", "tong tien"],
+  unit_price: ["don gia", "don gia bv", "don gia bhyt", "gia"],
+  amount: ["thanh tien", "thanh tien bv", "thanh tien bh", "thanh tien bhyt", "tong tien"],
   refused_amount: ["t kiem tra bhyt", "tien kiem tra bhyt", "tien bhyt tu choi", "so tien tu choi"],
   ordering_staff: ["ma bac si", "ma bs chi dinh", "bac si chi dinh", "ma cchn bac si"],
   performing_staff: ["ma bsi thuc hien", "ma bs thuc hien", "bac si thuc hien"],
-  order_date: ["ngay chi dinh", "ngay y lenh", "ngay yl", "ngay su dung", "ngay"],
+  order_date: ["ngay chi dinh", "ngay y lenh", "ngay yl", "ngay th yl", "ngay su dung", "ngay"],
+  // Chỉ tiêu theo QĐ 130/4750/3176/3556 (xem bhyt-xml-fields.ts); dùng cho các quy tắc giường, nằm ghép, tiền khám.
+  result_date: ["ngay kq", "ngay tra ket qua", "ngay ket qua"],
+  admit_date: ["ngay vao"],
+  discharge_date: ["ngay ra"],
+  bed_code: ["ma giuong"],
+  pay_ratio: ["tyle tt dv", "ty le tt dv", "tyle tt", "ty le thanh toan"],
+  benefit_rate: ["muc huong", "muc huong dtl"],
+  group_code: ["ma nhom"],
+  visit_type: ["ma loai kcb"],
+  gender: ["gioi tinh"],
+  treat_days: ["so ngay dtri", "so ngay dieu tri"],
+  treat_result: ["ket qua dtri", "ket qua dieu tri"],
 };
 
 const text = (v: unknown) => (v === null || v === undefined ? "" : String(v).trim());
@@ -76,7 +88,7 @@ export function locateColumns(header: unknown[]): Partial<Record<keyof ReviewLin
   const norm = header.map((h) => normHeader(text(h)));
   const found: Partial<Record<keyof ReviewLine, number>> = {};
   const used = new Set<number>();
-  for (const field of Object.keys(LINE_ALIASES) as (keyof ReviewLine)[]) {
+  for (const field of Object.keys(LINE_ALIASES) as (keyof typeof LINE_ALIASES)[]) {
     // Khớp đúng tên cột trước, rồi mới khớp chứa cụm từ (cột "ma" trần chỉ khi không có cột nào tốt hơn).
     let idx = -1;
     for (const alias of LINE_ALIASES[field]) { idx = norm.findIndex((n, i) => !used.has(i) && n === alias); if (idx >= 0) break; }
@@ -92,6 +104,17 @@ export function findLinesHeader(rows: unknown[][]): number {
   return best;
 }
 
+/** Chỉ tiêu XML (QĐ 130/4750/3176/3556) nếu file có cột tương ứng: ngày kết quả, ngày vào/ra, mã giường, tỷ lệ thanh toán, mức hưởng, mã nhóm, loại KCB. Không có cột thì để trống. */
+const extraOf = (get: (f: keyof ReviewLine) => unknown): Partial<ReviewLine> => {
+  const t = (f: keyof ReviewLine) => { const v = get(f); return v === null || v === undefined ? "" : String(v).trim(); };
+  return {
+    order_at: parseDateTime(get("order_date")), result_at: parseDateTime(get("result_date")), admit_at: parseDateTime(get("admit_date")), discharge_at: parseDateTime(get("discharge_date")),
+    result_date: parseDate(get("result_date")) || null, admit_date: parseDate(get("admit_date")) || null, discharge_date: parseDate(get("discharge_date")) || null,
+    bed_code: t("bed_code") || null, pay_ratio: parseNumber(get("pay_ratio")), benefit_rate: parseNumber(get("benefit_rate")), group_code: t("group_code") || null, visit_type: t("visit_type") || null,
+    gender: t("gender") || null, treat_days: parseNumber(get("treat_days")), treat_result: t("treat_result") || null,
+  };
+};
+
 export function parseReviewLines(rows: unknown[][]): { lines: ReviewLine[]; skipped: number; columns: string[]; missing: string[] } {
   const h = findLinesHeader(rows);
   const cols = locateColumns(rows[h] ?? []);
@@ -106,7 +129,7 @@ export function parseReviewLines(rows: unknown[][]): { lines: ReviewLine[]; skip
     if (!r || !r.some((c) => text(c))) continue;
     const case_ref = text(cell(r, "case_ref")); const item_code = text(cell(r, "item_code"));
     if (!case_ref || !item_code) { skipped++; continue; }
-    lines.push({ case_ref, item_code, patient_code: text(cell(r, "patient_code")) || null, department: text(cell(r, "department")) || null, icd: [text(cell(r, "icd")), otherIcd >= 0 ? text(r[otherIcd]) : ""].filter(Boolean).join(";").toUpperCase() || null, item_name: text(cell(r, "item_name")) || null, quantity: parseNumber(cell(r, "quantity")), unit_price: parseNumber(cell(r, "unit_price")), amount: parseNumber(cell(r, "amount")), order_date: parseDate(cell(r, "order_date")), ordering_staff: text(cell(r, "ordering_staff")) || null, performing_staff: text(cell(r, "performing_staff")) || null });
+    lines.push({ case_ref, item_code, patient_code: text(cell(r, "patient_code")) || null, department: text(cell(r, "department")) || null, icd: [text(cell(r, "icd")), otherIcd >= 0 ? text(r[otherIcd]) : ""].filter(Boolean).join(";").toUpperCase() || null, item_name: text(cell(r, "item_name")) || null, quantity: parseNumber(cell(r, "quantity")), unit_price: parseNumber(cell(r, "unit_price")), amount: parseNumber(cell(r, "amount")), order_date: parseDate(cell(r, "order_date")), ordering_staff: text(cell(r, "ordering_staff")) || null, performing_staff: text(cell(r, "performing_staff")) || null, ...extraOf((f) => cell(r, f)) });
   }
   return { lines, skipped, columns: Object.keys(cols), missing };
 }
@@ -130,10 +153,10 @@ export function parseFlaggedLines(rows: unknown[][]): { lines: ReviewLine[]; ski
     if (!case_ref) { skipped++; continue; }
     const item_name = text(cell(r, "item_name")) || null;
     const item_code = text(cell(r, "item_code")) || (item_name ? item_name.slice(0, 60) : "KHONG_MA");
-    const date = text(cell(r, "order_date")).slice(0, 10);
+    const date = parseDate(cell(r, "order_date")) ?? "";
     lines.push({ case_ref, item_code, item_name, patient_code: text(cell(r, "patient_code")) || null, department: text(cell(r, "department")) || null, icd: text(cell(r, "icd")).toUpperCase() || null,
       quantity: num(cell(r, "quantity")), unit_price: num(cell(r, "unit_price")), amount: num(cell(r, "amount")), refused_amount: num(cell(r, "refused_amount")), order_date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null,
-      ordering_staff: text(cell(r, "ordering_staff")) || null, performing_staff: text(cell(r, "performing_staff")) || null });
+      ordering_staff: text(cell(r, "ordering_staff")) || null, performing_staff: text(cell(r, "performing_staff")) || null, ...extraOf((f) => cell(r, f)) });
   }
   return { lines, skipped, note, missing: [] };
 }

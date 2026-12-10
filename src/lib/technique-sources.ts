@@ -57,9 +57,45 @@ export function parseNumber(v: unknown): number | null {
   return Number.isFinite(n) && n >= 0 ? n : null;
 }
 
+/** Ngày giờ đầy đủ "YYYY-MM-DDTHH:MM" (giờ treo tường, không đổi múi giờ) hoặc "YYYY-MM-DD" nếu nguồn không có giờ.
+ * Nhận: Date, "yyyymmddHHMM" (XML 130/3176/3556), "yyyymmdd", "yyyy-mm-dd[ T]HH:MM[:SS]", "dd/mm/yyyy[ HH:MM[:SS]]". */
+export function parseDateTime(v: unknown): string | null {
+  if (v instanceof Date && !Number.isNaN(v.getTime())) {
+    const iso = v.toISOString();
+    return iso.slice(11, 16) === "00:00" ? iso.slice(0, 10) : iso.slice(0, 16);
+  }
+  const s = text(v);
+  const ok = (y: string, mo: string, d: string, h?: string, mi?: string) => {
+    const mm = Number(mo), dd = Number(d);
+    if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return null;
+    const date = `${y}-${mo.padStart(2, "0")}-${d.padStart(2, "0")}`;
+    if (h === undefined || mi === undefined) return date;
+    if (Number(h) > 23 || Number(mi) > 59) return date;
+    return `${date}T${h.padStart(2, "0")}:${mi.padStart(2, "0")}`;
+  };
+  let m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/.exec(s);
+  if (m) return ok(m[1], m[2], m[3], m[4], m[5]);
+  m = /^(\d{4})(\d{2})(\d{2})$/.exec(s);
+  if (m) return ok(m[1], m[2], m[3]);
+  m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2}))?/.exec(s);
+  if (m) return ok(m[1], m[2], m[3], m[4], m[5]);
+  m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})(?:[ T]+(\d{1,2}):(\d{2}))?/.exec(s);
+  if (m) return ok(m[3], m[2], m[1], m[4], m[5]);
+  return null;
+}
+
+/** Số phút giữa hai mốc từ parseDateTime (b − a); null nếu thiếu giờ ở một trong hai (chỉ có ngày thì không đủ để tính giờ). */
+export function minutesBetween(a: string | null | undefined, b: string | null | undefined): number | null {
+  const re = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+  if (!a || !b || !re.test(a) || !re.test(b)) return null;
+  return Math.round((Date.parse(`${b}:00Z`) - Date.parse(`${a}:00Z`)) / 60000);
+}
+
 export function parseDate(v: unknown): string | null {
   if (v instanceof Date && !Number.isNaN(v.getTime())) return v.toISOString().slice(0, 10);
   const s = text(v);
+  const compact = /^(\d{4})(\d{2})(\d{2})(?:\d{4})?$/.exec(s);
+  if (compact && Number(compact[2]) >= 1 && Number(compact[2]) <= 12 && Number(compact[3]) >= 1 && Number(compact[3]) <= 31) return `${compact[1]}-${compact[2]}-${compact[3]}`;
   let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
   if (m) return `${m[1]}-${m[2]}-${m[3]}`;
   m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(s);
