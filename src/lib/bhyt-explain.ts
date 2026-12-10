@@ -6,6 +6,14 @@ export type CaseGuide = { title: string; todo: string };
 const GENERIC_TODO = "Đối chiếu hồ sơ theo mô tả, rồi giải trình (nếu đúng) hoặc điều chỉnh trên HIS.";
 
 const GUIDES: Record<string, CaseGuide> = {
+  DQ_RESULT_BEFORE_ORDER: { title: "Kết quả có trước y lệnh", todo: "Đối chiếu giờ y lệnh và giờ trả kết quả trên HIS/LIS; sửa thời điểm sai trước khi gửi cổng (Tiết 2.6 Khoản 2 Điều 21 QĐ 3618/QĐ-BHXH)." },
+  DQ_RESULT_AFTER_DISCHARGE: { title: "Kết quả có sau thời điểm ra viện", todo: "Nếu là kết quả đánh giá điều trị thì bổ sung đầy đủ và gửi hồ sơ thay thế; nếu không thì kiểm tra giờ ra viện hoặc giờ trả kết quả." },
+  DQ_ORDER_OUTSIDE_STAY: { title: "Y lệnh ngoài thời gian đợt điều trị", todo: "Kiểm tra giờ vào/ra viện và giờ y lệnh; sửa thời điểm sai hoặc loại dịch vụ không thuộc đợt này." },
+  DQ_ADMIT_AFTER_DISCHARGE: { title: "Ngày vào sau ngày ra", todo: "Sửa lại ngày giờ vào/ra trên HIS trước khi gửi cổng." },
+  DQ_CLS_NO_RESULT_DATE: { title: "Cận lâm sàng không có ngày kết quả", todo: "Bổ sung NGAY_KQ từ LIS/PACS; dịch vụ không có ngày kết quả có thể bị giảm trừ." },
+  DQ_INVALID_GENDER: { title: "Giới tính mã hóa sai", todo: "Mã hóa lại giới tính: 1 nam, 2 nữ, 3 chưa xác định (QĐ 4210/QĐ-BYT)." },
+  DQ_ZERO_TREAT_DAYS: { title: "Số ngày điều trị bằng 0", todo: "Nội trú: SO_NGAY_DTRI = ngày ra − ngày vào, cộng 1 theo các trường hợp đặc biệt; ngoại trú ghi số ngày thực tế (CV 7464/BYT-BH)." },
+  DQ_EXAM_AFTER_DEATH: { title: "Chi phí sau ngày tử vong", todo: "Kiểm tra có nhầm mã người bệnh/thẻ không; nếu đúng là sau tử vong thì không có căn cứ thanh toán BHYT, cần điều chỉnh." },
   DUPLICATE_ITEM: { title: "Chỉ định lặp trong cùng ca", todo: "Kiểm tra có chỉ định 2 lần thật không; nếu nhập trùng thì điều chỉnh bỏ dòng thừa trên HIS." },
   HD_AND_HDF_SAME_MONTH: { title: "Tháng có cả HD và HDF Online", todo: "Rà log máy, y lệnh, giờ lọc để bảo đảm mỗi buổi chỉ tính một công." },
   HD_WITH_HDF_SAME_DAY: { title: "HD và HDF Online cùng ngày", todo: "HDF thay một buổi HD: bỏ dòng HD cùng buổi, hoặc giải trình có 2 buổi riêng." },
