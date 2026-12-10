@@ -46,7 +46,7 @@ export async function POST(request: Request) {
   if (!ids.length) return NextResponse.json({ ok: true, dry: false, affected: 0, amount: 0, skipped_no_department: noDept });
 
   const now = new Date().toISOString();
-  const patch = action === "SEND" ? { sent_at: now, sent_by: ctx.user.id, due_date: body.due_date } : { status: toStatus, resolution_note: note };
+  const patch = action === "SEND" ? { sent_at: now, sent_by: ctx.user.id, due_date: body.due_date } : { status: toStatus, resolution_note: note, ...(toStatus === "EXPLAINED" || toStatus === "CORRECTED" || toStatus === "REJECTED" ? { outcome_status: toStatus } : {}) };
   for (let i = 0; i < ids.length; i += 200) {
     const { error } = await ctx.admin.from("bhyt_review_findings").update({ ...patch, updated_by: ctx.user.id, updated_at: now }).eq("organization_id", ctx.organizationId).neq("status", "CLOSED").in("id", ids.slice(i, i + 200));
     if (error) return NextResponse.json({ error: error.message, done: i }, { status: 400 });

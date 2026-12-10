@@ -19,6 +19,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const problem = validateStatusChange(current.status as FindingStatus, body.status, note);
     if (problem) return NextResponse.json({ error: problem }, { status: 400 });
     patch.status = body.status;
+    if (body.status === "EXPLAINED" || body.status === "CORRECTED" || body.status === "REJECTED") patch.outcome_status = body.status; // đóng ca sau đó không làm mất kết cục
   }
   if (current.status === "CLOSED" && Object.keys(patch).length) return NextResponse.json({ error: "Ca đã đóng, không sửa." }, { status: 400 });
   if (!Object.keys(patch).length) return NextResponse.json({ error: "Không có thay đổi." }, { status: 400 });
