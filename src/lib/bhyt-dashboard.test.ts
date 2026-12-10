@@ -49,6 +49,9 @@ describe("tổng hợp tiền theo bác sĩ (sổ rà soát BHYT)", () => {
     const api = readFileSync("src/app/api/bhyt-review/dashboard/route.ts", "utf8");
     expect(api).toContain("ctx.scope.all"); expect(api).toContain("status: 403");
     expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain("Tổng hợp & dashboard");
-    expect(readFileSync("src/components/bhyt-dashboard-panel.tsx", "utf8")).toContain("Tải CSV");
+    const panel = readFileSync("src/components/bhyt-dashboard-panel.tsx", "utf8");
+    expect(panel).toContain("Tải CSV");
+    // Bảng so sánh theo quý chỉ hiện quý có dữ liệu ở năm này hoặc năm trước.
+    expect(panel).toContain("(r.now?.n ?? 0) > 0 || (r.before?.n ?? 0) > 0");
   });
 });
