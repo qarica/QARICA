@@ -17,12 +17,22 @@ const GUIDES: Record<string, CaseGuide> = {
   TECHNIQUE_NOT_APPROVED_FOR_DEPT: { title: "Kỹ thuật chưa được duyệt cho khoa chỉ định", todo: "Khoa xin duyệt kỹ thuật (QLCL cập nhật danh mục) hoặc giải trình." },
 };
 
+// Nhóm lỗi BHXH có hướng dẫn riêng (theo tên sheet/chuyên đề của phần mềm Giám sát).
+const BHXH_GUIDES: { re: RegExp; guide: CaseGuide }[] = [
+  { re: /^KT251/, guide: {
+    title: "Giường nằm ghép thanh toán sai tỷ lệ (KT251)",
+    todo: "Giường dùng chung từ 4 giờ trở lên chỉ được thanh toán 50% (ghép 2 người) hoặc 33% (ghép 3 người trở lên). Đối chiếu giờ vào/ra từng người trên cùng mã giường; nếu thực tế không ghép thì giải trình kèm sơ đồ giường, nếu đúng ghép thì điều chỉnh tỷ lệ trên HIS.",
+  } },
+];
+
 export function caseGuide(ruleCode: string | null | undefined, sourceFile?: string | null): CaseGuide | null {
   if (!ruleCode) return null;
   if (GUIDES[ruleCode]) return GUIDES[ruleCode];
   const m = /^BHXH_(.+?)(?:_RESULTS)?$/.exec(ruleCode);
   if (m) {
     const sheet = m[1];
+    const special = BHXH_GUIDES.find((g) => g.re.test(sheet));
+    if (special) return special.guide;
     return {
       title: `BHXH báo lỗi nhóm ${sheet}`,
       todo: `Mở sheet "${sheet} Results"${sourceFile ? ` trong file ${sourceFile}` : " trong file BHXH gửi"} để xem lý do chi tiết, rồi giải trình hoặc điều chỉnh hồ sơ.`,

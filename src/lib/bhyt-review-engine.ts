@@ -3,7 +3,7 @@ import type { IssueType, RiskLevel } from "./bhyt-review";
 
 // Bộ máy rà soát rủi ro BHYT từ file xuất HIS. Hàm thuần (không đọc DB) để kiểm thử; dữ liệu tra cứu do API nạp vào ResolverContext.
 // KHÔNG lưu và KHÔNG yêu cầu định danh người bệnh: chỉ dùng mã ca/mã HSBA nội bộ.
-export type ReviewLine = { case_ref: string; patient_code?: string | null; department: string | null; icd: string | null; item_code: string; item_name: string | null; quantity: number | null; unit_price: number | null; amount: number | null; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
+export type ReviewLine = { refused_amount?: number | null; case_ref: string; patient_code?: string | null; department: string | null; icd: string | null; item_code: string; item_name: string | null; quantity: number | null; unit_price: number | null; amount: number | null; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
 export type FindingDraft = { case_ref: string; patient_code?: string | null; department: string | null; rule_code: string; issue_type: IssueType; risk_level: RiskLevel; item_code: string; item_name: string | null; amount_at_risk: number | null; description: string; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
 export type ResolverContext = {
   /** Trần giá BHYT (theo NQ) theo mã mục (chữ thường). Không có thì bỏ qua kiểm tra giá. */
@@ -65,6 +65,7 @@ export const LINE_ALIASES: Record<keyof ReviewLine, string[]> = {
   quantity: ["so luong", "sl"],
   unit_price: ["don gia", "don gia bhyt", "gia"],
   amount: ["thanh tien", "thanh tien bhyt", "tong tien"],
+  refused_amount: ["t kiem tra bhyt", "tien kiem tra bhyt", "tien bhyt tu choi", "so tien tu choi"],
   ordering_staff: ["ma bac si", "ma bs chi dinh", "bac si chi dinh", "ma cchn bac si"],
   performing_staff: ["ma bsi thuc hien", "ma bs thuc hien", "bac si thuc hien"],
   order_date: ["ngay chi dinh", "ngay y lenh", "ngay yl", "ngay su dung", "ngay"],
@@ -131,7 +132,7 @@ export function parseFlaggedLines(rows: unknown[][]): { lines: ReviewLine[]; ski
     const item_code = text(cell(r, "item_code")) || (item_name ? item_name.slice(0, 60) : "KHONG_MA");
     const date = text(cell(r, "order_date")).slice(0, 10);
     lines.push({ case_ref, item_code, item_name, patient_code: text(cell(r, "patient_code")) || null, department: text(cell(r, "department")) || null, icd: text(cell(r, "icd")).toUpperCase() || null,
-      quantity: num(cell(r, "quantity")), unit_price: num(cell(r, "unit_price")), amount: num(cell(r, "amount")), order_date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null,
+      quantity: num(cell(r, "quantity")), unit_price: num(cell(r, "unit_price")), amount: num(cell(r, "amount")), refused_amount: num(cell(r, "refused_amount")), order_date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null,
       ordering_staff: text(cell(r, "ordering_staff")) || null, performing_staff: text(cell(r, "performing_staff")) || null });
   }
   return { lines, skipped, note, missing: [] };
