@@ -391,7 +391,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
             </table></div>
           </details>
         ) : null}
-        <details className="tc-details">
+        {canManage ? <details className="tc-details">
           <summary><strong>Gửi khoa, đổi trạng thái hàng loạt, tải danh sách</strong> (áp dụng cho {total.toLocaleString("vi-VN")} ca đang lọc)</summary>
           <p className="subline">Mọi thao tác dưới đây dùng đúng bộ lọc đang chọn ở trên (khoa, quý, loại…). Luôn xem trước số ca và số tiền rồi mới thực hiện. Gợi ý: chọn một khoa, trạng thái “Mới phát hiện”, bấm Gửi khoa.</p>
           <div className="tc-actions">
@@ -419,7 +419,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
               {bulkPlan?.action === "SET_STATUS" ? <p className="subline">Sẽ chuyển {bulkPlan.affected.toLocaleString("vi-VN")} ca sang “{STATUS_LABEL[bulkStatus]}” · tiền nguy cơ {money(bulkPlan.amount)}.</p> : null}
             </>
           ) : null}
-        </details>
+        </details> : null}
         <div className="table-wrap">
           <table>
             <thead><tr><th>Ngày</th><th>Mã ca</th><th>Nguồn file tải lên</th><th>Khoa</th><th>Người chỉ định / thực hiện</th><th>Sai lệch</th><th>Nguy cơ</th><th>Tiền nguy cơ</th><th>Trạng thái</th>{canManage || canRespond ? <th>Thao tác</th> : null}</tr></thead>
