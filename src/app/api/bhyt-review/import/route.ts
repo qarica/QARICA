@@ -5,6 +5,7 @@ import { MAX_SOURCE_ROWS } from "@/lib/technique-sources";
 import { equivToPl1, findLinesHeader, flaggedIssueType, flaggedRuleCode, parseFlaggedLines, parseReviewLines, runChecks, isPerformingOnlyGroup, normDeptKey, nameKey, licenseKey, type ResolverContext } from "@/lib/bhyt-review-engine";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 import { parseXmlExtras, runXmlStandardChecks } from "@/lib/bhyt-xml-standard";
+import { loadDeptCodeMap, translateDeptCode } from "@/lib/bhyt-department-codes";
 import { runExamFeeChecks } from "@/lib/bhyt-exam-fee-rules";
 import { runNoticeChecks } from "@/lib/bhyt-notice-rules";
 import { runIntervalChecks } from "@/lib/bhyt-interval-rules";
@@ -66,10 +67,11 @@ export async function POST(request: Request) {
   const org = ctx.organizationId;
   const { data: deps } = await ctx.admin.from("departments").select("id,name").eq("organization_id", org).eq("is_active", true);
   const deptByName = new Map((deps ?? []).map((d: any) => [String(d.name).trim().toLowerCase(), d.id as string]));
+  const deptCodes = await loadDeptCodeMap(ctx.admin, org);
   // Khớp tên khoa theo khóa chuẩn hóa (bỏ dấu, bỏ tiền tố Khoa/Phòng...): "Khoa Ung bướu" ≡ "ung bướu". Khóa trùng nhau giữa 2 khoa thì không đoán (coi như không nhận dạng).
   const lowerByKey = new Map<string, string | null>();
   for (const d of (deps ?? []) as any[]) { const key = normDeptKey(String(d.name)), lower = String(d.name).trim().toLowerCase(); lowerByKey.set(key, lowerByKey.has(key) && lowerByKey.get(key) !== lower ? null : lower); }
-  const resolveDept = (name: string | null | undefined): string | null => { if (!name) return null; const lower = name.trim().toLowerCase(); if (deptByName.has(lower)) return lower; return lowerByKey.get(normDeptKey(name)) ?? null; };
+  const resolveDept = (rawName: string | null | undefined): string | null => { const name = translateDeptCode(rawName, deptCodes); if (!name) return null; const lower = name.trim().toLowerCase(); if (deptByName.has(lower)) return lower; return lowerByKey.get(normDeptKey(name)) ?? null; };
   // Khoa không nhận dạng được thì bỏ qua kiểm tra theo khoa (tránh báo sai do khác cách gọi tên).
   let unknownDept = 0;
   for (const l of parsed.lines) { if (l.department && !resolveDept(l.department)) { unknownDept++; } }
@@ -207,6 +209,7 @@ async function importFlagged(ctx: { admin: any; organizationId: string; user: { 
   const issue_type = flaggedIssueType(topic);
   const { data: deps } = await ctx.admin.from("departments").select("id,name").eq("organization_id", org).eq("is_active", true);
   const deptByName = new Map((deps ?? []).map((d: any) => [String(d.name).trim().toLowerCase(), d.id as string]));
+  const deptCodes = await loadDeptCodeMap(ctx.admin, org);
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
   const desc = `BHXH nêu: ${topic}${parsed.note ? ` — ${parsed.note}` : ""}. Cần giải trình hoặc điều chỉnh.`;
   const amountOf = (l: { amount: number | null; refused_amount?: number | null; unit_price: number | null; quantity: number | null }) => { const a = l.refused_amount ?? l.amount ?? (l.unit_price !== null ? l.unit_price * (l.quantity ?? 1) : null); return a === null ? null : Math.round(a); };
@@ -229,7 +232,7 @@ async function importFlagged(ctx: { admin: any; organizationId: string; user: { 
     for (const e of (data ?? []) as any[]) existing.add(`${String(e.case_ref).toLowerCase()}|${e.rule_code}|${String(e.item_code ?? "").toLowerCase()}|${e.review_date}`);
   }
   const fresh = [...uniq.entries()].map(([k, l], i) => ({ k, l, row_no: rowOffset + i + 1 })).filter(({ k }) => !existing.has(k)).map(({ l, row_no }) => ({
-    batch_id: batchId, source_row_no: row_no, organization_id: org, review_date: l.order_date ?? today, department_id: l.department ? deptByName.get(l.department.trim().toLowerCase()) ?? null : null,
+    batch_id: batchId, source_row_no: row_no, organization_id: org, review_date: l.order_date ?? today, department_id: l.department ? deptByName.get((translateDeptCode(l.department, deptCodes) ?? "").trim().toLowerCase()) ?? null : null,
     case_ref: l.case_ref, patient_code: l.patient_code ? String(l.patient_code).slice(0, 60) : null, issue_type, risk_level: "MEDIUM", amount_at_risk: amountOf(l), description: desc, source: "IMPORT", source_file: sourceFile, rule_code, item_code: l.item_code, item_name: l.item_name,
     created_by: ctx.user.id, updated_by: ctx.user.id, ordering_staff_code: l.ordering_staff, performing_staff_code: l.performing_staff,
   }));

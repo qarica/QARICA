@@ -8,6 +8,7 @@ import { NOTICE_RULE_LABEL } from "@/lib/bhyt-notice-rules";
 import { detectFileKind, isLinesSheet, type FileKind } from "@/lib/bhyt-file-detect";
 import { BhytLookupPanel } from "@/components/bhyt-lookup-panel";
 import { BhytReportPanel } from "@/components/bhyt-report-panel";
+import { BhytDepartmentCodesPanel } from "@/components/bhyt-department-codes-panel";
 import { BhytDashboardPanel } from "@/components/bhyt-dashboard-panel";
 import { parseTopicSheets, type TopicDraft } from "@/lib/bhyt-topics";
 import { chunkRows, readHisSheets, redactIdentifiers } from "@/lib/bhyt-file-read";
@@ -342,6 +343,9 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         <section className="panel">
           <div className="panel-head"><h2>Cấu hình (thiết lập một lần)</h2></div>
           <div className="panel-body">
+              <h3>Mã khoa trong file HIS/XML</h3>
+              <BhytDepartmentCodesPanel departments={departments} />
+              <h3>Kiểm tra nâng cao</h3>
               <p className="subline">Chỉ cần khi muốn kiểm trần cùng chi trả, giới hạn số lượng hoặc quy tắc chẩn đoán. Nhập file HIS ở trên không cần các mục này.</p>
               
               <label className="field">Chuẩn dữ liệu XML</label>
