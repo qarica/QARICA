@@ -1,0 +1,61 @@
+// Báo cáo kết quả rà soát BHYT: đếm theo "kết cục" của từng ca và tỷ lệ cảnh báo phải sửa/bị xuất toán theo quy tắc.
+// Không chứa dữ liệu theo bệnh viện nào. Chỉ tính từ trạng thái đã ghi trong sổ.
+
+export const AUTO_CLOSE_NOTE_PREFIX = "Tự đóng khi đồng bộ";
+/** Số ca đã có kết luận tối thiểu của một quy tắc trước khi hiện tỷ lệ (ít hơn thì chỉ báo "chưa đủ mẫu"). */
+export const MIN_SAMPLE = 10;
+
+export const OUTCOMES = ["OPEN", "EXPLAINED", "CORRECTED", "REJECTED", "AUTO_CLOSED", "CLOSED_OTHER"] as const;
+export type Outcome = (typeof OUTCOMES)[number];
+export const OUTCOME_LABEL: Record<Outcome, string> = {
+  OPEN: "Còn mở (chưa xử lý)",
+  EXPLAINED: "Đã giải trình",
+  CORRECTED: "Đã sửa trước khi gửi (tránh được)",
+  REJECTED: "Bị xuất toán",
+  AUTO_CLOSED: "Tự đóng do danh mục đã cập nhật (cảnh báo không còn đúng)",
+  CLOSED_OTHER: "Đã đóng, không rõ kết cục",
+};
+
+export function outcomeOf(status: string, note: string | null | undefined, outcomeStatus?: string | null): Outcome {
+  if (status === "CLOSED") {
+    if ((note ?? "").startsWith(AUTO_CLOSE_NOTE_PREFIX)) return "AUTO_CLOSED";
+    // Ca đã đóng vẫn giữ kết cục đã ghi trước khi đóng.
+    if (outcomeStatus === "CORRECTED" || outcomeStatus === "REJECTED" || outcomeStatus === "EXPLAINED") return outcomeStatus;
+    return "CLOSED_OTHER";
+  }
+  if (status === "EXPLAINED" || status === "CORRECTED" || status === "REJECTED") return status;
+  return "OPEN";
+}
+
+export type ReportRow = { status: string; resolution_note: string | null; outcome_status?: string | null; amount_at_risk: number | null; rule_code: string | null; department_id: string | null };
+type Cell = { count: number; amount: number };
+export type Breakdown = { key: string | null; total: Cell; outcomes: Record<Outcome, Cell>; confirmed: number; reviewed: number; rate: number | null };
+const emptyOutcomes = () => Object.fromEntries(OUTCOMES.map((o) => [o, { count: 0, amount: 0 }])) as Record<Outcome, Cell>;
+
+/** Tỷ lệ phải sửa hoặc bị xuất toán = (đã sửa + xuất toán) / (đã sửa + xuất toán + đã giải trình). Ca chưa xử lý, tự đóng và đóng không rõ kết cục không nằm trong mẫu. */
+function finish(key: string | null, outcomes: Record<Outcome, Cell>): Breakdown {
+  const total = OUTCOMES.reduce((a, o) => ({ count: a.count + outcomes[o].count, amount: a.amount + outcomes[o].amount }), { count: 0, amount: 0 });
+  const confirmed = outcomes.CORRECTED.count + outcomes.REJECTED.count;
+  const reviewed = confirmed + outcomes.EXPLAINED.count;
+  return { key, total, outcomes, confirmed, reviewed, rate: reviewed >= MIN_SAMPLE ? confirmed / reviewed : null };
+}
+
+export function buildReport(rows: ReportRow[]) {
+  const all = emptyOutcomes();
+  const byRule = new Map<string, Record<Outcome, Cell>>();
+  const byDept = new Map<string, Record<Outcome, Cell>>();
+  for (const r of rows) {
+    const o = outcomeOf(r.status, r.resolution_note, r.outcome_status); const amt = r.amount_at_risk ?? 0;
+    for (const [map, k] of [[byRule, r.rule_code ?? ""], [byDept, r.department_id ?? ""]] as const) { const e = map.get(k) ?? emptyOutcomes(); e[o].count++; e[o].amount += amt; map.set(k, e); }
+    all[o].count++; all[o].amount += amt;
+  }
+  const list = (m: Map<string, Record<Outcome, Cell>>) => [...m.entries()].map(([k, v]) => finish(k || null, v)).sort((a, b) => b.total.amount - a.total.amount);
+  return { overall: finish(null, all), by_rule: list(byRule), by_department: list(byDept) };
+}
+
+/** "2026-Q1" → "2025-Q4"; không hợp lệ → null. */
+export function previousQuarter(v: string | null | undefined): string | null {
+  const m = /^(\d{4})-Q([1-4])$/.exec(v ?? ""); if (!m) return null;
+  const y = Number(m[1]), q = Number(m[2]);
+  return q === 1 ? `${y - 1}-Q4` : `${y}-Q${q - 1}`;
+}

@@ -5,6 +5,7 @@ import { VnDateInput } from "@/components/vn-date-input";
 import { NOTICE_RULE_LABEL } from "@/lib/bhyt-notice-rules";
 import { detectFileKind, isLinesSheet, type FileKind } from "@/lib/bhyt-file-detect";
 import { BhytLookupPanel } from "@/components/bhyt-lookup-panel";
+import { BhytReportPanel } from "@/components/bhyt-report-panel";
 import { parseTopicSheets, type TopicDraft } from "@/lib/bhyt-topics";
 import { BhytTopicsPanel } from "@/components/bhyt-topics-panel";
 import { chunkRows, readHisSheets, redactIdentifiers } from "@/lib/bhyt-file-read";
@@ -52,7 +53,7 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
   const [newDays, setNewDays] = useState("");
   const [overdue, setOverdue] = useState("");
   const [sentFilter, setSentFilter] = useState("");
-  const [tab, setTab] = useState<"ledger" | "lookup">("ledger");
+  const [tab, setTab] = useState<"ledger" | "lookup" | "report">("ledger");
   const [today, setToday] = useState<Today | null>(null);
   const [detected, setDetected] = useState<FileKind | null>(null);
   const [forceKind, setForceKind] = useState<"LINES" | "INSURER" | null>(null);
@@ -270,8 +271,10 @@ export function BhytReviewClient({ departments, canManage }: { departments: Dept
       <div className="tabs" role="tablist">
         <button type="button" role="tab" aria-selected={tab === "ledger"} className={tab === "ledger" ? "active" : ""} onClick={() => setTab("ledger")}>Sổ rà soát</button>
         <button type="button" role="tab" aria-selected={tab === "lookup"} className={tab === "lookup" ? "active" : ""} onClick={() => setTab("lookup")}>Tra cứu nhanh</button>
+        <button type="button" role="tab" aria-selected={tab === "report"} className={tab === "report" ? "active" : ""} onClick={() => setTab("report")}>Báo cáo kết quả</button>
       </div>
       {tab === "lookup" ? <BhytLookupPanel /> : null}
+      {tab === "report" ? <BhytReportPanel quarters={quarterOptions()} deptName={deptName} ruleLabel={ruleLabel} /> : null}
       {tab === "ledger" ? (
     <>
       {today ? (
