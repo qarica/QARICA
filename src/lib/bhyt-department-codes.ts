@@ -25,3 +25,41 @@ export async function loadDeptCodeMap(admin: any, organizationId: string): Promi
   for (const r of (data ?? []) as any[]) { const name = Array.isArray(r.departments) ? r.departments[0]?.name : r.departments?.name; if (name) m.set(String(r.his_code).trim().toLowerCase(), String(name).trim().toLowerCase()); }
   return m;
 }
+
+// ---- Mẫu 01 (hồ sơ cơ sở KCB gửi BHXH): MA_KHOA, TEN_KHOA, BAN_KHAM, GIUONG_PD, GIUONG_TK, GIUONG_HSTC, GIUONG_HSCC, TU_NGAY, DEN_NGAY, MA_CSKCB ----
+export type FacilityDept = { his_code: string; his_name: string | null; kind: "KHOA" | "CHUYEN_KHOA"; exam_tables: number | null; beds_approved: number | null; beds_actual: number | null; beds_hstc: number | null; beds_hscc: number | null; effective_from: string | null; effective_to: string | null; facility_code: string | null };
+
+const norm = (s: unknown) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const toInt = (v: unknown): number | null => { const t = String(v ?? "").trim().replace(/\.0+$/, ""); if (t === "") return null; const n = Number(t); return Number.isFinite(n) ? Math.round(n) : null; };
+const toIso = (v: unknown): string | null => { const t = String(v ?? "").trim().replace(/\.0+$/, ""); const m = /^(\d{4})(\d{2})(\d{2})$/.exec(t); return m ? `${m[1]}-${m[2]}-${m[3]}` : /^\d{4}-\d{2}-\d{2}/.test(t) ? t.slice(0, 10) : null; };
+
+/** Đọc file Mẫu 01. Trả về danh sách khoa/chuyên khoa; rỗng nếu không thấy cột MA_KHOA. */
+export function parseFacilityDepartments(rows: unknown[][]): FacilityDept[] {
+  const h = rows.findIndex((r) => (r ?? []).some((c) => norm(c) === "ma khoa"));
+  if (h < 0) return [];
+  const header = (rows[h] ?? []).map(norm);
+  const at = (name: string) => header.indexOf(name);
+  const c = { code: at("ma khoa"), name: at("ten khoa"), bk: at("ban kham"), pd: at("giuong pd"), tk: at("giuong tk"), hstc: at("giuong hstc"), hscc: at("giuong hscc"), from: at("tu ngay"), to: at("den ngay"), fac: at("ma cskcb") };
+  const out: FacilityDept[] = []; const seen = new Set<string>();
+  for (const r of rows.slice(h + 1)) {
+    const code = String(r?.[c.code] ?? "").trim();
+    if (!code || seen.has(code.toLowerCase())) continue;
+    seen.add(code.toLowerCase());
+    const cell = (i: number) => (i < 0 ? undefined : r[i]);
+    out.push({
+      his_code: code.slice(0, 40), his_name: String(cell(c.name) ?? "").trim().slice(0, 200) || null, kind: /^[A-Za-z]{1,3}\d{1,4}[A-Za-z]?$/.test(code) ? "KHOA" : "CHUYEN_KHOA",
+      exam_tables: toInt(cell(c.bk)), beds_approved: toInt(cell(c.pd)), beds_actual: toInt(cell(c.tk)), beds_hstc: toInt(cell(c.hstc)), beds_hscc: toInt(cell(c.hscc)),
+      effective_from: toIso(cell(c.from)), effective_to: toIso(cell(c.to)), facility_code: String(cell(c.fac) ?? "").trim().slice(0, 20) || null,
+    });
+  }
+  return out;
+}
+
+/** Gợi ý khoa của tổ chức cho từng mã theo tên (bỏ tiền tố Khoa/Phòng, dấu, gạch nối); chỉ gợi ý khi khớp duy nhất. */
+export function suggestDepartment(hisName: string | null, departments: { id: string; name: string }[]): string | null {
+  if (!hisName) return null;
+  const key = (s: string) => norm(s).replace(/^(khoa|phong|don vi|to) /, "");
+  const k = key(hisName);
+  const hits = departments.filter((d) => key(d.name) === k);
+  return hits.length === 1 ? hits[0].id : null;
+}
