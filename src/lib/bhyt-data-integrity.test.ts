@@ -11,6 +11,10 @@ describe("toàn vẹn dữ liệu an toàn thuốc", () => {
   it("lý do ghi kèm nhắc tới van tim/cơ tim thì mã phải thuộc chương I (từng gặp 'L35.0, L42' do gõ nhầm I→L)", () => {
     for (const c of DRUG_CONTRA_ICD) if (/van|c[ơo] tim/i.test(c.why ?? "") && /(hẹp|hep)/i.test(c.why ?? "")) for (const x of c.icd) expect(x[0]).toBe("I");
   });
+  it("lisinopril+HCTZ hẹp van ĐMC dùng đúng I35.0, I42", () => {
+    const r = DRUG_CONTRA_ICD.find((c) => c.drugs.some((d) => d.join("+") === "lisinopril+hydroclorothiazid") && c.icd.includes("I35.0"));
+    expect(r?.icd).toEqual(["I35.0", "I42"]);
+  });
   it("không có cặp thuốc tự trùng, không trùng cặp, không dòng rỗng", () => {
     const seen = new Set<string>();
     for (const p of DRUG_CONTRA_PAIRS) { const k = [p.a.join("+"), p.b.join("+")].sort().join("|"); expect(p.a.join()).not.toBe(p.b.join()); expect(seen.has(k)).toBe(false); seen.add(k); }
