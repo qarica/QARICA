@@ -1,0 +1,111 @@
+import { describe, expect, it } from "vitest";
+import { runLabDrugChecks, LAB_DRUG_RULE_CODES, LAB_DRUG_RULE_GUIDE } from "./bhyt-lab-drug-rules";
+import { runDvktChecks, DVKT_RULE_CODES } from "./bhyt-dvkt-rules";
+
+let n = 0;
+const L = (name: string, o: object = {}) => ({ case_ref: "LK1", patient_code: "BN1", department: null, icd: null, item_code: `C${++n}`, item_name: name, quantity: 1, unit_price: 100, amount: 100, order_date: "2026-03-01", ...o });
+const rules = (l: object[]) => runLabDrugChecks(l as never).map((f) => f.rule_code);
+
+describe("PL6 xét nghiệm", () => {
+  it("TPTTBM + huyết đồ cùng ngày → bỏ huyết đồ; khác ngày thì không", () => {
+    const f = runLabDrugChecks([L("Tổng phân tích tế bào máu ngoại vi"), L("Huyết đồ")] as never);
+    expect(f.map((x) => x.rule_code)).toEqual(["LAB_PAIR_CBC_WITH_HEMATOGRAM"]);
+    expect(f[0].item_name).toBe("Huyết đồ");
+    expect(rules([L("Tổng phân tích tế bào máu ngoại vi"), L("Huyết đồ", { order_date: "2026-03-05" })])).toEqual([]);
+  });
+  it("khoảng cách mỡ máu 60 ngày giữa hai ca của cùng người bệnh", () => {
+    const f = rules([L("Định lượng Cholesterol toàn phần", { case_ref: "A", order_date: "2026-01-01", icd: "E78.0" }), L("Định lượng Cholesterol toàn phần", { case_ref: "B", order_date: "2026-02-10", icd: "E78.0" })]);
+    expect(f).toContain("LAB_INTERVAL_LIPID_PANEL_60D");
+    expect(rules([L("Định lượng Cholesterol toàn phần", { case_ref: "A", order_date: "2026-01-01", icd: "E78" }), L("Định lượng Cholesterol toàn phần", { case_ref: "B", order_date: "2026-04-10", icd: "E78" })])).not.toContain("LAB_INTERVAL_LIPID_PANEL_60D");
+  });
+  it("mỡ máu không có E78 và không dùng thuốc hạ mỡ máu", () => {
+    expect(rules([L("Định lượng Triglycerid", { icd: "J20" })])).toContain("LAB_NEED_LIPID_PANEL_NO_DISORDER");
+    expect(rules([L("Định lượng Triglycerid", { icd: "E78.5" })])).not.toContain("LAB_NEED_LIPID_PANEL_NO_DISORDER");
+    expect(rules([L("Định lượng Triglycerid", { icd: "J20" }), L("Atorvastatin 20mg")])).not.toContain("LAB_NEED_LIPID_PANEL_NO_DISORDER");
+  });
+  it("nuôi cấy vi khuẩn không có kháng sinh; AFB quá 2 lần/ngày; LDL cùng 3 xét nghiệm mỡ máu", () => {
+    expect(rules([L("Vi khuẩn nuôi cấy và định danh hệ thống tự động")])).toContain("LAB_NEED_CULTURE_BACTERIAL_NO_ANTIBIOTIC");
+    expect(rules([L("Vi khuẩn nuôi cấy và định danh hệ thống tự động"), L("Ceftriaxon 1g")])).not.toContain("LAB_NEED_CULTURE_BACTERIAL_NO_ANTIBIOTIC");
+    expect(rules([L("Vi khuẩn kháng thuốc nhuộm soi tìm AFB", { quantity: 3 })])).toContain("LAB_AFB_OVER_2_PER_DAY");
+    expect(rules([L("Định lượng Cholesterol toàn phần", { icd: "E78" }), L("Định lượng Triglycerid", { icd: "E78" }), L("Định lượng HDL-C", { icd: "E78" }), L("Định lượng LDL-C", { icd: "E78" })])).toContain("LAB_LDL_WITH_LIPID_PANEL");
+  });
+  it("Pro-GRP không có ung thư phổi; troponin không có bệnh tim", () => {
+    expect(rules([L("Định lượng Pro-GRP", { icd: "J18" })])).toContain("LAB_NEED_PRO_GRP_NO_SCLC");
+    expect(rules([L("Định lượng Pro-GRP", { icd: "C34.1" })])).not.toContain("LAB_NEED_PRO_GRP_NO_SCLC");
+    expect(rules([L("Định lượng Troponin T hs", { icd: "K29" })])).toContain("LAB_NEED_TROPONIN_NO_CARDIAC");
+  });
+  it("HbA1c khoảng cách 90 ngày và HCV tải lượng 140 ngày", () => {
+    expect(rules([L("Định lượng HbA1c", { case_ref: "A", order_date: "2026-01-01" }), L("Định lượng HbA1c", { case_ref: "B", order_date: "2026-02-01" })])).toContain("LAB_INTERVAL_HBA1C_90D");
+    expect(rules([L("HCV đo tải lượng Realtime PCR", { case_ref: "A", order_date: "2026-01-01" }), L("HCV đo tải lượng Realtime PCR", { case_ref: "B", order_date: "2026-04-15" })])).toContain("LAB_INTERVAL_HCV_VIRAL_LOAD_140D");
+  });
+});
+
+describe("PL7 thuốc", () => {
+  it("oxy cùng thở máy; thuốc tê cùng phẫu thuật; oxytocin cùng đỡ đẻ; vitamin K1 cùng mổ lấy thai", () => {
+    expect(rules([L("Thở máy xâm nhập"), L("Oxy")])).toContain("LAB_PAIR_OXYGEN_WITH_VENTILATOR");
+    expect(rules([L("Phẫu thuật cắt túi mật"), L("Bupivacain 0,5%")])).toContain("LAB_PAIR_ANESTHETIC_IN_SURGERY_PRICE");
+    expect(rules([L("Đỡ đẻ thường ngôi chỏm"), L("Oxytocin 5 UI")])).toContain("LAB_PAIR_OXYTOCIN_IN_DELIVERY");
+    expect(rules([L("Phẫu thuật lấy thai"), L("Vitamin K1 1mg")])).toContain("LAB_PAIR_VITAMIN_K1_IN_DELIVERY");
+  });
+  it("palonosetron lặp lại dưới 7 ngày (cùng người bệnh, kể cả cùng đợt)", () => {
+    expect(rules([L("Palonosetron 0,25mg", { order_date: "2026-03-01" }), L("Palonosetron 0,25mg", { order_date: "2026-03-05" })])).toContain("LAB_INTERVAL_PALONOSETRON_7D");
+    expect(rules([L("Palonosetron 0,25mg", { order_date: "2026-03-01" }), L("Palonosetron 0,25mg", { order_date: "2026-03-10" })])).not.toContain("LAB_INTERVAL_PALONOSETRON_7D");
+  });
+  it("chỉ định ICD: glucosamin chỉ thoái hóa khớp gối; amoxicilin+sulbactam chỉ viêm phổi/tai giữa", () => {
+    expect(rules([L("Glucosamin 1500mg", { icd: "M54.5" })])).toContain("DRUG_INDIC_GLUCOSAMINE_NOT_KNEE_OA");
+    expect(rules([L("Glucosamin 1500mg", { icd: "M17.1" })])).not.toContain("DRUG_INDIC_GLUCOSAMINE_NOT_KNEE_OA");
+    expect(rules([L("Amoxicillin + sulbactam 1,5g", { icd: "J18.9" })])).not.toContain("DRUG_INDIC_AMOXICILLIN_SULBACTAM_INJ");
+    expect(rules([L("Amoxicillin + sulbactam 1,5g", { icd: "K29" })])).toContain("DRUG_INDIC_AMOXICILLIN_SULBACTAM_INJ");
+  });
+  it("không có ICD thì không báo thiếu chỉ định (không đủ dữ liệu)", () => {
+    expect(rules([L("Glucosamin 1500mg", { icd: null })])).toEqual([]);
+  });
+  it("chống chỉ định ICD: Coryol/suy tim, Vitamin 3B/ung thư, metformin/suy thận", () => {
+    expect(runLabDrugChecks([L("Coryol 6,25", { icd: "I50.0" })] as never)[0]?.risk_level).toBe("HIGH");
+    expect(rules([L("Vitamin 3B", { icd: "C16.9" })])).toContain("DRUG_CONTRA_VITAMIN_3B_IN_MALIGNANCY");
+    expect(rules([L("Metformin 850", { icd: "E11.9" })])).toEqual([]);
+  });
+  it("alpha chymotrypsin không có chấn thương/phẫu thuật/bỏng", () => {
+    expect(rules([L("Alpha chymotrypsin 4,2mg", { icd: "J20" })])).toContain("LAB_NEED_ALPHA_CHYMOTRYPSIN_NO_EDEMA_CAUSE");
+    expect(rules([L("Alpha chymotrypsin 4,2mg", { icd: "S82.0" })])).not.toContain("LAB_NEED_ALPHA_CHYMOTRYPSIN_NO_EDEMA_CAUSE");
+  });
+});
+
+describe("an toàn thuốc theo dữ liệu tham chiếu", () => {
+  it("NSAID ở người bệnh hen (PL2) nhưng aspirin được loại trừ", () => {
+    expect(rules([L("Meloxicam 7,5mg", { icd: "J45.9" })])).toContain("DRUG_SAFETY_ICD");
+    expect(rules([L("Aspirin 81mg", { icd: "J45.9" })])).not.toContain("DRUG_SAFETY_ICD");
+    expect(rules([L("Meloxicam 7,5mg", { icd: "M54.5" })])).toEqual([]);
+  });
+  it("thuốc phối hợp phải đủ các thành phần: calci + vitamin D3 ở người sỏi thận", () => {
+    expect(rules([L("Calci carbonat 500mg + Vitamin D3 200IU", { icd: "N20.0" })])).toContain("DRUG_SAFETY_ICD");
+    expect(rules([L("Calci carbonat 500mg", { icd: "N20.0" })])).not.toContain("DRUG_SAFETY_ICD");
+  });
+  it("không coi dịch vụ xét nghiệm có tên thuốc là thuốc", () => {
+    expect(rules([L("Định lượng Insulin", { icd: "E10.1" })])).toEqual([]);
+  });
+  it("tuổi tối thiểu: levofloxacin dưới 18 tuổi; không có ngày sinh thì không kết luận; diacerein từ 65 tuổi", () => {
+    expect(rules([L("Levofloxacin 500mg", { birth_date: "2015-05-01" })])).toContain("DRUG_SAFETY_AGE");
+    expect(rules([L("Levofloxacin 500mg", { birth_date: "1990-05-01" })])).not.toContain("DRUG_SAFETY_AGE");
+    expect(rules([L("Levofloxacin 500mg")])).not.toContain("DRUG_SAFETY_AGE");
+    expect(rules([L("Diacerein 50mg", { birth_date: "1950-01-01", icd: "M17.1" })])).toContain("DRUG_AGE_MAX_DIACEREIN");
+  });
+  it("cặp thuốc chống chỉ định phối hợp cùng ngày; khác ngày thì không", () => {
+    expect(rules([L("Diclofenac 75mg", { item_code: "D1" }), L("Ketorolac 30mg", { item_code: "D2" })])).toContain("DRUG_SAFETY_PAIR");
+    expect(rules([L("Diclofenac 75mg"), L("Ketorolac 30mg", { order_date: "2026-03-05" })])).not.toContain("DRUG_SAFETY_PAIR");
+  });
+});
+
+describe("PL8 VTYT", () => {
+  it("kim luồn tính riêng cùng dịch vụ truyền; thủy tinh thể quá 2", () => {
+    expect(rules([L("Truyền tĩnh mạch"), L("Kim luồn tĩnh mạch")])).toContain("LAB_PAIR_INJECTION_SUPPLIES_WITH_INJECTION_SERVICE");
+    expect(rules([L("Thủy tinh thể nhân tạo mềm", { quantity: 3 })])).toContain("VTYT_IOL_OVER_EYES");
+  });
+});
+
+describe("đăng ký", () => {
+  it("mọi mã quy tắc đều có nhãn + hướng xử lý và được chạy trong runDvktChecks", () => {
+    for (const k of Object.keys(LAB_DRUG_RULE_CODES)) { expect(LAB_DRUG_RULE_GUIDE[k]?.todo, k).toBeTruthy(); expect(DVKT_RULE_CODES[k]).toBe(LAB_DRUG_RULE_CODES[k]); }
+    expect(runDvktChecks([L("Tổng phân tích tế bào máu"), L("Huyết đồ")] as never).map((f) => f.rule_code)).toContain("LAB_PAIR_CBC_WITH_HEMATOGRAM");
+  });
+});
