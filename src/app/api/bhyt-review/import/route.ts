@@ -12,6 +12,8 @@ import { runIntervalChecks } from "@/lib/bhyt-interval-rules";
 import { runDataQualityChecks } from "@/lib/bhyt-data-quality";
 import { runInpatientChecks } from "@/lib/bhyt-inpatient-rules";
 import { runDvktChecks } from "@/lib/bhyt-dvkt-rules";
+import { loadReferenceItems } from "@/lib/bhyt-reference-data";
+import { runReferenceChecks } from "@/lib/bhyt-reference-rules";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -145,14 +147,33 @@ export async function POST(request: Request) {
   const { data: topicRows } = await ctx.admin.from("bhyt_review_topics").select("code,name,error_type,cost_codes,min_interval_days").eq("organization_id", org).eq("is_active", true).not("min_interval_days", "is", null).limit(2000);
   const patientOfCase = new Map<string, string>();
   for (const l of lines) if (l.patient_code && !patientOfCase.has(l.case_ref.toLowerCase())) patientOfCase.set(l.case_ref.toLowerCase(), l.patient_code);
-  const drafts = [...runChecks(normLines, ctxData), ...runExamFeeChecks(normLines), ...runNoticeChecks(normLines), ...runDataQualityChecks(normLines), ...runInpatientChecks(normLines, { bedsByDept }), ...runDvktChecks(normLines), ...runIntervalChecks(normLines, (topicRows ?? []) as any[]), ...xmlDrafts].map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
-  const byRule: Record<string, number> = {};
-  for (const f of drafts) byRule[f.rule_code] = (byRule[f.rule_code] ?? 0) + 1;
   // Truy người chỉ định/thực hiện: nối mã hành nghề trong file với hồ sơ hành nghề đã quản lý (khớp số CCHN).
-  const { data: creds } = await ctx.admin.from("practitioner_credentials").select("id,license_number").eq("organization_id", org).not("license_number", "is", null).limit(10000);
+  const { data: creds } = await ctx.admin.from("practitioner_credentials").select("id,license_number,license_expiry_date").eq("organization_id", org).not("license_number", "is", null).limit(10000);
   const credByKey = new Map<string, string | null>();
   for (const c of (creds ?? []) as { id: string; license_number: string }[]) { for (const k of [licenseKey(c.license_number), licenseKey(c.license_number.split("/")[0])]) credByKey.set(k, credByKey.has(k) && credByKey.get(k) !== c.id ? null : c.id); }
   const resolvePractitioner = (code: string | null | undefined) => (code ? credByKey.get(licenseKey(code)) ?? credByKey.get(licenseKey(code.split("/")[0])) ?? null : null);
+  const licenseExpiryById = new Map(((creds ?? []) as { id: string; license_expiry_date: string | null }[]).map((c) => [c.id, c.license_expiry_date]));
+  const staffDirectory = { size: (creds ?? []).length, known: (code: string) => !!resolvePractitioner(code), licenseExpiry: (code: string) => licenseExpiryById.get(resolvePractitioner(code) ?? "") ?? null };
+  const refItems = await loadReferenceItems(ctx.admin, org);
+  const refDrafts = runReferenceChecks(normLines, { items: refItems, staff: staffDirectory });
+  // Người thực hiện làm kỹ thuật ngoài phạm vi hành nghề (TT 32/2023): dùng hàm kiểm tra phạm vi đã có theo hồ sơ hành nghề + danh mục kỹ thuật của tổ chức.
+  const scopeDrafts: typeof refDrafts = [];
+  const techByPractitioner = new Map<string, Map<string, (typeof normLines)[number]>>();
+  for (const l of normLines) {
+    const pid = resolvePractitioner(l.performing_staff); const pl1 = pl1Of.get(l.item_code.toLowerCase()); const tid = pl1 ? catalogId.get(pl1.toLowerCase()) : undefined;
+    if (!pid || !tid) continue;
+    const m = techByPractitioner.get(pid) ?? new Map(); if (!m.has(tid)) m.set(tid, l); techByPractitioner.set(pid, m);
+  }
+  for (const [pid, techs] of [...techByPractitioner].slice(0, 400)) {
+    const rpc = await ctx.admin.rpc("qlcl_practice_scope_check_v1", { p_organization_id: org, p_credential_id: pid, p_technique_ids: [...techs.keys()].slice(0, 300) });
+    for (const r of (rpc.data ?? []) as { technique_id: string; status: string }[]) {
+      const l = techs.get(r.technique_id);
+      if (l && r.status === "OUT_OF_SCOPE") scopeDrafts.push({ case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code: "REF_STAFF_OUT_OF_SCOPE", issue_type: "CAN_LAM_SANG_LAP", risk_level: "HIGH", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: l.amount ?? null, description: `Người thực hiện ${l.performing_staff} thực hiện "${l.item_name}" nằm ngoài phạm vi hành nghề đã cấu hình (TT 32/2023/TT-BYT).` });
+    }
+  }
+  const drafts = [...runChecks(normLines, ctxData), ...runExamFeeChecks(normLines), ...runNoticeChecks(normLines), ...runDataQualityChecks(normLines), ...runInpatientChecks(normLines, { bedsByDept }), ...runDvktChecks(normLines), ...refDrafts, ...scopeDrafts, ...runIntervalChecks(normLines, (topicRows ?? []) as any[]), ...xmlDrafts].map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
+  const byRule: Record<string, number> = {};
+  for (const f of drafts) byRule[f.rule_code] = (byRule[f.rule_code] ?? 0) + 1;
   const staffCodes = new Set(drafts.map((d) => d.ordering_staff).filter(Boolean) as string[]);
   const summary = { staff_codes: staffCodes.size, staff_resolved: [...staffCodes].filter((c) => resolvePractitioner(c)).length, lines: lines.length, staff_columns: parsed.columns.includes("ordering_staff"), skipped: parsed.skipped, unknown_department_lines: unknownDept, findings: drafts.length, by_rule: byRule, rules_loaded: (rules ?? []).length, name_rules_matched: nameMatched, price_checked_items: ctxData.priceCeiling.size, dept_checked_items: ctxData.approvedDepartments.size };
 

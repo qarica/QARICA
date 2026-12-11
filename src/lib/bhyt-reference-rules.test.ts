@@ -1,0 +1,113 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { runReferenceChecks, egfrCkdEpi2021, REFERENCE_RULE_CODES, REFERENCE_RULE_GUIDE } from "./bhyt-reference-rules";
+import { parseReferenceRows, parseGrades, parsePeriod } from "./bhyt-reference-data";
+
+let n = 0;
+const L = (name: string, o: object = {}) => ({ case_ref: "LK1", patient_code: "BN1", department: null, icd: null, item_code: `C${++n}`, item_name: name, quantity: 1, unit_price: 100, amount: 100, order_date: "2026-03-10", ...o });
+const item = (kind: string, code: string | null, attrs: object = {}, o: object = {}) => ({ kind, code, name: null, name_key: null, period: null, valid_from: null, valid_to: null, attrs, ...o }) as never;
+const run = (l: object[], items: object[] = [], staff?: object) => runReferenceChecks(l as never, { items: items as never, staff: staff as never });
+const rules = (l: object[], items: object[] = [], staff?: object) => run(l, items, staff).map((f) => f.rule_code);
+
+describe("danh mục thuốc/VTYT của cơ sở + hạng bệnh viện", () => {
+  const items = [item("HOSPITAL_PROFILE", "GRADE", { grade: "III" }), item("DRUG_CATALOG", "40.1", { grades: ["I", "II"] }), item("DRUG_CATALOG", "40.2", { grades: ["I", "II", "III"] }), item("VTYT_CATALOG", "V1", { pay_separately: false }), item("VTYT_CATALOG", "V2", { requires_procedure: true, max_per_case: 2 })];
+  it("thuốc không có trong danh mục (chỉ nhóm thuốc) và sai hạng", () => {
+    expect(rules([L("Thuốc A", { item_code: "99", group_code: "3" })], items)).toEqual(["REF_DRUG_NOT_IN_CATALOG"]);
+    expect(rules([L("Thuốc B", { item_code: "40.1", group_code: "3" })], items)).toEqual(["REF_DRUG_WRONG_GRADE"]);
+    expect(rules([L("Thuốc C", { item_code: "40.2", group_code: "3" })], items)).toEqual([]);
+    expect(rules([L("Thuốc A", { item_code: "99" })], items)).toEqual([]);
+  });
+  it("danh mục chưa nạp thì không kết luận", () => { expect(rules([L("Thuốc A", { item_code: "99", group_code: "3" })])).toEqual([]); });
+  it("VTYT không thanh toán riêng, cần phẫu thuật, vượt định mức", () => {
+    expect(rules([L("Gạc", { item_code: "V1", group_code: "9" })], items)).toEqual(["REF_VTYT_PAY_SEPARATELY"]);
+    expect(rules([L("Chỉ", { item_code: "V2", group_code: "9", quantity: 3 })], items).sort()).toEqual(["REF_VTYT_NO_PROCEDURE", "REF_VTYT_OVER_LIMIT"]);
+    expect(rules([L("Chỉ", { item_code: "V2", group_code: "9" }), L("Phẫu thuật cắt ruột thừa", { group_code: "7" })], items)).toEqual([]);
+  });
+  it("zoledronic theo chỉ định và hạng", () => {
+    expect(rules([L("Zoledronic acid 5mg", { icd: "M81.0" })], items)).toEqual(["REF_GRADE_ZOLEDRONIC"]);
+    expect(rules([L("Zoledronic acid 4mg", { icd: "C79.5" })], items)).toEqual(["REF_GRADE_ZOLEDRONIC"]);
+    expect(rules([L("Zoledronic acid 4mg", { icd: "C79.5" })], [item("HOSPITAL_PROFILE", "GRADE", { grade: "II" })])).toEqual([]);
+  });
+});
+
+describe("thiết bị, xuất nhập tồn phim", () => {
+  const eq = [item("EQUIPMENT", "M1", { inspection_expiry: "2026-01-31", max_per_day: 2 }), item("EQUIPMENT", "M2", { max_per_day: 2 })];
+  it("mã máy lạ, thiếu mã máy, hết hạn kiểm định, vượt công suất", () => {
+    expect(rules([L("X-quang ngực", { device_code: "ZZ", group_code: "2" })], eq)).toEqual(["REF_EQUIP_UNKNOWN_DEVICE"]);
+    expect(rules([L("X-quang ngực", { group_code: "2" }), L("Siêu âm", { device_code: "M2", group_code: "2" })], eq)).toEqual(["REF_EQUIP_NO_DEVICE"]);
+    expect(rules([L("X-quang ngực", { device_code: "M1", group_code: "2" })], eq)).toEqual(["REF_EQUIP_INSPECTION_EXPIRED"]);
+    expect(rules([1, 2, 3].map((i) => L("Siêu âm", { device_code: "M2", group_code: "2", case_ref: `C${i}` })), eq)).toEqual(["REF_EQUIP_OVER_CAPACITY"]);
+  });
+  it("file không có cột mã máy thì không kết luận", () => { expect(rules([L("X-quang ngực", { group_code: "2" })], eq)).toEqual([]); });
+  it("phim thanh toán vượt báo cáo xuất nhập tồn của tháng", () => {
+    const stock = [item("FILM_STOCK", null, { used: 2 }, { period: "2026-03", name: "phim x quang", name_key: "phim x quang" })];
+    expect(rules([1, 2, 3].map((i) => L("Phim X-quang 30x40", { case_ref: `C${i}` })), stock)).toEqual(["REF_FILM_OVER_STOCK"]);
+    expect(rules([1, 2].map((i) => L("Phim X-quang 30x40", { case_ref: `C${i}` })), stock)).toEqual([]);
+    expect(rules([1, 2, 3].map((i) => L("Phim X-quang 30x40", { case_ref: `C${i}`, order_date: "2026-04-01" })), stock)).toEqual([]);
+  });
+});
+
+describe("nhân viên y tế, thẻ BHYT, kết quả xét nghiệm", () => {
+  const staff = { size: 2, known: (c: string) => ["bs1", "bs2"].includes(c.toLowerCase()), licenseExpiry: (c: string) => (c.toLowerCase() === "bs2" ? "2026-03-01" : null) };
+  it("mã nhân viên lạ và chứng chỉ hết hạn; không có danh mục thì không kết luận", () => {
+    expect(rules([L("Khám", { ordering_staff: "BS9" })], [], staff)).toEqual(["REF_STAFF_UNKNOWN"]);
+    expect(rules([L("Khám", { performing_staff: "BS2" })], [], staff)).toEqual(["REF_STAFF_LICENSE_EXPIRED"]);
+    expect(rules([L("Khám", { ordering_staff: "BS1" })], [], staff)).toEqual([]);
+    expect(rules([L("Khám", { ordering_staff: "BS9" })], [], { ...staff, size: 0 })).toEqual([]);
+  });
+  it("nhân viên đăng ký làm việc nơi khác trong thời gian trùng", () => {
+    const o = [item("STAFF_OTHER_SITE", "BS1/123", { facility: "BV X" }, { valid_from: "2026-03-01", valid_to: "2026-03-31" })];
+    expect(rules([L("Khám", { ordering_staff: "BS1/123" })], o)).toEqual(["REF_STAFF_OTHER_SITE"]);
+    expect(rules([L("Khám", { ordering_staff: "BS1/123", order_date: "2026-04-02" })], o)).toEqual([]);
+  });
+  it("thẻ hết hạn và một người hai thẻ trùng giai đoạn", () => {
+    expect(rules([L("Khám", { card_no: "A1", card_from: "2026-01-01", card_to: "2026-02-28" })])).toEqual(["REF_CARD_OUTSIDE_VALIDITY"]);
+    expect(rules([L("Khám", { card_no: "A1", case_ref: "X", order_date: "2026-03-01" }), L("Khám", { card_no: "B2", case_ref: "Y", order_date: "2026-03-01" })])).toEqual(["REF_CARD_MULTI_PER_PATIENT"]);
+    expect(rules([L("Khám", { card_no: "A1", case_ref: "X", order_date: "2026-03-01" }), L("Khám", { card_no: "B2", case_ref: "Y", order_date: "2026-05-01" })])).toEqual([]);
+  });
+  it("albumin truyền khi albumin máu > 2,5 g/dl (g/L tự đổi); không có kết quả thì không kết luận", () => {
+    expect(rules([L("Định lượng Albumin [Máu]", { result_value: 3.1, group_code: "1" }), L("Albumin 20% 100ml")])).toEqual(["REF_LAB_ALBUMIN_ABOVE_THRESHOLD"]);
+    expect(rules([L("Định lượng Albumin [Máu]", { result_value: 31, group_code: "1" }), L("Albumin 20% 100ml")])).toEqual(["REF_LAB_ALBUMIN_ABOVE_THRESHOLD"]);
+    expect(rules([L("Định lượng Albumin [Máu]", { result_value: 2.1, group_code: "1" }), L("Albumin 20% 100ml")])).toEqual([]);
+    expect(rules([L("Albumin 20% 100ml")])).toEqual([]);
+  });
+  it("metformin khi eGFR < 60 (creatinin µmol/L, tuổi, giới)", () => {
+    expect(egfrCkdEpi2021(100, 50, false)).toBeGreaterThan(60);
+    expect(egfrCkdEpi2021(250, 70, true)).toBeLessThan(30);
+    const base = { birth_date: "1956-01-01", gender: "2" };
+    expect(rules([L("Định lượng Creatinin [Máu]", { ...base, result_value: 250, group_code: "1" }), L("Metformin 850mg", base)])).toEqual(["REF_LAB_METFORMIN_LOW_EGFR"]);
+    expect(rules([L("Định lượng Creatinin [Máu]", { ...base, result_value: 70, group_code: "1" }), L("Metformin 850mg", base)])).toEqual([]);
+    expect(rules([L("Định lượng Creatinin [Máu]", { result_value: 250, group_code: "1" }), L("Metformin 850mg")])).toEqual([]);
+  });
+});
+
+describe("đọc file tham chiếu", () => {
+  it("danh mục thuốc: hạng, thanh toán riêng, định mức", () => {
+    const r = parseReferenceRows("DRUG_CATALOG", [["Danh mục"], ["Mã thuốc", "Tên thuốc", "Hạng bệnh viện được dùng", "Thanh toán riêng", "Định mức/ca"], ["40.1", "Zoledronic", "I, II", "Không", "2"], ["", "bỏ", "", "", ""]]);
+    expect(r.items).toHaveLength(1); expect(r.skipped).toBe(1);
+    expect(r.items[0].attrs).toEqual({ grades: ["I", "II"], pay_separately: false, max_per_case: 2 });
+  });
+  it("xuất nhập tồn phim, nhân viên nơi khác, thiết bị; thiếu cột thì báo", () => {
+    expect(parseReferenceRows("FILM_STOCK", [["Tháng", "Tên phim", "Số lượng sử dụng"], ["03/2026", "Phim X-quang 30x40", 120]]).items[0]).toMatchObject({ period: "2026-03", attrs: { used: 120 } });
+    expect(parseReferenceRows("STAFF_OTHER_SITE", [["Số CCHN", "Cơ sở KCB khác", "Từ ngày", "Đến ngày"], ["001234/HNO", "BV X", "2026-01-01", "2026-06-30"]]).items[0]).toMatchObject({ code: "001234/HNO", valid_from: "2026-01-01", valid_to: "2026-06-30" });
+    expect(parseReferenceRows("EQUIPMENT", [["Mã máy", "Hạn kiểm định", "Công suất ngày"], ["M1", "2026-12-31", 40]]).items[0].attrs).toEqual({ inspection_expiry: "2026-12-31", max_per_day: 40 });
+    expect(parseReferenceRows("EQUIPMENT", [["Tên", "Ghi chú"], ["a", "b"]]).missing).toEqual(["code"]);
+  });
+  it("hạng và kỳ báo cáo", () => { expect(parseGrades("Hạng đặc biệt, I")).toEqual(["DB", "I"]); expect(parsePeriod("3/2026")).toBe("2026-03"); expect(parsePeriod("2026-03-15")).toBe("2026-03"); });
+  it("mọi mã quy tắc có hướng xử lý", () => { for (const k of Object.keys(REFERENCE_RULE_CODES)) expect(REFERENCE_RULE_GUIDE[k]?.todo, k).toBeTruthy(); });
+});
+
+describe("cấu trúc dữ liệu tham chiếu (route/UI/import)", () => {
+  const read = (p: string) => readFileSync(p, "utf8");
+  it("route: đọc dùng view, mọi thao tác ghi dùng manage", () => {
+    const api = read("src/app/api/bhyt-review/reference/route.ts");
+    const part = (name: string) => api.slice(api.indexOf(`export async function ${name}`));
+    expect(part("GET")).toContain('bhytApiContext("bhyt_review.view")');
+    for (const m of ["POST", "PUT", "DELETE"]) expect(part(m).split("export async function")[1] ?? part(m)).toContain('bhyt_review.manage');
+    expect(api.match(/bhytApiContext\("bhyt_review\.manage"\)/g)?.length).toBe(3);
+  });
+  it("import chạy runReferenceChecks và UI gắn panel", () => {
+    expect(read("src/app/api/bhyt-review/import/route.ts")).toContain("runReferenceChecks");
+    expect(read("src/components/bhyt-review-client.tsx")).toContain("<BhytReferencePanel");
+  });
+});
