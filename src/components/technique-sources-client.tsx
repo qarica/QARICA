@@ -4,7 +4,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { SOURCE_TARGETS, SOURCE_TARGET_LABEL, REFERENCE_TARGETS, type SourceTarget } from "@/lib/technique-sources";
 
 type Stats = Record<string, number>;
-type ScopeRow = { id: string; code: string; name: string | null; technique_class: string | null; equiv_code: string | null; his_code: string | null; his_name: string | null; his_price_bhyt: number | null; nq_price_min: number | null; nq_price_max: number | null; nq_price_count: number; variants_total: number; variants_on_portal: number; has_shared: boolean; on_his: boolean; on_portal: boolean; not_portal_reason: "no_shared" | "no_price" | "ready" | null; price_mismatch: boolean };
+type ScopeRow = { id: string; code: string; name: string | null; technique_class: string | null; equiv_code: string | null; his_code: string | null; his_name: string | null; his_price_bhyt: number | null; nq_price_min: number | null; nq_price_max: number | null; nq_price_count: number; variants_total: number; variants_on_portal: number; has_shared: boolean; on_his: boolean; on_portal: boolean; not_portal_reason: "no_shared" | "no_price" | "ready" | null; price_mismatch: boolean; gt_possible?: boolean };
 const REASON_LABEL: Record<string, string> = { no_shared: "Chưa có mã dùng chung QĐ 2010", no_price: "Chưa có giá BHYT theo NQ (PL III.1)", ready: "Đủ điều kiện, cần đẩy bổ sung lên cổng" };
 const priceText = (min: number | null, max: number | null, n: number) => (n <= 0 || min === null ? "—" : min === max ? money(min) : `${money(min)} – ${money(max)} (${n} mức)`);
 
@@ -105,6 +105,8 @@ const ISSUES: { key: string; label: string }[] = [
   { key: "ready", label: "Chưa áp cổng: đủ mã và giá, cần đẩy bổ sung" },
   { key: "portal_no_price", label: "Đã áp cổng nhưng chưa có giá BHYT theo NQ" },
   { key: "price_mismatch", label: "Giá BHYT trên HIS lệch giá theo NQ" },
+  { key: "price_mismatch_gt", label: "Lệch giá NQ: nghi giá GT (gây tê), cần đối chiếu bảng giá GT" },
+  { key: "price_mismatch_other", label: "Lệch giá NQ: không nghi giá GT, cần đối chiếu mã/giá trên HIS" },
   { key: "portal_not_his", label: "Đã áp cổng, chưa có trên HIS" },
 ];
 
@@ -154,7 +156,8 @@ export function TechniqueCompareClient() {
     { key: "no_price", label: "Chưa áp cổng: chưa có giá BHYT theo NQ", n: s.scope_no_price },
     { key: "ready", label: "Chưa áp cổng: đủ điều kiện, cần đẩy bổ sung", n: s.scope_ready },
     { key: "portal_no_price", label: "Đã áp cổng nhưng chưa có giá theo NQ", n: s.scope_portal_no_price },
-    { key: "price_mismatch", label: "Giá BHYT trên HIS lệch giá NQ", n: s.scope_price_mismatch },
+    { key: "price_mismatch_gt", label: "Lệch giá NQ: nghi giá GT (gây tê)", n: s.scope_price_mismatch_gt ?? 0 },
+    { key: "price_mismatch_other", label: "Lệch giá NQ: không nghi giá GT", n: (s.scope_price_mismatch ?? 0) - (s.scope_price_mismatch_gt ?? 0) },
   ] : [];
 
   return (
@@ -189,7 +192,7 @@ export function TechniqueCompareClient() {
                   <td>{r.equiv_code ? <span className="code-pill">{r.equiv_code}</span> : <span className="subline">Chưa có mã dùng chung</span>}</td>
                   <td>{r.on_portal ? <><span className="status-badge success">Đã áp</span>{r.variants_total > 1 ? <span className="subline">{r.variants_on_portal}/{r.variants_total} biến thể</span> : null}</> : <><span className="status-badge danger">Chưa áp</span>{r.not_portal_reason ? <span className="subline">{REASON_LABEL[r.not_portal_reason]}</span> : null}</>}</td>
                   <td className="tc-num">{priceText(r.nq_price_min, r.nq_price_max, r.nq_price_count)}</td>
-                  <td>{r.on_his ? <><span className="code-pill">{r.his_code}</span>{r.his_name ? <span className="subline">{r.his_name}</span> : null}<span className={`subline${r.price_mismatch ? " text-danger" : ""}`}>Giá BHYT: {money(r.his_price_bhyt)}{r.price_mismatch ? " (lệch giá NQ)" : ""}</span></> : <span className="subline">Chưa có trên HIS</span>}</td>
+                  <td>{r.on_his ? <><span className="code-pill">{r.his_code}</span>{r.his_name ? <span className="subline">{r.his_name}</span> : null}<span className={`subline${r.price_mismatch ? " text-danger" : ""}`}>Giá BHYT: {money(r.his_price_bhyt)}{r.price_mismatch ? (r.gt_possible ? " (lệch giá NQ, nghi giá GT)" : " (lệch giá NQ)") : ""}</span></> : <span className="subline">Chưa có trên HIS</span>}</td>
                 </tr>
                 {open === r.code ? <VariantRows code={r.code} colSpan={6} /> : null}
               </Fragment>))}
