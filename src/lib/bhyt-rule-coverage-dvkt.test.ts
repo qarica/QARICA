@@ -33,6 +33,11 @@ const PAIRS: [string, string, string, "a" | "b" | "cheaper"][] = [
   ["XRAY_SHOULDER_TWO_VIEWS", "Chụp X-quang khớp vai thẳng", "Chụp X-quang khớp vai nghiêng", "b"],
   ["DSA_ANGIOGRAPHY_WITH_CARDIAC_INTERVENTION", "Đặt stent động mạch vành", "Chụp động mạch vành", "b"],
   ["THROMBUS_ASPIRATION_WITH_STENTING", "Nong và đặt stent động mạch vành", "Hút huyết khối", "b"],
+  ["IRIDECTOMY_WITH_TRABECULECTOMY_OR_LENS_EXTRACTION", "Phẫu thuật cắt bè củng giác mạc", "Phẫu thuật cắt mống mắt chu biên", "b"],
+  ["KERATOMETRY_WITH_IOL_POWER_MEASUREMENT", "Đo công suất thể thủy tinh nhân tạo bằng siêu âm", "Đo khúc xạ giác mạc Javal", "b"],
+  ["HYSTERECTOMY_WITH_ADNEXECTOMY", "Phẫu thuật mở bụng cắt tử cung hoàn toàn và hai phần phụ", "Phẫu thuật mở bụng cắt u buồng trứng hoặc cắt phần phụ", "b"],
+  ["ESOPHAGECTOMY_WITH_JEJUNOSTOMY", "Cắt thực quản, tạo hình thực quản bằng dạ dày không mở ngực", "Mở thông hỗng tràng", "b"],
+  ["RETROBULBAR_INJECTION_WITH_EYE_SURGERY", "Phẫu thuật tán nhuyễn thể thủy tinh bằng siêu âm (Phaco)", "Tiêm hậu nhãn cầu", "b"],
 ];
 
 describe("DVKT cặp không thanh toán đồng thời — mỗi cặp một test bắt đúng + không bắt nhầm", () => {
