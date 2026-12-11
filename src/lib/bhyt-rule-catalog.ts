@@ -16,17 +16,18 @@ import type { FindingDraft } from "./bhyt-review-engine";
 export type RuleCatalogEntry = { code: string; label: string; group: string; guide: string };
 export type RuleSetting = { rule_code: string; enabled: boolean; risk_override: "LOW" | "MEDIUM" | "HIGH" | null; note?: string | null };
 
+// dvkt đứng sau các nhóm cụ thể: DVKT_RULE_CODES gộp cả mã xét nghiệm/thuốc/PTTT/tham chiếu/hành chính nên phải để nhóm riêng đi trước khi khử trùng mã.
 const GROUPS: { id: string; title: string; labels: Record<string, string> }[] = [
   { id: "core", title: "Giá, ICD, khoa và trùng lặp", labels: Object.fromEntries(Object.entries(RULE_LABEL).filter(([k]) => !k.startsWith("XML_"))) },
   { id: "xml", title: "Chuẩn dữ liệu XML (QĐ 130/3176/3556/3276, CV 8216)", labels: Object.fromEntries(Object.entries(RULE_LABEL).filter(([k]) => k.startsWith("XML_"))) },
   { id: "dq", title: "Chất lượng dữ liệu", labels: DATA_QUALITY_LABEL as Record<string, string> },
   { id: "inpatient", title: "Giường, nằm ghép và công khám nội trú", labels: INPATIENT_RULE_LABEL as Record<string, string> },
   { id: "examfee", title: "Công khám", labels: EXAM_FEE_RULE_LABEL as Record<string, string> },
-  { id: "dvkt", title: "Dịch vụ kỹ thuật không thanh toán đồng thời", labels: DVKT_RULE_CODES as Record<string, string> },
   { id: "labdrug", title: "Xét nghiệm, thuốc, vật tư y tế, máu", labels: LAB_DRUG_RULE_CODES },
   { id: "pttt", title: "Phẫu thuật thủ thuật và chẩn đoán hình ảnh", labels: PTTT_CDHA_RULE_CODES },
   { id: "ref", title: "Đối chiếu danh mục tham chiếu", labels: REFERENCE_RULE_CODES },
   { id: "admin", title: "Hành chính, kê đơn và thời gian", labels: ADMIN_RULE_CODES },
+  { id: "dvkt", title: "Dịch vụ kỹ thuật không thanh toán đồng thời", labels: DVKT_RULE_CODES as Record<string, string> },
   { id: "notice", title: "Thông báo của BHXH/Bộ Y tế", labels: NOTICE_RULE_LABEL as Record<string, string> },
 ];
 
