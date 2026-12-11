@@ -3,7 +3,7 @@ import type { IssueType, RiskLevel } from "./bhyt-review";
 
 // Bộ máy rà soát rủi ro BHYT từ file xuất HIS. Hàm thuần (không đọc DB) để kiểm thử; dữ liệu tra cứu do API nạp vào ResolverContext.
 // KHÔNG lưu và KHÔNG yêu cầu định danh người bệnh: chỉ dùng mã ca/mã HSBA nội bộ.
-export type ReviewLine = { gender?: string | null; birth_date?: string | null; result_value?: number | null; device_code?: string | null; card_no?: string | null; card_from?: string | null; card_to?: string | null; treat_days?: number | null; treat_result?: string | null; order_at?: string | null; result_at?: string | null; admit_at?: string | null; discharge_at?: string | null; refused_amount?: number | null; result_date?: string | null; admit_date?: string | null; discharge_date?: string | null; bed_code?: string | null; pay_ratio?: number | null; benefit_rate?: number | null; group_code?: string | null; visit_type?: string | null; case_ref: string; patient_code?: string | null; department: string | null; icd: string | null; item_code: string; item_name: string | null; quantity: number | null; unit_price: number | null; amount: number | null; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
+export type ReviewLine = { gender?: string | null; birth_date?: string | null; result_value?: number | null; device_code?: string | null; card_no?: string | null; card_from?: string | null; card_to?: string | null; treat_days?: number | null; treat_result?: string | null; discharge_type?: string | null; order_at?: string | null; result_at?: string | null; admit_at?: string | null; discharge_at?: string | null; refused_amount?: number | null; result_date?: string | null; admit_date?: string | null; discharge_date?: string | null; bed_code?: string | null; pay_ratio?: number | null; benefit_rate?: number | null; group_code?: string | null; visit_type?: string | null; case_ref: string; patient_code?: string | null; department: string | null; icd: string | null; item_code: string; item_name: string | null; quantity: number | null; unit_price: number | null; amount: number | null; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
 export type FindingDraft = { case_ref: string; patient_code?: string | null; department: string | null; rule_code: string; issue_type: IssueType; risk_level: RiskLevel; item_code: string; item_name: string | null; amount_at_risk: number | null; description: string; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
 export type ResolverContext = {
   /** Trần giá BHYT (theo NQ) theo mã mục (chữ thường). Không có thì bỏ qua kiểm tra giá. */
@@ -95,6 +95,7 @@ export const LINE_ALIASES: Record<Exclude<keyof ReviewLine, "order_at" | "result
   birth_date: ["ngay sinh", "ngay thang nam sinh"],
   treat_days: ["so ngay dtri", "so ngay dieu tri"],
   treat_result: ["ket qua dtri", "ket qua dieu tri"],
+  discharge_type: ["ma loai ra vien", "loai ra vien", "ma loai rv"],
   result_value: ["ket qua xet nghiem", "ket qua xn", "gia tri ket qua", "ket qua can lam sang", "ket qua cls"],
   device_code: ["ma may", "ma thiet bi"],
   card_no: ["ma the bhyt", "so the bhyt", "ma the"],
@@ -130,7 +131,7 @@ const extraOf = (get: (f: keyof ReviewLine) => unknown): Partial<ReviewLine> => 
     order_at: parseDateTime(get("order_date")), result_at: parseDateTime(get("result_date")), admit_at: parseDateTime(get("admit_date")), discharge_at: parseDateTime(get("discharge_date")),
     result_date: parseDate(get("result_date")) || null, admit_date: parseDate(get("admit_date")) || null, discharge_date: parseDate(get("discharge_date")) || null,
     bed_code: t("bed_code") || null, pay_ratio: parseNumber(get("pay_ratio")), benefit_rate: parseNumber(get("benefit_rate")), group_code: t("group_code") || null, visit_type: t("visit_type") || null,
-    gender: t("gender") || null, birth_date: parseDate(get("birth_date")) || null, result_value: parseNumber(get("result_value")), device_code: t("device_code") || null, card_no: t("card_no") || null, card_from: parseDate(get("card_from")) || null, card_to: parseDate(get("card_to")) || null, treat_days: parseNumber(get("treat_days")), treat_result: t("treat_result") || null,
+    gender: t("gender") || null, birth_date: parseDate(get("birth_date")) || null, result_value: parseNumber(get("result_value")), device_code: t("device_code") || null, card_no: t("card_no") || null, card_from: parseDate(get("card_from")) || null, card_to: parseDate(get("card_to")) || null, treat_days: parseNumber(get("treat_days")), treat_result: t("treat_result") || null, discharge_type: t("discharge_type") || null,
   };
 };
 
