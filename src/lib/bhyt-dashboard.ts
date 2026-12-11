@@ -14,7 +14,7 @@ export type Money = { n: number; amount: number; rejected: number };
 const zero = (): Money => ({ n: 0, amount: 0, rejected: 0 });
 const add = (m: Money, r: DashRow) => { m.n++; m.amount += r.amount_at_risk ?? 0; if (r.status === "REJECTED") m.rejected += r.amount_at_risk ?? 0; };
 
-export type DoctorRow = { staff_code: string; practitioner_id: string | null; quarterly: Money; topic: Money; other: Money; total: Money };
+export type DoctorRow = { staff_code: string; practitioner_id: string | null; quarterly: Money; topic: Money; inspection: Money; other: Money; total: Money };
 export type Dashboard = {
   counted_rows: number; deduped_away: number; self_check_rows: number;
   total: Money; cases: number;
@@ -55,9 +55,9 @@ export function buildDashboard(rows: DashRow[], batches: Map<string, DashBatch>,
     add(get(per, r._batch.period ?? "(không kỳ)"), r);
     const code = (r.ordering_staff_code ?? "").trim() || "(chưa có mã)";
     let d = docs.get(code);
-    if (!d) { d = { staff_code: code, practitioner_id: r.ordering_practitioner_id ?? null, quarterly: zero(), topic: zero(), other: zero(), total: zero() }; docs.set(code, d); }
+    if (!d) { d = { staff_code: code, practitioner_id: r.ordering_practitioner_id ?? null, quarterly: zero(), topic: zero(), inspection: zero(), other: zero(), total: zero() }; docs.set(code, d); }
     add(d.total, r);
-    add(r._batch.kind === "QUARTERLY" ? d.quarterly : r._batch.kind === "TOPIC" ? d.topic : d.other, r);
+    add(r._batch.kind === "QUARTERLY" ? d.quarterly : r._batch.kind === "TOPIC" ? d.topic : r._batch.kind === "INSPECTION" ? d.inspection : d.other, r);
   }
   const sortMoney = <T extends { money: Money }>(a: T[]) => a.sort((x, y) => y.money.amount - x.money.amount || y.money.n - x.money.n);
   return {

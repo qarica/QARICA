@@ -5,6 +5,7 @@ import { buildDashboard, dedupeKey, previousYear, sameQuarterLastYear, type Dash
 const batches = new Map<string, DashBatch>([
   ["q", { id: "q", kind: "QUARTERLY", period: "2026-Q3", object_type: "TECHNIQUE" }],
   ["t", { id: "t", kind: "TOPIC", period: "2026-Q3", object_type: "DRUG" }],
+  ["i", { id: "i", kind: "INSPECTION", period: "2026-Q3", object_type: null }],
   ["s", { id: "s", kind: "SELF_CHECK", period: null, object_type: null }],
   ["q25", { id: "q25", kind: "QUARTERLY", period: "2025-Q3", object_type: "TECHNIQUE" }],
 ]);
@@ -31,6 +32,11 @@ describe("tổng hợp tiền theo bác sĩ (sổ rà soát BHYT)", () => {
     const cc01 = d.by_doctor.find((x) => x.staff_code === "CC01")!;
     expect(cc01.quarterly.amount).toBe(500); expect(cc01.topic.amount).toBe(700); expect(cc01.total.amount).toBe(1200);
     expect(d.by_doctor[0].staff_code).toBe("CC01");
+  });
+  it("thanh tra cộng vào tiền, có cột riêng theo bác sĩ và không lẫn vào cột khác", () => {
+    const d = buildDashboard([row({ amount_at_risk: 500 }), row({ case_ref: "C7", batch_id: "i", amount_at_risk: 300, review_date: "2026-09-01" })], batches, { year: "2026" });
+    const cc01 = d.by_doctor.find((x) => x.staff_code === "CC01")!;
+    expect(cc01.inspection.amount).toBe(300); expect(cc01.quarterly.amount).toBe(500); expect(cc01.other.amount).toBe(0); expect(cc01.total.amount).toBe(800);
   });
   it("lọc theo năm/quý của lô và so sánh cùng kỳ năm trước", () => {
     const rows = [row({}), row({ batch_id: "q25", case_ref: "OLD", amount_at_risk: 400 })];
