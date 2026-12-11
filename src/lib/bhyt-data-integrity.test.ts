@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DRUG_CONTRA_ICD, DRUG_CONTRA_PAIRS, DRUG_MIN_AGE } from "./bhyt-drug-safety-data";
+import { isKnownIcdCategory } from "./bhyt-icd10-categories";
 import { DRUG_GRADE_RULES } from "./bhyt-drug-grade-data";
 
 // Dữ liệu tham chiếu sinh từ Excel của bệnh viện: đầu vào sai thì kết luận sai, nên khóa các lỗi đã từng gặp.
@@ -10,6 +11,13 @@ describe("toàn vẹn dữ liệu an toàn thuốc", () => {
   });
   it("lý do ghi kèm nhắc tới van tim/cơ tim thì mã phải thuộc chương I (từng gặp 'L35.0, L42' do gõ nhầm I→L)", () => {
     for (const c of DRUG_CONTRA_ICD) if (/van|c[ơo] tim/i.test(c.why ?? "") && /(hẹp|hep)/i.test(c.why ?? "")) for (const x of c.icd) expect(x[0]).toBe("I");
+  });
+  it("mọi mã ICD trong dữ liệu thuộc nhóm có thật của ICD-10 (WHO 2010 + bổ sung)", () => {
+    const bad = codes.filter(({ x }) => !isKnownIcdCategory(x)).map(({ x }) => x);
+    expect(bad).toEqual([]);
+    expect(isKnownIcdCategory("U52")).toBe(false);
+    expect(isKnownIcdCategory("L35.0")).toBe(false);
+    expect(isKnownIcdCategory("I35.0")).toBe(true);
   });
   it("lisinopril+HCTZ hẹp van ĐMC dùng đúng I35.0, I42", () => {
     const r = DRUG_CONTRA_ICD.find((c) => c.drugs.some((d) => d.join("+") === "lisinopril+hydroclorothiazid") && c.icd.includes("I35.0"));
