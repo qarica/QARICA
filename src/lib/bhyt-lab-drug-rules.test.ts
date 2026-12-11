@@ -35,6 +35,9 @@ describe("PL6 xét nghiệm", () => {
     expect(rules([L("Định lượng Bilirubin toàn phần"), L("Định lượng Bilirubin trực tiếp"), L("Định lượng Bilirubin gián tiếp", { order_date: "2026-03-02" })])).not.toContain("LAB_BILIRUBIN_INDIRECT_WITH_TOTAL_DIRECT");
     expect(rules([L("Định lượng Albumin"), L("Định lượng Protein toàn phần"), L("Tỷ lệ A/G")])).toContain("LAB_AG_RATIO_WITH_ALBUMIN_GLOBULIN");
     expect(rules([L("Định lượng Albumin"), L("Tỷ lệ A/G")])).not.toContain("LAB_AG_RATIO_WITH_ALBUMIN_GLOBULIN");
+    expect(rules([L("Định lượng CRP/CRPhs"), L("Định lượng Pro-calcitonin [Máu]")])).toContain("LAB_CRP_WITH_PROCALCITONIN");
+    expect(rules([L("Định lượng CRP/CRPhs")])).not.toContain("LAB_CRP_WITH_PROCALCITONIN");
+    expect(rules([L("Định lượng CRP/CRPhs"), L("Định lượng Pro-calcitonin [Máu]", { order_date: "2026-03-02" })])).not.toContain("LAB_CRP_WITH_PROCALCITONIN");
   });
   it("Pro-GRP không có ung thư phổi; troponin không có bệnh tim", () => {
     expect(rules([L("Định lượng Pro-GRP", { icd: "J18" })])).toContain("LAB_NEED_PRO_GRP_NO_SCLC");
