@@ -35,3 +35,18 @@ describe("toàn vẹn dữ liệu an toàn thuốc", () => {
     for (const r of DRUG_GRADE_RULES) { expect(r.key).toMatch(/^[a-z]+$/); expect(r.grades.length).toBeGreaterThan(0); }
   });
 });
+
+import { DRUG_INTERACTIONS_QD5948 } from "./bhyt-drug-interaction-data";
+describe("QĐ 5948 Bảng 3.1: dữ liệu tương tác thuốc", () => {
+  it("đủ số dòng, tên thuốc sạch (chữ thường, không số/ngoặc), không tự tương tác, STT 1–633 đủ (trừ STT 150 là nhóm thuốc không có hoạt chất)", () => {
+    expect(DRUG_INTERACTIONS_QD5948.length).toBeGreaterThanOrEqual(633);
+    const stts = new Set(DRUG_INTERACTIONS_QD5948.map((p) => p.stt));
+    for (let i = 1; i <= 633; i++) if (i !== 150) expect(stts.has(i), `thiếu STT ${i}`).toBe(true);
+    for (const p of DRUG_INTERACTIONS_QD5948) {
+      for (const n of [...p.a, ...p.b]) expect(n, `STT ${p.stt}`).toMatch(/^[a-z]+( [a-z]+)*$/);
+      expect(p.a.join("+")).not.toBe(p.b.join("+"));
+      expect(p.a.length + p.b.length).toBeGreaterThan(1);
+    }
+  });
+});
+

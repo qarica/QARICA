@@ -61,10 +61,17 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}):
     const unit = beds.find((l) => l.unit_price)?.unit_price ?? 0;
 
     if (beds.length) {
-      // GIƯ17: tổng ngày giường (đã nhân tỷ lệ) không quá (ngày ra − ngày vào + 1).
+      // GIƯ17: TT 39/2024 Điều 4c khoản 1: số ngày điều trị = ngày ra − ngày vào (tối thiểu 1 ngày nếu nằm 4–24 giờ); chỉ được +1 khi người bệnh tử vong, nặng xin về
+      // (KET_QUA_DTRI 4/5/6) hoặc chuyển tuyến (MA_LOAI_RV 2). File không có cả hai cột này thì chưa biết trường hợp nào → giữ ngưỡng nới (+1) để không báo sai.
       if (dayOf(admitAt) && dayOf(dischargeAt)) {
-        const cap = diffDays(dayOf(admitAt)!, dayOf(dischargeAt)!) + 1;
-        if (bedTotal > cap + 1e-9) out.push(mk(beds[0], "BED_STATISTICAL_EXCESS", "MEDIUM", `Tổng ngày giường đề nghị ${bedTotal} (đã nhân tỷ lệ) lớn hơn ngày ra − ngày vào + 1 = ${cap} (${dayOf(admitAt)} → ${dayOf(dischargeAt)}).`, money((bedTotal - cap) * unit) || null));
+        const result = group.map((l) => l.treat_result?.trim()).find(Boolean) ?? null;
+        const dtype = group.map((l) => l.discharge_type?.trim()).find(Boolean) ?? null;
+        const known = result !== null || dtype !== null;
+        const plusOne = (result !== null && /^[456]$/.test(result)) || dtype === "2";
+        const diff = diffDays(dayOf(admitAt)!, dayOf(dischargeAt)!);
+        const cap = !known || plusOne ? diff + 1 : Math.max(1, diff);
+        const rule = !known ? "ngày ra − ngày vào + 1" : plusOne ? "ngày ra − ngày vào + 1 (tử vong/nặng xin về/chuyển tuyến)" : "ngày ra − ngày vào (TT 39/2024 Điều 4c khoản 1b)";
+        if (bedTotal > cap + 1e-9) out.push(mk(beds[0], "BED_STATISTICAL_EXCESS", "MEDIUM", `Tổng ngày giường đề nghị ${bedTotal} (đã nhân tỷ lệ) lớn hơn ${rule} = ${cap} (${dayOf(admitAt)} → ${dayOf(dischargeAt)}).`, money((bedTotal - cap) * unit) || null));
       }
       // GIƯ19: ≤ 4 giờ trừ toàn bộ tiền giường; > 4 giờ và < 24 giờ chỉ tính 01 giường.
       if (stayMin !== null) {

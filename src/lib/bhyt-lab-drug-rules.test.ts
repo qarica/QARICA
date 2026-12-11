@@ -90,6 +90,14 @@ describe("an toàn thuốc theo dữ liệu tham chiếu", () => {
     expect(rules([L("Levofloxacin 500mg")])).not.toContain("DRUG_SAFETY_AGE");
     expect(rules([L("Diacerein 50mg", { birth_date: "1950-01-01", icd: "M17.1" })])).toContain("DRUG_AGE_MAX_DIACEREIN");
   });
+  it("QĐ 5948 Bảng 3.1: cặp tuyệt đối mức CAO, cặp có điều kiện mức TRUNG BÌNH, kèm số STT", () => {
+    const find = (names: string[]) => runLabDrugChecks(names.map((n, i) => L(n, { item_code: `Z${i}` })) as never).filter((f) => f.rule_code === "DRUG_SAFETY_PAIR");
+    const abs = find(["Domperidon 10mg", "Roxithromycin 150mg"]);
+    expect(abs).toHaveLength(1); expect(abs[0].risk_level).toBe("HIGH"); expect(abs[0].description).toContain("STT 301");
+    const cond = find(["Warfarin 5mg", "Tamoxifen 20mg"]);
+    expect(cond.length).toBeGreaterThan(0); expect(cond[0].risk_level).toBe("MEDIUM");
+    expect(find(["Domperidon 10mg", "Paracetamol 500mg"])).toEqual([]);
+  });
   it("cặp thuốc chống chỉ định phối hợp cùng ngày; khác ngày thì không", () => {
     expect(rules([L("Diclofenac 75mg", { item_code: "D1" }), L("Ketorolac 30mg", { item_code: "D2" })])).toContain("DRUG_SAFETY_PAIR");
     expect(rules([L("Diclofenac 75mg"), L("Ketorolac 30mg", { order_date: "2026-03-05" })])).not.toContain("DRUG_SAFETY_PAIR");

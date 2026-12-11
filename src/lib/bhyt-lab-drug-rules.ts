@@ -3,6 +3,7 @@ import { icdMatches } from "./bhyt-review-engine";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 import type { PairRule } from "./bhyt-dvkt-rules";
 import { DRUG_CONTRA_ICD, DRUG_CONTRA_PAIRS, DRUG_MIN_AGE, type DrugName } from "./bhyt-drug-safety-data";
+import { DRUG_INTERACTIONS_QD5948 } from "./bhyt-drug-interaction-data";
 
 // Chuyên đề giám định BHYT Phụ lục 6 (xét nghiệm), Phụ lục 7 (thuốc), Phụ lục 8 (vật tư y tế): nhận diện theo TÊN dịch vụ/thuốc, không phụ thuộc mã nội bộ.
 // Chỉ phần kiểm tra được bằng tên + số lượng + ngày + ICD của ca. Các chuyên đề cần kết quả xét nghiệm (albumin, creatinin...), hạng bệnh viện,
@@ -128,6 +129,16 @@ const MAX_AGE = [{ id: "DIACEREIN", test: /diacerein/, maxAge: 65 }];
 
 const NEED_DRUG_ICD_SKIP_SURGERY = /^phau thuat|^cat |^mo |^khau /;
 
+// Cặp tương tác chống chỉ định: QĐ 5948/QĐ-BYT (Bảng 3.1, đầy đủ) + các cặp trong sheet khoa Dược chưa có trong QĐ. Tuyệt đối xếp trước, có điều kiện sau, để khi cùng một dòng trùng nhiều cặp thì mức cao được giữ.
+type DrugPairRule = { a: DrugName; b: DrugName; stt?: number; cond?: boolean; why?: string };
+const pairKey = (a: DrugName, b: DrugName) => [a.join("+"), b.join("+")].sort().join("|");
+const QD_PAIR_KEYS = new Set(DRUG_INTERACTIONS_QD5948.map((p) => pairKey(p.a, p.b)));
+export const ALL_DRUG_PAIRS: DrugPairRule[] = [
+  ...DRUG_INTERACTIONS_QD5948.filter((p) => !p.cond),
+  ...DRUG_INTERACTIONS_QD5948.filter((p) => p.cond),
+  ...DRUG_CONTRA_PAIRS.filter((p) => !QD_PAIR_KEYS.has(pairKey(p.a, p.b))),
+];
+
 export const LAB_DRUG_RULE_CODES: Record<string, string> = {
   ...Object.fromEntries(LAB_DRUG_PAIRS.map((r) => [`LAB_PAIR_${r.id}`, r.label])),
   ...Object.fromEntries(INTERVALS.map((i) => [`LAB_INTERVAL_${i.id}`, i.label])),
@@ -150,7 +161,7 @@ export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }
   ...Object.fromEntries(DRUG_ICD.map((r) => [`DRUG_${r.deny ? "CONTRA" : "INDIC"}_${r.id}`, { title: r.label, todo: r.todo }])),
   DRUG_SAFETY_ICD: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_ICD, todo: "Thuốc có chống chỉ định với mã bệnh của ca (PL2, danh mục tương tác thuốc–bệnh). Rà lại chẩn đoán và y lệnh; sửa chỉ định hoặc giải trình nếu có lý do đặc biệt." },
   DRUG_SAFETY_AGE: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_AGE, todo: "Thuốc không dùng cho trẻ dưới độ tuổi quy định (PL2). Kiểm tra ngày sinh và y lệnh." },
-  DRUG_SAFETY_PAIR: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_PAIR, todo: "Hai thuốc chống chỉ định phối hợp (PL3) cùng ngày y lệnh; rà đơn và điều chỉnh." },
+  DRUG_SAFETY_PAIR: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_PAIR, todo: "Hai thuốc chống chỉ định phối hợp cùng ngày y lệnh (QĐ 5948/QĐ-BYT Bảng 3.1; một số cặp từ Phụ lục 3 của khoa Dược). Mức CAO: chống chỉ định phối hợp không kèm điều kiện. Mức TRUNG BÌNH: văn bản chỉ chống chỉ định ở bệnh nhân/chỉ định/đường dùng cụ thể — đọc cột xử trí của STT tương ứng. Rà đơn và điều chỉnh, hoặc giải trình lợi ích/nguy cơ trong hồ sơ." },
   DRUG_AGE_MAX_DIACEREIN: { title: LAB_DRUG_RULE_CODES.DRUG_AGE_MAX_DIACEREIN, todo: "Công văn 5543/QLD-ĐK: không dùng diacerein cho người từ 65 tuổi trở lên." },
   LAB_AFB_OVER_2_PER_DAY: { title: LAB_DRUG_RULE_CODES.LAB_AFB_OVER_2_PER_DAY, todo: "Giảm trừ từ lần thứ 3 trong cùng ngày y lệnh." },
   LAB_CROSSMATCH_OVER_UNITS: { title: LAB_DRUG_RULE_CODES.LAB_CROSSMATCH_OVER_UNITS, todo: "Phản ứng hòa hợp thực hiện 01 lần/01 túi máu; giảm trừ phần vượt số túi máu." },
@@ -245,9 +256,18 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
         for (const m of MAX_AGE) if (m.test.test(k) && age >= m.maxAge) out.push(mk(l, "DRUG_AGE_MAX_DIACEREIN", "HIGH", `Người bệnh ${fmtAge(age)}, diacerein không dùng từ ${m.maxAge} tuổi trở lên. Cơ sở: CV 5543/QLD-ĐK.`));
       }
     }
-    for (const p of DRUG_CONTRA_PAIRS) {
+    const drugBlob = drugLines.map((x) => x.k).join(" | ");
+    for (const p of ALL_DRUG_PAIRS) {
+      if (!drugBlob.includes(p.a[0]) || !drugBlob.includes(p.b[0])) continue;
       const A = drugLines.filter((x) => hasDrug(x.k, p.a)); const B = drugLines.filter((x) => hasDrug(x.k, p.b));
-      for (const y of B) { const x = A.find((c) => c.l !== y.l && sameDay(c.l, y.l)); if (x) out.push(mk(y.l, "DRUG_SAFETY_PAIR", "HIGH", `${p.b.join(" + ")} dùng cùng ngày với ${x.l.item_name ?? p.a.join(" + ")}: cặp chống chỉ định phối hợp. Cơ sở: Phụ lục 3 cảnh báo tương tác thuốc.`)); }
+      for (const y of B) {
+        const x = A.find((c) => c.l !== y.l && sameDay(c.l, y.l)); if (!x) continue;
+        const basis = p.stt ? `QĐ 5948/QĐ-BYT Bảng 3.1 STT ${p.stt}` : "Phụ lục 3 cảnh báo tương tác thuốc";
+        const why = p.why ? ` Hậu quả: ${p.why}` : "";
+        out.push(p.cond
+          ? mk(y.l, "DRUG_SAFETY_PAIR", "MEDIUM", `${p.b.join(" + ")} dùng cùng ngày với ${x.l.item_name ?? p.a.join(" + ")}: cặp chỉ chống chỉ định trong một số trường hợp cụ thể (bệnh nhân/chỉ định/đường dùng) — đối chiếu hồ sơ.${why} Cơ sở: ${basis}.`)
+          : mk(y.l, "DRUG_SAFETY_PAIR", "HIGH", `${p.b.join(" + ")} dùng cùng ngày với ${x.l.item_name ?? p.a.join(" + ")}: cặp chống chỉ định phối hợp.${why} Cơ sở: ${basis}.`));
+      }
     }
 
     // Thuốc: chỉ định / chống chỉ định theo ICD của ca.

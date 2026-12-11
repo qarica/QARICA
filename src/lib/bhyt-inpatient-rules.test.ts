@@ -15,6 +15,17 @@ describe("PL2 tiền giường", () => {
     expect(rules([bed({ ...stay, quantity: 2 })])).not.toContain("BED_STATISTICAL_EXCESS");
     expect(rules([bed({ ...stay, quantity: 2, pay_ratio: 50 })])).not.toContain("BED_STATISTICAL_EXCESS");
   });
+  it("giường thừa theo TT 39/2024 Điều 4c: ra − vào, chỉ +1 khi tử vong/nặng xin về/chuyển tuyến", () => {
+    // vào 10/12, ra 11/12: ngày ra − ngày vào = 1; đề nghị 2 ngày.
+    expect(rules([bed({ ...stay, quantity: 2, treat_result: "1" })])).toContain("BED_STATISTICAL_EXCESS");
+    expect(rules([bed({ ...stay, quantity: 2, discharge_type: "1" })])).toContain("BED_STATISTICAL_EXCESS");
+    expect(rules([bed({ ...stay, quantity: 2, treat_result: "5" })])).not.toContain("BED_STATISTICAL_EXCESS");
+    expect(rules([bed({ ...stay, quantity: 2, treat_result: "6" })])).not.toContain("BED_STATISTICAL_EXCESS");
+    expect(rules([bed({ ...stay, quantity: 2, treat_result: "2", discharge_type: "2" })])).not.toContain("BED_STATISTICAL_EXCESS");
+    expect(rules([bed({ ...stay, quantity: 1, treat_result: "1" })])).not.toContain("BED_STATISTICAL_EXCESS");
+    // cùng ngày vào/ra (4–24 giờ) vẫn được 1 ngày
+    expect(rules([bed({ admit_at: "2026-12-10T08:00", discharge_at: "2026-12-10T20:00", quantity: 1, treat_result: "1" })])).not.toContain("BED_STATISTICAL_EXCESS");
+  });
   it("nằm viện ≤ 4 giờ có tiền giường; < 24 giờ chỉ 1 giường", () => {
     expect(rules([bed({ admit_at: "2026-12-10T08:00", discharge_at: "2026-12-10T11:30" })])).toEqual(["BED_SHORT_STAY"]);
     const f = run([bed({ admit_at: "2026-12-10T08:00", discharge_at: "2026-12-11T06:00", quantity: 2 })]);
