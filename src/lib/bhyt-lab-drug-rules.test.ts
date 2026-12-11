@@ -111,6 +111,23 @@ describe("PL8 VTYT", () => {
   });
 });
 
+describe("TT 24/2025 thiết bị y tế", () => {
+  it("thủy tinh thể nhân tạo vượt 3 triệu từ 01/9/2025", () => {
+    const f = runLabDrugChecks([L("Thủy tinh thể nhân tạo mềm", { order_date: "2025-10-01", unit_price: 5_000_000, amount: 5_000_000 })] as never).find((x) => x.rule_code === "VTYT_IOL_OVER_PRICE_CAP");
+    expect(f?.amount_at_risk).toBe(2_000_000);
+    expect(rules([L("Thủy tinh thể nhân tạo mềm", { order_date: "2025-08-01", unit_price: 5_000_000, amount: 5_000_000 })])).not.toContain("VTYT_IOL_OVER_PRICE_CAP");
+    expect(rules([L("Thủy tinh thể nhân tạo mềm", { order_date: "2025-10-01", unit_price: 3_000_000, amount: 3_000_000 })])).not.toContain("VTYT_IOL_OVER_PRICE_CAP");
+  });
+  it("stent phủ thuốc: 5 stent giá 36 triệu → rủi ro = 18+24+24+36 triệu... theo công thức 1/2, 1/3, 1/3, 0", () => {
+    const f = runLabDrugChecks([L("Stent mạch vành phủ thuốc", { order_date: "2025-10-01", quantity: 5, unit_price: 36_000_000, amount: 180_000_000 })] as never).find((x) => x.rule_code === "VTYT_STENT_MULTI_PAYMENT");
+    expect(f?.risk_level).toBe("HIGH");
+    // stent 2: 36-18=18; stent 3,4: 36-12=24 mỗi cái; stent 5: 36 → 18+24+24+36 = 102 triệu
+    expect(f?.amount_at_risk).toBe(102_000_000);
+    expect(rules([L("Stent mạch vành phủ thuốc", { order_date: "2025-10-01", quantity: 1, unit_price: 36_000_000, amount: 36_000_000 })])).not.toContain("VTYT_STENT_MULTI_PAYMENT");
+    expect(rules([L("Stent mạch vành phủ thuốc", { order_date: "2025-08-01", quantity: 2, unit_price: 36_000_000, amount: 72_000_000 })])).not.toContain("VTYT_STENT_MULTI_PAYMENT");
+  });
+});
+
 describe("đăng ký", () => {
   it("mọi mã quy tắc đều có nhãn + hướng xử lý và được chạy trong runDvktChecks", () => {
     for (const k of Object.keys(LAB_DRUG_RULE_CODES)) { expect(LAB_DRUG_RULE_GUIDE[k]?.todo, k).toBeTruthy(); expect(DVKT_RULE_CODES[k]).toBe(LAB_DRUG_RULE_CODES[k]); }
