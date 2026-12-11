@@ -130,4 +130,23 @@ describe("thuốc theo hạng, gây tê chưa có giá, uACR", () => {
   it("đọc file danh sách chưa có giá gây tê", () => {
     expect(parseReferenceRows("NO_ANESTHESIA_PRICE", [["STT", "Mã tương đương", "Tên DVKT"], [1, "03.2222.0966", "FESS"]]).items[0].code).toBe("03.2222.0966");
   });
+  it("phẫu thuật có mã GT: ca có gây tê mà thanh toán mã không GT thì báo; đã dùng mã _GT, không có gây tê, hoặc chưa nạp danh mục thì không", () => {
+    const item = { kind: "ANESTHESIA_GT_TWIN", code: "03.3216.0399", name: null, name_key: null, period: null, valid_from: null, valid_to: null, attrs: { gt_code: "03.3216.0399_GT" } } as never;
+    const gt = (code: string) => L({ item_code: code, item_name: "Gây tê tủy sống", group_code: "7" });
+    const surg = (code: string) => L({ item_code: code, item_name: "Phẫu thuật bắc cầu mạch máu", group_code: "7" });
+    const codes = (lines: object[], items: object[]) => runReferenceChecks(lines as never, { items: items as never }).filter((f) => f.rule_code === "REF_PTTT_GT_PRICE_AVAILABLE");
+    const f = codes([surg("03.3216.0399"), gt("GT1")], [item]);
+    expect(f.length).toBe(1);
+    expect(f[0].item_code).toBe("03.3216.0399");
+    expect(f[0].amount_at_risk).toBeNull();
+    expect(codes([surg("03.3216.0399_GT"), gt("GT1")], [item]).length).toBe(0);
+    expect(codes([surg("03.3216.0399")], [item]).length).toBe(0);
+    expect(codes([surg("03.3216.0399"), gt("GT1")], []).length).toBe(0);
+    expect(codes([surg("03.9999.0001"), gt("GT1")], [item]).length).toBe(0);
+  });
+  it("đọc file mã GT: mã đuôi _GT được quy về mã gốc, giữ mã GT trong attrs", () => {
+    const r = parseReferenceRows("ANESTHESIA_GT_TWIN", [["STT", "Mã DVKT dùng chung (MA_DICH_VU)", "Tên kỹ thuật theo TT23/2024/TT-BYT"], [1, "03.3216.0399_GT", "Phẫu thuật bắc cầu mạch máu"]]);
+    expect(r.items[0].code).toBe("03.3216.0399");
+    expect(r.items[0].attrs.gt_code).toBe("03.3216.0399_GT");
+  });
 });
