@@ -111,3 +111,23 @@ describe("cấu trúc dữ liệu tham chiếu (route/UI/import)", () => {
     expect(read("src/components/bhyt-review-client.tsx")).toContain("<BhytReferencePanel");
   });
 });
+
+describe("thuốc theo hạng, gây tê chưa có giá, uACR", () => {
+  const base = { case_ref: "C1", patient_code: "P1", department: "K1", group_code: "3", item_code: "T1", quantity: 1, unit_price: 100, amount: 100 } as never;
+  const L = (o: Record<string, unknown>) => ({ ...(base as object), ...o }) as never;
+  const prof = (grade: string) => ({ kind: "HOSPITAL_PROFILE", code: "GRADE", name: null, name_key: null, period: null, valid_from: null, valid_to: null, attrs: { grade } }) as never;
+  it("meropenem ở hạng III bị cảnh báo, hạng I thì không; escitalopram không bị nhầm citalopram", () => {
+    const run = (grade: string, name: string) => runReferenceChecks([L({ item_name: name })], { items: [prof(grade)] }).filter((f) => f.rule_code === "REF_DRUG_GRADE_CONDITION");
+    expect(run("III", "Meropenem 1g").length).toBe(1);
+    expect(run("I", "Meropenem 1g").length).toBe(0);
+    expect(run("III", "Escitalopram 10mg").length).toBe(0);
+  });
+  it("gây tê kèm phẫu thuật thuộc danh sách chưa có giá gây tê", () => {
+    const item = { kind: "NO_ANESTHESIA_PRICE", code: "03.2222.0966", name: null, name_key: null, period: null, valid_from: null, valid_to: null, attrs: {} } as never;
+    const lines = [L({ item_code: "03.2222.0966", item_name: "FESS", group_code: "7" }), L({ item_code: "GT1", item_name: "Gây tê tại chỗ", group_code: "7" })];
+    expect(runReferenceChecks(lines, { items: [item] }).filter((f) => f.rule_code === "REF_PTTT_NO_ANESTHESIA_PRICE").length).toBe(1);
+  });
+  it("đọc file danh sách chưa có giá gây tê", () => {
+    expect(parseReferenceRows("NO_ANESTHESIA_PRICE", [["STT", "Mã tương đương", "Tên DVKT"], [1, "03.2222.0966", "FESS"]]).items[0].code).toBe("03.2222.0966");
+  });
+});

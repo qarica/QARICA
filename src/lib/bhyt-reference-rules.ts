@@ -2,6 +2,7 @@ import { normHeader } from "./technique-sources";
 import { icdMatches } from "./bhyt-review-engine";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 import type { Grade, ReferenceItem } from "./bhyt-reference-data";
+import { DRUG_GRADE_RULES } from "./bhyt-drug-grade-data";
 
 // Chuyên đề cần nguồn dữ liệu bổ sung (PL6–PL9): hạng bệnh viện, danh mục thuốc/VTYT/thiết bị của cơ sở, xuất nhập tồn phim, nhân viên y tế, thẻ BHYT, kết quả xét nghiệm.
 // Mỗi nhóm quy tắc CHỈ chạy khi có đủ nguồn của nó (danh mục chưa nạp / file không có cột thì bỏ qua, không kết luận). Là cảnh báo cần đối chiếu hồ sơ.
@@ -29,6 +30,8 @@ export const REFERENCE_RULE_CODES: Record<string, string> = {
   REF_LAB_ALBUMIN_ABOVE_THRESHOLD: "Albumin truyền khi albumin máu trên 2,5 g/dl",
   REF_LAB_METFORMIN_LOW_EGFR: "Metformin khi độ lọc cầu thận ước tính dưới 60",
   REF_GRADE_ZOLEDRONIC: "Zoledronic acid không đúng hạng bệnh viện theo chỉ định",
+  REF_PTTT_NO_ANESTHESIA_PRICE: "Gây tê tính kèm phẫu thuật chưa có giá gây tê",
+  REF_DRUG_GRADE_CONDITION: "Thuốc có điều kiện thanh toán theo hạng bệnh viện, cơ sở không thuộc hạng được thanh toán",
 };
 export const REFERENCE_RULE_GUIDE: Record<string, { title: string; todo: string }> = {
   REF_DRUG_NOT_IN_CATALOG: { title: REFERENCE_RULE_CODES.REF_DRUG_NOT_IN_CATALOG, todo: "Kiểm tra mã thuốc trên HIS với danh mục thuốc đã trúng thầu/được phê duyệt của cơ sở; thuốc không có trong danh mục thì không thanh toán." },
@@ -50,6 +53,8 @@ export const REFERENCE_RULE_GUIDE: Record<string, { title: string; todo: string 
   REF_CARD_MULTI_PER_PATIENT: { title: REFERENCE_RULE_CODES.REF_CARD_MULTI_PER_PATIENT, todo: "Cùng một người bệnh dùng nhiều mã thẻ trong cùng giai đoạn; kiểm tra thẻ nào đúng và loại bỏ lượt khám dùng thẻ sai." },
   REF_LAB_ALBUMIN_ABOVE_THRESHOLD: { title: REFERENCE_RULE_CODES.REF_LAB_ALBUMIN_ABOVE_THRESHOLD, todo: "TT 30/2018: albumin chỉ thanh toán khi albumin máu ≤ 2,5 g/dl (hoặc sốc, hội chứng suy hô hấp tiến triển); nếu không có thì giảm trừ." },
   REF_LAB_METFORMIN_LOW_EGFR: { title: REFERENCE_RULE_CODES.REF_LAB_METFORMIN_LOW_EGFR, todo: "Metformin chống chỉ định suy thận (độ thanh thải creatinin < 60 ml/phút theo tài liệu hướng dẫn). eGFR ở đây là ước tính CKD-EPI 2021 từ creatinin, tuổi, giới — cần đối chiếu độ thanh thải thực tế." },
+  REF_PTTT_NO_ANESTHESIA_PRICE: { title: REFERENCE_RULE_CODES.REF_PTTT_NO_ANESTHESIA_PRICE, todo: "Phẫu thuật này đã có giá gây mê nhưng chưa có giá gây tê trong bảng giá của tỉnh: không thanh toán riêng khoản gây tê. Đối chiếu hình thức vô cảm thực tế; nếu là gây mê thì ghi đúng dịch vụ gây mê." },
+  REF_DRUG_GRADE_CONDITION: { title: REFERENCE_RULE_CODES.REF_DRUG_GRADE_CONDITION, todo: "TT 20/2022 (Phụ lục I, cột ghi chú): thuốc chỉ được quỹ BHYT thanh toán khi dùng tại bệnh viện đúng hạng quy định (hoặc loại hình chuyên khoa nêu trong ngoại lệ). Đối chiếu hạng/loại hình cơ sở; nếu không thuộc diện được thanh toán thì xuất toán tiền thuốc." },
   REF_GRADE_ZOLEDRONIC: { title: REFERENCE_RULE_CODES.REF_GRADE_ZOLEDRONIC, todo: "TT 20/2022: zoledronic được thanh toán cho ung thư di căn xương ở bệnh viện hạng ĐB, I, II; loãng xương chỉ ở hạng ĐB, I (bệnh viện lão khoa TW, khoa cơ xương khớp)." },
 };
 
@@ -78,6 +83,7 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext): 
   const drugs = new Map(by("DRUG_CATALOG").filter((i) => i.code).map((i) => [lc(i.code), i]));
   const vtyts = new Map(by("VTYT_CATALOG").filter((i) => i.code).map((i) => [lc(i.code), i]));
   const equip = new Map(by("EQUIPMENT").filter((i) => i.code).map((i) => [lc(i.code), i]));
+  const noTe = new Set(by("NO_ANESTHESIA_PRICE").flatMap((i) => [lc(i.code)]));
   const byCase = new Map<string, ReviewLine[]>();
   for (const l of lines) { const k = l.case_ref.toLowerCase(); byCase.set(k, [...(byCase.get(k) ?? []), l]); }
 
@@ -98,6 +104,13 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext): 
       if (v?.attrs?.pay_separately === false) out.push(mk(l, "REF_VTYT_PAY_SEPARATELY", "MEDIUM", `VTYT ${l.item_code} ghi chú không thanh toán riêng trong danh mục của cơ sở.`));
       if (v?.attrs?.requires_procedure === true && !hasProcedure) out.push(mk(l, "REF_VTYT_NO_PROCEDURE", "MEDIUM", `VTYT ${l.item_code} ngoài cơ cấu giá phẫu thuật/thủ thuật nhưng ca không có phẫu thuật/thủ thuật.`));
       const vMax = Number(v?.attrs?.max_per_case); if (v && vMax > 0 && (l.quantity ?? 0) > vMax) out.push(mk(l, "REF_VTYT_OVER_LIMIT", "MEDIUM", `Số lượng ${l.quantity} vượt định mức ${vMax}/ca của danh mục VTYT.`));
+      // Gây tê tính kèm phẫu thuật chưa có giá gây tê.
+      if (noTe.size && /^gay te/.test(k) && g.some((x) => x !== l && noTe.has(lc(x.item_code)))) out.push(mk(l, "REF_PTTT_NO_ANESTHESIA_PRICE", "MEDIUM", `Ca có phẫu thuật nằm trong danh sách chưa có giá gây tê; không thanh toán riêng "${l.item_name}".`));
+      // Thuốc có điều kiện thanh toán theo hạng bệnh viện (TT 20/2022 Phụ lục I).
+      if (grade && (DRUG_GROUPS.has(l.group_code ?? "") || !l.group_code)) {
+        const r = DRUG_GRADE_RULES.find((x) => new RegExp(`(^|[^a-z])${x.key}`).test(k));
+        if (r && !r.grades.includes(grade)) out.push(mk(l, "REF_DRUG_GRADE_CONDITION", "MEDIUM", `${l.item_name}: quỹ BHYT chỉ thanh toán tại bệnh viện hạng ${r.grades.join(", ")} (hoặc ${r.except}); cơ sở hạng ${grade}.`));
+      }
       // Zoledronic theo hạng bệnh viện + chỉ định.
       if (grade && /zoledron/.test(k)) {
         const codes = icdListOf(l).length ? icdListOf(l) : [...new Set(g.flatMap(icdListOf))];
