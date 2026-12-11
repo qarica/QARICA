@@ -65,6 +65,13 @@ describe("DVKT cặp không thanh toán đồng thời — mỗi cặp một tes
       expect(run([la, { ...lb, case_ref: "LK2" }]).map((x) => x.rule_code)).not.toContain(code);
     });
   }
+  it("Nạo vét hạch cùng cắt gan/dạ dày chỉ báo bởi rule riêng, không báo trùng rule tổng quát", () => {
+    for (const a of ["Phẫu thuật cắt dạ dày", "Cắt gan nội soi"]) {
+      const codes = run([L(a, { item_code: "A1", unit_price: 500, amount: 500 }), L("Phẫu thuật nạo vét hạch", { item_code: "B1", unit_price: 300, amount: 300 })]).map((x) => x.rule_code);
+      expect(codes.filter((c) => c.startsWith("DVKT_PAIR_LYMPH_DISSECTION")).length).toBe(1);
+      expect(codes).not.toContain("DVKT_PAIR_LYMPH_DISSECTION_WITH_OTHER_SURGERY");
+    }
+  });
   it("DVKT_CHEST_DRAIN_REPEAT", () => {
     const f = run([L("Hút dẫn lưu màng phổi áp lực âm liên tục", { quantity: 3, unit_price: 100, amount: 300 })]).filter((x) => x.rule_code === "DVKT_CHEST_DRAIN_REPEAT");
     expect(f.length).toBe(1);
