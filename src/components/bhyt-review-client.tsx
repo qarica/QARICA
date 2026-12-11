@@ -112,7 +112,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
     try { const j = await call(`/api/bhyt-review/batches${batchFilter ? `?id=${batchFilter}` : ""}`, "GET"); setBatches(j.batches ?? []); setGroups(j.groups ?? []); } catch { /* danh sách lô chỉ để lọc */ }
   }, [canManage, batchFilter]);
   useEffect(() => { loadBatches(); }, [loadBatches]);
-  const importFieldsError = () => !importKind ? "Chọn loại nhập (tự kiểm tra, chuyên đề, giám định quý hoặc khác) trước khi ghi." : !importLabel.trim() ? "Nhập tên lô (ví dụ: Giám định quý 3/2026)." : (importKind === "TOPIC" || importKind === "QUARTERLY") && !importPeriod ? "Chọn quý của lô." : null;
+  const importFieldsError = () => !importKind ? "Chọn loại nhập (tự kiểm tra, chuyên đề, giám định quý, thanh tra hoặc khác) trước khi ghi." : !importLabel.trim() ? "Nhập tên lô (ví dụ: Giám định quý 3/2026)." : (importKind === "TOPIC" || importKind === "QUARTERLY" || importKind === "INSPECTION") && !importPeriod ? "Chọn quý của lô." : null;
   const createBatch = async (fileName: string): Promise<string> => (await call("/api/bhyt-review/batches", "POST", { kind: importKind, label: importLabel.trim(), period: importPeriod || null, object_type: importObject || null, source_file: fileName })).id;
 
   const [basicSalary, setBasicSalary] = useState("");
@@ -321,7 +321,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
             <div className="form-grid two">
               <label><span>Loại nhập *</span><select value={importKind} onChange={(e) => setImportKind(e.target.value)} aria-label="Loại nhập"><option value="">Chọn loại…</option>{BATCH_KINDS.map((k) => <option key={k} value={k}>{BATCH_KIND_LABEL[k]}</option>)}</select></label>
               <label><span>Tên lô *</span><input value={importLabel} onChange={(e) => setImportLabel(e.target.value)} placeholder="Ví dụ: Giám định quý 3/2026" aria-label="Tên lô" /></label>
-              <label><span>Quý{importKind === "TOPIC" || importKind === "QUARTERLY" ? " *" : ""}</span><select value={importPeriod} onChange={(e) => setImportPeriod(e.target.value)} aria-label="Quý của lô"><option value="">—</option>{quarterOptions().map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select></label>
+              <label><span>Quý{importKind === "TOPIC" || importKind === "QUARTERLY" || importKind === "INSPECTION" ? " *" : ""}</span><select value={importPeriod} onChange={(e) => setImportPeriod(e.target.value)} aria-label="Quý của lô"><option value="">—</option>{quarterOptions().map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select></label>
               <label><span>Đối tượng</span><select value={importObject} onChange={(e) => setImportObject(e.target.value)} aria-label="Đối tượng"><option value="">—</option>{OBJECT_TYPES.map((k) => <option key={k} value={k}>{OBJECT_LABEL[k]}</option>)}</select></label>
             </div>
             <p className="subline">Mỗi file là một lô: xem lại đúng thứ tự dòng như file gốc. Lô “Bệnh viện tự kiểm tra” không được cộng vào tiền theo quý, chuyên đề hay tổng hợp bác sĩ.</p>

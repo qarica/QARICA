@@ -38,10 +38,10 @@ export async function POST(request: Request) {
   const label = clean(b.label).slice(0, 120);
   const period = clean(b.period) || null;
   const objectType = clean(b.object_type) || null;
-  if (!(BATCH_KINDS as readonly string[]).includes(kind)) return NextResponse.json({ error: "Chọn loại nhập: tự kiểm tra, chuyên đề, giám định quý hoặc khác." }, { status: 400 });
+  if (!(BATCH_KINDS as readonly string[]).includes(kind)) return NextResponse.json({ error: "Chọn loại nhập: tự kiểm tra, chuyên đề, giám định quý, thanh tra hoặc khác." }, { status: 400 });
   if (!label) return NextResponse.json({ error: "Nhập tên lô (ví dụ: Giám định quý 3/2026)." }, { status: 400 });
   if (period !== null && !isPeriod(period)) return NextResponse.json({ error: "Quý không hợp lệ." }, { status: 400 });
-  if (kind !== "SELF_CHECK" && kind !== "OTHER" && !period) return NextResponse.json({ error: "Chọn quý cho lô chuyên đề/giám định quý." }, { status: 400 });
+  if (kind !== "SELF_CHECK" && kind !== "OTHER" && !period) return NextResponse.json({ error: "Chọn quý cho lô chuyên đề/giám định quý/thanh tra." }, { status: 400 });
   if (objectType !== null && !(OBJECT_TYPES as readonly string[]).includes(objectType)) return NextResponse.json({ error: "Đối tượng không hợp lệ." }, { status: 400 });
   const sourceFile = clean(b.source_file).split(/[\\/]/).pop()!.slice(0, 200) || null;
   const { data, error } = await ctx.admin.from("bhyt_import_batches").insert({ organization_id: ctx.organizationId, kind, label, period, source_file: sourceFile, object_type: objectType, created_by: ctx.user.id }).select("id").single();

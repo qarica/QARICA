@@ -7,7 +7,14 @@ describe("lô nhập sổ rà soát BHYT", () => {
     expect(COUNTS_TOWARD_TOTAL.SELF_CHECK).toBe(false);
     expect(COUNTS_TOWARD_TOTAL.QUARTERLY).toBe(true);
     expect(COUNTS_TOWARD_TOTAL.TOPIC).toBe(true);
-    expect(BATCH_KINDS).toHaveLength(4);
+    expect(COUNTS_TOWARD_TOTAL.INSPECTION).toBe(true);
+    expect(BATCH_KINDS).toHaveLength(5);
+  });
+  it("thanh tra là loại riêng, bắt buộc chọn quý (để vào tổng hợp theo kỳ), có trong ràng buộc cơ sở dữ liệu", () => {
+    expect(batchTitle({ kind: "INSPECTION", label: "Thanh tra BHXH TP" })).toBe("Thanh tra · Thanh tra BHXH TP");
+    const route = readFileSync("src/app/api/bhyt-review/batches/route.ts", "utf8");
+    expect(route).toContain('kind !== "SELF_CHECK" && kind !== "OTHER" && !period');
+    expect(readFileSync("supabase/migrations/20261211000004_bhyt_batch_kind_inspection_v1.sql", "utf8")).toContain("'INSPECTION'");
   });
   it("kiểm tra quý và nhãn", () => {
     expect(isPeriod("2026-Q3")).toBe(true);
