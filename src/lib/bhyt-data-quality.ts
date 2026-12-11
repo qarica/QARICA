@@ -14,6 +14,8 @@ export const DATA_QUALITY_LABEL = {
   DQ_INVALID_GENDER: "Giới tính mã hóa sai (chỉ 1, 2, 3)",
   DQ_ZERO_TREAT_DAYS: "Số ngày điều trị bằng 0 dù có thời gian nằm viện",
   DQ_EXAM_AFTER_DEATH: "Khám, chữa bệnh sau ngày tử vong",
+  DQ_TREAT_DAYS_MISMATCH: "Số ngày điều trị nội trú lệch so với ngày ra − ngày vào + 1",
+  DQ_LAST_ORDER_FAR_BEFORE_DISCHARGE: "Y lệnh cuối cách ngày ra viện hơn 7 ngày",
 } as const;
 export type DataQualityRuleCode = keyof typeof DATA_QUALITY_LABEL;
 
@@ -69,6 +71,28 @@ export function runDataQualityChecks(lines: ReviewLine[]): FindingDraft[] {
       if ((mins !== null && mins >= MIN_STAY_MINUTES) || days)
         push("DQ_ZERO_TREAT_DAYS", l, "MEDIUM", `SO_NGAY_DTRI = 0 nhưng thời gian ${admitAt} → ${dischargeAt}${mins !== null ? ` (${Math.floor(mins / 60)} giờ ${mins % 60} phút)` : ""}.`, "THIEU_HO_SO", null);
     }
+  }
+
+  // Nội trú (visit_type 03): SO_NGAY_DTRI so với ngày ra − ngày vào + 1; y lệnh cuối cách ngày ra > 7 ngày (CV 8216/BHXH-CĐBHYT — cảnh báo đối chiếu).
+  const dayNum = (d: string) => Math.floor(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 86_400_000);
+  const lastOrder = new Map<string, { day: string; line: ReviewLine }>();
+  for (const l of lines) {
+    if (l.visit_type?.trim() !== "03") continue;
+    const a = dayOf(l.admit_at ?? l.admit_date), d = dayOf(l.discharge_at ?? l.discharge_date);
+    if (a && d && l.treat_days !== null && l.treat_days !== undefined && !before(l.discharge_at ?? l.discharge_date, l.admit_at ?? l.admit_date) && once("DQ_TREAT_DAYS_MISMATCH", l)) {
+      const exp = dayNum(d) - dayNum(a) + 1;
+      if (l.treat_days > exp) push("DQ_TREAT_DAYS_MISMATCH", l, "MEDIUM", `SO_NGAY_DTRI = ${l.treat_days} lớn hơn ngày ra − ngày vào + 1 = ${exp} (${a} → ${d}).`, "THIEU_HO_SO", null);
+      else if (l.treat_days < exp && l.treat_days > 0) push("DQ_TREAT_DAYS_MISMATCH", l, "LOW", `SO_NGAY_DTRI = ${l.treat_days} nhỏ hơn ngày ra − ngày vào + 1 = ${exp} (${a} → ${d}). Đối chiếu trường hợp nghỉ/ra viện sớm trong ngày.`, "THIEU_HO_SO", null);
+    }
+    const od = dayOf(l.order_at ?? l.order_date);
+    const k = l.case_ref.toLowerCase();
+    const cur = lastOrder.get(k);
+    if (od && d && (!cur || od > cur.day)) lastOrder.set(k, { day: od, line: l });
+  }
+  for (const { day, line } of lastOrder.values()) {
+    const d = dayOf(line.discharge_at ?? line.discharge_date);
+    if (d && dayNum(d) - dayNum(day) > 7 && once("DQ_LAST_ORDER_FAR_BEFORE_DISCHARGE", line))
+      push("DQ_LAST_ORDER_FAR_BEFORE_DISCHARGE", line, "LOW", `Y lệnh cuối ngày ${day}, ra viện ${d} (cách ${dayNum(d) - dayNum(day)} ngày). Đối chiếu bệnh án: có điều trị/theo dõi trong khoảng này không.`, "THIEU_HO_SO", null);
   }
 
   // Khám/điều trị sau ngày tử vong: cần mã người bệnh + kết quả điều trị (5 = tử vong) + ngày ra/ngày y lệnh.
