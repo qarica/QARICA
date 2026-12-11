@@ -3,7 +3,7 @@ import { clean } from "@/lib/technique-catalog";
 import { techniqueApiContext } from "@/lib/technique-catalog-server";
 
 const PAGE_SIZE = 50;
-const ISSUES = ["on_portal", "not_portal", "no_shared", "no_price", "ready", "portal_no_price", "price_mismatch", "portal_not_his"] as const;
+const ISSUES = ["on_portal", "not_portal", "no_shared", "no_price", "ready", "portal_no_price", "price_mismatch", "price_mismatch_gt", "price_mismatch_other", "portal_not_his"] as const;
 const like = (value: string) => `%${value.replace(/[%_\\,()]/g, " ").trim()}%`;
 
 // Phạm vi quản trị lâm sàng = kỹ thuật BYT đã phê duyệt: mỗi dòng là một kỹ thuật được duyệt kèm trạng thái đã có trên HIS, đã áp cổng BHYT
@@ -22,6 +22,8 @@ export async function GET(request: Request) {
   else if (issue === "no_shared" || issue === "no_price" || issue === "ready") query = query.eq("not_portal_reason", issue);
   else if (issue === "portal_no_price") query = query.eq("on_portal", true).eq("nq_price_count", 0);
   else if (issue === "price_mismatch") query = query.eq("price_mismatch", true);
+  else if (issue === "price_mismatch_gt") query = query.eq("price_mismatch", true).eq("gt_possible", true);
+  else if (issue === "price_mismatch_other") query = query.eq("price_mismatch", true).eq("gt_possible", false);
   else if (issue === "portal_not_his") query = query.eq("on_portal", true).eq("on_his", false);
   if (q) query = query.or(`code.ilike.${like(q)},name.ilike.${like(q)},equiv_code.ilike.${like(q)},his_code.ilike.${like(q)},his_name.ilike.${like(q)}`);
   const { data, error, count } = await query.order("code", { ascending: true }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
