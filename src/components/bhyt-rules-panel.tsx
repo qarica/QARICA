@@ -52,6 +52,18 @@ export function BhytRulesPanel({ canManage, editable = false }: { canManage: boo
   }, [catalog, settings, q, group, state]);
   const offCount = [...settings.values()].filter((s) => !s.enabled).length;
 
+  // Tải danh sách quy tắc đang hiển thị (theo bộ lọc) dạng CSV UTF-8, mở được bằng Excel.
+  const downloadCsv = () => {
+    const cell = (v: unknown) => { let t = v === null || v === undefined ? "" : String(v).replace(/\s+/g, " ").trim(); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };
+    const lines = [["Mã quy tắc", "Tên quy tắc", "Nhóm", "Hướng dẫn xử lý / căn cứ", "Mức nguy cơ", "Trạng thái", "Ghi chú cấu hình"].map(cell).join(",")];
+    for (const r of rows) {
+      const st = settings.get(r.code);
+      lines.push([r.code, r.label, groupTitle.get(r.group) ?? r.group, r.guide, st?.risk_override ? RISK_LABEL[st.risk_override] : "Mặc định", st?.enabled === false ? "Tắt" : "Bật", st?.note ?? ""].map(cell).join(","));
+    }
+    const url = URL.createObjectURL(new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a"); a.href = url; a.download = `bo-quy-tac-bhyt-${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  };
+
   return (
     <section className="panel">
       <div className="panel-head"><h2>Quy tắc rà soát ({catalog.length})</h2></div>
@@ -63,6 +75,7 @@ export function BhytRulesPanel({ canManage, editable = false }: { canManage: boo
           <select value={group} onChange={(e) => setGroup(e.target.value)} aria-label="Nhóm quy tắc"><option value="">Mọi nhóm</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.title}</option>)}</select>
           <select value={state} onChange={(e) => setState(e.target.value as typeof state)} aria-label="Trạng thái"><option value="">Mọi trạng thái</option><option value="on">Đang bật</option><option value="off">Đã tắt</option><option value="changed">Có chỉnh cấu hình</option></select>
         </div>
+        <div className="toolbar-right"><button type="button" className="button secondary" onClick={downloadCsv} disabled={!rows.length}>Tải danh sách quy tắc (CSV, mở bằng Excel)</button></div>
       </div>
       <div className="table-wrap">
         <table>
