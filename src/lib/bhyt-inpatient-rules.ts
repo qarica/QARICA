@@ -1,6 +1,5 @@
 import { isBedDayLine, nameKey, normDeptKey, type FindingDraft, type ReviewLine } from "./bhyt-review-engine";
 import { minutesBetween } from "./technique-sources";
-import { runBedDailyTurnoverChecks, runSharedBedChecks } from "./bhyt-shared-bed";
 
 // Chuyên đề giám định BHYT về TIỀN GIƯỜNG (Phụ lục 2) và TIỀN KHÁM nội/ngoại trú (Phụ lục 1, phần cần giờ/liên ca).
 // Căn cứ: TT 39/2024/TT-BYT Điều 4b, 4c (giường nằm ghép, băng ca, nhiều khoa/ngày, khám bệnh); QĐ 3556/QĐ-BYT (TYLE_TT_DV, MA_GIUONG, SO_LUONG giường).
@@ -35,7 +34,7 @@ const CARE_GROUPS = new Set(["4", "5", "6", "7", "8", "9", "17", "18"]);
 export type InpatientCtx = { bedsByDept?: Map<string, number> };
 
 const amountOf = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
-const isBed = (l: ReviewLine) => isBedDayLine(l) || (!!l.group_code && DAY_BED_GROUPS.has(l.group_code.trim()));
+export const isBed = (l: ReviewLine) => isBedDayLine(l) || (!!l.group_code && DAY_BED_GROUPS.has(l.group_code.trim()));
 const ratio = (l: ReviewLine) => (l.pay_ratio ?? 100) / 100;
 const bedQty = (l: ReviewLine) => (l.quantity ?? 1) * ratio(l);
 const isExam = (l: ReviewLine) => /^kham\b/.test(nameKey(l.item_name ?? ""));
@@ -171,8 +170,6 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}):
       if (gap >= 0 && gap <= CHRONIC_VISIT_MIN_DAYS) out.push(mk(chronic[i].lines.find(isExam)!, "EXAM_CHRONIC_UNDER_3W", "LOW", `Khám ngoại trú ${chronic[i].icd.slice(0, 3)} cách lần trước (${chronic[i - 1].ref}, ${chronic[i - 1].start}) ${gap} ngày (≤ 21 ngày); bệnh mạn tính thường cấp thuốc 1 tháng/lần.`));
     }
   }
-
-  out.push(...runSharedBedChecks(lines, isBed), ...runBedDailyTurnoverChecks(lines, isBed));
 
   const uniq = new Map<string, FindingDraft>();
   for (const f of out) { const k = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}`; if (!uniq.has(k)) uniq.set(k, f); }

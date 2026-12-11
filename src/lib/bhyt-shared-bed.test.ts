@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import { runBedDailyTurnoverChecks, runSharedBedChecks } from "./bhyt-shared-bed";
+import { isBed } from "./bhyt-inpatient-rules";
+import { parseReviewLines } from "./bhyt-review-engine";
+import { csvToRows } from "./xlsx-rows";
 
 const B = (o: object) => ({ case_ref: "A", patient_code: "A", department: "Khoa Nội", item_code: "37.8B00.0001", item_name: "Ngày giường", bed_code: "H.1.001", quantity: 1, unit_price: 300000, benefit_rate: 80, pay_ratio: 100, order_at: "2026-12-10T00:00", result_at: "2026-12-10T23:59", ...o });
 const run = (l: object[]) => runSharedBedChecks(l as never, () => true);
@@ -35,5 +39,32 @@ describe("một mã giường > 6 lượt/ngày", () => {
   it("báo khi từ 7 người, không báo khi 6", () => {
     expect(runBedDailyTurnoverChecks(mk(7) as never, () => true).map((x) => x.rule_code)).toEqual(["BED_DAILY_TURNOVER_OVER_6"]);
     expect(runBedDailyTurnoverChecks(mk(6) as never, () => true)).toEqual([]);
+  });
+});
+
+describe("đường đọc file → quy tắc giường, khoa chưa ánh xạ", () => {
+  const header = "MA_LK,MA_BN,MA_KHOA,MA_BENH,MA_DICH_VU,TEN_DICH_VU,SO_LUONG,DON_GIA,THANH_TIEN,NGAY_YL,NGAY_KQ,MA_GIUONG,TYLE_TT_DV,MUC_HUONG,MA_NHOM";
+  const row = (lk: string, bn: string, giuong: string, yl: string, kq: string, khoa = "K99") => `${lk},${bn},${khoa},I10,37.8B00.0001,Ngày giường bệnh nội khoa,1,300000,300000,${yl},${kq},${giuong},100,80,15`;
+  const parse = (lines: string[]) => parseReviewLines(csvToRows([header, ...lines].join("\n"))).lines;
+  it("ghép 2 người trong cùng khoa dù khoa là mã chưa ánh xạ", () => {
+    const l = parse([row("A", "PA", "H001", "202610050800", "202610052000"), row("B", "PB", "H001", "202610050800", "202610052000")]);
+    const f = runSharedBedChecks(l, isBed);
+    expect(f.map((x) => `${x.case_ref}:${x.amount_at_risk}`).sort()).toEqual(["A:120000", "B:120000"]);
+  });
+  it("cùng mã giường ở hai khoa khác nhau không bị coi là ghép", () => {
+    const l = parse([row("A", "PA", "H001", "202610050800", "202610052000", "K1"), row("B", "PB", "H001", "202610050800", "202610052000", "K2")]);
+    expect(runSharedBedChecks(l, isBed)).toEqual([]);
+  });
+  it("trên 6 lượt/ngày một mã giường", () => {
+    const l = parse(Array.from({ length: 7 }, (_, i) => row(`R${i}`, `P${i}`, "H002", "202610060700", "202610060800")));
+    expect(runBedDailyTurnoverChecks(l, isBed).map((x) => x.rule_code)).toEqual(["BED_DAILY_TURNOVER_OVER_6"]);
+  });
+});
+
+describe("đường nối import", () => {
+  it("route gọi quy tắc giường với khoa đã ánh xạ hoặc mã khoa gốc", () => {
+    const src = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
+    expect(src).toContain("runSharedBedChecks(bedLines, isBed)");
+    expect(src).toContain("...bedDrafts");
   });
 });
