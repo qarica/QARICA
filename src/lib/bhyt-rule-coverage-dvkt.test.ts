@@ -1,0 +1,66 @@
+import { describe, expect, it } from "vitest";
+import { runDvktChecks } from "./bhyt-dvkt-rules";
+
+// Mỗi cặp DVKT không thanh toán đồng thời: (1) bắt đúng khi cùng ngày và loại đúng dòng; (2) không bắt khi chỉ có một dịch vụ; (3) không bắt khi khác ngày.
+const L = (name: string, o: object = {}) => ({ case_ref: "LK1", patient_code: "BN1", department: null, icd: null, item_code: name.slice(0, 8), item_name: name, quantity: 1, unit_price: 100, amount: 100, order_date: "2026-12-10", ordering_staff: null, performing_staff: null, ...o });
+const run = (l: object[]) => runDvktChecks(l as never);
+
+// [id, tên dịch vụ A, tên dịch vụ B, dòng bị loại: "b" = B (hoặc "a"), "cheaper" = dòng giá thấp]
+const PAIRS: [string, string, string, "a" | "b" | "cheaper"][] = [
+  ["DOPPLER_HEART_WITH_CONTRAST_ECHO", "Siêu âm tim cản âm", "Siêu âm Doppler tim", "b"],
+  ["COLON_ENDOSCOPY_WITH_GENERAL_ANESTHESIA", "Nội soi đại tràng", "Gây mê khác", "b"],
+  ["FNA_WITH_MGG_STAIN", "Nhuộm May-Grünwald-Giemsa", "Chọc hút kim nhỏ", "b"],
+  ["BACTERIAL_AUTO_ID_AND_RESISTANCE", "Vi khuẩn nuôi cấy và định danh hệ thống tự động", "Vi khuẩn kháng thuốc hệ thống tự động", "cheaper"],
+  ["EAR_MEDICATION_WITH_WAX_REMOVAL", "Lấy nút biểu bì ống tai", "Làm thuốc tai", "b"],
+  ["BLADDER_WASH_WITH_CATHETER", "Đặt sonde bàng quang", "Rửa bàng quang", "b"],
+  ["MASTOID_WITH_TYMPANOPLASTY", "Phẫu thuật tạo hình tai giữa", "Mở sào bào", "b"],
+  ["DOUGLAS_DRAIN_WITH_ABDOMINAL_SURGERY", "Phẫu thuật cắt ruột thừa", "Dẫn lưu cùng đồ Douglas", "b"],
+  ["TRACHEOSTOMY_WITH_THYROID_CARTILAGE_SURGERY", "Phẫu thuật mở sụn giáp dây thanh", "Mở khí quản", "b"],
+  ["LYMPH_DISSECTION_WITH_LIVER_RESECTION", "Cắt gan nội soi", "Nạo vét hạch", "b"],
+  ["LYMPH_DISSECTION_WITH_GASTRIC_SURGERY", "Phẫu thuật cắt dạ dày", "Nạo vét hạch", "b"],
+  ["INGUINAL_HERNIA_WITH_SPERMATIC_CYST", "Cắt nang thừng tinh một bên", "Phẫu thuật thoát vị bẹn", "b"],
+  ["LAPAROTOMY_WITH_ULCER_REPAIR", "Khâu lỗ thủng dạ dày", "Mở bụng thăm dò", "b"],
+  ["DURAL_REPAIR_WITH_BRAIN_TUMOR", "Phẫu thuật u não", "Vá màng cứng", "cheaper"],
+  ["JOINT_ASPIRATION_INJECTION_CO_TAY", "Hút dịch khớp cổ tay", "Tiêm khớp cổ tay", "b"],
+  ["JOINT_ASPIRATION_INJECTION_HANG", "Hút dịch khớp háng", "Tiêm khớp háng", "b"],
+  ["URETEROSCOPIC_LITHOTRIPSY_WITH_JJ", "Nội soi tán sỏi niệu quản", "Đặt sonde JJ", "b"],
+  ["BONE_GRAFT_WITH_OSTEOSYNTHESIS", "Kết hợp xương", "Ghép xương", "cheaper"],
+  ["VALVE_TRICUSPID_WITH_OTHER_CARDIAC", "Thay van ba lá", "Thay van hai lá", "cheaper"],
+  ["CABG_WITH_OTHER_CARDIAC", "Bắc cầu động mạch vành", "Thay van tim", "cheaper"],
+  ["PANCREATIC_ANASTOMOSIS_WITH_DISTAL_PANCREATECTOMY", "Nối tụy ruột", "Cắt thân đuôi tụy", "b"],
+  ["ENTROPION_WITH_ANESTHESIA", "Phẫu thuật quặm", "Gây mê", "b"],
+  ["BURN_SURGERY_WITH_BURN_DRESSING", "Rạch hoại tử bỏng", "Thay băng bỏng", "b"],
+  ["XRAY_SHOULDER_TWO_VIEWS", "Chụp X-quang khớp vai thẳng", "Chụp X-quang khớp vai nghiêng", "b"],
+  ["DSA_ANGIOGRAPHY_WITH_CARDIAC_INTERVENTION", "Đặt stent động mạch vành", "Chụp động mạch vành", "b"],
+  ["THROMBUS_ASPIRATION_WITH_STENTING", "Nong và đặt stent động mạch vành", "Hút huyết khối", "b"],
+];
+
+describe("DVKT cặp không thanh toán đồng thời — mỗi cặp một test bắt đúng + không bắt nhầm", () => {
+  for (const [id, a, b, drop] of PAIRS) {
+    const code = `DVKT_PAIR_${id}`;
+    it(code, () => {
+      // Dòng B đắt hơn A một chút để "cheaper" luôn loại dòng A (giá thấp) hay B được xác định rõ: đặt A rẻ hơn.
+      const la = L(a, { item_code: "A1", unit_price: 100, amount: 100 });
+      const lb = L(b, { item_code: "B1", unit_price: 300, amount: 300 });
+      const f = run([la, lb]).filter((x) => x.rule_code === code);
+      expect(f.length).toBe(1);
+      // drop "b": bỏ B (300); "cheaper": bỏ dòng giá thấp (A=100).
+      expect(f[0].item_code).toBe(drop === "cheaper" ? "A1" : drop === "a" ? "A1" : "B1");
+      // Chỉ có một dịch vụ → không bắt.
+      expect(run([la]).map((x) => x.rule_code)).not.toContain(code);
+      expect(run([lb]).map((x) => x.rule_code)).not.toContain(code);
+      // Khác ngày y lệnh → không bắt.
+      expect(run([la, { ...lb, order_date: "2026-12-11" }]).map((x) => x.rule_code)).not.toContain(code);
+      // Khác ca → không bắt.
+      expect(run([la, { ...lb, case_ref: "LK2" }]).map((x) => x.rule_code)).not.toContain(code);
+    });
+  }
+  it("DVKT_CHEST_DRAIN_REPEAT", () => {
+    const f = run([L("Hút dẫn lưu màng phổi áp lực âm liên tục", { quantity: 3, unit_price: 100, amount: 300 })]).filter((x) => x.rule_code === "DVKT_CHEST_DRAIN_REPEAT");
+    expect(f.length).toBe(1);
+    expect(f[0].amount_at_risk).toBe(200);
+    expect(run([L("Hút dẫn lưu màng phổi áp lực âm liên tục", { quantity: 1 })]).map((x) => x.rule_code)).not.toContain("DVKT_CHEST_DRAIN_REPEAT");
+    // Hai dòng khác ngày, mỗi ngày 1 lần → không bắt.
+    expect(run([L("Hút dẫn lưu màng phổi áp lực âm", { order_date: "2026-12-10" }), L("Hút dẫn lưu màng phổi áp lực âm", { order_date: "2026-12-11" })]).map((x) => x.rule_code)).not.toContain("DVKT_CHEST_DRAIN_REPEAT");
+  });
+});
