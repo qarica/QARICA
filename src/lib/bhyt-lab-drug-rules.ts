@@ -1,0 +1,297 @@
+import { normHeader } from "./technique-sources";
+import { icdMatches } from "./bhyt-review-engine";
+import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
+import type { PairRule } from "./bhyt-dvkt-rules";
+import { DRUG_CONTRA_ICD, DRUG_CONTRA_PAIRS, DRUG_MIN_AGE, type DrugName } from "./bhyt-drug-safety-data";
+
+// Chuyên đề giám định BHYT Phụ lục 6 (xét nghiệm), Phụ lục 7 (thuốc), Phụ lục 8 (vật tư y tế): nhận diện theo TÊN dịch vụ/thuốc, không phụ thuộc mã nội bộ.
+// Chỉ phần kiểm tra được bằng tên + số lượng + ngày + ICD của ca. Các chuyên đề cần kết quả xét nghiệm (albumin, creatinin...), hạng bệnh viện,
+// danh mục thuốc/VTYT của cơ sở, hoặc tuổi người bệnh chưa làm ở đây (file xuất HIS hiện không có các cột đó).
+// Là cảnh báo "cần đối chiếu hồ sơ", không tự kết luận xuất toán.
+const re = (r: RegExp) => (k: string) => r.test(k);
+
+const ENDOSCOPY_STOMACH = /noi soi (thuc quan )?da day|noi soi thuc quan da day ta trang|noi soi da day ta trang/;
+
+export const LAB_DRUG_PAIRS: PairRule[] = [
+  { id: "CBC_WITH_HEMATOGRAM", label: "Tổng phân tích tế bào máu cùng huyết đồ", todo: "Cùng ngày y lệnh giảm trừ huyết đồ khi đã thanh toán tổng phân tích tế bào máu.", a: re(/tong phan tich te bao mau/), b: re(/huyet do/), drop: "b", basis: "Chuyên đề xét nghiệm: huyết đồ nằm trong tổng phân tích tế bào máu" },
+  { id: "CBC_WITH_MANUAL_PLATELET", label: "Tổng phân tích tế bào máu cùng số lượng tiểu cầu thủ công", todo: "Giảm trừ xét nghiệm số lượng và độ tập trung tiểu cầu thủ công khi đã tính tổng phân tích tế bào máu.", a: re(/tong phan tich te bao mau/), b: re(/so luong va do tap trung tieu cau|tieu cau.*thu cong/), drop: "b", basis: "Chuyên đề xét nghiệm: tiểu cầu đã có trong tổng phân tích tế bào máu" },
+  { id: "RETICULOCYTE_WITH_HEMATOGRAM_MARROW", label: "Hồng cầu lưới cùng huyết đồ hoặc tủy đồ", todo: "Giảm trừ hồng cầu lưới khi làm đồng thời với huyết đồ/tủy đồ cùng ngày.", a: re(/huyet do|tuy do/), b: re(/hong cau luoi/), drop: "b", basis: "Chuyên đề xét nghiệm: hồng cầu lưới đã nằm trong huyết đồ/tủy đồ" },
+  { id: "BACTERIAL_CULTURE_WITH_GRAM_STAIN", label: "Vi khuẩn nuôi cấy cùng vi khuẩn nhuộm soi", todo: "Giảm trừ vi khuẩn nhuộm soi ở người bệnh đã thực hiện vi khuẩn nuôi cấy cùng ngày.", a: re(/vi khuan nuoi cay/), b: re(/vi khuan nhuom soi/), drop: "b", basis: "Chuyên đề xét nghiệm: nhuộm soi nằm trong quy trình nuôi cấy" },
+  { id: "IONIZED_CALCIUM_WITH_TOTAL_CALCIUM", label: "Calci ion hóa cùng calci toàn phần", todo: "Giảm trừ calci ion hóa khi làm cùng calci toàn phần và protein toàn phần (nội suy được).", a: re(/(dinh luong )?calci (toan phan|\[?mau)|^dinh luong calci mau/), b: re(/calci ion hoa/), drop: "b", basis: "Chuyên đề xét nghiệm: calci ion hóa nội suy từ xét nghiệm khác" },
+  { id: "BLOOD_GAS_WITH_ELECTROLYTE_LACTATE", label: "Khí máu cùng điện giải đồ/lactat/calci ion hóa", todo: "Kiểm tra máy xét nghiệm: nếu máy khí máu trả đồng thời điện giải, lactat, calci ion thì chỉ giữ 01 chi phí.", a: re(/khi mau/), b: re(/dien giai do|lactat|calci ion hoa/), drop: "b", basis: "Chuyên đề xét nghiệm: máy khí máu có sẵn chức năng điện giải, lactat, calci ion hóa" },
+  { id: "DENGUE_NS1_WITH_IGM_IGG", label: "Dengue NS1Ag cùng IgM/IgG thực hiện đồng thời", todo: "Giảm trừ 01 trong 02 xét nghiệm theo giai đoạn bệnh (kháng thể IgM/IgG xuất hiện từ ngày thứ 5).", a: re(/dengue.*ns1/), b: re(/dengue.*(igm|igg)/), drop: "cheaper", basis: "Chuyên đề xét nghiệm: NS1 và IgM/IgG không cần làm đồng thời" },
+  { id: "CHLAMYDIA_RAPID_WITH_VAGINAL_SMEAR", label: "Chlamydia test nhanh cùng nhuộm soi viêm âm đạo", todo: "Giảm trừ Chlamydia test nhanh khi thanh toán đồng thời với nhuộm soi viêm âm đạo.", a: re(/nhuom soi.*(dich )?am dao|soi tuoi dich am dao|nhuom soi.*huyet trang/), b: re(/chlamydia.*test nhanh/), drop: "b", basis: "Chuyên đề xét nghiệm: Chlamydia test nhanh làm đồng thời với nhuộm soi viêm âm đạo" },
+  { id: "HP_RAPID_WITH_STOMACH_ENDOSCOPY", label: "H. pylori Ag test nhanh cùng nội soi dạ dày/tá tràng", todo: "Giảm trừ H. pylori Ag test nhanh làm đồng thời với nội soi dạ dày hoặc tá tràng.", a: re(ENDOSCOPY_STOMACH), b: re(/helicobacter pylori.*ag.*test nhanh|hp ag.*test nhanh/), drop: "b", basis: "Chuyên đề xét nghiệm: nội soi dạ dày có sinh thiết đã bao gồm test chẩn đoán H. pylori" },
+  { id: "HP_GIEMSA_WITH_STOMACH_BIOPSY", label: "Nhuộm Giemsa phát hiện H. pylori cùng nội soi dạ dày có sinh thiết", todo: "Giảm trừ nhuộm Giemsa trên mảnh cắt mô phát hiện H. pylori khi làm cùng nội soi dạ dày có sinh thiết.", a: (k) => ENDOSCOPY_STOMACH.test(k) && /sinh thiet/.test(k), b: re(/nhuom giemsa.*(manh cat|mo).*(hp|helicobacter)|nhuom giemsa.*phat hien hp/), drop: "b", basis: "Chuyên đề xét nghiệm: quy trình nội soi dạ dày có sinh thiết đã bao gồm chẩn đoán H. pylori" },
+  { id: "OXYGEN_WITH_VENTILATOR", label: "Oxy cùng thở máy", todo: "Giảm trừ oxy khi thanh toán đồng thời trong ngày y lệnh với thở máy/thông khí nhân tạo.", a: re(/tho may|thong khi nhan tao/), b: re(/^oxy\b|^khi oxy|oxy long|oxy y te/), drop: "b", basis: "QĐ 1904/QĐ-BYT: oxy nằm trong quy trình kỹ thuật thở máy (chuyên đề thuốc)" },
+  { id: "ANESTHETIC_IN_SURGERY_PRICE", label: "Thuốc tê/mê tính riêng cùng ngày phẫu thuật, thủ thuật", todo: "Thuốc tê, mê hoặc oxy đã bao gồm trong cơ cấu giá phẫu thuật, thủ thuật; giảm trừ nếu tính riêng cùng ngày y lệnh.", a: re(/^(phau thuat|thu thuat|cat |mo |khau |noi soi can thiep|nho rang)/), b: re(/^(lidocain|bupivacain|ropivacain|propofol|ketamin|sevofluran|isofluran|desfluran|procain|levobupivacain|mepivacain|articain|thuoc te|thuoc me)/), drop: "b", basis: "Khoản 4 Điều 3 TT 30/2018/TT-BYT: thuốc tê, mê trong cơ cấu phẫu thuật, thủ thuật (chuyên đề thuốc)" },
+  { id: "ANTICOAGULANT_IN_DIALYSIS", label: "Thuốc chống đông tính riêng cùng thận nhân tạo", todo: "Thuốc chống đông đã bao gồm trong cơ cấu kỹ thuật thận nhân tạo; giảm trừ nếu tính riêng.", a: re(/than nhan tao|loc mau chu ky|^hdf|loc mau lien tuc/), b: re(/^heparin|^enoxaparin|^natri citrat|^nadroparin/), drop: "b", basis: "QĐ 2482/QĐ-BYT: thuốc chống đông trong cơ cấu thận nhân tạo (chuyên đề thuốc)" },
+  { id: "OXYTOCIN_IN_DELIVERY", label: "Oxytocin tính riêng cùng đỡ đẻ/mổ lấy thai", todo: "Oxytocin là thuốc trong cơ cấu phẫu thuật, thủ thuật đẻ; giảm trừ nếu tính riêng.", a: re(/do de|lay thai|phau thuat de|mo de/), b: re(/oxytocin|syntocinon/), drop: "b", basis: "Khoản 4 Điều 3 TT 30/2018/TT-BYT: oxytocin trong cơ cấu giá đẻ (chuyên đề thuốc)" },
+  { id: "VITAMIN_K1_IN_DELIVERY", label: "Vitamin K1 cùng đẻ thường/mổ lấy thai", todo: "Giảm trừ vitamin K1 khi thanh toán đồng thời trong đẻ thường, mổ lấy thai.", a: re(/do de|lay thai|phau thuat de|mo de/), b: re(/vitamin k1|phytomenadion|phytonadion/), drop: "b", basis: "Chuyên đề thuốc: vitamin K1 trong đẻ thường, mổ lấy thai" },
+  { id: "MRI_CONTRAST_IN_PRICE", label: "Thuốc cản quang từ tính tính riêng cùng chụp cộng hưởng từ có thuốc", todo: "Thuốc cản quang đã nằm trong cơ cấu giá chụp MRI có thuốc cản quang; giảm trừ nếu tính riêng.", a: re(/chup cong huong tu.*(thuoc|tuong phan|can quang)/), b: re(/gadol|dotarem|magnevist|gadovist|clariscan|omniscan|multihance|primovist|prohance/), drop: "b", basis: "Chuyên đề thuốc: thuốc cản quang trong cơ cấu giá chụp MRI có thuốc" },
+  { id: "INJECTION_SUPPLIES_WITH_INJECTION_SERVICE", label: "VTYT tiêm truyền tính riêng cùng dịch vụ tiêm/truyền", todo: "Kim tiêm, bơm tiêm, dây truyền, kim luồn đã nằm trong giá dịch vụ tiêm/truyền; giảm trừ VTYT tính riêng cùng ngày y lệnh (nội trú).", a: re(/^(tiem|truyen)( |$)|^tiem truyen/), b: re(/^(bom tiem|kim tiem|day truyen|bo day truyen|kim luon|kim can|bom nhua)/), drop: "b", basis: "Chuyên đề VTYT: VTYT tiêm truyền cùng ngày với dịch vụ tiêm, truyền của người bệnh nội trú" },
+];
+
+// ---------- Khoảng cách giữa hai lần ----------
+const icdListOf = (l: ReviewLine) => (l.icd ?? "").split(/[;,|\s]+/).map((x) => x.trim().toUpperCase()).filter(Boolean);
+const hasIcd = (codes: string[], pats: string[]) => codes.some((c) => pats.some((p) => icdMatches(c, p)));
+const CHRONIC = ["E10~E14", "I10~I15"];
+const RENAL = ["N00~N29"];
+const DIALYSIS = ["N18.5", "Z49", "Z99.2"];
+const LIVER_CA = ["C22"];
+
+type Interval = { id: string; label: string; days: number | ((codes: string[]) => number); test: (k: string, codes: string[]) => boolean; basis: string; across?: "patient" | "case" };
+const INTERVALS: Interval[] = [
+  { id: "LIPID_PANEL_60D", label: "Bộ mỡ máu làm lại dưới 60 ngày", days: 60, test: (k) => /(cholesterol toan phan|triglycerid|hdl|ldl)/.test(k), basis: "QĐ 3879/QĐ-BYT: điều trị rối loạn lipid bằng lối sống sau 2–3 tháng (chuyên đề xét nghiệm)" },
+  { id: "CBC_180D_CHRONIC", label: "Tổng phân tích tế bào máu ở người bệnh ĐTĐ/THA làm lại dưới 180 ngày", days: 180, test: (k, c) => /^tong phan tich te bao mau/.test(k) && hasIcd(c, CHRONIC) && !hasIcd(c, DIALYSIS), basis: "Định mức thanh toán 6 tháng cho người bệnh ngoại trú ĐTĐ, THA (chuyên đề xét nghiệm)" },
+  { id: "CREATININE_1Y_NO_KIDNEY", label: "Định lượng creatinin làm lại dưới 1 năm khi không có bệnh lý thận", days: 365, test: (k, c) => /dinh luong creatinin/.test(k) && !hasIcd(c, RENAL) && !hasIcd(c, CHRONIC), basis: "Chuyên đề xét nghiệm: giảm trừ khi làm dưới 01 năm mà không có bệnh lý thận" },
+  { id: "HBV_VIRAL_LOAD_90D", label: "HBV đo tải lượng làm lại dưới 90 ngày", days: 90, test: (k) => /hbv do tai luong/.test(k), basis: "Chuyên đề xét nghiệm: tần suất cao khi chỉ định dưới 90 ngày" },
+  { id: "HCV_VIRAL_LOAD_140D", label: "HCV đo tải lượng làm lại dưới 140 ngày", days: 140, test: (k) => /hcv do tai luong/.test(k), basis: "Phác đồ viêm gan C 8–12 tuần nên khoảng cách tối thiểu 140 ngày (chuyên đề xét nghiệm)" },
+  { id: "HBA1C_90D", label: "HbA1c làm lại dưới 90 ngày", days: 90, test: (k) => /hba1c/.test(k), basis: "TT 35/2016/TT-BYT: HbA1c theo dõi điều trị mỗi 3 tháng (chuyên đề xét nghiệm)" },
+  { id: "AFP_90D_NO_LIVER_CA", label: "AFP làm lại dưới 90 ngày (dưới 30 ngày nếu có ung thư gan)", days: (c) => (hasIcd(c, LIVER_CA) ? 30 : 90), test: (k) => /dinh luong afp|afp/.test(k) && !/pivka/.test(k), basis: "QĐ 2065/QĐ-BYT, QĐ 3129/QĐ-BYT: theo dõi AFP mỗi 3 tháng, 1 tháng ở bệnh nhân ung thư gan (chuyên đề xét nghiệm)" },
+  { id: "URIC_ACID_90D", label: "Acid uric làm lại dưới 90 ngày", days: 90, test: (k) => /acid uric/.test(k), basis: "Chuyên đề xét nghiệm: định mức 90 ngày với dữ liệu ngoại trú (trừ trường hợp đúng chỉ định)" },
+  { id: "DIALYSIS_CBC_30D", label: "Tổng phân tích máu/ure ở người bệnh thận nhân tạo chu kỳ làm lại dưới 30 ngày", days: 30, test: (k, c) => /(tong phan tich te bao mau|ure mau|dinh luong ure)/.test(k) && hasIcd(c, DIALYSIS), basis: "Chuyên đề xét nghiệm người bệnh thận nhân tạo chu kỳ" },
+  { id: "PALONOSETRON_7D", label: "Palonosetron lặp lại liều dưới 7 ngày", days: 7, test: (k) => /palonosetron/.test(k), basis: "Hướng dẫn sử dụng thuốc: không lặp lại liều trong vòng 7 ngày (chuyên đề thuốc)", across: "case" },
+  { id: "RANIBIZUMAB_28D", label: "Lucentis/ranibizumab tiêm lại dưới 28 ngày", days: 28, test: (k) => /lucentis|ranibizumab/.test(k), basis: "Hướng dẫn sử dụng: khoảng cách hai liều tiêm cùng một mắt tối thiểu 4 tuần (chuyên đề thuốc)", across: "case" },
+];
+
+// ---------- Cần có bệnh/thuốc/dịch vụ đi kèm trong ca ----------
+const TRANSFUSION_OR_SURGERY = /^phau thuat|truyen mau|che pham mau|khoi hong cau|huyet tuong tuoi|khoi tieu cau|mau toan phan|^cat |^mo |lay thai|do de/;
+const ANTIBIOTIC = /(cef|penicil|amoxi|ampi|azithro|clarithro|erythro|levoflox|moxiflox|ciproflox|ofloxac|genta|amikac|tobramy|vanco|teicoplan|meropenem|imipenem|ertapenem|clinda|metronidazol|doxycyclin|colistin|piperacil|sulfamethoxazol|cotrimoxazol|fosfomycin|linezolid|tigecyclin|ceftri|cefuroxim|cefotax|ceftazid|cefepim|cefixim|cefaclor|cefadroxil|rifampicin|isoniazid|streptomycin)/;
+const ANTIFUNGAL = /(fluconazol|itraconazol|voriconazol|amphotericin|nystatin|caspofungin|ketoconazol|griseofulvin|terbinafin|miconazol|clotrimazol|micafungin|posaconazol)/;
+const LIPID_DRUG = /(statin|fenofibrat|gemfibrozil|ezetimib|omega ?3|niacin|colestyramin)/;
+
+type NeedRule = { id: string; label: string; todo: string; risk: FindingDraft["risk_level"]; test: (k: string) => boolean; satisfied: (ctx: { codes: string[]; names: string[]; line: ReviewLine }) => boolean; basis: string };
+const anyName = (names: string[], r: RegExp) => names.some((n) => r.test(n));
+const NEED_RULES: NeedRule[] = [
+  { id: "LIPID_PANEL_NO_DISORDER", label: "Bộ mỡ máu khi không có rối loạn lipid máu và không dùng thuốc hạ mỡ máu", todo: "Đối chiếu hồ sơ: nếu không có chẩn đoán rối loạn lipid máu và không dùng thuốc mỡ máu thì giảm trừ.", risk: "LOW",
+    test: (k) => /(cholesterol toan phan|triglycerid|hdl|ldl)/.test(k), satisfied: ({ codes, names }) => hasIcd(codes, ["E78"]) || anyName(names, LIPID_DRUG), basis: "Chuyên đề xét nghiệm: không phù hợp chỉ định ở người bệnh không có chẩn đoán rối loạn lipid và không dùng thuốc mỡ máu" },
+  { id: "HBSAG_HCV_RAPID_NO_LIVER_DISEASE", label: "HBsAg/HCV Ab test nhanh khi không có bệnh gan", todo: "Giảm trừ nếu hồ sơ không có bệnh gan hoặc chỉ định sàng lọc hợp lệ.", risk: "LOW",
+    test: (k) => /(hbsag|hcv ab).*test nhanh|test nhanh.*(hbsag|hcv)/.test(k), satisfied: ({ codes }) => hasIcd(codes, ["B15~B19", "K70~K77", "C22", "Z22.5", "Z11.5", "O98.4", "Z20.5"]), basis: "Chuyên đề xét nghiệm: HBsAg/HCV Ab test nhanh sai chỉ định ở người bệnh không có bệnh gan" },
+  { id: "CULTURE_BACTERIAL_NO_ANTIBIOTIC", label: "Nuôi cấy vi khuẩn nhưng ca không dùng kháng sinh", todo: "Đối chiếu hồ sơ: nuôi cấy không nhằm mục đích điều trị thì giảm trừ.", risk: "MEDIUM",
+    test: (k) => /vi khuan nuoi cay|nuoi cay.*vi khuan|nuoi cay va dinh danh|cay mau|cay dich/.test(k) && !/vi nam|lao|mycobacter/.test(k), satisfied: ({ names }) => anyName(names, ANTIBIOTIC), basis: "Chuyên đề xét nghiệm: nuôi cấy vi khuẩn không nhằm mục đích điều trị (không dùng kháng sinh)" },
+  { id: "CULTURE_FUNGAL_NO_ANTIFUNGAL", label: "Nuôi cấy vi nấm nhưng ca không dùng thuốc kháng nấm", todo: "Đối chiếu hồ sơ: nuôi cấy không nhằm mục đích điều trị thì giảm trừ.", risk: "MEDIUM",
+    test: (k) => /vi nam nuoi cay|nuoi cay.*vi nam/.test(k), satisfied: ({ names }) => anyName(names, ANTIFUNGAL), basis: "Chuyên đề xét nghiệm: nuôi cấy vi nấm không nhằm mục đích điều trị (không dùng kháng nấm)" },
+  { id: "ABO_RH_NO_SURGERY_TRANSFUSION", label: "Định nhóm máu ABO, Rh khi không phẫu thuật và không truyền máu", todo: "Giảm trừ nếu đợt điều trị không có phẫu thuật, không truyền máu.", risk: "LOW",
+    test: (k) => /dinh nhom mau.*(abo|rh)|dinh nhom mau he abo/.test(k), satisfied: ({ names }) => anyName(names, TRANSFUSION_OR_SURGERY), basis: "Chuyên đề xét nghiệm: định nhóm máu ở người bệnh không truyền máu, không phẫu thuật trong cùng đợt" },
+  { id: "COAGULATION_NO_SURGERY_TRANSFUSION", label: "Đông máu cơ bản khi không phẫu thuật/truyền máu", todo: "Giảm trừ sai chỉ định nếu không truyền máu, không phẫu thuật nặng, không bệnh đông máu.", risk: "LOW",
+    test: (k) => /(thoi gian prothrombin|thoi gian thromboplastin|thoi gian thrombin|fibrinogen|^dong mau co ban)/.test(k), satisfied: ({ codes, names }) => anyName(names, TRANSFUSION_OR_SURGERY) || hasIcd(codes, ["D65~D69", "K72", "K74", "R57", "A40", "A41", "K85", "O1", "O4", "P95", "I26", "I63", "I21", "T81"]), basis: "Chuyên đề xét nghiệm: đông máu cơ bản sai chỉ định ở người bệnh không truyền máu, không có phẫu thuật nặng" },
+  { id: "TROPONIN_NO_CARDIAC", label: "Troponin khi không có bệnh tim thiếu máu/cơ tim", todo: "Giảm trừ nếu người bệnh không có nhồi máu cơ tim, viêm cơ tim, hội chứng vành cấp hoặc bệnh lý phù hợp.", risk: "LOW",
+    test: (k) => /troponin/.test(k), satisfied: ({ codes }) => hasIcd(codes, ["I20~I25", "I26", "I30~I43", "I46", "I47", "I48", "I49", "I50", "R07", "N17~N19", "R57", "J81"]), basis: "Chuyên đề xét nghiệm: troponin không phù hợp ở người bệnh không có các bệnh lý tim mạch" },
+  { id: "PRO_GRP_NO_SCLC", label: "Pro-GRP khi không có ung thư phổi", todo: "Giảm trừ nếu người bệnh không có chẩn đoán ung thư biểu mô phổi tế bào nhỏ.", risk: "MEDIUM",
+    test: (k) => /pro ?grp/.test(k), satisfied: ({ codes }) => hasIcd(codes, ["C34", "D38.1", "D02.2"]), basis: "Chuyên đề xét nghiệm: Pro-GRP chỉ thực hiện cho người bệnh ung thư biểu mô phổi tế bào nhỏ" },
+  { id: "ALPHA_CHYMOTRYPSIN_NO_EDEMA_CAUSE", label: "Alpha chymotrypsin khi không có chấn thương, phẫu thuật, bỏng", todo: "Giảm trừ nếu người bệnh không có phẫu thuật, chấn thương hoặc bỏng.", risk: "MEDIUM",
+    test: (k) => /chymotrypsin|chymotripsin|alpha ?choay|katrypsin|alphachymotrypsin/.test(k), satisfied: ({ codes, names }) => hasIcd(codes, ["S00~S99", "T00~T35", "T79"]) || anyName(names, /^phau thuat|^cat |^mo |^khau /), basis: "TT 20/2022/TT-BYT: alpha chymotrypsin thanh toán cho phù nề do chấn thương, phẫu thuật, bỏng" },
+];
+
+// ---------- Thuốc: chỉ định/chống chỉ định theo ICD của ca ----------
+type DrugIcd = { id: string; label: string; test: RegExp; allow?: string[]; deny?: string[]; todo: string; basis: string; skipIfSurgery?: boolean };
+const DRUG_ICD: DrugIcd[] = [
+  { id: "AMOXICILLIN_SULBACTAM_INJ", label: "Amoxicilin + sulbactam ngoài chỉ định BHYT", test: /amoxicillin.*sulbactam|amoxicilin.*sulbactam/, allow: ["H65", "H66", "J12~J18"], todo: "Quỹ BHYT chỉ thanh toán trong viêm tai giữa và viêm phổi cộng đồng; đối chiếu chẩn đoán.", basis: "TT 30/2018/TT-BYT, TT 20/2022/TT-BYT" },
+  { id: "COMPOUND_NUTRITION_RENAL_ORAL", label: "Đạm thận dạng uống ngoài chỉ định", test: /ketosteril|nephgold|a ?xit amin.*(than|thiet yeu)|keto ?analog/, allow: ["N17~N19", "R39.2", "E87.5"], todo: "Quỹ BHYT chỉ thanh toán điều trị suy thận mạn, tăng ure máu; đối chiếu chẩn đoán.", basis: "TT 30/2018/TT-BYT, TT 20/2022/TT-BYT" },
+  { id: "GLUCOSAMINE_NOT_KNEE_OA", label: "Glucosamin khi không thoái hóa khớp gối", test: /glucosamin/, allow: ["M17"], todo: "Quỹ BHYT chỉ thanh toán thoái hóa khớp gối nhẹ và trung bình.", basis: "TT 30/2018/TT-BYT, TT 20/2022/TT-BYT" },
+  { id: "DIACEREIN_OUT_OF_SCOPE", label: "Diacerein khi không thoái hóa khớp háng/gối hoặc có bệnh gan", test: /diacerein/, allow: ["M16", "M17"], deny: ["K70~K77"], todo: "Không dùng khi có bệnh gan, không có thoái hóa khớp háng/gối (tuổi ≥ 65 cần đối chiếu riêng).", basis: "CV 5543/QLD-ĐK" },
+  { id: "NIMODIPINE_NOT_SAH", label: "Nimodipin khi không xuất huyết dưới nhện/màng não", test: /nimodipin/, allow: ["I60", "S06.6", "I67.1"], todo: "Quỹ BHYT thanh toán điều trị xuất huyết màng não do phình mạch não hoặc chấn thương.", basis: "TT 30/2018/TT-BYT, TT 20/2022/TT-BYT" },
+  { id: "PIRACETAM_INJ_NOT_MYOCLONUS", label: "Piracetam tiêm khi không giật rung cơ vỏ não", test: /piracetam.*(tiem|inj|ong|lo)|piracetam.*\d+ ?(g|mg) ?\/ ?\d+ ?ml/, allow: ["G25.3"], todo: "Quỹ BHYT thanh toán dạng tiêm trong giật rung cơ có nguồn gốc vỏ não.", basis: "TT 30/2018/TT-BYT, TT 20/2022/TT-BYT" },
+  { id: "VINPOCETINE_NOT_VASCULAR_DEMENTIA", label: "Vinpocetin khi không sa sút trí tuệ do mạch", test: /vinpocetin/, allow: ["F01", "I67", "I69"], todo: "Quỹ BHYT thanh toán điều trị triệu chứng thần kinh của sa sút trí tuệ do nguyên nhân mạch.", basis: "TT 20/2022/TT-BYT, TT 30/2018/TT-BYT, 5195/BYT-BH" },
+  { id: "THIOCTIC_NOT_DIABETIC_NEUROPATHY", label: "Acid thioctic khi không viêm đa dây thần kinh đái tháo đường", test: /thioctic|thioctat/, allow: ["E10.4", "E11.4", "E12.4", "E13.4", "E14.4", "G63.2", "E10.5", "E11.5", "E14.5"], todo: "Quỹ BHYT thanh toán rối loạn cảm giác do viêm đa dây thần kinh đái tháo đường.", basis: "TT 30/2018/TT-BYT, TT 20/2022/TT-BYT" },
+  { id: "ALFUZOSIN_NOT_BPH", label: "Alfuzosin khi không có u phì đại tiền liệt tuyến", test: /alfuzosin/, allow: ["N40", "N41", "N13.8"], todo: "Chỉ định điều trị triệu chứng bướu lành tiền liệt tuyến.", basis: "Hướng dẫn sử dụng thuốc" },
+  { id: "ORNITHINE_ASPARTATE_NOT_HEPATIC_ENCEPHALOPATHY", label: "L-Ornithin-L-Aspartat khi không bệnh não gan", test: /ornithin/, allow: ["K72", "K76.7", "K70.4", "K71.1", "K74"], todo: "Quỹ BHYT thanh toán bệnh não do gan từ giai đoạn 2 trở lên (West Haven).", basis: "TT 01/2020/TT-BYT, TT 36/2015/TT-BYT" },
+  { id: "AMINOLEBAN_NOT_HEPATIC_ENCEPHALOPATHY", label: "Aminoleban ngoài chỉ định bệnh não gan", test: /aminoleban/, allow: ["K72", "K76.7", "K70.4", "K74"], todo: "Chỉ định điều trị bệnh lý não do gan ở bệnh nhân suy gan mạn.", basis: "Hướng dẫn sử dụng thuốc" },
+  { id: "SILYMARIN_NOT_LIVER", label: "Silymarin khi không có bệnh gan/nhiễm độc gan", test: /silymarin|silygamma|carsil|fynkhepar/, allow: ["K70~K77", "T51", "T62", "T61", "B15~B19"], todo: "Chỉ định hỗ trợ điều trị viêm gan, xơ gan, gan nhiễm mỡ, nhiễm độc gan.", basis: "Hướng dẫn sử dụng thuốc" },
+  { id: "MECLOFENOXATE_OUT_OF_SCOPE", label: "Meclofenoxat ngoài chỉ định", test: /meclofenoxat/, allow: ["R54", "F01", "F03", "S06", "I60~I64", "I69", "G31"], todo: "Chỉ định lão hóa não, chấn thương sọ não, đột quỵ não.", basis: "Hướng dẫn sử dụng thuốc" },
+  { id: "PEPTIDE_NEURO_OUT_OF_SCOPE", label: "Citicolin/Cerebrolysin/Cholin alfoscerat tiêm ngoài chỉ định đột quỵ, chấn thương sọ não", test: /(citicolin|cerebrolysin|cholin alfoscerat|choline alfoscerat|panax notoginseng).*(tiem|inj|ong|lo)|(citicolin|cerebrolysin|cholin alfoscerat|choline alfoscerat).*\d+ ?m(g|l)/, allow: ["I60~I69", "S06", "G93.1", "G93.5", "G46"], todo: "Chỉ định đột quỵ cấp, sau chấn thương và phẫu thuật chấn thương sọ não, sau phẫu thuật thần kinh sọ.", basis: "TT 30/2018/TT-BYT, TT 20/2022/TT-BYT", skipIfSurgery: true },
+  { id: "ACID_SUPPRESSION_NO_GI_DX", label: "Thuốc ức chế tiết acid khi không có chẩn đoán dạ dày–thực quản", test: /pantoprazol|esomeprazol|omeprazol|rabeprazol|lansoprazol|famotidin|dexlansoprazol/, allow: ["K20~K31", "K92", "E16.4", "B98.0", "J95.4", "K44", "K57", "R10.1", "R12", "R13", "T39", "Z76", "K86.0"], todo: "Quỹ BHYT thanh toán theo chỉ định tờ hướng dẫn (loét, trào ngược, Zollinger-Ellison...) và dự phòng loét stress hồi sức; đối chiếu chẩn đoán/khoa.", basis: "TT 30/2018/TT-BYT, TT 20/2022/TT-BYT" },
+  { id: "CORYOL_CONTRAINDICATED", label: "Coryol ở người bệnh suy tim/suy gan/hen/sốc tim", test: /coryol|carvedilol/, deny: ["I50", "K72", "J45", "J46", "R57.0"], todo: "Chống chỉ định suy tim, suy gan, hen phế quản, sốc tim.", basis: "Hướng dẫn sử dụng thuốc" },
+  { id: "VITAMIN_3B_IN_MALIGNANCY", label: "Vitamin 3B ở người bệnh u ác tính", test: /vitamin 3b|3b ?neuro/, deny: ["C00~C97"], todo: "Chống chỉ định cho người bệnh u ác tính.", basis: "Hướng dẫn sử dụng thuốc" },
+  { id: "URSODEOXYCHOLIC_CONTRAINDICATED", label: "Ursodeoxycholic acid ở người bệnh có chống chỉ định", test: /ursodeoxycholic|ursodiol|ursobil|ursolic/, deny: ["K81.0", "K83.0", "K83.1", "K73", "K50", "K25", "K26", "K27"], todo: "Chống chỉ định viêm cấp túi mật/đường mật, tắc mật, viêm gan mạn, Crohn, loét dạ dày–tá tràng.", basis: "TT 20/2022/TT-BYT, TT 30/2018/TT-BYT" },
+  { id: "METFORMIN_CONTRAINDICATED", label: "Metformin ở người bệnh có chống chỉ định", test: /metformin/, deny: ["E87.2", "E10.1", "E11.1", "E12.1", "E13.1", "E14.1", "N17", "N18.5", "N19", "R57", "A41"], todo: "Chống chỉ định nhiễm toan chuyển hóa, tiền hôn mê/ nhiễm toan ceton, suy thận, nhiễm trùng nặng, sốc.", basis: "TT 20/2022/TT-BYT, TT 30/2018/TT-BYT" },
+  { id: "IVABRADINE_CONTRAINDICATED", label: "Ivabradin ở người bệnh có chống chỉ định", test: /ivabradin/, deny: ["R57.0", "I21", "I22", "I20.0"], todo: "Chống chỉ định sốc tim, nhồi máu cơ tim cấp, đau thắt ngực không ổn định.", basis: "Hướng dẫn sử dụng thuốc" },
+  { id: "GLICLAZIDE_METFORMIN_CONTRAINDICATED", label: "Gliclazid + metformin ở người bệnh có chống chỉ định", test: /gliclazid.*metformin|metformin.*gliclazid/, deny: ["E10", "K72", "N17~N19", "J44", "I50"], todo: "Chống chỉ định đái tháo đường phụ thuộc insulin, suy gan, suy thận, bệnh phổi tắc nghẽn mạn, suy tim.", basis: "Hướng dẫn sử dụng thuốc" },
+  { id: "DICLOFENAC_CONTRAINDICATED", label: "Diclofenac ở người bệnh có chống chỉ định", test: /diclofenac|diclophenac/, deny: ["I50", "I20~I25", "I63~I66", "I73.9", "K25~K27"], todo: "Chống chỉ định suy tim, bệnh tim thiếu máu cục bộ, bệnh mạch não/ngoại biên, loét dạ dày–tá tràng.", basis: "CV 5749/QLD-ĐK ngày 27/4/2017" },
+  { id: "CALCIUM_VITAMIN_D_CONTRAINDICATED", label: "Calci + vitamin D3 ở người bệnh có chống chỉ định", test: /calci.*vitamin d3|calcium.*vitamin d3|briozcal|ideos|savprocal|totcal/, deny: ["E83.5", "N20", "D86", "E20"], todo: "Chống chỉ định tăng calci máu/niệu, sỏi thận, sarcoidosis, suy cận giáp.", basis: "Hướng dẫn sử dụng thuốc" },
+];
+
+
+// ---------- An toàn thuốc theo dữ liệu tham chiếu (PL2/PL3/danh mục tương tác thuốc–bệnh) ----------
+const NOT_A_DRUG = /^(dinh luong|xet nghiem|chup|sieu am|noi soi|phau thuat|thu thuat|kham|giuong|ghi |do |test |dien |nuoi cay|huyet do|tong phan tich|truyen mau|vat tu|bom tiem|kim )/;
+const hasDrug = (k: string, d: DrugName) => d.every((p) => ` ${k} `.includes(` ${p} `));
+const isDrugLine = (k: string) => !NOT_A_DRUG.test(k);
+const ageAt = (birth: string | null | undefined, ref: string | null | undefined) => {
+  if (!birth || !ref) return null;
+  const b = Date.parse(`${birth.slice(0, 10)}T00:00:00Z`); const r = Date.parse(`${ref.slice(0, 10)}T00:00:00Z`);
+  return Number.isFinite(b) && Number.isFinite(r) && r >= b ? (r - b) / (365.25 * 86_400_000) : null;
+};
+const fmtAge = (a: number) => (a < 2 ? `${Math.floor(a * 12)} tháng` : `${Math.floor(a)} tuổi`);
+const MAX_AGE = [{ id: "DIACEREIN", test: /diacerein/, maxAge: 65 }];
+
+const NEED_DRUG_ICD_SKIP_SURGERY = /^phau thuat|^cat |^mo |^khau /;
+
+export const LAB_DRUG_RULE_CODES: Record<string, string> = {
+  ...Object.fromEntries(LAB_DRUG_PAIRS.map((r) => [`LAB_PAIR_${r.id}`, r.label])),
+  ...Object.fromEntries(INTERVALS.map((i) => [`LAB_INTERVAL_${i.id}`, i.label])),
+  ...Object.fromEntries(NEED_RULES.map((r) => [`LAB_NEED_${r.id}`, r.label])),
+  ...Object.fromEntries(DRUG_ICD.map((r) => [`DRUG_${r.deny ? "CONTRA" : "INDIC"}_${r.id}`, r.label])),
+  DRUG_SAFETY_ICD: "Thuốc có chống chỉ định với bệnh được chẩn đoán (ICD)",
+  DRUG_SAFETY_AGE: "Độ tuổi không phù hợp sử dụng thuốc",
+  DRUG_SAFETY_PAIR: "Cặp thuốc tương tác chống chỉ định trong cùng ngày y lệnh",
+  DRUG_AGE_MAX_DIACEREIN: "Diacerein cho người bệnh từ 65 tuổi trở lên",
+  LAB_AFB_OVER_2_PER_DAY: "Xét nghiệm AFB quá 2 lần trong ngày y lệnh",
+  LAB_CROSSMATCH_OVER_UNITS: "Phản ứng hòa hợp nhiều hơn số túi máu",
+  LAB_LDL_WITH_LIPID_PANEL: "LDL tính cùng 3 xét nghiệm mỡ máu còn lại",
+  LAB_GLOBULIN_WITH_PROTEIN_ALBUMIN: "Globulin tính cùng protein toàn phần và albumin",
+  VTYT_IOL_OVER_EYES: "Thủy tinh thể nhân tạo nhiều hơn 2 trong một đợt",
+};
+export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }> = {
+  ...Object.fromEntries(LAB_DRUG_PAIRS.map((r) => [`LAB_PAIR_${r.id}`, { title: r.label, todo: r.todo }])),
+  ...Object.fromEntries(INTERVALS.map((i) => [`LAB_INTERVAL_${i.id}`, { title: i.label, todo: `${i.basis}. Rà chỉ định thực tế của lần làm lại; nếu không có chỉ định đặc biệt thì giảm trừ.` }])),
+  ...Object.fromEntries(NEED_RULES.map((r) => [`LAB_NEED_${r.id}`, { title: r.label, todo: r.todo }])),
+  ...Object.fromEntries(DRUG_ICD.map((r) => [`DRUG_${r.deny ? "CONTRA" : "INDIC"}_${r.id}`, { title: r.label, todo: r.todo }])),
+  DRUG_SAFETY_ICD: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_ICD, todo: "Thuốc có chống chỉ định với mã bệnh của ca (PL2, danh mục tương tác thuốc–bệnh). Rà lại chẩn đoán và y lệnh; sửa chỉ định hoặc giải trình nếu có lý do đặc biệt." },
+  DRUG_SAFETY_AGE: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_AGE, todo: "Thuốc không dùng cho trẻ dưới độ tuổi quy định (PL2). Kiểm tra ngày sinh và y lệnh." },
+  DRUG_SAFETY_PAIR: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_PAIR, todo: "Hai thuốc chống chỉ định phối hợp (PL3) cùng ngày y lệnh; rà đơn và điều chỉnh." },
+  DRUG_AGE_MAX_DIACEREIN: { title: LAB_DRUG_RULE_CODES.DRUG_AGE_MAX_DIACEREIN, todo: "Công văn 5543/QLD-ĐK: không dùng diacerein cho người từ 65 tuổi trở lên." },
+  LAB_AFB_OVER_2_PER_DAY: { title: LAB_DRUG_RULE_CODES.LAB_AFB_OVER_2_PER_DAY, todo: "Giảm trừ từ lần thứ 3 trong cùng ngày y lệnh." },
+  LAB_CROSSMATCH_OVER_UNITS: { title: LAB_DRUG_RULE_CODES.LAB_CROSSMATCH_OVER_UNITS, todo: "Phản ứng hòa hợp thực hiện 01 lần/01 túi máu; giảm trừ phần vượt số túi máu." },
+  LAB_LDL_WITH_LIPID_PANEL: { title: LAB_DRUG_RULE_CODES.LAB_LDL_WITH_LIPID_PANEL, todo: "LDL nội suy được từ ba xét nghiệm mỡ máu còn lại; kiểm tra xuất nhập tồn hóa chất LDL, nếu không dùng hóa chất riêng thì giảm trừ." },
+  LAB_GLOBULIN_WITH_PROTEIN_ALBUMIN: { title: LAB_DRUG_RULE_CODES.LAB_GLOBULIN_WITH_PROTEIN_ALBUMIN, todo: "Globulin nội suy từ protein toàn phần và albumin; giảm trừ khi làm cùng ngày y lệnh." },
+  VTYT_IOL_OVER_EYES: { title: LAB_DRUG_RULE_CODES.VTYT_IOL_OVER_EYES, todo: "Mỗi mắt một thủy tinh thể nhân tạo; rà số lượng và định mức." },
+};
+
+const norm = (l: ReviewLine) => normHeader(l.item_name ?? "");
+const amountOf = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
+const dayNum = (iso: string) => Math.floor(Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) / 86_400_000);
+const sameDay = (a: ReviewLine, b: ReviewLine) => !a.order_date || !b.order_date || a.order_date === b.order_date;
+const mk = (l: ReviewLine, rule_code: string, risk: FindingDraft["risk_level"], description: string, amount: number | null = amountOf(l)): FindingDraft => ({
+  case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code, issue_type: "CAN_LAM_SANG_LAP", risk_level: risk, item_code: l.item_code, item_name: l.item_name,
+  order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: amount, description,
+});
+
+export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
+  const out: FindingDraft[] = [];
+  const byCase = new Map<string, ReviewLine[]>();
+  for (const l of lines) { const k = l.case_ref.toLowerCase(); byCase.set(k, [...(byCase.get(k) ?? []), l]); }
+
+  for (const g of byCase.values()) {
+    const keyed = g.map((l) => ({ l, k: norm(l) })).filter((x) => x.k);
+    const names = keyed.map((x) => x.k);
+    const codes = [...new Set(g.flatMap(icdListOf))];
+
+    // Cặp dịch vụ/thuốc không thanh toán đồng thời.
+    for (const rule of LAB_DRUG_PAIRS) {
+      const A = keyed.filter((x) => rule.a(x.k)); const B = keyed.filter((x) => rule.b(x.k));
+      if (!A.length || !B.length) continue;
+      for (const y of B) {
+        const x = A.find((c) => c.l !== y.l && sameDay(c.l, y.l)); if (!x) continue;
+        const dropB = rule.drop === "b" || (rule.drop === "cheaper" && (amountOf(y.l) ?? 0) <= (amountOf(x.l) ?? 0));
+        const [keep, drop] = dropB ? [x.l, y.l] : [y.l, x.l];
+        out.push(mk(drop, `LAB_PAIR_${rule.id}`, "MEDIUM", `${rule.label}: có ${keep.item_code}${keep.item_name ? ` (${keep.item_name})` : ""} ${drop.order_date ? `cùng ngày ${drop.order_date}` : "cùng ca"}. Cơ sở: ${rule.basis}.`));
+      }
+    }
+
+    // LDL cùng 3 xét nghiệm mỡ máu còn lại; globulin cùng protein và albumin (cùng ngày).
+    const daysOf = new Set(keyed.map((x) => x.l.order_date ?? ""));
+    for (const day of daysOf) {
+      const d = keyed.filter((x) => (x.l.order_date ?? "") === day);
+      const has = (r: RegExp) => d.some((x) => r.test(x.k));
+      if (has(/cholesterol toan phan/) && has(/triglycerid/) && has(/\bhdl\b/)) for (const x of d.filter((y) => /\bldl\b/.test(y.k))) out.push(mk(x.l, "LAB_LDL_WITH_LIPID_PANEL", "MEDIUM", `LDL cùng ngày${day ? ` ${day}` : ""} với cholesterol toàn phần, triglycerid, HDL: LDL nội suy được.`));
+      if (has(/(protein toan phan|dinh luong protein)/) && has(/albumin/)) for (const x of d.filter((y) => /globulin/.test(y.k))) out.push(mk(x.l, "LAB_GLOBULIN_WITH_PROTEIN_ALBUMIN", "MEDIUM", `Globulin cùng ngày${day ? ` ${day}` : ""} với protein toàn phần và albumin: globulin nội suy được.`));
+    }
+
+    // AFB > 2 lần/ngày.
+    const afb = new Map<string, ReviewLine[]>();
+    for (const { l, k } of keyed) if (/(\bafb\b|khang acid|ziehl)/.test(k)) afb.set(l.order_date ?? "", [...(afb.get(l.order_date ?? "") ?? []), l]);
+    for (const [day, ls] of afb) { const qty = ls.reduce((n, l) => n + (l.quantity ?? 1), 0); if (qty > 2 + 1e-9) out.push(mk(ls[ls.length - 1], "LAB_AFB_OVER_2_PER_DAY", "MEDIUM", `Xét nghiệm AFB ${qty} lần${day ? ` trong ngày ${day}` : ""}; chỉ thanh toán tối đa 2 lần/ngày y lệnh.`)); }
+
+    // Phản ứng hòa hợp ≤ số túi máu.
+    const cross = keyed.filter((x) => /phan ung hoa hop/.test(x.k) && /(22|nuoc muoi)/.test(x.k));
+    const blood = keyed.filter((x) => /^(truyen )?(khoi hong cau|mau toan phan|khoi tieu cau|huyet tuong|che pham mau)|^truyen mau/.test(x.k));
+    if (cross.length && blood.length) {
+      const nCross = cross.reduce((n, x) => n + (x.l.quantity ?? 1), 0); const nBlood = blood.reduce((n, x) => n + (x.l.quantity ?? 1), 0);
+      if (nCross > nBlood + 1e-9) out.push(mk(cross[0].l, "LAB_CROSSMATCH_OVER_UNITS", "MEDIUM", `Phản ứng hòa hợp ${nCross} lần nhưng chỉ có ${nBlood} đơn vị máu/chế phẩm trong ca.`));
+    }
+
+    // Thủy tinh thể nhân tạo > 2.
+    const iol = keyed.filter((x) => /thuy tinh the nhan tao|^iol\b/.test(x.k));
+    const nIol = iol.reduce((n, x) => n + (x.l.quantity ?? 1), 0);
+    if (iol.length && nIol > 2 + 1e-9) out.push(mk(iol[0].l, "VTYT_IOL_OVER_EYES", "MEDIUM", `Thủy tinh thể nhân tạo ${nIol} cái trong một đợt (tối đa mỗi mắt một cái).`));
+
+    // Dịch vụ cần bệnh/thuốc/dịch vụ đi kèm.
+    for (const rule of NEED_RULES) for (const { l, k } of keyed) {
+      if (!rule.test(k)) continue;
+      if (rule.satisfied({ codes, names, line: l })) continue;
+      out.push(mk(l, `LAB_NEED_${rule.id}`, rule.risk, `${rule.label}: ICD của ca ${codes.length ? codes.join(", ") : "(trống)"}. Cơ sở: ${rule.basis}.`));
+    }
+    // Nuôi cấy sát ngày ra viện (≤ 1 ngày) — không nhằm mục đích điều trị.
+    for (const { l, k } of keyed) {
+      const dis = l.discharge_date?.slice(0, 10);
+      if (!dis || !l.order_date || !/nuoi cay/.test(k) || /lao|mycobacter/.test(k)) continue;
+      if (dayNum(dis) - dayNum(l.order_date) <= 1 && dayNum(dis) - dayNum(l.order_date) >= 0) out.push(mk(l, "LAB_NEED_CULTURE_BACTERIAL_NO_ANTIBIOTIC", "LOW", `Nuôi cấy ngày ${l.order_date}, sát ngày ra viện ${dis}: khó có mục đích điều trị. Cơ sở: chuyên đề xét nghiệm (nuôi cấy không nhằm mục đích điều trị).`));
+    }
+
+
+    // An toàn thuốc theo dữ liệu tham chiếu dùng chung.
+    const drugLines = keyed.filter((x) => isDrugLine(x.k));
+    for (const { l, k } of drugLines) {
+      for (const c of DRUG_CONTRA_ICD) {
+        if (!c.drugs.some((d) => hasDrug(k, d))) continue;
+        const hit = codes.find((cd) => c.icd.some((p) => icdMatches(cd, p)));
+        if (hit) out.push(mk(l, "DRUG_SAFETY_ICD", "HIGH", `Thuốc có chống chỉ định với bệnh ${hit}${c.why ? ` (${c.why})` : ""}. Cơ sở: ${c.src === "PL2" ? "Phụ lục 2 cảnh báo thuốc–ICD" : c.src === "KD" ? "Danh mục thuốc–bệnh chống chỉ định của khoa Dược (tham chiếu)" : "Danh mục tương tác thuốc–bệnh"}.`));
+      }
+      const age = ageAt(l.birth_date, l.order_date ?? l.admit_date);
+      if (age !== null) {
+        for (const a of DRUG_MIN_AGE) if (a.drugs.some((d) => hasDrug(k, d)) && age < a.minAge) out.push(mk(l, "DRUG_SAFETY_AGE", "HIGH", `Người bệnh ${fmtAge(age)}, thuốc không dùng cho trẻ dưới ${a.minAge} tuổi. Cơ sở: Phụ lục 2 cảnh báo thuốc–ICD (tờ hướng dẫn sử dụng, Dược thư quốc gia).`));
+        for (const m of MAX_AGE) if (m.test.test(k) && age >= m.maxAge) out.push(mk(l, "DRUG_AGE_MAX_DIACEREIN", "HIGH", `Người bệnh ${fmtAge(age)}, diacerein không dùng từ ${m.maxAge} tuổi trở lên. Cơ sở: CV 5543/QLD-ĐK.`));
+      }
+    }
+    for (const p of DRUG_CONTRA_PAIRS) {
+      const A = drugLines.filter((x) => hasDrug(x.k, p.a)); const B = drugLines.filter((x) => hasDrug(x.k, p.b));
+      for (const y of B) { const x = A.find((c) => c.l !== y.l && sameDay(c.l, y.l)); if (x) out.push(mk(y.l, "DRUG_SAFETY_PAIR", "HIGH", `${p.b.join(" + ")} dùng cùng ngày với ${x.l.item_name ?? p.a.join(" + ")}: cặp chống chỉ định phối hợp. Cơ sở: Phụ lục 3 cảnh báo tương tác thuốc.`)); }
+    }
+
+    // Thuốc: chỉ định / chống chỉ định theo ICD của ca.
+    const hasSurgery = names.some((n) => NEED_DRUG_ICD_SKIP_SURGERY.test(n));
+    for (const rule of DRUG_ICD) for (const { l, k } of keyed) {
+      if (!rule.test.test(k)) continue;
+      if (rule.skipIfSurgery && hasSurgery) continue;
+      const code = `DRUG_${rule.deny ? "CONTRA" : "INDIC"}_${rule.id}`;
+      if (rule.deny) {
+        const hit = codes.find((c) => rule.deny!.some((p) => icdMatches(c, p)));
+        if (hit) out.push(mk(l, code, "HIGH", `${rule.label}: ca có ICD ${hit}. Cơ sở: ${rule.basis}.`));
+      } else if (rule.allow && codes.length && !codes.some((c) => rule.allow!.some((p) => icdMatches(c, p)))) {
+        out.push(mk(l, code, "MEDIUM", `${rule.label}: ICD của ca ${codes.join(", ")} không thuộc nhóm ${rule.allow.slice(0, 6).join(", ")}${rule.allow.length > 6 ? "…" : ""}. Cơ sở: ${rule.basis}.`));
+      }
+    }
+  }
+
+  // Khoảng cách giữa các lần theo mã người bệnh (khác ca) hoặc cùng ca khi across="case".
+  for (const iv of INTERVALS) {
+    const groups = new Map<string, ReviewLine[]>();
+    const caseCodes = new Map<string, string[]>();
+    for (const [ck, g] of byCase) caseCodes.set(ck, [...new Set(g.flatMap(icdListOf))]);
+    for (const l of lines) {
+      const k = norm(l); if (!l.order_date || !k) continue;
+      if (!iv.test(k, caseCodes.get(l.case_ref.toLowerCase()) ?? [])) continue;
+      const gk = iv.across === "case" ? (l.patient_code ?? l.case_ref).toLowerCase() : l.patient_code?.toLowerCase();
+      if (!gk) continue;
+      groups.set(gk, [...(groups.get(gk) ?? []), l]);
+    }
+    for (const group of groups.values()) {
+      group.sort((a, b) => a.order_date!.localeCompare(b.order_date!));
+      let last: ReviewLine | null = null;
+      for (const l of group) {
+        const sameCase = !!last && last.case_ref.toLowerCase() === l.case_ref.toLowerCase();
+        if (last && (iv.across === "case" || !sameCase)) {
+          const gap = dayNum(l.order_date!) - dayNum(last.order_date!);
+          const days = typeof iv.days === "function" ? iv.days(caseCodes.get(l.case_ref.toLowerCase()) ?? []) : iv.days;
+          if (gap > 0 && gap < days) out.push(mk(l, `LAB_INTERVAL_${iv.id}`, "MEDIUM", `${iv.label}: lần này cách lần trước (${last.order_date}${sameCase ? "" : `, ca ${last.case_ref}`}) ${gap} ngày, ngắn hơn ${days} ngày. Cơ sở: ${iv.basis}.`));
+        }
+        if (!last || iv.across === "case" || !sameCase) last = l;
+      }
+    }
+  }
+
+  const uniq = new Map<string, FindingDraft>();
+  for (const f of out) { const k = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}`; if (!uniq.has(k)) uniq.set(k, f); }
+  return [...uniq.values()];
+}

@@ -3,7 +3,7 @@ import type { IssueType, RiskLevel } from "./bhyt-review";
 
 // Bộ máy rà soát rủi ro BHYT từ file xuất HIS. Hàm thuần (không đọc DB) để kiểm thử; dữ liệu tra cứu do API nạp vào ResolverContext.
 // KHÔNG lưu và KHÔNG yêu cầu định danh người bệnh: chỉ dùng mã ca/mã HSBA nội bộ.
-export type ReviewLine = { gender?: string | null; treat_days?: number | null; treat_result?: string | null; order_at?: string | null; result_at?: string | null; admit_at?: string | null; discharge_at?: string | null; refused_amount?: number | null; result_date?: string | null; admit_date?: string | null; discharge_date?: string | null; bed_code?: string | null; pay_ratio?: number | null; benefit_rate?: number | null; group_code?: string | null; visit_type?: string | null; case_ref: string; patient_code?: string | null; department: string | null; icd: string | null; item_code: string; item_name: string | null; quantity: number | null; unit_price: number | null; amount: number | null; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
+export type ReviewLine = { gender?: string | null; birth_date?: string | null; treat_days?: number | null; treat_result?: string | null; order_at?: string | null; result_at?: string | null; admit_at?: string | null; discharge_at?: string | null; refused_amount?: number | null; result_date?: string | null; admit_date?: string | null; discharge_date?: string | null; bed_code?: string | null; pay_ratio?: number | null; benefit_rate?: number | null; group_code?: string | null; visit_type?: string | null; case_ref: string; patient_code?: string | null; department: string | null; icd: string | null; item_code: string; item_name: string | null; quantity: number | null; unit_price: number | null; amount: number | null; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
 export type FindingDraft = { case_ref: string; patient_code?: string | null; department: string | null; rule_code: string; issue_type: IssueType; risk_level: RiskLevel; item_code: string; item_name: string | null; amount_at_risk: number | null; description: string; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
 export type ResolverContext = {
   /** Trần giá BHYT (theo NQ) theo mã mục (chữ thường). Không có thì bỏ qua kiểm tra giá. */
@@ -92,6 +92,7 @@ export const LINE_ALIASES: Record<Exclude<keyof ReviewLine, "order_at" | "result
   group_code: ["ma nhom"],
   visit_type: ["ma loai kcb"],
   gender: ["gioi tinh"],
+  birth_date: ["ngay sinh", "ngay thang nam sinh"],
   treat_days: ["so ngay dtri", "so ngay dieu tri"],
   treat_result: ["ket qua dtri", "ket qua dieu tri"],
 };
@@ -124,7 +125,7 @@ const extraOf = (get: (f: keyof ReviewLine) => unknown): Partial<ReviewLine> => 
     order_at: parseDateTime(get("order_date")), result_at: parseDateTime(get("result_date")), admit_at: parseDateTime(get("admit_date")), discharge_at: parseDateTime(get("discharge_date")),
     result_date: parseDate(get("result_date")) || null, admit_date: parseDate(get("admit_date")) || null, discharge_date: parseDate(get("discharge_date")) || null,
     bed_code: t("bed_code") || null, pay_ratio: parseNumber(get("pay_ratio")), benefit_rate: parseNumber(get("benefit_rate")), group_code: t("group_code") || null, visit_type: t("visit_type") || null,
-    gender: t("gender") || null, treat_days: parseNumber(get("treat_days")), treat_result: t("treat_result") || null,
+    gender: t("gender") || null, birth_date: parseDate(get("birth_date")) || null, treat_days: parseNumber(get("treat_days")), treat_result: t("treat_result") || null,
   };
 };
 
@@ -309,7 +310,9 @@ export function parseRuleWorkbook(sheets: { name: string; rows: unknown[][] }[])
     const names = new Set<string>();
     for (const row of sh.rows.slice(h + 1)) {
       const name = cellText(row[nameCol]);
-      const code = codeCol >= 0 ? cellText(row[codeCol]) : "";
+      // Ô mã có thể chứa nhiều mã hoặc chú thích ("02.0145.1777, 01.0207.1777", "file TH mã"): chỉ nhận khi là đúng một mã; còn lại khớp theo tên.
+      const rawCode = codeCol >= 0 ? cellText(row[codeCol]) : "";
+      const code = /^[A-Za-z0-9._-]{1,40}$/.test(rawCode) ? rawCode : "";
       if (!name && !code) continue;
       const basis = basisCol >= 0 ? cellText(row[basisCol]).slice(0, 500) || null : null;
       for (const { i, type } of icdCols) {

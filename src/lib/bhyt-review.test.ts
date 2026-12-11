@@ -238,6 +238,10 @@ describe("danh mục thuốc có ICD chỉ định/chống chỉ định (file D
     const r = parseRuleWorkbook([{ name: "CCĐ", rows: [["ma_thuoc", "ten_thuoc", "so_dang_ky", "chong_chi_dinh_MA_BENH", "buoc_chi_dinh_MA_BENH", "gioi_tinh", "tuoi_min"], ["40.229", "OZANIER 500MG", "x", "G40;G40.1", null, null, "18"], ["40.138", "GAPENAGI 100", "y", null, "G41.0;G41.1", null, "17"]] }]);
     expect(r.rules.map((x) => `${x.item_code}:${x.rule_type}:${x.icd_prefix}`).sort()).toEqual(["40.138:ALLOW:G41.0", "40.138:ALLOW:G41.1", "40.229:DENY:G40", "40.229:DENY:G40.1"]);
   });
+  it("ô mã chứa nhiều mã hoặc chú thích thì bỏ mã, khớp theo tên", () => {
+    const r = parseRuleWorkbook([{ name: "S", rows: [["STT", "Tên DVKT", "Mã DVKT (nếu nguồn có)", "ICD-10 CHỈ ĐỊNH"], [1, "Ghi điện não đồ", "02.0145.1777, 01.0207.1777", "G40"], [2, "Điện tim", "01.0002.1778", "I10"], [3, "Phaco", "file TH mã", "H25"]] }]);
+    expect(r.rules.map((x) => `${x.item_name}:${x.item_code}`)).toEqual(["Ghi điện não đồ:null", "Điện tim:01.0002.1778", "Phaco:null"]);
+  });
   it("đọc thuốc theo tên thương mại, ICD chỉ định và chống chỉ định", () => {
     const { rules, sheets } = parseRuleWorkbook([sheet]);
     expect(sheets[0].used).toBe(true);
