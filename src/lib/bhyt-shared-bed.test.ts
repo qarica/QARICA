@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { runSharedBedChecks } from "./bhyt-shared-bed";
+import { runBedDailyTurnoverChecks, runSharedBedChecks } from "./bhyt-shared-bed";
 
 const B = (o: object) => ({ case_ref: "A", patient_code: "A", department: "Khoa Nội", item_code: "37.8B00.0001", item_name: "Ngày giường", bed_code: "H.1.001", quantity: 1, unit_price: 300000, benefit_rate: 80, pay_ratio: 100, order_at: "2026-12-10T00:00", result_at: "2026-12-10T23:59", ...o });
 const run = (l: object[]) => runSharedBedChecks(l as never, () => true);
@@ -27,5 +27,13 @@ describe("CV 644 nằm ghép (PA1)", () => {
   it("thiếu giờ y lệnh/kết quả hoặc băng ca K thì bỏ qua", () => {
     expect(run([B({ order_at: "2026-12-10", result_at: null }), B({ case_ref: "B", patient_code: "B" })])).toEqual([]);
     expect(run([B({ bed_code: "K001" }), B({ case_ref: "B", patient_code: "B", bed_code: "K001" })])).toEqual([]);
+  });
+});
+
+describe("một mã giường > 6 lượt/ngày", () => {
+  const mk = (n: number) => Array.from({ length: n }, (_, i) => B({ case_ref: `C${i}`, patient_code: `P${i}`, order_at: "2026-12-10T00:00", result_at: "2026-12-10T01:00" }));
+  it("báo khi từ 7 người, không báo khi 6", () => {
+    expect(runBedDailyTurnoverChecks(mk(7) as never, () => true).map((x) => x.rule_code)).toEqual(["BED_DAILY_TURNOVER_OVER_6"]);
+    expect(runBedDailyTurnoverChecks(mk(6) as never, () => true)).toEqual([]);
   });
 });

@@ -1,6 +1,6 @@
 import { isBedDayLine, nameKey, normDeptKey, type FindingDraft, type ReviewLine } from "./bhyt-review-engine";
 import { minutesBetween } from "./technique-sources";
-import { runSharedBedChecks } from "./bhyt-shared-bed";
+import { runBedDailyTurnoverChecks, runSharedBedChecks } from "./bhyt-shared-bed";
 
 // Chuyên đề giám định BHYT về TIỀN GIƯỜNG (Phụ lục 2) và TIỀN KHÁM nội/ngoại trú (Phụ lục 1, phần cần giờ/liên ca).
 // Căn cứ: TT 39/2024/TT-BYT Điều 4b, 4c (giường nằm ghép, băng ca, nhiều khoa/ngày, khám bệnh); QĐ 3556/QĐ-BYT (TYLE_TT_DV, MA_GIUONG, SO_LUONG giường).
@@ -14,6 +14,7 @@ export const INPATIENT_RULE_LABEL = {
   BED_EARLY_DISCHARGE: "Ra viện trước 9 giờ vẫn tính giường ngày cuối",
   BED_OVER_CAPACITY: "Số người nằm giường trong ngày vượt số giường thực kê (chưa tính nằm ghép)",
   BED_SHARED_UNDERPAID_RATIO: "Giường nằm ghép (CV 644) chưa tính 50%/33%",
+  BED_DAILY_TURNOVER_OVER_6: "Một mã giường trong ngày có trên 6 lượt người bệnh",
   BED_DELIVERY_OVER_NORM: "Giường đẻ/mổ lấy thai vượt định mức ngày",
   EXAM_IN_INPATIENT_WARD: "Công khám tính tại khoa lâm sàng của người bệnh nội trú",
   EXAM_EMERGENCY_ADMIT: "Công khám tính cho người bệnh vào thẳng cấp cứu/hồi sức",
@@ -171,7 +172,7 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}):
     }
   }
 
-  out.push(...runSharedBedChecks(lines, isBed));
+  out.push(...runSharedBedChecks(lines, isBed), ...runBedDailyTurnoverChecks(lines, isBed));
 
   const uniq = new Map<string, FindingDraft>();
   for (const f of out) { const k = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}`; if (!uniq.has(k)) uniq.set(k, f); }
