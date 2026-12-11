@@ -35,6 +35,7 @@ const GUIDES: Record<string, CaseGuide> = {
   HD_WITH_HDF_SAME_DAY: { title: "HD và HDF Online cùng ngày", todo: "HDF thay một buổi HD: bỏ dòng HD cùng buổi, hoặc giải trình có 2 buổi riêng." },
   ENT_ENDOSCOPY_WITH_EAR_WAX: { title: "Nội soi TMH tính cùng lấy nút biểu bì", todo: "Chỉ tính 01 công lấy nút biểu bì; bỏ công nội soi hoặc giải trình có chỉ định riêng." },
   ENDOSCOPY_DIAG_WITH_INTERVENTION: { title: "Nội soi chẩn đoán cùng ngày với nội soi can thiệp", todo: "Chỉ tính riêng nếu là lần độc lập, có chỉ định, thời điểm, kết quả riêng; nếu không thì bỏ dòng chẩn đoán." },
+  EXAM_SECOND_SPECIALTY_FULL_PRICE: { title: "Khám chuyên khoa thứ hai trong cùng lần đến khám thanh toán trên 30% giá", todo: "TT 39/2024/TT-BYT Điều 4b khoản 3: cùng một lần đến khám tại một cơ sở, khám thêm chuyên khoa khác thì từ lần thứ 02 chỉ tính 30% giá khám, tổng tối đa 02 lần giá khám. Đối chiếu tỷ lệ thanh toán trên HIS; chỉ giữ 100% nếu là lượt khám mới độc lập (khác đợt, hoặc cấp cứu)." },
   EXAM_WITH_ENT_ENDOSCOPY: { title: "Công khám TMH cùng ngày nội soi TMH", todo: "Nếu bác sĩ dùng máy nội soi để khám thì chỉ thanh toán tiền khám, không tính nội soi." },
   SINUS_SURGERY_WITH_NASAL_POLYP: { title: "Cắt polyp mũi cùng ngày mở xoang", todo: "Chỉ tính thêm khi polyp mũi là tổn thương độc lập, có ghi nhận riêng trong hồ sơ." },
   THYROID_US_WITH_NECK_US: { title: "Siêu âm hạch cổ cùng ngày siêu âm tuyến giáp", todo: "Chỉ giữ khi có hội chẩn và lý do rõ trong hồ sơ; nếu không thì bỏ dòng siêu âm hạch." },

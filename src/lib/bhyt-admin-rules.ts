@@ -13,7 +13,7 @@ export const ADMIN_RULE_CODES: Record<string, string> = {
 export const ADMIN_RULE_GUIDE: Record<string, { title: string; todo: string }> = {
   ADMIN_OUTPATIENT_EXAM_ONLY: { title: ADMIN_RULE_CODES.ADMIN_OUTPATIENT_EXAM_ONLY, todo: "Hồ sơ điều trị ngoại trú nhưng chỉ có tiền khám: kiểm tra có đúng là điều trị ngoại trú (có thuốc/dịch vụ điều trị) hay chỉ là khám bệnh; sửa loại KCB trên HIS." },
   ADMIN_STAFF_SAME_TIME_MULTI_PATIENT: { title: ADMIN_RULE_CODES.ADMIN_STAFF_SAME_TIME_MULTI_PATIENT, todo: "Đối chiếu thời gian thực hiện thật (bảng phân công, nhật ký máy). Cùng một người thực hiện cho 2 người bệnh trở lên cùng một thời điểm là bất thường; sửa thời gian hoặc người thực hiện." },
-  ADMIN_EXAM_OVER_65_PER_DESK: { title: ADMIN_RULE_CODES.ADMIN_EXAM_OVER_65_PER_DESK, todo: "Mỗi bàn khám thanh toán tối đa 65 lượt khám/ngày; từ lượt thứ 66 chưa đủ điều kiện thanh toán công khám đầy đủ. Rà bàn khám và người khám." },
+  ADMIN_EXAM_OVER_65_PER_DESK: { title: ADMIN_RULE_CODES.ADMIN_EXAM_OVER_65_PER_DESK, todo: "CV 285/BHXH-CSYT mục II.1a: một bàn khám (tính cả người bệnh BHYT và không BHYT, nhiều bác sĩ chung một bàn tính chung) quá 65 lượt/ngày thì từ lượt 66 thanh toán 50% giá khám; bàn chỉ khám 01 buổi/ngày ngưỡng là 33 lượt. Nếu sau tối đa 01 quý vẫn còn bàn khám vượt thì từ chối thanh toán từ lượt 66. File HIS thường chỉ có người bệnh BHYT nên số lượt thực tế có thể cao hơn số đếm được. Rà bàn khám và người khám." },
   ADMIN_SARS_COV2_UNNAMED: { title: ADMIN_RULE_CODES.ADMIN_SARS_COV2_UNNAMED, todo: "CV 1715/BHXH-CSYT (25/7/2025) mục 4: chỉ thanh toán xét nghiệm SARS-CoV-2 có tên cụ thể (RT-PCR xác định gen, kháng nguyên mẫu đơn, Ag test nhanh, Realtime RT-PCR). Không thanh toán khi dùng các mã \"Virus test nhanh / Virus Ag/Ab miễn dịch / Virus PCR / Virus Real-time PCR\" chung. Đối chiếu mã dịch vụ với danh mục TT 23/2024 chương 24." },
 };
 // Mã dịch vụ \"Virus\" chung (TT 23/2024 PL1 chương 24) — CV 1715/BHXH-CSYT mục 4 nêu không thanh toán khi dùng để chẩn đoán SARS-CoV-2.
@@ -74,10 +74,18 @@ export function runAdminChecks(lines: ReviewLine[]): FindingDraft[] {
     const qty = ls.reduce((n, l) => n + (l.quantity ?? 1), 0);
     if (qty <= MAX_EXAMS_PER_DESK_DAY) continue;
     let run = 0;
-    for (const l of ls) { run += l.quantity ?? 1; if (run > MAX_EXAMS_PER_DESK_DAY) out.push(mk(l, "ADMIN_EXAM_OVER_65_PER_DESK", "MEDIUM", `Bàn khám của ${l.performing_staff ?? l.ordering_staff} ngày ${l.order_date} có ${qty} lượt khám, vượt ${MAX_EXAMS_PER_DESK_DAY}/ngày; dòng này là lượt thứ ${run}.`)); }
+    for (const l of ls) { run += l.quantity ?? 1; if (run > MAX_EXAMS_PER_DESK_DAY) out.push({ ...mk(l, "ADMIN_EXAM_OVER_65_PER_DESK", "MEDIUM", `Bàn khám của ${l.performing_staff ?? l.ordering_staff} ngày ${l.order_date} có ${qty} lượt khám, vượt ${MAX_EXAMS_PER_DESK_DAY}/ngày; dòng này là lượt thứ ${run} (CV 285: thanh toán 50% giá khám từ lượt 66).`), amount_at_risk: ((amountOf(l) ?? 0) / 2) || null }); }
   }
 
   const uniq = new Map<string, FindingDraft>();
   for (const f of out) { const k = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}`; if (!uniq.has(k)) uniq.set(k, f); }
   return [...uniq.values()];
+}
+
+
+/** Cùng một dòng công khám bị cả EXAM_OVER_CAPACITY (nội trú) và ADMIN_EXAM_OVER_65_PER_DESK báo: giữ một (ADMIN), tránh cộng đôi số tiền nghi vấn. */
+export function dropDuplicateExamCapacity<T extends { rule_code: string; case_ref: string; item_code: string; order_date?: string | null }>(drafts: T[]): T[] {
+  const key = (f: T) => `${f.case_ref.toLowerCase()}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}`;
+  const admin = new Set(drafts.filter((f) => f.rule_code === "ADMIN_EXAM_OVER_65_PER_DESK").map(key));
+  return drafts.filter((f) => !(f.rule_code === "EXAM_OVER_CAPACITY" && admin.has(key(f))));
 }

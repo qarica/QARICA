@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { runAdminChecks } from "./bhyt-admin-rules";
+import { dropDuplicateExamCapacity, runAdminChecks } from "./bhyt-admin-rules";
 
 let n = 0;
 const L = (name: string, o: object = {}) => ({ case_ref: "LK1", patient_code: "BN1", department: "K1", icd: null, item_code: `C${++n}`, item_name: name, quantity: 1, unit_price: 100, amount: 100, order_date: "2026-03-01", ...o });
@@ -33,3 +33,15 @@ describe("CV 1715/BHXH-CSYT mục 4: xét nghiệm SARS-CoV-2 mã Virus chung", 
     expect(rules([L("SARS-CoV-2 Ag test nhanh", { item_code: "24.0999.1720" })])).toEqual([]);
   });
 });
+
+describe("trùng cảnh báo vượt 65 lượt khám", () => {
+  it("giữ bản ADMIN, bỏ bản EXAM_OVER_CAPACITY cùng dòng; số tiền nghi vấn là 50%", () => {
+    const base = { case_ref: "C1", item_code: "K1", order_date: "2026-03-01" };
+    const out = dropDuplicateExamCapacity([{ ...base, rule_code: "EXAM_OVER_CAPACITY" }, { ...base, rule_code: "ADMIN_EXAM_OVER_65_PER_DESK" }, { ...base, case_ref: "C2", rule_code: "EXAM_OVER_CAPACITY" }]);
+    expect(out.map((x) => `${x.case_ref}:${x.rule_code}`)).toEqual(["C1:ADMIN_EXAM_OVER_65_PER_DESK", "C2:EXAM_OVER_CAPACITY"]);
+    const many = Array.from({ length: 66 }, (_, i) => L("Khám bệnh", { case_ref: `P${i}`, performing_staff: "BS1", item_code: `K${i}`, amount: 100 }));
+    const f = runAdminChecks(many as never).filter((x) => x.rule_code === "ADMIN_EXAM_OVER_65_PER_DESK");
+    expect(f).toHaveLength(1); expect(f[0].amount_at_risk).toBe(50);
+  });
+});
+

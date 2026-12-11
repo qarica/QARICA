@@ -10,7 +10,8 @@ const TAM_THAN = "bệnh viện chuyên khoa tâm thần";
 const MAT = "bệnh viện chuyên khoa mắt hạng III";
 export const DRUG_GRADE_RULES: DrugGradeRule[] = [
   ...["cefepim", "cefpirom", "imipenem", "meropenem", "piperacilin", "ticarcillin", "vancomycin"].map((key) => ({ key, label: key, grades: DB_I_II, except: NHIEM })),
-  ...["clozapin", "clonazepam", "flupentixol", "fluphenazin", "levosulpirid", "quetiapin", "zuclopenthixol", "citalopram", "methylphenidate", "paroxetin"].map((key) => ({ key, label: key, grades: DB_I_II, except: TAM_THAN })),
+  ...["clozapin", "clonazepam", "flupentixol", "fluphenazin", "levosulpirid", "quetiapin", "zuclopenthixol", "citalopram", "paroxetin"].map((key) => ({ key, label: key, grades: DB_I_II, except: TAM_THAN })),
+  { key: "methylphenidate", label: "methylphenidate", grades: DB_I_II, except: `${TAM_THAN}; chỉ thanh toán cho trẻ em dưới 16 tuổi (TT 20/2022 Phụ lục I)` },
   ...["bimatoprost", "tafluprost", "travoprost", "bromfenac", "nepafenac", "diquafosol"].map((key) => ({ key, label: key, grades: DB_I_II, except: MAT })),
   ...["bevacizumab", "cetuximab", "trastuzumab"].map((key) => ({ key, label: key, grades: ["DB", "I"] as Grade[], except: "bệnh viện chuyên khoa ung bướu hạng II" })),
   { key: "besifloxacin", label: "besifloxacin", grades: ["DB", "I"], except: "bệnh viện chuyên khoa mắt hạng II" },

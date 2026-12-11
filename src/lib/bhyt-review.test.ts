@@ -211,6 +211,14 @@ describe("chuyên đề giảm trừ tiền khám", () => {
     expect(f[0].item_code).toBe("K1");
     expect(runExamFeeChecks([L("B", "K1", "Khám Tai mũi họng", "2026-01-05"), L("B", "N1", "Nội soi tai mũi họng", "2026-01-09")])).toEqual([]);
   });
+  it("khám chuyên khoa thứ hai (TT 39/2024 Điều 4b): chỉ báo khi tỷ lệ thanh toán > 30%", () => {
+    const P = (case_ref: string, code: string, name: string, ratio: number | null) => ({ ...L(case_ref, code, name, "2026-03-01"), pay_ratio: ratio });
+    const rc = (ls: object[]) => runExamFeeChecks(ls as never).filter((x) => x.rule_code === "EXAM_SECOND_SPECIALTY_FULL_PRICE").map((x) => x.item_code);
+    expect(rc([P("E", "K1", "Khám Nội", 100), P("E", "K2", "Khám Ngoại", 100)])).toEqual(["K2"]);
+    expect(rc([P("F", "K1", "Khám Nội", 100), P("F", "K2", "Khám Ngoại", 30)])).toEqual([]);
+    expect(rc([P("G", "K1", "Khám Nội", null), P("G", "K2", "Khám Ngoại", null)])).toEqual([]);
+    expect(rc([P("H", "K1", "Khám Nội", 100), P("H", "K1", "Khám Nội", 100)])).toEqual([]);
+  });
   it("khám RHM/YHCT lặp ở ngày sau lần đầu trong cùng ca", () => {
     const f = runExamFeeChecks([L("C", "K2", "Khám Răng hàm mặt", "2026-02-01"), L("C", "K2", "Khám Răng hàm mặt", "2026-02-03"), L("D", "K3", "Khám Nội", "2026-02-01"), L("D", "K3", "Khám Nội", "2026-02-03")]);
     expect(f.map((x) => `${x.case_ref}:${x.rule_code}:${x.order_date}`)).toEqual(["C:EXAM_REPEATED_SPECIALTY:2026-02-03"]);
