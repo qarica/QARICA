@@ -7,6 +7,7 @@ import { nameKey, type FindingDraft, type ReviewLine } from "./bhyt-review-engin
 export const EXAM_FEE_RULE_LABEL = {
   EXAM_WITH_ENT_ENDOSCOPY: "Công khám TMH cùng ngày nội soi TMH",
   EXAM_REPEATED_SPECIALTY: "Công khám lặp trong đợt (RHM/YHCT/PHCN)",
+  EXAM_SECOND_SPECIALTY_FULL_PRICE: "Khám chuyên khoa thứ hai trong cùng lần đến khám nhưng thanh toán trên 30% giá",
 } as const;
 
 const SPECIALTIES: { key: string; test: (k: string) => boolean; label: string }[] = [
@@ -39,6 +40,18 @@ export function runExamFeeChecks(lines: ReviewLine[]): FindingDraft[] {
       const first = exams[0]?.order_date;
       if (!first) continue;
       for (const l of exams) if (l.order_date! > first) out.push(mk(l, "EXAM_REPEATED_SPECIALTY", `Công khám ${sp.label} ngày ${l.order_date} sau lần khám đầu (${first}) trong cùng ca/đợt điều trị; chỉ tính 01 lần công khám cho cả đợt (CV 285). Cần xem lại có phải lượt khám mới hay không.`));
+    }
+  }
+  // TT 39/2024/TT-BYT Điều 4b khoản 3: cùng một lần đến khám, khám thêm chuyên khoa khác thì từ lần thứ 02 chỉ tính 30% giá khám (tổng tối đa 02 lần giá khám).
+  // Chỉ xét khi file có cột tỷ lệ thanh toán; mã khám khác nhau = chuyên khoa khác nhau; cùng mã lặp lại thuộc quy tắc khác.
+  for (const group of byCase.values()) {
+    const exams = group.filter((l) => isExam(l) && l.pay_ratio !== null && l.pay_ratio !== undefined).sort((a, b) => (a.order_date ?? "").localeCompare(b.order_date ?? ""));
+    const firstCode = exams[0]?.item_code.toLowerCase();
+    if (!firstCode) continue;
+    for (const l of exams.slice(1)) {
+      if (l.item_code.toLowerCase() === firstCode || (l.pay_ratio ?? 100) <= 30) continue;
+      const a = amountOf(l);
+      out.push({ ...mk(l, "EXAM_SECOND_SPECIALTY_FULL_PRICE", `Công khám "${l.item_name}" là lần khám thứ 02 trở đi trong ca (khác chuyên khoa với lần đầu ${exams[0].item_code}) nhưng thanh toán ${l.pay_ratio}%; TT 39/2024 Điều 4b khoản 3 chỉ tính 30% giá khám, tổng tối đa 02 lần giá. Nếu là lượt khám khác ngày/khác đợt thì đối chiếu hồ sơ.`), amount_at_risk: a !== null ? a * (1 - 0.3 / ((l.pay_ratio ?? 100) / 100)) : null });
     }
   }
   const uniq = new Map<string, FindingDraft>();
