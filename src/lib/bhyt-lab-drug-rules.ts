@@ -153,7 +153,14 @@ export const LAB_DRUG_RULE_CODES: Record<string, string> = {
   LAB_LDL_WITH_LIPID_PANEL: "LDL tính cùng 3 xét nghiệm mỡ máu còn lại",
   LAB_GLOBULIN_WITH_PROTEIN_ALBUMIN: "Globulin tính cùng protein toàn phần và albumin",
   VTYT_IOL_OVER_EYES: "Thủy tinh thể nhân tạo nhiều hơn 2 trong một đợt",
+  VTYT_IOL_OVER_PRICE_CAP: "Thủy tinh thể nhân tạo vượt mức thanh toán tối đa",
+  VTYT_STENT_MULTI_PAYMENT: "Stent mạch vành phủ thuốc: stent thứ 2 trở đi thanh toán theo tỷ lệ/mức trần",
 };
+// TT 24/2025/TT-BYT (hiệu lực 01/9/2025) sửa TT 04/2017: mức thanh toán tối đa của thiết bị y tế theo Phụ lục 01 — dữ liệu quy định quốc gia, có ngày hiệu lực.
+const TT24_EFFECTIVE = "2025-09-01";
+const IOL_PAY_CAP = 3_000_000;
+// Stent phủ thuốc thứ 2: 1/2 giá mua, tối đa 18 triệu; thứ 3 và 4: 1/3 giá mua, mỗi stent tối đa 12 triệu; thứ 5 trở đi không thanh toán.
+const STENT_NTH: { share: number; cap: number }[] = [{ share: 1 / 2, cap: 18_000_000 }, { share: 1 / 3, cap: 12_000_000 }, { share: 1 / 3, cap: 12_000_000 }];
 export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }> = {
   ...Object.fromEntries(LAB_DRUG_PAIRS.map((r) => [`LAB_PAIR_${r.id}`, { title: r.label, todo: r.todo }])),
   ...Object.fromEntries(INTERVALS.map((i) => [`LAB_INTERVAL_${i.id}`, { title: i.label, todo: `${i.basis}. Rà chỉ định thực tế của lần làm lại; nếu không có chỉ định đặc biệt thì giảm trừ.` }])),
@@ -168,6 +175,8 @@ export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }
   LAB_LDL_WITH_LIPID_PANEL: { title: LAB_DRUG_RULE_CODES.LAB_LDL_WITH_LIPID_PANEL, todo: "LDL nội suy được từ ba xét nghiệm mỡ máu còn lại; kiểm tra xuất nhập tồn hóa chất LDL, nếu không dùng hóa chất riêng thì giảm trừ." },
   LAB_GLOBULIN_WITH_PROTEIN_ALBUMIN: { title: LAB_DRUG_RULE_CODES.LAB_GLOBULIN_WITH_PROTEIN_ALBUMIN, todo: "Globulin nội suy từ protein toàn phần và albumin; giảm trừ khi làm cùng ngày y lệnh." },
   VTYT_IOL_OVER_EYES: { title: LAB_DRUG_RULE_CODES.VTYT_IOL_OVER_EYES, todo: "Mỗi mắt một thủy tinh thể nhân tạo; rà số lượng và định mức." },
+  VTYT_IOL_OVER_PRICE_CAP: { title: LAB_DRUG_RULE_CODES.VTYT_IOL_OVER_PRICE_CAP, todo: "TT 24/2025/TT-BYT (từ 01/9/2025; áp dụng cả đợt điều trị nếu ra viện từ ngày này): quỹ BHYT thanh toán tối đa 3.000.000 đồng/thủy tinh thể nhân tạo. Phần giá vượt do người bệnh chi trả; đối chiếu giá mua vào và phần đã đề nghị thanh toán." },
+  VTYT_STENT_MULTI_PAYMENT: { title: LAB_DRUG_RULE_CODES.VTYT_STENT_MULTI_PAYMENT, todo: "TT 24/2025/TT-BYT Điều 1 khoản 3b (từ 01/9/2025): đặt nhiều stent mạch vành phủ thuốc thì stent thứ 2 thanh toán 1/2 giá mua (tối đa 18 triệu), stent thứ 3 và 4 mỗi stent 1/3 giá mua (tối đa 12 triệu), stent thứ 5 trở đi không thanh toán. Đối chiếu số stent thực đặt, phần đã đề nghị và tổng chi phí thiết bị y tế ≤ 45 tháng lương cơ sở/lần DVKT." },
 };
 
 const norm = (l: ReviewLine) => normHeader(l.item_name ?? "");
@@ -227,6 +236,26 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
     const iol = keyed.filter((x) => /thuy tinh the nhan tao|^iol\b/.test(x.k));
     const nIol = iol.reduce((n, x) => n + (x.l.quantity ?? 1), 0);
     if (iol.length && nIol > 2 + 1e-9) out.push(mk(iol[0].l, "VTYT_IOL_OVER_EYES", "MEDIUM", `Thủy tinh thể nhân tạo ${nIol} cái trong một đợt (tối đa mỗi mắt một cái).`));
+
+    // TT 24/2025: trần thanh toán thủy tinh thể nhân tạo 3.000.000 đ/cái từ 01/9/2025.
+    for (const { l } of iol) {
+      const day = (l.order_date ?? l.discharge_date ?? "").slice(0, 10);
+      const up = l.unit_price ?? (l.amount !== null && l.quantity ? l.amount / l.quantity : null);
+      if (day >= TT24_EFFECTIVE && up !== null && up > IOL_PAY_CAP + 1e-9) out.push(mk(l, "VTYT_IOL_OVER_PRICE_CAP", "MEDIUM", `Thủy tinh thể nhân tạo đơn giá ${up.toLocaleString("vi-VN")} đ, vượt mức thanh toán tối đa ${IOL_PAY_CAP.toLocaleString("vi-VN")} đ/cái (TT 24/2025/TT-BYT).`, (up - IOL_PAY_CAP) * (l.quantity ?? 1)));
+    }
+
+    // TT 24/2025: stent mạch vành phủ thuốc thứ 2 trở đi.
+    const stents = keyed.filter((x) => /\bstent\b/.test(x.k) && /(phu thuoc|mach vanh)/.test(x.k) && (x.l.order_date ?? x.l.discharge_date ?? "").slice(0, 10) >= TT24_EFFECTIVE);
+    if (stents.length) {
+      const units: { l: ReviewLine; p: number }[] = [];
+      for (const { l } of stents) { const p = l.unit_price ?? (l.amount !== null && l.quantity ? l.amount / l.quantity : 0); for (let i = 0; i < Math.max(1, Math.round(l.quantity ?? 1)); i++) units.push({ l, p }); }
+      if (units.length >= 2) {
+        units.sort((a, b) => b.p - a.p);
+        let risk = 0;
+        units.slice(1).forEach((u, i) => { const rule = STENT_NTH[i]; risk += rule ? u.p - Math.min(u.p * rule.share, rule.cap) : u.p; });
+        if (risk > 0) out.push(mk(units[1].l, "VTYT_STENT_MULTI_PAYMENT", units.length > 4 ? "HIGH" : "MEDIUM", `${units.length} stent mạch vành phủ thuốc trong một đợt: quỹ BHYT chỉ thanh toán stent thứ 2 tối đa 1/2 giá (≤18 triệu), stent thứ 3–4 tối đa 1/3 giá (≤12 triệu/stent)${units.length > 4 ? `, ${units.length - 4} stent từ thứ 5 không thanh toán` : ""} (TT 24/2025/TT-BYT).`, risk));
+      }
+    }
 
     // Dịch vụ cần bệnh/thuốc/dịch vụ đi kèm.
     for (const rule of NEED_RULES) for (const { l, k } of keyed) {
