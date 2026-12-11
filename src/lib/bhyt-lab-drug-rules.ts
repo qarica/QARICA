@@ -152,6 +152,8 @@ export const LAB_DRUG_RULE_CODES: Record<string, string> = {
   LAB_CROSSMATCH_OVER_UNITS: "Phản ứng hòa hợp nhiều hơn số túi máu",
   LAB_LDL_WITH_LIPID_PANEL: "LDL tính cùng 3 xét nghiệm mỡ máu còn lại",
   LAB_GLOBULIN_WITH_PROTEIN_ALBUMIN: "Globulin tính cùng protein toàn phần và albumin",
+  LAB_BILIRUBIN_INDIRECT_WITH_TOTAL_DIRECT: "Bilirubin gián tiếp tính cùng bilirubin toàn phần và trực tiếp",
+  LAB_AG_RATIO_WITH_ALBUMIN_GLOBULIN: "Tỷ lệ A/G tính cùng albumin và globulin/protein toàn phần",
   VTYT_IOL_OVER_EYES: "Thủy tinh thể nhân tạo nhiều hơn 2 trong một đợt",
   BLOOD_PRICE_OVER_MAX: "Giá máu/chế phẩm máu vượt mức giá tối đa",
   VTYT_IOL_OVER_PRICE_CAP: "Thủy tinh thể nhân tạo vượt mức thanh toán tối đa",
@@ -188,6 +190,8 @@ export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }
   LAB_CROSSMATCH_OVER_UNITS: { title: LAB_DRUG_RULE_CODES.LAB_CROSSMATCH_OVER_UNITS, todo: "Phản ứng hòa hợp thực hiện 01 lần/01 túi máu; giảm trừ phần vượt số túi máu." },
   LAB_LDL_WITH_LIPID_PANEL: { title: LAB_DRUG_RULE_CODES.LAB_LDL_WITH_LIPID_PANEL, todo: "LDL nội suy được từ ba xét nghiệm mỡ máu còn lại; kiểm tra xuất nhập tồn hóa chất LDL, nếu không dùng hóa chất riêng thì giảm trừ." },
   LAB_GLOBULIN_WITH_PROTEIN_ALBUMIN: { title: LAB_DRUG_RULE_CODES.LAB_GLOBULIN_WITH_PROTEIN_ALBUMIN, todo: "Globulin nội suy từ protein toàn phần và albumin; giảm trừ khi làm cùng ngày y lệnh." },
+  LAB_BILIRUBIN_INDIRECT_WITH_TOTAL_DIRECT: { title: LAB_DRUG_RULE_CODES.LAB_BILIRUBIN_INDIRECT_WITH_TOTAL_DIRECT, todo: "Bilirubin gián tiếp ngoại suy được (toàn phần − trực tiếp); giảm trừ khi làm cùng ngày y lệnh với bilirubin toàn phần và trực tiếp." },
+  LAB_AG_RATIO_WITH_ALBUMIN_GLOBULIN: { title: LAB_DRUG_RULE_CODES.LAB_AG_RATIO_WITH_ALBUMIN_GLOBULIN, todo: "Tỷ lệ A/G ngoại suy được từ albumin và globulin (hoặc protein toàn phần); giảm trừ khi làm cùng ngày y lệnh." },
   VTYT_IOL_OVER_EYES: { title: LAB_DRUG_RULE_CODES.VTYT_IOL_OVER_EYES, todo: "Mỗi mắt một thủy tinh thể nhân tạo; rà số lượng và định mức." },
   BLOOD_PRICE_OVER_MAX: { title: LAB_DRUG_RULE_CODES.BLOOD_PRICE_OVER_MAX, todo: "TT 15/2023/TT-BYT (từ 15/9/2023): giá tối đa theo loại và thể tích máu/chế phẩm máu; được cộng tối đa vận chuyển 17.000đ, kháng thể bất thường 17.000đ, NAT 210.000đ (theo từng loại đơn vị). Đối chiếu đơn giá, thể tích thực và các khoản cộng thêm; phần vượt không được quỹ BHYT thanh toán." },
   VTYT_IOL_OVER_PRICE_CAP: { title: LAB_DRUG_RULE_CODES.VTYT_IOL_OVER_PRICE_CAP, todo: "TT 24/2025/TT-BYT (từ 01/9/2025; áp dụng cả đợt điều trị nếu ra viện từ ngày này): quỹ BHYT thanh toán tối đa 3.000.000 đồng/thủy tinh thể nhân tạo. Phần giá vượt do người bệnh chi trả; đối chiếu giá mua vào và phần đã đề nghị thanh toán." },
@@ -246,6 +250,8 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
       const has = (r: RegExp) => d.some((x) => r.test(x.k));
       if (has(/cholesterol toan phan/) && has(/triglycerid/) && has(/\bhdl\b/)) for (const x of d.filter((y) => /\bldl\b/.test(y.k))) out.push(mk(x.l, "LAB_LDL_WITH_LIPID_PANEL", "MEDIUM", `LDL cùng ngày${day ? ` ${day}` : ""} với cholesterol toàn phần, triglycerid, HDL: LDL nội suy được.`));
       if (has(/(protein toan phan|dinh luong protein)/) && has(/albumin/)) for (const x of d.filter((y) => /globulin/.test(y.k))) out.push(mk(x.l, "LAB_GLOBULIN_WITH_PROTEIN_ALBUMIN", "MEDIUM", `Globulin cùng ngày${day ? ` ${day}` : ""} với protein toàn phần và albumin: globulin nội suy được.`));
+      if (has(/bilirubin toan phan/) && has(/bilirubin truc tiep/)) for (const x of d.filter((y) => /bilirubin gian tiep/.test(y.k))) out.push(mk(x.l, "LAB_BILIRUBIN_INDIRECT_WITH_TOTAL_DIRECT", "MEDIUM", `Bilirubin gián tiếp cùng ngày${day ? ` ${day}` : ""} với bilirubin toàn phần và trực tiếp: bilirubin gián tiếp nội suy được.`));
+      if (has(/albumin/) && has(/(globulin|protein toan phan|dinh luong protein)/)) for (const x of d.filter((y) => /(\bty le a g\b|\ba g\b)/.test(y.k) && !/albumin|globulin/.test(y.k))) out.push(mk(x.l, "LAB_AG_RATIO_WITH_ALBUMIN_GLOBULIN", "MEDIUM", `Tỷ lệ A/G cùng ngày${day ? ` ${day}` : ""} với albumin và globulin/protein toàn phần: tỷ lệ A/G nội suy được.`));
     }
 
     // AFB > 2 lần/ngày.

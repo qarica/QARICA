@@ -38,6 +38,9 @@ const PAIRS: [string, string, string, "a" | "b" | "cheaper"][] = [
   ["HYSTERECTOMY_WITH_ADNEXECTOMY", "Phẫu thuật mở bụng cắt tử cung hoàn toàn và hai phần phụ", "Phẫu thuật mở bụng cắt u buồng trứng hoặc cắt phần phụ", "b"],
   ["ESOPHAGECTOMY_WITH_JEJUNOSTOMY", "Cắt thực quản, tạo hình thực quản bằng dạ dày không mở ngực", "Mở thông hỗng tràng", "b"],
   ["RETROBULBAR_INJECTION_WITH_EYE_SURGERY", "Phẫu thuật tán nhuyễn thể thủy tinh bằng siêu âm (Phaco)", "Tiêm hậu nhãn cầu", "b"],
+  ["DELIVERY_WITH_PERINEAL_REPAIR", "Đỡ đẻ thường ngôi chỏm", "Làm lại thành âm đạo, tầng sinh môn", "b"],
+  ["STREPTOKINASE_WITH_PLEURAL_TAP", "Bơm streptokinase vào khoang màng phổi", "Chọc dò màng phổi", "b"],
+  ["SUCTION_WITH_AIRWAY_PROCEDURE", "Đặt nội khí quản", "Hút đờm hầu họng", "b"],
 ];
 
 describe("DVKT cặp không thanh toán đồng thời — mỗi cặp một test bắt đúng + không bắt nhầm", () => {
