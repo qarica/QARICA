@@ -15,6 +15,7 @@ const GUIDES: Record<string, CaseGuide> = {
   BED_NO_CARE_DAY: { title: "Ngày giường không có chăm sóc y tế", todo: "Chỉ tính ngày giường khi trong ngày có thuốc/DVKT; điều chỉnh số ngày giường." },
   BED_EARLY_DISCHARGE: { title: "Ra viện sớm vẫn tính giường ngày cuối", todo: "Rà bệnh án: ra viện trước 9 giờ và không còn y lệnh ngày ra thì bỏ ngày giường cuối." },
   BED_SHARED_UNDERPAID_RATIO: { title: "Giường nằm ghép chưa tính 50%/33% (CV 644)", todo: "Đối chiếu bệnh án và sơ đồ giường: nếu thực tế 2 người/1 giường thì TYLE_TT_DV = 50, từ 3 người = 33. Nếu khoa còn giường trống thì giải trình (CV 644 chỉ căn cứ trùng mã giường > 4 giờ) hoặc sửa lại mã giường." },
+  BED_DAILY_TURNOVER_OVER_6: { title: "Một mã giường có trên 6 lượt người bệnh/ngày", todo: "Kiểm tra mã giường dùng chung cho nhiều giường (giường kê thêm phải ghi ký tự T) và giường điều trị ban ngày (ghi theo từng ngày, giờ bắt đầu/kết thúc). Giải trình nếu thực tế đúng." },
   BED_OVER_CAPACITY: { title: "Số người nằm giường vượt giường thực kê", todo: "Phần vượt phải ghi nằm ghép: 2 người TYLE_TT_DV = 50, từ 3 người = 33 (nằm chung ≥ 4 giờ); hoặc kiểm tra lại mã khoa/số giường trong Mẫu 01." },
   BED_DELIVERY_OVER_NORM: { title: "Giường đẻ/mổ lấy thai vượt định mức", todo: "Định mức đẻ thường 3 ngày, mổ lấy thai 5–7 ngày; giải trình biến chứng nếu kéo dài." },
   EXAM_IN_INPATIENT_WARD: { title: "Công khám tại khoa lâm sàng nội trú", todo: "Người bệnh vào thẳng khoa điều trị không tính thêm tiền khám; bỏ dòng khám hoặc giải trình." },

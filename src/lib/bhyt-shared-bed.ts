@@ -66,3 +66,32 @@ export function runSharedBedChecks(lines: ReviewLine[], isBedLine: (l: ReviewLin
   }
   return out;
 }
+
+export const BED_MAX_PATIENTS_PER_DAY = 6;
+/** Một mã giường trong ngày có trên 6 lượt người bệnh (CV 8216/BHXH-CĐBHYT, chỉ tiêu 2.2): số lượt phải phù hợp thực tế điều trị. Cảnh báo đối chiếu; cần ngày y lệnh (có hoặc không có giờ). */
+export function runBedDailyTurnoverChecks(lines: ReviewLine[], isBedLine: (l: ReviewLine) => boolean): FindingDraft[] {
+  const groups = new Map<string, { patients: Set<string>; first: ReviewLine; day: string }>();
+  for (const l of lines) {
+    if (!isBedLine(l) || !l.bed_code || !l.department || /^K\d{3}/i.test(l.bed_code.trim())) continue;
+    const startRaw = l.order_at ?? l.order_date, endRaw = l.result_at ?? l.result_date;
+    if (!startRaw) continue;
+    const s = Date.parse(`${startRaw.slice(0, 10)}T00:00:00Z`), e = endRaw ? Date.parse(`${endRaw.slice(0, 10)}T00:00:00Z`) : s;
+    if (Number.isNaN(s) || Number.isNaN(e)) continue;
+    const patient = (l.patient_code ?? l.case_ref).toLowerCase();
+    for (let d = s; d <= Math.max(s, Math.min(e, s + 31 * DAY_MS)); d += DAY_MS) {
+      const day = new Date(d).toISOString().slice(0, 10);
+      const key = `${l.department.trim().toLowerCase()}|${l.bed_code.trim().toLowerCase()}|${day}`;
+      const g = groups.get(key) ?? { patients: new Set<string>(), first: l, day };
+      g.patients.add(patient); groups.set(key, g);
+    }
+  }
+  const out: FindingDraft[] = [];
+  for (const g of groups.values()) {
+    if (g.patients.size <= BED_MAX_PATIENTS_PER_DAY) continue;
+    const l = g.first;
+    out.push({ case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code: "BED_DAILY_TURNOVER_OVER_6", issue_type: "KHAC", risk_level: "LOW",
+      item_code: l.item_code, item_name: l.item_name, order_date: g.day, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: null,
+      description: `Mã giường ${l.bed_code} ngày ${g.day} có ${g.patients.size} người bệnh (> ${BED_MAX_PATIENTS_PER_DAY}). Đối chiếu thực tế điều trị: giường ban ngày ghi theo từng ngày; giường kê thêm ghi ký tự T, không dùng chung một mã cho nhiều giường.` });
+  }
+  return out;
+}
