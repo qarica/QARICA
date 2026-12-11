@@ -7,7 +7,9 @@ type Entry = { code: string; label: string; group: string; guide: string };
 type Setting = { rule_code: string; enabled: boolean; risk_override: "LOW" | "MEDIUM" | "HIGH" | null; note: string | null };
 
 // Bảng các quy tắc rà soát đang chạy; người quản lý bật/tắt và chỉnh mức nguy cơ theo tổ chức (logic quy tắc nằm trong mã).
-export function BhytRulesPanel({ canManage }: { canManage: boolean }) {
+// Tạm thời chỉ tra cứu: bật `editable` (và có quyền quản lý) khi muốn cho phép bật/tắt, chỉnh mức nguy cơ ngay trên giao diện.
+export function BhytRulesPanel({ canManage, editable = false }: { canManage: boolean; editable?: boolean }) {
+  const canEdit = canManage && editable;
   const [groups, setGroups] = useState<{ id: string; title: string }[]>([]);
   const [catalog, setCatalog] = useState<Entry[]>([]);
   const [settings, setSettings] = useState<Map<string, Setting>>(new Map());
@@ -53,7 +55,7 @@ export function BhytRulesPanel({ canManage }: { canManage: boolean }) {
   return (
     <section className="panel">
       <div className="panel-head"><h2>Quy tắc rà soát ({catalog.length})</h2></div>
-      <p className="scope-note">Danh sách lấy trực tiếp từ bộ quy tắc đang chạy nên luôn khớp. {canManage ? "Tắt một quy tắc thì các lần nhập file sau không sinh phát hiện của quy tắc đó; chỉnh mức nguy cơ thì áp cho mọi phát hiện của quy tắc. Ca đã ghi trong sổ không bị đổi. " : ""}Logic của quy tắc (công thức, điều kiện) do bộ phận kỹ thuật cập nhật khi có văn bản mới. Các quy tắc theo khoảng cách giữa các lần (INTERVAL_*) và BHXH báo lỗi (BHXH_*) sinh động theo thư viện chuyên đề/file BHXH nên không liệt kê ở đây.{offCount ? ` Đang tắt ${offCount} quy tắc.` : ""}</p>
+      <p className="scope-note">Danh sách lấy trực tiếp từ bộ quy tắc đang chạy nên luôn khớp. {canEdit ? "Tắt một quy tắc thì các lần nhập file sau không sinh phát hiện của quy tắc đó; chỉnh mức nguy cơ thì áp cho mọi phát hiện của quy tắc. Ca đã ghi trong sổ không bị đổi. " : ""}Cần thay đổi quy tắc (bật/tắt, mức nguy cơ, công thức, điều kiện) thì gửi đề nghị cho bộ phận kỹ thuật cập nhật. Các quy tắc theo khoảng cách giữa các lần (INTERVAL_*) và BHXH báo lỗi (BHXH_*) sinh động theo thư viện chuyên đề/file BHXH nên không liệt kê ở đây.{offCount ? ` Đang tắt ${offCount} quy tắc.` : ""}</p>
       {msg ? <div className={`alert ${msg.tone}`}>{msg.text}</div> : null}
       <div className="toolbar">
         <div className="toolbar-left">
@@ -75,7 +77,7 @@ export function BhytRulesPanel({ canManage }: { canManage: boolean }) {
                   <td>{groupTitle.get(r.group) ?? r.group}</td>
                   <td>{r.guide || "—"}</td>
                   <td>
-                    {canManage ? (
+                    {canEdit ? (
                       <select value={s?.risk_override ?? ""} disabled={busy === r.code} aria-label={`Mức nguy cơ ${r.code}`} onChange={(e) => void save(r.code, { enabled, risk_override: (e.target.value || null) as Setting["risk_override"] })}>
                         <option value="">Mặc định của quy tắc</option>
                         {(["LOW", "MEDIUM", "HIGH"] as const).map((x) => <option key={x} value={x}>{RISK_LABEL[x]}</option>)}
@@ -83,7 +85,7 @@ export function BhytRulesPanel({ canManage }: { canManage: boolean }) {
                     ) : (s?.risk_override ? RISK_LABEL[s.risk_override] : "Mặc định")}
                   </td>
                   <td>
-                    {canManage ? (
+                    {canEdit ? (
                       <label className="inline-check"><input type="checkbox" checked={enabled} disabled={busy === r.code} onChange={(e) => void save(r.code, { enabled: e.target.checked, risk_override: s?.risk_override ?? null })} /><span>{enabled ? "Bật" : "Tắt"}</span></label>
                     ) : (enabled ? "Bật" : "Tắt")}
                   </td>
