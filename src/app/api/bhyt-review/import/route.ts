@@ -4,6 +4,7 @@ import { csvToRows } from "@/lib/xlsx-rows";
 import { MAX_SOURCE_ROWS } from "@/lib/technique-sources";
 import { equivToPl1, findLinesHeader, flaggedIssueType, flaggedRuleCode, parseFlaggedLines, parseReviewLines, runChecks, isPerformingOnlyGroup, normDeptKey, nameKey, licenseKey, type ResolverContext } from "@/lib/bhyt-review-engine";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
+import { runStaffScopeChecks } from "@/lib/bhyt-staff-scope";
 import { runBedDailyTurnoverChecks, runSharedBedChecks } from "@/lib/bhyt-shared-bed";
 import { applyRuleSettings } from "@/lib/bhyt-rule-catalog";
 import { parseXmlExtras, runChronicVisitTypeChecks, runXmlStandardChecks } from "@/lib/bhyt-xml-standard";
@@ -161,20 +162,13 @@ export async function POST(request: Request) {
   const refItems = await loadReferenceItems(ctx.admin, org);
   const refDrafts = runReferenceChecks(normLines, { items: refItems, staff: staffDirectory });
   // Người thực hiện làm kỹ thuật ngoài phạm vi hành nghề (TT 32/2023): dùng hàm kiểm tra phạm vi đã có theo hồ sơ hành nghề + danh mục kỹ thuật của tổ chức.
-  const scopeDrafts: typeof refDrafts = [];
-  const techByPractitioner = new Map<string, Map<string, (typeof normLines)[number]>>();
-  for (const l of normLines) {
-    const pid = resolvePractitioner(l.performing_staff); const pl1 = pl1Of.get(l.item_code.toLowerCase()); const tid = pl1 ? catalogId.get(pl1.toLowerCase()) : undefined;
-    if (!pid || !tid) continue;
-    const m = techByPractitioner.get(pid) ?? new Map(); if (!m.has(tid)) m.set(tid, l); techByPractitioner.set(pid, m);
-  }
-  for (const [pid, techs] of [...techByPractitioner].slice(0, 400)) {
-    const rpc = await ctx.admin.rpc("qlcl_practice_scope_check_v1", { p_organization_id: org, p_credential_id: pid, p_technique_ids: [...techs.keys()].slice(0, 300) });
-    for (const r of (rpc.data ?? []) as { technique_id: string; status: string }[]) {
-      const l = techs.get(r.technique_id);
-      if (l && r.status === "OUT_OF_SCOPE") scopeDrafts.push({ case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code: "REF_STAFF_OUT_OF_SCOPE", issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: l.amount ?? null, description: `Người thực hiện ${l.performing_staff} thực hiện "${l.item_name}" không có trong phạm vi hành nghề đã cấu hình (TT 32/2023/TT-BYT); cần văn bản cho phép của người chịu trách nhiệm chuyên môn (khoản 3 Điều 10 NĐ 96/2023) kèm chứng nhận đào tạo/chuyển giao kỹ thuật.` });
-    }
-  }
+  const scopeDrafts = await runStaffScopeChecks(normLines, {
+    resolvePractitioner, pl1Of, catalogId,
+    checkScope: async (pid, techniqueIds) => {
+      const rpc = await ctx.admin.rpc("qlcl_practice_scope_check_v1", { p_organization_id: org, p_credential_id: pid, p_technique_ids: techniqueIds });
+      return (rpc.data ?? []) as { technique_id: string; status: string }[];
+    },
+  });
   // Nằm ghép / lượt giường: nhóm theo khoa; khoa chưa ánh xạ được thì dùng mã khoa gốc trong file (không bỏ qua dòng, không gộp nhầm khoa khác nhau).
   const bedLines = lines.map((l) => ({ ...l, department: resolveDept(l.department) ?? (l.department ? l.department.trim() : null) }));
   const bedDrafts = [...runSharedBedChecks(bedLines, isBed), ...runBedDailyTurnoverChecks(bedLines, isBed)];
