@@ -309,7 +309,9 @@ export function parseRuleWorkbook(sheets: { name: string; rows: unknown[][] }[])
     const names = new Set<string>();
     for (const row of sh.rows.slice(h + 1)) {
       const name = cellText(row[nameCol]);
-      const code = codeCol >= 0 ? cellText(row[codeCol]) : "";
+      // Ô mã có thể chứa nhiều mã hoặc chú thích ("02.0145.1777, 01.0207.1777", "file TH mã"): chỉ nhận khi là đúng một mã; còn lại khớp theo tên.
+      const rawCode = codeCol >= 0 ? cellText(row[codeCol]) : "";
+      const code = /^[A-Za-z0-9._-]{1,40}$/.test(rawCode) ? rawCode : "";
       if (!name && !code) continue;
       const basis = basisCol >= 0 ? cellText(row[basisCol]).slice(0, 500) || null : null;
       for (const { i, type } of icdCols) {
