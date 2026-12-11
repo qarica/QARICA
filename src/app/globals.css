@@ -80,7 +80,7 @@
 /* Sổ rà soát BHYT dạng bảng hàng-cột lưới */
 .bhyt-grid th { white-space: nowrap; }
 .bhyt-grid td { vertical-align: top; }
-.bhyt-grid td:nth-child(6), .bhyt-grid td:nth-child(7) { min-width: 220px; }
+.bhyt-grid td:nth-child(6) { min-width: 240px; }
 .bhyt-grid tr.risk-high td:first-child { box-shadow: inset 3px 0 0 var(--danger, #c0392b); }
 .bhyt-grid tr.risk-medium td:first-child { box-shadow: inset 3px 0 0 var(--warning, #d98c00); }
 .bhyt-grid tr.risk-low td:first-child { box-shadow: inset 3px 0 0 var(--muted, #9aa3ad); }
