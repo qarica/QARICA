@@ -16,7 +16,7 @@ export const ADMIN_RULE_GUIDE: Record<string, { title: string; todo: string }> =
   ADMIN_OUTPATIENT_EXAM_ONLY: { title: ADMIN_RULE_CODES.ADMIN_OUTPATIENT_EXAM_ONLY, todo: "Hồ sơ điều trị ngoại trú nhưng chỉ có tiền khám: kiểm tra có đúng là điều trị ngoại trú (có thuốc/dịch vụ điều trị) hay chỉ là khám bệnh; sửa loại KCB trên HIS." },
   ADMIN_STAFF_SAME_TIME_MULTI_PATIENT: { title: ADMIN_RULE_CODES.ADMIN_STAFF_SAME_TIME_MULTI_PATIENT, todo: "Đối chiếu thời gian thực hiện thật (bảng phân công, nhật ký máy). Cùng một người thực hiện cho 2 người bệnh trở lên cùng một thời điểm là bất thường; sửa thời gian hoặc người thực hiện." },
   ADMIN_EXAM_OVER_65_PER_DESK: { title: ADMIN_RULE_CODES.ADMIN_EXAM_OVER_65_PER_DESK, todo: "CV 285/BHXH-CSYT mục II.1a: một bàn khám (tính cả người bệnh BHYT và không BHYT, nhiều bác sĩ chung một bàn tính chung) quá 65 lượt/ngày thì từ lượt 66 thanh toán 50% giá khám; bàn chỉ khám 01 buổi/ngày ngưỡng là 33 lượt. Nếu sau tối đa 01 quý vẫn còn bàn khám vượt thì từ chối thanh toán từ lượt 66. File HIS thường chỉ có người bệnh BHYT nên số lượt thực tế có thể cao hơn số đếm được. Rà bàn khám và người khám." },
-  ADMIN_DRUG_DAYS_OVER_LIMIT: { title: ADMIN_RULE_CODES.ADMIN_DRUG_DAYS_OVER_LIMIT, todo: "TT 26/2025/TT-BYT Điều 6 khoản 8 (từ 01/7/2025): mỗi thuốc kê ngoại trú tối đa 30 ngày; riêng bệnh thuộc Phụ lục VII được kê tới 90 ngày theo tình trạng lâm sàng/mức ổn định. Đối chiếu đơn thuốc, chẩn đoán (ICD) và hồ sơ bệnh án ngoại trú; ngoài giới hạn thì giảm trừ phần vượt." },
+  ADMIN_DRUG_DAYS_OVER_LIMIT: { title: ADMIN_RULE_CODES.ADMIN_DRUG_DAYS_OVER_LIMIT, todo: "TT 26/2025/TT-BYT Điều 6 khoản 8 (từ 01/7/2025): mỗi thuốc hóa dược kê ngoại trú tối đa 30 ngày; riêng bệnh thuộc Phụ lục VII được kê tới 90 ngày. TT 55/2025/TT-BYT Điều 8 khoản 7a (từ 01/3/2026): thuốc thang ≤30 ngày (≤5 ngày nếu bệnh cấp tính hoặc có vị thuốc từ dược liệu độc), thuốc cổ truyền/dược liệu ≤90 ngày. Đối chiếu đơn thuốc, chẩn đoán (ICD) và hồ sơ bệnh án ngoại trú; ngoài giới hạn thì giảm trừ phần vượt." },
   ADMIN_SARS_COV2_UNNAMED: { title: ADMIN_RULE_CODES.ADMIN_SARS_COV2_UNNAMED, todo: "CV 1715/BHXH-CSYT (25/7/2025) mục 4: chỉ thanh toán xét nghiệm SARS-CoV-2 có tên cụ thể (RT-PCR xác định gen, kháng nguyên mẫu đơn, Ag test nhanh, Realtime RT-PCR). Không thanh toán khi dùng các mã \"Virus test nhanh / Virus Ag/Ab miễn dịch / Virus PCR / Virus Real-time PCR\" chung. Đối chiếu mã dịch vụ với danh mục TT 23/2024 chương 24." },
 };
 // Mã dịch vụ \"Virus\" chung (TT 23/2024 PL1 chương 24) — CV 1715/BHXH-CSYT mục 4 nêu không thanh toán khi dùng để chẩn đoán SARS-CoV-2.
@@ -63,8 +63,18 @@ export function runAdminChecks(lines: ReviewLine[]): FindingDraft[] {
     const vt = g.find((l) => l.visit_type)?.visit_type?.trim();
     if (!vt || !/^0?[12]$/.test(vt)) continue;
     const codes = [...new Set(g.flatMap((l) => (l.icd ?? "").split(/[;,|\s]+/).map((x) => x.trim().toUpperCase()).filter(Boolean)))];
-    const limit = codes.some(isLongRxIcd) ? 90 : 30;
-    for (const l of g) if (l.drug_days != null && l.drug_days > limit) out.push(mk(l, "ADMIN_DRUG_DAYS_OVER_LIMIT", "MEDIUM", `Thuốc kê ${l.drug_days} ngày, vượt giới hạn ${limit} ngày/thuốc ngoại trú${limit === 30 ? " (chẩn đoán không thuộc Phụ lục VII để được kê tới 90 ngày)" : ""} (TT 26/2025/TT-BYT).`));
+    const longIcd = codes.some(isLongRxIcd);
+    for (const l of g) {
+      if (l.drug_days == null) continue;
+      const k = norm(l);
+      // TT 55/2025/TT-BYT Điều 8 khoản 7a (từ 01/3/2026): thuốc thang ≤30 ngày; thuốc cổ truyền dạng bào chế truyền thống/hiện đại và thuốc dược liệu ≤90 ngày.
+      const thang = /(^|\b)thuoc thang\b|^thang\b/.test(k);
+      const herbal = !thang && /(thuoc co truyen|duoc lieu|\bycht?\b|y hoc co truyen)/.test(k);
+      const limit = thang ? 30 : herbal || longIcd ? 90 : 30;
+      if (l.drug_days <= limit) continue;
+      const maybeHerbal = limit === 30 && !thang && l.drug_days <= 90;
+      out.push(mk(l, "ADMIN_DRUG_DAYS_OVER_LIMIT", maybeHerbal ? "LOW" : "MEDIUM", `Thuốc kê ${l.drug_days} ngày, vượt giới hạn ${limit} ngày/thuốc ngoại trú (TT 26/2025/TT-BYT${thang ? "; TT 55/2025/TT-BYT: thuốc thang tối đa 30 ngày" : ""})${maybeHerbal ? ". Nếu đây là thuốc cổ truyền/dược liệu thì được kê tới 90 ngày theo TT 55/2025/TT-BYT (từ 01/3/2026) — kiểm tra loại thuốc" : ""}.`));
+    }
   }
 
   // Ngoại trú (loại KCB 02) mà mọi dòng đều là công khám.

@@ -56,4 +56,10 @@ describe("TT 26/2025 số ngày dùng thuốc ngoại trú", () => {
     expect(codes([D({ icd: "E11.0" })])).toContain("ADMIN_DRUG_DAYS_OVER_LIMIT");
     expect(codes([D({ visit_type: "03" })])).not.toContain("ADMIN_DRUG_DAYS_OVER_LIMIT");
   });
+  it("TT 55/2025: thuốc cổ truyền/dược liệu tới 90 ngày, thuốc thang tối đa 30 ngày", () => {
+    expect(codes([D({ item_name: "Viên hoàn thuốc cổ truyền Lục vị", drug_days: 60 })])).not.toContain("ADMIN_DRUG_DAYS_OVER_LIMIT");
+    expect(codes([D({ item_name: "Thuốc thang Lục vị", drug_days: 45, icd: "I10" })])).toContain("ADMIN_DRUG_DAYS_OVER_LIMIT");
+    const f = runAdminChecks([D({ drug_days: 60 })] as never).find((x) => x.rule_code === "ADMIN_DRUG_DAYS_OVER_LIMIT");
+    expect(f?.risk_level).toBe("LOW");
+  });
 });
