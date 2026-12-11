@@ -3,11 +3,11 @@ import { nameKey } from "./bhyt-review-engine";
 
 // Dữ liệu tham chiếu của tổ chức cho rà soát BHYT (bảng bhyt_reference_items): hạng bệnh viện, danh mục thuốc/VTYT của cơ sở, danh mục thiết bị,
 // báo cáo xuất nhập tồn phim, nhân viên y tế làm việc nơi khác. Hàm thuần: đọc file Excel/CSV đã đọc thành bảng, không gắn với một bệnh viện hay năm cụ thể.
-export const REFERENCE_KINDS = ["HOSPITAL_PROFILE", "DRUG_CATALOG", "VTYT_CATALOG", "EQUIPMENT", "FILM_STOCK", "STAFF_OTHER_SITE", "NO_ANESTHESIA_PRICE"] as const;
+export const REFERENCE_KINDS = ["HOSPITAL_PROFILE", "DRUG_CATALOG", "VTYT_CATALOG", "EQUIPMENT", "FILM_STOCK", "STAFF_OTHER_SITE", "NO_ANESTHESIA_PRICE", "ANESTHESIA_GT_TWIN"] as const;
 export type ReferenceKind = (typeof REFERENCE_KINDS)[number];
 export const REFERENCE_KIND_LABEL: Record<ReferenceKind, string> = {
   HOSPITAL_PROFILE: "Hạng bệnh viện", DRUG_CATALOG: "Danh mục thuốc của cơ sở", VTYT_CATALOG: "Danh mục VTYT của cơ sở", EQUIPMENT: "Danh mục thiết bị (mã máy)",
-  FILM_STOCK: "Báo cáo xuất nhập tồn phim", STAFF_OTHER_SITE: "Nhân viên y tế làm việc nơi khác", NO_ANESTHESIA_PRICE: "Phẫu thuật chưa có giá gây tê (theo giá của tỉnh)",
+  FILM_STOCK: "Báo cáo xuất nhập tồn phim", STAFF_OTHER_SITE: "Nhân viên y tế làm việc nơi khác", NO_ANESTHESIA_PRICE: "Phẫu thuật chưa có giá gây tê (theo giá của tỉnh)", ANESTHESIA_GT_TWIN: "Phẫu thuật có mã GT (giá gây tê thấp hơn giá gây mê)",
 };
 export const REFERENCE_KIND_HELP: Record<ReferenceKind, string> = {
   HOSPITAL_PROFILE: "Hạng bệnh viện (ĐB, I, II, III, IV) — nhập tay.",
@@ -17,6 +17,7 @@ export const REFERENCE_KIND_HELP: Record<ReferenceKind, string> = {
   FILM_STOCK: "Cột: Tháng (MM/YYYY), Tên phim/vật tư (từ khóa), Số lượng sử dụng.",
   STAFF_OTHER_SITE: "Cột: Mã/Số CCHN, Cơ sở KCB khác, Từ ngày, Đến ngày.",
   NO_ANESTHESIA_PRICE: "Danh sách phẫu thuật có giá gây mê nhưng chưa có giá gây tê. Cột: Mã tương đương (hoặc Mã kỹ thuật theo TT23), Tên DVKT.",
+  ANESTHESIA_GT_TWIN: "Danh sách phẫu thuật có mã tương đương đuôi _GT (giá phương pháp gây tê, thấp hơn giá mã không GT là giá gây mê). Cột: Mã DVKT dùng chung (mã có đuôi _GT hoặc mã gốc), Tên DVKT.",
 };
 export const GRADES = ["DB", "I", "II", "III", "IV"] as const;
 export type Grade = (typeof GRADES)[number];
@@ -52,6 +53,7 @@ const COLS: Record<Exclude<ReferenceKind, "HOSPITAL_PROFILE">, Record<string, st
   VTYT_CATALOG: { code: ["ma vtyt", "ma vat tu", "ma"], name: ["ten vtyt", "ten vat tu", "ten"], pay_separately: ["thanh toan rieng"], requires_procedure: ["chi tinh khi co phau thuat thu thuat", "chi tinh khi co pttt", "ngoai co cau gia"], max_per_case: ["dinh muc", "dinh muc ca", "so luong toi da"], grades: ["hang benh vien duoc dung", "hang benh vien"] },
   EQUIPMENT: { code: ["ma may", "ma thiet bi"], name: ["ten may", "ten thiet bi"], inspection_expiry: ["han kiem dinh", "ngay het han kiem dinh", "kiem dinh den ngay"], max_per_day: ["cong suat ngay", "cong suat", "so luot toi da ngay"] },
   FILM_STOCK: { period: ["thang", "ky bao cao", "thang bao cao"], match: ["ten phim vat tu", "ten phim", "loai phim", "ten vat tu"], used: ["so luong su dung", "su dung", "xuat dung", "so luong"] },
+  ANESTHESIA_GT_TWIN: { code: ["ma dvkt dung chung", "ma tuong duong", "ma dvkt", "ma"], name: ["ten ky thuat theo tt23 2024", "ten dvkt", "ten dich vu ky thuat", "ten dich vu", "ten"] },
   NO_ANESTHESIA_PRICE: { code: ["ma tuong duong", "ma ky thuat theo tt23 2024", "ma ky thuat", "ma dvkt", "ma"], name: ["ten dvkt", "ten dich vu ky thuat", "ten dich vu", "ten"] },
   STAFF_OTHER_SITE: { code: ["so cchn", "ma nvyt", "ma bac si", "ma nhan vien", "ma"], facility: ["co so kcb khac", "noi lam viec khac", "ten co so"], from: ["tu ngay"], to: ["den ngay"] },
 };
@@ -59,7 +61,7 @@ const COLS: Record<Exclude<ReferenceKind, "HOSPITAL_PROFILE">, Record<string, st
 /** Đọc một bảng (hàng đầu có tên cột) thành bản ghi tham chiếu theo loại. Trả về cả danh sách cột thiếu để báo người dùng. */
 export function parseReferenceRows(kind: Exclude<ReferenceKind, "HOSPITAL_PROFILE">, rows: unknown[][]): { items: ReferenceDraft[]; missing: string[]; skipped: number } {
   const spec = COLS[kind];
-  const need: Record<string, string[]> = { DRUG_CATALOG: ["code"], VTYT_CATALOG: ["code"], EQUIPMENT: ["code"], FILM_STOCK: ["period", "match", "used"], STAFF_OTHER_SITE: ["code", "from"], NO_ANESTHESIA_PRICE: ["code"] };
+  const need: Record<string, string[]> = { DRUG_CATALOG: ["code"], VTYT_CATALOG: ["code"], EQUIPMENT: ["code"], FILM_STOCK: ["period", "match", "used"], STAFF_OTHER_SITE: ["code", "from"], NO_ANESTHESIA_PRICE: ["code"], ANESTHESIA_GT_TWIN: ["code"] };
   let best = -1, bestScore = 0;
   for (let i = 0; i < Math.min(rows.length, 15); i++) {
     const h = (rows[i] ?? []).map((c) => normHeader(cell(c)));
@@ -83,6 +85,10 @@ export function parseReferenceRows(kind: Exclude<ReferenceKind, "HOSPITAL_PROFIL
       const ps = bool(cell(get(r, "pay_separately"))); if (ps !== null) base.attrs.pay_separately = ps;
       const rp = bool(cell(get(r, "requires_procedure"))); if (rp !== null) base.attrs.requires_procedure = rp;
       const mx = parseNumber(get(r, "max_per_case")); if (mx !== null && mx > 0) base.attrs.max_per_case = mx;
+    } else if (kind === "ANESTHESIA_GT_TWIN") {
+      // Mã có đuôi _GT → lưu mã gốc (không GT) làm khóa tra cứu, giữ mã GT trong attrs.
+      if (!base.code) { skipped++; continue; }
+      if (/_gt$/i.test(base.code)) { base.attrs.gt_code = base.code; base.code = base.code.replace(/_gt$/i, ""); } else base.attrs.gt_code = `${base.code}_GT`;
     } else if (kind === "NO_ANESTHESIA_PRICE") {
       if (!base.code) { skipped++; continue; }
     } else if (kind === "EQUIPMENT") {

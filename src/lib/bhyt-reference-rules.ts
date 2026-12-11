@@ -31,6 +31,7 @@ export const REFERENCE_RULE_CODES: Record<string, string> = {
   REF_LAB_METFORMIN_LOW_EGFR: "Metformin khi độ lọc cầu thận ước tính dưới 60",
   REF_GRADE_ZOLEDRONIC: "Zoledronic acid không đúng hạng bệnh viện theo chỉ định",
   REF_PTTT_NO_ANESTHESIA_PRICE: "Gây tê tính kèm phẫu thuật chưa có giá gây tê",
+  REF_PTTT_GT_PRICE_AVAILABLE: "Phẫu thuật có gây tê nhưng thanh toán mã không GT (giá gây mê cao hơn giá gây tê)",
   REF_DRUG_GRADE_CONDITION: "Thuốc có điều kiện thanh toán theo hạng bệnh viện, cơ sở không thuộc hạng được thanh toán",
 };
 export const REFERENCE_RULE_GUIDE: Record<string, { title: string; todo: string }> = {
@@ -53,6 +54,7 @@ export const REFERENCE_RULE_GUIDE: Record<string, { title: string; todo: string 
   REF_CARD_MULTI_PER_PATIENT: { title: REFERENCE_RULE_CODES.REF_CARD_MULTI_PER_PATIENT, todo: "Cùng một người bệnh dùng nhiều mã thẻ trong cùng giai đoạn; kiểm tra thẻ nào đúng và loại bỏ lượt khám dùng thẻ sai." },
   REF_LAB_ALBUMIN_ABOVE_THRESHOLD: { title: REFERENCE_RULE_CODES.REF_LAB_ALBUMIN_ABOVE_THRESHOLD, todo: "TT 30/2018: albumin chỉ thanh toán khi albumin máu ≤ 2,5 g/dl (hoặc sốc, hội chứng suy hô hấp tiến triển); nếu không có thì giảm trừ." },
   REF_LAB_METFORMIN_LOW_EGFR: { title: REFERENCE_RULE_CODES.REF_LAB_METFORMIN_LOW_EGFR, todo: "Metformin chống chỉ định suy thận (độ thanh thải creatinin < 60 ml/phút theo tài liệu hướng dẫn). eGFR ở đây là ước tính CKD-EPI 2021 từ creatinin, tuổi, giới — cần đối chiếu độ thanh thải thực tế." },
+  REF_PTTT_GT_PRICE_AVAILABLE: { title: REFERENCE_RULE_CODES.REF_PTTT_GT_PRICE_AVAILABLE, todo: "Phẫu thuật này có mã tương đương đuôi _GT (giá theo phương pháp gây tê, thấp hơn mã không GT là giá gây mê). Ca có dịch vụ gây tê nhưng đang thanh toán mã không GT: đối chiếu phương pháp vô cảm thực tế trong hồ sơ; nếu là gây tê thì chuyển sang mã _GT. Số tiền chênh lệch là hiệu hai mức giá theo bảng giá hiện hành (không có trong file HIS nên chưa ước tính)." },
   REF_PTTT_NO_ANESTHESIA_PRICE: { title: REFERENCE_RULE_CODES.REF_PTTT_NO_ANESTHESIA_PRICE, todo: "Phẫu thuật này đã có giá gây mê nhưng chưa có giá gây tê trong bảng giá của tỉnh: không thanh toán riêng khoản gây tê. Đối chiếu hình thức vô cảm thực tế; nếu là gây mê thì ghi đúng dịch vụ gây mê." },
   REF_DRUG_GRADE_CONDITION: { title: REFERENCE_RULE_CODES.REF_DRUG_GRADE_CONDITION, todo: "TT 20/2022 (Phụ lục I, cột ghi chú): thuốc chỉ được quỹ BHYT thanh toán khi dùng tại bệnh viện đúng hạng quy định (hoặc loại hình chuyên khoa nêu trong ngoại lệ). Đối chiếu hạng/loại hình cơ sở; nếu không thuộc diện được thanh toán và cơ sở không có văn bản chứng minh dùng thuốc vượt hạng (TT 37/2024 Điều 8 khoản 2; CV 3293/BYT-BH 4.1) thì xuất toán tiền thuốc. Cơ sở cấp phép lần đầu từ 01/01/2025 tạm xếp cấp cơ bản dùng danh mục như hạng II (CV 1715 mục 5a)." },
   REF_GRADE_ZOLEDRONIC: { title: REFERENCE_RULE_CODES.REF_GRADE_ZOLEDRONIC, todo: "TT 20/2022: zoledronic được thanh toán cho ung thư di căn xương ở bệnh viện hạng ĐB, I, II; loãng xương chỉ ở hạng ĐB, I (bệnh viện lão khoa TW, khoa cơ xương khớp)." },
@@ -84,6 +86,7 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext): 
   const vtyts = new Map(by("VTYT_CATALOG").filter((i) => i.code).map((i) => [lc(i.code), i]));
   const equip = new Map(by("EQUIPMENT").filter((i) => i.code).map((i) => [lc(i.code), i]));
   const noTe = new Set(by("NO_ANESTHESIA_PRICE").flatMap((i) => [lc(i.code)]));
+  const gtTwin = new Set(by("ANESTHESIA_GT_TWIN").flatMap((i) => [lc(i.code)]));
   const byCase = new Map<string, ReviewLine[]>();
   for (const l of lines) { const k = l.case_ref.toLowerCase(); byCase.set(k, [...(byCase.get(k) ?? []), l]); }
 
@@ -106,6 +109,8 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext): 
       const vMax = Number(v?.attrs?.max_per_case); if (v && vMax > 0 && (l.quantity ?? 0) > vMax) out.push(mk(l, "REF_VTYT_OVER_LIMIT", "MEDIUM", `Số lượng ${l.quantity} vượt định mức ${vMax}/ca của danh mục VTYT.`));
       // Gây tê tính kèm phẫu thuật chưa có giá gây tê.
       if (noTe.size && /^gay te/.test(k) && g.some((x) => x !== l && noTe.has(lc(x.item_code)))) out.push(mk(l, "REF_PTTT_NO_ANESTHESIA_PRICE", "MEDIUM", `Ca có phẫu thuật nằm trong danh sách chưa có giá gây tê; không thanh toán riêng "${l.item_name}".`));
+      // Phẫu thuật có mã GT (giá gây tê thấp hơn) nhưng đang thanh toán mã không GT khi ca có dịch vụ gây tê.
+      if (gtTwin.size && gtTwin.has(code) && g.some((x) => x !== l && /^gay te/.test(norm(x)))) out.push(mk(l, "REF_PTTT_GT_PRICE_AVAILABLE", "MEDIUM", `Ca có dịch vụ gây tê nhưng "${l.item_name}" thanh toán theo mã ${l.item_code}; phẫu thuật này có mã gây tê ${l.item_code}_GT với giá thấp hơn. Đối chiếu phương pháp vô cảm.`, null));
       // Thuốc có điều kiện thanh toán theo hạng bệnh viện (TT 20/2022 Phụ lục I).
       if (grade && (DRUG_GROUPS.has(l.group_code ?? "") || !l.group_code)) {
         const r = DRUG_GRADE_RULES.find((x) => new RegExp(`(^|[^a-z])${x.key}`).test(k));
