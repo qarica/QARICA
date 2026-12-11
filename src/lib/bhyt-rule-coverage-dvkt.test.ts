@@ -19,6 +19,7 @@ const PAIRS: [string, string, string, "a" | "b" | "cheaper"][] = [
   ["LYMPH_DISSECTION_WITH_LIVER_RESECTION", "Cắt gan nội soi", "Nạo vét hạch", "b"],
   ["LYMPH_DISSECTION_WITH_GASTRIC_SURGERY", "Phẫu thuật cắt dạ dày", "Nạo vét hạch", "b"],
   ["LYMPH_DISSECTION_WITH_OTHER_SURGERY", "Phẫu thuật cắt đại tràng", "Phẫu thuật nạo vét hạch", "b"],
+  ["LYMPH_DISSECTION_WITH_OTHER_SURGERY", "Cắt toàn bộ tuyến giáp", "Phẫu thuật nạo vét hạch", "b"],
   ["INGUINAL_HERNIA_WITH_SPERMATIC_CYST", "Cắt nang thừng tinh một bên", "Phẫu thuật thoát vị bẹn", "b"],
   ["LAPAROTOMY_WITH_ULCER_REPAIR", "Khâu lỗ thủng dạ dày", "Mở bụng thăm dò", "b"],
   ["DURAL_REPAIR_WITH_BRAIN_TUMOR", "Phẫu thuật u não", "Vá màng cứng", "cheaper"],
