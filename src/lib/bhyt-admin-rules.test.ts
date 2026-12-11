@@ -24,3 +24,12 @@ describe("PL9 hành chính", () => {
     expect(rules(many(67))).toEqual(["ADMIN_EXAM_OVER_65_PER_DESK", "ADMIN_EXAM_OVER_65_PER_DESK"]);
   });
 });
+
+describe("CV 1715/BHXH-CSYT mục 4: xét nghiệm SARS-CoV-2 mã Virus chung", () => {
+  it("báo khi mã Virus chung mà tên nêu SARS-CoV-2; không báo mã khác hoặc virus khác", () => {
+    expect(rules([L("Virus Ag miễn dịch tự động (SARS-CoV-2)", { item_code: "24.0110.1717" })])).toEqual(["ADMIN_SARS_COV2_UNNAMED"]);
+    expect(rules([L("Virus test nhanh COVID-19", { item_code: "'24.0108.1720" })])).toEqual(["ADMIN_SARS_COV2_UNNAMED"]);
+    expect(rules([L("Virus test nhanh cúm A", { item_code: "24.0108.1720" })])).toEqual([]);
+    expect(rules([L("SARS-CoV-2 Ag test nhanh", { item_code: "24.0999.1720" })])).toEqual([]);
+  });
+});
