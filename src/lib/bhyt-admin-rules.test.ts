@@ -45,3 +45,15 @@ describe("trùng cảnh báo vượt 65 lượt khám", () => {
   });
 });
 
+
+describe("TT 26/2025 số ngày dùng thuốc ngoại trú", () => {
+  const D = (o: object) => ({ case_ref: "K1", department: null, icd: "J00", item_code: "T1", item_name: "Paracetamol 500mg", quantity: 1, unit_price: 100, amount: 100, order_date: "2026-03-01", visit_type: "01", drug_days: 45, ...o });
+  const codes = (l: object[]) => runAdminChecks(l as never).map((f) => f.rule_code);
+  it("trên 30 ngày thì cảnh báo; bệnh Phụ lục VII được tới 90 ngày", () => {
+    expect(codes([D({})])).toContain("ADMIN_DRUG_DAYS_OVER_LIMIT");
+    expect(codes([D({ icd: "I10" })])).not.toContain("ADMIN_DRUG_DAYS_OVER_LIMIT");
+    expect(codes([D({ icd: "I10", drug_days: 100 })])).toContain("ADMIN_DRUG_DAYS_OVER_LIMIT");
+    expect(codes([D({ icd: "E11.0" })])).toContain("ADMIN_DRUG_DAYS_OVER_LIMIT");
+    expect(codes([D({ visit_type: "03" })])).not.toContain("ADMIN_DRUG_DAYS_OVER_LIMIT");
+  });
+});

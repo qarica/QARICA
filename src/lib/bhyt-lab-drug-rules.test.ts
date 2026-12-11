@@ -111,6 +111,16 @@ describe("PL8 VTYT", () => {
   });
 });
 
+describe("TT 15/2023 giá máu", () => {
+  it("vượt giá tối đa + khoản cộng thêm thì cảnh báo; trong ngưỡng thì không", () => {
+    const f = runLabDrugChecks([L("Khối hồng cầu 250 ml", { unit_price: 1_000_000, amount: 1_000_000 })] as never).find((x) => x.rule_code === "BLOOD_PRICE_OVER_MAX");
+    expect(f?.amount_at_risk).toBe(1_000_000 - 658_000 - 244_000);
+    expect(rules([L("Khối hồng cầu 250 ml", { unit_price: 700_000, amount: 700_000 })])).not.toContain("BLOOD_PRICE_OVER_MAX");
+    expect(rules([L("Khối tiểu cầu 2 đơn vị", { unit_price: 900_000, amount: 900_000 })])).toContain("BLOOD_PRICE_OVER_MAX");
+    expect(rules([L("Khối hồng cầu 250 ml", { order_date: "2023-01-01", unit_price: 1_000_000, amount: 1_000_000 })])).not.toContain("BLOOD_PRICE_OVER_MAX");
+  });
+});
+
 describe("TT 24/2025 thiết bị y tế", () => {
   it("thủy tinh thể nhân tạo vượt 3 triệu từ 01/9/2025", () => {
     const f = runLabDrugChecks([L("Thủy tinh thể nhân tạo mềm", { order_date: "2025-10-01", unit_price: 5_000_000, amount: 5_000_000 })] as never).find((x) => x.rule_code === "VTYT_IOL_OVER_PRICE_CAP");
