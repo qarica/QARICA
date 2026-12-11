@@ -8,12 +8,16 @@ export const ADMIN_RULE_CODES: Record<string, string> = {
   ADMIN_OUTPATIENT_EXAM_ONLY: "Điều trị ngoại trú chỉ phát sinh tiền khám bệnh",
   ADMIN_STAFF_SAME_TIME_MULTI_PATIENT: "Một nhân viên y tế thực hiện dịch vụ kỹ thuật cùng một thời điểm cho từ hai người bệnh",
   ADMIN_EXAM_OVER_65_PER_DESK: "Công khám từ lần thứ 66 trở lên của một bàn khám trong một ngày",
+  ADMIN_SARS_COV2_UNNAMED: "Xét nghiệm chẩn đoán SARS-CoV-2 dùng mã dịch vụ \"Virus\" chung, không có tên cụ thể",
 };
 export const ADMIN_RULE_GUIDE: Record<string, { title: string; todo: string }> = {
   ADMIN_OUTPATIENT_EXAM_ONLY: { title: ADMIN_RULE_CODES.ADMIN_OUTPATIENT_EXAM_ONLY, todo: "Hồ sơ điều trị ngoại trú nhưng chỉ có tiền khám: kiểm tra có đúng là điều trị ngoại trú (có thuốc/dịch vụ điều trị) hay chỉ là khám bệnh; sửa loại KCB trên HIS." },
   ADMIN_STAFF_SAME_TIME_MULTI_PATIENT: { title: ADMIN_RULE_CODES.ADMIN_STAFF_SAME_TIME_MULTI_PATIENT, todo: "Đối chiếu thời gian thực hiện thật (bảng phân công, nhật ký máy). Cùng một người thực hiện cho 2 người bệnh trở lên cùng một thời điểm là bất thường; sửa thời gian hoặc người thực hiện." },
   ADMIN_EXAM_OVER_65_PER_DESK: { title: ADMIN_RULE_CODES.ADMIN_EXAM_OVER_65_PER_DESK, todo: "Mỗi bàn khám thanh toán tối đa 65 lượt khám/ngày; từ lượt thứ 66 chưa đủ điều kiện thanh toán công khám đầy đủ. Rà bàn khám và người khám." },
+  ADMIN_SARS_COV2_UNNAMED: { title: ADMIN_RULE_CODES.ADMIN_SARS_COV2_UNNAMED, todo: "CV 1715/BHXH-CSYT (25/7/2025) mục 4: chỉ thanh toán xét nghiệm SARS-CoV-2 có tên cụ thể (RT-PCR xác định gen, kháng nguyên mẫu đơn, Ag test nhanh, Realtime RT-PCR). Không thanh toán khi dùng các mã \"Virus test nhanh / Virus Ag/Ab miễn dịch / Virus PCR / Virus Real-time PCR\" chung. Đối chiếu mã dịch vụ với danh mục TT 23/2024 chương 24." },
 };
+// Mã dịch vụ \"Virus\" chung (TT 23/2024 PL1 chương 24) — CV 1715/BHXH-CSYT mục 4 nêu không thanh toán khi dùng để chẩn đoán SARS-CoV-2.
+export const SARS_UNNAMED_CODES = new Set(["24.0108.1720", "24.0109.1717", "24.0111.1717", "24.0110.1717", "24.0112.1717", "24.0114.1719", "24.0115.1719"]);
 
 const norm = (l: ReviewLine) => normHeader(l.item_name ?? "");
 const amountOf = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
@@ -29,6 +33,12 @@ export function runAdminChecks(lines: ReviewLine[]): FindingDraft[] {
   const out: FindingDraft[] = [];
   const byCase = new Map<string, ReviewLine[]>();
   for (const l of lines) { const k = l.case_ref.toLowerCase(); byCase.set(k, [...(byCase.get(k) ?? []), l]); }
+
+  // Xét nghiệm SARS-CoV-2 dùng mã "Virus" chung (tên dòng nêu SARS-CoV-2/COVID thì mới cảnh báo, tránh bắt nhầm xét nghiệm virus khác).
+  for (const l of lines) {
+    const code = (l.item_code ?? "").trim().replace(/^'/, "");
+    if (SARS_UNNAMED_CODES.has(code) && /(sars|cov ?2|covid|corona|ncov)/.test(norm(l))) out.push(mk(l, "ADMIN_SARS_COV2_UNNAMED", "HIGH", `Mã ${code} là mã "Virus" chung; xét nghiệm chẩn đoán SARS-CoV-2 phải dùng mã có tên cụ thể (CV 1715/BHXH-CSYT mục 4).`));
+  }
 
   // Ngoại trú (loại KCB 02) mà mọi dòng đều là công khám.
   for (const g of byCase.values()) {
