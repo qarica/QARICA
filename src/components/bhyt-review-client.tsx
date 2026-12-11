@@ -451,41 +451,40 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         </details> : null}
         {batchFilter ? (() => { const b = batches.find((x) => x.id === batchFilter); return b ? <p className="scope-note">Đang xem lô <strong>{batchTitle(b)}</strong>: {b.finding_count.toLocaleString("vi-VN")} ca, đúng thứ tự dòng như file gốc{b.kind === "SELF_CHECK" ? ` · đã kiểm ${b.rows_checked?.toLocaleString("vi-VN") ?? "?"} dòng, phát hiện ${b.finding_count.toLocaleString("vi-VN")} ca lỗi (không cộng vào tiền quý/chuyên đề)` : ""}.</p> : null; })() : null}
         <ResultCount total={total} loading={loading} />
-        <div className="bhyt-cards">
-          {rows.map((r) => {
-            const guide = caseGuide(r.rule_code, r.source_file);
-            const person = r.ordering_practitioner_id && people[r.ordering_practitioner_id] ? people[r.ordering_practitioner_id].full_name : r.ordering_staff_code || null;
-            const overdue = r.status === "OPEN" && r.due_date && r.due_date < todayVn();
-            return (
-              <article key={r.id} className={`bhyt-card risk-${r.risk_level.toLowerCase()}`}>
-                <header className="bhyt-card-head">
-                  <span className={`status-badge ${RISK_TONE[r.risk_level]}`}>{RISK_ICON[r.risk_level]} {RISK_LABEL[r.risk_level]}</span>
-                  <strong className="bhyt-card-money">{r.amount_at_risk === null ? "Cần rà soát" : money(r.amount_at_risk)}</strong>
-                  <span className="bhyt-card-status">
-                    <span className={`status-badge ${STATUS_TONE[r.status]}`}>{STATUS_LABEL[r.status]}</span>
-                    {overdue ? <span className="status-badge danger">Quá hạn</span> : null}
-                  </span>
-                </header>
-                <h3 className="bhyt-card-item">{r.item_name || r.item_code || ISSUE_LABEL[r.issue_type]}</h3>
-                <p className="bhyt-card-meta">
-                  {r.source_row_no ? `Dòng ${r.source_row_no} · ` : ""}Ca {r.case_ref}{r.patient_code ? ` · BN ${r.patient_code}` : ""} · {dmy(r.review_date)}
-                  {deptView ? "" : <> · <strong className="bhyt-dept-inline">{r.department_id ? deptName.get(r.department_id) || "—" : "Chưa gắn khoa"}</strong></>}
-                  {person ? ` · ${person}` : ""}
-                </p>
-                <dl className="bhyt-card-why">
-                  <dt>Vì sao</dt>
-                  <dd><strong>{guide?.title ?? ISSUE_LABEL[r.issue_type]}</strong>{r.rule_code?.startsWith("BHXH_") ? null : <span className="subline">{r.description}</span>}</dd>
-                  {guide ? <><dt>Cần làm</dt><dd>{guide.todo}</dd></> : null}
-                  {r.resolution_note ? <><dt>Đã xử lý</dt><dd>{r.resolution_note}</dd></> : null}
-                </dl>
-                <footer className="bhyt-card-foot">
-                  <span className="subline">{r.sent_at ? `Đã gửi khoa ${dmy(r.sent_at.slice(0, 10))}${r.due_date ? ` · hạn ${dmy(r.due_date)}` : ""}` : r.source_file && !deptView ? `Nguồn: ${r.source_file}` : r.source === "MANUAL" ? "Nhập tay" : ""}</span>
-                  {!canManage && canRespond && (r.status === "OPEN" || r.status === "EXPLAINED") ? <button type="button" className="button small primary" onClick={() => setRespond({ row: r, status: "EXPLAINED", note: r.resolution_note ?? "" })}>Trả lời</button> : null}
-                  {canManage && r.status !== "CLOSED" ? <button type="button" className="button small primary" onClick={() => setHandle({ row: r, status: r.status === "OPEN" ? "EXPLAINED" : r.status, note: r.resolution_note ?? "" })}>Xử lý</button> : null}
-                </footer>
-              </article>
-            );
-          })}
+        <div className="table-wrap">
+          <table className="bhyt-grid">
+            <thead>
+              <tr><th>Dòng</th><th>Mức</th><th>Ca / người bệnh</th>{deptView ? null : <th>Khoa</th>}<th>Mục</th><th>Vì sao</th><th>Cần làm</th><th>Số tiền nguy cơ</th><th>Trạng thái</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => {
+                const guide = caseGuide(r.rule_code, r.source_file);
+                const person = r.ordering_practitioner_id && people[r.ordering_practitioner_id] ? people[r.ordering_practitioner_id].full_name : r.ordering_staff_code || null;
+                const overdue = r.status === "OPEN" && r.due_date && r.due_date < todayVn();
+                return (
+                  <tr key={r.id} className={`risk-${r.risk_level.toLowerCase()}`}>
+                    <td>{r.source_row_no ?? "—"}</td>
+                    <td><span className={`status-badge ${RISK_TONE[r.risk_level]}`}>{RISK_ICON[r.risk_level]} {RISK_LABEL[r.risk_level]}</span></td>
+                    <td><strong>{r.case_ref}</strong>{r.patient_code ? <><br /><span className="subline">BN {r.patient_code}</span></> : null}<br /><span className="subline">{dmy(r.review_date)}</span></td>
+                    {deptView ? null : <td>{r.department_id ? deptName.get(r.department_id) || "—" : "Chưa gắn khoa"}{person ? <><br /><span className="subline">{person}</span></> : null}</td>}
+                    <td>{r.item_name || r.item_code || ISSUE_LABEL[r.issue_type]}</td>
+                    <td><strong>{guide?.title ?? ISSUE_LABEL[r.issue_type]}</strong>{r.rule_code?.startsWith("BHXH_") ? null : <><br /><span className="subline">{r.description}</span></>}</td>
+                    <td>{guide?.todo ?? "—"}{r.resolution_note ? <><br /><span className="subline"><strong>Đã xử lý:</strong> {r.resolution_note}</span></> : null}</td>
+                    <td>{r.amount_at_risk === null ? "Cần rà soát" : money(r.amount_at_risk)}</td>
+                    <td>
+                      <span className={`status-badge ${STATUS_TONE[r.status]}`}>{STATUS_LABEL[r.status]}</span>
+                      {overdue ? <> <span className="status-badge danger">Quá hạn</span></> : null}
+                      <br /><span className="subline">{r.sent_at ? `Đã gửi khoa ${dmy(r.sent_at.slice(0, 10))}${r.due_date ? ` · hạn ${dmy(r.due_date)}` : ""}` : r.source_file && !deptView ? `Nguồn: ${r.source_file}` : r.source === "MANUAL" ? "Nhập tay" : ""}</span>
+                    </td>
+                    <td>
+                      {!canManage && canRespond && (r.status === "OPEN" || r.status === "EXPLAINED") ? <button type="button" className="button small primary" onClick={() => setRespond({ row: r, status: "EXPLAINED", note: r.resolution_note ?? "" })}>Trả lời</button> : null}
+                      {canManage && r.status !== "CLOSED" ? <button type="button" className="button small primary" onClick={() => setHandle({ row: r, status: r.status === "OPEN" ? "EXPLAINED" : r.status, note: r.resolution_note ?? "" })}>Xử lý</button> : null}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
         <div className="table-wrap">
           {!loading && !rows.length ? <div className="empty-state">Chưa có ca nào.{canManage ? " Nhập file từ HIS hoặc bấm Ghi nhận ca." : ""}</div> : null}
