@@ -156,6 +156,7 @@ export const LAB_DRUG_RULE_CODES: Record<string, string> = {
   BLOOD_PRICE_OVER_MAX: "Giá máu/chế phẩm máu vượt mức giá tối đa",
   VTYT_IOL_OVER_PRICE_CAP: "Thủy tinh thể nhân tạo vượt mức thanh toán tối đa",
   VTYT_STENT_MULTI_PAYMENT: "Stent mạch vành phủ thuốc: stent thứ 2 trở đi thanh toán theo tỷ lệ/mức trần",
+  VTYT_TOTAL_OVER_45_SALARY: "Tổng chi phí vật tư y tế trong ngày vượt 45 tháng lương cơ sở",
 };
 // TT 24/2025/TT-BYT (hiệu lực 01/9/2025) sửa TT 04/2017: mức thanh toán tối đa của thiết bị y tế theo Phụ lục 01 — dữ liệu quy định quốc gia, có ngày hiệu lực.
 const TT24_EFFECTIVE = "2025-09-01";
@@ -190,6 +191,7 @@ export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }
   VTYT_IOL_OVER_EYES: { title: LAB_DRUG_RULE_CODES.VTYT_IOL_OVER_EYES, todo: "Mỗi mắt một thủy tinh thể nhân tạo; rà số lượng và định mức." },
   BLOOD_PRICE_OVER_MAX: { title: LAB_DRUG_RULE_CODES.BLOOD_PRICE_OVER_MAX, todo: "TT 15/2023/TT-BYT (từ 15/9/2023): giá tối đa theo loại và thể tích máu/chế phẩm máu; được cộng tối đa vận chuyển 17.000đ, kháng thể bất thường 17.000đ, NAT 210.000đ (theo từng loại đơn vị). Đối chiếu đơn giá, thể tích thực và các khoản cộng thêm; phần vượt không được quỹ BHYT thanh toán." },
   VTYT_IOL_OVER_PRICE_CAP: { title: LAB_DRUG_RULE_CODES.VTYT_IOL_OVER_PRICE_CAP, todo: "TT 24/2025/TT-BYT (từ 01/9/2025; áp dụng cả đợt điều trị nếu ra viện từ ngày này): quỹ BHYT thanh toán tối đa 3.000.000 đồng/thủy tinh thể nhân tạo. Phần giá vượt do người bệnh chi trả; đối chiếu giá mua vào và phần đã đề nghị thanh toán." },
+  VTYT_TOTAL_OVER_45_SALARY: { title: LAB_DRUG_RULE_CODES.VTYT_TOTAL_OVER_45_SALARY, todo: "TT 24/2025/TT-BYT Điều 1 khoản 3a: tổng chi phí thiết bị y tế cho một lần sử dụng dịch vụ kỹ thuật không quá 45 tháng lương cơ sở (tại thời điểm dùng). Thiết bị có mức thanh toán riêng ở cột 5 Phụ lục 01 không áp dụng trần này. Hệ thống gộp theo ngày của đợt nên cần tách theo từng dịch vụ kỹ thuật khi đối chiếu hồ sơ." },
   VTYT_STENT_MULTI_PAYMENT: { title: LAB_DRUG_RULE_CODES.VTYT_STENT_MULTI_PAYMENT, todo: "TT 24/2025/TT-BYT Điều 1 khoản 3b (từ 01/9/2025): đặt nhiều stent mạch vành phủ thuốc thì stent thứ 2 thanh toán 1/2 giá mua (tối đa 18 triệu), stent thứ 3 và 4 mỗi stent 1/3 giá mua (tối đa 12 triệu), stent thứ 5 trở đi không thanh toán. Đối chiếu số stent thực đặt, phần đã đề nghị và tổng chi phí thiết bị y tế ≤ 45 tháng lương cơ sở/lần DVKT." },
 };
 
@@ -197,6 +199,19 @@ const norm = (l: ReviewLine) => normHeader(l.item_name ?? "");
 const amountOf = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
 const dayNum = (iso: string) => Math.floor(Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) / 86_400_000);
 const sameDay = (a: ReviewLine, b: ReviewLine) => !a.order_date || !b.order_date || a.order_date === b.order_date;
+/** Mức lương cơ sở là mức chung toàn quốc theo Nghị định của Chính phủ (không khác theo tỉnh/thành); tra theo ngày sử dụng dịch vụ. 2.340.000: NĐ 73/2024 (từ 01/7/2024); 2.530.000: NĐ 161/2026 (từ 01/7/2026). Khi có nghị định mới chỉ thêm dòng vào bảng. */
+export const BASIC_SALARY_BY_DATE: { from: string; amount: number }[] = [
+  { from: "2024-07-01", amount: 2_340_000 },
+  { from: "2026-07-01", amount: 2_530_000 },
+];
+export const basicSalaryOn = (day: string): number | null => {
+  let cur: number | null = null;
+  for (const r of BASIC_SALARY_BY_DATE) if (day >= r.from) cur = r.amount;
+  return cur;
+};
+const VTYT_CAP_GROUPS = new Set(["9", "10"]);
+const VTYT_CAP_MONTHS = 45;
+
 const mk = (l: ReviewLine, rule_code: string, risk: FindingDraft["risk_level"], description: string, amount: number | null = amountOf(l)): FindingDraft => ({
   case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code, issue_type: "CAN_LAM_SANG_LAP", risk_level: risk, item_code: l.item_code, item_name: l.item_name,
   order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: amount, description,
@@ -364,6 +379,21 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
         if (!last || iv.across === "case" || !sameCase) last = l;
       }
     }
+  }
+
+  // TT 24/2025 khoản 3a: tổng chi phí thiết bị y tế một lần dùng DVKT không quá 45 tháng lương cơ sở. File HIS không có liên kết VTYT→DVKT nên gộp theo ngày y lệnh của đợt (xấp xỉ).
+  const vtytDay = new Map<string, { sum: number; first: ReviewLine; day: string }>();
+  for (const l of lines) {
+    if (!l.group_code || !VTYT_CAP_GROUPS.has(l.group_code.trim())) continue;
+    const day = (l.order_date ?? l.discharge_date ?? "").slice(0, 10); const a = amountOf(l);
+    if (!day || day < TT24_EFFECTIVE || a === null) continue;
+    const k = `${l.case_ref.toLowerCase()}|${day}`; const cur = vtytDay.get(k);
+    vtytDay.set(k, { sum: (cur?.sum ?? 0) + a, first: cur?.first ?? l, day });
+  }
+  for (const { sum, first, day } of vtytDay.values()) {
+    const sal = basicSalaryOn(day); if (!sal) continue;
+    const cap = VTYT_CAP_MONTHS * sal;
+    if (sum > cap + 1e-9) out.push(mk(first, "VTYT_TOTAL_OVER_45_SALARY", "MEDIUM", `Tổng chi phí vật tư y tế ngày ${day} là ${Math.round(sum).toLocaleString("vi-VN")} đ, vượt 45 tháng lương cơ sở (${cap.toLocaleString("vi-VN")} đ với lương cơ sở ${sal.toLocaleString("vi-VN")} đ). Hệ thống gộp theo ngày, chưa tách từng dịch vụ kỹ thuật và chưa loại thiết bị có mức thanh toán riêng (cột 5 Phụ lục 01) — cần đối chiếu.`, Math.round(sum - cap)));
   }
 
   const uniq = new Map<string, FindingDraft>();

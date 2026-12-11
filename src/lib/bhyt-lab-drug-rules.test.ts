@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { runLabDrugChecks, LAB_DRUG_RULE_CODES, LAB_DRUG_RULE_GUIDE } from "./bhyt-lab-drug-rules";
+import { runLabDrugChecks, basicSalaryOn, LAB_DRUG_RULE_CODES, LAB_DRUG_RULE_GUIDE } from "./bhyt-lab-drug-rules";
 import { runDvktChecks, DVKT_RULE_CODES } from "./bhyt-dvkt-rules";
 
 let n = 0;
@@ -142,5 +142,19 @@ describe("đăng ký", () => {
   it("mọi mã quy tắc đều có nhãn + hướng xử lý và được chạy trong runDvktChecks", () => {
     for (const k of Object.keys(LAB_DRUG_RULE_CODES)) { expect(LAB_DRUG_RULE_GUIDE[k]?.todo, k).toBeTruthy(); expect(DVKT_RULE_CODES[k]).toBe(LAB_DRUG_RULE_CODES[k]); }
     expect(runDvktChecks([L("Tổng phân tích tế bào máu"), L("Huyết đồ")] as never).map((f) => f.rule_code)).toContain("LAB_PAIR_CBC_WITH_HEMATOGRAM");
+  });
+});
+
+describe("TT 24/2025 trần 45 tháng lương cơ sở", () => {
+  const line = (o: object) => ({ case_ref: "LK1", patient_code: "BN", department: "K", icd: null, item_code: "V1", item_name: "Van tim", group_code: "10", quantity: 1, unit_price: 0, amount: 0, order_date: "2026-05-10", ...o });
+  it("mốc lương cơ sở theo ngày và cảnh báo khi vượt", () => {
+    expect(basicSalaryOn("2026-06-30")).toBe(2_340_000);
+    expect(basicSalaryOn("2026-07-01")).toBe(2_530_000);
+    const f = (l: object[]) => runLabDrugChecks(l as never).filter((x) => x.rule_code === "VTYT_TOTAL_OVER_45_SALARY");
+    expect(f([line({ amount: 110_000_000 })])[0].amount_at_risk).toBe(110_000_000 - 105_300_000);
+    expect(f([line({ amount: 105_300_000 })])).toEqual([]);
+    expect(f([line({ amount: 110_000_000, order_date: "2026-08-01" })])).toEqual([]);
+    expect(f([line({ amount: 60_000_000, item_code: "A" }), line({ amount: 60_000_000, item_code: "B" })]).length).toBe(1);
+    expect(f([line({ amount: 200_000_000, order_date: "2025-08-01" })])).toEqual([]);
   });
 });
