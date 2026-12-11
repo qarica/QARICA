@@ -168,7 +168,7 @@ describe("Rà soát BHYT: giới hạn số lượng theo ngày/ca", () => {
   });
 });
 
-import { BED_CODE_RE, parseXmlExtras, runXmlStandardChecks } from "./bhyt-xml-standard";
+import { BED_CODE_RE, parseXmlExtras, runChronicVisitTypeChecks, runXmlStandardChecks } from "./bhyt-xml-standard";
 describe("Chuẩn dữ liệu XML theo QĐ 3556", () => {
   const rows = [
     ["MA_LK", "MA_DICH_VU", "MA_BENH_CHINH", "MA_BENH_KT", "MA_GIUONG", "T_BNCCT", "T_BNCCT_LK"],
@@ -302,5 +302,36 @@ describe("QĐ 3276 mã đối tượng KCB", () => {
     expect(codes).toContain("B:XML_DOITUONG_KCB_REDUCED_BENEFIT");
     expect(f.find((x) => x.case_ref === "B")?.amount_at_risk).toBe(500000);
     expect(codes.filter((c) => c.startsWith("C:") || c.startsWith("D:"))).toEqual([]);
+  });
+});
+
+describe("CV 8216 cân đối chi phí và chuyển tuyến", () => {
+  const hdr = ["MA_LK", "MA_DICH_VU", "MA_DOITUONG_KCB", "T_TONGCHI", "T_TONGCHI_BH", "T_BNTT", "PP_DIEU_TRI", "GIAY_CHUYEN_TUYEN", "MA_NOI_DI", "MA_NOI_DEN", "MA_LOAI_RV"];
+  const run = (data: (string | number)[][]) => runXmlStandardChecks(parseXmlExtras([hdr, ...data], 0), { standard: "3176" }).map((x) => `${x.case_ref}:${x.rule_code}`);
+  it("bắt từng loại và không báo ca hợp lệ", () => {
+    const c = run([
+      ["A", "X", "1.1", 1000, 800, 100, "PP", "", "", "", "1"],
+      ["B", "X", "1.1", 1000, 800, 200, "", "", "", "", "1"],
+      ["C", "X", "1.3", 1000, 800, 200, "PP", "", "79001", "", "1"],
+      ["D", "X", "1.1", 1000, 800, 200, "PP", "", "", "", "2"],
+      ["E", "X", "1.1", 1000, 800, 200, "PP", "", "", "79002", "1"],
+      ["F", "X", "1.3", 1000, 800, 200, "PP", "GCT1", "79001", "79002", "2"],
+    ]);
+    expect(c).toContain("A:XML_TOTAL_BALANCE");
+    expect(c).toContain("B:XML_PP_DIEU_TRI_BLANK");
+    expect(c).toContain("C:XML_TRANSFER_IN_INCOMPLETE");
+    expect(c).toContain("D:XML_TRANSFER_OUT_MISMATCH");
+    expect(c).toContain("E:XML_TRANSFER_OUT_MISMATCH");
+    expect(c.filter((x) => x.startsWith("F:"))).toEqual([]);
+    expect(c.filter((x) => x.startsWith("B:XML_TOTAL"))).toEqual([]);
+  });
+});
+
+describe("bệnh mạn tính ghi loại KCB 01", () => {
+  const hdr = ["MA_LK", "MA_DICH_VU", "MA_BENH_CHINH", "MA_LOAI_KCB", "T_BHTT"];
+  it("chỉ gắn từ lượt thứ 3 của cùng người bệnh, đúng ICD mạn tính và mã 01", () => {
+    const ex = parseXmlExtras([hdr, ["A", "X", "I10", "01"], ["B", "X", "I10", "01"], ["C", "X", "I10", "01"], ["D", "X", "I10", "02"], ["E", "X", "J00", "01"], ["F", "X", "I10", "01"]], 0);
+    const p = new Map([["a", "P1"], ["b", "P1"], ["c", "P1"], ["d", "P1"], ["e", "P1"], ["f", "P2"]]);
+    expect(runChronicVisitTypeChecks(ex, p).map((x) => x.case_ref)).toEqual(["C"]);
   });
 });
