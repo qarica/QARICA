@@ -29,6 +29,13 @@ describe("PL6 xét nghiệm", () => {
     expect(rules([L("Vi khuẩn kháng thuốc nhuộm soi tìm AFB", { quantity: 3 })])).toContain("LAB_AFB_OVER_2_PER_DAY");
     expect(rules([L("Định lượng Cholesterol toàn phần", { icd: "E78" }), L("Định lượng Triglycerid", { icd: "E78" }), L("Định lượng HDL-C", { icd: "E78" }), L("Định lượng LDL-C", { icd: "E78" })])).toContain("LAB_LDL_WITH_LIPID_PANEL");
   });
+  it("Bilirubin gián tiếp và tỷ lệ A/G ngoại suy được: chỉ bắt khi có đủ xét nghiệm gốc cùng ngày", () => {
+    expect(rules([L("Định lượng Bilirubin toàn phần"), L("Định lượng Bilirubin trực tiếp"), L("Định lượng Bilirubin gián tiếp")])).toContain("LAB_BILIRUBIN_INDIRECT_WITH_TOTAL_DIRECT");
+    expect(rules([L("Định lượng Bilirubin toàn phần"), L("Định lượng Bilirubin gián tiếp")])).not.toContain("LAB_BILIRUBIN_INDIRECT_WITH_TOTAL_DIRECT");
+    expect(rules([L("Định lượng Bilirubin toàn phần"), L("Định lượng Bilirubin trực tiếp"), L("Định lượng Bilirubin gián tiếp", { order_date: "2026-03-02" })])).not.toContain("LAB_BILIRUBIN_INDIRECT_WITH_TOTAL_DIRECT");
+    expect(rules([L("Định lượng Albumin"), L("Định lượng Protein toàn phần"), L("Tỷ lệ A/G")])).toContain("LAB_AG_RATIO_WITH_ALBUMIN_GLOBULIN");
+    expect(rules([L("Định lượng Albumin"), L("Tỷ lệ A/G")])).not.toContain("LAB_AG_RATIO_WITH_ALBUMIN_GLOBULIN");
+  });
   it("Pro-GRP không có ung thư phổi; troponin không có bệnh tim", () => {
     expect(rules([L("Định lượng Pro-GRP", { icd: "J18" })])).toContain("LAB_NEED_PRO_GRP_NO_SCLC");
     expect(rules([L("Định lượng Pro-GRP", { icd: "C34.1" })])).not.toContain("LAB_NEED_PRO_GRP_NO_SCLC");
