@@ -4,7 +4,7 @@ import { csvToRows } from "@/lib/xlsx-rows";
 import { MAX_SOURCE_ROWS } from "@/lib/technique-sources";
 import { equivToPl1, findLinesHeader, flaggedIssueType, flaggedRuleCode, parseFlaggedLines, parseReviewLines, runChecks, isPerformingOnlyGroup, normDeptKey, nameKey, licenseKey, type ResolverContext } from "@/lib/bhyt-review-engine";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
-import { parseXmlExtras, runXmlStandardChecks } from "@/lib/bhyt-xml-standard";
+import { parseXmlExtras, runChronicVisitTypeChecks, runXmlStandardChecks } from "@/lib/bhyt-xml-standard";
 import { loadBedsByDept, loadDeptCodeMap, translateDeptCode } from "@/lib/bhyt-department-codes";
 import { runExamFeeChecks } from "@/lib/bhyt-exam-fee-rules";
 import { runNoticeChecks } from "@/lib/bhyt-notice-rules";
@@ -144,7 +144,8 @@ export async function POST(request: Request) {
 
   // Chuẩn dữ liệu XML (QĐ 130/4750/3176/3556): chỉ chạy khi file có cột XML; lương cơ sở do người dùng nhập (không hard-code).
   const basicSalary = Number(String(param("basic_salary") ?? "").replace(/[^\d.]/g, "")) || null;
-  const xmlDrafts = runXmlStandardChecks(parseXmlExtras(rows, findLinesHeader(rows)), { basicSalary, standard: String(param("xml_standard") ?? "") === "3556" ? "3556" : "3176" });
+  const xmlExtras = parseXmlExtras(rows, findLinesHeader(rows));
+  const xmlDrafts = runXmlStandardChecks(xmlExtras, { basicSalary, standard: String(param("xml_standard") ?? "") === "3556" ? "3556" : "3176" });
   const { data: topicRows } = await ctx.admin.from("bhyt_review_topics").select("code,name,error_type,cost_codes,min_interval_days").eq("organization_id", org).eq("is_active", true).not("min_interval_days", "is", null).limit(2000);
   const patientOfCase = new Map<string, string>();
   for (const l of lines) if (l.patient_code && !patientOfCase.has(l.case_ref.toLowerCase())) patientOfCase.set(l.case_ref.toLowerCase(), l.patient_code);
@@ -172,7 +173,7 @@ export async function POST(request: Request) {
       if (l && r.status === "OUT_OF_SCOPE") scopeDrafts.push({ case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code: "REF_STAFF_OUT_OF_SCOPE", issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: l.amount ?? null, description: `Người thực hiện ${l.performing_staff} thực hiện "${l.item_name}" không có trong phạm vi hành nghề đã cấu hình (TT 32/2023/TT-BYT); cần văn bản cho phép của người chịu trách nhiệm chuyên môn (khoản 3 Điều 10 NĐ 96/2023) kèm chứng nhận đào tạo/chuyển giao kỹ thuật.` });
     }
   }
-  const drafts = dropDuplicateExamCapacity([...runChecks(normLines, ctxData), ...runExamFeeChecks(normLines), ...runNoticeChecks(normLines), ...runDataQualityChecks(normLines), ...runInpatientChecks(normLines, { bedsByDept }), ...runDvktChecks(normLines), ...refDrafts, ...scopeDrafts, ...runIntervalChecks(normLines, (topicRows ?? []) as any[]), ...xmlDrafts]).map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
+  const drafts = dropDuplicateExamCapacity([...runChecks(normLines, ctxData), ...runExamFeeChecks(normLines), ...runNoticeChecks(normLines), ...runDataQualityChecks(normLines), ...runInpatientChecks(normLines, { bedsByDept }), ...runDvktChecks(normLines), ...refDrafts, ...scopeDrafts, ...runIntervalChecks(normLines, (topicRows ?? []) as any[]), ...xmlDrafts, ...runChronicVisitTypeChecks(xmlExtras, patientOfCase)]).map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
   const byRule: Record<string, number> = {};
   for (const f of drafts) byRule[f.rule_code] = (byRule[f.rule_code] ?? 0) + 1;
   const staffCodes = new Set(drafts.map((d) => d.ordering_staff).filter(Boolean) as string[]);
