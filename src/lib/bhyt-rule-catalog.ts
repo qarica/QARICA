@@ -1,0 +1,59 @@
+import { ADMIN_RULE_CODES } from "./bhyt-admin-rules";
+import { DATA_QUALITY_LABEL } from "./bhyt-data-quality";
+import { DVKT_RULE_CODES } from "./bhyt-dvkt-rules";
+import { caseGuide } from "./bhyt-explain";
+import { EXAM_FEE_RULE_LABEL } from "./bhyt-exam-fee-rules";
+import { INPATIENT_RULE_LABEL } from "./bhyt-inpatient-rules";
+import { LAB_DRUG_RULE_CODES } from "./bhyt-lab-drug-rules";
+import { NOTICE_RULE_LABEL } from "./bhyt-notice-rules";
+import { PTTT_CDHA_RULE_CODES } from "./bhyt-pttt-cdha-rules";
+import { REFERENCE_RULE_CODES } from "./bhyt-reference-rules";
+import { RULE_LABEL } from "./bhyt-rule-labels";
+import type { FindingDraft } from "./bhyt-review-engine";
+
+// Danh mục quy tắc rà soát BHYT, dựng từ chính các bảng nhãn/hướng dẫn mà bộ quy tắc đang dùng → luôn khớp với quy tắc đang chạy.
+// Chỉ bật/tắt và chỉnh mức nguy cơ được cấu hình theo tổ chức; logic của quy tắc nằm trong mã.
+export type RuleCatalogEntry = { code: string; label: string; group: string; guide: string };
+export type RuleSetting = { rule_code: string; enabled: boolean; risk_override: "LOW" | "MEDIUM" | "HIGH" | null; note?: string | null };
+
+const GROUPS: { id: string; title: string; labels: Record<string, string> }[] = [
+  { id: "core", title: "Giá, ICD, khoa và trùng lặp", labels: Object.fromEntries(Object.entries(RULE_LABEL).filter(([k]) => !k.startsWith("XML_"))) },
+  { id: "xml", title: "Chuẩn dữ liệu XML (QĐ 130/3176/3556/3276, CV 8216)", labels: Object.fromEntries(Object.entries(RULE_LABEL).filter(([k]) => k.startsWith("XML_"))) },
+  { id: "dq", title: "Chất lượng dữ liệu", labels: DATA_QUALITY_LABEL as Record<string, string> },
+  { id: "inpatient", title: "Giường, nằm ghép và công khám nội trú", labels: INPATIENT_RULE_LABEL as Record<string, string> },
+  { id: "examfee", title: "Công khám", labels: EXAM_FEE_RULE_LABEL as Record<string, string> },
+  { id: "dvkt", title: "Dịch vụ kỹ thuật không thanh toán đồng thời", labels: DVKT_RULE_CODES as Record<string, string> },
+  { id: "labdrug", title: "Xét nghiệm, thuốc, vật tư y tế, máu", labels: LAB_DRUG_RULE_CODES },
+  { id: "pttt", title: "Phẫu thuật thủ thuật và chẩn đoán hình ảnh", labels: PTTT_CDHA_RULE_CODES },
+  { id: "ref", title: "Đối chiếu danh mục tham chiếu", labels: REFERENCE_RULE_CODES },
+  { id: "admin", title: "Hành chính, kê đơn và thời gian", labels: ADMIN_RULE_CODES },
+  { id: "notice", title: "Thông báo của BHXH/Bộ Y tế", labels: NOTICE_RULE_LABEL as Record<string, string> },
+];
+
+export const RULE_GROUP_TITLES = GROUPS.map((g) => ({ id: g.id, title: g.title }));
+
+export function buildRuleCatalog(): RuleCatalogEntry[] {
+  const seen = new Set<string>();
+  const out: RuleCatalogEntry[] = [];
+  for (const g of GROUPS) for (const [code, label] of Object.entries(g.labels)) {
+    if (seen.has(code)) continue;
+    seen.add(code);
+    const guide = caseGuide(code);
+    out.push({ code, label, group: g.id, guide: guide && guide.title !== code ? guide.todo : "" });
+  }
+  return out;
+}
+
+/** Áp cấu hình tổ chức: bỏ phát hiện của quy tắc đã tắt; đổi mức nguy cơ nếu có cấu hình. Quy tắc không có cấu hình chạy mặc định. */
+export function applyRuleSettings(drafts: FindingDraft[], settings: RuleSetting[]): FindingDraft[] {
+  if (!settings.length) return drafts;
+  const by = new Map(settings.map((s) => [s.rule_code, s]));
+  const out: FindingDraft[] = [];
+  for (const d of drafts) {
+    const s = by.get(d.rule_code);
+    if (!s) { out.push(d); continue; }
+    if (!s.enabled) continue;
+    out.push(s.risk_override ? { ...d, risk_level: s.risk_override } : d);
+  }
+  return out;
+}

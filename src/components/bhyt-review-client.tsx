@@ -6,6 +6,8 @@ import { caseGuide, RISK_ICON } from "@/lib/bhyt-explain";
 import { BATCH_KINDS, BATCH_KIND_LABEL, OBJECT_TYPES, OBJECT_LABEL, batchTitle, type BatchKind } from "@/lib/bhyt-batches";
 import { NOTICE_RULE_LABEL } from "@/lib/bhyt-notice-rules";
 import { DATA_QUALITY_LABEL } from "@/lib/bhyt-data-quality";
+import { BhytRulesPanel } from "@/components/bhyt-rules-panel";
+import { RULE_LABEL } from "@/lib/bhyt-rule-labels";
 import { INPATIENT_RULE_LABEL } from "@/lib/bhyt-inpatient-rules";
 import { DVKT_RULE_CODES } from "@/lib/bhyt-dvkt-rules";
 import { detectFileKind, isLinesSheet, type FileKind } from "@/lib/bhyt-file-detect";
@@ -27,12 +29,6 @@ type Today = { insurer_open: number; high_open: number; explained: number; new_7
 type Summary = { open: number; high_open: number; amount_open: number; amount_rejected: number; by_issue: { issue_type: string; n: number }[] | null; by_department: { department_id: string | null; n: number }[] | null };
 type Preview = { lines: number; skipped: number; unknown_department_lines: number; findings: number; by_rule: Record<string, number>; rules_loaded: number; name_rules_matched: number; staff_codes: number; staff_resolved: number; price_checked_items: number; dept_checked_items: number; sample?: { case_ref: string; description: string; risk_level: string }[]; inserted?: number; duplicates?: number; new_findings?: number };
 const ruleLabel = (k: string) => RULE_LABEL[k] ?? (NOTICE_RULE_LABEL as Record<string, string>)[k] ?? (DATA_QUALITY_LABEL as Record<string, string>)[k] ?? (INPATIENT_RULE_LABEL as Record<string, string>)[k] ?? DVKT_RULE_CODES[k] ?? (k.startsWith("INTERVAL_") ? `Khoảng cách giữa các lần — ${k.slice(9).replace(/_/g, ".")}` : k.startsWith("BHXH_") ? `BHXH nêu — ${k.slice(5).replace(/_/g, " ").toLowerCase()}` : k);
-const RULE_LABEL: Record<string, string> = { PRICE_ABOVE_NQ: "Đơn giá vượt giá NQ", ICD_MISSING: "Thiếu ICD", ICD_MISMATCH: "ICD không thuộc nhóm chỉ định", ICD_CONTRAINDICATED: "ICD thuộc nhóm chống chỉ định", TECHNIQUE_NOT_APPROVED_FOR_DEPT: "Kỹ thuật chưa duyệt cho khoa", DUPLICATE_ITEM: "Chỉ định lặp", NOT_CONCURRENT: "DVKT không thanh toán đồng thời", LIMIT_EXCEEDED: "Vượt giới hạn số lượng", XML_BED_CODE_FORMAT: "Mã giường sai định dạng (QĐ 3556)", XML_ICD_MAIN_MULTIPLE: "Mã bệnh chính có nhiều hơn 1 mã", XML_ICD_SECONDARY_OVER_12: "Mã bệnh kèm theo vượt 12 mã", XML_COPAY_OVER_6TLCS: "Cùng chi trả lũy kế vượt 6 TLCS", XML_FIELD_TOO_LONG: "Trường XML vượt độ dài tối đa", XML_ICD_SEPARATOR: "Mã bệnh phân cách sai (phải dùng ;)", XML_ICD_OTHER_OVERLAP: "Mã bệnh khác trùng mã đã xác định", XML_HUYEN_NOT_NULL: "Mã huyện cư trú phải để null", XML_DOITUONG_KCB_INVALID: "Mã đối tượng KCB không thuộc danh mục QĐ 3276", XML_DOITUONG_KCB_REDUCED_BENEFIT: "Mã đối tượng KCB tự đến không đúng tuyến (không/giảm hưởng BHYT)",
-  XML_CHRONIC_VISIT_TYPE_01: "Bệnh mạn tính ghi loại KCB 01 từ 3 lượt/người",
-  XML_TOTAL_BALANCE: "Tổng chi − chi BH ≠ người bệnh tự trả",
-  XML_PP_DIEU_TRI_BLANK: "Phương pháp điều trị để trống",
-  XML_TRANSFER_IN_INCOMPLETE: "Hồ sơ chuyển đến thiếu/không khớp mã đối tượng 1.3",
-  XML_TRANSFER_OUT_MISMATCH: "Nơi chuyển đến không khớp loại ra viện chuyển tuyến", EXAM_WITH_ENT_ENDOSCOPY: "Công khám TMH cùng ngày nội soi TMH", EXAM_REPEATED_SPECIALTY: "Công khám lặp trong đợt (RHM/YHCT/PHCN)" };
 const RISK_TONE: Record<string, string> = { LOW: "muted", MEDIUM: "warning", HIGH: "danger" };
 const STATUS_TONE: Record<string, string> = { OPEN: "warning", EXPLAINED: "info", CORRECTED: "success", REJECTED: "danger", CLOSED: "muted" };
 const money = (v: number | null | undefined) => (v === null || v === undefined ? "—" : new Intl.NumberFormat("vi-VN").format(v) + " đ");
@@ -71,7 +67,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [importLabel, setImportLabel] = useState("");
   const [importPeriod, setImportPeriod] = useState("");
   const [importObject, setImportObject] = useState("");
-  const [tab, setTab] = useState<"ledger" | "lookup" | "report" | "dashboard">("ledger");
+  const [tab, setTab] = useState<"ledger" | "lookup" | "report" | "dashboard" | "rules">("ledger");
   const [today, setToday] = useState<Today | null>(null);
   const [detected, setDetected] = useState<FileKind | null>(null);
   const [forceKind, setForceKind] = useState<"LINES" | "INSURER" | null>(null);
@@ -306,8 +302,10 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         <button type="button" role="tab" aria-selected={tab === "lookup"} className={tab === "lookup" ? "active" : ""} onClick={() => setTab("lookup")}>Tra cứu nhanh</button>
         <button type="button" role="tab" aria-selected={tab === "report"} className={tab === "report" ? "active" : ""} onClick={() => setTab("report")}>Báo cáo kết quả</button>
         <button type="button" role="tab" aria-selected={tab === "dashboard"} className={tab === "dashboard" ? "active" : ""} onClick={() => setTab("dashboard")}>Tổng hợp & dashboard</button>
+        <button type="button" role="tab" aria-selected={tab === "rules"} className={tab === "rules" ? "active" : ""} onClick={() => setTab("rules")}>Quy tắc</button>
       </nav>}
       {!canManage && canRespond ? <p className="scope-note">Bạn chỉ thấy các ca phòng QLCL/BHYT đã gửi về khoa của bạn. Bấm “Trả lời” để giải trình hoặc báo đã điều chỉnh; phòng QLCL/BHYT sẽ xem xét và đóng ca.</p> : null}
+      {tab === "rules" ? <BhytRulesPanel canManage={canManage} /> : null}
       {tab === "lookup" ? <BhytLookupPanel /> : null}
       {tab === "dashboard" ? <BhytDashboardPanel quarters={quarterOptions()} deptName={deptName} onOpenDoctor={(code) => { setStaff(code); setTab("ledger"); }} /> : null}
       {tab === "report" ? <BhytReportPanel quarters={quarterOptions()} deptName={deptName} ruleLabel={ruleLabel} /> : null}
