@@ -8,7 +8,7 @@ export type XmlExtras = {
   case_ref: string; item_code: string; department: string | null; order_date: string | null;
   bed_code: string | null; icd_main: string | null; icd_secondary: string | null;
   icd_other: string | null; loai_kcb: string | null; huyen_cu_tru: string | null;
-  t_bncct: number | null; t_bncct_lk: number | null; t_bhtt: number | null;
+  t_bncct: number | null; t_bncct_lk: number | null; t_bhtt: number | null; doituong_kcb?: string | null;
 };
 
 const ALIASES = {
@@ -19,6 +19,7 @@ const ALIASES = {
   icd_secondary: ["ma benh kt", "ma benh kem theo"],
   icd_other: ["ma benh khac", "ma benhkhac"],
   loai_kcb: ["ma loai kcb"],
+  doituong_kcb: ["ma doituong kcb", "ma doi tuong kcb", "doi tuong kcb"],
   huyen_cu_tru: ["mahuyen cu tru", "ma huyen cu tru"],
   t_bncct: ["t bncct", "tien cung chi tra"],
   t_bncct_lk: ["t bncct lk"],
@@ -39,7 +40,7 @@ export function locateXmlColumns(header: unknown[]): Partial<Record<keyof typeof
 /** Đọc các cột chuẩn XML (nếu có) cạnh mỗi dòng dữ liệu. Trả về rỗng nếu file không có cột nào thuộc chuẩn XML. */
 export function parseXmlExtras(rows: unknown[][], headerRow: number): XmlExtras[] {
   const cols = locateXmlColumns(rows[headerRow] ?? []);
-  const xmlOnly = ["bed_code", "icd_secondary", "icd_other", "huyen_cu_tru", "t_bncct", "t_bncct_lk", "t_bhtt"] as const;
+  const xmlOnly = ["doituong_kcb", "bed_code", "icd_secondary", "icd_other", "huyen_cu_tru", "t_bncct", "t_bncct_lk", "t_bhtt"] as const;
   if (cols.case_ref === undefined || !xmlOnly.some((f) => cols[f] !== undefined)) return [];
   const cell = (r: unknown[], f: keyof typeof ALIASES) => (cols[f] === undefined ? "" : text(r[cols[f]!]));
   const out: XmlExtras[] = [];
@@ -53,6 +54,7 @@ export function parseXmlExtras(rows: unknown[][], headerRow: number): XmlExtras[
       icd_other: cell(r, "icd_other") || null, loai_kcb: cell(r, "loai_kcb") || null, huyen_cu_tru: cell(r, "huyen_cu_tru") || null,
       t_bncct: cols.t_bncct === undefined ? null : parseNumber(r[cols.t_bncct]), t_bncct_lk: cols.t_bncct_lk === undefined ? null : parseNumber(r[cols.t_bncct_lk]),
       t_bhtt: cols.t_bhtt === undefined ? null : parseNumber(r[cols.t_bhtt]),
+      doituong_kcb: cell(r, "doituong_kcb") || null,
     });
   }
   return out;
@@ -63,6 +65,10 @@ export const BED_CODE_RE = /^[HT]\.[1-4]\.\d{3}(\.[A-Za-z0-9_-]+)?$/;
 /** Chuẩn cũ (QĐ 4750/3176, cổng giám định đang chạy): 04 ký tự H/T/C/K + số giường 3 chữ số; nhiều giường cách nhau bằng ";". */
 export const BED_CODE_LEGACY_RE = /^[HTCK]\d{3}(;[HTCK]\d{3})*$/;
 /** Chuẩn dữ liệu áp dụng khi rà soát: "3176" = chuẩn cổng giám định BHYT đang chạy (QĐ 130+4750+3176); "3556" = chuẩn mới (QĐ 3556, đã có hiệu lực nhưng cổng chưa áp dụng). */
+/** QĐ 3276/QĐ-BYT (17/10/2025) Phụ lục 1: danh mục MA_DOITUONG_KCB (thay Phụ lục 5 QĐ 2010/QĐ-BYT). */
+export const DOITUONG_KCB_CODES = new Set(["1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "2", "3.1", "3.2", "3.3", "3.6", "7", "7.2", "7.3", "7.4", "8", "9", "10"]);
+/** Mã tự đến KCB ngoại trú tại cơ sở không đúng tuyến: 01/01/2025–30/6/2026 không được hưởng BHYT, từ 01/7/2026 hưởng 50% (Điều 19 NĐ 188/2025/NĐ-CP). */
+export const DOITUONG_REDUCED_BENEFIT = new Set(["1.13", "1.14", "1.18"]);
 export type XmlStandard = "3176" | "3556";
 const splitIcd = (v: string) => v.split(/[;,|\s]+/).map((x) => x.trim()).filter(Boolean);
 const base = (e: XmlExtras) => ({ case_ref: e.case_ref, department: e.department, item_code: e.item_code, item_name: null, order_date: e.order_date, amount_at_risk: null as number | null });
@@ -93,6 +99,12 @@ export function runXmlStandardChecks(extras: XmlExtras[], opts: { basicSalary?: 
     if (sec && sec.length > 100) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_FIELD_TOO_LONG", issue_type: "KHAC", risk_level: "LOW", description: `MA_BENH_KT dài ${sec.length} ký tự, tối đa 100 (QĐ 3556).` });
     const kcb = group.map((x) => x.loai_kcb).find(Boolean) ?? null;
     if (new3556 && kcb && kcb.length > 10) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_FIELD_TOO_LONG", issue_type: "KHAC", risk_level: "LOW", description: `MA_LOAI_KCB "${kcb}" dài ${kcb.length} ký tự, tối đa 10 (QĐ 3556).` });
+    const dt = group.map((x) => x.doituong_kcb).find(Boolean) ?? null;
+    if (dt && !DOITUONG_KCB_CODES.has(dt.trim())) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_DOITUONG_KCB_INVALID", issue_type: "KHAC", risk_level: "LOW", description: `MA_DOITUONG_KCB "${dt}" không có trong danh mục QĐ 3276/QĐ-BYT (17/10/2025). Hồ sơ từ 01/7/2025 phải trích xuất lại theo mã mới; dữ liệu trước mốc này có thể dùng mã cũ (QĐ 2010).` });
+    if (dt && DOITUONG_REDUCED_BENEFIT.has(dt.trim())) {
+      const bhtt = group.reduce((n, x) => n + (x.t_bhtt ?? 0), 0);
+      out.push({ ...base(e), item_code: "XML1", rule_code: "XML_DOITUONG_KCB_REDUCED_BENEFIT", issue_type: "KHAC", risk_level: "MEDIUM", amount_at_risk: bhtt > 0 ? bhtt : null, description: `MA_DOITUONG_KCB ${dt}: tự đến KCB ngoại trú không đúng tuyến — từ 01/01/2025 đến 30/6/2026 không được hưởng BHYT, từ 01/7/2026 hưởng 50% chi phí (QĐ 3276/QĐ-BYT; Điều 19 NĐ 188/2025/NĐ-CP). Đối chiếu ngày khám và mức hưởng đã đề nghị.` });
+    }
     const other = group.map((x) => x.icd_other).find(Boolean) ?? null;
     if (sec?.includes(",") || other?.includes(",")) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_ICD_SEPARATOR", issue_type: "KHAC", risk_level: "LOW", description: "Mã bệnh kèm theo/mã bệnh khác phải phân cách bằng dấu chấm phẩy (;), không dùng dấu phẩy (QĐ 3556)." });
     if (new3556 && other) {
