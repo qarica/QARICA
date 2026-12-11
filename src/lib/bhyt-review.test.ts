@@ -291,3 +291,16 @@ describe("Mặc định theo chuẩn 3176 (cổng đang chạy): không báo sai
     expect(f).toEqual(expect.arrayContaining(["XML_BED_CODE_FORMAT", "XML_ICD_MAIN_MULTIPLE"]));
   });
 });
+
+describe("QĐ 3276 mã đối tượng KCB", () => {
+  const hdr = ["MA_LK", "MA_DICH_VU", "MA_DOITUONG_KCB", "T_BHTT"];
+  const run = (data: (string | number)[][]) => runXmlStandardChecks(parseXmlExtras([hdr, ...data], 0), { standard: "3176" });
+  it("bắt mã ngoài danh mục và mã tự đến không đúng tuyến", () => {
+    const f = run([["A", "X", "9.9", 100000], ["B", "X", "1.13", 500000], ["C", "X", "1.1", 100000], ["D", "X", "7.2", 0]]);
+    const codes = f.map((x) => `${x.case_ref}:${x.rule_code}`);
+    expect(codes).toContain("A:XML_DOITUONG_KCB_INVALID");
+    expect(codes).toContain("B:XML_DOITUONG_KCB_REDUCED_BENEFIT");
+    expect(f.find((x) => x.case_ref === "B")?.amount_at_risk).toBe(500000);
+    expect(codes.filter((c) => c.startsWith("C:") || c.startsWith("D:"))).toEqual([]);
+  });
+});
