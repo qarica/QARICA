@@ -236,7 +236,7 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
       for (const c of DRUG_CONTRA_ICD) {
         if (!c.drugs.some((d) => hasDrug(k, d))) continue;
         const hit = codes.find((cd) => c.icd.some((p) => icdMatches(cd, p)));
-        if (hit) out.push(mk(l, "DRUG_SAFETY_ICD", "HIGH", `Thuốc có chống chỉ định với bệnh ${hit}${c.why ? ` (${c.why})` : ""}. Cơ sở: ${c.src === "PL2" ? "Phụ lục 2 cảnh báo thuốc–ICD" : "Danh mục tương tác thuốc–bệnh"}.`));
+        if (hit) out.push(mk(l, "DRUG_SAFETY_ICD", "HIGH", `Thuốc có chống chỉ định với bệnh ${hit}${c.why ? ` (${c.why})` : ""}. Cơ sở: ${c.src === "PL2" ? "Phụ lục 2 cảnh báo thuốc–ICD" : c.src === "KD" ? "Danh mục thuốc–bệnh chống chỉ định của khoa Dược (tham chiếu)" : "Danh mục tương tác thuốc–bệnh"}.`));
       }
       const age = ageAt(l.birth_date, l.order_date ?? l.admit_date);
       if (age !== null) {

@@ -1,6 +1,7 @@
 import { normHeader, minutesBetween } from "./technique-sources";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 import { PTTT_CDHA_PAIRS, PTTT_CDHA_RULE_CODES, PTTT_CDHA_RULE_GUIDE, runPtttCdhaChecks } from "./bhyt-pttt-cdha-rules";
+import { ADMIN_RULE_CODES, ADMIN_RULE_GUIDE, runAdminChecks } from "./bhyt-admin-rules";
 import { LAB_DRUG_RULE_CODES, LAB_DRUG_RULE_GUIDE, runLabDrugChecks } from "./bhyt-lab-drug-rules";
 
 // Chuyên đề giám định BHYT về DỊCH VỤ KỸ THUẬT (Phụ lục 3): nhận diện theo TÊN dịch vụ, không phụ thuộc mã nội bộ của bệnh viện.
@@ -55,8 +56,9 @@ export const DVKT_RULE_CODES = { ...Object.fromEntries(PAIR_RULES.map((r) => [`D
   DVKT_CESAREAN_DRESSING_OVER_3: "Thay băng vết mổ lấy thai từ lần thứ 4",
   ...PTTT_CDHA_RULE_CODES,
   ...LAB_DRUG_RULE_CODES,
+  ...ADMIN_RULE_CODES,
 } as Record<string, string>;
-export const DVKT_RULE_GUIDE: Record<string, { title: string; todo: string }> = { ...Object.fromEntries(PAIR_RULES.map((r) => [`DVKT_PAIR_${r.id}`, { title: r.label, todo: r.todo }])), ...PTTT_CDHA_RULE_GUIDE, ...LAB_DRUG_RULE_GUIDE,
+export const DVKT_RULE_GUIDE: Record<string, { title: string; todo: string }> = { ...Object.fromEntries(PAIR_RULES.map((r) => [`DVKT_PAIR_${r.id}`, { title: r.label, todo: r.todo }])), ...PTTT_CDHA_RULE_GUIDE, ...LAB_DRUG_RULE_GUIDE, ...ADMIN_RULE_GUIDE,
   DVKT_SEX_MISMATCH: { title: DVKT_RULE_CODES.DVKT_SEX_MISMATCH, todo: "Kiểm tra giới tính mã hóa hoặc dịch vụ chỉ định nhầm người bệnh; sửa trên HIS." },
   DVKT_OBSTETRIC_MONITOR_REPEAT: { title: DVKT_RULE_CODES.DVKT_OBSTETRIC_MONITOR_REPEAT, todo: "Chỉ thanh toán 01 lần monitoring sản khoa mỗi ngày y lệnh; bỏ các lần thừa." },
   DVKT_CHEST_DRAIN_REPEAT: { title: DVKT_RULE_CODES.DVKT_CHEST_DRAIN_REPEAT, todo: "Hút dẫn lưu liên tục tính 01 lần/ngày y lệnh; bỏ các lần thừa." },
@@ -144,5 +146,5 @@ export function runDvktChecks(lines: ReviewLine[]): FindingDraft[] {
 
   const uniq = new Map<string, FindingDraft>();
   for (const f of out) { const k = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}`; if (!uniq.has(k)) uniq.set(k, f); }
-  return [...uniq.values(), ...runPtttCdhaChecks(lines), ...runLabDrugChecks(lines)];
+  return [...uniq.values(), ...runPtttCdhaChecks(lines), ...runLabDrugChecks(lines), ...runAdminChecks(lines)];
 }

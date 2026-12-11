@@ -1,0 +1,73 @@
+import { normHeader } from "./technique-sources";
+import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
+
+// Chuyên đề giám định BHYT Phụ lục 9 (dữ liệu, thủ tục hành chính) — phần kiểm tra được bằng dữ liệu dòng chi phí của HIS.
+// Các chuyên đề cần dữ liệu ngoài file (danh mục thiết bị, nhân viên y tế đa nơi, thẻ BHYT, báo cáo xuất nhập tồn phim) chưa làm ở đây.
+// Là cảnh báo "cần đối chiếu hồ sơ", không tự kết luận xuất toán.
+export const ADMIN_RULE_CODES: Record<string, string> = {
+  ADMIN_OUTPATIENT_EXAM_ONLY: "Điều trị ngoại trú chỉ phát sinh tiền khám bệnh",
+  ADMIN_STAFF_SAME_TIME_MULTI_PATIENT: "Một nhân viên y tế thực hiện dịch vụ kỹ thuật cùng một thời điểm cho từ hai người bệnh",
+  ADMIN_EXAM_OVER_65_PER_DESK: "Công khám từ lần thứ 66 trở lên của một bàn khám trong một ngày",
+};
+export const ADMIN_RULE_GUIDE: Record<string, { title: string; todo: string }> = {
+  ADMIN_OUTPATIENT_EXAM_ONLY: { title: ADMIN_RULE_CODES.ADMIN_OUTPATIENT_EXAM_ONLY, todo: "Hồ sơ điều trị ngoại trú nhưng chỉ có tiền khám: kiểm tra có đúng là điều trị ngoại trú (có thuốc/dịch vụ điều trị) hay chỉ là khám bệnh; sửa loại KCB trên HIS." },
+  ADMIN_STAFF_SAME_TIME_MULTI_PATIENT: { title: ADMIN_RULE_CODES.ADMIN_STAFF_SAME_TIME_MULTI_PATIENT, todo: "Đối chiếu thời gian thực hiện thật (bảng phân công, nhật ký máy). Cùng một người thực hiện cho 2 người bệnh trở lên cùng một thời điểm là bất thường; sửa thời gian hoặc người thực hiện." },
+  ADMIN_EXAM_OVER_65_PER_DESK: { title: ADMIN_RULE_CODES.ADMIN_EXAM_OVER_65_PER_DESK, todo: "Mỗi bàn khám thanh toán tối đa 65 lượt khám/ngày; từ lượt thứ 66 chưa đủ điều kiện thanh toán công khám đầy đủ. Rà bàn khám và người khám." },
+};
+
+const norm = (l: ReviewLine) => normHeader(l.item_name ?? "");
+const amountOf = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
+const mk = (l: ReviewLine, rule_code: string, risk: FindingDraft["risk_level"], description: string): FindingDraft => ({
+  case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code, issue_type: "CAN_LAM_SANG_LAP", risk_level: risk, item_code: l.item_code, item_name: l.item_name,
+  order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: amountOf(l), description,
+});
+const EXAM = /^kham( |$)/;
+const HANDS_ON = /^(kham|chup|sieu am|noi soi|phau thuat|thu thuat|dien tim|dien nao|nan |bo bot|xoa bop|cham cuu|dat |rach |khau )/;
+export const MAX_EXAMS_PER_DESK_DAY = 65;
+
+export function runAdminChecks(lines: ReviewLine[]): FindingDraft[] {
+  const out: FindingDraft[] = [];
+  const byCase = new Map<string, ReviewLine[]>();
+  for (const l of lines) { const k = l.case_ref.toLowerCase(); byCase.set(k, [...(byCase.get(k) ?? []), l]); }
+
+  // Ngoại trú (loại KCB 02) mà mọi dòng đều là công khám.
+  for (const g of byCase.values()) {
+    const first = g.find((l) => l.visit_type);
+    if (!first || !/^0?2$/.test(first.visit_type!.trim())) continue;
+    const named = g.filter((l) => norm(l));
+    if (named.length && named.every((l) => EXAM.test(norm(l)))) out.push(mk(named[0], "ADMIN_OUTPATIENT_EXAM_ONLY", "LOW", `Loại KCB ${first.visit_type} (điều trị ngoại trú) nhưng ca chỉ có ${named.length} dòng công khám, không có thuốc/dịch vụ điều trị.`));
+  }
+
+  // Một người thực hiện, cùng thời điểm (đến phút), từ hai người bệnh trở lên.
+  const slots = new Map<string, ReviewLine[]>();
+  for (const l of lines) {
+    if (!l.performing_staff || !l.order_at || l.order_at.length <= 10 || !HANDS_ON.test(norm(l))) continue;
+    const k = `${l.performing_staff.trim().toLowerCase()}|${l.order_at}`;
+    slots.set(k, [...(slots.get(k) ?? []), l]);
+  }
+  for (const ls of slots.values()) {
+    const cases = new Set(ls.map((l) => l.case_ref.toLowerCase()));
+    if (cases.size < 2) continue;
+    const seen = new Set<string>();
+    for (const l of ls) { const c = l.case_ref.toLowerCase(); if (seen.has(c)) continue; seen.add(c); if (seen.size > 1) out.push(mk(l, "ADMIN_STAFF_SAME_TIME_MULTI_PATIENT", "MEDIUM", `${l.performing_staff} thực hiện "${l.item_name}" lúc ${(l.order_at ?? "").replace("T", " ")} trong khi cùng thời điểm đã có ${cases.size} người bệnh khác nhau (thời điểm y lệnh làm gần đúng thời điểm thực hiện).`)); }
+  }
+
+  // Công khám của một bàn khám (người khám + khoa) trong một ngày.
+  const desks = new Map<string, ReviewLine[]>();
+  for (const l of lines) {
+    if (!EXAM.test(norm(l)) || !l.order_date) continue;
+    const who = (l.performing_staff ?? l.ordering_staff ?? "").trim().toLowerCase(); if (!who) continue;
+    const k = `${who}|${(l.department ?? "").toLowerCase()}|${l.order_date}`;
+    desks.set(k, [...(desks.get(k) ?? []), l]);
+  }
+  for (const ls of desks.values()) {
+    const qty = ls.reduce((n, l) => n + (l.quantity ?? 1), 0);
+    if (qty <= MAX_EXAMS_PER_DESK_DAY) continue;
+    let run = 0;
+    for (const l of ls) { run += l.quantity ?? 1; if (run > MAX_EXAMS_PER_DESK_DAY) out.push(mk(l, "ADMIN_EXAM_OVER_65_PER_DESK", "MEDIUM", `Bàn khám của ${l.performing_staff ?? l.ordering_staff} ngày ${l.order_date} có ${qty} lượt khám, vượt ${MAX_EXAMS_PER_DESK_DAY}/ngày; dòng này là lượt thứ ${run}.`)); }
+  }
+
+  const uniq = new Map<string, FindingDraft>();
+  for (const f of out) { const k = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}`; if (!uniq.has(k)) uniq.set(k, f); }
+  return [...uniq.values()];
+}

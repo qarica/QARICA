@@ -1,0 +1,26 @@
+import { describe, expect, it } from "vitest";
+import { runAdminChecks } from "./bhyt-admin-rules";
+
+let n = 0;
+const L = (name: string, o: object = {}) => ({ case_ref: "LK1", patient_code: "BN1", department: "K1", icd: null, item_code: `C${++n}`, item_name: name, quantity: 1, unit_price: 100, amount: 100, order_date: "2026-03-01", ...o });
+const rules = (l: object[]) => runAdminChecks(l as never).map((f) => f.rule_code);
+
+describe("PL9 hành chính", () => {
+  it("ngoại trú chỉ có công khám; có thuốc hoặc loại KCB khác thì không báo", () => {
+    expect(rules([L("Khám bệnh", { visit_type: "02" })])).toEqual(["ADMIN_OUTPATIENT_EXAM_ONLY"]);
+    expect(rules([L("Khám bệnh", { visit_type: "02" }), L("Paracetamol 500mg", { visit_type: "02" })])).toEqual([]);
+    expect(rules([L("Khám bệnh", { visit_type: "01" })])).toEqual([]);
+  });
+  it("một người thực hiện cùng thời điểm cho hai người bệnh", () => {
+    const o = { performing_staff: "BS A", order_at: "2026-03-01T08:30" };
+    expect(rules([L("Siêu âm ổ bụng", { ...o, case_ref: "A" }), L("Siêu âm tim", { ...o, case_ref: "B" })])).toEqual(["ADMIN_STAFF_SAME_TIME_MULTI_PATIENT"]);
+    expect(rules([L("Siêu âm ổ bụng", { ...o, case_ref: "A" }), L("Siêu âm tim", { ...o, case_ref: "A" })])).toEqual([]);
+    expect(rules([L("Siêu âm ổ bụng", { ...o, case_ref: "A" }), L("Siêu âm tim", { ...o, case_ref: "B", order_at: "2026-03-01T09:30" })])).toEqual([]);
+    expect(rules([L("Định lượng Glucose", { ...o, case_ref: "A" }), L("Định lượng Ure", { ...o, case_ref: "B" })])).toEqual([]);
+  });
+  it("công khám vượt 65 lượt/ngày của một bàn khám", () => {
+    const many = (k: number) => Array.from({ length: k }, (_, i) => L("Khám bệnh", { case_ref: `K${i}`, performing_staff: "BS A" }));
+    expect(rules(many(65))).toEqual([]);
+    expect(rules(many(67))).toEqual(["ADMIN_EXAM_OVER_65_PER_DESK", "ADMIN_EXAM_OVER_65_PER_DESK"]);
+  });
+});
