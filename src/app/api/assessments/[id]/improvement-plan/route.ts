@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { RISK_LABEL } from "@/lib/leveled-ranking";
+import { xlsxResponse } from "@/lib/xlsx-node";
 
-// Xuất kế hoạch cải tiến (CSV, UTF-8 BOM, mở được bằng Excel) từ các tiêu chí "Không đạt" của một đợt đánh giá.
+// Xuất kế hoạch cải tiến (.xlsx) từ các tiêu chí "Không đạt" của một đợt đánh giá.
 // Chỉ đọc: dùng quyền xem tiêu chí; dữ liệu đi qua RLS của người dùng.
-const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""').replace(/\r?\n/g, " ")}"`;
+const esc = (v: unknown): string | number => (typeof v === "number" && Number.isFinite(v) ? v : String(v ?? "").replace(/\r?\n/g, " "));
 const RISK_ORDER: Record<string, number> = { VERY_HIGH: 0, HIGH: 1, MEDIUM: 2, LOW: 3, VERY_LOW: 4 };
 
 async function readAll<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null }>): Promise<T[]> {
@@ -32,7 +33,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const fails = await readAll<any>((from, to) => supabase.from("criterion_assessments")
     .select("criteria_item_id,note,risk_level,sample_total,sample_pass,leveled_result,result").eq("assessment_round_id", round.id)
     .or("leveled_result.eq.FAIL,result.eq.Không đạt").order("criteria_item_id").range(from, to));
-  if (!fails.length) return new NextResponse("﻿Không có tiêu chí Không đạt.", { status: 200, headers: { "Content-Type": "text/csv; charset=utf-8" } });
+  if (!fails.length) return xlsxResponse([["Không có tiêu chí Không đạt."]], `ke-hoach-cai-tien-${recordId.slice(0, 8)}.xlsx`, "Kế hoạch cải tiến", false);
 
   const ids = fails.map(f => f.criteria_item_id);
   const items: any[] = [];
@@ -54,16 +55,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     .sort((a, b) => (RISK_ORDER[a.f.risk_level] ?? 9) - (RISK_ORDER[b.f.risk_level] ?? 9) || String(a.i.code).localeCompare(String(b.i.code), "vi", { numeric: true }));
 
   const head = ["STT", "Mã tiêu chí", "Tiêu chuẩn", "Mức", "Nội dung chưa đạt", "Kết quả mẫu (đạt/cỡ mẫu)", "Mức nguy cơ", "Khoa/phòng chủ trì", "Khoa/phòng phối hợp", "Nhận xét/nguyên nhân", "Biện pháp khắc phục", "Thời hạn hoàn thành"];
-  const lines = [head.map(esc).join(",")];
+  const lines: (string | number)[][] = [head];
   rows.forEach(({ f, i, s }, n) => {
     lines.push([
       n + 1, i.code, [i.standard_code, i.standard_name].filter(Boolean).join(" - "), i.maturity_level ?? "", i.title,
       f.sample_total != null ? `${f.sample_pass ?? 0}/${f.sample_total}` : "", f.risk_level ? (RISK_LABEL as any)[f.risk_level] ?? f.risk_level : "",
       dname.get(s.lead_department_id) ?? "", (s.support_department_ids ?? []).map((d: string) => dname.get(d)).filter(Boolean).join("; "),
       f.note ?? "", "", dueDate,
-    ].map(esc).join(","));
+    ].map(esc));
   });
-  return new NextResponse("﻿" + lines.join("\r\n"), { status: 200, headers: {
-    "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="ke-hoach-cai-tien-${recordId.slice(0, 8)}.csv"`, "Cache-Control": "no-store",
-  } });
+  return xlsxResponse(lines, `ke-hoach-cai-tien-${recordId.slice(0, 8)}.xlsx`, "Kế hoạch cải tiến");
 }

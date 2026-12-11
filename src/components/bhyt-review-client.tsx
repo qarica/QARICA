@@ -416,7 +416,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
           <summary><strong>Gửi khoa, đổi trạng thái hàng loạt, tải danh sách</strong> (áp dụng cho {total.toLocaleString("vi-VN")} ca đang lọc)</summary>
           <p className="subline">Mọi thao tác dưới đây dùng đúng bộ lọc đang chọn ở trên (khoa, quý, loại…). Luôn xem trước số ca và số tiền rồi mới thực hiện. Gợi ý: chọn một khoa, trạng thái “Mới phát hiện”, bấm Gửi khoa.</p>
           <div className="tc-actions">
-            <a className="button secondary" href={`/api/bhyt-review/export?${filterParams()}`} download>Tải danh sách (CSV, mở bằng Excel)</a>
+            <a className="button secondary" href={`/api/bhyt-review/export?${filterParams()}`} download>Tải danh sách (Excel)</a>
           </div>
           {canManage ? (
             <>

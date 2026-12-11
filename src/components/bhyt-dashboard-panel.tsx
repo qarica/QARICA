@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { downloadXlsx } from "@/lib/xlsx-browser";
 import { OBJECT_LABEL } from "@/lib/bhyt-batches";
 import { caseGuide } from "@/lib/bhyt-explain";
 import type { Dashboard, DoctorRow, Money } from "@/lib/bhyt-dashboard";
@@ -43,12 +44,11 @@ export function BhytDashboardPanel({ quarters, deptName, onOpenDoctor }: { quart
   const cur = data?.current, prev = data?.previous;
   const doctorName = (d: DoctorRow) => (d.practitioner_id && data?.people[d.practitioner_id]) || "Chưa nối hồ sơ hành nghề";
   const quarterTable = useMemo(() => { if (!data || data.quarter) return []; return ["Q1", "Q2", "Q3", "Q4"].map((q) => ({ q, now: cur?.by_period.find((p) => p.key.endsWith(q))?.money, before: prev?.by_period.find((p) => p.key.endsWith(q))?.money })).filter((r) => (r.now?.n ?? 0) > 0 || (r.before?.n ?? 0) > 0); }, [data, cur, prev]);
-  const exportCsv = () => {
+  const exportXlsx = () => {
     if (!cur) return;
-    const cell = (v: unknown) => { let t = String(v ?? ""); if (/^[=+\-@\t\r]/.test(t) && !/^-?\d+(\.\d+)?$/.test(t)) t = "'" + t; return /[",\n\r;]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
-    const lines = [["Mã hành nghề", "Bác sĩ", "Giám định quý (đ)", "Chuyên đề (đ)", "Thanh tra (đ)", "Khác (đ)", "Tổng đã gộp trùng (đ)", "Số dòng"].map(cell).join(",")];
-    for (const d of cur.by_doctor) lines.push([d.staff_code, doctorName(d), d.quarterly.amount, d.topic.amount, d.inspection.amount, d.other.amount, d.total.amount, d.total.n].map(cell).join(","));
-    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" })); a.download = `bhyt-theo-bac-si-${quarter || year}.csv`; a.click(); URL.revokeObjectURL(a.href);
+    const rows: (string | number)[][] = [["Mã hành nghề", "Bác sĩ", "Giám định quý (đ)", "Chuyên đề (đ)", "Thanh tra (đ)", "Khác (đ)", "Tổng đã gộp trùng (đ)", "Số dòng"]];
+    for (const d of cur.by_doctor) rows.push([String(d.staff_code ?? ""), doctorName(d), d.quarterly.amount, d.topic.amount, d.inspection.amount, d.other.amount, d.total.amount, d.total.n]);
+    void downloadXlsx(`bhyt-theo-bac-si-${quarter || year}.xlsx`, rows, "Theo bác sĩ");
   };
   return (
     <>
@@ -80,12 +80,12 @@ export function BhytDashboardPanel({ quarters, deptName, onOpenDoctor }: { quart
                 </table></div></section>
               ) : null}
               <section className="panel">
-                <div className="panel-head"><h2>Theo bác sĩ (mã hành nghề người chỉ định)</h2><button type="button" className="button small secondary" onClick={exportCsv}>Tải CSV</button></div>
+                <div className="panel-head"><h2>Theo bác sĩ (mã hành nghề người chỉ định)</h2><button type="button" className="button small secondary" onClick={exportXlsx}>Xuất Excel</button></div>
                 <div className="table-wrap"><table>
                   <thead><tr><th>Bác sĩ</th><th>Giám định quý</th><th>Chuyên đề</th><th>Thanh tra</th><th>Tổng (đã gộp trùng)</th><th>Xem ca</th></tr></thead>
                   <tbody>{cur.by_doctor.slice(0, 30).map((d) => <tr key={d.staff_code}><td><strong>{doctorName(d)}</strong><span className="subline">Mã {d.staff_code}</span></td><td>{money(d.quarterly.amount)}<span className="subline">{d.quarterly.n} dòng</span></td><td>{money(d.topic.amount)}<span className="subline">{d.topic.n} dòng</span></td><td>{money(d.inspection.amount)}<span className="subline">{d.inspection.n} dòng</span></td><td><strong>{money(d.total.amount)}</strong><span className="subline">{d.total.n} dòng</span></td><td>{d.staff_code.startsWith("(") ? null : <button type="button" className="button small secondary" onClick={() => onOpenDoctor(d.staff_code)}>Xem ca</button>}</td></tr>)}</tbody>
                 </table></div>
-                <p className="subline" style={{ padding: "0 14px 12px" }}>Chỉ để rà soát và rút kinh nghiệm, không phải kết luận lỗi cá nhân. Hiển thị tối đa 30 người nhiều nhất; tải CSV để xem đủ.</p>
+                <p className="subline" style={{ padding: "0 14px 12px" }}>Chỉ để rà soát và rút kinh nghiệm, không phải kết luận lỗi cá nhân. Hiển thị tối đa 30 người nhiều nhất; tải Excel để xem đủ.</p>
               </section>
               <section className="panel">
                 <div className="panel-head"><h2>Theo khoa</h2></div>
