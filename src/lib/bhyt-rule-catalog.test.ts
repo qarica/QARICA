@@ -38,3 +38,11 @@ describe("ranh giới quyền route cấu hình quy tắc", () => {
     expect(put).toContain('bhytApiContext("bhyt_review.manage")');
   });
 });
+
+describe("nhóm quy tắc", () => {
+  it("không nhóm nào trống (nhóm cụ thể đứng trước nhóm DVKT chung)", () => {
+    const n: Record<string, number> = {};
+    for (const r of buildRuleCatalog()) n[r.group] = (n[r.group] ?? 0) + 1;
+    for (const g of ["labdrug", "pttt", "ref", "admin", "dvkt", "notice"]) expect(n[g] ?? 0).toBeGreaterThan(0);
+  });
+});
