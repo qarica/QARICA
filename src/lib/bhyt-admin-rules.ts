@@ -1,5 +1,6 @@
 import { normHeader } from "./technique-sources";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
+import { icdMatches } from "./bhyt-review-engine";
 
 // Chuyên đề giám định BHYT Phụ lục 9 (dữ liệu, thủ tục hành chính) — phần kiểm tra được bằng dữ liệu dòng chi phí của HIS.
 // Các chuyên đề cần dữ liệu ngoài file (danh mục thiết bị, nhân viên y tế đa nơi, thẻ BHYT, báo cáo xuất nhập tồn phim) chưa làm ở đây.
@@ -8,16 +9,33 @@ export const ADMIN_RULE_CODES: Record<string, string> = {
   ADMIN_OUTPATIENT_EXAM_ONLY: "Điều trị ngoại trú chỉ phát sinh tiền khám bệnh",
   ADMIN_STAFF_SAME_TIME_MULTI_PATIENT: "Một nhân viên y tế thực hiện dịch vụ kỹ thuật cùng một thời điểm cho từ hai người bệnh",
   ADMIN_EXAM_OVER_65_PER_DESK: "Công khám từ lần thứ 66 trở lên của một bàn khám trong một ngày",
+  ADMIN_DRUG_DAYS_OVER_LIMIT: "Số ngày dùng thuốc ngoại trú vượt giới hạn kê đơn",
   ADMIN_SARS_COV2_UNNAMED: "Xét nghiệm chẩn đoán SARS-CoV-2 dùng mã dịch vụ \"Virus\" chung, không có tên cụ thể",
 };
 export const ADMIN_RULE_GUIDE: Record<string, { title: string; todo: string }> = {
   ADMIN_OUTPATIENT_EXAM_ONLY: { title: ADMIN_RULE_CODES.ADMIN_OUTPATIENT_EXAM_ONLY, todo: "Hồ sơ điều trị ngoại trú nhưng chỉ có tiền khám: kiểm tra có đúng là điều trị ngoại trú (có thuốc/dịch vụ điều trị) hay chỉ là khám bệnh; sửa loại KCB trên HIS." },
   ADMIN_STAFF_SAME_TIME_MULTI_PATIENT: { title: ADMIN_RULE_CODES.ADMIN_STAFF_SAME_TIME_MULTI_PATIENT, todo: "Đối chiếu thời gian thực hiện thật (bảng phân công, nhật ký máy). Cùng một người thực hiện cho 2 người bệnh trở lên cùng một thời điểm là bất thường; sửa thời gian hoặc người thực hiện." },
   ADMIN_EXAM_OVER_65_PER_DESK: { title: ADMIN_RULE_CODES.ADMIN_EXAM_OVER_65_PER_DESK, todo: "CV 285/BHXH-CSYT mục II.1a: một bàn khám (tính cả người bệnh BHYT và không BHYT, nhiều bác sĩ chung một bàn tính chung) quá 65 lượt/ngày thì từ lượt 66 thanh toán 50% giá khám; bàn chỉ khám 01 buổi/ngày ngưỡng là 33 lượt. Nếu sau tối đa 01 quý vẫn còn bàn khám vượt thì từ chối thanh toán từ lượt 66. File HIS thường chỉ có người bệnh BHYT nên số lượt thực tế có thể cao hơn số đếm được. Rà bàn khám và người khám." },
+  ADMIN_DRUG_DAYS_OVER_LIMIT: { title: ADMIN_RULE_CODES.ADMIN_DRUG_DAYS_OVER_LIMIT, todo: "TT 26/2025/TT-BYT Điều 6 khoản 8 (từ 01/7/2025): mỗi thuốc kê ngoại trú tối đa 30 ngày; riêng bệnh thuộc Phụ lục VII được kê tới 90 ngày theo tình trạng lâm sàng/mức ổn định. Đối chiếu đơn thuốc, chẩn đoán (ICD) và hồ sơ bệnh án ngoại trú; ngoài giới hạn thì giảm trừ phần vượt." },
   ADMIN_SARS_COV2_UNNAMED: { title: ADMIN_RULE_CODES.ADMIN_SARS_COV2_UNNAMED, todo: "CV 1715/BHXH-CSYT (25/7/2025) mục 4: chỉ thanh toán xét nghiệm SARS-CoV-2 có tên cụ thể (RT-PCR xác định gen, kháng nguyên mẫu đơn, Ag test nhanh, Realtime RT-PCR). Không thanh toán khi dùng các mã \"Virus test nhanh / Virus Ag/Ab miễn dịch / Virus PCR / Virus Real-time PCR\" chung. Đối chiếu mã dịch vụ với danh mục TT 23/2024 chương 24." },
 };
 // Mã dịch vụ \"Virus\" chung (TT 23/2024 PL1 chương 24) — CV 1715/BHXH-CSYT mục 4 nêu không thanh toán khi dùng để chẩn đoán SARS-CoV-2.
 export const SARS_UNNAMED_CODES = new Set(["24.0108.1720", "24.0109.1717", "24.0111.1717", "24.0110.1717", "24.0112.1717", "24.0114.1719", "24.0115.1719"]);
+
+// TT 26/2025/TT-BYT Phụ lục VII: bệnh, nhóm bệnh được kê đơn ngoại trú trên 30 ngày (tối đa 90). Mã ICD-10 theo tiền tố; EXCLUDE là ngoại lệ ghi trong danh mục.
+export const LONG_RX_ICD_PREFIXES = ["B18.1", "B20", "B21", "B22", "B23", "B24", "Z21", "C50", "C34", "C73", "D56", "D57", "D58", "D59", "D60", "D61", "D66", "D67", "D75.2", "D76.2", "D86", "D89.2",
+  "E03", "E05", "E20.8", "E21", "E24", "E26", "E27", "E31", "E83.0", "E87.6", "E89.0", "E10", "E11", "E12", "E13", "E14", "E22", "E23.0", "E25", "E30.1", "E35.1", "E83.1", "E85", "G70", "P05.1", "Q87.1",
+  "F00", "F01", "F02", "F03", "F04", "F06", "F07", "F10", "F20", "F21", "F22", "F25", "F31", "F32", "F33", "F34", "F40", "F41", "F42", "F43.1", "F43.2", "F45", "F60", "F61", "F62", "F68",
+  "F7", "F8", "F90", "F91", "F92", "F93", "F94", "F95", "F96", "F97", "F98", "F11.2", "F11.3", "F11.4", "F11.5", "F11.6", "F11.7", "F11.8", "F11.9", "F19.2", "F19.3", "F19.4", "F19.5", "F19.6", "F19.7", "F19.8",
+  "G13", "G20", "G21", "G24", "G30", "G35", "G40", "G04", "G09", "G12", "G36.0", "G37.3", "G50.0", "G51.3", "G53.0", "G54", "G61", "G71", "G72", "G80", "I69", "Q03", "Q90", "Q91", "H46", "Q85.0",
+  "H04.1", "H16", "H20", "H21", "H30", "H33.4", "H34.8", "H35", "H40", "H44.5", "H44.1", "T26.2", "Z94", "I20", "I21", "I22", "I23", "I25", "I31.1", "I74", "I80", "I10", "I42", "Q25.7", "Q26",
+  "J45", "J84", "C96.6", "J17.2", "K75.4", "K74.3", "K59.0", "K25", "K26", "Q44.2", "Q44.4", "Q44.5", "Q44.6", "Q44.7", "S35.3", "K76.0", "K76.6", "K76.9", "E80.5", "E72.2", "K80", "I82.0", "I81", "R18", "K83.5", "D73.1", "K71.0", "E74.0", "R16.0", "R77.0", "K86.2", "K21.0",
+  "L10", "L12", "L13.0", "L14", "L20", "L30", "L26", "L40", "L44.0", "L52", "L88", "L98.4", "L41", "L50",
+  "M32", "M02.8", "M02.9", "M05", "M07.3", "M10", "M11", "M16", "M17", "M30", "M31", "M33", "M34", "M35", "M43", "M45", "M47", "M50", "M75", "M80", "M84.1", "M84.4", "M85.0", "M86", "M87.0", "M89.0", "M90.7", "M95",
+  "M00", "M03", "M06", "M08", "M09", "M13", "M15", "M18", "M19", "M24", "M36", "M49", "M51", "M53", "M54", "M60", "M61", "M65", "M79.3", "M79.7", "M81", "M82", "M83", "M88",
+  "N01", "N02", "N03", "N04", "N08", "N18", "N06", "N07", "N20", "N25", "N13", "D69.0", "N92.2", "T95", "Z69.64", "Z69.65"];
+const LONG_RX_EXCLUDE = ["E10.0", "E10.1", "E11.0", "E11.1", "E12.0", "E12.1", "E13.0", "E13.1", "E14.0", "E14.1"];
+export const isLongRxIcd = (code: string) => { const c = code.trim().toUpperCase(); return !LONG_RX_EXCLUDE.some((x) => icdMatches(c, x)) && LONG_RX_ICD_PREFIXES.some((p) => icdMatches(c, p)); };
 
 const norm = (l: ReviewLine) => normHeader(l.item_name ?? "");
 const amountOf = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
@@ -38,6 +56,15 @@ export function runAdminChecks(lines: ReviewLine[]): FindingDraft[] {
   for (const l of lines) {
     const code = (l.item_code ?? "").trim().replace(/^'/, "");
     if (SARS_UNNAMED_CODES.has(code) && /(sars|cov ?2|covid|corona|ncov)/.test(norm(l))) out.push(mk(l, "ADMIN_SARS_COV2_UNNAMED", "HIGH", `Mã ${code} là mã "Virus" chung; xét nghiệm chẩn đoán SARS-CoV-2 phải dùng mã có tên cụ thể (CV 1715/BHXH-CSYT mục 4).`));
+  }
+
+  // TT 26/2025: số ngày dùng mỗi thuốc ngoại trú ≤ 30 (≤ 90 với bệnh thuộc Phụ lục VII).
+  for (const g of byCase.values()) {
+    const vt = g.find((l) => l.visit_type)?.visit_type?.trim();
+    if (!vt || !/^0?[12]$/.test(vt)) continue;
+    const codes = [...new Set(g.flatMap((l) => (l.icd ?? "").split(/[;,|\s]+/).map((x) => x.trim().toUpperCase()).filter(Boolean)))];
+    const limit = codes.some(isLongRxIcd) ? 90 : 30;
+    for (const l of g) if (l.drug_days != null && l.drug_days > limit) out.push(mk(l, "ADMIN_DRUG_DAYS_OVER_LIMIT", "MEDIUM", `Thuốc kê ${l.drug_days} ngày, vượt giới hạn ${limit} ngày/thuốc ngoại trú${limit === 30 ? " (chẩn đoán không thuộc Phụ lục VII để được kê tới 90 ngày)" : ""} (TT 26/2025/TT-BYT).`));
   }
 
   // Ngoại trú (loại KCB 02) mà mọi dòng đều là công khám.

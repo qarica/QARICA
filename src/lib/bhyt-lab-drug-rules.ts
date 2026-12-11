@@ -153,12 +153,25 @@ export const LAB_DRUG_RULE_CODES: Record<string, string> = {
   LAB_LDL_WITH_LIPID_PANEL: "LDL tính cùng 3 xét nghiệm mỡ máu còn lại",
   LAB_GLOBULIN_WITH_PROTEIN_ALBUMIN: "Globulin tính cùng protein toàn phần và albumin",
   VTYT_IOL_OVER_EYES: "Thủy tinh thể nhân tạo nhiều hơn 2 trong một đợt",
+  BLOOD_PRICE_OVER_MAX: "Giá máu/chế phẩm máu vượt mức giá tối đa",
   VTYT_IOL_OVER_PRICE_CAP: "Thủy tinh thể nhân tạo vượt mức thanh toán tối đa",
   VTYT_STENT_MULTI_PAYMENT: "Stent mạch vành phủ thuốc: stent thứ 2 trở đi thanh toán theo tỷ lệ/mức trần",
 };
 // TT 24/2025/TT-BYT (hiệu lực 01/9/2025) sửa TT 04/2017: mức thanh toán tối đa của thiết bị y tế theo Phụ lục 01 — dữ liệu quy định quốc gia, có ngày hiệu lực.
 const TT24_EFFECTIVE = "2025-09-01";
 const IOL_PAY_CAP = 3_000_000;
+// TT 15/2023/TT-BYT (hiệu lực 15/9/2023) Điều 3: giá tối đa theo thể tích danh nghĩa (ml) hoặc số đơn vị; chưa gồm vận chuyển, KT bất thường, NAT.
+const BLOOD_EFFECTIVE = "2023-09-15";
+const BLOOD_EXTRAS_MAX = 17_000 + 17_000 + 210_000;
+const BLOOD_MAX: { re: RegExp; by: "ml" | "unit"; max: Record<number, number> }[] = [
+  { re: /huyet tuong giau tieu cau/, by: "ml", max: { 100: 219_000, 150: 243_000, 200: 268_000 } },
+  { re: /huyet tuong tuoi/, by: "ml", max: { 30: 66_000, 50: 96_000, 100: 163_000, 150: 189_000, 200: 296_000, 250: 363_000 } },
+  { re: /huyet tuong dong lanh/, by: "ml", max: { 30: 56_000, 50: 81_000, 100: 128_000, 150: 179_000, 200: 236_000, 250: 283_000 } },
+  { re: /khoi hong cau/, by: "ml", max: { 30: 116_000, 50: 166_000, 100: 288_000, 150: 414_000, 200: 536_000, 250: 658_000, 350: 776_000, 450: 874_000 } },
+  { re: /mau toan phan/, by: "ml", max: { 30: 111_000, 50: 161_000, 100: 298_000, 150: 429_000, 200: 521_000, 250: 661_000, 350: 786_000, 450: 894_000 } },
+  { re: /tua lanh/, by: "ml", max: { 10: 80_000, 50: 369_000, 100: 658_000 } },
+  { re: /khoi tieu cau/, by: "unit", max: { 1: 145_000, 2: 301_000, 3: 461_000, 4: 578_000 } },
+];
 // Stent phủ thuốc thứ 2: 1/2 giá mua, tối đa 18 triệu; thứ 3 và 4: 1/3 giá mua, mỗi stent tối đa 12 triệu; thứ 5 trở đi không thanh toán.
 const STENT_NTH: { share: number; cap: number }[] = [{ share: 1 / 2, cap: 18_000_000 }, { share: 1 / 3, cap: 12_000_000 }, { share: 1 / 3, cap: 12_000_000 }];
 export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }> = {
@@ -175,6 +188,7 @@ export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }
   LAB_LDL_WITH_LIPID_PANEL: { title: LAB_DRUG_RULE_CODES.LAB_LDL_WITH_LIPID_PANEL, todo: "LDL nội suy được từ ba xét nghiệm mỡ máu còn lại; kiểm tra xuất nhập tồn hóa chất LDL, nếu không dùng hóa chất riêng thì giảm trừ." },
   LAB_GLOBULIN_WITH_PROTEIN_ALBUMIN: { title: LAB_DRUG_RULE_CODES.LAB_GLOBULIN_WITH_PROTEIN_ALBUMIN, todo: "Globulin nội suy từ protein toàn phần và albumin; giảm trừ khi làm cùng ngày y lệnh." },
   VTYT_IOL_OVER_EYES: { title: LAB_DRUG_RULE_CODES.VTYT_IOL_OVER_EYES, todo: "Mỗi mắt một thủy tinh thể nhân tạo; rà số lượng và định mức." },
+  BLOOD_PRICE_OVER_MAX: { title: LAB_DRUG_RULE_CODES.BLOOD_PRICE_OVER_MAX, todo: "TT 15/2023/TT-BYT (từ 15/9/2023): giá tối đa theo loại và thể tích máu/chế phẩm máu; được cộng tối đa vận chuyển 17.000đ, kháng thể bất thường 17.000đ, NAT 210.000đ (theo từng loại đơn vị). Đối chiếu đơn giá, thể tích thực và các khoản cộng thêm; phần vượt không được quỹ BHYT thanh toán." },
   VTYT_IOL_OVER_PRICE_CAP: { title: LAB_DRUG_RULE_CODES.VTYT_IOL_OVER_PRICE_CAP, todo: "TT 24/2025/TT-BYT (từ 01/9/2025; áp dụng cả đợt điều trị nếu ra viện từ ngày này): quỹ BHYT thanh toán tối đa 3.000.000 đồng/thủy tinh thể nhân tạo. Phần giá vượt do người bệnh chi trả; đối chiếu giá mua vào và phần đã đề nghị thanh toán." },
   VTYT_STENT_MULTI_PAYMENT: { title: LAB_DRUG_RULE_CODES.VTYT_STENT_MULTI_PAYMENT, todo: "TT 24/2025/TT-BYT Điều 1 khoản 3b (từ 01/9/2025): đặt nhiều stent mạch vành phủ thuốc thì stent thứ 2 thanh toán 1/2 giá mua (tối đa 18 triệu), stent thứ 3 và 4 mỗi stent 1/3 giá mua (tối đa 12 triệu), stent thứ 5 trở đi không thanh toán. Đối chiếu số stent thực đặt, phần đã đề nghị và tổng chi phí thiết bị y tế ≤ 45 tháng lương cơ sở/lần DVKT." },
 };
@@ -236,6 +250,17 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
     const iol = keyed.filter((x) => /thuy tinh the nhan tao|^iol\b/.test(x.k));
     const nIol = iol.reduce((n, x) => n + (x.l.quantity ?? 1), 0);
     if (iol.length && nIol > 2 + 1e-9) out.push(mk(iol[0].l, "VTYT_IOL_OVER_EYES", "MEDIUM", `Thủy tinh thể nhân tạo ${nIol} cái trong một đợt (tối đa mỗi mắt một cái).`));
+
+    // TT 15/2023: giá tối đa máu/chế phẩm máu (+ tối đa các khoản cộng thêm).
+    for (const { l, k } of keyed) {
+      if (/(gan tach|bat hoat|pool|bach cau|nat\b|xet nghiem)/.test(k)) continue;
+      const day = (l.order_date ?? l.discharge_date ?? "").slice(0, 10); if (day && day < BLOOD_EFFECTIVE) continue;
+      const def = BLOOD_MAX.find((b) => b.re.test(k)); if (!def) continue;
+      const m = def.by === "ml" ? k.match(/(\d+)\s*ml/) : k.match(/(\d+)\s*don vi/) ?? k.match(/(\d+)\s*(?:u\b|dv\b)/);
+      const lim = m ? def.max[Number(m[1])] : undefined; if (!lim) continue;
+      const up = l.unit_price ?? (l.amount !== null && l.quantity ? l.amount / l.quantity : null);
+      if (up !== null && up > lim + BLOOD_EXTRAS_MAX + 1e-9) out.push(mk(l, "BLOOD_PRICE_OVER_MAX", "MEDIUM", `Đơn giá ${up.toLocaleString("vi-VN")} đ vượt giá tối đa ${lim.toLocaleString("vi-VN")} đ + các khoản cộng thêm tối đa ${BLOOD_EXTRAS_MAX.toLocaleString("vi-VN")} đ (TT 15/2023/TT-BYT).`, (up - lim - BLOOD_EXTRAS_MAX) * (l.quantity ?? 1)));
+    }
 
     // TT 24/2025: trần thanh toán thủy tinh thể nhân tạo 3.000.000 đ/cái từ 01/9/2025.
     for (const { l } of iol) {
