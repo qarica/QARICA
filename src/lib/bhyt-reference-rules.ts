@@ -1,0 +1,194 @@
+import { normHeader } from "./technique-sources";
+import { icdMatches } from "./bhyt-review-engine";
+import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
+import type { Grade, ReferenceItem } from "./bhyt-reference-data";
+
+// Chuyên đề cần nguồn dữ liệu bổ sung (PL6–PL9): hạng bệnh viện, danh mục thuốc/VTYT/thiết bị của cơ sở, xuất nhập tồn phim, nhân viên y tế, thẻ BHYT, kết quả xét nghiệm.
+// Mỗi nhóm quy tắc CHỈ chạy khi có đủ nguồn của nó (danh mục chưa nạp / file không có cột thì bỏ qua, không kết luận). Là cảnh báo cần đối chiếu hồ sơ.
+export type StaffDirectory = { size: number; known: (code: string) => boolean; licenseExpiry: (code: string) => string | null };
+export type ReferenceContext = { items: ReferenceItem[]; staff?: StaffDirectory };
+
+export const REFERENCE_RULE_CODES: Record<string, string> = {
+  REF_DRUG_NOT_IN_CATALOG: "Thuốc không có trong danh mục thuốc của cơ sở",
+  REF_DRUG_WRONG_GRADE: "Thuốc sử dụng không đúng hạng bệnh viện",
+  REF_VTYT_NOT_IN_CATALOG: "VTYT không có trong danh mục VTYT của cơ sở",
+  REF_VTYT_PAY_SEPARATELY: "VTYT ghi chú không thanh toán riêng nhưng đề nghị thanh toán",
+  REF_VTYT_NO_PROCEDURE: "VTYT ngoài cơ cấu giá phẫu thuật/thủ thuật nhưng ca không có phẫu thuật/thủ thuật",
+  REF_VTYT_OVER_LIMIT: "Thuốc/VTYT vượt định mức theo danh mục của cơ sở",
+  REF_EQUIP_UNKNOWN_DEVICE: "Mã máy không có trong danh mục thiết bị",
+  REF_EQUIP_NO_DEVICE: "Dịch vụ cận lâm sàng không có mã máy thực hiện",
+  REF_EQUIP_INSPECTION_EXPIRED: "Thực hiện bằng máy đã hết hạn kiểm định",
+  REF_EQUIP_OVER_CAPACITY: "Số lượt thực hiện của máy trong ngày vượt công suất",
+  REF_FILM_OVER_STOCK: "Số phim đề nghị thanh toán vượt số phim sử dụng trong báo cáo xuất nhập tồn",
+  REF_STAFF_UNKNOWN: "Mã nhân viên y tế không có trong danh mục nhân viên của cơ sở",
+  REF_STAFF_LICENSE_EXPIRED: "Nhân viên y tế thực hiện khi chứng chỉ hành nghề đã hết hạn",
+  REF_STAFF_OTHER_SITE: "Nhân viên y tế đăng ký làm việc nơi khác cùng thời gian",
+  REF_STAFF_OUT_OF_SCOPE: "Người hành nghề thực hiện kỹ thuật ngoài phạm vi hành nghề",
+  REF_CARD_OUTSIDE_VALIDITY: "Ngày khám nằm ngoài thời hạn giá trị thẻ BHYT",
+  REF_CARD_MULTI_PER_PATIENT: "Một người bệnh dùng nhiều thẻ BHYT trong cùng thời gian",
+  REF_LAB_ALBUMIN_ABOVE_THRESHOLD: "Albumin truyền khi albumin máu trên 2,5 g/dl",
+  REF_LAB_METFORMIN_LOW_EGFR: "Metformin khi độ lọc cầu thận ước tính dưới 60",
+  REF_GRADE_ZOLEDRONIC: "Zoledronic acid không đúng hạng bệnh viện theo chỉ định",
+};
+export const REFERENCE_RULE_GUIDE: Record<string, { title: string; todo: string }> = {
+  REF_DRUG_NOT_IN_CATALOG: { title: REFERENCE_RULE_CODES.REF_DRUG_NOT_IN_CATALOG, todo: "Kiểm tra mã thuốc trên HIS với danh mục thuốc đã trúng thầu/được phê duyệt của cơ sở; thuốc không có trong danh mục thì không thanh toán." },
+  REF_DRUG_WRONG_GRADE: { title: REFERENCE_RULE_CODES.REF_DRUG_WRONG_GRADE, todo: "Thuốc chỉ được quỹ BHYT thanh toán ở hạng bệnh viện quy định (TT 20/2022/TT-BYT); đối chiếu hạng cơ sở và điều kiện thanh toán." },
+  REF_VTYT_NOT_IN_CATALOG: { title: REFERENCE_RULE_CODES.REF_VTYT_NOT_IN_CATALOG, todo: "Đối chiếu mã VTYT với danh mục VTYT của cơ sở; không có trong danh mục thì không thanh toán." },
+  REF_VTYT_PAY_SEPARATELY: { title: REFERENCE_RULE_CODES.REF_VTYT_PAY_SEPARATELY, todo: "VTYT này đã nằm trong cơ cấu giá, không thanh toán riêng (TT 04/2017/TT-BYT); giảm trừ." },
+  REF_VTYT_NO_PROCEDURE: { title: REFERENCE_RULE_CODES.REF_VTYT_NO_PROCEDURE, todo: "VTYT chỉ được thanh toán riêng khi dịch vụ ghi chú 'chưa bao gồm' được thực hiện; ca không có phẫu thuật/thủ thuật thì giảm trừ." },
+  REF_VTYT_OVER_LIMIT: { title: REFERENCE_RULE_CODES.REF_VTYT_OVER_LIMIT, todo: "Số lượng vượt định mức/ca của danh mục; rà chỉ định và số lượng thực dùng." },
+  REF_EQUIP_UNKNOWN_DEVICE: { title: REFERENCE_RULE_CODES.REF_EQUIP_UNKNOWN_DEVICE, todo: "Mã máy không thuộc danh mục thiết bị đã đăng ký (QĐ 3176/QĐ-BYT); sửa mã máy hoặc bổ sung danh mục thiết bị." },
+  REF_EQUIP_NO_DEVICE: { title: REFERENCE_RULE_CODES.REF_EQUIP_NO_DEVICE, todo: "Dịch vụ xét nghiệm/chẩn đoán hình ảnh phải có mã máy thực hiện (QĐ 3176/QĐ-BYT); bổ sung mã máy trên HIS." },
+  REF_EQUIP_INSPECTION_EXPIRED: { title: REFERENCE_RULE_CODES.REF_EQUIP_INSPECTION_EXPIRED, todo: "Máy hết hạn kiểm định tại ngày thực hiện: kiểm tra biên bản kiểm định/hiệu chuẩn; không đạt thì không thanh toán." },
+  REF_EQUIP_OVER_CAPACITY: { title: REFERENCE_RULE_CODES.REF_EQUIP_OVER_CAPACITY, todo: "Số lượt trong ngày vượt công suất tối đa của máy (TT 39/2024/TT-BYT định mức); rà log máy và số lượt thực tế." },
+  REF_FILM_OVER_STOCK: { title: REFERENCE_RULE_CODES.REF_FILM_OVER_STOCK, todo: "Số phim thanh toán trong tháng vượt số phim sử dụng theo báo cáo xuất nhập tồn; giảm trừ phần chênh." },
+  REF_STAFF_UNKNOWN: { title: REFERENCE_RULE_CODES.REF_STAFF_UNKNOWN, todo: "Mã nhân viên y tế không có trong danh mục nhân viên của cơ sở gửi giám định; cập nhật danh mục hoặc sửa mã trên HIS." },
+  REF_STAFF_LICENSE_EXPIRED: { title: REFERENCE_RULE_CODES.REF_STAFF_LICENSE_EXPIRED, todo: "Chứng chỉ hành nghề hết hạn tại ngày thực hiện: kiểm tra gia hạn/giấy phép hành nghề; không đủ điều kiện thì giảm trừ chi phí người đó thực hiện." },
+  REF_STAFF_OTHER_SITE: { title: REFERENCE_RULE_CODES.REF_STAFF_OTHER_SITE, todo: "Nhân viên đăng ký làm việc tại cơ sở khác trong thời gian này; đối chiếu bảng chấm công, hợp đồng." },
+  REF_STAFF_OUT_OF_SCOPE: { title: REFERENCE_RULE_CODES.REF_STAFF_OUT_OF_SCOPE, todo: "Kỹ thuật không thuộc phạm vi hành nghề của người thực hiện theo TT 32/2023/TT-BYT (chức danh/chuyên khoa đã cấu hình); đối chiếu phân công và giấy phép hành nghề." },
+  REF_CARD_OUTSIDE_VALIDITY: { title: REFERENCE_RULE_CODES.REF_CARD_OUTSIDE_VALIDITY, todo: "Đối chiếu giá trị thẻ trên cổng tiếp nhận; thẻ hết hạn/chưa có hiệu lực tại ngày khám thì không thanh toán BHYT." },
+  REF_CARD_MULTI_PER_PATIENT: { title: REFERENCE_RULE_CODES.REF_CARD_MULTI_PER_PATIENT, todo: "Cùng một người bệnh dùng nhiều mã thẻ trong cùng giai đoạn; kiểm tra thẻ nào đúng và loại bỏ lượt khám dùng thẻ sai." },
+  REF_LAB_ALBUMIN_ABOVE_THRESHOLD: { title: REFERENCE_RULE_CODES.REF_LAB_ALBUMIN_ABOVE_THRESHOLD, todo: "TT 30/2018: albumin chỉ thanh toán khi albumin máu ≤ 2,5 g/dl (hoặc sốc, hội chứng suy hô hấp tiến triển); nếu không có thì giảm trừ." },
+  REF_LAB_METFORMIN_LOW_EGFR: { title: REFERENCE_RULE_CODES.REF_LAB_METFORMIN_LOW_EGFR, todo: "Metformin chống chỉ định suy thận (độ thanh thải creatinin < 60 ml/phút theo tài liệu hướng dẫn). eGFR ở đây là ước tính CKD-EPI 2021 từ creatinin, tuổi, giới — cần đối chiếu độ thanh thải thực tế." },
+  REF_GRADE_ZOLEDRONIC: { title: REFERENCE_RULE_CODES.REF_GRADE_ZOLEDRONIC, todo: "TT 20/2022: zoledronic được thanh toán cho ung thư di căn xương ở bệnh viện hạng ĐB, I, II; loãng xương chỉ ở hạng ĐB, I (bệnh viện lão khoa TW, khoa cơ xương khớp)." },
+};
+
+const norm = (l: ReviewLine) => normHeader(l.item_name ?? "");
+const amountOf = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
+const mk = (l: ReviewLine, rule_code: string, risk: FindingDraft["risk_level"], description: string, amount: number | null = amountOf(l)): FindingDraft => ({
+  case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code, issue_type: "CAN_LAM_SANG_LAP", risk_level: risk, item_code: l.item_code, item_name: l.item_name,
+  order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: amount, description,
+});
+const icdListOf = (l: ReviewLine) => (l.icd ?? "").split(/[;,|\s]+/).map((x) => x.trim().toUpperCase()).filter(Boolean);
+const DRUG_GROUPS = new Set(["3", "5"]); const VTYT_GROUPS = new Set(["9", "10"]); const LAB_IMAGING_GROUPS = new Set(["1", "2"]);
+const lc = (s: string | null | undefined) => (s ?? "").trim().toLowerCase();
+
+/** Độ lọc cầu thận ước tính CKD-EPI 2021 (ml/phút/1,73 m²). Creatinin: µmol/L hoặc mg/dl (giá trị < 20 coi là mg/dl). */
+export function egfrCkdEpi2021(creatinine: number, ageYears: number, female: boolean): number {
+  const scr = creatinine < 20 ? creatinine : creatinine / 88.4;
+  const k = female ? 0.7 : 0.9; const a = female ? -0.241 : -0.302;
+  return 142 * Math.min(scr / k, 1) ** a * Math.max(scr / k, 1) ** -1.2 * 0.9938 ** ageYears * (female ? 1.012 : 1);
+}
+const albuminG_dl = (v: number) => (v > 10 ? v / 10 : v); // g/L → g/dl
+
+export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext): FindingDraft[] {
+  const out: FindingDraft[] = [];
+  const by = (kind: string) => ref.items.filter((i) => i.kind === kind);
+  const grade = (by("HOSPITAL_PROFILE")[0]?.attrs?.grade as Grade | undefined) ?? null;
+  const drugs = new Map(by("DRUG_CATALOG").filter((i) => i.code).map((i) => [lc(i.code), i]));
+  const vtyts = new Map(by("VTYT_CATALOG").filter((i) => i.code).map((i) => [lc(i.code), i]));
+  const equip = new Map(by("EQUIPMENT").filter((i) => i.code).map((i) => [lc(i.code), i]));
+  const byCase = new Map<string, ReviewLine[]>();
+  for (const l of lines) { const k = l.case_ref.toLowerCase(); byCase.set(k, [...(byCase.get(k) ?? []), l]); }
+
+  for (const g of byCase.values()) {
+    const keyed = g.map((l) => ({ l, k: norm(l) }));
+    const hasProcedure = g.some((l) => l.group_code === "7" || /^(phau thuat|thu thuat)/.test(norm(l)));
+    for (const { l, k } of keyed) {
+      const code = lc(l.item_code);
+      // Thuốc theo danh mục cơ sở + hạng bệnh viện.
+      if (drugs.size && DRUG_GROUPS.has(l.group_code ?? "") && !drugs.has(code)) out.push(mk(l, "REF_DRUG_NOT_IN_CATALOG", "MEDIUM", `Mã thuốc ${l.item_code} không có trong danh mục thuốc của cơ sở (${drugs.size} mã).`));
+      const d = drugs.get(code);
+      const grades = (d?.attrs?.grades as Grade[] | undefined) ?? [];
+      if (d && grade && grades.length && !grades.includes(grade)) out.push(mk(l, "REF_DRUG_WRONG_GRADE", "MEDIUM", `Thuốc chỉ dùng ở bệnh viện hạng ${grades.join(", ")}; cơ sở hạng ${grade}.`));
+      const dMax = Number(d?.attrs?.max_per_case); if (d && dMax > 0 && (l.quantity ?? 0) > dMax) out.push(mk(l, "REF_VTYT_OVER_LIMIT", "MEDIUM", `Số lượng ${l.quantity} vượt định mức ${dMax}/ca của danh mục thuốc.`));
+      // VTYT theo danh mục cơ sở.
+      if (vtyts.size && VTYT_GROUPS.has(l.group_code ?? "") && !vtyts.has(code)) out.push(mk(l, "REF_VTYT_NOT_IN_CATALOG", "MEDIUM", `Mã VTYT ${l.item_code} không có trong danh mục VTYT của cơ sở (${vtyts.size} mã).`));
+      const v = vtyts.get(code);
+      if (v?.attrs?.pay_separately === false) out.push(mk(l, "REF_VTYT_PAY_SEPARATELY", "MEDIUM", `VTYT ${l.item_code} ghi chú không thanh toán riêng trong danh mục của cơ sở.`));
+      if (v?.attrs?.requires_procedure === true && !hasProcedure) out.push(mk(l, "REF_VTYT_NO_PROCEDURE", "MEDIUM", `VTYT ${l.item_code} ngoài cơ cấu giá phẫu thuật/thủ thuật nhưng ca không có phẫu thuật/thủ thuật.`));
+      const vMax = Number(v?.attrs?.max_per_case); if (v && vMax > 0 && (l.quantity ?? 0) > vMax) out.push(mk(l, "REF_VTYT_OVER_LIMIT", "MEDIUM", `Số lượng ${l.quantity} vượt định mức ${vMax}/ca của danh mục VTYT.`));
+      // Zoledronic theo hạng bệnh viện + chỉ định.
+      if (grade && /zoledron/.test(k)) {
+        const codes = icdListOf(l).length ? icdListOf(l) : [...new Set(g.flatMap(icdListOf))];
+        const need: Grade[] | null = codes.some((c) => icdMatches(c, "M80") || icdMatches(c, "M81")) ? ["DB", "I"] : codes.some((c) => icdMatches(c, "C79.5") || icdMatches(c, "C90.0")) ? ["DB", "I", "II"] : null;
+        if (need && !need.includes(grade)) out.push(mk(l, "REF_GRADE_ZOLEDRONIC", "MEDIUM", `Chỉ định ${codes.join(", ")} chỉ thanh toán ở bệnh viện hạng ${need.join(", ")}; cơ sở hạng ${grade}.`));
+      }
+    }
+    // Albumin truyền cần albumin máu ≤ 2,5 g/dl; metformin cần eGFR.
+    const labs = keyed.filter((x) => x.l.result_value !== null && x.l.result_value !== undefined && /^(dinh luong )?(albumin|creatinin)/.test(x.k) && (LAB_IMAGING_GROUPS.has(x.l.group_code ?? "") || !x.l.group_code));
+    const albuminLab = labs.find((x) => /albumin/.test(x.k));
+    if (albuminLab) for (const x of keyed.filter((y) => /albumin/.test(y.k) && !/^(dinh luong|xet nghiem)/.test(y.k) && y.l !== albuminLab.l && y.l.result_value == null)) {
+      const val = albuminG_dl(albuminLab.l.result_value!);
+      if (val > 2.5) out.push(mk(x.l, "REF_LAB_ALBUMIN_ABOVE_THRESHOLD", "MEDIUM", `Albumin máu ${val.toFixed(2)} g/dl (> 2,5) nhưng có truyền albumin; chỉ hợp lý khi có sốc hoặc suy hô hấp tiến triển.`));
+    }
+    const cr = labs.find((x) => /creatinin/.test(x.k));
+    if (cr) {
+      const first = g.find((l) => l.birth_date && l.gender) ?? g[0];
+      const ref0 = cr.l.order_date ?? cr.l.admit_date; const sex = normHeader(first.gender ?? "");
+      if (first.birth_date && ref0 && (sex === "1" || sex === "nam" || sex === "2" || sex === "nu")) {
+        const age = (Date.parse(`${ref0.slice(0, 10)}T00:00:00Z`) - Date.parse(`${first.birth_date.slice(0, 10)}T00:00:00Z`)) / (365.25 * 86_400_000);
+        if (age >= 18) {
+          const egfr = egfrCkdEpi2021(cr.l.result_value!, age, sex === "2" || sex === "nu");
+          if (egfr < 60) for (const x of keyed.filter((y) => /metformin/.test(y.k) && !/^(dinh luong|xet nghiem)/.test(y.k))) out.push(mk(x.l, "REF_LAB_METFORMIN_LOW_EGFR", "HIGH", `eGFR ước tính ${egfr.toFixed(0)} ml/phút/1,73m² (creatinin ${cr.l.result_value}); metformin chống chỉ định khi suy thận.`));
+        }
+      }
+    }
+  }
+
+  // Thiết bị / mã máy.
+  const anyDevice = lines.some((l) => l.device_code);
+  if (equip.size && anyDevice) {
+    const perDay = new Map<string, { qty: number; last: ReviewLine }>();
+    for (const l of lines) {
+      if (!l.device_code) { if (LAB_IMAGING_GROUPS.has(l.group_code ?? "")) out.push(mk(l, "REF_EQUIP_NO_DEVICE", "MEDIUM", `Dịch vụ cận lâm sàng "${l.item_name}" không có mã máy thực hiện.`)); continue; }
+      const e = equip.get(lc(l.device_code));
+      if (!e) { out.push(mk(l, "REF_EQUIP_UNKNOWN_DEVICE", "MEDIUM", `Mã máy ${l.device_code} không có trong danh mục thiết bị của cơ sở.`)); continue; }
+      const exp = e.attrs?.inspection_expiry as string | undefined;
+      if (exp && l.order_date && l.order_date.slice(0, 10) > exp) out.push(mk(l, "REF_EQUIP_INSPECTION_EXPIRED", "HIGH", `Máy ${l.device_code} hết hạn kiểm định ${exp}, thực hiện ngày ${l.order_date}.`));
+      const max = Number(e.attrs?.max_per_day);
+      if (max > 0 && l.order_date) { const k = `${lc(l.device_code)}|${l.order_date.slice(0, 10)}`; const c = perDay.get(k) ?? { qty: 0, last: l }; c.qty += l.quantity ?? 1; c.last = l; perDay.set(k, c); }
+    }
+    for (const [k, c] of perDay) { const e = equip.get(k.split("|")[0])!; const max = Number(e.attrs?.max_per_day); if (c.qty > max) out.push(mk(c.last, "REF_EQUIP_OVER_CAPACITY", "MEDIUM", `Máy ${e.code} thực hiện ${c.qty} lượt ngày ${k.split("|")[1]}, vượt công suất ${max} lượt/ngày.`)); }
+  }
+
+  // Xuất nhập tồn phim theo tháng.
+  const stocks = by("FILM_STOCK");
+  if (stocks.length) {
+    const billed = new Map<string, { qty: number; last: ReviewLine }>();
+    for (const l of lines) {
+      if (!l.order_date) continue; const k = norm(l);
+      stocks.forEach((s, i) => { const m = s.period; if (m && l.order_date!.slice(0, 7) === m && s.name_key && s.name_key.split(" ").every((t) => k.includes(t))) { const key = `${i}`; const c = billed.get(key) ?? { qty: 0, last: l }; c.qty += l.quantity ?? 1; c.last = l; billed.set(key, c); } });
+    }
+    for (const [i, c] of billed) { const s = stocks[Number(i)]; const used = Number(s.attrs?.used); if (c.qty > used) out.push(mk(c.last, "REF_FILM_OVER_STOCK", "HIGH", `Tháng ${s.period}: đề nghị thanh toán ${c.qty} "${s.name}" nhưng báo cáo xuất nhập tồn chỉ sử dụng ${used}.`, null)); }
+  }
+
+  // Nhân viên y tế: danh mục, chứng chỉ hết hạn, làm việc nơi khác.
+  const others = by("STAFF_OTHER_SITE");
+  const staffSeen = new Set<string>();
+  for (const l of lines) for (const [role, code] of [["ordering", l.ordering_staff], ["performing", l.performing_staff]] as const) {
+    if (!code?.trim()) continue;
+    const key = `${l.case_ref.toLowerCase()}|${role}|${lc(code)}`; if (staffSeen.has(key)) continue; staffSeen.add(key);
+    if (ref.staff && ref.staff.size > 0) {
+      if (!ref.staff.known(code)) out.push(mk(l, "REF_STAFF_UNKNOWN", "MEDIUM", `Mã ${role === "ordering" ? "người chỉ định" : "người thực hiện"} ${code} không có trong danh mục nhân viên y tế của cơ sở.`));
+      else { const exp = ref.staff.licenseExpiry(code); if (exp && l.order_date && l.order_date.slice(0, 10) > exp) out.push(mk(l, "REF_STAFF_LICENSE_EXPIRED", "HIGH", `Chứng chỉ hành nghề của ${code} hết hạn ${exp}, thực hiện ngày ${l.order_date}.`)); }
+    }
+    if (others.length && l.order_date) {
+      const day = l.order_date.slice(0, 10); const c = lc(code).split("/")[0];
+      const hit = others.find((o) => lc(o.code).split("/")[0] === c && o.valid_from && o.valid_from <= day && (!o.valid_to || o.valid_to >= day));
+      if (hit) out.push(mk(l, "REF_STAFF_OTHER_SITE", "MEDIUM", `${code} đăng ký làm việc tại ${hit.attrs?.facility ?? "cơ sở khác"} từ ${hit.valid_from}${hit.valid_to ? ` đến ${hit.valid_to}` : ""}; trùng ngày ${day}.`));
+    }
+  }
+
+  // Thẻ BHYT: giá trị thẻ theo ngày khám; một người nhiều thẻ trùng giai đoạn.
+  const cases = new Map<string, { patient: string; card: string; from: string; to: string; first: ReviewLine }>();
+  for (const l of lines) {
+    if (!l.card_no) continue;
+    const day = (l.admit_date ?? l.order_date)?.slice(0, 10);
+    if (day && ((l.card_from && day < l.card_from) || (l.card_to && day > l.card_to))) out.push(mk(l, "REF_CARD_OUTSIDE_VALIDITY", "HIGH", `Ngày khám ${day} ngoài giá trị thẻ ${l.card_no} (${l.card_from ?? "…"} – ${l.card_to ?? "…"}).`));
+    if (!l.patient_code) continue;
+    const ck = l.case_ref.toLowerCase(); const d = l.order_date?.slice(0, 10) ?? day ?? "";
+    const c = cases.get(ck) ?? { patient: l.patient_code.toLowerCase(), card: l.card_no, from: d, to: d, first: l };
+    if (d && (!c.from || d < c.from)) c.from = d; if (d && d > c.to) c.to = d; cases.set(ck, c);
+  }
+  const byPatient = new Map<string, { card: string; from: string; to: string; first: ReviewLine }[]>();
+  for (const c of cases.values()) byPatient.set(c.patient, [...(byPatient.get(c.patient) ?? []), c]);
+  for (const list of byPatient.values()) {
+    list.sort((a, b) => a.from.localeCompare(b.from));
+    for (let i = 1; i < list.length; i++) { const prev = list.slice(0, i).find((p) => p.card !== list[i].card && p.to >= list[i].from); if (prev) out.push(mk(list[i].first, "REF_CARD_MULTI_PER_PATIENT", "MEDIUM", `Cùng người bệnh ${list[i].first.patient_code} dùng thẻ ${list[i].card} (từ ${list[i].from}) trong khi thẻ ${prev.card} còn đợt đến ${prev.to}.`)); }
+  }
+
+  const uniq = new Map<string, FindingDraft>();
+  for (const f of out) { const k = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}|${f.description.slice(0, 40)}`; if (!uniq.has(k)) uniq.set(k, f); }
+  return [...uniq.values()];
+}

@@ -11,6 +11,7 @@ import { DVKT_RULE_CODES } from "@/lib/bhyt-dvkt-rules";
 import { detectFileKind, isLinesSheet, type FileKind } from "@/lib/bhyt-file-detect";
 import { BhytLookupPanel } from "@/components/bhyt-lookup-panel";
 import { BhytReportPanel } from "@/components/bhyt-report-panel";
+import { BhytReferencePanel } from "@/components/bhyt-reference-panel";
 import { BhytDepartmentCodesPanel } from "@/components/bhyt-department-codes-panel";
 import { BhytDashboardPanel } from "@/components/bhyt-dashboard-panel";
 import { parseTopicSheets, type TopicDraft } from "@/lib/bhyt-topics";
@@ -348,6 +349,8 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
           <div className="panel-body">
               <h3>Mã khoa trong file HIS/XML</h3>
               <BhytDepartmentCodesPanel departments={departments} />
+              <h3>Dữ liệu tham chiếu (danh mục, thiết bị, nhân sự, phim)</h3>
+              <BhytReferencePanel />
               <h3>Kiểm tra nâng cao</h3>
               <p className="subline">Chỉ cần khi muốn kiểm trần cùng chi trả, giới hạn số lượng hoặc quy tắc chẩn đoán. Nhập file HIS ở trên không cần các mục này.</p>
               
