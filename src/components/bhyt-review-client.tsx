@@ -14,6 +14,7 @@ import { detectFileKind, isLinesSheet, type FileKind } from "@/lib/bhyt-file-det
 import { BhytLookupPanel } from "@/components/bhyt-lookup-panel";
 import { BhytReportPanel } from "@/components/bhyt-report-panel";
 import { BhytReferencePanel } from "@/components/bhyt-reference-panel";
+import { BhytVtytCatalogPanel } from "@/components/bhyt-vtyt-catalog-panel";
 import { BhytDepartmentCodesPanel } from "@/components/bhyt-department-codes-panel";
 import { BhytDashboardPanel } from "@/components/bhyt-dashboard-panel";
 import { parseTopicSheets, type TopicDraft } from "@/lib/bhyt-topics";
@@ -367,6 +368,8 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
               <BhytDepartmentCodesPanel departments={departments} />
               <h3>Dữ liệu tham chiếu (danh mục, thiết bị, nhân sự, phim)</h3>
               <BhytReferencePanel />
+              <h3>Danh mục VTYT trúng thầu (giá thầu, nhà thầu, hiệu lực)</h3>
+              <BhytVtytCatalogPanel />
               <h3>Kiểm tra nâng cao</h3>
               <p className="subline">Chỉ cần khi muốn kiểm trần cùng chi trả, giới hạn số lượng hoặc quy tắc chẩn đoán. Nhập file HIS ở trên không cần các mục này.</p>
               
@@ -568,10 +571,11 @@ function TenderNote({ t }: { t: TenderSummary & { outside_validity: boolean; mul
   return (
     <span className="subline">
       <br /><strong>Danh mục thầu:</strong> giá thầu {tenderMoney(t.price)} · giá BHYT {tenderMoney(t.price_bh)}{t.pay_ratio !== null ? ` · tỷ lệ ${t.pay_ratio}%` : ""}
-      <br />{t.supplier ?? "—"} · {tenderDmy(t.valid_from)}–{tenderDmy(t.valid_to)} · {TENDER_STATUS_LABEL[t.status]}
+      <br />{t.supplier ?? "—"} · {tenderDmy(t.valid_from)}–{tenderDmy(t.valid_to)} · {TENDER_STATUS_LABEL[t.status]}{t.tender_decision ? ` · QĐ ${t.tender_decision}` : ""}
       {t.outside_validity ? <><br /><span className="text-danger">Ngày của ca (ngày y lệnh, nếu file không có thì ngày ghi nhận) nằm ngoài khoảng hiệu lực thầu của mã này — đối chiếu hợp đồng thầu.</span></> : null}
       {t.multiple_prices ? <><br />Mã có {t.match_count} giai đoạn thầu cùng hiệu lực với đơn giá khác nhau — kiểm tra đúng gói thầu.</> : null}
       {t.payment_rule ? <><br />Quy định thanh toán: {t.payment_rule}</> : null}
+      {t.dvkt_codes.length ? <><br />DVKT liên quan: {t.dvkt_codes.slice(0, 6).join(", ")}{t.dvkt_codes.length > 6 ? ` … (+${t.dvkt_codes.length - 6})` : ""}</> : null}
     </span>
   );
 }

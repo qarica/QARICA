@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { parseReferenceRows } from "./bhyt-reference-data";
-import { matchTender, normalizeTenderDate, parsePaymentRule, parseTenderRef, splitBrandCodes, summarizeTender, tenderPreviewStats, tenderStatus, type TenderItem } from "./bhyt-vtyt-tender";
+import { catalogKey, catalogToTenderItem, isFacilityCode, parseVtytCatalogRows } from "./bhyt-vtyt-catalog";
+import { matchTender, normalizeTenderDate, parsePaymentRule, parseTenderRef, summarizeTender, tenderStatus, type TenderItem } from "./bhyt-vtyt-tender";
 
 const HEADER = ["STT", "MA_VAT_TU", "NHOM_VAT_TU", "TEN_VAT_TU", "MA_HIEU", "QUY_CACH", "HANG_SX", "NUOC_SX", "DON_VI_TINH", "DON_GIA", "DON_GIA_BH", "TYLE_TT_BH", "SO_LUONG", "DINH_MUC", "NHA_THAU", "TT_THAU", "TU_NGAY", "DEN_NGAY", "MA_CSKCB", "LOAI_THAU", "SỐ LƯỢNG TRÚNG THẦU", "DVKT", "Mã nhóm", "STT Thông tư 04", "Quy định thanh toán"];
 const row = (o: Record<string, unknown>) => HEADER.map((h) => (h in o ? o[h] : null));
@@ -34,9 +34,6 @@ describe("thông tin thầu và quy định thanh toán", () => {
     expect(parsePaymentRule("Mức thanh toán 45.000.000 đồng/1bộ.")).toEqual({ payment_rule: "Mức thanh toán 45.000.000 đồng/1bộ.", payment_cap: 45000000, payment_cap_unit: "1bộ" });
     expect(parsePaymentRule("Không thanh toán riêng khi dùng cùng gói")).toEqual({ payment_rule: "Không thanh toán riêng khi dùng cùng gói", payment_cap: null, payment_cap_unit: null });
   });
-  it("MA_HIEU nhiều giá trị được tách để tìm kiếm nhưng giữ nguyên ô gốc", () => {
-    expect(splitBrandCodes("TRIEEA28MT\nTRIEEA31MT\nTRIEEA33MT")).toEqual(["TRIEEA28MT", "TRIEEA31MT", "TRIEEA33MT"]);
-  });
 });
 
 describe("hiệu lực thầu và đối chiếu theo ngày", () => {
@@ -63,88 +60,97 @@ describe("hiệu lực thầu và đối chiếu theo ngày", () => {
   it("mã không có trong danh mục thầu thì không kết luận gì", () => {
     expect(matchTender([g0], "KHAC", "2026-01-01").found).toBe(false);
   });
-  it("tóm tắt cho giao diện bỏ danh sách DVKT dài, chỉ giữ số lượng", () => {
+  it("tóm tắt cho giao diện giữ danh sách DVKT và tách các dòng MA_HIEU", () => {
     const s = summarizeTender({ ...g0, attrs: { ...g0.attrs, dvkt: ["a", "b", "c"], supplier: "Công ty A" } }, "2026-01-01");
-    expect(s.dvkt_count).toBe(3); expect(s.supplier).toBe("Công ty A"); expect(s.status).toBe("ACTIVE");
-    expect(JSON.stringify(s)).not.toContain('"dvkt"');
+    expect(s.dvkt_count).toBe(3); expect(s.dvkt_codes).toEqual(["a", "b", "c"]); expect(s.supplier).toBe("Công ty A"); expect(s.status).toBe("ACTIVE");
+    expect(summarizeTender({ ...g0, attrs: { brand_codes: "X1\nX2" } }, "2026-01-01").ma_hieu_lines).toEqual(["X1", "X2"]);
   });
 });
 
-describe("nhập danh mục VTYT trúng thầu từ file Excel", () => {
+describe("nhập danh mục VTYT thầu vào bảng bhyt_vtyt_catalog", () => {
   const rows: unknown[][] = [
     HEADER,
-    row({ STT: 1, MA_VAT_TU: "N08.00.010.1712.175.0021", NHOM_VAT_TU: "Băng đạn", TEN_VAT_TU: "Băng ghim nội soi", MA_HIEU: "EGIA45AVM", DON_GIA: 5500000, DON_GIA_BH: 5500000, TYLE_TT_BH: 100, NHA_THAU: "Công ty A", TT_THAU: "343/QĐ-BV.79037;G0;N0;2025", TU_NGAY: "20250903", DEN_NGAY: "20260903", MA_CSKCB: "79463", DVKT: "03.2645.0441;03.2647.0446", "Quy định thanh toán": 0 }),
-    row({ STT: 2, MA_VAT_TU: "N08.00.010.1712.175.0021", NHOM_VAT_TU: "Băng đạn", TEN_VAT_TU: "Băng ghim nội soi", MA_HIEU: "EGIA45AVM", DON_GIA: 5500000, DON_GIA_BH: 5500000, TYLE_TT_BH: 100, NHA_THAU: "Công ty A", TT_THAU: "3455/QĐ-BVĐHYD.79431;G1;N0;2025", TU_NGAY: "20260509", DEN_NGAY: "20270618.0", MA_CSKCB: "79463" }),
-    row({ STT: 3, MA_VAT_TU: "N06.04.051.3884.1", TEN_VAT_TU: "Khớp háng", MA_HIEU: "TRIEEA28MT\nTRIEEA31MT", DON_GIA: 92975000, DON_GIA_BH: 45000000, TYLE_TT_BH: 100, TU_NGAY: "20250101", DEN_NGAY: "20251231", MA_CSKCB: "79462", "Quy định thanh toán": "Mức thanh toán 45.000.000 đồng/1bộ." }),
-    row({ STT: 4 }),
-    row({ STT: 5, TU_NGAY: "20260101" }),
-    row({ STT: 6, MA_VAT_TU: "N01", TEN_VAT_TU: "Lỗi ngày", TU_NGAY: "20261301", DEN_NGAY: "xyz" }),
+    ...Array.from({ length: 9 }, (_, i) => row({ STT: i + 1, MA_VAT_TU: `N08.00.010.1712.${i}`, NHOM_VAT_TU: "Băng đạn", TEN_VAT_TU: `Băng ghim ${i}`, MA_HIEU: "EGIA45AVM", DON_GIA: 5500000, DON_GIA_BH: 5000000, TYLE_TT_BH: 100, NHA_THAU: "Công ty A", TT_THAU: "343/QĐ-BV.79037;G0;N0;2025", TU_NGAY: "20250903", DEN_NGAY: i === 0 ? "20260903" : "20270903.0", MA_CSKCB: "79463", DVKT: "03.2645.0441;03.2647.0446_GT", "Quy định thanh toán": 0 })),
+    row({ STT: 10, MA_VAT_TU: "N08.00.010.1712.0", TEN_VAT_TU: "Trùng khóa", MA_HIEU: "EGIA45AVM", TT_THAU: "343/QĐ-BV.79037;G0;N0;2025", TU_NGAY: "20250903", MA_CSKCB: "79463" }),
+    row({ STT: 11, MA_VAT_TU: "N06.04.051.3884.1", TEN_VAT_TU: "Khớp háng", MA_HIEU: "TRIEEA28MT\nTRIEEA31MT", DON_GIA: 92975000, DON_GIA_BH: 45000000, TU_NGAY: "20250101", DEN_NGAY: "20251231", MA_CSKCB: "79462", "Quy định thanh toán": "Mức thanh toán 45.000.000 đồng/1bộ." }),
+    row({ STT: 12 }),
+    row({ STT: 13, TU_NGAY: "20260101" }),
+    row({ STT: 14, MA_VAT_TU: "N01", TEN_VAT_TU: "Lỗi ngày", TU_NGAY: "20261301", DEN_NGAY: "xyz" }),
   ];
-  const p = parseReferenceRows("VTYT_TENDER", rows);
-  it("đọc đúng số dòng, bỏ dòng trống chỉ có công thức/số thứ tự và không tính là lỗi", () => {
-    expect(p.missing).toEqual([]); expect(p.items).toHaveLength(4); expect(p.blank).toBe(2); expect(p.skipped).toBe(0);
+  const p = parseVtytCatalogRows(rows, "2026-12-12");
+  it("thống kê xem trước: hợp lệ, trùng khóa, lỗi ngày/định dạng, hết hạn; dòng chỉ có công thức không tính lỗi", () => {
+    expect(p.missing).toEqual([]);
+    expect(p.stats).toMatchObject({ valid: 10, duplicate_key: 1, bad_dates: 1, bad_format: 0, blank: 2, expired: 2 });
+    expect(p.items.filter((i) => i.is_expired)).toHaveLength(2);
   });
-  it("chuẩn hóa ngày (kể cả số thực 20270618.0) vào valid_from/valid_to và đếm ngày lỗi", () => {
-    expect(p.items[0].valid_from).toBe("2025-09-03"); expect(p.items[1].valid_to).toBe("2027-06-18");
-    expect(p.bad_dates).toBe(1); expect(p.items[3].valid_from).toBeNull();
+  it("chuẩn hóa ngày kể cả số thực 20270903.0, nhóm = 10 ký tự đầu, số QĐ tách từ TT_THAU, TT_THAU giữ nguyên văn", () => {
+    const a = p.items[1];
+    expect(a).toMatchObject({ tu_ngay: "2025-09-03", den_ngay: "2027-09-03", nhom_vat_tu: "N08.00.010", so_qd_thau: "343/QĐ-BV.79037", tt_thau: "343/QĐ-BV.79037;G0;N0;2025", ten_nhom_vat_tu: "Băng đạn", don_gia: 5500000, don_gia_bh: 5000000, tyle_tt_bh: 100 });
+    expect(a.dvkt_codes).toEqual(["03.2645.0441", "03.2647.0446_GT"]);
   });
-  it("lưu đủ thông tin thầu, giá thầu khác giá BHYT, mã cơ sở từng dòng và nguyên văn quy định thanh toán", () => {
-    const a = p.items[0].attrs;
-    expect(a).toMatchObject({ price: 5500000, price_bh: 5500000, pay_ratio: 100, supplier: "Công ty A", tender_package: "G0", facility_code: "79463", dvkt: ["03.2645.0441", "03.2647.0446"] });
-    expect(a.payment_rule).toBeUndefined();
-    const c = p.items[2].attrs;
-    expect(c).toMatchObject({ price: 92975000, price_bh: 45000000, facility_code: "79462", payment_cap: 45000000, payment_rule: "Mức thanh toán 45.000.000 đồng/1bộ." });
-    expect(c.brand_codes).toBe("TRIEEA28MT\nTRIEEA31MT"); expect(c.brand_list).toEqual(["TRIEEA28MT", "TRIEEA31MT"]);
+  it("quy định thanh toán: 0 → NULL, chữ giữ nguyên văn; MA_HIEU nhiều dòng giữ nguyên một ô", () => {
+    expect(p.items[0].quy_dinh_thanh_toan).toBeNull();
+    const k = p.items.find((i) => i.ma_vat_tu === "N06.04.051.3884.1")!;
+    expect(k.quy_dinh_thanh_toan).toBe("Mức thanh toán 45.000.000 đồng/1bộ."); expect(k.ma_hieu).toBe("TRIEEA28MT\nTRIEEA31MT");
   });
-  it("cùng một mã ở hai giai đoạn thầu là hai dòng khác khóa (mã + tên + ngày bắt đầu)", () => {
-    const keys = new Set(p.items.map((i) => `${i.code}|${i.name_key}|${i.valid_from}`));
-    expect(keys.size).toBe(p.items.length);
+  it("mã cơ sở lệch một ký tự so với mã chiếm đa số được chuẩn hóa, mã gốc được ghi lại", () => {
+    const k = p.items.find((i) => i.ma_vat_tu === "N06.04.051.3884.1")!;
+    expect(k.ma_cskcb).toBe("79463"); expect(k.ma_cskcb_nguon).toBe("79462");
+    expect(p.items.filter((i) => i.ma_cskcb === "79462")).toHaveLength(0);
+    expect(p.facilities.normalized).toEqual([{ from: "79462", to: "79463", rows: 1 }]);
   });
-  it("số liệu xem trước: còn hiệu lực / hết hạn / mã trùng", () => {
-    const st = tenderPreviewStats(p.items, "2026-12-12", { blank: p.blank ?? 0, bad_dates: p.bad_dates ?? 0 });
-    expect(st).toMatchObject({ total: 4, active: 1, expired: 2, unknown: 1, distinct_codes: 3, duplicate_codes: 1, duplicate_rows: 2, blank_rows: 2, bad_dates: 1 });
+  it("mã cơ sở lệch nhiều ký tự không bị tự đổi", () => {
+    const r2: unknown[][] = [HEADER, ...Array.from({ length: 9 }, (_, i) => row({ MA_VAT_TU: `A${i}`, TU_NGAY: "20260101", MA_CSKCB: "79463" })), row({ MA_VAT_TU: "B1", TU_NGAY: "20260101", MA_CSKCB: "12345" })];
+    const q = parseVtytCatalogRows(r2, "2026-12-12");
+    expect(q.facilities.normalized).toEqual([]); expect(q.items.find((i) => i.ma_vat_tu === "B1")!.ma_cskcb).toBe("12345"); expect(q.items.find((i) => i.ma_vat_tu === "B1")!.ma_cskcb_nguon).toBeNull();
+  });
+  it("mã cơ sở nhập tay ghi đè mọi dòng và phải là 3–12 ký tự chữ/số", () => {
+    expect(parseVtytCatalogRows(rows, "2026-12-12", "79463").items.every((i) => i.ma_cskcb === "79463" && i.ma_cskcb_nguon === null)).toBe(true);
+    expect(isFacilityCode("79463")).toBe(true); expect(isFacilityCode("79 463")).toBe(false); expect(isFacilityCode("")).toBe(false);
+  });
+  it("khóa duy nhất gồm tổ chức/cơ sở/mã/mã hiệu/ngày bắt đầu/số QĐ: hai giai đoạn thầu khác khóa", () => {
+    const base = { ma_cskcb: "79463", ma_vat_tu: "X", ma_hieu: "H", tu_ngay: "2025-01-01", so_qd_thau: "1/QĐ" };
+    expect(catalogKey(base)).not.toBe(catalogKey({ ...base, tu_ngay: "2026-01-01" }));
+    expect(catalogKey(base)).toBe(catalogKey({ ...base, ma_vat_tu: "x" }));
   });
   it("thiếu cột mã vật tư thì báo thiếu cột", () => {
-    expect(parseReferenceRows("VTYT_TENDER", [["TEN_VAT_TU", "DON_GIA"], ["x", 1]]).missing).toEqual(["code"]);
+    expect(parseVtytCatalogRows([["TEN_VAT_TU", "DON_GIA"], ["x", 1]], "2026-12-12").missing).toEqual(["ma_vat_tu"]);
+  });
+  it("dòng danh mục dùng chung matchTender/summarizeTender: ngày ngoài hiệu lực bị đánh dấu", () => {
+    const items = p.items.map((i) => catalogToTenderItem(i));
+    const m = matchTender(items, "N08.00.010.1712.0", "2026-12-12");
+    expect(m.outside_validity).toBe(true);
+    const sum = summarizeTender(m.matches[0], "2026-12-12");
+    expect(sum).toMatchObject({ status: "EXPIRED", price: 5500000, price_bh: 5000000, tender_package: "G0", facility_code: "79463" });
   });
 });
 
 describe("danh mục thầu nối vào hệ thống (kiểm tra mã nguồn)", () => {
-  const read = (p: string) => readFileSync(p, "utf8");
-  it("dùng chung bảng tham chiếu, kind riêng để không bật nhầm REF_VTYT_NOT_IN_CATALOG", () => {
-    const m = read("supabase/migrations/20261212000003_bhyt_vtyt_tender_cost_type_v1.sql");
-    expect(m).toContain("'VTYT_TENDER'"); expect(m).toContain("cost_type");
-    expect(m).not.toContain("create table");
+  const read = (x: string) => readFileSync(x, "utf8");
+  it("migration tạo bảng riêng theo tổ chức, khóa duy nhất đúng spec và RLS; gỡ kind tạm VTYT_TENDER", () => {
+    const m = read("supabase/migrations/20261212000004_bhyt_vtyt_catalog_v1.sql");
+    expect(m).toContain("create table if not exists public.bhyt_vtyt_catalog"); expect(m).toContain("organization_id uuid not null");
+    expect(m).toContain("enable row level security"); expect(m).toContain("coalesce(so_qd_thau, '')");
+    expect(m).not.toMatch(/check \(kind in \([^)]*VTYT_TENDER/);
     expect(read("src/lib/bhyt-reference-rules.ts")).toContain('by("VTYT_CATALOG")');
   });
-  it("tra cứu nhanh tìm theo mã, tên và mã hiệu", () => {
+  it("không còn kind VTYT_TENDER trong mã nguồn ứng dụng", () => {
+    for (const f of ["src/lib/bhyt-reference-data.ts", "src/lib/bhyt-cost-type.ts", "src/app/api/bhyt-review/lookup/route.ts", "src/app/api/bhyt-review/route.ts", "src/app/api/bhyt-review/reference/route.ts"]) expect(read(f)).not.toContain("VTYT_TENDER");
+  });
+  it("tra cứu nhanh tìm theo mã, tên và mã hiệu trong bảng riêng", () => {
     const r = read("src/app/api/bhyt-review/lookup/route.ts");
-    expect(r).toContain('"VTYT_TENDER"'); expect(r).toContain("attrs->>brand_codes.ilike");
+    expect(r).toContain('from("bhyt_vtyt_catalog")'); expect(r).toContain("ma_vat_tu.ilike"); expect(r).toContain("ten_vat_tu.ilike"); expect(r).toContain("ma_hieu.ilike");
   });
   it("sổ rà soát chỉ gắn thông tin thầu cho người xem toàn viện", () => {
     const r = read("src/app/api/bhyt-review/route.ts");
-    expect(r).toContain("if (ctx.scope.all) {\n    const codes"); expect(r).toContain("matchTender");
+    expect(r).toContain("if (ctx.scope.all) {\n    const codes"); expect(r).toContain("matchTender"); expect(r).toContain('from("bhyt_vtyt_catalog")');
   });
-  it("quyền nhập/xóa danh mục vẫn là bhyt_review.manage, đọc là view", () => {
-    const r = read("src/app/api/bhyt-review/reference/route.ts");
-    expect(r.match(/bhytApiContext\("bhyt_review\.manage"\)/g)?.length).toBeGreaterThanOrEqual(3);
-    expect(r).toContain('bhytApiContext("bhyt_review.view")');
+  it("API danh mục: xem trước không ghi, đọc = view, nhập/xóa = manage", () => {
+    const r = read("src/app/api/bhyt-review/vtyt-catalog/route.ts");
+    expect(r).toContain('bhytApiContext("bhyt_review.view")'); expect(r.match(/bhytApiContext\("bhyt_review\.manage"\)/g)?.length).toBe(2);
+    expect(r.indexOf('form?.get("commit") !== "1"')).toBeGreaterThan(0); expect(r.indexOf('form?.get("commit") !== "1"')).toBeLessThan(r.indexOf(".delete()"));
   });
-});
-
-import { facilityCodeStats, isFacilityCode } from "./bhyt-vtyt-tender";
-describe("mã cơ sở KCB lệch trong file", () => {
-  it("thống kê theo từng mã để người nhập phát hiện mã gõ sai, không tự sửa", () => {
-    const items = [{ attrs: { facility_code: "79463" } }, { attrs: { facility_code: "79463" } }, { attrs: { facility_code: "79462" } }, { attrs: {} }];
-    expect(facilityCodeStats(items)).toEqual([{ code: "79463", rows: 2 }, { code: "79462", rows: 1 }, { code: "(trống)", rows: 1 }]);
-  });
-  it("mã cơ sở nhập tay phải là 3–12 ký tự chữ/số", () => {
-    expect(isFacilityCode("79463")).toBe(true); expect(isFacilityCode("79 463")).toBe(false); expect(isFacilityCode("")).toBe(false);
-  });
-  it("API và panel nối xem trước + mã cơ sở chung", () => {
-    const r = readFileSync("src/app/api/bhyt-review/reference/route.ts", "utf8");
-    expect(r).toContain("tenderPreviewStats"); expect(r).toContain('form?.get("facility_code")');
-    const p = readFileSync("src/components/bhyt-reference-panel.tsx", "utf8");
-    expect(p).toContain("Mã cơ sở KCB chung"); expect(p).toContain("preview.tender");
+  it("phân loại loại chi phí đối chiếu bảng danh mục VTYT thầu", () => {
+    expect(read("src/lib/bhyt-cost-type.ts")).toContain('from("bhyt_vtyt_catalog")');
   });
 });

@@ -1,4 +1,4 @@
-// Danh mục VTYT trúng thầu của cơ sở (bảng bhyt_reference_items, kind VTYT_TENDER). Hàm thuần, không gắn với một bệnh viện/năm cụ thể.
+// Danh mục VTYT trúng thầu của cơ sở (bảng bhyt_vtyt_catalog; đọc file ở bhyt-vtyt-catalog.ts). Hàm thuần, không gắn với một bệnh viện/năm cụ thể.
 // Mỗi dòng là một cặp (vật tư, giai đoạn thầu): cùng một MA_VAT_TU có thể xuất hiện nhiều dòng (gia hạn, phụ lục, nhà thầu khác) với hiệu lực chồng lấn.
 export type TenderStatus = "ACTIVE" | "EXPIRED" | "UPCOMING" | "UNKNOWN";
 export const TENDER_STATUS_LABEL: Record<TenderStatus, string> = { ACTIVE: "Còn hiệu lực thầu", EXPIRED: "Đã hết hạn thầu", UPCOMING: "Chưa đến hạn hiệu lực", UNKNOWN: "Chưa rõ hiệu lực thầu" };
@@ -41,8 +41,6 @@ export function parsePaymentRule(v: unknown): { payment_rule: string | null; pay
   return { payment_rule: raw, payment_cap: Number.isFinite(cap) && cap > 0 ? cap : null, payment_cap_unit: m[2].trim() || null };
 }
 
-/** Một ô MA_HIEU có thể chứa nhiều mã (xuống dòng/; /,) — giữ nguyên văn, tách ra để tìm kiếm. */
-export const splitBrandCodes = (v: unknown): string[] => [...new Set(text(v).split(/[\n\r;,]+/).map((x) => x.trim()).filter(Boolean))];
 /** "03.0989.0374;03.0990.0374" → ["03.0989.0374", ...]. */
 export const splitDvkt = (v: unknown): string[] => [...new Set(text(v).split(/[\n\r;,\s]+/).map((x) => x.trim()).filter(Boolean))];
 
@@ -74,32 +72,11 @@ export function matchTender<T extends TenderItem>(items: T[], code: string, onDa
   return { matches: [nearest], outside_validity: true, multiple_prices: false, found: true };
 }
 
-/** Số liệu xem trước khi nhập danh mục thầu. */
-export function tenderPreviewStats(items: TenderItem[], today: string, extra: { blank: number; bad_dates: number }) {
-  let active = 0, expired = 0, upcoming = 0, unknown = 0;
-  const byCode = new Map<string, number>();
-  for (const i of items) {
-    const s = tenderStatus(i, today);
-    if (s === "ACTIVE") active++; else if (s === "EXPIRED") expired++; else if (s === "UPCOMING") upcoming++; else unknown++;
-    const k = (i.code ?? "").toLowerCase(); byCode.set(k, (byCode.get(k) ?? 0) + 1);
-  }
-  const dupCodes = [...byCode.values()].filter((n) => n > 1);
-  return { total: items.length, active, expired, upcoming, unknown, distinct_codes: byCode.size, duplicate_codes: dupCodes.length, duplicate_rows: dupCodes.reduce((a, b) => a + b, 0), blank_rows: extra.blank, bad_dates: extra.bad_dates };
-}
-
-export type TenderSummary = { code: string; name: string | null; brand_codes: string | null; supplier: string | null; unit: string | null; price: number | null; price_bh: number | null; pay_ratio: number | null; valid_from: string | null; valid_to: string | null; status: TenderStatus; tender_decision: string | null; tender_package: string | null; payment_rule: string | null; payment_cap: number | null; payment_cap_unit: string | null; facility_code: string | null; dvkt_count: number };
+export type TenderSummary = { code: string; name: string | null; brand_codes: string | null; supplier: string | null; unit: string | null; price: number | null; price_bh: number | null; pay_ratio: number | null; valid_from: string | null; valid_to: string | null; status: TenderStatus; tender_decision: string | null; tender_package: string | null; payment_rule: string | null; payment_cap: number | null; payment_cap_unit: string | null; facility_code: string | null; dvkt_codes: string[]; dvkt_count: number; ma_hieu_lines: string[] };
 const numOrNull = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const strOrNull = (v: unknown) => (typeof v === "string" && v.trim() ? v : null);
 /** Rút gọn một dòng thầu cho giao diện (bỏ danh sách DVKT dài, chỉ giữ số lượng). */
 export function summarizeTender(item: TenderItem, onDate: string): TenderSummary {
   const a = item.attrs ?? {};
-  return { code: item.code ?? "", name: item.name ?? null, brand_codes: strOrNull(a.brand_codes), supplier: strOrNull(a.supplier), unit: strOrNull(a.unit), price: numOrNull(a.price), price_bh: numOrNull(a.price_bh), pay_ratio: numOrNull(a.pay_ratio), valid_from: item.valid_from, valid_to: item.valid_to, status: tenderStatus(item, onDate), tender_decision: strOrNull(a.tender_decision), tender_package: strOrNull(a.tender_package), payment_rule: strOrNull(a.payment_rule), payment_cap: numOrNull(a.payment_cap), payment_cap_unit: strOrNull(a.payment_cap_unit), facility_code: strOrNull(a.facility_code), dvkt_count: Array.isArray(a.dvkt) ? a.dvkt.length : 0 };
+  return { code: item.code ?? "", name: item.name ?? null, brand_codes: strOrNull(a.brand_codes), supplier: strOrNull(a.supplier), unit: strOrNull(a.unit), price: numOrNull(a.price), price_bh: numOrNull(a.price_bh), pay_ratio: numOrNull(a.pay_ratio), valid_from: item.valid_from, valid_to: item.valid_to, status: tenderStatus(item, onDate), tender_decision: strOrNull(a.tender_decision), tender_package: strOrNull(a.tender_package), payment_rule: strOrNull(a.payment_rule), payment_cap: numOrNull(a.payment_cap), payment_cap_unit: strOrNull(a.payment_cap_unit), facility_code: strOrNull(a.facility_code), dvkt_codes: Array.isArray(a.dvkt) ? a.dvkt.map(String) : [], dvkt_count: Array.isArray(a.dvkt) ? a.dvkt.length : 0, ma_hieu_lines: strOrNull(a.brand_codes)?.split(/\n+/).map((x) => x.trim()).filter(Boolean) ?? [] };
 }
-
-/** Mã cơ sở KCB (MA_CSKCB) theo từng dòng: để phát hiện dòng lệch mã (ví dụ gõ sai một chữ số) trước khi lưu. Không tự sửa. */
-export function facilityCodeStats(items: { attrs: Record<string, any> }[]): { code: string; rows: number }[] {
-  const m = new Map<string, number>();
-  for (const i of items) { const c = String(i.attrs?.facility_code ?? "").trim() || "(trống)"; m.set(c, (m.get(c) ?? 0) + 1); }
-  return [...m.entries()].map(([code, rows]) => ({ code, rows })).sort((a, b) => b.rows - a.rows);
-}
-export const isFacilityCode = (v: unknown): v is string => typeof v === "string" && /^[0-9A-Za-z]{3,12}$/.test(v.trim());

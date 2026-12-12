@@ -62,10 +62,10 @@ export function BhytLookupPanel() {
             <div className="table-wrap"><table>
               <thead><tr><th>Mã / tên vật tư</th><th>Đơn giá thầu / BHYT</th><th>Nhà thầu · hiệu lực</th><th>Quy định thanh toán</th></tr></thead>
               <tbody>{res.vtyt.map((v, i) => <tr key={`${v.code}-${v.valid_from}-${i}`}>
-                <td>{v.code}<span className="subline">{v.name ?? ""}</span>{v.brand_codes ? <span className="subline">Mã hiệu: {v.brand_codes}</span> : null}</td>
+                <td>{v.code}<span className="subline">{v.name ?? ""}</span>{v.ma_hieu_lines.length ? <span className="subline">Mã hiệu: {v.ma_hieu_lines.join(" · ")}</span> : null}{v.facility_code ? <span className="subline">Cơ sở KCB: {v.facility_code}</span> : null}</td>
                 <td>{money(v.price)}<span className="subline">BHYT: {money(v.price_bh)}{v.pay_ratio !== null ? ` · tỷ lệ ${v.pay_ratio}%` : ""}{v.unit ? ` / ${v.unit}` : ""}</span></td>
                 <td>{v.supplier ?? "—"}<span className="subline">{v.valid_from ? dmy(v.valid_from) : "?"} → {v.valid_to ? dmy(v.valid_to) : "?"}{v.tender_decision ? ` · ${v.tender_decision}${v.tender_package ? ` (${v.tender_package})` : ""}` : ""}</span><span className={`status-badge ${v.status === "ACTIVE" ? "success" : v.status === "EXPIRED" ? "danger" : "warning"}`}>{TENDER_STATUS_LABEL[v.status]}</span></td>
-                <td>{v.payment_rule ?? <span className="subline">Không có quy định riêng</span>}{v.dvkt_count ? <span className="subline">{v.dvkt_count} DVKT liên quan</span> : null}</td>
+                <td>{v.payment_rule ?? <span className="subline">Không có quy định riêng</span>}{v.dvkt_codes.length ? <span className="subline">DVKT liên quan: {v.dvkt_codes.join(", ")}</span> : null}</td>
               </tr>)}</tbody>
             </table></div>
             <p className="subline">Danh mục thầu chỉ để tra cứu và nhắc rà soát, chưa tự động kết luận sai sót. Một mã có thể có nhiều giai đoạn thầu với giá khác nhau.</p>

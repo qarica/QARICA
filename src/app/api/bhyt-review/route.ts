@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { FINDING_SELECT, applyFindingFilters, vnToday, ISSUE_TYPES, RISK_LEVELS, clean, cleanOrNull, isDate } from "@/lib/bhyt-review";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 import { matchTender, summarizeTender } from "@/lib/bhyt-vtyt-tender";
+import { CATALOG_SELECT, catalogToTenderItem } from "@/lib/bhyt-vtyt-catalog";
 
 const PAGE_SIZE = 50;
 
@@ -68,10 +69,10 @@ export async function GET(request: Request) {
   if (ctx.scope.all) {
     const codes = [...new Set(findings.map((f) => String(f.item_code ?? "").trim()).filter(Boolean))];
     if (codes.length) {
-      const { data: tRows } = await ctx.admin.from("bhyt_reference_items").select("code,name,valid_from,valid_to,attrs").eq("organization_id", ctx.organizationId).eq("kind", "VTYT_TENDER").in("code", codes);
+      const { data: tRows } = await ctx.admin.from("bhyt_vtyt_catalog").select(CATALOG_SELECT).eq("organization_id", ctx.organizationId).in("ma_vat_tu", codes);
       if ((tRows ?? []).length) {
         findings = findings.map((f) => {
-          const m = f.item_code ? matchTender((tRows ?? []) as any[], String(f.item_code), f.review_date ?? null) : null;
+          const m = f.item_code ? matchTender(((tRows ?? []) as any[]).map(catalogToTenderItem), String(f.item_code), f.review_date ?? null) : null;
           if (!m?.found) return f;
           return { ...f, tender: { ...summarizeTender(m.matches[0], f.review_date ?? todayStr), outside_validity: m.outside_validity, multiple_prices: m.multiple_prices, match_count: m.matches.length } };
         });

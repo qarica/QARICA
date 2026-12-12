@@ -1,5 +1,5 @@
 // Loại chi phí của một dòng (thuốc / dịch vụ kỹ thuật / vật tư y tế / khác), tự nhận ở cấp dòng khi nhập file.
-// Thứ tự ưu tiên: (1) cột nhóm chi phí MA_NHOM nếu file có sẵn; (2) khớp mã với danh mục VTYT trúng thầu → vật tư y tế;
+// Thứ tự ưu tiên: (1) cột nhóm chi phí MA_NHOM nếu file có sẵn; (2) khớp mã với danh mục VTYT thầu (bhyt_vtyt_catalog) → vật tư y tế;
 // (3) khớp mã với danh mục kỹ thuật của tổ chức → dịch vụ kỹ thuật; còn lại để trống (dùng "Loại chi phí" mặc định của lô).
 export const COST_TYPES = ["DRUG", "TECHNIQUE", "SUPPLY", "OTHER"] as const;
 export type CostType = (typeof COST_TYPES)[number];
@@ -26,10 +26,10 @@ export async function loadCostLookup(admin: any, organizationId: string, itemCod
   for (let i = 0; i < uniq.length; i += 200) {
     const part = uniq.slice(i, i + 200);
     const [s, t] = await Promise.all([
-      admin.from("bhyt_reference_items").select("code").eq("organization_id", organizationId).eq("kind", "VTYT_TENDER").in("code", part),
+      admin.from("bhyt_vtyt_catalog").select("ma_vat_tu").eq("organization_id", organizationId).in("ma_vat_tu", part),
       admin.from("technique_catalog_items").select("code").eq("organization_id", organizationId).eq("is_active", true).in("code", part),
     ]);
-    for (const r of (s.data ?? []) as { code: string }[]) supplyCodes.add(String(r.code).toLowerCase());
+    for (const r of (s.data ?? []) as { ma_vat_tu: string }[]) supplyCodes.add(String(r.ma_vat_tu).toLowerCase());
     for (const r of (t.data ?? []) as { code: string }[]) techniqueCodes.add(String(r.code).toLowerCase());
   }
   return { supplyCodes, techniqueCodes };

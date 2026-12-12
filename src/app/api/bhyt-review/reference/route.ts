@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import readXlsxFile from "read-excel-file/node";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 import { GRADES, REFERENCE_KINDS, parseReferenceRows, type ReferenceKind } from "@/lib/bhyt-reference-data";
-import { facilityCodeStats, isFacilityCode, tenderPreviewStats } from "@/lib/bhyt-vtyt-tender";
 
 // Dữ liệu tham chiếu của tổ chức cho rà soát BHYT. Đọc: bhyt_review.view; ghi (nhập file, hạng bệnh viện, xóa): bhyt_review.manage.
 const MAX_BYTES = 8 * 1024 * 1024;
@@ -38,19 +37,7 @@ export async function POST(request: Request) {
   if (parsed.items.length > 50000) return NextResponse.json({ error: "Tối đa 50.000 dòng mỗi lần." }, { status: 400 });
   const seen = new Set<string>();
   const unique = parsed.items.filter((i) => { const k = `${(i.code ?? "").toLowerCase()}|${i.name_key ?? ""}|${i.period ?? ""}|${i.valid_from ?? ""}`; if (seen.has(k)) return false; seen.add(k); return true; });
-  // Danh mục VTYT thầu: người nhập có thể gán một mã cơ sở KCB chung cho mọi dòng (sửa lỗi gõ sai trong file nguồn). Để trống thì giữ đúng mã của từng dòng.
-  let tender: ReturnType<typeof tenderPreviewStats> | undefined; let facilities: { code: string; rows: number }[] | undefined;
-  if (kind === "VTYT_TENDER") {
-    const override = String(form?.get("facility_code") ?? "").trim();
-    if (override) {
-      if (!isFacilityCode(override)) return NextResponse.json({ error: "Mã cơ sở KCB không hợp lệ (3–12 ký tự chữ/số)." }, { status: 400 });
-      for (const i of unique) i.attrs = { ...i.attrs, facility_code: override };
-    }
-    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
-    tender = tenderPreviewStats(unique, today, { blank: parsed.blank ?? 0, bad_dates: parsed.bad_dates ?? 0 });
-    facilities = facilityCodeStats(unique);
-  }
-  const summary = { kind, count: unique.length, skipped: parsed.skipped + (parsed.items.length - unique.length), ...(tender ? { tender, facilities } : {}) };
+  const summary = { kind, count: unique.length, skipped: parsed.skipped + (parsed.items.length - unique.length) };
   if (form?.get("commit") !== "1") return NextResponse.json({ ok: true, preview: true, ...summary });
   const del = await ctx.admin.from("bhyt_reference_items").delete().eq("organization_id", ctx.organizationId).eq("kind", kind);
   if (del.error) return NextResponse.json({ error: del.error.message }, { status: 400 });

@@ -1,20 +1,18 @@
 import { normHeader, parseDate, parseNumber } from "./technique-sources";
 import { nameKey } from "./bhyt-review-engine";
-import { normalizeTenderDate, parsePaymentRule, parseTenderRef, splitBrandCodes, splitDvkt } from "./bhyt-vtyt-tender";
 
 // Dữ liệu tham chiếu của tổ chức cho rà soát BHYT (bảng bhyt_reference_items): hạng bệnh viện, danh mục thuốc/VTYT của cơ sở, danh mục thiết bị,
 // báo cáo xuất nhập tồn phim, nhân viên y tế làm việc nơi khác. Hàm thuần: đọc file Excel/CSV đã đọc thành bảng, không gắn với một bệnh viện hay năm cụ thể.
-export const REFERENCE_KINDS = ["HOSPITAL_PROFILE", "DRUG_CATALOG", "VTYT_CATALOG", "VTYT_TENDER", "EQUIPMENT", "FILM_STOCK", "STAFF_OTHER_SITE", "NO_ANESTHESIA_PRICE", "ANESTHESIA_GT_TWIN"] as const;
+export const REFERENCE_KINDS = ["HOSPITAL_PROFILE", "DRUG_CATALOG", "VTYT_CATALOG", "EQUIPMENT", "FILM_STOCK", "STAFF_OTHER_SITE", "NO_ANESTHESIA_PRICE", "ANESTHESIA_GT_TWIN"] as const;
 export type ReferenceKind = (typeof REFERENCE_KINDS)[number];
 export const REFERENCE_KIND_LABEL: Record<ReferenceKind, string> = {
-  HOSPITAL_PROFILE: "Hạng bệnh viện", DRUG_CATALOG: "Danh mục thuốc của cơ sở", VTYT_CATALOG: "Danh mục VTYT của cơ sở", VTYT_TENDER: "Danh mục VTYT trúng thầu (giá thầu, nhà thầu, hiệu lực)", EQUIPMENT: "Danh mục thiết bị (mã máy)",
+  HOSPITAL_PROFILE: "Hạng bệnh viện", DRUG_CATALOG: "Danh mục thuốc của cơ sở", VTYT_CATALOG: "Danh mục VTYT của cơ sở", EQUIPMENT: "Danh mục thiết bị (mã máy)",
   FILM_STOCK: "Báo cáo xuất nhập tồn phim", STAFF_OTHER_SITE: "Nhân viên y tế làm việc nơi khác", NO_ANESTHESIA_PRICE: "Phẫu thuật chưa có giá gây tê (theo giá của tỉnh)", ANESTHESIA_GT_TWIN: "Phẫu thuật có mã GT (giá gây tê thấp hơn giá gây mê)",
 };
 export const REFERENCE_KIND_HELP: Record<ReferenceKind, string> = {
   HOSPITAL_PROFILE: "Hạng bệnh viện (ĐB, I, II, III, IV) — nhập tay.",
   DRUG_CATALOG: "Cột: Mã thuốc, Tên thuốc, Hạng bệnh viện được dùng (vd I, II), Thanh toán riêng (Có/Không), Định mức/ca.",
   VTYT_CATALOG: "Cột: Mã VTYT, Tên VTYT, Thanh toán riêng (Có/Không), Chỉ tính khi có phẫu thuật thủ thuật (Có/Không), Định mức/ca.",
-  VTYT_TENDER: "Cột: MA_VAT_TU, NHOM_VAT_TU, TEN_VAT_TU, MA_HIEU, DON_GIA, DON_GIA_BH, TYLE_TT_BH, NHA_THAU, TT_THAU, TU_NGAY, DEN_NGAY (YYYYMMDD), MA_CSKCB, DVKT, Quy định thanh toán… Một mã có thể có nhiều dòng (nhiều giai đoạn thầu). Dòng trống/công thức tự bỏ qua. Dùng để tra cứu giá thầu, tỷ lệ thanh toán, hiệu lực thầu và tự nhận Loại chi phí = Vật tư y tế; chưa bật kiểm tra tự động.",
   EQUIPMENT: "Cột: Mã máy, Tên máy, Hạn kiểm định (ngày), Công suất/ngày (số lượt). Mã máy ở menu Quản lý TTBYT được tự động dùng làm danh mục; chỉ nạp ở đây khi cần bổ sung hạn kiểm định hoặc công suất.",
   FILM_STOCK: "Cột: Tháng (MM/YYYY), Tên phim/vật tư (từ khóa), Số lượng sử dụng.",
   STAFF_OTHER_SITE: "Cột: Mã/Số CCHN, Cơ sở KCB khác, Từ ngày, Đến ngày.",
@@ -53,7 +51,6 @@ export function parsePeriod(v: unknown): string | null {
 const COLS: Record<Exclude<ReferenceKind, "HOSPITAL_PROFILE">, Record<string, string[]>> = {
   DRUG_CATALOG: { code: ["ma thuoc", "ma", "ma duoc"], name: ["ten thuoc", "ten hoat chat", "ten"], grades: ["hang benh vien duoc dung", "hang benh vien", "hang duoc su dung", "ap dung hang"], pay_separately: ["thanh toan rieng"], max_per_case: ["dinh muc", "dinh muc ca", "so luong toi da"] },
   VTYT_CATALOG: { code: ["ma vtyt", "ma vat tu", "ma"], name: ["ten vtyt", "ten vat tu", "ten"], pay_separately: ["thanh toan rieng"], requires_procedure: ["chi tinh khi co phau thuat thu thuat", "chi tinh khi co pttt", "ngoai co cau gia"], max_per_case: ["dinh muc", "dinh muc ca", "so luong toi da"], grades: ["hang benh vien duoc dung", "hang benh vien"] },
-  VTYT_TENDER: { code: ["ma vat tu", "ma vtyt"], name: ["ten vat tu", "ten vtyt"], group_name: ["nhom vat tu"], brand: ["ma hieu"], spec: ["quy cach"], maker: ["hang sx", "hang san xuat"], country: ["nuoc sx", "nuoc san xuat"], unit: ["don vi tinh"], price: ["don gia"], price_bh: ["don gia bh"], pay_ratio: ["tyle tt bh", "ty le thanh toan"], quantity: ["so luong"], norm: ["dinh muc"], supplier: ["nha thau"], tender_ref: ["tt thau"], from: ["tu ngay"], to: ["den ngay"], facility_code: ["ma cskcb"], tender_type: ["loai thau"], won_qty: ["so luong trung thau"], dvkt: ["dvkt"], group10: ["ma nhom"], tt04: ["stt thong tu 04"], pay_rule: ["quy dinh thanh toan"] },
   EQUIPMENT: { code: ["ma may", "ma thiet bi"], name: ["ten may", "ten thiet bi"], inspection_expiry: ["han kiem dinh", "ngay het han kiem dinh", "kiem dinh den ngay"], max_per_day: ["cong suat ngay", "cong suat", "so luot toi da ngay"] },
   FILM_STOCK: { period: ["thang", "ky bao cao", "thang bao cao"], match: ["ten phim vat tu", "ten phim", "loai phim", "ten vat tu"], used: ["so luong su dung", "su dung", "xuat dung", "so luong"] },
   ANESTHESIA_GT_TWIN: { code: ["ma dvkt dung chung", "ma tuong duong", "ma dvkt", "ma"], name: ["ten ky thuat theo tt23 2024", "ten dvkt", "ten dich vu ky thuat", "ten dich vu", "ten"] },
@@ -62,9 +59,9 @@ const COLS: Record<Exclude<ReferenceKind, "HOSPITAL_PROFILE">, Record<string, st
 };
 
 /** Đọc một bảng (hàng đầu có tên cột) thành bản ghi tham chiếu theo loại. Trả về cả danh sách cột thiếu để báo người dùng. */
-export function parseReferenceRows(kind: Exclude<ReferenceKind, "HOSPITAL_PROFILE">, rows: unknown[][]): { items: ReferenceDraft[]; missing: string[]; skipped: number; blank?: number; bad_dates?: number } {
+export function parseReferenceRows(kind: Exclude<ReferenceKind, "HOSPITAL_PROFILE">, rows: unknown[][]): { items: ReferenceDraft[]; missing: string[]; skipped: number } {
   const spec = COLS[kind];
-  const need: Record<string, string[]> = { DRUG_CATALOG: ["code"], VTYT_CATALOG: ["code"], VTYT_TENDER: ["code"], EQUIPMENT: ["code"], FILM_STOCK: ["period", "match", "used"], STAFF_OTHER_SITE: ["code", "from"], NO_ANESTHESIA_PRICE: ["code"], ANESTHESIA_GT_TWIN: ["code"] };
+  const need: Record<string, string[]> = { DRUG_CATALOG: ["code"], VTYT_CATALOG: ["code"], EQUIPMENT: ["code"], FILM_STOCK: ["period", "match", "used"], STAFF_OTHER_SITE: ["code", "from"], NO_ANESTHESIA_PRICE: ["code"], ANESTHESIA_GT_TWIN: ["code"] };
   let best = -1, bestScore = 0;
   for (let i = 0; i < Math.min(rows.length, 15); i++) {
     const h = (rows[i] ?? []).map((c) => normHeader(cell(c)));
@@ -77,26 +74,12 @@ export function parseReferenceRows(kind: Exclude<ReferenceKind, "HOSPITAL_PROFIL
   const missing = need[kind].filter((f) => at[f] < 0);
   if (missing.length) return { items: [], missing, skipped: 0 };
   const get = (r: unknown[], f: string) => (at[f] >= 0 ? r[at[f]] : undefined);
-  const items: ReferenceDraft[] = []; let skipped = 0, blank = 0, badDates = 0;
+  const items: ReferenceDraft[] = []; let skipped = 0;
   for (const r of rows.slice(best + 1)) {
     if (!r || r.every((c) => cell(c) === "")) continue;
     const base: ReferenceDraft = { kind, code: cell(get(r, "code")) || null, name: cell(get(r, "name")) || null, name_key: null, period: null, valid_from: null, valid_to: null, attrs: {} };
     if (base.name) base.name_key = nameKey(base.name).slice(0, 190) || null;
-    if (kind === "VTYT_TENDER") {
-      // Dòng trống chỉ chứa công thức/số thứ tự (không có mã và tên) không tính là dòng lỗi.
-      if (!base.code) { if (base.name) skipped++; else blank++; continue; }
-      const rawFrom = get(r, "from"), rawTo = get(r, "to");
-      base.valid_from = normalizeTenderDate(rawFrom); base.valid_to = normalizeTenderDate(rawTo);
-      if ((cell(rawFrom) && !base.valid_from) || (cell(rawTo) && !base.valid_to)) badDates++;
-      const set = (k: string, v: unknown) => { if (v !== null && v !== undefined && v !== "") base.attrs[k] = v; };
-      const txt = (f: string) => cell(get(r, f)) || null;
-      const brand = cell(get(r, "brand")); if (brand) { base.attrs.brand_codes = brand; base.attrs.brand_list = splitBrandCodes(brand); }
-      for (const [k, f] of [["group_name", "group_name"], ["spec", "spec"], ["maker", "maker"], ["country", "country"], ["unit", "unit"], ["supplier", "supplier"], ["facility_code", "facility_code"], ["tender_type", "tender_type"], ["group10", "group10"], ["tt04", "tt04"]] as const) set(k, txt(f));
-      for (const [k, f] of [["price", "price"], ["price_bh", "price_bh"], ["pay_ratio", "pay_ratio"], ["quantity", "quantity"], ["norm", "norm"], ["won_qty", "won_qty"]] as const) set(k, parseNumber(get(r, f)));
-      const dv = splitDvkt(get(r, "dvkt")); if (dv.length) base.attrs.dvkt = dv;
-      const ref = parseTenderRef(get(r, "tender_ref")); if (ref.tender_ref) for (const [k, v] of Object.entries(ref)) set(k, v);
-      const pr = parsePaymentRule(get(r, "pay_rule")); for (const [k, v] of Object.entries(pr)) set(k, v);
-    } else if (kind === "DRUG_CATALOG" || kind === "VTYT_CATALOG") {
+    if (kind === "DRUG_CATALOG" || kind === "VTYT_CATALOG") {
       if (!base.code) { skipped++; continue; }
       const g = parseGrades(cell(get(r, "grades"))); if (g.length) base.attrs.grades = g;
       const ps = bool(cell(get(r, "pay_separately"))); if (ps !== null) base.attrs.pay_separately = ps;
@@ -122,7 +105,7 @@ export function parseReferenceRows(kind: Exclude<ReferenceKind, "HOSPITAL_PROFIL
     }
     items.push(base);
   }
-  return { items, missing: [], skipped, blank, bad_dates: badDates };
+  return { items, missing: [], skipped };
 }
 
 /** Đọc dữ liệu tham chiếu của tổ chức. Phân trang để vượt giới hạn 1000 dòng của API. */
