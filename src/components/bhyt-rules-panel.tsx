@@ -4,8 +4,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { RISK_LABEL } from "@/lib/bhyt-review";
 import { downloadXlsxSheets } from "@/lib/xlsx-browser";
 import { TOPIC_LEGEND } from "@/lib/bhyt-rule-meta";
+import { RESPONSIBILITY_GROUPS, RESPONSIBILITY_LABEL, type ResponsibilityGroup } from "@/lib/bhyt-rule-owner";
 
-type Entry = { code: string; label: string; group: string; guide: string; topic?: string; config?: string };
+type Entry = { code: string; label: string; group: string; guide: string; topic?: string; config?: string; owner?: ResponsibilityGroup | null };
 type Setting = { rule_code: string; enabled: boolean; risk_override: "LOW" | "MEDIUM" | "HIGH" | null; note: string | null };
 
 // Bảng các quy tắc rà soát đang chạy; người quản lý bật/tắt và chỉnh mức nguy cơ theo tổ chức (logic quy tắc nằm trong mã).
@@ -17,6 +18,7 @@ export function BhytRulesPanel({ canManage, editable = false }: { canManage: boo
   const [settings, setSettings] = useState<Map<string, Setting>>(new Map());
   const [q, setQ] = useState("");
   const [group, setGroup] = useState("");
+  const [owner, setOwner] = useState("");
   const [state, setState] = useState<"" | "on" | "off" | "changed">("");
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
@@ -46,20 +48,21 @@ export function BhytRulesPanel({ canManage, editable = false }: { canManage: boo
     return catalog.filter((r) => {
       const s = settings.get(r.code);
       if (group && r.group !== group) return false;
+      if (owner && r.owner !== owner) return false;
       if (state === "off" && s?.enabled !== false) return false;
       if (state === "on" && s?.enabled === false) return false;
       if (state === "changed" && !s) return false;
       return !k || r.code.toLowerCase().includes(k) || r.label.toLowerCase().includes(k) || r.guide.toLowerCase().includes(k);
     });
-  }, [catalog, settings, q, group, state]);
+  }, [catalog, settings, q, group, owner, state]);
   const offCount = [...settings.values()].filter((s) => !s.enabled).length;
 
   // Tải danh sách quy tắc đang hiển thị (theo bộ lọc) dạng .xlsx.
   const downloadXlsxFile = () => {
-    const out: string[][] = [["Mã quy tắc", "Tên quy tắc", "Nhóm", "Mã chuyên đề", "Hướng dẫn xử lý / căn cứ", "Mức nguy cơ", "Trạng thái", "Ghi chú cấu hình", "Ghi chú của tổ chức"]];
+    const out: string[][] = [["Mã quy tắc", "Tên quy tắc", "Nhóm", "Mã chuyên đề", "Hướng dẫn xử lý / căn cứ", "Mức nguy cơ", "Trạng thái", "Ghi chú cấu hình", "Ghi chú của tổ chức", "Phân nhóm trách nhiệm"]];
     for (const r of rows) {
       const st = settings.get(r.code);
-      out.push([r.code, r.label, groupTitle.get(r.group) ?? r.group, r.topic ?? "", r.guide, st?.risk_override ? RISK_LABEL[st.risk_override] : "Mặc định", st?.enabled === false ? "Tắt" : "Bật", r.config ?? "", st?.note ?? ""]);
+      out.push([r.code, r.label, groupTitle.get(r.group) ?? r.group, r.topic ?? "", r.guide, st?.risk_override ? RISK_LABEL[st.risk_override] : "Mặc định", st?.enabled === false ? "Tắt" : "Bật", r.config ?? "", st?.note ?? "", r.owner ? RESPONSIBILITY_LABEL[r.owner] : ""]);
     }
     const legend: string[][] = [["Phân loại", "Ký hiệu", "Diễn giải theo Sổ tay BHYT"], ...TOPIC_LEGEND.map((x) => [...x])];
     void downloadXlsxSheets(`bo-quy-tac-bhyt-${new Date().toISOString().slice(0, 10)}.xlsx`, [{ name: "Bộ quy tắc", rows: out }, { name: "Quy ước mã chuyên đề", rows: legend }]);
@@ -74,6 +77,7 @@ export function BhytRulesPanel({ canManage, editable = false }: { canManage: boo
         <div className="toolbar-left">
           <label className="search-box"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm tên, mã, hướng dẫn..." aria-label="Tìm quy tắc" /></label>
           <select value={group} onChange={(e) => setGroup(e.target.value)} aria-label="Nhóm quy tắc"><option value="">Mọi nhóm</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.title}</option>)}</select>
+          <select value={owner} onChange={(e) => setOwner(e.target.value)} aria-label="Phân nhóm trách nhiệm"><option value="">Mọi nhóm trách nhiệm</option>{RESPONSIBILITY_GROUPS.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}</select>
           <select value={state} onChange={(e) => setState(e.target.value as typeof state)} aria-label="Trạng thái"><option value="">Mọi trạng thái</option><option value="on">Đang bật</option><option value="off">Đã tắt</option><option value="changed">Có chỉnh cấu hình</option></select>
         </div>
         <div className="toolbar-right"><button type="button" className="button secondary" onClick={downloadXlsxFile} disabled={!rows.length}>Xuất Excel</button></div>
@@ -88,7 +92,7 @@ export function BhytRulesPanel({ canManage, editable = false }: { canManage: boo
               return (
                 <tr key={r.code} className={enabled ? "" : "muted"}>
                   <td><strong>{r.label}</strong><br /><code>{r.code}</code>{r.topic ? <> · <code title="Mã chuyên đề theo Sổ tay BHYT">{r.topic}</code></> : null}</td>
-                  <td>{groupTitle.get(r.group) ?? r.group}</td>
+                  <td>{groupTitle.get(r.group) ?? r.group}{r.owner ? <span className="subline">Trách nhiệm: {RESPONSIBILITY_LABEL[r.owner]}</span> : null}</td>
                   <td>{r.guide || "—"}</td>
                   <td>
                     {canEdit ? (
