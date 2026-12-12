@@ -61,3 +61,21 @@ describe("tổng hợp tiền theo bác sĩ (sổ rà soát BHYT)", () => {
     expect(panel).toContain("(r.now?.n ?? 0) > 0 || (r.before?.n ?? 0) > 0");
   });
 });
+
+describe("gộp trùng theo luật thực tế: cùng ca/lỗi/ngày ở lô quý và chuyên đề", () => {
+  it("cùng tên sheet, đủ ngày y lệnh và ngày trả kết quả → chỉ một lần", () => {
+    const a = row({ batch_id: "q", result_date: "2026-08-03" }), b = row({ batch_id: "t", result_date: "2026-08-03" });
+    expect(buildDashboard([a, b], batches, { year: "2026" }).total.n).toBe(1);
+  });
+  it("khác nội dung lỗi (mã quy tắc) thì giữ riêng, không gộp nhầm", () => {
+    const d = buildDashboard([row({ batch_id: "q" }), row({ batch_id: "t", rule_code: "BHXH_LOI_KHAC" })], batches, { year: "2026" });
+    expect(d.total.n).toBe(2);
+  });
+  it("khác mã liên kết thì không gộp", () => {
+    expect(buildDashboard([row({ batch_id: "q" }), row({ batch_id: "t", case_ref: "C2" })], batches, { year: "2026" }).total.n).toBe(2);
+  });
+  it("khi trùng, giữ số tiền lớn hơn", () => {
+    const d = buildDashboard([row({ batch_id: "q", amount_at_risk: 400 }), row({ batch_id: "t", amount_at_risk: 900 })], batches, { year: "2026" });
+    expect(d.total.n).toBe(1); expect(d.total.amount).toBe(900);
+  });
+});

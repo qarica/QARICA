@@ -242,7 +242,7 @@ async function importFlagged(ctx: { admin: any; organizationId: string; user: { 
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
   const desc = `BHXH nêu: ${topic}${parsed.note ? ` — ${parsed.note}` : ""}. Cần giải trình hoặc điều chỉnh.`;
   const amountOf = (l: { amount: number | null; refused_amount?: number | null; unit_price: number | null; quantity: number | null }) => { const a = l.refused_amount ?? l.amount ?? (l.unit_price !== null ? l.unit_price * (l.quantity ?? 1) : null); return a === null ? null : Math.round(a); };
-  const drafts = parsed.lines.map((l) => ({ l, key: `${l.case_ref.toLowerCase()}|${rule_code}|${l.item_code.toLowerCase()}|${l.order_date ?? today}` }));
+  const drafts = parsed.lines.map((l) => ({ l, key: `${l.case_ref.toLowerCase()}|${rule_code}|${l.item_code.toLowerCase()}|${l.order_date ?? l.result_date ?? today}|${l.result_date ?? ""}` }));
   const uniq = new Map(drafts.map((d) => [d.key, d.l]));
   // Độ phủ: ca BHXH nêu mà hệ thống đã cảnh báo trước bằng quy tắc khác (cùng mã ca).
   const flaggedCases = [...new Set([...uniq.values()].map((l) => l.case_ref.toLowerCase()))];
@@ -257,11 +257,11 @@ async function importFlagged(ctx: { admin: any; organizationId: string; user: { 
   const caseRefs = [...new Set([...uniq.values()].map((l) => l.case_ref))];
   for (const part of chunks(caseRefs)) {
     if (!batchId) break;
-    const { data } = await ctx.admin.from("bhyt_review_findings").select("case_ref,rule_code,item_code,review_date").eq("organization_id", org).eq("batch_id", batchId).eq("source", "IMPORT").eq("rule_code", rule_code).in("case_ref", part);
-    for (const e of (data ?? []) as any[]) existing.add(`${String(e.case_ref).toLowerCase()}|${e.rule_code}|${String(e.item_code ?? "").toLowerCase()}|${e.review_date}`);
+    const { data } = await ctx.admin.from("bhyt_review_findings").select("case_ref,rule_code,item_code,review_date,result_date").eq("organization_id", org).eq("batch_id", batchId).eq("source", "IMPORT").eq("rule_code", rule_code).in("case_ref", part);
+    for (const e of (data ?? []) as any[]) existing.add(`${String(e.case_ref).toLowerCase()}|${e.rule_code}|${String(e.item_code ?? "").toLowerCase()}|${e.review_date}|${e.result_date ?? ""}`);
   }
   const fresh = [...uniq.entries()].map(([k, l], i) => ({ k, l, row_no: rowOffset + i + 1 })).filter(({ k }) => !existing.has(k)).map(({ l, row_no }) => ({
-    batch_id: batchId, source_row_no: row_no, organization_id: org, review_date: l.order_date ?? today, department_id: l.department ? deptByName.get((translateDeptCode(l.department, deptCodes) ?? "").trim().toLowerCase()) ?? null : null,
+    batch_id: batchId, source_row_no: row_no, organization_id: org, review_date: l.order_date ?? l.result_date ?? today, result_date: l.result_date ?? null, department_id: l.department ? deptByName.get((translateDeptCode(l.department, deptCodes) ?? "").trim().toLowerCase()) ?? null : null,
     case_ref: l.case_ref, patient_code: l.patient_code ? String(l.patient_code).slice(0, 60) : null, issue_type, risk_level: "MEDIUM", amount_at_risk: amountOf(l), description: desc, source: "IMPORT", source_file: sourceFile, rule_code, item_code: l.item_code, item_name: l.item_name,
     created_by: ctx.user.id, updated_by: ctx.user.id, ordering_staff_code: l.ordering_staff, performing_staff_code: l.performing_staff,
   }));
