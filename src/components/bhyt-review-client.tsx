@@ -113,7 +113,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
     try { const j = await call(`/api/bhyt-review/batches${batchFilter ? `?id=${batchFilter}` : ""}`, "GET"); setBatches(j.batches ?? []); setGroups(j.groups ?? []); } catch { /* danh sách lô chỉ để lọc */ }
   }, [canManage, batchFilter]);
   useEffect(() => { loadBatches(); }, [loadBatches]);
-  const importFieldsError = () => !importKind ? "Chọn loại nhập (tự kiểm tra, chuyên đề, giám định quý, thanh tra hoặc khác) trước khi ghi." : !importLabel.trim() ? "Nhập tên lô (ví dụ: Giám định quý 3/2026)." : (importKind === "TOPIC" || importKind === "QUARTERLY" || importKind === "INSPECTION") && !importPeriod ? "Chọn quý của lô." : null;
+  const importFieldsError = () => !importKind ? "Chọn loại nhập (tự kiểm tra, BHXH gửi trước, chuyên đề, giám định quý, thanh tra hoặc khác) trước khi ghi." : !importLabel.trim() ? "Nhập tên lô (ví dụ: Giám định quý 3/2026)." : (importKind === "TOPIC" || importKind === "QUARTERLY" || importKind === "INSPECTION") && !importPeriod ? "Chọn quý của lô." : null;
   const createBatch = async (fileName: string): Promise<string> => (await call("/api/bhyt-review/batches", "POST", { kind: importKind, label: importLabel.trim(), period: importPeriod || null, object_type: importObject || null, source_file: fileName })).id;
 
   const [basicSalary, setBasicSalary] = useState("");
