@@ -1,0 +1,1071 @@
+// Siêu dữ liệu từng quy tắc theo Sổ tay BHYT (file bộ quy tắc v5): mã chuyên đề (loại chi phí + loại sai sót), ghi chú cấu hình và hướng dẫn xử lý bổ sung.
+// Chỉ là mô tả/phân loại để tra cứu và xuất Excel; logic của quy tắc nằm trong mã, không đọc từ đây.
+export const RULE_META: Record<string, { topic: string; config: string }> = {
+ "PRICE_ABOVE_NQ": {
+  "topic": "DL_AG",
+  "config": "ma_chuyen_de=DL_AG; chi_phi=DL; sai_sot=AG; so_sanh=DON_GIA_BV_vs_GIA_PHE_DUYET; xu_ly=giam_tru_phan_vuot"
+ },
+ "ICD_MISSING": {
+  "topic": "DL_DL",
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; bat_buoc_truong=MA_BENH_CHINH; kiem_tra_ma_di_kem=true"
+ },
+ "ICD_MISMATCH": {
+  "topic": "DL_SC",
+  "config": "ma_chuyen_de=DL_SC; chi_phi=DL; sai_sot=SC; doi_chieu=MA_BENH_vs_CHI_DINH_DV_THUOC_VTYT; ngoai_le=xet_nghiem_thuong_quy_benh_man_tinh"
+ },
+ "ICD_CONTRAINDICATED": {
+  "topic": "DL_SC",
+  "config": "ma_chuyen_de=DL_SC; chi_phi=DL; sai_sot=SC; doi_chieu=MA_BENH_vs_CHONG_CHI_DINH"
+ },
+ "TECHNIQUE_NOT_APPROVED_FOR_DEPT": {
+  "topic": "DV_KH",
+  "config": "ma_chuyen_de=DV_KH; chi_phi=DV; sai_sot=KH; can_cu=TT35_2016_Dieu3_TT50_2017; doi_chieu=danh_muc_ky_thuat_khoa"
+ },
+ "DUPLICATE_ITEM": {
+  "topic": "DL_CN",
+  "config": "ma_chuyen_de=DL_CN; chi_phi=DL; sai_sot=CN; khoa_trung=MA_LK_MA_CP_NGAY_YL"
+ },
+ "NOT_CONCURRENT": {
+  "topic": "DV_CN",
+  "config": "ma_chuyen_de=DV_CN; chi_phi=DV; sai_sot=CN; pham_vi=cung_ngay_hoac_cung_dot; giu_dich_vu=theo_chuyen_de_DVKT"
+ },
+ "LIMIT_EXCEEDED": {
+  "topic": "DL_SQ",
+  "config": "ma_chuyen_de=DL_SQ; chi_phi=DL; sai_sot=SQ; doi_chieu=SO_LUONG_BV_vs_DINH_MUC_GIOI_HAN"
+ },
+ "EXAM_WITH_ENT_ENDOSCOPY": {
+  "topic": "TK_CN",
+  "config": "ma_chuyen_de=TK_CN; chi_phi=TK; sai_sot=CN; loai_dich_vu=kham_TMH_vs_noi_soi_TMH; cung_ngay=true"
+ },
+ "EXAM_REPEATED_SPECIALTY": {
+  "topic": "TK_CN",
+  "config": "ma_chuyen_de=TK_CN; chi_phi=TK; sai_sot=CN; chuyen_khoa=RHM_YHCT_PHCN; can_cu=TT39_2024_Dieu4b"
+ },
+ "XML_BED_CODE_FORMAT": {
+  "topic": "DL_DL",
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; truong_xml=MA_GIUONG; chuan_xml=QD130_4750_3176_3556"
+ },
+ "XML_ICD_MAIN_MULTIPLE": {
+  "topic": "DL_DL",
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; truong_xml=MA_BENH_CHINH; so_luong_toi_da=1"
+ },
+ "XML_ICD_SECONDARY_OVER_12": {
+  "topic": "DL_DL",
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; truong_xml=MA_BENH_KT; max_ma_kem_theo=12"
+ },
+ "XML_COPAY_OVER_6TLCS": {
+  "topic": "DL_DL",
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; truong_xml=T_BNCCT_NGAY_MIEN_CCT_NAM_NAM_LIEN_TUC; can_cu=ND188_2025_Dieu18"
+ },
+ "XML_FIELD_TOO_LONG": {
+  "topic": "DL_DL",
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; kiem_tra=do_dai_chuoi_vs_kich_thuoc_toi_da_XML"
+ },
+ "XML_ICD_SEPARATOR": {
+  "topic": "DL_DL",
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; dau_phan_cach=;; ap_dung=MA_BENH_KT_MA_BENH_YHCT"
+ },
+ "XML_ICD_OTHER_OVERLAP": {
+  "topic": "DL_DL",
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; kiem_tra=trung_lap_MA_BENH_CHINH_MA_BENH_KT_MA_BENH_KHAC"
+ },
+ "XML_HUYEN_NOT_NULL": {
+  "topic": "DL_DL",
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; truong_xml=MA_HUYEN_CU_TRU; gia_tri_yeu_cau=null; chuan_xml=QD3556"
+ },
+ "XML_DOITUONG_KCB_INVALID": {
+  "topic": "DL_DM",
+  "config": "ma_chuyen_de=DL_DM; chi_phi=DL; sai_sot=DM; truong_xml=MA_DOITUONG_KCB; danh_muc=QD3276_QD_BYT"
+ },
+ "XML_DOITUONG_KCB_REDUCED_BENEFIT": {
+  "topic": "DL_ST",
+  "config": "ma_chuyen_de=DL_ST; chi_phi=DL; sai_sot=ST; truong_xml=MA_DOITUONG_KCB_MUC_HUONG; can_cu=Luat51_2024_Dieu22_ND188_2025_Dieu19_QD3276"
+ },
+ "XML_CHRONIC_VISIT_TYPE_01": {
+  "topic": "DL_TK",
+  "config": "ma_chuyen_de=DL_TK; chi_phi=DL; sai_sot=TK; truong_xml=MA_LOAI_KCB; doi_tuong=benh_man_tinh"
+ },
+ "XML_TOTAL_BALANCE": {
+  "topic": "DL_DL",
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; cong_thuc=T_TONGCHI_BV=T_TONGCHI_BH+T_NGUONKHAC+T_BNTT; T_TONGCHI_BH=T_BHTT+T_BNCCT"
+ },
+ "XML_PP_DIEU_TRI_BLANK": {
+  "topic": "DL_DL",
+  "config": "truong_xml=PP_DIEU_TRI; can_cu=TT25_2025_va_chuan_XML"
+ },
+ "XML_TRANSFER_IN_INCOMPLETE": {
+  "topic": "DL_DL",
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; truong_xml=MA_NOI_DI_Bang1_Bang13; can_cu=TT01_2025_PLIII_PLVI_QD3556"
+ },
+ "XML_TRANSFER_OUT_MISMATCH": {
+  "topic": "DL_DL",
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; truong_xml=MA_NOI_DEN_MA_LOAI_RV_MA_LYDO_CT; chuan_xml=QD3176_QD3556"
+ },
+ "DQ_RESULT_BEFORE_ORDER": {
+  "topic": "DL_DL",
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; nhom=chat_luong_du_lieu_XML; ma_quy_tac=DQ_RESULT_BEFORE_ORDER"
+ },
+ "DQ_RESULT_AFTER_DISCHARGE": {
+  "topic": "DL_DL",
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; nhom=chat_luong_du_lieu_XML; ma_quy_tac=DQ_RESULT_AFTER_DISCHARGE"
+ },
+ "DQ_ORDER_OUTSIDE_STAY": {
+  "topic": "DL_DL",
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; nhom=chat_luong_du_lieu_XML; ma_quy_tac=DQ_ORDER_OUTSIDE_STAY"
+ },
+ "DQ_ADMIT_AFTER_DISCHARGE": {
+  "topic": "DL_DL",
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; nhom=chat_luong_du_lieu_XML; ma_quy_tac=DQ_ADMIT_AFTER_DISCHARGE"
+ },
+ "DQ_CLS_NO_RESULT_DATE": {
+  "topic": "DL_DL",
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; nhom=chat_luong_du_lieu_XML; ma_quy_tac=DQ_CLS_NO_RESULT_DATE"
+ },
+ "DQ_INVALID_GENDER": {
+  "topic": "DL_DL",
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; truong_xml=GIOI_TINH; gia_tri_hop_le=1_2_3; can_cu=QD130_4750_3176_1931_3556"
+ },
+ "DQ_ZERO_TREAT_DAYS": {
+  "topic": "DL_DL",
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; nhom=chat_luong_du_lieu_XML; ma_quy_tac=DQ_ZERO_TREAT_DAYS"
+ },
+ "DQ_EXAM_AFTER_DEATH": {
+  "topic": "DL_DL",
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; nhom=chat_luong_du_lieu_XML; ma_quy_tac=DQ_EXAM_AFTER_DEATH"
+ },
+ "DQ_TREAT_DAYS_MISMATCH": {
+  "topic": "DL_DL",
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; truong_xml=SO_NGAY_DTRI_MA_LOAI_KCB_NGAY_VAO_NGAY_RA; can_cu=QD3176_QD3556_Bang1_STT39"
+ },
+ "DQ_LAST_ORDER_FAR_BEFORE_DISCHARGE": {
+  "topic": "DL_DL",
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; nguong_canh_bao_ngay=7; doi_chieu=NGAY_YL_cuoi_vs_NGAY_RA"
+ },
+ "BED_STATISTICAL_EXCESS": {
+  "topic": "TG_TK",
+  "config": "ma_chuyen_de=TG_TK; chi_phi=TG; sai_sot=TK; nhom=giuong_benh; ma_quy_tac=BED_STATISTICAL_EXCESS; can_cu=TT39_2024_va_chuan_XML"
+ },
+ "BED_SHORT_STAY": {
+  "topic": "TG_SQ",
+  "config": "ma_chuyen_de=TG_SQ; chi_phi=TG; sai_sot=SQ; nhom=giuong_benh; ma_quy_tac=BED_SHORT_STAY; can_cu=TT39_2024_va_chuan_XML"
+ },
+ "BED_FOLDING_FULL_PRICE": {
+  "topic": "TG_ST",
+  "config": "ma_chuyen_de=TG_ST; chi_phi=TG; sai_sot=ST; nhom=giuong_benh; ma_quy_tac=BED_FOLDING_FULL_PRICE; can_cu=TT39_2024_va_chuan_XML"
+ },
+ "BED_NO_CARE_DAY": {
+  "topic": "TG_SQ",
+  "config": "ma_chuyen_de=TG_SQ; chi_phi=TG; sai_sot=SQ; nhom=giuong_benh; ma_quy_tac=BED_NO_CARE_DAY; can_cu=TT39_2024_va_chuan_XML"
+ },
+ "BED_EARLY_DISCHARGE": {
+  "topic": "TG_SQ",
+  "config": "ma_chuyen_de=TG_SQ; chi_phi=TG; sai_sot=SQ; nhom=giuong_benh; ma_quy_tac=BED_EARLY_DISCHARGE; can_cu=TT39_2024_va_chuan_XML"
+ },
+ "BED_OVER_CAPACITY": {
+  "topic": "TG_ST",
+  "config": "ma_chuyen_de=TG_ST; chi_phi=TG; sai_sot=ST; nhom=giuong_benh; ma_quy_tac=BED_OVER_CAPACITY; can_cu=TT39_2024_va_chuan_XML"
+ },
+ "BED_SHARED_UNDERPAID_RATIO": {
+  "topic": "TG_ST",
+  "config": "ma_chuyen_de=TG_ST; chi_phi=TG; sai_sot=ST; nhom=giuong_benh; ma_quy_tac=BED_SHARED_UNDERPAID_RATIO; can_cu=TT39_2024_va_chuan_XML"
+ },
+ "BED_DAILY_TURNOVER_OVER_6": {
+  "topic": "TG_TK",
+  "config": "ma_chuyen_de=TG_TK; chi_phi=TG; sai_sot=TK; nhom=giuong_benh; ma_quy_tac=BED_DAILY_TURNOVER_OVER_6; can_cu=TT39_2024_va_chuan_XML"
+ },
+ "BED_DELIVERY_OVER_NORM": {
+  "topic": "TG_SQ",
+  "config": "ma_chuyen_de=TG_SQ; chi_phi=TG; sai_sot=SQ; nhom=giuong_benh; ma_quy_tac=BED_DELIVERY_OVER_NORM; can_cu=TT39_2024_va_chuan_XML"
+ },
+ "EXAM_IN_INPATIENT_WARD": {
+  "topic": "TK_KH",
+  "config": "ma_chuyen_de=TK_KH; chi_phi=TK; sai_sot=KH; nhom=cong_kham; ma_quy_tac=EXAM_IN_INPATIENT_WARD; can_cu=TT39_2024_Dieu4b_CV285"
+ },
+ "EXAM_EMERGENCY_ADMIT": {
+  "topic": "TK_KH",
+  "config": "ma_chuyen_de=TK_KH; chi_phi=TK; sai_sot=KH; nhom=cong_kham; ma_quy_tac=EXAM_EMERGENCY_ADMIT; can_cu=TT39_2024_Dieu4b_CV285"
+ },
+ "EXAM_PICKUP_ONLY": {
+  "topic": "TK_KH",
+  "config": "ma_chuyen_de=TK_KH; chi_phi=TK; sai_sot=KH; nhom=cong_kham; ma_quy_tac=EXAM_PICKUP_ONLY; can_cu=TT39_2024_Dieu4b_CV285"
+ },
+ "EXAM_OVER_CAPACITY": {
+  "topic": "TK_ST",
+  "config": "ma_chuyen_de=TK_ST; chi_phi=TK; sai_sot=ST; nhom=cong_kham; ma_quy_tac=EXAM_OVER_CAPACITY; can_cu=TT39_2024_Dieu4b_CV285"
+ },
+ "EXAM_AFTER_INPATIENT": {
+  "topic": "TK_KH",
+  "config": "ma_chuyen_de=TK_KH; chi_phi=TK; sai_sot=KH; nhom=cong_kham; ma_quy_tac=EXAM_AFTER_INPATIENT; can_cu=TT39_2024_Dieu4b_CV285"
+ },
+ "EXAM_CHRONIC_UNDER_3W": {
+  "topic": "TK_KC",
+  "config": "ma_chuyen_de=TK_KC; chi_phi=TK; sai_sot=KC; nhom=cong_kham; ma_quy_tac=EXAM_CHRONIC_UNDER_3W; can_cu=TT39_2024_Dieu4b_CV285"
+ },
+ "EXAM_SECOND_SPECIALTY_FULL_PRICE": {
+  "topic": "TK_ST",
+  "config": "ma_chuyen_de=TK_ST; chi_phi=TK; sai_sot=ST; nhom=cong_kham; ma_quy_tac=EXAM_SECOND_SPECIALTY_FULL_PRICE; can_cu=TT39_2024_Dieu4b_CV285"
+ },
+ "LAB_PAIR_CBC_WITH_HEMATOGRAM": {
+  "topic": "XN_CN",
+  "config": "ma_chuyen_de=XN_CN; chi_phi=XN; sai_sot=CN; nhom=xet_nghiem_thuoc_vtyt_khong_dong_thoi; pham_vi=cung_ngay_yl; ma_quy_tac=LAB_PAIR_CBC_WITH_HEMATOGRAM"
+ },
+ "LAB_PAIR_CBC_WITH_MANUAL_PLATELET": {
+  "topic": "XN_CN",
+  "config": "ma_chuyen_de=XN_CN; chi_phi=XN; sai_sot=CN; nhom=xet_nghiem_thuoc_vtyt_khong_dong_thoi; pham_vi=cung_ngay_yl; ma_quy_tac=LAB_PAIR_CBC_WITH_MANUAL_PLATELET"
+ },
+ "LAB_PAIR_RETICULOCYTE_WITH_HEMATOGRAM_MARROW": {
+  "topic": "XN_CN",
+  "config": "ma_chuyen_de=XN_CN; chi_phi=XN; sai_sot=CN; nhom=xet_nghiem_thuoc_vtyt_khong_dong_thoi; pham_vi=cung_ngay_yl; ma_quy_tac=LAB_PAIR_RETICULOCYTE_WITH_HEMATOGRAM_MARROW"
+ },
+ "LAB_PAIR_BACTERIAL_CULTURE_WITH_GRAM_STAIN": {
+  "topic": "XN_CN",
+  "config": "ma_chuyen_de=XN_CN; chi_phi=XN; sai_sot=CN; nhom=xet_nghiem_thuoc_vtyt_khong_dong_thoi; pham_vi=cung_ngay_yl; ma_quy_tac=LAB_PAIR_BACTERIAL_CULTURE_WITH_GRAM_STAIN"
+ },
+ "LAB_PAIR_IONIZED_CALCIUM_WITH_TOTAL_CALCIUM": {
+  "topic": "XN_CN",
+  "config": "ma_chuyen_de=XN_CN; chi_phi=XN; sai_sot=CN; nhom=xet_nghiem_thuoc_vtyt_khong_dong_thoi; pham_vi=cung_ngay_yl; ma_quy_tac=LAB_PAIR_IONIZED_CALCIUM_WITH_TOTAL_CALCIUM"
+ },
+ "LAB_PAIR_BLOOD_GAS_WITH_ELECTROLYTE_LACTATE": {
+  "topic": "XN_CN",
+  "config": "ma_chuyen_de=XN_CN; chi_phi=XN; sai_sot=CN; nhom=xet_nghiem_thuoc_vtyt_khong_dong_thoi; pham_vi=cung_ngay_yl; ma_quy_tac=LAB_PAIR_BLOOD_GAS_WITH_ELECTROLYTE_LACTATE"
+ },
+ "LAB_PAIR_DENGUE_NS1_WITH_IGM_IGG": {
+  "topic": "XN_CN",
+  "config": "ma_chuyen_de=XN_CN; chi_phi=XN; sai_sot=CN; nhom=xet_nghiem_thuoc_vtyt_khong_dong_thoi; pham_vi=cung_ngay_yl; ma_quy_tac=LAB_PAIR_DENGUE_NS1_WITH_IGM_IGG"
+ },
+ "LAB_PAIR_CHLAMYDIA_RAPID_WITH_VAGINAL_SMEAR": {
+  "topic": "XN_CN",
+  "config": "ma_chuyen_de=XN_CN; chi_phi=XN; sai_sot=CN; nhom=xet_nghiem_thuoc_vtyt_khong_dong_thoi; pham_vi=cung_ngay_yl; ma_quy_tac=LAB_PAIR_CHLAMYDIA_RAPID_WITH_VAGINAL_SMEAR"
+ },
+ "LAB_PAIR_HP_RAPID_WITH_STOMACH_ENDOSCOPY": {
+  "topic": "XN_CN",
+  "config": "ma_chuyen_de=XN_CN; chi_phi=XN; sai_sot=CN; nhom=xet_nghiem_thuoc_vtyt_khong_dong_thoi; pham_vi=cung_ngay_yl; ma_quy_tac=LAB_PAIR_HP_RAPID_WITH_STOMACH_ENDOSCOPY"
+ },
+ "LAB_PAIR_HP_GIEMSA_WITH_STOMACH_BIOPSY": {
+  "topic": "XN_CN",
+  "config": "ma_chuyen_de=XN_CN; chi_phi=XN; sai_sot=CN; nhom=xet_nghiem_thuoc_vtyt_khong_dong_thoi; pham_vi=cung_ngay_yl; ma_quy_tac=LAB_PAIR_HP_GIEMSA_WITH_STOMACH_BIOPSY"
+ },
+ "LAB_PAIR_OXYGEN_WITH_VENTILATOR": {
+  "topic": "XN_CN",
+  "config": "ma_chuyen_de=XN_CN; chi_phi=XN; sai_sot=CN; nhom=xet_nghiem_thuoc_vtyt_khong_dong_thoi; pham_vi=cung_ngay_yl; ma_quy_tac=LAB_PAIR_OXYGEN_WITH_VENTILATOR"
+ },
+ "LAB_PAIR_ANESTHETIC_IN_SURGERY_PRICE": {
+  "topic": "XN_CC",
+  "config": "ma_chuyen_de=XN_CC; chi_phi=XN; sai_sot=CC; nhom=xet_nghiem_thuoc_vtyt_khong_dong_thoi; pham_vi=cung_ngay_yl; ma_quy_tac=LAB_PAIR_ANESTHETIC_IN_SURGERY_PRICE"
+ },
+ "LAB_PAIR_ANTICOAGULANT_IN_DIALYSIS": {
+  "topic": "XN_CC",
+  "config": "ma_chuyen_de=XN_CC; chi_phi=XN; sai_sot=CC; nhom=xet_nghiem_thuoc_vtyt_khong_dong_thoi; pham_vi=cung_ngay_yl; ma_quy_tac=LAB_PAIR_ANTICOAGULANT_IN_DIALYSIS"
+ },
+ "LAB_PAIR_OXYTOCIN_IN_DELIVERY": {
+  "topic": "XN_CC",
+  "config": "ma_chuyen_de=XN_CC; chi_phi=XN; sai_sot=CC; nhom=xet_nghiem_thuoc_vtyt_khong_dong_thoi; pham_vi=cung_ngay_yl; ma_quy_tac=LAB_PAIR_OXYTOCIN_IN_DELIVERY"
+ },
+ "LAB_PAIR_VITAMIN_K1_IN_DELIVERY": {
+  "topic": "XN_CC",
+  "config": "ma_chuyen_de=XN_CC; chi_phi=XN; sai_sot=CC; nhom=xet_nghiem_thuoc_vtyt_khong_dong_thoi; pham_vi=cung_ngay_yl; ma_quy_tac=LAB_PAIR_VITAMIN_K1_IN_DELIVERY"
+ },
+ "LAB_PAIR_MRI_CONTRAST_IN_PRICE": {
+  "topic": "XN_CC",
+  "config": "ma_chuyen_de=XN_CC; chi_phi=XN; sai_sot=CC; nhom=xet_nghiem_thuoc_vtyt_khong_dong_thoi; pham_vi=cung_ngay_yl; ma_quy_tac=LAB_PAIR_MRI_CONTRAST_IN_PRICE"
+ },
+ "LAB_PAIR_INJECTION_SUPPLIES_WITH_INJECTION_SERVICE": {
+  "topic": "VT_CN",
+  "config": "ma_chuyen_de=VT_CN; chi_phi=VT; sai_sot=CN; nhom=xet_nghiem_thuoc_vtyt_khong_dong_thoi; pham_vi=cung_ngay_yl; ma_quy_tac=LAB_PAIR_INJECTION_SUPPLIES_WITH_INJECTION_SERVICE"
+ },
+ "LAB_INTERVAL_LIPID_PANEL_60D": {
+  "topic": "XN_KC",
+  "config": "ma_chuyen_de=XN_KC; chi_phi=XN; sai_sot=KC; nhom=tan_suat_xet_nghiem_thuoc; kiem_tra=khoang_cach_ngay_giua_2_lan; ma_quy_tac=LAB_INTERVAL_LIPID_PANEL_60D"
+ },
+ "LAB_INTERVAL_CBC_180D_CHRONIC": {
+  "topic": "XN_KC",
+  "config": "ma_chuyen_de=XN_KC; chi_phi=XN; sai_sot=KC; nhom=tan_suat_xet_nghiem_thuoc; kiem_tra=khoang_cach_ngay_giua_2_lan; ma_quy_tac=LAB_INTERVAL_CBC_180D_CHRONIC"
+ },
+ "LAB_INTERVAL_CREATININE_1Y_NO_KIDNEY": {
+  "topic": "XN_KC",
+  "config": "ma_chuyen_de=XN_KC; chi_phi=XN; sai_sot=KC; nhom=tan_suat_xet_nghiem_thuoc; kiem_tra=khoang_cach_ngay_giua_2_lan; ma_quy_tac=LAB_INTERVAL_CREATININE_1Y_NO_KIDNEY"
+ },
+ "LAB_INTERVAL_HBV_VIRAL_LOAD_90D": {
+  "topic": "XN_KC",
+  "config": "ma_chuyen_de=XN_KC; chi_phi=XN; sai_sot=KC; nhom=tan_suat_xet_nghiem_thuoc; kiem_tra=khoang_cach_ngay_giua_2_lan; ma_quy_tac=LAB_INTERVAL_HBV_VIRAL_LOAD_90D"
+ },
+ "LAB_INTERVAL_HCV_VIRAL_LOAD_140D": {
+  "topic": "XN_KC",
+  "config": "ma_chuyen_de=XN_KC; chi_phi=XN; sai_sot=KC; nhom=tan_suat_xet_nghiem_thuoc; kiem_tra=khoang_cach_ngay_giua_2_lan; ma_quy_tac=LAB_INTERVAL_HCV_VIRAL_LOAD_140D"
+ },
+ "LAB_INTERVAL_HBA1C_90D": {
+  "topic": "XN_KC",
+  "config": "ma_chuyen_de=XN_KC; chi_phi=XN; sai_sot=KC; nhom=tan_suat_xet_nghiem_thuoc; kiem_tra=khoang_cach_ngay_giua_2_lan; ma_quy_tac=LAB_INTERVAL_HBA1C_90D"
+ },
+ "LAB_INTERVAL_AFP_90D_NO_LIVER_CA": {
+  "topic": "XN_KC",
+  "config": "ma_chuyen_de=XN_KC; chi_phi=XN; sai_sot=KC; nhom=tan_suat_xet_nghiem_thuoc; kiem_tra=khoang_cach_ngay_giua_2_lan; ma_quy_tac=LAB_INTERVAL_AFP_90D_NO_LIVER_CA"
+ },
+ "LAB_INTERVAL_URIC_ACID_90D": {
+  "topic": "XN_KC",
+  "config": "ma_chuyen_de=XN_KC; chi_phi=XN; sai_sot=KC; nhom=tan_suat_xet_nghiem_thuoc; kiem_tra=khoang_cach_ngay_giua_2_lan; ma_quy_tac=LAB_INTERVAL_URIC_ACID_90D"
+ },
+ "LAB_INTERVAL_DIALYSIS_CBC_30D": {
+  "topic": "XN_KC",
+  "config": "ma_chuyen_de=XN_KC; chi_phi=XN; sai_sot=KC; nhom=tan_suat_xet_nghiem_thuoc; kiem_tra=khoang_cach_ngay_giua_2_lan; ma_quy_tac=LAB_INTERVAL_DIALYSIS_CBC_30D"
+ },
+ "LAB_INTERVAL_UACR_90D": {
+  "topic": "XN_KC",
+  "config": "ma_chuyen_de=XN_KC; chi_phi=XN; sai_sot=KC; nhom=tan_suat_xet_nghiem_thuoc; kiem_tra=khoang_cach_ngay_giua_2_lan; ma_quy_tac=LAB_INTERVAL_UACR_90D"
+ },
+ "LAB_INTERVAL_PALONOSETRON_7D": {
+  "topic": "TH_KC",
+  "config": "ma_chuyen_de=TH_KC; chi_phi=TH; sai_sot=KC; nhom=tan_suat_xet_nghiem_thuoc; kiem_tra=khoang_cach_ngay_giua_2_lan; ma_quy_tac=LAB_INTERVAL_PALONOSETRON_7D"
+ },
+ "LAB_INTERVAL_RANIBIZUMAB_28D": {
+  "topic": "TH_KC",
+  "config": "ma_chuyen_de=TH_KC; chi_phi=TH; sai_sot=KC; nhom=tan_suat_xet_nghiem_thuoc; kiem_tra=khoang_cach_ngay_giua_2_lan; ma_quy_tac=LAB_INTERVAL_RANIBIZUMAB_28D"
+ },
+ "LAB_NEED_LIPID_PANEL_NO_DISORDER": {
+  "topic": "XN_SC",
+  "config": "ma_chuyen_de=XN_SC; chi_phi=XN; sai_sot=SC; nhom=chi_dinh_xet_nghiem_thuoc; doi_chieu=ICD_va_dich_vu_dieu_tri; ma_quy_tac=LAB_NEED_LIPID_PANEL_NO_DISORDER"
+ },
+ "LAB_NEED_HBSAG_HCV_RAPID_NO_LIVER_DISEASE": {
+  "topic": "XN_SC",
+  "config": "ma_chuyen_de=XN_SC; chi_phi=XN; sai_sot=SC; nhom=chi_dinh_xet_nghiem_thuoc; doi_chieu=ICD_va_dich_vu_dieu_tri; ma_quy_tac=LAB_NEED_HBSAG_HCV_RAPID_NO_LIVER_DISEASE"
+ },
+ "LAB_NEED_CULTURE_BACTERIAL_NO_ANTIBIOTIC": {
+  "topic": "XN_SC",
+  "config": "ma_chuyen_de=XN_SC; chi_phi=XN; sai_sot=SC; nhom=chi_dinh_xet_nghiem_thuoc; doi_chieu=ICD_va_dich_vu_dieu_tri; ma_quy_tac=LAB_NEED_CULTURE_BACTERIAL_NO_ANTIBIOTIC"
+ },
+ "LAB_NEED_CULTURE_FUNGAL_NO_ANTIFUNGAL": {
+  "topic": "XN_SC",
+  "config": "ma_chuyen_de=XN_SC; chi_phi=XN; sai_sot=SC; nhom=chi_dinh_xet_nghiem_thuoc; doi_chieu=ICD_va_dich_vu_dieu_tri; ma_quy_tac=LAB_NEED_CULTURE_FUNGAL_NO_ANTIFUNGAL"
+ },
+ "LAB_NEED_ABO_RH_NO_SURGERY_TRANSFUSION": {
+  "topic": "XN_SC",
+  "config": "ma_chuyen_de=XN_SC; chi_phi=XN; sai_sot=SC; nhom=chi_dinh_xet_nghiem_thuoc; doi_chieu=ICD_va_dich_vu_dieu_tri; ma_quy_tac=LAB_NEED_ABO_RH_NO_SURGERY_TRANSFUSION"
+ },
+ "LAB_NEED_COAGULATION_NO_SURGERY_TRANSFUSION": {
+  "topic": "XN_SC",
+  "config": "ma_chuyen_de=XN_SC; chi_phi=XN; sai_sot=SC; nhom=chi_dinh_xet_nghiem_thuoc; doi_chieu=ICD_va_dich_vu_dieu_tri; ma_quy_tac=LAB_NEED_COAGULATION_NO_SURGERY_TRANSFUSION"
+ },
+ "LAB_NEED_TROPONIN_NO_CARDIAC": {
+  "topic": "XN_SC",
+  "config": "ma_chuyen_de=XN_SC; chi_phi=XN; sai_sot=SC; nhom=chi_dinh_xet_nghiem_thuoc; doi_chieu=ICD_va_dich_vu_dieu_tri; ma_quy_tac=LAB_NEED_TROPONIN_NO_CARDIAC"
+ },
+ "LAB_NEED_PRO_GRP_NO_SCLC": {
+  "topic": "XN_SC",
+  "config": "ma_chuyen_de=XN_SC; chi_phi=XN; sai_sot=SC; nhom=chi_dinh_xet_nghiem_thuoc; doi_chieu=ICD_va_dich_vu_dieu_tri; ma_quy_tac=LAB_NEED_PRO_GRP_NO_SCLC"
+ },
+ "LAB_NEED_ALPHA_CHYMOTRYPSIN_NO_EDEMA_CAUSE": {
+  "topic": "XN_SC",
+  "config": "ma_chuyen_de=XN_SC; chi_phi=XN; sai_sot=SC; nhom=chi_dinh_xet_nghiem_thuoc; doi_chieu=ICD_va_dich_vu_dieu_tri; ma_quy_tac=LAB_NEED_ALPHA_CHYMOTRYPSIN_NO_EDEMA_CAUSE"
+ },
+ "DRUG_INDIC_AMOXICILLIN_SULBACTAM_INJ": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_AMOXICILLIN_SULBACTAM_INJ"
+ },
+ "DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL"
+ },
+ "DRUG_INDIC_GLUCOSAMINE_NOT_KNEE_OA": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_GLUCOSAMINE_NOT_KNEE_OA"
+ },
+ "DRUG_CONTRA_DIACEREIN_OUT_OF_SCOPE": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_CONTRA_DIACEREIN_OUT_OF_SCOPE"
+ },
+ "DRUG_INDIC_NIMODIPINE_NOT_SAH": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_NIMODIPINE_NOT_SAH"
+ },
+ "DRUG_INDIC_PIRACETAM_INJ_NOT_MYOCLONUS": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_PIRACETAM_INJ_NOT_MYOCLONUS"
+ },
+ "DRUG_INDIC_VINPOCETINE_NOT_VASCULAR_DEMENTIA": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_VINPOCETINE_NOT_VASCULAR_DEMENTIA"
+ },
+ "DRUG_INDIC_THIOCTIC_NOT_DIABETIC_NEUROPATHY": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_THIOCTIC_NOT_DIABETIC_NEUROPATHY"
+ },
+ "DRUG_INDIC_ALFUZOSIN_NOT_BPH": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_ALFUZOSIN_NOT_BPH"
+ },
+ "DRUG_INDIC_ORNITHINE_ASPARTATE_NOT_HEPATIC_ENCEPHALOPATHY": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_ORNITHINE_ASPARTATE_NOT_HEPATIC_ENCEPHALOPATHY"
+ },
+ "DRUG_INDIC_AMINOLEBAN_NOT_HEPATIC_ENCEPHALOPATHY": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_AMINOLEBAN_NOT_HEPATIC_ENCEPHALOPATHY"
+ },
+ "DRUG_INDIC_SILYMARIN_NOT_LIVER": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_SILYMARIN_NOT_LIVER"
+ },
+ "DRUG_INDIC_MECLOFENOXATE_OUT_OF_SCOPE": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_MECLOFENOXATE_OUT_OF_SCOPE"
+ },
+ "DRUG_INDIC_PEPTIDE_NEURO_OUT_OF_SCOPE": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_PEPTIDE_NEURO_OUT_OF_SCOPE"
+ },
+ "DRUG_INDIC_ACID_SUPPRESSION_NO_GI_DX": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_ACID_SUPPRESSION_NO_GI_DX"
+ },
+ "DRUG_CONTRA_CORYOL_CONTRAINDICATED": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_CONTRA_CORYOL_CONTRAINDICATED"
+ },
+ "DRUG_CONTRA_VITAMIN_3B_IN_MALIGNANCY": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_CONTRA_VITAMIN_3B_IN_MALIGNANCY"
+ },
+ "DRUG_CONTRA_URSODEOXYCHOLIC_CONTRAINDICATED": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_CONTRA_URSODEOXYCHOLIC_CONTRAINDICATED"
+ },
+ "DRUG_CONTRA_METFORMIN_CONTRAINDICATED": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_CONTRA_METFORMIN_CONTRAINDICATED"
+ },
+ "DRUG_CONTRA_IVABRADINE_CONTRAINDICATED": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_CONTRA_IVABRADINE_CONTRAINDICATED"
+ },
+ "DRUG_CONTRA_GLICLAZIDE_METFORMIN_CONTRAINDICATED": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_CONTRA_GLICLAZIDE_METFORMIN_CONTRAINDICATED"
+ },
+ "DRUG_CONTRA_DICLOFENAC_CONTRAINDICATED": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_CONTRA_DICLOFENAC_CONTRAINDICATED"
+ },
+ "DRUG_CONTRA_CALCIUM_VITAMIN_D_CONTRAINDICATED": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_CONTRA_CALCIUM_VITAMIN_D_CONTRAINDICATED"
+ },
+ "DRUG_SAFETY_ICD": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_SAFETY_ICD"
+ },
+ "DRUG_SAFETY_AGE": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_SAFETY_AGE"
+ },
+ "DRUG_SAFETY_PAIR": {
+  "topic": "TH_CN",
+  "config": "ma_chuyen_de=TH_CN; chi_phi=TH; sai_sot=CN; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_SAFETY_PAIR"
+ },
+ "DRUG_AGE_MAX_DIACEREIN": {
+  "topic": "TH_SQ",
+  "config": "ma_chuyen_de=TH_SQ; chi_phi=TH; sai_sot=SQ; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_AGE_MAX_DIACEREIN"
+ },
+ "LAB_AFB_OVER_2_PER_DAY": {
+  "topic": "XN_SQ",
+  "config": "ma_chuyen_de=XN_SQ; chi_phi=XN; sai_sot=SQ; nhom=thong_bao_BHXH_BYT; ma_quy_tac=LAB_AFB_OVER_2_PER_DAY"
+ },
+ "LAB_CROSSMATCH_OVER_UNITS": {
+  "topic": "XN_SQ",
+  "config": "ma_chuyen_de=XN_SQ; chi_phi=XN; sai_sot=SQ; nhom=thong_bao_BHXH_BYT; ma_quy_tac=LAB_CROSSMATCH_OVER_UNITS"
+ },
+ "LAB_LDL_WITH_LIPID_PANEL": {
+  "topic": "XN_KH",
+  "config": "ma_chuyen_de=XN_KH; chi_phi=XN; sai_sot=KH; nhom=thong_bao_BHXH_BYT; ma_quy_tac=LAB_LDL_WITH_LIPID_PANEL"
+ },
+ "LAB_GLOBULIN_WITH_PROTEIN_ALBUMIN": {
+  "topic": "XN_KH",
+  "config": "ma_chuyen_de=XN_KH; chi_phi=XN; sai_sot=KH; nhom=thong_bao_BHXH_BYT; ma_quy_tac=LAB_GLOBULIN_WITH_PROTEIN_ALBUMIN"
+ },
+ "LAB_BILIRUBIN_INDIRECT_WITH_TOTAL_DIRECT": {
+  "topic": "XN_KH",
+  "config": "ma_chuyen_de=XN_KH; chi_phi=XN; sai_sot=KH; nhom=thong_bao_BHXH_BYT; ma_quy_tac=LAB_BILIRUBIN_INDIRECT_WITH_TOTAL_DIRECT"
+ },
+ "LAB_AG_RATIO_WITH_ALBUMIN_GLOBULIN": {
+  "topic": "XN_ST",
+  "config": "ma_chuyen_de=XN_ST; chi_phi=XN; sai_sot=ST; nhom=thong_bao_BHXH_BYT; ma_quy_tac=LAB_AG_RATIO_WITH_ALBUMIN_GLOBULIN"
+ },
+ "LAB_CRP_WITH_PROCALCITONIN": {
+  "topic": "XN_KH",
+  "config": "ma_chuyen_de=XN_KH; chi_phi=XN; sai_sot=KH; nhom=thong_bao_BHXH_BYT; ma_quy_tac=LAB_CRP_WITH_PROCALCITONIN"
+ },
+ "VTYT_IOL_OVER_EYES": {
+  "topic": "VT_SQ",
+  "config": "ma_chuyen_de=VT_SQ; chi_phi=VT; sai_sot=SQ; nhom=vtyt_tbyt_mau; can_cu=TT04_2017_TT24_2025_TT15_2023; ma_quy_tac=VTYT_IOL_OVER_EYES"
+ },
+ "BLOOD_PRICE_OVER_MAX": {
+  "topic": "VT_AG",
+  "config": "ma_chuyen_de=VT_AG; chi_phi=VT; sai_sot=AG; nhom=vtyt_tbyt_mau; can_cu=QD3833_2024_TT15_2023; ma_quy_tac=BLOOD_PRICE_OVER_MAX"
+ },
+ "VTYT_IOL_OVER_PRICE_CAP": {
+  "topic": "VT_AG",
+  "config": "ma_chuyen_de=VT_AG; chi_phi=VT; sai_sot=AG; nhom=vtyt_tbyt_mau; can_cu=TT04_2017_TT24_2025_TT15_2023; ma_quy_tac=VTYT_IOL_OVER_PRICE_CAP"
+ },
+ "VTYT_STENT_MULTI_PAYMENT": {
+  "topic": "VT_ST",
+  "config": "ma_chuyen_de=VT_ST; chi_phi=VT; sai_sot=ST; nhom=vtyt_tbyt_mau; can_cu=TT04_2017_TT24_2025_TT15_2023; ma_quy_tac=VTYT_STENT_MULTI_PAYMENT"
+ },
+ "VTYT_TOTAL_OVER_45_SALARY": {
+  "topic": "VT_SQ",
+  "config": "ma_chuyen_de=VT_SQ; chi_phi=VT; sai_sot=SQ; nhom=vtyt_tbyt_mau; can_cu=TT04_2017_TT24_2025_TT15_2023; ma_quy_tac=VTYT_TOTAL_OVER_45_SALARY"
+ },
+ "PTTT_MULTI_PROCEDURE_RATIO": {
+  "topic": "PT_ST",
+  "config": "ma_chuyen_de=PT_ST; chi_phi=PT; sai_sot=ST; nhom=pttt_cdha; can_cu=TT35_2016_TT39_2024_chuyen_de; ma_quy_tac=PTTT_MULTI_PROCEDURE_RATIO"
+ },
+ "PTTT_ENDODONTIC_NO_XRAY": {
+  "topic": "PT_SC",
+  "config": "ma_chuyen_de=PT_SC; chi_phi=PT; sai_sot=SC; nhom=pttt_cdha; can_cu=TT35_2016_TT39_2024_chuyen_de; ma_quy_tac=PTTT_ENDODONTIC_NO_XRAY"
+ },
+ "CDHA_US_AFTER_DELIVERY": {
+  "topic": "CD_SC",
+  "config": "ma_chuyen_de=CD_SC; chi_phi=CD; sai_sot=SC; nhom=pttt_cdha; can_cu=TT35_2016_TT39_2024_chuyen_de; ma_quy_tac=CDHA_US_AFTER_DELIVERY"
+ },
+ "CDHA_CT64_MULTI_PER_DAY": {
+  "topic": "CD_TK",
+  "config": "ma_chuyen_de=CD_TK; chi_phi=CD; sai_sot=TK; nhom=pttt_cdha; can_cu=TT35_2016_TT39_2024_chuyen_de; ma_quy_tac=CDHA_CT64_MULTI_PER_DAY"
+ },
+ "CDHA_CT_CONTRAST_WITHOUT_DRUG": {
+  "topic": "CD_TK",
+  "config": "ma_chuyen_de=CD_TK; chi_phi=CD; sai_sot=TK; nhom=pttt_cdha; can_cu=TT35_2016_TT39_2024_chuyen_de; ma_quy_tac=CDHA_CT_CONTRAST_WITHOUT_DRUG"
+ },
+ "CDHA_INTERVAL_ULTRASOUND_ABDOMEN_90D": {
+  "topic": "CD_KC",
+  "config": "ma_chuyen_de=CD_KC; chi_phi=CD; sai_sot=KC; nhom=pttt_cdha; can_cu=TT35_2016_TT39_2024_chuyen_de; ma_quy_tac=CDHA_INTERVAL_ULTRASOUND_ABDOMEN_90D"
+ },
+ "CDHA_INTERVAL_ECG_90D_CHRONIC": {
+  "topic": "CD_KC",
+  "config": "ma_chuyen_de=CD_KC; chi_phi=CD; sai_sot=KC; nhom=pttt_cdha; can_cu=TT35_2016_TT39_2024_chuyen_de; ma_quy_tac=CDHA_INTERVAL_ECG_90D_CHRONIC"
+ },
+ "CDHA_INTERVAL_DEXA_2Y": {
+  "topic": "CD_KC",
+  "config": "ma_chuyen_de=CD_KC; chi_phi=CD; sai_sot=KC; nhom=pttt_cdha; can_cu=TT35_2016_TT39_2024_chuyen_de; ma_quy_tac=CDHA_INTERVAL_DEXA_2Y"
+ },
+ "CDHA_INTERVAL_PET_CT_1Y": {
+  "topic": "CD_KC",
+  "config": "ma_chuyen_de=CD_KC; chi_phi=CD; sai_sot=KC; nhom=pttt_cdha; can_cu=TT35_2016_TT39_2024_chuyen_de; ma_quy_tac=CDHA_INTERVAL_PET_CT_1Y"
+ },
+ "REF_DRUG_NOT_IN_CATALOG": {
+  "topic": "TH_DM",
+  "config": "ma_chuyen_de=TH_DM; chi_phi=TH; sai_sot=DM; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_DRUG_NOT_IN_CATALOG"
+ },
+ "REF_DRUG_WRONG_GRADE": {
+  "topic": "TH_SH",
+  "config": "ma_chuyen_de=TH_SH; chi_phi=TH; sai_sot=SH; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_DRUG_WRONG_GRADE"
+ },
+ "REF_VTYT_NOT_IN_CATALOG": {
+  "topic": "VT_DM",
+  "config": "ma_chuyen_de=VT_DM; chi_phi=VT; sai_sot=DM; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_VTYT_NOT_IN_CATALOG"
+ },
+ "REF_VTYT_PAY_SEPARATELY": {
+  "topic": "VT_CC",
+  "config": "ma_chuyen_de=VT_CC; chi_phi=VT; sai_sot=CC; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_VTYT_PAY_SEPARATELY"
+ },
+ "REF_VTYT_NO_PROCEDURE": {
+  "topic": "VT_CC",
+  "config": "ma_chuyen_de=VT_CC; chi_phi=VT; sai_sot=CC; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_VTYT_NO_PROCEDURE"
+ },
+ "REF_VTYT_OVER_LIMIT": {
+  "topic": "VT_SQ",
+  "config": "ma_chuyen_de=VT_SQ; chi_phi=VT; sai_sot=SQ; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_VTYT_OVER_LIMIT"
+ },
+ "REF_EQUIP_UNKNOWN_DEVICE": {
+  "topic": "DV_DM",
+  "config": "ma_chuyen_de=DV_DM; chi_phi=DV; sai_sot=DM; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_EQUIP_UNKNOWN_DEVICE"
+ },
+ "REF_EQUIP_NO_DEVICE": {
+  "topic": "DV_KH",
+  "config": "ma_chuyen_de=DV_KH; chi_phi=DV; sai_sot=KH; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_EQUIP_NO_DEVICE"
+ },
+ "REF_EQUIP_INSPECTION_EXPIRED": {
+  "topic": "DV_SQ",
+  "config": "ma_chuyen_de=DV_SQ; chi_phi=DV; sai_sot=SQ; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_EQUIP_INSPECTION_EXPIRED"
+ },
+ "REF_EQUIP_OVER_CAPACITY": {
+  "topic": "DV_ST",
+  "config": "ma_chuyen_de=DV_ST; chi_phi=DV; sai_sot=ST; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_EQUIP_OVER_CAPACITY"
+ },
+ "REF_FILM_OVER_STOCK": {
+  "topic": "VT_TK",
+  "config": "ma_chuyen_de=VT_TK; chi_phi=VT; sai_sot=TK; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_FILM_OVER_STOCK"
+ },
+ "REF_STAFF_UNKNOWN": {
+  "topic": "DV_DM",
+  "config": "ma_chuyen_de=DV_DM; chi_phi=DV; sai_sot=DM; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_STAFF_UNKNOWN"
+ },
+ "REF_STAFF_LICENSE_EXPIRED": {
+  "topic": "DV_SQ",
+  "config": "ma_chuyen_de=DV_SQ; chi_phi=DV; sai_sot=SQ; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_STAFF_LICENSE_EXPIRED"
+ },
+ "REF_STAFF_OTHER_SITE": {
+  "topic": "DV_KH",
+  "config": "ma_chuyen_de=DV_KH; chi_phi=DV; sai_sot=KH; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_STAFF_OTHER_SITE"
+ },
+ "REF_STAFF_OUT_OF_SCOPE": {
+  "topic": "DV_SQ",
+  "config": "ma_chuyen_de=DV_SQ; chi_phi=DV; sai_sot=SQ; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_STAFF_OUT_OF_SCOPE"
+ },
+ "REF_CARD_OUTSIDE_VALIDITY": {
+  "topic": "DL_SQ",
+  "config": "ma_chuyen_de=DL_SQ; chi_phi=DL; sai_sot=SQ; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_CARD_OUTSIDE_VALIDITY"
+ },
+ "REF_CARD_MULTI_PER_PATIENT": {
+  "topic": "DL_SQ",
+  "config": "ma_chuyen_de=DL_SQ; chi_phi=DL; sai_sot=SQ; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_CARD_MULTI_PER_PATIENT"
+ },
+ "REF_LAB_ALBUMIN_ABOVE_THRESHOLD": {
+  "topic": "TH_SC",
+  "config": "nhom=doi_chieu_danh_muc_tham_chieu; can_cu=TT20_2022_TT37_2024; nguong_albumin=2.5_g_dl; ma_quy_tac=REF_LAB_ALBUMIN_ABOVE_THRESHOLD"
+ },
+ "REF_LAB_METFORMIN_LOW_EGFR": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_LAB_METFORMIN_LOW_EGFR"
+ },
+ "REF_GRADE_ZOLEDRONIC": {
+  "topic": "TH_SH",
+  "config": "ma_chuyen_de=TH_SH; chi_phi=TH; sai_sot=SH; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_GRADE_ZOLEDRONIC"
+ },
+ "REF_PTTT_NO_ANESTHESIA_PRICE": {
+  "topic": "PT_AG",
+  "config": "ma_chuyen_de=PT_AG; chi_phi=PT; sai_sot=AG; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_PTTT_NO_ANESTHESIA_PRICE"
+ },
+ "REF_PTTT_GT_PRICE_AVAILABLE": {
+  "topic": "PT_AG",
+  "config": "ma_chuyen_de=PT_AG; chi_phi=PT; sai_sot=AG; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_PTTT_GT_PRICE_AVAILABLE"
+ },
+ "REF_DRUG_GRADE_CONDITION": {
+  "topic": "TH_SH",
+  "config": "ma_chuyen_de=TH_SH; chi_phi=TH; sai_sot=SH; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_DRUG_GRADE_CONDITION"
+ },
+ "ADMIN_OUTPATIENT_EXAM_ONLY": {
+  "topic": "TK_TK",
+  "config": "ma_chuyen_de=TK_TK; chi_phi=TK; sai_sot=TK; nhom=hanh_chinh_ke_don_thoi_gian; ma_quy_tac=ADMIN_OUTPATIENT_EXAM_ONLY"
+ },
+ "ADMIN_STAFF_SAME_TIME_MULTI_PATIENT": {
+  "topic": "DV_SQ",
+  "config": "ma_chuyen_de=DV_SQ; chi_phi=DV; sai_sot=SQ; nhom=hanh_chinh_ke_don_thoi_gian; ma_quy_tac=ADMIN_STAFF_SAME_TIME_MULTI_PATIENT"
+ },
+ "ADMIN_EXAM_OVER_65_PER_DESK": {
+  "topic": "TK_ST",
+  "config": "ma_chuyen_de=TK_ST; chi_phi=TK; sai_sot=ST; nhom=cong_kham; ma_quy_tac=ADMIN_EXAM_OVER_65_PER_DESK; can_cu=TT39_2024_Dieu4b_CV285"
+ },
+ "ADMIN_DRUG_DAYS_OVER_LIMIT": {
+  "topic": "TH_SQ",
+  "config": "ma_chuyen_de=TH_SQ; chi_phi=TH; sai_sot=SQ; nhom=hanh_chinh_ke_don_thoi_gian; ma_quy_tac=ADMIN_DRUG_DAYS_OVER_LIMIT"
+ },
+ "ADMIN_SARS_COV2_UNNAMED": {
+  "topic": "XN_SQ",
+  "config": "ma_chuyen_de=XN_SQ; chi_phi=XN; sai_sot=SQ; nhom=hanh_chinh_ke_don_thoi_gian; ma_quy_tac=ADMIN_SARS_COV2_UNNAMED"
+ },
+ "DVKT_PAIR_US_ABDOMEN_WITH_URO_GYN": {
+  "topic": "CD_CN",
+  "config": "ma_chuyen_de=CD_CN; chi_phi=CD; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_US_ABDOMEN_WITH_URO_GYN"
+ },
+ "DVKT_PAIR_DOPPLER_HEART_WITH_CONTRAST_ECHO": {
+  "topic": "CD_CN",
+  "config": "ma_chuyen_de=CD_CN; chi_phi=CD; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_DOPPLER_HEART_WITH_CONTRAST_ECHO"
+ },
+ "DVKT_PAIR_UPPER_ENDOSCOPY_BIOPSY_AND_PLAIN": {
+  "topic": "DV_CN",
+  "config": "ma_chuyen_de=DV_CN; chi_phi=DV; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_UPPER_ENDOSCOPY_BIOPSY_AND_PLAIN"
+ },
+ "DVKT_PAIR_UPPER_ENDOSCOPY_WITH_INTERVENTION": {
+  "topic": "DV_CN",
+  "config": "ma_chuyen_de=DV_CN; chi_phi=DV; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_UPPER_ENDOSCOPY_WITH_INTERVENTION"
+ },
+ "DVKT_PAIR_COLON_ENDOSCOPY_WITH_GENERAL_ANESTHESIA": {
+  "topic": "DV_CN",
+  "config": "ma_chuyen_de=DV_CN; chi_phi=DV; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_COLON_ENDOSCOPY_WITH_GENERAL_ANESTHESIA"
+ },
+ "DVKT_PAIR_FNA_WITH_MGG_STAIN": {
+  "topic": "XN_CN",
+  "config": "ma_chuyen_de=XN_CN; chi_phi=XN; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_FNA_WITH_MGG_STAIN"
+ },
+ "DVKT_PAIR_BACTERIAL_AUTO_ID_AND_RESISTANCE": {
+  "topic": "XN_CN",
+  "config": "ma_chuyen_de=XN_CN; chi_phi=XN; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_BACTERIAL_AUTO_ID_AND_RESISTANCE"
+ },
+ "DVKT_PAIR_EAR_MEDICATION_WITH_WAX_REMOVAL": {
+  "topic": "DV_CN",
+  "config": "ma_chuyen_de=DV_CN; chi_phi=DV; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_EAR_MEDICATION_WITH_WAX_REMOVAL"
+ },
+ "DVKT_PAIR_BLADDER_WASH_WITH_CATHETER": {
+  "topic": "DV_CN",
+  "config": "ma_chuyen_de=DV_CN; chi_phi=DV; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_BLADDER_WASH_WITH_CATHETER"
+ },
+ "DVKT_PAIR_MASTOID_WITH_TYMPANOPLASTY": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_MASTOID_WITH_TYMPANOPLASTY"
+ },
+ "DVKT_PAIR_CHOLECYSTECTOMY_WITH_LIVER_SURGERY": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_CHOLECYSTECTOMY_WITH_LIVER_SURGERY"
+ },
+ "DVKT_PAIR_DOUGLAS_DRAIN_WITH_ABDOMINAL_SURGERY": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_DOUGLAS_DRAIN_WITH_ABDOMINAL_SURGERY"
+ },
+ "DVKT_PAIR_TRACHEOSTOMY_WITH_THYROID_CARTILAGE_SURGERY": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_TRACHEOSTOMY_WITH_THYROID_CARTILAGE_SURGERY"
+ },
+ "DVKT_PAIR_LYMPH_DISSECTION_WITH_LIVER_RESECTION": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_LYMPH_DISSECTION_WITH_LIVER_RESECTION"
+ },
+ "DVKT_PAIR_LYMPH_DISSECTION_WITH_GASTRIC_SURGERY": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_LYMPH_DISSECTION_WITH_GASTRIC_SURGERY"
+ },
+ "DVKT_PAIR_INGUINAL_HERNIA_WITH_SPERMATIC_CYST": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_INGUINAL_HERNIA_WITH_SPERMATIC_CYST"
+ },
+ "DVKT_PAIR_LAPAROTOMY_WITH_ULCER_REPAIR": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_LAPAROTOMY_WITH_ULCER_REPAIR"
+ },
+ "DVKT_PAIR_DURAL_REPAIR_WITH_BRAIN_TUMOR": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_DURAL_REPAIR_WITH_BRAIN_TUMOR"
+ },
+ "DVKT_PAIR_JOINT_ASPIRATION_INJECTION_GOI": {
+  "topic": "DV_ST",
+  "config": "ma_chuyen_de=DV_ST; chi_phi=DV; sai_sot=ST; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_JOINT_ASPIRATION_INJECTION_GOI"
+ },
+ "DVKT_PAIR_JOINT_ASPIRATION_INJECTION_CO_TAY": {
+  "topic": "DV_ST",
+  "config": "ma_chuyen_de=DV_ST; chi_phi=DV; sai_sot=ST; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_JOINT_ASPIRATION_INJECTION_CO_TAY"
+ },
+ "DVKT_PAIR_JOINT_ASPIRATION_INJECTION_HANG": {
+  "topic": "DV_ST",
+  "config": "ma_chuyen_de=DV_ST; chi_phi=DV; sai_sot=ST; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_JOINT_ASPIRATION_INJECTION_HANG"
+ },
+ "DVKT_PAIR_SPINE_FIXATION_WITH_LIGAMENTUM_FLAVUM": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_SPINE_FIXATION_WITH_LIGAMENTUM_FLAVUM"
+ },
+ "DVKT_PAIR_URETEROSCOPIC_LITHOTRIPSY_WITH_JJ": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_URETEROSCOPIC_LITHOTRIPSY_WITH_JJ"
+ },
+ "DVKT_PAIR_BONE_GRAFT_WITH_OSTEOSYNTHESIS": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_BONE_GRAFT_WITH_OSTEOSYNTHESIS"
+ },
+ "DVKT_PAIR_VALVE_MITRAL_WITH_AORTIC": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_VALVE_MITRAL_WITH_AORTIC"
+ },
+ "DVKT_PAIR_VALVE_TRICUSPID_WITH_OTHER_CARDIAC": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_VALVE_TRICUSPID_WITH_OTHER_CARDIAC"
+ },
+ "DVKT_PAIR_CABG_WITH_OTHER_CARDIAC": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_CABG_WITH_OTHER_CARDIAC"
+ },
+ "DVKT_PAIR_PANCREATIC_ANASTOMOSIS_WITH_DISTAL_PANCREATECTOMY": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_PANCREATIC_ANASTOMOSIS_WITH_DISTAL_PANCREATECTOMY"
+ },
+ "DVKT_PAIR_ENTROPION_WITH_ANESTHESIA": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_ENTROPION_WITH_ANESTHESIA"
+ },
+ "DVKT_PAIR_EMERGENCY_DIALYSIS_WITH_VENOUS_CATHETER": {
+  "topic": "DV_CN",
+  "config": "ma_chuyen_de=DV_CN; chi_phi=DV; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_EMERGENCY_DIALYSIS_WITH_VENOUS_CATHETER"
+ },
+ "DVKT_PAIR_BRONCHIAL_LAVAGE_WITH_BRONCHOSCOPY": {
+  "topic": "DV_CN",
+  "config": "ma_chuyen_de=DV_CN; chi_phi=DV; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_BRONCHIAL_LAVAGE_WITH_BRONCHOSCOPY"
+ },
+ "DVKT_PAIR_PACEMAKER_PROGRAMMING_WITH_ECG": {
+  "topic": "DV_CN",
+  "config": "ma_chuyen_de=DV_CN; chi_phi=DV; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_PACEMAKER_PROGRAMMING_WITH_ECG"
+ },
+ "DVKT_PAIR_BURN_SURGERY_WITH_BURN_DRESSING": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_BURN_SURGERY_WITH_BURN_DRESSING"
+ },
+ "DVKT_PAIR_PFT_WITH_BRONCHODILATOR_TEST": {
+  "topic": "DV_CN",
+  "config": "ma_chuyen_de=DV_CN; chi_phi=DV; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_PFT_WITH_BRONCHODILATOR_TEST"
+ },
+ "DVKT_PAIR_XRAY_CHEST_TWO_VIEWS": {
+  "topic": "CD_CN",
+  "config": "ma_chuyen_de=CD_CN; chi_phi=CD; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_XRAY_CHEST_TWO_VIEWS"
+ },
+ "DVKT_PAIR_XRAY_KNEE_TWO_VIEWS": {
+  "topic": "CD_CN",
+  "config": "ma_chuyen_de=CD_CN; chi_phi=CD; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_XRAY_KNEE_TWO_VIEWS"
+ },
+ "DVKT_PAIR_XRAY_SHOULDER_TWO_VIEWS": {
+  "topic": "CD_CN",
+  "config": "ma_chuyen_de=CD_CN; chi_phi=CD; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_XRAY_SHOULDER_TWO_VIEWS"
+ },
+ "DVKT_PAIR_DSA_ANGIOGRAPHY_WITH_CARDIAC_INTERVENTION": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_DSA_ANGIOGRAPHY_WITH_CARDIAC_INTERVENTION"
+ },
+ "DVKT_PAIR_THROMBUS_ASPIRATION_WITH_STENTING": {
+  "topic": "PT_ST",
+  "config": "ma_chuyen_de=PT_ST; chi_phi=PT; sai_sot=ST; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_THROMBUS_ASPIRATION_WITH_STENTING"
+ },
+ "DVKT_PAIR_IRIDECTOMY_WITH_TRABECULECTOMY_OR_LENS_EXTRACTION": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_IRIDECTOMY_WITH_TRABECULECTOMY_OR_LENS_EXTRACTION"
+ },
+ "DVKT_PAIR_KERATOMETRY_WITH_IOL_POWER_MEASUREMENT": {
+  "topic": "DV_CN",
+  "config": "ma_chuyen_de=DV_CN; chi_phi=DV; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_KERATOMETRY_WITH_IOL_POWER_MEASUREMENT"
+ },
+ "DVKT_PAIR_HYSTERECTOMY_WITH_ADNEXECTOMY": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_HYSTERECTOMY_WITH_ADNEXECTOMY"
+ },
+ "DVKT_PAIR_ESOPHAGECTOMY_WITH_JEJUNOSTOMY": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_ESOPHAGECTOMY_WITH_JEJUNOSTOMY"
+ },
+ "DVKT_PAIR_RETROBULBAR_INJECTION_WITH_EYE_SURGERY": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_RETROBULBAR_INJECTION_WITH_EYE_SURGERY"
+ },
+ "DVKT_PAIR_DELIVERY_WITH_PERINEAL_REPAIR": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_DELIVERY_WITH_PERINEAL_REPAIR"
+ },
+ "DVKT_PAIR_STREPTOKINASE_WITH_PLEURAL_TAP": {
+  "topic": "DV_CN",
+  "config": "ma_chuyen_de=DV_CN; chi_phi=DV; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_STREPTOKINASE_WITH_PLEURAL_TAP"
+ },
+ "DVKT_PAIR_SUCTION_WITH_AIRWAY_PROCEDURE": {
+  "topic": "DV_CN",
+  "config": "ma_chuyen_de=DV_CN; chi_phi=DV; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_SUCTION_WITH_AIRWAY_PROCEDURE"
+ },
+ "DVKT_PAIR_LYMPH_DISSECTION_WITH_OTHER_SURGERY": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_LYMPH_DISSECTION_WITH_OTHER_SURGERY"
+ },
+ "DVKT_PAIR_VESSEL_HARVEST_WITH_BYPASS": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; cap_dvkt=noi_soi_lay_mach_vs_pt_cau_noi; can_cu=TT39_2024_Dieu4d_K2"
+ },
+ "DVKT_PAIR_NERVE_HARVEST_WITH_NERVE_GRAFT": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; cap_dvkt=noi_soi_lay_than_kinh_vs_pt_ghep_than_kinh; can_cu=TT39_2024_Dieu4d_K2"
+ },
+ "DVKT_SEX_MISMATCH": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_SEX_MISMATCH"
+ },
+ "DVKT_OBSTETRIC_MONITOR_REPEAT": {
+  "topic": "DV_KH",
+  "config": "ma_chuyen_de=DV_KH; chi_phi=DV; sai_sot=KH; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_OBSTETRIC_MONITOR_REPEAT"
+ },
+ "DVKT_CHEST_DRAIN_REPEAT": {
+  "topic": "DV_KH",
+  "config": "ma_chuyen_de=DV_KH; chi_phi=DV; sai_sot=KH; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_CHEST_DRAIN_REPEAT"
+ },
+ "DVKT_HDF_ONLINE_FREQUENCY": {
+  "topic": "DV_KC",
+  "config": "ma_chuyen_de=DV_KC; chi_phi=DV; sai_sot=KC; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_HDF_ONLINE_FREQUENCY"
+ },
+ "DVKT_BIOPSY_WITHOUT_PATHOLOGY": {
+  "topic": "XN_TK",
+  "config": "ma_chuyen_de=XN_TK; chi_phi=XN; sai_sot=TK; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_BIOPSY_WITHOUT_PATHOLOGY"
+ },
+ "DVKT_CATHETER_IN_SURGERY": {
+  "topic": "PT_CC",
+  "config": "ma_chuyen_de=PT_CC; chi_phi=PT; sai_sot=CC; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_CATHETER_IN_SURGERY"
+ },
+ "DVKT_CESAREAN_DRESSING_OVER_3": {
+  "topic": "PT_SQ",
+  "config": "ma_chuyen_de=PT_SQ; chi_phi=PT; sai_sot=SQ; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_CESAREAN_DRESSING_OVER_3"
+ },
+ "ENDOSCOPY_DIAG_WITH_INTERVENTION": {
+  "topic": "DV_CN",
+  "config": "ma_chuyen_de=DV_CN; chi_phi=DV; sai_sot=CN; nhom=thong_bao_BHXH_BYT; ma_quy_tac=ENDOSCOPY_DIAG_WITH_INTERVENTION"
+ },
+ "SINUS_SURGERY_WITH_NASAL_POLYP": {
+  "topic": "PT_CN",
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=thong_bao_BHXH_BYT; ma_quy_tac=SINUS_SURGERY_WITH_NASAL_POLYP"
+ },
+ "ENT_ENDOSCOPY_WITH_EAR_WAX": {
+  "topic": "DV_CN",
+  "config": "ma_chuyen_de=DV_CN; chi_phi=DV; sai_sot=CN; nhom=thong_bao_BHXH_BYT; ma_quy_tac=ENT_ENDOSCOPY_WITH_EAR_WAX"
+ },
+ "THYROID_US_WITH_NECK_US": {
+  "topic": "CD_CN",
+  "config": "ma_chuyen_de=CD_CN; chi_phi=CD; sai_sot=CN; nhom=thong_bao_BHXH_BYT; ma_quy_tac=THYROID_US_WITH_NECK_US"
+ },
+ "HD_WITH_HDF_SAME_DAY": {
+  "topic": "DV_CN",
+  "config": "ma_chuyen_de=DV_CN; chi_phi=DV; sai_sot=CN; nhom=thong_bao_BHXH_BYT; ma_quy_tac=HD_WITH_HDF_SAME_DAY"
+ },
+ "HD_AND_HDF_SAME_MONTH": {
+  "topic": "DV_KH",
+  "config": "ma_chuyen_de=DV_KH; chi_phi=DV; sai_sot=KH; nhom=thong_bao_BHXH_BYT; ma_quy_tac=HD_AND_HDF_SAME_MONTH"
+ },
+ "DENGUE_NS1_AND_ANTIBODY": {
+  "topic": "XN_CN",
+  "config": "ma_chuyen_de=XN_CN; chi_phi=XN; sai_sot=CN; doi_tuong_xet_nghiem=Dengue_NS1_va_IgM_IgG; doi_chieu=ngay_khoi_phat_va_HSBA"
+ },
+ "UTEROTONIC_WITH_NORMAL_DELIVERY": {
+  "topic": "TH_CC",
+  "config": "ma_chuyen_de=TH_CC; chi_phi=TH; sai_sot=CC; doi_chieu=co_cau_gia_do_de_va_HSBA"
+ },
+ "ICD_Z_PAID_BY_BHYT": {
+  "topic": "DL_SC",
+  "config": "ma_chuyen_de=DL_SC; chi_phi=DL; sai_sot=SC; nhom_icd=Z; truong_xml=MA_LOAI_KCB_15_16; can_cu=Luat51_2024_ND188_2025"
+ }
+};
+
+/** Hướng dẫn xử lý/căn cứ bổ sung cho quy tắc chưa có hướng dẫn trong bảng giải thích ca (hoặc cập nhật căn cứ theo v5). */
+export const RULE_GUIDE_OVERRIDES: Record<string, string> = {
+ "PRICE_ABOVE_NQ": "Đối chiếu đơn giá đề nghị thanh toán với đơn giá trúng thầu/giá dịch vụ được cơ quan có thẩm quyền phê duyệt theo quy định thanh toán BHYT (Nghị định 188/2025/NĐ-CP Điều 39, Thông tư 37/2024/TT-BYT, Thông tư 39/2024/TT-BYT); phần vượt không được quỹ BHYT thanh toán, điều chỉnh về mức giá được duyệt.",
+ "ICD_MISSING": "Kiểm tra thiếu mã bệnh chính (MA_BENH_CHINH) hoặc thiếu mã bệnh bắt buộc đi kèm theo chuẩn dữ liệu đầu ra (QĐ 130/QĐ-BYT, QĐ 4750/QĐ-BYT, QĐ 3176/QĐ-BYT, QĐ 3556/QĐ-BYT); bổ sung đầy đủ mã ICD-10/YHCT trước khi gửi giám định.",
+ "ICD_MISMATCH": "Đối chiếu mã bệnh (ICD-10 / mã bệnh YHCT) với phạm vi chỉ định chuyên môn của DVKT, thuốc hoặc VTYT theo hướng dẫn chẩn đoán và điều trị của Bộ Y tế, tờ HDSD thuốc và chuyên đề giám định BHYT; lưu ý người bệnh quản lý bệnh mạn tính đã xác định không yêu cầu bổ sung thêm ICD ngoài bệnh mạn tính chính đối với xét nghiệm theo dõi thường quy đúng tần suất.",
+ "ICD_CONTRAINDICATED": "Đối chiếu mã bệnh của người bệnh với danh mục/điều kiện chống chỉ định của DVKT, thuốc hoặc VTYT (như chống chỉ định chụp MRI khi đặt máy tạo nhịp tim, chống chỉ định thuốc theo tờ HDSD/QĐ 5948/QĐ-BYT); kiểm tra hồ sơ lâm sàng, nếu thuộc trường hợp chống chỉ định thì không thanh toán BHYT.",
+ "NOT_CONCURRENT": "Rà soát các cặp DVKT/xét nghiệm/thủ thuật không thanh toán đồng thời trong cùng ngày/đợt điều trị theo quy định thanh toán DVKT (TT 35/2016/TT-BYT, TT 39/2024/TT-BYT) và các chuyên đề giám định DVKT; giữ dịch vụ hợp lệ/giá cao theo quy định, loại bỏ chi phí không được thanh toán đồng thời.",
+ "LIMIT_EXCEEDED": "Kiểm tra số lượng (SO_LUONG_BV) hoặc tần suất thực hiện so với giới hạn/định mức của dịch vụ, thuốc, VTYT hoặc ngày giường theo quy định hiện hành (TT 35/2016/TT-BYT, TT 39/2024/TT-BYT, TT 24/2025/TT-BYT); điều chỉnh phần vượt định mức nếu không có căn cứ thanh toán.",
+ "EXAM_REPEATED_SPECIALTY": "Đối chiếu quy định về công khám bệnh và khám thêm chuyên khoa trong cùng lần đến khám/đợt điều trị (TT 39/2024/TT-BYT Điều 4b); kiểm tra tính độc lập của lượt khám/chuyên khoa RHM, YHCT, PHCN trên HIS để áp dụng đúng mức giá/tỷ lệ thanh toán (từ lần khám chuyên khoa thứ 2 tính 30%, tổng tối đa 2 lần giá khám) hoặc loại bỏ công khám trùng lặp.",
+ "XML_BED_CODE_FORMAT": "Kiểm tra định dạng và cấu trúc mã giường (MA_GIUONG) theo chuẩn dữ liệu đầu ra hiện hành (QĐ 130/QĐ-BYT, QĐ 4750/QĐ-BYT, QĐ 3176/QĐ-BYT, QĐ 3556/QĐ-BYT); chuẩn hóa lại mã giường trên HIS trước khi trích chuyển dữ liệu XML.",
+ "XML_ICD_MAIN_MULTIPLE": "Kiểm tra trường mã bệnh chính (MA_BENH_CHINH): mỗi đợt KCB chỉ ghi 01 mã bệnh chính; nếu có nhiều mã thì chuyển các mã phụ sang mã bệnh kèm theo (MA_BENH_KT) theo chuẩn QĐ 130/QĐ-BYT, QĐ 4750/QĐ-BYT, QĐ 3176/QĐ-BYT, QĐ 3556/QĐ-BYT.",
+ "XML_ICD_SECONDARY_OVER_12": "Kiểm tra số lượng mã bệnh kèm theo (MA_BENH_KT) theo quy định chuẩn dữ liệu đầu ra (tối đa 12 mã bệnh kèm theo); rà soát và chuẩn hóa danh sách mã bệnh kèm theo trên HIS trước khi gửi XML.",
+ "XML_COPAY_OVER_6TLCS": "Đối chiếu số tiền cùng chi trả lũy kế trong năm tài chính (tính cả trường hợp thay đổi mức lương cơ sở trong năm theo điểm c khoản 2 Điều 18 Nghị định 188/2025/NĐ-CP) và các chỉ tiêu NGAY_MIEN_CCT, NAM_NAM_LIEN_TUC tại Bảng 1 (QĐ 3176/QĐ-BYT, QĐ 3556/QĐ-BYT); điều chỉnh tỷ lệ hưởng/cùng chi trả đúng thời điểm đủ điều kiện.",
+ "XML_FIELD_TOO_LONG": "Kiểm tra độ dài ký tự của các trường dữ liệu XML so với kích thước tối đa quy định tại các bảng chỉ tiêu ban hành kèm QĐ 130/QĐ-BYT, QĐ 4750/QĐ-BYT, QĐ 3176/QĐ-BYT và QĐ 3556/QĐ-BYT; rút gọn/chuẩn hóa chuỗi dữ liệu trên HIS.",
+ "XML_ICD_SEPARATOR": "Kiểm tra ký tự phân cách giữa các mã bệnh nhiều mã (như MA_BENH_KT, MA_BENH_YHCT trên Bảng 1, Bảng 7, Bảng 8, Bảng 13): phải sử dụng dấu chấm phẩy (;) theo quy định chuẩn dữ liệu QĐ 130/QĐ-BYT, QĐ 4750/QĐ-BYT, QĐ 3176/QĐ-BYT, QĐ 3556/QĐ-BYT.",
+ "XML_ICD_OTHER_OVERLAP": "Kiểm tra các trường mã bệnh trên hồ sơ XML để tránh ghi trùng lặp giữa mã bệnh chính (MA_BENH_CHINH), mã bệnh kèm theo (MA_BENH_KT) và mã bệnh khác đã xác định; rà soát đối chiếu hồ sơ bệnh án và chuẩn hóa trên HIS.",
+ "XML_HUYEN_NOT_NULL": "Kiểm tra chỉ tiêu mã huyện/đơn vị hành chính cư trú trên dữ liệu XML theo chuẩn QĐ 3176/QĐ-BYT và sửa đổi bổ sung tại QĐ 3556/QĐ-BYT; đối chiếu cấu trúc trường địa chỉ cư trú hiện hành và để giá trị null/chuẩn hóa theo quy định.",
+ "XML_DOITUONG_KCB_INVALID": "Đối chiếu mã đối tượng đến KCB (MA_DOITUONG_KCB) với Danh mục mã đối tượng đến khám bệnh, chữa bệnh theo QĐ 3276/QĐ-BYT và chuẩn dữ liệu QĐ 130/4750/3176/3556/QĐ-BYT; cập nhật đúng mã đối tượng trên HIS.",
+ "XML_DOITUONG_KCB_REDUCED_BENEFIT": "Đối chiếu mã đối tượng KCB (MA_DOITUONG_KCB), mức hưởng (MUC_HUONG) và lộ trình/tỷ lệ hưởng khi KCB ngoại trú tại cơ sở cấp cơ bản/chuyên sâu không đúng tuyến (Luật BHYT số 51/2024/QH15 Điều 22, Nghị định 188/2025/NĐ-CP Điều 19, QĐ 3276/QĐ-BYT); kiểm tra tỷ lệ/mức hưởng trên HIS.",
+ "XML_CHRONIC_VISIT_TYPE_01": "Kiểm tra mã loại KCB (MA_LOAI_KCB) và số lượt khám đối với bệnh mạn tính theo chuẩn dữ liệu QĐ 130/4750/3176/3556/QĐ-BYT (mã 01 khám bệnh vs mã 05/07 điều trị ngoại trú/bệnh mạn tính); xác minh lượt khám thực tế và sửa mã loại KCB nếu ghi sai.",
+ "XML_TOTAL_BALANCE": "Kiểm tra công thức cân đối chi phí trên Bảng 1 theo chuẩn QĐ 3176/QĐ-BYT và QĐ 3556/QĐ-BYT: T_TONGCHI_BV = T_TONGCHI_BH + T_NGUONKHAC + T_BNTT và T_TONGCHI_BH = T_BHTT + T_BNCCT; rà soát làm tròn số và điều chỉnh chênh lệch trước khi gửi.",
+ "XML_PP_DIEU_TRI_BLANK": "Kiểm tra trường phương pháp điều trị (PP_DIEU_TRI) theo chuẩn QĐ 130/QĐ-BYT, QĐ 4750/QĐ-BYT, QĐ 3176/QĐ-BYT, QĐ 1931/QĐ-BYT, QĐ 3556/QĐ-BYT và hướng dẫn tại Thông tư 25/2025/TT-BYT; bổ sung đầy đủ phương pháp điều trị trên HIS trước khi gửi hồ sơ.",
+ "XML_TRANSFER_IN_INCOMPLETE": "Kiểm tra thông tin chuyển cơ sở KCB đến (MA_NOI_DI / MA_CSKCB_DI, phiếu chuyển theo Phụ lục VI Thông tư 01/2025/TT-BYT và Bảng 1/Bảng 13 theo QĐ 3176/QĐ-BYT, QĐ 3556/QĐ-BYT, lưu ý thời hạn sử dụng phiếu chuyển 10 ngày hoặc 01 năm đối với bệnh thuộc Phụ lục III) và mã đối tượng/quyền lợi tương ứng; bổ sung hoặc sửa dữ liệu trước khi gửi.",
+ "XML_TRANSFER_OUT_MISMATCH": "Đối chiếu mã nơi chuyển đến (MA_NOI_DEN / MA_CSKCB_DEN) với mã loại ra viện (MA_LOAI_RV = 2 hoặc 5) và lý do chuyển cơ sở KCB (MA_LYDO_CT: 1, 2, 3) trên Bảng 1 và Bảng 13 theo QĐ 3176/QĐ-BYT, QĐ 3556/QĐ-BYT; chỉnh sửa thông tin không khớp.",
+ "DQ_INVALID_GENDER": "Mã hóa lại giới tính: 1 nam, 2 nữ, 3 chưa xác định theo chuẩn dữ liệu đầu ra hiện hành (QĐ 130/QĐ-BYT, QĐ 4750/QĐ-BYT, QĐ 3176/QĐ-BYT, QĐ 1931/QĐ-BYT, QĐ 3556/QĐ-BYT).",
+ "DQ_TREAT_DAYS_MISMATCH": "Đối chiếu số ngày điều trị (SO_NGAY_DTRI) theo mã loại KCB (MA_LOAI_KCB) tại chỉ tiêu số 39 Bảng 1 theo QĐ 3176/QĐ-BYT và QĐ 3556/QĐ-BYT: mã 01, 07, 09 thì SO_NGAY_DTRI = 0; mã 02, 03, 04, 06 thì SO_NGAY_DTRI = NGAY_RA − NGAY_VAO + 1 (không tính thời gian hẹn vào nội trú); mã 05 = số ngày dùng thuốc dài nhất; mã 08 = số ngày thực tế có sử dụng DVKT.",
+ "DQ_LAST_ORDER_FAR_BEFORE_DISCHARGE": "Rà soát thời điểm y lệnh cuối cùng (NGAY_YL) so với thời điểm ra viện (NGAY_RA) trên hồ sơ bệnh án và dữ liệu XML (Bảng 2, Bảng 3, Bảng 4); kiểm tra có bỏ sót y lệnh, nhập sai ngày ra viện hoặc kéo dài ngày nằm viện không có y lệnh điều trị/chăm sóc hay không.",
+ "BLOOD_PRICE_OVER_MAX": "Theo giá mua sắm vào nhưng không vượt quá mức giá tối đa theo QĐ 3833/2024/QĐ-BYT (thay thế mức giá tối đa tại TT 15/2023/TT-BYT); được cộng tối đa chi phí vận chuyển 17.000đ, kháng thể bất thường 17.000đ, NAT 210.000đ (theo từng loại đơn vị). Đối chiếu đơn giá, thể tích thực và các khoản cộng thêm; phần vượt không được quỹ BHYT thanh toán.",
+ "REF_LAB_ALBUMIN_ABOVE_THRESHOLD": "TT 20/2022/TT-BYT và TT 37/2024/TT-BYT: albumin chỉ thanh toán khi albumin máu ≤ 2,5 g/dl (hoặc sốc, hội chứng suy hô hấp tiến triển); nếu không có thì giảm trừ.",
+ "DENGUE_NS1_AND_ANTIBODY": "Đối chiếu ngày khởi phát bệnh và hồ sơ lâm sàng khi chỉ định đồng thời xét nghiệm Dengue NS1Ag và kháng thể IgM/IgG: rà soát chỉ định theo từng giai đoạn bệnh (kháng nguyên NS1 dương tính giai đoạn sớm, kháng thể IgM/IgG xuất hiện muộn hơn từ ngày thứ 5) để tránh trùng lặp không cần thiết, loại bỏ xét nghiệm không phù hợp nếu không có căn cứ chuyên môn.",
+ "UTEROTONIC_WITH_NORMAL_DELIVERY": "Đối chiếu cơ cấu giá dịch vụ đỡ đẻ/phẫu thuật thủ thuật sản khoa và hồ sơ bệnh án: kiểm tra thuốc co hồi tử cung (như Oxytocin đã nằm trong cơ cấu PTTT đẻ) có bị kê tính riêng trùng lặp hay được sử dụng độc lập ngoài cơ cấu theo quy định thanh toán thuốc/DVKT; điều chỉnh nếu tính trùng.",
+ "ICD_Z_PAID_BY_BHYT": "Đối chiếu mã bệnh nhóm Z (chẩn đoán/khám sàng lọc, khám sức khỏe...) với phạm vi được hưởng của người tham gia BHYT theo Luật BHYT số 51/2024/QH15, Nghị định 188/2025/NĐ-CP và chuẩn mã loại KCB (MA_LOAI_KCB = 15 khám sức khỏe định kỳ, 16 khám sàng lọc chỉ áp dụng BHYT khi có quy định của cấp có thẩm quyền); loại trừ chi phí ngoài phạm vi thanh toán BHYT."
+};
+
+/** Quy ước mã chuyên đề: [phân loại, ký hiệu, diễn giải]. */
+export const TOPIC_LEGEND: [string, string, string][] = [
+ [
+  "Loại chi phí / Chuyên đề",
+  "CD",
+  "Chẩn đoán hình ảnh (CĐHA)"
+ ],
+ [
+  "Loại chi phí / Chuyên đề",
+  "DL",
+  "Dữ liệu XML / Chất lượng dữ liệu / Liên chuyên đề"
+ ],
+ [
+  "Loại chi phí / Chuyên đề",
+  "DV",
+  "Dịch vụ kỹ thuật (DVKT)"
+ ],
+ [
+  "Loại chi phí / Chuyên đề",
+  "PT",
+  "Phẫu thuật, thủ thuật (PTTT)"
+ ],
+ [
+  "Loại chi phí / Chuyên đề",
+  "TH",
+  "Thuốc, hóa dược, sinh phẩm, YHCT"
+ ],
+ [
+  "Loại chi phí / Chuyên đề",
+  "TG",
+  "Tiền giường bệnh"
+ ],
+ [
+  "Loại chi phí / Chuyên đề",
+  "TK",
+  "Tiền khám bệnh"
+ ],
+ [
+  "Loại chi phí / Chuyên đề",
+  "VT",
+  "Vật tư y tế (VTYT) / Thiết bị y tế / Máu"
+ ],
+ [
+  "Loại chi phí / Chuyên đề",
+  "XN",
+  "Xét nghiệm"
+ ],
+ [
+  "Loại sai sót",
+  "AG",
+  "Áp giá / Vượt giá trần"
+ ],
+ [
+  "Loại sai sót",
+  "CC",
+  "Chi phí đã nằm trong cơ cấu giá"
+ ],
+ [
+  "Loại sai sót",
+  "CN",
+  "Trùng lặp / Không thanh toán đồng thời cùng ngày, cùng đợt"
+ ],
+ [
+  "Loại sai sót",
+  "DM",
+  "Ngoài danh mục / Sai danh mục"
+ ],
+ [
+  "Loại sai sót",
+  "KC",
+  "Khoảng cách / Tần suất chỉ định"
+ ],
+ [
+  "Loại sai sót",
+  "KH",
+  "Chỉ định / Thanh toán không hợp lý"
+ ],
+ [
+  "Loại sai sót",
+  "SC",
+  "Sai chỉ định / Chống chỉ định"
+ ],
+ [
+  "Loại sai sót",
+  "SH",
+  "Sai hạng bệnh viện"
+ ],
+ [
+  "Loại sai sót",
+  "SQ",
+  "Sai quy định / Vượt định mức, điều kiện thanh toán"
+ ],
+ [
+  "Loại sai sót",
+  "ST",
+  "Sai tỷ lệ thanh toán"
+ ],
+ [
+  "Loại sai sót",
+  "TK",
+  "Thống kê sai mã / Sai số lượng / Sai thống kê"
+ ],
+ [
+  "Loại sai sót",
+  "DL",
+  "Sai chuẩn dữ liệu / Thiếu trường dữ liệu XML"
+ ]
+];

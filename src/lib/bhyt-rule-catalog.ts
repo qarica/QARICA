@@ -10,10 +10,11 @@ import { PTTT_CDHA_RULE_CODES } from "./bhyt-pttt-cdha-rules";
 import { REFERENCE_RULE_CODES } from "./bhyt-reference-rules";
 import { RULE_LABEL } from "./bhyt-rule-labels";
 import type { FindingDraft } from "./bhyt-review-engine";
+import { RULE_GUIDE_OVERRIDES, RULE_META } from "./bhyt-rule-meta";
 
 // Danh mục quy tắc rà soát BHYT, dựng từ chính các bảng nhãn/hướng dẫn mà bộ quy tắc đang dùng → luôn khớp với quy tắc đang chạy.
 // Chỉ bật/tắt và chỉnh mức nguy cơ được cấu hình theo tổ chức; logic của quy tắc nằm trong mã.
-export type RuleCatalogEntry = { code: string; label: string; group: string; guide: string };
+export type RuleCatalogEntry = { code: string; label: string; group: string; guide: string; topic: string; config: string };
 export type RuleSetting = { rule_code: string; enabled: boolean; risk_override: "LOW" | "MEDIUM" | "HIGH" | null; note?: string | null };
 
 // dvkt đứng sau các nhóm cụ thể: DVKT_RULE_CODES gộp cả mã xét nghiệm/thuốc/PTTT/tham chiếu/hành chính nên phải để nhóm riêng đi trước khi khử trùng mã.
@@ -40,7 +41,8 @@ export function buildRuleCatalog(): RuleCatalogEntry[] {
     if (seen.has(code)) continue;
     seen.add(code);
     const guide = caseGuide(code);
-    out.push({ code, label, group: g.id, guide: guide && guide.title !== code ? guide.todo : "" });
+    const base = guide && guide.title !== code ? guide.todo : "";
+    out.push({ code, label, group: g.id, guide: RULE_GUIDE_OVERRIDES[code] ?? base, topic: RULE_META[code]?.topic ?? "", config: RULE_META[code]?.config ?? "" });
   }
   return out;
 }
