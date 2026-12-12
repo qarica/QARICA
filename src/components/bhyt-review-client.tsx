@@ -302,7 +302,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       {deptView ? <nav className="module-tabs" role="tablist" aria-label="Các màn của khoa">
         <button type="button" role="tab" aria-selected={tab !== "dashboard"} className={tab !== "dashboard" ? "active" : ""} onClick={() => setTab("ledger")}>Ca gửi về khoa</button>
         <button type="button" role="tab" aria-selected={tab === "dashboard"} className={tab === "dashboard" ? "active" : ""} onClick={() => setTab("dashboard")}>Số liệu của khoa</button>
-      </nav> : <nav className="module-tabs" role="tablist" aria-label="Các màn của Quản lý thanh toán BHYT">
+      </nav> : <nav className="module-tabs" role="tablist" aria-label="Các màn của Quản lý giám định BHYT">
         <button type="button" role="tab" aria-selected={tab === "ledger"} className={tab === "ledger" ? "active" : ""} onClick={() => setTab("ledger")}>Sổ rà soát</button>
         <button type="button" role="tab" aria-selected={tab === "lookup"} className={tab === "lookup" ? "active" : ""} onClick={() => setTab("lookup")}>Tra cứu nhanh</button>
         <button type="button" role="tab" aria-selected={tab === "report"} className={tab === "report" ? "active" : ""} onClick={() => setTab("report")}>Báo cáo kết quả</button>

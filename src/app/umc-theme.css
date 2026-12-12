@@ -1200,5 +1200,11 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .bhyt-bar-track.stack{display:flex}
 .workspace-app .bhyt-bar-track.stack .bhyt-bar-fill{flex:none;border-radius:0}
 
-/* Quản lý thanh toán BHYT: trên màn hẹp, các tab xuống dòng thay vì cuộn ngang (tránh bị cắt chữ ở mép phải). */
+/* Quản lý giám định BHYT: trên màn hẹp, các tab xuống dòng thay vì cuộn ngang (tránh bị cắt chữ ở mép phải). */
 @media(max-width:760px){.workspace-app .bhyt-review .module-tabs{flex-wrap:wrap;overflow-x:visible}.workspace-app .bhyt-review .module-tabs>:is(a,button){flex:1 1 auto;justify-content:center;white-space:normal;text-align:center;padding:8px 8px}.workspace-app .bhyt-review .module-tabs>:is(a,button)+:is(a,button){border-left:0}}
+
+/* BHYT: nội dung các khối <details> thu gọn không còn sát mép (tiêu đề giữ viền kéo hết chiều ngang) */
+.workspace-app .bhyt-review details.tc-details{padding:0 14px 14px}
+.workspace-app .bhyt-review details.tc-details>summary{margin:0 -14px 12px;padding:10px 14px}
+.workspace-app .bhyt-review details.tc-details:not([open]){padding-bottom:0}
+.workspace-app .bhyt-review details.tc-details:not([open])>summary{margin-bottom:0}

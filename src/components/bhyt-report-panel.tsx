@@ -10,7 +10,7 @@ const pct = (v: number | null) => (v === null ? `chưa đủ mẫu (cần ≥ ${
 
 /** Báo cáo kết quả theo quý: tiền tránh được so với bị xuất toán, tỷ lệ cảnh báo phải sửa của từng quy tắc, theo khoa. Chỉ đọc. */
 export function BhytReportPanel({ quarters, deptName, ruleLabel }: { quarters: { v: string; l: string }[]; deptName: Map<string, string>; ruleLabel: (k: string) => string }) {
-  const [quarter, setQuarter] = useState(quarters[0]?.v ?? "");
+  const [quarter, setQuarter] = useState(""); // mặc định "Mọi quý": không tự chọn quý hiện tại
   const [data, setData] = useState<Data | null>(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);

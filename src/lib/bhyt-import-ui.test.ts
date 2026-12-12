@@ -68,10 +68,26 @@ describe("hạn xử lý theo bộ lọc nguồn", () => {
   });
 });
 
-describe("thanh tab Quản lý thanh toán BHYT trên mobile", () => {
+describe("thanh tab Quản lý giám định BHYT trên mobile", () => {
   it("tab xuống dòng, không cuộn ngang bị cắt chữ", () => {
     const css = readFileSync("src/app/umc-theme.css", "utf8");
     expect(css).toContain(".workspace-app .bhyt-review .module-tabs{flex-wrap:wrap;overflow-x:visible}");
+  });
+});
+
+describe("khối <details> thu gọn của BHYT không sát mép", () => {
+  it("có padding cho nội dung, tiêu đề kéo hết chiều ngang", () => {
+    const css = readFileSync("src/app/umc-theme.css", "utf8");
+    expect(css).toContain(".workspace-app .bhyt-review details.tc-details{padding:0 14px 14px}");
+    expect(css).toContain(".workspace-app .bhyt-review details.tc-details>summary{margin:0 -14px 12px;padding:10px 14px}");
+  });
+});
+
+describe("báo cáo kết quả không tự chọn quý hiện tại", () => {
+  it("mặc định Mọi quý", () => {
+    const c = readFileSync("src/components/bhyt-report-panel.tsx", "utf8");
+    expect(c).toContain('const [quarter, setQuarter] = useState("")');
+    expect(c).not.toContain("quarters[0]");
   });
 });
 
