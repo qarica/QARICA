@@ -167,6 +167,13 @@ describe("Mã máy lấy từ menu quản lý TTBYT (một nguồn sự thật)"
     expect(f).toHaveLength(1);
     expect(f[0].description).toContain("MAY-99");
   });
+  it("MA_MAY nhiều máy cách nhau dấu ; (QĐ 3556): đủ mã trong danh mục thì không báo, thiếu một mã thì báo đúng mã đó", () => {
+    const items = [{ ...managed[0], code: "XQ.1.AB12" }, { ...managed[0], code: "SA.3[vay].77" }] as any[];
+    const ok = runReferenceChecks([L("Chụp X-quang", { device_code: "XQ.1.AB12; SA.3[vay].77", group_code: "4" })] as any, { items, staff: null } as any);
+    expect(ok.filter((x) => x.rule_code.startsWith("REF_EQUIP"))).toHaveLength(0);
+    const bad = runReferenceChecks([L("Chụp X-quang", { device_code: "XQ.1.AB12;ZZ.1.9", group_code: "4" })] as any, { items, staff: null } as any).filter((x) => x.rule_code === "REF_EQUIP_UNKNOWN_DEVICE");
+    expect(bad).toHaveLength(1); expect(bad[0].description).toContain("ZZ.1.9");
+  });
   it("loadManagedEquipment: đọc medical_equipment theo tổ chức, bỏ mã rỗng, lỗi bảng thì trả rỗng", async () => {
     const mk = (res: any) => ({ from: () => { const q: any = { select: () => q, eq: () => q, not: () => q, order: () => q, range: async () => res }; return q; } });
     const ok = await loadManagedEquipment(mk({ data: [{ machine_code: " A.1 ", equipment_name: "N" }, { machine_code: "  ", equipment_name: "Z" }], error: null }), "org");
