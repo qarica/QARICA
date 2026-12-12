@@ -56,10 +56,10 @@ export function BhytReferencePanel() {
       </select>
       <p className="subline">{REFERENCE_KIND_HELP[kind]}</p>
       <input ref={fileRef} type="file" accept=".xlsx" aria-label="File dữ liệu tham chiếu" onChange={() => setPreview(null)} />
-      <div className="actions-row">
-        <button type="button" className="btn" disabled={busy} onClick={() => send(false)}>Xem trước</button>
-        <button type="button" className="btn primary" disabled={busy || !preview} onClick={() => send(true)}>Lưu (thay dữ liệu cũ)</button>
-        {(counts[kind] ?? 0) > 0 ? <button type="button" className="btn" disabled={busy} onClick={() => remove(kind)}>Xóa loại này</button> : null}
+      <div className="tc-actions">
+        <button type="button" className="button secondary" disabled={busy} onClick={() => send(false)}>Xem trước</button>
+        <button type="button" className="button primary" disabled={busy || !preview} onClick={() => send(true)}>Lưu (thay dữ liệu cũ)</button>
+        {(counts[kind] ?? 0) > 0 ? <button type="button" className="button secondary" disabled={busy} onClick={() => remove(kind)}>Xóa loại này</button> : null}
       </div>
       {preview ? <p className="subline">Đọc được {preview.count} dòng hợp lệ, bỏ qua {preview.skipped} dòng thiếu dữ liệu. Bấm Lưu để áp dụng.</p> : null}
       {msg ? <p className={msg.tone === "error" ? "form-error" : "form-success"}>{msg.text}</p> : null}
