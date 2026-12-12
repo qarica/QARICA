@@ -95,3 +95,11 @@ export function summarizeTender(item: TenderItem, onDate: string): TenderSummary
   const a = item.attrs ?? {};
   return { code: item.code ?? "", name: item.name ?? null, brand_codes: strOrNull(a.brand_codes), supplier: strOrNull(a.supplier), unit: strOrNull(a.unit), price: numOrNull(a.price), price_bh: numOrNull(a.price_bh), pay_ratio: numOrNull(a.pay_ratio), valid_from: item.valid_from, valid_to: item.valid_to, status: tenderStatus(item, onDate), tender_decision: strOrNull(a.tender_decision), tender_package: strOrNull(a.tender_package), payment_rule: strOrNull(a.payment_rule), payment_cap: numOrNull(a.payment_cap), payment_cap_unit: strOrNull(a.payment_cap_unit), facility_code: strOrNull(a.facility_code), dvkt_count: Array.isArray(a.dvkt) ? a.dvkt.length : 0 };
 }
+
+/** Mã cơ sở KCB (MA_CSKCB) theo từng dòng: để phát hiện dòng lệch mã (ví dụ gõ sai một chữ số) trước khi lưu. Không tự sửa. */
+export function facilityCodeStats(items: { attrs: Record<string, any> }[]): { code: string; rows: number }[] {
+  const m = new Map<string, number>();
+  for (const i of items) { const c = String(i.attrs?.facility_code ?? "").trim() || "(trống)"; m.set(c, (m.get(c) ?? 0) + 1); }
+  return [...m.entries()].map(([code, rows]) => ({ code, rows })).sort((a, b) => b.rows - a.rows);
+}
+export const isFacilityCode = (v: unknown): v is string => typeof v === "string" && /^[0-9A-Za-z]{3,12}$/.test(v.trim());

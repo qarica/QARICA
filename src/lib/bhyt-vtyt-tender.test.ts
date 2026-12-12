@@ -131,3 +131,20 @@ describe("danh mục thầu nối vào hệ thống (kiểm tra mã nguồn)", (
     expect(r).toContain('bhytApiContext("bhyt_review.view")');
   });
 });
+
+import { facilityCodeStats, isFacilityCode } from "./bhyt-vtyt-tender";
+describe("mã cơ sở KCB lệch trong file", () => {
+  it("thống kê theo từng mã để người nhập phát hiện mã gõ sai, không tự sửa", () => {
+    const items = [{ attrs: { facility_code: "79463" } }, { attrs: { facility_code: "79463" } }, { attrs: { facility_code: "79462" } }, { attrs: {} }];
+    expect(facilityCodeStats(items)).toEqual([{ code: "79463", rows: 2 }, { code: "79462", rows: 1 }, { code: "(trống)", rows: 1 }]);
+  });
+  it("mã cơ sở nhập tay phải là 3–12 ký tự chữ/số", () => {
+    expect(isFacilityCode("79463")).toBe(true); expect(isFacilityCode("79 463")).toBe(false); expect(isFacilityCode("")).toBe(false);
+  });
+  it("API và panel nối xem trước + mã cơ sở chung", () => {
+    const r = readFileSync("src/app/api/bhyt-review/reference/route.ts", "utf8");
+    expect(r).toContain("tenderPreviewStats"); expect(r).toContain('form?.get("facility_code")');
+    const p = readFileSync("src/components/bhyt-reference-panel.tsx", "utf8");
+    expect(p).toContain("Mã cơ sở KCB chung"); expect(p).toContain("preview.tender");
+  });
+});
