@@ -61,3 +61,9 @@ describe("bảng tổng hợp giai đoạn 2", () => {
     for (const t of ["sources", "department", "soon_days", "deadlineSummary", "trend"]) expect(api).toContain(t);
   });
 });
+
+describe("hạn xử lý theo bộ lọc nguồn", () => {
+  it("API lọc các ca tính hạn theo nguồn đã chọn", () => {
+    expect(readFileSync("src/app/api/bhyt-review/dashboard/route.ts", "utf8")).toContain("sources.includes(sourceGroupOf(b.kind))");
+  });
+});

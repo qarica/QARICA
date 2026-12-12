@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { clean } from "@/lib/bhyt-review";
-import { buildDashboard, deadlineSummary, previousYear, type SourceGroup, sameQuarterLastYear, type DashBatch, type DashRow } from "@/lib/bhyt-dashboard";
+import { buildDashboard, deadlineSummary, previousYear, sourceGroupOf, type SourceGroup, sameQuarterLastYear, type DashBatch, type DashRow } from "@/lib/bhyt-dashboard";
 import { bhytApiContext } from "@/lib/bhyt-review-server";
 
 // Dashboard tổng hợp tiền theo kỳ/nhóm lỗi/đối tượng/khoa/bác sĩ (kèm so sánh cùng kỳ năm trước). Chỉ đọc; chỉ người xem toàn viện.
@@ -29,7 +29,7 @@ export async function GET(request: Request) {
   const srcOpt = sources.length ? { sources } : {};
   const current = buildDashboard(scoped, batches, { ...(quarter ? { quarter } : { year }), ...srcOpt });
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
-  const deadlines = deadlineSummary(scoped.filter((r) => { const b = r.batch_id ? batches.get(r.batch_id) : undefined; return !!b && b.kind !== "SELF_CHECK" && b.kind !== "PRE_NOTICE"; }), today, soonDays);
+  const deadlines = deadlineSummary(scoped.filter((r) => { const b = r.batch_id ? batches.get(r.batch_id) : undefined; return !!b && b.kind !== "SELF_CHECK" && b.kind !== "PRE_NOTICE" && (!sources.length || sources.includes(sourceGroupOf(b.kind))); }), today, soonDays);
   // Xu hướng theo quý của năm đang xem: tiền chính thức tách sau giám định / chuyên đề-thanh tra, kèm tỷ lệ lỗi tự kiểm tra.
   const trend = quarter ? [] : ["Q1", "Q2", "Q3", "Q4"].map((q) => { const d = buildDashboard(scoped, batches, { quarter: `${year}-${q}`, ...srcOpt }); return { key: q, post_audit: d.official.post_audit.amount, thematic_inspection: d.official.thematic_inspection.amount, self_rate: d.self_audit.rate }; });
   const prevKey = quarter ? sameQuarterLastYear(quarter) : previousYear(year);
