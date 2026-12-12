@@ -19,6 +19,8 @@ import { runDvktChecks } from "@/lib/bhyt-dvkt-rules";
 import { dropDuplicateExamCapacity } from "@/lib/bhyt-admin-rules";
 import { loadReferenceItems } from "@/lib/bhyt-reference-data";
 import { runReferenceChecks } from "@/lib/bhyt-reference-rules";
+import { runDvktSuffixChecks, runEquipDeadlineChecks, runVtytTenderChecks } from "@/lib/bhyt-vtyt-tender-rules";
+import { CATALOG_SELECT, type CatalogRow } from "@/lib/bhyt-vtyt-catalog";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -161,7 +163,14 @@ export async function POST(request: Request) {
   const licenseExpiryById = new Map(((creds ?? []) as { id: string; license_expiry_date: string | null }[]).map((c) => [c.id, c.license_expiry_date]));
   const staffDirectory = { size: (creds ?? []).length, known: (code: string) => !!resolvePractitioner(code), licenseExpiry: (code: string) => licenseExpiryById.get(resolvePractitioner(code) ?? "") ?? null };
   const refItems = await loadReferenceItems(ctx.admin, org);
-  const refDrafts = runReferenceChecks(normLines, { items: refItems, staff: staffDirectory });
+  // Danh mục VTYT trúng thầu: chỉ nạp các mã vật tư có trong file (theo lô nhỏ); chưa nạp danh mục thì các quy tắc thầu tự bỏ qua.
+  const tenderCatalog: CatalogRow[] = [];
+  const lineCodes = [...new Set(normLines.map((l) => l.item_code.trim()).filter(Boolean))];
+  for (let i = 0; i < lineCodes.length; i += 200) {
+    const { data: tr } = await ctx.admin.from("bhyt_vtyt_catalog").select(CATALOG_SELECT).eq("organization_id", org).in("ma_vat_tu", lineCodes.slice(i, i + 200));
+    tenderCatalog.push(...((tr ?? []) as unknown as CatalogRow[]));
+  }
+  const refDrafts = [...runReferenceChecks(normLines, { items: refItems, staff: staffDirectory }), ...runVtytTenderChecks(normLines, tenderCatalog), ...runDvktSuffixChecks(normLines), ...runEquipDeadlineChecks(normLines, refItems)];
   // Người thực hiện làm kỹ thuật ngoài phạm vi hành nghề (TT 32/2023): dùng hàm kiểm tra phạm vi đã có theo hồ sơ hành nghề + danh mục kỹ thuật của tổ chức.
   const scopeDrafts = await runStaffScopeChecks(normLines, {
     resolvePractitioner, pl1Of, catalogId,

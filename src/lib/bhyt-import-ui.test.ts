@@ -101,6 +101,11 @@ describe("dashboard cho tài khoản khoa", () => {
     const c = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
     expect(c).toContain("Số liệu của khoa");
     const p = readFileSync("src/components/bhyt-dashboard-panel.tsx", "utf8");
-    expect(p.match(/data\?\.restricted \? null/g)!.length).toBeGreaterThanOrEqual(4);
+    expect(p.match(/data\?\.restricted \? null|data && !data\.restricted \?/g)!.length).toBeGreaterThanOrEqual(4);
+    // Góc nhìn khoa: ô lọc nguồn/khoa không hiện thoáng lúc đang tải; xu hướng không nói về tự kiểm tra.
+    expect(p).toContain("{data && !data.restricted ? <select value={source}");
+    expect(p).toContain("{data && !data.restricted ? <select value={department}");
+    expect(p).toContain('data.restricted ? "Xu hướng theo quý: tiền BHXH nêu"');
+    expect(p).toContain("{data.restricted ? null : <span className=\"subline\">Tự KT:");
   });
 });
