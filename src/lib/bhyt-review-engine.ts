@@ -175,7 +175,8 @@ export function parseFlaggedLines(rows: unknown[][]): { lines: ReviewLine[]; ski
     const item_name = text(cell(r, "item_name")) || null;
     const item_code = text(cell(r, "item_code")) || (item_name ? item_name.slice(0, 60) : "KHONG_MA");
     const date = parseDate(cell(r, "order_date")) ?? "";
-    lines.push({ case_ref, item_code, item_name, patient_code: text(cell(r, "patient_code")) || null, department: text(cell(r, "department")) || null, icd: text(cell(r, "icd")).toUpperCase() || null,
+    const rdate = parseDate(cell(r, "result_date")) ?? "";
+    lines.push({ case_ref, result_date: /^\d{4}-\d{2}-\d{2}$/.test(rdate) ? rdate : null, item_code, item_name, patient_code: text(cell(r, "patient_code")) || null, department: text(cell(r, "department")) || null, icd: text(cell(r, "icd")).toUpperCase() || null,
       quantity: num(cell(r, "quantity")), unit_price: num(cell(r, "unit_price")), amount: num(cell(r, "amount")), refused_amount: num(cell(r, "refused_amount")), order_date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null,
       ordering_staff: text(cell(r, "ordering_staff")) || null, performing_staff: text(cell(r, "performing_staff")) || null, ...extraOf((f) => cell(r, f)) });
   }
