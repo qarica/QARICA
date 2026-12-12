@@ -5,7 +5,7 @@ import { OBJECT_LABEL } from "@/lib/bhyt-batches";
 import { caseGuide } from "@/lib/bhyt-explain";
 import type { Dashboard, DeadlineSummary, DoctorRow, Money } from "@/lib/bhyt-dashboard";
 
-type Payload = { year: string; quarter: string | null; previous_key: string | null; current: Dashboard; previous: Dashboard | null; people: Record<string, string>; trend: { key: string; post_audit: number; thematic_inspection: number; self_rate: number | null }[]; deadlines: DeadlineSummary };
+type Payload = { year: string; quarter: string | null; previous_key: string | null; current: Dashboard; previous: Dashboard | null; people: Record<string, string>; restricted?: boolean; trend: { key: string; post_audit: number; thematic_inspection: number; self_rate: number | null }[]; deadlines: DeadlineSummary };
 const SOURCE_OPTIONS = [{ v: "", l: "Tất cả nguồn (tách lớp)" }, { v: "self_audit", l: "1. Tự kiểm tra" }, { v: "pre_notice", l: "2. BHXH gửi trước" }, { v: "post_audit", l: "3. Sau giám định" }, { v: "thematic_inspection", l: "4. Chuyên đề / Thanh tra" }];
 const money = (v: number) => new Intl.NumberFormat("vi-VN").format(Math.round(v)) + " đ";
 const PALETTE = ["#1d4ed8", "#f59e0b", "#16a34a", "#9333ea", "#dc2626", "#0891b2", "#db2777", "#65a30d", "#64748b"];
@@ -61,8 +61,8 @@ export function BhytDashboardPanel({ quarters, deptName, onOpenDoctor, onOpenDep
         <div className="toolbar"><div className="toolbar-left">
           <select value={quarter ? quarter.slice(0, 4) : year} disabled={!!quarter} onChange={(e) => setYear(e.target.value)} aria-label="Năm" className="tc-select">{[0, 1, 2, 3].map((i) => <option key={i} value={String(thisYear - i)}>Năm {thisYear - i}</option>)}</select>
           <select value={quarter} onChange={(e) => setQuarter(e.target.value)} aria-label="Quý" className="tc-select"><option value="">Cả năm</option>{quarters.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select>
-          <select value={source} onChange={(e) => setSource(e.target.value)} aria-label="Nguồn dữ liệu" className="tc-select">{SOURCE_OPTIONS.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select>
-          <select value={department} onChange={(e) => setDepartment(e.target.value)} aria-label="Khoa" className="tc-select"><option value="">Tất cả khoa</option>{[...deptName].sort((a, b) => a[1].localeCompare(b[1], "vi")).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select>
+          {data?.restricted ? null : <select value={source} onChange={(e) => setSource(e.target.value)} aria-label="Nguồn dữ liệu" className="tc-select">{SOURCE_OPTIONS.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select>}
+          {data?.restricted ? null : <select value={department} onChange={(e) => setDepartment(e.target.value)} aria-label="Khoa" className="tc-select"><option value="">Tất cả khoa</option>{[...deptName].sort((a, b) => a[1].localeCompare(b[1], "vi")).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select>}
           {data?.previous_key ? <span className="subline">So sánh với {data.previous_key}</span> : null}
         </div></div>
       </section>
@@ -70,7 +70,7 @@ export function BhytDashboardPanel({ quarters, deptName, onOpenDoctor, onOpenDep
       {loading && !cur ? <div className="empty-state compact">Đang tải...</div> : null}
       {cur ? (
         <>
-          <p className="subline">Lớp 1 — số liệu BHXH nêu chính thức (sau giám định + chuyên đề/thanh tra, đã gộp trùng)</p>
+          <p className="subline">{data?.restricted ? "Số liệu của khoa bạn — chỉ các ca đã gửi về khoa. " : ""}Lớp 1 — số liệu BHXH nêu chính thức (sau giám định + chuyên đề/thanh tra, đã gộp trùng)</p>
           <div className="tc-kpis">
             <div className="tc-kpi"><span>Tổng tiền BHXH nêu (chính thức)</span><strong>{money(cur.total.amount)}</strong><em>{delta(cur.total.amount, prev?.total.amount)} · Sau giám định: {money(cur.official.post_audit.amount)} · Chuyên đề/thanh tra: {money(cur.official.thematic_inspection.amount)}</em></div>
             <div className="tc-kpi"><span>Số ca · số dòng</span><strong>{cur.cases.toLocaleString("vi-VN")} · {cur.total.n.toLocaleString("vi-VN")}</strong><em>{cur.deduped_away ? `đã loại ${cur.deduped_away.toLocaleString("vi-VN")} dòng trùng` : "không có dòng trùng"}</em></div>
@@ -86,11 +86,13 @@ export function BhytDashboardPanel({ quarters, deptName, onOpenDoctor, onOpenDep
             <div className="tc-kpi"><span>Tự đóng do danh mục cập nhật · Đóng không rõ kết cục</span><strong>{cur.outcome.auto_closed.n.toLocaleString("vi-VN")} · {cur.outcome.closed_other.n.toLocaleString("vi-VN")} dòng</strong><em>{money(cur.outcome.auto_closed.amount)} · {money(cur.outcome.closed_other.amount)}</em></div>
           </div> : null}
           {data && data.deadlines.by_department.length ? <p className="subline">Quá hạn / sắp đến hạn theo khoa: {data.deadlines.by_department.slice(0, 6).map((d) => `${d.key ? deptName.get(d.key) ?? "—" : "Chưa gắn khoa"} (${d.overdue}/${d.due_soon})`).join("; ")}. Hạn do phòng QLCL/BHYT đặt khi gửi ca về khoa.</p> : null}
+          {data?.restricted ? null : <>
           <p className="subline">Lớp 2 — chủ động và cảnh báo sớm (không cộng vào tiền chính thức)</p>
           <div className="tc-kpis">
             <div className="tc-kpi"><span>BHXH gửi trước (chưa tính tiền)</span><strong>{cur.pre_notice_rows ? `${cur.pre_notice.money.amount.toLocaleString("vi-VN")} đ · ${cur.pre_notice_rows.toLocaleString("vi-VN")} dòng` : "Chưa có"}</strong><em>{cur.pre_notice_rows ? `${cur.pre_notice_confirmed.toLocaleString("vi-VN")} đã có trong file chính thức · ${cur.pre_notice.handled_early.toLocaleString("vi-VN")} đã điều chỉnh sớm` : "Nhập lô loại “BHXH gửi trước”"}</em></div>
             <div className="tc-kpi"><span>Bệnh viện tự kiểm tra (tỷ lệ lỗi)</span><strong>{cur.self_audit.rate === null ? "Chưa có" : `${cur.self_audit.rate.toLocaleString("vi-VN", { maximumFractionDigits: 2 })}%`}</strong><em>{cur.self_audit.rate === null ? "Cần nhập số dòng đã kiểm của lô tự kiểm tra" : `${cur.self_audit.findings.toLocaleString("vi-VN")} ca lỗi / ${cur.self_audit.rows_checked.toLocaleString("vi-VN")} dòng đã kiểm · ${cur.self_audit.batches} lô`}</em></div>
           </div>
+          </>}
           {cur.total.n === 0 ? <div className="empty-state">Chưa có dữ liệu giám định quý, chuyên đề hoặc thanh tra trong kỳ này. Nhập file ở tab “Sổ rà soát” và chọn đúng loại, quý của lô.</div> : (
             <>
               <div className="chart-grid">
@@ -108,6 +110,7 @@ export function BhytDashboardPanel({ quarters, deptName, onOpenDoctor, onOpenDep
                   <tbody>{quarterTable.map((r) => <tr key={r.q}><td>{r.q}</td><td>{money(r.now?.amount ?? 0)} <span className="subline">{r.now?.n ?? 0} dòng</span></td><td>{money(r.before?.amount ?? 0)} <span className="subline">{r.before?.n ?? 0} dòng</span></td><td>{delta(r.now?.amount ?? 0, r.before?.amount ?? 0) || "—"}</td></tr>)}</tbody>
                 </table></div></section>
               ) : null}
+              {data?.restricted ? null : (
               <section className="panel">
                 <div className="panel-head"><h2>Theo bác sĩ (mã hành nghề người chỉ định)</h2><button type="button" className="button small secondary" onClick={exportXlsx}>Xuất Excel</button></div>
                 <div className="table-wrap"><table>
@@ -116,6 +119,8 @@ export function BhytDashboardPanel({ quarters, deptName, onOpenDoctor, onOpenDep
                 </table></div>
                 <p className="subline" style={{ padding: "0 14px 12px" }}>Chỉ để rà soát và rút kinh nghiệm, không phải kết luận lỗi cá nhân. Hiển thị tối đa 30 người nhiều nhất; tải Excel để xem đủ.</p>
               </section>
+              )}
+              {data?.restricted ? null : (
               <section className="panel">
                 <div className="panel-head"><h2>Theo khoa</h2></div>
                 {(() => { const rows = cur.by_department.slice(0, 10); const max = Math.max(1, ...rows.map((d) => d.money.amount)); return (
@@ -127,6 +132,7 @@ export function BhytDashboardPanel({ quarters, deptName, onOpenDoctor, onOpenDep
                 </table></div>
                 <p className="subline" style={{ padding: "0 14px 12px" }}>Tỷ lệ lỗi tự kiểm tra tính chung cho cả viện (số dòng đã kiểm chỉ lưu theo lô, chưa tách được theo khoa), nên bảng này chỉ nêu số ca lỗi.</p>
               </section>
+              )}
               <p className="scope-note">Cách tính: chỉ cộng lô Giám định quý, Giám định chuyên đề, Thanh tra và Khác; lô Bệnh viện tự kiểm tra không cộng. Hai dòng cùng mã liên kết, cùng nội dung lỗi, cùng mã mục, cùng ngày y lệnh và ngày trả kết quả chỉ tính một lần. “BHXH nêu” là tiền nguy cơ, chưa phải khoản đã bị xuất toán. Kỳ lấy theo quý của lô, không theo ngày nhập.</p>
             </>
           )}

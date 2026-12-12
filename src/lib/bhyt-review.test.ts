@@ -335,3 +335,30 @@ describe("bệnh mạn tính ghi loại KCB 01", () => {
     expect(runChronicVisitTypeChecks(ex, p).map((x) => x.case_ref)).toEqual(["C"]);
   });
 });
+
+import { ALLOWED_STATUSES, statusLabelFor, statusSourceOf, validateStatusForSource } from "./bhyt-review";
+describe("Quản lý thanh toán BHYT: trạng thái theo nguồn của ca", () => {
+  it("tự kiểm tra và BHXH gửi trước không có giải trình / xuất toán; ca chính thức đủ 5 trạng thái", () => {
+    expect(statusSourceOf("SELF_CHECK")).toBe("self_audit");
+    expect(statusSourceOf("PRE_NOTICE")).toBe("pre_notice");
+    for (const k of ["QUARTERLY", "TOPIC", "INSPECTION", "OTHER", null, undefined]) expect(statusSourceOf(k)).toBe("official");
+    expect(ALLOWED_STATUSES.self_audit).toEqual(["OPEN", "CORRECTED", "CLOSED"]);
+    expect(ALLOWED_STATUSES.pre_notice).toEqual(["OPEN", "CORRECTED", "CLOSED"]);
+    expect(ALLOWED_STATUSES.official).toHaveLength(5);
+    expect(validateStatusForSource("self_audit", "REJECTED")).toMatch(/không áp dụng/);
+    expect(validateStatusForSource("pre_notice", "EXPLAINED")).toMatch(/không áp dụng/);
+    expect(validateStatusForSource("official", "REJECTED")).toBeNull();
+  });
+  it("nhãn theo nguồn", () => {
+    expect(statusLabelFor("self_audit", "CORRECTED")).toBe("Đã sửa trên HIS (tránh được)");
+    expect(statusLabelFor("self_audit", "CLOSED")).toBe("Bỏ qua (cảnh báo giả)");
+    expect(statusLabelFor("pre_notice", "OPEN")).toBe("Đang rà soát");
+    expect(statusLabelFor("official", "REJECTED")).toBe("Bị xuất toán");
+  });
+  it("API PATCH và bulk áp cùng giới hạn như giao diện", () => {
+    expect(fs.readFileSync("src/app/api/bhyt-review/[id]/route.ts", "utf8")).toContain("validateStatusForSource(statusSourceOf(kind)");
+    const bulk = fs.readFileSync("src/app/api/bhyt-review/bulk/route.ts", "utf8");
+    expect(bulk).toContain("skipped_by_source"); expect(bulk).toContain("restricted.has(r.batch_id)");
+    expect(fs.readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain("ALLOWED_STATUSES[rowSource(handle.row)]");
+  });
+});

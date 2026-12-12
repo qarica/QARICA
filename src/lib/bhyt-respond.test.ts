@@ -34,7 +34,10 @@ describe("giao diện tài khoản khoa", () => {
   const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
   it("chỉ thấy việc của khoa: ẩn tab tra cứu/báo cáo, thư viện chuyên đề, lọc khoa, cột nguồn file, tiền xuất toán", () => {
     expect(ui).toContain("const deptView = !canManage && canRespond");
-    expect(ui).toContain("{deptView ? null : <nav className=\"module-tabs\"");
+    // Tài khoản khoa chỉ có hai tab (ca gửi về khoa, số liệu của khoa); không có tab Tra cứu/Báo cáo/Quy tắc của toàn viện.
+    expect(ui).toContain("{deptView ? <nav className=\"module-tabs\"");
+    expect(ui).toContain("Ca gửi về khoa");
+    expect(ui).toContain("Số liệu của khoa");
     expect(ui).not.toContain("BhytTopicsPanel");
     expect(ui).toContain("r.source_file && !deptView");
     expect(ui).not.toContain("Việc của khoa");
