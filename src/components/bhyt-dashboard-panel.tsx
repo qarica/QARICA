@@ -63,10 +63,19 @@ export function BhytDashboardPanel({ quarters, deptName, onOpenDoctor }: { quart
       {loading && !cur ? <div className="empty-state compact">Đang tải...</div> : null}
       {cur ? (
         <>
+          <p className="subline">Lớp 1 — số liệu BHXH nêu chính thức (sau giám định + chuyên đề/thanh tra, đã gộp trùng)</p>
           <div className="tc-kpis">
-            <div className="tc-kpi"><span>BHXH nêu (tiền nguy cơ)</span><strong>{money(cur.total.amount)}</strong><em>{delta(cur.total.amount, prev?.total.amount)}</em></div>
-            <div className="tc-kpi"><span>Số ca · số dòng</span><strong>{cur.cases.toLocaleString("vi-VN")} · {cur.total.n.toLocaleString("vi-VN")}</strong><em>{cur.deduped_away ? `đã gộp ${cur.deduped_away.toLocaleString("vi-VN")} dòng trùng` : "không có dòng trùng"}</em></div>
-            {cur.pre_notice_rows ? <div className="tc-kpi"><span>BHXH gửi trước (chưa tính tiền)</span><strong>{cur.pre_notice_rows.toLocaleString("vi-VN")} dòng</strong><em>{cur.pre_notice_confirmed.toLocaleString("vi-VN")} đã có trong file chính thức</em></div> : null}
+            <div className="tc-kpi"><span>Tổng tiền BHXH nêu (chính thức)</span><strong>{money(cur.total.amount)}</strong><em>{delta(cur.total.amount, prev?.total.amount)} · Sau giám định: {money(cur.official.post_audit.amount)} · Chuyên đề/thanh tra: {money(cur.official.thematic_inspection.amount)}</em></div>
+            <div className="tc-kpi"><span>Số ca · số dòng</span><strong>{cur.cases.toLocaleString("vi-VN")} · {cur.total.n.toLocaleString("vi-VN")}</strong><em>{cur.deduped_away ? `đã loại ${cur.deduped_away.toLocaleString("vi-VN")} dòng trùng` : "không có dòng trùng"}</em></div>
+            <div className="tc-kpi"><span>Đã điều chỉnh (tránh được)</span><strong>{money(cur.outcome.corrected.amount)}</strong><em>{cur.outcome.corrected.n.toLocaleString("vi-VN")} dòng</em></div>
+            <div className="tc-kpi"><span>Đã giải trình</span><strong>{money(cur.outcome.explained.amount)}</strong><em>{cur.outcome.explained.n.toLocaleString("vi-VN")} dòng</em></div>
+            <div className="tc-kpi"><span>Bị xuất toán</span><strong>{money(cur.outcome.rejected.amount)}</strong><em>{cur.outcome.rejected.n.toLocaleString("vi-VN")} dòng</em></div>
+            <div className="tc-kpi"><span>Còn mở (chưa xử lý)</span><strong>{money(cur.outcome.open.amount)}</strong><em>{cur.outcome.open.n.toLocaleString("vi-VN")} dòng</em></div>
+          </div>
+          <p className="subline">Lớp 2 — chủ động và cảnh báo sớm (không cộng vào tiền chính thức)</p>
+          <div className="tc-kpis">
+            <div className="tc-kpi"><span>BHXH gửi trước (chưa tính tiền)</span><strong>{cur.pre_notice_rows ? `${cur.pre_notice.money.amount.toLocaleString("vi-VN")} đ · ${cur.pre_notice_rows.toLocaleString("vi-VN")} dòng` : "Chưa có"}</strong><em>{cur.pre_notice_rows ? `${cur.pre_notice_confirmed.toLocaleString("vi-VN")} đã có trong file chính thức · ${cur.pre_notice.handled_early.toLocaleString("vi-VN")} đã điều chỉnh sớm` : "Nhập lô loại “BHXH gửi trước”"}</em></div>
+            <div className="tc-kpi"><span>Bệnh viện tự kiểm tra (tỷ lệ lỗi)</span><strong>{cur.self_audit.rate === null ? "Chưa có" : `${cur.self_audit.rate.toLocaleString("vi-VN", { maximumFractionDigits: 2 })}%`}</strong><em>{cur.self_audit.rate === null ? "Cần nhập số dòng đã kiểm của lô tự kiểm tra" : `${cur.self_audit.findings.toLocaleString("vi-VN")} ca lỗi / ${cur.self_audit.rows_checked.toLocaleString("vi-VN")} dòng đã kiểm · ${cur.self_audit.batches} lô`}</em></div>
           </div>
           {cur.total.n === 0 ? <div className="empty-state">Chưa có dữ liệu giám định quý, chuyên đề hoặc thanh tra trong kỳ này. Nhập file ở tab “Sổ rà soát” và chọn đúng loại, quý của lô.</div> : (
             <>

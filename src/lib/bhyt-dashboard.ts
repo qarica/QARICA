@@ -1,7 +1,16 @@
 // Tổng hợp tiền theo bác sĩ / nhóm lỗi / đối tượng / khoa / kỳ cho sổ rà soát BHYT. Thuần hàm, không phụ thuộc bệnh viện hay năm cụ thể.
 import { COUNTS_TOWARD_TOTAL, type BatchKind } from "./bhyt-batches";
 
-export type DashBatch = { id: string; kind: BatchKind; period: string | null; object_type: string | null };
+export type DashBatch = { id: string; kind: BatchKind; period: string | null; object_type: string | null; rows_checked?: number | null; created_at?: string | null };
+/** Kỳ của lô: quý đã chọn; lô không chọn quý (tự kiểm tra, báo trước) lấy quý của ngày tạo lô. Không có cả hai thì trả null (coi như thuộc mọi kỳ). */
+export const batchPeriod = (b: DashBatch): string | null => {
+  if (b.period) return b.period;
+  const m = /^(\d{4})-(\d{2})-/.exec(b.created_at ?? "");
+  return m ? `${m[1]}-Q${Math.floor((Number(m[2]) - 1) / 3) + 1}` : null;
+};
+/** Bốn nguồn dữ liệu hiển thị (nhóm từ 6 loại lô): tự kiểm tra, BHXH gửi trước, sau giám định (quý + khác), chuyên đề/thanh tra. */
+export type SourceGroup = "self_audit" | "pre_notice" | "post_audit" | "thematic_inspection";
+export const sourceGroupOf = (k: BatchKind): SourceGroup => (k === "SELF_CHECK" ? "self_audit" : k === "PRE_NOTICE" ? "pre_notice" : k === "TOPIC" || k === "INSPECTION" ? "thematic_inspection" : "post_audit");
 export type DashRow = { batch_id: string | null; case_ref: string; rule_code: string | null; item_code: string | null; review_date: string | null; result_date?: string | null; ordering_staff_code: string | null; ordering_practitioner_id?: string | null; department_id: string | null; amount_at_risk: number | null; status: string };
 
 /**
@@ -17,6 +26,14 @@ const add = (m: Money, r: DashRow) => { m.n++; m.amount += r.amount_at_risk ?? 0
 export type DoctorRow = { staff_code: string; practitioner_id: string | null; quarterly: Money; topic: Money; inspection: Money; other: Money; total: Money };
 export type Dashboard = {
   counted_rows: number; deduped_away: number; self_check_rows: number; pre_notice_rows: number; pre_notice_confirmed: number;
+  /** Tiền chính thức sau gộp trùng, tách theo nguồn của dòng được giữ. */
+  official: { post_audit: Money; thematic_inspection: Money };
+  /** Kết cục của các dòng chính thức đã gộp trùng, theo trạng thái xử lý. */
+  outcome: { open: Money; explained: Money; corrected: Money; rejected: Money; closed: Money };
+  /** BHXH gửi trước (không cộng tiền chính thức): số tiền cảnh báo sớm, ca đã vào file chính thức, ca đã điều chỉnh sớm. */
+  pre_notice: { money: Money; matched_official: number; handled_early: number };
+  /** Tự kiểm tra: tỷ lệ lỗi = ca lỗi trong sổ / tổng dòng đã kiểm (chỉ tính các lô có số dòng đã kiểm). */
+  self_audit: { batches: number; rows_checked: number; findings: number; rate: number | null };
   total: Money; cases: number;
   by_rule: { key: string; money: Money }[]; by_object: { key: string; money: Money }[]; by_department: { key: string | null; money: Money }[];
   by_period: { key: string; money: Money }[]; by_doctor: DoctorRow[];
@@ -26,19 +43,31 @@ export type Dashboard = {
 export function buildDashboard(rows: DashRow[], batches: Map<string, DashBatch>, opts: { year?: string; quarter?: string } = {}): Dashboard {
   const inScope = (b: DashBatch | undefined) => {
     if (!b) return false;
-    if (opts.quarter) return b.period === opts.quarter;
-    if (opts.year) return !!b.period && b.period.startsWith(`${opts.year}-`);
+    const per = batchPeriod(b);
+    if (opts.quarter) return per === opts.quarter;
+    if (opts.year) return per === null ? b.kind === "SELF_CHECK" || b.kind === "PRE_NOTICE" : per.startsWith(`${opts.year}-`);
     return true;
   };
   let selfCheck = 0; let preNotice = 0;
   const preKeys = new Set<string>();
+  const preSeen = new Map<string, DashRow>();
+  const selfBatches = new Map<string, { rows: number; findings: number }>();
   const seen = new Map<string, DashRow & { _batch: DashBatch }>();
   let counted = 0;
   for (const r of rows) {
     const b = r.batch_id ? batches.get(r.batch_id) : undefined;
     if (!b) continue;
-    if (b.kind === "PRE_NOTICE") { preNotice++; preKeys.add(dedupeKey(r)); continue; }
-    if (!COUNTS_TOWARD_TOTAL[b.kind]) { selfCheck++; continue; }
+    if (!COUNTS_TOWARD_TOTAL[b.kind] && !inScope(b)) continue;
+    if (b.kind === "PRE_NOTICE") {
+      preNotice++; const k = dedupeKey(r); preKeys.add(k);
+      const pp = preSeen.get(k); if (!pp || (r.amount_at_risk ?? 0) > (pp.amount_at_risk ?? 0)) preSeen.set(k, r);
+      continue;
+    }
+    if (!COUNTS_TOWARD_TOTAL[b.kind]) {
+      selfCheck++;
+      const sb = selfBatches.get(b.id) ?? { rows: b.rows_checked ?? 0, findings: 0 }; sb.findings++; selfBatches.set(b.id, sb);
+      continue;
+    }
     if (!inScope(b)) continue;
     counted++;
     const k = dedupeKey(r);
@@ -47,6 +76,19 @@ export function buildDashboard(rows: DashRow[], batches: Map<string, DashBatch>,
     if (!prev || (r.amount_at_risk ?? 0) > (prev.amount_at_risk ?? 0)) seen.set(k, { ...r, _batch: b });
   }
   const unique = [...seen.values()];
+  const official = { post_audit: zero(), thematic_inspection: zero() };
+  const outcome = { open: zero(), explained: zero(), corrected: zero(), rejected: zero(), closed: zero() };
+  for (const r of unique) {
+    add(sourceGroupOf(r._batch.kind) === "thematic_inspection" ? official.thematic_inspection : official.post_audit, r);
+    add(r.status === "EXPLAINED" ? outcome.explained : r.status === "CORRECTED" ? outcome.corrected : r.status === "REJECTED" ? outcome.rejected : r.status === "CLOSED" ? outcome.closed : outcome.open, r);
+  }
+  const preMoney = zero(); let preHandled = 0;
+  for (const r of preSeen.values()) { add(preMoney, r); if (r.status === "CORRECTED") preHandled++; }
+  // Lô tự kiểm tra có số dòng đã kiểm mới đưa vào tỷ lệ; lô chưa nhập số dòng không làm sai mẫu số.
+  // Lô sạch (không có ca lỗi) vẫn phải nằm trong mẫu số, nên duyệt theo danh sách lô chứ không theo các dòng ca lỗi.
+  for (const b of batches.values()) if (b.kind === "SELF_CHECK" && inScope(b) && !selfBatches.has(b.id)) selfBatches.set(b.id, { rows: b.rows_checked ?? 0, findings: 0 });
+  const selfWithRows = [...selfBatches.values()].filter((x) => x.rows > 0);
+  const selfRows = selfWithRows.reduce((a, x) => a + x.rows, 0), selfFindings = selfWithRows.reduce((a, x) => a + x.findings, 0);
   const total = zero(); const rule = new Map<string, Money>(); const obj = new Map<string, Money>(); const dept = new Map<string, Money>(); const per = new Map<string, Money>(); const docs = new Map<string, DoctorRow>();
   const get = <K>(m: Map<K, Money>, k: K) => { let v = m.get(k); if (!v) { v = zero(); m.set(k, v); } return v; };
   for (const r of unique) {
@@ -64,6 +106,9 @@ export function buildDashboard(rows: DashRow[], batches: Map<string, DashBatch>,
   const sortMoney = <T extends { money: Money }>(a: T[]) => a.sort((x, y) => y.money.amount - x.money.amount || y.money.n - x.money.n);
   return {
     counted_rows: counted, deduped_away: counted - unique.length, self_check_rows: selfCheck, pre_notice_rows: preNotice, pre_notice_confirmed: [...preKeys].filter((k) => seen.has(k)).length, total,
+    official, outcome,
+    pre_notice: { money: preMoney, matched_official: [...preSeen.keys()].filter((k) => seen.has(k)).length, handled_early: preHandled },
+    self_audit: { batches: selfWithRows.length, rows_checked: selfRows, findings: selfFindings, rate: selfRows > 0 ? (selfFindings / selfRows) * 100 : null },
     cases: new Set(unique.map((r) => r.case_ref.toLowerCase())).size,
     by_rule: sortMoney([...rule].map(([key, money]) => ({ key, money }))),
     by_object: sortMoney([...obj].map(([key, money]) => ({ key, money }))),
