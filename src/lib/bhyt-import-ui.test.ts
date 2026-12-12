@@ -24,4 +24,13 @@ describe("Giao diện nhập file BHYT", () => {
     expect(src).not.toContain("<span>Loại nhập *</span>");
     expect(src).toContain("Để ghi vào sổ còn thiếu:");
   });
+  it("hiển thị tiền nguy cơ theo bộ lọc (cộng mọi trang) từ trường filtered của API và ghi chú thẻ KPI không theo bộ lọc", () => {
+    expect(src).toContain("setFilteredTotals(");
+    expect(src).toContain("Tiền nguy cơ của");
+    expect(src).toContain("cộng tất cả các trang");
+    expect(src).toContain("không đổi theo bộ lọc");
+    const api = readFileSync("src/app/api/bhyt-review/route.ts", "utf8");
+    expect(api).toContain("filtered: filteredTotals");
+    expect(api).toMatch(/applyFilters\(ctx\.admin\.from\("bhyt_review_findings"\)\.select\("department_id,amount_at_risk"\)\)/);
+  });
 });
