@@ -18,7 +18,7 @@ import { BhytVtytCatalogPanel } from "@/components/bhyt-vtyt-catalog-panel";
 import { BhytDepartmentCodesPanel } from "@/components/bhyt-department-codes-panel";
 import { BhytDashboardPanel } from "@/components/bhyt-dashboard-panel";
 import { parseTopicSheets, type TopicDraft } from "@/lib/bhyt-topics";
-import { chunkRows, readHisSheets, redactIdentifiers } from "@/lib/bhyt-file-read";
+import { addComputedAge, chunkRows, readHisSheets, redactIdentifiers } from "@/lib/bhyt-file-read";
 import { COST_TYPE_LABEL, type CostType } from "@/lib/bhyt-cost-type";
 import { TENDER_STATUS_LABEL, type TenderSummary } from "@/lib/bhyt-vtyt-tender";
 import { FINDING_STATUSES, NOTE_TEMPLATES, ISSUE_LABEL, ISSUE_TYPES, RISK_LABEL, RISK_LEVELS, STATUS_LABEL, ALLOWED_STATUSES, statusLabelFor, statusSourceOf, type Finding, type FindingStatus } from "@/lib/bhyt-review";
@@ -30,7 +30,7 @@ type Batch = { id: string; kind: BatchKind; label: string; period: string | null
 type Group = { rule_code: string | null; n: number; amount: number };
 type Today = { insurer_open: number; high_open: number; explained: number; new_7d: number; overdue: number };
 type Summary = { open: number; high_open: number; amount_open: number; amount_rejected: number; by_issue: { issue_type: string; n: number }[] | null; by_department: { department_id: string | null; n: number }[] | null };
-type Preview = { lines: number; skipped: number; unknown_department_lines: number; findings: number; by_rule: Record<string, number>; rules_loaded: number; name_rules_matched: number; staff_codes: number; staff_resolved: number; price_checked_items: number; dept_checked_items: number; sample?: { case_ref: string; description: string; risk_level: string }[]; inserted?: number; duplicates?: number; new_findings?: number };
+type Preview = { lines: number; skipped: number; unknown_department_lines: number; age_unassessable_lines: number; findings: number; by_rule: Record<string, number>; rules_loaded: number; name_rules_matched: number; staff_codes: number; staff_resolved: number; price_checked_items: number; dept_checked_items: number; sample?: { case_ref: string; description: string; risk_level: string }[]; inserted?: number; duplicates?: number; new_findings?: number };
 const ruleLabel = (k: string) => RULE_LABEL[k] ?? (NOTICE_RULE_LABEL as Record<string, string>)[k] ?? (DATA_QUALITY_LABEL as Record<string, string>)[k] ?? (INPATIENT_RULE_LABEL as Record<string, string>)[k] ?? DVKT_RULE_CODES[k] ?? (k.startsWith("INTERVAL_") ? `Khoảng cách giữa các lần — ${k.slice(9).replace(/_/g, ".")}` : k.startsWith("BHXH_") ? `BHXH nêu — ${k.slice(5).replace(/_/g, " ").toLowerCase()}` : k);
 const RISK_TONE: Record<string, string> = { LOW: "muted", MEDIUM: "warning", HIGH: "danger" };
 const STATUS_TONE: Record<string, string> = { OPEN: "warning", EXPLAINED: "info", CORRECTED: "success", REJECTED: "danger", CLOSED: "muted" };
@@ -141,9 +141,9 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       if (kind === "RULES") { setProgress(""); await importRules(mode, file); setBusy(false); return; }
       if (kind === "UNKNOWN") throw new Error("Không nhận ra loại file. File dòng HIS cần cột Mã ca/Mã liên kết và Mã dịch vụ; file chuyên đề cần cột Tên chuyên đề; file quy tắc cần cột tên DVKT và ICD.");
       // Mọi sheet là bảng dòng dịch vụ đều được rà soát (một file BHXH có thể chia nhiều sheet theo chuyên đề).
-      const chunks = sheets.filter((sh) => isLinesSheet(sh.rows)).flatMap((sh) => chunkRows(redactIdentifiers(sh.rows)));
+      const chunks = sheets.filter((sh) => isLinesSheet(sh.rows)).flatMap((sh) => chunkRows(redactIdentifiers(addComputedAge(sh.rows))));
       if (!chunks.length) throw new Error("Không có dòng dữ liệu nào trong file (kiểm tra sheet/dòng tiêu đề).");
-      const agg: Preview = { lines: 0, skipped: 0, unknown_department_lines: 0, findings: 0, by_rule: {}, rules_loaded: 0, name_rules_matched: 0, staff_codes: 0, staff_resolved: 0, price_checked_items: 0, dept_checked_items: 0, sample: [], inserted: 0, duplicates: 0 };
+      const agg: Preview = { lines: 0, skipped: 0, unknown_department_lines: 0, age_unassessable_lines: 0, findings: 0, by_rule: {}, rules_loaded: 0, name_rules_matched: 0, staff_codes: 0, staff_resolved: 0, price_checked_items: 0, dept_checked_items: 0, sample: [], inserted: 0, duplicates: 0 };
       const batchId = mode === "commit" ? await createBatch(file.name) : null;
       for (let i = 0; i < chunks.length; i++) {
         setProgress(`Đang ${mode === "commit" ? "ghi" : "kiểm tra"} phần ${i + 1}/${chunks.length}… (${agg.lines.toLocaleString("vi-VN")} dòng đã xử lý)`);
@@ -151,7 +151,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         const raw = await res.text();
         let j: any = null; try { j = JSON.parse(raw); } catch { /* máy chủ trả trang lỗi, không phải JSON */ }
         if (!res.ok) throw new Error(j?.error || (res.status === 413 ? "Một phần dữ liệu quá lớn so với giới hạn máy chủ." : res.status === 504 || res.status === 502 ? "Máy chủ xử lý quá lâu, hãy thử lại hoặc tách file nhỏ hơn." : `Máy chủ báo lỗi ${res.status}.`));
-        agg.lines += j.lines ?? 0; agg.skipped += j.skipped ?? 0; agg.unknown_department_lines += j.unknown_department_lines ?? 0; agg.findings += j.findings ?? 0;
+        agg.lines += j.lines ?? 0; agg.skipped += j.skipped ?? 0; agg.unknown_department_lines += j.unknown_department_lines ?? 0; agg.age_unassessable_lines += j.age_unassessable_lines ?? 0; agg.findings += j.findings ?? 0;
         for (const [k, n] of Object.entries((j.by_rule ?? {}) as Record<string, number>)) agg.by_rule[k] = (agg.by_rule[k] ?? 0) + n;
         agg.rules_loaded = Math.max(agg.rules_loaded, j.rules_loaded ?? 0); agg.name_rules_matched += j.name_rules_matched ?? 0;
         agg.staff_codes += j.staff_codes ?? 0; agg.staff_resolved += j.staff_resolved ?? 0;
@@ -348,6 +348,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
             {insurer ? <div className="table-wrap"><table><thead><tr><th>Chuyên đề (sheet)</th><th>Dòng</th><th>Ca nêu</th></tr></thead><tbody>{insurer.map((t) => <tr key={t.topic}><td>{t.topic}</td><td>{t.lines.toLocaleString("vi-VN")}</td><td>{t.findings.toLocaleString("vi-VN")}</td></tr>)}</tbody></table></div> : null}
             {preview ? (
               <div className="bhyt-preview" aria-live="polite">
+                {preview.age_unassessable_lines > 0 ? <div className="scope-note" role="status"><strong>Quy tắc theo tuổi chưa đánh giá được:</strong> {preview.age_unassessable_lines.toLocaleString("vi-VN")} dòng thuốc không có ngày sinh/tuổi (hoặc thiếu mốc ngày y lệnh và ngày vào viện) nên các quy tắc theo tuổi không đánh giá được. Thêm cột ngày sinh hoặc cột tuổi vào file xuất HIS (ngày sinh được xóa ngay trên máy bạn, chỉ tuổi được gửi đi).</div> : null}
                 <div className="scope-note"><strong>Kết quả kiểm tra thử:</strong> đọc {preview.lines.toLocaleString("vi-VN")} dòng, phát hiện <strong>{preview.findings.toLocaleString("vi-VN")} ca nghi sai lệch</strong>{preview.new_findings !== undefined ? ` (${preview.new_findings.toLocaleString("vi-VN")} ca mới sẽ được ghi, ${(preview.duplicates ?? 0).toLocaleString("vi-VN")} ca đã có trong sổ nên sẽ bỏ qua)` : ""}. Đây là cảnh báo cần đối chiếu hồ sơ, chưa phải kết luận.</div>
                 {Object.keys(preview.by_rule).length ? <div className="table-wrap"><table><thead><tr><th>Quy tắc</th><th>Số ca</th></tr></thead><tbody>{Object.entries(preview.by_rule).sort((a, b) => b[1] - a[1]).map(([k, n]) => <tr key={k}><td>{ruleLabel(k)}</td><td>{n.toLocaleString("vi-VN")}</td></tr>)}</tbody></table></div> : null}
                 {preview.sample?.length ? <><p className="tiny muted">Ví dụ (tối đa 5 ca):</p><ul>{preview.sample.slice(0, 5).map((s, i) => <li key={i}>{s.case_ref} — {s.description}</li>)}</ul></> : null}

@@ -124,6 +124,8 @@ const ageAt = (birth: string | null | undefined, ref: string | null | undefined)
   const b = Date.parse(`${birth.slice(0, 10)}T00:00:00Z`); const r = Date.parse(`${ref.slice(0, 10)}T00:00:00Z`);
   return Number.isFinite(b) && Number.isFinite(r) && r >= b ? (r - b) / (365.25 * 86_400_000) : null;
 };
+/** Tuổi tại ngày y lệnh/vào viện: ưu tiên tính từ ngày sinh; không có thì dùng tuổi tính sẵn trong file; không có cả hai thì null (không đánh giá được). */
+export const lineAge = (l: ReviewLine): number | null => ageAt(l.birth_date, l.order_date ?? l.admit_date) ?? (typeof l.age_years === "number" && Number.isFinite(l.age_years) && l.age_years >= 0 && l.age_years <= 130 ? l.age_years : null);
 const fmtAge = (a: number) => (a < 2 ? `${Math.floor(a * 12)} tháng` : `${Math.floor(a)} tuổi`);
 const MAX_AGE = [{ id: "DIACEREIN", test: /diacerein/, maxAge: 65 }];
 
@@ -328,7 +330,7 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
         const hit = codes.find((cd) => c.icd.some((p) => icdMatches(cd, p)));
         if (hit) out.push(mk(l, "DRUG_SAFETY_ICD", "HIGH", `Thuốc có chống chỉ định với bệnh ${hit}${c.why ? ` (${c.why})` : ""}. Cơ sở: ${c.src === "PL2" ? "Phụ lục 2 cảnh báo thuốc–ICD" : c.src === "KD" ? "Danh mục thuốc–bệnh chống chỉ định của khoa Dược (tham chiếu)" : "Danh mục tương tác thuốc–bệnh"}.`));
       }
-      const age = ageAt(l.birth_date, l.order_date ?? l.admit_date);
+      const age = lineAge(l);
       if (age !== null) {
         for (const a of DRUG_MIN_AGE) if (a.drugs.some((d) => hasDrug(k, d)) && age < a.minAge) out.push(mk(l, "DRUG_SAFETY_AGE", "HIGH", `Người bệnh ${fmtAge(age)}, thuốc không dùng cho trẻ dưới ${a.minAge} tuổi. Cơ sở: Phụ lục 2 cảnh báo thuốc–ICD (tờ hướng dẫn sử dụng, Dược thư quốc gia).`));
         for (const m of MAX_AGE) if (m.test.test(k) && age >= m.maxAge) out.push(mk(l, "DRUG_AGE_MAX_DIACEREIN", "HIGH", `Người bệnh ${fmtAge(age)}, diacerein không dùng từ ${m.maxAge} tuổi trở lên. Cơ sở: CV 5543/QLD-ĐK.`));
@@ -408,4 +410,16 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
   const uniq = new Map<string, FindingDraft>();
   for (const f of out) { const k = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}`; if (!uniq.has(k)) uniq.set(k, f); }
   return [...uniq.values()];
+}
+
+/** Số dòng thuốc thuộc nhóm có quy tắc theo tuổi (chống chỉ định trẻ nhỏ, diacerein ≥ 65 tuổi) nhưng không tính được tuổi (không có ngày sinh/tuổi, hoặc thiếu ngày y lệnh và ngày vào viện) nên quy tắc không đánh giá được. */
+export function countAgeUnassessable(lines: ReviewLine[]): number {
+  let n = 0;
+  for (const l of lines) {
+    const k = norm(l);
+    if (!k || !isDrugLine(k)) continue;
+    const ageRule = DRUG_MIN_AGE.some((a) => a.drugs.some((d) => hasDrug(k, d))) || MAX_AGE.some((m) => m.test.test(k));
+    if (ageRule && lineAge(l) === null) n++;
+  }
+  return n;
 }
