@@ -7,7 +7,7 @@ export default async function BhytReviewLayout({ children }: { children: React.R
   return (
     <div className="page-stack bhyt-review">
       <PageHeader
-        title="Rà soát rủi ro BHYT"
+        title="Quản lý thanh toán BHYT"
         description="Nhập file xuất từ HIS để đối chiếu giá, chẩn đoán - chỉ định và phạm vi kỹ thuật; theo dõi giải trình, điều chỉnh và xuất toán."
         icon="search-check"
       />
