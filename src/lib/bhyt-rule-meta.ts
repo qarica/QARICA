@@ -943,7 +943,7 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
  },
  "DVKT_SUFFIX_CODE_CHECK": {
   "topic": "DV_DL",
-  "config": "ma_chuyen_de=DV_DL; chi_phi=DV; sai_sot=DL; mau_ma=.*(_GT|_TB|_TT|0000)$; kiem_tra=DON_GIA_va_tach_thuoc_vtyt"
+  "config": "ma_chuyen_de=DV_DL; chi_phi=DV; sai_sot=DL; mau_ma=.*(_TB|0000)$; kiem_tra=DON_GIA_va_tach_thuoc_vtyt"
  },
  "EQUIP_INSPECTION_DEADLINE_2026": {
   "topic": "DV_SQ",
@@ -987,7 +987,7 @@ export const RULE_GUIDE_OVERRIDES: Record<string, string> = {
  "VTYT_OVER_DON_GIA_BH": "Đối chiếu đơn giá đề nghị thanh toán với mức thanh toán BHYT thực tế (DON_GIA_BH) trên danh mục VTYT trúng thầu của cơ sở theo Thông tư 04/2017/TT-BYT, Thông tư 24/2025/TT-BYT và Nghị định 188/2025/NĐ-CP; rà soát phần chênh lệch vượt mức thanh toán BHYT.",
  "VTYT_OVERLAP_TENDER_MULTI_PRICE": "Khi mã vật tư hoặc mã hiệu xuất hiện ở nhiều giai đoạn thầu (G0, G1...) có khoảng hiệu lực chồng lấn hoặc khác đơn giá/nhà thầu, cảnh báo rà soát để đối chiếu đúng quyết định trúng thầu và mức giá áp dụng tại thời điểm sử dụng.",
  "VTYT_DVKT_LINK_MISMATCH": "Đối chiếu mã DVKT đi kèm (MA_DICH_VU trên Bảng 3 hoặc DVKT cùng đợt) với danh sách mã DVKT liên kết và cột Quy định thanh toán trên danh mục VTYT trúng thầu (Thông tư 04/2017/TT-BYT, Thông tư 24/2025/TT-BYT); lưu ý vật tư đã nằm trong cơ cấu giá dịch vụ hoặc áp trần thanh toán.",
- "DVKT_SUFFIX_CODE_CHECK": "Rà soát mã dịch vụ kỹ thuật có hậu tố _GT (gây tê), _TB (ngừng thực hiện do diễn biến bệnh/thể trạng), _TT hoặc kết thúc 0000; đối chiếu quy tắc DON_GIA_BV = 0, DON_GIA_BH = 0 và việc thống kê tách thuốc/VTYT đã dùng theo chuẩn XML (QĐ 130/4750/3176/3556 & Thông tư 12/2026/TT-BTC).",
+ "DVKT_SUFFIX_CODE_CHECK": "Rà soát mã dịch vụ kỹ thuật có hậu tố _TB (ngừng thực hiện do diễn biến bệnh/thể trạng người bệnh) hoặc kết thúc 0000 (chưa có mức giá thanh toán BHYT); không chặn _GT (có giá gây tê riêng) và _TT; đối chiếu quy tắc DON_GIA_BV = 0, DON_GIA_BH = 0 và việc thống kê tách thuốc/VTYT đã dùng theo chuẩn XML (QĐ 130/4750/3176/3556 & Thông tư 12/2026/TT-BTC).",
  "EQUIP_INSPECTION_DEADLINE_2026": "Đối chiếu thông tin thiết bị y tế (Mẫu số 06/DM) với mốc kiểm định an toàn và tính năng kỹ thuật theo Thông tư 59/2025/TT-BYT (thiết bị mua sắm sau 30/6/2026 kiểm định trước khi đưa vào sử dụng; thiết bị mua sắm trước 01/7/2026 hoàn thành kiểm định trước 31/12/2026).",
 };
 

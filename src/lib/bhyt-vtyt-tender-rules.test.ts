@@ -74,9 +74,9 @@ describe("quy tắc đối chiếu danh mục VTYT trúng thầu", () => {
 });
 
 describe("DVKT_SUFFIX_CODE_CHECK và EQUIP_INSPECTION_DEADLINE_2026", () => {
-  it("mã _TB/_TT/đuôi 0000 mà vẫn có giá > 0 bị báo; giá 0, mã _GT, thuốc/VTYT không bị báo", () => {
+  it("mã _TB/đuôi 0000 mà vẫn có giá > 0 bị báo; giá 0, mã _GT/_TT, thuốc/VTYT không bị báo", () => {
     const d = runDvktSuffixChecks([
-      line({ item_code: "03.1.1_TB", group_code: "1", unit_price: 50 }), line({ item_code: "03.1.2_TT", group_code: "1", unit_price: 0 }),
+      line({ item_code: "03.1.1_TB", group_code: "1", unit_price: 50 }), line({ item_code: "03.1.2_TT", group_code: "1", unit_price: 20 }),
       line({ item_code: "37.8000.0000", group_code: "7", unit_price: 10 }), line({ item_code: "03.1.3_GT", group_code: "7", unit_price: 10 }), line({ item_code: "X_TB", group_code: "10", unit_price: 5 }),
     ]);
     expect(d.map((x) => x.item_code).sort()).toEqual(["03.1.1_TB", "37.8000.0000"]);

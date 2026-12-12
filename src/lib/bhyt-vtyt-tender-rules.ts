@@ -10,7 +10,7 @@ export const TENDER_RULE_CODES: Record<string, string> = {
   VTYT_OVER_DON_GIA_BH: "Đơn giá VTYT vượt mức thanh toán BHYT (DON_GIA_BH)",
   VTYT_OVERLAP_TENDER_MULTI_PRICE: "Trùng mã/mã hiệu VTYT qua nhiều giai đoạn hoặc lệch giá thầu",
   VTYT_DVKT_LINK_MISMATCH: "VTYT không khớp mã DVKT liên kết hoặc quy định thanh toán",
-  DVKT_SUFFIX_CODE_CHECK: "Kiểm tra hậu tố & mã hóa đặc biệt của DVKT (_GT, _TB, _TT, 0000)",
+  DVKT_SUFFIX_CODE_CHECK: "Kiểm tra hậu tố & mã hóa đặc biệt của DVKT (_TB, 0000)",
   EQUIP_INSPECTION_DEADLINE_2026: "Rà soát mốc kiểm định thiết bị y tế theo Thông tư 59/2025/TT-BYT",
 };
 /** Nhóm hiển thị trong danh mục quy tắc (theo bộ quy tắc v3). */
@@ -23,7 +23,7 @@ export const TENDER_RULE_GUIDE: Record<string, { title: string; todo: string }> 
   VTYT_OVER_DON_GIA_BH: { title: TENDER_RULE_CODES.VTYT_OVER_DON_GIA_BH, todo: "Đơn giá đề nghị thanh toán cao hơn mức thanh toán BHYT thực tế (DON_GIA_BH) của vật tư; rà phần chênh lệch có thuộc người bệnh tự trả hay phải giảm trừ." },
   VTYT_OVERLAP_TENDER_MULTI_PRICE: { title: TENDER_RULE_CODES.VTYT_OVERLAP_TENDER_MULTI_PRICE, todo: "Mã vật tư có nhiều giai đoạn thầu cùng hiệu lực tại ngày chỉ định với đơn giá hoặc nhà thầu khác nhau; xác định đúng gói/quyết định thầu đã dùng cho lô vật tư này." },
   VTYT_DVKT_LINK_MISMATCH: { title: TENDER_RULE_CODES.VTYT_DVKT_LINK_MISMATCH, todo: "Ca có vật tư nhưng không có dịch vụ kỹ thuật nào nằm trong danh sách DVKT liên kết của vật tư trên danh mục thầu; kiểm tra mã dịch vụ đi kèm và đọc quy định thanh toán của vật tư (có thể đã nằm trong cơ cấu giá hoặc có trần thanh toán)." },
-  DVKT_SUFFIX_CODE_CHECK: { title: TENDER_RULE_CODES.DVKT_SUFFIX_CODE_CHECK, todo: "Mã dịch vụ có hậu tố _TB/_TT hoặc kết thúc 0000 mà vẫn có đơn giá lớn hơn 0; đối chiếu quy tắc mã hóa của chuẩn dữ liệu XML (đơn giá bệnh viện và đơn giá BHYT thường bằng 0 với các mã này) và việc tách thuốc/VTYT đã dùng." },
+  DVKT_SUFFIX_CODE_CHECK: { title: TENDER_RULE_CODES.DVKT_SUFFIX_CODE_CHECK, todo: "Mã dịch vụ có hậu tố _TB (ngừng thực hiện) hoặc kết thúc 0000 (chưa có mức giá BHYT) mà vẫn có đơn giá lớn hơn 0; đối chiếu quy tắc mã hóa của chuẩn dữ liệu XML (đơn giá bệnh viện và đơn giá BHYT thường bằng 0 với các mã này) và việc tách thuốc/VTYT đã dùng." },
   EQUIP_INSPECTION_DEADLINE_2026: { title: TENDER_RULE_CODES.EQUIP_INSPECTION_DEADLINE_2026, todo: "Thiết bị thực hiện sau mốc kiểm định 31/12/2026 (Thông tư 59/2025/TT-BYT) nhưng danh mục thiết bị chưa có hạn kiểm định; bổ sung thông tin kiểm định hoặc biên bản kiểm định." },
 };
 
@@ -63,12 +63,12 @@ export function runVtytTenderChecks(lines: ReviewLine[], catalog: CatalogRow[]):
       const rowOf = (it: (typeof items)[number]) => rows[items.indexOf(it)];
       if (d && m.outside_validity) {
         const near = m.matches[0];
-        out.push(mk(l, "VTYT_TENDER_EXPIRED_AT_ORDER", "MEDIUM", `Ngày chỉ định ${dmy(d)} nằm ngoài hiệu lực thầu của ${l.item_code}: giai đoạn gần nhất ${dmy(near.valid_from)} – ${dmy(near.valid_to)}${tenderStatus(near, d) === "EXPIRED" ? " (đã hết hạn thầu)" : " (chưa đến hạn hiệu lực)"}.`));
+        out.push(mk(l, "VTYT_TENDER_EXPIRED_AT_ORDER", "LOW", `Ngày chỉ định ${dmy(d)} nằm ngoài hiệu lực thầu của ${l.item_code}: giai đoạn gần nhất ${dmy(near.valid_from)} – ${dmy(near.valid_to)}${tenderStatus(near, d) === "EXPIRED" ? " (đã hết hạn thầu)" : " (chưa đến hạn hiệu lực)"}.`));
         continue;
       }
       const active = m.matches.map(rowOf);
       const maxBh = Math.max(...active.map((r) => r.don_gia_bh ?? 0));
-      if (maxBh > 0 && l.unit_price !== null && l.unit_price > maxBh) out.push(mk(l, "VTYT_OVER_DON_GIA_BH", "MEDIUM", `Đơn giá ${money(l.unit_price)} vượt mức thanh toán BHYT ${money(maxBh)} của ${l.item_code} trên danh mục thầu.`, (l.unit_price - maxBh) * (l.quantity ?? 1)));
+      if (maxBh > 0 && l.unit_price !== null && l.unit_price > maxBh) out.push(mk(l, "VTYT_OVER_DON_GIA_BH", "LOW", `Đơn giá ${money(l.unit_price)} vượt mức thanh toán BHYT ${money(maxBh)} của ${l.item_code} trên danh mục thầu.`, (l.unit_price - maxBh) * (l.quantity ?? 1)));
       if (active.length > 1 && (m.multiple_prices || new Set(active.map((r) => lc(r.nha_thau))).size > 1)) {
         out.push(mk(l, "VTYT_OVERLAP_TENDER_MULTI_PRICE", "LOW", `${l.item_code} có ${active.length} giai đoạn thầu cùng hiệu lực${d ? ` ngày ${dmy(d)}` : ""}: ${active.map((r) => `${r.so_qd_thau ?? "?"} (${r.don_gia !== null ? money(r.don_gia) : "chưa có giá"}${r.nha_thau ? `, ${r.nha_thau}` : ""})`).join("; ")}.`));
       }
@@ -82,13 +82,13 @@ export function runVtytTenderChecks(lines: ReviewLine[], catalog: CatalogRow[]):
   return out;
 }
 
-/** Mã DVKT có hậu tố/mã hóa đặc biệt (_TB, _TT, kết thúc 0000) mà vẫn có đơn giá > 0. _GT (giá theo gây tê) là mã hợp lệ có giá nên không báo. */
+/** Mã DVKT có hậu tố/mã hóa đặc biệt (_TB, kết thúc 0000) mà vẫn có đơn giá > 0. _GT (có giá gây tê riêng) và _TT (không phải hậu tố chuẩn) không báo. */
 export function runDvktSuffixChecks(lines: ReviewLine[]): FindingDraft[] {
   const out: FindingDraft[] = [];
   for (const l of lines) {
     if (DRUG_GROUPS.has(l.group_code ?? "") || VTYT_GROUPS.has(l.group_code ?? "")) continue;
     const c = (l.item_code ?? "").trim();
-    const m = /_(TB|TT)$/i.exec(c) ?? (/0000$/.exec(c) ? ["0000"] : null);
+    const m = /_(TB)$/i.exec(c) ?? (/0000$/.exec(c) ? ["0000"] : null);
     if (!m || !(l.unit_price !== null && l.unit_price > 0)) continue;
     out.push(mk(l, "DVKT_SUFFIX_CODE_CHECK", "LOW", `Mã ${c} có ${m[0] === "0000" ? "đuôi 0000" : `hậu tố ${m[0]}`} nhưng đơn giá ${money(l.unit_price)} lớn hơn 0; đối chiếu quy tắc mã hóa dịch vụ.`));
   }
