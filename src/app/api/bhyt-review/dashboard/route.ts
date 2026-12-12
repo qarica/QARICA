@@ -7,13 +7,15 @@ import { bhytApiContext } from "@/lib/bhyt-review-server";
 export async function GET(request: Request) {
   const ctx = await bhytApiContext("bhyt_review.view");
   if (!ctx.ok) return ctx.response;
-  if (!ctx.scope.all) return NextResponse.json({ error: "Chỉ người xem toàn viện được xem tổng hợp theo bác sĩ." }, { status: 403 });
+  // Tài khoản khoa: chỉ số liệu chính thức của khoa mình, chỉ các ca đã gửi về khoa; không có tự kiểm tra, BHXH gửi trước, theo bác sĩ hay khoa khác.
+  const restricted = !ctx.scope.all;
+  if (restricted && !ctx.scope.departmentIds.length) return NextResponse.json({ error: "Tài khoản chưa gắn khoa nên chưa có số liệu để xem." }, { status: 403 });
   const sp = new URL(request.url).searchParams;
   const quarter = /^\d{4}-Q[1-4]$/.test(clean(sp.get("quarter"))) ? clean(sp.get("quarter")) : "";
   const year = quarter ? quarter.slice(0, 4) : /^\d{4}$/.test(clean(sp.get("year"))) ? clean(sp.get("year")) : String(new Date().getFullYear());
   const SOURCES: SourceGroup[] = ["self_audit", "pre_notice", "post_audit", "thematic_inspection"];
-  const sources = clean(sp.get("source")).split(",").filter((x): x is SourceGroup => (SOURCES as string[]).includes(x));
-  const department = /^[0-9a-f-]{36}$/i.test(clean(sp.get("department"))) ? clean(sp.get("department")) : "";
+  const sources: SourceGroup[] = restricted ? ["post_audit", "thematic_inspection"] : clean(sp.get("source")).split(",").filter((x): x is SourceGroup => (SOURCES as string[]).includes(x));
+  const department = restricted ? "" : /^[0-9a-f-]{36}$/i.test(clean(sp.get("department"))) ? clean(sp.get("department")) : "";
   const soonDays = Math.min(30, Math.max(1, Math.floor(Number(sp.get("soon_days"))) || 3));
   const { data: bs, error: be } = await ctx.admin.from("bhyt_import_batches").select("id,kind,period,object_type,rows_checked,created_at").eq("organization_id", ctx.organizationId);
   if (be) return NextResponse.json({ error: be.message }, { status: 400 });
@@ -25,7 +27,7 @@ export async function GET(request: Request) {
     rows.push(...((data ?? []) as DashRow[]));
     if ((data ?? []).length < 1000) break;
   }
-  const scoped = department ? rows.filter((r) => r.department_id === department) : rows;
+  const scoped = restricted ? rows.filter((r) => !!r.sent_at && !!r.department_id && ctx.scope.departmentIds.includes(r.department_id)) : department ? rows.filter((r) => r.department_id === department) : rows;
   const srcOpt = sources.length ? { sources } : {};
   const current = buildDashboard(scoped, batches, { ...(quarter ? { quarter } : { year }), ...srcOpt });
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
@@ -34,8 +36,9 @@ export async function GET(request: Request) {
   const trend = quarter ? [] : ["Q1", "Q2", "Q3", "Q4"].map((q) => { const d = buildDashboard(scoped, batches, { quarter: `${year}-${q}`, ...srcOpt }); return { key: q, post_audit: d.official.post_audit.amount, thematic_inspection: d.official.thematic_inspection.amount, self_rate: d.self_audit.rate }; });
   const prevKey = quarter ? sameQuarterLastYear(quarter) : previousYear(year);
   const previous = prevKey ? buildDashboard(scoped, batches, { ...(quarter ? { quarter: prevKey } : { year: prevKey }), ...srcOpt }) : null;
+  if (restricted) current.by_doctor = [];
   const ids = [...new Set(current.by_doctor.map((d) => d.practitioner_id).filter(Boolean) as string[])];
   const people: Record<string, string> = {};
   if (ids.length) { const { data } = await ctx.admin.from("practitioner_credentials").select("id,full_name").eq("organization_id", ctx.organizationId).in("id", ids); for (const p of (data ?? []) as any[]) people[p.id] = p.full_name; }
-  return NextResponse.json({ ok: true, year, quarter: quarter || null, previous_key: prevKey || null, current, previous, people, trend, deadlines, filters: { sources, department: department || null } });
+  return NextResponse.json({ ok: true, year, quarter: quarter || null, previous_key: prevKey || null, current, previous, people, trend, deadlines, restricted, filters: { sources, department: department || null } });
 }

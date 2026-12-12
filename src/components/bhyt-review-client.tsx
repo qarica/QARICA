@@ -18,7 +18,7 @@ import { BhytDepartmentCodesPanel } from "@/components/bhyt-department-codes-pan
 import { BhytDashboardPanel } from "@/components/bhyt-dashboard-panel";
 import { parseTopicSheets, type TopicDraft } from "@/lib/bhyt-topics";
 import { chunkRows, readHisSheets, redactIdentifiers } from "@/lib/bhyt-file-read";
-import { FINDING_STATUSES, NOTE_TEMPLATES, ISSUE_LABEL, ISSUE_TYPES, RISK_LABEL, RISK_LEVELS, STATUS_LABEL, type Finding, type FindingStatus } from "@/lib/bhyt-review";
+import { FINDING_STATUSES, NOTE_TEMPLATES, ISSUE_LABEL, ISSUE_TYPES, RISK_LABEL, RISK_LEVELS, STATUS_LABEL, ALLOWED_STATUSES, statusLabelFor, statusSourceOf, type Finding, type FindingStatus } from "@/lib/bhyt-review";
 
 type Dept = { id: string; name: string };
 type Person = { full_name: string; department_id: string | null };
@@ -89,6 +89,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [showConfig, setShowConfig] = useState(false);
   const [rulesText, setRulesText] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const rowSource = (r: Row) => statusSourceOf(batches.find((b) => b.id === r.batch_id)?.kind);
   const deptName = useMemo(() => new Map(departments.map((d) => [d.id, d.name])), [departments]);
 
   const filterParams = useCallback(() => {
@@ -298,7 +299,10 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
 
   return (
     <>
-      {deptView ? null : <nav className="module-tabs" role="tablist" aria-label="Các màn của Quản lý thanh toán BHYT">
+      {deptView ? <nav className="module-tabs" role="tablist" aria-label="Các màn của khoa">
+        <button type="button" role="tab" aria-selected={tab !== "dashboard"} className={tab !== "dashboard" ? "active" : ""} onClick={() => setTab("ledger")}>Ca gửi về khoa</button>
+        <button type="button" role="tab" aria-selected={tab === "dashboard"} className={tab === "dashboard" ? "active" : ""} onClick={() => setTab("dashboard")}>Số liệu của khoa</button>
+      </nav> : <nav className="module-tabs" role="tablist" aria-label="Các màn của Quản lý thanh toán BHYT">
         <button type="button" role="tab" aria-selected={tab === "ledger"} className={tab === "ledger" ? "active" : ""} onClick={() => setTab("ledger")}>Sổ rà soát</button>
         <button type="button" role="tab" aria-selected={tab === "lookup"} className={tab === "lookup" ? "active" : ""} onClick={() => setTab("lookup")}>Tra cứu nhanh</button>
         <button type="button" role="tab" aria-selected={tab === "report"} className={tab === "report" ? "active" : ""} onClick={() => setTab("report")}>Báo cáo kết quả</button>
@@ -477,12 +481,12 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                     <td>{r.item_name || r.item_code || ISSUE_LABEL[r.issue_type]}</td>
                     <td><strong>{guide?.title ?? ISSUE_LABEL[r.issue_type]}</strong>{r.rule_code?.startsWith("BHXH_") ? null : <><br /><span className="subline">{r.description}</span></>}{guide ? <><br /><strong>Cần làm:</strong> {guide.todo}</> : null}{r.resolution_note ? <><br /><span className="subline"><strong>Đã xử lý:</strong> {r.resolution_note}</span></> : null}</td>
                     <td>
-                      <span className={`status-badge ${STATUS_TONE[r.status]}`}>{STATUS_LABEL[r.status]}</span>
+                      <span className={`status-badge ${STATUS_TONE[r.status]}`}>{statusLabelFor(rowSource(r), r.status)}</span>
                       {overdue ? <> <span className="status-badge danger">Quá hạn</span></> : null}
                       <br /><span className="subline">{r.sent_at ? `Đã gửi khoa ${dmy(r.sent_at.slice(0, 10))}${r.due_date ? ` · hạn ${dmy(r.due_date)}` : ""}` : r.source_file && !deptView ? `Nguồn: ${r.source_file}` : r.source === "MANUAL" ? "Nhập tay" : ""}</span>
                       <br />
                       {!canManage && canRespond && (r.status === "OPEN" || r.status === "EXPLAINED") ? <button type="button" className="button small primary" onClick={() => setRespond({ row: r, status: "EXPLAINED", note: r.resolution_note ?? "" })}>Trả lời</button> : null}
-                      {canManage && r.status !== "CLOSED" ? <button type="button" className="button small primary" onClick={() => setHandle({ row: r, status: r.status === "OPEN" ? "EXPLAINED" : r.status, note: r.resolution_note ?? "" })}>Xử lý</button> : null}
+                      {canManage && r.status !== "CLOSED" ? <button type="button" className="button small primary" onClick={() => setHandle({ row: r, status: r.status === "OPEN" ? (ALLOWED_STATUSES[rowSource(r)].includes("EXPLAINED") ? "EXPLAINED" : "CORRECTED") : r.status, note: r.resolution_note ?? "" })}>Xử lý</button> : null}
                     </td>
                   </tr>
                 );
@@ -539,7 +543,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
             <div className="modal-head"><h2>Xử lý ca {handle.row.case_ref}</h2></div>
             <div className="modal-body">
               <div className="form-grid">
-                <label><span>Trạng thái</span><select value={handle.status} onChange={(e) => setHandle({ ...handle, status: e.target.value as FindingStatus })}>{FINDING_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select></label>
+                <label><span>Trạng thái</span><select value={handle.status} onChange={(e) => setHandle({ ...handle, status: e.target.value as FindingStatus })}>{ALLOWED_STATUSES[rowSource(handle.row)].map((s) => <option key={s} value={s}>{statusLabelFor(rowSource(handle.row), s)}</option>)}</select></label>
                 <div className="chip-row">{NOTE_TEMPLATES.map((t) => <button type="button" key={t.label} className="button small secondary" onClick={() => setHandle({ ...handle, note: t.text })}>{t.label}</button>)}</div>
                 <label><span>Ghi chú xử lý {handle.status !== "OPEN" && handle.status !== "EXPLAINED" ? "*" : ""}</span><textarea rows={3} value={handle.note} onChange={(e) => setHandle({ ...handle, note: e.target.value })} /></label>
               </div>

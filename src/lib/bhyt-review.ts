@@ -31,6 +31,24 @@ export const cleanOrNull = (v: unknown) => clean(v) || null;
 export const isDate = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
 
 // Đóng ca hoặc ghi nhận kết quả xử lý (đã điều chỉnh/bị xuất toán/đã đóng) phải có ghi chú xử lý; ca đã đóng không đổi trạng thái khác.
+/**
+ * Trạng thái được chọn theo nguồn của ca (loại lô). Ca tự kiểm tra và ca BHXH gửi trước chưa phải khoản BHXH nêu chính thức nên không có
+ * "Đã giải trình" / "Bị xuất toán". Dùng chung giữa giao diện và API để hai lớp không lệch nhau. Ca không thuộc lô nào coi như chính thức.
+ */
+export type StatusSource = "self_audit" | "pre_notice" | "official";
+export const statusSourceOf = (batchKind: string | null | undefined): StatusSource => (batchKind === "SELF_CHECK" ? "self_audit" : batchKind === "PRE_NOTICE" ? "pre_notice" : "official");
+export const ALLOWED_STATUSES: Record<StatusSource, readonly FindingStatus[]> = {
+  self_audit: ["OPEN", "CORRECTED", "CLOSED"],
+  pre_notice: ["OPEN", "CORRECTED", "CLOSED"],
+  official: FINDING_STATUSES,
+};
+const SOURCE_STATUS_LABEL: Partial<Record<StatusSource, Partial<Record<FindingStatus, string>>>> = {
+  self_audit: { OPEN: "Chưa sửa", CORRECTED: "Đã sửa trên HIS (tránh được)", CLOSED: "Bỏ qua (cảnh báo giả)" },
+  pre_notice: { OPEN: "Đang rà soát", CORRECTED: "Đã sửa trước khi chốt", CLOSED: "Đã chuyển sang file chính thức / đóng" },
+};
+export const statusLabelFor = (src: StatusSource, s: FindingStatus): string => SOURCE_STATUS_LABEL[src]?.[s] ?? STATUS_LABEL[s];
+export const validateStatusForSource = (src: StatusSource, to: FindingStatus): string | null => (ALLOWED_STATUSES[src].includes(to) ? null : `Trạng thái “${STATUS_LABEL[to]}” không áp dụng cho ca thuộc nguồn này (chưa phải khoản BHXH nêu chính thức).`);
+
 export function validateStatusChange(from: FindingStatus, to: FindingStatus, note: string | null): string | null {
   if (from === "CLOSED" && to !== "CLOSED") return "Ca đã đóng, không đổi trạng thái.";
   if (to !== "OPEN" && to !== "EXPLAINED" && !(note || "").trim()) return "Cần ghi chú xử lý khi điều chỉnh, ghi nhận xuất toán hoặc đóng ca.";

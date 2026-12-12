@@ -67,3 +67,24 @@ describe("hạn xử lý theo bộ lọc nguồn", () => {
     expect(readFileSync("src/app/api/bhyt-review/dashboard/route.ts", "utf8")).toContain("sources.includes(sourceGroupOf(b.kind))");
   });
 });
+
+describe("thanh tab Quản lý thanh toán BHYT trên mobile", () => {
+  it("tab xuống dòng, không cuộn ngang bị cắt chữ", () => {
+    const css = readFileSync("src/app/umc-theme.css", "utf8");
+    expect(css).toContain(".workspace-app .bhyt-review .module-tabs{flex-wrap:wrap;overflow-x:visible}");
+  });
+});
+
+describe("dashboard cho tài khoản khoa", () => {
+  it("API giới hạn theo khoa và ca đã gửi, chỉ nguồn chính thức, bỏ bảng bác sĩ", () => {
+    const api = readFileSync("src/app/api/bhyt-review/dashboard/route.ts", "utf8");
+    expect(api).not.toContain("Chỉ người xem toàn viện được xem");
+    for (const t of ["const restricted = !ctx.scope.all", "!!r.sent_at", "ctx.scope.departmentIds.includes(r.department_id)", '["post_audit", "thematic_inspection"]', "current.by_doctor = []", "restricted,"]) expect(api).toContain(t);
+  });
+  it("giao diện khoa có tab Số liệu của khoa và ẩn phần toàn viện", () => {
+    const c = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
+    expect(c).toContain("Số liệu của khoa");
+    const p = readFileSync("src/components/bhyt-dashboard-panel.tsx", "utf8");
+    expect(p.match(/data\?\.restricted \? null/g)!.length).toBeGreaterThanOrEqual(4);
+  });
+});

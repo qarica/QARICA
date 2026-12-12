@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { FINDING_SELECT, FINDING_STATUSES, RISK_LEVELS, clean, cleanOrNull, validateStatusChange, type FindingStatus } from "@/lib/bhyt-review";
+import { FINDING_SELECT, FINDING_STATUSES, RISK_LEVELS, clean, cleanOrNull, validateStatusChange, validateStatusForSource, statusSourceOf, type FindingStatus } from "@/lib/bhyt-review";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 
 // Cập nhật xử lý ca: giải trình, điều chỉnh, ghi nhận bị xuất toán, đóng; sửa mức nguy cơ/ghi chú. Ca đã đóng không đổi trạng thái.
@@ -16,6 +16,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (body.status !== undefined) {
     if (!(FINDING_STATUSES as readonly string[]).includes(body.status)) return NextResponse.json({ error: "Trạng thái không hợp lệ." }, { status: 400 });
     const note = (patch.resolution_note !== undefined ? patch.resolution_note : current.resolution_note) as string | null;
+    let kind: string | null = null;
+    if ((current as any).batch_id) { const { data: bt } = await ctx.admin.from("bhyt_import_batches").select("kind").eq("id", (current as any).batch_id).eq("organization_id", ctx.organizationId).maybeSingle(); kind = (bt as any)?.kind ?? null; }
+    const srcProblem = validateStatusForSource(statusSourceOf(kind), body.status as FindingStatus);
+    if (srcProblem) return NextResponse.json({ error: srcProblem }, { status: 400 });
     const problem = validateStatusChange(current.status as FindingStatus, body.status, note);
     if (problem) return NextResponse.json({ error: problem }, { status: 400 });
     patch.status = body.status;
