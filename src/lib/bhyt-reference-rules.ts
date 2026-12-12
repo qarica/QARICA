@@ -84,7 +84,9 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext): 
   const grade = (by("HOSPITAL_PROFILE")[0]?.attrs?.grade as Grade | undefined) ?? null;
   const drugs = new Map(by("DRUG_CATALOG").filter((i) => i.code).map((i) => [lc(i.code), i]));
   const vtyts = new Map(by("VTYT_CATALOG").filter((i) => i.code).map((i) => [lc(i.code), i]));
-  const equip = new Map(by("EQUIPMENT").filter((i) => i.code).map((i) => [lc(i.code), i]));
+  // QĐ 3556/3176 (MA_MAY): hệ thống nhiều máy ghi tất cả serial cách nhau dấu ";" → tách từng mã để đối chiếu.
+  const splitDevices = (v: string) => v.split(";").map((x) => x.trim()).filter(Boolean);
+  const equip = new Map(by("EQUIPMENT").filter((i) => i.code).flatMap((i) => splitDevices(i.code ?? "").map((c) => [lc(c), i] as const)));
   const noTe = new Set(by("NO_ANESTHESIA_PRICE").flatMap((i) => [lc(i.code)]));
   const gtTwin = new Set(by("ANESTHESIA_GT_TWIN").flatMap((i) => [lc(i.code)]));
   const byCase = new Map<string, ReviewLine[]>();
@@ -150,14 +152,16 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext): 
     const perDay = new Map<string, { qty: number; last: ReviewLine }>();
     for (const l of lines) {
       if (!l.device_code) { if (LAB_IMAGING_GROUPS.has(l.group_code ?? "")) out.push(mk(l, "REF_EQUIP_NO_DEVICE", "MEDIUM", `Dịch vụ cận lâm sàng "${l.item_name}" không có mã máy thực hiện.`)); continue; }
-      const e = equip.get(lc(l.device_code));
-      if (!e) { out.push(mk(l, "REF_EQUIP_UNKNOWN_DEVICE", "MEDIUM", `Mã máy ${l.device_code} không có trong danh mục thiết bị của cơ sở.`)); continue; }
-      const exp = e.attrs?.inspection_expiry as string | undefined;
-      if (exp && l.order_date && l.order_date.slice(0, 10) > exp) out.push(mk(l, "REF_EQUIP_INSPECTION_EXPIRED", "HIGH", `Máy ${l.device_code} hết hạn kiểm định ${exp}, thực hiện ngày ${l.order_date}.`));
-      const max = Number(e.attrs?.max_per_day);
-      if (max > 0 && l.order_date) { const k = `${lc(l.device_code)}|${l.order_date.slice(0, 10)}`; const c = perDay.get(k) ?? { qty: 0, last: l }; c.qty += l.quantity ?? 1; c.last = l; perDay.set(k, c); }
+      for (const dev of splitDevices(l.device_code)) {
+        const e = equip.get(lc(dev));
+        if (!e) { out.push(mk(l, "REF_EQUIP_UNKNOWN_DEVICE", "MEDIUM", `Mã máy ${dev} không có trong danh mục thiết bị của cơ sở.`)); continue; }
+        const exp = e.attrs?.inspection_expiry as string | undefined;
+        if (exp && l.order_date && l.order_date.slice(0, 10) > exp) out.push(mk(l, "REF_EQUIP_INSPECTION_EXPIRED", "HIGH", `Máy ${dev} hết hạn kiểm định ${exp}, thực hiện ngày ${l.order_date}.`));
+        const max = Number(e.attrs?.max_per_day);
+        if (max > 0 && l.order_date) { const k = `${lc(dev)}|${l.order_date.slice(0, 10)}`; const c = perDay.get(k) ?? { qty: 0, last: l }; c.qty += l.quantity ?? 1; c.last = l; perDay.set(k, c); }
+      }
     }
-    for (const [k, c] of perDay) { const e = equip.get(k.split("|")[0])!; const max = Number(e.attrs?.max_per_day); if (c.qty > max) out.push(mk(c.last, "REF_EQUIP_OVER_CAPACITY", "MEDIUM", `Máy ${e.code} thực hiện ${c.qty} lượt ngày ${k.split("|")[1]}, vượt công suất ${max} lượt/ngày.`)); }
+    for (const [k, c] of perDay) { const e = equip.get(k.split("|")[0])!; const max = Number(e.attrs?.max_per_day); if (c.qty > max) out.push(mk(c.last, "REF_EQUIP_OVER_CAPACITY", "MEDIUM", `Máy ${k.split("|")[0]} thực hiện ${c.qty} lượt ngày ${k.split("|")[1]}, vượt công suất ${max} lượt/ngày.`)); }
   }
 
   // Xuất nhập tồn phim theo tháng.
