@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { RISK_LABEL } from "@/lib/bhyt-review";
+import { downloadXlsx } from "@/lib/xlsx-browser";
 
 type Entry = { code: string; label: string; group: string; guide: string };
 type Setting = { rule_code: string; enabled: boolean; risk_override: "LOW" | "MEDIUM" | "HIGH" | null; note: string | null };
@@ -52,6 +53,16 @@ export function BhytRulesPanel({ canManage, editable = false }: { canManage: boo
   }, [catalog, settings, q, group, state]);
   const offCount = [...settings.values()].filter((s) => !s.enabled).length;
 
+  // Tải danh sách quy tắc đang hiển thị (theo bộ lọc) dạng .xlsx.
+  const downloadXlsxFile = () => {
+    const out: string[][] = [["Mã quy tắc", "Tên quy tắc", "Nhóm", "Hướng dẫn xử lý / căn cứ", "Mức nguy cơ", "Trạng thái", "Ghi chú cấu hình"]];
+    for (const r of rows) {
+      const st = settings.get(r.code);
+      out.push([r.code, r.label, groupTitle.get(r.group) ?? r.group, r.guide, st?.risk_override ? RISK_LABEL[st.risk_override] : "Mặc định", st?.enabled === false ? "Tắt" : "Bật", st?.note ?? ""]);
+    }
+    void downloadXlsx(`bo-quy-tac-bhyt-${new Date().toISOString().slice(0, 10)}.xlsx`, out, "Bộ quy tắc");
+  };
+
   return (
     <section className="panel">
       <div className="panel-head"><h2>Quy tắc rà soát ({catalog.length})</h2></div>
@@ -63,6 +74,7 @@ export function BhytRulesPanel({ canManage, editable = false }: { canManage: boo
           <select value={group} onChange={(e) => setGroup(e.target.value)} aria-label="Nhóm quy tắc"><option value="">Mọi nhóm</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.title}</option>)}</select>
           <select value={state} onChange={(e) => setState(e.target.value as typeof state)} aria-label="Trạng thái"><option value="">Mọi trạng thái</option><option value="on">Đang bật</option><option value="off">Đã tắt</option><option value="changed">Có chỉnh cấu hình</option></select>
         </div>
+        <div className="toolbar-right"><button type="button" className="button secondary" onClick={downloadXlsxFile} disabled={!rows.length}>Xuất Excel</button></div>
       </div>
       <div className="table-wrap">
         <table>

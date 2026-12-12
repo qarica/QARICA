@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { downloadXlsx } from "@/lib/xlsx-browser";
 import { MIN_SAMPLE, OUTCOMES, OUTCOME_LABEL, type Breakdown } from "@/lib/bhyt-report";
 
 type Data = { quarter: string | null; previous_quarter: string | null; report: { overall: Breakdown; by_rule: Breakdown[]; by_department: Breakdown[] }; previous: Breakdown | null; coverage?: { insurer_cases: number; pre_warned: number; rate: number | null } };
 const money = (v: number) => new Intl.NumberFormat("vi-VN").format(v) + " đ";
 const pct = (v: number | null) => (v === null ? `chưa đủ mẫu (cần ≥ ${MIN_SAMPLE} ca có kết luận)` : `${Math.round(v * 100)}%`);
-const csvCell = (v: unknown) => { const t = String(v ?? ""); return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
 
 /** Báo cáo kết quả theo quý: tiền tránh được so với bị xuất toán, tỷ lệ cảnh báo phải sửa của từng quy tắc, theo khoa. Chỉ đọc. */
 export function BhytReportPanel({ quarters, deptName, ruleLabel }: { quarters: { v: string; l: string }[]; deptName: Map<string, string>; ruleLabel: (k: string) => string }) {
@@ -33,9 +33,9 @@ export function BhytReportPanel({ quarters, deptName, ruleLabel }: { quarters: {
   const dl = () => {
     if (!data) return;
     const head = ["Nhóm", "Tên", "Tổng ca", "Tổng tiền nguy cơ", ...OUTCOMES.map((k) => OUTCOME_LABEL[k] + " (ca)"), ...OUTCOMES.map((k) => OUTCOME_LABEL[k] + " (tiền)"), "Tỷ lệ phải sửa/xuất toán"];
-    const line = (g: string, name: string, b: Breakdown) => [g, name, b.total.count, b.total.amount, ...OUTCOMES.map((k) => b.outcomes[k].count), ...OUTCOMES.map((k) => b.outcomes[k].amount), b.rate === null ? "chưa đủ mẫu" : Math.round(b.rate * 100) + "%"].map(csvCell).join(",");
-    const rows = [head.map(csvCell).join(","), line("Tổng", quarter || "Mọi quý", data.report.overall), ...data.report.by_rule.map((b) => line("Quy tắc", ruleLabel(b.key ?? "Nhập tay"), b)), ...data.report.by_department.map((b) => line("Khoa", b.key ? deptName.get(b.key) ?? "—" : "Chưa gắn khoa", b))];
-    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + rows.join("\r\n")], { type: "text/csv;charset=utf-8" })); a.download = `bhyt-bao-cao-${quarter || "tat-ca"}.csv`; a.click(); URL.revokeObjectURL(a.href);
+    const line = (g: string, name: string, b: Breakdown): (string | number)[] => [g, name, b.total.count, b.total.amount, ...OUTCOMES.map((k) => b.outcomes[k].count), ...OUTCOMES.map((k) => b.outcomes[k].amount), b.rate === null ? "chưa đủ mẫu" : Math.round(b.rate * 100) + "%"];
+    const rows = [head, line("Tổng", quarter || "Mọi quý", data.report.overall), ...data.report.by_rule.map((b) => line("Quy tắc", ruleLabel(b.key ?? "Nhập tay"), b)), ...data.report.by_department.map((b) => line("Khoa", b.key ? deptName.get(b.key) ?? "—" : "Chưa gắn khoa", b))];
+    void downloadXlsx(`bhyt-bao-cao-${quarter || "tat-ca"}.xlsx`, rows, "Báo cáo");
   };
   return (
     <section className="panel bhyt-report">
@@ -43,7 +43,7 @@ export function BhytReportPanel({ quarters, deptName, ruleLabel }: { quarters: {
       <div className="panel-body">
         <div className="tc-actions">
           <select value={quarter} onChange={(e) => setQuarter(e.target.value)} aria-label="Quý báo cáo" className="tc-select"><option value="">Mọi quý</option>{quarters.map((x) => <option key={x.v} value={x.v}>{x.l}</option>)}</select>
-          <button type="button" className="button secondary" disabled={!data} onClick={dl}>Tải báo cáo (CSV)</button>
+          <button type="button" className="button secondary" disabled={!data} onClick={dl}>Tải báo cáo (Excel)</button>
           <button type="button" className="button secondary" onClick={() => window.print()}>In</button>
         </div>
         {busy ? <p className="tiny" role="status">Đang tính…</p> : null}

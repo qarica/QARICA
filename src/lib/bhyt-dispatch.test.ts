@@ -26,9 +26,9 @@ describe("gửi khoa và thao tác hàng loạt", () => {
     expect(bulk).toContain('neq("status", "CLOSED")'); expect(bulk).toContain("MAX_ROWS");
   });
   it("đóng/xuất toán/điều chỉnh hàng loạt vẫn bắt buộc ghi chú như xử lý từng ca", () => { expect(validateStatusChange("OPEN", "CLOSED", null)).not.toBeNull(); expect(bulk).toContain("validateStatusChange"); });
-  it("xuất file chỉ quyền xem, chống chèn công thức", () => {
+  it("xuất file chỉ quyền xem, trả .xlsx thật (ô ghi dạng chữ/số nên không bị hiểu là công thức)", () => {
     const exp = readFileSync("src/app/api/bhyt-review/export/route.ts", "utf8");
-    expect(exp).toContain('bhytApiContext("bhyt_review.view")'); expect(exp).not.toMatch(/\.(insert|update|delete)\(/); expect(exp).toContain("chống chèn công thức");
+    expect(exp).toContain('bhytApiContext("bhyt_review.view")'); expect(exp).not.toMatch(/\.(insert|update|delete)\(/); expect(exp).toContain("xlsxResponse"); expect(exp).not.toContain("text/csv");
   });
   it("mẫu ghi chú không rỗng và nối vào cả hộp xử lý từng ca lẫn hàng loạt và hộp trả lời của khoa", () => {
     expect(NOTE_TEMPLATES.length).toBeGreaterThan(3);
