@@ -16,6 +16,7 @@ import { runIntervalChecks } from "@/lib/bhyt-interval-rules";
 import { runDataQualityChecks } from "@/lib/bhyt-data-quality";
 import { isBed, runInpatientChecks } from "@/lib/bhyt-inpatient-rules";
 import { runDvktChecks } from "@/lib/bhyt-dvkt-rules";
+import { countAgeUnassessable } from "@/lib/bhyt-lab-drug-rules";
 import { dropDuplicateExamCapacity } from "@/lib/bhyt-admin-rules";
 import { loadReferenceItems } from "@/lib/bhyt-reference-data";
 import { runReferenceChecks } from "@/lib/bhyt-reference-rules";
@@ -189,7 +190,7 @@ export async function POST(request: Request) {
   const byRule: Record<string, number> = {};
   for (const f of drafts) byRule[f.rule_code] = (byRule[f.rule_code] ?? 0) + 1;
   const staffCodes = new Set(drafts.map((d) => d.ordering_staff).filter(Boolean) as string[]);
-  const summary = { staff_codes: staffCodes.size, staff_resolved: [...staffCodes].filter((c) => resolvePractitioner(c)).length, lines: lines.length, staff_columns: parsed.columns.includes("ordering_staff"), skipped: parsed.skipped, unknown_department_lines: unknownDept, findings: drafts.length, by_rule: byRule, rules_loaded: (rules ?? []).length, name_rules_matched: nameMatched, price_checked_items: ctxData.priceCeiling.size, dept_checked_items: ctxData.approvedDepartments.size };
+  const summary = { staff_codes: staffCodes.size, staff_resolved: [...staffCodes].filter((c) => resolvePractitioner(c)).length, lines: lines.length, staff_columns: parsed.columns.includes("ordering_staff"), skipped: parsed.skipped, unknown_department_lines: unknownDept, age_unassessable_lines: countAgeUnassessable(normLines), findings: drafts.length, by_rule: byRule, rules_loaded: (rules ?? []).length, name_rules_matched: nameMatched, price_checked_items: ctxData.priceCeiling.size, dept_checked_items: ctxData.approvedDepartments.size };
 
   // Ghi: bỏ qua ca + quy tắc + mã mục đã có (giữ trạng thái xử lý); chỉ thêm dòng mới.
   const caseRefs = [...new Set(drafts.map((d) => d.case_ref))];

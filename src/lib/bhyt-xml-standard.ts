@@ -1,4 +1,5 @@
-import { normHeader, parseNumber } from "./technique-sources";
+import { normHeader, parseDate, parseNumber } from "./technique-sources";
+import { isOneYearPaper, matchReferralOneYear, oneYearExpiry, referralDayMs } from "./bhyt-referral-one-year";
 import type { FindingDraft } from "./bhyt-review-engine";
 
 // Kiểm tra chuẩn dữ liệu XML BHYT theo QĐ 130/4750/3176/1931 và QĐ 3556/QĐ-BYT (sửa đổi trường dữ liệu).
@@ -12,6 +13,8 @@ export type XmlExtras = {
   /** undefined = file không có cột; null = có cột nhưng để trống. */
   t_tongchi?: number | null; t_tongchi_bh?: number | null; t_bntt?: number | null;
   pp_dieu_tri?: string | null; giay_chuyen_tuyen?: string | null; ma_noi_di?: string | null; ma_noi_den?: string | null; ma_loai_rv?: string | null;
+  /** Phiếu chuyển có giá trị 1 năm (Phụ lục III TT 01/2025/TT-BYT): ngày cấp phiếu, loại/hiệu lực phiếu, ngày vào. undefined = file không có cột. */
+  ngay_cap_phieu_chuyen?: string | null; loai_phieu_chuyen?: string | null; ngay_vao?: string | null;
 };
 
 const ALIASES = {
@@ -35,6 +38,9 @@ const ALIASES = {
   ma_noi_di: ["ma noi di"],
   ma_noi_den: ["ma noi den"],
   ma_loai_rv: ["ma loai rv", "ma loai ra vien"],
+  ngay_cap_phieu_chuyen: ["ngay cap phieu chuyen", "ngay cap giay chuyen tuyen", "ngay cap giay chuyen", "ngay ghi tren phieu chuyen", "ngay cap phieu"],
+  loai_phieu_chuyen: ["loai phieu chuyen", "loai giay chuyen tuyen", "hieu luc phieu chuyen", "gia tri phieu chuyen"],
+  ngay_vao: ["ngay vao"],
 } as const;
 
 const text = (v: unknown) => (v === null || v === undefined ? "" : String(v).trim());
@@ -51,7 +57,7 @@ export function locateXmlColumns(header: unknown[]): Partial<Record<keyof typeof
 /** Đọc các cột chuẩn XML (nếu có) cạnh mỗi dòng dữ liệu. Trả về rỗng nếu file không có cột nào thuộc chuẩn XML. */
 export function parseXmlExtras(rows: unknown[][], headerRow: number): XmlExtras[] {
   const cols = locateXmlColumns(rows[headerRow] ?? []);
-  const xmlOnly = ["doituong_kcb", "bed_code", "icd_secondary", "icd_other", "huyen_cu_tru", "t_bncct", "t_bncct_lk", "t_bhtt", "t_tongchi", "t_tongchi_bh", "t_bntt", "pp_dieu_tri", "giay_chuyen_tuyen", "ma_noi_di", "ma_noi_den", "ma_loai_rv"] as const;
+  const xmlOnly = ["doituong_kcb", "bed_code", "icd_secondary", "icd_other", "huyen_cu_tru", "t_bncct", "t_bncct_lk", "t_bhtt", "t_tongchi", "t_tongchi_bh", "t_bntt", "pp_dieu_tri", "giay_chuyen_tuyen", "ma_noi_di", "ma_noi_den", "ma_loai_rv", "ngay_cap_phieu_chuyen", "loai_phieu_chuyen"] as const;
   if (cols.case_ref === undefined || !xmlOnly.some((f) => cols[f] !== undefined)) return [];
   const cell = (r: unknown[], f: keyof typeof ALIASES) => (cols[f] === undefined ? "" : text(r[cols[f]!]));
   const str = (r: unknown[], f: keyof typeof ALIASES) => (cols[f] === undefined ? undefined : cell(r, f) || null);
@@ -70,6 +76,8 @@ export function parseXmlExtras(rows: unknown[][], headerRow: number): XmlExtras[
       doituong_kcb: cell(r, "doituong_kcb") || null,
       t_tongchi: num("t_tongchi"), t_tongchi_bh: num("t_tongchi_bh"), t_bntt: num("t_bntt"),
       pp_dieu_tri: str(r, "pp_dieu_tri"), giay_chuyen_tuyen: str(r, "giay_chuyen_tuyen"), ma_noi_di: str(r, "ma_noi_di"), ma_noi_den: str(r, "ma_noi_den"), ma_loai_rv: str(r, "ma_loai_rv"),
+      ngay_cap_phieu_chuyen: cols.ngay_cap_phieu_chuyen === undefined ? undefined : parseDate(r[cols.ngay_cap_phieu_chuyen]) || null, loai_phieu_chuyen: str(r, "loai_phieu_chuyen"),
+      ngay_vao: cols.ngay_vao === undefined ? undefined : parseDate(r[cols.ngay_vao]) || null,
     });
   }
   return out;
@@ -136,6 +144,30 @@ export function runXmlStandardChecks(extras: XmlExtras[], opts: { basicSalary?: 
     if (group.some((x) => x.ma_noi_den !== undefined) && group.some((x) => x.ma_loai_rv !== undefined)) {
       if (rv?.trim() === "2" && !nden) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_TRANSFER_OUT_MISMATCH", issue_type: "KHAC", risk_level: "MEDIUM", description: "MA_LOAI_RV = 2 (chuyển tuyến) nhưng MA_NOI_DEN để trống." });
       else if (nden && rv?.trim() !== "2") out.push({ ...base(e), item_code: "XML1", rule_code: "XML_TRANSFER_OUT_MISMATCH", issue_type: "KHAC", risk_level: "MEDIUM", description: `Có MA_NOI_DEN "${nden}" nhưng MA_LOAI_RV = ${rv ?? "trống"} (không phải 2 chuyển tuyến).` });
+    }
+    // Phiếu chuyển cơ sở KBCB có giá trị 1 năm (Phụ lục III TT 01/2025/TT-BYT). Chỉ đánh giá khi file có cột ngày cấp phiếu hoặc loại phiếu.
+    if (gct && group.some((x) => x.ngay_cap_phieu_chuyen !== undefined || x.loai_phieu_chuyen !== undefined)) {
+      const issued = pick("ngay_cap_phieu_chuyen") ?? null, kind = pick("loai_phieu_chuyen") ?? null, visit = pick("ngay_vao") ?? null;
+      // Có cột loại phiếu nhưng ô trống = phiếu thường; không có cột loại phiếu = chưa biết (vẫn nhắc thiếu ngày cấp).
+      const oneYear = isOneYearPaper(kind) ?? (group.some((x) => x.loai_phieu_chuyen !== undefined) ? false : null);
+      const ref = (d: Omit<FindingDraft, "case_ref" | "department" | "item_code" | "item_name" | "order_date" | "amount_at_risk">) => out.push({ ...base(e), item_code: "XML1", ...d } as FindingDraft);
+      if (oneYear === false) { /* phiếu thường (không phải 1 năm): không thuộc quy tắc này */ }
+      else if (!issued) ref({ rule_code: "REFERRAL_ONE_YEAR_CONDITION_CHECK", issue_type: "KHAC", risk_level: "LOW", description: `Có phiếu chuyển ${gct} nhưng thiếu ngày cấp phiếu: chưa đánh giá được hiệu lực 1 năm và điều kiện bệnh — thiếu dữ liệu, cần rà soát hồ sơ (không kết luận sai).` });
+      else {
+        const exp = oneYearExpiry(issued);
+        if (oneYear === true || oneYear === null) {
+          if (visit && exp && referralDayMs(visit) >= referralDayMs(exp) && oneYear === true)
+            ref({ rule_code: "REFERRAL_ONE_YEAR_CONDITION_CHECK", issue_type: "KHAC", risk_level: "LOW", description: `Phiếu chuyển ${gct} cấp ${issued} chỉ có giá trị đến hết ${exp}, nhưng ngày vào ${visit} đã quá 1 năm.` });
+          if (visit && oneYear === true && referralDayMs(visit) < referralDayMs(issued))
+            ref({ rule_code: "REFERRAL_ONE_YEAR_CONDITION_CHECK", issue_type: "KHAC", risk_level: "LOW", description: `Ngày vào ${visit} sớm hơn ngày cấp phiếu chuyển ${issued}.` });
+          // Chỉ đối chiếu danh mục bệnh khi file ghi rõ đây là phiếu 1 năm.
+          if (oneYear === true) {
+            const hit = matchReferralOneYear(main);
+            if (!hit) ref({ rule_code: "REFERRAL_ONE_YEAR_CONDITION_CHECK", issue_type: "KHAC", risk_level: "LOW", description: `Phiếu chuyển 1 năm ${gct} nhưng mã bệnh chính ${main ?? "(trống)"} không thuộc danh mục bệnh được dùng phiếu 1 năm (Phụ lục III TT 01/2025/TT-BYT, mục 37 theo Phụ lục II). Đối chiếu hồ sơ: bệnh còn đang điều trị đặc hiệu, không phải cấp cứu/cấp tính, và mã đúng.` });
+            else if (hit.condition) ref({ rule_code: "REFERRAL_ONE_YEAR_CONDITION_CHECK", issue_type: "KHAC", risk_level: "LOW", description: `Mã bệnh ${main} thuộc danh mục phiếu 1 năm (STT ${hit.stt}) nhưng có điều kiện: ${hit.condition}. Rà soát hồ sơ xem đã đủ điều kiện. Phiếu không áp dụng khi người bệnh đã điều trị ổn định/không có chỉ định điều trị đặc hiệu hoặc bệnh thuộc tình trạng cấp cứu, cấp tính.` });
+          }
+        }
+      }
     }
     const other = group.map((x) => x.icd_other).find(Boolean) ?? null;
     if (sec?.includes(",") || other?.includes(",")) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_ICD_SEPARATOR", issue_type: "KHAC", risk_level: "LOW", description: "Mã bệnh kèm theo/mã bệnh khác phải phân cách bằng dấu chấm phẩy (;), không dùng dấu phẩy (QĐ 3556)." });

@@ -134,10 +134,10 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext): 
     }
     const cr = labs.find((x) => /creatinin/.test(x.k));
     if (cr) {
-      const first = g.find((l) => l.birth_date && l.gender) ?? g[0];
+      const first = g.find((l) => (l.birth_date || l.age_years != null) && l.gender) ?? g[0];
       const ref0 = cr.l.order_date ?? cr.l.admit_date; const sex = normHeader(first.gender ?? "");
-      if (first.birth_date && ref0 && (sex === "1" || sex === "nam" || sex === "2" || sex === "nu")) {
-        const age = (Date.parse(`${ref0.slice(0, 10)}T00:00:00Z`) - Date.parse(`${first.birth_date.slice(0, 10)}T00:00:00Z`)) / (365.25 * 86_400_000);
+      if ((first.birth_date || first.age_years != null) && ref0 && (sex === "1" || sex === "nam" || sex === "2" || sex === "nu")) {
+        const age = first.birth_date ? (Date.parse(`${ref0.slice(0, 10)}T00:00:00Z`) - Date.parse(`${first.birth_date.slice(0, 10)}T00:00:00Z`)) / (365.25 * 86_400_000) : first.age_years!;
         if (age >= 18) {
           const egfr = egfrCkdEpi2021(cr.l.result_value!, age, sex === "2" || sex === "nu");
           if (egfr < 60) for (const x of keyed.filter((y) => /metformin/.test(y.k) && !/^(dinh luong|xet nghiem)/.test(y.k))) out.push(mk(x.l, "REF_LAB_METFORMIN_LOW_EGFR", "HIGH", `eGFR ước tính ${egfr.toFixed(0)} ml/phút/1,73m² (creatinin ${cr.l.result_value}); metformin chống chỉ định khi suy thận.`));

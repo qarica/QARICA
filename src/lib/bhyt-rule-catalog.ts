@@ -13,12 +13,13 @@ import type { FindingDraft } from "./bhyt-review-engine";
 import { RULE_GUIDE_OVERRIDES, RULE_META } from "./bhyt-rule-meta";
 import { RULE_OWNER, type ResponsibilityGroup } from "./bhyt-rule-owner";
 import { TENDER_RULE_CODES, TENDER_RULE_GROUP } from "./bhyt-vtyt-tender-rules";
+import { REFERRAL_RULE_CODES, REFERRAL_RULE_GROUP } from "./bhyt-referral-one-year";
 
 // Danh mục quy tắc rà soát BHYT, dựng từ chính các bảng nhãn/hướng dẫn mà bộ quy tắc đang dùng → luôn khớp với quy tắc đang chạy.
 // Chỉ bật/tắt và chỉnh mức nguy cơ được cấu hình theo tổ chức; logic của quy tắc nằm trong mã.
 export type RuleCatalogEntry = { code: string; label: string; group: string; guide: string; topic: string; config: string; owner: ResponsibilityGroup | null };
 /** Nhãn quy tắc đối chiếu danh mục thầu/thiết bị (bộ quy tắc v3) thuộc nhóm hiển thị `g`. */
-const tenderLabels = (g: string) => Object.fromEntries(Object.entries(TENDER_RULE_CODES).filter(([k]) => TENDER_RULE_GROUP[k] === g));
+const tenderLabels = (g: string) => Object.fromEntries(Object.entries({ ...TENDER_RULE_CODES, ...REFERRAL_RULE_CODES }).filter(([k]) => ({ ...TENDER_RULE_GROUP, ...REFERRAL_RULE_GROUP })[k] === g));
 export type RuleSetting = { rule_code: string; enabled: boolean; risk_override: "LOW" | "MEDIUM" | "HIGH" | null; note?: string | null };
 
 // dvkt đứng sau các nhóm cụ thể: DVKT_RULE_CODES gộp cả mã xét nghiệm/thuốc/PTTT/tham chiếu/hành chính nên phải để nhóm riêng đi trước khi khử trùng mã.
