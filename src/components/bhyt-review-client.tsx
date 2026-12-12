@@ -319,8 +319,8 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
           <div className="panel-body">
             <p className="scope-note">Chỉ cần chọn một file, hệ thống tự nhận diện: file dòng dịch vụ xuất từ HIS (rà soát tự động), file thư viện chuyên đề, hoặc file quy tắc chẩn đoán. Với file HIS (.xlsx/.csv), cần có cột mã ca/mã HSBA, khoa, ICD, mã dịch vụ/thuốc/VTYT, số lượng, đơn giá, thành tiền, ngày. <strong>Không đưa họ tên, ngày sinh, CCCD</strong> (trình duyệt tự bỏ các cột này); mã người bệnh (MA_BN) được giữ để dò lại trên HIS và nối các lần khám cho quy tắc khoảng cách. Dòng dữ liệu gốc không được lưu, chỉ lưu các ca nghi sai lệch.</p>
             <div className="form-grid two">
-              <label><span>Loại nhập *</span><select value={importKind} onChange={(e) => setImportKind(e.target.value)} aria-label="Loại nhập"><option value="">Chọn loại…</option>{BATCH_KINDS.map((k) => <option key={k} value={k}>{BATCH_KIND_LABEL[k]}</option>)}</select></label>
-              <label><span>Tên lô *</span><input value={importLabel} onChange={(e) => setImportLabel(e.target.value)} placeholder="Ví dụ: Giám định quý 3/2026" aria-label="Tên lô" /></label>
+              <label><span>Loại nhập (bắt buộc khi ghi)</span><select value={importKind} onChange={(e) => setImportKind(e.target.value)} aria-label="Loại nhập"><option value="">Chọn loại…</option>{BATCH_KINDS.map((k) => <option key={k} value={k}>{BATCH_KIND_LABEL[k]}</option>)}</select></label>
+              <label><span>Tên lô (bắt buộc khi ghi)</span><input value={importLabel} onChange={(e) => setImportLabel(e.target.value)} placeholder="Ví dụ: Giám định quý 3/2026" aria-label="Tên lô" /></label>
               <label><span>Quý{importKind === "TOPIC" || importKind === "QUARTERLY" || importKind === "INSPECTION" ? " *" : ""}</span><select value={importPeriod} onChange={(e) => setImportPeriod(e.target.value)} aria-label="Quý của lô"><option value="">—</option>{quarterOptions().map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select></label>
               <label><span>Đối tượng</span><select value={importObject} onChange={(e) => setImportObject(e.target.value)} aria-label="Đối tượng"><option value="">—</option>{OBJECT_TYPES.map((k) => <option key={k} value={k}>{OBJECT_LABEL[k]}</option>)}</select></label>
             </div>
@@ -329,18 +329,23 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
               <input ref={fileRef} type="file" accept=".xlsx,.csv,.tsv,.txt" aria-label="Chọn file để nhập" onChange={() => { setPreview(null); setPending(null); setInsurer(null); setDetected(null); setForceKind(null); }} />
               <button type="button" className="button secondary" disabled={busy} onClick={() => runImport("preview")}>Kiểm tra thử</button>
               {pending ? <button type="button" className="button primary" disabled={busy} onClick={() => runImport("commit")}>{pending.kind === "TOPICS" ? `Nạp ${pending.topics.length} chuyên đề` : pending.kind === "INSURER" ? `Ghi ${pending.findings.toLocaleString("vi-VN")} ca BHXH nêu vào sổ` : "Nạp quy tắc chẩn đoán"}</button> : null}
-              {preview && !preview.sample ? null : preview ? <button type="button" className="button primary" disabled={busy || !(preview.new_findings ?? preview.findings)} onClick={() => runImport("commit")}>Ghi {preview.new_findings ?? preview.findings} ca mới vào sổ</button> : null}
+              {preview && !preview.sample ? null : preview ? <button type="button" className="button primary" disabled={busy || !(preview.new_findings ?? preview.findings)} onClick={() => runImport("commit")}>Ghi {preview.new_findings ?? preview.findings} ca từ file vào sổ</button> : null}
             </div>
+            {(detected === "LINES" || detected === "INSURER") && (preview || pending) && importFieldsError() ? <p className="tiny" role="status"><strong>Để ghi vào sổ còn thiếu:</strong> {importFieldsError()}</p> : null}
             {progress ? <p className="tiny" role="status" aria-live="polite">{progress}</p> : null}
             {detected === "LINES" || detected === "INSURER" ? (
               <p className="tiny">Đã hiểu đây là {detected === "INSURER" ? "file BHXH báo lỗi (mỗi sheet một chuyên đề)" : "file dòng dịch vụ xuất từ HIS (rà soát tự động)"}. <button type="button" className="button small secondary" disabled={busy} onClick={() => { setForceKind(detected === "INSURER" ? "LINES" : "INSURER"); setPreview(null); setPending(null); setInsurer(null); setDetected(null); setMsg({ tone: "success", text: "Đã đổi cách hiểu file. Bấm “Kiểm tra thử” lại." }); }}>Không đúng? Hiểu là {detected === "INSURER" ? "file HIS" : "file BHXH báo lỗi"}</button></p>
             ) : null}
             {insurer ? <div className="table-wrap"><table><thead><tr><th>Chuyên đề (sheet)</th><th>Dòng</th><th>Ca nêu</th></tr></thead><tbody>{insurer.map((t) => <tr key={t.topic}><td>{t.topic}</td><td>{t.lines.toLocaleString("vi-VN")}</td><td>{t.findings.toLocaleString("vi-VN")}</td></tr>)}</tbody></table></div> : null}
             {preview ? (
-              <div className="subline" style={{ marginTop: 8 }}>
-                <p>Đọc {preview.lines} dòng (bỏ {preview.skipped}); kiểm giá {preview.price_checked_items} mã, kiểm phạm vi khoa {preview.dept_checked_items} mã, {preview.rules_loaded} quy tắc ICD (khớp tên {preview.name_rules_matched} dịch vụ trong file); người chỉ định: {preview.staff_codes} mã, nối được hồ sơ hành nghề {preview.staff_resolved}; {preview.unknown_department_lines} dòng có khoa không nhận dạng được (không kiểm theo khoa).</p>
-                <p>Phát hiện {preview.findings} ca nghi sai lệch{preview.new_findings !== undefined ? ` (${preview.new_findings} mới, ${preview.duplicates ?? 0} đã có trong sổ nên sẽ bỏ qua)` : ""}: {Object.entries(preview.by_rule).map(([k, n]) => `${ruleLabel(k)}: ${n}`).join(" · ") || "không có"}.</p>
-                {preview.sample?.length ? <ul>{preview.sample.slice(0, 5).map((s, i) => <li key={i}>{s.case_ref} — {s.description}</li>)}</ul> : null}
+              <div className="bhyt-preview" aria-live="polite">
+                <div className="scope-note"><strong>Kết quả kiểm tra thử:</strong> đọc {preview.lines.toLocaleString("vi-VN")} dòng, phát hiện <strong>{preview.findings.toLocaleString("vi-VN")} ca nghi sai lệch</strong>{preview.new_findings !== undefined ? ` (${preview.new_findings.toLocaleString("vi-VN")} ca mới sẽ được ghi, ${(preview.duplicates ?? 0).toLocaleString("vi-VN")} ca đã có trong sổ nên sẽ bỏ qua)` : ""}. Đây là cảnh báo cần đối chiếu hồ sơ, chưa phải kết luận.</div>
+                {Object.keys(preview.by_rule).length ? <div className="table-wrap"><table><thead><tr><th>Quy tắc</th><th>Số ca</th></tr></thead><tbody>{Object.entries(preview.by_rule).sort((a, b) => b[1] - a[1]).map(([k, n]) => <tr key={k}><td>{ruleLabel(k)}</td><td>{n.toLocaleString("vi-VN")}</td></tr>)}</tbody></table></div> : null}
+                {preview.sample?.length ? <><p className="tiny muted">Ví dụ (tối đa 5 ca):</p><ul>{preview.sample.slice(0, 5).map((s, i) => <li key={i}>{s.case_ref} — {s.description}</li>)}</ul></> : null}
+                <details>
+                  <summary className="tiny muted">Chi tiết kỹ thuật của lần đọc file</summary>
+                  <p className="tiny muted">Bỏ {preview.skipped} dòng; kiểm giá {preview.price_checked_items} mã, kiểm phạm vi khoa {preview.dept_checked_items} mã, {preview.rules_loaded} quy tắc ICD (khớp tên {preview.name_rules_matched} dịch vụ trong file); người chỉ định: {preview.staff_codes} mã, nối được hồ sơ hành nghề {preview.staff_resolved}; {preview.unknown_department_lines} dòng có khoa không nhận dạng được (không kiểm theo khoa).</p>
+                </details>
               </div>
             ) : null}
           </div>
@@ -400,7 +405,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
             {deptView ? null : <select value={dept} onChange={(e) => setDept(e.target.value)} aria-label="Khoa" className="tc-select"><option value="">Mọi khoa</option><option value="NONE">Chưa gắn khoa</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>}
           </div>
           {canManage ? <button type="button" className="button secondary" aria-expanded={showConfig} onClick={() => setShowConfig((v) => !v)}>Cấu hình</button> : null}
-          {canManage ? <button type="button" className="button primary" onClick={() => { setForm({ review_date: todayVn(), issue_type: "KHAC", risk_level: "MEDIUM" }); setMsg(null); }}>Ghi nhận ca</button> : null}
+          {canManage ? <button type="button" className="button primary" onClick={() => { setForm({ review_date: todayVn(), issue_type: "KHAC", risk_level: "MEDIUM" }); setMsg(null); }}>Ghi nhận ca thủ công</button> : null}
         </div>
         <details className="tc-details bhyt-more-filters">
           <summary>Lọc thêm: loại sai lệch, mức nguy cơ, lô (file), nhóm lỗi</summary>
@@ -483,7 +488,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
           </table>
         </div>
         <div className="table-wrap">
-          {!loading && !rows.length ? <div className="empty-state">Chưa có ca nào.{canManage ? " Nhập file từ HIS hoặc bấm Ghi nhận ca." : ""}</div> : null}
+          {!loading && !rows.length ? <div className="empty-state">Chưa có ca nào.{canManage ? " Nhập file từ HIS hoặc bấm Ghi nhận ca thủ công." : ""}</div> : null}
           {loading ? <div className="empty-state compact">Đang tải...</div> : null}
         </div>
         <Pager page={page} total={total} pageSize={50} onPage={setPage} />
