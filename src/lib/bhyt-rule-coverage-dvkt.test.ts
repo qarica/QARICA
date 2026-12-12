@@ -84,6 +84,16 @@ describe("DVKT cặp không thanh toán đồng thời — mỗi cặp một tes
     const light = run([L("Cắt chỉ khâu da", { item_code: "A1", unit_price: 50, amount: 50 }), L("Nạo vét hạch cổ", { item_code: "B1", unit_price: 300, amount: 300 })]).map((x) => x.rule_code);
     expect(light.filter((c) => c.startsWith("DVKT_PAIR_LYMPH_DISSECTION"))).toEqual([]);
   });
+  it("dòng đi kèm (Gây mê/Hồi sức/Gây tê … phẫu thuật) không bị bắt như phẫu thuật chính, trừ rule cố ý về gây mê", () => {
+    const cyst = L("Cắt nang thừng tinh một bên", { item_code: "A1", unit_price: 500, amount: 500 });
+    const hernia = L("Phẫu thuật điều trị thoát vị bẹn", { item_code: "B1", unit_price: 300, amount: 300 });
+    const resus = L("Hồi sức phẫu thuật điều trị thoát vị bẹn 2 bên", { item_code: "B2", unit_price: 100, amount: 100 });
+    const f = run([cyst, hernia, resus]).filter((x) => x.rule_code === "DVKT_PAIR_INGUINAL_HERNIA_WITH_SPERMATIC_CYST");
+    expect(f.map((x) => x.item_code)).toEqual(["B1"]);
+    // Rule cố ý về gây mê vẫn hoạt động.
+    const colon = run([L("Nội soi đại tràng toàn bộ", { item_code: "A1", unit_price: 500, amount: 500 }), L("Gây mê nội soi đại tràng", { item_code: "B1", unit_price: 300, amount: 300 })]);
+    expect(colon.map((x) => x.rule_code)).toContain("DVKT_PAIR_COLON_ENDOSCOPY_WITH_GENERAL_ANESTHESIA");
+  });
   it("DVKT_CHEST_DRAIN_REPEAT", () => {
     const f = run([L("Hút dẫn lưu màng phổi áp lực âm liên tục", { quantity: 3, unit_price: 100, amount: 300 })]).filter((x) => x.rule_code === "DVKT_CHEST_DRAIN_REPEAT");
     expect(f.length).toBe(1);

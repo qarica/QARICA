@@ -14,6 +14,9 @@ type NameTest = (k: string) => boolean;
 const re = (r: RegExp): NameTest => (k) => r.test(k);
 /** Dòng nạo vét hạch thuần (bắt đầu bằng "nạo vét hạch" / "phẫu thuật [nội soi] nạo vét hạch"); không tính dòng gây mê/hồi sức đi kèm hay dịch vụ gộp "cắt … + nạo vét hạch" (chính nó là phẫu thuật chính). */
 const LYMPH_ONLY: NameTest = (k) => /^(phau thuat (noi soi )?)?nao vet hach/.test(k);
+/** Dòng đi kèm của một phẫu thuật/thủ thuật trong danh mục kỹ thuật ("Gây mê phẫu thuật …", "Hồi sức phẫu thuật …", "Gây tê …", "An thần …", "Vật lý trị liệu sau mổ …"): không phải bản thân phẫu thuật nên không được khớp như phẫu thuật chính, trừ rule cố ý nói về gây mê/gây tê/hồi sức. */
+const COMPANION_LINE = /^(gay me|gay te|hoi suc|an than|vat ly tri lieu)\b/;
+const companionWanted = (r: { a: NameTest; b: NameTest }) => ["gay me", "gay te", "hoi suc"].some((p) => r.a(p) || r.b(p));
 type Drop = "a" | "b" | "cheaper";
 export type PairRule = { id: string; label: string; todo: string; a: NameTest; b: NameTest; drop: Drop; basis: string };
 
@@ -105,7 +108,8 @@ export function runDvktChecks(lines: ReviewLine[]): FindingDraft[] {
   for (const g of byCase.values()) {
     const keyed = g.map((l) => ({ l, k: norm(l) })).filter((x) => x.k);
     for (const rule of PAIR_RULES) {
-      const A = keyed.filter((x) => rule.a(x.k)); const B = keyed.filter((x) => rule.b(x.k));
+      const skipCompanion = !companionWanted(rule);
+      const A = keyed.filter((x) => rule.a(x.k) && !(skipCompanion && COMPANION_LINE.test(x.k))); const B = keyed.filter((x) => rule.b(x.k) && !(skipCompanion && COMPANION_LINE.test(x.k)));
       if (!A.length || !B.length) continue;
       for (const y of B) {
         const x = A.find((c) => c.l !== y.l && sameDay(c.l, y.l)); if (!x) continue;
