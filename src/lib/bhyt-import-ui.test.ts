@@ -44,3 +44,11 @@ describe("ca BHXH nêu: lưu ngày trả kết quả để gộp trùng", () => 
     expect(src).toContain("result_date: l.result_date ?? null");
   });
 });
+
+describe("bảng tổng hợp hiển thị ca BHXH gửi trước", () => {
+  it("có thẻ riêng, không cộng vào tiền BHXH nêu", () => {
+    const p = readFileSync("src/components/bhyt-dashboard-panel.tsx", "utf8");
+    expect(p).toContain("BHXH gửi trước (chưa tính tiền)");
+    expect(p).toContain("cur.pre_notice_confirmed");
+  });
+});

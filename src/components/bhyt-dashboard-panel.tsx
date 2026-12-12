@@ -66,6 +66,7 @@ export function BhytDashboardPanel({ quarters, deptName, onOpenDoctor }: { quart
           <div className="tc-kpis">
             <div className="tc-kpi"><span>BHXH nêu (tiền nguy cơ)</span><strong>{money(cur.total.amount)}</strong><em>{delta(cur.total.amount, prev?.total.amount)}</em></div>
             <div className="tc-kpi"><span>Số ca · số dòng</span><strong>{cur.cases.toLocaleString("vi-VN")} · {cur.total.n.toLocaleString("vi-VN")}</strong><em>{cur.deduped_away ? `đã gộp ${cur.deduped_away.toLocaleString("vi-VN")} dòng trùng` : "không có dòng trùng"}</em></div>
+            {cur.pre_notice_rows ? <div className="tc-kpi"><span>BHXH gửi trước (chưa tính tiền)</span><strong>{cur.pre_notice_rows.toLocaleString("vi-VN")} dòng</strong><em>{cur.pre_notice_confirmed.toLocaleString("vi-VN")} đã có trong file chính thức</em></div> : null}
           </div>
           {cur.total.n === 0 ? <div className="empty-state">Chưa có dữ liệu giám định quý, chuyên đề hoặc thanh tra trong kỳ này. Nhập file ở tab “Sổ rà soát” và chọn đúng loại, quý của lô.</div> : (
             <>
