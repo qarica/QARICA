@@ -41,16 +41,15 @@ export function BhytVtytCatalogPanel() {
       <p className="subline">Hiện có {counts ? `${counts.total} dòng (còn hiệu lực ${counts.active}, đã hết hạn ${counts.expired})` : "…"}. Lưu file mới sẽ thay các dòng cùng mã cơ sở KCB; mã cơ sở khác giữ nguyên.</p>
       <label className="field">Mã cơ sở KCB chung (tùy chọn)<input value={facility} onChange={(e) => { setFacility(e.target.value); setPreview(null); }} placeholder="Để trống = giữ mã của từng dòng trong file" aria-label="Mã cơ sở KCB chung" /></label>
       <input ref={fileRef} type="file" accept=".xlsx" aria-label="File danh mục VTYT trúng thầu" onChange={() => setPreview(null)} />
-      <div className="actions-row">
-        <button type="button" className="btn" disabled={busy} onClick={() => send(false)}>Xem trước</button>
-        <button type="button" className="btn primary" disabled={busy || !preview} onClick={() => send(true)}>Lưu danh mục</button>
-        {(counts?.total ?? 0) > 0 ? <button type="button" className="btn" disabled={busy} onClick={remove}>Xóa danh mục</button> : null}
+      <div className="tc-actions">
+        <button type="button" className="button secondary" disabled={busy} onClick={() => send(false)}>Xem trước</button>
+        <button type="button" className="button primary" disabled={busy || !preview} onClick={() => send(true)}>Lưu danh mục</button>
+        {(counts?.total ?? 0) > 0 ? <button type="button" className="button secondary" disabled={busy} onClick={remove}>Xóa danh mục</button> : null}
       </div>
       {preview && s ? (
         <div className="subline">
           <p><strong>Xem trước (chưa ghi gì):</strong> {s.valid} dòng hợp lệ · {s.duplicate_key} dòng trùng khóa (bỏ) · {s.bad_dates + s.bad_format} dòng lỗi ngày/định dạng (bỏ) · {s.expired} dòng đã hết hạn thầu (vẫn lưu).</p>
           <p>{s.distinct_codes} mã vật tư · còn hiệu lực {s.active}{s.upcoming ? ` · chưa đến hạn ${s.upcoming}` : ""}{s.unknown ? ` · chưa rõ hiệu lực ${s.unknown}` : ""}{s.multi_stage_codes ? ` · ${s.multi_stage_codes} mã có nhiều giai đoạn thầu` : ""}{s.blank ? ` · bỏ ${s.blank} dòng trống` : ""}.</p>
-          {preview.facilities.normalized.length ? <p className="text-danger">Mã cơ sở KCB lệch một ký tự so với mã chiếm đa số ({preview.facilities.dominant}) được chuẩn hóa khi lưu: {preview.facilities.normalized.map((n) => `${n.from} → ${n.to} (${n.rows} dòng)`).join(", ")}. Mã gốc vẫn được ghi lại để đối chiếu.</p> : null}
           {preview.facilities.codes.length > 1 && !preview.facilities.normalized.length ? <p className="text-danger">File có {preview.facilities.codes.length} mã cơ sở KCB: {preview.facilities.codes.map((f) => `${f.code} (${f.rows} dòng)`).join(", ")}. Nếu có mã gõ sai, nhập mã đúng vào ô “Mã cơ sở KCB chung” rồi xem trước lại.</p> : null}
         </div>
       ) : null}
