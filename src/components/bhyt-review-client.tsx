@@ -52,6 +52,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [rows, setRows] = useState<Row[]>([]);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [total, setTotal] = useState(0);
+  const [filteredTotals, setFilteredTotals] = useState<{ count: number; amount: number } | null>(null);
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState("NOT_CLOSED"); // mặc định ẩn ca đã đóng
   const [issue, setIssue] = useState("");
@@ -101,7 +102,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
     try {
       const sp = filterParams(); sp.set("page", String(page));
       const j = await call(`/api/bhyt-review?${sp}`, "GET");
-      setRows(j.findings); setTotal(j.total); setSummary(j.summary); setToday(j.today ?? null); setPeople(j.people ?? {});
+      setRows(j.findings); setTotal(j.total); setFilteredTotals(j.filtered ? { count: j.filtered.count, amount: j.filtered.amount } : null); setSummary(j.summary); setToday(j.today ?? null); setPeople(j.people ?? {});
     } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
     setLoading(false);
   }, [page, filterParams]);
@@ -312,6 +313,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       {tab === "ledger" ? (
     <>
       <div className="tc-kpis">{kpis.map((k) => <div className="tc-kpi" key={k.label}><span>{k.label}</span><strong>{k.value}</strong></div>)}</div>
+      <p className="tiny muted">Các thẻ số liệu phía trên là số chung (toàn viện, hoặc của khoa với tài khoản khoa), không đổi theo bộ lọc. Số ca và tiền theo bộ lọc nằm ngay phía trên bảng kết quả.</p>
       {msg ? <div className={`alert ${msg.tone}`}>{msg.text}</div> : null}
       {canManage ? (
         <section className="panel">
@@ -456,6 +458,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         </details> : null}
         {batchFilter ? (() => { const b = batches.find((x) => x.id === batchFilter); return b ? <p className="scope-note">Đang xem lô <strong>{batchTitle(b)}</strong>: {b.finding_count.toLocaleString("vi-VN")} ca, đúng thứ tự dòng như file gốc{b.kind === "SELF_CHECK" ? ` · đã kiểm ${b.rows_checked?.toLocaleString("vi-VN") ?? "?"} dòng, phát hiện ${b.finding_count.toLocaleString("vi-VN")} ca lỗi (không cộng vào tiền quý/chuyên đề)` : ""}.</p> : null; })() : null}
         <ResultCount total={total} loading={loading} />
+        {filteredTotals && !loading ? <p className="tiny muted" role="status">Tiền nguy cơ của {total.toLocaleString("vi-VN")} ca đang lọc (cộng tất cả các trang): <strong>{money(filteredTotals.amount)}</strong>{filteredTotals.count < total ? ` — chỉ tính ${filteredTotals.count.toLocaleString("vi-VN")} ca đầu (giới hạn tổng hợp)` : ""}</p> : null}
         <div className="table-wrap">
           <table className="bhyt-grid">
             <thead>
