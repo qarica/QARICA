@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { clean } from "@/lib/bhyt-review";
-import { buildDashboard, previousYear, sameQuarterLastYear, type DashBatch, type DashRow } from "@/lib/bhyt-dashboard";
+import { buildDashboard, deadlineSummary, previousYear, type SourceGroup, sameQuarterLastYear, type DashBatch, type DashRow } from "@/lib/bhyt-dashboard";
 import { bhytApiContext } from "@/lib/bhyt-review-server";
 
 // Dashboard tổng hợp tiền theo kỳ/nhóm lỗi/đối tượng/khoa/bác sĩ (kèm so sánh cùng kỳ năm trước). Chỉ đọc; chỉ người xem toàn viện.
@@ -11,21 +11,31 @@ export async function GET(request: Request) {
   const sp = new URL(request.url).searchParams;
   const quarter = /^\d{4}-Q[1-4]$/.test(clean(sp.get("quarter"))) ? clean(sp.get("quarter")) : "";
   const year = quarter ? quarter.slice(0, 4) : /^\d{4}$/.test(clean(sp.get("year"))) ? clean(sp.get("year")) : String(new Date().getFullYear());
+  const SOURCES: SourceGroup[] = ["self_audit", "pre_notice", "post_audit", "thematic_inspection"];
+  const sources = clean(sp.get("source")).split(",").filter((x): x is SourceGroup => (SOURCES as string[]).includes(x));
+  const department = /^[0-9a-f-]{36}$/i.test(clean(sp.get("department"))) ? clean(sp.get("department")) : "";
+  const soonDays = Math.min(30, Math.max(1, Math.floor(Number(sp.get("soon_days"))) || 3));
   const { data: bs, error: be } = await ctx.admin.from("bhyt_import_batches").select("id,kind,period,object_type,rows_checked,created_at").eq("organization_id", ctx.organizationId);
   if (be) return NextResponse.json({ error: be.message }, { status: 400 });
   const batches = new Map(((bs ?? []) as DashBatch[]).map((b) => [b.id, b]));
   const rows: DashRow[] = [];
   for (let from = 0; from < 60000; from += 1000) {
-    const { data, error } = await ctx.admin.from("bhyt_review_findings").select("batch_id,case_ref,rule_code,item_code,review_date,result_date,ordering_staff_code,ordering_practitioner_id,department_id,amount_at_risk,status").eq("organization_id", ctx.organizationId).not("batch_id", "is", null).order("id").range(from, from + 999);
+    const { data, error } = await ctx.admin.from("bhyt_review_findings").select("batch_id,case_ref,rule_code,item_code,review_date,result_date,ordering_staff_code,ordering_practitioner_id,department_id,amount_at_risk,status,resolution_note,outcome_status,sent_at,due_date").eq("organization_id", ctx.organizationId).not("batch_id", "is", null).order("id").range(from, from + 999);
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
     rows.push(...((data ?? []) as DashRow[]));
     if ((data ?? []).length < 1000) break;
   }
-  const current = buildDashboard(rows, batches, quarter ? { quarter } : { year });
+  const scoped = department ? rows.filter((r) => r.department_id === department) : rows;
+  const srcOpt = sources.length ? { sources } : {};
+  const current = buildDashboard(scoped, batches, { ...(quarter ? { quarter } : { year }), ...srcOpt });
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
+  const deadlines = deadlineSummary(scoped.filter((r) => { const b = r.batch_id ? batches.get(r.batch_id) : undefined; return !!b && b.kind !== "SELF_CHECK" && b.kind !== "PRE_NOTICE"; }), today, soonDays);
+  // Xu hướng theo quý của năm đang xem: tiền chính thức tách sau giám định / chuyên đề-thanh tra, kèm tỷ lệ lỗi tự kiểm tra.
+  const trend = quarter ? [] : ["Q1", "Q2", "Q3", "Q4"].map((q) => { const d = buildDashboard(scoped, batches, { quarter: `${year}-${q}`, ...srcOpt }); return { key: q, post_audit: d.official.post_audit.amount, thematic_inspection: d.official.thematic_inspection.amount, self_rate: d.self_audit.rate }; });
   const prevKey = quarter ? sameQuarterLastYear(quarter) : previousYear(year);
-  const previous = prevKey ? buildDashboard(rows, batches, quarter ? { quarter: prevKey } : { year: prevKey }) : null;
+  const previous = prevKey ? buildDashboard(scoped, batches, { ...(quarter ? { quarter: prevKey } : { year: prevKey }), ...srcOpt }) : null;
   const ids = [...new Set(current.by_doctor.map((d) => d.practitioner_id).filter(Boolean) as string[])];
   const people: Record<string, string> = {};
   if (ids.length) { const { data } = await ctx.admin.from("practitioner_credentials").select("id,full_name").eq("organization_id", ctx.organizationId).in("id", ids); for (const p of (data ?? []) as any[]) people[p.id] = p.full_name; }
-  return NextResponse.json({ ok: true, year, quarter: quarter || null, previous_key: prevKey || null, current, previous, people });
+  return NextResponse.json({ ok: true, year, quarter: quarter || null, previous_key: prevKey || null, current, previous, people, trend, deadlines, filters: { sources, department: department || null } });
 }

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { buildDashboard, dedupeKey, previousYear, sameQuarterLastYear, type DashBatch, type DashRow } from "./bhyt-dashboard";
+import { buildDashboard, dedupeKey, deadlineSummary, previousYear, sameQuarterLastYear, type DashBatch, type DashRow } from "./bhyt-dashboard";
 
 const batches = new Map<string, DashBatch>([
   ["q", { id: "q", kind: "QUARTERLY", period: "2026-Q3", object_type: "TECHNIQUE" }],
@@ -142,5 +142,49 @@ describe("dashboard 4 nguồn (tiêu chí nghiệm thu)", () => {
     const d = buildDashboard([r({ batch_id: "pre" })], bs, { quarter: "2026-Q4" });
     expect(d.pre_notice_rows).toBe(0);
     expect(buildDashboard([r({ batch_id: "pre" })], bs, { quarter: "2026-Q3" }).pre_notice_rows).toBe(1);
+  });
+});
+
+describe("giai đoạn 2: lọc nguồn, theo khoa, hạn xử lý, kết cục", () => {
+  const bs2 = new Map<string, DashBatch>([
+    ["pre", { id: "pre", kind: "PRE_NOTICE", period: "2026-Q3", object_type: null }],
+    ["post", { id: "post", kind: "QUARTERLY", period: "2026-Q3", object_type: null }],
+    ["them", { id: "them", kind: "TOPIC", period: "2026-Q3", object_type: null }],
+  ]);
+  const r2 = (o: Partial<DashRow>): DashRow => ({ batch_id: "post", case_ref: "C1", rule_code: "R", item_code: "I1", review_date: "2026-08-01", result_date: "2026-08-02", ordering_staff_code: "CC01", department_id: "D1", amount_at_risk: 1000, status: "OPEN", ...o });
+  it("lọc nguồn chỉ giữ nguồn chọn nhưng vẫn đối chiếu ca báo trước với file chính thức", () => {
+    const rows = [r2({ batch_id: "pre" }), r2({ batch_id: "post" }), r2({ batch_id: "them", case_ref: "C2" })];
+    const d = buildDashboard(rows, bs2, { year: "2026", sources: ["pre_notice"] });
+    expect(d.total.n).toBe(0); expect(d.pre_notice_rows).toBe(1); expect(d.pre_notice_confirmed).toBe(1);
+    const t = buildDashboard(rows, bs2, { year: "2026", sources: ["thematic_inspection"] });
+    expect(t.total.n).toBe(1); expect(t.pre_notice_rows).toBe(0);
+  });
+  it("bảng theo khoa gom tự kiểm tra, báo trước, tiền chính thức, còn mở, xuất toán", () => {
+    const bsx = new Map(bs2); bsx.set("self", { id: "self", kind: "SELF_CHECK", period: null, object_type: null, rows_checked: 100, created_at: "2026-08-01T00:00:00Z" });
+    const rows = [r2({ batch_id: "self", case_ref: "S1" }), r2({ batch_id: "pre", case_ref: "P1" }), r2({ case_ref: "A", status: "REJECTED", amount_at_risk: 300 }), r2({ case_ref: "B" })];
+    const d = buildDashboard(rows, bsx, { year: "2026" }).by_department_detail[0];
+    expect(d.key).toBe("D1"); expect(d.self_findings).toBe(1); expect(d.pre_notice).toBe(1);
+    expect(d.official.amount).toBe(1300); expect(d.open.n).toBe(1); expect(d.rejected.amount).toBe(300);
+  });
+  it("kết cục dùng chung outcomeOf: ca đóng giữ kết cục cũ, tự đóng do danh mục tách riêng", () => {
+    const d = buildDashboard([
+      r2({ case_ref: "A", status: "CLOSED", outcome_status: "CORRECTED", amount_at_risk: 100 }),
+      r2({ case_ref: "B", status: "CLOSED", resolution_note: "Tự đóng khi đồng bộ danh mục", amount_at_risk: 200 }),
+      r2({ case_ref: "C", status: "CLOSED", amount_at_risk: 400 }),
+    ], bs2, { year: "2026" });
+    expect(d.outcome.corrected.amount).toBe(100); expect(d.outcome.auto_closed.amount).toBe(200); expect(d.outcome.closed_other.amount).toBe(400);
+  });
+  it("hạn xử lý: quá hạn, sắp đến hạn theo ngưỡng chọn, chưa đặt hạn; chỉ tính ca đã gửi và còn mở", () => {
+    const s = deadlineSummary([
+      r2({ case_ref: "A", sent_at: "2026-08-01T00:00:00Z", due_date: "2026-08-05" }),
+      r2({ case_ref: "B", sent_at: "2026-08-01T00:00:00Z", due_date: "2026-08-12" }),
+      r2({ case_ref: "C", sent_at: "2026-08-01T00:00:00Z", due_date: null }),
+      r2({ case_ref: "D", sent_at: null, due_date: "2026-08-01" }),
+      r2({ case_ref: "E", sent_at: "2026-08-01T00:00:00Z", due_date: "2026-08-01", status: "EXPLAINED" }),
+      r2({ case_ref: "F", sent_at: "2026-08-01T00:00:00Z", due_date: "2026-08-30" }),
+    ], "2026-08-10", 3);
+    expect(s.overdue.n).toBe(1); expect(s.due_soon.n).toBe(1); expect(s.no_due.n).toBe(1);
+    expect(s.by_department[0]).toEqual({ key: "D1", overdue: 1, due_soon: 1 });
+    expect(deadlineSummary([r2({ sent_at: "2026-08-01T00:00:00Z", due_date: "2026-08-30" })], "2026-08-10", 30).due_soon.n).toBe(1);
   });
 });
