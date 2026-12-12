@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { RISK_LABEL } from "@/lib/bhyt-review";
-import { downloadXlsx } from "@/lib/xlsx-browser";
+import { downloadXlsxSheets } from "@/lib/xlsx-browser";
+import { TOPIC_LEGEND } from "@/lib/bhyt-rule-meta";
 
-type Entry = { code: string; label: string; group: string; guide: string };
+type Entry = { code: string; label: string; group: string; guide: string; topic?: string; config?: string };
 type Setting = { rule_code: string; enabled: boolean; risk_override: "LOW" | "MEDIUM" | "HIGH" | null; note: string | null };
 
 // Bảng các quy tắc rà soát đang chạy; người quản lý bật/tắt và chỉnh mức nguy cơ theo tổ chức (logic quy tắc nằm trong mã).
-// Tạm thời chỉ tra cứu: bật `editable` (và có quyền quản lý) khi muốn cho phép bật/tắt, chỉnh mức nguy cơ ngay trên giao diện.
+// Bật/tắt và chỉnh mức nguy cơ ngay trên giao diện khi `editable` và có quyền quản lý (bhyt_review.manage).
 export function BhytRulesPanel({ canManage, editable = false }: { canManage: boolean; editable?: boolean }) {
   const canEdit = canManage && editable;
   const [groups, setGroups] = useState<{ id: string; title: string }[]>([]);
@@ -55,12 +56,13 @@ export function BhytRulesPanel({ canManage, editable = false }: { canManage: boo
 
   // Tải danh sách quy tắc đang hiển thị (theo bộ lọc) dạng .xlsx.
   const downloadXlsxFile = () => {
-    const out: string[][] = [["Mã quy tắc", "Tên quy tắc", "Nhóm", "Hướng dẫn xử lý / căn cứ", "Mức nguy cơ", "Trạng thái", "Ghi chú cấu hình"]];
+    const out: string[][] = [["Mã quy tắc", "Tên quy tắc", "Nhóm", "Mã chuyên đề", "Hướng dẫn xử lý / căn cứ", "Mức nguy cơ", "Trạng thái", "Ghi chú cấu hình", "Ghi chú của tổ chức"]];
     for (const r of rows) {
       const st = settings.get(r.code);
-      out.push([r.code, r.label, groupTitle.get(r.group) ?? r.group, r.guide, st?.risk_override ? RISK_LABEL[st.risk_override] : "Mặc định", st?.enabled === false ? "Tắt" : "Bật", st?.note ?? ""]);
+      out.push([r.code, r.label, groupTitle.get(r.group) ?? r.group, r.topic ?? "", r.guide, st?.risk_override ? RISK_LABEL[st.risk_override] : "Mặc định", st?.enabled === false ? "Tắt" : "Bật", r.config ?? "", st?.note ?? ""]);
     }
-    void downloadXlsx(`bo-quy-tac-bhyt-${new Date().toISOString().slice(0, 10)}.xlsx`, out, "Bộ quy tắc");
+    const legend: string[][] = [["Phân loại", "Ký hiệu", "Diễn giải theo Sổ tay BHYT"], ...TOPIC_LEGEND.map((x) => [...x])];
+    void downloadXlsxSheets(`bo-quy-tac-bhyt-${new Date().toISOString().slice(0, 10)}.xlsx`, [{ name: "Bộ quy tắc", rows: out }, { name: "Quy ước mã chuyên đề", rows: legend }]);
   };
 
   return (
@@ -85,7 +87,7 @@ export function BhytRulesPanel({ canManage, editable = false }: { canManage: boo
               const enabled = s?.enabled !== false;
               return (
                 <tr key={r.code} className={enabled ? "" : "muted"}>
-                  <td><strong>{r.label}</strong><br /><code>{r.code}</code></td>
+                  <td><strong>{r.label}</strong><br /><code>{r.code}</code>{r.topic ? <> · <code title="Mã chuyên đề theo Sổ tay BHYT">{r.topic}</code></> : null}</td>
                   <td>{groupTitle.get(r.group) ?? r.group}</td>
                   <td>{r.guide || "—"}</td>
                   <td>
