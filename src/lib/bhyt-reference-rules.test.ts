@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { runReferenceChecks, egfrCkdEpi2021, REFERENCE_RULE_CODES, REFERENCE_RULE_GUIDE } from "./bhyt-reference-rules";
-import { parseReferenceRows, parseGrades, parsePeriod } from "./bhyt-reference-data";
+import { parseReferenceRows, parseGrades, parsePeriod, withManagedEquipment, loadManagedEquipment } from "./bhyt-reference-data";
 
 let n = 0;
 const L = (name: string, o: object = {}) => ({ case_ref: "LK1", patient_code: "BN1", department: null, icd: null, item_code: `C${++n}`, item_name: name, quantity: 1, unit_price: 100, amount: 100, order_date: "2026-03-10", ...o });
@@ -148,5 +148,29 @@ describe("thuốc theo hạng, gây tê chưa có giá, uACR", () => {
     const r = parseReferenceRows("ANESTHESIA_GT_TWIN", [["STT", "Mã DVKT dùng chung (MA_DICH_VU)", "Tên kỹ thuật theo TT23/2024/TT-BYT"], [1, "03.3216.0399_GT", "Phẫu thuật bắc cầu mạch máu"]]);
     expect(r.items[0].code).toBe("03.3216.0399");
     expect(r.items[0].attrs.gt_code).toBe("03.3216.0399_GT");
+  });
+});
+
+describe("Mã máy lấy từ menu quản lý TTBYT (một nguồn sự thật)", () => {
+  const managed = [{ kind: "EQUIPMENT", code: "MAY-01", name: "Máy X", name_key: null, period: null, valid_from: null, valid_to: null, attrs: { source: "medical_equipment" } }] as any[];
+  it("withManagedEquipment: thêm mã TTBYT, ưu tiên dòng nhập tay cùng mã (giữ hạn kiểm định/công suất), không trùng", () => {
+    const manual = [{ kind: "EQUIPMENT", code: "may-01", name: null, name_key: null, period: null, valid_from: null, valid_to: null, attrs: { max_per_day: 2 } }, { kind: "DRUG_CATALOG", code: "T1", name: null, name_key: null, period: null, valid_from: null, valid_to: null, attrs: {} }] as any[];
+    const merged = withManagedEquipment(manual, managed.concat([{ ...managed[0], code: "MAY-02" }]));
+    const eq = merged.filter((i) => i.kind === "EQUIPMENT");
+    expect(eq.map((i) => i.code)).toEqual(["may-01", "MAY-02"]);
+    expect(eq[0].attrs.max_per_day).toBe(2);
+    expect(merged.filter((i) => i.kind === "DRUG_CATALOG")).toHaveLength(1);
+  });
+  it("mã máy có trong TTBYT thì không báo REF_EQUIP_UNKNOWN_DEVICE; mã lạ thì báo", () => {
+    const lines = [L("Siêu âm ổ bụng", { device_code: "MAY-01", group_code: "4" }), L("Siêu âm tim", { device_code: "MAY-99", group_code: "4" })];
+    const f = runReferenceChecks(lines as any, { items: managed, staff: null } as any).filter((x) => x.rule_code === "REF_EQUIP_UNKNOWN_DEVICE");
+    expect(f).toHaveLength(1);
+    expect(f[0].description).toContain("MAY-99");
+  });
+  it("loadManagedEquipment: đọc medical_equipment theo tổ chức, bỏ mã rỗng, lỗi bảng thì trả rỗng", async () => {
+    const mk = (res: any) => ({ from: () => { const q: any = { select: () => q, eq: () => q, not: () => q, order: () => q, range: async () => res }; return q; } });
+    const ok = await loadManagedEquipment(mk({ data: [{ machine_code: " A.1 ", equipment_name: "N" }, { machine_code: "  ", equipment_name: "Z" }], error: null }), "org");
+    expect(ok.map((i) => i.code)).toEqual(["A.1"]);
+    expect(await loadManagedEquipment(mk({ data: null, error: { message: "x" } }), "org")).toEqual([]);
   });
 });

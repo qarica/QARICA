@@ -13,7 +13,7 @@ export const REFERENCE_KIND_HELP: Record<ReferenceKind, string> = {
   HOSPITAL_PROFILE: "Hạng bệnh viện (ĐB, I, II, III, IV) — nhập tay.",
   DRUG_CATALOG: "Cột: Mã thuốc, Tên thuốc, Hạng bệnh viện được dùng (vd I, II), Thanh toán riêng (Có/Không), Định mức/ca.",
   VTYT_CATALOG: "Cột: Mã VTYT, Tên VTYT, Thanh toán riêng (Có/Không), Chỉ tính khi có phẫu thuật thủ thuật (Có/Không), Định mức/ca.",
-  EQUIPMENT: "Cột: Mã máy, Tên máy, Hạn kiểm định (ngày), Công suất/ngày (số lượt).",
+  EQUIPMENT: "Cột: Mã máy, Tên máy, Hạn kiểm định (ngày), Công suất/ngày (số lượt). Mã máy ở menu Quản lý TTBYT được tự động dùng làm danh mục; chỉ nạp ở đây khi cần bổ sung hạn kiểm định hoặc công suất.",
   FILM_STOCK: "Cột: Tháng (MM/YYYY), Tên phim/vật tư (từ khóa), Số lượng sử dụng.",
   STAFF_OTHER_SITE: "Cột: Mã/Số CCHN, Cơ sở KCB khác, Từ ngày, Đến ngày.",
   NO_ANESTHESIA_PRICE: "Danh sách phẫu thuật có giá gây mê nhưng chưa có giá gây tê. Cột: Mã tương đương (hoặc Mã kỹ thuật theo TT23), Tên DVKT.",
@@ -116,5 +116,28 @@ export async function loadReferenceItems(admin: any, organizationId: string): Pr
     out.push(...((data ?? []) as ReferenceItem[]));
     if (!data || data.length < 1000) break;
   }
+  return withManagedEquipment(out, await loadManagedEquipment(admin, organizationId));
+}
+
+/** Thiết bị đang quản lý ở menu TTBYT (medical_equipment) → danh mục "mã máy" cho rule REF_EQUIP_*; một nguồn sự thật, không nạp song song. */
+export async function loadManagedEquipment(admin: any, organizationId: string): Promise<ReferenceItem[]> {
+  const out: ReferenceItem[] = [];
+  for (let from = 0; from < 200000; from += 1000) {
+    const { data, error } = await admin.from("medical_equipment").select("machine_code,equipment_name").eq("organization_id", organizationId).not("machine_code", "is", null).order("id").range(from, from + 999);
+    if (error) return out;
+    for (const r of (data ?? []) as { machine_code: string | null; equipment_name: string | null }[]) {
+      const code = (r.machine_code ?? "").trim();
+      if (code) out.push({ kind: "EQUIPMENT", code, name: r.equipment_name ?? null, name_key: null, period: null, valid_from: null, valid_to: null, attrs: { source: "medical_equipment" } });
+    }
+    if (!data || data.length < 1000) break;
+  }
   return out;
+}
+
+/** Gộp: dòng EQUIPMENT nhập tay/Excel (có hạn kiểm định, công suất) được ưu tiên, TTBYT bổ sung các mã máy còn lại. */
+export function withManagedEquipment(items: ReferenceItem[], managed: ReferenceItem[]): ReferenceItem[] {
+  const have = new Set(items.filter((i) => i.kind === "EQUIPMENT" && i.code).map((i) => String(i.code).trim().toLowerCase()));
+  const extra: ReferenceItem[] = [];
+  for (const m of managed) { const k = String(m.code).trim().toLowerCase(); if (have.has(k)) continue; have.add(k); extra.push(m); }
+  return [...items, ...extra];
 }
