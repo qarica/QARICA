@@ -52,3 +52,12 @@ describe("bảng tổng hợp hiển thị ca BHXH gửi trước", () => {
     expect(p).toContain("cur.pre_notice_confirmed");
   });
 });
+
+describe("bảng tổng hợp giai đoạn 2", () => {
+  it("có bộ lọc nguồn/khoa, hạn xử lý, xu hướng và xem ca theo khoa", () => {
+    const p = readFileSync("src/components/bhyt-dashboard-panel.tsx", "utf8");
+    for (const t of ["Nguồn dữ liệu", "Quá hạn xử lý", "Xu hướng theo quý", "onOpenDepartment", "Chưa có hồ sơ CCHN"]) expect(p).toContain(t);
+    const api = readFileSync("src/app/api/bhyt-review/dashboard/route.ts", "utf8");
+    for (const t of ["sources", "department", "soon_days", "deadlineSummary", "trend"]) expect(api).toContain(t);
+  });
+});
