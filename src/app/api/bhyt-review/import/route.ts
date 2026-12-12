@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { classifyCostType, loadCostLookup } from "@/lib/bhyt-cost-type";
 import readXlsxFile from "read-excel-file/node";
 import { csvToRows } from "@/lib/xlsx-rows";
 import { MAX_SOURCE_ROWS } from "@/lib/technique-sources";
@@ -192,8 +193,12 @@ export async function POST(request: Request) {
   const isNew = (d: { case_ref: string; rule_code: string; item_code: string }) => !existing.has(`${d.case_ref.toLowerCase()}|${d.rule_code}|${d.item_code.toLowerCase()}`);
   if (mode !== "commit") return NextResponse.json({ ok: true, preview: true, ...summary, new_findings: drafts.filter(isNew).length, duplicates: drafts.filter((d) => !isNew(d)).length, sample: drafts.slice(0, 20) });
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
+  // Loại chi phí từng dòng: nhóm chi phí trong file (nếu có) → danh mục VTYT thầu → danh mục kỹ thuật.
+  const groupOfItem = new Map<string, string>();
+  for (const l of lines) if (l.group_code && !groupOfItem.has(l.item_code.toLowerCase())) groupOfItem.set(l.item_code.toLowerCase(), String(l.group_code));
+  const costLookup = await loadCostLookup(ctx.admin, org, drafts.map((d) => d.item_code));
   const fresh = drafts.map((d, i) => ({ d, row_no: rowOffset + i + 1 })).filter(({ d }) => !existing.has(`${d.case_ref.toLowerCase()}|${d.rule_code}|${d.item_code.toLowerCase()}`)).map(({ d, row_no }) => ({
-    batch_id: batchId, source_row_no: row_no, organization_id: org, review_date: d.order_date ?? today, department_id: d.department ? deptByName.get(d.department.toLowerCase()) ?? null : null,
+    batch_id: batchId, source_row_no: row_no, organization_id: org, cost_type: classifyCostType({ group_code: groupOfItem.get(d.item_code.toLowerCase()), item_code: d.item_code }, costLookup), review_date: d.order_date ?? today, department_id: d.department ? deptByName.get(d.department.toLowerCase()) ?? null : null,
     case_ref: d.case_ref, patient_code: d.patient_code ? String(d.patient_code).slice(0, 60) : null, issue_type: d.issue_type, risk_level: d.risk_level, amount_at_risk: d.amount_at_risk === null ? null : Math.round(d.amount_at_risk),
     description: d.description, source: "IMPORT", source_file: sourceFile, rule_code: d.rule_code, item_code: d.item_code, item_name: d.item_name, created_by: ctx.user.id, updated_by: ctx.user.id,
     ordering_staff_code: d.ordering_staff ?? null, performing_staff_code: d.performing_staff ?? null,
@@ -260,8 +265,9 @@ async function importFlagged(ctx: { admin: any; organizationId: string; user: { 
     const { data } = await ctx.admin.from("bhyt_review_findings").select("case_ref,rule_code,item_code,review_date,result_date").eq("organization_id", org).eq("batch_id", batchId).eq("source", "IMPORT").eq("rule_code", rule_code).in("case_ref", part);
     for (const e of (data ?? []) as any[]) existing.add(`${String(e.case_ref).toLowerCase()}|${e.rule_code}|${String(e.item_code ?? "").toLowerCase()}|${e.review_date}|${e.result_date ?? ""}`);
   }
+  const costLookup = await loadCostLookup(ctx.admin, org, [...uniq.values()].map((l) => l.item_code));
   const fresh = [...uniq.entries()].map(([k, l], i) => ({ k, l, row_no: rowOffset + i + 1 })).filter(({ k }) => !existing.has(k)).map(({ l, row_no }) => ({
-    batch_id: batchId, source_row_no: row_no, organization_id: org, review_date: l.order_date ?? l.result_date ?? today, result_date: l.result_date ?? null, department_id: l.department ? deptByName.get((translateDeptCode(l.department, deptCodes) ?? "").trim().toLowerCase()) ?? null : null,
+    batch_id: batchId, source_row_no: row_no, organization_id: org, cost_type: classifyCostType({ group_code: (l as { group_code?: string | null }).group_code, item_code: l.item_code }, costLookup), review_date: l.order_date ?? l.result_date ?? today, result_date: l.result_date ?? null, department_id: l.department ? deptByName.get((translateDeptCode(l.department, deptCodes) ?? "").trim().toLowerCase()) ?? null : null,
     case_ref: l.case_ref, patient_code: l.patient_code ? String(l.patient_code).slice(0, 60) : null, issue_type, risk_level: "MEDIUM", amount_at_risk: amountOf(l), description: desc, source: "IMPORT", source_file: sourceFile, rule_code, item_code: l.item_code, item_name: l.item_name,
     created_by: ctx.user.id, updated_by: ctx.user.id, ordering_staff_code: l.ordering_staff, performing_staff_code: l.performing_staff,
   }));

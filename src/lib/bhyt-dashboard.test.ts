@@ -13,6 +13,10 @@ const batches = new Map<string, DashBatch>([
 const row = (o: Partial<DashRow>): DashRow => ({ batch_id: "q", case_ref: "C1", rule_code: "BHXH_KT32_RESULTS", item_code: "I1", review_date: "2026-08-01", result_date: null, ordering_staff_code: "CC01", department_id: null, amount_at_risk: 1000, status: "OPEN", ...o });
 
 describe("tổng hợp tiền theo bác sĩ (sổ rà soát BHYT)", () => {
+  it("loại chi phí của từng dòng được ưu tiên hơn mặc định của lô", () => {
+    const d = buildDashboard([row({ batch_id: "t", case_ref: "C1", cost_type: "SUPPLY" }), row({ batch_id: "t", case_ref: "C2", item_code: "I2" })], batches, { year: "2026" });
+    expect(Object.fromEntries(d.by_object.map((x) => [x.key, x.money.n]))).toEqual({ SUPPLY: 1, DRUG: 1 });
+  });
   it("tự kiểm tra không cộng vào tiền, chỉ đếm riêng", () => {
     const d = buildDashboard([row({}), row({ batch_id: "s", case_ref: "C9", amount_at_risk: 99999 })], batches, { year: "2026" });
     expect(d.total.amount).toBe(1000);

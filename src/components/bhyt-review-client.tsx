@@ -14,15 +14,18 @@ import { detectFileKind, isLinesSheet, type FileKind } from "@/lib/bhyt-file-det
 import { BhytLookupPanel } from "@/components/bhyt-lookup-panel";
 import { BhytReportPanel } from "@/components/bhyt-report-panel";
 import { BhytReferencePanel } from "@/components/bhyt-reference-panel";
+import { BhytVtytCatalogPanel } from "@/components/bhyt-vtyt-catalog-panel";
 import { BhytDepartmentCodesPanel } from "@/components/bhyt-department-codes-panel";
 import { BhytDashboardPanel } from "@/components/bhyt-dashboard-panel";
 import { parseTopicSheets, type TopicDraft } from "@/lib/bhyt-topics";
 import { chunkRows, readHisSheets, redactIdentifiers } from "@/lib/bhyt-file-read";
+import { COST_TYPE_LABEL, type CostType } from "@/lib/bhyt-cost-type";
+import { TENDER_STATUS_LABEL, type TenderSummary } from "@/lib/bhyt-vtyt-tender";
 import { FINDING_STATUSES, NOTE_TEMPLATES, ISSUE_LABEL, ISSUE_TYPES, RISK_LABEL, RISK_LEVELS, STATUS_LABEL, ALLOWED_STATUSES, statusLabelFor, statusSourceOf, type Finding, type FindingStatus } from "@/lib/bhyt-review";
 
 type Dept = { id: string; name: string };
 type Person = { full_name: string; department_id: string | null };
-type Row = Finding & { source: string; rule_code: string | null; item_code: string | null; item_name: string | null };
+type Row = Finding & { source: string; rule_code: string | null; item_code: string | null; item_name: string | null; cost_type?: string | null; tender?: TenderSummary & { outside_validity: boolean; multiple_prices: boolean; match_count: number } };
 type Batch = { id: string; kind: BatchKind; label: string; period: string | null; source_file: string | null; object_type: string | null; rows_checked: number | null; finding_count: number };
 type Group = { rule_code: string | null; n: number; amount: number };
 type Today = { insurer_open: number; high_open: number; explained: number; new_7d: number; overdue: number };
@@ -328,7 +331,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
               <label><span>Loại nhập (bắt buộc khi ghi)</span><select value={importKind} onChange={(e) => setImportKind(e.target.value)} aria-label="Loại nhập"><option value="">Chọn loại…</option>{BATCH_KINDS.map((k) => <option key={k} value={k}>{BATCH_KIND_LABEL[k]}</option>)}</select></label>
               <label><span>Tên lô (bắt buộc khi ghi)</span><input value={importLabel} onChange={(e) => setImportLabel(e.target.value)} placeholder="Ví dụ: Giám định quý 3/2026" aria-label="Tên lô" /></label>
               <label><span>Quý{importKind === "TOPIC" || importKind === "QUARTERLY" || importKind === "INSPECTION" ? " *" : ""}</span><select value={importPeriod} onChange={(e) => setImportPeriod(e.target.value)} aria-label="Quý của lô"><option value="">—</option>{quarterOptions().map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select></label>
-              <label><span>Đối tượng</span><select value={importObject} onChange={(e) => setImportObject(e.target.value)} aria-label="Đối tượng"><option value="">—</option>{OBJECT_TYPES.map((k) => <option key={k} value={k}>{OBJECT_LABEL[k]}</option>)}</select></label>
+              <label><span>Loại chi phí mặc định</span><select value={importObject} onChange={(e) => setImportObject(e.target.value)} aria-label="Loại chi phí mặc định" title="Chỉ dùng cho dòng hệ thống không tự nhận được (theo nhóm chi phí trong file hoặc danh mục VTYT/kỹ thuật). Dòng đã nhận được không bị ghi đè. Để trống được."><option value="">—</option>{OBJECT_TYPES.map((k) => <option key={k} value={k}>{OBJECT_LABEL[k]}</option>)}</select></label>
             </div>
             <p className="subline">Mỗi file là một lô: xem lại đúng thứ tự dòng như file gốc. Lô “Bệnh viện tự kiểm tra” không được cộng vào tiền theo quý, chuyên đề hay tổng hợp bác sĩ.</p>
             <div className="tc-actions">
@@ -365,6 +368,8 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
               <BhytDepartmentCodesPanel departments={departments} />
               <h3>Dữ liệu tham chiếu (danh mục, thiết bị, nhân sự, phim)</h3>
               <BhytReferencePanel />
+              <h3>Danh mục VTYT trúng thầu (giá thầu, nhà thầu, hiệu lực)</h3>
+              <BhytVtytCatalogPanel />
               <h3>Kiểm tra nâng cao</h3>
               <p className="subline">Chỉ cần khi muốn kiểm trần cùng chi trả, giới hạn số lượng hoặc quy tắc chẩn đoán. Nhập file HIS ở trên không cần các mục này.</p>
               
@@ -478,7 +483,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                     <td><span className={`status-badge ${RISK_TONE[r.risk_level]}`}>{RISK_ICON[r.risk_level]} {RISK_LABEL[r.risk_level]}</span><br /><strong>{r.amount_at_risk === null ? "Cần rà soát" : money(r.amount_at_risk)}</strong></td>
                     <td><strong>{r.case_ref}</strong>{r.patient_code ? <><br /><span className="subline">BN {r.patient_code}</span></> : null}<br /><span className="subline">{dmy(r.review_date)}{r.source_row_no ? ` · dòng ${r.source_row_no}` : ""}</span></td>
                     {deptView ? null : <td>{r.department_id ? deptName.get(r.department_id) || "—" : "Chưa gắn khoa"}{person ? <><br /><span className="subline">{person}</span></> : null}</td>}
-                    <td>{r.item_name || r.item_code || ISSUE_LABEL[r.issue_type]}</td>
+                    <td>{r.item_name || r.item_code || ISSUE_LABEL[r.issue_type]}{r.cost_type ? <><br /><span className="subline">{COST_TYPE_LABEL[r.cost_type as CostType] ?? r.cost_type}</span></> : null}{r.tender ? <TenderNote t={r.tender} /> : null}</td>
                     <td><strong>{guide?.title ?? ISSUE_LABEL[r.issue_type]}</strong>{r.rule_code?.startsWith("BHXH_") ? null : <><br /><span className="subline">{r.description}</span></>}{guide ? <><br /><strong>Cần làm:</strong> {guide.todo}</> : null}{r.resolution_note ? <><br /><span className="subline"><strong>Đã xử lý:</strong> {r.resolution_note}</span></> : null}</td>
                     <td>
                       <span className={`status-badge ${STATUS_TONE[r.status]}`}>{statusLabelFor(rowSource(r), r.status)}</span>
@@ -555,5 +560,22 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
     </>
       ) : null}
     </>
+  );
+}
+
+
+const tenderMoney = (v: number | null) => (v === null ? "—" : new Intl.NumberFormat("vi-VN").format(v) + " đ");
+const tenderDmy = (v: string | null) => (v ? v.split("-").reverse().join("/") : "?");
+/** Thông tin thầu của vật tư trong ca: giá thầu, giá BHYT, nhà thầu, hiệu lực và nguyên văn quy định thanh toán (chỉ để nhắc rà soát). */
+function TenderNote({ t }: { t: TenderSummary & { outside_validity: boolean; multiple_prices: boolean; match_count: number } }) {
+  return (
+    <span className="subline">
+      <br /><strong>Danh mục thầu:</strong> giá thầu {tenderMoney(t.price)} · giá BHYT {tenderMoney(t.price_bh)}{t.pay_ratio !== null ? ` · tỷ lệ ${t.pay_ratio}%` : ""}
+      <br />{t.supplier ?? "—"} · {tenderDmy(t.valid_from)}–{tenderDmy(t.valid_to)} · {TENDER_STATUS_LABEL[t.status]}{t.tender_decision ? ` · QĐ ${t.tender_decision}` : ""}
+      {t.outside_validity ? <><br /><span className="text-danger">Ngày của ca (ngày y lệnh, nếu file không có thì ngày ghi nhận) nằm ngoài khoảng hiệu lực thầu của mã này — đối chiếu hợp đồng thầu.</span></> : null}
+      {t.multiple_prices ? <><br />Mã có {t.match_count} giai đoạn thầu cùng hiệu lực với đơn giá khác nhau — kiểm tra đúng gói thầu.</> : null}
+      {t.payment_rule ? <><br />Quy định thanh toán: {t.payment_rule}</> : null}
+      {t.dvkt_codes.length ? <><br />DVKT liên quan: {t.dvkt_codes.slice(0, 6).join(", ")}{t.dvkt_codes.length > 6 ? ` … (+${t.dvkt_codes.length - 6})` : ""}</> : null}
+    </span>
   );
 }

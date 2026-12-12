@@ -97,7 +97,7 @@ export function BhytDashboardPanel({ quarters, deptName, onOpenDoctor, onOpenDep
             <>
               <div className="chart-grid">
                 <section className="panel"><div className="panel-head"><h2>Tiền theo nhóm lỗi</h2></div><div className="panel-body"><Donut label="Tiền theo nhóm lỗi" items={top(cur.by_rule.map((r) => ({ key: caseGuide(r.key)?.title ?? r.key, money: r.money })))} /></div></section>
-                <section className="panel"><div className="panel-head"><h2>Tiền theo đối tượng</h2></div><div className="panel-body"><Donut label="Tiền theo đối tượng" items={top(cur.by_object.map((r) => ({ key: OBJECT_LABEL[r.key as keyof typeof OBJECT_LABEL] ?? "Chưa phân loại", money: r.money })))} /></div></section>
+                <section className="panel"><div className="panel-head"><h2>Tiền theo loại chi phí</h2></div><div className="panel-body"><Donut label="Tiền theo loại chi phí" items={top(cur.by_object.map((r) => ({ key: OBJECT_LABEL[r.key as keyof typeof OBJECT_LABEL] ?? "Chưa phân loại", money: r.money })))} /></div></section>
               </div>
               {data && data.trend.length ? (() => { const max = Math.max(1, ...data.trend.map((t) => t.post_audit + t.thematic_inspection)); const maxRate = Math.max(1, ...data.trend.map((t) => t.self_rate ?? 0)); return (
                 <section className="panel"><div className="panel-head"><h2>Xu hướng theo quý: tiền BHXH nêu và tỷ lệ lỗi tự kiểm tra</h2></div>

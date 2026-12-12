@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { FINDING_SELECT, applyFindingFilters, vnToday, ISSUE_TYPES, RISK_LEVELS, clean, cleanOrNull, isDate } from "@/lib/bhyt-review";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
+import { matchTender, summarizeTender } from "@/lib/bhyt-vtyt-tender";
+import { CATALOG_SELECT, catalogToTenderItem } from "@/lib/bhyt-vtyt-catalog";
 
 const PAGE_SIZE = 50;
 
@@ -12,7 +14,7 @@ export async function GET(request: Request) {
   const page = Math.max(1, Number(sp.get("page")) || 1);
   const todayStr = vnToday();
   const applyFilters = (qb: any) => applyFindingFilters(qb, ctx.organizationId, sp, todayStr, ctx.scope);
-  const query = applyFilters(ctx.admin.from("bhyt_review_findings").select(FINDING_SELECT + ",source,rule_code,item_code,item_name", { count: "exact" }));
+  const query = applyFilters(ctx.admin.from("bhyt_review_findings").select(FINDING_SELECT + ",source,rule_code,item_code,item_name,cost_type", { count: "exact" }));
   // Xem theo một lô (file): đúng thứ tự dòng như file gốc; các trường hợp khác: mới nhất trước.
   const inBatch = /^[0-9a-f-]{36}$/i.test((sp.get("batch_id") ?? "").trim());
   const ordered = inBatch ? query.order("source_row_no", { ascending: true, nullsFirst: false }).order("created_at", { ascending: true }) : query.order("review_date", { ascending: false }).order("created_at", { ascending: false });
@@ -62,7 +64,22 @@ export async function GET(request: Request) {
     const { data: pcs } = await ctx.admin.from("practitioner_credentials").select("id,full_name,department_id").eq("organization_id", ctx.organizationId).in("id", [...ids]);
     for (const p of (pcs ?? []) as any[]) people[p.id] = { full_name: p.full_name, department_id: p.department_id };
   }
-  return NextResponse.json({ ok: true, findings: data ?? [], total: count ?? 0, filtered: filteredTotals, page, pageSize: PAGE_SIZE, summary: summary.data, scope: { all: ctx.scope.all }, today, by_staff: byStaff.data ?? [], people });
+  // Thông tin thầu của vật tư (chỉ người xem toàn viện): đối chiếu theo mã + ngày y lệnh của ca; không tự kết luận sai sót.
+  let findings: any[] = (data ?? []) as any[];
+  if (ctx.scope.all) {
+    const codes = [...new Set(findings.map((f) => String(f.item_code ?? "").trim()).filter(Boolean))];
+    if (codes.length) {
+      const { data: tRows } = await ctx.admin.from("bhyt_vtyt_catalog").select(CATALOG_SELECT).eq("organization_id", ctx.organizationId).in("ma_vat_tu", codes);
+      if ((tRows ?? []).length) {
+        findings = findings.map((f) => {
+          const m = f.item_code ? matchTender(((tRows ?? []) as any[]).map(catalogToTenderItem), String(f.item_code), f.review_date ?? null) : null;
+          if (!m?.found) return f;
+          return { ...f, tender: { ...summarizeTender(m.matches[0], f.review_date ?? todayStr), outside_validity: m.outside_validity, multiple_prices: m.multiple_prices, match_count: m.matches.length } };
+        });
+      }
+    }
+  }
+  return NextResponse.json({ ok: true, findings, total: count ?? 0, filtered: filteredTotals, page, pageSize: PAGE_SIZE, summary: summary.data, scope: { all: ctx.scope.all }, today, by_staff: byStaff.data ?? [], people });
 }
 
 // Ghi nhận tay một ca nghi sai lệch (khi rà soát trực tiếp trên HIS).
