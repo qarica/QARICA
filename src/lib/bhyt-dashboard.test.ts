@@ -7,6 +7,7 @@ const batches = new Map<string, DashBatch>([
   ["t", { id: "t", kind: "TOPIC", period: "2026-Q3", object_type: "DRUG" }],
   ["i", { id: "i", kind: "INSPECTION", period: "2026-Q3", object_type: null }],
   ["s", { id: "s", kind: "SELF_CHECK", period: null, object_type: null }],
+  ["p", { id: "p", kind: "PRE_NOTICE", period: "2026-Q3", object_type: null }],
   ["q25", { id: "q25", kind: "QUARTERLY", period: "2025-Q3", object_type: "TECHNIQUE" }],
 ]);
 const row = (o: Partial<DashRow>): DashRow => ({ batch_id: "q", case_ref: "C1", rule_code: "BHXH_KT32_RESULTS", item_code: "I1", review_date: "2026-08-01", result_date: null, ordering_staff_code: "CC01", department_id: null, amount_at_risk: 1000, status: "OPEN", ...o });
@@ -77,5 +78,22 @@ describe("gộp trùng theo luật thực tế: cùng ca/lỗi/ngày ở lô qu�
   it("khi trùng, giữ số tiền lớn hơn", () => {
     const d = buildDashboard([row({ batch_id: "q", amount_at_risk: 400 }), row({ batch_id: "t", amount_at_risk: 900 })], batches, { year: "2026" });
     expect(d.total.n).toBe(1); expect(d.total.amount).toBe(900);
+  });
+});
+
+describe("loại lô BHXH gửi trước (chuẩn bị giám định)", () => {
+  it("không cộng vào tiền, đếm riêng và không lẫn với tự kiểm tra", () => {
+    const d = buildDashboard([row({ batch_id: "p", amount_at_risk: 5000 }), row({ batch_id: "s", case_ref: "C9" })], batches, { year: "2026" });
+    expect(d.total.amount).toBe(0); expect(d.pre_notice_rows).toBe(1); expect(d.self_check_rows).toBe(1);
+  });
+  it("khi file chính thức về, ca đã báo trước được đếm là đã xác nhận, tiền chỉ tính một lần", () => {
+    const d = buildDashboard([row({ batch_id: "p", case_ref: "A" }), row({ batch_id: "p", case_ref: "B" }), row({ batch_id: "q", case_ref: "A", amount_at_risk: 800 })], batches, { year: "2026" });
+    expect(d.pre_notice_rows).toBe(2); expect(d.pre_notice_confirmed).toBe(1);
+    expect(d.total.n).toBe(1); expect(d.total.amount).toBe(800);
+  });
+  it("không bắt buộc chọn quý", () => {
+    const src = readFileSync("src/app/api/bhyt-review/batches/route.ts", "utf8");
+    expect(src).toContain("PERIOD_OPTIONAL");
+    expect(readFileSync("src/lib/bhyt-batches.ts", "utf8")).toContain('PERIOD_OPTIONAL: readonly BatchKind[] = ["SELF_CHECK", "PRE_NOTICE", "OTHER"]');
   });
 });

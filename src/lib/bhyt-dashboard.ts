@@ -16,7 +16,7 @@ const add = (m: Money, r: DashRow) => { m.n++; m.amount += r.amount_at_risk ?? 0
 
 export type DoctorRow = { staff_code: string; practitioner_id: string | null; quarterly: Money; topic: Money; inspection: Money; other: Money; total: Money };
 export type Dashboard = {
-  counted_rows: number; deduped_away: number; self_check_rows: number;
+  counted_rows: number; deduped_away: number; self_check_rows: number; pre_notice_rows: number; pre_notice_confirmed: number;
   total: Money; cases: number;
   by_rule: { key: string; money: Money }[]; by_object: { key: string; money: Money }[]; by_department: { key: string | null; money: Money }[];
   by_period: { key: string; money: Money }[]; by_doctor: DoctorRow[];
@@ -30,12 +30,14 @@ export function buildDashboard(rows: DashRow[], batches: Map<string, DashBatch>,
     if (opts.year) return !!b.period && b.period.startsWith(`${opts.year}-`);
     return true;
   };
-  let selfCheck = 0;
+  let selfCheck = 0; let preNotice = 0;
+  const preKeys = new Set<string>();
   const seen = new Map<string, DashRow & { _batch: DashBatch }>();
   let counted = 0;
   for (const r of rows) {
     const b = r.batch_id ? batches.get(r.batch_id) : undefined;
     if (!b) continue;
+    if (b.kind === "PRE_NOTICE") { preNotice++; preKeys.add(dedupeKey(r)); continue; }
     if (!COUNTS_TOWARD_TOTAL[b.kind]) { selfCheck++; continue; }
     if (!inScope(b)) continue;
     counted++;
@@ -61,7 +63,7 @@ export function buildDashboard(rows: DashRow[], batches: Map<string, DashBatch>,
   }
   const sortMoney = <T extends { money: Money }>(a: T[]) => a.sort((x, y) => y.money.amount - x.money.amount || y.money.n - x.money.n);
   return {
-    counted_rows: counted, deduped_away: counted - unique.length, self_check_rows: selfCheck, total,
+    counted_rows: counted, deduped_away: counted - unique.length, self_check_rows: selfCheck, pre_notice_rows: preNotice, pre_notice_confirmed: [...preKeys].filter((k) => seen.has(k)).length, total,
     cases: new Set(unique.map((r) => r.case_ref.toLowerCase())).size,
     by_rule: sortMoney([...rule].map(([key, money]) => ({ key, money }))),
     by_object: sortMoney([...obj].map(([key, money]) => ({ key, money }))),
