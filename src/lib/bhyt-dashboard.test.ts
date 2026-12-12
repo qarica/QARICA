@@ -97,3 +97,50 @@ describe("loại lô BHXH gửi trước (chuẩn bị giám định)", () => {
     expect(readFileSync("src/lib/bhyt-batches.ts", "utf8")).toContain('PERIOD_OPTIONAL: readonly BatchKind[] = ["SELF_CHECK", "PRE_NOTICE", "OTHER"]');
   });
 });
+
+describe("dashboard 4 nguồn (tiêu chí nghiệm thu)", () => {
+  const bs = new Map<string, DashBatch>([
+    ["self", { id: "self", kind: "SELF_CHECK", period: null, object_type: null, rows_checked: 1000, created_at: "2026-08-10T01:00:00Z" }],
+    ["clean", { id: "clean", kind: "SELF_CHECK", period: null, object_type: null, rows_checked: 1000, created_at: "2026-08-12T01:00:00Z" }],
+    ["pre", { id: "pre", kind: "PRE_NOTICE", period: null, object_type: null, created_at: "2026-08-01T01:00:00Z" }],
+    ["post", { id: "post", kind: "QUARTERLY", period: "2026-Q3", object_type: null }],
+    ["them", { id: "them", kind: "TOPIC", period: "2026-Q3", object_type: null }],
+    ["insp", { id: "insp", kind: "INSPECTION", period: "2026-Q3", object_type: null }],
+  ]);
+  const r = (o: Partial<DashRow>): DashRow => ({ batch_id: "post", case_ref: "C1", rule_code: "R", item_code: "I1", review_date: "2026-08-01", result_date: "2026-08-02", ordering_staff_code: "CC01", department_id: null, amount_at_risk: 1000, status: "OPEN", ...o });
+  it("tự kiểm tra 25 ca lỗi / 1000 dòng ở lô lỗi + 1000 dòng ở lô sạch → tỷ lệ 1,25%, tiền BHXH nêu không đổi", () => {
+    const rows = Array.from({ length: 25 }, (_, i) => r({ batch_id: "self", case_ref: `S${i}`, amount_at_risk: 9999 }));
+    const d = buildDashboard(rows, bs, { year: "2026" });
+    expect(d.self_audit.rows_checked).toBe(2000); expect(d.self_audit.findings).toBe(25); expect(d.self_audit.batches).toBe(2);
+    expect(d.self_audit.rate).toBeCloseTo(1.25, 5); expect(d.total.amount).toBe(0);
+  });
+  it("lô tự kiểm tra duy nhất 1000 dòng, 25 ca lỗi → 2,5%", () => {
+    const only = new Map([["self", bs.get("self")!]]);
+    const d = buildDashboard(Array.from({ length: 25 }, (_, i) => r({ batch_id: "self", case_ref: `S${i}` })), only, { year: "2026" });
+    expect(d.self_audit.rate).toBeCloseTo(2.5, 5);
+  });
+  it("lô tự kiểm tra chưa nhập số dòng không làm sai tỷ lệ", () => {
+    const m = new Map([["x", { id: "x", kind: "SELF_CHECK" as const, period: null, object_type: null, rows_checked: null, created_at: "2026-08-10T01:00:00Z" }]]);
+    const d = buildDashboard([r({ batch_id: "x" })], m, { year: "2026" });
+    expect(d.self_audit.rate).toBeNull();
+  });
+  it("báo trước + ca trùng khóa ở sau giám định → tiền nêu tính 1 lần, báo trước ghi nhận 1 ca đã vào file chính thức", () => {
+    const d = buildDashboard([r({ batch_id: "pre", amount_at_risk: 500 }), r({ batch_id: "post", amount_at_risk: 500 })], bs, { year: "2026" });
+    expect(d.total.n).toBe(1); expect(d.total.amount).toBe(500);
+    expect(d.pre_notice.matched_official).toBe(1); expect(d.pre_notice.money.amount).toBe(500);
+  });
+  it("trùng khóa giữa sau giám định (400k) và chuyên đề (600k) → tính 600k, thuộc chuyên đề, loại 1 dòng trùng", () => {
+    const d = buildDashboard([r({ batch_id: "post", amount_at_risk: 400000 }), r({ batch_id: "them", amount_at_risk: 600000 })], bs, { year: "2026" });
+    expect(d.total.amount).toBe(600000); expect(d.deduped_away).toBe(1);
+    expect(d.official.thematic_inspection.amount).toBe(600000); expect(d.official.post_audit.amount).toBe(0);
+  });
+  it("kết cục tính trên dòng chính thức đã gộp trùng", () => {
+    const d = buildDashboard([r({ case_ref: "A", status: "REJECTED", amount_at_risk: 300 }), r({ case_ref: "B", status: "EXPLAINED", amount_at_risk: 200 }), r({ case_ref: "C", status: "CORRECTED", amount_at_risk: 100 }), r({ case_ref: "D", amount_at_risk: 50 })], bs, { year: "2026" });
+    expect(d.outcome.rejected.amount).toBe(300); expect(d.outcome.explained.n).toBe(1); expect(d.outcome.corrected.amount).toBe(100); expect(d.outcome.open.amount).toBe(50);
+  });
+  it("báo trước và tự kiểm tra lọc theo kỳ của lô, không lẫn kỳ khác", () => {
+    const d = buildDashboard([r({ batch_id: "pre" })], bs, { quarter: "2026-Q4" });
+    expect(d.pre_notice_rows).toBe(0);
+    expect(buildDashboard([r({ batch_id: "pre" })], bs, { quarter: "2026-Q3" }).pre_notice_rows).toBe(1);
+  });
+});

@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   const sp = new URL(request.url).searchParams;
   const quarter = /^\d{4}-Q[1-4]$/.test(clean(sp.get("quarter"))) ? clean(sp.get("quarter")) : "";
   const year = quarter ? quarter.slice(0, 4) : /^\d{4}$/.test(clean(sp.get("year"))) ? clean(sp.get("year")) : String(new Date().getFullYear());
-  const { data: bs, error: be } = await ctx.admin.from("bhyt_import_batches").select("id,kind,period,object_type").eq("organization_id", ctx.organizationId);
+  const { data: bs, error: be } = await ctx.admin.from("bhyt_import_batches").select("id,kind,period,object_type,rows_checked,created_at").eq("organization_id", ctx.organizationId);
   if (be) return NextResponse.json({ error: be.message }, { status: 400 });
   const batches = new Map(((bs ?? []) as DashBatch[]).map((b) => [b.id, b]));
   const rows: DashRow[] = [];
