@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { applyFindingFilters, clean, FINDING_SELECT, vnToday } from "@/lib/bhyt-review";
 import { equivToPl1, nameKey } from "@/lib/bhyt-review-engine";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
+import { summarizeTender } from "@/lib/bhyt-vtyt-tender";
 
 // Tra cứu nhanh, CHỈ ĐỌC (bhyt_review.view): không ghi dữ liệu nghiệp vụ nào. Một ô tìm duy nhất, tìm đồng thời trong
 // danh mục kỹ thuật (khoa nào được duyệt), quy tắc ICD, thư viện chuyên đề và các ca đã ghi trong sổ.
@@ -10,19 +11,20 @@ export async function GET(request: Request) {
   const ctx = await bhytApiContext("bhyt_review.view");
   if (!ctx.ok) return ctx.response;
   const q = clean(new URL(request.url).searchParams.get("q")).slice(0, 80);
-  if (q.length < 2) return NextResponse.json({ ok: true, q, techniques: [], rules: [], topics: [], findings: [] });
+  if (q.length < 2) return NextResponse.json({ ok: true, q, techniques: [], rules: [], topics: [], findings: [], vtyt: [] });
   const org = ctx.organizationId;
   const needle = `%${q.replace(/[%_\\,()]/g, " ").trim()}%`;
   const key = nameKey(q);
 
-  const [techRes, ruleCodeRes, ruleNameRes, topicRes, findRes] = await Promise.all([
+  const [techRes, ruleCodeRes, ruleNameRes, topicRes, findRes, vtytRes] = await Promise.all([
     ctx.admin.from("technique_catalog_items").select("id,code,name,group_name").eq("organization_id", org).eq("is_active", true).or(`code.ilike.${needle},name.ilike.${needle}`).order("code").limit(8),
     ctx.admin.from("bhyt_review_rules").select("item_code,item_name,rule_type,icd_prefix,note,basis").eq("organization_id", org).ilike("item_code", needle).limit(40),
     key.length >= 3 ? ctx.admin.from("bhyt_review_rules").select("item_code,item_name,rule_type,icd_prefix,note,basis").eq("organization_id", org).like("item_name_key", `%${key.replace(/[%_\\]/g, " ")}%`).limit(40) : Promise.resolve({ data: [] as any[] }),
     ctx.admin.from("bhyt_review_topics").select("code,name,group_name,error_type,min_interval_days,legal_basis,payment_basis,deduction_reason").eq("organization_id", org).eq("is_active", true).or(`name.ilike.${needle},code.ilike.${needle}`).limit(6),
     applyFindingFilters(ctx.admin.from("bhyt_review_findings").select(FINDING_SELECT + ",source,rule_code,item_code,item_name"), org, new URLSearchParams(), vnToday(), ctx.scope).or(`case_ref.ilike.${needle},patient_code.ilike.${needle},item_code.ilike.${needle}`).order("review_date", { ascending: false }).limit(20),
+    ctx.admin.from("bhyt_reference_items").select("code,name,valid_from,valid_to,attrs").eq("organization_id", org).eq("kind", "VTYT_TENDER").or(`code.ilike.${needle},name.ilike.${needle},attrs->>brand_codes.ilike.${needle}`).order("code").order("valid_from", { ascending: false }).limit(40),
   ]);
-  for (const r of [techRes, ruleCodeRes, ruleNameRes, topicRes, findRes] as any[]) if (r.error) return NextResponse.json({ error: r.error.message }, { status: 400 });
+  for (const r of [techRes, ruleCodeRes, ruleNameRes, topicRes, findRes, vtytRes] as any[]) if (r.error) return NextResponse.json({ error: r.error.message }, { status: 400 });
 
   // Khoa được duyệt cho từng kỹ thuật tìm thấy + giá trần theo NQ (qua mã tương đương) nếu có.
   const techniques: any[] = [];
@@ -49,5 +51,7 @@ export async function GET(request: Request) {
   const findings = (findRes.data ?? []) as any[];
   const byPerson = findings.filter((f) => String(f.patient_code ?? "").toLowerCase() === q.toLowerCase() || String(f.case_ref).toLowerCase() === q.toLowerCase());
   if (byPerson.length) await bhytAudit(ctx.admin, ctx.user.id, org, "BHYT_REVIEW_LOOKUP", null, { query: q, matches: byPerson.length }, "Tra cứu ca theo mã người bệnh/mã ca (chỉ đọc).");
-  return NextResponse.json({ ok: true, q, techniques, rules, topics: topicRes.data ?? [], findings });
+  const today = vnToday();
+  const vtyt = ((vtytRes.data ?? []) as any[]).map((r) => summarizeTender(r, today));
+  return NextResponse.json({ ok: true, q, techniques, rules, topics: topicRes.data ?? [], findings, vtyt });
 }

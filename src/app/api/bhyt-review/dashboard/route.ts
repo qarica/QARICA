@@ -22,7 +22,7 @@ export async function GET(request: Request) {
   const batches = new Map(((bs ?? []) as DashBatch[]).map((b) => [b.id, b]));
   const rows: DashRow[] = [];
   for (let from = 0; from < 60000; from += 1000) {
-    const { data, error } = await ctx.admin.from("bhyt_review_findings").select("batch_id,case_ref,rule_code,item_code,review_date,result_date,ordering_staff_code,ordering_practitioner_id,department_id,amount_at_risk,status,resolution_note,outcome_status,sent_at,due_date").eq("organization_id", ctx.organizationId).not("batch_id", "is", null).order("id").range(from, from + 999);
+    const { data, error } = await ctx.admin.from("bhyt_review_findings").select("cost_type,batch_id,case_ref,rule_code,item_code,review_date,result_date,ordering_staff_code,ordering_practitioner_id,department_id,amount_at_risk,status,resolution_note,outcome_status,sent_at,due_date").eq("organization_id", ctx.organizationId).not("batch_id", "is", null).order("id").range(from, from + 999);
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
     rows.push(...((data ?? []) as DashRow[]));
     if ((data ?? []).length < 1000) break;

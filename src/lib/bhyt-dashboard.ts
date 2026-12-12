@@ -12,7 +12,7 @@ export const batchPeriod = (b: DashBatch): string | null => {
 /** Bốn nguồn dữ liệu hiển thị (nhóm từ 6 loại lô): tự kiểm tra, BHXH gửi trước, sau giám định (quý + khác), chuyên đề/thanh tra. */
 export type SourceGroup = "self_audit" | "pre_notice" | "post_audit" | "thematic_inspection";
 export const sourceGroupOf = (k: BatchKind): SourceGroup => (k === "SELF_CHECK" ? "self_audit" : k === "PRE_NOTICE" ? "pre_notice" : k === "TOPIC" || k === "INSPECTION" ? "thematic_inspection" : "post_audit");
-export type DashRow = { sent_at?: string | null; due_date?: string | null; batch_id: string | null; case_ref: string; rule_code: string | null; item_code: string | null; review_date: string | null; result_date?: string | null; ordering_staff_code: string | null; ordering_practitioner_id?: string | null; department_id: string | null; amount_at_risk: number | null; status: string; resolution_note?: string | null; outcome_status?: string | null };
+export type DashRow = { cost_type?: string | null; sent_at?: string | null; due_date?: string | null; batch_id: string | null; case_ref: string; rule_code: string | null; item_code: string | null; review_date: string | null; result_date?: string | null; ordering_staff_code: string | null; ordering_practitioner_id?: string | null; department_id: string | null; amount_at_risk: number | null; status: string; resolution_note?: string | null; outcome_status?: string | null };
 
 /**
  * Hai dòng là MỘT khi cùng mã liên kết (mã ca), cùng nội dung lỗi (mã quy tắc), cùng mã mục, cùng ngày y lệnh và cùng ngày trả kết quả
@@ -104,7 +104,7 @@ export function buildDashboard(rows: DashRow[], batches: Map<string, DashBatch>,
   for (const r of unique) {
     add(total, r);
     add(get(rule, r.rule_code ?? "(không rõ)"), r);
-    add(get(obj, r._batch.object_type ?? "UNSET"), r);
+    add(get(obj, r.cost_type ?? r._batch.object_type ?? "UNSET"), r);
     add(get(dept, r.department_id ?? ""), r);
     add(get(per, r._batch.period ?? "(không kỳ)"), r);
     const code = (r.ordering_staff_code ?? "").trim() || "(chưa có mã)";

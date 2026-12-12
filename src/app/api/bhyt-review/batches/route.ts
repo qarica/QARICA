@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   if (!label) return NextResponse.json({ error: "Nhập tên lô (ví dụ: Giám định quý 3/2026)." }, { status: 400 });
   if (period !== null && !isPeriod(period)) return NextResponse.json({ error: "Quý không hợp lệ." }, { status: 400 });
   if (!(PERIOD_OPTIONAL as readonly string[]).includes(kind) && !period) return NextResponse.json({ error: "Chọn quý cho lô chuyên đề/giám định quý/thanh tra." }, { status: 400 });
-  if (objectType !== null && !(OBJECT_TYPES as readonly string[]).includes(objectType)) return NextResponse.json({ error: "Đối tượng không hợp lệ." }, { status: 400 });
+  if (objectType !== null && !(OBJECT_TYPES as readonly string[]).includes(objectType)) return NextResponse.json({ error: "Loại chi phí không hợp lệ." }, { status: 400 });
   const sourceFile = clean(b.source_file).split(/[\\/]/).pop()!.slice(0, 200) || null;
   const { data, error } = await ctx.admin.from("bhyt_import_batches").insert({ organization_id: ctx.organizationId, kind, label, period, source_file: sourceFile, object_type: objectType, created_by: ctx.user.id }).select("id").single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
