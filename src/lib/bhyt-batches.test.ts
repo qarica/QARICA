@@ -39,3 +39,12 @@ describe("lô nhập sổ rà soát BHYT", () => {
     expect(ex).toContain('"Dòng trong file", "Lỗi gì", "Cần làm"');
   });
 });
+
+describe("hàm KPI toàn viện", () => {
+  it("migration loại lô tự kiểm tra và BHXH gửi trước khỏi số tiền, giữ số ca", () => {
+    const sql = readFileSync("supabase/migrations/20261212000002_bhyt_summary_exclude_noncounting_batches_v1.sql", "utf8");
+    expect(sql).toContain("kind in ('SELF_CHECK','PRE_NOTICE')");
+    expect(sql).toContain("counts_money");
+    expect(sql).toContain("'open', (select count(*) from f where status = 'OPEN')");
+  });
+});
