@@ -1,6 +1,6 @@
 import { normHeader } from "./technique-sources";
 import { csvToRows } from "./xlsx-rows";
-import { findLinesHeader, itemCodeColumns, locateColumns } from "./bhyt-review-engine";
+import { findLinesHeader, itemCodeColumns, departmentColumns, locateColumns } from "./bhyt-review-engine";
 import { locateXmlColumns } from "./bhyt-xml-standard";
 
 // Đọc file xuất từ HIS ngay trên trình duyệt rồi gửi lên theo từng phần nhỏ: file lớn (hàng chục nghìn dòng) vượt giới hạn 4,5 MB
@@ -76,7 +76,7 @@ export function chunkRows(rows: unknown[][], opts: { maxRows?: number; maxBytes?
 export function pruneUnusedColumns(rows: unknown[][]): unknown[][] {
   const h = findLinesHeader(rows);
   const header = rows[h] ?? [];
-  const keep = new Set<number>([...Object.values(locateColumns(header)), ...itemCodeColumns(header), ...Object.values(locateXmlColumns(header))].filter((i): i is number => typeof i === "number"));
+  const keep = new Set<number>([...Object.values(locateColumns(header)), ...itemCodeColumns(header), ...departmentColumns(header), ...Object.values(locateXmlColumns(header))].filter((i): i is number => typeof i === "number"));
   if (!keep.size || keep.size >= header.length) return rows;
   const idx = [...keep].sort((a, b) => a - b);
   return rows.map((r) => (r ? idx.map((i) => r[i] ?? null) : r));

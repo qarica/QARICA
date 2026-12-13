@@ -95,6 +95,12 @@ export async function POST(request: Request) {
   const lowerByKey = new Map<string, string | null>();
   for (const d of (deps ?? []) as any[]) { const key = normDeptKey(String(d.name)), lower = String(d.name).trim().toLowerCase(); lowerByKey.set(key, lowerByKey.has(key) && lowerByKey.get(key) !== lower ? null : lower); }
   const resolveDept = (rawName: string | null | undefined): string | null => { const name = translateDeptCode(rawName, deptCodes); if (!name) return null; const lower = name.trim().toLowerCase(); if (deptByName.has(lower)) return lower; return lowerByKey.get(normDeptKey(name)) ?? null; };
+  // File có nhiều cột khoa (TEN_KHOA, MA_KHOA, MA_KHOA_XML1...): lấy giá trị đầu tiên nhận dạng được (mã đã cấu hình hoặc tên khoa); không có thì giữ cột chính.
+  for (const l of parsed.lines) {
+    const cands = [l.department, ...(l.department_alt ?? [])].filter((x): x is string => !!x);
+    if (cands.length > 1) { const hit = cands.find((c) => resolveDept(c)); l.department = hit ?? cands[0]; }
+    else if (!l.department && cands.length) l.department = cands[0];
+  }
   // Khoa không nhận dạng được thì bỏ qua kiểm tra theo khoa (tránh báo sai do khác cách gọi tên).
   let unknownDept = 0;
   for (const l of parsed.lines) { if (l.department && !resolveDept(l.department)) { unknownDept++; } }

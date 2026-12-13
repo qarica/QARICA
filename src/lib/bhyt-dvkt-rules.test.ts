@@ -20,6 +20,14 @@ describe("PL3 DVKT — cặp dịch vụ", () => {
     const f = run([L("Nội soi thực quản dạ dày tá tràng có sinh thiết", { item_code: "A" }), L("Nội soi thực quản dạ dày tá tràng", { item_code: "B" })]);
     expect(f.find((x) => x.rule_code === "DVKT_PAIR_UPPER_ENDOSCOPY_BIOPSY_AND_PLAIN")?.item_code).toBe("B");
   });
+  it("tên danh mục ghi rõ \"không sinh thiết\": cặp có/không sinh thiết cùng cơ quan vẫn bị bắt, khác cơ quan thì không", () => {
+    const up = run([L("Nội soi thực quản - dạ dày - tá tràng ống mềm có sinh thiết", { item_code: "A" }), L("Nội soi thực quản - dạ dày - tá tràng ống mềm không sinh thiết", { item_code: "B" })]);
+    expect(up.find((x) => x.rule_code === "DVKT_PAIR_UPPER_ENDOSCOPY_BIOPSY_AND_PLAIN")?.item_code).toBe("B");
+    const colon = run([L("Nội soi đại trực tràng ống mềm có sinh thiết", { item_code: "C" }), L("Nội soi đại trực tràng ống mềm không sinh thiết", { item_code: "D" })]);
+    expect(colon.find((x) => x.rule_code === "DVKT_PAIR_UPPER_ENDOSCOPY_BIOPSY_AND_PLAIN")?.item_code).toBe("D");
+    expect(rules([L("Nội soi đại trực tràng ống mềm có sinh thiết"), L("Nội soi thực quản - dạ dày - tá tràng ống mềm không sinh thiết")])).not.toContain("DVKT_PAIR_UPPER_ENDOSCOPY_BIOPSY_AND_PLAIN");
+    expect(rules([L("Nội soi đại trực tràng ống mềm có sinh thiết"), L("Nội soi đại trực tràng ống mềm không sinh thiết", { order_date: "2026-12-12" })])).not.toContain("DVKT_PAIR_UPPER_ENDOSCOPY_BIOPSY_AND_PLAIN");
+  });
   it("nội soi can thiệp + chẩn đoán", () => {
     expect(rules([L("Nội soi can thiệp cắt polyp thực quản dạ dày tá tràng", { item_code: "A" }), L("Nội soi thực quản dạ dày tá tràng", { item_code: "B" })])).toContain("DVKT_PAIR_UPPER_ENDOSCOPY_WITH_INTERVENTION");
   });
