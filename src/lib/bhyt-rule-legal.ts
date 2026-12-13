@@ -23,6 +23,12 @@ export const RULE_LEGAL: Record<string, LegalBasis[]> = {
   BED_SURGICAL_PRICE_OVER_10_DAYS: [
     { kind: "LAW", verification: "PARTIAL", source: TT39, clause: "Điều 4c khoản 3 (giá giường ngoại khoa, bỏng tối đa 10 ngày sau phẫu thuật, kể cả khi chuyển khoa nội hoặc chuyển cơ sở; từ ngày thứ 11 áp giá giường nội khoa)", effective_from: "2025-01-01", note: "Điều khoản đã đọc bản gốc. PARTIAL vì (1) cách đếm ngày thứ 11 không được nêu rõ (quy tắc chỉ báo từ ngày mổ + 11), (2) nhận diện phẫu thuật dựa MA_NHOM = 8 (PL3 QĐ 5937 chưa đối chiếu bản gốc), (3) ca chuyển viện không có dòng phẫu thuật nên không kết luận." },
   ],
+  BED_SURGICAL_PRICE_BEFORE_SURGERY: [
+    { kind: "LAW", verification: "PARTIAL", source: TT39, clause: "Điều 4c khoản 14 (đã có chỉ định phẫu thuật nhưng chưa đủ điều kiện mổ, phải điều trị trước: trong thời gian điều trị áp dụng giá ngày giường nội khoa)", effective_from: "2025-01-01", note: "Điều khoản đã đọc bản gốc. PARTIAL: (1) nhận diện phẫu thuật bằng MA_NHOM = 8 (PL3 QĐ 5937 chưa đối chiếu bản gốc), (2) không phân biệt được ca mổ trước đó ở cơ sở khác, (3) không tính tiền vì chưa có giá giường nội khoa của cơ sở." },
+  ],
+  BED_SURGICAL_PRICE_NO_PROCEDURE: [
+    { kind: "LAW", verification: "PARTIAL", source: TT39, clause: "Điều 4c khoản 3 (giá ngày giường ngoại khoa áp dụng cho người bệnh sau phẫu thuật; kể cả chuyển cơ sở khác)", effective_from: "2025-01-01", note: "PARTIAL: văn bản không nêu trực tiếp việc cấm giá ngoại khoa khi không phẫu thuật; đây là suy luận từ điều kiện áp dụng của khoản 3. Ngoại lệ mổ ở cơ sở khác rồi chuyển đến được nêu trong mô tả. Cần ý kiến chuyên môn trước khi dùng làm căn cứ giảm trừ." },
+  ],
   BED_FOLDING_FULL_PRICE: [
     { kind: "LAW", verification: "ORIGINAL_READ", source: TT39, clause: "Điều 4c khoản 13 (băng ca, giường gấp: 50% giá ngày giường theo từng loại chuyên khoa)", effective_from: "2025-01-01" },
     { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 3, TYLE_TT_DV (01 người/băng ca – giường gấp: ghi 50); MA_GIUONG chuẩn cũ: ký tự K = băng ca, giường gấp", effective_from: "2026-11-18", note: "Theo chuẩn 3556 băng ca không nhận diện bằng mã giường" },

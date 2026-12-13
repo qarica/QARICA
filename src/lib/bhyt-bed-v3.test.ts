@@ -93,3 +93,21 @@ describe("BED_SURGICAL_PRICE_OVER_10_DAYS — TT 39/2024 Điều 4c khoản 3", 
     expect(has([T("8"), B("2026-12-20")])).toBe(true);
   });
 });
+
+describe("BED_SURGICAL_PRICE_BEFORE_SURGERY / NO_PROCEDURE — TT 39/2024 Điều 4c khoản 14, 3", () => {
+  const S = (d: string, g = "8") => L({ item_code: "PT1", item_name: "Phẫu thuật cắt túi mật", group_code: g, order_date: d, quantity: 1, unit_price: 5000000, amount: 5000000, department: "Ngoại" });
+  const B = (d: string) => L({ item_code: "B-NK2", item_name: "Ngày giường bệnh Ngoại khoa loại 2", group_code: "15", order_date: d, department: "Ngoại", order_at: undefined });
+  it("giường ngoại khoa trước ngày mổ → báo (không tính tiền); đúng ngày mổ hoặc sau → không", () => {
+    const f = run([S("2026-12-05"), B("2026-12-03"), B("2026-12-05"), B("2026-12-06")]).filter((x) => x.rule_code === "BED_SURGICAL_PRICE_BEFORE_SURGERY");
+    expect(f).toHaveLength(1); expect(f[0].amount_at_risk).toBeNull();
+    expect(rules([S("2026-12-05"), B("2026-12-05"), B("2026-12-06")])).not.toContain("BED_SURGICAL_PRICE_BEFORE_SURGERY");
+  });
+  it("thủ thuật (18) không được coi là phẫu thuật cho mốc trước mổ", () => {
+    expect(rules([S("2026-12-05", "18"), B("2026-12-03")])).not.toContain("BED_SURGICAL_PRICE_BEFORE_SURGERY");
+  });
+  it("giường ngoại khoa không có phẫu thuật/thủ thuật (đã phân loại) → báo; có thủ thuật → không; không có mã nhóm → không kết luận", () => {
+    expect(rules([B("2026-12-03"), L({ item_code: "X", item_name: "Xét nghiệm công thức máu", group_code: "1", order_date: "2026-12-03" })])).toContain("BED_SURGICAL_PRICE_NO_PROCEDURE");
+    expect(rules([S("2026-12-03", "18"), B("2026-12-04")])).not.toContain("BED_SURGICAL_PRICE_NO_PROCEDURE");
+    expect(rules([L({ item_code: "B", item_name: "Ngày giường bệnh Ngoại khoa loại 2", group_code: undefined, order_date: "2026-12-03", department: "Ngoại", order_at: undefined })])).not.toContain("BED_SURGICAL_PRICE_NO_PROCEDURE");
+  });
+});

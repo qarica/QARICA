@@ -12,5 +12,15 @@
 | 2026-12-13 | 243 | **Sửa** `BED_MULTI_DEPT_DAY_OVER` | ≥ 3 khoa: chỉ khoa nằm > 4 giờ xét giá cao nhất/thấp nhất; thiếu giờ → chặn dưới chắc chắn, không tính tiền khi chưa đủ điều kiện |
 | 2026-12-13 | 243 | **Sửa** `REF_STAFF_*` | Dùng thời điểm THỰC HIỆN (NGAY_TH_YL), không dùng giờ chỉ định; chỉ kết luận khi danh sách khai là ĐẦY ĐỦ (thiếu tên ≠ chưa đăng ký); ngoại lệ trực/tăng cường/luân chuyển do bệnh viện khai |
 | 2026-12-13 | 243 | **Sửa** phạm vi liên người bệnh | `ADMIN_EXAM_OVER_65_PER_DESK` được coi là liên người bệnh (trước đây chỉ đúng khi cả file trong một lô); phân vùng theo giường/khoa/bàn khám/ngày |
+| 2026-12-13 | 247 | **Thêm** `LAB_INTERVAL_DIALYSIS_3M`, `LAB_INTERVAL_DIALYSIS_6M` | Sổ tay chuyên đề XN #20/#21 (người bệnh thận nhân tạo chu kỳ: sắt/gan/calci/phosphat/PTH/đường huyết/HbA1c/HBsAg/anti-HCV/anti-HIV ≥ 90 ngày; lipid/anti-HBs ≥ 180 ngày). Căn cứ văn bản gốc CHƯA xác định → UNVERIFIED; nhận diện chạy thận bằng ICD Z49/Z99.2/N18.5 |
+| 2026-12-13 | 247 | **Thêm** `LAB_PROCALCITONIN_OVER_ONCE_PER_DAY` | Sổ tay XN #53 trích quy định: tối đa 1 lần/24 giờ (sốc nhiễm trùng), 1 lần/48 giờ (nhiễm trùng nặng) → ≥2 lần cùng ngày y lệnh luôn vượt. Số văn bản chưa xác định → UNVERIFIED |
+| 2026-12-13 | 247 | **Thêm** `VTYT_IV_CATHETER_OVER_DAYS` | Sổ tay VTYT #3: 01 kim luồn/ngày dùng thuốc tiêm truyền. Chỉ báo khi vượt cận trên chắc chắn (số ngày có thuốc hoặc giường); căn cứ văn bản UNVERIFIED |
+| 2026-12-13 | 247 | **Sửa** `BED_SURGICAL_PRICE_OVER_10_DAYS` | Mốc phẫu thuật chỉ lấy từ MA_NHOM 8; thủ thuật (18) hoặc mã trống không được coi là phẫu thuật |
+| 2026-12-13 | 250 | **Thêm** `DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY` | Sổ tay DVKT #17: hút dẫn lưu màng phổi áp lực âm liên tục đã tính đủ 24 giờ → >1 lần/ngày y lệnh. Văn bản gốc chưa xác định → UNVERIFIED |
+| 2026-12-13 | 250 | **Thêm** `DVKT_CLOSED_SUCTION_OVER_BED_DAYS`, `DVKT_CLOSED_SUCTION_NO_AIRWAY_DEVICE` | Sổ tay DVKT #35/#36/#59: hút đờm ống thông kín định mức 01 ống/≥3 ngày và chỉ ở người bệnh thở máy/NKQ/mở khí quản. Văn bản gốc chưa xác định → UNVERIFIED |
+| 2026-12-13 | 260 | **Thêm** `DRUG_INDIC_{GINKGO,GLUTATHIONE,GALANTAMINE_INJ,GALANTAMINE_ORAL,TACROLIMUS,MYCOPHENOLATE,RITUXIMAB,ZOLEDRONIC,IMMUNE_GLOBULIN}_*` (9 quy tắc) | Sổ tay thuốc #3, #11, #19, #20, #36, #40, #64, #68, #63/#73: thuốc theo ICD chỉ định. Văn bản trích dẫn (TT 36/2015, TT 30/2018, TT 01/2020, TT 20/2022, CV 1455/QLD-ĐK, QĐ 3312/QĐ-BYT) CHƯA đối chiếu bản gốc → UNVERIFIED; danh sách ICD là ánh xạ của QARICA từ mô tả chỉ định, bệnh viện cần rà |
+| 2026-12-13 | 260 | **Thêm** `DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS` | Sổ tay thuốc #23 (HDSD: ≤ 11 ngày/đợt) → UNVERIFIED |
+| 2026-12-13 | 262 | **Thêm** `BED_SURGICAL_PRICE_BEFORE_SURGERY` | TT 39/2024 Điều 4c khoản 14 (đã đọc bản gốc): điều trị trước phẫu thuật áp giá giường nội khoa; sổ tay giường #4. PARTIAL (mốc mổ theo MA_NHOM 8 chưa đối chiếu PL3 gốc; ca mổ ở cơ sở khác) |
+| 2026-12-13 | 262 | **Thêm** `BED_SURGICAL_PRICE_NO_PROCEDURE` | Sổ tay giường #5; suy luận từ Điều 4c khoản 3 → PARTIAL, mức LOW, nêu ngoại lệ mổ ở cơ sở khác |
 
-Không xóa quy tắc nào. Quy tắc có căn cứ đã đối chiếu văn bản gốc: xem `src/lib/bhyt-rule-legal.ts` (9/243 tại thời điểm này).
+Không xóa quy tắc nào. Quy tắc có căn cứ đã đối chiếu văn bản gốc: xem `src/lib/bhyt-rule-legal.ts` (9/262 tại thời điểm này).

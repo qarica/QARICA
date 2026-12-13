@@ -157,6 +157,14 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "TG_ST",
   "config": "ma_chuyen_de=TG_ST; chi_phi=TG; sai_sot=ST; nhom=giuong_benh; ma_quy_tac=BED_MULTI_DEPT_DAY_OVER; can_cu=TT39_2024_Dieu4c_khoan2_va_QD3556_TYLE_TT_DV"
  },
+ "BED_SURGICAL_PRICE_BEFORE_SURGERY": {
+  "topic": "TG_ST",
+  "config": "ma_chuyen_de=TG_ST; chi_phi=TG; sai_sot=ST; nhom=giuong_benh; ma_quy_tac=BED_SURGICAL_PRICE_BEFORE_SURGERY; can_cu=TT39_2024_Dieu4c"
+ },
+ "BED_SURGICAL_PRICE_NO_PROCEDURE": {
+  "topic": "TG_ST",
+  "config": "ma_chuyen_de=TG_ST; chi_phi=TG; sai_sot=ST; nhom=giuong_benh; ma_quy_tac=BED_SURGICAL_PRICE_NO_PROCEDURE; can_cu=TT39_2024_Dieu4c"
+ },
  "BED_SURGICAL_PRICE_OVER_10_DAYS": {
   "topic": "TG_ST",
   "config": "ma_chuyen_de=TG_ST; chi_phi=TG; sai_sot=ST; nhom=giuong_benh; ma_quy_tac=BED_SURGICAL_PRICE_OVER_10_DAYS; can_cu=TT39_2024_Dieu4c_khoan3"
@@ -317,6 +325,14 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "XN_KC",
   "config": "ma_chuyen_de=XN_KC; chi_phi=XN; sai_sot=KC; nhom=tan_suat_xet_nghiem_thuoc; kiem_tra=khoang_cach_ngay_giua_2_lan; ma_quy_tac=LAB_INTERVAL_DIALYSIS_CBC_30D"
  },
+ "LAB_INTERVAL_DIALYSIS_3M": {
+  "topic": "XN_KC",
+  "config": "ma_chuyen_de=XN_KC; chi_phi=XN; sai_sot=KC; nhom=tan_suat_xet_nghiem_thuoc; kiem_tra=khoang_cach_ngay_giua_2_lan; ma_quy_tac=LAB_INTERVAL_DIALYSIS_3M"
+ },
+ "LAB_INTERVAL_DIALYSIS_6M": {
+  "topic": "XN_KC",
+  "config": "ma_chuyen_de=XN_KC; chi_phi=XN; sai_sot=KC; nhom=tan_suat_xet_nghiem_thuoc; kiem_tra=khoang_cach_ngay_giua_2_lan; ma_quy_tac=LAB_INTERVAL_DIALYSIS_6M"
+ },
  "LAB_INTERVAL_UACR_90D": {
   "topic": "XN_KC",
   "config": "ma_chuyen_de=XN_KC; chi_phi=XN; sai_sot=KC; nhom=tan_suat_xet_nghiem_thuoc; kiem_tra=khoang_cach_ngay_giua_2_lan; ma_quy_tac=LAB_INTERVAL_UACR_90D"
@@ -372,6 +388,42 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
  "DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL": {
   "topic": "TH_SC",
   "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL"
+ },
+ "DRUG_INDIC_GINKGO_OUT_OF_SCOPE": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_INDIC_GINKGO_OUT_OF_SCOPE"
+ },
+ "DRUG_INDIC_GLUTATHIONE_OUT_OF_SCOPE": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_INDIC_GLUTATHIONE_OUT_OF_SCOPE"
+ },
+ "DRUG_INDIC_GALANTAMINE_INJ_OUT_OF_SCOPE": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_INDIC_GALANTAMINE_INJ_OUT_OF_SCOPE"
+ },
+ "DRUG_INDIC_GALANTAMINE_ORAL_NOT_ALZHEIMER": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_INDIC_GALANTAMINE_ORAL_NOT_ALZHEIMER"
+ },
+ "DRUG_INDIC_TACROLIMUS_OUT_OF_SCOPE": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_INDIC_TACROLIMUS_OUT_OF_SCOPE"
+ },
+ "DRUG_INDIC_MYCOPHENOLATE_NOT_TRANSPLANT": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_INDIC_MYCOPHENOLATE_NOT_TRANSPLANT"
+ },
+ "DRUG_INDIC_RITUXIMAB_NOT_NHL": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_INDIC_RITUXIMAB_NOT_NHL"
+ },
+ "DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE"
+ },
+ "DRUG_INDIC_IMMUNE_GLOBULIN_OUT_OF_SCOPE": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_INDIC_IMMUNE_GLOBULIN_OUT_OF_SCOPE"
  },
  "DRUG_INDIC_GLUCOSAMINE_NOT_KNEE_OA": {
   "topic": "TH_SC",
@@ -480,6 +532,30 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
  "LAB_CROSSMATCH_OVER_UNITS": {
   "topic": "XN_SQ",
   "config": "ma_chuyen_de=XN_SQ; chi_phi=XN; sai_sot=SQ; nhom=thong_bao_BHXH_BYT; ma_quy_tac=LAB_CROSSMATCH_OVER_UNITS"
+ },
+ "LAB_PROCALCITONIN_OVER_ONCE_PER_DAY": {
+  "topic": "XN_KC",
+  "config": "ma_chuyen_de=XN_KC; chi_phi=XN; sai_sot=KH; nhom=thong_bao_BHXH_BYT; ma_quy_tac=LAB_PROCALCITONIN_OVER_ONCE_PER_DAY"
+ },
+ "VTYT_IV_CATHETER_OVER_DAYS": {
+  "topic": "VT_SQ",
+  "config": "ma_chuyen_de=VT_SQ; chi_phi=VT; sai_sot=SQ; nhom=thong_bao_BHXH_BYT; ma_quy_tac=VTYT_IV_CATHETER_OVER_DAYS"
+ },
+ "DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY": {
+  "topic": "DV_SQ",
+  "config": "ma_chuyen_de=DV_SQ; chi_phi=DV; sai_sot=SQ; nhom=thong_bao_BHXH_BYT; ma_quy_tac=DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY"
+ },
+ "DVKT_CLOSED_SUCTION_OVER_BED_DAYS": {
+  "topic": "DV_SQ",
+  "config": "ma_chuyen_de=DV_SQ; chi_phi=DV; sai_sot=SQ; nhom=thong_bao_BHXH_BYT; ma_quy_tac=DVKT_CLOSED_SUCTION_OVER_BED_DAYS"
+ },
+ "DVKT_CLOSED_SUCTION_NO_AIRWAY_DEVICE": {
+  "topic": "DV_SQ",
+  "config": "ma_chuyen_de=DV_SQ; chi_phi=DV; sai_sot=SQ; nhom=thong_bao_BHXH_BYT; ma_quy_tac=DVKT_CLOSED_SUCTION_NO_AIRWAY_DEVICE"
+ },
+ "DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS": {
+  "topic": "TH_SQ",
+  "config": "ma_chuyen_de=TH_SQ; chi_phi=TH; sai_sot=SQ; nhom=thong_bao_BHXH_BYT; ma_quy_tac=DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS"
  },
  "LAB_LDL_WITH_LIPID_PANEL": {
   "topic": "XN_KH",

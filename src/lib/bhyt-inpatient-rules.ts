@@ -12,6 +12,8 @@ export const INPATIENT_RULE_LABEL = {
   BED_MULTI_DEPT_DAY_OVER: "Nhiều khoa trong cùng một ngày: tiền giường vượt ½ giá khoa cao nhất + ½ giá khoa thấp nhất",
   BED_NO_CARE_DAY: "Ngày giường không có thuốc/DVKT trong ngày",
   BED_EARLY_DISCHARGE: "Ra viện trước 9 giờ vẫn tính giường ngày cuối",
+  BED_SURGICAL_PRICE_BEFORE_SURGERY: "Giá giường ngoại khoa áp dụng trước ngày phẫu thuật (đang điều trị trước phẫu thuật)",
+  BED_SURGICAL_PRICE_NO_PROCEDURE: "Giá giường ngoại khoa ở ca không có phẫu thuật, thủ thuật",
   BED_SURGICAL_PRICE_OVER_10_DAYS: "Giá giường ngoại khoa/bỏng áp dụng quá 10 ngày sau phẫu thuật (từ ngày 11 áp giá giường nội khoa)",
   BED_OVER_CAPACITY: "Số người nằm giường trong ngày vượt số giường thực kê (chưa tính nằm ghép)",
   BED_SHARED_UNDERPAID_RATIO: "Giường nằm ghép (CV 644) chưa tính 50%/33%",
@@ -165,6 +167,20 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}):
           const late = surgicalBeds.filter((l) => { const s0 = [...surgeries].reverse().find((d) => d <= l.order_date!); return !!s0 && l.order_date! >= addDays(s0, 11); });
           if (late.length) out.push(mk(late[0], "BED_SURGICAL_PRICE_OVER_10_DAYS", "LOW", `Có ${late.length} dòng giá ngày giường ngoại khoa/bỏng từ ngày thứ 11 sau phẫu thuật (phẫu thuật gần nhất ${[...surgeries].reverse().find((d) => d <= late[0].order_date!)}; dòng đầu ngày ${late[0].order_date}). Từ ngày thứ 11 áp dụng giá giường nội khoa của khoa tương ứng (TT 39/2024 Điều 4c khoản 3). Đối chiếu ngày phẫu thuật thực tế, đợt phẫu thuật mới và khoa điều trị.`, null));
         }
+      }
+      // TT 39/2024 Điều 4c khoản 14: đã có chỉ định phẫu thuật nhưng chưa đủ điều kiện mổ, phải điều trị trước → trong thời gian đó áp giá giường nội khoa.
+      // Chỉ cảnh báo dòng giường ngoại khoa có ngày y lệnh TRƯỚC ngày phẫu thuật đầu tiên (MA_NHOM 8) trong file; không tính tiền (không biết giá giường nội khoa của cơ sở). Ca mổ ở cơ sở khác trước đó: mô tả nêu để đối chiếu.
+      {
+        const surgDates = group.filter((l) => isSurgeryGroup(l.group_code) && l.order_date).map((l) => l.order_date!).sort();
+        const surgBeds = beds.filter((l) => l.order_date && /(ngoai khoa|\bbong\b)/.test(nameKey(l.item_name ?? "")) && !isFoldingBed(l));
+        if (surgDates.length && surgBeds.length) {
+          const early = surgBeds.filter((l) => l.order_date! < surgDates[0]);
+          if (early.length) out.push(mk(early[0], "BED_SURGICAL_PRICE_BEFORE_SURGERY", "LOW", `Có ${early.length} dòng giá giường ngoại khoa/bỏng trước ngày phẫu thuật đầu tiên trong file (${surgDates[0]}; dòng đầu ngày ${early[0].order_date}). Thời gian điều trị trước phẫu thuật áp giá giường nội khoa (TT 39/2024 Điều 4c khoản 14). Đối chiếu: người bệnh có thể đã được mổ ở cơ sở khác trước đó (khi đó giá ngoại khoa còn hiệu lực tối đa 10 ngày).`, null));
+        }
+        // Giường ngoại khoa nhưng ca không có phẫu thuật/thủ thuật nào (khi file có mã nhóm của ca): ngoại lệ — mổ ở cơ sở khác rồi chuyển đến (khoản 3 vẫn cho giá ngoại khoa tối đa 10 ngày).
+        const classified = group.some((l) => !!l.group_code && maNhomKind(l.group_code) !== "UNKNOWN");
+        const anyProc = group.some((l) => isProcedureGroup(l.group_code));
+        if (surgBeds.length && classified && !anyProc) out.push(mk(surgBeds[0], "BED_SURGICAL_PRICE_NO_PROCEDURE", "LOW", `Có ${surgBeds.length} dòng giá giường ngoại khoa/bỏng nhưng ca không có dòng phẫu thuật hoặc thủ thuật (MA_NHOM 8/18). Đối chiếu: mổ ở cơ sở khác rồi chuyển đến thì giá ngoại khoa còn áp dụng tối đa 10 ngày sau mổ (TT 39/2024 Điều 4c khoản 3); ngoài ra áp giá giường nội khoa.`, null));
       }
       // GIƯ10/11: định mức giường đẻ thường 3 ngày, mổ lấy thai 7 ngày.
       const names = group.map((l) => nameKey(l.item_name ?? "")).join(" | ");
