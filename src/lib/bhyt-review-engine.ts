@@ -275,7 +275,7 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDra
       for (const a of group) {
         const ex = ctx.exclusions.get(a.item_code.toLowerCase());
         if (!ex) continue;
-        const b = group.find((x) => x !== a && ex.has(x.item_code.toLowerCase()) && x.item_code.toLowerCase() !== a.item_code.toLowerCase() && (a.order_date ?? "") === (x.order_date ?? ""));
+        const b = group.find((x) => x !== a && ex.has(x.item_code.toLowerCase()) && x.item_code.toLowerCase() !== a.item_code.toLowerCase() && !!a.order_date && !!x.order_date && a.order_date === x.order_date);
         if (b) out.push({ case_ref: a.case_ref, department: a.department, rule_code: "NOT_CONCURRENT", issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: a.item_code, item_name: a.item_name, order_date: a.order_date, ordering_staff: a.ordering_staff, performing_staff: a.performing_staff, amount_at_risk: lineAmount(a), description: `Không thanh toán đồng thời với ${b.item_code}${b.item_name ? ` (${b.item_name})` : ""} trong cùng ca${a.order_date ? " cùng ngày" : ""}.` });
       }
     }
@@ -294,7 +294,7 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDra
       continue;
     }
     const groups = new Map<string, ReviewLine[]>();
-    for (const l of matched) { const k = `${l.case_ref.toLowerCase()}|${lim.scope === "CASE_DAY" ? l.order_date ?? "" : ""}`; groups.set(k, [...(groups.get(k) ?? []), l]); }
+    for (const l of matched) { if (lim.scope === "CASE_DAY" && !l.order_date) continue; const k = `${l.case_ref.toLowerCase()}|${lim.scope === "CASE_DAY" ? l.order_date ?? "" : ""}`; groups.set(k, [...(groups.get(k) ?? []), l]); }
     for (const g of groups.values()) {
       const qty = g.reduce((n, l) => n + (l.quantity ?? 1), 0);
       if (qty <= lim.max_quantity) continue;
