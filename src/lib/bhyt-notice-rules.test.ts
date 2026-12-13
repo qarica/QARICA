@@ -40,7 +40,7 @@ describe("quy tắc chuyên đề giám định BHYT (nhóm tính trùng/không 
   });
   it("mỗi quy tắc có nhãn và được nối vào API import", () => {
     expect(Object.keys(NOTICE_RULE_LABEL)).toHaveLength(9);
-    expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain("...runNoticeChecks(normLines)");
+    expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain("runNoticeChecks(normLines, evidenceRec)");
     expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain("NOTICE_RULE_LABEL");
   });
 });

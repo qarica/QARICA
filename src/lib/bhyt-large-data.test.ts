@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { runLabDrugChecks } from "./bhyt-lab-drug-rules";
-import { ruleEvaluated } from "./bhyt-rule-evaluated";
 import type { ReviewLine } from "./bhyt-review-engine";
 
 /** Dữ liệu GIẢ LẬP (không có người bệnh thật): mỗi người bệnh 1 đợt, vài dòng xét nghiệm/thuốc, một số ca cố ý lặp xét nghiệm để có phát hiện. */
@@ -39,7 +38,6 @@ describe("dữ liệu lớn giả lập: kết quả không phụ thuộc cách 
       const t2 = Date.now();
       expect([...merged].sort()).toEqual([...new Set(whole)].sort());
       expect(parts.flat().length).toBe(n); // đối soát: không mất/trùng dòng
-      expect(ruleEvaluated(lines, { scope: "local" }).LAB_INTERVAL_HBA1C_90D ?? 0).toBeGreaterThanOrEqual(0);
       console.log(`[large] n=${n} findings=${whole.length} parts=${parts.length} whole=${t1 - t0}ms chunked=${t2 - t1}ms heapΔ=${Math.round((process.memoryUsage().heapUsed - m0) / 1048576)}MB payload≈${Math.round(JSON.stringify(lines).length / 1048576)}MB`);
     }, 120_000);
   }

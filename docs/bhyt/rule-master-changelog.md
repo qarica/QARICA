@@ -29,7 +29,7 @@ Không xóa quy tắc nào. Quy tắc có căn cứ đã đối chiếu văn b�
 | 2026-12-13 | 268 | **Sửa** `DRUG_INDIC_GALANTAMINE_*`, `LAB_PROCALCITONIN_OVER_ONCE_PER_DAY`, `DVKT_CLOSED_SUCTION_OVER_BED_DAYS`, `VTYT_IV_CATHETER_OVER_DAYS` | Galantamin: đường dùng không chồng lấn, thiếu đường dùng → `drug_route_unknown`; Procalcitonin: theo giờ y lệnh thực tế (24/48 giờ), không mặc định số lượng 1; hút đờm ống kín và kim luồn: không tính tiền khi chưa đủ căn cứ (thay ống theo chỉ định, thời gian dùng thực tế, ngày tiêm truyền thực tế); kim luồn: cận trên ngày gồm cả ngày giường gộp. 6 thuốc theo ICD (Glutathion, Tacrolimus, Mycophenolat, Rituximab, Zoledronic, Immune globulin): ICD phù hợp KHÔNG đồng nghĩa đủ điều kiện thanh toán — mô tả nêu rõ các điều kiện còn phải đối chiếu |
 
 ## 13/12/2026 — lượt 3 (không đổi số quy tắc: 268)
-- `ruleEvaluated` (bằng chứng thực thi theo họ quy tắc) + `rule_master` version trong báo cáo lượt chạy; bảng báo cáo không còn giới hạn 400 dòng.
+- (ĐÃ THAY THẾ 13/12/2026) `ruleEvaluated` suy bằng chứng từ số dòng bị loại bỏ; nay bằng chứng ghi tại điểm chạy (`EvidenceRecorder`) + `rule_master` version theo nội dung, commit, config_version trong báo cáo lượt chạy; bảng báo cáo không còn giới hạn 400 dòng.
 - Hút đờm ống thông kín: tính theo ngày lẻ (ceil(ngày/3)), ngày sử dụng thực tế (giờ vào–ra viện), không quy ra tiền, nêu ngoại lệ thay ống.
 - `REF_VTYT_PAY_SEPARATELY`: chỉ áp cho ra viện trước 01/09/2025 (TT 24/2025 Điều 2 khoản 2).
 - `VTYT_TOTAL_OVER_45_SALARY`: MEDIUM→LOW, không quy ra tiền (TT 24/2025 loại thiết bị có mức ở cột 5 và nhân theo mức hưởng).

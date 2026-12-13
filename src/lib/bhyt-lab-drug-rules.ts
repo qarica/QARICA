@@ -3,6 +3,7 @@ import { normHeader } from "./technique-sources";
 import { icdMatches } from "./bhyt-review-engine";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 import type { PairRule } from "./bhyt-dvkt-rules";
+import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import { DRUG_CONTRA_ICD, DRUG_CONTRA_PAIRS, DRUG_MIN_AGE, type DrugName } from "./bhyt-drug-safety-data";
 import { DRUG_INTERACTIONS_QD5948 } from "./bhyt-drug-interaction-data";
 
@@ -292,8 +293,11 @@ const mk = (l: ReviewLine, rule_code: string, risk: FindingDraft["risk_level"], 
   order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: amount, description,
 });
 
-export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
+const PANEL_SUBJECT: [string, RegExp][] = [["LAB_LDL_WITH_LIPID_PANEL", /\bldl\b/], ["LAB_GLOBULIN_WITH_PROTEIN_ALBUMIN", /globulin/], ["LAB_BILIRUBIN_INDIRECT_WITH_TOTAL_DIRECT", /bilirubin gian tiep/], ["LAB_CRP_WITH_PROCALCITONIN", /(\bcrp\b|c reactive)/], ["LAB_AG_RATIO_WITH_ALBUMIN_GLOBULIN", /(\bty le a g\b|\ba g\b)/]];
+export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder): FindingDraft[] {
   const out: FindingDraft[] = [];
+  const R = rec ?? new EvidenceRecorder();
+  R.ran(...Object.keys(LAB_DRUG_RULE_CODES), "DRUG_SAFETY_ICD", "DRUG_SAFETY_AGE", "DRUG_SAFETY_PAIR");
   const byCase = new Map<string, ReviewLine[]>();
   for (const l of lines) { const k = l.case_ref.toLowerCase(); byCase.set(k, [...(byCase.get(k) ?? []), l]); }
 
@@ -307,6 +311,8 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
       const A = keyed.filter((x) => rule.a(x.k)); const B = keyed.filter((x) => rule.b(x.k));
       if (!A.length || !B.length) continue;
       for (const y of B) {
+        if (!y.l.order_date) { R.noData(`LAB_PAIR_${rule.id}`, "Thiếu ngày y lệnh để xác định cùng ngày"); continue; }
+        R.ok(`LAB_PAIR_${rule.id}`);
         const x = A.find((c) => c.l !== y.l && sameDay(c.l, y.l)); if (!x) continue;
         const dropB = rule.drop === "b" || (rule.drop === "cheaper" && (amountOf(y.l) ?? 0) <= (amountOf(x.l) ?? 0));
         const [keep, drop] = dropB ? [x.l, y.l] : [y.l, x.l];
@@ -315,6 +321,7 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
     }
 
     // LDL cùng 3 xét nghiệm mỡ máu còn lại; globulin cùng protein và albumin (cùng ngày).
+    for (const [pc, re] of PANEL_SUBJECT) for (const x of keyed) if (re.test(x.k)) { if (x.l.order_date) R.ok(pc); else R.noData(pc, "Thiếu ngày y lệnh để xét cùng ngày"); }
     const daysOf = new Set(keyed.map((x) => x.l.order_date).filter((x): x is string => !!x));
     for (const day of daysOf) {
       const d = keyed.filter((x) => (x.l.order_date ?? "") === day);
@@ -327,6 +334,7 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
     }
 
     // AFB > 2 lần/ngày.
+    for (const { l, k } of keyed) if (/(\bafb\b|khang acid|ziehl)/.test(k)) { if (l.order_date) R.ok("LAB_AFB_OVER_2_PER_DAY"); else R.noData("LAB_AFB_OVER_2_PER_DAY", "Thiếu ngày y lệnh"); }
     const afb = new Map<string, ReviewLine[]>();
     for (const { l, k } of keyed) if (l.order_date && /(\bafb\b|khang acid|ziehl)/.test(k)) afb.set(l.order_date ?? "", [...(afb.get(l.order_date ?? "") ?? []), l]);
     for (const [day, ls] of afb) { const qty = ls.reduce((n, l) => n + (l.quantity ?? 1), 0); if (qty > 2 + 1e-9) out.push(mk(ls[ls.length - 1], "LAB_AFB_OVER_2_PER_DAY", "MEDIUM", `Xét nghiệm AFB ${qty} lần${day ? ` trong ngày ${day}` : ""}; chỉ thanh toán tối đa 2 lần/ngày y lệnh.`)); }
@@ -334,6 +342,7 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
     // Procalcitonin: tối đa 01 lần/24 giờ (sốc nhiễm trùng) hoặc 01 lần/48 giờ (nhiễm trùng nặng). KHÔNG mặc định số lượng = 1 khi thiếu; không suy giờ khi chỉ có ngày.
     // (a) Cùng ngày y lệnh có tổng số lượng (chỉ các dòng CÓ số lượng) > 1 → vượt chắc chắn cả hai mức.
     // (b) Hai lần có giờ y lệnh: cách < 24 giờ → vượt cả hai mức; 24–<48 giờ → chỉ vượt nếu là nhiễm trùng nặng (không có mã sốc nhiễm trùng R57.2) → cần đối chiếu.
+    for (const x of keyed) if (/procalcitonin/.test(x.k)) { if (!x.l.order_date) R.noData("LAB_PROCALCITONIN_OVER_ONCE_PER_DAY", "Thiếu ngày y lệnh"); else if (x.l.quantity === null || x.l.quantity === undefined) R.noData("LAB_PROCALCITONIN_OVER_ONCE_PER_DAY", "Thiếu số lượng (chỉ xét theo giờ y lệnh nếu có)"); else R.ok("LAB_PROCALCITONIN_OVER_ONCE_PER_DAY"); }
     const pctLines = keyed.filter((x) => /procalcitonin/.test(x.k) && x.l.order_date);
     if (pctLines.length) {
       const byDay = new Map<string, ReviewLine[]>();
@@ -351,6 +360,7 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
     }
 
     // Meglumin natri succinat (Reamberin): đợt điều trị tối đa 11 ngày (HDSD) — ngày y lệnh thứ 12 trở đi trong cùng ca.
+    for (const x of keyed) if (/(meglumin natri succinat|reamberin)/.test(x.k)) { if (x.l.order_date) R.ok("DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS"); else R.noData("DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS", "Thiếu ngày y lệnh"); }
     const meg = keyed.filter((x) => x.l.order_date && /(meglumin natri succinat|reamberin)/.test(x.k));
     if (meg.length) {
       const days = [...new Set(meg.map((x) => x.l.order_date!))].sort();
@@ -361,6 +371,7 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
     }
 
     // Hút dẫn lưu khoang màng phổi áp lực âm liên tục: đã tính đủ 24 giờ → tối đa 1 lần/ngày y lệnh.
+    for (const { l, k } of keyed) if (/hut dan luu khoang mang phoi.*(ap luc am|lien tuc)/.test(k)) { if (l.order_date) R.ok("DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY"); else R.noData("DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY", "Thiếu ngày y lệnh"); }
     const pleural = new Map<string, ReviewLine[]>();
     for (const { l, k } of keyed) if (l.order_date && /hut dan luu khoang mang phoi.*(ap luc am|lien tuc)/.test(k)) pleural.set(l.order_date, [...(pleural.get(l.order_date) ?? []), l]);
     for (const [day, ls] of pleural) { const qty = ls.reduce((n, l) => n + (l.quantity ?? 1), 0); if (qty > 1 + 1e-9) out.push(mk(ls[ls.length - 1], "DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY", "MEDIUM", `Hút dẫn lưu màng phổi áp lực âm liên tục ${qty} lần trong ngày y lệnh ${day}; dịch vụ đã tính đủ chi phí 24 giờ.`, (ls.reduce((s, l) => s + (amountOf(l) ?? 0), 0) * (qty - 1)) / qty || null)); }
@@ -369,6 +380,7 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
     const closed = keyed.filter((x) => /hut dom.*(ong thong kin|catheter kin|ong noi khi quan|canuyn)/.test(x.k) && /kin/.test(x.k));
     if (closed.length) {
       const airway = keyed.some((x) => /(tho may|noi khi quan|mo khi quan|canuyn|cham soc lo mo khi quan)/.test(x.k) && !/hut dom/.test(x.k));
+      R.ok("DVKT_CLOSED_SUCTION_NO_AIRWAY_DEVICE");
       if (!airway) out.push(mk(closed[0].l, "DVKT_CLOSED_SUCTION_NO_AIRWAY_DEVICE", "LOW", `Hút đờm ống thông kín nhưng ca không có dịch vụ thở máy, đặt nội khí quản hoặc mở khí quản/canuyn.`));
       const bedLinesC = g.filter((l) => l.group_code && isBedGroup(l.group_code));
       const qtyKnown = bedLinesC.every((l) => l.quantity !== null && l.quantity !== undefined) && closed.every((x) => x.l.quantity !== null && x.l.quantity !== undefined); // thiếu số lượng → không kết luận
@@ -379,11 +391,13 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
       const hrs = hoursBetween(closed[0].l.admit_at ?? g.find((l) => l.admit_at)?.admit_at, closed[0].l.discharge_at ?? g.find((l) => l.discharge_at)?.discharge_at);
       const upperDays = Math.max(bedDays, hrs !== null ? hrs / 24 : 0);
       const allowed = Math.ceil(upperDays / 3 - 1e-9);
+      if (qtyKnown && upperDays > 0) R.ok("DVKT_CLOSED_SUCTION_OVER_BED_DAYS"); else R.noData("DVKT_CLOSED_SUCTION_OVER_BED_DAYS", !qtyKnown ? "Thiếu số lượng ngày giường hoặc ống thông" : "Không xác định được số ngày nằm (ngày giường hoặc giờ vào/ra viện)");
       if (qtyKnown && upperDays > 0 && nClosed > allowed + 1e-9) out.push(mk(closed[closed.length - 1].l, "DVKT_CLOSED_SUCTION_OVER_BED_DAYS", "LOW", `Hút đờm ống thông kín ${nClosed} lần, nhiều hơn số ống tối đa ${allowed} (= làm tròn lên của ${upperDays.toFixed(1)} ngày/3; định mức 01 ống thông/tối thiểu 03 ngày). Chưa đủ căn cứ kết luận vượt định mức hoặc tính tiền: cần thời gian sử dụng thực tế và chỉ định thay ống (tắc đờm, hỏng, nhiễm khuẩn).`, null));
     }
 
     // Kim luồn: 01 cái/ngày dùng thuốc tiêm truyền. Cận trên chắc chắn = số ngày có bất kỳ dòng thuốc hoặc ngày giường; không có dữ liệu ngày → không kết luận.
     const catheters = keyed.filter((x) => /kim luon/.test(x.k));
+    if (catheters.length && !catheters.every((x) => x.l.quantity !== null && x.l.quantity !== undefined)) R.noData("VTYT_IV_CATHETER_OVER_DAYS", "Thiếu số lượng kim luồn");
     if (catheters.length && catheters.every((x) => x.l.quantity !== null && x.l.quantity !== undefined)) {
       const nCath = catheters.reduce((n, x) => n + (x.l.quantity as number), 0);
       const bedL = g.filter((l) => l.group_code && isBedGroup(l.group_code));
@@ -392,13 +406,16 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
       const unionDays = new Set([...drugDays, ...bedL.filter((l) => l.order_date).map((l) => l.order_date!)]).size;
       // Dòng ngày giường có thể gộp nhiều ngày trong một dòng → cận trên số ngày = max(số ngày y lệnh có thuốc hoặc giường, tổng số lượng ngày giường).
       const upper = Math.max(unionDays, Number.isFinite(bedDaysSum) ? bedDaysSum : 0);
+      if (upper > 0 && Number.isFinite(bedDaysSum)) R.ok("VTYT_IV_CATHETER_OVER_DAYS"); else R.noData("VTYT_IV_CATHETER_OVER_DAYS", "Thiếu số lượng ngày giường nên không có cận trên số ngày dùng");
       if (upper > 0 && Number.isFinite(bedDaysSum) && nCath > upper + 1e-9) out.push(mk(catheters[catheters.length - 1].l, "VTYT_IV_CATHETER_OVER_DAYS", "LOW", `Kim luồn ${nCath} cái, nhiều hơn cận trên ${upper} ngày dùng thuốc/giường của đợt (mức 01 cái/ngày dùng thuốc tiêm truyền). Chưa đủ căn cứ tính tiền: ngoại lệ thay kim theo chỉ định (tắc, viêm tĩnh mạch, ngoại vi) và số ngày tiêm truyền thực tế cần đối chiếu hồ sơ.`, null));
     }
 
     // Phản ứng hòa hợp ≤ số túi máu.
     const cross = keyed.filter((x) => /phan ung hoa hop/.test(x.k) && /(22|nuoc muoi)/.test(x.k));
     const blood = keyed.filter((x) => /^(truyen )?(khoi hong cau|mau toan phan|khoi tieu cau|huyet tuong|che pham mau)|^truyen mau/.test(x.k));
+    if (cross.length && !blood.length) R.noData("LAB_CROSSMATCH_OVER_UNITS", "Không có dòng máu/chế phẩm máu trong ca để đối chiếu số đơn vị");
     if (cross.length && blood.length) {
+      R.ok("LAB_CROSSMATCH_OVER_UNITS");
       const nCross = cross.reduce((n, x) => n + (x.l.quantity ?? 1), 0); const nBlood = blood.reduce((n, x) => n + (x.l.quantity ?? 1), 0);
       if (nCross > nBlood + 1e-9) out.push(mk(cross[0].l, "LAB_CROSSMATCH_OVER_UNITS", "MEDIUM", `Phản ứng hòa hợp ${nCross} lần nhưng chỉ có ${nBlood} đơn vị máu/chế phẩm trong ca.`));
     }
@@ -406,6 +423,7 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
     // Thủy tinh thể nhân tạo > 2.
     const iol = keyed.filter((x) => /thuy tinh the nhan tao|^iol\b/.test(x.k));
     const nIol = iol.reduce((n, x) => n + (x.l.quantity ?? 1), 0);
+    if (iol.length) R.ok("VTYT_IOL_OVER_EYES");
     if (iol.length && nIol > 2 + 1e-9) out.push(mk(iol[0].l, "VTYT_IOL_OVER_EYES", "MEDIUM", `Thủy tinh thể nhân tạo ${nIol} cái trong một đợt (tối đa mỗi mắt một cái).`));
 
     // TT 15/2023: giá tối đa máu/chế phẩm máu (+ tối đa các khoản cộng thêm).
@@ -414,8 +432,9 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
       const day = (l.order_date ?? l.discharge_date ?? "").slice(0, 10); if (day && day < BLOOD_EFFECTIVE) continue;
       const def = BLOOD_MAX.find((b) => b.re.test(k)); if (!def) continue;
       const m = def.by === "ml" ? k.match(/(\d+)\s*ml/) : k.match(/(\d+)\s*don vi/) ?? k.match(/(\d+)\s*(?:u\b|dv\b)/);
-      const lim = m ? def.max[Number(m[1])] : undefined; if (!lim) continue;
+      const lim = m ? def.max[Number(m[1])] : undefined; if (!lim) { R.noData("BLOOD_PRICE_OVER_MAX", "Không đọc được thể tích/đơn vị từ tên chế phẩm"); continue; }
       const up = l.unit_price ?? (l.amount !== null && l.quantity ? l.amount / l.quantity : null);
+      if (up === null) R.noData("BLOOD_PRICE_OVER_MAX", "Thiếu đơn giá"); else R.ok("BLOOD_PRICE_OVER_MAX");
       if (up !== null && up > lim + BLOOD_EXTRAS_MAX + 1e-9) out.push(mk(l, "BLOOD_PRICE_OVER_MAX", "MEDIUM", `Đơn giá ${up.toLocaleString("vi-VN")} đ vượt giá tối đa ${lim.toLocaleString("vi-VN")} đ + các khoản cộng thêm tối đa ${BLOOD_EXTRAS_MAX.toLocaleString("vi-VN")} đ (TT 15/2023/TT-BYT).`, (up - lim - BLOOD_EXTRAS_MAX) * (l.quantity ?? 1)));
     }
 
@@ -423,12 +442,14 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
     for (const { l } of iol) {
       const day = (l.order_date ?? l.discharge_date ?? "").slice(0, 10);
       const up = l.unit_price ?? (l.amount !== null && l.quantity ? l.amount / l.quantity : null);
+      if (!day) R.noData("VTYT_IOL_OVER_PRICE_CAP", "Thiếu ngày y lệnh/ra viện để xác định hiệu lực TT 24/2025"); else if (day >= TT24_EFFECTIVE) { if (up === null) R.noData("VTYT_IOL_OVER_PRICE_CAP", "Thiếu đơn giá"); else R.ok("VTYT_IOL_OVER_PRICE_CAP"); }
       if (day >= TT24_EFFECTIVE && up !== null && up > IOL_PAY_CAP + 1e-9) out.push(mk(l, "VTYT_IOL_OVER_PRICE_CAP", "MEDIUM", `Thủy tinh thể nhân tạo đơn giá ${up.toLocaleString("vi-VN")} đ, vượt mức thanh toán tối đa ${IOL_PAY_CAP.toLocaleString("vi-VN")} đ/cái (TT 24/2025/TT-BYT).`, (up - IOL_PAY_CAP) * (l.quantity ?? 1)));
     }
 
     // TT 24/2025: stent mạch vành phủ thuốc thứ 2 trở đi.
     const stents = keyed.filter((x) => /\bstent\b/.test(x.k) && /(phu thuoc|mach vanh)/.test(x.k) && (x.l.order_date ?? x.l.discharge_date ?? "").slice(0, 10) >= TT24_EFFECTIVE);
     if (stents.length) {
+      R.ok("VTYT_STENT_MULTI_PAYMENT");
       const units: { l: ReviewLine; p: number }[] = [];
       for (const { l } of stents) { const p = l.unit_price ?? (l.amount !== null && l.quantity ? l.amount / l.quantity : 0); for (let i = 0; i < Math.max(1, Math.round(l.quantity ?? 1)); i++) units.push({ l, p }); }
       if (units.length >= 2) {
@@ -443,14 +464,17 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
     for (const rule of NEED_RULES) for (const { l, k } of keyed) {
       if (!rule.test(k)) continue;
       // Quy tắc phụ thuộc ICD: ca không có ICD nào thì KHÔNG đủ dữ liệu để kết luận "không có chỉ định".
-      if (!codes.length && ICD_NEED.has(rule.id)) continue;
+      if (!codes.length && ICD_NEED.has(rule.id)) { R.noData(`LAB_NEED_${rule.id}`, "Ca không có ICD nên không kết luận được chỉ định"); continue; }
+      R.ok(`LAB_NEED_${rule.id}`);
       if (rule.satisfied({ codes, names, line: l })) continue;
       out.push(mk(l, `LAB_NEED_${rule.id}`, rule.risk, `${rule.label}: ICD của ca ${codes.length ? codes.join(", ") : "(trống)"}; chỉ xét trong dữ liệu đã nhập — dịch vụ/thuốc đi kèm nằm ngoài file hoặc ngoài đợt nhập sẽ không thấy được, cần đối chiếu hồ sơ. Cơ sở: ${rule.basis}.`));
     }
     // Nuôi cấy sát ngày ra viện (≤ 1 ngày) — không nhằm mục đích điều trị.
     for (const { l, k } of keyed) {
       const dis = l.discharge_date?.slice(0, 10);
-      if (!dis || !l.order_date || !/nuoi cay/.test(k) || /lao|mycobacter/.test(k)) continue;
+      if (!/nuoi cay/.test(k) || /lao|mycobacter/.test(k)) continue;
+      if (!dis || !l.order_date) { R.noData("LAB_NEED_CULTURE_BACTERIAL_NO_ANTIBIOTIC", "Thiếu ngày ra viện hoặc ngày y lệnh"); continue; }
+      R.ok("LAB_NEED_CULTURE_BACTERIAL_NO_ANTIBIOTIC");
       if (dayNum(dis) - dayNum(l.order_date) <= 1 && dayNum(dis) - dayNum(l.order_date) >= 0) out.push(mk(l, "LAB_NEED_CULTURE_BACTERIAL_NO_ANTIBIOTIC", "LOW", `Nuôi cấy ngày ${l.order_date}, sát ngày ra viện ${dis}: khó có mục đích điều trị. Cơ sở: chuyên đề xét nghiệm (nuôi cấy không nhằm mục đích điều trị).`));
     }
 
@@ -460,12 +484,15 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
     for (const { l, k } of drugLines) {
       for (const c of DRUG_CONTRA_ICD) {
         if (!c.drugs.some((d) => hasDrug(k, d))) continue;
+        if (!codes.length) R.noData("DRUG_SAFETY_ICD", "Ca không có ICD"); else R.ok("DRUG_SAFETY_ICD");
         const hit = codes.find((cd) => c.icd.some((p) => icdMatches(cd, p)));
         if (hit) out.push(mk(l, "DRUG_SAFETY_ICD", "HIGH", `Thuốc có chống chỉ định với bệnh ${hit}${c.why ? ` (${c.why})` : ""}. Cơ sở: ${c.src === "PL2" ? "Phụ lục 2 cảnh báo thuốc–ICD" : c.src === "KD" ? "Danh mục thuốc–bệnh chống chỉ định của khoa Dược (tham chiếu)" : "Danh mục tương tác thuốc–bệnh"}.`));
       }
       const age = lineAge(l);
       // Colistin chống chỉ định cho trẻ < 02 tháng tuổi (HDSD; chuyên đề tth TH.SC.0048 — chưa đủ căn cứ pháp lý). Tính theo THÁNG từ ngày sinh; thiếu ngày sinh → không kết luận.
+      if (/colistin/.test(k)) { const mo0 = ageMonthsAt(l.birth_date, l.order_date ?? l.admit_date); if (mo0 === null) R.noData("DRUG_AGE_COLISTIN_UNDER_2_MONTHS", "Thiếu ngày sinh hoặc ngày y lệnh để tính tháng tuổi"); else R.ok("DRUG_AGE_COLISTIN_UNDER_2_MONTHS"); }
       if (/colistin/.test(k)) { const mo = ageMonthsAt(l.birth_date, l.order_date ?? l.admit_date); if (mo !== null && mo < 2) out.push(mk(l, "DRUG_AGE_COLISTIN_UNDER_2_MONTHS", "MEDIUM", `Colistin cho trẻ ${mo.toFixed(1)} tháng tuổi (< 02 tháng): hướng dẫn sử dụng ghi chống chỉ định. Cơ sở: HDSD thuốc (chuyên đề tth TH.SC.0048, chưa đủ căn cứ pháp lý) — cần đối chiếu hồ sơ.`)); }
+      { const ageRuleHit = DRUG_MIN_AGE.some((a) => a.drugs.some((d) => hasDrug(k, d))); const maxHit = MAX_AGE.some((m) => m.test.test(k)); if (ageRuleHit) { if (age === null) R.noData("DRUG_SAFETY_AGE", "Không tính được tuổi (thiếu ngày sinh/tuổi)"); else R.ok("DRUG_SAFETY_AGE"); } if (maxHit) { if (age === null) R.noData("DRUG_AGE_MAX_DIACEREIN", "Không tính được tuổi"); else R.ok("DRUG_AGE_MAX_DIACEREIN"); } }
       if (age !== null) {
         for (const a of DRUG_MIN_AGE) if (a.drugs.some((d) => hasDrug(k, d)) && age < a.minAge) out.push(mk(l, "DRUG_SAFETY_AGE", "HIGH", `Người bệnh ${fmtAge(age)}, thuốc không dùng cho trẻ dưới ${a.minAge} tuổi. Cơ sở: Phụ lục 2 cảnh báo thuốc–ICD (tờ hướng dẫn sử dụng, Dược thư quốc gia).`));
         for (const m of MAX_AGE) if (m.test.test(k) && age >= m.maxAge) out.push(mk(l, "DRUG_AGE_MAX_DIACEREIN", "HIGH", `Người bệnh ${fmtAge(age)}, diacerein không dùng từ ${m.maxAge} tuổi trở lên. Cơ sở: CV 5543/QLD-ĐK.`));
@@ -476,6 +503,8 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
       if (!drugBlob.includes(p.a[0]) || !drugBlob.includes(p.b[0])) continue;
       const A = drugLines.filter((x) => hasDrug(x.k, p.a)); const B = drugLines.filter((x) => hasDrug(x.k, p.b));
       for (const y of B) {
+        if (!y.l.order_date) { R.noData("DRUG_SAFETY_PAIR", "Thiếu ngày y lệnh để xét dùng cùng ngày"); continue; }
+        R.ok("DRUG_SAFETY_PAIR");
         const x = A.find((c) => c.l !== y.l && sameDay(c.l, y.l)); if (!x) continue;
         const basis = p.stt ? `QĐ 5948/QĐ-BYT Bảng 3.1 STT ${p.stt}` : "Phụ lục 3 cảnh báo tương tác thuốc";
         const why = p.why ? ` Hậu quả: ${p.why}` : "";
@@ -491,9 +520,11 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
     // rule có cả hai (vd diacerein: allow M16/M17, deny K70–K77) báo khi trúng deny HOẶC không trúng allow; thiếu ICD của ca thì không kết luận.
     for (const rule of DRUG_ICD) for (const { l, k } of drugLines) {
       if (!rule.test.test(k)) continue;
+      if (rule.route && drugRouteOf(k) === null) { R.noData(`DRUG_${rule.deny ? "CONTRA" : "INDIC"}_${rule.id}`, "Không xác định được đường dùng từ tên thuốc"); continue; }
       if (rule.route && drugRouteOf(k) !== rule.route) continue; // đường dùng không khớp hoặc không xác định → không kết luận (xem countDrugRouteUnknown)
       if (rule.skipIfSurgery && hasSurgery) continue;
-      if (!codes.length) continue;
+      if (!codes.length) { R.noData(`DRUG_${rule.deny ? "CONTRA" : "INDIC"}_${rule.id}`, "Ca không có ICD"); continue; }
+      R.ok(`DRUG_${rule.deny ? "CONTRA" : "INDIC"}_${rule.id}`);
       const code = `DRUG_${rule.deny ? "CONTRA" : "INDIC"}_${rule.id}`;
       const hit = rule.deny ? codes.find((c) => rule.deny!.some((p) => icdMatches(c, p))) : undefined;
       if (hit) { out.push(mk(l, code, "HIGH", `${rule.label}: ca có ICD ${hit} thuộc nhóm chống chỉ định. Cơ sở: ${rule.basis} (cần đối chiếu hồ sơ).`)); continue; }
@@ -509,10 +540,12 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
     const caseCodes = new Map<string, string[]>();
     for (const [ck, g] of byCase) caseCodes.set(ck, [...new Set(g.flatMap(icdListOf))]);
     for (const l of lines) {
-      const k = norm(l); if (!l.order_date || !k) continue;
+      const k = norm(l); if (!k) continue;
       if (!iv.test(k, caseCodes.get(l.case_ref.toLowerCase()) ?? [])) continue;
+      if (!l.order_date) { R.noData(`LAB_INTERVAL_${iv.id}`, "Thiếu ngày y lệnh"); continue; }
       const gk = iv.across === "case" ? (l.patient_code ?? l.case_ref).toLowerCase() : l.patient_code?.toLowerCase();
-      if (!gk) continue;
+      if (!gk) { R.noData(`LAB_INTERVAL_${iv.id}`, "Thiếu mã người bệnh để nối các lần khám"); continue; }
+      R.ok(`LAB_INTERVAL_${iv.id}`);
       groups.set(gk, [...(groups.get(gk) ?? []), l]);
     }
     for (const group of groups.values()) {
@@ -535,7 +568,11 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
   for (const l of lines) {
     if (!l.group_code || !isSupplyGroup(l.group_code)) continue; // VTYT xác định theo bảng MA_NHOM chung (chưa nạp → không kết luận)
     const day = (l.order_date ?? l.discharge_date ?? "").slice(0, 10); const a = amountOf(l);
-    if (!day || day < TT24_EFFECTIVE || a === null) continue;
+    if (!day) { R.noData("VTYT_TOTAL_OVER_45_SALARY", "Thiếu ngày y lệnh/ra viện"); continue; }
+    if (day < TT24_EFFECTIVE) continue;
+    if (a === null) { R.noData("VTYT_TOTAL_OVER_45_SALARY", "Thiếu thành tiền"); continue; }
+    if (!basicSalaryOn(day)) { R.noRef("VTYT_TOTAL_OVER_45_SALARY", "Chưa có mốc lương cơ sở tại ngày áp dụng"); continue; }
+    R.ok("VTYT_TOTAL_OVER_45_SALARY");
     const k = `${l.case_ref.toLowerCase()}|${day}`; const cur = vtytDay.get(k);
     vtytDay.set(k, { sum: (cur?.sum ?? 0) + a, first: cur?.first ?? l, day });
   }
@@ -552,10 +589,14 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
   const azithroByCase = new Map<string, { mg: number; first: ReviewLine }>();
   for (const l of lines) {
     const k = norm(l); if (!k || !isDrugLine(k, l)) continue;
-    const mg = strengthMg(k); const q = l.quantity; if (mg === null || q === null || q === undefined || q <= 0) continue;
-    if (/azithromycin/.test(k) && !DOSE_COMBO.test(k) && !/nhỏ mắt|nho mat/.test(k)) { const c = l.case_ref.toLowerCase(); const cur = azithroByCase.get(c); azithroByCase.set(c, { mg: (cur?.mg ?? 0) + mg * q, first: cur?.first ?? l }); continue; }
+    const doseSubject = /azithromycin/.test(k) || DOSE_DAY.some((d) => d.test.test(k));
+    const mg = strengthMg(k); const q = l.quantity;
+    if (doseSubject && !DOSE_COMBO.test(k) && (mg === null || q === null || q === undefined || q <= 0)) { R.noData("DRUG_DOSE_OVER_LABEL_MAX", "Thiếu hàm lượng (một giá trị mg) hoặc số lượng"); continue; }
+    if (mg === null || q === null || q === undefined || q <= 0) continue;
+    if (/azithromycin/.test(k) && !DOSE_COMBO.test(k) && !/nhỏ mắt|nho mat/.test(k)) { R.ok("DRUG_DOSE_OVER_LABEL_MAX"); const c = l.case_ref.toLowerCase(); const cur = azithroByCase.get(c); azithroByCase.set(c, { mg: (cur?.mg ?? 0) + mg * q, first: cur?.first ?? l }); continue; }
     const rule = DOSE_DAY.find((d) => d.test.test(k)); if (!rule || DOSE_COMBO.test(k)) continue;
-    const days = l.drug_days; if (!days || days <= 0) continue;
+    const days = l.drug_days; if (!days || days <= 0) { R.noData("DRUG_DOSE_OVER_LABEL_MAX", "Thiếu số ngày dùng thuốc"); continue; }
+    R.ok("DRUG_DOSE_OVER_LABEL_MAX");
     const daily = (mg * q) / days;
     if (daily > rule.max + 1e-9) out.push(mk(l, "DRUG_DOSE_OVER_LABEL_MAX", "MEDIUM", `${l.item_name ?? k}: liều trung bình ${daily.toFixed(1)} mg/ngày (${q} đơn vị × ${mg} mg ÷ ${days} ngày) vượt liều tối đa ${rule.max} mg/ngày theo hướng dẫn sử dụng. Cơ sở: HDSD/Dược thư (chuyên đề thuốc, chưa đủ căn cứ pháp lý) — cần đối chiếu y lệnh thực tế, không quy ra tiền.`, null));
   }
@@ -603,35 +644,16 @@ export function countDrugRouteUnknown(lines: ReviewLine[]): number {
   return n;
 }
 
-/**
- * Bằng chứng THỰC THI theo quy tắc: số dòng nằm trong phạm vi nhận diện của quy tắc (khớp tên dịch vụ/thuốc, đủ dữ liệu tối thiểu mà quy tắc cần).
- * Không có phát hiện + số này > 0 → PASS có căn cứ; = 0 → NOT_APPLICABLE; quy tắc không có trong bảng này → chưa có bằng chứng (INSUFFICIENT_DATA), không PASS mặc định.
- */
-export function labDrugEvaluated(lines: ReviewLine[]): Record<string, number> {
-  const ev: Record<string, number> = {};
-  const add = (code: string, n = 1) => { ev[code] = (ev[code] ?? 0) + n; };
-  const init = (code: string) => { if (!(code in ev)) ev[code] = 0; };
-  for (const c of Object.keys(LAB_DRUG_RULE_CODES)) init(c);
-  const caseCodes = new Map<string, string[]>();
-  for (const l of lines) { const key = l.case_ref.toLowerCase(); caseCodes.set(key, [...new Set([...(caseCodes.get(key) ?? []), ...icdListOf(l)])]); }
-  const AD_HOC: Record<string, RegExp> = {
-    LAB_PROCALCITONIN_OVER_ONCE_PER_DAY: /procalcitonin/, DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY: /hut dan luu khoang mang phoi/,
-    DVKT_CLOSED_SUCTION_OVER_BED_DAYS: /hut dom.*kin/, DVKT_CLOSED_SUCTION_NO_AIRWAY_DEVICE: /hut dom.*kin/, VTYT_IV_CATHETER_OVER_DAYS: /kim luon/,
-    DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS: /meglumin natri succinat|reamberin/, LAB_AFB_OVER_2_PER_DAY: /\bafb\b|khang acid|ziehl/,
-    DRUG_AGE_COLISTIN_UNDER_2_MONTHS: /colistin/, DRUG_DOSE_OVER_LABEL_MAX: /amlodipin|meloxicam|saxagliptin|azithromycin/, LAB_CROSSMATCH_OVER_UNITS: /phan ung hoa hop/, LAB_CRP_WITH_PROCALCITONIN: /procalcitonin|\bcrp\b/,
-  };
-  for (const l of lines) {
-    const k = norm(l); if (!k) continue;
-    const icd = caseCodes.get(l.case_ref.toLowerCase()) ?? [];
-    for (const p of LAB_DRUG_PAIRS) if (p.a(k) || p.b(k)) add(`LAB_PAIR_${p.id}`);
-    if (l.order_date) for (const iv of INTERVALS) if (iv.test(k, icd)) add(`LAB_INTERVAL_${iv.id}`);
-    for (const r of NEED_RULES) if (r.test(k)) add(`LAB_NEED_${r.id}`);
-    if (isDrugLine(k, l)) for (const r of DRUG_ICD) {
-      if (!r.test.test(k)) continue;
-      if (r.route && drugRouteOf(k) !== r.route) continue;
-      if (icd.length) add(`DRUG_${r.deny ? "CONTRA" : "INDIC"}_${r.id}`);
-    }
-    for (const [code, rx] of Object.entries(AD_HOC)) if (rx.test(k)) add(code);
-  }
-  return ev;
+/** Tham số của quy tắc (ngưỡng, danh sách ICD, biểu thức nhận diện, căn cứ) dạng chuỗi ổn định — dùng để băm phiên bản quy tắc: đổi tham số thì phiên bản đổi dù mã quy tắc giữ nguyên. */
+const ser = (v: unknown) => JSON.stringify(v, (_k, x) => (typeof x === "function" ? x.toString() : x instanceof RegExp ? x.source : x));
+export function labDrugRuleParams(code: string): string {
+  const iv = INTERVALS.find((r) => `LAB_INTERVAL_${r.id}` === code); if (iv) return ser(iv);
+  const nr = NEED_RULES.find((r) => `LAB_NEED_${r.id}` === code); if (nr) return ser({ ...nr, icd: ICD_NEED.has(nr.id) });
+  const di = DRUG_ICD.find((r) => `DRUG_${r.deny ? "CONTRA" : "INDIC"}_${r.id}` === code); if (di) return ser(di);
+  const pr = LAB_DRUG_PAIRS.find((r) => `LAB_PAIR_${r.id}` === code); if (pr) return ser(pr);
+  if (code === "DRUG_DOSE_OVER_LABEL_MAX") return ser({ day: [10, 15, 5], azithro: 1500 });
+  if (code === "VTYT_TOTAL_OVER_45_SALARY") return ser({ months: VTYT_CAP_MONTHS, from: TT24_EFFECTIVE, salary: BASIC_SALARY_BY_DATE });
+  if (code === "VTYT_IOL_OVER_PRICE_CAP") return ser({ cap: IOL_PAY_CAP, from: TT24_EFFECTIVE });
+  if (code === "VTYT_STENT_MULTI_PAYMENT") return ser({ nth: STENT_NTH, from: TT24_EFFECTIVE });
+  return "";
 }

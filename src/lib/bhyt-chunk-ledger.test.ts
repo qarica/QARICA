@@ -1,3 +1,4 @@
+import { E } from "./bhyt-rule-evidence-fixture";
 import { describe, expect, it } from "vitest";
 import { ChunkLedger } from "./bhyt-chunk-ledger";
 import { buildRunReport } from "./bhyt-run-report";
@@ -24,7 +25,7 @@ describe("ChunkLedger", () => {
 
 describe("báo cáo phạm vi khi lô chưa đủ dữ liệu", () => {
   it("không còn PASS nào; quy tắc không có phát hiện chuyển INSUFFICIENT_DATA, có lý do", () => {
-    const ev = { LAB_INTERVAL_HBA1C_90D: 3 };
+    const ev = { LAB_INTERVAL_HBA1C_90D: E({ applicable: 3, evaluated: 3, passed: 3 }) };
     const ok = buildRunReport({ byRule: {}, coverage: null, evaluated: ev });
     expect(ok.statuses.PASS).toBeGreaterThan(0);
     const bad = buildRunReport({ byRule: {}, coverage: null, integrity: { complete: false, reason: "Mới xử lý 2/3 phần" }, evaluated: ev });

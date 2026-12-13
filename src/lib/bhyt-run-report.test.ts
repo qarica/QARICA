@@ -1,3 +1,4 @@
+import { E } from "./bhyt-rule-evidence-fixture";
 import { describe, expect, it } from "vitest";
 import { buildRunReport } from "./bhyt-run-report";
 import { buildRuleCatalog } from "./bhyt-rule-catalog";
@@ -7,7 +8,7 @@ describe("buildRunReport — mỗi quy tắc đúng một trạng thái, có lý
   const r = buildRunReport({
     byRule: { BED_MULTI_DEPT_DAY_OVER: 2, DUPLICATE_ITEM: 1 },
     coverage: { reference_missing: [{ rule_codes: ["REF_STAFF_OUT_OF_SCOPE"], reason: "Thiếu phạm vi" }], insufficient_data: [{ key: "staff_same_time", count: 5, reason: "Thiếu mã BN" }, { key: "cross_family_skipped", count: 1, reason: "Quá lớn" }] },
-    disabledRules: ["EXAM_OVER_CAPACITY"], evaluated: { LAB_INTERVAL_HBA1C_90D: 4, LAB_NEED_TROPONIN_NO_CARDIAC: 0 }, now: new Date("2026-12-13T00:00:00Z"),
+    disabledRules: ["EXAM_OVER_CAPACITY"], evaluated: { LAB_INTERVAL_HBA1C_90D: E({ applicable: 4, evaluated: 4, passed: 4 }), LAB_NEED_TROPONIN_NO_CARDIAC: E({}) }, now: new Date("2026-12-13T00:00:00Z"),
   });
   const st = (c: string) => r.rules.find((x) => x.code === c)!;
   it("tổng sáu trạng thái = tổng quy tắc", () => { expect(Object.values(r.statuses).reduce((a, b) => a + b, 0)).toBe(total); expect(r.rules).toHaveLength(total); });
@@ -19,7 +20,7 @@ describe("buildRunReport — mỗi quy tắc đúng một trạng thái, có lý
     expect(st("EXAM_OVER_CAPACITY").status).toBe("NOT_APPLICABLE");
     // PASS chỉ khi có bằng chứng thực thi (số dòng đã đánh giá > 0); không có bằng chứng → INSUFFICIENT_DATA; phạm vi 0 dòng → NOT_APPLICABLE
     expect(st("LAB_INTERVAL_HBA1C_90D").status).toBe("PASS");
-    expect(st("LAB_INTERVAL_HBA1C_90D").reason).toContain("4 dòng");
+    expect(st("LAB_INTERVAL_HBA1C_90D").reason).toContain("4/4");
     expect(st("LAB_NEED_TROPONIN_NO_CARDIAC").status).toBe("NOT_APPLICABLE");
     expect(st("LAB_INTERVAL_URIC_ACID_90D").status).toBe("INSUFFICIENT_DATA");
     expect(r.statuses.PASS).toBe(1);

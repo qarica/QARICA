@@ -1,3 +1,4 @@
+import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import { normHeader, minutesBetween } from "./technique-sources";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 import { PTTT_CDHA_PAIRS, PTTT_CDHA_RULE_CODES, PTTT_CDHA_RULE_GUIDE, runPtttCdhaChecks } from "./bhyt-pttt-cdha-rules";
@@ -109,8 +110,10 @@ const mk = (l: ReviewLine, rule_code: string, risk: FindingDraft["risk_level"], 
   order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: amount, description,
 });
 
-export function runDvktChecks(lines: ReviewLine[]): FindingDraft[] {
+export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder): FindingDraft[] {
   const out: FindingDraft[] = [];
+  const R = rec ?? new EvidenceRecorder();
+  R.ran(...PAIR_RULES.map((p) => `DVKT_PAIR_${p.id}`), "DVKT_SEX_MISMATCH", "DVKT_OBSTETRIC_MONITOR_REPEAT", "DVKT_CHEST_DRAIN_REPEAT", "DVKT_BIOPSY_WITHOUT_PATHOLOGY", "DVKT_CATHETER_IN_SURGERY", "DVKT_CESAREAN_DRESSING_OVER_3", "DVKT_HDF_ONLINE_FREQUENCY");
   const byCase = new Map<string, ReviewLine[]>();
   for (const l of lines) { const k = l.case_ref.toLowerCase(); byCase.set(k, [...(byCase.get(k) ?? []), l]); }
   const hasName = (g: ReviewLine[], r: RegExp) => g.some((l) => r.test(norm(l)));
@@ -122,6 +125,8 @@ export function runDvktChecks(lines: ReviewLine[]): FindingDraft[] {
       const A = keyed.filter((x) => rule.a(x.k) && !(skipCompanion && COMPANION_LINE.test(x.k))); const B = keyed.filter((x) => rule.b(x.k) && !(skipCompanion && COMPANION_LINE.test(x.k)));
       if (!A.length || !B.length) continue;
       for (const y of B) {
+        if (!y.l.order_date) { R.noData(`DVKT_PAIR_${rule.id}`, "Thiếu ngày y lệnh để xét cùng ngày"); continue; }
+        R.ok(`DVKT_PAIR_${rule.id}`);
         const x = A.find((c) => c.l !== y.l && sameDay(c.l, y.l) && (rule.same?.(c.k, y.k) ?? true)); if (!x) continue;
         const dropB = rule.drop === "b" || (rule.drop === "cheaper" && (amountOf(y.l) ?? 0) <= (amountOf(x.l) ?? 0));
         const [keep, drop] = dropB ? [x.l, y.l] : [y.l, x.l];
@@ -130,12 +135,14 @@ export function runDvktChecks(lines: ReviewLine[]): FindingDraft[] {
     }
     // Giới tính: dịch vụ chỉ dành cho một giới nhưng người bệnh mã hóa giới kia.
     const gender = genderOf(g.find((l) => l.gender)?.gender);
+    for (const { k } of keyed) if (FEMALE_ONLY.test(k) || MALE_ONLY.test(k)) { if (gender) R.ok("DVKT_SEX_MISMATCH"); else R.noData("DVKT_SEX_MISMATCH", "Thiếu hoặc không nhận diện được giới tính"); }
     if (gender) for (const { l, k } of keyed) {
       if ((gender === "M" && FEMALE_ONLY.test(k)) || (gender === "F" && MALE_ONLY.test(k))) out.push(mk(l, "DVKT_SEX_MISMATCH", "HIGH", `Dịch vụ "${l.item_name}" dành cho ${gender === "M" ? "nữ" : "nam"} nhưng người bệnh mã hóa giới tính ${gender === "M" ? "nam" : "nữ"}.`));
     }
     // Số lần/ngày.
     const repeat = (test: RegExp, rule: string, label: string) => {
       const perDay = new Map<string, ReviewLine[]>();
+      for (const { l, k } of keyed) if (test.test(k)) { if (l.order_date) R.ok(rule); else R.noData(rule, "Thiếu ngày y lệnh"); }
       for (const { l, k } of keyed) if (l.order_date && test.test(k)) perDay.set(l.order_date ?? "", [...(perDay.get(l.order_date ?? "") ?? []), l]);
       for (const [day, ls] of perDay) {
         const qty = ls.reduce((n, l) => n + (l.quantity ?? 1), 0);
@@ -146,12 +153,14 @@ export function runDvktChecks(lines: ReviewLine[]): FindingDraft[] {
     repeat(/hut dan luu.*mang phoi.*(ap luc am|lien tuc)|dan luu mang phoi.*ap luc am/, "DVKT_CHEST_DRAIN_REPEAT", "Hút dẫn lưu màng phổi áp lực âm");
     // Nội soi sinh thiết / PT nội soi ruột thừa phải có giải phẫu bệnh.
     const hasPatho = hasName(g, /(giai phau benh|mo benh hoc|te bao hoc|patholog)/);
+    for (const { k } of keyed) if ((/noi soi/.test(k) && BIOPSY_YES(k)) || /phau thuat noi soi cat ruot thua/.test(k)) R.ok("DVKT_BIOPSY_WITHOUT_PATHOLOGY");
     if (!hasPatho) for (const { l, k } of keyed) {
       if ((/noi soi/.test(k) && BIOPSY_YES(k)) || /phau thuat noi soi cat ruot thua/.test(k)) out.push(mk(l, "DVKT_BIOPSY_WITHOUT_PATHOLOGY", "LOW", `"${l.item_name}" nhưng trong ca không có xét nghiệm giải phẫu bệnh/mô bệnh học.`));
     }
     // Sonde bàng quang trong vòng 1 giờ quanh phẫu thuật.
     const surgeries = keyed.filter((x) => /^phau thuat/.test(x.k) && (x.l.order_at ?? "").length > 10);
     for (const { l } of keyed.filter((x) => /dat (ong )?(thong|sonde) bang quang|thong tieu/.test(x.k))) {
+      if ((l.order_at ?? "").length <= 10) R.noData("DVKT_CATHETER_IN_SURGERY", "Thiếu giờ y lệnh (chỉ có ngày) nên không xét được khoảng ±1 giờ quanh phẫu thuật"); else R.ok("DVKT_CATHETER_IN_SURGERY");
       const near = surgeries.find((s) => { const m = minutesBetween(l.order_at, s.l.order_at); return m !== null && Math.abs(m) <= 60; });
       if (near) out.push(mk(l, "DVKT_CATHETER_IN_SURGERY", "MEDIUM", `Đặt sonde bàng quang lúc ${l.order_at} cách phẫu thuật ${near.l.item_code} (${near.l.order_at}) ≤ 1 giờ; đã nằm trong cơ cấu giá phẫu thuật.`));
     }
@@ -159,12 +168,14 @@ export function runDvktChecks(lines: ReviewLine[]): FindingDraft[] {
     if (hasName(g, /lay thai/)) {
       const dr = keyed.filter((x) => /thay bang vet mo/.test(x.k) && /(tren 15|15 ?cm|15 den 30|tren 15cm)/.test(x.k));
       const qty = dr.reduce((n, x) => n + (x.l.quantity ?? 1), 0);
+      if (dr.length) R.ok("DVKT_CESAREAN_DRESSING_OVER_3");
       if (dr.length && qty > 3 + 1e-9) out.push(mk(dr[0].l, "DVKT_CESAREAN_DRESSING_OVER_3", "MEDIUM", `Thay băng vết mổ lấy thai dài 15–30 cm: ${qty} lần, không thanh toán từ lần thứ 4.`, Math.round((amountOf(dr[0].l) ?? 0) * (qty - 3) / (dr[0].l.quantity || 1)) || null));
     }
   }
 
   // HDF Online quá 2 lần trong 3 tháng theo mã người bệnh.
   const hdf = new Map<string, ReviewLine[]>();
+  for (const l of lines) if (/hdf on ?line|hemodiafiltration offline|sieu loc mau/.test(norm(l))) { if (l.patient_code && l.order_date) R.ok("DVKT_HDF_ONLINE_FREQUENCY"); else R.noData("DVKT_HDF_ONLINE_FREQUENCY", "Thiếu mã người bệnh hoặc ngày y lệnh"); }
   for (const l of lines) if (l.patient_code && l.order_date && /hdf on ?line|hemodiafiltration offline|sieu loc mau/.test(norm(l))) hdf.set(l.patient_code, [...(hdf.get(l.patient_code) ?? []), l]);
   for (const ls of hdf.values()) {
     const days = [...new Map(ls.map((l) => [l.order_date!, l])).values()].sort((a, b) => a.order_date!.localeCompare(b.order_date!));
@@ -176,5 +187,5 @@ export function runDvktChecks(lines: ReviewLine[]): FindingDraft[] {
 
   const uniq = new Map<string, FindingDraft>();
   for (const f of out) { const k = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}`; if (!uniq.has(k)) uniq.set(k, f); }
-  return [...uniq.values(), ...runPtttCdhaChecks(lines), ...runLabDrugChecks(lines), ...runAdminChecks(lines)];
+  return [...uniq.values(), ...runPtttCdhaChecks(lines), ...runLabDrugChecks(lines, R), ...runAdminChecks(lines)];
 }

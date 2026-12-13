@@ -81,6 +81,6 @@ describe("PL3 DVKT — quy tắc khác", () => {
     expect(rules([h("2026-06-01", "A"), h("2026-09-01", "B"), h("2026-12-01", "C")])).toEqual([]);
   });
   it("route gọi bộ quy tắc", () => {
-    expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain("runDvktChecks(normLines)");
+    expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain("runDvktChecks(normLines, evidenceRec)");
   });
 });
