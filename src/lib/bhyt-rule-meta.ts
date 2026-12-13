@@ -157,6 +157,10 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "TG_ST",
   "config": "ma_chuyen_de=TG_ST; chi_phi=TG; sai_sot=ST; nhom=giuong_benh; ma_quy_tac=BED_MULTI_DEPT_DAY_OVER; can_cu=TT39_2024_Dieu4c_khoan2_va_QD3556_TYLE_TT_DV"
  },
+ "BED_SURGICAL_PRICE_OVER_10_DAYS": {
+  "topic": "TG_ST",
+  "config": "ma_chuyen_de=TG_ST; chi_phi=TG; sai_sot=ST; nhom=giuong_benh; ma_quy_tac=BED_SURGICAL_PRICE_OVER_10_DAYS; can_cu=TT39_2024_Dieu4c_khoan3"
+ },
  "BED_NO_CARE_DAY": {
   "topic": "TG_SQ",
   "config": "ma_chuyen_de=TG_SQ; chi_phi=TG; sai_sot=SQ; nhom=giuong_benh; ma_quy_tac=BED_NO_CARE_DAY; can_cu=TT39_2024_va_chuan_XML"

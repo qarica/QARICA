@@ -11,6 +11,7 @@ const GUIDES: Record<string, CaseGuide> = {
   ...DVKT_RULE_GUIDE,
   BED_STATISTICAL_EXCESS: { title: "Giường thống kê thừa", todo: "Tổng ngày giường (nhân tỷ lệ) không vượt ngày ra − ngày vào + 1; bỏ các dòng giường thừa hoặc điều chỉnh ngày ra/vào." },
   BED_SHORT_STAY: { title: "Giường cho đợt nằm viện ngắn", todo: "≤ 4 giờ: không tính tiền giường (tính khám + DVKT + thuốc). Trên 4 giờ đến dưới 24 giờ: chỉ 01 giường (TT 39/2024)." },
+  BED_SURGICAL_PRICE_OVER_10_DAYS: { title: "Giá giường ngoại khoa quá 10 ngày sau phẫu thuật", todo: "Giá ngày giường ngoại khoa/bỏng chỉ áp dụng tối đa 10 ngày sau phẫu thuật (kể cả khi chuyển khoa nội); từ ngày thứ 11 áp giá giường nội khoa. Đối chiếu ngày phẫu thuật, đợt phẫu thuật mới và chuyển viện (ngày mổ ở cơ sở trước). Chưa tính tiền vì không biết giá giường nội khoa của cơ sở." },
   BED_MULTI_DEPT_DAY_OVER: { title: "Nhiều khoa trong ngày tính vượt mức", todo: "Người bệnh chuyển ≥ 2 khoa trong ngày: mỗi khoa ½ ngày (số lượng 0,5, TYLE_TT_DV 100; khoa còn lại số lượng 0). Đối chiếu giờ nằm từng khoa và sửa số lượng." },
   REF_STAFF_NOT_BHYT_REGISTERED: { title: "Người thực hiện chưa đăng ký KCB BHYT", todo: "Đối chiếu danh sách nhân sự đã gửi BHXH và ngày hiệu lực; nếu thiếu đăng ký thì bổ sung đăng ký/giải trình, không tự kết luận xuất toán." },
   REF_STAFF_REG_DEPT_MISMATCH: { title: "Người thực hiện đăng ký ở khoa khác", todo: "Đối chiếu phân công thực tế, quyết định luân chuyển/tăng cường và danh sách đăng ký theo khoa." },

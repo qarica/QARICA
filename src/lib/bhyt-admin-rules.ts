@@ -45,6 +45,7 @@ const mk = (l: ReviewLine, rule_code: string, risk: FindingDraft["risk_level"], 
   order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: amountOf(l), description,
 });
 const EXAM = /^kham( |$)/;
+export const isAdminExamLine = (l: ReviewLine) => EXAM.test(norm(l));
 const HANDS_ON = /^(kham|chup|sieu am|noi soi|phau thuat|thu thuat|dien tim|dien nao|nan |bo bot|xoa bop|cham cuu|dat |rach |khau )/;
 export const MAX_EXAMS_PER_DESK_DAY = 65;
 

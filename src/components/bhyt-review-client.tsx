@@ -21,7 +21,10 @@ import { BhytStaffRegistrationPanel } from "@/components/bhyt-staff-registration
 import { BhytDashboardPanel } from "@/components/bhyt-dashboard-panel";
 import { parseTopicSheets, type TopicDraft } from "@/lib/bhyt-topics";
 import { mergeCoverage, mergeRisk, newCoverageAgg, newRiskAgg, type CoverageAgg, type RiskAgg } from "@/lib/bhyt-coverage";
-import { chunkRows, pruneUnusedColumns, readHisSheets, redactIdentifiers, buildCrossRequests, tagSourceRows } from "@/lib/bhyt-file-read";
+import type { CrossIndexEntry } from "@/lib/bhyt-cross-partition";
+import { BhytRunReportPanel } from "@/components/bhyt-run-report-panel";
+import { buildRunReport, type RunReport } from "@/lib/bhyt-run-report";
+import { chunkRows, pruneUnusedColumns, readHisSheets, redactIdentifiers, buildCrossRequests, buildPartitionRequests, tagSourceRows } from "@/lib/bhyt-file-read";
 import { COST_TYPE_LABEL, type CostType } from "@/lib/bhyt-cost-type";
 import { TENDER_STATUS_LABEL, type TenderSummary } from "@/lib/bhyt-vtyt-tender";
 import { FINDING_STATUSES, NOTE_TEMPLATES, ISSUE_LABEL, ISSUE_TYPES, RISK_LABEL, RISK_LEVELS, STATUS_LABEL, ALLOWED_STATUSES, statusLabelFor, statusSourceOf, type Finding, type FindingStatus } from "@/lib/bhyt-review";
@@ -29,7 +32,7 @@ import { FINDING_STATUSES, NOTE_TEMPLATES, ISSUE_LABEL, ISSUE_TYPES, RISK_LABEL,
 type Dept = { id: string; name: string };
 type Person = { full_name: string; department_id: string | null };
 type Row = Finding & { source: string; rule_code: string | null; item_code: string | null; item_name: string | null; cost_type?: string | null; tender?: TenderSummary & { outside_validity: boolean; multiple_prices: boolean; match_count: number } };
-type Batch = { id: string; kind: BatchKind; label: string; period: string | null; source_file: string | null; object_type: string | null; rows_checked: number | null; finding_count: number };
+type Batch = { id: string; kind: BatchKind; label: string; period: string | null; source_file: string | null; object_type: string | null; rows_checked: number | null; finding_count: number; run_report?: RunReport | null };
 type Group = { rule_code: string | null; n: number; amount: number };
 type Today = { insurer_open: number; high_open: number; explained: number; new_7d: number; overdue: number };
 type Summary = { open: number; high_open: number; amount_open: number; amount_rejected: number; by_issue: { issue_type: string; n: number }[] | null; by_department: { department_id: string | null; n: number }[] | null };
@@ -160,18 +163,18 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       // Kiểm tra thử không ghi gì nên gửi song song (6 phần một lượt, mỗi phần thử lại 1 lần nếu máy chủ quá tải); ghi vào sổ vẫn tuần tự để số thứ tự dòng ổn định.
       // Quy tắc LIÊN NGƯỜI BỆNH (giường ghép, công suất, nhân sự trùng giờ…) cần thấy cả file: tách thành MỘT lượt gọi riêng chứa mọi dòng liên quan;
       // các phần còn lại chạy "local". Nếu tập dòng liên quan quá lớn để gửi một lần thì giữ cách cũ ("all") và máy chủ báo rõ là chưa đánh giá toàn file.
-      // Giới hạn TOÀN VIỆN (FACILITY_DAY) cần biết trước để chọn đúng các dòng khớp; lỗi tải cấu hình → không chọn được → họ "limit" ghi là chưa đánh giá.
-      let facilityLimits: { scope: string }[] = []; let limitsOk = true;
-      if (chunks.length > 1) { try { const lj = await (await fetch("/api/bhyt-review/limits")).json(); facilityLimits = ((lj.items ?? lj.limits ?? []) as { scope: string }[]).filter((x) => x.scope === "FACILITY_DAY"); } catch { limitsOk = false; } }
-      const cross = chunks.length > 1 ? buildCrossRequests(chunks, { facilityLimits: facilityLimits as never }) : null;
-      const crossSkipped = (cross?.skipped.length ?? 0) + (limitsOk ? 0 : 1);
+      // Quy tắc giường/công suất/công khám/hạn mức toàn viện: máy chủ trả chỉ mục KHÓA PHÂN VÙNG (giường vật lý, khoa, bàn khám, ngày) ở lượt local; trình duyệt gom dòng theo khóa đó
+      // (không bỏ sót, không đếm trùng, không phụ thuộc cách chia lô). Nhân sự trùng giờ chia theo người thực hiện.
+      const staffPlan = chunks.length > 1 ? buildCrossRequests(chunks) : null;
+      const index: CrossIndexEntry[] = [];
       const scope = chunks.length > 1 ? "local" : "all";
-      const sendChunk = async (i: number, override?: { rows: unknown[][]; family: string }) => {
+      const sendChunk = async (i: number, override?: { rows: unknown[][]; family: string; own?: { from: string; to: string }; skipped?: number }) => {
         const rowsOverride = override?.rows;
-        const res = await fetch("/api/bhyt-review/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, file_name: file.name, batch_id: batchId ?? undefined, row_offset: mode === "commit" ? agg.findings : 0, chunk_total: chunks.length, scope: rowsOverride ? "cross" : scope, family: override?.family, cross_skipped: !override && i === 0 ? crossSkipped || undefined : undefined, rows: rowsOverride ?? chunks[i], basic_salary: basicSalary.trim() || undefined, xml_standard: xmlStandard }) });
+        const res = await fetch("/api/bhyt-review/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, file_name: file.name, batch_id: batchId ?? undefined, row_offset: mode === "commit" ? agg.findings : 0, chunk_total: chunks.length, scope: rowsOverride ? "cross" : scope, family: override?.family, cross_skipped: override?.skipped || undefined, own_from: override?.own?.from, own_to: override?.own?.to, rows: rowsOverride ?? chunks[i], basic_salary: basicSalary.trim() || undefined, xml_standard: xmlStandard }) });
         const raw = await res.text();
         let j: any = null; try { j = JSON.parse(raw); } catch { /* máy chủ trả trang lỗi, không phải JSON */ }
         if (!res.ok) throw new Error(j?.error || (res.status === 413 ? "Một phần dữ liệu quá lớn so với giới hạn máy chủ." : res.status === 504 || res.status === 502 ? "Máy chủ xử lý quá lâu, hãy thử lại hoặc tách file nhỏ hơn." : `Máy chủ báo lỗi ${res.status}.`));
+        if (Array.isArray(j?.cross_index)) { for (const e of j.cross_index as CrossIndexEntry[]) index.push(e); delete j.cross_index; }
         return j;
       };
       const merge = (j: any) => mergePreview(agg, j);
@@ -184,15 +187,19 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         for (const j of batch) merge(j);
         done = Math.min(i + parallel, chunks.length);
       }
-      if (cross) {
-        for (const [k, rq] of cross.requests.entries()) {
-          setProgress(`Đang kiểm tra các quy tắc liên người bệnh trên toàn file… (${k + 1}/${cross.requests.length})`);
-          const j = await sendChunk(0, rq); const lines = agg.lines; merge(j); agg.lines = lines; // dòng đã đếm ở các phần; lượt này chỉ thêm phát hiện/độ phủ
+      if (staffPlan) {
+        const part = buildPartitionRequests(chunks, index);
+        const requests = [...staffPlan.requests, ...part.requests];
+        const skipped = [...staffPlan.skipped, ...part.skipped];
+        for (const [k, rq] of requests.entries()) {
+          setProgress(`Đang kiểm tra các quy tắc liên người bệnh trên toàn file… (${k + 1}/${requests.length})`);
+          const j = await sendChunk(0, { ...rq, skipped: k === 0 ? skipped.length : undefined }); const lines = agg.lines; merge(j); agg.lines = lines; // dòng đã đếm ở các phần; lượt này chỉ thêm phát hiện/độ phủ
         }
+        if (skipped.length && !requests.length && agg.coverage) agg.coverage.insufficient_data = [...(agg.coverage.insufficient_data ?? []), { key: "cross_family_skipped", count: skipped.length, reason: `Nhóm quy tắc liên người bệnh chưa đánh giá được toàn file: ${skipped.map((x) => x.reason).slice(0, 3).join("; ")}.` }];
       }
       setProgress("");
       if (agg.lines === 0) throw new Error("Không đọc được dòng dữ liệu nào: kiểm tra file có cột Mã ca/Mã HSBA và Mã dịch vụ/thuốc/VTYT.");
-      if (batchId) await call("/api/bhyt-review/batches", "PATCH", { id: batchId, rows_checked: agg.lines });
+      if (batchId) await call("/api/bhyt-review/batches", "PATCH", { id: batchId, rows_checked: agg.lines, by_rule: agg.by_rule, coverage: agg.coverage });
       setPreview(agg);
       if (mode === "commit") { setMsg({ tone: "success", text: `Đã ghi ${agg.inserted} ca mới (${agg.duplicates} ca đã có, bỏ qua) từ ${agg.lines.toLocaleString("vi-VN")} dòng.` }); if (fileRef.current) fileRef.current.value = ""; setPreview(null); await Promise.all([load(), loadBatches()]); }
     } catch (e: any) {
@@ -358,6 +365,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
             {preview ? (
               <div className="bhyt-preview" aria-live="polite">
                 {preview.age_unassessable_lines > 0 ? <div className="alert warning" role="status"><strong>Quy tắc theo tuổi chưa đánh giá được:</strong> {preview.age_unassessable_lines.toLocaleString("vi-VN")} dòng thuốc không có ngày sinh/tuổi (hoặc thiếu mốc ngày y lệnh và ngày vào viện) nên các quy tắc theo tuổi không đánh giá được. Thêm cột ngày sinh hoặc cột tuổi vào file xuất HIS.</div> : null}
+                {preview.coverage ? <BhytRunReportPanel report={buildRunReport({ byRule: preview.by_rule, coverage: preview.coverage })} title="Phạm vi kiểm tra của lần chạy này" /> : null}
                 {preview.coverage?.reference_missing.length ? <div className="alert warning" role="status"><strong>Thiếu danh mục tham chiếu (không đánh giá được):</strong><ul>{preview.coverage.reference_missing.map((g, i) => <li key={i}>{g.reason} <span className="tiny muted">({g.rule_codes.join(", ")})</span></li>)}</ul></div> : null}
                 {preview.coverage?.insufficient_data.length ? <div className="alert warning" role="status"><strong>Không đủ dữ liệu để đánh giá một phần quy tắc:</strong><ul>{preview.coverage.insufficient_data.map((d) => <li key={d.key}>{d.key === "cross_chunk" ? "" : `${d.count.toLocaleString("vi-VN")} · `}{d.reason}</li>)}</ul><span className="tiny muted">“Không có phát hiện” ở các mục này nghĩa là chưa đánh giá được, không phải đã đạt.</span></div> : null}
                 {preview.risk && preview.risk.sum_all > 0 ? <div className="scope-note"><strong>Tiền nguy cơ (tham khảo, không phải số xuất toán):</strong> cộng từng quy tắc {preview.risk.sum_all.toLocaleString("vi-VN")} đ{preview.risk.overlap_lines > 0 ? `; có ${preview.risk.overlap_lines.toLocaleString("vi-VN")} dòng chi phí bị nhiều quy tắc cùng tác động nên tổng không trùng chỉ chắc chắn ≥ ${preview.risk.lower_bound.toLocaleString("vi-VN")} đ (chưa xác định được phần chồng lấn). Khoản độc lập (một quy tắc/dòng): ${preview.risk.independent_amount.toLocaleString("vi-VN")} đ; khoản chồng lấn: từ ${preview.risk.overlap_amount_max.toLocaleString("vi-VN")} đến ${preview.risk.overlap_amount_sum.toLocaleString("vi-VN")} đ` : ""}{preview.risk.undetermined > 0 ? `; ${preview.risk.undetermined.toLocaleString("vi-VN")} phát hiện chưa xác định được số tiền do thiếu dữ liệu` : ""}.</div> : null}
@@ -445,6 +453,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
               {deptView || !batchFilter ? null : <select value={groupFilter} onChange={(e) => setGroupFilter(e.target.value)} aria-label="Nhóm lỗi" className="tc-select"><option value="">Mọi nhóm lỗi trong file</option>{groups.map((g) => <option key={g.rule_code ?? ""} value={g.rule_code ?? ""}>{caseGuide(g.rule_code)?.title ?? ruleLabel(g.rule_code ?? "")} ({g.n})</option>)}</select>}
           </div>
         </details>
+        {deptView || !batchFilter ? null : (() => { const rr = batches.find((x) => x.id === batchFilter)?.run_report; return rr ? <BhytRunReportPanel report={rr} /> : <p className="subline">Lô này chưa có báo cáo phạm vi kiểm tra (lô cũ hoặc chưa áp cập nhật CSDL).</p>; })()}
         {canManage ? <details className="tc-details">
           <summary><strong>Gửi khoa, đổi trạng thái hàng loạt, tải danh sách</strong> (áp dụng cho {total.toLocaleString("vi-VN")} ca đang lọc)</summary>
           <p className="subline">Mọi thao tác dưới đây dùng đúng bộ lọc đang chọn ở trên (khoa, quý, loại…). Luôn xem trước số ca và số tiền rồi mới thực hiện. Gợi ý: chọn một khoa, trạng thái “Mới phát hiện”, bấm Gửi khoa.</p>

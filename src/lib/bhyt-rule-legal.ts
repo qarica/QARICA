@@ -20,6 +20,9 @@ export const RULE_LEGAL: Record<string, LegalBasis[]> = {
     { kind: "LAW", verification: "ORIGINAL_READ", source: TT39, clause: "Điều 4c khoản 2 (2 khoa trong ngày: mỗi khoa ½ ngày; ≥ 3 khoa: trung bình giá khoa cao nhất và thấp nhất có thời gian > 04 giờ)", effective_from: "2025-01-01" },
     { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 3, trường TYLE_TT_DV (khoa cao nhất và thấp nhất: số lượng 0,5, tỷ lệ 100; khoa khác: số lượng 0)", effective_from: "2026-11-18", note: "Điều 3 QĐ: có hiệu lực từ ngày ký" },
   ],
+  BED_SURGICAL_PRICE_OVER_10_DAYS: [
+    { kind: "LAW", verification: "PARTIAL", source: TT39, clause: "Điều 4c khoản 3 (giá giường ngoại khoa, bỏng tối đa 10 ngày sau phẫu thuật, kể cả khi chuyển khoa nội hoặc chuyển cơ sở; từ ngày thứ 11 áp giá giường nội khoa)", effective_from: "2025-01-01", note: "Điều khoản đã đọc bản gốc. PARTIAL vì (1) cách đếm ngày thứ 11 không được nêu rõ (quy tắc chỉ báo từ ngày mổ + 11), (2) nhận diện phẫu thuật dựa MA_NHOM = 8 (PL3 QĐ 5937 chưa đối chiếu bản gốc), (3) ca chuyển viện không có dòng phẫu thuật nên không kết luận." },
+  ],
   BED_FOLDING_FULL_PRICE: [
     { kind: "LAW", verification: "ORIGINAL_READ", source: TT39, clause: "Điều 4c khoản 13 (băng ca, giường gấp: 50% giá ngày giường theo từng loại chuyên khoa)", effective_from: "2025-01-01" },
     { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 3, TYLE_TT_DV (01 người/băng ca – giường gấp: ghi 50); MA_GIUONG chuẩn cũ: ký tự K = băng ca, giường gấp", effective_from: "2026-11-18", note: "Theo chuẩn 3556 băng ca không nhận diện bằng mã giường" },

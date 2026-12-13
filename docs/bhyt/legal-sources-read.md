@@ -17,3 +17,8 @@ Chỉ ghi tên văn bản và điều khoản đã đọc trực tiếp bản g�
 - CV 644/TTKS-NV và chuyên đề KT251 (ngưỡng nằm ghép 4h): chưa tìm thấy bản gốc; ngưỡng 4h có căn cứ độc lập ở TT 39/2024 Điều 4c khoản 4 nhưng công thức "tiền kiểm tra" vẫn chỉ là phương án đối chiếu.
 - QĐ 3176 (PDF 14 MB), QĐ 130, QĐ 4750 bản đầy đủ: chưa đọc đủ.
 - Số quy tắc có căn cứ pháp lý đã xác minh bản gốc theo đủ 18 mục của Rule Master: **9/242** (xem `src/lib/bhyt-rule-legal.ts`) (đợt này chỉ xác minh nền tảng dữ liệu: MA_LOAI_KCB, SO_NGAY_DTRI, MA_GIUONG, hệ số ngày giường).
+
+## Bổ sung (lượt tiếp theo)
+- **TT 39/2024/TT-BYT Điều 4c** đọc lại đầy đủ khoản 1–14: khoản 2 (≥ 3 khoa: khoa nằm > 04 giờ), khoản 3 (giá giường ngoại khoa tối đa 10 ngày sau phẫu thuật, kể cả chuyển khoa nội/chuyển viện), khoản 5–6 (ICU/HSCC cần điều kiện cơ sở theo QĐ 01/2008 và TT 03/2023 — chưa hiện thực: cần cấu hình khoa đủ điều kiện), khoản 14 (điều trị trước mổ → giá nội khoa — chưa hiện thực: cần dữ liệu chỉ định phẫu thuật).
+- **Danh sách nhân sự KCB BHYT (PDF ảnh quét)**: thử OCR cục bộ (RapidOCR/ONNX, không gửi dịch vụ ngoài); nhận được tiêu đề cột và ~420 ô chữ/trang nhưng chất lượng nhiễu (mã sai một ký tự sẽ gây kết luận "chưa đăng ký" sai) → KHÔNG đưa vào hệ thống. Cần bản Excel. Không lưu dữ liệu cá nhân trong repo.
+- **Chưa đọc/chưa xác minh**: QĐ 3176 bản gốc, CV 644, NĐ 96/2023 Điều 67, QĐ 5937 PL3 bản gốc, TT 20/2022, các chuyên đề xuất toán (thư mục "8. Chuyên đề xuất toán BHYT") — 233+ quy tắc vẫn chưa có căn cứ đã đối chiếu.

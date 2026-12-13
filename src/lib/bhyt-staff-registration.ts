@@ -6,10 +6,22 @@ import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
  * KCB BHYT với cơ quan BHXH; ngưỡng/ý nghĩa mã phạm vi chuyên môn do cơ quan BHXH quy định, hệ thống KHÔNG suy diễn ý nghĩa mã phạm vi.
  * Không tìm thấy bản đăng ký ≠ vi phạm: kết luận là "cần đối chiếu" (REVIEW), thiếu dữ liệu thì không kết luận.
  */
+export type RegKind = "REGISTERED" | "ON_CALL" | "REINFORCE" | "ROTATION";
+export type ListCompleteness = "FULL" | "PARTIAL" | "UNKNOWN";
 export type StaffRegistration = {
   staff_code: string; license_number?: string | null; his_dept_code: string; scope_code?: string | null;
   daily_from?: string | null; daily_to?: string | null; weekdays: number[]; valid_from?: string | null; valid_to?: string | null;
+  /** REGISTERED = đăng ký KCB BHYT thường xuyên; ON_CALL (trực) / REINFORCE (tăng cường) / ROTATION (luân chuyển) = ngoại lệ do BỆNH VIỆN khai kèm kỳ hiệu lực. Hệ thống không suy diễn quy định về các ngoại lệ này: chỉ áp dụng khi có dòng khai. */
+  kind?: RegKind;
 };
+export const REG_KIND_LABEL: Record<RegKind, string> = { REGISTERED: "Đăng ký thường xuyên", ON_CALL: "Trực", REINFORCE: "Tăng cường", ROTATION: "Luân chuyển" };
+export function parseRegKind(v: unknown): RegKind {
+  const t = String(v ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/[^a-z]+/g, " ").trim();
+  if (/^truc\b|\btruc\b/.test(t)) return "ON_CALL";
+  if (/tang cuong/.test(t)) return "REINFORCE";
+  if (/luan chuyen|dieu dong|biet phai/.test(t)) return "ROTATION";
+  return "REGISTERED";
+}
 const norm = (s: string | null | undefined) => String(s ?? "").trim().toLowerCase();
 
 /** "0730-1630" | "07:30-16:30" | "0730" … → phút trong ngày; null nếu không đọc được. */
@@ -48,13 +60,15 @@ const minutesOf = (v: string | null | undefined): number | null => {
 };
 const timeToMin = (v: string | null | undefined): number | null => { const m = /^(\d{2}):(\d{2})/.exec(String(v ?? "")); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
 
-export type StaffRegCoverage = { considered: number; assessed: number; noRegistrationData: boolean; byReason: Record<string, number> };
+export type StaffRegCoverage = { considered: number; assessed: number; noRegistrationData: boolean; byReason: Record<string, number>; exceptionApplied: number };
 export type StaffRegDeps = {
   registrations: readonly StaffRegistration[];
   /** MA_KHOA của dòng (mã trong file) → mã khoa chuẩn hóa dùng để so với danh sách đăng ký; null nếu không xác định. */
   deptCodeOf: (l: ReviewLine) => string | null;
   /** Dòng cần người thực hiện đã đăng ký (dịch vụ kỹ thuật, khám). Mặc định: mọi dòng có người thực hiện. */
   needsStaff?: (l: ReviewLine) => boolean;
+  /** Danh sách có ĐẦY ĐỦ nhân sự của cơ sở không. Chỉ FULL mới được kết luận "không có/không đúng khoa/ngoài giờ"; PARTIAL/UNKNOWN → không đủ dữ liệu (danh sách thiếu ≠ người chưa đăng ký). Mặc định UNKNOWN. */
+  completeness?: ListCompleteness;
 };
 const RULES = {
   REF_STAFF_NOT_BHYT_REGISTERED: "Người thực hiện không có trong danh sách nhân sự đăng ký KCB BHYT tại ngày thực hiện",
@@ -72,7 +86,8 @@ export function runStaffRegistrationChecks(lines: ReviewLine[], deps: StaffRegDe
   const lic = new Map<string, StaffRegistration[]>();
   for (const r of deps.registrations) if (r.license_number) { const k = norm(r.license_number); lic.set(k, [...(lic.get(k) ?? []), r]); }
   const noData = deps.registrations.length === 0;
-  let considered = 0, assessed = 0;
+  const full = (deps.completeness ?? "UNKNOWN") === "FULL";
+  let considered = 0, assessed = 0, exceptionApplied = 0;
   const needs = deps.needsStaff ?? (() => true);
   const mkF = (l: ReviewLine, rule: keyof typeof RULES, risk: FindingDraft["risk_level"], description: string): FindingDraft => ({
     line_id: l.line_id ?? null, case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code: rule, issue_type: "CAN_LAM_SANG_LAP", risk_level: risk,
@@ -84,43 +99,56 @@ export function runStaffRegistrationChecks(lines: ReviewLine[], deps: StaffRegDe
     if (!staff || !needs(l)) continue;
     considered++;
     if (noData) { count("NO_REGISTRATION_DATA"); continue; }
-    const day = (l.order_at ?? l.order_date)?.slice(0, 10) ?? null;
+    // THỜI ĐIỂM THỰC HIỆN = NGAY_TH_YL. Ngày/giờ chỉ định (NGAY_YL) KHÔNG được coi là giờ thực hiện: khi thiếu NGAY_TH_YL chỉ dùng ngày chỉ định làm ngày gần đúng cho các kiểm tra theo NGÀY
+    // (không kết luận được khi nó quyết định kết quả) và tuyệt đối không dùng để kết luận theo giờ/thứ trong tuần.
+    const execDay = l.exec_at ? l.exec_at.slice(0, 10) : l.exec_date ? l.exec_date.slice(0, 10) : null;
+    const approxDay = !execDay;
+    const day = execDay ?? (l.order_at ?? l.order_date)?.slice(0, 10) ?? null;
     if (!day) { count("SERVICE_DATE_MISSING"); continue; }
     const all = reg.get(norm(staff)) ?? lic.get(norm(staff)) ?? [];
     const valid = all.filter((r) => (!r.valid_from || day >= r.valid_from.slice(0, 10)) && (!r.valid_to || day <= r.valid_to.slice(0, 10)));
     if (!valid.length) {
-      if (all.length === 0 && !deps.registrations.some((r) => norm(r.staff_code) === norm(staff))) { assessed++; findings.push(mkF(l, "REF_STAFF_NOT_BHYT_REGISTERED", "MEDIUM", `${staff} không có trong danh sách nhân sự đăng ký KCB BHYT đã nạp (ngày ${day}). Đối chiếu danh sách đã gửi BHXH và thời điểm đăng ký.`)); }
-      else { assessed++; findings.push(mkF(l, "REF_STAFF_NOT_BHYT_REGISTERED", "MEDIUM", `${staff} có đăng ký KCB BHYT nhưng không hiệu lực vào ngày ${day}.`)); }
-      continue;
+      // Không thấy đăng ký hiệu lực: chỉ kết luận khi danh sách là ĐẦY ĐỦ; ngày thực hiện chỉ gần đúng thì chỉ chắc chắn khi người đó không có dòng nào.
+      if (!full) { count("LIST_INCOMPLETE"); continue; }
+      if (all.length === 0) { assessed++; findings.push(mkF(l, "REF_STAFF_NOT_BHYT_REGISTERED", "MEDIUM", `${staff} không có trong danh sách nhân sự đăng ký KCB BHYT (danh sách đã khai là đầy đủ). Đối chiếu danh sách đã gửi BHXH, phân công thực tế và trường hợp trực/tăng cường/luân chuyển chưa khai.`)); continue; }
+      if (approxDay) { count("EXEC_DATE_MISSING"); continue; }
+      assessed++; findings.push(mkF(l, "REF_STAFF_NOT_BHYT_REGISTERED", "MEDIUM", `${staff} có đăng ký KCB BHYT nhưng không hiệu lực vào ngày thực hiện ${day}.`)); continue;
     }
     const dept = deps.deptCodeOf(l);
     if (!dept) { count("DEPT_UNRESOLVED"); continue; }
     const inDept = valid.filter((r) => norm(r.his_dept_code) === norm(dept));
-    if (!inDept.length) { assessed++; findings.push(mkF(l, "REF_STAFF_REG_DEPT_MISMATCH", "MEDIUM", `${staff} đăng ký KCB BHYT tại khoa ${[...new Set(valid.map((r) => r.his_dept_code))].join(", ")}; dòng chi phí ở khoa ${dept} (ngày ${day}).`)); continue; }
-    // Khung giờ/thứ: chỉ so khi đăng ký có khai và dòng có giờ thực hiện; thiếu giờ → không kết luận (không đoán).
-    const wd = isoWeekday(day);
-    const at = minutesOf(l.order_at ?? undefined);
-    let known = false, ok = false;
-    for (const r of inDept) {
-      const dayOk = wd === null ? null : r.weekdays.length ? r.weekdays.includes(wd) : null;
-      const from = timeToMin(r.daily_from), to = timeToMin(r.daily_to);
-      const timeOk = from === null || to === null ? null : at === null ? null : (from < to ? at >= from && at <= to : at >= from || at <= to);
-      if (dayOk === null || (r.daily_from && timeOk === null)) continue;
-      known = true;
-      if (dayOk && (timeOk === null || timeOk)) ok = true;
+    if (!inDept.length) {
+      if (!full) { count("LIST_INCOMPLETE"); continue; }
+      assessed++; findings.push(mkF(l, "REF_STAFF_REG_DEPT_MISMATCH", "MEDIUM", `${staff} đăng ký KCB BHYT tại khoa ${[...new Set(valid.map((r) => r.his_dept_code))].join(", ")}; dòng chi phí ở khoa ${dept} (ngày ${day}). Đối chiếu luân chuyển/tăng cường/trực chưa khai.`)); continue;
     }
-    if (!known) { count("TIME_UNKNOWN"); continue; }
+    // Khung giờ/thứ — chỉ theo thời điểm THỰC HIỆN. Dòng ngoại lệ (trực/tăng cường/luân chuyển) không khai khung giờ nghĩa là cho phép trong kỳ hiệu lực của chính dòng đó.
+    const wd = approxDay ? null : isoWeekday(day);
+    const at = minutesOf(l.exec_at ?? undefined);
+    const evalRow = (r: StaffRegistration): boolean | null => {
+      const exception = (r.kind ?? "REGISTERED") !== "REGISTERED";
+      const dayOk = r.weekdays.length ? (wd === null ? null : r.weekdays.includes(wd)) : exception ? true : null;
+      const from = timeToMin(r.daily_from), to = timeToMin(r.daily_to);
+      const clockOk = from === null || to === null ? (exception ? true : null) : at === null ? null : (from < to ? at >= from && at <= to : at >= from || at <= to);
+      if (dayOk === false || clockOk === false) return false;
+      if (dayOk === null || clockOk === null) return null;
+      return true;
+    };
+    const rows = inDept.map((r) => ({ r, ok: evalRow(r) }));
+    const hit = rows.find((x) => x.ok === true);
+    if (hit) { assessed++; if ((hit.r.kind ?? "REGISTERED") !== "REGISTERED" && !rows.some((x) => x.ok === true && (x.r.kind ?? "REGISTERED") === "REGISTERED")) exceptionApplied++; continue; }
+    if (rows.some((x) => x.ok === null)) { count("TIME_UNKNOWN"); continue; }
+    if (!full) { count("LIST_INCOMPLETE"); continue; }
     assessed++;
-    if (!ok) findings.push(mkF(l, "REF_STAFF_REG_TIME_OUTSIDE", "LOW", `${staff} thực hiện ${l.order_at ?? day} ngoài khung ngày/giờ đăng ký KCB BHYT tại khoa ${dept}. Có thể do trực/tăng cường; đối chiếu phân công và đăng ký bổ sung.`));
+    findings.push(mkF(l, "REF_STAFF_REG_TIME_OUTSIDE", "LOW", `${staff} thực hiện ${l.exec_at ?? day} ngoài khung ngày/giờ đăng ký KCB BHYT tại khoa ${dept}. Có thể do trực/tăng cường/luân chuyển chưa khai; đối chiếu phân công và đăng ký bổ sung.`));
   }
-  return { findings, coverage: { considered, assessed, noRegistrationData: noData, byReason } };
+  return { findings, coverage: { considered, assessed, noRegistrationData: noData, byReason, exceptionApplied } };
 }
 
 const hnorm = (s: unknown) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
 const HEAD: Record<string, string[]> = {
   dept: ["ma_khoa"], staff: ["ma_bhxh", "ma_nhan_vien", "ma_bac_si", "ma_nv"], license: ["macchn", "ma_cchn", "so_cchn", "cchn"],
   scope: ["phamvi_cmcb", "pham_vi_cmcb", "ma_pham_vi", "phamvi_cm"], time: ["thoigian_ngay", "thoi_gian_ngay"], week: ["thoigian_tuan", "thoi_gian_tuan"],
-  from: ["tu_ngay", "tungay"], to: ["den_ngay", "denngay"],
+  from: ["tu_ngay", "tungay"], to: ["den_ngay", "denngay"], kind: ["loai_dang_ky", "loai_nhan_su", "hinh_thuc", "loai"],
 };
 const isoDate = (v: unknown): string | null => {
   const t = String(v ?? "").trim().replace(/\.0+$/, "");
@@ -136,7 +164,7 @@ export function parseStaffRegistrationRows(rows: unknown[][]): { items: StaffReg
   if (h < 0) return { items: [], skipped: [], headerFound: false };
   const header = (rows[h] ?? []).map(hnorm);
   const at = (names: string[]) => header.findIndex((x) => names.includes(x));
-  const c = { dept: at(HEAD.dept), staff: at(HEAD.staff), license: at(HEAD.license), scope: at(HEAD.scope), time: at(HEAD.time), week: at(HEAD.week), from: at(HEAD.from), to: at(HEAD.to) };
+  const c = { dept: at(HEAD.dept), staff: at(HEAD.staff), license: at(HEAD.license), scope: at(HEAD.scope), time: at(HEAD.time), week: at(HEAD.week), from: at(HEAD.from), to: at(HEAD.to), kind: at(HEAD.kind) };
   const items: StaffRegistration[] = []; const skipped: { row: number; reason: string }[] = [];
   for (let i = h + 1; i < rows.length; i++) {
     const r = rows[i] ?? [];
@@ -150,7 +178,7 @@ export function parseStaffRegistrationRows(rows: unknown[][]): { items: StaffReg
     const vf = isoDate(cell(c.from)), vt = isoDate(cell(c.to));
     if (vf && vt && vf > vt) { skipped.push({ row: i + 1, reason: "Hiệu lực đảo ngược (từ ngày > đến ngày)" }); continue; }
     const fmt = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-    items.push({ staff_code: staff, license_number: cell(c.license) || null, his_dept_code: dept, scope_code: cell(c.scope) || null, daily_from: tw ? fmt(tw.from) : null, daily_to: tw ? fmt(tw.to) : null, weekdays: wd ?? [], valid_from: vf, valid_to: vt });
+    items.push({ staff_code: staff, license_number: cell(c.license) || null, his_dept_code: dept, scope_code: cell(c.scope) || null, daily_from: tw ? fmt(tw.from) : null, daily_to: tw ? fmt(tw.to) : null, weekdays: wd ?? [], valid_from: vf, valid_to: vt, kind: c.kind >= 0 ? parseRegKind(cell(c.kind)) : "REGISTERED" });
   }
   return { items, skipped, headerFound: true };
 }

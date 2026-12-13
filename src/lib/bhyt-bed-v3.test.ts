@@ -46,3 +46,44 @@ describe("công suất giường theo kỳ hiệu lực", () => {
     expect(rules([L({ department: "Khoa Z" }), L({ department: "Khoa Z", case_ref: "LK2", patient_code: "BN2" })], { bedsAt })).not.toContain("BED_OVER_CAPACITY");
   });
 });
+
+describe("BED_MULTI_DEPT_DAY_OVER — ≥ 3 khoa: chỉ khoa nằm > 4 giờ được xét cao nhất/thấp nhất", () => {
+  const T = (dept: string, price: number, from: string, to: string, extra = {}) => L({ department: dept, unit_price: price, quantity: 1, order_at: `2026-12-10T${from}`, result_at: `2026-12-10T${to}`, ...extra });
+  const get = (ls: object[]) => run(ls).filter((x) => x.rule_code === "BED_MULTI_DEPT_DAY_OVER");
+  it("biết giờ: khoa nằm ≤ 4 giờ bị loại khỏi cao nhất/thấp nhất → mức cho phép đúng, tiền nguy cơ chắc chắn", () => {
+    // A 300k (06–12 = 6h), B 100k (12–14 = 2h, loại), C 200k (14–24 = 10h) → cho phép ½(300+200)=250k; đề nghị 3 dòng đầy đủ = 600k
+    const f = get([T("A", 300000, "06:00", "12:00"), T("B", 100000, "12:00", "14:00"), T("C", 200000, "14:00", "23:59")]);
+    expect(f).toHaveLength(1); expect(f[0].amount_at_risk).toBe(350000); expect(f[0].risk_level).toBe("MEDIUM");
+  });
+  it("thiếu giờ: không tính tiền khi mức vượt phụ thuộc khoa nào > 4 giờ (không đủ điều kiện xác định vi phạm chắc chắn)", () => {
+    const f = get([L({ department: "A", unit_price: 300000 }), L({ department: "B", unit_price: 200000 }), L({ department: "C", unit_price: 100000 })]);
+    // đề nghị 600k > ½(300+100)=200k; mức cho phép lớn nhất có thể = 300k (nếu chỉ A > 4h) → vẫn vượt chắc chắn 300k
+    expect(f).toHaveLength(1); expect(f[0].amount_at_risk).toBe(300000);
+    // đề nghị 300k: vượt mức mặc định (200k) nhưng không vượt mức tối đa có thể (300k) → cần đối chiếu giờ, không tính tiền
+    const g = get([L({ department: "A", unit_price: 300000, quantity: 1 }), L({ department: "B", unit_price: 100000, quantity: 0 }), L({ department: "C", unit_price: 100000, quantity: 0 })]);
+    expect(g).toHaveLength(1);
+    expect(g.every((x) => x.amount_at_risk === null)).toBe(true);
+  });
+  it("hai khoa: không cần điều kiện giờ", () => {
+    expect(get([L({ department: "A", unit_price: 300000 }), L({ department: "B", unit_price: 100000 })])[0].amount_at_risk).toBe(200000);
+  });
+});
+
+describe("BED_SURGICAL_PRICE_OVER_10_DAYS — TT 39/2024 Điều 4c khoản 3", () => {
+  const S = (d: string) => L({ item_code: "PT1", item_name: "Phẫu thuật cắt túi mật", group_code: "8", order_date: d, quantity: 1, unit_price: 5000000, amount: 5000000, department: "Ngoại" });
+  const B = (d: string, name = "Ngày giường bệnh Ngoại khoa loại 2", dept = "Ngoại") => L({ item_code: "B-NK2", item_name: name, order_date: d, department: dept, order_at: undefined });
+  const has = (ls: object[]) => rules(ls).includes("BED_SURGICAL_PRICE_OVER_10_DAYS");
+  it("giường ngoại khoa từ ngày mổ + 11 → cảnh báo (cả khi chuyển sang khoa nội); chưa tính tiền", () => {
+    expect(has([S("2026-12-01"), B("2026-12-05"), B("2026-12-12")])).toBe(true);
+    const f = run([S("2026-12-01"), B("2026-12-12", "Ngày giường bệnh Ngoại khoa loại 2", "Thận tiết niệu")]).filter((x) => x.rule_code === "BED_SURGICAL_PRICE_OVER_10_DAYS");
+    expect(f).toHaveLength(1); expect(f[0].amount_at_risk).toBeNull(); expect(f[0].risk_level).toBe("LOW");
+  });
+  it("trong 10 ngày (kể cả ngày mổ + 10: cách đếm không chắc chắn) → không báo", () => {
+    expect(has([S("2026-12-01"), B("2026-12-02"), B("2026-12-11")])).toBe(false);
+  });
+  it("giường nội khoa sau 10 ngày, hoặc không có dòng phẫu thuật (mổ ở cơ sở khác), hoặc phẫu thuật mới → không báo", () => {
+    expect(has([S("2026-12-01"), B("2026-12-20", "Ngày giường bệnh Nội khoa loại 2")])).toBe(false);
+    expect(has([B("2026-12-20")])).toBe(false);
+    expect(has([S("2026-12-01"), S("2026-12-15"), B("2026-12-20")])).toBe(false);
+  });
+});

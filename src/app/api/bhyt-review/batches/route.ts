@@ -3,6 +3,7 @@ import { clean } from "@/lib/bhyt-review";
 import { BATCH_KINDS, OBJECT_TYPES, PERIOD_OPTIONAL, isPeriod } from "@/lib/bhyt-batches";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 import { fetchAllRows } from "@/lib/bhyt-async";
+import { buildRunReport } from "@/lib/bhyt-run-report";
 
 // Danh sách lô nhập (kèm số ca) — người xem theo khoa chỉ thấy lô có ca của khoa mình (qua số ca đã lọc theo phạm vi).
 export async function GET(request: Request) {
@@ -10,7 +11,9 @@ export async function GET(request: Request) {
   if (!ctx.ok) return ctx.response;
   const id = clean(new URL(request.url).searchParams.get("id"));
   let batches: any[];
-  try { batches = await fetchAllRows<any>("danh sách lô nhập", (x, y) => ctx.admin.from("bhyt_import_batches").select("id,kind,label,period,source_file,object_type,rows_checked,created_at").eq("organization_id", ctx.organizationId).order("created_at", { ascending: false }).order("id").range(x, y)); }
+  const loadBatches = (withReport: boolean) => fetchAllRows<any>("danh sách lô nhập", (x, y) => ctx.admin.from("bhyt_import_batches").select(withReport ? "id,kind,label,period,source_file,object_type,rows_checked,created_at,run_report" : "id,kind,label,period,source_file,object_type,rows_checked,created_at").eq("organization_id", ctx.organizationId).order("created_at", { ascending: false }).order("id").range(x, y));
+  // run_report chỉ có sau khi áp migration 20261213000005; chưa có → tải lại không cột đó (lô cũ vẫn hiển thị).
+  try { try { batches = await loadBatches(true); } catch { batches = await loadBatches(false); } }
   catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : "Không tải được danh sách lô nhập." }, { status: 400 }); }
   if (!ctx.scope.all) return NextResponse.json({ ok: true, batches: [] });
   const counts = await Promise.all(batches.map(async (b) => { const { count } = await ctx.admin.from("bhyt_review_findings").select("id", { count: "exact", head: true }).eq("organization_id", ctx.organizationId).eq("batch_id", b.id); return count ?? 0; }));
@@ -59,7 +62,23 @@ export async function PATCH(request: Request) {
   if (!id || !Number.isFinite(rows) || rows < 0) return NextResponse.json({ error: "Dữ liệu không hợp lệ." }, { status: 400 });
   const { error } = await ctx.admin.from("bhyt_import_batches").update({ rows_checked: rows }).eq("id", id).eq("organization_id", ctx.organizationId);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  return NextResponse.json({ ok: true });
+  // Phạm vi kiểm tra theo lô: máy chủ TỰ dựng báo cáo (không tin báo cáo do trình duyệt gửi), chỉ nhận số đếm theo quy tắc + độ phủ. Cột chưa có (chưa áp migration) → bỏ qua, lô vẫn lưu bình thường.
+  let runReportSaved = false;
+  if (b.by_rule && typeof b.by_rule === "object") {
+    const byRule: Record<string, number> = {};
+    for (const [k, v] of Object.entries(b.by_rule as Record<string, unknown>)) { const n = Number(v); if (Number.isFinite(n) && n > 0 && k.length < 80) byRule[k] = Math.floor(n); }
+    const cov = b.coverage && typeof b.coverage === "object" ? (b.coverage as { reference_missing?: unknown; insufficient_data?: unknown }) : null;
+    const arr = <T,>(x: unknown, ok: (v: any) => boolean): T[] => (Array.isArray(x) ? (x as any[]).filter(ok).slice(0, 200) : []) as T[];
+    const coverage = {
+      reference_missing: arr<{ rule_codes: string[]; reason: string }>(cov?.reference_missing, (g) => Array.isArray(g?.rule_codes) && typeof g?.reason === "string").map((g) => ({ rule_codes: g.rule_codes.map(String).slice(0, 100), reason: g.reason.slice(0, 500) })),
+      insufficient_data: arr<{ key: string; count: number; reason: string }>(cov?.insufficient_data, (d) => typeof d?.key === "string" && Number.isFinite(Number(d?.count))).map((d) => ({ key: d.key.slice(0, 80), count: Number(d.count), reason: String(d.reason ?? "").slice(0, 500) })),
+    };
+    const { data: st } = await ctx.admin.from("bhyt_review_rule_settings").select("rule_code,enabled").eq("organization_id", ctx.organizationId).eq("enabled", false).limit(5000);
+    const report = buildRunReport({ byRule, coverage, disabledRules: ((st ?? []) as { rule_code: string }[]).map((x) => x.rule_code) });
+    const r2 = await ctx.admin.from("bhyt_import_batches").update({ run_report: report }).eq("id", id).eq("organization_id", ctx.organizationId);
+    runReportSaved = !r2.error;
+  }
+  return NextResponse.json({ ok: true, run_report_saved: runReportSaved });
 }
 
 // Xóa MỘT lô nhập: chỉ xóa dữ liệu vận hành của đúng lô này (các phát hiện có batch_id đó + chính dòng lô), trong đúng tổ chức.

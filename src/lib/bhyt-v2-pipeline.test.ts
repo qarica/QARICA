@@ -144,18 +144,11 @@ describe("lượt liên người bệnh chia theo họ quy tắc — không còn
     const r = buildCrossRequests(chunkRows([header, ...many], { maxRows: 5 }), { maxBytes: 300 });
     expect(r.skipped.some((s) => s.family === "staff")).toBe(true);
   });
-  it("dòng giường/công khám và dòng khớp giới hạn toàn viện được gửi theo họ riêng", () => {
-    const h2 = [...header, "MA_GIUONG", "MA_NHOM"];
-    const rows: unknown[][] = [h2, ["LK1", "BN1", "G1", "Ngày giường", "202603010800", "", "H001", "15"], ["LK2", "BN2", "XN9", "Xét nghiệm đặc biệt", "202603010800", "", "", "1"], ["LK3", "BN3", "XN1", "Xét nghiệm khác", "202603010800", "", "", "1"]];
-    const r = buildCrossRequests(chunkRows(rows, { maxRows: 1 }), { facilityLimits: [{ scope: "FACILITY_DAY", match_type: "CODE", match_value: "XN9", max_quantity: 0 }] });
-    const by = (f: string) => r.requests.filter((q) => q.family === f).flatMap((q) => q.rows.slice(1));
-    expect(by("bedexam").map((x) => x[2])).toEqual(["G1"]);
-    expect(by("limit").map((x) => x[2])).toEqual(["XN9"]);
-  });
   it("LIMIT_EXCEEDED: chỉ nhánh toàn viện là liên người bệnh; giới hạn theo ca nằm trong lô local", () => {
     expect(isCrossDraft({ rule_code: "LIMIT_EXCEEDED", cross: true })).toBe(true);
     expect(isCrossDraft({ rule_code: "LIMIT_EXCEEDED" })).toBe(false);
     expect(isCrossDraft({ rule_code: "BED_OVER_CAPACITY" })).toBe(true);
     expect(isCrossDraft({ rule_code: "DUPLICATE_ITEM" })).toBe(false);
+    expect(isCrossDraft({ rule_code: "ADMIN_EXAM_OVER_65_PER_DESK" })).toBe(true); // bàn khám/ngày cần thấy mọi người bệnh của bàn
   });
 });

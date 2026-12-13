@@ -12,6 +12,7 @@ export const INPATIENT_RULE_LABEL = {
   BED_MULTI_DEPT_DAY_OVER: "Nhiều khoa trong cùng một ngày: tiền giường vượt ½ giá khoa cao nhất + ½ giá khoa thấp nhất",
   BED_NO_CARE_DAY: "Ngày giường không có thuốc/DVKT trong ngày",
   BED_EARLY_DISCHARGE: "Ra viện trước 9 giờ vẫn tính giường ngày cuối",
+  BED_SURGICAL_PRICE_OVER_10_DAYS: "Giá giường ngoại khoa/bỏng áp dụng quá 10 ngày sau phẫu thuật (từ ngày 11 áp giá giường nội khoa)",
   BED_OVER_CAPACITY: "Số người nằm giường trong ngày vượt số giường thực kê (chưa tính nằm ghép)",
   BED_SHARED_UNDERPAID_RATIO: "Giường nằm ghép (CV 644) chưa tính 50%/33%",
   BED_DAILY_TURNOVER_OVER_6: "Một mã giường trong ngày có trên 6 lượt người bệnh",
@@ -30,11 +31,11 @@ export const NORMAL_DELIVERY_BED_DAYS = 3;
 export const CESAREAN_BED_DAYS = 7;
 export const CHRONIC_VISIT_MIN_DAYS = 21;
 
-import { isBedGroup, maNhomKind, MA_NHOM_TABLE } from "./bhyt-ma-nhom";
+import { isBedGroup, isProcedureGroup, maNhomKind, MA_NHOM_TABLE } from "./bhyt-ma-nhom";
 import { isFoldingBedCode } from "./bhyt-bed-code";
 const isCareGroup = (g: unknown) => { const k = maNhomKind(g); return k === "DRUG" || k === "PROCEDURE" || k === "LAB" || k === "IMAGING" || k === "FUNCTIONAL"; };
 const careKindsKnown = () => Object.values(MA_NHOM_TABLE).some((e) => e.kind === "DRUG") && Object.values(MA_NHOM_TABLE).some((e) => e.kind === "PROCEDURE");
-export type InpatientCtx = { bedsByDept?: Map<string, number>; /** Số giường thực kê của khoa tại một ngày (theo kỳ hiệu lực); ưu tiên hơn bedsByDept. null = chưa có cấu hình tại ngày đó. */ bedsAt?: (deptKey: string, day: string) => number | null };
+export type InpatientCtx = { bedsByDept?: Map<string, number>; /** Số giường thực kê của khoa tại một ngày (theo kỳ hiệu lực); ưu tiên hơn bedsByDept. null = chưa có cấu hình tại ngày đó. */ bedsAt?: (deptKey: string, day: string) => number | null; /** Chỉ đánh giá công suất cho các ngày trong [from,to] (cửa sổ ngày khi khoa quá lớn để gửi một lượt; các cửa sổ không chồng ngày sở hữu). */ ownDays?: { from: string; to: string } };
 
 const amountOf = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
 export const isBed = (l: ReviewLine) => isBedDayLine(l) || isBedGroup(l.group_code);
@@ -43,7 +44,7 @@ const ratio = (l: ReviewLine): number | null => (l.pay_ratio === null || l.pay_r
 const bedQtyKnown = (l: ReviewLine): number | null => { const r = ratio(l); return l.quantity === null || l.quantity === undefined || r === null ? null : l.quantity * r; };
 // Số lượng để đếm: thiếu tỷ lệ thì dùng số lượng gốc (cận trên, chỉ để cảnh báo đối chiếu, không dùng tính tiền).
 const bedQty = (l: ReviewLine) => (l.quantity ?? 1) * (ratio(l) ?? 1);
-const isExam = (l: ReviewLine) => /^kham\b/.test(nameKey(l.item_name ?? ""));
+export const isExam = (l: ReviewLine) => /^kham\b/.test(nameKey(l.item_name ?? ""));
 const dayOf = (v: string | null | undefined) => (v ? v.slice(0, 10) : null);
 const addDays = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 const diffDays = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
@@ -102,12 +103,36 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}):
           if (depts.size < 2) continue;
           const usable = ls.every((l) => l.unit_price !== null && l.unit_price !== undefined && l.unit_price > 0 && bedQtyKnown(l) !== null && (l.quantity ?? 0) <= 1 && !isFoldingBed(l));
           if (!usable) continue;
-          const byDeptPrice = new Map<string, number>();
-          for (const l of ls) byDeptPrice.set(normDeptKey(l.department ?? ""), Math.max(byDeptPrice.get(normDeptKey(l.department ?? "")) ?? 0, l.unit_price!));
-          const pr = [...byDeptPrice.values()];
-          const allowed = (Math.max(...pr) + Math.min(...pr)) / 2;
+          // Thời gian nằm từng khoa TRONG NGÀY (phút) từ NGAY_YL (bắt đầu) – NGAY_KQ (kết thúc) của dòng giường; thiếu giờ ở bất kỳ dòng nào của khoa → chưa biết (null).
+          const clampMin = (l: ReviewLine): number | null => {
+            const iso = (v?: string | null) => (v && v.length >= 16 ? Date.parse(v.length === 16 ? `${v}:00Z` : v.endsWith("Z") ? v : `${v}Z`) : NaN);
+            const s0 = iso(l.order_at), e0 = iso(l.result_at); const d0 = Date.parse(`${day}T00:00:00Z`);
+            if (Number.isNaN(s0) || Number.isNaN(e0) || e0 <= s0 || Number.isNaN(d0)) return null;
+            return Math.max(0, (Math.min(e0, d0 + 86_400_000) - Math.max(s0, d0)) / 60_000);
+          };
+          const per = new Map<string, { price: number; mins: number | null }>();
+          for (const l of ls) {
+            const k = normDeptKey(l.department ?? ""); const m = clampMin(l); const cur = per.get(k);
+            per.set(k, { price: Math.max(cur?.price ?? 0, l.unit_price!), mins: cur ? (cur.mins === null || m === null ? null : cur.mins + m) : m });
+          }
+          const all = [...per.values()];
+          const allowedOf = (set: { price: number }[]) => (Math.max(...set.map((x) => x.price)) + Math.min(...set.map((x) => x.price))) / 2;
           const claimed = ls.reduce((n, l) => n + l.unit_price! * bedQtyKnown(l)!, 0);
-          if (claimed > allowed + 1) out.push(mk(ls[0], "BED_MULTI_DEPT_DAY_OVER", "MEDIUM", `Ngày ${day} người bệnh có giường ở ${depts.size} khoa; tiền giường đề nghị ${money(claimed)} lớn hơn mức tối đa ½·(giá cao nhất + giá thấp nhất) = ${money(allowed)} (TT 39/2024 Điều 4c khoản 2; QĐ 3556 TYLE_TT_DV). Đối chiếu thời gian nằm từng khoa (> 4 giờ).`, money(claimed - allowed) || null));
+          if (claimed <= allowedOf(all) + 1) continue;
+          // 2 khoa: mỗi khoa ½ ngày (không điều kiện giờ). ≥ 3 khoa: chỉ khoa nằm > 4 giờ được xét giá cao nhất/thấp nhất; chưa biết giờ → chặn dưới chắc chắn, không tính tiền khi chưa đủ điều kiện.
+          let amount: number | null = null; let note = "";
+          if (per.size === 2) amount = claimed - allowedOf(all);
+          else {
+            const known = all.filter((x) => x.mins !== null && x.mins > 240); const unk = all.filter((x) => x.mins === null);
+            if (unk.length > 8) continue;
+            if (!unk.length) { if (!known.length) continue; const al = allowedOf(known); if (claimed <= al + 1) continue; amount = claimed - al; }
+            else {
+              let hi = -Infinity;
+              for (let m = 0; m < 1 << unk.length; m++) { const set = [...known, ...unk.filter((_, i) => m & (1 << i))]; if (set.length) hi = Math.max(hi, allowedOf(set)); }
+              if (claimed > hi + 1) amount = claimed - hi; else note = " Chưa xác định được khoa nào nằm > 4 giờ (thiếu giờ bắt đầu/kết thúc) nên chưa tính tiền nguy cơ; cần đối chiếu thời gian nằm từng khoa.";
+            }
+          }
+          out.push(mk(ls[0], "BED_MULTI_DEPT_DAY_OVER", amount === null ? "LOW" : "MEDIUM", `Ngày ${day} người bệnh có giường ở ${depts.size} khoa; tiền giường đề nghị ${money(claimed)} lớn hơn mức tối đa theo TT 39/2024 Điều 4c khoản 2 (2 khoa: ½ ngày mỗi khoa; ≥ 3 khoa: trung bình giá khoa cao nhất và thấp nhất có thời gian nằm > 4 giờ; QĐ 3556 TYLE_TT_DV).${note}`, amount === null ? null : money(amount) || null));
         }
       }
       // GIƯ19: ≤ 4 giờ trừ toàn bộ tiền giường; > 4 giờ và < 24 giờ chỉ tính 01 giường.
@@ -129,6 +154,17 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}):
       if (careKindsKnown() && group.some((l) => l.group_code)) {
         const careDays = new Set(group.filter((l) => !isBed(l) && l.group_code && isCareGroup(l.group_code) && l.order_date).map((l) => l.order_date!));
         if (careDays.size && bedTotal > careDays.size + 1e-9) out.push(mk(beds[0], "BED_NO_CARE_DAY", "MEDIUM", `Đề nghị ${bedTotal} ngày giường nhưng chỉ có ${careDays.size} ngày có y lệnh thuốc/DVKT.${priceNote}${ratioNote}`, bedMoney((bedTotal - careDays.size) * unit)));
+      }
+      // TT 39/2024 Điều 4c khoản 3: giá ngày giường ngoại khoa, bỏng chỉ áp dụng tối đa 10 ngày sau phẫu thuật (kể cả khi chuyển sang khoa nội); từ ngày thứ 11 áp mức giá giường nội khoa.
+      // Cách đếm "ngày thứ 11" (ngày mổ là ngày 0 hay ngày 1) văn bản không nêu → chỉ cảnh báo từ ngày mổ + 11 (chắc chắn quá 10 ngày theo cả hai cách đếm). Không tính tiền (không biết giá giường nội khoa của cơ sở).
+      // Ca chuyển từ cơ sở khác (mổ trước khi chuyển đến) không có dòng phẫu thuật trong file → không kết luận. Phân loại phẫu thuật dựa MA_NHOM = phẫu thuật (nguồn thứ cấp, chưa đối chiếu PL3 QĐ 5937).
+      {
+        const surgeries = group.filter((l) => isProcedureGroup(l.group_code) && /^phau thuat\b/.test(nameKey(l.item_name ?? "")) && l.order_date).map((l) => l.order_date!).sort();
+        const surgicalBeds = beds.filter((l) => l.order_date && /(ngoai khoa|\bbong\b)/.test(nameKey(l.item_name ?? "")) && !isFoldingBed(l));
+        if (surgeries.length && surgicalBeds.length) {
+          const late = surgicalBeds.filter((l) => { const s0 = [...surgeries].reverse().find((d) => d <= l.order_date!); return !!s0 && l.order_date! >= addDays(s0, 11); });
+          if (late.length) out.push(mk(late[0], "BED_SURGICAL_PRICE_OVER_10_DAYS", "LOW", `Có ${late.length} dòng giá ngày giường ngoại khoa/bỏng từ ngày thứ 11 sau phẫu thuật (phẫu thuật gần nhất ${[...surgeries].reverse().find((d) => d <= late[0].order_date!)}; dòng đầu ngày ${late[0].order_date}). Từ ngày thứ 11 áp dụng giá giường nội khoa của khoa tương ứng (TT 39/2024 Điều 4c khoản 3). Đối chiếu ngày phẫu thuật thực tế, đợt phẫu thuật mới và khoa điều trị.`, null));
+        }
       }
       // GIƯ10/11: định mức giường đẻ thường 3 ngày, mổ lấy thai 7 ngày.
       const names = group.map((l) => nameKey(l.item_name ?? "")).join(" | ");
@@ -169,6 +205,7 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}):
     const flagged = new Map<string, { l: ReviewLine; dates: string[]; cap: number; n: number }>();
     for (const [dept, days] of occ) {
       for (const [day, e] of days) {
+        if (ctx.ownDays && (day < ctx.ownDays.from || day > ctx.ownDays.to)) continue;
         const cap = ctx.bedsAt ? ctx.bedsAt(dept, day) : ctx.bedsByDept?.get(dept);
         if (!cap || cap <= 0) continue;
         if (e.cases.size <= cap) continue;
