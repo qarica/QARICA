@@ -10,6 +10,10 @@ export function leadingDeptCode(raw: string | null | undefined): string | null {
   return m ? m[1].toLowerCase() : null;
 }
 
+/** Khóa so sánh mã khoa: chữ thường, bỏ số 0 đầu của từng đoạn ("02.03" ≡ "2.03" ≡ 2.03; "K03" ≡ "k3") — ô số trong Excel làm mất số 0 đầu. */
+export function deptCodeKey(raw: string): string {
+  return raw.trim().toLowerCase().split(".").map((p) => p.replace(/^([a-z]*)0+(?=\d)/, "$1")).join(".");
+}
 /** Đổi ô khoa của file thành tên khoa (chữ thường) nếu ô là/đứng đầu bằng một mã đã cấu hình; ngược lại giữ nguyên ô. */
 export function translateDeptCode(raw: string | null | undefined, codeToName: ReadonlyMap<string, string>): string | null {
   if (raw === null || raw === undefined) return null;
@@ -17,6 +21,8 @@ export function translateDeptCode(raw: string | null | undefined, codeToName: Re
   if (codeToName.has(whole)) return codeToName.get(whole)!;
   const code = leadingDeptCode(raw);
   if (code && codeToName.has(code)) return codeToName.get(code)!;
+  // So khớp mã đã chuẩn hóa số 0 đầu (chỉ khi ô trông như một mã, không phải tên khoa).
+  if (/^[a-z]{0,3}\d+(\.\d+)*$/.test(whole)) { const k = deptCodeKey(whole); for (const [c, n] of codeToName) if (deptCodeKey(c) === k) return n; }
   return String(raw);
 }
 

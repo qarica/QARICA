@@ -3,7 +3,7 @@ import type { IssueType, RiskLevel } from "./bhyt-review";
 
 // Bộ máy rà soát rủi ro BHYT từ file xuất HIS. Hàm thuần (không đọc DB) để kiểm thử; dữ liệu tra cứu do API nạp vào ResolverContext.
 // KHÔNG lưu và KHÔNG yêu cầu định danh người bệnh: chỉ dùng mã ca/mã HSBA nội bộ.
-export type ReviewLine = { gender?: string | null; birth_date?: string | null; /** Tuổi (năm) tính sẵn — dự phòng khi không có ngày sinh. */ age_years?: number | null; result_value?: number | null; device_code?: string | null; card_no?: string | null; card_from?: string | null; card_to?: string | null; treat_days?: number | null; treat_result?: string | null; discharge_type?: string | null; drug_days?: number | null; order_at?: string | null; result_at?: string | null; admit_at?: string | null; discharge_at?: string | null; refused_amount?: number | null; result_date?: string | null; admit_date?: string | null; discharge_date?: string | null; bed_code?: string | null; pay_ratio?: number | null; benefit_rate?: number | null; group_code?: string | null; visit_type?: string | null; case_ref: string; patient_code?: string | null; department: string | null; icd: string | null; item_code: string; item_name: string | null; quantity: number | null; unit_price: number | null; amount: number | null; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
+export type ReviewLine = { /** Giá trị ở các cột khoa khác của file (vd MA_KHOA, MA_KHOA_XML1 khi cột chính là TEN_KHOA) để máy chủ chọn cái nhận dạng được. */ department_alt?: string[]; gender?: string | null; birth_date?: string | null; /** Tuổi (năm) tính sẵn — dự phòng khi không có ngày sinh. */ age_years?: number | null; result_value?: number | null; device_code?: string | null; card_no?: string | null; card_from?: string | null; card_to?: string | null; treat_days?: number | null; treat_result?: string | null; discharge_type?: string | null; drug_days?: number | null; order_at?: string | null; result_at?: string | null; admit_at?: string | null; discharge_at?: string | null; refused_amount?: number | null; result_date?: string | null; admit_date?: string | null; discharge_date?: string | null; bed_code?: string | null; pay_ratio?: number | null; benefit_rate?: number | null; group_code?: string | null; visit_type?: string | null; case_ref: string; patient_code?: string | null; department: string | null; icd: string | null; item_code: string; item_name: string | null; quantity: number | null; unit_price: number | null; amount: number | null; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
 export type FindingDraft = { case_ref: string; patient_code?: string | null; department: string | null; rule_code: string; issue_type: IssueType; risk_level: RiskLevel; item_code: string; item_name: string | null; amount_at_risk: number | null; description: string; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
 export type ResolverContext = {
   /** Trần giá BHYT (theo NQ) theo mã mục (chữ thường). Không có thì bỏ qua kiểm tra giá. */
@@ -68,7 +68,7 @@ export function icdMatches(icd: string, pattern: string): boolean {
 }
 const icdList = (icd: string | null) => (icd ? icd.split(/[;,|\s]+/).map((x) => x.trim().toUpperCase()).filter(Boolean) : []);
 
-export const LINE_ALIASES: Record<Exclude<keyof ReviewLine, "order_at" | "result_at" | "admit_at" | "discharge_at">, string[]> = {
+export const LINE_ALIASES: Record<Exclude<keyof ReviewLine, "order_at" | "result_at" | "admit_at" | "discharge_at" | "department_alt">, string[]> = {
   case_ref: ["ma ca", "ma hsba", "ma ho so", "ma ho so benh an", "ma luot kham", "ma dot dieu tri", "so ho so", "ma noi bo", "ma ba", "ma benh an", "so benh an", "ma lk"],
   patient_code: ["ma bn", "ma benh nhan", "ma nguoi benh", "id benh nhan", "ma bn his"],
   department: ["khoa", "khoa phong", "ten khoa", "khoa dieu tri", "ma khoa"],
@@ -148,6 +148,15 @@ export function itemCodeColumns(header: unknown[]): number[] {
   for (const alias of LINE_ALIASES.item_code) { norm.forEach((n, i) => { if (n === alias && !out.includes(i)) out.push(i); }); }
   return out;
 }
+/** Mọi cột khoa của file (tên khoa, mã khoa, mã/tên khoa XML1), theo thứ tự ưu tiên của LINE_ALIASES.department rồi tới cột còn lại. */
+const DEPT_EXTRA = ["ma khoa xml1", "ten khoa xml1"];
+export function departmentColumns(header: unknown[]): number[] {
+  const norm = header.map((h) => normHeader(text(h)));
+  const out: number[] = [];
+  for (const alias of [...LINE_ALIASES.department, ...DEPT_EXTRA]) { norm.forEach((n, i) => { if (n === alias && !out.includes(i)) out.push(i); }); }
+  return out;
+}
+const deptAlt = (r: unknown[], deptCols: number[], primary: number | undefined): { department_alt?: string[] } => { const alt = deptCols.filter((i) => i !== primary).map((i) => text(r[i])).filter(Boolean); return alt.length ? { department_alt: alt } : {}; };
 const codeOf = (r: unknown[], itemCols: number[], fallback: unknown) => { for (const i of itemCols) { const v = text(r[i]); if (v) return v; } return text(fallback); };
 
 export function parseReviewLines(rows: unknown[][]): { lines: ReviewLine[]; skipped: number; columns: string[]; missing: string[] } {
@@ -158,6 +167,7 @@ export function parseReviewLines(rows: unknown[][]): { lines: ReviewLine[]; skip
   let skipped = 0;
   if (missing.length) return { lines, skipped, columns: Object.keys(cols), missing };
   const itemCols = itemCodeColumns(rows[h] ?? []);
+  const deptCols = departmentColumns(rows[h] ?? []);
   // File XML BHXH có thêm cột bệnh kèm theo (MA_BENHKHAC): gộp vào ICD của ca.
   const otherIcd = (rows[h] ?? []).findIndex((c, i) => i !== cols.icd && ["ma benhkhac", "ma benh khac", "ma benh kem theo"].includes(normHeader(text(c))));
   const cell = (r: unknown[], f: keyof ReviewLine) => (cols[f] === undefined ? undefined : r[cols[f]!]);
@@ -165,7 +175,7 @@ export function parseReviewLines(rows: unknown[][]): { lines: ReviewLine[]; skip
     if (!r || !r.some((c) => text(c))) continue;
     const case_ref = text(cell(r, "case_ref")); const item_code = codeOf(r, itemCols, cell(r, "item_code"));
     if (!case_ref || !item_code) { skipped++; continue; }
-    lines.push({ case_ref, item_code, patient_code: text(cell(r, "patient_code")) || null, department: text(cell(r, "department")) || null, icd: [text(cell(r, "icd")), otherIcd >= 0 ? text(r[otherIcd]) : ""].filter(Boolean).join(";").toUpperCase() || null, item_name: text(cell(r, "item_name")) || null, quantity: parseNumber(cell(r, "quantity")), unit_price: parseNumber(cell(r, "unit_price")), amount: parseNumber(cell(r, "amount")), order_date: parseDate(cell(r, "order_date")), ordering_staff: text(cell(r, "ordering_staff")) || null, performing_staff: text(cell(r, "performing_staff")) || null, ...extraOf((f) => cell(r, f)) });
+    lines.push({ case_ref, item_code, patient_code: text(cell(r, "patient_code")) || null, department: text(cell(r, "department")) || null, ...deptAlt(r, deptCols, cols.department), icd: [text(cell(r, "icd")), otherIcd >= 0 ? text(r[otherIcd]) : ""].filter(Boolean).join(";").toUpperCase() || null, item_name: text(cell(r, "item_name")) || null, quantity: parseNumber(cell(r, "quantity")), unit_price: parseNumber(cell(r, "unit_price")), amount: parseNumber(cell(r, "amount")), order_date: parseDate(cell(r, "order_date")), ordering_staff: text(cell(r, "ordering_staff")) || null, performing_staff: text(cell(r, "performing_staff")) || null, ...extraOf((f) => cell(r, f)) });
   }
   return { lines, skipped, columns: Object.keys(cols), missing };
 }
