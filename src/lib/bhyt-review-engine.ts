@@ -138,6 +138,18 @@ const extraOf = (get: (f: keyof ReviewLine) => unknown): Partial<ReviewLine> => 
   };
 };
 
+/**
+ * File XML3 của BHXH có nhiều cột mã (MA_DICH_VU, MA_THUOC, MA_VAT_TU, MA_CP…), thường chỉ một cột có dữ liệu — cột còn lại rỗng hoàn toàn.
+ * Trả về mọi cột mã theo thứ tự ưu tiên của bí danh; mã của dòng là ô không rỗng đầu tiên (không chỉ nhìn cột khớp đầu tiên).
+ */
+export function itemCodeColumns(header: unknown[]): number[] {
+  const norm = header.map((h) => normHeader(text(h)));
+  const out: number[] = [];
+  for (const alias of LINE_ALIASES.item_code) { norm.forEach((n, i) => { if (n === alias && !out.includes(i)) out.push(i); }); }
+  return out;
+}
+const codeOf = (r: unknown[], itemCols: number[], fallback: unknown) => { for (const i of itemCols) { const v = text(r[i]); if (v) return v; } return text(fallback); };
+
 export function parseReviewLines(rows: unknown[][]): { lines: ReviewLine[]; skipped: number; columns: string[]; missing: string[] } {
   const h = findLinesHeader(rows);
   const cols = locateColumns(rows[h] ?? []);
@@ -145,12 +157,13 @@ export function parseReviewLines(rows: unknown[][]): { lines: ReviewLine[]; skip
   const lines: ReviewLine[] = [];
   let skipped = 0;
   if (missing.length) return { lines, skipped, columns: Object.keys(cols), missing };
+  const itemCols = itemCodeColumns(rows[h] ?? []);
   // File XML BHXH có thêm cột bệnh kèm theo (MA_BENHKHAC): gộp vào ICD của ca.
   const otherIcd = (rows[h] ?? []).findIndex((c, i) => i !== cols.icd && ["ma benhkhac", "ma benh khac", "ma benh kem theo"].includes(normHeader(text(c))));
   const cell = (r: unknown[], f: keyof ReviewLine) => (cols[f] === undefined ? undefined : r[cols[f]!]);
   for (const r of rows.slice(h + 1)) {
     if (!r || !r.some((c) => text(c))) continue;
-    const case_ref = text(cell(r, "case_ref")); const item_code = text(cell(r, "item_code"));
+    const case_ref = text(cell(r, "case_ref")); const item_code = codeOf(r, itemCols, cell(r, "item_code"));
     if (!case_ref || !item_code) { skipped++; continue; }
     lines.push({ case_ref, item_code, patient_code: text(cell(r, "patient_code")) || null, department: text(cell(r, "department")) || null, icd: [text(cell(r, "icd")), otherIcd >= 0 ? text(r[otherIcd]) : ""].filter(Boolean).join(";").toUpperCase() || null, item_name: text(cell(r, "item_name")) || null, quantity: parseNumber(cell(r, "quantity")), unit_price: parseNumber(cell(r, "unit_price")), amount: parseNumber(cell(r, "amount")), order_date: parseDate(cell(r, "order_date")), ordering_staff: text(cell(r, "ordering_staff")) || null, performing_staff: text(cell(r, "performing_staff")) || null, ...extraOf((f) => cell(r, f)) });
   }
@@ -168,6 +181,7 @@ export function parseFlaggedLines(rows: unknown[][]): { lines: ReviewLine[]; ski
   const note = rows.slice(0, h).flatMap((r) => (r ?? []).map((c) => text(c))).filter(Boolean).join(" ").slice(0, 300);
   if (cols.case_ref === undefined) return { lines: [], skipped: 0, note, missing: ["Mã ca/Mã HSBA (MA_LK)"] };
   const cell = (r: unknown[], f: keyof ReviewLine) => (cols[f] === undefined ? undefined : r[cols[f]!]);
+  const itemCols = itemCodeColumns(rows[h] ?? []);
   const num = (v: unknown) => { const n = Number(String(v ?? "").replace(/,/g, "")); return Number.isFinite(n) && text(v) !== "" ? n : null; };
   const lines: ReviewLine[] = []; let skipped = 0;
   for (const r of rows.slice(h + 1)) {
@@ -175,7 +189,7 @@ export function parseFlaggedLines(rows: unknown[][]): { lines: ReviewLine[]; ski
     const case_ref = text(cell(r, "case_ref"));
     if (!case_ref) { skipped++; continue; }
     const item_name = text(cell(r, "item_name")) || null;
-    const item_code = text(cell(r, "item_code")) || (item_name ? item_name.slice(0, 60) : "KHONG_MA");
+    const item_code = codeOf(r, itemCols, cell(r, "item_code")) || (item_name ? item_name.slice(0, 60) : "KHONG_MA");
     const date = parseDate(cell(r, "order_date")) ?? "";
     const rdate = parseDate(cell(r, "result_date")) ?? "";
     lines.push({ case_ref, result_date: /^\d{4}-\d{2}-\d{2}$/.test(rdate) ? rdate : null, item_code, item_name, patient_code: text(cell(r, "patient_code")) || null, department: text(cell(r, "department")) || null, icd: text(cell(r, "icd")).toUpperCase() || null,
