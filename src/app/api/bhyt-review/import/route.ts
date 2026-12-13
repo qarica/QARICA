@@ -75,7 +75,7 @@ export async function POST(request: Request) {
 
   const parsed = parseReviewLines(rows);
   if (parsed.missing.length) return NextResponse.json({ error: `Thiếu cột bắt buộc: ${parsed.missing.join(", ")}.` }, { status: 400 });
-  if (!parsed.lines.length) return NextResponse.json({ error: "Không có dòng hợp lệ trong file." }, { status: 400 });
+  if (!parsed.lines.length) return NextResponse.json({ error: parsed.skipped ? `Không có dòng hợp lệ trong file: ${parsed.skipped.toLocaleString("vi-VN")} dòng thiếu mã ca (MA_LK) hoặc mã dịch vụ/thuốc/VTYT (MA_DICH_VU, MA_THUOC, MA_VAT_TU, MA_CP). Kiểm tra các cột mã có dữ liệu.` : "Không có dòng hợp lệ trong file." }, { status: 400 });
 
   const org = ctx.organizationId;
   const { data: deps } = await ctx.admin.from("departments").select("id,name").eq("organization_id", org).eq("is_active", true);
