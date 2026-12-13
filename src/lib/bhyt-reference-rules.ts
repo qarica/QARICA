@@ -156,11 +156,11 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext): 
     const perDay = new Map<string, { qty: number; last: ReviewLine }>();
     for (const l of lines) {
       if (!l.device_code) {
-        // Có danh sách cấu hình: chỉ báo mã nằm trong danh sách còn hiệu lực ngày y lệnh. Không có: giữ cách cũ theo nhóm xét nghiệm/CĐHA.
+        // Chỉ cảnh báo thiếu mã máy khi có danh mục bắt buộc tương ứng; không suy diễn từ nhóm chi phí.
         const required = equipReq.length
           ? (equipReqByKey.get(equipRequiredKey(l.item_code)) ?? []).some((i) => equipRequiredActive(i, l.order_date ? l.order_date.slice(0, 10) : null))
           : false;
-        if (required) out.push(mk(l, "REF_EQUIP_NO_DEVICE", "MEDIUM", `Dịch vụ "${l.item_name}" không có mã máy thực hiện${equipReq.length ? " (thuộc danh sách DVKT bắt buộc gửi kèm mã máy)" : ""}.`));
+        if (required) out.push(mk(l, "REF_EQUIP_NO_DEVICE", "MEDIUM", `Dịch vụ "${l.item_name}" thuộc danh sách cấu hình bắt buộc gửi mã máy nhưng dữ liệu nhập chưa có mã máy; kiểm tra cột MA_MAY và hồ sơ thực tế.`));
         continue;
       }
       if (!equip.size) continue;
