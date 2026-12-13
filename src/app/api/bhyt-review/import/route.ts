@@ -128,6 +128,19 @@ export async function POST(request: Request) {
   // Giá trần BHYT theo NQ: trực tiếp theo mã tương đương, hoặc qua mã HIS → mã tham chiếu.
   const refOf = new Map<string, string>();
   const priceOfEquiv = new Map<string, number>();
+  // Conflicting reference prices cannot be resolved by database row order.
+  const ambiguousPrices = new Set<string>();
+  const addPrice = (code: unknown, value: unknown) => {
+    if (value === null || value === undefined || value === "") return;
+    const key = String(code).trim().toLowerCase();
+    const price = Number(value);
+    if (!key || !Number.isFinite(price) || price < 0 || ambiguousPrices.has(key)) return;
+    const previous = priceOfEquiv.get(key);
+    if (previous !== undefined && previous !== price) {
+      priceOfEquiv.delete(key);
+      ambiguousPrices.add(key);
+    } else priceOfEquiv.set(key, price);
+  };
   const priceParts = await mapLimit(chunks(itemCodes), DB_CONCURRENCY, async (part) => {
     const [his, nq] = await Promise.all([
       ctx.admin.from("technique_source_records").select("code,ref_code").eq("organization_id", org).eq("source", "HIS").in("code", part),
@@ -137,17 +150,18 @@ export async function POST(request: Request) {
   });
   for (const { his, nq } of priceParts) {
     for (const h of (his.data ?? []) as any[]) if (h.ref_code) refOf.set(String(h.code).toLowerCase(), String(h.ref_code));
-    for (const n of (nq.data ?? []) as any[]) if (n.price_bhyt !== null) priceOfEquiv.set(String(n.code).toLowerCase(), Number(n.price_bhyt));
+    for (const n of (nq.data ?? []) as any[]) addPrice(n.code, n.price_bhyt);
   }
   const refCodes = [...new Set([...refOf.values()])];
   const refParts = await mapLimit(chunks(refCodes), DB_CONCURRENCY, (part) => ctx.admin.from("technique_source_records").select("code,price_bhyt").eq("organization_id", org).eq("source", "NQ_PRICE").in("code", part));
   for (const nq of refParts) {
-    for (const n of (nq.data ?? []) as any[]) if (n.price_bhyt !== null) priceOfEquiv.set(String(n.code).toLowerCase(), Number(n.price_bhyt));
+    for (const n of (nq.data ?? []) as any[]) addPrice(n.code, n.price_bhyt);
   }
   const pl1Of = new Map<string, string>();
   for (const c of itemCodes) {
     const key = c.toLowerCase();
-    const p = priceOfEquiv.get(key) ?? (refOf.has(key) ? priceOfEquiv.get(refOf.get(key)!.toLowerCase()) : undefined);
+    const refKey = refOf.get(key)?.toLowerCase();
+    const p = ambiguousPrices.has(key) || (refKey && ambiguousPrices.has(refKey)) ? undefined : priceOfEquiv.get(key) ?? (refKey ? priceOfEquiv.get(refKey) : undefined);
     if (p !== undefined) ctxData.priceCeiling.set(key, p);
     const pl1 = equivToPl1(c) ?? (refOf.has(key) ? equivToPl1(refOf.get(key)!) : null);
     if (pl1) pl1Of.set(key, pl1);
