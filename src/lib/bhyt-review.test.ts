@@ -337,7 +337,7 @@ describe("bệnh mạn tính ghi loại KCB 01", () => {
 });
 
 import { ALLOWED_STATUSES, statusLabelFor, statusSourceOf, validateStatusForSource } from "./bhyt-review";
-describe("Quản lý giám định BHYT: trạng thái theo nguồn của ca", () => {
+describe("Rà soát chi phí BHYT: trạng thái theo nguồn của ca", () => {
   it("tự kiểm tra và BHXH gửi trước không có giải trình / xuất toán; ca chính thức đủ 5 trạng thái", () => {
     expect(statusSourceOf("SELF_CHECK")).toBe("self_audit");
     expect(statusSourceOf("PRE_NOTICE")).toBe("pre_notice");

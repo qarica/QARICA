@@ -126,11 +126,11 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
     expect(block).toContain('label: "Bảng kiểm quy trình kỹ thuật", href: "/hsba-audit/quy-trinh-ky-thuat"');
   });
 
-  it("Quản lý giám định BHYT là menu cấp 1 riêng, không còn là tab con của Quản lý HSBA", () => {
+  it("Rà soát chi phí BHYT là menu cấp 1 riêng, không còn là tab con của Quản lý HSBA", () => {
     expect(groupBlock(navigation, "hsba-audit")).not.toContain("/bhyt-review");
     const block = groupBlock(navigation, "bhyt-review");
-    expect(block).toContain('label: "Quản lý giám định BHYT"');
-    expect(block).toContain('href: "/bhyt-review"');
+    expect(block).toContain('label: "Rà soát chi phí BHYT"');
+    expect(block).toContain('href: "/bhyt-review"'); expect(block).toContain('icon: "insurance-badge"'); expect(block).not.toContain("Quản lý giám định BHYT");
     expect(block).toContain('permission: "bhyt_review.view"');
   });
 
