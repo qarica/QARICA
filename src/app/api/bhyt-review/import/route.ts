@@ -213,7 +213,12 @@ export async function POST(request: Request) {
     for (const e of (data ?? []) as any[]) existing.add(`${String(e.case_ref).toLowerCase()}|${e.rule_code}|${String(e.item_code ?? "").toLowerCase()}`);
   }
   const isNew = (d: { case_ref: string; rule_code: string; item_code: string }) => !existing.has(`${d.case_ref.toLowerCase()}|${d.rule_code}|${d.item_code.toLowerCase()}`);
-  if (mode !== "commit") return NextResponse.json({ ok: true, preview: true, ...summary, new_findings: drafts.filter(isNew).length, duplicates: drafts.filter((d) => !isNew(d)).length, sample: drafts.slice(0, 20) });
+  if (mode !== "commit") {
+    mark("danh_dau_ca_moi");
+    const timing_ms = { ...timing, tong: Date.now() - t0 };
+    console.info("[bhyt-import-timing]", JSON.stringify({ rows: lines.length, mode, ...timing_ms }));
+    return NextResponse.json({ ok: true, preview: true, ...summary, new_findings: drafts.filter(isNew).length, duplicates: drafts.filter((d) => !isNew(d)).length, sample: drafts.slice(0, 20), timing_ms });
+  }
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
   // Loại chi phí từng dòng: nhóm chi phí trong file (nếu có) → danh mục VTYT thầu → danh mục kỹ thuật.
   const groupOfItem = new Map<string, string>();
