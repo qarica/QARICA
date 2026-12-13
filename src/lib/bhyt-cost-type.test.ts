@@ -5,8 +5,10 @@ import { classifyCostType } from "./bhyt-cost-type";
 const lk = { supplyCodes: new Set(["n08.1"]), techniqueCodes: new Set(["03.0001.0001"]) };
 describe("tự phân loại loại chi phí theo từng dòng", () => {
   it("ưu tiên cột nhóm chi phí của file", () => {
-    expect(classifyCostType({ group_code: "3", item_code: "x" }, lk)).toBe("DRUG");
-    expect(classifyCostType({ group_code: "10", item_code: "x" }, lk)).toBe("SUPPLY");
+    // Chỉ các mã có căn cứ (1,2,3 = XN/CĐHA/TDCN). Mã 3 KHÔNG còn bị coi là thuốc; 10 chưa xác minh → rơi xuống tra danh mục theo mã.
+    expect(classifyCostType({ group_code: "3", item_code: "x" }, lk)).toBe("TECHNIQUE");
+    expect(classifyCostType({ group_code: "10", item_code: "x" }, lk)).toBeNull();
+    expect(classifyCostType({ group_code: "10", item_code: "n08.1" }, lk)).toBe("SUPPLY");
     expect(classifyCostType({ group_code: "01", item_code: "x" }, lk)).toBe("TECHNIQUE");
   });
   it("không có nhóm: khớp mã với danh mục VTYT thầu, rồi danh mục kỹ thuật", () => {

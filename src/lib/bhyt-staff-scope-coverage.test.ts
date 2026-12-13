@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import { runStaffScopeChecksDetailed, type StaffScopeDeps } from "./bhyt-staff-scope";
+import type { ReviewLine } from "./bhyt-review-engine";
+
+// Toàn bộ dữ liệu là tổng hợp, không có thông tin nhân sự thật.
+const L = (o: Partial<ReviewLine> = {}) => ({ case_ref: "C1", patient_code: "P1", department: "K1", item_code: "t1", item_name: "Kỹ thuật A", amount: 100, order_date: "2026-03-10", performing_staff: "S1", ordering_staff: "O1", ...o } as ReviewLine);
+const deps = (status: string, over: Partial<StaffScopeDeps> = {}): StaffScopeDeps => ({
+  resolvePractitioner: (c) => (c ? `pid-${c}` : null), pl1Of: new Map([["t1", "pl1"]]), catalogId: new Map([["pl1", "tid1"]]),
+  checkScope: async (_p, ids) => ids.map((technique_id) => ({ technique_id, status })), ...over,
+});
+
+describe("T06 phạm vi hành nghề — không bỏ qua âm thầm", () => {
+  it("OUT_OF_SCOPE sinh phát hiện; IN_SCOPE thì không; có văn bản cho phép thì không", async () => {
+    expect((await runStaffScopeChecksDetailed([L()], deps("OUT_OF_SCOPE"))).findings).toHaveLength(1);
+    expect((await runStaffScopeChecksDetailed([L()], deps("IN_SCOPE"))).findings).toHaveLength(0);
+    const r = await runStaffScopeChecksDetailed([L()], deps("OUT_OF_SCOPE", { hasAuthorization: () => true }));
+    expect(r.findings).toHaveLength(0); expect(r.coverage.byReason.AUTHORIZED_BY_DOCUMENT).toBe(1);
+  });
+  it("thiếu mã người thực hiện: xét người chỉ định (ghi rõ), không có cả hai thì ghi MISSING_PERFORMER", async () => {
+    const r = await runStaffScopeChecksDetailed([L({ performing_staff: "" }), L({ performing_staff: "", ordering_staff: "", case_ref: "C2" })], deps("OUT_OF_SCOPE"));
+    expect(r.findings).toHaveLength(1); expect(r.findings[0].description).toContain("người chỉ định");
+    expect(r.coverage.byReason.MISSING_PERFORMER).toBe(1);
+  });
+  it("người thực hiện được ưu tiên hơn người chỉ định", async () => {
+    const seen: string[] = [];
+    await runStaffScopeChecksDetailed([L()], deps("IN_SCOPE", { checkScope: async (p, ids) => { seen.push(p); return ids.map((technique_id) => ({ technique_id, status: "IN_SCOPE" })); } }));
+    expect(seen).toEqual(["pid-S1"]);
+  });
+  it("không ánh xạ nhân sự / mã trùng / không ánh xạ kỹ thuật → có lý do, không phải ngoài phạm vi", async () => {
+    const r = await runStaffScopeChecksDetailed([L({ performing_staff: "X" }), L({ performing_staff: "DUP" }), L({ item_code: "t1" })],
+      deps("OUT_OF_SCOPE", { resolvePractitioner: (c) => (c === "X" ? null : `pid-${c}`), isAmbiguous: (c) => c === "DUP", catalogId: new Map() }));
+    expect(r.findings).toHaveLength(0);
+    expect(r.coverage.byReason).toMatchObject({ PRACTITIONER_UNMAPPED: 1, PRACTITIONER_AMBIGUOUS: 1, TECHNIQUE_UNMAPPED: 1 });
+    expect(r.coverage.notAssessed).toBe(3); expect(r.coverage.referenceMissing.length).toBeGreaterThan(0);
+  });
+  it("thiếu danh mục phạm vi (NO_DATA / NO_SCOPE_CONFIG) → REFERENCE_MISSING, không kết luận", async () => {
+    for (const [st, reason] of [["NO_DATA", "SCOPE_CATALOG_MISSING"], ["NO_SCOPE_CONFIG", "SCOPE_NOT_CONFIGURED"]] as const) {
+      const r = await runStaffScopeChecksDetailed([L()], deps(st));
+      expect(r.findings).toHaveLength(0); expect(r.coverage.byReason[reason]).toBe(1); expect(r.coverage.referenceMissing).toHaveLength(1);
+    }
+  });
+  it("GPHN hết hạn so với NGÀY THỰC HIỆN, không dùng ngày hiện tại; thiếu ngày thì không kết luận", async () => {
+    const mk = (exp: string) => deps("OUT_OF_SCOPE", { licenseExpiry: () => exp });
+    expect((await runStaffScopeChecksDetailed([L({ order_date: "2026-03-10" })], mk("2026-03-01"))).coverage.byReason.LICENSE_EXPIRED_AT_SERVICE).toBe(1);
+    expect((await runStaffScopeChecksDetailed([L({ order_date: "2026-03-10" })], mk("2099-01-01"))).findings).toHaveLength(1);
+    expect((await runStaffScopeChecksDetailed([L({ order_date: "2026-03-10" })], mk("2026-03-10"))).findings).toHaveLength(1); // đúng ngày hết hạn vẫn còn hiệu lực
+    const r = await runStaffScopeChecksDetailed([L({ order_date: null })], mk("2099-01-01"));
+    expect(r.findings).toHaveLength(0); expect(r.coverage.byReason.LICENSE_DATE_UNKNOWN).toBe(1);
+  });
+  it("chưa xác định đăng ký KCB BHYT được ghi nhận, không chặn đánh giá", async () => {
+    const r = await runStaffScopeChecksDetailed([L()], deps("IN_SCOPE", { bhytRegistered: () => null }));
+    expect(r.coverage.byReason.BHYT_REGISTRATION_UNKNOWN).toBe(1); expect(r.coverage.byReason.IN_SCOPE).toBe(1);
+    expect(r.coverage.referenceMissing).toContain("Đăng ký KCB BHYT của người hành nghề");
+  });
+  it("RPC thiếu technique ID → lỗi bắt đầu bằng 'Không' (route trả nguyên văn)", async () => {
+    await expect(runStaffScopeChecksDetailed([L()], deps("x", { checkScope: async () => [] }))).rejects.toThrow(/^Không /);
+  });
+  it("trạng thái lạ hoặc mâu thuẫn không bị coi là ngoài phạm vi", async () => {
+    expect((await runStaffScopeChecksDetailed([L()], deps("WEIRD"))).coverage.byReason.UNRECOGNIZED_STATUS).toBe(1);
+    const r = await runStaffScopeChecksDetailed([L()], deps("x", { checkScope: async () => [{ technique_id: "tid1", status: "IN_SCOPE" }, { technique_id: "tid1", status: "OUT_OF_SCOPE" }] }));
+    expect(r.findings).toHaveLength(0); expect(r.coverage.byReason.UNRECOGNIZED_STATUS).toBe(1);
+  });
+  it("dòng không phải kỹ thuật không bị tính là thiếu dữ liệu", async () => {
+    const r = await runStaffScopeChecksDetailed([L({ item_code: "thuoc1" })], deps("OUT_OF_SCOPE"));
+    expect(r.coverage.byReason.NOT_TECHNIQUE_LINE).toBe(1); expect(r.coverage.notAssessed).toBe(0);
+  });
+  it("401 người × 301 kỹ thuật: mọi dòng được xét", async () => {
+    const lines = Array.from({ length: 401 }, (_, i) => L({ case_ref: `c${i}`, performing_staff: `s${i}`, item_code: `t${i % 301}` }));
+    const r = await runStaffScopeChecksDetailed(lines, deps("OUT_OF_SCOPE", { pl1Of: new Map(Array.from({ length: 301 }, (_, i) => [`t${i}`, `p${i}`])), catalogId: new Map(Array.from({ length: 301 }, (_, i) => [`p${i}`, `k${i}`])) }));
+    expect(r.findings).toHaveLength(401); expect(r.coverage.assessed).toBe(401);
+  });
+});

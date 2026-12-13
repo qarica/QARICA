@@ -202,7 +202,7 @@ export function runChronicVisitTypeChecks(extras: XmlExtras[], patientOfCase: Ma
     const icd = (group.map((x) => x.icd_main).find(Boolean) ?? "").trim().toUpperCase();
     const p = patientOfCase.get(ck);
     seen.add(ck);
-    if (!p || kcb !== "01" || !/^(E1[0-4]|I1[0-5])/.test(icd)) continue;
+    if (!p || (kcb ? kcb.replace(/^0+(?=\d)/, "").padStart(2, "0") : "") !== "01" || !/^(E1[0-4]|I1[0-5])/.test(icd)) continue;
     perPatient.set(p, [...(perPatient.get(p) ?? []), e]);
   }
   const out: FindingDraft[] = [];

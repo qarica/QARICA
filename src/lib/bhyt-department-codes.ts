@@ -1,4 +1,5 @@
 import { normDeptKey } from "./bhyt-review-engine";
+import { fetchAllRows } from "./bhyt-async";
 
 // Mã khoa trong dữ liệu HIS/XML (MA_KHOA, ví dụ "K03") → tên khoa của tổ chức. Cấu hình theo tổ chức (bảng bhyt_department_codes), không viết cứng.
 
@@ -26,17 +27,28 @@ export function translateDeptCode(raw: string | null | undefined, codeToName: Re
   return String(raw);
 }
 
-/** Đọc cấu hình mã khoa của tổ chức thành Map(mã chữ thường → tên khoa chữ thường). */
-export async function loadDeptCodeMap(admin: any, organizationId: string): Promise<Map<string, string>> {
-  const { data } = await admin.from("bhyt_department_codes").select("his_code,departments(name)").eq("organization_id", organizationId);
+export type DeptCodeRow = { code: string; name: string; from: string | null; to: string | null };
+/** Đọc đủ (phân trang) cấu hình mã khoa kèm kỳ hiệu lực; lỗi truy vấn → ném lỗi rõ thay vì coi như không có cấu hình. */
+export async function loadDeptCodeRows(admin: any, organizationId: string): Promise<DeptCodeRow[]> {
+  const data = await fetchAllRows<any>("cấu hình mã khoa", (a, b) => admin.from("bhyt_department_codes").select("his_code,effective_from,effective_to,departments(name)").eq("organization_id", organizationId).order("id").range(a, b));
+  const out: DeptCodeRow[] = [];
+  for (const r of data) { const name = Array.isArray(r.departments) ? r.departments[0]?.name : r.departments?.name; if (name) out.push({ code: String(r.his_code).trim().toLowerCase(), name: String(name).trim().toLowerCase(), from: r.effective_from ? String(r.effective_from).slice(0, 10) : null, to: r.effective_to ? String(r.effective_to).slice(0, 10) : null }); }
+  return out;
+}
+/** Map mã → tên khoa hiệu lực tại `date` (ISO). Có `date`: bỏ mã chưa hiệu lực / đã hết hiệu lực (→ không nhận dạng, không kết luận theo khoa). Không có `date`: dùng mọi mã (thiếu ngày dịch vụ thì không áp hiệu lực). Mã thiếu kỳ hiệu lực coi là không giới hạn (không bổ sung ngày giả định). */
+export function deptCodeMapAt(rows: readonly DeptCodeRow[], date?: string | null): Map<string, string> {
   const m = new Map<string, string>();
-  for (const r of (data ?? []) as any[]) { const name = Array.isArray(r.departments) ? r.departments[0]?.name : r.departments?.name; if (name) m.set(String(r.his_code).trim().toLowerCase(), String(name).trim().toLowerCase()); }
+  for (const r of rows) { if (date && ((r.from && date < r.from) || (r.to && date > r.to))) continue; m.set(r.code, r.name); }
   return m;
+}
+/** Đọc cấu hình mã khoa của tổ chức thành Map(mã chữ thường → tên khoa chữ thường), không xét hiệu lực. */
+export async function loadDeptCodeMap(admin: any, organizationId: string): Promise<Map<string, string>> {
+  return deptCodeMapAt(await loadDeptCodeRows(admin, organizationId));
 }
 
 /** Số giường thực kê theo tên khoa (đã chuẩn hóa nameKey), cộng các mã HIS cùng trỏ về một khoa. Rỗng nếu chưa nạp Mẫu 01. */
 export async function loadBedsByDept(admin: any, organizationId: string): Promise<Map<string, number>> {
-  const { data } = await admin.from("bhyt_department_codes").select("beds_actual,departments(name)").eq("organization_id", organizationId).not("beds_actual", "is", null);
+  const data = await fetchAllRows<any>("số giường theo khoa", (a, b) => admin.from("bhyt_department_codes").select("beds_actual,departments(name)").eq("organization_id", organizationId).not("beds_actual", "is", null).order("id").range(a, b));
   const m = new Map<string, number>();
   for (const r of (data ?? []) as any[]) {
     const name = Array.isArray(r.departments) ? r.departments[0]?.name : r.departments?.name;

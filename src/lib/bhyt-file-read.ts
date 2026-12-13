@@ -1,6 +1,6 @@
 import { normHeader } from "./technique-sources";
 import { csvToRows } from "./xlsx-rows";
-import { findLinesHeader, itemCodeColumns, itemNameColumns, departmentColumns, locateColumns } from "./bhyt-review-engine";
+import { aliasColumns, findLinesHeader, itemCodeColumns, itemNameColumns, departmentColumns, locateColumns, LINE_ALIASES } from "./bhyt-review-engine";
 import { locateXmlColumns } from "./bhyt-xml-standard";
 
 // Đọc file xuất từ HIS ngay trên trình duyệt rồi gửi lên theo từng phần nhỏ: file lớn (hàng chục nghìn dòng) vượt giới hạn 4,5 MB
@@ -54,6 +54,7 @@ export function chunkRows(rows: unknown[][], opts: { maxRows?: number; maxBytes?
   const cols = locateColumns(rows[h] ?? []);
   // Có mã người bệnh: gom mọi lượt của cùng một người vào một lô (để dò khoảng cách giữa các lần khám); không thì gom theo ca.
   const caseIdx = cols.patient_code ?? cols.case_ref;
+  const refIdx = cols.case_ref;
   const chunks: unknown[][][] = [];
   let cur: unknown[][] = [], bytes = 0;
   const caseOf = (r: unknown[]) => (caseIdx === undefined ? "" : String(r?.[caseIdx] ?? "").trim());
@@ -65,7 +66,9 @@ export function chunkRows(rows: unknown[][], opts: { maxRows?: number; maxBytes?
     const prev = cur[cur.length - 1];
     const overflow = cur.length >= maxRows || bytes + size > maxBytes;
     const hardOverflow = cur.length >= maxRows * 3 || bytes + size > maxBytes * 2; // một ca quá lớn: buộc phải cắt
-    if (cur.length && ((overflow && (!prev || caseOf(prev) !== caseOf(r))) || hardOverflow)) { chunks.push([...header, ...cur]); cur = []; bytes = 0; }
+    // Cắt cứng (một người bệnh quá lớn) vẫn không được cắt ngang MỘT CA (MA_LK): chỉ cắt ở ranh giới ca.
+    const sameRef = !!prev && refIdx !== undefined && String(prev[refIdx] ?? "").trim() === String(r[refIdx] ?? "").trim();
+    if (cur.length && ((overflow && (!prev || caseOf(prev) !== caseOf(r))) || (hardOverflow && !sameRef))) { chunks.push([...header, ...cur]); cur = []; bytes = 0; }
     cur.push(r); bytes += size;
   }
   if (cur.length) chunks.push([...header, ...cur]);
@@ -76,7 +79,7 @@ export function chunkRows(rows: unknown[][], opts: { maxRows?: number; maxBytes?
 export function pruneUnusedColumns(rows: unknown[][]): unknown[][] {
   const h = findLinesHeader(rows);
   const header = rows[h] ?? [];
-  const keep = new Set<number>([...Object.values(locateColumns(header)), ...itemCodeColumns(header), ...departmentColumns(header), ...itemNameColumns(header), ...Object.values(locateXmlColumns(header))].filter((i): i is number => typeof i === "number"));
+  const keep = new Set<number>([...Object.values(locateColumns(header)), ...itemCodeColumns(header), ...departmentColumns(header), ...itemNameColumns(header), ...aliasColumns(header, LINE_ALIASES.performing_staff), ...aliasColumns(header, LINE_ALIASES.ordering_staff), ...Object.values(locateXmlColumns(header))].filter((i): i is number => typeof i === "number"));
   if (!keep.size || keep.size >= header.length) return rows;
   const idx = [...keep].sort((a, b) => a - b);
   return rows.map((r) => (r ? idx.map((i) => r[i] ?? null) : r));

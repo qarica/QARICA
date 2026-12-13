@@ -1,3 +1,4 @@
+import { isSupplyGroup } from "./bhyt-ma-nhom";
 import { normHeader } from "./technique-sources";
 import { icdMatches } from "./bhyt-review-engine";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
@@ -65,6 +66,8 @@ const LIPID_DRUG = /(statin|fenofibrat|gemfibrozil|ezetimib|omega ?3|niacin|cole
 
 type NeedRule = { id: string; label: string; todo: string; risk: FindingDraft["risk_level"]; test: (k: string) => boolean; satisfied: (ctx: { codes: string[]; names: string[]; line: ReviewLine }) => boolean; basis: string };
 const anyName = (names: string[], r: RegExp) => names.some((n) => r.test(n));
+/** Quy tắc cần ICD để xét chỉ định (thiếu ICD → không kết luận). Các quy tắc còn lại xét theo dịch vụ/thuốc đi kèm trong dữ liệu nhập. */
+const ICD_NEED = new Set(["LIPID_PANEL_NO_DISORDER", "HBSAG_HCV_RAPID_NO_LIVER_DISEASE", "COAGULATION_NO_SURGERY_TRANSFUSION", "TROPONIN_NO_CARDIAC", "PRO_GRP_NO_SCLC", "ALPHA_CHYMOTRYPSIN_NO_EDEMA_CAUSE"]);
 const NEED_RULES: NeedRule[] = [
   { id: "LIPID_PANEL_NO_DISORDER", label: "Bộ mỡ máu khi không có rối loạn lipid máu và không dùng thuốc hạ mỡ máu", todo: "Đối chiếu hồ sơ: nếu không có chẩn đoán rối loạn lipid máu và không dùng thuốc mỡ máu thì giảm trừ.", risk: "LOW",
     test: (k) => /(cholesterol toan phan|triglycerid|hdl|ldl)/.test(k), satisfied: ({ codes, names }) => hasIcd(codes, ["E78"]) || anyName(names, LIPID_DRUG), basis: "Chuyên đề xét nghiệm: không phù hợp chỉ định ở người bệnh không có chẩn đoán rối loạn lipid và không dùng thuốc mỡ máu" },
@@ -118,7 +121,9 @@ const DRUG_ICD: DrugIcd[] = [
 // ---------- An toàn thuốc theo dữ liệu tham chiếu (PL2/PL3/danh mục tương tác thuốc–bệnh) ----------
 const NOT_A_DRUG = /^(dinh luong|xet nghiem|chup|sieu am|noi soi|phau thuat|thu thuat|kham|giuong|ghi |do |test |dien |nuoi cay|huyet do|tong phan tich|truyen mau|vat tu|bom tiem|kim )/;
 const hasDrug = (k: string, d: DrugName) => d.every((p) => ` ${k} `.includes(` ${p} `));
-const isDrugLine = (k: string) => !NOT_A_DRUG.test(k);
+/** Mã dịch vụ kỹ thuật dạng TT 23 (vd 02.0259.0137): dòng mang mã này là DVKT, không phải thuốc dù tên chứa tên hoạt chất. */
+const DVKT_CODE = /^\d{1,2}\.\d{4}(\.|_|$)/;
+const isDrugLine = (k: string, l?: ReviewLine) => !NOT_A_DRUG.test(k) && !(l && DVKT_CODE.test((l.item_code ?? "").trim()));
 const ageAt = (birth: string | null | undefined, ref: string | null | undefined) => {
   if (!birth || !ref) return null;
   const b = Date.parse(`${birth.slice(0, 10)}T00:00:00Z`); const r = Date.parse(`${ref.slice(0, 10)}T00:00:00Z`);
@@ -217,7 +222,6 @@ export const basicSalaryOn = (day: string): number | null => {
   for (const r of BASIC_SALARY_BY_DATE) if (day >= r.from) cur = r.amount;
   return cur;
 };
-const VTYT_CAP_GROUPS = new Set(["9", "10"]);
 const VTYT_CAP_MONTHS = 45;
 
 const mk = (l: ReviewLine, rule_code: string, risk: FindingDraft["risk_level"], description: string, amount: number | null = amountOf(l)): FindingDraft => ({
@@ -311,8 +315,10 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
     // Dịch vụ cần bệnh/thuốc/dịch vụ đi kèm.
     for (const rule of NEED_RULES) for (const { l, k } of keyed) {
       if (!rule.test(k)) continue;
+      // Quy tắc phụ thuộc ICD: ca không có ICD nào thì KHÔNG đủ dữ liệu để kết luận "không có chỉ định".
+      if (!codes.length && ICD_NEED.has(rule.id)) continue;
       if (rule.satisfied({ codes, names, line: l })) continue;
-      out.push(mk(l, `LAB_NEED_${rule.id}`, rule.risk, `${rule.label}: ICD của ca ${codes.length ? codes.join(", ") : "(trống)"}. Cơ sở: ${rule.basis}.`));
+      out.push(mk(l, `LAB_NEED_${rule.id}`, rule.risk, `${rule.label}: ICD của ca ${codes.length ? codes.join(", ") : "(trống)"}; chỉ xét trong dữ liệu đã nhập — dịch vụ/thuốc đi kèm nằm ngoài file hoặc ngoài đợt nhập sẽ không thấy được, cần đối chiếu hồ sơ. Cơ sở: ${rule.basis}.`));
     }
     // Nuôi cấy sát ngày ra viện (≤ 1 ngày) — không nhằm mục đích điều trị.
     for (const { l, k } of keyed) {
@@ -323,7 +329,7 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
 
 
     // An toàn thuốc theo dữ liệu tham chiếu dùng chung.
-    const drugLines = keyed.filter((x) => isDrugLine(x.k));
+    const drugLines = keyed.filter((x) => isDrugLine(x.k, x.l));
     for (const { l, k } of drugLines) {
       for (const c of DRUG_CONTRA_ICD) {
         if (!c.drugs.some((d) => hasDrug(k, d))) continue;
@@ -352,15 +358,17 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
 
     // Thuốc: chỉ định / chống chỉ định theo ICD của ca.
     const hasSurgery = names.some((n) => NEED_DRUG_ICD_SKIP_SURGERY.test(n));
-    for (const rule of DRUG_ICD) for (const { l, k } of keyed) {
+    // Chỉ áp cho dòng thuốc (không phải DVKT/xét nghiệm có tên chứa hoạt chất). Danh sách chống chỉ định (deny) và chỉ định (allow) kiểm ĐỘC LẬP:
+    // rule có cả hai (vd diacerein: allow M16/M17, deny K70–K77) báo khi trúng deny HOẶC không trúng allow; thiếu ICD của ca thì không kết luận.
+    for (const rule of DRUG_ICD) for (const { l, k } of drugLines) {
       if (!rule.test.test(k)) continue;
       if (rule.skipIfSurgery && hasSurgery) continue;
+      if (!codes.length) continue;
       const code = `DRUG_${rule.deny ? "CONTRA" : "INDIC"}_${rule.id}`;
-      if (rule.deny) {
-        const hit = codes.find((c) => rule.deny!.some((p) => icdMatches(c, p)));
-        if (hit) out.push(mk(l, code, "HIGH", `${rule.label}: ca có ICD ${hit}. Cơ sở: ${rule.basis}.`));
-      } else if (rule.allow && codes.length && !codes.some((c) => rule.allow!.some((p) => icdMatches(c, p)))) {
-        out.push(mk(l, code, "MEDIUM", `${rule.label}: ICD của ca ${codes.join(", ")} không thuộc nhóm ${rule.allow.slice(0, 6).join(", ")}${rule.allow.length > 6 ? "…" : ""}. Cơ sở: ${rule.basis}.`));
+      const hit = rule.deny ? codes.find((c) => rule.deny!.some((p) => icdMatches(c, p))) : undefined;
+      if (hit) { out.push(mk(l, code, "HIGH", `${rule.label}: ca có ICD ${hit} thuộc nhóm chống chỉ định. Cơ sở: ${rule.basis} (cần đối chiếu hồ sơ).`)); continue; }
+      if (rule.allow && !codes.some((c) => rule.allow!.some((p) => icdMatches(c, p)))) {
+        out.push(mk(l, code, rule.deny ? "HIGH" : "MEDIUM", `${rule.label}: ICD của ca ${codes.join(", ")} không thuộc nhóm chỉ định ${rule.allow.slice(0, 6).join(", ")}${rule.allow.length > 6 ? "…" : ""}. Cơ sở: ${rule.basis} (cần đối chiếu hồ sơ).`));
       }
     }
   }
@@ -395,7 +403,7 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
   // TT 24/2025 khoản 3a: tổng chi phí thiết bị y tế một lần dùng DVKT không quá 45 tháng lương cơ sở. File HIS không có liên kết VTYT→DVKT nên gộp theo ngày y lệnh của đợt (xấp xỉ).
   const vtytDay = new Map<string, { sum: number; first: ReviewLine; day: string }>();
   for (const l of lines) {
-    if (!l.group_code || !VTYT_CAP_GROUPS.has(l.group_code.trim())) continue;
+    if (!l.group_code || !isSupplyGroup(l.group_code)) continue; // VTYT xác định theo bảng MA_NHOM chung (chưa nạp → không kết luận)
     const day = (l.order_date ?? l.discharge_date ?? "").slice(0, 10); const a = amountOf(l);
     if (!day || day < TT24_EFFECTIVE || a === null) continue;
     const k = `${l.case_ref.toLowerCase()}|${day}`; const cur = vtytDay.get(k);
@@ -417,7 +425,7 @@ export function countAgeUnassessable(lines: ReviewLine[]): number {
   let n = 0;
   for (const l of lines) {
     const k = norm(l);
-    if (!k || !isDrugLine(k)) continue;
+    if (!k || !isDrugLine(k, l)) continue;
     const ageRule = DRUG_MIN_AGE.some((a) => a.drugs.some((d) => hasDrug(k, d))) || MAX_AGE.some((m) => m.test.test(k));
     if (ageRule && lineAge(l) === null) n++;
   }

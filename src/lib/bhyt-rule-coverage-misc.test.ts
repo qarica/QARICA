@@ -4,6 +4,8 @@ import { runSharedBedChecks } from "./bhyt-shared-bed";
 import { parseXmlExtras, runChronicVisitTypeChecks } from "./bhyt-xml-standard";
 import { runReferenceChecks } from "./bhyt-reference-rules";
 import { runStaffScopeChecks } from "./bhyt-staff-scope";
+import { applyAssumedMaNhom } from "./test-ma-nhom";
+applyAssumedMaNhom();
 import { buildRuleCatalog } from "./bhyt-rule-catalog";
 
 const B = (o: object) => ({ case_ref: "A", patient_code: "A", department: "Khoa Nội", item_code: "37.8B00.0001", item_name: "Ngày giường", bed_code: "H.1.001", quantity: 1, unit_price: 300000, benefit_rate: 80, pay_ratio: 100, order_at: "2026-12-10T00:00", result_at: "2026-12-10T23:59", ...o });
@@ -66,7 +68,7 @@ describe("REF_STAFF_OUT_OF_SCOPE", () => {
     expect(calls).toEqual([["P2", "TECH-A"]]);
   });
   it("route import dùng hàm này", () => {
-    expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain("runStaffScopeChecks(normLines");
+    expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain("runStaffScopeChecksDetailed(normLines");
   });
 });
 

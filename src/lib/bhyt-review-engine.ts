@@ -12,6 +12,10 @@ export type ResolverContext = {
   icdRules: Map<string, string[]>;
   /** Mã mục (chữ thường) → khoa (chữ thường) đã được duyệt thực hiện kỹ thuật đó. Chỉ gồm mã đã khớp danh mục kỹ thuật. */
   approvedDepartments: Map<string, Set<string>>;
+  /** Mã mục → khoa → ngày hiệu lực (ISO) của quyết định duyệt; null = bản ghi duyệt THIẾU ngày hiệu lực (không giả định ngày). Có thì mới xét "được duyệt nhưng chưa có hiệu lực". */
+  approvalEffective?: Map<string, Map<string, string | null>>;
+  /** Mã mục → các mức giá BHYT kèm kỳ hiệu lực (from/to ISO, null = không rõ). Có thì giá được chọn THEO NGÀY DỊCH VỤ; không có kỳ rõ ràng hoặc chồng lấn mâu thuẫn → không kết luận. */
+  pricePeriods?: Map<string, { from: string | null; to: string | null; price: number }[]>;
   /** Mã mục (chữ thường) thuộc chương cận lâm sàng do khoa khác thực hiện: không so khoa chỉ định với khoa được duyệt. */
   skipDeptCheck?: Set<string>;
   /** Mã mục (chữ thường) → ICD chống chỉ định (quy tắc theo mã). */
@@ -23,6 +27,16 @@ export type ResolverContext = {
   /** Giới hạn số lượng theo ngày/ca (cấu hình theo dịch vụ hoặc nhóm). */
   limits?: ReviewLimit[];
 };
+/** Giá trần theo NGÀY DỊCH VỤ. Có kỳ hiệu lực → chỉ nhận mức có `from` rõ ràng bao phủ ngày dịch vụ; >1 mức khác nhau cùng bao phủ, hoặc không mức nào bao phủ, hoặc thiếu ngày dịch vụ → undefined (không kết luận, không chọn tùy tiện). Không có kỳ → dùng giá duy nhất đã được route kiểm không mâu thuẫn. */
+export function resolveCeiling(ctx: Pick<ResolverContext, "priceCeiling" | "pricePeriods">, code: string, date: string | null | undefined): number | undefined {
+  const periods = ctx.pricePeriods?.get(code);
+  if (!periods?.length) return ctx.priceCeiling.get(code);
+  if (!date) return undefined;
+  if (periods.some((p) => !p.from) && new Set(periods.map((p) => p.price)).size > 1) return undefined; // có bản ghi THIẾU ngày hiệu lực và giá khác nhau → không chọn tùy tiện
+  const hit = periods.filter((p) => p.from && p.from <= date && (!p.to || date <= p.to));
+  const prices = new Set(hit.map((p) => p.price));
+  return prices.size === 1 ? [...prices][0] : undefined;
+}
 export type ReviewLimit = { scope: "CASE_DAY" | "CASE" | "FACILITY_DAY"; match_type: "CODE" | "PREFIX" | "NAME"; match_value: string; max_quantity: number; note?: string | null };
 export function limitMatches(l: ReviewLimit, line: { item_code: string; item_name?: string | null }): boolean {
   if (l.match_type === "CODE") return line.item_code.toLowerCase() === l.match_value.toLowerCase();
@@ -162,6 +176,30 @@ export const itemNameColumns = (header: unknown[]): number[] => {
 };
 const deptAlt = (r: unknown[], deptCols: number[], primary: number | undefined): { department_alt?: string[] } => { const alt = deptCols.filter((i) => i !== primary).map((i) => text(r[i])).filter(Boolean); return alt.length ? { department_alt: alt } : {}; };
 const codeOf = (r: unknown[], itemCols: number[], fallback: unknown) => { for (const i of itemCols) { const v = text(r[i]); if (v) return v; } return text(fallback); };
+/** Cột mã đã cấp mã cho dòng này (ô không rỗng đầu tiên theo thứ tự ưu tiên); null nếu mã lấy từ cột dự phòng. */
+const codeColumnOf = (r: unknown[], itemCols: number[]): number | null => { for (const i of itemCols) if (text(r[i])) return i; return null; };
+/**
+ * Chọn cặp mã–tên THEO LOẠI CHI PHÍ: mã lấy từ cột "MA_<loại>" thì tên chỉ lấy từ cột "TEN_<loại>" tương ứng, rồi tới cột tên chung "TEN_CP".
+ * Không lấy tên của loại khác (vd mã DVKT ghép TEN_VAT_TU/TEN_THUOC). Cột mã không có loại rõ ràng (MA trần) → giữ cách cũ (mọi cột tên theo thứ tự ưu tiên).
+ */
+export function pairedNameColumns(header: unknown[], codeCol: number | null, allNameCols: number[]): number[] {
+  if (codeCol === null) return allNameCols;
+  const norm = header.map((h) => normHeader(text(h)));
+  const code = norm[codeCol] ?? "";
+  const m = /^ma (dich vu|thuoc|vtyt|vat tu|dvkt|muc|cp)$/.exec(code);
+  if (!m) return allNameCols;
+  const kind = m[1];
+  const pair = norm.flatMap((n, i) => (n === `ten ${kind}` ? [i] : []));
+  const generic = norm.flatMap((n, i) => ((n === "ten cp" && kind !== "cp") || n === "ten" ? [i] : []));
+  return [...pair, ...generic];
+}
+/** Mọi cột của một chỉ tiêu theo thứ tự ưu tiên bí danh (mã trước, tên sau) để dự phòng TỪNG DÒNG khi ô ưu tiên rỗng. */
+export function aliasColumns(header: unknown[], aliases: readonly string[]): number[] {
+  const norm = header.map((h) => normHeader(text(h)));
+  const out: number[] = [];
+  for (const alias of aliases) norm.forEach((n, i) => { if (n === alias && !out.includes(i)) out.push(i); });
+  return out;
+}
 
 export function parseReviewLines(rows: unknown[][]): { lines: ReviewLine[]; skipped: number; columns: string[]; missing: string[] } {
   const h = findLinesHeader(rows);
@@ -173,14 +211,18 @@ export function parseReviewLines(rows: unknown[][]): { lines: ReviewLine[]; skip
   const itemCols = itemCodeColumns(rows[h] ?? []);
   const deptCols = departmentColumns(rows[h] ?? []);
   const nameCols = itemNameColumns(rows[h] ?? []);
+  // Người thực hiện/chỉ định: ưu tiên cột MÃ, dự phòng TỪNG DÒNG sang cột tên khi ô mã của dòng rỗng (không dựa một cột duy nhất cho cả file).
+  const perfCols = aliasColumns(rows[h] ?? [], LINE_ALIASES.performing_staff); const ordCols = aliasColumns(rows[h] ?? [], LINE_ALIASES.ordering_staff);
   // File XML BHXH có thêm cột bệnh kèm theo (MA_BENHKHAC): gộp vào ICD của ca.
   const otherIcd = (rows[h] ?? []).flatMap((c, i) => i !== cols.icd && ["ma benhkhac", "ma benh khac", "ma benh kem theo", "ma benh kt"].includes(normHeader(text(c))) ? [i] : []);
   const cell = (r: unknown[], f: keyof ReviewLine) => (cols[f] === undefined ? undefined : r[cols[f]!]);
   for (const r of rows.slice(h + 1)) {
     if (!r || !r.some((c) => text(c))) continue;
     const case_ref = text(cell(r, "case_ref")); const item_code = codeOf(r, itemCols, cell(r, "item_code"));
+    const codeCol = codeColumnOf(r, itemCols);
+    const rowName = codeOf(r, pairedNameColumns(rows[h] ?? [], codeCol, nameCols), codeCol === null ? cell(r, "item_name") : "") || null;
     if (!case_ref || !item_code) { skipped++; continue; }
-    lines.push({ case_ref, item_code, patient_code: text(cell(r, "patient_code")) || null, department: text(cell(r, "department")) || null, ...deptAlt(r, deptCols, cols.department), icd: [text(cell(r, "icd")), ...otherIcd.map((i) => text(r[i]))].filter(Boolean).join(";").toUpperCase() || null, item_name: codeOf(r, nameCols, cell(r, "item_name")) || null, quantity: parseNumber(cell(r, "quantity")), unit_price: parseNumber(cell(r, "unit_price")), amount: parseNumber(cell(r, "amount")), order_date: parseDate(cell(r, "order_date")), ordering_staff: text(cell(r, "ordering_staff")) || null, performing_staff: text(cell(r, "performing_staff")) || null, ...extraOf((f) => cell(r, f)) });
+    lines.push({ case_ref, item_code, patient_code: text(cell(r, "patient_code")) || null, department: text(cell(r, "department")) || null, ...deptAlt(r, deptCols, cols.department), icd: [text(cell(r, "icd")), ...otherIcd.map((i) => text(r[i]))].filter(Boolean).join(";").toUpperCase() || null, item_name: rowName, quantity: parseNumber(cell(r, "quantity")), unit_price: parseNumber(cell(r, "unit_price")), amount: parseNumber(cell(r, "amount")), order_date: parseDate(cell(r, "order_date")), ordering_staff: codeOf(r, ordCols, cell(r, "ordering_staff")) || null, performing_staff: codeOf(r, perfCols, cell(r, "performing_staff")) || null, ...extraOf((f) => cell(r, f)) });
   }
   return { lines, skipped, columns: Object.keys(cols), missing };
 }
@@ -198,19 +240,22 @@ export function parseFlaggedLines(rows: unknown[][]): { lines: ReviewLine[]; ski
   const cell = (r: unknown[], f: keyof ReviewLine) => (cols[f] === undefined ? undefined : r[cols[f]!]);
   const itemCols = itemCodeColumns(rows[h] ?? []);
   const nameCols = itemNameColumns(rows[h] ?? []);
+  // Người thực hiện/chỉ định: ưu tiên cột MÃ, dự phòng TỪNG DÒNG sang cột tên khi ô mã của dòng rỗng (không dựa một cột duy nhất cho cả file).
+  const perfCols = aliasColumns(rows[h] ?? [], LINE_ALIASES.performing_staff); const ordCols = aliasColumns(rows[h] ?? [], LINE_ALIASES.ordering_staff);
   const num = (v: unknown) => { const n = Number(String(v ?? "").replace(/,/g, "")); return Number.isFinite(n) && text(v) !== "" ? n : null; };
   const lines: ReviewLine[] = []; let skipped = 0;
   for (const r of rows.slice(h + 1)) {
     if (!r || !r.some((c) => text(c))) continue;
     const case_ref = text(cell(r, "case_ref"));
     if (!case_ref) { skipped++; continue; }
-    const item_name = codeOf(r, nameCols, cell(r, "item_name")) || null;
+    const codeCol = codeColumnOf(r, itemCols);
+    const item_name = codeOf(r, pairedNameColumns(rows[h] ?? [], codeCol, nameCols), codeCol === null ? cell(r, "item_name") : "") || null;
     const item_code = codeOf(r, itemCols, cell(r, "item_code")) || (item_name ? item_name.slice(0, 60) : "KHONG_MA");
     const date = parseDate(cell(r, "order_date")) ?? "";
     const rdate = parseDate(cell(r, "result_date")) ?? "";
     lines.push({ case_ref, result_date: /^\d{4}-\d{2}-\d{2}$/.test(rdate) ? rdate : null, item_code, item_name, patient_code: text(cell(r, "patient_code")) || null, department: text(cell(r, "department")) || null, icd: text(cell(r, "icd")).toUpperCase() || null,
       quantity: num(cell(r, "quantity")), unit_price: num(cell(r, "unit_price")), amount: num(cell(r, "amount")), refused_amount: num(cell(r, "refused_amount")), order_date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null,
-      ordering_staff: text(cell(r, "ordering_staff")) || null, performing_staff: text(cell(r, "performing_staff")) || null, ...extraOf((f) => cell(r, f)) });
+      ordering_staff: codeOf(r, ordCols, cell(r, "ordering_staff")) || null, performing_staff: codeOf(r, perfCols, cell(r, "performing_staff")) || null, ...extraOf((f) => cell(r, f)) });
   }
   return { lines, skipped, note, missing: [] };
 }
@@ -244,7 +289,7 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDra
       groupAmount.set(key, (groupAmount.get(key) ?? 0) + (lineAmount(l) ?? 0)); if (!firstAmount.has(key)) firstAmount.set(key, lineAmount(l) ?? 0);
     }
     // 2) Đơn giá vượt trần BHYT theo Nghị quyết.
-    const ceiling = ctx.priceCeiling.get(code);
+    const ceiling = resolveCeiling(ctx, code, l.order_date);
     if (ceiling !== undefined && l.unit_price !== null && l.unit_price > ceiling) {
       out.push({ case_ref: l.case_ref, department: l.department, rule_code: "PRICE_ABOVE_NQ", issue_type: "SAI_MA_DICH_VU", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff,
         amount_at_risk: (l.unit_price - ceiling) * (l.quantity ?? 1), description: `Đơn giá ${l.unit_price.toLocaleString("vi-VN")} vượt giá BHYT theo NQ ${ceiling.toLocaleString("vi-VN")}.` });
@@ -265,7 +310,14 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDra
     }
     // 4) Kỹ thuật chưa được duyệt cho khoa chỉ định (chỉ xét mã đã khớp danh mục kỹ thuật).
     const approved = ctx.approvedDepartments.get(code);
-    if (approved && l.department && !ctx.skipDeptCheck?.has(code) && !approved.has(l.department.toLowerCase())) {
+    const notYetEffective = (() => {
+      if (!approved || !l.department || ctx.skipDeptCheck?.has(code) || !approved.has(l.department.toLowerCase()) || !l.order_date) return null;
+      const eff = ctx.approvalEffective?.get(code)?.get(l.department.toLowerCase());
+      return eff && l.order_date < eff ? eff : null; // thiếu ngày hiệu lực (null/undefined) → không kết luận
+    })();
+    if (notYetEffective) {
+      out.push({ case_ref: l.case_ref, department: l.department, rule_code: "TECHNIQUE_NOT_APPROVED_FOR_DEPT", issue_type: "KY_THUAT_NGOAI_DANH_MUC", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: lineAmount(l), description: `Kỹ thuật được duyệt cho khoa ${l.department} nhưng quyết định duyệt có hiệu lực từ ${notYetEffective}, sau ngày thực hiện ${l.order_date}; cần đối chiếu quyết định duyệt.` });
+    } else if (approved && l.department && !ctx.skipDeptCheck?.has(code) && !approved.has(l.department.toLowerCase())) {
       out.push({ case_ref: l.case_ref, department: l.department, rule_code: "TECHNIQUE_NOT_APPROVED_FOR_DEPT", issue_type: "KY_THUAT_NGOAI_DANH_MUC", risk_level: "HIGH", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: lineAmount(l), description: `Kỹ thuật chưa được duyệt cho ${/^(khoa|phong|don vi|to)\b/.test(normHeader(l.department ?? "")) ? "" : "khoa "}${l.department}.` });
     }
   }

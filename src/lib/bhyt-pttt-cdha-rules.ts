@@ -1,3 +1,4 @@
+import { isProcedureGroup } from "./bhyt-ma-nhom";
 import { normHeader } from "./technique-sources";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 import type { PairRule } from "./bhyt-dvkt-rules";
@@ -79,7 +80,7 @@ export function runPtttCdhaChecks(lines: ReviewLine[]): FindingDraft[] {
   for (const g of byCase.values()) {
     const keyed = g.map((l) => ({ l, k: norm(l) })).filter((x) => x.k);
     // Nhiều phẫu thuật/thủ thuật cùng ngày: dịch vụ giá cao nhất 100%, các dịch vụ sau phải giảm tỷ lệ.
-    const procs = keyed.filter((x) => x.l.pay_ratio !== null && x.l.pay_ratio !== undefined && (x.l.group_code === "8" || x.l.group_code === "9" || /^phau thuat/.test(x.k)));
+    const procs = keyed.filter((x) => x.l.pay_ratio !== null && x.l.pay_ratio !== undefined && (isProcedureGroup(x.l.group_code) || /^phau thuat/.test(x.k)));
     const perDay = new Map<string, typeof procs>();
     for (const p of procs.filter((x) => x.l.order_date)) perDay.set(p.l.order_date ?? "", [...(perDay.get(p.l.order_date ?? "") ?? []), p]);
     for (const [day, ps] of perDay) {

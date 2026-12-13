@@ -1,0 +1,22 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+// T18 – xóa theo lô: kiểm cấu trúc API (không chạy DB thật).
+const src = readFileSync("src/app/api/bhyt-review/batches/route.ts", "utf8");
+const del = src.slice(src.indexOf("export async function DELETE"));
+describe("T18 – xóa một lô nhập", () => {
+  it("cần quyền quản lý + phạm vi toàn viện + gõ đúng tên lô", () => {
+    expect(del).toContain('bhytApiContext("bhyt_review.manage")'); expect(del).toContain("ctx.scope.all"); expect(del).toContain("clean(b.confirm) !== String(batch.label)");
+  });
+  it("mọi truy vấn xóa/đếm đều khóa organization_id và đúng lô; chỉ đụng 2 bảng vận hành", () => {
+    const deletes = [...del.matchAll(/from\("([a-z_]+)"\)\.delete\(\)([^;]*);/g)];
+    expect(deletes.map((m) => m[1]).sort()).toEqual(["bhyt_import_batches", "bhyt_review_findings"]);
+    for (const m of deletes) expect(m[2]).toContain('eq("organization_id", ctx.organizationId)');
+    expect(deletes.find((m) => m[1] === "bhyt_review_findings")![2]).toContain('eq("batch_id", id)');
+  });
+  it("không xóa danh mục dùng chung/cấu hình", () => {
+    for (const t of ["bhyt_review_rules", "bhyt_review_rule_settings", "bhyt_department_codes", "bhyt_reference_items", "technique_", "bhyt_vtyt_catalog", "bhyt_review_limits"]) expect(del).not.toContain(t);
+  });
+  it("ghi nhật ký kiểm toán trước khi xóa", () => { expect(del.indexOf("BHYT_BATCH_DELETE")).toBeLessThan(del.indexOf(".delete()")); });
+  it("danh sách lô/nhóm lỗi không còn bị cắt im lặng (limit 300 / 30000)", () => { expect(src).not.toContain(".limit(300)"); expect(src).not.toContain("from < 30000"); });
+});

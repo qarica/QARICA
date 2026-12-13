@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { runInpatientChecks, INPATIENT_RULE_LABEL } from "./bhyt-inpatient-rules";
 import { caseGuide } from "./bhyt-explain";
+import { applyAssumedMaNhom } from "./test-ma-nhom";
+applyAssumedMaNhom();
 import { readFileSync } from "node:fs";
 
 const L = (o: object) => ({ case_ref: "LK1", patient_code: "BN1", department: "Khoa Nội", icd: null, item_code: "X", item_name: "Dịch vụ", quantity: 1, unit_price: 200000, amount: 200000, order_date: "2026-12-10", ordering_staff: null, performing_staff: null, ...o });
@@ -28,7 +30,7 @@ describe("PL2 tiền giường", () => {
   });
   it("nằm viện ≤ 4 giờ có tiền giường; < 24 giờ chỉ 1 giường", () => {
     expect(rules([bed({ admit_at: "2026-12-10T08:00", discharge_at: "2026-12-10T11:30" })])).toEqual(["BED_SHORT_STAY"]);
-    const f = run([bed({ admit_at: "2026-12-10T08:00", discharge_at: "2026-12-11T06:00", quantity: 2 })]);
+    const f = run([bed({ admit_at: "2026-12-10T08:00", discharge_at: "2026-12-11T06:00", quantity: 2, pay_ratio: 100 })]);
     expect(f.map((x) => x.rule_code)).toContain("BED_SHORT_STAY");
     expect(f.find((x) => x.rule_code === "BED_SHORT_STAY")?.amount_at_risk).toBe(200000);
     expect(rules([bed({ admit_at: "2026-12-10T08:00", discharge_at: "2026-12-11T06:00", quantity: 1 })])).toEqual([]);

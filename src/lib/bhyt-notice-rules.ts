@@ -24,6 +24,8 @@ const code = (l: ReviewLine) => l.item_code.toLowerCase();
 const amountOf = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
 
 const isIntervEndo = (l: ReviewLine) => /noi soi/.test(k(l)) && /(cat polyp|cam mau|lay di vat|can thiep)/.test(k(l)) && !/mui|xoang/.test(k(l));
+/** Nội soi can thiệp cùng cơ quan với nội soi chẩn đoán đại/trực tràng: tên phải nêu rõ đại/trực/sigma; nội soi can thiệp dạ dày hoặc không nêu cơ quan thì không ghép. */
+const isIntervColon = (l: ReviewLine) => isIntervEndo(l) && /(dai trang|truc trang|dai truc|sigma|\bdai\b|\btruc\b)/.test(k(l));
 const isDiagColonEndo = (l: ReviewLine) => /noi soi (dai|truc|sigma)/.test(k(l)) && !/(cat polyp|cam mau|lay di vat|can thiep)/.test(k(l));
 const isSinus = (l: ReviewLine) => /noi soi mo xoang/.test(k(l));
 const isNasalPolyp = (l: ReviewLine) => /cat polyp mui/.test(k(l));
@@ -57,21 +59,24 @@ export function runNoticeChecks(lines: ReviewLine[]): FindingDraft[] {
   for (const g of byCase.values()) {
     // Nội soi chẩn đoán đại/trực tràng khi đã cắt polyp (DV.SQ.0001, DV.TK.0005): cùng ngày = nghi trùng; khác ngày = xem lại chỉ định/kết quả riêng.
     for (const d of g.filter(isDiagColonEndo)) {
-      const iv = g.find((x) => isIntervEndo(x) && sameDay(x, d)) ?? g.find(isIntervEndo);
-      if (iv) out.push(mk(d, "ENDOSCOPY_DIAG_WITH_INTERVENTION", sameDay(d, iv) ? "MEDIUM" : "LOW",
-        `Có nội soi can thiệp (${iv.item_code}) ${sameDay(d, iv) ? "cùng ngày" : "cùng ca (khác ngày)"}. Nội soi chẩn đoán chỉ tính riêng khi là lần độc lập có chỉ định, thời điểm và kết quả riêng (VBHN 17 Điều 4 khoản 4a; DV.SQ.0001, DV.TK.0005).`));
+      // Chỉ ghép khi CÙNG NGÀY (cả hai có ngày y lệnh) và cùng cơ quan; khác ngày/thiếu ngày hoặc khác cơ quan không kết luận.
+      const iv = g.find((x) => isIntervColon(x) && sameDay(x, d));
+      if (iv) out.push(mk(d, "ENDOSCOPY_DIAG_WITH_INTERVENTION", "MEDIUM",
+        `Có nội soi can thiệp (${iv.item_code}) cùng ngày, cùng cơ quan. Nội soi chẩn đoán chỉ tính riêng khi là lần độc lập có chỉ định, thời điểm và kết quả riêng (VBHN 17 Điều 4 khoản 4a; DV.SQ.0001, DV.TK.0005).`));
     }
     // PTNS mở xoang hàm đã gồm lấy bệnh tích/polyp trong xoang: không tính thêm cắt polyp mũi (QĐ 915/QĐ-BYT; VBHN 17 Điều 4 khoản 4a).
     for (const p of g.filter(isNasalPolyp)) {
-      const s = g.find((x) => isSinus(x) && sameDay(x, p)) ?? g.find(isSinus);
-      if (s) out.push(mk(p, "SINUS_SURGERY_WITH_NASAL_POLYP", sameDay(p, s) ? "MEDIUM" : "LOW",
-        `Có PTNS mở xoang (${s.item_code}) ${sameDay(p, s) ? "cùng ngày" : "cùng ca"}; polyp lấy trong xoang là một phần quy trình mở xoang. Chỉ tính thêm khi polyp mũi là tổn thương độc lập, có ghi nhận riêng (VBHN 17 Điều 4 khoản 4a, Điều 4d khoản 2).`));
+      // Chỉ ghép khi cùng ngày y lệnh; khác ngày/thiếu ngày không kết luận (có thể là lần phẫu thuật khác).
+      const s = g.find((x) => isSinus(x) && sameDay(x, p));
+      if (s) out.push(mk(p, "SINUS_SURGERY_WITH_NASAL_POLYP", "MEDIUM",
+        `Có PTNS mở xoang (${s.item_code}) cùng ngày; polyp lấy trong xoang là một phần quy trình mở xoang. Chỉ tính thêm khi polyp mũi là tổn thương độc lập, có ghi nhận riêng (VBHN 17 Điều 4 khoản 4a, Điều 4d khoản 2).`));
     }
     // Lấy nút biểu bì ống tai ngoài + nội soi TMH cùng lượt (CV 4861 mục 7a; CV 4262 mục 2.5; DV.KH.0003/DV.CN.0003).
     for (const e of g.filter(isEntEndo)) {
-      const w = g.find((x) => isEarWax(x) && sameDay(x, e)) ?? g.find(isEarWax);
-      if (w) out.push(mk(e, "ENT_ENDOSCOPY_WITH_EAR_WAX", sameDay(e, w) ? "MEDIUM" : "LOW",
-        `Có lấy nút biểu bì ống tai ngoài (${w.item_code}) ${sameDay(e, w) ? "cùng ngày" : "cùng ca"}; nội soi chỉ là phương tiện quan sát thủ thuật, chỉ tính 01 công DVKT lấy nút biểu bì (CV 4861 mục 7a, CV 4262 mục 2.5).`));
+      // Chỉ ghép khi cùng ngày y lệnh (cùng lượt); khác ngày/thiếu ngày không kết luận.
+      const w = g.find((x) => isEarWax(x) && sameDay(x, e));
+      if (w) out.push(mk(e, "ENT_ENDOSCOPY_WITH_EAR_WAX", "MEDIUM",
+        `Có lấy nút biểu bì ống tai ngoài (${w.item_code}) cùng ngày; nội soi chỉ là phương tiện quan sát thủ thuật, chỉ tính 01 công DVKT lấy nút biểu bì (CV 4861 mục 7a, CV 4262 mục 2.5).`));
     }
     // Siêu âm tuyến giáp + siêu âm hạch cổ/phần mềm cổ cùng ngày y lệnh.
     for (const n of g.filter(isNeckUs)) {

@@ -4,6 +4,8 @@ import { applyRuleSettings, buildRuleCatalog } from "./bhyt-rule-catalog";
 import { RESPONSIBILITY_GROUPS, RULE_OWNER } from "./bhyt-rule-owner";
 import { runDvktSuffixChecks, runEquipDeadlineChecks, runVtytTenderChecks, TENDER_RULE_CODES } from "./bhyt-vtyt-tender-rules";
 import type { CatalogRow } from "./bhyt-vtyt-catalog";
+import { applyAssumedMaNhom } from "./test-ma-nhom";
+applyAssumedMaNhom();
 import type { ReviewLine } from "./bhyt-review-engine";
 
 const line = (o: Partial<ReviewLine>): ReviewLine => ({ case_ref: "C1", department: "K", icd: null, item_code: "VT1", item_name: "Vật tư", quantity: 1, unit_price: 100, amount: null, order_date: "2026-06-01", group_code: "10", ...o });

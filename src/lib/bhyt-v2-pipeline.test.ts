@@ -1,0 +1,77 @@
+import { describe, expect, it } from "vitest";
+import { chunkRows } from "./bhyt-file-read";
+import { aliasColumns, LINE_ALIASES, pairedNameColumns, parseReviewLines, runChecks, type ResolverContext } from "./bhyt-review-engine";
+import { runIntervalChecks } from "./bhyt-interval-rules";
+import { runDataQualityChecks } from "./bhyt-data-quality";
+import { runDvktChecks } from "./bhyt-dvkt-rules";
+
+// ---- T03: cùng dữ liệu, kích thước phần khác nhau → kết quả nghiệp vụ (các quy tắc theo người bệnh/ca) tương đương ----
+const HEADER = ["Mã LK", "Mã BN", "Mã dịch vụ", "Tên dịch vụ", "Ngày y lệnh", "Số lượng", "Đơn giá", "Mã ICD"];
+function synthetic(patients: number): unknown[][] {
+  const rows: unknown[][] = [HEADER];
+  for (let p = 0; p < patients; p++) {
+    for (let v = 0; v < 3; v++) { // mỗi người 3 đợt cách nhau 10 ngày
+      const day = `2026-03-${String(1 + v * 10).padStart(2, "0")}`;
+      rows.push([`LK${p}-${v}`, `BN${p}`, "LAB1", "Xét nghiệm A", day, 1, 100, "I10"]);
+      rows.push([`LK${p}-${v}`, `BN${p}`, "LAB1", "Xét nghiệm A", day, 1, 100, "I10"]); // trùng cùng ngày → DUPLICATE
+      rows.push([`LK${p}-${v}`, `BN${p}`, "DV2", "Dịch vụ B", day, 2, 50, "I10"]);
+    }
+  }
+  return rows;
+}
+const ctx: ResolverContext = { priceCeiling: new Map([["dv2", 40]]), icdRules: new Map(), approvedDepartments: new Map() };
+const topics = [{ code: "T", name: "t", cost_codes: ["LAB1"], min_interval_days: 30 }];
+const run = (rows: unknown[][], maxRows: number) => {
+  const out: string[] = [];
+  for (const part of chunkRows(rows, { maxRows })) {
+    const lines = parseReviewLines(part).lines;
+    for (const f of [...runChecks(lines, ctx), ...runDataQualityChecks(lines), ...runDvktChecks(lines), ...runIntervalChecks(lines, topics)]) out.push(`${f.case_ref}|${f.rule_code}|${f.item_code}|${f.order_date}|${f.amount_at_risk}`);
+  }
+  return out.sort();
+};
+describe("T03 – chia chunk không đổi kết quả (quy tắc theo người bệnh/ca)", () => {
+  const rows = synthetic(40); // 40 người × 9 dòng = 360 dòng
+  const base = run(rows, 100000);
+  it("có phát hiện thật (không so hai tập rỗng)", () => { expect(base.length).toBeGreaterThan(100); expect(base.some((x) => x.includes("PRICE_ABOVE_NQ"))).toBe(true); expect(base.some((x) => x.includes("DUPLICATE_ITEM"))).toBe(true); });
+  for (const size of [3, 7, 9, 10, 50, 120]) it(`maxRows=${size} cho kết quả y hệt một phần duy nhất`, () => { expect(run(rows, size)).toEqual(base); });
+  it("kích thước phần cực nhỏ vẫn không cắt ngang một ca (MA_LK)", () => {
+    const seen = new Map<string, number>();
+    chunkRows(rows, { maxRows: 1 }).forEach((p, i) => p.slice(1).forEach((r) => { const k = String(r[0]); if (seen.has(k) && seen.get(k) !== i) throw new Error("ca bị cắt"); seen.set(k, i); }));
+    expect(seen.size).toBe(120);
+  });
+  it("người bệnh có nhiều đợt không bị cắt giữa các phần dù vượt kích thước phần", () => {
+    const parts = chunkRows(rows, { maxRows: 5 });
+    const seen = new Map<string, number>();
+    parts.forEach((p, i) => p.slice(1).forEach((r) => { const k = String(r[1]); if (seen.has(k) && seen.get(k) !== i) throw new Error("bệnh nhân bị cắt giữa các phần"); seen.set(k, i); }));
+    expect(seen.size).toBe(40);
+  });
+});
+
+// ---- T01: cặp mã–tên theo loại chi phí; dự phòng từng dòng ----
+describe("T01 – ánh xạ mã/tên theo loại chi phí", () => {
+  const H = ["MA_LK", "MA_BN", "MA_DICH_VU", "MA_VAT_TU", "MA_THUOC", "TEN_DICH_VU", "TEN_VAT_TU", "TEN_THUOC", "TEN_CP", "MA_NGUOI_THUC_HIEN", "NGUOI_THUC_HIEN", "NGAY_YL"];
+  const r = (o: Record<string, string>) => H.map((h) => o[h] ?? "");
+  const parse = (...rows: Record<string, string>[]) => parseReviewLines([H, ...rows.map(r)]).lines;
+  it("mã DVKT chỉ ghép tên DVKT; không lấy tên VTYT/thuốc dù cột đó có dữ liệu", () => {
+    const [l] = parse({ MA_LK: "LK1", MA_DICH_VU: "01.0001.0001", TEN_DICH_VU: "Khám nội", TEN_VAT_TU: "Bơm tiêm", TEN_THUOC: "Paracetamol", NGAY_YL: "2026-03-01" });
+    expect(l.item_code).toBe("01.0001.0001"); expect(l.item_name).toBe("Khám nội");
+  });
+  it("mã vật tư → tên vật tư; mã thuốc → tên thuốc; từng dòng độc lập trong cùng file", () => {
+    const [a, b] = parse({ MA_LK: "LK1", MA_VAT_TU: "VT1", TEN_VAT_TU: "Bơm tiêm", TEN_DICH_VU: "Sai", NGAY_YL: "2026-03-01" }, { MA_LK: "LK2", MA_THUOC: "T1", TEN_THUOC: "Paracetamol", TEN_VAT_TU: "Sai", NGAY_YL: "2026-03-01" });
+    expect([a.item_code, a.item_name, b.item_code, b.item_name]).toEqual(["VT1", "Bơm tiêm", "T1", "Paracetamol"]);
+  });
+  it("tên cặp rỗng → dùng tên chung TEN_CP; không có TEN_CP → để trống (không mượn tên loại khác)", () => {
+    const [a, b] = parse({ MA_LK: "LK1", MA_DICH_VU: "D1", TEN_CP: "Tên chung", TEN_VAT_TU: "Sai", NGAY_YL: "2026-03-01" }, { MA_LK: "LK2", MA_DICH_VU: "D2", TEN_VAT_TU: "Sai", NGAY_YL: "2026-03-01" });
+    expect(a.item_name).toBe("Tên chung"); expect(b.item_name).toBeNull();
+  });
+  it("mã có số 0 đầu được giữ nguyên dạng chuỗi", () => { expect(parse({ MA_LK: "LK1", MA_THUOC: "00123", TEN_THUOC: "X", NGAY_YL: "2026-03-01" })[0].item_code).toBe("00123"); });
+  it("người thực hiện: ưu tiên cột MÃ, dòng có mã rỗng thì dự phòng sang tên (từng dòng)", () => {
+    const [a, b] = parse({ MA_LK: "LK1", MA_DICH_VU: "D1", MA_NGUOI_THUC_HIEN: "CCHN-1", NGUOI_THUC_HIEN: "Nguyen A", NGAY_YL: "2026-03-01" }, { MA_LK: "LK2", MA_DICH_VU: "D1", NGUOI_THUC_HIEN: "Nguyen B", NGAY_YL: "2026-03-01" });
+    expect(a.performing_staff).toBe("CCHN-1"); expect(b.performing_staff).toBe("Nguyen B");
+  });
+  it("pairedNameColumns / aliasColumns", () => {
+    const header = ["MA_DICH_VU", "TEN_VAT_TU", "TEN_DICH_VU", "TEN_CP"];
+    expect(pairedNameColumns(header, 0, [1, 2, 3])).toEqual([2, 3]);
+    expect(aliasColumns(["NGUOI_THUC_HIEN", "MA_NGUOI_THUC_HIEN"], LINE_ALIASES.performing_staff)).toEqual([1, 0]);
+  });
+});

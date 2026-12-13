@@ -18,6 +18,7 @@ import { BhytVtytCatalogPanel } from "@/components/bhyt-vtyt-catalog-panel";
 import { BhytDepartmentCodesPanel } from "@/components/bhyt-department-codes-panel";
 import { BhytDashboardPanel } from "@/components/bhyt-dashboard-panel";
 import { parseTopicSheets, type TopicDraft } from "@/lib/bhyt-topics";
+import { mergeCoverage, mergeRisk, newCoverageAgg, newRiskAgg, type CoverageAgg, type RiskAgg } from "@/lib/bhyt-coverage";
 import { chunkRows, pruneUnusedColumns, readHisSheets, redactIdentifiers } from "@/lib/bhyt-file-read";
 import { COST_TYPE_LABEL, type CostType } from "@/lib/bhyt-cost-type";
 import { TENDER_STATUS_LABEL, type TenderSummary } from "@/lib/bhyt-vtyt-tender";
@@ -30,13 +31,14 @@ type Batch = { id: string; kind: BatchKind; label: string; period: string | null
 type Group = { rule_code: string | null; n: number; amount: number };
 type Today = { insurer_open: number; high_open: number; explained: number; new_7d: number; overdue: number };
 type Summary = { open: number; high_open: number; amount_open: number; amount_rejected: number; by_issue: { issue_type: string; n: number }[] | null; by_department: { department_id: string | null; n: number }[] | null };
-type Preview = { timing_ms?: Record<string, number>; lines: number; skipped: number; unknown_department_lines: number; age_unassessable_lines: number; findings: number; by_rule: Record<string, number>; rules_loaded: number; name_rules_matched: number; staff_codes: number; staff_resolved: number; price_checked_items: number; dept_checked_items: number; sample?: { case_ref: string; description: string; risk_level: string }[]; inserted?: number; duplicates?: number; new_findings?: number };
-const newAgg = (): Preview => ({ lines: 0, skipped: 0, unknown_department_lines: 0, age_unassessable_lines: 0, findings: 0, by_rule: {}, rules_loaded: 0, name_rules_matched: 0, staff_codes: 0, staff_resolved: 0, price_checked_items: 0, dept_checked_items: 0, sample: [], inserted: 0, duplicates: 0 });
+type Preview = { timing_ms?: Record<string, number>; lines: number; skipped: number; unknown_department_lines: number; age_unassessable_lines: number; findings: number; by_rule: Record<string, number>; rules_loaded: number; name_rules_matched: number; staff_codes: number; staff_resolved: number; price_checked_items: number; dept_checked_items: number; sample?: { case_ref: string; description: string; risk_level: string }[]; inserted?: number; duplicates?: number; new_findings?: number; coverage?: CoverageAgg; risk?: RiskAgg };
+const newAgg = (): Preview => ({ lines: 0, skipped: 0, unknown_department_lines: 0, age_unassessable_lines: 0, findings: 0, by_rule: {}, rules_loaded: 0, name_rules_matched: 0, staff_codes: 0, staff_resolved: 0, price_checked_items: 0, dept_checked_items: 0, sample: [], inserted: 0, duplicates: 0, coverage: newCoverageAgg(), risk: newRiskAgg() });
 /** Cộng dồn kết quả của một phần (phản hồi API import) vào bản tổng. */
 function mergePreview(agg: Preview, j: any) {
   agg.lines += j.lines ?? 0; agg.skipped += j.skipped ?? 0; agg.unknown_department_lines += j.unknown_department_lines ?? 0; agg.age_unassessable_lines += j.age_unassessable_lines ?? 0; agg.findings += j.findings ?? 0;
   for (const [k, n] of Object.entries((j.by_rule ?? {}) as Record<string, number>)) agg.by_rule[k] = (agg.by_rule[k] ?? 0) + n;
   agg.rules_loaded = Math.max(agg.rules_loaded, j.rules_loaded ?? 0); agg.name_rules_matched += j.name_rules_matched ?? 0;
+  mergeCoverage(agg.coverage!, j.coverage); mergeRisk(agg.risk!, j.risk);
   agg.staff_codes += j.staff_codes ?? 0; agg.staff_resolved += j.staff_resolved ?? 0;
   agg.price_checked_items += j.price_checked_items ?? 0; agg.dept_checked_items += j.dept_checked_items ?? 0;
   if ((agg.sample?.length ?? 0) < 20) agg.sample = [...(agg.sample ?? []), ...((j.sample ?? []) as any[])].slice(0, 20);
@@ -155,7 +157,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       const batchId = mode === "commit" ? await createBatch(file.name) : null;
       // Kiểm tra thử không ghi gì nên gửi song song (6 phần một lượt, mỗi phần thử lại 1 lần nếu máy chủ quá tải); ghi vào sổ vẫn tuần tự để số thứ tự dòng ổn định.
       const sendChunk = async (i: number) => {
-        const res = await fetch("/api/bhyt-review/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, file_name: file.name, batch_id: batchId ?? undefined, row_offset: mode === "commit" ? agg.findings : 0, rows: chunks[i], basic_salary: basicSalary.trim() || undefined, xml_standard: xmlStandard }) });
+        const res = await fetch("/api/bhyt-review/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, file_name: file.name, batch_id: batchId ?? undefined, row_offset: mode === "commit" ? agg.findings : 0, chunk_total: chunks.length, rows: chunks[i], basic_salary: basicSalary.trim() || undefined, xml_standard: xmlStandard }) });
         const raw = await res.text();
         let j: any = null; try { j = JSON.parse(raw); } catch { /* máy chủ trả trang lỗi, không phải JSON */ }
         if (!res.ok) throw new Error(j?.error || (res.status === 413 ? "Một phần dữ liệu quá lớn so với giới hạn máy chủ." : res.status === 504 || res.status === 502 ? "Máy chủ xử lý quá lâu, hãy thử lại hoặc tách file nhỏ hơn." : `Máy chủ báo lỗi ${res.status}.`));
@@ -331,6 +333,9 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
             {preview ? (
               <div className="bhyt-preview" aria-live="polite">
                 {preview.age_unassessable_lines > 0 ? <div className="alert warning" role="status"><strong>Quy tắc theo tuổi chưa đánh giá được:</strong> {preview.age_unassessable_lines.toLocaleString("vi-VN")} dòng thuốc không có ngày sinh/tuổi (hoặc thiếu mốc ngày y lệnh và ngày vào viện) nên các quy tắc theo tuổi không đánh giá được. Thêm cột ngày sinh hoặc cột tuổi vào file xuất HIS.</div> : null}
+                {preview.coverage?.reference_missing.length ? <div className="alert warning" role="status"><strong>Thiếu danh mục tham chiếu (không đánh giá được):</strong><ul>{preview.coverage.reference_missing.map((g, i) => <li key={i}>{g.reason} <span className="tiny muted">({g.rule_codes.join(", ")})</span></li>)}</ul></div> : null}
+                {preview.coverage?.insufficient_data.length ? <div className="alert warning" role="status"><strong>Không đủ dữ liệu để đánh giá một phần quy tắc:</strong><ul>{preview.coverage.insufficient_data.map((d) => <li key={d.key}>{d.key === "cross_chunk" ? "" : `${d.count.toLocaleString("vi-VN")} · `}{d.reason}</li>)}</ul><span className="tiny muted">“Không có phát hiện” ở các mục này nghĩa là chưa đánh giá được, không phải đã đạt.</span></div> : null}
+                {preview.risk && preview.risk.sum_all > 0 ? <div className="scope-note"><strong>Tiền nguy cơ (tham khảo, không phải số xuất toán):</strong> cộng từng quy tắc {preview.risk.sum_all.toLocaleString("vi-VN")} đ{preview.risk.overlap_lines > 0 ? `; có ${preview.risk.overlap_lines.toLocaleString("vi-VN")} dòng chi phí bị nhiều quy tắc cùng tác động nên tổng không trùng chỉ chắc chắn ≥ ${preview.risk.lower_bound.toLocaleString("vi-VN")} đ (chưa xác định được phần chồng lấn)` : ""}{preview.risk.undetermined > 0 ? `; ${preview.risk.undetermined.toLocaleString("vi-VN")} phát hiện chưa xác định được số tiền do thiếu dữ liệu` : ""}.</div> : null}
                 <div className="scope-note"><strong>Kết quả kiểm tra thử:</strong> đọc {preview.lines.toLocaleString("vi-VN")} dòng, phát hiện <strong>{preview.findings.toLocaleString("vi-VN")} ca nghi sai lệch</strong>{preview.new_findings !== undefined ? ` (${preview.new_findings.toLocaleString("vi-VN")} ca mới sẽ được ghi, ${(preview.duplicates ?? 0).toLocaleString("vi-VN")} ca đã có trong sổ nên sẽ bỏ qua)` : ""}. Đây là cảnh báo cần đối chiếu hồ sơ, chưa phải kết luận.</div>
                 {Object.keys(preview.by_rule).length ? <div className="table-wrap"><table><thead><tr><th>Quy tắc</th><th>Số ca</th></tr></thead><tbody>{Object.entries(preview.by_rule).sort((a, b) => b[1] - a[1]).map(([k, n]) => <tr key={k}><td>{ruleLabel(k)}</td><td>{n.toLocaleString("vi-VN")}</td></tr>)}</tbody></table></div> : null}
                 {preview.sample?.length ? <><p className="tiny muted">Ví dụ (tối đa 5 ca):</p><ul>{preview.sample.slice(0, 5).map((s, i) => <li key={i}>{s.case_ref} — {s.description}</li>)}</ul></> : null}

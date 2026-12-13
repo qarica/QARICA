@@ -31,7 +31,7 @@ export function runExamFeeChecks(lines: ReviewLine[]): FindingDraft[] {
   for (const group of byCase.values()) {
     // CV 285 + CV 4861: khám TMH bằng máy nội soi thì chỉ thanh toán tiền khám, không thanh toán thêm nội soi TMH cùng ngày y lệnh.
     for (const e of group.filter(isEntExam)) {
-      const scope = group.filter((x) => isEntEndoscopy(x) && (e.order_date && x.order_date ? x.order_date === e.order_date : true));
+      const scope = group.filter((x) => isEntEndoscopy(x) && (!!e.order_date && !!x.order_date && x.order_date === e.order_date));
       if (scope.length) out.push(mk(e, "EXAM_WITH_ENT_ENDOSCOPY", `Có công khám Tai mũi họng cùng ${e.order_date ? "ngày y lệnh" : "ca"} với ${scope.map((x) => x.item_code).join(", ")} (nội soi TMH). Nếu bác sĩ dùng máy nội soi để khám thì chỉ thanh toán tiền khám, không thanh toán nội soi (CV 285, CV 4861): cần xem lại hồ sơ.`));
     }
     // CV 285: trong một đợt điều trị ngoại trú RHM/YHCT/PHCN chỉ tính 01 lần công khám — các lần khám ngày sau lần đầu là nghi giảm trừ.

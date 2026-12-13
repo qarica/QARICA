@@ -48,7 +48,7 @@ describe("performer scope regression", () => {
       pl1Of: new Map([["test-1", "pl1"], ["test-2", "pl2"]]),
       catalogId: new Map([["pl1", "t1"], ["pl2", "t2"]]),
       checkScope: async () => [{ technique_id: "t1", status: "OUT_OF_SCOPE" }],
-    })).rejects.toThrow("Kết quả tra phạm vi hành nghề chưa đầy đủ");
+    })).rejects.toThrow("Không đủ kết quả tra phạm vi hành nghề");
   });
   it("propagates lookup failure instead of reporting no violations", async () => {
     await expect(runStaffScopeChecks([line("a")], {

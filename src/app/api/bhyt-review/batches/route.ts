@@ -2,15 +2,16 @@ import { NextResponse } from "next/server";
 import { clean } from "@/lib/bhyt-review";
 import { BATCH_KINDS, OBJECT_TYPES, PERIOD_OPTIONAL, isPeriod } from "@/lib/bhyt-batches";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
+import { fetchAllRows } from "@/lib/bhyt-async";
 
 // Danh sách lô nhập (kèm số ca) — người xem theo khoa chỉ thấy lô có ca của khoa mình (qua số ca đã lọc theo phạm vi).
 export async function GET(request: Request) {
   const ctx = await bhytApiContext("bhyt_review.view");
   if (!ctx.ok) return ctx.response;
   const id = clean(new URL(request.url).searchParams.get("id"));
-  const { data, error } = await ctx.admin.from("bhyt_import_batches").select("id,kind,label,period,source_file,object_type,rows_checked,created_at").eq("organization_id", ctx.organizationId).order("created_at", { ascending: false }).limit(300);
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  const batches = (data ?? []) as any[];
+  let batches: any[];
+  try { batches = await fetchAllRows<any>("danh sách lô nhập", (x, y) => ctx.admin.from("bhyt_import_batches").select("id,kind,label,period,source_file,object_type,rows_checked,created_at").eq("organization_id", ctx.organizationId).order("created_at", { ascending: false }).order("id").range(x, y)); }
+  catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : "Không tải được danh sách lô nhập." }, { status: 400 }); }
   if (!ctx.scope.all) return NextResponse.json({ ok: true, batches: [] });
   const counts = await Promise.all(batches.map(async (b) => { const { count } = await ctx.admin.from("bhyt_review_findings").select("id", { count: "exact", head: true }).eq("organization_id", ctx.organizationId).eq("batch_id", b.id); return count ?? 0; }));
   const out = batches.map((b, i) => ({ ...b, finding_count: counts[i] }));
@@ -18,12 +19,10 @@ export async function GET(request: Request) {
   let groups: { rule_code: string | null; n: number; amount: number; first_row: number }[] | undefined;
   if (id) {
     const map = new Map<string, { rule_code: string | null; n: number; amount: number; first_row: number }>();
-    for (let from = 0; from < 30000; from += 1000) {
-      const { data: part, error: e2 } = await ctx.admin.from("bhyt_review_findings").select("rule_code,amount_at_risk,source_row_no").eq("organization_id", ctx.organizationId).eq("batch_id", id).order("source_row_no").range(from, from + 999);
-      if (e2) return NextResponse.json({ error: e2.message }, { status: 400 });
-      for (const r of (part ?? []) as any[]) { const k = r.rule_code ?? ""; const g = map.get(k) ?? { rule_code: r.rule_code, n: 0, amount: 0, first_row: r.source_row_no ?? 0 }; g.n++; g.amount += r.amount_at_risk ?? 0; map.set(k, g); }
-      if ((part ?? []).length < 1000) break;
-    }
+    let part: any[];
+    try { part = await fetchAllRows<any>("phát hiện của lô", (x, y) => ctx.admin.from("bhyt_review_findings").select("rule_code,amount_at_risk,source_row_no").eq("organization_id", ctx.organizationId).eq("batch_id", id).order("source_row_no").order("id").range(x, y)); }
+    catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : "Không tải được phát hiện của lô." }, { status: 400 }); }
+    for (const r of part) { const k = r.rule_code ?? ""; const g = map.get(k) ?? { rule_code: r.rule_code, n: 0, amount: 0, first_row: r.source_row_no ?? 0 }; g.n++; g.amount += r.amount_at_risk ?? 0; map.set(k, g); }
     groups = [...map.values()].sort((a, b) => a.first_row - b.first_row);
   }
   return NextResponse.json({ ok: true, batches: out, groups });
@@ -61,4 +60,25 @@ export async function PATCH(request: Request) {
   const { error } = await ctx.admin.from("bhyt_import_batches").update({ rows_checked: rows }).eq("id", id).eq("organization_id", ctx.organizationId);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   return NextResponse.json({ ok: true });
+}
+
+// Xóa MỘT lô nhập: chỉ xóa dữ liệu vận hành của đúng lô này (các phát hiện có batch_id đó + chính dòng lô), trong đúng tổ chức.
+// KHÔNG đụng tới danh mục dùng chung/cấu hình (quy tắc, mã khoa, danh mục tham chiếu, cài đặt quy tắc) hay lô/dữ liệu của tổ chức khác. Cần quyền quản lý và phạm vi toàn viện; phải gửi confirm = đúng tên lô.
+export async function DELETE(request: Request) {
+  const ctx = await bhytApiContext("bhyt_review.manage");
+  if (!ctx.ok) return ctx.response;
+  if (!ctx.scope.all) return NextResponse.json({ error: "Chỉ người có phạm vi toàn viện mới được xóa lô nhập." }, { status: 403 });
+  const b = await request.json().catch(() => ({}));
+  const id = clean(b.id);
+  if (!id) return NextResponse.json({ error: "Thiếu mã lô." }, { status: 400 });
+  const { data: batch } = await ctx.admin.from("bhyt_import_batches").select("id,label,kind,period,source_file").eq("id", id).eq("organization_id", ctx.organizationId).maybeSingle();
+  if (!batch) return NextResponse.json({ error: "Không tìm thấy lô nhập." }, { status: 404 });
+  if (clean(b.confirm) !== String(batch.label)) return NextResponse.json({ error: "Gõ đúng tên lô để xác nhận xóa." }, { status: 400 });
+  const { count } = await ctx.admin.from("bhyt_review_findings").select("id", { count: "exact", head: true }).eq("organization_id", ctx.organizationId).eq("batch_id", id);
+  await bhytAudit(ctx.admin, ctx.user.id, id, "BHYT_BATCH_DELETE", { label: batch.label, kind: batch.kind, period: batch.period, source_file: batch.source_file, findings: count ?? 0 }, null, "Xóa lô nhập sổ rà soát BHYT (chỉ dữ liệu vận hành của lô).");
+  const del = await ctx.admin.from("bhyt_review_findings").delete().eq("organization_id", ctx.organizationId).eq("batch_id", id);
+  if (del.error) return NextResponse.json({ error: "Không xóa được phát hiện của lô; lô được giữ nguyên." }, { status: 400 });
+  const delBatch = await ctx.admin.from("bhyt_import_batches").delete().eq("id", id).eq("organization_id", ctx.organizationId);
+  if (delBatch.error) return NextResponse.json({ error: "Đã xóa phát hiện nhưng chưa xóa được dòng lô; thử lại." }, { status: 400 });
+  return NextResponse.json({ ok: true, deleted_findings: count ?? 0 });
 }

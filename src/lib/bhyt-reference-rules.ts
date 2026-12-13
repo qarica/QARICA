@@ -1,3 +1,4 @@
+import { isDrugGroup, isProcedureGroup, isSupplyGroup, maNhomKind } from "./bhyt-ma-nhom";
 import { equipRequiredActive, equipRequiredKey } from "./bhyt-reference-data";
 import { normHeader } from "./technique-sources";
 import { icdMatches } from "./bhyt-review-engine";
@@ -68,7 +69,7 @@ const mk = (l: ReviewLine, rule_code: string, risk: FindingDraft["risk_level"], 
   order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: amount, description,
 });
 const icdListOf = (l: ReviewLine) => (l.icd ?? "").split(/[;,|\s]+/).map((x) => x.trim().toUpperCase()).filter(Boolean);
-const DRUG_GROUPS = new Set(["3", "5"]); const VTYT_GROUPS = new Set(["9", "10"]); const LAB_IMAGING_GROUPS = new Set(["1", "2"]);
+const DRUG_GROUPS = { has: (g: string) => isDrugGroup(g) }; const VTYT_GROUPS = { has: (g: string) => isSupplyGroup(g) }; const LAB_IMAGING_GROUPS = { has: (g: string) => { const k = maNhomKind(g); return k === "LAB" || k === "IMAGING"; } }; // theo bảng MA_NHOM chung (bhyt-ma-nhom.ts); mã chưa xác minh → không thuộc nhóm nào
 const lc = (s: string | null | undefined) => (s ?? "").trim().toLowerCase();
 
 /** Độ lọc cầu thận ước tính CKD-EPI 2021 (ml/phút/1,73 m²). Creatinin: µmol/L hoặc mg/dl (giá trị < 20 coi là mg/dl). */
@@ -87,7 +88,9 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext): 
   const vtyts = new Map(by("VTYT_CATALOG").filter((i) => i.code).map((i) => [lc(i.code), i]));
   // QĐ 3556/3176 (MA_MAY): hệ thống nhiều máy ghi tất cả serial cách nhau dấu ";" → tách từng mã để đối chiếu.
   const splitDevices = (v: string) => v.split(";").map((x) => x.trim()).filter(Boolean);
-  const equip = new Map(by("EQUIPMENT").filter((i) => i.code).flatMap((i) => splitDevices(i.code ?? "").map((c) => [lc(c), i] as const)));
+  // Một mã máy có thể có nhiều bản ghi (nhiều giai đoạn hiệu lực): giữ tất cả, chọn theo ngày thực hiện.
+  const equip = new Map<string, ReferenceItem[]>();
+  for (const i of by("EQUIPMENT")) for (const c of splitDevices(i.code ?? "")) { if (!c) continue; equip.set(lc(c), [...(equip.get(lc(c)) ?? []), i]); }
   // Danh sách DVKT bắt buộc mã máy (cấu hình theo tổ chức, có hiệu lực từ/đến). Chưa nạp → giữ cách cũ (mọi xét nghiệm/CĐHA).
   const equipReq = by("EQUIP_REQUIRED").filter((i) => i.code);
   const equipReqByKey = new Map<string, ReferenceItem[]>();
@@ -99,7 +102,7 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext): 
 
   for (const g of byCase.values()) {
     const keyed = g.map((l) => ({ l, k: norm(l) }));
-    const hasProcedure = g.some((l) => l.group_code === "7" || /^(phau thuat|thu thuat)/.test(norm(l)));
+    const hasProcedure = g.some((l) => isProcedureGroup(l.group_code) || /^(phau thuat|thu thuat)/.test(norm(l)));
     for (const { l, k } of keyed) {
       const code = lc(l.item_code);
       // Thuốc theo danh mục cơ sở + hạng bệnh viện.
@@ -165,15 +168,25 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext): 
       }
       if (!equip.size) continue;
       for (const dev of splitDevices(l.device_code)) {
-        const e = equip.get(lc(dev));
-        if (!e) { out.push(mk(l, "REF_EQUIP_UNKNOWN_DEVICE", "MEDIUM", `Mã máy ${dev} không có trong danh mục thiết bị của cơ sở.`)); continue; }
+        const all = equip.get(lc(dev)) ?? [];
+        if (!all.length) { out.push(mk(l, "REF_EQUIP_UNKNOWN_DEVICE", "MEDIUM", `Mã máy ${dev} không có trong danh mục thiết bị của cơ sở.`)); continue; }
+        const day = l.order_date ? l.order_date.slice(0, 10) : null;
+        const bounded = all.some((i) => i.valid_from || i.valid_to);
+        // Danh mục có giới hạn hiệu lực mà dòng không có ngày thực hiện: không đánh giá được hiệu lực → không kết luận.
+        if (!day && bounded) continue;
+        const valid = all.filter((i) => i.attrs?.is_active !== false && equipRequiredActive(i, day));
+        if (!valid.length) { out.push(mk(l, "REF_EQUIP_UNKNOWN_DEVICE", "MEDIUM", `Mã máy ${dev} có trong danh mục nhưng không còn hiệu lực/đã ngừng sử dụng tại ngày thực hiện ${day ?? "(không rõ)"}; kiểm tra hồ sơ thiết bị.`)); continue; }
+        // Nhiều bản ghi cùng hiệu lực mâu thuẫn về hạn kiểm định/công suất: không chọn tùy tiện.
+        const exps = new Set(valid.map((i) => String(i.attrs?.inspection_expiry ?? ""))); const maxs = new Set(valid.map((i) => String(i.attrs?.max_per_day ?? "")));
+        if (exps.size > 1 || maxs.size > 1) continue;
+        const e = valid[0];
         const exp = e.attrs?.inspection_expiry as string | undefined;
         if (exp && l.order_date && l.order_date.slice(0, 10) > exp) out.push(mk(l, "REF_EQUIP_INSPECTION_EXPIRED", "HIGH", `Máy ${dev} hết hạn kiểm định ${exp}, thực hiện ngày ${l.order_date}.`));
         const max = Number(e.attrs?.max_per_day);
         if (max > 0 && l.order_date) { const k = `${lc(dev)}|${l.order_date.slice(0, 10)}`; const c = perDay.get(k) ?? { qty: 0, last: l }; c.qty += l.quantity ?? 1; c.last = l; perDay.set(k, c); }
       }
     }
-    for (const [k, c] of perDay) { const e = equip.get(k.split("|")[0])!; const max = Number(e.attrs?.max_per_day); if (c.qty > max) out.push(mk(c.last, "REF_EQUIP_OVER_CAPACITY", "MEDIUM", `Máy ${k.split("|")[0]} thực hiện ${c.qty} lượt ngày ${k.split("|")[1]}, vượt công suất ${max} lượt/ngày.`)); }
+    for (const [k, c] of perDay) { const e = (equip.get(k.split("|")[0]) ?? [])[0]; if (!e) continue; const max = Number(e.attrs?.max_per_day); if (c.qty > max) out.push(mk(c.last, "REF_EQUIP_OVER_CAPACITY", "MEDIUM", `Máy ${k.split("|")[0]} thực hiện ${c.qty} lượt ngày ${k.split("|")[1]}, vượt công suất ${max} lượt/ngày.`)); }
   }
 
   // Xuất nhập tồn phim theo tháng.
@@ -225,4 +238,20 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext): 
   const uniq = new Map<string, FindingDraft>();
   for (const f of out) { const k = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}|${f.description.slice(0, 40)}`; if (!uniq.has(k)) uniq.set(k, f); }
   return [...uniq.values()];
+}
+
+/** Tham chiếu còn thiếu khiến một nhóm quy tắc không đánh giá được (để báo REFERENCE_MISSING thay vì im lặng coi là đạt). */
+export type ReferenceGap = { rule_codes: string[]; reason: string };
+export function referenceGaps(lines: ReviewLine[], ref: ReferenceContext): ReferenceGap[] {
+  const gaps: ReferenceGap[] = [];
+  const by = (kind: string) => ref.items.filter((i) => i.kind === kind);
+  const withDevice = lines.some((l) => !!l.device_code);
+  if (!by("EQUIP_REQUIRED").some((i) => i.code)) gaps.push({ rule_codes: ["REF_EQUIP_NO_DEVICE"], reason: "Chưa nạp danh sách dịch vụ bắt buộc mã máy (EQUIP_REQUIRED): không đánh giá thiếu mã máy." });
+  if (withDevice && !by("EQUIPMENT").some((i) => i.code)) gaps.push({ rule_codes: ["REF_EQUIP_UNKNOWN_DEVICE", "REF_EQUIP_INSPECTION_EXPIRED", "REF_EQUIP_OVER_CAPACITY"], reason: "File có mã máy nhưng chưa nạp danh mục thiết bị: không đối chiếu được mã máy, hạn kiểm định, công suất." });
+  if (!by("HOSPITAL_PROFILE").some((i) => i.attrs?.grade)) gaps.push({ rule_codes: ["REF_DRUG_WRONG_GRADE", "REF_DRUG_GRADE_CONDITION", "REF_GRADE_ZOLEDRONIC"], reason: "Chưa khai báo hạng bệnh viện của cơ sở: không đánh giá điều kiện thanh toán theo hạng." });
+  if (!by("DRUG_CATALOG").some((i) => i.code)) gaps.push({ rule_codes: ["REF_DRUG_NOT_IN_CATALOG"], reason: "Chưa nạp danh mục thuốc của cơ sở." });
+  if (!by("VTYT_CATALOG").some((i) => i.code)) gaps.push({ rule_codes: ["REF_VTYT_NOT_IN_CATALOG", "REF_VTYT_PAY_SEPARATELY", "REF_VTYT_NO_PROCEDURE", "REF_VTYT_OVER_LIMIT"], reason: "Chưa nạp danh mục VTYT của cơ sở." });
+  if (!by("FILM_STOCK").length) gaps.push({ rule_codes: ["REF_FILM_OVER_STOCK"], reason: "Chưa nạp báo cáo xuất nhập tồn phim." });
+  if (!ref.staff || ref.staff.size === 0) gaps.push({ rule_codes: ["REF_STAFF_UNKNOWN", "REF_STAFF_LICENSE_EXPIRED"], reason: "Chưa nạp danh mục nhân viên y tế." });
+  return gaps;
 }

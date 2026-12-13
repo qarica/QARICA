@@ -1,3 +1,4 @@
+import { isDrugGroup, isSupplyGroup } from "./bhyt-ma-nhom";
 import { catalogToTenderItem, type CatalogRow } from "./bhyt-vtyt-catalog";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 import type { ReferenceItem } from "./bhyt-reference-data";
@@ -31,7 +32,7 @@ export const TENDER_RULE_GUIDE: Record<string, { title: string; todo: string }> 
 export const EQUIP_INSPECTION_DEADLINE = "2026-12-31";
 
 const lc = (s: string | null | undefined) => (s ?? "").trim().toLowerCase();
-const DRUG_GROUPS = new Set(["3", "5"]); const VTYT_GROUPS = new Set(["9", "10"]);
+const DRUG_GROUPS = { has: (g: string) => isDrugGroup(g) }; const VTYT_GROUPS = { has: (g: string) => isSupplyGroup(g) }; // theo bảng MA_NHOM chung; mã chưa xác minh không bị coi là thuốc/VTYT
 const day = (l: ReviewLine) => (l.order_date ?? l.admit_date ?? "").slice(0, 10) || null;
 const money = (v: number) => new Intl.NumberFormat("vi-VN").format(v) + " đ";
 const dmy = (v: string | null) => (v ? v.split("-").reverse().join("/") : "?");

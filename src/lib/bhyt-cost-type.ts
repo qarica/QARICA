@@ -4,14 +4,15 @@
 export const COST_TYPES = ["DRUG", "TECHNIQUE", "SUPPLY", "OTHER"] as const;
 export type CostType = (typeof COST_TYPES)[number];
 export const COST_TYPE_LABEL: Record<CostType, string> = { DRUG: "Thuốc", TECHNIQUE: "Dịch vụ kỹ thuật", SUPPLY: "Vật tư y tế", OTHER: "Khác" };
-const DRUG_GROUPS = new Set(["3", "5"]); const SUPPLY_GROUPS = new Set(["9", "10"]); const TECHNIQUE_GROUPS = new Set(["1", "2"]);
+import { maNhomKind } from "./bhyt-ma-nhom";
+import { fetchAllRows } from "./bhyt-async";
 export type CostLookup = { supplyCodes: Set<string>; techniqueCodes: Set<string> };
 
 export function classifyCostType(line: { group_code?: string | null; item_code: string | null | undefined }, lookup: CostLookup): CostType | null {
-  const g = String(line.group_code ?? "").trim().replace(/^0+(?=\d)/, "");
-  if (DRUG_GROUPS.has(g)) return "DRUG";
-  if (SUPPLY_GROUPS.has(g)) return "SUPPLY";
-  if (TECHNIQUE_GROUPS.has(g)) return "TECHNIQUE";
+  const k = maNhomKind(line.group_code); // một bảng MA_NHOM duy nhất; UNKNOWN → rơi xuống tra danh mục theo mã
+  if (k === "DRUG") return "DRUG";
+  if (k === "SUPPLY") return "SUPPLY";
+  if (k === "LAB" || k === "IMAGING" || k === "FUNCTIONAL" || k === "PROCEDURE") return "TECHNIQUE";
   const code = String(line.item_code ?? "").trim().toLowerCase();
   if (!code) return null;
   if (lookup.supplyCodes.has(code)) return "SUPPLY";
@@ -26,11 +27,11 @@ export async function loadCostLookup(admin: any, organizationId: string, itemCod
   for (let i = 0; i < uniq.length; i += 200) {
     const part = uniq.slice(i, i + 200);
     const [s, t] = await Promise.all([
-      admin.from("bhyt_vtyt_catalog").select("ma_vat_tu").eq("organization_id", organizationId).in("ma_vat_tu", part),
-      admin.from("technique_catalog_items").select("code").eq("organization_id", organizationId).eq("is_active", true).in("code", part),
+      fetchAllRows<{ ma_vat_tu: string }>("danh mục VTYT thầu", (x, y) => admin.from("bhyt_vtyt_catalog").select("ma_vat_tu").eq("organization_id", organizationId).in("ma_vat_tu", part).order("id").range(x, y)),
+      fetchAllRows<{ code: string }>("danh mục kỹ thuật", (x, y) => admin.from("technique_catalog_items").select("code").eq("organization_id", organizationId).eq("is_active", true).in("code", part).order("id").range(x, y)),
     ]);
-    for (const r of (s.data ?? []) as { ma_vat_tu: string }[]) supplyCodes.add(String(r.ma_vat_tu).toLowerCase());
-    for (const r of (t.data ?? []) as { code: string }[]) techniqueCodes.add(String(r.code).toLowerCase());
+    for (const r of s) supplyCodes.add(String(r.ma_vat_tu).toLowerCase());
+    for (const r of t) techniqueCodes.add(String(r.code).toLowerCase());
   }
   return { supplyCodes, techniqueCodes };
 }

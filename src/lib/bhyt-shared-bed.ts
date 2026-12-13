@@ -9,23 +9,39 @@ export const SHARED_BED_OVERLAP_MIN = 240;
 const DAY_MS = 86_400_000;
 const MIN_MS = 60_000;
 
-const toMs = (v: string | null | undefined): number | null => {
+// Giờ hồ sơ BHYT là giờ địa phương (không kèm múi giờ). Luôn lấy "giờ trên tường" YYYY-MM-DDTHH:MM, bỏ hậu tố múi giờ nếu có,
+// để cùng một dòng không bị lệch ngày giữa các nguồn có/không có offset.
+export const toWallMs = (v: string | null | undefined): number | null => {
   if (!v || v.length <= 10) return null; // cần có giờ; thiếu giờ thì bỏ qua, không đoán
-  const t = Date.parse(v.length === 16 ? `${v}:00Z` : v.replace(" ", "T") + (/[zZ]|[+-]\d\d:?\d\d$/.test(v) ? "" : "Z"));
+  const m = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}):(\d{2})/.exec(v.trim());
+  if (!m) return null;
+  const t = Date.parse(`${m[1]}T${m[2]}:${m[3]}:00Z`);
   return Number.isNaN(t) ? null : t;
 };
-const pct = (v: number | null | undefined, dflt: number) => (v === null || v === undefined ? dflt : v > 1 ? v / 100 : v);
+const toMs = toWallMs;
+/** Tỷ lệ về dạng 0–1; thiếu (null/undefined/NaN) thì trả null — KHÔNG mặc định 100%. */
+const pct = (v: number | null | undefined): number | null => (v === null || v === undefined || Number.isNaN(v) ? null : v > 1 ? v / 100 : v);
+
+/** Số dòng giường không đánh giá được theo nguyên nhân (để báo "quy tắc không đánh giá được" thay vì coi là PASS). */
+export type BedCoverage = { considered: number; missingPatient: number; missingTime: number; badQuantity: number; assessed: number };
 
 type Seg = { patient: string; from: number; to: number; line: ReviewLine };
 
-export function runSharedBedChecks(lines: ReviewLine[], isBedLine: (l: ReviewLine) => boolean): FindingDraft[] {
+export function runSharedBedChecks(lines: ReviewLine[], isBedLine: (l: ReviewLine) => boolean, coverage?: BedCoverage): FindingDraft[] {
+  const cov = coverage ?? { considered: 0, missingPatient: 0, missingTime: 0, badQuantity: 0, assessed: 0 };
   const groups = new Map<string, Seg[]>();
   const lineDays = new Map<ReviewLine, { key: string; day: number; seg: Seg }[]>();
   for (const l of lines) {
     if (!isBedLine(l) || !l.bed_code || !l.department || /^K\d{3}/i.test(l.bed_code.trim())) continue;
+    cov.considered++;
     const s = toMs(l.order_at ?? l.order_date), e = toMs(l.result_at ?? l.result_date);
-    if (s === null || e === null || e <= s) continue;
-    const patient = (l.patient_code ?? l.case_ref).toLowerCase();
+    if (s === null || e === null || e <= s) { cov.missingTime++; continue; }
+    // Số lượng 0/âm: dòng không phát sinh tiền giường, không đưa vào so sánh.
+    if (l.quantity !== null && l.quantity !== undefined && !(l.quantity > 0)) { cov.badQuantity++; continue; }
+    // Không dùng MA_LK (case_ref) thay MA_BN: thiếu mã người bệnh thì không khẳng định được "người khác".
+    const patient = l.patient_code?.trim().toLowerCase();
+    if (!patient) { cov.missingPatient++; continue; }
+    cov.assessed++;
     for (let d = Math.floor(s / DAY_MS) * DAY_MS; d < e; d += DAY_MS) {
       const from = Math.max(s, d), to = Math.min(e, d + DAY_MS);
       if (to <= from) continue;
@@ -37,7 +53,7 @@ export function runSharedBedChecks(lines: ReviewLine[], isBedLine: (l: ReviewLin
   }
   const out: FindingDraft[] = [];
   for (const [l, days] of lineDays) {
-    const price = l.unit_price, rate = pct(l.benefit_rate, 1), paid = pct(l.pay_ratio, 1);
+    const price = l.unit_price, rate = pct(l.benefit_rate), paid = pct(l.pay_ratio);
     const hits: { day: number; n: number; dc: number }[] = [];
     for (const { key, day, seg } of days) {
       // Gộp các đoạn cùng người bệnh (y lệnh giường bị tách 2 dòng không được đếm thành 2 người).
@@ -56,14 +72,16 @@ export function runSharedBedChecks(lines: ReviewLine[], isBedLine: (l: ReviewLin
     const qty = l.quantity ?? null;
     const sl = qty !== null && qty >= 1 ? hits.slice(0, Math.floor(qty)) : hits;
     const unit = qty !== null && qty > 0 && qty < 1 ? qty : 1;
-    const refund = price === null ? null : sl.reduce((n, h) => n + unit * price * rate * Math.max(0, paid - h.dc), 0);
+    // Thiếu đơn giá / mức hưởng / tỷ lệ thanh toán / số lượng → không tính tiền (null), không mặc định 100%.
+    const missing = [price === null || price === undefined ? "đơn giá" : "", rate === null ? "mức hưởng" : "", paid === null ? "tỷ lệ thanh toán" : "", qty === null ? "số lượng" : ""].filter(Boolean);
+    const refund = missing.length ? null : sl.reduce((n, h) => n + unit * price! * rate! * Math.max(0, paid! - h.dc), 0);
     if (refund !== null && refund <= 0) continue; // bệnh viện đã đề nghị đúng tỷ lệ ghép
     const date = (d: number) => new Date(d).toISOString().slice(0, 10);
     out.push({
       case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code: "BED_SHARED_UNDERPAID_RATIO", issue_type: "KHAC", risk_level: "MEDIUM",
       item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff,
       amount_at_risk: refund === null ? null : Math.round(refund),
-      description: `Mã giường ${l.bed_code} trùng > 4 giờ với người bệnh khác ${sl.length} ngày (${sl.slice(0, 5).map((h) => `${date(h.day)}: ghép ${h.n}`).join("; ")}${sl.length > 5 ? "; …" : ""}) nhưng thanh toán ${Math.round(paid * 100)}%; theo CV 644 chỉ ${sl.some((h) => h.n >= 3) ? "50% (ghép 2) hoặc 33% (ghép từ 3)" : "50% (ghép 2)"}. Chưa xét khoa còn giường trống — cần đối chiếu số giường thực kê và hồ sơ.`,
+      description: `Mã giường ${l.bed_code} trùng > 4 giờ với người bệnh khác ${sl.length} ngày (${sl.slice(0, 5).map((h) => `${date(h.day)}: ghép ${h.n}`).join("; ")}${sl.length > 5 ? "; …" : ""}) nhưng thanh toán ${paid === null ? "(thiếu tỷ lệ)" : `${Math.round(paid * 100)}%`}; theo CV 644 chỉ ${sl.some((h) => h.n >= 3) ? "50% (ghép 2) hoặc 33% (ghép từ 3)" : "50% (ghép 2)"}. Chưa xét khoa còn giường trống — cần đối chiếu số giường thực kê, CV 644/KT251 và hồ sơ.${missing.length ? ` Chưa tính số tiền vì thiếu: ${missing.join(", ")}.` : ""}`,
     });
   }
   return out;
@@ -71,16 +89,24 @@ export function runSharedBedChecks(lines: ReviewLine[], isBedLine: (l: ReviewLin
 
 export const BED_MAX_PATIENTS_PER_DAY = 6;
 /** Một mã giường trong ngày có trên 6 lượt người bệnh (CV 8216/BHXH-CĐBHYT, chỉ tiêu 2.2): số lượt phải phù hợp thực tế điều trị. Cảnh báo đối chiếu; cần ngày y lệnh (có hoặc không có giờ). */
-export function runBedDailyTurnoverChecks(lines: ReviewLine[], isBedLine: (l: ReviewLine) => boolean): FindingDraft[] {
+export const BED_TURNOVER_MAX_SPAN_DAYS = 400;
+export function runBedDailyTurnoverChecks(lines: ReviewLine[], isBedLine: (l: ReviewLine) => boolean, coverage?: BedCoverage): FindingDraft[] {
+  const cov = coverage ?? { considered: 0, missingPatient: 0, missingTime: 0, badQuantity: 0, assessed: 0 };
   const groups = new Map<string, { patients: Set<string>; first: ReviewLine; day: string }>();
   for (const l of lines) {
     if (!isBedLine(l) || !l.bed_code || !l.department || /^K\d{3}/i.test(l.bed_code.trim())) continue;
     const startRaw = l.order_at ?? l.order_date, endRaw = l.result_at ?? l.result_date;
-    if (!startRaw) continue;
+    cov.considered++;
+    if (!startRaw) { cov.missingTime++; continue; }
+    if (l.quantity !== null && l.quantity !== undefined && !(l.quantity > 0)) { cov.badQuantity++; continue; }
     const s = Date.parse(`${startRaw.slice(0, 10)}T00:00:00Z`), e = endRaw ? Date.parse(`${endRaw.slice(0, 10)}T00:00:00Z`) : s;
-    if (Number.isNaN(s) || Number.isNaN(e)) continue;
-    const patient = (l.patient_code ?? l.case_ref).toLowerCase();
-    for (let d = s; d <= Math.max(s, Math.min(e, s + 31 * DAY_MS)); d += DAY_MS) {
+    if (Number.isNaN(s) || Number.isNaN(e)) { cov.missingTime++; continue; }
+    const patient = l.patient_code?.trim().toLowerCase();
+    if (!patient) { cov.missingPatient++; continue; }
+    // Khoảng ngày bất thường (kết thúc < bắt đầu hoặc > 400 ngày) là lỗi dữ liệu: không đánh giá, không cắt âm thầm.
+    if (e < s || (e - s) / DAY_MS > BED_TURNOVER_MAX_SPAN_DAYS) { cov.missingTime++; continue; }
+    cov.assessed++;
+    for (let d = s; d <= e; d += DAY_MS) {
       const day = new Date(d).toISOString().slice(0, 10);
       const key = `${l.department.trim().toLowerCase()}|${l.bed_code.trim().toLowerCase()}|${day}`;
       const g = groups.get(key) ?? { patients: new Set<string>(), first: l, day };
