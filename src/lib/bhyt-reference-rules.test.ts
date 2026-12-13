@@ -34,7 +34,7 @@ describe("thiết bị, xuất nhập tồn phim", () => {
   const eq = [item("EQUIPMENT", "M1", { inspection_expiry: "2026-01-31", max_per_day: 2 }), item("EQUIPMENT", "M2", { max_per_day: 2 })];
   it("mã máy lạ, thiếu mã máy, hết hạn kiểm định, vượt công suất", () => {
     expect(rules([L("X-quang ngực", { device_code: "ZZ", group_code: "2" })], eq)).toEqual(["REF_EQUIP_UNKNOWN_DEVICE"]);
-    expect(rules([L("X-quang ngực", { group_code: "2" }), L("Siêu âm", { device_code: "M2", group_code: "2" })], eq)).toEqual(["REF_EQUIP_NO_DEVICE"]);
+    expect(rules([L("X-quang ngực", { group_code: "2", item_code: "TEST-XQ" }), L("Siêu âm", { device_code: "M2", group_code: "2" })], [...eq, item("EQUIP_REQUIRED", "TEST-XQ")])).toEqual(["REF_EQUIP_NO_DEVICE"]);
     expect(rules([L("X-quang ngực", { device_code: "M1", group_code: "2" })], eq)).toEqual(["REF_EQUIP_INSPECTION_EXPIRED"]);
     expect(rules([1, 2, 3].map((i) => L("Siêu âm", { device_code: "M2", group_code: "2", case_ref: `C${i}` })), eq)).toEqual(["REF_EQUIP_OVER_CAPACITY"]);
   });
