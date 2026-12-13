@@ -1,4 +1,4 @@
-import { normHeader, parseDate } from "./technique-sources";
+import { normHeader } from "./technique-sources";
 import { csvToRows } from "./xlsx-rows";
 import { findLinesHeader, locateColumns } from "./bhyt-review-engine";
 
@@ -98,33 +98,12 @@ export async function readHisSheets(file: File): Promise<{ sheet: string; rows: 
   return sheets.map((s) => ({ sheet: s.sheet, rows: trimTrailingEmptyCols(s.data) })).filter((s) => s.rows.length > 1);
 }
 
-const IDENTIFIER_HEADERS = new Set(["ho ten", "ngay sinh", "ngay thang nam sinh", "ma the", "dia chi", "so cccd", "cccd", "ma so bhxh", "dien thoai", "sdt", "ho ten cha me", "ma the tam", "gt the tu", "gt the den"]);
-/** Xóa nội dung các cột định danh người bệnh (họ tên, ngày sinh, số thẻ, mã BN, địa chỉ…) ngay trên trình duyệt: không gửi lên máy chủ. */
+const IDENTIFIER_HEADERS = new Set(["ho ten", "ma the", "dia chi", "so cccd", "cccd", "ma so bhxh", "dien thoai", "sdt", "ho ten cha me", "ma the tam", "gt the tu", "gt the den"]);
+/** Xóa nội dung các cột định danh người bệnh (họ tên, số thẻ, địa chỉ…; GIỮ cột ngày sinh để quy tắc theo tuổi tự tính tuổi) ngay trên trình duyệt: không gửi lên máy chủ. */
 export function redactIdentifiers(rows: unknown[][]): unknown[][] {
   const h = findLinesHeader(rows);
   const drop = new Set<number>();
   (rows[h] ?? []).forEach((c, i) => { if (IDENTIFIER_HEADERS.has(normHeader(String(c ?? "")))) drop.add(i); });
   if (!drop.size) return rows;
   return rows.map((r, ri) => (ri <= h ? r : (r ?? []).map((c, i) => (drop.has(i) ? "" : c))));
-}
-
-/** Tính tuổi ngay trên trình duyệt từ cột ngày sinh (theo ngày y lệnh, không có thì ngày vào) và thêm cột "TUOI" (năm, làm tròn xuống tháng); chạy TRƯỚC redactIdentifiers để ngày sinh vẫn bị xóa mà quy tắc theo tuổi vẫn đánh giá được. Không đổi gì nếu file đã có cột tuổi hoặc không có cột ngày sinh. */
-export function addComputedAge(rows: unknown[][]): unknown[][] {
-  const h = findLinesHeader(rows);
-  const cols = locateColumns(rows[h] ?? []);
-  if (cols.birth_date === undefined || cols.age_years !== undefined) return rows;
-  const months = (birth: string, ref: string) => {
-    const [by, bm, bd] = birth.slice(0, 10).split("-").map(Number); const [ry, rm, rd] = ref.slice(0, 10).split("-").map(Number);
-    return (ry - by) * 12 + (rm - bm) - (rd < bd ? 1 : 0);
-  };
-  return rows.map((r, ri) => {
-    if (ri < h) return r;
-    const row = [...(r ?? [])];
-    if (ri === h) { row.push("TUOI"); return row; }
-    const birth = parseDate(row[cols.birth_date!]);
-    const ref = (cols.order_date !== undefined ? parseDate(row[cols.order_date]) : null) ?? (cols.admit_date !== undefined ? parseDate(row[cols.admit_date]) : null);
-    const m = birth && ref ? months(birth, ref) : NaN;
-    row[Math.max(0, (rows[h] ?? []).length)] = Number.isFinite(m) && m >= 0 && m <= 130 * 12 ? (m / 12).toFixed(2) : "";
-    return row;
-  });
 }

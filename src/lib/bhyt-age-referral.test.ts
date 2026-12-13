@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addComputedAge, redactIdentifiers } from "./bhyt-file-read";
+import { redactIdentifiers } from "./bhyt-file-read";
 import { countAgeUnassessable, lineAge, runLabDrugChecks } from "./bhyt-lab-drug-rules";
 import { parseReviewLines, type ReviewLine } from "./bhyt-review-engine";
 import { matchReferralOneYear, oneYearExpiry, isOneYearPaper, REFERRAL_ONE_YEAR_APPENDIX_II, REFERRAL_ONE_YEAR_ICD } from "./bhyt-referral-one-year";
@@ -33,24 +33,16 @@ describe("quy tắc theo tuổi: ngày sinh ưu tiên, tuổi tính sẵn dự p
   });
 });
 
-describe("trình duyệt: tính tuổi rồi xóa ngày sinh (không gửi ngày sinh lên máy chủ)", () => {
+describe("trình duyệt: giữ cột ngày sinh, không thêm cột tuổi", () => {
   const rows = [["MA_LK", "HO_TEN", "NGAY_SINH", "MA_DICH_VU", "TEN_DICH_VU", "NGAY_YL"], ["C1", "NGUYEN VAN A", "1960-10-10", "T1", "Diacerein", "2026-10-10"], ["C2", "TRAN B", "1960-10-11", "T1", "Diacerein", "2026-10-10"]];
-  it("thêm cột TUOI (làm tròn xuống tháng) và sau redact không còn ngày sinh/họ tên", () => {
-    const out = redactIdentifiers(addComputedAge(rows));
-    expect(out[0]).toContain("TUOI");
-    const ti = (out[0] as string[]).indexOf("TUOI");
-    expect(out[1][ti]).toBe("66.00"); // đủ 66 tuổi đúng ngày sinh nhật
-    expect(out[2][ti]).toBe("65.92"); // chưa đến sinh nhật 1 ngày: 65 tuổi 11 tháng
+  it("họ tên bị xóa, ngày sinh được giữ, không có cột TUOI tự thêm; quy tắc tính tuổi từ ngày sinh", () => {
+    const out = redactIdentifiers(rows);
+    expect(out[0]).not.toContain("TUOI");
     const json = JSON.stringify(out);
-    expect(json).not.toContain("1960"); expect(json).not.toContain("NGUYEN");
-  });
-  it("tên cột 'ngày tháng năm sinh' cũng bị xóa; file đã có cột tuổi hoặc không có ngày sinh thì giữ nguyên", () => {
-    const alt = [["MA_LK", "Ngày tháng năm sinh", "NGAY_YL"], ["C1", "1960-10-10", "2026-10-10"]];
-    expect(JSON.stringify(redactIdentifiers(addComputedAge(alt)))).not.toContain("1960");
-    const hasAge = [["MA_LK", "NGAY_SINH", "TUOI", "NGAY_YL"], ["C1", "1960-10-10", "66", "2026-10-10"]];
-    expect(addComputedAge(hasAge)).toBe(hasAge);
-    const noBirth = [["MA_LK", "NGAY_YL"], ["C1", "2026-10-10"]];
-    expect(addComputedAge(noBirth)).toBe(noBirth);
+    expect(json).toContain("1960-10-10"); expect(json).not.toContain("NGUYEN");
+    const r = parseReviewLines(out as string[][]);
+    expect(r.lines.map((l) => l.birth_date)).toEqual(["1960-10-10", "1960-10-11"]);
+    expect(countAgeUnassessable(r.lines)).toBe(0);
   });
   it("nối vào API và giao diện: tổng kết nằm trong kết quả xem trước", async () => {
     const { readFileSync } = await import("node:fs");
