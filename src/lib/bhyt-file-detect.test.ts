@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { detectFileKind, hasInsurerEvidence, hasReasonColumn, looksLikeInsurerFlagged } from "./bhyt-file-detect";
+import { detectFileKind } from "./bhyt-file-detect";
 import { parseFlaggedLines } from "./bhyt-review-engine";
 
 describe("một đầu vào tự nhận diện loại file", () => {
@@ -15,40 +15,23 @@ describe("một đầu vào tự nhận diện loại file", () => {
 
   const lines = [["MA_LK", "MA_BN", "MA_CP", "TEN_CP"], ["L1", "B1", "24.0001.1714", "x"]];
   const withNote = [["BHXH nêu: xét nghiệm lặp"], ...lines];
-  it("nhiều sheet đặt tên theo chuyên đề CÓ ghi chú BHXH phía trên tiêu đề → file BHXH báo lỗi", () => {
-    expect(detectFileKind([{ sheet: "XN lặp", rows: withNote }, { sheet: "Chuyển giá", rows: withNote }])).toBe("INSURER");
-  });
-  it("có cột lý do BHXH (có nội dung) → file BHXH báo lỗi, kể cả một sheet tên Sheet1", () => {
+  it("mọi file dòng dịch vụ đều là LINES (chạy thẳng bộ quy tắc), bất kể tên sheet, số sheet, ghi chú hay cột lý do", () => {
+    expect(detectFileKind([{ sheet: "XN lặp", rows: withNote }, { sheet: "Chuyển giá", rows: withNote }])).toBe("LINES");
     const withReason = [["MA_LK", "MA_BN", "MA_CP", "TEN_CP", "LY_DO_XUAT_TOAN"], ["L1", "B1", "24.0001.1714", "x", "Trùng chỉ định"]];
-    expect(hasReasonColumn(withReason)).toBe(true);
-    expect(detectFileKind([{ sheet: "Sheet1", rows: withReason }])).toBe("INSURER");
-  });
-  it("nhiều sheet nhưng không có cột lý do/ghi chú → vẫn là file HIS (không đoán theo số sheet); cột GHI_CHU trống không tính", () => {
+    expect(detectFileKind([{ sheet: "Sheet1", rows: withReason }])).toBe("LINES");
+    expect(detectFileKind([{ sheet: "Sheet1", rows: lines }])).toBe("LINES");
     expect(detectFileKind([{ sheet: "Bang 1", rows: lines }, { sheet: "Bang 2", rows: lines }, { sheet: "Bang 3", rows: lines }])).toBe("LINES");
-    const emptyNote = [["MA_LK", "MA_BN", "MA_CP", "TEN_CP", "GHI_CHU"], ["L1", "B1", "24.0001.1714", "x", ""]];
-    expect(hasReasonColumn(emptyNote)).toBe(false);
-    expect(detectFileKind([{ sheet: "Sheet1", rows: emptyNote }])).toBe("LINES");
-    const emptyReason = [["MA_LK", "MA_BN", "MA_CP", "TEN_CP", "LY_DO"], ["L1", "B1", "24.0001.1714", "x", ""]];
-    expect(hasReasonColumn(emptyReason)).toBe(false);
   });
-  it("một sheet hoặc sheet đặt tên chung → vẫn là file dòng HIS", () => {
-    expect(looksLikeInsurerFlagged([{ sheet: "Sheet1", rows: lines }])).toBe(false);
-    expect(looksLikeInsurerFlagged([{ sheet: "Sheet1", rows: lines }, { sheet: "Sheet2", rows: lines }])).toBe(false);
-    expect(detectFileKind([{ sheet: "Dữ liệu", rows: lines }])).toBe("LINES");
-  });
-  it("cảnh báo khi chế độ BHXH báo lỗi không có cột lý do, kèm nút chạy bộ quy tắc HIS ngay", () => {
-    expect(hasInsurerEvidence([{ sheet: "Sheet1", rows: lines }])).toBe(false);
+  it("giao diện không còn nhánh BHXH báo lỗi, cảnh báo hỏi lại hay nút đổi cách hiểu", () => {
     const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
-    expect(ui).toContain("File này không có cột lý do BHXH, có thể là bảng chi phí HIS.");
-    expect(ui).toContain("Bạn có muốn chạy bộ quy tắc không?");
-    expect(ui).toContain('runImport("preview", "LINES")');
+    for (const t of ["handleInsurer", "forceKind", "noReason", "Không đúng? Hiểu là", "File này không có cột lý do BHXH", 'kind: "INSURER"']) expect(ui).not.toContain(t);
   });
   it("file BHXH báo lỗi giữ mã người bệnh để dò lại trên HIS", () => {
     expect(parseFlaggedLines(withNote).lines[0].patient_code).toBe("B1");
   });
   it("giao diện: việc hôm nay, tra cứu chỉ đọc, đổi cách hiểu file", () => {
     const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
-    expect(ui).not.toContain("Việc hôm nay"); expect(ui).toContain("BhytLookupPanel"); expect(ui).toContain('kind: "INSURER"'); expect(ui).toContain("forceKind");
+    expect(ui).not.toContain("Việc hôm nay"); expect(ui).toContain("BhytLookupPanel"); 
     const api = readFileSync("src/app/api/bhyt-review/route.ts", "utf8");
     expect(readFileSync("src/lib/bhyt-review.ts", "utf8")).toContain('"origin"'); expect(readFileSync("src/lib/bhyt-review.ts", "utf8")).toContain("new_days"); expect(api).toContain("today");
   });

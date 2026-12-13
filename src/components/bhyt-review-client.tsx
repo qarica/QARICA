@@ -10,7 +10,7 @@ import { BhytRulesPanel } from "@/components/bhyt-rules-panel";
 import { RULE_LABEL } from "@/lib/bhyt-rule-labels";
 import { INPATIENT_RULE_LABEL } from "@/lib/bhyt-inpatient-rules";
 import { DVKT_RULE_CODES } from "@/lib/bhyt-dvkt-rules";
-import { detectFileKind, isLinesSheet, type FileKind, hasInsurerEvidence } from "@/lib/bhyt-file-detect";
+import { detectFileKind, isLinesSheet, type FileKind } from "@/lib/bhyt-file-detect";
 import { BhytLookupPanel } from "@/components/bhyt-lookup-panel";
 import { BhytReportPanel } from "@/components/bhyt-report-panel";
 import { BhytReferencePanel } from "@/components/bhyt-reference-panel";
@@ -86,8 +86,6 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [tab, setTab] = useState<"ledger" | "lookup" | "report" | "dashboard" | "rules">("ledger");
   const [today, setToday] = useState<Today | null>(null);
   const [detected, setDetected] = useState<FileKind | null>(null);
-  const [forceKind, setForceKind] = useState<"LINES" | "INSURER" | null>(null);
-  const [noReason, setNoReason] = useState(false); // đang ở chế độ BHXH báo lỗi nhưng file không có cột lý do BHXH
   const [q, setQ] = useState("");
   const [staff, setStaff] = useState("");
   const [people, setPeople] = useState<Record<string, Person>>({});
@@ -100,8 +98,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [handle, setHandle] = useState<{ row: Row; status: FindingStatus; note: string } | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [progress, setProgress] = useState("");
-  const [pending, setPending] = useState<{ kind: "TOPICS"; topics: TopicDraft[]; fileName: string } | { kind: "RULES" } | { kind: "INSURER"; findings: number } | null>(null);
-  const [insurer, setInsurer] = useState<{ topic: string; lines: number; findings: number }[] | null>(null);
+  const [pending, setPending] = useState<{ kind: "TOPICS"; topics: TopicDraft[]; fileName: string } | { kind: "RULES" } | null>(null);
   const [showConfig, setShowConfig] = useState(false);
   const [rulesText, setRulesText] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -135,7 +132,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
 
   const [basicSalary, setBasicSalary] = useState("");
   const [xmlStandard, setXmlStandard] = useState<"3176" | "3556">("3176");
-  async function runImport(mode: "preview" | "commit", override?: "LINES" | "INSURER") {
+  async function runImport(mode: "preview" | "commit") {
     const file = fileRef.current?.files?.[0];
     if (!file) { setMsg({ tone: "error", text: "Chọn file xuất từ HIS (.xlsx hoặc .csv)." }); return; }
     if (mode === "commit" && !pending && !window.confirm("Ghi các ca nghi sai lệch vào sổ rà soát thành một lô mới? Mỗi file là một lô riêng; cùng ca ở file khác vẫn hiện riêng trong lô đó.")) return;
@@ -145,12 +142,9 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       // Đọc file ngay trên trình duyệt rồi gửi từng phần (không cắt ngang một ca): file lớn không bị chặn 413 và hiện được tiến độ.
       setProgress("Đang đọc file…");
       const sheets = await readHisSheets(file);
-      let kind = detectFileKind(sheets);
-      if ((kind === "LINES" || kind === "INSURER") && (override ?? forceKind)) kind = (override ?? forceKind)!;
+      const kind = detectFileKind(sheets);
       setDetected(kind);
-      setNoReason(kind === "INSURER" && !hasInsurerEvidence(sheets));
-      if (mode === "commit" && (kind === "INSURER" || kind === "LINES")) { const err = importFieldsError(); if (err) throw new Error(err); }
-      if (kind === "INSURER") { await handleInsurer(sheets, mode, file.name); return; }
+      if (mode === "commit" && (kind === "LINES")) { const err = importFieldsError(); if (err) throw new Error(err); }
       if (kind === "TOPICS") { await handleTopics(sheets, file.name, mode); return; }
       if (kind === "RULES") { setProgress(""); await importRules(mode, file); setBusy(false); return; }
       if (kind === "UNKNOWN") throw new Error("Không nhận ra loại file. File dòng HIS cần cột Mã ca/Mã liên kết và Mã dịch vụ; file chuyên đề cần cột Tên chuyên đề; file quy tắc cần cột tên DVKT và ICD.");
@@ -186,43 +180,6 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       setProgress("");
       setMsg({ tone: "error", text: mode === "commit" && done > 0 ? `${e.message} Đã ghi xong ${done} phần trước đó; nhập lại cùng file là an toàn (ca đã có được giữ nguyên, không tạo trùng).` : e.message });
       if (mode === "commit" && done > 0) await load();
-    }
-    setBusy(false);
-  }
-  // File BHXH báo lỗi: mỗi sheet là một chuyên đề (tên sheet). Đưa thẳng vào sổ để theo dõi giải trình, không chạy bộ quy tắc tự phát hiện.
-  async function handleInsurer(sheets: { sheet: string; rows: unknown[][] }[], mode: "preview" | "commit", fileName: string) {
-    const tally: { topic: string; lines: number; findings: number }[] = [];
-    let inserted = 0, duplicates = 0, cases = 0, preWarned = 0;
-    const targets = sheets.filter((sh) => isLinesSheet(sh.rows));
-    const batchId = mode === "commit" ? await createBatch(fileName) : null; let offset = 0, allLines = 0;
-    // Mọi file đều phải dò bộ quy tắc: ngoài việc ghi các ca BHXH nêu, chạy bộ quy tắc tự phát hiện trên chính các dòng đó.
-    const ruleAgg = newAgg(); let ruleErrors = 0, ruleErr = "";
-    for (let i = 0; i < targets.length; i++) {
-      const sh = targets[i]; let lines = 0, findings = 0;
-      for (const ch of chunkRows(redactIdentifiers(sh.rows))) {
-        setProgress(`Đang ${mode === "commit" ? "ghi" : "kiểm tra"} chuyên đề ${i + 1}/${targets.length}: ${sh.sheet}…`);
-        const j = await call("/api/bhyt-review/import", "POST", { mode, kind: "INSURER", topic: sh.sheet, file_name: fileName, batch_id: batchId ?? undefined, row_offset: offset, rows: ch });
-        offset += j.findings ?? 0; allLines += j.lines ?? 0;
-        lines += j.lines ?? 0; findings += j.findings ?? 0; inserted += j.inserted ?? 0; duplicates += j.duplicates ?? 0; cases += j.cases ?? 0; preWarned += j.pre_warned_cases ?? 0;
-        try {
-          const r = await call("/api/bhyt-review/import", "POST", { mode, file_name: fileName, batch_id: batchId ?? undefined, row_offset: offset, rows: ch, basic_salary: basicSalary.trim() || undefined, xml_standard: xmlStandard });
-          mergePreview(ruleAgg, r); offset += r.findings ?? 0;
-        } catch (e: any) { ruleErrors++; ruleErr = e.message; }
-      }
-      tally.push({ topic: sh.sheet, lines, findings });
-    }
-    setProgress("");
-    if (batchId) await call("/api/bhyt-review/batches", "PATCH", { id: batchId, rows_checked: allLines });
-    const total = tally.reduce((a, t) => a + t.findings, 0);
-    const ruleNote = ruleErrors ? ` Bộ quy tắc KHÔNG chạy được trên ${ruleErrors} phần: ${ruleErr}` : ` Bộ quy tắc đã dò trên ${ruleAgg.lines.toLocaleString("vi-VN")} dòng: ${ruleAgg.findings.toLocaleString("vi-VN")} ca nghi sai lệch${ruleAgg.findings ? " (xem bảng quy tắc bên dưới)" : ""}.`;
-    if (mode === "preview") {
-      setPreview(ruleAgg.lines > 0 ? ruleAgg : null);
-      setInsurer(tally); setPending({ kind: "INSURER", findings: total });
-      setMsg({ tone: "success", text: `Nhận diện: file BHXH báo lỗi, ${tally.length} chuyên đề, ${total.toLocaleString("vi-VN")} ca. Hệ thống đã cảnh báo trước ${preWarned.toLocaleString("vi-VN")}/${cases.toLocaleString("vi-VN")} ca (cộng theo từng chuyên đề). Bấm “Ghi” để đưa vào sổ theo dõi giải trình (ca đã có thì bỏ qua).${ruleNote}` });
-    } else {
-      setMsg({ tone: "success", text: `Đã ghi ${inserted} ca BHXH nêu vào sổ (${duplicates} ca đã có, bỏ qua) và ${ruleAgg.inserted ?? 0} ca do bộ quy tắc phát hiện.${ruleErrors ? ` Bộ quy tắc KHÔNG chạy được trên ${ruleErrors} phần: ${ruleErr}` : ""}` });
-      setPreview(null);
-      setInsurer(null); setPending(null); setDetected(null); setForceKind(null); if (fileRef.current) fileRef.current.value = ""; await Promise.all([load(), loadBatches()]);
     }
     setBusy(false);
   }
@@ -361,18 +318,16 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
             </div>
             <p className="subline">Mỗi file là một lô: xem lại đúng thứ tự dòng như file gốc. Lô “Bệnh viện tự kiểm tra” không được cộng vào tiền theo quý, chuyên đề hay tổng hợp bác sĩ.</p>
             <div className="tc-actions">
-              <input ref={fileRef} type="file" accept=".xlsx,.csv,.tsv,.txt" aria-label="Chọn file để nhập" onChange={() => { setPreview(null); setPending(null); setInsurer(null); setDetected(null); setForceKind(null); }} />
+              <input ref={fileRef} type="file" accept=".xlsx,.csv,.tsv,.txt" aria-label="Chọn file để nhập" onChange={() => { setPreview(null); setPending(null); setDetected(null); }} />
               <button type="button" className="button secondary" disabled={busy} onClick={() => runImport("preview")}>Kiểm tra thử</button>
-              {pending ? <button type="button" className="button primary" disabled={busy} onClick={() => runImport("commit")}>{pending.kind === "TOPICS" ? `Nạp ${pending.topics.length} chuyên đề` : pending.kind === "INSURER" ? `Ghi ${pending.findings.toLocaleString("vi-VN")} ca BHXH nêu vào sổ` : "Nạp quy tắc chẩn đoán"}</button> : null}
+              {pending ? <button type="button" className="button primary" disabled={busy} onClick={() => runImport("commit")}>{pending.kind === "TOPICS" ? `Nạp ${pending.topics.length} chuyên đề` : "Nạp quy tắc chẩn đoán"}</button> : null}
               {preview && !preview.sample ? null : preview ? <button type="button" className="button primary" disabled={busy || !(preview.new_findings ?? preview.findings)} onClick={() => runImport("commit")}>Ghi {preview.new_findings ?? preview.findings} ca từ file vào sổ</button> : null}
             </div>
-            {(detected === "LINES" || detected === "INSURER") && (preview || pending) && importFieldsError() ? <p className="tiny" role="status"><strong>Để ghi vào sổ còn thiếu:</strong> {importFieldsError()}</p> : null}
+            {(detected === "LINES") && (preview || pending) && importFieldsError() ? <p className="tiny" role="status"><strong>Để ghi vào sổ còn thiếu:</strong> {importFieldsError()}</p> : null}
             {progress ? <p className="tiny" role="status" aria-live="polite">{progress}</p> : null}
-            {detected === "LINES" || detected === "INSURER" ? (
-              <p className="tiny">Đã hiểu đây là {detected === "INSURER" ? "file BHXH báo lỗi (mỗi sheet một chuyên đề; bộ quy tắc vẫn dò trên mọi dòng)" : "file dòng dịch vụ xuất từ HIS (rà soát tự động)"}. <button type="button" className="button small secondary" disabled={busy} onClick={() => { setForceKind(detected === "INSURER" ? "LINES" : "INSURER"); setPreview(null); setPending(null); setInsurer(null); setDetected(null); setNoReason(false); setMsg({ tone: "success", text: "Đã đổi cách hiểu file. Bấm “Kiểm tra thử” lại." }); }}>Không đúng? Hiểu là {detected === "INSURER" ? "file HIS" : "file BHXH báo lỗi"}</button></p>
+            {detected === "LINES" ? (
+              <p className="tiny">Mọi file dòng dịch vụ xuất từ HIS đều được chạy thẳng bộ quy tắc rà soát (không phân biệt tên sheet hay cột lý do).</p>
             ) : null}
-            {detected === "INSURER" && noReason ? <div className="alert warning" role="status"><strong>File này không có cột lý do BHXH, có thể là bảng chi phí HIS.</strong> Bạn có muốn chạy bộ quy tắc không? <button type="button" className="button small primary" disabled={busy} onClick={() => { setForceKind("LINES"); setNoReason(false); setPreview(null); setPending(null); setInsurer(null); runImport("preview", "LINES"); }}>Chạy bộ 238 quy tắc (file HIS)</button></div> : null}
-            {insurer ? <div className="table-wrap"><table><thead><tr><th>Chuyên đề (sheet)</th><th>Dòng</th><th>Ca nêu</th></tr></thead><tbody>{insurer.map((t) => <tr key={t.topic}><td>{t.topic}</td><td>{t.lines.toLocaleString("vi-VN")}</td><td>{t.findings.toLocaleString("vi-VN")}</td></tr>)}</tbody></table></div> : null}
             {preview ? (
               <div className="bhyt-preview" aria-live="polite">
                 {preview.age_unassessable_lines > 0 ? <div className="alert warning" role="status"><strong>Quy tắc theo tuổi chưa đánh giá được:</strong> {preview.age_unassessable_lines.toLocaleString("vi-VN")} dòng thuốc không có ngày sinh/tuổi (hoặc thiếu mốc ngày y lệnh và ngày vào viện) nên các quy tắc theo tuổi không đánh giá được. Thêm cột ngày sinh hoặc cột tuổi vào file xuất HIS.</div> : null}
