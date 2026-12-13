@@ -20,5 +20,18 @@ describe("T14 – tổng hợp tiền nguy cơ giữ số gốc", () => {
     const r = aggregateRisk([d({ item_code: "XML1", rule_code: "X1" }), d({ item_code: "XML1", rule_code: "X2", amount_at_risk: 5 }), d({ case_ref: "LK2" })]);
     expect(r.overlap_lines).toBe(0); expect(r.lower_bound).toBe(205);
   });
-  it("không có phát hiện", () => { expect(aggregateRisk([])).toEqual({ by_rule: {}, sum_all: 0, lower_bound: 0, undetermined: 0, overlap_lines: 0, exact: true }); });
+  it("không có phát hiện", () => { expect(aggregateRisk([])).toEqual({ by_rule: {}, sum_all: 0, lower_bound: 0, undetermined: 0, overlap_lines: 0, independent_amount: 0, overlap_amount_max: 0, overlap_amount_sum: 0, exact: true }); });
+});
+
+describe("định danh dòng nguồn ổn định + khoản độc lập/chồng lấn", () => {
+  const d = (o: object) => ({ case_ref: "LK1", item_code: "X1", order_date: "2026-03-10", rule_code: "R1", amount_at_risk: 100, line_id: "R0.5-a", ...o });
+  it("hai dòng độc lập cùng MA_LK+mã+ngày KHÔNG bị gộp khi có line_id khác nhau", () => {
+    const r = aggregateRisk([d({ line_id: "R0.5-a" }), d({ line_id: "R0.6-b" })]);
+    expect(r.lower_bound).toBe(200); expect(r.independent_amount).toBe(200); expect(r.overlap_lines).toBe(0);
+  });
+  it("nhiều quy tắc trên cùng một dòng → chồng lấn: giữ từng khoản gốc, tách max/sum", () => {
+    const r = aggregateRisk([d({ rule_code: "A", amount_at_risk: 100 }), d({ rule_code: "B", amount_at_risk: 60 }), d({ line_id: "R0.9-z", rule_code: "A", amount_at_risk: 30 })]);
+    expect(r.by_rule.A.amount).toBe(130); expect(r.by_rule.B.amount).toBe(60); expect(r.sum_all).toBe(190);
+    expect(r.overlap_lines).toBe(1); expect(r.overlap_amount_max).toBe(100); expect(r.overlap_amount_sum).toBe(160); expect(r.independent_amount).toBe(30); expect(r.lower_bound).toBe(130); expect(r.exact).toBe(false);
+  });
 });

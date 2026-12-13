@@ -1,6 +1,7 @@
 import { normHeader } from "./technique-sources";
 import { csvToRows } from "./xlsx-rows";
-import { aliasColumns, findLinesHeader, itemCodeColumns, itemNameColumns, departmentColumns, locateColumns, LINE_ALIASES } from "./bhyt-review-engine";
+import { aliasColumns, findLinesHeader, itemCodeColumns, itemNameColumns, departmentColumns, locateColumns, LINE_ALIASES, SRC_ROW_HEADER } from "./bhyt-review-engine";
+import { maNhomKind } from "./bhyt-ma-nhom";
 import { locateXmlColumns } from "./bhyt-xml-standard";
 
 // Đọc file xuất từ HIS ngay trên trình duyệt rồi gửi lên theo từng phần nhỏ: file lớn (hàng chục nghìn dòng) vượt giới hạn 4,5 MB
@@ -75,14 +76,46 @@ export function chunkRows(rows: unknown[][], opts: { maxRows?: number; maxBytes?
   return chunks;
 }
 
+/**
+ * Tập dòng cần cho các quy tắc LIÊN NGƯỜI BỆNH (giường ghép/công suất giường, nhân sự trùng giờ, công suất khám): dòng có người thực hiện/chỉ định,
+ * dòng thuộc nhóm giường/khám theo MA_NHOM, dòng có mã giường hoặc tên chứa "giường"/"khám". Chọn dư còn hơn thiếu: quy tắc phía máy chủ tự quyết định.
+ * Trả null nếu tập quá lớn để gửi trong MỘT lần (khi đó phải báo rõ là chưa đánh giá toàn file).
+ */
+export function selectCrossRows(allRows: unknown[][][], maxBytes = 3_500_000): unknown[][] | null {
+  const first = allRows.find((c) => c.length);
+  if (!first) return null;
+  const h = findLinesHeader(first); const header = first.slice(0, h + 1);
+  const hdr = first[h] ?? []; const cols = locateColumns(hdr);
+  const staff = [...aliasColumns(hdr, LINE_ALIASES.performing_staff), ...aliasColumns(hdr, LINE_ALIASES.ordering_staff)];
+  const names = itemNameColumns(hdr);
+  const out: unknown[][] = []; let bytes = 0;
+  for (const c of allRows) for (const r of c.slice(findLinesHeader(c) + 1)) {
+    if (!r) continue;
+    const g = cols.group_code === undefined ? "" : maNhomKind(r[cols.group_code]);
+    const bedish = g === "BED" || g === "EXAM" || (cols.bed_code !== undefined && String(r[cols.bed_code] ?? "").trim() !== "") || names.some((i) => /giuong|kham/.test(normHeader(String(r[i] ?? ""))));
+    const hasStaff = staff.some((i) => String(r[i] ?? "").trim() !== "");
+    if (!bedish && !hasStaff) continue;
+    bytes += JSON.stringify(r).length; if (bytes > maxBytes) return null;
+    out.push(r);
+  }
+  return [...header, ...out];
+}
+
 /** Bỏ các cột mà bộ quy tắc không đọc (file XML3 của BHXH có ~107 cột, chỉ ~20 cột được dùng): payload gửi lên nhỏ hơn nhiều lần nên ít phần hơn, tải lên nhanh hơn. Giữ nguyên mọi cột nhận diện được (dòng dịch vụ, mã, chuẩn XML), nên kết quả rà soát không đổi. */
 export function pruneUnusedColumns(rows: unknown[][]): unknown[][] {
   const h = findLinesHeader(rows);
   const header = rows[h] ?? [];
-  const keep = new Set<number>([...Object.values(locateColumns(header)), ...itemCodeColumns(header), ...departmentColumns(header), ...itemNameColumns(header), ...aliasColumns(header, LINE_ALIASES.performing_staff), ...aliasColumns(header, LINE_ALIASES.ordering_staff), ...Object.values(locateXmlColumns(header))].filter((i): i is number => typeof i === "number"));
+  const srcIdx = header.findIndex((c) => String(c ?? "").trim() === SRC_ROW_HEADER);
+  const keep = new Set<number>([...(srcIdx >= 0 ? [srcIdx] : []), ...Object.values(locateColumns(header)), ...itemCodeColumns(header), ...departmentColumns(header), ...itemNameColumns(header), ...aliasColumns(header, LINE_ALIASES.performing_staff), ...aliasColumns(header, LINE_ALIASES.ordering_staff), ...Object.values(locateXmlColumns(header))].filter((i): i is number => typeof i === "number"));
   if (!keep.size || keep.size >= header.length) return rows;
   const idx = [...keep].sort((a, b) => a - b);
   return rows.map((r) => (r ? idx.map((i) => r[i] ?? null) : r));
+}
+
+/** Gắn số thứ tự dòng GỐC của file vào cột kỹ thuật (trước redact/prune/chia lô) để mỗi dòng chi phí có định danh ổn định, không phụ thuộc cách chia lô. `sheetKey` phân biệt nhiều sheet. */
+export function tagSourceRows(rows: unknown[][], sheetKey: string | number = 0): unknown[][] {
+  const h = findLinesHeader(rows);
+  return rows.map((r, i) => (i < h ? r : i === h ? [...(r ?? []), SRC_ROW_HEADER] : r ? [...r, r.some((c) => String(c ?? "").trim()) ? `${sheetKey}.${i + 1}` : ""] : r));
 }
 
 /** Trình duyệt: đọc .xlsx/.csv thành dòng ô. */

@@ -47,7 +47,7 @@ const addDays = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) 
 const diffDays = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
 const isFoldingBed = (l: ReviewLine) => /^K\d{3}/i.test((l.bed_code ?? "").trim());
 const mk = (l: ReviewLine, rule_code: InpatientRuleCode, risk: FindingDraft["risk_level"], description: string, amount: number | null = amountOf(l)): FindingDraft => ({
-  case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code, issue_type: "KHAC", risk_level: risk, item_code: l.item_code, item_name: l.item_name,
+  line_id: l.line_id ?? null, case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code, issue_type: "KHAC", risk_level: risk, item_code: l.item_code, item_name: l.item_name,
   order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: amount, description,
 });
 const money = (n: number) => Math.round(n);

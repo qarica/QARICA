@@ -1,8 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { runReferenceChecks, egfrCkdEpi2021, REFERENCE_RULE_CODES, REFERENCE_RULE_GUIDE } from "./bhyt-reference-rules";
-import { applyAssumedMaNhom } from "./test-ma-nhom";
-applyAssumedMaNhom();
 import { parseReferenceRows, parseGrades, parsePeriod, withManagedEquipment, loadManagedEquipment } from "./bhyt-reference-data";
 
 let n = 0;
@@ -14,16 +12,16 @@ const rules = (l: object[], items: object[] = [], staff?: object) => run(l, item
 describe("danh mục thuốc/VTYT của cơ sở + hạng bệnh viện", () => {
   const items = [item("HOSPITAL_PROFILE", "GRADE", { grade: "III" }), item("DRUG_CATALOG", "40.1", { grades: ["I", "II"] }), item("DRUG_CATALOG", "40.2", { grades: ["I", "II", "III"] }), item("VTYT_CATALOG", "V1", { pay_separately: false }), item("VTYT_CATALOG", "V2", { requires_procedure: true, max_per_case: 2 })];
   it("thuốc không có trong danh mục (chỉ nhóm thuốc) và sai hạng", () => {
-    expect(rules([L("Thuốc A", { item_code: "99", group_code: "3" })], items)).toEqual(["REF_DRUG_NOT_IN_CATALOG"]);
-    expect(rules([L("Thuốc B", { item_code: "40.1", group_code: "3" })], items)).toEqual(["REF_DRUG_WRONG_GRADE"]);
-    expect(rules([L("Thuốc C", { item_code: "40.2", group_code: "3" })], items)).toEqual([]);
+    expect(rules([L("Thuốc A", { item_code: "99", group_code: "4" })], items)).toEqual(["REF_DRUG_NOT_IN_CATALOG"]);
+    expect(rules([L("Thuốc B", { item_code: "40.1", group_code: "4" })], items)).toEqual(["REF_DRUG_WRONG_GRADE"]);
+    expect(rules([L("Thuốc C", { item_code: "40.2", group_code: "4" })], items)).toEqual([]);
     expect(rules([L("Thuốc A", { item_code: "99" })], items)).toEqual([]);
   });
-  it("danh mục chưa nạp thì không kết luận", () => { expect(rules([L("Thuốc A", { item_code: "99", group_code: "3" })])).toEqual([]); });
+  it("danh mục chưa nạp thì không kết luận", () => { expect(rules([L("Thuốc A", { item_code: "99", group_code: "4" })])).toEqual([]); });
   it("VTYT không thanh toán riêng, cần phẫu thuật, vượt định mức", () => {
-    expect(rules([L("Gạc", { item_code: "V1", group_code: "9" })], items)).toEqual(["REF_VTYT_PAY_SEPARATELY"]);
-    expect(rules([L("Chỉ", { item_code: "V2", group_code: "9", quantity: 3 })], items).sort()).toEqual(["REF_VTYT_NO_PROCEDURE", "REF_VTYT_OVER_LIMIT"]);
-    expect(rules([L("Chỉ", { item_code: "V2", group_code: "9" }), L("Phẫu thuật cắt ruột thừa", { group_code: "7" })], items)).toEqual([]);
+    expect(rules([L("Gạc", { item_code: "V1", group_code: "10" })], items)).toEqual(["REF_VTYT_PAY_SEPARATELY"]);
+    expect(rules([L("Chỉ", { item_code: "V2", group_code: "10", quantity: 3 })], items).sort()).toEqual(["REF_VTYT_NO_PROCEDURE", "REF_VTYT_OVER_LIMIT"]);
+    expect(rules([L("Chỉ", { item_code: "V2", group_code: "10" }), L("Phẫu thuật cắt ruột thừa", { group_code: "8" })], items)).toEqual([]);
   });
   it("zoledronic theo chỉ định và hạng", () => {
     expect(rules([L("Zoledronic acid 5mg", { icd: "M81.0" })], items)).toEqual(["REF_GRADE_ZOLEDRONIC"]);
@@ -115,7 +113,7 @@ describe("cấu trúc dữ liệu tham chiếu (route/UI/import)", () => {
 });
 
 describe("thuốc theo hạng, gây tê chưa có giá, uACR", () => {
-  const base = { case_ref: "C1", patient_code: "P1", department: "K1", group_code: "3", item_code: "T1", quantity: 1, unit_price: 100, amount: 100 } as never;
+  const base = { case_ref: "C1", patient_code: "P1", department: "K1", group_code: "4", item_code: "T1", quantity: 1, unit_price: 100, amount: 100 } as never;
   const L = (o: Record<string, unknown>) => ({ ...(base as object), ...o }) as never;
   const prof = (grade: string) => ({ kind: "HOSPITAL_PROFILE", code: "GRADE", name: null, name_key: null, period: null, valid_from: null, valid_to: null, attrs: { grade } }) as never;
   it("meropenem ở hạng III bị cảnh báo, hạng I thì không; escitalopram không bị nhầm citalopram", () => {
@@ -126,7 +124,7 @@ describe("thuốc theo hạng, gây tê chưa có giá, uACR", () => {
   });
   it("gây tê kèm phẫu thuật thuộc danh sách chưa có giá gây tê", () => {
     const item = { kind: "NO_ANESTHESIA_PRICE", code: "03.2222.0966", name: null, name_key: null, period: null, valid_from: null, valid_to: null, attrs: {} } as never;
-    const lines = [L({ item_code: "03.2222.0966", item_name: "FESS", group_code: "7" }), L({ item_code: "GT1", item_name: "Gây tê tại chỗ", group_code: "7" })];
+    const lines = [L({ item_code: "03.2222.0966", item_name: "FESS", group_code: "8" }), L({ item_code: "GT1", item_name: "Gây tê tại chỗ", group_code: "7" })];
     expect(runReferenceChecks(lines, { items: [item] }).filter((f) => f.rule_code === "REF_PTTT_NO_ANESTHESIA_PRICE").length).toBe(1);
   });
   it("đọc file danh sách chưa có giá gây tê", () => {
@@ -134,8 +132,8 @@ describe("thuốc theo hạng, gây tê chưa có giá, uACR", () => {
   });
   it("phẫu thuật có mã GT: ca có gây tê mà thanh toán mã không GT thì báo; đã dùng mã _GT, không có gây tê, hoặc chưa nạp danh mục thì không", () => {
     const item = { kind: "ANESTHESIA_GT_TWIN", code: "03.3216.0399", name: null, name_key: null, period: null, valid_from: null, valid_to: null, attrs: { gt_code: "03.3216.0399_GT" } } as never;
-    const gt = (code: string) => L({ item_code: code, item_name: "Gây tê tủy sống", group_code: "7" });
-    const surg = (code: string) => L({ item_code: code, item_name: "Phẫu thuật bắc cầu mạch máu", group_code: "7" });
+    const gt = (code: string) => L({ item_code: code, item_name: "Gây tê tủy sống", group_code: "8" });
+    const surg = (code: string) => L({ item_code: code, item_name: "Phẫu thuật bắc cầu mạch máu", group_code: "8" });
     const codes = (lines: object[], items: object[]) => runReferenceChecks(lines as never, { items: items as never }).filter((f) => f.rule_code === "REF_PTTT_GT_PRICE_AVAILABLE");
     const f = codes([surg("03.3216.0399"), gt("GT1")], [item]);
     expect(f.length).toBe(1);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chunkRows } from "./bhyt-file-read";
+import { chunkRows, pruneUnusedColumns, tagSourceRows } from "./bhyt-file-read";
 import { aliasColumns, LINE_ALIASES, pairedNameColumns, parseReviewLines, runChecks, type ResolverContext } from "./bhyt-review-engine";
 import { runIntervalChecks } from "./bhyt-interval-rules";
 import { runDataQualityChecks } from "./bhyt-data-quality";
@@ -73,5 +73,45 @@ describe("T01 – ánh xạ mã/tên theo loại chi phí", () => {
     const header = ["MA_DICH_VU", "TEN_VAT_TU", "TEN_DICH_VU", "TEN_CP"];
     expect(pairedNameColumns(header, 0, [1, 2, 3])).toEqual([2, 3]);
     expect(aliasColumns(["NGUOI_THUC_HIEN", "MA_NGUOI_THUC_HIEN"], LINE_ALIASES.performing_staff)).toEqual([1, 0]);
+  });
+});
+
+describe("line_id ổn định (T03/T14)", () => {
+  const header = ["MA_LK", "MA_BN", "MA_DICH_VU", "NGAY_YL", "SO_LUONG", "DON_GIA"];
+  const body = [["LK1", "P1", "X1", "20260310", 1, 100], ["LK1", "P1", "X1", "20260310", 1, 100], ["LK2", "P2", "X2", "20260311", 2, 50]];
+  it("hai dòng giống hệt nhau (cùng MA_LK+mã+ngày) vẫn có line_id khác nhau; không đổi theo cỡ lô", () => {
+    const tagged = tagSourceRows([header, ...body], 0);
+    const ids = (maxRows: number) => chunkRows(pruneUnusedColumns(tagged), { maxRows }).flatMap((c) => parseReviewLines(c).lines.map((l) => l.line_id)).sort();
+    const a = ids(3), b = ids(1000);
+    expect(new Set(a).size).toBe(3); expect(a).toEqual(b);
+  });
+  it("không có cột gắn dòng gốc: dùng thứ tự lần xuất hiện trong ca, vẫn phân biệt", () => {
+    const ids = parseReviewLines([header, ...body]).lines.map((l) => l.line_id);
+    expect(new Set(ids).size).toBe(3);
+  });
+});
+
+import { runAdminChecks } from "./bhyt-admin-rules";
+import { selectCrossRows } from "./bhyt-file-read";
+describe("T03 – quy tắc liên người bệnh được đánh giá trên toàn file (lượt cross)", () => {
+  const header = ["MA_LK", "MA_BN", "MA_DICH_VU", "TEN_DICH_VU", "NGAY_YL", "MA_NGUOI_THUC_HIEN"];
+  // 40 người bệnh; BN001 và BN040 cùng được bác sĩ BS1 thực hiện lúc 08:30 (khác chunk khi chia nhỏ).
+  const body: unknown[][] = [];
+  for (let i = 1; i <= 40; i++) body.push([`LK${i}`, `BN${String(i).padStart(3, "0")}`, `S${i}`, "Siêu âm ổ bụng", i === 1 || i === 40 ? "202603010830" : `2026030113${String(i).padStart(2, "0")}`, i === 1 || i === 40 ? "BS1" : `BS${100 + i}`]);
+  body.push(["LK99", "BN099", "XN1", "Định lượng Glucose", "202603010830", ""]); // không người thực hiện, không giường → không cần cho lượt cross
+  const run = (rows: unknown[][]) => runAdminChecks(parseReviewLines(rows).lines).filter((f) => f.rule_code === "ADMIN_STAFF_SAME_TIME_MULTI_PATIENT").length;
+  it("chạy một lần thấy 1 phát hiện; chạy theo lô nhỏ BỎ SÓT; lượt cross toàn file khớp một lần", () => {
+    const whole = run([header, ...body]);
+    const chunks = chunkRows([header, ...body], { maxRows: 3 });
+    const local = chunks.reduce((n, c) => n + run(c), 0);
+    const cross = selectCrossRows(chunks);
+    expect(whole).toBeGreaterThan(0);
+    expect(local).toBeLessThan(whole); // lý do tồn tại của lượt cross
+    expect(cross).not.toBeNull();
+    expect(run(cross!)).toBe(whole);
+    expect(cross!.length).toBeLessThan(body.length + 1); // dòng xét nghiệm không người thực hiện không được gửi
+  });
+  it("tập dòng quá lớn → null (phải báo chưa đánh giá toàn file, không giả vờ đã đánh giá)", () => {
+    expect(selectCrossRows(chunkRows([header, ...body], { maxRows: 3 }), 50)).toBeNull();
   });
 });

@@ -20,3 +20,12 @@ describe("T18 – xóa một lô nhập", () => {
   it("ghi nhật ký kiểm toán trước khi xóa", () => { expect(del.indexOf("BHYT_BATCH_DELETE")).toBeLessThan(del.indexOf(".delete()")); });
   it("danh sách lô/nhóm lỗi không còn bị cắt im lặng (limit 300 / 30000)", () => { expect(src).not.toContain(".limit(300)"); expect(src).not.toContain("from < 30000"); });
 });
+
+describe("giao diện xóa lô", () => {
+  const client = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
+  it("nút xóa chỉ hiện khi có quyền quản lý + đã chọn lô, bắt gõ đúng tên lô, gọi DELETE /batches", () => {
+    expect(client).toMatch(/!batchFilter \|\| !canManage \? null : <button[^>]*onClick=\{deleteBatch\}/);
+    expect(client).toContain('window.prompt(');
+    expect(client).toMatch(/call\("\/api\/bhyt-review\/batches", "DELETE", \{ id: b\.id, confirm: typed\.trim\(\) \}\)/);
+  });
+});

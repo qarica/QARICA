@@ -4,8 +4,6 @@ import { applyRuleSettings, buildRuleCatalog } from "./bhyt-rule-catalog";
 import { RESPONSIBILITY_GROUPS, RULE_OWNER } from "./bhyt-rule-owner";
 import { runDvktSuffixChecks, runEquipDeadlineChecks, runVtytTenderChecks, TENDER_RULE_CODES } from "./bhyt-vtyt-tender-rules";
 import type { CatalogRow } from "./bhyt-vtyt-catalog";
-import { applyAssumedMaNhom } from "./test-ma-nhom";
-applyAssumedMaNhom();
 import type { ReviewLine } from "./bhyt-review-engine";
 
 const line = (o: Partial<ReviewLine>): ReviewLine => ({ case_ref: "C1", department: "K", icd: null, item_code: "VT1", item_name: "Vật tư", quantity: 1, unit_price: 100, amount: null, order_date: "2026-06-01", group_code: "10", ...o });
@@ -98,7 +96,7 @@ describe("nối vào hệ thống (kiểm tra mã nguồn)", () => {
   it("luồng nhập file chạy các quy tắc mới và nạp danh mục thầu theo mã trong file", () => {
     const r = read("src/app/api/bhyt-review/import/route.ts");
     for (const f of ["runVtytTenderChecks", "runDvktSuffixChecks", "runEquipDeadlineChecks", "bhyt_vtyt_catalog"]) expect(r).toContain(f);
-    expect(r.indexOf("runVtytTenderChecks(normLines")).toBeLessThan(r.indexOf("applyRuleSettings(allDrafts"));
+    expect(r.indexOf("runVtytTenderChecks(normLines")).toBeLessThan(r.indexOf("applyRuleSettings(scoped"));
   });
   it("màn quy tắc có bộ lọc và cột xuất Excel Phân nhóm trách nhiệm", () => {
     const p = read("src/components/bhyt-rules-panel.tsx");

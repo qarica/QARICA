@@ -13,6 +13,7 @@ export function classifyCostType(line: { group_code?: string | null; item_code: 
   if (k === "DRUG") return "DRUG";
   if (k === "SUPPLY") return "SUPPLY";
   if (k === "LAB" || k === "IMAGING" || k === "FUNCTIONAL" || k === "PROCEDURE") return "TECHNIQUE";
+  if (k === "BLOOD" || k === "EXAM" || k === "BED" || k === "TRANSPORT" || k === "OTHER") return "OTHER"; // máu, khám, giường, vận chuyển, khác: không phải thuốc/DVKT/VTYT
   const code = String(line.item_code ?? "").trim().toLowerCase();
   if (!code) return null;
   if (lookup.supplyCodes.has(code)) return "SUPPLY";

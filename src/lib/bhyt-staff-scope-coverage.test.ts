@@ -70,3 +70,16 @@ describe("T06 phạm vi hành nghề — không bỏ qua âm thầm", () => {
     expect(r.findings).toHaveLength(401); expect(r.coverage.assessed).toBe(401);
   });
 });
+
+describe("T06 – văn bản cho phép/phân quyền kỹ thuật theo ngày hiệu lực", () => {
+  const auth = (from: string | null, to: string | null) => (_p: string, _t: string, d: string | null) => (!d ? "UNKNOWN_DATE" as const : (from === null || from <= d) && (to === null || d < to));
+  it("phân quyền còn hiệu lực tại ngày thực hiện → không báo; trước ngày cấp hoặc sau ngày thu hồi → vẫn báo", async () => {
+    expect((await runStaffScopeChecksDetailed([L({ order_date: "2026-03-10" })], deps("OUT_OF_SCOPE", { hasAuthorization: auth("2026-01-01", null) }))).findings).toHaveLength(0);
+    expect((await runStaffScopeChecksDetailed([L({ order_date: "2026-03-10" })], deps("OUT_OF_SCOPE", { hasAuthorization: auth("2026-04-01", null) }))).findings).toHaveLength(1);
+    expect((await runStaffScopeChecksDetailed([L({ order_date: "2026-03-10" })], deps("OUT_OF_SCOPE", { hasAuthorization: auth("2026-01-01", "2026-03-01") }))).findings).toHaveLength(1);
+  });
+  it("thiếu ngày thực hiện: không kết luận (ghi rõ lý do), không coi là được phép hay vi phạm", async () => {
+    const r = await runStaffScopeChecksDetailed([L({ order_date: null })], deps("OUT_OF_SCOPE", { hasAuthorization: auth("2026-01-01", null) }));
+    expect(r.findings).toHaveLength(0); expect(r.coverage.byReason.AUTHORIZATION_DATE_UNKNOWN).toBe(1);
+  });
+});

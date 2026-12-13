@@ -50,3 +50,29 @@ describe("T04 – duyệt kỹ thuật theo khoa có hiệu lực", () => {
     expect(codes([L()], base())).not.toContain("TECHNIQUE_NOT_APPROVED_FOR_DEPT");
   });
 });
+
+describe("T04 – phân biệt các lý do không kết luận về phê duyệt kỹ thuật/giá", () => {
+  const L = (o: object) => ({ case_ref: "LK1", patient_code: "P1", department: "khoa a", icd: null, item_code: "03.0001", item_name: "Kỹ thuật", quantity: 1, unit_price: 100, amount: 100, order_date: "2026-03-10", group_code: "8", ...o });
+  const run = (lines: object[], ctx: object) => { const diag: Record<string, number> = {}; const f = runChecks(lines as never, { priceCeiling: new Map([["khac", 1]]), icdRules: new Map(), approvedDepartments: new Map(), diag, ...ctx } as never); return { diag, rules: f.map((x) => x.rule_code) }; };
+  it("danh mục chưa nạp ≠ không tìm thấy kỹ thuật ≠ chưa được duyệt", () => {
+    expect(run([L({})], {}).diag).toEqual({ tech_catalog_empty: 1 });
+    expect(run([L({})], { approvedDepartments: new Map([["khac", new Set(["khoa a"])]]) }).diag).toEqual({ tech_not_in_catalog: 1 });
+    const r = run([L({})], { approvedDepartments: new Map([["03.0001", new Set(["khoa b"])]]) });
+    expect(r.rules).toContain("TECHNIQUE_NOT_APPROVED_FOR_DEPT"); expect(r.diag).toEqual({});
+  });
+  it("thiếu khoa / thiếu ngày thực hiện / thiếu ngày hiệu lực phê duyệt được đếm riêng, không kết luận", () => {
+    const ap = new Map([["03.0001", new Set(["khoa a"])]]);
+    expect(run([L({ department: null })], { approvedDepartments: ap }).diag).toEqual({ tech_dept_missing: 1 });
+    expect(run([L({ order_date: null })], { approvedDepartments: ap }).diag).toEqual({ tech_service_date_missing: 1 });
+    const r = run([L({})], { approvedDepartments: ap, approvalEffective: new Map([["03.0001", new Map([["khoa a", null]])]]) });
+    expect(r.diag).toEqual({ tech_approval_date_missing: 1 }); expect(r.rules).not.toContain("TECHNIQUE_NOT_APPROVED_FOR_DEPT");
+  });
+  it("thuốc (nhóm 4) không bị tính là 'kỹ thuật không có trong danh mục'", () => {
+    expect(run([L({ group_code: "4" })], { approvedDepartments: new Map([["khac", new Set(["khoa a"])]]) }).diag).toEqual({});
+  });
+  it("giá: danh mục chưa nạp ≠ nhiều mức mâu thuẫn/thiếu kỳ", () => {
+    expect(run([L({})], { priceCeiling: new Map() }).diag.price_catalog_empty).toBe(1);
+    const pp = new Map([["03.0001", [{ from: "2026-01-01", to: null, price: 90 }, { from: "2026-02-01", to: null, price: 80 }]]]);
+    expect(run([L({})], { pricePeriods: pp, priceCeiling: new Map([["03.0001", 90]]) }).diag.price_conflict_or_undated).toBe(1);
+  });
+});

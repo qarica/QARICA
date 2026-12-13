@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NumberedPager as Pager, ResultCount } from "@/components/numbered-pager";
 import { VnDateInput } from "@/components/vn-date-input";
 import { caseGuide, RISK_ICON } from "@/lib/bhyt-explain";
+import { ruleAssurance } from "@/lib/bhyt-rule-assurance";
 import { BATCH_KINDS, BATCH_KIND_LABEL, OBJECT_TYPES, OBJECT_LABEL, batchTitle, type BatchKind } from "@/lib/bhyt-batches";
 import { NOTICE_RULE_LABEL } from "@/lib/bhyt-notice-rules";
 import { DATA_QUALITY_LABEL } from "@/lib/bhyt-data-quality";
@@ -19,7 +20,7 @@ import { BhytDepartmentCodesPanel } from "@/components/bhyt-department-codes-pan
 import { BhytDashboardPanel } from "@/components/bhyt-dashboard-panel";
 import { parseTopicSheets, type TopicDraft } from "@/lib/bhyt-topics";
 import { mergeCoverage, mergeRisk, newCoverageAgg, newRiskAgg, type CoverageAgg, type RiskAgg } from "@/lib/bhyt-coverage";
-import { chunkRows, pruneUnusedColumns, readHisSheets, redactIdentifiers } from "@/lib/bhyt-file-read";
+import { chunkRows, pruneUnusedColumns, readHisSheets, redactIdentifiers, selectCrossRows, tagSourceRows } from "@/lib/bhyt-file-read";
 import { COST_TYPE_LABEL, type CostType } from "@/lib/bhyt-cost-type";
 import { TENDER_STATUS_LABEL, type TenderSummary } from "@/lib/bhyt-vtyt-tender";
 import { FINDING_STATUSES, NOTE_TEMPLATES, ISSUE_LABEL, ISSUE_TYPES, RISK_LABEL, RISK_LEVELS, STATUS_LABEL, ALLOWED_STATUSES, statusLabelFor, statusSourceOf, type Finding, type FindingStatus } from "@/lib/bhyt-review";
@@ -151,13 +152,17 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       if (kind === "RULES") { setProgress(""); await importRules(mode, file); setBusy(false); return; }
       if (kind === "UNKNOWN") throw new Error("Không nhận ra loại file. File dòng HIS cần cột Mã ca/Mã liên kết và Mã dịch vụ; file chuyên đề cần cột Tên chuyên đề; file quy tắc cần cột tên DVKT và ICD.");
       // Mọi sheet là bảng dòng dịch vụ đều được rà soát (một file BHXH có thể chia nhiều sheet theo chuyên đề).
-      const chunks = sheets.filter((sh) => isLinesSheet(sh.rows)).flatMap((sh) => chunkRows(pruneUnusedColumns(redactIdentifiers(sh.rows))));
+      const chunks = sheets.map((sh, si) => ({ sh, si })).filter(({ sh }) => isLinesSheet(sh.rows)).flatMap(({ sh, si }) => chunkRows(pruneUnusedColumns(redactIdentifiers(tagSourceRows(sh.rows, si)))));
       if (!chunks.length) throw new Error("Không có dòng dữ liệu nào trong file (kiểm tra sheet/dòng tiêu đề).");
       const agg: Preview = newAgg();
       const batchId = mode === "commit" ? await createBatch(file.name) : null;
       // Kiểm tra thử không ghi gì nên gửi song song (6 phần một lượt, mỗi phần thử lại 1 lần nếu máy chủ quá tải); ghi vào sổ vẫn tuần tự để số thứ tự dòng ổn định.
-      const sendChunk = async (i: number) => {
-        const res = await fetch("/api/bhyt-review/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, file_name: file.name, batch_id: batchId ?? undefined, row_offset: mode === "commit" ? agg.findings : 0, chunk_total: chunks.length, rows: chunks[i], basic_salary: basicSalary.trim() || undefined, xml_standard: xmlStandard }) });
+      // Quy tắc LIÊN NGƯỜI BỆNH (giường ghép, công suất, nhân sự trùng giờ…) cần thấy cả file: tách thành MỘT lượt gọi riêng chứa mọi dòng liên quan;
+      // các phần còn lại chạy "local". Nếu tập dòng liên quan quá lớn để gửi một lần thì giữ cách cũ ("all") và máy chủ báo rõ là chưa đánh giá toàn file.
+      const crossRows = chunks.length > 1 ? selectCrossRows(chunks) : null;
+      const scope = chunks.length > 1 && crossRows ? "local" : "all";
+      const sendChunk = async (i: number, rowsOverride?: unknown[][]) => {
+        const res = await fetch("/api/bhyt-review/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, file_name: file.name, batch_id: batchId ?? undefined, row_offset: mode === "commit" ? agg.findings : 0, chunk_total: chunks.length, scope: rowsOverride ? "cross" : scope, rows: rowsOverride ?? chunks[i], basic_salary: basicSalary.trim() || undefined, xml_standard: xmlStandard }) });
         const raw = await res.text();
         let j: any = null; try { j = JSON.parse(raw); } catch { /* máy chủ trả trang lỗi, không phải JSON */ }
         if (!res.ok) throw new Error(j?.error || (res.status === 413 ? "Một phần dữ liệu quá lớn so với giới hạn máy chủ." : res.status === 504 || res.status === 502 ? "Máy chủ xử lý quá lâu, hãy thử lại hoặc tách file nhỏ hơn." : `Máy chủ báo lỗi ${res.status}.`));
@@ -172,6 +177,10 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         const batch = await Promise.all(Array.from({ length: Math.min(parallel, chunks.length - i) }, (_, k) => withRetry(i + k)));
         for (const j of batch) merge(j);
         done = Math.min(i + parallel, chunks.length);
+      }
+      if (crossRows) {
+        setProgress("Đang kiểm tra các quy tắc liên người bệnh trên toàn file…");
+        const j = await sendChunk(0, crossRows); const lines = agg.lines; merge(j); agg.lines = lines; // dòng đã đếm ở các phần; lượt này chỉ thêm phát hiện/độ phủ
       }
       setProgress("");
       if (agg.lines === 0) throw new Error("Không đọc được dòng dữ liệu nào: kiểm tra file có cột Mã ca/Mã HSBA và Mã dịch vụ/thuốc/VTYT.");
@@ -200,6 +209,14 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
     }
     setMsg({ tone: "success", text: `Đã nạp ${parsed.topics.length} chuyên đề: thêm mới ${added}, cập nhật ${updated}.` });
     setPending(null); if (fileRef.current) fileRef.current.value = "";
+    setBusy(false);
+  }
+  async function deleteBatch() {
+    const b = batches.find((x) => x.id === batchFilter); if (!b) return;
+    const typed = window.prompt(`Xóa lô "${b.label}" cùng ${b.finding_count} phát hiện của lô này? Danh mục, cấu hình, bộ quy tắc và các lô khác KHÔNG bị ảnh hưởng. Hành động không hoàn tác được (có ghi nhật ký).\n\nGõ đúng tên lô để xác nhận:`);
+    if (typed === null) return;
+    setBusy(true); setMsg(null);
+    try { const j = await call("/api/bhyt-review/batches", "DELETE", { id: b.id, confirm: typed.trim() }); setMsg({ tone: "success", text: `Đã xóa lô "${b.label}" (${j.deleted_findings ?? 0} phát hiện).` }); setBatchFilter(""); setGroupFilter(""); await Promise.all([load(), loadBatches()]); } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
     setBusy(false);
   }
   async function saveManual() {
@@ -335,7 +352,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                 {preview.age_unassessable_lines > 0 ? <div className="alert warning" role="status"><strong>Quy tắc theo tuổi chưa đánh giá được:</strong> {preview.age_unassessable_lines.toLocaleString("vi-VN")} dòng thuốc không có ngày sinh/tuổi (hoặc thiếu mốc ngày y lệnh và ngày vào viện) nên các quy tắc theo tuổi không đánh giá được. Thêm cột ngày sinh hoặc cột tuổi vào file xuất HIS.</div> : null}
                 {preview.coverage?.reference_missing.length ? <div className="alert warning" role="status"><strong>Thiếu danh mục tham chiếu (không đánh giá được):</strong><ul>{preview.coverage.reference_missing.map((g, i) => <li key={i}>{g.reason} <span className="tiny muted">({g.rule_codes.join(", ")})</span></li>)}</ul></div> : null}
                 {preview.coverage?.insufficient_data.length ? <div className="alert warning" role="status"><strong>Không đủ dữ liệu để đánh giá một phần quy tắc:</strong><ul>{preview.coverage.insufficient_data.map((d) => <li key={d.key}>{d.key === "cross_chunk" ? "" : `${d.count.toLocaleString("vi-VN")} · `}{d.reason}</li>)}</ul><span className="tiny muted">“Không có phát hiện” ở các mục này nghĩa là chưa đánh giá được, không phải đã đạt.</span></div> : null}
-                {preview.risk && preview.risk.sum_all > 0 ? <div className="scope-note"><strong>Tiền nguy cơ (tham khảo, không phải số xuất toán):</strong> cộng từng quy tắc {preview.risk.sum_all.toLocaleString("vi-VN")} đ{preview.risk.overlap_lines > 0 ? `; có ${preview.risk.overlap_lines.toLocaleString("vi-VN")} dòng chi phí bị nhiều quy tắc cùng tác động nên tổng không trùng chỉ chắc chắn ≥ ${preview.risk.lower_bound.toLocaleString("vi-VN")} đ (chưa xác định được phần chồng lấn)` : ""}{preview.risk.undetermined > 0 ? `; ${preview.risk.undetermined.toLocaleString("vi-VN")} phát hiện chưa xác định được số tiền do thiếu dữ liệu` : ""}.</div> : null}
+                {preview.risk && preview.risk.sum_all > 0 ? <div className="scope-note"><strong>Tiền nguy cơ (tham khảo, không phải số xuất toán):</strong> cộng từng quy tắc {preview.risk.sum_all.toLocaleString("vi-VN")} đ{preview.risk.overlap_lines > 0 ? `; có ${preview.risk.overlap_lines.toLocaleString("vi-VN")} dòng chi phí bị nhiều quy tắc cùng tác động nên tổng không trùng chỉ chắc chắn ≥ ${preview.risk.lower_bound.toLocaleString("vi-VN")} đ (chưa xác định được phần chồng lấn). Khoản độc lập (một quy tắc/dòng): ${preview.risk.independent_amount.toLocaleString("vi-VN")} đ; khoản chồng lấn: từ ${preview.risk.overlap_amount_max.toLocaleString("vi-VN")} đến ${preview.risk.overlap_amount_sum.toLocaleString("vi-VN")} đ` : ""}{preview.risk.undetermined > 0 ? `; ${preview.risk.undetermined.toLocaleString("vi-VN")} phát hiện chưa xác định được số tiền do thiếu dữ liệu` : ""}.</div> : null}
                 <div className="scope-note"><strong>Kết quả kiểm tra thử:</strong> đọc {preview.lines.toLocaleString("vi-VN")} dòng, phát hiện <strong>{preview.findings.toLocaleString("vi-VN")} ca nghi sai lệch</strong>{preview.new_findings !== undefined ? ` (${preview.new_findings.toLocaleString("vi-VN")} ca mới sẽ được ghi, ${(preview.duplicates ?? 0).toLocaleString("vi-VN")} ca đã có trong sổ nên sẽ bỏ qua)` : ""}. Đây là cảnh báo cần đối chiếu hồ sơ, chưa phải kết luận.</div>
                 {Object.keys(preview.by_rule).length ? <div className="table-wrap"><table><thead><tr><th>Quy tắc</th><th>Số ca</th></tr></thead><tbody>{Object.entries(preview.by_rule).sort((a, b) => b[1] - a[1]).map(([k, n]) => <tr key={k}><td>{ruleLabel(k)}</td><td>{n.toLocaleString("vi-VN")}</td></tr>)}</tbody></table></div> : null}
                 {preview.sample?.length ? <><p className="tiny muted">Ví dụ (tối đa 5 ca):</p><ul>{preview.sample.slice(0, 5).map((s, i) => <li key={i}>{s.case_ref} — {s.description}</li>)}</ul></> : null}
@@ -414,6 +431,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
               <select value={risk} onChange={(e) => setRisk(e.target.value)} aria-label="Mức nguy cơ" className="tc-select"><option value="">Mọi mức</option>{RISK_LEVELS.map((s) => <option key={s} value={s}>{RISK_LABEL[s]}</option>)}</select>
               {deptView ? null : <select value={kindFilter} onChange={(e) => { setKindFilter(e.target.value); setBatchFilter(""); setGroupFilter(""); }} aria-label="Loại nhập" className="tc-select"><option value="">Mọi loại nhập</option>{BATCH_KINDS.map((k) => <option key={k} value={k}>{BATCH_KIND_LABEL[k]}</option>)}</select>}
               {deptView ? null : <select value={batchFilter} onChange={(e) => { setBatchFilter(e.target.value); setGroupFilter(""); }} aria-label="Lô (file)" className="tc-select"><option value="">Mọi lô (file)</option>{batches.filter((b) => !kindFilter || b.kind === kindFilter).map((b) => <option key={b.id} value={b.id}>{batchTitle(b)} ({b.finding_count})</option>)}</select>}
+              {deptView || !batchFilter || !canManage ? null : <button type="button" className="button small danger" disabled={busy} onClick={deleteBatch} title="Xóa phát hiện và dòng lô này; không ảnh hưởng danh mục, cấu hình, bộ quy tắc hay lô khác">Xóa lô này</button>}
               {deptView || !batchFilter ? null : <select value={groupFilter} onChange={(e) => setGroupFilter(e.target.value)} aria-label="Nhóm lỗi" className="tc-select"><option value="">Mọi nhóm lỗi trong file</option>{groups.map((g) => <option key={g.rule_code ?? ""} value={g.rule_code ?? ""}>{caseGuide(g.rule_code)?.title ?? ruleLabel(g.rule_code ?? "")} ({g.n})</option>)}</select>}
           </div>
         </details>
@@ -473,7 +491,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                     <td><strong>{r.case_ref}</strong>{r.patient_code ? <><br /><span className="subline">BN {r.patient_code}</span></> : null}<br /><span className="subline">{dmy(r.review_date)}{r.source_row_no ? ` · dòng ${r.source_row_no}` : ""}</span></td>
                     {deptView ? null : <td>{r.department_id ? deptName.get(r.department_id) || "—" : "Chưa gắn khoa"}{person ? <><br /><span className="subline">{person}</span></> : null}</td>}
                     <td>{r.item_name || r.item_code || ISSUE_LABEL[r.issue_type]}{r.cost_type ? <><br /><span className="subline">{COST_TYPE_LABEL[r.cost_type as CostType] ?? r.cost_type}</span></> : null}{r.tender ? <TenderNote t={r.tender} /> : null}</td>
-                    <td><strong>{guide?.title ?? ISSUE_LABEL[r.issue_type]}</strong>{r.rule_code?.startsWith("BHXH_") ? null : <><br /><span className="subline">{r.description}</span></>}{guide ? <><br /><strong>Cần làm:</strong> {guide.todo}</> : null}{r.resolution_note ? <><br /><span className="subline"><strong>Đã xử lý:</strong> {r.resolution_note}</span></> : null}</td>
+                    <td><strong>{guide?.title ?? ISSUE_LABEL[r.issue_type]}</strong>{r.rule_code?.startsWith("BHXH_") ? null : <><br /><span className="subline">{r.description}</span></>}{guide ? <><br /><strong>Cần làm:</strong> {guide.todo}</> : null}{r.rule_code && !r.rule_code.startsWith("BHXH_") ? (() => { const a = ruleAssurance(r.rule_code); return <><br /><span className="subline" title={a.note}><strong>Kết quả:</strong> {a.outcome === "FAIL" ? "FAIL — lỗi dữ liệu xác định" : "REVIEW_REQUIRED — cảnh báo cần đối chiếu hồ sơ"}{a.verification === "NEEDS_VERIFICATION" ? "; căn cứ pháp lý chưa xác minh trong hệ thống" : ""}{r.amount_at_risk === null ? "; số tiền chưa xác định (thiếu đơn giá/số lượng/tỷ lệ/tham chiếu — bổ sung dữ liệu để tính)" : ""}</span></>; })() : null}{r.resolution_note ? <><br /><span className="subline"><strong>Đã xử lý:</strong> {r.resolution_note}</span></> : null}</td>
                     <td>
                       <span className={`status-badge ${STATUS_TONE[r.status]}`}>{statusLabelFor(rowSource(r), r.status)}</span>
                       {overdue ? <> <span className="status-badge danger">Quá hạn</span></> : null}

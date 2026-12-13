@@ -28,5 +28,5 @@ describe("cộng dồn nhiều phần", () => {
     mergeCoverage(a, { reference_missing: [{ rule_codes: ["A"], reason: "x" }], insufficient_data: [{ key: "interval", count: 5, reason: "r" }, { key: "cross_chunk", count: 3, reason: "c" }] });
     expect(a.reference_missing).toHaveLength(1); expect(a.insufficient_data.find((x) => x.key === "interval")!.count).toBe(7); expect(a.insufficient_data.find((x) => x.key === "cross_chunk")!.count).toBe(3);
   });
-  it("cộng dồn tiền nguy cơ", () => { const r = newRiskAgg(); mergeRisk(r, { sum_all: 10, lower_bound: 8, undetermined: 1, overlap_lines: 1 }); mergeRisk(r, { sum_all: 5, lower_bound: 5 }); expect(r).toEqual({ sum_all: 15, lower_bound: 13, undetermined: 1, overlap_lines: 1 }); });
+  it("cộng dồn tiền nguy cơ", () => { const r = newRiskAgg(); mergeRisk(r, { sum_all: 10, lower_bound: 8, undetermined: 1, overlap_lines: 1, independent_amount: 0, overlap_amount_max: 0, overlap_amount_sum: 0 }); mergeRisk(r, { sum_all: 5, lower_bound: 5 }); expect(r).toEqual({ sum_all: 15, lower_bound: 13, undetermined: 1, overlap_lines: 1, independent_amount: 0, overlap_amount_max: 0, overlap_amount_sum: 0 }); });
 });

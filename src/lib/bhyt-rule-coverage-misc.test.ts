@@ -4,8 +4,6 @@ import { runSharedBedChecks } from "./bhyt-shared-bed";
 import { parseXmlExtras, runChronicVisitTypeChecks } from "./bhyt-xml-standard";
 import { runReferenceChecks } from "./bhyt-reference-rules";
 import { runStaffScopeChecks } from "./bhyt-staff-scope";
-import { applyAssumedMaNhom } from "./test-ma-nhom";
-applyAssumedMaNhom();
 import { buildRuleCatalog } from "./bhyt-rule-catalog";
 
 const B = (o: object) => ({ case_ref: "A", patient_code: "A", department: "Khoa Nội", item_code: "37.8B00.0001", item_name: "Ngày giường", bed_code: "H.1.001", quantity: 1, unit_price: 300000, benefit_rate: 80, pay_ratio: 100, order_at: "2026-12-10T00:00", result_at: "2026-12-10T23:59", ...o });
@@ -38,10 +36,10 @@ describe("REF_VTYT_NOT_IN_CATALOG", () => {
   const run = (lines: object[], items: object[]) => runReferenceChecks(lines as never, { items: items as never }).map((f) => f.rule_code);
   it("bắt VTYT không có trong danh mục khi danh mục đã nạp; không bắt khi mã có trong danh mục, khi chưa nạp danh mục, hoặc khi không phải nhóm VTYT", () => {
     const cat = [item("VTYT_CATALOG", "V1")];
-    expect(run([L("V9", "9")], cat)).toContain("REF_VTYT_NOT_IN_CATALOG");
-    expect(run([L("V1", "9")], cat)).not.toContain("REF_VTYT_NOT_IN_CATALOG");
-    expect(run([L("V9", "9")], [])).not.toContain("REF_VTYT_NOT_IN_CATALOG");
-    expect(run([L("V9", "3")], cat)).not.toContain("REF_VTYT_NOT_IN_CATALOG");
+    expect(run([L("V9", "10")], cat)).toContain("REF_VTYT_NOT_IN_CATALOG");
+    expect(run([L("V1", "10")], cat)).not.toContain("REF_VTYT_NOT_IN_CATALOG");
+    expect(run([L("V9", "10")], [])).not.toContain("REF_VTYT_NOT_IN_CATALOG");
+    expect(run([L("V9", "4")], cat)).not.toContain("REF_VTYT_NOT_IN_CATALOG");
   });
 });
 

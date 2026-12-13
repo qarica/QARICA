@@ -78,7 +78,7 @@ export function runSharedBedChecks(lines: ReviewLine[], isBedLine: (l: ReviewLin
     if (refund !== null && refund <= 0) continue; // bệnh viện đã đề nghị đúng tỷ lệ ghép
     const date = (d: number) => new Date(d).toISOString().slice(0, 10);
     out.push({
-      case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code: "BED_SHARED_UNDERPAID_RATIO", issue_type: "KHAC", risk_level: "MEDIUM",
+      line_id: l.line_id ?? null, case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code: "BED_SHARED_UNDERPAID_RATIO", issue_type: "KHAC", risk_level: "MEDIUM",
       item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff,
       amount_at_risk: refund === null ? null : Math.round(refund),
       description: `Mã giường ${l.bed_code} trùng > 4 giờ với người bệnh khác ${sl.length} ngày (${sl.slice(0, 5).map((h) => `${date(h.day)}: ghép ${h.n}`).join("; ")}${sl.length > 5 ? "; …" : ""}) nhưng thanh toán ${paid === null ? "(thiếu tỷ lệ)" : `${Math.round(paid * 100)}%`}; theo CV 644 chỉ ${sl.some((h) => h.n >= 3) ? "50% (ghép 2) hoặc 33% (ghép từ 3)" : "50% (ghép 2)"}. Chưa xét khoa còn giường trống — cần đối chiếu số giường thực kê, CV 644/KT251 và hồ sơ.${missing.length ? ` Chưa tính số tiền vì thiếu: ${missing.join(", ")}.` : ""}`,
@@ -117,7 +117,7 @@ export function runBedDailyTurnoverChecks(lines: ReviewLine[], isBedLine: (l: Re
   for (const g of groups.values()) {
     if (g.patients.size <= BED_MAX_PATIENTS_PER_DAY) continue;
     const l = g.first;
-    out.push({ case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code: "BED_DAILY_TURNOVER_OVER_6", issue_type: "KHAC", risk_level: "LOW",
+    out.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code: "BED_DAILY_TURNOVER_OVER_6", issue_type: "KHAC", risk_level: "LOW",
       item_code: l.item_code, item_name: l.item_name, order_date: g.day, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: null,
       description: `Mã giường ${l.bed_code} ngày ${g.day} có ${g.patients.size} người bệnh (> ${BED_MAX_PATIENTS_PER_DAY}). Đối chiếu thực tế điều trị: giường ban ngày ghi theo từng ngày; giường kê thêm ghi ký tự T, không dùng chung một mã cho nhiều giường.` });
   }

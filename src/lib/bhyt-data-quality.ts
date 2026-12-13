@@ -56,7 +56,7 @@ export function runDataQualityChecks(lines: ReviewLine[]): FindingDraft[] {
     done.add(k); return true;
   };
   const push = (rule: DataQualityRuleCode, l: ReviewLine, risk: FindingDraft["risk_level"], description: string, issue: FindingDraft["issue_type"] = "KHAC", amount: number | null = amountOf(l)) =>
-    out.push({ case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code: rule, issue_type: issue, risk_level: risk, item_code: l.item_code, item_name: l.item_name, amount_at_risk: amount, description, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff });
+    out.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code: rule, issue_type: issue, risk_level: risk, item_code: l.item_code, item_name: l.item_name, amount_at_risk: amount, description, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff });
 
   const fileHasResult = lines.some((l) => l.result_at);
   for (const l of lines) {

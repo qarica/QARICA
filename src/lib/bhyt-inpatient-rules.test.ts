@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { runInpatientChecks, INPATIENT_RULE_LABEL } from "./bhyt-inpatient-rules";
 import { caseGuide } from "./bhyt-explain";
-import { applyAssumedMaNhom } from "./test-ma-nhom";
-applyAssumedMaNhom();
 import { readFileSync } from "node:fs";
 
 const L = (o: object) => ({ case_ref: "LK1", patient_code: "BN1", department: "Khoa Nội", icd: null, item_code: "X", item_name: "Dịch vụ", quantity: 1, unit_price: 200000, amount: 200000, order_date: "2026-12-10", ordering_staff: null, performing_staff: null, ...o });

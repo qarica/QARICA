@@ -20,7 +20,7 @@ const isEntExam = (l: ReviewLine) => { const k = nameKey(l.item_name ?? ""); ret
 const isEntEndoscopy = (l: ReviewLine) => { const k = nameKey(l.item_name ?? ""); return k.includes("noi soi") && (k.includes("tai mui hong") || /\btmh\b/.test(k) || /noi soi (tai|mui|hong|thanh quan)/.test(k)); };
 const amountOf = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
 const mk = (l: ReviewLine, rule_code: keyof typeof EXAM_FEE_RULE_LABEL, description: string): FindingDraft => ({
-  case_ref: l.case_ref, department: l.department, rule_code, issue_type: "KHAC", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name,
+  line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, rule_code, issue_type: "KHAC", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name,
   order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: amountOf(l), description,
 });
 

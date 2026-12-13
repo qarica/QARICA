@@ -51,7 +51,7 @@ const month = (l: ReviewLine) => (l.order_date ?? "").slice(0, 7);
 export function runNoticeChecks(lines: ReviewLine[]): FindingDraft[] {
   const out: FindingDraft[] = [];
   const mk = (l: ReviewLine, rule_code: NoticeRuleCode, risk: "LOW" | "MEDIUM" | "HIGH", description: string): FindingDraft => ({
-    case_ref: l.case_ref, department: l.department, rule_code, issue_type: "CAN_LAM_SANG_LAP", risk_level: risk, item_code: l.item_code, item_name: l.item_name,
+    line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, rule_code, issue_type: "CAN_LAM_SANG_LAP", risk_level: risk, item_code: l.item_code, item_name: l.item_name,
     order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: amountOf(l), description,
   });
   const byCase = new Map<string, ReviewLine[]>();

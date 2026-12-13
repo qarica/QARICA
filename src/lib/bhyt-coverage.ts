@@ -36,11 +36,18 @@ const REASON: Record<string, string> = {
   death: "Hồ sơ tử vong thiếu mã người bệnh hoặc ngày ra viện nên không đánh giá được.",
   interval: "Thiếu mã người bệnh (MA_BN) hoặc ngày y lệnh nên không đánh giá được quy tắc khoảng cách liên hồ sơ.",
   staff_same_time: "Thiếu mã người bệnh nên không đánh giá được nhân sự thực hiện trùng giờ nhiều người.",
+  tech_catalog_empty: "Danh mục kỹ thuật được phê duyệt theo khoa CHƯA nạp (REFERENCE_MISSING): không đánh giá được kỹ thuật chưa duyệt. Danh sách rỗng KHÔNG có nghĩa là chưa được duyệt.",
+  tech_not_in_catalog: "Mã dịch vụ không tìm thấy/không ánh xạ được vào danh mục kỹ thuật (mã HIS chưa ánh xạ, mã tương đương thiếu hoặc mâu thuẫn) nên chưa kết luận kỹ thuật có được duyệt hay không. Không đồng nghĩa với 'chưa được phê duyệt'.",
+  tech_dept_missing: "Dòng thiếu khoa hoặc khoa chưa ánh xạ được vào danh mục khoa nên không đối chiếu được phê duyệt theo khoa.",
+  tech_service_date_missing: "Dòng thiếu ngày thực hiện/y lệnh nên không xét được hiệu lực phê duyệt tại thời điểm thực hiện.",
+  tech_approval_date_missing: "Bản ghi phê duyệt khoa thiếu ngày hiệu lực nên không xét được 'đã duyệt nhưng chưa có hiệu lực'; hệ thống không tự giả định ngày.",
+  price_catalog_empty: "Danh mục giá BHYT (NQ) chưa nạp nên không đối chiếu được đơn giá.",
+  price_conflict_or_undated: "Có nhiều mức giá mâu thuẫn/chồng lấn hoặc thiếu kỳ hiệu lực cho mã này tại ngày thực hiện nên không tự chọn giá; cần làm rõ danh mục giá.",
 };
 const STAFF_REASON: Record<string, string> = {
   MISSING_PERFORMER: "Thiếu mã người thực hiện", PRACTITIONER_UNMAPPED: "Không ánh xạ được nhân sự", PRACTITIONER_AMBIGUOUS: "Mã nhân sự trùng nhiều người",
   TECHNIQUE_UNMAPPED: "Không ánh xạ được kỹ thuật", SCOPE_CATALOG_MISSING: "Thiếu danh mục phạm vi hành nghề", SCOPE_NOT_CONFIGURED: "Phạm vi hành nghề chưa cấu hình",
-  LICENSE_EXPIRED_AT_SERVICE: "GPHN không còn hiệu lực tại ngày thực hiện (cần đối chiếu)", LICENSE_DATE_UNKNOWN: "Không xác định được hiệu lực GPHN do thiếu ngày", UNRECOGNIZED_STATUS: "Kết quả tra phạm vi không nhận diện được",
+  LICENSE_EXPIRED_AT_SERVICE: "GPHN không còn hiệu lực tại ngày thực hiện (cần đối chiếu)", LICENSE_DATE_UNKNOWN: "Không xác định được hiệu lực GPHN do thiếu ngày", UNRECOGNIZED_STATUS: "Kết quả tra phạm vi không nhận diện được", AUTHORIZATION_DATE_UNKNOWN: "Có phân quyền kỹ thuật nhưng dòng thiếu ngày thực hiện nên không xét được hiệu lực tại thời điểm thực hiện",
 };
 export function buildCoverage(i: CoverageInput): Coverage {
   const reference_missing = [...(i.referenceGaps ?? []), ...(i.referenceExtra ?? [])];
@@ -71,10 +78,11 @@ export function mergeCoverage(agg: CoverageAgg, c: Pick<Coverage, "reference_mis
   }
   return agg;
 }
-export type RiskAgg = { sum_all: number; lower_bound: number; undetermined: number; overlap_lines: number };
-export const newRiskAgg = (): RiskAgg => ({ sum_all: 0, lower_bound: 0, undetermined: 0, overlap_lines: 0 });
+export type RiskAgg = { sum_all: number; lower_bound: number; undetermined: number; overlap_lines: number; independent_amount: number; overlap_amount_max: number; overlap_amount_sum: number };
+export const newRiskAgg = (): RiskAgg => ({ sum_all: 0, lower_bound: 0, undetermined: 0, overlap_lines: 0, independent_amount: 0, overlap_amount_max: 0, overlap_amount_sum: 0 });
 export function mergeRisk(agg: RiskAgg, r: Partial<RiskAgg> | null | undefined) {
   if (!r) return agg;
   agg.sum_all += r.sum_all ?? 0; agg.lower_bound += r.lower_bound ?? 0; agg.undetermined += r.undetermined ?? 0; agg.overlap_lines += r.overlap_lines ?? 0;
+  agg.independent_amount += r.independent_amount ?? 0; agg.overlap_amount_max += r.overlap_amount_max ?? 0; agg.overlap_amount_sum += r.overlap_amount_sum ?? 0;
   return agg;
 }

@@ -19,13 +19,14 @@ export type StaffScopeDeps = {
   /** Đã xác định đăng ký KCB BHYT của người hành nghề chưa: true/false/null (null = chưa xác định). */
   bhytRegistered?: (practitionerId: string) => boolean | null | undefined;
   /** Có văn bản cho phép thực hiện kỹ thuật này (khoản 3 Điều 10 NĐ 96/2023) cho người này không. */
-  hasAuthorization?: (practitionerId: string, techniqueId: string) => boolean;
+  /** Có văn bản cho phép/phân quyền thực hiện kỹ thuật hiệu lực tại ngày `onDate`? true/false; "UNKNOWN_DATE" = có phân quyền nhưng không xét được hiệu lực vì thiếu ngày dịch vụ. */
+  hasAuthorization?: (practitionerId: string, techniqueId: string, onDate: string | null) => boolean | "UNKNOWN_DATE";
 };
 
 export type StaffScopeReason =
   | "NOT_TECHNIQUE_LINE" | "MISSING_PERFORMER" | "PRACTITIONER_UNMAPPED" | "PRACTITIONER_AMBIGUOUS" | "TECHNIQUE_UNMAPPED"
   | "SCOPE_CATALOG_MISSING" | "SCOPE_NOT_CONFIGURED" | "LICENSE_EXPIRED_AT_SERVICE" | "LICENSE_DATE_UNKNOWN"
-  | "BHYT_REGISTRATION_UNKNOWN" | "UNRECOGNIZED_STATUS" | "AUTHORIZED_BY_DOCUMENT" | "IN_SCOPE" | "OUT_OF_SCOPE" | "ASSESSED_BY_ORDERER";
+  | "BHYT_REGISTRATION_UNKNOWN" | "UNRECOGNIZED_STATUS" | "AUTHORIZED_BY_DOCUMENT" | "AUTHORIZATION_DATE_UNKNOWN" | "IN_SCOPE" | "OUT_OF_SCOPE" | "ASSESSED_BY_ORDERER";
 export type StaffScopeCoverage = {
   lines: number;
   assessed: number; // dòng đã có kết luận trong/ngoài phạm vi từ RPC
@@ -88,11 +89,16 @@ export async function runStaffScopeChecksDetailed(lines: ReviewLine[], deps: Sta
         if (status === "NO_SCOPE_CONFIG") { count("SCOPE_NOT_CONFIGURED", occs.length); refMissing.add("Cấu hình phạm vi hành nghề của hồ sơ/khoa"); continue; }
         if (status === "IN_SCOPE") { assessed += occs.length; count("IN_SCOPE", occs.length); continue; }
         if (status !== "OUT_OF_SCOPE") { count("UNRECOGNIZED_STATUS", occs.length); continue; }
-        if (deps.hasAuthorization?.(pid, id)) { assessed += occs.length; count("AUTHORIZED_BY_DOCUMENT", occs.length); continue; }
-        assessed += occs.length; count("OUT_OF_SCOPE", occs.length);
-        for (const { line: l, byOrderer } of occs) {
+        const unauthorized: typeof occs = [];
+        for (const o of occs) {
+          const auth = deps.hasAuthorization?.(pid, id, o.line.order_date ?? null) ?? false;
+          if (auth === true) { assessed++; count("AUTHORIZED_BY_DOCUMENT"); }
+          else if (auth === "UNKNOWN_DATE") count("AUTHORIZATION_DATE_UNKNOWN");
+          else { assessed++; count("OUT_OF_SCOPE"); unauthorized.push(o); }
+        }
+        for (const { line: l, byOrderer } of unauthorized) {
           if (byOrderer) count("ASSESSED_BY_ORDERER");
-          findings.push({ case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code: "REF_STAFF_OUT_OF_SCOPE", issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: l.amount ?? null,
+          findings.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code: "REF_STAFF_OUT_OF_SCOPE", issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: l.amount ?? null,
             description: `Kỹ thuật "${l.item_name}" ${SCOPE_TEXT}${byOrderer ? " (Dòng không có người thực hiện nên xét theo người chỉ định; cần xác minh người thực hiện thực tế.)" : ""}` });
         }
       }

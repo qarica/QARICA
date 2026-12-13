@@ -6,7 +6,7 @@ import { MAX_SOURCE_ROWS } from "@/lib/technique-sources";
 import { equivToPl1, findLinesHeader, flaggedIssueType, flaggedRuleCode, parseFlaggedLines, parseReviewLines, runChecks, isPerformingOnlyGroup, normDeptKey, nameKey, licenseKey, type ResolverContext } from "@/lib/bhyt-review-engine";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 import { runStaffScopeChecksDetailed } from "@/lib/bhyt-staff-scope";
-import { buildCoverage } from "@/lib/bhyt-coverage";
+import { buildCoverage, CROSS_PATIENT_RULES } from "@/lib/bhyt-coverage";
 import { buildRuleCatalog } from "@/lib/bhyt-rule-catalog";
 import { runBedDailyTurnoverChecks, runSharedBedChecks, type BedCoverage } from "@/lib/bhyt-shared-bed";
 import { applyRuleSettings } from "@/lib/bhyt-rule-catalog";
@@ -122,7 +122,7 @@ async function handlePost(request: Request) {
 
   mark("tai_khoa_giuong");
   const itemCodes = [...new Set(lines.map((l) => l.item_code))];
-  const ctxData: ResolverContext = { priceCeiling: new Map(), icdRules: new Map(), approvedDepartments: new Map() };
+  const ctxData: ResolverContext = { priceCeiling: new Map(), icdRules: new Map(), approvedDepartments: new Map(), diag: {} };
   // Quy tắc ICD: theo mã (khai tay) hoặc theo tên dịch vụ (nạp từ file hướng dẫn); ALLOW = chỉ định, DENY = chống chỉ định.
   // Phân trang đầy đủ (thứ tự theo id) — không còn .limit(n) cắt im lặng; lỗi bất kỳ trang nào → dừng với thông báo rõ.
   const [rules, exs, lims] = await Promise.all([
@@ -277,7 +277,12 @@ async function handlePost(request: Request) {
     const short = licenseKey(code.split("/")[0]);
     return !!short && shortCredByKey.has(short) && shortCredByKey.get(short) === null;
   };
+  // Phân quyền/văn bản cho phép thực hiện kỹ thuật (module Danh mục kỹ thuật sẵn có): GRANTED và còn hiệu lực tại ngày dịch vụ.
+  const privRows = await fetchAllRows<any>("phân quyền kỹ thuật", (x, y) => ctx.admin.from("technique_practitioner_privileges").select("credential_id,technique_id,status,granted_at,revoked_at").eq("organization_id", org).order("id").range(x, y));
+  const privBy = new Map<string, { from: string | null; to: string | null }[]>();
+  for (const r of privRows) if (r.status === "GRANTED") { const k = `${r.credential_id}|${r.technique_id}`; privBy.set(k, [...(privBy.get(k) ?? []), { from: r.granted_at ? String(r.granted_at).slice(0, 10) : null, to: r.revoked_at ? String(r.revoked_at).slice(0, 10) : null }]); }
   const { findings: scopeDrafts, coverage: staffCoverage } = await runStaffScopeChecksDetailed(normLines, {
+    hasAuthorization: (pid, tid, onDate) => { const ps = privBy.get(`${pid}|${tid}`); if (!ps?.length) return false; if (!onDate) return "UNKNOWN_DATE"; return ps.some((p) => (p.from === null || p.from <= onDate) && (p.to === null || onDate < p.to)); },
     resolvePractitioner, pl1Of, catalogId, isAmbiguous: isAmbiguousPractitioner, licenseExpiry: (pid) => licenseExpiryById.get(pid) ?? null,
     checkScope: async (pid, techniqueIds) => {
       const rpc = await ctx.admin.rpc("qlcl_practice_scope_check_v1", { p_organization_id: org, p_credential_id: pid, p_technique_ids: techniqueIds });
@@ -295,16 +300,20 @@ async function handlePost(request: Request) {
   mark("chay_bo_quy_tac");
   const ruleSettings = await fetchAllRows<any>("cấu hình quy tắc", (x, y) => ctx.admin.from("bhyt_review_rule_settings").select("rule_code,enabled,risk_override").eq("organization_id", org).order("rule_code").range(x, y));
   // Giữ NGUYÊN số tiền nguy cơ gốc của từng phát hiện; tổng hợp (cộng thẳng / cận dưới không trùng / chưa xác định) tính riêng ở `risk`.
-  const drafts = applyRuleSettings(allDrafts, (ruleSettings ?? []) as never);
+  // Phạm vi quy tắc: "local" = mọi quy tắc trừ quy tắc liên người bệnh; "cross" = CHỈ quy tắc liên người bệnh trên toàn file (một lần gọi chứa mọi dòng liên quan); mặc định "all".
+  const scopeParam = String(param("scope") ?? "all");
+  const crossSet = new Set<string>(CROSS_PATIENT_RULES);
+  const scoped = scopeParam === "local" ? allDrafts.filter((d) => !crossSet.has(d.rule_code)) : scopeParam === "cross" ? allDrafts.filter((d) => crossSet.has(d.rule_code)) : allDrafts;
+  const drafts = applyRuleSettings(scoped, (ruleSettings ?? []) as never);
   const risk = aggregateRisk(drafts);
   // Độ phủ: quy tắc/dòng KHÔNG đánh giá được (thiếu tham chiếu hoặc thiếu dữ liệu) — để "không có phát hiện" không bị hiểu là "đã kiểm tra đạt".
   const coverage = buildCoverage({
     rulesTotal: buildRuleCatalog().length,
     referenceGaps: referenceGaps(normLines, { items: refItems, staff: staffDirectory }),
     staffScope: staffCoverage as never, bed: bedCoverage,
-    unassessable: { age: countAgeUnassessable(normLines), death: countDeathUnassessable(normLines), interval: countIntervalUnassessable(normLines, (topicRows ?? []) as any[]), staff_same_time: countStaffSameTimeUnassessable(normLines) },
+    unassessable: { ...(ctxData.diag ?? {}), age: countAgeUnassessable(normLines), death: countDeathUnassessable(normLines), interval: countIntervalUnassessable(normLines, (topicRows ?? []) as any[]), staff_same_time: countStaffSameTimeUnassessable(normLines) },
     unknownDepartmentLines: unknownDept,
-    chunkTotal: Math.max(1, Math.floor(Number(param("chunk_total")) || 1)),
+    chunkTotal: scopeParam === "all" ? Math.max(1, Math.floor(Number(param("chunk_total")) || 1)) : 1, // local/cross: phần liên người bệnh đã có lượt gọi toàn file riêng
   });
   const byRule: Record<string, number> = {};
   for (const f of drafts) byRule[f.rule_code] = (byRule[f.rule_code] ?? 0) + 1;
@@ -315,11 +324,14 @@ async function handlePost(request: Request) {
   mark("cai_dat_quy_tac_va_tong_ket");
   const caseRefs = [...new Set(drafts.map((d) => d.case_ref))];
   const existing = new Set<string>();
-  const existParts = batchId ? await mapLimit(chunks(caseRefs), DB_CONCURRENCY, (part) => fetchAllRows<any>("phát hiện đã có trong lô", (x, y) => ctx.admin.from("bhyt_review_findings").select("case_ref,rule_code,item_code").eq("organization_id", org).eq("batch_id", batchId).eq("source", "IMPORT").in("case_ref", part).order("id").range(x, y))) : [];
+  // line_id (migration 20261213000003): có cột thì khóa trùng theo DÒNG NGUỒN; chưa có thì giữ khóa cũ (case|rule|item).
+  const hasLineId = !(await ctx.admin.from("bhyt_review_findings").select("line_id").limit(1)).error;
+  const dupKey = (d: { case_ref: string; rule_code: string; item_code: string; line_id?: string | null }) => hasLineId && d.line_id ? `${d.case_ref.toLowerCase()}|${d.rule_code}|L:${d.line_id}` : `${d.case_ref.toLowerCase()}|${d.rule_code}|${String(d.item_code ?? "").toLowerCase()}`;
+  const existParts = batchId ? await mapLimit(chunks(caseRefs), DB_CONCURRENCY, (part) => fetchAllRows<any>("phát hiện đã có trong lô", (x, y) => ctx.admin.from("bhyt_review_findings").select(hasLineId ? "case_ref,rule_code,item_code,line_id" : "case_ref,rule_code,item_code").eq("organization_id", org).eq("batch_id", batchId).eq("source", "IMPORT").in("case_ref", part).order("id").range(x, y))) : [];
   for (const data of existParts) {
-    for (const e of data as any[]) existing.add(`${String(e.case_ref).toLowerCase()}|${e.rule_code}|${String(e.item_code ?? "").toLowerCase()}`);
+    for (const e of data as any[]) existing.add(dupKey(e));
   }
-  const isNew = (d: { case_ref: string; rule_code: string; item_code: string }) => !existing.has(`${d.case_ref.toLowerCase()}|${d.rule_code}|${d.item_code.toLowerCase()}`);
+  const isNew = (d: { case_ref: string; rule_code: string; item_code: string; line_id?: string | null }) => !existing.has(dupKey(d));
   if (mode !== "commit") {
     mark("danh_dau_ca_moi");
     const timing_ms = { ...timing, tong: Date.now() - t0 };
@@ -331,8 +343,8 @@ async function handlePost(request: Request) {
   const groupOfItem = new Map<string, string>();
   for (const l of lines) if (l.group_code && !groupOfItem.has(l.item_code.toLowerCase())) groupOfItem.set(l.item_code.toLowerCase(), String(l.group_code));
   const costLookup = await loadCostLookup(ctx.admin, org, drafts.map((d) => d.item_code));
-  const fresh = drafts.map((d, i) => ({ d, row_no: rowOffset + i + 1 })).filter(({ d }) => !existing.has(`${d.case_ref.toLowerCase()}|${d.rule_code}|${d.item_code.toLowerCase()}`)).map(({ d, row_no }) => ({
-    batch_id: batchId, source_row_no: row_no, organization_id: org, cost_type: classifyCostType({ group_code: groupOfItem.get(d.item_code.toLowerCase()), item_code: d.item_code }, costLookup), review_date: d.order_date ?? today, department_id: d.department ? deptByName.get(d.department.toLowerCase()) ?? null : null,
+  const fresh = drafts.map((d, i) => ({ d, row_no: rowOffset + i + 1 })).filter(({ d }) => isNew(d)).map(({ d, row_no }) => ({
+    ...(hasLineId ? { line_id: d.line_id ?? null } : {}), batch_id: batchId, source_row_no: row_no, organization_id: org, cost_type: classifyCostType({ group_code: groupOfItem.get(d.item_code.toLowerCase()), item_code: d.item_code }, costLookup), review_date: d.order_date ?? today, department_id: d.department ? deptByName.get(d.department.toLowerCase()) ?? null : null,
     case_ref: d.case_ref, patient_code: d.patient_code ? String(d.patient_code).slice(0, 60) : null, issue_type: d.issue_type, risk_level: d.risk_level, amount_at_risk: d.amount_at_risk === null ? null : Math.round(d.amount_at_risk),
     description: d.description, source: "IMPORT", source_file: sourceFile, rule_code: d.rule_code, item_code: d.item_code, item_name: d.item_name, created_by: ctx.user.id, updated_by: ctx.user.id,
     ordering_staff_code: d.ordering_staff ?? null, performing_staff_code: d.performing_staff ?? null,

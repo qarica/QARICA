@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { runLabDrugChecks, basicSalaryOn, LAB_DRUG_RULE_CODES, LAB_DRUG_RULE_GUIDE } from "./bhyt-lab-drug-rules";
-import { applyAssumedMaNhom } from "./test-ma-nhom";
-applyAssumedMaNhom();
 import { runDvktChecks, DVKT_RULE_CODES } from "./bhyt-dvkt-rules";
 
 let n = 0;

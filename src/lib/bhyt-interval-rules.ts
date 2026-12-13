@@ -46,7 +46,7 @@ export function runIntervalChecks(lines: ReviewLine[], topics: IntervalTopic[]):
         const l = eps[i].first, prev = eps[i - 1];
         const gap = dayNum(l.order_date!) - prev.lastDay;
         if (gap > 0 && gap < t.min_interval_days!) {
-          out.push({ case_ref: l.case_ref, patient_code: l.patient_code, department: l.department, rule_code: intervalRuleCode(t), issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: lineAmount(l),
+          out.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, patient_code: l.patient_code, department: l.department, rule_code: intervalRuleCode(t), issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: lineAmount(l),
             description: `Chuyên đề ${t.code ? `${t.code} ` : ""}"${t.name}": lần này cách lần trước (${prev.first.order_date}, ca ${prev.first.case_ref}) ${gap} ngày, ngắn hơn tối thiểu ${t.min_interval_days} ngày (ngưỡng theo cấu hình chuyên đề của tổ chức — cần đối chiếu căn cứ).` });
         }
       }

@@ -60,7 +60,7 @@ describe("đọc file HIS ở trình duyệt", () => {
   it("nối UI ↔ API: giao diện đọc file ở trình duyệt, gửi JSON từng phần; API nhận JSON (không chỉ multipart)", () => {
     const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
     expect(ui).toContain("readHisSheets(file)");
-    expect(ui).toContain("chunkRows(pruneUnusedColumns(redactIdentifiers(sh.rows)))");
+    expect(ui).toContain("chunkRows(pruneUnusedColumns(redactIdentifiers(tagSourceRows(sh.rows, si))))");
     expect(ui).toContain('"Content-Type": "application/json"');
     expect(ui).toContain("quá lớn so với giới hạn máy chủ"); // lỗi không phải JSON (413/504) vẫn có thông báo đọc được
     const api = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
