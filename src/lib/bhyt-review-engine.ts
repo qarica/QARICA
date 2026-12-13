@@ -157,6 +157,14 @@ export function departmentColumns(header: unknown[]): number[] {
   return out;
 }
 const deptAlt = (r: unknown[], deptCols: number[], primary: number | undefined): { department_alt?: string[] } => { const alt = deptCols.filter((i) => i !== primary).map((i) => text(r[i])).filter(Boolean); return alt.length ? { department_alt: alt } : {}; };
+/** Mọi cột tên dịch vụ/thuốc/VTYT của file (XML3: TEN_CP cho dịch vụ, TEN_VAT_TU cho vật tư, có thể trống ở dòng loại kia): lấy ô không rỗng đầu tiên theo thứ tự ưu tiên. */
+export function itemNameColumns(header: unknown[]): number[] {
+  const norm = header.map((h) => normHeader(text(h)));
+  const out: number[] = [];
+  for (const alias of LINE_ALIASES.item_name) { norm.forEach((n, i) => { if (n === alias && !out.includes(i)) out.push(i); }); }
+  return out;
+}
+const nameOf = (r: unknown[], nameCols: number[], fallback: unknown) => { for (const i of nameCols) { const v = text(r[i]); if (v) return v; } return text(fallback); };
 const codeOf = (r: unknown[], itemCols: number[], fallback: unknown) => { for (const i of itemCols) { const v = text(r[i]); if (v) return v; } return text(fallback); };
 
 export function parseReviewLines(rows: unknown[][]): { lines: ReviewLine[]; skipped: number; columns: string[]; missing: string[] } {
@@ -167,6 +175,7 @@ export function parseReviewLines(rows: unknown[][]): { lines: ReviewLine[]; skip
   let skipped = 0;
   if (missing.length) return { lines, skipped, columns: Object.keys(cols), missing };
   const itemCols = itemCodeColumns(rows[h] ?? []);
+  const nameCols = itemNameColumns(rows[h] ?? []);
   const deptCols = departmentColumns(rows[h] ?? []);
   // File XML BHXH có thêm cột bệnh kèm theo (MA_BENHKHAC): gộp vào ICD của ca.
   const otherIcd = (rows[h] ?? []).findIndex((c, i) => i !== cols.icd && ["ma benhkhac", "ma benh khac", "ma benh kem theo"].includes(normHeader(text(c))));
@@ -175,7 +184,7 @@ export function parseReviewLines(rows: unknown[][]): { lines: ReviewLine[]; skip
     if (!r || !r.some((c) => text(c))) continue;
     const case_ref = text(cell(r, "case_ref")); const item_code = codeOf(r, itemCols, cell(r, "item_code"));
     if (!case_ref || !item_code) { skipped++; continue; }
-    lines.push({ case_ref, item_code, patient_code: text(cell(r, "patient_code")) || null, department: text(cell(r, "department")) || null, ...deptAlt(r, deptCols, cols.department), icd: [text(cell(r, "icd")), otherIcd >= 0 ? text(r[otherIcd]) : ""].filter(Boolean).join(";").toUpperCase() || null, item_name: text(cell(r, "item_name")) || null, quantity: parseNumber(cell(r, "quantity")), unit_price: parseNumber(cell(r, "unit_price")), amount: parseNumber(cell(r, "amount")), order_date: parseDate(cell(r, "order_date")), ordering_staff: text(cell(r, "ordering_staff")) || null, performing_staff: text(cell(r, "performing_staff")) || null, ...extraOf((f) => cell(r, f)) });
+    lines.push({ case_ref, item_code, patient_code: text(cell(r, "patient_code")) || null, department: text(cell(r, "department")) || null, ...deptAlt(r, deptCols, cols.department), icd: [text(cell(r, "icd")), otherIcd >= 0 ? text(r[otherIcd]) : ""].filter(Boolean).join(";").toUpperCase() || null, item_name: nameOf(r, nameCols, cell(r, "item_name")) || null, quantity: parseNumber(cell(r, "quantity")), unit_price: parseNumber(cell(r, "unit_price")), amount: parseNumber(cell(r, "amount")), order_date: parseDate(cell(r, "order_date")), ordering_staff: text(cell(r, "ordering_staff")) || null, performing_staff: text(cell(r, "performing_staff")) || null, ...extraOf((f) => cell(r, f)) });
   }
   return { lines, skipped, columns: Object.keys(cols), missing };
 }
@@ -192,13 +201,14 @@ export function parseFlaggedLines(rows: unknown[][]): { lines: ReviewLine[]; ski
   if (cols.case_ref === undefined) return { lines: [], skipped: 0, note, missing: ["Mã ca/Mã HSBA (MA_LK)"] };
   const cell = (r: unknown[], f: keyof ReviewLine) => (cols[f] === undefined ? undefined : r[cols[f]!]);
   const itemCols = itemCodeColumns(rows[h] ?? []);
+  const nameCols = itemNameColumns(rows[h] ?? []);
   const num = (v: unknown) => { const n = Number(String(v ?? "").replace(/,/g, "")); return Number.isFinite(n) && text(v) !== "" ? n : null; };
   const lines: ReviewLine[] = []; let skipped = 0;
   for (const r of rows.slice(h + 1)) {
     if (!r || !r.some((c) => text(c))) continue;
     const case_ref = text(cell(r, "case_ref"));
     if (!case_ref) { skipped++; continue; }
-    const item_name = text(cell(r, "item_name")) || null;
+    const item_name = nameOf(r, nameCols, cell(r, "item_name")) || null;
     const item_code = codeOf(r, itemCols, cell(r, "item_code")) || (item_name ? item_name.slice(0, 60) : "KHONG_MA");
     const date = parseDate(cell(r, "order_date")) ?? "";
     const rdate = parseDate(cell(r, "result_date")) ?? "";
