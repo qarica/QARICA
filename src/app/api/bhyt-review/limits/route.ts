@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { fetchAllRows } from "@/lib/bhyt-async";
 import { parseLimitLines } from "@/lib/bhyt-review-engine";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 
@@ -7,9 +8,10 @@ const MAX_LIMITS = 500;
 export async function GET() {
   const ctx = await bhytApiContext("bhyt_review.view");
   if (!ctx.ok) return ctx.response;
-  const { data, error } = await ctx.admin.from("bhyt_review_limits").select("scope,match_type,match_value,max_quantity,note").eq("organization_id", ctx.organizationId).order("match_value").limit(MAX_LIMITS);
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  return NextResponse.json({ ok: true, limits: data ?? [] });
+  try {
+    const data = await fetchAllRows<any>("giới hạn số lượng", (a, b) => ctx.admin.from("bhyt_review_limits").select("scope,match_type,match_value,max_quantity,note").eq("organization_id", ctx.organizationId).order("id").range(a, b));
+    return NextResponse.json({ ok: true, limits: data });
+  } catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : "Không tải được giới hạn số lượng." }, { status: 500 }); }
 }
 
 // Thay toàn bộ danh sách giới hạn số lượng theo ngày/ca/công suất bằng danh sách mới (dạng văn bản, mỗi dòng một giới hạn).

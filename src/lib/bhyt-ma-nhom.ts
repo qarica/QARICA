@@ -40,6 +40,10 @@ export const isParaclinicalGroup = (raw: unknown) => { const k = maNhomKind(raw)
 export const isDrugGroup = (raw: unknown) => maNhomKind(raw) === "DRUG";
 export const isSupplyGroup = (raw: unknown) => maNhomKind(raw) === "SUPPLY";
 export const isProcedureGroup = (raw: unknown) => maNhomKind(raw) === "PROCEDURE";
+/** MA_NHOM 8 = "Phẫu thuật" (khác 18 = "Thủ thuật"): thủ thuật KHÔNG được coi là phẫu thuật. Mã trống/không có trong bảng → false (không đoán). */
+export const isSurgeryGroup = (raw: unknown) => normMaNhom(raw) === "8" && maNhomKind(raw) === "PROCEDURE";
+/** MA_NHOM 18 = "Thủ thuật". */
+export const isMinorProcedureGroup = (raw: unknown) => normMaNhom(raw) === "18" && maNhomKind(raw) === "PROCEDURE";
 export const isBloodGroup = (raw: unknown) => maNhomKind(raw) === "BLOOD";
 export const isExamGroup = (raw: unknown) => maNhomKind(raw) === "EXAM";
 export const isBedGroup = (raw: unknown) => maNhomKind(raw) === "BED";

@@ -25,6 +25,7 @@ import type { CrossIndexEntry } from "@/lib/bhyt-cross-partition";
 import { BhytRunReportPanel } from "@/components/bhyt-run-report-panel";
 import { buildRunReport, type RunReport } from "@/lib/bhyt-run-report";
 import { chunkRows, pruneUnusedColumns, readHisSheets, redactIdentifiers, buildCrossRequests, buildPartitionRequests, tagSourceRows } from "@/lib/bhyt-file-read";
+import { ChunkLedger } from "@/lib/bhyt-chunk-ledger";
 import { COST_TYPE_LABEL, type CostType } from "@/lib/bhyt-cost-type";
 import { TENDER_STATUS_LABEL, type TenderSummary } from "@/lib/bhyt-vtyt-tender";
 import { FINDING_STATUSES, NOTE_TEMPLATES, ISSUE_LABEL, ISSUE_TYPES, RISK_LABEL, RISK_LEVELS, STATUS_LABEL, ALLOWED_STATUSES, statusLabelFor, statusSourceOf, type Finding, type FindingStatus } from "@/lib/bhyt-review";
@@ -145,6 +146,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
     if (mode === "commit" && !pending && !window.confirm("Ghi các ca nghi sai lệch vào sổ rà soát thành một lô mới? Mỗi file là một lô riêng; cùng ca ở file khác vẫn hiện riêng trong lô đó.")) return;
     setBusy(true); setMsg(null); setPreview(null);
     let done = 0;
+    let ledgerRef: ChunkLedger | null = null; let committedBatchId: string | null = null;
     try {
       // Đọc file ngay trên trình duyệt rồi gửi từng phần (không cắt ngang một ca): file lớn không bị chặn 413 và hiện được tiến độ.
       setProgress("Đang đọc file…");
@@ -160,6 +162,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       if (!chunks.length) throw new Error("Không có dòng dữ liệu nào trong file (kiểm tra sheet/dòng tiêu đề).");
       const agg: Preview = newAgg();
       const batchId = mode === "commit" ? await createBatch(file.name) : null;
+      committedBatchId = batchId;
       // Kiểm tra thử không ghi gì nên gửi song song (6 phần một lượt, mỗi phần thử lại 1 lần nếu máy chủ quá tải); ghi vào sổ vẫn tuần tự để số thứ tự dòng ổn định.
       // Quy tắc LIÊN NGƯỜI BỆNH (giường ghép, công suất, nhân sự trùng giờ…) cần thấy cả file: tách thành MỘT lượt gọi riêng chứa mọi dòng liên quan;
       // các phần còn lại chạy "local". Nếu tập dòng liên quan quá lớn để gửi một lần thì giữ cách cũ ("all") và máy chủ báo rõ là chưa đánh giá toàn file.
@@ -168,6 +171,8 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       const staffPlan = chunks.length > 1 ? buildCrossRequests(chunks) : null;
       const index: CrossIndexEntry[] = [];
       const scope = chunks.length > 1 ? "local" : "all";
+      let ledger = new ChunkLedger({ local: chunks.length });
+      ledgerRef = ledger;
       const sendChunk = async (i: number, override?: { rows: unknown[][]; family: string; own?: { from: string; to: string }; skipped?: number }) => {
         const rowsOverride = override?.rows;
         const res = await fetch("/api/bhyt-review/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, file_name: file.name, batch_id: batchId ?? undefined, row_offset: mode === "commit" ? agg.findings : 0, chunk_total: chunks.length, scope: rowsOverride ? "cross" : scope, family: override?.family, cross_skipped: override?.skipped || undefined, own_from: override?.own?.from, own_to: override?.own?.to, rows: rowsOverride ?? chunks[i], basic_salary: basicSalary.trim() || undefined, xml_standard: xmlStandard }) });
@@ -184,26 +189,33 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         // Kiểm tra thử không ghi gì nên thử lại an toàn 1 lần khi một phần gặp lỗi mạng/quá tải (không đứt cả lô).
         const withRetry = async (idx: number) => { try { return await sendChunk(idx); } catch (e) { if (mode !== "preview") throw e; await new Promise((r) => setTimeout(r, 1500)); return sendChunk(idx); } };
         const batch = await Promise.all(Array.from({ length: Math.min(parallel, chunks.length - i) }, (_, k) => withRetry(i + k)));
-        for (const j of batch) merge(j);
+        batch.forEach((j, k) => { if (ledger.record("local", i + k)) merge(j); }); // phần đã được ghi nhận thì không cộng lại
         done = Math.min(i + parallel, chunks.length);
       }
       if (staffPlan) {
         const part = buildPartitionRequests(chunks, index);
         const requests = [...staffPlan.requests, ...part.requests];
         const skipped = [...staffPlan.skipped, ...part.skipped];
+        ledger = new ChunkLedger({ local: chunks.length, cross: requests.length }); // nạp lại: phần local đã xong được ghi nhận lại bên dưới
+        for (let c = 0; c < chunks.length; c++) ledger.record("local", c);
+        ledgerRef = ledger;
         for (const [k, rq] of requests.entries()) {
           setProgress(`Đang kiểm tra các quy tắc liên người bệnh trên toàn file… (${k + 1}/${requests.length})`);
-          const j = await sendChunk(0, { ...rq, skipped: k === 0 ? skipped.length : undefined }); const lines = agg.lines; merge(j); agg.lines = lines; // dòng đã đếm ở các phần; lượt này chỉ thêm phát hiện/độ phủ
+          const j = await sendChunk(0, { ...rq, skipped: k === 0 ? skipped.length : undefined }); const lines = agg.lines; merge(j); agg.lines = lines; ledger.record("cross", k); // dòng đã đếm ở các phần; lượt này chỉ thêm phát hiện/độ phủ
         }
         if (skipped.length && !requests.length && agg.coverage) agg.coverage.insufficient_data = [...(agg.coverage.insufficient_data ?? []), { key: "cross_family_skipped", count: skipped.length, reason: `Nhóm quy tắc liên người bệnh chưa đánh giá được toàn file: ${skipped.map((x) => x.reason).slice(0, 3).join("; ")}.` }];
       }
       setProgress("");
       if (agg.lines === 0) throw new Error("Không đọc được dòng dữ liệu nào: kiểm tra file có cột Mã ca/Mã HSBA và Mã dịch vụ/thuốc/VTYT.");
-      if (batchId) await call("/api/bhyt-review/batches", "PATCH", { id: batchId, rows_checked: agg.lines, by_rule: agg.by_rule, coverage: agg.coverage });
+      const verdict = ledger.verify();
+      if (batchId) await call("/api/bhyt-review/batches", "PATCH", { id: batchId, rows_checked: agg.lines, by_rule: agg.by_rule, coverage: agg.coverage, integrity: { complete: verdict.complete, reason: verdict.reason } });
+      if (!verdict.complete) throw new Error(verdict.reason ?? "Chưa xử lý đủ các phần của file.");
       setPreview(agg);
       if (mode === "commit") { setMsg({ tone: "success", text: `Đã ghi ${agg.inserted} ca mới (${agg.duplicates} ca đã có, bỏ qua) từ ${agg.lines.toLocaleString("vi-VN")} dòng.` }); if (fileRef.current) fileRef.current.value = ""; setPreview(null); await Promise.all([load(), loadBatches()]); }
     } catch (e: any) {
       setProgress("");
+      // Import ngắt giữa chừng: đánh dấu lô CHƯA ĐỦ DỮ LIỆU để báo cáo phạm vi không hiện "Đạt" cho phần chưa chạy.
+      if (committedBatchId) { const v = ledgerRef?.verify(); try { await call("/api/bhyt-review/batches", "PATCH", { id: committedBatchId, by_rule: {}, coverage: null, integrity: { complete: false, reason: v?.reason ?? `Lần nhập bị ngắt: ${String(e?.message ?? "lỗi").slice(0, 200)}` } }); } catch { /* lô vẫn không có báo cáo phạm vi nên không thể hiện Đạt */ } }
       setMsg({ tone: "error", text: mode === "commit" && done > 0 ? `${e.message} Đã ghi xong ${done} phần trước đó; nhập lại cùng file là an toàn (ca đã có được giữ nguyên, không tạo trùng).` : e.message });
       if (mode === "commit" && done > 0) await load();
     }

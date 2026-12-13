@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
+import { fetchAllRows } from "@/lib/bhyt-async";
 import { mergeTopic, TOPIC_ERROR_TYPES, type TopicDraft } from "@/lib/bhyt-topics";
 
 const MAX_BATCH = 300;
@@ -19,8 +20,12 @@ export async function GET(request: Request) {
   if (q) { const needle = `%${q}%`; query = query.or(`name.ilike.${needle},code.ilike.${needle},audit_rule.ilike.${needle},legal_basis.ilike.${needle}`); }
   const { data, error, count } = await query.order("group_name").order("code", { nullsFirst: false }).order("name").limit(LIST_LIMIT);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  const { data: groups } = await ctx.admin.from("bhyt_review_topics").select("group_name").eq("organization_id", ctx.organizationId).eq("is_active", true).limit(5000);
-  return NextResponse.json({ ok: true, topics: data ?? [], total: count ?? 0, groups: [...new Set((groups ?? []).map((g: any) => g.group_name).filter(Boolean))].sort() });
+  // Danh sách nhóm: phân trang đầy đủ (PostgREST cắt im lặng ở 1000 dòng) — lỗi thì báo lỗi, không trả danh sách nhóm thiếu.
+  let groups: { group_name: string | null }[];
+  try { groups = await fetchAllRows<{ group_name: string | null }>("danh sách nhóm chuyên đề", (a, b) => ctx.admin.from("bhyt_review_topics").select("group_name").eq("organization_id", ctx.organizationId).eq("is_active", true).order("id").range(a, b)); }
+  catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : "Không tải được danh sách nhóm chuyên đề." }, { status: 500 }); }
+  const total = count ?? 0;
+  return NextResponse.json({ ok: true, topics: data ?? [], total, truncated: (data?.length ?? 0) < total, groups: [...new Set(groups.map((g) => g.group_name).filter(Boolean) as string[])].sort() });
 }
 
 // Nạp/cập nhật chuyên đề theo từng lô (bhyt_review.manage): trùng khóa thì gộp (giá trị mới không rỗng thắng), không xóa chuyên đề đã có.

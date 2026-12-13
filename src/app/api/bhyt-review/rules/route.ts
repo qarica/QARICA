@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { fetchAllRows } from "@/lib/bhyt-async";
 import { clean } from "@/lib/bhyt-review";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 
@@ -7,9 +8,10 @@ const MAX_RULES = 5000;
 export async function GET() {
   const ctx = await bhytApiContext("bhyt_review.view");
   if (!ctx.ok) return ctx.response;
-  const { data, error } = await ctx.admin.from("bhyt_review_rules").select("item_code,icd_prefix,note").eq("organization_id", ctx.organizationId).is("source_ref", null).not("item_code", "is", null).order("item_code").limit(MAX_RULES);
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  return NextResponse.json({ ok: true, rules: data ?? [] });
+  try {
+    const data = await fetchAllRows<any>("quy tắc chẩn đoán - chỉ định", (a, b) => ctx.admin.from("bhyt_review_rules").select("item_code,icd_prefix,note").eq("organization_id", ctx.organizationId).is("source_ref", null).not("item_code", "is", null).order("id").range(a, b));
+    return NextResponse.json({ ok: true, rules: data });
+  } catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : "Không tải được quy tắc." }, { status: 500 }); }
 }
 
 // Thay toàn bộ quy tắc chẩn đoán - chỉ định của bệnh viện bằng danh sách mới (mỗi dòng: mã mục, tiền tố ICD được phép, ghi chú).

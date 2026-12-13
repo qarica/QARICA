@@ -13,6 +13,8 @@ export type RunReport = {
   insufficient_data: { key: string; count: number; reason: string }[];
   reference_missing: { rule_codes: string[]; reason: string }[];
   disabled: string[];
+  /** Đối soát các phần của lần nhập; complete=false → mọi quy tắc không có phát hiện hiển thị INSUFFICIENT_DATA, không PASS. */
+  integrity?: { complete: boolean; reason?: string };
 };
 
 /** Khóa thiếu dữ liệu → mã quy tắc bị ảnh hưởng (chỉ những ánh xạ đã biết chắc; khóa khác chỉ hiển thị ở mức lô). */
@@ -29,6 +31,7 @@ export function buildRunReport(i: {
   byRule: Record<string, number>;
   coverage: { reference_missing: { rule_codes: string[]; reason: string }[]; insufficient_data: { key: string; count: number; reason: string }[] } | null | undefined;
   disabledRules?: string[];
+  integrity?: { complete: boolean; reason?: string };
   now?: Date;
 }): RunReport {
   const cat = buildRuleCatalog();
@@ -48,9 +51,10 @@ export function buildRunReport(i: {
     else if (n > 0) { status = ruleAssurance(r.code).outcome; reason = insuff.get(r.code) ? `Có phát hiện; một phần dòng không đánh giá được: ${insuff.get(r.code)}` : undefined; }
     else if (missing.has(r.code)) { status = "REFERENCE_MISSING"; reason = missing.get(r.code); }
     else if (insuff.has(r.code)) { status = "INSUFFICIENT_DATA"; reason = insuff.get(r.code); }
+    else if (i.integrity && !i.integrity.complete) { status = "INSUFFICIENT_DATA"; reason = i.integrity.reason ?? "Lần nhập chưa xử lý đủ dữ liệu."; }
     else { status = "PASS"; }
     statuses[status]++; legal[lg === "VERIFIED" ? "verified" : lg === "PARTIAL" ? "partial" : "unverified"]++;
     return { code: r.code, status, findings: n, ...(reason ? { reason } : {}), legal: lg };
   });
-  return { version: 1, generated_at: (i.now ?? new Date()).toISOString(), rules_total: cat.length, statuses, legal, rules, insufficient_data: i.coverage?.insufficient_data ?? [], reference_missing: i.coverage?.reference_missing ?? [], disabled: [...disabled] };
+  return { version: 1, generated_at: (i.now ?? new Date()).toISOString(), rules_total: cat.length, statuses, legal, rules, insufficient_data: i.coverage?.insufficient_data ?? [], reference_missing: i.coverage?.reference_missing ?? [], disabled: [...disabled], ...(i.integrity ? { integrity: i.integrity } : {}) };
 }

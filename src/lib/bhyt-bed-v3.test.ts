@@ -86,4 +86,10 @@ describe("BED_SURGICAL_PRICE_OVER_10_DAYS — TT 39/2024 Điều 4c khoản 3", 
     expect(has([B("2026-12-20")])).toBe(false);
     expect(has([S("2026-12-01"), S("2026-12-15"), B("2026-12-20")])).toBe(false);
   });
+  it("thủ thuật (MA_NHOM 18) hoặc mã nhóm trống KHÔNG được coi là phẫu thuật", () => {
+    const T = (g: string | undefined) => L({ item_code: "PT1", item_name: "Phẫu thuật nội soi cắt polyp", group_code: g, order_date: "2026-12-01", quantity: 1, unit_price: 1000000, amount: 1000000, department: "Ngoại" });
+    expect(has([T("18"), B("2026-12-20")])).toBe(false);
+    expect(has([T(undefined), B("2026-12-20")])).toBe(false);
+    expect(has([T("8"), B("2026-12-20")])).toBe(true);
+  });
 });

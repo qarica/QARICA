@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { fetchAllRows } from "@/lib/bhyt-async";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 import { buildRuleCatalog, RULE_GROUP_TITLES } from "@/lib/bhyt-rule-catalog";
 
@@ -8,9 +9,10 @@ const RISKS = new Set(["LOW", "MEDIUM", "HIGH"]);
 export async function GET() {
   const ctx = await bhytApiContext("bhyt_review.view");
   if (!ctx.ok) return ctx.response;
-  const { data, error } = await ctx.admin.from("bhyt_review_rule_settings").select("rule_code,enabled,risk_override,note,updated_at").eq("organization_id", ctx.organizationId).limit(5000);
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  return NextResponse.json({ ok: true, groups: RULE_GROUP_TITLES, catalog: buildRuleCatalog(), settings: data ?? [] });
+  try {
+    const data = await fetchAllRows<any>("cấu hình quy tắc", (a, b) => ctx.admin.from("bhyt_review_rule_settings").select("rule_code,enabled,risk_override,note,updated_at").eq("organization_id", ctx.organizationId).order("rule_code").range(a, b));
+    return NextResponse.json({ ok: true, groups: RULE_GROUP_TITLES, catalog: buildRuleCatalog(), settings: data });
+  } catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : "Không tải được cấu hình quy tắc." }, { status: 500 }); }
 }
 
 // Bật/tắt một quy tắc hoặc đổi mức nguy cơ (bhyt_review.manage). Quay về mặc định (bật, không đổi mức, không ghi chú) thì xóa dòng cấu hình.

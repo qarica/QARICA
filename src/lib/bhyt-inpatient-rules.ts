@@ -31,7 +31,7 @@ export const NORMAL_DELIVERY_BED_DAYS = 3;
 export const CESAREAN_BED_DAYS = 7;
 export const CHRONIC_VISIT_MIN_DAYS = 21;
 
-import { isBedGroup, isProcedureGroup, maNhomKind, MA_NHOM_TABLE } from "./bhyt-ma-nhom";
+import { isBedGroup, isProcedureGroup, isSurgeryGroup, maNhomKind, MA_NHOM_TABLE } from "./bhyt-ma-nhom";
 import { isFoldingBedCode } from "./bhyt-bed-code";
 const isCareGroup = (g: unknown) => { const k = maNhomKind(g); return k === "DRUG" || k === "PROCEDURE" || k === "LAB" || k === "IMAGING" || k === "FUNCTIONAL"; };
 const careKindsKnown = () => Object.values(MA_NHOM_TABLE).some((e) => e.kind === "DRUG") && Object.values(MA_NHOM_TABLE).some((e) => e.kind === "PROCEDURE");
@@ -159,7 +159,7 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}):
       // Cách đếm "ngày thứ 11" (ngày mổ là ngày 0 hay ngày 1) văn bản không nêu → chỉ cảnh báo từ ngày mổ + 11 (chắc chắn quá 10 ngày theo cả hai cách đếm). Không tính tiền (không biết giá giường nội khoa của cơ sở).
       // Ca chuyển từ cơ sở khác (mổ trước khi chuyển đến) không có dòng phẫu thuật trong file → không kết luận. Phân loại phẫu thuật dựa MA_NHOM = phẫu thuật (nguồn thứ cấp, chưa đối chiếu PL3 QĐ 5937).
       {
-        const surgeries = group.filter((l) => isProcedureGroup(l.group_code) && /^phau thuat\b/.test(nameKey(l.item_name ?? "")) && l.order_date).map((l) => l.order_date!).sort();
+        const surgeries = group.filter((l) => isSurgeryGroup(l.group_code) && /^phau thuat\b/.test(nameKey(l.item_name ?? "")) && l.order_date).map((l) => l.order_date!).sort();
         const surgicalBeds = beds.filter((l) => l.order_date && /(ngoai khoa|\bbong\b)/.test(nameKey(l.item_name ?? "")) && !isFoldingBed(l));
         if (surgeries.length && surgicalBeds.length) {
           const late = surgicalBeds.filter((l) => { const s0 = [...surgeries].reverse().find((d) => d <= l.order_date!); return !!s0 && l.order_date! >= addDays(s0, 11); });

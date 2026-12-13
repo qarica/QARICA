@@ -22,3 +22,16 @@ Chỉ ghi tên văn bản và điều khoản đã đọc trực tiếp bản g�
 - **TT 39/2024/TT-BYT Điều 4c** đọc lại đầy đủ khoản 1–14: khoản 2 (≥ 3 khoa: khoa nằm > 04 giờ), khoản 3 (giá giường ngoại khoa tối đa 10 ngày sau phẫu thuật, kể cả chuyển khoa nội/chuyển viện), khoản 5–6 (ICU/HSCC cần điều kiện cơ sở theo QĐ 01/2008 và TT 03/2023 — chưa hiện thực: cần cấu hình khoa đủ điều kiện), khoản 14 (điều trị trước mổ → giá nội khoa — chưa hiện thực: cần dữ liệu chỉ định phẫu thuật).
 - **Danh sách nhân sự KCB BHYT (PDF ảnh quét)**: thử OCR cục bộ (RapidOCR/ONNX, không gửi dịch vụ ngoài); nhận được tiêu đề cột và ~420 ô chữ/trang nhưng chất lượng nhiễu (mã sai một ký tự sẽ gây kết luận "chưa đăng ký" sai) → KHÔNG đưa vào hệ thống. Cần bản Excel. Không lưu dữ liệu cá nhân trong repo.
 - **Chưa đọc/chưa xác minh**: QĐ 3176 bản gốc, CV 644, NĐ 96/2023 Điều 67, QĐ 5937 PL3 bản gốc, TT 20/2022, các chuyên đề xuất toán (thư mục "8. Chuyên đề xuất toán BHYT") — 233+ quy tắc vẫn chưa có căn cứ đã đối chiếu.
+
+## Cập nhật 13/12/2026 (lượt rà DVKT/thuốc/VTYT/PTTT/XN/CĐHA)
+
+**Phân loại 5 file Excel thư mục "8. Chuyên đề xuất toán BHYT"** (đã tải và chuyển hết sheet sang văn bản để đọc; file thứ 5 chỉ là file khóa tạm `~$…xlsx` 165 byte, không có nội dung):
+| File | Bản chất | Hiệu lực pháp lý |
+|---|---|---|
+| Sổ tay chuyên đề giám định BHYT (KHÁM, GIƯỜNG, DVKT, PTTT, CĐHA, XÉT NGHIỆM, THUỐC, VTYT) | Tài liệu hướng dẫn/kinh nghiệm giám định, có cột "Cơ sở thanh toán" trích văn bản gốc | KHÔNG tự có hiệu lực; chỉ văn bản gốc được trích mới có |
+| TH chuyên đề Tỉnh T7–8/2026 | Tổng hợp kết quả xuất toán thực tế của một tỉnh | Kinh nghiệm xuất toán, không phải quy phạm |
+| TTH tổng hợp chuyên đề đến 2/2025 | Tổng hợp chuyên đề | Hướng dẫn giám định |
+| Danh mục thuốc giám định 2024 | Danh mục nội bộ của cơ quan giám định | Hướng dẫn giám định |
+Các chủ đề trong sổ tay CHƯA có quy tắc tương ứng (đối chiếu thủ công, cần văn bản gốc trước khi xây quy tắc): PTTT — bơm thông lệ đạo theo ICD H04/Q10, nội soi TMH sai chỉ định (QĐ 5643), viêm phúc mạc ruột thừa, tạo thông động-tĩnh mạch vs mã 10.0260.0399, máy kéo giãn cột sống chống chỉ định, gây tê thanh toán giá gây mê, DEXA, vẽ lược đồ phẫu thuật; DVKT — định mức/liệu trình PHCN (TT 50/2017, QĐ 3553), thay băng, thở máy/oxy vượt số ngày, truyền hóa chất, DVKT ngoài danh mục; XN — HbA1c, Procalcitonin/CRP giãn cách, xét nghiệm gene, giải phẫu bệnh, Troponin/BNP/CK; THUỐC — Albumin, kháng sinh ngoại trú nhiều đợt, thuốc sai tỷ lệ/hạng; GIƯỜNG — HSTC/HSCC (cần cấu hình khoa đủ điều kiện theo TT 39/2024 Điều 4c K5–6), ngoại khoa không phẫu thuật, Phaco, YHCT ban ngày. Chưa chủ đề nào trong số này được triển khai ở lượt này.
+
+**MA_NHOM (Phụ lục 3 QĐ 5937):** văn bản gốc VẪN CHƯA đọc được (thuvienphapluat.vn trả 403, hethongphapluat.vn không nằm trong danh sách mạng được phép). Bảng mã giữ nguyên nguồn thứ cấp (HL7 VN Core FHIR 0.10.0), `verified:false`. Kết quả tìm kiếm công khai cũng ghi mã 8 = "Phẫu thuật", mã 18 = "Thủ thuật" (nguồn thứ cấp). Thay đổi mã: thêm `isSurgeryGroup` (chỉ mã 8) và `isMinorProcedureGroup` (chỉ mã 18); BED_SURGICAL_PRICE_OVER_10_DAYS chỉ lấy mốc phẫu thuật từ MA_NHOM 8 — thủ thuật (18) hoặc mã trống không còn bị coi là phẫu thuật.

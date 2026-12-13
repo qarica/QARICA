@@ -58,10 +58,13 @@ export async function PATCH(request: Request) {
   if (!ctx.ok) return ctx.response;
   const b = await request.json().catch(() => ({}));
   const id = clean(b.id);
+  const hasRows = b.rows_checked !== undefined && b.rows_checked !== null;
   const rows = Math.floor(Number(b.rows_checked));
-  if (!id || !Number.isFinite(rows) || rows < 0) return NextResponse.json({ error: "Dữ liệu không hợp lệ." }, { status: 400 });
-  const { error } = await ctx.admin.from("bhyt_import_batches").update({ rows_checked: rows }).eq("id", id).eq("organization_id", ctx.organizationId);
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (!id || (hasRows && (!Number.isFinite(rows) || rows < 0)) || (!hasRows && !(b.integrity && typeof b.integrity === "object"))) return NextResponse.json({ error: "Dữ liệu không hợp lệ." }, { status: 400 });
+  if (hasRows) {
+    const { error } = await ctx.admin.from("bhyt_import_batches").update({ rows_checked: rows }).eq("id", id).eq("organization_id", ctx.organizationId);
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  }
   // Phạm vi kiểm tra theo lô: máy chủ TỰ dựng báo cáo (không tin báo cáo do trình duyệt gửi), chỉ nhận số đếm theo quy tắc + độ phủ. Cột chưa có (chưa áp migration) → bỏ qua, lô vẫn lưu bình thường.
   let runReportSaved = false;
   if (b.by_rule && typeof b.by_rule === "object") {
@@ -73,8 +76,13 @@ export async function PATCH(request: Request) {
       reference_missing: arr<{ rule_codes: string[]; reason: string }>(cov?.reference_missing, (g) => Array.isArray(g?.rule_codes) && typeof g?.reason === "string").map((g) => ({ rule_codes: g.rule_codes.map(String).slice(0, 100), reason: g.reason.slice(0, 500) })),
       insufficient_data: arr<{ key: string; count: number; reason: string }>(cov?.insufficient_data, (d) => typeof d?.key === "string" && Number.isFinite(Number(d?.count))).map((d) => ({ key: d.key.slice(0, 80), count: Number(d.count), reason: String(d.reason ?? "").slice(0, 500) })),
     };
-    const { data: st } = await ctx.admin.from("bhyt_review_rule_settings").select("rule_code,enabled").eq("organization_id", ctx.organizationId).eq("enabled", false).limit(5000);
-    const report = buildRunReport({ byRule, coverage, disabledRules: ((st ?? []) as { rule_code: string }[]).map((x) => x.rule_code) });
+    const ig = b.integrity && typeof b.integrity === "object" ? (b.integrity as { complete?: unknown; reason?: unknown }) : null;
+    const integrity = ig ? { complete: ig.complete === true, ...(typeof ig.reason === "string" ? { reason: ig.reason.slice(0, 500) } : {}) } : undefined;
+    let st: { rule_code: string }[];
+    // Không đọc đủ danh sách quy tắc đang tắt thì KHÔNG lưu báo cáo (tránh báo cáo coi quy tắc đã tắt là đã chạy).
+    try { st = await fetchAllRows<{ rule_code: string }>("quy tắc đã tắt", (a, c) => ctx.admin.from("bhyt_review_rule_settings").select("rule_code").eq("organization_id", ctx.organizationId).eq("enabled", false).order("rule_code").range(a, c)); }
+    catch { return NextResponse.json({ ok: true, run_report_saved: false }); }
+    const report = buildRunReport({ byRule, coverage, disabledRules: st.map((x) => x.rule_code), integrity });
     const r2 = await ctx.admin.from("bhyt_import_batches").update({ run_report: report }).eq("id", id).eq("organization_id", ctx.organizationId);
     runReportSaved = !r2.error;
   }
