@@ -102,7 +102,7 @@ const MALE_ONLY = /(tuyen tien liet|tinh hoan|tinh hoang|bui|duong vat|bao quy d
 const norm = (l: ReviewLine) => normHeader(l.item_name ?? "");
 const amountOf = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
 const genderOf = (g: string | null | undefined): "M" | "F" | null => { const t = normHeader(g ?? ""); return t === "1" || t === "nam" ? "M" : t === "2" || t === "nu" ? "F" : null; };
-const sameDay = (a: ReviewLine, b: ReviewLine) => !a.order_date || !b.order_date || a.order_date === b.order_date;
+const sameDay = (a: ReviewLine, b: ReviewLine) => !!a.order_date && !!b.order_date && a.order_date.slice(0, 10) === b.order_date.slice(0, 10);
 const mk = (l: ReviewLine, rule_code: string, risk: FindingDraft["risk_level"], description: string, amount: number | null = amountOf(l)): FindingDraft => ({
   case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code, issue_type: "CAN_LAM_SANG_LAP", risk_level: risk, item_code: l.item_code, item_name: l.item_name,
   order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: amount, description,
@@ -146,7 +146,7 @@ export function runDvktChecks(lines: ReviewLine[]): FindingDraft[] {
     // Nội soi sinh thiết / PT nội soi ruột thừa phải có giải phẫu bệnh.
     const hasPatho = hasName(g, /(giai phau benh|mo benh hoc|te bao hoc|patholog)/);
     if (!hasPatho) for (const { l, k } of keyed) {
-      if ((/noi soi/.test(k) && /sinh thiet/.test(k)) || /phau thuat noi soi cat ruot thua/.test(k)) out.push(mk(l, "DVKT_BIOPSY_WITHOUT_PATHOLOGY", "LOW", `"${l.item_name}" nhưng trong ca không có xét nghiệm giải phẫu bệnh/mô bệnh học.`));
+      if ((/noi soi/.test(k) && BIOPSY_YES(k)) || /phau thuat noi soi cat ruot thua/.test(k)) out.push(mk(l, "DVKT_BIOPSY_WITHOUT_PATHOLOGY", "LOW", `"${l.item_name}" nhưng trong ca không có xét nghiệm giải phẫu bệnh/mô bệnh học.`));
     }
     // Sonde bàng quang trong vòng 1 giờ quanh phẫu thuật.
     const surgeries = keyed.filter((x) => /^phau thuat/.test(x.k) && (x.l.order_at ?? "").length > 10);
