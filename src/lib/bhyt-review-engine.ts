@@ -80,7 +80,7 @@ export const LINE_ALIASES: Record<Exclude<keyof ReviewLine, "order_at" | "result
   amount: ["thanh tien", "thanh tien bv", "thanh tien bh", "thanh tien bhyt", "tong tien"],
   refused_amount: ["t kiem tra bhyt", "tien kiem tra bhyt", "tien bhyt tu choi", "so tien tu choi"],
   ordering_staff: ["ma bac si", "ma bs chi dinh", "bac si chi dinh", "ma cchn bac si"],
-  performing_staff: ["nguoi thuc hien", "ma nguoi thuc hien", "ma bsi thuc hien", "ma bs thuc hien", "bac si thuc hien"],
+  performing_staff: ["ma nguoi thuc hien", "ma bsi thuc hien", "ma bs thuc hien", "nguoi thuc hien", "bac si thuc hien"],
   order_date: ["ngay chi dinh", "ngay y lenh", "ngay yl", "ngay th yl", "ngay su dung", "ngay"],
   // Chỉ tiêu theo QĐ 130/4750/3176/3556 (xem bhyt-xml-fields.ts); dùng cho các quy tắc giường, nằm ghép, tiền khám.
   result_date: ["ngay kq", "ngay tra ket qua", "ngay ket qua"],
