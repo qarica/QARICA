@@ -145,7 +145,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       if (!chunks.length) throw new Error("Không có dòng dữ liệu nào trong file (kiểm tra sheet/dòng tiêu đề).");
       const agg: Preview = { lines: 0, skipped: 0, unknown_department_lines: 0, age_unassessable_lines: 0, findings: 0, by_rule: {}, rules_loaded: 0, name_rules_matched: 0, staff_codes: 0, staff_resolved: 0, price_checked_items: 0, dept_checked_items: 0, sample: [], inserted: 0, duplicates: 0 };
       const batchId = mode === "commit" ? await createBatch(file.name) : null;
-      // Kiểm tra thử không ghi gì nên gửi song song (3 phần một lượt); ghi vào sổ vẫn tuần tự để số thứ tự dòng ổn định.
+      // Kiểm tra thử không ghi gì nên gửi song song (6 phần một lượt, mỗi phần thử lại 1 lần nếu máy chủ quá tải); ghi vào sổ vẫn tuần tự để số thứ tự dòng ổn định.
       const sendChunk = async (i: number) => {
         const res = await fetch("/api/bhyt-review/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, file_name: file.name, batch_id: batchId ?? undefined, row_offset: mode === "commit" ? agg.findings : 0, rows: chunks[i], basic_salary: basicSalary.trim() || undefined, xml_standard: xmlStandard }) });
         const raw = await res.text();
@@ -162,10 +162,12 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         if ((agg.sample?.length ?? 0) < 20) agg.sample = [...(agg.sample ?? []), ...((j.sample ?? []) as any[])].slice(0, 20);
         agg.inserted = (agg.inserted ?? 0) + (j.inserted ?? 0); agg.duplicates = (agg.duplicates ?? 0) + (j.duplicates ?? 0); agg.new_findings = (agg.new_findings ?? 0) + (j.new_findings ?? 0);
       };
-      const parallel = mode === "preview" ? 3 : 1;
+      const parallel = mode === "preview" ? 6 : 1;
       for (let i = 0; i < chunks.length; i += parallel) {
         setProgress(`Đang ${mode === "commit" ? "ghi" : "kiểm tra"} phần ${Math.min(i + parallel, chunks.length)}/${chunks.length}… (${agg.lines.toLocaleString("vi-VN")} dòng đã xử lý)`);
-        const batch = await Promise.all(Array.from({ length: Math.min(parallel, chunks.length - i) }, (_, k) => sendChunk(i + k)));
+        // Kiểm tra thử không ghi gì nên thử lại an toàn 1 lần khi một phần gặp lỗi mạng/quá tải (không đứt cả lô).
+        const withRetry = async (idx: number) => { try { return await sendChunk(idx); } catch (e) { if (mode !== "preview") throw e; await new Promise((r) => setTimeout(r, 1500)); return sendChunk(idx); } };
+        const batch = await Promise.all(Array.from({ length: Math.min(parallel, chunks.length - i) }, (_, k) => withRetry(i + k)));
         for (const j of batch) merge(j);
         done = Math.min(i + parallel, chunks.length);
       }
