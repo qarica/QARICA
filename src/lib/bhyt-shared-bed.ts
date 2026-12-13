@@ -41,13 +41,15 @@ export function runSharedBedChecks(lines: ReviewLine[], isBedLine: (l: ReviewLin
     const hits: { day: number; n: number; dc: number }[] = [];
     for (const { key, day, seg } of days) {
       // Gộp các đoạn cùng người bệnh (y lệnh giường bị tách 2 dòng không được đếm thành 2 người).
-      const others = new Map<string, number>();
-      for (const o of groups.get(key) ?? []) {
-        if (o.patient === seg.patient) continue;
-        const ov = (Math.min(o.to, seg.to) - Math.max(o.from, seg.from)) / MIN_MS;
-        if (ov > SHARED_BED_OVERLAP_MIN) others.set(o.patient, (others.get(o.patient) ?? 0) + ov);
+      const overlaps = (groups.get(key) ?? []).filter(o => o.patient !== seg.patient)
+        .map(o => ({ patient: o.patient, from: Math.max(o.from, seg.from), to: Math.min(o.to, seg.to) }))
+        .filter(o => o.to - o.from > SHARED_BED_OVERLAP_MIN * MIN_MS);
+      let n = 1;
+      for (const a of overlaps) {
+        const active = new Set(overlaps.filter(o => o.from <= a.from &&
+          o.to - a.from > SHARED_BED_OVERLAP_MIN * MIN_MS).map(o => o.patient));
+        n = Math.max(n, 1 + active.size);
       }
-      const n = 1 + others.size;
       if (n >= 2) hits.push({ day, n, dc: n === 2 ? 0.5 : 0.33 });
     }
     if (!hits.length) continue;
