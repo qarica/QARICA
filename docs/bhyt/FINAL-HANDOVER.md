@@ -14,7 +14,7 @@ Branch `chatgpt/bhyt-v2-core-fixes` (PR #839, base `main`). Nhánh làm việc c
 - P0: `evaluated` cho DVKT ad-hoc và nhóm thông báo (chưa có bộ đếm → INSUFFICIENT_DATA); rà toàn bộ công thức tiền còn lại.
 - P1: TH_TP2 (amoxi-clav liều nạp), Famotidin, Moxifloxacin, Levofloxacin trẻ em, TH_TP26 (SR/XR không nghiền), TH_TP28/29 (kháng sinh cúm/mắt), TH_TP30 (omeprazol–clopidogrel), gene/GPB/H. pylori, CT/MRI, thở máy/oxy, truyền hóa chất, PHCN, HSTC/HSCC theo hạng, Phaco, YHCT ban ngày.
 - P2: 153 quy tắc không nêu căn cứ nào trong catalog (số liệu sinh bởi script, 279 quy tắc); theo `RULE_LEGAL`: 12 VERIFIED / 16 PARTIAL / 251 UNVERIFIED (4 quy tắc XML/DQ mới VERIFIED từ QĐ 3556 Bảng 1); chưa đọc TT 04/2017, TT 15/2023, QĐ 5948, TT 01/2017, TT 26/2013, TT 41/2021, TT 01/2025, TT 25/2026, QĐ 3176 full, CV 285/2019 (file id trong `legal-sources-read.md`/Drive thư mục BHYT). 
-- P3 (đã làm thêm): nhóm bàn khám quá lớn được chia theo ngày; `evaluated` có khóa cho 14 quy tắc DVKT/thông báo đặc thù và XML_* chỉ tính khi file có cột XML. Còn: nhóm bedshared (một giường) và limit (một ngày) > 3,5 MB vẫn skipped (báo rõ, không im lặng); chưa có staging DB; chưa test 10k–100k qua đường HTTP/trình duyệt.
+- P3 (đã làm thêm): nhóm bàn khám quá lớn được chia theo ngày; `evaluated` có khóa cho 14 quy tắc DVKT/thông báo đặc thù và XML_* chỉ tính khi file có cột XML. Giường vật lý quá lớn được chia theo ngày (giới hạn: chồng lấn qua nửa đêm giữa hai phân vùng ngày không được phát hiện). Còn: một ngày hạn mức `limit` > 3,5 MB và một giường-một-ngày > 3,5 MB vẫn skipped (có báo rõ) (báo rõ, không im lặng); chưa có staging DB; chưa test 10k–100k qua đường HTTP/trình duyệt.
 - P4: chưa kiểm thử API/Storage/phân quyền tầng ứng dụng với 2 tổ chức (cần Supabase tương đương); chưa rà các migration chờ trên production thật.
 - P5: dashboard BHYT có nút "Hiện tất cả" thay cho cắt cứng 30/20 dòng; chưa rà UI bằng trình duyệt (cần phiên đăng nhập); chưa chuyển PR sang Ready, chưa kiểm xung đột với main.
 
@@ -22,7 +22,7 @@ Branch `chatgpt/bhyt-v2-core-fixes` (PR #839, base `main`). Nhánh làm việc c
 - Phụ lục 3 QĐ 5937 và các site pháp luật (vbpl.vn, thuvienphapluat.vn, luatvietnam.vn...) bị proxy chặn — không thử lại. Cần người dùng dán nội dung PL3 hoặc cho phép host.
 - Danh sách nhân sự KCB BHYT (Excel) chưa được cung cấp.
 
-## Chưa áp production (KHÔNG áp trong phiên dev)
+## Chưa áp production (KHÔNG áp trong phiên dev) — đã XÁC MINH bằng truy vấn metadata chỉ đọc 13/12/2026 (xem `DEPLOY-ROLLBACK.md`)
 `20261213000003..7` (findings line_id, staff registrations, run report, staff kind, replace_department_codes RPC) — xác minh trên Supabase sống bằng đọc `information_schema`/`pg_proc` trước khi kết luận.
 
 ## Lệnh tiếp tục

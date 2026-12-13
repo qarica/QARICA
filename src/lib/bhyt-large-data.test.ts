@@ -44,3 +44,11 @@ describe("dữ liệu lớn giả lập: kết quả không phụ thuộc cách 
     }, 120_000);
   }
 });
+
+describe("công thức tiền nguy cơ: không bao giờ vượt tổng chi phí của ca", () => {
+  it("mọi phát hiện có amount_at_risk ≤ tổng amount các dòng cùng ca", () => {
+    const lines = synth(3000);
+    const tot = new Map<string, number>(); for (const l of lines) tot.set(l.case_ref, (tot.get(l.case_ref) ?? 0) + (l.amount ?? 0));
+    for (const f of runLabDrugChecks(lines)) if (f.amount_at_risk != null) expect(f.amount_at_risk).toBeLessThanOrEqual((tot.get(f.case_ref) ?? 0) + 1e-6);
+  });
+});

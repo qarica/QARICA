@@ -67,7 +67,17 @@ export function planCross(index: CrossIndexEntry[], size: (src: string) => numbe
   const push = (family: PartFamily, bins: string[][]) => { for (const srcs of bins) items.push({ family, srcs: [...new Set(srcs)] }); };
 
   // bedshared
-  { const { bins, oversize } = pack(by((e) => e.b), size, maxBytes); push("bedshared", bins); for (const [k] of oversize) skipped.push({ family: "bedshared", reason: `Giường ${k.split("|").pop()} có quá nhiều dòng để gửi trong một lượt` }); }
+  {
+    const { bins, oversize } = pack(by((e) => e.b), size, maxBytes); push("bedshared", bins);
+    for (const [k] of oversize) {
+      // Giường ghép/lượt giường tính độc lập từng ngày y lệnh → một giường quá lớn chia theo ngày (mỗi ngày nằm trọn trong một phân vùng).
+      const es = index.filter((e) => e.b === k); const days = new Map<string, string[]>(); let noDay = false;
+      for (const e of es) { const d = e.s?.slice(0, 10); if (!d) { noDay = true; break; } (days.get(d) ?? days.set(d, []).get(d)!).push(e.r); }
+      if (noDay) { skipped.push({ family: "bedshared", reason: `Giường ${k.split("|").pop()} có quá nhiều dòng để gửi trong một lượt` }); continue; }
+      const dp = pack([...days], size, maxBytes); push("bedshared", dp.bins);
+      for (const [d] of dp.oversize) skipped.push({ family: "bedshared", reason: `Giường ${k.split("|").pop()} ngày ${d} vượt giới hạn một lượt` });
+    }
+  }
   // limit (theo ngày)
   { const { bins, oversize } = pack(by((e) => e.x), size, maxBytes); push("limit", bins); for (const [k] of oversize) skipped.push({ family: "limit", reason: `Ngày ${k}: số dòng thuộc hạn mức toàn viện vượt giới hạn một lượt` }); }
   // exam: union-find theo mã người
