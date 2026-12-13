@@ -42,6 +42,14 @@ describe("performer scope regression", () => {
     expect(findings).toHaveLength(401);
     expect(checkScope).toHaveBeenCalledTimes(401);
   });
+  it("rejects a partial lookup response", async () => {
+    await expect(runStaffScopeChecks([line("a"), line("b", "test-2")], {
+      resolvePractitioner: () => "p1",
+      pl1Of: new Map([["test-1", "pl1"], ["test-2", "pl2"]]),
+      catalogId: new Map([["pl1", "t1"], ["pl2", "t2"]]),
+      checkScope: async () => [{ technique_id: "t1", status: "OUT_OF_SCOPE" }],
+    })).rejects.toThrow("Kết quả tra phạm vi hành nghề chưa đầy đủ");
+  });
   it("propagates lookup failure instead of reporting no violations", async () => {
     await expect(runStaffScopeChecks([line("a")], {
       resolvePractitioner: () => "p1", pl1Of: new Map([["test-1", "pl1"]]),
