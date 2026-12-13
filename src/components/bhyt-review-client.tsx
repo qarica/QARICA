@@ -18,7 +18,7 @@ import { BhytVtytCatalogPanel } from "@/components/bhyt-vtyt-catalog-panel";
 import { BhytDepartmentCodesPanel } from "@/components/bhyt-department-codes-panel";
 import { BhytDashboardPanel } from "@/components/bhyt-dashboard-panel";
 import { parseTopicSheets, type TopicDraft } from "@/lib/bhyt-topics";
-import { chunkRows, readHisSheets, redactIdentifiers } from "@/lib/bhyt-file-read";
+import { chunkRows, pruneUnusedColumns, readHisSheets, redactIdentifiers } from "@/lib/bhyt-file-read";
 import { COST_TYPE_LABEL, type CostType } from "@/lib/bhyt-cost-type";
 import { TENDER_STATUS_LABEL, type TenderSummary } from "@/lib/bhyt-vtyt-tender";
 import { FINDING_STATUSES, NOTE_TEMPLATES, ISSUE_LABEL, ISSUE_TYPES, RISK_LABEL, RISK_LEVELS, STATUS_LABEL, ALLOWED_STATUSES, statusLabelFor, statusSourceOf, type Finding, type FindingStatus } from "@/lib/bhyt-review";
@@ -141,16 +141,19 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       if (kind === "RULES") { setProgress(""); await importRules(mode, file); setBusy(false); return; }
       if (kind === "UNKNOWN") throw new Error("Không nhận ra loại file. File dòng HIS cần cột Mã ca/Mã liên kết và Mã dịch vụ; file chuyên đề cần cột Tên chuyên đề; file quy tắc cần cột tên DVKT và ICD.");
       // Mọi sheet là bảng dòng dịch vụ đều được rà soát (một file BHXH có thể chia nhiều sheet theo chuyên đề).
-      const chunks = sheets.filter((sh) => isLinesSheet(sh.rows)).flatMap((sh) => chunkRows(redactIdentifiers(sh.rows)));
+      const chunks = sheets.filter((sh) => isLinesSheet(sh.rows)).flatMap((sh) => chunkRows(pruneUnusedColumns(redactIdentifiers(sh.rows))));
       if (!chunks.length) throw new Error("Không có dòng dữ liệu nào trong file (kiểm tra sheet/dòng tiêu đề).");
       const agg: Preview = { lines: 0, skipped: 0, unknown_department_lines: 0, age_unassessable_lines: 0, findings: 0, by_rule: {}, rules_loaded: 0, name_rules_matched: 0, staff_codes: 0, staff_resolved: 0, price_checked_items: 0, dept_checked_items: 0, sample: [], inserted: 0, duplicates: 0 };
       const batchId = mode === "commit" ? await createBatch(file.name) : null;
-      for (let i = 0; i < chunks.length; i++) {
-        setProgress(`Đang ${mode === "commit" ? "ghi" : "kiểm tra"} phần ${i + 1}/${chunks.length}… (${agg.lines.toLocaleString("vi-VN")} dòng đã xử lý)`);
-        const res = await fetch("/api/bhyt-review/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, file_name: file.name, batch_id: batchId ?? undefined, row_offset: agg.findings, rows: chunks[i], basic_salary: basicSalary.trim() || undefined, xml_standard: xmlStandard }) });
+      // Kiểm tra thử không ghi gì nên gửi song song (3 phần một lượt); ghi vào sổ vẫn tuần tự để số thứ tự dòng ổn định.
+      const sendChunk = async (i: number) => {
+        const res = await fetch("/api/bhyt-review/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, file_name: file.name, batch_id: batchId ?? undefined, row_offset: mode === "commit" ? agg.findings : 0, rows: chunks[i], basic_salary: basicSalary.trim() || undefined, xml_standard: xmlStandard }) });
         const raw = await res.text();
         let j: any = null; try { j = JSON.parse(raw); } catch { /* máy chủ trả trang lỗi, không phải JSON */ }
         if (!res.ok) throw new Error(j?.error || (res.status === 413 ? "Một phần dữ liệu quá lớn so với giới hạn máy chủ." : res.status === 504 || res.status === 502 ? "Máy chủ xử lý quá lâu, hãy thử lại hoặc tách file nhỏ hơn." : `Máy chủ báo lỗi ${res.status}.`));
+        return j;
+      };
+      const merge = (j: any) => {
         agg.lines += j.lines ?? 0; agg.skipped += j.skipped ?? 0; agg.unknown_department_lines += j.unknown_department_lines ?? 0; agg.age_unassessable_lines += j.age_unassessable_lines ?? 0; agg.findings += j.findings ?? 0;
         for (const [k, n] of Object.entries((j.by_rule ?? {}) as Record<string, number>)) agg.by_rule[k] = (agg.by_rule[k] ?? 0) + n;
         agg.rules_loaded = Math.max(agg.rules_loaded, j.rules_loaded ?? 0); agg.name_rules_matched += j.name_rules_matched ?? 0;
@@ -158,7 +161,13 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         agg.price_checked_items += j.price_checked_items ?? 0; agg.dept_checked_items += j.dept_checked_items ?? 0;
         if ((agg.sample?.length ?? 0) < 20) agg.sample = [...(agg.sample ?? []), ...((j.sample ?? []) as any[])].slice(0, 20);
         agg.inserted = (agg.inserted ?? 0) + (j.inserted ?? 0); agg.duplicates = (agg.duplicates ?? 0) + (j.duplicates ?? 0); agg.new_findings = (agg.new_findings ?? 0) + (j.new_findings ?? 0);
-        done = i + 1;
+      };
+      const parallel = mode === "preview" ? 3 : 1;
+      for (let i = 0; i < chunks.length; i += parallel) {
+        setProgress(`Đang ${mode === "commit" ? "ghi" : "kiểm tra"} phần ${Math.min(i + parallel, chunks.length)}/${chunks.length}… (${agg.lines.toLocaleString("vi-VN")} dòng đã xử lý)`);
+        const batch = await Promise.all(Array.from({ length: Math.min(parallel, chunks.length - i) }, (_, k) => sendChunk(i + k)));
+        for (const j of batch) merge(j);
+        done = Math.min(i + parallel, chunks.length);
       }
       setProgress("");
       if (agg.lines === 0) throw new Error("Không đọc được dòng dữ liệu nào: kiểm tra file có cột Mã ca/Mã HSBA và Mã dịch vụ/thuốc/VTYT.");
