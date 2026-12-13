@@ -59,6 +59,9 @@ describe("trình duyệt: tính tuổi rồi xóa ngày sinh (không gửi ngày
     const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
     expect(ui).toContain("agg.age_unassessable_lines += j.age_unassessable_lines");
     expect(ui).toContain("Quy tắc theo tuổi chưa đánh giá được");
+    // Lớp scope-note bị ẩn toàn ứng dụng (umc-theme.css): thông báo này phải dùng lớp alert để người dùng thấy.
+    expect(ui).toContain('<div className="alert warning" role="status"><strong>Quy tắc theo tuổi chưa đánh giá được:');
+    expect(readFileSync("src/app/globals.css", "utf8")).toContain(".alert.warning{");
   });
 });
 
