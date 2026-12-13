@@ -68,7 +68,7 @@ describe("hạn xử lý theo bộ lọc nguồn", () => {
   });
 });
 
-describe("thanh tab Quản lý giám định BHYT trên mobile", () => {
+describe("thanh tab Rà soát chi phí BHYT trên mobile", () => {
   it("tab xuống dòng, không cuộn ngang bị cắt chữ", () => {
     const css = readFileSync("src/app/umc-theme.css", "utf8");
     expect(css).toContain(".workspace-app .bhyt-review .module-tabs{flex-wrap:wrap;overflow-x:visible}");

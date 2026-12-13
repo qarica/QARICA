@@ -126,11 +126,11 @@ const NAV_GROUPS: NavGroupDef[] = [
     // Menu cấp 1 riêng (yêu cầu tường minh 2026-12-10): trước đây là một tab con của "Quản lý HSBA".
     // Một mục con duy nhất nên hiển thị như liên kết trực tiếp ở thanh bên.
     id: "bhyt-review",
-    label: "Quản lý giám định BHYT",
-    icon: "search-check",
+    label: "Rà soát chi phí BHYT",
+    icon: "insurance-badge",
     section: "Chuyên môn & Hồ sơ",
     children: [
-      { label: "Quản lý giám định BHYT", href: "/bhyt-review", icon: "shield-check", permission: "bhyt_review.view" },
+      { label: "Rà soát chi phí BHYT", href: "/bhyt-review", icon: "insurance-badge", permission: "bhyt_review.view" },
     ],
   },
   {
