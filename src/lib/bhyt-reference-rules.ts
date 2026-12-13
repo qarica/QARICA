@@ -152,15 +152,14 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext): 
   }
 
   // Thiết bị / mã máy.
-  const anyDevice = lines.some((l) => l.device_code);
-  if ((equip.size || equipReq.length) && anyDevice) {
+  if (equip.size || equipReq.length) {
     const perDay = new Map<string, { qty: number; last: ReviewLine }>();
     for (const l of lines) {
       if (!l.device_code) {
         // Có danh sách cấu hình: chỉ báo mã nằm trong danh sách còn hiệu lực ngày y lệnh. Không có: giữ cách cũ theo nhóm xét nghiệm/CĐHA.
         const required = equipReq.length
           ? (equipReqByKey.get(equipRequiredKey(l.item_code)) ?? []).some((i) => equipRequiredActive(i, l.order_date ? l.order_date.slice(0, 10) : null))
-          : LAB_IMAGING_GROUPS.has(l.group_code ?? "");
+          : false;
         if (required) out.push(mk(l, "REF_EQUIP_NO_DEVICE", "MEDIUM", `Dịch vụ "${l.item_name}" không có mã máy thực hiện${equipReq.length ? " (thuộc danh sách DVKT bắt buộc gửi kèm mã máy)" : ""}.`));
         continue;
       }
