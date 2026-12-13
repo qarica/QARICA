@@ -4,7 +4,7 @@ import { fetchAllRows } from "@/lib/bhyt-async";
 import { mergeTopic, TOPIC_ERROR_TYPES, type TopicDraft } from "@/lib/bhyt-topics";
 
 const MAX_BATCH = 300;
-const LIST_LIMIT = 1000;
+const LIST_LIMIT = 200; // một trang; phân trang bằng offset (PostgREST cắt im lặng ở 1000 dòng)
 const COLS = "topic_key,code,group_name,name,error_type,cost_codes,legal_basis,payment_basis,audit_rule,deduction_code,deduction_reason,min_interval_days,source_ref";
 const clip = (v: unknown, n: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, n) : null);
 
@@ -15,17 +15,19 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const group = url.searchParams.get("group")?.trim();
   const q = url.searchParams.get("q")?.trim().replace(/[%_\\,()]/g, " ").trim();
+  const pageSize = Math.min(1000, Math.max(1, Math.floor(Number(url.searchParams.get("limit"))) || LIST_LIMIT));
+  const offset = Math.max(0, Math.floor(Number(url.searchParams.get("offset"))) || 0);
   let query = ctx.admin.from("bhyt_review_topics").select(COLS, { count: "exact" }).eq("organization_id", ctx.organizationId).eq("is_active", true);
   if (group) query = query.eq("group_name", group);
   if (q) { const needle = `%${q}%`; query = query.or(`name.ilike.${needle},code.ilike.${needle},audit_rule.ilike.${needle},legal_basis.ilike.${needle}`); }
-  const { data, error, count } = await query.order("group_name").order("code", { nullsFirst: false }).order("name").limit(LIST_LIMIT);
+  const { data, error, count } = await query.order("group_name").order("code", { nullsFirst: false }).order("name").order("id").range(offset, offset + pageSize - 1);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   // Danh sách nhóm: phân trang đầy đủ (PostgREST cắt im lặng ở 1000 dòng) — lỗi thì báo lỗi, không trả danh sách nhóm thiếu.
   let groups: { group_name: string | null }[];
   try { groups = await fetchAllRows<{ group_name: string | null }>("danh sách nhóm chuyên đề", (a, b) => ctx.admin.from("bhyt_review_topics").select("group_name").eq("organization_id", ctx.organizationId).eq("is_active", true).order("id").range(a, b)); }
   catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : "Không tải được danh sách nhóm chuyên đề." }, { status: 500 }); }
   const total = count ?? 0;
-  return NextResponse.json({ ok: true, topics: data ?? [], total, truncated: (data?.length ?? 0) < total, groups: [...new Set(groups.map((g) => g.group_name).filter(Boolean) as string[])].sort() });
+  return NextResponse.json({ ok: true, topics: data ?? [], total, offset, next_offset: offset + (data?.length ?? 0), truncated: offset + (data?.length ?? 0) < total, groups: [...new Set(groups.map((g) => g.group_name).filter(Boolean) as string[])].sort() });
 }
 
 // Nạp/cập nhật chuyên đề theo từng lô (bhyt_review.manage): trùng khóa thì gộp (giá trị mới không rỗng thắng), không xóa chuyên đề đã có.

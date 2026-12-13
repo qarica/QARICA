@@ -22,3 +22,17 @@ describe("căn cứ pháp lý đã đối chiếu (Rule Master)", () => {
     expect(legallyVerifiedRuleCount()).toBeLessThan(codes.size);
   });
 });
+
+describe("trạng thái pháp lý VERIFIED chỉ khi MỌI căn cứ đã đọc bản gốc", () => {
+  it("một căn cứ PARTIAL → PARTIAL; không căn cứ → UNVERIFIED; số VERIFIED khớp helper", async () => {
+    const { legalStatusOfBases, legalStatusOf } = await import("./bhyt-rule-legal");
+    const orig = { kind: "LAW", verification: "ORIGINAL_READ", source: "s", clause: "c", effective_from: "2025-01-01" } as const;
+    const part = { ...orig, verification: "PARTIAL", note: "chưa đọc văn bản dẫn chiếu" } as const;
+    expect(legalStatusOfBases([orig, orig])).toBe("VERIFIED");
+    expect(legalStatusOfBases([orig, part])).toBe("PARTIAL");
+    expect(legalStatusOfBases([part])).toBe("PARTIAL");
+    expect(legalStatusOfBases([])).toBe("UNVERIFIED");
+    expect(legalStatusOfBases(undefined)).toBe("UNVERIFIED");
+    expect(Object.keys(RULE_LEGAL).filter((c) => legalStatusOf(c) === "VERIFIED")).toHaveLength(legallyVerifiedRuleCount());
+  });
+});

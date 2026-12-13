@@ -21,7 +21,7 @@ import { countIntervalUnassessable, runIntervalChecks } from "@/lib/bhyt-interva
 import { countDeathUnassessable, runDataQualityChecks } from "@/lib/bhyt-data-quality";
 import { isBed, runInpatientChecks } from "@/lib/bhyt-inpatient-rules";
 import { runDvktChecks } from "@/lib/bhyt-dvkt-rules";
-import { countAgeUnassessable } from "@/lib/bhyt-lab-drug-rules";
+import { countAgeUnassessable, countDrugRouteUnknown, labDrugEvaluated } from "@/lib/bhyt-lab-drug-rules";
 import { countStaffSameTimeUnassessable, dropDuplicateExamCapacity } from "@/lib/bhyt-admin-rules";
 import { loadReferenceItems } from "@/lib/bhyt-reference-data";
 import { referenceGaps, runReferenceChecks } from "@/lib/bhyt-reference-rules";
@@ -333,7 +333,7 @@ async function handlePost(request: Request) {
     rulesTotal: buildRuleCatalog().length,
     referenceGaps: referenceGaps(normLines, { items: refItems, staff: staffDirectory }),
     staffScope: staffCoverage as never, bed: bedCoverage,
-    unassessable: { ...(ctxData.diag ?? {}), age: countAgeUnassessable(normLines), death: countDeathUnassessable(normLines), interval: countIntervalUnassessable(normLines, (topicRows ?? []) as any[]), staff_same_time: countStaffSameTimeUnassessable(normLines), staff_reg_no_data: regCoverage.byReason.NO_REGISTRATION_DATA ?? 0, staff_reg_date_missing: regCoverage.byReason.SERVICE_DATE_MISSING ?? 0, staff_reg_dept_unresolved: regCoverage.byReason.DEPT_UNRESOLVED ?? 0, staff_reg_time_unknown: regCoverage.byReason.TIME_UNKNOWN ?? 0, staff_reg_list_incomplete: regCoverage.byReason.LIST_INCOMPLETE ?? 0, staff_reg_exec_missing: regCoverage.byReason.EXEC_DATE_MISSING ?? 0, cross_family_skipped: Math.max(0, Math.floor(Number(param("cross_skipped")) || 0)) },
+    unassessable: { ...(ctxData.diag ?? {}), age: countAgeUnassessable(normLines), drug_route_unknown: countDrugRouteUnknown(normLines), death: countDeathUnassessable(normLines), interval: countIntervalUnassessable(normLines, (topicRows ?? []) as any[]), staff_same_time: countStaffSameTimeUnassessable(normLines), staff_reg_no_data: regCoverage.byReason.NO_REGISTRATION_DATA ?? 0, staff_reg_date_missing: regCoverage.byReason.SERVICE_DATE_MISSING ?? 0, staff_reg_dept_unresolved: regCoverage.byReason.DEPT_UNRESOLVED ?? 0, staff_reg_time_unknown: regCoverage.byReason.TIME_UNKNOWN ?? 0, staff_reg_list_incomplete: regCoverage.byReason.LIST_INCOMPLETE ?? 0, staff_reg_exec_missing: regCoverage.byReason.EXEC_DATE_MISSING ?? 0, cross_family_skipped: Math.max(0, Math.floor(Number(param("cross_skipped")) || 0)) },
     unknownDepartmentLines: unknownDept,
     chunkTotal: scopeParam === "all" ? Math.max(1, Math.floor(Number(param("chunk_total")) || 1)) : 1, // local/cross: phần liên người bệnh đã có lượt gọi toàn file riêng
   });
@@ -341,7 +341,7 @@ async function handlePost(request: Request) {
   for (const f of drafts) byRule[f.rule_code] = (byRule[f.rule_code] ?? 0) + 1;
   const staffCodes = new Set(drafts.map((d) => d.ordering_staff).filter(Boolean) as string[]);
   const wantIndex = scopeParam === "local" && Math.floor(Number(param("chunk_total")) || 1) > 1;
-  const summary = { ...(wantIndex ? { cross_index: buildCrossIndex(normLines, bedLines as never, (ctxData.limits ?? []).filter((m: { scope: string }) => m.scope === "FACILITY_DAY") as never) } : {}), staff_codes: staffCodes.size, staff_resolved: [...staffCodes].filter((c) => resolvePractitioner(c)).length, lines: lines.length, staff_columns: parsed.columns.includes("ordering_staff"), skipped: parsed.skipped, unknown_department_lines: unknownDept, age_unassessable_lines: countAgeUnassessable(normLines), findings: drafts.length, by_rule: byRule, risk, coverage, rules_loaded: (rules ?? []).length, name_rules_matched: nameMatched, price_checked_items: ctxData.priceCeiling.size, dept_checked_items: ctxData.approvedDepartments.size };
+  const summary = { ...(wantIndex ? { cross_index: buildCrossIndex(normLines, bedLines as never, (ctxData.limits ?? []).filter((m: { scope: string }) => m.scope === "FACILITY_DAY") as never) } : {}), staff_codes: staffCodes.size, staff_resolved: [...staffCodes].filter((c) => resolvePractitioner(c)).length, lines: lines.length, staff_columns: parsed.columns.includes("ordering_staff"), skipped: parsed.skipped, unknown_department_lines: unknownDept, age_unassessable_lines: countAgeUnassessable(normLines), findings: drafts.length, by_rule: byRule, evaluated: labDrugEvaluated(normLines), risk, coverage, rules_loaded: (rules ?? []).length, name_rules_matched: nameMatched, price_checked_items: ctxData.priceCeiling.size, dept_checked_items: ctxData.approvedDepartments.size };
 
   // Ghi: bỏ qua ca + quy tắc + mã mục đã có (giữ trạng thái xử lý); chỉ thêm dòng mới.
   mark("cai_dat_quy_tac_va_tong_ket");

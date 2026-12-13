@@ -557,6 +557,30 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "TH_SQ",
   "config": "ma_chuyen_de=TH_SQ; chi_phi=TH; sai_sot=SQ; nhom=thong_bao_BHXH_BYT; ma_quy_tac=DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS"
  },
+ "LAB_NEED_PRO_BNP_NO_HEART_FAILURE": {
+  "topic": "XN_SC",
+  "config": "ma_chuyen_de=XN_SC; chi_phi=XN; sai_sot=SC; nhom=chi_dinh_xet_nghiem_thuoc; ma_quy_tac=LAB_NEED_PRO_BNP_NO_HEART_FAILURE"
+ },
+ "LAB_NEED_BNP_NO_HEART_FAILURE_RENAL": {
+  "topic": "XN_SC",
+  "config": "ma_chuyen_de=XN_SC; chi_phi=XN; sai_sot=SC; nhom=chi_dinh_xet_nghiem_thuoc; ma_quy_tac=LAB_NEED_BNP_NO_HEART_FAILURE_RENAL"
+ },
+ "LAB_NEED_CKMB_NO_MYOCARDIAL_INJURY": {
+  "topic": "XN_SC",
+  "config": "ma_chuyen_de=XN_SC; chi_phi=XN; sai_sot=SC; nhom=chi_dinh_xet_nghiem_thuoc; ma_quy_tac=LAB_NEED_CKMB_NO_MYOCARDIAL_INJURY"
+ },
+ "LAB_NEED_PIVKA_NO_LIVER_TUMOR": {
+  "topic": "XN_SC",
+  "config": "ma_chuyen_de=XN_SC; chi_phi=XN; sai_sot=SC; nhom=chi_dinh_xet_nghiem_thuoc; ma_quy_tac=LAB_NEED_PIVKA_NO_LIVER_TUMOR"
+ },
+ "LAB_NEED_COOMBS_NO_HEMOLYSIS": {
+  "topic": "XN_SC",
+  "config": "ma_chuyen_de=XN_SC; chi_phi=XN; sai_sot=SC; nhom=chi_dinh_xet_nghiem_thuoc; ma_quy_tac=LAB_NEED_COOMBS_NO_HEMOLYSIS"
+ },
+ "DRUG_AGE_COLISTIN_UNDER_2_MONTHS": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_AGE_COLISTIN_UNDER_2_MONTHS"
+ },
  "LAB_LDL_WITH_LIPID_PANEL": {
   "topic": "XN_KH",
   "config": "ma_chuyen_de=XN_KH; chi_phi=XN; sai_sot=KH; nhom=thong_bao_BHXH_BYT; ma_quy_tac=LAB_LDL_WITH_LIPID_PANEL"

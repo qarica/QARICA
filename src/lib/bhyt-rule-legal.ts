@@ -62,5 +62,9 @@ export const RULE_LEGAL: Record<string, LegalBasis[]> = {
     { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD1804, clause: "Phụ lục 01, mã 07 (nhận thuốc theo hẹn – không thuộc trường hợp người bệnh đi khám bệnh, chữa bệnh)", effective_from: "2026-06-19" },
   ],
 };
-/** Số quy tắc có ít nhất một căn cứ ORIGINAL_READ. */
-export const legallyVerifiedRuleCount = () => Object.values(RULE_LEGAL).filter((b) => b.some((x) => x.verification === "ORIGINAL_READ")).length;
+/** VERIFIED chỉ khi MỌI căn cứ ghi cho quy tắc đều đã đọc văn bản gốc (ORIGINAL_READ); còn một căn cứ PARTIAL → PARTIAL; không có căn cứ → UNVERIFIED. */
+export const legalStatusOfBases = (b: LegalBasis[] | undefined): "VERIFIED" | "PARTIAL" | "UNVERIFIED" =>
+  !b || !b.length ? "UNVERIFIED" : b.every((x) => x.verification === "ORIGINAL_READ") ? "VERIFIED" : "PARTIAL";
+export const legalStatusOf = (code: string) => legalStatusOfBases(RULE_LEGAL[code]);
+/** Số quy tắc có TẤT CẢ căn cứ ORIGINAL_READ. */
+export const legallyVerifiedRuleCount = () => Object.values(RULE_LEGAL).filter((b) => legalStatusOfBases(b) === "VERIFIED").length;

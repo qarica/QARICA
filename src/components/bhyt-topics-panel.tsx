@@ -14,16 +14,20 @@ export function BhytTopicsPanel({ refreshKey = 0 }: { refreshKey?: number }) {
 
   useEffect(() => { const t = setTimeout(() => setDq(q), 300); return () => clearTimeout(t); }, [q]);
 
-  const load = useCallback(async () => {
+  const [loadedAll, setLoadedAll] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async (append = false, from = 0) => {
     const p = new URLSearchParams();
     if (group) p.set("group", group);
     if (dq) p.set("q", dq);
+    if (append) p.set("offset", String(from));
     const res = await fetch(`/api/bhyt-review/topics?${p}`);
     const json = await res.json().catch(() => ({}));
     if (!res.ok) { setMsg({ tone: "error", text: json.error ?? "Không tải được thư viện chuyên đề." }); return; }
-    setTopics(json.topics ?? []); setTotal(json.total ?? 0); setGroups(json.groups ?? []);
+    setTopics((cur) => (append ? [...cur, ...(json.topics ?? [])] : json.topics ?? [])); setTotal(json.total ?? 0); setGroups(json.groups ?? []); setLoadedAll(!json.truncated);
   }, [group, dq]);
   useEffect(() => { void load(); }, [load, refreshKey]);
+  const more = async () => { setBusy(true); try { await load(true, topics.length); } finally { setBusy(false); } };
 
   return (
     <details className="tc-details">
@@ -61,7 +65,8 @@ export function BhytTopicsPanel({ refreshKey = 0 }: { refreshKey?: number }) {
           {!topics.length ? <tr><td colSpan={5}>Chưa có chuyên đề.</td></tr> : null}
         </tbody>
       </table></div>
-      {total > topics.length ? <p className="subline">Đang hiển thị {topics.length}/{total}: lọc theo nhóm hoặc tìm kiếm để thu hẹp.</p> : null}
+      <p className="subline">Đang hiển thị {topics.length}/{total} chuyên đề.</p>
+      {!loadedAll ? <button type="button" className="btn" onClick={() => void more()} disabled={busy}>{busy ? "Đang tải..." : "Tải thêm chuyên đề"}</button> : null}
     </details>
   );
 }

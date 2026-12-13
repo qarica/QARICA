@@ -11,7 +11,7 @@ export type CoverageInput = {
   referenceGaps?: { rule_codes: string[]; reason: string }[];
   staffScope?: { lines: number; assessed: number; notAssessed: number; byReason: Record<string, number>; referenceMissing: string[] } | null;
   bed?: { considered: number; missingPatient: number; missingTime: number; badQuantity: number; assessed: number } | null;
-  unassessable?: Partial<Record<"age" | "death" | "interval" | "staff_same_time" | "staff_reg_no_data" | "staff_reg_date_missing" | "staff_reg_dept_unresolved" | "staff_reg_time_unknown" | "staff_reg_list_incomplete" | "staff_reg_exec_missing" | "cross_family_skipped", number>>;
+  unassessable?: Partial<Record<"age" | "death" | "drug_route_unknown" | "interval" | "staff_same_time" | "staff_reg_no_data" | "staff_reg_date_missing" | "staff_reg_dept_unresolved" | "staff_reg_time_unknown" | "staff_reg_list_incomplete" | "staff_reg_exec_missing" | "cross_family_skipped", number>>;
   unknownDepartmentLines?: number;
   referenceExtra?: { rule_codes: string[]; reason: string }[];
   /** Số phần (chunk) file được chia khi gửi lên; >1 thì các quy tắc liên người bệnh/toàn viện chỉ đánh giá trong từng phần. */
@@ -49,6 +49,7 @@ export type Coverage = {
 };
 const REASON: Record<string, string> = {
   age: "Thiếu ngày sinh/tuổi nên không đánh giá được các quy tắc theo tuổi.",
+  drug_route_unknown: "Dòng thuốc có quy tắc theo đường dùng (vd Galantamin tiêm/uống) nhưng tên thuốc không cho biết đường dùng (hoặc vừa có dấu hiệu tiêm vừa có dấu hiệu uống): không đánh giá được, không mặc định đường dùng.",
   death: "Hồ sơ tử vong thiếu mã người bệnh hoặc ngày ra viện nên không đánh giá được.",
   interval: "Thiếu mã người bệnh (MA_BN) hoặc ngày y lệnh nên không đánh giá được quy tắc khoảng cách liên hồ sơ.",
   staff_same_time: "Thiếu mã người bệnh nên không đánh giá được nhân sự thực hiện trùng giờ nhiều người.",

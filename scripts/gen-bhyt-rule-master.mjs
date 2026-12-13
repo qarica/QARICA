@@ -34,7 +34,7 @@ const CHANGED = [
   [/^STAFF_|^PRACTITIONER_/, "Nguyên nhân thiếu dữ liệu tách riêng; RPC thiếu kỹ thuật → lỗi rõ."],
 ];
 const LEGAL_RE = /(Nghị định|Thông tư|Quyết định|Công văn|Luật|NĐ|TT|QĐ|CV)\s*(số\s*)?\d+[\w\/.\-]*/g;
-const LEGAL_VERIFIED = cat.filter((r) => (LEGAL[r.code] ?? []).some((b) => b.verification === "ORIGINAL_READ")).length;
+const LEGAL_VERIFIED = cat.filter((r) => ((LEGAL[r.code] ?? []).length > 0 && (LEGAL[r.code] ?? []).every((b) => b.verification === "ORIGINAL_READ"))).length;
 const out = [];
 out.push("# Rule Master — Rà soát chi phí BHYT (QARICA)\n");
 out.push(`Sinh bằng \`node scripts/gen-bhyt-rule-master.mjs\` từ \`buildRuleCatalog()\` (${cat.length} quy tắc) + \`src/lib/bhyt-rule-legal.ts\` (căn cứ đã đối chiếu văn bản gốc) + \`docs/bhyt/rule-audit-238.md\` (kiểm toán 238 quy tắc gốc) + quét mã nguồn/test. **Số quy tắc có căn cứ pháp lý đã đối chiếu văn bản gốc: ${LEGAL_VERIFIED}/${cat.length}**; các quy tắc còn lại ghi "Chưa xác minh" (không có nghĩa là sai). \`legal_source\` của quy tắc chưa xác minh chỉ là căn cứ do catalog/Sổ tay BHYT tự nêu.\n`);
@@ -65,7 +65,7 @@ for (const r of cat) {
   const LB = LEGAL[r.code] ?? [];
   const orig = LB.filter((b) => b.verification === "ORIGINAL_READ");
   const LG = LB.length ? { src: LB.map((b) => `[${b.kind}] ${b.source}${b.note ? ` — ${b.note}` : ""}`).join("<br>"), clause: LB.map((b) => b.clause).join("<br>"), from: LB.map((b) => b.effective_from || "—").join("<br>"), status: orig.length ? "Căn cứ pháp lý: ĐÃ ĐỐI CHIẾU VĂN BẢN GỐC" + (LB.some((b) => b.verification === "PARTIAL") ? " (một phần căn cứ chưa có bản gốc)" : "") : "Căn cứ pháp lý: một phần, chưa đủ bản gốc" } : { src: "Chưa xác minh", clause: "Chưa xác minh", from: "Chưa xác minh", status: "Chưa xác minh pháp lý" };
-  if (orig.length) st.verified.push(r.code);
+  if (LB.length && orig.length === LB.length) st.verified.push(r.code);
   const impl = `${a ? "Logic kỹ thuật đã rà" : "Chưa rà"}; ${ch.length ? "mã nguồn đã sửa trong PR #839" : "mã nguồn không đổi"}; ${hasTest ? `test: ${tr.length} file${neg ? " (có ca âm tính)" : " (CHƯA thấy ca âm tính)"}` : "CHƯA có test"}; ${orig.length ? "pháp lý đã đối chiếu văn bản gốc" : "pháp lý CHƯA xác minh"}; CHƯA nghiệm thu`;
   out.push("| " + [r.code, r.label, [...sf].join("<br>") || "(không tìm thấy)", [...fn].filter(Boolean).join(", ") || "—", a ? a.logic : "(không có dòng kiểm toán)", defects.length ? defects.slice(0, 2).join(" // ") : "Không có điểm nghi ngờ ghi trong kiểm toán", ch.join(" ") || "Chưa thay đổi", a ? a.inputs : "—", a ? a.refs : "—", `${r.group} / owner ${r.owner}`, excl, legal, LG.src, LG.clause, LG.from, `${LG.status} | ${r.assurance.verification} → ${r.assurance.outcome}`, "amount_at_risk do hàm sinh phát hiện (null nếu thiếu đơn giá/số lượng/tỷ lệ); cộng gộp xem bhyt-risk-aggregate (giữ giá trị gốc theo từng quy tắc)", r.guide, tr.map(([f]) => path.basename(f)).join(", ") || "—", impl].map(esc).join(" | ") + " |");
 }

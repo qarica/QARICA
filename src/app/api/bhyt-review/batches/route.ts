@@ -70,6 +70,8 @@ export async function PATCH(request: Request) {
   if (b.by_rule && typeof b.by_rule === "object") {
     const byRule: Record<string, number> = {};
     for (const [k, v] of Object.entries(b.by_rule as Record<string, unknown>)) { const n = Number(v); if (Number.isFinite(n) && n > 0 && k.length < 80) byRule[k] = Math.floor(n); }
+    const evaluated: Record<string, number> = {};
+    if (b.evaluated && typeof b.evaluated === "object") for (const [k, v] of Object.entries(b.evaluated as Record<string, unknown>)) { const n = Number(v); if (Number.isFinite(n) && n >= 0 && k.length < 80) evaluated[k] = Math.floor(n); }
     const cov = b.coverage && typeof b.coverage === "object" ? (b.coverage as { reference_missing?: unknown; insufficient_data?: unknown }) : null;
     const arr = <T,>(x: unknown, ok: (v: any) => boolean): T[] => (Array.isArray(x) ? (x as any[]).filter(ok).slice(0, 200) : []) as T[];
     const coverage = {
@@ -82,7 +84,7 @@ export async function PATCH(request: Request) {
     // Không đọc đủ danh sách quy tắc đang tắt thì KHÔNG lưu báo cáo (tránh báo cáo coi quy tắc đã tắt là đã chạy).
     try { st = await fetchAllRows<{ rule_code: string }>("quy tắc đã tắt", (a, c) => ctx.admin.from("bhyt_review_rule_settings").select("rule_code").eq("organization_id", ctx.organizationId).eq("enabled", false).order("rule_code").range(a, c)); }
     catch { return NextResponse.json({ ok: true, run_report_saved: false }); }
-    const report = buildRunReport({ byRule, coverage, disabledRules: st.map((x) => x.rule_code), integrity });
+    const report = buildRunReport({ byRule, coverage, disabledRules: st.map((x) => x.rule_code), integrity, evaluated });
     const r2 = await ctx.admin.from("bhyt_import_batches").update({ run_report: report }).eq("id", id).eq("organization_id", ctx.organizationId);
     runReportSaved = !r2.error;
   }
