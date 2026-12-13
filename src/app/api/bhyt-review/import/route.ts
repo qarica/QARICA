@@ -202,7 +202,15 @@ export async function POST(request: Request) {
   for (const l of lines) if (l.patient_code && !patientOfCase.has(l.case_ref.toLowerCase())) patientOfCase.set(l.case_ref.toLowerCase(), l.patient_code);
   // Truy người chỉ định/thực hiện: nối mã hành nghề trong file với hồ sơ hành nghề đã quản lý (khớp số CCHN).
   const credByKey = new Map<string, string | null>();
-  for (const c of (creds ?? []) as { id: string; license_number: string }[]) { for (const k of [licenseKey(c.license_number), licenseKey(c.license_number.split("/")[0])]) credByKey.set(k, credByKey.has(k) && credByKey.get(k) !== c.id ? null : c.id); }
+  const shortCredByKey = new Map<string, string | null>();
+  const registerCredential = (map: Map<string, string | null>, key: string, id: string) => {
+    if (!key) return;
+    map.set(key, map.has(key) && map.get(key) !== id ? null : id);
+  };
+  for (const c of (creds ?? []) as { id: string; license_number: string }[]) {
+    registerCredential(credByKey, licenseKey(c.license_number), c.id);
+    registerCredential(shortCredByKey, licenseKey(c.license_number.split("/")[0]), c.id);
+  }
   const resolvePractitioner = (code: string | null | undefined) => {
     if (!code) return null;
     const exact = licenseKey(code);
@@ -210,7 +218,7 @@ export async function POST(request: Request) {
     // An ambiguous exact match must not fall back to a shorter license key.
     if (credByKey.has(exact)) return credByKey.get(exact) ?? null;
     const short = licenseKey(code.split("/")[0]);
-    return short ? credByKey.get(short) ?? null : null;
+    return short ? shortCredByKey.get(short) ?? null : null;
   };
   const licenseExpiryById = new Map(((creds ?? []) as { id: string; license_expiry_date: string | null }[]).map((c) => [c.id, c.license_expiry_date]));
   const staffDirectory = { size: (creds ?? []).length, known: (code: string) => !!resolvePractitioner(code), licenseExpiry: (code: string) => licenseExpiryById.get(resolvePractitioner(code) ?? "") ?? null };
