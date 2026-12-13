@@ -30,7 +30,7 @@ type Batch = { id: string; kind: BatchKind; label: string; period: string | null
 type Group = { rule_code: string | null; n: number; amount: number };
 type Today = { insurer_open: number; high_open: number; explained: number; new_7d: number; overdue: number };
 type Summary = { open: number; high_open: number; amount_open: number; amount_rejected: number; by_issue: { issue_type: string; n: number }[] | null; by_department: { department_id: string | null; n: number }[] | null };
-type Preview = { lines: number; skipped: number; unknown_department_lines: number; age_unassessable_lines: number; findings: number; by_rule: Record<string, number>; rules_loaded: number; name_rules_matched: number; staff_codes: number; staff_resolved: number; price_checked_items: number; dept_checked_items: number; sample?: { case_ref: string; description: string; risk_level: string }[]; inserted?: number; duplicates?: number; new_findings?: number };
+type Preview = { timing_ms?: Record<string, number>; lines: number; skipped: number; unknown_department_lines: number; age_unassessable_lines: number; findings: number; by_rule: Record<string, number>; rules_loaded: number; name_rules_matched: number; staff_codes: number; staff_resolved: number; price_checked_items: number; dept_checked_items: number; sample?: { case_ref: string; description: string; risk_level: string }[]; inserted?: number; duplicates?: number; new_findings?: number };
 const ruleLabel = (k: string) => RULE_LABEL[k] ?? (NOTICE_RULE_LABEL as Record<string, string>)[k] ?? (DATA_QUALITY_LABEL as Record<string, string>)[k] ?? (INPATIENT_RULE_LABEL as Record<string, string>)[k] ?? DVKT_RULE_CODES[k] ?? (k.startsWith("INTERVAL_") ? `Khoảng cách giữa các lần — ${k.slice(9).replace(/_/g, ".")}` : k.startsWith("BHXH_") ? `BHXH nêu — ${k.slice(5).replace(/_/g, " ").toLowerCase()}` : k);
 const RISK_TONE: Record<string, string> = { LOW: "muted", MEDIUM: "warning", HIGH: "danger" };
 const STATUS_TONE: Record<string, string> = { OPEN: "warning", EXPLAINED: "info", CORRECTED: "success", REJECTED: "danger", CLOSED: "muted" };
@@ -161,6 +161,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         agg.price_checked_items += j.price_checked_items ?? 0; agg.dept_checked_items += j.dept_checked_items ?? 0;
         if ((agg.sample?.length ?? 0) < 20) agg.sample = [...(agg.sample ?? []), ...((j.sample ?? []) as any[])].slice(0, 20);
         agg.inserted = (agg.inserted ?? 0) + (j.inserted ?? 0); agg.duplicates = (agg.duplicates ?? 0) + (j.duplicates ?? 0); agg.new_findings = (agg.new_findings ?? 0) + (j.new_findings ?? 0);
+        for (const [k, n] of Object.entries((j.timing_ms ?? {}) as Record<string, number>)) (agg.timing_ms ??= {})[k] = (agg.timing_ms[k] ?? 0) + n;
       };
       const parallel = mode === "preview" ? 6 : 1;
       for (let i = 0; i < chunks.length; i += parallel) {
@@ -366,6 +367,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                 <details>
                   <summary className="tiny muted">Chi tiết kỹ thuật của lần đọc file</summary>
                   <p className="tiny muted">Bỏ {preview.skipped} dòng; kiểm giá {preview.price_checked_items} mã, kiểm phạm vi khoa {preview.dept_checked_items} mã, {preview.rules_loaded} quy tắc ICD (khớp tên {preview.name_rules_matched} dịch vụ trong file); người chỉ định: {preview.staff_codes} mã, nối được hồ sơ hành nghề {preview.staff_resolved}; {preview.unknown_department_lines} dòng có khoa không nhận dạng được (không kiểm theo khoa).</p>
+                  {preview.timing_ms ? <p className="tiny muted">Thời gian xử lý ở máy chủ (cộng dồn các phần, mili-giây): {Object.entries(preview.timing_ms).map(([k, n]) => `${k} ${n}`).join("; ")}.</p> : null}
                 </details>
               </div>
             ) : null}

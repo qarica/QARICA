@@ -33,8 +33,12 @@ const chunks = <T,>(a: T[], n = CHUNK) => Array.from({ length: Math.ceil(a.lengt
 // Nhập file xuất từ HIS (mã ca, khoa, ICD, mã dịch vụ/thuốc/VTYT, số lượng, đơn giá...) và chạy bộ quy tắc rà soát.
 // KHÔNG lưu dòng dữ liệu gốc: chỉ lưu kết quả nghi sai lệch. Nhập lại cùng file không tạo trùng (giữ nguyên trạng thái xử lý đã có).
 export async function POST(request: Request) {
+  // Đo thời gian từng khâu (chỉ tên khâu + mili-giây + số dòng, không có dữ liệu người bệnh) để tìm chỗ chậm.
+  const t0 = Date.now(); let tm = t0; const timing: Record<string, number> = {};
+  const mark = (k: string) => { const n = Date.now(); timing[k] = (timing[k] ?? 0) + (n - tm); tm = n; };
   const ctx = await bhytApiContext("bhyt_review.manage");
   if (!ctx.ok) return ctx.response;
+  mark("xac_thuc_quyen");
   // Hai đường vào: (1) JSON từng phần do trình duyệt đã đọc file (không giới hạn 4,5 MB của máy chủ, dùng cho file lớn);
   // (2) multipart cả file (giữ cho tương thích, chỉ phù hợp file nhỏ).
   const isJson = (request.headers.get("content-type") ?? "").includes("application/json");
@@ -77,6 +81,7 @@ export async function POST(request: Request) {
   if (parsed.missing.length) return NextResponse.json({ error: `Thiếu cột bắt buộc: ${parsed.missing.join(", ")}.` }, { status: 400 });
   if (!parsed.lines.length) return NextResponse.json({ error: parsed.skipped ? `Không có dòng hợp lệ trong file: ${parsed.skipped.toLocaleString("vi-VN")} dòng thiếu mã ca (MA_LK) hoặc mã dịch vụ/thuốc/VTYT (MA_DICH_VU, MA_THUOC, MA_VAT_TU, MA_CP). Kiểm tra các cột mã có dữ liệu.` : "Không có dòng hợp lệ trong file." }, { status: 400 });
 
+  mark("doc_va_phan_tich_dong");
   const org = ctx.organizationId;
   const { data: deps } = await ctx.admin.from("departments").select("id,name").eq("organization_id", org).eq("is_active", true);
   const deptByName = new Map((deps ?? []).map((d: any) => [String(d.name).trim().toLowerCase(), d.id as string]));
@@ -91,6 +96,7 @@ export async function POST(request: Request) {
   for (const l of parsed.lines) { if (l.department && !resolveDept(l.department)) { unknownDept++; } }
   const lines = parsed.lines.map((l) => ({ ...l, department: l.department && resolveDept(l.department) ? l.department.trim() : l.department }));
 
+  mark("tai_khoa_giuong");
   const itemCodes = [...new Set(lines.map((l) => l.item_code))];
   const ctxData: ResolverContext = { priceCeiling: new Map(), icdRules: new Map(), approvedDepartments: new Map() };
   // Quy tắc ICD: theo mã (khai tay) hoặc theo tên dịch vụ (nạp từ file hướng dẫn); ALLOW = chỉ định, DENY = chống chỉ định.
@@ -106,6 +112,7 @@ export async function POST(request: Request) {
   const { data: lims } = await ctx.admin.from("bhyt_review_limits").select("scope,match_type,match_value,max_quantity,note").eq("organization_id", org).limit(500);
   ctxData.limits = ((lims ?? []) as any[]).map((l) => ({ ...l, max_quantity: Number(l.max_quantity) }));
   const nameMatched = new Set(lines.filter((l) => l.item_name && ctxData.nameRules!.has(nameKey(l.item_name))).map((l) => nameKey(l.item_name!))).size;
+  mark("tai_quy_tac_tu_db");
   // Giá trần BHYT theo NQ: trực tiếp theo mã tương đương, hoặc qua mã HIS → mã tham chiếu.
   const refOf = new Map<string, string>();
   const priceOfEquiv = new Map<string, number>();
@@ -145,6 +152,7 @@ export async function POST(request: Request) {
     for (const a of (data ?? []) as any[]) { const s = approvedByTech.get(a.technique_id) ?? new Set<string>(); const n = deptNameById.get(a.department_id); if (n) s.add(n); approvedByTech.set(a.technique_id, s); }
   }
   for (const [code, pl1] of pl1Of) { if (performingOnly.has(pl1.toLowerCase())) (ctxData.skipDeptCheck ??= new Set()).add(code); const id = catalogId.get(pl1.toLowerCase()); if (id) ctxData.approvedDepartments.set(code, approvedByTech.get(id) ?? new Set()); }
+  mark("tra_cuu_gia_danh_muc");
   // Chuẩn hóa tên khoa về chữ thường để so khớp.
   const normLines = lines.map((l) => ({ ...l, department: resolveDept(l.department) }));
   const nameOfLower = new Map((deps ?? []).map((d: any) => [String(d.name).trim().toLowerCase(), String(d.name).trim()]));
@@ -173,6 +181,7 @@ export async function POST(request: Request) {
   }
   const refDrafts = [...runReferenceChecks(normLines, { items: refItems, staff: staffDirectory }), ...runVtytTenderChecks(normLines, tenderCatalog), ...runDvktSuffixChecks(normLines), ...runEquipDeadlineChecks(normLines, refItems)];
   // Người thực hiện làm kỹ thuật ngoài phạm vi hành nghề (TT 32/2023): dùng hàm kiểm tra phạm vi đã có theo hồ sơ hành nghề + danh mục kỹ thuật của tổ chức.
+  mark("tai_du_lieu_khac_tu_db");
   const scopeDrafts = await runStaffScopeChecks(normLines, {
     resolvePractitioner, pl1Of, catalogId,
     checkScope: async (pid, techniqueIds) => {
@@ -181,10 +190,12 @@ export async function POST(request: Request) {
     },
   });
   // Nằm ghép / lượt giường: nhóm theo khoa; khoa chưa ánh xạ được thì dùng mã khoa gốc trong file (không bỏ qua dòng, không gộp nhầm khoa khác nhau).
+  mark("kiem_tra_pham_vi_hanh_nghe");
   const bedLines = lines.map((l) => ({ ...l, department: resolveDept(l.department) ?? (l.department ? l.department.trim() : null) }));
   const bedDrafts = [...runSharedBedChecks(bedLines, isBed), ...runBedDailyTurnoverChecks(bedLines, isBed)];
   const allDrafts = dropDuplicateExamCapacity([...runChecks(normLines, ctxData), ...runExamFeeChecks(normLines), ...runNoticeChecks(normLines), ...runDataQualityChecks(normLines), ...runInpatientChecks(normLines, { bedsByDept }), ...runDvktChecks(normLines), ...refDrafts, ...scopeDrafts, ...runIntervalChecks(normLines, (topicRows ?? []) as any[]), ...xmlDrafts, ...runChronicVisitTypeChecks(xmlExtras, patientOfCase), ...bedDrafts]).map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
   // Cấu hình quy tắc của tổ chức: quy tắc đã tắt không sinh phát hiện; có thể đổi mức nguy cơ (xem tab Quy tắc).
+  mark("chay_bo_quy_tac");
   const { data: ruleSettings } = await ctx.admin.from("bhyt_review_rule_settings").select("rule_code,enabled,risk_override").eq("organization_id", org).limit(5000);
   const drafts = applyRuleSettings(allDrafts, (ruleSettings ?? []) as never);
   const byRule: Record<string, number> = {};
@@ -193,6 +204,7 @@ export async function POST(request: Request) {
   const summary = { staff_codes: staffCodes.size, staff_resolved: [...staffCodes].filter((c) => resolvePractitioner(c)).length, lines: lines.length, staff_columns: parsed.columns.includes("ordering_staff"), skipped: parsed.skipped, unknown_department_lines: unknownDept, age_unassessable_lines: countAgeUnassessable(normLines), findings: drafts.length, by_rule: byRule, rules_loaded: (rules ?? []).length, name_rules_matched: nameMatched, price_checked_items: ctxData.priceCeiling.size, dept_checked_items: ctxData.approvedDepartments.size };
 
   // Ghi: bỏ qua ca + quy tắc + mã mục đã có (giữ trạng thái xử lý); chỉ thêm dòng mới.
+  mark("cai_dat_quy_tac_va_tong_ket");
   const caseRefs = [...new Set(drafts.map((d) => d.case_ref))];
   const existing = new Set<string>();
   for (const part of chunks(caseRefs)) {
@@ -214,6 +226,7 @@ export async function POST(request: Request) {
     ordering_staff_code: d.ordering_staff ?? null, performing_staff_code: d.performing_staff ?? null,
     ordering_practitioner_id: resolvePractitioner(d.ordering_staff), performing_practitioner_id: resolvePractitioner(d.performing_staff),
   }));
+  mark("tim_ca_da_co_va_chi_phi");
   let inserted = 0;
   for (const part of chunks(fresh, 500)) {
     const { error } = await ctx.admin.from("bhyt_review_findings").insert(part);
@@ -239,9 +252,12 @@ export async function POST(request: Request) {
   for (const [deptId, cases] of deptBackfill) {
     for (const part of chunks([...cases], 100)) await ctx.admin.from("bhyt_review_findings").update({ department_id: deptId }).eq("organization_id", org).eq("source", "IMPORT").is("department_id", null).in("case_ref", part);
   }
+  mark("ghi_ket_qua_va_bo_sung");
   const duplicatesTotal = drafts.length - inserted;
   await bhytAudit(ctx.admin, ctx.user.id, org, "BHYT_REVIEW_IMPORT", null, { ...summary, inserted, duplicates: duplicatesTotal }, "Nhập file HIS và chạy rà soát rủi ro BHYT.");
-  return NextResponse.json({ ok: true, ...summary, inserted, duplicates: duplicatesTotal });
+  const timing_ms = { ...timing, tong: Date.now() - t0 };
+  console.info("[bhyt-import-timing]", JSON.stringify({ rows: lines.length, mode, ...timing_ms }));
+  return NextResponse.json({ ok: true, ...summary, inserted, duplicates: duplicatesTotal, timing_ms });
 }
 
 async function importFlagged(ctx: { admin: any; organizationId: string; user: { id: string } }, mode: string, rows: unknown[][], topic: string, sourceFile: string | null, batchId: string | null, rowOffset: number) {
