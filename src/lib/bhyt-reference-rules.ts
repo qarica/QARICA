@@ -1,3 +1,4 @@
+import { equipRequiredActive, equipRequiredKey } from "./bhyt-reference-data";
 import { normHeader } from "./technique-sources";
 import { icdMatches } from "./bhyt-review-engine";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
@@ -87,6 +88,10 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext): 
   // QĐ 3556/3176 (MA_MAY): hệ thống nhiều máy ghi tất cả serial cách nhau dấu ";" → tách từng mã để đối chiếu.
   const splitDevices = (v: string) => v.split(";").map((x) => x.trim()).filter(Boolean);
   const equip = new Map(by("EQUIPMENT").filter((i) => i.code).flatMap((i) => splitDevices(i.code ?? "").map((c) => [lc(c), i] as const)));
+  // Danh sách DVKT bắt buộc mã máy (cấu hình theo tổ chức, có hiệu lực từ/đến). Chưa nạp → giữ cách cũ (mọi xét nghiệm/CĐHA).
+  const equipReq = by("EQUIP_REQUIRED").filter((i) => i.code);
+  const equipReqByKey = new Map<string, ReferenceItem[]>();
+  for (const i of equipReq) { const k = equipRequiredKey(i.code); equipReqByKey.set(k, [...(equipReqByKey.get(k) ?? []), i]); }
   const noTe = new Set(by("NO_ANESTHESIA_PRICE").flatMap((i) => [lc(i.code)]));
   const gtTwin = new Set(by("ANESTHESIA_GT_TWIN").flatMap((i) => [lc(i.code)]));
   const byCase = new Map<string, ReviewLine[]>();
@@ -148,10 +153,18 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext): 
 
   // Thiết bị / mã máy.
   const anyDevice = lines.some((l) => l.device_code);
-  if (equip.size && anyDevice) {
+  if ((equip.size || equipReq.length) && anyDevice) {
     const perDay = new Map<string, { qty: number; last: ReviewLine }>();
     for (const l of lines) {
-      if (!l.device_code) { if (LAB_IMAGING_GROUPS.has(l.group_code ?? "")) out.push(mk(l, "REF_EQUIP_NO_DEVICE", "MEDIUM", `Dịch vụ cận lâm sàng "${l.item_name}" không có mã máy thực hiện.`)); continue; }
+      if (!l.device_code) {
+        // Có danh sách cấu hình: chỉ báo mã nằm trong danh sách còn hiệu lực ngày y lệnh. Không có: giữ cách cũ theo nhóm xét nghiệm/CĐHA.
+        const required = equipReq.length
+          ? (equipReqByKey.get(equipRequiredKey(l.item_code)) ?? []).some((i) => equipRequiredActive(i, l.order_date ? l.order_date.slice(0, 10) : null))
+          : LAB_IMAGING_GROUPS.has(l.group_code ?? "");
+        if (required) out.push(mk(l, "REF_EQUIP_NO_DEVICE", "MEDIUM", `Dịch vụ "${l.item_name}" không có mã máy thực hiện${equipReq.length ? " (thuộc danh sách DVKT bắt buộc gửi kèm mã máy)" : ""}.`));
+        continue;
+      }
+      if (!equip.size) continue;
       for (const dev of splitDevices(l.device_code)) {
         const e = equip.get(lc(dev));
         if (!e) { out.push(mk(l, "REF_EQUIP_UNKNOWN_DEVICE", "MEDIUM", `Mã máy ${dev} không có trong danh mục thiết bị của cơ sở.`)); continue; }
