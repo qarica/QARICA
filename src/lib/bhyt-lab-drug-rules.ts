@@ -142,6 +142,16 @@ const DRUG_ICD: DrugIcd[] = [
   { id: "CORYOL_CONTRAINDICATED", label: "Coryol ở người bệnh suy tim/suy gan/hen/sốc tim", test: /coryol|carvedilol/, deny: ["I50", "K72", "J45", "J46", "R57.0"], todo: "Chống chỉ định suy tim, suy gan, hen phế quản, sốc tim.", basis: "Hướng dẫn sử dụng thuốc" },
   { id: "VITAMIN_3B_IN_MALIGNANCY", label: "Vitamin 3B ở người bệnh u ác tính", test: /vitamin 3b|3b ?neuro/, deny: ["C00~C97"], todo: "Chống chỉ định cho người bệnh u ác tính.", basis: "Hướng dẫn sử dụng thuốc" },
   { id: "URSODEOXYCHOLIC_CONTRAINDICATED", label: "Ursodeoxycholic acid ở người bệnh có chống chỉ định", test: /ursodeoxycholic|ursodiol|ursobil|ursolic/, deny: ["K81.0", "K83.0", "K83.1", "K73", "K50", "K25", "K26", "K27"], todo: "Chống chỉ định viêm cấp túi mật/đường mật, tắc mật, viêm gan mạn, Crohn, loét dạ dày–tá tràng.", basis: "TT 20/2022/TT-BYT, TT 30/2018/TT-BYT" },
+  { id: "GABAPENTIN_PREGABALIN_OUT_OF_SCOPE", label: "Gabapentin/Pregabalin ngoài chỉ định động kinh cục bộ, đau thần kinh", extra: "loại động kinh, đau thần kinh sau zona/đái tháo đường, xơ cơ (Pregabalin), phác đồ", test: /gabapentin|pregabalin/, allow: ["G40", "G41", "G50~G64", "B02.2", "E10.4", "E11.4", "E12.4", "E13.4", "E14.4", "M79.2", "M79.7", "G89"], todo: "Hướng dẫn sử dụng/Dược thư: hỗ trợ điều trị động kinh cục bộ, đau do viêm dây thần kinh ngoại biên; Pregabalin thêm đau cơ xơ hóa (chuyên đề TH_TP8, TH_TP27).", basis: "Hướng dẫn sử dụng thuốc, Dược thư QG (chuyên đề thuốc, chưa đối chiếu văn bản gốc)" },
+  { id: "ITOPRIDE_NOT_GASTRITIS", label: "Itoprid khi không có chẩn đoán viêm dạ dày mạn/rối loạn tiêu hóa chức năng", extra: "triệu chứng, thời gian viêm dạ dày mạn", test: /itoprid/, allow: ["K29", "K30", "K31"], todo: "Hướng dẫn sử dụng: triệu chứng dạ dày–ruột do viêm dạ dày mạn (chuyên đề TH_TP10).", basis: "Hướng dẫn sử dụng thuốc (chuyên đề thuốc)" },
+  { id: "OSELTAMIVIR_NOT_INFLUENZA", label: "Oseltamivir khi không có chẩn đoán cúm", extra: "xét nghiệm cúm, thời gian khởi phát, đối tượng nguy cơ", test: /oseltamivir|tamiflu/, allow: ["J09", "J10", "J11"], todo: "TT 20/2022: quỹ BHYT thanh toán điều trị nhiễm virus cúm (chuyên đề TH_TP17).", basis: "TT 20/2022/TT-BYT (chuyên đề thuốc; chưa đối chiếu cột điều kiện trên bản gốc)" },
+  { id: "PROSTATE_HERBAL_NOT_BPH", label: "Permixon/Tadimax khi không có u lành tuyến tiền liệt (hoặc u xơ tử cung với Tadimax)", extra: "mức độ triệu chứng, hạng bệnh viện, danh mục trúng thầu", test: /permixon|tadimax/, allow: ["N40", "D25"], todo: "Hướng dẫn sử dụng: u lành tuyến tiền liệt; Tadimax thêm u xơ tử cung (chuyên đề TH_TP18, TH_TP21).", basis: "Hướng dẫn sử dụng thuốc (chuyên đề thuốc)" },
+  { id: "SGLT2_NOT_DM_CKD_HF", label: "Dapagliflozin/Empagliflozin khi không có đái tháo đường típ 2, suy thận mạn hoặc suy tim", extra: "mức lọc cầu thận, phân suất tống máu, điều kiện thanh toán theo TT 20/2022", test: /dapagliflozin|empagliflozin|forxiga|jardiance/, allow: ["E11", "N18", "I50"], todo: "Hướng dẫn sử dụng: đái tháo đường típ 2, bệnh thận mạn, suy tim (chuyên đề TH_TP5).", basis: "Hướng dẫn sử dụng thuốc (chuyên đề thuốc)" },
+  { id: "FLUNARIZINE_NOT_MIGRAINE", label: "Flunarizin khi không có đau nửa đầu", extra: "đã thất bại/không dung nạp biện pháp điều trị khác", test: /flunarizin/, allow: ["G43"], todo: "TT 20/2022 cột 8: dự phòng cơn đau nửa đầu khi biện pháp khác không hiệu quả hoặc kém dung nạp (chuyên đề TH_TP7).", basis: "TT 20/2022/TT-BYT (chuyên đề thuốc; chưa đối chiếu bản gốc)" },
+  { id: "ETORICOXIB_CONTRAINDICATED", label: "Etoricoxib ở người bệnh thiếu máu cục bộ tim/não", test: /etoricoxib|etorix|arcoxia/, deny: ["I20~I25", "I63~I66", "G45"], todo: "Hướng dẫn sử dụng/Dược thư: chống chỉ định bệnh thiếu máu cục bộ tim, đột quỵ (chuyên đề TH_TP6).", basis: "Hướng dẫn sử dụng thuốc, Dược thư QG" },
+  { id: "FLUOROQUINOLONE_EPILEPSY_CONTRAINDICATED", label: "Levofloxacin/Ofloxacin ở người bệnh động kinh", test: /levofloxacin|ofloxacin/, deny: ["G40", "G41"], todo: "Hướng dẫn sử dụng/Dược thư: thận trọng–chống chỉ định ở người bệnh động kinh (chuyên đề TH_TP12, TH_TP16).", basis: "Hướng dẫn sử dụng thuốc, Dược thư QG" },
+  { id: "CODEINE_ASTHMA_CONTRAINDICATED", label: "Thuốc chứa codein ở người bệnh hen", test: /codein/, deny: ["J45", "J46"], todo: "Hướng dẫn sử dụng/Dược thư: chống chỉ định ở người bệnh hen (chuyên đề TH_TP4).", basis: "Hướng dẫn sử dụng thuốc, Dược thư QG" },
+  { id: "MELANOV_RENAL_CONTRAINDICATED", label: "Melanov-M (glibenclamid + metformin) ở người bệnh suy thận", test: /melanov/, deny: ["N17~N19"], todo: "Hướng dẫn sử dụng: chống chỉ định suy thận (chuyên đề TH_TP13).", basis: "Hướng dẫn sử dụng thuốc" },
   { id: "METFORMIN_CONTRAINDICATED", label: "Metformin ở người bệnh có chống chỉ định", test: /metformin/, deny: ["E87.2", "E10.1", "E11.1", "E12.1", "E13.1", "E14.1", "N17", "N18.5", "N19", "R57", "A41"], todo: "Chống chỉ định nhiễm toan chuyển hóa, tiền hôn mê/ nhiễm toan ceton, suy thận, nhiễm trùng nặng, sốc.", basis: "TT 20/2022/TT-BYT, TT 30/2018/TT-BYT" },
   { id: "IVABRADINE_CONTRAINDICATED", label: "Ivabradin ở người bệnh có chống chỉ định", test: /ivabradin/, deny: ["R57.0", "I21", "I22", "I20.0"], todo: "Chống chỉ định sốc tim, nhồi máu cơ tim cấp, đau thắt ngực không ổn định.", basis: "Hướng dẫn sử dụng thuốc" },
   { id: "GLICLAZIDE_METFORMIN_CONTRAINDICATED", label: "Gliclazid + metformin ở người bệnh có chống chỉ định", test: /gliclazid.*metformin|metformin.*gliclazid/, deny: ["E10", "K72", "N17~N19", "J44", "I50"], todo: "Chống chỉ định đái tháo đường phụ thuộc insulin, suy gan, suy thận, bệnh phổi tắc nghẽn mạn, suy tim.", basis: "Hướng dẫn sử dụng thuốc" },
@@ -193,6 +203,7 @@ export const LAB_DRUG_RULE_CODES: Record<string, string> = {
   DRUG_SAFETY_PAIR: "Cặp thuốc tương tác chống chỉ định trong cùng ngày y lệnh",
   DRUG_AGE_MAX_DIACEREIN: "Diacerein cho người bệnh từ 65 tuổi trở lên",
   DRUG_AGE_COLISTIN_UNDER_2_MONTHS: "Colistin cho trẻ dưới 02 tháng tuổi",
+  DRUG_DOSE_OVER_LABEL_MAX: "Liều thuốc vượt liều tối đa theo hướng dẫn sử dụng (Amlodipin, Meloxicam, Saxagliptin theo ngày; Azithromycin theo đợt)",
   LAB_AFB_OVER_2_PER_DAY: "Xét nghiệm AFB quá 2 lần trong ngày y lệnh",
   LAB_CROSSMATCH_OVER_UNITS: "Phản ứng hòa hợp nhiều hơn số túi máu",
   LAB_LDL_WITH_LIPID_PANEL: "LDL tính cùng 3 xét nghiệm mỡ máu còn lại",
@@ -237,6 +248,7 @@ export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }
   DRUG_SAFETY_ICD: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_ICD, todo: "Thuốc có chống chỉ định với mã bệnh của ca (PL2, danh mục tương tác thuốc–bệnh). Rà lại chẩn đoán và y lệnh; sửa chỉ định hoặc giải trình nếu có lý do đặc biệt." },
   DRUG_SAFETY_AGE: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_AGE, todo: "Thuốc không dùng cho trẻ dưới độ tuổi quy định (PL2). Kiểm tra ngày sinh và y lệnh." },
   DRUG_SAFETY_PAIR: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_PAIR, todo: "Hai thuốc chống chỉ định phối hợp cùng ngày y lệnh (QĐ 5948/QĐ-BYT Bảng 3.1; một số cặp từ Phụ lục 3 của khoa Dược). Mức CAO: chống chỉ định phối hợp không kèm điều kiện. Mức TRUNG BÌNH: văn bản chỉ chống chỉ định ở bệnh nhân/chỉ định/đường dùng cụ thể — đọc cột xử trí của STT tương ứng. Rà đơn và điều chỉnh, hoặc giải trình lợi ích/nguy cơ trong hồ sơ." },
+  DRUG_DOSE_OVER_LABEL_MAX: { title: LAB_DRUG_RULE_CODES.DRUG_DOSE_OVER_LABEL_MAX, todo: "HDSD/Dược thư: Amlodipin ≤ 10 mg/ngày, Meloxicam ≤ 15 mg/ngày, Saxagliptin ≤ 5 mg/ngày; Azithromycin ≤ 1.500 mg/đợt điều trị (chuyên đề TH_TP1/19/25/3). Chỉ tính khi tên thuốc có một hàm lượng mg, có số lượng và số ngày dùng; thuốc phối hợp bị loại. Không quy ra tiền." },
   DRUG_AGE_COLISTIN_UNDER_2_MONTHS: { title: LAB_DRUG_RULE_CODES.DRUG_AGE_COLISTIN_UNDER_2_MONTHS, todo: "HDSD: Colistin chống chỉ định cho trẻ < 02 tháng tuổi (chuyên đề tth TH.SC.0048, chưa đủ căn cứ pháp lý). Tuổi tính THEO THÁNG từ ngày sinh và ngày y lệnh; thiếu ngày sinh thì không kết luận." },
   DRUG_AGE_MAX_DIACEREIN: { title: LAB_DRUG_RULE_CODES.DRUG_AGE_MAX_DIACEREIN, todo: "Công văn 5543/QLD-ĐK: không dùng diacerein cho người từ 65 tuổi trở lên." },
   DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS: { title: LAB_DRUG_RULE_CODES.DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS, todo: "Hướng dẫn sử dụng: đợt điều trị tối đa 11 ngày (sổ tay chuyên đề thuốc #23). Giảm trừ các ngày dùng từ ngày thứ 12; đối chiếu ngày y lệnh liên tục." },
@@ -533,6 +545,22 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
     if (sum > cap + 1e-9) out.push(mk(first, "VTYT_TOTAL_OVER_45_SALARY", "LOW", `Tổng chi phí vật tư y tế ngày ${day} là ${Math.round(sum).toLocaleString("vi-VN")} đ, vượt 45 tháng lương cơ sở (${cap.toLocaleString("vi-VN")} đ với lương cơ sở ${sal.toLocaleString("vi-VN")} đ). Hệ thống gộp theo ngày, chưa tách từng dịch vụ kỹ thuật và chưa loại thiết bị có mức thanh toán riêng (cột 5 Phụ lục 01 — TT 24/2025 không áp trần 45 tháng cho các thiết bị này) và chưa nhân theo mức hưởng của người bệnh — chỉ là cảnh báo cần đối chiếu, chưa quy ra số tiền.`, null));
   }
 
+  // Liều tối đa theo hướng dẫn sử dụng (chuyên đề thuốc TH_TP1/3/19/25): chỉ kết luận khi đủ hàm lượng (một giá trị mg), số lượng và số ngày dùng.
+  const DOSE_DAY: { test: RegExp; max: number }[] = [{ test: /amlodipin/, max: 10 }, { test: /meloxicam/, max: 15 }, { test: /saxagliptin/, max: 5 }];
+  const DOSE_COMBO = /(\+|\/|valsartan|olmesartan|telmisartan|perindopril|losartan|atorvastatin|metformin|dapagliflozin|\bml\b)/;
+  const strengthMg = (k: string): number | null => { const m = [...k.matchAll(/(\d+(?:[.,]\d+)?)\s*mg\b/g)]; return m.length === 1 ? Number(m[0][1].replace(",", ".")) : null; };
+  const azithroByCase = new Map<string, { mg: number; first: ReviewLine }>();
+  for (const l of lines) {
+    const k = norm(l); if (!k || !isDrugLine(k, l)) continue;
+    const mg = strengthMg(k); const q = l.quantity; if (mg === null || q === null || q === undefined || q <= 0) continue;
+    if (/azithromycin/.test(k) && !DOSE_COMBO.test(k) && !/nhỏ mắt|nho mat/.test(k)) { const c = l.case_ref.toLowerCase(); const cur = azithroByCase.get(c); azithroByCase.set(c, { mg: (cur?.mg ?? 0) + mg * q, first: cur?.first ?? l }); continue; }
+    const rule = DOSE_DAY.find((d) => d.test.test(k)); if (!rule || DOSE_COMBO.test(k)) continue;
+    const days = l.drug_days; if (!days || days <= 0) continue;
+    const daily = (mg * q) / days;
+    if (daily > rule.max + 1e-9) out.push(mk(l, "DRUG_DOSE_OVER_LABEL_MAX", "MEDIUM", `${l.item_name ?? k}: liều trung bình ${daily.toFixed(1)} mg/ngày (${q} đơn vị × ${mg} mg ÷ ${days} ngày) vượt liều tối đa ${rule.max} mg/ngày theo hướng dẫn sử dụng. Cơ sở: HDSD/Dược thư (chuyên đề thuốc, chưa đủ căn cứ pháp lý) — cần đối chiếu y lệnh thực tế, không quy ra tiền.`, null));
+  }
+  for (const { mg, first } of azithroByCase.values()) if (mg > 1500 + 1e-9) out.push(mk(first, "DRUG_DOSE_OVER_LABEL_MAX", "LOW", `Azithromycin tổng ${mg} mg trong ca, vượt 1.500 mg/đợt điều trị theo hướng dẫn sử dụng; ca có thể gồm nhiều đợt điều trị — cần đối chiếu, không quy ra tiền. Cơ sở: HDSD/Dược thư (chuyên đề TH_TP3).`, null));
+
   const uniq = new Map<string, FindingDraft>();
   for (const f of out) { const k = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}`; if (!uniq.has(k)) uniq.set(k, f); }
   return [...uniq.values()];
@@ -590,7 +618,7 @@ export function labDrugEvaluated(lines: ReviewLine[]): Record<string, number> {
     LAB_PROCALCITONIN_OVER_ONCE_PER_DAY: /procalcitonin/, DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY: /hut dan luu khoang mang phoi/,
     DVKT_CLOSED_SUCTION_OVER_BED_DAYS: /hut dom.*kin/, DVKT_CLOSED_SUCTION_NO_AIRWAY_DEVICE: /hut dom.*kin/, VTYT_IV_CATHETER_OVER_DAYS: /kim luon/,
     DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS: /meglumin natri succinat|reamberin/, LAB_AFB_OVER_2_PER_DAY: /\bafb\b|khang acid|ziehl/,
-    DRUG_AGE_COLISTIN_UNDER_2_MONTHS: /colistin/, LAB_CROSSMATCH_OVER_UNITS: /phan ung hoa hop/, LAB_CRP_WITH_PROCALCITONIN: /procalcitonin|\bcrp\b/,
+    DRUG_AGE_COLISTIN_UNDER_2_MONTHS: /colistin/, DRUG_DOSE_OVER_LABEL_MAX: /amlodipin|meloxicam|saxagliptin|azithromycin/, LAB_CROSSMATCH_OVER_UNITS: /phan ung hoa hop/, LAB_CRP_WITH_PROCALCITONIN: /procalcitonin|\bcrp\b/,
   };
   for (const l of lines) {
     const k = norm(l); if (!k) continue;

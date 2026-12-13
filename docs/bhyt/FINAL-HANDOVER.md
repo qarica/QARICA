@@ -5,14 +5,14 @@ Branch `chatgpt/bhyt-v2-core-fixes` (PR #839, base `main`). Nhánh làm việc c
 ## Đã hoàn thành (có test)
 - P0: `REF_VTYT_PAY_SEPARATELY` chỉ kết luận khi CÓ ngày ra viện < 01/09/2025 (không thay bằng ngày y lệnh); `VTYT_TOTAL_OVER_45_SALARY` LOW, không quy tiền; closed-suction theo ngày lẻ/giờ thực tế, không quy tiền.
 - `ruleEvaluated` (src/lib/bhyt-rule-evaluated.ts) + `rule_master` version trong báo cáo lượt chạy; PASS chỉ khi có bằng chứng đánh giá.
-- P1 (một phần): chỉ định Mycophenolat/Tacrolimus/Globulin miễn dịch theo TT 20/2022 PL I (OCR); 10 căn cứ PARTIAL trong `RULE_LEGAL`.
+- P1 (một phần): +11 quy tắc thuốc TH_TP* (279 quy tắc), chỉ định Mycophenolat/Tacrolimus/Globulin miễn dịch theo TT 20/2022 PL I (OCR); 10 căn cứ PARTIAL trong `RULE_LEGAL`.
 - P3: `splitStaffByDay` (src/lib/bhyt-file-read.ts) — người thực hiện quá 3,5 MB được cắt theo ngày (mang theo ngày liền trước) thay vì bỏ qua; test trong `bhyt-v2-pipeline.test.ts`. Họ capacity đã có cửa sổ ngày từ trước.
 - P3: `src/lib/bhyt-large-data.test.ts` — dữ liệu GIẢ 10k/50k/100k dòng: kết quả chia lô (đảo thứ tự, gửi lại một lô) = chạy một lần. Đo thực: 10k ≈1,0 s; 50k ≈3,3 s; 100k ≈7,5 s (engine thuốc/xét nghiệm), heap +13/+54/+63 MB, payload JSON ≈2/10/21 MB.
 - P4: migration `20261213000007_bhyt_replace_department_codes_rpc_v1.sql` (RPC nguyên tử, CHƯA áp production); route `department-codes` gọi RPC, dự phòng sao lưu–khôi phục nếu hàm chưa tồn tại. Đã áp thử toàn bộ 27 migration BHYT lên PostgreSQL 16 cục bộ (stub auth/profiles): chạy sạch và chạy lại idempotent. `scripts/bhyt-db/two-org-security.sql` (11 kiểm tra, 2 tổ chức giả): rollback, cách ly A/B, không ghi chéo, authenticated không gọi được RPC, mọi bảng bhyt_* bật RLS → 11/11 PASS. Test này đã bắt được lỗi thật của bản RPC đầu (id/kind NULL) và đã sửa.
 
 ## Chưa hoàn thành
 - P0: `evaluated` cho DVKT ad-hoc và nhóm thông báo (chưa có bộ đếm → INSUFFICIENT_DATA); rà toàn bộ công thức tiền còn lại.
-- P1: TH_TP* (Amlodipin/amoxi-clav/azithro), Famotidin/Levofloxacin/Moxifloxacin, gene/GPB/H. pylori, CT/MRI, thở máy/oxy, truyền hóa chất, PHCN, HSTC/HSCC theo hạng, Phaco, YHCT ban ngày.
+- P1: TH_TP2 (amoxi-clav liều nạp), Famotidin, Moxifloxacin, Levofloxacin trẻ em, TH_TP26 (SR/XR không nghiền), TH_TP28/29 (kháng sinh cúm/mắt), TH_TP30 (omeprazol–clopidogrel), gene/GPB/H. pylori, CT/MRI, thở máy/oxy, truyền hóa chất, PHCN, HSTC/HSCC theo hạng, Phaco, YHCT ban ngày.
 - P2: 145 quy tắc chưa nêu căn cứ; chưa đọc TT 04/2017, TT 15/2023, QĐ 5948, TT 01/2017, TT 26/2013, TT 41/2021, TT 01/2025, TT 25/2026, QĐ 3176 full, CV 285/2019 (file id trong `legal-sources-read.md`/Drive thư mục BHYT). Số VERIFIED vẫn 8/268.
 - P3: nhóm bedshared/limit/exam > 3,5 MB vẫn skipped (báo rõ, không im lặng); chưa có staging DB; chưa test 10k–100k qua đường HTTP/trình duyệt.
 - P4: chưa kiểm thử API/Storage/phân quyền tầng ứng dụng với 2 tổ chức (cần Supabase tương đương); chưa rà các migration chờ trên production thật.

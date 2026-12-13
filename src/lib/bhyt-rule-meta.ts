@@ -477,6 +477,50 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "TH_SC",
   "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_ACID_SUPPRESSION_NO_GI_DX"
  },
+ "DRUG_INDIC_GABAPENTIN_PREGABALIN_OUT_OF_SCOPE": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_INDIC_GABAPENTIN_PREGABALIN_OUT_OF_SCOPE"
+ },
+ "DRUG_INDIC_ITOPRIDE_NOT_GASTRITIS": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_INDIC_ITOPRIDE_NOT_GASTRITIS"
+ },
+ "DRUG_INDIC_OSELTAMIVIR_NOT_INFLUENZA": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_INDIC_OSELTAMIVIR_NOT_INFLUENZA"
+ },
+ "DRUG_INDIC_PROSTATE_HERBAL_NOT_BPH": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_INDIC_PROSTATE_HERBAL_NOT_BPH"
+ },
+ "DRUG_INDIC_SGLT2_NOT_DM_CKD_HF": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_INDIC_SGLT2_NOT_DM_CKD_HF"
+ },
+ "DRUG_INDIC_FLUNARIZINE_NOT_MIGRAINE": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_INDIC_FLUNARIZINE_NOT_MIGRAINE"
+ },
+ "DRUG_CONTRA_ETORICOXIB_CONTRAINDICATED": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_CONTRA_ETORICOXIB_CONTRAINDICATED"
+ },
+ "DRUG_CONTRA_FLUOROQUINOLONE_EPILEPSY_CONTRAINDICATED": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_CONTRA_FLUOROQUINOLONE_EPILEPSY_CONTRAINDICATED"
+ },
+ "DRUG_CONTRA_CODEINE_ASTHMA_CONTRAINDICATED": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_CONTRA_CODEINE_ASTHMA_CONTRAINDICATED"
+ },
+ "DRUG_CONTRA_MELANOV_RENAL_CONTRAINDICATED": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_CONTRA_MELANOV_RENAL_CONTRAINDICATED"
+ },
+ "DRUG_DOSE_OVER_LABEL_MAX": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_DOSE_OVER_LABEL_MAX"
+ },
  "DRUG_CONTRA_CORYOL_CONTRAINDICATED": {
   "topic": "TH_SC",
   "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_CONTRA_CORYOL_CONTRAINDICATED"

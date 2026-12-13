@@ -113,6 +113,12 @@ const INDIC: [string, string, string][] = [
   ["RITUXIMAB_NOT_NHL", "Rituximab 500mg", "C83"],
   ["ZOLEDRONIC_OUT_OF_SCOPE", "Acid zoledronic 5mg/100ml", "M81"],
   ["IMMUNE_GLOBULIN_OUT_OF_SCOPE", "Immune globulin 5g/100ml", "D69.3"],
+  ["GABAPENTIN_PREGABALIN_OUT_OF_SCOPE", "Gabapentin 300mg", "G40"],
+  ["ITOPRIDE_NOT_GASTRITIS", "Itoprid 50mg", "K29"],
+  ["OSELTAMIVIR_NOT_INFLUENZA", "Oseltamivir 75mg", "J10"],
+  ["PROSTATE_HERBAL_NOT_BPH", "Permixon 160mg", "N40"],
+  ["SGLT2_NOT_DM_CKD_HF", "Dapagliflozin 10mg", "E11"],
+  ["FLUNARIZINE_NOT_MIGRAINE", "Flunarizin 5mg", "G43"],
 ];
 describe("DRUG_INDIC — thuốc ngoài chỉ định theo ICD", () => {
   for (const [id, name, okIcd] of INDIC) {
@@ -133,6 +139,10 @@ const CONTRA: [string, string, string, string][] = [
   ["GLICLAZIDE_METFORMIN_CONTRAINDICATED", "Gliclazid + Metformin 80mg/500mg", "K72", "J20"],
   ["DICLOFENAC_CONTRAINDICATED", "Diclofenac 75mg", "I50", "J20"],
   ["CALCIUM_VITAMIN_D_CONTRAINDICATED", "Calci + vitamin D3", "E83.5", "J20"],
+  ["ETORICOXIB_CONTRAINDICATED", "Etoricoxib 90mg", "I25", "J20"],
+  ["FLUOROQUINOLONE_EPILEPSY_CONTRAINDICATED", "Levofloxacin 500mg", "G40", "J20"],
+  ["CODEINE_ASTHMA_CONTRAINDICATED", "Paracetamol codein 500mg", "J45", "J20"],
+  ["MELANOV_RENAL_CONTRAINDICATED", "Melanov-M 500mg", "N18", "J20"],
 ];
 describe("DRUG_CONTRA — thuốc có chống chỉ định theo ICD", () => {
   for (const [id, name, badIcd, okIcd] of CONTRA) {
@@ -318,5 +328,27 @@ describe("TT 20/2022 PL I: mở rộng chỉ định hợp lệ", () => {
   it("Tacrolimus dùng ngoài (thuốc mỡ) không áp quy tắc đường uống/tiêm", () => {
     expect(codes([L("Tacrolimus 0,1% thuốc mỡ bôi", { icd: "J20" })])).not.toContain("DRUG_INDIC_TACROLIMUS_OUT_OF_SCOPE");
     expect(codes([L("Tacrolimus 1mg", { icd: "J20" })])).toContain("DRUG_INDIC_TACROLIMUS_OUT_OF_SCOPE");
+  });
+});
+
+describe("TH_TP*: liều tối đa theo hướng dẫn sử dụng", () => {
+  const dose = (name: string, q: number | null, days: number | null, extra: object = {}) => codes([L(name, { quantity: q, drug_days: days, ...extra } as never)]).includes("DRUG_DOSE_OVER_LABEL_MAX");
+  it("Amlodipin: 30 viên 10mg/30 ngày = 10 mg/ngày OK; 60 viên/30 ngày = 20 mg/ngày báo", () => {
+    expect(dose("Amlodipin 10mg", 30, 30)).toBe(false);
+    expect(dose("Amlodipin 10mg", 60, 30)).toBe(true);
+  });
+  it("thiếu số ngày hoặc số lượng, hoặc thuốc phối hợp → không kết luận", () => {
+    expect(dose("Amlodipin 10mg", 60, null)).toBe(false);
+    expect(dose("Amlodipin 10mg", null, 30)).toBe(false);
+    expect(dose("Amlodipin 5mg + Valsartan 80mg", 90, 30)).toBe(false);
+  });
+  it("Meloxicam 15mg và Saxagliptin 5mg: ngưỡng theo ngày", () => {
+    expect(dose("Meloxicam 15mg", 60, 30)).toBe(true); expect(dose("Meloxicam 7,5mg", 60, 30)).toBe(false);
+    expect(dose("Saxagliptin 5mg", 60, 30)).toBe(true); expect(dose("Saxagliptin 5mg", 30, 30)).toBe(false);
+  });
+  it("Azithromycin: tổng > 1.500 mg trong ca báo mức LOW, không quy tiền", () => {
+    const f = runLabDrugChecks([L("Azithromycin 500mg", { quantity: 4 } as never)] as never).find((x) => x.rule_code === "DRUG_DOSE_OVER_LABEL_MAX");
+    expect(f?.risk_level).toBe("LOW"); expect(f?.amount_at_risk ?? null).toBeNull();
+    expect(codes([L("Azithromycin 500mg", { quantity: 3 } as never)])).not.toContain("DRUG_DOSE_OVER_LABEL_MAX");
   });
 });
