@@ -23,16 +23,30 @@ export type DataQualityRuleCode = keyof typeof DATA_QUALITY_LABEL;
 /** Nhóm chi phí cận lâm sàng theo MA_NHOM (phụ lục 3 QĐ 5937): 1 xét nghiệm, 2 chẩn đoán hình ảnh, 3 thăm dò chức năng. */
 /**
  * Loại KCB (MA_LOAI_KCB) — MỘT nơi duy nhất phân loại cho các quy tắc chất lượng dữ liệu/hành chính.
- * Chỉ phân loại các mã mà code hiện tại đã dựa vào (01 khám bệnh, 02 điều trị ngoại trú, 03 điều trị nội trú, 09 mã loại trừ khỏi
- * quy tắc SO_NGAY_DTRI = 0). Chưa đối chiếu bảng danh mục chuẩn đầy đủ nên mọi mã khác → UNKNOWN (quy tắc phụ thuộc loại KCB không kết luận).
+ * Căn cứ: QĐ 130/QĐ-BYT, QĐ 4750/QĐ-BYT, QĐ 3176/QĐ-BYT được sửa bởi QĐ 3556/QĐ-BYT (bảng chuẩn dữ liệu đầu ra, Bảng 1 – MA_LOAI_KCB;
+ * QĐ 3556 ghi MA_LOAI_KCB theo Phụ lục 01 QĐ 1804/QĐ-BYT, tối đa 10 ký tự, có thể nhiều mã ngăn cách bằng ";").
+ *   01 khám bệnh · 02 điều trị ngoại trú · 03 điều trị nội trú · 04 điều trị nội trú ban ngày · 05 ngoại trú bệnh mạn tính dài ngày (khám + lĩnh thuốc)
+ *   06 điều trị lưu tại TYT xã/PKĐKKV · 07 nhận thuốc theo hẹn (không khám) · 08 mạn tính có khám + DVKT/thuốc · 09 nội trú dưới 04 giờ.
+ * KHÔNG suy loại KCB từ mã khoa (MA_KHOA do cơ sở tự đặt, thống nhất với BHXH). Mã ngoài 01–09 → UNKNOWN; nhiều mã → MULTI (quy tắc phụ thuộc
+ * loại KCB không kết luận).
  */
-export type VisitKind = "EXAM" | "OUTPATIENT" | "INPATIENT" | "EXCLUDED_09" | "UNKNOWN" | "MISSING";
+export type VisitKind = "EXAM" | "OUTPATIENT" | "INPATIENT" | "DAY_INPATIENT" | "CHRONIC_VISIT" | "TYT_STAY" | "MEDICATION_ONLY" | "CHRONIC_SERVICE" | "INPATIENT_UNDER_4H" | "MULTI" | "UNKNOWN" | "MISSING";
 export const normVisitType = (v: string | null | undefined): string | null => { const t = String(v ?? "").trim(); return t ? t.replace(/^0+(?=\d)/, "").padStart(2, "0") : null; };
-export function visitKind(v: string | null | undefined): VisitKind {
-  const c = normVisitType(v);
-  if (!c) return "MISSING";
-  return c === "01" ? "EXAM" : c === "02" ? "OUTPATIENT" : c === "03" ? "INPATIENT" : c === "09" ? "EXCLUDED_09" : "UNKNOWN";
+const VISIT_KIND_BY_CODE: Record<string, VisitKind> = { "01": "EXAM", "02": "OUTPATIENT", "03": "INPATIENT", "04": "DAY_INPATIENT", "05": "CHRONIC_VISIT", "06": "TYT_STAY", "07": "MEDICATION_ONLY", "08": "CHRONIC_SERVICE", "09": "INPATIENT_UNDER_4H" };
+/** Tách MA_LOAI_KCB (có thể nhiều mã ngăn bởi ";" theo QĐ 3556) thành danh sách mã chuẩn hóa 2 chữ số. */
+export function visitCodes(v: string | null | undefined): string[] {
+  return String(v ?? "").split(/[;,|]/).map((x) => normVisitType(x)).filter((x): x is string => !!x);
 }
+export function visitKind(v: string | null | undefined): VisitKind {
+  const codes = [...new Set(visitCodes(v))];
+  if (!codes.length) return "MISSING";
+  if (codes.length > 1) return "MULTI";
+  return VISIT_KIND_BY_CODE[codes[0]] ?? "UNKNOWN";
+}
+/** Loại KCB mà SO_NGAY_DTRI = ngày ra − ngày vào + 1 (QĐ 130/3556: 02, 03, 04, 06). 01/07/09 → 0; 05 = số ngày dùng thuốc; 08 = số ngày thực tế dùng DVKT (không so với khoảng ngày). */
+export const TREAT_DAYS_BY_DATE_SPAN: ReadonlySet<VisitKind> = new Set<VisitKind>(["OUTPATIENT", "INPATIENT", "DAY_INPATIENT", "TYT_STAY"]);
+/** Loại KCB là ngoại trú (kê đơn ngoại trú): khám, điều trị ngoại trú, mạn tính 05/07/08. */
+export const OUTPATIENT_PRESCRIBING_KINDS: ReadonlySet<VisitKind> = new Set<VisitKind>(["EXAM", "OUTPATIENT", "CHRONIC_VISIT", "MEDICATION_ONLY", "CHRONIC_SERVICE"]);
 const GENDER_OK = new Set(["1", "2", "3", "nam", "nu", "nữ", "chua xac dinh", "chưa xác định"]);
 const MIN_STAY_MINUTES = 240;
 
@@ -77,7 +91,7 @@ export function runDataQualityChecks(lines: ReviewLine[]): FindingDraft[] {
       push("DQ_CLS_NO_RESULT_DATE", l, "MEDIUM", "Dịch vụ cận lâm sàng không có ngày kết quả (NGAY_KQ để trống).", "THIEU_HO_SO");
     if (l.gender && !GENDER_OK.has(l.gender.trim().toLowerCase()) && once("DQ_INVALID_GENDER", l))
       push("DQ_INVALID_GENDER", l, "LOW", `Giới tính "${l.gender}" không thuộc mã 1 (nam), 2 (nữ), 3 (chưa xác định).`, "THIEU_HO_SO", null);
-    if (l.treat_days === 0 && (visitKind(l.visit_type) === "MISSING" || visitKind(l.visit_type) === "EXAM" || visitKind(l.visit_type) === "OUTPATIENT" || visitKind(l.visit_type) === "INPATIENT")) {
+    if (l.treat_days === 0 && TREAT_DAYS_BY_DATE_SPAN.has(visitKind(l.visit_type))) {
       const mins = minutesBetween(admitAt, dischargeAt);
       const days = dayOf(admitAt) && dayOf(dischargeAt) ? dayOf(admitAt) !== dayOf(dischargeAt) : false;
       if (((mins !== null && mins >= MIN_STAY_MINUTES) || days) && once("DQ_ZERO_TREAT_DAYS", l))
@@ -89,7 +103,7 @@ export function runDataQualityChecks(lines: ReviewLine[]): FindingDraft[] {
   const dayNum = (d: string) => Math.floor(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 86_400_000);
   const lastOrder = new Map<string, { day: string; line: ReviewLine }>();
   for (const l of lines) {
-    if (visitKind(l.visit_type) !== "INPATIENT") continue;
+    if (!TREAT_DAYS_BY_DATE_SPAN.has(visitKind(l.visit_type))) continue;
     const a = dayOf(l.admit_at ?? l.admit_date), d = dayOf(l.discharge_at ?? l.discharge_date);
     if (a && d && l.treat_days !== null && l.treat_days !== undefined && !before(l.discharge_at ?? l.discharge_date, l.admit_at ?? l.admit_date) && once("DQ_TREAT_DAYS_MISMATCH", l)) {
       const exp = dayNum(d) - dayNum(a) + 1;

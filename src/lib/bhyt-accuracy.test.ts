@@ -7,9 +7,12 @@ const ctx = { priceCeiling: new Map(), icdRules: new Map(), approvedDepartments:
 
 describe("chỉ định lặp: không báo dòng giường theo ngày, tiền nguy cơ chỉ là phần lặp thêm", () => {
   it("giường nằm theo ngày lặp nhiều lần trong ca không bị báo", () => {
-    const beds = Array.from({ length: 7 }, () => line({ item_code: "K03.NO1", amount: 500 }));
+    const beds = Array.from({ length: 7 }, () => line({ item_code: "K03.NO1", group_code: "15", amount: 500 }));
     expect(runChecks(beds, ctx).filter((f) => f.rule_code === "DUPLICATE_ITEM")).toHaveLength(0);
-    expect(isBedDayLine(line({ item_code: "K48.NO1" }))).toBe(true); expect(isBedDayLine(line({ item_code: "03.0001.0001", item_name: "Ngày giường bệnh nội khoa" }))).toBe(true);
+    expect(isBedDayLine(line({ item_code: "K48.NO1", group_code: "15" }))).toBe(true);
+    // mã dạng K48.NO1 KHÔNG tự nó là giường (K01/K48 là mã khoa/dịch vụ do từng cơ sở đặt); nhóm xác định không phải giường thì không phải giường dù tên có "giường"
+    expect(isBedDayLine(line({ item_code: "K48.NO1" }))).toBe(false);
+    expect(isBedDayLine(line({ item_code: "X", item_name: "Giường bệnh", group_code: "4" }))).toBe(false); expect(isBedDayLine(line({ item_code: "03.0001.0001", item_name: "Ngày giường bệnh nội khoa" }))).toBe(true);
     expect(isBedDayLine(line({ item_code: "24.0001.1714" }))).toBe(false);
   });
   it("dịch vụ khác lặp 3 lần: tiền nguy cơ = tổng trừ dòng đầu (không phải cả dòng đầu)", () => {

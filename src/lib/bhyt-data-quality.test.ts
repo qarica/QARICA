@@ -37,9 +37,12 @@ describe("kiểm tra chất lượng dữ liệu XML", () => {
   });
   it("số ngày điều trị bằng 0 khi nằm từ 4 giờ trở lên", () => {
     const stay = { admit_at: "2026-12-10T08:00", discharge_at: "2026-12-10T13:00" };
-    expect(rules([{ ...base, ...stay, treat_days: 0 }])).toEqual(["DQ_ZERO_TREAT_DAYS"]);
-    expect(rules([{ ...base, admit_at: "2026-12-10T08:00", discharge_at: "2026-12-10T10:00", treat_days: 0 }])).toEqual([]);
-    expect(rules([{ ...base, ...stay, treat_days: 1 }])).toEqual([]);
+    expect(rules([{ ...base, ...stay, treat_days: 0, visit_type: "03" }])).toEqual(["DQ_ZERO_TREAT_DAYS"]);
+    expect(rules([{ ...base, admit_at: "2026-12-10T08:00", discharge_at: "2026-12-10T10:00", treat_days: 0, visit_type: "03" }])).toEqual([]);
+    expect(rules([{ ...base, ...stay, treat_days: 1, visit_type: "03" }])).toEqual([]);
+    // Thiếu MA_LOAI_KCB hoặc loại 01 (SO_NGAY_DTRI chuẩn = 0): không kết luận
+    expect(rules([{ ...base, ...stay, treat_days: 0 }])).toEqual([]);
+    expect(rules([{ ...base, ...stay, treat_days: 0, visit_type: "01" }])).toEqual([]);
     expect(rules([{ ...base, ...stay, treat_days: 0, visit_type: "09" }])).toEqual([]);
   });
   it("nội trú: số ngày điều trị lệch và y lệnh cuối xa ngày ra", () => {
@@ -64,8 +67,8 @@ describe("kiểm tra chất lượng dữ liệu XML", () => {
     for (const k of Object.keys(DATA_QUALITY_LABEL)) expect(caseGuide(k)).not.toBeNull();
   });
   it("đọc file có cột XML rồi chạy được từ đầu đến cuối", () => {
-    const rows = [["Mã LK", "Mã BN", "Mã dịch vụ", "Giới tính", "Ngày vào", "Ngày ra", "Số ngày ĐTRI", "Ngày y lệnh", "Ngày KQ"],
-      ["LK1", "BN1", "22.0001", "5", "202612100800", "202612101300", 0, "202612101000", "202612100930"]];
+    const rows = [["Mã LK", "Mã BN", "Mã dịch vụ", "Giới tính", "Ngày vào", "Ngày ra", "Số ngày ĐTRI", "Ngày y lệnh", "Ngày KQ", "Mã loại KCB"],
+      ["LK1", "BN1", "22.0001", "5", "202612100800", "202612101300", 0, "202612101000", "202612100930", "03"]];
     const p = parseReviewLines(rows);
     const r = rules(p.lines);
     expect(r).toEqual(expect.arrayContaining(["DQ_RESULT_BEFORE_ORDER", "DQ_INVALID_GENDER", "DQ_ZERO_TREAT_DAYS"]));

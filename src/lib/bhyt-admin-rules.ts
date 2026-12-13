@@ -1,7 +1,7 @@
 import { normHeader } from "./technique-sources";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 import { icdMatches } from "./bhyt-review-engine";
-import { visitKind } from "./bhyt-data-quality";
+import { OUTPATIENT_PRESCRIBING_KINDS, visitKind } from "./bhyt-data-quality";
 
 // Chuyên đề giám định BHYT Phụ lục 9 (dữ liệu, thủ tục hành chính) — phần kiểm tra được bằng dữ liệu dòng chi phí của HIS.
 // Các chuyên đề cần dữ liệu ngoài file (danh mục thiết bị, nhân viên y tế đa nơi, thẻ BHYT, báo cáo xuất nhập tồn phim) chưa làm ở đây.
@@ -62,7 +62,7 @@ export function runAdminChecks(lines: ReviewLine[]): FindingDraft[] {
   // TT 26/2025: số ngày dùng mỗi thuốc ngoại trú ≤ 30 (≤ 90 với bệnh thuộc Phụ lục VII).
   for (const g of byCase.values()) {
     const vk = visitKind(g.find((l) => l.visit_type)?.visit_type);
-    if (vk !== "EXAM" && vk !== "OUTPATIENT") continue;
+    if (!OUTPATIENT_PRESCRIBING_KINDS.has(vk)) continue;
     const codes = [...new Set(g.flatMap((l) => (l.icd ?? "").split(/[;,|\s]+/).map((x) => x.trim().toUpperCase()).filter(Boolean)))];
     const longIcd = codes.some(isLongRxIcd);
     for (const l of g) {

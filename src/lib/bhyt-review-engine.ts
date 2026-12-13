@@ -293,7 +293,16 @@ export function flaggedIssueType(topic: string): IssueType {
 /** Khóa so khớp tên khoa: bỏ dấu, chữ thường, bỏ tiền tố "Khoa/Phòng/Đơn vị/Tổ" và khoảng trắng thừa ("Khoa Ung bướu" ≡ "ung buou"). */
 export const normDeptKey = (name: string) => normHeader(name).replace(/^(khoa|phong|don vi|to)\s+/, "").replace(/\s+/g, " ").trim();
 /** Dòng giường nằm theo ngày (mã giường dạng K03.NO1 của HIS hoặc tên có "giường"): lặp trong ca là hiển nhiên. */
-export const isBedDayLine = (l: ReviewLine) => /^K\d{2}\.[A-Z]{2}\d$/i.test(l.item_code.trim()) || /giuong/.test(normHeader(l.item_name ?? ""));
+/**
+ * Dòng ngày giường: ưu tiên MA_NHOM (14 giường ban ngày, 15 nội trú, 16 lưu — QĐ 5937 PL3) qua bảng chung; chỉ khi nhóm không xác định được
+ * (thiếu cột/mã chưa có trong bảng) mới dùng tên dịch vụ chứa "giường" (suy đoán, thiếu chắc chắn). KHÔNG dùng định dạng mã dịch vụ kiểu "K01.xx"
+ * (mã khoa/mã dịch vụ do từng cơ sở đặt; K01 không có nghĩa chung giữa các bệnh viện).
+ */
+export const isBedDayLine = (l: ReviewLine) => {
+  const k = maNhomKind(l.group_code);
+  if (k !== "UNKNOWN") return k === "BED";
+  return /giuong/.test(normHeader(l.item_name ?? ""));
+};
 const lineAmount = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
 
 export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDraft[] {

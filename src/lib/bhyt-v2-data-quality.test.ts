@@ -10,21 +10,29 @@ const dq = (l: object[]) => runDataQualityChecks(l as never).map((f) => f.rule_c
 
 describe("MA_LOAI_KCB: một nơi phân loại", () => {
   it("chỉ phân loại mã có căn cứ; mã khác UNKNOWN; không có → MISSING; số 0 đầu được chuẩn hóa", () => {
-    expect([visitKind("03"), visitKind("3"), visitKind(" 02 "), visitKind("1"), visitKind("09")]).toEqual(["INPATIENT", "INPATIENT", "OUTPATIENT", "EXAM", "EXCLUDED_09"]);
-    expect([visitKind("07"), visitKind("zz"), visitKind(null), visitKind("")]).toEqual(["UNKNOWN", "UNKNOWN", "MISSING", "MISSING"]);
+    expect([visitKind("03"), visitKind("3"), visitKind(" 02 "), visitKind("1"), visitKind("09")]).toEqual(["INPATIENT", "INPATIENT", "OUTPATIENT", "EXAM", "INPATIENT_UNDER_4H"]);
+    expect([visitKind("04"), visitKind("05"), visitKind("06"), visitKind("07"), visitKind("08")]).toEqual(["DAY_INPATIENT", "CHRONIC_VISIT", "TYT_STAY", "MEDICATION_ONLY", "CHRONIC_SERVICE"]);
+    expect([visitKind("zz"), visitKind("10"), visitKind(null), visitKind(""), visitKind("01;03"), visitKind("03;03")]).toEqual(["UNKNOWN", "UNKNOWN", "MISSING", "MISSING", "MULTI", "INPATIENT"]);
   });
   it("DQ_TREAT_DAYS_MISMATCH: '3' như '03'; mã khác hoặc thiếu loại KCB không kết luận", () => {
     const l = { ...base, admit_date: "2026-12-01", discharge_date: "2026-12-03", treat_days: 9 };
     expect(dq([{ ...l, visit_type: "03" }])).toContain("DQ_TREAT_DAYS_MISMATCH");
     expect(dq([{ ...l, visit_type: "3" }])).toContain("DQ_TREAT_DAYS_MISMATCH");
     expect(dq([{ ...l, visit_type: "07" }])).not.toContain("DQ_TREAT_DAYS_MISMATCH");
+    // 05 = số ngày dùng thuốc, 08 = số ngày thực tế dùng DVKT → không đánh đồng với khoảng ngày vào–ra
+    expect(dq([{ ...l, visit_type: "05" }])).not.toContain("DQ_TREAT_DAYS_MISMATCH");
+    expect(dq([{ ...l, visit_type: "08" }])).not.toContain("DQ_TREAT_DAYS_MISMATCH");
+    expect(dq([{ ...l, visit_type: "01;03" }])).not.toContain("DQ_TREAT_DAYS_MISMATCH");
+    // 02, 04, 06 cùng công thức ra − vào + 1
+    for (const t of ["02", "04", "06"]) expect(dq([{ ...l, visit_type: t }])).toContain("DQ_TREAT_DAYS_MISMATCH");
     expect(dq([l])).not.toContain("DQ_TREAT_DAYS_MISMATCH");
   });
   it("DQ_ZERO_TREAT_DAYS: loại 09 và mã không rõ không kết luận; thiếu ngày không kết luận", () => {
     const l = { ...base, admit_date: "2026-12-01", discharge_date: "2026-12-03", treat_days: 0 };
     expect(dq([{ ...l, visit_type: "03" }])).toContain("DQ_ZERO_TREAT_DAYS");
-    expect(dq([{ ...l, visit_type: "09" }])).not.toContain("DQ_ZERO_TREAT_DAYS");
-    expect(dq([{ ...l, visit_type: "07" }])).not.toContain("DQ_ZERO_TREAT_DAYS");
+    for (const t of ["01", "05", "07", "08", "09", "01;03"]) expect(dq([{ ...l, visit_type: t }])).not.toContain("DQ_ZERO_TREAT_DAYS");
+    for (const t of ["02", "04", "06"]) expect(dq([{ ...l, visit_type: t }])).toContain("DQ_ZERO_TREAT_DAYS");
+    expect(dq([l])).not.toContain("DQ_ZERO_TREAT_DAYS");
     expect(dq([{ ...l, visit_type: "03", admit_date: null }])).not.toContain("DQ_ZERO_TREAT_DAYS");
   });
 });

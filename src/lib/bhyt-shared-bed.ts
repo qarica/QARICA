@@ -1,4 +1,5 @@
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
+import { isFoldingBedCode, physicalBedKey } from "./bhyt-bed-code";
 
 // Giường nằm ghép theo CV 644/TTKS-NV (chuyên đề KT251) — phương án PA1 = đúng nội dung công văn:
 // B1 tách thời gian nằm theo mã giường/ngày/khoa (ngày đầu từ giờ y lệnh, ngày cuối đến giờ kết quả);
@@ -23,7 +24,7 @@ const toMs = toWallMs;
 const pct = (v: number | null | undefined): number | null => (v === null || v === undefined || Number.isNaN(v) ? null : v > 1 ? v / 100 : v);
 
 /** Số dòng giường không đánh giá được theo nguyên nhân (để báo "quy tắc không đánh giá được" thay vì coi là PASS). */
-export type BedCoverage = { considered: number; missingPatient: number; missingTime: number; badQuantity: number; assessed: number };
+export type BedCoverage = { considered: number; missingPatient: number; missingTime: number; badQuantity: number; assessed: number; /** Dòng ghi nhiều giường (";") hoặc không xác định được một giường duy nhất → không quy được thời gian cho từng giường. */ ambiguousBed?: number };
 
 type Seg = { patient: string; from: number; to: number; line: ReviewLine };
 
@@ -32,8 +33,10 @@ export function runSharedBedChecks(lines: ReviewLine[], isBedLine: (l: ReviewLin
   const groups = new Map<string, Seg[]>();
   const lineDays = new Map<ReviewLine, { key: string; day: number; seg: Seg }[]>();
   for (const l of lines) {
-    if (!isBedLine(l) || !l.bed_code || !l.department || /^K\d{3}/i.test(l.bed_code.trim())) continue;
+    if (!isBedLine(l) || !l.bed_code || !l.department || isFoldingBedCode(l.bed_code)) continue;
     cov.considered++;
+    const bedKey = physicalBedKey(l.bed_code, l.department);
+    if (!bedKey) { cov.ambiguousBed = (cov.ambiguousBed ?? 0) + 1; continue; }
     const s = toMs(l.order_at ?? l.order_date), e = toMs(l.result_at ?? l.result_date);
     if (s === null || e === null || e <= s) { cov.missingTime++; continue; }
     // Số lượng 0/âm: dòng không phát sinh tiền giường, không đưa vào so sánh.
@@ -45,7 +48,7 @@ export function runSharedBedChecks(lines: ReviewLine[], isBedLine: (l: ReviewLin
     for (let d = Math.floor(s / DAY_MS) * DAY_MS; d < e; d += DAY_MS) {
       const from = Math.max(s, d), to = Math.min(e, d + DAY_MS);
       if (to <= from) continue;
-      const key = `${l.department.trim().toLowerCase()}|${l.bed_code.trim().toLowerCase()}|${d}`;
+      const key = `${bedKey}|${d}`;
       const seg = { patient, from, to, line: l };
       groups.set(key, [...(groups.get(key) ?? []), seg]);
       lineDays.set(l, [...(lineDays.get(l) ?? []), { key, day: d, seg }]);
@@ -94,9 +97,11 @@ export function runBedDailyTurnoverChecks(lines: ReviewLine[], isBedLine: (l: Re
   const cov = coverage ?? { considered: 0, missingPatient: 0, missingTime: 0, badQuantity: 0, assessed: 0 };
   const groups = new Map<string, { patients: Set<string>; first: ReviewLine; day: string }>();
   for (const l of lines) {
-    if (!isBedLine(l) || !l.bed_code || !l.department || /^K\d{3}/i.test(l.bed_code.trim())) continue;
+    if (!isBedLine(l) || !l.bed_code || !l.department || isFoldingBedCode(l.bed_code)) continue;
+    const bedKey = physicalBedKey(l.bed_code, l.department);
     const startRaw = l.order_at ?? l.order_date, endRaw = l.result_at ?? l.result_date;
     cov.considered++;
+    if (!bedKey) { cov.ambiguousBed = (cov.ambiguousBed ?? 0) + 1; continue; }
     if (!startRaw) { cov.missingTime++; continue; }
     if (l.quantity !== null && l.quantity !== undefined && !(l.quantity > 0)) { cov.badQuantity++; continue; }
     const s = Date.parse(`${startRaw.slice(0, 10)}T00:00:00Z`), e = endRaw ? Date.parse(`${endRaw.slice(0, 10)}T00:00:00Z`) : s;
@@ -108,7 +113,7 @@ export function runBedDailyTurnoverChecks(lines: ReviewLine[], isBedLine: (l: Re
     cov.assessed++;
     for (let d = s; d <= e; d += DAY_MS) {
       const day = new Date(d).toISOString().slice(0, 10);
-      const key = `${l.department.trim().toLowerCase()}|${l.bed_code.trim().toLowerCase()}|${day}`;
+      const key = `${bedKey}|${day}`;
       const g = groups.get(key) ?? { patients: new Set<string>(), first: l, day };
       g.patients.add(patient); groups.set(key, g);
     }

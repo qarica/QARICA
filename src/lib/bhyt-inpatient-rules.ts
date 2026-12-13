@@ -30,6 +30,7 @@ export const CESAREAN_BED_DAYS = 7;
 export const CHRONIC_VISIT_MIN_DAYS = 21;
 
 import { isBedGroup, maNhomKind, MA_NHOM_TABLE } from "./bhyt-ma-nhom";
+import { isFoldingBedCode } from "./bhyt-bed-code";
 const isCareGroup = (g: unknown) => { const k = maNhomKind(g); return k === "DRUG" || k === "PROCEDURE" || k === "LAB" || k === "IMAGING" || k === "FUNCTIONAL"; };
 const careKindsKnown = () => Object.values(MA_NHOM_TABLE).some((e) => e.kind === "DRUG") && Object.values(MA_NHOM_TABLE).some((e) => e.kind === "PROCEDURE");
 export type InpatientCtx = { bedsByDept?: Map<string, number> };
@@ -45,7 +46,7 @@ const isExam = (l: ReviewLine) => /^kham\b/.test(nameKey(l.item_name ?? ""));
 const dayOf = (v: string | null | undefined) => (v ? v.slice(0, 10) : null);
 const addDays = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 const diffDays = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
-const isFoldingBed = (l: ReviewLine) => /^K\d{3}/i.test((l.bed_code ?? "").trim());
+const isFoldingBed = (l: ReviewLine) => isFoldingBedCode(l.bed_code);
 const mk = (l: ReviewLine, rule_code: InpatientRuleCode, risk: FindingDraft["risk_level"], description: string, amount: number | null = amountOf(l)): FindingDraft => ({
   line_id: l.line_id ?? null, case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code, issue_type: "KHAC", risk_level: risk, item_code: l.item_code, item_name: l.item_name,
   order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: amount, description,
@@ -101,7 +102,7 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}):
         if (lastCare && lastBed && lastBed >= dd && lastCare < dd) out.push(mk(beds[0], "BED_EARLY_DISCHARGE", "LOW", `Ra viện ${dischargeAt.slice(11, 16)} (trước 09:00), ngày y lệnh thuốc/DVKT cuối là ${lastCare} nhưng vẫn tính giường đến ${lastBed}.`, money(unit) || null));
       }
       // GIƯ25: băng ca/giường gấp mã K phải tính 50%.
-      for (const l of beds.filter((x) => isFoldingBed(x) && (x.pay_ratio ?? 100) >= 100)) out.push(mk(l, "BED_FOLDING_FULL_PRICE", "MEDIUM", `Mã giường ${l.bed_code} (băng ca/giường gấp) thanh toán ${l.pay_ratio ?? 100}%, phải là 50%.`, money((amountOf(l) ?? 0) / 2) || null));
+      for (const l of beds.filter((x) => isFoldingBed(x) && x.pay_ratio !== null && x.pay_ratio !== undefined && x.pay_ratio >= 100)) out.push(mk(l, "BED_FOLDING_FULL_PRICE", "MEDIUM", `Mã giường ${l.bed_code} (băng ca/giường gấp) thanh toán ${l.pay_ratio}%, phải là 50% (QĐ 3556 trường TYLE_TT_DV; TT 39/2024 Điều 4c).`, money((amountOf(l) ?? 0) / 2) || null));
       // GIƯ15: số ngày giường không quá số ngày có y lệnh thuốc/DVKT (chỉ khi file có mã nhóm).
       // Chỉ xét khi bảng MA_NHOM xác định được nhóm thuốc/DVKT (hiện chưa nạp → không kết luận, không dùng tập mã tự đặt).
       if (careKindsKnown() && group.some((l) => l.group_code)) {
