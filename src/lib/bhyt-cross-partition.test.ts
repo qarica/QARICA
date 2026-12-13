@@ -110,8 +110,8 @@ describe("planCross — thành phần bàn khám quá lớn được chia theo n
 
 describe("planCross — một giường quá lớn được chia theo ngày", () => {
   it("không còn skipped khi các dòng có ngày; mỗi dòng vào đúng một phân vùng", () => {
-    const idx: CrossIndexEntry[] = Array.from({ length: 9 }, (_, i) => ({ r: `r${i}`, b: "k|h|1", d: "k", s: day(Math.floor(i / 3)), n: 1 }));
-    const { items, skipped } = planCross(idx.map(({ d: _d, ...e }) => e), bytes, 350);
+    const idx: CrossIndexEntry[] = Array.from({ length: 9 }, (_, i) => ({ r: `r${i}`, b: "k|h|1", s: day(Math.floor(i / 3)), n: 1 }));
+    const { items, skipped } = planCross(idx.map((e) => ({ r: e.r, b: e.b, s: e.s, n: e.n })), bytes, 350);
     expect(skipped).toEqual([]);
     const parts = items.filter((i) => i.family === "bedshared");
     expect(parts.length).toBeGreaterThan(1);
