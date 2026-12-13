@@ -108,12 +108,32 @@ export type CrossRequest = { family: CrossFamily; rows: unknown[][]; own?: { fro
  * Lượt gọi "liên người bệnh" theo người thực hiện (họ staff): mỗi nhóm một người độc lập; mỗi lượt ≤ maxBytes; một người quá nhiều dòng → skipped (ghi rõ, không bỏ lặng).
  * Các họ giường/công suất/công khám/hạn mức dùng `buildPartitionRequests` với chỉ mục khóa do máy chủ trả về.
  */
+/** Cắt các dòng của MỘT người theo ngày: mỗi phần ≤ maxBytes, mang theo ngày liền trước; null nếu một ngày (cùng ngày liền trước) vẫn quá lớn hoặc không có cột ngày. */
+export function splitStaffByDay(rows: unknown[][], dateIdx: number | undefined, maxBytes: number): unknown[][][] | null {
+  if (dateIdx === undefined) return null;
+  const sz = (r: unknown[]) => JSON.stringify(r).length;
+  const byDay = new Map<string, unknown[][]>();
+  for (const r of rows) { const raw = String(r[dateIdx] ?? "").trim(); const d = /^\d{8,14}$/.test(raw) ? raw.slice(0, 8) : raw.slice(0, 10); if (!d) return null; byDay.set(d, [...(byDay.get(d) ?? []), r]); }
+  const days = [...byDay.keys()].sort();
+  const parts: unknown[][][] = []; let cur: unknown[][] = []; let bytes = 0; let prevDay: unknown[][] = [];
+  for (const d of days) {
+    const rs = byDay.get(d)!; const b = rs.reduce((n, r) => n + sz(r), 0);
+    const pb = prevDay.reduce((n, r) => n + sz(r), 0);
+    if (b + pb > maxBytes) return null;
+    if (cur.length && bytes + b > maxBytes) { parts.push(cur); cur = [...prevDay]; bytes = pb; }
+    cur.push(...rs); bytes += b; prevDay = rs;
+  }
+  if (cur.length) parts.push(cur);
+  return parts;
+}
+
 export function buildCrossRequests(allRows: unknown[][][], opts: { maxBytes?: number } = {}): { requests: CrossRequest[]; skipped: { family: CrossFamily; reason: string }[] } {
   const maxBytes = opts.maxBytes ?? 3_500_000;
   const first = allRows.find((c) => c.length);
   if (!first) return { requests: [], skipped: [] };
   const h = findLinesHeader(first); const header = first.slice(0, h + 1);
   const hdr = first[h] ?? [];
+  const cols = locateColumns(hdr);
   const perf = aliasColumns(hdr, LINE_ALIASES.performing_staff);
   const cell = (r: unknown[], idx: number[]) => { for (const i of idx) { const v = String(r[i] ?? "").trim(); if (v) return v; } return ""; };
   const byStaff = new Map<string, unknown[][]>();
@@ -128,7 +148,13 @@ export function buildCrossRequests(allRows: unknown[][][], opts: { maxBytes?: nu
   const flush = () => { if (cur.length) requests.push({ family: "staff", rows: [...header, ...cur] }); cur = []; curBytes = 0; };
   for (const [, rows] of [...byStaff].sort((a, b) => a[0].localeCompare(b[0]))) {
     const b = size(rows);
-    if (b > maxBytes) { skipped.push({ family: "staff", reason: "Một người thực hiện có quá nhiều dòng để gửi trong một lượt" }); continue; }
+    if (b > maxBytes) {
+      // Quy tắc theo người thực hiện (trùng giờ/công suất) chỉ so sánh trong cùng ngày hoặc ngày liền kề → cắt theo ngày, mỗi phần mang theo ngày liền trước (phát hiện trùng giữa các phần được khử trùng ở máy chủ).
+      const parts = splitStaffByDay(rows, cols.order_date ?? cols.exec_date, maxBytes);
+      if (!parts) { skipped.push({ family: "staff", reason: "Một người thực hiện có quá nhiều dòng trong MỘT ngày để gửi trong một lượt" }); continue; }
+      flush(); for (const pr of parts) requests.push({ family: "staff", rows: [...header, ...pr] });
+      continue;
+    }
     if (curBytes + b > maxBytes) flush();
     cur.push(...rows); curBytes += b;
   }

@@ -152,3 +152,19 @@ describe("lượt liên người bệnh chia theo họ quy tắc — không còn
     expect(isCrossDraft({ rule_code: "ADMIN_EXAM_OVER_65_PER_DESK" })).toBe(true); // bàn khám/ngày cần thấy mọi người bệnh của bàn
   });
 });
+
+describe("người thực hiện có quá nhiều dòng: cắt theo ngày thay vì bỏ qua", () => {
+  const header = ["MA_LK", "MA_BN", "MA_DICH_VU", "TEN_DICH_VU", "NGAY_YL", "MA_NGUOI_THUC_HIEN"];
+  // 1 bác sĩ, 12 ngày, mỗi ngày 6 dòng; có trùng giờ giữa 2 người bệnh trong cùng ngày
+  const body: unknown[][] = [];
+  for (let d = 1; d <= 12; d++) for (let k = 0; k < 6; k++) body.push([`LK${d}_${k}`, `BN${d}_${k}`, `S${d}${k}`, "Siêu âm ổ bụng", `202603${String(d).padStart(2, "0")}08${k % 3}0`, "BS1"]);
+  const count = (rows: unknown[][]) => runAdminChecks(parseReviewLines(rows).lines).filter((f) => f.rule_code === "ADMIN_STAFF_SAME_TIME_MULTI_PATIENT").map((f) => `${f.performing_staff}|${f.order_date}|${f.case_ref}`).sort();
+  it("không skipped; hợp các phần = toàn file", () => {
+    const whole = count([header, ...body]);
+    expect(whole.length).toBeGreaterThan(0);
+    const r = buildCrossRequests(chunkRows([header, ...body], { maxRows: 7 }), { maxBytes: 2500 });
+    expect(r.skipped).toEqual([]);
+    expect(r.requests.length).toBeGreaterThan(1);
+    expect([...new Set(r.requests.flatMap((q) => count(q.rows)))].sort()).toEqual([...new Set(whole)].sort());
+  });
+});

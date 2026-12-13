@@ -34,3 +34,4 @@ Không xóa quy tắc nào. Quy tắc có căn cứ đã đối chiếu văn b�
 - `REF_VTYT_PAY_SEPARATELY`: chỉ áp cho ra viện trước 01/09/2025 (TT 24/2025 Điều 2 khoản 2).
 - `VTYT_TOTAL_OVER_45_SALARY`: MEDIUM→LOW, không quy ra tiền (TT 24/2025 loại thiết bị có mức ở cột 5 và nhân theo mức hưởng).
 - Mycophenolat, Globulin miễn dịch, Tacrolimus: chỉnh chỉ định theo TT 20/2022 PL I; thêm 10 căn cứ PARTIAL vào `RULE_LEGAL`.
+- (checkpoint 2) `REF_VTYT_PAY_SEPARATELY` yêu cầu ngày ra viện; RPC nguyên tử department-codes; cắt nhóm nhân sự theo ngày; test dữ liệu lớn và hai tổ chức. Số quy tắc: 268.

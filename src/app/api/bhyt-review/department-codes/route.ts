@@ -30,6 +30,14 @@ export async function PUT(request: Request) {
   const { data: deps } = await ctx.admin.from("departments").select("id").eq("organization_id", ctx.organizationId);
   const ok = new Set((deps ?? []).map((d: any) => d.id as string));
   if (items.some((i) => i.department_id && !ok.has(i.department_id))) return NextResponse.json({ error: "Có khoa không thuộc tổ chức." }, { status: 400 });
+  // Ưu tiên RPC nguyên tử (migration 20261213000007); nếu hàm chưa có trên CSDL thì dùng phương án sao lưu–khôi phục bên dưới.
+  const rpc = await ctx.admin.rpc("bhyt_replace_department_codes", { p_org: ctx.organizationId, p_items: items });
+  if (!rpc.error) {
+    await bhytAudit(ctx.admin, ctx.user.id, ctx.organizationId, "BHYT_DEPARTMENT_CODES_SAVE", null, { count: items.length, atomic: true, items: items.map((i) => ({ his_code: i.his_code, department_id: i.department_id })) }, "Cập nhật mã khoa HIS ↔ khoa.");
+    return NextResponse.json({ ok: true, count: items.length });
+  }
+  const rpcMissing = /could not find the function|function .* does not exist|schema cache/i.test(rpc.error.message);
+  if (!rpcMissing) return NextResponse.json({ error: rpc.error.message }, { status: 400 });
   // Không có giao dịch qua PostgREST: chụp lại cấu hình cũ trước khi xóa; nếu bước chèn lỗi thì khôi phục để không mất cấu hình (giảm rủi ro; chưa nguyên tử tuyệt đối khi tiến trình chết giữa chừng).
   let backup: Record<string, unknown>[];
   try { backup = await fetchAllRows<Record<string, unknown>>("cấu hình mã khoa hiện có", (a, b) => ctx.admin.from("bhyt_department_codes").select("*").eq("organization_id", ctx.organizationId).order("id").range(a, b)); }

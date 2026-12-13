@@ -114,7 +114,7 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext): 
       // VTYT theo danh mục cơ sở.
       if (vtyts.size && VTYT_GROUPS.has(l.group_code ?? "") && !vtyts.has(code)) out.push(mk(l, "REF_VTYT_NOT_IN_CATALOG", "MEDIUM", `Mã VTYT ${l.item_code} không có trong danh mục VTYT của cơ sở (${vtyts.size} mã).`));
       const v = vtyts.get(code);
-      if (v?.attrs?.pay_separately === false && (l.discharge_date ?? l.order_date ?? "").slice(0, 10) !== "" && (l.discharge_date ?? l.order_date ?? "").slice(0, 10) < "2025-09-01") out.push(mk(l, "REF_VTYT_PAY_SEPARATELY", "MEDIUM", `VTYT ${l.item_code} ghi chú không thanh toán riêng trong danh mục của cơ sở (ghi chú này bị bãi bỏ từ 01/09/2025 theo TT 24/2025/TT-BYT Điều 2 khoản 2; chỉ áp dụng đợt điều trị ra viện trước ngày này).`));
+      if (v?.attrs?.pay_separately === false && !!l.discharge_date && l.discharge_date.slice(0, 10) < "2025-09-01") out.push(mk(l, "REF_VTYT_PAY_SEPARATELY", "MEDIUM", `VTYT ${l.item_code} ghi chú không thanh toán riêng trong danh mục của cơ sở (ghi chú này bị bãi bỏ từ 01/09/2025 theo TT 24/2025/TT-BYT Điều 2 khoản 2; chỉ áp dụng đợt điều trị ra viện trước ngày này).`));
       if (v?.attrs?.requires_procedure === true && !hasProcedure) out.push(mk(l, "REF_VTYT_NO_PROCEDURE", "MEDIUM", `VTYT ${l.item_code} ngoài cơ cấu giá phẫu thuật/thủ thuật nhưng ca không có phẫu thuật/thủ thuật.`));
       const vMax = Number(v?.attrs?.max_per_case); if (v && vMax > 0 && (l.quantity ?? 0) > vMax) out.push(mk(l, "REF_VTYT_OVER_LIMIT", "MEDIUM", `Số lượng ${l.quantity} vượt định mức ${vMax}/ca của danh mục VTYT.`));
       // Gây tê tính kèm phẫu thuật chưa có giá gây tê.
