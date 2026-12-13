@@ -184,7 +184,7 @@ export async function POST(request: Request) {
     if (error) throw new Error("Không tải được danh mục kỹ thuật được phê duyệt theo khoa.");
     for (const a of (data ?? []) as any[]) { const s = approvedByTech.get(a.technique_id) ?? new Set<string>(); const n = deptNameById.get(a.department_id); if (n) s.add(n); approvedByTech.set(a.technique_id, s); }
   }
-  for (const [code, pl1] of pl1Of) { if (performingOnly.has(pl1.toLowerCase())) (ctxData.skipDeptCheck ??= new Set()).add(code); const id = catalogId.get(pl1.toLowerCase()); if (id) ctxData.approvedDepartments.set(code, approvedByTech.get(id) ?? new Set()); }
+  for (const [code, pl1] of pl1Of) { if (performingOnly.has(pl1.toLowerCase())) (ctxData.skipDeptCheck ??= new Set()).add(code); const id = catalogId.get(pl1.toLowerCase()); if (id && approvedByTech.get(id)?.size) ctxData.approvedDepartments.set(code, approvedByTech.get(id)!); }
   mark("tra_cuu_gia_danh_muc");
   // Chuẩn hóa tên khoa về chữ thường để so khớp.
   const normLines = lines.map((l) => ({ ...l, department: resolveDept(l.department) }));
