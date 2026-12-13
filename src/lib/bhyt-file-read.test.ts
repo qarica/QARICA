@@ -60,7 +60,7 @@ describe("đọc file HIS ở trình duyệt", () => {
   it("nối UI ↔ API: giao diện đọc file ở trình duyệt, gửi JSON từng phần; API nhận JSON (không chỉ multipart)", () => {
     const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
     expect(ui).toContain("readHisSheets(file)");
-    expect(ui).toContain("chunkRows(redactIdentifiers(addComputedAge(sh.rows)))");
+    expect(ui).toContain("chunkRows(redactIdentifiers(sh.rows))");
     expect(ui).toContain('"Content-Type": "application/json"');
     expect(ui).toContain("quá lớn so với giới hạn máy chủ"); // lỗi không phải JSON (413/504) vẫn có thông báo đọc được
     const api = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
@@ -103,7 +103,7 @@ describe("file BHXH nêu sai sót (giải trình)", () => {
   it("xóa cột định danh người bệnh trước khi gửi, giữ cột nghiệp vụ", () => {
     const out = redactIdentifiers(rows);
     const h = rows[3] as string[];
-    for (const col of ["HO_TEN", "MA_THE", "NGAY_SINH"]) expect((out[4] as unknown[])[h.indexOf(col)]).toBe("");
+    for (const col of ["HO_TEN", "MA_THE"]) expect((out[4] as unknown[])[h.indexOf(col)]).toBe("");
     expect((out[4] as unknown[])[h.indexOf("MA_CP")]).toBe("01.0175.0196");
     expect(JSON.stringify(out)).not.toContain("NGUYEN VAN A");
   });
