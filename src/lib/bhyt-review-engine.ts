@@ -239,8 +239,10 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDra
     const code = l.item_code.toLowerCase();
     // 1) Cận lâm sàng/dịch vụ lặp trong cùng ca (cùng ngày nếu có ngày).
     const key = `${l.case_ref.toLowerCase()}|${code}|${l.order_date ?? ""}`;
-    seen.set(key, (seen.get(key) ?? 0) + 1);
-    groupAmount.set(key, (groupAmount.get(key) ?? 0) + (lineAmount(l) ?? 0)); if (!firstAmount.has(key)) firstAmount.set(key, lineAmount(l) ?? 0);
+    if (l.order_date) {
+      seen.set(key, (seen.get(key) ?? 0) + 1);
+      groupAmount.set(key, (groupAmount.get(key) ?? 0) + (lineAmount(l) ?? 0)); if (!firstAmount.has(key)) firstAmount.set(key, lineAmount(l) ?? 0);
+    }
     // 2) Đơn giá vượt trần BHYT theo Nghị quyết.
     const ceiling = ctx.priceCeiling.get(code);
     if (ceiling !== undefined && l.unit_price !== null && l.unit_price > ceiling) {
