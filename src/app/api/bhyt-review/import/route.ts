@@ -148,9 +148,16 @@ export async function POST(request: Request) {
     ]);
     return { his, nq };
   });
+  const ambiguousRefs = new Set<string>();
   for (const { his, nq } of priceParts) {
     if (his.error || nq.error) throw new Error("Không tải được danh mục ánh xạ hoặc giá BHYT.");
-    for (const h of (his.data ?? []) as any[]) if (h.ref_code) refOf.set(String(h.code).toLowerCase(), String(h.ref_code));
+    for (const h of (his.data ?? []) as any[]) if (h.ref_code) {
+      const key = String(h.code).trim().toLowerCase();
+      const ref = String(h.ref_code).trim();
+      if (!ref || ambiguousRefs.has(key)) continue;
+      if (refOf.has(key) && refOf.get(key)!.toLowerCase() !== ref.toLowerCase()) { refOf.delete(key); ambiguousRefs.add(key); }
+      else refOf.set(key, ref);
+    }
     for (const n of (nq.data ?? []) as any[]) addPrice(n.code, n.price_bhyt);
   }
   const refCodes = [...new Set([...refOf.values()])];
@@ -162,6 +169,7 @@ export async function POST(request: Request) {
   const pl1Of = new Map<string, string>();
   for (const c of itemCodes) {
     const key = c.toLowerCase();
+    if (ambiguousRefs.has(key)) continue;
     const refKey = refOf.get(key)?.toLowerCase();
     const p = ambiguousPrices.has(key) || (refKey && ambiguousPrices.has(refKey)) ? undefined : priceOfEquiv.get(key) ?? (refKey ? priceOfEquiv.get(refKey) : undefined);
     if (p !== undefined) ctxData.priceCeiling.set(key, p);
