@@ -8,6 +8,7 @@ import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 import { runStaffScopeChecks } from "@/lib/bhyt-staff-scope";
 import { runBedDailyTurnoverChecks, runSharedBedChecks } from "@/lib/bhyt-shared-bed";
 import { applyRuleSettings } from "@/lib/bhyt-rule-catalog";
+import { dedupeLineRisk } from "@/lib/bhyt-risk-dedupe";
 import { parseXmlExtras, runChronicVisitTypeChecks, runXmlStandardChecks } from "@/lib/bhyt-xml-standard";
 import { loadBedsByDept, loadDeptCodeMap, translateDeptCode } from "@/lib/bhyt-department-codes";
 import { runExamFeeChecks } from "@/lib/bhyt-exam-fee-rules";
@@ -35,6 +36,14 @@ const chunks = <T,>(a: T[], n = CHUNK) => Array.from({ length: Math.ceil(a.lengt
 // Nhập file xuất từ HIS (mã ca, khoa, ICD, mã dịch vụ/thuốc/VTYT, số lượng, đơn giá...) và chạy bộ quy tắc rà soát.
 // KHÔNG lưu dòng dữ liệu gốc: chỉ lưu kết quả nghi sai lệch. Nhập lại cùng file không tạo trùng (giữ nguyên trạng thái xử lý đã có).
 export async function POST(request: Request) {
+  try { return await handlePost(request); } catch (e) {
+    // Lỗi tải danh mục tham chiếu (giá, phê duyệt khoa, hồ sơ hành nghề, phạm vi hành nghề) phải báo rõ thay vì trả 500 trống hoặc im lặng bỏ quy tắc.
+    const msg = e instanceof Error && /^Không /.test(e.message) ? e.message : "Không thể hoàn tất rà soát do lỗi hệ thống; vui lòng thử lại.";
+    return NextResponse.json({ error: msg }, { status: 503 });
+  }
+}
+
+async function handlePost(request: Request) {
   // Đo thời gian từng khâu (chỉ tên khâu + mili-giây + số dòng, không có dữ liệu người bệnh) để tìm chỗ chậm.
   const t0 = Date.now(); let tm = t0; const timing: Record<string, number> = {};
   const mark = (k: string) => { const n = Date.now(); timing[k] = (timing[k] ?? 0) + (n - tm); tm = n; };
@@ -257,7 +266,8 @@ export async function POST(request: Request) {
   // Cấu hình quy tắc của tổ chức: quy tắc đã tắt không sinh phát hiện; có thể đổi mức nguy cơ (xem tab Quy tắc).
   mark("chay_bo_quy_tac");
   const { data: ruleSettings } = await ctx.admin.from("bhyt_review_rule_settings").select("rule_code,enabled,risk_override").eq("organization_id", org).limit(5000);
-  const drafts = applyRuleSettings(allDrafts, (ruleSettings ?? []) as never);
+  // Một dòng chi phí vi phạm nhiều quy tắc chỉ được tính tiền nguy cơ một lần.
+  const drafts = dedupeLineRisk(applyRuleSettings(allDrafts, (ruleSettings ?? []) as never));
   const byRule: Record<string, number> = {};
   for (const f of drafts) byRule[f.rule_code] = (byRule[f.rule_code] ?? 0) + 1;
   const staffCodes = new Set(drafts.map((d) => d.ordering_staff).filter(Boolean) as string[]);

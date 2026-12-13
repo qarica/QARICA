@@ -81,7 +81,7 @@ export function runPtttCdhaChecks(lines: ReviewLine[]): FindingDraft[] {
     // Nhiều phẫu thuật/thủ thuật cùng ngày: dịch vụ giá cao nhất 100%, các dịch vụ sau phải giảm tỷ lệ.
     const procs = keyed.filter((x) => x.l.pay_ratio !== null && x.l.pay_ratio !== undefined && (x.l.group_code === "8" || x.l.group_code === "9" || /^phau thuat/.test(x.k)));
     const perDay = new Map<string, typeof procs>();
-    for (const p of procs) perDay.set(p.l.order_date ?? "", [...(perDay.get(p.l.order_date ?? "") ?? []), p]);
+    for (const p of procs.filter((x) => x.l.order_date)) perDay.set(p.l.order_date ?? "", [...(perDay.get(p.l.order_date ?? "") ?? []), p]);
     for (const [day, ps] of perDay) {
       if (ps.length < 2) continue;
       const sorted = [...ps].sort((a, b) => (amountOf(b.l) ?? 0) - (amountOf(a.l) ?? 0));
@@ -100,7 +100,7 @@ export function runPtttCdhaChecks(lines: ReviewLine[]): FindingDraft[] {
     // CT 64–128 dãy nhiều lần trong ngày.
     const ct = keyed.filter((x) => /chup (cat lop vi tinh|ct|clvt).*(64|128)/.test(x.k) && !/toan than/.test(x.k));
     const ctDay = new Map<string, typeof ct>();
-    for (const c of ct) ctDay.set(c.l.order_date ?? "", [...(ctDay.get(c.l.order_date ?? "") ?? []), c]);
+    for (const c of ct.filter((x) => x.l.order_date)) ctDay.set(c.l.order_date ?? "", [...(ctDay.get(c.l.order_date ?? "") ?? []), c]);
     for (const [day, cs] of ctDay) {
       const qty = cs.reduce((n, c) => n + (c.l.quantity ?? 1), 0);
       if (qty > 1 + 1e-9) { const sorted = [...cs].sort((a, b) => (amountOf(b.l) ?? 0) - (amountOf(a.l) ?? 0)); out.push(mk(sorted[1]?.l ?? sorted[0].l, "CDHA_CT64_MULTI_PER_DAY", "MEDIUM", `Chụp CT 64–128 dãy ${qty} lần${day ? ` trong ngày ${day}` : ""}; từ hai vị trí trở lên chỉ thanh toán tối đa bằng giá chụp CT toàn thân.`)); }

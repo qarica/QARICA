@@ -96,8 +96,9 @@ export const DVKT_RULE_GUIDE: Record<string, { title: string; todo: string }> = 
   DVKT_CESAREAN_DRESSING_OVER_3: { title: DVKT_RULE_CODES.DVKT_CESAREAN_DRESSING_OVER_3, todo: "Thay băng vết mổ lấy thai dài 15–30 cm không thanh toán từ lần thứ 4 (TT 39/2024 Điều 4d khoản 4 điểm d)." },
 };
 
-const FEMALE_ONLY = /(tu cung|buong trung|am dao|am ho|co tu cung|phan phu|sieu am thai|do de|lay thai|nao hut thai|san khoa|vong tranh thai|khung chau)/;
-const MALE_ONLY = /(tuyen tien liet|tinh hoan|tinh hoang|bui|duong vat|bao quy dau|tinh dich|tinh duc|thung tinh|ong dan tinh)/;
+// Giới hạn ranh giới từ (\b) để "búi trĩ" (bỏ dấu: bui) không bị nhầm với "bìu" (biu), "gam hoa" không khớp "am ho"...
+const FEMALE_ONLY = /\b(tu cung|buong trung|am dao|am ho|co tu cung|phan phu|sieu am thai|do de|lay thai|nao hut thai|san khoa|vong tranh thai|khung chau)\b/;
+const MALE_ONLY = /\b(tuyen tien liet|tinh hoan|tinh hoang|biu|duong vat|bao quy dau|tinh dich|tinh duc|thung tinh|ong dan tinh)\b/;
 
 const norm = (l: ReviewLine) => normHeader(l.item_name ?? "");
 const amountOf = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
@@ -135,7 +136,7 @@ export function runDvktChecks(lines: ReviewLine[]): FindingDraft[] {
     // Số lần/ngày.
     const repeat = (test: RegExp, rule: string, label: string) => {
       const perDay = new Map<string, ReviewLine[]>();
-      for (const { l, k } of keyed) if (test.test(k)) perDay.set(l.order_date ?? "", [...(perDay.get(l.order_date ?? "") ?? []), l]);
+      for (const { l, k } of keyed) if (l.order_date && test.test(k)) perDay.set(l.order_date ?? "", [...(perDay.get(l.order_date ?? "") ?? []), l]);
       for (const [day, ls] of perDay) {
         const qty = ls.reduce((n, l) => n + (l.quantity ?? 1), 0);
         if (qty > 1 + 1e-9) out.push(mk(ls[0], rule, "MEDIUM", `${label}: ${qty} lần${day ? ` trong ngày ${day}` : ""}, chỉ thanh toán 01 lần/ngày.`, Math.round((amountOf(ls[0]) ?? 0) * (qty - 1) / (ls[0].quantity || 1)) || null));

@@ -248,7 +248,7 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
     }
 
     // LDL cùng 3 xét nghiệm mỡ máu còn lại; globulin cùng protein và albumin (cùng ngày).
-    const daysOf = new Set(keyed.map((x) => x.l.order_date ?? ""));
+    const daysOf = new Set(keyed.map((x) => x.l.order_date).filter((x): x is string => !!x));
     for (const day of daysOf) {
       const d = keyed.filter((x) => (x.l.order_date ?? "") === day);
       const has = (r: RegExp) => d.some((x) => r.test(x.k));
@@ -261,7 +261,7 @@ export function runLabDrugChecks(lines: ReviewLine[]): FindingDraft[] {
 
     // AFB > 2 lần/ngày.
     const afb = new Map<string, ReviewLine[]>();
-    for (const { l, k } of keyed) if (/(\bafb\b|khang acid|ziehl)/.test(k)) afb.set(l.order_date ?? "", [...(afb.get(l.order_date ?? "") ?? []), l]);
+    for (const { l, k } of keyed) if (l.order_date && /(\bafb\b|khang acid|ziehl)/.test(k)) afb.set(l.order_date ?? "", [...(afb.get(l.order_date ?? "") ?? []), l]);
     for (const [day, ls] of afb) { const qty = ls.reduce((n, l) => n + (l.quantity ?? 1), 0); if (qty > 2 + 1e-9) out.push(mk(ls[ls.length - 1], "LAB_AFB_OVER_2_PER_DAY", "MEDIUM", `Xét nghiệm AFB ${qty} lần${day ? ` trong ngày ${day}` : ""}; chỉ thanh toán tối đa 2 lần/ngày y lệnh.`)); }
 
     // Phản ứng hòa hợp ≤ số túi máu.
