@@ -156,7 +156,7 @@ export function departmentColumns(header: unknown[]): number[] {
   for (const alias of [...LINE_ALIASES.department, ...DEPT_EXTRA]) { norm.forEach((n, i) => { if (n === alias && !out.includes(i)) out.push(i); }); }
   return out;
 }
-const itemNameColumns = (header: unknown[]): number[] => {
+export const itemNameColumns = (header: unknown[]): number[] => {
   const norm = header.map((h) => normHeader(text(h)));
   return LINE_ALIASES.item_name.flatMap((alias) => norm.flatMap((n, i) => n === alias ? [i] : []));
 };
