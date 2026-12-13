@@ -74,7 +74,7 @@ export const LINE_ALIASES: Record<Exclude<keyof ReviewLine, "order_at" | "result
   department: ["khoa", "khoa phong", "ten khoa", "khoa dieu tri", "ma khoa"],
   icd: ["ma icd", "icd", "ma benh", "ma icd chinh", "ma benh chinh", "chan doan icd"],
   item_code: ["ma dich vu", "ma thuoc", "ma vtyt", "ma vat tu", "ma muc", "ma dvkt", "ma cp", "ma"],
-  item_name: ["ten dich vu", "ten thuoc", "ten vtyt", "ten vat tu", "ten muc", "ten cp", "ten"],
+  item_name: ["ten cp", "ten dich vu", "ten thuoc", "ten vtyt", "ten vat tu", "ten muc", "ten"],
   quantity: ["so luong", "sl"],
   unit_price: ["don gia", "don gia bv", "don gia bhyt", "gia"],
   amount: ["thanh tien", "thanh tien bv", "thanh tien bh", "thanh tien bhyt", "tong tien"],
@@ -169,13 +169,13 @@ export function parseReviewLines(rows: unknown[][]): { lines: ReviewLine[]; skip
   const itemCols = itemCodeColumns(rows[h] ?? []);
   const deptCols = departmentColumns(rows[h] ?? []);
   // File XML BHXH có thêm cột bệnh kèm theo (MA_BENHKHAC): gộp vào ICD của ca.
-  const otherIcd = (rows[h] ?? []).findIndex((c, i) => i !== cols.icd && ["ma benhkhac", "ma benh khac", "ma benh kem theo"].includes(normHeader(text(c))));
+  const otherIcd = (rows[h] ?? []).flatMap((c, i) => i !== cols.icd && ["ma benhkhac", "ma benh khac", "ma benh kem theo", "ma benh kt"].includes(normHeader(text(c))) ? [i] : []);
   const cell = (r: unknown[], f: keyof ReviewLine) => (cols[f] === undefined ? undefined : r[cols[f]!]);
   for (const r of rows.slice(h + 1)) {
     if (!r || !r.some((c) => text(c))) continue;
     const case_ref = text(cell(r, "case_ref")); const item_code = codeOf(r, itemCols, cell(r, "item_code"));
     if (!case_ref || !item_code) { skipped++; continue; }
-    lines.push({ case_ref, item_code, patient_code: text(cell(r, "patient_code")) || null, department: text(cell(r, "department")) || null, ...deptAlt(r, deptCols, cols.department), icd: [text(cell(r, "icd")), otherIcd >= 0 ? text(r[otherIcd]) : ""].filter(Boolean).join(";").toUpperCase() || null, item_name: text(cell(r, "item_name")) || null, quantity: parseNumber(cell(r, "quantity")), unit_price: parseNumber(cell(r, "unit_price")), amount: parseNumber(cell(r, "amount")), order_date: parseDate(cell(r, "order_date")), ordering_staff: text(cell(r, "ordering_staff")) || null, performing_staff: text(cell(r, "performing_staff")) || null, ...extraOf((f) => cell(r, f)) });
+    lines.push({ case_ref, item_code, patient_code: text(cell(r, "patient_code")) || null, department: text(cell(r, "department")) || null, ...deptAlt(r, deptCols, cols.department), icd: [text(cell(r, "icd")), ...otherIcd.map((i) => text(r[i]))].filter(Boolean).join(";").toUpperCase() || null, item_name: text(cell(r, "item_name")) || null, quantity: parseNumber(cell(r, "quantity")), unit_price: parseNumber(cell(r, "unit_price")), amount: parseNumber(cell(r, "amount")), order_date: parseDate(cell(r, "order_date")), ordering_staff: text(cell(r, "ordering_staff")) || null, performing_staff: text(cell(r, "performing_staff")) || null, ...extraOf((f) => cell(r, f)) });
   }
   return { lines, skipped, columns: Object.keys(cols), missing };
 }
