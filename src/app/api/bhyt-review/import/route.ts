@@ -22,11 +22,13 @@ import { loadReferenceItems } from "@/lib/bhyt-reference-data";
 import { runReferenceChecks } from "@/lib/bhyt-reference-rules";
 import { runDvktSuffixChecks, runEquipDeadlineChecks, runVtytTenderChecks } from "@/lib/bhyt-vtyt-tender-rules";
 import { CATALOG_SELECT, type CatalogRow } from "@/lib/bhyt-vtyt-catalog";
+import { mapLimit } from "@/lib/bhyt-async";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const CHUNK = 200;
+const DB_CONCURRENCY = 4; // số truy vấn tra cứu theo nhóm mã chạy cùng lúc trong một yêu cầu (trình duyệt đang gửi tới 6 phần song song)
 const MAX_CHUNK_ROWS = 6000;
 const chunks = <T,>(a: T[], n = CHUNK) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, (i + 1) * n));
 
@@ -83,10 +85,12 @@ export async function POST(request: Request) {
 
   mark("doc_va_phan_tich_dong");
   const org = ctx.organizationId;
-  const { data: deps } = await ctx.admin.from("departments").select("id,name").eq("organization_id", org).eq("is_active", true);
+  const [{ data: deps }, deptCodes, bedsByDept] = await Promise.all([
+    ctx.admin.from("departments").select("id,name").eq("organization_id", org).eq("is_active", true),
+    loadDeptCodeMap(ctx.admin, org),
+    loadBedsByDept(ctx.admin, org),
+  ]);
   const deptByName = new Map((deps ?? []).map((d: any) => [String(d.name).trim().toLowerCase(), d.id as string]));
-  const deptCodes = await loadDeptCodeMap(ctx.admin, org);
-  const bedsByDept = await loadBedsByDept(ctx.admin, org);
   // Khớp tên khoa theo khóa chuẩn hóa (bỏ dấu, bỏ tiền tố Khoa/Phòng...): "Khoa Ung bướu" ≡ "ung bướu". Khóa trùng nhau giữa 2 khoa thì không đoán (coi như không nhận dạng).
   const lowerByKey = new Map<string, string | null>();
   for (const d of (deps ?? []) as any[]) { const key = normDeptKey(String(d.name)), lower = String(d.name).trim().toLowerCase(); lowerByKey.set(key, lowerByKey.has(key) && lowerByKey.get(key) !== lower ? null : lower); }
@@ -100,33 +104,38 @@ export async function POST(request: Request) {
   const itemCodes = [...new Set(lines.map((l) => l.item_code))];
   const ctxData: ResolverContext = { priceCeiling: new Map(), icdRules: new Map(), approvedDepartments: new Map() };
   // Quy tắc ICD: theo mã (khai tay) hoặc theo tên dịch vụ (nạp từ file hướng dẫn); ALLOW = chỉ định, DENY = chống chỉ định.
-  const { data: rules } = await ctx.admin.from("bhyt_review_rules").select("item_code,item_name_key,rule_type,icd_prefix").eq("organization_id", org).limit(20000);
+  const [{ data: rules }, { data: exs }, { data: lims }] = await Promise.all([
+    ctx.admin.from("bhyt_review_rules").select("item_code,item_name_key,rule_type,icd_prefix").eq("organization_id", org).limit(20000),
+    ctx.admin.from("bhyt_review_exclusions").select("code_a,code_b").eq("organization_id", org).limit(20000),
+    ctx.admin.from("bhyt_review_limits").select("scope,match_type,match_value,max_quantity,note").eq("organization_id", org).limit(500),
+  ]);
   ctxData.icdDeny = new Map(); ctxData.nameRules = new Map();
   for (const r of (rules ?? []) as { item_code: string | null; item_name_key: string | null; rule_type: "ALLOW" | "DENY"; icd_prefix: string }[]) {
     if (r.item_code) { const m = r.rule_type === "DENY" ? ctxData.icdDeny : ctxData.icdRules; const k = r.item_code.toLowerCase(); m.set(k, [...(m.get(k) ?? []), r.icd_prefix]); }
     if (r.item_name_key) { const e = ctxData.nameRules.get(r.item_name_key) ?? { allow: [], deny: [] }; (r.rule_type === "DENY" ? e.deny : e.allow).push(r.icd_prefix); ctxData.nameRules.set(r.item_name_key, e); }
   }
-  const { data: exs } = await ctx.admin.from("bhyt_review_exclusions").select("code_a,code_b").eq("organization_id", org).limit(20000);
   ctxData.exclusions = new Map();
   for (const e of (exs ?? []) as { code_a: string; code_b: string }[]) { const a = e.code_a.toLowerCase(), b = e.code_b.toLowerCase(); ctxData.exclusions.set(a, new Set([...(ctxData.exclusions.get(a) ?? []), b])); ctxData.exclusions.set(b, new Set([...(ctxData.exclusions.get(b) ?? []), a])); }
-  const { data: lims } = await ctx.admin.from("bhyt_review_limits").select("scope,match_type,match_value,max_quantity,note").eq("organization_id", org).limit(500);
   ctxData.limits = ((lims ?? []) as any[]).map((l) => ({ ...l, max_quantity: Number(l.max_quantity) }));
   const nameMatched = new Set(lines.filter((l) => l.item_name && ctxData.nameRules!.has(nameKey(l.item_name))).map((l) => nameKey(l.item_name!))).size;
   mark("tai_quy_tac_tu_db");
   // Giá trần BHYT theo NQ: trực tiếp theo mã tương đương, hoặc qua mã HIS → mã tham chiếu.
   const refOf = new Map<string, string>();
   const priceOfEquiv = new Map<string, number>();
-  for (const part of chunks(itemCodes)) {
+  const priceParts = await mapLimit(chunks(itemCodes), DB_CONCURRENCY, async (part) => {
     const [his, nq] = await Promise.all([
       ctx.admin.from("technique_source_records").select("code,ref_code").eq("organization_id", org).eq("source", "HIS").in("code", part),
       ctx.admin.from("technique_source_records").select("code,price_bhyt").eq("organization_id", org).eq("source", "NQ_PRICE").in("code", part),
     ]);
+    return { his, nq };
+  });
+  for (const { his, nq } of priceParts) {
     for (const h of (his.data ?? []) as any[]) if (h.ref_code) refOf.set(String(h.code).toLowerCase(), String(h.ref_code));
     for (const n of (nq.data ?? []) as any[]) if (n.price_bhyt !== null) priceOfEquiv.set(String(n.code).toLowerCase(), Number(n.price_bhyt));
   }
   const refCodes = [...new Set([...refOf.values()])];
-  for (const part of chunks(refCodes)) {
-    const nq = await ctx.admin.from("technique_source_records").select("code,price_bhyt").eq("organization_id", org).eq("source", "NQ_PRICE").in("code", part);
+  const refParts = await mapLimit(chunks(refCodes), DB_CONCURRENCY, (part) => ctx.admin.from("technique_source_records").select("code,price_bhyt").eq("organization_id", org).eq("source", "NQ_PRICE").in("code", part));
+  for (const nq of refParts) {
     for (const n of (nq.data ?? []) as any[]) if (n.price_bhyt !== null) priceOfEquiv.set(String(n.code).toLowerCase(), Number(n.price_bhyt));
   }
   const pl1Of = new Map<string, string>();
@@ -141,14 +150,14 @@ export async function POST(request: Request) {
   const pl1Codes = [...new Set(pl1Of.values())];
   const catalogId = new Map<string, string>();
   const performingOnly = new Set<string>(); // mã PL1 thuộc chương cận lâm sàng
-  for (const part of chunks(pl1Codes)) {
-    const { data } = await ctx.admin.from("technique_catalog_items").select("id,code,group_name").eq("organization_id", org).eq("is_active", true).in("code", part);
+  const catParts = await mapLimit(chunks(pl1Codes), DB_CONCURRENCY, (part) => ctx.admin.from("technique_catalog_items").select("id,code,group_name").eq("organization_id", org).eq("is_active", true).in("code", part));
+  for (const { data } of catParts) {
     for (const t of (data ?? []) as any[]) { catalogId.set(String(t.code).toLowerCase(), t.id); if (isPerformingOnlyGroup(t.group_name)) performingOnly.add(String(t.code).toLowerCase()); }
   }
   const deptNameById = new Map((deps ?? []).map((d: any) => [d.id as string, String(d.name).trim().toLowerCase()]));
   const approvedByTech = new Map<string, Set<string>>();
-  for (const part of chunks([...catalogId.values()])) {
-    const { data } = await ctx.admin.from("technique_department_approvals").select("technique_id,department_id").eq("organization_id", org).eq("status", "APPROVED").in("technique_id", part);
+  const apprParts = await mapLimit(chunks([...catalogId.values()]), DB_CONCURRENCY, (part) => ctx.admin.from("technique_department_approvals").select("technique_id,department_id").eq("organization_id", org).eq("status", "APPROVED").in("technique_id", part));
+  for (const { data } of apprParts) {
     for (const a of (data ?? []) as any[]) { const s = approvedByTech.get(a.technique_id) ?? new Set<string>(); const n = deptNameById.get(a.department_id); if (n) s.add(n); approvedByTech.set(a.technique_id, s); }
   }
   for (const [code, pl1] of pl1Of) { if (performingOnly.has(pl1.toLowerCase())) (ctxData.skipDeptCheck ??= new Set()).add(code); const id = catalogId.get(pl1.toLowerCase()); if (id) ctxData.approvedDepartments.set(code, approvedByTech.get(id) ?? new Set()); }
@@ -161,24 +170,25 @@ export async function POST(request: Request) {
   const basicSalary = Number(String(param("basic_salary") ?? "").replace(/[^\d.]/g, "")) || null;
   const xmlExtras = parseXmlExtras(rows, findLinesHeader(rows));
   const xmlDrafts = runXmlStandardChecks(xmlExtras, { basicSalary, standard: String(param("xml_standard") ?? "") === "3556" ? "3556" : "3176" });
-  const { data: topicRows } = await ctx.admin.from("bhyt_review_topics").select("code,name,error_type,cost_codes,min_interval_days").eq("organization_id", org).eq("is_active", true).not("min_interval_days", "is", null).limit(2000);
+  const lineCodes = [...new Set(normLines.map((l) => l.item_code.trim()).filter(Boolean))];
+  // Bốn nguồn độc lập (chuyên đề, hồ sơ hành nghề, danh mục tham chiếu, danh mục thầu theo mã) tải cùng lúc thay vì nối đuôi.
+  const [{ data: topicRows }, { data: creds }, refItems, tenderParts] = await Promise.all([
+    ctx.admin.from("bhyt_review_topics").select("code,name,error_type,cost_codes,min_interval_days").eq("organization_id", org).eq("is_active", true).not("min_interval_days", "is", null).limit(2000),
+    ctx.admin.from("practitioner_credentials").select("id,license_number,license_expiry_date").eq("organization_id", org).not("license_number", "is", null).limit(10000),
+    loadReferenceItems(ctx.admin, org),
+    mapLimit(chunks(lineCodes, 200), DB_CONCURRENCY, (part) => ctx.admin.from("bhyt_vtyt_catalog").select(CATALOG_SELECT).eq("organization_id", org).in("ma_vat_tu", part)),
+  ]);
   const patientOfCase = new Map<string, string>();
   for (const l of lines) if (l.patient_code && !patientOfCase.has(l.case_ref.toLowerCase())) patientOfCase.set(l.case_ref.toLowerCase(), l.patient_code);
   // Truy người chỉ định/thực hiện: nối mã hành nghề trong file với hồ sơ hành nghề đã quản lý (khớp số CCHN).
-  const { data: creds } = await ctx.admin.from("practitioner_credentials").select("id,license_number,license_expiry_date").eq("organization_id", org).not("license_number", "is", null).limit(10000);
   const credByKey = new Map<string, string | null>();
   for (const c of (creds ?? []) as { id: string; license_number: string }[]) { for (const k of [licenseKey(c.license_number), licenseKey(c.license_number.split("/")[0])]) credByKey.set(k, credByKey.has(k) && credByKey.get(k) !== c.id ? null : c.id); }
   const resolvePractitioner = (code: string | null | undefined) => (code ? credByKey.get(licenseKey(code)) ?? credByKey.get(licenseKey(code.split("/")[0])) ?? null : null);
   const licenseExpiryById = new Map(((creds ?? []) as { id: string; license_expiry_date: string | null }[]).map((c) => [c.id, c.license_expiry_date]));
   const staffDirectory = { size: (creds ?? []).length, known: (code: string) => !!resolvePractitioner(code), licenseExpiry: (code: string) => licenseExpiryById.get(resolvePractitioner(code) ?? "") ?? null };
-  const refItems = await loadReferenceItems(ctx.admin, org);
   // Danh mục VTYT trúng thầu: chỉ nạp các mã vật tư có trong file (theo lô nhỏ); chưa nạp danh mục thì các quy tắc thầu tự bỏ qua.
   const tenderCatalog: CatalogRow[] = [];
-  const lineCodes = [...new Set(normLines.map((l) => l.item_code.trim()).filter(Boolean))];
-  for (let i = 0; i < lineCodes.length; i += 200) {
-    const { data: tr } = await ctx.admin.from("bhyt_vtyt_catalog").select(CATALOG_SELECT).eq("organization_id", org).in("ma_vat_tu", lineCodes.slice(i, i + 200));
-    tenderCatalog.push(...((tr ?? []) as unknown as CatalogRow[]));
-  }
+  for (const { data: tr } of tenderParts) tenderCatalog.push(...((tr ?? []) as unknown as CatalogRow[]));
   const refDrafts = [...runReferenceChecks(normLines, { items: refItems, staff: staffDirectory }), ...runVtytTenderChecks(normLines, tenderCatalog), ...runDvktSuffixChecks(normLines), ...runEquipDeadlineChecks(normLines, refItems)];
   // Người thực hiện làm kỹ thuật ngoài phạm vi hành nghề (TT 32/2023): dùng hàm kiểm tra phạm vi đã có theo hồ sơ hành nghề + danh mục kỹ thuật của tổ chức.
   mark("tai_du_lieu_khac_tu_db");
@@ -207,9 +217,8 @@ export async function POST(request: Request) {
   mark("cai_dat_quy_tac_va_tong_ket");
   const caseRefs = [...new Set(drafts.map((d) => d.case_ref))];
   const existing = new Set<string>();
-  for (const part of chunks(caseRefs)) {
-    if (!batchId) break;
-    const { data } = await ctx.admin.from("bhyt_review_findings").select("case_ref,rule_code,item_code").eq("organization_id", org).eq("batch_id", batchId).eq("source", "IMPORT").in("case_ref", part);
+  const existParts = batchId ? await mapLimit(chunks(caseRefs), DB_CONCURRENCY, (part) => ctx.admin.from("bhyt_review_findings").select("case_ref,rule_code,item_code").eq("organization_id", org).eq("batch_id", batchId).eq("source", "IMPORT").in("case_ref", part)) : [];
+  for (const { data } of existParts) {
     for (const e of (data ?? []) as any[]) existing.add(`${String(e.case_ref).toLowerCase()}|${e.rule_code}|${String(e.item_code ?? "").toLowerCase()}`);
   }
   const isNew = (d: { case_ref: string; rule_code: string; item_code: string }) => !existing.has(`${d.case_ref.toLowerCase()}|${d.rule_code}|${d.item_code.toLowerCase()}`);
