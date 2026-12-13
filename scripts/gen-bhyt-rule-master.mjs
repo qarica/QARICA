@@ -5,6 +5,9 @@ import fs from "fs"; import path from "path"; import os from "os";
 const tmp = path.join(os.tmpdir(), `catbundle-${process.pid}.mjs`);
 await build({ entryPoints: ["src/lib/bhyt-rule-catalog.ts"], bundle: true, platform: "node", format: "esm", outfile: tmp, alias: { "@": "./src" }, logLevel: "error" });
 const cat = (await import(tmp)).buildRuleCatalog(); fs.rmSync(tmp, { force: true });
+const tmp2 = path.join(os.tmpdir(), `legalbundle-${process.pid}.mjs`);
+await build({ entryPoints: ["src/lib/bhyt-rule-legal.ts"], bundle: true, platform: "node", format: "esm", outfile: tmp2, logLevel: "error" });
+const LEGAL = (await import(tmp2)).RULE_LEGAL; fs.rmSync(tmp2, { force: true });
 const audit = fs.readFileSync("docs/bhyt/rule-audit-238.md", "utf8").split("\n");
 const secB = audit.findIndex((l) => l.startsWith("## B."));
 const rows = {};
@@ -31,13 +34,14 @@ const CHANGED = [
   [/^STAFF_|^PRACTITIONER_/, "Nguyên nhân thiếu dữ liệu tách riêng; RPC thiếu kỹ thuật → lỗi rõ."],
 ];
 const LEGAL_RE = /(Nghị định|Thông tư|Quyết định|Công văn|Luật|NĐ|TT|QĐ|CV)\s*(số\s*)?\d+[\w\/.\-]*/g;
+const LEGAL_VERIFIED = cat.filter((r) => (LEGAL[r.code] ?? []).some((b) => b.verification === "ORIGINAL_READ")).length;
 const out = [];
 out.push("# Rule Master — Rà soát chi phí BHYT (QARICA)\n");
-out.push("Sinh bằng `node scripts/gen-bhyt-rule-master.mjs` từ `buildRuleCatalog()` (238 quy tắc) + `docs/bhyt/rule-audit-238.md` + quét mã nguồn/test. **Không quy tắc nào được đánh dấu đã xác minh pháp lý**: chưa đối chiếu được văn bản gốc; `legal_source` chỉ là căn cứ do catalog/Sổ tay BHYT tự nêu, `legal_clause` và `effective_*` = *Chưa xác minh*.\n");
-out.push("Các trạng thái tách riêng: **logic kỹ thuật đã rà** · **căn cứ pháp lý đã xác minh** (không) · **mã nguồn đã sửa** · **test đã chạy** (có test tham chiếu; kèm có/không ca âm tính) · **nghiệm thu** (chưa — chờ người dùng).\n");
+out.push(`Sinh bằng \`node scripts/gen-bhyt-rule-master.mjs\` từ \`buildRuleCatalog()\` (${cat.length} quy tắc) + \`src/lib/bhyt-rule-legal.ts\` (căn cứ đã đối chiếu văn bản gốc) + \`docs/bhyt/rule-audit-238.md\` (kiểm toán 238 quy tắc gốc) + quét mã nguồn/test. **Số quy tắc có căn cứ pháp lý đã đối chiếu văn bản gốc: ${LEGAL_VERIFIED}/${cat.length}**; các quy tắc còn lại ghi "Chưa xác minh" (không có nghĩa là sai). \`legal_source\` của quy tắc chưa xác minh chỉ là căn cứ do catalog/Sổ tay BHYT tự nêu.\n`);
+out.push("Các trạng thái tách riêng: **logic kỹ thuật đã rà** · **căn cứ pháp lý đã xác minh** (chỉ quy tắc có trong `bhyt-rule-legal.ts`) · **mã nguồn đã sửa** · **test đã chạy** (có test tham chiếu; kèm có/không ca âm tính) · **nghiệm thu** (chưa — chờ người dùng).\n");
 const H = ["rule_id", "rule_name", "source_file", "function_name", "current_logic", "detected_defect", "corrected_logic", "required_fields", "reference_dependencies", "applicability", "exclusions", "legal_source", "legal_clause", "effective_from", "effective_to", "verification_status", "risk_formula", "remediation", "test_ids", "implementation_status"];
 out.push("| " + H.join(" | ") + " |"); out.push("|" + H.map(() => "---").join("|") + "|");
-const st = { noAudit: [], noTest: [], noNeg: [], changed: 0, legalByDoc: {}, noLegal: [] };
+const st = { verified: [], noAudit: [], noTest: [], noNeg: [], changed: 0, legalByDoc: {}, noLegal: [] };
 for (const r of cat) {
   const a = rows[r.code]; if (!a) st.noAudit.push(r.code);
   const p = DATA.find((x) => r.code.startsWith(x)); const id = p ? r.code.slice(p.length) : null;
@@ -58,8 +62,12 @@ for (const r of cat) {
   const legal = [canCu ? `Sổ tay BHYT v5: ${canCu}` : "", named.length ? `nêu trong mô tả: ${named.join(", ")}` : ""].filter(Boolean).join("; ") || "Chưa có căn cứ trong catalog";
   if (canCu) st.legalByDoc[canCu] = (st.legalByDoc[canCu] ?? []).concat(r.code); else if (!named.length) st.noLegal.push(r.code);
   const excl = a ? (a.logic.split(/(?<=[.;])\s+/).filter((s) => /bỏ qua|không (bắt|báo|xét|kết luận|tính)|ngoại trừ|trừ /i.test(s)).join(" ") || "Không ghi riêng trong kiểm toán") : "—";
-  const impl = `${a ? "Logic kỹ thuật đã rà" : "Chưa rà"}; ${ch.length ? "mã nguồn đã sửa trong PR #839" : "mã nguồn không đổi"}; ${hasTest ? `test: ${tr.length} file${neg ? " (có ca âm tính)" : " (CHƯA thấy ca âm tính)"}` : "CHƯA có test"}; pháp lý CHƯA xác minh; CHƯA nghiệm thu`;
-  out.push("| " + [r.code, r.label, [...sf].join("<br>") || "(không tìm thấy)", [...fn].filter(Boolean).join(", ") || "—", a ? a.logic : "(không có dòng kiểm toán)", defects.length ? defects.slice(0, 2).join(" // ") : "Không có điểm nghi ngờ ghi trong kiểm toán", ch.join(" ") || "Chưa thay đổi", a ? a.inputs : "—", a ? a.refs : "—", `${r.group} / owner ${r.owner}`, excl, legal, "Chưa xác minh", "Chưa xác minh", "Chưa xác minh", `${r.assurance.verification} → ${r.assurance.outcome}`, "amount_at_risk do hàm sinh phát hiện (null nếu thiếu đơn giá/số lượng/tỷ lệ); cộng gộp xem bhyt-risk-aggregate (giữ giá trị gốc theo từng quy tắc)", r.guide, tr.map(([f]) => path.basename(f)).join(", ") || "—", impl].map(esc).join(" | ") + " |");
+  const LB = LEGAL[r.code] ?? [];
+  const orig = LB.filter((b) => b.verification === "ORIGINAL_READ");
+  const LG = LB.length ? { src: LB.map((b) => `[${b.kind}] ${b.source}${b.note ? ` — ${b.note}` : ""}`).join("<br>"), clause: LB.map((b) => b.clause).join("<br>"), from: LB.map((b) => b.effective_from || "—").join("<br>"), status: orig.length ? "Căn cứ pháp lý: ĐÃ ĐỐI CHIẾU VĂN BẢN GỐC" + (LB.some((b) => b.verification === "PARTIAL") ? " (một phần căn cứ chưa có bản gốc)" : "") : "Căn cứ pháp lý: một phần, chưa đủ bản gốc" } : { src: "Chưa xác minh", clause: "Chưa xác minh", from: "Chưa xác minh", status: "Chưa xác minh pháp lý" };
+  if (orig.length) st.verified.push(r.code);
+  const impl = `${a ? "Logic kỹ thuật đã rà" : "Chưa rà"}; ${ch.length ? "mã nguồn đã sửa trong PR #839" : "mã nguồn không đổi"}; ${hasTest ? `test: ${tr.length} file${neg ? " (có ca âm tính)" : " (CHƯA thấy ca âm tính)"}` : "CHƯA có test"}; ${orig.length ? "pháp lý đã đối chiếu văn bản gốc" : "pháp lý CHƯA xác minh"}; CHƯA nghiệm thu`;
+  out.push("| " + [r.code, r.label, [...sf].join("<br>") || "(không tìm thấy)", [...fn].filter(Boolean).join(", ") || "—", a ? a.logic : "(không có dòng kiểm toán)", defects.length ? defects.slice(0, 2).join(" // ") : "Không có điểm nghi ngờ ghi trong kiểm toán", ch.join(" ") || "Chưa thay đổi", a ? a.inputs : "—", a ? a.refs : "—", `${r.group} / owner ${r.owner}`, excl, legal, LG.src, LG.clause, LG.from, `${LG.status} | ${r.assurance.verification} → ${r.assurance.outcome}`, "amount_at_risk do hàm sinh phát hiện (null nếu thiếu đơn giá/số lượng/tỷ lệ); cộng gộp xem bhyt-risk-aggregate (giữ giá trị gốc theo từng quy tắc)", r.guide, tr.map(([f]) => path.basename(f)).join(", ") || "—", impl].map(esc).join(" | ") + " |");
 }
 out.push("\n## Quy tắc động (INTERVAL_*) và legacy (BHXH_*) — ngoài catalog 238\n");
 out.push("| rule_id | nguồn | trạng thái |\n|---|---|---|");
@@ -72,5 +80,5 @@ out.push(`- **Không nêu căn cứ nào trong catalog** (${st.noLegal.length} q
 out.push("- Bảng MA_NHOM: đối chiếu qua nguồn thứ cấp (HL7 VN Core FHIR 0.10.0, trích Phụ lục 3 QĐ 5937; mã 19 theo QĐ 3176). Mã 5, 6, 9, 11 không có trong nguồn thứ cấp → UNKNOWN. **Cần Phụ lục 3 QĐ 5937 bản gốc.**");
 out.push("- Ngưỡng giường (4 giờ / 50% / 33%), ngày giường ban ngày/lưu, loại giường, công suất giường: **cần CV 644 / KT251 bản gốc** (chưa có trong hệ thống).");
 fs.writeFileSync("docs/bhyt-rule-master.md", out.join("\n") + "\n");
-console.log(JSON.stringify({ total: cat.length, noAudit: st.noAudit.length, noTest: st.noTest.length, noNegativeCase: st.noNeg.length, changed: st.changed, noLegalAtAll: st.noLegal.length }));
+console.log(JSON.stringify({ legallyVerified: st.verified.length, total: cat.length, noAudit: st.noAudit.length, noTest: st.noTest.length, noNegativeCase: st.noNeg.length, changed: st.changed, noLegalAtAll: st.noLegal.length }));
 if (st.noNeg.length) console.log("Không thấy ca âm tính:", st.noNeg.join(" "));

@@ -115,3 +115,47 @@ describe("T03 – quy tắc liên người bệnh được đánh giá trên to�
     expect(selectCrossRows(chunkRows([header, ...body], { maxRows: 3 }), 50)).toBeNull();
   });
 });
+
+import { buildCrossRequests } from "./bhyt-file-read";
+import { isCrossDraft } from "./bhyt-coverage";
+describe("lượt liên người bệnh chia theo họ quy tắc — không còn giới hạn tổng 3,5 MB cho nhân sự trùng giờ", () => {
+  const header = ["MA_LK", "MA_BN", "MA_DICH_VU", "TEN_DICH_VU", "NGAY_YL", "MA_NGUOI_THUC_HIEN"];
+  const body: unknown[][] = [];
+  // 60 người bệnh; 3 bác sĩ trùng giờ với hai người bệnh khác nhau ở các lô khác nhau
+  for (let i = 1; i <= 60; i++) body.push([`LK${i}`, `BN${String(i).padStart(3, "0")}`, `S${i}`, "Siêu âm ổ bụng", `2026030108${String(i % 20).padStart(2, "0")}`, `BS${(i % 20) + 1}`]);
+  const count = (rows: unknown[][]) => runAdminChecks(parseReviewLines(rows).lines).filter((f) => f.rule_code === "ADMIN_STAFF_SAME_TIME_MULTI_PATIENT").map((f) => `${f.performing_staff}|${f.order_date}|${f.case_ref}`).sort();
+  it("tổng các lượt chia theo người = một lần chạy toàn file, kể cả khi mỗi lượt rất nhỏ và khi đảo thứ tự dòng", () => {
+    const whole = count([header, ...body]);
+    expect(whole.length).toBeGreaterThan(0);
+    for (const maxBytes of [200, 600, 5000, 3_500_000]) {
+      for (const rows of [body, [...body].reverse()]) {
+        const chunks = chunkRows([header, ...rows], { maxRows: 7 });
+        const { requests, skipped } = buildCrossRequests(chunks, { maxBytes });
+        expect(skipped).toEqual([]);
+        const staffReqs = requests.filter((r) => r.family === "staff");
+        const union = staffReqs.flatMap((r) => count(r.rows));
+        expect([...new Set(union)].sort()).toEqual(whole);
+      }
+    }
+    expect(buildCrossRequests(chunkRows([header, ...body], { maxRows: 7 }), { maxBytes: 300 }).requests.filter((r) => r.family === "staff").length).toBeGreaterThan(1);
+  });
+  it("một người có quá nhiều dòng để gửi một lượt → skipped (không bỏ qua âm thầm)", () => {
+    const many: unknown[][] = Array.from({ length: 40 }, (_, i) => [`LK${i}`, `BN${i}`, `S${i}`, "Siêu âm", "202603010830", "BS1"]);
+    const r = buildCrossRequests(chunkRows([header, ...many], { maxRows: 5 }), { maxBytes: 300 });
+    expect(r.skipped.some((s) => s.family === "staff")).toBe(true);
+  });
+  it("dòng giường/công khám và dòng khớp giới hạn toàn viện được gửi theo họ riêng", () => {
+    const h2 = [...header, "MA_GIUONG", "MA_NHOM"];
+    const rows: unknown[][] = [h2, ["LK1", "BN1", "G1", "Ngày giường", "202603010800", "", "H001", "15"], ["LK2", "BN2", "XN9", "Xét nghiệm đặc biệt", "202603010800", "", "", "1"], ["LK3", "BN3", "XN1", "Xét nghiệm khác", "202603010800", "", "", "1"]];
+    const r = buildCrossRequests(chunkRows(rows, { maxRows: 1 }), { facilityLimits: [{ scope: "FACILITY_DAY", match_type: "CODE", match_value: "XN9", max_quantity: 0 }] });
+    const by = (f: string) => r.requests.filter((q) => q.family === f).flatMap((q) => q.rows.slice(1));
+    expect(by("bedexam").map((x) => x[2])).toEqual(["G1"]);
+    expect(by("limit").map((x) => x[2])).toEqual(["XN9"]);
+  });
+  it("LIMIT_EXCEEDED: chỉ nhánh toàn viện là liên người bệnh; giới hạn theo ca nằm trong lô local", () => {
+    expect(isCrossDraft({ rule_code: "LIMIT_EXCEEDED", cross: true })).toBe(true);
+    expect(isCrossDraft({ rule_code: "LIMIT_EXCEEDED" })).toBe(false);
+    expect(isCrossDraft({ rule_code: "BED_OVER_CAPACITY" })).toBe(true);
+    expect(isCrossDraft({ rule_code: "DUPLICATE_ITEM" })).toBe(false);
+  });
+});

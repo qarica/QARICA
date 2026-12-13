@@ -11,7 +11,7 @@ export type CoverageInput = {
   referenceGaps?: { rule_codes: string[]; reason: string }[];
   staffScope?: { lines: number; assessed: number; notAssessed: number; byReason: Record<string, number>; referenceMissing: string[] } | null;
   bed?: { considered: number; missingPatient: number; missingTime: number; badQuantity: number; assessed: number } | null;
-  unassessable?: Partial<Record<"age" | "death" | "interval" | "staff_same_time", number>>;
+  unassessable?: Partial<Record<"age" | "death" | "interval" | "staff_same_time" | "staff_reg_no_data" | "staff_reg_date_missing" | "staff_reg_dept_unresolved" | "staff_reg_time_unknown" | "cross_family_skipped", number>>;
   unknownDepartmentLines?: number;
   referenceExtra?: { rule_codes: string[]; reason: string }[];
   /** Số phần (chunk) file được chia khi gửi lên; >1 thì các quy tắc liên người bệnh/toàn viện chỉ đánh giá trong từng phần. */
@@ -19,6 +19,20 @@ export type CoverageInput = {
 };
 /** Quy tắc cần so sánh GIỮA các người bệnh (giường ghép, lượt giường, nhân sự trùng giờ, công suất khám, hạn mức toàn viện): chỉ đánh giá trọn vẹn khi cả file nằm trong một phần. */
 export const CROSS_PATIENT_RULES = ["BED_SHARED_UNDERPAID_RATIO", "BED_DAILY_TURNOVER_OVER_6", "BED_OVER_CAPACITY", "ADMIN_STAFF_SAME_TIME_MULTI_PATIENT", "EXAM_OVER_CAPACITY", "LIMIT_EXCEEDED"] as const;
+/**
+ * Họ quy tắc liên người bệnh và cách chia nhóm độc lập (kết quả không phụ thuộc cách chia lô):
+ *  - staff: ADMIN_STAFF_SAME_TIME_MULTI_PATIENT — khóa = người thực hiện (mỗi người độc lập) → chia được theo người.
+ *  - bedexam: giường nằm ghép/lượt giường/công suất/công khám — khóa là giường/khoa/bác sĩ nên gửi trọn bộ dòng giường & khám (không chia vì khoa có thể ánh xạ nhiều mã).
+ *  - limit: giới hạn ca/ngày TOÀN VIỆN (chỉ nhánh FACILITY_DAY); giới hạn theo ca/ngày-ca nằm trong từng lô local.
+ */
+export const CROSS_FAMILIES = {
+  staff: ["ADMIN_STAFF_SAME_TIME_MULTI_PATIENT"],
+  bedexam: ["BED_SHARED_UNDERPAID_RATIO", "BED_DAILY_TURNOVER_OVER_6", "BED_OVER_CAPACITY", "EXAM_OVER_CAPACITY"],
+  limit: ["LIMIT_EXCEEDED"],
+} as const satisfies Record<string, readonly string[]>;
+export type CrossFamily = keyof typeof CROSS_FAMILIES;
+/** Phát hiện cần thấy toàn file: quy tắc liên người bệnh, riêng LIMIT_EXCEEDED chỉ khi là giới hạn toàn viện (cross=true). */
+export const isCrossDraft = (d: { rule_code: string; cross?: boolean }): boolean => (CROSS_PATIENT_RULES as readonly string[]).includes(d.rule_code) && (d.rule_code !== "LIMIT_EXCEEDED" || d.cross === true);
 export type Coverage = {
   statuses: readonly ResultStatus[];
   rules_total: number;
@@ -36,6 +50,11 @@ const REASON: Record<string, string> = {
   death: "Hồ sơ tử vong thiếu mã người bệnh hoặc ngày ra viện nên không đánh giá được.",
   interval: "Thiếu mã người bệnh (MA_BN) hoặc ngày y lệnh nên không đánh giá được quy tắc khoảng cách liên hồ sơ.",
   staff_same_time: "Thiếu mã người bệnh nên không đánh giá được nhân sự thực hiện trùng giờ nhiều người.",
+  cross_family_skipped: "Có nhóm quy tắc liên người bệnh KHÔNG thể gửi đủ toàn file trong một lượt (quá lớn): các quy tắc đó chưa được đánh giá toàn file (INSUFFICIENT_DATA), không phải đạt.",
+  staff_reg_no_data: "Danh sách nhân sự đăng ký KCB BHYT CHƯA nạp (REFERENCE_MISSING): không đánh giá được người thực hiện có đăng ký hay không.",
+  staff_reg_date_missing: "Dòng có người thực hiện nhưng thiếu ngày thực hiện: không xét được hiệu lực đăng ký KCB BHYT.",
+  staff_reg_dept_unresolved: "Mã khoa của dòng trống hoặc ghi nhiều khoa: không so được với khoa đăng ký KCB BHYT.",
+  staff_reg_time_unknown: "Đăng ký có khung giờ/thứ nhưng dòng thiếu giờ thực hiện hoặc đăng ký thiếu thứ: không kết luận ngoài khung giờ.",
   tech_catalog_empty: "Danh mục kỹ thuật được phê duyệt theo khoa CHƯA nạp (REFERENCE_MISSING): không đánh giá được kỹ thuật chưa duyệt. Danh sách rỗng KHÔNG có nghĩa là chưa được duyệt.",
   tech_not_in_catalog: "Mã dịch vụ không tìm thấy/không ánh xạ được vào danh mục kỹ thuật (mã HIS chưa ánh xạ, mã tương đương thiếu hoặc mâu thuẫn) nên chưa kết luận kỹ thuật có được duyệt hay không. Không đồng nghĩa với 'chưa được phê duyệt'.",
   tech_dept_missing: "Dòng thiếu khoa hoặc khoa chưa ánh xạ được vào danh mục khoa nên không đối chiếu được phê duyệt theo khoa.",

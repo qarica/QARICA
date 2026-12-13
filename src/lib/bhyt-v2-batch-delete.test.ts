@@ -10,9 +10,10 @@ describe("T18 – xóa một lô nhập", () => {
   });
   it("mọi truy vấn xóa/đếm đều khóa organization_id và đúng lô; chỉ đụng 2 bảng vận hành", () => {
     const deletes = [...del.matchAll(/from\("([a-z_]+)"\)\.delete\(\)([^;]*);/g)];
-    expect(deletes.map((m) => m[1]).sort()).toEqual(["bhyt_import_batches", "bhyt_review_findings"]);
+    // Xóa nguyên tử: chỉ MỘT câu lệnh xóa dòng lô; phát hiện đi theo ON DELETE CASCADE (không có hai lệnh xóa tách rời).
+    expect(deletes.map((m) => m[1]).sort()).toEqual(["bhyt_import_batches"]);
     for (const m of deletes) expect(m[2]).toContain('eq("organization_id", ctx.organizationId)');
-    expect(deletes.find((m) => m[1] === "bhyt_review_findings")![2]).toContain('eq("batch_id", id)');
+    expect(deletes.find((m) => m[1] === "bhyt_import_batches")![2]).toContain('eq("id", id)');
   });
   it("không xóa danh mục dùng chung/cấu hình", () => {
     for (const t of ["bhyt_review_rules", "bhyt_review_rule_settings", "bhyt_department_codes", "bhyt_reference_items", "technique_", "bhyt_vtyt_catalog", "bhyt_review_limits"]) expect(del).not.toContain(t);

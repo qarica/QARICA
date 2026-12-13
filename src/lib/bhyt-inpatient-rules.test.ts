@@ -105,7 +105,7 @@ describe("tích hợp", () => {
   it("mọi quy tắc có hướng dẫn xử lý", () => { for (const k of Object.keys(INPATIENT_RULE_LABEL)) expect(caseGuide(k)).not.toBeNull(); });
   it("route gọi bộ quy tắc và nạp số giường", () => {
     const r = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
-    expect(r).toContain("runInpatientChecks(normLines, { bedsByDept })");
+    expect(r).toContain("runInpatientChecks(normLines, { bedsByDept, bedsAt");
     expect(r).toContain("loadBedsByDept");
   });
 });

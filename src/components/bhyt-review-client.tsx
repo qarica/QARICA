@@ -17,10 +17,11 @@ import { BhytReportPanel } from "@/components/bhyt-report-panel";
 import { BhytReferencePanel } from "@/components/bhyt-reference-panel";
 import { BhytVtytCatalogPanel } from "@/components/bhyt-vtyt-catalog-panel";
 import { BhytDepartmentCodesPanel } from "@/components/bhyt-department-codes-panel";
+import { BhytStaffRegistrationPanel } from "@/components/bhyt-staff-registration-panel";
 import { BhytDashboardPanel } from "@/components/bhyt-dashboard-panel";
 import { parseTopicSheets, type TopicDraft } from "@/lib/bhyt-topics";
 import { mergeCoverage, mergeRisk, newCoverageAgg, newRiskAgg, type CoverageAgg, type RiskAgg } from "@/lib/bhyt-coverage";
-import { chunkRows, pruneUnusedColumns, readHisSheets, redactIdentifiers, selectCrossRows, tagSourceRows } from "@/lib/bhyt-file-read";
+import { chunkRows, pruneUnusedColumns, readHisSheets, redactIdentifiers, buildCrossRequests, tagSourceRows } from "@/lib/bhyt-file-read";
 import { COST_TYPE_LABEL, type CostType } from "@/lib/bhyt-cost-type";
 import { TENDER_STATUS_LABEL, type TenderSummary } from "@/lib/bhyt-vtyt-tender";
 import { FINDING_STATUSES, NOTE_TEMPLATES, ISSUE_LABEL, ISSUE_TYPES, RISK_LABEL, RISK_LEVELS, STATUS_LABEL, ALLOWED_STATUSES, statusLabelFor, statusSourceOf, type Finding, type FindingStatus } from "@/lib/bhyt-review";
@@ -159,10 +160,15 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       // Kiểm tra thử không ghi gì nên gửi song song (6 phần một lượt, mỗi phần thử lại 1 lần nếu máy chủ quá tải); ghi vào sổ vẫn tuần tự để số thứ tự dòng ổn định.
       // Quy tắc LIÊN NGƯỜI BỆNH (giường ghép, công suất, nhân sự trùng giờ…) cần thấy cả file: tách thành MỘT lượt gọi riêng chứa mọi dòng liên quan;
       // các phần còn lại chạy "local". Nếu tập dòng liên quan quá lớn để gửi một lần thì giữ cách cũ ("all") và máy chủ báo rõ là chưa đánh giá toàn file.
-      const crossRows = chunks.length > 1 ? selectCrossRows(chunks) : null;
-      const scope = chunks.length > 1 && crossRows ? "local" : "all";
-      const sendChunk = async (i: number, rowsOverride?: unknown[][]) => {
-        const res = await fetch("/api/bhyt-review/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, file_name: file.name, batch_id: batchId ?? undefined, row_offset: mode === "commit" ? agg.findings : 0, chunk_total: chunks.length, scope: rowsOverride ? "cross" : scope, rows: rowsOverride ?? chunks[i], basic_salary: basicSalary.trim() || undefined, xml_standard: xmlStandard }) });
+      // Giới hạn TOÀN VIỆN (FACILITY_DAY) cần biết trước để chọn đúng các dòng khớp; lỗi tải cấu hình → không chọn được → họ "limit" ghi là chưa đánh giá.
+      let facilityLimits: { scope: string }[] = []; let limitsOk = true;
+      if (chunks.length > 1) { try { const lj = await (await fetch("/api/bhyt-review/limits")).json(); facilityLimits = ((lj.items ?? lj.limits ?? []) as { scope: string }[]).filter((x) => x.scope === "FACILITY_DAY"); } catch { limitsOk = false; } }
+      const cross = chunks.length > 1 ? buildCrossRequests(chunks, { facilityLimits: facilityLimits as never }) : null;
+      const crossSkipped = (cross?.skipped.length ?? 0) + (limitsOk ? 0 : 1);
+      const scope = chunks.length > 1 ? "local" : "all";
+      const sendChunk = async (i: number, override?: { rows: unknown[][]; family: string }) => {
+        const rowsOverride = override?.rows;
+        const res = await fetch("/api/bhyt-review/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, file_name: file.name, batch_id: batchId ?? undefined, row_offset: mode === "commit" ? agg.findings : 0, chunk_total: chunks.length, scope: rowsOverride ? "cross" : scope, family: override?.family, cross_skipped: !override && i === 0 ? crossSkipped || undefined : undefined, rows: rowsOverride ?? chunks[i], basic_salary: basicSalary.trim() || undefined, xml_standard: xmlStandard }) });
         const raw = await res.text();
         let j: any = null; try { j = JSON.parse(raw); } catch { /* máy chủ trả trang lỗi, không phải JSON */ }
         if (!res.ok) throw new Error(j?.error || (res.status === 413 ? "Một phần dữ liệu quá lớn so với giới hạn máy chủ." : res.status === 504 || res.status === 502 ? "Máy chủ xử lý quá lâu, hãy thử lại hoặc tách file nhỏ hơn." : `Máy chủ báo lỗi ${res.status}.`));
@@ -178,9 +184,11 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         for (const j of batch) merge(j);
         done = Math.min(i + parallel, chunks.length);
       }
-      if (crossRows) {
-        setProgress("Đang kiểm tra các quy tắc liên người bệnh trên toàn file…");
-        const j = await sendChunk(0, crossRows); const lines = agg.lines; merge(j); agg.lines = lines; // dòng đã đếm ở các phần; lượt này chỉ thêm phát hiện/độ phủ
+      if (cross) {
+        for (const [k, rq] of cross.requests.entries()) {
+          setProgress(`Đang kiểm tra các quy tắc liên người bệnh trên toàn file… (${k + 1}/${cross.requests.length})`);
+          const j = await sendChunk(0, rq); const lines = agg.lines; merge(j); agg.lines = lines; // dòng đã đếm ở các phần; lượt này chỉ thêm phát hiện/độ phủ
+        }
       }
       setProgress("");
       if (agg.lines === 0) throw new Error("Không đọc được dòng dữ liệu nào: kiểm tra file có cột Mã ca/Mã HSBA và Mã dịch vụ/thuốc/VTYT.");
@@ -372,6 +380,8 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
           <div className="panel-body">
               <h3>Mã khoa trong file HIS/XML</h3>
               <BhytDepartmentCodesPanel departments={departments} />
+              <h3>Nhân sự đăng ký KCB BHYT (BHXH)</h3>
+              <BhytStaffRegistrationPanel />
               <h3>Dữ liệu tham chiếu (danh mục, thiết bị, nhân sự, phim)</h3>
               <BhytReferencePanel />
               <h3>Danh mục VTYT trúng thầu (giá thầu, nhà thầu, hiệu lực)</h3>

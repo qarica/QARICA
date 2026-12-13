@@ -1,6 +1,7 @@
 import { normHeader } from "./technique-sources";
 import { csvToRows } from "./xlsx-rows";
-import { aliasColumns, findLinesHeader, itemCodeColumns, itemNameColumns, departmentColumns, locateColumns, LINE_ALIASES, SRC_ROW_HEADER } from "./bhyt-review-engine";
+import { aliasColumns, findLinesHeader, itemCodeColumns, itemNameColumns, departmentColumns, limitMatches, locateColumns, LINE_ALIASES, SRC_ROW_HEADER, type ReviewLimit } from "./bhyt-review-engine";
+import type { CrossFamily } from "./bhyt-coverage";
 import { maNhomKind } from "./bhyt-ma-nhom";
 import { locateXmlColumns } from "./bhyt-xml-standard";
 
@@ -99,6 +100,58 @@ export function selectCrossRows(allRows: unknown[][][], maxBytes = 3_500_000): u
     out.push(r);
   }
   return [...header, ...out];
+}
+
+export type CrossRequest = { family: CrossFamily; rows: unknown[][] };
+/**
+ * Dựng các lượt gọi "liên người bệnh" theo từng họ quy tắc, mỗi lượt có dòng tiêu đề + các nhóm dòng ĐỘC LẬP về mặt nghiệp vụ nên kết quả không phụ thuộc
+ * cách chia lô hay thứ tự dòng:
+ *  - staff: chia theo người thực hiện (không giới hạn tổng kích thước; mỗi lượt ≤ maxBytes; một người có quá nhiều dòng để gửi trong một lượt → ghi "skipped").
+ *  - bedexam: toàn bộ dòng giường/khám (một lượt; quá lớn → skipped, KHÔNG gửi thiếu).
+ *  - limit: dòng khớp giới hạn TOÀN VIỆN (facilityLimits) — một lượt.
+ * `skipped` liệt kê họ không gửi đủ để máy chủ ghi INSUFFICIENT_DATA rõ ràng (không bỏ qua âm thầm).
+ */
+export function buildCrossRequests(allRows: unknown[][][], opts: { facilityLimits?: ReviewLimit[]; maxBytes?: number } = {}): { requests: CrossRequest[]; skipped: { family: CrossFamily; reason: string }[] } {
+  const maxBytes = opts.maxBytes ?? 3_500_000;
+  const first = allRows.find((c) => c.length);
+  if (!first) return { requests: [], skipped: [] };
+  const h = findLinesHeader(first); const header = first.slice(0, h + 1);
+  const hdr = first[h] ?? []; const cols = locateColumns(hdr);
+  const perf = aliasColumns(hdr, LINE_ALIASES.performing_staff);
+  const staff = [...perf, ...aliasColumns(hdr, LINE_ALIASES.ordering_staff)];
+  const names = itemNameColumns(hdr); const codeCols = itemCodeColumns(hdr);
+  const cell = (r: unknown[], idx: number[]) => { for (const i of idx) { const v = String(r[i] ?? "").trim(); if (v) return v; } return ""; };
+  const limits = opts.facilityLimits ?? [];
+  const bed: unknown[][] = []; const lim: unknown[][] = []; const byStaff = new Map<string, unknown[][]>();
+  for (const c of allRows) for (const r of c.slice(findLinesHeader(c) + 1)) {
+    if (!r) continue;
+    const g = cols.group_code === undefined ? "" : maNhomKind(r[cols.group_code]);
+    const bedish = g === "BED" || g === "EXAM" || (cols.bed_code !== undefined && String(r[cols.bed_code] ?? "").trim() !== "") || names.some((i) => /giuong|kham/.test(normHeader(String(r[i] ?? ""))));
+    if (bedish) bed.push(r);
+    if (limits.length) { const line = { item_code: cell(r, codeCols), item_name: cell(r, names) || null }; if (line.item_code && limits.some((l) => limitMatches(l, line))) lim.push(r); }
+    const p = cell(r, perf).toLowerCase();
+    if (p && staff.length) byStaff.set(p, [...(byStaff.get(p) ?? []), r]);
+  }
+  const requests: CrossRequest[] = []; const skipped: { family: CrossFamily; reason: string }[] = [];
+  const size = (rows: unknown[][]) => rows.reduce((n, r) => n + JSON.stringify(r).length, 0);
+  const single = (family: CrossFamily, rows: unknown[][], what: string) => {
+    if (!rows.length) return;
+    if (size(rows) > maxBytes) skipped.push({ family, reason: `${what} vượt ${Math.round(maxBytes / 1_000_000)} MB, không gửi đủ trong một lượt` });
+    else requests.push({ family, rows: [...header, ...rows] });
+  };
+  single("bedexam", bed, "Dòng giường/công khám");
+  single("limit", lim, "Dòng thuộc giới hạn toàn viện");
+  // staff: gom các nhóm theo người vào lượt ≤ maxBytes
+  let cur: unknown[][] = []; let curBytes = 0;
+  const flush = () => { if (cur.length) requests.push({ family: "staff", rows: [...header, ...cur] }); cur = []; curBytes = 0; };
+  for (const [, rows] of [...byStaff].sort((a, b) => a[0].localeCompare(b[0]))) {
+    const b = size(rows);
+    if (b > maxBytes) { skipped.push({ family: "staff", reason: "Một người thực hiện có quá nhiều dòng để gửi trong một lượt" }); continue; }
+    if (curBytes + b > maxBytes) flush();
+    cur.push(...rows); curBytes += b;
+  }
+  flush();
+  return { requests, skipped };
 }
 
 /** Bỏ các cột mà bộ quy tắc không đọc (file XML3 của BHXH có ~107 cột, chỉ ~20 cột được dùng): payload gửi lên nhỏ hơn nhiều lần nên ít phần hơn, tải lên nhanh hơn. Giữ nguyên mọi cột nhận diện được (dòng dịch vụ, mã, chuẩn XML), nên kết quả rà soát không đổi. */

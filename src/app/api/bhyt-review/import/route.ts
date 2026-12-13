@@ -5,14 +5,15 @@ import { csvToRows } from "@/lib/xlsx-rows";
 import { MAX_SOURCE_ROWS } from "@/lib/technique-sources";
 import { equivToPl1, findLinesHeader, flaggedIssueType, flaggedRuleCode, parseFlaggedLines, parseReviewLines, runChecks, isPerformingOnlyGroup, normDeptKey, nameKey, licenseKey, type ResolverContext } from "@/lib/bhyt-review-engine";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
+import { runStaffRegistrationChecks, type StaffRegistration } from "@/lib/bhyt-staff-registration";
 import { runStaffScopeChecksDetailed } from "@/lib/bhyt-staff-scope";
-import { buildCoverage, CROSS_PATIENT_RULES } from "@/lib/bhyt-coverage";
+import { buildCoverage, CROSS_FAMILIES, isCrossDraft, type CrossFamily } from "@/lib/bhyt-coverage";
 import { buildRuleCatalog } from "@/lib/bhyt-rule-catalog";
 import { runBedDailyTurnoverChecks, runSharedBedChecks, type BedCoverage } from "@/lib/bhyt-shared-bed";
 import { applyRuleSettings } from "@/lib/bhyt-rule-catalog";
 import { aggregateRisk } from "@/lib/bhyt-risk-aggregate";
 import { parseXmlExtras, runChronicVisitTypeChecks, runXmlStandardChecks } from "@/lib/bhyt-xml-standard";
-import { deptCodeMapAt, loadBedsByDept, loadDeptCodeMap, loadDeptCodeRows, translateDeptCode } from "@/lib/bhyt-department-codes";
+import { bedsAtDay, deptCodeMapAt, loadBedRows, loadBedsByDept, loadDeptCodeMap, loadDeptCodeRows, translateDeptCode } from "@/lib/bhyt-department-codes";
 import { runExamFeeChecks } from "@/lib/bhyt-exam-fee-rules";
 import { runNoticeChecks } from "@/lib/bhyt-notice-rules";
 import { countIntervalUnassessable, runIntervalChecks } from "@/lib/bhyt-interval-rules";
@@ -96,10 +97,11 @@ async function handlePost(request: Request) {
 
   mark("doc_va_phan_tich_dong");
   const org = ctx.organizationId;
-  const [deps, deptCodeRows, bedsByDept] = await Promise.all([
+  const [deps, deptCodeRows, bedsByDept, bedRows] = await Promise.all([
     fetchAllRows<any>("danh sách khoa", (x, y) => ctx.admin.from("departments").select("id,name").eq("organization_id", org).eq("is_active", true).order("id").range(x, y)),
     loadDeptCodeRows(ctx.admin, org),
     loadBedsByDept(ctx.admin, org),
+    loadBedRows(ctx.admin, org),
   ]);
   const deptByName = new Map((deps ?? []).map((d: any) => [String(d.name).trim().toLowerCase(), d.id as string]));
   // Khớp tên khoa theo khóa chuẩn hóa (bỏ dấu, bỏ tiền tố Khoa/Phòng...): "Khoa Ung bướu" ≡ "ung bướu". Khóa trùng nhau giữa 2 khoa thì không đoán (coi như không nhận dạng).
@@ -290,20 +292,30 @@ async function handlePost(request: Request) {
       return (rpc.data ?? []) as { technique_id: string; status: string }[];
     },
   });
+  // Nhân sự đăng ký KCB BHYT (bảng có thể chưa được áp trên môi trường này → coi là CHƯA NẠP, không báo lỗi giả "không đăng ký").
+  const regLoad = await ctx.admin.from("bhyt_kcb_staff_registrations").select("staff_code,license_number,his_dept_code,scope_code,daily_from,daily_to,weekdays,valid_from,valid_to").eq("organization_id", org).limit(200000);
+  const registrations: StaffRegistration[] = regLoad.error ? [] : ((regLoad.data ?? []) as any[]).map((r) => ({ staff_code: String(r.staff_code), license_number: r.license_number ?? null, his_dept_code: String(r.his_dept_code), scope_code: r.scope_code ?? null, daily_from: r.daily_from ?? null, daily_to: r.daily_to ?? null, weekdays: (r.weekdays ?? []) as number[], valid_from: r.valid_from ?? null, valid_to: r.valid_to ?? null }));
+  const rawDeptOf = new Map(normLines.map((l, i) => [l, lines[i].department] as const));
+  const { findings: regDrafts, coverage: regCoverage } = runStaffRegistrationChecks(normLines, {
+    registrations,
+    deptCodeOf: (l) => { const raw = (rawDeptOf.get(l) ?? "").trim(); return raw && !/[;,]/.test(raw) ? raw : null; },
+    needsStaff: (l) => !isBed(l),
+  });
   // Nằm ghép / lượt giường: nhóm theo khoa; khoa chưa ánh xạ được thì dùng mã khoa gốc trong file (không bỏ qua dòng, không gộp nhầm khoa khác nhau).
   mark("kiem_tra_pham_vi_hanh_nghe");
   const bedLines = lines.map((l) => ({ ...l, department: resolveDept(l.department, l.order_date) ?? (l.department ? l.department.trim() : null) }));
   const bedCoverage: BedCoverage = { considered: 0, missingPatient: 0, missingTime: 0, badQuantity: 0, assessed: 0 };
   const bedDrafts = [...runSharedBedChecks(bedLines, isBed, bedCoverage), ...runBedDailyTurnoverChecks(bedLines, isBed)];
-  const allDrafts = dropDuplicateExamCapacity([...runChecks(normLines, ctxData), ...runExamFeeChecks(normLines), ...runNoticeChecks(normLines), ...runDataQualityChecks(normLines), ...runInpatientChecks(normLines, { bedsByDept }), ...runDvktChecks(normLines), ...refDrafts, ...scopeDrafts, ...runIntervalChecks(normLines, (topicRows ?? []) as any[]), ...xmlDrafts, ...runChronicVisitTypeChecks(xmlExtras, patientOfCase), ...bedDrafts]).map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
+  const allDrafts = dropDuplicateExamCapacity([...runChecks(normLines, ctxData), ...runExamFeeChecks(normLines), ...runNoticeChecks(normLines), ...runDataQualityChecks(normLines, { standard: String(param("xml_standard") ?? "") === "3556" ? "3556" : "3176" }), ...runInpatientChecks(normLines, { bedsByDept, bedsAt: (d, day) => bedsAtDay(bedRows, d, day) }), ...runDvktChecks(normLines), ...refDrafts, ...scopeDrafts, ...regDrafts, ...runIntervalChecks(normLines, (topicRows ?? []) as any[]), ...xmlDrafts, ...runChronicVisitTypeChecks(xmlExtras, patientOfCase), ...bedDrafts]).map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
   // Cấu hình quy tắc của tổ chức: quy tắc đã tắt không sinh phát hiện; có thể đổi mức nguy cơ (xem tab Quy tắc).
   mark("chay_bo_quy_tac");
   const ruleSettings = await fetchAllRows<any>("cấu hình quy tắc", (x, y) => ctx.admin.from("bhyt_review_rule_settings").select("rule_code,enabled,risk_override").eq("organization_id", org).order("rule_code").range(x, y));
   // Giữ NGUYÊN số tiền nguy cơ gốc của từng phát hiện; tổng hợp (cộng thẳng / cận dưới không trùng / chưa xác định) tính riêng ở `risk`.
   // Phạm vi quy tắc: "local" = mọi quy tắc trừ quy tắc liên người bệnh; "cross" = CHỈ quy tắc liên người bệnh trên toàn file (một lần gọi chứa mọi dòng liên quan); mặc định "all".
   const scopeParam = String(param("scope") ?? "all");
-  const crossSet = new Set<string>(CROSS_PATIENT_RULES);
-  const scoped = scopeParam === "local" ? allDrafts.filter((d) => !crossSet.has(d.rule_code)) : scopeParam === "cross" ? allDrafts.filter((d) => crossSet.has(d.rule_code)) : allDrafts;
+  const familyParam = String(param("family") ?? "");
+  const familyRules = new Set<string>(familyParam && familyParam in CROSS_FAMILIES ? CROSS_FAMILIES[familyParam as CrossFamily] : []);
+  const scoped = scopeParam === "local" ? allDrafts.filter((d) => !isCrossDraft(d)) : scopeParam === "cross" ? allDrafts.filter((d) => isCrossDraft(d) && (!familyRules.size || familyRules.has(d.rule_code))) : allDrafts;
   const drafts = applyRuleSettings(scoped, (ruleSettings ?? []) as never);
   const risk = aggregateRisk(drafts);
   // Độ phủ: quy tắc/dòng KHÔNG đánh giá được (thiếu tham chiếu hoặc thiếu dữ liệu) — để "không có phát hiện" không bị hiểu là "đã kiểm tra đạt".
@@ -311,7 +323,7 @@ async function handlePost(request: Request) {
     rulesTotal: buildRuleCatalog().length,
     referenceGaps: referenceGaps(normLines, { items: refItems, staff: staffDirectory }),
     staffScope: staffCoverage as never, bed: bedCoverage,
-    unassessable: { ...(ctxData.diag ?? {}), age: countAgeUnassessable(normLines), death: countDeathUnassessable(normLines), interval: countIntervalUnassessable(normLines, (topicRows ?? []) as any[]), staff_same_time: countStaffSameTimeUnassessable(normLines) },
+    unassessable: { ...(ctxData.diag ?? {}), age: countAgeUnassessable(normLines), death: countDeathUnassessable(normLines), interval: countIntervalUnassessable(normLines, (topicRows ?? []) as any[]), staff_same_time: countStaffSameTimeUnassessable(normLines), staff_reg_no_data: regCoverage.byReason.NO_REGISTRATION_DATA ?? 0, staff_reg_date_missing: regCoverage.byReason.SERVICE_DATE_MISSING ?? 0, staff_reg_dept_unresolved: regCoverage.byReason.DEPT_UNRESOLVED ?? 0, staff_reg_time_unknown: regCoverage.byReason.TIME_UNKNOWN ?? 0, cross_family_skipped: Math.max(0, Math.floor(Number(param("cross_skipped")) || 0)) },
     unknownDepartmentLines: unknownDept,
     chunkTotal: scopeParam === "all" ? Math.max(1, Math.floor(Number(param("chunk_total")) || 1)) : 1, // local/cross: phần liên người bệnh đã có lượt gọi toàn file riêng
   });

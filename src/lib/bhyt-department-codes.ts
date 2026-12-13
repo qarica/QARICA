@@ -96,3 +96,23 @@ export function suggestDepartment(hisName: string | null, departments: { id: str
   const hits = departments.filter((d) => key(d.name) === k);
   return hits.length === 1 ? hits[0].id : null;
 }
+
+export type BedRow = { dept: string; beds: number; from: string | null; to: string | null };
+/** Số giường thực kê theo khoa kèm kỳ hiệu lực (effective_from/to của mã HIS). Lỗi truy vấn → ném lỗi rõ. */
+export async function loadBedRows(admin: any, organizationId: string): Promise<BedRow[]> {
+  const data = await fetchAllRows<any>("số giường theo khoa (hiệu lực)", (a, b) => admin.from("bhyt_department_codes").select("beds_actual,effective_from,effective_to,departments(name)").eq("organization_id", organizationId).not("beds_actual", "is", null).order("id").range(a, b));
+  const out: BedRow[] = [];
+  for (const r of (data ?? []) as any[]) {
+    const name = Array.isArray(r.departments) ? r.departments[0]?.name : r.departments?.name;
+    const beds = Number(r.beds_actual);
+    if (!name || !Number.isFinite(beds) || beds <= 0) continue;
+    out.push({ dept: normDeptKey(String(name)), beds, from: r.effective_from ? String(r.effective_from).slice(0, 10) : null, to: r.effective_to ? String(r.effective_to).slice(0, 10) : null });
+  }
+  return out;
+}
+/** Tổng giường thực kê của khoa tại ngày `day` (ISO); dòng không có kỳ hiệu lực luôn có hiệu lực. null = không có cấu hình giường cho khoa tại ngày đó (không kết luận). */
+export function bedsAtDay(rows: readonly BedRow[], deptKey: string, day: string): number | null {
+  let total = 0, any = false;
+  for (const r of rows) { if (r.dept !== deptKey) continue; if ((r.from && day < r.from) || (r.to && day > r.to)) continue; total += r.beds; any = true; }
+  return any ? total : null;
+}

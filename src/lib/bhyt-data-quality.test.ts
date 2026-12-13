@@ -50,7 +50,7 @@ describe("kiểm tra chất lượng dữ liệu XML", () => {
     expect(rules([{ ...st, treat_days: 7 }])).toContain("DQ_TREAT_DAYS_MISMATCH");
     expect(rules([{ ...st, treat_days: 5 }])).not.toContain("DQ_TREAT_DAYS_MISMATCH");
     expect(rules([{ ...st, treat_days: 3 }])).toContain("DQ_TREAT_DAYS_MISMATCH");
-    expect(rules([{ ...st, treat_days: 7, visit_type: "01" }])).not.toContain("DQ_TREAT_DAYS_MISMATCH");
+    expect(rules([{ ...st, treat_days: 0, visit_type: "01" }])).not.toContain("DQ_TREAT_DAYS_MISMATCH"); // 01: chuẩn 3176 = 0, không so với khoảng ngày
     const far = { ...st, treat_days: 12, discharge_at: "2026-12-12T08:00", order_at: "2026-12-02T09:00" };
     expect(rules([far])).toContain("DQ_LAST_ORDER_FAR_BEFORE_DISCHARGE");
     expect(rules([far, { ...far, item_code: "Q", order_at: "2026-12-10T09:00" }])).not.toContain("DQ_LAST_ORDER_FAR_BEFORE_DISCHARGE");
@@ -74,6 +74,6 @@ describe("kiểm tra chất lượng dữ liệu XML", () => {
     expect(r).toEqual(expect.arrayContaining(["DQ_RESULT_BEFORE_ORDER", "DQ_INVALID_GENDER", "DQ_ZERO_TREAT_DAYS"]));
   });
   it("route gọi bộ kiểm tra này", () => {
-    expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain("runDataQualityChecks(normLines)");
+    expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain("runDataQualityChecks(normLines, {");
   });
 });

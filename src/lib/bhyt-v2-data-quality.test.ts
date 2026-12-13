@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countDeathUnassessable, runDataQualityChecks, visitKind } from "./bhyt-data-quality";
+import { countDeathUnassessable, runDataQualityChecks, treatDaysRule, visitKind } from "./bhyt-data-quality";
 import { countStaffSameTimeUnassessable, runAdminChecks } from "./bhyt-admin-rules";
 import { countIntervalUnassessable, runIntervalChecks, type IntervalTopic } from "./bhyt-interval-rules";
 import { runExamFeeChecks } from "./bhyt-exam-fee-rules";
@@ -12,13 +12,32 @@ describe("MA_LOAI_KCB: một nơi phân loại", () => {
   it("chỉ phân loại mã có căn cứ; mã khác UNKNOWN; không có → MISSING; số 0 đầu được chuẩn hóa", () => {
     expect([visitKind("03"), visitKind("3"), visitKind(" 02 "), visitKind("1"), visitKind("09")]).toEqual(["INPATIENT", "INPATIENT", "OUTPATIENT", "EXAM", "INPATIENT_UNDER_4H"]);
     expect([visitKind("04"), visitKind("05"), visitKind("06"), visitKind("07"), visitKind("08")]).toEqual(["DAY_INPATIENT", "CHRONIC_VISIT", "TYT_STAY", "MEDICATION_ONLY", "CHRONIC_SERVICE"]);
-    expect([visitKind("zz"), visitKind("10"), visitKind(null), visitKind(""), visitKind("01;03"), visitKind("03;03")]).toEqual(["UNKNOWN", "UNKNOWN", "MISSING", "MISSING", "MULTI", "INPATIENT"]);
+    expect([visitKind("zz"), visitKind("zz2"), visitKind(null), visitKind(""), visitKind("01;03"), visitKind("03;03")]).toEqual(["UNKNOWN", "UNKNOWN", "MISSING", "MISSING", "MULTI", "INPATIENT"]);
+  });
+  it("QĐ 1804 PL01: mã 10–16 là loại khác (không suy số ngày); mã 17 không tồn tại", () => {
+    for (const c of ["10", "11", "12", "13", "14", "15", "16"]) expect(visitKind(c)).toBe("OTHER_VISIT");
+    expect(visitKind("17")).toBe("UNKNOWN");
+  });
+  it("treatDaysRule theo hai chuẩn dữ liệu", () => {
+    expect([treatDaysRule("EXAM"), treatDaysRule("OUTPATIENT"), treatDaysRule("INPATIENT_UNDER_4H"), treatDaysRule("CHRONIC_VISIT"), treatDaysRule("OTHER_VISIT")]).toEqual(["ZERO", "SPAN", "ZERO", "OTHER", "NONE"]);
+    expect([treatDaysRule("OUTPATIENT", "3556"), treatDaysRule("EXAM", "3556"), treatDaysRule("INPATIENT", "3556"), treatDaysRule("MEDICATION_ONLY", "3556")]).toEqual(["OTHER", "NONE", "SPAN", "OTHER"]);
+  });
+  it("QĐ 3556: ngoại trú 02 là số ngày có DVKT nên không so với khoảng ngày; loại 09 ghi > 0 bị cảnh báo", () => {
+    const l = { ...base, admit_date: "2026-12-01", discharge_date: "2026-12-03", treat_days: 9 };
+    const q = (o: object, std: "3176" | "3556") => runDataQualityChecks([{ ...l, ...o }] as never, { standard: std }).map((f) => f.rule_code);
+    expect(q({ visit_type: "02" }, "3176")).toContain("DQ_TREAT_DAYS_MISMATCH");
+    expect(q({ visit_type: "02" }, "3556")).not.toContain("DQ_TREAT_DAYS_MISMATCH");
+    expect(q({ visit_type: "03" }, "3556")).toContain("DQ_TREAT_DAYS_MISMATCH");
+    expect(q({ visit_type: "09", treat_days: 2 }, "3556")).toContain("DQ_TREAT_DAYS_MISMATCH");
+    expect(q({ visit_type: "01", treat_days: 2 }, "3176")).toContain("DQ_TREAT_DAYS_MISMATCH");
+    expect(q({ visit_type: "01", treat_days: 2 }, "3556")).not.toContain("DQ_TREAT_DAYS_MISMATCH");
+    expect(q({ visit_type: "09", treat_days: 0 }, "3556")).not.toContain("DQ_TREAT_DAYS_MISMATCH");
   });
   it("DQ_TREAT_DAYS_MISMATCH: '3' như '03'; mã khác hoặc thiếu loại KCB không kết luận", () => {
     const l = { ...base, admit_date: "2026-12-01", discharge_date: "2026-12-03", treat_days: 9 };
     expect(dq([{ ...l, visit_type: "03" }])).toContain("DQ_TREAT_DAYS_MISMATCH");
     expect(dq([{ ...l, visit_type: "3" }])).toContain("DQ_TREAT_DAYS_MISMATCH");
-    expect(dq([{ ...l, visit_type: "07" }])).not.toContain("DQ_TREAT_DAYS_MISMATCH");
+    expect(dq([{ ...l, visit_type: "07" }])).toContain("DQ_TREAT_DAYS_MISMATCH"); // 07 chuẩn 3176 phải = 0
     // 05 = số ngày dùng thuốc, 08 = số ngày thực tế dùng DVKT → không đánh đồng với khoảng ngày vào–ra
     expect(dq([{ ...l, visit_type: "05" }])).not.toContain("DQ_TREAT_DAYS_MISMATCH");
     expect(dq([{ ...l, visit_type: "08" }])).not.toContain("DQ_TREAT_DAYS_MISMATCH");

@@ -76,9 +76,10 @@ export async function DELETE(request: Request) {
   if (clean(b.confirm) !== String(batch.label)) return NextResponse.json({ error: "Gõ đúng tên lô để xác nhận xóa." }, { status: 400 });
   const { count } = await ctx.admin.from("bhyt_review_findings").select("id", { count: "exact", head: true }).eq("organization_id", ctx.organizationId).eq("batch_id", id);
   await bhytAudit(ctx.admin, ctx.user.id, id, "BHYT_BATCH_DELETE", { label: batch.label, kind: batch.kind, period: batch.period, source_file: batch.source_file, findings: count ?? 0 }, null, "Xóa lô nhập sổ rà soát BHYT (chỉ dữ liệu vận hành của lô).");
-  const del = await ctx.admin.from("bhyt_review_findings").delete().eq("organization_id", ctx.organizationId).eq("batch_id", id);
-  if (del.error) return NextResponse.json({ error: "Không xóa được phát hiện của lô; lô được giữ nguyên." }, { status: 400 });
-  const delBatch = await ctx.admin.from("bhyt_import_batches").delete().eq("id", id).eq("organization_id", ctx.organizationId);
-  if (delBatch.error) return NextResponse.json({ error: "Đã xóa phát hiện nhưng chưa xóa được dòng lô; thử lại." }, { status: 400 });
+  // Một câu lệnh DUY NHẤT xóa dòng lô: khóa ngoại bhyt_review_findings.batch_id là ON DELETE CASCADE (đã kiểm tra trên CSDL sống: confdeltype = 'c'),
+  // nên phát hiện của lô bị xóa cùng giao dịch → không thể rơi vào trạng thái "đã xóa phát hiện nhưng còn dòng lô" hoặc ngược lại.
+  const delBatch = await ctx.admin.from("bhyt_import_batches").delete().eq("id", id).eq("organization_id", ctx.organizationId).select("id");
+  if (delBatch.error) return NextResponse.json({ error: "Không xóa được lô; dữ liệu được giữ nguyên." }, { status: 400 });
+  if (!delBatch.data?.length) return NextResponse.json({ error: "Không tìm thấy lô nhập." }, { status: 404 });
   return NextResponse.json({ ok: true, deleted_findings: count ?? 0 });
 }

@@ -1,0 +1,57 @@
+/**
+ * Căn cứ pháp lý ĐÃ ĐỐI CHIẾU VĂN BẢN GỐC cho từng quy tắc (nguồn của Rule Master). Chỉ ghi quy tắc mà văn bản gốc (và điều/khoản/phụ lục) đã được đọc trực tiếp.
+ * Quy tắc không có trong bảng này = CHƯA xác minh pháp lý (không có nghĩa là sai). Phân loại: LAW = quy định pháp luật; DATA_STANDARD = chuẩn dữ liệu của Bộ Y tế;
+ * GUIDANCE = hướng dẫn giám định/công văn; CONFIG = cấu hình cơ sở; BUSINESS = suy đoán nghiệp vụ.
+ */
+export type LegalBasis = {
+  kind: "LAW" | "DATA_STANDARD" | "GUIDANCE" | "CONFIG" | "BUSINESS";
+  /** ORIGINAL_READ = đã đọc văn bản gốc và điều khoản; PARTIAL = chỉ phần điều khoản được đọc, văn bản dẫn chiếu chưa đọc. */
+  verification: "ORIGINAL_READ" | "PARTIAL";
+  source: string;
+  clause: string;
+  effective_from: string;
+  note?: string;
+};
+const TT39 = "TT 39/2024/TT-BYT (sửa đổi, bổ sung TT 35/2016/TT-BYT)";
+const QD3556 = "QĐ 3556/QĐ-BYT ngày 18/11/2026 (sửa QĐ 3176, 4750, 130) – bảng chuẩn dữ liệu đầu ra";
+const QD1804 = "QĐ 1804/QĐ-BYT ngày 19/6/2026";
+export const RULE_LEGAL: Record<string, LegalBasis[]> = {
+  BED_MULTI_DEPT_DAY_OVER: [
+    { kind: "LAW", verification: "ORIGINAL_READ", source: TT39, clause: "Điều 4c khoản 2 (2 khoa trong ngày: mỗi khoa ½ ngày; ≥ 3 khoa: trung bình giá khoa cao nhất và thấp nhất có thời gian > 04 giờ)", effective_from: "2025-01-01" },
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 3, trường TYLE_TT_DV (khoa cao nhất và thấp nhất: số lượng 0,5, tỷ lệ 100; khoa khác: số lượng 0)", effective_from: "2026-11-18", note: "Điều 3 QĐ: có hiệu lực từ ngày ký" },
+  ],
+  BED_FOLDING_FULL_PRICE: [
+    { kind: "LAW", verification: "ORIGINAL_READ", source: TT39, clause: "Điều 4c khoản 13 (băng ca, giường gấp: 50% giá ngày giường theo từng loại chuyên khoa)", effective_from: "2025-01-01" },
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 3, TYLE_TT_DV (01 người/băng ca – giường gấp: ghi 50); MA_GIUONG chuẩn cũ: ký tự K = băng ca, giường gấp", effective_from: "2026-11-18", note: "Theo chuẩn 3556 băng ca không nhận diện bằng mã giường" },
+  ],
+  BED_SHORT_STAY: [
+    { kind: "LAW", verification: "ORIGINAL_READ", source: TT39, clause: "Điều 4c khoản 1 điểm c, d (> 04 giờ đến < 24 giờ: 01 ngày; ≤ 04 giờ: không tính ngày giường nội trú)", effective_from: "2025-01-01" },
+  ],
+  BED_STATISTICAL_EXCESS: [
+    { kind: "LAW", verification: "ORIGINAL_READ", source: TT39, clause: "Điều 4c khoản 1 điểm a, b (ngày ra − ngày vào + 1 khi tử vong/nặng xin về/chuyển tuyến; còn lại ngày ra − ngày vào)", effective_from: "2025-01-01" },
+  ],
+  BED_SHARED_UNDERPAID_RATIO: [
+    { kind: "LAW", verification: "ORIGINAL_READ", source: TT39, clause: "Điều 4c khoản 4 điểm b (2 người/giường: ½ giá; từ 3 người: ⅓ giá)", effective_from: "2025-01-01" },
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 3, TYLE_TT_DV (ghép 2: số lượng 0,5, tỷ lệ 50; ghép ≥ 3: tỷ lệ 33)", effective_from: "2026-11-18", note: "Bản gốc ghi số lượng 0,33, bản đính chính ghi 0,5 với tỷ lệ 33 — hai bản mâu thuẫn; hệ thống chỉ so TỶ LỆ, không suy số lượng" },
+    { kind: "GUIDANCE", verification: "PARTIAL", source: "CV 644/TTKS-NV, chuyên đề KT251", clause: "Điều kiện 'trùng > 4 giờ' và công thức tiền kiểm tra", effective_from: "", note: "CHƯA tìm được bản gốc; ngưỡng 4 giờ có căn cứ độc lập ở TT 39/2024 nhưng 'nằm ghép trùng > 4 giờ' là diễn giải của hướng dẫn giám định" },
+  ],
+  BED_OVER_CAPACITY: [
+    { kind: "LAW", verification: "PARTIAL", source: TT39, clause: "Điều 4c khoản 4 điểm c (thay đổi quy mô giường bệnh theo khoản 3 Điều 67 NĐ 96/2023/NĐ-CP; giường vượt thanh toán theo giá được phê duyệt)", effective_from: "2025-01-01", note: "NĐ 96/2023 chưa đọc bản gốc; số giường thực kê là cấu hình của cơ sở (Mẫu 01), không phải quy định" },
+  ],
+  DQ_TREAT_DAYS_MISMATCH: [
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 1, trường SO_NGAY_DTRI (hai bản diễn giải chồng nhau: chuẩn 3176/4750 theo từng loại KCB; chuẩn 3556 thay toàn bộ: ngày ra − ngày vào + 1, 02/08 = số ngày có DVKT, 05/07 = số ngày dùng thuốc dài nhất, 09 = 0)", effective_from: "2026-11-18", note: "Hệ thống chọn bản theo tham số xml_standard; chuẩn nào cổng giám định đang áp dụng là cấu hình, không suy" },
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD1804, clause: "Phụ lục 01 (16 mã MA_LOAI_KCB)", effective_from: "2026-06-19", note: "Thực hiện chậm nhất từ 01/8/2026" },
+  ],
+  DQ_ZERO_TREAT_DAYS: [
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 1, SO_NGAY_DTRI (như DQ_TREAT_DAYS_MISMATCH)", effective_from: "2026-11-18" },
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD1804, clause: "Phụ lục 01", effective_from: "2026-06-19" },
+  ],
+  XML_BED_CODE_FORMAT: [
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 3, trường MA_GIUONG (chuẩn cũ H/T/C/K + 3 số, nhiều giường cách ';'; chuẩn mới X.Y.ZZZ[.MAKHOA], X ∈ {H,T}, Y ∈ {1..4})", effective_from: "2026-11-18" },
+  ],
+  EXAM_PICKUP_ONLY: [
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD1804, clause: "Phụ lục 01, mã 07 (nhận thuốc theo hẹn – không thuộc trường hợp người bệnh đi khám bệnh, chữa bệnh)", effective_from: "2026-06-19" },
+  ],
+};
+/** Số quy tắc có ít nhất một căn cứ ORIGINAL_READ. */
+export const legallyVerifiedRuleCount = () => Object.values(RULE_LEGAL).filter((b) => b.some((x) => x.verification === "ORIGINAL_READ")).length;

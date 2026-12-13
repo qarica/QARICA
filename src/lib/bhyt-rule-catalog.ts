@@ -8,6 +8,7 @@ import { LAB_DRUG_RULE_CODES } from "./bhyt-lab-drug-rules";
 import { NOTICE_RULE_LABEL } from "./bhyt-notice-rules";
 import { PTTT_CDHA_RULE_CODES } from "./bhyt-pttt-cdha-rules";
 import { REFERENCE_RULE_CODES } from "./bhyt-reference-rules";
+import { STAFF_REGISTRATION_RULE_LABEL } from "./bhyt-staff-registration";
 import { RULE_LABEL } from "./bhyt-rule-labels";
 import type { FindingDraft } from "./bhyt-review-engine";
 import { RULE_GUIDE_OVERRIDES, RULE_META } from "./bhyt-rule-meta";
@@ -32,7 +33,7 @@ const GROUPS: { id: string; title: string; labels: Record<string, string> }[] = 
   { id: "examfee", title: "Công khám", labels: EXAM_FEE_RULE_LABEL as Record<string, string> },
   { id: "labdrug", title: "Xét nghiệm, thuốc, vật tư y tế, máu", labels: { ...LAB_DRUG_RULE_CODES, ...tenderLabels("labdrug") } },
   { id: "pttt", title: "Phẫu thuật thủ thuật và chẩn đoán hình ảnh", labels: PTTT_CDHA_RULE_CODES },
-  { id: "ref", title: "Đối chiếu danh mục tham chiếu", labels: { ...REFERENCE_RULE_CODES, ...tenderLabels("ref") } },
+  { id: "ref", title: "Đối chiếu danh mục tham chiếu", labels: { ...REFERENCE_RULE_CODES, ...STAFF_REGISTRATION_RULE_LABEL, ...tenderLabels("ref") } },
   { id: "admin", title: "Hành chính, kê đơn và thời gian", labels: ADMIN_RULE_CODES },
   { id: "dvkt", title: "Dịch vụ kỹ thuật không thanh toán đồng thời", labels: DVKT_RULE_CODES as Record<string, string> },
   { id: "notice", title: "Thông báo của BHXH/Bộ Y tế", labels: NOTICE_RULE_LABEL as Record<string, string> },
