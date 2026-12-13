@@ -149,12 +149,14 @@ export async function POST(request: Request) {
     return { his, nq };
   });
   for (const { his, nq } of priceParts) {
+    if (his.error || nq.error) throw new Error("Không tải được danh mục ánh xạ hoặc giá BHYT.");
     for (const h of (his.data ?? []) as any[]) if (h.ref_code) refOf.set(String(h.code).toLowerCase(), String(h.ref_code));
     for (const n of (nq.data ?? []) as any[]) addPrice(n.code, n.price_bhyt);
   }
   const refCodes = [...new Set([...refOf.values()])];
   const refParts = await mapLimit(chunks(refCodes), DB_CONCURRENCY, (part) => ctx.admin.from("technique_source_records").select("code,price_bhyt").eq("organization_id", org).eq("source", "NQ_PRICE").in("code", part));
   for (const nq of refParts) {
+    if (nq.error) throw new Error("Không tải được giá BHYT theo mã tương đương.");
     for (const n of (nq.data ?? []) as any[]) addPrice(n.code, n.price_bhyt);
   }
   const pl1Of = new Map<string, string>();
@@ -171,13 +173,15 @@ export async function POST(request: Request) {
   const catalogId = new Map<string, string>();
   const performingOnly = new Set<string>(); // mã PL1 thuộc chương cận lâm sàng
   const catParts = await mapLimit(chunks(pl1Codes), DB_CONCURRENCY, (part) => ctx.admin.from("technique_catalog_items").select("id,code,group_name").eq("organization_id", org).eq("is_active", true).in("code", part));
-  for (const { data } of catParts) {
+  for (const { data, error } of catParts) {
+    if (error) throw new Error("Không tải được danh mục kỹ thuật.");
     for (const t of (data ?? []) as any[]) { catalogId.set(String(t.code).toLowerCase(), t.id); if (isPerformingOnlyGroup(t.group_name)) performingOnly.add(String(t.code).toLowerCase()); }
   }
   const deptNameById = new Map((deps ?? []).map((d: any) => [d.id as string, String(d.name).trim().toLowerCase()]));
   const approvedByTech = new Map<string, Set<string>>();
   const apprParts = await mapLimit(chunks([...catalogId.values()]), DB_CONCURRENCY, (part) => ctx.admin.from("technique_department_approvals").select("technique_id,department_id").eq("organization_id", org).eq("status", "APPROVED").in("technique_id", part));
-  for (const { data } of apprParts) {
+  for (const { data, error } of apprParts) {
+    if (error) throw new Error("Không tải được danh mục kỹ thuật được phê duyệt theo khoa.");
     for (const a of (data ?? []) as any[]) { const s = approvedByTech.get(a.technique_id) ?? new Set<string>(); const n = deptNameById.get(a.department_id); if (n) s.add(n); approvedByTech.set(a.technique_id, s); }
   }
   for (const [code, pl1] of pl1Of) { if (performingOnly.has(pl1.toLowerCase())) (ctxData.skipDeptCheck ??= new Set()).add(code); const id = catalogId.get(pl1.toLowerCase()); if (id) ctxData.approvedDepartments.set(code, approvedByTech.get(id) ?? new Set()); }
@@ -192,12 +196,13 @@ export async function POST(request: Request) {
   const xmlDrafts = runXmlStandardChecks(xmlExtras, { basicSalary, standard: String(param("xml_standard") ?? "") === "3556" ? "3556" : "3176" });
   const lineCodes = [...new Set(normLines.map((l) => l.item_code.trim()).filter(Boolean))];
   // Bốn nguồn độc lập (chuyên đề, hồ sơ hành nghề, danh mục tham chiếu, danh mục thầu theo mã) tải cùng lúc thay vì nối đuôi.
-  const [{ data: topicRows }, { data: creds }, refItems, tenderParts] = await Promise.all([
+  const [{ data: topicRows }, { data: creds, error: credentialError }, refItems, tenderParts] = await Promise.all([
     ctx.admin.from("bhyt_review_topics").select("code,name,error_type,cost_codes,min_interval_days").eq("organization_id", org).eq("is_active", true).not("min_interval_days", "is", null).limit(2000),
     ctx.admin.from("practitioner_credentials").select("id,license_number,license_expiry_date").eq("organization_id", org).not("license_number", "is", null).limit(10000),
     loadReferenceItems(ctx.admin, org),
     mapLimit(chunks(lineCodes, 200), DB_CONCURRENCY, (part) => ctx.admin.from("bhyt_vtyt_catalog").select(CATALOG_SELECT).eq("organization_id", org).in("ma_vat_tu", part)),
   ]);
+  if (credentialError) throw new Error("Không tải được danh mục hồ sơ hành nghề.");
   const patientOfCase = new Map<string, string>();
   for (const l of lines) if (l.patient_code && !patientOfCase.has(l.case_ref.toLowerCase())) patientOfCase.set(l.case_ref.toLowerCase(), l.patient_code);
   // Truy người chỉ định/thực hiện: nối mã hành nghề trong file với hồ sơ hành nghề đã quản lý (khớp số CCHN).
