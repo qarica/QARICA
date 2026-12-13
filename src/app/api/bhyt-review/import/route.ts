@@ -203,7 +203,15 @@ export async function POST(request: Request) {
   // Truy người chỉ định/thực hiện: nối mã hành nghề trong file với hồ sơ hành nghề đã quản lý (khớp số CCHN).
   const credByKey = new Map<string, string | null>();
   for (const c of (creds ?? []) as { id: string; license_number: string }[]) { for (const k of [licenseKey(c.license_number), licenseKey(c.license_number.split("/")[0])]) credByKey.set(k, credByKey.has(k) && credByKey.get(k) !== c.id ? null : c.id); }
-  const resolvePractitioner = (code: string | null | undefined) => (code ? credByKey.get(licenseKey(code)) ?? credByKey.get(licenseKey(code.split("/")[0])) ?? null : null);
+  const resolvePractitioner = (code: string | null | undefined) => {
+    if (!code) return null;
+    const exact = licenseKey(code);
+    if (!exact) return null;
+    // An ambiguous exact match must not fall back to a shorter license key.
+    if (credByKey.has(exact)) return credByKey.get(exact) ?? null;
+    const short = licenseKey(code.split("/")[0]);
+    return short ? credByKey.get(short) ?? null : null;
+  };
   const licenseExpiryById = new Map(((creds ?? []) as { id: string; license_expiry_date: string | null }[]).map((c) => [c.id, c.license_expiry_date]));
   const staffDirectory = { size: (creds ?? []).length, known: (code: string) => !!resolvePractitioner(code), licenseExpiry: (code: string) => licenseExpiryById.get(resolvePractitioner(code) ?? "") ?? null };
   // Danh mục VTYT trúng thầu: chỉ nạp các mã vật tư có trong file (theo lô nhỏ); chưa nạp danh mục thì các quy tắc thầu tự bỏ qua.
@@ -216,6 +224,7 @@ export async function POST(request: Request) {
     resolvePractitioner, pl1Of, catalogId,
     checkScope: async (pid, techniqueIds) => {
       const rpc = await ctx.admin.rpc("qlcl_practice_scope_check_v1", { p_organization_id: org, p_credential_id: pid, p_technique_ids: techniqueIds });
+      if (rpc.error) throw new Error("Không thể kiểm tra phạm vi hành nghề; vui lòng thử lại.");
       return (rpc.data ?? []) as { technique_id: string; status: string }[];
     },
   });
