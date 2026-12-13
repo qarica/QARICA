@@ -14,6 +14,7 @@ export type LegalBasis = {
 };
 const TT39 = "TT 39/2024/TT-BYT (sửa đổi, bổ sung TT 35/2016/TT-BYT)";
 const QD3556 = "QĐ 3556/QĐ-BYT ngày 18/11/2026 (sửa QĐ 3176, 4750, 130) – bảng chuẩn dữ liệu đầu ra";
+const TT20 = "TT 20/2022/TT-BYT (danh mục thuốc BHYT)";
 const QD1804 = "QĐ 1804/QĐ-BYT ngày 19/6/2026";
 export const RULE_LEGAL: Record<string, LegalBasis[]> = {
   BED_MULTI_DEPT_DAY_OVER: [
@@ -60,6 +61,37 @@ export const RULE_LEGAL: Record<string, LegalBasis[]> = {
   ],
   EXAM_PICKUP_ONLY: [
     { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD1804, clause: "Phụ lục 01, mã 07 (nhận thuốc theo hẹn – không thuộc trường hợp người bệnh đi khám bệnh, chữa bệnh)", effective_from: "2026-06-19" },
+  ],
+  // --- Đối chiếu ngày 13/12/2026: TT 20/2022/TT-BYT (bản OCR từ Drive, thứ tự cột nhiễu) và TT 24/2025/TT-BYT (đọc đầy đủ). Danh sách ICD cho phép là ánh xạ của QARICA → PARTIAL. ---
+  DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE: [
+    { kind: "LAW", verification: "PARTIAL", source: TT20, clause: "Phụ lục I, Zoledronic acid: ung thư di căn xương (BV hạng ĐB/I/II); loãng xương tại BV Lão khoa TW và khoa cơ xương khớp BV hạng ĐB/I", effective_from: "2022-12-01", note: "Bản OCR; ánh xạ ICD là của QARICA." },
+  ],
+  DRUG_INDIC_RITUXIMAB_NOT_NHL: [
+    { kind: "LAW", verification: "PARTIAL", source: TT20, clause: "Phụ lục I, Rituximab: u lympho không Hodgkin tế bào B có CD20 dương tính", effective_from: "2022-12-01", note: "Bản OCR; chưa kiểm tra điều kiện CD20 từ dữ liệu HIS." },
+  ],
+  DRUG_INDIC_GLUTATHIONE_OUT_OF_SCOPE: [
+    { kind: "LAW", verification: "PARTIAL", source: TT20, clause: "Phụ lục I, Glutathion (tiêm): sau xạ trị, điều trị ung thư bằng cisplatin/carboplatin; thanh toán 50%", effective_from: "2022-12-01", note: "Tỷ lệ 50% chưa được mô hình hóa." },
+  ],
+  DRUG_INDIC_MYCOPHENOLATE_NOT_TRANSPLANT: [
+    { kind: "LAW", verification: "PARTIAL", source: TT20, clause: "Phụ lục I, Mycophenolat: theo HDSD/hướng dẫn chẩn đoán điều trị; ghép tạng; viêm thận lupus và hội chứng thận hư không đáp ứng/kháng/không dung nạp corticoid", effective_from: "2022-12-01", note: "Cơ sở 'theo HDSD' không kiểm tra được bằng ICD → chỉ cảnh báo cần đối chiếu." },
+  ],
+  DRUG_INDIC_TACROLIMUS_OUT_OF_SCOPE: [
+    { kind: "LAW", verification: "PARTIAL", source: TT20, clause: "Phụ lục I, Tacrolimus (uống/tiêm): như Mycophenolat; dạng dùng ngoài là mục riêng", effective_from: "2022-12-01", note: "Bản OCR; dạng dùng ngoài được loại khỏi quy tắc." },
+  ],
+  DRUG_INDIC_IMMUNE_GLOBULIN_OUT_OF_SCOPE: [
+    { kind: "LAW", verification: "PARTIAL", source: TT20, clause: "Phụ lục I, Globulin miễn dịch: ITP kháng corticoid, Guillain-Barré, Kawasaki, suy giảm miễn dịch, tay-chân-miệng nặng, MIS-C; thanh toán 30%", effective_from: "2022-12-01", note: "Tỷ lệ 30% chưa được mô hình hóa." },
+  ],
+  VTYT_TOTAL_OVER_45_SALARY: [
+    { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Điều 1 khoản 3a: trần 45 tháng lương cơ sở/lần sử dụng DVKT; không áp cho thiết bị có mức thanh toán tại cột 5 Phụ lục 01 TT 04/2017; nhân theo mức hưởng", effective_from: "2025-09-01", note: "HIS không liên kết VTYT→DVKT và không có cột 5 PL01 → chỉ cảnh báo, không quy ra tiền." },
+  ],
+  VTYT_IOL_OVER_PRICE_CAP: [
+    { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Mức thanh toán tối đa thủy tinh thể nhân tạo 3.000.000 đ", effective_from: "2025-09-01", note: "Chưa đối chiếu điều kiện áp dụng theo mức hưởng/loại IOL trên dữ liệu HIS." },
+  ],
+  VTYT_STENT_MULTI_PAYMENT: [
+    { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Stent phủ thuốc mạch vành: thứ 2 = ½ giá mua ≤ 18.000.000 đ; thứ 3–4 = ⅓ ≤ 12.000.000 đ; thứ 5 không thanh toán", effective_from: "2025-09-01", note: "Nhận diện stent theo tên dịch vụ." },
+  ],
+  REF_VTYT_PAY_SEPARATELY: [
+    { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Điều 2 khoản 2: bãi bỏ khoản 6 Điều 3 và cụm 'Không thanh toán riêng' ở cột Ghi chú PL01 TT 04/2017 từ 01/09/2025", effective_from: "2025-09-01", note: "Quy tắc chỉ áp cho đợt điều trị ra viện trước 01/09/2025." },
   ],
 };
 /** VERIFIED chỉ khi MỌI căn cứ ghi cho quy tắc đều đã đọc văn bản gốc (ORIGINAL_READ); còn một căn cứ PARTIAL → PARTIAL; không có căn cứ → UNVERIFIED. */

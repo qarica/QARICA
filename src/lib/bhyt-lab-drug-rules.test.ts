@@ -161,7 +161,7 @@ describe("TT 24/2025 trần 45 tháng lương cơ sở", () => {
     expect(basicSalaryOn("2026-06-30")).toBe(2_340_000);
     expect(basicSalaryOn("2026-07-01")).toBe(2_530_000);
     const f = (l: object[]) => runLabDrugChecks(l as never).filter((x) => x.rule_code === "VTYT_TOTAL_OVER_45_SALARY");
-    expect(f([line({ amount: 110_000_000 })])[0].amount_at_risk).toBe(110_000_000 - 105_300_000);
+    expect(f([line({ amount: 110_000_000 })])[0].amount_at_risk).toBeNull();
     expect(f([line({ amount: 105_300_000 })])).toEqual([]);
     expect(f([line({ amount: 110_000_000, order_date: "2026-08-01" })])).toEqual([]);
     expect(f([line({ amount: 60_000_000, item_code: "A" }), line({ amount: 60_000_000, item_code: "B" })]).length).toBe(1);

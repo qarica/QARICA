@@ -219,7 +219,7 @@ describe("DVKT hút dẫn lưu màng phổi / hút đờm ống thông kín", ()
     expect(f).toHaveLength(1); expect(f[0].amount_at_risk).toBe(100000);
     expect(codes([pl(), pl({ order_date: "2026-03-02" })])).not.toContain("DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY");
   });
-  const closed = (q = 1) => L("Hút đờm qua ống nội khí quản bằng ống thông kín", { quantity: q, unit_price: 11100, amount: 11100 * q });
+  const closed = (q = 1, o: object = {}) => L("Hút đờm qua ống nội khí quản bằng ống thông kín", { quantity: q, unit_price: 11100, amount: 11100 * q, ...o });
   const bed = (q: number) => L("Ngày giường hồi sức", { group_code: "15", quantity: q, unit_price: 500000, amount: 500000 * q });
   it("ống thông kín: có thở máy → không báo thiếu thiết bị; không có → báo", () => {
     expect(codes([closed(), L("Thở máy xâm nhập")])).not.toContain("DVKT_CLOSED_SUCTION_NO_AIRWAY_DEVICE");
@@ -229,6 +229,19 @@ describe("DVKT hút dẫn lưu màng phổi / hút đờm ống thông kín", ()
     expect(codes([closed(4), bed(9), L("Thở máy")])).toContain("DVKT_CLOSED_SUCTION_OVER_BED_DAYS");
     expect(codes([closed(3), bed(9), L("Thở máy")])).not.toContain("DVKT_CLOSED_SUCTION_OVER_BED_DAYS");
     expect(codes([closed(9), L("Thở máy")])).not.toContain("DVKT_CLOSED_SUCTION_OVER_BED_DAYS");
+  });
+  it("ngày lẻ: 2 ngày giường vẫn cần 1 ống (làm tròn lên) → 1 ống không báo, 2 ống báo; 7 ngày → tối đa 3 ống", () => {
+    expect(codes([closed(1), bed(2), L("Thở máy")])).not.toContain("DVKT_CLOSED_SUCTION_OVER_BED_DAYS");
+    expect(codes([closed(2), bed(2), L("Thở máy")])).toContain("DVKT_CLOSED_SUCTION_OVER_BED_DAYS");
+    expect(codes([closed(3), bed(7), L("Thở máy")])).not.toContain("DVKT_CLOSED_SUCTION_OVER_BED_DAYS");
+    expect(codes([closed(4), bed(7), L("Thở máy")])).toContain("DVKT_CLOSED_SUCTION_OVER_BED_DAYS");
+  });
+  it("giờ vào–ra viện dài hơn ngày giường ghi → dùng số ngày lớn hơn (không báo oan); báo nếu có thì không tính tiền, thiếu số lượng không kết luận", () => {
+    const withTime = (n: number) => [closed(n, { admit_at: "2026-03-01 08:00", discharge_at: "2026-03-10 08:00" }), bed(3), L("Thở máy")];
+    expect(codes(withTime(3))).not.toContain("DVKT_CLOSED_SUCTION_OVER_BED_DAYS"); // 9 ngày theo giờ → tối đa 3 ống
+    const f = run([closed(5), bed(9), L("Thở máy")]).find((x) => x.rule_code === "DVKT_CLOSED_SUCTION_OVER_BED_DAYS");
+    expect(f?.amount_at_risk ?? null).toBeNull(); expect(f?.description).toContain("thay ống");
+    expect(codes([closed(5, { quantity: null }), bed(9), L("Thở máy")])).not.toContain("DVKT_CLOSED_SUCTION_OVER_BED_DAYS");
   });
 });
 
@@ -291,5 +304,19 @@ describe("chuyên đề tth: BNP/Pro-BNP, CK-MB, PIVKA, Coombs, Colistin theo th
     expect(codes([col("2026-01-01")])).not.toContain("DRUG_AGE_COLISTIN_UNDER_2_MONTHS"); // ~2,3 tháng
     expect(codes([col(null)])).not.toContain("DRUG_AGE_COLISTIN_UNDER_2_MONTHS");
     expect(countAgeUnassessable([col(null)] as never)).toBe(1);
+  });
+});
+
+describe("TT 20/2022 PL I: mở rộng chỉ định hợp lệ", () => {
+  it("Mycophenolat: lupus/thận hư (theo PL I) không bị báo; ICD khác vẫn báo", () => {
+    for (const icd of ["M32.1", "N04.1", "N08.5"]) expect(codes([L("Mycophenolat mofetil 500mg", { icd })])).not.toContain("DRUG_INDIC_MYCOPHENOLATE_NOT_TRANSPLANT");
+    expect(codes([L("Mycophenolat mofetil 500mg", { icd: "J20" })])).toContain("DRUG_INDIC_MYCOPHENOLATE_NOT_TRANSPLANT");
+  });
+  it("Immune globulin: MIS-C (M35.8) không bị báo", () => {
+    expect(codes([L("Immune globulin 5g/100ml", { icd: "M35.8" })])).not.toContain("DRUG_INDIC_IMMUNE_GLOBULIN_OUT_OF_SCOPE");
+  });
+  it("Tacrolimus dùng ngoài (thuốc mỡ) không áp quy tắc đường uống/tiêm", () => {
+    expect(codes([L("Tacrolimus 0,1% thuốc mỡ bôi", { icd: "J20" })])).not.toContain("DRUG_INDIC_TACROLIMUS_OUT_OF_SCOPE");
+    expect(codes([L("Tacrolimus 1mg", { icd: "J20" })])).toContain("DRUG_INDIC_TACROLIMUS_OUT_OF_SCOPE");
   });
 });

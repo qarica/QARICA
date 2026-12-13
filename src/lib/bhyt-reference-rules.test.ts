@@ -19,7 +19,9 @@ describe("danh mục thuốc/VTYT của cơ sở + hạng bệnh viện", () => 
   });
   it("danh mục chưa nạp thì không kết luận", () => { expect(rules([L("Thuốc A", { item_code: "99", group_code: "4" })])).toEqual([]); });
   it("VTYT không thanh toán riêng, cần phẫu thuật, vượt định mức", () => {
-    expect(rules([L("Gạc", { item_code: "V1", group_code: "10" })], items)).toEqual(["REF_VTYT_PAY_SEPARATELY"]);
+    expect(rules([L("Gạc", { item_code: "V1", group_code: "10", order_date: "2025-03-01" })], items)).toEqual(["REF_VTYT_PAY_SEPARATELY"]);
+    expect(rules([L("Gạc", { item_code: "V1", group_code: "10", order_date: "2025-10-01" })], items)).toEqual([]);
+    expect(rules([L("Gạc", { item_code: "V1", group_code: "10" })], items)).toEqual([]);
     expect(rules([L("Chỉ", { item_code: "V2", group_code: "10", quantity: 3 })], items).sort()).toEqual(["REF_VTYT_NO_PROCEDURE", "REF_VTYT_OVER_LIMIT"]);
     expect(rules([L("Chỉ", { item_code: "V2", group_code: "10" }), L("Phẫu thuật cắt ruột thừa", { group_code: "8" })], items)).toEqual([]);
   });
