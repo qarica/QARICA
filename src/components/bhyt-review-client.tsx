@@ -10,7 +10,7 @@ import { BhytRulesPanel } from "@/components/bhyt-rules-panel";
 import { RULE_LABEL } from "@/lib/bhyt-rule-labels";
 import { INPATIENT_RULE_LABEL } from "@/lib/bhyt-inpatient-rules";
 import { DVKT_RULE_CODES } from "@/lib/bhyt-dvkt-rules";
-import { detectFileKind, isLinesSheet, type FileKind } from "@/lib/bhyt-file-detect";
+import { detectFileKind, isLinesSheet, type FileKind, hasInsurerEvidence } from "@/lib/bhyt-file-detect";
 import { BhytLookupPanel } from "@/components/bhyt-lookup-panel";
 import { BhytReportPanel } from "@/components/bhyt-report-panel";
 import { BhytReferencePanel } from "@/components/bhyt-reference-panel";
@@ -87,6 +87,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [today, setToday] = useState<Today | null>(null);
   const [detected, setDetected] = useState<FileKind | null>(null);
   const [forceKind, setForceKind] = useState<"LINES" | "INSURER" | null>(null);
+  const [noReason, setNoReason] = useState(false); // đang ở chế độ BHXH báo lỗi nhưng file không có cột lý do BHXH
   const [q, setQ] = useState("");
   const [staff, setStaff] = useState("");
   const [people, setPeople] = useState<Record<string, Person>>({});
@@ -134,7 +135,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
 
   const [basicSalary, setBasicSalary] = useState("");
   const [xmlStandard, setXmlStandard] = useState<"3176" | "3556">("3176");
-  async function runImport(mode: "preview" | "commit") {
+  async function runImport(mode: "preview" | "commit", override?: "LINES" | "INSURER") {
     const file = fileRef.current?.files?.[0];
     if (!file) { setMsg({ tone: "error", text: "Chọn file xuất từ HIS (.xlsx hoặc .csv)." }); return; }
     if (mode === "commit" && !pending && !window.confirm("Ghi các ca nghi sai lệch vào sổ rà soát thành một lô mới? Mỗi file là một lô riêng; cùng ca ở file khác vẫn hiện riêng trong lô đó.")) return;
@@ -145,8 +146,9 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       setProgress("Đang đọc file…");
       const sheets = await readHisSheets(file);
       let kind = detectFileKind(sheets);
-      if ((kind === "LINES" || kind === "INSURER") && forceKind) kind = forceKind;
+      if ((kind === "LINES" || kind === "INSURER") && (override ?? forceKind)) kind = (override ?? forceKind)!;
       setDetected(kind);
+      setNoReason(kind === "INSURER" && !hasInsurerEvidence(sheets));
       if (mode === "commit" && (kind === "INSURER" || kind === "LINES")) { const err = importFieldsError(); if (err) throw new Error(err); }
       if (kind === "INSURER") { await handleInsurer(sheets, mode, file.name); return; }
       if (kind === "TOPICS") { await handleTopics(sheets, file.name, mode); return; }
@@ -367,8 +369,9 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
             {(detected === "LINES" || detected === "INSURER") && (preview || pending) && importFieldsError() ? <p className="tiny" role="status"><strong>Để ghi vào sổ còn thiếu:</strong> {importFieldsError()}</p> : null}
             {progress ? <p className="tiny" role="status" aria-live="polite">{progress}</p> : null}
             {detected === "LINES" || detected === "INSURER" ? (
-              <p className="tiny">Đã hiểu đây là {detected === "INSURER" ? "file BHXH báo lỗi (mỗi sheet một chuyên đề; bộ quy tắc vẫn dò trên mọi dòng)" : "file dòng dịch vụ xuất từ HIS (rà soát tự động)"}. <button type="button" className="button small secondary" disabled={busy} onClick={() => { setForceKind(detected === "INSURER" ? "LINES" : "INSURER"); setPreview(null); setPending(null); setInsurer(null); setDetected(null); setMsg({ tone: "success", text: "Đã đổi cách hiểu file. Bấm “Kiểm tra thử” lại." }); }}>Không đúng? Hiểu là {detected === "INSURER" ? "file HIS" : "file BHXH báo lỗi"}</button></p>
+              <p className="tiny">Đã hiểu đây là {detected === "INSURER" ? "file BHXH báo lỗi (mỗi sheet một chuyên đề; bộ quy tắc vẫn dò trên mọi dòng)" : "file dòng dịch vụ xuất từ HIS (rà soát tự động)"}. <button type="button" className="button small secondary" disabled={busy} onClick={() => { setForceKind(detected === "INSURER" ? "LINES" : "INSURER"); setPreview(null); setPending(null); setInsurer(null); setDetected(null); setNoReason(false); setMsg({ tone: "success", text: "Đã đổi cách hiểu file. Bấm “Kiểm tra thử” lại." }); }}>Không đúng? Hiểu là {detected === "INSURER" ? "file HIS" : "file BHXH báo lỗi"}</button></p>
             ) : null}
+            {detected === "INSURER" && noReason ? <div className="alert warning" role="status"><strong>File này không có cột lý do BHXH, có thể là bảng chi phí HIS.</strong> Bạn có muốn chạy bộ quy tắc không? <button type="button" className="button small primary" disabled={busy} onClick={() => { setForceKind("LINES"); setNoReason(false); setPreview(null); setPending(null); setInsurer(null); runImport("preview", "LINES"); }}>Chạy bộ 238 quy tắc (file HIS)</button></div> : null}
             {insurer ? <div className="table-wrap"><table><thead><tr><th>Chuyên đề (sheet)</th><th>Dòng</th><th>Ca nêu</th></tr></thead><tbody>{insurer.map((t) => <tr key={t.topic}><td>{t.topic}</td><td>{t.lines.toLocaleString("vi-VN")}</td><td>{t.findings.toLocaleString("vi-VN")}</td></tr>)}</tbody></table></div> : null}
             {preview ? (
               <div className="bhyt-preview" aria-live="polite">
