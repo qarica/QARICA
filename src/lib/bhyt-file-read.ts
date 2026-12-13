@@ -1,6 +1,7 @@
 import { normHeader } from "./technique-sources";
 import { csvToRows } from "./xlsx-rows";
-import { findLinesHeader, locateColumns } from "./bhyt-review-engine";
+import { findLinesHeader, itemCodeColumns, locateColumns } from "./bhyt-review-engine";
+import { locateXmlColumns } from "./bhyt-xml-standard";
 
 // Đọc file xuất từ HIS ngay trên trình duyệt rồi gửi lên theo từng phần nhỏ: file lớn (hàng chục nghìn dòng) vượt giới hạn 4,5 MB
 // của máy chủ nếu gửi nguyên file (lỗi 413 FUNCTION_PAYLOAD_TOO_LARGE). Mọi hàm ở đây thuần (không đụng DOM) để kiểm thử.
@@ -69,6 +70,16 @@ export function chunkRows(rows: unknown[][], opts: { maxRows?: number; maxBytes?
   }
   if (cur.length) chunks.push([...header, ...cur]);
   return chunks;
+}
+
+/** Bỏ các cột mà bộ quy tắc không đọc (file XML3 của BHXH có ~107 cột, chỉ ~20 cột được dùng): payload gửi lên nhỏ hơn nhiều lần nên ít phần hơn, tải lên nhanh hơn. Giữ nguyên mọi cột nhận diện được (dòng dịch vụ, mã, chuẩn XML), nên kết quả rà soát không đổi. */
+export function pruneUnusedColumns(rows: unknown[][]): unknown[][] {
+  const h = findLinesHeader(rows);
+  const header = rows[h] ?? [];
+  const keep = new Set<number>([...Object.values(locateColumns(header)), ...itemCodeColumns(header), ...Object.values(locateXmlColumns(header))].filter((i): i is number => typeof i === "number"));
+  if (!keep.size || keep.size >= header.length) return rows;
+  const idx = [...keep].sort((a, b) => a - b);
+  return rows.map((r) => (r ? idx.map((i) => r[i] ?? null) : r));
 }
 
 /** Trình duyệt: đọc .xlsx/.csv thành dòng ô. */
