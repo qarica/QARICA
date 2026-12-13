@@ -21,9 +21,13 @@ export async function runStaffScopeChecks(lines: ReviewLine[], deps: StaffScopeD
   for (const [pid, techs] of techByPractitioner) {
     const ids = [...techs.keys()];
     for (let offset = 0; offset < ids.length; offset += 300) {
-    for (const r of await deps.checkScope(pid, ids.slice(offset, offset + 300))) {
+    const requested = ids.slice(offset, offset + 300);
+    const results = await deps.checkScope(pid, requested);
+    const returned = new Set(results.map(r => r.technique_id));
+    if (requested.some(id => !returned.has(id))) throw new Error("Kết quả tra phạm vi hành nghề chưa đầy đủ.");
+    for (const r of results) {
       if (r.status !== "OUT_OF_SCOPE") continue;
-      for (const l of techs.get(r.technique_id) ?? []) out.push({ case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code: "REF_STAFF_OUT_OF_SCOPE", issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: l.amount ?? null, description: `Người thực hiện thực hiện "${l.item_name}" không có trong phạm vi hành nghề đã cấu hình (TT 32/2023/TT-BYT); cần văn bản cho phép của người chịu trách nhiệm chuyên môn (khoản 3 Điều 10 NĐ 96/2023) kèm chứng nhận đào tạo/chuyển giao kỹ thuật.` });
+      for (const l of techs.get(r.technique_id) ?? []) out.push({ case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code: "REF_STAFF_OUT_OF_SCOPE", issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: l.amount ?? null, description: `Kỹ thuật "${l.item_name}" không có trong phạm vi hành nghề đã cấu hình của người thực hiện (TT 32/2023/TT-BYT); cần văn bản cho phép của người chịu trách nhiệm chuyên môn (khoản 3 Điều 10 NĐ 96/2023) kèm chứng nhận đào tạo/chuyển giao kỹ thuật.` });
     }
     }
   }
