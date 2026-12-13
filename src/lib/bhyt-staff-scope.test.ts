@@ -29,6 +29,19 @@ describe("performer scope regression", () => {
     expect(findings).toHaveLength(301);
     expect(checkScope).toHaveBeenCalledTimes(2);
   });
+  it("checks practitioners beyond the first 400", async () => {
+    const lines = Array.from({ length: 401 }, (_, i) => ({
+      ...line("case-" + i), performing_staff: "synthetic-" + i,
+    }));
+    const checkScope = vi.fn(async () => [{ technique_id: "t1", status: "OUT_OF_SCOPE" }]);
+    const findings = await runStaffScopeChecks(lines, {
+      resolvePractitioner: code => code ?? null,
+      pl1Of: new Map([["test-1", "pl1"]]),
+      catalogId: new Map([["pl1", "t1"]]), checkScope,
+    });
+    expect(findings).toHaveLength(401);
+    expect(checkScope).toHaveBeenCalledTimes(401);
+  });
   it("propagates lookup failure instead of reporting no violations", async () => {
     await expect(runStaffScopeChecks([line("a")], {
       resolvePractitioner: () => "p1", pl1Of: new Map([["test-1", "pl1"]]),
