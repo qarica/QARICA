@@ -34,3 +34,15 @@ describe("bằng chứng thực thi theo quy tắc (evaluated)", () => {
     expect(x?.status).toBe("INSUFFICIENT_DATA");
   });
 });
+
+describe("evaluated: quy tắc đặc thù và XML", () => {
+  const ln = (name: string, o: object = {}) => ({ case_ref: "C", patient_code: "P", department: "K", icd: "J20", item_code: "X", item_name: name, quantity: 1, unit_price: 1, amount: 1, order_date: "2026-03-01", ...o }) as never;
+  it("DVKT/thông báo đặc thù có khóa: 0 khi không có dòng thuộc đối tượng, >0 khi có", () => {
+    const ev = ruleEvaluated([ln("Nội soi dạ dày"), ln("Siêu âm tuyến giáp")], { scope: "all" });
+    expect(ev.ENDOSCOPY_DIAG_WITH_INTERVENTION).toBe(1); expect(ev.THYROID_US_WITH_NECK_US).toBe(1); expect(ev.DENGUE_NS1_AND_ANTIBODY).toBe(0);
+  });
+  it("file không có cột XML: quy tắc XML_* không được tính là đã đánh giá", () => {
+    expect(ruleEvaluated([ln("Khám")], { scope: "all", hasXml: false }).XML_TOTAL_BALANCE).toBe(0);
+    expect(ruleEvaluated([ln("Khám")], { scope: "all", hasXml: true }).XML_TOTAL_BALANCE).toBe(1);
+  });
+});

@@ -11,7 +11,7 @@ import { limitMatches, normDeptKey, type ReviewLimit, type ReviewLine } from "./
 import { isBed, isExam } from "./bhyt-inpatient-rules";
 import { isAdminExamLine } from "./bhyt-admin-rules";
 import { isFoldingBedCode, physicalBedKey } from "./bhyt-bed-code";
-export type CrossIndexEntry = { r: string; b?: string; d?: string; e?: string[]; x?: string; s?: string; n?: number };
+export type CrossIndexEntry = { r: string; b?: string; d?: string; e?: string[]; x?: string; s?: string; n?: number; /** Ngày y lệnh của dòng công khám (để chia nhóm bàn khám quá lớn theo ngày — quy tắc công khám tính độc lập từng ngày). */ y?: string };
 export type PartFamily = "bedshared" | "capacity" | "exam" | "limit";
 export type PartItem = { family: PartFamily; srcs: string[]; own?: { from: string; to: string } };
 
@@ -76,9 +76,17 @@ export function planCross(index: CrossIndexEntry[], size: (src: string) => numbe
     const find = (x: string): string => { let p = parent.get(x) ?? x; if (p !== x) { p = find(p); parent.set(x, p); } return p; };
     const rows = index.filter((e) => e.e?.length);
     for (const e of rows) { for (const k of e.e!) if (!parent.has(k)) parent.set(k, k); for (const k of e.e!.slice(1)) { const a = find(e.e![0]), b = find(k); if (a !== b) parent.set(b, a); } }
-    const m = new Map<string, string[]>(); for (const e of rows) { const k = find(e.e![0]); (m.get(k) ?? m.set(k, []).get(k)!).push(e.r); }
+    const m = new Map<string, string[]>(); const byRoot = new Map<string, CrossIndexEntry[]>();
+    for (const e of rows) { const k = find(e.e![0]); (m.get(k) ?? m.set(k, []).get(k)!).push(e.r); (byRoot.get(k) ?? byRoot.set(k, []).get(k)!).push(e); }
     const { bins, oversize } = pack([...m], size, maxBytes); push("exam", bins);
-    for (const [k] of oversize) skipped.push({ family: "exam", reason: `Nhóm bàn khám/bác sĩ "${k}" có quá nhiều dòng để gửi trong một lượt` });
+    for (const [k] of oversize) {
+      // Thành phần liên thông quá lớn: công khám tính độc lập từng ngày → chia theo ngày (mỗi ngày giữ đủ mọi dòng của thành phần trong ngày đó).
+      const es = byRoot.get(k)!; const days = new Map<string, string[]>();
+      let noDay = false; for (const e of es) { if (!e.y) { noDay = true; break; } (days.get(e.y) ?? days.set(e.y, []).get(e.y)!).push(e.r); }
+      if (noDay) { skipped.push({ family: "exam", reason: `Nhóm bàn khám/bác sĩ "${k}" có quá nhiều dòng để gửi trong một lượt` }); continue; }
+      const dp = pack([...days], size, maxBytes); push("exam", dp.bins);
+      for (const [d] of dp.oversize) skipped.push({ family: "exam", reason: `Công khám ngày ${d} của nhóm bàn khám/bác sĩ "${k}" vượt giới hạn một lượt` });
+    }
   }
   // capacity: theo khoa; khoa quá lớn chia theo cửa sổ ngày có sở hữu
   {
@@ -110,7 +118,7 @@ export function buildCrossIndex(normLines: ReviewLine[], bedLines: ReviewLine[],
     }
     if ((isExam(l) || isAdminExamLine(l)) && l.order_date) {
       const keys = [l.ordering_staff, l.performing_staff].map((x) => String(x ?? "").trim().toLowerCase()).filter(Boolean);
-      if (keys.length) e.e = [...new Set(keys)];
+      if (keys.length) { e.e = [...new Set(keys)]; e.y = l.order_date.slice(0, 10); }
     }
     if (l.order_date && facilityLimits.some((m) => limitMatches(m, l))) e.x = l.order_date;
     if (e.b || e.d || e.e || e.x) out.push(e);

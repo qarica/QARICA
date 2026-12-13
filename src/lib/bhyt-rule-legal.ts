@@ -93,6 +93,22 @@ export const RULE_LEGAL: Record<string, LegalBasis[]> = {
   REF_VTYT_PAY_SEPARATELY: [
     { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Điều 2 khoản 2: bãi bỏ khoản 6 Điều 3 và cụm 'Không thanh toán riêng' ở cột Ghi chú PL01 TT 04/2017 từ 01/09/2025", effective_from: "2025-09-01", note: "Quy tắc chỉ áp cho đợt điều trị ra viện trước 01/09/2025." },
   ],
+  // --- Đối chiếu bản gốc QĐ 3556 Bảng 1 (file Excel đính kèm QĐ, đọc lại 13/12/2026) ---
+  XML_ICD_MAIN_MULTIPLE: [
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 1, MA_BENH_CHINH: chỉ ghi 01 mã bệnh chính", effective_from: "2026-11-18" },
+  ],
+  XML_ICD_SECONDARY_OVER_12: [
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 1, MA_BENH_KT: ghi tối đa 12 mã bệnh kèm theo", effective_from: "2026-11-18" },
+  ],
+  XML_ICD_SEPARATOR: [
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 1, MA_BENH_KT: nhiều mã phân cách bằng dấu chấm phẩy \";\"", effective_from: "2026-11-18" },
+  ],
+  DQ_INVALID_GENDER: [
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 1, GIOI_TINH: 1 nam; 2 nữ; 3 chưa xác định", effective_from: "2026-11-18" },
+  ],
+  XML_TOTAL_BALANCE: [
+    { kind: "DATA_STANDARD", verification: "PARTIAL", source: QD3556, clause: "Bảng 1, T_TONGCHI_BV/T_TONGCHI_BH/T_BNTT/T_BNCCT/T_BHTT: tổng các bảng XML2 và XML3", effective_from: "2026-11-18", note: "Công thức đẳng thức cân đối mà quy tắc dùng là suy luận của QARICA từ định nghĩa các trường; chưa có điều khoản nêu đẳng thức đó (T_BNCCT_LK và trường hợp cùng chi trả > 6 TLCS làm đổi công thức)." },
+  ],
 };
 /** VERIFIED chỉ khi MỌI căn cứ ghi cho quy tắc đều đã đọc văn bản gốc (ORIGINAL_READ); còn một căn cứ PARTIAL → PARTIAL; không có căn cứ → UNVERIFIED. */
 export const legalStatusOfBases = (b: LegalBasis[] | undefined): "VERIFIED" | "PARTIAL" | "UNVERIFIED" =>

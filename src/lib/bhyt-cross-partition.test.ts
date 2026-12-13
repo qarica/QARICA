@@ -91,3 +91,19 @@ describe("họ giường ghép / công khám: hợp các phân vùng = cả file
   });
   it("ADMIN_EXAM_OVER_65_PER_DESK được xem là quy tắc liên người bệnh", () => expect(isCrossDraft({ rule_code: "ADMIN_EXAM_OVER_65_PER_DESK" })).toBe(true));
 });
+
+describe("planCross — thành phần bàn khám quá lớn được chia theo ngày", () => {
+  it("không còn skipped; mỗi ngày nằm trọn trong một phân vùng; hợp = chạy cả file", () => {
+    const ex: any[] = [];
+    for (let d = 0; d < 6; d++) for (let i = 0; i < 70; i++) ex.push({ ...base, case_ref: `E${d}_${i}`, patient_code: `P${d}_${i}`, department: "Khám", item_code: "K1", item_name: "Khám bệnh", group_code: "13", order_date: day(d), ordering_staff: "bs1", performing_staff: "bs1", line_id: `R0.${d * 100 + i + 1}-x` });
+    const count = (ls: any[]) => runAdminChecks(ls as never).filter((f) => f.rule_code === "ADMIN_EXAM_OVER_65_PER_DESK").length;
+    const whole = count(ex); expect(whole).toBe(30);
+    const idx = buildCrossIndex(ex as never, ex as never, []);
+    const { items, skipped } = planCross(idx, bytes, 8000); // cả thành phần = 420 dòng×100 > 8000; một ngày = 70×100 = 7000
+    expect(skipped).toEqual([]);
+    const parts = items.filter((i) => i.family === "exam"); expect(parts.length).toBeGreaterThan(1);
+    expect(parts.reduce((n, p) => n + count(ex.filter((l) => p.srcs.includes(srcOfLineId(l.line_id)!))), 0)).toBe(whole);
+    // một ngày vượt giới hạn → skipped, có báo
+    expect(planCross(idx, bytes, 5000).skipped.some((s) => s.family === "exam")).toBe(true);
+  });
+});
