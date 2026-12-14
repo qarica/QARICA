@@ -302,7 +302,7 @@ export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }
 };
 
 const norm = (l: ReviewLine) => normHeader(l.item_name ?? "");
-const amountOf = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
+import { lineAmount as amountOf } from "./bhyt-excess";
 const dayNum = (iso: string) => Math.floor(Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) / 86_400_000);
 const sameDay = (a: ReviewLine, b: ReviewLine) => !!a.order_date && !!b.order_date && a.order_date.slice(0, 10) === b.order_date.slice(0, 10);
 /** Mức lương cơ sở là mức chung toàn quốc theo Nghị định của Chính phủ (không khác theo tỉnh/thành); tra theo ngày sử dụng dịch vụ. 2.340.000: NĐ 73/2024 (từ 01/7/2024); 2.530.000: NĐ 161/2026 (từ 01/7/2026). Khi có nghị định mới chỉ thêm dòng vào bảng. */

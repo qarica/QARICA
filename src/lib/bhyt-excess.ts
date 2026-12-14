@@ -9,7 +9,8 @@ export const qtyKnown = (ls: ReviewLine[]): { known: ReviewLine[]; unknown: numb
 };
 
 const nonnegative = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0;
-const amountOf = (l: ReviewLine): number | null => {
+/** Thành tiền dòng, nguồn DUY NHẤT cho mọi engine: số hữu hạn ≥ 0; thành tiền có nhưng hỏng → null; thiếu thành tiền thì đơn giá × số lượng HỢP LỆ; thiếu số lượng → null (KHÔNG mặc định 1). */
+export const lineAmount = (l: ReviewLine): number | null => {
   if (l.amount !== null && l.amount !== undefined) return nonnegative(l.amount) ? l.amount : null;
   const q = qtyOf(l);
   if (q === null || !nonnegative(l.unit_price)) return null;
@@ -23,7 +24,7 @@ const amountOf = (l: ReviewLine): number | null => {
  */
 export function excessByLine(ls: ReviewLine[], allowed: number): { l: ReviewLine; amount: number | null }[] {
   if (!nonnegative(allowed)) return [];
-  const items = ls.map((l) => { const q = qtyOf(l); const a = amountOf(l); return { l, q: q ?? 0, up: a !== null && q !== null && nonnegative(a / q) ? a / q : null }; });
+  const items = ls.map((l) => { const q = qtyOf(l); const a = lineAmount(l); return { l, q: q ?? 0, up: a !== null && q !== null && nonnegative(a / q) ? a / q : null }; });
   items.sort((x, y) => (y.up ?? -1) - (x.up ?? -1));
   let left = allowed;
   const out: { l: ReviewLine; amount: number | null }[] = [];

@@ -136,7 +136,7 @@ const FEMALE_ONLY = /\b(tu cung|buong trung|am dao|am ho|co tu cung|phan phu|sie
 const MALE_ONLY = /\b(tuyen tien liet|tinh hoan|tinh hoang|biu|duong vat|bao quy dau|tinh dich|tinh duc|thung tinh|ong dan tinh)\b/;
 
 const norm = (l: ReviewLine) => normHeader(l.item_name ?? "");
-const amountOf = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
+import { lineAmount as amountOf } from "./bhyt-excess";
 const genderOf = (g: string | null | undefined): "M" | "F" | null => { const t = normHeader(g ?? ""); return t === "1" || t === "nam" ? "M" : t === "2" || t === "nu" ? "F" : null; };
 const validDay = (day?: string | null): day is string => !!day && /^\d{4}-\d{2}-\d{2}$/.test(day) &&
   Number.isFinite(Date.parse(day)) && new Date(day).toISOString().slice(0, 10) === day;

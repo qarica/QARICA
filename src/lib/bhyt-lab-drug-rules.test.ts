@@ -260,3 +260,14 @@ describe("6.68 Cartridge Xpert trong cơ cấu giá xét nghiệm", () => {
     expect(rules([xn])).not.toContain("LAB_PAIR_XPERT_CARTRIDGE_IN_PRICE");
   });
 });
+
+describe("thành tiền: không mặc định số lượng = 1", () => {
+  it("thiếu thành tiền và số lượng → tiền nguy cơ null (không lấy đơn giá); thành tiền hỏng → null; đủ → đúng", () => {
+    const amt = (o: object) => runLabDrugChecks([L("Thở máy"), L("Oxy y tế", o as never)]).find((f) => f.rule_code === "LAB_PAIR_OXYGEN_WITH_VENTILATOR")?.amount_at_risk;
+    expect(amt({ unit_price: 500, quantity: null, amount: null })).toBeNull();
+    expect(amt({ unit_price: 500, quantity: 2, amount: NaN })).toBeNull();
+    expect(amt({ unit_price: 500, quantity: 2, amount: -1 })).toBeNull();
+    expect(amt({ unit_price: 500, quantity: 2, amount: null })).toBe(1000);
+    expect(amt({ unit_price: 500, quantity: 2, amount: 900 })).toBe(900);
+  });
+});

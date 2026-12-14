@@ -66,7 +66,7 @@ export const PTTT_CDHA_RULE_GUIDE: Record<string, { title: string; todo: string 
 };
 
 const norm = (l: ReviewLine) => normHeader(l.item_name ?? "");
-const amountOf = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
+import { lineAmount as amountOf } from "./bhyt-excess";
 const dayNum = (iso: string) => Math.floor(Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) / 86_400_000);
 const CONTRAST_DRUG = /(thuoc can quang|iohexol|iopamidol|iodixanol|iopromide|ioversol|iomeprol|ultravist|omnipaque|visipaque|optiray|iopamiro|xenetix|telebrix|gadolinium|dotarem|magnevist|gadovist)/;
 const mk = (l: ReviewLine, rule_code: string, risk: FindingDraft["risk_level"], description: string, amount: number | null = amountOf(l)): FindingDraft => ({

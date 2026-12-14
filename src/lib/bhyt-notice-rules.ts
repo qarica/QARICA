@@ -22,7 +22,7 @@ export type NoticeRuleCode = keyof typeof NOTICE_RULE_LABEL;
 
 const k = (l: ReviewLine) => normHeader(`${l.item_name ?? ""}`); // giữ cả phần trong ngoặc (khác nameKey)
 const code = (l: ReviewLine) => l.item_code.toLowerCase();
-const amountOf = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
+import { lineAmount as amountOf } from "./bhyt-excess";
 
 const isIntervEndo = (l: ReviewLine) => /noi soi/.test(k(l)) && /(cat polyp|cam mau|lay di vat|can thiep)/.test(k(l)) && !/mui|xoang/.test(k(l));
 /** Nội soi can thiệp cùng cơ quan với nội soi chẩn đoán đại/trực tràng: tên phải nêu rõ đại/trực/sigma; nội soi can thiệp dạ dày hoặc không nêu cơ quan thì không ghép. */

@@ -70,7 +70,7 @@ export const OUTPATIENT_PRESCRIBING_KINDS: ReadonlySet<VisitKind> = new Set<Visi
 const GENDER_OK = new Set(["1", "2", "3", "nam", "nu", "nữ", "chua xac dinh", "chưa xác định"]);
 const MIN_STAY_MINUTES = 240;
 
-const amountOf = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : null);
+import { lineAmount as amountOf } from "./bhyt-excess";
 const dayOf = (v: string | null | undefined) => (v ? v.slice(0, 10) : null);
 const hasHour = (v: string | null | undefined) => !!v && v.length > 10;
 
