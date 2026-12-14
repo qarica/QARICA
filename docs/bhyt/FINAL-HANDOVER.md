@@ -31,3 +31,16 @@ Branch `chatgpt/bhyt-v2-core-fixes` (PR #839, base `main`). Nhánh làm việc c
 ## Lệnh tiếp tục
 `cd /home/user/QARICA && git fetch origin chatgpt/bhyt-v2-core-fixes && git checkout -B bhyt-v2 FETCH_HEAD && npm ci && npx tsc --noEmit && npx vitest run`.
 Postgres cục bộ: `initdb` + `pg_ctl` (xem `scripts/bhyt-db/`), áp stub + migration `*bhyt*` theo thứ tự rồi chạy `two-org-security.sql`.
+
+## Cập nhật 14/12/2026 — bằng chứng toàn engine, phần ký, phiên bản, cửa sổ giường
+
+**Đã làm (có test):**
+- `EvidenceRecorder` ghi bằng chứng tại điểm thực thi cho MỌI engine (core, khám, dữ liệu, nội trú, tham chiếu, nhân sự, khoảng cách, XML, giường). Test `bhyt-evidence-engines.test.ts` xác nhận mọi mã quy tắc trong catalog đều `ran`.
+- Bất biến: applicable = evaluated + insufficient + reference_missing; failed + passed = evaluated; failed đếm theo đối tượng duy nhất (không theo số phát hiện). Bằng chứng mâu thuẫn bị loại.
+- Máy chủ ký từng phần bằng chứng (HMAC); `PATCH batches` không tin bằng chứng do client khai, chỉ cộng các phần đã xác minh; thiếu/giả/trùng/không đủ phần → hạ `integrity` → quy tắc chuyển INSUFFICIENT_DATA.
+- `config_version` băm từ nội dung thật (danh mục, giá, định mức, cấu hình, tham chiếu); `logic_hash` tự sinh từ 21 file engine (`node scripts/gen-bhyt-logic-manifest.mjs` — BẮT BUỘC chạy lại sau khi sửa engine, test sẽ fail nếu cũ); lưu commit SHA + snapshot cấu hình.
+- Giường quá lớn một lượt: chia theo cửa sổ SỞ HỮU theo ngày bắt đầu dòng; mỗi cửa sổ mang theo mọi dòng giao với khoảng ngày của dòng mình sở hữu → không mất chồng lấn qua nửa đêm; hợp các cửa sổ = chạy cả giường (test ngẫu nhiên 3 seed). Dòng không có ngày bắt đầu chỉ ghi nhận thiếu dữ liệu; không vừa giới hạn → báo skipped có lý do.
+- Dòng neo của BED_DAILY_TURNOVER chọn xác định (không phụ thuộc thứ tự/phân vùng).
+
+**Còn hạn chế (trung thực):** UI chưa test trên trình duyệt; test hai tổ chức mới ở tầng DB; hạn mức theo ngày >3,5 MB vẫn bị bỏ qua có báo; tổng bằng chứng cửa sổ cross có thể đếm trùng dòng chồng lấn (không ảnh hưởng trạng thái); 251/279 quy tắc chưa xác minh pháp lý; PL3 QĐ 5937 không đọc được; nghiệp vụ P1 (amoxi-clav, Famotidin, fluoroquinolone, gene/GPB/H. pylori, CT/MRI, thở máy/oxy, hóa chất, PHCN, HSTC/HSCC, Phaco, YHCT, ngày giường quanh PT) và rà soát công thức tiền rủi ro theo từng quy tắc CHƯA làm; migration 000003–000007 chưa áp lên production.
+**Không merge**: chưa đủ cổng an toàn (xem trên); PR #839 giữ DRAFT.
