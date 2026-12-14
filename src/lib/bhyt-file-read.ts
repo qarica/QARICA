@@ -49,6 +49,9 @@ export function pickLinesSheet(sheets: { sheet?: string; data: unknown[][] }[]):
   return best;
 }
 
+const utf8Encoder = new TextEncoder();
+const jsonBytes = (value: unknown) => utf8Encoder.encode(JSON.stringify(value)).byteLength;
+
 /** Chia thành các phần (mỗi phần lặp lại dòng tiêu đề), KHÔNG cắt ngang một ca: các quy tắc theo ca/ngày cần đủ dòng của ca. */
 export function chunkRows(rows: unknown[][], opts: { maxRows?: number; maxBytes?: number } = {}): unknown[][][] {
   const maxRows = opts.maxRows ?? 4000, maxBytes = opts.maxBytes ?? 2_500_000;
@@ -75,16 +78,20 @@ export function chunkRows(rows: unknown[][], opts: { maxRows?: number; maxBytes?
     if (!group.patient) group.patient = patient;
     group.rows.push(r);
   }
-  const encoder = new TextEncoder();
-  const headerBytes = encoder.encode(JSON.stringify(header)).byteLength;
+  const headerBytes = jsonBytes(header);
+  const rowLimit = Math.min(6000, 6020 - header.length);
+  const byteLimit = 3_500_000;
   let cur: unknown[][] = [], bytes = headerBytes, previous = "";
   const ordered = Array.from(groups.values());
   if (cols.patient_code !== undefined) ordered.sort((a, b) => a.patient < b.patient ? -1 : a.patient > b.patient ? 1 : 0);
   for (const group of ordered) {
-    const size = group.rows.reduce((n, row) => n + encoder.encode(JSON.stringify(row)).byteLength + 1, 0);
+    const size = group.rows.reduce((n, row) => n + jsonBytes(row) + 1, 0);
+    if (group.rows.length > rowLimit || headerBytes + size > byteLimit) {
+      throw new Error("Một ca vượt giới hạn gửi (" + rowLimit + " dòng hoặc 3,5 MB kể cả tiêu đề). Hãy kiểm tra mã ca và các cột dữ liệu trước khi nhập lại.");
+    }
     const samePatient = !!group.patient && previous === group.patient;
     const overflow = cur.length + group.rows.length > maxRows || bytes + size > maxBytes;
-    const hardOverflow = cur.length + group.rows.length > maxRows * 3 || bytes + size > maxBytes * 2;
+    const hardOverflow = cur.length + group.rows.length > Math.min(rowLimit, maxRows * 3) || bytes + size > Math.min(byteLimit, maxBytes * 2);
     if (cur.length && (hardOverflow || (overflow && !samePatient))) {
       chunks.push([...header, ...cur]);
       cur = []; bytes = headerBytes;
@@ -116,7 +123,7 @@ export function selectCrossRows(allRows: unknown[][][], maxBytes = 3_500_000): u
     const bedish = g === "BED" || g === "EXAM" || (cols.bed_code !== undefined && String(r[cols.bed_code] ?? "").trim() !== "") || names.some((i) => /giuong|kham/.test(normHeader(String(r[i] ?? ""))));
     const hasStaff = staff.some((i) => String(r[i] ?? "").trim() !== "");
     if (!bedish && !hasStaff) continue;
-    bytes += JSON.stringify(r).length; if (bytes > maxBytes) return null;
+    bytes += (jsonBytes(r) + 1); if (bytes > maxBytes) return null;
     out.push(r);
   }
   return [...header, ...out];
@@ -130,7 +137,7 @@ export type CrossRequest = { family: CrossFamily; rows: unknown[][]; own?: { fro
 /** Cắt các dòng của MỘT người theo ngày: mỗi phần ≤ maxBytes, mang theo ngày liền trước; null nếu một ngày (cùng ngày liền trước) vẫn quá lớn hoặc không có cột ngày. */
 export function splitStaffByDay(rows: unknown[][], dateIdx: number | undefined, maxBytes: number): unknown[][][] | null {
   if (dateIdx === undefined) return null;
-  const sz = (r: unknown[]) => JSON.stringify(r).length;
+  const sz = (r: unknown[]) => (jsonBytes(r) + 1);
   const byDay = new Map<string, unknown[][]>();
   for (const r of rows) { const raw = String(r[dateIdx] ?? "").trim(); const d = /^\d{8,14}$/.test(raw) ? raw.slice(0, 8) : raw.slice(0, 10); if (!d) return null; byDay.set(d, [...(byDay.get(d) ?? []), r]); }
   const days = [...byDay.keys()].sort();
@@ -159,10 +166,10 @@ export function buildCrossRequests(allRows: unknown[][][], opts: { maxBytes?: nu
   for (const c of allRows) for (const r of c.slice(findLinesHeader(c) + 1)) {
     if (!r) continue;
     const p = cell(r, perf).toLowerCase();
-    if (p) byStaff.set(p, [...(byStaff.get(p) ?? []), r]);
+    if (p) { const group = byStaff.get(p) ?? []; group.push(r); byStaff.set(p, group); }
   }
   const requests: CrossRequest[] = []; const skipped: { family: CrossFamily; reason: string }[] = [];
-  const size = (rows: unknown[][]) => rows.reduce((n, r) => n + JSON.stringify(r).length, 0);
+  const size = (rows: unknown[][]) => rows.reduce((n, r) => n + (jsonBytes(r) + 1), 0);
   let cur: unknown[][] = []; let curBytes = 0;
   const flush = () => { if (cur.length) requests.push({ family: "staff", rows: [...header, ...cur] }); cur = []; curBytes = 0; };
   for (const [, rows] of [...byStaff].sort((a, b) => a[0].localeCompare(b[0]))) {
@@ -191,7 +198,7 @@ export function buildPartitionRequests(allRows: unknown[][][], index: CrossIndex
   for (const c of allRows) {
     const hh = findLinesHeader(c); const src = (c[hh] ?? []).findIndex((x) => String(x ?? "").trim() === SRC_ROW_HEADER);
     if (src < 0) continue;
-    for (const r of c.slice(hh + 1)) { const k = String(r?.[src] ?? "").trim(); if (k) { bySrc.set(k, r); sizeOf.set(k, JSON.stringify(r).length); } }
+    for (const r of c.slice(hh + 1)) { const k = String(r?.[src] ?? "").trim(); if (k) { bySrc.set(k, r); sizeOf.set(k, (jsonBytes(r) + 1)); } }
   }
   const plan = planCross(index, (k) => sizeOf.get(k) ?? 0, maxBytes);
   const requests: CrossRequest[] = plan.items.map((it) => ({ family: it.family, own: it.own, rows: [...header, ...it.srcs.map((k) => bySrc.get(k)).filter((r): r is unknown[] => !!r)] }));

@@ -166,3 +166,16 @@ describe("nhập HIS – toàn vẹn ca khi chia lô", () => {
     console.log("[HIS CSV]", n, "rows", parts.length, "parts", Date.now() - start, "ms");
   }, 120000);
 });
+
+describe("ngưỡng gửi JSON của API nhập BHYT", () => {
+  const header = [...HEADER, "Mã BN"];
+  it("một người có nhiều lượt không tạo lô trên 6000 dòng", () => {
+    const rows = Array.from({ length: 6001 }, (_, i) => ["C" + i, "Nội", "J18", "DV", "DV", 1, 1, 1, "P"]);
+    const parts = chunkRows([header, ...rows]);
+    expect(parts.map(part => part.length - 1)).toEqual([6000, 1]);
+  });
+  it("báo trước khi gửi nếu một ca riêng lẻ vượt ngưỡng", () => {
+    const row = ["C", "Nội", "J18", "DV", "DV", 1, 1, 1, "P"];
+    expect(() => chunkRows([header, ...Array(6001).fill(row)])).toThrow(/Một ca vượt giới hạn/);
+  });
+});
