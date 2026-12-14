@@ -12,4 +12,9 @@ describe("cột thành tiền: ưu tiên THANH_TIEN_BH hơn THANH_TIEN_BV", () =
   it("thành tiền trần + BH → chọn BH", () => {
     expect(locateColumns(["MA_LK", "TEN_DICH_VU", "THANH_TIEN", "THANH_TIEN_BH"]).amount).toBe(3);
   });
+  it("nhận cột MA_PTTT và T_TRANTT", () => {
+    const c = locateColumns(["MA_LK", "TEN_DICH_VU", "THANH_TIEN_BH", "MA_PTTT", "MA_PTTT_QT", "T_TRANTT"]);
+    expect(c.pay_method).toBe(3);
+    expect(c.max_pay).toBe(5);
+  });
 });

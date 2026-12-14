@@ -3,6 +3,24 @@
 Sinh tự động 12/2026 từ `src/lib/bhyt-xml-fields.ts`. Tổng 482 dòng chỉ tiêu ở 16 bảng (279 tên duy nhất, nhiều tên lặp giữa bảng); 226 có tên (dạng `A_B` hoặc `a b`) xuất hiện trong mã ngoài file dữ liệu; 256 KHÔNG xuất hiện.
 **Cảnh báo:** "có tham chiếu" chỉ là tìm tên, KHÔNG chứng minh parser/engine kiểm đúng. Mức "đã kiểm đúng" phải đối chiếu từng chỉ tiêu (chưa làm). Nguồn 6 (Cảnh báo trên phần HIS) liệt kê 232 tên trường XML1–XML15; 8 tên không có trong mã: DON_GIA_TT, MA_DUONG_DUNG, MA_LYDO_VVIEN, MA_NOI_CHUYEN, MIEN_CUNG_CT, TEN_BENH, TINH_TRANG_RV, T_NGOAIDS.
 
+
+## Phân loại phạm vi theo bảng (quyết định 12/2026 — chưa phải đối chiếu từng dòng với văn bản gốc)
+| Bảng | Vai trò với giám định chi phí | Quyết định |
+|---|---|---|
+| XML1–XML3 | Lõi: tổng hợp hồ sơ, thuốc, DVKT/VTYT | Trong phạm vi; từng chỉ tiêu phân G/B/N bên dưới |
+| XML4, XML5 | Kết quả CLS, diễn biến lâm sàng | Chỉ dùng khi quy tắc cần kết quả (vd `result_value`); MO_TA, KET_LUAN, DIEN_BIEN_LS, MA_BS_DOC_KQ → N (không dùng); GIAI_DOAN_BENH → B |
+| XML0 | Check-in | NGAY_VAO_NOI_TRU, LY_DO_VNT → B (bổ sung kiểm sau nếu có quy tắc nhập viện); MA_DKBD → G (đúng tuyến) chưa làm |
+| XML6, 9, 10, 11, 12, 14, 15 | Hồ sơ HIV, chứng sinh, nghỉ dưỡng thai, nghỉ BHXH, giám định y khoa, hẹn khám, quản lý lao | **Ngoài phạm vi** rà soát chi phí; không tạo quy tắc. Ghi nhận để Data Master đầy đủ |
+| XML7, XML8 | Giấy ra viện, tóm tắt bệnh án | B: dùng đối chiếu ngày ra/kết quả khi có quy tắc nhập viện; chưa làm |
+| XML13 | Chuyển cơ sở KBCB | B: đối chiếu chuyển tuyến; chưa làm |
+
+### XML1–XML3: chỉ tiêu chưa tham chiếu — quyết định
+- **G (cần cho giám định/tiền):** `MA_PTTT` (phương thức thanh toán: phí dịch vụ/định suất/DRG — **đã làm 12/2026**: `pay_method`, số tiền nguy cơ = null khi khác 1), `T_TRANTT` (mức trần VTYT — **đã đọc** thành `max_pay`, chưa quy tắc dùng), `T_NGUONKHAC_NSNN/VTNN/VTTN/CL`, `T_BHTT_GDV` (tiền ngoài định suất/DRG), `VET_THUONG_TP` (tỷ lệ thanh toán), `TAI_SU_DUNG` (VTYT tái sử dụng), `PP_VO_CAM`, `VI_TRI_TH_DVKT`, `MA_KHUVUC` (mức hưởng), `MA_DKBD` (đăng ký ban đầu/đúng tuyến), `CHAN_DOAN_RV` (bệnh kèm theo), `MA_TAI_NAN`, `MA_CSKCB_THUOC`, `NGUON_CTRA`, `NGAY_TTOAN`, `NAM_QT`, `THANG_QT`, `CAN_NANG` (liều theo cân nặng).
+- **B (báo cáo/chất lượng dữ liệu):** `MA_QUOCTICH`, `MA_DANTOC`, `MA_NGHE_NGHIEP`, `MATINH_CU_TRU`, `MAXA_CU_TRU`, `LY_DO_VV`, `LY_DO_VNT`, `MA_LY_DO_VNT`, `CHAN_DOAN_VAO`, `NGAY_TAI_KHAM`, `HAM_LUONG`, `DUONG_DUNG`, `DANG_BAO_CHE`, `LIEU_DUNG`, `CACH_DUNG`, `SO_DANG_KY`, `MA_PP_CHEBIEN`, `MA_PTTT_QT`, `GOI_VTYT`, `MA_XANG_DAU`, `MA_HIEU_SP`, `CAN_NANG_CON`, `MA_TTDV`.
+- **N:** `DU_PHONG` (dự phòng), các chỉ tiêu mô tả văn bản XML4/5.
+- Chưa có quy tắc dùng các chỉ tiêu nhóm G ngoài `MA_PTTT`; mỗi chỉ tiêu cần quy tắc/dữ liệu riêng (NOT_DONE).
+
+## Danh sách tên chưa xuất hiện trong mã (tìm theo tên)
 | Bảng | Chỉ tiêu | Kiểu | Trạng thái |
 |---|---|---|---|
 | XML0 | MA_DKBD | C | KHÔNG tham chiếu |

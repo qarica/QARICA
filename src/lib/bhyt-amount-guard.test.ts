@@ -23,4 +23,11 @@ describe("guardAmounts", () => {
     expect(A(r.drafts[0])).toBe(999); expect(A(r.drafts[1])).toBe(999); expect(r.exceeded + r.unverifiable).toBe(0);
   });
   it("tiền null giữ nguyên null", () => { expect(A(guardAmounts([d("L1", null)], lines).drafts[0])).toBeNull(); });
+  it("dòng không thanh toán theo phí dịch vụ (MA_PTTT ≠ 1) → tiền nguy cơ null; MA_PTTT=1 hoặc thiếu giữ nguyên", () => {
+    const mk = (id: string) => d(id, 50);
+    const lines = [{ line_id: "1", amount: 100, pay_method: "2" }, { line_id: "2", amount: 100, pay_method: "1" }, { line_id: "3", amount: 100, pay_method: null }] as never;
+    const r = guardAmounts([mk("1"), mk("2"), mk("3")], lines);
+    expect(r.drafts.map(A)).toEqual([null, 50, 50]);
+    expect(r.nonFeeForService).toBe(1);
+  });
 });
