@@ -12,6 +12,25 @@ export type XmlExtras = {
   icd_other: string | null; loai_kcb: string | null; huyen_cu_tru: string | null;
   t_bncct: number | null; t_bncct_lk: number | null; t_bhtt: number | null; doituong_kcb?: string | null;
   /** undefined = file không có cột; null = có cột nhưng để trống. */
+  t_thuoc?: number | null;
+  t_vtyt?: number | null;
+  t_nguonkhac?: number | null;
+  t_bhtt_gdv?: number | null;
+  nam_qt?: number | null;
+  thang_qt?: number | null;
+  so_ngay_dtri?: number | null;
+  ma_tai_nan?: number | null;
+  ma_benh_yhct?: string | null;
+  ma_pttt_qt?: string | null;
+  ma_dkbd?: string | null;
+  ma_cskcb?: string | null;
+  ma_khoa?: string | null;
+  ma_khuvuc?: string | null;
+  ma_ly_do_vnt?: string | null;
+  ma_ttdv?: string | null;
+  ngay_vao_noi_tru?: string | null;
+  ngay_ra?: string | null;
+  ngay_ttoan?: string | null;
   t_tongchi?: number | null; t_tongchi_bh?: number | null; t_bntt?: number | null;
   pp_dieu_tri?: string | null; giay_chuyen_tuyen?: string | null; ma_noi_di?: string | null; ma_noi_den?: string | null; ma_loai_rv?: string | null;
   /** Phiếu chuyển có giá trị 1 năm (Phụ lục III TT 01/2025/TT-BYT): ngày cấp phiếu, loại/hiệu lực phiếu, ngày vào. undefined = file không có cột. */
@@ -31,6 +50,25 @@ export const ALIASES = {
   t_bncct: ["t bncct", "tien cung chi tra"],
   t_bncct_lk: ["t bncct lk"],
   t_bhtt: ["t bhtt"],
+  t_thuoc: ["t thuoc"],
+  t_vtyt: ["t vtyt"],
+  t_nguonkhac: ["t nguonkhac"],
+  t_bhtt_gdv: ["t bhtt gdv"],
+  nam_qt: ["nam qt"],
+  thang_qt: ["thang qt"],
+  so_ngay_dtri: ["so ngay dtri"],
+  ma_tai_nan: ["ma tai nan"],
+  ma_benh_yhct: ["ma benh yhct"],
+  ma_pttt_qt: ["ma pttt qt"],
+  ma_dkbd: ["ma dkbd"],
+  ma_cskcb: ["ma cskcb"],
+  ma_khoa: ["ma khoa"],
+  ma_khuvuc: ["ma khuvuc"],
+  ma_ly_do_vnt: ["ma ly do vnt"],
+  ma_ttdv: ["ma ttdv"],
+  ngay_vao_noi_tru: ["ngay vao noi tru"],
+  ngay_ra: ["ngay ra"],
+  ngay_ttoan: ["ngay ttoan"],
   t_tongchi: ["t tongchi", "t tongchi bv"],
   t_tongchi_bh: ["t tongchi bh"],
   t_bntt: ["t bntt"],
@@ -58,13 +96,13 @@ export function locateXmlColumns(header: unknown[]): Partial<Record<keyof typeof
 /** Đọc các cột chuẩn XML (nếu có) cạnh mỗi dòng dữ liệu. Trả về rỗng nếu file không có cột nào thuộc chuẩn XML. */
 export function parseXmlExtras(rows: unknown[][], headerRow: number): XmlExtras[] {
   const cols = locateXmlColumns(rows[headerRow] ?? []);
-  const xmlOnly = ["doituong_kcb", "bed_code", "icd_secondary", "icd_other", "huyen_cu_tru", "t_bncct", "t_bncct_lk", "t_bhtt", "t_tongchi", "t_tongchi_bh", "t_bntt", "pp_dieu_tri", "giay_chuyen_tuyen", "ma_noi_di", "ma_noi_den", "ma_loai_rv", "ngay_cap_phieu_chuyen", "loai_phieu_chuyen"] as const;
+  const xmlOnly = ["t_thuoc", "t_vtyt", "t_nguonkhac", "t_bhtt_gdv", "nam_qt", "thang_qt", "ma_tai_nan", "ma_benh_yhct", "ma_pttt_qt", "ma_dkbd", "ma_cskcb", "ma_khuvuc", "ma_ly_do_vnt", "ma_ttdv", "ngay_vao_noi_tru", "ngay_ttoan", "doituong_kcb", "bed_code", "icd_secondary", "icd_other", "huyen_cu_tru", "t_bncct", "t_bncct_lk", "t_bhtt", "t_tongchi", "t_tongchi_bh", "t_bntt", "pp_dieu_tri", "giay_chuyen_tuyen", "ma_noi_di", "ma_noi_den", "ma_loai_rv", "ngay_cap_phieu_chuyen", "loai_phieu_chuyen"] as const;
   if (cols.case_ref === undefined || !xmlOnly.some((f) => cols[f] !== undefined)) return [];
   const cell = (r: unknown[], f: keyof typeof ALIASES) => (cols[f] === undefined ? "" : text(r[cols[f]!]));
   const str = (r: unknown[], f: keyof typeof ALIASES) => (cols[f] === undefined ? undefined : cell(r, f) || null);
   const out: XmlExtras[] = [];
   for (const r of rows.slice(headerRow + 1)) {
-    const num = (f: "t_tongchi" | "t_tongchi_bh" | "t_bntt") => (cols[f] === undefined ? undefined : parseNumber(r?.[cols[f]!]));
+    const num = (f: "t_thuoc" | "t_vtyt" | "t_nguonkhac" | "t_bhtt_gdv" | "nam_qt" | "thang_qt" | "so_ngay_dtri" | "ma_tai_nan" | "t_tongchi" | "t_tongchi_bh" | "t_bntt") => (cols[f] === undefined ? undefined : parseNumber(r?.[cols[f]!]));
     if (!r || !r.some((c) => text(c))) continue;
     const case_ref = cell(r, "case_ref");
     if (!case_ref) continue;
@@ -75,6 +113,25 @@ export function parseXmlExtras(rows: unknown[][], headerRow: number): XmlExtras[
       t_bncct: cols.t_bncct === undefined ? null : parseNumber(r[cols.t_bncct]), t_bncct_lk: cols.t_bncct_lk === undefined ? null : parseNumber(r[cols.t_bncct_lk]),
       t_bhtt: cols.t_bhtt === undefined ? null : parseNumber(r[cols.t_bhtt]),
       doituong_kcb: cell(r, "doituong_kcb") || null,
+      t_thuoc: num("t_thuoc"),
+      t_vtyt: num("t_vtyt"),
+      t_nguonkhac: num("t_nguonkhac"),
+      t_bhtt_gdv: num("t_bhtt_gdv"),
+      nam_qt: num("nam_qt"),
+      thang_qt: num("thang_qt"),
+      so_ngay_dtri: num("so_ngay_dtri"),
+      ma_tai_nan: num("ma_tai_nan"),
+      ma_benh_yhct: str(r, "ma_benh_yhct"),
+      ma_pttt_qt: str(r, "ma_pttt_qt"),
+      ma_dkbd: str(r, "ma_dkbd"),
+      ma_cskcb: str(r, "ma_cskcb"),
+      ma_khoa: str(r, "ma_khoa"),
+      ma_khuvuc: str(r, "ma_khuvuc"),
+      ma_ly_do_vnt: str(r, "ma_ly_do_vnt"),
+      ma_ttdv: str(r, "ma_ttdv"),
+      ngay_vao_noi_tru: cols.ngay_vao_noi_tru === undefined ? undefined : parseDate(r[cols.ngay_vao_noi_tru]) || null,
+      ngay_ra: cols.ngay_ra === undefined ? undefined : parseDate(r[cols.ngay_ra]) || null,
+      ngay_ttoan: cols.ngay_ttoan === undefined ? undefined : parseDate(r[cols.ngay_ttoan]) || null,
       t_tongchi: num("t_tongchi"), t_tongchi_bh: num("t_tongchi_bh"), t_bntt: num("t_bntt"),
       pp_dieu_tri: str(r, "pp_dieu_tri"), giay_chuyen_tuyen: str(r, "giay_chuyen_tuyen"), ma_noi_di: str(r, "ma_noi_di"), ma_noi_den: str(r, "ma_noi_den"), ma_loai_rv: str(r, "ma_loai_rv"),
       ngay_cap_phieu_chuyen: cols.ngay_cap_phieu_chuyen === undefined ? undefined : parseDate(r[cols.ngay_cap_phieu_chuyen]) || null, loai_phieu_chuyen: str(r, "loai_phieu_chuyen"),
@@ -140,8 +197,13 @@ export function runXmlStandardChecks(extras: XmlExtras[], opts: { basicSalary?: 
     }
     // CV 8216/BHXH-CĐBHYT: cân đối chi phí, PP điều trị, hồ sơ chuyển tuyến (chỉ xét khi file có cột tương ứng).
     const pick = <K extends keyof XmlExtras>(k: K) => group.map((x) => x[k]).find((v) => v !== undefined && v !== null && v !== "") as XmlExtras[K] | undefined;
-    const tc = pick("t_tongchi"), tbh = pick("t_tongchi_bh"), tbn = pick("t_bntt");
-    chk("XML_TOTAL_BALANCE", typeof tc === "number" && typeof tbh === "number" && typeof tbn === "number", "Thiếu T_TONGCHI/T_TONGCHI_BH/T_BNTT");
+    // Không ghép ba khoản từ các dòng khác nhau hoặc chọn tùy ý giữa các tổng mâu thuẫn.
+    const complete = group.find(x => typeof x.t_tongchi === "number" && typeof x.t_tongchi_bh === "number" && typeof x.t_bntt === "number");
+    const conflict = complete && group.some(x => (["t_tongchi", "t_tongchi_bh", "t_bntt"] as const)
+      .some(k => typeof x[k] === "number" && x[k] !== complete[k]));
+    const totals = conflict ? undefined : complete;
+    const tc = totals?.t_tongchi, tbh = totals?.t_tongchi_bh, tbn = totals?.t_bntt;
+    chk("XML_TOTAL_BALANCE", !!totals, conflict ? "Các dòng cùng mã ca có số tiền mâu thuẫn" : "Thiếu bộ T_TONGCHI/T_TONGCHI_BH/T_BNTT trên cùng dòng");
     chk("XML_PP_DIEU_TRI_BLANK", has("pp_dieu_tri"), "File thiếu cột PP_DIEU_TRI");
     if (typeof tc === "number" && typeof tbh === "number" && typeof tbn === "number" && Math.abs(tc - tbh - tbn) > 10)
       out.push({ ...base(e), item_code: "XML1", rule_code: "XML_TOTAL_BALANCE", issue_type: "KHAC", risk_level: "MEDIUM", description: `T_TONGCHI ${tc.toLocaleString("vi-VN")} − T_TONGCHI_BH ${tbh.toLocaleString("vi-VN")} = ${(tc - tbh).toLocaleString("vi-VN")}, khác T_BNTT ${tbn.toLocaleString("vi-VN")} (dung sai 10đ).` });
