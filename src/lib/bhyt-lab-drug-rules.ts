@@ -4,6 +4,7 @@ import { icdMatches } from "./bhyt-review-engine";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 import type { PairRule } from "./bhyt-dvkt-rules";
 import { EvidenceRecorder } from "./bhyt-rule-evidence";
+import { visitKind } from "./bhyt-data-quality";
 import { DRUG_CONTRA_ICD, DRUG_CONTRA_PAIRS, DRUG_MIN_AGE, type DrugName } from "./bhyt-drug-safety-data";
 import { DRUG_INTERACTIONS_QD5948 } from "./bhyt-drug-interaction-data";
 
@@ -223,6 +224,7 @@ export const LAB_DRUG_RULE_CODES: Record<string, string> = {
   ...Object.fromEntries(DRUG_ICD.map((r) => [`DRUG_${r.deny ? "CONTRA" : "INDIC"}_${r.id}`, r.label])),
   DRUG_SAFETY_ICD: "Thuốc có chống chỉ định với bệnh được chẩn đoán (ICD)",
   DRUG_SAFETY_AGE: "Độ tuổi không phù hợp sử dụng thuốc",
+  DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE: "Kháng sinh ngoại trú cấp nhiều đợt trong quý (cảnh báo chuyên môn)",
   DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION: "Esomeprazol không đúng điều kiện thanh toán (hồi sức / người lớn loét–trào ngược–Zollinger-Ellison / trẻ ≤12 tuổi trào ngược)",
   DRUG_SAFETY_PAIR: "Cặp thuốc tương tác chống chỉ định trong cùng ngày y lệnh",
   DRUG_AGE_MAX_DIACEREIN: "Diacerein cho người bệnh từ 65 tuổi trở lên",
@@ -271,6 +273,7 @@ export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }
   ...Object.fromEntries(DRUG_ICD.map((r) => [`DRUG_${r.deny ? "CONTRA" : "INDIC"}_${r.id}`, { title: r.label, todo: r.extra ? `${r.todo} Quy tắc chỉ hỗ trợ đối chiếu theo ICD (ánh xạ của QARICA): ICD thuộc nhóm chỉ định KHÔNG đồng nghĩa đủ điều kiện thanh toán; còn phải đối chiếu ${r.extra}.` : r.todo }])),
   DRUG_SAFETY_ICD: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_ICD, todo: "Thuốc có chống chỉ định với mã bệnh của ca (PL2, danh mục tương tác thuốc–bệnh). Rà lại chẩn đoán và y lệnh; sửa chỉ định hoặc giải trình nếu có lý do đặc biệt." },
   DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION: { title: LAB_DRUG_RULE_CODES.DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION, todo: "TT 20/2022 (PL I) + chuyên đề PL7 #27: thanh toán khi nằm giường hồi sức tích cực, hoặc người lớn có loét dạ dày–tá tràng/trào ngược/Zollinger-Ellison, hoặc trẻ ≤12 tuổi có trào ngược dạ dày–thực quản. QARICA nhận hồi sức qua tên dòng giường; không thấy dòng giường hồi sức không đồng nghĩa không nằm hồi sức nếu file thiếu dòng giường. Cảnh báo cần đối chiếu, không kết luận xuất toán." },
+  DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE: { title: LAB_DRUG_RULE_CODES.DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE, todo: "Nguồn 3 STT 38: danh sách người bệnh ngoại trú cấp kháng sinh từ 2 đợt trong quý để rà soát chuyên môn. Không giảm trừ, không số tiền. Chỉ so các ca có trong file đang rà (không thấy đợt ở file khác)." },
   DRUG_SAFETY_AGE: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_AGE, todo: "Thuốc không dùng cho trẻ dưới độ tuổi quy định (PL2). Kiểm tra ngày sinh và y lệnh." },
   DRUG_SAFETY_PAIR: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_PAIR, todo: "Hai thuốc chống chỉ định phối hợp cùng ngày y lệnh (QĐ 5948/QĐ-BYT Bảng 3.1; một số cặp từ Phụ lục 3 của khoa Dược). Mức CAO: chống chỉ định phối hợp không kèm điều kiện. Mức TRUNG BÌNH: văn bản chỉ chống chỉ định ở bệnh nhân/chỉ định/đường dùng cụ thể — đọc cột xử trí của STT tương ứng. Rà đơn và điều chỉnh, hoặc giải trình lợi ích/nguy cơ trong hồ sơ." },
   DRUG_DOSE_OVER_LABEL_MAX: { title: LAB_DRUG_RULE_CODES.DRUG_DOSE_OVER_LABEL_MAX, todo: "HDSD/Dược thư: Amlodipin ≤ 10 mg/ngày, Meloxicam ≤ 15 mg/ngày, Saxagliptin ≤ 5 mg/ngày; Azithromycin ≤ 1.500 mg/đợt điều trị (chuyên đề TH_TP1/19/25/3). Chỉ tính khi tên thuốc có một hàm lượng mg, có số lượng và số ngày dùng; thuốc phối hợp bị loại. Không quy ra tiền." },
@@ -601,6 +604,31 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder): F
         }
         if (!last || iv.across === "case" || !sameCase) last = l;
       }
+    }
+  }
+
+  // Nguồn 3 STT 38: người bệnh ngoại trú được cấp kháng sinh từ 2 đợt (khác ca) trong cùng quý → danh sách cảnh báo chuyên môn (không giảm trừ, không số tiền).
+  {
+    const CODE = "DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE";
+    const TB = /rifampicin|isoniazid|streptomycin|pyrazinamid|ethambutol/;
+    const byPQ = new Map<string, Map<string, ReviewLine>>();
+    for (const l of lines) {
+      const k = norm(l); if (!k || !ANTIBIOTIC.test(k) || TB.test(k) || !isDrugLine(k, l)) continue;
+      if (!["EXAM", "OUTPATIENT", "CHRONIC_VISIT", "MEDICATION_ONLY"].includes(visitKind(l.visit_type))) continue;
+      if (!l.order_date || !l.patient_code) { R.noData(CODE, "Thiếu ngày y lệnh hoặc mã người bệnh"); continue; }
+      R.ok(CODE);
+      const d = l.order_date.slice(0, 10), q = `${d.slice(0, 4)}-Q${Math.floor((Number(d.slice(5, 7)) - 1) / 3) + 1}`;
+      const key = `${l.patient_code.toLowerCase()}|${q}`;
+      const cases = byPQ.get(key) ?? new Map<string, ReviewLine>();
+      const ck = l.case_ref.toLowerCase();
+      const cur = cases.get(ck);
+      if (!cur || (l.order_date ?? "") < (cur.order_date ?? "")) cases.set(ck, l);
+      byPQ.set(key, cases);
+    }
+    for (const [key, cases] of byPQ) {
+      if (cases.size < 2) continue;
+      const ordered = [...cases.values()].sort((a, b) => (a.order_date ?? "").localeCompare(b.order_date ?? "") || a.case_ref.localeCompare(b.case_ref));
+      for (const l of ordered.slice(1)) out.push(mk(l, CODE, "LOW", `Người bệnh ngoại trú được cấp kháng sinh ở ${cases.size} đợt khác nhau trong quý ${key.split("|")[1]}. Chỉ là danh sách cảnh báo chuyên môn (không tràn lan kháng sinh), không phải điều kiện thanh toán.`, null));
     }
   }
 

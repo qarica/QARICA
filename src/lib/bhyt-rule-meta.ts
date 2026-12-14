@@ -453,6 +453,10 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "XN_SC",
   "config": "ma_chuyen_de=XN_SC; chi_phi=XN; sai_sot=SC; nhom=chi_dinh_xet_nghiem_thuoc; doi_chieu=ICD_va_dich_vu_dieu_tri; ma_quy_tac=LAB_NEED_EEG_NO_NEURO_DX"
  },
+ "DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=canh_bao_chuyen_mon; ma_quy_tac=DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE"
+ },
  "DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL": {
   "topic": "TH_SC",
   "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL"

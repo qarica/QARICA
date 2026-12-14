@@ -127,6 +127,17 @@ describe("PL7 thuốc", () => {
     expect(rules([L("Ghi điện não đồ thông thường", { icd: "K29" })])).toContain("LAB_NEED_EEG_NO_NEURO_DX");
     expect(rules([L("Ghi điện não đồ thông thường", { icd: "G40.9" })])).not.toContain("LAB_NEED_EEG_NO_NEURO_DX");
   });
+  it("nguồn 3 STT 38: kháng sinh ngoại trú ≥2 đợt cùng quý — chỉ cảnh báo, không số tiền", () => {
+    const ab = (cs: string, d: string, p = "P1", n = "Amoxicillin 500mg", vt = "01") => L(n, { case_ref: cs, patient_code: p, order_date: d, visit_type: vt, amount: 50000 } as never);
+    const f = (ls: ReturnType<typeof ab>[]) => runLabDrugChecks(ls as never).filter((x) => x.rule_code === "DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE");
+    expect(f([ab("A", "2026-01-05"), ab("B", "2026-03-20")])).toHaveLength(1);
+    expect(f([ab("A", "2026-01-05"), ab("B", "2026-03-20")])[0].amount_at_risk).toBeNull();
+    expect(f([ab("A", "2026-01-05"), ab("B", "2026-04-02")])).toHaveLength(0);
+    expect(f([ab("A", "2026-01-05"), ab("B", "2026-02-02", "P2")])).toHaveLength(0);
+    expect(f([ab("A", "2026-01-05"), ab("A", "2026-01-06")])).toHaveLength(0);
+    expect(f([ab("A", "2026-01-05", "P1", "Rifampicin 150mg"), ab("B", "2026-02-02", "P1", "Rifampicin 150mg")])).toHaveLength(0);
+    expect(f([ab("A", "2026-01-05", "P1", "Amoxicillin 500mg", "03"), ab("B", "2026-02-02", "P1", "Amoxicillin 500mg", "03")])).toHaveLength(0);
+  });
   it("không có ICD thì không báo thiếu chỉ định (không đủ dữ liệu)", () => {
     expect(rules([L("Glucosamin 1500mg", { icd: null })])).toEqual([]);
   });
