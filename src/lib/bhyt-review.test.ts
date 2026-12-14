@@ -209,6 +209,7 @@ describe("chuyên đề giảm trừ tiền khám", () => {
     const f = runExamFeeChecks([L("A", "K1", "Khám Tai mũi họng", "2026-01-05"), L("A", "N1", "Nội soi tai mũi họng", "2026-01-05", 200000)]);
     expect(f.map((x) => x.rule_code)).toEqual(["EXAM_WITH_ENT_ENDOSCOPY"]);
     expect(f[0].item_code).toBe("K1");
+    expect(f[0].amount_at_risk).toBeNull();
     expect(runExamFeeChecks([L("B", "K1", "Khám Tai mũi họng", "2026-01-05"), L("B", "N1", "Nội soi tai mũi họng", "2026-01-09")])).toEqual([]);
   });
   it("khám chuyên khoa thứ hai (TT 39/2024 Điều 4b): chỉ báo khi tỷ lệ thanh toán > 30%", () => {
@@ -221,10 +222,15 @@ describe("chuyên đề giảm trừ tiền khám", () => {
     expect(rc([P("I", "K1", "Khám Nội", 100), { ...P("I", "K2", "Khám Ngoại", 100), order_date: "2026-03-02", order_at: "2026-03-02T09:00:00+07:00" }])).toEqual([]);
     expect(rc([P("J", "K2", "Khám Ngoại", 100), P("J", "K1", "Khám Nội", 100)])).toEqual(["K2"]);
     expect(rc([{ ...P("K", "K1", "Khám Nội", 100), order_at: null }, { ...P("K", "K2", "Khám Ngoại", 100), order_at: null }])).toEqual([]);
+    expect(rc([{ ...P("L", "K1", "Khám Nội", 100), visit_id: "V1" }, { ...P("L", "K2", "Khám Ngoại", 100), visit_id: "V2" }])).toEqual([]);
+    const known = [{ ...P("M", "K1", "Khám Nội", 100), visit_id: "V1" }, { ...P("M", "K2", "Khám Ngoại", 100), visit_id: "V1", amount_basis: "BH" }];
+    expect(runExamFeeChecks(known as never).find(x => x.rule_code === "EXAM_SECOND_SPECIALTY_FULL_PRICE")?.amount_at_risk).toBe(28000);
+    expect(runExamFeeChecks([known[0], { ...known[1], amount: null }] as never).find(x => x.rule_code === "EXAM_SECOND_SPECIALTY_FULL_PRICE")?.amount_at_risk).toBeNull();
   });
   it("khám RHM/YHCT lặp ở ngày sau lần đầu trong cùng ca", () => {
     const f = runExamFeeChecks([L("C", "K2", "Khám Răng hàm mặt", "2026-02-01"), L("C", "K2", "Khám Răng hàm mặt", "2026-02-03"), L("D", "K3", "Khám Nội", "2026-02-01"), L("D", "K3", "Khám Nội", "2026-02-03")]);
     expect(f.map((x) => `${x.case_ref}:${x.rule_code}:${x.order_date}`)).toEqual(["C:EXAM_REPEATED_SPECIALTY:2026-02-03"]);
+    expect(f[0].amount_at_risk).toBeNull();
   });
 });
 
