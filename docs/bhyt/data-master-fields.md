@@ -5,7 +5,7 @@ Nguồn: `src/lib/bhyt-xml-fields.ts` (16 bảng, 482 dòng) × bí danh parser 
 Trạng thái: **PARSED** = có bí danh/parse vào ReviewLine hoặc XmlExtras (phiên bản chuẩn, kiểu số/chuỗi do parser: số qua parseNumber, ngày qua parseDate, chuỗi trim); **NAME_REF_ONLY** = tên xuất hiện trong mã (kiểm kích thước/mô tả) nhưng KHÔNG có parser nạp giá trị; **NOT_PARSED** = thuộc bảng trong phạm vi chi phí (G/B) mà chưa nạp; **OUT_OF_SCOPE** = bảng ngoài phạm vi rà soát chi phí (HIV, chứng sinh, nghỉ dưỡng thai, nghỉ BHXH, GĐYK, hẹn khám, lao, …).
 Phạm vi bảng: G = cần cho giám định/tiền, B = báo cáo/chất lượng dữ liệu. Khóa liên kết: MA_LK (XML1–5), MA_BN (người bệnh), STT/MA_DICH_VU theo dòng. Xử lý thiếu/mâu thuẫn: quy tắc dùng `R.noData`/`noRef` (không suy diễn); trường số không phải số → null.
 
-Tổng: PARSED 169, NAME_REF_ONLY 28, NOT_PARSED 129, OUT_OF_SCOPE 156.
+Tổng: PARSED 185, NAME_REF_ONLY 27, NOT_PARSED 114, OUT_OF_SCOPE 156.
 
 Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra rằng bộ đọc XML1 độc lập đã nạp các trường này. Khi có nhiều cột đơn giá, ưu tiên DON_GIA_BH, DON_GIA_BHYT, DON_GIA rồi DON_GIA_BV. Ô trống ở cột đã chọn được giữ trống.
 
@@ -108,19 +108,19 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML2 | MA_LK | C(100) | G | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
 | XML2 | STT | N(10) | G | NAME_REF_ONLY | — | drug-interaction-data, dvkt-rules, lab-drug-rules, referral-one-year |
 | XML2 | MA_THUOC | C(255) | G | PARSED | line.item_code, xml1.item_code | review-engine |
-| XML2 | MA_PP_CHEBIEN | C(255) | G | NOT_PARSED | — | — |
-| XML2 | MA_CSKCB_THUOC | C(10) | G | NOT_PARSED | — | — |
+| XML2 | MA_PP_CHEBIEN | C(255) | G | PARSED | line.preparation_code | review-engine |
+| XML2 | MA_CSKCB_THUOC | C(10) | G | PARSED | line.drug_facility_code | review-engine |
 | XML2 | MA_NHOM | N(2) | G | PARSED | line.group_code | cost-type, data-quality, file-read, inpatient-rules |
 | XML2 | TEN_THUOC | C(1024) | G | PARSED | line.item_name | review-engine |
 | XML2 | DON_VI_TINH | C(50) | G | PARSED | line.unit_name | — |
 | XML2 | HAM_LUONG | C(1024) | G | PARSED | line.strength | review-engine |
 | XML2 | DUONG_DUNG | C(4) | G | PARSED | line.route | review-engine |
 | XML2 | DANG_BAO_CHE | C(1024) | G | PARSED | line.dosage_form | review-engine |
-| XML2 | LIEU_DUNG | C(1024) | G | NOT_PARSED | — | — |
-| XML2 | CACH_DUNG | C(1024) | G | NOT_PARSED | — | — |
-| XML2 | SO_DANG_KY | C(255) | G | NOT_PARSED | — | — |
+| XML2 | LIEU_DUNG | C(1024) | G | PARSED | line.dose_text | review-engine |
+| XML2 | CACH_DUNG | C(1024) | G | PARSED | line.usage_text | review-engine |
+| XML2 | SO_DANG_KY | C(255) | G | PARSED | line.registration_number | review-engine |
 | XML2 | TT_THAU | C(50) | G | PARSED | line.tender_info | review-engine |
-| XML2 | PHAM_VI | N(1) | G | NOT_PARSED | — | — |
+| XML2 | PHAM_VI | N(1) | G | PARSED | line.scope_code | review-engine |
 | XML2 | TYLE_TT_BH | N(3) | G | PARSED | line.bh_ratio | money, review-engine |
 | XML2 | SO_LUONG | N(10) | G | PARSED | line.quantity | inpatient-rules, rule-meta |
 | XML2 | DON_GIA | N(15) | G | PARSED | line.unit_price | money, review-engine, rule-meta, rule-owner |
@@ -141,8 +141,8 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML2 | NGAY_YL | C(12) | G | PARSED | line.order_date | admin-rules, inpatient-rules, review-engine, rule-meta |
 | XML2 | NGAY_TH_YL | C(12) | G | PARSED | line.order_date, line.exec_date | admin-rules, coverage, review-engine, staff-registration |
 | XML2 | MA_PTTT | N(1) | G | PARSED | line.pay_method | amount-guard, review-engine |
-| XML2 | NGUON_CTRA | N(1) | G | NOT_PARSED | — | — |
-| XML2 | VET_THUONG_TP | N(1) | G | NOT_PARSED | — | — |
+| XML2 | NGUON_CTRA | N(1) | G | PARSED | line.payment_source_code | review-engine |
+| XML2 | VET_THUONG_TP | N(1) | G | PARSED | line.wound_code | review-engine |
 | XML2 | DU_PHONG | C | G | NOT_PARSED | — | — |
 | XML3 | MA_LK | C(100) | G | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
 | XML3 | STT | N(10) | G | NAME_REF_ONLY | — | drug-interaction-data, dvkt-rules, lab-drug-rules, referral-one-year |
@@ -150,12 +150,12 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML3 | MA_PTTT_QT | C(255) | G | PARSED | line.payment_qt | review-engine |
 | XML3 | MA_VAT_TU | C(255) | G | PARSED | line.item_code, xml1.item_code | review-engine, rule-meta, vtyt-tender |
 | XML3 | MA_NHOM | N(2) | G | PARSED | line.group_code | cost-type, data-quality, file-read, inpatient-rules |
-| XML3 | GOI_VTYT | C(3) | G | NOT_PARSED | — | — |
+| XML3 | GOI_VTYT | C(3) | G | PARSED | line.supply_package | review-engine |
 | XML3 | TEN_VAT_TU | C(1024) | G | PARSED | line.item_name | review-engine |
 | XML3 | TEN_DICH_VU | C(1024) | G | PARSED | line.item_name | — |
-| XML3 | MA_XANG_DAU | C(20) | G | NOT_PARSED | — | — |
+| XML3 | MA_XANG_DAU | C(20) | G | PARSED | line.fuel_code | review-engine |
 | XML3 | DON_VI_TINH | C(50) | G | PARSED | line.unit_name | — |
-| XML3 | PHAM_VI | N(1) | G | NOT_PARSED | — | — |
+| XML3 | PHAM_VI | N(1) | G | PARSED | line.scope_code | review-engine |
 | XML3 | SO_LUONG | N(10) | G | PARSED | line.quantity | inpatient-rules, rule-meta |
 | XML3 | DON_GIA_BV | N(15) | G | PARSED | line.unit_price | money, review-engine, rule-meta |
 | XML3 | DON_GIA_BH | N(15) | G | PARSED | line.unit_price | money, review-engine, rule-meta, rule-owner |
@@ -179,16 +179,16 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML3 | MA_BAC_SI | C(255) | G | PARSED | line.ordering_staff | — |
 | XML3 | NGUOI_THUC_HIEN | C(255) | G | PARSED | line.performing_staff | — |
 | XML3 | MA_BENH | C(100) | G | PARSED | line.icd, xml1.icd_main | review-engine, rule-legal, rule-meta, xml-standard |
-| XML3 | MA_BENH_YHCT | C(150) | G | NAME_REF_ONLY | — | rule-meta |
+| XML3 | MA_BENH_YHCT | C(150) | G | PARSED | line.traditional_diagnosis | review-engine |
 | XML3 | NGAY_YL | C(12) | G | PARSED | line.order_date | admin-rules, inpatient-rules, review-engine, rule-meta |
 | XML3 | NGAY_TH_YL | C(12) | G | PARSED | line.order_date, line.exec_date | admin-rules, coverage, review-engine, staff-registration |
 | XML3 | NGAY_KQ | C(12) | G | PARSED | line.result_date | data-quality, explain, inpatient-rules |
 | XML3 | MA_PTTT | N(1) | G | PARSED | line.pay_method | amount-guard, review-engine |
-| XML3 | VET_THUONG_TP | N(1) | G | NOT_PARSED | — | — |
-| XML3 | PP_VO_CAM | N(1) | G | NOT_PARSED | — | — |
-| XML3 | VI_TRI_TH_DVKT | N(3) | G | NOT_PARSED | — | — |
+| XML3 | VET_THUONG_TP | N(1) | G | PARSED | line.wound_code | review-engine |
+| XML3 | PP_VO_CAM | N(1) | G | PARSED | line.anesthesia_code | review-engine |
+| XML3 | VI_TRI_TH_DVKT | N(3) | G | PARSED | line.service_location_code | review-engine |
 | XML3 | MA_MAY | C(1024) | G | PARSED | line.device_code | reference-rules |
-| XML3 | MA_HIEU_SP | C(255) | G | NOT_PARSED | — | — |
+| XML3 | MA_HIEU_SP | C(255) | G | PARSED | line.product_model | review-engine |
 | XML3 | TAI_SU_DUNG | N(1) | G | PARSED | line.reuse_flag | review-engine |
 | XML3 | DU_PHONG | C | G | NOT_PARSED | — | — |
 | XML4 | MA_LK | C(100) | B | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
