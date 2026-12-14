@@ -129,7 +129,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
     try {
       const sp = filterParams(); sp.set("page", String(page));
       const j = await call(`/api/bhyt-review?${sp}`, "GET");
-      setRows(j.findings); setTotal(j.total); setFilteredTotals(j.filtered ? { count: j.filtered.count, amount: j.filtered.amount } : null); setSummary(j.summary); setToday(j.today ?? null); setPeople(j.people ?? {});
+      setRows(j.findings); setTotal(j.total); setFilteredTotals(j.filtered ? { count: j.filtered.count, amount: j.filtered.amount, overlap_amount: j.filtered.overlap_amount, amount_distinct: j.filtered.amount_distinct, overlap_cases: j.filtered.overlap_cases } : null); setSummary(j.summary); setToday(j.today ?? null); setPeople(j.people ?? {});
     } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
     setLoading(false);
   }, [page, filterParams]);
