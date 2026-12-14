@@ -47,5 +47,24 @@ select pg_temp.t('quyền: authenticated không EXECUTE', not has_function_privi
 select pg_temp.t('quyền: service_role có EXECUTE', has_function_privilege('service_role','public.bhyt_replace_limits(uuid,uuid,jsonb)','execute'));
 select pg_temp.t('quyền: authenticated không SELECT trực tiếp bảng', not has_table_privilege('authenticated','public.bhyt_review_findings','select') and not has_table_privilege('anon','public.bhyt_review_limits','select'));
 
+-- 6) bhyt_replace_rules
+delete from bhyt_review_exclusions; delete from bhyt_review_rules;
+insert into bhyt_review_rules(organization_id,item_code,icd_prefix,rule_type,source_ref) values (:A,'KEEP1','J','ALLOW','WORKBOOK:khac'),(:A,'MAN1','I','ALLOW',null),(:B,'B1','K','ALLOW','WORKBOOK:f.xlsx');
+-- 6a) workbook hợp lệ: chỉ thay nhóm cùng nguồn của tổ chức A; nguồn khác & tổ chức B giữ nguyên
+select public.bhyt_replace_rules(:A,:U,'WORKBOOK:f.xlsx','[{"item_code":"N1","item_name":"x","item_name_key":"x","rule_type":"ALLOW","icd_prefix":"E10","basis":"b"}]'::jsonb,'[{"code_a":"a1","code_b":"b1"}]'::jsonb);
+select pg_temp.t('rules: thay đúng nhóm WORKBOOK:f.xlsx', (select count(*) from bhyt_review_rules where organization_id=:A and source_ref='WORKBOOK:f.xlsx')=1 and (select count(*) from bhyt_review_exclusions where organization_id=:A and source_ref='WORKBOOK:f.xlsx')=1);
+select pg_temp.t('rules: nguồn khác và danh sách tay không đổi', (select count(*) from bhyt_review_rules where organization_id=:A and item_code in ('KEEP1','MAN1'))=2);
+select pg_temp.t('rules: tổ chức B không đổi', (select count(*) from bhyt_review_rules where organization_id=:B)=1);
+-- 6b) lỗi giữa chừng (cặp code_a>code_b vi phạm CHECK) → rollback cả phần rules đã thay
+do $$ begin begin perform public.bhyt_replace_rules('aaaaaaaa-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001','WORKBOOK:f.xlsx','[{"item_code":"N2","item_name":"y","item_name_key":"y","rule_type":"ALLOW","icd_prefix":"E11","basis":"b"}]'::jsonb,'[{"code_a":"z9","code_b":"a1"}]'::jsonb); exception when others then null; end; end $$;
+select pg_temp.t('rules: lỗi giữa chừng không để trạng thái nửa vời', (select item_code from bhyt_review_rules where organization_id=:A and source_ref='WORKBOOK:f.xlsx')='N1');
+-- 6c) payload không hợp lệ bị từ chối; workbook rỗng bị từ chối (không xóa nhầm)
+do $$ declare ok boolean := false; begin begin perform public.bhyt_replace_rules('aaaaaaaa-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001','WORKBOOK:f.xlsx','[]','[]'); exception when others then ok := true; end; insert into res values ('rules: workbook rỗng bị từ chối', ok and (select count(*) from bhyt_review_rules where organization_id='aaaaaaaa-0000-0000-0000-000000000001' and source_ref='WORKBOOK:f.xlsx')=1); end $$;
+do $$ declare ok boolean := false; begin begin perform public.bhyt_replace_rules('aaaaaaaa-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001','SAI','[{"item_code":"X"}]','[]'); exception when others then ok := true; end; insert into res values ('rules: nguồn sai định dạng bị từ chối', ok); end $$;
+do $$ declare ok boolean := false; begin begin perform public.bhyt_replace_rules('aaaaaaaa-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001',null,'[]','[{"code_a":"a","code_b":"b"}]'); exception when others then ok := true; end; insert into res values ('rules: danh sách tay kèm cặp bị từ chối', ok); end $$;
+-- 6d) danh sách tay: thay thế danh sách tay, không đụng workbook
+select public.bhyt_replace_rules(:A,:U,null,'[{"item_code":"M2","icd_prefix":"A","note":"n"}]'::jsonb,'[]'::jsonb);
+select pg_temp.t('rules: danh sách tay thay đúng, workbook còn', (select count(*) from bhyt_review_rules where organization_id=:A and source_ref is null and item_code='M2')=1 and (select count(*) from bhyt_review_rules where organization_id=:A and item_code='MAN1')=0 and (select count(*) from bhyt_review_rules where organization_id=:A and source_ref='WORKBOOK:f.xlsx')=1);
+
 select name, case when ok then 'PASS' else 'FAIL' end from res;
 select 'TỔNG: ' || count(*) filter (where ok) || ' PASS / ' || count(*) filter (where not ok) || ' FAIL' from res;

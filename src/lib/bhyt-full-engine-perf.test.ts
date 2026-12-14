@@ -74,3 +74,17 @@ describe("tiền nguy cơ với dữ liệu bẩn: không throw, không NaN/Infi
     for (const [code, e] of Object.entries(r.ev)) expect(validateEvidence(e), code).toBeNull();
   });
 });
+
+describe("engine interval với dữ liệu THỰC SỰ kích hoạt quy tắc (100k dòng, ~9.000 người bệnh nhiều đợt)", () => {
+  it("có phát hiện, bằng chứng hợp lệ, đảo thứ tự cùng kết quả, thời gian hợp lý", () => {
+    const lines = synth(100_000);
+    const topics = [{ code: "ZZ1", name: "Tái chỉ định sớm", cost_codes: ["X1-2", "X2-2", "X3-2", "X4-2", "X5-2", "X6-2"], min_interval_days: 30 }];
+    const run = (ls: ReviewLine[]) => { const R = new EvidenceRecorder(); const t = performance.now(); const f = runIntervalChecks(ls, topics as never, R); return { f, ms: Math.round(performance.now() - t), ev: R.finalize(f as never) }; };
+    const a = run(lines); const b = run([...lines].reverse());
+    console.log(`[perf-interval] n=100000 findings=${a.f.length} ${a.ms}ms (đảo: ${b.ms}ms)`);
+    expect(a.f.length).toBeGreaterThan(0);
+    for (const [code, e] of Object.entries(a.ev)) expect(validateEvidence(e), code).toBeNull();
+    expect(sig(b.f as never)).toEqual(sig(a.f as never));
+    expect(a.ms).toBeLessThan(30_000);
+  }, 120_000);
+});
