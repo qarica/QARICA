@@ -1,5 +1,11 @@
 # Ma trận chuyên đề giám định (tự động trích từ nguồn 1) — 14/12/2026
 
+> **Cảnh báo (14/12/2026):** cột "mã quy tắc" trong bảng này là ứng viên ghép TỪ KHÓA, nhiều dòng sai (mã chung bị gán cho hàng chục chuyên đề). Các dòng không có từ khóa chung với chuyên đề đã gỡ thành "—". Nguồn sự thật hiện hành: `topic-semantic-matrix.md` + `src/lib/bhyt-topic-rule-map.ts`.
+
+
+> **Cảnh báo (14/12/2026):** cột "mã quy tắc" trong bảng này là ứng viên ghép TỪ KHÓA, nhiều dòng sai (vd mã chung bị gán cho hàng chục chuyên đề). Các dòng sai rõ ràng đã gỡ thành "—". Nguồn sự thật hiện hành: `topic-semantic-matrix.md` + `src/lib/bhyt-topic-rule-map.ts`.
+
+
 **Nguồn:** Drive `1eep4yxgsZAbOxvz1GsMHItvfWv5ZPDXq` ("TH CHUYÊN ĐỀ GIÁM ĐỊNH BHYT. 450 … sổ tay BHYT"), đọc TOÀN BỘ nội dung văn bản của file (187.991 ký tự; 8 mục Phụ lục 1–8 theo cấu trúc sheet; 453 dòng chuyên đề phân tách được). Phụ lục 9 có trong file nhưng phân tách chưa tin cậy nên chưa tính. Dữ liệu ghi theo bản trích văn bản của Drive, chưa đối chiếu văn bản gốc.
 
 **Quan hệ với đối chiếu cũ:** nguồn 2 (TTH tổng hợp 2.2025; 281 mã chuyên đề `XX.YY.NNNN`) đã được đối chiếu ở `topic-reconciliation.md` (278/281 mã đã có mặt trong repo; 3 dòng còn lại là lỗi tách dòng của bản trích, không phải chuyên đề mới). Nguồn 1 (453 dòng, bảng dạng sổ tay) trùng phần lớn nội dung nguồn 2 nhưng KHÔNG có mã chuyên đề; ma trận này bổ sung góc nhìn theo Phụ lục 1–8.
@@ -31,27 +37,27 @@
 | 2 | 5 | Tiền Giường | Giường điều trị Ngoại khoa ở BN không phẫu thuật | CV 1044/BYT-KH-TC ngày 29/02/2016 | BED_SURGICAL_PRICE_BEFORE_SURGERY | 1.00 | ứng viên mạnh (cần rà) |
 | 2 | 6 | Tiền Giường | Giường Ngoại khoa BN PT Phaco sai phân loại | TT 13/2019/TT-BYT | BED_SURGICAL_PRICE_OVER_10_DAYS | 0.38 | ứng viên yếu |
 | 2 | 7 | Tiền giường | Thanh toán tiền giường ngoại khoa sau phẫu thuật không đúng phân loại phẫu thuật |  | BED_SURGICAL_PRICE_OVER_10_DAYS | 0.62 | ứng viên mạnh (cần rà) |
-| 2 | 8 | Tiền Giường | Giường điều trị BN mổ Phaco 01 mắt | QĐ 4068/QĐ-BYT ngày 29/7/2016 | VTYT_IV_CATHETER_OVER_DAYS | 0.43 | ứng viên yếu |
-| 2 | 9 | Tiền Giường | Giường điều trị BN mổ Phaco 02 mắt | QĐ 4068/QĐ-BYT ngày 29/7/2016 | VTYT_IV_CATHETER_OVER_DAYS | 0.43 | ứng viên yếu |
+| 2 | 8 | Tiền Giường | Giường điều trị BN mổ Phaco 01 mắt | QĐ 4068/QĐ-BYT ngày 29/7/2016 | — | 0.43 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 2 | 9 | Tiền Giường | Giường điều trị BN mổ Phaco 02 mắt | QĐ 4068/QĐ-BYT ngày 29/7/2016 | — | 0.43 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 2 | 10 | Tiền Giường | Giường đẻ thường |  | UTEROTONIC_WITH_NORMAL_DELIVERY | 0.67 | ứng viên mạnh (cần rà) |
 | 2 | 11 | Tiền Giường | Giường đẻ mổ |  | BED_DELIVERY_OVER_NORM | 1.00 | ứng viên mạnh (cần rà) |
 | 2 | 12 | Tiền Giường | Giường điều trị bất hợp lý ( các bệnh không cần thiết điều trị nội trú) |  | DQ_TREAT_DAYS_MISMATCH | 0.40 | ứng viên yếu |
 | 2 | 13 | Tiền Giường | Giường Nội khoa loại 1 sai Thông tư 37, 15,39 | Thông tư 15/2018/TT-BYT ngày 30/5/2018 | BED_SURGICAL_PRICE_OVER_10_DAYS | 0.30 | ứng viên yếu |
 | 2 | 14 | Tiền Giường | Giường Nội khoa loại 2 sai Thông tư37, 15,39 | Thông tư 15/2018/TT-BYT ngày 30/5/2018 | BED_SURGICAL_PRICE_OVER_10_DAYS | 0.33 | ứng viên yếu |
-| 2 | 15 | Tiền Giường | Giường không chăm sóc y tế | CV 4262/BHXH-CSYT ngày 28/10/2016 | XML_BED_CODE_FORMAT | 0.25 | ứng viên yếu |
+| 2 | 15 | Tiền Giường | Giường không chăm sóc y tế | CV 4262/BHXH-CSYT ngày 28/10/2016 | — | 0.25 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 2 | 16 | Tiền Giường | Giường BN sử dụng thuốc đơn giản |  | REF_DRUG_WRONG_GRADE | 0.50 | ứng viên mạnh (cần rà) |
 | 2 | 17 | Tiền Giường | Giường thống kê thừa | Thông tư số 39/2018/TT-BYT | BED_STATISTICAL_EXCESS | 1.00 | ứng viên mạnh (cần rà) |
 | 2 | 18 | Tiền giường | Tiền giường sơ sinh thanh toán bất hợp lý | điểm a, khoản 1, Điều 21 Luật BHYT số 46/VBHN-VPQH ngày 10/12/2018 | XML_TRANSFER_IN_INCOMPLETE | 0.17 | D/E (khả năng chưa có) |
-| 2 | 19 | Tiền Giường | Giường \<=4h, \<24h thanh toán sai quy định | TT 39/2018/TT-BYT | XML_BED_CODE_FORMAT | 0.50 | ứng viên mạnh (cần rà) |
+| 2 | 19 | Tiền Giường | Giường \<=4h, \<24h thanh toán sai quy định | TT 39/2018/TT-BYT | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 2 | 20 | Tiền Giường | Giường của bệnh nhân ra viện trước 09h sáng | Chỉ thị 25/CT-BYT ngày 21/12/2020 | BED_EARLY_DISCHARGE | 0.57 | ứng viên mạnh (cần rà) |
 | 2 | 21 | Tiền giường | Tiền Giường bệnh nhân YHCT, PHCN | TT 01/2019/TT-BYT ngày 01/3/2019; TT 13/2019/TT-BYT ngày 05/7/2019 | EXAM_REPEATED_SPECIALTY | 0.50 | ứng viên mạnh (cần rà) |
 | 2 | 22 | Tiền Giường | Giường BN không nằm ghép | Khoản 4, Điều 6 TT 22/2023/TT-BYT, ngày 17/11/2023 | BED_SHARED_UNDERPAID_RATIO | 1.00 | ứng viên mạnh (cần rà) |
 | 2 | 23 | Tiền giường | Thanh toán số ngày giường điều trị nội trú không đúng quy định tại điểm a và điểm b khoản 1 Điều 6 Thông tư số | điểm a và điểm b khoản 1 Điều 6 Thông tư số 22/2023/TT-BYT | DQ_TREAT_DAYS_MISMATCH | 0.33 | ứng viên yếu |
 | 2 | 24 | Tiền Giường | Thanh toán tiền giường ở CS KCB có số giường thực kê cao hơn phê duyệt sai quy định | Điểm c, khoản 1, Điều 67, NĐ 96/2023/NĐ-CP ngày 30/12/2023 | BED_OVER_CAPACITY | 0.31 | ứng viên yếu |
 | 2 | 25 | Tiền Giường | Thanh toán ngày giường băng ca, giường gấp nguyên giá | - Khoản 15, Điều 6, TT 22/2023/TT-BYT - Chỉ tiêu 32, Bảng 3, QĐ 4750/QĐ-BYT, QĐ 3176/QĐ-BYT - Chỉ tiêu 17, Bản | BED_FOLDING_FULL_PRICE | 0.86 | ứng viên mạnh (cần rà) |
-| 2 | 26 | Tiền giường | Thanh toán giường điều trị nội trú ban ngày tại cơ sở khám bệnh chữa bệnh YHCT không đúng quy định tại Thông t | Thông tư số 01/2019/TT-BYT ngày 01/3/2019; Công văn số 4712/BYT-YDCT ngày 15/8/2019 của Bộ Y tế hướng dẫn thực | EQUIP_INSPECTION_DEADLINE_2026 | 0.16 | D/E (khả năng chưa có) |
+| 2 | 26 | Tiền giường | Thanh toán giường điều trị nội trú ban ngày tại cơ sở khám bệnh chữa bệnh YHCT không đúng quy định tại Thông t | Thông tư số 01/2019/TT-BYT ngày 01/3/2019; Công văn số 4712/BYT-YDCT ngày 15/8/2019 của Bộ Y tế hướng dẫn thực | — | 0.16 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 2 | 27 | Tiền giường | Giường YHCT ban ngày có thời gian thực hiện thủ thuật \<04h | - TT 22/2023/TT-BYT ngày 17/11/2023; - VBHN số 17/VBHN-BYT ngày 31/12/2024; - QĐ 3959/QĐ-BYT ngày 22/9/2015 | REF_STAFF_REG_TIME_OUTSIDE | 0.30 | ứng viên yếu |
-| 2 | 28 | Tiền giường | Thanh toán tiền giường bệnh đối với các trường hợp người bệnh điều trị nhiều bệnh cùng lúc tại các khoa theo h |  | EQUIP_INSPECTION_DEADLINE_2026 | 0.19 | D/E (khả năng chưa có) |
+| 2 | 28 | Tiền giường | Thanh toán tiền giường bệnh đối với các trường hợp người bệnh điều trị nhiều bệnh cùng lúc tại các khoa theo h |  | — | 0.19 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 2 | 29 | Tiền Giường | Giường BN điều trị Ngoại trú không cần thiết nhập viện PHCN; YHCT. CXK, Dạ Dày |  | BED_SURGICAL_PRICE_BEFORE_SURGERY | 0.29 | ứng viên yếu |
 | 3 | 1 | DVKT | Dịch vụ kỹ thuật Tiêm hậu nhãn cầu, tiêm cạnh nhãn cầu trong cơ cấu phẫu thuật mắt | Quy trình số 18: DVKT Tiêm hậu nhãn cầu, tiêm cạnh nhãn cầu thuộc quy trình PT thủy tinh thể, Cắt bè củng giác | DVKT_PAIR_RETROBULBAR_INJECTION_WITH_EYE_SURGERY | 0.67 | ứng viên mạnh (cần rà) |
 | 3 | 2 | DVKT | Áp sai giá Phẫu thuật mộng có ghép |  | BED_SURGICAL_PRICE_OVER_10_DAYS | 0.50 | ứng viên mạnh (cần rà) |
@@ -63,14 +69,14 @@
 | 3 | 8 | DVKT | DVKT PHCN không có tác dụng với bệnh Thoái hóa cột sống cổ/ cột sống thắt lưng- cùng | Các DVKT thực hiện trong bệnh Thoái hóa cột sống cổ, Thoái hóa cột sống thắt lưng-cùng: Điều trị bằng nhiệt, Đ | DVKT_PAIR_SPINE_FIXATION_WITH_LIGAMENTUM_FLAVUM | 0.33 | ứng viên yếu |
 | 3 | 9 | DVKT | Vận động trị liệu hô hấp | Vận động trị liệu hô hấp được chỉ định cho Người bệnh bị bệnh phổi tắc nghẽn mạn tính giai đoạn ổn định; Các b | DVKT_PAIR_PFT_WITH_BRONCHODILATOR_TEST | 0.33 | ứng viên yếu |
 | 3 | 10 | DVKT | PHCN: Bó Parafin, Hồng ngoại, Chườm nóng, từ trường nhiệt, bùn khoáng | không thanh toán khi thực hiện trong cùng ngày y lệnh cho một vùng, vị trí hoặc một bộ phận đối với BN Thoái h | XML_FIELD_TOO_LONG | 0.09 | D/E (khả năng chưa có) |
-| 3 | 11 | DVKT | DVKT Đông y, PHCN sai chỉ định | Các DVKT đông y, PHCN ko thực hiện trong các trường hợp chống chỉ định: - Điện phân dẫn thuốc: Người mang máy  | XML_BED_CODE_FORMAT | 0.33 | ứng viên yếu |
-| 3 | 12 | DVKT | Thay băng sai quy định | 5. Đối với dịch vụ “Thay băng vết thương hoặc vết mổ chiều dài ≤15 cm”: chỉ thanh toán đối với người bệnh điều | XML_BED_CODE_FORMAT | 0.40 | ứng viên yếu |
+| 3 | 11 | DVKT | DVKT Đông y, PHCN sai chỉ định | Các DVKT đông y, PHCN ko thực hiện trong các trường hợp chống chỉ định: - Điện phân dẫn thuốc: Người mang máy  | — | 0.33 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 3 | 12 | DVKT | Thay băng sai quy định | 5. Đối với dịch vụ “Thay băng vết thương hoặc vết mổ chiều dài ≤15 cm”: chỉ thanh toán đối với người bệnh điều | — | 0.40 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 3 | 13 | DVKT | Dịch vụ kỹ thuật không được thực hiện cho bệnh nhân điều trị nội trú | Một số dịch vụ chỉ được thực hiện cho bệnh nhân ngoại trú | DQ_TREAT_DAYS_MISMATCH | 0.57 | ứng viên mạnh (cần rà) |
 | 3 | 14 | DVKT | Hút đờm trong quy trình DVKT khác | DVKT Hút đờm không thanh toán đồng thời với Đặt nội khí quản, Mở khí quản, cấp cứu ngừng tuần hoàn, Nội soi Ta | DVKT_PAIR_SUCTION_WITH_AIRWAY_PROCEDURE | 0.50 | ứng viên mạnh (cần rà) |
 | 3 | 15 | DVKT | Chụp động mạch dưới DSA đồng thời với can thiệp tim mạch | Chụp động mạch dưới DSA là một phần trong quy trình của các can thiệp tim mạch như Chụp, nong động mạch, … | DVKT_PAIR_DSA_ANGIOGRAPHY_WITH_CARDIAC_INTERVENTION | 0.70 | ứng viên mạnh (cần rà) |
 | 3 | 16 | DVKT | Gây mê khác trong Nội soi đại tràng | Nội soi đại trực tràng có 02 giá có gây mê và không gây mê | DVKT_PAIR_COLON_ENDOSCOPY_WITH_GENERAL_ANESTHESIA | 1.00 | ứng viên mạnh (cần rà) |
 | 3 | 17 | DVKT | Hút dẫn lưu khoang màng phổi bằng máy hút áp lực âm liên tục | Hút dẫn lưu khoang màng phổi bằng máy hút áp lực âm liên tục đã tính đủ chi phí cho 24 giờ. | DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY | 0.77 | ứng viên mạnh (cần rà) |
-| 3 | 18 | DVKT | Thở máy, Oxy vượt quá số ngày điều trị | Thở máy và thở O2 là dịch vụ tính theo số lượng ngày điều trị tại BV, số lượng thanh toán vượt quá số ngày điề | VTYT_IV_CATHETER_OVER_DAYS | 0.44 | ứng viên yếu |
+| 3 | 18 | DVKT | Thở máy, Oxy vượt quá số ngày điều trị | Thở máy và thở O2 là dịch vụ tính theo số lượng ngày điều trị tại BV, số lượng thanh toán vượt quá số ngày điề | — | 0.44 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 3 | 19 | DVKT | Hút huyết khối ĐMV đồng thời với Chụp, nong và đặt Stent ĐMV | Quyết định số 3983/QĐ-BYT ngày 03/10/2014 của Bộ Y tế hướng dẫn quy trình kỹ thuật nội khoa chuyên ngành tim m | DVKT_PAIR_THROMBUS_ASPIRATION_WITH_STENTING | 0.80 | ứng viên mạnh (cần rà) |
 | 3 | 20 | DVKT | Siêu âm tuyến giáp làm đồng thời với Siêu âm hạch cổ, tuyến nước bọt, cơ phần mềm vùng cổ mặt | nhằm khảo sát toàn bộ hai thuỳ, eo giáp và các nhóm hạch lân cận. | THYROID_US_WITH_NECK_US | 0.50 | ứng viên mạnh (cần rà) |
 | 3 | 21 | DVKT | Siêu âm ổ bụng làm đồng thời với siêu âm hệ tiết niệu, siêu âm tử cung phần phụ qua đường bụng | DVKT “Siêu âm ổ bụng”: không thanh toán thêm DVKT “Siêu âm hệ tiết niệu” hoặc “Siêu âm tử cung phần phụ”, do s | DVKT_PAIR_US_ABDOMEN_WITH_URO_GYN | 0.60 | ứng viên mạnh (cần rà) |
@@ -149,13 +155,13 @@
 | 3 | 94 | DVKT | Sử dụng oxy cao áp điều trị vết thương mạn tính | Khi vết thương không liền sau 6 tuần sau khi đã áp dụng các phương pháp điều trị khác. | BED_SURGICAL_PRICE_BEFORE_SURGERY | 0.36 | ứng viên yếu |
 | 3 | 95 | DVKT |  Thanh toán dịch vụ “Hút dịch khớp gối”, không thanh toán thêm dịch vụ “Tiêm khớp gối ; Thanh toán dịch vụ “Hú |  | DVKT_PAIR_JOINT_ASPIRATION_INJECTION_CO_TAY | 0.50 | ứng viên mạnh (cần rà) |
 | 3 | 96 | DVKT | Thanh toán siêu âm hệ tiết niệu hoặc siêu âm tử cung phần phụ đồng thời với siêu âm ổ bụng, không đúng quy trì |  | DVKT_PAIR_US_ABDOMEN_WITH_URO_GYN | 0.23 | D/E (khả năng chưa có) |
-| 3 | 97 | DVKT | Thanh toán các DVKT phục hồi chức năng đối với các trường hợp chống chỉ định theo Quyết định 3553/QĐ-BYT ngày  |  | EQUIP_INSPECTION_DEADLINE_2026 | 0.11 | D/E (khả năng chưa có) |
+| 3 | 97 | DVKT | Thanh toán các DVKT phục hồi chức năng đối với các trường hợp chống chỉ định theo Quyết định 3553/QĐ-BYT ngày  |  | — | 0.11 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 3 | 98 | DVKT | DVKT chưa được cấp có thẩm quyền phê duyệt |  | TECHNIQUE_NOT_APPROVED_FOR_DEPT | 0.29 | ứng viên yếu |
 | 3 | 99 | DVKT | DVKT " chích nhọt ống tai ngoài " bác sỹ thực hiện không đúng quy trình 2831/QĐ-BYT ngày 4/7/2018 ( người thực |  | REF_STAFF_REG_TIME_OUTSIDE | 0.17 | D/E (khả năng chưa có) |
-| 3 | 100 | DVKT | Lấy cao răng không đúng quyết định 3207/QĐ-BYT ngày 29/08/2013 của Bộ y tế về việc ban hành Hướng dẫn Quy trìn |  | EQUIP_INSPECTION_DEADLINE_2026 | 0.09 | D/E (khả năng chưa có) |
-| 3 | 101 | DVKT | Thanh toán dịch vụ kỹ thuật vật lý trị liệu vượt quá số lượng quy định tại Thông tư số 50/2017/TT-BYT (các kỹ  |  | EQUIP_INSPECTION_DEADLINE_2026 | 0.25 | ứng viên yếu |
+| 3 | 100 | DVKT | Lấy cao răng không đúng quyết định 3207/QĐ-BYT ngày 29/08/2013 của Bộ y tế về việc ban hành Hướng dẫn Quy trìn |  | — | 0.09 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 3 | 101 | DVKT | Thanh toán dịch vụ kỹ thuật vật lý trị liệu vượt quá số lượng quy định tại Thông tư số 50/2017/TT-BYT (các kỹ  |  | — | 0.25 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 4 | 1 | PTTT | Điều trị tủy răng không chụp phim cận chóp | Điều trị tủy răng phải được chụp phim cận chóp | PTTT_ENDODONTIC_NO_XRAY | 0.62 | ứng viên mạnh (cần rà) |
-| 4 | 2 | PTTT | Bơm thông lệ đạo | Chỉ định: Chít hẹp điểm lệ, tắc lệ quản ngang hoặc ống lệ mũi. (Mã bệnh liên quan: H04, H04.0, H04.1, H04.2,H0 | VTYT_STENT_MULTI_PAYMENT | 0.25 | ứng viên yếu |
+| 4 | 2 | PTTT | Bơm thông lệ đạo | Chỉ định: Chít hẹp điểm lệ, tắc lệ quản ngang hoặc ống lệ mũi. (Mã bệnh liên quan: H04, H04.0, H04.1, H04.2,H0 | — | 0.25 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 4 | 3 | PTTT | Phẫu thuật,thủ thuật lần 2 trở đi trong cùng ca thực hiện | Trường hợp thực hiện nhiều can thiệp trong cùng một lần phẫu thuật: thanh toán theo giá của phẫu thuật phức tạ | PTTT_MULTI_PROCEDURE_RATIO | 0.56 | ứng viên mạnh (cần rà) |
 | 4 | 4 | PTTT | Nội soi Tai mũi họng sai chỉ định | Thanh toán đối với các bệnh theo quy định tại QĐ 5643/BYT | ENT_ENDOSCOPY_WITH_EAR_WAX | 0.38 | ứng viên yếu |
 | 4 | 5 | PTTT | Phẫu thuật Viêm phúc mạc ruột thừa  | Không có mã viêm phúc mạc ruột thừa ở người lớn hoặc thực tế Viêm ruột thừa nhưng tổng hợp thanh toán Viêm phú | DVKT_BIOPSY_WITHOUT_PATHOLOGY | 0.50 | ứng viên mạnh (cần rà) |
@@ -182,8 +188,8 @@
 | 4 | 26 | PTTT | Thanh toán chi phí dịch vụ “Phẫu thuật quặm” không thanh toán thêm dịch vụ “Gây mê trong phẫu thuật mắt”  |  | DVKT_PAIR_ENTROPION_WITH_ANESTHESIA | 0.67 | ứng viên mạnh (cần rà) |
 | 4 | 27 | PTTT | Không thanh toán dịch vụ Điều trị tủy răng khi không chụp Xquang xác định hệ thống ống tủy (do không đúng hướn |  | PTTT_ENDODONTIC_NO_XRAY | 0.20 | D/E (khả năng chưa có) |
 | 4 | 28 | PTTT | Thanh toán dịch vụ “Bơm thông lệ đạo” đối với người bệnh không có bệnh chít hẹp điểm lệ, tắc lệ quản ngang hoặ |  | DVKT_CLOSED_SUCTION_NO_AIRWAY_DEVICE | 0.21 | D/E (khả năng chưa có) |
-| 4 | 29 | PTTT | Thanh toán dịch vụ PHCN trong điều trị thoái hóa cột sống cổ/cột sống thắt lưng: Hồng ngoại, đắp paraphin, ... |  | VTYT_IV_CATHETER_OVER_DAYS | 0.11 | D/E (khả năng chưa có) |
-| 4 | 30 | PTTT | Thanh toán dịch vụ Đo mật độ xương không đúng hướng dẫn tại Quyết định số 361/QĐ-BYT ngày 25/01/2014 (thực hiệ | Quyết định số 3805/QĐ-BYT ngày 25/09/2014 của Bộ Y tế ban hành tài liệu hướng dẫn quy trình kỹ thuật nội khoa  | VTYT_IV_CATHETER_OVER_DAYS | 0.14 | D/E (khả năng chưa có) |
+| 4 | 29 | PTTT | Thanh toán dịch vụ PHCN trong điều trị thoái hóa cột sống cổ/cột sống thắt lưng: Hồng ngoại, đắp paraphin, ... |  | — | 0.11 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 4 | 30 | PTTT | Thanh toán dịch vụ Đo mật độ xương không đúng hướng dẫn tại Quyết định số 361/QĐ-BYT ngày 25/01/2014 (thực hiệ | Quyết định số 3805/QĐ-BYT ngày 25/09/2014 của Bộ Y tế ban hành tài liệu hướng dẫn quy trình kỹ thuật nội khoa  | — | 0.14 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 4 | 31 | PTTT | Bơm rửa phế quản | Không thanh toán thêm DVKT Nội soi phế quản. | DVKT_PAIR_BRONCHIAL_LAVAGE_WITH_BRONCHOSCOPY | 1.00 | ứng viên mạnh (cần rà) |
 | 4 | 32 | PTTT | Lập trình máy tạo nhịp tim | Không thanh toán thêm dịch vụ kỹ thuật Điện tâm đồ trong cùng thời điểm lập trình máy tạo nhịp tim. | DVKT_PAIR_PACEMAKER_PROGRAMMING_WITH_ECG | 1.00 | ứng viên mạnh (cần rà) |
 | 4 | 33 | PTTT | Khâu cầm máu, thắt mạch máu để cấp cứu chảy máu trong bỏng sâu | Không thanh toán thêm DVKT Thay băng bỏng. | DVKT_PAIR_EMERGENCY_DIALYSIS_WITH_VENOUS_CATHETER | 0.27 | ứng viên yếu |
@@ -192,25 +198,25 @@
 | 4 | 36 | PTTT | Làm lại thành âm đạo, tầng sinh môn | Không thanh toán đối với Khâu tầng sinh môn, thành âm đạo trong cuộc đẻ. | DVKT_PAIR_DELIVERY_WITH_PERINEAL_REPAIR | 1.00 | ứng viên mạnh (cần rà) |
 | 4 | 37 | PTTT | Phẫu thuật cắt lọc, xử lý vết thương tầng sinh môn phức tạp | a) Vết thương tầng sinh môn có dập nát, đứt cơ thắt hoặc vỡ xương chậu; b) Rách cơ tầng sinh môn tới tận nút t | DVKT_PAIR_DELIVERY_WITH_PERINEAL_REPAIR | 0.25 | ứng viên yếu |
 | 4 | 38 | PTTT | Phẫu thuật xử lý vết thương da đầu phức tạp | a) Lóc da đầu: mất liên kết giữa da đầu với màng xương sọ trên 5 cm vuông; b) Lột da đầu: mảng da đầu lột ra k | LAB_NEED_ALPHA_CHYMOTRYPSIN_NO_EDEMA_CAUSE | 0.22 | D/E (khả năng chưa có) |
-| 4 | 39 | PTTT | Không thực hiện vẽ lược đồ phẫu thuật theo Điều 2 Thông tư 50/2017/TT-BYT ngày 29/12/2017 |  | EQUIP_INSPECTION_DEADLINE_2026 | 0.25 | ứng viên yếu |
+| 4 | 39 | PTTT | Không thực hiện vẽ lược đồ phẫu thuật theo Điều 2 Thông tư 50/2017/TT-BYT ngày 29/12/2017 |  | — | 0.25 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 5 | 1 | CĐHA | Siêu âm ổ bụng | Định mức thanh toán: 3 tháng.  | DVKT_PAIR_US_ABDOMEN_WITH_URO_GYN | 1.00 | ứng viên mạnh (cần rà) |
 | 5 | 2 | CĐHA | Siêu âm tử cung phần phụ, ổ bụng sau ngày đẻ - Siêu âm tử cung phần phụ: 18.0018.0001 - Siêu âm ổ bụng (gan mậ | Sử dụng tràn lan DV Siêu âm sau PTTT đẻ là bất hợp lý | CDHA_US_AFTER_DELIVERY | 0.22 | D/E (khả năng chưa có) |
 | 5 | 3 | CĐHA | Đo chức năng hô hấp làm đồng thời với Test giãn phế quản Đo chức năng hô hấp: 02.0024.1791 Test giãn phế quản: | Trong quy trình DV Test giãn phế quản đã bao gồm bước Đo chức năng hô hấp | DVKT_PAIR_PFT_WITH_BRONCHODILATOR_TEST | 0.47 | ứng viên yếu |
 | 5 | 4 | CĐHA | Điện tim | Định mức thanh toán: 3 tháng. Đưa ra DS BN ngoại trú có mã bệnh ĐTĐ, THA hoặc dùng thuốc ĐTĐ, THA | DVKT_PAIR_PACEMAKER_PROGRAMMING_WITH_ECG | 1.00 | ứng viên mạnh (cần rà) |
 | 5 | 5 | CĐHA | Ghi điện não đồ | Chỉ định: Bệnh động kinh, nghi ngờ tổn thương não, chẩn đoán chết não. | LAB_PAIR_BLOOD_GAS_WITH_ELECTROLYTE_LACTATE | 0.50 | ứng viên mạnh (cần rà) |
 | 5 | 6 | CĐHA | Đo mật độ xương bằng kỹ thuật DEXA | Đo khối lượng xương (phương pháp DXA) mỗi 2 năm để theo dõi và đánh giá kết quả điều trị. | CDHA_INTERVAL_DEXA_2Y | 0.83 | ứng viên mạnh (cần rà) |
-| 5 | 7 | CĐHA | Chụp XQ ngực 2 tư thế thống kê thanh toán sai quy định | Dịch vụ chụp XQ ngực thẳng nghiêng có giá cho quy trình chụp 2 tư thế | XML_BED_CODE_FORMAT | 0.20 | D/E (khả năng chưa có) |
+| 5 | 7 | CĐHA | Chụp XQ ngực 2 tư thế thống kê thanh toán sai quy định | Dịch vụ chụp XQ ngực thẳng nghiêng có giá cho quy trình chụp 2 tư thế | — | 0.20 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 5 | 8 | CĐHA | Chụp XQ khớp gối 2 tư thế thống kê thanh toán sai quy định | Dịch vụ chụp XQ khớp gối thẳng nghiêng hoặc chếch có giá cho quy trình chụp 2 tư thế | VTYT_DVKT_LINK_MISMATCH | 0.27 | ứng viên yếu |
 | 5 | 9 | CĐHA | Chụp XQ khớp vai 2 tư thế thống kê thanh toán sai quy định | Dịch vụ chụp XQ khớp vai thẳng nghiêng hoặc chếch có giá cho quy trình chụp 2 tư thế | VTYT_DVKT_LINK_MISMATCH | 0.27 | ứng viên yếu |
 | 5 | 10 | CĐHA | Chụp Xquang số hóa 2 phim nhưng thanh toán 2 lần giá chụp Xquang số hóa 1 phim |  | EXAM_SECOND_SPECIALTY_FULL_PRICE | 0.38 | ứng viên yếu |
 | 5 | 11 | CĐHA | Chụp MRI hoặc dưới hướng dẫn của MRI đối với các trường hợp chống chỉ định |  “Hướng dẫn quy trình kỹ thuật chẩn đoán hình ảnh và điện quang can thiệp”, kỹ thuật Chụp cộng hưởng từ hoặc c | ICD_CONTRAINDICATED | 0.25 | ứng viên yếu |
-| 5 | 12 | CĐHA | Chụp cộng hưởng từ động mạch vành | a) Bệnh lý mạch vành: Phình mạch vành trong bệnh Kawasaki …; b) Trong các bệnh tim bẩm sinh, cần đánh giá trướ | LAB_PAIR_MRI_CONTRAST_IN_PRICE | 0.50 | ứng viên mạnh (cần rà) |
-| 5 | 13 | CĐHA | Chụp cộng hưởng từ bệnh lý cơ tim có tiêm thuốc tương phản | Thanh toán đối với các trường hợp sau: a) Viêm cơ tim; b) Đánh giá sống còn cơ tim sau nhồi máu cơ tim. | LAB_PAIR_MRI_CONTRAST_IN_PRICE | 0.40 | ứng viên yếu |
-| 5 | 14 | CĐHA | Chụp cộng hưởng từ gan với chất tương phản đặc hiệu mô | Khi đã được chụp cộng hưởng từ gan bằng chất tương phản thông thường nhưng không xác định được bản chất khối u | LAB_PAIR_MRI_CONTRAST_IN_PRICE | 0.30 | ứng viên yếu |
-| 5 | 15 | CĐHA | Chụp cộng hưởng từ tim đánh giá khuếch tán sức căng | Chỉ định đối với bệnh lý cơ tim có EF \< 50%: Cơ tim giãn hoặc Cơ tim phì đại. | LAB_PAIR_MRI_CONTRAST_IN_PRICE | 0.30 | ứng viên yếu |
-| 5 | 16 | CĐHA | Chụp cộng hưởng từ tim đánh giá các bệnh lý tim bẩm sinh | Bệnh tim bẩm sinh: đánh giá các bất thường giải phẫu, luồng thông khi các thăm dò thông thường không đủ kết lu | LAB_PAIR_MRI_CONTRAST_IN_PRICE | 0.33 | ứng viên yếu |
-| 5 | 17 | CĐHA | Chụp cộng hưởng từ tim đánh giá các bệnh lý tim bẩm sinh có tiêm thuốc tương phản | Bệnh lý tim bẩm sinh từ 2 thương tổn trở lên | LAB_PAIR_MRI_CONTRAST_IN_PRICE | 0.31 | ứng viên yếu |
-| 5 | 18 | CĐHA | Chụp cộng hưởng từ khác.  | Giám đốc cơ sở khám bệnh, chữa bệnh quy định các trường hợp được chỉ định chụp và gửi cơ quan bảo hiểm xã hội. | LAB_PAIR_MRI_CONTRAST_IN_PRICE | 0.75 | ứng viên mạnh (cần rà) |
+| 5 | 12 | CĐHA | Chụp cộng hưởng từ động mạch vành | a) Bệnh lý mạch vành: Phình mạch vành trong bệnh Kawasaki …; b) Trong các bệnh tim bẩm sinh, cần đánh giá trướ | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 5 | 13 | CĐHA | Chụp cộng hưởng từ bệnh lý cơ tim có tiêm thuốc tương phản | Thanh toán đối với các trường hợp sau: a) Viêm cơ tim; b) Đánh giá sống còn cơ tim sau nhồi máu cơ tim. | — | 0.40 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 5 | 14 | CĐHA | Chụp cộng hưởng từ gan với chất tương phản đặc hiệu mô | Khi đã được chụp cộng hưởng từ gan bằng chất tương phản thông thường nhưng không xác định được bản chất khối u | — | 0.30 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 5 | 15 | CĐHA | Chụp cộng hưởng từ tim đánh giá khuếch tán sức căng | Chỉ định đối với bệnh lý cơ tim có EF \< 50%: Cơ tim giãn hoặc Cơ tim phì đại. | — | 0.30 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 5 | 16 | CĐHA | Chụp cộng hưởng từ tim đánh giá các bệnh lý tim bẩm sinh | Bệnh tim bẩm sinh: đánh giá các bất thường giải phẫu, luồng thông khi các thăm dò thông thường không đủ kết lu | — | 0.33 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 5 | 17 | CĐHA | Chụp cộng hưởng từ tim đánh giá các bệnh lý tim bẩm sinh có tiêm thuốc tương phản | Bệnh lý tim bẩm sinh từ 2 thương tổn trở lên | — | 0.31 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 5 | 18 | CĐHA | Chụp cộng hưởng từ khác.  | Giám đốc cơ sở khám bệnh, chữa bệnh quy định các trường hợp được chỉ định chụp và gửi cơ quan bảo hiểm xã hội. | — | 0.75 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 5 | 19 | CĐHA | PET/CT  | - Chỉ định chụp PET/CT không đúng quy định Thông tư số 39/2024/TT-BYT - Chỉ định chụp trên 1 lần/12 tháng/bệnh | CDHA_INTERVAL_PET_CT_1Y | 1.00 | ứng viên mạnh (cần rà) |
 | 5 | 20 | CĐHA | Chụp cắt lớp vi tính từ 1-32 dãy | Giám đốc cơ sở khám bệnh, chữa bệnh quy định các trường hợp được chỉ định chụp và gửi cơ quan bảo hiểm xã hội. | SINUS_SURGERY_WITH_NASAL_POLYP | 0.29 | ứng viên yếu |
 | 5 | 21 | CĐHA | Chụp cắt lớp vi tính 64 dãy đến 128 dãy | 1. Thực hiện đối với một trong các trường hợp sau: a) Chụp hệ động/tĩnh mạch: não, cảnh, chủ ngực/bụng, phổi,  | CDHA_CT64_MULTI_PER_DAY | 0.44 | ứng viên yếu |
@@ -225,12 +231,12 @@
 | 5 | 30 | CĐHA | CT scanner ổ bụng rộng rãi | CT scanner ổ bụng rộng rãi đối với BN chẩn đoán viêm ruột thừa, viêm dạ dày, viêm đại tràng… | DVKT_PAIR_US_ABDOMEN_WITH_URO_GYN | 0.20 | D/E (khả năng chưa có) |
 | 5 | 31 | CĐHA | Chụp CT 64-128 dãy nhiều lần trong ngày y lệnh | "Trường hợp chụp từ hai vị trí trở lên thanh toán tối đa bằng giá DVKT “Chụp cắt lớp vi tính toàn thân”. | CDHA_CT64_MULTI_PER_DAY | 1.00 | ứng viên mạnh (cần rà) |
 | 5 | 32 | CĐHA | Chụp CT có thuốc cản quang thống kê thanh toán sai quy định | Từ TT 15/2018/TT-BYT, dịch vụ Chụp CT có thuốc cản quang thì tiền thuốc cản quang được thanh toán riêng | CDHA_CT_CONTRAST_WITHOUT_DRUG | 0.50 | ứng viên mạnh (cần rà) |
-| 5 | 33 | CĐHA | Chụp cắt lớp vi tính sọ não không tiêm thuốc cản quang | Chỉ định - Các trường hợp chấn thương sọ não nghi ngờ có tổn thương chảy máu nội sọ, dị vật, lún sọ… - Nghi ng | LAB_PAIR_MRI_CONTRAST_IN_PRICE | 0.45 | ứng viên yếu |
-| 5 | 34 | CĐHA | Chụp và nút mạch điều trị chảy máu mũi số hóa xóa nền | a) Chảy máu mũi do dị dạng mạch: giả phình mạch, thông động tĩnh mạch, chảy máu mũi không kiểm soát được bằng  | VTYT_IV_CATHETER_OVER_DAYS | 0.25 | ứng viên yếu |
+| 5 | 33 | CĐHA | Chụp cắt lớp vi tính sọ não không tiêm thuốc cản quang | Chỉ định - Các trường hợp chấn thương sọ não nghi ngờ có tổn thương chảy máu nội sọ, dị vật, lún sọ… - Nghi ng | — | 0.45 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 5 | 34 | CĐHA | Chụp và nút mạch điều trị chảy máu mũi số hóa xóa nền | a) Chảy máu mũi do dị dạng mạch: giả phình mạch, thông động tĩnh mạch, chảy máu mũi không kiểm soát được bằng  | — | 0.25 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 5 | 35 | CĐHA | Chụp và nút mạch tiền phẫu các khối u số hóa xóa nền | Các khối u có chỉ định phẫu thuật và có tăng sinh mạch máu, có nguy cơ chảy máu cao khi phẫu thuật. | DVKT_PAIR_VESSEL_HARVEST_WITH_BYPASS | 0.22 | D/E (khả năng chưa có) |
 | 5 | 36 | CĐHA | Chụp và sinh thiết gan qua tĩnh mạch trên gan số hóa xóa nền | Người bệnh có rối loạn đông máu (chỉ số Prothrombin dưới 50). | LAB_PAIR_HP_GIEMSA_WITH_STOMACH_BIOPSY | 0.17 | D/E (khả năng chưa có) |
-| 5 | 37 | CĐHA | Điều trị tiêm trực tiếp qua da số hóa xóa nền | Dị dạng tĩnh mạch, dị dạng bạch mạch, dị dạng động - tĩnh mạch nhỏ. | VTYT_IV_CATHETER_OVER_DAYS | 0.27 | ứng viên yếu |
-| 5 | 38 | CĐHA | Điều trị bơm tắc mạch trực tiếp qua da số hóa xóa nền | Dị dạng tĩnh mạch, dị dạng động - tĩnh mạch, u máu. | VTYT_IV_CATHETER_OVER_DAYS | 0.23 | D/E (khả năng chưa có) |
+| 5 | 37 | CĐHA | Điều trị tiêm trực tiếp qua da số hóa xóa nền | Dị dạng tĩnh mạch, dị dạng bạch mạch, dị dạng động - tĩnh mạch nhỏ. | — | 0.27 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 5 | 38 | CĐHA | Điều trị bơm tắc mạch trực tiếp qua da số hóa xóa nền | Dị dạng tĩnh mạch, dị dạng động - tĩnh mạch, u máu. | — | 0.23 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 5 | 29 | CĐHA | Chụp động mạch vành | a) Nhồi máu cơ tim cấp có ST chênh lên; b) Đau thắt ngực không ổn định; c) Nhồi máu cơ tim không có ST chênh l | DVKT_PAIR_DSA_ANGIOGRAPHY_WITH_CARDIAC_INTERVENTION | 0.75 | ứng viên mạnh (cần rà) |
 | 6 | 1 | Xét nghiệm | Bộ mỡ máu sai khoảng cách | QĐ 3879/QĐ-BYT: Điều trị rối loạn lipid bằng Thay đổi lối sống sau 2-3 tháng mà không đem lại hiệu quả như mon | LAB_NEED_LIPID_PANEL_NO_DISORDER | 0.50 | ứng viên mạnh (cần rà) |
 | 6 | 2 | Xét nghiệm | Bộ mỡ máu sai chỉ định | - Cholesterol toàn phần (máu): Vàng da tắc mật, Rối loạn chuyển hoá lipid, Tiểu đường, tăng huyết áp, Viêm thậ | LAB_NEED_LIPID_PANEL_NO_DISORDER | 0.50 | ứng viên mạnh (cần rà) |
@@ -261,19 +267,19 @@
 | 6 | 27 | Xét nghiệm | Đông máu cơ bản (Thời gian Prothrombin, Thời gian Thromboplastin, Thời gian Thrombin, Fibrinogen) | Chỉ định: Sàng lọc bất thường đông cầm máu, đông máu rải rác trong lòng mạch, tiêu sợi huyết tiên phát; BN thự | LAB_NEED_COAGULATION_NO_SURGERY_TRANSFUSION | 0.40 | ứng viên yếu |
 | 6 | 28 | Xét nghiệm | Định nhóm máu ABO, Rh sai chỉ định | Chỉ định xét nghiệm định nhóm máu ABO, Rh(D) đối với bệnh nhân không truyền máu trong cùng một đợt điều trị | LAB_NEED_ABO_RH_NO_SURGERY_TRANSFUSION | 0.71 | ứng viên mạnh (cần rà) |
 | 6 | 29 | Xét nghiệm | Định lượng Pro- GRP | GRP (Gastrin-Releasing-Peptide)được sản xuất thường xuyên bởi tế bào ung thư biểu mô phổi tế bào nhỏ (SCLC) | LAB_NEED_PRO_GRP_NO_SCLC | 0.50 | ứng viên mạnh (cần rà) |
-| 6 | 30 | Xét nghiệm | Xét nghiệm Troponin không phù hợp | - Troponin I tăng bệnh lý trong: Nhồi máu cơ tim, Viêm cơ tim, ghép tim… - hs Troponin T tăng trong: Hội chứng | LAB_LDL_WITH_LIPID_PANEL | 0.40 | ứng viên yếu |
+| 6 | 30 | Xét nghiệm | Xét nghiệm Troponin không phù hợp | - Troponin I tăng bệnh lý trong: Nhồi máu cơ tim, Viêm cơ tim, ghép tim… - hs Troponin T tăng trong: Hội chứng | — | 0.40 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 6 | 31 | Xét nghiệm | Đo hoạt độ CK | - Hoạt độ CK (CPK) toàn phần tăng: Bệnh tai biến mạch não cấp; Nhồi máu cơ tim; Chấn thương não, đụng giập cơ; | CDHA_INTERVAL_DEXA_2Y | 0.50 | ứng viên mạnh (cần rà) |
 | 6 | 32 | Xét nghiệm | Đo hoạt độ CK-MB (Isozym MB of Creatine kinase) \[Máu\] | - CK-MB máu tăng trong: Nhồi máu cơ tim cấp. Người ta thường tính tỷ lệ CKMB/CK toàn phần, nếu \>6% thì ủng hộ | LAB_NEED_CKMB_NO_MYOCARDIAL_INJURY | 0.30 | ứng viên yếu |
 | 6 | 33 | Xét nghiệm | Định lượng BNP | Chỉ định: theo dõi suy tim (mã Bệnh suy tim) trên bệnh nhân có suy thận (mã Bệnh suy thận) | LAB_INTERVAL_CREATININE_1Y_NO_KIDNEY | 0.67 | ứng viên mạnh (cần rà) |
 | 6 | 34 | Xét nghiệm | Xét nghiệm Pro-BNP | Chẩn đoán, theo dõi suy tim.  | LAB_NEED_PRO_BNP_NO_HEART_FAILURE | 0.50 | ứng viên mạnh (cần rà) |
 | 6 | 35 | Xét nghiệm | Định lượng Acid Uric \[Máu\] | Chỉ định: Cơn đau quặn thận, thận ứ nước, suy thận không xác định được nguồn gốc, viêm khớp, đau khớp, Gout, t | REF_GRADE_ZOLEDRONIC | 0.40 | ứng viên yếu |
-| 6 | 36 | Xét nghiệm | Xét nghiệm Bilirubin không phù hợp | - Bilirubin trực tiếp máu tăng trong: Tắc mật trong gan: viêm gan, xơ gan. Tắc mật ngoài gan: do sỏi, ung thư, | LAB_LDL_WITH_LIPID_PANEL | 0.40 | ứng viên yếu |
+| 6 | 36 | Xét nghiệm | Xét nghiệm Bilirubin không phù hợp | - Bilirubin trực tiếp máu tăng trong: Tắc mật trong gan: viêm gan, xơ gan. Tắc mật ngoài gan: do sỏi, ung thư, | — | 0.40 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 6 | 37 | Xét nghiệm | Đo hoạt độ AST (GOT), ALT (GPT), GGT | 1- AST máu tăng trong các nguyên nhân: • Các bệnh gan (tỉ số ST/ALT 1): Xơ gan, Viêm gan do rượu, Xâm nhiễm ga | CDHA_INTERVAL_DEXA_2Y | 0.25 | ứng viên yếu |
 | 6 | 38 | Xét nghiệm | XN Khí máu làm đồng thời với Điện giải đồ, định lượng Lactat, Calci ion hóa | Trên máy XN khí máu có chức năng XN Điện giải đồ, định lượng Lactat, Calci ion hóa | LAB_PAIR_BLOOD_GAS_WITH_ELECTROLYTE_LACTATE | 0.60 | ứng viên mạnh (cần rà) |
 | 6 | 39 | Xét nghiệm | Calci ion hóa  | Xét nghiệm được nội suy từ các XN khác không được tổng hợp thanh toán BHYT | LAB_PAIR_IONIZED_CALCIUM_WITH_TOTAL_CALCIUM | 1.00 | ứng viên mạnh (cần rà) |
-| 6 | 40 | Xét nghiệm | Xét nghiệm LDL nội suy | Xét nghiệm LDL có thể thực hiện nội suy từ 03 XN mỡ máu còn lại | LAB_LDL_WITH_LIPID_PANEL | 0.60 | ứng viên mạnh (cần rà) |
-| 6 | 41 | Xét nghiệm | Xét nghiệm Định lượng Globulin máu | Định lượng Globulin máu là xét nghiệm có thể được nội suy từ kết quả của 02 XN: Định lượng Protein máu và Định | LAB_LDL_WITH_LIPID_PANEL | 0.50 | ứng viên mạnh (cần rà) |
-| 6 | 42 | Xét nghiệm | Thừa xét nghiệm ở BN ngoại trú | Đa phần các XN ở BN ngoại trú được thực hiện 01 lần/ ngày | LAB_LDL_WITH_LIPID_PANEL | 0.40 | ứng viên yếu |
+| 6 | 40 | Xét nghiệm | Xét nghiệm LDL nội suy | Xét nghiệm LDL có thể thực hiện nội suy từ 03 XN mỡ máu còn lại | — | 0.60 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 6 | 41 | Xét nghiệm | Xét nghiệm Định lượng Globulin máu | Định lượng Globulin máu là xét nghiệm có thể được nội suy từ kết quả của 02 XN: Định lượng Protein máu và Định | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 6 | 42 | Xét nghiệm | Thừa xét nghiệm ở BN ngoại trú | Đa phần các XN ở BN ngoại trú được thực hiện 01 lần/ ngày | — | 0.40 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 6 | 43 | Xét nghiệm | Xét nghiệm Giải phẫu bệnh thống kê thừa | Các xét nghiệm giải phẫu bệnh: Đơn vị tính là mẫu bệnh phẩm (cho 01 cơ quan, tổ chức hoặc bộ phận cơ thể), khô | DVKT_BIOPSY_WITHOUT_PATHOLOGY | 0.43 | ứng viên yếu |
 | 6 | 44 | Xét nghiệm | Xét nghiệm Định nhóm máu ABO cho người bệnh tại khoa XN | 3. Dịch vụ định nhóm máu ABO trong truyền máu đối với các xét nghiệm số 1281, 1282, 1283 quy định tại Phụ lục  | LAB_NEED_ABO_RH_NO_SURGERY_TRANSFUSION | 0.50 | ứng viên mạnh (cần rà) |
 | 6 | 45 | Xét nghiệm | Xét nghiệm Phản ứng hòa hợp ở 22 độ trong môi trường nước muối | 5. Thực hiện xét nghiệm hòa hợp miễn dịch truyền máu: Thực hiện xét nghiệm hoà hợp miễn dịch trong ống nghiệ | LAB_CROSSMATCH_OVER_UNITS | 0.33 | ứng viên yếu |
@@ -287,15 +293,15 @@
 | 6 | 53 | Xét nghiệm | Định lượng Pro-calcitonin | 1. Chẩn đoán và theo dõi tình trạng nhiễm trùng nặng khi có một trong những dấu hiệu sau đây: – Điểm suy đa tạ | LAB_INTERVAL_CREATININE_1Y_NO_KIDNEY | 0.50 | ứng viên mạnh (cần rà) |
 | 6 | 54 | Xét nghiệm | Xét nghiệm “Định lượng Pro-calcitonin \[Máu\]” chỉ định không đúng khoảng cách hoặc xét nghiệm “Định lượng CRP |  | LAB_CRP_WITH_PROCALCITONIN | 0.21 | D/E (khả năng chưa có) |
 | 6 | 55 | Xét nghiệm | Định lượng CRP/CRP hs \[Máu\] | Thông tư 39/2024/TT-BYT ngày 17/11/2024 của Bộ y tế Chẩn đoán, theo dõi một trong các trường hợp sau đây: a) N | LAB_CRP_WITH_PROCALCITONIN | 0.60 | ứng viên mạnh (cần rà) |
-| 6 | 56 | Xét nghiệm | Xét nghiệm đột biến gen Her |  | LAB_LDL_WITH_LIPID_PANEL | 0.33 | ứng viên yếu |
+| 6 | 56 | Xét nghiệm | Xét nghiệm đột biến gen Her |  | — | 0.33 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 6 | 2 | Chẩn đoán đột biến gen trong điều trị ung thư vú hoặc ung thư dạ dày hoặc ung thư phổi không tế bào nhỏ. | Giảm trừ các trường hợp sai điều kiện thanh toán |  | REF_DRUG_GRADE_CONDITION | 0.29 | ứng viên yếu |
-| 6 | 57 | Xét nghiệm | Xét nghiệm đột biến gen BRAF | Chẩn đoán đột biến gen trong điều trị ung thư đại trực tràng hoặc ung thư tuyến giáp. | LAB_LDL_WITH_LIPID_PANEL | 0.33 | ứng viên yếu |
-| 6 | 58 | Xét nghiệm | Xét nghiệm đột biến gen EGFR | Chẩn đoán đột biến gen EGFR trong điều trị ung thư phổi không tế bào nhỏ. | LAB_LDL_WITH_LIPID_PANEL | 0.33 | ứng viên yếu |
-| 6 | 59 | Xét nghiệm | Xét nghiệm đột biến gen KRAS | Chẩn đoán đột biến gen trong điều trị ung thư đại trực tràng. | LAB_LDL_WITH_LIPID_PANEL | 0.33 | ứng viên yếu |
+| 6 | 57 | Xét nghiệm | Xét nghiệm đột biến gen BRAF | Chẩn đoán đột biến gen trong điều trị ung thư đại trực tràng hoặc ung thư tuyến giáp. | — | 0.33 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 6 | 58 | Xét nghiệm | Xét nghiệm đột biến gen EGFR | Chẩn đoán đột biến gen EGFR trong điều trị ung thư phổi không tế bào nhỏ. | — | 0.33 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 6 | 59 | Xét nghiệm | Xét nghiệm đột biến gen KRAS | Chẩn đoán đột biến gen trong điều trị ung thư đại trực tràng. | — | 0.33 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 6 | 60 | Xét nghiệm | Định lượng SCC (Squamous cell carcinoma antigen)\[Máu\] | Theo dõi đáp ứng điều trị, phát hiện tái phát, di căn xa trong ung thư biểu mô tế bào vảy (ung thư phổi, ung t | LAB_PAIR_CBC_WITH_MANUAL_PLATELET | 0.25 | ứng viên yếu |
-| 6 | 61 | Xét nghiệm | Các xét nghiệm giải phẫu bệnh | Đơn vị tính là mẫu bệnh phẩm cho 01 cơ quan hoặc tổ chức hoặc vị trí hoặc bộ phận cơ thể hoặc nhóm hạch, không | LAB_LDL_WITH_LIPID_PANEL | 0.50 | ứng viên mạnh (cần rà) |
-| 6 | 62 | Xét nghiệm | Định lượng PIVKA (Proteins Induced by Vitamin K Antagonism or Absence) sai quy định TT35/2016/TT-BYT | Định lượng PIVKA: Khi các phương pháp chẩn đoán hình ảnh phát hiện có khối u gan + AFP dưới 400ng/ml; đánh giá | EQUIP_INSPECTION_DEADLINE_2026 | 0.19 | D/E (khả năng chưa có) |
-| 6 | 63 | Xét nghiệm | Các xét nghiệm chỉ điểm khối u bằng kỹ thuật miễn dịch phóng xạ hoặc hóa sinh. | a) Chẩn đoán ung thư di căn không rõ u nguyên phát: CA 125, CA 15-3, CA 19-9, CA 72-4, CEA. b) Chẩn đoán, theo | LAB_LDL_WITH_LIPID_PANEL | 0.17 | D/E (khả năng chưa có) |
+| 6 | 61 | Xét nghiệm | Các xét nghiệm giải phẫu bệnh | Đơn vị tính là mẫu bệnh phẩm cho 01 cơ quan hoặc tổ chức hoặc vị trí hoặc bộ phận cơ thể hoặc nhóm hạch, không | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 6 | 62 | Xét nghiệm | Định lượng PIVKA (Proteins Induced by Vitamin K Antagonism or Absence) sai quy định TT35/2016/TT-BYT | Định lượng PIVKA: Khi các phương pháp chẩn đoán hình ảnh phát hiện có khối u gan + AFP dưới 400ng/ml; đánh giá | — | 0.19 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 6 | 63 | Xét nghiệm | Các xét nghiệm chỉ điểm khối u bằng kỹ thuật miễn dịch phóng xạ hoặc hóa sinh. | a) Chẩn đoán ung thư di căn không rõ u nguyên phát: CA 125, CA 15-3, CA 19-9, CA 72-4, CEA. b) Chẩn đoán, theo | — | 0.17 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 6 | 64 | Xét nghiệm | Xét nghiệm tế bào học bằng phương pháp Liqui Prep | Sau điều trị đối với người bệnh đã được khoét chóp cổ tử cung một phần và chẩn đoán tế bào học cổ tử cung - HS | XML_PP_DIEU_TRI_BLANK | 0.20 | D/E (khả năng chưa có) |
 | 6 | 65 | Xét nghiệm | Xét nghiệm và chẩn đoán hóa mô miễn dịch tủy xương cho một dấu ấn (Marker) trên máy nhuộm tự động | Xác định loại tế bào trong tủy xương: u lympho xâm lấn tủy, u lympho thể tủy, đa u tủy xương, lơ xê mi cấp, lơ | ADMIN_SARS_COV2_UNNAMED | 0.24 | D/E (khả năng chưa có) |
 | 6 | 66 | Xét nghiệm | Nhuộm PAS Periodic Acid Schiff | Không thanh toán đối với bệnh phẩm nạo hút buồng tử cung, ruột thừa (trừ trường hợp u ruột thừa). | REF_GRADE_ZOLEDRONIC | 0.20 | D/E (khả năng chưa có) |
@@ -318,7 +324,7 @@
 | 6 | 83 | Xét nghiệm | Định type HLA cho 1 locus (Locus A, hoặc Locus B, hoặc Locus C, hoặc Locus DR, hoặc Locus DQ) bằng kỹ thuật PC | Thanh toán đối với các trường hợp sau: a) Người bệnh có chỉ định ghép tế bào gốc tạo máu đồng loài hoặc điều t | VTYT_DVKT_LINK_MISMATCH | 0.20 | D/E (khả năng chưa có) |
 | 6 | 84 | Xét nghiệm | Định type HLA độ phân giải cao cho 1 locus (Locus A, hoặc Locus B, hoặc Locus C, hoặc Locus DR, hoặc Locus DQ, | Thanh toán đối với các trường hợp sau: a) Người bệnh có chỉ định ghép tạng hoặc ghép tế bào gốc đồng loài khi  | VTYT_DVKT_LINK_MISMATCH | 0.13 | D/E (khả năng chưa có) |
 | 6 | 85 | Xét nghiệm | Định lượng PIVKA | Khi các phương pháp chẩn đoán hình ảnh phát hiện có khối u gan + AFP dưới 400ng/ml; đánh giá hiệu quả điều trị | LAB_INTERVAL_CREATININE_1Y_NO_KIDNEY | 0.67 | ứng viên mạnh (cần rà) |
-| 6 | 86 | Xét nghiệm | Xét nghiệm giải trình tự gen | Thanh toán khi thực hiện đối với một trong các trường hợp sau: a) Phân tích đột biến gen bệnh máu (gen có nhiề | LAB_LDL_WITH_LIPID_PANEL | 0.33 | ứng viên yếu |
+| 6 | 86 | Xét nghiệm | Xét nghiệm giải trình tự gen | Thanh toán khi thực hiện đối với một trong các trường hợp sau: a) Phân tích đột biến gen bệnh máu (gen có nhiề | — | 0.33 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 6 | 87 | Xét nghiệm | Nuôi cấy cụm tế bào gốc (colony forming culture) | Thanh toán đối với các trường hợp sau: a) Ghép tế bào gốc tự thân. b) Đánh giá khả năng sinh máu của tế bào gố | LAB_PAIR_BACTERIAL_CULTURE_WITH_GRAM_STAIN | 0.33 | ứng viên yếu |
 | 6 | 88 | Xét nghiệm | Phát hiện gen bệnh Thalassemia bằng kỹ thuật PCR-RFLP | Bệnh Thalassemia hoặc nghi ngờ bệnh Thalassemia. | REF_EQUIP_INSPECTION_EXPIRED | 0.29 | ứng viên yếu |
 | 6 | 89 | Xét nghiệm | Xét nghiệm phát hiện đột biến gen thalassemia bằng kỹ thuật PCR | Bệnh Thalassemia hoặc nghi ngờ bệnh Thalassemia | REF_EQUIP_INSPECTION_EXPIRED | 0.20 | D/E (khả năng chưa có) |
@@ -329,84 +335,84 @@
 | 6 | 94 | Xét nghiệm | CMV Real-time PCR | Chẩn đoán để điều trị các bệnh lý não, gan, mắt, ghép tạng, ghép tế bào gốc, sốt kéo dài hoặc tình trạng suy g | REF_STAFF_REG_TIME_OUTSIDE | 0.25 | ứng viên yếu |
 | 6 | 95 | Xét nghiệm | Vi nấm giải trình tự gene | Chỉ định định danh các vi nấm không nuôi cấy được, khó nuôi cấy, nuôi cấy trên 15 ngày hoặc chưa định hướng đư | LAB_NEED_CULTURE_FUNGAL_NO_ANTIFUNGAL | 0.33 | ứng viên yếu |
 | 7 | 1 | Thuốc | Thuốc Amoxicilin + sulbactam dạng tiêm | TT 30/2018/TT-BYT ngày 30/10/2018; TT 20/2022/TT-BYT ngày 31/12/2022 | DRUG_INDIC_AMOXICILLIN_SULBACTAM_INJ | 0.40 | ứng viên yếu |
-| 7 | 2 | Thuốc | Thuốc Goldcefo sai chỉ định | Hướng dẫn sử dụng thuốc | DRUG_SAFETY_PAIR | 0.60 | ứng viên mạnh (cần rà) |
-| 7 | 3 | Thuốc | Thuốc Glutathion sai chỉ định | Mới: CV 1455/QLD-ĐK ngày 02/3/2022; Cũ: TT30/2018/TT-BYT ngày 30/10/2018 | DRUG_SAFETY_PAIR | 0.60 | ứng viên mạnh (cần rà) |
-| 7 | 4 | Thuốc | Thuốc Coryol | HDSD thuốc | VTYT_STENT_MULTI_PAYMENT | 0.50 | ứng viên mạnh (cần rà) |
+| 7 | 2 | Thuốc | Thuốc Goldcefo sai chỉ định | Hướng dẫn sử dụng thuốc | — | 0.60 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 3 | Thuốc | Thuốc Glutathion sai chỉ định | Mới: CV 1455/QLD-ĐK ngày 02/3/2022; Cũ: TT30/2018/TT-BYT ngày 30/10/2018 | — | 0.60 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 4 | Thuốc | Thuốc Coryol | HDSD thuốc | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 7 | 5 | Thuốc | Thuốc Vitamin 3B | HDSD thuốc | DRUG_CONTRA_VITAMIN_3B_IN_MALIGNANCY | 0.67 | ứng viên mạnh (cần rà) |
-| 7 | 6 | Thuốc | Thuốc Alpha chymotripsin sai chỉ định | TT 20/2022/TT-BYT ngày 31/12/2022; TT 30/2018/TT-BYT; Công văn số 22098/QLD-ĐK ngày 26/12/2017 của Bộ Y tế và  | DRUG_SAFETY_PAIR | 0.50 | ứng viên mạnh (cần rà) |
-| 7 | 7 | Thuốc | Thuốc Palonosetron | Hướng dẫn sử dụng thuốc | VTYT_STENT_MULTI_PAYMENT | 0.50 | ứng viên mạnh (cần rà) |
+| 7 | 6 | Thuốc | Thuốc Alpha chymotripsin sai chỉ định | TT 20/2022/TT-BYT ngày 31/12/2022; TT 30/2018/TT-BYT; Công văn số 22098/QLD-ĐK ngày 26/12/2017 của Bộ Y tế và  | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 7 | Thuốc | Thuốc Palonosetron | Hướng dẫn sử dụng thuốc | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 7 | 8 | Thuốc | Thuốc Đạm thận dạng uống | TT 30/2018/TT-BYT ngày 30/10/2018; TT 20/2022/TT-BYT ngày 31/12/2022 | DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL | 0.80 | ứng viên mạnh (cần rà) |
-| 7 | 9 | Thuốc | Thuốc Ampicilin+Sulbactam sai chỉ định | Hướng dẫn sử dụng thuốc | DRUG_SAFETY_PAIR | 0.50 | ứng viên mạnh (cần rà) |
+| 7 | 9 | Thuốc | Thuốc Ampicilin+Sulbactam sai chỉ định | Hướng dẫn sử dụng thuốc | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 7 | 10 | Thuốc | Thuốc Citicholin tiêm, Cerebrolysin concentrate (nhóm hoạt chất Peptid) tiêm, Choline alfroscerat tiêm , Panax | - CV 18583/QLD-ĐK ngày 13/11/2017 của Cục QLD - TT 30/2018/TT-BYT ngày 30/10/2018 - TT 20/2022/TT-BYT ngày 31/ | DRUG_INDIC_PEPTIDE_NEURO_OUT_OF_SCOPE | 0.13 | D/E (khả năng chưa có) |
 | 7 | 11 | Thuốc | Thuốc Ginkgo biloba | TT 36/2015/TT-BYT ngày 29/10/2015 | DRUG_INDIC_GINKGO_OUT_OF_SCOPE | 0.67 | ứng viên mạnh (cần rà) |
 | 7 | 12 | Thuốc | Thuốc L-Ornithin - L-Aspartat | TT 01/2020/TT-BYT ngày 16/01/2020. TT 36/2015/TT-BYT ngày 29/10/2015 | DRUG_INDIC_ORNITHINE_ASPARTATE_NOT_HEPATIC_ENCEPHALOPATHY | 0.67 | ứng viên mạnh (cần rà) |
-| 7 | 13 | Thuốc | Thuốc Diacerein  | Công văn 5543/QLD-ĐK ngày 27/3/2015 | VTYT_STENT_MULTI_PAYMENT | 0.50 | ứng viên mạnh (cần rà) |
+| 7 | 13 | Thuốc | Thuốc Diacerein  | Công văn 5543/QLD-ĐK ngày 27/3/2015 | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 7 | 14 | Thuốc | Thuốc Oxytocin trong cơ cấu đẻ | Khoản 4, điều 3 TT 30/2018/TTT-BYT ngày 30/11/2018 | UTEROTONIC_WITH_NORMAL_DELIVERY | 0.40 | ứng viên yếu |
-| 7 | 15 | Thuốc | Thuốc Glucosamin | TT 30/2018/TT-BYT ngày 30/10/2018; TT 20/2022/TT-BYT ngày 31/12/2022 | VTYT_STENT_MULTI_PAYMENT | 0.50 | ứng viên mạnh (cần rà) |
+| 7 | 15 | Thuốc | Thuốc Glucosamin | TT 30/2018/TT-BYT ngày 30/10/2018; TT 20/2022/TT-BYT ngày 31/12/2022 | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 7 | 16 | Thuốc | Thuốc kháng sinh ngoại trú cấp nhiều đợt |  | EXAM_AFTER_INPATIENT | 0.43 | ứng viên yếu |
 | 7 | 17 | Thuốc | Thuốc Nimodipin dạng tiêm, uống | TT 30/2018/TT-BYT ngày 30/10/2018; TT 20/2022/TT-BYT ngày 31/12/2022 | DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL | 0.40 | ứng viên yếu |
 | 7 | 18 | Thuốc | Thuốc Piracetam dạng tiêm | TT 30/2018/TT-BYT ngày 30/10/2018; TT 20/2022/TT-BYT ngày 31/12/2022 | DRUG_INDIC_PIRACETAM_INJ_NOT_MYOCLONUS | 0.50 | ứng viên mạnh (cần rà) |
 | 7 | 19 | Thuốc | Thuốc Galantamin dạng tiêm sai chỉ định (tên thương mại: Nivalin,…) | TT 20/2022/TT-BYT ngày 31/12/2022; TT 30/2018/TT-BYT ngày 30/10/2018; TT 01/2020/TT-BYT ngày 16/01/2020; | DRUG_INDIC_PEPTIDE_NEURO_OUT_OF_SCOPE | 0.36 | ứng viên yếu |
 | 7 | 20 | Thuốc | Thuốc Galantamin dạng uống sai chỉ định (tên thương mại: Nivalin,…) | TT 30/2018/TT-BYT ngày 30/10/2018; TT 20/2022/TT-BYT ngày 31/12/2022 | DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL | 0.36 | ứng viên yếu |
-| 7 | 21 | Thuốc | Thuốc Vinpocetin  | TT 20/2022/TT-BYT ngày 31/12/2022; TT 30/2018/TT-BYT ngày 30/10/2018; 5195/BYT-BH ngày 05/9/2019 | VTYT_STENT_MULTI_PAYMENT | 0.50 | ứng viên mạnh (cần rà) |
-| 7 | 22 | Thuốc | Thuốc Albumin | TT 30/2018/TT-BYT ngày 30/10/2018; TT 20/2022/TT-BYT ngày 31/12/2022 | VTYT_STENT_MULTI_PAYMENT | 0.50 | ứng viên mạnh (cần rà) |
+| 7 | 21 | Thuốc | Thuốc Vinpocetin  | TT 20/2022/TT-BYT ngày 31/12/2022; TT 30/2018/TT-BYT ngày 30/10/2018; 5195/BYT-BH ngày 05/9/2019 | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 22 | Thuốc | Thuốc Albumin | TT 30/2018/TT-BYT ngày 30/10/2018; TT 20/2022/TT-BYT ngày 31/12/2022 | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 7 | 23 | Thuốc | Thuốc Meglumin natri succinat (tên thương mại: Reamberin)  | Hướng dẫn sử dụng thuốc | DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS | 0.50 | ứng viên mạnh (cần rà) |
-| 7 | 24 | Thuốc | Thuốc Pantoprazol tiêm sai chỉ định | TT 30/2018/TT-BYT ngày 30/10/2018; TT 20/2022/TT-BYT ngày 31/12/2022 | DRUG_SAFETY_PAIR | 0.50 | ứng viên mạnh (cần rà) |
-| 7 | 25 | Thuốc | Thuốc Pantoprazol uống sai chỉ định | TT 30/2018/TT-BYT ngày 30/10/2018; TT 20/2022/TT-BYT ngày 31/12/2022 | DRUG_SAFETY_PAIR | 0.50 | ứng viên mạnh (cần rà) |
-| 7 | 26 | Thuốc | Thuốc Rabeprazol | TT 20/2022/TT-BYT ngày 31/12/2022; TT 30/2018/TT-BYT; Hướng dẫn chỉ định | VTYT_STENT_MULTI_PAYMENT | 0.50 | ứng viên mạnh (cần rà) |
-| 7 | 27 | Thuốc | Thuốc Esomeprazol sai chỉ định (tên thương mại: Nexium,…) | TT 20/2022/TT-BYT ngày 31/12/2022; - TT 01/2020/TT-BYT ngày 16/01/2020 - 25928/QLD-ĐK ngày 29/12/2016 vv thay  | DRUG_SAFETY_PAIR | 0.33 | ứng viên yếu |
-| 7 | 28 | Thuốc | Thuốc Lansoprazol | TT 20/2022/TT-BYT ngày 31/12/2022; TT 30/2018/TT-BYT; Hướng dẫn chỉ định | VTYT_STENT_MULTI_PAYMENT | 0.50 | ứng viên mạnh (cần rà) |
-| 7 | 29 | Thuốc | Thuốc Omeprazol | TT 20/2022/TT-BYT ngày 31/12/2022; TT 30/2018/TT-BYT; Hướng dẫn chỉ định | VTYT_STENT_MULTI_PAYMENT | 0.50 | ứng viên mạnh (cần rà) |
-| 7 | 30 | Thuốc | Thuốc Famotidin uống | Hướng dẫn sử dụng thuốc | VTYT_STENT_MULTI_PAYMENT | 0.33 | ứng viên yếu |
-| 7 | 31 | Thuốc | Thuốc Famotidin tiêm | Hướng dẫn sử dụng thuốc | VTYT_STENT_MULTI_PAYMENT | 0.33 | ứng viên yếu |
+| 7 | 24 | Thuốc | Thuốc Pantoprazol tiêm sai chỉ định | TT 30/2018/TT-BYT ngày 30/10/2018; TT 20/2022/TT-BYT ngày 31/12/2022 | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 25 | Thuốc | Thuốc Pantoprazol uống sai chỉ định | TT 30/2018/TT-BYT ngày 30/10/2018; TT 20/2022/TT-BYT ngày 31/12/2022 | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 26 | Thuốc | Thuốc Rabeprazol | TT 20/2022/TT-BYT ngày 31/12/2022; TT 30/2018/TT-BYT; Hướng dẫn chỉ định | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 27 | Thuốc | Thuốc Esomeprazol sai chỉ định (tên thương mại: Nexium,…) | TT 20/2022/TT-BYT ngày 31/12/2022; - TT 01/2020/TT-BYT ngày 16/01/2020 - 25928/QLD-ĐK ngày 29/12/2016 vv thay  | — | 0.33 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 28 | Thuốc | Thuốc Lansoprazol | TT 20/2022/TT-BYT ngày 31/12/2022; TT 30/2018/TT-BYT; Hướng dẫn chỉ định | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 29 | Thuốc | Thuốc Omeprazol | TT 20/2022/TT-BYT ngày 31/12/2022; TT 30/2018/TT-BYT; Hướng dẫn chỉ định | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 30 | Thuốc | Thuốc Famotidin uống | Hướng dẫn sử dụng thuốc | — | 0.33 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 31 | Thuốc | Thuốc Famotidin tiêm | Hướng dẫn sử dụng thuốc | — | 0.33 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 7 | 32 | Thuốc | Thuốc Acid Thioctic (Meglumin thioctat) | TT 30/2018/TT-BYT ngày 30/10/2018; TT 20/2022/TT-BYT ngày 31/12/2022 | DRUG_INDIC_THIOCTIC_NOT_DIABETIC_NEUROPATHY | 0.40 | ứng viên yếu |
-| 7 | 33 | Thuốc | Thuốc Đạm 3 ngăn | TT 30/2018/TT-BYT ngày 30/10/2018; TT 20/2022/TT-BYT ngày 31/12/2022 | VTYT_STENT_MULTI_PAYMENT | 0.33 | ứng viên yếu |
-| 7 | 34 | Thuốc | Thuốc sai tỷ lệ thanh toán | TT 30/2018/TT-BYT ngày 30/10/2018; TT 20/2022/TT-BYT ngày 31/12/2022 | VTYT_STENT_MULTI_PAYMENT | 0.75 | ứng viên mạnh (cần rà) |
-| 7 | 35 | Thuốc | Thuốc Alfuzosin sai chỉ định | Hướng dẫn sử dụng thuốc | DRUG_SAFETY_PAIR | 0.60 | ứng viên mạnh (cần rà) |
+| 7 | 33 | Thuốc | Thuốc Đạm 3 ngăn | TT 30/2018/TT-BYT ngày 30/10/2018; TT 20/2022/TT-BYT ngày 31/12/2022 | — | 0.33 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 34 | Thuốc | Thuốc sai tỷ lệ thanh toán | TT 30/2018/TT-BYT ngày 30/10/2018; TT 20/2022/TT-BYT ngày 31/12/2022 | — | 0.75 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 35 | Thuốc | Thuốc Alfuzosin sai chỉ định | Hướng dẫn sử dụng thuốc | — | 0.60 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 7 | 36 | Thuốc | Thuốc Immune Globulin | TT 01/2020/TT-BYT ngày 16/01/2020 | DRUG_INDIC_IMMUNE_GLOBULIN_OUT_OF_SCOPE | 0.67 | ứng viên mạnh (cần rà) |
 | 7 | 37 | Thuốc | Moxifloxacin | Hướng dẫn sử dụng thuốc | XML_TRANSFER_OUT_MISMATCH | 0.00 | D/E (khả năng chưa có) |
 | 7 | 38 | Thuốc | Oxy thanh toán đồng thời với Thở máy | QĐ 1904/QĐ-BYT ngày 30/5/2014 | LAB_PAIR_OXYGEN_WITH_VENTILATOR | 0.60 | ứng viên mạnh (cần rà) |
 | 7 | 39 | Thuốc | Thuốc sử dụng sai hạng bệnh viện | TT 20/2022/TT-BYT ngày 31/12/2022; TT30/2018/TT-BYT ngày 30/10/2018 TT01/2020/TT-BYT ngày 16/01/2020 | REF_DRUG_WRONG_GRADE | 0.83 | ứng viên mạnh (cần rà) |
-| 7 | 40 | Thuốc | Thuốc Tacrolimus sai chỉ định | - Hướng dẫn sử dụng thuốc - QĐ 3312/QĐ-BYT ngày 07/8/2015 | DRUG_SAFETY_PAIR | 0.60 | ứng viên mạnh (cần rà) |
+| 7 | 40 | Thuốc | Thuốc Tacrolimus sai chỉ định | - Hướng dẫn sử dụng thuốc - QĐ 3312/QĐ-BYT ngày 07/8/2015 | — | 0.60 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 7 | 41 | Thuốc | Thuốc tê, mê trong cơ cấu phẫu thuật, thủ thuật | Khoản 4, điều 3 TT 30/2018/TTT-BYT ngày 30/11/2018 | LAB_PAIR_ANESTHETIC_IN_SURGERY_PRICE | 0.71 | ứng viên mạnh (cần rà) |
 | 7 | 42 | Thuốc | Thuốc chống đông trong quy trình kỹ thuật Thận nhân tạo | Khoản 4, điều 3 TT 30/2018/TTT-BYT ngày 30/11/2018; QĐ 2482/QĐ-BYT ngày 13/4/2018 | LAB_PAIR_ANTICOAGULANT_IN_DIALYSIS | 0.75 | ứng viên mạnh (cần rà) |
-| 7 | 43 | Thuốc | Thuốc Levofloxacin | TT 20/2022/TT-BYT ngày 31/12/2022; TT 30/2018/TT-BYT; Hướng dẫn chỉ định; QĐ 3312/QĐ-BYT ngày 07/8/2015 | VTYT_STENT_MULTI_PAYMENT | 0.50 | ứng viên mạnh (cần rà) |
+| 7 | 43 | Thuốc | Thuốc Levofloxacin | TT 20/2022/TT-BYT ngày 31/12/2022; TT 30/2018/TT-BYT; Hướng dẫn chỉ định; QĐ 3312/QĐ-BYT ngày 07/8/2015 | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 7 | 44 | Thuốc | Thuốc Ursodeoxycholic acid | TT 20/2022/TT-BYT ngày 31/12/2022; TT 30/2018/TT-BYT; Hướng dẫn chỉ định | DRUG_INDIC_ACID_SUPPRESSION_NO_GI_DX | 0.67 | ứng viên mạnh (cần rà) |
-| 7 | 45 | Thuốc | Thuốc Metformin | TT 20/2022/TT-BYT ngày 31/12/2022; TT 30/2018/TT-BYT; Hướng dẫn chỉ định | VTYT_STENT_MULTI_PAYMENT | 0.50 | ứng viên mạnh (cần rà) |
+| 7 | 45 | Thuốc | Thuốc Metformin | TT 20/2022/TT-BYT ngày 31/12/2022; TT 30/2018/TT-BYT; Hướng dẫn chỉ định | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 7 | 46 | Thuốc | Thuốc Cao toàn phần không xà phòng hóa quả bơ, dầu đậu nành | TT số 05/2015/TT-BYT ngày 17/3/2015 | LAB_PAIR_IONIZED_CALCIUM_WITH_TOTAL_CALCIUM | 0.25 | ứng viên yếu |
-| 7 | 47 | Thuốc | Thuốc Ngưu nhĩ phong, La liễu | TT số 05/2015/TT-BYT ngày 17/3/2015 | VTYT_STENT_MULTI_PAYMENT | 0.17 | D/E (khả năng chưa có) |
-| 7 | 48 | Thuốc | Thuốc Aminoleban sai chỉ định | Hướng dẫn sử dụng thuốc | DRUG_SAFETY_PAIR | 0.60 | ứng viên mạnh (cần rà) |
-| 7 | 49 | Thuốc | Thuốc Magnesi hydroxyd+ nhôm hydroxyd+ simethicon uống | Hướng dẫn sử dụng thuốc | VTYT_STENT_MULTI_PAYMENT | 0.17 | D/E (khả năng chưa có) |
-| 7 | 50 | Thuốc | Thuốc Silymarin sai chỉ định | Hướng dẫn sử dụng thuốc | DRUG_SAFETY_PAIR | 0.60 | ứng viên mạnh (cần rà) |
-| 7 | 51 | Thuốc | Thuốc Tadimax | HDSD thuốc | VTYT_STENT_MULTI_PAYMENT | 0.50 | ứng viên mạnh (cần rà) |
-| 7 | 52 | Thuốc | Thuốc Gelactive Fort sử dụng ở BN có chống chỉ định | HDSD thuốc | DRUG_SAFETY_PAIR | 0.50 | ứng viên mạnh (cần rà) |
-| 7 | 53 | Thuốc | Thuốc Lysin+ Vitamin+ Khoáng chất | TT 30/2018/TT-BYT ngày 30/10/2018; TT 20/2022/TT-BYT ngày 31/12/2022 | VTYT_STENT_MULTI_PAYMENT | 0.20 | D/E (khả năng chưa có) |
-| 7 | 54 | Thuốc | Thuốc Ivabradin | HDSD thuốc | VTYT_STENT_MULTI_PAYMENT | 0.50 | ứng viên mạnh (cần rà) |
+| 7 | 47 | Thuốc | Thuốc Ngưu nhĩ phong, La liễu | TT số 05/2015/TT-BYT ngày 17/3/2015 | — | 0.17 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 48 | Thuốc | Thuốc Aminoleban sai chỉ định | Hướng dẫn sử dụng thuốc | — | 0.60 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 49 | Thuốc | Thuốc Magnesi hydroxyd+ nhôm hydroxyd+ simethicon uống | Hướng dẫn sử dụng thuốc | — | 0.17 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 50 | Thuốc | Thuốc Silymarin sai chỉ định | Hướng dẫn sử dụng thuốc | — | 0.60 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 51 | Thuốc | Thuốc Tadimax | HDSD thuốc | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 52 | Thuốc | Thuốc Gelactive Fort sử dụng ở BN có chống chỉ định | HDSD thuốc | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 53 | Thuốc | Thuốc Lysin+ Vitamin+ Khoáng chất | TT 30/2018/TT-BYT ngày 30/10/2018; TT 20/2022/TT-BYT ngày 31/12/2022 | — | 0.20 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 54 | Thuốc | Thuốc Ivabradin | HDSD thuốc | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 7 | 55 | Thuốc | Thuốc Gliclazid+ Metformin | HDSD thuốc | DRUG_CONTRA_GLICLAZIDE_METFORMIN_CONTRAINDICATED | 0.67 | ứng viên mạnh (cần rà) |
-| 7 | 56 | Thuốc | Thuốc Phalintop | HDSD thuốc | VTYT_STENT_MULTI_PAYMENT | 0.50 | ứng viên mạnh (cần rà) |
-| 7 | 57 | Thuốc | Thuốc Meclofenoxat | HDSD thuốc | VTYT_STENT_MULTI_PAYMENT | 0.50 | ứng viên mạnh (cần rà) |
-| 7 | 58 | Thuốc | Thuốc Colistin thanh toán trong trường hợp chống chỉ định | HDSD thuốc | DRUG_SAFETY_PAIR | 0.57 | ứng viên mạnh (cần rà) |
-| 7 | 59 | Thuốc | Thuốc Tioga (VD-29-197-18) | HDSD thuốc | VTYT_STENT_MULTI_PAYMENT | 0.17 | D/E (khả năng chưa có) |
-| 7 | 60 | Thuốc | Thuốc Diclophenac | CV 5749/QLD-ĐK ngày 27/4/2017 | VTYT_STENT_MULTI_PAYMENT | 0.50 | ứng viên mạnh (cần rà) |
+| 7 | 56 | Thuốc | Thuốc Phalintop | HDSD thuốc | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 57 | Thuốc | Thuốc Meclofenoxat | HDSD thuốc | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 58 | Thuốc | Thuốc Colistin thanh toán trong trường hợp chống chỉ định | HDSD thuốc | — | 0.57 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 59 | Thuốc | Thuốc Tioga (VD-29-197-18) | HDSD thuốc | — | 0.17 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 60 | Thuốc | Thuốc Diclophenac | CV 5749/QLD-ĐK ngày 27/4/2017 | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 7 | 61 | Thuốc | Thuốc do y sĩ kê đơn tại cơ sở KCB tuyến 1, 2, 3 | khoản 2 Điều 2 và khoản 7, Điều 4 Thông tư số 52/2017/TT-BYT ngày 29/12/2017  | REF_VTYT_OVER_LIMIT | 0.33 | ứng viên yếu |
 | 7 | 62 | Thuốc | Thuốc Lucentis sử dụng tần suất cao | HDSD thuốc | REF_DRUG_WRONG_GRADE | 0.43 | ứng viên yếu |
 | 7 | 63 | Thuốc | Thuốc Zoledronic sử dụng tần suất cao | HDSD thuốc; TT 20/2022/TT-BYT  | REF_DRUG_WRONG_GRADE | 0.43 | ứng viên yếu |
-| 7 | 64 | Thuốc | Thuốc Mycophenolate  | HDSD thuốc | VTYT_STENT_MULTI_PAYMENT | 0.50 | ứng viên mạnh (cần rà) |
+| 7 | 64 | Thuốc | Thuốc Mycophenolate  | HDSD thuốc | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 7 | 65 | Thuốc | Thuốc Ebitac không đúng HDSD | HDSD | REF_DRUG_WRONG_GRADE | 0.50 | ứng viên mạnh (cần rà) |
 | 7 | 66 | Thuốc | Thuốc Calci+ Vitamin D3 sử dụng trong các trường hợp chống chỉ định | HDSD | DRUG_CONTRA_CALCIUM_VITAMIN_D_CONTRAINDICATED | 0.55 | ứng viên mạnh (cần rà) |
-| 7 | 67 | Thuốc | Thuốc cản quang trong cơ cấu giá Chụp MRI có thuốc | Khoản 3, Điều 3, TT 20/2022/TT-BYT ngày 31/12/2022 | LAB_PAIR_MRI_CONTRAST_IN_PRICE | 0.62 | ứng viên mạnh (cần rà) |
-| 7 | 68 | Thuốc | Thuốc Rituximab thanh toán sai quy định TT20 | TT 20/2022/TT-BYT ngày 31/12/2022 | XML_BED_CODE_FORMAT | 0.33 | ứng viên yếu |
+| 7 | 67 | Thuốc | Thuốc cản quang trong cơ cấu giá Chụp MRI có thuốc | Khoản 3, Điều 3, TT 20/2022/TT-BYT ngày 31/12/2022 | — | 0.62 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 68 | Thuốc | Thuốc Rituximab thanh toán sai quy định TT20 | TT 20/2022/TT-BYT ngày 31/12/2022 | — | 0.33 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 7 | 69 | Thuốc | Thuốc ngoài Danh mục BHYT | TT 20/2022/TT-BYT ngày 31/12/2022 | REF_VTYT_OVER_LIMIT | 0.60 | ứng viên mạnh (cần rà) |
 | 7 | 70 | Thuốc | Thanh toán thuốc cản quang ở BN không thực hiện DVKT được thanh toán thuốc cản quang ngoài giá DVKT | TT22/2023/TT-BYT ngày 17/11/2023 | REF_STAFF_REG_TIME_OUTSIDE | 0.38 | ứng viên yếu |
-| 7 | 71 | Thuốc | Thuốc Trimetazidin | TT 20/2022/TT-BYT ngày 31/12/2022 | VTYT_STENT_MULTI_PAYMENT | 0.50 | ứng viên mạnh (cần rà) |
-| 7 | 72 | Thuốc | Thuốc có hoạt chất Tenofovir alafenamide, không thuộc danh mục thanh toán BHYT tại Thông tư số 20/2022/TT-BYT | TT 20/2022/TT-BYT ngày 31/12/2022 | EQUIP_INSPECTION_DEADLINE_2026 | 0.25 | ứng viên yếu |
-| 7 | 73 | Thuốc | Thuốc Zoledronic thanh toán sai đk TT 20/2022/TT-BYT | TT 20/2022/TT-BYT | EQUIP_INSPECTION_DEADLINE_2026 | 0.25 | ứng viên yếu |
-| 7 | 74 | Thuốc | Thuốc Covid thanh toán sai quy định | TT 20/2022/TT-BYT | XML_BED_CODE_FORMAT | 0.40 | ứng viên yếu |
-| 7 | 75 | Thuốc | Thuốc có hoạt chất Tenofovir alafenamide, không thuộc danh mục thanh toán BHYT tại Thông tư số 20/2022/TT-BYT |  | EQUIP_INSPECTION_DEADLINE_2026 | 0.25 | ứng viên yếu |
+| 7 | 71 | Thuốc | Thuốc Trimetazidin | TT 20/2022/TT-BYT ngày 31/12/2022 | — | 0.50 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 72 | Thuốc | Thuốc có hoạt chất Tenofovir alafenamide, không thuộc danh mục thanh toán BHYT tại Thông tư số 20/2022/TT-BYT | TT 20/2022/TT-BYT ngày 31/12/2022 | — | 0.25 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 73 | Thuốc | Thuốc Zoledronic thanh toán sai đk TT 20/2022/TT-BYT | TT 20/2022/TT-BYT | — | 0.25 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 74 | Thuốc | Thuốc Covid thanh toán sai quy định | TT 20/2022/TT-BYT | — | 0.40 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 7 | 75 | Thuốc | Thuốc có hoạt chất Tenofovir alafenamide, không thuộc danh mục thanh toán BHYT tại Thông tư số 20/2022/TT-BYT |  | — | 0.25 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 7 | 76 | Thuốc | Thuốc Vitamin K1 trong đẻ thường, mổ lấy thai. |  | LAB_PAIR_VITAMIN_K1_IN_DELIVERY | 0.88 | ứng viên mạnh (cần rà) |
 | 8 | 1 | VTYT | Vật tư y tế của bệnh nhân nội trú không sử dụng thuốc tiêm | TT 39/2018/TT-BYT ngày 30/11/2018; TT 22/2023/TT-BYT | VTYT_TOTAL_OVER_45_SALARY | 0.30 | ứng viên yếu |
 | 8 | 2 | VTYT | Vật tư y tế tiêm truyền thanh toán cùng ngày y lệnh với DV Tiêm, truyền của BN nội trú | TT 39/2018/TT-BYT ngày 30/11/2018 | VTYT_TOTAL_OVER_45_SALARY | 0.36 | ứng viên yếu |
-| 8 | 3 | VTYT | Kim luồn |  | VTYT_IV_CATHETER_OVER_DAYS | 1.00 | ứng viên mạnh (cần rà) |
+| 8 | 3 | VTYT | Kim luồn |  | — | 1.00 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 8 | 4 | VTYT | Bộ VTYT thanh toán vượt định mức | Thông tư số 04/2017/TT-BYT ngày 14/4/2020 | REF_VTYT_OVER_LIMIT | 0.80 | ứng viên mạnh (cần rà) |
 | 8 | 5 | VTYT | Vật tư y tế của BN ngoại trú | TT 39/2018/TT-BYT ngày 30/11/2018 | VTYT_TOTAL_OVER_45_SALARY | 0.60 | ứng viên mạnh (cần rà) |
 | 8 | 6 | VTYT | Thủy tinh thể nhân tạo thanh toán vượt định mức | TT 04/2017/TT-BYT ngày 14/4/2017 | VTYT_IOL_OVER_PRICE_CAP | 0.88 | ứng viên mạnh (cần rà) |
@@ -416,35 +422,35 @@
 | 8 | 2 | Dữ liệu | Thời gian trả kết quả có trước y lệnh chưa đúng quy định tại Tiết 2.6, Khoản 2, Điều 21 Quyết định số 3618/QĐ- | Quyết định số 130/QĐ-BYT ngày 18/1/2023; Quyết định số 4750/QĐ-BYT ngày 29/12/2023; Quyết định số 3176/QĐ-BYT  | DQ_RESULT_BEFORE_ORDER | 0.24 | D/E (khả năng chưa có) |
 | 8 | 3 | Dữ liệu | Thời gian trả kết quả KCB có sau thời gian Bệnh nhân ra viện chưa đúng quy định tại Tiết 2.6, Khoản 2, Điều 21 | Tiết 2.6, Khoản 2, Điều 21 Quyết định số 3618.QĐ-BHXH ngày 12/12/2022 của BHXHVN và Mục IV, Phụ lục 4 Điểm 2.5 | DQ_RESULT_AFTER_DISCHARGE | 0.24 | D/E (khả năng chưa có) |
 | 8 | 4 | Dữ liệu | Cận lâm sàng không có ngày kết quả | - Tiết 2.6, Khoản 2, Điều 21 Quyết định số 3618.QĐ-BHXH ngày 12/12/2022 của BHXHVN và Mục IV, Phụ lục 4 Điểm 2 | DQ_CLS_NO_RESULT_DATE | 1.00 | ứng viên mạnh (cần rà) |
-| 8 | 5 | Dữ liệu | Thời gian chỉ định, thời gian sử dụng thuốc, vật tư y tế và các chi phí khác trước thời gian khám bệnh |  | REF_STAFF_OTHER_SITE | 0.31 | ứng viên yếu |
+| 8 | 5 | Dữ liệu | Thời gian chỉ định, thời gian sử dụng thuốc, vật tư y tế và các chi phí khác trước thời gian khám bệnh |  | — | 0.31 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 8 | 6 | Dữ liệu | Trùng dữ liệu XML | - Khoản 2, Điều 2 QĐ 6556/QĐ-BYT ngày 30/10/2018; - Khoản 3, Điều 5 TT 52/2017/TT-BYT ngày 29/12/2017; - QĐ 42 | XML_ICD_OTHER_OVERLAP | 0.50 | ứng viên mạnh (cần rà) |
-| 8 | 7 | Dữ liệu | Đề nghị Chi phí thanh toán 2 lần của 1 đợt điều trị ( trùng) |  | VTYT_IV_CATHETER_OVER_DAYS | 0.43 | ứng viên yếu |
+| 8 | 7 | Dữ liệu | Đề nghị Chi phí thanh toán 2 lần của 1 đợt điều trị ( trùng) |  | — | 0.43 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 8 | 8 | Dữ liệu | Giải quyết cấp cứu ở bệnh nhân trái tuyến  | QĐ 01/2008/QĐ-BYT ngày 21/01/2008 Quyết định 79/QĐ-BYT ngày 09/01/2026 về Tài liệu chuyên môn “Hướng dẫn chỉ đ | DVKT_PAIR_EMERGENCY_DIALYSIS_WITH_VENOUS_CATHETER | 0.43 | ứng viên yếu |
 | 8 | 9 | Dữ liệu | Mã bác sĩ không có trong Danh mục nhân viên y tế gửi trên hệ thống Giám định BHYT | Luật KCB 2023; QĐ 4210/QĐ-BYT ngày 20/9/2017; CV 323/KCB-QLHN ngày 19/3/2020 của BYT | REF_STAFF_UNKNOWN | 0.40 | ứng viên yếu |
 | 8 | 10 | Dữ liệu | Dịch vụ kỹ thuật sai mã nhóm | QĐ 4442/QĐ-BYT ngày 13/7/2018; QĐ 7435/QĐ-BYT ngày 14/12/2018; QĐ 5937/QĐ-BYT ngày 30/12/2021; CV 127/GĐĐT-NVG | XML_ICD_SEPARATOR | 0.67 | ứng viên mạnh (cần rà) |
-| 8 | 11 | Dữ liệu | Chi phí BN COVID-19 thanh toán sai quy định | - CV 3100/BYT-BH ngày 20/4/2021; - QĐ 3416/QĐ-BYT ngày 14/7/2021; - QĐ 4689/QĐ-BYT ngày 06/10/2021; - CV 2456/ | XML_BED_CODE_FORMAT | 0.40 | ứng viên yếu |
+| 8 | 11 | Dữ liệu | Chi phí BN COVID-19 thanh toán sai quy định | - CV 3100/BYT-BH ngày 20/4/2021; - QĐ 3416/QĐ-BYT ngày 14/7/2021; - QĐ 4689/QĐ-BYT ngày 06/10/2021; - CV 2456/ | — | 0.40 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 8 | 12 | Dữ liệu | Thẻ mã hóa sai giới tính | QĐ 4210/QĐ-BYT ngày 20/9/2017 | DQ_INVALID_GENDER | 0.83 | ứng viên mạnh (cần rà) |
 | 8 | 13 | Dữ liệu | Thanh toán sai mức hưởng đối với trường hợp KCB BHYT tại PKĐK và TYT | Khoản 4 Điều 22 Luật BHYT số 25/2008/QH12 ngày 14/11/2008, sửa đổi, bổ sung 1 số điều theo Luật số 46/2014/QH1 | XML_DOITUONG_KCB_REDUCED_BENEFIT | 0.40 | ứng viên yếu |
 | 8 | 14 | Dữ liệu | Thanh toán sai quy định đối với BN trái tuyến, thông tuyến tuyến tỉnh, trung ương | - Khoản 3,4 Điều 22 Luật BHYT hợp nhất số 28/VBHN-VPQH ngày 07/12/2020; - Chỉ tiêu số 16, Bảng 1, Quyết định 4 | XML_DOITUONG_KCB_REDUCED_BENEFIT | 0.20 | D/E (khả năng chưa có) |
 | 8 | 15 | Dữ liệu | Thanh toán sai quy định đối với các trường hợp người đến khám sức khỏe tại cơ sở KCB | Khoản 1 Điều 21 Luật BHYT hợp nhất số 28/VBHN-VPQH ngày 07/12/2020 | XML_DOITUONG_KCB_REDUCED_BENEFIT | 0.23 | D/E (khả năng chưa có) |
 | 8 | 16 | Dữ liệu | Điều trị ngoại trú chỉ phát sinh tiền khám bệnh | - QĐ 4210/QĐ-BYT ngày 20/9/2017; - CV 7464/BYT-BH ngày 28/12/2017 | ADMIN_OUTPATIENT_EXAM_ONLY | 1.00 | ứng viên mạnh (cần rà) |
 | 8 | 17 | Dữ liệu | Điều trị ngoại trú có số ngày điều trị bằng |  | DQ_ZERO_TREAT_DAYS | 0.71 | ứng viên mạnh (cần rà) |
-| 8 | 0 | - QĐ 4210/QĐ-BYT ngày 20/9/2017; - CV 7464/BYT-BH ngày 28/12/2017 | Điều trị ngoại trú, SO\_NGAY\_DTRI = số ngày thực tế điều trị ngoại trú. Ghi ngày kết thúc đợt điều trị ngoại  |  | VTYT_IV_CATHETER_OVER_DAYS | 0.24 | D/E (khả năng chưa có) |
+| 8 | 0 | - QĐ 4210/QĐ-BYT ngày 20/9/2017; - CV 7464/BYT-BH ngày 28/12/2017 | Điều trị ngoại trú, SO\_NGAY\_DTRI = số ngày thực tế điều trị ngoại trú. Ghi ngày kết thúc đợt điều trị ngoại  |  | — | 0.24 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 8 | 18 | Dữ liệu | Điều trị nội trú có thời gian nằm viện \>=4h nhưng thống kê số ngày điều trị =0 | - QĐ 4210/QĐ-BYT ngày 20/9/2017; - CV 7464/BYT-BH ngày 28/12/2017 | DQ_ZERO_TREAT_DAYS | 0.57 | ứng viên mạnh (cần rà) |
 | 8 | 19 | Dữ liệu | Nhân viên y tế thực hiện KCB sai phạm vi hành nghề | - Bảng 2, Bảng 3 QĐ 4210/QĐ-BYT ngày 20/9/2017 - khoản 4 điều 7 luật khám bệnh, chữa bệnh số 15/2023/QH15 (mã  | REF_STAFF_LICENSE_EXPIRED | 0.64 | ứng viên mạnh (cần rà) |
-| 8 | 20 | Dữ liệu | Nhân viên y tế KCB nhiều nơi trong cùng thời điểm | Nghị định 109/2016/NĐ-CP ngày 01/7/2016 | REF_STAFF_OTHER_SITE | 0.75 | ứng viên mạnh (cần rà) |
-| 8 | 21 | Dữ liệu | Nhân viên y tế khám bệnh, kê đơn trong thời gian phát sinh đợt KCB | - 45/2019/QH14 ngày 20/11/2019- Bộ Luật Lao động; - Khoản 3 Điều 13 Thông tư số 48/2017/TT-BYT - Công văn số 2 | REF_STAFF_OTHER_SITE | 0.42 | ứng viên yếu |
+| 8 | 20 | Dữ liệu | Nhân viên y tế KCB nhiều nơi trong cùng thời điểm | Nghị định 109/2016/NĐ-CP ngày 01/7/2016 | — | 0.75 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 8 | 21 | Dữ liệu | Nhân viên y tế khám bệnh, kê đơn trong thời gian phát sinh đợt KCB | - 45/2019/QH14 ngày 20/11/2019- Bộ Luật Lao động; - Khoản 3 Điều 13 Thông tư số 48/2017/TT-BYT - Công văn số 2 | — | 0.42 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 8 | 22 | Dữ liệu | Nhân viên y tế KCB lao sai quy định | Khoản 1, Điều 5, TT 36/2021/TT-BYT | REF_STAFF_UNKNOWN | 0.38 | ứng viên yếu |
 | 8 | 23 | Dữ liệu | Người hành nghề thực hiện dịch vụ kỹ thuật không đúng phạm vi hành nghề quy định tại Điều 11 tại Thông tư 32/2 |  | REF_STAFF_OUT_OF_SCOPE | 0.35 | ứng viên yếu |
 | 8 | 24 | Dữ liệu | Thời gian tại dữ liệu XML (dữ liệu đề nghị thanh toán) Ngày ra \_Ngày vào; Ngày ra \_ Ngày kết quả; Ngày ra\_  |  | DQ_RESULT_BEFORE_ORDER | 0.21 | D/E (khả năng chưa có) |
 | 8 | 25 | Dữ liệu | Chỉ định thuốc trước khi có kết quả cận lâm sàng |  | DQ_CLS_NO_RESULT_DATE | 0.56 | ứng viên mạnh (cần rà) |
 | 8 | 26 | Dữ liệu | Một nhân viên y tế thực hiện đồng thời nhiều DVKT cùng một thời điểm cho từ hai bệnh nhân trờ lên |  | ADMIN_STAFF_SAME_TIME_MULTI_PATIENT | 0.69 | ứng viên mạnh (cần rà) |
 | 8 | 27 | Dữ liệu | Một người bệnh được thực hiện đồng thời nhiều DVKT khác nhau bởi nhiều nhân viên y tế khác nhau |  | ADMIN_STAFF_SAME_TIME_MULTI_PATIENT | 0.55 | ứng viên mạnh (cần rà) |
-| 8 | 28 | Dữ liệu | 1 bác sỹ trong khoảng thời gian thực hiện DVKT xoa bóp bấm huyệt trên 1 bệnh nhân chưa đủ thời gian thực hiện  |  | REF_STAFF_OTHER_SITE | 0.22 | D/E (khả năng chưa có) |
-| 8 | 29 | Dữ liệu | Tỷ lệ gia tăng chi phí thời gian thẩm định so với cùng kỳ năm trước | XML1 | REF_STAFF_OTHER_SITE | 0.23 | D/E (khả năng chưa có) |
+| 8 | 28 | Dữ liệu | 1 bác sỹ trong khoảng thời gian thực hiện DVKT xoa bóp bấm huyệt trên 1 bệnh nhân chưa đủ thời gian thực hiện  |  | — | 0.22 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 8 | 29 | Dữ liệu | Tỷ lệ gia tăng chi phí thời gian thẩm định so với cùng kỳ năm trước | XML1 | — | 0.23 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 8 | 30 | Dữ liệu | Biểu mẫu 19, 20, 21 | Các QĐ về Danh mục dùng chung; DM trúng thầu thuốc, VTYT tại BV | ENT_ENDOSCOPY_WITH_EAR_WAX | 0.20 | D/E (khả năng chưa có) |
-| 8 | 31 | Dữ liệu | Bệnh nhân KCB ngoại trú nhiều nơi trong cùng ngày | - Điểm c, khoản 2, Điều 21, Nghị định 146/2018/NĐ-CP ngày 17/10/2018; - CV 1677/BYT-BH ngày 28/3/2018; - QĐ 31 | REF_STAFF_OTHER_SITE | 0.43 | ứng viên yếu |
-| 8 | 32 | Dữ liệu | Bệnh nhân KCB đúng tuyến khác nơi đăng ký ban đầu nhưng không có thông tin nơi chuyển | -QĐ 4210/QĐ-BYT ngày 20/9/2017; - CV 627/BYT-BH ngày 27/01/2021; | REF_STAFF_OTHER_SITE | 0.36 | ứng viên yếu |
+| 8 | 31 | Dữ liệu | Bệnh nhân KCB ngoại trú nhiều nơi trong cùng ngày | - Điểm c, khoản 2, Điều 21, Nghị định 146/2018/NĐ-CP ngày 17/10/2018; - CV 1677/BYT-BH ngày 28/3/2018; - QĐ 31 | — | 0.43 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
+| 8 | 32 | Dữ liệu | Bệnh nhân KCB đúng tuyến khác nơi đăng ký ban đầu nhưng không có thông tin nơi chuyển | -QĐ 4210/QĐ-BYT ngày 20/9/2017; - CV 627/BYT-BH ngày 27/01/2021; | — | 0.36 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 8 | 33 | Dữ liệu | Bệnh nhân 1 tên 2 thẻ | Khoản 2, Điều 2 QĐ 6556/QĐ-BYT ngày 30/10/2018; | VTYT_IOL_OVER_PRICE_CAP | 0.33 | ứng viên yếu |
 | 8 | 34 | Dữ liệu | Bệnh nhân KCB sau ngày tử vong | Chỉ tiêu số 40, Bảng 1, QĐ 130/QĐ-BYT ngày 18/01/2023; Chỉ tiêu số 22, Bảng 1, QĐ số 4210/QĐ-BYT ngày 20/9/201 | DQ_EXAM_AFTER_DEATH | 0.67 | ứng viên mạnh (cần rà) |
 | 8 | 35 | Dữ liệu | NVYT thực hiện DVKT Đông y, PHCN vượt định mức thời gian | Phụ lục 7, QĐ 3959/QĐ-BYT ngày 22/9/2015 | REF_VTYT_OVER_LIMIT | 0.27 | ứng viên yếu |
@@ -459,5 +465,5 @@
 | 8 | 44 | Dữ liệu | DVKT Nắn, bó bột.. không đúng phạm vi chuyên môn theo TT 32 |  | REF_STAFF_OUT_OF_SCOPE | 0.18 | D/E (khả năng chưa có) |
 | 8 | 45 | Dữ liệu | Chỉ định DVKT siêu âm, Xquang lặp lại nhiều lần không phù hơp tình trạng bệnh  |  | DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY | 0.23 | D/E (khả năng chưa có) |
 | 8 | 46 | Dữ liệu | Đề nghị thanh toán số lượng không phù hợp (Bệnh án YHCT ngày vào, ngày ra không phù hợp số lượng thanh toán)  |  | DQ_TREAT_DAYS_MISMATCH | 0.36 | ứng viên yếu |
-| 8 | 47 | Dữ liệu | Không đúng chữ ký bệnh nhân trên bảng kê thanh toán |  | REF_STAFF_OTHER_SITE | 0.29 | ứng viên yếu |
+| 8 | 47 | Dữ liệu | Không đúng chữ ký bệnh nhân trên bảng kê thanh toán |  | — | 0.29 | ánh xạ từ khóa SAI (đã gỡ 14/12/2026; xem topic-semantic-matrix.md) |
 | 8 | 48 | Dữ liệu | Chênh lệch số phim đề nghị thanh toán so với báo cáo XNT |  | REF_FILM_OVER_STOCK | 0.60 | ứng viên mạnh (cần rà) |
