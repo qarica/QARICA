@@ -1,0 +1,25 @@
+// TỰ SINH bởi scripts/gen-bhyt-logic-manifest.mjs — KHÔNG sửa tay. Chạy lại sau khi sửa logic quy tắc.
+export const LOGIC_MANIFEST: Record<string, string> = {
+  "src/lib/bhyt-review-engine.ts": "b46df1f31bc5ce71",
+  "src/lib/bhyt-lab-drug-rules.ts": "5aa61b42d15f3b80",
+  "src/lib/bhyt-dvkt-rules.ts": "6435b02caa3a1ace",
+  "src/lib/bhyt-notice-rules.ts": "4f119e606fd194ed",
+  "src/lib/bhyt-exam-fee-rules.ts": "503b597b30df2f8f",
+  "src/lib/bhyt-data-quality.ts": "92059946eccee45e",
+  "src/lib/bhyt-inpatient-rules.ts": "f59eb0756d3fe63a",
+  "src/lib/bhyt-reference-rules.ts": "b81b0b228cf16188",
+  "src/lib/bhyt-admin-rules.ts": "694f0076a3ff0f15",
+  "src/lib/bhyt-pttt-cdha-rules.ts": "4dca355877c2aeb2",
+  "src/lib/bhyt-vtyt-tender-rules.ts": "00c2b3902a2e69e8",
+  "src/lib/bhyt-interval-rules.ts": "f8bde4968b550b59",
+  "src/lib/bhyt-shared-bed.ts": "55c97231eb5c23fa",
+  "src/lib/bhyt-xml-standard.ts": "c90fa31ab24d104a",
+  "src/lib/bhyt-staff-scope.ts": "098dffce7e0a2fa5",
+  "src/lib/bhyt-staff-registration.ts": "8bdbd16540b22a31",
+  "src/lib/bhyt-rule-evidence.ts": "aa0af375af5f579c",
+  "src/lib/bhyt-rule-assurance.ts": "1b28780e83b4f112",
+  "src/lib/bhyt-ma-nhom.ts": "a77c6620b28c8854",
+  "src/lib/bhyt-bed-code.ts": "d97075236e49d29a",
+  "src/lib/bhyt-drug-grade-data.ts": "e9567582d8f8ed79"
+};
+export const LOGIC_HASH = "8290cfc369f27b11";

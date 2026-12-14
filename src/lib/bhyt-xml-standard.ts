@@ -1,3 +1,4 @@
+import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import { normHeader, parseDate, parseNumber } from "./technique-sources";
 import { isOneYearPaper, matchReferralOneYear, oneYearExpiry, referralDayMs } from "./bhyt-referral-one-year";
 import type { FindingDraft } from "./bhyt-review-engine";
@@ -96,7 +97,10 @@ export type XmlStandard = "3176" | "3556";
 const splitIcd = (v: string) => v.split(/[;,|\s]+/).map((x) => x.trim()).filter(Boolean);
 const base = (e: XmlExtras) => ({ case_ref: e.case_ref, department: e.department, item_code: e.item_code, item_name: null, order_date: e.order_date, amount_at_risk: null as number | null });
 
-export function runXmlStandardChecks(extras: XmlExtras[], opts: { basicSalary?: number | null; standard?: XmlStandard } = {}): FindingDraft[] {
+export const XML_EXEC_CODES = ["XML_BED_CODE_FORMAT", "XML_ICD_MAIN_MULTIPLE", "XML_ICD_SECONDARY_OVER_12", "XML_FIELD_TOO_LONG", "XML_DOITUONG_KCB_INVALID", "XML_DOITUONG_KCB_REDUCED_BENEFIT", "XML_TOTAL_BALANCE", "XML_PP_DIEU_TRI_BLANK", "XML_TRANSFER_IN_INCOMPLETE", "XML_TRANSFER_OUT_MISMATCH", "REFERRAL_ONE_YEAR_CONDITION_CHECK", "XML_ICD_SEPARATOR", "XML_ICD_OTHER_OVERLAP", "XML_HUYEN_NOT_NULL", "XML_COPAY_OVER_6TLCS"];
+export function runXmlStandardChecks(extras: XmlExtras[], opts: { basicSalary?: number | null; standard?: XmlStandard } = {}, rec?: EvidenceRecorder): FindingDraft[] {
+  const R = rec ?? new EvidenceRecorder();
+  R.ran(...XML_EXEC_CODES);
   const new3556 = opts.standard === "3556";
   const out: FindingDraft[] = [];
   const caseSeen = new Set<string>();
@@ -104,15 +108,20 @@ export function runXmlStandardChecks(extras: XmlExtras[], opts: { basicSalary?: 
     if (e.bed_code && !(new3556 ? BED_CODE_RE : BED_CODE_LEGACY_RE).test(e.bed_code)) {
       out.push({ ...base(e), rule_code: "XML_BED_CODE_FORMAT", issue_type: "SAI_MA_DICH_VU", risk_level: "MEDIUM", description: new3556 ? `Mã giường "${e.bed_code}" sai định dạng X.Y.ZZZ (H/T . 1–4 . số thứ tự 3 chữ số) theo QĐ 3556.` : `Mã giường "${e.bed_code}" sai định dạng chuẩn hiện hành (QĐ 4750/3176): 04 ký tự H/T/C/K + số giường 3 chữ số, nhiều giường cách nhau bằng ";".` });
     }
+    if (e.bed_code) R.ok("XML_BED_CODE_FORMAT");
     const ck = e.case_ref.toLowerCase();
     if (caseSeen.has(ck)) continue;
     caseSeen.add(ck);
     const group = extras.filter((x) => x.case_ref.toLowerCase() === ck);
+    const has = (k: keyof XmlExtras) => group.some((x) => x[k] !== undefined);
+    const chk = (code: string, present: boolean, why: string) => { if (present) R.ok(code); else R.noData(code, why); };
     const main = group.map((x) => x.icd_main).find(Boolean) ?? null;
     if (main && splitIcd(main).length > 1) {
       out.push({ ...base(e), item_code: "XML1", rule_code: "XML_ICD_MAIN_MULTIPLE", issue_type: "KHAC", risk_level: "MEDIUM", description: `Mã bệnh chính có ${splitIcd(main).length} mã (${splitIcd(main).join(", ")}); chuẩn chỉ cho phép 01 mã bệnh chính.` });
     }
     const sec = group.map((x) => x.icd_secondary).find(Boolean) ?? null;
+    chk("XML_ICD_MAIN_MULTIPLE", has("icd_main"), "File thiếu cột MA_BENH_CHINH"); if (sec) R.ok("XML_ICD_SECONDARY_OVER_12");
+    chk("XML_FIELD_TOO_LONG", has("icd_main") || has("icd_secondary"), "File thiếu cột mã bệnh");
     if (sec && splitIcd(sec).length > 12) {
       out.push({ ...base(e), item_code: "XML1", rule_code: "XML_ICD_SECONDARY_OVER_12", issue_type: "KHAC", risk_level: "LOW", description: `Có ${splitIcd(sec).length} mã bệnh kèm theo; chuẩn chỉ cho phép tối đa 12.` });
     }
@@ -123,6 +132,7 @@ export function runXmlStandardChecks(extras: XmlExtras[], opts: { basicSalary?: 
     const kcb = group.map((x) => x.loai_kcb).find(Boolean) ?? null;
     if (new3556 && kcb && kcb.length > 10) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_FIELD_TOO_LONG", issue_type: "KHAC", risk_level: "LOW", description: `MA_LOAI_KCB "${kcb}" dài ${kcb.length} ký tự, tối đa 10 (QĐ 3556).` });
     const dt = group.map((x) => x.doituong_kcb).find(Boolean) ?? null;
+    chk("XML_DOITUONG_KCB_INVALID", !!dt, "Thiếu MA_DOITUONG_KCB"); chk("XML_DOITUONG_KCB_REDUCED_BENEFIT", !!dt, "Thiếu MA_DOITUONG_KCB");
     if (dt && !DOITUONG_KCB_CODES.has(dt.trim())) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_DOITUONG_KCB_INVALID", issue_type: "KHAC", risk_level: "LOW", description: `MA_DOITUONG_KCB "${dt}" không có trong danh mục QĐ 3276/QĐ-BYT (17/10/2025). Hồ sơ từ 01/7/2025 phải trích xuất lại theo mã mới; dữ liệu trước mốc này có thể dùng mã cũ (QĐ 2010).` });
     if (dt && DOITUONG_REDUCED_BENEFIT.has(dt.trim())) {
       const bhtt = group.reduce((n, x) => n + (x.t_bhtt ?? 0), 0);
@@ -131,6 +141,8 @@ export function runXmlStandardChecks(extras: XmlExtras[], opts: { basicSalary?: 
     // CV 8216/BHXH-CĐBHYT: cân đối chi phí, PP điều trị, hồ sơ chuyển tuyến (chỉ xét khi file có cột tương ứng).
     const pick = <K extends keyof XmlExtras>(k: K) => group.map((x) => x[k]).find((v) => v !== undefined && v !== null && v !== "") as XmlExtras[K] | undefined;
     const tc = pick("t_tongchi"), tbh = pick("t_tongchi_bh"), tbn = pick("t_bntt");
+    chk("XML_TOTAL_BALANCE", typeof tc === "number" && typeof tbh === "number" && typeof tbn === "number", "Thiếu T_TONGCHI/T_TONGCHI_BH/T_BNTT");
+    chk("XML_PP_DIEU_TRI_BLANK", has("pp_dieu_tri"), "File thiếu cột PP_DIEU_TRI");
     if (typeof tc === "number" && typeof tbh === "number" && typeof tbn === "number" && Math.abs(tc - tbh - tbn) > 10)
       out.push({ ...base(e), item_code: "XML1", rule_code: "XML_TOTAL_BALANCE", issue_type: "KHAC", risk_level: "MEDIUM", description: `T_TONGCHI ${tc.toLocaleString("vi-VN")} − T_TONGCHI_BH ${tbh.toLocaleString("vi-VN")} = ${(tc - tbh).toLocaleString("vi-VN")}, khác T_BNTT ${tbn.toLocaleString("vi-VN")} (dung sai 10đ).` });
     if (group.some((x) => x.pp_dieu_tri !== undefined) && !pick("pp_dieu_tri"))
@@ -140,7 +152,10 @@ export function runXmlStandardChecks(extras: XmlExtras[], opts: { basicSalary?: 
       out.push({ ...base(e), item_code: "XML1", rule_code: "XML_TRANSFER_IN_INCOMPLETE", issue_type: "KHAC", risk_level: "MEDIUM", description: `MA_DOITUONG_KCB 1.3 (chuyển đến) nhưng thiếu ${[!gct && "GIAY_CHUYEN_TUYEN", !ndi && "MA_NOI_DI"].filter(Boolean).join(", ")}.` });
     else if (dt && dt.trim() !== "1.3" && group.some((x) => x.giay_chuyen_tuyen !== undefined || x.ma_noi_di !== undefined) && (gct || ndi))
       out.push({ ...base(e), item_code: "XML1", rule_code: "XML_TRANSFER_IN_INCOMPLETE", issue_type: "KHAC", risk_level: "LOW", description: `Có ${[gct && "GIAY_CHUYEN_TUYEN", ndi && "MA_NOI_DI"].filter(Boolean).join(", ")} nhưng MA_DOITUONG_KCB là ${dt} (không phải 1.3 chuyển đến).` });
+    chk("XML_TRANSFER_IN_INCOMPLETE", !!dt, "Thiếu MA_DOITUONG_KCB");
     const nden = pick("ma_noi_den"), rv = pick("ma_loai_rv");
+    chk("XML_TRANSFER_OUT_MISMATCH", has("ma_noi_den") && has("ma_loai_rv"), "File thiếu cột MA_NOI_DEN hoặc MA_LOAI_RV");
+    if (gct) chk("REFERRAL_ONE_YEAR_CONDITION_CHECK", has("ngay_cap_phieu_chuyen") || has("loai_phieu_chuyen"), "File thiếu cột ngày cấp/loại phiếu chuyển");
     if (group.some((x) => x.ma_noi_den !== undefined) && group.some((x) => x.ma_loai_rv !== undefined)) {
       if (rv?.trim() === "2" && !nden) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_TRANSFER_OUT_MISMATCH", issue_type: "KHAC", risk_level: "MEDIUM", description: "MA_LOAI_RV = 2 (chuyển tuyến) nhưng MA_NOI_DEN để trống." });
       else if (nden && rv?.trim() !== "2") out.push({ ...base(e), item_code: "XML1", rule_code: "XML_TRANSFER_OUT_MISMATCH", issue_type: "KHAC", risk_level: "MEDIUM", description: `Có MA_NOI_DEN "${nden}" nhưng MA_LOAI_RV = ${rv ?? "trống"} (không phải 2 chuyển tuyến).` });
@@ -170,6 +185,8 @@ export function runXmlStandardChecks(extras: XmlExtras[], opts: { basicSalary?: 
       }
     }
     const other = group.map((x) => x.icd_other).find(Boolean) ?? null;
+    chk("XML_ICD_SEPARATOR", has("icd_secondary") || has("icd_other"), "File thiếu cột mã bệnh kèm theo");
+    if (new3556 && other) R.ok("XML_ICD_OTHER_OVERLAP");
     if (sec?.includes(",") || other?.includes(",")) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_ICD_SEPARATOR", issue_type: "KHAC", risk_level: "LOW", description: "Mã bệnh kèm theo/mã bệnh khác phải phân cách bằng dấu chấm phẩy (;), không dùng dấu phẩy (QĐ 3556)." });
     if (new3556 && other) {
       const confirmed = new Set([...(main ? splitIcd(main) : []), ...(sec ? splitIcd(sec) : [])].map((c) => c.toUpperCase()));
@@ -177,10 +194,12 @@ export function runXmlStandardChecks(extras: XmlExtras[], opts: { basicSalary?: 
       if (dup.length) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_ICD_OTHER_OVERLAP", issue_type: "KHAC", risk_level: "MEDIUM", description: `MA_BENH_KHAC (chẩn đoán nghi ngờ đã loại trừ) trùng mã đã xác định: ${dup.join(", ")}. Cần xem lại hồ sơ (QĐ 3556).` });
     }
     const huyen = group.map((x) => x.huyen_cu_tru).find(Boolean) ?? null;
+    if (new3556) chk("XML_HUYEN_NOT_NULL", has("huyen_cu_tru"), "File thiếu cột MAHUYEN_CU_TRU");
     if (new3556 && huyen) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_HUYEN_NOT_NULL", issue_type: "KHAC", risk_level: "LOW", description: `MAHUYEN_CU_TRU = "${huyen}" nhưng QĐ 3556 yêu cầu để giá trị null (chỉ ghi mã tỉnh và mã xã mới).` });
     const cc = group.map((x) => x.t_bncct).find((v) => v !== null && v !== undefined) ?? null;
     const lk = group.map((x) => x.t_bncct_lk).find((v) => v !== null && v !== undefined) ?? null;
     const cap = opts.basicSalary && opts.basicSalary > 0 ? 6 * opts.basicSalary : null;
+    if (new3556) { if (cap === null) R.noRef("XML_COPAY_OVER_6TLCS", "Chưa có mức lương cơ sở hiệu lực"); else if (cc === null || lk === null) R.noData("XML_COPAY_OVER_6TLCS", "Thiếu T_BNCCT hoặc T_BNCCT_LK"); else R.ok("XML_COPAY_OVER_6TLCS"); }
     if (new3556 && cap !== null && cc !== null && lk !== null && cc + lk > cap) {
       const over = cc + lk - cap;
       out.push({ ...base(e), item_code: "XML1", rule_code: "XML_COPAY_OVER_6TLCS", issue_type: "KHAC", risk_level: "HIGH", amount_at_risk: over,
@@ -191,7 +210,9 @@ export function runXmlStandardChecks(extras: XmlExtras[], opts: { basicSalary?: 
 }
 
 /** Bệnh mạn tính (ĐTĐ E10–E14, THA I10–I15) ghi MA_LOAI_KCB "01" từ 3 lượt/người (CV 8216/BHXH-CĐBHYT; QĐ 1804: 01 khám bệnh, 02 ĐT ngoại trú, 05 bệnh dài ngày, 08 có DVKT/thuốc). Cảnh báo đối chiếu, gắn từ lượt thứ 3. */
-export function runChronicVisitTypeChecks(extras: XmlExtras[], patientOfCase: Map<string, string>): FindingDraft[] {
+export function runChronicVisitTypeChecks(extras: XmlExtras[], patientOfCase: Map<string, string>, rec?: EvidenceRecorder): FindingDraft[] {
+  const R = rec ?? new EvidenceRecorder();
+  R.ran("XML_CHRONIC_VISIT_TYPE_01");
   const seen = new Set<string>();
   const perPatient = new Map<string, XmlExtras[]>();
   for (const e of extras) {
@@ -202,6 +223,7 @@ export function runChronicVisitTypeChecks(extras: XmlExtras[], patientOfCase: Ma
     const icd = (group.map((x) => x.icd_main).find(Boolean) ?? "").trim().toUpperCase();
     const p = patientOfCase.get(ck);
     seen.add(ck);
+    if (/^(E1[0-4]|I1[0-5])/.test(icd)) { if (!p) R.noData("XML_CHRONIC_VISIT_TYPE_01", "Thiếu mã người bệnh"); else if (!kcb) R.noData("XML_CHRONIC_VISIT_TYPE_01", "Thiếu MA_LOAI_KCB"); else R.ok("XML_CHRONIC_VISIT_TYPE_01"); }
     if (!p || (kcb ? kcb.replace(/^0+(?=\d)/, "").padStart(2, "0") : "") !== "01" || !/^(E1[0-4]|I1[0-5])/.test(icd)) continue;
     perPatient.set(p, [...(perPatient.get(p) ?? []), e]);
   }

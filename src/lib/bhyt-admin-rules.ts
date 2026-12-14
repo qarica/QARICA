@@ -1,3 +1,4 @@
+import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import { normHeader } from "./technique-sources";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 import { icdMatches } from "./bhyt-review-engine";
@@ -49,7 +50,9 @@ export const isAdminExamLine = (l: ReviewLine) => EXAM.test(norm(l));
 const HANDS_ON = /^(kham|chup|sieu am|noi soi|phau thuat|thu thuat|dien tim|dien nao|nan |bo bot|xoa bop|cham cuu|dat |rach |khau )/;
 export const MAX_EXAMS_PER_DESK_DAY = 65;
 
-export function runAdminChecks(lines: ReviewLine[]): FindingDraft[] {
+export function runAdminChecks(lines: ReviewLine[], rec?: EvidenceRecorder): FindingDraft[] {
+  const R = rec ?? new EvidenceRecorder();
+  R.ran(...Object.keys(ADMIN_RULE_CODES));
   const out: FindingDraft[] = [];
   const byCase = new Map<string, ReviewLine[]>();
   for (const l of lines) { const k = l.case_ref.toLowerCase(); byCase.set(k, [...(byCase.get(k) ?? []), l]); }
@@ -57,6 +60,7 @@ export function runAdminChecks(lines: ReviewLine[]): FindingDraft[] {
   // Xét nghiệm SARS-CoV-2 dùng mã "Virus" chung (tên dòng nêu SARS-CoV-2/COVID thì mới cảnh báo, tránh bắt nhầm xét nghiệm virus khác).
   for (const l of lines) {
     const code = (l.item_code ?? "").trim().replace(/^'/, "");
+    if (SARS_UNNAMED_CODES.has(code)) R.ok("ADMIN_SARS_COV2_UNNAMED");
     if (SARS_UNNAMED_CODES.has(code) && /(sars|cov ?2|covid|corona|ncov)/.test(norm(l))) out.push(mk(l, "ADMIN_SARS_COV2_UNNAMED", "HIGH", `Mã ${code} là mã "Virus" chung; xét nghiệm chẩn đoán SARS-CoV-2 phải dùng mã có tên cụ thể (CV 1715/BHXH-CSYT mục 4).`));
   }
 
@@ -64,6 +68,7 @@ export function runAdminChecks(lines: ReviewLine[]): FindingDraft[] {
   for (const g of byCase.values()) {
     const vk = visitKind(g.find((l) => l.visit_type)?.visit_type);
     if (!OUTPATIENT_PRESCRIBING_KINDS.has(vk)) continue;
+    for (const l of g) { if (l.drug_days == null) { if (/thuoc|vien|ong|chai|goi/.test(norm(l))) R.noData("ADMIN_DRUG_DAYS_OVER_LIMIT", "Dòng thuốc ngoại trú thiếu số ngày dùng"); } else R.ok("ADMIN_DRUG_DAYS_OVER_LIMIT"); }
     const codes = [...new Set(g.flatMap((l) => (l.icd ?? "").split(/[;,|\s]+/).map((x) => x.trim().toUpperCase()).filter(Boolean)))];
     const longIcd = codes.some(isLongRxIcd);
     for (const l of g) {
@@ -82,15 +87,18 @@ export function runAdminChecks(lines: ReviewLine[]): FindingDraft[] {
   // Ngoại trú (loại KCB 02) mà mọi dòng đều là công khám.
   for (const g of byCase.values()) {
     const first = g.find((l) => l.visit_type);
-    if (!first || visitKind(first.visit_type) !== "OUTPATIENT") continue;
+    if (!first) { R.noData("ADMIN_OUTPATIENT_EXAM_ONLY", "Ca không có loại KCB"); continue; }
+    if (visitKind(first.visit_type) !== "OUTPATIENT") continue;
     // Dòng không có tên dịch vụ có thể là thuốc/dịch vụ điều trị → không đủ dữ liệu để kết luận "chỉ có công khám".
     const named = g.filter((l) => norm(l));
+    if (named.length !== g.length) R.noData("ADMIN_OUTPATIENT_EXAM_ONLY", "Ca có dòng không có tên dịch vụ"); else R.ok("ADMIN_OUTPATIENT_EXAM_ONLY");
     if (named.length && named.length === g.length && named.every((l) => EXAM.test(norm(l)))) out.push(mk(named[0], "ADMIN_OUTPATIENT_EXAM_ONLY", "LOW", `Loại KCB ${first.visit_type} (điều trị ngoại trú) nhưng ca chỉ có ${named.length} dòng công khám, không có thuốc/dịch vụ điều trị.`));
   }
 
   // Một người thực hiện, cùng thời điểm (đến phút), từ hai người bệnh trở lên.
   const slots = new Map<string, ReviewLine[]>();
   for (const l of lines) {
+    if (l.performing_staff && HANDS_ON.test(norm(l))) { if (!l.order_at || l.order_at.length <= 10) R.noData("ADMIN_STAFF_SAME_TIME_MULTI_PATIENT", "Thiếu giờ thực hiện đến phút"); else if (!l.patient_code) R.noData("ADMIN_STAFF_SAME_TIME_MULTI_PATIENT", "Thiếu mã người bệnh"); else R.ok("ADMIN_STAFF_SAME_TIME_MULTI_PATIENT"); }
     if (!l.performing_staff || !l.order_at || l.order_at.length <= 10 || !HANDS_ON.test(norm(l))) continue;
     const k = `${l.performing_staff.trim().toLowerCase()}|${l.order_at}`;
     slots.set(k, [...(slots.get(k) ?? []), l]);
@@ -107,8 +115,10 @@ export function runAdminChecks(lines: ReviewLine[]): FindingDraft[] {
   // Công khám của một bàn khám (người khám + khoa) trong một ngày.
   const desks = new Map<string, ReviewLine[]>();
   for (const l of lines) {
-    if (!EXAM.test(norm(l)) || !l.order_date) continue;
-    const who = (l.performing_staff ?? l.ordering_staff ?? "").trim().toLowerCase(); if (!who) continue;
+    if (!EXAM.test(norm(l))) continue;
+    const who = (l.performing_staff ?? l.ordering_staff ?? "").trim().toLowerCase();
+    if (!l.order_date || !who) { R.noData("ADMIN_EXAM_OVER_65_PER_DESK", !l.order_date ? "Công khám thiếu ngày" : "Công khám thiếu người khám"); continue; }
+    R.ok("ADMIN_EXAM_OVER_65_PER_DESK");
     const k = `${who}|${(l.department ?? "").toLowerCase()}|${l.order_date}`;
     desks.set(k, [...(desks.get(k) ?? []), l]);
   }

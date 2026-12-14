@@ -62,14 +62,14 @@ describe("bằng chứng ghi tại nơi quy tắc chạy — không dựa số d
   });
   it("finalize: failed ≤ evaluated; passed = evaluated − failed", () => {
     const rec = new EvidenceRecorder(); rec.ran("ABC_RULE"); rec.ok("ABC_RULE", 5);
-    const ev = rec.finalize([{ rule_code: "ABC_RULE" }, { rule_code: "ABC_RULE" }] as never).ABC_RULE;
+    const ev = rec.finalize([{ rule_code: "ABC_RULE", case_ref: "A", item_code: "x1" }, { rule_code: "ABC_RULE", case_ref: "A", item_code: "x2" }]).ABC_RULE;
     expect(ev).toMatchObject({ evaluated: 5, failed: 2, passed: 3 });
   });
   it("gộp bằng chứng nhiều phần cộng dồn; sanitize loại khóa lạ", () => {
     const a = { R_ONE: E({ applicable: 2, evaluated: 2, passed: 2 }) };
     mergeEvidence(a, { R_ONE: E({ applicable: 3, evaluated: 1, insufficient: 2, reasons: ["x"] }) });
     expect(a.R_ONE).toMatchObject({ applicable: 5, evaluated: 3, insufficient: 2 });
-    expect(Object.keys(sanitizeEvidence({ "bad key": {}, OK_RULE: { ran: true, applicable: 1 } }))).toEqual(["OK_RULE"]);
+    expect(Object.keys(sanitizeEvidence({ "bad key": {}, OK_RULE: { ran: true, applicable: 1, evaluated: 1, passed: 1 }, BAD_RULE: { ran: true, applicable: 5, evaluated: 1, passed: 1 } }))).toEqual(["OK_RULE"]);
   });
 });
 

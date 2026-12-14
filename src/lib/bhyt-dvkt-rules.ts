@@ -187,5 +187,5 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Find
 
   const uniq = new Map<string, FindingDraft>();
   for (const f of out) { const k = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}`; if (!uniq.has(k)) uniq.set(k, f); }
-  return [...uniq.values(), ...runPtttCdhaChecks(lines), ...runLabDrugChecks(lines, R), ...runAdminChecks(lines)];
+  return [...uniq.values(), ...runPtttCdhaChecks(lines, R), ...runLabDrugChecks(lines, R), ...runAdminChecks(lines, R)];
 }

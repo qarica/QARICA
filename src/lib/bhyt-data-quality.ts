@@ -1,4 +1,5 @@
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
+import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import { minutesBetween } from "./technique-sources";
 import { isParaclinicalGroup } from "./bhyt-ma-nhom";
 
@@ -80,7 +81,9 @@ const before = (a: string | null | undefined, b: string | null | undefined): boo
   return dayOf(a)! < dayOf(b)!;
 };
 
-export function runDataQualityChecks(lines: ReviewLine[], opts: { standard?: "3176" | "3556" } = {}): FindingDraft[] {
+export function runDataQualityChecks(lines: ReviewLine[], opts: { standard?: "3176" | "3556" } = {}, rec?: EvidenceRecorder): FindingDraft[] {
+  const R = rec ?? new EvidenceRecorder();
+  R.ran(...Object.keys(DATA_QUALITY_LABEL));
   const std = opts.standard === "3556" ? "3556" : "3176";
   const out: FindingDraft[] = [];
   const done = new Set<string>();
@@ -99,6 +102,13 @@ export function runDataQualityChecks(lines: ReviewLine[], opts: { standard?: "31
     const admitAt = l.admit_at ?? l.admit_date;
     const dischargeAt = l.discharge_at ?? l.discharge_date;
 
+    if (!resultAt || !orderAt) R.noData("DQ_RESULT_BEFORE_ORDER", "Thiếu thời gian y lệnh hoặc kết quả"); else R.ok("DQ_RESULT_BEFORE_ORDER");
+    if (resultAt) { if (!dischargeAt) R.noData("DQ_RESULT_AFTER_DISCHARGE", "Thiếu thời điểm ra viện"); else R.ok("DQ_RESULT_AFTER_DISCHARGE"); }
+    if (!orderAt || (!admitAt && !dischargeAt)) R.noData("DQ_ORDER_OUTSIDE_STAY", "Thiếu y lệnh hoặc thời gian đợt"); else R.ok("DQ_ORDER_OUTSIDE_STAY");
+    if (!admitAt || !dischargeAt) R.noData("DQ_ADMIT_AFTER_DISCHARGE", "Thiếu ngày vào hoặc ngày ra"); else R.ok("DQ_ADMIT_AFTER_DISCHARGE");
+    if (l.group_code && isParaclinicalGroup(l.group_code)) { if (!fileHasResult) R.noData("DQ_CLS_NO_RESULT_DATE", "File không có cột ngày kết quả"); else R.ok("DQ_CLS_NO_RESULT_DATE"); }
+    if (!l.gender) R.noData("DQ_INVALID_GENDER", "Thiếu giới tính"); else R.ok("DQ_INVALID_GENDER");
+    if (treatDaysRule(visitKind(l.visit_type), std) === "SPAN") { if (l.treat_days === null || l.treat_days === undefined || !admitAt || !dischargeAt) R.noData("DQ_ZERO_TREAT_DAYS", "Thiếu số ngày điều trị hoặc ngày vào/ra"); else R.ok("DQ_ZERO_TREAT_DAYS"); }
     if (before(resultAt, orderAt) && once("DQ_RESULT_BEFORE_ORDER", l, true))
       push("DQ_RESULT_BEFORE_ORDER", l, "MEDIUM", `Kết quả ${resultAt} có trước y lệnh ${orderAt}.`, "THIEU_HO_SO");
     if (before(dischargeAt, resultAt) && once("DQ_RESULT_AFTER_DISCHARGE", l, true))
@@ -121,6 +131,7 @@ export function runDataQualityChecks(lines: ReviewLine[], opts: { standard?: "31
 
   // Loại KCB mà chuẩn quy định SO_NGAY_DTRI = 0 (01/07/09 theo chuẩn 3176; 09 theo chuẩn 3556) nhưng file ghi > 0.
   for (const l of lines) {
+    if (treatDaysRule(visitKind(l.visit_type), std) === "ZERO") { if (l.treat_days === null || l.treat_days === undefined) R.noData("DQ_TREAT_DAYS_MISMATCH", "Thiếu số ngày điều trị"); else R.ok("DQ_TREAT_DAYS_MISMATCH"); }
     if (l.treat_days !== null && l.treat_days !== undefined && l.treat_days > 0 && treatDaysRule(visitKind(l.visit_type), std) === "ZERO" && once("DQ_TREAT_DAYS_MISMATCH", l))
       push("DQ_TREAT_DAYS_MISMATCH", l, "LOW", `Loại KCB ${l.visit_type} theo chuẩn dữ liệu ${std === "3556" ? "QĐ 3556" : "QĐ 3176/4750"} phải ghi SO_NGAY_DTRI = 0, file ghi ${l.treat_days}.`, "THIEU_HO_SO", null);
   }
@@ -131,12 +142,14 @@ export function runDataQualityChecks(lines: ReviewLine[], opts: { standard?: "31
   for (const l of lines) {
     if (treatDaysRule(visitKind(l.visit_type), std) !== "SPAN") continue;
     const a = dayOf(l.admit_at ?? l.admit_date), d = dayOf(l.discharge_at ?? l.discharge_date);
+    if (!a || !d || l.treat_days === null || l.treat_days === undefined) R.noData("DQ_TREAT_DAYS_MISMATCH", "Thiếu ngày vào/ra hoặc số ngày điều trị"); else R.ok("DQ_TREAT_DAYS_MISMATCH");
     if (a && d && l.treat_days !== null && l.treat_days !== undefined && !before(l.discharge_at ?? l.discharge_date, l.admit_at ?? l.admit_date) && once("DQ_TREAT_DAYS_MISMATCH", l)) {
       const exp = dayNum(d) - dayNum(a) + 1;
       if (l.treat_days > exp) push("DQ_TREAT_DAYS_MISMATCH", l, "MEDIUM", `SO_NGAY_DTRI = ${l.treat_days} lớn hơn ngày ra − ngày vào + 1 = ${exp} (${a} → ${d}).`, "THIEU_HO_SO", null);
       else if (l.treat_days < exp && l.treat_days > 0) push("DQ_TREAT_DAYS_MISMATCH", l, "LOW", `SO_NGAY_DTRI = ${l.treat_days} nhỏ hơn ngày ra − ngày vào + 1 = ${exp} (${a} → ${d}). Đối chiếu trường hợp nghỉ/ra viện sớm trong ngày.`, "THIEU_HO_SO", null);
     }
     const od = dayOf(l.order_at ?? l.order_date);
+    if (!od || !d) R.noData("DQ_LAST_ORDER_FAR_BEFORE_DISCHARGE", "Thiếu ngày y lệnh hoặc ngày ra viện"); else R.ok("DQ_LAST_ORDER_FAR_BEFORE_DISCHARGE");
     const k = l.case_ref.toLowerCase();
     const cur = lastOrder.get(k);
     if (od && d && (!cur || od > cur.day)) lastOrder.set(k, { day: od, line: l });
@@ -160,6 +173,9 @@ export function runDataQualityChecks(lines: ReviewLine[], opts: { standard?: "31
   const sumByCase = new Map<string, number>();
   for (const l of lines) sumByCase.set(l.case_ref.toLowerCase(), (sumByCase.get(l.case_ref.toLowerCase()) ?? 0) + (amountOf(l) ?? 0));
   for (const l of lines) {
+    if (l.treat_result?.trim() === "5" && (!l.patient_code || !(l.discharge_at ?? l.discharge_date))) R.noData("DQ_EXAM_AFTER_DEATH", "Kết quả tử vong nhưng thiếu mã người bệnh hoặc ngày ra viện");
+    else if (l.patient_code) R.ok("DQ_EXAM_AFTER_DEATH");
+    else R.noData("DQ_EXAM_AFTER_DEATH", "Thiếu mã người bệnh để nối các đợt");
     const d = l.patient_code ? deathDay.get(l.patient_code) : undefined;
     const day = dayOf(l.order_at ?? l.order_date);
     if (!d || !day || l.case_ref.toLowerCase() === d.case_ref.toLowerCase() || day <= d.day) continue;

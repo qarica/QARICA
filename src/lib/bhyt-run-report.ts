@@ -1,7 +1,7 @@
 import { buildRuleCatalog } from "./bhyt-rule-catalog";
 import { ruleAssurance } from "./bhyt-rule-assurance";
 import { RULE_LEGAL, legalStatusOfBases } from "./bhyt-rule-legal";
-import { hash32, ruleMasterVersion as computeRuleMasterVersion } from "./bhyt-rule-version";
+import { hash32, logicHash, ruleMasterVersion as computeRuleMasterVersion } from "./bhyt-rule-version";
 import type { RuleEvidence } from "./bhyt-rule-evidence";
 import { CROSS_PATIENT_RULES, RESULT_STATUSES, type ResultStatus } from "./bhyt-coverage";
 
@@ -16,7 +16,7 @@ export type RunReport = {
   reference_missing: { rule_codes: string[]; reason: string }[];
   disabled: string[];
   /** Phiên bản bộ quy tắc đã chạy (băm danh sách mã) — để đối chiếu báo cáo cũ với Rule Master hiện hành. */
-  rule_master: { version: string; rules_total: number; rules_with_evaluation: number; commit: string; config_version: string };
+  rule_master: { version: string; rules_total: number; rules_with_evaluation: number; commit: string; config_version: string; logic_hash: string; /** ảnh chụp cấu hình đã dùng (băm nội dung + dấu vết danh mục) để truy vết */ config_snapshot: { hashes: string[]; catalog: Record<string, string | number>; disabled_rules: number; reference_missing_rules: number } };
   /** Đối soát các phần của lần nhập; complete=false → mọi quy tắc không có phát hiện hiển thị INSUFFICIENT_DATA, không PASS. */
   integrity?: { complete: boolean; reason?: string };
 };
@@ -46,6 +46,8 @@ export function buildRunReport(i: {
   evaluated?: Record<string, RuleEvidence>;
   /** SHA commit của mã đã chạy (do máy chủ truyền vào; không có → "unknown"). */
   commit?: string;
+  /** Cấu hình thực tế đã áp dụng: băm nội dung cấu hình (từ các phần đã ký) + dấu vết danh mục giá/kỹ thuật/thầu tại thời điểm lưu. */
+  config?: { hashes: string[]; catalog: Record<string, string | number> };
   now?: Date;
 }): RunReport {
   const cat = buildRuleCatalog();
@@ -76,6 +78,8 @@ export function buildRunReport(i: {
     return { code: r.code, status, findings: n, ...(reason ? { reason } : {}), legal: lg };
   });
   const withEval = i.evaluated ? cat.filter((c) => i.evaluated![c.code]?.ran).length : 0;
-  const configVersion = hash32(JSON.stringify([[...disabled].sort(), (i.coverage?.reference_missing ?? []).flatMap((g) => g.rule_codes).sort()]));
-  return { version: 1, rule_master: { version: computeRuleMasterVersion(cat), rules_total: cat.length, rules_with_evaluation: withEval, commit: i.commit || "unknown", config_version: configVersion }, generated_at: (i.now ?? new Date()).toISOString(), rules_total: cat.length, statuses, legal, rules, insufficient_data: i.coverage?.insufficient_data ?? [], reference_missing: i.coverage?.reference_missing ?? [], disabled: [...disabled], ...(i.integrity ? { integrity: i.integrity } : {}) };
+  const refMissingCodes = [...new Set((i.coverage?.reference_missing ?? []).flatMap((g) => g.rule_codes))].sort();
+  const cfg = { hashes: [...(i.config?.hashes ?? [])].sort(), catalog: i.config?.catalog ?? {} };
+  const configVersion = hash32(JSON.stringify([[...disabled].sort(), refMissingCodes, cfg.hashes, Object.entries(cfg.catalog).sort()]));
+  return { version: 1, rule_master: { version: computeRuleMasterVersion(cat), rules_total: cat.length, rules_with_evaluation: withEval, commit: i.commit || "unknown", config_version: configVersion, logic_hash: logicHash(), config_snapshot: { hashes: cfg.hashes, catalog: cfg.catalog, disabled_rules: disabled.size, reference_missing_rules: refMissingCodes.length } }, generated_at: (i.now ?? new Date()).toISOString(), rules_total: cat.length, statuses, legal, rules, insufficient_data: i.coverage?.insufficient_data ?? [], reference_missing: i.coverage?.reference_missing ?? [], disabled: [...disabled], ...(i.integrity ? { integrity: i.integrity } : {}) };
 }

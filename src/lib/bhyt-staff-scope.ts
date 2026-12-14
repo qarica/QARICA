@@ -1,3 +1,4 @@
+import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 
 // Người thực hiện làm kỹ thuật ngoài phạm vi hành nghề (TT 32/2023/TT-BYT). Phần tra phạm vi là hàm truyền vào
@@ -39,10 +40,17 @@ export type StaffScopeCoverage = {
 const NOT_ASSESSED: StaffScopeReason[] = ["MISSING_PERFORMER", "PRACTITIONER_UNMAPPED", "PRACTITIONER_AMBIGUOUS", "TECHNIQUE_UNMAPPED", "SCOPE_CATALOG_MISSING", "SCOPE_NOT_CONFIGURED", "LICENSE_EXPIRED_AT_SERVICE", "LICENSE_DATE_UNKNOWN", "UNRECOGNIZED_STATUS"];
 const SCOPE_TEXT = "không có trong phạm vi hành nghề đã cấu hình của người thực hiện (TT 32/2023/TT-BYT); cần văn bản cho phép của người chịu trách nhiệm chuyên môn (khoản 3 Điều 10 NĐ 96/2023) kèm chứng nhận đào tạo/chuyển giao kỹ thuật.";
 
-export async function runStaffScopeChecksDetailed(lines: ReviewLine[], deps: StaffScopeDeps): Promise<{ findings: FindingDraft[]; coverage: StaffScopeCoverage }> {
+export async function runStaffScopeChecksDetailed(lines: ReviewLine[], deps: StaffScopeDeps, rec?: EvidenceRecorder): Promise<{ findings: FindingDraft[]; coverage: StaffScopeCoverage }> {
+  const R = rec ?? new EvidenceRecorder(); const RS = "REF_STAFF_OUT_OF_SCOPE"; R.ran(RS);
   const findings: FindingDraft[] = [];
   const byReason: Partial<Record<StaffScopeReason, number>> = {};
-  const count = (r: StaffScopeReason, n = 1) => { byReason[r] = (byReason[r] ?? 0) + n; };
+  const REF_REASON: Partial<Record<StaffScopeReason, string>> = { TECHNIQUE_UNMAPPED: "Chưa ánh xạ mã dịch vụ HIS → danh mục kỹ thuật", SCOPE_CATALOG_MISSING: "Chưa có danh mục phạm vi hành nghề của chức danh", SCOPE_NOT_CONFIGURED: "Chưa cấu hình phạm vi hành nghề của hồ sơ/khoa" };
+  const DATA_REASON: Partial<Record<StaffScopeReason, string>> = { MISSING_PERFORMER: "Dòng kỹ thuật thiếu người thực hiện/chỉ định", PRACTITIONER_UNMAPPED: "Mã nhân viên chưa gắn với hồ sơ người hành nghề", PRACTITIONER_AMBIGUOUS: "Mã nhân viên khớp nhiều hồ sơ người hành nghề", LICENSE_DATE_UNKNOWN: "Thiếu ngày thực hiện để xét hiệu lực chứng chỉ", LICENSE_EXPIRED_AT_SERVICE: "Chứng chỉ hết hạn tại ngày thực hiện — không đánh giá phạm vi", AUTHORIZATION_DATE_UNKNOWN: "Thiếu ngày thực hiện để xét văn bản cho phép", UNRECOGNIZED_STATUS: "Kết quả tra phạm vi không nhận diện được" };
+  const count = (r: StaffScopeReason, n = 1) => {
+    byReason[r] = (byReason[r] ?? 0) + n;
+    if (REF_REASON[r]) R.noRef(RS, REF_REASON[r]!, n); else if (DATA_REASON[r]) R.noData(RS, DATA_REASON[r]!, n);
+    else if (r === "IN_SCOPE" || r === "AUTHORIZED_BY_DOCUMENT" || r === "OUT_OF_SCOPE") R.ok(RS, n);
+  };
   const refMissing = new Set<string>();
   type Occ = { line: ReviewLine; byOrderer: boolean };
   const techByPractitioner = new Map<string, Map<string, Occ[]>>();

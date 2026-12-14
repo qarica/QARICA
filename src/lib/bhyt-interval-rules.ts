@@ -1,3 +1,4 @@
+import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 
 // Quy tắc "khoảng cách giữa các lần" (chuyên đề loại KC) chạy theo dữ liệu: thư viện chuyên đề của tổ chức cho biết mã chi phí nào và khoảng tối thiểu bao nhiêu ngày.
@@ -24,12 +25,15 @@ export function countIntervalUnassessable(lines: ReviewLine[], topics: IntervalT
   return cases.size;
 }
 
-export function runIntervalChecks(lines: ReviewLine[], topics: IntervalTopic[]): FindingDraft[] {
+export function runIntervalChecks(lines: ReviewLine[], topics: IntervalTopic[], rec?: EvidenceRecorder): FindingDraft[] {
+  const R = rec ?? new EvidenceRecorder();
   const out: FindingDraft[] = [];
   const active = activeTopics(topics);
   if (!active.length) return out;
   for (const t of active) {
     const codes = new Set(t.cost_codes.map((c) => c.toLowerCase()));
+    const RC = intervalRuleCode(t); R.ran(RC);
+    for (const l of lines) if (codes.has(l.item_code.toLowerCase())) { if (!l.patient_code || !l.order_date || !ISO_DAY.test(l.order_date)) R.noData(RC, "Thiếu mã người bệnh hoặc ngày y lệnh"); else R.ok(RC); }
     // Nối liên hồ sơ CHỈ bằng mã người bệnh; thiếu mã người bệnh hoặc ngày y lệnh thì dòng không được ghép.
     const byPatient = new Map<string, Map<string, ReviewLine[]>>();
     for (const l of lines) {

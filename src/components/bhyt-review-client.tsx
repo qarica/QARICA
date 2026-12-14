@@ -1,5 +1,5 @@
 "use client";
-import { mergeEvidence, type RuleEvidence } from "@/lib/bhyt-rule-evidence";
+import { compactEvidence, mergeEvidence, type RuleEvidence } from "@/lib/bhyt-rule-evidence";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NumberedPager as Pager, ResultCount } from "@/components/numbered-pager";
 import { VnDateInput } from "@/components/vn-date-input";
@@ -38,13 +38,16 @@ type Batch = { id: string; kind: BatchKind; label: string; period: string | null
 type Group = { rule_code: string | null; n: number; amount: number };
 type Today = { insurer_open: number; high_open: number; explained: number; new_7d: number; overdue: number };
 type Summary = { open: number; high_open: number; amount_open: number; amount_rejected: number; by_issue: { issue_type: string; n: number }[] | null; by_department: { department_id: string | null; n: number }[] | null };
-type Preview = { timing_ms?: Record<string, number>; lines: number; skipped: number; unknown_department_lines: number; age_unassessable_lines: number; findings: number; by_rule: Record<string, number>; evaluated?: Record<string, RuleEvidence>; rules_loaded: number; name_rules_matched: number; staff_codes: number; staff_resolved: number; price_checked_items: number; dept_checked_items: number; sample?: { case_ref: string; description: string; risk_level: string }[]; inserted?: number; duplicates?: number; new_findings?: number; coverage?: CoverageAgg; risk?: RiskAgg };
-const newAgg = (): Preview => ({ lines: 0, skipped: 0, unknown_department_lines: 0, age_unassessable_lines: 0, findings: 0, by_rule: {}, evaluated: {}, rules_loaded: 0, name_rules_matched: 0, staff_codes: 0, staff_resolved: 0, price_checked_items: 0, dept_checked_items: 0, sample: [], inserted: 0, duplicates: 0, coverage: newCoverageAgg(), risk: newRiskAgg() });
+type Preview = { timing_ms?: Record<string, number>; lines: number; skipped: number; unknown_department_lines: number; age_unassessable_lines: number; findings: number; by_rule: Record<string, number>; evaluated?: Record<string, RuleEvidence>; parts?: EvidencePartClient[]; rules_loaded: number; name_rules_matched: number; staff_codes: number; staff_resolved: number; price_checked_items: number; dept_checked_items: number; sample?: { case_ref: string; description: string; risk_level: string }[]; inserted?: number; duplicates?: number; new_findings?: number; coverage?: CoverageAgg; risk?: RiskAgg };
+type EvidencePartClient = { meta: unknown; sig: unknown; by_rule: Record<string, number>; e: Record<string, number[]>; r: Record<string, string[]> };
+const newAgg = (): Preview => ({ lines: 0, skipped: 0, unknown_department_lines: 0, age_unassessable_lines: 0, findings: 0, by_rule: {}, evaluated: {}, parts: [], rules_loaded: 0, name_rules_matched: 0, staff_codes: 0, staff_resolved: 0, price_checked_items: 0, dept_checked_items: 0, sample: [], inserted: 0, duplicates: 0, coverage: newCoverageAgg(), risk: newRiskAgg() });
 /** Cộng dồn kết quả của một phần (phản hồi API import) vào bản tổng. */
 function mergePreview(agg: Preview, j: any) {
   agg.lines += j.lines ?? 0; agg.skipped += j.skipped ?? 0; agg.unknown_department_lines += j.unknown_department_lines ?? 0; agg.age_unassessable_lines += j.age_unassessable_lines ?? 0; agg.findings += j.findings ?? 0;
   for (const [k, n] of Object.entries((j.by_rule ?? {}) as Record<string, number>)) agg.by_rule[k] = (agg.by_rule[k] ?? 0) + n;
   mergeEvidence(agg.evaluated!, j.evaluated as Record<string, RuleEvidence> | undefined);
+  // Giữ lại phần bằng chứng đã được máy chủ ký để gửi lại khi lưu lô (máy chủ xác minh, không tin số liệu trình duyệt tự cộng).
+  if (j.evidence_part?.sig && j.evaluated) agg.parts!.push({ meta: j.evidence_part.meta, sig: j.evidence_part.sig, by_rule: j.by_rule ?? {}, e: compactEvidence(j.evaluated), r: Object.fromEntries(Object.entries(j.evaluated as Record<string, RuleEvidence>).filter(([, v]) => v.reasons?.length).map(([c, v]) => [c, v.reasons])) });
   agg.rules_loaded = Math.max(agg.rules_loaded, j.rules_loaded ?? 0); agg.name_rules_matched += j.name_rules_matched ?? 0;
   mergeCoverage(agg.coverage!, j.coverage); mergeRisk(agg.risk!, j.risk);
   agg.staff_codes += j.staff_codes ?? 0; agg.staff_resolved += j.staff_resolved ?? 0;
@@ -175,9 +178,9 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       const scope = chunks.length > 1 ? "local" : "all";
       let ledger = new ChunkLedger({ local: chunks.length });
       ledgerRef = ledger;
-      const sendChunk = async (i: number, override?: { rows: unknown[][]; family: string; own?: { from: string; to: string }; skipped?: number }) => {
+      const sendChunk = async (i: number, override?: { rows: unknown[][]; family: string; own?: { from: string; to: string }; skipped?: number; part?: { k: number; total: number } }) => {
         const rowsOverride = override?.rows;
-        const res = await fetch("/api/bhyt-review/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, file_name: file.name, batch_id: batchId ?? undefined, row_offset: mode === "commit" ? agg.findings : 0, chunk_total: chunks.length, scope: rowsOverride ? "cross" : scope, family: override?.family, cross_skipped: override?.skipped || undefined, own_from: override?.own?.from, own_to: override?.own?.to, rows: rowsOverride ?? chunks[i], basic_salary: basicSalary.trim() || undefined, xml_standard: xmlStandard }) });
+        const res = await fetch("/api/bhyt-review/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, file_name: file.name, batch_id: batchId ?? undefined, row_offset: mode === "commit" ? agg.findings : 0, chunk_total: chunks.length, chunk_index: override?.part?.k ?? i, part_total: override?.part?.total ?? chunks.length, scope: rowsOverride ? "cross" : scope, family: override?.family, cross_skipped: override?.skipped || undefined, own_from: override?.own?.from, own_to: override?.own?.to, rows: rowsOverride ?? chunks[i], basic_salary: basicSalary.trim() || undefined, xml_standard: xmlStandard }) });
         const raw = await res.text();
         let j: any = null; try { j = JSON.parse(raw); } catch { /* máy chủ trả trang lỗi, không phải JSON */ }
         if (!res.ok) throw new Error(j?.error || (res.status === 413 ? "Một phần dữ liệu quá lớn so với giới hạn máy chủ." : res.status === 504 || res.status === 502 ? "Máy chủ xử lý quá lâu, hãy thử lại hoặc tách file nhỏ hơn." : `Máy chủ báo lỗi ${res.status}.`));
@@ -203,14 +206,14 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         ledgerRef = ledger;
         for (const [k, rq] of requests.entries()) {
           setProgress(`Đang kiểm tra các quy tắc liên người bệnh trên toàn file… (${k + 1}/${requests.length})`);
-          const j = await sendChunk(0, { ...rq, skipped: k === 0 ? skipped.length : undefined }); const lines = agg.lines; merge(j); agg.lines = lines; ledger.record("cross", k); // dòng đã đếm ở các phần; lượt này chỉ thêm phát hiện/độ phủ
+          const j = await sendChunk(0, { ...rq, skipped: k === 0 ? skipped.length : undefined, part: { k, total: requests.length } }); const lines = agg.lines; merge(j); agg.lines = lines; ledger.record("cross", k); // dòng đã đếm ở các phần; lượt này chỉ thêm phát hiện/độ phủ
         }
         if (skipped.length && !requests.length && agg.coverage) agg.coverage.insufficient_data = [...(agg.coverage.insufficient_data ?? []), { key: "cross_family_skipped", count: skipped.length, reason: `Nhóm quy tắc liên người bệnh chưa đánh giá được toàn file: ${skipped.map((x) => x.reason).slice(0, 3).join("; ")}.` }];
       }
       setProgress("");
       if (agg.lines === 0) throw new Error("Không đọc được dòng dữ liệu nào: kiểm tra file có cột Mã ca/Mã HSBA và Mã dịch vụ/thuốc/VTYT.");
       const verdict = ledger.verify();
-      if (batchId) await call("/api/bhyt-review/batches", "PATCH", { id: batchId, rows_checked: agg.lines, by_rule: agg.by_rule, evaluated: agg.evaluated, coverage: agg.coverage, integrity: { complete: verdict.complete, reason: verdict.reason } });
+      if (batchId) await call("/api/bhyt-review/batches", "PATCH", { id: batchId, rows_checked: agg.lines, by_rule: agg.by_rule, parts: agg.parts, coverage: agg.coverage, integrity: { complete: verdict.complete, reason: verdict.reason } });
       if (!verdict.complete) throw new Error(verdict.reason ?? "Chưa xử lý đủ các phần của file.");
       setPreview(agg);
       if (mode === "commit") { setMsg({ tone: "success", text: `Đã ghi ${agg.inserted} ca mới (${agg.duplicates} ca đã có, bỏ qua) từ ${agg.lines.toLocaleString("vi-VN")} dòng.` }); if (fileRef.current) fileRef.current.value = ""; setPreview(null); await Promise.all([load(), loadBatches()]); }

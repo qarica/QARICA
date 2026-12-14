@@ -1,4 +1,5 @@
 import { isDrugGroup, isSupplyGroup } from "./bhyt-ma-nhom";
+import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import { catalogToTenderItem, type CatalogRow } from "./bhyt-vtyt-catalog";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 import type { ReferenceItem } from "./bhyt-reference-data";
@@ -44,8 +45,11 @@ const mk = (l: ReviewLine, rule_code: string, risk: FindingDraft["risk_level"], 
 /** Bỏ hậu tố _GT/_TB/_TT để so mã DVKT (mã liên kết có thể ghi kèm hoặc không kèm hậu tố). */
 const baseCode = (c: string) => lc(c).replace(/_(gt|tb|tt)$/, "");
 
-export function runVtytTenderChecks(lines: ReviewLine[], catalog: CatalogRow[]): FindingDraft[] {
-  if (!catalog.length) return [];
+const TENDER_CODES = ["VTYT_TENDER_EXPIRED_AT_ORDER", "VTYT_OVER_DON_GIA_BH", "VTYT_OVERLAP_TENDER_MULTI_PRICE", "VTYT_DVKT_LINK_MISMATCH"];
+export function runVtytTenderChecks(lines: ReviewLine[], catalog: CatalogRow[], rec?: EvidenceRecorder): FindingDraft[] {
+  const R = rec ?? new EvidenceRecorder();
+  R.ran(...TENDER_CODES);
+  if (!catalog.length) { for (const l of lines) if (VTYT_GROUPS.has(l.group_code ?? "")) for (const c of TENDER_CODES) R.noRef(c, "Chưa nạp danh mục thầu VTYT của tổ chức"); return []; }
   const out: FindingDraft[] = [];
   const byCode = new Map<string, CatalogRow[]>();
   for (const r of catalog) { const k = lc(r.ma_vat_tu); byCode.set(k, [...(byCode.get(k) ?? []), r]); }
@@ -56,8 +60,12 @@ export function runVtytTenderChecks(lines: ReviewLine[], catalog: CatalogRow[]):
     const serviceCodes = new Set(g.filter((x) => !DRUG_GROUPS.has(x.group_code ?? "") && !VTYT_GROUPS.has(x.group_code ?? "") && !byCode.has(lc(x.item_code))).map((x) => baseCode(x.item_code)));
     for (const l of g) {
       const rows = byCode.get(lc(l.item_code));
-      if (!rows?.length) continue;
+      if (!rows?.length) { if (VTYT_GROUPS.has(l.group_code ?? "")) for (const c of TENDER_CODES) R.noRef(c, "Mã VTYT chưa có trong danh mục thầu"); continue; }
       const d = day(l);
+      if (!d) R.noData("VTYT_TENDER_EXPIRED_AT_ORDER", "Dòng VTYT thiếu ngày y lệnh"); else R.ok("VTYT_TENDER_EXPIRED_AT_ORDER");
+      if (l.unit_price === null) R.noData("VTYT_OVER_DON_GIA_BH", "Thiếu đơn giá"); else R.ok("VTYT_OVER_DON_GIA_BH");
+      R.ok("VTYT_OVERLAP_TENDER_MULTI_PRICE");
+      if (!serviceCodes.size) R.noData("VTYT_DVKT_LINK_MISMATCH", "Ca không có dịch vụ kỹ thuật để đối chiếu liên kết"); else R.ok("VTYT_DVKT_LINK_MISMATCH");
       const items = rows.map(catalogToTenderItem);
       const m = matchTender(items, l.item_code, d);
       if (!m.found) continue;
@@ -84,12 +92,15 @@ export function runVtytTenderChecks(lines: ReviewLine[], catalog: CatalogRow[]):
 }
 
 /** Mã DVKT có hậu tố/mã hóa đặc biệt (_TB, kết thúc 0000) mà vẫn có đơn giá > 0. _GT (có giá gây tê riêng) và _TT (không phải hậu tố chuẩn) không báo. */
-export function runDvktSuffixChecks(lines: ReviewLine[]): FindingDraft[] {
+export function runDvktSuffixChecks(lines: ReviewLine[], rec?: EvidenceRecorder): FindingDraft[] {
+  const R = rec ?? new EvidenceRecorder();
+  R.ran("DVKT_SUFFIX_CODE_CHECK");
   const out: FindingDraft[] = [];
   for (const l of lines) {
     if (DRUG_GROUPS.has(l.group_code ?? "") || VTYT_GROUPS.has(l.group_code ?? "")) continue;
     const c = (l.item_code ?? "").trim();
     const m = /_(TB)$/i.exec(c) ?? (/0000$/.exec(c) ? ["0000"] : null);
+    if (m) { if (l.unit_price === null) R.noData("DVKT_SUFFIX_CODE_CHECK", "Thiếu đơn giá"); else R.ok("DVKT_SUFFIX_CODE_CHECK"); }
     if (!m || !(l.unit_price !== null && l.unit_price > 0)) continue;
     out.push(mk(l, "DVKT_SUFFIX_CODE_CHECK", "LOW", `Mã ${c} có ${m[0] === "0000" ? "đuôi 0000" : `hậu tố ${m[0]}`} nhưng đơn giá ${money(l.unit_price)} lớn hơn 0; đối chiếu quy tắc mã hóa dịch vụ.`));
   }
@@ -97,15 +108,19 @@ export function runDvktSuffixChecks(lines: ReviewLine[]): FindingDraft[] {
 }
 
 /** Thiết bị trong danh mục nhập tay chưa có hạn kiểm định mà thực hiện sau mốc kiểm định 31/12/2026. Thiết bị lấy từ menu TTBYT (chưa có dữ liệu kiểm định) không bị báo. */
-export function runEquipDeadlineChecks(lines: ReviewLine[], items: ReferenceItem[]): FindingDraft[] {
+export function runEquipDeadlineChecks(lines: ReviewLine[], items: ReferenceItem[], rec?: EvidenceRecorder): FindingDraft[] {
+  const R = rec ?? new EvidenceRecorder();
+  R.ran("EQUIP_INSPECTION_DEADLINE_2026");
   const manual = new Map<string, ReferenceItem>();
   for (const i of items) if (i.kind === "EQUIPMENT" && i.code && i.attrs?.source !== "medical_equipment") for (const c of i.code.split(";")) if (c.trim()) manual.set(lc(c), i);
-  if (!manual.size) return [];
+  if (!manual.size) { for (const l of lines) if (l.device_code) R.noRef("EQUIP_INSPECTION_DEADLINE_2026", "Chưa có danh mục thiết bị nhập tay để đối chiếu hạn kiểm định"); return []; }
   const out: FindingDraft[] = [];
   for (const l of lines) {
     if (!l.device_code) continue;
     const d = day(l);
-    if (!d || d <= EQUIP_INSPECTION_DEADLINE) continue;
+    if (!d) { R.noData("EQUIP_INSPECTION_DEADLINE_2026", "Dòng có mã máy nhưng thiếu ngày"); continue; }
+    R.ok("EQUIP_INSPECTION_DEADLINE_2026");
+    if (d <= EQUIP_INSPECTION_DEADLINE) continue;
     for (const dev of l.device_code.split(";").map((x) => x.trim()).filter(Boolean)) {
       const e = manual.get(lc(dev));
       if (e && !e.attrs?.inspection_expiry) out.push(mk(l, "EQUIP_INSPECTION_DEADLINE_2026", "LOW", `Máy ${dev} thực hiện ngày ${dmy(d)} (sau mốc kiểm định ${dmy(EQUIP_INSPECTION_DEADLINE)}) nhưng danh mục thiết bị chưa có hạn kiểm định.`));

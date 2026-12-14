@@ -1,3 +1,4 @@
+import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import { maNhomKind } from "./bhyt-ma-nhom";
 import { normHeader, parseNumber, parseDate, parseDateTime } from "./technique-sources";
 import type { IssueType, RiskLevel } from "./bhyt-review";
@@ -307,7 +308,14 @@ export const isBedDayLine = (l: ReviewLine) => {
 };
 const lineAmount = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
 
-export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDraft[] {
+export const CORE_RULE_CODES = ["PRICE_ABOVE_NQ", "ICD_CONTRAINDICATED", "ICD_MISSING", "ICD_MISMATCH", "TECHNIQUE_NOT_APPROVED_FOR_DEPT", "NOT_CONCURRENT", "LIMIT_EXCEEDED", "DUPLICATE_ITEM"] as const;
+export function runChecks(lines: ReviewLine[], ctx: ResolverContext, rec?: EvidenceRecorder): FindingDraft[] {
+  const R = rec ?? new EvidenceRecorder();
+  R.ran(...CORE_RULE_CODES);
+  const noIcdRules = ctx.icdRules.size === 0 && !ctx.nameRules?.size && !ctx.icdDeny?.size;
+  if (noIcdRules && lines.length) for (const c of ["ICD_CONTRAINDICATED", "ICD_MISSING", "ICD_MISMATCH"]) R.noRef(c, "Chưa nạp quy tắc chẩn đoán–dịch vụ của tổ chức", lines.length);
+  if (!ctx.exclusions?.size && lines.length) R.noRef("NOT_CONCURRENT", "Chưa nạp danh mục dịch vụ không thanh toán đồng thời", lines.length);
+  if (!ctx.limits?.length && lines.length) R.noRef("LIMIT_EXCEEDED", "Chưa cấu hình giới hạn thanh toán", lines.length);
   const out: FindingDraft[] = [];
   const seen = new Map<string, number>();
   const groupAmount = new Map<string, number>(); const firstAmount = new Map<string, number>();
@@ -321,6 +329,9 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDra
     }
     // 2) Đơn giá vượt trần BHYT theo Nghị quyết.
     const ceiling = resolveCeiling(ctx, code, l.order_date);
+    if (ctx.priceCeiling.size === 0 && !ctx.pricePeriods?.size) R.noRef("PRICE_ABOVE_NQ", "Chưa nạp bảng giá trần theo Nghị quyết");
+    else if (ceiling !== undefined) { if (l.unit_price === null) R.noData("PRICE_ABOVE_NQ", "Dòng có giá trần nhưng thiếu đơn giá"); else R.ok("PRICE_ABOVE_NQ"); }
+    else if (ctx.pricePeriods?.has(code) || ctx.priceCeiling.has(code)) R.noData("PRICE_ABOVE_NQ", "Mã có giá trần nhưng thiếu ngày hoặc giai đoạn giá mâu thuẫn");
     if (ctx.diag && l.unit_price !== null && ceiling === undefined) {
       const k = ctx.priceCeiling.size === 0 && !ctx.pricePeriods?.size ? "price_catalog_empty" : ctx.pricePeriods?.has(code) || ctx.priceCeiling.has(code) ? "price_conflict_or_undated" : null;
       if (k) ctx.diag[k] = (ctx.diag[k] ?? 0) + 1;
@@ -334,6 +345,7 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDra
     const allowed = [...(ctx.icdRules.get(code) ?? []), ...(byName?.allow ?? [])];
     const denied = [...(ctx.icdDeny?.get(code) ?? []), ...(byName?.deny ?? [])];
     const codes = icdList(l.icd);
+    if (!noIcdRules) { if (denied.length) { if (!codes.length) R.noData("ICD_CONTRAINDICATED", "Ca không có mã ICD"); else R.ok("ICD_CONTRAINDICATED"); } if (allowed.length) { R.ok("ICD_MISSING"); if (codes.length) R.ok("ICD_MISMATCH"); else R.noData("ICD_MISMATCH", "Ca không có mã ICD (đã ghi nhận ở ICD_MISSING)"); } }
     const base = { line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: lineAmount(l), issue_type: "CHI_DINH_KHONG_PHU_HOP_CHAN_DOAN" as IssueType };
     if (denied.length) {
       const hit = codes.find((c) => denied.some((p) => icdMatches(c, p)));
@@ -355,6 +367,13 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDra
       else if (!l.order_date) bump("tech_service_date_missing");
       else if (ctx.approvalEffective?.get(code)?.get(l.department.toLowerCase()) == null) bump("tech_approval_date_missing");
     }
+    if ((techKind === "PROCEDURE" || techKind === "UNKNOWN") && !ctx.skipDeptCheck?.has(code)) {
+      if (ctx.approvedDepartments.size === 0) R.noRef("TECHNIQUE_NOT_APPROVED_FOR_DEPT", "Chưa nạp danh mục kỹ thuật được duyệt theo khoa");
+      else if (!approved) R.noRef("TECHNIQUE_NOT_APPROVED_FOR_DEPT", "Mã kỹ thuật chưa có trong danh mục kỹ thuật");
+      else if (!l.department) R.noData("TECHNIQUE_NOT_APPROVED_FOR_DEPT", "Dòng thiếu khoa chỉ định");
+      else if (approved.has(l.department.toLowerCase()) && (!l.order_date || ctx.approvalEffective?.get(code)?.get(l.department.toLowerCase()) == null)) R.noData("TECHNIQUE_NOT_APPROVED_FOR_DEPT", "Thiếu ngày thực hiện hoặc ngày hiệu lực phê duyệt");
+      else R.ok("TECHNIQUE_NOT_APPROVED_FOR_DEPT");
+    }
     const notYetEffective = (() => {
       if (!approved || !l.department || ctx.skipDeptCheck?.has(code) || !approved.has(l.department.toLowerCase()) || !l.order_date) return null;
       const eff = ctx.approvalEffective?.get(code)?.get(l.department.toLowerCase());
@@ -374,6 +393,7 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDra
       for (const a of group) {
         const ex = ctx.exclusions.get(a.item_code.toLowerCase());
         if (!ex) continue;
+        if (!a.order_date) R.noData("NOT_CONCURRENT", "Dịch vụ thuộc cặp không đồng thời nhưng thiếu ngày"); else R.ok("NOT_CONCURRENT");
         const b = group.find((x) => x !== a && ex.has(x.item_code.toLowerCase()) && x.item_code.toLowerCase() !== a.item_code.toLowerCase() && !!a.order_date && !!x.order_date && a.order_date === x.order_date);
         if (b) out.push({ line_id: a.line_id ?? null, case_ref: a.case_ref, department: a.department, rule_code: "NOT_CONCURRENT", issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: a.item_code, item_name: a.item_name, order_date: a.order_date, ordering_staff: a.ordering_staff, performing_staff: a.performing_staff, amount_at_risk: lineAmount(a), description: `Không thanh toán đồng thời với ${b.item_code}${b.item_name ? ` (${b.item_name})` : ""} trong cùng ca${a.order_date ? " cùng ngày" : ""}.` });
       }
@@ -382,6 +402,7 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDra
   // 6) Giới hạn số lượng theo ngày/ca/công suất cơ sở.
   for (const lim of ctx.limits ?? []) {
     const matched = lines.filter((l) => limitMatches(lim, l));
+    for (const l of matched) { if ((lim.scope === "FACILITY_DAY" || lim.scope === "CASE_DAY") && !l.order_date) R.noData("LIMIT_EXCEEDED", "Dòng thuộc giới hạn theo ngày nhưng thiếu ngày"); else R.ok("LIMIT_EXCEEDED"); }
     const label = `${lim.match_value}${lim.note ? ` — ${lim.note}` : ""}`;
     if (lim.scope === "FACILITY_DAY") {
       const byDay = new Map<string, Set<string>>();
@@ -405,6 +426,7 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext): FindingDra
   for (const l of lines) {
     const key = `${l.case_ref.toLowerCase()}|${l.item_code.toLowerCase()}|${l.order_date ?? ""}`;
     // Dòng giường theo ngày lặp nhiều lần trong ca là bình thường (mỗi ngày nằm viện một dòng), không phải chỉ định lặp.
+    if (!isBedDayLine(l)) { if (!l.order_date) R.noData("DUPLICATE_ITEM", "Dòng thiếu ngày y lệnh"); else R.ok("DUPLICATE_ITEM"); }
     if ((seen.get(key) ?? 0) > 1 && !emitted.has(key) && !isBedDayLine(l)) {
       emitted.add(key);
       out.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, rule_code: "DUPLICATE_ITEM", issue_type: "CAN_LAM_SANG_LAP", risk_level: "LOW", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: Math.max(0, (groupAmount.get(key) ?? 0) - (firstAmount.get(key) ?? 0)), description: `Mục xuất hiện ${seen.get(key)} lần trong cùng ca${l.order_date ? " cùng ngày" : ""}.` });

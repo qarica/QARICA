@@ -20,7 +20,10 @@ import { runNoticeChecks } from "@/lib/bhyt-notice-rules";
 import { countIntervalUnassessable, runIntervalChecks } from "@/lib/bhyt-interval-rules";
 import { countDeathUnassessable, runDataQualityChecks } from "@/lib/bhyt-data-quality";
 import { isBed, runInpatientChecks } from "@/lib/bhyt-inpatient-rules";
-import { EvidenceRecorder } from "@/lib/bhyt-rule-evidence";
+import { EvidenceRecorder, compactEvidence } from "@/lib/bhyt-rule-evidence";
+import { hash32 } from "@/lib/bhyt-rule-version";
+import { signEvidencePart } from "@/lib/bhyt-evidence-token";
+import { getServerSupabaseSecret } from "@/lib/env";
 import { runDvktChecks } from "@/lib/bhyt-dvkt-rules";
 import { countAgeUnassessable, countDrugRouteUnknown } from "@/lib/bhyt-lab-drug-rules";
 import { countStaffSameTimeUnassessable, dropDuplicateExamCapacity } from "@/lib/bhyt-admin-rules";
@@ -234,7 +237,8 @@ async function handlePost(request: Request) {
   // Chuẩn dữ liệu XML (QĐ 130/4750/3176/3556): chỉ chạy khi file có cột XML; lương cơ sở do người dùng nhập (không hard-code).
   const basicSalary = Number(String(param("basic_salary") ?? "").replace(/[^\d.]/g, "")) || null;
   const xmlExtras = parseXmlExtras(rows, findLinesHeader(rows));
-  const xmlDrafts = runXmlStandardChecks(xmlExtras, { basicSalary, standard: String(param("xml_standard") ?? "") === "3556" ? "3556" : "3176" });
+  const evidenceRec = new EvidenceRecorder();
+  const xmlDrafts = runXmlStandardChecks(xmlExtras, { basicSalary, standard: String(param("xml_standard") ?? "") === "3556" ? "3556" : "3176" }, evidenceRec);
   const lineCodes = [...new Set(normLines.map((l) => l.item_code.trim()).filter(Boolean))];
   // Bốn nguồn độc lập (chuyên đề, hồ sơ hành nghề, danh mục tham chiếu, danh mục thầu theo mã) tải cùng lúc thay vì nối đuôi.
   const [topicRows, creds, refItems, tenderParts] = await Promise.all([
@@ -270,7 +274,7 @@ async function handlePost(request: Request) {
   // Danh mục VTYT trúng thầu: chỉ nạp các mã vật tư có trong file (theo lô nhỏ); chưa nạp danh mục thì các quy tắc thầu tự bỏ qua.
   const tenderCatalog: CatalogRow[] = [];
   for (const tr of tenderParts) tenderCatalog.push(...(tr as unknown as CatalogRow[]));
-  const refDrafts = [...runReferenceChecks(normLines, { items: refItems, staff: staffDirectory }), ...runVtytTenderChecks(normLines, tenderCatalog), ...runDvktSuffixChecks(normLines), ...runEquipDeadlineChecks(normLines, refItems)];
+  const refDrafts = [...runReferenceChecks(normLines, { items: refItems, staff: staffDirectory }, evidenceRec), ...runVtytTenderChecks(normLines, tenderCatalog, evidenceRec), ...runDvktSuffixChecks(normLines, evidenceRec), ...runEquipDeadlineChecks(normLines, refItems, evidenceRec)];
   // Người thực hiện làm kỹ thuật ngoài phạm vi hành nghề (TT 32/2023): dùng hàm kiểm tra phạm vi đã có theo hồ sơ hành nghề + danh mục kỹ thuật của tổ chức.
   mark("tai_du_lieu_khac_tu_db");
   const isAmbiguousPractitioner = (code: string | null | undefined) => {
@@ -293,7 +297,7 @@ async function handlePost(request: Request) {
       if (rpc.error) throw new Error("Không thể kiểm tra phạm vi hành nghề; vui lòng thử lại.");
       return (rpc.data ?? []) as { technique_id: string; status: string }[];
     },
-  });
+  }, evidenceRec);
   // Nhân sự đăng ký KCB BHYT (bảng có thể chưa được áp trên môi trường này → coi là CHƯA NẠP, không báo lỗi giả "không đăng ký").
   // Tải ĐỦ danh sách bằng phân trang (limit() đơn lẻ bị cắt ở giới hạn hàng của PostgREST → thiếu nhân sự sẽ bị hiểu nhầm là "chưa đăng ký"). Cột meta chỉ có sau migration 20261213000006.
   const regCols = (meta: boolean) => `staff_code,license_number,his_dept_code,scope_code,daily_from,daily_to,weekdays,valid_from,valid_to${meta ? ",reg_kind,list_completeness" : ""}`;
@@ -309,16 +313,15 @@ async function handlePost(request: Request) {
     deptCodeOf: (l) => { const raw = (rawDeptOf.get(l) ?? "").trim(); return raw && !/[;,]/.test(raw) ? raw : null; },
     needsStaff: (l) => !isBed(l),
     completeness: regCompleteness,
-  });
+  }, evidenceRec);
   // Nằm ghép / lượt giường: nhóm theo khoa; khoa chưa ánh xạ được thì dùng mã khoa gốc trong file (không bỏ qua dòng, không gộp nhầm khoa khác nhau).
   mark("kiem_tra_pham_vi_hanh_nghe");
   const ownFrom = String(param("own_from") ?? ""), ownTo = String(param("own_to") ?? "");
   const ownDays = /^\d{4}-\d{2}-\d{2}$/.test(ownFrom) && /^\d{4}-\d{2}-\d{2}$/.test(ownTo) ? { from: ownFrom, to: ownTo } : null;
   const bedLines = lines.map((l) => ({ ...l, department: resolveDept(l.department, l.order_date) ?? (l.department ? l.department.trim() : null) }));
   const bedCoverage: BedCoverage = { considered: 0, missingPatient: 0, missingTime: 0, badQuantity: 0, assessed: 0 };
-  const bedDrafts = [...runSharedBedChecks(bedLines, isBed, bedCoverage), ...runBedDailyTurnoverChecks(bedLines, isBed)];
-  const evidenceRec = new EvidenceRecorder();
-  const allDrafts = dropDuplicateExamCapacity([...runChecks(normLines, ctxData), ...runExamFeeChecks(normLines), ...runNoticeChecks(normLines, evidenceRec), ...runDataQualityChecks(normLines, { standard: String(param("xml_standard") ?? "") === "3556" ? "3556" : "3176" }), ...runInpatientChecks(normLines, { bedsByDept, bedsAt: (d, day) => bedsAtDay(bedRows, d, day), ownDays: ownDays ?? undefined }), ...runDvktChecks(normLines, evidenceRec), ...refDrafts, ...scopeDrafts, ...regDrafts, ...runIntervalChecks(normLines, (topicRows ?? []) as any[]), ...xmlDrafts, ...runChronicVisitTypeChecks(xmlExtras, patientOfCase), ...bedDrafts]).map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
+  const bedDrafts = [...runSharedBedChecks(bedLines, isBed, bedCoverage, evidenceRec), ...runBedDailyTurnoverChecks(bedLines, isBed, undefined, evidenceRec)];
+  const allDrafts = dropDuplicateExamCapacity([...runChecks(normLines, ctxData, evidenceRec), ...runExamFeeChecks(normLines, evidenceRec), ...runNoticeChecks(normLines, evidenceRec), ...runDataQualityChecks(normLines, { standard: String(param("xml_standard") ?? "") === "3556" ? "3556" : "3176" }, evidenceRec), ...runInpatientChecks(normLines, { bedsByDept, bedsAt: (d, day) => bedsAtDay(bedRows, d, day), ownDays: ownDays ?? undefined }, evidenceRec), ...runDvktChecks(normLines, evidenceRec), ...refDrafts, ...scopeDrafts, ...regDrafts, ...runIntervalChecks(normLines, (topicRows ?? []) as any[], evidenceRec), ...xmlDrafts, ...runChronicVisitTypeChecks(xmlExtras, patientOfCase, evidenceRec), ...bedDrafts]).map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
   // Cấu hình quy tắc của tổ chức: quy tắc đã tắt không sinh phát hiện; có thể đổi mức nguy cơ (xem tab Quy tắc).
   mark("chay_bo_quy_tac");
   const ruleSettings = await fetchAllRows<any>("cấu hình quy tắc", (x, y) => ctx.admin.from("bhyt_review_rule_settings").select("rule_code,enabled,risk_override").eq("organization_id", org).order("rule_code").range(x, y));
@@ -347,7 +350,16 @@ async function handlePost(request: Request) {
   for (const f of drafts) byRule[f.rule_code] = (byRule[f.rule_code] ?? 0) + 1;
   const staffCodes = new Set(drafts.map((d) => d.ordering_staff).filter(Boolean) as string[]);
   const wantIndex = scopeParam === "local" && Math.floor(Number(param("chunk_total")) || 1) > 1;
-  const summary = { ...(wantIndex ? { cross_index: buildCrossIndex(normLines, bedLines as never, (ctxData.limits ?? []).filter((m: { scope: string }) => m.scope === "FACILITY_DAY") as never) } : {}), staff_codes: staffCodes.size, staff_resolved: [...staffCodes].filter((c) => resolvePractitioner(c)).length, lines: lines.length, staff_columns: parsed.columns.includes("ordering_staff"), skipped: parsed.skipped, unknown_department_lines: unknownDept, age_unassessable_lines: countAgeUnassessable(normLines), findings: drafts.length, by_rule: byRule, evaluated: ruleEvidence, risk, coverage, rules_loaded: (rules ?? []).length, name_rules_matched: nameMatched, price_checked_items: ctxData.priceCeiling.size, dept_checked_items: ctxData.approvedDepartments.size };
+  // Bằng chứng do MÁY CHỦ ký theo từng phần: trình duyệt gửi lại khi lưu lô, máy chủ xác minh trước khi dựng báo cáo.
+  // Băm NỘI DUNG cấu hình toàn tổ chức đã dùng (quy tắc ICD, loại trừ, giới hạn, cài đặt quy tắc, chuyên đề, tham chiếu, giường, danh mục thầu, tham số); đổi nội dung → băm đổi.
+  const configFp = hash32(JSON.stringify([rules, exs, lims, ruleSettings, topicRows, (refItems as any[]).map((i) => [i.kind, i.code, i.valid_from, i.valid_to, i.attrs]), bedRows, tenderCatalog, param("xml_standard") ?? "", param("basic_salary") ?? ""]));
+  let evidencePart: unknown;
+  try {
+    const sc = scopeParam === "local" || scopeParam === "cross" ? scopeParam : "all";
+    const pt = Math.max(1, Math.floor(Number(param("part_total")) || 1)), pk = Math.max(0, Math.floor(Number(param("chunk_index")) || 0));
+    evidencePart = signEvidencePart(getServerSupabaseSecret(), { org, meta: { s: sc, k: pk, t: pt, l: lines.length, c: configFp }, by_rule: byRule, e: compactEvidence(ruleEvidence) });
+  } catch { evidencePart = undefined; }
+  const summary = { ...(wantIndex ? { cross_index: buildCrossIndex(normLines, bedLines as never, (ctxData.limits ?? []).filter((m: { scope: string }) => m.scope === "FACILITY_DAY") as never) } : {}), staff_codes: staffCodes.size, staff_resolved: [...staffCodes].filter((c) => resolvePractitioner(c)).length, lines: lines.length, staff_columns: parsed.columns.includes("ordering_staff"), skipped: parsed.skipped, unknown_department_lines: unknownDept, age_unassessable_lines: countAgeUnassessable(normLines), findings: drafts.length, by_rule: byRule, evaluated: ruleEvidence, evidence_part: evidencePart, risk, coverage, rules_loaded: (rules ?? []).length, name_rules_matched: nameMatched, price_checked_items: ctxData.priceCeiling.size, dept_checked_items: ctxData.approvedDepartments.size };
 
   // Ghi: bỏ qua ca + quy tắc + mã mục đã có (giữ trạng thái xử lý); chỉ thêm dòng mới.
   mark("cai_dat_quy_tac_va_tong_ket");

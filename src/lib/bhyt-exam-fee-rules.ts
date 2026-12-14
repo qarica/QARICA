@@ -1,3 +1,4 @@
+import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import { nameKey, type FindingDraft, type ReviewLine } from "./bhyt-review-engine";
 
 // Chuyên đề giám định BHYT về TIỀN KHÁM (CV 285/BHXH-CSYT, CV 4861/BHXH-CSYT, TT 52/2017/TT-BYT, QĐ 4210/QĐ-BYT).
@@ -24,18 +25,22 @@ const mk = (l: ReviewLine, rule_code: keyof typeof EXAM_FEE_RULE_LABEL, descript
   order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: amountOf(l), description,
 });
 
-export function runExamFeeChecks(lines: ReviewLine[]): FindingDraft[] {
+export function runExamFeeChecks(lines: ReviewLine[], rec?: EvidenceRecorder): FindingDraft[] {
+  const R = rec ?? new EvidenceRecorder();
+  R.ran(...Object.keys(EXAM_FEE_RULE_LABEL));
   const out: FindingDraft[] = [];
   const byCase = new Map<string, ReviewLine[]>();
   for (const l of lines) { const k = l.case_ref.toLowerCase(); byCase.set(k, [...(byCase.get(k) ?? []), l]); }
   for (const group of byCase.values()) {
     // CV 285 + CV 4861: khám TMH bằng máy nội soi thì chỉ thanh toán tiền khám, không thanh toán thêm nội soi TMH cùng ngày y lệnh.
     for (const e of group.filter(isEntExam)) {
+      if (!e.order_date) R.noData("EXAM_WITH_ENT_ENDOSCOPY", "Công khám TMH thiếu ngày y lệnh"); else R.ok("EXAM_WITH_ENT_ENDOSCOPY");
       const scope = group.filter((x) => isEntEndoscopy(x) && (!!e.order_date && !!x.order_date && x.order_date === e.order_date));
       if (scope.length) out.push(mk(e, "EXAM_WITH_ENT_ENDOSCOPY", `Có công khám Tai mũi họng cùng ${e.order_date ? "ngày y lệnh" : "ca"} với ${scope.map((x) => x.item_code).join(", ")} (nội soi TMH). Nếu bác sĩ dùng máy nội soi để khám thì chỉ thanh toán tiền khám, không thanh toán nội soi (CV 285, CV 4861): cần xem lại hồ sơ.`));
     }
     // CV 285: trong một đợt điều trị ngoại trú RHM/YHCT/PHCN chỉ tính 01 lần công khám — các lần khám ngày sau lần đầu là nghi giảm trừ.
     for (const sp of SPECIALTIES) {
+      for (const l of group) if (isExam(l) && sp.test(nameKey(l.item_name ?? ""))) { if (!l.order_date) R.noData("EXAM_REPEATED_SPECIALTY", "Công khám thiếu ngày y lệnh"); else R.ok("EXAM_REPEATED_SPECIALTY"); }
       const exams = group.filter((l) => isExam(l) && sp.test(nameKey(l.item_name ?? "")) && l.order_date).sort((a, b) => a.order_date!.localeCompare(b.order_date!));
       const first = exams[0]?.order_date;
       if (!first) continue;
@@ -45,6 +50,7 @@ export function runExamFeeChecks(lines: ReviewLine[]): FindingDraft[] {
   // TT 39/2024/TT-BYT Điều 4b khoản 3: cùng một lần đến khám, khám thêm chuyên khoa khác thì từ lần thứ 02 chỉ tính 30% giá khám (tổng tối đa 02 lần giá khám).
   // Chỉ xét khi file có cột tỷ lệ thanh toán; mã khám khác nhau = chuyên khoa khác nhau; cùng mã lặp lại thuộc quy tắc khác.
   for (const group of byCase.values()) {
+    for (const l of group) if (isExam(l)) { if (l.pay_ratio === null || l.pay_ratio === undefined) R.noData("EXAM_SECOND_SPECIALTY_FULL_PRICE", "File không có tỷ lệ thanh toán của dòng khám"); else R.ok("EXAM_SECOND_SPECIALTY_FULL_PRICE"); }
     const exams = group.filter((l) => isExam(l) && l.pay_ratio !== null && l.pay_ratio !== undefined).sort((a, b) => (a.order_date ?? "").localeCompare(b.order_date ?? ""));
     const firstCode = exams[0]?.item_code.toLowerCase();
     if (!firstCode) continue;

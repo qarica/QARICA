@@ -27,13 +27,33 @@ export class EvidenceRecorder {
   /** Quy tắc/nhóm bị bỏ qua (không chạy hoặc vượt giới hạn). */
   skip(code: string, reason: string, n = 1) { const e = this.get(code); e.skipped += n; this.reason(e, reason); }
   codes() { return [...this.m.keys()]; }
-  /** Gộp với số phát hiện: failed = số phát hiện của quy tắc (tối đa = evaluated), passed = evaluated − failed. */
-  finalize(findings: { rule_code: string }[]): Record<string, RuleEvidence> {
-    const byRule = new Map<string, number>(); for (const f of findings) byRule.set(f.rule_code, (byRule.get(f.rule_code) ?? 0) + 1);
+  /**
+   * Gộp với phát hiện: failed = số ĐỐI TƯỢNG duy nhất bị phát hiện (dòng theo line_id, hoặc ca|mã mục|ngày) — KHÔNG phải số bản ghi phát hiện;
+   * bị chặn trên bởi evaluated. passed = evaluated − failed.
+   */
+  finalize(findings: FindingKey[]): Record<string, RuleEvidence> {
+    const objs = new Map<string, Set<string>>();
+    for (const f of findings) { const set = objs.get(f.rule_code) ?? new Set<string>(); set.add(objectKey(f)); objs.set(f.rule_code, set); }
     const out: Record<string, RuleEvidence> = {};
-    for (const [code, e] of this.m) { const failed = Math.min(byRule.get(code) ?? 0, e.evaluated); out[code] = { ...e, failed, passed: e.evaluated - failed, reasons: [...e.reasons] }; }
+    for (const [code, e] of this.m) { const failed = Math.min(objs.get(code)?.size ?? 0, e.evaluated); out[code] = { ...e, failed, passed: e.evaluated - failed, reasons: [...e.reasons] }; }
     return out;
   }
+}
+
+export type FindingKey = { rule_code: string; line_id?: string | null; case_ref?: string; item_code?: string; order_date?: string | null };
+export const objectKey = (f: FindingKey) => (f.line_id ? `L:${f.line_id}` : `C:${(f.case_ref ?? "").toLowerCase()}|${(f.item_code ?? "").toLowerCase()}|${f.order_date ?? ""}`);
+
+/**
+ * Bất biến của một bản ghi bằng chứng; trả về mô tả lỗi hoặc null nếu hợp lệ. Bộ đếm mâu thuẫn bị TỪ CHỐI (không được dùng để kết luận PASS):
+ *  applicable = evaluated + insufficient + reference_missing; failed + passed = evaluated; có đối tượng/phát hiện thì quy tắc phải đã chạy.
+ */
+export function validateEvidence(e: RuleEvidence): string | null {
+  const nums = [e.applicable, e.evaluated, e.insufficient, e.reference_missing, e.skipped, e.failed, e.passed];
+  if (nums.some((n) => !Number.isInteger(n) || n < 0)) return "bộ đếm không phải số nguyên không âm";
+  if (e.applicable !== e.evaluated + e.insufficient + e.reference_missing) return "applicable ≠ evaluated + insufficient + reference_missing";
+  if (e.failed + e.passed !== e.evaluated) return "failed + passed ≠ evaluated";
+  if (!e.ran && (e.applicable > 0 || e.evaluated > 0)) return "có đối tượng nhưng ran=false";
+  return null;
 }
 
 /** Gộp bằng chứng của nhiều phần (lô) — cộng từng trường; `ran` là OR. */
@@ -53,7 +73,25 @@ export function sanitizeEvidence(raw: unknown): Record<string, RuleEvidence> {
   for (const [code, v] of Object.entries(raw as Record<string, unknown>).slice(0, 600)) {
     if (!/^[A-Z0-9_]{3,80}$/.test(code) || !v || typeof v !== "object") continue;
     const o = v as Record<string, unknown>;
-    out[code] = { ran: o.ran === true, applicable: num(o.applicable), evaluated: num(o.evaluated), insufficient: num(o.insufficient), reference_missing: num(o.reference_missing), skipped: num(o.skipped), failed: num(o.failed), passed: num(o.passed), reasons: Array.isArray(o.reasons) ? o.reasons.filter((x): x is string => typeof x === "string").slice(0, 3).map((x) => x.slice(0, 200)) : [] };
+    const cand: RuleEvidence = { ran: o.ran === true, applicable: num(o.applicable), evaluated: num(o.evaluated), insufficient: num(o.insufficient), reference_missing: num(o.reference_missing), skipped: num(o.skipped), failed: num(o.failed), passed: num(o.passed), reasons: Array.isArray(o.reasons) ? o.reasons.filter((x): x is string => typeof x === "string").slice(0, 3).map((x) => x.slice(0, 200)) : [] };
+    if (validateEvidence(cand) === null) out[code] = cand; // bộ đếm mâu thuẫn bị loại → coi như CHƯA có bằng chứng
   }
   return out;
+}
+
+/** Dạng gọn để gửi lại máy chủ: [ran, applicable, evaluated, insufficient, reference_missing, skipped, failed, passed]. */
+export type CompactEvidence = Record<string, number[]>;
+export function compactEvidence(ev: Record<string, RuleEvidence> | undefined): CompactEvidence {
+  const out: CompactEvidence = {};
+  for (const [c, e] of Object.entries(ev ?? {})) out[c] = [e.ran ? 1 : 0, e.applicable, e.evaluated, e.insufficient, e.reference_missing, e.skipped, e.failed, e.passed];
+  return out;
+}
+export function expandEvidence(c: unknown, reasons?: unknown): Record<string, RuleEvidence> {
+  const raw: Record<string, unknown> = {};
+  if (c && typeof c === "object") for (const [code, v] of Object.entries(c as Record<string, unknown>).slice(0, 600)) {
+    if (!Array.isArray(v) || v.length !== 8) continue;
+    const r = reasons && typeof reasons === "object" ? (reasons as Record<string, unknown>)[code] : undefined;
+    raw[code] = { ran: v[0] === 1, applicable: v[1], evaluated: v[2], insufficient: v[3], reference_missing: v[4], skipped: v[5], failed: v[6], passed: v[7], reasons: r };
+  }
+  return sanitizeEvidence(raw);
 }

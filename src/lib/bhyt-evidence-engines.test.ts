@@ -1,0 +1,187 @@
+import { describe, expect, it } from "vitest";
+import { EvidenceRecorder, validateEvidence, type RuleEvidence } from "./bhyt-rule-evidence";
+import { runChecks, type ReviewLine, type ResolverContext } from "./bhyt-review-engine";
+import { runExamFeeChecks } from "./bhyt-exam-fee-rules";
+import { runAdminChecks } from "./bhyt-admin-rules";
+import { runPtttCdhaChecks } from "./bhyt-pttt-cdha-rules";
+import { runInpatientChecks } from "./bhyt-inpatient-rules";
+import { runDataQualityChecks } from "./bhyt-data-quality";
+import { runReferenceChecks } from "./bhyt-reference-rules";
+import { runVtytTenderChecks, runDvktSuffixChecks, runEquipDeadlineChecks } from "./bhyt-vtyt-tender-rules";
+import { runXmlStandardChecks, runChronicVisitTypeChecks } from "./bhyt-xml-standard";
+import { runSharedBedChecks, runBedDailyTurnoverChecks } from "./bhyt-shared-bed";
+import { runIntervalChecks } from "./bhyt-interval-rules";
+import { runDvktChecks } from "./bhyt-dvkt-rules";
+import { runNoticeChecks } from "./bhyt-notice-rules";
+import { isBed } from "./bhyt-inpatient-rules";
+import { signEvidencePart, verifyAndMergeParts } from "./bhyt-evidence-token";
+import { compactEvidence } from "./bhyt-rule-evidence";
+import { buildRuleCatalog } from "./bhyt-rule-catalog";
+import { runStaffRegistrationChecks } from "./bhyt-staff-registration";
+import { runStaffScopeChecksDetailed } from "./bhyt-staff-scope";
+import { runBedDailyTurnoverChecks as turnover } from "./bhyt-shared-bed";
+
+let n = 0;
+const L = (name: string, o: Partial<ReviewLine> = {}): ReviewLine => ({ case_ref: "LK1", patient_code: "BN1", department: "Khoa A", icd: null, item_code: `C${++n}`, item_name: name, quantity: 1, unit_price: 100, amount: 100, order_date: "2026-03-01", ...o } as ReviewLine);
+const ctx = (o: Partial<ResolverContext> = {}): ResolverContext => ({ priceCeiling: new Map(), icdRules: new Map(), approvedDepartments: new Map(), ...o });
+const fin = (r: EvidenceRecorder, f: { rule_code: string }[] = []) => r.finalize(f as never);
+
+describe("bằng chứng ghi tại điểm chạy của từng engine (không suy từ số dòng)", () => {
+  it("công khám: thiếu ngày → insufficient; thiếu cột tỷ lệ thanh toán → insufficient", () => {
+    const r = new EvidenceRecorder();
+    runExamFeeChecks([L("Khám Tai mũi họng", { order_date: null })], r);
+    const e = fin(r);
+    expect(e.EXAM_WITH_ENT_ENDOSCOPY).toMatchObject({ applicable: 1, insufficient: 1, evaluated: 0 });
+    expect(e.EXAM_SECOND_SPECIALTY_FULL_PRICE).toMatchObject({ applicable: 1, insufficient: 1 });
+    expect(e.EXAM_REPEATED_SPECIALTY.applicable).toBe(0);
+  });
+  it("hành chính: giờ thực hiện thiếu mã người bệnh → insufficient; mã SARS chung → evaluated", () => {
+    const r = new EvidenceRecorder();
+    runAdminChecks([L("Chụp X-quang", { performing_staff: "BS1", order_at: "2026-03-01T08:00", patient_code: null } as never), L("Xét nghiệm SARS-CoV-2", { item_code: "24.0108.1720" })], r);
+    const e = fin(r);
+    expect(e.ADMIN_STAFF_SAME_TIME_MULTI_PATIENT).toMatchObject({ applicable: 1, insufficient: 1, evaluated: 0 });
+    expect(e.ADMIN_SARS_COV2_UNNAMED.evaluated).toBe(1);
+  });
+  it("nội trú: không có ngày vào/ra → BED_STATISTICAL_EXCESS insufficient; chưa cấu hình giường → BED_OVER_CAPACITY reference_missing", () => {
+    const r = new EvidenceRecorder();
+    runInpatientChecks([L("Ngày giường nội khoa", { group_code: "15", bed_code: "H.1.001" } as never)], {}, r);
+    const e = fin(r);
+    expect(e.BED_STATISTICAL_EXCESS).toMatchObject({ insufficient: 1, evaluated: 0 });
+    expect(e.BED_OVER_CAPACITY.reference_missing).toBeGreaterThan(0);
+    expect(e.BED_OVER_CAPACITY.evaluated).toBe(0);
+  });
+  it("chất lượng dữ liệu: thiếu giới tính → insufficient, có → evaluated", () => {
+    const r = new EvidenceRecorder();
+    runDataQualityChecks([L("Khám", { gender: null } as never), L("Khám", { gender: "1" } as never)], {}, r);
+    expect(fin(r).DQ_INVALID_GENDER).toMatchObject({ applicable: 2, insufficient: 1, evaluated: 1 });
+  });
+  it("tham chiếu: chưa nạp danh mục thuốc → reference_missing (không PASS)", () => {
+    const r = new EvidenceRecorder();
+    runReferenceChecks([L("Paracetamol", { group_code: "4" } as never)], { items: [] }, r);
+    expect(fin(r).REF_DRUG_NOT_IN_CATALOG).toMatchObject({ reference_missing: 1, evaluated: 0 });
+  });
+  it("lõi: chưa nạp quy tắc ICD/giới hạn/loại trừ → reference_missing theo số dòng; trùng lặp thiếu ngày → insufficient", () => {
+    const r = new EvidenceRecorder();
+    runChecks([L("Siêu âm", { order_date: null }), L("Siêu âm")], ctx(), r);
+    const e = fin(r);
+    expect(e.ICD_MISMATCH.reference_missing).toBe(2);
+    expect(e.NOT_CONCURRENT.reference_missing).toBe(2);
+    expect(e.LIMIT_EXCEEDED.reference_missing).toBe(2);
+    expect(e.PRICE_ABOVE_NQ.reference_missing).toBe(2);
+    expect(e.DUPLICATE_ITEM).toMatchObject({ applicable: 2, insufficient: 1, evaluated: 1 });
+  });
+  it("giường nằm ghép: thiếu mã người bệnh → insufficient; đủ → evaluated", () => {
+    const r = new EvidenceRecorder();
+    const bed = (o: object) => L("Ngày giường", { bed_code: "H.1.001", department: "K", order_at: "2026-03-01T08:00", result_at: "2026-03-02T08:00", group_code: "15", ...o } as never);
+    runSharedBedChecks([bed({ patient_code: null }), bed({ patient_code: "P1" })], isBed, undefined, r);
+    runBedDailyTurnoverChecks([bed({ patient_code: null })], isBed, undefined, r);
+    const e = fin(r);
+    expect(e.BED_SHARED_UNDERPAID_RATIO).toMatchObject({ applicable: 2, insufficient: 1, evaluated: 1 });
+    expect(e.BED_DAILY_TURNOVER_OVER_6.insufficient).toBe(1);
+  });
+  it("khoảng cách chuyên đề: dòng thiếu ngày → insufficient", () => {
+    const r = new EvidenceRecorder();
+    runIntervalChecks([L("x", { item_code: "K1", order_date: null }), L("x", { item_code: "K1" })], [{ code: "T1", name: "T", cost_codes: ["K1"], min_interval_days: 30 }], r);
+    expect(Object.values(fin(r)).find((x) => x.applicable === 2)).toMatchObject({ insufficient: 1, evaluated: 1 });
+  });
+  it("XML: file thiếu cột → insufficient; thiếu lương cơ sở (chuẩn 3556) → reference_missing", () => {
+    const r = new EvidenceRecorder();
+    runXmlStandardChecks([{ case_ref: "LK1", department: null, item_code: "XML1", order_date: null } as never], { standard: "3556" }, r);
+    runChronicVisitTypeChecks([], new Map(), r);
+    const e = fin(r);
+    expect(e.XML_TOTAL_BALANCE.insufficient).toBe(1);
+    expect(e.XML_COPAY_OVER_6TLCS.reference_missing).toBe(1);
+  });
+  it("thầu VTYT: chưa nạp danh mục → reference_missing cho dòng VTYT", () => {
+    const r = new EvidenceRecorder();
+    runVtytTenderChecks([L("Chỉ khâu", { group_code: "10" } as never)], [], r);
+    runDvktSuffixChecks([], r); runEquipDeadlineChecks([], [], r);
+    expect(fin(r).VTYT_OVER_DON_GIA_BH.reference_missing).toBe(1);
+  });
+
+  it("mọi bản ghi bằng chứng của tất cả engine thỏa bất biến; không engine nào tự ghi PASS khi không có đối tượng", () => {
+    const r = new EvidenceRecorder();
+    const lines = [L("Khám"), L("Siêu âm ổ bụng"), L("Ngày giường", { group_code: "15", bed_code: "H.1.001", order_at: "2026-03-01T08:00", result_at: "2026-03-02T08:00" } as never), L("Colistin 1MIU", { birth_date: null } as never)];
+    runChecks(lines, ctx(), r); runExamFeeChecks(lines, r); runAdminChecks(lines, r); runPtttCdhaChecks(lines, r); runInpatientChecks(lines, {}, r); runDataQualityChecks(lines, {}, r);
+    runReferenceChecks(lines, { items: [] }, r); runVtytTenderChecks(lines, [], r); runXmlStandardChecks([], {}, r); runSharedBedChecks(lines, isBed, undefined, r); runIntervalChecks(lines, [], r);
+    runDvktChecks(lines, r); runNoticeChecks(lines, r);
+    const all = fin(r);
+    expect(Object.keys(all).length).toBeGreaterThan(150);
+    for (const [c, e] of Object.entries(all)) expect(validateEvidence(e as RuleEvidence), c).toBeNull();
+  });
+});
+
+describe("đối tượng vi phạm đếm theo định danh duy nhất, bộ đếm mâu thuẫn bị từ chối", () => {
+  it("nhiều phát hiện trên cùng một dòng = 1 đối tượng failed", () => {
+    const r = new EvidenceRecorder(); r.ok("R_ONE", 3);
+    const e = r.finalize([{ rule_code: "R_ONE", line_id: "L1" }, { rule_code: "R_ONE", line_id: "L1" }, { rule_code: "R_ONE", line_id: "L2" }]).R_ONE;
+    expect(e).toMatchObject({ failed: 2, passed: 1, evaluated: 3 });
+  });
+  it("failed không vượt evaluated dù phát hiện nhiều hơn", () => {
+    const r = new EvidenceRecorder(); r.ok("R_TWO", 1);
+    expect(r.finalize([{ rule_code: "R_TWO", line_id: "A" }, { rule_code: "R_TWO", line_id: "B" }]).R_TWO).toMatchObject({ failed: 1, passed: 0 });
+  });
+  it("validateEvidence từ chối bộ đếm mâu thuẫn", () => {
+    const ok: RuleEvidence = { ran: true, applicable: 3, evaluated: 2, insufficient: 1, reference_missing: 0, skipped: 0, failed: 1, passed: 1, reasons: [] };
+    expect(validateEvidence(ok)).toBeNull();
+    expect(validateEvidence({ ...ok, applicable: 5 })).toMatch(/applicable/);
+    expect(validateEvidence({ ...ok, passed: 2 })).toMatch(/failed \+ passed/);
+    expect(validateEvidence({ ...ok, ran: false })).toMatch(/ran=false/);
+    expect(validateEvidence({ ...ok, evaluated: -1 })).not.toBeNull();
+  });
+});
+
+describe("bằng chứng do máy chủ ký — trình duyệt không tự khai được", () => {
+  const SECRET = "test-secret-key";
+  const ev = (o: Partial<RuleEvidence> = {}): Record<string, RuleEvidence> => ({ RULE_ONE: { ran: true, applicable: 2, evaluated: 2, insufficient: 0, reference_missing: 0, skipped: 0, failed: 0, passed: 2, reasons: [], ...o } });
+  const part = (k: number, t: number, o: { org?: string; e?: Record<string, RuleEvidence>; by?: Record<string, number>; s?: "local" | "cross"; c?: string } = {}) => {
+    const e = compactEvidence(o.e ?? ev()); const by = o.by ?? { RULE_ONE: 0 };
+    const t0 = signEvidencePart(SECRET, { org: o.org ?? "org1", meta: { s: o.s ?? "local", k, t, l: 10, c: o.c ?? "cfg" }, by_rule: by, e });
+    return { meta: t0.meta, sig: t0.sig, by_rule: by, e };
+  };
+  it("phần hợp lệ được cộng gộp; đủ phần cục bộ → localComplete", () => {
+    const v = verifyAndMergeParts(SECRET, "org1", [part(0, 2), part(1, 2)]);
+    expect(v.rejected).toBe(0); expect(v.localComplete).toBe(true);
+    expect(v.evidence.RULE_ONE).toMatchObject({ applicable: 4, evaluated: 4, passed: 4 });
+  });
+  it("sửa bộ đếm/by_rule sau khi ký → bị loại (không thể tự nâng PASS)", () => {
+    const p = part(0, 1); (p.e as Record<string, number[]>).RULE_ONE[2] = 99; (p.e as Record<string, number[]>).RULE_ONE[1] = 99; (p.e as Record<string, number[]>).RULE_ONE[7] = 99;
+    const v = verifyAndMergeParts(SECRET, "org1", [p]);
+    expect(v.rejected).toBe(1); expect(v.evidence.RULE_ONE).toBeUndefined();
+    const q = part(0, 1); q.by_rule = { RULE_ONE: 5 };
+    expect(verifyAndMergeParts(SECRET, "org1", [q]).rejected).toBe(1);
+  });
+  it("phần của tổ chức khác, khóa sai, hoặc gửi lại cùng nonce → loại/không cộng đôi", () => {
+    expect(verifyAndMergeParts(SECRET, "org2", [part(0, 1)]).rejected).toBe(1);
+    expect(verifyAndMergeParts("khoa-khac", "org1", [part(0, 1)]).rejected).toBe(1);
+    const p = part(0, 1); const v = verifyAndMergeParts(SECRET, "org1", [p, p]);
+    expect(v.duplicates).toBe(1); expect(v.evidence.RULE_ONE.applicable).toBe(2);
+  });
+  it("thiếu phần cục bộ hoặc phần liên người bệnh → không complete; phần có bộ đếm mâu thuẫn bị loại", () => {
+    expect(verifyAndMergeParts(SECRET, "org1", [part(0, 3), part(2, 3)]).localComplete).toBe(false);
+    expect(verifyAndMergeParts(SECRET, "org1", [part(0, 1), part(0, 2, { s: "cross" })]).crossComplete).toBe(false);
+    const bad = part(0, 1, { e: ev({ applicable: 9 }) });
+    expect(verifyAndMergeParts(SECRET, "org1", [bad]).rejected).toBe(1);
+  });
+  it("cấu hình khác nhau giữa các phần được ghi nhận", () => {
+    expect(verifyAndMergeParts(SECRET, "org1", [part(0, 2, { c: "a" }), part(1, 2, { c: "b" })]).configHashes).toEqual(["a", "b"]);
+  });
+});
+
+describe("không còn quy tắc nào chưa được gắn bằng chứng thực thi", () => {
+  it("mọi quy tắc trong danh mục đều ghi `ran` tại điểm chạy (kể cả nhóm bất đồng bộ nhân sự)", async () => {
+    const r = new EvidenceRecorder(); const lines = [L("k")];
+    runChecks(lines, ctx(), r); runExamFeeChecks(lines, r); runInpatientChecks(lines, {}, r); runDataQualityChecks(lines, {}, r); runReferenceChecks(lines, { items: [] }, r);
+    runVtytTenderChecks(lines, [], r); runDvktSuffixChecks(lines, r); runEquipDeadlineChecks(lines, [], r); runXmlStandardChecks([], {}, r); runChronicVisitTypeChecks([], new Map(), r);
+    runSharedBedChecks(lines, isBed, undefined, r); turnover(lines, isBed, undefined, r); runDvktChecks(lines, r); runNoticeChecks(lines, r);
+    runStaffRegistrationChecks(lines, { registrations: [], deptCodeOf: () => null }, r);
+    await runStaffScopeChecksDetailed(lines, { resolvePractitioner: () => null, pl1Of: new Map(), catalogId: new Map(), checkScope: async () => [] } as never, r);
+    const have = new Set(r.codes());
+    expect(buildRuleCatalog().map((c) => c.code).filter((c) => !have.has(c))).toEqual([]);
+  });
+  it("nhân sự: chưa nạp danh sách đăng ký → reference_missing, không PASS", () => {
+    const r = new EvidenceRecorder();
+    runStaffRegistrationChecks([L("Siêu âm", { performing_staff: "BS1" })], { registrations: [], deptCodeOf: () => "K1" }, r);
+    expect(fin(r).REF_STAFF_NOT_BHYT_REGISTERED).toMatchObject({ reference_missing: 1, evaluated: 0 });
+  });
+});

@@ -1,4 +1,5 @@
 import { isProcedureGroup } from "./bhyt-ma-nhom";
+import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import { normHeader } from "./technique-sources";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 import type { PairRule } from "./bhyt-dvkt-rules";
@@ -70,7 +71,9 @@ const mk = (l: ReviewLine, rule_code: string, risk: FindingDraft["risk_level"], 
   order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: amount, description,
 });
 
-export function runPtttCdhaChecks(lines: ReviewLine[]): FindingDraft[] {
+export function runPtttCdhaChecks(lines: ReviewLine[], rec?: EvidenceRecorder): FindingDraft[] {
+  const R = rec ?? new EvidenceRecorder();
+  R.ran(...Object.keys(PTTT_CDHA_RULE_CODES), ...INTERVALS.map((i) => `CDHA_INTERVAL_${i.id}`));
   const out: FindingDraft[] = [];
   const byCase = new Map<string, ReviewLine[]>();
   for (const l of lines) { const k = l.case_ref.toLowerCase(); byCase.set(k, [...(byCase.get(k) ?? []), l]); }
@@ -81,6 +84,7 @@ export function runPtttCdhaChecks(lines: ReviewLine[]): FindingDraft[] {
     const keyed = g.map((l) => ({ l, k: norm(l) })).filter((x) => x.k);
     // Nhiều phẫu thuật/thủ thuật cùng ngày: dịch vụ giá cao nhất 100%, các dịch vụ sau phải giảm tỷ lệ.
     const procs = keyed.filter((x) => x.l.pay_ratio !== null && x.l.pay_ratio !== undefined && (isProcedureGroup(x.l.group_code) || /^phau thuat/.test(x.k)));
+    for (const x of keyed.filter((y) => isProcedureGroup(y.l.group_code) || /^phau thuat/.test(y.k))) { if (x.l.pay_ratio === null || x.l.pay_ratio === undefined) R.noData("PTTT_MULTI_PROCEDURE_RATIO", "Dòng phẫu thuật/thủ thuật thiếu tỷ lệ thanh toán"); else if (!x.l.order_date) R.noData("PTTT_MULTI_PROCEDURE_RATIO", "Dòng phẫu thuật/thủ thuật thiếu ngày"); else R.ok("PTTT_MULTI_PROCEDURE_RATIO"); }
     const perDay = new Map<string, typeof procs>();
     for (const p of procs.filter((x) => x.l.order_date)) perDay.set(p.l.order_date ?? "", [...(perDay.get(p.l.order_date ?? "") ?? []), p]);
     for (const [day, ps] of perDay) {
@@ -90,9 +94,11 @@ export function runPtttCdhaChecks(lines: ReviewLine[]): FindingDraft[] {
     }
     // Điều trị tủy răng phải có phim X-quang răng.
     const hasDentalXray = keyed.some((x) => new RegExp(`${XQ}.*(rang|can chop|toan canh|ham chech)|chup phim (rang|can chop)`).test(x.k));
+    for (const y of keyed) if (/^dieu tri tuy rang/.test(y.k)) R.ok("PTTT_ENDODONTIC_NO_XRAY");
     if (!hasDentalXray) for (const x of keyed.filter((y) => /^dieu tri tuy rang/.test(y.k))) out.push(mk(x.l, "PTTT_ENDODONTIC_NO_XRAY", "MEDIUM", `"${x.l.item_name}" nhưng trong ca không có dịch vụ chụp X-quang răng.`));
     // Siêu âm sau đẻ.
     const deliveries = keyed.filter((x) => /(do de|lay thai|phau thuat de|mo de)/.test(x.k) && !/sieu am/.test(x.k));
+    if (deliveries.length) for (const y of keyed) if (/^sieu am (tu cung|o bung)/.test(y.k)) R.ok("CDHA_US_AFTER_DELIVERY");
     if (deliveries.length) {
       const first = deliveries.map((d) => d.l.order_date ?? "").filter(Boolean).sort()[0] ?? "";
       for (const x of keyed.filter((y) => /^sieu am (tu cung|o bung)/.test(y.k) && (!first || !y.l.order_date || y.l.order_date >= first)))
@@ -100,6 +106,7 @@ export function runPtttCdhaChecks(lines: ReviewLine[]): FindingDraft[] {
     }
     // CT 64–128 dãy nhiều lần trong ngày.
     const ct = keyed.filter((x) => /chup (cat lop vi tinh|ct|clvt).*(64|128)/.test(x.k) && !/toan than/.test(x.k));
+    for (const c of ct) { if (!c.l.order_date) R.noData("CDHA_CT64_MULTI_PER_DAY", "Dòng CT thiếu ngày"); else R.ok("CDHA_CT64_MULTI_PER_DAY"); }
     const ctDay = new Map<string, typeof ct>();
     for (const c of ct.filter((x) => x.l.order_date)) ctDay.set(c.l.order_date ?? "", [...(ctDay.get(c.l.order_date ?? "") ?? []), c]);
     for (const [day, cs] of ctDay) {
@@ -107,6 +114,7 @@ export function runPtttCdhaChecks(lines: ReviewLine[]): FindingDraft[] {
       if (qty > 1 + 1e-9) { const sorted = [...cs].sort((a, b) => (amountOf(b.l) ?? 0) - (amountOf(a.l) ?? 0)); out.push(mk(sorted[1]?.l ?? sorted[0].l, "CDHA_CT64_MULTI_PER_DAY", "MEDIUM", `Chụp CT 64–128 dãy ${qty} lần${day ? ` trong ngày ${day}` : ""}; từ hai vị trí trở lên chỉ thanh toán tối đa bằng giá chụp CT toàn thân.`)); }
     }
     // CT có thuốc cản quang mà ca không tính thuốc cản quang.
+    for (const y of keyed) if (/^chup (cat lop vi tinh|ct|clvt)/.test(y.k) && /(co|tiem) (tiem )?thuoc can quang/.test(y.k) && !/khong/.test(y.k)) { if (!fileHasContrastDrug) R.noData("CDHA_CT_CONTRAST_WITHOUT_DRUG", "File không có dòng thuốc cản quang nên không đối chiếu được"); else R.ok("CDHA_CT_CONTRAST_WITHOUT_DRUG"); }
     if (fileHasContrastDrug && !keyed.some((x) => CONTRAST_DRUG.test(x.k) && !/^chup/.test(x.k)))
       for (const x of keyed.filter((y) => /^chup (cat lop vi tinh|ct|clvt)/.test(y.k) && /(co|tiem) (tiem )?thuoc can quang/.test(y.k) && !/khong/.test(y.k))) out.push(mk(x.l, "CDHA_CT_CONTRAST_WITHOUT_DRUG", "MEDIUM", `"${x.l.item_name}" nhưng trong ca không có dòng thuốc cản quang.`));
   }
@@ -114,6 +122,7 @@ export function runPtttCdhaChecks(lines: ReviewLine[]): FindingDraft[] {
   // Khoảng cách giữa các lần làm theo mã người bệnh (qua các đợt khác nhau).
   for (const iv of INTERVALS) {
     const byPatient = new Map<string, ReviewLine[]>();
+    for (const l of lines) if (iv.test(norm(l), l)) { if (!l.patient_code || !l.order_date) R.noData(`CDHA_INTERVAL_${iv.id}`, "Thiếu mã người bệnh hoặc ngày y lệnh"); else R.ok(`CDHA_INTERVAL_${iv.id}`); }
     for (const l of lines) if (l.patient_code && l.order_date && iv.test(norm(l), l)) byPatient.set(l.patient_code.toLowerCase(), [...(byPatient.get(l.patient_code.toLowerCase()) ?? []), l]);
     for (const group of byPatient.values()) {
       group.sort((a, b) => a.order_date!.localeCompare(b.order_date!));

@@ -1,3 +1,4 @@
+import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 import { isFoldingBedCode, physicalBedKey } from "./bhyt-bed-code";
 
@@ -28,23 +29,24 @@ export type BedCoverage = { considered: number; missingPatient: number; missingT
 
 type Seg = { patient: string; from: number; to: number; line: ReviewLine };
 
-export function runSharedBedChecks(lines: ReviewLine[], isBedLine: (l: ReviewLine) => boolean, coverage?: BedCoverage): FindingDraft[] {
+export function runSharedBedChecks(lines: ReviewLine[], isBedLine: (l: ReviewLine) => boolean, coverage?: BedCoverage, rec?: EvidenceRecorder): FindingDraft[] {
   const cov = coverage ?? { considered: 0, missingPatient: 0, missingTime: 0, badQuantity: 0, assessed: 0 };
+  const R = rec ?? new EvidenceRecorder(); const RC = "BED_SHARED_UNDERPAID_RATIO"; R.ran(RC);
   const groups = new Map<string, Seg[]>();
   const lineDays = new Map<ReviewLine, { key: string; day: number; seg: Seg }[]>();
   for (const l of lines) {
     if (!isBedLine(l) || !l.bed_code || !l.department || isFoldingBedCode(l.bed_code)) continue;
     cov.considered++;
     const bedKey = physicalBedKey(l.bed_code, l.department);
-    if (!bedKey) { cov.ambiguousBed = (cov.ambiguousBed ?? 0) + 1; continue; }
+    if (!bedKey) { cov.ambiguousBed = (cov.ambiguousBed ?? 0) + 1; R.noData(RC, "Mã giường không xác định được một giường vật lý"); continue; }
     const s = toMs(l.order_at ?? l.order_date), e = toMs(l.result_at ?? l.result_date);
-    if (s === null || e === null || e <= s) { cov.missingTime++; continue; }
+    if (s === null || e === null || e <= s) { cov.missingTime++; R.noData(RC, "Dòng giường thiếu hoặc sai thời gian bắt đầu/kết thúc"); continue; }
     // Số lượng 0/âm: dòng không phát sinh tiền giường, không đưa vào so sánh.
-    if (l.quantity !== null && l.quantity !== undefined && !(l.quantity > 0)) { cov.badQuantity++; continue; }
+    if (l.quantity !== null && l.quantity !== undefined && !(l.quantity > 0)) { cov.badQuantity++; R.noData(RC, "Dòng giường số lượng ≤ 0"); continue; }
     // Không dùng MA_LK (case_ref) thay MA_BN: thiếu mã người bệnh thì không khẳng định được "người khác".
     const patient = l.patient_code?.trim().toLowerCase();
-    if (!patient) { cov.missingPatient++; continue; }
-    cov.assessed++;
+    if (!patient) { cov.missingPatient++; R.noData(RC, "Dòng giường thiếu mã người bệnh"); continue; }
+    cov.assessed++; R.ok(RC);
     for (let d = Math.floor(s / DAY_MS) * DAY_MS; d < e; d += DAY_MS) {
       const from = Math.max(s, d), to = Math.min(e, d + DAY_MS);
       if (to <= from) continue;
@@ -93,24 +95,25 @@ export function runSharedBedChecks(lines: ReviewLine[], isBedLine: (l: ReviewLin
 export const BED_MAX_PATIENTS_PER_DAY = 6;
 /** Một mã giường trong ngày có trên 6 lượt người bệnh (CV 8216/BHXH-CĐBHYT, chỉ tiêu 2.2): số lượt phải phù hợp thực tế điều trị. Cảnh báo đối chiếu; cần ngày y lệnh (có hoặc không có giờ). */
 export const BED_TURNOVER_MAX_SPAN_DAYS = 400;
-export function runBedDailyTurnoverChecks(lines: ReviewLine[], isBedLine: (l: ReviewLine) => boolean, coverage?: BedCoverage): FindingDraft[] {
+export function runBedDailyTurnoverChecks(lines: ReviewLine[], isBedLine: (l: ReviewLine) => boolean, coverage?: BedCoverage, rec?: EvidenceRecorder): FindingDraft[] {
   const cov = coverage ?? { considered: 0, missingPatient: 0, missingTime: 0, badQuantity: 0, assessed: 0 };
+  const R = rec ?? new EvidenceRecorder(); const RT = "BED_DAILY_TURNOVER_OVER_6"; R.ran(RT);
   const groups = new Map<string, { patients: Set<string>; first: ReviewLine; day: string }>();
   for (const l of lines) {
     if (!isBedLine(l) || !l.bed_code || !l.department || isFoldingBedCode(l.bed_code)) continue;
     const bedKey = physicalBedKey(l.bed_code, l.department);
     const startRaw = l.order_at ?? l.order_date, endRaw = l.result_at ?? l.result_date;
     cov.considered++;
-    if (!bedKey) { cov.ambiguousBed = (cov.ambiguousBed ?? 0) + 1; continue; }
-    if (!startRaw) { cov.missingTime++; continue; }
-    if (l.quantity !== null && l.quantity !== undefined && !(l.quantity > 0)) { cov.badQuantity++; continue; }
+    if (!bedKey) { cov.ambiguousBed = (cov.ambiguousBed ?? 0) + 1; R.noData(RT, "Mã giường không xác định được một giường vật lý"); continue; }
+    if (!startRaw) { cov.missingTime++; R.noData(RT, "Dòng giường thiếu ngày"); continue; }
+    if (l.quantity !== null && l.quantity !== undefined && !(l.quantity > 0)) { cov.badQuantity++; R.noData(RT, "Dòng giường số lượng ≤ 0"); continue; }
     const s = Date.parse(`${startRaw.slice(0, 10)}T00:00:00Z`), e = endRaw ? Date.parse(`${endRaw.slice(0, 10)}T00:00:00Z`) : s;
-    if (Number.isNaN(s) || Number.isNaN(e)) { cov.missingTime++; continue; }
+    if (Number.isNaN(s) || Number.isNaN(e)) { cov.missingTime++; R.noData(RT, "Ngày giường không hợp lệ"); continue; }
     const patient = l.patient_code?.trim().toLowerCase();
-    if (!patient) { cov.missingPatient++; continue; }
+    if (!patient) { cov.missingPatient++; R.noData(RT, "Dòng giường thiếu mã người bệnh"); continue; }
     // Khoảng ngày bất thường (kết thúc < bắt đầu hoặc > 400 ngày) là lỗi dữ liệu: không đánh giá, không cắt âm thầm.
-    if (e < s || (e - s) / DAY_MS > BED_TURNOVER_MAX_SPAN_DAYS) { cov.missingTime++; continue; }
-    cov.assessed++;
+    if (e < s || (e - s) / DAY_MS > BED_TURNOVER_MAX_SPAN_DAYS) { cov.missingTime++; R.noData(RT, "Khoảng ngày giường bất thường"); continue; }
+    cov.assessed++; R.ok(RT);
     for (let d = s; d <= e; d += DAY_MS) {
       const day = new Date(d).toISOString().slice(0, 10);
       const key = `${bedKey}|${day}`;

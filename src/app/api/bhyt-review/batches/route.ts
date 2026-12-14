@@ -1,4 +1,5 @@
-import { sanitizeEvidence } from "@/lib/bhyt-rule-evidence";
+import { verifyAndMergeParts } from "@/lib/bhyt-evidence-token";
+import { getServerSupabaseSecret } from "@/lib/env";
 import { NextResponse } from "next/server";
 import { clean } from "@/lib/bhyt-review";
 import { BATCH_KINDS, OBJECT_TYPES, PERIOD_OPTIONAL, isPeriod } from "@/lib/bhyt-batches";
@@ -71,7 +72,11 @@ export async function PATCH(request: Request) {
   if (b.by_rule && typeof b.by_rule === "object") {
     const byRule: Record<string, number> = {};
     for (const [k, v] of Object.entries(b.by_rule as Record<string, unknown>)) { const n = Number(v); if (Number.isFinite(n) && n > 0 && k.length < 80) byRule[k] = Math.floor(n); }
-    const evaluated = sanitizeEvidence(b.evaluated);
+    // Bằng chứng KHÔNG lấy từ số liệu trình duyệt tự khai: chỉ nhận các phần do máy chủ ký, xác minh chữ ký + tổ chức + trùng lặp, rồi cộng gộp tại đây.
+    let ver: ReturnType<typeof verifyAndMergeParts> | null = null;
+    try { ver = Array.isArray(b.parts) && b.parts.length ? verifyAndMergeParts(getServerSupabaseSecret(), ctx.organizationId, b.parts) : null; } catch { ver = null; }
+    const evaluated = ver ? ver.evidence : {};
+    if (ver) { for (const k of Object.keys(byRule)) delete byRule[k]; for (const [k, n] of Object.entries(ver.byRule)) if (n > 0) byRule[k] = Math.floor(n); }
     const cov = b.coverage && typeof b.coverage === "object" ? (b.coverage as { reference_missing?: unknown; insufficient_data?: unknown }) : null;
     const arr = <T,>(x: unknown, ok: (v: any) => boolean): T[] => (Array.isArray(x) ? (x as any[]).filter(ok).slice(0, 200) : []) as T[];
     const coverage = {
@@ -79,12 +84,22 @@ export async function PATCH(request: Request) {
       insufficient_data: arr<{ key: string; count: number; reason: string }>(cov?.insufficient_data, (d) => typeof d?.key === "string" && Number.isFinite(Number(d?.count))).map((d) => ({ key: d.key.slice(0, 80), count: Number(d.count), reason: String(d.reason ?? "").slice(0, 500) })),
     };
     const ig = b.integrity && typeof b.integrity === "object" ? (b.integrity as { complete?: unknown; reason?: unknown }) : null;
-    const integrity = ig ? { complete: ig.complete === true, ...(typeof ig.reason === "string" ? { reason: ig.reason.slice(0, 500) } : {}) } : undefined;
+    let integrity = ig ? { complete: ig.complete === true, ...(typeof ig.reason === "string" ? { reason: ig.reason.slice(0, 500) } : {}) } : undefined;
+    // Máy chủ đối soát lại với các phần đã ký: chỉ có thể HẠ "đầy đủ" xuống "chưa đủ", không bao giờ nâng lên.
+    const downgrade = (reason: string) => { integrity = { complete: false, reason }; };
+    if (!ver) downgrade("Không có bằng chứng thực thi đã ký của máy chủ cho lần nhập này (lô nhập bằng phiên bản cũ hoặc bị can thiệp).");
+    else if (ver.rejected > 0) downgrade(`${ver.rejected} phần bằng chứng không hợp lệ (sai chữ ký/tổ chức/bộ đếm mâu thuẫn).`);
+    else if (!ver.localComplete) downgrade(`Máy chủ chỉ nhận đủ ${ver.localParts}/${ver.localTotal || "?"} phần dữ liệu cục bộ.`);
+    else if (!ver.crossComplete) downgrade("Máy chủ chưa nhận đủ các phần kiểm tra liên người bệnh.");
+    else if (ver.configHashes.length > 1) downgrade("Cấu hình/danh mục thay đổi giữa các phần của lần nhập; cần nhập lại.");
     let st: { rule_code: string }[];
     // Không đọc đủ danh sách quy tắc đang tắt thì KHÔNG lưu báo cáo (tránh báo cáo coi quy tắc đã tắt là đã chạy).
     try { st = await fetchAllRows<{ rule_code: string }>("quy tắc đã tắt", (a, c) => ctx.admin.from("bhyt_review_rule_settings").select("rule_code").eq("organization_id", ctx.organizationId).eq("enabled", false).order("rule_code").range(a, c)); }
     catch { return NextResponse.json({ ok: true, run_report_saved: false }); }
-    const report = buildRunReport({ byRule, coverage, disabledRules: st.map((x) => x.rule_code), integrity, evaluated, commit: process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || "unknown" });
+    // Dấu vết danh mục dùng cho kiểm tra (số bản ghi tại thời điểm lưu) — ghi vào ảnh chụp cấu hình của báo cáo.
+    const catalog: Record<string, number> = {};
+    for (const t of ["technique_source_records", "technique_department_approvals", "bhyt_vtyt_catalog"]) { const r = await ctx.admin.from(t).select("id", { count: "exact", head: true }).eq("organization_id", ctx.organizationId); if (!r.error && r.count !== null) catalog[t] = r.count; }
+    const report = buildRunReport({ byRule, coverage, disabledRules: st.map((x) => x.rule_code), integrity, evaluated, config: { hashes: ver?.configHashes ?? [], catalog }, commit: process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || "unknown" });
     const r2 = await ctx.admin.from("bhyt_import_batches").update({ run_report: report }).eq("id", id).eq("organization_id", ctx.organizationId);
     runReportSaved = !r2.error;
   }
