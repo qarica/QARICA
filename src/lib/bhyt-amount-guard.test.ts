@@ -1,19 +1,26 @@
 import { describe, expect, it } from "vitest";
 import { guardAmounts } from "./bhyt-amount-guard";
-const d = (line_id: string | null, amount_at_risk: number | null) => ({ line_id, amount_at_risk, description: "x" }) as never;
+const d = (line_id: string | null, amount_at_risk: number | null, rule_code = "PRICE_ABOVE_NQ") => ({ line_id, amount_at_risk, description: "x", rule_code }) as never;
+const A = (x: any) => x.amount_at_risk;
 describe("guardAmounts", () => {
-  const lines = [{ line_id: "L1", amount: 100 }, { line_id: "L2", amount: 50 }] as never;
-  it("cắt về thành tiền dòng và ghi chú", () => {
-    const r = guardAmounts([d("L1", 300), d("L2", 50)], lines);
-    expect(r.clamped).toBe(1); expect((r.drafts[0] as any).amount_at_risk).toBe(100); expect((r.drafts[0] as any).description).toContain("giới hạn");
-    expect((r.drafts[1] as any).amount_at_risk).toBe(50);
+  const lines = [{ line_id: "L1", amount: 100 }, { line_id: "L2", amount: 50 }, { line_id: "L3", amount: null }, { line_id: "D", amount: 10 }, { line_id: "D", amount: 10 }] as never;
+  it("vượt thành tiền dòng → null có lý do (KHÔNG cắt về thành tiền dòng)", () => {
+    const r = guardAmounts([d("L1", 300), d("L2", 50), d("L1", 100.4)], lines);
+    expect(A(r.drafts[0])).toBeNull(); expect((r.drafts[0] as any).description).toContain("vượt thành tiền");
+    expect(A(r.drafts[1])).toBe(50); expect(A(r.drafts[2])).toBe(100.4); // trong dung sai 0,5
+    expect(r.exceeded).toBe(1); expect(r.byRule.PRICE_ABOVE_NQ).toBe(1);
   });
-  it("NaN/âm → null, không thành 0", () => {
-    const r = guardAmounts([d("L1", NaN), d("L1", -5)], lines);
-    expect(r.invalid).toBe(2); expect(r.drafts.every((x: any) => x.amount_at_risk === null)).toBe(true);
+  it("NaN/Infinity/âm → null, không thành 0", () => {
+    const r = guardAmounts([d("L1", NaN), d("L1", -5), d("L1", Infinity)], lines);
+    expect(r.invalid).toBe(3); expect(r.drafts.every((x) => A(x) === null)).toBe(true);
   });
-  it("không có dòng nguồn / cấp ca → giữ nguyên", () => {
-    const r = guardAmounts([d(null, 999), d("ZZ", 999), d("L1", null)], lines);
-    expect(r.clamped).toBe(0); expect((r.drafts[0] as any).amount_at_risk).toBe(999);
+  it("dòng nguồn không tìm thấy / thiếu thành tiền / trùng line_id → null (không giữ số thiếu căn cứ)", () => {
+    const r = guardAmounts([d("ZZ", 9), d("L3", 9), d("D", 9)], lines);
+    expect(r.unverifiable).toBe(3); expect(r.drafts.every((x) => A(x) === null)).toBe(true);
   });
+  it("phát hiện cấp ca (không line_id) và quy tắc liên người bệnh không bị giới hạn bởi dòng neo", () => {
+    const r = guardAmounts([d(null, 999), d("L1", 999, "BED_SHARED_UNDERPAID_RATIO")], lines);
+    expect(A(r.drafts[0])).toBe(999); expect(A(r.drafts[1])).toBe(999); expect(r.exceeded + r.unverifiable).toBe(0);
+  });
+  it("tiền null giữ nguyên null", () => { expect(A(guardAmounts([d("L1", null)], lines).drafts[0])).toBeNull(); });
 });

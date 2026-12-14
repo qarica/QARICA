@@ -20,6 +20,8 @@ export const LOGIC_MANIFEST: Record<string, string> = {
   "src/lib/bhyt-rule-assurance.ts": "1b28780e83b4f112",
   "src/lib/bhyt-ma-nhom.ts": "a77c6620b28c8854",
   "src/lib/bhyt-bed-code.ts": "d97075236e49d29a",
-  "src/lib/bhyt-drug-grade-data.ts": "e9567582d8f8ed79"
+  "src/lib/bhyt-drug-grade-data.ts": "e9567582d8f8ed79",
+  "src/lib/bhyt-amount-guard.ts": "8d9af28d05dc4836",
+  "src/lib/bhyt-risk-aggregate.ts": "46fab98ff5de8ef2"
 };
-export const LOGIC_HASH = "187b454f6db3603c";
+export const LOGIC_HASH = "24edecd1722a94fd";

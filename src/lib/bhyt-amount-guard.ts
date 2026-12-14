@@ -1,23 +1,39 @@
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
+import { CROSS_PATIENT_RULES } from "./bhyt-coverage";
 
 /**
- * Rào chắn số tiền nguy cơ (không bao giờ khai quá thực tế):
- *  - NaN/Infinity/âm → null (chưa xác định), không đổi thành 0 để không giả vờ "không rủi ro".
- *  - Phát hiện gắn với một dòng chi phí (line_id) không được vượt thành tiền của chính dòng đó: số tiền bị cắt về thành tiền dòng
- *    và ghi chú vào mô tả để người rà soát thấy (không cắt âm thầm).
- * Quy tắc cấp ca (không có dòng nguồn) giữ nguyên.
+ * Rào chắn số tiền nguy cơ — CHỈ làm số tiền bớt khẳng định hơn, không bao giờ làm tăng hoặc "sửa" công thức:
+ *  - NaN/Infinity/âm → null (chưa xác định), không đổi thành 0.
+ *  - Phát hiện gắn với MỘT dòng chi phí (line_id có trong dữ liệu) mà tiền > thành tiền dòng đó → null + ghi lý do, vì không thể kết luận tiền
+ *    vượt thành tiền dòng: hoặc công thức sai, hoặc phát hiện liên quan nhiều dòng mà dòng neo chỉ đại diện. KHÔNG cắt về thành tiền dòng neo
+ *    (cắt sẽ che công thức sai/biến số khác thành một con số trông hợp lý). Số lần xảy ra được trả về để rà công thức theo quy tắc.
+ *  - line_id có nhưng không tìm thấy dòng nguồn (hoặc dòng nguồn thiếu thành tiền) → KHÔNG xác minh được trần → giữ nguyên chỉ khi quy tắc là quy tắc
+ *    liên người bệnh/nhiều dòng; quy tắc theo dòng thì null.
+ *  - Quy tắc liên người bệnh/nhiều dòng (CROSS_PATIENT_RULES) và phát hiện cấp ca (không line_id) không bị giới hạn bởi một dòng neo.
+ * Ngưỡng: > thành tiền + 0,5 đồng (sai số làm tròn).
  */
-export function guardAmounts<T extends FindingDraft>(drafts: T[], lines: readonly Pick<ReviewLine, "line_id" | "amount">[]): { drafts: T[]; clamped: number; invalid: number } {
-  const byId = new Map<string, number>();
-  for (const l of lines) if (l.line_id && typeof l.amount === "number" && Number.isFinite(l.amount) && l.amount >= 0) byId.set(l.line_id, l.amount);
-  let clamped = 0, invalid = 0;
-  const out = drafts.map((d) => {
+export type GuardResult<T> = { drafts: T[]; exceeded: number; unverifiable: number; invalid: number; byRule: Record<string, number> };
+const NOTE_EXCEED = "Tiền nguy cơ chưa xác định: số tính được vượt thành tiền của dòng chi phí nguồn — cần rà công thức hoặc phát hiện liên quan nhiều dòng.";
+const NOTE_NOSRC = "Tiền nguy cơ chưa xác định: không tìm thấy thành tiền của dòng chi phí nguồn để đối chiếu.";
+export function guardAmounts<T extends FindingDraft>(drafts: T[], lines: readonly Pick<ReviewLine, "line_id" | "amount">[]): GuardResult<T> {
+  const byId = new Map<string, number | null>();
+  const dup = new Set<string>();
+  for (const l of lines) {
+    if (!l.line_id) continue;
+    if (byId.has(l.line_id)) dup.add(l.line_id);
+    byId.set(l.line_id, typeof l.amount === "number" && Number.isFinite(l.amount) && l.amount >= 0 ? l.amount : null);
+  }
+  const res: GuardResult<T> = { drafts: [], exceeded: 0, unverifiable: 0, invalid: 0, byRule: {} };
+  const bump = (r: string) => { res.byRule[r] = (res.byRule[r] ?? 0) + 1; };
+  res.drafts = drafts.map((d) => {
     const a = d.amount_at_risk;
     if (a === null || a === undefined) return d;
-    if (!Number.isFinite(a) || a < 0) { invalid++; return { ...d, amount_at_risk: null }; }
-    const cap = d.line_id ? byId.get(d.line_id) : undefined;
-    if (cap !== undefined && a > cap + 0.5) { clamped++; return { ...d, amount_at_risk: cap, description: `${d.description} [Số tiền nguy cơ đã được giới hạn bằng thành tiền của dòng chi phí.]` }; }
+    if (!Number.isFinite(a) || a < 0) { res.invalid++; bump(d.rule_code); return { ...d, amount_at_risk: null, description: `${d.description} [${"Tiền nguy cơ không hợp lệ nên chưa xác định."}]` }; }
+    if (!d.line_id || (CROSS_PATIENT_RULES as readonly string[]).includes(d.rule_code)) return d;
+    const cap = byId.get(d.line_id);
+    if (cap === undefined || cap === null || dup.has(d.line_id)) { res.unverifiable++; bump(d.rule_code); return { ...d, amount_at_risk: null, description: `${d.description} [${NOTE_NOSRC}]` }; }
+    if (a > cap + 0.5) { res.exceeded++; bump(d.rule_code); return { ...d, amount_at_risk: null, description: `${d.description} [${NOTE_EXCEED}]` }; }
     return d;
   });
-  return { drafts: out, clamped, invalid };
+  return res;
 }
