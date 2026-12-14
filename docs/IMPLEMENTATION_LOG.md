@@ -26,6 +26,14 @@ Mục đích: lưu trạng thái để phiên sau tiếp tục ngay. Không ch�
 - PHCN 3.101 (≤6 DVKT/ngày; vận động ≤3, hoạt động ≤2, ngôn ngữ ≤2, vật lý ≤4): KHÔNG viết quy tắc mới vì thiếu bảng mã nhóm kỹ thuật; tổ chức có thể cấu hình `LIMIT_EXCEEDED` (CASE_DAY, PREFIX) theo mã. Không bịa mã chương PHCN.
 - VT.SQ.0003/0004 nguồn ghi "chạy lại từ Q2/2024" / "tạm không chạy theo BB 01/02/2023": 0004 đã có `LAB_PAIR_INJECTION_SUPPLIES_WITH_INJECTION_SERVICE`; 0003 (VTYT khi không có thuốc tiêm cùng ngày/khoa) chưa viết — cần phân loại thuốc tiêm theo đường dùng.
 
+## Cụm 3 (14/12): nghiệp vụ chuyên đề + công thức tiền
+- Quy tắc mới (+4 → 309): `DVKT_BURN_BATH_OVER_CASE_CAP` (3.74, ≤1/đợt), `DVKT_WHIRLPOOL_OVER_CASE_CAP` (3.79, ≤5/lượt), `DVKT_JOINT_INJECTION_OVER_CASE_CAP` (3.91, ≤3/đợt) — bảng `CASE_CAP_RULES` trong `bhyt-dvkt-rules.ts`, thêm chuyên đề cùng dạng = thêm một dòng; tiền = null (văn bản gốc chưa xác minh); `LAB_PAIR_XPERT_CARTRIDGE_IN_PRICE` (6.68). Cộng `DVKT_CHEMO_INPATIENT_OUTPATIENT_PRICE` (3.44) ở cụm trước.
+- Công thức tiền: 7 engine (admin, data-quality, dvkt, lab-drug, notice, pttt-cdha, reference, vtyt-tender) từng dùng `amount ?? unit_price*quantity ?? unit_price` — tức MẶC ĐỊNH SỐ LƯỢNG = 1 và không kiểm NaN/âm. Nay dùng chung `lineAmount` (`bhyt-excess.ts`): thành tiền hợp lệ ≥0, hỏng → null, thiếu thì đơn giá × số lượng hợp lệ, thiếu số lượng → null. Test hồi quy trong `bhyt-lab-drug-rules.test.ts`. Trước đó đã sửa riêng `bhyt-exam-fee-rules.ts` (tỷ lệ 0–100).
+- `src/lib/bhyt-topic-rule-map.ts` (+test): 49 chuyên đề MISSING_RULE → IMPLEMENTED 5 · PARTIAL 7 · CONFIG_ICD 20 · CONFIG_EXCLUSION 1 · CONFIG_LIMIT 2 · NEEDS_REFERENCE 14 (mỗi dòng NEEDS_REFERENCE nêu chính xác dữ liệu cần). CONFIG_ICD: khi tổ chức chưa nạp danh mục dịch vụ–ICD thì ICD_* trả REFERENCE_MISSING (đã có test). Chưa tính là "đã giải quyết" các dòng NEEDS_REFERENCE/CONFIG_* về mặt nghiệp vụ — chỉ có cơ chế.
+- Ma trận cũ `chuyen-de-matrix.md`: gỡ 98 ánh xạ từ khóa sai (mã chung gán cho nhiều chuyên đề); quét heuristic 194 dòng IMPLEMENTED_UNVERIFIED cho thấy 0 mã quy tắc không tồn tại và chỉ 15 dòng độ trùng từ khóa thấp (đa số là khác ngôn ngữ, chưa kết luận sai).
+- Test: `bhyt_replace_rules` 8 ca (SQL, tổng 25/25 PASS); interval benchmark kích hoạt thật (100k dòng, 1.650 phát hiện, ~30ms, đảo thứ tự giống nhau); `bhyt-six-status-ui.test.tsx` render panel và xác nhận sáu nhãn, thiếu dữ liệu/danh mục không hiện "Đạt"; vitest.config thêm alias `@` + JSX automatic.
+- INSURER vs V2: nhập BHXH_* đã tách theo tiền tố mã; ca BHXH nêu mà V2 đã cảnh báo được đếm `pre_warned_cases` (không nhân đôi tiền: báo cáo tách `insurer` và `warned` trong `bhyt-report.ts`). Chưa có test E2E trộn hai nguồn trên cùng lô.
+
 ## Quyết định
 - Giữ nhánh `kind=INSURER` (BHXH_*): đang được UI/báo cáo/dữ liệu cũ dùng.
 - Không suy diễn tiền khi thiếu căn cứ: cảnh báo ≠ xuất toán.
