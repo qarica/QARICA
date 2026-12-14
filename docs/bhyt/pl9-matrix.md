@@ -55,4 +55,4 @@ Nhãn: COVERED · PARTIAL · NOT_DONE · BLOCKED · EXTERNAL (cần dữ liệu 
 | 47 | Chữ ký người bệnh trên bảng kê | NOT_EXECUTABLE | không có trong dữ liệu XML/Excel |
 | 48 | Chênh lệch số phim so với XNT | COVERED | REF_FILM_OVER_STOCK |
 
-Tổng: BLOCKED 1, COVERED 23, EXTERNAL 2, NOT_DONE 11, NOT_EXECUTABLE 1, PARTIAL 10.
+Tổng: BLOCKED 1, COVERED 23, EXTERNAL 2, NOT_DONE 10, NOT_EXECUTABLE 1, PARTIAL 11.
