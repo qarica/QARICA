@@ -5,7 +5,9 @@ Nguồn: `src/lib/bhyt-xml-fields.ts` (16 bảng, 482 dòng) × bí danh parser 
 Trạng thái: **PARSED** = có bí danh/parse vào ReviewLine hoặc XmlExtras (phiên bản chuẩn, kiểu số/chuỗi do parser: số qua parseNumber, ngày qua parseDate, chuỗi trim); **NAME_REF_ONLY** = tên xuất hiện trong mã (kiểm kích thước/mô tả) nhưng KHÔNG có parser nạp giá trị; **NOT_PARSED** = thuộc bảng trong phạm vi chi phí (G/B) mà chưa nạp; **OUT_OF_SCOPE** = bảng ngoài phạm vi rà soát chi phí (HIV, chứng sinh, nghỉ dưỡng thai, nghỉ BHXH, GĐYK, hẹn khám, lao, …).
 Phạm vi bảng: G = cần cho giám định/tiền, B = báo cáo/chất lượng dữ liệu. Khóa liên kết: MA_LK (XML1–5), MA_BN (người bệnh), STT/MA_DICH_VU theo dòng. Xử lý thiếu/mâu thuẫn: quy tắc dùng `R.noData`/`noRef` (không suy diễn); trường số không phải số → null.
 
-Tổng: PARSED 157, NAME_REF_ONLY 29, NOT_PARSED 140, OUT_OF_SCOPE 156.
+Tổng: PARSED 169, NAME_REF_ONLY 28, NOT_PARSED 129, OUT_OF_SCOPE 156.
+
+Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra rằng bộ đọc XML1 độc lập đã nạp các trường này. Khi có nhiều cột đơn giá, ưu tiên DON_GIA_BH, DON_GIA_BHYT, DON_GIA rồi DON_GIA_BV. Ô trống ở cột đã chọn được giữ trống.
 
 | Bảng | Chỉ tiêu | Kiểu | Phạm vi | Trạng thái | Nạp vào | Mã nguồn tham chiếu |
 |---|---|---|---|---|---|---|
@@ -65,7 +67,7 @@ Tổng: PARSED 157, NAME_REF_ONLY 29, NOT_PARSED 140, OUT_OF_SCOPE 156.
 | XML1 | MA_BENH_KT | C(100) | G | PARSED | xml1.icd_secondary | rule-legal, rule-meta, xml-standard |
 | XML1 | MA_BENH_KHAC | C | G | PARSED | xml1.icd_other | rule-meta, xml-standard |
 | XML1 | MA_BENH_YHCT | C(150) | G | NAME_REF_ONLY | — | rule-meta |
-| XML1 | MA_PTTT_QT | C(125) | G | NOT_PARSED | — | — |
+| XML1 | MA_PTTT_QT | C(125) | G | PARSED | line.payment_qt | review-engine |
 | XML1 | MA_DOITUONG_KCB | C(50) | G | PARSED | xml1.doituong_kcb | rule-meta, xml-standard |
 | XML1 | MA_NOI_DI | C(5) | G | PARSED | xml1.ma_noi_di | rule-meta, xml-standard |
 | XML1 | MA_NOI_DEN | C(5) | G | PARSED | xml1.ma_noi_den | rule-meta, xml-standard |
@@ -89,7 +91,7 @@ Tổng: PARSED 157, NAME_REF_ONLY 29, NOT_PARSED 140, OUT_OF_SCOPE 156.
 | XML1 | T_BNCCT | N(15) | G | PARSED | line.copay, xml1.t_bncct | money, review-engine, rule-legal, rule-meta |
 | XML1 | T_BHTT | N(15) | G | PARSED | line.fund_paid, xml1.t_bhtt | money, review-engine, rule-legal, rule-meta |
 | XML1 | T_NGUONKHAC | N(15) | G | PARSED | line.other_source | money, review-engine, rule-meta |
-| XML1 | T_BHTT_GDV | N(15) | G | NOT_PARSED | — | — |
+| XML1 | T_BHTT_GDV | N(15) | G | PARSED | line.fund_paid_gdv | review-engine |
 | XML1 | NAM_QT | N(4) | G | NOT_PARSED | — | — |
 | XML1 | THANG_QT | N(2) | G | NOT_PARSED | — | — |
 | XML1 | MA_LOAI_KCB | C(10) | G | PARSED | line.visit_type, xml1.loai_kcb | data-quality, rule-legal, rule-meta, xml-standard |
@@ -124,10 +126,10 @@ Tổng: PARSED 157, NAME_REF_ONLY 29, NOT_PARSED 140, OUT_OF_SCOPE 156.
 | XML2 | DON_GIA | N(15) | G | PARSED | line.unit_price | money, review-engine, rule-meta, rule-owner |
 | XML2 | THANH_TIEN_BV | N(15) | G | PARSED | line.amount, line.hospital_amount | money, review-engine |
 | XML2 | THANH_TIEN_BH | N(15) | G | PARSED | line.amount | money, review-engine |
-| XML2 | T_NGUONKHAC_NSNN | N(15) | G | NOT_PARSED | — | — |
-| XML2 | T_NGUONKHAC_VTNN | N(15) | G | NOT_PARSED | — | — |
-| XML2 | T_NGUONKHAC_VTTN | N(15) | G | NOT_PARSED | — | — |
-| XML2 | T_NGUONKHAC_CL | N(15) | G | NOT_PARSED | — | — |
+| XML2 | T_NGUONKHAC_NSNN | N(15) | G | PARSED | line.other_source_nsnn | review-engine |
+| XML2 | T_NGUONKHAC_VTNN | N(15) | G | PARSED | line.other_source_vtnn | review-engine |
+| XML2 | T_NGUONKHAC_VTTN | N(15) | G | PARSED | line.other_source_vttn | review-engine |
+| XML2 | T_NGUONKHAC_CL | N(15) | G | PARSED | line.other_source_cl | review-engine |
 | XML2 | T_NGUONKHAC | N(15) | G | PARSED | line.other_source | money, review-engine, rule-meta |
 | XML2 | MUC_HUONG | N(4) | G | PARSED | line.benefit_rate | money, rule-meta |
 | XML2 | T_BNTT | N(15) | G | PARSED | line.patient_paid, xml1.t_bntt | money, review-engine, rule-legal, rule-meta |
@@ -145,7 +147,7 @@ Tổng: PARSED 157, NAME_REF_ONLY 29, NOT_PARSED 140, OUT_OF_SCOPE 156.
 | XML3 | MA_LK | C(100) | G | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
 | XML3 | STT | N(10) | G | NAME_REF_ONLY | — | drug-interaction-data, dvkt-rules, lab-drug-rules, referral-one-year |
 | XML3 | MA_DICH_VU | C(50) | G | PARSED | line.item_code, xml1.item_code | review-engine, review, rule-meta, xml-standard |
-| XML3 | MA_PTTT_QT | C(255) | G | NOT_PARSED | — | — |
+| XML3 | MA_PTTT_QT | C(255) | G | PARSED | line.payment_qt | review-engine |
 | XML3 | MA_VAT_TU | C(255) | G | PARSED | line.item_code, xml1.item_code | review-engine, rule-meta, vtyt-tender |
 | XML3 | MA_NHOM | N(2) | G | PARSED | line.group_code | cost-type, data-quality, file-read, inpatient-rules |
 | XML3 | GOI_VTYT | C(3) | G | NOT_PARSED | — | — |
@@ -156,7 +158,7 @@ Tổng: PARSED 157, NAME_REF_ONLY 29, NOT_PARSED 140, OUT_OF_SCOPE 156.
 | XML3 | PHAM_VI | N(1) | G | NOT_PARSED | — | — |
 | XML3 | SO_LUONG | N(10) | G | PARSED | line.quantity | inpatient-rules, rule-meta |
 | XML3 | DON_GIA_BV | N(15) | G | PARSED | line.unit_price | money, review-engine, rule-meta |
-| XML3 | DON_GIA_BH | N(15) | G | NAME_REF_ONLY | — | money, review-engine, rule-meta, rule-owner |
+| XML3 | DON_GIA_BH | N(15) | G | PARSED | line.unit_price | money, review-engine, rule-meta, rule-owner |
 | XML3 | TT_THAU | C(50) | G | PARSED | line.tender_info | review-engine |
 | XML3 | TYLE_TT_DV | N(3) | G | PARSED | line.pay_ratio | bed-code, explain, inpatient-rules, money |
 | XML3 | TYLE_TT_BH | N(3) | G | PARSED | line.bh_ratio | money, review-engine |
@@ -164,10 +166,10 @@ Tổng: PARSED 157, NAME_REF_ONLY 29, NOT_PARSED 140, OUT_OF_SCOPE 156.
 | XML3 | THANH_TIEN_BH | N(15) | G | PARSED | line.amount | money, review-engine |
 | XML3 | T_TRANTT | N(15) | G | PARSED | line.max_pay | review-engine |
 | XML3 | MUC_HUONG | N(4) | G | PARSED | line.benefit_rate | money, rule-meta |
-| XML3 | T_NGUONKHAC_NSNN | N(15) | G | NOT_PARSED | — | — |
-| XML3 | T_NGUONKHAC_VTNN | N(15) | G | NOT_PARSED | — | — |
-| XML3 | T_NGUONKHAC_VTTN | N(15) | G | NOT_PARSED | — | — |
-| XML3 | T_NGUONKHAC_CL | N(15) | G | NOT_PARSED | — | — |
+| XML3 | T_NGUONKHAC_NSNN | N(15) | G | PARSED | line.other_source_nsnn | review-engine |
+| XML3 | T_NGUONKHAC_VTNN | N(15) | G | PARSED | line.other_source_vtnn | review-engine |
+| XML3 | T_NGUONKHAC_VTTN | N(15) | G | PARSED | line.other_source_vttn | review-engine |
+| XML3 | T_NGUONKHAC_CL | N(15) | G | PARSED | line.other_source_cl | review-engine |
 | XML3 | T_NGUONKHAC | N(15) | G | PARSED | line.other_source | money, review-engine, rule-meta |
 | XML3 | T_BNTT | N(15) | G | PARSED | line.patient_paid, xml1.t_bntt | money, review-engine, rule-legal, rule-meta |
 | XML3 | T_BNCCT | N(15) | G | PARSED | line.copay, xml1.t_bncct | money, review-engine, rule-legal, rule-meta |
