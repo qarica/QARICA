@@ -64,7 +64,7 @@ describe("đường đọc file → quy tắc giường, khoa chưa ánh xạ", 
 describe("đường nối import", () => {
   it("route gọi quy tắc giường với khoa đã ánh xạ hoặc mã khoa gốc", () => {
     const src = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
-    expect(src).toContain("runSharedBedChecks(bedLines, isBed)");
+    expect(src).toContain("runSharedBedChecks(bedLines, isBed, bedCoverage, evidenceRec, ownDays ?? undefined)");
     expect(src).toContain("...bedDrafts");
   });
 });

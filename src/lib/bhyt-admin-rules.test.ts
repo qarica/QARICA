@@ -12,11 +12,16 @@ describe("PL9 hành chính", () => {
     expect(rules([L("Khám bệnh", { visit_type: "01" })])).toEqual([]);
   });
   it("một người thực hiện cùng thời điểm cho hai người bệnh", () => {
+    // Người bệnh khác nhau xác định bằng mã người bệnh (MA_BN), không bằng MA_LK.
+    const o = { performing_staff: "BS A", exec_at: "2026-03-01T08:30" };
+    expect(rules([L("Siêu âm ổ bụng", { ...o, case_ref: "A", patient_code: "BN_A" }), L("Siêu âm tim", { ...o, case_ref: "B", patient_code: "BN_B" })])).toEqual(["ADMIN_STAFF_SAME_TIME_MULTI_PATIENT"]);
+    expect(rules([L("Siêu âm ổ bụng", { ...o, case_ref: "A", patient_code: "BN_A" }), L("Siêu âm tim", { ...o, case_ref: "A", patient_code: "BN_A" })])).toEqual([]);
+    expect(rules([L("Siêu âm ổ bụng", { ...o, case_ref: "A", patient_code: "BN_A" }), L("Siêu âm tim", { ...o, case_ref: "B", patient_code: "BN_B", exec_at: "2026-03-01T09:30" })])).toEqual([]);
+    expect(rules([L("Định lượng Glucose", { ...o, case_ref: "A", patient_code: "BN_A" }), L("Định lượng Ure", { ...o, case_ref: "B", patient_code: "BN_B" })])).toEqual([]);
+  });
+  it("giờ CHỈ ĐỊNH trùng nhưng không có giờ THỰC HIỆN → không kết luận (không thay giờ chỉ định cho giờ thực hiện)", () => {
     const o = { performing_staff: "BS A", order_at: "2026-03-01T08:30" };
-    expect(rules([L("Siêu âm ổ bụng", { ...o, case_ref: "A" }), L("Siêu âm tim", { ...o, case_ref: "B" })])).toEqual(["ADMIN_STAFF_SAME_TIME_MULTI_PATIENT"]);
-    expect(rules([L("Siêu âm ổ bụng", { ...o, case_ref: "A" }), L("Siêu âm tim", { ...o, case_ref: "A" })])).toEqual([]);
-    expect(rules([L("Siêu âm ổ bụng", { ...o, case_ref: "A" }), L("Siêu âm tim", { ...o, case_ref: "B", order_at: "2026-03-01T09:30" })])).toEqual([]);
-    expect(rules([L("Định lượng Glucose", { ...o, case_ref: "A" }), L("Định lượng Ure", { ...o, case_ref: "B" })])).toEqual([]);
+    expect(rules([L("Siêu âm ổ bụng", { ...o, case_ref: "A", patient_code: "BN_A" }), L("Siêu âm tim", { ...o, case_ref: "B", patient_code: "BN_B" })])).toEqual([]);
   });
   it("công khám vượt 65 lượt/ngày của một bàn khám", () => {
     const many = (k: number) => Array.from({ length: k }, (_, i) => L("Khám bệnh", { case_ref: `K${i}`, performing_staff: "BS A" }));
@@ -61,5 +66,12 @@ describe("TT 26/2025 số ngày dùng thuốc ngoại trú", () => {
     expect(codes([D({ item_name: "Thuốc thang Lục vị", drug_days: 45, icd: "I10" })])).toContain("ADMIN_DRUG_DAYS_OVER_LIMIT");
     const f = runAdminChecks([D({ drug_days: 60 })] as never).find((x) => x.rule_code === "ADMIN_DRUG_DAYS_OVER_LIMIT");
     expect(f?.risk_level).toBe("LOW");
+  });
+  it("65 lượt/bàn: thiếu số lượng không được đếm là 1; tiền chỉ tính phần lượt vượt 65", () => {
+    const many = (k: number, o: object = {}) => Array.from({ length: k }, (_, i) => L("Khám bệnh", { case_ref: `K${i}`, performing_staff: "BS A", ...o }));
+    expect(rules(many(70, { quantity: null }))).toEqual([]); // không biết số lượng → không kết luận vượt
+    // 64 lượt + 1 dòng số lượng 3 (đơn giá 300): lượt 65 trong ngưỡng, lượt 66–67 vượt (2/3 dòng) → 50% × 2/3 × 300 = 100
+    const f = runAdminChecks([...many(64), L("Khám bệnh", { case_ref: "Z", performing_staff: "BS A", quantity: 3, unit_price: 100, amount: 300 })] as never).filter((x) => x.rule_code === "ADMIN_EXAM_OVER_65_PER_DESK");
+    expect(f).toHaveLength(1); expect(f[0].amount_at_risk).toBe(100);
   });
 });

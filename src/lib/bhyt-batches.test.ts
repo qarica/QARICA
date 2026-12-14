@@ -31,9 +31,9 @@ describe("lô nhập sổ rà soát BHYT", () => {
     expect(sql).toContain("drop index if exists public.bhyt_review_import_uidx");
     expect(sql).toContain("(batch_id, lower(case_ref), rule_code");
   });
-  it("API lô chỉ cho quản lý ghi; xem theo lô sắp theo dòng gốc; xuất file có lỗi gì + cần làm", () => {
+  it("API lô chỉ cho quản lý ghi (tạo, cập nhật, xóa); xem theo lô sắp theo dòng gốc; xuất file có lỗi gì + cần làm", () => {
     const b = readFileSync("src/app/api/bhyt-review/batches/route.ts", "utf8");
-    expect(b.match(/bhytApiContext\("bhyt_review\.manage"\)/g)).toHaveLength(2);
+    expect(b.match(/bhytApiContext\("bhyt_review\.manage"\)/g)).toHaveLength(3);
     expect(readFileSync("src/app/api/bhyt-review/route.ts", "utf8")).toContain('order("source_row_no"');
     const ex = readFileSync("src/app/api/bhyt-review/export/route.ts", "utf8");
     expect(ex).toContain('"Dòng trong file", "Lỗi gì", "Cần làm"');

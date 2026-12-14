@@ -5,24 +5,35 @@ import { csvToRows } from "@/lib/xlsx-rows";
 import { MAX_SOURCE_ROWS } from "@/lib/technique-sources";
 import { equivToPl1, findLinesHeader, flaggedIssueType, flaggedRuleCode, parseFlaggedLines, parseReviewLines, runChecks, isPerformingOnlyGroup, normDeptKey, nameKey, licenseKey, type ResolverContext } from "@/lib/bhyt-review-engine";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
-import { runStaffScopeChecks } from "@/lib/bhyt-staff-scope";
-import { runBedDailyTurnoverChecks, runSharedBedChecks } from "@/lib/bhyt-shared-bed";
+import { runStaffRegistrationChecks, type StaffRegistration } from "@/lib/bhyt-staff-registration";
+import { runStaffScopeChecksDetailed } from "@/lib/bhyt-staff-scope";
+import { buildCrossIndex } from "@/lib/bhyt-cross-partition";
+import { buildCoverage, CROSS_FAMILIES, CROSS_PATIENT_RULES, isCrossDraft, type CrossFamily } from "@/lib/bhyt-coverage";
+import { buildRuleCatalog } from "@/lib/bhyt-rule-catalog";
+import { runBedDailyTurnoverChecks, runSharedBedChecks, type BedCoverage } from "@/lib/bhyt-shared-bed";
 import { applyRuleSettings } from "@/lib/bhyt-rule-catalog";
+import { aggregateRisk } from "@/lib/bhyt-risk-aggregate";
+import { guardAmounts } from "@/lib/bhyt-amount-guard";
+import { annotateFund } from "@/lib/bhyt-money";
 import { parseXmlExtras, runChronicVisitTypeChecks, runXmlStandardChecks } from "@/lib/bhyt-xml-standard";
-import { loadBedsByDept, loadDeptCodeMap, translateDeptCode } from "@/lib/bhyt-department-codes";
+import { bedsAtDay, deptCodeMapAt, loadBedRows, loadBedsByDept, loadDeptCodeMap, loadDeptCodeRows, translateDeptCode } from "@/lib/bhyt-department-codes";
 import { runExamFeeChecks } from "@/lib/bhyt-exam-fee-rules";
 import { runNoticeChecks } from "@/lib/bhyt-notice-rules";
-import { runIntervalChecks } from "@/lib/bhyt-interval-rules";
-import { runDataQualityChecks } from "@/lib/bhyt-data-quality";
+import { countIntervalUnassessable, runIntervalChecks } from "@/lib/bhyt-interval-rules";
+import { countDeathUnassessable, runDataQualityChecks } from "@/lib/bhyt-data-quality";
 import { isBed, runInpatientChecks } from "@/lib/bhyt-inpatient-rules";
+import { EvidenceRecorder, compactEvidence } from "@/lib/bhyt-rule-evidence";
+import { hash32 } from "@/lib/bhyt-rule-version";
+import { signEvidencePart } from "@/lib/bhyt-evidence-token";
+import { getServerSupabaseSecret } from "@/lib/env";
 import { runDvktChecks } from "@/lib/bhyt-dvkt-rules";
-import { countAgeUnassessable } from "@/lib/bhyt-lab-drug-rules";
-import { dropDuplicateExamCapacity } from "@/lib/bhyt-admin-rules";
+import { countAgeUnassessable, countDrugRouteUnknown } from "@/lib/bhyt-lab-drug-rules";
+import { countStaffSameTimeUnassessable, dropDuplicateExamCapacity } from "@/lib/bhyt-admin-rules";
 import { loadReferenceItems } from "@/lib/bhyt-reference-data";
-import { runReferenceChecks } from "@/lib/bhyt-reference-rules";
+import { referenceGaps, runReferenceChecks } from "@/lib/bhyt-reference-rules";
 import { runDvktSuffixChecks, runEquipDeadlineChecks, runVtytTenderChecks } from "@/lib/bhyt-vtyt-tender-rules";
 import { CATALOG_SELECT, type CatalogRow } from "@/lib/bhyt-vtyt-catalog";
-import { mapLimit } from "@/lib/bhyt-async";
+import { fetchAllRows, mapLimit } from "@/lib/bhyt-async";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -35,6 +46,14 @@ const chunks = <T,>(a: T[], n = CHUNK) => Array.from({ length: Math.ceil(a.lengt
 // Nhập file xuất từ HIS (mã ca, khoa, ICD, mã dịch vụ/thuốc/VTYT, số lượng, đơn giá...) và chạy bộ quy tắc rà soát.
 // KHÔNG lưu dòng dữ liệu gốc: chỉ lưu kết quả nghi sai lệch. Nhập lại cùng file không tạo trùng (giữ nguyên trạng thái xử lý đã có).
 export async function POST(request: Request) {
+  try { return await handlePost(request); } catch (e) {
+    // Lỗi tải danh mục tham chiếu (giá, phê duyệt khoa, hồ sơ hành nghề, phạm vi hành nghề) phải báo rõ thay vì trả 500 trống hoặc im lặng bỏ quy tắc.
+    const msg = e instanceof Error && /^Không /.test(e.message) ? e.message : "Không thể hoàn tất rà soát do lỗi hệ thống; vui lòng thử lại.";
+    return NextResponse.json({ error: msg }, { status: 503 });
+  }
+}
+
+async function handlePost(request: Request) {
   // Đo thời gian từng khâu (chỉ tên khâu + mili-giây + số dòng, không có dữ liệu người bệnh) để tìm chỗ chậm.
   const t0 = Date.now(); let tm = t0; const timing: Record<string, number> = {};
   const mark = (k: string) => { const n = Date.now(); timing[k] = (timing[k] ?? 0) + (n - tm); tm = n; };
@@ -85,35 +104,40 @@ export async function POST(request: Request) {
 
   mark("doc_va_phan_tich_dong");
   const org = ctx.organizationId;
-  const [{ data: deps }, deptCodes, bedsByDept] = await Promise.all([
-    ctx.admin.from("departments").select("id,name").eq("organization_id", org).eq("is_active", true),
-    loadDeptCodeMap(ctx.admin, org),
+  const [deps, deptCodeRows, bedsByDept, bedRows] = await Promise.all([
+    fetchAllRows<any>("danh sách khoa", (x, y) => ctx.admin.from("departments").select("id,name").eq("organization_id", org).eq("is_active", true).order("id").range(x, y)),
+    loadDeptCodeRows(ctx.admin, org),
     loadBedsByDept(ctx.admin, org),
+    loadBedRows(ctx.admin, org),
   ]);
   const deptByName = new Map((deps ?? []).map((d: any) => [String(d.name).trim().toLowerCase(), d.id as string]));
   // Khớp tên khoa theo khóa chuẩn hóa (bỏ dấu, bỏ tiền tố Khoa/Phòng...): "Khoa Ung bướu" ≡ "ung bướu". Khóa trùng nhau giữa 2 khoa thì không đoán (coi như không nhận dạng).
   const lowerByKey = new Map<string, string | null>();
   for (const d of (deps ?? []) as any[]) { const key = normDeptKey(String(d.name)), lower = String(d.name).trim().toLowerCase(); lowerByKey.set(key, lowerByKey.has(key) && lowerByKey.get(key) !== lower ? null : lower); }
-  const resolveDept = (rawName: string | null | undefined): string | null => { const name = translateDeptCode(rawName, deptCodes); if (!name) return null; const lower = name.trim().toLowerCase(); if (deptByName.has(lower)) return lower; return lowerByKey.get(normDeptKey(name)) ?? null; };
+  // Mã khoa có kỳ hiệu lực (effective_from/to): dịch theo NGÀY DỊCH VỤ của dòng; thiếu ngày thì không áp hiệu lực.
+  const deptCodeCache = new Map<string, Map<string, string>>();
+  const deptCodesAt = (date?: string | null) => { const k = date ?? ""; let m = deptCodeCache.get(k); if (!m) { m = deptCodeMapAt(deptCodeRows, date); deptCodeCache.set(k, m); } return m; };
+  const resolveDept = (rawName: string | null | undefined, date?: string | null): string | null => { const name = translateDeptCode(rawName, deptCodesAt(date)); if (!name) return null; const lower = name.trim().toLowerCase(); if (deptByName.has(lower)) return lower; return lowerByKey.get(normDeptKey(name)) ?? null; };
   // File có nhiều cột khoa (TEN_KHOA, MA_KHOA, MA_KHOA_XML1...): lấy giá trị đầu tiên nhận dạng được (mã đã cấu hình hoặc tên khoa); không có thì giữ cột chính.
   for (const l of parsed.lines) {
     const cands = [l.department, ...(l.department_alt ?? [])].filter((x): x is string => !!x);
-    if (cands.length > 1) { const hit = cands.find((c) => resolveDept(c)); l.department = hit ?? cands[0]; }
+    if (cands.length > 1) { const hit = cands.find((c) => resolveDept(c, l.order_date)); l.department = hit ?? cands[0]; }
     else if (!l.department && cands.length) l.department = cands[0];
   }
   // Khoa không nhận dạng được thì bỏ qua kiểm tra theo khoa (tránh báo sai do khác cách gọi tên).
   let unknownDept = 0;
-  for (const l of parsed.lines) { if (l.department && !resolveDept(l.department)) { unknownDept++; } }
-  const lines = parsed.lines.map((l) => ({ ...l, department: l.department && resolveDept(l.department) ? l.department.trim() : l.department }));
+  for (const l of parsed.lines) { if (l.department && !resolveDept(l.department, l.order_date)) { unknownDept++; } }
+  const lines = parsed.lines.map((l) => ({ ...l, department: l.department && resolveDept(l.department, l.order_date) ? l.department.trim() : l.department }));
 
   mark("tai_khoa_giuong");
   const itemCodes = [...new Set(lines.map((l) => l.item_code))];
-  const ctxData: ResolverContext = { priceCeiling: new Map(), icdRules: new Map(), approvedDepartments: new Map() };
+  const ctxData: ResolverContext = { priceCeiling: new Map(), icdRules: new Map(), approvedDepartments: new Map(), diag: {} };
   // Quy tắc ICD: theo mã (khai tay) hoặc theo tên dịch vụ (nạp từ file hướng dẫn); ALLOW = chỉ định, DENY = chống chỉ định.
-  const [{ data: rules }, { data: exs }, { data: lims }] = await Promise.all([
-    ctx.admin.from("bhyt_review_rules").select("item_code,item_name_key,rule_type,icd_prefix").eq("organization_id", org).limit(20000),
-    ctx.admin.from("bhyt_review_exclusions").select("code_a,code_b").eq("organization_id", org).limit(20000),
-    ctx.admin.from("bhyt_review_limits").select("scope,match_type,match_value,max_quantity,note").eq("organization_id", org).limit(500),
+  // Phân trang đầy đủ (thứ tự theo id) — không còn .limit(n) cắt im lặng; lỗi bất kỳ trang nào → dừng với thông báo rõ.
+  const [rules, exs, lims] = await Promise.all([
+    fetchAllRows<any>("quy tắc ICD", (a, b) => ctx.admin.from("bhyt_review_rules").select("item_code,item_name_key,rule_type,icd_prefix").eq("organization_id", org).order("id").range(a, b)),
+    fetchAllRows<any>("điều kiện loại trừ", (a, b) => ctx.admin.from("bhyt_review_exclusions").select("code_a,code_b").eq("organization_id", org).order("id").range(a, b)),
+    fetchAllRows<any>("giới hạn thanh toán", (a, b) => ctx.admin.from("bhyt_review_limits").select("scope,match_type,match_value,max_quantity,note").eq("organization_id", org).order("id").range(a, b)),
   ]);
   ctxData.icdDeny = new Map(); ctxData.nameRules = new Map();
   for (const r of (rules ?? []) as { item_code: string | null; item_name_key: string | null; rule_type: "ALLOW" | "DENY"; icd_prefix: string }[]) {
@@ -128,27 +152,59 @@ export async function POST(request: Request) {
   // Giá trần BHYT theo NQ: trực tiếp theo mã tương đương, hoặc qua mã HIS → mã tham chiếu.
   const refOf = new Map<string, string>();
   const priceOfEquiv = new Map<string, number>();
+  // Conflicting reference prices cannot be resolved by database row order.
+  const ambiguousPrices = new Set<string>();
+  // Kỳ hiệu lực của giá (cột effective_from/effective_to — chỉ có sau migration bổ sung; chưa có thì giữ cách cũ: một mức giá duy nhất, mâu thuẫn → không kết luận).
+  // KHÔNG dùng decision_date thay effective_from vì hai trường chưa được xác minh cùng ý nghĩa.
+  const periodsOf = new Map<string, { from: string | null; to: string | null; price: number }[]>();
+  const probe = await ctx.admin.from("technique_source_records").select("effective_from,effective_to").limit(1);
+  const hasPricePeriods = !probe.error;
+  const dayOf = (v: unknown) => (v ? String(v).slice(0, 10) : null);
+  const addPrice = (code: unknown, value: unknown, from?: unknown, to?: unknown) => {
+    if (value === null || value === undefined || value === "") return;
+    const key = String(code).trim().toLowerCase();
+    const price = Number(value);
+    if (!key || !Number.isFinite(price) || price < 0) return;
+    if (hasPricePeriods) periodsOf.set(key, [...(periodsOf.get(key) ?? []), { from: dayOf(from), to: dayOf(to), price }]);
+    if (ambiguousPrices.has(key)) return;
+    const previous = priceOfEquiv.get(key);
+    if (previous !== undefined && previous !== price) {
+      priceOfEquiv.delete(key);
+      ambiguousPrices.add(key);
+    } else priceOfEquiv.set(key, price);
+  };
   const priceParts = await mapLimit(chunks(itemCodes), DB_CONCURRENCY, async (part) => {
     const [his, nq] = await Promise.all([
-      ctx.admin.from("technique_source_records").select("code,ref_code").eq("organization_id", org).eq("source", "HIS").in("code", part),
-      ctx.admin.from("technique_source_records").select("code,price_bhyt").eq("organization_id", org).eq("source", "NQ_PRICE").in("code", part),
+      fetchAllRows<any>("danh mục ánh xạ mã HIS", (x, y) => ctx.admin.from("technique_source_records").select("code,ref_code").eq("organization_id", org).eq("source", "HIS").in("code", part).order("id").range(x, y)),
+      fetchAllRows<any>("giá BHYT", (x, y) => ctx.admin.from("technique_source_records").select(hasPricePeriods ? "code,price_bhyt,effective_from,effective_to" : "code,price_bhyt").eq("organization_id", org).eq("source", "NQ_PRICE").in("code", part).order("id").range(x, y)),
     ]);
     return { his, nq };
   });
+  const ambiguousRefs = new Set<string>();
   for (const { his, nq } of priceParts) {
-    for (const h of (his.data ?? []) as any[]) if (h.ref_code) refOf.set(String(h.code).toLowerCase(), String(h.ref_code));
-    for (const n of (nq.data ?? []) as any[]) if (n.price_bhyt !== null) priceOfEquiv.set(String(n.code).toLowerCase(), Number(n.price_bhyt));
+    for (const h of his) if (h.ref_code) {
+      const key = String(h.code).trim().toLowerCase();
+      const ref = String(h.ref_code).trim();
+      if (!ref || ambiguousRefs.has(key)) continue;
+      if (refOf.has(key) && refOf.get(key)!.toLowerCase() !== ref.toLowerCase()) { refOf.delete(key); ambiguousRefs.add(key); }
+      else refOf.set(key, ref);
+    }
+    for (const n of nq) addPrice(n.code, n.price_bhyt, n.effective_from, n.effective_to);
   }
   const refCodes = [...new Set([...refOf.values()])];
-  const refParts = await mapLimit(chunks(refCodes), DB_CONCURRENCY, (part) => ctx.admin.from("technique_source_records").select("code,price_bhyt").eq("organization_id", org).eq("source", "NQ_PRICE").in("code", part));
+  const refParts = await mapLimit(chunks(refCodes), DB_CONCURRENCY, (part) => fetchAllRows<any>("giá BHYT theo mã tương đương", (x, y) => ctx.admin.from("technique_source_records").select(hasPricePeriods ? "code,price_bhyt,effective_from,effective_to" : "code,price_bhyt").eq("organization_id", org).eq("source", "NQ_PRICE").in("code", part).order("id").range(x, y)));
   for (const nq of refParts) {
-    for (const n of (nq.data ?? []) as any[]) if (n.price_bhyt !== null) priceOfEquiv.set(String(n.code).toLowerCase(), Number(n.price_bhyt));
+    for (const n of nq) addPrice(n.code, n.price_bhyt, n.effective_from, n.effective_to);
   }
   const pl1Of = new Map<string, string>();
   for (const c of itemCodes) {
     const key = c.toLowerCase();
-    const p = priceOfEquiv.get(key) ?? (refOf.has(key) ? priceOfEquiv.get(refOf.get(key)!.toLowerCase()) : undefined);
+    if (ambiguousRefs.has(key)) continue;
+    const refKey = refOf.get(key)?.toLowerCase();
+    const p = ambiguousPrices.has(key) || (refKey && ambiguousPrices.has(refKey)) ? undefined : priceOfEquiv.get(key) ?? (refKey ? priceOfEquiv.get(refKey) : undefined);
     if (p !== undefined) ctxData.priceCeiling.set(key, p);
+    const periods = periodsOf.get(key) ?? (refKey ? periodsOf.get(refKey) : undefined);
+    if (periods?.some((x) => x.from || x.to)) { (ctxData.pricePeriods ??= new Map()).set(key, periods); ctxData.priceCeiling.delete(key); }
     const pl1 = equivToPl1(c) ?? (refOf.has(key) ? equivToPl1(refOf.get(key)!) : null);
     if (pl1) pl1Of.set(key, pl1);
   }
@@ -156,78 +212,171 @@ export async function POST(request: Request) {
   const pl1Codes = [...new Set(pl1Of.values())];
   const catalogId = new Map<string, string>();
   const performingOnly = new Set<string>(); // mã PL1 thuộc chương cận lâm sàng
-  const catParts = await mapLimit(chunks(pl1Codes), DB_CONCURRENCY, (part) => ctx.admin.from("technique_catalog_items").select("id,code,group_name").eq("organization_id", org).eq("is_active", true).in("code", part));
-  for (const { data } of catParts) {
-    for (const t of (data ?? []) as any[]) { catalogId.set(String(t.code).toLowerCase(), t.id); if (isPerformingOnlyGroup(t.group_name)) performingOnly.add(String(t.code).toLowerCase()); }
+  const catParts = await mapLimit(chunks(pl1Codes), DB_CONCURRENCY, (part) => fetchAllRows<any>("danh mục kỹ thuật", (x, y) => ctx.admin.from("technique_catalog_items").select("id,code,group_name").eq("organization_id", org).eq("is_active", true).in("code", part).order("id").range(x, y)));
+  for (const data of catParts) {
+    for (const t of data) { catalogId.set(String(t.code).toLowerCase(), t.id); if (isPerformingOnlyGroup(t.group_name)) performingOnly.add(String(t.code).toLowerCase()); }
   }
   const deptNameById = new Map((deps ?? []).map((d: any) => [d.id as string, String(d.name).trim().toLowerCase()]));
   const approvedByTech = new Map<string, Set<string>>();
-  const apprParts = await mapLimit(chunks([...catalogId.values()]), DB_CONCURRENCY, (part) => ctx.admin.from("technique_department_approvals").select("technique_id,department_id").eq("organization_id", org).eq("status", "APPROVED").in("technique_id", part));
-  for (const { data } of apprParts) {
-    for (const a of (data ?? []) as any[]) { const s = approvedByTech.get(a.technique_id) ?? new Set<string>(); const n = deptNameById.get(a.department_id); if (n) s.add(n); approvedByTech.set(a.technique_id, s); }
+  const apprParts = await mapLimit(chunks([...catalogId.values()]), DB_CONCURRENCY, (part) => fetchAllRows<any>("danh mục kỹ thuật được phê duyệt theo khoa", (x, y) => ctx.admin.from("technique_department_approvals").select("technique_id,department_id,effective_date").eq("organization_id", org).eq("status", "APPROVED").in("technique_id", part).order("id").range(x, y)));
+  const effectiveByTech = new Map<string, Map<string, string | null>>(); // kỹ thuật → khoa → ngày hiệu lực sớm nhất (null nếu có bản ghi THIẾU ngày: không giả định)
+  for (const data of apprParts) {
+    for (const a of data) {
+      const s = approvedByTech.get(a.technique_id) ?? new Set<string>(); const n = deptNameById.get(a.department_id); if (n) s.add(n); approvedByTech.set(a.technique_id, s);
+      if (n) {
+        const m = effectiveByTech.get(a.technique_id) ?? new Map<string, string | null>(); const d = a.effective_date ? String(a.effective_date).slice(0, 10) : null;
+        if (!m.has(n)) m.set(n, d); else if (m.get(n) !== null && d === null) m.set(n, null); else if (m.get(n) !== null && d !== null && d < (m.get(n) as string)) m.set(n, d);
+        effectiveByTech.set(a.technique_id, m);
+      }
+    }
   }
-  for (const [code, pl1] of pl1Of) { if (performingOnly.has(pl1.toLowerCase())) (ctxData.skipDeptCheck ??= new Set()).add(code); const id = catalogId.get(pl1.toLowerCase()); if (id) ctxData.approvedDepartments.set(code, approvedByTech.get(id) ?? new Set()); }
+  for (const [code, pl1] of pl1Of) { if (performingOnly.has(pl1.toLowerCase())) (ctxData.skipDeptCheck ??= new Set()).add(code); const id = catalogId.get(pl1.toLowerCase()); if (id && approvedByTech.get(id)?.size) { ctxData.approvedDepartments.set(code, approvedByTech.get(id)!); const eff = effectiveByTech.get(id); if (eff) (ctxData.approvalEffective ??= new Map()).set(code, eff); } }
   mark("tra_cuu_gia_danh_muc");
   // Chuẩn hóa tên khoa về chữ thường để so khớp.
-  const normLines = lines.map((l) => ({ ...l, department: resolveDept(l.department) }));
+  const normLines = lines.map((l) => ({ ...l, department: resolveDept(l.department, l.order_date) }));
   const nameOfLower = new Map((deps ?? []).map((d: any) => [String(d.name).trim().toLowerCase(), String(d.name).trim()]));
 
   // Chuẩn dữ liệu XML (QĐ 130/4750/3176/3556): chỉ chạy khi file có cột XML; lương cơ sở do người dùng nhập (không hard-code).
   const basicSalary = Number(String(param("basic_salary") ?? "").replace(/[^\d.]/g, "")) || null;
   const xmlExtras = parseXmlExtras(rows, findLinesHeader(rows));
-  const xmlDrafts = runXmlStandardChecks(xmlExtras, { basicSalary, standard: String(param("xml_standard") ?? "") === "3556" ? "3556" : "3176" });
+  const evidenceRec = new EvidenceRecorder();
+  const xmlDrafts = runXmlStandardChecks(xmlExtras, { basicSalary, standard: String(param("xml_standard") ?? "") === "3556" ? "3556" : "3176" }, evidenceRec);
   const lineCodes = [...new Set(normLines.map((l) => l.item_code.trim()).filter(Boolean))];
   // Bốn nguồn độc lập (chuyên đề, hồ sơ hành nghề, danh mục tham chiếu, danh mục thầu theo mã) tải cùng lúc thay vì nối đuôi.
-  const [{ data: topicRows }, { data: creds }, refItems, tenderParts] = await Promise.all([
-    ctx.admin.from("bhyt_review_topics").select("code,name,error_type,cost_codes,min_interval_days").eq("organization_id", org).eq("is_active", true).not("min_interval_days", "is", null).limit(2000),
-    ctx.admin.from("practitioner_credentials").select("id,license_number,license_expiry_date").eq("organization_id", org).not("license_number", "is", null).limit(10000),
+  const [topicRows, creds, refItems, tenderParts] = await Promise.all([
+    fetchAllRows<any>("chuyên đề rà soát", (x, y) => ctx.admin.from("bhyt_review_topics").select("code,name,error_type,cost_codes,min_interval_days").eq("organization_id", org).eq("is_active", true).not("min_interval_days", "is", null).order("id").range(x, y)),
+    fetchAllRows<any>("danh mục hồ sơ hành nghề", (x, y) => ctx.admin.from("practitioner_credentials").select("id,license_number,license_expiry_date").eq("organization_id", org).not("license_number", "is", null).order("id").range(x, y)),
     loadReferenceItems(ctx.admin, org),
-    mapLimit(chunks(lineCodes, 200), DB_CONCURRENCY, (part) => ctx.admin.from("bhyt_vtyt_catalog").select(CATALOG_SELECT).eq("organization_id", org).in("ma_vat_tu", part)),
+    mapLimit(chunks(lineCodes, 200), DB_CONCURRENCY, (part) => fetchAllRows<any>("danh mục VTYT thầu", (x, y) => ctx.admin.from("bhyt_vtyt_catalog").select(CATALOG_SELECT).eq("organization_id", org).in("ma_vat_tu", part).order("id").range(x, y))),
   ]);
   const patientOfCase = new Map<string, string>();
   for (const l of lines) if (l.patient_code && !patientOfCase.has(l.case_ref.toLowerCase())) patientOfCase.set(l.case_ref.toLowerCase(), l.patient_code);
   // Truy người chỉ định/thực hiện: nối mã hành nghề trong file với hồ sơ hành nghề đã quản lý (khớp số CCHN).
   const credByKey = new Map<string, string | null>();
-  for (const c of (creds ?? []) as { id: string; license_number: string }[]) { for (const k of [licenseKey(c.license_number), licenseKey(c.license_number.split("/")[0])]) credByKey.set(k, credByKey.has(k) && credByKey.get(k) !== c.id ? null : c.id); }
-  const resolvePractitioner = (code: string | null | undefined) => (code ? credByKey.get(licenseKey(code)) ?? credByKey.get(licenseKey(code.split("/")[0])) ?? null : null);
+  const shortCredByKey = new Map<string, string | null>();
+  const registerCredential = (map: Map<string, string | null>, key: string, id: string) => {
+    if (!key) return;
+    map.set(key, map.has(key) && map.get(key) !== id ? null : id);
+  };
+  for (const c of (creds ?? []) as { id: string; license_number: string }[]) {
+    registerCredential(credByKey, licenseKey(c.license_number), c.id);
+    registerCredential(shortCredByKey, licenseKey(c.license_number.split("/")[0]), c.id);
+  }
+  const resolvePractitioner = (code: string | null | undefined) => {
+    if (!code) return null;
+    const exact = licenseKey(code);
+    if (!exact) return null;
+    // An ambiguous exact match must not fall back to a shorter license key.
+    if (credByKey.has(exact)) return credByKey.get(exact) ?? null;
+    const short = licenseKey(code.split("/")[0]);
+    return short ? shortCredByKey.get(short) ?? null : null;
+  };
   const licenseExpiryById = new Map(((creds ?? []) as { id: string; license_expiry_date: string | null }[]).map((c) => [c.id, c.license_expiry_date]));
   const staffDirectory = { size: (creds ?? []).length, known: (code: string) => !!resolvePractitioner(code), licenseExpiry: (code: string) => licenseExpiryById.get(resolvePractitioner(code) ?? "") ?? null };
   // Danh mục VTYT trúng thầu: chỉ nạp các mã vật tư có trong file (theo lô nhỏ); chưa nạp danh mục thì các quy tắc thầu tự bỏ qua.
   const tenderCatalog: CatalogRow[] = [];
-  for (const { data: tr } of tenderParts) tenderCatalog.push(...((tr ?? []) as unknown as CatalogRow[]));
-  const refDrafts = [...runReferenceChecks(normLines, { items: refItems, staff: staffDirectory }), ...runVtytTenderChecks(normLines, tenderCatalog), ...runDvktSuffixChecks(normLines), ...runEquipDeadlineChecks(normLines, refItems)];
+  for (const tr of tenderParts) tenderCatalog.push(...(tr as unknown as CatalogRow[]));
+  const refDrafts = [...runReferenceChecks(normLines, { items: refItems, staff: staffDirectory }, evidenceRec), ...runVtytTenderChecks(normLines, tenderCatalog, evidenceRec), ...runDvktSuffixChecks(normLines, evidenceRec), ...runEquipDeadlineChecks(normLines, refItems, evidenceRec)];
   // Người thực hiện làm kỹ thuật ngoài phạm vi hành nghề (TT 32/2023): dùng hàm kiểm tra phạm vi đã có theo hồ sơ hành nghề + danh mục kỹ thuật của tổ chức.
   mark("tai_du_lieu_khac_tu_db");
-  const scopeDrafts = await runStaffScopeChecks(normLines, {
-    resolvePractitioner, pl1Of, catalogId,
+  const isAmbiguousPractitioner = (code: string | null | undefined) => {
+    if (!code) return false;
+    const exact = licenseKey(code);
+    if (!exact) return false;
+    if (credByKey.has(exact)) return credByKey.get(exact) === null;
+    const short = licenseKey(code.split("/")[0]);
+    return !!short && shortCredByKey.has(short) && shortCredByKey.get(short) === null;
+  };
+  // Phân quyền/văn bản cho phép thực hiện kỹ thuật (module Danh mục kỹ thuật sẵn có): GRANTED và còn hiệu lực tại ngày dịch vụ.
+  const privRows = await fetchAllRows<any>("phân quyền kỹ thuật", (x, y) => ctx.admin.from("technique_practitioner_privileges").select("credential_id,technique_id,status,granted_at,revoked_at").eq("organization_id", org).order("id").range(x, y));
+  const privBy = new Map<string, { from: string | null; to: string | null }[]>();
+  for (const r of privRows) if (r.status === "GRANTED") { const k = `${r.credential_id}|${r.technique_id}`; privBy.set(k, [...(privBy.get(k) ?? []), { from: r.granted_at ? String(r.granted_at).slice(0, 10) : null, to: r.revoked_at ? String(r.revoked_at).slice(0, 10) : null }]); }
+  const { findings: scopeDrafts, coverage: staffCoverage } = await runStaffScopeChecksDetailed(normLines, {
+    hasAuthorization: (pid, tid, onDate) => { const ps = privBy.get(`${pid}|${tid}`); if (!ps?.length) return false; if (!onDate) return "UNKNOWN_DATE"; return ps.some((p) => (p.from === null || p.from <= onDate) && (p.to === null || onDate < p.to)); },
+    resolvePractitioner, pl1Of, catalogId, isAmbiguous: isAmbiguousPractitioner, licenseExpiry: (pid) => licenseExpiryById.get(pid) ?? null,
     checkScope: async (pid, techniqueIds) => {
       const rpc = await ctx.admin.rpc("qlcl_practice_scope_check_v1", { p_organization_id: org, p_credential_id: pid, p_technique_ids: techniqueIds });
+      if (rpc.error) throw new Error("Không thể kiểm tra phạm vi hành nghề; vui lòng thử lại.");
       return (rpc.data ?? []) as { technique_id: string; status: string }[];
     },
-  });
+  }, evidenceRec);
+  // Nhân sự đăng ký KCB BHYT (bảng có thể chưa được áp trên môi trường này → coi là CHƯA NẠP, không báo lỗi giả "không đăng ký").
+  // Tải ĐỦ danh sách bằng phân trang (limit() đơn lẻ bị cắt ở giới hạn hàng của PostgREST → thiếu nhân sự sẽ bị hiểu nhầm là "chưa đăng ký"). Cột meta chỉ có sau migration 20261213000006.
+  const regCols = (meta: boolean) => `staff_code,license_number,his_dept_code,scope_code,daily_from,daily_to,weekdays,valid_from,valid_to${meta ? ",reg_kind,list_completeness" : ""}`;
+  const loadRegs = (meta: boolean) => fetchAllRows<any>("danh sách nhân sự đăng ký KCB BHYT", (x, y) => ctx.admin.from("bhyt_kcb_staff_registrations").select(regCols(meta)).eq("organization_id", org).order("id").range(x, y));
+  let regRows: any[] = []; let regMeta = true; let regLoadFailed = false;
+  try { regRows = await loadRegs(true); } catch { try { regMeta = false; regRows = await loadRegs(false); } catch { regLoadFailed = true; regRows = []; } }
+  const registrations: StaffRegistration[] = regRows.map((r) => ({ staff_code: String(r.staff_code), license_number: r.license_number ?? null, his_dept_code: String(r.his_dept_code), scope_code: r.scope_code ?? null, daily_from: r.daily_from ?? null, daily_to: r.daily_to ?? null, weekdays: (r.weekdays ?? []) as number[], valid_from: r.valid_from ?? null, valid_to: r.valid_to ?? null, kind: (regMeta ? r.reg_kind : "REGISTERED") ?? "REGISTERED" }));
+  // Đầy đủ chỉ khi MỌI dòng của danh sách được khai FULL; lỗi tải/không rõ → UNKNOWN (không kết luận).
+  const regCompleteness = !regLoadFailed && regMeta && regRows.length > 0 && regRows.every((r) => r.list_completeness === "FULL") ? "FULL" : regRows.some((r) => r.list_completeness === "PARTIAL") ? "PARTIAL" : "UNKNOWN";
+  const rawDeptOf = new Map(normLines.map((l, i) => [l, lines[i].department] as const));
+  const { findings: regDrafts, coverage: regCoverage } = runStaffRegistrationChecks(normLines, {
+    registrations,
+    deptCodeOf: (l) => { const raw = (rawDeptOf.get(l) ?? "").trim(); return raw && !/[;,]/.test(raw) ? raw : null; },
+    needsStaff: (l) => !isBed(l),
+    completeness: regCompleteness,
+  }, evidenceRec);
   // Nằm ghép / lượt giường: nhóm theo khoa; khoa chưa ánh xạ được thì dùng mã khoa gốc trong file (không bỏ qua dòng, không gộp nhầm khoa khác nhau).
   mark("kiem_tra_pham_vi_hanh_nghe");
-  const bedLines = lines.map((l) => ({ ...l, department: resolveDept(l.department) ?? (l.department ? l.department.trim() : null) }));
-  const bedDrafts = [...runSharedBedChecks(bedLines, isBed), ...runBedDailyTurnoverChecks(bedLines, isBed)];
-  const allDrafts = dropDuplicateExamCapacity([...runChecks(normLines, ctxData), ...runExamFeeChecks(normLines), ...runNoticeChecks(normLines), ...runDataQualityChecks(normLines), ...runInpatientChecks(normLines, { bedsByDept }), ...runDvktChecks(normLines), ...refDrafts, ...scopeDrafts, ...runIntervalChecks(normLines, (topicRows ?? []) as any[]), ...xmlDrafts, ...runChronicVisitTypeChecks(xmlExtras, patientOfCase), ...bedDrafts]).map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
+  const ownFrom = String(param("own_from") ?? ""), ownTo = String(param("own_to") ?? "");
+  const ownDays = /^\d{4}-\d{2}-\d{2}$/.test(ownFrom) && /^\d{4}-\d{2}-\d{2}$/.test(ownTo) ? { from: ownFrom, to: ownTo } : null;
+  const bedLines = lines.map((l) => ({ ...l, department: resolveDept(l.department, l.order_date) ?? (l.department ? l.department.trim() : null) }));
+  const bedCoverage: BedCoverage = { considered: 0, missingPatient: 0, missingTime: 0, badQuantity: 0, assessed: 0 };
+  const bedDrafts = [...runSharedBedChecks(bedLines, isBed, bedCoverage, evidenceRec, ownDays ?? undefined), ...runBedDailyTurnoverChecks(bedLines, isBed, undefined, evidenceRec, ownDays ?? undefined)];
+  const allDrafts = dropDuplicateExamCapacity([...runChecks(normLines, ctxData, evidenceRec), ...runExamFeeChecks(normLines, evidenceRec), ...runNoticeChecks(normLines, evidenceRec), ...runDataQualityChecks(normLines, { standard: String(param("xml_standard") ?? "") === "3556" ? "3556" : "3176" }, evidenceRec), ...runInpatientChecks(normLines, { bedsByDept, bedsAt: (d, day) => bedsAtDay(bedRows, d, day), ownDays: ownDays ?? undefined }, evidenceRec), ...runDvktChecks(normLines, evidenceRec), ...refDrafts, ...scopeDrafts, ...regDrafts, ...runIntervalChecks(normLines, (topicRows ?? []) as any[], evidenceRec), ...xmlDrafts, ...runChronicVisitTypeChecks(xmlExtras, patientOfCase, evidenceRec), ...bedDrafts]).map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
   // Cấu hình quy tắc của tổ chức: quy tắc đã tắt không sinh phát hiện; có thể đổi mức nguy cơ (xem tab Quy tắc).
   mark("chay_bo_quy_tac");
-  const { data: ruleSettings } = await ctx.admin.from("bhyt_review_rule_settings").select("rule_code,enabled,risk_override").eq("organization_id", org).limit(5000);
-  const drafts = applyRuleSettings(allDrafts, (ruleSettings ?? []) as never);
+  const ruleSettings = await fetchAllRows<any>("cấu hình quy tắc", (x, y) => ctx.admin.from("bhyt_review_rule_settings").select("rule_code,enabled,risk_override").eq("organization_id", org).order("rule_code").range(x, y));
+  // Giữ NGUYÊN số tiền nguy cơ gốc của từng phát hiện; tổng hợp (cộng thẳng / cận dưới không trùng / chưa xác định) tính riêng ở `risk`.
+  // Phạm vi quy tắc: "local" = mọi quy tắc trừ quy tắc liên người bệnh; "cross" = CHỈ quy tắc liên người bệnh trên toàn file (một lần gọi chứa mọi dòng liên quan); mặc định "all".
+  const scopeParam = String(param("scope") ?? "all");
+  const familyParam = String(param("family") ?? "");
+  const familyRules = new Set<string>(familyParam && familyParam in CROSS_FAMILIES ? CROSS_FAMILIES[familyParam as CrossFamily] : []);
+  const scoped = scopeParam === "local" ? allDrafts.filter((d) => !isCrossDraft(d)) : scopeParam === "cross" ? allDrafts.filter((d) => isCrossDraft(d) && (!familyRules.size || familyRules.has(d.rule_code))) : allDrafts;
+  const guarded = guardAmounts(applyRuleSettings(scoped, (ruleSettings ?? []) as never), normLines);
+  const fund = annotateFund(guarded.drafts, normLines as never);
+  const drafts = fund.drafts;
+  const risk = aggregateRisk(drafts);
+  // Bằng chứng thực thi ghi tại nơi quy tắc chạy. Lượt "cross" chỉ có hiệu lực với quy tắc liên người bệnh (các quy tắc khác chạy trên tập dòng con, không được cộng dồn); lượt "local" bỏ bằng chứng của quy tắc liên người bệnh.
+  if (xmlExtras.length === 0) for (const r of buildRuleCatalog()) if (r.code.startsWith("XML_")) evidenceRec.skip(r.code, "File không có cột XML nên quy tắc chuẩn dữ liệu XML không chạy");
+  const crossSet = new Set<string>(CROSS_PATIENT_RULES as readonly string[]);
+  const ruleEvidence = Object.fromEntries(Object.entries(evidenceRec.finalize(drafts)).filter(([c]) => (scopeParam === "local" ? !crossSet.has(c) : scopeParam === "cross" ? crossSet.has(c) : true)));
+  // Độ phủ: quy tắc/dòng KHÔNG đánh giá được (thiếu tham chiếu hoặc thiếu dữ liệu) — để "không có phát hiện" không bị hiểu là "đã kiểm tra đạt".
+  const coverage = buildCoverage({
+    rulesTotal: buildRuleCatalog().length,
+    referenceGaps: referenceGaps(normLines, { items: refItems, staff: staffDirectory }),
+    staffScope: staffCoverage as never, bed: bedCoverage,
+    unassessable: { ...(ctxData.diag ?? {}), age: countAgeUnassessable(normLines), drug_route_unknown: countDrugRouteUnknown(normLines), death: countDeathUnassessable(normLines), interval: countIntervalUnassessable(normLines, (topicRows ?? []) as any[]), staff_same_time: countStaffSameTimeUnassessable(normLines), staff_reg_no_data: regCoverage.byReason.NO_REGISTRATION_DATA ?? 0, staff_reg_date_missing: regCoverage.byReason.SERVICE_DATE_MISSING ?? 0, staff_reg_dept_unresolved: regCoverage.byReason.DEPT_UNRESOLVED ?? 0, staff_reg_time_unknown: regCoverage.byReason.TIME_UNKNOWN ?? 0, staff_reg_list_incomplete: regCoverage.byReason.LIST_INCOMPLETE ?? 0, staff_reg_exec_missing: regCoverage.byReason.EXEC_DATE_MISSING ?? 0, cross_family_skipped: Math.max(0, Math.floor(Number(param("cross_skipped")) || 0)) },
+    unknownDepartmentLines: unknownDept,
+    chunkTotal: scopeParam === "all" ? Math.max(1, Math.floor(Number(param("chunk_total")) || 1)) : 1, // local/cross: phần liên người bệnh đã có lượt gọi toàn file riêng
+  });
   const byRule: Record<string, number> = {};
   for (const f of drafts) byRule[f.rule_code] = (byRule[f.rule_code] ?? 0) + 1;
   const staffCodes = new Set(drafts.map((d) => d.ordering_staff).filter(Boolean) as string[]);
-  const summary = { staff_codes: staffCodes.size, staff_resolved: [...staffCodes].filter((c) => resolvePractitioner(c)).length, lines: lines.length, staff_columns: parsed.columns.includes("ordering_staff"), skipped: parsed.skipped, unknown_department_lines: unknownDept, age_unassessable_lines: countAgeUnassessable(normLines), findings: drafts.length, by_rule: byRule, rules_loaded: (rules ?? []).length, name_rules_matched: nameMatched, price_checked_items: ctxData.priceCeiling.size, dept_checked_items: ctxData.approvedDepartments.size };
+  const wantIndex = scopeParam === "local" && Math.floor(Number(param("chunk_total")) || 1) > 1;
+  // Bằng chứng do MÁY CHỦ ký theo từng phần: trình duyệt gửi lại khi lưu lô, máy chủ xác minh trước khi dựng báo cáo.
+  // Băm NỘI DUNG cấu hình toàn tổ chức đã dùng (quy tắc ICD, loại trừ, giới hạn, cài đặt quy tắc, chuyên đề, tham chiếu, giường, danh mục thầu, tham số); đổi nội dung → băm đổi.
+  const configFp = hash32(JSON.stringify([rules, exs, lims, ruleSettings, topicRows, (refItems as any[]).map((i) => [i.kind, i.code, i.valid_from, i.valid_to, i.attrs]), bedRows, tenderCatalog, param("xml_standard") ?? "", param("basic_salary") ?? ""]));
+  let evidencePart: unknown;
+  try {
+    const sc = scopeParam === "local" || scopeParam === "cross" ? scopeParam : "all";
+    const pt = Math.max(1, Math.floor(Number(param("part_total")) || 1)), pk = Math.max(0, Math.floor(Number(param("chunk_index")) || 0));
+    evidencePart = signEvidencePart(getServerSupabaseSecret(), { org, meta: { s: sc, k: pk, t: pt, l: lines.length, c: configFp, b: batchId ?? undefined }, by_rule: byRule, e: compactEvidence(ruleEvidence) });
+  } catch { evidencePart = undefined; }
+  const summary = { fund_estimate: { annotated: fund.annotated, line_money_mismatch: fund.mismatched, line_money_incomplete: fund.incomplete }, amount_guard: { exceeded: guarded.exceeded, unverifiable: guarded.unverifiable, invalid: guarded.invalid, non_fee_for_service: guarded.nonFeeForService, by_rule: guarded.byRule }, ...(wantIndex ? { cross_index: buildCrossIndex(normLines, bedLines as never, (ctxData.limits ?? []).filter((m: { scope: string }) => m.scope === "FACILITY_DAY") as never) } : {}), staff_codes: staffCodes.size, staff_resolved: [...staffCodes].filter((c) => resolvePractitioner(c)).length, lines: lines.length, staff_columns: parsed.columns.includes("ordering_staff"), skipped: parsed.skipped, unknown_department_lines: unknownDept, age_unassessable_lines: countAgeUnassessable(normLines), findings: drafts.length, by_rule: byRule, evaluated: ruleEvidence, evidence_part: evidencePart, risk, coverage, rules_loaded: (rules ?? []).length, name_rules_matched: nameMatched, price_checked_items: ctxData.priceCeiling.size, dept_checked_items: ctxData.approvedDepartments.size };
 
   // Ghi: bỏ qua ca + quy tắc + mã mục đã có (giữ trạng thái xử lý); chỉ thêm dòng mới.
   mark("cai_dat_quy_tac_va_tong_ket");
   const caseRefs = [...new Set(drafts.map((d) => d.case_ref))];
   const existing = new Set<string>();
-  const existParts = batchId ? await mapLimit(chunks(caseRefs), DB_CONCURRENCY, (part) => ctx.admin.from("bhyt_review_findings").select("case_ref,rule_code,item_code").eq("organization_id", org).eq("batch_id", batchId).eq("source", "IMPORT").in("case_ref", part)) : [];
-  for (const { data } of existParts) {
-    for (const e of (data ?? []) as any[]) existing.add(`${String(e.case_ref).toLowerCase()}|${e.rule_code}|${String(e.item_code ?? "").toLowerCase()}`);
+  // line_id (migration 20261213000003): có cột thì khóa trùng theo DÒNG NGUỒN; chưa có thì giữ khóa cũ (case|rule|item).
+  const hasLineId = !(await ctx.admin.from("bhyt_review_findings").select("line_id").limit(1)).error;
+  const dupKey = (d: { case_ref: string; rule_code: string; item_code: string; line_id?: string | null }) => hasLineId && d.line_id ? `${d.case_ref.toLowerCase()}|${d.rule_code}|L:${d.line_id}` : `${d.case_ref.toLowerCase()}|${d.rule_code}|${String(d.item_code ?? "").toLowerCase()}`;
+  const existParts = batchId ? await mapLimit(chunks(caseRefs), DB_CONCURRENCY, (part) => fetchAllRows<any>("phát hiện đã có trong lô", (x, y) => ctx.admin.from("bhyt_review_findings").select(hasLineId ? "case_ref,rule_code,item_code,line_id" : "case_ref,rule_code,item_code").eq("organization_id", org).eq("batch_id", batchId).eq("source", "IMPORT").in("case_ref", part).order("id").range(x, y))) : [];
+  for (const data of existParts) {
+    for (const e of data as any[]) existing.add(dupKey(e));
   }
-  const isNew = (d: { case_ref: string; rule_code: string; item_code: string }) => !existing.has(`${d.case_ref.toLowerCase()}|${d.rule_code}|${d.item_code.toLowerCase()}`);
+  const isNew = (d: { case_ref: string; rule_code: string; item_code: string; line_id?: string | null }) => !existing.has(dupKey(d));
   if (mode !== "commit") {
     mark("danh_dau_ca_moi");
     const timing_ms = { ...timing, tong: Date.now() - t0 };
@@ -239,8 +388,8 @@ export async function POST(request: Request) {
   const groupOfItem = new Map<string, string>();
   for (const l of lines) if (l.group_code && !groupOfItem.has(l.item_code.toLowerCase())) groupOfItem.set(l.item_code.toLowerCase(), String(l.group_code));
   const costLookup = await loadCostLookup(ctx.admin, org, drafts.map((d) => d.item_code));
-  const fresh = drafts.map((d, i) => ({ d, row_no: rowOffset + i + 1 })).filter(({ d }) => !existing.has(`${d.case_ref.toLowerCase()}|${d.rule_code}|${d.item_code.toLowerCase()}`)).map(({ d, row_no }) => ({
-    batch_id: batchId, source_row_no: row_no, organization_id: org, cost_type: classifyCostType({ group_code: groupOfItem.get(d.item_code.toLowerCase()), item_code: d.item_code }, costLookup), review_date: d.order_date ?? today, department_id: d.department ? deptByName.get(d.department.toLowerCase()) ?? null : null,
+  const fresh = drafts.map((d, i) => ({ d, row_no: rowOffset + i + 1 })).filter(({ d }) => isNew(d)).map(({ d, row_no }) => ({
+    ...(hasLineId ? { line_id: d.line_id ?? null } : {}), batch_id: batchId, source_row_no: row_no, organization_id: org, cost_type: classifyCostType({ group_code: groupOfItem.get(d.item_code.toLowerCase()), item_code: d.item_code }, costLookup), review_date: d.review_day ?? d.order_date ?? today, department_id: d.department ? deptByName.get(d.department.toLowerCase()) ?? null : null,
     case_ref: d.case_ref, patient_code: d.patient_code ? String(d.patient_code).slice(0, 60) : null, issue_type: d.issue_type, risk_level: d.risk_level, amount_at_risk: d.amount_at_risk === null ? null : Math.round(d.amount_at_risk),
     description: d.description, source: "IMPORT", source_file: sourceFile, rule_code: d.rule_code, item_code: d.item_code, item_name: d.item_name, created_by: ctx.user.id, updated_by: ctx.user.id,
     ordering_staff_code: d.ordering_staff ?? null, performing_staff_code: d.performing_staff ?? null,
@@ -287,20 +436,20 @@ async function importFlagged(ctx: { admin: any; organizationId: string; user: { 
   const org = ctx.organizationId;
   const rule_code = flaggedRuleCode(topic);
   const issue_type = flaggedIssueType(topic);
-  const { data: deps } = await ctx.admin.from("departments").select("id,name").eq("organization_id", org).eq("is_active", true);
+  const deps = await fetchAllRows<any>("danh sách khoa", (x, y) => ctx.admin.from("departments").select("id,name").eq("organization_id", org).eq("is_active", true).order("id").range(x, y));
   const deptByName = new Map((deps ?? []).map((d: any) => [String(d.name).trim().toLowerCase(), d.id as string]));
   const deptCodes = await loadDeptCodeMap(ctx.admin, org);
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
   const desc = `BHXH nêu: ${topic}${parsed.note ? ` — ${parsed.note}` : ""}. Cần giải trình hoặc điều chỉnh.`;
-  const amountOf = (l: { amount: number | null; refused_amount?: number | null; unit_price: number | null; quantity: number | null }) => { const a = l.refused_amount ?? l.amount ?? (l.unit_price !== null ? l.unit_price * (l.quantity ?? 1) : null); return a === null ? null : Math.round(a); };
+  const amountOf = (l: { amount: number | null; refused_amount?: number | null; unit_price: number | null; quantity: number | null }) => { const a = l.refused_amount ?? l.amount ?? (l.unit_price !== null && l.quantity !== null && l.quantity > 0 ? l.unit_price * l.quantity : null); return a === null ? null : Math.round(a); };
   const drafts = parsed.lines.map((l) => ({ l, key: `${l.case_ref.toLowerCase()}|${rule_code}|${l.item_code.toLowerCase()}|${l.order_date ?? l.result_date ?? today}|${l.result_date ?? ""}` }));
   const uniq = new Map(drafts.map((d) => [d.key, d.l]));
   // Độ phủ: ca BHXH nêu mà hệ thống đã cảnh báo trước bằng quy tắc khác (cùng mã ca).
   const flaggedCases = [...new Set([...uniq.values()].map((l) => l.case_ref.toLowerCase()))];
   const warnedCases = new Set<string>();
   for (const part of chunks(flaggedCases)) {
-    const { data } = await ctx.admin.from("bhyt_review_findings").select("case_ref").eq("organization_id", org).not("rule_code", "like", "BHXH\\_%").in("case_ref", part);
-    for (const e of (data ?? []) as any[]) warnedCases.add(String(e.case_ref).toLowerCase());
+    const data = await fetchAllRows<any>("phát hiện đã cảnh báo trước", (x, y) => ctx.admin.from("bhyt_review_findings").select("case_ref").eq("organization_id", org).not("rule_code", "like", "BHXH\\_%").in("case_ref", part).order("id").range(x, y));
+    for (const e of data) warnedCases.add(String(e.case_ref).toLowerCase());
   }
   const summary = { ok: true, flagged: true, topic, rule_code, lines: parsed.lines.length, skipped: parsed.skipped, findings: uniq.size, cases: flaggedCases.length, pre_warned_cases: flaggedCases.filter((c) => warnedCases.has(c)).length };
   if (mode !== "commit") return NextResponse.json({ ...summary, preview: true, sample: [...uniq.values()].slice(0, 5).map((l) => ({ case_ref: l.case_ref, description: `${l.item_name ?? l.item_code}` })) });
@@ -308,8 +457,8 @@ async function importFlagged(ctx: { admin: any; organizationId: string; user: { 
   const caseRefs = [...new Set([...uniq.values()].map((l) => l.case_ref))];
   for (const part of chunks(caseRefs)) {
     if (!batchId) break;
-    const { data } = await ctx.admin.from("bhyt_review_findings").select("case_ref,rule_code,item_code,review_date,result_date").eq("organization_id", org).eq("batch_id", batchId).eq("source", "IMPORT").eq("rule_code", rule_code).in("case_ref", part);
-    for (const e of (data ?? []) as any[]) existing.add(`${String(e.case_ref).toLowerCase()}|${e.rule_code}|${String(e.item_code ?? "").toLowerCase()}|${e.review_date}|${e.result_date ?? ""}`);
+    const data = await fetchAllRows<any>("phát hiện BHXH đã có trong lô", (x, y) => ctx.admin.from("bhyt_review_findings").select("case_ref,rule_code,item_code,review_date,result_date").eq("organization_id", org).eq("batch_id", batchId).eq("source", "IMPORT").eq("rule_code", rule_code).in("case_ref", part).order("id").range(x, y));
+    for (const e of data) existing.add(`${String(e.case_ref).toLowerCase()}|${e.rule_code}|${String(e.item_code ?? "").toLowerCase()}|${e.review_date}|${e.result_date ?? ""}`);
   }
   const costLookup = await loadCostLookup(ctx.admin, org, [...uniq.values()].map((l) => l.item_code));
   const fresh = [...uniq.entries()].map(([k, l], i) => ({ k, l, row_no: rowOffset + i + 1 })).filter(({ k }) => !existing.has(k)).map(({ l, row_no }) => ({

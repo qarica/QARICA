@@ -4,10 +4,14 @@ import { classifyCostType } from "./bhyt-cost-type";
 
 const lk = { supplyCodes: new Set(["n08.1"]), techniqueCodes: new Set(["03.0001.0001"]) };
 describe("tự phân loại loại chi phí theo từng dòng", () => {
-  it("ưu tiên cột nhóm chi phí của file", () => {
-    expect(classifyCostType({ group_code: "3", item_code: "x" }, lk)).toBe("DRUG");
-    expect(classifyCostType({ group_code: "10", item_code: "x" }, lk)).toBe("SUPPLY");
-    expect(classifyCostType({ group_code: "01", item_code: "x" }, lk)).toBe("TECHNIQUE");
+  it("ưu tiên cột nhóm chi phí của file theo bảng MA_NHOM mặc định (PL3 QĐ 5937)", () => {
+    const g = (c: string) => classifyCostType({ group_code: c, item_code: "x" }, lk);
+    expect(g("1")).toBe("TECHNIQUE"); expect(g("2")).toBe("TECHNIQUE"); expect(g("3")).toBe("TECHNIQUE"); expect(g("8")).toBe("TECHNIQUE"); expect(g("18")).toBe("TECHNIQUE");
+    expect(g("4")).toBe("DRUG"); expect(g("10")).toBe("SUPPLY");
+    for (const o of ["7", "17", "12", "13", "14", "15", "16", "19"]) expect(g(o)).toBe("OTHER");
+    expect(g("01")).toBe("TECHNIQUE");
+    expect(g("9")).toBeNull(); // mã không có trong bảng nguồn → UNKNOWN → tra danh mục theo mã
+    expect(classifyCostType({ group_code: "9", item_code: "n08.1" }, lk)).toBe("SUPPLY");
   });
   it("không có nhóm: khớp mã với danh mục VTYT thầu, rồi danh mục kỹ thuật", () => {
     expect(classifyCostType({ item_code: "N08.1" }, lk)).toBe("SUPPLY");
@@ -15,7 +19,7 @@ describe("tự phân loại loại chi phí theo từng dòng", () => {
   });
   it("không nhận được thì để trống (dùng loại chi phí mặc định của lô), không đoán", () => {
     expect(classifyCostType({ item_code: "ABC" }, lk)).toBeNull();
-    expect(classifyCostType({ group_code: "4", item_code: "ABC" }, lk)).toBeNull();
+    expect(classifyCostType({ group_code: "99", item_code: "ABC" }, lk)).toBeNull();
     expect(classifyCostType({ item_code: "" }, lk)).toBeNull();
   });
 });

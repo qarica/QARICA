@@ -1,0 +1,127 @@
+/**
+ * Căn cứ pháp lý ĐÃ ĐỐI CHIẾU VĂN BẢN GỐC cho từng quy tắc (nguồn của Rule Master). Chỉ ghi quy tắc mà văn bản gốc (và điều/khoản/phụ lục) đã được đọc trực tiếp.
+ * Quy tắc không có trong bảng này = CHƯA xác minh pháp lý (không có nghĩa là sai). Phân loại: LAW = quy định pháp luật; DATA_STANDARD = chuẩn dữ liệu của Bộ Y tế;
+ * GUIDANCE = hướng dẫn giám định/công văn; CONFIG = cấu hình cơ sở; BUSINESS = suy đoán nghiệp vụ.
+ */
+export type LegalBasis = {
+  kind: "LAW" | "DATA_STANDARD" | "GUIDANCE" | "CONFIG" | "BUSINESS";
+  /** ORIGINAL_READ = đã đọc văn bản gốc và điều khoản; PARTIAL = chỉ phần điều khoản được đọc, văn bản dẫn chiếu chưa đọc. */
+  verification: "ORIGINAL_READ" | "PARTIAL";
+  source: string;
+  clause: string;
+  effective_from: string;
+  note?: string;
+};
+const TT39 = "TT 39/2024/TT-BYT (sửa đổi, bổ sung TT 35/2016/TT-BYT)";
+const QD3556 = "QĐ 3556/QĐ-BYT ngày 18/11/2026 (sửa QĐ 3176, 4750, 130) – bảng chuẩn dữ liệu đầu ra";
+const TT20 = "TT 20/2022/TT-BYT (danh mục thuốc BHYT)";
+const QD1804 = "QĐ 1804/QĐ-BYT ngày 19/6/2026";
+export const RULE_LEGAL: Record<string, LegalBasis[]> = {
+  DVKT_REHAB_DAILY: [
+    { kind: "LAW", verification: "PARTIAL", source: "17/VBHN-BYT và bảng tổng hợp điều kiện DVKT", clause: "Danh mục 2, mục 18", effective_from: "2025-01-01", note: "Bản OCR đọc được 4 và 3, mốc tổng 6 từ bảng đối chiếu và chuyên đề 3.7. Đếm mã khác nhau để sàng lọc, chưa xác minh ngoại lệ và cách xử lý lặp." },
+    { kind: "LAW", verification: "ORIGINAL_READ", source: "TT 25/2026/TT-BYT", clause: "Điều 3 khoản 1 và Điều 6 khoản 2", effective_from: "2026-07-01", note: "Phụ lục 01 TT 23/2024 áp dụng đến hết 31/12/2027. Chỉ xác minh kỳ danh mục." },
+  ],
+  DVKT_SWALLOW_VISIT_COUNT: [{ kind: "LAW", verification: "PARTIAL", source: "17/VBHN-BYT, hợp nhất TT 35/2016/TT-BYT và các sửa đổi", clause: "Danh mục 2, mục 39", effective_from: "2025-01-01", note: "Đối chiếu bản OCR và bảng điều kiện DVKT của đơn vị. Mốc áp dụng bản hợp nhất trong bộ kiểm tra. Chưa xác minh đủ ngoại lệ, mã dịch vụ và sửa đổi sau đó." }],
+  DVKT_SWALLOW_SUPPORT: [{ kind: "LAW", verification: "PARTIAL", source: "17/VBHN-BYT, hợp nhất TT 35/2016/TT-BYT và các sửa đổi", clause: "Danh mục 2, mục 39", effective_from: "2025-01-01", note: "Đối chiếu bản OCR và bảng điều kiện DVKT của đơn vị. Mốc áp dụng bản hợp nhất trong bộ kiểm tra. Chưa xác minh đủ ngoại lệ, mã dịch vụ và sửa đổi sau đó." }],
+  DVKT_CORONARY_SUPPORT: [{ kind: "LAW", verification: "PARTIAL", source: "17/VBHN-BYT, hợp nhất TT 35/2016/TT-BYT và các sửa đổi", clause: "Danh mục 2, mục 51", effective_from: "2025-01-01", note: "Đối chiếu bản OCR và bảng điều kiện DVKT của đơn vị. Mốc áp dụng bản hợp nhất trong bộ kiểm tra. Chưa xác minh đủ ngoại lệ, mã dịch vụ và sửa đổi sau đó." }],
+  DVKT_SLEEP_SUPPORT: [{ kind: "LAW", verification: "PARTIAL", source: "17/VBHN-BYT, hợp nhất TT 35/2016/TT-BYT và các sửa đổi", clause: "Danh mục 2, mục 9", effective_from: "2025-01-01", note: "Đối chiếu bản OCR và bảng điều kiện DVKT của đơn vị. Mốc áp dụng bản hợp nhất trong bộ kiểm tra. Chưa xác minh đủ ngoại lệ, mã dịch vụ và sửa đổi sau đó." }],
+  DVKT_LUNG_SUPPORT: [{ kind: "LAW", verification: "PARTIAL", source: "17/VBHN-BYT, hợp nhất TT 35/2016/TT-BYT và các sửa đổi", clause: "Danh mục 2, mục 5", effective_from: "2025-01-01", note: "Đối chiếu bản OCR và bảng điều kiện DVKT của đơn vị. Mốc áp dụng bản hợp nhất trong bộ kiểm tra. Chưa xác minh đủ ngoại lệ, mã dịch vụ và sửa đổi sau đó." }],
+  BED_MULTI_DEPT_DAY_OVER: [
+    { kind: "LAW", verification: "ORIGINAL_READ", source: TT39, clause: "Điều 4c khoản 2 (2 khoa trong ngày: mỗi khoa ½ ngày; ≥ 3 khoa: trung bình giá khoa cao nhất và thấp nhất có thời gian > 04 giờ)", effective_from: "2025-01-01" },
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 3, trường TYLE_TT_DV (khoa cao nhất và thấp nhất: số lượng 0,5, tỷ lệ 100; khoa khác: số lượng 0)", effective_from: "2026-11-18", note: "Điều 3 QĐ: có hiệu lực từ ngày ký" },
+  ],
+  BED_SURGICAL_PRICE_OVER_10_DAYS: [
+    { kind: "LAW", verification: "PARTIAL", source: TT39, clause: "Điều 4c khoản 3 (giá giường ngoại khoa, bỏng tối đa 10 ngày sau phẫu thuật, kể cả khi chuyển khoa nội hoặc chuyển cơ sở; từ ngày thứ 11 áp giá giường nội khoa)", effective_from: "2025-01-01", note: "Điều khoản đã đọc bản gốc. PARTIAL vì (1) cách đếm ngày thứ 11 không được nêu rõ (quy tắc chỉ báo từ ngày mổ + 11), (2) nhận diện phẫu thuật dựa MA_NHOM = 8 (PL3 QĐ 5937 chưa đối chiếu bản gốc), (3) ca chuyển viện không có dòng phẫu thuật nên không kết luận." },
+  ],
+  BED_SURGICAL_PRICE_BEFORE_SURGERY: [
+    { kind: "LAW", verification: "PARTIAL", source: TT39, clause: "Điều 4c khoản 14 (đã có chỉ định phẫu thuật nhưng chưa đủ điều kiện mổ, phải điều trị trước: trong thời gian điều trị áp dụng giá ngày giường nội khoa)", effective_from: "2025-01-01", note: "Điều khoản đã đọc bản gốc. PARTIAL: (1) nhận diện phẫu thuật bằng MA_NHOM = 8 (PL3 QĐ 5937 chưa đối chiếu bản gốc), (2) không phân biệt được ca mổ trước đó ở cơ sở khác, (3) không tính tiền vì chưa có giá giường nội khoa của cơ sở." },
+  ],
+  BED_SURGICAL_PRICE_NO_PROCEDURE: [
+    { kind: "LAW", verification: "PARTIAL", source: TT39, clause: "Điều 4c khoản 3 (giá ngày giường ngoại khoa áp dụng cho người bệnh sau phẫu thuật; kể cả chuyển cơ sở khác)", effective_from: "2025-01-01", note: "PARTIAL: văn bản không nêu trực tiếp việc cấm giá ngoại khoa khi không phẫu thuật; đây là suy luận từ điều kiện áp dụng của khoản 3. Ngoại lệ mổ ở cơ sở khác rồi chuyển đến được nêu trong mô tả. Cần ý kiến chuyên môn trước khi dùng làm căn cứ giảm trừ." },
+  ],
+  BED_FOLDING_FULL_PRICE: [
+    { kind: "LAW", verification: "ORIGINAL_READ", source: TT39, clause: "Điều 4c khoản 13 (băng ca, giường gấp: 50% giá ngày giường theo từng loại chuyên khoa)", effective_from: "2025-01-01" },
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 3, TYLE_TT_DV (01 người/băng ca – giường gấp: ghi 50); MA_GIUONG chuẩn cũ: ký tự K = băng ca, giường gấp", effective_from: "2026-11-18", note: "Theo chuẩn 3556 băng ca không nhận diện bằng mã giường" },
+  ],
+  BED_SHORT_STAY: [
+    { kind: "LAW", verification: "ORIGINAL_READ", source: TT39, clause: "Điều 4c khoản 1 điểm c, d (> 04 giờ đến < 24 giờ: 01 ngày; ≤ 04 giờ: không tính ngày giường nội trú)", effective_from: "2025-01-01" },
+  ],
+  BED_STATISTICAL_EXCESS: [
+    { kind: "LAW", verification: "ORIGINAL_READ", source: TT39, clause: "Điều 4c khoản 1 điểm a, b (ngày ra − ngày vào + 1 khi tử vong/nặng xin về/chuyển tuyến; còn lại ngày ra − ngày vào)", effective_from: "2025-01-01" },
+  ],
+  BED_SHARED_UNDERPAID_RATIO: [
+    { kind: "LAW", verification: "ORIGINAL_READ", source: TT39, clause: "Điều 4c khoản 4 điểm b (2 người/giường: ½ giá; từ 3 người: ⅓ giá)", effective_from: "2025-01-01" },
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 3, TYLE_TT_DV (ghép 2: số lượng 0,5, tỷ lệ 50; ghép ≥ 3: tỷ lệ 33)", effective_from: "2026-11-18", note: "Bản gốc ghi số lượng 0,33, bản đính chính ghi 0,5 với tỷ lệ 33 — hai bản mâu thuẫn; hệ thống chỉ so TỶ LỆ, không suy số lượng" },
+    { kind: "GUIDANCE", verification: "PARTIAL", source: "CV 644/TTKS-NV, chuyên đề KT251", clause: "Điều kiện 'trùng > 4 giờ' và công thức tiền kiểm tra", effective_from: "", note: "CHƯA tìm được bản gốc; ngưỡng 4 giờ có căn cứ độc lập ở TT 39/2024 nhưng 'nằm ghép trùng > 4 giờ' là diễn giải của hướng dẫn giám định" },
+  ],
+  BED_OVER_CAPACITY: [
+    { kind: "LAW", verification: "PARTIAL", source: TT39, clause: "Điều 4c khoản 4 điểm c (thay đổi quy mô giường bệnh theo khoản 3 Điều 67 NĐ 96/2023/NĐ-CP; giường vượt thanh toán theo giá được phê duyệt)", effective_from: "2025-01-01", note: "NĐ 96/2023 chưa đọc bản gốc; số giường thực kê là cấu hình của cơ sở (Mẫu 01), không phải quy định" },
+  ],
+  DQ_TREAT_DAYS_MISMATCH: [
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 1, trường SO_NGAY_DTRI (hai bản diễn giải chồng nhau: chuẩn 3176/4750 theo từng loại KCB; chuẩn 3556 thay toàn bộ: ngày ra − ngày vào + 1, 02/08 = số ngày có DVKT, 05/07 = số ngày dùng thuốc dài nhất, 09 = 0)", effective_from: "2026-11-18", note: "Hệ thống chọn bản theo tham số xml_standard; chuẩn nào cổng giám định đang áp dụng là cấu hình, không suy" },
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD1804, clause: "Phụ lục 01 (16 mã MA_LOAI_KCB)", effective_from: "2026-06-19", note: "Thực hiện chậm nhất từ 01/8/2026" },
+  ],
+  DQ_ZERO_TREAT_DAYS: [
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 1, SO_NGAY_DTRI (như DQ_TREAT_DAYS_MISMATCH)", effective_from: "2026-11-18" },
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD1804, clause: "Phụ lục 01", effective_from: "2026-06-19" },
+  ],
+  XML_BED_CODE_FORMAT: [
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 3, trường MA_GIUONG (chuẩn cũ H/T/C/K + 3 số, nhiều giường cách ';'; chuẩn mới X.Y.ZZZ[.MAKHOA], X ∈ {H,T}, Y ∈ {1..4})", effective_from: "2026-11-18" },
+  ],
+  EXAM_PICKUP_ONLY: [
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD1804, clause: "Phụ lục 01, mã 07 (nhận thuốc theo hẹn – không thuộc trường hợp người bệnh đi khám bệnh, chữa bệnh)", effective_from: "2026-06-19" },
+  ],
+  // --- Đối chiếu ngày 13/12/2026: TT 20/2022/TT-BYT (bản OCR từ Drive, thứ tự cột nhiễu) và TT 24/2025/TT-BYT (đọc đầy đủ). Danh sách ICD cho phép là ánh xạ của QARICA → PARTIAL. ---
+  DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE: [
+    { kind: "LAW", verification: "PARTIAL", source: TT20, clause: "Phụ lục I, Zoledronic acid: ung thư di căn xương (BV hạng ĐB/I/II); loãng xương tại BV Lão khoa TW và khoa cơ xương khớp BV hạng ĐB/I", effective_from: "2022-12-01", note: "Bản OCR; ánh xạ ICD là của QARICA." },
+  ],
+  DRUG_INDIC_RITUXIMAB_NOT_NHL: [
+    { kind: "LAW", verification: "PARTIAL", source: TT20, clause: "Phụ lục I, Rituximab: u lympho không Hodgkin tế bào B có CD20 dương tính", effective_from: "2022-12-01", note: "Bản OCR; chưa kiểm tra điều kiện CD20 từ dữ liệu HIS." },
+  ],
+  DRUG_INDIC_GLUTATHIONE_OUT_OF_SCOPE: [
+    { kind: "LAW", verification: "PARTIAL", source: TT20, clause: "Phụ lục I, Glutathion (tiêm): sau xạ trị, điều trị ung thư bằng cisplatin/carboplatin; thanh toán 50%", effective_from: "2022-12-01", note: "Tỷ lệ 50% chưa được mô hình hóa." },
+  ],
+  DRUG_INDIC_MYCOPHENOLATE_NOT_TRANSPLANT: [
+    { kind: "LAW", verification: "PARTIAL", source: TT20, clause: "Phụ lục I, Mycophenolat: theo HDSD/hướng dẫn chẩn đoán điều trị; ghép tạng; viêm thận lupus và hội chứng thận hư không đáp ứng/kháng/không dung nạp corticoid", effective_from: "2022-12-01", note: "Cơ sở 'theo HDSD' không kiểm tra được bằng ICD → chỉ cảnh báo cần đối chiếu." },
+  ],
+  DRUG_INDIC_TACROLIMUS_OUT_OF_SCOPE: [
+    { kind: "LAW", verification: "PARTIAL", source: TT20, clause: "Phụ lục I, Tacrolimus (uống/tiêm): như Mycophenolat; dạng dùng ngoài là mục riêng", effective_from: "2022-12-01", note: "Bản OCR; dạng dùng ngoài được loại khỏi quy tắc." },
+  ],
+  DRUG_INDIC_IMMUNE_GLOBULIN_OUT_OF_SCOPE: [
+    { kind: "LAW", verification: "PARTIAL", source: TT20, clause: "Phụ lục I, Globulin miễn dịch: ITP kháng corticoid, Guillain-Barré, Kawasaki, suy giảm miễn dịch, tay-chân-miệng nặng, MIS-C; thanh toán 30%", effective_from: "2022-12-01", note: "Tỷ lệ 30% chưa được mô hình hóa." },
+  ],
+  VTYT_TOTAL_OVER_45_SALARY: [
+    { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Điều 1 khoản 3a: trần 45 tháng lương cơ sở/lần sử dụng DVKT; không áp cho thiết bị có mức thanh toán tại cột 5 Phụ lục 01 TT 04/2017; nhân theo mức hưởng", effective_from: "2025-09-01", note: "HIS không liên kết VTYT→DVKT và không có cột 5 PL01 → chỉ cảnh báo, không quy ra tiền." },
+  ],
+  VTYT_IOL_OVER_PRICE_CAP: [
+    { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Mức thanh toán tối đa thủy tinh thể nhân tạo 3.000.000 đ", effective_from: "2025-09-01", note: "Chưa đối chiếu điều kiện áp dụng theo mức hưởng/loại IOL trên dữ liệu HIS." },
+  ],
+  VTYT_STENT_MULTI_PAYMENT: [
+    { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Stent phủ thuốc mạch vành: thứ 2 = ½ giá mua ≤ 18.000.000 đ; thứ 3–4 = ⅓ ≤ 12.000.000 đ; thứ 5 không thanh toán", effective_from: "2025-09-01", note: "Nhận diện stent theo tên dịch vụ." },
+  ],
+  REF_VTYT_PAY_SEPARATELY: [
+    { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Điều 2 khoản 2: bãi bỏ khoản 6 Điều 3 và cụm 'Không thanh toán riêng' ở cột Ghi chú PL01 TT 04/2017 từ 01/09/2025", effective_from: "2025-09-01", note: "Quy tắc chỉ áp cho đợt điều trị ra viện trước 01/09/2025." },
+  ],
+  // --- Đối chiếu bản gốc QĐ 3556 Bảng 1 (file Excel đính kèm QĐ, đọc lại 13/12/2026) ---
+  XML_ICD_MAIN_MULTIPLE: [
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 1, MA_BENH_CHINH: chỉ ghi 01 mã bệnh chính", effective_from: "2026-11-18" },
+  ],
+  XML_ICD_SECONDARY_OVER_12: [
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 1, MA_BENH_KT: ghi tối đa 12 mã bệnh kèm theo", effective_from: "2026-11-18" },
+  ],
+  XML_ICD_SEPARATOR: [
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 1, MA_BENH_KT: nhiều mã phân cách bằng dấu chấm phẩy \";\"", effective_from: "2026-11-18" },
+  ],
+  DQ_INVALID_GENDER: [
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 1, GIOI_TINH: 1 nam; 2 nữ; 3 chưa xác định", effective_from: "2026-11-18" },
+  ],
+  XML_TOTAL_BALANCE: [
+    { kind: "DATA_STANDARD", verification: "PARTIAL", source: QD3556, clause: "Bảng 1, T_TONGCHI_BV/T_TONGCHI_BH/T_BNTT/T_BNCCT/T_BHTT: tổng các bảng XML2 và XML3", effective_from: "2026-11-18", note: "Công thức đẳng thức cân đối mà quy tắc dùng là suy luận của QARICA từ định nghĩa các trường; chưa có điều khoản nêu đẳng thức đó (T_BNCCT_LK và trường hợp cùng chi trả > 6 TLCS làm đổi công thức)." },
+  ],
+};
+/** VERIFIED chỉ khi MỌI căn cứ ghi cho quy tắc đều đã đọc văn bản gốc (ORIGINAL_READ); còn một căn cứ PARTIAL → PARTIAL; không có căn cứ → UNVERIFIED. */
+export const legalStatusOfBases = (b: LegalBasis[] | undefined): "VERIFIED" | "PARTIAL" | "UNVERIFIED" =>
+  !b || !b.length ? "UNVERIFIED" : b.every((x) => x.verification === "ORIGINAL_READ") ? "VERIFIED" : "PARTIAL";
+export const legalStatusOf = (code: string) => legalStatusOfBases(RULE_LEGAL[code]);
+/** Số quy tắc có TẤT CẢ căn cứ ORIGINAL_READ. */
+export const legallyVerifiedRuleCount = () => Object.values(RULE_LEGAL).filter((b) => legalStatusOfBases(b) === "VERIFIED").length;

@@ -52,6 +52,10 @@ describe("PL3 DVKT — quy tắc khác", () => {
     expect(rules([L("Nội soi tuyến tiền liệt", { gender: "2" })])).toContain("DVKT_SEX_MISMATCH");
     expect(rules([L("Siêu âm tử cung phần phụ")])).not.toContain("DVKT_SEX_MISMATCH");
   });
+  it("giới tính: búi trĩ không bị nhầm là bìu; bìu thật vẫn bắt", () => {
+    expect(rules([L("Thắt búi trĩ", { gender: "2" })])).not.toContain("DVKT_SEX_MISMATCH");
+    expect(rules([L("Cắt bìu", { gender: "2" })])).toContain("DVKT_SEX_MISMATCH");
+  });
   it("monitoring sản khoa > 1 lần/ngày", () => {
     expect(rules([L("Monitoring sản khoa", { quantity: 2 })])).toEqual(["DVKT_OBSTETRIC_MONITOR_REPEAT"]);
     expect(rules([L("Monitoring sản khoa", { quantity: 1 })])).toEqual([]);
@@ -77,6 +81,6 @@ describe("PL3 DVKT — quy tắc khác", () => {
     expect(rules([h("2026-06-01", "A"), h("2026-09-01", "B"), h("2026-12-01", "C")])).toEqual([]);
   });
   it("route gọi bộ quy tắc", () => {
-    expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain("runDvktChecks(normLines)");
+    expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain("runDvktChecks(normLines, evidenceRec)");
   });
 });

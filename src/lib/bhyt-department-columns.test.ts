@@ -28,6 +28,6 @@ describe("nhiều cột khoa (TEN_KHOA, MA_KHOA, MA_KHOA_XML1)", () => {
   });
   it("máy chủ chọn giá trị khoa nhận dạng được", () => {
     const api = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
-    expect(api).toContain("department_alt"); expect(api).toContain("cands.find((c) => resolveDept(c))");
+    expect(api).toContain("department_alt"); expect(api).toContain("cands.find((c) => resolveDept(c, l.order_date))");
   });
 });

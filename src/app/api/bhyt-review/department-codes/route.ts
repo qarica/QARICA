@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
+import { fetchAllRows } from "@/lib/bhyt-async";
 
 // Mã khoa trong dữ liệu HIS/XML (MA_KHOA) ↔ khoa của tổ chức. Đọc: bhyt_review.view; ghi: bhyt_review.manage.
 export async function GET() {
@@ -29,11 +30,26 @@ export async function PUT(request: Request) {
   const { data: deps } = await ctx.admin.from("departments").select("id").eq("organization_id", ctx.organizationId);
   const ok = new Set((deps ?? []).map((d: any) => d.id as string));
   if (items.some((i) => i.department_id && !ok.has(i.department_id))) return NextResponse.json({ error: "Có khoa không thuộc tổ chức." }, { status: 400 });
+  // Ưu tiên RPC nguyên tử (migration 20261213000007); nếu hàm chưa có trên CSDL thì dùng phương án sao lưu–khôi phục bên dưới.
+  const rpc = await ctx.admin.rpc("bhyt_replace_department_codes", { p_org: ctx.organizationId, p_items: items });
+  if (!rpc.error) {
+    await bhytAudit(ctx.admin, ctx.user.id, ctx.organizationId, "BHYT_DEPARTMENT_CODES_SAVE", null, { count: items.length, atomic: true, items: items.map((i) => ({ his_code: i.his_code, department_id: i.department_id })) }, "Cập nhật mã khoa HIS ↔ khoa.");
+    return NextResponse.json({ ok: true, count: items.length });
+  }
+  const rpcMissing = /could not find the function|function .* does not exist|schema cache/i.test(rpc.error.message);
+  if (!rpcMissing) return NextResponse.json({ error: rpc.error.message }, { status: 400 });
+  // Không có giao dịch qua PostgREST: chụp lại cấu hình cũ trước khi xóa; nếu bước chèn lỗi thì khôi phục để không mất cấu hình (giảm rủi ro; chưa nguyên tử tuyệt đối khi tiến trình chết giữa chừng).
+  let backup: Record<string, unknown>[];
+  try { backup = await fetchAllRows<Record<string, unknown>>("cấu hình mã khoa hiện có", (a, b) => ctx.admin.from("bhyt_department_codes").select("*").eq("organization_id", ctx.organizationId).order("id").range(a, b)); }
+  catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : "Không tải được cấu hình mã khoa hiện có." }, { status: 500 }); }
   const del = await ctx.admin.from("bhyt_department_codes").delete().eq("organization_id", ctx.organizationId);
   if (del.error) return NextResponse.json({ error: del.error.message }, { status: 400 });
   if (items.length) {
     const ins = await ctx.admin.from("bhyt_department_codes").insert(items.map((i) => ({ ...i, organization_id: ctx.organizationId })));
-    if (ins.error) return NextResponse.json({ error: ins.error.message }, { status: 400 });
+    if (ins.error) {
+      const restored = backup.length ? await ctx.admin.from("bhyt_department_codes").insert(backup) : { error: null };
+      return NextResponse.json({ error: `${ins.error.message}${restored.error ? " — KHÔNG khôi phục được cấu hình cũ, hãy nhập lại." : " Cấu hình cũ đã được giữ nguyên."}` }, { status: 400 });
+    }
   }
   await bhytAudit(ctx.admin, ctx.user.id, ctx.organizationId, "BHYT_DEPARTMENT_CODES_SAVE", null, { count: items.length, items: items.map((i) => ({ his_code: i.his_code, department_id: i.department_id })) }, "Cập nhật mã khoa HIS ↔ khoa.");
   return NextResponse.json({ ok: true, count: items.length });

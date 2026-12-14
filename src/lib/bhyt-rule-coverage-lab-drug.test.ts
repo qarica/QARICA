@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { runLabDrugChecks } from "./bhyt-lab-drug-rules";
+import { countAgeUnassessable, countDrugRouteUnknown, drugRouteOf, runLabDrugChecks } from "./bhyt-lab-drug-rules";
 
 // Mỗi quy tắc xét nghiệm/thuốc/VTYT/máu: một test bắt đúng + ít nhất một test không bắt nhầm.
 let n = 0;
@@ -46,6 +46,8 @@ const INTERVALS: [string, string, string | null, number, number][] = [
   ["AFP_90D_NO_LIVER_CA", "Định lượng AFP", "K76", 30, 100],
   ["URIC_ACID_90D", "Định lượng Acid uric", "M10", 30, 100],
   ["DIALYSIS_CBC_30D", "Tổng phân tích tế bào máu ngoại vi", "N18.5", 10, 40],
+  ["DIALYSIS_3M", "Định lượng Ferritin", "Z99.2", 30, 100],
+  ["DIALYSIS_6M", "Định lượng Cholesterol toàn phần", "Z99.2", 100, 200],
   ["UACR_90D", "Định lượng uACR", "J20", 30, 100],
   ["RANIBIZUMAB_28D", "Lucentis 10mg/ml", "H35", 10, 40],
 ];
@@ -102,6 +104,21 @@ const INDIC: [string, string, string][] = [
   ["MECLOFENOXATE_OUT_OF_SCOPE", "Meclofenoxat 250mg", "R54"],
   ["PEPTIDE_NEURO_OUT_OF_SCOPE", "Citicolin 1000mg tiêm", "I63"],
   ["ACID_SUPPRESSION_NO_GI_DX", "Pantoprazol 40mg", "K29"],
+  ["GINKGO_OUT_OF_SCOPE", "Ginkgo biloba 120mg", "H81"],
+  ["GLUTATHIONE_OUT_OF_SCOPE", "Glutathion 600mg", "C34"],
+  ["GALANTAMINE_INJ_OUT_OF_SCOPE", "Galantamin 2,5mg/ml tiêm", "G82"],
+  ["GALANTAMINE_ORAL_NOT_ALZHEIMER", "Galantamin 4mg viên uống", "G30"],
+  ["TACROLIMUS_OUT_OF_SCOPE", "Tacrolimus 1mg", "Z94"],
+  ["MYCOPHENOLATE_NOT_TRANSPLANT", "Mycophenolat mofetil 500mg", "T86"],
+  ["RITUXIMAB_NOT_NHL", "Rituximab 500mg", "C83"],
+  ["ZOLEDRONIC_OUT_OF_SCOPE", "Acid zoledronic 5mg/100ml", "M81"],
+  ["IMMUNE_GLOBULIN_OUT_OF_SCOPE", "Immune globulin 5g/100ml", "D69.3"],
+  ["GABAPENTIN_PREGABALIN_OUT_OF_SCOPE", "Gabapentin 300mg", "G40"],
+  ["ITOPRIDE_NOT_GASTRITIS", "Itoprid 50mg", "K29"],
+  ["OSELTAMIVIR_NOT_INFLUENZA", "Oseltamivir 75mg", "J10"],
+  ["PROSTATE_HERBAL_NOT_BPH", "Permixon 160mg", "N40"],
+  ["SGLT2_NOT_DM_CKD_HF", "Dapagliflozin 10mg", "E11"],
+  ["FLUNARIZINE_NOT_MIGRAINE", "Flunarizin 5mg", "G43"],
 ];
 describe("DRUG_INDIC — thuốc ngoài chỉ định theo ICD", () => {
   for (const [id, name, okIcd] of INDIC) {
@@ -122,6 +139,10 @@ const CONTRA: [string, string, string, string][] = [
   ["GLICLAZIDE_METFORMIN_CONTRAINDICATED", "Gliclazid + Metformin 80mg/500mg", "K72", "J20"],
   ["DICLOFENAC_CONTRAINDICATED", "Diclofenac 75mg", "I50", "J20"],
   ["CALCIUM_VITAMIN_D_CONTRAINDICATED", "Calci + vitamin D3", "E83.5", "J20"],
+  ["ETORICOXIB_CONTRAINDICATED", "Etoricoxib 90mg", "I25", "J20"],
+  ["FLUOROQUINOLONE_EPILEPSY_CONTRAINDICATED", "Levofloxacin 500mg", "G40", "J20"],
+  ["CODEINE_ASTHMA_CONTRAINDICATED", "Paracetamol codein 500mg", "J45", "J20"],
+  ["MELANOV_RENAL_CONTRAINDICATED", "Melanov-M 500mg", "N18", "J20"],
 ];
 describe("DRUG_CONTRA — thuốc có chống chỉ định theo ICD", () => {
   for (const [id, name, badIcd, okIcd] of CONTRA) {
@@ -144,5 +165,190 @@ describe("Phản ứng hòa hợp và globulin", () => {
     expect(codes([...base, L("Định lượng Globulin")])).toContain("LAB_GLOBULIN_WITH_PROTEIN_ALBUMIN");
     expect(codes([L("Định lượng Protein toàn phần"), L("Định lượng Globulin")])).not.toContain("LAB_GLOBULIN_WITH_PROTEIN_ALBUMIN");
     expect(codes([...base, L("Định lượng Globulin", { order_date: "2026-03-05" })])).not.toContain("LAB_GLOBULIN_WITH_PROTEIN_ALBUMIN");
+  });
+});
+
+describe("LAB_INTERVAL_DIALYSIS_3M/6M — ranh giới, ngoại lệ và thiếu dữ liệu", () => {
+  const first = (name: string, icd?: string) => L(name, { case_ref: "A", order_date: "2026-01-01", icd });
+  it("đúng đủ 90 ngày (3M) và 180 ngày (6M) thì không báo; ngắn hơn một ngày thì báo", () => {
+    expect(codes([first("Định lượng Ferritin", "Z99.2"), L("Định lượng Ferritin", { case_ref: "B", order_date: addDays("2026-01-01", 89), icd: "Z99.2" })])).toContain("LAB_INTERVAL_DIALYSIS_3M");
+    expect(codes([first("Định lượng Ferritin", "Z99.2"), L("Định lượng Ferritin", { case_ref: "B", order_date: addDays("2026-01-01", 90), icd: "Z99.2" })])).not.toContain("LAB_INTERVAL_DIALYSIS_3M");
+    expect(codes([first("Anti HBs", "Z49"), L("Anti HBs", { case_ref: "B", order_date: addDays("2026-01-01", 179), icd: "Z49" })])).toContain("LAB_INTERVAL_DIALYSIS_6M");
+  });
+  it("người bệnh không chạy thận hoặc thiếu ICD → không kết luận", () => {
+    expect(codes([first("Định lượng Ferritin", "D50"), L("Định lượng Ferritin", { case_ref: "B", order_date: addDays("2026-01-01", 10), icd: "D50" })])).not.toContain("LAB_INTERVAL_DIALYSIS_3M");
+    expect(codes([first("Định lượng Ferritin"), L("Định lượng Ferritin", { case_ref: "B", order_date: addDays("2026-01-01", 10) })])).not.toContain("LAB_INTERVAL_DIALYSIS_3M");
+  });
+  it("HBsAg test nhanh (sàng lọc, khác định lượng) không bị 3M", () => {
+    expect(codes([first("HBsAg test nhanh", "Z99.2"), L("HBsAg test nhanh", { case_ref: "B", order_date: addDays("2026-01-01", 10), icd: "Z99.2" })])).not.toContain("LAB_INTERVAL_DIALYSIS_3M");
+  });
+});
+
+describe("LAB_PROCALCITONIN_OVER_ONCE_PER_DAY", () => {
+  it("2 lần trong cùng ngày y lệnh → báo; 1 lần/ngày hoặc 2 ngày khác nhau → không", () => {
+    expect(codes([L("Định lượng Procalcitonin"), L("Định lượng Procalcitonin")])).toContain("LAB_PROCALCITONIN_OVER_ONCE_PER_DAY");
+    expect(codes([L("Định lượng Procalcitonin", { quantity: 2 })])).toContain("LAB_PROCALCITONIN_OVER_ONCE_PER_DAY");
+    expect(codes([L("Định lượng Procalcitonin"), L("Định lượng Procalcitonin", { order_date: "2026-03-02" })])).not.toContain("LAB_PROCALCITONIN_OVER_ONCE_PER_DAY");
+  });
+  it("thiếu ngày y lệnh → không kết luận", () => {
+    const T = (h: string, o: object = {}) => L("Định lượng Procalcitonin", { order_date: h.slice(0, 10), order_at: h, ...o });
+    expect(codes([T("2026-03-01 08:00"), T("2026-03-02 07:00")])).toContain("LAB_PROCALCITONIN_OVER_ONCE_PER_DAY"); // 23 giờ < 24 giờ
+    expect(codes([T("2026-03-01 08:00"), T("2026-03-02 09:00", { icd: "R57.2" })])).not.toContain("LAB_PROCALCITONIN_OVER_ONCE_PER_DAY"); // 25 giờ, sốc nhiễm trùng
+    expect(run([T("2026-03-01 08:00"), T("2026-03-02 09:00", { icd: "A41.9" })]).find((f) => f.rule_code === "LAB_PROCALCITONIN_OVER_ONCE_PER_DAY")?.risk_level).toBe("LOW"); // 25 giờ, cần đối chiếu 48 giờ
+    expect(codes([T("2026-03-01 08:00"), T("2026-03-03 09:00")])).not.toContain("LAB_PROCALCITONIN_OVER_ONCE_PER_DAY"); // 49 giờ
+    expect(codes([L("Định lượng Procalcitonin", { quantity: null }), L("Định lượng Procalcitonin", { quantity: null })])).not.toContain("LAB_PROCALCITONIN_OVER_ONCE_PER_DAY"); // thiếu số lượng, không mặc định 1
+    expect(codes([L("Định lượng Procalcitonin", { order_date: null }), L("Định lượng Procalcitonin", { order_date: null })])).not.toContain("LAB_PROCALCITONIN_OVER_ONCE_PER_DAY");
+  });
+});
+
+describe("VTYT_IV_CATHETER_OVER_DAYS", () => {
+  const cath = (q: number, o: object = {}) => L("Kim luồn tĩnh mạch ngoại biên", { group_code: "10", quantity: q, unit_price: 20000, amount: q * 20000, ...o });
+  const drug = (d: string) => L("Natri clorid 0,9% truyền", { group_code: "4", order_date: d });
+  it("3 kim luồn nhưng chỉ 2 ngày có thuốc → báo, tiền = phần vượt", () => {
+    const f = run([cath(3), drug("2026-03-01"), drug("2026-03-02")]).filter((x) => x.rule_code === "VTYT_IV_CATHETER_OVER_DAYS");
+    expect(f).toHaveLength(1); expect(f[0].risk_level).toBe("LOW");
+  });
+  it("dòng ngày giường gộp nhiều ngày làm tăng cận trên; thiếu số lượng không mặc định 1; không tính tiền", () => {
+    const f = run([cath(3), L("Ngày giường nội khoa", { group_code: "15", quantity: 3, order_date: "2026-03-01" })]);
+    expect(f.map((x) => x.rule_code)).not.toContain("VTYT_IV_CATHETER_OVER_DAYS");
+    const g = run([cath(4), L("Ngày giường nội khoa", { group_code: "15", quantity: 3, order_date: "2026-03-01" })]).find((x) => x.rule_code === "VTYT_IV_CATHETER_OVER_DAYS");
+    expect(g?.amount_at_risk ?? null).toBeNull();
+    expect(codes([cath(4, { quantity: null }), L("Ngày giường nội khoa", { group_code: "15", quantity: 1, order_date: "2026-03-01" })])).not.toContain("VTYT_IV_CATHETER_OVER_DAYS");
+  });
+  it("kim luồn ≤ số ngày có thuốc/giường → không báo; thiếu dữ liệu ngày → không kết luận", () => {
+    expect(codes([cath(2), drug("2026-03-01"), drug("2026-03-02")])).not.toContain("VTYT_IV_CATHETER_OVER_DAYS");
+    expect(codes([cath(2), L("Ngày giường nội khoa", { group_code: "15", order_date: "2026-03-02" }), drug("2026-03-01")])).not.toContain("VTYT_IV_CATHETER_OVER_DAYS");
+    expect(codes([cath(5)])).not.toContain("VTYT_IV_CATHETER_OVER_DAYS");
+  });
+});
+
+describe("DVKT hút dẫn lưu màng phổi / hút đờm ống thông kín", () => {
+  const pl = (o: object = {}) => L("Hút dẫn lưu khoang màng phổi bằng máy hút áp lực âm liên tục", { unit_price: 100000, amount: 100000, ...o });
+  it("màng phổi: 2 lần cùng ngày → báo (tiền = 1 lần); 1 lần/ngày → không", () => {
+    const f = run([pl(), pl()]).filter((x) => x.rule_code === "DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY");
+    expect(f).toHaveLength(1); expect(f[0].amount_at_risk).toBe(100000);
+    expect(codes([pl(), pl({ order_date: "2026-03-02" })])).not.toContain("DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY");
+  });
+  const closed = (q = 1, o: object = {}) => L("Hút đờm qua ống nội khí quản bằng ống thông kín", { quantity: q, unit_price: 11100, amount: 11100 * q, ...o });
+  const bed = (q: number) => L("Ngày giường hồi sức", { group_code: "15", quantity: q, unit_price: 500000, amount: 500000 * q });
+  it("ống thông kín: có thở máy → không báo thiếu thiết bị; không có → báo", () => {
+    expect(codes([closed(), L("Thở máy xâm nhập")])).not.toContain("DVKT_CLOSED_SUCTION_NO_AIRWAY_DEVICE");
+    expect(codes([closed()])).toContain("DVKT_CLOSED_SUCTION_NO_AIRWAY_DEVICE");
+  });
+  it("ống thông kín: 4 ống/9 ngày giường → báo vượt (4>3), 3 ống/9 ngày → không; không có ngày giường → không kết luận", () => {
+    expect(codes([closed(4), bed(9), L("Thở máy")])).toContain("DVKT_CLOSED_SUCTION_OVER_BED_DAYS");
+    expect(codes([closed(3), bed(9), L("Thở máy")])).not.toContain("DVKT_CLOSED_SUCTION_OVER_BED_DAYS");
+    expect(codes([closed(9), L("Thở máy")])).not.toContain("DVKT_CLOSED_SUCTION_OVER_BED_DAYS");
+  });
+  it("ngày lẻ: 2 ngày giường vẫn cần 1 ống (làm tròn lên) → 1 ống không báo, 2 ống báo; 7 ngày → tối đa 3 ống", () => {
+    expect(codes([closed(1), bed(2), L("Thở máy")])).not.toContain("DVKT_CLOSED_SUCTION_OVER_BED_DAYS");
+    expect(codes([closed(2), bed(2), L("Thở máy")])).toContain("DVKT_CLOSED_SUCTION_OVER_BED_DAYS");
+    expect(codes([closed(3), bed(7), L("Thở máy")])).not.toContain("DVKT_CLOSED_SUCTION_OVER_BED_DAYS");
+    expect(codes([closed(4), bed(7), L("Thở máy")])).toContain("DVKT_CLOSED_SUCTION_OVER_BED_DAYS");
+  });
+  it("giờ vào–ra viện dài hơn ngày giường ghi → dùng số ngày lớn hơn (không báo oan); báo nếu có thì không tính tiền, thiếu số lượng không kết luận", () => {
+    const withTime = (n: number) => [closed(n, { admit_at: "2026-03-01 08:00", discharge_at: "2026-03-10 08:00" }), bed(3), L("Thở máy")];
+    expect(codes(withTime(3))).not.toContain("DVKT_CLOSED_SUCTION_OVER_BED_DAYS"); // 9 ngày theo giờ → tối đa 3 ống
+    const f = run([closed(5), bed(9), L("Thở máy")]).find((x) => x.rule_code === "DVKT_CLOSED_SUCTION_OVER_BED_DAYS");
+    expect(f?.amount_at_risk ?? null).toBeNull(); expect(f?.description).toContain("thay ống");
+    expect(codes([closed(5, { quantity: null }), bed(9), L("Thở máy")])).not.toContain("DVKT_CLOSED_SUCTION_OVER_BED_DAYS");
+  });
+});
+
+describe("Galantamin: dạng tiêm và dạng uống không lẫn nhau", () => {
+  it("tiêm với ICD Alzheimer vẫn bị báo (G30 không thuộc chỉ định tiêm); uống với ICD liệt tủy bị báo", () => {
+    expect(codes([L("Galantamin 2,5mg/ml tiêm", { icd: "G30" })])).toContain("DRUG_INDIC_GALANTAMINE_INJ_OUT_OF_SCOPE");
+    expect(codes([L("Galantamin 4mg viên uống", { icd: "G82" })])).toContain("DRUG_INDIC_GALANTAMINE_ORAL_NOT_ALZHEIMER");
+    expect(codes([L("Galantamin 4mg viên uống", { icd: "G30" })])).not.toContain("DRUG_INDIC_GALANTAMINE_INJ_OUT_OF_SCOPE");
+  });
+  it("hai nhóm nhận diện đường dùng không chồng lấn; thiếu/mâu thuẫn đường dùng → không kết luận và đếm vào không đủ dữ liệu", () => {
+    for (const n of ["Galantamin 2,5mg/ml tiêm", "Galantamin 5mg ống", "Galantamin 4mg viên uống", "Galantamin 8mg nang", "Galantamin 4mg viên"]) {
+      const r = drugRouteOf(n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d"));
+      expect(r === "inj" || r === "oral").toBe(true);
+    }
+    const none = L("Galantamin 4mg", { icd: "G82" });
+    const both = L("Galantamin tiêm hoặc uống", { icd: "G82" });
+    const out = codes([none, both]);
+    expect(out.filter((c) => c.includes("GALANTAMINE"))).toEqual([]);
+    expect(countDrugRouteUnknown([none, both] as never)).toBe(2);
+    expect(countDrugRouteUnknown([L("Galantamin 4mg viên uống")] as never)).toBe(0);
+    // Dòng uống "Galantamin ống uống" không còn bị tính cả hai nhóm
+    expect(codes([L("Galantamin 4mg viên uống", { icd: "G82" })]).filter((c) => c.includes("GALANTAMINE"))).toEqual(["DRUG_INDIC_GALANTAMINE_ORAL_NOT_ALZHEIMER"]);
+  });
+  it("xét nghiệm Globulin máu không bị coi là Immune globulin", () => {
+    expect(codes([L("Định lượng Globulin máu", { icd: "J20" })])).not.toContain("DRUG_INDIC_IMMUNE_GLOBULIN_OUT_OF_SCOPE");
+  });
+});
+
+describe("DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS", () => {
+  const days = (n: number) => Array.from({ length: n }, (_, i) => L("Reamberin 1,5% 250ml", { order_date: addDays("2026-03-01", i), unit_price: 100000, amount: 100000 }));
+  it("12 ngày → báo, tiền = 1 ngày vượt; đúng 11 ngày → không", () => {
+    const f = run(days(12)).filter((x) => x.rule_code === "DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS");
+    expect(f).toHaveLength(1); expect(f[0].amount_at_risk).toBe(100000);
+    expect(codes(days(11))).not.toContain("DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS");
+  });
+});
+
+describe("chuyên đề tth: BNP/Pro-BNP, CK-MB, PIVKA, Coombs, Colistin theo tháng tuổi", () => {
+  it("Pro-BNP không có suy tim → báo; có suy tim → không báo", () => {
+    expect(codes([L("Xét nghiệm Pro-BNP", { icd: "J20" })])).toContain("LAB_NEED_PRO_BNP_NO_HEART_FAILURE");
+    expect(codes([L("Xét nghiệm Pro-BNP", { icd: "I50.0" })])).not.toContain("LAB_NEED_PRO_BNP_NO_HEART_FAILURE");
+    expect(codes([L("Xét nghiệm Pro-BNP")])).not.toContain("LAB_NEED_PRO_BNP_NO_HEART_FAILURE"); // thiếu ICD → không kết luận
+  });
+  it("BNP chỉ đạt khi có cả suy tim và suy thận; Pro-BNP không bị tính là BNP", () => {
+    expect(codes([L("Định lượng BNP", { icd: "I50" })])).toContain("LAB_NEED_BNP_NO_HEART_FAILURE_RENAL");
+    expect(codes([L("Định lượng BNP", { icd: "I50;N18" })])).not.toContain("LAB_NEED_BNP_NO_HEART_FAILURE_RENAL");
+    expect(codes([L("Xét nghiệm Pro-BNP", { icd: "I50" })])).not.toContain("LAB_NEED_BNP_NO_HEART_FAILURE_RENAL");
+  });
+  it("CK-MB, PIVKA, Coombs: bắt khi ICD không phù hợp, bỏ qua khi phù hợp", () => {
+    expect(codes([L("Đo hoạt độ CK-MB", { icd: "K29" })])).toContain("LAB_NEED_CKMB_NO_MYOCARDIAL_INJURY");
+    expect(codes([L("Đo hoạt độ CK-MB", { icd: "I21" })])).not.toContain("LAB_NEED_CKMB_NO_MYOCARDIAL_INJURY");
+    expect(codes([L("Định lượng PIVKA", { icd: "K29" })])).toContain("LAB_NEED_PIVKA_NO_LIVER_TUMOR");
+    expect(codes([L("Định lượng PIVKA", { icd: "C22.0" })])).not.toContain("LAB_NEED_PIVKA_NO_LIVER_TUMOR");
+    expect(codes([L("Nghiệm pháp Coombs trực tiếp", { icd: "J20" })])).toContain("LAB_NEED_COOMBS_NO_HEMOLYSIS");
+    expect(codes([L("Nghiệm pháp Coombs trực tiếp", { icd: "D59.1" })])).not.toContain("LAB_NEED_COOMBS_NO_HEMOLYSIS");
+  });
+  it("Colistin: dưới 2 tháng → báo; đúng 2 tháng trở lên hoặc thiếu ngày sinh → không báo, thiếu ngày sinh được đếm", () => {
+    const col = (birth: string | null) => L("Colistin 1 MIU tiêm", { birth_date: birth, order_date: "2026-03-10" });
+    expect(codes([col("2026-02-01")])).toContain("DRUG_AGE_COLISTIN_UNDER_2_MONTHS"); // ~1,3 tháng
+    expect(codes([col("2026-01-01")])).not.toContain("DRUG_AGE_COLISTIN_UNDER_2_MONTHS"); // ~2,3 tháng
+    expect(codes([col(null)])).not.toContain("DRUG_AGE_COLISTIN_UNDER_2_MONTHS");
+    expect(countAgeUnassessable([col(null)] as never)).toBe(1);
+  });
+});
+
+describe("TT 20/2022 PL I: mở rộng chỉ định hợp lệ", () => {
+  it("Mycophenolat: lupus/thận hư (theo PL I) không bị báo; ICD khác vẫn báo", () => {
+    for (const icd of ["M32.1", "N04.1", "N08.5"]) expect(codes([L("Mycophenolat mofetil 500mg", { icd })])).not.toContain("DRUG_INDIC_MYCOPHENOLATE_NOT_TRANSPLANT");
+    expect(codes([L("Mycophenolat mofetil 500mg", { icd: "J20" })])).toContain("DRUG_INDIC_MYCOPHENOLATE_NOT_TRANSPLANT");
+  });
+  it("Immune globulin: MIS-C (M35.8) không bị báo", () => {
+    expect(codes([L("Immune globulin 5g/100ml", { icd: "M35.8" })])).not.toContain("DRUG_INDIC_IMMUNE_GLOBULIN_OUT_OF_SCOPE");
+  });
+  it("Tacrolimus dùng ngoài (thuốc mỡ) không áp quy tắc đường uống/tiêm", () => {
+    expect(codes([L("Tacrolimus 0,1% thuốc mỡ bôi", { icd: "J20" })])).not.toContain("DRUG_INDIC_TACROLIMUS_OUT_OF_SCOPE");
+    expect(codes([L("Tacrolimus 1mg", { icd: "J20" })])).toContain("DRUG_INDIC_TACROLIMUS_OUT_OF_SCOPE");
+  });
+});
+
+describe("TH_TP*: liều tối đa theo hướng dẫn sử dụng", () => {
+  const dose = (name: string, q: number | null, days: number | null, extra: object = {}) => codes([L(name, { quantity: q, drug_days: days, ...extra } as never)]).includes("DRUG_DOSE_OVER_LABEL_MAX");
+  it("Amlodipin: 30 viên 10mg/30 ngày = 10 mg/ngày OK; 60 viên/30 ngày = 20 mg/ngày báo", () => {
+    expect(dose("Amlodipin 10mg", 30, 30)).toBe(false);
+    expect(dose("Amlodipin 10mg", 60, 30)).toBe(true);
+  });
+  it("thiếu số ngày hoặc số lượng, hoặc thuốc phối hợp → không kết luận", () => {
+    expect(dose("Amlodipin 10mg", 60, null)).toBe(false);
+    expect(dose("Amlodipin 10mg", null, 30)).toBe(false);
+    expect(dose("Amlodipin 5mg + Valsartan 80mg", 90, 30)).toBe(false);
+  });
+  it("Meloxicam 15mg và Saxagliptin 5mg: ngưỡng theo ngày", () => {
+    expect(dose("Meloxicam 15mg", 60, 30)).toBe(true); expect(dose("Meloxicam 7,5mg", 60, 30)).toBe(false);
+    expect(dose("Saxagliptin 5mg", 60, 30)).toBe(true); expect(dose("Saxagliptin 5mg", 30, 30)).toBe(false);
+  });
+  it("Azithromycin: tổng > 1.500 mg trong ca báo mức LOW, không quy tiền", () => {
+    const f = runLabDrugChecks([L("Azithromycin 500mg", { quantity: 4 } as never)] as never).find((x) => x.rule_code === "DRUG_DOSE_OVER_LABEL_MAX");
+    expect(f?.risk_level).toBe("LOW"); expect(f?.amount_at_risk ?? null).toBeNull();
+    expect(codes([L("Azithromycin 500mg", { quantity: 3 } as never)])).not.toContain("DRUG_DOSE_OVER_LABEL_MAX");
   });
 });

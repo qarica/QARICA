@@ -57,7 +57,9 @@ describe("gán khoa cho ca chưa có khoa", () => {
     const bulk = readFileSync("src/app/api/bhyt-review/bulk/route.ts", "utf8");
     expect(bulk).toContain('action === "ASSIGN_DEPARTMENT") qb = qb.is("department_id", null)');
     expect(bulk).toContain('.eq("organization_id", ctx.organizationId).eq("is_active", true)');
-    expect(bulk).toContain('up = up.is("department_id", null)');
+    const sql = readFileSync("supabase/migrations/20261214000005_bhyt_bulk_apply.sql", "utf8");
+    expect(sql).toContain("p_action <> 'ASSIGN_DEPARTMENT' or f.department_id is null");
+    expect(sql).toContain("f.organization_id = p_organization_id and f.updated_at = x.updated_at");
     expect(bulk).toContain("BHYT_REVIEW_BULK_ASSIGN_DEPT"); expect(bulk).toContain("finding_ids: ids");
   });
 });

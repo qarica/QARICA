@@ -31,7 +31,10 @@ describe("Giao diện nhập file BHYT", () => {
     expect(src).toContain("không đổi theo bộ lọc");
     const api = readFileSync("src/app/api/bhyt-review/route.ts", "utf8");
     expect(api).toContain("filtered: filteredTotals");
-    expect(api).toMatch(/applyFilters\(ctx\.admin\.from\("bhyt_review_findings"\)\.select\("department_id,amount_at_risk"\)\)/);
+    expect(api).toContain("riskTotals(allRows)");
+    expect(src).toContain("chồng lấn giữa cảnh báo BHXH");
+    expect(readFileSync("src/app/api/bhyt-review/export/route.ts", "utf8")).toContain("Chồng lấn BHXH/hệ thống");
+    expect(api).toMatch(/applyFilters\(ctx\.admin\.from\("bhyt_review_findings"\)\.select\("department_id,amount_at_risk,case_ref,rule_code"\)\)/);
   });
 });
 

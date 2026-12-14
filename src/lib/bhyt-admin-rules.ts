@@ -1,6 +1,9 @@
+import { qtyOf } from "./bhyt-excess";
+import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import { normHeader } from "./technique-sources";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 import { icdMatches } from "./bhyt-review-engine";
+import { OUTPATIENT_PRESCRIBING_KINDS, visitKind } from "./bhyt-data-quality";
 
 // Chuyên đề giám định BHYT Phụ lục 9 (dữ liệu, thủ tục hành chính) — phần kiểm tra được bằng dữ liệu dòng chi phí của HIS.
 // Các chuyên đề cần dữ liệu ngoài file (danh mục thiết bị, nhân viên y tế đa nơi, thẻ BHYT, báo cáo xuất nhập tồn phim) chưa làm ở đây.
@@ -38,16 +41,19 @@ const LONG_RX_EXCLUDE = ["E10.0", "E10.1", "E11.0", "E11.1", "E12.0", "E12.1", "
 export const isLongRxIcd = (code: string) => { const c = code.trim().toUpperCase(); return !LONG_RX_EXCLUDE.some((x) => icdMatches(c, x)) && LONG_RX_ICD_PREFIXES.some((p) => icdMatches(c, p)); };
 
 const norm = (l: ReviewLine) => normHeader(l.item_name ?? "");
-const amountOf = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
+import { lineAmount as amountOf } from "./bhyt-excess";
 const mk = (l: ReviewLine, rule_code: string, risk: FindingDraft["risk_level"], description: string): FindingDraft => ({
-  case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code, issue_type: "CAN_LAM_SANG_LAP", risk_level: risk, item_code: l.item_code, item_name: l.item_name,
+  line_id: l.line_id ?? null, case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code, issue_type: "CAN_LAM_SANG_LAP", risk_level: risk, item_code: l.item_code, item_name: l.item_name,
   order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: amountOf(l), description,
 });
 const EXAM = /^kham( |$)/;
+export const isAdminExamLine = (l: ReviewLine) => EXAM.test(norm(l));
 const HANDS_ON = /^(kham|chup|sieu am|noi soi|phau thuat|thu thuat|dien tim|dien nao|nan |bo bot|xoa bop|cham cuu|dat |rach |khau )/;
 export const MAX_EXAMS_PER_DESK_DAY = 65;
 
-export function runAdminChecks(lines: ReviewLine[]): FindingDraft[] {
+export function runAdminChecks(lines: ReviewLine[], rec?: EvidenceRecorder): FindingDraft[] {
+  const R = rec ?? new EvidenceRecorder();
+  R.ran(...Object.keys(ADMIN_RULE_CODES));
   const out: FindingDraft[] = [];
   const byCase = new Map<string, ReviewLine[]>();
   for (const l of lines) { const k = l.case_ref.toLowerCase(); byCase.set(k, [...(byCase.get(k) ?? []), l]); }
@@ -55,13 +61,15 @@ export function runAdminChecks(lines: ReviewLine[]): FindingDraft[] {
   // Xét nghiệm SARS-CoV-2 dùng mã "Virus" chung (tên dòng nêu SARS-CoV-2/COVID thì mới cảnh báo, tránh bắt nhầm xét nghiệm virus khác).
   for (const l of lines) {
     const code = (l.item_code ?? "").trim().replace(/^'/, "");
+    if (SARS_UNNAMED_CODES.has(code)) R.ok("ADMIN_SARS_COV2_UNNAMED");
     if (SARS_UNNAMED_CODES.has(code) && /(sars|cov ?2|covid|corona|ncov)/.test(norm(l))) out.push(mk(l, "ADMIN_SARS_COV2_UNNAMED", "HIGH", `Mã ${code} là mã "Virus" chung; xét nghiệm chẩn đoán SARS-CoV-2 phải dùng mã có tên cụ thể (CV 1715/BHXH-CSYT mục 4).`));
   }
 
   // TT 26/2025: số ngày dùng mỗi thuốc ngoại trú ≤ 30 (≤ 90 với bệnh thuộc Phụ lục VII).
   for (const g of byCase.values()) {
-    const vt = g.find((l) => l.visit_type)?.visit_type?.trim();
-    if (!vt || !/^0?[12]$/.test(vt)) continue;
+    const vk = visitKind(g.find((l) => l.visit_type)?.visit_type);
+    if (!OUTPATIENT_PRESCRIBING_KINDS.has(vk)) continue;
+    for (const l of g) { if (l.drug_days == null) { if (/thuoc|vien|ong|chai|goi/.test(norm(l))) R.noData("ADMIN_DRUG_DAYS_OVER_LIMIT", "Dòng thuốc ngoại trú thiếu số ngày dùng"); } else R.ok("ADMIN_DRUG_DAYS_OVER_LIMIT"); }
     const codes = [...new Set(g.flatMap((l) => (l.icd ?? "").split(/[;,|\s]+/).map((x) => x.trim().toUpperCase()).filter(Boolean)))];
     const longIcd = codes.some(isLongRxIcd);
     for (const l of g) {
@@ -80,38 +88,48 @@ export function runAdminChecks(lines: ReviewLine[]): FindingDraft[] {
   // Ngoại trú (loại KCB 02) mà mọi dòng đều là công khám.
   for (const g of byCase.values()) {
     const first = g.find((l) => l.visit_type);
-    if (!first || !/^0?2$/.test(first.visit_type!.trim())) continue;
+    if (!first) { R.noData("ADMIN_OUTPATIENT_EXAM_ONLY", "Ca không có loại KCB"); continue; }
+    if (visitKind(first.visit_type) !== "OUTPATIENT") continue;
+    // Dòng không có tên dịch vụ có thể là thuốc/dịch vụ điều trị → không đủ dữ liệu để kết luận "chỉ có công khám".
     const named = g.filter((l) => norm(l));
-    if (named.length && named.every((l) => EXAM.test(norm(l)))) out.push(mk(named[0], "ADMIN_OUTPATIENT_EXAM_ONLY", "LOW", `Loại KCB ${first.visit_type} (điều trị ngoại trú) nhưng ca chỉ có ${named.length} dòng công khám, không có thuốc/dịch vụ điều trị.`));
+    if (named.length !== g.length) R.noData("ADMIN_OUTPATIENT_EXAM_ONLY", "Ca có dòng không có tên dịch vụ"); else R.ok("ADMIN_OUTPATIENT_EXAM_ONLY");
+    if (named.length && named.length === g.length && named.every((l) => EXAM.test(norm(l)))) out.push(mk(named[0], "ADMIN_OUTPATIENT_EXAM_ONLY", "LOW", `Loại KCB ${first.visit_type} (điều trị ngoại trú) nhưng ca chỉ có ${named.length} dòng công khám, không có thuốc/dịch vụ điều trị.`));
   }
 
-  // Một người thực hiện, cùng thời điểm (đến phút), từ hai người bệnh trở lên.
+  // Một người thực hiện, cùng thời điểm THỰC HIỆN (NGAY_TH_YL đến phút), từ hai người bệnh trở lên. Giờ chỉ định (NGAY_YL) không thay được giờ thực hiện.
   const slots = new Map<string, ReviewLine[]>();
   for (const l of lines) {
-    if (!l.performing_staff || !l.order_at || l.order_at.length <= 10 || !HANDS_ON.test(norm(l))) continue;
-    const k = `${l.performing_staff.trim().toLowerCase()}|${l.order_at}`;
+    if (l.performing_staff && HANDS_ON.test(norm(l))) { if (!l.exec_at || l.exec_at.length <= 10) R.noData("ADMIN_STAFF_SAME_TIME_MULTI_PATIENT", "Thiếu giờ THỰC HIỆN đến phút (NGAY_TH_YL); không thay bằng giờ chỉ định NGAY_YL"); else if (!l.patient_code) R.noData("ADMIN_STAFF_SAME_TIME_MULTI_PATIENT", "Thiếu mã người bệnh"); else R.ok("ADMIN_STAFF_SAME_TIME_MULTI_PATIENT"); }
+    if (!l.performing_staff || !l.exec_at || l.exec_at.length <= 10 || !HANDS_ON.test(norm(l))) continue;
+    const k = `${l.performing_staff.trim().toLowerCase()}|${l.exec_at}`;
     slots.set(k, [...(slots.get(k) ?? []), l]);
   }
-  for (const ls of slots.values()) {
-    const cases = new Set(ls.map((l) => l.case_ref.toLowerCase()));
+  for (let ls of slots.values()) {
+    // Người bệnh khác nhau chỉ xác định bằng MÃ NGƯỜI BỆNH; MA_LK khác nhau có thể vẫn là một người (nhiều đợt). Thiếu MA_BN → không kết luận.
+    ls = ls.filter((l) => !!l.patient_code);
+    const cases = new Set(ls.map((l) => l.patient_code!.toLowerCase()));
     if (cases.size < 2) continue;
     const seen = new Set<string>();
-    for (const l of ls) { const c = l.case_ref.toLowerCase(); if (seen.has(c)) continue; seen.add(c); if (seen.size > 1) out.push(mk(l, "ADMIN_STAFF_SAME_TIME_MULTI_PATIENT", "MEDIUM", `${l.performing_staff} thực hiện "${l.item_name}" lúc ${(l.order_at ?? "").replace("T", " ")} trong khi cùng thời điểm đã có ${cases.size} người bệnh khác nhau (thời điểm y lệnh làm gần đúng thời điểm thực hiện).`)); }
+    for (const l of ls) { const c = l.patient_code!.toLowerCase(); if (seen.has(c)) continue; seen.add(c); if (seen.size > 1) out.push(mk(l, "ADMIN_STAFF_SAME_TIME_MULTI_PATIENT", "MEDIUM", `${l.performing_staff} thực hiện "${l.item_name}" lúc ${(l.exec_at ?? "").replace("T", " ")} trong khi cùng thời điểm đã có ${cases.size} người bệnh khác nhau (thời điểm y lệnh làm gần đúng thời điểm thực hiện).`)); }
   }
 
   // Công khám của một bàn khám (người khám + khoa) trong một ngày.
   const desks = new Map<string, ReviewLine[]>();
   for (const l of lines) {
-    if (!EXAM.test(norm(l)) || !l.order_date) continue;
-    const who = (l.performing_staff ?? l.ordering_staff ?? "").trim().toLowerCase(); if (!who) continue;
+    if (!EXAM.test(norm(l))) continue;
+    const who = (l.performing_staff ?? l.ordering_staff ?? "").trim().toLowerCase();
+    if (!l.order_date || !who) { R.noData("ADMIN_EXAM_OVER_65_PER_DESK", !l.order_date ? "Công khám thiếu ngày" : "Công khám thiếu người khám"); continue; }
+    R.ok("ADMIN_EXAM_OVER_65_PER_DESK");
     const k = `${who}|${(l.department ?? "").toLowerCase()}|${l.order_date}`;
     desks.set(k, [...(desks.get(k) ?? []), l]);
   }
-  for (const ls of desks.values()) {
-    const qty = ls.reduce((n, l) => n + (l.quantity ?? 1), 0);
+  for (const ls0 of desks.values()) {
+    // Lượt thứ 66 trở đi theo TRÌNH TỰ THỜI GIAN (giờ y lệnh nếu có, rồi mã dòng) — không theo thứ tự dòng trong file, để kết quả không phụ thuộc cách sắp/chia file.
+    const ls = [...ls0].sort((a, b) => ((a.order_at ?? a.order_date ?? "") < (b.order_at ?? b.order_date ?? "") ? -1 : (a.order_at ?? a.order_date ?? "") > (b.order_at ?? b.order_date ?? "") ? 1 : (a.line_id ?? "") < (b.line_id ?? "") ? -1 : (a.line_id ?? "") > (b.line_id ?? "") ? 1 : 0));
+    const qty = ls.reduce((n, l) => n + (qtyOf(l) ?? 0), 0); // cận dưới: dòng thiếu số lượng không được đếm
     if (qty <= MAX_EXAMS_PER_DESK_DAY) continue;
     let run = 0;
-    for (const l of ls) { run += l.quantity ?? 1; if (run > MAX_EXAMS_PER_DESK_DAY) out.push({ ...mk(l, "ADMIN_EXAM_OVER_65_PER_DESK", "MEDIUM", `Bàn khám của ${l.performing_staff ?? l.ordering_staff} ngày ${l.order_date} có ${qty} lượt khám, vượt ${MAX_EXAMS_PER_DESK_DAY}/ngày; dòng này là lượt thứ ${run} (CV 285: thanh toán 50% giá khám từ lượt 66).`), amount_at_risk: ((amountOf(l) ?? 0) / 2) || null }); }
+    for (const l of ls) { const q = qtyOf(l); if (q === null) continue; const before = run; run += q; if (run > MAX_EXAMS_PER_DESK_DAY) out.push({ ...mk(l, "ADMIN_EXAM_OVER_65_PER_DESK", "MEDIUM", `Bàn khám của ${l.performing_staff ?? l.ordering_staff} ngày ${l.order_date} có ${qty} lượt khám, vượt ${MAX_EXAMS_PER_DESK_DAY}/ngày; dòng này là lượt thứ ${run} (CV 285: thanh toán 50% giá khám từ lượt 66).`), amount_at_risk: amountOf(l) === null ? null : (Math.round((amountOf(l)! * (run - Math.max(before, MAX_EXAMS_PER_DESK_DAY))) / q / 2) || null) }); } /* chỉ phần lượt vượt 65 của dòng bị 50% */
   }
 
   const uniq = new Map<string, FindingDraft>();
@@ -125,4 +143,9 @@ export function dropDuplicateExamCapacity<T extends { rule_code: string; case_re
   const key = (f: T) => `${f.case_ref.toLowerCase()}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}`;
   const admin = new Set(drafts.filter((f) => f.rule_code === "ADMIN_EXAM_OVER_65_PER_DESK").map(key));
   return drafts.filter((f) => !(f.rule_code === "EXAM_OVER_CAPACITY" && admin.has(key(f))));
+}
+
+/** Số dòng thao tác của quy tắc ADMIN_STAFF_SAME_TIME_MULTI_PATIENT không đánh giá được vì thiếu mã người bệnh. */
+export function countStaffSameTimeUnassessable(lines: ReviewLine[]): number {
+  return lines.filter((l) => l.performing_staff && l.exec_at && l.exec_at.length > 10 && HANDS_ON.test(norm(l)) && !l.patient_code).length;
 }

@@ -1,6 +1,9 @@
 import { normHeader } from "./technique-sources";
 import { csvToRows } from "./xlsx-rows";
-import { findLinesHeader, itemCodeColumns, departmentColumns, locateColumns } from "./bhyt-review-engine";
+import { planCross, type CrossIndexEntry } from "./bhyt-cross-partition";
+import { aliasColumns, findLinesHeader, itemCodeColumns, itemNameColumns, departmentColumns, limitMatches, locateColumns, LINE_ALIASES, SRC_ROW_HEADER, type ReviewLimit } from "./bhyt-review-engine";
+import type { CrossFamily } from "./bhyt-coverage";
+import { maNhomKind } from "./bhyt-ma-nhom";
 import { locateXmlColumns } from "./bhyt-xml-standard";
 
 // Đọc file xuất từ HIS ngay trên trình duyệt rồi gửi lên theo từng phần nhỏ: file lớn (hàng chục nghìn dòng) vượt giới hạn 4,5 MB
@@ -54,6 +57,7 @@ export function chunkRows(rows: unknown[][], opts: { maxRows?: number; maxBytes?
   const cols = locateColumns(rows[h] ?? []);
   // Có mã người bệnh: gom mọi lượt của cùng một người vào một lô (để dò khoảng cách giữa các lần khám); không thì gom theo ca.
   const caseIdx = cols.patient_code ?? cols.case_ref;
+  const refIdx = cols.case_ref;
   const chunks: unknown[][][] = [];
   let cur: unknown[][] = [], bytes = 0;
   const caseOf = (r: unknown[]) => (caseIdx === undefined ? "" : String(r?.[caseIdx] ?? "").trim());
@@ -65,21 +69,131 @@ export function chunkRows(rows: unknown[][], opts: { maxRows?: number; maxBytes?
     const prev = cur[cur.length - 1];
     const overflow = cur.length >= maxRows || bytes + size > maxBytes;
     const hardOverflow = cur.length >= maxRows * 3 || bytes + size > maxBytes * 2; // một ca quá lớn: buộc phải cắt
-    if (cur.length && ((overflow && (!prev || caseOf(prev) !== caseOf(r))) || hardOverflow)) { chunks.push([...header, ...cur]); cur = []; bytes = 0; }
+    // Cắt cứng (một người bệnh quá lớn) vẫn không được cắt ngang MỘT CA (MA_LK): chỉ cắt ở ranh giới ca.
+    const sameRef = !!prev && refIdx !== undefined && String(prev[refIdx] ?? "").trim() === String(r[refIdx] ?? "").trim();
+    if (cur.length && ((overflow && (!prev || caseOf(prev) !== caseOf(r))) || (hardOverflow && !sameRef))) { chunks.push([...header, ...cur]); cur = []; bytes = 0; }
     cur.push(r); bytes += size;
   }
   if (cur.length) chunks.push([...header, ...cur]);
   return chunks;
 }
 
+/**
+ * Tập dòng cần cho các quy tắc LIÊN NGƯỜI BỆNH (giường ghép/công suất giường, nhân sự trùng giờ, công suất khám): dòng có người thực hiện/chỉ định,
+ * dòng thuộc nhóm giường/khám theo MA_NHOM, dòng có mã giường hoặc tên chứa "giường"/"khám". Chọn dư còn hơn thiếu: quy tắc phía máy chủ tự quyết định.
+ * Trả null nếu tập quá lớn để gửi trong MỘT lần (khi đó phải báo rõ là chưa đánh giá toàn file).
+ */
+export function selectCrossRows(allRows: unknown[][][], maxBytes = 3_500_000): unknown[][] | null {
+  const first = allRows.find((c) => c.length);
+  if (!first) return null;
+  const h = findLinesHeader(first); const header = first.slice(0, h + 1);
+  const hdr = first[h] ?? []; const cols = locateColumns(hdr);
+  const staff = [...aliasColumns(hdr, LINE_ALIASES.performing_staff), ...aliasColumns(hdr, LINE_ALIASES.ordering_staff)];
+  const names = itemNameColumns(hdr);
+  const out: unknown[][] = []; let bytes = 0;
+  for (const c of allRows) for (const r of c.slice(findLinesHeader(c) + 1)) {
+    if (!r) continue;
+    const g = cols.group_code === undefined ? "" : maNhomKind(r[cols.group_code]);
+    const bedish = g === "BED" || g === "EXAM" || (cols.bed_code !== undefined && String(r[cols.bed_code] ?? "").trim() !== "") || names.some((i) => /giuong|kham/.test(normHeader(String(r[i] ?? ""))));
+    const hasStaff = staff.some((i) => String(r[i] ?? "").trim() !== "");
+    if (!bedish && !hasStaff) continue;
+    bytes += JSON.stringify(r).length; if (bytes > maxBytes) return null;
+    out.push(r);
+  }
+  return [...header, ...out];
+}
+
+export type CrossRequest = { family: CrossFamily; rows: unknown[][]; own?: { from: string; to: string } };
+/**
+ * Lượt gọi "liên người bệnh" theo người thực hiện (họ staff): mỗi nhóm một người độc lập; mỗi lượt ≤ maxBytes; một người quá nhiều dòng → skipped (ghi rõ, không bỏ lặng).
+ * Các họ giường/công suất/công khám/hạn mức dùng `buildPartitionRequests` với chỉ mục khóa do máy chủ trả về.
+ */
+/** Cắt các dòng của MỘT người theo ngày: mỗi phần ≤ maxBytes, mang theo ngày liền trước; null nếu một ngày (cùng ngày liền trước) vẫn quá lớn hoặc không có cột ngày. */
+export function splitStaffByDay(rows: unknown[][], dateIdx: number | undefined, maxBytes: number): unknown[][][] | null {
+  if (dateIdx === undefined) return null;
+  const sz = (r: unknown[]) => JSON.stringify(r).length;
+  const byDay = new Map<string, unknown[][]>();
+  for (const r of rows) { const raw = String(r[dateIdx] ?? "").trim(); const d = /^\d{8,14}$/.test(raw) ? raw.slice(0, 8) : raw.slice(0, 10); if (!d) return null; byDay.set(d, [...(byDay.get(d) ?? []), r]); }
+  const days = [...byDay.keys()].sort();
+  const parts: unknown[][][] = []; let cur: unknown[][] = []; let bytes = 0; let prevDay: unknown[][] = [];
+  for (const d of days) {
+    const rs = byDay.get(d)!; const b = rs.reduce((n, r) => n + sz(r), 0);
+    const pb = prevDay.reduce((n, r) => n + sz(r), 0);
+    if (b + pb > maxBytes) return null;
+    if (cur.length && bytes + b > maxBytes) { parts.push(cur); cur = [...prevDay]; bytes = pb; }
+    cur.push(...rs); bytes += b; prevDay = rs;
+  }
+  if (cur.length) parts.push(cur);
+  return parts;
+}
+
+export function buildCrossRequests(allRows: unknown[][][], opts: { maxBytes?: number } = {}): { requests: CrossRequest[]; skipped: { family: CrossFamily; reason: string }[] } {
+  const maxBytes = opts.maxBytes ?? 3_500_000;
+  const first = allRows.find((c) => c.length);
+  if (!first) return { requests: [], skipped: [] };
+  const h = findLinesHeader(first); const header = first.slice(0, h + 1);
+  const hdr = first[h] ?? [];
+  const cols = locateColumns(hdr);
+  const perf = aliasColumns(hdr, LINE_ALIASES.performing_staff);
+  const cell = (r: unknown[], idx: number[]) => { for (const i of idx) { const v = String(r[i] ?? "").trim(); if (v) return v; } return ""; };
+  const byStaff = new Map<string, unknown[][]>();
+  for (const c of allRows) for (const r of c.slice(findLinesHeader(c) + 1)) {
+    if (!r) continue;
+    const p = cell(r, perf).toLowerCase();
+    if (p) byStaff.set(p, [...(byStaff.get(p) ?? []), r]);
+  }
+  const requests: CrossRequest[] = []; const skipped: { family: CrossFamily; reason: string }[] = [];
+  const size = (rows: unknown[][]) => rows.reduce((n, r) => n + JSON.stringify(r).length, 0);
+  let cur: unknown[][] = []; let curBytes = 0;
+  const flush = () => { if (cur.length) requests.push({ family: "staff", rows: [...header, ...cur] }); cur = []; curBytes = 0; };
+  for (const [, rows] of [...byStaff].sort((a, b) => a[0].localeCompare(b[0]))) {
+    const b = size(rows);
+    if (b > maxBytes) {
+      // Quy tắc theo người thực hiện (trùng giờ/công suất) chỉ so sánh trong cùng ngày hoặc ngày liền kề → cắt theo ngày, mỗi phần mang theo ngày liền trước (phát hiện trùng giữa các phần được khử trùng ở máy chủ).
+      const parts = splitStaffByDay(rows, cols.order_date ?? cols.exec_date, maxBytes);
+      if (!parts) { skipped.push({ family: "staff", reason: "Một người thực hiện có quá nhiều dòng trong MỘT ngày để gửi trong một lượt" }); continue; }
+      flush(); for (const pr of parts) requests.push({ family: "staff", rows: [...header, ...pr] });
+      continue;
+    }
+    if (curBytes + b > maxBytes) flush();
+    cur.push(...rows); curBytes += b;
+  }
+  flush();
+  return { requests, skipped };
+}
+
+/** Dựng các lượt giường/công suất/công khám/hạn mức từ chỉ mục khóa của máy chủ (`index` gộp từ các lượt local). Dòng thiếu mã dòng gốc không thể ánh xạ → báo skipped. */
+export function buildPartitionRequests(allRows: unknown[][][], index: CrossIndexEntry[], opts: { maxBytes?: number } = {}): { requests: CrossRequest[]; skipped: { family: CrossFamily; reason: string }[] } {
+  const maxBytes = opts.maxBytes ?? 3_500_000;
+  const first = allRows.find((c) => c.length);
+  if (!first) return { requests: [], skipped: [] };
+  const header = first.slice(0, findLinesHeader(first) + 1);
+  const bySrc = new Map<string, unknown[]>(); const sizeOf = new Map<string, number>();
+  for (const c of allRows) {
+    const hh = findLinesHeader(c); const src = (c[hh] ?? []).findIndex((x) => String(x ?? "").trim() === SRC_ROW_HEADER);
+    if (src < 0) continue;
+    for (const r of c.slice(hh + 1)) { const k = String(r?.[src] ?? "").trim(); if (k) { bySrc.set(k, r); sizeOf.set(k, JSON.stringify(r).length); } }
+  }
+  const plan = planCross(index, (k) => sizeOf.get(k) ?? 0, maxBytes);
+  const requests: CrossRequest[] = plan.items.map((it) => ({ family: it.family, own: it.own, rows: [...header, ...it.srcs.map((k) => bySrc.get(k)).filter((r): r is unknown[] => !!r)] }));
+  return { requests, skipped: plan.skipped };
+}
+
 /** Bỏ các cột mà bộ quy tắc không đọc (file XML3 của BHXH có ~107 cột, chỉ ~20 cột được dùng): payload gửi lên nhỏ hơn nhiều lần nên ít phần hơn, tải lên nhanh hơn. Giữ nguyên mọi cột nhận diện được (dòng dịch vụ, mã, chuẩn XML), nên kết quả rà soát không đổi. */
 export function pruneUnusedColumns(rows: unknown[][]): unknown[][] {
   const h = findLinesHeader(rows);
   const header = rows[h] ?? [];
-  const keep = new Set<number>([...Object.values(locateColumns(header)), ...itemCodeColumns(header), ...departmentColumns(header), ...Object.values(locateXmlColumns(header))].filter((i): i is number => typeof i === "number"));
+  const srcIdx = header.findIndex((c) => String(c ?? "").trim() === SRC_ROW_HEADER);
+  const keep = new Set<number>([...(srcIdx >= 0 ? [srcIdx] : []), ...Object.values(locateColumns(header)), ...itemCodeColumns(header), ...departmentColumns(header), ...itemNameColumns(header), ...aliasColumns(header, LINE_ALIASES.performing_staff), ...aliasColumns(header, LINE_ALIASES.ordering_staff), ...Object.values(locateXmlColumns(header))].filter((i): i is number => typeof i === "number"));
   if (!keep.size || keep.size >= header.length) return rows;
   const idx = [...keep].sort((a, b) => a - b);
   return rows.map((r) => (r ? idx.map((i) => r[i] ?? null) : r));
+}
+
+/** Gắn số thứ tự dòng GỐC của file vào cột kỹ thuật (trước redact/prune/chia lô) để mỗi dòng chi phí có định danh ổn định, không phụ thuộc cách chia lô. `sheetKey` phân biệt nhiều sheet. */
+export function tagSourceRows(rows: unknown[][], sheetKey: string | number = 0): unknown[][] {
+  const h = findLinesHeader(rows);
+  return rows.map((r, i) => (i < h ? r : i === h ? [...(r ?? []), SRC_ROW_HEADER] : r ? [...r, r.some((c) => String(c ?? "").trim()) ? `${sheetKey}.${i + 1}` : ""] : r));
 }
 
 /** Trình duyệt: đọc .xlsx/.csv thành dòng ô. */

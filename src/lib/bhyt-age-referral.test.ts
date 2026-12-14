@@ -5,7 +5,7 @@ import { parseReviewLines, type ReviewLine } from "./bhyt-review-engine";
 import { matchReferralOneYear, oneYearExpiry, isOneYearPaper, REFERRAL_ONE_YEAR_APPENDIX_II, REFERRAL_ONE_YEAR_ICD } from "./bhyt-referral-one-year";
 import { runXmlStandardChecks, type XmlExtras } from "./bhyt-xml-standard";
 
-const base = { case_ref: "C1", department: "K", icd: "M15", quantity: 1, unit_price: 1, amount: 1, order_date: "2026-10-10", admit_date: "2026-10-10", item_code: "T1", item_name: "Diacerein 50mg", group_code: "3" } as ReviewLine;
+const base = { case_ref: "C1", department: "K", icd: "M17", quantity: 1, unit_price: 1, amount: 1, order_date: "2026-10-10", admit_date: "2026-10-10", item_code: "T1", item_name: "Diacerein 50mg", group_code: "3" } as ReviewLine;
 const rules = (o: Partial<ReviewLine>) => runLabDrugChecks([{ ...base, ...o }]).map((d) => d.rule_code);
 
 describe("quy tắc theo tuổi: ngày sinh ưu tiên, tuổi tính sẵn dự phòng, thiếu cả hai thì đếm vào tổng kết", () => {

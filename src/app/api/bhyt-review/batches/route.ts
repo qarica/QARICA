@@ -1,29 +1,33 @@
+import { verifyAndMergeParts } from "@/lib/bhyt-evidence-token";
+import { getServerSupabaseSecret } from "@/lib/env";
 import { NextResponse } from "next/server";
 import { clean } from "@/lib/bhyt-review";
 import { BATCH_KINDS, OBJECT_TYPES, PERIOD_OPTIONAL, isPeriod } from "@/lib/bhyt-batches";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
+import { fetchAllRows } from "@/lib/bhyt-async";
+import { buildRunReport } from "@/lib/bhyt-run-report";
 
 // Danh sách lô nhập (kèm số ca) — người xem theo khoa chỉ thấy lô có ca của khoa mình (qua số ca đã lọc theo phạm vi).
 export async function GET(request: Request) {
   const ctx = await bhytApiContext("bhyt_review.view");
   if (!ctx.ok) return ctx.response;
-  const id = clean(new URL(request.url).searchParams.get("id"));
-  const { data, error } = await ctx.admin.from("bhyt_import_batches").select("id,kind,label,period,source_file,object_type,rows_checked,created_at").eq("organization_id", ctx.organizationId).order("created_at", { ascending: false }).limit(300);
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  const batches = (data ?? []) as any[];
   if (!ctx.scope.all) return NextResponse.json({ ok: true, batches: [] });
+  const id = clean(new URL(request.url).searchParams.get("id"));
+  let batches: any[];
+  const loadBatches = (withReport: boolean) => fetchAllRows<any>("danh sách lô nhập", (x, y) => ctx.admin.from("bhyt_import_batches").select(withReport ? "id,kind,label,period,source_file,object_type,rows_checked,created_at,run_report" : "id,kind,label,period,source_file,object_type,rows_checked,created_at").eq("organization_id", ctx.organizationId).order("created_at", { ascending: false }).order("id").range(x, y));
+  // run_report chỉ có sau khi áp migration 20261213000005; chưa có → tải lại không cột đó (lô cũ vẫn hiển thị).
+  try { try { batches = await loadBatches(true); } catch { batches = await loadBatches(false); } }
+  catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : "Không tải được danh sách lô nhập." }, { status: 400 }); }
   const counts = await Promise.all(batches.map(async (b) => { const { count } = await ctx.admin.from("bhyt_review_findings").select("id", { count: "exact", head: true }).eq("organization_id", ctx.organizationId).eq("batch_id", b.id); return count ?? 0; }));
   const out = batches.map((b, i) => ({ ...b, finding_count: counts[i] }));
   // Nhóm lỗi trong một lô (mỗi sheet BHXH / mỗi quy tắc là một nhóm), theo thứ tự dòng đầu tiên của nhóm trong file.
   let groups: { rule_code: string | null; n: number; amount: number; first_row: number }[] | undefined;
   if (id) {
     const map = new Map<string, { rule_code: string | null; n: number; amount: number; first_row: number }>();
-    for (let from = 0; from < 30000; from += 1000) {
-      const { data: part, error: e2 } = await ctx.admin.from("bhyt_review_findings").select("rule_code,amount_at_risk,source_row_no").eq("organization_id", ctx.organizationId).eq("batch_id", id).order("source_row_no").range(from, from + 999);
-      if (e2) return NextResponse.json({ error: e2.message }, { status: 400 });
-      for (const r of (part ?? []) as any[]) { const k = r.rule_code ?? ""; const g = map.get(k) ?? { rule_code: r.rule_code, n: 0, amount: 0, first_row: r.source_row_no ?? 0 }; g.n++; g.amount += r.amount_at_risk ?? 0; map.set(k, g); }
-      if ((part ?? []).length < 1000) break;
-    }
+    let part: any[];
+    try { part = await fetchAllRows<any>("phát hiện của lô", (x, y) => ctx.admin.from("bhyt_review_findings").select("rule_code,amount_at_risk,source_row_no").eq("organization_id", ctx.organizationId).eq("batch_id", id).order("source_row_no").order("id").range(x, y)); }
+    catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : "Không tải được phát hiện của lô." }, { status: 400 }); }
+    for (const r of part) { const k = r.rule_code ?? ""; const g = map.get(k) ?? { rule_code: r.rule_code, n: 0, amount: 0, first_row: r.source_row_no ?? 0 }; g.n++; g.amount += r.amount_at_risk ?? 0; map.set(k, g); }
     groups = [...map.values()].sort((a, b) => a.first_row - b.first_row);
   }
   return NextResponse.json({ ok: true, batches: out, groups });
@@ -56,9 +60,70 @@ export async function PATCH(request: Request) {
   if (!ctx.ok) return ctx.response;
   const b = await request.json().catch(() => ({}));
   const id = clean(b.id);
+  const hasRows = b.rows_checked !== undefined && b.rows_checked !== null;
   const rows = Math.floor(Number(b.rows_checked));
-  if (!id || !Number.isFinite(rows) || rows < 0) return NextResponse.json({ error: "Dữ liệu không hợp lệ." }, { status: 400 });
-  const { error } = await ctx.admin.from("bhyt_import_batches").update({ rows_checked: rows }).eq("id", id).eq("organization_id", ctx.organizationId);
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  return NextResponse.json({ ok: true });
+  if (!id || (hasRows && (!Number.isFinite(rows) || rows < 0)) || (!hasRows && !(b.integrity && typeof b.integrity === "object"))) return NextResponse.json({ error: "Dữ liệu không hợp lệ." }, { status: 400 });
+  if (hasRows) {
+    const { error } = await ctx.admin.from("bhyt_import_batches").update({ rows_checked: rows }).eq("id", id).eq("organization_id", ctx.organizationId);
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  }
+  // Phạm vi kiểm tra theo lô: máy chủ TỰ dựng báo cáo (không tin báo cáo do trình duyệt gửi), chỉ nhận số đếm theo quy tắc + độ phủ. Cột chưa có (chưa áp migration) → bỏ qua, lô vẫn lưu bình thường.
+  let runReportSaved = false;
+  if (b.by_rule && typeof b.by_rule === "object") {
+    const byRule: Record<string, number> = {};
+    for (const [k, v] of Object.entries(b.by_rule as Record<string, unknown>)) { const n = Number(v); if (Number.isFinite(n) && n > 0 && k.length < 80) byRule[k] = Math.floor(n); }
+    // Bằng chứng KHÔNG lấy từ số liệu trình duyệt tự khai: chỉ nhận các phần do máy chủ ký, xác minh chữ ký + tổ chức + trùng lặp, rồi cộng gộp tại đây.
+    let ver: ReturnType<typeof verifyAndMergeParts> | null = null;
+    try { ver = Array.isArray(b.parts) && b.parts.length ? verifyAndMergeParts(getServerSupabaseSecret(), ctx.organizationId, b.parts, id) : null; } catch { ver = null; }
+    const evaluated = ver ? ver.evidence : {};
+    if (ver) { for (const k of Object.keys(byRule)) delete byRule[k]; for (const [k, n] of Object.entries(ver.byRule)) if (n > 0) byRule[k] = Math.floor(n); }
+    const cov = b.coverage && typeof b.coverage === "object" ? (b.coverage as { reference_missing?: unknown; insufficient_data?: unknown }) : null;
+    const arr = <T,>(x: unknown, ok: (v: any) => boolean): T[] => (Array.isArray(x) ? (x as any[]).filter(ok).slice(0, 200) : []) as T[];
+    const coverage = {
+      reference_missing: arr<{ rule_codes: string[]; reason: string }>(cov?.reference_missing, (g) => Array.isArray(g?.rule_codes) && typeof g?.reason === "string").map((g) => ({ rule_codes: g.rule_codes.map(String).slice(0, 100), reason: g.reason.slice(0, 500) })),
+      insufficient_data: arr<{ key: string; count: number; reason: string }>(cov?.insufficient_data, (d) => typeof d?.key === "string" && Number.isFinite(Number(d?.count))).map((d) => ({ key: d.key.slice(0, 80), count: Number(d.count), reason: String(d.reason ?? "").slice(0, 500) })),
+    };
+    const ig = b.integrity && typeof b.integrity === "object" ? (b.integrity as { complete?: unknown; reason?: unknown }) : null;
+    let integrity = ig ? { complete: ig.complete === true, ...(typeof ig.reason === "string" ? { reason: ig.reason.slice(0, 500) } : {}) } : undefined;
+    // Máy chủ đối soát lại với các phần đã ký: chỉ có thể HẠ "đầy đủ" xuống "chưa đủ", không bao giờ nâng lên.
+    const downgrade = (reason: string) => { integrity = { complete: false, reason }; };
+    if (!ver) downgrade("Không có bằng chứng thực thi đã ký của máy chủ cho lần nhập này (lô nhập bằng phiên bản cũ hoặc bị can thiệp).");
+    else if (ver.rejected > 0) downgrade(`${ver.rejected} phần bằng chứng không hợp lệ (sai chữ ký/tổ chức/bộ đếm mâu thuẫn).`);
+    else if (!ver.localComplete) downgrade(`Máy chủ chỉ nhận đủ ${ver.localParts}/${ver.localTotal || "?"} phần dữ liệu cục bộ.`);
+    else if (!ver.crossComplete) downgrade("Máy chủ chưa nhận đủ các phần kiểm tra liên người bệnh.");
+    else if (ver.configHashes.length > 1) downgrade("Cấu hình/danh mục thay đổi giữa các phần của lần nhập; cần nhập lại.");
+    let st: { rule_code: string }[];
+    // Không đọc đủ danh sách quy tắc đang tắt thì KHÔNG lưu báo cáo (tránh báo cáo coi quy tắc đã tắt là đã chạy).
+    try { st = await fetchAllRows<{ rule_code: string }>("quy tắc đã tắt", (a, c) => ctx.admin.from("bhyt_review_rule_settings").select("rule_code").eq("organization_id", ctx.organizationId).eq("enabled", false).order("rule_code").range(a, c)); }
+    catch { return NextResponse.json({ ok: true, run_report_saved: false }); }
+    // Dấu vết danh mục dùng cho kiểm tra (số bản ghi tại thời điểm lưu) — ghi vào ảnh chụp cấu hình của báo cáo.
+    const catalog: Record<string, number> = {};
+    for (const t of ["technique_source_records", "technique_department_approvals", "bhyt_vtyt_catalog"]) { const r = await ctx.admin.from(t).select("id", { count: "exact", head: true }).eq("organization_id", ctx.organizationId); if (!r.error && r.count !== null) catalog[t] = r.count; }
+    const report = buildRunReport({ byRule, coverage, disabledRules: st.map((x) => x.rule_code), integrity, evaluated, config: { hashes: ver?.configHashes ?? [], catalog }, commit: process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || "unknown" });
+    const r2 = await ctx.admin.from("bhyt_import_batches").update({ run_report: report }).eq("id", id).eq("organization_id", ctx.organizationId);
+    runReportSaved = !r2.error;
+  }
+  return NextResponse.json({ ok: true, run_report_saved: runReportSaved });
+}
+
+// Xóa MỘT lô nhập: chỉ xóa dữ liệu vận hành của đúng lô này (các phát hiện có batch_id đó + chính dòng lô), trong đúng tổ chức.
+// KHÔNG đụng tới danh mục dùng chung/cấu hình (quy tắc, mã khoa, danh mục tham chiếu, cài đặt quy tắc) hay lô/dữ liệu của tổ chức khác. Cần quyền quản lý và phạm vi toàn viện; phải gửi confirm = đúng tên lô.
+export async function DELETE(request: Request) {
+  const ctx = await bhytApiContext("bhyt_review.manage");
+  if (!ctx.ok) return ctx.response;
+  if (!ctx.scope.all) return NextResponse.json({ error: "Chỉ người có phạm vi toàn viện mới được xóa lô nhập." }, { status: 403 });
+  const b = await request.json().catch(() => ({}));
+  const id = clean(b.id);
+  if (!id) return NextResponse.json({ error: "Thiếu mã lô." }, { status: 400 });
+  const { data: batch } = await ctx.admin.from("bhyt_import_batches").select("id,label,kind,period,source_file").eq("id", id).eq("organization_id", ctx.organizationId).maybeSingle();
+  if (!batch) return NextResponse.json({ error: "Không tìm thấy lô nhập." }, { status: 404 });
+  if (clean(b.confirm) !== String(batch.label)) return NextResponse.json({ error: "Gõ đúng tên lô để xác nhận xóa." }, { status: 400 });
+  const { count } = await ctx.admin.from("bhyt_review_findings").select("id", { count: "exact", head: true }).eq("organization_id", ctx.organizationId).eq("batch_id", id);
+  await bhytAudit(ctx.admin, ctx.user.id, id, "BHYT_BATCH_DELETE", { label: batch.label, kind: batch.kind, period: batch.period, source_file: batch.source_file, findings: count ?? 0 }, null, "Xóa lô nhập sổ rà soát BHYT (chỉ dữ liệu vận hành của lô).");
+  // Một câu lệnh DUY NHẤT xóa dòng lô: khóa ngoại bhyt_review_findings.batch_id là ON DELETE CASCADE (đã kiểm tra trên CSDL sống: confdeltype = 'c'),
+  // nên phát hiện của lô bị xóa cùng giao dịch → không thể rơi vào trạng thái "đã xóa phát hiện nhưng còn dòng lô" hoặc ngược lại.
+  const delBatch = await ctx.admin.from("bhyt_import_batches").delete().eq("id", id).eq("organization_id", ctx.organizationId).select("id");
+  if (delBatch.error) return NextResponse.json({ error: "Không xóa được lô; dữ liệu được giữ nguyên." }, { status: 400 });
+  if (!delBatch.data?.length) return NextResponse.json({ error: "Không tìm thấy lô nhập." }, { status: 404 });
+  return NextResponse.json({ ok: true, deleted_findings: count ?? 0 });
 }

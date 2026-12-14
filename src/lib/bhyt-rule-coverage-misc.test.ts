@@ -36,10 +36,10 @@ describe("REF_VTYT_NOT_IN_CATALOG", () => {
   const run = (lines: object[], items: object[]) => runReferenceChecks(lines as never, { items: items as never }).map((f) => f.rule_code);
   it("bắt VTYT không có trong danh mục khi danh mục đã nạp; không bắt khi mã có trong danh mục, khi chưa nạp danh mục, hoặc khi không phải nhóm VTYT", () => {
     const cat = [item("VTYT_CATALOG", "V1")];
-    expect(run([L("V9", "9")], cat)).toContain("REF_VTYT_NOT_IN_CATALOG");
-    expect(run([L("V1", "9")], cat)).not.toContain("REF_VTYT_NOT_IN_CATALOG");
-    expect(run([L("V9", "9")], [])).not.toContain("REF_VTYT_NOT_IN_CATALOG");
-    expect(run([L("V9", "3")], cat)).not.toContain("REF_VTYT_NOT_IN_CATALOG");
+    expect(run([L("V9", "10")], cat)).toContain("REF_VTYT_NOT_IN_CATALOG");
+    expect(run([L("V1", "10")], cat)).not.toContain("REF_VTYT_NOT_IN_CATALOG");
+    expect(run([L("V9", "10")], [])).not.toContain("REF_VTYT_NOT_IN_CATALOG");
+    expect(run([L("V9", "4")], cat)).not.toContain("REF_VTYT_NOT_IN_CATALOG");
   });
 });
 
@@ -66,7 +66,7 @@ describe("REF_STAFF_OUT_OF_SCOPE", () => {
     expect(calls).toEqual([["P2", "TECH-A"]]);
   });
   it("route import dùng hàm này", () => {
-    expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain("runStaffScopeChecks(normLines");
+    expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain("runStaffScopeChecksDetailed(normLines");
   });
 });
 

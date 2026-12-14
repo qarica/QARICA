@@ -9,10 +9,10 @@ const L = (case_ref: string, item_code: string, item_name: string, order_date: s
 const rules = (lines: ReviewLine[]) => runNoticeChecks(lines).map((f) => `${f.rule_code}:${f.item_code}:${f.risk_level}`);
 
 describe("quy tắc chuyên đề giám định BHYT (nhóm tính trùng/không đồng thời)", () => {
-  it("nội soi chẩn đoán đại/trực tràng khi đã cắt polyp: cùng ngày MEDIUM, khác ngày LOW; tên có ngoặc của dòng can thiệp không bị nhầm là chẩn đoán", () => {
+  it("nội soi chẩn đoán đại/trực tràng khi đã cắt polyp: cùng ngày MEDIUM, khác ngày không báo; tên có ngoặc của dòng can thiệp không bị nhầm là chẩn đoán", () => {
     const polyp = "Nội soi cắt polyp ông tiêu hóa (thực quản, dạ dày, tá tràng, đại trực tràng)";
     expect(rules([L("A", "20.0081.0137", "Nội soi đại tràng sigma"), L("A", "03.1067.0498", polyp)])).toEqual(["ENDOSCOPY_DIAG_WITH_INTERVENTION:20.0081.0137:MEDIUM"]);
-    expect(rules([L("B", "02.0259.0137", "Nội soi đại trực tràng toàn bộ ống mềm không sinh thiết", "2026-06-04"), L("B", "03.1067.0498", polyp, "2026-06-05")])).toEqual(["ENDOSCOPY_DIAG_WITH_INTERVENTION:02.0259.0137:LOW"]);
+    expect(rules([L("B", "02.0259.0137", "Nội soi đại trực tràng toàn bộ ống mềm không sinh thiết", "2026-06-04"), L("B", "03.1067.0498", polyp, "2026-06-05")])).toEqual([]); // V2: khác ngày không ghép (có thể là lần nội soi độc lập)
     expect(rules([L("C", "03.1067.0498", polyp)])).toEqual([]); // chỉ có can thiệp: không báo
     expect(rules([L("D", "02.0259.0137", "Nội soi đại trực tràng toàn bộ ống mềm không sinh thiết")])).toEqual([]); // chỉ có chẩn đoán: không báo
   });
@@ -40,7 +40,7 @@ describe("quy tắc chuyên đề giám định BHYT (nhóm tính trùng/không 
   });
   it("mỗi quy tắc có nhãn và được nối vào API import", () => {
     expect(Object.keys(NOTICE_RULE_LABEL)).toHaveLength(9);
-    expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain("...runNoticeChecks(normLines)");
+    expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain("runNoticeChecks(normLines, evidenceRec)");
     expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain("NOTICE_RULE_LABEL");
   });
 });

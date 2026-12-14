@@ -67,6 +67,85 @@ describe("PL7 thuốc", () => {
     expect(rules([L("Amoxicillin + sulbactam 1,5g", { icd: "J18.9" })])).not.toContain("DRUG_INDIC_AMOXICILLIN_SULBACTAM_INJ");
     expect(rules([L("Amoxicillin + sulbactam 1,5g", { icd: "K29" })])).toContain("DRUG_INDIC_AMOXICILLIN_SULBACTAM_INJ");
   });
+  it("PL7 #9/#2: ampicilin+sulbactam và cefotaxim cần ICD nhiễm khuẩn (khác hoạt chất amoxicilin+sulbactam); ca có phẫu thuật bị bỏ qua", () => {
+    expect(rules([L("Ampicilin + sulbactam 1,5g", { icd: "K29" })])).toContain("DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION");
+    expect(rules([L("Ampicilin + sulbactam 1,5g", { icd: "K29" })])).not.toContain("DRUG_INDIC_AMOXICILLIN_SULBACTAM_INJ");
+    expect(rules([L("Ampicilin + sulbactam 1,5g", { icd: "J18.9" })])).not.toContain("DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION");
+    expect(rules([L("Amoxicillin + sulbactam 1,5g", { icd: "J18.9" }), L("Ampicilin + sulbactam", { icd: "J18.9" })])).not.toContain("DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION");
+    expect(rules([L("Goldcefo 1g", { icd: "K29" })])).toContain("DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION");
+    expect(rules([L("Goldcefo 1g", { icd: "A41.9" })])).not.toContain("DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION");
+    expect(rules([L("Goldcefo 1g", { icd: "K29" }), L("Phẫu thuật cắt túi mật", { icd: "K29" })])).not.toContain("DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION");
+    expect(rules([L("Goldcefo 1g", { icd: null })])).toEqual([]);
+  });
+  it("PL7 #52/#56/#59: Gelactive Fort, Phalintop, Tioga — chống chỉ định theo HDSD", () => {
+    expect(rules([L("Phalintop", { icd: "E11.9" })])).toContain("DRUG_CONTRA_PHALINTOP_DIABETES_CONTRAINDICATED");
+    expect(rules([L("Phalintop", { icd: "K29" })])).not.toContain("DRUG_CONTRA_PHALINTOP_DIABETES_CONTRAINDICATED");
+    expect(rules([L("Tioga 400", { icd: "K83.0" })])).toContain("DRUG_CONTRA_TIOGA_CONTRAINDICATED");
+    expect(rules([L("Tioga 400", { icd: "K76.0" })])).not.toContain("DRUG_CONTRA_TIOGA_CONTRAINDICATED");
+    expect(rules([L("Gelactive Fort", { icd: "O14.1" })])).toContain("DRUG_CONTRA_GELACTIVE_FORT_CONTRAINDICATED");
+    expect(rules([L("Gelactive Fort", { icd: "K29" })])).not.toContain("DRUG_CONTRA_GELACTIVE_FORT_CONTRAINDICATED");
+  });
+  it("PL7 #27: Esomeprazol — hồi sức / người lớn loét–trào ngược / trẻ ≤12 chỉ trào ngược", () => {
+    const C = "DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION";
+    expect(rules([L("Esomeprazol 40mg", { icd: "K29.7" })])).toContain(C);
+    expect(rules([L("Esomeprazol 40mg", { icd: "K29.7" }), L("Giường hồi sức tích cực", { icd: "K29.7" })])).not.toContain(C);
+    expect(rules([L("Esomeprazol 40mg", { icd: "K25.3", age_years: 40 })])).not.toContain(C);
+    expect(rules([L("Esomeprazol 40mg", { icd: "K25.3", age_years: 8 })])).toContain(C);
+    expect(rules([L("Esomeprazol 40mg", { icd: "K21.9", age_years: 8 })])).not.toContain(C);
+    expect(rules([L("Esomeprazol 40mg", { icd: "K25.3", age_years: null })])).not.toContain(C);
+    expect(rules([L("Esomeprazol 40mg", { icd: null })])).not.toContain(C);
+  });
+  it("nguồn 4 (PL I TT 20/2022): thuốc có điều kiện ICD — báo khi ICD ngoài nhóm, không báo khi đúng", () => {
+    const cases: [string, string, string, string][] = [
+      ["Fentanyl miếng dán 25mcg", "K29", "C34.9", "FENTANYL_PATCH_NOT_CANCER"],
+      ["Oxycodon 10mg uống", "K29", "C50.9", "OXYCODONE_NOT_CANCER"],
+      ["Alendronat 70mg", "K29", "M81.0", "ALENDRONATE_NOT_OSTEOPOROSIS"],
+      ["Peginterferon alfa-2a", "K29", "B18.2", "PEGINTERFERON_NOT_HCV"],
+      ["Pemetrexed 500mg", "K29", "C34.1", "PEMETREXED_NOT_NSCLC_MESOTHELIOMA"],
+      ["Abirateron 250mg", "K29", "C61", "ABIRATERONE_NOT_PROSTATE_CA"],
+      ["Mirena levonorgestrel đặt tử cung", "K29", "N92.1", "LEVONORGESTREL_IUS_NOT_MENORRHAGIA"],
+    ];
+    expect(rules([L("Fentanyl 0,1mg/2ml tiêm", { icd: "K29" })])).not.toContain("DRUG_INDIC_FENTANYL_PATCH_NOT_CANCER");
+    expect(rules([L("Ceftazidim + avibactam", { icd: "K29" })])).toEqual([]);
+    for (const [name, bad, good, id] of cases) {
+      expect(rules([L(name, { icd: bad })])).toContain(`DRUG_INDIC_${id}`);
+      expect(rules([L(name, { icd: good })])).not.toContain(`DRUG_INDIC_${id}`);
+    }
+  });
+  it("Oxycodon: chỉ áp dạng uống; dạng tiêm/không rõ đường dùng không kết luận", () => {
+    const C = "DRUG_INDIC_OXYCODONE_NOT_CANCER";
+    expect(rules([L("Oxycodon 10mg viên uống", { icd: "K29" })])).toContain(C);
+    expect(rules([L("Oxycodon 10mg viên uống", { icd: "C50.9" })])).not.toContain(C);
+    expect(rules([L("Oxycodon 10mg/ml tiêm", { icd: "K29" })])).not.toContain(C);
+    expect(rules([L("Oxycodon 10mg", { icd: "K29" })])).not.toContain(C); // không rõ đường dùng → noData
+    expect(rules([L("Oxycodon 10mg viên uống", { icd: null })])).not.toContain(C);
+  });
+  it("nguồn 3: men gan ĐTĐ-THA < 90 ngày; cetirizin <6 tuổi, loratadin <2 tuổi", () => {
+    const two = (n: string, d2: string, icd = "E11.9") => rules([L(n, { icd, order_date: "2026-01-01", case_ref: "A", patient_code: "P1" }), L(n, { icd, order_date: d2, case_ref: "B", patient_code: "P1" })]);
+    expect(two("Định lượng AST (GOT)", "2026-02-01")).toContain("LAB_INTERVAL_LIVER_ENZYME_90D_CHRONIC");
+    expect(rules([L("Cetirizin 10mg", { age_years: 4 })])).toContain("DRUG_SAFETY_AGE");
+    expect(rules([L("Cetirizin 10mg", { age_years: 20 })])).not.toContain("DRUG_SAFETY_AGE");
+    expect(rules([L("Loratadin 10mg", { age_years: 1 })])).toContain("DRUG_SAFETY_AGE");
+  });
+  it("nguồn 3: SCC, sinh thiết cắt lạnh, điện não đồ", () => {
+    expect(rules([L("Định lượng SCC", { icd: "K29" })])).toContain("LAB_NEED_SCC_NOT_CERVIX_LUNG_CANCER");
+    expect(rules([L("Định lượng SCC", { icd: "C53.9" })])).not.toContain("LAB_NEED_SCC_NOT_CERVIX_LUNG_CANCER");
+    expect(rules([L("Xét nghiệm sinh thiết tức thì bằng cắt lạnh", { icd: "K29" })])).toContain("LAB_NEED_FROZEN_SECTION_NO_SURGERY");
+    expect(rules([L("Xét nghiệm sinh thiết tức thì bằng cắt lạnh", { icd: "K29" }), L("Phẫu thuật cắt túi mật", { icd: "K29" })])).not.toContain("LAB_NEED_FROZEN_SECTION_NO_SURGERY");
+    expect(rules([L("Ghi điện não đồ thông thường", { icd: "K29" })])).toContain("LAB_NEED_EEG_NO_NEURO_DX");
+    expect(rules([L("Ghi điện não đồ thông thường", { icd: "G40.9" })])).not.toContain("LAB_NEED_EEG_NO_NEURO_DX");
+  });
+  it("nguồn 3 STT 38: kháng sinh ngoại trú ≥2 đợt cùng quý — chỉ cảnh báo, không số tiền", () => {
+    const ab = (cs: string, d: string, p = "P1", n = "Amoxicillin 500mg", vt = "01") => L(n, { case_ref: cs, patient_code: p, order_date: d, visit_type: vt, amount: 50000 } as never);
+    const f = (ls: ReturnType<typeof ab>[]) => runLabDrugChecks(ls as never).filter((x) => x.rule_code === "DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE");
+    expect(f([ab("A", "2026-01-05"), ab("B", "2026-03-20")])).toHaveLength(1);
+    expect(f([ab("A", "2026-01-05"), ab("B", "2026-03-20")])[0].amount_at_risk).toBeNull();
+    expect(f([ab("A", "2026-01-05"), ab("B", "2026-04-02")])).toHaveLength(0);
+    expect(f([ab("A", "2026-01-05"), ab("B", "2026-02-02", "P2")])).toHaveLength(0);
+    expect(f([ab("A", "2026-01-05"), ab("A", "2026-01-06")])).toHaveLength(0);
+    expect(f([ab("A", "2026-01-05", "P1", "Rifampicin 150mg"), ab("B", "2026-02-02", "P1", "Rifampicin 150mg")])).toHaveLength(0);
+    expect(f([ab("A", "2026-01-05", "P1", "Amoxicillin 500mg", "03"), ab("B", "2026-02-02", "P1", "Amoxicillin 500mg", "03")])).toHaveLength(0);
+  });
   it("không có ICD thì không báo thiếu chỉ định (không đủ dữ liệu)", () => {
     expect(rules([L("Glucosamin 1500mg", { icd: null })])).toEqual([]);
   });
@@ -98,6 +177,10 @@ describe("an toàn thuốc theo dữ liệu tham chiếu", () => {
     expect(rules([L("Levofloxacin 500mg", { birth_date: "2015-05-01" })])).toContain("DRUG_SAFETY_AGE");
     expect(rules([L("Levofloxacin 500mg", { birth_date: "1990-05-01" })])).not.toContain("DRUG_SAFETY_AGE");
     expect(rules([L("Levofloxacin 500mg")])).not.toContain("DRUG_SAFETY_AGE");
+    // Moxifloxacin <18 tuổi (HDSD, chuyên đề TH.450 PL7 #37): cảnh báo MEDIUM; thiếu ngày sinh → không kết luận
+    expect(rules([L("Moxifloxacin 400mg", { birth_date: "2015-05-01" })])).toContain("DRUG_SAFETY_AGE");
+    expect(rules([L("Moxifloxacin 400mg", { birth_date: "1990-05-01" })])).not.toContain("DRUG_SAFETY_AGE");
+    expect(rules([L("Moxifloxacin 400mg")])).not.toContain("DRUG_SAFETY_AGE");
     expect(rules([L("Diacerein 50mg", { birth_date: "1950-01-01", icd: "M17.1" })])).toContain("DRUG_AGE_MAX_DIACEREIN");
   });
   it("QĐ 5948 Bảng 3.1: cặp tuyệt đối mức CAO, cặp có điều kiện mức TRUNG BÌNH, kèm số STT", () => {
@@ -161,10 +244,30 @@ describe("TT 24/2025 trần 45 tháng lương cơ sở", () => {
     expect(basicSalaryOn("2026-06-30")).toBe(2_340_000);
     expect(basicSalaryOn("2026-07-01")).toBe(2_530_000);
     const f = (l: object[]) => runLabDrugChecks(l as never).filter((x) => x.rule_code === "VTYT_TOTAL_OVER_45_SALARY");
-    expect(f([line({ amount: 110_000_000 })])[0].amount_at_risk).toBe(110_000_000 - 105_300_000);
+    expect(f([line({ amount: 110_000_000 })])[0].amount_at_risk).toBeNull();
     expect(f([line({ amount: 105_300_000 })])).toEqual([]);
     expect(f([line({ amount: 110_000_000, order_date: "2026-08-01" })])).toEqual([]);
     expect(f([line({ amount: 60_000_000, item_code: "A" }), line({ amount: 60_000_000, item_code: "B" })]).length).toBe(1);
     expect(f([line({ amount: 200_000_000, order_date: "2025-08-01" })])).toEqual([]);
+  });
+});
+
+describe("6.68 Cartridge Xpert trong cơ cấu giá xét nghiệm", () => {
+  it("cartridge cùng ngày xét nghiệm Xpert → giảm trừ cartridge; khác ngày/không có XN → không", () => {
+    const xn = L("Mycobacterium tuberculosis định danh và kháng RMP Xpert"); const ct = L("Cartridge Xpert MTB/RIF");
+    expect(rules([xn, ct])).toContain("LAB_PAIR_XPERT_CARTRIDGE_IN_PRICE");
+    expect(rules([ct])).not.toContain("LAB_PAIR_XPERT_CARTRIDGE_IN_PRICE");
+    expect(rules([xn])).not.toContain("LAB_PAIR_XPERT_CARTRIDGE_IN_PRICE");
+  });
+});
+
+describe("thành tiền: không mặc định số lượng = 1", () => {
+  it("thiếu thành tiền và số lượng → tiền nguy cơ null (không lấy đơn giá); thành tiền hỏng → null; đủ → đúng", () => {
+    const amt = (o: object) => runLabDrugChecks([L("Thở máy"), L("Oxy y tế", o as never)]).find((f) => f.rule_code === "LAB_PAIR_OXYGEN_WITH_VENTILATOR")?.amount_at_risk;
+    expect(amt({ unit_price: 500, quantity: null, amount: null })).toBeNull();
+    expect(amt({ unit_price: 500, quantity: 2, amount: NaN })).toBeNull();
+    expect(amt({ unit_price: 500, quantity: 2, amount: -1 })).toBeNull();
+    expect(amt({ unit_price: 500, quantity: 2, amount: null })).toBe(1000);
+    expect(amt({ unit_price: 500, quantity: 2, amount: 900 })).toBe(900);
   });
 });

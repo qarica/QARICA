@@ -10,8 +10,8 @@ const rules = (l: object[], items: object[]) => runReferenceChecks(l as never, {
 const eq = [item("EQUIPMENT", "M1", {})];
 
 describe("danh sách DVKT bắt buộc gửi kèm mã máy (EQUIP_REQUIRED)", () => {
-  it("chưa cấu hình: giữ cách cũ, mọi dịch vụ nhóm 1/2 thiếu mã máy đều bị báo", () => {
-    expect(rules([L("01.0303.0001"), L("99.9999.0001", { device_code: "M1" })], eq)).toEqual(["REF_EQUIP_NO_DEVICE"]);
+  it("chưa cấu hình: không suy diễn nghĩa vụ mã máy từ nhóm chi phí", () => {
+    expect(rules([L("01.0303.0001"), L("99.9999.0001", { device_code: "M1" })], eq)).toEqual([]);
   });
   it("đã cấu hình: chỉ báo mã nằm trong danh sách, dịch vụ khác không bị báo thừa", () => {
     const req = [item("EQUIP_REQUIRED", "01.0303.0001")];
@@ -31,9 +31,9 @@ describe("danh sách DVKT bắt buộc gửi kèm mã máy (EQUIP_REQUIRED)", ()
     expect(rules([L("01.0303.0001", { order_date: "2027-01-01" }), L("99.9999.0001", { device_code: "M1" })], [...eq, ...req])).toEqual([]);
     expect(equipRequiredActive({ valid_from: "2026-04-01", valid_to: null }, null)).toBe(true);
   });
-  it("file không có cột mã máy thì không báo (giữ rào chắn cũ)", () => {
+  it("toàn bộ dữ liệu thiếu mã máy: vẫn cảnh báo mã thuộc danh mục bắt buộc", () => {
     const req = [item("EQUIP_REQUIRED", "01.0303.0001")];
-    expect(rules([L("01.0303.0001")], [...eq, ...req])).toEqual([]);
+    expect(rules([L("01.0303.0001")], [...eq, ...req])).toEqual(["REF_EQUIP_NO_DEVICE"]);
   });
   it("đọc file: mã, tên TT23, tên phê duyệt, hiệu lực; thống kê trùng và lệch tên", () => {
     const r = parseReferenceRows("EQUIP_REQUIRED", [["STT", "MA_DVKT", "TEN_DVKT_TT23", "TEN_DVKT_PHE_DUYET"], [1, "01.0303.0001", "Siêu âm A", "Siêu âm A"], [2, "01.0303.0001", "Siêu âm A", "Siêu âm tim B"], [3, "", "x", "y"]]);

@@ -33,6 +33,7 @@ export function BhytDashboardPanel({ quarters, deptName, onOpenDoctor, onOpenDep
   const thisYear = new Date().getFullYear();
   const [year, setYear] = useState(String(thisYear));
   const [quarter, setQuarter] = useState("");
+  const [showAll, setShowAll] = useState(false);
   const [source, setSource] = useState("");
   const [department, setDepartment] = useState("");
   const [soonDays, setSoonDays] = useState(3);
@@ -43,14 +44,14 @@ export function BhytDashboardPanel({ quarters, deptName, onOpenDoctor, onOpenDep
     let live = true; setLoading(true); setErr("");
     const sp = new URLSearchParams(); if (quarter) sp.set("quarter", quarter); else sp.set("year", year);
     if (source) sp.set("source", source); if (department) sp.set("department", department); sp.set("soon_days", String(soonDays));
-    fetch(`/api/bhyt-review/dashboard?${sp}`).then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Không tải được tổng hợp."); if (live) setData(j); }).catch((e) => live && setErr(e.message)).finally(() => live && setLoading(false));
+    fetch(`/api/bhyt-review/dashboard?${sp}`).then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok || !j.current) throw new Error(j.error || "Không tải được tổng hợp."); if (live) setData(j); }).catch((e) => live && setErr(e.message)).finally(() => live && setLoading(false));
     return () => { live = false; };
   }, [year, quarter, source, department, soonDays]);
-  const cur = data?.current, prev = data?.previous;
+  const cur = loading || err ? undefined : data?.current, prev = loading || err ? undefined : data?.previous;
   const doctorName = (d: DoctorRow) => (d.practitioner_id && data?.people[d.practitioner_id]) || "Chưa có hồ sơ CCHN";
   const quarterTable = useMemo(() => { if (!data || data.quarter) return []; return ["Q1", "Q2", "Q3", "Q4"].map((q) => ({ q, now: cur?.by_period.find((p) => p.key.endsWith(q))?.money, before: prev?.by_period.find((p) => p.key.endsWith(q))?.money })).filter((r) => (r.now?.n ?? 0) > 0 || (r.before?.n ?? 0) > 0); }, [data, cur, prev]);
   const exportXlsx = () => {
-    if (!cur) return;
+    if (!cur || data?.restricted) return;
     const rows: (string | number)[][] = [["Mã hành nghề", "Bác sĩ", "Giám định quý (đ)", "Chuyên đề (đ)", "Thanh tra (đ)", "Khác (đ)", "Tổng đã gộp trùng (đ)", "Số dòng"]];
     for (const d of cur.by_doctor) rows.push([String(d.staff_code ?? ""), doctorName(d), d.quarterly.amount, d.topic.amount, d.inspection.amount, d.other.amount, d.total.amount, d.total.n]);
     void downloadXlsx(`bhyt-theo-bac-si-${quarter || year}.xlsx`, rows, "Theo bác sĩ");
@@ -115,9 +116,9 @@ export function BhytDashboardPanel({ quarters, deptName, onOpenDoctor, onOpenDep
                 <div className="panel-head"><h2>Theo bác sĩ (mã hành nghề người chỉ định)</h2><button type="button" className="button small secondary" onClick={exportXlsx}>Xuất Excel</button></div>
                 <div className="table-wrap"><table>
                   <thead><tr><th>Bác sĩ</th><th>Giám định quý</th><th>Chuyên đề</th><th>Thanh tra</th><th>Tổng (đã gộp trùng)</th><th>Xem ca</th></tr></thead>
-                  <tbody>{cur.by_doctor.slice(0, 30).map((d) => <tr key={d.staff_code}><td><strong>{doctorName(d)}</strong><span className="subline">Mã {d.staff_code}</span></td><td>{money(d.quarterly.amount)}<span className="subline">{d.quarterly.n} dòng</span></td><td>{money(d.topic.amount)}<span className="subline">{d.topic.n} dòng</span></td><td>{money(d.inspection.amount)}<span className="subline">{d.inspection.n} dòng</span></td><td><strong>{money(d.total.amount)}</strong><span className="subline">{d.total.n} dòng</span></td><td>{d.staff_code.startsWith("(") ? null : <button type="button" className="button small secondary" onClick={() => onOpenDoctor(d.staff_code)}>Xem ca</button>}</td></tr>)}</tbody>
+                  <tbody>{(showAll ? cur.by_doctor : cur.by_doctor.slice(0, 30)).map((d) => <tr key={d.staff_code}><td><strong>{doctorName(d)}</strong><span className="subline">Mã {d.staff_code}</span></td><td>{money(d.quarterly.amount)}<span className="subline">{d.quarterly.n} dòng</span></td><td>{money(d.topic.amount)}<span className="subline">{d.topic.n} dòng</span></td><td>{money(d.inspection.amount)}<span className="subline">{d.inspection.n} dòng</span></td><td><strong>{money(d.total.amount)}</strong><span className="subline">{d.total.n} dòng</span></td><td>{d.staff_code.startsWith("(") ? null : <button type="button" className="button small secondary" onClick={() => onOpenDoctor(d.staff_code)}>Xem ca</button>}</td></tr>)}</tbody>
                 </table></div>
-                <p className="subline" style={{ padding: "0 14px 12px" }}>Chỉ để rà soát và rút kinh nghiệm, không phải kết luận lỗi cá nhân. Hiển thị tối đa 30 người nhiều nhất; tải Excel để xem đủ.</p>
+                <p className="subline" style={{ padding: "0 14px 12px" }}>Chỉ để rà soát và rút kinh nghiệm, không phải kết luận lỗi cá nhân. {showAll ? "Đang hiển thị toàn bộ." : `Hiển thị ${Math.min(30, cur.by_doctor.length)}/${cur.by_doctor.length} người nhiều nhất.`} {cur.by_doctor.length > 30 || cur.by_department_detail.length > 20 ? <button type="button" className="button small secondary" onClick={() => setShowAll((v) => !v)}>{showAll ? "Thu gọn" : "Hiện tất cả"}</button> : null} Tải Excel để xem đủ.</p>
               </section>
               )}
               {data?.restricted ? null : (
@@ -128,7 +129,7 @@ export function BhytDashboardPanel({ quarters, deptName, onOpenDoctor, onOpenDep
                 ); })()}
                 <div className="table-wrap"><table>
                   <thead><tr><th>Khoa</th><th>Tự KT (ca lỗi)</th><th>BHXH gửi trước (ca)</th><th>Chính thức nêu (tiền)</th><th>Còn mở (ca)</th><th>Đã xuất toán (tiền)</th><th>Xem ca</th></tr></thead>
-                  <tbody>{cur.by_department_detail.slice(0, 20).map((d) => <tr key={d.key ?? "none"}><td>{d.key ? deptName.get(d.key) ?? "—" : "Chưa gắn khoa"}</td><td>{d.self_findings}</td><td>{d.pre_notice}</td><td>{money(d.official.amount)}<span className="subline">{d.official.n} dòng</span></td><td>{d.open.n}</td><td>{money(d.rejected.amount)}</td><td>{d.key ? <button type="button" className="button small secondary" onClick={() => onOpenDepartment(d.key as string)}>Xem ca</button> : "—"}</td></tr>)}</tbody>
+                  <tbody>{(showAll ? cur.by_department_detail : cur.by_department_detail.slice(0, 20)).map((d) => <tr key={d.key ?? "none"}><td>{d.key ? deptName.get(d.key) ?? "—" : "Chưa gắn khoa"}</td><td>{d.self_findings}</td><td>{d.pre_notice}</td><td>{money(d.official.amount)}<span className="subline">{d.official.n} dòng</span></td><td>{d.open.n}</td><td>{money(d.rejected.amount)}</td><td>{d.key ? <button type="button" className="button small secondary" onClick={() => onOpenDepartment(d.key as string)}>Xem ca</button> : "—"}</td></tr>)}</tbody>
                 </table></div>
                 <p className="subline" style={{ padding: "0 14px 12px" }}>Tỷ lệ lỗi tự kiểm tra tính chung cho cả viện (số dòng đã kiểm chỉ lưu theo lô, chưa tách được theo khoa), nên bảng này chỉ nêu số ca lỗi.</p>
               </section>

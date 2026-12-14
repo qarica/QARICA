@@ -65,9 +65,33 @@ export const INSURER_RULE_PREFIX = "BHXH_";
  * Độ phủ: trong các ca BHXH nêu (mã quy tắc BHXH_*), bao nhiêu ca hệ thống đã cảnh báo trước bằng một quy tắc khác (cùng mã ca).
  * Chỉ tính ca còn trong sổ (cảnh báo sai đã xóa không còn nên tỷ lệ có thể thấp hơn thực tế). Tỷ lệ chỉ hiện khi đủ MIN_SAMPLE ca BHXH nêu.
  */
-export function insurerCoverage(rows: { case_ref?: string; rule_code: string | null }[]) {
+export function insurerCoverage(rows: { case_ref?: string; rule_code: string | null; amount_at_risk?: number | null }[]) {
   const insurer = new Set<string>(), warned = new Set<string>();
   for (const r of rows) { const c = (r.case_ref ?? "").toLowerCase(); if (!c) continue; if ((r.rule_code ?? "").startsWith(INSURER_RULE_PREFIX)) insurer.add(c); else warned.add(c); }
   const pre = [...insurer].filter((c) => warned.has(c)).length;
-  return { insurer_cases: insurer.size, pre_warned: pre, rate: insurer.size >= MIN_SAMPLE ? pre / insurer.size : null };
+  // Tiền: finding BHXH_* của ca đã được V2 cảnh báo là CÙNG một khoản tiền nhìn từ phía BHXH → không cộng lại vào tổng.
+  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : 0);
+  const distinct = new Set<string>(); let overlapAmount = 0, noCaseRows = 0;
+  for (const r of rows) {
+    const c = (r.case_ref ?? "").toLowerCase();
+    if (!c) { noCaseRows++; continue; }
+    distinct.add(c);
+    if ((r.rule_code ?? "").startsWith(INSURER_RULE_PREFIX) && warned.has(c)) overlapAmount += num(r.amount_at_risk);
+  }
+  return { insurer_cases: insurer.size, pre_warned: pre, rate: insurer.size >= MIN_SAMPLE ? pre / insurer.size : null, insurer_overlap_amount: overlapAmount, distinct_cases: distinct.size, rows_without_case: noCaseRows };
+}
+
+/** Mã ca (chữ thường) có cả finding BHXH_* lẫn finding quy tắc khác: tiền của hai phía có thể chồng lấn (cùng một khoản nhìn từ hai nguồn). */
+export function overlapCaseSet(rows: { case_ref?: string | null; rule_code: string | null }[]): Set<string> {
+  const ins = new Set<string>(), oth = new Set<string>();
+  for (const r of rows) { const c = (r.case_ref ?? "").toLowerCase(); if (!c) continue; ((r.rule_code ?? "").startsWith(INSURER_RULE_PREFIX) ? ins : oth).add(c); }
+  return new Set([...ins].filter((c) => oth.has(c)));
+}
+/** Tổng tiền nguy cơ (tham khảo) + phần có thể chồng lấn. `amount_distinct` = tổng đã bỏ phần finding BHXH_* thuộc ca chồng lấn; KHÔNG phải số xuất toán. */
+export function riskTotals(rows: { case_ref?: string | null; rule_code: string | null; amount_at_risk: number | null }[]) {
+  const ov = overlapCaseSet(rows);
+  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : 0);
+  let amount = 0, overlap = 0; const overlapCases = ov.size;
+  for (const r of rows) { const a = num(r.amount_at_risk); amount += a; if ((r.rule_code ?? "").startsWith(INSURER_RULE_PREFIX) && ov.has((r.case_ref ?? "").toLowerCase())) overlap += a; }
+  return { amount, overlap_amount: overlap, amount_distinct: amount - overlap, overlap_cases: overlapCases };
 }

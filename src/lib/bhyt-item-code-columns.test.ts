@@ -23,3 +23,23 @@ describe("cột mã dịch vụ/thuốc/VTYT: lấy ô không rỗng đầu tiê
     expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain("dòng thiếu mã ca (MA_LK) hoặc mã dịch vụ/thuốc/VTYT");
   });
 });
+
+import { parseReviewLines as parseLinesForName, itemNameColumns } from "./bhyt-review-engine";
+describe("tên dịch vụ lấy từ ô không rỗng đầu tiên (XML3: TEN_CP cho dịch vụ, TEN_VAT_TU trống)", () => {
+  const header = ["MA_LK", "MA_CP", "MA_VAT_TU", "TEN_CP", "TEN_VAT_TU"];
+  it("tên nằm ở TEN_CP khi TEN_VAT_TU trống; vật tư lấy TEN_VAT_TU", () => {
+    expect(itemNameColumns(header)).toEqual([3, 4]); // thứ tự ưu tiên theo bảng bí danh; ô rỗng được bỏ qua
+    const r = parseLinesForName([header, ["L1", "01.0001.0001", "", "Nội soi đại trực tràng ống mềm có sinh thiết", ""], ["L1", "", "VT01", "", "Kim sinh thiết"]]);
+    expect(r.lines[0].item_name).toBe("Nội soi đại trực tràng ống mềm có sinh thiết");
+    expect(r.lines[1].item_name).toBe("Kim sinh thiết");
+  });
+});
+
+import { runDvktChecks } from "./bhyt-dvkt-rules";
+describe("file XML3 thật: quy tắc theo tên dịch vụ chạy được (trước đây tên rỗng nên bị bỏ qua hoàn toàn)", () => {
+  it("nội soi có sinh thiết + không sinh thiết cùng cơ quan, cùng ngày → bị bắt", () => {
+    const h = ["MA_LK", "MA_CP", "MA_VAT_TU", "TEN_CP", "TEN_VAT_TU", "NGAY_YL", "MA_NHOM"];
+    const parsed = parseLinesForName([h, ["L1", "A.1", "", "Nội soi đại trực tràng ống mềm có sinh thiết", "", "202610100900", "3"], ["L1", "A.2", "", "Nội soi đại trực tràng ống mềm không sinh thiết", "", "202610100930", "3"]]);
+    expect(runDvktChecks(parsed.lines).map((f) => f.rule_code)).toContain("DVKT_PAIR_UPPER_ENDOSCOPY_BIOPSY_AND_PLAIN");
+  });
+});

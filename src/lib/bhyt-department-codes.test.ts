@@ -26,7 +26,7 @@ describe("API mã khoa", () => {
     expect(api).toContain('GET() {\n  const ctx = await bhytApiContext("bhyt_review.view")');
     expect(api).toContain('PUT(request: Request) {\n  const ctx = await bhytApiContext("bhyt_review.manage")');
     const imp = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
-    expect(imp.match(/loadDeptCodeMap\(/g)?.length).toBe(2);
+    expect(imp.match(/loadDeptCode(Map|Rows)\(/g)?.length).toBe(2);
     expect(imp).toContain("translateDeptCode(");
   });
 });

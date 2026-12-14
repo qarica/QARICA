@@ -118,3 +118,14 @@ describe("lọc theo quý, khoa và tổng tiền theo bộ lọc", () => {
     expect(ui).toContain('aria-label="Quý"'); expect(ui).not.toContain("Theo bộ lọc hiện tại"); expect(ui).toContain('["quarter", quarter]');
   });
 });
+
+describe("danh sách chuyên đề không bị cắt im lặng ở 1.000 dòng", () => {
+  it("API phân trang bằng offset có khóa sắp xếp duy nhất (id) và báo truncated/next_offset; giao diện có nút tải thêm", () => {
+    const api = readFileSync("src/app/api/bhyt-review/topics/route.ts", "utf8");
+    expect(api).toContain('.order("id").range(offset');
+    expect(api).toContain("next_offset"); expect(api).toContain("truncated: offset +");
+    expect(api).not.toContain(".limit(LIST_LIMIT)");
+    const ui = readFileSync("src/components/bhyt-topics-panel.tsx", "utf8");
+    expect(ui).toContain("Tải thêm chuyên đề"); expect(ui).toContain('p.set("offset"');
+  });
+});
