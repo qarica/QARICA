@@ -1,9 +1,10 @@
+import { fetchAllRows } from "@/lib/bhyt-async";
 import { NextResponse } from "next/server";
 import { clean } from "@/lib/bhyt-review";
 import { buildDashboard, deadlineSummary, previousYear, sourceGroupOf, type SourceGroup, sameQuarterLastYear, type DashBatch, type DashRow } from "@/lib/bhyt-dashboard";
 import { bhytApiContext } from "@/lib/bhyt-review-server";
 
-// Dashboard tổng hợp tiền theo kỳ/nhóm lỗi/đối tượng/khoa/bác sĩ (kèm so sánh cùng kỳ năm trước). Chỉ đọc; chỉ người xem toàn viện.
+// Dashboard tổng hợp tiền theo kỳ/nhóm lỗi/đối tượng/khoa/bác sĩ (kèm so sánh cùng kỳ năm trước). Chỉ đọc theo phạm vi được cấp.
 export async function GET(request: Request) {
   const ctx = await bhytApiContext("bhyt_review.view");
   if (!ctx.ok) return ctx.response;
@@ -17,17 +18,25 @@ export async function GET(request: Request) {
   const sources: SourceGroup[] = restricted ? ["post_audit", "thematic_inspection"] : clean(sp.get("source")).split(",").filter((x): x is SourceGroup => (SOURCES as string[]).includes(x));
   const department = restricted ? "" : /^[0-9a-f-]{36}$/i.test(clean(sp.get("department"))) ? clean(sp.get("department")) : "";
   const soonDays = Math.min(30, Math.max(1, Math.floor(Number(sp.get("soon_days"))) || 3));
-  const { data: bs, error: be } = await ctx.admin.from("bhyt_import_batches").select("id,kind,period,object_type,rows_checked,created_at").eq("organization_id", ctx.organizationId);
-  if (be) return NextResponse.json({ error: be.message }, { status: 400 });
-  const batches = new Map(((bs ?? []) as DashBatch[]).map((b) => [b.id, b]));
-  const rows: DashRow[] = [];
-  for (let from = 0; from < 60000; from += 1000) {
-    const { data, error } = await ctx.admin.from("bhyt_review_findings").select("cost_type,batch_id,case_ref,rule_code,item_code,review_date,result_date,ordering_staff_code,ordering_practitioner_id,department_id,amount_at_risk,status,resolution_note,outcome_status,sent_at,due_date").eq("organization_id", ctx.organizationId).not("batch_id", "is", null).order("id").range(from, from + 999);
-    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-    rows.push(...((data ?? []) as DashRow[]));
-    if ((data ?? []).length < 1000) break;
+  let batches: Map<string, DashBatch>;
+  let scoped: DashRow[];
+  try {
+    const metadata = await fetchAllRows<DashBatch>("lô nhập", (from, to) =>
+      ctx.admin.from("bhyt_import_batches").select("id,kind,period,object_type,rows_checked,created_at")
+        .eq("organization_id", ctx.organizationId).order("id").range(from, to));
+    batches = new Map(metadata.map((b) => [b.id, b]));
+    scoped = await fetchAllRows<DashRow>("phát hiện BHYT", (from, to) => {
+      const query = ctx.admin.from("bhyt_review_findings").select("cost_type,batch_id,case_ref,rule_code,item_code,review_date,result_date,ordering_staff_code,ordering_practitioner_id,department_id,amount_at_risk,status,resolution_note,outcome_status,sent_at,due_date")
+        .eq("organization_id", ctx.organizationId).not("batch_id", "is", null);
+      if (restricted) query.in("department_id", ctx.scope.departmentIds).not("sent_at", "is", null);
+      else if (department) query.eq("department_id", department);
+      return query.order("id").range(from, to);
+    });
+  } catch {
+    return NextResponse.json({ error: "Không tải được đầy đủ dữ liệu thống kê BHYT." }, { status: 503 });
   }
-  const scoped = restricted ? rows.filter((r) => !!r.sent_at && !!r.department_id && ctx.scope.departmentIds.includes(r.department_id)) : department ? rows.filter((r) => r.department_id === department) : rows;
+  // Kiểm tra lại phạm vi trước khi tổng hợp, kể cả khi nguồn trả thừa dòng.
+  if (restricted) scoped = scoped.filter((r) => !!r.sent_at && !!r.department_id && ctx.scope.departmentIds.includes(r.department_id));
   const srcOpt = sources.length ? { sources } : {};
   const current = buildDashboard(scoped, batches, { ...(quarter ? { quarter } : { year }), ...srcOpt });
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
@@ -36,7 +45,10 @@ export async function GET(request: Request) {
   const trend = quarter ? [] : ["Q1", "Q2", "Q3", "Q4"].map((q) => { const d = buildDashboard(scoped, batches, { quarter: `${year}-${q}`, ...srcOpt }); return { key: q, post_audit: d.official.post_audit.amount, thematic_inspection: d.official.thematic_inspection.amount, self_rate: d.self_audit.rate }; });
   const prevKey = quarter ? sameQuarterLastYear(quarter) : previousYear(year);
   const previous = prevKey ? buildDashboard(scoped, batches, { ...(quarter ? { quarter: prevKey } : { year: prevKey }), ...srcOpt }) : null;
-  if (restricted) current.by_doctor = [];
+  if (restricted) {
+    current.by_doctor = [];
+    if (previous) previous.by_doctor = [];
+  }
   const ids = [...new Set(current.by_doctor.map((d) => d.practitioner_id).filter(Boolean) as string[])];
   const people: Record<string, string> = {};
   if (ids.length) { const { data } = await ctx.admin.from("practitioner_credentials").select("id,full_name").eq("organization_id", ctx.organizationId).in("id", ids); for (const p of (data ?? []) as any[]) people[p.id] = p.full_name; }

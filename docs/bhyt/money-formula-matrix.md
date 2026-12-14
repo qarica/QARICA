@@ -83,3 +83,7 @@ Nay đọc vào ReviewLine: `hospital_amount`, `fund_paid`, `copay`, `patient_pa
 ## 10. Nguồn gốc `amount` và ước tính quỹ (sửa §9, 12/2026)
 - `ReviewLine.amount_basis` ("BH" | "BV" | "UNKNOWN") suy từ tiêu đề cột `amount`. `fundEstimate`/`annotateFund` chỉ ước tính khi basis = BH và kiểm nhất quán ĐẦY ĐỦ = OK; basis BV/UNKNOWN, INCOMPLETE (thiếu BV/BNCCT/BNTT) hoặc MISMATCH ⇒ không ước tính (summary `fund_estimate.line_money_incomplete` / `line_money_mismatch`).
 - Quy tắc 65 lượt/bàn: lượt 66+ xác định theo trình tự thời gian (không theo thứ tự dòng file) — phát hiện bởi test bất biến thứ tự `bhyt-order-invariance.test.ts`.
+
+### Cập nhật LIMIT_EXCEEDED ngày 14/12/2026
+
+Ngưỡng cấu hình không xác định dòng nào bị từ chối hoặc mức tiền tương ứng. Cả giới hạn theo ca và công suất cơ sở trả tiền chưa xác định (null). Không cộng toàn bộ nhóm vào tiền nguy cơ. Theo ca chỉ cộng số lượng dương hữu hạn và ghi thiếu dữ liệu cho các dòng còn lại. Công suất đếm ca riêng biệt theo ngày. Chưa xác minh mã, ngưỡng, đơn vị và ngoại lệ cho 3.6, 3.7, 3.101.

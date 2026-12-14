@@ -44,14 +44,14 @@ export function BhytDashboardPanel({ quarters, deptName, onOpenDoctor, onOpenDep
     let live = true; setLoading(true); setErr("");
     const sp = new URLSearchParams(); if (quarter) sp.set("quarter", quarter); else sp.set("year", year);
     if (source) sp.set("source", source); if (department) sp.set("department", department); sp.set("soon_days", String(soonDays));
-    fetch(`/api/bhyt-review/dashboard?${sp}`).then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Không tải được tổng hợp."); if (live) setData(j); }).catch((e) => live && setErr(e.message)).finally(() => live && setLoading(false));
+    fetch(`/api/bhyt-review/dashboard?${sp}`).then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok || !j.current) throw new Error(j.error || "Không tải được tổng hợp."); if (live) setData(j); }).catch((e) => live && setErr(e.message)).finally(() => live && setLoading(false));
     return () => { live = false; };
   }, [year, quarter, source, department, soonDays]);
-  const cur = data?.current, prev = data?.previous;
+  const cur = loading || err ? undefined : data?.current, prev = loading || err ? undefined : data?.previous;
   const doctorName = (d: DoctorRow) => (d.practitioner_id && data?.people[d.practitioner_id]) || "Chưa có hồ sơ CCHN";
   const quarterTable = useMemo(() => { if (!data || data.quarter) return []; return ["Q1", "Q2", "Q3", "Q4"].map((q) => ({ q, now: cur?.by_period.find((p) => p.key.endsWith(q))?.money, before: prev?.by_period.find((p) => p.key.endsWith(q))?.money })).filter((r) => (r.now?.n ?? 0) > 0 || (r.before?.n ?? 0) > 0); }, [data, cur, prev]);
   const exportXlsx = () => {
-    if (!cur) return;
+    if (!cur || data?.restricted) return;
     const rows: (string | number)[][] = [["Mã hành nghề", "Bác sĩ", "Giám định quý (đ)", "Chuyên đề (đ)", "Thanh tra (đ)", "Khác (đ)", "Tổng đã gộp trùng (đ)", "Số dòng"]];
     for (const d of cur.by_doctor) rows.push([String(d.staff_code ?? ""), doctorName(d), d.quarterly.amount, d.topic.amount, d.inspection.amount, d.other.amount, d.total.amount, d.total.n]);
     void downloadXlsx(`bhyt-theo-bac-si-${quarter || year}.xlsx`, rows, "Theo bác sĩ");

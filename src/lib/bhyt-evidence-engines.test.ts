@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EvidenceRecorder, validateEvidence, type RuleEvidence } from "./bhyt-rule-evidence";
-import { runChecks, type ReviewLine, type ResolverContext } from "./bhyt-review-engine";
+import { parseLimitLines, runChecks, type ReviewLine, type ResolverContext } from "./bhyt-review-engine";
 import { runExamFeeChecks } from "./bhyt-exam-fee-rules";
 import { runAdminChecks } from "./bhyt-admin-rules";
 import { runPtttCdhaChecks } from "./bhyt-pttt-cdha-rules";
@@ -186,5 +186,26 @@ describe("không còn quy tắc nào chưa được gắn bằng chứng thực 
     const r = new EvidenceRecorder();
     runStaffRegistrationChecks([L("Siêu âm", { performing_staff: "BS1" })], { registrations: [], deptCodeOf: () => "K1" }, r);
     expect(fin(r).REF_STAFF_NOT_BHYT_REGISTERED).toMatchObject({ reference_missing: 1, evaluated: 0 });
+  });
+});
+
+describe("Giới hạn cấu hình theo ca và ngày", () => {
+  it("không tự biến ô trống thành 0, làm tròn ngưỡng hoặc khớp tên rỗng", () => {
+    for (const value of ["", "0.001", "100000000", "1e2", "-1"]) {
+      expect(parseLimitLines("CASE;CODE;X;" + value).errors).toHaveLength(1);
+    }
+    expect(parseLimitLines("CASE;NAME;();1").errors).toHaveLength(1);
+    expect(parseLimitLines("CASE;CODE;X;0,25").limits[0].max_quantity).toBe(0.25);
+  });
+  it("thiếu ngày hoặc số lượng không được tính đạt, vượt ngưỡng không suy ra tiền", () => {
+    const limits = parseLimitLines("CASE_DAY;CODE;X;2").limits;
+    for (const quantity of [2, 3]) {
+      const r = new EvidenceRecorder();
+      const lines = [null, 0, -1, NaN, Infinity, quantity].map(q => L("DV", { item_code: "X", quantity: q }));
+      lines.push(L("DV", { item_code: "X", order_date: null }));
+      const findings = runChecks(lines, ctx({ limits }), r).filter(f => f.rule_code === "LIMIT_EXCEEDED");
+      expect(fin(r, findings).LIMIT_EXCEEDED).toMatchObject({ applicable: 7, insufficient: 6, evaluated: 1, failed: quantity - 2 });
+      expect(findings.map(f => f.amount_at_risk)).toEqual(quantity === 2 ? [] : [null]);
+    }
   });
 });

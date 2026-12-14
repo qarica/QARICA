@@ -1,6 +1,6 @@
 // TỰ SINH bởi scripts/gen-bhyt-logic-manifest.mjs — KHÔNG sửa tay. Chạy lại sau khi sửa logic quy tắc.
 export const LOGIC_MANIFEST: Record<string, string> = {
-  "src/lib/bhyt-review-engine.ts": "52e0763db9169e48",
+  "src/lib/bhyt-review-engine.ts": "2d267b9d6223688f",
   "src/lib/bhyt-lab-drug-rules.ts": "ee3dc5007e1f2c08",
   "src/lib/bhyt-dvkt-rules.ts": "9e5445ccadbe095c",
   "src/lib/bhyt-notice-rules.ts": "4f119e606fd194ed",
@@ -25,4 +25,4 @@ export const LOGIC_MANIFEST: Record<string, string> = {
   "src/lib/bhyt-excess.ts": "f51220d764aeb5aa",
   "src/lib/bhyt-risk-aggregate.ts": "46fab98ff5de8ef2"
 };
-export const LOGIC_HASH = "d376d8103e564df4";
+export const LOGIC_HASH = "49e446b651db1f39";

@@ -418,15 +418,31 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext, rec?: Evide
   }
   // 6) Giới hạn số lượng theo ngày/ca/công suất cơ sở.
   for (const lim of ctx.limits ?? []) {
-    const matched = lines.filter((l) => limitMatches(lim, l));
-    for (const l of matched) { if ((lim.scope === "FACILITY_DAY" || lim.scope === "CASE_DAY") && !l.order_date) R.noData("LIMIT_EXCEEDED", "Dòng thuộc giới hạn theo ngày nhưng thiếu ngày"); else R.ok("LIMIT_EXCEEDED"); }
+    if (!Number.isFinite(lim.max_quantity) || lim.max_quantity < 0 || !lim.match_value.trim() ||
+        (lim.match_type === "NAME" && !nameKey(lim.match_value))) {
+      R.noRef("LIMIT_EXCEEDED", "Cấu hình giới hạn không hợp lệ", lines.length);
+      continue;
+    }
+    const matched = lines.filter((l) => {
+      if (!limitMatches(lim, l)) return false;
+      if (lim.scope !== "CASE" && !l.order_date) {
+        R.noData("LIMIT_EXCEEDED", "Dòng thuộc giới hạn theo ngày nhưng thiếu ngày");
+        return false;
+      }
+      if (lim.scope !== "FACILITY_DAY" && !(typeof l.quantity === "number" && Number.isFinite(l.quantity) && l.quantity > 0)) {
+        R.noData("LIMIT_EXCEEDED", "Thiếu số lượng hợp lệ để so với giới hạn");
+        return false;
+      }
+      R.ok("LIMIT_EXCEEDED");
+      return true;
+    });
     const label = `${lim.match_value}${lim.note ? ` — ${lim.note}` : ""}`;
     if (lim.scope === "FACILITY_DAY") {
       const byDay = new Map<string, Set<string>>();
       for (const l of matched) { const d = l.order_date ?? ""; if (!d) continue; byDay.set(d, (byDay.get(d) ?? new Set()).add(l.case_ref.toLowerCase())); }
       for (const [day, cases] of byDay) {
         if (cases.size <= lim.max_quantity) continue;
-        for (const l of matched.filter((x) => x.order_date === day)) out.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, rule_code: "LIMIT_EXCEEDED", issue_type: "KHAC", risk_level: "MEDIUM", cross: true, item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: lineAmount(l), description: `Ngày ${day} có ${cases.size} ca ${label}, vượt ngưỡng ${lim.max_quantity} ca/ngày.` });
+        for (const l of matched.filter((x) => x.order_date === day)) out.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, rule_code: "LIMIT_EXCEEDED", issue_type: "KHAC", risk_level: "MEDIUM", cross: true, item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: null, description: `Ngày ${day} có ${cases.size} ca ${label}, vượt ngưỡng ${lim.max_quantity} ca/ngày.` });
       }
       continue;
     }
@@ -436,7 +452,7 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext, rec?: Evide
       const qty = g.reduce((n, l) => n + (typeof l.quantity === "number" && Number.isFinite(l.quantity) && l.quantity > 0 ? l.quantity : 0), 0); // cận dưới
       if (qty <= lim.max_quantity) continue;
       const first = g[0];
-      out.push({ line_id: first.line_id ?? null, case_ref: first.case_ref, department: first.department, rule_code: "LIMIT_EXCEEDED", issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: first.item_code, item_name: first.item_name, order_date: first.order_date, ordering_staff: first.ordering_staff, performing_staff: first.performing_staff, amount_at_risk: g.reduce((n, l) => n + (lineAmount(l) ?? 0), 0) || null, description: `${label}: ${qty} lần${lim.scope === "CASE_DAY" ? ` trong ngày ${first.order_date ?? "?"}` : " trong ca"}, vượt ngưỡng ${lim.max_quantity}.` });
+      out.push({ line_id: first.line_id ?? null, case_ref: first.case_ref, department: first.department, rule_code: "LIMIT_EXCEEDED", issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: first.item_code, item_name: first.item_name, order_date: first.order_date, ordering_staff: first.ordering_staff, performing_staff: first.performing_staff, amount_at_risk: null, description: `${label}: ${qty} lần${lim.scope === "CASE_DAY" ? ` trong ngày ${first.order_date ?? "?"}` : " trong ca"}, vượt ngưỡng ${lim.max_quantity}.` });
     }
   }
   const emitted = new Set<string>();
@@ -535,7 +551,8 @@ export function parseLimitLines(text: string): { limits: ReviewLimit[]; errors: 
   text.split("\n").map((l) => l.trim()).filter(Boolean).forEach((line, i) => {
     const [scope, type, value, max, ...note] = line.split(/\t|;/).map((x) => x.trim());
     const n = Number((max ?? "").replace(",", "."));
-    if (!["CASE_DAY", "CASE", "FACILITY_DAY"].includes((scope ?? "").toUpperCase()) || !["CODE", "PREFIX", "NAME"].includes((type ?? "").toUpperCase()) || !value || !Number.isFinite(n) || n < 0) { errors.push(`Dòng ${i + 1}: cần dạng "CASE_DAY|CASE|FACILITY_DAY ; CODE|PREFIX|NAME ; giá trị ; số tối đa ; ghi chú".`); return; }
+    if (!["CASE_DAY", "CASE", "FACILITY_DAY"].includes((scope ?? "").toUpperCase()) || !["CODE", "PREFIX", "NAME"].includes((type ?? "").toUpperCase()) || !value || value.length > 120 ||
+        (type.toUpperCase() === "NAME" && !nameKey(value)) || !/^\d+(?:[.,]\d{1,2})?$/.test(max ?? "") || n >= 100000000) { errors.push(`Dòng ${i + 1}: cần dạng "CASE_DAY|CASE|FACILITY_DAY ; CODE|PREFIX|NAME ; giá trị ; số tối đa ; ghi chú".`); return; }
     limits.push({ scope: scope.toUpperCase() as ReviewLimit["scope"], match_type: type.toUpperCase() as ReviewLimit["match_type"], match_value: value, max_quantity: n, note: note.join(" ").trim() || null });
   });
   return { limits, errors };
