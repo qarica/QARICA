@@ -41,15 +41,24 @@ const isCareGroup = (g: unknown) => { const k = maNhomKind(g); return k === "DRU
 const careKindsKnown = () => Object.values(MA_NHOM_TABLE).some((e) => e.kind === "DRUG") && Object.values(MA_NHOM_TABLE).some((e) => e.kind === "PROCEDURE");
 export type InpatientCtx = { bedsByDept?: Map<string, number>; /** Số giường thực kê của khoa tại một ngày (theo kỳ hiệu lực); ưu tiên hơn bedsByDept. null = chưa có cấu hình tại ngày đó. */ bedsAt?: (deptKey: string, day: string) => number | null; /** Chỉ đánh giá công suất cho các ngày trong [from,to] (cửa sổ ngày khi khoa quá lớn để gửi một lượt; các cửa sổ không chồng ngày sở hữu). */ ownDays?: { from: string; to: string } };
 
-const amountOf = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
+const nonnegative = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0;
+const amountOf = (l: ReviewLine): number | null => {
+  if (l.amount !== null && l.amount !== undefined) return nonnegative(l.amount) ? l.amount : null;
+  if (!nonnegative(l.unit_price) || !nonnegative(l.quantity) || l.quantity <= 0) return null;
+  const a = l.unit_price * l.quantity;
+  return nonnegative(a) ? a : null;
+};
 export const isBed = (l: ReviewLine) => isBedDayLine(l) || isBedGroup(l.group_code);
 // Thiếu tỷ lệ thanh toán / số lượng thì KHÔNG mặc định 100% / 1: trả null để quy tắc tự quyết (không tính tiền hoặc không kết luận).
-const ratio = (l: ReviewLine): number | null => (l.pay_ratio === null || l.pay_ratio === undefined || Number.isNaN(l.pay_ratio) ? null : l.pay_ratio / 100);
-const bedQtyKnown = (l: ReviewLine): number | null => { const r = ratio(l); return l.quantity === null || l.quantity === undefined || r === null ? null : l.quantity * r; };
+const ratio = (l: ReviewLine): number | null => nonnegative(l.pay_ratio) && l.pay_ratio <= 100 ? l.pay_ratio / 100 : null;
+const bedQtyKnown = (l: ReviewLine): number | null => { const r = ratio(l); return !nonnegative(l.quantity) || l.quantity <= 0 || r === null ? null : l.quantity * r; };
 // Số lượng để đếm: thiếu tỷ lệ thì dùng số lượng gốc (cận trên, chỉ để cảnh báo đối chiếu, không dùng tính tiền).
 const bedQty = (l: ReviewLine) => (l.quantity !== null && l.quantity !== undefined && Number.isFinite(l.quantity) && l.quantity > 0 ? l.quantity : 0) * (ratio(l) ?? 1); // thiếu số lượng: cận dưới 0 (không tự điền 1); thiếu tỷ lệ: theo QĐ 3556 "còn lại ghi 100"
 export const isExam = (l: ReviewLine) => /^kham\b/.test(nameKey(l.item_name ?? ""));
-const dayOf = (v: string | null | undefined) => (v ? v.slice(0, 10) : null);
+const dayOf = (v: string | null | undefined): string | null => {
+  const d = v?.slice(0, 10);
+  return d && /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d ? d : null;
+};
 const addDays = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 const diffDays = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
 const isFoldingBed = (l: ReviewLine) => isFoldingBedCode(l.bed_code);
@@ -71,23 +80,24 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
     const first = group[0];
     const admitAt = group.map((l) => l.admit_at ?? l.admit_date).find(Boolean) ?? null;
     const dischargeAt = group.map((l) => l.discharge_at ?? l.discharge_date).find(Boolean) ?? null;
-    const stayMin = minutesBetween(admitAt, dischargeAt);
+    const rawStay = dayOf(admitAt) && dayOf(dischargeAt) ? minutesBetween(admitAt, dischargeAt) : null;
+    const stayMin = nonnegative(rawStay) ? rawStay : null;
     const bedTotal = beds.reduce((n, l) => n + bedQty(l), 0);
     // Các dòng giường có thể khác đơn giá: tiền nguy cơ lấy theo đơn giá THẤP NHẤT trong các dòng giường (cận dưới), không lấy dòng đầu cho mọi dòng.
-    const prices = beds.map((l) => l.unit_price).filter((p): p is number => p !== null && p !== undefined && p > 0);
+    const prices = beds.map((l) => l.unit_price).filter((p): p is number => nonnegative(p) && p > 0);
     const unit = prices.length ? Math.min(...prices) : 0;
     const mixedPrice = new Set(prices).size > 1;
     const priceNote = mixedPrice ? " Các dòng giường có đơn giá khác nhau; số tiền tính theo đơn giá thấp nhất (cận dưới)." : "";
     // Tiền chỉ tính được khi mọi dòng giường đều có số lượng và tỷ lệ thanh toán.
-    const bedRatiosKnown = beds.every((l) => bedQtyKnown(l) !== null);
-    const ratioNote = bedRatiosKnown ? "" : " Thiếu số lượng hoặc tỷ lệ thanh toán ở một số dòng giường nên chưa tính số tiền.";
-    const bedMoney = (n: number) => (bedRatiosKnown ? money(n) || null : null);
+    const bedRatiosKnown = beds.every((l) => bedQtyKnown(l) !== null && nonnegative(l.unit_price) && l.unit_price > 0);
+    const ratioNote = bedRatiosKnown ? "" : " Thiếu số lượng hoặc tỷ lệ thanh toán ở một số dòng giường hoặc đơn giá hợp lệ ở một số dòng giường nên chưa tính số tiền.";
+    const bedMoney = (n: number) => bedRatiosKnown && nonnegative(n) ? money(n) || null : null;
 
     if (beds.length) {
-      if (!dayOf(admitAt) || !dayOf(dischargeAt)) R.noData("BED_STATISTICAL_EXCESS", "Ca thiếu ngày vào hoặc ngày ra viện"); else R.ok("BED_STATISTICAL_EXCESS");
+      if (!dayOf(admitAt) || !dayOf(dischargeAt) || dayOf(admitAt)! > dayOf(dischargeAt)!) R.noData("BED_STATISTICAL_EXCESS", "Ca thiếu hoặc sai thứ tự ngày vào/ra viện"); else R.ok("BED_STATISTICAL_EXCESS");
       if (stayMin === null) R.noData("BED_SHORT_STAY", "Ca thiếu giờ vào/ra viện để tính thời gian nằm"); else R.ok("BED_SHORT_STAY");
       if (!dischargeAt || dischargeAt.length <= 10) R.noData("BED_EARLY_DISCHARGE", "Thiếu giờ ra viện"); else R.ok("BED_EARLY_DISCHARGE");
-      for (const l of beds) if (isFoldingBed(l)) { if (l.pay_ratio === null || l.pay_ratio === undefined) R.noData("BED_FOLDING_FULL_PRICE", "Dòng băng ca thiếu tỷ lệ thanh toán"); else R.ok("BED_FOLDING_FULL_PRICE"); }
+      for (const l of beds) if (isFoldingBed(l)) { if (ratio(l) === null) R.noData("BED_FOLDING_FULL_PRICE", "Dòng băng ca thiếu hoặc sai tỷ lệ thanh toán"); else R.ok("BED_FOLDING_FULL_PRICE"); }
       if (!(careKindsKnown() && group.some((l) => l.group_code))) R.noRef("BED_NO_CARE_DAY", "Chưa nạp bảng MA_NHOM hoặc file thiếu mã nhóm để xác định thuốc/DVKT"); else R.ok("BED_NO_CARE_DAY");
       {
         const sb = beds.filter((l) => /(ngoai khoa|\bbong\b)/.test(nameKey(l.item_name ?? "")) && !isFoldingBed(l));
@@ -105,7 +115,7 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
 
       // GIƯ17: TT 39/2024 Điều 4c khoản 1: số ngày điều trị = ngày ra − ngày vào (tối thiểu 1 ngày nếu nằm 4–24 giờ); chỉ được +1 khi người bệnh tử vong, nặng xin về
       // (KET_QUA_DTRI 4/5/6) hoặc chuyển tuyến (MA_LOAI_RV 2). File không có cả hai cột này thì chưa biết trường hợp nào → giữ ngưỡng nới (+1) để không báo sai.
-      if (dayOf(admitAt) && dayOf(dischargeAt)) {
+      if (dayOf(admitAt) && dayOf(dischargeAt) && dayOf(admitAt)! <= dayOf(dischargeAt)!) {
         const result = group.map((l) => l.treat_result?.trim()).find(Boolean) ?? null;
         const dtype = group.map((l) => l.discharge_type?.trim()).find(Boolean) ?? null;
         const known = result !== null || dtype !== null;
@@ -209,10 +219,10 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
         const dd = dayOf(dischargeAt)!;
         const lastCare = group.filter((l) => !isBed(l) && l.order_date).map((l) => l.order_date!).sort().pop();
         const lastBed = beds.map((l) => l.order_date).filter(Boolean).sort().pop();
-        if (lastCare && lastBed && lastBed >= dd && lastCare < dd) out.push(mk(beds[0], "BED_EARLY_DISCHARGE", "LOW", `Ra viện ${dischargeAt.slice(11, 16)} (trước 09:00), ngày y lệnh thuốc/DVKT cuối là ${lastCare} nhưng vẫn tính giường đến ${lastBed}.`, money(unit) || null));
+        if (lastCare && lastBed && lastBed >= dd && lastCare < dd) out.push(mk(beds[0], "BED_EARLY_DISCHARGE", "LOW", `Ra viện ${dischargeAt.slice(11, 16)} (trước 09:00), ngày y lệnh thuốc/DVKT cuối là ${lastCare} nhưng vẫn tính giường đến ${lastBed}.`, null));
       }
       // GIƯ25: băng ca/giường gấp mã K phải tính 50%.
-      for (const l of beds.filter((x) => isFoldingBed(x) && x.pay_ratio !== null && x.pay_ratio !== undefined && x.pay_ratio >= 100)) out.push(mk(l, "BED_FOLDING_FULL_PRICE", "MEDIUM", `Mã giường ${l.bed_code} (băng ca/giường gấp) thanh toán ${l.pay_ratio}%, phải là 50% (QĐ 3556 trường TYLE_TT_DV; TT 39/2024 Điều 4c).`, money((amountOf(l) ?? 0) / 2) || null));
+      for (const l of beds.filter((x) => isFoldingBed(x) && ratio(x) === 1)) out.push(mk(l, "BED_FOLDING_FULL_PRICE", "MEDIUM", `Mã giường ${l.bed_code} (băng ca/giường gấp) thanh toán ${l.pay_ratio}%, phải là 50% (QĐ 3556 trường TYLE_TT_DV; TT 39/2024 Điều 4c).`, l.amount_basis === "BH" && nonnegative(l.amount) ? money(l.amount / 2) || null : null));
       // GIƯ15: số ngày giường không quá số ngày có y lệnh thuốc/DVKT (chỉ khi file có mã nhóm).
       // Chỉ xét khi bảng MA_NHOM xác định được nhóm thuốc/DVKT (hiện chưa nạp → không kết luận, không dùng tập mã tự đặt).
       if (careKindsKnown() && group.some((l) => l.group_code)) {
@@ -249,7 +259,7 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
       const cesarean = /(mo|phau thuat) lay thai/.test(names);
       const normal = !cesarean && /(do de|de) thuong|de thuong/.test(names);
       const norm = cesarean ? CESAREAN_BED_DAYS : normal ? NORMAL_DELIVERY_BED_DAYS : null;
-      if (norm && bedTotal > norm + 1e-9) out.push(mk(beds[0], "BED_DELIVERY_OVER_NORM", "LOW", `${cesarean ? "Mổ lấy thai" : "Đẻ thường"} có ${bedTotal} ngày giường, định mức ${norm} ngày.${priceNote}${ratioNote}`, bedMoney((bedTotal - norm) * unit)));
+      if (norm && bedTotal > norm + 1e-9) out.push(mk(beds[0], "BED_DELIVERY_OVER_NORM", "LOW", `${cesarean ? "Mổ lấy thai" : "Đẻ thường"} có ${bedTotal} ngày giường, định mức ${norm} ngày.${priceNote}${ratioNote}`, null));
     }
 
     // PL1 — khám trong đợt nội trú.
@@ -274,9 +284,11 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
   if (ctx.bedsByDept?.size || ctx.bedsAt) {
     const occ = new Map<string, Map<string, { cases: Set<string>; lines: Map<string, ReviewLine> }>>();
     // Chỉ đếm dòng giường thường (không băng ca K), chưa bị giảm tỷ lệ (dòng đã thanh toán < 100% là đã ghép; dòng thiếu tỷ lệ vẫn đếm nhưng chỉ là cảnh báo đối chiếu, không tính tiền) và số lượng > 0.
-    for (const l of lines.filter((x) => isBed(x) && x.order_date && x.department && (ratio(x) ?? 1) >= 1 && !isFoldingBed(x) && (x.quantity === null || x.quantity === undefined || x.quantity > 0))) {
+    for (const l of lines.filter((x) => isBed(x) && dayOf(x.order_date) && x.department && (ratio(x) ?? 1) >= 1 && !isFoldingBed(x) && (x.quantity === null || x.quantity === undefined || x.quantity > 0))) {
       const dept = normDeptKey(l.department!);
       const days = Math.max(1, Math.ceil(l.quantity ?? 1));
+      // Reject corrupt or unbounded quantities rather than expanding arbitrary dates.
+      if (!Number.isSafeInteger(days) || days > 3660) { R.noData("BED_OVER_CAPACITY", "Số ngày giường không hợp lệ hoặc vượt phạm vi mở rộng an toàn"); continue; }
       for (let i = 0; i < days; i++) {
         const day = addDays(l.order_date!, i);
         const m = occ.get(dept) ?? new Map(); occ.set(dept, m);
