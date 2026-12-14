@@ -31,27 +31,28 @@ function synth(n: number): ReviewLine[] {
   return out.slice(0, n);
 }
 const ctx = (): ResolverContext => ({ priceCeiling: new Map(), icdRules: new Map(), approvedDepartments: new Map() });
-function runAll(lines: ReviewLine[]) {
+const tick = () => new Promise<void>((r) => setImmediate(r)); // nhường event loop giữa các engine để worker vitest còn gửi được cập nhật (CI chậm hơn máy cục bộ)
+async function runAll(lines: ReviewLine[]) {
   const R = new EvidenceRecorder(); const t: Record<string, number> = {}; const f: { rule_code: string; amount_at_risk: number | null; case_ref: string; item_code: string; line_id?: string | null; order_date?: string | null }[] = [];
   const tm = <T,>(k: string, fn: () => T) => { const s = performance.now(); const r = fn(); t[k] = Math.round(performance.now() - s); return r; };
-  const add = (k: string, fn: () => unknown[]) => f.push(...(tm(k, fn) as never[]));
-  add("core", () => runChecks(lines, ctx(), R)); add("exam", () => runExamFeeChecks(lines, R)); add("admin", () => runAdminChecks(lines, R));
-  add("pttt", () => runPtttCdhaChecks(lines, R)); add("inpatient", () => runInpatientChecks(lines, {}, R)); add("dq", () => runDataQualityChecks(lines, {}, R));
-  add("ref", () => runReferenceChecks(lines, { items: [] }, R)); add("dvkt", () => runDvktChecks(lines, R)); add("labdrug", () => runLabDrugChecks(lines, R));
-  add("sharedbed", () => runSharedBedChecks(lines, isBed, undefined, R)); add("interval", () => runIntervalChecks(lines, [] as never, R) as never);
+  const add = async (k: string, fn: () => unknown[]) => { f.push(...(tm(k, fn) as never[])); await tick(); };
+  await add("core", () => runChecks(lines, ctx(), R)); await add("exam", () => runExamFeeChecks(lines, R)); await add("admin", () => runAdminChecks(lines, R));
+  await add("pttt", () => runPtttCdhaChecks(lines, R)); await add("inpatient", () => runInpatientChecks(lines, {}, R)); await add("dq", () => runDataQualityChecks(lines, {}, R));
+  await add("ref", () => runReferenceChecks(lines, { items: [] }, R)); await add("dvkt", () => runDvktChecks(lines, R)); await add("labdrug", () => runLabDrugChecks(lines, R));
+  await add("sharedbed", () => runSharedBedChecks(lines, isBed, undefined, R)); await add("interval", () => runIntervalChecks(lines, [] as never, R) as never);
   return { f, t, ev: R.finalize(f as never) };
 }
 const sig = (f: { rule_code: string; case_ref: string; item_code: string; amount_at_risk: number | null }[]) => f.map((x) => `${x.case_ref}|${x.rule_code}|${x.item_code}|${x.amount_at_risk ?? "null"}`).sort();
 
 describe("toàn bộ engine trên dữ liệu giả lập 10k/50k/100k", () => {
   for (const n of [10_000, 50_000, 100_000]) {
-    it(`${n} dòng: bất biến bằng chứng, tiền hợp lệ, đảo thứ tự cho cùng kết quả`, () => {
+    it(`${n} dòng: bất biến bằng chứng, tiền hợp lệ, đảo thứ tự cho cùng kết quả`, async () => {
       const lines = synth(n); const m0 = process.memoryUsage().heapUsed; const s = performance.now();
-      const a = runAll(lines); const ms = Math.round(performance.now() - s);
+      const a = await runAll(lines); const ms = Math.round(performance.now() - s);
       for (const [code, e] of Object.entries(a.ev)) expect(validateEvidence(e), code).toBeNull();
       for (const x of a.f) if (x.amount_at_risk != null) { expect(Number.isFinite(x.amount_at_risk)).toBe(true); expect(x.amount_at_risk).toBeGreaterThanOrEqual(0); }
       const agg = aggregateRisk(a.f as never); expect(Number.isFinite((agg as { total?: number }).total ?? 0)).toBe(true);
-      const rev = runAll([...lines].reverse());
+      const rev = await runAll([...lines].reverse());
       expect(sig(rev.f)).toEqual(sig(a.f));
       console.log(`[perf-all] n=${n} findings=${a.f.length} total=${ms}ms heapΔ=${Math.round((process.memoryUsage().heapUsed - m0) / 1048576)}MB per-engine=${JSON.stringify(a.t)}`);
     }, 600_000);
@@ -60,7 +61,7 @@ describe("toàn bộ engine trên dữ liệu giả lập 10k/50k/100k", () => {
 
 describe("tiền nguy cơ với dữ liệu bẩn: không throw, không NaN/Infinity/số âm, thiếu dữ liệu → null", () => {
   const bad = [NaN, Infinity, -Infinity, -5, 0, null, undefined, 1e15, 0.1 + 0.2];
-  it("mọi engine chịu được số lượng/đơn giá/thành tiền/tỷ lệ bất hợp lệ và ngày giờ hỏng", () => {
+  it("mọi engine chịu được số lượng/đơn giá/thành tiền/tỷ lệ bất hợp lệ và ngày giờ hỏng", async () => {
     const lines: ReviewLine[] = []; let k = 0;
     const names = ["Khám nội", "Khám Tai mũi họng", "Nội soi tai mũi họng", "Procalcitonin", "Tacrolimus 1mg", "Giường nội khoa", "Truyền hóa chất", "Siêu âm", "Sinh thiết"];
     for (const nm of names) for (const q of bad) for (const u of bad) {
@@ -68,19 +69,18 @@ describe("tiền nguy cơ với dữ liệu bẩn: không throw, không NaN/Infi
         order_date: k % 5 === 0 ? "2026-13-45" : k % 7 === 0 ? null : "2026-03-01", pay_ratio: bad[k % bad.length] as never, group_code: "15", line_id: `B-${k}`, visit_type: "3" } as never);
       k++;
     }
-    let r!: ReturnType<typeof runAll>;
-    expect(() => { r = runAll(lines); }).not.toThrow();
+    const r = await runAll(lines);
     for (const x of r.f) if (x.amount_at_risk != null) { expect(Number.isFinite(x.amount_at_risk), x.rule_code).toBe(true); expect(x.amount_at_risk, x.rule_code).toBeGreaterThanOrEqual(0); }
     for (const [code, e] of Object.entries(r.ev)) expect(validateEvidence(e), code).toBeNull();
   });
 });
 
 describe("engine interval với dữ liệu THỰC SỰ kích hoạt quy tắc (100k dòng, ~9.000 người bệnh nhiều đợt)", () => {
-  it("có phát hiện, bằng chứng hợp lệ, đảo thứ tự cùng kết quả, thời gian hợp lý", () => {
+  it("có phát hiện, bằng chứng hợp lệ, đảo thứ tự cùng kết quả, thời gian hợp lý", async () => {
     const lines = synth(100_000);
     const topics = [{ code: "ZZ1", name: "Tái chỉ định sớm", cost_codes: ["X1-2", "X2-2", "X3-2", "X4-2", "X5-2", "X6-2"], min_interval_days: 30 }];
     const run = (ls: ReviewLine[]) => { const R = new EvidenceRecorder(); const t = performance.now(); const f = runIntervalChecks(ls, topics as never, R); return { f, ms: Math.round(performance.now() - t), ev: R.finalize(f as never) }; };
-    const a = run(lines); const b = run([...lines].reverse());
+    const a = run(lines); await tick(); const b = run([...lines].reverse());
     console.log(`[perf-interval] n=100000 findings=${a.f.length} ${a.ms}ms (đảo: ${b.ms}ms)`);
     expect(a.f.length).toBeGreaterThan(0);
     for (const [code, e] of Object.entries(a.ev)) expect(validateEvidence(e), code).toBeNull();
