@@ -74,7 +74,7 @@ export async function PATCH(request: Request) {
     for (const [k, v] of Object.entries(b.by_rule as Record<string, unknown>)) { const n = Number(v); if (Number.isFinite(n) && n > 0 && k.length < 80) byRule[k] = Math.floor(n); }
     // Bằng chứng KHÔNG lấy từ số liệu trình duyệt tự khai: chỉ nhận các phần do máy chủ ký, xác minh chữ ký + tổ chức + trùng lặp, rồi cộng gộp tại đây.
     let ver: ReturnType<typeof verifyAndMergeParts> | null = null;
-    try { ver = Array.isArray(b.parts) && b.parts.length ? verifyAndMergeParts(getServerSupabaseSecret(), ctx.organizationId, b.parts) : null; } catch { ver = null; }
+    try { ver = Array.isArray(b.parts) && b.parts.length ? verifyAndMergeParts(getServerSupabaseSecret(), ctx.organizationId, b.parts, id) : null; } catch { ver = null; }
     const evaluated = ver ? ver.evidence : {};
     if (ver) { for (const k of Object.keys(byRule)) delete byRule[k]; for (const [k, n] of Object.entries(ver.byRule)) if (n > 0) byRule[k] = Math.floor(n); }
     const cov = b.coverage && typeof b.coverage === "object" ? (b.coverage as { reference_missing?: unknown; insufficient_data?: unknown }) : null;
