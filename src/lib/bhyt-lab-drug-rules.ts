@@ -209,6 +209,7 @@ export const LAB_DRUG_RULE_CODES: Record<string, string> = {
   ...Object.fromEntries(DRUG_ICD.map((r) => [`DRUG_${r.deny ? "CONTRA" : "INDIC"}_${r.id}`, r.label])),
   DRUG_SAFETY_ICD: "Thuốc có chống chỉ định với bệnh được chẩn đoán (ICD)",
   DRUG_SAFETY_AGE: "Độ tuổi không phù hợp sử dụng thuốc",
+  DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION: "Esomeprazol không đúng điều kiện thanh toán (hồi sức / người lớn loét–trào ngược–Zollinger-Ellison / trẻ ≤12 tuổi trào ngược)",
   DRUG_SAFETY_PAIR: "Cặp thuốc tương tác chống chỉ định trong cùng ngày y lệnh",
   DRUG_AGE_MAX_DIACEREIN: "Diacerein cho người bệnh từ 65 tuổi trở lên",
   DRUG_AGE_COLISTIN_UNDER_2_MONTHS: "Colistin cho trẻ dưới 02 tháng tuổi",
@@ -255,6 +256,7 @@ export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }
   ...Object.fromEntries(NEED_RULES.map((r) => [`LAB_NEED_${r.id}`, { title: r.label, todo: r.todo }])),
   ...Object.fromEntries(DRUG_ICD.map((r) => [`DRUG_${r.deny ? "CONTRA" : "INDIC"}_${r.id}`, { title: r.label, todo: r.extra ? `${r.todo} Quy tắc chỉ hỗ trợ đối chiếu theo ICD (ánh xạ của QARICA): ICD thuộc nhóm chỉ định KHÔNG đồng nghĩa đủ điều kiện thanh toán; còn phải đối chiếu ${r.extra}.` : r.todo }])),
   DRUG_SAFETY_ICD: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_ICD, todo: "Thuốc có chống chỉ định với mã bệnh của ca (PL2, danh mục tương tác thuốc–bệnh). Rà lại chẩn đoán và y lệnh; sửa chỉ định hoặc giải trình nếu có lý do đặc biệt." },
+  DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION: { title: LAB_DRUG_RULE_CODES.DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION, todo: "TT 20/2022 (PL I) + chuyên đề PL7 #27: thanh toán khi nằm giường hồi sức tích cực, hoặc người lớn có loét dạ dày–tá tràng/trào ngược/Zollinger-Ellison, hoặc trẻ ≤12 tuổi có trào ngược dạ dày–thực quản. QARICA nhận hồi sức qua tên dòng giường; không thấy dòng giường hồi sức không đồng nghĩa không nằm hồi sức nếu file thiếu dòng giường. Cảnh báo cần đối chiếu, không kết luận xuất toán." },
   DRUG_SAFETY_AGE: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_AGE, todo: "Thuốc không dùng cho trẻ dưới độ tuổi quy định (PL2). Kiểm tra ngày sinh và y lệnh." },
   DRUG_SAFETY_PAIR: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_PAIR, todo: "Hai thuốc chống chỉ định phối hợp cùng ngày y lệnh (QĐ 5948/QĐ-BYT Bảng 3.1; một số cặp từ Phụ lục 3 của khoa Dược). Mức CAO: chống chỉ định phối hợp không kèm điều kiện. Mức TRUNG BÌNH: văn bản chỉ chống chỉ định ở bệnh nhân/chỉ định/đường dùng cụ thể — đọc cột xử trí của STT tương ứng. Rà đơn và điều chỉnh, hoặc giải trình lợi ích/nguy cơ trong hồ sơ." },
   DRUG_DOSE_OVER_LABEL_MAX: { title: LAB_DRUG_RULE_CODES.DRUG_DOSE_OVER_LABEL_MAX, todo: "HDSD/Dược thư: Amlodipin ≤ 10 mg/ngày, Meloxicam ≤ 15 mg/ngày, Saxagliptin ≤ 5 mg/ngày; Azithromycin ≤ 1.500 mg/đợt điều trị (chuyên đề TH_TP1/19/25/3). Chỉ tính khi tên thuốc có một hàm lượng mg, có số lượng và số ngày dùng; thuốc phối hợp bị loại. Không quy ra tiền." },
@@ -538,6 +540,23 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder): F
       if (hit) { out.push(mk(l, code, "HIGH", `${rule.label}: ca có ICD ${hit} thuộc nhóm chống chỉ định. Cơ sở: ${rule.basis} (cần đối chiếu hồ sơ).`)); continue; }
       if (rule.allow && !codes.some((c) => rule.allow!.some((p) => icdMatches(c, p)))) {
         out.push(mk(l, code, rule.deny ? "HIGH" : "MEDIUM", `${rule.label}: ICD của ca ${codes.join(", ")} không thuộc nhóm chỉ định ${rule.allow.slice(0, 6).join(", ")}${rule.allow.length > 6 ? "…" : ""}. Cơ sở: ${rule.basis} (cần đối chiếu hồ sơ).${rule.extra ? ` Lưu ý: ICD phù hợp CHƯA đủ để kết luận được thanh toán — còn phải đối chiếu ${rule.extra}.` : ""}`));
+      }
+    }
+    // PL7 #27: Esomeprazol — điều kiện thanh toán chặt hơn nhóm ức chế acid chung (hồi sức / tuổi / ICD).
+    {
+      const eso = drugLines.filter(({ k }) => /esomeprazol|nexium/.test(k));
+      const icu = names.some((n) => /giuong/.test(n) && /(hoi suc|\bicu\b)/.test(n));
+      for (const { l } of eso) {
+        if (icu) { R.ok("DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION"); continue; }
+        if (!codes.length) { R.noData("DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION", "Ca không có ICD"); continue; }
+        const adultOk = hasIcd(codes, ["K21", "K25", "K26", "E16.4"]);
+        const childOk = hasIcd(codes, ["K21"]);
+        if (!adultOk) { R.ok("DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION"); out.push(mk(l, "DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION", "MEDIUM", "Esomeprazol: không nằm giường hồi sức và ICD của ca " + codes.join(", ") + " không thuộc loét dạ dày–tá tràng, trào ngược (K21), Zollinger-Ellison (E16.4). Cơ sở: TT 20/2022/TT-BYT, chuyên đề PL7 #27 (cần đối chiếu hồ sơ).")); continue; }
+        if (childOk) { R.ok("DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION"); continue; }
+        const age = lineAge(l);
+        if (age === null) { R.noData("DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION", "Thiếu tuổi để phân biệt người lớn/trẻ ≤12 tuổi"); continue; }
+        R.ok("DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION");
+        if (age <= 12) out.push(mk(l, "DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION", "MEDIUM", "Esomeprazol ở trẻ ≤12 tuổi chỉ thanh toán khi có trào ngược dạ dày–thực quản (K21); ICD của ca " + codes.join(", ") + ". Cơ sở: TT 20/2022/TT-BYT, chuyên đề PL7 #27 (cần đối chiếu hồ sơ)."));
       }
     }
   }

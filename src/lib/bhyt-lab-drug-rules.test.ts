@@ -85,6 +85,16 @@ describe("PL7 thuốc", () => {
     expect(rules([L("Gelactive Fort", { icd: "O14.1" })])).toContain("DRUG_CONTRA_GELACTIVE_FORT_CONTRAINDICATED");
     expect(rules([L("Gelactive Fort", { icd: "K29" })])).not.toContain("DRUG_CONTRA_GELACTIVE_FORT_CONTRAINDICATED");
   });
+  it("PL7 #27: Esomeprazol — hồi sức / người lớn loét–trào ngược / trẻ ≤12 chỉ trào ngược", () => {
+    const C = "DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION";
+    expect(rules([L("Esomeprazol 40mg", { icd: "K29.7" })])).toContain(C);
+    expect(rules([L("Esomeprazol 40mg", { icd: "K29.7" }), L("Giường hồi sức tích cực", { icd: "K29.7" })])).not.toContain(C);
+    expect(rules([L("Esomeprazol 40mg", { icd: "K25.3", age_years: 40 })])).not.toContain(C);
+    expect(rules([L("Esomeprazol 40mg", { icd: "K25.3", age_years: 8 })])).toContain(C);
+    expect(rules([L("Esomeprazol 40mg", { icd: "K21.9", age_years: 8 })])).not.toContain(C);
+    expect(rules([L("Esomeprazol 40mg", { icd: "K25.3", age_years: null })])).not.toContain(C);
+    expect(rules([L("Esomeprazol 40mg", { icd: null })])).not.toContain(C);
+  });
   it("không có ICD thì không báo thiếu chỉ định (không đủ dữ liệu)", () => {
     expect(rules([L("Glucosamin 1500mg", { icd: null })])).toEqual([]);
   });

@@ -44,3 +44,4 @@ Cách làm: duyệt 76 chuyên đề thuốc PL7 của nguồn 1 với `bhyt-lab
 - `DRUG_CONTRA_PHALINTOP_DIABETES_CONTRAINDICATED` (#56), `DRUG_CONTRA_TIOGA_CONTRAINDICATED` (#59), `DRUG_CONTRA_GELACTIVE_FORT_CONTRAINDICATED` (#52, ICD một phần; suy thận nặng và <6 tuổi chưa kiểm).
 Chưa làm / chặn: Đạm 3 ngăn (#33), sai tỷ lệ (#34), sai hạng BV (#39), Covid (#74) cần danh mục/tỷ lệ tham chiếu; PPI #27 cần phân biệt giường hồi sức và tuổi ≤12 (nhóm kế tiếp).
 Test: `bhyt-lab-drug-rules.test.ts` (2 test mới). Tổng quy tắc 279 → 284.
+- Nhóm 1b: `DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION` (PL7 #27) — chặt hơn `ACID_SUPPRESSION_NO_GI_DX`: giường hồi sức (nhận theo tên dòng giường) → bỏ qua; người lớn cần K21/K25/K26/E16.4; trẻ ≤12 chỉ K21; thiếu tuổi khi ICD là loét → INSUFFICIENT_DATA. Test mới trong `bhyt-lab-drug-rules.test.ts`. Tổng quy tắc 285. Omeprazol #29 nguồn không nêu điều kiện cụ thể ("không đúng chỉ định") → giữ rule chung.

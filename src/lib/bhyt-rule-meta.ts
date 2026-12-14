@@ -405,6 +405,10 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "TH_SC",
   "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=HDSD_chuyen_de_PL7; ma_quy_tac=DRUG_CONTRA_GELACTIVE_FORT_CONTRAINDICATED"
  },
+ "DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_PL7_27; ma_quy_tac=DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION"
+ },
  "DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL": {
   "topic": "TH_SC",
   "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL"
