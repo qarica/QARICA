@@ -50,3 +50,16 @@ Các chủ đề trong sổ tay CHƯA có quy tắc tương ứng (đối chiế
 - **TT 24/2025/TT-BYT** (Drive, đọc đầy đủ): trần 45 tháng lương cơ sở KHÔNG áp cho thiết bị y tế có mức thanh toán ở cột 5 PL01 TT 04/2017 và nhân theo mức hưởng; stent phủ thuốc thứ 2/3-4/5; IOL 3.000.000 đ; Điều 2 khoản 2 bãi bỏ "Không thanh toán riêng" từ 01/09/2025. Áp dụng: `REF_VTYT_PAY_SEPARATELY` chỉ áp cho ra viện trước 01/09/2025; `VTYT_TOTAL_OVER_45_SALARY` hạ xuống LOW, không quy ra tiền.
 - **TT 20/2022/TT-BYT PL I** (Drive, OCR nhiễu, thứ tự cột lẫn): đối chiếu Zoledronic, Glutathion, Rituximab, Mycophenolat/Tacrolimus, Globulin miễn dịch, Colistin. Mở rộng chỉ định cho phép: Mycophenolat (lupus M32, thận hư N03/N04, N08.5), Globulin miễn dịch (MIS-C M35.8/U10); Tacrolimus dạng dùng ngoài bị loại khỏi quy tắc. Tỷ lệ thanh toán 50%/30% chưa mô hình hóa. Tất cả để PARTIAL (OCR + ánh xạ ICD của QARICA), KHÔNG nâng VERIFIED.
 - Chưa đọc: TT 04/2017, TT 15/2023, QĐ 5948, TT 01/2017, TT 26/2013, TT 41/2021, TT 01/2025, TT 25/2026, QĐ 3176 bản đầy đủ, CV 285/2019; PL3 QĐ 5937 vẫn chưa tìm được.
+
+## Nhật ký đọc nguồn chuyên đề — 14/12/2026
+| Nguồn | Drive ID | Đã đọc | Kết quả trích |
+|---|---|---|---|
+| 1. TH CHUYÊN ĐỀ GIÁM ĐỊNH BHYT. 450 | 1eep4yxgsZAbOxvz1GsMHItvfWv5ZPDXq | toàn bộ văn bản (187.991 ký tự) | 453 dòng chuyên đề, PL1–PL8 (PL9 tách chưa tin cậy); `chuyen-de-matrix.md` |
+| 2. TTH tổng hợp chuyên đề (đến 2.2025) | 1GEPFjTm1zF8gn1W_8kxoh9bpnx6ts92x | toàn bộ văn bản (208.401 ký tự) | 292 dòng/281 mã; 278 mã đã có trong `topic-reconciliation.md`; 115 dòng có cột "Điều chỉnh" (53 "từ 20/9/2023 không chạy CĐ chung do trùng TB định kỳ TTĐT", 35 "tạm không chạy theo BB 01/02/2023", …) — đây là ghi chú vận hành của cơ quan BHXH, không phải điều kiện thanh toán |
+| 3. Tổng hợp chuyên đề xuất toán BHYT.Lớp T10.2024 | 1uwpCYBCRy91mx3oZWM_sIoN-zadd1vj0 | CHƯA đọc (9,8 MB) | cần tải về và đọc theo sheet |
+| 4. Cài cảnh báo thuốc và ICD 10 | 1evJt2HmYdNLcVBFm7jP94G7EXxlr4oHl | đã dùng để sinh `bhyt-drug-safety-data.ts` (lượt trước); CHƯA đọc lại toàn bộ lượt này | — |
+| 5. DVKT - ICD 10 trong thanh toán BHYT | 1AZfBYKLrYPjsyrluKBcXB5-UoSGan9mP | CHƯA đọc lại lượt này (đã dùng ở lượt trước) | — |
+| 6. Cảnh báo trên phần HIS.sửa đổi | 1q4TPaFeFU-Xyl8GFqLn_M4fN14pL_o6z | CHƯA đọc | — |
+| 7. Thuốc có ĐK thanh toán | 1Uw0XZVvp9v8PLszZean6m2HSQli81swK | toàn bộ (bản trích PL I TT 20/2022 + thuốc YDCT) | không thay văn bản gốc |
+
+**Phát hiện chính (PL7 của nguồn 1):** phần lớn chuyên đề thuốc dựa trên "Hướng dẫn sử dụng thuốc" (HDSD), không phải điều kiện thanh toán BHYT → chỉ cảnh báo chuyên môn. Đã làm trong lượt này: Moxifloxacin <18 tuổi (`DRUG_SAFETY_AGE`, MEDIUM, nguồn HDSD, thiếu ngày sinh → không kết luận). Ampicilin+sulbactam (PL7 #9) là hoạt chất KHÁC amoxicilin+sulbactam — chưa có quy tắc riêng, KHÔNG dùng căn cứ TT 20/2022 của amoxicilin+sulbactam cho hoạt chất này.

@@ -2,6 +2,8 @@
 
 **Nguồn:** Drive `1eep4yxgsZAbOxvz1GsMHItvfWv5ZPDXq` ("TH CHUYÊN ĐỀ GIÁM ĐỊNH BHYT. 450 … sổ tay BHYT"), đọc TOÀN BỘ nội dung văn bản của file (187.991 ký tự; 8 mục Phụ lục 1–8 theo cấu trúc sheet; 453 dòng chuyên đề phân tách được). Phụ lục 9 có trong file nhưng phân tách chưa tin cậy nên chưa tính. Dữ liệu ghi theo bản trích văn bản của Drive, chưa đối chiếu văn bản gốc.
 
+**Quan hệ với đối chiếu cũ:** nguồn 2 (TTH tổng hợp 2.2025; 281 mã chuyên đề `XX.YY.NNNN`) đã được đối chiếu ở `topic-reconciliation.md` (278/281 mã đã có mặt trong repo; 3 dòng còn lại là lỗi tách dòng của bản trích, không phải chuyên đề mới). Nguồn 1 (453 dòng, bảng dạng sổ tay) trùng phần lớn nội dung nguồn 2 nhưng KHÔNG có mã chuyên đề; ma trận này bổ sung góc nhìn theo Phụ lục 1–8.
+
 **Cột `quy tắc gợi ý`:** do script so khớp từ khóa tên chuyên đề với tên quy tắc (điểm 0–1). ĐÂY KHÔNG PHẢI kết luận bao phủ: điểm ≥0,5 = *ứng viên mạnh, cần người rà*; 0,25–0,5 = *ứng viên yếu*; <0,25 = *khả năng chưa có (D) hoặc không đủ dữ liệu HIS (E)*. Chưa chuyên đề nào được xếp loại A.
 
 | PL | STT | Nhóm | Chuyên đề | Cơ sở pháp lý (trích) | Quy tắc gợi ý | Điểm | Phân loại tạm |
