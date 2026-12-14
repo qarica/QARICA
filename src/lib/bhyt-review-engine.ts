@@ -53,7 +53,7 @@ export function nameKey(name: string): string {
   return normHeader(name.replace(/\(([^)]*)\)/g, (_m, inner: string) => (/[A-Z]\d{2}/i.test(inner) ? ` ${inner} ` : " "))).replace(/\s+/g, " ").replace(/ sai chi dinh$/, "").trim();
 }
 /** Đọc chuỗi ICD ("C00.- đến C97.-; J96.-; E10.0-E10.9; H28.0*") thành các mẫu: tiền tố (J96, G06.0) hoặc khoảng 3 ký tự (C00~C97). */
-export function parseIcdPatterns(text: string): string[] {
+export function parseIcdPatterns(text: string, invalidRange?: () => void): string[] {
   const out = new Set<string>();
   const clean = (t: string) => t.trim().toUpperCase().replace(/\*/g, "").replace(/[.\-]+$/, "");
   // Bỏ chú thích trong ngoặc ("(thai kỳ)"), đánh số đầu dòng ("2. Z34.-") và coi "hoặc/và" là dấu ngăn như ";" — nếu không các mã sau đó bị bỏ sót.
@@ -64,13 +64,20 @@ export function parseIcdPatterns(text: string): string[] {
     .replace(/\s+(hoặc|và|or|and)\s+/gi, ";");
   for (const raw of prepared.split(/[;,/+|\n]/)) {
     const t = raw.trim().toUpperCase().replace(/^\d+[.)]\s+/, "");
-    const range = /^([A-Z]\d{2})(?:\.(\d))?[\d.]*[.\-*]*[~-]\s*([A-Z]\d{2})(?:\.(\d))?[\d.]*[.\-*]*$/.exec(t);
+    const range = /^([A-Z]\d{2}(?:\.\d+)?)[.\-*]*\s*[~–—-]\s*([A-Z]\d{2}(?:\.\d+)?)[.\-*]*$/.exec(t);
     if (range) {
-      const [, c1, d1, c2, d2] = range;
-      if (c1 !== c2) { out.add(`${c1}~${c2}`); continue; }
-      // Cùng nhóm 3 ký tự: S02.6-S02.8 chỉ là S02.6/S02.7/S02.8 (không phải cả S02); phủ kín 0-9 thì là cả nhóm.
-      if (d1 !== undefined && d2 !== undefined && Number(d1) <= Number(d2) && !(d1 === "0" && d2 === "9")) { for (let d = Number(d1); d <= Number(d2); d++) out.add(`${c1}.${d}`); }
-      else out.add(c1);
+      const [, start, end] = range;
+      const [c1, d1] = start.split(".");
+      const [c2, d2] = end.split(".");
+      if (start.length + end.length + 1 > 20 || (start > end && !start.startsWith(end))) {
+        invalidRange?.();
+        continue;
+      }
+      if (start === end) out.add(start);
+      else if (c1 === c2 && d1?.length === 1 && d2?.length === 1) {
+        if (d1 === "0" && d2 === "9") out.add(c1);
+        else for (let d = Number(d1); d <= Number(d2); d++) out.add(`${c1}.${d}`);
+      } else out.add(`${start}~${end}`);
       continue;
     }
     const c = clean(t);
@@ -80,9 +87,12 @@ export function parseIcdPatterns(text: string): string[] {
   return [...out];
 }
 export function icdMatches(icd: string, pattern: string): boolean {
-  const code = icd.trim().toUpperCase();
-  if (pattern.includes("~")) { const [a, b] = pattern.split("~"); const c = code.slice(0, 3); return c >= a && c <= b; }
-  return code.startsWith(pattern.toUpperCase());
+  const code = icd.trim().toUpperCase().replace(/^([A-Z]\d{2})(\d+)$/, "$1.$2");
+  if (pattern.includes("~")) {
+    const [a, b] = pattern.toUpperCase().split("~");
+    return /^[A-Z]\d{2}(?:\.\d+)?$/.test(code) && code >= a && (code <= b || code.startsWith(b));
+  }
+  return code.startsWith(pattern.toUpperCase().replace(/^([A-Z]\d{2})(\d+)$/, "$1.$2"));
 }
 const icdList = (icd: string | null) => (icd ? icd.split(/[;,|\s]+/).map((x) => x.trim().toUpperCase()).filter(Boolean) : []);
 
@@ -480,7 +490,8 @@ export function equivToPl1(code: string): string | null {
 
 export type WorkbookRule = { item_code: string | null; item_name: string | null; item_name_key: string | null; rule_type: "ALLOW" | "DENY"; icd_prefix: string; basis: string | null };
 /** Đọc các sheet quy tắc ICD (cột tên DVKT + cột ICD chỉ định/chống chỉ định) thành danh sách quy tắc; sheet không có cột phù hợp thì bỏ qua. */
-export function parseRuleWorkbook(sheets: { name: string; rows: unknown[][] }[]): { rules: WorkbookRule[]; sheets: { name: string; used: boolean; services: number }[] } {
+export function parseRuleWorkbook(sheets: { name: string; rows: unknown[][] }[]): { invalidRangeAt: string | null; rules: WorkbookRule[]; sheets: { name: string; used: boolean; services: number }[] } {
+  let invalidRangeAt: string | null = null;
   const rules = new Map<string, WorkbookRule>();
   const report: { name: string; used: boolean; services: number }[] = [];
   const cellText = (v: unknown) => (v === null || v === undefined ? "" : String(v).trim());
@@ -502,7 +513,7 @@ export function parseRuleWorkbook(sheets: { name: string; rows: unknown[][] }[])
     }
     if (h < 0) { report.push({ name: sh.name, used: false, services: 0 }); continue; }
     const names = new Set<string>();
-    for (const row of sh.rows.slice(h + 1)) {
+    for (const [offset, row] of sh.rows.slice(h + 1).entries()) {
       const name = cellText(row[nameCol]);
       // Ô mã có thể chứa nhiều mã hoặc chú thích ("02.0145.1777, 01.0207.1777", "file TH mã"): chỉ nhận khi là đúng một mã; còn lại khớp theo tên.
       const rawCode = codeCol >= 0 ? cellText(row[codeCol]) : "";
@@ -510,7 +521,7 @@ export function parseRuleWorkbook(sheets: { name: string; rows: unknown[][] }[])
       if (!name && !code) continue;
       const basis = basisCol >= 0 ? cellText(row[basisCol]).slice(0, 500) || null : null;
       for (const { i, type } of icdCols) {
-        for (const pattern of parseIcdPatterns(cellText(row[i]))) {
+        for (const pattern of parseIcdPatterns(cellText(row[i]), () => { invalidRangeAt ??= `${sh.name}, dòng ${offset + h + 2}, cột ${i + 1}`; })) {
           const key = name ? nameKey(name) : null;
           if (!key && !code) continue;
           const k = `${code.toLowerCase()}|${key ?? ""}|${type}|${pattern}`;
@@ -521,7 +532,7 @@ export function parseRuleWorkbook(sheets: { name: string; rows: unknown[][] }[])
     }
     report.push({ name: sh.name, used: true, services: names.size });
   }
-  return { rules: [...rules.values()], sheets: report };
+  return { rules: [...rules.values()], sheets: report, invalidRangeAt };
 }
 
 const CODE_RE = /\d{2}\.\d{4}\.\d{4}/g;

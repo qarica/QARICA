@@ -209,3 +209,26 @@ describe("Giới hạn cấu hình theo ca và ngày", () => {
     }
   });
 });
+
+describe("Chỉ kiểm tra dữ liệu cùng ca, không suy diễn vi phạm", () => {
+  it.each([
+    ["DVKT_CORONARY_SUPPORT", "Đo dự trữ lưu lượng động mạch vành FFR", "Đặt stent động mạch vành", "", "Siêu âm tim"],
+    ["DVKT_LUNG_SUPPORT", "Thở máy xâm nhập hai phổi độc lập", "Đặt ống NKQ hai nòng", "", "Đặt ống NKQ một nòng"],
+    ["DVKT_SWALLOW_SUPPORT", "Tập nuốt", "Khám", "I10;R13.1", "R130X"],
+    ["DVKT_SLEEP_SUPPORT", "Đo đa ký hô hấp", "Khám", "I10;G47.3", "G47.4"],
+  ])("%s phân biệt bằng chứng, thiếu dữ liệu và khác ca", (code, target, companion, icd, other) => {
+    const check = (lines: ReviewLine[]) => {
+      const r = new EvidenceRecorder();
+      const findings = runDvktChecks(lines, r);
+      expect(findings.filter((f) => f.rule_code === code)).toEqual([]);
+      return fin(r, findings)[code];
+    };
+    const item = L(target);
+    const support = L(companion, { icd });
+    expect(check([item, support])).toMatchObject({ applicable: 1, evaluated: 1, insufficient: 0, failed: 0 });
+    expect(check([item, item, L(other, { icd: other })])).toMatchObject({ applicable: 2, evaluated: 0, insufficient: 2 });
+    expect(check([item, { ...support, case_ref: "LK2" }]).insufficient).toBe(1);
+    expect(check([item, { ...support, patient_code: "BN2" }]).insufficient).toBe(1);
+    expect(check([support]).applicable).toBe(0);
+  });
+});

@@ -73,7 +73,19 @@ export const PAIR_RULES: PairRule[] = [
   { id: "NERVE_HARVEST_WITH_NERVE_GRAFT", label: "Nội soi lấy thần kinh cùng phẫu thuật nối/ghép thần kinh", todo: "Nội soi lấy thần kinh trong phẫu thuật ghép thần kinh là công đoạn lấy mảnh ghép, không thanh toán riêng; cảnh báo cần đối chiếu tường trình phẫu thuật (nếu là kỹ thuật phát sinh ngoài quy trình thì xem khoản 2 Điều 4d TT 39/2024).", a: (k) => /(noi than kinh ngoai bien|ghep than kinh)/.test(k) && !/noi soi lay/.test(k), b: re(/noi soi lay than kinh/), drop: "b", basis: "Điểm a khoản 4 Điều 4 TT 35/2016/TT-BYT; khoản 1 Điều 4d TT 39/2024/TT-BYT" },
 ];
 
+// Chỉ đo độ đầy đủ dữ liệu đối chiếu ở cùng ca. Không kết luận chỉ định hoặc tiền.
+const supportChecks = [
+  { code: "DVKT_CORONARY_SUPPORT", title: "IVUS/FFR — đối chiếu dịch vụ can thiệp tim mạch", target: /^(?:sieu am trong long mach(?: vanh)?|do du tru luu luong dong mach vanh|ivus|ffr)\b/, procedure: /^(?:can thiep (?:tim mach|dong mach vanh)|dat stent (?:dong )?mach vanh|nong (?:dong )?mach vanh)\b/, evidence: "dịch vụ can thiệp tim mạch" },
+  { code: "DVKT_SWALLOW_SUPPORT", title: "Tập nuốt — đối chiếu mã R13 về rối loạn nuốt", target: /^(?:tap nuot|tap luyen chuc nang nuot)\b/, diagnosis: /^R13(?:\.?\d+)?$/, evidence: "mã R13 về rối loạn nuốt" },
+  { code: "DVKT_LUNG_SUPPORT", title: "Thở máy xâm nhập hai phổi độc lập — đối chiếu thủ thuật đặt ống nội khí quản hai nòng", target: /^tho may xam nhap (?:hai|2) phoi doc lap\b/, procedure: /^dat (?:ong )?(?:noi khi quan|nkq) (?:hai|2) nong\b/, evidence: "thủ thuật đặt ống nội khí quản hai nòng" },
+  { code: "DVKT_SLEEP_SUPPORT", title: "Đo đa ký hô hấp — đối chiếu mã G47.3 về ngừng thở khi ngủ", target: /^do da ky ho hap\b/, diagnosis: /^G47\.?3\d*$/, evidence: "mã G47.3 về ngừng thở khi ngủ" },
+] as const;
+const supportGuides = Object.fromEntries(supportChecks.map(({ code, title, evidence }) => [code, {
+  title, todo: `Đối chiếu ${evidence} trong cùng ca với hồ sơ gốc. Không suy ra điều kiện thanh toán từ tên dịch vụ hoặc mã ICD.`,
+}]));
+
 export const DVKT_RULE_CODES = { ...Object.fromEntries(PAIR_RULES.map((r) => [`DVKT_PAIR_${r.id}`, r.label])),
+  ...Object.fromEntries(supportChecks.map(({ code, title }) => [code, title])),
   DVKT_SEX_MISMATCH: "DVKT không phù hợp giới tính",
   DVKT_OBSTETRIC_MONITOR_REPEAT: "Monitoring sản khoa nhiều hơn 1 lần/ngày",
   DVKT_CHEST_DRAIN_REPEAT: "Hút dẫn lưu màng phổi áp lực âm nhiều hơn 1 lần/ngày",
@@ -89,6 +101,7 @@ export const DVKT_RULE_CODES = { ...Object.fromEntries(PAIR_RULES.map((r) => [`D
   ...REFERRAL_RULE_CODES,
 } as Record<string, string>;
 export const DVKT_RULE_GUIDE: Record<string, { title: string; todo: string }> = { ...Object.fromEntries(PAIR_RULES.map((r) => [`DVKT_PAIR_${r.id}`, { title: r.label, todo: r.todo }])), ...PTTT_CDHA_RULE_GUIDE, ...LAB_DRUG_RULE_GUIDE, ...ADMIN_RULE_GUIDE, ...REFERENCE_RULE_GUIDE, ...TENDER_RULE_GUIDE, ...REFERRAL_RULE_GUIDE,
+  ...supportGuides,
   DVKT_SEX_MISMATCH: { title: DVKT_RULE_CODES.DVKT_SEX_MISMATCH, todo: "Kiểm tra giới tính mã hóa hoặc dịch vụ chỉ định nhầm người bệnh; sửa trên HIS." },
   DVKT_OBSTETRIC_MONITOR_REPEAT: { title: DVKT_RULE_CODES.DVKT_OBSTETRIC_MONITOR_REPEAT, todo: "Chỉ thanh toán 01 lần monitoring sản khoa mỗi ngày y lệnh; bỏ các lần thừa." },
   DVKT_CHEST_DRAIN_REPEAT: { title: DVKT_RULE_CODES.DVKT_CHEST_DRAIN_REPEAT, todo: "Hút dẫn lưu liên tục tính 01 lần/ngày y lệnh; bỏ các lần thừa." },
@@ -114,6 +127,7 @@ const mk = (l: ReviewLine, rule_code: string, risk: FindingDraft["risk_level"], 
 export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder): FindingDraft[] {
   const out: FindingDraft[] = [];
   const R = rec ?? new EvidenceRecorder();
+  R.ran(...supportChecks.map((check) => check.code));
   R.ran(...PAIR_RULES.map((p) => `DVKT_PAIR_${p.id}`), "DVKT_SEX_MISMATCH", "DVKT_OBSTETRIC_MONITOR_REPEAT", "DVKT_CHEST_DRAIN_REPEAT", "DVKT_BIOPSY_WITHOUT_PATHOLOGY", "DVKT_CATHETER_IN_SURGERY", "DVKT_CESAREAN_DRESSING_OVER_3", "DVKT_HDF_ONLINE_FREQUENCY");
   const byCase = new Map<string, ReviewLine[]>();
   for (const l of lines) { const k = l.case_ref.toLowerCase(); byCase.set(k, [...(byCase.get(k) ?? []), l]); }
@@ -121,6 +135,20 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Find
 
   for (const g of byCase.values()) {
     const keyed = g.map((l) => ({ l, k: norm(l) })).filter((x) => x.k);
+    for (const check of supportChecks) {
+      const targets = keyed.filter(({ k }) => check.target.test(k));
+      if (!targets.length) continue;
+      const patients = new Set(g.map((line) => line.patient_code?.trim()).filter(Boolean));
+      if (!g[0].case_ref.trim() || patients.size > 1) {
+        R.noData(check.code, "Thiếu mã ca hoặc có nhiều mã người bệnh trong ca", targets.length);
+        continue;
+      }
+      const found = "diagnosis" in check
+        ? g.some((line) => (line.icd ?? "").toUpperCase().split(/[;,|\s]+/).some((token) => check.diagnosis.test(token)))
+        : keyed.some(({ k }) => check.procedure.test(k));
+      if (found) R.ok(check.code, targets.length);
+      else R.noData(check.code, `Chưa thấy ${check.evidence} trong dữ liệu cùng ca. Cần đối chiếu hồ sơ.`, targets.length);
+    }
     for (const rule of PAIR_RULES) {
       const skipCompanion = !companionWanted(rule);
       const A = keyed.filter((x) => rule.a(x.k) && !(skipCompanion && COMPANION_LINE.test(x.k))); const B = keyed.filter((x) => rule.b(x.k) && !(skipCompanion && COMPANION_LINE.test(x.k)));

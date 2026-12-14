@@ -30,3 +30,7 @@ Trạng thái production Supabase `lqohehsggcdcpdlgdlgz` đọc bằng truy vấ
 - Sau 20261214000001, kiểm tra đủ 11 bảng, quyền service_role, các ứng dụng đọc trực tiếp và sao lưu ACL/policy. 20261214000002 chặn truy cập bảng từ anon/authenticated kể cả khi được cấp lại SELECT. Giữ lớp chặn nếu phải quay lui ứng dụng. Không khôi phục quyền đọc rộng.
 - Áp 20261214000003 trước khi phát hành API giới hạn. Thiếu RPC thì PUT trả 503 và không xóa cấu hình. Chạy thử với hai tổ chức giả, kiểm tra rollback khi trùng khóa. Nếu cần quay lui, tạm ngừng ghi giới hạn và giữ RPC cho tới khi không còn client phụ thuộc. Chỉ khi đó mới gỡ bằng `drop function public.bhyt_replace_limits(uuid,uuid,jsonb)`.
 - Chỉ chạy scripts/bhyt-db/two-org-security.sql trên DB tạm biệt lập. Script có TRUNCATE và DELETE, kết thúc bằng ROLLBACK. Đã chạy 15 kiểm tra trên PGlite với auth mô phỏng. Còn phải thử PostgREST, API có xác thực, khôi phục bản sao và kiểm tra schema thật.
+
+### Nạp quy tắc ICD và cặp dịch vụ
+
+Áp 20261214000004 trước khi bật ghi qua API rules và rules/import. RPC thiếu sẽ trả 503. Không dùng lại luồng xóa rồi chèn. Nếu phải quay lui, ngừng ghi, giữ nguyên bảng và RPC đến khi mọi phiên bản đang chạy đã ngừng gọi hàm. Kiểm tra nguồn WORKBOOK cũ và tên từng bị cắt ở 80 ký tự trước khi nạp lại. Hệ thống giữ nguyên các nguồn đó, nếu trùng khóa thì trả 409. Đối chiếu và nạp lại từ file gốc những khoảng ICD từng bị mất phần thập phân. Migration không tự sửa dữ liệu lịch sử.

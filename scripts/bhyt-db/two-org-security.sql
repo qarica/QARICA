@@ -40,6 +40,45 @@ begin
   perform public.zz_chk('xóa giới hạn A giữ nguyên B', (select count(*)=1 and bool_and(organization_id=org_b) from public.bhyt_review_limits));
 end $$;
 select public.zz_chk('RPC giới hạn chỉ dành cho service', not has_function_privilege('authenticated','public.bhyt_replace_limits(uuid,uuid,jsonb)','execute') and not has_function_privilege('anon','public.bhyt_replace_limits(uuid,uuid,jsonb)','execute'));
+do $$
+declare
+  a uuid := 'aaaaaaaa-0000-0000-0000-000000000001';
+  b uuid := 'bbbbbbbb-0000-0000-0000-000000000002';
+  ua uuid := 'aaaaaaaa-2000-0000-0000-000000000001';
+  ub uuid := 'bbbbbbbb-2000-0000-0000-000000000002';
+  src text := 'WORKBOOK:test.xlsx';
+  rules jsonb := '[{"item_code":"X","icd_prefix":"Z01","rule_type":"ALLOW"}]';
+  pairs jsonb := '[{"code_a":"A","code_b":"B"}]';
+begin
+  perform public.bhyt_replace_rules(a,ua,src,rules,pairs);
+  perform public.bhyt_replace_rules(b,ub,src,rules,pairs);
+  perform public.bhyt_replace_rules(a,ua,null,'[{"item_code":"M","icd_prefix":"Z01"}]','[]');
+  perform public.bhyt_replace_rules(a,ua,'WORKBOOK:other.xlsx','[{"item_code":"Y","icd_prefix":"Z02","rule_type":"DENY"}]','[]');
+  perform public.bhyt_replace_rules(a,ua,src,'[]','[{"code_a":"C","code_b":"D"}]');
+  perform public.zz_chk('chỉ nạp cặp giữ ICD', (select count(*)=3 from public.bhyt_review_rules where organization_id=a));
+  perform public.bhyt_replace_rules(a,ua,src,rules,'[]');
+  perform public.zz_chk('chỉ nạp ICD giữ cặp', (select count(*)=1 and bool_and(code_a='C') from public.bhyt_review_exclusions where organization_id=a));
+  begin
+    perform public.bhyt_replace_rules(a,ua,src,'[{"item_code":"W","icd_prefix":"Z02","rule_type":"DENY"}]',pairs || pairs);
+    raise exception 'expected duplicate rejection';
+  exception when unique_violation then null;
+  end;
+  perform public.zz_chk('rollback cả hai nhóm khi cặp lỗi',
+    exists(select from public.bhyt_review_rules where organization_id=a and item_code='X' and source_ref=src)
+    and exists(select from public.bhyt_review_exclusions where organization_id=a and code_a='C'));
+  begin
+    perform public.bhyt_replace_rules(a,ua,null,rules,'[]');
+    raise exception 'expected manual conflict';
+  exception when unique_violation then null;
+  end;
+  perform public.zz_chk('trùng nguồn giữ cấu hình tay', exists(select from public.bhyt_review_rules where organization_id=a and item_code='M'));
+  perform public.bhyt_replace_rules(a,ua,null,'[]','[]');
+  perform public.zz_chk('xóa tay giữ hai file', (select count(*)=2 and bool_and(source_ref is not null) from public.bhyt_review_rules where organization_id=a));
+  perform public.zz_chk('tổ chức B không thay đổi',
+    exists(select from public.bhyt_review_rules where organization_id=b and item_code='X' and created_by=ub)
+    and exists(select from public.bhyt_review_exclusions where organization_id=b and code_a='A'));
+end $$;
+select public.zz_chk('RPC quy tắc chỉ dành cho service', not has_function_privilege('authenticated','public.bhyt_replace_rules(uuid,uuid,text,jsonb,jsonb)','execute') and not has_function_privilege('anon','public.bhyt_replace_rules(uuid,uuid,text,jsonb,jsonb)','execute'));
 reset role;
 -- 2) Kiểm tra quyền thực sau migration trước khi mô phỏng cấp nhầm SELECT.
 select public.zz_chk('không có quyền trực tiếp', not exists (

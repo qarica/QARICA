@@ -2,6 +2,19 @@
 
 Phạm vi: đối chiếu từng chuyên đề trong `chuyen-de-matrix.md` (453 dòng; gồm cả 48 chuyên đề Phụ lục 9 xuất hiện lặp ở cuối bảng), `topic-reconciliation.md` (278 chuyên đề nguồn TTH, 58 chuyên đề tinh78, 7 sheet thuoc2024), `chuyen-de-phan-loai.md` (chỉ là bảng đếm theo kiểu quy tắc, không có dòng chuyên đề), `pl9-matrix.md` (48 chuyên đề PL9) với 297 quy tắc trong `docs/bhyt-rule-master.md` và `src/lib/bhyt-*.ts`. Tài liệu chỉ phân tích, không sửa mã nguồn.
 
+## Cập nhật sau mốc 297 quy tắc
+
+Bảng dưới là mốc bàn giao. Danh mục hiện có 301 mã. Bốn mã mới chỉ kiểm tra sự hiện diện của dữ liệu trong cùng ca. Thiếu bằng chứng hoặc có nhiều mã người bệnh trong ca thì ghi INSUFFICIENT_DATA. Có bằng chứng chỉ xác nhận tìm thấy tín hiệu. Không sinh phát hiện, không tính tiền, không dùng làm căn cứ xuất toán. Chưa nâng trạng thái nghiệm thu của 51 chuyên đề.
+
+| Nguồn 1 | Mã kiểm tra | Dữ liệu tìm trong ca | Còn cần xác minh |
+|---|---|---|---|
+| 3.27 | DVKT_CORONARY_SUPPORT | Tên thủ thuật can thiệp tim mạch cho IVUS/FFR | Danh mục mã và quan hệ giữa thủ thuật |
+| 3.78 | DVKT_SWALLOW_SUPPORT | R13 hoặc mã con khi có tập nuốt | Hồ sơ rối loạn nuốt, đơn vị, giới hạn và ngoại lệ. Trích đoạn nguồn bị cắt |
+| 3.84 | DVKT_LUNG_SUPPORT | Dòng đặt ống nội khí quản hai nòng khi thở máy hai phổi độc lập | Trình tự, hồ sơ đặt ống trước ca, dịch vụ gộp |
+| 3.88 | DVKT_SLEEP_SUPPORT | G47.3 hoặc mã con khi đo đa ký hô hấp | Chỉ định chẩn đoán nghi ngờ, kể cả khi kết quả âm tính |
+
+Chưa xác minh văn bản gốc và thời gian hiệu lực cho bốn chuyên đề. Xem bhyt-evidence-engines.test.ts để kiểm tra thiếu dữ liệu, ca khác và mã người bệnh khác.
+
 ## Cách làm và giới hạn
 
 - Việc phân lớp từng chuyên đề do người đọc quyết định; script chỉ dùng để tách bảng markdown, gán mã định danh, kiểm tra mã quy tắc có thật (297/297 mã đều tồn tại) và tính số lượng. Điểm từ khóa trong các bảng cũ KHÔNG được dùng làm bằng chứng (nhiều khớp từ khóa là sai, ví dụ chuyên đề YHCT/PHCN không đủ thời gian bị gán `EXAM_REPEATED_SPECIALTY`, chuyên đề KT147 bị gán `VTYT_TOTAL_OVER_45_SALARY`).

@@ -362,3 +362,20 @@ describe("Rà soát chi phí BHYT: trạng thái theo nguồn của ca", () => {
     expect(fs.readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain("ALLOWED_STATUSES[rowSource(handle.row)]");
   });
 });
+
+describe("Biên khoảng ICD nạp từ file", () => {
+  it("giữ phần thập phân ở hai đầu, kể cả mã con của đầu cuối", () => {
+    const [pattern] = parseIcdPatterns("E10.5 đến E12.2");
+    expect(pattern).toBe("E10.5~E12.2");
+    expect(icdMatches("E105", pattern)).toBe(true);
+    expect(icdMatches("E104", pattern)).toBe(false);
+    expect(icdMatches("E10.5", "E105")).toBe(true);
+    expect(["E10.4", "E10.5", "E11", "E12.21", "E12.3"].map(c => icdMatches(c, pattern))).toEqual([false, true, true, true, false]);
+    expect(parseIcdPatterns("S02.61–S02.63")).toEqual(["S02.61~S02.63"]);
+  });
+  it("không mở rộng khoảng đảo chiều thành toàn bộ nhóm khi nạp Excel", () => {
+    const r = parseRuleWorkbook([{ name: "DV", rows: [["Tên DVKT", "ICD chỉ định"], ["A", "S02.8-S02.6"]] }]);
+    expect(r.invalidRangeAt).toBe("DV, dòng 2, cột 2");
+    expect(r.rules).toEqual([]);
+  });
+});

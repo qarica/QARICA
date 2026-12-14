@@ -277,7 +277,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   async function importRules(mode: "preview" | "commit", given?: File) {
     const file = given ?? fileRef.current?.files?.[0];
     if (!file) { setMsg({ tone: "error", text: "Chọn file Excel quy tắc ICD (.xlsx)." }); return; }
-    if (mode === "commit" && !window.confirm("Thay toàn bộ quy tắc đã nạp từ file trước bằng file này? Quy tắc khai tay theo mã không bị ảnh hưởng.")) return;
+    if (mode === "commit" && !window.confirm(`Nạp “${file.name}”? Chỉ thay nhóm có dữ liệu trong file này (quy tắc ICD hoặc cặp dịch vụ). Giữ nguyên nhóm còn lại, file khác tên và quy tắc khai tay.`)) return;
     setBusy(true); setMsg(null);
     try {
       const fd = new FormData(); fd.append("file", file); fd.append("mode", mode);
@@ -285,8 +285,8 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error || "Không nạp được file.");
       setRulesPreview(j);
-      if (mode === "preview") { setPending({ kind: "RULES" }); setMsg({ tone: "success", text: `Nhận diện: file quy tắc chẩn đoán, ${j.services} dịch vụ (${j.allow} dòng chỉ định, ${j.deny} dòng chống chỉ định, ${j.exclusion_pairs ?? 0} cặp không thanh toán đồng thời). Bấm “Nạp” để lưu (thay quy tắc đã nạp từ file trước).` }); }
-      if (mode === "commit") { setPending(null); setMsg({ tone: "success", text: `Đã nạp ${j.total} quy tắc cho ${j.services} dịch vụ.` }); setRulesPreview(null); if (fileRef.current) fileRef.current.value = ""; }
+      if (mode === "preview") { setPending({ kind: "RULES" }); setMsg({ tone: "success", text: `Nhận diện: file quy tắc chẩn đoán, ${j.services} dịch vụ (${j.allow} dòng chỉ định, ${j.deny} dòng chống chỉ định, ${j.exclusion_pairs ?? 0} cặp không thanh toán đồng thời). Bấm “Nạp” để lưu (chỉ thay nhóm có dữ liệu của file trùng tên).` }); }
+      if (mode === "commit") { setPending(null); setMsg({ tone: "success", text: `Đã nạp ${j.total} quy tắc ICD và ${j.exclusion_pairs ?? 0} cặp dịch vụ.` }); setRulesPreview(null); if (fileRef.current) fileRef.current.value = ""; }
     } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
     setBusy(false);
   }
@@ -317,7 +317,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   async function saveRules() {
     if (rulesText === null) return;
     const rules = rulesText.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => { const [item_code, icd_prefix, ...note] = l.split(/\t|;/); return { item_code, icd_prefix, note: note.join(" ") }; });
-    if (!window.confirm(`Thay toàn bộ quy tắc hiện có bằng ${rules.length} dòng này?`)) return;
+    if (!window.confirm(`Thay toàn bộ quy tắc khai tay bằng ${rules.length} dòng này?`)) return;
     setBusy(true); setMsg(null);
     try { const j = await call("/api/bhyt-review/rules", "PUT", { rules }); setMsg({ tone: "success", text: `Đã lưu ${j.count} quy tắc.` }); setRulesText(null); } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
     setBusy(false);

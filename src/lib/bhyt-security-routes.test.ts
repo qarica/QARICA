@@ -130,8 +130,16 @@ describe("BHYT API: tenant (organization) isolation", () => {
   });
 
   it("inserts into bhyt_* tables stamp organization_id from the context", () => {
-    for (const rel of ["batches/route.ts", "route.ts", "limits/route.ts", "topics/route.ts", "reference/route.ts", "vtyt-catalog/route.ts", "staff-registrations/route.ts", "rules/import/route.ts", "department-codes/route.ts"]) {
+    for (const rel of ["batches/route.ts", "route.ts", "limits/route.ts", "topics/route.ts", "reference/route.ts", "vtyt-catalog/route.ts", "staff-registrations/route.ts", "department-codes/route.ts"]) {
       expect(src(rel), rel).toMatch(/organization_id:\s*(ctx\.organizationId|org)\b/);
+    }
+  });
+
+  it("replaces manual and workbook rules only through the organization-scoped RPC", () => {
+    for (const rel of ["rules/import/route.ts", "rules/route.ts"]) {
+      expect(src(rel)).toContain('rpc("bhyt_replace_rules"');
+      expect(src(rel)).toContain("p_organization_id: ctx.organizationId, p_actor: ctx.user.id");
+      expect(src(rel)).not.toMatch(/\.(insert|delete)\(/);
     }
   });
 

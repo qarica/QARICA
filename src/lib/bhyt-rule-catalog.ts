@@ -35,7 +35,7 @@ const GROUPS: { id: string; title: string; labels: Record<string, string> }[] = 
   { id: "pttt", title: "Phẫu thuật thủ thuật và chẩn đoán hình ảnh", labels: PTTT_CDHA_RULE_CODES },
   { id: "ref", title: "Đối chiếu danh mục tham chiếu", labels: { ...REFERENCE_RULE_CODES, ...STAFF_REGISTRATION_RULE_LABEL, ...tenderLabels("ref") } },
   { id: "admin", title: "Hành chính, kê đơn và thời gian", labels: ADMIN_RULE_CODES },
-  { id: "dvkt", title: "Dịch vụ kỹ thuật không thanh toán đồng thời", labels: DVKT_RULE_CODES as Record<string, string> },
+  { id: "dvkt", title: "Dịch vụ kỹ thuật và dữ liệu đối chiếu", labels: DVKT_RULE_CODES as Record<string, string> },
   { id: "notice", title: "Thông báo của BHXH/Bộ Y tế", labels: NOTICE_RULE_LABEL as Record<string, string> },
 ];
 
