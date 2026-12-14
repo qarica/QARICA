@@ -85,8 +85,14 @@ describe("PL1 tiền khám", () => {
   });
   it("bác sĩ khám quá 65 lượt/ngày", () => {
     const lines = Array.from({ length: 67 }, (_, i) => exam({ case_ref: `C${i}`, patient_code: `P${i}`, ordering_staff: "BS1" }));
-    const f = run(lines);
-    expect(f.filter((x) => x.rule_code === "EXAM_OVER_CAPACITY")).toHaveLength(2);
+    const f = run(lines).filter(x => x.rule_code === "EXAM_OVER_CAPACITY");
+    expect(f).toHaveLength(1);
+    expect(f[0].amount_at_risk).toBeNull();
+    expect(f[0].description).toContain("67");
+    const timed = lines.map((l, i) => ({ ...l, order_at: new Date(Date.UTC(2026, 11, 10, 1, i)).toISOString() }));
+    const excess = run([...timed].reverse()).filter(x => x.rule_code === "EXAM_OVER_CAPACITY");
+    expect(excess.map(x => x.case_ref)).toEqual(["C65", "C66"]);
+    expect(excess.every(x => x.amount_at_risk === null)).toBe(true);
     expect(rules(lines.slice(0, 65))).toEqual([]);
   });
   it("ngoại trú ngay sau nội trú cùng nhóm bệnh", () => {
