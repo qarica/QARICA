@@ -56,23 +56,42 @@ export function chunkRows(rows: unknown[][], opts: { maxRows?: number; maxBytes?
   const header = rows.slice(0, h + 1);
   const cols = locateColumns(rows[h] ?? []);
   // Có mã người bệnh: gom mọi lượt của cùng một người vào một lô (để dò khoảng cách giữa các lần khám); không thì gom theo ca.
-  const caseIdx = cols.patient_code ?? cols.case_ref;
   const refIdx = cols.case_ref;
   const chunks: unknown[][][] = [];
-  let cur: unknown[][] = [], bytes = 0;
-  const caseOf = (r: unknown[]) => (caseIdx === undefined ? "" : String(r?.[caseIdx] ?? "").trim());
-  let body = rows.slice(h + 1);
-  if (cols.patient_code !== undefined) body = body.map((r, i) => ({ r, i, k: caseOf(r ?? []) })).sort((a, b) => (a.k < b.k ? -1 : a.k > b.k ? 1 : a.i - b.i)).map((x) => x.r);
-  for (const r of body) {
+  // MA_LK có thể xen kẽ, kể cả khi MA_BN chỉ được điền ở dòng đầu.
+  // Gom ca trước rồi mới xếp theo người bệnh, giữ thứ tự dòng gốc trong ca.
+  const groups = new Map<string | number, { patient: string; rows: unknown[][] }>();
+  for (let i = h + 1; i < rows.length; i++) {
+    const r = rows[i];
     if (!r || !r.some((c) => String(c ?? "").trim())) continue;
-    const size = JSON.stringify(r).length;
-    const prev = cur[cur.length - 1];
-    const overflow = cur.length >= maxRows || bytes + size > maxBytes;
-    const hardOverflow = cur.length >= maxRows * 3 || bytes + size > maxBytes * 2; // một ca quá lớn: buộc phải cắt
-    // Cắt cứng (một người bệnh quá lớn) vẫn không được cắt ngang MỘT CA (MA_LK): chỉ cắt ở ranh giới ca.
-    const sameRef = !!prev && refIdx !== undefined && String(prev[refIdx] ?? "").trim() === String(r[refIdx] ?? "").trim();
-    if (cur.length && ((overflow && (!prev || caseOf(prev) !== caseOf(r))) || (hardOverflow && !sameRef))) { chunks.push([...header, ...cur]); cur = []; bytes = 0; }
-    cur.push(r); bytes += size;
+    const ref = refIdx === undefined ? "" : String(r[refIdx] ?? "").trim();
+    const patient = cols.patient_code === undefined ? "" : String(r[cols.patient_code] ?? "").trim();
+    const key = ref || i;
+    let group = groups.get(key);
+    if (!group) {
+      group = { patient, rows: [] };
+      groups.set(key, group);
+    }
+    if (!group.patient) group.patient = patient;
+    group.rows.push(r);
+  }
+  const encoder = new TextEncoder();
+  const headerBytes = encoder.encode(JSON.stringify(header)).byteLength;
+  let cur: unknown[][] = [], bytes = headerBytes, previous = "";
+  const ordered = Array.from(groups.values());
+  if (cols.patient_code !== undefined) ordered.sort((a, b) => a.patient < b.patient ? -1 : a.patient > b.patient ? 1 : 0);
+  for (const group of ordered) {
+    const size = group.rows.reduce((n, row) => n + encoder.encode(JSON.stringify(row)).byteLength + 1, 0);
+    const samePatient = !!group.patient && previous === group.patient;
+    const overflow = cur.length + group.rows.length > maxRows || bytes + size > maxBytes;
+    const hardOverflow = cur.length + group.rows.length > maxRows * 3 || bytes + size > maxBytes * 2;
+    if (cur.length && (hardOverflow || (overflow && !samePatient))) {
+      chunks.push([...header, ...cur]);
+      cur = []; bytes = headerBytes;
+    }
+    for (const row of group.rows) cur.push(row);
+    bytes += size;
+    previous = group.patient;
   }
   if (cur.length) chunks.push([...header, ...cur]);
   return chunks;
