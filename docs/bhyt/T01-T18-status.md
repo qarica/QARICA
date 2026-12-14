@@ -25,5 +25,5 @@ Không mục nào được coi là "nghiệm thu"; không căn cứ pháp lý n�
 - T03 (chia lô): thêm `bhyt-order-invariance.test.ts` — đảo thứ tự dòng (4 hạt giống) và chia theo ca + mergeEvidence cho giường nhiều khoa, AFB, thay băng, 65 lượt/bàn; phát hiện và sửa lỗi 65 lượt/bàn phụ thuộc thứ tự dòng.
 - T07/T08 (giường): `BED_MULTI_DEPT_DAY_OVER` thống nhất công thức tổng/phân bổ (money-formula-matrix §8); TYLE_TT_DV 50/33 chưa giảm mức tối đa (cận trên).
 - T14 (tiền): thêm khái niệm BV/BH/quỹ/cùng chi trả/tự trả, `amount_basis`, MA_PTTT/T_TRANTT đã đối chiếu chuẩn gốc; công thức khám/giá trần/VTYT/mức hưởng còn NOT_DONE một phần (money-formula-matrix §9).
-- T15: 297 quy tắc; PL9 rà lại chặt: COVERED 3/48 (pl9-matrix.md).
+- T15: 305 quy tắc (238/238 ID audit có mặt); PL9 rà lại chặt: COVERED 3/48 (pl9-matrix.md).
 - T17: UI có lưu ý "không có phát hiện ≠ hồ sơ đúng" (test `bhyt-ui-disclaimer.test.ts`).

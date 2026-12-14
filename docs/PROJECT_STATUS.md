@@ -7,9 +7,9 @@
 | PR #839 | OPEN, **DRAFT**, mergeable_state=unstable, head `a6342ba1` (nhánh `chatgpt/bhyt-v2-core-fixes`) | GitHub REST |
 | Nhánh so với main | 111 commit ahead, 0 behind | `git rev-list --left-right --count` |
 | CI tại `a6342ba1` | Vercel Preview Comments = success; `validate` = in_progress tại thời điểm kiểm (chưa có kết luận) | check-runs |
-| Test cục bộ (working dir) sau merge | tsc sạch; Vitest 479 file / 3393 test pass; lint 0 error / 16 warning | chạy lệnh |
+| Test cục bộ (working dir) sau merge | tsc sạch; Vitest 481 file / 3400 test pass (14/12, sau test hiệu năng + RPC); lint 0 error / 16 warning | chạy lệnh |
 | Clean clone độc lập | gần nhất SHA `57281af2` PASS (ci/tsc/lint/vitest/build); `a6342ba1` CHƯA | vclone102 |
-| Quy tắc BHYT trong catalog | 304 | `bhyt-v2-regression.test.ts` |
+| Quy tắc BHYT trong catalog | 305 | `bhyt-v2-regression.test.ts` |
 | PR mở khác | #465–#498 (các tính năng ngoài BHYT, không thuộc phiên này) | GitHub REST |
 | Tài liệu bàn giao có sẵn | CLAUDE.md, README.md, docs/bhyt/* (FINAL-HANDOVER, topic-semantic-matrix, rule-audit-238, security-migration-audit…). KHÔNG tồn tại: AGENTS.md, QARICA_CLAUDE_HANDOVER.md, BHYT_238_rules_audit.md (tên tương ứng: `docs/bhyt/rule-audit-238.md`) | `ls` |
 

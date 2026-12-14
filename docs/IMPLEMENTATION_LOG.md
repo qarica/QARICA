@@ -18,6 +18,14 @@ Mục đích: lưu trạng thái để phiên sau tiếp tục ngay. Không ch�
 - Quyền: `anon`/`authenticated` KHÔNG có SELECT trên `bhyt_review_findings` và KHÔNG có EXECUTE trên `bhyt_replace_limits`; chỉ `service_role` có.
 - GIỚI HẠN: bảng trong DB tạm là bản rút gọn (id, organization_id, v) nên CHƯA kiểm được hành vi RPC (rollback nguyên tử khi lô lỗi, khóa advisory, giới hạn kích thước) với cột thật. Cần staging có schema thật (hoặc supabase branch — tốn phí, chưa được duyệt). Không có migration "down": rollback = khôi phục từ `supabase db dump` trước khi áp.
 
+## Cụm 2 (14/12): hiệu năng, dữ liệu bẩn, RPC/DB
+- `src/lib/bhyt-full-engine-perf.test.ts`: chạy 11 engine trên dữ liệu giả lập 10k/50k/100k dòng: bằng chứng hợp lệ (`validateEvidence`), tiền hữu hạn ≥0, ĐẢO THỨ TỨ cho cùng kết quả. Đo: 10k≈2s, 50k≈8s, 100k≈16s, heap ≈184MB; chậm nhất `dvkt` (≈7s/100k) rồi `labdrug` (≈5s) — tuyến tính, chưa cần tối ưu. Engine `interval` chưa được kích hoạt trong benchmark (0ms; cần danh sách chuyên đề) → chưa đo.
+- Test dữ liệu bẩn (NaN/±Infinity/âm/1e15/ngày hỏng/thiếu mã) phát hiện 2 lỗi thật, ĐÃ SỬA: `EXAM_VISIT_RATIO_SCALE` sinh tiền không hữu hạn (nay tỷ lệ phải hữu hạn 0–100, thành tiền NaN/âm → null); `EXAM_WITH_ENT_ENDOSCOPY` vừa có phát hiện vừa ghi thiếu dữ liệu (failed>evaluated → bằng chứng mâu thuẫn).
+- `scripts/bhyt-rpc-local-test.sh` + `supabase/tests/bhyt_rpc_scratch_test.sql`: schema dựng từ 33 migration thật trên Postgres cục bộ (stub bảng ngoài BHYT); 17/17 PASS: thay thế nguyên tử, rollback khi lỗi giữa chừng (dữ liệu cũ còn), từ chối >500/>5000 dòng, org null, payload sai, lô lệch phiên bản bị hủy toàn bộ, không đụng tổ chức khác, quyền anon/authenticated bị chặn, concurrent 2×60 phiên cùng tổ chức → còn đúng 1 bộ (không xen kẽ, không trùng), pg_dump/pg_restore giữ nguyên số dòng và quyền.
+- Giới hạn còn lại: `bhyt_replace_rules` chưa có ca test riêng (chỉ kiểm quyền); stub bảng ngoài BHYT không phản ánh hết production; chưa kiểm bằng staging Supabase thật.
+- PHCN 3.101 (≤6 DVKT/ngày; vận động ≤3, hoạt động ≤2, ngôn ngữ ≤2, vật lý ≤4): KHÔNG viết quy tắc mới vì thiếu bảng mã nhóm kỹ thuật; tổ chức có thể cấu hình `LIMIT_EXCEEDED` (CASE_DAY, PREFIX) theo mã. Không bịa mã chương PHCN.
+- VT.SQ.0003/0004 nguồn ghi "chạy lại từ Q2/2024" / "tạm không chạy theo BB 01/02/2023": 0004 đã có `LAB_PAIR_INJECTION_SUPPLIES_WITH_INJECTION_SERVICE`; 0003 (VTYT khi không có thuốc tiêm cùng ngày/khoa) chưa viết — cần phân loại thuốc tiêm theo đường dùng.
+
 ## Quyết định
 - Giữ nhánh `kind=INSURER` (BHXH_*): đang được UI/báo cáo/dữ liệu cũ dùng.
 - Không suy diễn tiền khi thiếu căn cứ: cảnh báo ≠ xuất toán.
