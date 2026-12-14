@@ -51,7 +51,7 @@ const amountOf = (l: ReviewLine): number | null => {
 export const isBed = (l: ReviewLine) => isBedDayLine(l) || isBedGroup(l.group_code);
 // Thiếu tỷ lệ thanh toán / số lượng thì KHÔNG mặc định 100% / 1: trả null để quy tắc tự quyết (không tính tiền hoặc không kết luận).
 const ratio = (l: ReviewLine): number | null => nonnegative(l.pay_ratio) && l.pay_ratio <= 100 ? l.pay_ratio / 100 : null;
-const bedQtyKnown = (l: ReviewLine): number | null => { const r = ratio(l); return !nonnegative(l.quantity) || l.quantity <= 0 || r === null ? null : l.quantity * r; };
+const bedQtyKnown = (l: ReviewLine): number | null => { const r = ratio(l); return !nonnegative(l.quantity) || r === null ? null : l.quantity * r; };
 // Số lượng để đếm: thiếu tỷ lệ thì dùng số lượng gốc (cận trên, chỉ để cảnh báo đối chiếu, không dùng tính tiền).
 const bedQty = (l: ReviewLine) => (l.quantity !== null && l.quantity !== undefined && Number.isFinite(l.quantity) && l.quantity > 0 ? l.quantity : 0) * (ratio(l) ?? 1); // thiếu số lượng: cận dưới 0 (không tự điền 1); thiếu tỷ lệ: theo QĐ 3556 "còn lại ghi 100"
 export const isExam = (l: ReviewLine) => /^kham\b/.test(nameKey(l.item_name ?? ""));
@@ -227,7 +227,7 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
       // Chỉ xét khi bảng MA_NHOM xác định được nhóm thuốc/DVKT (hiện chưa nạp → không kết luận, không dùng tập mã tự đặt).
       if (careKindsKnown() && group.some((l) => l.group_code)) {
         const careDays = new Set(group.filter((l) => !isBed(l) && l.group_code && isCareGroup(l.group_code) && l.order_date).map((l) => l.order_date!));
-        if (careDays.size && bedTotal > careDays.size + 1e-9) out.push(mk(beds[0], "BED_NO_CARE_DAY", "MEDIUM", `Đề nghị ${bedTotal} ngày giường nhưng chỉ có ${careDays.size} ngày có y lệnh thuốc/DVKT.${priceNote}${ratioNote}`, bedMoney((bedTotal - careDays.size) * unit)));
+        if (careDays.size && bedTotal > careDays.size + 1e-9) out.push(mk(beds[0], "BED_NO_CARE_DAY", "MEDIUM", `Đề nghị ${bedTotal} ngày giường nhưng chỉ có ${careDays.size} ngày có y lệnh thuốc/DVKT.${priceNote}${ratioNote}`, null));
       }
       // TT 39/2024 Điều 4c khoản 3: giá ngày giường ngoại khoa, bỏng chỉ áp dụng tối đa 10 ngày sau phẫu thuật (kể cả khi chuyển sang khoa nội); từ ngày thứ 11 áp mức giá giường nội khoa.
       // Cách đếm "ngày thứ 11" (ngày mổ là ngày 0 hay ngày 1) văn bản không nêu → chỉ cảnh báo từ ngày mổ + 11 (chắc chắn quá 10 ngày theo cả hai cách đếm). Không tính tiền (không biết giá giường nội khoa của cơ sở).
@@ -271,8 +271,8 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
         if (!e.department) R.noData("EXAM_IN_INPATIENT_WARD", "Công khám thiếu khoa"); else R.ok("EXAM_IN_INPATIENT_WARD");
         const emergency = beds.some((b) => /cap cuu|hoi suc|icu|chong doc/.test(nameKey(b.department ?? "")) || /^[HT]\.[12]\./i.test((b.bed_code ?? "").trim()));
         const sameDayAdmit = e.order_date && dayOf(admitAt) === e.order_date && beds.some((b) => b.order_date === e.order_date);
-        if (emergency && sameDayAdmit) out.push(mk(e, "EXAM_EMERGENCY_ADMIT", "MEDIUM", "Công khám cùng ngày vào viện với giường cấp cứu/hồi sức (người bệnh vào thẳng khoa cấp cứu, không qua khoa khám bệnh)."));
-        else if (e.department && bedDepts.has(nameKey(e.department)) && !/kham|ngoai tru/.test(nameKey(e.department))) out.push(mk(e, "EXAM_IN_INPATIENT_WARD", "LOW", `Công khám tính tại khoa lâm sàng "${e.department}" của người bệnh nội trú (vào thẳng khoa không thanh toán thêm tiền khám).`));
+        if (emergency && sameDayAdmit) out.push(mk(e, "EXAM_EMERGENCY_ADMIT", "MEDIUM", "Công khám cùng ngày vào viện với giường cấp cứu/hồi sức (cần xác minh vào thẳng khoa cấp cứu, không qua khoa khám bệnh và thời gian cấp cứu thực tế).", null));
+        else if (e.department && bedDepts.has(nameKey(e.department)) && !/kham|ngoai tru/.test(nameKey(e.department))) out.push(mk(e, "EXAM_IN_INPATIENT_WARD", "LOW", `Công khám tính tại khoa lâm sàng "${e.department}" của người bệnh nội trú; cần xác minh vào thẳng khoa và không qua khoa khám bệnh.`, null));
       }
     }
     for (const e of exams) { void e; if (!first.visit_type) R.noData("EXAM_PICKUP_ONLY", "Ca thiếu loại KCB"); else R.ok("EXAM_PICKUP_ONLY"); }
@@ -307,7 +307,7 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
         for (const ck of [...e.cases].sort().slice(cap)) { const f = flagged.get(`${dept}|${ck}`) ?? { l: e.lines.get(ck)!, dates: [], cap, n: e.cases.size }; f.dates.push(day); flagged.set(`${dept}|${ck}`, f); }
       }
     }
-    for (const f of flagged.values()) out.push(mk(f.l, "BED_OVER_CAPACITY", "MEDIUM", `Khoa ${f.l.department} có tối đa ${f.n} người/${f.cap} giường thực kê vào ngày ${f.dates.slice(0, 3).join(", ")}${f.dates.length > 3 ? "…" : ""}; phần vượt phải thanh toán nằm ghép (50% khi 2 người, 33% từ 3 người).`));
+    for (const f of flagged.values()) out.push(mk(f.l, "BED_OVER_CAPACITY", "MEDIUM", `Khoa ${f.l.department} có tối đa ${f.n} người/${f.cap} giường thực kê vào ngày ${f.dates.slice(0, 3).join(", ")}${f.dates.length > 3 ? "…" : ""}; cần đối chiếu thời gian nằm thực tế và tình trạng ghép giường; chưa xác định người bệnh hoặc khoản giảm trừ cụ thể.`, null));
   }
 
   // GIƯ... KHÁ11: bác sĩ khám quá 65 lượt/ngày.
@@ -316,7 +316,17 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
   for (const l of lines.filter((x) => isExam(x) && x.ordering_staff && x.order_date)) { const k = `${l.ordering_staff}|${l.order_date}`; perDoc.set(k, [...(perDoc.get(k) ?? []), l]); }
   for (const g of perDoc.values()) {
     const seen = new Set<string>(); const uniq = g.filter((l) => { const k = l.case_ref.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
-    for (const l of uniq.slice(MAX_EXAMS_PER_DOCTOR_DAY)) out.push(mk(l, "EXAM_OVER_CAPACITY", "LOW", `Lượt khám thứ ${uniq.indexOf(l) + 1} trong ngày ${l.order_date} của mã bác sĩ ${l.ordering_staff}; từ lượt 66 chỉ thanh toán 50% giá khám.`, money((amountOf(l) ?? 0) / 2) || null));
+    if (uniq.length <= MAX_EXAMS_PER_DOCTOR_DAY) continue;
+    const ordered = [...uniq].sort((a,b) => Date.parse(a.order_at ?? "") - Date.parse(b.order_at ?? ""));
+    const times = ordered.map(l => l.order_at && l.order_at.length > 10 ? Date.parse(l.order_at) : NaN);
+    const chronological = times.every(Number.isFinite) && new Set(times).size === times.length;
+    if (!chronological) {
+      R.noData("EXAM_OVER_CAPACITY", "Thiếu giờ khám hoặc trùng giờ; không thể xác định thứ tự lượt vượt");
+      const anchor = [...uniq].sort((a,b) => a.case_ref.localeCompare(b.case_ref))[0];
+      out.push(mk(anchor, "EXAM_OVER_CAPACITY", "LOW", `Có ${uniq.length} ca khám trong ngày ${anchor.order_date} của bác sĩ ${anchor.ordering_staff}; cần đối chiếu bàn khám, thứ tự và thời gian vượt công suất. Chưa xác định ca giảm trừ.`, null));
+      continue;
+    }
+    for (const l of ordered.slice(MAX_EXAMS_PER_DOCTOR_DAY)) out.push(mk(l, "EXAM_OVER_CAPACITY", "LOW", `Lượt theo giờ y lệnh thứ ${ordered.indexOf(l) + 1} của bác sĩ ${l.ordering_staff} ngày ${l.order_date}; cần đối chiếu công suất bàn khám và giai đoạn áp dụng trước khi giảm trừ.`, null));
   }
 
   // Liên ca theo mã người bệnh: khám ngay sau nội trú; ĐTĐ/THA khám cách ≤ 3 tuần.
@@ -334,13 +344,13 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
       const exam = o.lines.find(isExam); if (!exam) continue;
       R.ok("EXAM_AFTER_INPATIENT");
       const prevIn = eps.find((i) => i.inpatient && i.end && i.end === o.start && i.icd.slice(0, 3) && i.icd.slice(0, 3) === o.icd.slice(0, 3));
-      if (prevIn) out.push(mk(exam, "EXAM_AFTER_INPATIENT", "MEDIUM", `Đợt ngoại trú bắt đầu đúng ngày ra viện nội trú (${prevIn.ref}, ${prevIn.end}), cùng nhóm bệnh ${o.icd.slice(0, 3)}; nếu được cấp thuốc ≤ 7 ngày thì không tính tiền khám.`));
+      if (prevIn) out.push(mk(exam, "EXAM_AFTER_INPATIENT", "MEDIUM", `Đợt ngoại trú bắt đầu đúng ngày ra viện nội trú (${prevIn.ref}, ${prevIn.end}), cùng nhóm bệnh ${o.icd.slice(0, 3)}; cần xác minh đợt cấp thuốc ≤ 7 ngày và loại KCB thực tế trước khi kết luận.`, null));
     }
     const chronic = eps.filter((e) => !e.inpatient && e.start && /^(E1[0-4]|I1[0-5])/.test(e.icd) && e.lines.some(isExam)).sort((a, b) => a.start!.localeCompare(b.start!));
     for (const c of chronic) { void c; R.ok("EXAM_CHRONIC_UNDER_3W"); }
     for (let i = 1; i < chronic.length; i++) {
       const gap = diffDays(chronic[i - 1].start!, chronic[i].start!);
-      if (gap >= 0 && gap <= CHRONIC_VISIT_MIN_DAYS) out.push(mk(chronic[i].lines.find(isExam)!, "EXAM_CHRONIC_UNDER_3W", "LOW", `Khám ngoại trú ${chronic[i].icd.slice(0, 3)} cách lần trước (${chronic[i - 1].ref}, ${chronic[i - 1].start}) ${gap} ngày (≤ 21 ngày); bệnh mạn tính thường cấp thuốc 1 tháng/lần.`));
+      if (gap >= 0 && gap <= CHRONIC_VISIT_MIN_DAYS) out.push(mk(chronic[i].lines.find(isExam)!, "EXAM_CHRONIC_UNDER_3W", "LOW", `Khám ngoại trú ${chronic[i].icd.slice(0, 3)} cách lần trước (${chronic[i - 1].ref}, ${chronic[i - 1].start}) ${gap} ngày (≤ 21 ngày); bệnh mạn tính thường cấp thuốc 1 tháng/lần; cần đối chiếu chỉ định và diễn biến bệnh, không tự động giảm trừ.`, null));
     }
   }
 
