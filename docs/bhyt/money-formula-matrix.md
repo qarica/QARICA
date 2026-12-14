@@ -34,7 +34,7 @@ Trạng thái: **chưa nghiệm thu**. Tài liệu này mô tả công thức hi
 ## 5. Số lượng thiếu (12/2026) — không tự điền 1
 - Các công thức nhân `(đơn giá − trần) × số lượng` (PRICE_ABOVE_NQ, BLOOD_PRICE_OVER_MAX, VTYT_IOL_OVER_PRICE_CAP, VTYT_OVER_DON_GIA_BH), fallback `đơn giá × số lượng` ở `/import` (amountOf) và `bhyt-excess.amountOf`: thiếu/≤0 số lượng ⇒ số tiền = null (trước đây coi =1 hoặc lấy nguyên đơn giá).
 - Quy tắc đếm số lần (AFB, tràn dịch màng phổi, procalcitonin, giám sát sản khoa, thay băng mổ lấy thai, CT64): dòng thiếu số lượng không được cộng và ghi `noData` (xem `bhyt-excess.ts`).
-- CÒN `?? 1` ở các quy tắc ĐẾM (chưa đổi, NOT_DONE): admin 65 lượt/bàn (`bhyt-admin-rules` 126/129), máu/IOL (`lab-drug` 447/453), stent (482), thiết bị (`reference-rules` 206/219), LIMIT (`review-engine` 422), giường (`inpatient` bedQty/241), `cross-partition` 39/167. Số tiền ở các quy tắc này không dùng số lượng mặc định để nhân thành tiền ngoài admin-65 (tiền = ½ thành tiền dòng).
+- (ĐÃ XỬ LÝ ở §7) Các `?? 1` ở quy tắc ĐẾM từng liệt kê: admin 65 lượt/bàn (`bhyt-admin-rules` 126/129), máu/IOL (`lab-drug` 447/453), stent (482), thiết bị (`reference-rules` 206/219), LIMIT (`review-engine` 422), giường (`inpatient` bedQty/241), `cross-partition` 39/167. Số tiền ở các quy tắc này không dùng số lượng mặc định để nhân thành tiền ngoài admin-65 (tiền = ½ thành tiền dòng).
 - Phương pháp chọn dòng được thanh toán trong nhóm "quá số lần": hiện chọn dòng đơn giá CAO NHẤT được giữ — chỉ là ước tính bảo thủ, KHÔNG phải công thức pháp lý; chưa có căn cứ chọn theo thời điểm thực hiện (NOT_DONE).
 
 ## 6. BED_MULTI_DEPT_DAY_OVER (12/2026) — phân bổ tiền về từng dòng
@@ -43,3 +43,22 @@ Trạng thái: **chưa nghiệm thu**. Tài liệu này mô tả công thức hi
 - ≥ 3 khoa hoặc nhiều dòng/khoa: TỔNG vượt của ngày tính theo luật (trung bình cao nhất & thấp nhất trong các khoa nằm > 4 giờ; thiếu giờ → chỉ tính phần chắc chắn, hoặc null + cảnh báo); CHIA về từng dòng theo tỷ lệ thành tiền là QUY ƯỚC phân bổ, ghi rõ trong mô tả — luật không quy định dòng nào là dòng thừa.
 - Sửa kèm: dedup cuối `runInpatientChecks` trước đây gộp 2 dòng cùng mã giường/cùng ngày khác khoa thành 1; với quy tắc này khoá dedup nay có thêm line_id + khoa.
 - Test độc lập: `bhyt-bed-v3.test.ts` (2 khoa → 100.000 + 50.000; 3 khoa qua guard → tổng 350.000, evidence 3/3).
+
+## 7. Ngữ nghĩa số lượng ở quy tắc đếm — cận dưới (12/2026, sau kiểm toán HEAD 4c0d47aa)
+Nguyên tắc: quy tắc dạng "vượt ngưỡng" chỉ kết luận khi cận DƯỚI chắc chắn đã vượt; dòng thiếu số lượng KHÔNG được cộng (không coi là 1) và không bị tính tiền. Riêng đại lượng đối chiếu ở vế phải (số túi máu) phải ĐỦ dữ liệu.
+| Quy tắc | Trước | Nay |
+|---|---|---|
+| ADMIN_EXAM_OVER_65_PER_DESK | thiếu SL = 1; tiền = ½ thành tiền cả dòng | thiếu SL → bỏ qua; tiền = ½ × thành tiền × (số lượt vượt 65 của dòng / SL dòng) |
+| LAB_CROSSMATCH_OVER_UNITS | thiếu SL = 1 cả hai vế | hòa hợp: cận dưới; máu thiếu SL ở bất kỳ dòng → `noData`, không kết luận |
+| VTYT_IOL_OVER_EYES | thiếu SL = 1 | cận dưới |
+| VTYT_STENT_MULTI_PAYMENT | thiếu SL → 1 stent; thiếu giá → 0 | dòng thiếu SL/đơn giá bị bỏ qua (không bịa số stent/giá 0) |
+| REF_EQUIP_OVER_CAPACITY, REF_FILM_OVER_STOCK, LIMIT_EXCEEDED | thiếu SL = 1 | cận dưới |
+| `bedQty` (giường thống kê/ngắn ngày) | thiếu SL = 1 | thiếu SL = 0 (cận dưới); thiếu tỷ lệ → 100 (QĐ 3556: "các trường hợp còn lại ghi 100") |
+| BED_OVER_CAPACITY (số người/ngày/khoa), cross-partition `span` | thiếu SL = 1 ngày | GIỮ: là cận dưới số ngày nằm (dòng có ngày y lệnh chiếm ≥ 1 ngày); với phân vùng chỉ ảnh hưởng cửa sổ ngày, không ảnh hưởng số tiền |
+
+## 8. BED_MULTI_DEPT_DAY_OVER — thống nhất công thức tổng và công thức dòng (sửa §6)
+- Văn bản gốc (QĐ 3556 TYLE_TT_DV; TT 39/2024 Điều 4c khoản 2): khoa có giá cao nhất và thấp nhất mỗi khoa 0,5 ngày, khoa khác 0 ⇒ mức tối đa của ngày = ½(cao nhất + thấp nhất) (≥ 3 khoa: trong các khoa nằm > 4 giờ; 240 phút KHÔNG tính, 241 phút tính).
+- Công thức theo dòng ở §6 (`thành tiền − ½ đơn giá` từng dòng) KHÔNG nhất quán với tổng khi một khoa đề nghị ít hơn phần được hưởng (vd hai khoa 200k, SL 1 và 0,25: tổng đề nghị 250k, tối đa 200k ⇒ vượt 50k; công thức dòng cho 100k) — đã bỏ.
+- Số tiền duy nhất có căn cứ = TỔNG vượt của ngày (đề nghị − mức tối đa, không bù trừ ngầm). Phân bổ về dòng chỉ để gắn vào dòng nguồn: bước 1 chia cho khoa theo trọng số "phần thành tiền khoa vượt mức được phép của khoa" (không xác định được khoa cao/thấp nhất → theo thành tiền khoa); bước 2 chia trong khoa theo thành tiền dòng; phần dư làm tròn theo phần lẻ giảm dần, hòa theo khóa dòng (`allocateIntegral`, `bhyt-excess.ts`). Đảm bảo: Σ = round(tổng vượt), mỗi dòng ≤ thành tiền dòng, độc lập thứ tự dòng/phân vùng; không đủ cap → null (không cắt để che mâu thuẫn).
+- Test: `bhyt-bed-v3.test.ts` (SL 1 & 0,25; giá/tỷ lệ khác nhau; ≥ 3 khoa; nhiều dòng/khoa; mốc 240/241 phút; thiếu giờ; sai số làm tròn; đảo thứ tự; trùng mã giường khác khoa; dữ liệu thiếu/mâu thuẫn) và `bhyt-dvkt-money.test.ts` (`allocateIntegral`).
+- Lưu ý còn mở: tỷ lệ TYLE_TT_DV 50/33 (nằm ghép) chưa làm giảm mức tối đa của ngày (mức tối đa hiện là cận trên ⇒ thận trọng).

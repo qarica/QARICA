@@ -1,3 +1,4 @@
+import { allocateIntegral } from "./bhyt-excess";
 import { isBedDayLine, nameKey, normDeptKey, type FindingDraft, type ReviewLine } from "./bhyt-review-engine";
 import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import { minutesBetween } from "./technique-sources";
@@ -46,7 +47,7 @@ export const isBed = (l: ReviewLine) => isBedDayLine(l) || isBedGroup(l.group_co
 const ratio = (l: ReviewLine): number | null => (l.pay_ratio === null || l.pay_ratio === undefined || Number.isNaN(l.pay_ratio) ? null : l.pay_ratio / 100);
 const bedQtyKnown = (l: ReviewLine): number | null => { const r = ratio(l); return l.quantity === null || l.quantity === undefined || r === null ? null : l.quantity * r; };
 // Số lượng để đếm: thiếu tỷ lệ thì dùng số lượng gốc (cận trên, chỉ để cảnh báo đối chiếu, không dùng tính tiền).
-const bedQty = (l: ReviewLine) => (l.quantity ?? 1) * (ratio(l) ?? 1);
+const bedQty = (l: ReviewLine) => (l.quantity !== null && l.quantity !== undefined && Number.isFinite(l.quantity) && l.quantity > 0 ? l.quantity : 0) * (ratio(l) ?? 1); // thiếu số lượng: cận dưới 0 (không tự điền 1); thiếu tỷ lệ: theo QĐ 3556 "còn lại ghi 100"
 export const isExam = (l: ReviewLine) => /^kham\b/.test(nameKey(l.item_name ?? ""));
 const dayOf = (v: string | null | undefined) => (v ? v.slice(0, 10) : null);
 const addDays = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
@@ -159,14 +160,42 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
             }
           }
           const msgOf = (extra: string) => `Ngày ${day} người bệnh có giường ở ${depts.size} khoa; tiền giường đề nghị ${money(claimed)} lớn hơn mức tối đa theo TT 39/2024 Điều 4c khoản 2 (2 khoa: ½ ngày mỗi khoa; ≥ 3 khoa: trung bình giá khoa cao nhất và thấp nhất có thời gian nằm > 4 giờ; QĐ 3556 TYLE_TT_DV).${note}${extra}`;
-          if (amount === null) out.push(mk(ls[0], "BED_MULTI_DEPT_DAY_OVER", "LOW", msgOf(""), null));
+          const lineKey = (l: ReviewLine, i: number) => l.line_id ?? `${normDeptKey(l.department ?? "")}|${l.item_code}|${i}`;
+          const anchor = [...ls].sort((x, y) => (lineKey(x, 0) < lineKey(y, 0) ? -1 : lineKey(x, 0) > lineKey(y, 0) ? 1 : 0))[0];
+          if (amount === null) out.push(mk(anchor, "BED_MULTI_DEPT_DAY_OVER", "LOW", msgOf(""), null));
           else {
-            // Tổng phần vượt của NGÀY (đúng theo Điều 4c khoản 2) được phân bổ về từng dòng giường để mỗi dòng có tiền ≤ thành tiền của chính nó (guard) và tổng không đổi.
-            // 2 khoa: mỗi dòng vượt = thành tiền − ½ đơn giá (công thức pháp lý theo từng khoa). ≥ 3 khoa: chia theo tỷ lệ thành tiền (QUY ƯỚC phân bổ, không phải công thức pháp lý; chỉ tổng là có căn cứ).
+            // Văn bản gốc (QĐ 3556 TYLE_TT_DV; TT 39/2024 Điều 4c khoản 2): khoa giá CAO NHẤT và THẤP NHẤT mỗi khoa 0,5 ngày, khoa khác 0; mức tối đa của NGÀY = ½(cao nhất + thấp nhất)
+            // (≥ 3 khoa: chỉ trong các khoa nằm > 04 giờ). Số tiền duy nhất có căn cứ là TỔNG vượt của ngày = đề nghị − mức tối đa (không bù trừ ngầm giữa khoa, không nhân đôi).
+            // Phân bổ về dòng chỉ để gắn vào dòng nguồn: (1) trọng số khoa = phần thành tiền vượt mức được phép của khoa (nếu xác định được khoa cao/thấp nhất), ngược lại thành tiền;
+            // (2) trong khoa chia theo thành tiền dòng; làm tròn phần dư theo phần lẻ giảm dần, hòa theo khóa dòng; tổng = tổng phần vượt, mỗi dòng ≤ thành tiền dòng, không phụ thuộc thứ tự dòng.
             const lineAmt = (l: ReviewLine) => l.unit_price! * bedQtyKnown(l)!;
-            const share = per.size === 2 && ls.length === 2 ? ls.map((l) => Math.max(0, lineAmt(l) - l.unit_price! / 2)) : ls.map((l) => (amount! * lineAmt(l)) / claimed);
-            const note2 = per.size === 2 && ls.length === 2 ? "" : " Phần vượt của ngày được chia về từng dòng theo tỷ lệ thành tiền (quy ước phân bổ; tổng đúng theo luật, chia từng dòng chỉ để đối chiếu).";
-            ls.forEach((l, i) => { const v = Math.round(share[i]); if (v > 0) out.push(mk(l, "BED_MULTI_DEPT_DAY_OVER", "MEDIUM", msgOf(note2), v)); });
+            const deptKey = (l: ReviewLine) => normDeptKey(l.department ?? "");
+            const deptClaim = new Map<string, number>(); for (const l of ls) deptClaim.set(deptKey(l), (deptClaim.get(deptKey(l)) ?? 0) + lineAmt(l));
+            // khoa được hưởng mức tối đa (xác định được) và mức được phép của từng khoa
+            let allowedDept: Map<string, number> | null = null;
+            {
+              const cand = [...per.entries()].filter(([, v]) => per.size === 2 || (v.mins !== null && v.mins > 240));
+              const unkn = [...per.values()].some((v) => v.mins === null);
+              if ((per.size === 2 || !unkn) && cand.length) {
+                const sorted = cand.sort((x, y) => y[1].price - x[1].price || (x[0] < y[0] ? -1 : 1));
+                allowedDept = new Map(); for (const [k] of cand) allowedDept.set(k, 0);
+                if (sorted.length === 1) allowedDept.set(sorted[0][0], sorted[0][1].price);
+                else { allowedDept.set(sorted[0][0], sorted[0][1].price / 2); allowedDept.set(sorted[sorted.length - 1][0], (allowedDept.get(sorted[sorted.length - 1][0]) ?? 0) + sorted[sorted.length - 1][1].price / 2); }
+                for (const k of per.keys()) if (!allowedDept.has(k)) allowedDept.set(k, 0);
+              }
+            }
+            const dKeys = [...deptClaim.keys()].sort();
+            const dAlloc = allocateIntegral(amount, dKeys.map((k) => ({ key: k, weight: allowedDept ? Math.max(0, deptClaim.get(k)! - (allowedDept.get(k) ?? 0)) : deptClaim.get(k)!, cap: deptClaim.get(k)! })));
+            if (!dAlloc) out.push(mk(anchor, "BED_MULTI_DEPT_DAY_OVER", "LOW", msgOf(" Không phân bổ được số tiền về từng dòng (mâu thuẫn số liệu) nên chưa tính tiền."), null));
+            else {
+              const note2 = " Tổng phần vượt của ngày tính theo văn bản; số tiền từng dòng là phân bổ để đối chiếu (không phải phần bị từ chối riêng của dòng đó).";
+              dKeys.forEach((k, di) => {
+                const lines = ls.map((l, i) => ({ l, i })).filter(({ l }) => deptKey(l) === k);
+                const la = allocateIntegral(dAlloc[di], lines.map(({ l, i }) => ({ key: lineKey(l, i), weight: lineAmt(l), cap: lineAmt(l) })));
+                if (!la) { out.push(mk(anchor, "BED_MULTI_DEPT_DAY_OVER", "LOW", msgOf(" Không phân bổ được về dòng."), null)); return; }
+                lines.forEach(({ l }, j) => { if (la[j] > 0) out.push(mk(l, "BED_MULTI_DEPT_DAY_OVER", "MEDIUM", msgOf(note2), la[j])); });
+              });
+            }
           }
         }
       }

@@ -80,3 +80,34 @@ describe("không tự điền số lượng = 1 khi suy ra tiền", () => {
     expect(excessByLine([l] as never, 1)).toEqual([]);
   });
 });
+
+import { allocateIntegral } from "./bhyt-excess";
+describe("allocateIntegral — tổng bằng đúng, không vượt cap, không phụ thuộc thứ tự", () => {
+  it("chia 100 cho 3 mục bằng nhau → 34/33/33 theo khóa, tổng 100", () => {
+    const it = ["c", "a", "b"].map((k) => ({ key: k, weight: 1, cap: 100 }));
+    const r = allocateIntegral(100, it)!; expect(r.reduce((a, b) => a + b, 0)).toBe(100);
+    expect(Object.fromEntries(it.map((x, i) => [x.key, r[i]]))).toEqual({ a: 34, b: 33, c: 33 });
+  });
+  it("cap hạn chế: phần dư chuyển sang mục còn chỗ; tổng cap không đủ → null", () => {
+    expect(allocateIntegral(100, [{ key: "a", weight: 10, cap: 10 }, { key: "b", weight: 1, cap: 200 }])).toEqual([10, 90]);
+    expect(allocateIntegral(100, [{ key: "a", weight: 1, cap: 10 }, { key: "b", weight: 1, cap: 20 }])).toBeNull();
+  });
+  it("tổng bằng 0 / âm / không hữu hạn", () => {
+    expect(allocateIntegral(0, [{ key: "a", weight: 1, cap: 5 }])).toEqual([0]);
+    expect(allocateIntegral(-1, [{ key: "a", weight: 1, cap: 5 }])).toBeNull();
+    expect(allocateIntegral(NaN, [{ key: "a", weight: 1, cap: 5 }])).toBeNull();
+  });
+});
+
+describe("đếm số lượng theo cận dưới — máu/IOL/stent (không tự điền 1)", () => {
+  const X = (id: string, name: string, q: number | null, p = 1000, o: object = {}) => ({ line_id: id, case_ref: "A", patient_code: "P", department: "K", icd: null, item_code: id, item_name: name, group_code: null, quantity: q, unit_price: p, amount: q === null ? null : p * q, order_date: "2026-12-10", ...o });
+  const codes = (ls: object[]) => runLD(ls as never).map((f) => f.rule_code);
+  it("hòa hợp 3 lần vs 2 túi máu → báo; nếu một dòng máu thiếu số lượng → không kết luận", () => {
+    expect(codes([X("c", "Phản ứng hòa hợp trong môi trường nước muối ở 22oC", 3), X("b", "Khối hồng cầu", 2)])).toContain("LAB_CROSSMATCH_OVER_UNITS");
+    expect(codes([X("c", "Phản ứng hòa hợp trong môi trường nước muối ở 22oC", 3), X("b", "Khối hồng cầu", null)])).not.toContain("LAB_CROSSMATCH_OVER_UNITS");
+  });
+  it("IOL: 3 cái → báo; 1 cái + 1 dòng thiếu số lượng → không báo (không tự coi là 1)", () => {
+    expect(codes([X("i", "Thủy tinh thể nhân tạo", 3)])).toContain("VTYT_IOL_OVER_EYES");
+    expect(codes([X("i", "Thủy tinh thể nhân tạo", 1), X("j", "Thủy tinh thể nhân tạo", null)])).not.toContain("VTYT_IOL_OVER_EYES");
+  });
+});

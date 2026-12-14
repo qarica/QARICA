@@ -419,7 +419,7 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext, rec?: Evide
     const groups = new Map<string, ReviewLine[]>();
     for (const l of matched) { if (lim.scope === "CASE_DAY" && !l.order_date) continue; const k = `${l.case_ref.toLowerCase()}|${lim.scope === "CASE_DAY" ? l.order_date ?? "" : ""}`; groups.set(k, [...(groups.get(k) ?? []), l]); }
     for (const g of groups.values()) {
-      const qty = g.reduce((n, l) => n + (l.quantity ?? 1), 0);
+      const qty = g.reduce((n, l) => n + (typeof l.quantity === "number" && Number.isFinite(l.quantity) && l.quantity > 0 ? l.quantity : 0), 0); // cận dưới
       if (qty <= lim.max_quantity) continue;
       const first = g[0];
       out.push({ line_id: first.line_id ?? null, case_ref: first.case_ref, department: first.department, rule_code: "LIMIT_EXCEEDED", issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: first.item_code, item_name: first.item_name, order_date: first.order_date, ordering_staff: first.ordering_staff, performing_staff: first.performing_staff, amount_at_risk: g.reduce((n, l) => n + (lineAmount(l) ?? 0), 0) || null, description: `${label}: ${qty} lần${lim.scope === "CASE_DAY" ? ` trong ngày ${first.order_date ?? "?"}` : " trong ca"}, vượt ngưỡng ${lim.max_quantity}.` });

@@ -1,3 +1,4 @@
+import { qtyOf } from "./bhyt-excess";
 import { isDrugGroup, isProcedureGroup, isSupplyGroup, maNhomKind } from "./bhyt-ma-nhom";
 import { equipRequiredActive, equipRequiredKey } from "./bhyt-reference-data";
 import { EvidenceRecorder } from "./bhyt-rule-evidence";
@@ -203,7 +204,7 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext, r
         const exp = e.attrs?.inspection_expiry as string | undefined;
         if (exp && l.order_date && l.order_date.slice(0, 10) > exp) out.push(mk(l, "REF_EQUIP_INSPECTION_EXPIRED", "HIGH", `Máy ${dev} hết hạn kiểm định ${exp}, thực hiện ngày ${l.order_date}.`));
         const max = Number(e.attrs?.max_per_day);
-        if (max > 0 && l.order_date) { const k = `${lc(dev)}|${l.order_date.slice(0, 10)}`; const c = perDay.get(k) ?? { qty: 0, last: l }; c.qty += l.quantity ?? 1; c.last = l; perDay.set(k, c); }
+        if (max > 0 && l.order_date) { const k = `${lc(dev)}|${l.order_date.slice(0, 10)}`; const c = perDay.get(k) ?? { qty: 0, last: l }; c.qty += qtyOf(l) ?? 0; c.last = l; perDay.set(k, c); }
       }
     }
     for (const [k, c] of perDay) { const e = (equip.get(k.split("|")[0]) ?? [])[0]; if (!e) continue; const max = Number(e.attrs?.max_per_day); if (c.qty > max) out.push(mk(c.last, "REF_EQUIP_OVER_CAPACITY", "MEDIUM", `Máy ${k.split("|")[0]} thực hiện ${c.qty} lượt ngày ${k.split("|")[1]}, vượt công suất ${max} lượt/ngày.`)); }
@@ -216,7 +217,7 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext, r
     const billed = new Map<string, { qty: number; last: ReviewLine }>();
     for (const l of lines) {
       if (!l.order_date) continue; const k = norm(l);
-      stocks.forEach((s, i) => { const m = s.period; if (m && l.order_date!.slice(0, 7) === m && s.name_key && s.name_key.split(" ").every((t) => k.includes(t))) { const key = `${i}`; const c = billed.get(key) ?? { qty: 0, last: l }; c.qty += l.quantity ?? 1; c.last = l; billed.set(key, c); } });
+      stocks.forEach((s, i) => { const m = s.period; if (m && l.order_date!.slice(0, 7) === m && s.name_key && s.name_key.split(" ").every((t) => k.includes(t))) { const key = `${i}`; const c = billed.get(key) ?? { qty: 0, last: l }; c.qty += qtyOf(l) ?? 0; c.last = l; billed.set(key, c); } });
     }
     for (const [i, c] of billed) { const s = stocks[Number(i)]; const used = Number(s.attrs?.used); if (c.qty > used) out.push(mk(c.last, "REF_FILM_OVER_STOCK", "HIGH", `Tháng ${s.period}: đề nghị thanh toán ${c.qty} "${s.name}" nhưng báo cáo xuất nhập tồn chỉ sử dụng ${used}.`, null)); }
   }

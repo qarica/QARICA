@@ -29,3 +29,30 @@ export function excessByLine(ls: ReviewLine[], allowed: number): { l: ReviewLine
 
 /** Ghi chú gắn vào mô tả phát hiện có số tiền tính bằng excessByLine. */
 export const EXCESS_NOTE = "Số tiền là ước tính cận dưới (giữ lại đơn vị giá cao nhất, phần còn lại vượt); văn bản không chỉ định lần nào được thanh toán nên cơ quan giám định có thể chọn khác.";
+
+/**
+ * Phân bổ NGUYÊN (đồng) tổng `total` cho các mục theo trọng số, bảo đảm: tổng phân bổ = round(total); mỗi mục ≤ floor(cap);
+ * kết quả KHÔNG phụ thuộc thứ tự đầu vào (phần dư làm tròn theo phần lẻ giảm dần, hòa → theo `key` tăng dần).
+ * Trả null nếu tổng cap không đủ chứa total (không tự cắt để che mâu thuẫn).
+ */
+export function allocateIntegral(total: number, items: { key: string; weight: number; cap: number }[]): number[] | null {
+  const T = Math.round(total);
+  const n = items.length;
+  if (!Number.isFinite(T) || T < 0) return null;
+  if (T === 0) return items.map(() => 0);
+  const caps = items.map((x) => Math.max(0, Math.floor(x.cap + 1e-9)));
+  if (caps.reduce((a, b) => a + b, 0) < T) return null;
+  const w = items.map((x, i) => Math.min(Math.max(0, x.weight), caps[i]));
+  const sw = w.reduce((a, b) => a + b, 0);
+  let real: number[];
+  if (sw >= T) real = w.map((x) => (T * x) / sw);
+  else {
+    const slack = caps.map((c, i) => c - w[i]); const ss = slack.reduce((a, b) => a + b, 0);
+    real = w.map((x, i) => x + ((T - sw) * slack[i]) / ss);
+  }
+  const out = real.map((r, i) => Math.min(caps[i], Math.floor(r + 1e-9)));
+  let left = T - out.reduce((a, b) => a + b, 0);
+  const order = [...Array(n).keys()].sort((a, b) => (real[b] - Math.floor(real[b] + 1e-9)) - (real[a] - Math.floor(real[a] + 1e-9)) || (items[a].key < items[b].key ? -1 : items[a].key > items[b].key ? 1 : 0));
+  for (let guard = 0; left > 0 && guard < 10 * n + T; guard++) for (const i of order) { if (left <= 0) break; if (out[i] < caps[i]) { out[i]++; left--; } }
+  return left === 0 ? out : null;
+}

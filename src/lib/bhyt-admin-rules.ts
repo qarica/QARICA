@@ -1,3 +1,4 @@
+import { qtyOf } from "./bhyt-excess";
 import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import { normHeader } from "./technique-sources";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
@@ -123,10 +124,10 @@ export function runAdminChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Fin
     desks.set(k, [...(desks.get(k) ?? []), l]);
   }
   for (const ls of desks.values()) {
-    const qty = ls.reduce((n, l) => n + (l.quantity ?? 1), 0);
+    const qty = ls.reduce((n, l) => n + (qtyOf(l) ?? 0), 0); // cận dưới: dòng thiếu số lượng không được đếm
     if (qty <= MAX_EXAMS_PER_DESK_DAY) continue;
     let run = 0;
-    for (const l of ls) { run += l.quantity ?? 1; if (run > MAX_EXAMS_PER_DESK_DAY) out.push({ ...mk(l, "ADMIN_EXAM_OVER_65_PER_DESK", "MEDIUM", `Bàn khám của ${l.performing_staff ?? l.ordering_staff} ngày ${l.order_date} có ${qty} lượt khám, vượt ${MAX_EXAMS_PER_DESK_DAY}/ngày; dòng này là lượt thứ ${run} (CV 285: thanh toán 50% giá khám từ lượt 66).`), amount_at_risk: ((amountOf(l) ?? 0) / 2) || null }); }
+    for (const l of ls) { const q = qtyOf(l); if (q === null) continue; const before = run; run += q; if (run > MAX_EXAMS_PER_DESK_DAY) out.push({ ...mk(l, "ADMIN_EXAM_OVER_65_PER_DESK", "MEDIUM", `Bàn khám của ${l.performing_staff ?? l.ordering_staff} ngày ${l.order_date} có ${qty} lượt khám, vượt ${MAX_EXAMS_PER_DESK_DAY}/ngày; dòng này là lượt thứ ${run} (CV 285: thanh toán 50% giá khám từ lượt 66).`), amount_at_risk: amountOf(l) === null ? null : (Math.round((amountOf(l)! * (run - Math.max(before, MAX_EXAMS_PER_DESK_DAY))) / q / 2) || null) }); } /* chỉ phần lượt vượt 65 của dòng bị 50% */
   }
 
   const uniq = new Map<string, FindingDraft>();

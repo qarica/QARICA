@@ -63,4 +63,11 @@ describe("TT 26/2025 số ngày dùng thuốc ngoại trú", () => {
     const f = runAdminChecks([D({ drug_days: 60 })] as never).find((x) => x.rule_code === "ADMIN_DRUG_DAYS_OVER_LIMIT");
     expect(f?.risk_level).toBe("LOW");
   });
+  it("65 lượt/bàn: thiếu số lượng không được đếm là 1; tiền chỉ tính phần lượt vượt 65", () => {
+    const many = (k: number, o: object = {}) => Array.from({ length: k }, (_, i) => L("Khám bệnh", { case_ref: `K${i}`, performing_staff: "BS A", ...o }));
+    expect(rules(many(70, { quantity: null }))).toEqual([]); // không biết số lượng → không kết luận vượt
+    // 64 lượt + 1 dòng số lượng 3 (đơn giá 300): lượt 65 trong ngưỡng, lượt 66–67 vượt (2/3 dòng) → 50% × 2/3 × 300 = 100
+    const f = runAdminChecks([...many(64), L("Khám bệnh", { case_ref: "Z", performing_staff: "BS A", quantity: 3, unit_price: 100, amount: 300 })] as never).filter((x) => x.rule_code === "ADMIN_EXAM_OVER_65_PER_DESK");
+    expect(f).toHaveLength(1); expect(f[0].amount_at_risk).toBe(100);
+  });
 });

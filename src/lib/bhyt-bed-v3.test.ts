@@ -131,3 +131,51 @@ describe("BED_MULTI_DEPT_DAY_OVER — qua guard + bằng chứng (3 khoa, đủ 
     expect(validateEvidence(ev)).toBeNull();
   });
 });
+
+describe("BED_MULTI_DEPT_DAY_OVER — tổng phần vượt và phân bổ nhất quán (QĐ 3556 TYLE_TT_DV; TT 39/2024 Điều 4c khoản 2)", () => {
+  const D = (id: string, dept: string, price: number, qty = 1, ratio = 100, extra = {}) => L({ line_id: id, department: dept, unit_price: price, amount: price * qty * (ratio / 100), quantity: qty, pay_ratio: ratio, ...extra });
+  const H = (id: string, dept: string, price: number, from: string, to: string, extra = {}) => D(id, dept, price, 1, 100, { order_at: `2026-12-10T${from}`, result_at: `2026-12-10T${to}`, ...extra });
+  const get = (ls: object[]) => run(ls).filter((x) => x.rule_code === "BED_MULTI_DEPT_DAY_OVER");
+  const sum = (f: { amount_at_risk: number | null }[]) => f.reduce((n, x) => n + (x.amount_at_risk ?? 0), 0);
+  const byId = (f: { line_id?: string | null; amount_at_risk: number | null }[]) => Object.fromEntries(f.map((x) => [x.line_id, x.amount_at_risk]));
+
+  it("hai khoa cùng giá 200k, số lượng 1 và 0,25 → tổng vượt = 250k − 200k = 50k (không phải 100k)", () => {
+    const f = get([D("A", "A", 200000, 1), D("B", "B", 200000, 0.25)]);
+    expect(sum(f)).toBe(50000);
+    expect(f.every((x) => (x.amount_at_risk ?? 0) <= 200000)).toBe(true);
+  });
+  it("hai khoa giá và tỷ lệ khác nhau: A 300k ×1 (100%), B 100k ×1 (50%) → đề nghị 350k, tối đa 200k, vượt 150k", () => {
+    expect(sum(get([D("A", "A", 300000, 1, 100), D("B", "B", 100000, 1, 50)]))).toBe(150000);
+  });
+  it("một khoa nhiều dòng giường: A hai dòng 200k×0,5, B 100k×1 → vượt 150k; phần của A chia đều cho hai dòng", () => {
+    const f = get([D("A1", "A", 200000, 0.5), D("A2", "A", 200000, 0.5), D("B", "B", 100000, 1)]);
+    expect(sum(f)).toBe(150000);
+    expect(byId(f)).toEqual({ A1: 50000, A2: 50000, B: 50000 });
+  });
+  it("mốc 4 giờ: đúng 240 phút bị loại, 241 phút được xét (thành khoa thấp nhất)", () => {
+    const base = (toB: string) => [H("A", "A", 300000, "00:00", "08:00"), H("B", "B", 100000, "08:00", toB), H("C", "C", 200000, "12:30", "23:59")];
+    expect(sum(get(base("12:00")))).toBe(350000); // B = 240 phút → loại; tối đa ½(300+200)=250k; đề nghị 600k
+    expect(sum(get(base("12:01")))).toBe(400000); // B = 241 phút → thấp nhất 100k; tối đa ½(300+100)=200k
+  });
+  it("thiếu giờ nằm từng khoa: chỉ tính phần chắc chắn; không đủ điều kiện → tiền null, một cảnh báo LOW", () => {
+    const f = get([D("A", "A", 300000, 1), D("B", "B", 100000, 0), D("C", "C", 100000, 0)].map((l) => ({ ...l })));
+    expect(f.every((x) => x.amount_at_risk === null)).toBe(true);
+    expect(f).toHaveLength(1);
+  });
+  it("sai số làm tròn + đảo thứ tự dòng: tổng đúng, mỗi dòng ≤ thành tiền, kết quả theo line_id không đổi", () => {
+    const ls = [H("1", "A", 100001, "00:00", "08:00"), H("2", "B", 100001, "08:00", "16:00"), H("3", "C", 100001, "16:00", "23:59")];
+    const f1 = get(ls); const f2 = get([ls[2], ls[0], ls[1]]); const f3 = get([...ls].reverse());
+    expect(sum(f1)).toBe(200002); // 300003 − ½(100001+100001)... = 200002
+    expect(sum(f1)).toBe(sum(f2)); expect(byId(f1)).toEqual(byId(f2)); expect(byId(f1)).toEqual(byId(f3));
+    expect(f1.every((x) => (x.amount_at_risk ?? 0) <= 100001)).toBe(true);
+  });
+  it("trùng mã giường nhưng khác khoa: không bị gộp (mỗi dòng một phát hiện)", () => {
+    const f = get([D("A", "A", 200000), D("B", "B", 200000)]);
+    expect(f).toHaveLength(2); expect(f.map((x) => x.item_code)).toEqual(["B1", "B1"]); expect(sum(f)).toBe(200000);
+  });
+  it("dữ liệu thiếu/mâu thuẫn: thiếu đơn giá, số lượng > 1, tỷ lệ thiếu → không kết luận", () => {
+    expect(get([D("A", "A", 200000), { ...D("B", "B", 200000), unit_price: null }])).toHaveLength(0);
+    expect(get([D("A", "A", 200000, 2), D("B", "B", 200000)])).toHaveLength(0);
+    expect(get([D("A", "A", 200000), { ...D("B", "B", 200000), pay_ratio: null }])).toHaveLength(0);
+  });
+});

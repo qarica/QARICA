@@ -443,14 +443,15 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder): F
     const blood = keyed.filter((x) => /^(truyen )?(khoi hong cau|mau toan phan|khoi tieu cau|huyet tuong|che pham mau)|^truyen mau/.test(x.k));
     if (cross.length && !blood.length) R.noData("LAB_CROSSMATCH_OVER_UNITS", "Không có dòng máu/chế phẩm máu trong ca để đối chiếu số đơn vị");
     if (cross.length && blood.length) {
-      R.ok("LAB_CROSSMATCH_OVER_UNITS");
-      const nCross = cross.reduce((n, x) => n + (x.l.quantity ?? 1), 0); const nBlood = blood.reduce((n, x) => n + (x.l.quantity ?? 1), 0);
-      if (nCross > nBlood + 1e-9) out.push(mk(cross[0].l, "LAB_CROSSMATCH_OVER_UNITS", "MEDIUM", `Phản ứng hòa hợp ${nCross} lần nhưng chỉ có ${nBlood} đơn vị máu/chế phẩm trong ca.`));
+      // Số lần hòa hợp: cận dưới (dòng thiếu số lượng không đếm). Số đơn vị máu phải ĐỦ dữ liệu: thiếu số lượng ở bất kỳ dòng máu nào thì không thể kết luận "vượt số túi".
+      const nCross = cross.reduce((n, x) => n + (qtyOf(x.l) ?? 0), 0); const bloodUnknown = blood.some((x) => qtyOf(x.l) === null); const nBlood = blood.reduce((n, x) => n + (qtyOf(x.l) ?? 0), 0);
+      if (bloodUnknown) R.noData("LAB_CROSSMATCH_OVER_UNITS", "Dòng máu/chế phẩm máu thiếu số lượng"); else R.ok("LAB_CROSSMATCH_OVER_UNITS");
+      if (!bloodUnknown && nCross > nBlood + 1e-9) out.push(mk(cross[0].l, "LAB_CROSSMATCH_OVER_UNITS", "MEDIUM", `Phản ứng hòa hợp ${nCross} lần nhưng chỉ có ${nBlood} đơn vị máu/chế phẩm trong ca.`));
     }
 
     // Thủy tinh thể nhân tạo > 2.
     const iol = keyed.filter((x) => /thuy tinh the nhan tao|^iol\b/.test(x.k));
-    const nIol = iol.reduce((n, x) => n + (x.l.quantity ?? 1), 0);
+    const nIol = iol.reduce((n, x) => n + (qtyOf(x.l) ?? 0), 0); // cận dưới: dòng thiếu số lượng không được đếm
     if (iol.length) R.ok("VTYT_IOL_OVER_EYES");
     if (iol.length && nIol > 2 + 1e-9) out.push(mk(iol[0].l, "VTYT_IOL_OVER_EYES", "MEDIUM", `Thủy tinh thể nhân tạo ${nIol} cái trong một đợt (tối đa mỗi mắt một cái).`));
 
@@ -479,7 +480,7 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder): F
     if (stents.length) {
       R.ok("VTYT_STENT_MULTI_PAYMENT");
       const units: { l: ReviewLine; p: number }[] = [];
-      for (const { l } of stents) { const p = l.unit_price ?? (l.amount !== null && l.quantity ? l.amount / l.quantity : 0); for (let i = 0; i < Math.max(1, Math.round(l.quantity ?? 1)); i++) units.push({ l, p }); }
+      for (const { l } of stents) { const q = qtyOf(l); const p = l.unit_price ?? (l.amount !== null && q !== null ? l.amount / q : null); if (q === null || p === null) continue; /* thiếu số lượng/đơn giá: không bịa 1 stent, giá 0 */ for (let i = 0; i < Math.max(1, Math.round(q)); i++) units.push({ l, p }); }
       if (units.length >= 2) {
         units.sort((a, b) => b.p - a.p);
         let risk = 0;
