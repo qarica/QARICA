@@ -74,6 +74,17 @@ export const PAIR_RULES: PairRule[] = [
   { id: "NERVE_HARVEST_WITH_NERVE_GRAFT", label: "Nội soi lấy thần kinh cùng phẫu thuật nối/ghép thần kinh", todo: "Nội soi lấy thần kinh trong phẫu thuật ghép thần kinh là công đoạn lấy mảnh ghép, không thanh toán riêng; cảnh báo cần đối chiếu tường trình phẫu thuật (nếu là kỹ thuật phát sinh ngoài quy trình thì xem khoản 2 Điều 4d TT 39/2024).", a: (k) => /(noi than kinh ngoai bien|ghep than kinh)/.test(k) && !/noi soi lay/.test(k), b: re(/noi soi lay than kinh/), drop: "b", basis: "Điểm a khoản 4 Điều 4 TT 35/2016/TT-BYT; khoản 1 Điều 4d TT 39/2024/TT-BYT" },
 ];
 
+/**
+ * Giới hạn số lần/vị trí theo CA (đợt/lượt KCB), nhận diện theo tên dịch vụ. Ngưỡng lấy từ nội dung chuyên đề giám định (3.74, 3.79, 3.91);
+ * dữ liệu nguồn KHÔNG ghi số văn bản nên quy tắc giữ trạng thái "cần đối chiếu" và KHÔNG tính tiền (amount_at_risk = null).
+ * Thêm chuyên đề cùng dạng = thêm một dòng vào bảng này.
+ */
+export const CASE_CAP_RULES = [
+  { code: "DVKT_BURN_BATH_OVER_CASE_CAP", label: "Tắm điều trị bệnh nhân bỏng quá 01 lần/đợt", cap: 1, name: /^tam dieu tri (benh nhan )?bong\b/, topic: "3.74" },
+  { code: "DVKT_WHIRLPOOL_OVER_CASE_CAP", label: "Điều trị bằng bồn xoáy/bể sục quá 05 lần/lượt KCB", cap: 5, name: /^dieu tri bang (bon xoay|be suc)\b|^(bon xoay|be suc)\b/, topic: "3.79" },
+  { code: "DVKT_JOINT_INJECTION_OVER_CASE_CAP", label: "Tiêm khớp/gân/điểm bám gân quá 03 vị trí/đợt", cap: 3, name: /^tiem (khop|gan|diem bam gan)\b/, topic: "3.91" },
+] as const;
+
 // Chỉ đo độ đầy đủ dữ liệu đối chiếu ở cùng ca. Không kết luận chỉ định hoặc tiền.
 const supportChecks = [
   { code: "DVKT_CORONARY_SUPPORT", title: "IVUS/FFR — đối chiếu dịch vụ can thiệp tim mạch", target: /^(?:sieu am trong long mach(?: vanh)?|do du tru luu luong dong mach vanh|ivus|ffr)\b/, procedure: /^(?:can thiep (?:tim mach|dong mach vanh)|dat stent (?:dong )?mach vanh|nong (?:dong )?mach vanh)\b/, evidence: "dịch vụ can thiệp tim mạch" },
@@ -96,6 +107,9 @@ export const DVKT_RULE_CODES = { ...Object.fromEntries(PAIR_RULES.map((r) => [`D
   DVKT_BIOPSY_WITHOUT_PATHOLOGY: "Nội soi sinh thiết/PT ruột thừa không có giải phẫu bệnh",
   DVKT_CATHETER_IN_SURGERY: "Đặt sonde bàng quang trong cơ cấu phẫu thuật",
   DVKT_CESAREAN_DRESSING_OVER_3: "Thay băng vết mổ lấy thai từ lần thứ 4",
+  DVKT_BURN_BATH_OVER_CASE_CAP: "Tắm điều trị bệnh nhân bỏng quá 01 lần/đợt",
+  DVKT_WHIRLPOOL_OVER_CASE_CAP: "Điều trị bằng bồn xoáy/bể sục quá 05 lần/lượt KCB",
+  DVKT_JOINT_INJECTION_OVER_CASE_CAP: "Tiêm khớp/gân/điểm bám gân quá 03 vị trí/đợt",
   ...PTTT_CDHA_RULE_CODES,
   ...LAB_DRUG_RULE_CODES,
   ...ADMIN_RULE_CODES,
@@ -113,6 +127,7 @@ export const DVKT_RULE_GUIDE: Record<string, { title: string; todo: string }> = 
   DVKT_HDF_ONLINE_FREQUENCY: { title: DVKT_RULE_CODES.DVKT_HDF_ONLINE_FREQUENCY, todo: "HDF Online chỉ thanh toán tối đa 2 lần trong 3 tháng; rà chỉ định và log máy." },
   DVKT_BIOPSY_WITHOUT_PATHOLOGY: { title: DVKT_RULE_CODES.DVKT_BIOPSY_WITHOUT_PATHOLOGY, todo: "Kiểm tra có giải phẫu bệnh/mô bệnh học không; nếu không thì điều chỉnh về giá nội soi không sinh thiết." },
   DVKT_CATHETER_IN_SURGERY: { title: DVKT_RULE_CODES.DVKT_CATHETER_IN_SURGERY, todo: "Đặt sonde bàng quang trong vòng 1 giờ trước/sau phẫu thuật đã nằm trong cơ cấu giá; bỏ dòng riêng." },
+  ...Object.fromEntries(CASE_CAP_RULES.map((r) => [r.code, { title: r.label, todo: `Đối chiếu số lần/vị trí ghi nhận trong cùng ca với hồ sơ gốc (tối đa ${r.cap} theo chuyên đề giám định; nguồn không ghi số văn bản trong dữ liệu đã nạp). Chưa xác minh văn bản → cảnh báo cần đối chiếu, KHÔNG tự tính tiền xuất toán.` }])),
   DVKT_CESAREAN_DRESSING_OVER_3: { title: DVKT_RULE_CODES.DVKT_CESAREAN_DRESSING_OVER_3, todo: "Thay băng vết mổ lấy thai dài 15–30 cm không thanh toán từ lần thứ 4 (TT 39/2024 Điều 4d khoản 4 điểm d)." },
 };
 
@@ -191,7 +206,7 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Find
   const out: FindingDraft[] = [];
   const R = rec ?? new EvidenceRecorder();
   R.ran("DVKT_REHAB_DAILY", "DVKT_SWALLOW_VISIT_COUNT", ...supportChecks.map((check) => check.code));
-  R.ran(...PAIR_RULES.map((p) => `DVKT_PAIR_${p.id}`), "DVKT_SEX_MISMATCH", "DVKT_OBSTETRIC_MONITOR_REPEAT", "DVKT_CHEST_DRAIN_REPEAT", "DVKT_BIOPSY_WITHOUT_PATHOLOGY", "DVKT_CATHETER_IN_SURGERY", "DVKT_CESAREAN_DRESSING_OVER_3", "DVKT_HDF_ONLINE_FREQUENCY");
+  R.ran(...PAIR_RULES.map((p) => `DVKT_PAIR_${p.id}`), "DVKT_SEX_MISMATCH", "DVKT_OBSTETRIC_MONITOR_REPEAT", "DVKT_CHEST_DRAIN_REPEAT", "DVKT_BIOPSY_WITHOUT_PATHOLOGY", "DVKT_CATHETER_IN_SURGERY", "DVKT_CESAREAN_DRESSING_OVER_3", "DVKT_HDF_ONLINE_FREQUENCY", ...CASE_CAP_RULES.map((r) => r.code));
   const rehab: FindingDraft[] = [];
   const byCase = new Map<string, ReviewLine[]>();
   for (const l of lines) { const k = l.case_ref.toLowerCase(); byCase.set(k, [...(byCase.get(k) ?? []), l]); }
@@ -286,6 +301,13 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Find
       const near = surgeries.find((s) => { const m = minutesBetween(l.order_at, s.l.order_at); return m !== null && Math.abs(m) <= 60; });
       if (near) out.push(mk(l, "DVKT_CATHETER_IN_SURGERY", "MEDIUM", `Đặt sonde bàng quang lúc ${l.order_at} cách phẫu thuật ${near.l.item_code} (${near.l.order_at}) ≤ 1 giờ; đã nằm trong cơ cấu giá phẫu thuật.`));
     }
+    // Giới hạn số lần/vị trí theo ca (3.74, 3.79, 3.91): đếm số lượng hợp lệ; dòng thiếu số lượng → thiếu dữ liệu; vượt ngưỡng → cảnh báo, tiền null.
+    for (const r of CASE_CAP_RULES) {
+      const hit = keyed.filter((x) => r.name.test(x.k));
+      for (const x of hit) { if (qtyOf(x.l) === null) R.noData(r.code, "Thiếu số lượng"); else R.ok(r.code); }
+      const { sum, known } = qtyKnown(hit.map((x) => x.l));
+      if (sum > r.cap + 1e-9) for (const l of known) out.push(mk(l, r.code, "LOW", `${r.label}: ghi nhận ${sum} trong ca, ngưỡng ${r.cap} (chuyên đề ${r.topic}). Cảnh báo cần đối chiếu hồ sơ; chưa có văn bản xác minh nên không tính tiền.`, null));
+    }
     // Thay băng vết mổ 15–30 cm trong mổ lấy thai: từ lần thứ 4 trở đi không thanh toán.
     if (hasName(g, /lay thai/)) {
       const dr = keyed.filter((x) => /thay bang vet mo/.test(x.k) && /(tren 15|15 ?cm|15 den 30|tren 15cm)/.test(x.k));
@@ -308,6 +330,6 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Find
   }
 
   const uniq = new Map<string, FindingDraft>();
-  for (const f of out) { const perLine = f.rule_code === "DVKT_OBSTETRIC_MONITOR_REPEAT" || f.rule_code === "DVKT_CHEST_DRAIN_REPEAT" || f.rule_code === "DVKT_CESAREAN_DRESSING_OVER_3"; const k = JSON.stringify([f.case_ref.toLowerCase(), f.rule_code, f.item_code.toLowerCase(), f.order_date ?? "", perLine ? f.line_id ?? null : null]); if (!uniq.has(k)) uniq.set(k, f); }
+  for (const f of out) { const perLine = f.rule_code === "DVKT_OBSTETRIC_MONITOR_REPEAT" || f.rule_code === "DVKT_CHEST_DRAIN_REPEAT" || f.rule_code === "DVKT_CESAREAN_DRESSING_OVER_3" || CASE_CAP_RULES.some((r) => r.code === f.rule_code); const k = JSON.stringify([f.case_ref.toLowerCase(), f.rule_code, f.item_code.toLowerCase(), f.order_date ?? "", perLine ? f.line_id ?? null : null]); if (!uniq.has(k)) uniq.set(k, f); }
   return [...uniq.values(), ...rehab, ...runPtttCdhaChecks(lines, R), ...runLabDrugChecks(lines, R), ...runAdminChecks(lines, R)];
 }

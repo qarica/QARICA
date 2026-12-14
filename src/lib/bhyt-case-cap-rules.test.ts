@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+import { EvidenceRecorder } from "./bhyt-rule-evidence";
+import { runDvktChecks, CASE_CAP_RULES } from "./bhyt-dvkt-rules";
+import type { ReviewLine } from "./bhyt-review-engine";
+
+let n = 0;
+const L = (name: string, o: Partial<ReviewLine> = {}): ReviewLine => ({ case_ref: "LK1", patient_code: "BN1", department: "K", icd: null, item_code: `C${++n}`, item_name: name, quantity: 1, unit_price: 100000, amount: 100000, order_date: "2026-03-01", ...o } as ReviewLine);
+const run = (lines: ReviewLine[]) => { const R = new EvidenceRecorder(); const f = runDvktChecks(lines, R); return { f, ev: R.finalize(f as never) }; };
+const CASES: [string, string, number][] = [["DVKT_BURN_BATH_OVER_CASE_CAP", "Tắm điều trị bệnh nhân bỏng", 1], ["DVKT_WHIRLPOOL_OVER_CASE_CAP", "Điều trị bằng bồn xoáy hoặc bể sục", 5], ["DVKT_JOINT_INJECTION_OVER_CASE_CAP", "Tiêm khớp gối", 3]];
+
+describe("giới hạn số lần theo ca (3.74 / 3.79 / 3.91)", () => {
+  it("bảng quy tắc có đúng 3 chuyên đề", () => expect(CASE_CAP_RULES.map((r) => r.topic)).toEqual(["3.74", "3.79", "3.91"]));
+  for (const [code, name, cap] of CASES) {
+    it(`${code}: bằng ngưỡng → không phát hiện; vượt → cảnh báo, tiền null, bằng chứng nhất quán`, () => {
+      const ok = run([L(name, { quantity: cap })]);
+      expect(ok.f.filter((x) => x.rule_code === code)).toHaveLength(0);
+      expect(ok.ev[code]).toMatchObject({ applicable: 1, evaluated: 1, failed: 0, passed: 1 });
+      const bad = run([L(name, { quantity: cap }), L(name, { quantity: 1, order_date: "2026-03-02" })]);
+      const f = bad.f.filter((x) => x.rule_code === code);
+      expect(f.length).toBeGreaterThan(0);
+      expect(f.every((x) => x.amount_at_risk === null)).toBe(true);
+      expect(bad.ev[code].failed).toBe(2); expect(bad.ev[code].passed).toBe(0);
+    });
+    it(`${code}: thiếu/không hợp lệ số lượng → thiếu dữ liệu, không kết luận`, () => {
+      const r = run([L(name, { quantity: null as never }), L(name, { quantity: NaN as never }), L(name, { quantity: -2 as never })]);
+      expect(r.f.filter((x) => x.rule_code === code)).toHaveLength(0);
+      expect(r.ev[code]).toMatchObject({ applicable: 3, insufficient: 3, evaluated: 0 });
+    });
+    it(`${code}: ca khác không cộng dồn`, () => {
+      const r = run([L(name, { quantity: cap, case_ref: "A" }), L(name, { quantity: cap, case_ref: "B" })]);
+      expect(r.f.filter((x) => x.rule_code === code)).toHaveLength(0);
+    });
+  }
+  it("tên không liên quan không bị bắt (tắm bé, tiêm bắp)", () => {
+    const r = run([L("Tắm trẻ sơ sinh", { quantity: 9 }), L("Tiêm bắp", { quantity: 9 }), L("Bồn rửa tay", { quantity: 9 })]);
+    expect(r.f.filter((x) => CASE_CAP_RULES.some((c) => c.code === x.rule_code))).toHaveLength(0);
+  });
+});

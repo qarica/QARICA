@@ -1123,6 +1123,18 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "PT_CC",
   "config": "ma_chuyen_de=PT_CC; chi_phi=PT; sai_sot=CC; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_CATHETER_IN_SURGERY"
  },
+ "DVKT_BURN_BATH_OVER_CASE_CAP": {
+  "topic": "DV_SQ",
+  "config": "ma_chuyen_de=DV_SQ; chi_phi=DV; sai_sot=SQ; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=ca; ma_quy_tac=DVKT_BURN_BATH_OVER_CASE_CAP"
+ },
+ "DVKT_WHIRLPOOL_OVER_CASE_CAP": {
+  "topic": "DV_SQ",
+  "config": "ma_chuyen_de=DV_SQ; chi_phi=DV; sai_sot=SQ; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=ca; ma_quy_tac=DVKT_WHIRLPOOL_OVER_CASE_CAP"
+ },
+ "DVKT_JOINT_INJECTION_OVER_CASE_CAP": {
+  "topic": "DV_SQ",
+  "config": "ma_chuyen_de=DV_SQ; chi_phi=DV; sai_sot=SQ; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=ca; ma_quy_tac=DVKT_JOINT_INJECTION_OVER_CASE_CAP"
+ },
  "DVKT_CESAREAN_DRESSING_OVER_3": {
   "topic": "PT_SQ",
   "config": "ma_chuyen_de=PT_SQ; chi_phi=PT; sai_sot=SQ; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_CESAREAN_DRESSING_OVER_3"
