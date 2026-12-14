@@ -46,10 +46,27 @@ describe("độ phủ: BHXH nêu mà hệ thống đã cảnh báo trước", ()
   const mk = (c: string, r: string) => ({ case_ref: c, rule_code: r });
   it("đếm theo mã ca, không phân biệt hoa thường; ca BHXH nêu không tự tính là đã cảnh báo", () => {
     const rows = [mk("A1", "BHXH_XN_LAP"), mk("a1", "DUPLICATE_ITEM"), mk("B2", "BHXH_XN_LAP"), mk("C3", "DUPLICATE_ITEM")];
-    expect(insurerCoverage(rows)).toEqual({ insurer_cases: 2, pre_warned: 1, rate: null });
+    expect(insurerCoverage(rows)).toMatchObject({ insurer_cases: 2, pre_warned: 1, rate: null });
   });
   it("đủ mẫu thì có tỷ lệ", () => {
     const rows = Array.from({ length: MIN_SAMPLE }, (_, i) => mk("C" + i, "BHXH_X")).concat(Array.from({ length: MIN_SAMPLE / 2 }, (_, i) => mk("C" + i, "R1")));
     expect(insurerCoverage(rows).rate).toBeCloseTo(0.5);
+  });
+});
+
+describe("INSURER + V2 cùng lô: không cộng trùng tiền/ca", () => {
+  it("finding BHXH_* của ca V2 đã cảnh báo → tiền nằm ở insurer_overlap_amount; ca đếm một lần", () => {
+    const rows = [
+      { case_ref: "A1", rule_code: "BHXH_X", amount_at_risk: 100 },
+      { case_ref: "a1", rule_code: "DVKT_Y", amount_at_risk: 100 },
+      { case_ref: "B2", rule_code: "BHXH_X", amount_at_risk: 50 },
+      { case_ref: "C3", rule_code: "DVKT_Y", amount_at_risk: 70 },
+      { case_ref: "D4", rule_code: "BHXH_X", amount_at_risk: Number.NaN },
+    ];
+    const c = insurerCoverage(rows);
+    expect(c.insurer_cases).toBe(3);
+    expect(c.pre_warned).toBe(1);
+    expect(c.insurer_overlap_amount).toBe(100);
+    expect(c.distinct_cases).toBe(4);
   });
 });

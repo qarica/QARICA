@@ -19,7 +19,7 @@ export async function GET(request: Request) {
       rows.push(...((data ?? []) as ReportRow[]));
       if ((data ?? []).length < 1000) break;
     }
-    return { ...buildReport(rows), coverage: insurerCoverage(rows.map((r) => ({ case_ref: r.case_ref, rule_code: r.rule_code }))) };
+    return { ...buildReport(rows), coverage: insurerCoverage(rows.map((r) => ({ case_ref: r.case_ref, rule_code: r.rule_code, amount_at_risk: r.amount_at_risk }))) };
   };
   try {
     const quarter = clean(src.get("quarter"));
