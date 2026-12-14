@@ -125,7 +125,7 @@ const amountOf = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quan
 const genderOf = (g: string | null | undefined): "M" | "F" | null => { const t = normHeader(g ?? ""); return t === "1" || t === "nam" ? "M" : t === "2" || t === "nu" ? "F" : null; };
 const validDay = (day?: string | null): day is string => !!day && /^\d{4}-\d{2}-\d{2}$/.test(day) &&
   Number.isFinite(Date.parse(day)) && new Date(day).toISOString().slice(0, 10) === day;
-const sameDay = (a: ReviewLine, b: ReviewLine) => !!a.order_date && !!b.order_date && a.order_date.slice(0, 10) === b.order_date.slice(0, 10);
+const sameDay = (a: ReviewLine, b: ReviewLine) => validDay(a.order_date) && validDay(b.order_date) && a.order_date === b.order_date;
 const mk = (l: ReviewLine, rule_code: string, risk: FindingDraft["risk_level"], description: string, amount: number | null = amountOf(l)): FindingDraft => ({
   line_id: l.line_id ?? null, case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code, issue_type: "CAN_LAM_SANG_LAP", risk_level: risk, item_code: l.item_code, item_name: l.item_name,
   order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: amount, description,
@@ -243,9 +243,13 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Find
       const A = keyed.filter((x) => rule.a(x.k) && !(skipCompanion && COMPANION_LINE.test(x.k))); const B = keyed.filter((x) => rule.b(x.k) && !(skipCompanion && COMPANION_LINE.test(x.k)));
       if (!A.length || !B.length) continue;
       for (const y of B) {
-        if (!y.l.order_date) { R.noData(`DVKT_PAIR_${rule.id}`, "Thiếu ngày y lệnh để xét cùng ngày"); continue; }
+        const candidates = A.filter((c) => c.l !== y.l && (rule.same?.(c.k, y.k) ?? true));
+        if (!candidates.length) continue;
+        if (!validDay(y.l.order_date)) { R.noData(`DVKT_PAIR_${rule.id}`, "Thiếu ngày y lệnh hợp lệ để xét cùng ngày"); continue; }
+        const x = candidates.find((c) => sameDay(c.l, y.l));
+        if (!x && candidates.some((c) => !validDay(c.l.order_date))) { R.noData(`DVKT_PAIR_${rule.id}`, "Thiếu ngày y lệnh của dịch vụ đối chiếu"); continue; }
         R.ok(`DVKT_PAIR_${rule.id}`);
-        const x = A.find((c) => c.l !== y.l && sameDay(c.l, y.l) && (rule.same?.(c.k, y.k) ?? true)); if (!x) continue;
+        if (!x) continue;
         const dropB = rule.drop === "b" || (rule.drop === "cheaper" && (amountOf(y.l) ?? 0) <= (amountOf(x.l) ?? 0));
         const [keep, drop] = dropB ? [x.l, y.l] : [y.l, x.l];
         out.push(mk(drop, `DVKT_PAIR_${rule.id}`, "MEDIUM", `${rule.label}: có ${keep.item_code}${keep.item_name ? ` (${keep.item_name})` : ""} ${drop.order_date ? `cùng ngày ${drop.order_date}` : "cùng ca"}. Cơ sở: ${rule.basis}.`));
@@ -260,8 +264,8 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Find
     // Số lần/ngày.
     const repeat = (test: RegExp, rule: string, label: string) => {
       const perDay = new Map<string, ReviewLine[]>();
-      for (const { l, k } of keyed) if (test.test(k)) { if (!l.order_date) R.noData(rule, "Thiếu ngày y lệnh"); else if (qtyOf(l) === null) R.noData(rule, "Thiếu số lượng"); else R.ok(rule); }
-      for (const { l, k } of keyed) if (l.order_date && qtyOf(l) !== null && test.test(k)) perDay.set(l.order_date ?? "", [...(perDay.get(l.order_date ?? "") ?? []), l]);
+      for (const { l, k } of keyed) if (test.test(k)) { if (!validDay(l.order_date)) R.noData(rule, "Thiếu ngày y lệnh hợp lệ"); else if (qtyOf(l) === null) R.noData(rule, "Thiếu số lượng"); else R.ok(rule); }
+      for (const { l, k } of keyed) if (validDay(l.order_date) && qtyOf(l) !== null && test.test(k)) perDay.set(l.order_date ?? "", [...(perDay.get(l.order_date ?? "") ?? []), l]);
       for (const [day, ls] of perDay) {
         const qty = qtyKnown(ls).sum;
         if (qty > 1 + 1e-9) for (const e of excessByLine(ls, 1)) out.push(mk(e.l, rule, "MEDIUM", `${label}: ${qty} lần${day ? ` trong ngày ${day}` : ""}, chỉ thanh toán 01 lần/ngày. ${EXCESS_NOTE}`, e.amount));
@@ -304,6 +308,6 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Find
   }
 
   const uniq = new Map<string, FindingDraft>();
-  for (const f of out) { const k = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}`; if (!uniq.has(k)) uniq.set(k, f); }
+  for (const f of out) { const perLine = f.rule_code === "DVKT_OBSTETRIC_MONITOR_REPEAT" || f.rule_code === "DVKT_CHEST_DRAIN_REPEAT" || f.rule_code === "DVKT_CESAREAN_DRESSING_OVER_3"; const k = JSON.stringify([f.case_ref.toLowerCase(), f.rule_code, f.item_code.toLowerCase(), f.order_date ?? "", perLine ? f.line_id ?? null : null]); if (!uniq.has(k)) uniq.set(k, f); }
   return [...uniq.values(), ...rehab, ...runPtttCdhaChecks(lines, R), ...runLabDrugChecks(lines, R), ...runAdminChecks(lines, R)];
 }
