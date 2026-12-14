@@ -31,3 +31,18 @@ describe("guardAmounts", () => {
     expect(r.nonFeeForService).toBe(1);
   });
 });
+
+
+describe("safe monetary range", () => {
+  it("rejects unsafe finite amounts even for case-level and cross-patient findings", () => {
+    const bad = Number.MAX_SAFE_INTEGER + 1;
+    const r = guardAmounts([d(null, bad), d("L1", bad, "BED_SHARED_UNDERPAID_RATIO"), d("L1", bad)], [{ line_id: "L1", amount: bad }] as never);
+    expect(r.invalid).toBe(3);
+    expect(r.drafts.every(x => A(x) === null)).toBe(true);
+  });
+  it("does not treat unsafe source amount as a valid cap", () => {
+    const r = guardAmounts([d("L1", 100)], [{ line_id: "L1", amount: Number.MAX_SAFE_INTEGER + 1 }] as never);
+    expect(r.unverifiable).toBe(1);
+    expect(A(r.drafts[0])).toBeNull();
+  });
+});
