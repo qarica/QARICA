@@ -181,6 +181,9 @@ const ageMonthsAt = (birth: string | null | undefined, ref: string | null | unde
 export const lineAge = (l: ReviewLine): number | null => ageAt(l.birth_date, l.order_date ?? l.admit_date) ?? (typeof l.age_years === "number" && Number.isFinite(l.age_years) && l.age_years >= 0 && l.age_years <= 130 ? l.age_years : null);
 const fmtAge = (a: number) => (a < 2 ? `${Math.floor(a * 12)} tháng` : `${Math.floor(a)} tuổi`);
 const MAX_AGE = [{ id: "DIACEREIN", test: /diacerein/, maxAge: 65 }];
+/** Tuổi tối thiểu bổ sung từ chuyên đề giám định (Drive "TH CHUYÊN ĐỀ GIÁM ĐỊNH BHYT. 450", PL7 #37): CHỈ là hướng dẫn sử dụng thuốc (HDSD), chưa có căn cứ pháp lý thanh toán → cảnh báo chuyên môn (MEDIUM), không kết luận xuất toán. Nguồn PL2 (sinh tự động) vẫn ở bhyt-drug-safety-data.ts. */
+type MinAge = { drugs: string[][]; minAge: number; src: "PL2" | "HDSD" };
+const MIN_AGE_ALL: MinAge[] = [...DRUG_MIN_AGE, { drugs: [["moxifloxacin"]], minAge: 18, src: "HDSD" }];
 
 const NEED_DRUG_ICD_SKIP_SURGERY = /^phau thuat|^cat |^mo |^khau /;
 
@@ -492,9 +495,9 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder): F
       // Colistin chống chỉ định cho trẻ < 02 tháng tuổi (HDSD; chuyên đề tth TH.SC.0048 — chưa đủ căn cứ pháp lý). Tính theo THÁNG từ ngày sinh; thiếu ngày sinh → không kết luận.
       if (/colistin/.test(k)) { const mo0 = ageMonthsAt(l.birth_date, l.order_date ?? l.admit_date); if (mo0 === null) R.noData("DRUG_AGE_COLISTIN_UNDER_2_MONTHS", "Thiếu ngày sinh hoặc ngày y lệnh để tính tháng tuổi"); else R.ok("DRUG_AGE_COLISTIN_UNDER_2_MONTHS"); }
       if (/colistin/.test(k)) { const mo = ageMonthsAt(l.birth_date, l.order_date ?? l.admit_date); if (mo !== null && mo < 2) out.push(mk(l, "DRUG_AGE_COLISTIN_UNDER_2_MONTHS", "MEDIUM", `Colistin cho trẻ ${mo.toFixed(1)} tháng tuổi (< 02 tháng): hướng dẫn sử dụng ghi chống chỉ định. Cơ sở: HDSD thuốc (chuyên đề tth TH.SC.0048, chưa đủ căn cứ pháp lý) — cần đối chiếu hồ sơ.`)); }
-      { const ageRuleHit = DRUG_MIN_AGE.some((a) => a.drugs.some((d) => hasDrug(k, d))); const maxHit = MAX_AGE.some((m) => m.test.test(k)); if (ageRuleHit) { if (age === null) R.noData("DRUG_SAFETY_AGE", "Không tính được tuổi (thiếu ngày sinh/tuổi)"); else R.ok("DRUG_SAFETY_AGE"); } if (maxHit) { if (age === null) R.noData("DRUG_AGE_MAX_DIACEREIN", "Không tính được tuổi"); else R.ok("DRUG_AGE_MAX_DIACEREIN"); } }
+      { const ageRuleHit = MIN_AGE_ALL.some((a) => a.drugs.some((d) => hasDrug(k, d))); const maxHit = MAX_AGE.some((m) => m.test.test(k)); if (ageRuleHit) { if (age === null) R.noData("DRUG_SAFETY_AGE", "Không tính được tuổi (thiếu ngày sinh/tuổi)"); else R.ok("DRUG_SAFETY_AGE"); } if (maxHit) { if (age === null) R.noData("DRUG_AGE_MAX_DIACEREIN", "Không tính được tuổi"); else R.ok("DRUG_AGE_MAX_DIACEREIN"); } }
       if (age !== null) {
-        for (const a of DRUG_MIN_AGE) if (a.drugs.some((d) => hasDrug(k, d)) && age < a.minAge) out.push(mk(l, "DRUG_SAFETY_AGE", "HIGH", `Người bệnh ${fmtAge(age)}, thuốc không dùng cho trẻ dưới ${a.minAge} tuổi. Cơ sở: Phụ lục 2 cảnh báo thuốc–ICD (tờ hướng dẫn sử dụng, Dược thư quốc gia).`));
+        for (const a of MIN_AGE_ALL) if (a.drugs.some((d) => hasDrug(k, d)) && age < a.minAge) out.push(mk(l, "DRUG_SAFETY_AGE", a.src === "PL2" ? "HIGH" : "MEDIUM", a.src === "PL2" ? `Người bệnh ${fmtAge(age)}, thuốc không dùng cho trẻ dưới ${a.minAge} tuổi. Cơ sở: Phụ lục 2 cảnh báo thuốc–ICD (tờ hướng dẫn sử dụng, Dược thư quốc gia).` : `Người bệnh ${fmtAge(age)}, tờ hướng dẫn sử dụng thuốc ghi chống chỉ định dưới ${a.minAge} tuổi. Cơ sở: HDSD (chuyên đề giám định, chưa đủ căn cứ pháp lý thanh toán) — cảnh báo chuyên môn, cần đối chiếu.`));
         for (const m of MAX_AGE) if (m.test.test(k) && age >= m.maxAge) out.push(mk(l, "DRUG_AGE_MAX_DIACEREIN", "HIGH", `Người bệnh ${fmtAge(age)}, diacerein không dùng từ ${m.maxAge} tuổi trở lên. Cơ sở: CV 5543/QLD-ĐK.`));
       }
     }
@@ -613,7 +616,7 @@ export function countAgeUnassessable(lines: ReviewLine[]): number {
   for (const l of lines) {
     const k = norm(l);
     if (!k || !isDrugLine(k, l)) continue;
-    const ageRule = DRUG_MIN_AGE.some((a) => a.drugs.some((d) => hasDrug(k, d))) || MAX_AGE.some((m) => m.test.test(k));
+    const ageRule = MIN_AGE_ALL.some((a) => a.drugs.some((d) => hasDrug(k, d))) || MAX_AGE.some((m) => m.test.test(k));
     if (ageRule && lineAge(l) === null) n++;
     else if (/colistin/.test(k) && !ageRule && ageMonthsAt(l.birth_date, l.order_date ?? l.admit_date) === null) n++; // Colistin cần ngày sinh để tính tháng tuổi
   }

@@ -72,14 +72,21 @@ export function mergeEvidence(into: Record<string, RuleEvidence>, add: Record<st
 
 /** Làm sạch dữ liệu bằng chứng nhận từ trình duyệt (số hữu hạn, không âm, tối đa 600 quy tắc). */
 export function sanitizeEvidence(raw: unknown): Record<string, RuleEvidence> {
+  // Kiểm tra NGHIÊM NGẶT trên dữ liệu gốc: số âm, NaN, Infinity, số thập phân, kiểu sai, thiếu trường, quá lớn → bản ghi bị LOẠI (không đổi thành 0,
+  // không làm tròn/giới hạn để biến bằng chứng sai thành hợp lệ). Bản ghi bị loại được coi là CHƯA có bằng chứng; nơi gọi phải so số lượng để phát hiện.
   const out: Record<string, RuleEvidence> = {};
   if (!raw || typeof raw !== "object") return out;
-  const num = (v: unknown) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? Math.min(Math.round(n), 1e9) : 0; };
+  const MAX = 1e9;
+  const strict = (v: unknown): number | null => (typeof v === "number" && Number.isSafeInteger(v) && v >= 0 && v <= MAX ? v : null);
   for (const [code, v] of Object.entries(raw as Record<string, unknown>).slice(0, 600)) {
     if (!/^[A-Z0-9_]{3,80}$/.test(code) || !v || typeof v !== "object") continue;
     const o = v as Record<string, unknown>;
-    const cand: RuleEvidence = { ran: o.ran === true, applicable: num(o.applicable), evaluated: num(o.evaluated), insufficient: num(o.insufficient), reference_missing: num(o.reference_missing), skipped: num(o.skipped), failed: num(o.failed), passed: num(o.passed), reasons: Array.isArray(o.reasons) ? o.reasons.filter((x): x is string => typeof x === "string").slice(0, 3).map((x) => x.slice(0, 200)) : [] };
-    if (validateEvidence(cand) === null) out[code] = cand; // bộ đếm mâu thuẫn bị loại → coi như CHƯA có bằng chứng
+    const f = ["applicable", "evaluated", "insufficient", "reference_missing", "skipped", "failed", "passed"].map((k) => strict(o[k]));
+    if (typeof o.ran !== "boolean" || f.some((x) => x === null)) continue;
+    const [applicable, evaluated, insufficient, reference_missing, skipped, failed, passed] = f as number[];
+    const reasons = Array.isArray(o.reasons) ? o.reasons.filter((r): r is string => typeof r === "string").slice(0, 4).map((r) => r.slice(0, 200)) : [];
+    const cand: RuleEvidence = { ran: o.ran, applicable, evaluated, insufficient, reference_missing, skipped, failed, passed, reasons };
+    if (validateEvidence(cand) === null) out[code] = cand;
   }
   return out;
 }
@@ -96,7 +103,7 @@ export function expandEvidence(c: unknown, reasons?: unknown): Record<string, Ru
   if (c && typeof c === "object") for (const [code, v] of Object.entries(c as Record<string, unknown>).slice(0, 600)) {
     if (!Array.isArray(v) || v.length !== 8) continue;
     const r = reasons && typeof reasons === "object" ? (reasons as Record<string, unknown>)[code] : undefined;
-    raw[code] = { ran: v[0] === 1, applicable: v[1], evaluated: v[2], insufficient: v[3], reference_missing: v[4], skipped: v[5], failed: v[6], passed: v[7], reasons: r };
+    raw[code] = { ran: v[0] === 1 ? true : v[0] === 0 ? false : null, applicable: v[1], evaluated: v[2], insufficient: v[3], reference_missing: v[4], skipped: v[5], failed: v[6], passed: v[7], reasons: r };
   }
   return sanitizeEvidence(raw);
 }

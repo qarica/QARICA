@@ -69,7 +69,12 @@ describe("bằng chứng ghi tại nơi quy tắc chạy — không dựa số d
     const a = { R_ONE: E({ applicable: 2, evaluated: 2, passed: 2 }) };
     mergeEvidence(a, { R_ONE: E({ applicable: 3, evaluated: 1, insufficient: 2, reasons: ["x"] }) });
     expect(a.R_ONE).toMatchObject({ applicable: 5, evaluated: 3, insufficient: 2 });
-    expect(Object.keys(sanitizeEvidence({ "bad key": {}, OK_RULE: { ran: true, applicable: 1, evaluated: 1, passed: 1 }, BAD_RULE: { ran: true, applicable: 5, evaluated: 1, passed: 1 } }))).toEqual(["OK_RULE"]);
+    const good = { ran: true, applicable: 1, evaluated: 1, insufficient: 0, reference_missing: 0, skipped: 0, failed: 0, passed: 1, reasons: [] };
+    expect(Object.keys(sanitizeEvidence({ "bad key": good, OK_RULE: good, BAD_RULE: { ...good, applicable: 5 } }))).toEqual(["OK_RULE"]);
+    // strict: không ép kiểu/làm tròn/cắt — mọi giá trị sai đều bị loại
+    const bad: Record<string, unknown>[] = [{ applicable: -1 }, { applicable: NaN }, { applicable: Infinity }, { applicable: 1.5 }, { applicable: "1" }, { applicable: null }, { applicable: 2e9, evaluated: 2e9, passed: 2e9 }, { ran: "true" }, { failed: 2 }];
+    for (const [i, b] of bad.entries()) expect(Object.keys(sanitizeEvidence({ X_RULE: { ...good, ...b } })), `case ${i}`).toEqual([]);
+    const missing: any = { ...good }; delete missing.insufficient; expect(Object.keys(sanitizeEvidence({ X_RULE: missing }))).toEqual([]);
   });
 });
 

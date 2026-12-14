@@ -98,6 +98,10 @@ describe("an toàn thuốc theo dữ liệu tham chiếu", () => {
     expect(rules([L("Levofloxacin 500mg", { birth_date: "2015-05-01" })])).toContain("DRUG_SAFETY_AGE");
     expect(rules([L("Levofloxacin 500mg", { birth_date: "1990-05-01" })])).not.toContain("DRUG_SAFETY_AGE");
     expect(rules([L("Levofloxacin 500mg")])).not.toContain("DRUG_SAFETY_AGE");
+    // Moxifloxacin <18 tuổi (HDSD, chuyên đề TH.450 PL7 #37): cảnh báo MEDIUM; thiếu ngày sinh → không kết luận
+    expect(rules([L("Moxifloxacin 400mg", { birth_date: "2015-05-01" })])).toContain("DRUG_SAFETY_AGE");
+    expect(rules([L("Moxifloxacin 400mg", { birth_date: "1990-05-01" })])).not.toContain("DRUG_SAFETY_AGE");
+    expect(rules([L("Moxifloxacin 400mg")])).not.toContain("DRUG_SAFETY_AGE");
     expect(rules([L("Diacerein 50mg", { birth_date: "1950-01-01", icd: "M17.1" })])).toContain("DRUG_AGE_MAX_DIACEREIN");
   });
   it("QĐ 5948 Bảng 3.1: cặp tuyệt đối mức CAO, cặp có điều kiện mức TRUNG BÌNH, kèm số STT", () => {
