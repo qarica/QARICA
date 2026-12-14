@@ -64,7 +64,7 @@ describe("T06 phạm vi hành nghề — không bỏ qua âm thầm", () => {
     const r = await runStaffScopeChecksDetailed([L({ item_code: "thuoc1" })], deps("OUT_OF_SCOPE"));
     expect(r.coverage.byReason.NOT_TECHNIQUE_LINE).toBe(1); expect(r.coverage.notAssessed).toBe(0);
   });
-  it("401 người × 301 kỹ thuật: mọi dòng được xét", async () => {
+  it("401 người, mỗi người một dòng trong danh mục 301 kỹ thuật: mọi dòng được xét", async () => {
     const lines = Array.from({ length: 401 }, (_, i) => L({ case_ref: `c${i}`, performing_staff: `s${i}`, item_code: `t${i % 301}` }));
     const r = await runStaffScopeChecksDetailed(lines, deps("OUT_OF_SCOPE", { pl1Of: new Map(Array.from({ length: 301 }, (_, i) => [`t${i}`, `p${i}`])), catalogId: new Map(Array.from({ length: 301 }, (_, i) => [`p${i}`, `k${i}`])) }));
     expect(r.findings).toHaveLength(401); expect(r.coverage.assessed).toBe(401);
@@ -81,5 +81,34 @@ describe("T06 – văn bản cho phép/phân quyền kỹ thuật theo ngày hi�
   it("thiếu ngày thực hiện: không kết luận (ghi rõ lý do), không coi là được phép hay vi phạm", async () => {
     const r = await runStaffScopeChecksDetailed([L({ order_date: null })], deps("OUT_OF_SCOPE", { hasAuthorization: auth("2026-01-01", null) }));
     expect(r.findings).toHaveLength(0); expect(r.coverage.byReason.AUTHORIZATION_DATE_UNKNOWN).toBe(1);
+  });
+});
+
+describe("T06 – chia lô RPC cho cùng một người hành nghề", () => {
+  const codes = Array.from({ length: 601 }, (_, i) => "t" + i);
+  const lines = codes.map(item_code => L({ case_ref: item_code, item_code }));
+  const mapping = new Map(codes.map(code => [code, code] as const));
+  const catalog = { pl1Of: mapping, catalogId: mapping };
+
+  it("gửi mỗi mã một lần, giữ cả hai hồ sơ ngoài phạm vi ở lô cuối", async () => {
+    const batches: string[][] = [];
+    const result = await runStaffScopeChecksDetailed([...lines, L({ case_ref: "repeat", item_code: "t600" })],
+      deps("IN_SCOPE", { ...catalog, checkScope: async (_, ids) => {
+        batches.push([...ids]);
+        return ids.map(technique_id => ({ technique_id, status: technique_id === "t600" ? "OUT_OF_SCOPE" : "IN_SCOPE" })).reverse();
+      } }));
+    expect(batches.map(batch => batch.length)).toEqual([300, 300, 1]);
+    expect(batches.flat()).toEqual(codes);
+    expect(result.coverage.assessed).toBe(602);
+    expect(result.coverage.byReason.IN_SCOPE).toBe(600);
+    expect(result.findings.map(f => f.case_ref).sort()).toEqual(["repeat", "t600"]);
+  });
+
+  it("không trả báo cáo một phần khi RPC lô cuối trả nhầm mã của lô đầu", async () => {
+    await expect(runStaffScopeChecksDetailed(lines, deps("IN_SCOPE", {
+      ...catalog, checkScope: async (_, ids) => ids.map(id => ({
+        technique_id: id === "t600" ? "t0" : id, status: "IN_SCOPE",
+      })),
+    }))).rejects.toThrow(/thiếu kỹ thuật được yêu cầu/);
   });
 });
