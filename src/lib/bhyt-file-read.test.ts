@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { chunkRows, decodeText, detectDelimiter, pickLinesSheet, readCsvRows } from "./bhyt-file-read";
+import { tagSourceRows, pruneUnusedColumns, chunkRows, decodeText, detectDelimiter, pickLinesSheet, readCsvRows } from "./bhyt-file-read";
 import { parseReviewLines } from "./bhyt-review-engine";
 
 const HEADER = ["Mã ca", "Khoa", "Mã ICD", "Mã dịch vụ", "Tên dịch vụ", "Số lượng", "Đơn giá", "Thành tiền"];
@@ -117,4 +117,52 @@ describe("file BHXH nêu sai sót (giải trình)", () => {
     const api = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
     expect(api).toContain('param("kind")'); expect(api).toContain("importFlagged(");
   });
+});
+
+describe("nhập HIS – toàn vẹn ca khi chia lô", () => {
+  it("không tách ca xen kẽ kể cả khi thiếu MA_BN ở một số dòng", () => {
+    const rows = [["Mã ca", "Mã BN", "Mã dịch vụ", "Khoa"],
+      ["A", "P", "1", "Nội"], ["B", "P", "2", "Nội"], ["C", "P", "3", "Nội"],
+      ["D", "P", "4", "Nội"], ["A", "", "5", "Nội"]];
+    const parts = chunkRows(rows, { maxRows: 1 });
+    expect(parts.length).toBeGreaterThan(1);
+    const a = parts.filter(part => part.slice(1).some(r => r[0] === "A"));
+    expect(a).toHaveLength(1);
+    expect(a[0].filter(r => r[0] === "A").map(r => r[2])).toEqual(["1", "5"]);
+  });
+
+  it("tính cả byte UTF-8 của tiêu đề và nội dung", () => {
+    const a = ["A", "Nội", "J18", "DV", "ế".repeat(120), 1, 1, 1];
+    const b = ["B", ...a.slice(1)];
+    const maxBytes = enc(JSON.stringify([HEADER, a])).byteLength;
+    expect(chunkRows([HEADER, a, b], { maxBytes })).toEqual([[HEADER, a], [HEADER, b]]);
+  });
+
+  it.each([10000, 50000, 100000])("CSV %i dòng xen kẽ qua bộ đọc, chia lô và parser", (n) => {
+    const start = Date.now();
+    const csv = [HEADER.join(";"), ...Array.from({ length: n }, (_, i) =>
+      "CA" + (i % (n / 2)) + ";Nội;J18;DV;Dịch vụ;1;1000;1000")].join("\n");
+    const parts = chunkRows(pruneUnusedColumns(redactIdentifiers(tagSourceRows(readCsvRows(enc(csv)), 0))));
+    const cases = new Set<string>();
+    const ids = new Set<string>();
+    let total = 0;
+    for (const part of parts) {
+      const parsed = parseReviewLines(part);
+      expect(parsed.missing).toEqual([]);
+      expect(parsed.skipped).toBe(0);
+      const local = new Set<string>();
+      for (const line of parsed.lines) {
+        if (cases.has(line.case_ref)) throw new Error("Tách ca " + line.case_ref);
+        local.add(line.case_ref);
+        if (!line.line_id?.startsWith("R0.")) throw new Error("Thiếu định danh dòng gốc");
+        ids.add(line.line_id);
+        total += line.amount ?? 0;
+      }
+      for (const ref of local) cases.add(ref);
+    }
+    expect(cases.size).toBe(n / 2);
+    expect(ids.size).toBe(n);
+    expect(total).toBe(n * 1000);
+    console.log("[HIS CSV]", n, "rows", parts.length, "parts", Date.now() - start, "ms");
+  }, 120000);
 });
