@@ -45,8 +45,10 @@ export class EvidenceRecorder {
   }
 }
 
-export type FindingKey = { rule_code: string; line_id?: string | null; case_ref?: string; item_code?: string; order_date?: string | null };
-export const objectKey = (f: FindingKey) => (f.line_id ? `L:${f.line_id}` : `C:${(f.case_ref ?? "").toLowerCase()}|${(f.item_code ?? "").toLowerCase()}|${f.order_date ?? ""}`);
+export type FindingKey = { review_day?: string; rule_code: string; line_id?: string | null; case_ref?: string; item_code?: string; order_date?: string | null };
+export const objectKey = (f: FindingKey) => f.review_day
+  ? `D:${(f.case_ref ?? "").toLowerCase()}|${f.review_day}`
+  : (f.line_id ? `L:${f.line_id}` : `C:${(f.case_ref ?? "").toLowerCase()}|${(f.item_code ?? "").toLowerCase()}|${f.order_date ?? ""}`);
 
 /**
  * Bất biến của một bản ghi bằng chứng; trả về mô tả lỗi hoặc null nếu hợp lệ. Bộ đếm mâu thuẫn bị TỪ CHỐI (không được dùng để kết luận PASS):

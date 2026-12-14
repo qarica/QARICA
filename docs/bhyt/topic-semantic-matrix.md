@@ -4,7 +4,7 @@ Phạm vi: đối chiếu từng chuyên đề trong `chuyen-de-matrix.md` (453 
 
 ## Cập nhật sau mốc 297 quy tắc
 
-Bảng dưới là mốc bàn giao. Danh mục hiện có 302 mã. DVKT_SWALLOW_VISIT_COUNT bổ sung đối chiếu số lần theo lượt cho 3.78, chưa nghiệm thu thanh toán. Bốn mã sau chỉ kiểm tra sự hiện diện của dữ liệu trong cùng ca. Thiếu bằng chứng hoặc có nhiều mã người bệnh trong ca thì ghi INSUFFICIENT_DATA. Có bằng chứng chỉ xác nhận tìm thấy tín hiệu. Không sinh phát hiện, không tính tiền, không dùng làm căn cứ xuất toán. Chưa nâng trạng thái nghiệm thu của 51 chuyên đề.
+Bảng dưới là mốc bàn giao. Danh mục hiện có 303 mã. DVKT_REHAB_DAILY sàng lọc 3.7 và 3.101 theo từng lượt và ngày thực hiện, chưa nghiệm thu thanh toán. DVKT_SWALLOW_VISIT_COUNT bổ sung đối chiếu số lần theo lượt cho 3.78, chưa nghiệm thu thanh toán. Bốn mã sau chỉ kiểm tra sự hiện diện của dữ liệu trong cùng ca. Thiếu bằng chứng hoặc có nhiều mã người bệnh trong ca thì ghi INSUFFICIENT_DATA. Có bằng chứng chỉ xác nhận tìm thấy tín hiệu. Không sinh phát hiện, không tính tiền, không dùng làm căn cứ xuất toán. Chưa nâng trạng thái nghiệm thu của 51 chuyên đề.
 
 | Nguồn 1 | Mã kiểm tra | Dữ liệu tìm trong ca | Còn cần xác minh |
 |---|---|---|---|

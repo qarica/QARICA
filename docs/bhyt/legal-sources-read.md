@@ -88,3 +88,11 @@ Chưa làm từ nguồn 3: KS ngoại trú ≥2 đợt/quý (cần gộp theo b�
 
 - Mục 39. Bản OCR đọc được rối loạn nuốt và mốc 05, bảng đối chiếu ghi rõ 05 lần cho một lượt. Từ 01/01/2025, chỉ nhắc đối chiếu khi cộng được hơn 5 lần trên cùng mã lượt, ngày thực hiện trong đợt, tên chuẩn “Tập nuốt”, đơn vị lần, số lượng nguyên dương. Không hồi tố đợt bắt đầu trước mốc này. Không kết luận xuất toán hoặc suy ra tiền từ số lần. Chưa bao phủ tên khác, mã gộp, ca chuyển tiếp, trùng bản ghi hay thay đổi văn bản sau đó.
 - Mục 18. OCR thiếu dòng tổng số DVKT PHCN. Bảng tổng hợp nêu 6 dịch vụ/ngày, tối đa 4 kỹ thuật vật lý trị liệu và 3 kỹ thuật khác. Chưa có danh mục phân loại và xác nhận đơn vị đếm. Chưa đưa các ngưỡng này vào quy tắc tự động.
+
+## Bổ sung đối chiếu PHCN ngày 14/12/2026
+
+Đã đọc trực tiếp TT 25/2026/TT-BYT trang 4 và 6. Điều 3 khoản 1 duy trì Phụ lục 01 TT 23/2024/TT-BYT đến hết 31/12/2027, chuyển sang Phụ lục 02 từ 01/01/2028. Theo Điều 6 khoản 2, Điều 3 có hiệu lực từ 01/07/2026. Đây là căn cứ cho thời kỳ danh mục, không quy định các ngưỡng PHCN.
+
+Đã kiểm tra cột Mã 23 và tiêu đề các phần thuộc Chương XVII của bản danh mục kỹ thuật hệ thống. Có đủ 252 mã 17.1 đến 17.252, trong đó phần A (17.1–17.30) và G (17.157–17.166) là vật lý trị liệu. Hai mã bổ sung BS không được tự gộp. Chưa xác nhận đầy đủ các ánh xạ mã HIS riêng.
+
+DVKT_REHAB_DAILY sàng lọc chuyên đề 3.7 và 3.101 theo mục 18 Danh mục 2. Các mốc tổng 6, vật lý trị liệu 4, khác 3 được đối chiếu với bảng điều kiện của đơn vị. Bản OCR chưa đọc rõ dòng tổng 6, chưa đủ căn cứ nghiệm thu. Chỉ đếm mã khác nhau trong một lượt và một ngày thực hiện, không cộng số lần lặp thành số kỹ thuật. Đây là cận dưới phục vụ đối chiếu. Nếu có lặp và cận dưới chưa vượt thì báo thiếu dữ liệu. Chỉ áp dụng cho ngày thực hiện từ 01/01/2025 đến 31/12/2027, đơn vị lần, có mã lượt và ngày vào phù hợp. Không tính tiền, không suy diễn điều kiện về chứng chỉ hành nghề của 3.6.

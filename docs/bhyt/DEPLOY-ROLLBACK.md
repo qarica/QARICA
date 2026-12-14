@@ -34,3 +34,18 @@ Trạng thái production Supabase `lqohehsggcdcpdlgdlgz` đọc bằng truy vấ
 ### Nạp quy tắc ICD và cặp dịch vụ
 
 Áp 20261214000004 trước khi bật ghi qua API rules và rules/import. RPC thiếu sẽ trả 503. Không dùng lại luồng xóa rồi chèn. Nếu phải quay lui, ngừng ghi, giữ nguyên bảng và RPC đến khi mọi phiên bản đang chạy đã ngừng gọi hàm. Kiểm tra nguồn WORKBOOK cũ và tên từng bị cắt ở 80 ký tự trước khi nạp lại. Hệ thống giữ nguyên các nguồn đó, nếu trùng khóa thì trả 409. Đối chiếu và nạp lại từ file gốc những khoảng ICD từng bị mất phần thập phân. Migration không tự sửa dữ liệu lịch sử.
+
+### Gửi khoa, gán khoa và cập nhật trạng thái hàng loạt
+
+Áp migration 20261214000005 sau các migration trước và trước khi phát hành API bulk. Khi thiếu RPC, ghi trả 503 và không chuyển sang ghi từng phần. Client cũ phải tải lại để lấy mã xem trước. Mã này dùng để phát hiện thay đổi giữa hai yêu cầu. API vẫn kiểm tra quyền trên cả hai yêu cầu. RPC so khớp phiên bản từng dòng trong giao dịch. Thử thay đổi một ca, trộn tổ chức, lô tự kiểm và gán khoa đã ngừng hoạt động trên staging. Nếu quay lui hãy ngừng ghi hàng loạt, giữ hàm tới khi không còn client phụ thuộc. Không mở lại quyền trực tiếp.
+
+Chạy kiểm tra trên DB nhúng biệt lập từ thư mục gốc của repo bằng các lệnh sau.
+
+```bash
+scratch=$(mktemp -d)
+npm install --prefix "$scratch" --ignore-scripts --no-audit @electric-sql/pglite@0.6.3
+cp scripts/bhyt-db/run-isolated.mjs "$scratch/"
+node "$scratch/run-isolated.mjs"
+```
+
+Script không kết nối Supabase. Nó tạo bảng phụ trợ mô phỏng, chạy hai lượt migration BHYT, sao lưu và khôi phục schema rồi chạy kiểm tra hai tổ chức bằng dữ liệu giả. Chưa kiểm chứng khôi phục dữ liệu sản xuất, tài khoản Supabase thật hay chính sách của các bảng bên ngoài BHYT.

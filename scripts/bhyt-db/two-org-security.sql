@@ -79,6 +79,62 @@ begin
     and exists(select from public.bhyt_review_exclusions where organization_id=b and code_a='A'));
 end $$;
 select public.zz_chk('RPC quy tắc chỉ dành cho service', not has_function_privilege('authenticated','public.bhyt_replace_rules(uuid,uuid,text,jsonb,jsonb)','execute') and not has_function_privilege('anon','public.bhyt_replace_rules(uuid,uuid,text,jsonb,jsonb)','execute'));
+do $$
+declare
+  a uuid := 'aaaaaaaa-0000-0000-0000-000000000001';
+  b uuid := 'bbbbbbbb-0000-0000-0000-000000000002';
+  actor uuid := 'aaaaaaaa-2000-0000-0000-000000000001';
+  dept uuid := 'aaaaaaaa-1000-0000-0000-000000000001';
+  other_dept uuid := 'bbbbbbbb-1000-0000-0000-000000000002';
+  a1 uuid := gen_random_uuid();
+  a2 uuid := gen_random_uuid();
+  b1 uuid := gen_random_uuid();
+  batch uuid := gen_random_uuid();
+  plan jsonb;
+  current_plan jsonb;
+  change jsonb := '{"status":"REJECTED","resolution_note":"test"}';
+begin
+  insert into public.bhyt_import_batches(id,organization_id,kind,label) values (batch,a,'SELF_CHECK','test');
+  insert into public.bhyt_review_findings(id,organization_id,review_date,case_ref,issue_type,description,batch_id)
+    values (a1,a,current_date,'A1','KHAC','test',null),(a2,a,current_date,'A2','KHAC','test',batch),(b1,b,current_date,'B1','KHAC','test',null);
+  select jsonb_agg(jsonb_build_object('id',id,'updated_at',updated_at)) into plan
+    from public.bhyt_review_findings where id in (a1,a2);
+  begin
+    perform public.bhyt_bulk_apply(a,actor,'ASSIGN_DEPARTMENT',plan,jsonb_build_object('department_id',other_dept));
+    raise exception 'expected department mismatch';
+  exception when no_data_found then null;
+  end;
+  perform public.zz_chk('gán đúng hai ca', public.bhyt_bulk_apply(a,actor,'ASSIGN_DEPARTMENT',plan,jsonb_build_object('department_id',dept))=2);
+  select jsonb_agg(jsonb_build_object('id',id,'updated_at',updated_at)) into current_plan
+    from public.bhyt_review_findings where id in (a1,a2);
+  begin
+    perform public.bhyt_bulk_apply(a,actor,'SET_STATUS',current_plan,change);
+    raise exception 'expected source mismatch';
+  exception when no_data_found then null;
+  end;
+  perform public.zz_chk('không xuất toán lô tự kiểm, hoàn tác cả lô', not exists(select from public.bhyt_review_findings where id in (a1,a2) and status <> 'OPEN'));
+  update public.bhyt_review_findings set updated_at=clock_timestamp() + interval '1 second' where id=a2;
+  begin
+    perform public.bhyt_bulk_apply(a,actor,'SEND',current_plan,jsonb_build_object('due_date',current_date+2));
+    raise exception 'expected stale version';
+  exception when no_data_found then null;
+  end;
+  perform public.zz_chk('một ca thay đổi không gửi một phần', not exists(select from public.bhyt_review_findings where id in (a1,a2) and sent_at is not null));
+  select jsonb_agg(jsonb_build_object('id',id,'updated_at',updated_at)) into plan from public.bhyt_review_findings where id in (a1,b1);
+  begin
+    perform public.bhyt_bulk_apply(a,actor,'SET_STATUS',plan,change);
+    raise exception 'expected organization mismatch';
+  exception when no_data_found then null;
+  end;
+  perform public.zz_chk('danh sách lẫn hai tổ chức bị từ chối toàn bộ', not exists(select from public.bhyt_review_findings where id in (a1,b1) and status <> 'OPEN'));
+  select jsonb_agg(jsonb_build_object('id',id,'updated_at',updated_at)) into plan from public.bhyt_review_findings where id=a1;
+  perform public.bhyt_bulk_apply(a,actor,'SEND',plan,jsonb_build_object('due_date',current_date+2));
+  perform public.zz_chk('gửi có hạn trả lời và đúng người gửi', exists(select from public.bhyt_review_findings where id=a1 and sent_by=actor and due_date=current_date+2));
+  select jsonb_agg(jsonb_build_object('id',id,'updated_at',updated_at)) into plan from public.bhyt_review_findings where id=a1;
+  perform public.bhyt_bulk_apply(a,actor,'SET_STATUS',plan,change);
+  perform public.zz_chk('ghi nhận kết cục đúng nguồn', exists(select from public.bhyt_review_findings where id=a1 and outcome_status='REJECTED' and updated_by=actor));
+end $$;
+select public.zz_chk('không gọi trực tiếp RPC hàng loạt', not has_function_privilege('authenticated','public.bhyt_bulk_apply(uuid,uuid,text,jsonb,jsonb)','execute') and not has_function_privilege('anon','public.bhyt_bulk_apply(uuid,uuid,text,jsonb,jsonb)','execute'));
 reset role;
 -- 2) Kiểm tra quyền thực sau migration trước khi mô phỏng cấp nhầm SELECT.
 select public.zz_chk('không có quyền trực tiếp', not exists (

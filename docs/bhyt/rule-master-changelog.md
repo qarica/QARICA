@@ -51,3 +51,9 @@ Không xóa quy tắc nào. Quy tắc có căn cứ đã đối chiếu văn b�
 - 302 mã, thêm bốn kiểm tra dữ liệu và DVKT_SWALLOW_VISIT_COUNT (3.78). Cả năm mới đối chiếu một phần căn cứ. Xem legal-sources-read.md.
 - Tách ngày thực hiện khỏi ngày y lệnh khi file chỉ có NGAY_TH_YL. Không dùng mã bệnh án thay MA_LK trong giới hạn tập nuốt.
 - Các khoảng ICD mới lưu đúng phần thập phân. So sánh ngoại tuyến trên hai bản Excel hướng dẫn cho thấy file thuốc không đổi, còn file DVKT có khác biệt tại K85–K86.1 và E10.1–E14.1. Chưa xác định phiên bản file trùng dữ liệu đang chạy. Không tự nạp lại hoặc sửa dữ liệu cũ.
+
+## PHCN và kiểm soát cập nhật ngày 14/12/2026
+
+Danh mục có 303 mã. Bổ sung DVKT_REHAB_DAILY, đối tượng bằng chứng là lượt và ngày thực hiện. Tình trạng pháp lý PARTIAL. Không thay đổi số tiền và không sửa bản ghi cũ. Xem bhyt-rehab-daily.test.ts và legal-sources-read.md.
+
+Phân quyền trả lời được kiểm tra lại khi cập nhật. Ghi hàng loạt cần bản xem trước khớp và RPC nguyên tử. Xem bhyt-workflow-api.test.ts và DEPLOY-ROLLBACK.md.

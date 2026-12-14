@@ -1,3 +1,4 @@
+import { maNhomKind } from "./bhyt-ma-nhom";
 import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import { EXCESS_NOTE, excessByLine, qtyKnown, qtyOf } from "./bhyt-excess";
 import { normHeader, minutesBetween } from "./technique-sources";
@@ -86,6 +87,7 @@ const supportGuides = Object.fromEntries(supportChecks.map(({ code, title, evide
 
 export const DVKT_RULE_CODES = { ...Object.fromEntries(PAIR_RULES.map((r) => [`DVKT_PAIR_${r.id}`, r.label])),
   ...Object.fromEntries(supportChecks.map(({ code, title }) => [code, title])),
+  DVKT_REHAB_DAILY: "Phục hồi chức năng — đối chiếu số kỹ thuật khác nhau trong ngày",
   DVKT_SWALLOW_VISIT_COUNT: "Tập nuốt — đối chiếu số lần trong lượt khám chữa bệnh",
   DVKT_SEX_MISMATCH: "DVKT không phù hợp giới tính",
   DVKT_OBSTETRIC_MONITOR_REPEAT: "Monitoring sản khoa nhiều hơn 1 lần/ngày",
@@ -103,6 +105,7 @@ export const DVKT_RULE_CODES = { ...Object.fromEntries(PAIR_RULES.map((r) => [`D
 } as Record<string, string>;
 export const DVKT_RULE_GUIDE: Record<string, { title: string; todo: string }> = { ...Object.fromEntries(PAIR_RULES.map((r) => [`DVKT_PAIR_${r.id}`, { title: r.label, todo: r.todo }])), ...PTTT_CDHA_RULE_GUIDE, ...LAB_DRUG_RULE_GUIDE, ...ADMIN_RULE_GUIDE, ...REFERENCE_RULE_GUIDE, ...TENDER_RULE_GUIDE, ...REFERRAL_RULE_GUIDE,
   ...supportGuides,
+  DVKT_REHAB_DAILY: { title: DVKT_RULE_CODES.DVKT_REHAB_DAILY, todo: "Kiểm tra ngày thực hiện và phân nhóm theo Chương XVII. Đối chiếu mục 18 Danh mục 2 và hồ sơ gốc. Không tự tính tiền từ số kỹ thuật." },
   DVKT_SWALLOW_VISIT_COUNT: { title: DVKT_RULE_CODES.DVKT_SWALLOW_VISIT_COUNT, todo: "Đối chiếu số lần tập nuốt, hồ sơ rối loạn nuốt và phạm vi lượt khám chữa bệnh với mục 39 Danh mục 2. Chưa xác định số tiền." },
   DVKT_SEX_MISMATCH: { title: DVKT_RULE_CODES.DVKT_SEX_MISMATCH, todo: "Kiểm tra giới tính mã hóa hoặc dịch vụ chỉ định nhầm người bệnh; sửa trên HIS." },
   DVKT_OBSTETRIC_MONITOR_REPEAT: { title: DVKT_RULE_CODES.DVKT_OBSTETRIC_MONITOR_REPEAT, todo: "Chỉ thanh toán 01 lần monitoring sản khoa mỗi ngày y lệnh; bỏ các lần thừa." },
@@ -128,16 +131,74 @@ const mk = (l: ReviewLine, rule_code: string, risk: FindingDraft["risk_level"], 
   order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: amount, description,
 });
 
+// Chuyên đề 3.7 / 3.101. Chỉ đối chiếu mã thuộc danh mục đã rà, trong một lượt.
+// Không cộng số lần vào số kỹ thuật khác nhau. Dòng lặp cần xem hồ sơ.
+function reviewRehabDay(group: ReviewLine[], recorder: EvidenceRecorder, out: FindingDraft[]) {
+  const code = "DVKT_REHAB_DAILY";
+  const byDay = new Map<string, { items: Map<number, ReviewLine>; uncertain: boolean }>();
+  let invalid = false;
+  for (const l of group) {
+    if (!l.service_code_column || !/^(BS_)?17\./i.test(l.item_code)) continue;
+    if (["DRUG", "SUPPLY", "BLOOD", "BED", "TRANSPORT", "EXAM"].includes(maNhomKind(l.group_code))) continue;
+    const day = l.exec_date;
+    if (!validDay(day) || day < "2025-01-01" || day > "2027-12-31" ||
+        !l.visit_id || l.visit_id !== l.case_ref || !validDay(l.admit_date) ||
+        l.admit_date < "2025-01-01" || day < l.admit_date ||
+        (l.discharge_date && (!validDay(l.discharge_date) || day > l.discharge_date))) {
+      invalid = true;
+      continue;
+    }
+    const bucket = byDay.get(day) ?? { items: new Map<number, ReviewLine>(), uncertain: false };
+    byDay.set(day, bucket);
+    const match = /^17\.(\d{1,4})(?:\.\d{4})?$/.exec(l.item_code);
+    const id = Number(match?.[1]);
+    if (!match || id < 1 || id > 252 || !Number.isSafeInteger(l.quantity) || (l.quantity ?? 0) <= 0 ||
+        normHeader(l.unit_name ?? "") !== "lan") {
+      bucket.uncertain = true;
+      continue;
+    }
+    if (l.quantity !== 1 || bucket.items.has(id)) bucket.uncertain = true;
+    if (!bucket.items.has(id)) bucket.items.set(id, l);
+  }
+  if (!invalid && !byDay.size) return;
+  if (invalid) recorder.noData(code, "Thiếu mã lượt hoặc ngày thực hiện hợp lệ trong giai đoạn đối chiếu");
+  const mixed = new Set(group.map(l => l.patient_code?.trim()).filter(Boolean)).size > 1 ||
+    new Set(group.map(l => l.admit_date).filter(Boolean)).size > 1;
+  for (const [day, { items, uncertain }] of byDay) {
+    if (mixed) {
+      recorder.noData(code, "Nhiều mã người bệnh hoặc ngày vào trong cùng lượt");
+      continue;
+    }
+    const ids = [...items.keys()].sort((a, b) => a - b);
+    // Chương XVII, phần A và G. Không gộp vận động trị liệu vào vật lý trị liệu.
+    const physical = ids.filter(id => id <= 30 || (id >= 157 && id <= 166)).length;
+    const other = ids.length - physical;
+    const reasons = [];
+    if (ids.length > 6) reasons.push(`tổng ${ids.length}/6`);
+    if (physical > 4) reasons.push(`vật lý trị liệu ${physical}/4`);
+    if (other > 3) reasons.push(`kỹ thuật khác ${other}/3`);
+    if (!reasons.length && uncertain) {
+      recorder.noData(code, "Cần kiểm tra mã bổ sung, đơn vị, số lượng hoặc kỹ thuật lặp");
+      continue;
+    }
+    recorder.ok(code);
+    if (reasons.length) out.push({ review_day: day, ...mk(items.get(ids[0])!, code, "LOW",
+      `Ngày thực hiện ${day}, số mã kỹ thuật PHCN khác nhau cần đối chiếu: ${reasons.join(", ")}. Kiểm tra hồ sơ và phạm vi thanh toán.`, null) });
+  }
+}
+
 export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder): FindingDraft[] {
   const out: FindingDraft[] = [];
   const R = rec ?? new EvidenceRecorder();
-  R.ran("DVKT_SWALLOW_VISIT_COUNT", ...supportChecks.map((check) => check.code));
+  R.ran("DVKT_REHAB_DAILY", "DVKT_SWALLOW_VISIT_COUNT", ...supportChecks.map((check) => check.code));
   R.ran(...PAIR_RULES.map((p) => `DVKT_PAIR_${p.id}`), "DVKT_SEX_MISMATCH", "DVKT_OBSTETRIC_MONITOR_REPEAT", "DVKT_CHEST_DRAIN_REPEAT", "DVKT_BIOPSY_WITHOUT_PATHOLOGY", "DVKT_CATHETER_IN_SURGERY", "DVKT_CESAREAN_DRESSING_OVER_3", "DVKT_HDF_ONLINE_FREQUENCY");
+  const rehab: FindingDraft[] = [];
   const byCase = new Map<string, ReviewLine[]>();
   for (const l of lines) { const k = l.case_ref.toLowerCase(); byCase.set(k, [...(byCase.get(k) ?? []), l]); }
   const hasName = (g: ReviewLine[], r: RegExp) => g.some((l) => r.test(norm(l)));
 
   for (const g of byCase.values()) {
+    reviewRehabDay(g, R, rehab);
     const keyed = g.map((l) => ({ l, k: norm(l) })).filter((x) => x.k);
     for (const check of supportChecks) {
       const targets = keyed.filter(({ k }) => check.target.test(k));
@@ -244,5 +305,5 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Find
 
   const uniq = new Map<string, FindingDraft>();
   for (const f of out) { const k = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}`; if (!uniq.has(k)) uniq.set(k, f); }
-  return [...uniq.values(), ...runPtttCdhaChecks(lines, R), ...runLabDrugChecks(lines, R), ...runAdminChecks(lines, R)];
+  return [...uniq.values(), ...rehab, ...runPtttCdhaChecks(lines, R), ...runLabDrugChecks(lines, R), ...runAdminChecks(lines, R)];
 }

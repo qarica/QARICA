@@ -389,7 +389,7 @@ async function handlePost(request: Request) {
   for (const l of lines) if (l.group_code && !groupOfItem.has(l.item_code.toLowerCase())) groupOfItem.set(l.item_code.toLowerCase(), String(l.group_code));
   const costLookup = await loadCostLookup(ctx.admin, org, drafts.map((d) => d.item_code));
   const fresh = drafts.map((d, i) => ({ d, row_no: rowOffset + i + 1 })).filter(({ d }) => isNew(d)).map(({ d, row_no }) => ({
-    ...(hasLineId ? { line_id: d.line_id ?? null } : {}), batch_id: batchId, source_row_no: row_no, organization_id: org, cost_type: classifyCostType({ group_code: groupOfItem.get(d.item_code.toLowerCase()), item_code: d.item_code }, costLookup), review_date: d.order_date ?? today, department_id: d.department ? deptByName.get(d.department.toLowerCase()) ?? null : null,
+    ...(hasLineId ? { line_id: d.line_id ?? null } : {}), batch_id: batchId, source_row_no: row_no, organization_id: org, cost_type: classifyCostType({ group_code: groupOfItem.get(d.item_code.toLowerCase()), item_code: d.item_code }, costLookup), review_date: d.review_day ?? d.order_date ?? today, department_id: d.department ? deptByName.get(d.department.toLowerCase()) ?? null : null,
     case_ref: d.case_ref, patient_code: d.patient_code ? String(d.patient_code).slice(0, 60) : null, issue_type: d.issue_type, risk_level: d.risk_level, amount_at_risk: d.amount_at_risk === null ? null : Math.round(d.amount_at_risk),
     description: d.description, source: "IMPORT", source_file: sourceFile, rule_code: d.rule_code, item_code: d.item_code, item_name: d.item_name, created_by: ctx.user.id, updated_by: ctx.user.id,
     ordering_staff_code: d.ordering_staff ?? null, performing_staff_code: d.performing_staff ?? null,

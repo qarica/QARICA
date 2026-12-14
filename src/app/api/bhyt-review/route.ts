@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { FINDING_SELECT, applyFindingFilters, vnToday, ISSUE_TYPES, RISK_LEVELS, clean, cleanOrNull, isDate } from "@/lib/bhyt-review";
+import { FINDING_SELECT, applyFindingFilters, vnToday, ISSUE_TYPES, RISK_LEVELS, clean, cleanOrNull, isDate, statusSourceOf } from "@/lib/bhyt-review";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 import { matchTender, summarizeTender } from "@/lib/bhyt-vtyt-tender";
 import { CATALOG_SELECT, catalogToTenderItem } from "@/lib/bhyt-vtyt-catalog";
@@ -18,12 +18,12 @@ export async function GET(request: Request) {
   // Xem theo một lô (file): đúng thứ tự dòng như file gốc; các trường hợp khác: mới nhất trước.
   const inBatch = /^[0-9a-f-]{36}$/i.test((sp.get("batch_id") ?? "").trim());
   const ordered = inBatch ? query.order("source_row_no", { ascending: true, nullsFirst: false }).order("created_at", { ascending: true }) : query.order("review_date", { ascending: false }).order("created_at", { ascending: false });
-  const { data, error, count } = await ordered.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+  const { data, error, count } = await ordered.order("id").range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  // Tổng số ca/tiền nguy cơ theo đúng bộ lọc hiện tại và theo khoa (đọc từng 1.000 dòng, tối đa 30.000 dòng).
+  // Tổng số ca/tiền nguy cơ theo đúng bộ lọc hiện tại và theo khoa (đọc đủ các trang).
   const byDept = new Map<string, { count: number; amount: number }>();
   let totalAmount = 0, totalCount = 0;
-  for (let from = 0; from < 30000; from += 1000) {
+  for (let from = 0; ; from += 1000) {
     const { data: part, error: e2 } = await applyFilters(ctx.admin.from("bhyt_review_findings").select("department_id,amount_at_risk")).order("id").range(from, from + 999);
     if (e2) return NextResponse.json({ error: e2.message }, { status: 400 });
     for (const r of (part ?? []) as any[]) { const k = r.department_id ?? ""; const e = byDept.get(k) ?? { count: 0, amount: 0 }; e.count++; e.amount += r.amount_at_risk ?? 0; byDept.set(k, e); totalAmount += r.amount_at_risk ?? 0; totalCount++; }
@@ -45,7 +45,7 @@ export async function GET(request: Request) {
   if (ctx.scope.all) summary = await ctx.admin.rpc("qlcl_bhyt_review_summary_v1", { p_organization_id: ctx.organizationId });
   else {
     let open = 0, highOpen = 0, amountOpen = 0, amountRejected = 0;
-    for (let from = 0; from < 30000; from += 1000) {
+    for (let from = 0; ; from += 1000) {
       const { data: part, error: e3 } = await applyFindingFilters(ctx.admin.from("bhyt_review_findings").select("status,risk_level,amount_at_risk"), ctx.organizationId, new URLSearchParams(), todayStr, ctx.scope).order("id").range(from, from + 999);
       if (e3) return NextResponse.json({ error: e3.message }, { status: 400 });
       for (const r of (part ?? []) as any[]) { if (r.status === "OPEN") { open++; if (r.risk_level === "HIGH") highOpen++; } if (r.status === "OPEN" || r.status === "EXPLAINED") amountOpen += r.amount_at_risk ?? 0; if (r.status === "REJECTED") amountRejected += r.amount_at_risk ?? 0; }
@@ -66,6 +66,19 @@ export async function GET(request: Request) {
   }
   // Thông tin thầu của vật tư (chỉ người xem toàn viện): đối chiếu theo mã + ngày y lệnh của ca; không tự kết luận sai sót.
   let findings: any[] = (data ?? []) as any[];
+  if (!ctx.scope.all) {
+    // Chỉ trả loại trạng thái cần cho giao diện, không trả tên tệp nguồn cho khoa.
+    const batchIds = [...new Set(findings.map(f => f.batch_id).filter(Boolean))];
+    const kinds = new Map<string, string>();
+    if (batchIds.length) {
+      const { data: batches, error: batchError } = await ctx.admin.from("bhyt_import_batches")
+        .select("id,kind").eq("organization_id", ctx.organizationId).in("id", batchIds);
+      if (batchError) return NextResponse.json({ error: "Không tải được nguồn ca." }, { status: 503 });
+      for (const b of batches ?? []) kinds.set(b.id, b.kind);
+      if (batchIds.some(id => !kinds.get(id))) return NextResponse.json({ error: "Chưa xác minh được nguồn ca." }, { status: 503 });
+    }
+    findings = findings.map(f => ({ ...f, source_file: null, status_source: statusSourceOf(kinds.get(f.batch_id)) }));
+  }
   if (ctx.scope.all) {
     const codes = [...new Set(findings.map((f) => String(f.item_code ?? "").trim()).filter(Boolean))];
     if (codes.length) {

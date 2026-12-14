@@ -17,6 +17,10 @@ const QD3556 = "QĐ 3556/QĐ-BYT ngày 18/11/2026 (sửa QĐ 3176, 4750, 130) �
 const TT20 = "TT 20/2022/TT-BYT (danh mục thuốc BHYT)";
 const QD1804 = "QĐ 1804/QĐ-BYT ngày 19/6/2026";
 export const RULE_LEGAL: Record<string, LegalBasis[]> = {
+  DVKT_REHAB_DAILY: [
+    { kind: "LAW", verification: "PARTIAL", source: "17/VBHN-BYT và bảng tổng hợp điều kiện DVKT", clause: "Danh mục 2, mục 18", effective_from: "2025-01-01", note: "Bản OCR đọc được 4 và 3, mốc tổng 6 từ bảng đối chiếu và chuyên đề 3.7. Đếm mã khác nhau để sàng lọc, chưa xác minh ngoại lệ và cách xử lý lặp." },
+    { kind: "LAW", verification: "ORIGINAL_READ", source: "TT 25/2026/TT-BYT", clause: "Điều 3 khoản 1 và Điều 6 khoản 2", effective_from: "2026-07-01", note: "Phụ lục 01 TT 23/2024 áp dụng đến hết 31/12/2027. Chỉ xác minh kỳ danh mục." },
+  ],
   DVKT_SWALLOW_VISIT_COUNT: [{ kind: "LAW", verification: "PARTIAL", source: "17/VBHN-BYT, hợp nhất TT 35/2016/TT-BYT và các sửa đổi", clause: "Danh mục 2, mục 39", effective_from: "2025-01-01", note: "Đối chiếu bản OCR và bảng điều kiện DVKT của đơn vị. Mốc áp dụng bản hợp nhất trong bộ kiểm tra. Chưa xác minh đủ ngoại lệ, mã dịch vụ và sửa đổi sau đó." }],
   DVKT_SWALLOW_SUPPORT: [{ kind: "LAW", verification: "PARTIAL", source: "17/VBHN-BYT, hợp nhất TT 35/2016/TT-BYT và các sửa đổi", clause: "Danh mục 2, mục 39", effective_from: "2025-01-01", note: "Đối chiếu bản OCR và bảng điều kiện DVKT của đơn vị. Mốc áp dụng bản hợp nhất trong bộ kiểm tra. Chưa xác minh đủ ngoại lệ, mã dịch vụ và sửa đổi sau đó." }],
   DVKT_CORONARY_SUPPORT: [{ kind: "LAW", verification: "PARTIAL", source: "17/VBHN-BYT, hợp nhất TT 35/2016/TT-BYT và các sửa đổi", clause: "Danh mục 2, mục 51", effective_from: "2025-01-01", note: "Đối chiếu bản OCR và bảng điều kiện DVKT của đơn vị. Mốc áp dụng bản hợp nhất trong bộ kiểm tra. Chưa xác minh đủ ngoại lệ, mã dịch vụ và sửa đổi sau đó." }],
