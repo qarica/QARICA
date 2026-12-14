@@ -1,6 +1,7 @@
 import { isProcedureGroup } from "./bhyt-ma-nhom";
 import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import { normHeader } from "./technique-sources";
+import { qtyKnown, qtyOf } from "./bhyt-excess";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 import type { PairRule } from "./bhyt-dvkt-rules";
 
@@ -106,11 +107,11 @@ export function runPtttCdhaChecks(lines: ReviewLine[], rec?: EvidenceRecorder): 
     }
     // CT 64–128 dãy nhiều lần trong ngày.
     const ct = keyed.filter((x) => /chup (cat lop vi tinh|ct|clvt).*(64|128)/.test(x.k) && !/toan than/.test(x.k));
-    for (const c of ct) { if (!c.l.order_date) R.noData("CDHA_CT64_MULTI_PER_DAY", "Dòng CT thiếu ngày"); else R.ok("CDHA_CT64_MULTI_PER_DAY"); }
+    for (const c of ct) { if (!c.l.order_date) R.noData("CDHA_CT64_MULTI_PER_DAY", "Dòng CT thiếu ngày"); else if (qtyOf(c.l) === null) R.noData("CDHA_CT64_MULTI_PER_DAY", "Thiếu số lượng"); else R.ok("CDHA_CT64_MULTI_PER_DAY"); }
     const ctDay = new Map<string, typeof ct>();
-    for (const c of ct.filter((x) => x.l.order_date)) ctDay.set(c.l.order_date ?? "", [...(ctDay.get(c.l.order_date ?? "") ?? []), c]);
+    for (const c of ct.filter((x) => x.l.order_date && qtyOf(x.l) !== null)) ctDay.set(c.l.order_date ?? "", [...(ctDay.get(c.l.order_date ?? "") ?? []), c]);
     for (const [day, cs] of ctDay) {
-      const qty = cs.reduce((n, c) => n + (c.l.quantity ?? 1), 0);
+      const qty = qtyKnown(cs.map((c) => c.l)).sum;
       if (qty > 1 + 1e-9) { const sorted = [...cs].sort((a, b) => (amountOf(b.l) ?? 0) - (amountOf(a.l) ?? 0)); out.push(mk(sorted[1]?.l ?? sorted[0].l, "CDHA_CT64_MULTI_PER_DAY", "MEDIUM", `Chụp CT 64–128 dãy ${qty} lần${day ? ` trong ngày ${day}` : ""}; từ hai vị trí trở lên chỉ thanh toán tối đa bằng giá chụp CT toàn thân.`, null)); }
     }
     // CT có thuốc cản quang mà ca không tính thuốc cản quang.

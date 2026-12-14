@@ -5,7 +5,7 @@ import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 import type { PairRule } from "./bhyt-dvkt-rules";
 import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import { visitKind } from "./bhyt-data-quality";
-import { excessByLine } from "./bhyt-excess";
+import { EXCESS_NOTE, excessByLine, qtyKnown, qtyOf } from "./bhyt-excess";
 import { DRUG_CONTRA_ICD, DRUG_CONTRA_PAIRS, DRUG_MIN_AGE, type DrugName } from "./bhyt-drug-safety-data";
 import { DRUG_INTERACTIONS_QD5948 } from "./bhyt-drug-interaction-data";
 
@@ -362,10 +362,10 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder): F
     }
 
     // AFB > 2 lần/ngày.
-    for (const { l, k } of keyed) if (/(\bafb\b|khang acid|ziehl)/.test(k)) { if (l.order_date) R.ok("LAB_AFB_OVER_2_PER_DAY"); else R.noData("LAB_AFB_OVER_2_PER_DAY", "Thiếu ngày y lệnh"); }
+    for (const { l, k } of keyed) if (/(\bafb\b|khang acid|ziehl)/.test(k)) { if (!l.order_date) R.noData("LAB_AFB_OVER_2_PER_DAY", "Thiếu ngày y lệnh"); else if (qtyOf(l) === null) R.noData("LAB_AFB_OVER_2_PER_DAY", "Thiếu số lượng"); else R.ok("LAB_AFB_OVER_2_PER_DAY"); }
     const afb = new Map<string, ReviewLine[]>();
-    for (const { l, k } of keyed) if (l.order_date && /(\bafb\b|khang acid|ziehl)/.test(k)) afb.set(l.order_date ?? "", [...(afb.get(l.order_date ?? "") ?? []), l]);
-    for (const [day, ls] of afb) { const qty = ls.reduce((n, l) => n + (l.quantity ?? 1), 0); if (qty > 2 + 1e-9) for (const e of excessByLine(ls, 2)) out.push(mk(e.l, "LAB_AFB_OVER_2_PER_DAY", "MEDIUM", `Xét nghiệm AFB ${qty} lần${day ? ` trong ngày ${day}` : ""}; chỉ thanh toán tối đa 2 lần/ngày y lệnh.`, e.amount)); }
+    for (const { l, k } of keyed) if (l.order_date && qtyOf(l) !== null && /(\bafb\b|khang acid|ziehl)/.test(k)) afb.set(l.order_date ?? "", [...(afb.get(l.order_date ?? "") ?? []), l]);
+    for (const [day, ls] of afb) { const qty = qtyKnown(ls).sum; if (qty > 2 + 1e-9) for (const e of excessByLine(ls, 2)) out.push(mk(e.l, "LAB_AFB_OVER_2_PER_DAY", "MEDIUM", `Xét nghiệm AFB ${qty} lần${day ? ` trong ngày ${day}` : ""}; chỉ thanh toán tối đa 2 lần/ngày y lệnh. ${EXCESS_NOTE}`, e.amount)); }
 
     // Procalcitonin: tối đa 01 lần/24 giờ (sốc nhiễm trùng) hoặc 01 lần/48 giờ (nhiễm trùng nặng). KHÔNG mặc định số lượng = 1 khi thiếu; không suy giờ khi chỉ có ngày.
     // (a) Cùng ngày y lệnh có tổng số lượng (chỉ các dòng CÓ số lượng) > 1 → vượt chắc chắn cả hai mức.
@@ -375,7 +375,7 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder): F
     if (pctLines.length) {
       const byDay = new Map<string, ReviewLine[]>();
       for (const { l } of pctLines) if (l.quantity !== null && l.quantity !== undefined) byDay.set(l.order_date!, [...(byDay.get(l.order_date!) ?? []), l]);
-      for (const [day, ls] of byDay) { const qty = ls.reduce((n, l) => n + (l.quantity as number), 0); if (qty > 1 + 1e-9) for (const e of excessByLine(ls, 1)) out.push(mk(e.l, "LAB_PROCALCITONIN_OVER_ONCE_PER_DAY", "MEDIUM", `Procalcitonin ${qty} lần trong ngày y lệnh ${day}; Bộ Y tế quy định tối đa 01 lần/24 giờ (sốc nhiễm trùng), 01 lần/48 giờ (nhiễm trùng nặng).`, e.amount)); }
+      for (const [day, ls] of byDay) { const qty = ls.reduce((n, l) => n + (l.quantity as number), 0); if (qty > 1 + 1e-9) for (const e of excessByLine(ls, 1)) out.push(mk(e.l, "LAB_PROCALCITONIN_OVER_ONCE_PER_DAY", "MEDIUM", `Procalcitonin ${qty} lần trong ngày y lệnh ${day}; Bộ Y tế quy định tối đa 01 lần/24 giờ (sốc nhiễm trùng), 01 lần/48 giờ (nhiễm trùng nặng). ${EXCESS_NOTE}`, e.amount)); }
       const timed = pctLines.map((x) => ({ l: x.l, t: hourStamp(x.l.order_at) })).filter((x): x is { l: ReviewLine; t: number } => x.t !== null).sort((p, q) => p.t - q.t);
       const shock = codes.some((c) => icdMatches(c, "R57.2"));
       const flagged = new Set<string>();
@@ -399,10 +399,10 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder): F
     }
 
     // Hút dẫn lưu khoang màng phổi áp lực âm liên tục: đã tính đủ 24 giờ → tối đa 1 lần/ngày y lệnh.
-    for (const { l, k } of keyed) if (/hut dan luu khoang mang phoi.*(ap luc am|lien tuc)/.test(k)) { if (l.order_date) R.ok("DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY"); else R.noData("DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY", "Thiếu ngày y lệnh"); }
+    for (const { l, k } of keyed) if (/hut dan luu khoang mang phoi.*(ap luc am|lien tuc)/.test(k)) { if (l.order_date && qtyOf(l) === null) R.noData("DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY", "Thiếu số lượng"); else if (l.order_date) R.ok("DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY"); else R.noData("DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY", "Thiếu ngày y lệnh"); }
     const pleural = new Map<string, ReviewLine[]>();
-    for (const { l, k } of keyed) if (l.order_date && /hut dan luu khoang mang phoi.*(ap luc am|lien tuc)/.test(k)) pleural.set(l.order_date, [...(pleural.get(l.order_date) ?? []), l]);
-    for (const [day, ls] of pleural) { const qty = ls.reduce((n, l) => n + (l.quantity ?? 1), 0); if (qty > 1 + 1e-9) for (const e of excessByLine(ls, 1)) out.push(mk(e.l, "DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY", "MEDIUM", `Hút dẫn lưu màng phổi áp lực âm liên tục ${qty} lần trong ngày y lệnh ${day}; dịch vụ đã tính đủ chi phí 24 giờ.`, e.amount)); }
+    for (const { l, k } of keyed) if (l.order_date && qtyOf(l) !== null && /hut dan luu khoang mang phoi.*(ap luc am|lien tuc)/.test(k)) pleural.set(l.order_date, [...(pleural.get(l.order_date) ?? []), l]);
+    for (const [day, ls] of pleural) { const qty = qtyKnown(ls).sum; if (qty > 1 + 1e-9) for (const e of excessByLine(ls, 1)) out.push(mk(e.l, "DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY", "MEDIUM", `Hút dẫn lưu màng phổi áp lực âm liên tục ${qty} lần trong ngày y lệnh ${day}; dịch vụ đã tính đủ chi phí 24 giờ. ${EXCESS_NOTE}`, e.amount)); }
 
     // Hút đờm ống thông kín: (a) không có thở máy/NKQ/mở khí quản trong ca; (b) số lượng > tổng ngày giường / 3.
     const closed = keyed.filter((x) => /hut dom.*(ong thong kin|catheter kin|ong noi khi quan|canuyn)/.test(x.k) && /kin/.test(x.k));

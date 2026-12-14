@@ -38,3 +38,38 @@ describe("công thức tiền — xét nghiệm/thủ thuật vượt số lần
     expect(g.reduce((n, x) => n + (x.amount_at_risk ?? 0), 0)).toBe(350 - 150);
   });
 });
+
+import { EvidenceRecorder, validateEvidence } from "./bhyt-rule-evidence";
+import { runLabDrugChecks as runLD } from "./bhyt-lab-drug-rules";
+
+describe("số lượng thiếu không được tự điền 1; bằng chứng khớp số phát hiện theo dòng", () => {
+  const cesarean = (id: string, q: number | null, amount: number | null) => line(id, q as number, amount, { item_name: "Thay băng vết mổ trên 15cm" });
+  const cs = (extra: ReturnType<typeof line>[]) => [line("0", 1, 1000, { item_name: "Phẫu thuật lấy thai" }), ...extra];
+  it("thay băng mổ lấy thai: 5 dòng SL 1 → 2 phát hiện (dòng 4, 5), bằng chứng evaluated=5 failed=2 hợp lệ", () => {
+    const ls = cs([1, 2, 3, 4, 5].map((i) => cesarean(String(i), 1, 100)));
+    const rec = new EvidenceRecorder();
+    const f = runDvktChecks(ls as never, rec).filter((x) => x.rule_code === "DVKT_CESAREAN_DRESSING_OVER_3");
+    expect(f).toHaveLength(2);
+    expect(f.reduce((n, x) => n + (x.amount_at_risk ?? 0), 0)).toBe(200);
+    const ev = rec.finalize(f)["DVKT_CESAREAN_DRESSING_OVER_3"];
+    expect(ev.evaluated).toBe(5); expect(ev.failed).toBe(2);
+    expect(validateEvidence(ev)).toBeNull();
+  });
+  it("dòng thiếu số lượng: không đếm, không tính tiền, ghi insufficient (không giả định 1)", () => {
+    const ls = cs([cesarean("1", 1, 100), cesarean("2", 1, 100), cesarean("3", 1, 100), cesarean("4", null, 100)]);
+    const rec = new EvidenceRecorder();
+    const f = runDvktChecks(ls as never, rec).filter((x) => x.rule_code === "DVKT_CESAREAN_DRESSING_OVER_3");
+    expect(f).toHaveLength(0);
+    const ev = rec.finalize(f)["DVKT_CESAREAN_DRESSING_OVER_3"];
+    expect(ev.insufficient).toBe(1); expect(ev.evaluated).toBe(3);
+    expect(validateEvidence(ev)).toBeNull();
+  });
+  it("AFB: 3 dòng SL 1, 1 dòng thiếu SL → chỉ 3 dòng đủ dữ liệu, vượt 0 → không phát hiện; insufficient=1", () => {
+    const afb = (id: string, q: number | null) => line(id, q as number, 100, { item_name: "Xét nghiệm AFB trực tiếp" });
+    const rec = new EvidenceRecorder();
+    const f = runLD([afb("1", 1), afb("2", 1), afb("3", null)] as never, rec).filter((x) => x.rule_code === "LAB_AFB_OVER_2_PER_DAY");
+    expect(f).toHaveLength(0);
+    const ev = rec.finalize(f)["LAB_AFB_OVER_2_PER_DAY"];
+    expect(ev.insufficient).toBe(1); expect(ev.evaluated).toBe(2);
+  });
+});

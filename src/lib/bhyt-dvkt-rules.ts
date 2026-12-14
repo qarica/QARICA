@@ -1,5 +1,5 @@
 import { EvidenceRecorder } from "./bhyt-rule-evidence";
-import { excessByLine } from "./bhyt-excess";
+import { EXCESS_NOTE, excessByLine, qtyKnown, qtyOf } from "./bhyt-excess";
 import { normHeader, minutesBetween } from "./technique-sources";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 import { PTTT_CDHA_PAIRS, PTTT_CDHA_RULE_CODES, PTTT_CDHA_RULE_GUIDE, runPtttCdhaChecks } from "./bhyt-pttt-cdha-rules";
@@ -143,11 +143,11 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Find
     // Số lần/ngày.
     const repeat = (test: RegExp, rule: string, label: string) => {
       const perDay = new Map<string, ReviewLine[]>();
-      for (const { l, k } of keyed) if (test.test(k)) { if (l.order_date) R.ok(rule); else R.noData(rule, "Thiếu ngày y lệnh"); }
-      for (const { l, k } of keyed) if (l.order_date && test.test(k)) perDay.set(l.order_date ?? "", [...(perDay.get(l.order_date ?? "") ?? []), l]);
+      for (const { l, k } of keyed) if (test.test(k)) { if (!l.order_date) R.noData(rule, "Thiếu ngày y lệnh"); else if (qtyOf(l) === null) R.noData(rule, "Thiếu số lượng"); else R.ok(rule); }
+      for (const { l, k } of keyed) if (l.order_date && qtyOf(l) !== null && test.test(k)) perDay.set(l.order_date ?? "", [...(perDay.get(l.order_date ?? "") ?? []), l]);
       for (const [day, ls] of perDay) {
-        const qty = ls.reduce((n, l) => n + (l.quantity ?? 1), 0);
-        if (qty > 1 + 1e-9) for (const e of excessByLine(ls, 1)) out.push(mk(e.l, rule, "MEDIUM", `${label}: ${qty} lần${day ? ` trong ngày ${day}` : ""}, chỉ thanh toán 01 lần/ngày.`, e.amount));
+        const qty = qtyKnown(ls).sum;
+        if (qty > 1 + 1e-9) for (const e of excessByLine(ls, 1)) out.push(mk(e.l, rule, "MEDIUM", `${label}: ${qty} lần${day ? ` trong ngày ${day}` : ""}, chỉ thanh toán 01 lần/ngày. ${EXCESS_NOTE}`, e.amount));
       }
     };
     repeat(/monitoring san khoa|theo doi tim thai.*monitor/, "DVKT_OBSTETRIC_MONITOR_REPEAT", "Monitoring sản khoa");
@@ -168,9 +168,9 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Find
     // Thay băng vết mổ 15–30 cm trong mổ lấy thai: từ lần thứ 4 trở đi không thanh toán.
     if (hasName(g, /lay thai/)) {
       const dr = keyed.filter((x) => /thay bang vet mo/.test(x.k) && /(tren 15|15 ?cm|15 den 30|tren 15cm)/.test(x.k));
-      const qty = dr.reduce((n, x) => n + (x.l.quantity ?? 1), 0);
-      if (dr.length) R.ok("DVKT_CESAREAN_DRESSING_OVER_3");
-      if (dr.length && qty > 3 + 1e-9) for (const e of excessByLine(dr.map((x) => x.l), 3)) out.push(mk(e.l, "DVKT_CESAREAN_DRESSING_OVER_3", "MEDIUM", `Thay băng vết mổ lấy thai dài 15–30 cm: ${qty} lần, không thanh toán từ lần thứ 4.`, e.amount));
+      for (const x of dr) { if (qtyOf(x.l) === null) R.noData("DVKT_CESAREAN_DRESSING_OVER_3", "Thiếu số lượng"); else R.ok("DVKT_CESAREAN_DRESSING_OVER_3"); }
+      const qty = qtyKnown(dr.map((x) => x.l)).sum;
+      if (qty > 3 + 1e-9) for (const e of excessByLine(dr.map((x) => x.l), 3)) out.push(mk(e.l, "DVKT_CESAREAN_DRESSING_OVER_3", "MEDIUM", `Thay băng vết mổ lấy thai dài 15–30 cm: ${qty} lần, không thanh toán từ lần thứ 4. ${EXCESS_NOTE}`, e.amount));
     }
   }
 
