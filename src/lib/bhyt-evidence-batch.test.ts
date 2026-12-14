@@ -35,6 +35,22 @@ describe("batch-scoped evidence", () => {
     expect(verifyAndMergeParts(secret, org, [part("batch-a", 0, 2), part("batch-a", 1, 3)], "batch-a").rejected).toBe(1);
     expect(verifyAndMergeParts(secret, org, [part("batch-a", 1, 1)], "batch-a").rejected).toBe(1);
   });
+  it("requires signed cross evidence for local-only processing", () => {
+    const result = verifyAndMergeParts(secret, org, [part("batch-a", 0, 2), part("batch-a", 1, 2)], "batch-a");
+    expect(result.localComplete).toBe(true);
+    expect(result.crossComplete).toBe(false);
+  });
+  it("accepts one all-scope part without a separate cross part", () => {
+    const result = verifyAndMergeParts(secret, org, [part("batch-a", 0, 1, "all")], "batch-a");
+    expect(result.localComplete && result.crossComplete).toBe(true);
+  });
+  it("rejects mixtures of all-scope and separate cross parts regardless of order", () => {
+    const all = part("batch-a", 0, 1, "all");
+    const cross = part("batch-a", 0, 1, "cross");
+    for (const parts of [[all, cross], [cross, all]]) {
+      expect(verifyAndMergeParts(secret, org, parts, "batch-a").rejected).toBe(1);
+    }
+  });
   it("allows the same index in separate local and cross scopes", () => {
     const result = verifyAndMergeParts(secret, org, [part("batch-a"), part("batch-a", 0, 1, "cross")], "batch-a");
     expect(result.rejected).toBe(0);
