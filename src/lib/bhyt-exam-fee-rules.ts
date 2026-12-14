@@ -20,7 +20,7 @@ const SPECIALTIES: { key: string; test: (k: string) => boolean; label: string }[
 const isExam = (l: ReviewLine) => !!l.item_name && /^kham\b/.test(nameKey(l.item_name));
 const isEntExam = (l: ReviewLine) => { const k = nameKey(l.item_name ?? ""); return /^kham\b/.test(k) && (k.includes("tai mui hong") || /\btmh\b/.test(k)); };
 const isEntEndoscopy = (l: ReviewLine) => { const k = nameKey(l.item_name ?? ""); return k.includes("noi soi") && (k.includes("tai mui hong") || /\btmh\b/.test(k) || /noi soi (tai|mui|hong|thanh quan)/.test(k)); };
-const amountOf = (l: ReviewLine) => (typeof l.amount === "number" && Number.isFinite(l.amount) && l.amount >= 0 ? l.amount : l.amount != null ? null : typeof l.unit_price === "number" && Number.isFinite(l.unit_price) && l.unit_price >= 0 && typeof l.quantity === "number" && Number.isFinite(l.quantity) && l.quantity > 0 ? l.unit_price * l.quantity : null);
+import { lineAmount as amountOf } from "./bhyt-excess";
 const validDay = (d?: string | null): d is string => !!d && /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d;
 const mk = (l: ReviewLine, rule_code: keyof typeof EXAM_FEE_RULE_LABEL, description: string): FindingDraft => ({
   line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, rule_code, issue_type: "KHAC", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name,

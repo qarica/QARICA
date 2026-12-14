@@ -9,14 +9,33 @@ export const qtyKnown = (ls: ReviewLine[]): { known: ReviewLine[]; unknown: numb
 };
 
 const nonnegative = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0;
-/** Thành tiền dòng, nguồn DUY NHẤT cho mọi engine: số hữu hạn ≥ 0; thành tiền có nhưng hỏng → null; thiếu thành tiền thì đơn giá × số lượng HỢP LỆ; thiếu số lượng → null (KHÔNG mặc định 1). */
-export const lineAmount = (l: ReviewLine): number | null => {
-  if (l.amount !== null && l.amount !== undefined) return nonnegative(l.amount) ? l.amount : null;
+export type LineAmountDetail = { value: number | null; /** Nguồn của số tiền: cột thành tiền (BH/không rõ) hoặc đơn giá × số lượng (× tỷ lệ). null = không xác định. */ source: "AMOUNT_BH" | "AMOUNT_UNKNOWN" | "UNIT_PRICE_X_QTY" | null; reason?: string };
+const ratioOk = (r: unknown): r is number => typeof r === "number" && Number.isFinite(r) && r > 0 && r <= 100;
+/**
+ * Thành tiền dòng THEO GIÁ BHYT — nguồn DUY NHẤT cho mọi engine. KHÔNG dùng giá bệnh viện thay giá BHYT, KHÔNG mặc định số lượng:
+ *  - cột thành tiền hợp lệ (hữu hạn ≥ 0): dùng nếu nguồn là BH/không rõ; nếu header ghi rõ BV (giá bệnh viện) → null (không biết giá BHYT);
+ *  - cột thành tiền có nhưng hỏng (NaN/âm/Infinity) → null (không quay sang đơn giá);
+ *  - thiếu thành tiền: đơn giá (không phải đơn giá BV) × số lượng hợp lệ (>0) × TYLE_TT_DV/100 × TYLE_TT_BH/100 (chỉ khi tỷ lệ hợp lệ 0–100), kết quả phải hữu hạn ≥ 0;
+ *  - thiếu số lượng/đơn giá → null.
+ * Đây là tiền NGHI VẤN theo giá BHYT, KHÔNG phải số quỹ BHYT phải thu hồi (xem bhyt-money.ts fundEstimate).
+ */
+export function lineAmountDetail(l: ReviewLine): LineAmountDetail {
+  const basis = l.amount_basis;
+  if (l.amount !== null && l.amount !== undefined) {
+    if (!nonnegative(l.amount)) return { value: null, source: null, reason: "Thành tiền không hợp lệ (NaN/âm/Infinity)." };
+    if (basis === "BV") return { value: null, source: null, reason: "Thành tiền là giá bệnh viện (THANH_TIEN_BV), chưa có giá BHYT." };
+    return { value: l.amount, source: basis === "BH" ? "AMOUNT_BH" : "AMOUNT_UNKNOWN" };
+  }
   const q = qtyOf(l);
-  if (q === null || !nonnegative(l.unit_price)) return null;
-  const a = l.unit_price * q;
-  return nonnegative(a) ? a : null;
-};
+  if (q === null) return { value: null, source: null, reason: "Thiếu thành tiền và số lượng hợp lệ." };
+  if (!nonnegative(l.unit_price)) return { value: null, source: null, reason: "Thiếu thành tiền và đơn giá hợp lệ." };
+  if (l.unit_price_basis === "BV") return { value: null, source: null, reason: "Đơn giá là giá bệnh viện (DON_GIA_BV), chưa có giá BHYT." };
+  let a = l.unit_price * q;
+  for (const r of [l.pay_ratio, l.bh_ratio]) { if (r === null || r === undefined) continue; if (!ratioOk(r)) return { value: null, source: null, reason: "Tỷ lệ thanh toán không hợp lệ." }; a = a * r / 100; }
+  return nonnegative(a) ? { value: a, source: "UNIT_PRICE_X_QTY" } : { value: null, source: null, reason: "Phép nhân không hữu hạn." };
+}
+export const lineAmount = (l: ReviewLine): number | null => lineAmountDetail(l).value;
+const amountOf = lineAmount;
 /**
  * Phần chi phí vượt số lần được thanh toán trong ngày: giữ lại `allowed` đơn vị có đơn giá CAO NHẤT (cách tính ít buộc tội nhất), phần còn lại là vượt.
  * Dòng thiếu số lượng bị bỏ qua (không giữ, không tính vượt). Phương pháp "giữ đơn vị giá cao nhất" là ƯỚC TÍNH BẢO THỦ, KHÔNG phải công thức pháp lý: văn bản quy định thanh toán 01 lần/ngày không nói lần nào được thanh toán; cơ quan giám định có thể chọn dòng khác → số tiền chỉ là cận dưới "ít nhất vượt", cần đối chiếu.
