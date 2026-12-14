@@ -285,6 +285,10 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "XN_CC",
   "config": "ma_chuyen_de=XN_CC; chi_phi=XN; sai_sot=CC; nhom=xet_nghiem_thuoc_vtyt_khong_dong_thoi; pham_vi=cung_ngay_yl; ma_quy_tac=LAB_PAIR_VITAMIN_K1_IN_DELIVERY"
  },
+ "LAB_PAIR_XPERT_CARTRIDGE_IN_PRICE": {
+  "topic": "XN_CC",
+  "config": "ma_chuyen_de=XN_CC; chi_phi=XN; sai_sot=CC; nhom=xet_nghiem_thuoc_vtyt_khong_dong_thoi; pham_vi=cung_ngay_yl; ma_quy_tac=LAB_PAIR_XPERT_CARTRIDGE_IN_PRICE"
+ },
  "LAB_PAIR_MRI_CONTRAST_IN_PRICE": {
   "topic": "XN_CC",
   "config": "ma_chuyen_de=XN_CC; chi_phi=XN; sai_sot=CC; nhom=xet_nghiem_thuoc_vtyt_khong_dong_thoi; pham_vi=cung_ngay_yl; ma_quy_tac=LAB_PAIR_MRI_CONTRAST_IN_PRICE"

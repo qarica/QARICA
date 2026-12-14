@@ -251,3 +251,12 @@ describe("TT 24/2025 trần 45 tháng lương cơ sở", () => {
     expect(f([line({ amount: 200_000_000, order_date: "2025-08-01" })])).toEqual([]);
   });
 });
+
+describe("6.68 Cartridge Xpert trong cơ cấu giá xét nghiệm", () => {
+  it("cartridge cùng ngày xét nghiệm Xpert → giảm trừ cartridge; khác ngày/không có XN → không", () => {
+    const xn = L("Mycobacterium tuberculosis định danh và kháng RMP Xpert"); const ct = L("Cartridge Xpert MTB/RIF");
+    expect(rules([xn, ct])).toContain("LAB_PAIR_XPERT_CARTRIDGE_IN_PRICE");
+    expect(rules([ct])).not.toContain("LAB_PAIR_XPERT_CARTRIDGE_IN_PRICE");
+    expect(rules([xn])).not.toContain("LAB_PAIR_XPERT_CARTRIDGE_IN_PRICE");
+  });
+});

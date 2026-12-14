@@ -14,7 +14,7 @@ describe("danh mục quy tắc v3: 6 quy tắc mới và phân nhóm trách nhi�
   const cat = buildRuleCatalog();
   it("6 quy tắc mới có trong danh mục, đúng nhóm hiển thị, đúng mã chuyên đề, có hướng dẫn", () => {
     const by = new Map(cat.map((r) => [r.code, r]));
-    expect(cat.length).toBe(308);
+    expect(cat.length).toBe(309);
     expect(by.get("VTYT_TENDER_EXPIRED_AT_ORDER")).toMatchObject({ group: "labdrug", topic: "VT_DM" });
     expect(by.get("VTYT_OVER_DON_GIA_BH")).toMatchObject({ group: "labdrug", topic: "VT_AG" });
     expect(by.get("VTYT_OVERLAP_TENDER_MULTI_PRICE")).toMatchObject({ group: "labdrug", topic: "VT_AG" });
