@@ -221,6 +221,10 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "TK_ST",
   "config": "ma_chuyen_de=TK_ST; chi_phi=TK; sai_sot=ST; nhom=cong_kham; ma_quy_tac=EXAM_SECOND_SPECIALTY_FULL_PRICE; can_cu=TT39_2024_Dieu4b_CV285"
  },
+ "EXAM_VISIT_RATIO_SCALE": {
+  "topic": "TK_ST",
+  "config": "ma_chuyen_de=TK_ST; chi_phi=TK; sai_sot=ST; nhom=cong_kham; ma_quy_tac=EXAM_VISIT_RATIO_SCALE; can_cu=QD3556_TYLE_TT_DV"
+ },
  "LAB_PAIR_CBC_WITH_HEMATOGRAM": {
   "topic": "XN_CN",
   "config": "ma_chuyen_de=XN_CN; chi_phi=XN; sai_sot=CN; nhom=xet_nghiem_thuoc_vtyt_khong_dong_thoi; pham_vi=cung_ngay_yl; ma_quy_tac=LAB_PAIR_CBC_WITH_HEMATOGRAM"

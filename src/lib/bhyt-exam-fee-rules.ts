@@ -9,6 +9,7 @@ export const EXAM_FEE_RULE_LABEL = {
   EXAM_WITH_ENT_ENDOSCOPY: "Công khám TMH cùng ngày nội soi TMH",
   EXAM_REPEATED_SPECIALTY: "Công khám lặp trong đợt (RHM/YHCT/PHCN)",
   EXAM_SECOND_SPECIALTY_FULL_PRICE: "Khám chuyên khoa thứ hai trong cùng lần đến khám nhưng thanh toán trên 30% giá",
+  EXAM_VISIT_RATIO_SCALE: "Công khám từ lần thứ 3 trong ca thanh toán cao hơn thang tỷ lệ 100/30/10/0",
 } as const;
 
 const SPECIALTIES: { key: string; test: (k: string) => boolean; label: string }[] = [
@@ -60,7 +61,27 @@ export function runExamFeeChecks(lines: ReviewLine[], rec?: EvidenceRecorder): F
       out.push({ ...mk(l, "EXAM_SECOND_SPECIALTY_FULL_PRICE", `Công khám "${l.item_name}" là lần khám thứ 02 trở đi trong ca (khác chuyên khoa với lần đầu ${exams[0].item_code}) nhưng thanh toán ${l.pay_ratio}%; TT 39/2024 Điều 4b khoản 3 chỉ tính 30% giá khám, tổng tối đa 02 lần giá. Nếu là lượt khám khác ngày/khác đợt thì đối chiếu hồ sơ.`), amount_at_risk: a !== null ? a * (1 - 0.3 / ((l.pay_ratio ?? 100) / 100)) : null });
     }
   }
+  // QĐ 3556 (sửa đổi TYLE_TT_DV, nguồn 3176): tiền khám — lần 1: 100; lần 2–4: 30; lần 5: 10; từ lần 6: 0.
+  // Lần 2 do EXAM_SECOND_SPECIALTY_FULL_PRICE xử lý; quy tắc này chỉ xét lần ≥3 (không trùng finding).
+  // Thứ tự lần khám = thứ tự thời điểm y lệnh (order_at ?? order_date) rồi line_id; dòng không có thời điểm → không xếp được lần → noData.
+  // Số lần là cận dưới (chỉ đếm dòng khám có trong file); tiền chênh null khi thiếu thành tiền hoặc tỷ lệ.
+  for (const group of byCase.values()) {
+    const exams = group.filter(isExam);
+    if (exams.length < 3) { for (const l of exams) R.ok("EXAM_VISIT_RATIO_SCALE"); continue; }
+    const timed = exams.filter((l) => (l.order_at ?? l.order_date));
+    for (const l of exams) { if (!(l.order_at ?? l.order_date)) R.noData("EXAM_VISIT_RATIO_SCALE", "Công khám thiếu thời điểm y lệnh, không xếp được thứ tự lần khám"); else if (l.pay_ratio === null || l.pay_ratio === undefined) R.noData("EXAM_VISIT_RATIO_SCALE", "File không có tỷ lệ thanh toán của dòng khám"); else R.ok("EXAM_VISIT_RATIO_SCALE"); }
+    if (timed.length < exams.length) continue; // thiếu thời điểm ở bất kỳ dòng nào → thứ tự không chắc chắn, không kết luận
+    const ordered = [...timed].sort((a, b) => (a.order_at ?? a.order_date!).localeCompare(b.order_at ?? b.order_date!) || (a.line_id ?? "").localeCompare(b.line_id ?? "") || a.item_code.localeCompare(b.item_code));
+    ordered.forEach((l, i) => {
+      const n = i + 1;
+      if (n < 3 || l.pay_ratio === null || l.pay_ratio === undefined) return;
+      const allowed = n <= 4 ? 30 : n === 5 ? 10 : 0;
+      if (l.pay_ratio <= allowed) return;
+      const a = amountOf(l);
+      out.push({ ...mk(l, "EXAM_VISIT_RATIO_SCALE", `Công khám "${l.item_name}" là lần khám thứ ${n} (theo thời điểm y lệnh) trong ca nhưng thanh toán ${l.pay_ratio}%; thang TYLE_TT_DV theo QĐ 3556 chỉ cho ${allowed}% (lần 1: 100; lần 2–4: 30; lần 5: 10; từ lần 6: 0). Số lần là cận dưới theo dòng có trong file; nếu là đợt khám khác thì đối chiếu hồ sơ.`), amount_at_risk: a !== null ? Math.round(a * (1 - allowed / l.pay_ratio)) : null });
+    });
+  }
   const uniq = new Map<string, FindingDraft>();
-  for (const f of out) { const k = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}`; if (!uniq.has(k)) uniq.set(k, f); }
+  for (const f of out) { const k = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}${f.rule_code === "EXAM_VISIT_RATIO_SCALE" ? `|${f.line_id ?? ""}` : ""}`; if (!uniq.has(k)) uniq.set(k, f); }
   return [...uniq.values()];
 }

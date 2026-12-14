@@ -362,3 +362,29 @@ describe("Rà soát chi phí BHYT: trạng thái theo nguồn của ca", () => {
     expect(fs.readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain("ALLOWED_STATUSES[rowSource(handle.row)]");
   });
 });
+
+describe("EXAM_VISIT_RATIO_SCALE — thang 100/30/10/0 theo lần khám (QĐ 3556)", () => {
+  const ex = (n: number, ratio: number | null, extra: object = {}) => ({ case_ref: "C1", department: "K", icd: null, item_code: `K${n}`, item_name: "Khám nội", quantity: 1, unit_price: 100000, amount: 100000 * ((ratio ?? 100) / 100), order_date: `2026-01-0${n}`, pay_ratio: ratio, line_id: `L${n}`, ...extra });
+  const run = (ls: object[]) => runExamFeeChecks(ls as never).filter((x) => x.rule_code === "EXAM_VISIT_RATIO_SCALE");
+  it("lần 3–4 trả 100% → cảnh báo, tiền = amount×(1−30/ratio); lần 5 trên 10%, lần 6 trên 0%", () => {
+    const f = run([ex(1, 100), ex(2, 30), ex(3, 100), ex(4, 30), ex(5, 30), ex(6, 10)]);
+    expect(f.map((x) => x.item_code).sort()).toEqual(["K3", "K5", "K6"]);
+    expect(f.find((x) => x.item_code === "K3")!.amount_at_risk).toBe(70000);
+    expect(f.find((x) => x.item_code === "K5")!.amount_at_risk).toBe(Math.round(30000 * (1 - 10 / 30)));
+    expect(f.find((x) => x.item_code === "K6")!.amount_at_risk).toBe(10000);
+  });
+  it("đúng thang thì không cảnh báo; ≤2 lần thì không xét", () => {
+    expect(run([ex(1, 100), ex(2, 30), ex(3, 30), ex(4, 30), ex(5, 10), ex(6, 0)])).toHaveLength(0);
+    expect(run([ex(1, 100), ex(2, 100)])).toHaveLength(0);
+  });
+  it("thiếu tỷ lệ hoặc thiếu thời điểm → không kết luận; thứ tự đầu vào không đổi kết quả", () => {
+    expect(run([ex(1, 100), ex(2, 30), ex(3, null)])).toHaveLength(0);
+    expect(run([ex(1, 100), ex(2, 30), ex(3, 100, { order_date: null })])).toHaveLength(0);
+    const a = [ex(1, 100), ex(2, 30), ex(3, 100), ex(4, 100)];
+    expect(run([...a].reverse()).map((x) => x.item_code).sort()).toEqual(run(a).map((x) => x.item_code).sort());
+  });
+  it("thiếu thành tiền → tiền null", () => {
+    const f = run([ex(1, 100), ex(2, 30), ex(3, 100, { amount: null, unit_price: null })]);
+    expect(f).toHaveLength(1); expect(f[0].amount_at_risk).toBeNull();
+  });
+});

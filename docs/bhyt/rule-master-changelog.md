@@ -45,3 +45,6 @@ Không xóa quy tắc nào. Quy tắc có căn cứ đã đối chiếu văn b�
 - **Tiền**: `MA_PTTT ≠ 1` → tiền null; `amount` ưu tiên THANH_TIEN_BH, ghi `amount_basis`; ước tính quỹ BHYT chỉ khi basis BH + nhất quán đầy đủ (money-formula-matrix §9–10).
 - **Dữ liệu**: nạp `DUONG_DUNG`, `DANG_BAO_CHE`, `HAM_LUONG`, `DON_VI_TINH`, `TAI_SU_DUNG`, `TT_THAU`, `T_BHTT`, `T_BNCCT`, `T_BNTT`, `T_NGUONKHAC`, `TYLE_TT_BH`, `THANH_TIEN_BV`; `docs/bhyt/data-master-fields.md` liệt kê từng chỉ tiêu.
 - **Không có thay đổi số quy tắc** ở các lượt sửa logic sau mốc 297.
+
+## 14/12/2026 — thêm `EXAM_VISIT_RATIO_SCALE` (298 quy tắc)
+Tiền khám lần ≥3 trong ca: thang TYLE_TT_DV 100/30/10/0 (QĐ 3556 sửa đổi, nguồn 3176; `xml-fields-3556.md`). Thứ tự theo thời điểm y lệnh; thiếu thời điểm/tỷ lệ → noData; tiền null khi thiếu thành tiền; số lần là cận dưới. Lần 2 vẫn do `EXAM_SECOND_SPECIALTY_FULL_PRICE`.

@@ -4,7 +4,7 @@ export const LOGIC_MANIFEST: Record<string, string> = {
   "src/lib/bhyt-lab-drug-rules.ts": "ee3dc5007e1f2c08",
   "src/lib/bhyt-dvkt-rules.ts": "9e5445ccadbe095c",
   "src/lib/bhyt-notice-rules.ts": "4f119e606fd194ed",
-  "src/lib/bhyt-exam-fee-rules.ts": "503b597b30df2f8f",
+  "src/lib/bhyt-exam-fee-rules.ts": "b8137ad4f1c84ab0",
   "src/lib/bhyt-data-quality.ts": "92059946eccee45e",
   "src/lib/bhyt-inpatient-rules.ts": "69b6e8fc46410df1",
   "src/lib/bhyt-reference-rules.ts": "131df9c82a9df3de",
@@ -25,4 +25,4 @@ export const LOGIC_MANIFEST: Record<string, string> = {
   "src/lib/bhyt-excess.ts": "f51220d764aeb5aa",
   "src/lib/bhyt-risk-aggregate.ts": "46fab98ff5de8ef2"
 };
-export const LOGIC_HASH = "d376d8103e564df4";
+export const LOGIC_HASH = "a46153d23c9c119b";
