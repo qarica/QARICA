@@ -71,7 +71,7 @@ export function insurerCoverage(rows: { case_ref?: string; rule_code: string | n
   const pre = [...insurer].filter((c) => warned.has(c)).length;
   // Tiền: finding BHXH_* của ca đã được V2 cảnh báo là CÙNG một khoản tiền nhìn từ phía BHXH → không cộng lại vào tổng.
   const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : 0);
-  let overlapAmount = 0, distinct = new Set<string>(), noCaseRows = 0;
+  const distinct = new Set<string>(); let overlapAmount = 0, noCaseRows = 0;
   for (const r of rows) {
     const c = (r.case_ref ?? "").toLowerCase();
     if (!c) { noCaseRows++; continue; }
