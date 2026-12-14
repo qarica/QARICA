@@ -34,9 +34,10 @@ describe("PL2 tiền giường", () => {
     expect(rules([bed({ admit_at: "2026-12-10T08:00", discharge_at: "2026-12-11T06:00", quantity: 1 })])).toEqual([]);
   });
   it("băng ca mã K tính nguyên giá", () => {
-    const f = run([bed({ bed_code: "K001", pay_ratio: 100 })]);
+    const f = run([bed({ bed_code: "K001", pay_ratio: 100, amount_basis: "BH" })]);
     expect(f[0].rule_code).toBe("BED_FOLDING_FULL_PRICE");
     expect(f[0].amount_at_risk).toBe(100000);
+    expect(run([bed({ bed_code: "K001", pay_ratio: 100 })])[0].amount_at_risk).toBeNull();
     expect(rules([bed({ bed_code: "K001", pay_ratio: 50 })])).toEqual([]);
     expect(rules([bed({ bed_code: "H.4.001", pay_ratio: 100 })])).toEqual([]);
   });
