@@ -86,3 +86,19 @@ describe("Shared bed monetary input guards", () => {
     expect(f.find(x => x.case_ref === "A")?.amount_at_risk).toBeNull();
   });
 });
+
+
+describe("Shared bed percentage and payment basis", () => {
+  it("treats 1 as 1%, not 100%, for both rates", () => {
+    const f = run([B({ pay_ratio: 1 }), B({ case_ref: "B", patient_code: "B", benefit_rate: 1 })]);
+    expect(f.some(x => x.case_ref === "A")).toBe(false);
+    expect(f.find(x => x.case_ref === "B")?.amount_at_risk).toBe(1500);
+  });
+  it.each([{ unit_price_basis: "BV" }, { pay_method: "2" }, { unit_price: Number.MAX_SAFE_INTEGER * 10 }])(
+    "keeps warning but does not calculate an unsupported monetary amount: %j", (bad) => {
+      const f = run([B(bad), B({ case_ref: "B", patient_code: "B" })]);
+      expect(f.find(x => x.case_ref === "A")?.amount_at_risk).toBeNull();
+      expect(f.find(x => x.case_ref === "B")?.amount_at_risk).toBe(120000);
+    }
+  );
+});
