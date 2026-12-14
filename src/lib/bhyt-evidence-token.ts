@@ -7,12 +7,12 @@ import { expandEvidence, mergeEvidence, type CompactEvidence, type RuleEvidence 
  * (Chuỗi lý do hiển thị KHÔNG được ký: chỉ là giải thích, không quyết định trạng thái.)
  * Khóa dẫn xuất từ khóa dịch vụ của máy chủ; không bao giờ gửi xuống trình duyệt.
  */
-export type EvidenceTokenMeta = { n: string; s: "local" | "cross" | "all"; k: number; t: number; l: number; /** băm cấu hình toàn tổ chức đã dùng ở phần này */ c: string };
+export type EvidenceTokenMeta = { n: string; s: "local" | "cross" | "all"; k: number; t: number; l: number; /** băm cấu hình toàn tổ chức đã dùng ở phần này */ c: string; b?: string };
 export type EvidencePartPayload = { org: string; meta: EvidenceTokenMeta; by_rule: Record<string, number>; e: CompactEvidence };
 export type SignedEvidencePart = { meta: EvidenceTokenMeta; sig: string };
 
 const keyOf = (secret: string) => createHash("sha256").update(`bhyt-evidence-v1|${secret}`).digest();
-const canonical = (p: EvidencePartPayload) => JSON.stringify([p.org, p.meta.n, p.meta.s, p.meta.k, p.meta.t, p.meta.l, p.meta.c, Object.keys(p.by_rule).sort().map((c) => [c, p.by_rule[c]]), Object.keys(p.e).sort().map((c) => [c, p.e[c]])]);
+const canonical = (p: EvidencePartPayload) => JSON.stringify([p.org, p.meta.n, p.meta.s, p.meta.k, p.meta.t, p.meta.l, p.meta.c, p.meta.b ?? null, Object.keys(p.by_rule).sort().map((c) => [c, p.by_rule[c]]), Object.keys(p.e).sort().map((c) => [c, p.e[c]])]);
 
 export function signEvidencePart(secret: string, p: Omit<EvidencePartPayload, "meta"> & { meta: Omit<EvidenceTokenMeta, "n"> & { n?: string } }): SignedEvidencePart {
   const meta: EvidenceTokenMeta = { ...p.meta, n: p.meta.n ?? randomUUID() };
@@ -29,9 +29,10 @@ export type ClientPart = { meta?: unknown; sig?: unknown; by_rule?: unknown; e?:
 export type VerifiedEvidence = { configHashes: string[]; evidence: Record<string, RuleEvidence>; byRule: Record<string, number>; rejected: number; duplicates: number; localComplete: boolean; crossParts: number; crossComplete: boolean; localParts: number; localTotal: number; lines: number };
 
 /** Xác minh các phần do trình duyệt gửi lại; phần sai chữ ký/sai tổ chức/trùng nonce bị loại. Trả về bằng chứng đã cộng gộp từ phần hợp lệ. */
-export function verifyAndMergeParts(secret: string, org: string, parts: unknown): VerifiedEvidence {
+export function verifyAndMergeParts(secret: string, org: string, parts: unknown, batchId?: string): VerifiedEvidence {
   const out: VerifiedEvidence = { configHashes: [], evidence: {}, byRule: {}, rejected: 0, duplicates: 0, localComplete: false, crossParts: 0, crossComplete: true, localParts: 0, localTotal: 0, lines: 0 };
   if (!Array.isArray(parts)) return out;
+  if (parts.length > 2000) { out.rejected = parts.length; return out; }
   const seen = new Set<string>(); const localIdx = new Set<number>(); let localTotal = 0; const crossIdx = new Set<number>(); let crossTotal = 0;
   for (const raw of parts.slice(0, 2000) as ClientPart[]) {
     const m = raw?.meta as Partial<EvidenceTokenMeta> | undefined;
@@ -42,6 +43,10 @@ export function verifyAndMergeParts(secret: string, org: string, parts: unknown)
     if (!verifyEvidencePart(secret, payload, raw.sig)) { out.rejected++; continue; }
     if (seen.has(m.n!)) { out.duplicates++; continue; }
     seen.add(m.n!); if (!out.configHashes.includes(m.c!)) out.configHashes.push(m.c!);
+    if ((batchId !== undefined && m.b !== batchId) || !Number.isSafeInteger(m.k) || !Number.isSafeInteger(m.t) || !Number.isSafeInteger(m.l) || m.k! < 0 || m.t! < 1 || m.k! >= m.t! || m.l! < 0 || (m.s === "all" && (m.k !== 0 || m.t !== 1))) { out.rejected++; continue; }
+    const idx = m.s === "cross" ? crossIdx : localIdx;
+    const total = m.s === "cross" ? crossTotal : localTotal;
+    if (idx.has(m.k!) || (total !== 0 && total !== m.t)) { out.rejected++; continue; }
     const ev = expandEvidence(raw.e, raw.r);
     // Phần có bộ đếm mâu thuẫn (đã bị sanitize loại một phần) → không tin cả phần.
     if (Object.keys(ev).length !== Object.keys(raw.e as object).length) { out.rejected++; continue; }
