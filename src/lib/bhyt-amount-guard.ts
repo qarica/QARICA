@@ -3,7 +3,7 @@ import { CROSS_PATIENT_RULES } from "./bhyt-coverage";
 
 /**
  * Rào chắn số tiền nguy cơ — CHỈ làm số tiền bớt khẳng định hơn, không bao giờ làm tăng hoặc "sửa" công thức:
- *  - NaN/Infinity/âm → null (chưa xác định), không đổi thành 0.
+ *  - NaN/Infinity/âm/vượt giới hạn số an toàn → null (chưa xác định), không đổi thành 0.
  *  - Phát hiện gắn với MỘT dòng chi phí (line_id có trong dữ liệu) mà tiền > thành tiền dòng đó → null + ghi lý do, vì không thể kết luận tiền
  *    vượt thành tiền dòng: hoặc công thức sai, hoặc phát hiện liên quan nhiều dòng mà dòng neo chỉ đại diện. KHÔNG cắt về thành tiền dòng neo
  *    (cắt sẽ che công thức sai/biến số khác thành một con số trông hợp lý). Số lần xảy ra được trả về để rà công thức theo quy tắc.
@@ -24,14 +24,14 @@ export function guardAmounts<T extends FindingDraft>(drafts: T[], lines: readonl
     if (!l.line_id) continue;
     if (byId.has(l.line_id)) dup.add(l.line_id);
     if (l.pay_method && l.pay_method !== "1") nonFfs.add(l.line_id);
-    byId.set(l.line_id, typeof l.amount === "number" && Number.isFinite(l.amount) && l.amount >= 0 ? l.amount : null);
+    byId.set(l.line_id, typeof l.amount === "number" && Number.isFinite(l.amount) && l.amount >= 0 && l.amount <= Number.MAX_SAFE_INTEGER ? l.amount : null);
   }
   const res: GuardResult<T> = { drafts: [], exceeded: 0, unverifiable: 0, invalid: 0, nonFeeForService: 0, byRule: {} };
   const bump = (r: string) => { res.byRule[r] = (res.byRule[r] ?? 0) + 1; };
   res.drafts = drafts.map((d) => {
     const a = d.amount_at_risk;
     if (a === null || a === undefined) return d;
-    if (!Number.isFinite(a) || a < 0) { res.invalid++; bump(d.rule_code); return { ...d, amount_at_risk: null, description: `${d.description} [${"Tiền nguy cơ không hợp lệ nên chưa xác định."}]` }; }
+    if (!Number.isFinite(a) || a < 0 || a > Number.MAX_SAFE_INTEGER) { res.invalid++; bump(d.rule_code); return { ...d, amount_at_risk: null, description: `${d.description} [${"Tiền nguy cơ không hợp lệ nên chưa xác định."}]` }; }
     if (!d.line_id || (CROSS_PATIENT_RULES as readonly string[]).includes(d.rule_code)) return d;
     if (nonFfs.has(d.line_id)) { res.nonFeeForService++; bump(d.rule_code); return { ...d, amount_at_risk: null, description: `${d.description} [${NOTE_PTTT}]` }; }
     const cap = byId.get(d.line_id);
