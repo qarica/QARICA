@@ -107,3 +107,12 @@ Sau áp: xác minh lại bằng truy vấn đối tượng (cột/bảng/hàm t�
 - Đối tượng migration: truy vấn `information_schema.columns/tables` + `pg_constraint` → thiếu `line_id`, `run_report`, bảng `bhyt_kcb_staff_registrations`, hàm replace_department_codes; có `PRE_NOTICE`, `EQUIP_REQUIRED`, FK CASCADE.
 - Số đếm (không đọc nội dung): organizations = 1; bhyt_review_findings = 83 dòng; bhyt_import_batches = 1 dòng.
 - `list_migrations` (so sánh theo tên) và `get_advisors security` như mục 1 (B6, C1).
+
+## R. Khắc phục B2b/B2c (14/12/2026) — migration `20261214000001_bhyt_rls_view_permission_v1.sql` (CHƯA áp production)
+
+- Policy SELECT mọi bảng `bhyt_*` (11 bảng, gồm `bhyt_kcb_staff_registrations`): `organization_id = private.current_organization_id() AND has_permission('bhyt_review.view')`.
+- GRANT: `anon` bị thu hồi toàn bộ; `authenticated` chỉ còn SELECT (INSERT/UPDATE/DELETE/TRUNCATE/REFERENCES/TRIGGER bị thu hồi). Mọi route dùng service role nên không có luồng hợp lệ nào mất quyền.
+- Kiểm thử cục bộ trên Postgres 16 tạm với 2 tổ chức giả lập (`scripts/bhyt-rls-local-test.sh`, `supabase/tests/bhyt_rls_two_org_scratch_test.sql`, fixture `supabase/tests/fixtures/bhyt_rls_scratch_setup.sql`): 60 kiểm chứng PASS — người xem tổ chức A chỉ thấy A, tổ chức B chỉ thấy B, cùng tổ chức không có `view` thấy 0, override từ chối = 0, override cho phép = thấy, anon bị DENIED (select/insert), authenticated không INSERT/UPDATE/DELETE, service role thấy cả hai, người không có profile thấy 0. Đối chứng âm: chạy cùng test với policy cũ → FAIL ("cùng tổ chức không có view thấy 1").
+- Test tĩnh: `src/lib/bhyt-rls-migration.test.ts` (migration phủ mọi bảng `bhyt_*` trong repo).
+- Chưa áp production; áp theo DEPLOY-ROLLBACK (backup `supabase db dump` trước, xác nhận lại bằng đọc `pg_policies`/`information_schema.role_table_grants` sau khi áp). Hạn chế: fixture là mô phỏng `auth.uid()`/`has_permission`, không thay thế kiểm tra trên project Supabase thử nghiệm thật.
+- B5 (hai tổ chức): nay có bằng chứng cô lập trên môi trường giả lập; vẫn chưa có kiểm trên project Supabase thật có 2 tổ chức → ghi nhận "PASS trên môi trường mô phỏng".
