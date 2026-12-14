@@ -11,7 +11,7 @@ import { limitMatches, normDeptKey, type ReviewLimit, type ReviewLine } from "./
 import { isBed, isExam } from "./bhyt-inpatient-rules";
 import { isAdminExamLine } from "./bhyt-admin-rules";
 import { isFoldingBedCode, physicalBedKey } from "./bhyt-bed-code";
-export type CrossIndexEntry = { r: string; b?: string; d?: string; e?: string[]; x?: string; s?: string; n?: number; /** Ngày y lệnh của dòng công khám (để chia nhóm bàn khám quá lớn theo ngày — quy tắc công khám tính độc lập từng ngày). */ y?: string };
+export type CrossIndexEntry = { r: string; b?: string; /** Ngày bắt đầu / kết thúc (gồm cả ngày kết thúc) của đoạn giường — để chia giường quá lớn theo cửa sổ ngày KHÔNG làm mất chồng lấn qua nửa đêm. */ bs?: string; be?: string; d?: string; e?: string[]; x?: string; s?: string; n?: number; /** Ngày y lệnh của dòng công khám (để chia nhóm bàn khám quá lớn theo ngày — quy tắc công khám tính độc lập từng ngày). */ y?: string };
 export type PartFamily = "bedshared" | "capacity" | "exam" | "limit";
 export type PartItem = { family: PartFamily; srcs: string[]; own?: { from: string; to: string } };
 
@@ -61,6 +61,34 @@ export function windowDept(entries: CrossIndexEntry[], size: (r: string) => numb
   return { items, unsplittable: null };
 }
 
+/** Chia MỘT giường vật lý quá lớn thành các cửa sổ theo ngày bắt đầu (own); mỗi cửa sổ gồm mọi dòng giao với [own.from, ngày kết thúc xa nhất của dòng được sở hữu]. */
+export function planBedWindows(entries: CrossIndexEntry[], size: (r: string) => number, maxBytes: number): { items: { srcs: string[]; own: { from: string; to: string } }[]; noStart: string[]; unsplittable: string | null } {
+  const ok = entries.filter((e) => validDay(e.bs)).map((e) => ({ r: e.r, s: e.bs!, t: validDay(e.be) && e.be! >= e.bs! ? e.be! : e.bs!, b: size(e.r) })).sort((x, y) => (x.s < y.s ? -1 : x.s > y.s ? 1 : x.r < y.r ? -1 : 1));
+  const noStart = entries.filter((e) => !validDay(e.bs)).map((e) => e.r);
+  const items: { srcs: string[]; own: { from: string; to: string } }[] = [];
+  let i = 0;
+  while (i < ok.length) {
+    const a = ok[i].s;
+    // Ứng viên kết thúc: các ngày bắt đầu phân biệt kể từ a (cửa sổ luôn kết thúc tại ranh giới ngày bắt đầu); chọn dài nhất còn vừa giới hạn.
+    const startDays = [...new Set(ok.slice(i).map((x) => x.s))];
+    let best = -1; let bestSrcs: string[] = [];
+    for (let c = 0; c < startDays.length; c++) {
+      const e = startDays[c];
+      const owned = ok.filter((x) => x.s >= a && x.s <= e);
+      const reach = owned.reduce((m, x) => (x.t > m ? x.t : m), e);
+      const srcs = ok.filter((x) => x.s <= reach && x.t >= a);
+      const bytes = srcs.reduce((n, x) => n + x.b, 0);
+      if (bytes > maxBytes) break;
+      best = c; bestSrcs = srcs.map((x) => x.r);
+    }
+    if (best < 0) return { items, noStart, unsplittable: `ngày ${a} một mình đã vượt giới hạn một lượt` };
+    const to = startDays[best];
+    items.push({ srcs: bestSrcs, own: { from: a, to } });
+    while (i < ok.length && ok[i].s <= to) i++;
+  }
+  return { items, noStart, unsplittable: null };
+}
+
 export function planCross(index: CrossIndexEntry[], size: (src: string) => number, maxBytes = 3_500_000): { items: PartItem[]; skipped: { family: PartFamily; reason: string }[] } {
   const items: PartItem[] = []; const skipped: { family: PartFamily; reason: string }[] = [];
   const by = (pick: (e: CrossIndexEntry) => string | undefined) => { const m = new Map<string, string[]>(); for (const e of index) { const k = pick(e); if (k) (m.get(k) ?? m.set(k, []).get(k)!).push(e.r); } return [...m]; };
@@ -71,11 +99,16 @@ export function planCross(index: CrossIndexEntry[], size: (src: string) => numbe
     const { bins, oversize } = pack(by((e) => e.b), size, maxBytes); push("bedshared", bins);
     for (const [k] of oversize) {
       // Giường ghép/lượt giường tính độc lập từng ngày y lệnh → một giường quá lớn chia theo ngày (mỗi ngày nằm trọn trong một phân vùng).
-      const es = index.filter((e) => e.b === k); const days = new Map<string, string[]>(); let noDay = false;
-      for (const e of es) { const d = e.s?.slice(0, 10); if (!d) { noDay = true; break; } (days.get(d) ?? days.set(d, []).get(d)!).push(e.r); }
-      if (noDay) { skipped.push({ family: "bedshared", reason: `Giường ${k.split("|").pop()} có quá nhiều dòng để gửi trong một lượt` }); continue; }
-      const dp = pack([...days], size, maxBytes); push("bedshared", dp.bins);
-      for (const [d] of dp.oversize) skipped.push({ family: "bedshared", reason: `Giường ${k.split("|").pop()} ngày ${d} vượt giới hạn một lượt` });
+      // Cửa sổ ngày CÓ SỞ HỮU theo ngày bắt đầu: mỗi dòng thuộc đúng một cửa sổ; cửa sổ mang theo mọi dòng giao với các ngày của dòng mình sở hữu (kể cả qua nửa đêm).
+      const es = index.filter((e) => e.b === k);
+      const w = planBedWindows(es, size, maxBytes);
+      for (const it of w.items) items.push({ family: "bedshared", srcs: [...new Set(it.srcs)], own: it.own });
+      if (w.noStart.length) { // dòng không có ngày bắt đầu: chỉ ghi nhận thiếu dữ liệu — vẫn phải vừa giới hạn, nếu không thì báo bỏ qua có lý do
+        const nb = [...new Set(w.noStart)].reduce((n, r) => n + size(r), 0);
+        if (nb > maxBytes) skipped.push({ family: "bedshared", reason: `Giường ${k.split("|").pop()}: quá nhiều dòng không có ngày bắt đầu để gửi trong một lượt` });
+        else items.push({ family: "bedshared", srcs: [...new Set(w.noStart)] });
+      }
+      if (w.unsplittable) skipped.push({ family: "bedshared", reason: `Giường ${k.split("|").pop()}: ${w.unsplittable}` });
     }
   }
   // limit (theo ngày)
@@ -123,7 +156,14 @@ export function buildCrossIndex(normLines: ReviewLine[], bedLines: ReviewLine[],
     const e: CrossIndexEntry = { r };
     const bl = bedLines[i];
     if (isBed(l)) {
-      if (l.bed_code && !isFoldingBedCode(l.bed_code)) { const b = physicalBedKey(l.bed_code, bl.department); if (b) e.b = b; }
+      if (l.bed_code && !isFoldingBedCode(l.bed_code)) {
+        const b = physicalBedKey(l.bed_code, bl.department);
+        if (b) {
+          e.b = b;
+          const st = (l.order_at ?? l.order_date)?.slice(0, 10), en = (l.result_at ?? l.result_date)?.slice(0, 10);
+          if (validDay(st)) { e.bs = st; e.be = validDay(en) && en >= st ? en : st; }
+        }
+      }
       if (l.order_date && l.department) { e.d = normDeptKey(l.department); e.s = l.order_date; e.n = Math.max(1, Math.ceil(l.quantity ?? 1)); }
     }
     if ((isExam(l) || isAdminExamLine(l)) && l.order_date) {

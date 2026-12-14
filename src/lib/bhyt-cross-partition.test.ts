@@ -110,11 +110,64 @@ describe("planCross — thành phần bàn khám quá lớn được chia theo n
 
 describe("planCross — một giường quá lớn được chia theo ngày", () => {
   it("không còn skipped khi các dòng có ngày; mỗi dòng vào đúng một phân vùng", () => {
-    const idx: CrossIndexEntry[] = Array.from({ length: 9 }, (_, i) => ({ r: `r${i}`, b: "k|h|1", s: day(Math.floor(i / 3)), n: 1 }));
-    const { items, skipped } = planCross(idx.map((e) => ({ r: e.r, b: e.b, s: e.s, n: e.n })), bytes, 350);
+    const idx: CrossIndexEntry[] = Array.from({ length: 9 }, (_, i) => ({ r: `r${i}`, b: "k|h|1", s: day(Math.floor(i / 3)), bs: day(Math.floor(i / 3)), n: 1 }));
+    const { items, skipped } = planCross(idx.map((e) => ({ r: e.r, b: e.b, s: e.s, bs: e.bs, n: e.n })), bytes, 350);
     expect(skipped).toEqual([]);
     const parts = items.filter((i) => i.family === "bedshared");
     expect(parts.length).toBeGreaterThan(1);
     expect(parts.flatMap((p) => p.srcs).sort()).toEqual(idx.map((e) => e.r).sort());
+  });
+});
+
+// ===== Giường quá lớn: chia theo cửa sổ ngày CÓ SỞ HỮU — không mất chồng lấn qua nửa đêm, không đổi kết quả =====
+import { planBedWindows, type CrossIndexEntry as CIE } from "./bhyt-cross-partition";
+import { runBedDailyTurnoverChecks as turn, runSharedBedChecks as shared, startDayOf } from "./bhyt-shared-bed";
+import { isBed as isBedLine } from "./bhyt-inpatient-rules";
+import type { ReviewLine as RL } from "./bhyt-review-engine";
+
+describe("planBedWindows — giường vượt giới hạn một lượt", () => {
+  const mkBed = (id: string, patient: string, start: string, end: string): RL => ({ line_id: id, case_ref: `C${patient}`, patient_code: patient, department: "Khoa A", icd: null, item_code: "G1", item_name: "Ngày giường", group_code: "15", bed_code: "H.1.001", quantity: 1, unit_price: 100000, amount: 100000, benefit_rate: 100, pay_ratio: 100, order_date: start.slice(0, 10), order_at: start, result_at: end } as never);
+  const entryOf = (l: RL): CIE => ({ r: l.line_id!, b: "k", bs: (l.order_at ?? "").slice(0, 10), be: (l.result_at ?? "").slice(0, 10) });
+  const rnd = (seed: number) => () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+  const dayStr = (d: number) => new Date(Date.UTC(2026, 2, 1 + d)).toISOString().slice(0, 10);
+  const lines = (seed: number): RL[] => {
+    const r = rnd(seed); const out: RL[] = [];
+    for (let i = 0; i < 60; i++) {
+      const sd = Math.floor(r() * 25), sh = Math.floor(r() * 24), len = 6 + Math.floor(r() * 60); // có đoạn qua nửa đêm và kéo nhiều ngày
+      const s = Date.UTC(2026, 2, 1 + sd, sh); const e = s + len * 3_600_000;
+      const iso = (t: number) => new Date(t).toISOString().slice(0, 16);
+      out.push(mkBed(`R${i}-x`, `P${Math.floor(r() * 9)}`, iso(s), iso(e)));
+    }
+    return out;
+  };
+  const key = (fs: { line_id?: string | null; rule_code: string; amount_at_risk?: number | null; order_date?: string | null }[]) => fs.map((f) => `${f.rule_code}|${f.line_id ?? f.order_date}|${f.amount_at_risk ?? ""}`).sort();
+
+  for (const seed of [1, 7, 42]) {
+    it(`kết quả hợp các cửa sổ = chạy cả giường (seed ${seed}), kể cả dòng qua nửa đêm`, () => {
+      const all = lines(seed);
+      const whole = [...shared(all, isBedLine), ...turn(all, isBedLine)];
+      const bySrc = new Map(all.map((l) => [l.line_id!, l]));
+      const w = planBedWindows(all.map(entryOf), () => 1, 30);
+      expect(w.unsplittable).toBeNull(); expect(w.items.length).toBeGreaterThan(2);
+      const union: typeof whole = [];
+      for (const it of w.items) { const ls = it.srcs.map((s) => bySrc.get(s)!); union.push(...shared(ls, isBedLine, undefined, undefined, it.own), ...turn(ls, isBedLine, undefined, undefined, it.own)); }
+      expect(key(union)).toEqual(key(whole));
+      // mỗi dòng thuộc đúng một cửa sổ sở hữu
+      const owners = new Map<string, number>(); for (const it of w.items) for (const s of it.srcs) { const l = bySrc.get(s)!; const d = startDayOf(l)!; if (d >= it.own.from && d <= it.own.to) owners.set(s, (owners.get(s) ?? 0) + 1); }
+      expect([...owners.values()].every((n) => n === 1)).toBe(true); expect(owners.size).toBe(all.length);
+    });
+  }
+  it("dòng bắt đầu 23:00 kéo qua 02:00 hôm sau vẫn chồng lấn với người bệnh vào lúc 00:30 (ngày sau) dù ở cửa sổ khác", () => {
+    const a = mkBed("R1-x", "A", "2026-03-01T22:00", "2026-03-02T06:00"), b = mkBed("R2-x", "B", "2026-03-02T00:30", "2026-03-02T09:00");
+    const whole = shared([a, b], isBedLine);
+    const w = planBedWindows([entryOf(a), entryOf(b)], () => 1, 2);
+    const bySrc = new Map([a, b].map((l) => [l.line_id!, l]));
+    const union = w.items.flatMap((it) => shared(it.srcs.map((s) => bySrc.get(s)!), isBedLine, undefined, undefined, it.own));
+    expect(whole.length).toBeGreaterThan(0);
+    expect(key(union)).toEqual(key(whole));
+  });
+  it("một ngày bắt đầu một mình vượt giới hạn → unsplittable (báo cáo, không bỏ qua im lặng)", () => {
+    const ls = [1, 2, 3].map((i) => mkBed(`R${i}-x`, `P${i}`, "2026-03-01T08:00", "2026-03-01T20:00"));
+    expect(planBedWindows(ls.map(entryOf), () => 1, 2).unsplittable).toMatch(/vượt giới hạn/);
   });
 });
