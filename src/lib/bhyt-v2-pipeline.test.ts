@@ -127,7 +127,17 @@ describe("lượt liên người bệnh chia theo họ quy tắc — không còn
   it("tổng các lượt chia theo người = một lần chạy toàn file, kể cả khi mỗi lượt rất nhỏ và khi đảo thứ tự dòng", () => {
     const whole = count([header, ...body]);
     expect(whole.length).toBeGreaterThan(0);
-    for (const maxBytes of [200, 600, 5000, 3_500_000]) {
+    // Ngân sách phần thân tính theo UTF-8, gồm dấu phân cách từng dòng.
+    const encoder = new TextEncoder();
+    const sizes = new Map<unknown, number>();
+    for (const row of body) sizes.set(row[5], (sizes.get(row[5]) ?? 0) + encoder.encode(JSON.stringify(row)).byteLength + 1);
+    const minimum = Math.max(...sizes.values());
+    const small = buildCrossRequests(chunkRows([header, ...body]), { maxBytes: 200 });
+    expect(minimum).toBeGreaterThan(200);
+    expect(small.skipped.filter(r => r.family === "staff")).toHaveLength([...sizes.values()].filter(size => size > 200).length);
+    const kept = small.requests.filter(r => r.family === "staff").flatMap(r => count(r.rows));
+    expect(kept.sort()).toEqual(count([header, ...body.filter(row => sizes.get(row[5])! <= 200)]));
+    for (const maxBytes of [minimum, 600, 5000, 3_500_000]) {
       for (const rows of [body, [...body].reverse()]) {
         const chunks = chunkRows([header, ...rows], { maxRows: 7 });
         const { requests, skipped } = buildCrossRequests(chunks, { maxBytes });
