@@ -209,19 +209,28 @@ describe("chuyên đề giảm trừ tiền khám", () => {
     const f = runExamFeeChecks([L("A", "K1", "Khám Tai mũi họng", "2026-01-05"), L("A", "N1", "Nội soi tai mũi họng", "2026-01-05", 200000)]);
     expect(f.map((x) => x.rule_code)).toEqual(["EXAM_WITH_ENT_ENDOSCOPY"]);
     expect(f[0].item_code).toBe("K1");
+    expect(f[0].amount_at_risk).toBeNull();
     expect(runExamFeeChecks([L("B", "K1", "Khám Tai mũi họng", "2026-01-05"), L("B", "N1", "Nội soi tai mũi họng", "2026-01-09")])).toEqual([]);
   });
   it("khám chuyên khoa thứ hai (TT 39/2024 Điều 4b): chỉ báo khi tỷ lệ thanh toán > 30%", () => {
-    const P = (case_ref: string, code: string, name: string, ratio: number | null) => ({ ...L(case_ref, code, name, "2026-03-01"), pay_ratio: ratio });
+    const P = (case_ref: string, code: string, name: string, ratio: number | null) => ({ ...L(case_ref, code, name, "2026-03-01"), pay_ratio: ratio, order_at: code === "K1" ? "2026-03-01T08:00:00+07:00" : "2026-03-01T09:00:00+07:00" });
     const rc = (ls: object[]) => runExamFeeChecks(ls as never).filter((x) => x.rule_code === "EXAM_SECOND_SPECIALTY_FULL_PRICE").map((x) => x.item_code);
     expect(rc([P("E", "K1", "Khám Nội", 100), P("E", "K2", "Khám Ngoại", 100)])).toEqual(["K2"]);
     expect(rc([P("F", "K1", "Khám Nội", 100), P("F", "K2", "Khám Ngoại", 30)])).toEqual([]);
     expect(rc([P("G", "K1", "Khám Nội", null), P("G", "K2", "Khám Ngoại", null)])).toEqual([]);
     expect(rc([P("H", "K1", "Khám Nội", 100), P("H", "K1", "Khám Nội", 100)])).toEqual([]);
+    expect(rc([P("I", "K1", "Khám Nội", 100), { ...P("I", "K2", "Khám Ngoại", 100), order_date: "2026-03-02", order_at: "2026-03-02T09:00:00+07:00" }])).toEqual([]);
+    expect(rc([P("J", "K2", "Khám Ngoại", 100), P("J", "K1", "Khám Nội", 100)])).toEqual(["K2"]);
+    expect(rc([{ ...P("K", "K1", "Khám Nội", 100), order_at: null }, { ...P("K", "K2", "Khám Ngoại", 100), order_at: null }])).toEqual([]);
+    expect(rc([{ ...P("L", "K1", "Khám Nội", 100), visit_id: "V1" }, { ...P("L", "K2", "Khám Ngoại", 100), visit_id: "V2" }])).toEqual([]);
+    const known = [{ ...P("M", "K1", "Khám Nội", 100), visit_id: "V1" }, { ...P("M", "K2", "Khám Ngoại", 100), visit_id: "V1", amount_basis: "BH" }];
+    expect(runExamFeeChecks(known as never).find(x => x.rule_code === "EXAM_SECOND_SPECIALTY_FULL_PRICE")?.amount_at_risk).toBe(28000);
+    expect(runExamFeeChecks([known[0], { ...known[1], amount: null }] as never).find(x => x.rule_code === "EXAM_SECOND_SPECIALTY_FULL_PRICE")?.amount_at_risk).toBeNull();
   });
   it("khám RHM/YHCT lặp ở ngày sau lần đầu trong cùng ca", () => {
     const f = runExamFeeChecks([L("C", "K2", "Khám Răng hàm mặt", "2026-02-01"), L("C", "K2", "Khám Răng hàm mặt", "2026-02-03"), L("D", "K3", "Khám Nội", "2026-02-01"), L("D", "K3", "Khám Nội", "2026-02-03")]);
     expect(f.map((x) => `${x.case_ref}:${x.rule_code}:${x.order_date}`)).toEqual(["C:EXAM_REPEATED_SPECIALTY:2026-02-03"]);
+    expect(f[0].amount_at_risk).toBeNull();
   });
 });
 
@@ -387,4 +396,28 @@ describe("EXAM_VISIT_RATIO_SCALE — thang 100/30/10/0 theo lần khám (QĐ 355
     const f = run([ex(1, 100), ex(2, 30), ex(3, 100, { amount: null, unit_price: null })]);
     expect(f).toHaveLength(1); expect(f[0].amount_at_risk).toBeNull();
   });
+});
+describe("Biên khoảng ICD nạp từ file", () => {
+  it("giữ phần thập phân ở hai đầu, kể cả mã con của đầu cuối", () => {
+    const [pattern] = parseIcdPatterns("E10.5 đến E12.2");
+    expect(pattern).toBe("E10.5~E12.2");
+    expect(icdMatches("E105", pattern)).toBe(true);
+    expect(icdMatches("E104", pattern)).toBe(false);
+    expect(icdMatches("E10.5", "E105")).toBe(true);
+    expect(["E10.4", "E10.5", "E11", "E12.21", "E12.3"].map(c => icdMatches(c, pattern))).toEqual([false, true, true, true, false]);
+    expect(parseIcdPatterns("S02.61–S02.63")).toEqual(["S02.61~S02.63"]);
+  });
+  it("không mở rộng khoảng đảo chiều thành toàn bộ nhóm khi nạp Excel", () => {
+    const r = parseRuleWorkbook([{ name: "DV", rows: [["Tên DVKT", "ICD chỉ định"], ["A", "S02.8-S02.6"]] }]);
+    expect(r.invalidRangeAt).toBe("DV, dòng 2, cột 2");
+    expect(r.rules).toEqual([]);
+  });
+});
+
+it("tập nuốt từ XML cần đúng mã lượt, đơn vị và ngày thực hiện", () => {
+  const rows = [["MA_LK", "MA_DICH_VU", "TEN_DICH_VU", "DON_VI_TINH", "SO_LUONG", "NGAY_VAO", "NGAY_TH_YL"],
+    ["A", "X", "Tập nuốt", "Lần", "6", "202501011200", "202501021230"]];
+  expect(parseReviewLines(rows).lines[0]).toMatchObject({ visit_id: "A", order_date: null, unit_name: "Lần", quantity: 6, exec_date: "2025-01-02", admit_date: "2025-01-01" });
+  rows[0][0] = "MA_HSBA";
+  expect(parseReviewLines(rows).lines[0].visit_id).toBeUndefined();
 });

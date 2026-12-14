@@ -24,3 +24,28 @@ Trạng thái production Supabase `lqohehsggcdcpdlgdlgz` đọc bằng truy vấ
 - **BLOCKED**: chưa chứng minh cô lập 2 tổ chức bằng dữ liệu thật (live chỉ có 1 tổ chức).
 - Migration chưa áp lên production: 20261213000003, 000004, 000005, 000006, 000007 — ứng dụng suy giảm có kiểm soát (probe) nhưng staff-registrations và lưu run_report cần chúng. Gộp PR cần áp 000003–000007 và xác nhận bằng đọc schema sống.
 - Backup free-tier: không có PITR → chạy `supabase db dump` trước khi áp migration; rollback theo mục đảo ngược trong tài liệu kiểm toán.
+
+## PR #839 — bổ sung ngày 14/12/2026, chưa áp Production
+
+- Sau 20261214000001, kiểm tra đủ 11 bảng, quyền service_role, các ứng dụng đọc trực tiếp và sao lưu ACL/policy. 20261214000002 chặn truy cập bảng từ anon/authenticated kể cả khi được cấp lại SELECT. Giữ lớp chặn nếu phải quay lui ứng dụng. Không khôi phục quyền đọc rộng.
+- Áp 20261214000003 trước khi phát hành API giới hạn. Thiếu RPC thì PUT trả 503 và không xóa cấu hình. Chạy thử với hai tổ chức giả, kiểm tra rollback khi trùng khóa. Nếu cần quay lui, tạm ngừng ghi giới hạn và giữ RPC cho tới khi không còn client phụ thuộc. Chỉ khi đó mới gỡ bằng `drop function public.bhyt_replace_limits(uuid,uuid,jsonb)`.
+- Chỉ chạy scripts/bhyt-db/two-org-security.sql trên DB tạm biệt lập. Script có TRUNCATE và DELETE, kết thúc bằng ROLLBACK. Đã chạy 15 kiểm tra trên PGlite với auth mô phỏng. Còn phải thử PostgREST, API có xác thực, khôi phục bản sao và kiểm tra schema thật.
+
+### Nạp quy tắc ICD và cặp dịch vụ
+
+Áp 20261214000004 trước khi bật ghi qua API rules và rules/import. RPC thiếu sẽ trả 503. Không dùng lại luồng xóa rồi chèn. Nếu phải quay lui, ngừng ghi, giữ nguyên bảng và RPC đến khi mọi phiên bản đang chạy đã ngừng gọi hàm. Kiểm tra nguồn WORKBOOK cũ và tên từng bị cắt ở 80 ký tự trước khi nạp lại. Hệ thống giữ nguyên các nguồn đó, nếu trùng khóa thì trả 409. Đối chiếu và nạp lại từ file gốc những khoảng ICD từng bị mất phần thập phân. Migration không tự sửa dữ liệu lịch sử.
+
+### Gửi khoa, gán khoa và cập nhật trạng thái hàng loạt
+
+Áp migration 20261214000005 sau các migration trước và trước khi phát hành API bulk. Khi thiếu RPC, ghi trả 503 và không chuyển sang ghi từng phần. Client cũ phải tải lại để lấy mã xem trước. Mã này dùng để phát hiện thay đổi giữa hai yêu cầu. API vẫn kiểm tra quyền trên cả hai yêu cầu. RPC so khớp phiên bản từng dòng trong giao dịch. Thử thay đổi một ca, trộn tổ chức, lô tự kiểm và gán khoa đã ngừng hoạt động trên staging. Nếu quay lui hãy ngừng ghi hàng loạt, giữ hàm tới khi không còn client phụ thuộc. Không mở lại quyền trực tiếp.
+
+Chạy kiểm tra trên DB nhúng biệt lập từ thư mục gốc của repo bằng các lệnh sau.
+
+```bash
+scratch=$(mktemp -d)
+npm install --prefix "$scratch" --ignore-scripts --no-audit @electric-sql/pglite@0.6.3
+cp scripts/bhyt-db/run-isolated.mjs "$scratch/"
+node "$scratch/run-isolated.mjs"
+```
+
+Script không kết nối Supabase. Nó tạo bảng phụ trợ mô phỏng, chạy hai lượt migration BHYT, sao lưu và khôi phục schema rồi chạy kiểm tra hai tổ chức bằng dữ liệu giả. Chưa kiểm chứng khôi phục dữ liệu sản xuất, tài khoản Supabase thật hay chính sách của các bảng bên ngoài BHYT.

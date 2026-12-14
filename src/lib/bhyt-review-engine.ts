@@ -5,8 +5,8 @@ import type { IssueType, RiskLevel } from "./bhyt-review";
 
 // Bộ máy rà soát rủi ro BHYT từ file xuất HIS. Hàm thuần (không đọc DB) để kiểm thử; dữ liệu tra cứu do API nạp vào ResolverContext.
 // KHÔNG lưu và KHÔNG yêu cầu định danh người bệnh: chỉ dùng mã ca/mã HSBA nội bộ.
-export type ReviewLine = { /** Chỉ tiêu thuốc/VTYT theo QĐ 3556 (chỉ nạp; quy tắc dùng khi có căn cứ): đường dùng (DUONG_DUNG), dạng bào chế (DANG_BAO_CHE), hàm lượng (HAM_LUONG), đơn vị tính, cờ tái sử dụng VTYT (TAI_SU_DUNG), thông tin thầu (TT_THAU). null = không có cột/ô trống. */ route?: string | null; dosage_form?: string | null; strength?: string | null; unit_name?: string | null; reuse_flag?: string | null; tender_info?: string | null; /** Nguồn gốc của `amount`: "BH" = cột THANH_TIEN_BH/BHYT; "BV" = cột THANH_TIEN_BV (giá bệnh viện); "UNKNOWN" = cột tên khác (THANH_TIEN/TONG_TIEN…). Quyết định có được suy ra phần quỹ từ T_BHTT/THANH_TIEN_BH hay không. */ amount_basis?: "BH" | "BV" | "UNKNOWN"; /** Các khái niệm tiền theo chuẩn dữ liệu (QĐ 130/3176/3556) — KHÔNG đồng nhất: THANH_TIEN_BV (giá bệnh viện), `amount` (ưu tiên THANH_TIEN_BH: giá BHYT × tỷ lệ), T_BHTT (quỹ BHYT), T_BNCCT (người bệnh cùng chi trả), T_BNTT (người bệnh tự trả), T_NGUONKHAC (nguồn khác), TYLE_TT_BH (tỷ lệ thanh toán BHYT của dịch vụ, khác TYLE_TT_DV). null = file không có cột. */ hospital_amount?: number | null; fund_paid?: number | null; copay?: number | null; patient_paid?: number | null; other_source?: number | null; bh_ratio?: number | null; /** MA_PTTT (XML2/XML3): 1 = thanh toán theo phí dịch vụ; mã khác (định suất/DRG/…) thì số tiền theo dòng KHÔNG áp dụng công thức phí dịch vụ. null = file không có cột hoặc giá trị không phải một chữ số. */ pay_method?: string | null; /** T_TRANTT (XML3). Hai phiên bản định nghĩa (QĐ 3556 sửa đổi chuẩn dữ liệu): bản cũ = trần thanh toán gói VTYT trong một lần thực hiện DVKT (45 tháng lương cơ sở, TT 04/2017); bản sửa đổi = MỨC THANH TOÁN BHYT của VTYT (DON_GIA_BH = T_TRANTT nếu DON_GIA_BV > T_TRANTT, ngược lại = DON_GIA_BV). Chưa quy tắc nào dùng để kết luận tiền; null = không có/để trống. */ max_pay?: number | null; /** Thời điểm THỰC HIỆN dịch vụ (NGAY_TH_YL) — khác ngày/giờ chỉ định (NGAY_YL). null = file không có cột này; KHÔNG được thay bằng giờ chỉ định khi kết luận theo thời điểm thực hiện. */ exec_date?: string | null; exec_at?: string | null; /** Định danh DUY NHẤT, ỔN ĐỊNH của dòng chi phí nguồn (số dòng trong file + dấu vân tay nội dung; không phải MA_LK+mã+ngày). */ line_id?: string; /** Giá trị ở các cột khoa khác của file (vd MA_KHOA, MA_KHOA_XML1 khi cột chính là TEN_KHOA) để máy chủ chọn cái nhận dạng được. */ department_alt?: string[]; gender?: string | null; birth_date?: string | null; /** Tuổi (năm) tính sẵn — dự phòng khi không có ngày sinh. */ age_years?: number | null; result_value?: number | null; device_code?: string | null; card_no?: string | null; card_from?: string | null; card_to?: string | null; treat_days?: number | null; treat_result?: string | null; discharge_type?: string | null; drug_days?: number | null; order_at?: string | null; result_at?: string | null; admit_at?: string | null; discharge_at?: string | null; refused_amount?: number | null; result_date?: string | null; admit_date?: string | null; discharge_date?: string | null; bed_code?: string | null; pay_ratio?: number | null; benefit_rate?: number | null; group_code?: string | null; visit_type?: string | null; case_ref: string; patient_code?: string | null; department: string | null; icd: string | null; item_code: string; item_name: string | null; quantity: number | null; unit_price: number | null; amount: number | null; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
-export type FindingDraft = { /** true = phát hiện chỉ xác định được khi thấy TOÀN file (vd giới hạn ca/ngày toàn viện). */ cross?: boolean; /** Dòng chi phí nguồn phát sinh phát hiện (ReviewLine.line_id). */ line_id?: string | null; case_ref: string; patient_code?: string | null; department: string | null; rule_code: string; issue_type: IssueType; risk_level: RiskLevel; item_code: string; item_name: string | null; amount_at_risk: number | null; description: string; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
+export type ReviewLine = { visit_id?: string | null; service_code_column?: boolean; /** Chỉ tiêu thuốc/VTYT theo QĐ 3556 (chỉ nạp; quy tắc dùng khi có căn cứ): đường dùng (DUONG_DUNG), dạng bào chế (DANG_BAO_CHE), hàm lượng (HAM_LUONG), đơn vị tính, cờ tái sử dụng VTYT (TAI_SU_DUNG), thông tin thầu (TT_THAU). null = không có cột/ô trống. */ route?: string | null; dosage_form?: string | null; strength?: string | null; unit_name?: string | null; reuse_flag?: string | null; tender_info?: string | null; /** Nguồn gốc của `amount`: "BH" = cột THANH_TIEN_BH/BHYT; "BV" = cột THANH_TIEN_BV (giá bệnh viện); "UNKNOWN" = cột tên khác (THANH_TIEN/TONG_TIEN…). Quyết định có được suy ra phần quỹ từ T_BHTT/THANH_TIEN_BH hay không. */ amount_basis?: "BH" | "BV" | "UNKNOWN"; /** Các khái niệm tiền theo chuẩn dữ liệu (QĐ 130/3176/3556) — KHÔNG đồng nhất: THANH_TIEN_BV (giá bệnh viện), `amount` (ưu tiên THANH_TIEN_BH: giá BHYT × tỷ lệ), T_BHTT (quỹ BHYT), T_BNCCT (người bệnh cùng chi trả), T_BNTT (người bệnh tự trả), T_NGUONKHAC (nguồn khác), TYLE_TT_BH (tỷ lệ thanh toán BHYT của dịch vụ, khác TYLE_TT_DV). null = file không có cột. */ hospital_amount?: number | null; fund_paid?: number | null; copay?: number | null; patient_paid?: number | null; other_source?: number | null; bh_ratio?: number | null; /** MA_PTTT (XML2/XML3): 1 = thanh toán theo phí dịch vụ; mã khác (định suất/DRG/…) thì số tiền theo dòng KHÔNG áp dụng công thức phí dịch vụ. null = file không có cột hoặc giá trị không phải một chữ số. */ pay_method?: string | null; /** T_TRANTT (XML3). Hai phiên bản định nghĩa (QĐ 3556 sửa đổi chuẩn dữ liệu): bản cũ = trần thanh toán gói VTYT trong một lần thực hiện DVKT (45 tháng lương cơ sở, TT 04/2017); bản sửa đổi = MỨC THANH TOÁN BHYT của VTYT (DON_GIA_BH = T_TRANTT nếu DON_GIA_BV > T_TRANTT, ngược lại = DON_GIA_BV). Chưa quy tắc nào dùng để kết luận tiền; null = không có/để trống. */ max_pay?: number | null; /** Thời điểm THỰC HIỆN dịch vụ (NGAY_TH_YL) — khác ngày/giờ chỉ định (NGAY_YL). null = file không có cột này; KHÔNG được thay bằng giờ chỉ định khi kết luận theo thời điểm thực hiện. */ exec_date?: string | null; exec_at?: string | null; /** Định danh DUY NHẤT, ỔN ĐỊNH của dòng chi phí nguồn (số dòng trong file + dấu vân tay nội dung; không phải MA_LK+mã+ngày). */ line_id?: string; /** Giá trị ở các cột khoa khác của file (vd MA_KHOA, MA_KHOA_XML1 khi cột chính là TEN_KHOA) để máy chủ chọn cái nhận dạng được. */ department_alt?: string[]; gender?: string | null; birth_date?: string | null; /** Tuổi (năm) tính sẵn — dự phòng khi không có ngày sinh. */ age_years?: number | null; result_value?: number | null; device_code?: string | null; card_no?: string | null; card_from?: string | null; card_to?: string | null; treat_days?: number | null; treat_result?: string | null; discharge_type?: string | null; drug_days?: number | null; order_at?: string | null; result_at?: string | null; admit_at?: string | null; discharge_at?: string | null; refused_amount?: number | null; result_date?: string | null; admit_date?: string | null; discharge_date?: string | null; bed_code?: string | null; pay_ratio?: number | null; benefit_rate?: number | null; group_code?: string | null; visit_type?: string | null; case_ref: string; patient_code?: string | null; department: string | null; icd: string | null; item_code: string; item_name: string | null; quantity: number | null; unit_price: number | null; amount: number | null; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
+export type FindingDraft = { review_day?: string; /** true = phát hiện chỉ xác định được khi thấy TOÀN file (vd giới hạn ca/ngày toàn viện). */ cross?: boolean; /** Dòng chi phí nguồn phát sinh phát hiện (ReviewLine.line_id). */ line_id?: string | null; case_ref: string; patient_code?: string | null; department: string | null; rule_code: string; issue_type: IssueType; risk_level: RiskLevel; item_code: string; item_name: string | null; amount_at_risk: number | null; description: string; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
 export type ResolverContext = {
   /** Trần giá BHYT (theo NQ) theo mã mục (chữ thường). Không có thì bỏ qua kiểm tra giá. */
   priceCeiling: Map<string, number>;
@@ -53,7 +53,7 @@ export function nameKey(name: string): string {
   return normHeader(name.replace(/\(([^)]*)\)/g, (_m, inner: string) => (/[A-Z]\d{2}/i.test(inner) ? ` ${inner} ` : " "))).replace(/\s+/g, " ").replace(/ sai chi dinh$/, "").trim();
 }
 /** Đọc chuỗi ICD ("C00.- đến C97.-; J96.-; E10.0-E10.9; H28.0*") thành các mẫu: tiền tố (J96, G06.0) hoặc khoảng 3 ký tự (C00~C97). */
-export function parseIcdPatterns(text: string): string[] {
+export function parseIcdPatterns(text: string, invalidRange?: () => void): string[] {
   const out = new Set<string>();
   const clean = (t: string) => t.trim().toUpperCase().replace(/\*/g, "").replace(/[.\-]+$/, "");
   // Bỏ chú thích trong ngoặc ("(thai kỳ)"), đánh số đầu dòng ("2. Z34.-") và coi "hoặc/và" là dấu ngăn như ";" — nếu không các mã sau đó bị bỏ sót.
@@ -64,13 +64,20 @@ export function parseIcdPatterns(text: string): string[] {
     .replace(/\s+(hoặc|và|or|and)\s+/gi, ";");
   for (const raw of prepared.split(/[;,/+|\n]/)) {
     const t = raw.trim().toUpperCase().replace(/^\d+[.)]\s+/, "");
-    const range = /^([A-Z]\d{2})(?:\.(\d))?[\d.]*[.\-*]*[~-]\s*([A-Z]\d{2})(?:\.(\d))?[\d.]*[.\-*]*$/.exec(t);
+    const range = /^([A-Z]\d{2}(?:\.\d+)?)[.\-*]*\s*[~–—-]\s*([A-Z]\d{2}(?:\.\d+)?)[.\-*]*$/.exec(t);
     if (range) {
-      const [, c1, d1, c2, d2] = range;
-      if (c1 !== c2) { out.add(`${c1}~${c2}`); continue; }
-      // Cùng nhóm 3 ký tự: S02.6-S02.8 chỉ là S02.6/S02.7/S02.8 (không phải cả S02); phủ kín 0-9 thì là cả nhóm.
-      if (d1 !== undefined && d2 !== undefined && Number(d1) <= Number(d2) && !(d1 === "0" && d2 === "9")) { for (let d = Number(d1); d <= Number(d2); d++) out.add(`${c1}.${d}`); }
-      else out.add(c1);
+      const [, start, end] = range;
+      const [c1, d1] = start.split(".");
+      const [c2, d2] = end.split(".");
+      if (start.length + end.length + 1 > 20 || (start > end && !start.startsWith(end))) {
+        invalidRange?.();
+        continue;
+      }
+      if (start === end) out.add(start);
+      else if (c1 === c2 && d1?.length === 1 && d2?.length === 1) {
+        if (d1 === "0" && d2 === "9") out.add(c1);
+        else for (let d = Number(d1); d <= Number(d2); d++) out.add(`${c1}.${d}`);
+      } else out.add(`${start}~${end}`);
       continue;
     }
     const c = clean(t);
@@ -80,13 +87,16 @@ export function parseIcdPatterns(text: string): string[] {
   return [...out];
 }
 export function icdMatches(icd: string, pattern: string): boolean {
-  const code = icd.trim().toUpperCase();
-  if (pattern.includes("~")) { const [a, b] = pattern.split("~"); const c = code.slice(0, 3); return c >= a && c <= b; }
-  return code.startsWith(pattern.toUpperCase());
+  const code = icd.trim().toUpperCase().replace(/^([A-Z]\d{2})(\d+)$/, "$1.$2");
+  if (pattern.includes("~")) {
+    const [a, b] = pattern.toUpperCase().split("~");
+    return /^[A-Z]\d{2}(?:\.\d+)?$/.test(code) && code >= a && (code <= b || code.startsWith(b));
+  }
+  return code.startsWith(pattern.toUpperCase().replace(/^([A-Z]\d{2})(\d+)$/, "$1.$2"));
 }
 const icdList = (icd: string | null) => (icd ? icd.split(/[;,|\s]+/).map((x) => x.trim().toUpperCase()).filter(Boolean) : []);
 
-export const LINE_ALIASES: Record<Exclude<keyof ReviewLine, "order_at" | "exec_at" | "result_at" | "admit_at" | "discharge_at" | "department_alt" | "line_id" | "amount_basis">, string[]> = {
+export const LINE_ALIASES: Record<Exclude<keyof ReviewLine, "service_code_column" | "visit_id" | "order_at" | "exec_at" | "result_at" | "admit_at" | "discharge_at" | "department_alt" | "line_id" | "amount_basis">, string[]> = {
   case_ref: ["ma ca", "ma hsba", "ma ho so", "ma ho so benh an", "ma luot kham", "ma dot dieu tri", "so ho so", "ma noi bo", "ma ba", "ma benh an", "so benh an", "ma lk"],
   patient_code: ["ma bn", "ma benh nhan", "ma nguoi benh", "id benh nhan", "ma bn his"],
   department: ["khoa", "khoa phong", "ten khoa", "khoa dieu tri", "ma khoa"],
@@ -107,7 +117,7 @@ export const LINE_ALIASES: Record<Exclude<keyof ReviewLine, "order_at" | "exec_a
   refused_amount: ["t kiem tra bhyt", "tien kiem tra bhyt", "tien bhyt tu choi", "so tien tu choi"],
   ordering_staff: ["ma bac si", "ma bs chi dinh", "bac si chi dinh", "ma cchn bac si"],
   performing_staff: ["ma nguoi thuc hien", "ma bsi thuc hien", "ma bs thuc hien", "nguoi thuc hien", "bac si thuc hien"],
-  order_date: ["ngay chi dinh", "ngay y lenh", "ngay yl", "ngay th yl", "ngay su dung", "ngay"],
+  order_date: ["ngay chi dinh", "ngay y lenh", "ngay yl", "ngay su dung", "ngay"],
   // Chỉ tiêu theo QĐ 130/4750/3176/3556 (xem bhyt-xml-fields.ts); dùng cho các quy tắc giường, nằm ghép, tiền khám.
   result_date: ["ngay kq", "ngay tra ket qua", "ngay ket qua"],
   // Đứng SAU order_date: khi file có cả NGAY_YL và NGAY_TH_YL thì NGAY_YL là ngày chỉ định và NGAY_TH_YL là ngày thực hiện.
@@ -149,7 +159,10 @@ export function locateColumns(header: unknown[]): Partial<Record<keyof ReviewLin
     // Khớp đúng tên cột trước, rồi mới khớp chứa cụm từ (cột "ma" trần chỉ khi không có cột nào tốt hơn).
     let idx = -1;
     for (const alias of LINE_ALIASES[field]) { idx = norm.findIndex((n, i) => !used.has(i) && n === alias); if (idx >= 0) break; }
-    if (idx < 0) for (const alias of LINE_ALIASES[field]) { if (alias.length < 4) continue; idx = norm.findIndex((n, i) => !used.has(i) && n.includes(alias)); if (idx >= 0) break; }
+    if (idx < 0) for (const alias of LINE_ALIASES[field]) {
+      // "Ngày" đứng riêng có thể là ngày chỉ định. Không lấy NGAY_VAO, NGAY_RA, NGAY_TH_YL hoặc NGAY_KQ.
+      if (alias.length < 4 || (field === "order_date" && alias === "ngay")) continue;
+      idx = norm.findIndex((n, i) => !used.has(i) && n.includes(alias)); if (idx >= 0) break; }
     if (idx >= 0) { found[field] = idx; used.add(idx); }
   }
   return found;
@@ -243,6 +256,9 @@ export function parseReviewLines(rows: unknown[][]): { lines: ReviewLine[]; skip
   const lines: ReviewLine[] = [];
   let skipped = 0;
   if (missing.length) return { lines, skipped, columns: Object.keys(cols), missing };
+  // Chỉ nhận mã lượt rõ ràng, tránh gộp nhiều lượt theo mã bệnh án.
+  const serviceColumns = new Set((rows[h] ?? []).flatMap((c, i) => ["ma dich vu", "ma dvkt"].includes(normHeader(text(c))) ? [i] : []));
+  const visitCol = (rows[h] ?? []).findIndex((c) => ["ma lk", "ma luot kham"].includes(normHeader(text(c))));
   const itemCols = itemCodeColumns(rows[h] ?? []);
   const deptCols = departmentColumns(rows[h] ?? []);
   const nameCols = itemNameColumns(rows[h] ?? []);
@@ -260,7 +276,7 @@ export function parseReviewLines(rows: unknown[][]): { lines: ReviewLine[]; skip
     const codeCol = codeColumnOf(r, itemCols);
     const rowName = codeOf(r, pairedNameColumns(rows[h] ?? [], codeCol, nameCols), codeCol === null ? cell(r, "item_name") : "") || null;
     if (!case_ref || !item_code) { skipped++; continue; }
-    lines.push({ case_ref, item_code, patient_code: text(cell(r, "patient_code")) || null, department: text(cell(r, "department")) || null, ...deptAlt(r, deptCols, cols.department), icd: [text(cell(r, "icd")), ...otherIcd.map((i) => text(r[i]))].filter(Boolean).join(";").toUpperCase() || null, item_name: rowName, quantity: parseNumber(cell(r, "quantity")), unit_price: parseNumber(cell(r, "unit_price")), amount: parseNumber(cell(r, "amount")), amount_basis, order_date: parseDate(cell(r, "order_date")), ordering_staff: codeOf(r, ordCols, cell(r, "ordering_staff")) || null, performing_staff: codeOf(r, perfCols, cell(r, "performing_staff")) || null, ...extraOf((f) => cell(r, f)) });
+    lines.push({ case_ref, ...(codeCol !== null && serviceColumns.has(codeCol) ? { service_code_column: true } : {}), ...(visitCol >= 0 ? { visit_id: text(r[visitCol]) || null } : {}), item_code, patient_code: text(cell(r, "patient_code")) || null, department: text(cell(r, "department")) || null, ...deptAlt(r, deptCols, cols.department), icd: [text(cell(r, "icd")), ...otherIcd.map((i) => text(r[i]))].filter(Boolean).join(";").toUpperCase() || null, item_name: rowName, quantity: parseNumber(cell(r, "quantity")), unit_price: parseNumber(cell(r, "unit_price")), amount: parseNumber(cell(r, "amount")), amount_basis, order_date: parseDate(cell(r, "order_date")), ordering_staff: codeOf(r, ordCols, cell(r, "ordering_staff")) || null, performing_staff: codeOf(r, perfCols, cell(r, "performing_staff")) || null, ...extraOf((f) => cell(r, f)) });
     srcs.push(srcCol >= 0 ? text(r[srcCol]) : "");
   }
   assignLineIds(lines, (i) => srcs[i] ?? "");
@@ -418,15 +434,31 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext, rec?: Evide
   }
   // 6) Giới hạn số lượng theo ngày/ca/công suất cơ sở.
   for (const lim of ctx.limits ?? []) {
-    const matched = lines.filter((l) => limitMatches(lim, l));
-    for (const l of matched) { if ((lim.scope === "FACILITY_DAY" || lim.scope === "CASE_DAY") && !l.order_date) R.noData("LIMIT_EXCEEDED", "Dòng thuộc giới hạn theo ngày nhưng thiếu ngày"); else R.ok("LIMIT_EXCEEDED"); }
+    if (!Number.isFinite(lim.max_quantity) || lim.max_quantity < 0 || !lim.match_value.trim() ||
+        (lim.match_type === "NAME" && !nameKey(lim.match_value))) {
+      R.noRef("LIMIT_EXCEEDED", "Cấu hình giới hạn không hợp lệ", lines.length);
+      continue;
+    }
+    const matched = lines.filter((l) => {
+      if (!limitMatches(lim, l)) return false;
+      if (lim.scope !== "CASE" && !l.order_date) {
+        R.noData("LIMIT_EXCEEDED", "Dòng thuộc giới hạn theo ngày nhưng thiếu ngày");
+        return false;
+      }
+      if (lim.scope !== "FACILITY_DAY" && !(typeof l.quantity === "number" && Number.isFinite(l.quantity) && l.quantity > 0)) {
+        R.noData("LIMIT_EXCEEDED", "Thiếu số lượng hợp lệ để so với giới hạn");
+        return false;
+      }
+      R.ok("LIMIT_EXCEEDED");
+      return true;
+    });
     const label = `${lim.match_value}${lim.note ? ` — ${lim.note}` : ""}`;
     if (lim.scope === "FACILITY_DAY") {
       const byDay = new Map<string, Set<string>>();
       for (const l of matched) { const d = l.order_date ?? ""; if (!d) continue; byDay.set(d, (byDay.get(d) ?? new Set()).add(l.case_ref.toLowerCase())); }
       for (const [day, cases] of byDay) {
         if (cases.size <= lim.max_quantity) continue;
-        for (const l of matched.filter((x) => x.order_date === day)) out.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, rule_code: "LIMIT_EXCEEDED", issue_type: "KHAC", risk_level: "MEDIUM", cross: true, item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: lineAmount(l), description: `Ngày ${day} có ${cases.size} ca ${label}, vượt ngưỡng ${lim.max_quantity} ca/ngày.` });
+        for (const l of matched.filter((x) => x.order_date === day)) out.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, rule_code: "LIMIT_EXCEEDED", issue_type: "KHAC", risk_level: "MEDIUM", cross: true, item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: null, description: `Ngày ${day} có ${cases.size} ca ${label}, vượt ngưỡng ${lim.max_quantity} ca/ngày.` });
       }
       continue;
     }
@@ -436,7 +468,7 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext, rec?: Evide
       const qty = g.reduce((n, l) => n + (typeof l.quantity === "number" && Number.isFinite(l.quantity) && l.quantity > 0 ? l.quantity : 0), 0); // cận dưới
       if (qty <= lim.max_quantity) continue;
       const first = g[0];
-      out.push({ line_id: first.line_id ?? null, case_ref: first.case_ref, department: first.department, rule_code: "LIMIT_EXCEEDED", issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: first.item_code, item_name: first.item_name, order_date: first.order_date, ordering_staff: first.ordering_staff, performing_staff: first.performing_staff, amount_at_risk: g.reduce((n, l) => n + (lineAmount(l) ?? 0), 0) || null, description: `${label}: ${qty} lần${lim.scope === "CASE_DAY" ? ` trong ngày ${first.order_date ?? "?"}` : " trong ca"}, vượt ngưỡng ${lim.max_quantity}.` });
+      out.push({ line_id: first.line_id ?? null, case_ref: first.case_ref, department: first.department, rule_code: "LIMIT_EXCEEDED", issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: first.item_code, item_name: first.item_name, order_date: first.order_date, ordering_staff: first.ordering_staff, performing_staff: first.performing_staff, amount_at_risk: null, description: `${label}: ${qty} lần${lim.scope === "CASE_DAY" ? ` trong ngày ${first.order_date ?? "?"}` : " trong ca"}, vượt ngưỡng ${lim.max_quantity}.` });
     }
   }
   const emitted = new Set<string>();
@@ -464,7 +496,8 @@ export function equivToPl1(code: string): string | null {
 
 export type WorkbookRule = { item_code: string | null; item_name: string | null; item_name_key: string | null; rule_type: "ALLOW" | "DENY"; icd_prefix: string; basis: string | null };
 /** Đọc các sheet quy tắc ICD (cột tên DVKT + cột ICD chỉ định/chống chỉ định) thành danh sách quy tắc; sheet không có cột phù hợp thì bỏ qua. */
-export function parseRuleWorkbook(sheets: { name: string; rows: unknown[][] }[]): { rules: WorkbookRule[]; sheets: { name: string; used: boolean; services: number }[] } {
+export function parseRuleWorkbook(sheets: { name: string; rows: unknown[][] }[]): { invalidRangeAt: string | null; rules: WorkbookRule[]; sheets: { name: string; used: boolean; services: number }[] } {
+  let invalidRangeAt: string | null = null;
   const rules = new Map<string, WorkbookRule>();
   const report: { name: string; used: boolean; services: number }[] = [];
   const cellText = (v: unknown) => (v === null || v === undefined ? "" : String(v).trim());
@@ -486,7 +519,7 @@ export function parseRuleWorkbook(sheets: { name: string; rows: unknown[][] }[])
     }
     if (h < 0) { report.push({ name: sh.name, used: false, services: 0 }); continue; }
     const names = new Set<string>();
-    for (const row of sh.rows.slice(h + 1)) {
+    for (const [offset, row] of sh.rows.slice(h + 1).entries()) {
       const name = cellText(row[nameCol]);
       // Ô mã có thể chứa nhiều mã hoặc chú thích ("02.0145.1777, 01.0207.1777", "file TH mã"): chỉ nhận khi là đúng một mã; còn lại khớp theo tên.
       const rawCode = codeCol >= 0 ? cellText(row[codeCol]) : "";
@@ -494,7 +527,7 @@ export function parseRuleWorkbook(sheets: { name: string; rows: unknown[][] }[])
       if (!name && !code) continue;
       const basis = basisCol >= 0 ? cellText(row[basisCol]).slice(0, 500) || null : null;
       for (const { i, type } of icdCols) {
-        for (const pattern of parseIcdPatterns(cellText(row[i]))) {
+        for (const pattern of parseIcdPatterns(cellText(row[i]), () => { invalidRangeAt ??= `${sh.name}, dòng ${offset + h + 2}, cột ${i + 1}`; })) {
           const key = name ? nameKey(name) : null;
           if (!key && !code) continue;
           const k = `${code.toLowerCase()}|${key ?? ""}|${type}|${pattern}`;
@@ -505,7 +538,7 @@ export function parseRuleWorkbook(sheets: { name: string; rows: unknown[][] }[])
     }
     report.push({ name: sh.name, used: true, services: names.size });
   }
-  return { rules: [...rules.values()], sheets: report };
+  return { rules: [...rules.values()], sheets: report, invalidRangeAt };
 }
 
 const CODE_RE = /\d{2}\.\d{4}\.\d{4}/g;
@@ -535,7 +568,8 @@ export function parseLimitLines(text: string): { limits: ReviewLimit[]; errors: 
   text.split("\n").map((l) => l.trim()).filter(Boolean).forEach((line, i) => {
     const [scope, type, value, max, ...note] = line.split(/\t|;/).map((x) => x.trim());
     const n = Number((max ?? "").replace(",", "."));
-    if (!["CASE_DAY", "CASE", "FACILITY_DAY"].includes((scope ?? "").toUpperCase()) || !["CODE", "PREFIX", "NAME"].includes((type ?? "").toUpperCase()) || !value || !Number.isFinite(n) || n < 0) { errors.push(`Dòng ${i + 1}: cần dạng "CASE_DAY|CASE|FACILITY_DAY ; CODE|PREFIX|NAME ; giá trị ; số tối đa ; ghi chú".`); return; }
+    if (!["CASE_DAY", "CASE", "FACILITY_DAY"].includes((scope ?? "").toUpperCase()) || !["CODE", "PREFIX", "NAME"].includes((type ?? "").toUpperCase()) || !value || value.length > 120 ||
+        (type.toUpperCase() === "NAME" && !nameKey(value)) || !/^\d+(?:[.,]\d{1,2})?$/.test(max ?? "") || n >= 100000000) { errors.push(`Dòng ${i + 1}: cần dạng "CASE_DAY|CASE|FACILITY_DAY ; CODE|PREFIX|NAME ; giá trị ; số tối đa ; ghi chú".`); return; }
     limits.push({ scope: scope.toUpperCase() as ReviewLimit["scope"], match_type: type.toUpperCase() as ReviewLimit["match_type"], match_value: value, max_quantity: n, note: note.join(" ").trim() || null });
   });
   return { limits, errors };

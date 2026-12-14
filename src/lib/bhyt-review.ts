@@ -19,6 +19,7 @@ export type FindingStatus = (typeof FINDING_STATUSES)[number];
 export const STATUS_LABEL: Record<FindingStatus, string> = { OPEN: "Mới phát hiện", EXPLAINED: "Đã giải trình", CORRECTED: "Đã điều chỉnh", REJECTED: "Bị xuất toán", CLOSED: "Đã đóng" };
 
 export type Finding = {
+  updated_at?: string; status_source?: StatusSource;
   id: string; review_date: string; department_id: string | null; case_ref: string; patient_code: string | null; issue_type: IssueType; risk_level: RiskLevel;
   amount_at_risk: number | null; description: string; technique_id: string | null; status: FindingStatus; resolution_note: string | null;
   due_date?: string | null; sent_at?: string | null; source_file?: string | null; batch_id?: string | null; source_row_no?: number | null; ordering_staff_code: string | null; performing_staff_code: string | null; ordering_practitioner_id: string | null; performing_practitioner_id: string | null;
@@ -99,7 +100,7 @@ export function applyFindingFilters(qb: any, organizationId: string, sp: URLSear
   const staff = clean(sp.get("staff"));
   if (staff) qb = qb.ilike("ordering_staff_code", staff.replace(/[%_\\,()]/g, " ").trim());
   const q = clean(sp.get("q"));
-  if (q) { const needle = `%${q.replace(/[%_\\,()]/g, " ").trim()}%`; qb = qb.or(`case_ref.ilike.${needle},patient_code.ilike.${needle},item_code.ilike.${needle},ordering_staff_code.ilike.${needle},description.ilike.${needle},source_file.ilike.${needle}`); }
+  if (q) { const needle = `%${q.replace(/[%_\\,()]/g, " ").trim()}%`; qb = qb.or(`case_ref.ilike.${needle},patient_code.ilike.${needle},item_code.ilike.${needle},ordering_staff_code.ilike.${needle},description.ilike.${needle}${scope?.all ? `,source_file.ilike.${needle}` : ""}`); }
   return qb;
 }
 export const vnToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());

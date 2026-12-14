@@ -35,3 +35,22 @@ describe("định danh dòng nguồn ổn định + khoản độc lập/chồng
     expect(r.overlap_lines).toBe(1); expect(r.overlap_amount_max).toBe(100); expect(r.overlap_amount_sum).toBe(160); expect(r.independent_amount).toBe(30); expect(r.lower_bound).toBe(130); expect(r.exact).toBe(false);
   });
 });
+
+describe("duplicate findings from the same rule", () => {
+  it("counts repeated positive amounts on one source line as overlap", () => {
+    const r = aggregateRisk([d({ line_id: "line1" }), d({ line_id: "line1", amount_at_risk: 60 })]);
+    expect(r.sum_all).toBe(160);
+    expect(r.lower_bound).toBe(100);
+    expect(r.independent_amount).toBe(0);
+    expect(r.overlap_lines).toBe(1);
+    expect(r.overlap_amount_sum).toBe(160);
+    expect(r.exact).toBe(false);
+    expect(r.by_rule.R1).toEqual({ count: 2, amount: 160 });
+  });
+  it("does not treat invalid negative amounts as a known zero", () => {
+    const r = aggregateRisk([d({ amount_at_risk: -50 })]);
+    expect(r.undetermined).toBe(1);
+    expect(r.sum_all).toBe(0);
+    expect(r.exact).toBe(false);
+  });
+});

@@ -115,7 +115,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [showConfig, setShowConfig] = useState(false);
   const [rulesText, setRulesText] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const rowSource = (r: Row) => statusSourceOf(batches.find((b) => b.id === r.batch_id)?.kind);
+  const rowSource = (r: Row) => r.status_source ?? statusSourceOf(batches.find((b) => b.id === r.batch_id)?.kind);
   const deptName = useMemo(() => new Map(departments.map((d) => [d.id, d.name])), [departments]);
 
   const filterParams = useCallback(() => {
@@ -251,6 +251,21 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
     try { const j = await call("/api/bhyt-review/batches", "DELETE", { id: b.id, confirm: typed.trim() }); setMsg({ tone: "success", text: `Đã xóa lô "${b.label}" (${j.deleted_findings ?? 0} phát hiện).` }); setBatchFilter(""); setGroupFilter(""); await Promise.all([load(), loadBatches()]); } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
     setBusy(false);
   }
+  async function downloadFindings() {
+    setBusy(true); setMsg(null);
+    try {
+      const res = await fetch(`/api/bhyt-review/export?${filterParams()}`);
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Không tải được danh sách.");
+      const url = URL.createObjectURL(await res.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `bhyt-ca-${new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date())}.xlsx`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) {
+      setMsg({ tone: "error", text: e instanceof Error ? e.message : "Không tải được danh sách." });
+    } finally { setBusy(false); }
+  }
   async function saveManual() {
     if (!form) return;
     setBusy(true); setMsg(null);
@@ -261,13 +276,13 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
     if (!respond) return;
     if (!respond.note.trim()) { setMsg({ tone: "error", text: "Cần ghi nội dung giải trình/điều chỉnh." }); return; }
     setBusy(true);
-    try { await call(`/api/bhyt-review/${respond.row.id}/respond`, "PATCH", { status: respond.status, note: respond.note }); setRespond(null); setMsg({ tone: "success", text: "Đã gửi trả lời về phòng QLCL/BHYT." }); await load(); } catch (e: any) { setMsg({ tone: "error", text: e.message }); } finally { setBusy(false); }
+    try { await call(`/api/bhyt-review/${respond.row.id}/respond`, "PATCH", { status: respond.status, note: respond.note, updated_at: respond.row.updated_at }); setRespond(null); setMsg({ tone: "success", text: "Đã gửi trả lời về phòng QLCL/BHYT." }); await load(); } catch (e: any) { setMsg({ tone: "error", text: e.message }); } finally { setBusy(false); }
   }
   async function saveHandle() {
     if (!handle) return;
     if (handle.status === "CLOSED" && !window.confirm("Đóng ca? Ca đã đóng không đổi trạng thái được nữa.")) return;
     setBusy(true); setMsg(null);
-    try { await call(`/api/bhyt-review/${handle.row.id}`, "PATCH", { status: handle.status, resolution_note: handle.note }); setHandle(null); setMsg({ tone: "success", text: "Đã cập nhật xử lý." }); await load(); } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    try { await call(`/api/bhyt-review/${handle.row.id}`, "PATCH", { status: handle.status, resolution_note: handle.note, updated_at: handle.row.updated_at }); setHandle(null); setMsg({ tone: "success", text: "Đã cập nhật xử lý." }); await load(); } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
     setBusy(false);
   }
   async function openRules() {
@@ -277,7 +292,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   async function importRules(mode: "preview" | "commit", given?: File) {
     const file = given ?? fileRef.current?.files?.[0];
     if (!file) { setMsg({ tone: "error", text: "Chọn file Excel quy tắc ICD (.xlsx)." }); return; }
-    if (mode === "commit" && !window.confirm("Thay toàn bộ quy tắc đã nạp từ file trước bằng file này? Quy tắc khai tay theo mã không bị ảnh hưởng.")) return;
+    if (mode === "commit" && !window.confirm(`Nạp “${file.name}”? Chỉ thay nhóm có dữ liệu trong file này (quy tắc ICD hoặc cặp dịch vụ). Giữ nguyên nhóm còn lại, file khác tên và quy tắc khai tay.`)) return;
     setBusy(true); setMsg(null);
     try {
       const fd = new FormData(); fd.append("file", file); fd.append("mode", mode);
@@ -285,8 +300,8 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error || "Không nạp được file.");
       setRulesPreview(j);
-      if (mode === "preview") { setPending({ kind: "RULES" }); setMsg({ tone: "success", text: `Nhận diện: file quy tắc chẩn đoán, ${j.services} dịch vụ (${j.allow} dòng chỉ định, ${j.deny} dòng chống chỉ định, ${j.exclusion_pairs ?? 0} cặp không thanh toán đồng thời). Bấm “Nạp” để lưu (thay quy tắc đã nạp từ file trước).` }); }
-      if (mode === "commit") { setPending(null); setMsg({ tone: "success", text: `Đã nạp ${j.total} quy tắc cho ${j.services} dịch vụ.` }); setRulesPreview(null); if (fileRef.current) fileRef.current.value = ""; }
+      if (mode === "preview") { setPending({ kind: "RULES" }); setMsg({ tone: "success", text: `Nhận diện: file quy tắc chẩn đoán, ${j.services} dịch vụ (${j.allow} dòng chỉ định, ${j.deny} dòng chống chỉ định, ${j.exclusion_pairs ?? 0} cặp không thanh toán đồng thời). Bấm “Nạp” để lưu (chỉ thay nhóm có dữ liệu của file trùng tên).` }); }
+      if (mode === "commit") { setPending(null); setMsg({ tone: "success", text: `Đã nạp ${j.total} quy tắc ICD và ${j.exclusion_pairs ?? 0} cặp dịch vụ.` }); setRulesPreview(null); if (fileRef.current) fileRef.current.value = ""; }
     } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
     setBusy(false);
   }
@@ -294,14 +309,14 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [bulkStatus, setBulkStatus] = useState<FindingStatus>("EXPLAINED");
   const [bulkNote, setBulkNote] = useState("");
   const [assignDept, setAssignDept] = useState("");
-  const [bulkPlan, setBulkPlan] = useState<{ action: "SEND" | "SET_STATUS" | "ASSIGN_DEPARTMENT"; affected: number; amount: number; skipped_no_department: number } | null>(null);
+  const [bulkPlan, setBulkPlan] = useState<{ preview: string; skipped_by_source: number; action: "SEND" | "SET_STATUS" | "ASSIGN_DEPARTMENT"; affected: number; amount: number; skipped_no_department: number } | null>(null);
   async function runBulk(action: "SEND" | "SET_STATUS" | "ASSIGN_DEPARTMENT", dry: boolean) {
     setBusy(true); setMsg(null);
     try {
-      const j = await call("/api/bhyt-review/bulk", "POST", { action, dry, filters: Object.fromEntries(filterParams()), due_date: bulkDue || undefined, status: bulkStatus, note: bulkNote, department_id: assignDept || undefined });
-      if (dry) setBulkPlan({ action, affected: j.affected, amount: j.amount, skipped_no_department: j.skipped_no_department ?? 0 });
+      const j = await call("/api/bhyt-review/bulk", "POST", { action, dry, preview: dry ? undefined : bulkPlan?.preview, filters: Object.fromEntries(filterParams()), due_date: bulkDue || undefined, status: bulkStatus, note: bulkNote, department_id: assignDept || undefined });
+      if (dry) setBulkPlan({ preview: j.preview, skipped_by_source: j.skipped_by_source, action, affected: j.affected, amount: j.amount, skipped_no_department: j.skipped_no_department ?? 0 });
       else { setBulkPlan(null); setMsg({ tone: "success", text: `${action === "SEND" ? "Đã gửi về khoa" : action === "ASSIGN_DEPARTMENT" ? "Đã gán khoa cho" : "Đã cập nhật"} ${j.affected.toLocaleString("vi-VN")} ca.` }); await load(); }
-    } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    } catch (e: any) { setBulkPlan(null); setMsg({ tone: "error", text: e.message }); }
     setBusy(false);
   }
   const [limitsText, setLimitsText] = useState<string | null>(null);
@@ -317,7 +332,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   async function saveRules() {
     if (rulesText === null) return;
     const rules = rulesText.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => { const [item_code, icd_prefix, ...note] = l.split(/\t|;/); return { item_code, icd_prefix, note: note.join(" ") }; });
-    if (!window.confirm(`Thay toàn bộ quy tắc hiện có bằng ${rules.length} dòng này?`)) return;
+    if (!window.confirm(`Thay toàn bộ quy tắc khai tay bằng ${rules.length} dòng này?`)) return;
     setBusy(true); setMsg(null);
     try { const j = await call("/api/bhyt-review/rules", "PUT", { rules }); setMsg({ tone: "success", text: `Đã lưu ${j.count} quy tắc.` }); setRulesText(null); } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
     setBusy(false);
@@ -476,7 +491,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
           <summary><strong>Gửi khoa, đổi trạng thái hàng loạt, tải danh sách</strong> (áp dụng cho {total.toLocaleString("vi-VN")} ca đang lọc)</summary>
           <p className="subline">Mọi thao tác dưới đây dùng đúng bộ lọc đang chọn ở trên (khoa, quý, loại…). Luôn xem trước số ca và số tiền rồi mới thực hiện. Gợi ý: chọn một khoa, trạng thái “Mới phát hiện”, bấm Gửi khoa.</p>
           <div className="tc-actions">
-            <a className="button secondary" href={`/api/bhyt-review/export?${filterParams()}`} download>Tải danh sách (Excel)</a>
+            <button type="button" className="button secondary" onClick={downloadFindings} disabled={busy}>Tải danh sách (Excel)</button>
           </div>
           {canManage ? (
             <>
@@ -494,18 +509,18 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                 <button type="button" className="button secondary" disabled={busy || !assignDept} onClick={() => runBulk("ASSIGN_DEPARTMENT", true)}>Xem trước</button>
                 {bulkPlan?.action === "ASSIGN_DEPARTMENT" && bulkPlan.affected > 0 ? <button type="button" className="button primary" disabled={busy} onClick={() => { if (window.confirm(`Gán “${departments.find((d) => d.id === assignDept)?.name ?? ""}” cho ${bulkPlan.affected.toLocaleString("vi-VN")} ca chưa có khoa?`)) void runBulk("ASSIGN_DEPARTMENT", false); }}>Gán cho {bulkPlan.affected.toLocaleString("vi-VN")} ca</button> : null}
               </div>
-              {bulkPlan?.action === "ASSIGN_DEPARTMENT" ? <p className="subline">Sẽ gán khoa cho {bulkPlan.affected.toLocaleString("vi-VN")} ca chưa có khoa · tiền nguy cơ {money(bulkPlan.amount)}.</p> : null}
+              {bulkPlan?.action === "ASSIGN_DEPARTMENT" ? <p className="subline">Sẽ gán khoa cho {bulkPlan.affected.toLocaleString("vi-VN")} ca chưa có khoa · tiền nguy cơ {money(bulkPlan.amount)}.{bulkPlan.skipped_by_source > 0 ? ` Bỏ qua ${bulkPlan.skipped_by_source} ca do trạng thái không áp dụng cho nguồn này.` : ""}</p> : null}
               <h3>Đổi trạng thái hàng loạt</h3>
               <div className="tc-actions">
                 <select value={bulkStatus} onChange={(e) => { setBulkStatus(e.target.value as FindingStatus); setBulkPlan(null); }} aria-label="Trạng thái mới" className="tc-select">{FINDING_STATUSES.filter((s) => s !== "OPEN").map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select>
               </div>
               <div className="chip-row">{NOTE_TEMPLATES.map((t) => <button type="button" key={t.label} className="button small secondary" onClick={() => { setBulkNote(t.text); setBulkPlan(null); }}>{t.label}</button>)}</div>
-              <textarea rows={2} value={bulkNote} onChange={(e) => { setBulkNote(e.target.value); setBulkPlan(null); }} aria-label="Ghi chú xử lý chung" placeholder="Ghi chú xử lý chung cho các ca (bắt buộc khi điều chỉnh, xuất toán hoặc đóng)" />
+              <textarea rows={2} maxLength={1000} value={bulkNote} onChange={(e) => { setBulkNote(e.target.value); setBulkPlan(null); }} aria-label="Ghi chú xử lý chung" placeholder="Ghi chú xử lý chung cho các ca (bắt buộc khi điều chỉnh, xuất toán hoặc đóng)" />
               <div className="tc-actions">
                 <button type="button" className="button secondary" disabled={busy} onClick={() => runBulk("SET_STATUS", true)}>Xem trước</button>
                 {bulkPlan?.action === "SET_STATUS" && bulkPlan.affected > 0 ? <button type="button" className="button primary" disabled={busy} onClick={() => { if (bulkStatus !== "CLOSED" || window.confirm("Đóng các ca này? Ca đã đóng không đổi trạng thái được nữa.")) void runBulk("SET_STATUS", false); }}>Áp dụng cho {bulkPlan.affected.toLocaleString("vi-VN")} ca</button> : null}
               </div>
-              {bulkPlan?.action === "SET_STATUS" ? <p className="subline">Sẽ chuyển {bulkPlan.affected.toLocaleString("vi-VN")} ca sang “{STATUS_LABEL[bulkStatus]}” · tiền nguy cơ {money(bulkPlan.amount)}.</p> : null}
+              {bulkPlan?.action === "SET_STATUS" ? <p className="subline">Sẽ chuyển {bulkPlan.affected.toLocaleString("vi-VN")} ca sang “{STATUS_LABEL[bulkStatus]}” · tiền nguy cơ {money(bulkPlan.amount)}.{bulkPlan.skipped_by_source > 0 ? ` Bỏ qua ${bulkPlan.skipped_by_source} ca do trạng thái không áp dụng cho nguồn này.` : ""}</p> : null}
             </>
           ) : null}
         </details> : null}
@@ -534,7 +549,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                       {overdue ? <> <span className="status-badge danger">Quá hạn</span></> : null}
                       <br /><span className="subline">{r.sent_at ? `Đã gửi khoa ${dmy(r.sent_at.slice(0, 10))}${r.due_date ? ` · hạn ${dmy(r.due_date)}` : ""}` : r.source_file && !deptView ? `Nguồn: ${r.source_file}` : r.source === "MANUAL" ? "Nhập tay" : ""}</span>
                       <br />
-                      {!canManage && canRespond && (r.status === "OPEN" || r.status === "EXPLAINED") ? <button type="button" className="button small primary" onClick={() => setRespond({ row: r, status: "EXPLAINED", note: r.resolution_note ?? "" })}>Trả lời</button> : null}
+                      {!canManage && canRespond && r.sent_at && r.department_id && (r.status === "OPEN" || r.status === "EXPLAINED") ? <button type="button" className="button small primary" onClick={() => setRespond({ row: r, status: rowSource(r) === "official" ? "EXPLAINED" : "CORRECTED", note: r.resolution_note ?? "" })}>Trả lời</button> : null}
                       {canManage && r.status !== "CLOSED" ? <button type="button" className="button small primary" onClick={() => setHandle({ row: r, status: r.status === "OPEN" ? (ALLOWED_STATUSES[rowSource(r)].includes("EXPLAINED") ? "EXPLAINED" : "CORRECTED") : r.status, note: r.resolution_note ?? "" })}>Xử lý</button> : null}
                     </td>
                   </tr>
@@ -577,9 +592,9 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
             <div className="modal-head"><h2>Trả lời ca {respond.row.case_ref}</h2></div>
             <div className="modal-body form-grid">
               <p className="scope-note">{respond.row.description}</p>
-              <label><span>Khoa trả lời</span><select value={respond.status} onChange={(e) => setRespond({ ...respond, status: e.target.value as "EXPLAINED" | "CORRECTED" })}><option value="EXPLAINED">Đã giải trình (chỉ định đúng, có lý do)</option><option value="CORRECTED">Đã điều chỉnh trên HIS</option></select></label>
+              <label><span>Khoa trả lời</span><select value={respond.status} onChange={(e) => setRespond({ ...respond, status: e.target.value as "EXPLAINED" | "CORRECTED" })}>{rowSource(respond.row) === "official" ? <option value="EXPLAINED">Đã giải trình (chỉ định đúng, có lý do)</option> : null}<option value="CORRECTED">Đã điều chỉnh trên HIS</option></select></label>
               <div className="chip-row">{NOTE_TEMPLATES.map((t) => <button type="button" key={t.label} className="button small secondary" onClick={() => setRespond({ ...respond, note: t.text })}>{t.label}</button>)}</div>
-              <label><span>Nội dung *</span><textarea rows={3} value={respond.note} onChange={(e) => setRespond({ ...respond, note: e.target.value })} /></label>
+              <label><span>Nội dung *</span><textarea rows={3} maxLength={1000} value={respond.note} onChange={(e) => setRespond({ ...respond, note: e.target.value })} /></label>
               <p className="scope-note">Phòng QLCL/BHYT sẽ xem xét và đóng ca. Không ghi họ tên, ngày sinh, CCCD người bệnh.</p>
             </div>
             <div className="modal-footer"><button type="button" className="button secondary" onClick={() => setRespond(null)}>Hủy</button><button type="button" className="button primary" disabled={busy} onClick={saveRespond}>Gửi trả lời</button></div>

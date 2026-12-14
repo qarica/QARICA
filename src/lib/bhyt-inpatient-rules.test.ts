@@ -34,9 +34,10 @@ describe("PL2 tiền giường", () => {
     expect(rules([bed({ admit_at: "2026-12-10T08:00", discharge_at: "2026-12-11T06:00", quantity: 1 })])).toEqual([]);
   });
   it("băng ca mã K tính nguyên giá", () => {
-    const f = run([bed({ bed_code: "K001", pay_ratio: 100 })]);
+    const f = run([bed({ bed_code: "K001", pay_ratio: 100, amount_basis: "BH" })]);
     expect(f[0].rule_code).toBe("BED_FOLDING_FULL_PRICE");
     expect(f[0].amount_at_risk).toBe(100000);
+    expect(run([bed({ bed_code: "K001", pay_ratio: 100 })])[0].amount_at_risk).toBeNull();
     expect(rules([bed({ bed_code: "K001", pay_ratio: 50 })])).toEqual([]);
     expect(rules([bed({ bed_code: "H.4.001", pay_ratio: 100 })])).toEqual([]);
   });
@@ -84,8 +85,14 @@ describe("PL1 tiền khám", () => {
   });
   it("bác sĩ khám quá 65 lượt/ngày", () => {
     const lines = Array.from({ length: 67 }, (_, i) => exam({ case_ref: `C${i}`, patient_code: `P${i}`, ordering_staff: "BS1" }));
-    const f = run(lines);
-    expect(f.filter((x) => x.rule_code === "EXAM_OVER_CAPACITY")).toHaveLength(2);
+    const f = run(lines).filter(x => x.rule_code === "EXAM_OVER_CAPACITY");
+    expect(f).toHaveLength(1);
+    expect(f[0].amount_at_risk).toBeNull();
+    expect(f[0].description).toContain("67");
+    const timed = lines.map((l, i) => ({ ...l, order_at: new Date(Date.UTC(2026, 11, 10, 1, i)).toISOString() }));
+    const excess = run([...timed].reverse()).filter(x => x.rule_code === "EXAM_OVER_CAPACITY");
+    expect(excess.map(x => x.case_ref)).toEqual(["C65", "C66"]);
+    expect(excess.every(x => x.amount_at_risk === null)).toBe(true);
     expect(rules(lines.slice(0, 65))).toEqual([]);
   });
   it("ngoại trú ngay sau nội trú cùng nhóm bệnh", () => {

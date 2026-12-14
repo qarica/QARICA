@@ -3,8 +3,8 @@
 Phiên bản này THAY THẾ mọi số liệu/nhiệm vụ cũ (279 quy tắc, các mục "cập nhật" rải rác). Số liệu quy tắc do script sinh: `docs/bhyt-rule-master.md`.
 
 ## 1. Kỹ thuật
-- **298 quy tắc** (297 + `EXAM_VISIT_RATIO_SCALE`: tiền khám lần ≥3 vượt thang 100/30/10/0 theo QĐ 3556, cận dưới theo dòng có trong file, cảnh báo cần đối chiếu).
-- Vitest: 471 file / 3304 test pass; `tsc` sạch (working directory). Gate sạch ở clone độc lập gần nhất: SHA 57281af2 (CI xanh). Commit sau đó (b2e8101c migration bảo mật, rule exam) CHƯA có clone sạch + CI → chạy lại trước khi merge.
+- **304 quy tắc** (303 từ nhánh gồm commit ngoài phiên này, + `EXAM_VISIT_RATIO_SCALE`: tiền khám lần ≥3 vượt thang 100/30/10/0 theo QĐ 3556, cận dưới theo dòng có trong file, cảnh báo cần đối chiếu).
+- Vitest: 479 file / 3393 test pass; `tsc` sạch (working directory). Gate sạch ở clone độc lập gần nhất: SHA 57281af2 (CI xanh). Commit sau đó (b2e8101c migration bảo mật, rule exam) CHƯA có clone sạch + CI → chạy lại trước khi merge.
 - Tiền: tổng ngày giường nhiều khoa phân bổ nguyên (`allocateIntegral`), `amount_basis`/`fundEstimate`, số lượng thiếu → tiền null; bất biến đảo/chia lô có test (`bhyt-order-invariance.test.ts`).
 
 ## 2. Bảo mật / migration

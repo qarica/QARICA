@@ -11,13 +11,13 @@ import { buildRunReport } from "@/lib/bhyt-run-report";
 export async function GET(request: Request) {
   const ctx = await bhytApiContext("bhyt_review.view");
   if (!ctx.ok) return ctx.response;
+  if (!ctx.scope.all) return NextResponse.json({ ok: true, batches: [] });
   const id = clean(new URL(request.url).searchParams.get("id"));
   let batches: any[];
   const loadBatches = (withReport: boolean) => fetchAllRows<any>("danh sách lô nhập", (x, y) => ctx.admin.from("bhyt_import_batches").select(withReport ? "id,kind,label,period,source_file,object_type,rows_checked,created_at,run_report" : "id,kind,label,period,source_file,object_type,rows_checked,created_at").eq("organization_id", ctx.organizationId).order("created_at", { ascending: false }).order("id").range(x, y));
   // run_report chỉ có sau khi áp migration 20261213000005; chưa có → tải lại không cột đó (lô cũ vẫn hiển thị).
   try { try { batches = await loadBatches(true); } catch { batches = await loadBatches(false); } }
   catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : "Không tải được danh sách lô nhập." }, { status: 400 }); }
-  if (!ctx.scope.all) return NextResponse.json({ ok: true, batches: [] });
   const counts = await Promise.all(batches.map(async (b) => { const { count } = await ctx.admin.from("bhyt_review_findings").select("id", { count: "exact", head: true }).eq("organization_id", ctx.organizationId).eq("batch_id", b.id); return count ?? 0; }));
   const out = batches.map((b, i) => ({ ...b, finding_count: counts[i] }));
   // Nhóm lỗi trong một lô (mỗi sheet BHXH / mỗi quy tắc là một nhóm), theo thứ tự dòng đầu tiên của nhóm trong file.
@@ -74,7 +74,7 @@ export async function PATCH(request: Request) {
     for (const [k, v] of Object.entries(b.by_rule as Record<string, unknown>)) { const n = Number(v); if (Number.isFinite(n) && n > 0 && k.length < 80) byRule[k] = Math.floor(n); }
     // Bằng chứng KHÔNG lấy từ số liệu trình duyệt tự khai: chỉ nhận các phần do máy chủ ký, xác minh chữ ký + tổ chức + trùng lặp, rồi cộng gộp tại đây.
     let ver: ReturnType<typeof verifyAndMergeParts> | null = null;
-    try { ver = Array.isArray(b.parts) && b.parts.length ? verifyAndMergeParts(getServerSupabaseSecret(), ctx.organizationId, b.parts) : null; } catch { ver = null; }
+    try { ver = Array.isArray(b.parts) && b.parts.length ? verifyAndMergeParts(getServerSupabaseSecret(), ctx.organizationId, b.parts, id) : null; } catch { ver = null; }
     const evaluated = ver ? ver.evidence : {};
     if (ver) { for (const k of Object.keys(byRule)) delete byRule[k]; for (const [k, n] of Object.entries(ver.byRule)) if (n > 0) byRule[k] = Math.floor(n); }
     const cov = b.coverage && typeof b.coverage === "object" ? (b.coverage as { reference_missing?: unknown; insufficient_data?: unknown }) : null;

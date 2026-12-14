@@ -16,9 +16,15 @@ export async function bhytApiContext(permission: "bhyt_review.view" | "bhyt_revi
   let scope: BhytScope = { all: false, departmentIds: [] };
   try {
     const context = await loadRequestContext(auth.supabase, auth.user.id, auth.user.email ?? null);
-    const { data: roles } = await admin.from("department_user_roles").select("department_id").eq("user_id", auth.user.id).eq("is_active", true);
+    if (context.user.organizationId !== organizationId) {
+      return { ok: false as const, response: NextResponse.json({ error: "Tổ chức đã thay đổi. Vui lòng tải lại." }, { status: 403 }) };
+    }
+    const { data: roles, error: roleError } = await admin.from("department_user_roles").select("department_id").eq("user_id", auth.user.id).eq("is_active", true);
+    if (roleError) throw roleError;
     scope = departmentScopeOf(context.user, ((roles ?? []) as { department_id: string }[]).map((r) => r.department_id));
-  } catch { /* không xác định được phạm vi thì giữ phạm vi hẹp nhất (không thấy ca nào) */ }
+  } catch {
+    return { ok: false as const, response: NextResponse.json({ error: "Không xác minh được phạm vi truy cập." }, { status: 503 }) };
+  }
   return { ok: true as const, admin, organizationId, user: auth.user, scope };
 }
 export async function bhytAudit(admin: ReturnType<typeof createAdminClient>, actorId: string, rowId: string, action: string, oldValue: unknown, newValue: unknown, reason: string) {

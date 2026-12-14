@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EvidenceRecorder, validateEvidence, type RuleEvidence } from "./bhyt-rule-evidence";
-import { runChecks, type ReviewLine, type ResolverContext } from "./bhyt-review-engine";
+import { parseLimitLines, runChecks, type ReviewLine, type ResolverContext } from "./bhyt-review-engine";
 import { runExamFeeChecks } from "./bhyt-exam-fee-rules";
 import { runAdminChecks } from "./bhyt-admin-rules";
 import { runPtttCdhaChecks } from "./bhyt-pttt-cdha-rules";
@@ -186,5 +186,79 @@ describe("không còn quy tắc nào chưa được gắn bằng chứng thực 
     const r = new EvidenceRecorder();
     runStaffRegistrationChecks([L("Siêu âm", { performing_staff: "BS1" })], { registrations: [], deptCodeOf: () => "K1" }, r);
     expect(fin(r).REF_STAFF_NOT_BHYT_REGISTERED).toMatchObject({ reference_missing: 1, evaluated: 0 });
+  });
+});
+
+describe("Giới hạn cấu hình theo ca và ngày", () => {
+  it("không tự biến ô trống thành 0, làm tròn ngưỡng hoặc khớp tên rỗng", () => {
+    for (const value of ["", "0.001", "100000000", "1e2", "-1"]) {
+      expect(parseLimitLines("CASE;CODE;X;" + value).errors).toHaveLength(1);
+    }
+    expect(parseLimitLines("CASE;NAME;();1").errors).toHaveLength(1);
+    expect(parseLimitLines("CASE;CODE;X;0,25").limits[0].max_quantity).toBe(0.25);
+  });
+  it("thiếu ngày hoặc số lượng không được tính đạt, vượt ngưỡng không suy ra tiền", () => {
+    const limits = parseLimitLines("CASE_DAY;CODE;X;2").limits;
+    for (const quantity of [2, 3]) {
+      const r = new EvidenceRecorder();
+      const lines = [null, 0, -1, NaN, Infinity, quantity].map(q => L("DV", { item_code: "X", quantity: q }));
+      lines.push(L("DV", { item_code: "X", order_date: null }));
+      const findings = runChecks(lines, ctx({ limits }), r).filter(f => f.rule_code === "LIMIT_EXCEEDED");
+      expect(fin(r, findings).LIMIT_EXCEEDED).toMatchObject({ applicable: 7, insufficient: 6, evaluated: 1, failed: quantity - 2 });
+      expect(findings.map(f => f.amount_at_risk)).toEqual(quantity === 2 ? [] : [null]);
+    }
+  });
+});
+
+describe("Chỉ kiểm tra dữ liệu cùng ca, không suy diễn vi phạm", () => {
+  it.each([
+    ["DVKT_CORONARY_SUPPORT", "Đo dự trữ lưu lượng động mạch vành FFR", "Đặt stent động mạch vành", "", "Siêu âm tim"],
+    ["DVKT_LUNG_SUPPORT", "Thở máy xâm nhập hai phổi độc lập", "Đặt ống NKQ hai nòng", "", "Đặt ống NKQ một nòng"],
+    ["DVKT_SWALLOW_SUPPORT", "Tập nuốt", "Khám", "I10;R13.1", "R130X"],
+    ["DVKT_SLEEP_SUPPORT", "Đo đa ký hô hấp", "Khám", "I10;G47.3", "G47.4"],
+  ])("%s phân biệt bằng chứng, thiếu dữ liệu và khác ca", (code, target, companion, icd, other) => {
+    const check = (lines: ReviewLine[]) => {
+      const r = new EvidenceRecorder();
+      const findings = runDvktChecks(lines, r);
+      expect(findings.filter((f) => f.rule_code === code)).toEqual([]);
+      return fin(r, findings)[code];
+    };
+    const item = L(target);
+    const support = L(companion, { icd });
+    expect(check([item, support])).toMatchObject({ applicable: 1, evaluated: 1, insufficient: 0, failed: 0 });
+    expect(check([item, item, L(other, { icd: other })])).toMatchObject({ applicable: 2, evaluated: 0, insufficient: 2 });
+    expect(check([item, { ...support, case_ref: "LK2" }]).insufficient).toBe(1);
+    expect(check([item, { ...support, patient_code: "BN2" }]).insufficient).toBe(1);
+    expect(check([support]).applicable).toBe(0);
+  });
+});
+
+describe("3.78 — số lần tập nuốt đã kê trong một lượt", () => {
+  const code = "DVKT_SWALLOW_VISIT_COUNT";
+  const item = (o: Partial<ReviewLine> = {}) => L("Tập nuốt", { visit_id: "LK1", unit_name: "Lần", admit_date: "2025-01-01", exec_date: "2025-01-02", ...o });
+  const check = (...lines: ReviewLine[]) => {
+    const r = new EvidenceRecorder();
+    const findings = runDvktChecks(lines, r).filter(f => f.rule_code === code);
+    return { findings, evidence: fin(r, findings)[code] };
+  };
+  it("đúng 5 không báo, 6 qua hai ngày chỉ nhắc một lần và không gán tiền", () => {
+    expect(check(item({ quantity: 5 })).evidence).toMatchObject({ applicable: 1, evaluated: 1, failed: 0 });
+    const result = check(item({ quantity: 5 }), item({ exec_date: "2025-01-03" }));
+    expect(result.evidence).toMatchObject({ applicable: 1, evaluated: 1, failed: 1 });
+    expect(result.findings).toMatchObject([{ amount_at_risk: null, risk_level: "LOW" }]);
+  });
+  it("không gộp nhiều lượt hoặc dịch vụ khác", () => {
+    expect(check(item({ quantity: 5 }), item({ visit_id: "LK2", case_ref: "LK2" }), L("Tập nuốt nâng cao", { visit_id: "LK1" })).evidence).toMatchObject({ evaluated: 2, failed: 0 });
+  });
+  it.each([ { quantity: null }, { quantity: 0 }, { quantity: -1 }, { quantity: 0.5 }, { unit_name: "ngày" },
+    { visit_id: null }, { visit_id: "LK2" }, { patient_code: "BN2" }, { admit_date: null }, { exec_date: null },
+    { exec_date: "2025-02-30" }, { exec_date: "2024-12-31" }, { discharge_date: "2025-01-01" },
+  ])("không kết luận với dữ liệu thiếu hoặc mâu thuẫn %j", (o) => {
+    const result = check(item({ quantity: 6 }), item(o));
+    expect(result.evidence).toMatchObject({ insufficient: 1, evaluated: 0 });
+    expect(result.findings).toEqual([]);
+  });
+  it("không hồi tố lượt bắt đầu trước mốc đối chiếu", () => {
+    expect(check(item({ quantity: 6, admit_date: "2024-12-31" })).evidence.insufficient).toBe(1);
   });
 });

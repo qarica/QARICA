@@ -130,8 +130,16 @@ describe("BHYT API: tenant (organization) isolation", () => {
   });
 
   it("inserts into bhyt_* tables stamp organization_id from the context", () => {
-    for (const rel of ["batches/route.ts", "route.ts", "limits/route.ts", "topics/route.ts", "reference/route.ts", "vtyt-catalog/route.ts", "staff-registrations/route.ts", "rules/import/route.ts", "department-codes/route.ts"]) {
+    for (const rel of ["batches/route.ts", "route.ts", "limits/route.ts", "topics/route.ts", "reference/route.ts", "vtyt-catalog/route.ts", "staff-registrations/route.ts", "department-codes/route.ts"]) {
       expect(src(rel), rel).toMatch(/organization_id:\s*(ctx\.organizationId|org)\b/);
+    }
+  });
+
+  it("replaces manual and workbook rules only through the organization-scoped RPC", () => {
+    for (const rel of ["rules/import/route.ts", "rules/route.ts"]) {
+      expect(src(rel)).toContain('rpc("bhyt_replace_rules"');
+      expect(src(rel)).toContain("p_organization_id: ctx.organizationId, p_actor: ctx.user.id");
+      expect(src(rel)).not.toMatch(/\.(insert|delete)\(/);
     }
   });
 
@@ -160,8 +168,12 @@ describe("BHYT API: tenant (organization) isolation", () => {
 
   it("respond route enforces department scope + sent_at in addition to org; bulk uses scope-aware filters", () => {
     const s = src("[id]/respond/route.ts");
-    expect(s).toContain("ctx.scope.all || (!!current.department_id && ctx.scope.departmentIds.includes(current.department_id) && !!current.sent_at)");
-    expect(src("bulk/route.ts")).toMatch(/\.update\([\s\S]*?\.eq\("organization_id", ctx\.organizationId\)/);
+    expect(s).toContain("!!current.sent_at && !!current.department_id");
+    expect(s).toContain("ctx.scope.departmentIds.includes(current.department_id)");
+    expect(s).toContain('.eq("department_id", current.department_id).eq("sent_at", current.sent_at)');
+    expect(s).toContain('.eq("updated_at", current.updated_at)');
+    expect(src("bulk/route.ts")).toContain('rpc("bhyt_bulk_apply"');
+    expect(src("bulk/route.ts")).toContain("p_organization_id: ctx.organizationId, p_actor: ctx.user.id");
     expect(src("bulk/route.ts")).toContain('from("departments").select("id,name").eq("id", deptId).eq("organization_id", ctx.organizationId)');
   });
 

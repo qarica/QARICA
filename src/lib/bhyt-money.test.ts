@@ -16,6 +16,10 @@ describe("khái niệm tiền: bệnh viện / BHYT / quỹ / cùng chi trả / 
   it("ước tính quỹ = tiền nghi vấn × T_BHTT/THANH_TIEN_BH; mức hưởng 80% trên giá BH 1.000.000 → quỹ 80%", () => {
     const mm = lineMoney({ amount_basis: "BH", amount: 1000000, hospital_amount: 1000000, fund_paid: 800000, copay: 0, patient_paid: 200000, other_source: null });
     expect(fundEstimate(500000, mm)).toBe(400000);
+    expect(fundEstimate(1000000, mm)).toBe(800000);
+    expect(fundEstimate(1000001, mm)).toBeNull();
+    expect(fundEstimate(Infinity, mm)).toBeNull();
+    expect(fundEstimate(-1, mm)).toBeNull();
     expect(fundEstimate(500000, lineMoney({ amount: 1000000, hospital_amount: null, fund_paid: null, copay: null, patient_paid: null, other_source: null }))).toBeNull();
     expect(fundEstimate(500000, { ...mm, bhyt: 0 })).toBeNull();
   });
