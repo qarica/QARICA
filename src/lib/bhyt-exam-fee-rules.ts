@@ -20,7 +20,7 @@ const SPECIALTIES: { key: string; test: (k: string) => boolean; label: string }[
 const isExam = (l: ReviewLine) => !!l.item_name && /^kham\b/.test(nameKey(l.item_name));
 const isEntExam = (l: ReviewLine) => { const k = nameKey(l.item_name ?? ""); return /^kham\b/.test(k) && (k.includes("tai mui hong") || /\btmh\b/.test(k)); };
 const isEntEndoscopy = (l: ReviewLine) => { const k = nameKey(l.item_name ?? ""); return k.includes("noi soi") && (k.includes("tai mui hong") || /\btmh\b/.test(k) || /noi soi (tai|mui|hong|thanh quan)/.test(k)); };
-const amountOf = (l: ReviewLine) => l.amount ?? (typeof l.unit_price === "number" && Number.isFinite(l.unit_price) && l.unit_price >= 0 && typeof l.quantity === "number" && Number.isFinite(l.quantity) && l.quantity > 0 ? l.unit_price * l.quantity : null);
+const amountOf = (l: ReviewLine) => (typeof l.amount === "number" && Number.isFinite(l.amount) && l.amount >= 0 ? l.amount : l.amount != null ? null : typeof l.unit_price === "number" && Number.isFinite(l.unit_price) && l.unit_price >= 0 && typeof l.quantity === "number" && Number.isFinite(l.quantity) && l.quantity > 0 ? l.unit_price * l.quantity : null);
 const validDay = (d?: string | null): d is string => !!d && /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d;
 const mk = (l: ReviewLine, rule_code: keyof typeof EXAM_FEE_RULE_LABEL, description: string): FindingDraft => ({
   line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, rule_code, issue_type: "KHAC", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name,
@@ -38,9 +38,10 @@ export function runExamFeeChecks(lines: ReviewLine[], rec?: EvidenceRecorder): F
     const scopes = group.filter(isEntEndoscopy);
     for (const e of group.filter(isEntExam)) {
       if (!validDay(e.order_date)) { R.noData("EXAM_WITH_ENT_ENDOSCOPY", "Công khám TMH thiếu ngày y lệnh hợp lệ"); continue; }
-      if (scopes.some(x => !validDay(x.order_date))) R.noData("EXAM_WITH_ENT_ENDOSCOPY", "Nội soi TMH thiếu ngày y lệnh hợp lệ");
-      else R.ok("EXAM_WITH_ENT_ENDOSCOPY");
       const scope = scopes.filter(x => x.order_date === e.order_date && !(e.visit_id && x.visit_id && e.visit_id !== x.visit_id));
+      // Có nội soi khớp ngày hợp lệ → đã kết luận (có phát hiện); chỉ khi KHÔNG khớp mà còn nội soi thiếu ngày hợp lệ thì mới là thiếu dữ liệu.
+      if (!scope.length && scopes.some(x => !validDay(x.order_date))) R.noData("EXAM_WITH_ENT_ENDOSCOPY", "Nội soi TMH thiếu ngày y lệnh hợp lệ");
+      else R.ok("EXAM_WITH_ENT_ENDOSCOPY");
       if (scope.length) out.push({ ...mk(e, "EXAM_WITH_ENT_ENDOSCOPY", `Có công khám Tai mũi họng cùng ngày y lệnh với ${scope.map(x => x.item_code).join(", ")} (nội soi TMH). Nếu dùng máy nội soi để khám thì khoản cần xem xét là tiền nội soi, không phải tiền khám. Nếu nội soi được chỉ định riêng để chẩn đoán thì có thể thanh toán cả hai. Cần đối chiếu hồ sơ (CV 285, CV 4861).`), amount_at_risk: null });
     }
     // CV 285: trong một đợt điều trị ngoại trú RHM/YHCT/PHCN chỉ tính 01 lần công khám — các lần khám ngày sau lần đầu là nghi giảm trừ.
@@ -84,16 +85,17 @@ export function runExamFeeChecks(lines: ReviewLine[], rec?: EvidenceRecorder): F
   // Lần 2 do EXAM_SECOND_SPECIALTY_FULL_PRICE xử lý; quy tắc này chỉ xét lần ≥3 (không trùng finding).
   // Thứ tự lần khám = thứ tự thời điểm y lệnh (order_at ?? order_date) rồi line_id; dòng không có thời điểm → không xếp được lần → noData.
   // Số lần là cận dưới (chỉ đếm dòng khám có trong file); tiền chênh null khi thiếu thành tiền hoặc tỷ lệ.
+  const validRatio = (r: unknown): r is number => typeof r === "number" && Number.isFinite(r) && r > 0 && r <= 100;
   for (const group of byCase.values()) {
     const exams = group.filter(isExam);
     if (exams.length < 3) { for (const l of exams) R.ok("EXAM_VISIT_RATIO_SCALE"); continue; }
     const timed = exams.filter((l) => (l.order_at ?? l.order_date));
-    for (const l of exams) { if (!(l.order_at ?? l.order_date)) R.noData("EXAM_VISIT_RATIO_SCALE", "Công khám thiếu thời điểm y lệnh, không xếp được thứ tự lần khám"); else if (l.pay_ratio === null || l.pay_ratio === undefined) R.noData("EXAM_VISIT_RATIO_SCALE", "File không có tỷ lệ thanh toán của dòng khám"); else R.ok("EXAM_VISIT_RATIO_SCALE"); }
+    for (const l of exams) { if (!(l.order_at ?? l.order_date)) R.noData("EXAM_VISIT_RATIO_SCALE", "Công khám thiếu thời điểm y lệnh, không xếp được thứ tự lần khám"); else if (!validRatio(l.pay_ratio)) R.noData("EXAM_VISIT_RATIO_SCALE", "File không có tỷ lệ thanh toán hợp lệ (0–100) của dòng khám"); else R.ok("EXAM_VISIT_RATIO_SCALE"); }
     if (timed.length < exams.length) continue; // thiếu thời điểm ở bất kỳ dòng nào → thứ tự không chắc chắn, không kết luận
     const ordered = [...timed].sort((a, b) => (a.order_at ?? a.order_date!).localeCompare(b.order_at ?? b.order_date!) || (a.line_id ?? "").localeCompare(b.line_id ?? "") || a.item_code.localeCompare(b.item_code));
     ordered.forEach((l, i) => {
       const n = i + 1;
-      if (n < 3 || l.pay_ratio === null || l.pay_ratio === undefined) return;
+      if (n < 3 || !validRatio(l.pay_ratio)) return;
       const allowed = n <= 4 ? 30 : n === 5 ? 10 : 0;
       if (l.pay_ratio <= allowed) return;
       const a = amountOf(l);
