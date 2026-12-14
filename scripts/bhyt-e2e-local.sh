@@ -16,6 +16,8 @@ $P -d $DB -f supabase/tests/fixtures/e2e_context.sql >/dev/null
 MIGS=$(ls supabase/migrations/2026120600001[89]*.sql supabase/migrations/2026120600002[0-2]*.sql supabase/migrations/20261209000011*.sql supabase/migrations/202612{10,11,12}*bhyt*.sql supabase/migrations/20261213*bhyt*.sql supabase/migrations/20261214*.sql | sort -u)
 for f in $MIGS; do $P -d $DB -f "$f" >/dev/null; done
 $P -d $DB -f supabase/tests/e2e/seed.sql >/dev/null
+# Negative control (E2E_NEGATIVE=authz): cố ý cấp quyền quản lý cho người chỉ xem/khoa/không quyền → bộ E2E PHẢI đỏ.
+if [ "${E2E_NEGATIVE:-}" = authz ]; then $P -d $DB -c "insert into public.role_permissions(role_id,permission_id) select r.id,p.id from public.roles r, public.permissions p where r.code in ('E2E_VIEWER','E2E_DEPT') and p.code='bhyt_review.manage' on conflict do nothing; insert into public.user_roles(user_id,role_id) select '00000000-0000-0000-0000-0000000000b3',id from public.roles where code='E2E_MANAGER';" >/dev/null; fi
 $P -d $DB -c "grant select,insert,update,delete on all tables in schema public to service_role" >/dev/null
 jwt(){ node -e 'const c=require("crypto"),b=o=>Buffer.from(JSON.stringify(o)).toString("base64url");const h=b({alg:"HS256",typ:"JWT"}),p=b({role:process.argv[1],iss:"e2e",exp:4102444800});console.log(h+"."+p+"."+c.createHmac("sha256",process.env.S).update(h+"."+p).digest("base64url"))' "$1"; }
 export S="$SECRET"; ANON=$(jwt anon); SERVICE=$(jwt service_role)

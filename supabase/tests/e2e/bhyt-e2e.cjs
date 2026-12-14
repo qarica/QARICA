@@ -27,7 +27,7 @@ async function login(browser, email, password = "E2e-pass-1") {
   let j = await json(r); ok("nhập file V2 (commit) có phát hiện", r.ok() && (j.findings ?? j.inserted ?? 0) >= 1, JSON.stringify(j).slice(0, 300));
   r = await R.post(BASE + "/api/bhyt-review/batches", { data: { kind: "PRE_NOTICE", label: "E2E BHXH gửi trước", period: "2026-Q1" } });
   const b2 = (await json(r)).id; ok("tạo lô PRE_NOTICE (BHXH)", r.ok() && !!b2, r.status());
-  const ins = csv([["Mã LK", "Mã dịch vụ", "Tên dịch vụ", "Khoa", "Số lượng", "Đơn giá", "Thành tiền BH", "Tiền BHYT từ chối"], ["LK1", "XN001", "Xét nghiệm giả lập A", "Khoa Nội thử nghiệm", "1", "100000", "100000", "100000"], ["LK9", "XN009", "Xét nghiệm giả lập Z", "Khoa Nội thử nghiệm", "1", "70000", "70000", "70000"]]);
+  const ins = csv([["Mã LK", "Mã dịch vụ", "Tên dịch vụ", "Khoa", "Số lượng", "Đơn giá", "Thành tiền BH", "Tiền BHYT từ chối"], [process.env.E2E_NEGATIVE === "nooverlap" ? "LK7" : "LK1", "XN001", "Xét nghiệm giả lập A", "Khoa Nội thử nghiệm", "1", "100000", "100000", "100000"], ["LK9", "XN009", "Xét nghiệm giả lập Z", "Khoa Nội thử nghiệm", "1", "70000", "70000", "70000"]]);
   r = await R.post(BASE + "/api/bhyt-review/import", { multipart: { mode: "commit", kind: "INSURER", topic: "Xét nghiệm lặp", batch_id: b2, file: { name: "bhxh.csv", mimeType: "text/csv", buffer: ins } } });
   j = await json(r); ok("nhập file BHXH nêu (INSURER)", r.ok() && (j.inserted ?? j.findings ?? 0) >= 1, JSON.stringify(j).slice(0, 300));
   r = await R.get(BASE + "/api/bhyt-review"); j = await json(r);
