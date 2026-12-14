@@ -18,9 +18,9 @@ Head PR #839: `f9e38213` là tổ tiên của HEAD (đủ commit, không mất c
 | T12 | Phân loại MA_LOAI_KCB một nơi (`bhyt-data-quality.ts` 26–51, mã ngoài 01–16 không kết luận) | ALREADY FIXED |
 | T13 | Thiếu MA_BN/ngày → `R.noData` (interval-rules:36) | ALREADY FIXED |
 | T14 | Đã sửa thiếu ngày (phiên trước); chưa rà đơn vị/scope | PARTIAL |
-| T15 | Rule Master sinh bởi script (`docs/bhyt-rule-master.md`, 305 quy tắc) — KHÔNG phải checklist 238 dòng nguyên bản (audit gốc không có trong repo; chỉ có phần dán trong hội thoại) | NOT DONE (cần file audit gốc để đối chiếu ID) |
-| T16 | Phân trang đầy đủ (route 136, không `.limit` cắt im lặng) ✔; nhánh `kind=INSURER` vẫn còn (route 99, 475) — chưa gỡ vì chưa kiểm caller | PARTIAL |
-| T17 | `bhyt-rule-assurance.ts`, evidence `insufficient/noData`; UI đã có cảnh báo "không có phát hiện ≠ đúng"; chưa có đủ 6 trạng thái PASS/FAIL/REVIEW_REQUIRED/INSUFFICIENT_DATA/REFERENCE_MISSING/NOT_APPLICABLE ở schema | PARTIAL |
+| T15 | Rule Master có đủ 238/238 ID audit (đối chiếu tự động 14/12); `docs/bhyt/rule-audit-238.md` CÓ trong repo (nhận định "không có file" ở phiên trước là sai) | ✅ |
+| T16 | Phân trang đầy đủ ✔; nhánh INSURER giữ có chủ đích vì dữ liệu/UI/báo cáo phụ thuộc (xem T01-T18-status.md) | ✅ |
+| T17 | Sáu trạng thái đã có xuyên suốt backend/báo cáo; test khẳng định mọi mã catalog có bằng chứng | ✅ |
 | T18 | Không còn 79463/235/49 trong mã sản xuất (chỉ trong test); RLS siết (migration 20261214000001/2, test 2 tổ chức giả lập) | ALREADY FIXED / test mô phỏng; CHƯA áp production |
 
 ## Thay đổi thực tế trong lượt này (có test)
