@@ -1,3 +1,4 @@
+import { riskTotals } from "@/lib/bhyt-report";
 import { NextResponse } from "next/server";
 import { FINDING_SELECT, applyFindingFilters, vnToday, ISSUE_TYPES, RISK_LEVELS, clean, cleanOrNull, isDate, statusSourceOf } from "@/lib/bhyt-review";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
@@ -22,14 +23,14 @@ export async function GET(request: Request) {
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   // Tổng số ca/tiền nguy cơ theo đúng bộ lọc hiện tại và theo khoa (đọc đủ các trang).
   const byDept = new Map<string, { count: number; amount: number }>();
-  let totalAmount = 0, totalCount = 0;
+  let totalAmount = 0, totalCount = 0; const allRows: { case_ref: string | null; rule_code: string | null; amount_at_risk: number | null }[] = [];
   for (let from = 0; ; from += 1000) {
-    const { data: part, error: e2 } = await applyFilters(ctx.admin.from("bhyt_review_findings").select("department_id,amount_at_risk")).order("id").range(from, from + 999);
+    const { data: part, error: e2 } = await applyFilters(ctx.admin.from("bhyt_review_findings").select("department_id,amount_at_risk,case_ref,rule_code")).order("id").range(from, from + 999);
     if (e2) return NextResponse.json({ error: e2.message }, { status: 400 });
-    for (const r of (part ?? []) as any[]) { const k = r.department_id ?? ""; const e = byDept.get(k) ?? { count: 0, amount: 0 }; e.count++; e.amount += r.amount_at_risk ?? 0; byDept.set(k, e); totalAmount += r.amount_at_risk ?? 0; totalCount++; }
+    for (const r of (part ?? []) as any[]) { const k = r.department_id ?? ""; const e = byDept.get(k) ?? { count: 0, amount: 0 }; e.count++; e.amount += r.amount_at_risk ?? 0; byDept.set(k, e); allRows.push({ case_ref: r.case_ref ?? null, rule_code: r.rule_code ?? null, amount_at_risk: r.amount_at_risk ?? null }); totalAmount += r.amount_at_risk ?? 0; totalCount++; }
     if ((part ?? []).length < 1000) break;
   }
-  const filteredTotals = { count: totalCount, amount: totalAmount, by_department: [...byDept.entries()].map(([department_id, v]) => ({ department_id: department_id || null, ...v })).sort((x, y) => y.amount - x.amount) };
+  const filteredTotals = { count: totalCount, amount: totalAmount, ...(() => { const t = riskTotals(allRows); return { overlap_amount: t.overlap_amount, amount_distinct: t.amount_distinct, overlap_cases: t.overlap_cases }; })(), by_department: [...byDept.entries()].map(([department_id, v]) => ({ department_id: department_id || null, ...v })).sort((x, y) => y.amount - x.amount) };
   // "Việc hôm nay": đếm nhanh các nhóm việc cần người xử lý (mỗi nhóm bấm vào là lọc đúng nhóm đó).
   const countWhere = async (build: (qb: any) => any) => { const { count: c } = await build(applyFindingFilters(ctx.admin.from("bhyt_review_findings").select("id", { count: "exact", head: true }), ctx.organizationId, new URLSearchParams(), todayStr, ctx.scope)); return c ?? 0; };
   const [tInsurer, tHigh, tExplained, tNew, tOverdue] = await Promise.all([

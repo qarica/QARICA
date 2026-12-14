@@ -80,7 +80,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [rows, setRows] = useState<Row[]>([]);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [total, setTotal] = useState(0);
-  const [filteredTotals, setFilteredTotals] = useState<{ count: number; amount: number } | null>(null);
+  const [filteredTotals, setFilteredTotals] = useState<{ count: number; amount: number; overlap_amount?: number; amount_distinct?: number; overlap_cases?: number } | null>(null);
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState("NOT_CLOSED"); // mặc định ẩn ca đã đóng
   const [issue, setIssue] = useState("");
@@ -526,7 +526,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         </details> : null}
         {batchFilter ? (() => { const b = batches.find((x) => x.id === batchFilter); return b ? <p className="scope-note">Đang xem lô <strong>{batchTitle(b)}</strong>: {b.finding_count.toLocaleString("vi-VN")} ca, đúng thứ tự dòng như file gốc{b.kind === "SELF_CHECK" ? ` · đã kiểm ${b.rows_checked?.toLocaleString("vi-VN") ?? "?"} dòng, phát hiện ${b.finding_count.toLocaleString("vi-VN")} ca lỗi (không cộng vào tiền quý/chuyên đề)` : ""}.</p> : null; })() : null}
         <ResultCount total={total} loading={loading} />
-        {filteredTotals && !loading ? <p className="tiny muted" role="status">Tiền nguy cơ của {total.toLocaleString("vi-VN")} ca đang lọc (cộng tất cả các trang): <strong>{money(filteredTotals.amount)}</strong>{filteredTotals.count < total ? ` — chỉ tính ${filteredTotals.count.toLocaleString("vi-VN")} ca đầu (giới hạn tổng hợp)` : ""}</p> : null}
+        {filteredTotals && !loading ? <p className="tiny muted" role="status">Tiền nguy cơ của {total.toLocaleString("vi-VN")} ca đang lọc (cộng tất cả các trang): <strong>{money(filteredTotals.amount)}</strong>{filteredTotals.count < total ? ` — chỉ tính ${filteredTotals.count.toLocaleString("vi-VN")} ca đầu (giới hạn tổng hợp)` : ""}. Đây là tiền nguy cơ tham khảo, không phải số xuất toán.{filteredTotals.overlap_amount ? <> Trong đó <strong>{money(filteredTotals.overlap_amount)}</strong> ({(filteredTotals.overlap_cases ?? 0).toLocaleString("vi-VN")} ca) có thể chồng lấn giữa cảnh báo BHXH và cảnh báo hệ thống; nếu bỏ phần chồng lấn còn khoảng <strong>{money(filteredTotals.amount_distinct ?? 0)}</strong>.</> : null}</p> : null}
         <div className="table-wrap">
           <table className="bhyt-grid">
             <thead>

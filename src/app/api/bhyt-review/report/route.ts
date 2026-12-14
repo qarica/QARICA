@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { applyFindingFilters, clean, vnToday } from "@/lib/bhyt-review";
-import { buildReport, insurerCoverage, previousQuarter, type ReportRow } from "@/lib/bhyt-report";
+import { buildReport, insurerCoverage, riskTotals, previousQuarter, type ReportRow } from "@/lib/bhyt-report";
 import { bhytApiContext } from "@/lib/bhyt-review-server";
 
 // Báo cáo kết quả rà soát theo quý/khoa. Chỉ đọc (quyền xem), tính từ trạng thái các ca đã ghi trong sổ.
@@ -19,7 +19,7 @@ export async function GET(request: Request) {
       rows.push(...((data ?? []) as ReportRow[]));
       if ((data ?? []).length < 1000) break;
     }
-    return { ...buildReport(rows), coverage: insurerCoverage(rows.map((r) => ({ case_ref: r.case_ref, rule_code: r.rule_code, amount_at_risk: r.amount_at_risk }))) };
+    return { ...buildReport(rows), risk_totals: riskTotals(rows.map((r) => ({ case_ref: r.case_ref, rule_code: r.rule_code, amount_at_risk: r.amount_at_risk }))), coverage: insurerCoverage(rows.map((r) => ({ case_ref: r.case_ref, rule_code: r.rule_code, amount_at_risk: r.amount_at_risk }))) };
   };
   try {
     const quarter = clean(src.get("quarter"));
