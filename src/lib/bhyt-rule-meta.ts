@@ -437,9 +437,21 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "TH_SC",
   "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_PL_I; ma_quy_tac=DRUG_INDIC_LEVONORGESTREL_IUS_NOT_MENORRHAGIA"
  },
- "DRUG_INDIC_CEFTAZIDIME_AVIBACTAM_NOT_COVID": {
-  "topic": "TH_SC",
-  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_PL_I; ma_quy_tac=DRUG_INDIC_CEFTAZIDIME_AVIBACTAM_NOT_COVID"
+ "LAB_INTERVAL_LIVER_ENZYME_90D_CHRONIC": {
+  "topic": "XN_SC",
+  "config": "ma_chuyen_de=XN_SC; chi_phi=XN; sai_sot=SC; nhom=tan_suat; can_cu=CV900_BHXH_GD1; ma_quy_tac=LAB_INTERVAL_LIVER_ENZYME_90D_CHRONIC"
+ },
+ "LAB_NEED_SCC_NOT_CERVIX_LUNG_CANCER": {
+  "topic": "XN_SC",
+  "config": "ma_chuyen_de=XN_SC; chi_phi=XN; sai_sot=SC; nhom=chi_dinh_xet_nghiem_thuoc; doi_chieu=ICD_va_dich_vu_dieu_tri; ma_quy_tac=LAB_NEED_SCC_NOT_CERVIX_LUNG_CANCER"
+ },
+ "LAB_NEED_FROZEN_SECTION_NO_SURGERY": {
+  "topic": "XN_SC",
+  "config": "ma_chuyen_de=XN_SC; chi_phi=XN; sai_sot=SC; nhom=chi_dinh_xet_nghiem_thuoc; doi_chieu=ICD_va_dich_vu_dieu_tri; ma_quy_tac=LAB_NEED_FROZEN_SECTION_NO_SURGERY"
+ },
+ "LAB_NEED_EEG_NO_NEURO_DX": {
+  "topic": "XN_SC",
+  "config": "ma_chuyen_de=XN_SC; chi_phi=XN; sai_sot=SC; nhom=chi_dinh_xet_nghiem_thuoc; doi_chieu=ICD_va_dich_vu_dieu_tri; ma_quy_tac=LAB_NEED_EEG_NO_NEURO_DX"
  },
  "DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL": {
   "topic": "TH_SC",

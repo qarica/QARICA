@@ -66,3 +66,9 @@ Các chủ đề trong sổ tay CHƯA có quy tắc tương ứng (đối chiế
 
 ## Nguồn 4 — đọc lại 12/2026
 Đọc toàn bộ 324,031 ký tự (1 sheet trích PL I TT 20/2022 "thuốc có ghi chú" kèm cột ICD). Parse bằng script: 76 dòng có STT TT20 (một phần dòng không tách được → coi là đọc chưa đủ để kết luận đủ độ phủ), 36 dòng có ICD gợi ý. 13 thuốc có ICD nhưng chưa có quy tắc → thêm 8 (fentanyl dán, oxycodon, alendronat, peginterferon, pemetrexed, abirateron, levonorgestrel đặt tử cung, ceftazidim+avibactam). Chưa thêm: everolimus, glycyl funtumin, urokinase, abacavir (điều kiện phức tạp), apixaban (ICD U07.1 mâu thuẫn chỉ định thông thường — cần xác minh văn bản gốc). Tổng quy tắc 293.
+
+## Nguồn 3 — đối chiếu ngữ nghĩa đợt 1 (12/2026)
+Đọc toàn bộ 188,658 ký tự (1 sheet "Tổng hợp", 198 dòng parse được). So khớp từ khóa tên quy tắc KHÔNG dùng làm kết luận; đã đối chiếu nội dung điều kiện với mã cho các chuyên đề: Cetirizin/Loratadin, KS ngoại trú nhiều đợt, thay băng, CK/CK-MB/BNP/Procalcitonin (đã có quy tắc), SCC, sinh thiết cắt lạnh, điện tim/men gan 90 ngày (điện tim đã có `CDHA_INTERVAL_ECG_90D_CHRONIC`), EEG, PET/CT (đã có), CT bụng rộng rãi.
+Thêm: tuổi tối thiểu cetirizin (<6) và loratadin (<2) vào `DRUG_SAFETY_AGE` (HDSD, MEDIUM); `LAB_INTERVAL_LIVER_ENZYME_90D_CHRONIC`; `LAB_NEED_SCC_NOT_CERVIX_LUNG_CANCER`; `LAB_NEED_FROZEN_SECTION_NO_SURGERY`; `LAB_NEED_EEG_NO_NEURO_DX`.
+Gỡ: `DRUG_INDIC_CEFTAZIDIME_AVIBACTAM_NOT_COVID` (ICD U07.1 là chỉ định bất thường, văn bản gốc không đọc được → BLOCKED, không để cảnh báo dễ sai). Siết regex fentanyl (chỉ miếng dán) và ghi rõ pemetrexed C34 gồm cả ung thư phổi tế bào nhỏ.
+Chưa làm từ nguồn 3: KS ngoại trú ≥2 đợt/quý (cần gộp theo bệnh nhân + quý), CT bụng rộng rãi (mơ hồ), cặp kháng histamin cùng ngày, "thuốc hàm lượng ít cạnh tranh" (nguồn ghi "xem xét"/"bỏ"), các nhóm giường hồi sức/đẻ/phaco, PHCN/YHCT theo bệnh. Tổng quy tắc 296.

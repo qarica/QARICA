@@ -104,12 +104,28 @@ describe("PL7 thuốc", () => {
       ["Pemetrexed 500mg", "K29", "C34.1", "PEMETREXED_NOT_NSCLC_MESOTHELIOMA"],
       ["Abirateron 250mg", "K29", "C61", "ABIRATERONE_NOT_PROSTATE_CA"],
       ["Mirena levonorgestrel đặt tử cung", "K29", "N92.1", "LEVONORGESTREL_IUS_NOT_MENORRHAGIA"],
-      ["Ceftazidim + avibactam", "K29", "U07.1", "CEFTAZIDIME_AVIBACTAM_NOT_COVID"],
     ];
+    expect(rules([L("Fentanyl 0,1mg/2ml tiêm", { icd: "K29" })])).not.toContain("DRUG_INDIC_FENTANYL_PATCH_NOT_CANCER");
+    expect(rules([L("Ceftazidim + avibactam", { icd: "K29" })])).toEqual([]);
     for (const [name, bad, good, id] of cases) {
       expect(rules([L(name, { icd: bad })])).toContain(`DRUG_INDIC_${id}`);
       expect(rules([L(name, { icd: good })])).not.toContain(`DRUG_INDIC_${id}`);
     }
+  });
+  it("nguồn 3: men gan ĐTĐ-THA < 90 ngày; cetirizin <6 tuổi, loratadin <2 tuổi", () => {
+    const two = (n: string, d2: string, icd = "E11.9") => rules([L(n, { icd, order_date: "2026-01-01", case_ref: "A", patient_code: "P1" }), L(n, { icd, order_date: d2, case_ref: "B", patient_code: "P1" })]);
+    expect(two("Định lượng AST (GOT)", "2026-02-01")).toContain("LAB_INTERVAL_LIVER_ENZYME_90D_CHRONIC");
+    expect(rules([L("Cetirizin 10mg", { age_years: 4 })])).toContain("DRUG_SAFETY_AGE");
+    expect(rules([L("Cetirizin 10mg", { age_years: 20 })])).not.toContain("DRUG_SAFETY_AGE");
+    expect(rules([L("Loratadin 10mg", { age_years: 1 })])).toContain("DRUG_SAFETY_AGE");
+  });
+  it("nguồn 3: SCC, sinh thiết cắt lạnh, điện não đồ", () => {
+    expect(rules([L("Định lượng SCC", { icd: "K29" })])).toContain("LAB_NEED_SCC_NOT_CERVIX_LUNG_CANCER");
+    expect(rules([L("Định lượng SCC", { icd: "C53.9" })])).not.toContain("LAB_NEED_SCC_NOT_CERVIX_LUNG_CANCER");
+    expect(rules([L("Xét nghiệm sinh thiết tức thì bằng cắt lạnh", { icd: "K29" })])).toContain("LAB_NEED_FROZEN_SECTION_NO_SURGERY");
+    expect(rules([L("Xét nghiệm sinh thiết tức thì bằng cắt lạnh", { icd: "K29" }), L("Phẫu thuật cắt túi mật", { icd: "K29" })])).not.toContain("LAB_NEED_FROZEN_SECTION_NO_SURGERY");
+    expect(rules([L("Ghi điện não đồ thông thường", { icd: "K29" })])).toContain("LAB_NEED_EEG_NO_NEURO_DX");
+    expect(rules([L("Ghi điện não đồ thông thường", { icd: "G40.9" })])).not.toContain("LAB_NEED_EEG_NO_NEURO_DX");
   });
   it("không có ICD thì không báo thiếu chỉ định (không đủ dữ liệu)", () => {
     expect(rules([L("Glucosamin 1500mg", { icd: null })])).toEqual([]);
