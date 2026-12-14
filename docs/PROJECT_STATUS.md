@@ -17,6 +17,6 @@
 CODED ✔ → TESTED ✔ (cục bộ) → PUSHED ✔ → CI PASSED ◐ (`validate` đang chạy ở a6342ba1) → MERGED ✘ → DEPLOYED ✘ (chỉ Preview) → PRODUCTION VERIFIED ✘.
 
 ## Rào cản merge (thực tế)
-1. Migration chưa áp production: 20261213000003–000007, 20261214000001 (bảo mật), 20261214000002–000005 (từ commit remote, chưa rà). Chỉ được áp sau khi người quản trị duyệt; theo CLAUDE.md phải xác nhận lại bằng đọc schema sống.
+1. Migration chưa áp production: 20261213000003–000007, 20261214000001 (bảo mật), 20261214000002–000005 (từ commit remote; đã đọc: 000002 `bhyt_api_only` thu hồi MỌI quyền anon/authenticated + policy RESTRICTIVE deny → nghiêm hơn và chạy SAU 000001, nên đọc trực tiếp PostgREST bị chặn hoàn toàn, 000001 trở thành lớp dự phòng; 000003–000005 là RPC `bhyt_replace_limits/rules/bulk_apply` SECURITY INVOKER chỉ cấp EXECUTE cho service_role, có advisory lock/giới hạn kích thước. Chưa chạy thử các RPC này trên DB cục bộ). Chỉ được áp sau khi người quản trị duyệt; theo CLAUDE.md phải xác nhận lại bằng đọc schema sống.
 2. Merge vào `main` kích hoạt Vercel Production tự động → cần xác nhận rõ ràng của người dùng (chưa có trong phiên này).
 3. Cần clean clone + CI xanh trên SHA cuối.
