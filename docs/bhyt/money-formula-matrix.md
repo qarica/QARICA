@@ -36,3 +36,10 @@ Trạng thái: **chưa nghiệm thu**. Tài liệu này mô tả công thức hi
 - Quy tắc đếm số lần (AFB, tràn dịch màng phổi, procalcitonin, giám sát sản khoa, thay băng mổ lấy thai, CT64): dòng thiếu số lượng không được cộng và ghi `noData` (xem `bhyt-excess.ts`).
 - CÒN `?? 1` ở các quy tắc ĐẾM (chưa đổi, NOT_DONE): admin 65 lượt/bàn (`bhyt-admin-rules` 126/129), máu/IOL (`lab-drug` 447/453), stent (482), thiết bị (`reference-rules` 206/219), LIMIT (`review-engine` 422), giường (`inpatient` bedQty/241), `cross-partition` 39/167. Số tiền ở các quy tắc này không dùng số lượng mặc định để nhân thành tiền ngoài admin-65 (tiền = ½ thành tiền dòng).
 - Phương pháp chọn dòng được thanh toán trong nhóm "quá số lần": hiện chọn dòng đơn giá CAO NHẤT được giữ — chỉ là ước tính bảo thủ, KHÔNG phải công thức pháp lý; chưa có căn cứ chọn theo thời điểm thực hiện (NOT_DONE).
+
+## 6. BED_MULTI_DEPT_DAY_OVER (12/2026) — phân bổ tiền về từng dòng
+- Trước: một finding/ngày gắn vào dòng giường đầu tiên; tổng phần vượt của ngày thường lớn hơn thành tiền dòng đó nên `bhyt-amount-guard` đặt tiền = null. Nay: một finding/dòng giường của ngày, bằng chứng `R.ok/noData(code, số dòng)` nên evaluated = failed = số dòng (hợp lệ).
+- 2 khoa, mỗi khoa 1 dòng: mỗi dòng vượt = thành tiền − ½ đơn giá (công thức theo TT 39/2024 Điều 4c khoản 2; tổng = đề nghị − ½(cao+thấp)).
+- ≥ 3 khoa hoặc nhiều dòng/khoa: TỔNG vượt của ngày tính theo luật (trung bình cao nhất & thấp nhất trong các khoa nằm > 4 giờ; thiếu giờ → chỉ tính phần chắc chắn, hoặc null + cảnh báo); CHIA về từng dòng theo tỷ lệ thành tiền là QUY ƯỚC phân bổ, ghi rõ trong mô tả — luật không quy định dòng nào là dòng thừa.
+- Sửa kèm: dedup cuối `runInpatientChecks` trước đây gộp 2 dòng cùng mã giường/cùng ngày khác khoa thành 1; với quy tắc này khoá dedup nay có thêm line_id + khoa.
+- Test độc lập: `bhyt-bed-v3.test.ts` (2 khoa → 100.000 + 50.000; 3 khoa qua guard → tổng 350.000, evidence 3/3).

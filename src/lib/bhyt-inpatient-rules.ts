@@ -126,7 +126,7 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
           const depts = new Set(ls.map((l) => (l.department ? normDeptKey(l.department) : "")).filter(Boolean));
           if (depts.size < 2) continue;
           const usable0 = ls.every((l) => l.unit_price !== null && l.unit_price !== undefined && l.unit_price > 0 && bedQtyKnown(l) !== null && (l.quantity ?? 0) <= 1 && !isFoldingBed(l));
-          if (usable0) R.ok("BED_MULTI_DEPT_DAY_OVER"); else R.noData("BED_MULTI_DEPT_DAY_OVER", "Ngày nhiều khoa có dòng giường thiếu đơn giá/số lượng/tỷ lệ hoặc nhiều ngày một dòng");
+          if (usable0) R.ok("BED_MULTI_DEPT_DAY_OVER", ls.length); else R.noData("BED_MULTI_DEPT_DAY_OVER", "Ngày nhiều khoa có dòng giường thiếu đơn giá/số lượng/tỷ lệ hoặc nhiều ngày một dòng", ls.length);
           const usable = ls.every((l) => l.unit_price !== null && l.unit_price !== undefined && l.unit_price > 0 && bedQtyKnown(l) !== null && (l.quantity ?? 0) <= 1 && !isFoldingBed(l));
           if (!usable) continue;
           // Thời gian nằm từng khoa TRONG NGÀY (phút) từ NGAY_YL (bắt đầu) – NGAY_KQ (kết thúc) của dòng giường; thiếu giờ ở bất kỳ dòng nào của khoa → chưa biết (null).
@@ -158,7 +158,16 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
               if (claimed > hi + 1) amount = claimed - hi; else note = " Chưa xác định được khoa nào nằm > 4 giờ (thiếu giờ bắt đầu/kết thúc) nên chưa tính tiền nguy cơ; cần đối chiếu thời gian nằm từng khoa.";
             }
           }
-          out.push(mk(ls[0], "BED_MULTI_DEPT_DAY_OVER", amount === null ? "LOW" : "MEDIUM", `Ngày ${day} người bệnh có giường ở ${depts.size} khoa; tiền giường đề nghị ${money(claimed)} lớn hơn mức tối đa theo TT 39/2024 Điều 4c khoản 2 (2 khoa: ½ ngày mỗi khoa; ≥ 3 khoa: trung bình giá khoa cao nhất và thấp nhất có thời gian nằm > 4 giờ; QĐ 3556 TYLE_TT_DV).${note}`, amount === null ? null : money(amount) || null));
+          const msgOf = (extra: string) => `Ngày ${day} người bệnh có giường ở ${depts.size} khoa; tiền giường đề nghị ${money(claimed)} lớn hơn mức tối đa theo TT 39/2024 Điều 4c khoản 2 (2 khoa: ½ ngày mỗi khoa; ≥ 3 khoa: trung bình giá khoa cao nhất và thấp nhất có thời gian nằm > 4 giờ; QĐ 3556 TYLE_TT_DV).${note}${extra}`;
+          if (amount === null) out.push(mk(ls[0], "BED_MULTI_DEPT_DAY_OVER", "LOW", msgOf(""), null));
+          else {
+            // Tổng phần vượt của NGÀY (đúng theo Điều 4c khoản 2) được phân bổ về từng dòng giường để mỗi dòng có tiền ≤ thành tiền của chính nó (guard) và tổng không đổi.
+            // 2 khoa: mỗi dòng vượt = thành tiền − ½ đơn giá (công thức pháp lý theo từng khoa). ≥ 3 khoa: chia theo tỷ lệ thành tiền (QUY ƯỚC phân bổ, không phải công thức pháp lý; chỉ tổng là có căn cứ).
+            const lineAmt = (l: ReviewLine) => l.unit_price! * bedQtyKnown(l)!;
+            const share = per.size === 2 && ls.length === 2 ? ls.map((l) => Math.max(0, lineAmt(l) - l.unit_price! / 2)) : ls.map((l) => (amount! * lineAmt(l)) / claimed);
+            const note2 = per.size === 2 && ls.length === 2 ? "" : " Phần vượt của ngày được chia về từng dòng theo tỷ lệ thành tiền (quy ước phân bổ; tổng đúng theo luật, chia từng dòng chỉ để đối chiếu).";
+            ls.forEach((l, i) => { const v = Math.round(share[i]); if (v > 0) out.push(mk(l, "BED_MULTI_DEPT_DAY_OVER", "MEDIUM", msgOf(note2), v)); });
+          }
         }
       }
       // GIƯ19: ≤ 4 giờ trừ toàn bộ tiền giường; > 4 giờ và < 24 giờ chỉ tính 01 giường.
@@ -295,6 +304,6 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
   }
 
   const uniq = new Map<string, FindingDraft>();
-  for (const f of out) { const k = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}`; if (!uniq.has(k)) uniq.set(k, f); }
+  for (const f of out) { const k = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}${f.rule_code === "BED_MULTI_DEPT_DAY_OVER" ? `|${f.line_id ?? ""}|${f.department ?? ""}` : ""}`; if (!uniq.has(k)) uniq.set(k, f); }
   return [...uniq.values()];
 }
