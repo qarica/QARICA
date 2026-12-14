@@ -463,7 +463,7 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder): F
       const lim = m ? def.max[Number(m[1])] : undefined; if (!lim) { R.noData("BLOOD_PRICE_OVER_MAX", "Không đọc được thể tích/đơn vị từ tên chế phẩm"); continue; }
       const up = l.unit_price ?? (l.amount !== null && l.quantity ? l.amount / l.quantity : null);
       if (up === null) R.noData("BLOOD_PRICE_OVER_MAX", "Thiếu đơn giá"); else R.ok("BLOOD_PRICE_OVER_MAX");
-      if (up !== null && up > lim + BLOOD_EXTRAS_MAX + 1e-9) out.push(mk(l, "BLOOD_PRICE_OVER_MAX", "MEDIUM", `Đơn giá ${up.toLocaleString("vi-VN")} đ vượt giá tối đa ${lim.toLocaleString("vi-VN")} đ + các khoản cộng thêm tối đa ${BLOOD_EXTRAS_MAX.toLocaleString("vi-VN")} đ (TT 15/2023/TT-BYT).`, (up - lim - BLOOD_EXTRAS_MAX) * (l.quantity ?? 1)));
+      if (up !== null && up > lim + BLOOD_EXTRAS_MAX + 1e-9) out.push(mk(l, "BLOOD_PRICE_OVER_MAX", "MEDIUM", `Đơn giá ${up.toLocaleString("vi-VN")} đ vượt giá tối đa ${lim.toLocaleString("vi-VN")} đ + các khoản cộng thêm tối đa ${BLOOD_EXTRAS_MAX.toLocaleString("vi-VN")} đ (TT 15/2023/TT-BYT).`, l.quantity !== null && l.quantity > 0 ? (up - lim - BLOOD_EXTRAS_MAX) * l.quantity : null));
     }
 
     // TT 24/2025: trần thanh toán thủy tinh thể nhân tạo 3.000.000 đ/cái từ 01/9/2025.
@@ -471,7 +471,7 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder): F
       const day = (l.order_date ?? l.discharge_date ?? "").slice(0, 10);
       const up = l.unit_price ?? (l.amount !== null && l.quantity ? l.amount / l.quantity : null);
       if (!day) R.noData("VTYT_IOL_OVER_PRICE_CAP", "Thiếu ngày y lệnh/ra viện để xác định hiệu lực TT 24/2025"); else if (day >= TT24_EFFECTIVE) { if (up === null) R.noData("VTYT_IOL_OVER_PRICE_CAP", "Thiếu đơn giá"); else R.ok("VTYT_IOL_OVER_PRICE_CAP"); }
-      if (day >= TT24_EFFECTIVE && up !== null && up > IOL_PAY_CAP + 1e-9) out.push(mk(l, "VTYT_IOL_OVER_PRICE_CAP", "MEDIUM", `Thủy tinh thể nhân tạo đơn giá ${up.toLocaleString("vi-VN")} đ, vượt mức thanh toán tối đa ${IOL_PAY_CAP.toLocaleString("vi-VN")} đ/cái (TT 24/2025/TT-BYT).`, (up - IOL_PAY_CAP) * (l.quantity ?? 1)));
+      if (day >= TT24_EFFECTIVE && up !== null && up > IOL_PAY_CAP + 1e-9) out.push(mk(l, "VTYT_IOL_OVER_PRICE_CAP", "MEDIUM", `Thủy tinh thể nhân tạo đơn giá ${up.toLocaleString("vi-VN")} đ, vượt mức thanh toán tối đa ${IOL_PAY_CAP.toLocaleString("vi-VN")} đ/cái (TT 24/2025/TT-BYT).`, l.quantity !== null && l.quantity > 0 ? (up - IOL_PAY_CAP) * l.quantity : null));
     }
 
     // TT 24/2025: stent mạch vành phủ thuốc thứ 2 trở đi.

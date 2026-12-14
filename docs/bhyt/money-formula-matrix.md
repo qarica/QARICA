@@ -30,3 +30,9 @@ Trạng thái: **chưa nghiệm thu**. Tài liệu này mô tả công thức hi
 - `CDHA_CT64_MULTI_PER_DAY`: trước gán nguyên thành tiền dòng CT thứ hai, nhưng quy định chỉ trừ phần chênh so với giá "CT toàn thân" (không có giá này trong dữ liệu) → số tiền null (chưa xác định).
 - Chưa rà: các rule còn lại trong bảng mục 2 (giường, khám, giá trần, VTYT) — NOT_DONE.
 - Đã biết, chưa sửa: `BED_MULTI_DEPT_DAY_OVER` neo vào dòng đầu nhưng số tiền tính trên nhiều dòng (tổng đề nghị − mức tối đa); khi ≥ 3 khoa số tiền có thể lớn hơn thành tiền dòng neo → amount guard đặt null (an toàn nhưng mất số tiền). Theo dõi bằng `summary.amount_guard.by_rule`. NOT_DONE: chia số tiền theo từng dòng giường.
+
+## 5. Số lượng thiếu (12/2026) — không tự điền 1
+- Các công thức nhân `(đơn giá − trần) × số lượng` (PRICE_ABOVE_NQ, BLOOD_PRICE_OVER_MAX, VTYT_IOL_OVER_PRICE_CAP, VTYT_OVER_DON_GIA_BH), fallback `đơn giá × số lượng` ở `/import` (amountOf) và `bhyt-excess.amountOf`: thiếu/≤0 số lượng ⇒ số tiền = null (trước đây coi =1 hoặc lấy nguyên đơn giá).
+- Quy tắc đếm số lần (AFB, tràn dịch màng phổi, procalcitonin, giám sát sản khoa, thay băng mổ lấy thai, CT64): dòng thiếu số lượng không được cộng và ghi `noData` (xem `bhyt-excess.ts`).
+- CÒN `?? 1` ở các quy tắc ĐẾM (chưa đổi, NOT_DONE): admin 65 lượt/bàn (`bhyt-admin-rules` 126/129), máu/IOL (`lab-drug` 447/453), stent (482), thiết bị (`reference-rules` 206/219), LIMIT (`review-engine` 422), giường (`inpatient` bedQty/241), `cross-partition` 39/167. Số tiền ở các quy tắc này không dùng số lượng mặc định để nhân thành tiền ngoài admin-65 (tiền = ½ thành tiền dòng).
+- Phương pháp chọn dòng được thanh toán trong nhóm "quá số lần": hiện chọn dòng đơn giá CAO NHẤT được giữ — chỉ là ước tính bảo thủ, KHÔNG phải công thức pháp lý; chưa có căn cứ chọn theo thời điểm thực hiện (NOT_DONE).

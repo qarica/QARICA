@@ -73,3 +73,10 @@ describe("số lượng thiếu không được tự điền 1; bằng chứng k
     expect(ev.insufficient).toBe(1); expect(ev.evaluated).toBe(2);
   });
 });
+
+describe("không tự điền số lượng = 1 khi suy ra tiền", () => {
+  it("dòng thiếu số lượng và thiếu thành tiền → không bịa số tiền từ đơn giá", () => {
+    const l = { ...line("1", 1, null), quantity: null, unit_price: 500 };
+    expect(excessByLine([l] as never, 1)).toEqual([]);
+  });
+});

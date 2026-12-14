@@ -77,7 +77,7 @@ export function runVtytTenderChecks(lines: ReviewLine[], catalog: CatalogRow[], 
       }
       const active = m.matches.map(rowOf);
       const maxBh = Math.max(...active.map((r) => r.don_gia_bh ?? 0));
-      if (maxBh > 0 && l.unit_price !== null && l.unit_price > maxBh) out.push(mk(l, "VTYT_OVER_DON_GIA_BH", "LOW", `Đơn giá ${money(l.unit_price)} vượt mức thanh toán BHYT ${money(maxBh)} của ${l.item_code} trên danh mục thầu.`, (l.unit_price - maxBh) * (l.quantity ?? 1)));
+      if (maxBh > 0 && l.unit_price !== null && l.unit_price > maxBh) out.push(mk(l, "VTYT_OVER_DON_GIA_BH", "LOW", `Đơn giá ${money(l.unit_price)} vượt mức thanh toán BHYT ${money(maxBh)} của ${l.item_code} trên danh mục thầu.`, l.quantity !== null && l.quantity > 0 ? (l.unit_price - maxBh) * l.quantity : null));
       if (active.length > 1 && (m.multiple_prices || new Set(active.map((r) => lc(r.nha_thau))).size > 1)) {
         out.push(mk(l, "VTYT_OVERLAP_TENDER_MULTI_PRICE", "LOW", `${l.item_code} có ${active.length} giai đoạn thầu cùng hiệu lực${d ? ` ngày ${dmy(d)}` : ""}: ${active.map((r) => `${r.so_qd_thau ?? "?"} (${r.don_gia !== null ? money(r.don_gia) : "chưa có giá"}${r.nha_thau ? `, ${r.nha_thau}` : ""})`).join("; ")}.`));
       }
