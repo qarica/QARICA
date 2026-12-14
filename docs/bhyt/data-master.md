@@ -4,6 +4,9 @@ Sinh tự động 12/2026 từ `src/lib/bhyt-xml-fields.ts`. Tổng 482 dòng ch
 **Cảnh báo:** "có tham chiếu" chỉ là tìm tên, KHÔNG chứng minh parser/engine kiểm đúng. Mức "đã kiểm đúng" phải đối chiếu từng chỉ tiêu (chưa làm). Nguồn 6 (Cảnh báo trên phần HIS) liệt kê 232 tên trường XML1–XML15; 8 tên không có trong mã: DON_GIA_TT, MA_DUONG_DUNG, MA_LYDO_VVIEN, MA_NOI_CHUYEN, MIEN_CUNG_CT, TEN_BENH, TINH_TRANG_RV, T_NGOAIDS.
 
 
+## 8 tên trường nguồn 6 không có trong mã (đã đối chiếu 12/2026)
+`DON_GIA_TT`, `MA_DUONG_DUNG`, `MA_LYDO_VVIEN`, `MA_NOI_CHUYEN`, `MIEN_CUNG_CT`, `TEN_BENH`, `TINH_TRANG_RV`, `T_NGOAIDS`: cũng KHÔNG có trong bảng chuẩn XML 16 bảng (QĐ 3176/3556) → là tên cũ/viết khác của chuẩn trước. Tương đương hiện hành: MA_LYDO_VVIEN → MA_DOITUONG_KCB; MA_NOI_CHUYEN → MA_NOI_DI/MA_NOI_DEN; MA_DUONG_DUNG → DUONG_DUNG; DON_GIA_TT → DON_GIA_BV/DON_GIA_BH. `MIEN_CUNG_CT`, `T_NGOAIDS`, `TEN_BENH`, `TINH_TRANG_RV` chưa xác định được trường tương đương — NEED_SOURCE_CONFIRMATION. Không tạo quy tắc dựa trên tên cũ.
+
 ## Phân loại phạm vi theo bảng (quyết định 12/2026 — chưa phải đối chiếu từng dòng với văn bản gốc)
 | Bảng | Vai trò với giám định chi phí | Quyết định |
 |---|---|---|

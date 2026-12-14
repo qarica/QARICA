@@ -72,3 +72,7 @@ Các chủ đề trong sổ tay CHƯA có quy tắc tương ứng (đối chiế
 Thêm: tuổi tối thiểu cetirizin (<6) và loratadin (<2) vào `DRUG_SAFETY_AGE` (HDSD, MEDIUM); `LAB_INTERVAL_LIVER_ENZYME_90D_CHRONIC`; `LAB_NEED_SCC_NOT_CERVIX_LUNG_CANCER`; `LAB_NEED_FROZEN_SECTION_NO_SURGERY`; `LAB_NEED_EEG_NO_NEURO_DX`.
 Gỡ: `DRUG_INDIC_CEFTAZIDIME_AVIBACTAM_NOT_COVID` (ICD U07.1 là chỉ định bất thường, văn bản gốc không đọc được → BLOCKED, không để cảnh báo dễ sai). Siết regex fentanyl (chỉ miếng dán) và ghi rõ pemetrexed C34 gồm cả ung thư phổi tế bào nhỏ.
 Chưa làm từ nguồn 3: KS ngoại trú ≥2 đợt/quý (cần gộp theo bệnh nhân + quý), CT bụng rộng rãi (mơ hồ), cặp kháng histamin cùng ngày, "thuốc hàm lượng ít cạnh tranh" (nguồn ghi "xem xét"/"bỏ"), các nhóm giường hồi sức/đẻ/phaco, PHCN/YHCT theo bệnh. Tổng quy tắc 296.
+
+## Nguồn 5 và Phụ lục 9 — đọc 12/2026
+- Nguồn 5 "DVKT – ICD 10 trong thanh toán BHYT": đọc toàn bộ 265,492 ký tự (sheet chỉ định CLS theo bệnh lý ngoại trú + sheet nội trú; ~48 mục CLS). Là ánh xạ chỉ định CLS–ICD theo hướng dẫn điều trị (QĐ BYT), chỉ vài mục viện dẫn TT 35/2016 hay TT 50/2017 (HbA1c, CRP). QUYẾT ĐỊNH: không tạo quy tắc "CLS không có ICD phù hợp" hàng loạt từ nguồn này (căn cứ hướng dẫn điều trị, dễ báo sai); các mục có căn cứ thanh toán (HbA1c 90 ngày, CRP/Procalcitonin, Troponin, AFP, acid uric) đã có quy tắc. Class: hướng dẫn chuyên môn.
+- Phụ lục 9 nguồn 1: đọc toàn bộ 48 chuyên đề; ánh xạ ngữ nghĩa trong `docs/bhyt/pl9-matrix.md` (COVERED 23, PARTIAL 11, NOT_DONE 10, EXTERNAL 2, BLOCKED 1, NOT_EXECUTABLE 1).
