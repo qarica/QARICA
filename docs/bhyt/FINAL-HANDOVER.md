@@ -44,3 +44,8 @@ Postgres cục bộ: `initdb` + `pg_ctl` (xem `scripts/bhyt-db/`), áp stub + mi
 
 **Còn hạn chế (trung thực):** UI chưa test trên trình duyệt; test hai tổ chức mới ở tầng DB; hạn mức theo ngày >3,5 MB vẫn bị bỏ qua có báo; tổng bằng chứng cửa sổ cross có thể đếm trùng dòng chồng lấn (không ảnh hưởng trạng thái); 251/279 quy tắc chưa xác minh pháp lý; PL3 QĐ 5937 không đọc được; nghiệp vụ P1 (amoxi-clav, Famotidin, fluoroquinolone, gene/GPB/H. pylori, CT/MRI, thở máy/oxy, hóa chất, PHCN, HSTC/HSCC, Phaco, YHCT, ngày giường quanh PT) và rà soát công thức tiền rủi ro theo từng quy tắc CHƯA làm; migration 000003–000007 chưa áp lên production.
 **Không merge**: chưa đủ cổng an toàn (xem trên); PR #839 giữ DRAFT.
+
+## Đính chính 14/12/2026 (cuối lượt)
+- Câu "nghiệp vụ P1 CHƯA làm" ở trên quá tuyệt đối: nhiều chuyên đề đã có logic từ các lượt trước (xem `p1-coverage-matrix.md`), nhưng CHƯA được rà soát ngữ nghĩa đối chiếu văn bản gốc nên chưa nghiệm thu.
+- Mới: `bhyt-amount-guard.ts` (tiền nguy cơ không vượt thành tiền dòng, NaN/âm→null, có ghi chú); `finalize` không còn cắt `failed` bằng `min` — bằng chứng mâu thuẫn được giữ nguyên + có lý do và bị máy chủ từ chối; test bất biến bằng chứng theo cửa sổ giường (3 seed).
+- Chưa làm trong lượt này: ma trận công thức tiền theo từng quy tắc, đọc các Excel chuyên đề còn lại, test hai tổ chức ở tầng API/RPC/Storage, kiểm UI trình duyệt, kiểm tra metadata production lần cuối, backup/restore.
