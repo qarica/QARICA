@@ -87,7 +87,7 @@ describe("ADMIN_OUTPATIENT_EXAM_ONLY", () => {
 });
 
 describe("ADMIN_STAFF_SAME_TIME_MULTI_PATIENT: người bệnh khác nhau chỉ theo mã người bệnh", () => {
-  const mk = (case_ref: string, patient_code: string | null) => ({ ...base, case_ref, patient_code, item_name: "Khám bệnh", performing_staff: "BS1", order_at: "2026-12-10T08:00" });
+  const mk = (case_ref: string, patient_code: string | null) => ({ ...base, case_ref, patient_code, item_name: "Khám bệnh", performing_staff: "BS1", exec_at: "2026-12-10T08:00" });
   const run = (ls: object[]) => runAdminChecks(ls as never).map((f) => f.rule_code);
   it("hai người bệnh khác nhau cùng phút → cảnh báo", () => expect(run([mk("A", "P1"), mk("B", "P2")])).toContain("ADMIN_STAFF_SAME_TIME_MULTI_PATIENT"));
   it("hai MA_LK cùng một người bệnh → không cảnh báo", () => expect(run([mk("A", "P1"), mk("B", "P1")])).not.toContain("ADMIN_STAFF_SAME_TIME_MULTI_PATIENT"));

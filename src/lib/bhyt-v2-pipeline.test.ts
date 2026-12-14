@@ -99,7 +99,7 @@ describe("T03 – quy tắc liên người bệnh được đánh giá trên to�
   const body: unknown[][] = [];
   for (let i = 1; i <= 40; i++) body.push([`LK${i}`, `BN${String(i).padStart(3, "0")}`, `S${i}`, "Siêu âm ổ bụng", i === 1 || i === 40 ? "202603010830" : `2026030113${String(i).padStart(2, "0")}`, i === 1 || i === 40 ? "BS1" : `BS${100 + i}`]);
   body.push(["LK99", "BN099", "XN1", "Định lượng Glucose", "202603010830", ""]); // không người thực hiện, không giường → không cần cho lượt cross
-  const run = (rows: unknown[][]) => runAdminChecks(parseReviewLines(rows).lines).filter((f) => f.rule_code === "ADMIN_STAFF_SAME_TIME_MULTI_PATIENT").length;
+  const run = (rows: unknown[][]) => runAdminChecks(parseReviewLines(rows.map((r, i) => (i === 0 ? [...r, "NGAY_TH_YL"] : [...r, r[4]]))).lines).filter((f) => f.rule_code === "ADMIN_STAFF_SAME_TIME_MULTI_PATIENT").length;
   it("chạy một lần thấy 1 phát hiện; chạy theo lô nhỏ BỎ SÓT; lượt cross toàn file khớp một lần", () => {
     const whole = run([header, ...body]);
     const chunks = chunkRows([header, ...body], { maxRows: 3 });
@@ -123,7 +123,7 @@ describe("lượt liên người bệnh chia theo họ quy tắc — không còn
   const body: unknown[][] = [];
   // 60 người bệnh; 3 bác sĩ trùng giờ với hai người bệnh khác nhau ở các lô khác nhau
   for (let i = 1; i <= 60; i++) body.push([`LK${i}`, `BN${String(i).padStart(3, "0")}`, `S${i}`, "Siêu âm ổ bụng", `2026030108${String(i % 20).padStart(2, "0")}`, `BS${(i % 20) + 1}`]);
-  const count = (rows: unknown[][]) => runAdminChecks(parseReviewLines(rows).lines).filter((f) => f.rule_code === "ADMIN_STAFF_SAME_TIME_MULTI_PATIENT").map((f) => `${f.performing_staff}|${f.order_date}|${f.case_ref}`).sort();
+  const count = (rows: unknown[][]) => runAdminChecks(parseReviewLines(rows.map((r, i) => (i === 0 ? [...r, "NGAY_TH_YL"] : [...r, r[4]]))).lines).filter((f) => f.rule_code === "ADMIN_STAFF_SAME_TIME_MULTI_PATIENT").map((f) => `${f.performing_staff}|${f.order_date}|${f.case_ref}`).sort();
   it("tổng các lượt chia theo người = một lần chạy toàn file, kể cả khi mỗi lượt rất nhỏ và khi đảo thứ tự dòng", () => {
     const whole = count([header, ...body]);
     expect(whole.length).toBeGreaterThan(0);
@@ -158,7 +158,7 @@ describe("người thực hiện có quá nhiều dòng: cắt theo ngày thay v
   // 1 bác sĩ, 12 ngày, mỗi ngày 6 dòng; có trùng giờ giữa 2 người bệnh trong cùng ngày
   const body: unknown[][] = [];
   for (let d = 1; d <= 12; d++) for (let k = 0; k < 6; k++) body.push([`LK${d}_${k}`, `BN${d}_${k}`, `S${d}${k}`, "Siêu âm ổ bụng", `202603${String(d).padStart(2, "0")}08${k % 3}0`, "BS1"]);
-  const count = (rows: unknown[][]) => runAdminChecks(parseReviewLines(rows).lines).filter((f) => f.rule_code === "ADMIN_STAFF_SAME_TIME_MULTI_PATIENT").map((f) => `${f.performing_staff}|${f.order_date}|${f.case_ref}`).sort();
+  const count = (rows: unknown[][]) => runAdminChecks(parseReviewLines(rows.map((r, i) => (i === 0 ? [...r, "NGAY_TH_YL"] : [...r, r[4]]))).lines).filter((f) => f.rule_code === "ADMIN_STAFF_SAME_TIME_MULTI_PATIENT").map((f) => `${f.performing_staff}|${f.order_date}|${f.case_ref}`).sort();
   it("không skipped; hợp các phần = toàn file", () => {
     const whole = count([header, ...body]);
     expect(whole.length).toBeGreaterThan(0);

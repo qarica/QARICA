@@ -58,3 +58,11 @@ Postgres cục bộ: xem `scripts/bhyt-db/` (initdb + pg_ctl, stub auth, áp mig
 - Nguồn 3, 4 (phần parse được), 5, Phụ lục 9 đã đọc; ma trận PL9: `pl9-matrix.md`. Nguồn 4 còn dòng chưa tách; nguồn 5 là hướng dẫn điều trị → không sinh quy tắc hàng loạt.
 - Tiền: đọc MA_PTTT (≠1 → tiền null) và T_TRANTT; ưu tiên THANH_TIEN_BH; sửa công thức quá-số-lần theo từng dòng (`bhyt-excess.ts`) + test độc lập. Công thức giường/khám/giá trần vẫn NOT_DONE.
 - Data Master: phân loại phạm vi bảng XML (G/B/N), 8 tên trường cũ của nguồn 6 giải thích.
+
+## Cập nhật sau kiểm toán HEAD 4c0d47aa (12/2026)
+- Giường nhiều khoa: công thức tổng (đề nghị − ½(cao+thấp), ≥3 khoa chỉ khoa > 4 giờ) là số duy nhất có căn cứ; phân bổ về dòng bằng `allocateIntegral` (tổng đúng, ≤ thành tiền dòng, độc lập thứ tự). Công thức "thành tiền − ½ đơn giá" từng dòng đã bỏ (xem money-formula-matrix §8).
+- `?? 1` ở quy tắc đếm: chuyển sang cận dưới (§7). `cross-partition span` và `BED_OVER_CAPACITY` giữ (lý do ghi trong §7).
+- Khái niệm tiền BV/BH/quỹ/cùng chi trả/tự trả: `bhyt-money.ts` (§9); `TYLE_TT_BH` không còn bị nhận nhầm là `TYLE_TT_DV`.
+- PL9: COVERED còn 3/48 theo tiêu chí chặt, 20 IMPLEMENTED_UNVERIFIED (xem pl9-matrix.md).
+- `ADMIN_STAFF_SAME_TIME_MULTI_PATIENT` dùng giờ thực hiện NGAY_TH_YL.
+- CHƯA làm (NOT_DONE): đối chiếu ngữ nghĩa 453 chuyên đề, đọc hết nguồn 4, Data Master từng trường, tinh chỉnh quy tắc thuốc Oxycodon/Peginterferon/Alendronat/Cetirizin/Loratadin, evidence xuyên lô mở rộng, kiểm thử bảo mật hai tổ chức/API/RPC/Storage, UI, backup/restore, tương thích migration, đồng bộ T01-T18-status.md/rule-master-changelog.md/DEPLOY-ROLLBACK.md.

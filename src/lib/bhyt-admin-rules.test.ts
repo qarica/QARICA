@@ -13,11 +13,15 @@ describe("PL9 hành chính", () => {
   });
   it("một người thực hiện cùng thời điểm cho hai người bệnh", () => {
     // Người bệnh khác nhau xác định bằng mã người bệnh (MA_BN), không bằng MA_LK.
-    const o = { performing_staff: "BS A", order_at: "2026-03-01T08:30" };
+    const o = { performing_staff: "BS A", exec_at: "2026-03-01T08:30" };
     expect(rules([L("Siêu âm ổ bụng", { ...o, case_ref: "A", patient_code: "BN_A" }), L("Siêu âm tim", { ...o, case_ref: "B", patient_code: "BN_B" })])).toEqual(["ADMIN_STAFF_SAME_TIME_MULTI_PATIENT"]);
     expect(rules([L("Siêu âm ổ bụng", { ...o, case_ref: "A", patient_code: "BN_A" }), L("Siêu âm tim", { ...o, case_ref: "A", patient_code: "BN_A" })])).toEqual([]);
-    expect(rules([L("Siêu âm ổ bụng", { ...o, case_ref: "A", patient_code: "BN_A" }), L("Siêu âm tim", { ...o, case_ref: "B", patient_code: "BN_B", order_at: "2026-03-01T09:30" })])).toEqual([]);
+    expect(rules([L("Siêu âm ổ bụng", { ...o, case_ref: "A", patient_code: "BN_A" }), L("Siêu âm tim", { ...o, case_ref: "B", patient_code: "BN_B", exec_at: "2026-03-01T09:30" })])).toEqual([]);
     expect(rules([L("Định lượng Glucose", { ...o, case_ref: "A", patient_code: "BN_A" }), L("Định lượng Ure", { ...o, case_ref: "B", patient_code: "BN_B" })])).toEqual([]);
+  });
+  it("giờ CHỈ ĐỊNH trùng nhưng không có giờ THỰC HIỆN → không kết luận (không thay giờ chỉ định cho giờ thực hiện)", () => {
+    const o = { performing_staff: "BS A", order_at: "2026-03-01T08:30" };
+    expect(rules([L("Siêu âm ổ bụng", { ...o, case_ref: "A", patient_code: "BN_A" }), L("Siêu âm tim", { ...o, case_ref: "B", patient_code: "BN_B" })])).toEqual([]);
   });
   it("công khám vượt 65 lượt/ngày của một bàn khám", () => {
     const many = (k: number) => Array.from({ length: k }, (_, i) => L("Khám bệnh", { case_ref: `K${i}`, performing_staff: "BS A" }));

@@ -96,12 +96,12 @@ export function runAdminChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Fin
     if (named.length && named.length === g.length && named.every((l) => EXAM.test(norm(l)))) out.push(mk(named[0], "ADMIN_OUTPATIENT_EXAM_ONLY", "LOW", `Loại KCB ${first.visit_type} (điều trị ngoại trú) nhưng ca chỉ có ${named.length} dòng công khám, không có thuốc/dịch vụ điều trị.`));
   }
 
-  // Một người thực hiện, cùng thời điểm (đến phút), từ hai người bệnh trở lên.
+  // Một người thực hiện, cùng thời điểm THỰC HIỆN (NGAY_TH_YL đến phút), từ hai người bệnh trở lên. Giờ chỉ định (NGAY_YL) không thay được giờ thực hiện.
   const slots = new Map<string, ReviewLine[]>();
   for (const l of lines) {
-    if (l.performing_staff && HANDS_ON.test(norm(l))) { if (!l.order_at || l.order_at.length <= 10) R.noData("ADMIN_STAFF_SAME_TIME_MULTI_PATIENT", "Thiếu giờ thực hiện đến phút"); else if (!l.patient_code) R.noData("ADMIN_STAFF_SAME_TIME_MULTI_PATIENT", "Thiếu mã người bệnh"); else R.ok("ADMIN_STAFF_SAME_TIME_MULTI_PATIENT"); }
-    if (!l.performing_staff || !l.order_at || l.order_at.length <= 10 || !HANDS_ON.test(norm(l))) continue;
-    const k = `${l.performing_staff.trim().toLowerCase()}|${l.order_at}`;
+    if (l.performing_staff && HANDS_ON.test(norm(l))) { if (!l.exec_at || l.exec_at.length <= 10) R.noData("ADMIN_STAFF_SAME_TIME_MULTI_PATIENT", "Thiếu giờ THỰC HIỆN đến phút (NGAY_TH_YL); không thay bằng giờ chỉ định NGAY_YL"); else if (!l.patient_code) R.noData("ADMIN_STAFF_SAME_TIME_MULTI_PATIENT", "Thiếu mã người bệnh"); else R.ok("ADMIN_STAFF_SAME_TIME_MULTI_PATIENT"); }
+    if (!l.performing_staff || !l.exec_at || l.exec_at.length <= 10 || !HANDS_ON.test(norm(l))) continue;
+    const k = `${l.performing_staff.trim().toLowerCase()}|${l.exec_at}`;
     slots.set(k, [...(slots.get(k) ?? []), l]);
   }
   for (let ls of slots.values()) {
@@ -110,7 +110,7 @@ export function runAdminChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Fin
     const cases = new Set(ls.map((l) => l.patient_code!.toLowerCase()));
     if (cases.size < 2) continue;
     const seen = new Set<string>();
-    for (const l of ls) { const c = l.patient_code!.toLowerCase(); if (seen.has(c)) continue; seen.add(c); if (seen.size > 1) out.push(mk(l, "ADMIN_STAFF_SAME_TIME_MULTI_PATIENT", "MEDIUM", `${l.performing_staff} thực hiện "${l.item_name}" lúc ${(l.order_at ?? "").replace("T", " ")} trong khi cùng thời điểm đã có ${cases.size} người bệnh khác nhau (thời điểm y lệnh làm gần đúng thời điểm thực hiện).`)); }
+    for (const l of ls) { const c = l.patient_code!.toLowerCase(); if (seen.has(c)) continue; seen.add(c); if (seen.size > 1) out.push(mk(l, "ADMIN_STAFF_SAME_TIME_MULTI_PATIENT", "MEDIUM", `${l.performing_staff} thực hiện "${l.item_name}" lúc ${(l.exec_at ?? "").replace("T", " ")} trong khi cùng thời điểm đã có ${cases.size} người bệnh khác nhau (thời điểm y lệnh làm gần đúng thời điểm thực hiện).`)); }
   }
 
   // Công khám của một bàn khám (người khám + khoa) trong một ngày.
@@ -145,5 +145,5 @@ export function dropDuplicateExamCapacity<T extends { rule_code: string; case_re
 
 /** Số dòng thao tác của quy tắc ADMIN_STAFF_SAME_TIME_MULTI_PATIENT không đánh giá được vì thiếu mã người bệnh. */
 export function countStaffSameTimeUnassessable(lines: ReviewLine[]): number {
-  return lines.filter((l) => l.performing_staff && l.order_at && l.order_at.length > 10 && HANDS_ON.test(norm(l)) && !l.patient_code).length;
+  return lines.filter((l) => l.performing_staff && l.exec_at && l.exec_at.length > 10 && HANDS_ON.test(norm(l)) && !l.patient_code).length;
 }
