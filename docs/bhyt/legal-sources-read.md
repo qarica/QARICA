@@ -59,7 +59,7 @@ Các chủ đề trong sổ tay CHƯA có quy tắc tương ứng (đối chiế
 | 3. Tổng hợp chuyên đề xuất toán BHYT.Lớp T10.2024 | 1uwpCYBCRy91mx3oZWM_sIoN-zadd1vj0 | CHƯA đọc (9,8 MB) | cần tải về và đọc theo sheet |
 | 4. Cài cảnh báo thuốc và ICD 10 | 1evJt2HmYdNLcVBFm7jP94G7EXxlr4oHl | đã dùng để sinh `bhyt-drug-safety-data.ts` (lượt trước); CHƯA đọc lại toàn bộ lượt này | — |
 | 5. DVKT - ICD 10 trong thanh toán BHYT | 1AZfBYKLrYPjsyrluKBcXB5-UoSGan9mP | CHƯA đọc lại lượt này (đã dùng ở lượt trước) | — |
-| 6. Cảnh báo trên phần HIS.sửa đổi | 1q4TPaFeFU-Xyl8GFqLn_M4fN14pL_o6z | CHƯA đọc | — |
+| 6. Cảnh báo trên phần HIS.sửa đổi | 1q4TPaFeFU-Xyl8GFqLn_M4fN14pL_o6z | toàn bộ văn bản (232.842 ký tự) | bảng kiểm tra XML1–XML15 theo từng trường (232 tên trường); đối chiếu mức TÊN TRƯỜNG: 224/232 có xuất hiện trong code XML/DQ/engine, 8 không xuất hiện: DON_GIA_TT, MA_DUONG_DUNG, MA_LYDO_VVIEN, MA_NOI_CHUYEN, MIEN_CUNG_CT, TEN_BENH, TINH_TRANG_RV, T_NGOAIDS. Có tên trường KHÔNG chứng minh đã có kiểm tra tương ứng; chưa rà từng điều kiện (định dạng, độ dài, miền giá trị) |
 | 7. Thuốc có ĐK thanh toán | 1Uw0XZVvp9v8PLszZean6m2HSQli81swK | toàn bộ (bản trích PL I TT 20/2022 + thuốc YDCT) | không thay văn bản gốc |
 
 **Phát hiện chính (PL7 của nguồn 1):** phần lớn chuyên đề thuốc dựa trên "Hướng dẫn sử dụng thuốc" (HDSD), không phải điều kiện thanh toán BHYT → chỉ cảnh báo chuyên môn. Đã làm trong lượt này: Moxifloxacin <18 tuổi (`DRUG_SAFETY_AGE`, MEDIUM, nguồn HDSD, thiếu ngày sinh → không kết luận). Ampicilin+sulbactam (PL7 #9) là hoạt chất KHÁC amoxicilin+sulbactam — chưa có quy tắc riêng, KHÔNG dùng căn cứ TT 20/2022 của amoxicilin+sulbactam cho hoạt chất này.
