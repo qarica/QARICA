@@ -62,3 +62,20 @@ Nguyên tắc: quy tắc dạng "vượt ngưỡng" chỉ kết luận khi cận
 - Số tiền duy nhất có căn cứ = TỔNG vượt của ngày (đề nghị − mức tối đa, không bù trừ ngầm). Phân bổ về dòng chỉ để gắn vào dòng nguồn: bước 1 chia cho khoa theo trọng số "phần thành tiền khoa vượt mức được phép của khoa" (không xác định được khoa cao/thấp nhất → theo thành tiền khoa); bước 2 chia trong khoa theo thành tiền dòng; phần dư làm tròn theo phần lẻ giảm dần, hòa theo khóa dòng (`allocateIntegral`, `bhyt-excess.ts`). Đảm bảo: Σ = round(tổng vượt), mỗi dòng ≤ thành tiền dòng, độc lập thứ tự dòng/phân vùng; không đủ cap → null (không cắt để che mâu thuẫn).
 - Test: `bhyt-bed-v3.test.ts` (SL 1 & 0,25; giá/tỷ lệ khác nhau; ≥ 3 khoa; nhiều dòng/khoa; mốc 240/241 phút; thiếu giờ; sai số làm tròn; đảo thứ tự; trùng mã giường khác khoa; dữ liệu thiếu/mâu thuẫn) và `bhyt-dvkt-money.test.ts` (`allocateIntegral`).
 - Lưu ý còn mở: tỷ lệ TYLE_TT_DV 50/33 (nằm ghép) chưa làm giảm mức tối đa của ngày (mức tối đa hiện là cận trên ⇒ thận trọng).
+
+## 9. Các khái niệm tiền — module `bhyt-money.ts` (12/2026)
+Công thức nguyên văn từ chuẩn dữ liệu (`docs/bhyt/xml-fields-3556.md`, đã đọc):
+| Khái niệm | Trường | Công thức chuẩn |
+|---|---|---|
+| Bệnh viện | THANH_TIEN_BV | SL × DON_GIA_BV × TYLE_TT_DV/100 |
+| BHYT công nhận | THANH_TIEN_BH | SL × DON_GIA_BH × TYLE_TT_DV/100 × TYLE_TT_BH/100 |
+| Quỹ BHYT | T_BHTT | THANH_TIEN_BV × TYLE_TT_BH/100 × MUC_HUONG/100 (nguyên văn) |
+| Người bệnh cùng chi trả | T_BNCCT | THANH_TIEN_BH × MUC_HUONG_BH/100 − T_BHTT (tổng ≤ 6 TLCS; vượt thì phần dư chuyển về T_BHTT khi tham gia BHYT ≥ 5 năm liên tục — cấp XML1) |
+| Người bệnh tự trả | T_BNTT | THANH_TIEN_BV − T_BHTT − T_BNCCT |
+| Nguồn khác | T_NGUONKHAC | giảm trừ lần lượt T_BNTT, T_BNCCT, T_BHTT |
+| Mức hưởng | MUC_HUONG | MUC_HUONG_BH/100 × MUC_HUONG_THE/100 (THE ∈ {80,95,100}; BH theo PL1 QĐ 3276: 100 đúng tuyến, 40/50/… trái tuyến) |
+Nay đọc vào ReviewLine: `hospital_amount`, `fund_paid`, `copay`, `patient_paid`, `other_source`, `bh_ratio` (TYLE_TT_BH — đặt TRƯỚC `pay_ratio` trong bảng bí danh để cột TYLE_TT_BH không bị nhận nhầm là TYLE_TT_DV), cùng `amount` (ưu tiên THANH_TIEN_BH) và `benefit_rate` (MUC_HUONG).
+- `amount_at_risk` của mọi quy tắc = phần THANH_TIEN_BH nghi vấn (KHÔNG phải số quỹ phải thu hồi, không phải giá bệnh viện).
+- `annotateFund` (route import, sau guard): khi dòng có T_BHTT và THANH_TIEN_BH nhất quán, ghi thêm vào mô tả "Quỹ BHYT ước tính = tiền nghi vấn × T_BHTT/THANH_TIEN_BH"; dòng không nhất quán (T_BHTT+T_BNCCT+T_BNTT+T_NGUONKHAC ≠ THANH_TIEN_BV quá 1 đồng, hoặc T_BHTT > THANH_TIEN_BH) bị bỏ qua và đếm `fund_estimate.line_money_mismatch` trong summary. KHÔNG đổi `amount_at_risk` (không migration/schema).
+- Chưa làm (NOT_DONE): kiểm tra MUC_HUONG theo mã đối tượng/tuyến (cần PL1 QĐ 3276 + hồ sơ thẻ ở XML1), kiểm tra công thức T_BHTT cho từng dòng như quy tắc XML_*, trần giá theo hạng bệnh viện (cần danh mục giá), xác định phiên bản T_TRANTT áp dụng theo ngày.
+- Tiền khám: `EXAM_SECOND_SPECIALTY_FULL_PRICE` = thành tiền dòng × (1 − 0,3/tỷ lệ) — tính trên THANH_TIEN_BH đã gồm TYLE_TT_DV nên đúng với 30% giá khám; thang 100/30/10/0 theo lần khám (QĐ 3556) chỉ kiểm ở quy tắc này cho lần 2 (lần 3–6 NOT_DONE).
