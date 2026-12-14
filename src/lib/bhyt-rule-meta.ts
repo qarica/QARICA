@@ -1098,6 +1098,7 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "config": "ma_chuyen_de=DV_KH; chi_phi=DV; sai_sot=KH; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_CHEST_DRAIN_REPEAT"
  },
  "DVKT_CORONARY_SUPPORT": { "topic": "DV_DL", "config": "ma_chuyen_de=DV_DL; nguon_1=3.27; pham_vi=cung_ca; chi_kiem_tra_du_lieu=true" },
+ "DVKT_SWALLOW_VISIT_COUNT": { "topic": "DV_KC", "config": "ma_chuyen_de=DV_KC; nguon_1=3.78; pham_vi=ma_lk; don_vi=lan; nguong_doi_chieu=5" },
  "DVKT_SWALLOW_SUPPORT": { "topic": "DV_DL", "config": "ma_chuyen_de=DV_DL; nguon_1=3.78; pham_vi=cung_ca; chi_kiem_tra_du_lieu=true" },
  "DVKT_LUNG_SUPPORT": { "topic": "DV_DL", "config": "ma_chuyen_de=DV_DL; nguon_1=3.84; pham_vi=cung_ca; chi_kiem_tra_du_lieu=true" },
  "DVKT_SLEEP_SUPPORT": { "topic": "DV_DL", "config": "ma_chuyen_de=DV_DL; nguon_1=3.88; pham_vi=cung_ca; chi_kiem_tra_du_lieu=true" },

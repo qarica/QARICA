@@ -379,3 +379,11 @@ describe("Biên khoảng ICD nạp từ file", () => {
     expect(r.rules).toEqual([]);
   });
 });
+
+it("tập nuốt từ XML cần đúng mã lượt, đơn vị và ngày thực hiện", () => {
+  const rows = [["MA_LK", "MA_DICH_VU", "TEN_DICH_VU", "DON_VI_TINH", "SO_LUONG", "NGAY_VAO", "NGAY_TH_YL"],
+    ["A", "X", "Tập nuốt", "Lần", "6", "202501011200", "202501021230"]];
+  expect(parseReviewLines(rows).lines[0]).toMatchObject({ visit_id: "A", order_date: null, unit_name: "Lần", quantity: 6, exec_date: "2025-01-02", admit_date: "2025-01-01" });
+  rows[0][0] = "MA_HSBA";
+  expect(parseReviewLines(rows).lines[0].visit_id).toBeUndefined();
+});

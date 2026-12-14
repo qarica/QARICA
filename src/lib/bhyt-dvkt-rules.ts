@@ -86,6 +86,7 @@ const supportGuides = Object.fromEntries(supportChecks.map(({ code, title, evide
 
 export const DVKT_RULE_CODES = { ...Object.fromEntries(PAIR_RULES.map((r) => [`DVKT_PAIR_${r.id}`, r.label])),
   ...Object.fromEntries(supportChecks.map(({ code, title }) => [code, title])),
+  DVKT_SWALLOW_VISIT_COUNT: "Tập nuốt — đối chiếu số lần trong lượt khám chữa bệnh",
   DVKT_SEX_MISMATCH: "DVKT không phù hợp giới tính",
   DVKT_OBSTETRIC_MONITOR_REPEAT: "Monitoring sản khoa nhiều hơn 1 lần/ngày",
   DVKT_CHEST_DRAIN_REPEAT: "Hút dẫn lưu màng phổi áp lực âm nhiều hơn 1 lần/ngày",
@@ -102,6 +103,7 @@ export const DVKT_RULE_CODES = { ...Object.fromEntries(PAIR_RULES.map((r) => [`D
 } as Record<string, string>;
 export const DVKT_RULE_GUIDE: Record<string, { title: string; todo: string }> = { ...Object.fromEntries(PAIR_RULES.map((r) => [`DVKT_PAIR_${r.id}`, { title: r.label, todo: r.todo }])), ...PTTT_CDHA_RULE_GUIDE, ...LAB_DRUG_RULE_GUIDE, ...ADMIN_RULE_GUIDE, ...REFERENCE_RULE_GUIDE, ...TENDER_RULE_GUIDE, ...REFERRAL_RULE_GUIDE,
   ...supportGuides,
+  DVKT_SWALLOW_VISIT_COUNT: { title: DVKT_RULE_CODES.DVKT_SWALLOW_VISIT_COUNT, todo: "Đối chiếu số lần tập nuốt, hồ sơ rối loạn nuốt và phạm vi lượt khám chữa bệnh với mục 39 Danh mục 2. Chưa xác định số tiền." },
   DVKT_SEX_MISMATCH: { title: DVKT_RULE_CODES.DVKT_SEX_MISMATCH, todo: "Kiểm tra giới tính mã hóa hoặc dịch vụ chỉ định nhầm người bệnh; sửa trên HIS." },
   DVKT_OBSTETRIC_MONITOR_REPEAT: { title: DVKT_RULE_CODES.DVKT_OBSTETRIC_MONITOR_REPEAT, todo: "Chỉ thanh toán 01 lần monitoring sản khoa mỗi ngày y lệnh; bỏ các lần thừa." },
   DVKT_CHEST_DRAIN_REPEAT: { title: DVKT_RULE_CODES.DVKT_CHEST_DRAIN_REPEAT, todo: "Hút dẫn lưu liên tục tính 01 lần/ngày y lệnh; bỏ các lần thừa." },
@@ -118,6 +120,8 @@ const MALE_ONLY = /\b(tuyen tien liet|tinh hoan|tinh hoang|biu|duong vat|bao quy
 const norm = (l: ReviewLine) => normHeader(l.item_name ?? "");
 const amountOf = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
 const genderOf = (g: string | null | undefined): "M" | "F" | null => { const t = normHeader(g ?? ""); return t === "1" || t === "nam" ? "M" : t === "2" || t === "nu" ? "F" : null; };
+const validDay = (day?: string | null): day is string => !!day && /^\d{4}-\d{2}-\d{2}$/.test(day) &&
+  Number.isFinite(Date.parse(day)) && new Date(day).toISOString().slice(0, 10) === day;
 const sameDay = (a: ReviewLine, b: ReviewLine) => !!a.order_date && !!b.order_date && a.order_date.slice(0, 10) === b.order_date.slice(0, 10);
 const mk = (l: ReviewLine, rule_code: string, risk: FindingDraft["risk_level"], description: string, amount: number | null = amountOf(l)): FindingDraft => ({
   line_id: l.line_id ?? null, case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code, issue_type: "CAN_LAM_SANG_LAP", risk_level: risk, item_code: l.item_code, item_name: l.item_name,
@@ -127,7 +131,7 @@ const mk = (l: ReviewLine, rule_code: string, risk: FindingDraft["risk_level"], 
 export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder): FindingDraft[] {
   const out: FindingDraft[] = [];
   const R = rec ?? new EvidenceRecorder();
-  R.ran(...supportChecks.map((check) => check.code));
+  R.ran("DVKT_SWALLOW_VISIT_COUNT", ...supportChecks.map((check) => check.code));
   R.ran(...PAIR_RULES.map((p) => `DVKT_PAIR_${p.id}`), "DVKT_SEX_MISMATCH", "DVKT_OBSTETRIC_MONITOR_REPEAT", "DVKT_CHEST_DRAIN_REPEAT", "DVKT_BIOPSY_WITHOUT_PATHOLOGY", "DVKT_CATHETER_IN_SURGERY", "DVKT_CESAREAN_DRESSING_OVER_3", "DVKT_HDF_ONLINE_FREQUENCY");
   const byCase = new Map<string, ReviewLine[]>();
   for (const l of lines) { const k = l.case_ref.toLowerCase(); byCase.set(k, [...(byCase.get(k) ?? []), l]); }
@@ -148,6 +152,30 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Find
         : keyed.some(({ k }) => check.procedure.test(k));
       if (found) R.ok(check.code, targets.length);
       else R.noData(check.code, `Chưa thấy ${check.evidence} trong dữ liệu cùng ca. Cần đối chiếu hồ sơ.`, targets.length);
+    }
+    // Nguồn 1, 3.78. Kiểm tra số lần kê khai, không suy ra số tiền hay chẩn đoán.
+    const swallow = keyed.filter(({ k }) => k === "tap nuot").map(({ l }) => l);
+    if (swallow.length) {
+      const code = "DVKT_SWALLOW_VISIT_COUNT";
+      const first = swallow[0];
+      const admission = first.admit_date;
+      const quantity = swallow.reduce((sum, l) => sum + (l.quantity ?? 0), 0);
+      const consistent = !!first.visit_id && first.visit_id === first.case_ref &&
+        g.every(l => l.visit_id === first.visit_id && l.case_ref === first.case_ref) &&
+        new Set(g.map(l => l.patient_code?.trim()).filter(Boolean)).size <= 1;
+      if (!consistent) R.noData(code, "Chưa xác định duy nhất một lượt khám chữa bệnh");
+      else if (!validDay(admission) || admission < "2025-01-01" ||
+        !swallow.every(l => l.admit_date === admission && validDay(l.exec_date) && l.exec_date >= admission &&
+          (!l.discharge_date || (validDay(l.discharge_date) && l.exec_date <= l.discharge_date)))) {
+        R.noData(code, "Cần ngày vào và ngày thực hiện hợp lệ trong giai đoạn đối chiếu từ 01/01/2025");
+      } else if (!Number.isSafeInteger(quantity) || !swallow.every(l =>
+        normHeader(l.unit_name ?? "") === "lan" && Number.isSafeInteger(l.quantity) && (l.quantity ?? 0) > 0)) {
+        R.noData(code, "Cần số lượng nguyên dương và đơn vị lần cho mọi dòng tập nuốt");
+      } else {
+        R.ok(code);
+        if (quantity > 5) out.push(mk(first, code, "LOW",
+          `Ghi nhận ${quantity} lần tập nuốt trong một lượt, vượt mốc 5 lần cần đối chiếu. Kiểm tra hồ sơ và các dòng trùng trước khi kết luận.`, null));
+      }
     }
     for (const rule of PAIR_RULES) {
       const skipCompanion = !companionWanted(rule);

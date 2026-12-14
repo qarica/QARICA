@@ -45,3 +45,9 @@ Không xóa quy tắc nào. Quy tắc có căn cứ đã đối chiếu văn b�
 - **Tiền**: `MA_PTTT ≠ 1` → tiền null; `amount` ưu tiên THANH_TIEN_BH, ghi `amount_basis`; ước tính quỹ BHYT chỉ khi basis BH + nhất quán đầy đủ (money-formula-matrix §9–10).
 - **Dữ liệu**: nạp `DUONG_DUNG`, `DANG_BAO_CHE`, `HAM_LUONG`, `DON_VI_TINH`, `TAI_SU_DUNG`, `TT_THAU`, `T_BHTT`, `T_BNCCT`, `T_BNTT`, `T_NGUONKHAC`, `TYLE_TT_BH`, `THANH_TIEN_BV`; `docs/bhyt/data-master-fields.md` liệt kê từng chỉ tiêu.
 - **Không có thay đổi số quy tắc** ở các lượt sửa logic sau mốc 297.
+
+## Đợt tiếp theo PR #839 ngày 14/12/2026
+
+- 302 mã, thêm bốn kiểm tra dữ liệu và DVKT_SWALLOW_VISIT_COUNT (3.78). Cả năm mới đối chiếu một phần căn cứ. Xem legal-sources-read.md.
+- Tách ngày thực hiện khỏi ngày y lệnh khi file chỉ có NGAY_TH_YL. Không dùng mã bệnh án thay MA_LK trong giới hạn tập nuốt.
+- Các khoảng ICD mới lưu đúng phần thập phân. So sánh ngoại tuyến trên hai bản Excel hướng dẫn cho thấy file thuốc không đổi, còn file DVKT có khác biệt tại K85–K86.1 và E10.1–E14.1. Chưa xác định phiên bản file trùng dữ liệu đang chạy. Không tự nạp lại hoặc sửa dữ liệu cũ.
