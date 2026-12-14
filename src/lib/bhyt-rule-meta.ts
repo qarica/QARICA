@@ -757,6 +757,10 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "CD_TK",
   "config": "ma_chuyen_de=CD_TK; chi_phi=CD; sai_sot=TK; nhom=pttt_cdha; can_cu=TT35_2016_TT39_2024_chuyen_de; ma_quy_tac=CDHA_CT64_MULTI_PER_DAY"
  },
+ "DVKT_CHEMO_INPATIENT_OUTPATIENT_PRICE": {
+  "topic": "DV_AG",
+  "config": "ma_chuyen_de=DV_AG; chi_phi=DV; sai_sot=AG; nhom=pttt_cdha; ma_quy_tac=DVKT_CHEMO_INPATIENT_OUTPATIENT_PRICE; can_cu=TT22_2023_PL3_STT1181_1182"
+ },
  "CDHA_CT_CONTRAST_WITHOUT_DRUG": {
   "topic": "CD_TK",
   "config": "ma_chuyen_de=CD_TK; chi_phi=CD; sai_sot=TK; nhom=pttt_cdha; can_cu=TT35_2016_TT39_2024_chuyen_de; ma_quy_tac=CDHA_CT_CONTRAST_WITHOUT_DRUG"

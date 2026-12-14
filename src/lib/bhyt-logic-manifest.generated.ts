@@ -9,7 +9,7 @@ export const LOGIC_MANIFEST: Record<string, string> = {
   "src/lib/bhyt-inpatient-rules.ts": "1acbf55f90001875",
   "src/lib/bhyt-reference-rules.ts": "131df9c82a9df3de",
   "src/lib/bhyt-admin-rules.ts": "14c06bf7b96fbb18",
-  "src/lib/bhyt-pttt-cdha-rules.ts": "de33db8291e1e5d1",
+  "src/lib/bhyt-pttt-cdha-rules.ts": "b2c4f356974c2e44",
   "src/lib/bhyt-vtyt-tender-rules.ts": "d8b2435b3e27f262",
   "src/lib/bhyt-interval-rules.ts": "f8bde4968b550b59",
   "src/lib/bhyt-shared-bed.ts": "818ed2969a642de3",
@@ -25,4 +25,4 @@ export const LOGIC_MANIFEST: Record<string, string> = {
   "src/lib/bhyt-excess.ts": "7eb9009b5ea52e70",
   "src/lib/bhyt-risk-aggregate.ts": "f4f54aeef889307b"
 };
-export const LOGIC_HASH = "8bf0bf99c336e4a0";
+export const LOGIC_HASH = "157075401dbb5a20";

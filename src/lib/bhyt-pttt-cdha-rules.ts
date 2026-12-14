@@ -52,6 +52,7 @@ export const PTTT_CDHA_RULE_CODES: Record<string, string> = {
   CDHA_US_AFTER_DELIVERY: "Siêu âm tử cung phần phụ/ổ bụng sau ngày đẻ",
   CDHA_CT64_MULTI_PER_DAY: "Chụp CT 64–128 dãy nhiều lần trong ngày y lệnh",
   CDHA_CT_CONTRAST_WITHOUT_DRUG: "Chụp CT có thuốc cản quang nhưng không tính tiền thuốc cản quang",
+  DVKT_CHEMO_INPATIENT_OUTPATIENT_PRICE: "Truyền hóa chất tĩnh mạch ở người bệnh nội trú áp mã giá ngoại trú",
   ...Object.fromEntries(INTERVALS.map((i) => [`CDHA_INTERVAL_${i.id}`, i.label])),
 };
 export const PTTT_CDHA_RULE_GUIDE: Record<string, { title: string; todo: string }> = {
@@ -59,6 +60,7 @@ export const PTTT_CDHA_RULE_GUIDE: Record<string, { title: string; todo: string 
   PTTT_ENDODONTIC_NO_XRAY: { title: PTTT_CDHA_RULE_CODES.PTTT_ENDODONTIC_NO_XRAY, todo: "Điều trị tủy răng phải có X-quang xác định hệ thống ống tủy; nếu không có phim thì điều chỉnh về giá hàn răng sâu ngà." },
   CDHA_US_AFTER_DELIVERY: { title: PTTT_CDHA_RULE_CODES.CDHA_US_AFTER_DELIVERY, todo: "Siêu âm sau đẻ chỉ hợp lý khi có chỉ định riêng (băng huyết, nghi sót nhau...); không dùng tràn lan sau đẻ/mổ lấy thai." },
   CDHA_CT64_MULTI_PER_DAY: { title: PTTT_CDHA_RULE_CODES.CDHA_CT64_MULTI_PER_DAY, todo: "Chụp từ hai vị trí trở lên trong ngày thanh toán tối đa bằng giá chụp cắt lớp vi tính toàn thân; điều chỉnh về một dịch vụ." },
+  DVKT_CHEMO_INPATIENT_OUTPATIENT_PRICE: { title: PTTT_CDHA_RULE_CODES.DVKT_CHEMO_INPATIENT_OUTPATIENT_PRICE, todo: "TT 22/2023/TT-BYT (17/11/2023), PL3: DVKT truyền hóa chất tĩnh mạch STT 1181 áp dụng cho người bệnh ngoại trú và có giá cao hơn STT 1182 của người bệnh nội trú. Mã 03.2793.1169 / 12.0368.1169 là mã giá ngoại trú (nguồn: bảng chuyên đề DV.AG.0003). Chỉ cảnh báo khi dòng thuộc ca nội trú (MA_LOAI_KCB = 3); số tiền chênh = giá ngoại trú − giá nội trú cần bảng giá, nên để trống." },
   CDHA_CT_CONTRAST_WITHOUT_DRUG: { title: PTTT_CDHA_RULE_CODES.CDHA_CT_CONTRAST_WITHOUT_DRUG, todo: "Theo TT 15/2018, chụp CT có thuốc cản quang thì tiền thuốc cản quang thanh toán riêng; không có thuốc cản quang thì điều chỉnh về giá chụp CT không thuốc." },
   ...Object.fromEntries(INTERVALS.map((i) => [`CDHA_INTERVAL_${i.id}`, { title: i.label, todo: `${i.basis}. Rà chỉ định thực tế của lần làm lại; nếu không có chỉ định đặc biệt thì giảm trừ.` }])),
 };
@@ -79,6 +81,15 @@ export function runPtttCdhaChecks(lines: ReviewLine[], rec?: EvidenceRecorder): 
   const byCase = new Map<string, ReviewLine[]>();
   for (const l of lines) { const k = l.case_ref.toLowerCase(); byCase.set(k, [...(byCase.get(k) ?? []), l]); }
   // Chỉ kiểm "có tính tiền thuốc cản quang" khi file thực sự có dòng thuốc cản quang ở đâu đó (nếu file không kèm thuốc thì không kết luận được).
+  // DV.AG.0003 (TT 22/2023/TT-BYT, PL3 STT 1181/1182): mã giá ngoại trú của truyền hóa chất TM không được dùng cho người bệnh nội trú.
+  const CHEMO_OUTPATIENT_CODES = new Set(["03.2793.1169", "12.0368.1169"]);
+  for (const l of lines) {
+    if (!CHEMO_OUTPATIENT_CODES.has(l.item_code.trim())) continue;
+    const vt = (l.visit_type ?? "").trim();
+    if (!/^\d+$/.test(vt)) { R.noData("DVKT_CHEMO_INPATIENT_OUTPATIENT_PRICE", "Dòng truyền hóa chất thiếu hoặc sai loại KCB (MA_LOAI_KCB), không biết nội/ngoại trú"); continue; }
+    R.ok("DVKT_CHEMO_INPATIENT_OUTPATIENT_PRICE");
+    if (Number(vt) === 3) out.push(mk(l, "DVKT_CHEMO_INPATIENT_OUTPATIENT_PRICE", "MEDIUM", `Mã ${l.item_code} (giá truyền hóa chất ngoại trú, TT 22/2023 PL3 STT 1181) ở ca nội trú (loại KCB 3); nội trú áp giá STT 1182. Cần đối chiếu mã giá đã áp; chênh lệch giá chưa tính vì thiếu bảng giá.`, null));
+  }
   const fileHasContrastDrug = lines.some((l) => CONTRAST_DRUG.test(norm(l)) && !/^chup/.test(norm(l)));
 
   for (const g of byCase.values()) {

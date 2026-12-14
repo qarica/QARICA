@@ -8,11 +8,11 @@ import type { ReviewLine } from "./bhyt-review-engine";
 
 const L = (name: string, o: Partial<ReviewLine> = {}): ReviewLine => ({ case_ref: "LK1", item_code: `C${Math.random()}`, item_name: name, quantity: 1, unit_price: 100, amount: 100, order_date: null, ...o } as ReviewLine);
 
-describe("V2 — catalog 304 quy tắc và mức bảo đảm", () => {
-  it("đủ 304 quy tắc, mỗi quy tắc có mức bảo đảm hợp lệ; quy tắc chưa xác minh không thành kết luận chắc chắn", () => {
+describe("V2 — catalog 305 quy tắc và mức bảo đảm", () => {
+  it("đủ 305 quy tắc, mỗi quy tắc có mức bảo đảm hợp lệ; quy tắc chưa xác minh không thành kết luận chắc chắn", () => {
     const cat = buildRuleCatalog();
-    expect(cat).toHaveLength(304);
-    expect(new Set(cat.map((r) => r.code)).size).toBe(304);
+    expect(cat).toHaveLength(305);
+    expect(new Set(cat.map((r) => r.code)).size).toBe(305);
     for (const r of cat) {
       expect(r.assurance).toEqual(ruleAssurance(r.code));
       if (r.assurance.verification === "NEEDS_VERIFICATION") expect(r.assurance.outcome).toBe("REVIEW_REQUIRED");
