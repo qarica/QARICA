@@ -13,6 +13,11 @@ Mục đích: lưu trạng thái để phiên sau tiếp tục ngay. Không ch�
 - Migration `20261214000001_bhyt_rls_view_permission_v1.sql` + test 2 tổ chức giả lập (60 PASS) — CHƯA áp production; bị thay bằng nghiêm hơn bởi `20261214000002_bhyt_api_only.sql`.
 - Tài liệu: PROJECT_STATUS, DEPLOYMENT_STATUS, MASTER_BACKLOG, NEXT_ACTIONS, SESSION_HANDOVER, `bhyt/audit-238-triage.md`, cập nhật `bhyt/T01-T18-status.md` (T15/T16/T17).
 
+## Kiểm thử migration cục bộ (14/12, Postgres 16 tạm, KHÔNG production)
+- Áp 20261214000001→000005 lên bản sao DB `t2`: không lỗi; chạy lại lần 2 (idempotent) không lỗi.
+- Quyền: `anon`/`authenticated` KHÔNG có SELECT trên `bhyt_review_findings` và KHÔNG có EXECUTE trên `bhyt_replace_limits`; chỉ `service_role` có.
+- GIỚI HẠN: bảng trong DB tạm là bản rút gọn (id, organization_id, v) nên CHƯA kiểm được hành vi RPC (rollback nguyên tử khi lô lỗi, khóa advisory, giới hạn kích thước) với cột thật. Cần staging có schema thật (hoặc supabase branch — tốn phí, chưa được duyệt). Không có migration "down": rollback = khôi phục từ `supabase db dump` trước khi áp.
+
 ## Quyết định
 - Giữ nhánh `kind=INSURER` (BHXH_*): đang được UI/báo cáo/dữ liệu cũ dùng.
 - Không suy diễn tiền khi thiếu căn cứ: cảnh báo ≠ xuất toán.
