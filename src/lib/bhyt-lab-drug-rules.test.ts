@@ -67,6 +67,24 @@ describe("PL7 thuốc", () => {
     expect(rules([L("Amoxicillin + sulbactam 1,5g", { icd: "J18.9" })])).not.toContain("DRUG_INDIC_AMOXICILLIN_SULBACTAM_INJ");
     expect(rules([L("Amoxicillin + sulbactam 1,5g", { icd: "K29" })])).toContain("DRUG_INDIC_AMOXICILLIN_SULBACTAM_INJ");
   });
+  it("PL7 #9/#2: ampicilin+sulbactam và cefotaxim cần ICD nhiễm khuẩn (khác hoạt chất amoxicilin+sulbactam); ca có phẫu thuật bị bỏ qua", () => {
+    expect(rules([L("Ampicilin + sulbactam 1,5g", { icd: "K29" })])).toContain("DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION");
+    expect(rules([L("Ampicilin + sulbactam 1,5g", { icd: "K29" })])).not.toContain("DRUG_INDIC_AMOXICILLIN_SULBACTAM_INJ");
+    expect(rules([L("Ampicilin + sulbactam 1,5g", { icd: "J18.9" })])).not.toContain("DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION");
+    expect(rules([L("Amoxicillin + sulbactam 1,5g", { icd: "J18.9" }), L("Ampicilin + sulbactam", { icd: "J18.9" })])).not.toContain("DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION");
+    expect(rules([L("Goldcefo 1g", { icd: "K29" })])).toContain("DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION");
+    expect(rules([L("Goldcefo 1g", { icd: "A41.9" })])).not.toContain("DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION");
+    expect(rules([L("Goldcefo 1g", { icd: "K29" }), L("Phẫu thuật cắt túi mật", { icd: "K29" })])).not.toContain("DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION");
+    expect(rules([L("Goldcefo 1g", { icd: null })])).toEqual([]);
+  });
+  it("PL7 #52/#56/#59: Gelactive Fort, Phalintop, Tioga — chống chỉ định theo HDSD", () => {
+    expect(rules([L("Phalintop", { icd: "E11.9" })])).toContain("DRUG_CONTRA_PHALINTOP_DIABETES_CONTRAINDICATED");
+    expect(rules([L("Phalintop", { icd: "K29" })])).not.toContain("DRUG_CONTRA_PHALINTOP_DIABETES_CONTRAINDICATED");
+    expect(rules([L("Tioga 400", { icd: "K83.0" })])).toContain("DRUG_CONTRA_TIOGA_CONTRAINDICATED");
+    expect(rules([L("Tioga 400", { icd: "K76.0" })])).not.toContain("DRUG_CONTRA_TIOGA_CONTRAINDICATED");
+    expect(rules([L("Gelactive Fort", { icd: "O14.1" })])).toContain("DRUG_CONTRA_GELACTIVE_FORT_CONTRAINDICATED");
+    expect(rules([L("Gelactive Fort", { icd: "K29" })])).not.toContain("DRUG_CONTRA_GELACTIVE_FORT_CONTRAINDICATED");
+  });
   it("không có ICD thì không báo thiếu chỉ định (không đủ dữ liệu)", () => {
     expect(rules([L("Glucosamin 1500mg", { icd: null })])).toEqual([]);
   });

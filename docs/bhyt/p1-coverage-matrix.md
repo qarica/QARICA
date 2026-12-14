@@ -33,3 +33,14 @@
 - "Thuốc có ĐK thanh toán" (id 1Uw0XZVvp9v8PLszZean6m2HSQli81swK) — ĐÃ đọc 14/12 (chỉ là bản trích PL I TT 20/2022 + thuốc YDCT; không thay cho văn bản gốc).
 
 **Việc tiếp theo:** đọc lần lượt các Excel trên (qua `read_file_content`/`download_file_content`), lập bảng chuyên đề → quy tắc hiện có (đủ / một phần / chưa có / không đủ dữ liệu HIS), rồi mới bổ sung quy tắc. Không thêm quy tắc khẳng định vi phạm khi dữ liệu HIS không xác định được điều kiện (ví dụ "cấp phát tại trạm y tế xã").
+
+## Nhóm 1 — Thuốc PL7: đối chiếu ngữ nghĩa (12/2026, commit kế sau 6e082444)
+
+Cách làm: duyệt 76 chuyên đề thuốc PL7 của nguồn 1 với `bhyt-lab-drug-rules.ts` (không dùng điểm từ khóa). 65/76 chuyên đề có từ khóa hoạt chất/tên thuốc trong mã; 11 không có (Goldcefo #2, Đạm thận #8, Đạm 3 ngăn #33, thuốc sai tỷ lệ thanh toán #34, Oxy+thở máy #38 — đã có `OXYGEN_WITH_VENTILATOR`, sai hạng BV #39, Gelactive Fort #52, Phalintop #56, Tioga #59, Ebitac #65 — nguồn không nêu điều kiện, Covid #74).
+
+Đã thêm (cảnh báo cần đối chiếu, căn cứ = hướng dẫn sử dụng thuốc, KHÔNG phải điều kiện thanh toán của TT 20/2022):
+- `DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION` (#9) — tách khỏi amoxicilin+sulbactam; ca có phẫu thuật cùng đợt bị bỏ qua vì chưa tính mốc 24h sau mổ.
+- `DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION` (#2) — chỉ ca không phẫu thuật; quy tắc "từ lọ thứ 4" chưa làm.
+- `DRUG_CONTRA_PHALINTOP_DIABETES_CONTRAINDICATED` (#56), `DRUG_CONTRA_TIOGA_CONTRAINDICATED` (#59), `DRUG_CONTRA_GELACTIVE_FORT_CONTRAINDICATED` (#52, ICD một phần; suy thận nặng và <6 tuổi chưa kiểm).
+Chưa làm / chặn: Đạm 3 ngăn (#33), sai tỷ lệ (#34), sai hạng BV (#39), Covid (#74) cần danh mục/tỷ lệ tham chiếu; PPI #27 cần phân biệt giường hồi sức và tuổi ≤12 (nhóm kế tiếp).
+Test: `bhyt-lab-drug-rules.test.ts` (2 test mới). Tổng quy tắc 279 → 284.

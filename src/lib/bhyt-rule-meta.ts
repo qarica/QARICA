@@ -385,6 +385,26 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "TH_SC",
   "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_AMOXICILLIN_SULBACTAM_INJ"
  },
+ "DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=HDSD_chuyen_de_PL7; ma_quy_tac=DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION"
+ },
+ "DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=HDSD_chuyen_de_PL7; ma_quy_tac=DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION"
+ },
+ "DRUG_CONTRA_PHALINTOP_DIABETES_CONTRAINDICATED": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=HDSD_chuyen_de_PL7; ma_quy_tac=DRUG_CONTRA_PHALINTOP_DIABETES_CONTRAINDICATED"
+ },
+ "DRUG_CONTRA_TIOGA_CONTRAINDICATED": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=HDSD_chuyen_de_PL7; ma_quy_tac=DRUG_CONTRA_TIOGA_CONTRAINDICATED"
+ },
+ "DRUG_CONTRA_GELACTIVE_FORT_CONTRAINDICATED": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=HDSD_chuyen_de_PL7; ma_quy_tac=DRUG_CONTRA_GELACTIVE_FORT_CONTRAINDICATED"
+ },
  "DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL": {
   "topic": "TH_SC",
   "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL"
