@@ -13,6 +13,21 @@ export type ReviewLine = {
   other_source_cl?: number | null;
   fund_paid_gdv?: number | null;
   payment_qt?: string | null;
+  /** XML2/3: giữ riêng mã YHCT, thông tin thuốc và kỹ thuật. */
+  traditional_diagnosis?: string | null;
+  preparation_code?: string | null;
+  drug_facility_code?: string | null;
+  dose_text?: string | null;
+  usage_text?: string | null;
+  registration_number?: string | null;
+  supply_package?: string | null;
+  fuel_code?: string | null;
+  product_model?: string | null;
+  scope_code?: number | null;
+  payment_source_code?: number | null;
+  wound_code?: number | null;
+  anesthesia_code?: number | null;
+  service_location_code?: number | null;
   visit_id?: string | null; service_code_column?: boolean; /** Chỉ tiêu thuốc/VTYT theo QĐ 3556 (chỉ nạp; quy tắc dùng khi có căn cứ): đường dùng (DUONG_DUNG), dạng bào chế (DANG_BAO_CHE), hàm lượng (HAM_LUONG), đơn vị tính, cờ tái sử dụng VTYT (TAI_SU_DUNG), thông tin thầu (TT_THAU). null = không có cột/ô trống. */ route?: string | null; dosage_form?: string | null; strength?: string | null; unit_name?: string | null; reuse_flag?: string | null; tender_info?: string | null; /** Nguồn gốc của `amount`: "BH" = cột THANH_TIEN_BH/BHYT; "BV" = cột THANH_TIEN_BV (giá bệnh viện); "UNKNOWN" = cột tên khác (THANH_TIEN/TONG_TIEN…). Quyết định có được suy ra phần quỹ từ T_BHTT/THANH_TIEN_BH hay không. */ amount_basis?: "BH" | "BV" | "UNKNOWN"; /** Nguồn của `unit_price` (theo tên cột): BV = DON_GIA_BV (giá bệnh viện) — KHÔNG dùng thay giá BHYT khi tính tiền. */ unit_price_basis?: "BH" | "BV" | "UNKNOWN"; /** Các khái niệm tiền theo chuẩn dữ liệu (QĐ 130/3176/3556) — KHÔNG đồng nhất: THANH_TIEN_BV (giá bệnh viện), `amount` (ưu tiên THANH_TIEN_BH: giá BHYT × tỷ lệ), T_BHTT (quỹ BHYT), T_BNCCT (người bệnh cùng chi trả), T_BNTT (người bệnh tự trả), T_NGUONKHAC (nguồn khác), TYLE_TT_BH (tỷ lệ thanh toán BHYT của dịch vụ, khác TYLE_TT_DV). null = file không có cột. */ hospital_amount?: number | null; fund_paid?: number | null; copay?: number | null; patient_paid?: number | null; other_source?: number | null; bh_ratio?: number | null; /** MA_PTTT (XML2/XML3): 1 = thanh toán theo phí dịch vụ; mã khác (định suất/DRG/…) thì số tiền theo dòng KHÔNG áp dụng công thức phí dịch vụ. null = file không có cột hoặc giá trị không phải một chữ số. */ pay_method?: string | null; /** T_TRANTT (XML3). Hai phiên bản định nghĩa (QĐ 3556 sửa đổi chuẩn dữ liệu): bản cũ = trần thanh toán gói VTYT trong một lần thực hiện DVKT (45 tháng lương cơ sở, TT 04/2017); bản sửa đổi = MỨC THANH TOÁN BHYT của VTYT (DON_GIA_BH = T_TRANTT nếu DON_GIA_BV > T_TRANTT, ngược lại = DON_GIA_BV). Chưa quy tắc nào dùng để kết luận tiền; null = không có/để trống. */ max_pay?: number | null; /** Thời điểm THỰC HIỆN dịch vụ (NGAY_TH_YL) — khác ngày/giờ chỉ định (NGAY_YL). null = file không có cột này; KHÔNG được thay bằng giờ chỉ định khi kết luận theo thời điểm thực hiện. */ exec_date?: string | null; exec_at?: string | null; /** Định danh DUY NHẤT, ỔN ĐỊNH của dòng chi phí nguồn (số dòng trong file + dấu vân tay nội dung; không phải MA_LK+mã+ngày). */ line_id?: string; /** Giá trị ở các cột khoa khác của file (vd MA_KHOA, MA_KHOA_XML1 khi cột chính là TEN_KHOA) để máy chủ chọn cái nhận dạng được. */ department_alt?: string[]; gender?: string | null; birth_date?: string | null; /** Tuổi (năm) tính sẵn — dự phòng khi không có ngày sinh. */ age_years?: number | null; result_value?: number | null; device_code?: string | null; card_no?: string | null; card_from?: string | null; card_to?: string | null; treat_days?: number | null; treat_result?: string | null; discharge_type?: string | null; drug_days?: number | null; order_at?: string | null; result_at?: string | null; admit_at?: string | null; discharge_at?: string | null; refused_amount?: number | null; result_date?: string | null; admit_date?: string | null; discharge_date?: string | null; bed_code?: string | null; pay_ratio?: number | null; benefit_rate?: number | null; group_code?: string | null; visit_type?: string | null; case_ref: string; patient_code?: string | null; department: string | null; icd: string | null; item_code: string; item_name: string | null; quantity: number | null; unit_price: number | null; amount: number | null; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
 export type FindingDraft = { review_day?: string; /** true = phát hiện chỉ xác định được khi thấy TOÀN file (vd giới hạn ca/ngày toàn viện). */ cross?: boolean; /** Dòng chi phí nguồn phát sinh phát hiện (ReviewLine.line_id). */ line_id?: string | null; case_ref: string; patient_code?: string | null; department: string | null; rule_code: string; issue_type: IssueType; risk_level: RiskLevel; item_code: string; item_name: string | null; amount_at_risk: number | null; description: string; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
 export type ResolverContext = {
@@ -119,6 +134,20 @@ export const LINE_ALIASES: Record<Exclude<keyof ReviewLine, "service_code_column
   other_source_vttn: ["t nguonkhac vttn"],
   other_source_cl: ["t nguonkhac cl"],
   fund_paid_gdv: ["t bhtt gdv"],
+  traditional_diagnosis: ["ma benh yhct"],
+  preparation_code: ["ma pp chebien"],
+  drug_facility_code: ["ma cskcb thuoc"],
+  dose_text: ["lieu dung"],
+  usage_text: ["cach dung"],
+  registration_number: ["so dang ky"],
+  supply_package: ["goi vtyt"],
+  fuel_code: ["ma xang dau"],
+  product_model: ["ma hieu sp"],
+  scope_code: ["pham vi"],
+  payment_source_code: ["nguon ctra"],
+  wound_code: ["vet thuong tp"],
+  anesthesia_code: ["pp vo cam"],
+  service_location_code: ["vi tri th dvkt"],
   payment_qt: ["ma pttt qt"],
   pay_method: ["ma pttt"],
   max_pay: ["t trantt"],
@@ -165,7 +194,7 @@ export const LINE_ALIASES: Record<Exclude<keyof ReviewLine, "service_code_column
 };
 
 const text = (v: unknown) => (v === null || v === undefined ? "" : String(v).trim());
-const exactPaymentFields = new Set<string>(["pay_method", "other_source", "fund_paid", "other_source_nsnn", "other_source_vtnn", "other_source_vttn", "other_source_cl", "fund_paid_gdv", "payment_qt"]);
+const exactFields = new Set<string>(["traditional_diagnosis", "preparation_code", "drug_facility_code", "dose_text", "usage_text", "registration_number", "supply_package", "fuel_code", "product_model", "scope_code", "payment_source_code", "wound_code", "anesthesia_code", "service_location_code", "pay_method", "other_source", "fund_paid", "other_source_nsnn", "other_source_vtnn", "other_source_vttn", "other_source_cl", "fund_paid_gdv", "payment_qt"]);
 
 export function locateColumns(header: unknown[]): Partial<Record<keyof ReviewLine, number>> {
   const norm = header.map((h) => normHeader(text(h)));
@@ -176,10 +205,10 @@ export function locateColumns(header: unknown[]): Partial<Record<keyof ReviewLin
     let idx = -1;
     for (const alias of LINE_ALIASES[field]) { idx = norm.findIndex((n, i) => !used.has(i) && n === alias); if (idx >= 0) break; }
     // Không khớp theo chuỗi con giữa mã tổng và các mã chi tiết cùng tiền tố.
-    if (idx < 0 && !exactPaymentFields.has(field)) for (const alias of LINE_ALIASES[field]) {
+    if (idx < 0 && !exactFields.has(field)) for (const alias of LINE_ALIASES[field]) {
       // "Ngày" đứng riêng có thể là ngày chỉ định. Không lấy NGAY_VAO, NGAY_RA, NGAY_TH_YL hoặc NGAY_KQ.
       if (alias.length < 4 || (field === "order_date" && alias === "ngay")) continue;
-      idx = norm.findIndex((n, i) => !used.has(i) && n.includes(alias)); if (idx >= 0) break; }
+      idx = norm.findIndex((n, i) => !used.has(i) && !(field === "icd" && n.startsWith("ma benh yhct")) && n.includes(alias)); if (idx >= 0) break; }
     if (idx >= 0) { found[field] = idx; used.add(idx); }
   }
   return found;
@@ -203,6 +232,20 @@ const extraOf = (get: (f: keyof ReviewLine) => unknown): Partial<ReviewLine> => 
     other_source_vttn: parseNumber(get("other_source_vttn")),
     other_source_cl: parseNumber(get("other_source_cl")),
     fund_paid_gdv: parseNumber(get("fund_paid_gdv")),
+    traditional_diagnosis: t("traditional_diagnosis") || null,
+    preparation_code: t("preparation_code") || null,
+    drug_facility_code: t("drug_facility_code") || null,
+    dose_text: t("dose_text") || null,
+    usage_text: t("usage_text") || null,
+    registration_number: t("registration_number") || null,
+    supply_package: t("supply_package") || null,
+    fuel_code: t("fuel_code") || null,
+    product_model: t("product_model") || null,
+    scope_code: parseNumber(get("scope_code")),
+    payment_source_code: parseNumber(get("payment_source_code")),
+    wound_code: parseNumber(get("wound_code")),
+    anesthesia_code: parseNumber(get("anesthesia_code")),
+    service_location_code: parseNumber(get("service_location_code")),
     payment_qt: t("payment_qt") || null,
     pay_method: /^[1-9]$/.test(t("pay_method")) ? t("pay_method") : null, max_pay: parseNumber(get("max_pay")), route: t("route") || null, dosage_form: t("dosage_form") || null, strength: t("strength") || null, unit_name: t("unit_name") || null, reuse_flag: t("reuse_flag") || null, tender_info: t("tender_info") || null, hospital_amount: parseNumber(get("hospital_amount")), fund_paid: parseNumber(get("fund_paid")), copay: parseNumber(get("copay")), patient_paid: parseNumber(get("patient_paid")), other_source: parseNumber(get("other_source")), bh_ratio: parseNumber(get("bh_ratio")), bed_code: t("bed_code") || null, pay_ratio: parseNumber(get("pay_ratio")), benefit_rate: parseNumber(get("benefit_rate")), group_code: t("group_code") || null, visit_type: t("visit_type") || null,
     gender: t("gender") || null, birth_date: parseDate(get("birth_date")) || null, age_years: validAge(parseNumber(get("age_years"))), result_value: parseNumber(get("result_value")), device_code: t("device_code") || null, card_no: t("card_no") || null, card_from: parseDate(get("card_from")) || null, card_to: parseDate(get("card_to")) || null, treat_days: parseNumber(get("treat_days")), treat_result: t("treat_result") || null, discharge_type: t("discharge_type") || null, drug_days: parseNumber(get("drug_days")),
