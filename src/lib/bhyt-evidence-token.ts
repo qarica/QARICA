@@ -33,7 +33,7 @@ export function verifyAndMergeParts(secret: string, org: string, parts: unknown,
   const out: VerifiedEvidence = { configHashes: [], evidence: {}, byRule: {}, rejected: 0, duplicates: 0, localComplete: false, crossParts: 0, crossComplete: true, localParts: 0, localTotal: 0, lines: 0 };
   if (!Array.isArray(parts)) return out;
   if (parts.length > 2000) { out.rejected = parts.length; return out; }
-  const seen = new Set<string>(); const localIdx = new Set<number>(); let localTotal = 0; const crossIdx = new Set<number>(); let crossTotal = 0;
+  const seen = new Set<string>(); const localIdx = new Set<number>(); let localTotal = 0; const crossIdx = new Set<number>(); let crossTotal = 0; let localScope: "local" | "all" | undefined;
   for (const raw of parts.slice(0, 2000) as ClientPart[]) {
     const m = raw?.meta as Partial<EvidenceTokenMeta> | undefined;
     if (!m || typeof m.n !== "string" || (m.s !== "local" && m.s !== "cross" && m.s !== "all") || !Number.isInteger(m.k) || !Number.isInteger(m.t) || !Number.isInteger(m.l) || typeof m.c !== "string" || typeof raw.sig !== "string" || !raw.e || typeof raw.e !== "object") { out.rejected++; continue; }
@@ -46,17 +46,19 @@ export function verifyAndMergeParts(secret: string, org: string, parts: unknown,
     if ((batchId !== undefined && m.b !== batchId) || !Number.isSafeInteger(m.k) || !Number.isSafeInteger(m.t) || !Number.isSafeInteger(m.l) || m.k! < 0 || m.t! < 1 || m.k! >= m.t! || m.l! < 0 || (m.s === "all" && (m.k !== 0 || m.t !== 1))) { out.rejected++; continue; }
     const idx = m.s === "cross" ? crossIdx : localIdx;
     const total = m.s === "cross" ? crossTotal : localTotal;
-    if (idx.has(m.k!) || (total !== 0 && total !== m.t)) { out.rejected++; continue; }
+    if (idx.has(m.k!) || (total !== 0 && total !== m.t) || (m.s !== "cross" && localScope !== undefined && localScope !== m.s) || (m.s === "all" && crossIdx.size > 0) || (m.s === "cross" && localScope === "all")) { out.rejected++; continue; }
     const ev = expandEvidence(raw.e, raw.r);
     // Phần có bộ đếm mâu thuẫn (đã bị sanitize loại một phần) → không tin cả phần.
     if (Object.keys(ev).length !== Object.keys(raw.e as object).length) { out.rejected++; continue; }
     mergeEvidence(out.evidence, ev);
     for (const [c, n] of Object.entries(byRule)) out.byRule[c] = (out.byRule[c] ?? 0) + n;
     if (m.s === "cross") { crossIdx.add(m.k!); crossTotal = Math.max(crossTotal, m.t!); }
-    if (m.s !== "cross") { localIdx.add(m.k!); localTotal = Math.max(localTotal, m.t!); out.lines += m.l!; }
+    if (m.s !== "cross") { localScope = m.s; localIdx.add(m.k!); localTotal = Math.max(localTotal, m.t!); out.lines += m.l!; }
   }
   out.localParts = localIdx.size; out.localTotal = localTotal;
   out.localComplete = localTotal > 0 && localIdx.size === localTotal && [...localIdx].every((i) => i >= 0 && i < localTotal);
-  out.crossParts = crossIdx.size; out.crossComplete = crossIdx.size === 0 || (crossIdx.size === crossTotal && [...crossIdx].every((i) => i >= 0 && i < crossTotal));
+  out.crossParts = crossIdx.size; // A local-only run cannot prove that cross-person checks were completed.
+  // Conservatively mark it incomplete when no signed cross part exists, even if the client claims completion.
+  out.crossComplete = localScope === "all" ? crossIdx.size === 0 : crossTotal > 0 && crossIdx.size === crossTotal && [...crossIdx].every((i) => i >= 0 && i < crossTotal);
   return out;
 }
