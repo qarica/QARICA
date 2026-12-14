@@ -14,6 +14,8 @@ $P -d postgres -c "create database $DB" >/dev/null
 $P -d $DB -f supabase/tests/fixtures/bhyt_rpc_stubs.sql >/dev/null
 $P -d $DB -f supabase/tests/fixtures/e2e_context.sql >/dev/null
 MIGS=$(ls supabase/migrations/2026120600001[89]*.sql supabase/migrations/2026120600002[0-2]*.sql supabase/migrations/20261209000011*.sql supabase/migrations/202612{10,11,12}*bhyt*.sql supabase/migrations/20261213*bhyt*.sql supabase/migrations/20261214*.sql | sort -u)
+# E2E_PREMIGRATION=1: chỉ áp migration đã có trên production (đến 20261213000001) → kiểm tra bản code mới chạy được với schema production hiện tại.
+[ "${E2E_PREMIGRATION:-0}" = 1 ] && MIGS=$(echo "$MIGS" | grep -vE "/(2026121300000[2-7]|202612140000)")
 for f in $MIGS; do $P -d $DB -f "$f" >/dev/null; done
 $P -d $DB -f supabase/tests/e2e/seed.sql >/dev/null
 # Negative control (E2E_NEGATIVE=authz): cố ý cấp quyền quản lý cho người chỉ xem/khoa/không quyền → bộ E2E PHẢI đỏ.
