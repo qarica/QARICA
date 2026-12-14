@@ -68,3 +68,21 @@ describe("đường nối import", () => {
     expect(src).toContain("...bedDrafts");
   });
 });
+
+
+describe("Shared bed monetary input guards", () => {
+  it.each([
+    { pay_ratio: -1 }, { pay_ratio: 101 }, { pay_ratio: Infinity },
+    { benefit_rate: -1 }, { benefit_rate: 101 }, { benefit_rate: Infinity },
+    { unit_price: -1 }, { unit_price: Infinity }, { unit_price: NaN },
+    { quantity: Infinity },
+  ])("keeps overlap warning without invalid money: %j", (bad) => {
+    const f = run([B(bad), B({ case_ref: "B", patient_code: "B" })]);
+    expect(f.find(x => x.case_ref === "A")?.amount_at_risk).toBeNull();
+    expect(f.find(x => x.case_ref === "B")?.amount_at_risk).toBe(120000);
+  });
+  it("does not emit infinite risk on overflow", () => {
+    const f = run([B({ unit_price: Number.MAX_VALUE, quantity: 4, result_at: "2026-12-14T23:59" }), B({ case_ref: "B", patient_code: "B", quantity: 4, result_at: "2026-12-14T23:59" })]);
+    expect(f.find(x => x.case_ref === "A")?.amount_at_risk).toBeNull();
+  });
+});
