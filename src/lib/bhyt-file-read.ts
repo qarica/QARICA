@@ -49,6 +49,9 @@ export function pickLinesSheet(sheets: { sheet?: string; data: unknown[][] }[]):
   return best;
 }
 
+const utf8Encoder = new TextEncoder();
+const jsonBytes = (value: unknown) => utf8Encoder.encode(JSON.stringify(value)).byteLength;
+
 /** Chia thành các phần (mỗi phần lặp lại dòng tiêu đề), KHÔNG cắt ngang một ca: các quy tắc theo ca/ngày cần đủ dòng của ca. */
 export function chunkRows(rows: unknown[][], opts: { maxRows?: number; maxBytes?: number } = {}): unknown[][][] {
   const maxRows = opts.maxRows ?? 4000, maxBytes = opts.maxBytes ?? 2_500_000;
@@ -56,23 +59,46 @@ export function chunkRows(rows: unknown[][], opts: { maxRows?: number; maxBytes?
   const header = rows.slice(0, h + 1);
   const cols = locateColumns(rows[h] ?? []);
   // Có mã người bệnh: gom mọi lượt của cùng một người vào một lô (để dò khoảng cách giữa các lần khám); không thì gom theo ca.
-  const caseIdx = cols.patient_code ?? cols.case_ref;
   const refIdx = cols.case_ref;
   const chunks: unknown[][][] = [];
-  let cur: unknown[][] = [], bytes = 0;
-  const caseOf = (r: unknown[]) => (caseIdx === undefined ? "" : String(r?.[caseIdx] ?? "").trim());
-  let body = rows.slice(h + 1);
-  if (cols.patient_code !== undefined) body = body.map((r, i) => ({ r, i, k: caseOf(r ?? []) })).sort((a, b) => (a.k < b.k ? -1 : a.k > b.k ? 1 : a.i - b.i)).map((x) => x.r);
-  for (const r of body) {
+  // MA_LK có thể xen kẽ, kể cả khi MA_BN chỉ được điền ở dòng đầu.
+  // Gom ca trước rồi mới xếp theo người bệnh, giữ thứ tự dòng gốc trong ca.
+  const groups = new Map<string | number, { patient: string; rows: unknown[][] }>();
+  for (let i = h + 1; i < rows.length; i++) {
+    const r = rows[i];
     if (!r || !r.some((c) => String(c ?? "").trim())) continue;
-    const size = JSON.stringify(r).length;
-    const prev = cur[cur.length - 1];
-    const overflow = cur.length >= maxRows || bytes + size > maxBytes;
-    const hardOverflow = cur.length >= maxRows * 3 || bytes + size > maxBytes * 2; // một ca quá lớn: buộc phải cắt
-    // Cắt cứng (một người bệnh quá lớn) vẫn không được cắt ngang MỘT CA (MA_LK): chỉ cắt ở ranh giới ca.
-    const sameRef = !!prev && refIdx !== undefined && String(prev[refIdx] ?? "").trim() === String(r[refIdx] ?? "").trim();
-    if (cur.length && ((overflow && (!prev || caseOf(prev) !== caseOf(r))) || (hardOverflow && !sameRef))) { chunks.push([...header, ...cur]); cur = []; bytes = 0; }
-    cur.push(r); bytes += size;
+    const ref = refIdx === undefined ? "" : String(r[refIdx] ?? "").trim();
+    const patient = cols.patient_code === undefined ? "" : String(r[cols.patient_code] ?? "").trim();
+    const key = ref || i;
+    let group = groups.get(key);
+    if (!group) {
+      group = { patient, rows: [] };
+      groups.set(key, group);
+    }
+    if (!group.patient) group.patient = patient;
+    group.rows.push(r);
+  }
+  const headerBytes = jsonBytes(header);
+  const rowLimit = Math.min(6000, 6020 - header.length);
+  const byteLimit = 3_500_000;
+  let cur: unknown[][] = [], bytes = headerBytes, previous = "";
+  const ordered = Array.from(groups.values());
+  if (cols.patient_code !== undefined) ordered.sort((a, b) => a.patient < b.patient ? -1 : a.patient > b.patient ? 1 : 0);
+  for (const group of ordered) {
+    const size = group.rows.reduce((n, row) => n + jsonBytes(row) + 1, 0);
+    if (group.rows.length > rowLimit || headerBytes + size > byteLimit) {
+      throw new Error("Một ca vượt giới hạn gửi (" + rowLimit + " dòng hoặc 3,5 MB kể cả tiêu đề). Hãy kiểm tra mã ca và các cột dữ liệu trước khi nhập lại.");
+    }
+    const samePatient = !!group.patient && previous === group.patient;
+    const overflow = cur.length + group.rows.length > maxRows || bytes + size > maxBytes;
+    const hardOverflow = cur.length + group.rows.length > Math.min(rowLimit, maxRows * 3) || bytes + size > Math.min(byteLimit, maxBytes * 2);
+    if (cur.length && (hardOverflow || (overflow && !samePatient))) {
+      chunks.push([...header, ...cur]);
+      cur = []; bytes = headerBytes;
+    }
+    for (const row of group.rows) cur.push(row);
+    bytes += size;
+    previous = group.patient;
   }
   if (cur.length) chunks.push([...header, ...cur]);
   return chunks;
@@ -97,7 +123,7 @@ export function selectCrossRows(allRows: unknown[][][], maxBytes = 3_500_000): u
     const bedish = g === "BED" || g === "EXAM" || (cols.bed_code !== undefined && String(r[cols.bed_code] ?? "").trim() !== "") || names.some((i) => /giuong|kham/.test(normHeader(String(r[i] ?? ""))));
     const hasStaff = staff.some((i) => String(r[i] ?? "").trim() !== "");
     if (!bedish && !hasStaff) continue;
-    bytes += JSON.stringify(r).length; if (bytes > maxBytes) return null;
+    bytes += (jsonBytes(r) + 1); if (bytes > maxBytes) return null;
     out.push(r);
   }
   return [...header, ...out];
@@ -111,7 +137,7 @@ export type CrossRequest = { family: CrossFamily; rows: unknown[][]; own?: { fro
 /** Cắt các dòng của MỘT người theo ngày: mỗi phần ≤ maxBytes, mang theo ngày liền trước; null nếu một ngày (cùng ngày liền trước) vẫn quá lớn hoặc không có cột ngày. */
 export function splitStaffByDay(rows: unknown[][], dateIdx: number | undefined, maxBytes: number): unknown[][][] | null {
   if (dateIdx === undefined) return null;
-  const sz = (r: unknown[]) => JSON.stringify(r).length;
+  const sz = (r: unknown[]) => (jsonBytes(r) + 1);
   const byDay = new Map<string, unknown[][]>();
   for (const r of rows) { const raw = String(r[dateIdx] ?? "").trim(); const d = /^\d{8,14}$/.test(raw) ? raw.slice(0, 8) : raw.slice(0, 10); if (!d) return null; byDay.set(d, [...(byDay.get(d) ?? []), r]); }
   const days = [...byDay.keys()].sort();
@@ -140,10 +166,10 @@ export function buildCrossRequests(allRows: unknown[][][], opts: { maxBytes?: nu
   for (const c of allRows) for (const r of c.slice(findLinesHeader(c) + 1)) {
     if (!r) continue;
     const p = cell(r, perf).toLowerCase();
-    if (p) byStaff.set(p, [...(byStaff.get(p) ?? []), r]);
+    if (p) { const group = byStaff.get(p) ?? []; group.push(r); byStaff.set(p, group); }
   }
   const requests: CrossRequest[] = []; const skipped: { family: CrossFamily; reason: string }[] = [];
-  const size = (rows: unknown[][]) => rows.reduce((n, r) => n + JSON.stringify(r).length, 0);
+  const size = (rows: unknown[][]) => rows.reduce((n, r) => n + (jsonBytes(r) + 1), 0);
   let cur: unknown[][] = []; let curBytes = 0;
   const flush = () => { if (cur.length) requests.push({ family: "staff", rows: [...header, ...cur] }); cur = []; curBytes = 0; };
   for (const [, rows] of [...byStaff].sort((a, b) => a[0].localeCompare(b[0]))) {
@@ -172,7 +198,7 @@ export function buildPartitionRequests(allRows: unknown[][][], index: CrossIndex
   for (const c of allRows) {
     const hh = findLinesHeader(c); const src = (c[hh] ?? []).findIndex((x) => String(x ?? "").trim() === SRC_ROW_HEADER);
     if (src < 0) continue;
-    for (const r of c.slice(hh + 1)) { const k = String(r?.[src] ?? "").trim(); if (k) { bySrc.set(k, r); sizeOf.set(k, JSON.stringify(r).length); } }
+    for (const r of c.slice(hh + 1)) { const k = String(r?.[src] ?? "").trim(); if (k) { bySrc.set(k, r); sizeOf.set(k, (jsonBytes(r) + 1)); } }
   }
   const plan = planCross(index, (k) => sizeOf.get(k) ?? 0, maxBytes);
   const requests: CrossRequest[] = plan.items.map((it) => ({ family: it.family, own: it.own, rows: [...header, ...it.srcs.map((k) => bySrc.get(k)).filter((r): r is unknown[] => !!r)] }));
