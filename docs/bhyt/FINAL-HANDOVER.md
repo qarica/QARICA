@@ -46,3 +46,9 @@ node scripts/gen-bhyt-logic-manifest.mjs   # sau MỌI thay đổi engine
 node scripts/gen-bhyt-rule-master.mjs      # sinh lại docs/bhyt-rule-master.md
 ```
 Postgres cục bộ: xem `scripts/bhyt-db/` (initdb + pg_ctl, stub auth, áp migration `*bhyt*` rồi chạy `two-org-security.sql`). Trước khi báo xong: clone sạch đúng SHA cuối, chạy lại tsc/lint/Vitest/build, kiểm CI đúng SHA (`gh api repos/qarica/QARICA/commits/<sha>/check-runs`).
+
+## Cập nhật sau 6e082444 (12/2026)
+- Thêm 6 quy tắc thuốc PL7 (ampicilin+sulbactam, cefotaxim/Goldcefo, Phalintop, Tioga, Gelactive Fort, Esomeprazol điều kiện thanh toán) → 285 quy tắc; xem `p1-coverage-matrix.md` nhóm 1/1b.
+- Sửa nguồn số tiền: `THANH_TIEN_BH` ưu tiên hơn `THANH_TIEN_BV`; `money-formula-matrix.md` — CHƯA nghiệm thu công thức.
+- `data-master.md`: 256/482 dòng chỉ tiêu XML chưa có tham chiếu trong mã (tìm tên, chưa phải kiểm đúng).
+- Vẫn NOT_DONE: phân loại A–I chuyên đề (semantic), nguồn 3/4/5/PL9 đọc có hệ thống, test độc lập cho công thức tiền, bất biến mergeEvidence mọi họ cross, big-data nhánh còn bỏ qua, test hai tổ chức tầng app, UI trình duyệt.
