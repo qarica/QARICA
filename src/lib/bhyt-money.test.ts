@@ -61,3 +61,20 @@ describe("nạp chỉ tiêu thuốc/VTYT (QĐ 3556)", () => {
     expect([r.route, r.dosage_form, r.strength, r.unit_name, r.reuse_flag, r.tender_info]).toEqual(["2.01", "Viên nén", "10mg", "Viên", null, "QD1;2026"]);
   });
 });
+
+
+describe("confirmed monetary basis", () => {
+  it("does not label hospital or unknown amounts as confirmed BHYT amounts", () => {
+    const base = { amount: 500000, fund_paid: 400000, copay: 0, patient_paid: 100000 };
+    const bv = lineMoney({ ...base, amount_basis: "BV" });
+    expect(bv.bhyt).toBeNull();
+    expect(bv.hospital).toBe(500000);
+    expect(fundEstimate(100000, bv)).toBeNull();
+    expect(lineMoney({ ...base, amount_basis: "UNKNOWN" }).bhyt).toBeNull();
+  });
+  it("rejects unsafe finite inputs and fund share above one", () => {
+    const m = lineMoney({ amount: 100, amount_basis: "BH", hospital_amount: 101, fund_paid: 101, copay: 0, patient_paid: 0 });
+    expect(fundEstimate(100, m)).toBeNull();
+    expect(lineMoney({ amount: Number.MAX_SAFE_INTEGER + 1, amount_basis: "BH" }).bhyt).toBeNull();
+  });
+});
