@@ -33,6 +33,8 @@ Mục đích: lưu trạng thái để phiên sau tiếp tục ngay. Không ch�
 - Ma trận cũ `chuyen-de-matrix.md`: gỡ 98 ánh xạ từ khóa sai (mã chung gán cho nhiều chuyên đề); quét heuristic 194 dòng IMPLEMENTED_UNVERIFIED cho thấy 0 mã quy tắc không tồn tại và chỉ 15 dòng độ trùng từ khóa thấp (đa số là khác ngôn ngữ, chưa kết luận sai).
 - Test: `bhyt_replace_rules` 8 ca (SQL, tổng 25/25 PASS); interval benchmark kích hoạt thật (100k dòng, 1.650 phát hiện, ~30ms, đảo thứ tự giống nhau); `bhyt-six-status-ui.test.tsx` render panel và xác nhận sáu nhãn, thiếu dữ liệu/danh mục không hiện "Đạt"; vitest.config thêm alias `@` + JSX automatic.
 - INSURER vs V2: nhập BHXH_* đã tách theo tiền tố mã; ca BHXH nêu mà V2 đã cảnh báo được đếm `pre_warned_cases` (không nhân đôi tiền: báo cáo tách `insurer` và `warned` trong `bhyt-report.ts`). Chưa có test E2E trộn hai nguồn trên cùng lô.
+- P0 (đợt hoàn thiện cuối): `lineAmount` nay nhận biết cơ sở giá (`amount_basis`/`unit_price_basis` BH|BV|UNKNOWN; giá BV → null; không mặc định số lượng; hệ số pay/bh_ratio hợp lệ (0,100]; kết quả hữu hạn ≥0); `bhyt-full-engine-perf.test.ts` sửa kiểm tra aggregateRisk (sum_all, lower_bound, đảo thứ tự), phân loại dòng đúng nhóm, đo RSS/heap lấy mẫu (không gọi chênh heap là "peak"); `scripts/bhyt-rpc-local-test.sh` + `bhyt_rpc_scratch_test.sql` dựng schema tự thân, ON_ERROR_STOP, từ chối PGHOST không phải local, 120/120 RPC đồng thời, so nội dung sau restore (33/33 PASS, negative control exit 1).
+- P1: ánh xạ 4.33/4.35 → `DVKT_PAIR_BURN_SURGERY_WITH_BURN_DRESSING` đã đọc regex `a` (cầm máu/thắt mạch…bỏng; rạch hoại tử bỏng): đúng logic. Chưa nâng chuyên đề nào lên VERIFIED (chưa đối chiếu văn bản gốc).
 
 ## Quyết định
 - Giữ nhánh `kind=INSURER` (BHXH_*): đang được UI/báo cáo/dữ liệu cũ dùng.
