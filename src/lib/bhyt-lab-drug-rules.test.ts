@@ -95,6 +95,22 @@ describe("PL7 thuốc", () => {
     expect(rules([L("Esomeprazol 40mg", { icd: "K25.3", age_years: null })])).not.toContain(C);
     expect(rules([L("Esomeprazol 40mg", { icd: null })])).not.toContain(C);
   });
+  it("nguồn 4 (PL I TT 20/2022): thuốc có điều kiện ICD — báo khi ICD ngoài nhóm, không báo khi đúng", () => {
+    const cases: [string, string, string, string][] = [
+      ["Fentanyl miếng dán 25mcg", "K29", "C34.9", "FENTANYL_PATCH_NOT_CANCER"],
+      ["Oxycodon 10mg uống", "K29", "C50.9", "OXYCODONE_NOT_CANCER"],
+      ["Alendronat 70mg", "K29", "M81.0", "ALENDRONATE_NOT_OSTEOPOROSIS"],
+      ["Peginterferon alfa-2a", "K29", "B18.2", "PEGINTERFERON_NOT_HCV"],
+      ["Pemetrexed 500mg", "K29", "C34.1", "PEMETREXED_NOT_NSCLC_MESOTHELIOMA"],
+      ["Abirateron 250mg", "K29", "C61", "ABIRATERONE_NOT_PROSTATE_CA"],
+      ["Mirena levonorgestrel đặt tử cung", "K29", "N92.1", "LEVONORGESTREL_IUS_NOT_MENORRHAGIA"],
+      ["Ceftazidim + avibactam", "K29", "U07.1", "CEFTAZIDIME_AVIBACTAM_NOT_COVID"],
+    ];
+    for (const [name, bad, good, id] of cases) {
+      expect(rules([L(name, { icd: bad })])).toContain(`DRUG_INDIC_${id}`);
+      expect(rules([L(name, { icd: good })])).not.toContain(`DRUG_INDIC_${id}`);
+    }
+  });
   it("không có ICD thì không báo thiếu chỉ định (không đủ dữ liệu)", () => {
     expect(rules([L("Glucosamin 1500mg", { icd: null })])).toEqual([]);
   });

@@ -409,6 +409,38 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "TH_SC",
   "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_PL7_27; ma_quy_tac=DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION"
  },
+ "DRUG_INDIC_FENTANYL_PATCH_NOT_CANCER": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_PL_I; ma_quy_tac=DRUG_INDIC_FENTANYL_PATCH_NOT_CANCER"
+ },
+ "DRUG_INDIC_OXYCODONE_NOT_CANCER": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_PL_I; ma_quy_tac=DRUG_INDIC_OXYCODONE_NOT_CANCER"
+ },
+ "DRUG_INDIC_ALENDRONATE_NOT_OSTEOPOROSIS": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_PL_I; ma_quy_tac=DRUG_INDIC_ALENDRONATE_NOT_OSTEOPOROSIS"
+ },
+ "DRUG_INDIC_PEGINTERFERON_NOT_HCV": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_PL_I; ma_quy_tac=DRUG_INDIC_PEGINTERFERON_NOT_HCV"
+ },
+ "DRUG_INDIC_PEMETREXED_NOT_NSCLC_MESOTHELIOMA": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_PL_I; ma_quy_tac=DRUG_INDIC_PEMETREXED_NOT_NSCLC_MESOTHELIOMA"
+ },
+ "DRUG_INDIC_ABIRATERONE_NOT_PROSTATE_CA": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_PL_I; ma_quy_tac=DRUG_INDIC_ABIRATERONE_NOT_PROSTATE_CA"
+ },
+ "DRUG_INDIC_LEVONORGESTREL_IUS_NOT_MENORRHAGIA": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_PL_I; ma_quy_tac=DRUG_INDIC_LEVONORGESTREL_IUS_NOT_MENORRHAGIA"
+ },
+ "DRUG_INDIC_CEFTAZIDIME_AVIBACTAM_NOT_COVID": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_PL_I; ma_quy_tac=DRUG_INDIC_CEFTAZIDIME_AVIBACTAM_NOT_COVID"
+ },
  "DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL": {
   "topic": "TH_SC",
   "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL"

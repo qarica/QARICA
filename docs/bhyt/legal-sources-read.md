@@ -63,3 +63,6 @@ Các chủ đề trong sổ tay CHƯA có quy tắc tương ứng (đối chiế
 | 7. Thuốc có ĐK thanh toán | 1Uw0XZVvp9v8PLszZean6m2HSQli81swK | toàn bộ (bản trích PL I TT 20/2022 + thuốc YDCT) | không thay văn bản gốc |
 
 **Phát hiện chính (PL7 của nguồn 1):** phần lớn chuyên đề thuốc dựa trên "Hướng dẫn sử dụng thuốc" (HDSD), không phải điều kiện thanh toán BHYT → chỉ cảnh báo chuyên môn. Đã làm trong lượt này: Moxifloxacin <18 tuổi (`DRUG_SAFETY_AGE`, MEDIUM, nguồn HDSD, thiếu ngày sinh → không kết luận). Ampicilin+sulbactam (PL7 #9) là hoạt chất KHÁC amoxicilin+sulbactam — chưa có quy tắc riêng, KHÔNG dùng căn cứ TT 20/2022 của amoxicilin+sulbactam cho hoạt chất này.
+
+## Nguồn 4 — đọc lại 12/2026
+Đọc toàn bộ 324,031 ký tự (1 sheet trích PL I TT 20/2022 "thuốc có ghi chú" kèm cột ICD). Parse bằng script: 76 dòng có STT TT20 (một phần dòng không tách được → coi là đọc chưa đủ để kết luận đủ độ phủ), 36 dòng có ICD gợi ý. 13 thuốc có ICD nhưng chưa có quy tắc → thêm 8 (fentanyl dán, oxycodon, alendronat, peginterferon, pemetrexed, abirateron, levonorgestrel đặt tử cung, ceftazidim+avibactam). Chưa thêm: everolimus, glycyl funtumin, urokinase, abacavir (điều kiện phức tạp), apixaban (ICD U07.1 mâu thuẫn chỉ định thông thường — cần xác minh văn bản gốc). Tổng quy tắc 293.
