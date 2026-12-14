@@ -18,7 +18,7 @@ export type XmlExtras = {
   ngay_cap_phieu_chuyen?: string | null; loai_phieu_chuyen?: string | null; ngay_vao?: string | null;
 };
 
-const ALIASES = {
+export const ALIASES = {
   case_ref: ["ma lk", "ma ca", "ma hsba", "ma ho so", "ma dot dieu tri", "ma benh an", "so benh an"],
   item_code: ["ma dich vu", "ma thuoc", "ma vat tu", "ma vtyt", "ma muc", "ma dvkt", "ma"],
   bed_code: ["ma giuong"],

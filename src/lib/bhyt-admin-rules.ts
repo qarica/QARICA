@@ -123,7 +123,9 @@ export function runAdminChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Fin
     const k = `${who}|${(l.department ?? "").toLowerCase()}|${l.order_date}`;
     desks.set(k, [...(desks.get(k) ?? []), l]);
   }
-  for (const ls of desks.values()) {
+  for (const ls0 of desks.values()) {
+    // Lượt thứ 66 trở đi theo TRÌNH TỰ THỜI GIAN (giờ y lệnh nếu có, rồi mã dòng) — không theo thứ tự dòng trong file, để kết quả không phụ thuộc cách sắp/chia file.
+    const ls = [...ls0].sort((a, b) => ((a.order_at ?? a.order_date ?? "") < (b.order_at ?? b.order_date ?? "") ? -1 : (a.order_at ?? a.order_date ?? "") > (b.order_at ?? b.order_date ?? "") ? 1 : (a.line_id ?? "") < (b.line_id ?? "") ? -1 : (a.line_id ?? "") > (b.line_id ?? "") ? 1 : 0));
     const qty = ls.reduce((n, l) => n + (qtyOf(l) ?? 0), 0); // cận dưới: dòng thiếu số lượng không được đếm
     if (qty <= MAX_EXAMS_PER_DESK_DAY) continue;
     let run = 0;

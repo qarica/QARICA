@@ -79,3 +79,7 @@ Nay đọc vào ReviewLine: `hospital_amount`, `fund_paid`, `copay`, `patient_pa
 - `annotateFund` (route import, sau guard): khi dòng có T_BHTT và THANH_TIEN_BH nhất quán, ghi thêm vào mô tả "Quỹ BHYT ước tính = tiền nghi vấn × T_BHTT/THANH_TIEN_BH"; dòng không nhất quán (T_BHTT+T_BNCCT+T_BNTT+T_NGUONKHAC ≠ THANH_TIEN_BV quá 1 đồng, hoặc T_BHTT > THANH_TIEN_BH) bị bỏ qua và đếm `fund_estimate.line_money_mismatch` trong summary. KHÔNG đổi `amount_at_risk` (không migration/schema).
 - Chưa làm (NOT_DONE): kiểm tra MUC_HUONG theo mã đối tượng/tuyến (cần PL1 QĐ 3276 + hồ sơ thẻ ở XML1), kiểm tra công thức T_BHTT cho từng dòng như quy tắc XML_*, trần giá theo hạng bệnh viện (cần danh mục giá), xác định phiên bản T_TRANTT áp dụng theo ngày.
 - Tiền khám: `EXAM_SECOND_SPECIALTY_FULL_PRICE` = thành tiền dòng × (1 − 0,3/tỷ lệ) — tính trên THANH_TIEN_BH đã gồm TYLE_TT_DV nên đúng với 30% giá khám; thang 100/30/10/0 theo lần khám (QĐ 3556) chỉ kiểm ở quy tắc này cho lần 2 (lần 3–6 NOT_DONE).
+
+## 10. Nguồn gốc `amount` và ước tính quỹ (sửa §9, 12/2026)
+- `ReviewLine.amount_basis` ("BH" | "BV" | "UNKNOWN") suy từ tiêu đề cột `amount`. `fundEstimate`/`annotateFund` chỉ ước tính khi basis = BH và kiểm nhất quán ĐẦY ĐỦ = OK; basis BV/UNKNOWN, INCOMPLETE (thiếu BV/BNCCT/BNTT) hoặc MISMATCH ⇒ không ước tính (summary `fund_estimate.line_money_incomplete` / `line_money_mismatch`).
+- Quy tắc 65 lượt/bàn: lượt 66+ xác định theo trình tự thời gian (không theo thứ tự dòng file) — phát hiện bởi test bất biến thứ tự `bhyt-order-invariance.test.ts`.

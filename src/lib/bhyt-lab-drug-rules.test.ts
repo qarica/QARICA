@@ -112,6 +112,14 @@ describe("PL7 thuốc", () => {
       expect(rules([L(name, { icd: good })])).not.toContain(`DRUG_INDIC_${id}`);
     }
   });
+  it("Oxycodon: chỉ áp dạng uống; dạng tiêm/không rõ đường dùng không kết luận", () => {
+    const C = "DRUG_INDIC_OXYCODONE_NOT_CANCER";
+    expect(rules([L("Oxycodon 10mg viên uống", { icd: "K29" })])).toContain(C);
+    expect(rules([L("Oxycodon 10mg viên uống", { icd: "C50.9" })])).not.toContain(C);
+    expect(rules([L("Oxycodon 10mg/ml tiêm", { icd: "K29" })])).not.toContain(C);
+    expect(rules([L("Oxycodon 10mg", { icd: "K29" })])).not.toContain(C); // không rõ đường dùng → noData
+    expect(rules([L("Oxycodon 10mg viên uống", { icd: null })])).not.toContain(C);
+  });
   it("nguồn 3: men gan ĐTĐ-THA < 90 ngày; cetirizin <6 tuổi, loratadin <2 tuổi", () => {
     const two = (n: string, d2: string, icd = "E11.9") => rules([L(n, { icd, order_date: "2026-01-01", case_ref: "A", patient_code: "P1" }), L(n, { icd, order_date: d2, case_ref: "B", patient_code: "P1" })]);
     expect(two("Định lượng AST (GOT)", "2026-02-01")).toContain("LAB_INTERVAL_LIVER_ENZYME_90D_CHRONIC");
