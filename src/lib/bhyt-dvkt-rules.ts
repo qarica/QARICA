@@ -1,4 +1,5 @@
 import { EvidenceRecorder } from "./bhyt-rule-evidence";
+import { excessByLine } from "./bhyt-excess";
 import { normHeader, minutesBetween } from "./technique-sources";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 import { PTTT_CDHA_PAIRS, PTTT_CDHA_RULE_CODES, PTTT_CDHA_RULE_GUIDE, runPtttCdhaChecks } from "./bhyt-pttt-cdha-rules";
@@ -146,7 +147,7 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Find
       for (const { l, k } of keyed) if (l.order_date && test.test(k)) perDay.set(l.order_date ?? "", [...(perDay.get(l.order_date ?? "") ?? []), l]);
       for (const [day, ls] of perDay) {
         const qty = ls.reduce((n, l) => n + (l.quantity ?? 1), 0);
-        if (qty > 1 + 1e-9) out.push(mk(ls[0], rule, "MEDIUM", `${label}: ${qty} lần${day ? ` trong ngày ${day}` : ""}, chỉ thanh toán 01 lần/ngày.`, Math.round((amountOf(ls[0]) ?? 0) * (qty - 1) / (ls[0].quantity || 1)) || null));
+        if (qty > 1 + 1e-9) for (const e of excessByLine(ls, 1)) out.push(mk(e.l, rule, "MEDIUM", `${label}: ${qty} lần${day ? ` trong ngày ${day}` : ""}, chỉ thanh toán 01 lần/ngày.`, e.amount));
       }
     };
     repeat(/monitoring san khoa|theo doi tim thai.*monitor/, "DVKT_OBSTETRIC_MONITOR_REPEAT", "Monitoring sản khoa");
@@ -169,7 +170,7 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Find
       const dr = keyed.filter((x) => /thay bang vet mo/.test(x.k) && /(tren 15|15 ?cm|15 den 30|tren 15cm)/.test(x.k));
       const qty = dr.reduce((n, x) => n + (x.l.quantity ?? 1), 0);
       if (dr.length) R.ok("DVKT_CESAREAN_DRESSING_OVER_3");
-      if (dr.length && qty > 3 + 1e-9) out.push(mk(dr[0].l, "DVKT_CESAREAN_DRESSING_OVER_3", "MEDIUM", `Thay băng vết mổ lấy thai dài 15–30 cm: ${qty} lần, không thanh toán từ lần thứ 4.`, Math.round((amountOf(dr[0].l) ?? 0) * (qty - 3) / (dr[0].l.quantity || 1)) || null));
+      if (dr.length && qty > 3 + 1e-9) for (const e of excessByLine(dr.map((x) => x.l), 3)) out.push(mk(e.l, "DVKT_CESAREAN_DRESSING_OVER_3", "MEDIUM", `Thay băng vết mổ lấy thai dài 15–30 cm: ${qty} lần, không thanh toán từ lần thứ 4.`, e.amount));
     }
   }
 

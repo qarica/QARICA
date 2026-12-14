@@ -111,7 +111,7 @@ export function runPtttCdhaChecks(lines: ReviewLine[], rec?: EvidenceRecorder): 
     for (const c of ct.filter((x) => x.l.order_date)) ctDay.set(c.l.order_date ?? "", [...(ctDay.get(c.l.order_date ?? "") ?? []), c]);
     for (const [day, cs] of ctDay) {
       const qty = cs.reduce((n, c) => n + (c.l.quantity ?? 1), 0);
-      if (qty > 1 + 1e-9) { const sorted = [...cs].sort((a, b) => (amountOf(b.l) ?? 0) - (amountOf(a.l) ?? 0)); out.push(mk(sorted[1]?.l ?? sorted[0].l, "CDHA_CT64_MULTI_PER_DAY", "MEDIUM", `Chụp CT 64–128 dãy ${qty} lần${day ? ` trong ngày ${day}` : ""}; từ hai vị trí trở lên chỉ thanh toán tối đa bằng giá chụp CT toàn thân.`)); }
+      if (qty > 1 + 1e-9) { const sorted = [...cs].sort((a, b) => (amountOf(b.l) ?? 0) - (amountOf(a.l) ?? 0)); out.push(mk(sorted[1]?.l ?? sorted[0].l, "CDHA_CT64_MULTI_PER_DAY", "MEDIUM", `Chụp CT 64–128 dãy ${qty} lần${day ? ` trong ngày ${day}` : ""}; từ hai vị trí trở lên chỉ thanh toán tối đa bằng giá chụp CT toàn thân.`, null)); }
     }
     // CT có thuốc cản quang mà ca không tính thuốc cản quang.
     for (const y of keyed) if (/^chup (cat lop vi tinh|ct|clvt)/.test(y.k) && /(co|tiem) (tiem )?thuoc can quang/.test(y.k) && !/khong/.test(y.k)) { if (!fileHasContrastDrug) R.noData("CDHA_CT_CONTRAST_WITHOUT_DRUG", "File không có dòng thuốc cản quang nên không đối chiếu được"); else R.ok("CDHA_CT_CONTRAST_WITHOUT_DRUG"); }

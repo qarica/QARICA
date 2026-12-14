@@ -23,3 +23,9 @@ Trạng thái: **chưa nghiệm thu**. Tài liệu này mô tả công thức hi
 1. Test kỳ vọng độc lập cho từng họ ở bảng trên (hiện chỉ có test guard + vài test cụ thể).
 2. Quyết định có thêm trường `fund_amount` (T_BHTT) song song `amount` hay không — cần đồng ý nghiệp vụ.
 3. Đối chiếu các công thức phần chênh với văn bản gốc khi nguồn văn bản đọc được (hiện bị chặn).
+
+## 4. Sửa công thức đã làm (12/2026)
+- Rule "quá số lần/ngày" (`DVKT_OBSTETRIC_MONITOR_REPEAT`, `DVKT_CESAREAN_DRESSING_OVER_3`, `LAB_AFB_OVER_2_PER_DAY`, `LAB_PROCALCITONIN_OVER_ONCE_PER_DAY`, `DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY`): công thức cũ gán toàn bộ tiền (hoặc tổng nhiều dòng) vào MỘT dòng neo → khi nhiều dòng cùng ngày, amount guard đặt null (mất thông tin) hoặc, với AFB/PCT, ghi nguyên thành tiền dòng cuối (sai). Mới: `excessByLine` (`bhyt-excess.ts`) giữ lại số đơn vị được phép có đơn giá cao nhất, phần vượt tính theo từng dòng (≤ thành tiền dòng). Test kỳ vọng độc lập: `bhyt-dvkt-money.test.ts`.
+- `DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS`: trước gộp tổng các dòng ngày ≥12 vào dòng đầu → mới mỗi dòng ngày ≥12 một phát hiện với thành tiền chính nó.
+- `CDHA_CT64_MULTI_PER_DAY`: trước gán nguyên thành tiền dòng CT thứ hai, nhưng quy định chỉ trừ phần chênh so với giá "CT toàn thân" (không có giá này trong dữ liệu) → số tiền null (chưa xác định).
+- Chưa rà: các rule còn lại trong bảng mục 2 (giường, khám, giá trần, VTYT) — NOT_DONE.

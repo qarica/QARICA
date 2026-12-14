@@ -6,7 +6,7 @@ import crypto from "node:crypto";
 export const ENGINE_FILES = [
   "bhyt-review-engine", "bhyt-lab-drug-rules", "bhyt-dvkt-rules", "bhyt-notice-rules", "bhyt-exam-fee-rules", "bhyt-data-quality", "bhyt-inpatient-rules",
   "bhyt-reference-rules", "bhyt-admin-rules", "bhyt-pttt-cdha-rules", "bhyt-vtyt-tender-rules", "bhyt-interval-rules", "bhyt-shared-bed", "bhyt-xml-standard",
-  "bhyt-staff-scope", "bhyt-staff-registration", "bhyt-rule-evidence", "bhyt-rule-assurance", "bhyt-ma-nhom", "bhyt-bed-code", "bhyt-drug-grade-data", "bhyt-amount-guard", "bhyt-risk-aggregate",
+  "bhyt-staff-scope", "bhyt-staff-registration", "bhyt-rule-evidence", "bhyt-rule-assurance", "bhyt-ma-nhom", "bhyt-bed-code", "bhyt-drug-grade-data", "bhyt-amount-guard", "bhyt-excess", "bhyt-risk-aggregate",
 ].map((n) => `src/lib/${n}.ts`);
 export function computeManifest(root = ".") {
   const m = {};
