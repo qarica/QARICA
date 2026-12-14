@@ -26,6 +26,8 @@ export function fundEstimate(amountAtRisk: number, m: LineMoney): number | null 
   if (!Number.isFinite(amountAtRisk) || amountAtRisk < 0 || m.fund === null || m.bhyt === null || m.bhyt <= 0) return null;
   // Nguồn gốc: chỉ khi `amount` đúng là THANH_TIEN_BH thì T_BHTT/amount mới là tỷ lệ quỹ trên giá BHYT. Cột BV/không rõ → không suy ra.
   if (m.basis !== "BH") return null;
+  // Một phát hiện theo dòng không thể vượt toàn bộ giá BHYT của dòng đó.
+  if (amountAtRisk > m.bhyt) return null;
   // Chỉ ước tính khi đã kiểm nhất quán ĐẦY ĐỦ (BV, BHTT, BNCCT, BNTT) — thiếu trường (INCOMPLETE) hoặc lệch (MISMATCH) thì không ước tính.
   if (moneyConsistency(m) !== "OK") return null;
   const share = m.fund / m.bhyt;
