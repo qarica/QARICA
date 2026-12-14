@@ -16,10 +16,10 @@ export const LOGIC_MANIFEST: Record<string, string> = {
   "src/lib/bhyt-xml-standard.ts": "c90fa31ab24d104a",
   "src/lib/bhyt-staff-scope.ts": "098dffce7e0a2fa5",
   "src/lib/bhyt-staff-registration.ts": "8bdbd16540b22a31",
-  "src/lib/bhyt-rule-evidence.ts": "aa0af375af5f579c",
+  "src/lib/bhyt-rule-evidence.ts": "ca4aa513d05ef69d",
   "src/lib/bhyt-rule-assurance.ts": "1b28780e83b4f112",
   "src/lib/bhyt-ma-nhom.ts": "a77c6620b28c8854",
   "src/lib/bhyt-bed-code.ts": "d97075236e49d29a",
   "src/lib/bhyt-drug-grade-data.ts": "e9567582d8f8ed79"
 };
-export const LOGIC_HASH = "5e3ed84ac776d454";
+export const LOGIC_HASH = "34146a75296c2ec9";

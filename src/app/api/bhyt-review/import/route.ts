@@ -13,6 +13,7 @@ import { buildRuleCatalog } from "@/lib/bhyt-rule-catalog";
 import { runBedDailyTurnoverChecks, runSharedBedChecks, type BedCoverage } from "@/lib/bhyt-shared-bed";
 import { applyRuleSettings } from "@/lib/bhyt-rule-catalog";
 import { aggregateRisk } from "@/lib/bhyt-risk-aggregate";
+import { guardAmounts } from "@/lib/bhyt-amount-guard";
 import { parseXmlExtras, runChronicVisitTypeChecks, runXmlStandardChecks } from "@/lib/bhyt-xml-standard";
 import { bedsAtDay, deptCodeMapAt, loadBedRows, loadBedsByDept, loadDeptCodeMap, loadDeptCodeRows, translateDeptCode } from "@/lib/bhyt-department-codes";
 import { runExamFeeChecks } from "@/lib/bhyt-exam-fee-rules";
@@ -331,7 +332,7 @@ async function handlePost(request: Request) {
   const familyParam = String(param("family") ?? "");
   const familyRules = new Set<string>(familyParam && familyParam in CROSS_FAMILIES ? CROSS_FAMILIES[familyParam as CrossFamily] : []);
   const scoped = scopeParam === "local" ? allDrafts.filter((d) => !isCrossDraft(d)) : scopeParam === "cross" ? allDrafts.filter((d) => isCrossDraft(d) && (!familyRules.size || familyRules.has(d.rule_code))) : allDrafts;
-  const drafts = applyRuleSettings(scoped, (ruleSettings ?? []) as never);
+  const drafts = guardAmounts(applyRuleSettings(scoped, (ruleSettings ?? []) as never), normLines).drafts;
   const risk = aggregateRisk(drafts);
   // Bằng chứng thực thi ghi tại nơi quy tắc chạy. Lượt "cross" chỉ có hiệu lực với quy tắc liên người bệnh (các quy tắc khác chạy trên tập dòng con, không được cộng dồn); lượt "local" bỏ bằng chứng của quy tắc liên người bệnh.
   if (xmlExtras.length === 0) for (const r of buildRuleCatalog()) if (r.code.startsWith("XML_")) evidenceRec.skip(r.code, "File không có cột XML nên quy tắc chuẩn dữ liệu XML không chạy");

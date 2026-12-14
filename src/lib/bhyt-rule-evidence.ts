@@ -29,13 +29,18 @@ export class EvidenceRecorder {
   codes() { return [...this.m.keys()]; }
   /**
    * Gộp với phát hiện: failed = số ĐỐI TƯỢNG duy nhất bị phát hiện (dòng theo line_id, hoặc ca|mã mục|ngày) — KHÔNG phải số bản ghi phát hiện;
-   * bị chặn trên bởi evaluated. passed = evaluated − failed.
+   * KHÔNG bị cắt (vượt evaluated = bằng chứng mâu thuẫn, bị validateEvidence từ chối). passed = evaluated − failed.
    */
   finalize(findings: FindingKey[]): Record<string, RuleEvidence> {
     const objs = new Map<string, Set<string>>();
     for (const f of findings) { const set = objs.get(f.rule_code) ?? new Set<string>(); set.add(objectKey(f)); objs.set(f.rule_code, set); }
     const out: Record<string, RuleEvidence> = {};
-    for (const [code, e] of this.m) { const failed = Math.min(objs.get(code)?.size ?? 0, e.evaluated); out[code] = { ...e, failed, passed: e.evaluated - failed, reasons: [...e.reasons] }; }
+    for (const [code, e] of this.m) { const failed = objs.get(code)?.size ?? 0;
+      // KHÔNG cắt failed xuống evaluated: nếu số đối tượng vi phạm vượt số đối tượng đã đánh giá thì bằng chứng MÂU THUẪN (lỗi ghi bằng chứng ở engine).
+      // Giữ nguyên số liệu mâu thuẫn + lý do rõ ràng để validateEvidence/máy chủ từ chối (không thể báo PASS) thay vì che bằng min().
+      const bad = failed > e.evaluated;
+      const reasons = [...e.reasons]; if (bad && reasons.length < 4) reasons.push(`MÂU THUẪN BẰNG CHỨNG: ${failed} đối tượng vi phạm > ${e.evaluated} đối tượng đã đánh giá`);
+      out[code] = { ...e, failed, passed: e.evaluated - failed, reasons }; }
     return out;
   }
 }

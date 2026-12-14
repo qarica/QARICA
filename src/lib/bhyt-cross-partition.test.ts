@@ -157,6 +157,18 @@ describe("planBedWindows — giường vượt giới hạn một lượt", () =
       expect([...owners.values()].every((n) => n === 1)).toBe(true); expect(owners.size).toBe(all.length);
     });
   }
+  it("bằng chứng (applicable/evaluated/failed/passed) hợp các cửa sổ = chạy cả giường, không đếm trùng dòng chồng lấn", async () => {
+    const { EvidenceRecorder, mergeEvidence } = await import("./bhyt-rule-evidence");
+    for (const seed of [1, 7, 42]) {
+      const all = lines(seed); const bySrc = new Map(all.map((l) => [l.line_id!, l]));
+      const fin = (rec: InstanceType<typeof EvidenceRecorder>, fs: ReturnType<typeof shared>) => rec.finalize(fs.map((f) => ({ rule_code: f.rule_code, line_id: f.line_id, case_ref: f.case_ref, item_code: f.item_code, order_date: f.order_date })));
+      const rw = new EvidenceRecorder(); const fw = [...shared(all, isBedLine, undefined, rw), ...turn(all, isBedLine, undefined, rw)]; const whole = fin(rw, fw);
+      const w = planBedWindows(all.map(entryOf), () => 1, 30); expect(w.unsplittable).toBeNull();
+      let merged: Record<string, import("./bhyt-rule-evidence").RuleEvidence> = {};
+      for (const it of w.items) { const rp = new EvidenceRecorder(); const ls = it.srcs.map((x) => bySrc.get(x)!); const fp = [...shared(ls, isBedLine, undefined, rp, it.own), ...turn(ls, isBedLine, undefined, rp, it.own)]; merged = mergeEvidence(merged, fin(rp, fp)); }
+      for (const code of Object.keys(whole)) for (const k of ["applicable", "evaluated", "insufficient", "failed", "passed"] as const) expect([seed, code, k, merged[code]?.[k]]).toEqual([seed, code, k, whole[code][k]]);
+    }
+  });
   it("dòng bắt đầu 23:00 kéo qua 02:00 hôm sau vẫn chồng lấn với người bệnh vào lúc 00:30 (ngày sau) dù ở cửa sổ khác", () => {
     const a = mkBed("R1-x", "A", "2026-03-01T22:00", "2026-03-02T06:00"), b = mkBed("R2-x", "B", "2026-03-02T00:30", "2026-03-02T09:00");
     const whole = shared([a, b], isBedLine);

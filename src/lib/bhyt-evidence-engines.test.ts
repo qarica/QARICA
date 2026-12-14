@@ -117,9 +117,12 @@ describe("đối tượng vi phạm đếm theo định danh duy nhất, bộ đ
     const e = r.finalize([{ rule_code: "R_ONE", line_id: "L1" }, { rule_code: "R_ONE", line_id: "L1" }, { rule_code: "R_ONE", line_id: "L2" }]).R_ONE;
     expect(e).toMatchObject({ failed: 2, passed: 1, evaluated: 3 });
   });
-  it("failed không vượt evaluated dù phát hiện nhiều hơn", () => {
+  it("failed vượt evaluated KHÔNG bị cắt: bằng chứng mâu thuẫn, có lý do và bị validateEvidence từ chối", () => {
     const r = new EvidenceRecorder(); r.ok("R_TWO", 1);
-    expect(r.finalize([{ rule_code: "R_TWO", line_id: "A" }, { rule_code: "R_TWO", line_id: "B" }]).R_TWO).toMatchObject({ failed: 1, passed: 0 });
+    const e = r.finalize([{ rule_code: "R_TWO", line_id: "A" }, { rule_code: "R_TWO", line_id: "B" }]).R_TWO;
+    expect(e.failed).toBe(2); expect(e.evaluated).toBe(1);
+    expect(validateEvidence(e)).not.toBeNull();
+    expect(e.reasons.join(" ")).toContain("MÂU THUẪN");
   });
   it("validateEvidence từ chối bộ đếm mâu thuẫn", () => {
     const ok: RuleEvidence = { ran: true, applicable: 3, evaluated: 2, insufficient: 1, reference_missing: 0, skipped: 0, failed: 1, passed: 1, reasons: [] };
