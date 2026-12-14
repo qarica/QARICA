@@ -52,3 +52,9 @@ Postgres cục bộ: xem `scripts/bhyt-db/` (initdb + pg_ctl, stub auth, áp mig
 - Sửa nguồn số tiền: `THANH_TIEN_BH` ưu tiên hơn `THANH_TIEN_BV`; `money-formula-matrix.md` — CHƯA nghiệm thu công thức.
 - `data-master.md`: 256/482 dòng chỉ tiêu XML chưa có tham chiếu trong mã (tìm tên, chưa phải kiểm đúng).
 - Vẫn NOT_DONE: phân loại A–I chuyên đề (semantic), nguồn 3/4/5/PL9 đọc có hệ thống, test độc lập cho công thức tiền, bất biến mergeEvidence mọi họ cross, big-data nhánh còn bỏ qua, test hai tổ chức tầng app, UI trình duyệt.
+
+## Cập nhật 12/2026 (đợt 2, sau a4bceb1f)
+- Tổng 297 quy tắc. Gỡ 1 quy tắc thiếu căn cứ (ceftazidim+avibactam – ICD COVID, BLOCKED). Thêm từ nguồn 3: men gan 90 ngày, SCC, sinh thiết cắt lạnh, điện não đồ, tuổi cetirizin/loratadin, kháng sinh ngoại trú nhiều đợt/quý (cảnh báo chuyên môn, không tiền).
+- Nguồn 3, 4 (phần parse được), 5, Phụ lục 9 đã đọc; ma trận PL9: `pl9-matrix.md`. Nguồn 4 còn dòng chưa tách; nguồn 5 là hướng dẫn điều trị → không sinh quy tắc hàng loạt.
+- Tiền: đọc MA_PTTT (≠1 → tiền null) và T_TRANTT; ưu tiên THANH_TIEN_BH; sửa công thức quá-số-lần theo từng dòng (`bhyt-excess.ts`) + test độc lập. Công thức giường/khám/giá trần vẫn NOT_DONE.
+- Data Master: phân loại phạm vi bảng XML (G/B/N), 8 tên trường cũ của nguồn 6 giải thích.

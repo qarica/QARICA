@@ -29,3 +29,4 @@ Trạng thái: **chưa nghiệm thu**. Tài liệu này mô tả công thức hi
 - `DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS`: trước gộp tổng các dòng ngày ≥12 vào dòng đầu → mới mỗi dòng ngày ≥12 một phát hiện với thành tiền chính nó.
 - `CDHA_CT64_MULTI_PER_DAY`: trước gán nguyên thành tiền dòng CT thứ hai, nhưng quy định chỉ trừ phần chênh so với giá "CT toàn thân" (không có giá này trong dữ liệu) → số tiền null (chưa xác định).
 - Chưa rà: các rule còn lại trong bảng mục 2 (giường, khám, giá trần, VTYT) — NOT_DONE.
+- Đã biết, chưa sửa: `BED_MULTI_DEPT_DAY_OVER` neo vào dòng đầu nhưng số tiền tính trên nhiều dòng (tổng đề nghị − mức tối đa); khi ≥ 3 khoa số tiền có thể lớn hơn thành tiền dòng neo → amount guard đặt null (an toàn nhưng mất số tiền). Theo dõi bằng `summary.amount_guard.by_rule`. NOT_DONE: chia số tiền theo từng dòng giường.
