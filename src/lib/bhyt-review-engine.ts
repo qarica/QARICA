@@ -95,7 +95,8 @@ export const LINE_ALIASES: Record<Exclude<keyof ReviewLine, "order_at" | "exec_a
   item_name: ["ten cp", "ten dich vu", "ten thuoc", "ten vtyt", "ten vat tu", "ten muc", "ten"],
   quantity: ["so luong", "sl"],
   unit_price: ["don gia", "don gia bv", "don gia bhyt", "gia"],
-  amount: ["thanh tien", "thanh tien bv", "thanh tien bh", "thanh tien bhyt", "tong tien"],
+  // Ưu tiên thành tiền THEO GIÁ BHYT (THANH_TIEN_BH) trước thành tiền bệnh viện (THANH_TIEN_BV): số tiền cảnh báo là phần chi phí đề nghị BHYT, không phải giá viện phí. Cột "thanh tien" trần không phân biệt được → chỉ dùng khi không có hai cột trên.
+  amount: ["thanh tien bh", "thanh tien bhyt", "thanh tien", "thanh tien bv", "tong tien"],
   refused_amount: ["t kiem tra bhyt", "tien kiem tra bhyt", "tien bhyt tu choi", "so tien tu choi"],
   ordering_staff: ["ma bac si", "ma bs chi dinh", "bac si chi dinh", "ma cchn bac si"],
   performing_staff: ["ma nguoi thuc hien", "ma bsi thuc hien", "ma bs thuc hien", "nguoi thuc hien", "bac si thuc hien"],
