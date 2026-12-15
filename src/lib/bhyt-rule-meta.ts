@@ -887,11 +887,11 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
  },
  "ADMIN_EXAM_OVER_65_PER_DESK": {
   "topic": "TK_ST",
-  "config": "ma_chuyen_de=TK_ST; chi_phi=TK; sai_sot=ST; nhom=cong_kham; ma_quy_tac=ADMIN_EXAM_OVER_65_PER_DESK; can_cu=TT39_2024_Dieu4b_CV285"
+  "config": "ma_chuyen_de=TK_ST; chi_phi=TK; sai_sot=ST; nhom=cong_kham; ma_quy_tac=ADMIN_EXAM_OVER_65_PER_DESK; can_cu=TT39_2024_Dieu4b_khoan5; xu_ly=can_doi_chieu_khong_tien; nguong_sang_loc=65_luot_8_gio"
  },
  "ADMIN_DRUG_DAYS_OVER_LIMIT": {
   "topic": "TH_SQ",
-  "config": "ma_chuyen_de=TH_SQ; chi_phi=TH; sai_sot=SQ; nhom=hanh_chinh_ke_don_thoi_gian; ma_quy_tac=ADMIN_DRUG_DAYS_OVER_LIMIT"
+  "config": "ma_chuyen_de=TH_SQ; chi_phi=TH; sai_sot=SQ; nhom=hanh_chinh_ke_don_thoi_gian; ma_quy_tac=ADMIN_DRUG_DAYS_OVER_LIMIT; xu_ly=can_doi_chieu_khong_tien"
  },
  "ADMIN_SARS_COV2_UNNAMED": {
   "topic": "XN_SQ",
