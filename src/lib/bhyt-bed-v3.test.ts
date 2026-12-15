@@ -222,3 +222,31 @@ describe("Dữ liệu không nhất quán trong cùng lượt điều trị", ()
     expect(rules([surgery("2026-13-01"), bed])).not.toContain("BED_SURGICAL_PRICE_BEFORE_SURGERY");
   });
 });
+
+describe("Công suất đồng thời theo khoa", () => {
+  const row = (case_ref: string, start: string, end: string) => L({ case_ref, patient_code: case_ref, order_at: "2026-12-10T" + start, result_at: "2026-12-10T" + end });
+  const check = (ls: object[], cap = 1) => run(ls, { bedsAt: () => cap }).filter(x => x.rule_code === "BED_OVER_CAPACITY");
+  const a = row("A", "08:00", "12:00");
+  it("trả giường đúng lúc nhận và các dòng trùng lượt không làm vượt công suất", () => {
+    expect(check([a, a, row("B", "12:00", "18:00")])).toEqual([]);
+  });
+  it("trùng giờ chỉ cảnh báo đối chiếu, không trừ tiền", () => {
+    expect(check([row("B", "11:59", "18:00"), a])).toMatchObject([{ risk_level: "MEDIUM", amount_at_risk: null }]);
+  });
+  it("thiếu giờ không khẳng định nằm đồng thời", () => {
+    expect(check([a, L({case_ref: "B"})])).toMatchObject([{risk_level: "LOW", amount_at_risk: null}]);
+  });
+  it("không dùng số giường lẻ", () => {
+    expect(check([a, row("B", "09:00", "13:00")], 1.5)).toEqual([]);
+  });
+});
+
+it("cùng đợt nằm hai ngày, chỉ báo ngày còn hiệu lực một giường", () => {
+  const ls = ["A", "B"].map(case_ref => L({ case_ref, patient_code: case_ref, quantity: 2,
+    order_at: "2026-12-10T08:00", result_at: "2026-12-11T17:00" }));
+  const f = run(ls, { bedsAt: (_dept: string, day: string) => day === "2026-12-10" ? 1 : 2 })
+    .filter(x => x.rule_code === "BED_OVER_CAPACITY");
+  expect(f).toHaveLength(1);
+  expect(f[0].description).toContain("2026-12-10 (2 lượt/1 giường)");
+  expect(f[0].description).not.toContain("2026-12-11");
+});

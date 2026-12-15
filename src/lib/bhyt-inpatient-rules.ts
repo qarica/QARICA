@@ -327,35 +327,73 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
     if (exams.length && first.visit_type && /^0?7$/.test(first.visit_type.trim())) for (const e of exams) out.push(mk(e, "EXAM_PICKUP_ONLY", "MEDIUM", `Loại KCB ${first.visit_type} (nhận thuốc theo hẹn, không khám bệnh) nhưng có công khám.`));
   }
 
-  // GIƯ22: số người nằm giường/khoa/ngày vượt số giường thực kê → phải thanh toán nằm ghép (50%/33%).
+  // GIƯ22 sàng lọc lượt giường chưa giảm tỷ lệ. Không suy ra giường trống hoặc người phải giảm trừ.
   if (!(ctx.bedsByDept?.size || ctx.bedsAt)) { for (const l of lines) if (isBed(l) && !isFoldingBed(l)) R.noRef("BED_OVER_CAPACITY", "Chưa cấu hình số giường thực kê của khoa"); }
   if (ctx.bedsByDept?.size || ctx.bedsAt) {
-    const occ = new Map<string, Map<string, { cases: Set<string>; lines: Map<string, ReviewLine> }>>();
+    type Event = { time: number; delta: number; key: string };
+    type Occupancy = { lines: Map<string, ReviewLine>; events: Event[]; unknown: Set<string> };
+    const occ = new Map<string, Map<string, Occupancy>>();
     // Chỉ đếm dòng giường thường (không băng ca K), chưa bị giảm tỷ lệ (dòng đã thanh toán < 100% là đã ghép; dòng thiếu tỷ lệ vẫn đếm nhưng chỉ là cảnh báo đối chiếu, không tính tiền) và số lượng > 0.
     for (const l of lines.filter((x) => isBed(x) && dayOf(x.order_date) && x.department && (ratio(x) ?? 1) >= 1 && !isFoldingBed(x) && (x.quantity === null || x.quantity === undefined || x.quantity > 0))) {
       const dept = normDeptKey(l.department!);
       const days = Math.max(1, Math.ceil(l.quantity ?? 1));
       // Reject corrupt or unbounded quantities rather than expanding arbitrary dates.
       if (!Number.isSafeInteger(days) || days > 3660) { R.noData("BED_OVER_CAPACITY", "Số ngày giường không hợp lệ hoặc vượt phạm vi mở rộng an toàn"); continue; }
+      const start = toWallMs(l.order_at), end = toWallMs(l.result_at);
+      const key = l.case_ref.trim().toLowerCase();
+      const m = occ.get(dept) ?? new Map<string, Occupancy>();
+      occ.set(dept, m);
       for (let i = 0; i < days; i++) {
         const day = addDays(l.order_date!, i);
-        const m = occ.get(dept) ?? new Map(); occ.set(dept, m);
-        const e = m.get(day) ?? { cases: new Set<string>(), lines: new Map<string, ReviewLine>() }; m.set(day, e);
-        const ck = l.case_ref.toLowerCase(); e.cases.add(ck); if (!e.lines.has(ck)) e.lines.set(ck, l);
+        const midnight = Date.parse(day + "T00:00:00Z");
+        const timed = start !== null && end !== null && start < end && dayOf(l.order_at) === l.order_date;
+        if (timed && end <= midnight) break;
+        const e: Occupancy = m.get(day) ?? { lines: new Map(), events: [], unknown: new Set() };
+        m.set(day, e);
+        if (!e.lines.has(key)) e.lines.set(key, l);
+        if (!timed) e.unknown.add(key);
+        else e.events.push({ time: Math.max(midnight, start), delta: 1, key },
+          { time: Math.min(midnight + 86400000, end), delta: -1, key });
       }
     }
-    const flagged = new Map<string, { l: ReviewLine; dates: string[]; cap: number; n: number }>();
+    const flagged = new Map<string, { l: ReviewLine; dates: string[]; uncertain: boolean }>();
     for (const [dept, days] of occ) {
       for (const [day, e] of days) {
         if (ctx.ownDays && (day < ctx.ownDays.from || day > ctx.ownDays.to)) continue;
         const cap = ctx.bedsAt ? ctx.bedsAt(dept, day) : ctx.bedsByDept?.get(dept);
-        if (!cap || cap <= 0) { R.noRef("BED_OVER_CAPACITY", "Khoa chưa có số giường thực kê tại ngày này"); continue; }
-        R.ok("BED_OVER_CAPACITY");
-        if (e.cases.size <= cap) continue;
-        for (const ck of [...e.cases].sort().slice(cap)) { const f = flagged.get(`${dept}|${ck}`) ?? { l: e.lines.get(ck)!, dates: [], cap, n: e.cases.size }; f.dates.push(day); flagged.set(`${dept}|${ck}`, f); }
+        if (!cap || !Number.isSafeInteger(cap) || cap <= 0) { R.noRef("BED_OVER_CAPACITY", "Khoa chưa có số giường thực kê hợp lệ tại ngày này"); continue; }
+        // Kết thúc trước bắt đầu tại cùng mốc. Đếm mỗi MA_LK một lần dù nhiều dòng trùng giờ.
+        const active = new Map<string, number>();
+        let peak = 0, peakAt = -1;
+        e.events.sort((a,b) => a.time - b.time || a.delta - b.delta);
+        for (const { time, key, delta } of e.events) {
+          const count = (active.get(key) ?? 0) + delta;
+          if (count) active.set(key, count); else active.delete(key);
+          if (active.size > peak) { peak = active.size; peakAt = time; }
+        }
+        const uncertain = peak <= cap && e.unknown.size > 0 && Math.min(e.lines.size, peak + e.unknown.size) > cap;
+        if (uncertain) R.noData("BED_OVER_CAPACITY", "Thiếu giờ để xác định số lượt đồng thời");
+        else R.ok("BED_OVER_CAPACITY");
+        if (peak <= cap && !uncertain) continue;
+        active.clear();
+        for (const { time, key, delta } of e.events) {
+          if (time > peakAt) break;
+          const count = (active.get(key) ?? 0) + delta;
+          if (count) active.set(key, count); else active.delete(key);
+        }
+        const keys = new Set(active.keys());
+        if (uncertain) for (const key of e.unknown) keys.add(key);
+        for (const key of [...keys].sort().slice(cap)) {
+          const id = dept + "|" + key + "|" + uncertain;
+          const f = flagged.get(id) ?? { l: e.lines.get(key)!, dates: [] as string[], uncertain };
+          f.dates.push(day + " (" + (uncertain ? e.lines.size : peak) + " lượt/" + cap + " giường)");
+          flagged.set(id, f);
+        }
       }
     }
-    for (const f of flagged.values()) out.push(mk(f.l, "BED_OVER_CAPACITY", "MEDIUM", `Khoa ${f.l.department} có tối đa ${f.n} người/${f.cap} giường thực kê vào ngày ${f.dates.slice(0, 3).join(", ")}${f.dates.length > 3 ? "…" : ""}; cần đối chiếu thời gian nằm thực tế và tình trạng ghép giường; chưa xác định người bệnh hoặc khoản giảm trừ cụ thể.`, null));
+    for (const f of flagged.values()) out.push(mk(f.l, "BED_OVER_CAPACITY", f.uncertain ? "LOW" : "MEDIUM",
+      `Khoa ${f.l.department}: ${f.uncertain ? "số lượt trong ngày cao hơn số giường thực kê, thiếu giờ để xác nhận vượt đồng thời" : "số lượt đồng thời cao nhất vượt số giường thực kê"}: ${f.dates.sort().slice(0, 3).join(", ")}${f.dates.length > 3 ? "…" : ""}. Chỉ xét dòng giường chưa ghi nhận giảm tỷ lệ. Đối chiếu sổ giường, không quy giảm trừ cho lượt được chọn.`, null));
+
   }
 
   // GIƯ... KHÁ11: bác sĩ khám quá 65 lượt/ngày.
@@ -405,7 +443,7 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
   const uniq = new Map<string, FindingDraft>();
   for (const [index, f] of out.entries()) {
     // Phân bổ một lần theo ngày. Hai dòng cùng khoa thiếu line_id vẫn có phần tiền riêng.
-    const key = f.rule_code === "BED_MULTI_DEPT_DAY_OVER"
+    const key = f.rule_code === "BED_MULTI_DEPT_DAY_OVER" || f.rule_code === "BED_OVER_CAPACITY"
       ? `allocation:${index}`
       : `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}`;
     if (!uniq.has(key)) uniq.set(key, f);

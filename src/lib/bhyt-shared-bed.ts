@@ -117,7 +117,7 @@ export function runSharedBedChecks(lines: ReviewLine[], isBedLine: (l: ReviewLin
       line_id: l.line_id ?? null, case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code: "BED_SHARED_UNDERPAID_RATIO", issue_type: "KHAC", risk_level: "MEDIUM",
       item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff,
       amount_at_risk: refund === null ? null : Math.round(refund),
-      description: `Mã giường ${l.bed_code} trùng > 4 giờ với người bệnh khác ${hits.length} ngày (${hits.slice(0, 5).map((h) => `${date(h.day)}: ghép ${h.n}`).join("; ")}${hits.length > 5 ? "; …" : ""}) nhưng thanh toán ${paid === null ? "(thiếu tỷ lệ)" : `${Math.round(paid * 100)}%`}; theo CV 644 chỉ ${sl.some((h) => h.n >= 3) ? "50% (ghép 2) hoặc 33% (ghép từ 3)" : "50% (ghép 2)"}. Chưa xét khoa còn giường trống — cần đối chiếu số giường thực kê, CV 644/KT251 và hồ sơ.${missing.length ? ` Chưa tính số tiền vì thiếu: ${missing.join(", ")}.` : ""}`,
+      description: `Mã giường ${l.bed_code} trùng > 4 giờ với người bệnh khác ${hits.length} ngày (${hits.slice(0, 5).map((h) => `${date(h.day)}: ghép ${h.n}`).join("; ")}${hits.length > 5 ? "; …" : ""}) nhưng thanh toán ${paid === null ? "(thiếu tỷ lệ)" : `${Math.round(paid * 100)}%`}; theo CV 644 chỉ ${sl.some((h) => h.n >= 3) ? "50% (ghép 2) hoặc 33% (ghép từ 3)" : "50% (ghép 2)"}. Dữ liệu BHYT chưa đủ xác định khoa còn giường trống. Đối chiếu sổ sử dụng giường cùng thời điểm, số giường thực kê theo kỳ hiệu lực và CV 644/KT251.${missing.length ? ` Chưa tính số tiền vì thiếu: ${missing.join(", ")}.` : ""}`,
     });
   }
   return out;
