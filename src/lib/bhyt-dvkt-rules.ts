@@ -1,3 +1,4 @@
+import { visitKind } from "./bhyt-data-quality";
 import { maNhomKind } from "./bhyt-ma-nhom";
 import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import { EXCESS_NOTE, excessByLine, qtyKnown, qtyOf } from "./bhyt-excess";
@@ -81,8 +82,101 @@ export const PAIR_RULES: PairRule[] = [
  */
 
 // Sổ tay chuyên đề DVKT 18/43: chỉ sàng lọc chênh lệch, không định giá.
+
+const billingPairs = [
+  { code: "DVKT_BIOPSY_GUIDANCE", a: /^(?:choc )?sinh thiet (?:u|hach)\b.*\bhuong dan (?:cua )?sieu am\b/,
+    b: /^sieu am (?:u|hach)\b/, exclude: /sinh thiet|can thiep/, note: "Kiểm tra cùng vị trí, chỉ định riêng, quy trình và cấu phần giá trước khi kết luận." },
+  { code: "DVKT_ANA_DSDNA_PAIR", a: /\b(?:dsdna|ds dna|chuoi kep)\b/, b: /\b(?:ana|khang nhan)\b/,
+    exclude: /dinh luong khang the khang nhan va/, note: "Đối chiếu mẫu, phương pháp, mã gộp và bảng giá được duyệt. Không tự thay mã." },
+] as const;
+function reviewBillingPairs(g: ReviewLine[], R: EvidenceRecorder, out: FindingDraft[]) {
+  for (const pair of billingPairs) {
+    const groups = new Map<string, ReviewLine[]>();
+    for (const l of g) {
+      const name = norm(l);
+      if (pair.exclude.test(name) || pair.a.test(name) === pair.b.test(name)) continue;
+      if (pair.code === "DVKT_ANA_DSDNA_PAIR" && (!/\belisa\b/.test(name) || maNhomKind(l.group_code) !== "LAB")) continue;
+      if (["SUPPLY","DRUG","BED"].includes(maNhomKind(l.group_code))) continue;
+      if (!l.visit_id || l.visit_id !== l.case_ref || !l.item_code?.trim() || !l.exec_at ||
+          !/T(?:[01]\d|2[0-3]):[0-5]\d$/.test(l.exec_at) || !validDay(l.exec_at.slice(0,10))) {
+        R.noData(pair.code, "Thiếu mã lượt, mã dịch vụ hoặc phút thực hiện"); continue;
+      }
+      const group = groups.get(l.exec_at) ?? []; group.push(l); groups.set(l.exec_at, group);
+    }
+    for (const group of groups.values()) {
+      if (new Set(group.map(l => l.patient_code?.trim()).filter(Boolean)).size > 1) {
+        R.noData(pair.code, "Dữ liệu nhiều người bệnh", group.length); continue;
+      }
+      const anchors = group.filter(l => pair.a.test(norm(l)));
+      for (const l of group) {
+        R.ok(pair.code);
+        if (pair.b.test(norm(l)) && anchors.some(a => a.item_code.trim().toUpperCase() !== l.item_code.trim().toUpperCase()))
+          out.push(mk(l, pair.code, "LOW", DVKT_RULE_CODES[pair.code] + ". " + pair.note, null));
+      }
+    }
+  }
+}
+const timeChecks = ["DVKT_OUTPATIENT_REPEAT", "DVKT_LAB_OUTPATIENT_REPEAT", "DVKT_PARALLEL_STAFF"] as const;
+function reviewServiceTimes(g: ReviewLine[], R: EvidenceRecorder, out: FindingDraft[]) {
+  const [repeat, lab, parallel] = timeChecks;
+  const daily = new Map<string, ReviewLine[]>(), minutes = new Map<string, ReviewLine[]>();
+  const mixed = new Set(g.map(l => l.patient_code?.trim()).filter(Boolean)).size > 1;
+  const types = new Set(g.map(l => visitKind(l.visit_type)).filter(k => k !== "MISSING"));
+  const add = (map: Map<string, ReviewLine[]>, key: string, row: ReviewLine) => {
+    const list = map.get(key) ?? []; list.push(row); map.set(key, list);
+  };
+  for (const l of g) {
+    const kind = maNhomKind(l.group_code);
+    if (!["LAB","IMAGING","FUNCTIONAL","PROCEDURE"].includes(kind)) continue;
+    const code = kind === "LAB" ? lab : repeat;
+    const service = l.item_code?.trim().toUpperCase();
+    if (!service || mixed || !l.visit_id || l.visit_id !== l.case_ref) {
+      R.noData(code, "Thiếu mã lượt, mã dịch vụ hoặc ca lẫn người bệnh");
+      R.noData(parallel, "Thiếu mã lượt, mã dịch vụ hoặc ca lẫn người bệnh"); continue;
+    }
+    if (types.size !== 1 || types.has("MULTI") || types.has("UNKNOWN")) R.noData(code, "Loại KCB thiếu hoặc mâu thuẫn");
+    else if (types.has("OUTPATIENT")) {
+      if (!validDay(l.order_date)) R.noData(code, "Thiếu ngày y lệnh");
+      else add(daily, JSON.stringify([code, service, l.order_date]), l);
+    }
+    if (kind === "LAB") continue; // Không suy diễn trùng thao tác từ thời gian chạy máy xét nghiệm.
+    if (!l.patient_code?.trim() || !l.performing_staff?.trim() || /[;,|]/.test(l.performing_staff) ||
+      !l.exec_at || !/T(?:[01]\d|2[0-3]):[0-5]\d$/.test(l.exec_at) || !validDay(l.exec_at.slice(0,10))) {
+      R.noData(parallel, "Thiếu mã người bệnh, một người thực hiện hoặc phút thực hiện"); continue;
+    }
+    add(minutes, l.exec_at, l);
+  }
+  for (const ls of daily.values()) {
+    const code = maNhomKind(ls[0].group_code) === "LAB" ? lab : repeat;
+    const ids = ls.map(l => l.line_id).filter(Boolean);
+    if (new Set(ids).size !== ids.length || ls.some(l => !Number.isSafeInteger(l.quantity) || (l.quantity ?? 0) <= 0 || normHeader(l.unit_name ?? "") !== "lan")) {
+      R.noData(code, "Dòng trùng hoặc số lượng không phải số lần nguyên dương"); continue;
+    }
+    const total = ls.reduce((n,l) => n + l.quantity!, 0);
+    if (!Number.isSafeInteger(total)) { R.noData(code, "Tổng không an toàn"); continue; }
+    R.ok(code);
+    if (total > 1) {
+      const row = [...ls].sort((a,b) => (a.line_id ?? "").localeCompare(b.line_id ?? ""))[0];
+      out.push(mk(row, code, "LOW", "Có " + total + " lần cùng mã trong ngày y lệnh ngoại trú. Kiểm tra chỉ định lặp và hồ sơ thực hiện. Không áp trần thanh toán một lần.", null));
+    }
+  }
+  for (const [minute, ls] of minutes) {
+    const services = new Set(ls.map(l => l.item_code.trim().toUpperCase()));
+    const staff = new Set(ls.map(l => l.performing_staff!.trim().toUpperCase()));
+    const overlap = services.size > 1 && staff.size > 1;
+    for (const l of ls) {
+      R.ok(parallel);
+      if (overlap) out.push(mk(l, parallel, "LOW", "Nhiều mã dịch vụ và nhân sự cùng phút " + minute +
+        ". Đối chiếu dấu thời gian và khả năng thực hiện đồng thời. Có thể là phối hợp hợp lệ.", null));
+    }
+  }
+}
+
 const respiratoryCodes = ["DVKT_RESP_BED_DAYS", "DVKT_VENT_BOUNDARY_HOURS"] as const;
 const manualChecks = [
+  { code: "DVKT_BRAF_RECORD", name: /^(?:xet nghiem )?(?:dot bien )?(?:gen )?braf\b/, reason: "Danh mục 2 mục 97. BRAF — đối chiếu hồ sơ điều trị đại trực tràng hoặc tuyến giáp. Cần hồ sơ gốc để xác minh." },
+  { code: "DVKT_EGFR_RECORD", name: /^(?:xet nghiem )?(?:dot bien )?(?:gen )?egfr\b/, reason: "Danh mục 2 mục 98. EGFR — đối chiếu hồ sơ ung thư phổi không tế bào nhỏ. Cần hồ sơ gốc để xác minh." },
+  { code: "DVKT_KRAS_RECORD", name: /^(?:xet nghiem )?(?:dot bien )?(?:gen )?kras\b/, reason: "Danh mục 2 mục 99. KRAS — đối chiếu hồ sơ điều trị ung thư đại trực tràng. Cần hồ sơ gốc để xác minh." },
   { code: "DVKT_COMPLEX_RF_RECORD", name: /^dieu tri roi loan nhip tim phuc tap bang song cao tan\b/,
     reason: "Mục 7: cần hồ sơ xác nhận loại nhịp nhanh nhĩ, cuồng nhĩ, nhịp nhanh thất hoặc thất bại điều trị sóng cao tần thông thường với rối loạn nhịp khác." },
   { code: "DVKT_BLADDER_RECORD", name: /^tiem botulinum (?:toxin|toxine)(?: a)? vao co thanh bang quang\b/,
@@ -171,6 +265,14 @@ const supportGuides = Object.fromEntries(supportChecks.map(({ code, title, evide
 
 export const DVKT_RULE_CODES = { ...Object.fromEntries(PAIR_RULES.map((r) => [`DVKT_PAIR_${r.id}`, r.label])),
   ...Object.fromEntries(supportChecks.map(({ code, title }) => [code, title])),
+  DVKT_OUTPATIENT_REPEAT: "Ngoại trú — đối chiếu dịch vụ lặp cùng ngày",
+  DVKT_LAB_OUTPATIENT_REPEAT: "Ngoại trú — đối chiếu xét nghiệm lặp cùng ngày",
+  DVKT_PARALLEL_STAFF: "Cùng lượt có nhiều dịch vụ khác nhân sự trùng phút thực hiện",
+  DVKT_BRAF_RECORD: "BRAF — đối chiếu hồ sơ điều trị đại trực tràng hoặc tuyến giáp",
+  DVKT_EGFR_RECORD: "EGFR — đối chiếu hồ sơ ung thư phổi không tế bào nhỏ",
+  DVKT_KRAS_RECORD: "KRAS — đối chiếu hồ sơ điều trị ung thư đại trực tràng",
+  DVKT_BIOPSY_GUIDANCE: "Siêu âm u/hạch cùng phút với sinh thiết dưới hướng dẫn siêu âm",
+  DVKT_ANA_DSDNA_PAIR: "ANA và anti-dsDNA ELISA tách dòng cùng phút",
   DVKT_RESP_BED_DAYS: "Thở máy và oxy — đối chiếu thời lượng với ngày giường",
   DVKT_VENT_BOUNDARY_HOURS: "Thở máy — đối chiếu giờ ngày vào và ra viện",
   DVKT_COMPLEX_RF_RECORD: "Đối chiếu hồ sơ điều trị rối loạn nhịp phức tạp",
@@ -199,6 +301,13 @@ export const DVKT_RULE_GUIDE: Record<string, { title: string; todo: string }> = 
   DVKT_VENT_BOUNDARY_HOURS: { title: DVKT_RULE_CODES.DVKT_VENT_BOUNDARY_HOURS, todo: "Đối chiếu giờ nhận và ra viện với ngày y lệnh. Dung sai một giờ là tham số nội bộ." },
   DVKT_COMPLEX_RF_RECORD: { title: DVKT_RULE_CODES.DVKT_COMPLEX_RF_RECORD, todo: "Kiểm tra hồ sơ theo mục 7 Danh mục 2, gồm tiền sử điều trị khi cần." },
   DVKT_BLADDER_RECORD: { title: DVKT_RULE_CODES.DVKT_BLADDER_RECORD, todo: "Đối chiếu thể bệnh và nguyên nhân theo mục 41 Danh mục 2." },
+  DVKT_OUTPATIENT_REPEAT: { title: DVKT_RULE_CODES.DVKT_OUTPATIENT_REPEAT, todo: "3.31 — Ngoại trú — đối chiếu dịch vụ lặp cùng ngày. Chỉ sàng lọc nội bộ, không xác định tiền." },
+  DVKT_LAB_OUTPATIENT_REPEAT: { title: DVKT_RULE_CODES.DVKT_LAB_OUTPATIENT_REPEAT, todo: "6.42 — Ngoại trú — đối chiếu xét nghiệm lặp cùng ngày. Chỉ sàng lọc nội bộ, không xác định tiền." },
+  DVKT_PARALLEL_STAFF: { title: DVKT_RULE_CODES.DVKT_PARALLEL_STAFF, todo: "9.27 — Cùng lượt có nhiều dịch vụ khác nhân sự trùng phút thực hiện. Chỉ sàng lọc nội bộ, không xác định tiền." },
+  DVKT_BRAF_RECORD: { title: DVKT_RULE_CODES.DVKT_BRAF_RECORD, todo: "6.57 — BRAF — đối chiếu hồ sơ điều trị đại trực tràng hoặc tuyến giáp. Kiểm tra hồ sơ gốc, không kết luận từ ICD." },
+  DVKT_EGFR_RECORD: { title: DVKT_RULE_CODES.DVKT_EGFR_RECORD, todo: "6.58 — EGFR — đối chiếu hồ sơ ung thư phổi không tế bào nhỏ. Kiểm tra hồ sơ gốc, không kết luận từ ICD." },
+  DVKT_KRAS_RECORD: { title: DVKT_RULE_CODES.DVKT_KRAS_RECORD, todo: "6.59 — KRAS — đối chiếu hồ sơ điều trị ung thư đại trực tràng. Kiểm tra hồ sơ gốc, không kết luận từ ICD." },
+  ...Object.fromEntries(billingPairs.map(r => [r.code, { title: DVKT_RULE_CODES[r.code], todo: r.note }])),
   ...supportGuides,
   DVKT_REHAB_DAILY: { title: DVKT_RULE_CODES.DVKT_REHAB_DAILY, todo: "Kiểm tra ngày thực hiện và phân nhóm theo Chương XVII. Đối chiếu mục 18 Danh mục 2 và hồ sơ gốc. Không tự tính tiền từ số kỹ thuật." },
   DVKT_SWALLOW_VISIT_COUNT: { title: DVKT_RULE_CODES.DVKT_SWALLOW_VISIT_COUNT, todo: "Đối chiếu số lần tập nuốt, hồ sơ rối loạn nuốt và phạm vi lượt khám chữa bệnh với mục 39 Danh mục 2. Chưa xác định số tiền." },
@@ -286,7 +395,7 @@ function reviewRehabDay(group: ReviewLine[], recorder: EvidenceRecorder, out: Fi
 export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder): FindingDraft[] {
   const out: FindingDraft[] = [];
   const R = rec ?? new EvidenceRecorder();
-  R.ran(...respiratoryCodes, ...manualChecks.map(c => c.code));
+  R.ran(...billingPairs.map(r => r.code), ...timeChecks, ...respiratoryCodes, ...manualChecks.map(c => c.code));
   R.ran("DVKT_REHAB_DAILY", "DVKT_SWALLOW_VISIT_COUNT", ...supportChecks.map((check) => check.code));
   R.ran(...PAIR_RULES.map((p) => `DVKT_PAIR_${p.id}`), "DVKT_SEX_MISMATCH", "DVKT_OBSTETRIC_MONITOR_REPEAT", "DVKT_CHEST_DRAIN_REPEAT", "DVKT_BIOPSY_WITHOUT_PATHOLOGY", "DVKT_CATHETER_IN_SURGERY", "DVKT_CESAREAN_DRESSING_OVER_3", "DVKT_HDF_ONLINE_FREQUENCY", ...CASE_CAP_RULES.map((r) => r.code));
   const rehab: FindingDraft[] = [];
@@ -297,6 +406,8 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Find
   for (const g of byCase.values()) {
     reviewRehabDay(g, R, rehab);
     reviewRespiratory(g, R, out);
+    reviewServiceTimes(g, R, out);
+    reviewBillingPairs(g, R, out);
     for (const check of manualChecks) {
       const hits = g.filter(l => check.name.test(norm(l)) && !["SUPPLY", "DRUG", "BLOOD", "BED"].includes(maNhomKind(l.group_code)));
       if (hits.length) R.noData(check.code, check.reason, hits.length);

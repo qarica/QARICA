@@ -61,9 +61,52 @@ describe("đối chiếu chứng từ", () => {
     expect(f.description).toContain("hai lần/tuần");
     expect(f.amount_at_risk).toBeNull();
   });
-  it("đăng ký đủ bốn mã", () => {
+  it("đăng ký nhóm mã mới", () => {
     const codes = buildRuleCatalog().map(r => r.code);
     for (const code of [D, H, "DVKT_COMPLEX_RF_RECORD", "DVKT_BLADDER_RECORD"]) expect(codes).toContain(code);
-    console.log("catalog size", new Set(codes).size);
+    expect(codes).toHaveLength(321);
+    for (const code of ["DVKT_OUTPATIENT_REPEAT","DVKT_LAB_OUTPATIENT_REPEAT","DVKT_PARALLEL_STAFF","DVKT_BRAF_RECORD","DVKT_EGFR_RECORD","DVKT_KRAS_RECORD","DVKT_BIOPSY_GUIDANCE","DVKT_ANA_DSDNA_PAIR"]) expect(codes).toContain(code);
+  });
+});
+
+describe("sàng lọc 3.31, 6.42 và 9.27", () => {
+  const service = (patch: Partial<ReviewLine> = {}) => vent({ item_code: "A", item_name: "Dịch vụ mẫu",
+    visit_type: "02", group_code: "2", unit_name: "lần", quantity: 1,
+    performing_staff: "NV1", exec_at: "2026-06-01T11:30", ...patch });
+  it.each([["1", "DVKT_LAB_OUTPATIENT_REPEAT"], ["2", "DVKT_OUTPATIENT_REPEAT"]])("nhóm %s cùng mã và ngày", (group_code, code) => {
+    const a = service({ group_code });
+    expect(run([a, a], code).findings[0].amount_at_risk).toBeNull();
+    expect(run([a, { ...a, order_date: "2026-06-02" }], code).findings).toHaveLength(0);
+    expect(run([{ ...a, visit_type: "03", quantity: 3 }], code).findings).toHaveLength(0);
+    expect(run([{ ...a, unit_name: "mẫu", quantity: 3 }], code).ev.insufficient).toBe(1);
+    expect(run([{ ...a, quantity: 2, visit_id: null }], code).ev.insufficient).toBe(1);
+  });
+  it("chỉ đối chiếu trùng phút khi khác cả dịch vụ và người thực hiện", () => {
+    const code = "DVKT_PARALLEL_STAFF";
+    const b = service({ item_code: "B", performing_staff: "NV2" });
+    expect(run([service(), b], code).findings).toHaveLength(2);
+    for (const patch of [{ item_code: "A" }, { performing_staff: "NV1" }, { exec_at: "2026-06-01T11:31" },
+      { performing_staff: "NV2;NV3" }, { patient_code: "OTHER" }])
+      expect(run([service(), { ...b, ...patch }], code).findings).toHaveLength(0);
+  });
+  it.each(["BRAF","EGFR","KRAS"])("%s không tự suy đoán chỉ định", gene => {
+    const code = "DVKT_" + gene + "_RECORD";
+    const result = run([service({ group_code: "1", item_name: "Xét nghiệm đột biến gen " + gene })], code);
+    expect(result.ev.insufficient).toBe(1);
+    expect(result.findings).toHaveLength(0);
+  });
+});
+
+describe("đối chiếu theo phút thực hiện", () => {
+  it.each([
+    ["DVKT_BIOPSY_GUIDANCE","Chọc sinh thiết u hạch dưới hướng dẫn siêu âm","Siêu âm hạch","2"],
+    ["DVKT_ANA_DSDNA_PAIR","Kháng thể anti-dsDNA ELISA","Kháng thể kháng nhân ANA ELISA","1"],
+  ])("%s yêu cầu hai mã độc lập cùng phút", (code, first, second, group_code) => {
+    const a = vent({ item_name: first, group_code, exec_at: "2026-06-01T11:02" });
+    const b = { ...a, item_name: second, item_code: "SECOND" };
+    expect(run([a,b],code).findings[0].amount_at_risk).toBeNull();
+    expect(run([b,a],code).findings).toEqual(run([a,b],code).findings);
+    for (const patch of [{ item_code: a.item_code }, { exec_at: "2026-06-01T11:03" }, { exec_at: null }, { patient_code: "OTHER" }])
+      expect(run([a,{ ...b, ...patch }],code).findings).toHaveLength(0);
   });
 });
