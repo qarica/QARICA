@@ -164,3 +164,20 @@ Nguồn: chỉ mục chính thức TT39 https://vanban.chinhphu.vn/?classid=0&do
 | LAB_AG_RATIO_WITH_ALBUMIN_GLOBULIN | PENDING: tương tự bilirubin gián tiếp, cần quyết định giá chính thức. |
 
 Chưa sửa logic, chưa chạy CI; ưu tiên sửa cảnh báo CRP/PCT lỗi thời sau xác minh bản ký và test theo ngày áp dụng. Không nâng VERIFIED hoặc thay đổi Production.
+
+
+### Cập nhật đợt 7b–7d
+Các commit e68715da, e64663c9, 9fd675de đã chuyển 8 mã xét nghiệm ưu tiên sang cảnh báo không tiền. Chưa xác nhận metadata, manifest và CI; chưa có danh mục giá HĐIII để nghiệm thu.
+
+## Đợt 8 — Chuẩn XML
+Nguồn đối chiếu: https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Quyet-dinh-3556-QD-BYT-2026-sua-doi-mot-so-truong-du-lieu-tai-Quyet-dinh-3176-QD-BYT-734839.aspx ; PDF https://cdn.thuvienphapluat.vn/uploads/phapluat/2022-2/NTMH/TVPL_BAI/quyet-dinh-3556qd-byt-2026-sua-doi-bo-sung.pdf (trích đoạn trang 2, 92; mở PDF và screenshot không thành công trong lượt này, chưa xác nhận bản ký). QĐ3556 ngày 18/11/2026 bảo lưu phần không sửa tại QĐ1931 ngày 29/06/2026, QĐ3176, QĐ4750 và QĐ130; triển khai theo cập nhật hệ thống giám định BHYT, không tự suy ngày chuyển phiên bản tại HĐIII.
+
+| ID | Kết quả |
+|---|---|
+| DQ_RESULT_AFTER_DISCHARGE | GAP: XML3 STT39 NGAY_KQ cho phép để trống khi gửi thông tuyến nếu chưa có kết quả; bổ sung trước đề nghị giám định theo TT48 Điều 7.1; nếu sau 7 ngày mới có kết quả thì nhập cổng, QĐ3556 đính chính giới hạn 30 thành 60 ngày. Không tự coi kết quả sau ra viện là vi phạm thanh toán. |
+| DQ_CLS_NO_RESULT_DATE | GAP: chưa có thông tin giai đoạn gửi dữ liệu, không kết luận thiếu kết quả chỉ vì trường trống. |
+| DQ_RESULT_BEFORE_ORDER / DQ_ORDER_OUTSIDE_STAY | PARTIAL: kiểm tra trình tự, dữ liệu thiếu và ngoại lệ, không tự xác định tiền. |
+| DQ_EXAM_AFTER_DEATH | GAP: ngày ra viện của ca có KET_QUA_DTRI=5 chỉ là bằng chứng gián tiếp; cần đối chiếu định danh, ngày tử vong và thời điểm dịch vụ trước khi tính tiền. |
+| DQ_TREAT_DAYS_MISMATCH / DQ_ZERO_TREAT_DAYS | PARTIAL: cần đọc lại QĐ1931, bảng SO_NGAY_DTRI, loại KCB và thời điểm cổng áp dụng từng chuẩn; không áp hồi tố. |
+
+Chưa sửa logic XML hoặc nâng VERIFIED. Kiểm tra bổ sung trường GIA_TRI XML4 và tương thích phiên bản, metadata, test và manifest trước nghiệm thu.
