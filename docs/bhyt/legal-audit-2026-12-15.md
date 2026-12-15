@@ -233,3 +233,20 @@ Nguồn chính thức HTML TT35: https://vbpl.moj.gov.vn/bocongthuong/Pages/vbpq
 | Điều trị bằng bồn xoáy/bể sục | 40 | PARTIAL/GAP: tối đa 5 lần một lượt KCB đối với Sudeck hoặc mỏm cụt đau; dữ liệu nguồn ghi 'đợt điều trị' khác thuật ngữ hợp nhất, cần ánh xạ lượt KCB và số lần thực tế |
 
 Điều 2–3 TT35: tách tỷ lệ/giá riêng của DM1 khỏi điều kiện DM2; kiểm tra phê duyệt kỹ thuật, quy trình, giá và điều kiện cột 3. DM3 không tự suy thành danh sách cấm hiện hành nếu chưa rà sửa đổi. Không tự tính tiền từ ICD hoặc thiếu dữ liệu. Tiến độ tập ứng viên: đã đối chiếu sơ bộ 8/103 (4 ở đợt 9 + 4 ở đợt 13); chưa xác nhận phạm vi gốc, chưa nghiệm thu VERIFIED. Nguồn hợp nhất là HTML thứ cấp; chưa xác minh bản ký, lịch sử hiệu lực đầy đủ hoặc runtime cho bốn mục. Không thay đổi Production.
+
+
+## Đợt 14 — Điều kiện MRI và châm tê/châm cứu
+Đối chiếu ngày 15/12/2026, chỉ mục chính thức VBHN17 ngày 31/12/2024: https://vanban.chinhphu.vn/?classid=2629&docid=212220&pageid=27160 ; bản PDF lưu tại hiệp hội, trang 42: https://hiephoibenhvientu.com.vn/wp-content/uploads/2025/01/Thong-tu-17-vbhn-byt.pdf#page=42 ; HTML đối chiếu: https://caselaw.vn/van-ban-phap-luat/461878-van-ban-hop-nhat-so-17-vbhn-byt-ngay-31-12-2024-cua-bo-truong-bo-y-te-hop-nhat-thong-tu-ve-danh-muc-va-ty-le-dieu-kien-thanh-toan-doi-voi-dich-vu-ky-thuat-y-te-thuoc-pham-vi-duoc-huong-cua-nguoi-tham-gia-bao-hiem-y-te%3AKV%C4%83n .
+
+| STT DM2 | Điều kiện tóm tắt | Dữ liệu bắt buộc trước khi kết luận |
+|---|---|---|
+| 45 | Châm cứu tính theo phương pháp và bệnh, không nhân theo vị trí cơ thể | Phương pháp, bệnh được điều trị, lượt điều trị, dòng chi phí |
+| 46 | Không tính thêm châm tê khi thực hiện phẫu thuật/thủ thuật | Liên kết cùng lần thực hiện, không chỉ trùng ngày |
+| 51 | IVUS/FFR gắn với can thiệp tim mạch | Hồ sơ can thiệp và liên kết dịch vụ |
+| 59 | MRI tim bẩm sinh có tương phản: ít nhất hai tổn thương | Số tổn thương xác nhận trong hồ sơ |
+| 60 | MRI tim bẩm sinh: thăm dò thông thường chưa đủ kết luận giải phẫu/luồng thông | Kết quả thăm dò trước đó và mục đích MRI |
+| 62 | MRI gan tương phản đặc hiệu sau MRI tương phản thường chưa xác định bản chất u | Kết quả MRI trước, loại tương phản và mục đích |
+| 63 | MRI cơ tim có tương phản: viêm cơ tim hoặc đánh giá sống còn sau nhồi máu | Chẩn đoán hoặc chỉ định đánh giá sống còn |
+| 64 | MRI động mạch vành: bệnh mạch vành, đánh giá trước mổ tim bẩm sinh hoặc bất thường giải phẫu vành | Chỉ định cụ thể, hồ sơ bệnh và kế hoạch mổ nếu áp dụng |
+
+Tám mục PARTIAL, chưa đối chiếu bản ký và hiệu lực đầy đủ, chưa ánh xạ runtime/test; không tự suy từ ICD, trùng ngày hoặc thiếu hồ sơ. Không thay đổi 309 mã duyệt, không tự xuất toán. Không cộng vào số nghiệm thu VERIFIED. Cần loại trùng với các đợt trước trước khi báo số tiến độ lũy kế.
