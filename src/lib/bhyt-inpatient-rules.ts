@@ -155,7 +155,8 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
           const all = [...per.values()];
           const allowedOf = (set: { price: number }[]) => (Math.max(...set.map((x) => x.price)) + Math.min(...set.map((x) => x.price))) / 2;
           const claimed = ls.reduce((n, l) => n + l.unit_price! * bedQtyKnown(l)!, 0);
-          if (claimed <= allowedOf(all) + 1) continue;
+          // Với ≥ 3 khoa, chỉ so sánh sau khi xác định tập khoa đủ điều kiện.
+          if (per.size === 2 && claimed <= allowedOf(all) + 1) continue;
           // 2 khoa: mỗi khoa ½ ngày (không điều kiện giờ). ≥ 3 khoa: chỉ khoa nằm > 4 giờ được xét giá cao nhất/thấp nhất; chưa biết giờ → chặn dưới chắc chắn, không tính tiền khi chưa đủ điều kiện.
           let amount: number | null = null; let note = "";
           if (per.size === 2) amount = claimed - allowedOf(all);
@@ -166,7 +167,8 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
             else {
               let hi = -Infinity;
               for (let m = 0; m < 1 << unk.length; m++) { const set = [...known, ...unk.filter((_, i) => m & (1 << i))]; if (set.length) hi = Math.max(hi, allowedOf(set)); }
-              if (claimed > hi + 1) amount = claimed - hi; else note = " Chưa xác định được khoa nào nằm > 4 giờ (thiếu giờ bắt đầu/kết thúc) nên chưa tính tiền nguy cơ; cần đối chiếu thời gian nằm từng khoa.";
+              if (claimed > hi + 1) amount = claimed - hi; else if (claimed <= allowedOf(all) + 1) continue;
+              else note = " Chưa xác định được khoa nào nằm > 4 giờ (thiếu giờ bắt đầu/kết thúc) nên chưa tính tiền nguy cơ; cần đối chiếu thời gian nằm từng khoa.";
             }
           }
           const msgOf = (extra: string) => `Ngày ${day} người bệnh có giường ở ${depts.size} khoa; tiền giường đề nghị ${money(claimed)} lớn hơn mức tối đa theo TT 39/2024 Điều 4c khoản 2 (2 khoa: ½ ngày mỗi khoa; ≥ 3 khoa: trung bình giá khoa cao nhất và thấp nhất có thời gian nằm > 4 giờ; QĐ 3556 TYLE_TT_DV).${note}${extra}`;

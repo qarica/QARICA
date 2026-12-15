@@ -20,3 +20,16 @@ describe("inpatient monetary and date boundaries", () => {
     expect(g[0].amount_at_risk).toBeNull();
   });
 });
+
+ describe("multi-department eligible price ceiling", () => {
+  const line = (department: string, unit_price: number, start: string, end: string, pay_ratio: number) => bed({ department, item_code: department, line_id: department, quantity: 1, unit_price, pay_ratio, order_at: `2026-01-03T${start}`, result_at: `2026-01-03T${end}` });
+  it("does not skip excess when expensive department stayed exactly four hours", () => {
+    const lines = [line("Nội", 100000, "00:00", "08:00", 50), line("Ngoại", 200000, "08:00", "16:00", 50), line("Hồi sức", 500000, "16:00", "20:00", 20)];
+    const result = findings(lines, "BED_MULTI_DEPT_DAY_OVER");
+    expect(result.reduce((sum, f) => sum + (f.amount_at_risk ?? 0), 0)).toBe(100000);
+  });
+  it("does not flag a claim at the eligible price ceiling", () => {
+    const lines = [line("Nội", 100000, "00:00", "08:00", 50), line("Ngoại", 200000, "08:00", "16:00", 50), line("Hồi sức", 500000, "16:00", "20:00", 0)];
+    expect(findings(lines, "BED_MULTI_DEPT_DAY_OVER")).toEqual([]);
+  });
+});
