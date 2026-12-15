@@ -7,8 +7,9 @@ const L = (name: string, o: object = {}) => ({ case_ref: "LK1", patient_code: "B
 const rules = (l: object[]) => runLabDrugChecks(l as never).map((f) => f.rule_code);
 
 describe("PL6 xét nghiệm", () => {
-  it("7 quy tắc xét nghiệm ưu tiên không tính tiền", () => {
+  it("8 quy tắc xét nghiệm ưu tiên không tính tiền", () => {
     const scenarios: [string, object[]][] = [
+      ["LAB_CROSSMATCH_OVER_UNITS", [L("Phản ứng hòa hợp môi trường nước muối", { quantity: 2 }), L("Khối hồng cầu", { quantity: 1 })]],
       ["LAB_CRP_WITH_PROCALCITONIN", [L("Định lượng CRP/CRPhs"), L("Định lượng Pro-calcitonin [Máu]")]],
       ["LAB_PROCALCITONIN_OVER_ONCE_PER_DAY", [L("Định lượng Procalcitonin", { quantity: 2, amount: 200 })]],
       ["LAB_AFB_OVER_2_PER_DAY", [L("Vi khuẩn kháng thuốc nhuộm soi tìm AFB", { quantity: 3, amount: 300 })]],
