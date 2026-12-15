@@ -99,3 +99,16 @@ Nguồn: ảnh PDF TT26 tại https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/
 - STT 67–68: F70–F79, F80–F89 được biểu diễn bằng F7/F8. icdMatches trong bhyt-review-engine.ts dùng startsWith cho pattern thường, chuẩn hóa mã không dấu chấm nhưng không kiểm tra định dạng; isLongRxIcd có thể nhận chuỗi sai định dạng như F7 hoặc F70XYZ. Cần test và kiểm tra định dạng cục bộ trước khi thay đổi; không sửa hàm dùng chung tùy tiện.
 - STT 4 và các mục có tên bệnh cụ thể: mã ICD chỉ là chỉ báo; không chứng minh phân nhóm lâm sàng, chỉ định thuốc hoặc mức ổn định. Hai mục không mã cần dữ liệu chẩn đoán để rà soát thủ công.
 - Không thay đổi danh mục hay logic trong commit tài liệu này; chưa chạy test/CI, chưa xác nhận bản ký và lịch sử sửa đổi. Giữ PARTIAL, không kết luận xuất toán.
+
+
+## Đợt 6 — Điều kiện thanh toán từng hoạt chất
+Nguồn: chỉ mục chính thức 15/VBHN-BYT https://vanban.chinhphu.vn/?classid=2629&docid=212091&pageid=27160 và TT37 https://vanban.chinhphu.vn/?docid=211770&pageid=27160; đối chiếu trích đoạn danh mục tại https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Thong-tu-20-2022-TT-BYT-danh-muc-thanh-toan-thuoc-hoa-duoc-duoc-huong-bao-hiem-y-te-548898.aspx và https://thuvienphapluat.vn/van-ban/Bao-hiem/Van-ban-hop-nhat-15-VBHN-BYT-2024-Thong-tu-dieu-kien-thanh-toan-sinh-pham-huong-bao-hiem-y-te-636108.aspx. Mở toàn văn nguồn thứ cấp lỗi; chỉ xác nhận trích đoạn, chưa đọc ảnh bản ký. Dự thảo danh mục 2026 không phải căn cứ có hiệu lực; chưa tìm thấy văn bản thay thế chính thức trong lượt tìm kiếm, không kết luận chắc chắn chưa ban hành.
+
+| ID điều kiện trong bhyt-lab-drug-rules.ts | STT PL I | Kết quả |
+|---|---|---|
+| FENTANYL_PATCH_NOT_CANCER | 40 | PARTIAL: điều kiện giảm đau ung thư cho dạng dán, không suy sang dạng tiêm STT 7. Cần xác định đường dùng, chỉ định thực tế. |
+| GLUCOSAMINE_NOT_KNEE_OA | 80 | PARTIAL: đường uống, thoái hóa khớp gối nhẹ/trung bình. M17 chưa chứng minh mức độ; regex tên chưa chứng minh đường dùng. |
+| RITUXIMAB_NOT_NHL | 400 | PARTIAL: dạng tiêm, u lympho không Hodgkin tế bào B CD20 dương tính; ICD C82/C83/C85 không chứng minh mô bệnh học hay CD20. |
+| ABIRATERONE_NOT_PROSTATE_CA | 403 | PARTIAL: abiraterone acetate uống, ung thư tiền liệt tuyến sau thất bại nội tiết hoặc hóa trị, tỷ lệ 30%; C61 không đủ xác nhận điều kiện hoặc số tiền. |
+
+Không thay đổi logic trong lượt này. Tiếp theo xác minh bản ký, hiệu lực theo ngày dịch vụ, ngoại lệ TT37 và các hoạt chất còn lại; kiểm tra code thực thi, dữ liệu đường dùng, tỷ lệ thanh toán và tiền quỹ thực tế trước mọi tính tiền. Không nâng VERIFIED.
