@@ -75,10 +75,26 @@ describe("PL3 DVKT — quy tắc khác", () => {
     expect(rules([lt, L("Thay băng vết mổ chiều dài trên 15cm đến 30cm", { quantity: 4 })])).toContain("DVKT_CESAREAN_DRESSING_OVER_3");
     expect(rules([lt, L("Thay băng vết mổ chiều dài trên 15cm đến 30cm", { quantity: 3 })])).not.toContain("DVKT_CESAREAN_DRESSING_OVER_3");
   });
-  it("HDF online lần 3 trong 3 tháng theo mã người bệnh", () => {
-    const h = (d: string, c: string) => L("Thẩm tách siêu lọc máu (Hemodiafiltration offline: HDF ON-LINE)", { case_ref: c, order_date: d });
-    expect(rules([h("2026-10-01", "A"), h("2026-11-01", "B"), h("2026-12-01", "C")])).toEqual(["DVKT_HDF_ONLINE_FREQUENCY"]);
-    expect(rules([h("2026-06-01", "A"), h("2026-09-01", "B"), h("2026-12-01", "C")])).toEqual([]);
+  it("HDF: sàng lọc nhiều ngày thực hiện trong cùng tháng, không tính tiền", () => {
+    const h = (d: string, c: string, extra: object = {}) => L("Thẩm tách siêu lọc máu (Hemodiafiltration offline: HDF ON-LINE)", { case_ref: c, order_date: d, exec_date: d, admit_date: d, ...extra });
+    const f = run([h("2026-10-01", "A"), h("2026-10-20", "B")]);
+    expect(f.map(x => x.rule_code)).toEqual(["DVKT_HDF_ONLINE_FREQUENCY"]);
+    expect(f[0].amount_at_risk).toBeNull();
+    expect(rules([h("2026-10-01", "A"), h("2026-11-01", "B"), h("2026-12-01", "C")])).toEqual([]);
+    expect(rules([h("2026-10-01", "A"), h("2026-10-20", "B", { exec_date: null })])).toEqual([]);
+    expect(rules([h("2026-10-01", "A"), h("2026-10-20", "B", { patient_code: "BN2" })])).toEqual([]);
+    expect(rules([h("2026-10-01", "A"), h("2026-10-01", "B")])).toEqual([]);
+    expect(rules([h("2024-12-01", "A"), h("2024-12-20", "B")])).toEqual([]);
+  });
+  it("Doppler tim: cùng thời điểm chỉ định, không suy từ cùng ngày", () => {
+    const a = L("Siêu âm tim cản âm", { admit_date: "2026-12-10", order_at: "2026-12-10T08:00:00" });
+    const b = L("Siêu âm Doppler tim", { admit_date: "2026-12-10", order_at: "2026-12-10T08:00:00" });
+    const f = run([a, b]);
+    expect(f.map(x => x.rule_code)).toEqual(["DVKT_PAIR_DOPPLER_HEART_WITH_CONTRAST_ECHO"]);
+    expect(f[0].amount_at_risk).toBeNull();
+    expect(rules([a, {...b, order_at: "2026-12-10T09:00:00"}])).toEqual([]);
+    expect(rules([a, {...b, order_at: null}])).toEqual([]);
+    expect(rules([a, {...b, admit_date: "2024-12-31"}])).toEqual([]);
   });
   it("route gọi bộ quy tắc", () => {
     expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain("runDvktChecks(normLines, evidenceRec, refItems)");
