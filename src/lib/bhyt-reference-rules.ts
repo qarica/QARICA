@@ -27,7 +27,7 @@ export const REFERENCE_RULE_CODES: Record<string, string> = {
   REF_FILM_OVER_STOCK: "Số phim đề nghị thanh toán vượt số phim sử dụng trong báo cáo xuất nhập tồn",
   REF_STAFF_UNKNOWN: "Mã nhân viên y tế không có trong danh mục nhân viên của cơ sở",
   REF_STAFF_LICENSE_EXPIRED: "Nhân viên y tế thực hiện khi chứng chỉ hành nghề đã hết hạn",
-  REF_STAFF_OTHER_SITE: "Nhân viên y tế đăng ký làm việc nơi khác cùng thời gian",
+  REF_STAFF_OTHER_SITE: "Đối chiếu đăng ký hành nghề tại nhiều cơ sở",
   REF_STAFF_OUT_OF_SCOPE: "Người hành nghề thực hiện kỹ thuật ngoài phạm vi hành nghề",
   REF_CARD_OUTSIDE_VALIDITY: "Ngày khám nằm ngoài thời hạn giá trị thẻ BHYT",
   REF_CARD_MULTI_PER_PATIENT: "Một người bệnh dùng nhiều thẻ BHYT trong cùng thời gian",
@@ -52,7 +52,7 @@ export const REFERENCE_RULE_GUIDE: Record<string, { title: string; todo: string 
   REF_FILM_OVER_STOCK: { title: REFERENCE_RULE_CODES.REF_FILM_OVER_STOCK, todo: "Số phim thanh toán trong tháng vượt số phim sử dụng theo báo cáo xuất nhập tồn; giảm trừ phần chênh." },
   REF_STAFF_UNKNOWN: { title: REFERENCE_RULE_CODES.REF_STAFF_UNKNOWN, todo: "Mã nhân viên y tế không có trong danh mục nhân viên của cơ sở gửi giám định; cập nhật danh mục hoặc sửa mã trên HIS." },
   REF_STAFF_LICENSE_EXPIRED: { title: REFERENCE_RULE_CODES.REF_STAFF_LICENSE_EXPIRED, todo: "Chứng chỉ hành nghề hết hạn tại ngày thực hiện: kiểm tra gia hạn/giấy phép hành nghề; không đủ điều kiện thì giảm trừ chi phí người đó thực hiện." },
-  REF_STAFF_OTHER_SITE: { title: REFERENCE_RULE_CODES.REF_STAFF_OTHER_SITE, todo: "Nhân viên đăng ký làm việc tại cơ sở khác trong thời gian này; đối chiếu bảng chấm công, hợp đồng." },
+  REF_STAFF_OTHER_SITE: { title: REFERENCE_RULE_CODES.REF_STAFF_OTHER_SITE, todo: "Điều 36 Luật KCB 15/2023/QH15 cho phép đăng ký tại nhiều cơ sở nếu không trùng thời gian hành nghề. Trùng ngày đăng ký không chứng minh trùng giờ thực tế; đối chiếu lịch đăng ký, bảng phân công và chấm công." },
   REF_STAFF_OUT_OF_SCOPE: { title: REFERENCE_RULE_CODES.REF_STAFF_OUT_OF_SCOPE, todo: "Kỹ thuật không có trong danh mục phạm vi hành nghề (TT 32/2023/TT-BYT) của chức danh/chuyên khoa đã cấu hình. Chưa phải vi phạm: theo khoản 3 Điều 10 NĐ 96/2023/NĐ-CP, CV 3231/BYT-KCB (mục 1.1) và CV 1715/BHXH-CSYT (mục 1a), người chịu trách nhiệm chuyên môn được cho phép bằng văn bản người hành nghề thực hiện kỹ thuật trong danh mục BYT khi có chứng chỉ/chứng nhận đào tạo hoặc chuyển giao kỹ thuật phù hợp (giấy chứng nhận cập nhật kiến thức y khoa liên tục không dùng làm căn cứ). Cần có: quyết định cho phép bằng văn bản + chứng nhận đào tạo ghi rõ kỹ thuật. Chỉ định cận lâm sàng không bị giới hạn bởi phạm vi này. Điều dưỡng, kỹ thuật dấu (*) Phụ lục XII: TT 25/2026/TT-BYT (30/6/2026) cho phép người chịu trách nhiệm chuyên môn quyết định bằng văn bản đến hết 31/12/2029; từ 01/01/2030 chỉ điều dưỡng có văn bằng chuyên khoa hoặc đại học trở lên được đào tạo bổ sung." },
   REF_CARD_OUTSIDE_VALIDITY: { title: REFERENCE_RULE_CODES.REF_CARD_OUTSIDE_VALIDITY, todo: "Đối chiếu giá trị thẻ trên cổng tiếp nhận; thẻ hết hạn/chưa có hiệu lực tại ngày khám thì không thanh toán BHYT." },
   REF_CARD_MULTI_PER_PATIENT: { title: REFERENCE_RULE_CODES.REF_CARD_MULTI_PER_PATIENT, todo: "Cùng một người bệnh dùng nhiều mã thẻ trong cùng giai đoạn; kiểm tra thẻ nào đúng và loại bỏ lượt khám dùng thẻ sai." },
@@ -238,7 +238,7 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext, r
     if (others.length && l.order_date) {
       const day = l.order_date.slice(0, 10); const c = lc(code).split("/")[0];
       const hit = others.find((o) => lc(o.code).split("/")[0] === c && o.valid_from && o.valid_from <= day && (!o.valid_to || o.valid_to >= day));
-      if (hit) out.push(mk(l, "REF_STAFF_OTHER_SITE", "MEDIUM", `${code} đăng ký làm việc tại ${hit.attrs?.facility ?? "cơ sở khác"} từ ${hit.valid_from}${hit.valid_to ? ` đến ${hit.valid_to}` : ""}; trùng ngày ${day}.`));
+      if (hit) { R.noData("REF_STAFF_OTHER_SITE", "Chưa có lịch hành nghề thực tế tại cơ sở khác"); out.push({ ...mk(l, "REF_STAFF_OTHER_SITE", "LOW", `${code} có đăng ký tại ${hit.attrs?.facility ?? "cơ sở khác"} còn hiệu lực ngày ${day}; Điều 36 Luật KCB cho phép nhiều nơi nếu không trùng thời gian hành nghề. Chưa xác định trùng giờ thực tế.`), amount_at_risk: null }); }
     }
   }
 
