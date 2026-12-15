@@ -7,7 +7,7 @@ import type { ReviewLine } from "./bhyt-review-engine";
 const L = (id: string, name: string, day: string | null, amount = 100, item_code = id): ReviewLine => ({
   line_id: id, case_ref: "SYNTHETIC", patient_code: "P", department: null,
   icd: null, item_code, item_name: name, quantity: 1, unit_price: amount,
-  amount, order_date: day,
+  amount, order_date: day, admit_date: "2026-03-01", order_at: day ? day + "T08:00:00" : null,
 });
 const pair = "DVKT_PAIR_DOPPLER_HEART_WITH_CONTRAST_ECHO";
 const repeat = "DVKT_OBSTETRIC_MONITOR_REPEAT";
@@ -26,7 +26,7 @@ describe("DVKT date and money regression", () => {
     expect(result.findings).toEqual([]);
     expect(result.evidence).toMatchObject({ insufficient: 1, evaluated: 0 });
   });
-  it("known different dates do not raise an alert", () => {
+  it("known different timestamps do not raise an alert", () => {
     const result = check([
       L("A", "Siêu âm tim cản âm", "2026-03-02"),
       L("B", "Siêu âm Doppler tim", "2026-03-01"),
@@ -34,13 +34,14 @@ describe("DVKT date and money regression", () => {
     expect(result.findings).toEqual([]);
     expect(result.evidence).toMatchObject({ evaluated: 1, passed: 1 });
   });
-  it("a known matching date still raises an alert with another missing date", () => {
+  it("a known matching timestamp still raises an alert with another missing date", () => {
     const result = check([
       L("A", "Siêu âm tim cản âm", null),
       L("C", "Siêu âm tim cản âm", "2026-03-01"),
       L("B", "Siêu âm Doppler tim", "2026-03-01"),
     ], pair);
     expect(result.findings).toHaveLength(1);
+    expect(result.findings[0].amount_at_risk).toBeNull();
     expect(result.evidence).toMatchObject({ evaluated: 1, failed: 1 });
   });
   it("does not group invalid calendar dates as one day", () => {
