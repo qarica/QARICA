@@ -132,19 +132,19 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | ADMIN_OUTPATIENT_EXAM_ONLY | Điều trị ngoại trú chỉ phát sinh tiền khám bệnh | — | Đối chiếu | 2 | Chờ |
 | ADMIN_SARS_COV2_UNNAMED | Xét nghiệm chẩn đoán SARS-CoV-2 dùng mã dịch vụ "Virus" chung, không có tên cụ thể | — | Đối chiếu | 2 | Chờ |
 | ADMIN_STAFF_SAME_TIME_MULTI_PATIENT | Một nhân viên y tế thực hiện dịch vụ kỹ thuật cùng một thời điểm cho từ hai người bệnh | — | Đối chiếu | 5 | Chờ |
-| BED_DAILY_TURNOVER_OVER_6 | Một mã giường trong ngày có trên 6 lượt người bệnh | — | Đối chiếu | 3 | Chờ |
-| BED_DELIVERY_OVER_NORM | Giường đẻ/mổ lấy thai vượt định mức ngày | — | Đối chiếu | 1 | Chờ |
-| BED_EARLY_DISCHARGE | Ra viện trước 9 giờ vẫn tính giường ngày cuối | — | Đối chiếu | 1 | Chờ |
-| BED_FOLDING_FULL_PRICE | Băng ca/giường gấp (mã K) tính nguyên giá | — | Đối chiếu | 2 | Chờ |
-| BED_MULTI_DEPT_DAY_OVER | Nhiều khoa trong cùng một ngày: tiền giường vượt ½ giá khoa cao nhất + ½ giá khoa thấp nhất | — | Đối chiếu | 4 | Chờ |
-| BED_NO_CARE_DAY | Ngày giường không có thuốc/DVKT trong ngày | — | Đối chiếu | 1 | Chờ |
-| BED_OVER_CAPACITY | Số người nằm giường trong ngày vượt số giường thực kê (chưa tính nằm ghép) | — | Đối chiếu | 8 | Chờ |
-| BED_SHARED_UNDERPAID_RATIO | Giường nằm ghép (CV 644) chưa tính 50%/33% | — | Đối chiếu | 5 | Chờ |
-| BED_SHORT_STAY | Giường tính cho đợt nằm viện ≤ 4 giờ hoặc < 24 giờ | — | Đối chiếu | 1 | Chờ |
-| BED_STATISTICAL_EXCESS | Giường thống kê thừa so với thời gian vào–ra viện | — | Đối chiếu | 5 | Chờ |
-| BED_SURGICAL_PRICE_BEFORE_SURGERY | Giá giường ngoại khoa áp dụng trước ngày phẫu thuật (đang điều trị trước phẫu thuật) | — | Đối chiếu | 1 | Chờ |
-| BED_SURGICAL_PRICE_NO_PROCEDURE | Giá giường ngoại khoa ở ca không có phẫu thuật, thủ thuật | — | Đối chiếu | 1 | Chờ |
-| BED_SURGICAL_PRICE_OVER_10_DAYS | Giá giường ngoại khoa/bỏng áp dụng quá 10 ngày sau phẫu thuật (từ ngày 11 áp giá giường nội khoa) | — | Đối chiếu | 1 | Chờ |
+| BED_DAILY_TURNOVER_OVER_6 | Một mã giường trong ngày có trên 6 lượt người bệnh | — | Đối chiếu | 3 | Chưa rõ căn cứ |
+| BED_DELIVERY_OVER_NORM | Giường đẻ/mổ lấy thai vượt định mức ngày | — | Đối chiếu | 1 | Chưa rõ căn cứ |
+| BED_EARLY_DISCHARGE | Ra viện trước 9 giờ vẫn tính giường ngày cuối | — | Đối chiếu | 1 | Chưa rõ căn cứ |
+| BED_FOLDING_FULL_PRICE | Băng ca/giường gấp (mã K) tính nguyên giá | — | Đối chiếu | 2 | Sẵn sàng ký |
+| BED_MULTI_DEPT_DAY_OVER | Nhiều khoa trong cùng một ngày: tiền giường vượt ½ giá khoa cao nhất + ½ giá khoa thấp nhất | — | Đối chiếu | 4 | Sẵn sàng ký |
+| BED_NO_CARE_DAY | Ngày giường không có thuốc/DVKT trong ngày | — | Đối chiếu | 1 | Chưa rõ căn cứ |
+| BED_OVER_CAPACITY | Số người nằm giường trong ngày vượt số giường thực kê (chưa tính nằm ghép) | — | Đối chiếu | 8 | Sẵn sàng ký |
+| BED_SHARED_UNDERPAID_RATIO | Giường nằm ghép (CV 644) chưa tính 50%/33% | — | Đối chiếu | 5 | Sẵn sàng ký |
+| BED_SHORT_STAY | Giường tính cho đợt nằm viện ≤ 4 giờ hoặc < 24 giờ | — | Đối chiếu | 1 | Sẵn sàng ký |
+| BED_STATISTICAL_EXCESS | Giường thống kê thừa so với thời gian vào–ra viện | — | Đối chiếu | 5 | Sẵn sàng ký |
+| BED_SURGICAL_PRICE_BEFORE_SURGERY | Giá giường ngoại khoa áp dụng trước ngày phẫu thuật (đang điều trị trước phẫu thuật) | — | Đối chiếu | 1 | Sẵn sàng ký |
+| BED_SURGICAL_PRICE_NO_PROCEDURE | Giá giường ngoại khoa ở ca không có phẫu thuật, thủ thuật | — | Đối chiếu | 1 | Sẵn sàng ký |
+| BED_SURGICAL_PRICE_OVER_10_DAYS | Giá giường ngoại khoa/bỏng áp dụng quá 10 ngày sau phẫu thuật (từ ngày 11 áp giá giường nội khoa) | — | Đối chiếu | 1 | Sẵn sàng ký |
 | BLOOD_PRICE_OVER_MAX | Giá máu/chế phẩm máu vượt mức giá tối đa | — | Đối chiếu | 1 | Chờ |
 | CDHA_CT64_MULTI_PER_DAY | Chụp CT 64–128 dãy nhiều lần trong ngày y lệnh | — | Đối chiếu | 2 | Chờ |
 | CDHA_CT_CONTRAST_WITHOUT_DRUG | Chụp CT có thuốc cản quang nhưng không tính tiền thuốc cản quang | — | Đối chiếu | 1 | Chờ |
@@ -454,21 +454,29 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 
 Căn cứ cần kiểm chứng trong [kiểm toán nghiệp vụ](legal-audit-2026-12-15.md). Kiểm tra [nội trú](../../src/lib/bhyt-inpatient-rules.ts), [nằm ghép](../../src/lib/bhyt-shared-bed.ts) và [tổng hợp](../../src/lib/bhyt-risk-aggregate.ts). Với cùng line_id, giữ tổng thô và cận dưới riêng. Không dùng tổng thô để giảm trừ khi nhiều phát hiện có tiền. Thiếu số tiền phải giữ null.
 
-| Mã | Đối chiếu trước khi duyệt | Tiền |
-|---|---|---|
-| BED_STATISTICAL_EXCESS | Ngày vào, ra, kết quả điều trị mâu thuẫn và ngoại lệ +1 | Đối chiếu hồ sơ |
-| BED_SHORT_STAY | Mốc 240 phút, 24 giờ, loại giường và cấp cứu | Đối chiếu hồ sơ |
-| BED_FOLDING_FULL_PRICE | Mã K, nguồn thành tiền BH và tỷ lệ đã trả | Kiểm tra công thức |
-| BED_MULTI_DEPT_DAY_OVER | Hai khoa, từ ba khoa, 240/241 phút và tổng phân bổ XML3 | Kiểm tra công thức |
-| BED_NO_CARE_DAY | Ngày thiếu thuốc hoặc DVKT và dữ liệu nhóm bị thiếu | Đối chiếu hồ sơ |
-| BED_EARLY_DISCHARGE | Xác minh căn cứ mốc 09 giờ | Đối chiếu hồ sơ |
-| BED_SURGICAL_PRICE_BEFORE_SURGERY | Ngày thực hiện, chỉ định và mổ nơi khác | Đối chiếu hồ sơ |
-| BED_SURGICAL_PRICE_NO_PROCEDURE | Phân loại thủ thuật và hồ sơ chuyển đến | Đối chiếu hồ sơ |
-| BED_SURGICAL_PRICE_OVER_10_DAYS | Mổ lại, ngày thứ 10/11 và thời gian ở cơ sở trước | Đối chiếu hồ sơ |
-| BED_OVER_CAPACITY | Sổ sử dụng giường, lượt nối tiếp, giường ngừng dùng và hiệu lực theo khoa | Đối chiếu hồ sơ |
-| BED_SHARED_UNDERPAID_RATIO | So sánh 33% với 1/3, phạm vi CV 644, ghép đồng thời và số lượng lẻ | Kiểm tra công thức |
-| BED_DAILY_TURNOVER_OVER_6 | Đối chiếu mã giường vật lý và lượt qua ngày | Đối chiếu hồ sơ |
-| BED_DELIVERY_OVER_NORM | Đẻ thường, mổ lấy thai và ngoại lệ biến chứng | Đối chiếu hồ sơ |
+Rà luồng B ngày 15/12/2026 (Logic Hash sau sửa `dfc8a9d567a3c0b8`). Căn cứ đối chiếu: TT 39/2024/TT-BYT Điều 1 khoản 4 (bổ sung Điều 4c TT 35/2016), bản gốc trên vbpl.vn, hiệu lực 01/01/2025, Điều 2 chuyển tiếp cho người bệnh vào viện trước ngày đó; QĐ 3556/QĐ-BYT trường TYLE_TT_DV, MA_GIUONG, MA_LOAI_RV. Chưa tìm thấy văn bản sửa Điều 4c đến 15/12/2026. "Sẵn sàng ký" nghĩa là logic khớp văn bản gốc ở mức cảnh báo đối chiếu; chưa phải ký nghiệm thu. Người ký ghi tên, ngày vào nhật ký.
+
+| Mã | Đối chiếu trước khi duyệt | Tiền | Kết quả rà B | Căn cứ và lý do |
+|---|---|---|---|---|
+| BED_STATISTICAL_EXCESS | Ngày vào, ra, kết quả điều trị mâu thuẫn và ngoại lệ +1 | Đối chiếu hồ sơ | Đạt | 4c.1a–b: ngày ra − ngày vào; +1 khi tử vong, nặng lên xin về hoặc chuyển cơ sở, hoặc qua cấp cứu rồi chuyển cơ sở. Code nới thêm khi KET_QUA_DTRI = 4 hoặc thiếu mã nên chỉ có thể báo thiếu, không báo sai. Không tính tiền. |
+| BED_SHORT_STAY | Mốc 240 phút, 24 giờ, loại giường và cấp cứu | Đối chiếu hồ sơ | Đạt | 4c.1c–d: trên 4 giờ đến dưới 24 giờ tính 1 ngày; từ 4 giờ trở xuống không tính giường nội trú, áp cho mọi ca, không riêng cấp cứu. Văn bản không nói về giường lưu (MA_NHOM 16) nên ca chỉ có giường lưu cần đối chiếu riêng. Chưa tính tiền dù ca ≤ 4 giờ có căn cứ trừ toàn bộ. |
+| BED_FOLDING_FULL_PRICE | Mã K, nguồn thành tiền BH và tỷ lệ đã trả | Kiểm tra công thức | Đạt sau sửa | 4c khoản 13: băng ca, giường gấp 50%; QĐ 3556 TYLE_TT_DV ghi 50. Đã sửa: trước chỉ bắt tỷ lệ 100%, nay bắt mọi tỷ lệ trên 50%, tiền = thành tiền BH × (tỷ lệ − 50%) / tỷ lệ. Mã giường chuẩn QĐ 3556 không còn ký hiệu K nên chỉ nhận diện được file mã cũ. |
+| BED_MULTI_DEPT_DAY_OVER | Hai khoa, từ ba khoa, 240/241 phút và tổng phân bổ XML3 | Kiểm tra công thức | Đạt | 4c.2: hai khoa mỗi khoa ½ ngày; từ ba khoa lấy trung bình giá cao nhất và thấp nhất trong các khoa nằm trên 4 giờ. Khớp cách ghi SL 0,5 và TYLE_TT_DV của QĐ 3556. Phân bổ tiền về dòng là quy ước, tổng ngày theo văn bản. |
+| BED_NO_CARE_DAY | Ngày thiếu thuốc hoặc DVKT và dữ liệu nhóm bị thiếu | Đối chiếu hồ sơ | Chưa rõ căn cứ | Nguồn gần nhất: CV 4262/BHXH-CSYT ngày 28/10/2016 Mục 1 khoản 1.5 (ngày không được điều trị, chăm sóc đầy đủ thì không tính), dẫn TT 28/2014/TT-BYT chỉ tiêu 20; sổ tay giám định BHXH (GIƯỜNG #15) lấy ngày có y lệnh thuốc/DVKT làm thước đo. Định nghĩa hiện hành TT 20/2019/TT-BYT chỉ tiêu 16 (slide tập huấn 2026 dẫn cùng TT 39/2024) tính ngày điều trị khi có ít nhất một trong theo dõi, chẩn đoán, điều trị hoặc chăm sóc, nên ngày không có thuốc/DVKT chưa chắc sai. TT 39/2024 Điều 4c không có điều kiện này. Giữ cảnh báo không tiền. |
+| BED_EARLY_DISCHARGE | Xác minh căn cứ mốc 09 giờ | Đối chiếu hồ sơ | Chưa rõ căn cứ | Mốc 09 giờ chỉ có trong sổ tay giám định BHXH (GIƯỜNG #20): trừ 1 ngày giường cuối khi ra trước 09 giờ và ngày y lệnh thuốc/PTTT cuối khác ngày ra; điều kiện này khớp code. Sổ tay dẫn Chỉ thị 25/CT-BYT ngày 21/12/2020 mục 1.b, nhưng mục đó chỉ nói không chỉ định nội trú khi không thực sự cần, không có mốc giờ. Điều 4c không có mốc 9 giờ; ngày ra − ngày vào đã do mã thống kê thừa kiểm. Giữ cảnh báo không tiền hoặc tắt. |
+| BED_SURGICAL_PRICE_BEFORE_SURGERY | Ngày thực hiện, chỉ định và mổ nơi khác | Đối chiếu hồ sơ | Đạt | 4c khoản 14: có chỉ định mổ nhưng phải điều trị trước thì áp giá giường nội khoa tương ứng. Cảnh báo mức thấp, không tính tiền, mô tả nêu ngoại lệ mổ nơi khác. |
+| BED_SURGICAL_PRICE_NO_PROCEDURE | Phân loại thủ thuật và hồ sơ chuyển đến | Đối chiếu hồ sơ | Đạt | 4c.3: giá ngoại khoa gắn với sau phẫu thuật, cơ sở nhận chuyển được tính số ngày còn lại. Chỉ chạy khi ca có MA_NHOM, mô tả nêu ngoại lệ chuyển đến. Không tính tiền. |
+| BED_SURGICAL_PRICE_OVER_10_DAYS | Mổ lại, ngày thứ 10/11 và thời gian ở cơ sở trước | Đối chiếu hồ sơ | Đạt | 4c.3: tối đa 10 ngày sau phẫu thuật, từ ngày thứ 11 áp giá nội khoa; văn bản không nói ngày mổ là ngày 0 hay 1, code báo từ ngày mổ + 11 nên có thể sót 1 ngày, không báo sai. Mổ lại tính lại từ lần mổ gần nhất. Dòng giường nhiều ngày bắt đầu trước ngày 11 chưa được tách. |
+| BED_OVER_CAPACITY | Sổ sử dụng giường, lượt nối tiếp, giường ngừng dùng và hiệu lực theo khoa | Đối chiếu hồ sơ | Đạt | 4c.4a: 01 người/01 giường; TT 39/2024 Điều 2 yêu cầu hợp đồng ghi số giường. Số giường thực kê lấy từ cấu hình theo kỳ hiệu lực. Chỉ sàng lọc, không quy giảm trừ cho lượt nào. |
+| BED_SHARED_UNDERPAID_RATIO | So sánh 33% với 1/3, phạm vi CV 644, ghép đồng thời và số lượng lẻ | Kiểm tra công thức | Đạt | 4c.4b: ghép 2 người 1/2, từ 3 người 1/3, điều kiện "cùng một thời điểm". Người duyệt quyết định ngày 15/12/2026 giữ mốc trùng trên 4 giờ theo CV 644, nên ca trùng dưới 4 giờ không bị bắt. Rà lại cùng ngày: không tìm thấy bản gốc CV 644 trên Drive lẫn web nên không xác nhận được còn hiệu lực; TT 22/2023/TT-BYT Điều 6 khoản 4, TT 39/2024 Điều 4c khoản 4, sổ tay giám định BHXH (GIƯỜNG #22) và slide tập huấn 2026 đều chỉ ghi "cùng một thời điểm", không có mốc 4 giờ. QĐ 3556 ghi 33 cho 1/3 nên so 33 đúng chuẩn dữ liệu. Tiền nhân thêm mức hưởng (phần quỹ), khác các mã giường khác dùng chi phí đề nghị BHYT. |
+| BED_DAILY_TURNOVER_OVER_6 | Đối chiếu mã giường vật lý và lượt qua ngày | Đối chiếu hồ sơ | Chưa rõ căn cứ | Ngưỡng 6 lượt ghi theo CV 8216/BHXH-CĐBHYT; không tìm thấy văn bản này trên Drive lẫn web. Sổ tay giám định và slide tập huấn không có ngưỡng 6 lượt. Quy định gần nhất là giường điều trị ban ngày tối đa 3 người/giường/ngày (TT 56/2024, theo slide tập huấn), là quy tắc khác. Điều 4c không có ngưỡng này. |
+| BED_DELIVERY_OVER_NORM | Đẻ thường, mổ lấy thai và ngoại lệ biến chứng | Đối chiếu hồ sơ | Chưa rõ căn cứ | Định mức 3 ngày đẻ thường, 5–7 ngày mổ lấy thai chỉ có trong sổ tay giám định BHXH (GIƯỜNG #10, #11; cơ sở thanh toán ghi "Định mức"); các bảng tổng hợp chuyên đề quy về 339/GĐB-NVGĐ2 ngày 13/9/2018, là văn bản nội bộ ngành BHXH, chưa thấy bản gốc. Không có văn bản BYT nào đặt định mức này; Điều 4c không có. Giữ cảnh báo không tiền. |
+
+Tìm căn cứ bổ sung ngày 15/12/2026 cho 4 mã chưa rõ và CV 644. Drive: sổ tay "TH chuyên đề giám định BHYT 450" (sheet GIƯỜNG), Tổng hợp chuyên đề Lớp T10.2024, TTH đến 2.2025, TH chuyên đề Tỉnh T7–8/2026, slide "Buổi 2 - Hướng dẫn thanh toán BHYT KB và Ngày Giường" (2026), tìm toàn văn "644/TTKS", "8216", "nằm ghép", "trước 9 giờ". Web: vbpl.vn, thuvienphapluat.vn, luatvietnam.vn, hoatieu.vn, cổng BHXH Việt Nam và BHXH tỉnh. Sổ tay và slide là tài liệu nghiệp vụ thứ cấp, không phải văn bản quy phạm; 339/GĐB-NVGĐ2 là văn bản nội bộ BHXH. Không đổi logic mã nào sau lần rà này.
+
+Đối chiếu bản kiểm toán tiền giường từ công cụ khác (người duyệt gửi ngày 15/12/2026) với code tại 6ec008a1: (1) số ngày giường bị nhân tỷ lệ thanh toán: đã sửa từ commit 02ec4bc, mã thống kê thừa và nằm ngắn dùng tổng số lượng thô (`rawBedTotal`); (2) loại trừ sớm theo giá mọi khoa khi từ ba khoa: đã sửa từ 02ec4bc và 9e824c1, bước loại trừ sớm chỉ áp cho hai khoa, từ ba khoa chỉ xét khoa nằm trên 4 giờ, có test biên 240/241 phút; (3) nằm ghép thiếu kiểm ngày giờ sai, mã người bệnh không xác định, đoạn giường chia nhỏ: đã có, kèm test ngày giờ không hợp lệ và test gộp đoạn liền nhau trước khi áp mốc 4 giờ; (4) trùng tiền trên một dòng: đã có cận dưới theo dòng trong tổng hợp, có test; (5) ngoại khoa không phẫu thuật nêu ngoại lệ mổ nơi khác, vượt công suất dùng số giường thực kê theo kỳ hiệu lực: đã có. Không điểm nào cần sửa logic. KT251 trong code là tên chuyên đề giám định gắn với CV 644; không tìm thấy văn bản KT251 hay CV 8216 trên Drive lẫn web.
+
+Chồng lấn trên cùng dòng XML3: băng ca bị loại khỏi mã nhiều khoa và mã nằm ghép nên không cộng trùng. Mã nhiều khoa và mã nằm ghép có thể cùng có tiền trên một dòng; [tổng hợp](../../src/lib/bhyt-risk-aggregate.ts) giữ cận dưới theo dòng và đánh dấu không chính xác, đã có test. Các mã còn lại không tính tiền.
 
 <a id="log"></a>
 ## Nhật ký duyệt
@@ -476,3 +484,5 @@ Căn cứ cần kiểm chứng trong [kiểm toán nghiệp vụ](legal-audit-20
 | Mã hoặc DM2 | Cổng | Bằng chứng và hiệu lực | SHA | Kết quả | Người duyệt | Ngày |
 |---|---|---|---|---|---|---|
 | Đợt 1 | G4–G5 | Kiểm thử chồng lấn cùng dòng và tiền chưa xác định | 3e75bb95 + test đi kèm | Chờ đối soát hồ sơ | — | — |
+| Đợt 1 · 13 mã giường | G1–G5 | TT 39/2024 Điều 4c bản gốc vbpl.vn, QĐ 3556 TYLE_TT_DV; 9 đạt (1 sau sửa băng ca; nằm ghép giữ mốc 4 giờ theo quyết định người duyệt 15/12/2026), 4 chưa rõ căn cứ | 6ec008a1 + sửa băng ca, Logic Hash dfc8a9d5 | Sẵn sàng để ký 9 mã | Chờ người duyệt | 2026-12-15 |
+| Đợt 1 · 4 mã giường chưa rõ + CV 644 | G1 | Tìm thêm trên Drive và web: chỉ có sổ tay giám định BHXH, CV 4262/BHXH-CSYT 2016, CT 25/CT-BYT 2020, 339/GĐB-NVGĐ2 (nội bộ); không thấy CV 644, CV 8216 | Logic Hash dfc8a9d5 | Vẫn chưa rõ căn cứ 4 mã | Chờ người duyệt | 2026-12-15 |

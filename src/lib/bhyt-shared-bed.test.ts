@@ -19,6 +19,10 @@ describe("CV 644 nằm ghép (PA1)", () => {
     expect(run([B({}), B({ case_ref: "B", patient_code: "B", department: "Khoa Ngoại" })])).toEqual([]);
     expect(run([B({ pay_ratio: 50 }), B({ case_ref: "B", patient_code: "B", pay_ratio: 50 })])).toEqual([]);
   });
+  it("mốc trùng giữ đúng trên 4 giờ theo CV 644 (người duyệt chọn 15/12/2026): 240 phút không tính, 241 phút tính", () => {
+    expect(run([B({}), B({ case_ref: "B", patient_code: "B", order_at: "2026-12-10T19:59", result_at: "2026-12-10T23:59" })])).toEqual([]);
+    expect(run([B({}), B({ case_ref: "B", patient_code: "B", order_at: "2026-12-10T19:58", result_at: "2026-12-10T23:59" })]).map((x) => x.case_ref).sort()).toEqual(["A", "B"]);
+  });
   it("ghép 3 tính 33%; một người bị tách 2 dòng không đếm thành 2 người; SL_TINH không vượt số lượng đề nghị", () => {
     const three = run([B({}), B({ case_ref: "B", patient_code: "B" }), B({ case_ref: "C", patient_code: "C" })]);
     expect(three.find((x) => x.case_ref === "A")?.amount_at_risk).toBe(Math.round(300000 * 0.8 * 0.67));

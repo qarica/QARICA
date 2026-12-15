@@ -20,9 +20,13 @@ it("321 mã khớp runtime, 13 mã giường có phiếu rà và liên kết hai
   const catalog = buildRuleCatalog().map(r => r.code).sort();
   expect(catalog).toHaveLength(321);
   expect(codes.map(r => r[0])).toEqual(catalog);
-  const beds = matrix.filter(r => r.length === 3 && r[0].startsWith("BED_")).map(r => r[0]);
+  const beds = matrix.filter(r => r.length === 5 && r[0].startsWith("BED_")).map(r => r[0]);
   expect(beds).toHaveLength(13);
   expect(beds.sort()).toEqual(catalog.filter(c => c.startsWith("BED_")));
+  // Kết quả rà chỉ là đề xuất; ký nghiệm thu do người duyệt ghi vào nhật ký.
+  const results = matrix.filter(r => r.length === 5 && r[0].startsWith("BED_")).map(r => r[3]);
+  expect(results.every(v => ["Đạt", "Đạt sau sửa", "Chờ quyết định", "Chưa rõ căn cứ"].includes(v))).toBe(true);
+  expect(codes.filter(r => r[0].startsWith("BED_")).every(r => ["Sẵn sàng ký", "Chờ quyết định", "Chưa rõ căn cứ"].includes(r[5]))).toBe(true);
   const pairs = topics.flatMap(r => list(r[3]).map(c => r[1]+"|"+c));
   expect(new Set(pairs).size).toBe(pairs.length);
   expect(pairs.sort()).toEqual(codes.flatMap(r => list(r[2]).map(k => k+"|"+r[0])).sort());

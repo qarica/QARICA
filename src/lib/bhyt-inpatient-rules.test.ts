@@ -39,6 +39,11 @@ describe("PL2 tiền giường", () => {
     expect(f[0].amount_at_risk).toBe(100000);
     expect(run([bed({ bed_code: "K001", pay_ratio: 100 })])[0].amount_at_risk).toBeNull();
     expect(rules([bed({ bed_code: "K001", pay_ratio: 50 })])).toEqual([]);
+    // Tỷ lệ giữa 50% và 100% cũng là đề nghị vượt (TT 39/2024 Điều 4c khoản 13).
+    const p70 = run([bed({ bed_code: "K001", pay_ratio: 70, amount: 140000, amount_basis: "BH" })]);
+    expect(p70.map((x) => x.rule_code)).toEqual(["BED_FOLDING_FULL_PRICE"]);
+    expect(p70[0].amount_at_risk).toBe(40000);
+    expect(rules([bed({ bed_code: "K001", pay_ratio: 40 })])).toEqual([]);
     expect(rules([bed({ bed_code: "H.4.001", pay_ratio: 100 })])).toEqual([]);
   });
   it("ngày giường nhiều hơn ngày có thuốc/DVKT", () => {

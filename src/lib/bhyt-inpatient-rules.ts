@@ -270,8 +270,13 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
         const lastBed = beds.map((l) => l.order_date).filter(Boolean).sort().pop();
         if (lastCare && lastBed && lastBed >= dd && lastCare < dd) out.push(mk(beds[0], "BED_EARLY_DISCHARGE", "LOW", `Ra viện ${dischargeAt.slice(11, 16)} (trước 09:00), ngày y lệnh thuốc/DVKT cuối là ${lastCare} nhưng vẫn tính giường đến ${lastBed}.`, null));
       }
-      // GIƯ25: băng ca/giường gấp mã K phải tính 50%.
-      for (const l of beds.filter((x) => isFoldingBed(x) && ratio(x) === 1)) out.push(mk(l, "BED_FOLDING_FULL_PRICE", "MEDIUM", `Mã giường ${l.bed_code} (băng ca/giường gấp) thanh toán ${l.pay_ratio}%, phải là 50% (QĐ 3556 trường TYLE_TT_DV; TT 39/2024 Điều 4c).`, l.amount_basis === "BH" && nonnegative(l.amount) ? money(l.amount / 2) || null : null));
+      // GIƯ25: băng ca/giường gấp mã K thanh toán 50% (TT 39/2024 Điều 4c khoản 13; QĐ 3556 TYLE_TT_DV ghi 50).
+      // Mọi tỷ lệ trên 50% đều là đề nghị vượt, không chỉ 100%. THANH_TIEN_BH đã nhân TYLE_TT_DV nên phần vượt = thành tiền × (tỷ lệ − 50%) / tỷ lệ.
+      for (const l of beds.filter((x) => isFoldingBed(x) && (ratio(x) ?? 0) > 0.5)) {
+        const r = ratio(l)!;
+        const over = l.amount_basis === "BH" && nonnegative(l.amount) ? money(l.amount * (r - 0.5) / r) || null : null;
+        out.push(mk(l, "BED_FOLDING_FULL_PRICE", "MEDIUM", `Mã giường ${l.bed_code} (băng ca/giường gấp) thanh toán ${l.pay_ratio}%, phải là 50% (QĐ 3556 trường TYLE_TT_DV; TT 39/2024 Điều 4c khoản 13).`, over));
+      }
       // GIƯ15: số ngày giường không quá số ngày có y lệnh thuốc/DVKT (chỉ khi file có mã nhóm).
       // Chỉ xét khi bảng MA_NHOM xác định được nhóm thuốc/DVKT (hiện chưa nạp → không kết luận, không dùng tập mã tự đặt).
       if (careKindsKnown() && group.some((l) => l.group_code)) {
