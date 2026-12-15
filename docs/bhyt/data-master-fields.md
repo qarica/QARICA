@@ -5,7 +5,7 @@ Nguồn: `src/lib/bhyt-xml-fields.ts` (16 bảng, 482 dòng) × bí danh parser 
 Trạng thái: **PARSED** = có bí danh/parse vào ReviewLine hoặc XmlExtras (phiên bản chuẩn, kiểu số/chuỗi do parser: số qua parseNumber, ngày qua parseDate, chuỗi trim); **NAME_REF_ONLY** = tên xuất hiện trong mã (kiểm kích thước/mô tả) nhưng KHÔNG có parser nạp giá trị; **NOT_PARSED** = thuộc bảng trong phạm vi chi phí (G/B) mà chưa nạp; **OUT_OF_SCOPE** = bảng ngoài phạm vi rà soát chi phí (HIV, chứng sinh, nghỉ dưỡng thai, nghỉ BHXH, GĐYK, hẹn khám, lao, …).
 Phạm vi bảng: G = cần cho giám định/tiền, B = báo cáo/chất lượng dữ liệu. Khóa liên kết: MA_LK (XML1–5), MA_BN (người bệnh), STT/MA_DICH_VU theo dòng. Xử lý thiếu/mâu thuẫn: quy tắc dùng `R.noData`/`noRef` (không suy diễn); trường số không phải số → null.
 
-Tổng: PARSED 185, NAME_REF_ONLY 27, NOT_PARSED 114, OUT_OF_SCOPE 156.
+Tổng: PARSED 198, NAME_REF_ONLY 25, NOT_PARSED 103, OUT_OF_SCOPE 156.
 
 Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra rằng bộ đọc XML1 độc lập đã nạp các trường này. Khi có nhiều cột đơn giá, ưu tiên DON_GIA_BH, DON_GIA_BHYT, DON_GIA rồi DON_GIA_BV. Ô trống ở cột đã chọn được giữ trống.
 
@@ -54,56 +54,56 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML1 | MAXA_CU_TRU | C(5) | G | NOT_PARSED | — | — |
 | XML1 | DIEN_THOAI | C(15) | G | NOT_PARSED | — | — |
 | XML1 | MA_THE_BHYT | C | G | PARSED | line.card_no | — |
-| XML1 | MA_DKBD | C | G | NOT_PARSED | — | — |
+| XML1 | MA_DKBD | C | G | PARSED | xml1.ma_dkbd | xml-standard |
 | XML1 | GT_THE_TU | C | G | PARSED | line.card_from | — |
 | XML1 | GT_THE_DEN | C | G | PARSED | line.card_to | — |
 | XML1 | NGAY_MIEN_CCT | C(12) | G | NAME_REF_ONLY | — | rule-meta |
 | XML1 | LY_DO_VV | C | G | NOT_PARSED | — | — |
 | XML1 | LY_DO_VNT | C | G | NOT_PARSED | — | — |
-| XML1 | MA_LY_DO_VNT | C(5) | G | NOT_PARSED | — | — |
+| XML1 | MA_LY_DO_VNT | C(5) | G | PARSED | xml1.ma_ly_do_vnt | xml-standard |
 | XML1 | CHAN_DOAN_VAO | C | G | NOT_PARSED | — | — |
 | XML1 | CHAN_DOAN_RV | C | G | NOT_PARSED | — | — |
 | XML1 | MA_BENH_CHINH | C(7) | G | PARSED | line.icd, xml1.icd_main | rule-legal, rule-meta, xml-standard |
 | XML1 | MA_BENH_KT | C(100) | G | PARSED | xml1.icd_secondary | rule-legal, rule-meta, xml-standard |
 | XML1 | MA_BENH_KHAC | C | G | PARSED | xml1.icd_other | rule-meta, xml-standard |
-| XML1 | MA_BENH_YHCT | C(150) | G | NAME_REF_ONLY | — | rule-meta |
-| XML1 | MA_PTTT_QT | C(125) | G | PARSED | line.payment_qt | review-engine |
+| XML1 | MA_BENH_YHCT | C(150) | G | PARSED | xml1.ma_benh_yhct | rule-meta |
+| XML1 | MA_PTTT_QT | C(125) | G | PARSED | line.payment_qt, xml1.ma_pttt_qt | review-engine |
 | XML1 | MA_DOITUONG_KCB | C(50) | G | PARSED | xml1.doituong_kcb | rule-meta, xml-standard |
 | XML1 | MA_NOI_DI | C(5) | G | PARSED | xml1.ma_noi_di | rule-meta, xml-standard |
 | XML1 | MA_NOI_DEN | C(5) | G | PARSED | xml1.ma_noi_den | rule-meta, xml-standard |
-| XML1 | MA_TAI_NAN | N(1) | G | NOT_PARSED | — | — |
+| XML1 | MA_TAI_NAN | N(1) | G | PARSED | xml1.ma_tai_nan | xml-standard |
 | XML1 | NGAY_VAO | C(12) | G | PARSED | line.admit_date, xml1.ngay_vao | rule-meta |
-| XML1 | NGAY_VAO_NOI_TRU | C(12) | G | NOT_PARSED | — | — |
-| XML1 | NGAY_RA | C(12) | G | PARSED | line.discharge_date | rule-meta |
+| XML1 | NGAY_VAO_NOI_TRU | C(12) | G | PARSED | xml1.ngay_vao_noi_tru | xml-standard |
+| XML1 | NGAY_RA | C(12) | G | PARSED | line.discharge_date, xml1.ngay_ra | rule-meta |
 | XML1 | GIAY_CHUYEN_TUYEN | C(50) | G | PARSED | xml1.giay_chuyen_tuyen | xml-standard |
-| XML1 | SO_NGAY_DTRI | N(3) | G | PARSED | line.treat_days | data-quality, explain, rule-legal, rule-meta |
+| XML1 | SO_NGAY_DTRI | N(3) | G | PARSED | line.treat_days, xml1.so_ngay_dtri | data-quality, explain, rule-legal, rule-meta |
 | XML1 | PP_DIEU_TRI | C | G | PARSED | xml1.pp_dieu_tri | rule-assurance, rule-labels, rule-meta, rule-owner |
 | XML1 | KET_QUA_DTRI | N(1) | G | PARSED | line.treat_result | inpatient-rules |
 | XML1 | MA_LOAI_RV | N(1) | G | PARSED | line.discharge_type, xml1.ma_loai_rv | inpatient-rules, rule-meta, xml-standard |
 | XML1 | GHI_CHU | C | G | NOT_PARSED | — | — |
-| XML1 | NGAY_TTOAN | C(12) | G | NOT_PARSED | — | — |
-| XML1 | T_THUOC | N(15) | G | NOT_PARSED | — | — |
-| XML1 | T_VTYT | N(15) | G | NOT_PARSED | — | — |
+| XML1 | NGAY_TTOAN | C(12) | G | PARSED | xml1.ngay_ttoan | xml-standard |
+| XML1 | T_THUOC | N(15) | G | PARSED | xml1.t_thuoc | xml-standard |
+| XML1 | T_VTYT | N(15) | G | PARSED | xml1.t_vtyt | xml-standard |
 | XML1 | T_TONGCHI_BV | N(15) | G | PARSED | xml1.t_tongchi | rule-legal, rule-meta |
 | XML1 | T_TONGCHI_BH | N(15) | G | PARSED | xml1.t_tongchi_bh | rule-legal, rule-meta, xml-standard |
 | XML1 | T_BNTT | N(15) | G | PARSED | line.patient_paid, xml1.t_bntt | money, review-engine, rule-legal, rule-meta |
 | XML1 | T_BNCCT_LK | N(15) | G | PARSED | xml1.t_bncct_lk | rule-legal, xml-standard |
 | XML1 | T_BNCCT | N(15) | G | PARSED | line.copay, xml1.t_bncct | money, review-engine, rule-legal, rule-meta |
 | XML1 | T_BHTT | N(15) | G | PARSED | line.fund_paid, xml1.t_bhtt | money, review-engine, rule-legal, rule-meta |
-| XML1 | T_NGUONKHAC | N(15) | G | PARSED | line.other_source | money, review-engine, rule-meta |
-| XML1 | T_BHTT_GDV | N(15) | G | PARSED | line.fund_paid_gdv | review-engine |
-| XML1 | NAM_QT | N(4) | G | NOT_PARSED | — | — |
-| XML1 | THANG_QT | N(2) | G | NOT_PARSED | — | — |
+| XML1 | T_NGUONKHAC | N(15) | G | PARSED | line.other_source, xml1.t_nguonkhac | money, review-engine, rule-meta |
+| XML1 | T_BHTT_GDV | N(15) | G | PARSED | line.fund_paid_gdv, xml1.t_bhtt_gdv | review-engine |
+| XML1 | NAM_QT | N(4) | G | PARSED | xml1.nam_qt | xml-standard |
+| XML1 | THANG_QT | N(2) | G | PARSED | xml1.thang_qt | xml-standard |
 | XML1 | MA_LOAI_KCB | C(10) | G | PARSED | line.visit_type, xml1.loai_kcb | data-quality, rule-legal, rule-meta, xml-standard |
-| XML1 | MA_KHOA | C(50) | G | PARSED | line.department | bed-code, department-codes, review-engine, staff-registration |
-| XML1 | MA_CSKCB | C(5) | G | NAME_REF_ONLY | — | department-codes, rule-meta |
-| XML1 | MA_KHUVUC | C(2) | G | NOT_PARSED | — | — |
+| XML1 | MA_KHOA | C(50) | G | PARSED | line.department, xml1.ma_khoa | bed-code, department-codes, review-engine, staff-registration |
+| XML1 | MA_CSKCB | C(5) | G | PARSED | xml1.ma_cskcb | department-codes, rule-meta |
+| XML1 | MA_KHUVUC | C(2) | G | PARSED | xml1.ma_khuvuc | xml-standard |
 | XML1 | CAN_NANG | C(6) | G | NOT_PARSED | — | — |
 | XML1 | CAN_NANG_CON | C(100) | G | NOT_PARSED | — | — |
 | XML1 | NAM_NAM_LIEN_TUC | C(8) | G | NAME_REF_ONLY | — | rule-meta |
 | XML1 | NGAY_TAI_KHAM | C(50) | G | NOT_PARSED | — | — |
 | XML1 | MA_HSBA | C(100) | G | PARSED | line.case_ref, xml1.case_ref | — |
-| XML1 | MA_TTDV | C(255) | G | NOT_PARSED | — | — |
+| XML1 | MA_TTDV | C(255) | G | PARSED | xml1.ma_ttdv | xml-standard |
 | XML1 | DU_PHONG | C | G | NOT_PARSED | — | — |
 | XML2 | MA_LK | C(100) | G | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
 | XML2 | STT | N(10) | G | NAME_REF_ONLY | — | drug-interaction-data, dvkt-rules, lab-drug-rules, referral-one-year |
