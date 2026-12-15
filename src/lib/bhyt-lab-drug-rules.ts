@@ -271,7 +271,7 @@ const BLOOD_MAX: { re: RegExp; by: "ml" | "unit"; max: Record<number, number> }[
 const STENT_NTH: { share: number; cap: number }[] = [{ share: 1 / 2, cap: 18_000_000 }, { share: 1 / 3, cap: 12_000_000 }, { share: 1 / 3, cap: 12_000_000 }];
 export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }> = {
   ...Object.fromEntries(LAB_DRUG_PAIRS.map((r) => [`LAB_PAIR_${r.id}`, { title: r.label, todo: r.todo }])),
-  ...Object.fromEntries(INTERVALS.map((i) => [`LAB_INTERVAL_${i.id}`, { title: i.label, todo: `${i.basis}. ${["HBV_VIRAL_LOAD_90D", "HCV_VIRAL_LOAD_140D", "HBA1C_90D", "DIALYSIS_3M"].includes(i.id) ? "Chỉ sàng lọc, cần hồ sơ điều trị và ngoại lệ; không xác định tiền." : "Rà chỉ định thực tế của lần làm lại; nếu không có chỉ định đặc biệt thì giảm trừ."}` }])),
+  ...Object.fromEntries(INTERVALS.map((i) => [`LAB_INTERVAL_${i.id}`, { title: i.label, todo: `${i.basis}. Chỉ sàng lọc, cần hồ sơ điều trị, ngày thực hiện, điều kiện thanh toán và ngoại lệ (kể cả bên mắt với ranibizumab); không xác định tiền.` }])),
   ...Object.fromEntries(NEED_RULES.map((r) => [`LAB_NEED_${r.id}`, { title: r.label, todo: r.todo }])),
   ...Object.fromEntries(DRUG_ICD.map((r) => [`DRUG_${r.deny ? "CONTRA" : "INDIC"}_${r.id}`, { title: r.label, todo: r.extra ? `${r.todo} Quy tắc chỉ hỗ trợ đối chiếu theo ICD (ánh xạ của QARICA): ICD thuộc nhóm chỉ định KHÔNG đồng nghĩa đủ điều kiện thanh toán; còn phải đối chiếu ${r.extra}.` : r.todo }])),
   DRUG_SAFETY_ICD: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_ICD, todo: "Thuốc có chống chỉ định với mã bệnh của ca (PL2, danh mục tương tác thuốc–bệnh). Rà lại chẩn đoán và y lệnh; sửa chỉ định hoặc giải trình nếu có lý do đặc biệt." },
@@ -701,7 +701,6 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
   for (const iv of INTERVALS) {
     // Các mốc theo phác đồ/ngoại lệ không phải khoảng cách tối thiểu phổ quát.
     // Giữ mã đã duyệt; không kết luận tài chính khi chưa có hồ sơ điều trị.
-    const clinicalInterval = ["HBV_VIRAL_LOAD_90D", "HCV_VIRAL_LOAD_140D", "HBA1C_90D", "DIALYSIS_3M"].includes(iv.id);
     const groups = new Map<string, ReviewLine[]>();
     const caseCodes = new Map<string, string[]>();
     for (const [ck, g] of byCase) caseCodes.set(ck, [...new Set(g.flatMap(icdListOf))]);
@@ -725,8 +724,7 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
           const gap = dayNum(l.order_date!) - dayNum(last.order_date!);
           const days = typeof iv.days === "function" ? iv.days(caseCodes.get(l.case_ref.toLowerCase()) ?? []) : iv.days;
           if (gap > 0 && gap < days) {
-            if (clinicalInterval) out.push(mk(l, `LAB_INTERVAL_${iv.id}`, "LOW", `Khoảng cách ngày y lệnh ${gap} ngày — chỉ sàng lọc theo mốc tham khảo ${days} ngày, cần đối chiếu ngày thực hiện, mục đích, phác đồ và ngoại lệ. Không kết luận vi phạm thanh toán. ${iv.basis}.`, null));
-            else out.push(mk(l, `LAB_INTERVAL_${iv.id}`, "MEDIUM", `${iv.label}: lần này cách lần trước (${last.order_date}${sameCase ? "" : `, ca ${last.case_ref}`}) ${gap} ngày, ngắn hơn ${days} ngày. Cơ sở: ${iv.basis}.`));
+            out.push(mk(l, `LAB_INTERVAL_${iv.id}`, "LOW", `Khoảng cách ngày y lệnh ${gap} ngày — chỉ sàng lọc theo mốc tham khảo ${days} ngày; cần đối chiếu ngày thực hiện, mục đích, phác đồ, điều kiện thanh toán và ngoại lệ (kể cả bên mắt với ranibizumab). Không kết luận vi phạm thanh toán. ${iv.basis}.`, null));
           }
         }
         if (!last || iv.across === "case" || !sameCase) last = l;
