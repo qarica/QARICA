@@ -52,9 +52,9 @@ const INTERVALS: Interval[] = [
   { id: "LIVER_ENZYME_90D_CHRONIC", label: "Men gan (AST/ALT) ở người bệnh ĐTĐ/THA làm lại dưới 90 ngày", days: 90, test: (k, c) => /^(do hoat do|dinh luong)?\s*(ast|alt|got|gpt)\b|\b(ast|got)\b.*\b(alt|gpt)\b/.test(k) && hasIcd(c, CHRONIC), basis: "CV 900/BHXH-GĐ1, CV 213/BHXH-GĐ1: định mức 3 tháng cho người bệnh ngoại trú ĐTĐ, THA (nguồn 3 STT 134)" },
   { id: "CBC_180D_CHRONIC", label: "Tổng phân tích tế bào máu ở người bệnh ĐTĐ/THA làm lại dưới 180 ngày", days: 180, test: (k, c) => /^tong phan tich te bao mau/.test(k) && hasIcd(c, CHRONIC) && !hasIcd(c, DIALYSIS), basis: "Định mức thanh toán 6 tháng cho người bệnh ngoại trú ĐTĐ, THA (chuyên đề xét nghiệm)" },
   { id: "CREATININE_1Y_NO_KIDNEY", label: "Định lượng creatinin làm lại dưới 1 năm khi không có bệnh lý thận", days: 365, test: (k, c) => /dinh luong creatinin/.test(k) && !hasIcd(c, RENAL) && !hasIcd(c, CHRONIC), basis: "Chuyên đề xét nghiệm: giảm trừ khi làm dưới 01 năm mà không có bệnh lý thận" },
-  { id: "HBV_VIRAL_LOAD_90D", label: "HBV đo tải lượng làm lại dưới 90 ngày", days: 90, test: (k) => /hbv do tai luong/.test(k), basis: "Chuyên đề xét nghiệm: tần suất cao khi chỉ định dưới 90 ngày" },
-  { id: "HCV_VIRAL_LOAD_140D", label: "HCV đo tải lượng làm lại dưới 140 ngày", days: 140, test: (k) => /hcv do tai luong/.test(k), basis: "Phác đồ viêm gan C 8–12 tuần nên khoảng cách tối thiểu 140 ngày (chuyên đề xét nghiệm)" },
-  { id: "HBA1C_90D", label: "HbA1c làm lại dưới 90 ngày", days: 90, test: (k) => /hba1c/.test(k), basis: "TT 35/2016/TT-BYT: HbA1c theo dõi điều trị mỗi 3 tháng (chuyên đề xét nghiệm)" },
+  { id: "HBV_VIRAL_LOAD_90D", label: "HBV tải lượng khoảng cách ngắn — rà mốc điều trị", days: 90, test: (k) => /hbv do tai luong/.test(k), basis: "TT39/2024 DM2 mục 87: theo mốc điều trị và ngoại lệ; 90 ngày chỉ là mốc sàng lọc cũ" },
+  { id: "HCV_VIRAL_LOAD_140D", label: "HCV tải lượng khoảng cách ngắn — rà mốc điều trị", days: 140, test: (k) => /hcv do tai luong/.test(k), basis: "TT39/2024 DM2 mục 88: theo mốc điều trị; 140 ngày chỉ là mốc sàng lọc cũ" },
+  { id: "HBA1C_90D", label: "HbA1c khoảng cách ngắn — rà mục đích và ngoại lệ", days: 87, test: (k) => /hba1c/.test(k), basis: "TT39/2024 DM2 mục 84: mốc 90 ±3 ngày, ngoại lệ thai kỳ điều trị insulin và các điều kiện khác cần hồ sơ" },
   { id: "AFP_90D_NO_LIVER_CA", label: "AFP làm lại dưới 90 ngày (dưới 30 ngày nếu có ung thư gan)", days: (c) => (hasIcd(c, LIVER_CA) ? 30 : 90), test: (k) => /dinh luong afp|afp/.test(k) && !/pivka/.test(k), basis: "QĐ 2065/QĐ-BYT, QĐ 3129/QĐ-BYT: theo dõi AFP mỗi 3 tháng, 1 tháng ở bệnh nhân ung thư gan (chuyên đề xét nghiệm)" },
   { id: "URIC_ACID_90D", label: "Acid uric làm lại dưới 90 ngày", days: 90, test: (k) => /acid uric/.test(k), basis: "Chuyên đề xét nghiệm: định mức 90 ngày với dữ liệu ngoại trú (trừ trường hợp đúng chỉ định)" },
   { id: "DIALYSIS_CBC_30D", label: "Tổng phân tích máu/ure ở người bệnh thận nhân tạo chu kỳ làm lại dưới 30 ngày", days: 30, test: (k, c) => /(tong phan tich te bao mau|ure mau|dinh luong ure)/.test(k) && hasIcd(c, DIALYSIS), basis: "Chuyên đề xét nghiệm người bệnh thận nhân tạo chu kỳ" },
@@ -271,7 +271,7 @@ const BLOOD_MAX: { re: RegExp; by: "ml" | "unit"; max: Record<number, number> }[
 const STENT_NTH: { share: number; cap: number }[] = [{ share: 1 / 2, cap: 18_000_000 }, { share: 1 / 3, cap: 12_000_000 }, { share: 1 / 3, cap: 12_000_000 }];
 export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }> = {
   ...Object.fromEntries(LAB_DRUG_PAIRS.map((r) => [`LAB_PAIR_${r.id}`, { title: r.label, todo: r.todo }])),
-  ...Object.fromEntries(INTERVALS.map((i) => [`LAB_INTERVAL_${i.id}`, { title: i.label, todo: `${i.basis}. Rà chỉ định thực tế của lần làm lại; nếu không có chỉ định đặc biệt thì giảm trừ.` }])),
+  ...Object.fromEntries(INTERVALS.map((i) => [`LAB_INTERVAL_${i.id}`, { title: i.label, todo: `${i.basis}. ${["HBV_VIRAL_LOAD_90D", "HCV_VIRAL_LOAD_140D", "HBA1C_90D", "DIALYSIS_3M"].includes(i.id) ? "Chỉ sàng lọc, cần hồ sơ điều trị và ngoại lệ; không xác định tiền." : "Rà chỉ định thực tế của lần làm lại; nếu không có chỉ định đặc biệt thì giảm trừ."}` }])),
   ...Object.fromEntries(NEED_RULES.map((r) => [`LAB_NEED_${r.id}`, { title: r.label, todo: r.todo }])),
   ...Object.fromEntries(DRUG_ICD.map((r) => [`DRUG_${r.deny ? "CONTRA" : "INDIC"}_${r.id}`, { title: r.label, todo: r.extra ? `${r.todo} Quy tắc chỉ hỗ trợ đối chiếu theo ICD (ánh xạ của QARICA): ICD thuộc nhóm chỉ định KHÔNG đồng nghĩa đủ điều kiện thanh toán; còn phải đối chiếu ${r.extra}.` : r.todo }])),
   DRUG_SAFETY_ICD: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_ICD, todo: "Thuốc có chống chỉ định với mã bệnh của ca (PL2, danh mục tương tác thuốc–bệnh). Rà lại chẩn đoán và y lệnh; sửa chỉ định hoặc giải trình nếu có lý do đặc biệt." },
@@ -693,6 +693,9 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
 
   // Khoảng cách giữa các lần theo mã người bệnh (khác ca) hoặc cùng ca khi across="case".
   for (const iv of INTERVALS) {
+    // Các mốc theo phác đồ/ngoại lệ không phải khoảng cách tối thiểu phổ quát.
+    // Giữ mã đã duyệt; không kết luận tài chính khi chưa có hồ sơ điều trị.
+    const clinicalInterval = ["HBV_VIRAL_LOAD_90D", "HCV_VIRAL_LOAD_140D", "HBA1C_90D", "DIALYSIS_3M"].includes(iv.id);
     const groups = new Map<string, ReviewLine[]>();
     const caseCodes = new Map<string, string[]>();
     for (const [ck, g] of byCase) caseCodes.set(ck, [...new Set(g.flatMap(icdListOf))]);
@@ -713,7 +716,10 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
         if (last && (iv.across === "case" || !sameCase)) {
           const gap = dayNum(l.order_date!) - dayNum(last.order_date!);
           const days = typeof iv.days === "function" ? iv.days(caseCodes.get(l.case_ref.toLowerCase()) ?? []) : iv.days;
-          if (gap > 0 && gap < days) out.push(mk(l, `LAB_INTERVAL_${iv.id}`, "MEDIUM", `${iv.label}: lần này cách lần trước (${last.order_date}${sameCase ? "" : `, ca ${last.case_ref}`}) ${gap} ngày, ngắn hơn ${days} ngày. Cơ sở: ${iv.basis}.`));
+          if (gap > 0 && gap < days) {
+            if (clinicalInterval) out.push(mk(l, `LAB_INTERVAL_${iv.id}`, "LOW", `Khoảng cách ngày y lệnh ${gap} ngày — chỉ sàng lọc theo mốc tham khảo ${days} ngày, cần đối chiếu ngày thực hiện, mục đích, phác đồ và ngoại lệ. Không kết luận vi phạm thanh toán. ${iv.basis}.`, null));
+            else out.push(mk(l, `LAB_INTERVAL_${iv.id}`, "MEDIUM", `${iv.label}: lần này cách lần trước (${last.order_date}${sameCase ? "" : `, ca ${last.case_ref}`}) ${gap} ngày, ngắn hơn ${days} ngày. Cơ sở: ${iv.basis}.`));
+          }
         }
         if (!last || iv.across === "case" || !sameCase) last = l;
       }
