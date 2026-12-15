@@ -363,6 +363,94 @@ function prescribedInteractionOverlap(a: ReviewLine, b: ReviewLine): boolean | n
   return x && y ? x.start <= y.end && y.start <= x.end : null;
 }
 
+// NGAY_TH_YL is a recorded execution date, not proof of administration or simultaneous dosing.
+function executionDay(l: ReviewLine): string | null {
+  const day = (l.exec_at ?? l.exec_date ?? "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const n = dayNum(day);
+  return Number.isFinite(n) && new Date(n * 86400000).toISOString().slice(0, 10) === day ? day : null;
+}
+function sameExecutionDay(a: ReviewLine, b: ReviewLine): boolean {
+  const x = executionDay(a), y = executionDay(b);
+  return !!x && x === y;
+}
+export function interactionPatientKey(l: ReviewLine): string | null {
+  const p = (l.patient_code ?? "").trim().toLowerCase();
+  return p && !/^(0+|unknown|null|undefined|n\/a|-)$/.test(p) ? p : null;
+}
+function checkInteractionGroup(groupLines: ReviewLine[], ingredientIndex: Map<string, string | null>, R: EvidenceRecorder, out: FindingDraft[], crossOnly: boolean): void {
+    const interactionLines = groupLines.flatMap(l => {
+      const original = norm(l);
+      const group = maNhomKind(l.group_code);
+      if (group !== "UNKNOWN" && group !== "DRUG") return [];
+      if (!isDrugLine(original, l)) return [];
+      const keys = [l.drug_facility_code, l.item_code].map(v => (v ?? "").trim().toLowerCase()).filter(Boolean);
+      const mapped = keys.filter(k => ingredientIndex.has(k)).map(k => ingredientIndex.get(k));
+      const distinct = new Set(mapped.filter((v): v is string => typeof v === "string"));
+      if (mapped.includes(null) || distinct.size > 1) {
+        R.noData("DRUG_SAFETY_PAIR", "Mã thuốc có hoạt chất mâu thuẫn hoặc chưa xác định trong danh mục");
+        return original ? [{ l, k: original }] : [];
+      }
+      const ingredient = [...distinct][0];
+      const k = ingredient || original;
+      if (!k) return [];
+      if (!l.order_date && (ingredient || group === "DRUG")) R.noData("DRUG_SAFETY_PAIR", "Thiếu ngày y lệnh");
+      if (group === "DRUG" && !ingredient && !mapped.length) R.noData("DRUG_SAFETY_PAIR", "Chưa ánh xạ được mã thuốc sang hoạt chất; chỉ đối chiếu tên gốc");
+      return [{ l, k }];
+    });
+    const drugBlob = interactionLines.map((x) => x.k).join(" | ");
+    for (const p of ALL_DRUG_PAIRS) {
+      if (!drugBlob.includes(p.a[0]) || !drugBlob.includes(p.b[0])) continue;
+      const A = interactionLines.filter((x) => hasDrug(x.k, p.a)); const B = interactionLines.filter((x) => hasDrug(x.k, p.b));
+      for (const y of B) {
+        if (!y.l.order_date && !executionDay(y.l)) { R.noData("DRUG_SAFETY_PAIR", "Thiếu ngày y lệnh để xét dùng cùng ngày"); continue; }
+        R.ok("DRUG_SAFETY_PAIR");
+        const candidates = A.filter(c => c.l !== y.l && (crossOnly ? c.l.case_ref.toLowerCase() !== y.l.case_ref.toLowerCase() : c.l.case_ref.toLowerCase() === y.l.case_ref.toLowerCase()));
+        const same = crossOnly ? undefined : candidates.find(c => sameDay(c.l, y.l));
+        const actual = candidates.find(c => sameExecutionDay(c.l, y.l));
+        const x = actual ?? same ?? candidates.find(c => prescribedInteractionOverlap(c.l, y.l) === true);
+        if (!x) {
+          if (candidates.some(c => prescribedInteractionOverlap(c.l, y.l) === null)) R.noData("DRUG_SAFETY_PAIR", "Khác ngày y lệnh: thiếu khoảng ngày dùng thuốc ngoại trú đáng tin cậy; chưa đánh giá được giao nhau");
+          continue;
+        }
+        const timing = actual ? "có ngày thực hiện y lệnh trùng nhau (cần xác nhận hồ sơ dùng thuốc)" : same ? "cùng ngày y lệnh" : "có khoảng ngày kê dùng ngoại trú giao nhau (chưa xác nhận dùng thực tế)";
+        const basis = p.stt ? `QĐ 5948/QĐ-BYT Bảng 3.1 STT ${p.stt}` : "Phụ lục 3 cảnh báo tương tác thuốc";
+        const why = p.why ? ` Hậu quả: ${p.why}` : "";
+        const finding = p.cond
+          ? mk(y.l, "DRUG_SAFETY_PAIR", "MEDIUM", `${p.b.join(" + ")} ${timing} với ${x.l.item_name ?? p.a.join(" + ")}: cặp chỉ chống chỉ định trong một số trường hợp cụ thể (bệnh nhân/chỉ định/đường dùng) — đối chiếu hồ sơ.${why} Cơ sở: ${basis}.`, null)
+          : mk(y.l, "DRUG_SAFETY_PAIR", same && !crossOnly ? "HIGH" : "MEDIUM", `${p.b.join(" + ")} ${timing} với ${x.l.item_name ?? p.a.join(" + ")}: cặp chống chỉ định phối hợp.${why} Cơ sở: ${basis}.`, null);
+        out.push(crossOnly ? { ...finding, cross: true } : finding);
+      }
+    }
+
+}
+/** Within the supplied file only; never infer identity from name, card or encounter ID. */
+export function runCrossEncounterInteractionChecks(lines: ReviewLine[], rec?: EvidenceRecorder, items: readonly InteractionCatalogItem[] = []): FindingDraft[] {
+  const R = rec ?? new EvidenceRecorder();
+  R.ran("DRUG_SAFETY_PAIR");
+  const index = buildInteractionIngredientIndex(items);
+  const groups = new Map<string, ReviewLine[]>();
+  for (const l of lines) {
+    const key = interactionPatientKey(l);
+    if (!key) {
+      if (isDrugGroup(l.group_code)) R.noData("DRUG_SAFETY_PAIR", "Thiếu mã người bệnh để đối chiếu liên lượt");
+      continue;
+    }
+    const g = groups.get(key) ?? [];
+    g.push(l); groups.set(key, g);
+  }
+  const out: FindingDraft[] = [];
+  for (const g of groups.values()) {
+    if (new Set(g.map(l => l.case_ref.toLowerCase())).size > 1) checkInteractionGroup(g, index, R, out, true);
+  }
+  const uniq = new Map<string, FindingDraft>();
+  for (const f of out) {
+    const key = f.line_id ?? `${f.case_ref}|${f.item_code}|${f.order_date ?? ""}`;
+    if (!uniq.has(key)) uniq.set(key, f);
+  }
+  return [...uniq.values()];
+}
+
 export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, interactionItems: readonly InteractionCatalogItem[] = []): FindingDraft[] {
   const out: FindingDraft[] = [];
   const R = rec ?? new EvidenceRecorder();
@@ -569,47 +657,7 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
         for (const m of MAX_AGE) if (m.test.test(k) && age >= m.maxAge) out.push(mk(l, "DRUG_AGE_MAX_DIACEREIN", "HIGH", `Người bệnh ${fmtAge(age)}, diacerein không dùng từ ${m.maxAge} tuổi trở lên. Cơ sở: CV 5543/QLD-ĐK.`));
       }
     }
-    const interactionLines = g.flatMap(l => {
-      const original = norm(l);
-      const group = maNhomKind(l.group_code);
-      if (group !== "UNKNOWN" && group !== "DRUG") return [];
-      if (!isDrugLine(original, l)) return [];
-      const keys = [l.drug_facility_code, l.item_code].map(v => (v ?? "").trim().toLowerCase()).filter(Boolean);
-      const mapped = keys.filter(k => ingredientIndex.has(k)).map(k => ingredientIndex.get(k));
-      const distinct = new Set(mapped.filter((v): v is string => typeof v === "string"));
-      if (mapped.includes(null) || distinct.size > 1) {
-        R.noData("DRUG_SAFETY_PAIR", "Mã thuốc có hoạt chất mâu thuẫn hoặc chưa xác định trong danh mục");
-        return original ? [{ l, k: original }] : [];
-      }
-      const ingredient = [...distinct][0];
-      const k = ingredient || original;
-      if (!k) return [];
-      if (!l.order_date && (ingredient || group === "DRUG")) R.noData("DRUG_SAFETY_PAIR", "Thiếu ngày y lệnh");
-      if (group === "DRUG" && !ingredient && !mapped.length) R.noData("DRUG_SAFETY_PAIR", "Chưa ánh xạ được mã thuốc sang hoạt chất; chỉ đối chiếu tên gốc");
-      return [{ l, k }];
-    });
-    const drugBlob = interactionLines.map((x) => x.k).join(" | ");
-    for (const p of ALL_DRUG_PAIRS) {
-      if (!drugBlob.includes(p.a[0]) || !drugBlob.includes(p.b[0])) continue;
-      const A = interactionLines.filter((x) => hasDrug(x.k, p.a)); const B = interactionLines.filter((x) => hasDrug(x.k, p.b));
-      for (const y of B) {
-        if (!y.l.order_date) { R.noData("DRUG_SAFETY_PAIR", "Thiếu ngày y lệnh để xét dùng cùng ngày"); continue; }
-        R.ok("DRUG_SAFETY_PAIR");
-        const candidates = A.filter(c => c.l !== y.l);
-        const same = candidates.find(c => sameDay(c.l, y.l));
-        const x = same ?? candidates.find(c => prescribedInteractionOverlap(c.l, y.l) === true);
-        if (!x) {
-          if (candidates.some(c => prescribedInteractionOverlap(c.l, y.l) === null)) R.noData("DRUG_SAFETY_PAIR", "Khác ngày y lệnh: thiếu khoảng ngày dùng thuốc ngoại trú đáng tin cậy; chưa đánh giá được giao nhau");
-          continue;
-        }
-        const timing = same ? "cùng ngày y lệnh" : "có khoảng ngày kê dùng ngoại trú giao nhau (chưa xác nhận dùng thực tế)";
-        const basis = p.stt ? `QĐ 5948/QĐ-BYT Bảng 3.1 STT ${p.stt}` : "Phụ lục 3 cảnh báo tương tác thuốc";
-        const why = p.why ? ` Hậu quả: ${p.why}` : "";
-        out.push(p.cond
-          ? mk(y.l, "DRUG_SAFETY_PAIR", "MEDIUM", `${p.b.join(" + ")} ${timing} với ${x.l.item_name ?? p.a.join(" + ")}: cặp chỉ chống chỉ định trong một số trường hợp cụ thể (bệnh nhân/chỉ định/đường dùng) — đối chiếu hồ sơ.${why} Cơ sở: ${basis}.`, null)
-          : mk(y.l, "DRUG_SAFETY_PAIR", same ? "HIGH" : "MEDIUM", `${p.b.join(" + ")} ${timing} với ${x.l.item_name ?? p.a.join(" + ")}: cặp chống chỉ định phối hợp.${why} Cơ sở: ${basis}.`, null));
-      }
-    }
+    checkInteractionGroup(g, ingredientIndex, R, out, false);
 
     // Thuốc: chỉ định / chống chỉ định theo ICD của ca.
     const hasSurgery = names.some((n) => NEED_DRUG_ICD_SKIP_SURGERY.test(n));
