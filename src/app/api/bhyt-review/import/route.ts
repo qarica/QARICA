@@ -27,7 +27,7 @@ import { hash32 } from "@/lib/bhyt-rule-version";
 import { signEvidencePart } from "@/lib/bhyt-evidence-token";
 import { getServerSupabaseSecret } from "@/lib/env";
 import { runDvktChecks } from "@/lib/bhyt-dvkt-rules";
-import { countAgeUnassessable, countDrugRouteUnknown } from "@/lib/bhyt-lab-drug-rules";
+import { countAgeUnassessable, countDrugRouteUnknown, runCrossEncounterInteractionChecks } from "@/lib/bhyt-lab-drug-rules";
 import { countStaffSameTimeUnassessable, dropDuplicateExamCapacity } from "@/lib/bhyt-admin-rules";
 import { loadReferenceItems } from "@/lib/bhyt-reference-data";
 import { referenceGaps, runReferenceChecks } from "@/lib/bhyt-reference-rules";
@@ -332,6 +332,7 @@ async function handlePost(request: Request) {
   const scopeParam = String(param("scope") ?? "all");
   const familyParam = String(param("family") ?? "");
   const familyRules = new Set<string>(familyParam && familyParam in CROSS_FAMILIES ? CROSS_FAMILIES[familyParam as CrossFamily] : []);
+  if (scopeParam === "all" || (scopeParam === "cross" && (!familyParam || familyParam === "interaction"))) allDrafts.push(...runCrossEncounterInteractionChecks(normLines, evidenceRec, refItems));
   const scoped = scopeParam === "local" ? allDrafts.filter((d) => !isCrossDraft(d)) : scopeParam === "cross" ? allDrafts.filter((d) => isCrossDraft(d) && (!familyRules.size || familyRules.has(d.rule_code))) : allDrafts;
   const guarded = guardAmounts(applyRuleSettings(scoped, (ruleSettings ?? []) as never), normLines);
   const fund = annotateFund(guarded.drafts, normLines as never);
@@ -340,7 +341,7 @@ async function handlePost(request: Request) {
   // Bằng chứng thực thi ghi tại nơi quy tắc chạy. Lượt "cross" chỉ có hiệu lực với quy tắc liên người bệnh (các quy tắc khác chạy trên tập dòng con, không được cộng dồn); lượt "local" bỏ bằng chứng của quy tắc liên người bệnh.
   if (xmlExtras.length === 0) for (const r of buildRuleCatalog()) if (r.code.startsWith("XML_")) evidenceRec.skip(r.code, "File không có cột XML nên quy tắc chuẩn dữ liệu XML không chạy");
   const crossSet = new Set<string>(CROSS_PATIENT_RULES as readonly string[]);
-  const ruleEvidence = Object.fromEntries(Object.entries(evidenceRec.finalize(drafts)).filter(([c]) => (scopeParam === "local" ? !crossSet.has(c) : scopeParam === "cross" ? crossSet.has(c) : true)));
+  const ruleEvidence = Object.fromEntries(Object.entries(evidenceRec.finalize(drafts)).filter(([c]) => (scopeParam === "local" ? !crossSet.has(c) : scopeParam === "cross" ? (crossSet.has(c) || (c === "DRUG_SAFETY_PAIR" && (!familyParam || familyParam === "interaction"))) : true)));
   // Độ phủ: quy tắc/dòng KHÔNG đánh giá được (thiếu tham chiếu hoặc thiếu dữ liệu) — để "không có phát hiện" không bị hiểu là "đã kiểm tra đạt".
   const coverage = buildCoverage({
     rulesTotal: buildRuleCatalog().length,
