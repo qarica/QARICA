@@ -17,3 +17,23 @@ Phạm vi: 321 mã dự kiến sau hiệu chỉnh kiểm kê tĩnh; phải xác 
 
 ## Cổng nghiệm thu từng mã
 Văn bản gốc; điều khoản/trang/STT; hiệu lực tại ngày dịch vụ; điều kiện và ngoại lệ; dữ liệu cần có; kiểm thử dương/âm/thiếu dữ liệu; căn cứ tính tiền riêng. Nếu thiếu một điều kiện, giữ trạng thái chưa nghiệm thu toàn diện. Không kết luận đã xác minh 321/321.
+
+## Đợt 2 — Tiền giường và công khám
+Nguồn: TT39/2024/TT-BYT, Điều 1 khoản 4 bổ sung Điều 4a–4d TT35/2016, hiệu lực 01/01/2025; xem PDF trên cổng Chính phủ https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/11/39-byt.pdf, đã đọc ảnh trang 4–5. Trang toàn văn VBPL không mở được trực tiếp. Chưa xác minh đầy đủ lịch sử sửa đổi đến 15/12/2026 hoặc bản ký; Điều 3 có chuyển tiếp theo ngày vào viện. Trạng thái dưới đây là kiểm toán nội dung từng mã, không phải nghiệm thu toàn diện.
+
+| Mã | Căn cứ | Kết quả / việc cần làm |
+|---|---|---|
+| BED_SHORT_STAY | 4c.1c,d | PARTIAL: ngưỡng 4 giờ và 24 giờ đúng hướng; kiểm tra loại giường, thời điểm vào ra thực tế, hiệu lực, dữ liệu đầy đủ và tiền theo dòng. |
+| BED_STATISTICAL_EXCESS | 4c.1a,b,c,d | PARTIAL: công thức đúng hướng; mã KET_QUA_DTRI/MA_LOAI_RV không tự chứng minh đủ ngoại lệ cộng một ngày; kiểm thử chuyển viện sau cấp cứu, dữ liệu thiếu và trước hiệu lực. |
+| BED_EARLY_DISCHARGE | Chưa có căn cứ trực tiếp cho mốc 09:00 | PENDING: giữ cảnh báo đối chiếu không tiền, không coi mốc giờ là vi phạm độc lập. |
+| BED_MULTI_DEPT_DAY_OVER | 4c.2 | PARTIAL: 2 khoa mỗi khoa nửa ngày; từ 3 khoa lấy trung bình hai mức cao/thấp trong các khoa có thời gian điều trị trên 4 giờ. Kiểm tra đủ thời điểm chuyển khoa. |
+| BED_SURGICAL_PRICE_OVER_10_DAYS | 4c.3 | PARTIAL: từ ngày 11 áp giá nội khoa tương ứng; phải tính cả thời gian tại cơ sở chuyển đi và xác nhận ngày phẫu thuật. |
+| BED_SHARED_UNDERPAID_RATIO | 4c.4b | PARTIAL: tỷ lệ 1/2 và 1/3; quy định nói cùng thời điểm, phải đối chiếu thêm hướng dẫn BHXH về khoảng trùng <=4 giờ, không tự coi hướng dẫn địa phương là quy định toàn quốc. |
+| EXAM_IN_INPATIENT_WARD | 4b.1–2 | PARTIAL: phân biệt có đăng ký khám tại khoa khám bệnh; không suy diễn từ tên khoa lâm sàng. |
+| EXAM_EMERGENCY_ADMIT | 4c.1c,d | PARTIAL: cấp cứu <=4 giờ có thể thanh toán tiền khám; không tự giảm trừ vì có giường cấp cứu. |
+| EXAM_SECOND_SPECIALTY_FULL_PRICE | 4b.3–4 | PARTIAL: áp cùng lần đến khám, ngoại lệ cấp cứu là lượt mới. |
+| EXAM_VISIT_RATIO_SCALE | 4b.3–4 | PARTIAL: cần đối chiếu chuẩn TYLE_TT_DV, không mặc định mọi dòng trong một MA_LK là cùng lần đến khám. |
+| EXAM_OVER_CAPACITY | 4b.5 | PARTIAL: nhóm theo bác sĩ chỉ là chỉ báo; giữ không tiền nếu thiếu bàn khám/thời gian làm việc. |
+| ADMIN_EXAM_OVER_65_PER_DESK | 4b.5 | GAP P0: đang lấy 65 cố định theo mã nhân sự và tính nửa tiền dòng; thiếu định danh bàn, giờ hoạt động (10 giờ ví dụ 81 lượt), lịch sử vượt 3 tháng liên tiếp và tỷ lệ đã thanh toán. Yêu cầu chuyển thành cảnh báo không tiền đến khi đủ dữ liệu. |
+
+Không đổi logic trong đợt tài liệu này; cần PR sửa và kiểm thử riêng trước nghiệm thu. Không suy rộng kết quả 12 mã sang toàn bộ 321 mã.
