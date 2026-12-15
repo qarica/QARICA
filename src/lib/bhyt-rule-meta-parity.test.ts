@@ -14,6 +14,6 @@ describe("runtime rule catalog metadata parity", () => {
   });
   it("keeps the three generated radiography pairs", () => {
     const codes = new Set(buildRuleCatalog().map(r => r.code));
-    for (const site of ["CHEST", "KNEE", "SHOULDER"]) expect(codes.has(`DVKT_PAIR_${site}_TWO_VIEWS`)).toBe(true);
+    for (const site of ["CHEST", "KNEE", "SHOULDER"]) expect(codes.has(`DVKT_PAIR_XRAY_${site}_TWO_VIEWS`)).toBe(true);
   });
 });
