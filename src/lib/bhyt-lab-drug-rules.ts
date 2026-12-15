@@ -708,8 +708,10 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
     for (const l of lines) {
       const k = norm(l); if (!k) continue;
       if (!iv.test(k, caseCodes.get(l.case_ref.toLowerCase()) ?? [])) continue;
-      if (!l.order_date) { R.noData(`LAB_INTERVAL_${iv.id}`, "Thiếu ngày y lệnh"); continue; }
-      const gk = iv.across === "case" ? (l.patient_code ?? l.case_ref).toLowerCase() : l.patient_code?.toLowerCase();
+      const day = l.order_date;
+      if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isFinite(Date.parse(day)) || new Date(day).toISOString().slice(0, 10) !== day) { R.noData(`LAB_INTERVAL_${iv.id}`, "Thiếu hoặc sai ngày y lệnh"); continue; }
+      const patient = l.patient_code?.trim().toLowerCase();
+      const gk = iv.across === "case" ? (patient || l.case_ref.trim().toLowerCase()) : patient;
       if (!gk) { R.noData(`LAB_INTERVAL_${iv.id}`, "Thiếu mã người bệnh để nối các lần khám"); continue; }
       R.ok(`LAB_INTERVAL_${iv.id}`);
       groups.set(gk, [...(groups.get(gk) ?? []), l]);
