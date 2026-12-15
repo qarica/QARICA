@@ -95,6 +95,12 @@ describe("BED_SURGICAL_PRICE_OVER_10_DAYS — TT 39/2024 Điều 4c khoản 3", 
     const f = run([S("2026-12-01"), B("2026-12-12", "Ngày giường bệnh Ngoại khoa loại 2", "Thận tiết niệu")]).filter((x) => x.rule_code === "BED_SURGICAL_PRICE_OVER_10_DAYS");
     expect(f).toHaveLength(1); expect(f[0].amount_at_risk).toBeNull(); expect(f[0].risk_level).toBe("LOW");
   });
+  it("ưu tiên ngày thực hiện khi chỉ định trước mổ hai ngày", () => {
+    const surgery = { ...S("2026-12-01"), exec_date: "2026-12-03" };
+    expect(has([surgery, B("2026-12-12")])).toBe(false);
+    expect(has([surgery, B("2026-12-14")])).toBe(true);
+    expect(rules([surgery, B("2026-12-02")])).toContain("BED_SURGICAL_PRICE_BEFORE_SURGERY");
+  });
   it("trong 10 ngày (kể cả ngày mổ + 10: cách đếm không chắc chắn) → không báo", () => {
     expect(has([S("2026-12-01"), B("2026-12-02"), B("2026-12-11")])).toBe(false);
   });
@@ -197,5 +203,22 @@ describe("BED_MULTI_DEPT_DAY_OVER — tổng phần vượt và phân bổ nhấ
     expect(get([D("A", "A", 200000), { ...D("B", "B", 200000), unit_price: null }])).toHaveLength(0);
     expect(get([D("A", "A", 200000, 2), D("B", "B", 200000)])).toHaveLength(0);
     expect(get([D("A", "A", 200000), { ...D("B", "B", 200000), pay_ratio: null }])).toHaveLength(0);
+  });
+});
+
+describe("Dữ liệu không nhất quán trong cùng lượt điều trị", () => {
+  it("mã kết quả mâu thuẫn hoặc không hợp lệ không làm mất ngưỡng sàng lọc +1", () => {
+    const row = (treat_result: string) => L({ admit_at: "2026-12-01T08:00", discharge_at: "2026-12-02T09:00", discharge_type: "1", treat_result });
+    for (const pair of [["1", "5"], ["5", "1"], ["9", "9"]]) {
+      expect(rules(pair.map(row))).not.toContain("BED_STATISTICAL_EXCESS");
+      expect(rules([...pair.map(row), row("1")])).toContain("BED_STATISTICAL_EXCESS");
+    }
+  });
+  it("ngày mổ không hợp lệ không tạo cảnh báo trước mổ hoặc quá 10 ngày", () => {
+    const surgery = (order_date: string) => L({ group_code: "8", item_name: "Phẫu thuật cắt túi mật", order_date });
+    const bed = L({ item_name: "Ngày giường bệnh Ngoại khoa", order_date: "2026-03-20" });
+    const codes = rules([surgery("2026-03-01"), surgery("2026-02-30"), bed]);
+    expect(codes).not.toContain("BED_SURGICAL_PRICE_OVER_10_DAYS");
+    expect(rules([surgery("2026-13-01"), bed])).not.toContain("BED_SURGICAL_PRICE_BEFORE_SURGERY");
   });
 });

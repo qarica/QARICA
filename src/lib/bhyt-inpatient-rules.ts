@@ -112,19 +112,29 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
     const ratioNote = bedRatiosKnown ? "" : " Thiếu số lượng hoặc tỷ lệ thanh toán hoặc đơn giá hợp lệ nên chưa tính số tiền.";
 
     if (beds.length) {
-      if (!dayOf(admitAt) || !dayOf(dischargeAt) || dayOf(admitAt)! > dayOf(dischargeAt)!) R.noData("BED_STATISTICAL_EXCESS", "Ca thiếu hoặc sai thứ tự ngày vào/ra viện"); else R.ok("BED_STATISTICAL_EXCESS");
+      const surgeryRows = group.filter(l => isSurgeryGroup(l.group_code));
+      // Không bỏ qua một lần mổ chưa rõ ngày vì có thể làm sai cả mốc đầu và mốc gần nhất.
+      const dates = surgeryRows.map(l => dayOf(l.exec_date ?? l.exec_at ?? l.order_date));
+      const surgeryDates = dates.every((d): d is string => d !== null) ? dates.sort() : [];
+      const confirmedDates = surgeryRows.every(l => /^phau thuat\b/.test(nameKey(l.item_name ?? "")))
+        ? surgeryDates : [];
+      const surgicalBeds = beds.filter(l => dayOf(l.order_date) && /(ngoai khoa|\bbong\b)/.test(nameKey(l.item_name ?? "")) && !isFoldingBed(l))
+        .sort((a, b) => a.order_date!.localeCompare(b.order_date!));
+      if (!dayOf(admitAt) || !dayOf(dischargeAt) || dayOf(admitAt)! > dayOf(dischargeAt)!) R.noData("BED_STATISTICAL_EXCESS", "Ca thiếu hoặc sai thứ tự ngày vào/ra viện");
       if (stayMin === null) R.noData("BED_SHORT_STAY", "Ca thiếu giờ vào/ra viện để tính thời gian nằm"); else R.ok("BED_SHORT_STAY");
       if (!dischargeAt || dischargeAt.length <= 10) R.noData("BED_EARLY_DISCHARGE", "Thiếu giờ ra viện"); else R.ok("BED_EARLY_DISCHARGE");
       for (const l of beds) if (isFoldingBed(l)) { if (ratio(l) === null) R.noData("BED_FOLDING_FULL_PRICE", "Dòng băng ca thiếu hoặc sai tỷ lệ thanh toán"); else R.ok("BED_FOLDING_FULL_PRICE"); }
       if (!(careKindsKnown() && group.some((l) => l.group_code))) R.noRef("BED_NO_CARE_DAY", "Chưa nạp bảng MA_NHOM hoặc file thiếu mã nhóm để xác định thuốc/DVKT"); else R.ok("BED_NO_CARE_DAY");
       {
         const sb = beds.filter((l) => /(ngoai khoa|\bbong\b)/.test(nameKey(l.item_name ?? "")) && !isFoldingBed(l));
-        const hasSurg = group.some((l) => isSurgeryGroup(l.group_code) && l.order_date);
         const classified0 = group.some((l) => !!l.group_code && maNhomKind(l.group_code) !== "UNKNOWN");
         for (const l of sb) {
-          if (!l.order_date) { for (const c of ["BED_SURGICAL_PRICE_OVER_10_DAYS", "BED_SURGICAL_PRICE_BEFORE_SURGERY"]) R.noData(c, "Dòng giường thiếu ngày y lệnh"); }
-          else if (!hasSurg) { for (const c of ["BED_SURGICAL_PRICE_OVER_10_DAYS", "BED_SURGICAL_PRICE_BEFORE_SURGERY"]) R.noData(c, "File không có dòng phẫu thuật để đối chiếu (có thể mổ ở nơi khác)"); }
-          else { R.ok("BED_SURGICAL_PRICE_OVER_10_DAYS"); R.ok("BED_SURGICAL_PRICE_BEFORE_SURGERY"); }
+          for (const code of ["BED_SURGICAL_PRICE_OVER_10_DAYS", "BED_SURGICAL_PRICE_BEFORE_SURGERY"]) {
+            if (!dayOf(l.order_date)) R.noData(code, "Thiếu hoặc sai ngày y lệnh giường");
+            else if (!surgeryDates.length) R.noData(code, "Thiếu ngày mổ hợp lệ hoặc mổ ở nơi khác");
+            else if (code === "BED_SURGICAL_PRICE_OVER_10_DAYS" && !confirmedDates.length) R.noData(code, "Cần xác minh loại phẫu thuật và ngày mổ gần nhất");
+            else R.ok(code);
+          }
           if (!classified0) R.noRef("BED_SURGICAL_PRICE_NO_PROCEDURE", "Chưa xác định được nhóm dịch vụ của ca (thiếu MA_NHOM)"); else R.ok("BED_SURGICAL_PRICE_NO_PROCEDURE");
         }
         const nm = group.map((l) => nameKey(l.item_name ?? "")).join(" | ");
@@ -134,15 +144,21 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
       // GIƯ17: TT 39/2024 Điều 4c khoản 1: số ngày điều trị = ngày ra − ngày vào (tối thiểu 1 ngày nếu nằm 4–24 giờ); chỉ được +1 khi người bệnh tử vong, nặng xin về
       // (KET_QUA_DTRI 4/5/6) hoặc chuyển tuyến (MA_LOAI_RV 2). File không có cả hai cột này thì chưa biết trường hợp nào → giữ ngưỡng nới (+1) để không báo sai.
       if (dayOf(admitAt) && dayOf(dischargeAt) && dayOf(admitAt)! <= dayOf(dischargeAt)!) {
-        const result = group.map((l) => l.treat_result?.trim()).find(Boolean) ?? null;
-        const dtype = group.map((l) => l.discharge_type?.trim()).find(Boolean) ?? null;
-        const known = result !== null && dtype !== null;
-        const plusOne = (result !== null && /^[456]$/.test(result)) || dtype === "2";
+        // Không chọn mã đầu tiên khi các dòng XML của cùng lượt mâu thuẫn.
+        const results = new Set(group.map(l => l.treat_result?.trim()).filter(Boolean));
+        const types = new Set(group.map(l => l.discharge_type?.trim()).filter(Boolean));
+        const result = [...results][0] ?? "";
+        const dtype = [...types][0] ?? "";
+        const known = results.size === 1 && types.size === 1 && /^[1-6]$/.test(result) && /^[1-5]$/.test(dtype);
+        const plusOne = known && (/^[456]$/.test(result) || dtype === "2");
         const diff = diffDays(dayOf(admitAt)!, dayOf(dischargeAt)!);
         // Chưa biết KET_QUA_DTRI/MA_LOAI_RV: chỉ báo khi vượt cả mức nới +1 (vượt cả hai cách tính); phần nằm giữa diff và diff+1 là "chưa đánh giá được".
         const cap = !known || plusOne ? diff + 1 : Math.max(1, diff);
         const rule = !known ? "chưa đủ dữ liệu kết quả điều trị và loại ra viện, chỉ báo khi vượt cả mức +1 (ngày ra − ngày vào + 1)" : plusOne ? "ngày ra − ngày vào + 1 (tử vong/nặng xin về/chuyển tuyến)" : "ngày ra − ngày vào (TT 39/2024 Điều 4c khoản 1b)";
         if (!rawQtyKnown) R.noData("BED_STATISTICAL_EXCESS", "Thiếu số lượng ngày giường");
+        else if (!known && rawBedTotal > Math.max(1, diff) && rawBedTotal <= cap + 1e-9)
+          R.noData("BED_STATISTICAL_EXCESS", "Thiếu hoặc mâu thuẫn mã kết quả điều trị/loại ra viện để xét cộng ngày");
+        else R.ok("BED_STATISTICAL_EXCESS");
         if (rawBedTotal > cap + 1e-9) out.push(mk(beds[0], "BED_STATISTICAL_EXCESS", "LOW", `Tổng số lượng giường ${rawBedTotal} (không nhân tỷ lệ), vượt ngưỡng sàng lọc ${rule} = ${cap}. Đối chiếu ngày thực tế, các dòng chuyển khoa/ghép giường và điều kiện cộng ngày; không suy ra tiền giảm trừ từ số lượng.${priceNote}${ratioNote}`, null));
       }
       // Chuyển khoa trong ngày (TT 39/2024 Điều 4c khoản 2; QĐ 3556 trường TYLE_TT_DV): người bệnh nằm ≥ 2 khoa trong cùng một ngày → mỗi khoa ½ ngày
@@ -266,21 +282,20 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
       // Cách đếm "ngày thứ 11" (ngày mổ là ngày 0 hay ngày 1) văn bản không nêu → chỉ cảnh báo từ ngày mổ + 11 (chắc chắn quá 10 ngày theo cả hai cách đếm). Không tính tiền (không biết giá giường nội khoa của cơ sở).
       // Ca chuyển từ cơ sở khác (mổ trước khi chuyển đến) không có dòng phẫu thuật trong file → không kết luận. Phân loại phẫu thuật dựa MA_NHOM = phẫu thuật (nguồn thứ cấp, chưa đối chiếu PL3 QĐ 5937).
       {
-        const surgeries = group.filter((l) => isSurgeryGroup(l.group_code) && /^phau thuat\b/.test(nameKey(l.item_name ?? "")) && l.order_date).map((l) => l.order_date!).sort();
-        const surgicalBeds = beds.filter((l) => l.order_date && /(ngoai khoa|\bbong\b)/.test(nameKey(l.item_name ?? "")) && !isFoldingBed(l));
+        const surgeries = confirmedDates;
         if (surgeries.length && surgicalBeds.length) {
           const late = surgicalBeds.filter((l) => { const s0 = [...surgeries].reverse().find((d) => d <= l.order_date!); return !!s0 && l.order_date! >= addDays(s0, 11); });
-          if (late.length) out.push(mk(late[0], "BED_SURGICAL_PRICE_OVER_10_DAYS", "LOW", `Có ${late.length} dòng giá ngày giường ngoại khoa/bỏng từ ngày thứ 11 sau phẫu thuật (phẫu thuật gần nhất ${[...surgeries].reverse().find((d) => d <= late[0].order_date!)}; dòng đầu ngày ${late[0].order_date}). Từ ngày thứ 11 áp dụng giá giường nội khoa của khoa tương ứng (TT 39/2024 Điều 4c khoản 3). Đối chiếu ngày phẫu thuật thực tế, đợt phẫu thuật mới và khoa điều trị.`, null));
+          if (late.length) out.push(mk(late[0], "BED_SURGICAL_PRICE_OVER_10_DAYS", "LOW", `Có ${late.length} dòng giá ngày giường ngoại khoa/bỏng từ ngày thứ 11 sau phẫu thuật (phẫu thuật gần nhất ${[...surgeries].reverse().find((d) => d <= late[0].order_date!)}; dòng đầu ngày ${late[0].order_date}). Từ ngày thứ 11 áp dụng giá giường nội khoa của khoa tương ứng (TT 39/2024 Điều 4c khoản 3). Khi thiếu ngày thực hiện, mốc tạm tính theo ngày chỉ định. Đối chiếu ngày phẫu thuật thực tế, đợt phẫu thuật mới và khoa điều trị.`, null));
         }
       }
       // TT 39/2024 Điều 4c khoản 14: đã có chỉ định phẫu thuật nhưng chưa đủ điều kiện mổ, phải điều trị trước → trong thời gian đó áp giá giường nội khoa.
       // Chỉ cảnh báo dòng giường ngoại khoa có ngày y lệnh TRƯỚC ngày phẫu thuật đầu tiên (MA_NHOM 8) trong file; không tính tiền (không biết giá giường nội khoa của cơ sở). Ca mổ ở cơ sở khác trước đó: mô tả nêu để đối chiếu.
       {
-        const surgDates = group.filter((l) => isSurgeryGroup(l.group_code) && l.order_date).map((l) => l.order_date!).sort();
-        const surgBeds = beds.filter((l) => l.order_date && /(ngoai khoa|\bbong\b)/.test(nameKey(l.item_name ?? "")) && !isFoldingBed(l));
+        const surgDates = surgeryDates;
+        const surgBeds = surgicalBeds;
         if (surgDates.length && surgBeds.length) {
           const early = surgBeds.filter((l) => l.order_date! < surgDates[0]);
-          if (early.length) out.push(mk(early[0], "BED_SURGICAL_PRICE_BEFORE_SURGERY", "LOW", `Có ${early.length} dòng giá giường ngoại khoa/bỏng trước ngày phẫu thuật đầu tiên trong file (${surgDates[0]}; dòng đầu ngày ${early[0].order_date}). Thời gian điều trị trước phẫu thuật áp giá giường nội khoa (TT 39/2024 Điều 4c khoản 14). Đối chiếu: người bệnh có thể đã được mổ ở cơ sở khác trước đó (khi đó giá ngoại khoa còn hiệu lực tối đa 10 ngày).`, null));
+          if (early.length) out.push(mk(early[0], "BED_SURGICAL_PRICE_BEFORE_SURGERY", "LOW", `Có ${early.length} dòng giá giường ngoại khoa/bỏng trước ngày phẫu thuật đầu tiên trong file (${surgDates[0]}; dòng đầu ngày ${early[0].order_date}). Thời gian điều trị trước phẫu thuật áp giá giường nội khoa (TT 39/2024 Điều 4c khoản 14). Khi thiếu ngày thực hiện, mốc tạm tính theo ngày chỉ định. Người bệnh có thể đã được mổ ở cơ sở khác trước đó (khi đó giá ngoại khoa còn hiệu lực tối đa 10 ngày).`, null));
         }
         // Giường ngoại khoa nhưng ca không có phẫu thuật/thủ thuật nào (khi file có mã nhóm của ca): ngoại lệ — mổ ở cơ sở khác rồi chuyển đến (khoản 3 vẫn cho giá ngoại khoa tối đa 10 ngày).
         const classified = group.some((l) => !!l.group_code && maNhomKind(l.group_code) !== "UNKNOWN");
