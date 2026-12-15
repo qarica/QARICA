@@ -739,11 +739,11 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
  },
  "VTYT_STENT_MULTI_PAYMENT": {
   "topic": "VT_ST",
-  "config": "ma_chuyen_de=VT_ST; chi_phi=VT; sai_sot=ST; nhom=vtyt_tbyt_mau; can_cu=TT04_2017_TT24_2025_TT15_2023; ma_quy_tac=VTYT_STENT_MULTI_PAYMENT"
+  "config": "ma_chuyen_de=VT_ST; chi_phi=VT; sai_sot=ST; nhom=vtyt_tbyt_mau; can_cu=TT24_2025_Dieu1_khoan3b; pham_vi=tung_lan_dat_stent; xu_ly=can_doi_chieu_khong_tien; ma_quy_tac=VTYT_STENT_MULTI_PAYMENT"
  },
  "VTYT_TOTAL_OVER_45_SALARY": {
   "topic": "VT_SQ",
-  "config": "ma_chuyen_de=VT_SQ; chi_phi=VT; sai_sot=SQ; nhom=vtyt_tbyt_mau; can_cu=TT04_2017_TT24_2025_TT15_2023; ma_quy_tac=VTYT_TOTAL_OVER_45_SALARY"
+  "config": "ma_chuyen_de=VT_SQ; chi_phi=VT; sai_sot=SQ; nhom=vtyt_tbyt_mau; can_cu=TT24_2025_Dieu1_khoan3a_ND161_2026; pham_vi=tung_lan_DVKT; xu_ly=sang_loc_theo_ngay_khong_tien; ma_quy_tac=VTYT_TOTAL_OVER_45_SALARY"
  },
  "PTTT_MULTI_PROCEDURE_RATIO": {
   "topic": "PT_ST",
@@ -1209,7 +1209,7 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
  },
  "VTYT_OVER_DON_GIA_BH": {
   "topic": "VT_AG",
-  "config": "ma_chuyen_de=VT_AG; chi_phi=VT; sai_sot=AG; so_sanh=DON_GIA_BV_vs_DON_GIA_BH_VTYT; dieu_kien=DON_GIA_BH>0; nguon_danh_muc=bhyt_vtyt_catalog"
+  "config": "ma_chuyen_de=VT_AG; chi_phi=VT; sai_sot=AG; so_sanh=DON_GIA_BV_vs_DON_GIA_BH_VTYT; dieu_kien=DON_GIA_BH>0; xu_ly=can_doi_chieu_khong_tien; nguon_danh_muc=bhyt_vtyt_catalog"
  },
  "VTYT_OVERLAP_TENDER_MULTI_PRICE": {
   "topic": "VT_AG",
@@ -1269,7 +1269,7 @@ export const RULE_GUIDE_OVERRIDES: Record<string, string> = {
  "UTEROTONIC_WITH_NORMAL_DELIVERY": "Đối chiếu cơ cấu giá dịch vụ đỡ đẻ/phẫu thuật thủ thuật sản khoa và hồ sơ bệnh án: kiểm tra thuốc co hồi tử cung (như Oxytocin đã nằm trong cơ cấu PTTT đẻ) có bị kê tính riêng trùng lặp hay được sử dụng độc lập ngoài cơ cấu theo quy định thanh toán thuốc/DVKT; điều chỉnh nếu tính trùng.",
  "ICD_Z_PAID_BY_BHYT": "Đối chiếu mã bệnh nhóm Z (chẩn đoán/khám sàng lọc, khám sức khỏe...) với phạm vi được hưởng của người tham gia BHYT theo Luật BHYT số 51/2024/QH15, Nghị định 188/2025/NĐ-CP và chuẩn mã loại KCB (MA_LOAI_KCB = 15 khám sức khỏe định kỳ, 16 khám sàng lọc chỉ áp dụng BHYT khi có quy định của cấp có thẩm quyền); loại trừ chi phí ngoài phạm vi thanh toán BHYT.",
  "VTYT_TENDER_EXPIRED_AT_ORDER": "Đối chiếu ngày y lệnh/chỉ định với khoảng hiệu lực thầu (tu_ngay – den_ngay) trên danh mục VTYT trúng thầu của cơ sở; cảnh báo nếu ngày chỉ định nằm ngoài thời hạn thầu hoặc thuộc dòng đã hết hạn thầu.",
- "VTYT_OVER_DON_GIA_BH": "Đối chiếu đơn giá đề nghị thanh toán với mức thanh toán BHYT thực tế (DON_GIA_BH) trên danh mục VTYT trúng thầu của cơ sở theo Thông tư 04/2017/TT-BYT, Thông tư 24/2025/TT-BYT và Nghị định 188/2025/NĐ-CP; rà soát phần chênh lệch vượt mức thanh toán BHYT.",
+ "VTYT_OVER_DON_GIA_BH": "Đối chiếu đơn giá đề nghị thanh toán với mức thanh toán BHYT thực tế (DON_GIA_BH) trên danh mục VTYT trúng thầu của cơ sở theo Thông tư 04/2017/TT-BYT, Thông tư 24/2025/TT-BYT và Nghị định 188/2025/NĐ-CP; xác định đúng lô, giá mua và giá đề nghị quỹ; không mặc định chênh lệch giá bệnh viện là số tiền giảm trừ.",
  "VTYT_OVERLAP_TENDER_MULTI_PRICE": "Khi mã vật tư hoặc mã hiệu xuất hiện ở nhiều giai đoạn thầu (G0, G1...) có khoảng hiệu lực chồng lấn hoặc khác đơn giá/nhà thầu, cảnh báo rà soát để đối chiếu đúng quyết định trúng thầu và mức giá áp dụng tại thời điểm sử dụng.",
  "VTYT_DVKT_LINK_MISMATCH": "Đối chiếu mã DVKT đi kèm (MA_DICH_VU trên Bảng 3 hoặc DVKT cùng đợt) với danh sách mã DVKT liên kết và cột Quy định thanh toán trên danh mục VTYT trúng thầu (Thông tư 04/2017/TT-BYT, Thông tư 24/2025/TT-BYT); lưu ý vật tư đã nằm trong cơ cấu giá dịch vụ hoặc áp trần thanh toán.",
  "DVKT_SUFFIX_CODE_CHECK": "Rà soát mã dịch vụ kỹ thuật có hậu tố _TB (ngừng thực hiện do diễn biến bệnh/thể trạng người bệnh) hoặc kết thúc 0000 (chưa có mức giá thanh toán BHYT); không chặn _GT (có giá gây tê riêng) và _TT; đối chiếu quy tắc DON_GIA_BV = 0, DON_GIA_BH = 0 và việc thống kê tách thuốc/VTYT đã dùng theo chuẩn XML (QĐ 130/4750/3176/3556 & Thông tư 12/2026/TT-BTC).",
