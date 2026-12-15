@@ -139,8 +139,8 @@ export function runBedDailyTurnoverChecks(lines: ReviewLine[], isBedLine: (l: Re
     if (!bedKey) { if (owned(l)) cov.ambiguousBed = (cov.ambiguousBed ?? 0) + 1; if (owned(l)) R.noData(RT, "Mã giường không xác định được một giường vật lý"); continue; }
     if (!startRaw) { if (owned(l)) cov.missingTime++; if (owned(l)) R.noData(RT, "Dòng giường thiếu ngày"); continue; }
     if (l.quantity !== null && l.quantity !== undefined && !(l.quantity > 0)) { if (owned(l)) cov.badQuantity++; if (owned(l)) R.noData(RT, "Dòng giường số lượng ≤ 0"); continue; }
-    const s = Date.parse(`${startRaw.slice(0, 10)}T00:00:00Z`), e = endRaw ? Date.parse(`${endRaw.slice(0, 10)}T00:00:00Z`) : s;
-    if (Number.isNaN(s) || Number.isNaN(e)) { if (owned(l)) cov.missingTime++; if (owned(l)) R.noData(RT, "Ngày giường không hợp lệ"); continue; }
+    const s = toWallMs(`${startRaw.slice(0, 10)}T00:00`), e = endRaw ? toWallMs(`${endRaw.slice(0, 10)}T00:00`) : s;
+    if (s === null || e === null) { if (owned(l)) cov.missingTime++; if (owned(l)) R.noData(RT, "Ngày giường không hợp lệ"); continue; }
     const patient = l.patient_code?.trim().toLowerCase();
     if (!patient || /^(0+|unknown|null|undefined|n\/a|-)$/.test(patient)) { if (owned(l)) cov.missingPatient++; if (owned(l)) R.noData(RT, "Dòng giường thiếu mã người bệnh"); continue; }
     // Khoảng ngày bất thường (kết thúc < bắt đầu hoặc > 400 ngày) là lỗi dữ liệu: không đánh giá, không cắt âm thầm.

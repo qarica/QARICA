@@ -141,3 +141,22 @@ describe("Giới hạn tiền ghép theo từng dòng XML", () => {
     expect(run([B({ pay_ratio: 50, unit_price: null }), other]).some(x => x.case_ref === "A")).toBe(false);
   });
 });
+
+
+describe("daily bed turnover calendar validation", () => {
+  it.each([
+    { order_at: "2026-02-30", result_at: "2026-03-02" },
+    { order_at: "2026-03-02", result_at: "2026-02-30" },
+    { order_at: "2026-02-29", result_at: "2026-03-01" },
+  ])("does not count impossible dates: %j", (dates) => {
+    const lines = Array.from({ length: 7 }, (_, i) => B({ ...dates, case_ref: `C${i}`, patient_code: `P${i}` }));
+    const coverage = { considered: 0, missingPatient: 0, missingTime: 0, badQuantity: 0, assessed: 0 };
+    expect(runBedDailyTurnoverChecks(lines as never, () => true, coverage)).toEqual([]);
+    expect(coverage.missingTime).toBe(7);
+    expect(coverage.assessed).toBe(0);
+  });
+  it("accepts a valid leap day", () => {
+    const lines = Array.from({ length: 7 }, (_, i) => B({ order_at: "2028-02-29", result_at: "2028-02-29", case_ref: `C${i}`, patient_code: `P${i}` }));
+    expect(runBedDailyTurnoverChecks(lines as never, () => true).map(x => x.order_date)).toEqual(["2028-02-29"]);
+  });
+});
