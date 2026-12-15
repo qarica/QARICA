@@ -48,9 +48,9 @@ describe("quy tắc đối chiếu danh mục VTYT trúng thầu", () => {
     expect(codes(d)).toEqual(["VTYT_TENDER_EXPIRED_AT_ORDER"]);
     expect(d[0].description).toContain("hết hạn thầu");
   });
-  it("đơn giá vượt DON_GIA_BH bị báo kèm số tiền chênh; không báo khi DON_GIA_BH = 0", () => {
+  it("đơn giá vượt DON_GIA_BH chỉ cảnh báo đối chiếu; không báo khi DON_GIA_BH = 0", () => {
     const d = runVtytTenderChecks([line({ unit_price: 150, quantity: 2 })], [row({ don_gia_bh: 100 })]);
-    expect(codes(d)).toEqual(["VTYT_OVER_DON_GIA_BH"]); expect(d[0].amount_at_risk).toBe(100);
+    expect(codes(d)).toEqual(["VTYT_OVER_DON_GIA_BH"]); expect(d[0].amount_at_risk).toBeNull();
     expect(runVtytTenderChecks([line({ unit_price: 150 })], [row({ don_gia_bh: 0 })])).toEqual([]);
   });
   it("hai giai đoạn thầu cùng hiệu lực với giá khác nhau: báo nhiều giá; so DON_GIA_BH với mức cao nhất để không báo oan", () => {
