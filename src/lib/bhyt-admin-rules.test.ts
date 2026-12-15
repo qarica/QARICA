@@ -40,13 +40,13 @@ describe("CV 1715/BHXH-CSYT mục 4: xét nghiệm SARS-CoV-2 mã Virus chung", 
 });
 
 describe("trùng cảnh báo vượt 65 lượt khám", () => {
-  it("giữ bản ADMIN, bỏ bản EXAM_OVER_CAPACITY cùng dòng; số tiền nghi vấn là 50%", () => {
+  it("giữ bản ADMIN, bỏ bản EXAM_OVER_CAPACITY cùng dòng; chưa đủ căn cứ xác định tiền giảm trừ", () => {
     const base = { case_ref: "C1", item_code: "K1", order_date: "2026-03-01" };
     const out = dropDuplicateExamCapacity([{ ...base, rule_code: "EXAM_OVER_CAPACITY" }, { ...base, rule_code: "ADMIN_EXAM_OVER_65_PER_DESK" }, { ...base, case_ref: "C2", rule_code: "EXAM_OVER_CAPACITY" }]);
     expect(out.map((x) => `${x.case_ref}:${x.rule_code}`)).toEqual(["C1:ADMIN_EXAM_OVER_65_PER_DESK", "C2:EXAM_OVER_CAPACITY"]);
     const many = Array.from({ length: 66 }, (_, i) => L("Khám bệnh", { case_ref: `P${i}`, performing_staff: "BS1", item_code: `K${i}`, amount: 100 }));
     const f = runAdminChecks(many as never).filter((x) => x.rule_code === "ADMIN_EXAM_OVER_65_PER_DESK");
-    expect(f).toHaveLength(1); expect(f[0].amount_at_risk).toBe(50);
+    expect(f).toHaveLength(1); expect(f[0].amount_at_risk).toBeNull();
   });
 });
 
@@ -70,8 +70,8 @@ describe("TT 26/2025 số ngày dùng thuốc ngoại trú", () => {
   it("65 lượt/bàn: thiếu số lượng không được đếm là 1; tiền chỉ tính phần lượt vượt 65", () => {
     const many = (k: number, o: object = {}) => Array.from({ length: k }, (_, i) => L("Khám bệnh", { case_ref: `K${i}`, performing_staff: "BS A", ...o }));
     expect(rules(many(70, { quantity: null }))).toEqual([]); // không biết số lượng → không kết luận vượt
-    // 64 lượt + 1 dòng số lượng 3 (đơn giá 300): lượt 65 trong ngưỡng, lượt 66–67 vượt (2/3 dòng) → 50% × 2/3 × 300 = 100
+    // 64 lượt + 1 dòng số lượng 3 (đơn giá 300): lượt 65 trong ngưỡng, lượt 66–67 vượt (2/3 dòng) → chỉ cảnh báo, không quy đổi thành tiền
     const f = runAdminChecks([...many(64), L("Khám bệnh", { case_ref: "Z", performing_staff: "BS A", quantity: 3, unit_price: 100, amount: 300 })] as never).filter((x) => x.rule_code === "ADMIN_EXAM_OVER_65_PER_DESK");
-    expect(f).toHaveLength(1); expect(f[0].amount_at_risk).toBe(100);
+    expect(f).toHaveLength(1); expect(f[0].amount_at_risk).toBeNull();
   });
 });
