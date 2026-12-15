@@ -465,6 +465,11 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder, inter
         if (!x) continue;
         const dropB = rule.drop === "b" || (rule.drop === "cheaper" && (amountOf(y.l) ?? 0) <= (amountOf(x.l) ?? 0));
         const [keep, drop] = dropB ? [x.l, y.l] : [y.l, x.l];
+        if (rule.id === "ENTROPION_WITH_ANESTHESIA") {
+          R.noData(`DVKT_PAIR_${rule.id}`, "Cần xác nhận hồ sơ gây mê và giá được duyệt; ngoại lệ chuyên khoa Mắt");
+          out.push(mk(drop, `DVKT_PAIR_${rule.id}`, "LOW", `${rule.label}: gây mê riêng có thể được thanh toán theo Điều 4d khoản 11 TT 39/2024; đối chiếu hồ sơ, không mặc định giảm trừ.`, null));
+          continue;
+        }
         out.push(mk(drop, `DVKT_PAIR_${rule.id}`, "MEDIUM", `${rule.label}: có ${keep.item_code}${keep.item_name ? ` (${keep.item_name})` : ""} ${drop.order_date ? `cùng ngày ${drop.order_date}` : "cùng ca"}. Cơ sở: ${rule.basis}.`));
       }
     }
