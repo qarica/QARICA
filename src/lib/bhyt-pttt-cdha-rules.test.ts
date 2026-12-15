@@ -73,3 +73,19 @@ describe("PL5 CĐHA", () => {
     for (const k of Object.keys(DVKT_RULE_CODES).filter((c) => c.startsWith("PTTT_") || c.startsWith("CDHA_"))) { expect(DVKT_RULE_GUIDE[k]?.todo, k).toBeTruthy(); }
   });
 });
+
+
+describe("TT39 Điều 4d — cảnh báo không suy diễn giảm trừ", () => {
+  it("phẫu thuật quặm có gây mê riêng không tính tiền giảm trừ", () => {
+    const f = run([L("Phẫu thuật quặm"), L("Gây mê nội khí quản")]).filter(x => x.rule_code === "DVKT_PAIR_ENTROPION_WITH_ANESTHESIA");
+    expect(f).toHaveLength(1);
+    expect(f[0].amount_at_risk).toBeNull();
+    expect(f[0].risk_level).toBe("LOW");
+  });
+  it("hai phẫu thuật cùng ngày không chứng minh cùng lần mổ", () => {
+    const f = run([L("Phẫu thuật cắt túi mật", {item_code:"A", amount:900, pay_ratio:100, group_code:"8"}), L("Phẫu thuật thoát vị bẹn", {item_code:"B", amount:400, pay_ratio:100, group_code:"8"})]).filter(x=>x.rule_code==="PTTT_MULTI_PROCEDURE_RATIO");
+    expect(f).toHaveLength(1);
+    expect(f[0].amount_at_risk).toBeNull();
+    expect(f[0].risk_level).toBe("LOW");
+  });
+});
