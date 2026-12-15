@@ -61,7 +61,15 @@ describe("kiểm tra chất lượng dữ liệu XML", () => {
     const out = runDataQualityChecks([dead, later, { ...later, item_code: "Y" }, { ...base, case_ref: "LK3", patient_code: "BN2", order_date: "2026-12-20" }] as never);
     expect(out.map((f) => f.rule_code)).toEqual(["DQ_EXAM_AFTER_DEATH"]);
     expect(out[0].case_ref).toBe("LK2");
-    expect(out[0].amount_at_risk).toBe(100);
+    expect(out[0].amount_at_risk).toBeNull();
+  });
+  it("bất thường thời gian và thiếu NGAY_KQ chỉ là cảnh báo không tiền", () => {
+    const out = runDataQualityChecks([
+      { ...base, order_at: "2026-12-12T08:00", result_at: "2026-12-12T07:00", admit_at: "2026-12-10T08:00", discharge_at: "2026-12-11T10:00" },
+      { ...base, item_code: "Y", group_code: "1" },
+    ] as never);
+    expect(out.map(f => f.rule_code)).toEqual(expect.arrayContaining(["DQ_RESULT_BEFORE_ORDER", "DQ_RESULT_AFTER_DISCHARGE", "DQ_ORDER_OUTSIDE_STAY", "DQ_CLS_NO_RESULT_DATE"]));
+    expect(out.every(f => f.amount_at_risk === null)).toBe(true);
   });
   it("mọi mã quy tắc đều có nhãn và hướng dẫn xử lý", () => {
     for (const k of Object.keys(DATA_QUALITY_LABEL)) expect(caseGuide(k)).not.toBeNull();

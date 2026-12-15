@@ -70,7 +70,6 @@ export const OUTPATIENT_PRESCRIBING_KINDS: ReadonlySet<VisitKind> = new Set<Visi
 const GENDER_OK = new Set(["1", "2", "3", "nam", "nu", "nữ", "chua xac dinh", "chưa xác định"]);
 const MIN_STAY_MINUTES = 240;
 
-import { lineAmount as amountOf } from "./bhyt-excess";
 const dayOf = (v: string | null | undefined) => (v ? v.slice(0, 10) : null);
 const hasHour = (v: string | null | undefined) => !!v && v.length > 10;
 
@@ -92,7 +91,7 @@ export function runDataQualityChecks(lines: ReviewLine[], opts: { standard?: "31
     if (done.has(k)) return false;
     done.add(k); return true;
   };
-  const push = (rule: DataQualityRuleCode, l: ReviewLine, risk: FindingDraft["risk_level"], description: string, issue: FindingDraft["issue_type"] = "KHAC", amount: number | null = amountOf(l)) =>
+  const push = (rule: DataQualityRuleCode, l: ReviewLine, risk: FindingDraft["risk_level"], description: string, issue: FindingDraft["issue_type"] = "KHAC", amount: number | null = null) =>
     out.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code: rule, issue_type: issue, risk_level: risk, item_code: l.item_code, item_name: l.item_name, amount_at_risk: amount, description, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff });
 
   const fileHasResult = lines.some((l) => l.result_at);
@@ -112,13 +111,13 @@ export function runDataQualityChecks(lines: ReviewLine[], opts: { standard?: "31
     if (before(resultAt, orderAt) && once("DQ_RESULT_BEFORE_ORDER", l, true))
       push("DQ_RESULT_BEFORE_ORDER", l, "MEDIUM", `Kết quả ${resultAt} có trước y lệnh ${orderAt}.`, "THIEU_HO_SO");
     if (before(dischargeAt, resultAt) && once("DQ_RESULT_AFTER_DISCHARGE", l, true))
-      push("DQ_RESULT_AFTER_DISCHARGE", l, "LOW", `Kết quả ${resultAt} sau thời điểm ra viện ${dischargeAt}. Nếu là kết quả đánh giá điều trị thì bổ sung và gửi hồ sơ thay thế (QĐ 3556).`, "THIEU_HO_SO");
+      push("DQ_RESULT_AFTER_DISCHARGE", l, "LOW", `Kết quả ${resultAt} sau thời điểm ra viện ${dischargeAt}. Có thể hợp lệ khi kết quả trả muộn; đối chiếu giai đoạn gửi dữ liệu, phiên bản chuẩn và thời hạn bổ sung, không mặc định vi phạm thanh toán.`, "THIEU_HO_SO");
     if ((before(orderAt, admitAt) || before(dischargeAt, orderAt)) && once("DQ_ORDER_OUTSIDE_STAY", l, true))
       push("DQ_ORDER_OUTSIDE_STAY", l, "MEDIUM", `Y lệnh ${orderAt} nằm ngoài đợt ${admitAt ?? "?"} → ${dischargeAt ?? "?"}.`, "THIEU_HO_SO");
     if (before(dischargeAt, admitAt) && once("DQ_ADMIT_AFTER_DISCHARGE", l))
       push("DQ_ADMIT_AFTER_DISCHARGE", l, "HIGH", `Ngày vào ${admitAt} sau ngày ra ${dischargeAt}.`, "THIEU_HO_SO", null);
     if (fileHasResult && l.group_code && isParaclinicalGroup(l.group_code) && !resultAt && once("DQ_CLS_NO_RESULT_DATE", l, true))
-      push("DQ_CLS_NO_RESULT_DATE", l, "MEDIUM", "Dịch vụ cận lâm sàng không có ngày kết quả (NGAY_KQ để trống).", "THIEU_HO_SO");
+      push("DQ_CLS_NO_RESULT_DATE", l, "MEDIUM", "NGAY_KQ để trống: có thể hợp lệ ở giai đoạn thông tuyến khi chưa có kết quả; đối chiếu hồ sơ đề nghị giám định và phiên bản chuẩn.", "THIEU_HO_SO");
     if (l.gender && !GENDER_OK.has(l.gender.trim().toLowerCase()) && once("DQ_INVALID_GENDER", l))
       push("DQ_INVALID_GENDER", l, "LOW", `Giới tính "${l.gender}" không thuộc mã 1 (nam), 2 (nữ), 3 (chưa xác định).`, "THIEU_HO_SO", null);
     if (l.treat_days === 0 && treatDaysRule(visitKind(l.visit_type), std) === "SPAN") {
@@ -170,8 +169,6 @@ export function runDataQualityChecks(lines: ReviewLine[], opts: { standard?: "31
     const cur = deathDay.get(l.patient_code);
     if (day && (!cur || day < cur.day)) deathDay.set(l.patient_code, { day, case_ref: l.case_ref });
   }
-  const sumByCase = new Map<string, number>();
-  for (const l of lines) sumByCase.set(l.case_ref.toLowerCase(), (sumByCase.get(l.case_ref.toLowerCase()) ?? 0) + (amountOf(l) ?? 0));
   for (const l of lines) {
     if (l.treat_result?.trim() === "5" && (!l.patient_code || !(l.discharge_at ?? l.discharge_date))) R.noData("DQ_EXAM_AFTER_DEATH", "Kết quả tử vong nhưng thiếu mã người bệnh hoặc ngày ra viện");
     else if (l.patient_code) R.ok("DQ_EXAM_AFTER_DEATH");
@@ -179,7 +176,7 @@ export function runDataQualityChecks(lines: ReviewLine[], opts: { standard?: "31
     const d = l.patient_code ? deathDay.get(l.patient_code) : undefined;
     const day = dayOf(l.order_at ?? l.order_date);
     if (!d || !day || l.case_ref.toLowerCase() === d.case_ref.toLowerCase() || day <= d.day) continue;
-    if (once("DQ_EXAM_AFTER_DEATH", l)) push("DQ_EXAM_AFTER_DEATH", l, "HIGH", `Có chi phí ngày ${day} sau khi người bệnh được ghi nhận tử vong (đợt ${d.case_ref}, ngày ra viện với kết quả điều trị "tử vong" ${d.day}; file không có cột ngày tử vong riêng nên cần đối chiếu hồ sơ).`, "THIEU_HO_SO", sumByCase.get(l.case_ref.toLowerCase()) || null);
+    if (once("DQ_EXAM_AFTER_DEATH", l)) push("DQ_EXAM_AFTER_DEATH", l, "HIGH", `Có chi phí ngày ${day} sau khi người bệnh được ghi nhận tử vong (đợt ${d.case_ref}, ngày ra viện với kết quả điều trị "tử vong" ${d.day}; file không có cột ngày tử vong riêng nên cần đối chiếu hồ sơ).`, "THIEU_HO_SO", null);
   }
   return out;
 }
