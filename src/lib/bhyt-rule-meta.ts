@@ -643,7 +643,7 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
  },
  "DRUG_SAFETY_PAIR": {
   "topic": "TH_CN",
-  "config": "ma_chuyen_de=TH_CN; chi_phi=TH; sai_sot=CN; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_SAFETY_PAIR"
+  "config": "ma_chuyen_de=TH_CN; chi_phi=TH; sai_sot=CN; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu_chuyen_mon=QD5948_2021; pham_vi=cung_ngay_y_lenh_hoac_ngay_thuc_hien_hoac_khoang_ke_dung_giao_nhau; xu_ly=can_doi_chieu_khong_tu_dong_xuat_toan; ma_quy_tac=DRUG_SAFETY_PAIR"
  },
  "DRUG_AGE_MAX_DIACEREIN": {
   "topic": "TH_SQ",
@@ -844,6 +844,18 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
  "REF_STAFF_OUT_OF_SCOPE": {
   "topic": "DV_SQ",
   "config": "ma_chuyen_de=DV_SQ; chi_phi=DV; sai_sot=SQ; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_STAFF_OUT_OF_SCOPE"
+ },
+ "REF_STAFF_NOT_BHYT_REGISTERED": {
+  "topic": "DV_DM",
+  "config": "ma_chuyen_de=DV_DM; chi_phi=DV; sai_sot=DM; nhom=doi_chieu_danh_muc_tham_chieu; danh_sach_day_du; doi_chieu_hieu_luc_ngay_thuc_hien; xu_ly=can_doi_chieu; phap_ly=chua_xac_minh_dieu_khoan; ma_quy_tac=REF_STAFF_NOT_BHYT_REGISTERED"
+ },
+ "REF_STAFF_REG_DEPT_MISMATCH": {
+  "topic": "DV_KH",
+  "config": "ma_chuyen_de=DV_KH; chi_phi=DV; sai_sot=KH; nhom=doi_chieu_danh_muc_tham_chieu; doi_chieu_khoa_ngay_thuc_hien; ngoai_le_phan_cong_da_khai; xu_ly=can_doi_chieu; phap_ly=chua_xac_minh_dieu_khoan; ma_quy_tac=REF_STAFF_REG_DEPT_MISMATCH"
+ },
+ "REF_STAFF_REG_TIME_OUTSIDE": {
+  "topic": "DV_KH",
+  "config": "ma_chuyen_de=DV_KH; chi_phi=DV; sai_sot=KH; nhom=doi_chieu_danh_muc_tham_chieu; doi_chieu_khung_gio_ngay_thuc_hien; ngoai_le_phan_cong_da_khai; xu_ly=can_doi_chieu; phap_ly=chua_xac_minh_dieu_khoan; ma_quy_tac=REF_STAFF_REG_TIME_OUTSIDE"
  },
  "REF_CARD_OUTSIDE_VALIDITY": {
   "topic": "DL_SQ",
@@ -1223,6 +1235,9 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
 
 /** Hướng dẫn xử lý/căn cứ bổ sung cho quy tắc chưa có hướng dẫn trong bảng giải thích ca (hoặc cập nhật căn cứ theo v5). */
 export const RULE_GUIDE_OVERRIDES: Record<string, string> = {
+ "REF_STAFF_NOT_BHYT_REGISTERED": "Chỉ cảnh báo khi danh sách đăng ký được xác nhận đầy đủ và không tìm thấy đăng ký còn hiệu lực tại ngày thực hiện; đối chiếu hồ sơ đã gửi BHXH và ngoại lệ phân công thực tế. Thiếu dữ liệu không đồng nghĩa vi phạm. Chưa xác minh điều khoản pháp lý trực tiếp; không tự động xuất toán.",
+ "REF_STAFF_REG_DEPT_MISMATCH": "Đối chiếu khoa thực hiện với đăng ký còn hiệu lực, kiểm tra trực, tăng cường, luân chuyển và phân công hợp lệ; không suy diễn từ khoa chỉ định. Chưa xác minh điều khoản pháp lý trực tiếp; không tự động xuất toán.",
+ "REF_STAFF_REG_TIME_OUTSIDE": "Đối chiếu ngày, giờ thực hiện và khung thời gian đăng ký; thiếu giờ hoặc lịch đăng ký không đủ thì chưa kết luận. Kiểm tra trực/tăng cường/luân chuyển. Chưa xác minh điều khoản pháp lý trực tiếp; không tự động xuất toán.",
  "PRICE_ABOVE_NQ": "Đối chiếu đơn giá đề nghị thanh toán với đơn giá trúng thầu/giá dịch vụ được cơ quan có thẩm quyền phê duyệt theo quy định thanh toán BHYT (Nghị định 188/2025/NĐ-CP Điều 39, Thông tư 37/2024/TT-BYT, Thông tư 39/2024/TT-BYT); phần vượt không được quỹ BHYT thanh toán, điều chỉnh về mức giá được duyệt.",
  "ICD_MISSING": "Kiểm tra thiếu mã bệnh chính (MA_BENH_CHINH) hoặc thiếu mã bệnh bắt buộc đi kèm theo chuẩn dữ liệu đầu ra (QĐ 130/QĐ-BYT, QĐ 4750/QĐ-BYT, QĐ 3176/QĐ-BYT, QĐ 3556/QĐ-BYT); bổ sung đầy đủ mã ICD-10/YHCT trước khi gửi giám định.",
  "ICD_MISMATCH": "Đối chiếu mã bệnh (ICD-10 / mã bệnh YHCT) với phạm vi chỉ định chuyên môn của DVKT, thuốc hoặc VTYT theo hướng dẫn chẩn đoán và điều trị của Bộ Y tế, tờ HDSD thuốc và chuyên đề giám định BHYT; lưu ý người bệnh quản lý bệnh mạn tính đã xác định không yêu cầu bổ sung thêm ICD ngoài bệnh mạn tính chính đối với xét nghiệm theo dõi thường quy đúng tần suất.",
