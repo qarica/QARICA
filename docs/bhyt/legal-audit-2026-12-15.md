@@ -181,3 +181,19 @@ Nguồn đối chiếu: https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Q
 | DQ_TREAT_DAYS_MISMATCH / DQ_ZERO_TREAT_DAYS | PARTIAL: cần đọc lại QĐ1931, bảng SO_NGAY_DTRI, loại KCB và thời điểm cổng áp dụng từng chuẩn; không áp hồi tố. |
 
 Chưa sửa logic XML hoặc nâng VERIFIED. Kiểm tra bổ sung trường GIA_TRI XML4 và tương thích phiên bản, metadata, test và manifest trước nghiệm thu.
+
+
+## Đợt 9 — Tập ứng viên 103 chuyên đề DVKT
+
+Truy vấn chỉ đọc Production ngày 15/12/2026: bhyt_review_topics có 1.062 bản ghi hoạt động, 502 có trường legal_basis không rỗng, 585 có payment_basis không rỗng, 361 mã riêng biệt, 665 bản ghi không mã. Hai source_ref “Các chuyên đề DVKT (DM có ĐK thanh toán) | CẦN RÀ PHÁP LÝ: TT 35/2016” (55) và “Các chuyên đề DVKT (DM có ĐK thanh toán) | căn cứ chưa nêu văn bản” (48) tạo tập ứng viên 103 khóa riêng biệt. Cả 103 có legal_basis và payment_basis; audit_rule trống. Nhãn source_ref cũ không chứng minh trường legal_basis trống. Chưa xác nhận tập này trùng danh sách 103 đã duyệt; không thay đổi phạm vi 309 mã hoặc dữ liệu Production.
+
+Nguồn chỉ mục chính thức: https://vanban.chinhphu.vn/?docid=212220&pageid=27160 và https://vanban.chinhphu.vn/?classid=0&docid=211771&pageid=27160 . Nội dung đối chiếu qua kết quả tìm kiếm toàn văn 17/VBHN-BYT tại https://thuvienphapluat.vn/van-ban/bao-hiem/Van-ban-hop-nhat-17-VBHN-BYT-2024-Thong-tu-dieu-kien-thanh-toan-dich-vu-ky-thuat-y-te-bao-hiem-638186.aspx và TT39 tại https://vbpl.freshdesk.com/support/solutions/articles/16000205251 . Chưa đọc bản ký và xác minh lịch sử sửa đổi tới 15/12/2026 trong đợt này.
+
+| Chuyên đề | Đối chiếu | Trạng thái |
+|---|---|---|
+| Bơm rửa phế quản | Danh mục điều kiện VBHN17: không tính riêng nội soi phế quản; cần liên kết cùng lần kỹ thuật | PARTIAL |
+| Phục hồi chức năng | TT39 phụ lục, tổng 6/ngày, vật lý trị liệu 4/ngày, nhóm khác 3/ngày; phải phân loại đúng và không cộng hai trần thành 7 | PARTIAL |
+| Điện não đồ video | TT39 phụ lục, STT sửa đổi 6, mục 8: các trường hợp động kinh, thăm dò chưa đủ kết luận hoặc định vị ổ động kinh/chuẩn bị phẫu thuật; ICD không đủ | PARTIAL |
+| Đặt nội khí quản hai nòng | TT39 phụ lục, STT sửa đổi 8, mục 10: ho máu một bên hoặc nghi ngờ, phẫu thuật lồng ngực, rửa phổi toàn bộ/nội soi màng phổi | PARTIAL |
+
+Đã đọc 25 bản ghi đầu theo tên, đối chiếu bước đầu 4 mục; 21 mục còn lại trong lô và 78 mục chưa đọc cần xử lý tiếp. Không nâng VERIFIED, không sửa runtime hoặc dữ liệu Production. Cần lấy đủ danh sách đã duyệt, ánh xạ rule, điều khoản trực tiếp, thời điểm hiệu lực, ngoại lệ, test, căn cứ tiền riêng.
