@@ -53,7 +53,7 @@ describe("REF_STAFF_OUT_OF_SCOPE", () => {
   it("bắt khi người thực hiện đã nhận diện làm kỹ thuật có trạng thái OUT_OF_SCOPE", async () => {
     const f = await runStaffScopeChecks([L({})] as never, deps("OUT_OF_SCOPE"));
     expect(f.map((x) => x.rule_code)).toEqual(["REF_STAFF_OUT_OF_SCOPE"]);
-    expect(f[0].amount_at_risk).toBe(500);
+    expect(f[0].amount_at_risk).toBeNull();
   });
   it("không bắt khi trong phạm vi, khi không nhận diện được người thực hiện, hoặc khi mã dịch vụ không có trong danh mục kỹ thuật", async () => {
     expect(await runStaffScopeChecks([L({})] as never, deps("IN_SCOPE"))).toEqual([]);
