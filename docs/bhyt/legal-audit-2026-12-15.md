@@ -37,3 +37,19 @@ Nguồn: TT39/2024/TT-BYT, Điều 1 khoản 4 bổ sung Điều 4a–4d TT35/20
 | ADMIN_EXAM_OVER_65_PER_DESK | 4b.5 | GAP P0: đang lấy 65 cố định theo mã nhân sự và tính nửa tiền dòng; thiếu định danh bàn, giờ hoạt động (10 giờ ví dụ 81 lượt), lịch sử vượt 3 tháng liên tiếp và tỷ lệ đã thanh toán. Yêu cầu chuyển thành cảnh báo không tiền đến khi đủ dữ liệu. |
 
 Không đổi logic trong đợt tài liệu này; cần PR sửa và kiểm thử riêng trước nghiệm thu. Không suy rộng kết quả 12 mã sang toàn bộ 321 mã.
+
+## Đợt 3 — PTTT và CĐHA
+Nguồn: TT39/2024/TT-BYT (https://vanban.chinhphu.vn/?classid=0&docid=211771&pageid=27160); trang chính phủ lỗi khi mở, đối chiếu toàn văn VBHN 17/VBHN-BYT 2024 tại https://thuvienphapluat.vn/van-ban/Bao-hiem/Van-ban-hop-nhat-17-VBHN-BYT-2024-Thong-tu-dieu-kien-thanh-toan-dich-vu-ky-thuat-y-te-bao-hiem-638186.aspx, Điều 4d và danh mục điều kiện thanh toán. Chưa xác nhận toàn bộ văn bản sửa đổi tới 15/12/2026.
+
+| Mã | Điều khoản | Phát hiện và trạng thái |
+|---|---|---|
+| PTTT_MULTI_PROCEDURE_RATIO | Điều 4d khoản 2 | PARTIAL: chỉ áp dụng cùng một lần phẫu thuật; kỹ thuật ngoài quy trình cùng kíp 50%, thay kíp hoặc thủ thuật phát sinh 80%. Ngày y lệnh không chứng minh cùng lần mổ. |
+| DVKT_PAIR_ENTROPION_WITH_ANESTHESIA | Điều 4d khoản 11 | GAP P0: chuyên khoa Mắt được thanh toán gây mê riêng theo giá được duyệt nếu có thực hiện; không được tự động loại toàn bộ gây mê khi có phẫu thuật quặm. |
+| DVKT_PAIR_EMERGENCY_DIALYSIS_WITH_VENOUS_CATHETER | Danh mục điều kiện, mục 1 lọc máu cấp cứu | PARTIAL: có đặt catheter thanh toán giá thận nhân tạo cấp cứu; không đặt do có AVF trừ 130.000 đồng theo bản đối chiếu; cần xác minh cùng lần, hiệu lực mức giá và hồ sơ thực tế. |
+| DVKT_PAIR_DOPPLER_HEART_WITH_CONTRAST_ECHO | Danh mục điều kiện mục 109 | PARTIAL: quy định cùng thời điểm chỉ định, không đồng nhất cùng ngày. |
+| DVKT_PAIR_DELIVERY_WITH_PERINEAL_REPAIR | Danh mục điều kiện mục 108 | PARTIAL: khâu thành âm đạo/tầng sinh môn trong cuộc đẻ không tính riêng; phẫu thuật độc lập sau đẻ cần xác minh. |
+| CDHA_CT64_MULTI_PER_DAY | Danh mục điều kiện mục 4 (CT 64–128 dãy) | PARTIAL: giới hạn theo giá CT toàn thân khi chụp từ hai vị trí thuộc nhóm chỉ định tương ứng; không tự đồng nhất mọi lần chụp cùng ngày, cần mã giá và vị trí. |
+| DVKT_PAIR_VESSEL_HARVEST_WITH_BYPASS | Điều 4d khoản 1–2 | PARTIAL: phân biệt công đoạn đã tính giá và kỹ thuật phát sinh ngoài quy trình. Chưa đối chiếu quy trình cụ thể. |
+| DVKT_PAIR_NERVE_HARVEST_WITH_NERVE_GRAFT | Điều 4d khoản 1–2 | PARTIAL: tương tự lấy mạch; cần tường trình và quy trình gốc. |
+
+Các cặp còn lại gắn nhãn chuyên đề chung, các khoảng 90 ngày siêu âm/điện tim, 730 ngày DEXA, 365 ngày PET/CT, ba cặp X-quang hai tư thế: chưa có căn cứ trực tiếp được xác minh trong lượt này. Không nâng VERIFIED. Ưu tiên sửa quy tắc quặm/gây mê và rà mọi cặp đang tính tiền từ tên dịch vụ cùng ngày. Không thay đổi dữ liệu Production.
