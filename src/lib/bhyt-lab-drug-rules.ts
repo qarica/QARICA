@@ -567,6 +567,7 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
       const k = ingredient || original;
       if (!k) return [];
       if (!l.order_date && (ingredient || group === "DRUG")) R.noData("DRUG_SAFETY_PAIR", "Thiếu ngày y lệnh");
+      if (group === "DRUG" && !ingredient && !mapped.length) R.noData("DRUG_SAFETY_PAIR", "Chưa ánh xạ được mã thuốc sang hoạt chất; chỉ đối chiếu tên gốc");
       return [{ l, k }];
     });
     const drugBlob = interactionLines.map((x) => x.k).join(" | ");
