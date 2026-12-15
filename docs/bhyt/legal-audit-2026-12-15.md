@@ -112,3 +112,21 @@ Nguồn: chỉ mục chính thức 15/VBHN-BYT https://vanban.chinhphu.vn/?class
 | ABIRATERONE_NOT_PROSTATE_CA | 403 | PARTIAL: abiraterone acetate uống, ung thư tiền liệt tuyến sau thất bại nội tiết hoặc hóa trị, tỷ lệ 30%; C61 không đủ xác nhận điều kiện hoặc số tiền. |
 
 Không thay đổi logic trong lượt này. Tiếp theo xác minh bản ký, hiệu lực theo ngày dịch vụ, ngoại lệ TT37 và các hoạt chất còn lại; kiểm tra code thực thi, dữ liệu đường dùng, tỷ lệ thanh toán và tiền quỹ thực tế trước mọi tính tiền. Không nâng VERIFIED.
+
+
+### Đợt 6b — Đối chiếu nhóm Galantamin
+Nguồn đối chiếu toàn văn dạng HTML thứ cấp TT20: https://www.atld.vn/law/1921/content (PL I STT 93, 170, 593, 907, 945, 949, 950; chưa đọc bản ký). Đối chiếu thêm QĐ134/QĐ-BYT năm 2026 tại https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Quyet-dinh-134-QD-BYT-2026-Danh-muc-Van-ban-quy-pham-phap-luat-het-hieu-luc-toan-bo-2025-689708.aspx và báo cáo tổng kết Bộ Y tế ngày 06/01/2026 đã dẫn ở đợt 1: Điều 3–6 TT20 hết hiệu lực từ 01/01/2025; Điều 7 TT37 chưa áp dụng đến khi danh mục thay thế được ban hành. Không suy rằng toàn bộ TT20 hết hiệu lực. Chưa xác nhận lịch sử văn bản đến 15/12/2026.
+
+| ID | STT | Kết quả |
+|---|---|---|
+| GALANTAMINE_INJ_OUT_OF_SCOPE | 945 | PARTIAL: nội trú là điều kiện của bệnh thần kinh ngoại vi liên quan rối loạn vận động; các chỉ định khác cần đối chiếu riêng, không suy từ ICD đơn độc. |
+| GALANTAMINE_ORAL_NOT_ALZHEIMER | 945 | PARTIAL: uống, Alzheimer nhẹ–trung bình, ICD không đủ xác định mức độ. |
+| ZOLEDRONIC_OUT_OF_SCOPE | 93 | PARTIAL: tiêm, di căn xương hoặc loãng xương với điều kiện cơ sở riêng; không coi tăng calci máu ác tính theo HDSD là điều kiện thanh toán đã xác minh tại cột ghi chú; kiểm tra ngoại lệ TT37. |
+| ALENDRONATE_NOT_OSTEOPOROSIS | 82 | PENDING: cần đọc trực tiếp mục 82 và quy định cơ sở; không suy từ mục 83 phối hợp vitamin D3. |
+| AMOXICILLIN_SULBACTAM_INJ | 170 | GAP: điều kiện viêm tai giữa hoặc viêm phổi cộng đồng chỉ cho tiêm; code thiếu route; không áp cho ampicilin+sulbactam STT172 hoặc sultamicillin STT210. |
+| NIMODIPINE_NOT_SAH | 593 | PARTIAL: tiêm/uống, xuất huyết màng não do phình mạch hoặc chấn thương; I67.1 không đủ chứng minh xuất huyết. |
+| PIRACETAM_INJ_NOT_MYOCLONUS | 949 | GAP: giới hạn chỉ định áp cho tiêm; regex suy từ tên/hàm lượng có nguy cơ nhầm đường dùng. |
+| VINPOCETINE_NOT_VASCULAR_DEMENTIA | 950 | GAP: cột ghi chú áp cho tiêm, không áp đồng loạt đường uống; I67/I69 không chứng minh sa sút trí tuệ nguyên nhân mạch. |
+| THIOCTIC_NOT_DIABETIC_NEUROPATHY | 907 | GAP: uống/tiêm, rối loạn cảm giác do viêm đa dây thần kinh đái tháo đường; E10.5/E11.5/E14.5 không tự chứng minh biến chứng thần kinh. |
+
+Chưa thay đổi logic, chưa chạy CI. Ưu tiên test đường dùng xác định/không xác định, ngoại lệ cấp cứu hội chẩn TT37, dữ liệu chẩn đoán thiếu; không suy ra số tiền chỉ từ ICD. Không nâng VERIFIED.
