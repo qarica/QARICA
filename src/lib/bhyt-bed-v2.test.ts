@@ -103,10 +103,11 @@ describe("lượt giường/ngày", () => {
 
 describe("tiền giường nội trú", () => {
   const stay = { admit_at: "2026-12-10T08:00", discharge_at: "2026-12-11T10:00" };
-  it("hai dòng giường khác đơn giá: dùng đơn giá thấp nhất, không lấy dòng đầu", () => {
+  it("khác đơn giá: cảnh báo số lượng, không suy ra tiền từ đơn giá thấp nhất", () => {
     const f = inp([B({ ...stay, quantity: 2, unit_price: 900000, item_code: "B1" }), B({ ...stay, quantity: 2, unit_price: 100000, item_code: "B2" })]);
     const x = f.find((y) => y.rule_code === "BED_STATISTICAL_EXCESS")!;
-    expect(x.amount_at_risk).toBe(2 * 100000);
+    expect(x.amount_at_risk).toBeNull();
+    expect(x.description).toContain("4 (không nhân tỷ lệ)");
     expect(x.description).toMatch(/đơn giá khác nhau/);
   });
   it("thiếu tỷ lệ thanh toán → vẫn cảnh báo nhưng không tính tiền", () => {

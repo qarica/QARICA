@@ -59,12 +59,27 @@ describe("BED_MULTI_DEPT_DAY_OVER — ≥ 3 khoa: chỉ khoa nằm > 4 giờ đ�
   });
   it("thiếu giờ: không tính tiền khi mức vượt phụ thuộc khoa nào > 4 giờ (không đủ điều kiện xác định vi phạm chắc chắn)", () => {
     const f = get([L({ department: "A", unit_price: 300000 }), L({ department: "B", unit_price: 200000 }), L({ department: "C", unit_price: 100000 })]);
-    // đề nghị 600k > ½(300+100)=200k; mức cho phép lớn nhất có thể = 300k (nếu chỉ A > 4h) → vẫn vượt chắc chắn 300k
-    expect(f).toHaveLength(3); expect(sum(f)).toBe(300000);
+    // Chưa xác minh được khoa đủ giờ: giữ một cảnh báo cho ngày, không gán tiền về từng dòng.
+    expect(f).toHaveLength(1);
+    expect(f[0]).toMatchObject({ amount_at_risk: null, risk_level: "LOW" });
+    expect(f[0].description).toContain("thiếu giờ");
     // đề nghị 300k: vượt mức mặc định (200k) nhưng không vượt mức tối đa có thể (300k) → cần đối chiếu giờ, không tính tiền
     const g = get([L({ department: "A", unit_price: 300000, quantity: 1 }), L({ department: "B", unit_price: 100000, quantity: 0 }), L({ department: "C", unit_price: 100000, quantity: 0 })]);
     expect(g).toHaveLength(1);
     expect(g.every((x) => x.amount_at_risk === null)).toBe(true);
+  });
+  it("hợp các khoảng trùng theo giờ địa phương: 240 phút bị loại, 241 phút được xét", () => {
+    const rows = (end: string) => [
+      T("A", 300000, "00:00", "08:00"),
+      T("B", 100000, "10:00:00+07:00", end, { quantity: 0.5 }),
+      T("B", 100000, "08:00", "11:00", { quantity: 0.5 }),
+      T("C", 200000, "12:30", "23:59"),
+    ];
+    expect(sum(get(rows("12:00:00+07:00")))).toBe(350000);
+    expect(sum(get(rows("12:01:00+07:00").reverse()))).toBe(400000);
+  });
+  it("không coi dòng thiếu khoa là khoa thứ ba", () => {
+    expect(get([L({ department: "A" }), L({ department: "B" }), L({ department: null })])).toEqual([]);
   });
   it("hai khoa: không cần điều kiện giờ", () => {
     expect(sum(get([L({ department: "A", unit_price: 300000 }), L({ department: "B", unit_price: 100000 })]))).toBe(200000);
@@ -139,6 +154,11 @@ describe("BED_MULTI_DEPT_DAY_OVER — tổng phần vượt và phân bổ nhấ
   const sum = (f: { amount_at_risk: number | null }[]) => f.reduce((n, x) => n + (x.amount_at_risk ?? 0), 0);
   const byId = (f: { line_id?: string | null; amount_at_risk: number | null }[]) => Object.fromEntries(f.map((x) => [x.line_id, x.amount_at_risk]));
 
+  it("trùng định danh dòng trong khoa: không ghi nhận tiền một phần của ngày", () => {
+    const f = get([D("1", "A", 200000), D("2", "B", 100000, 0.5), D("2", "B", 100000, 0.5)]);
+    expect(f).toHaveLength(1);
+    expect(f[0].amount_at_risk).toBeNull();
+  });
   it("hai khoa cùng giá 200k, số lượng 1 và 0,25 → tổng vượt = 250k − 200k = 50k (không phải 100k)", () => {
     const f = get([D("A", "A", 200000, 1), D("B", "B", 200000, 0.25)]);
     expect(sum(f)).toBe(50000);
