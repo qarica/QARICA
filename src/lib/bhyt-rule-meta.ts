@@ -103,43 +103,43 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
  },
  "DQ_RESULT_BEFORE_ORDER": {
   "topic": "DL_DL",
-  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; nhom=chat_luong_du_lieu_XML; ma_quy_tac=DQ_RESULT_BEFORE_ORDER"
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; nhom=chat_luong_du_lieu_XML; ma_quy_tac=DQ_RESULT_BEFORE_ORDER; xu_ly=can_doi_chieu_khong_tien"
  },
  "DQ_RESULT_AFTER_DISCHARGE": {
   "topic": "DL_DL",
-  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; nhom=chat_luong_du_lieu_XML; ma_quy_tac=DQ_RESULT_AFTER_DISCHARGE"
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; nhom=chat_luong_du_lieu_XML; ma_quy_tac=DQ_RESULT_AFTER_DISCHARGE; xu_ly=can_doi_chieu_khong_tien"
  },
  "DQ_ORDER_OUTSIDE_STAY": {
   "topic": "DL_DL",
-  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; nhom=chat_luong_du_lieu_XML; ma_quy_tac=DQ_ORDER_OUTSIDE_STAY"
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; nhom=chat_luong_du_lieu_XML; ma_quy_tac=DQ_ORDER_OUTSIDE_STAY; xu_ly=can_doi_chieu_khong_tien"
  },
  "DQ_ADMIT_AFTER_DISCHARGE": {
   "topic": "DL_DL",
-  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; nhom=chat_luong_du_lieu_XML; ma_quy_tac=DQ_ADMIT_AFTER_DISCHARGE"
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; nhom=chat_luong_du_lieu_XML; ma_quy_tac=DQ_ADMIT_AFTER_DISCHARGE; xu_ly=can_doi_chieu_khong_tien"
  },
  "DQ_CLS_NO_RESULT_DATE": {
   "topic": "DL_DL",
-  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; nhom=chat_luong_du_lieu_XML; ma_quy_tac=DQ_CLS_NO_RESULT_DATE"
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; nhom=chat_luong_du_lieu_XML; ma_quy_tac=DQ_CLS_NO_RESULT_DATE; xu_ly=can_doi_chieu_khong_tien"
  },
  "DQ_INVALID_GENDER": {
   "topic": "DL_DL",
-  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; truong_xml=GIOI_TINH; gia_tri_hop_le=1_2_3; can_cu=QD130_4750_3176_1931_3556"
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; truong_xml=GIOI_TINH; gia_tri_hop_le=1_2_3; can_cu=QD130_4750_3176_1931_3556; xu_ly=can_doi_chieu_khong_tien"
  },
  "DQ_ZERO_TREAT_DAYS": {
   "topic": "DL_DL",
-  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; nhom=chat_luong_du_lieu_XML; ma_quy_tac=DQ_ZERO_TREAT_DAYS"
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; nhom=chat_luong_du_lieu_XML; ma_quy_tac=DQ_ZERO_TREAT_DAYS; xu_ly=can_doi_chieu_khong_tien"
  },
  "DQ_EXAM_AFTER_DEATH": {
   "topic": "DL_DL",
-  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; nhom=chat_luong_du_lieu_XML; ma_quy_tac=DQ_EXAM_AFTER_DEATH"
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; nhom=chat_luong_du_lieu_XML; ma_quy_tac=DQ_EXAM_AFTER_DEATH; xu_ly=can_doi_chieu_khong_tien"
  },
  "DQ_TREAT_DAYS_MISMATCH": {
   "topic": "DL_DL",
-  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; truong_xml=SO_NGAY_DTRI_MA_LOAI_KCB_NGAY_VAO_NGAY_RA; can_cu=QD3176_QD3556_Bang1_STT39"
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; truong_xml=SO_NGAY_DTRI_MA_LOAI_KCB_NGAY_VAO_NGAY_RA; can_cu=QD3176_QD3556_Bang1_STT39; xu_ly=can_doi_chieu_khong_tien"
  },
  "DQ_LAST_ORDER_FAR_BEFORE_DISCHARGE": {
   "topic": "DL_DL",
-  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; nguong_canh_bao_ngay=7; doi_chieu=NGAY_YL_cuoi_vs_NGAY_RA"
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; nguong_canh_bao_ngay=7; doi_chieu=NGAY_YL_cuoi_vs_NGAY_RA; xu_ly=can_doi_chieu_khong_tien"
  },
  "BED_STATISTICAL_EXCESS": {
   "topic": "TG_TK",
@@ -1246,7 +1246,7 @@ export const RULE_GUIDE_OVERRIDES: Record<string, string> = {
  "XML_TRANSFER_IN_INCOMPLETE": "Kiểm tra thông tin chuyển cơ sở KCB đến (MA_NOI_DI / MA_CSKCB_DI, phiếu chuyển theo Phụ lục VI Thông tư 01/2025/TT-BYT và Bảng 1/Bảng 13 theo QĐ 3176/QĐ-BYT, QĐ 3556/QĐ-BYT, lưu ý thời hạn sử dụng phiếu chuyển 10 ngày hoặc 01 năm đối với bệnh thuộc Phụ lục III) và mã đối tượng/quyền lợi tương ứng; bổ sung hoặc sửa dữ liệu trước khi gửi.",
  "XML_TRANSFER_OUT_MISMATCH": "Đối chiếu mã nơi chuyển đến (MA_NOI_DEN / MA_CSKCB_DEN) với mã loại ra viện (MA_LOAI_RV = 2 hoặc 5) và lý do chuyển cơ sở KCB (MA_LYDO_CT: 1, 2, 3) trên Bảng 1 và Bảng 13 theo QĐ 3176/QĐ-BYT, QĐ 3556/QĐ-BYT; chỉnh sửa thông tin không khớp.",
  "DQ_INVALID_GENDER": "Mã hóa lại giới tính: 1 nam, 2 nữ, 3 chưa xác định theo chuẩn dữ liệu đầu ra hiện hành (QĐ 130/QĐ-BYT, QĐ 4750/QĐ-BYT, QĐ 3176/QĐ-BYT, QĐ 1931/QĐ-BYT, QĐ 3556/QĐ-BYT).",
- "DQ_TREAT_DAYS_MISMATCH": "Đối chiếu số ngày điều trị (SO_NGAY_DTRI) theo mã loại KCB (MA_LOAI_KCB) tại chỉ tiêu số 39 Bảng 1 theo QĐ 3176/QĐ-BYT và QĐ 3556/QĐ-BYT: mã 01, 07, 09 thì SO_NGAY_DTRI = 0; mã 02, 03, 04, 06 thì SO_NGAY_DTRI = NGAY_RA − NGAY_VAO + 1 (không tính thời gian hẹn vào nội trú); mã 05 = số ngày dùng thuốc dài nhất; mã 08 = số ngày thực tế có sử dụng DVKT.",
+ "DQ_TREAT_DAYS_MISMATCH": "Đối chiếu SO_NGAY_DTRI theo MA_LOAI_KCB, phiên bản chuẩn được cổng giám định áp dụng và quy định chuyển tiếp QĐ 3176/1931/3556. Các phiên bản có cách ghi khác nhau đối với 01, 02, 07, 08; không áp dụng một công thức chung. Kiểm tra ngày vào/ra, số ngày dùng thuốc hoặc thực tế sử dụng DVKT theo trường hợp; chưa xác định tiền.",
  "DQ_LAST_ORDER_FAR_BEFORE_DISCHARGE": "Rà soát thời điểm y lệnh cuối cùng (NGAY_YL) so với thời điểm ra viện (NGAY_RA) trên hồ sơ bệnh án và dữ liệu XML (Bảng 2, Bảng 3, Bảng 4); kiểm tra có bỏ sót y lệnh, nhập sai ngày ra viện hoặc kéo dài ngày nằm viện không có y lệnh điều trị/chăm sóc hay không.",
  "BLOOD_PRICE_OVER_MAX": "Theo giá mua sắm vào nhưng không vượt quá mức giá tối đa theo QĐ 3833/2024/QĐ-BYT (thay thế mức giá tối đa tại TT 15/2023/TT-BYT); được cộng tối đa chi phí vận chuyển 17.000đ, kháng thể bất thường 17.000đ, NAT 210.000đ (theo từng loại đơn vị). Đối chiếu đơn giá, thể tích thực và các khoản cộng thêm; phần vượt không được quỹ BHYT thanh toán.",
  "REF_LAB_ALBUMIN_ABOVE_THRESHOLD": "TT 20/2022/TT-BYT và TT 37/2024/TT-BYT: albumin chỉ thanh toán khi albumin máu ≤ 2,5 g/dl (hoặc sốc, hội chứng suy hô hấp tiến triển); nếu không có thì giảm trừ.",
