@@ -96,3 +96,8 @@ Chưa làm từ nguồn 3: KS ngoại trú ≥2 đợt/quý (cần gộp theo b�
 Đã kiểm tra cột Mã 23 và tiêu đề các phần thuộc Chương XVII của bản danh mục kỹ thuật hệ thống. Có đủ 252 mã 17.1 đến 17.252, trong đó phần A (17.1–17.30) và G (17.157–17.166) là vật lý trị liệu. Hai mã bổ sung BS không được tự gộp. Chưa xác nhận đầy đủ các ánh xạ mã HIS riêng.
 
 DVKT_REHAB_DAILY sàng lọc chuyên đề 3.7 và 3.101 theo mục 18 Danh mục 2. Các mốc tổng 6, vật lý trị liệu 4, khác 3 được đối chiếu với bảng điều kiện của đơn vị. Bản OCR chưa đọc rõ dòng tổng 6, chưa đủ căn cứ nghiệm thu. Chỉ đếm mã khác nhau trong một lượt và một ngày thực hiện, không cộng số lần lặp thành số kỹ thuật. Đây là cận dưới phục vụ đối chiếu. Nếu có lặp và cận dưới chưa vượt thì báo thiếu dữ liệu. Chỉ áp dụng cho ngày thực hiện từ 01/01/2025 đến 31/12/2027, đơn vị lần, có mã lượt và ngày vào phù hợp. Không tính tiền, không suy diễn điều kiện về chứng chỉ hành nghề của 3.6.
+
+
+## Đối chiếu ngày 15/12/2026
+
+Xem [51 mục và các điều khoản đã đọc](topic-51-review.md). Phụ lục TT 39/2024/TT-BYT trang 13 xác nhận đủ ba ngưỡng PHCN 6/4/3. Cập nhật này thay ghi chú thiếu số 6 ở bản OCR trên. Chưa giải quyết toàn bộ điều kiện tính lặp và phạm vi hành nghề.

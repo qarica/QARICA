@@ -1,5 +1,7 @@
 # Rule Master — Rà soát chi phí BHYT (QARICA)
 
+Bảng gốc là ảnh chụp trước PR #848. [Phụ lục 12 mã mới và đối chiếu 51 chuyên đề](bhyt/topic-51-review.md) nâng danh mục lên 321 mã.
+
 Sinh bằng `node scripts/gen-bhyt-rule-master.mjs` từ `buildRuleCatalog()` (309 quy tắc) + `src/lib/bhyt-rule-legal.ts` (căn cứ đã đối chiếu văn bản gốc) + `docs/bhyt/rule-audit-238.md` (kiểm toán 238 quy tắc gốc) + quét mã nguồn/test. **Số quy tắc có căn cứ pháp lý đã đối chiếu văn bản gốc: 12/309**; các quy tắc còn lại ghi "Chưa xác minh" (không có nghĩa là sai). `legal_source` của quy tắc chưa xác minh chỉ là căn cứ do catalog/Sổ tay BHYT tự nêu.
 
 Các trạng thái tách riêng: **logic kỹ thuật đã rà** · **căn cứ pháp lý đã xác minh** (chỉ quy tắc có trong `bhyt-rule-legal.ts`) · **mã nguồn đã sửa** · **test đã chạy** (có test tham chiếu; kèm có/không ca âm tính) · **nghiệm thu** (chưa — chờ người dùng).

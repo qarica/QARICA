@@ -94,7 +94,7 @@ function reviewBillingPairs(g: ReviewLine[], R: EvidenceRecorder, out: FindingDr
     const groups = new Map<string, ReviewLine[]>();
     for (const l of g) {
       const name = norm(l);
-      if (pair.exclude.test(name) || pair.a.test(name) === pair.b.test(name)) continue;
+      if ((pair.b.test(name) && pair.exclude.test(name)) || pair.a.test(name) === pair.b.test(name)) continue;
       if (pair.code === "DVKT_ANA_DSDNA_PAIR" && (!/\belisa\b/.test(name) || maNhomKind(l.group_code) !== "LAB")) continue;
       if (["SUPPLY","DRUG","BED"].includes(maNhomKind(l.group_code))) continue;
       if (!l.visit_id || l.visit_id !== l.case_ref || !l.item_code?.trim() || !l.exec_at ||

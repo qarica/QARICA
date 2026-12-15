@@ -1,11 +1,13 @@
 # MASTER BACKLOG — BHYT V2 (nguồn theo dõi duy nhất; cập nhật 14/12/2026)
+
+Cập nhật 15/12/2026. Xem [đối chiếu 51 chuyên đề](bhyt/topic-51-review.md). Các số liệu phía dưới là mốc cũ.
 Trạng thái: CODED / TESTED / PUSHED / CI / MERGED / DEPLOYED / PROD-VERIFIED. Tỷ lệ tính theo tiêu chí nghiệm thu đã đạt (xem cuối).
 
 | ID | Module | Mô tả | Ưu tiên | Tiêu chí nghiệm thu | Trạng thái | Commit | Blocker / Việc tiếp |
 |---|---|---|---|---|---|---|---|
 | B-01 | Bảo mật | Siết SELECT/GRANT `bhyt_*` (view + org) | P0 | Test 2 tổ chức giả lập pass + đối chứng âm | TESTED(cục bộ), PUSHED | b2e8101c | Chờ duyệt áp production; kiểm trên Supabase thử nghiệm thật |
 | B-02 | Quy tắc | `EXAM_VISIT_RATIO_SCALE` (100/30/10/0) | P1 | Test vi phạm/hợp lệ/thiếu dữ liệu/đảo thứ tự | TESTED, PUSHED | (merge a6342ba1) | Xác nhận định nghĩa "lần khám" với hồ sơ thật |
-| B-03 | Quy tắc | 51 chuyên đề MISSING_RULE (nhóm A: 7.72, 3.101, 3.97, 3.22, 3.44, 3.58, 6.68, 7.70, 8.1) | P1 | Có nguyên văn + trường dữ liệu + test | NOT_DONE | – | Agent bị ngắt (hạn mức tuần, reset 16/12 07:00 UTC); đọc nguyên văn từ Drive |
+| B-03 | Quy tắc | 51 mục trong ảnh chụp | P1 | Kiểm thử và xác minh từng văn bản | PARTIAL | PR #848 | 12 mục có mã liên quan, 13 mục có mã mới, 26 mục lọc hồ sơ. Chưa xác minh đủ điều kiện pháp lý. |
 | B-04 | Quy tắc | 55 PARTIAL | P1 | Bổ sung điều kiện/ngoại lệ | NOT_DONE | – | – |
 | B-05 | Quy tắc | 198 IMPLEMENTED_UNVERIFIED → đối chiếu văn bản gốc | P1 | Căn cứ ORIGINAL_READ | NOT_DONE | – | Có thể sai ánh xạ (vd Glucosamin→VTYT_STENT_MULTI_PAYMENT) |
 | B-06 | Dữ liệu | 140 trường Data Master chưa parse + 115 MISSING_DATA | P2 | Parser + alias + test | NOT_DONE | – | – |
