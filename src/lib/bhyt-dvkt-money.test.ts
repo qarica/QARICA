@@ -28,14 +28,15 @@ describe("công thức tiền vượt số lần/ngày — kỳ vọng tính đ�
 });
 
 describe("công thức tiền — xét nghiệm/thủ thuật vượt số lần (lab-drug)", () => {
-  it("AFB tối đa 2 lần/ngày: 4 lần 400 → vượt 200; Procalcitonin 3 dòng 100/150/100 → vượt 200", async () => {
+  it("AFB và Procalcitonin vượt mốc sàng lọc: vẫn phát hiện nhưng không xác định tiền", async () => {
     const { runLabDrugChecks } = await import("./bhyt-lab-drug-rules");
     const afb = [line("1", 4, 400, { item_name: "Xét nghiệm AFB trực tiếp nhuộm Ziehl-Neelsen" })];
     const f = runLabDrugChecks(afb as never).filter((x) => x.rule_code === "LAB_AFB_OVER_2_PER_DAY");
-    expect(f.map((x) => x.amount_at_risk)).toEqual([200]);
+    expect(f.map((x) => x.amount_at_risk)).toEqual([null]);
     const pct = [line("1", 1, 100, { item_name: "Procalcitonin" }), line("2", 1, 150, { item_name: "Procalcitonin" }), line("3", 1, 100, { item_name: "Procalcitonin" })];
     const g = runLabDrugChecks(pct as never).filter((x) => x.rule_code === "LAB_PROCALCITONIN_OVER_ONCE_PER_DAY");
-    expect(g.reduce((n, x) => n + (x.amount_at_risk ?? 0), 0)).toBe(350 - 150);
+    expect(g).toHaveLength(2);
+    expect(g.every(x => x.amount_at_risk === null)).toBe(true);
   });
 });
 
