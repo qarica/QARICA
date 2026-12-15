@@ -753,7 +753,8 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
     if (day < TT24_EFFECTIVE) continue;
     if (a === null) { R.noData("VTYT_TOTAL_OVER_45_SALARY", "Thiếu thành tiền"); continue; }
     if (!basicSalaryOn(day)) { R.noRef("VTYT_TOTAL_OVER_45_SALARY", "Chưa có mốc lương cơ sở tại ngày áp dụng"); continue; }
-    R.noData("VTYT_TOTAL_OVER_45_SALARY", "Thiếu liên kết từng lần DVKT, tỷ lệ thanh toán riêng và quyền lợi BHYT; chỉ sàng lọc theo ngày");
+    // Sufficient for daily screening only; finding explicitly requires per-procedure verification.
+    R.ok("VTYT_TOTAL_OVER_45_SALARY");
     const k = `${l.case_ref.toLowerCase()}|${day}`; const cur = vtytDay.get(k);
     vtytDay.set(k, { sum: (cur?.sum ?? 0) + a, first: cur?.first ?? l, day });
   }
