@@ -19,7 +19,7 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
  },
  "TECHNIQUE_NOT_APPROVED_FOR_DEPT": {
   "topic": "DV_KH",
-  "config": "ma_chuyen_de=DV_KH; chi_phi=DV; sai_sot=KH; can_cu=TT35_2016_Dieu3_TT50_2017; doi_chieu=danh_muc_ky_thuat_khoa"
+  "config": "ma_chuyen_de=DV_KH; chi_phi=DV; sai_sot=KH; can_cu=TT23_2024_TT25_2026_TT35_2016; doi_chieu=danh_muc_ky_thuat_khoa; chuyen_tiep=2027-12-31; xu_ly=can_doi_chieu_khong_tien"
  },
  "DUPLICATE_ITEM": {
   "topic": "DL_CN",
@@ -839,11 +839,11 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
  },
  "REF_STAFF_OTHER_SITE": {
   "topic": "DV_KH",
-  "config": "ma_chuyen_de=DV_KH; chi_phi=DV; sai_sot=KH; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_STAFF_OTHER_SITE"
+  "config": "ma_chuyen_de=DV_KH; chi_phi=DV; sai_sot=KH; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_STAFF_OTHER_SITE; can_cu=Luat15_2023_Dieu36; xu_ly=can_doi_chieu_khong_tien"
  },
  "REF_STAFF_OUT_OF_SCOPE": {
   "topic": "DV_SQ",
-  "config": "ma_chuyen_de=DV_SQ; chi_phi=DV; sai_sot=SQ; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_STAFF_OUT_OF_SCOPE"
+  "config": "ma_chuyen_de=DV_SQ; chi_phi=DV; sai_sot=SQ; nhom=doi_chieu_danh_muc_tham_chieu; ma_quy_tac=REF_STAFF_OUT_OF_SCOPE; can_cu=ND96_2023_Dieu10_khoan3_TT32_2023_TT25_2026; xu_ly=can_doi_chieu_khong_tien"
  },
  "REF_STAFF_NOT_BHYT_REGISTERED": {
   "topic": "DV_DM",
