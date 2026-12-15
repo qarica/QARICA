@@ -5,7 +5,9 @@ Nguồn: `src/lib/bhyt-xml-fields.ts` (16 bảng, 482 dòng) × bí danh parser 
 Trạng thái: **PARSED** = có bí danh/parse vào ReviewLine hoặc XmlExtras (phiên bản chuẩn, kiểu số/chuỗi do parser: số qua parseNumber, ngày qua parseDate, chuỗi trim); **NAME_REF_ONLY** = tên xuất hiện trong mã (kiểm kích thước/mô tả) nhưng KHÔNG có parser nạp giá trị; **NOT_PARSED** = thuộc bảng trong phạm vi chi phí (G/B) mà chưa nạp; **OUT_OF_SCOPE** = bảng ngoài phạm vi rà soát chi phí (HIV, chứng sinh, nghỉ dưỡng thai, nghỉ BHXH, GĐYK, hẹn khám, lao, …).
 Phạm vi bảng: G = cần cho giám định/tiền, B = báo cáo/chất lượng dữ liệu. Khóa liên kết: MA_LK (XML1–5), MA_BN (người bệnh), STT/MA_DICH_VU theo dòng. Xử lý thiếu/mâu thuẫn: quy tắc dùng `R.noData`/`noRef` (không suy diễn); trường số không phải số → null.
 
-Tổng: PARSED 198, NAME_REF_ONLY 25, NOT_PARSED 103, OUT_OF_SCOPE 156.
+**PARSED_LOCAL** áp dụng cho 103 cặp bảng và trường. Trong màn hình nhập HIS, chọn file, mở “Kiểm tra 103 trường bổ sung trên thiết bị”, chọn mẫu bảng nếu cần rồi kiểm tra. Trình duyệt đọc cột đúng theo từng bảng. Báo cáo chỉ giữ số đếm và tối đa 5 vị trí lỗi cho mỗi cột. Không ghi giá trị vào sổ, không gửi các ô từ chức năng này và không tự kết luận về thanh toán. Cột C giữ chuỗi, kể cả mã có số 0 đầu và nội dung dự phòng. Ngày giờ cố định 8/12 chữ số được kiểm tra lịch. Cột N trong nhóm này nhận số nguyên không âm. Không coi cột thiếu là lỗi bắt buộc.
+
+Tổng: PARSED 198, NAME_REF_ONLY 25, PARSED_LOCAL 103, NOT_PARSED 0, OUT_OF_SCOPE 156.
 
 Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra rằng bộ đọc XML1 độc lập đã nạp các trường này. Khi có nhiều cột đơn giá, ưu tiên DON_GIA_BH, DON_GIA_BHYT, DON_GIA rồi DON_GIA_BV. Ô trống ở cột đã chọn được giữ trống.
 
@@ -14,19 +16,19 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML0 | MA_LK | C(100) | B | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
 | XML0 | STT | N(10) | B | NAME_REF_ONLY | — | drug-interaction-data, dvkt-rules, lab-drug-rules, referral-one-year |
 | XML0 | MA_BN | C(100) | B | PARSED | line.patient_code | admin-rules, coverage, shared-bed |
-| XML0 | HO_TEN | C(255) | B | NOT_PARSED | — | — |
-| XML0 | SO_CCCD | C | B | NOT_PARSED | — | — |
+| XML0 | HO_TEN | C(255) | B | PARSED_LOCAL | local.XML0.HO_TEN | bhyt-supplemental |
+| XML0 | SO_CCCD | C | B | PARSED_LOCAL | local.XML0.SO_CCCD | bhyt-supplemental |
 | XML0 | NGAY_SINH | C(12) | B | PARSED | line.birth_date | — |
 | XML0 | GIOI_TINH | N(1) | B | PARSED | line.gender | rule-legal, rule-meta |
 | XML0 | MA_THE_BHYT | C | B | PARSED | line.card_no | — |
-| XML0 | MA_DKBD | C(5) | B | NOT_PARSED | — | — |
+| XML0 | MA_DKBD | C(5) | B | PARSED_LOCAL | local.XML0.MA_DKBD | bhyt-supplemental |
 | XML0 | GT_THE_TU | C | B | PARSED | line.card_from | — |
 | XML0 | GT_THE_DEN | C | B | PARSED | line.card_to | — |
 | XML0 | MA_DOITUONG_KCB | C(50) | B | PARSED | xml1.doituong_kcb | rule-meta, xml-standard |
 | XML0 | NGAY_VAO | C(12) | B | PARSED | line.admit_date, xml1.ngay_vao | rule-meta |
-| XML0 | NGAY_VAO_NOI_TRU | C(12) | B | NOT_PARSED | — | — |
-| XML0 | LY_DO_VNT | C | B | NOT_PARSED | — | — |
-| XML0 | MA_LY_DO_VNT | C(5) | B | NOT_PARSED | — | — |
+| XML0 | NGAY_VAO_NOI_TRU | C(12) | B | PARSED_LOCAL | local.XML0.NGAY_VAO_NOI_TRU | bhyt-supplemental |
+| XML0 | LY_DO_VNT | C | B | PARSED_LOCAL | local.XML0.LY_DO_VNT | bhyt-supplemental |
+| XML0 | MA_LY_DO_VNT | C(5) | B | PARSED_LOCAL | local.XML0.MA_LY_DO_VNT | bhyt-supplemental |
 | XML0 | MA_LOAI_KCB | C(10) | B | PARSED | line.visit_type, xml1.loai_kcb | data-quality, rule-legal, rule-meta, xml-standard |
 | XML0 | MA_CSKCB | C(5) | B | NAME_REF_ONLY | — | department-codes, rule-meta |
 | XML0 | MA_DICH_VU | C(50) | B | PARSED | line.item_code, xml1.item_code | review-engine, review, rule-meta, xml-standard |
@@ -36,33 +38,33 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML0 | MA_VAT_TU | C(255) | B | PARSED | line.item_code, xml1.item_code | review-engine, rule-meta, vtyt-tender |
 | XML0 | TEN_VAT_TU | C(1024) | B | PARSED | line.item_name | review-engine |
 | XML0 | NGAY_YL | C(12) | B | PARSED | line.order_date | admin-rules, inpatient-rules, review-engine, rule-meta |
-| XML0 | DU_PHONG | C | B | NOT_PARSED | — | — |
+| XML0 | DU_PHONG | C | B | PARSED_LOCAL | local.XML0.DU_PHONG | bhyt-supplemental |
 | XML1 | MA_LK | C(100) | G | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
 | XML1 | STT | N(10) | G | NAME_REF_ONLY | — | drug-interaction-data, dvkt-rules, lab-drug-rules, referral-one-year |
 | XML1 | MA_BN | C(100) | G | PARSED | line.patient_code | admin-rules, coverage, shared-bed |
-| XML1 | HO_TEN | C(255) | G | NOT_PARSED | — | — |
-| XML1 | SO_CCCD | C | G | NOT_PARSED | — | — |
+| XML1 | HO_TEN | C(255) | G | PARSED_LOCAL | local.XML1.HO_TEN | bhyt-supplemental |
+| XML1 | SO_CCCD | C | G | PARSED_LOCAL | local.XML1.SO_CCCD | bhyt-supplemental |
 | XML1 | NGAY_SINH | C(12) | G | PARSED | line.birth_date | — |
 | XML1 | GIOI_TINH | N(1) | G | PARSED | line.gender | rule-legal, rule-meta |
-| XML1 | NHOM_MAU | C(5) | G | NOT_PARSED | — | — |
-| XML1 | MA_QUOCTICH | C(3) | G | NOT_PARSED | — | — |
-| XML1 | MA_DANTOC | C(2) | G | NOT_PARSED | — | — |
-| XML1 | MA_NGHE_NGHIEP | C(2) | G | NOT_PARSED | — | — |
-| XML1 | DIA_CHI | C(1024) | G | NOT_PARSED | — | — |
-| XML1 | MATINH_CU_TRU | C(3) | G | NOT_PARSED | — | — |
+| XML1 | NHOM_MAU | C(5) | G | PARSED_LOCAL | local.XML1.NHOM_MAU | bhyt-supplemental |
+| XML1 | MA_QUOCTICH | C(3) | G | PARSED_LOCAL | local.XML1.MA_QUOCTICH | bhyt-supplemental |
+| XML1 | MA_DANTOC | C(2) | G | PARSED_LOCAL | local.XML1.MA_DANTOC | bhyt-supplemental |
+| XML1 | MA_NGHE_NGHIEP | C(2) | G | PARSED_LOCAL | local.XML1.MA_NGHE_NGHIEP | bhyt-supplemental |
+| XML1 | DIA_CHI | C(1024) | G | PARSED_LOCAL | local.XML1.DIA_CHI | bhyt-supplemental |
+| XML1 | MATINH_CU_TRU | C(3) | G | PARSED_LOCAL | local.XML1.MATINH_CU_TRU | bhyt-supplemental |
 | XML1 | MAHUYEN_CU_TRU | C(3) | G | PARSED | xml1.huyen_cu_tru | xml-standard |
-| XML1 | MAXA_CU_TRU | C(5) | G | NOT_PARSED | — | — |
-| XML1 | DIEN_THOAI | C(15) | G | NOT_PARSED | — | — |
+| XML1 | MAXA_CU_TRU | C(5) | G | PARSED_LOCAL | local.XML1.MAXA_CU_TRU | bhyt-supplemental |
+| XML1 | DIEN_THOAI | C(15) | G | PARSED_LOCAL | local.XML1.DIEN_THOAI | bhyt-supplemental |
 | XML1 | MA_THE_BHYT | C | G | PARSED | line.card_no | — |
 | XML1 | MA_DKBD | C | G | PARSED | xml1.ma_dkbd | xml-standard |
 | XML1 | GT_THE_TU | C | G | PARSED | line.card_from | — |
 | XML1 | GT_THE_DEN | C | G | PARSED | line.card_to | — |
 | XML1 | NGAY_MIEN_CCT | C(12) | G | NAME_REF_ONLY | — | rule-meta |
-| XML1 | LY_DO_VV | C | G | NOT_PARSED | — | — |
-| XML1 | LY_DO_VNT | C | G | NOT_PARSED | — | — |
+| XML1 | LY_DO_VV | C | G | PARSED_LOCAL | local.XML1.LY_DO_VV | bhyt-supplemental |
+| XML1 | LY_DO_VNT | C | G | PARSED_LOCAL | local.XML1.LY_DO_VNT | bhyt-supplemental |
 | XML1 | MA_LY_DO_VNT | C(5) | G | PARSED | xml1.ma_ly_do_vnt | xml-standard |
-| XML1 | CHAN_DOAN_VAO | C | G | NOT_PARSED | — | — |
-| XML1 | CHAN_DOAN_RV | C | G | NOT_PARSED | — | — |
+| XML1 | CHAN_DOAN_VAO | C | G | PARSED_LOCAL | local.XML1.CHAN_DOAN_VAO | bhyt-supplemental |
+| XML1 | CHAN_DOAN_RV | C | G | PARSED_LOCAL | local.XML1.CHAN_DOAN_RV | bhyt-supplemental |
 | XML1 | MA_BENH_CHINH | C(7) | G | PARSED | line.icd, xml1.icd_main | rule-legal, rule-meta, xml-standard |
 | XML1 | MA_BENH_KT | C(100) | G | PARSED | xml1.icd_secondary | rule-legal, rule-meta, xml-standard |
 | XML1 | MA_BENH_KHAC | C | G | PARSED | xml1.icd_other | rule-meta, xml-standard |
@@ -80,7 +82,7 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML1 | PP_DIEU_TRI | C | G | PARSED | xml1.pp_dieu_tri | rule-assurance, rule-labels, rule-meta, rule-owner |
 | XML1 | KET_QUA_DTRI | N(1) | G | PARSED | line.treat_result | inpatient-rules |
 | XML1 | MA_LOAI_RV | N(1) | G | PARSED | line.discharge_type, xml1.ma_loai_rv | inpatient-rules, rule-meta, xml-standard |
-| XML1 | GHI_CHU | C | G | NOT_PARSED | — | — |
+| XML1 | GHI_CHU | C | G | PARSED_LOCAL | local.XML1.GHI_CHU | bhyt-supplemental |
 | XML1 | NGAY_TTOAN | C(12) | G | PARSED | xml1.ngay_ttoan | xml-standard |
 | XML1 | T_THUOC | N(15) | G | PARSED | xml1.t_thuoc | xml-standard |
 | XML1 | T_VTYT | N(15) | G | PARSED | xml1.t_vtyt | xml-standard |
@@ -98,13 +100,13 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML1 | MA_KHOA | C(50) | G | PARSED | line.department, xml1.ma_khoa | bed-code, department-codes, review-engine, staff-registration |
 | XML1 | MA_CSKCB | C(5) | G | PARSED | xml1.ma_cskcb | department-codes, rule-meta |
 | XML1 | MA_KHUVUC | C(2) | G | PARSED | xml1.ma_khuvuc | xml-standard |
-| XML1 | CAN_NANG | C(6) | G | NOT_PARSED | — | — |
-| XML1 | CAN_NANG_CON | C(100) | G | NOT_PARSED | — | — |
+| XML1 | CAN_NANG | C(6) | G | PARSED_LOCAL | local.XML1.CAN_NANG | bhyt-supplemental |
+| XML1 | CAN_NANG_CON | C(100) | G | PARSED_LOCAL | local.XML1.CAN_NANG_CON | bhyt-supplemental |
 | XML1 | NAM_NAM_LIEN_TUC | C(8) | G | NAME_REF_ONLY | — | rule-meta |
-| XML1 | NGAY_TAI_KHAM | C(50) | G | NOT_PARSED | — | — |
+| XML1 | NGAY_TAI_KHAM | C(50) | G | PARSED_LOCAL | local.XML1.NGAY_TAI_KHAM | bhyt-supplemental |
 | XML1 | MA_HSBA | C(100) | G | PARSED | line.case_ref, xml1.case_ref | — |
 | XML1 | MA_TTDV | C(255) | G | PARSED | xml1.ma_ttdv | xml-standard |
-| XML1 | DU_PHONG | C | G | NOT_PARSED | — | — |
+| XML1 | DU_PHONG | C | G | PARSED_LOCAL | local.XML1.DU_PHONG | bhyt-supplemental |
 | XML2 | MA_LK | C(100) | G | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
 | XML2 | STT | N(10) | G | NAME_REF_ONLY | — | drug-interaction-data, dvkt-rules, lab-drug-rules, referral-one-year |
 | XML2 | MA_THUOC | C(255) | G | PARSED | line.item_code, xml1.item_code | review-engine |
@@ -143,7 +145,7 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML2 | MA_PTTT | N(1) | G | PARSED | line.pay_method | amount-guard, review-engine |
 | XML2 | NGUON_CTRA | N(1) | G | PARSED | line.payment_source_code | review-engine |
 | XML2 | VET_THUONG_TP | N(1) | G | PARSED | line.wound_code | review-engine |
-| XML2 | DU_PHONG | C | G | NOT_PARSED | — | — |
+| XML2 | DU_PHONG | C | G | PARSED_LOCAL | local.XML2.DU_PHONG | bhyt-supplemental |
 | XML3 | MA_LK | C(100) | G | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
 | XML3 | STT | N(10) | G | NAME_REF_ONLY | — | drug-interaction-data, dvkt-rules, lab-drug-rules, referral-one-year |
 | XML3 | MA_DICH_VU | C(50) | G | PARSED | line.item_code, xml1.item_code | review-engine, review, rule-meta, xml-standard |
@@ -190,28 +192,28 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML3 | MA_MAY | C(1024) | G | PARSED | line.device_code | reference-rules |
 | XML3 | MA_HIEU_SP | C(255) | G | PARSED | line.product_model | review-engine |
 | XML3 | TAI_SU_DUNG | N(1) | G | PARSED | line.reuse_flag | review-engine |
-| XML3 | DU_PHONG | C | G | NOT_PARSED | — | — |
+| XML3 | DU_PHONG | C | G | PARSED_LOCAL | local.XML3.DU_PHONG | bhyt-supplemental |
 | XML4 | MA_LK | C(100) | B | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
 | XML4 | STT | N(10) | B | NAME_REF_ONLY | — | drug-interaction-data, dvkt-rules, lab-drug-rules, referral-one-year |
 | XML4 | MA_DICH_VU | C(50) | B | PARSED | line.item_code, xml1.item_code | review-engine, review, rule-meta, xml-standard |
-| XML4 | MA_CHI_SO | C(255) | B | NOT_PARSED | — | — |
-| XML4 | TEN_CHI_SO | C(255) | B | NOT_PARSED | — | — |
-| XML4 | GIA_TRI | C(255) | B | NOT_PARSED | — | — |
-| XML4 | DON_VI_DO | C(50) | B | NOT_PARSED | — | — |
-| XML4 | MO_TA | C | B | NOT_PARSED | — | — |
-| XML4 | KET_LUAN | C | B | NOT_PARSED | — | — |
+| XML4 | MA_CHI_SO | C(255) | B | PARSED_LOCAL | local.XML4.MA_CHI_SO | bhyt-supplemental |
+| XML4 | TEN_CHI_SO | C(255) | B | PARSED_LOCAL | local.XML4.TEN_CHI_SO | bhyt-supplemental |
+| XML4 | GIA_TRI | C(255) | B | PARSED_LOCAL | local.XML4.GIA_TRI | bhyt-supplemental |
+| XML4 | DON_VI_DO | C(50) | B | PARSED_LOCAL | local.XML4.DON_VI_DO | bhyt-supplemental |
+| XML4 | MO_TA | C | B | PARSED_LOCAL | local.XML4.MO_TA | bhyt-supplemental |
+| XML4 | KET_LUAN | C | B | PARSED_LOCAL | local.XML4.KET_LUAN | bhyt-supplemental |
 | XML4 | NGAY_KQ | C(12) | B | PARSED | line.result_date | data-quality, explain, inpatient-rules |
-| XML4 | MA_BS_DOC_KQ | C(255) | B | NOT_PARSED | — | — |
-| XML4 | DU_PHONG | C | B | NOT_PARSED | — | — |
+| XML4 | MA_BS_DOC_KQ | C(255) | B | PARSED_LOCAL | local.XML4.MA_BS_DOC_KQ | bhyt-supplemental |
+| XML4 | DU_PHONG | C | B | PARSED_LOCAL | local.XML4.DU_PHONG | bhyt-supplemental |
 | XML5 | MA_LK | C(100) | B | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
 | XML5 | STT | N(10) | B | NAME_REF_ONLY | — | drug-interaction-data, dvkt-rules, lab-drug-rules, referral-one-year |
-| XML5 | DIEN_BIEN_LS | C | B | NOT_PARSED | — | — |
-| XML5 | GIAI_DOAN_BENH | C | B | NOT_PARSED | — | — |
-| XML5 | HOI_CHAN | C | B | NOT_PARSED | — | — |
-| XML5 | PHAU_THUAT | C | B | NOT_PARSED | — | — |
-| XML5 | THOI_DIEM_DBLS | C(12) | B | NOT_PARSED | — | — |
+| XML5 | DIEN_BIEN_LS | C | B | PARSED_LOCAL | local.XML5.DIEN_BIEN_LS | bhyt-supplemental |
+| XML5 | GIAI_DOAN_BENH | C | B | PARSED_LOCAL | local.XML5.GIAI_DOAN_BENH | bhyt-supplemental |
+| XML5 | HOI_CHAN | C | B | PARSED_LOCAL | local.XML5.HOI_CHAN | bhyt-supplemental |
+| XML5 | PHAU_THUAT | C | B | PARSED_LOCAL | local.XML5.PHAU_THUAT | bhyt-supplemental |
+| XML5 | THOI_DIEM_DBLS | C(12) | B | PARSED_LOCAL | local.XML5.THOI_DIEM_DBLS | bhyt-supplemental |
 | XML5 | NGUOI_THUC_HIEN | C(255) | B | PARSED | line.performing_staff | — |
-| XML5 | DU_PHONG | C | B | NOT_PARSED | — | — |
+| XML5 | DU_PHONG | C | B | PARSED_LOCAL | local.XML5.DU_PHONG | bhyt-supplemental |
 | XML6 | MA_LK | C(100) | N(ngoài phạm vi chi phí) | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
 | XML6 | MA_THE_BHYT | C | N(ngoài phạm vi chi phí) | PARSED | line.card_no | — |
 | XML6 | SO_CCCD | C | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
@@ -260,54 +262,54 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML6 | MA_CSKCB | C(5) | N(ngoài phạm vi chi phí) | NAME_REF_ONLY | — | department-codes, rule-meta |
 | XML6 | DU_PHONG | C | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML7 | MA_LK | C(100) | B | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
-| XML7 | SO_LUU_TRU | C(200) | B | NOT_PARSED | — | — |
-| XML7 | MA_YTE | C(200) | B | NOT_PARSED | — | — |
-| XML7 | MA_KHOA_RV | C(200) | B | NOT_PARSED | — | — |
+| XML7 | SO_LUU_TRU | C(200) | B | PARSED_LOCAL | local.XML7.SO_LUU_TRU | bhyt-supplemental |
+| XML7 | MA_YTE | C(200) | B | PARSED_LOCAL | local.XML7.MA_YTE | bhyt-supplemental |
+| XML7 | MA_KHOA_RV | C(200) | B | PARSED_LOCAL | local.XML7.MA_KHOA_RV | bhyt-supplemental |
 | XML7 | NGAY_VAO | C(12) | B | PARSED | line.admit_date, xml1.ngay_vao | rule-meta |
-| XML7 | NGAY_VAO_NOI_TRU | C(12) | B | NOT_PARSED | — | — |
+| XML7 | NGAY_VAO_NOI_TRU | C(12) | B | PARSED_LOCAL | local.XML7.NGAY_VAO_NOI_TRU | bhyt-supplemental |
 | XML7 | NGAY_RA | C(12) | B | PARSED | line.discharge_date | rule-meta |
-| XML7 | MA_DINH_CHI_THAI | N(1) | B | NOT_PARSED | — | — |
-| XML7 | NGUYENNHAN_DINHCHI | C | B | NOT_PARSED | — | — |
-| XML7 | THOIGIAN_DINHCHI | C(12) | B | NOT_PARSED | — | — |
-| XML7 | TUOI_THAI | N(2) | B | NOT_PARSED | — | — |
-| XML7 | CHAN_DOAN_RV | C(1500) | B | NOT_PARSED | — | — |
-| XML7 | PP_DIEUTRI | C | B | NOT_PARSED | — | — |
-| XML7 | GHI_CHU | C(1500) | B | NOT_PARSED | — | — |
-| XML7 | MA_TTDV | C(255) | B | NOT_PARSED | — | — |
-| XML7 | MA_BS | C(255) | B | NOT_PARSED | — | — |
-| XML7 | TEN_BS | C(255) | B | NOT_PARSED | — | — |
-| XML7 | NGAY_CT | C(8) | B | NOT_PARSED | — | — |
-| XML7 | MA_CHA | C(10) | B | NOT_PARSED | — | — |
-| XML7 | MA_ME | C(10) | B | NOT_PARSED | — | — |
-| XML7 | MA_THE_TAM | C | B | NOT_PARSED | — | — |
-| XML7 | HO_TEN_CHA | C(255) | B | NOT_PARSED | — | — |
-| XML7 | HO_TEN_ME | C(255) | B | NOT_PARSED | — | — |
-| XML7 | SO_NGAY_NGHI | N(3) | B | NOT_PARSED | — | — |
-| XML7 | NGOAITRU_TUNGAY | C(8) | B | NOT_PARSED | — | — |
-| XML7 | NGOAITRU_DENNGAY | C(8) | B | NOT_PARSED | — | — |
-| XML7 | DU_PHONG | C | B | NOT_PARSED | — | — |
+| XML7 | MA_DINH_CHI_THAI | N(1) | B | PARSED_LOCAL | local.XML7.MA_DINH_CHI_THAI | bhyt-supplemental |
+| XML7 | NGUYENNHAN_DINHCHI | C | B | PARSED_LOCAL | local.XML7.NGUYENNHAN_DINHCHI | bhyt-supplemental |
+| XML7 | THOIGIAN_DINHCHI | C(12) | B | PARSED_LOCAL | local.XML7.THOIGIAN_DINHCHI | bhyt-supplemental |
+| XML7 | TUOI_THAI | N(2) | B | PARSED_LOCAL | local.XML7.TUOI_THAI | bhyt-supplemental |
+| XML7 | CHAN_DOAN_RV | C(1500) | B | PARSED_LOCAL | local.XML7.CHAN_DOAN_RV | bhyt-supplemental |
+| XML7 | PP_DIEUTRI | C | B | PARSED_LOCAL | local.XML7.PP_DIEUTRI | bhyt-supplemental |
+| XML7 | GHI_CHU | C(1500) | B | PARSED_LOCAL | local.XML7.GHI_CHU | bhyt-supplemental |
+| XML7 | MA_TTDV | C(255) | B | PARSED_LOCAL | local.XML7.MA_TTDV | bhyt-supplemental |
+| XML7 | MA_BS | C(255) | B | PARSED_LOCAL | local.XML7.MA_BS | bhyt-supplemental |
+| XML7 | TEN_BS | C(255) | B | PARSED_LOCAL | local.XML7.TEN_BS | bhyt-supplemental |
+| XML7 | NGAY_CT | C(8) | B | PARSED_LOCAL | local.XML7.NGAY_CT | bhyt-supplemental |
+| XML7 | MA_CHA | C(10) | B | PARSED_LOCAL | local.XML7.MA_CHA | bhyt-supplemental |
+| XML7 | MA_ME | C(10) | B | PARSED_LOCAL | local.XML7.MA_ME | bhyt-supplemental |
+| XML7 | MA_THE_TAM | C | B | PARSED_LOCAL | local.XML7.MA_THE_TAM | bhyt-supplemental |
+| XML7 | HO_TEN_CHA | C(255) | B | PARSED_LOCAL | local.XML7.HO_TEN_CHA | bhyt-supplemental |
+| XML7 | HO_TEN_ME | C(255) | B | PARSED_LOCAL | local.XML7.HO_TEN_ME | bhyt-supplemental |
+| XML7 | SO_NGAY_NGHI | N(3) | B | PARSED_LOCAL | local.XML7.SO_NGAY_NGHI | bhyt-supplemental |
+| XML7 | NGOAITRU_TUNGAY | C(8) | B | PARSED_LOCAL | local.XML7.NGOAITRU_TUNGAY | bhyt-supplemental |
+| XML7 | NGOAITRU_DENNGAY | C(8) | B | PARSED_LOCAL | local.XML7.NGOAITRU_DENNGAY | bhyt-supplemental |
+| XML7 | DU_PHONG | C | B | PARSED_LOCAL | local.XML7.DU_PHONG | bhyt-supplemental |
 | XML8 | MA_LK | C(100) | B | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
 | XML8 | MA_LOAI_KCB | C(10) | B | PARSED | line.visit_type, xml1.loai_kcb | data-quality, rule-legal, rule-meta, xml-standard |
-| XML8 | HO_TEN_CHA | C(255) | B | NOT_PARSED | — | — |
-| XML8 | HO_TEN_ME | C(255) | B | NOT_PARSED | — | — |
-| XML8 | NGUOI_GIAM_HO | C(255) | B | NOT_PARSED | — | — |
-| XML8 | DON_VI | C(1024) | B | NOT_PARSED | — | — |
+| XML8 | HO_TEN_CHA | C(255) | B | PARSED_LOCAL | local.XML8.HO_TEN_CHA | bhyt-supplemental |
+| XML8 | HO_TEN_ME | C(255) | B | PARSED_LOCAL | local.XML8.HO_TEN_ME | bhyt-supplemental |
+| XML8 | NGUOI_GIAM_HO | C(255) | B | PARSED_LOCAL | local.XML8.NGUOI_GIAM_HO | bhyt-supplemental |
+| XML8 | DON_VI | C(1024) | B | PARSED_LOCAL | local.XML8.DON_VI | bhyt-supplemental |
 | XML8 | NGAY_VAO | C(12) | B | PARSED | line.admit_date, xml1.ngay_vao | rule-meta |
 | XML8 | NGAY_RA | C(12) | B | PARSED | line.discharge_date | rule-meta |
-| XML8 | CHAN_DOAN_VAO | C | B | NOT_PARSED | — | — |
-| XML8 | CHAN_DOAN_RV | C | B | NOT_PARSED | — | — |
-| XML8 | QT_BENHLY | C | B | NOT_PARSED | — | — |
-| XML8 | TOMTAT_KQ | C | B | NOT_PARSED | — | — |
-| XML8 | PP_DIEUTRI | C | B | NOT_PARSED | — | — |
-| XML8 | NGAY_SINHCON | C(8) | B | NOT_PARSED | — | — |
-| XML8 | NGAY_CONCHET | C(8) | B | NOT_PARSED | — | — |
-| XML8 | SO_CONCHET | N(2) | B | NOT_PARSED | — | — |
+| XML8 | CHAN_DOAN_VAO | C | B | PARSED_LOCAL | local.XML8.CHAN_DOAN_VAO | bhyt-supplemental |
+| XML8 | CHAN_DOAN_RV | C | B | PARSED_LOCAL | local.XML8.CHAN_DOAN_RV | bhyt-supplemental |
+| XML8 | QT_BENHLY | C | B | PARSED_LOCAL | local.XML8.QT_BENHLY | bhyt-supplemental |
+| XML8 | TOMTAT_KQ | C | B | PARSED_LOCAL | local.XML8.TOMTAT_KQ | bhyt-supplemental |
+| XML8 | PP_DIEUTRI | C | B | PARSED_LOCAL | local.XML8.PP_DIEUTRI | bhyt-supplemental |
+| XML8 | NGAY_SINHCON | C(8) | B | PARSED_LOCAL | local.XML8.NGAY_SINHCON | bhyt-supplemental |
+| XML8 | NGAY_CONCHET | C(8) | B | PARSED_LOCAL | local.XML8.NGAY_CONCHET | bhyt-supplemental |
+| XML8 | SO_CONCHET | N(2) | B | PARSED_LOCAL | local.XML8.SO_CONCHET | bhyt-supplemental |
 | XML8 | KET_QUA_DTRI | N(1) | B | PARSED | line.treat_result | inpatient-rules |
-| XML8 | GHI_CHU | C | B | NOT_PARSED | — | — |
-| XML8 | MA_TTDV | C(255) | B | NOT_PARSED | — | — |
-| XML8 | NGAY_CT | C(8) | B | NOT_PARSED | — | — |
-| XML8 | MA_THE_TAM | C | B | NOT_PARSED | — | — |
-| XML8 | DU_PHONG | C | B | NOT_PARSED | — | — |
+| XML8 | GHI_CHU | C | B | PARSED_LOCAL | local.XML8.GHI_CHU | bhyt-supplemental |
+| XML8 | MA_TTDV | C(255) | B | PARSED_LOCAL | local.XML8.MA_TTDV | bhyt-supplemental |
+| XML8 | NGAY_CT | C(8) | B | PARSED_LOCAL | local.XML8.NGAY_CT | bhyt-supplemental |
+| XML8 | MA_THE_TAM | C | B | PARSED_LOCAL | local.XML8.MA_THE_TAM | bhyt-supplemental |
+| XML8 | DU_PHONG | C | B | PARSED_LOCAL | local.XML8.DU_PHONG | bhyt-supplemental |
 | XML9 | MA_LK | C(100) | N(ngoài phạm vi chi phí) | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
 | XML9 | MA_BHXH_NND | C | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML9 | MA_THE_NND | C | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
@@ -415,42 +417,42 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML12 | DUOC_XACDINH | C | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML12 | DU_PHONG | C | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML13 | MA_LK | C(100) | B | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
-| XML13 | SO_HOSO | C(50) | B | NOT_PARSED | — | — |
-| XML13 | SO_CHUYENTUYEN | C(50) | B | NOT_PARSED | — | — |
+| XML13 | SO_HOSO | C(50) | B | PARSED_LOCAL | local.XML13.SO_HOSO | bhyt-supplemental |
+| XML13 | SO_CHUYENTUYEN | C(50) | B | PARSED_LOCAL | local.XML13.SO_CHUYENTUYEN | bhyt-supplemental |
 | XML13 | GIAY_CHUYEN_TUYEN | C(50) | B | PARSED | xml1.giay_chuyen_tuyen | xml-standard |
 | XML13 | MA_CSKCB | C(5) | B | NAME_REF_ONLY | — | department-codes, rule-meta |
 | XML13 | MA_NOI_DI | C(100) | B | PARSED | xml1.ma_noi_di | rule-meta, xml-standard |
 | XML13 | MA_NOI_DEN | C(5) | B | PARSED | xml1.ma_noi_den | rule-meta, xml-standard |
-| XML13 | HO_TEN | C(255) | B | NOT_PARSED | — | — |
+| XML13 | HO_TEN | C(255) | B | PARSED_LOCAL | local.XML13.HO_TEN | bhyt-supplemental |
 | XML13 | NGAY_SINH | C(12) | B | PARSED | line.birth_date | — |
 | XML13 | GIOI_TINH | N(1) | B | PARSED | line.gender | rule-legal, rule-meta |
-| XML13 | MA_QUOCTICH | C(3) | B | NOT_PARSED | — | — |
-| XML13 | MA_DANTOC | C(2) | B | NOT_PARSED | — | — |
-| XML13 | MA_NGHE_NGHIEP | C(5) | B | NOT_PARSED | — | — |
-| XML13 | DIA_CHI | C(1024) | B | NOT_PARSED | — | — |
+| XML13 | MA_QUOCTICH | C(3) | B | PARSED_LOCAL | local.XML13.MA_QUOCTICH | bhyt-supplemental |
+| XML13 | MA_DANTOC | C(2) | B | PARSED_LOCAL | local.XML13.MA_DANTOC | bhyt-supplemental |
+| XML13 | MA_NGHE_NGHIEP | C(5) | B | PARSED_LOCAL | local.XML13.MA_NGHE_NGHIEP | bhyt-supplemental |
+| XML13 | DIA_CHI | C(1024) | B | PARSED_LOCAL | local.XML13.DIA_CHI | bhyt-supplemental |
 | XML13 | MA_THE_BHYT | C | B | PARSED | line.card_no | — |
 | XML13 | GT_THE_DEN | C | B | PARSED | line.card_to | — |
 | XML13 | NGAY_VAO | C(100) | B | PARSED | line.admit_date, xml1.ngay_vao | rule-meta |
-| XML13 | NGAY_VAO_NOI_TRU | C(12) | B | NOT_PARSED | — | — |
+| XML13 | NGAY_VAO_NOI_TRU | C(12) | B | PARSED_LOCAL | local.XML13.NGAY_VAO_NOI_TRU | bhyt-supplemental |
 | XML13 | NGAY_RA | C(100) | B | PARSED | line.discharge_date | rule-meta |
-| XML13 | DAU_HIEU_LS | C | B | NOT_PARSED | — | — |
-| XML13 | CHAN_DOAN_RV | C | B | NOT_PARSED | — | — |
-| XML13 | QT_BENHLY | C | B | NOT_PARSED | — | — |
-| XML13 | TOMTAT_KQ | C | B | NOT_PARSED | — | — |
-| XML13 | PP_DIEUTRI | C | B | NOT_PARSED | — | — |
+| XML13 | DAU_HIEU_LS | C | B | PARSED_LOCAL | local.XML13.DAU_HIEU_LS | bhyt-supplemental |
+| XML13 | CHAN_DOAN_RV | C | B | PARSED_LOCAL | local.XML13.CHAN_DOAN_RV | bhyt-supplemental |
+| XML13 | QT_BENHLY | C | B | PARSED_LOCAL | local.XML13.QT_BENHLY | bhyt-supplemental |
+| XML13 | TOMTAT_KQ | C | B | PARSED_LOCAL | local.XML13.TOMTAT_KQ | bhyt-supplemental |
+| XML13 | PP_DIEUTRI | C | B | PARSED_LOCAL | local.XML13.PP_DIEUTRI | bhyt-supplemental |
 | XML13 | MA_BENH_CHINH | C(7) | B | PARSED | line.icd, xml1.icd_main | rule-legal, rule-meta, xml-standard |
 | XML13 | MA_BENH_KT | C(100) | B | PARSED | xml1.icd_secondary | rule-legal, rule-meta, xml-standard |
 | XML13 | MA_BENH_YHCT | C(255) | B | NAME_REF_ONLY | — | rule-meta |
-| XML13 | TINH_TRANG_CT | C | B | NOT_PARSED | — | — |
+| XML13 | TINH_TRANG_CT | C | B | PARSED_LOCAL | local.XML13.TINH_TRANG_CT | bhyt-supplemental |
 | XML13 | MA_LOAI_RV | N(1) | B | PARSED | line.discharge_type, xml1.ma_loai_rv | inpatient-rules, rule-meta, xml-standard |
 | XML13 | MA_LYDO_CT | N(1) | B | NAME_REF_ONLY | — | rule-meta |
-| XML13 | HUONG_DIEU_TRI | C | B | NOT_PARSED | — | — |
-| XML13 | PHUONGTIEN_VC | C(255) | B | NOT_PARSED | — | — |
-| XML13 | HOTEN_NGUOI_HT | C(255) | B | NOT_PARSED | — | — |
-| XML13 | CHUCDANH_NGUOI_HT | C(255) | B | NOT_PARSED | — | — |
+| XML13 | HUONG_DIEU_TRI | C | B | PARSED_LOCAL | local.XML13.HUONG_DIEU_TRI | bhyt-supplemental |
+| XML13 | PHUONGTIEN_VC | C(255) | B | PARSED_LOCAL | local.XML13.PHUONGTIEN_VC | bhyt-supplemental |
+| XML13 | HOTEN_NGUOI_HT | C(255) | B | PARSED_LOCAL | local.XML13.HOTEN_NGUOI_HT | bhyt-supplemental |
+| XML13 | CHUCDANH_NGUOI_HT | C(255) | B | PARSED_LOCAL | local.XML13.CHUCDANH_NGUOI_HT | bhyt-supplemental |
 | XML13 | MA_BAC_SI | C(255) | B | PARSED | line.ordering_staff | — |
-| XML13 | MA_TTDV | C(255) | B | NOT_PARSED | — | — |
-| XML13 | DU_PHONG | C | B | NOT_PARSED | — | — |
+| XML13 | MA_TTDV | C(255) | B | PARSED_LOCAL | local.XML13.MA_TTDV | bhyt-supplemental |
+| XML13 | DU_PHONG | C | B | PARSED_LOCAL | local.XML13.DU_PHONG | bhyt-supplemental |
 | XML14 | MA_LK | C(100) | N(ngoài phạm vi chi phí) | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
 | XML14 | SO_GIAYHEN_KL | C(50) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML14 | MA_CSKCB | C(5) | N(ngoài phạm vi chi phí) | NAME_REF_ONLY | — | department-codes, rule-meta |

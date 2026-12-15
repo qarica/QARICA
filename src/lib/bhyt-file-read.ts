@@ -249,7 +249,7 @@ export async function readHisSheets(file: File): Promise<{ sheet: string; rows: 
   return sheets.map((s) => ({ sheet: s.sheet, rows: trimTrailingEmptyCols(s.data) })).filter((s) => s.rows.length > 1);
 }
 
-const IDENTIFIER_HEADERS = new Set(["ho ten", "ma the", "dia chi", "so cccd", "cccd", "ma so bhxh", "dien thoai", "sdt", "ho ten cha me", "ma the tam", "gt the tu", "gt the den"]);
+const IDENTIFIER_HEADERS = new Set(["ho ten cha", "ho ten me", "ma cha", "ma me", "nguoi giam ho", "hoten nguoi ht", "ho ten nguoi ht", "so luu tru", "so hoso", "so ho so", "ma yte", "so chuyentuyen", "so chuyen tuyen", "ten bs", "ho ten", "ma the", "dia chi", "so cccd", "cccd", "ma so bhxh", "dien thoai", "sdt", "ho ten cha me", "ma the tam", "gt the tu", "gt the den"]);
 /** Xóa nội dung các cột định danh người bệnh (họ tên, số thẻ, địa chỉ…; GIỮ cột ngày sinh để quy tắc theo tuổi tự tính tuổi) ngay trên trình duyệt: không gửi lên máy chủ. */
 export function redactIdentifiers(rows: unknown[][]): unknown[][] {
   const h = findLinesHeader(rows);
