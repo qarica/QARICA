@@ -53,3 +53,22 @@ Nguồn: TT39/2024/TT-BYT (https://vanban.chinhphu.vn/?classid=0&docid=211771&pa
 | DVKT_PAIR_NERVE_HARVEST_WITH_NERVE_GRAFT | Điều 4d khoản 1–2 | PARTIAL: tương tự lấy mạch; cần tường trình và quy trình gốc. |
 
 Các cặp còn lại gắn nhãn chuyên đề chung, các khoảng 90 ngày siêu âm/điện tim, 730 ngày DEXA, 365 ngày PET/CT, ba cặp X-quang hai tư thế: chưa có căn cứ trực tiếp được xác minh trong lượt này. Không nâng VERIFIED. Ưu tiên sửa quy tắc quặm/gây mê và rà mọi cặp đang tính tiền từ tên dịch vụ cùng ngày. Không thay đổi dữ liệu Production.
+
+## Đợt 4 — VTYT, giới hạn 45 tháng và giá thầu
+Nguồn chính thức: TT24/2025/TT-BYT https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/7/24-byt.pdf (đã đọc ảnh trang 2 và 5, trích xuất Điều 2–3 và Phụ lục); NĐ161/2026/NĐ-CP https://vanban.chinhphu.vn/?docid=218107&pageid=27160&typegroupid=4 và https://baochinhphu.vn/chinh-thuc-tang-luong-co-so-len-2530000-dong-thang-tu-01-7-2026-102260516214238878.htm; NĐ188 Điều 49 và CV6872/BYT-BH 07/10/2025, đối chiếu nội dung qua https://thuvienphapluat.vn/cong-van/Bao-hiem/Cong-van-6872-BYT-BH-2025-huong-dan-to-chuc-thuc-hien-Nghi-dinh-188-2025-ND-CP-675763.aspx. Chưa xác minh toàn bộ văn bản sửa đổi đến 15/12/2026, hồ sơ mua sắm thực tế HĐIII và bản ký NĐ188.
+
+| Mã | Căn cứ / kết quả |
+|---|---|
+| VTYT_TOTAL_OVER_45_SALARY | PARTIAL: TT24 Điều 1 khoản 3a; trần mỗi lần DVKT, không theo ngày/ca. Chỉ ngoại lệ thiết bị có TỶ LỆ thanh toán tại cột 5, không đồng nhất với mức tiền tối đa riêng. Giá trị thông thường 105,3 triệu trước 01/07/2026, 113,85 triệu từ 01/07/2026; xét mức hưởng và 5 năm liên tục, mức cùng chi trả. Logic hiện tại cảnh báo không tiền; cần sửa diễn giải, kiểm tra bảng lương theo ngày, liên kết lần DVKT. |
+| VTYT_STENT_MULTI_PAYMENT | GAP P0: TT24 Điều 1 khoản 3b; stent 1 + thiết bị khác áp trần; stent 2–4 có phần bổ sung riêng (1/2 tối đa 18 triệu; 1/3 tối đa 12 triệu mỗi stent 3–4); stent 5 trở đi không thanh toán trong cùng lần. Code đang gom theo ca, dùng giá dòng và tính tiền; chưa chứng minh cùng lần, thứ tự, giá mua hoặc tiền quỹ đã đề nghị. Chuyển cảnh báo không tiền nếu thiếu. |
+| VTYT_IOL_OVER_PRICE_CAP | PARTIAL: TT24 Điều 1 khoản 6a, PL01 STT153 N06.03.010: 3 triệu/cái. Phân biệt giá BV với giá đề nghị quỹ. Điều 3 chuyển tiếp nội trú/ban ngày ra viện từ 01/09/2025. |
+| VTYT_TENDER_EXPIRED_AT_ORDER | PARTIAL: NĐ188 Điều 49, CV6872; kiểm tra cơ chế mua sắm, thời điểm thanh toán theo hướng dẫn, hợp đồng, gia hạn và nguồn giá; ngày y lệnh ngoài một dòng thầu chỉ là cảnh báo. |
+| VTYT_OVER_DON_GIA_BH | PARTIAL: đối chiếu cùng hàng, hãng, xuất xứ, tiêu chí kỹ thuật và hiệu lực, không đồng nhất đơn giá BV với BH. |
+| VTYT_OVERLAP_TENDER_MULTI_PRICE | PARTIAL: cần xác định đúng lô/gói/mã hiệu, không chọn giá thấp nhất của danh mục nội bộ tùy tiện. |
+| VTYT_DVKT_LINK_MISMATCH | PARTIAL: danh mục liên kết nội bộ là nguồn đối chiếu, không tự chứng minh vi phạm pháp luật. |
+| REF_VTYT_NOT_IN_CATALOG | PARTIAL: TT24 Điều 1 khoản 2 sửa Điều 2 khoản 3 TT04, danh mục gửi BHXH theo PL03 nếu tư nhân không chọn Luật Đấu thầu; thiếu dữ liệu nạp không đồng nghĩa không có trong danh mục chính thức. |
+| REF_VTYT_PAY_SEPARATELY | PARTIAL: TT24 Điều 2 khoản 2 bãi bỏ cụm Không thanh toán riêng ở cột Ghi chú PL01 từ 01/09/2025; vẫn phải xét cơ cấu giá dịch vụ thực tế. |
+| REF_VTYT_NO_PROCEDURE | PENDING: chưa có căn cứ trực tiếp cho mọi VTYT, không mặc nhiên đòi PTTT cho mọi vật tư. |
+| REF_VTYT_OVER_LIMIT | PENDING: định mức nội bộ không tự động là điều kiện BHYT; cần từng mã và nguồn. |
+
+Không sửa logic ở đợt tài liệu này; không đánh dấu VERIFIED toàn diện. Cần xác nhận phương thức mua sắm HĐIII, danh mục đã gửi BHXH, giá mua/giá BH và bằng chứng từng lần DVKT trước nghiệm thu.
