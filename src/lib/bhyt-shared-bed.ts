@@ -18,7 +18,8 @@ export const toWallMs = (v: string | null | undefined): number | null => {
   const m = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}):(\d{2})/.exec(v.trim());
   if (!m) return null;
   const t = Date.parse(`${m[1]}T${m[2]}:${m[3]}:00Z`);
-  return Number.isNaN(t) ? null : t;
+  // Date.parse can normalize impossible dates and 24:00 into another day.
+  return Number.isNaN(t) || new Date(t).toISOString().slice(0, 16) !== `${m[1]}T${m[2]}:${m[3]}` ? null : t;
 };
 const toMs = toWallMs;
 /** ReviewLine giữ TYLE_TT_DV/MUC_HUONG theo thang 0–100 từ file. 1 là 1%, không phải 100%. */
@@ -119,7 +120,8 @@ export function runBedDailyTurnoverChecks(lines: ReviewLine[], isBedLine: (l: Re
     if (!bedKey) { if (owned(l)) cov.ambiguousBed = (cov.ambiguousBed ?? 0) + 1; if (owned(l)) R.noData(RT, "Mã giường không xác định được một giường vật lý"); continue; }
     if (!startRaw) { if (owned(l)) cov.missingTime++; if (owned(l)) R.noData(RT, "Dòng giường thiếu ngày"); continue; }
     if (l.quantity !== null && l.quantity !== undefined && !(l.quantity > 0)) { if (owned(l)) cov.badQuantity++; if (owned(l)) R.noData(RT, "Dòng giường số lượng ≤ 0"); continue; }
-    const s = Date.parse(`${startRaw.slice(0, 10)}T00:00:00Z`), e = endRaw ? Date.parse(`${endRaw.slice(0, 10)}T00:00:00Z`) : s;
+    const strictDay = (v: string): number => { const day = v.slice(0, 10); const ms = Date.parse(`${day}T00:00:00Z`); return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === day ? ms : NaN; };
+    const s = strictDay(startRaw), e = endRaw ? strictDay(endRaw) : s;
     if (Number.isNaN(s) || Number.isNaN(e)) { if (owned(l)) cov.missingTime++; if (owned(l)) R.noData(RT, "Ngày giường không hợp lệ"); continue; }
     const patient = l.patient_code?.trim().toLowerCase();
     if (!patient) { if (owned(l)) cov.missingPatient++; if (owned(l)) R.noData(RT, "Dòng giường thiếu mã người bệnh"); continue; }

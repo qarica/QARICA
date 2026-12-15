@@ -102,3 +102,21 @@ describe("Shared bed percentage and payment basis", () => {
     }
   );
 });
+
+
+describe("Shared bed calendar validation", () => {
+  it.each(["2026-02-30", "2026-02-29", "2026-04-31"])("rejects normalized calendar day %s", (day) => {
+    const a = B({ order_at: day + "T08:00", result_at: day + "T18:00" });
+    const b = B({ ...a, case_ref: "B", patient_code: "B" });
+    const coverage = { considered: 0, missingPatient: 0, missingTime: 0, badQuantity: 0, assessed: 0 };
+    expect(runSharedBedChecks([a,b] as never, () => true, coverage)).toEqual([]);
+    expect(coverage.missingTime).toBe(2);
+    expect(coverage.assessed).toBe(0);
+    const rows = Array.from({length: 7}, (_, i) => B({ ...a, case_ref: String(i), patient_code: String(i) }));
+    expect(runBedDailyTurnoverChecks(rows as never, () => true)).toEqual([]);
+  });
+  it("rejects 24:00 rather than silently rolling into the next day", () => {
+    const a = B({ order_at: "2026-12-09T24:00" });
+    expect(run([a, B({case_ref: "B", patient_code: "B"})])).toEqual([]);
+  });
+});
