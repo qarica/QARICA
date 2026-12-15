@@ -747,7 +747,7 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
  },
  "PTTT_MULTI_PROCEDURE_RATIO": {
   "topic": "PT_ST",
-  "config": "ma_chuyen_de=PT_ST; chi_phi=PT; sai_sot=ST; nhom=pttt_cdha; can_cu=TT35_2016_TT39_2024_chuyen_de; ma_quy_tac=PTTT_MULTI_PROCEDURE_RATIO"
+  "config": "ma_chuyen_de=PT_ST; chi_phi=PT; sai_sot=ST; nhom=pttt_cdha; can_cu=TT39_2024_Dieu4d_khoan2; xu_ly=can_doi_chieu_khong_tien; ma_quy_tac=PTTT_MULTI_PROCEDURE_RATIO"
  },
  "PTTT_ENDODONTIC_NO_XRAY": {
   "topic": "PT_SC",
@@ -1023,7 +1023,7 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
  },
  "DVKT_PAIR_ENTROPION_WITH_ANESTHESIA": {
   "topic": "PT_CN",
-  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_ENTROPION_WITH_ANESTHESIA"
+  "config": "ma_chuyen_de=PT_CN; chi_phi=PT; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; can_cu=TT39_2024_Dieu4d_khoan11; ngoai_le=chuyen_khoa_mat; xu_ly=can_doi_chieu_khong_tien; ma_quy_tac=DVKT_PAIR_ENTROPION_WITH_ANESTHESIA"
  },
  "DVKT_PAIR_EMERGENCY_DIALYSIS_WITH_VENOUS_CATHETER": {
   "topic": "DV_CN",
