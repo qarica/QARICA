@@ -1,4 +1,4 @@
-import { isBedGroup, isDrugGroup, isSupplyGroup } from "./bhyt-ma-nhom";
+import { isBedGroup, isDrugGroup, isSupplyGroup, maNhomKind } from "./bhyt-ma-nhom";
 import { normHeader } from "./technique-sources";
 import { icdMatches } from "./bhyt-review-engine";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
@@ -323,10 +323,33 @@ const mk = (l: ReviewLine, rule_code: string, risk: FindingDraft["risk_level"], 
 });
 
 const PANEL_SUBJECT: [string, RegExp][] = [["LAB_LDL_WITH_LIPID_PANEL", /\bldl\b/], ["LAB_GLOBULIN_WITH_PROTEIN_ALBUMIN", /globulin/], ["LAB_BILIRUBIN_INDIRECT_WITH_TOTAL_DIRECT", /bilirubin gian tiep/], ["LAB_CRP_WITH_PROCALCITONIN", /(\bcrp\b|c reactive)/], ["LAB_AG_RATIO_WITH_ALBUMIN_GLOBULIN", /(\bty le a g\b|\ba g\b)/]];
-export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder): FindingDraft[] {
+
+// Only interaction screening uses this enrichment; never replace the original claim name or price.
+// A catalogue code can have multiple tender variants. Conflicting ingredient identities are unknown,
+// even if one variant is newer: a tender validity date is not a drug identity date.
+export type InteractionCatalogItem = { kind: string; code: string | null; attrs: Record<string, unknown> };
+export function buildInteractionIngredientIndex(items: readonly InteractionCatalogItem[]): Map<string, string | null> {
+  const sets = new Map<string, Set<string>>();
+  for (const item of items) {
+    if (item.kind !== "DRUG_CATALOG" || !item.code?.trim()) continue;
+    const code = item.code.trim().toLowerCase();
+    const values = sets.get(code) ?? new Set<string>();
+    const variants = Array.isArray(item.attrs?.variants) ? item.attrs.variants : [];
+    for (const variant of variants) {
+      if (!variant || typeof variant !== "object") continue;
+      const active = (variant as Record<string, unknown>).active_ingredient;
+      if (typeof active === "string" && normHeader(active)) values.add(normHeader(active));
+    }
+    sets.set(code, values);
+  }
+  return new Map([...sets].map(([code, values]) => [code, values.size === 1 ? [...values][0] : null]));
+}
+
+export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, interactionItems: readonly InteractionCatalogItem[] = []): FindingDraft[] {
   const out: FindingDraft[] = [];
   const R = rec ?? new EvidenceRecorder();
   R.ran(...Object.keys(LAB_DRUG_RULE_CODES), "DRUG_SAFETY_ICD", "DRUG_SAFETY_AGE", "DRUG_SAFETY_PAIR");
+  const ingredientIndex = buildInteractionIngredientIndex(interactionItems);
   const byCase = new Map<string, ReviewLine[]>();
   for (const l of lines) { const k = l.case_ref.toLowerCase(); byCase.set(k, [...(byCase.get(k) ?? []), l]); }
 
@@ -528,10 +551,28 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder): F
         for (const m of MAX_AGE) if (m.test.test(k) && age >= m.maxAge) out.push(mk(l, "DRUG_AGE_MAX_DIACEREIN", "HIGH", `Người bệnh ${fmtAge(age)}, diacerein không dùng từ ${m.maxAge} tuổi trở lên. Cơ sở: CV 5543/QLD-ĐK.`));
       }
     }
-    const drugBlob = drugLines.map((x) => x.k).join(" | ");
+    const interactionLines = g.flatMap(l => {
+      const original = norm(l);
+      const group = maNhomKind(l.group_code);
+      if (group !== "UNKNOWN" && group !== "DRUG") return [];
+      if (!isDrugLine(original, l)) return [];
+      const keys = [l.drug_facility_code, l.item_code].map(v => (v ?? "").trim().toLowerCase()).filter(Boolean);
+      const mapped = keys.filter(k => ingredientIndex.has(k)).map(k => ingredientIndex.get(k));
+      const distinct = new Set(mapped.filter((v): v is string => typeof v === "string"));
+      if (mapped.includes(null) || distinct.size > 1) {
+        R.noData("DRUG_SAFETY_PAIR", "Mã thuốc có hoạt chất mâu thuẫn hoặc chưa xác định trong danh mục");
+        return original ? [{ l, k: original }] : [];
+      }
+      const ingredient = [...distinct][0];
+      const k = ingredient || original;
+      if (!k) return [];
+      if (!l.order_date && (ingredient || group === "DRUG")) R.noData("DRUG_SAFETY_PAIR", "Thiếu ngày y lệnh");
+      return [{ l, k }];
+    });
+    const drugBlob = interactionLines.map((x) => x.k).join(" | ");
     for (const p of ALL_DRUG_PAIRS) {
       if (!drugBlob.includes(p.a[0]) || !drugBlob.includes(p.b[0])) continue;
-      const A = drugLines.filter((x) => hasDrug(x.k, p.a)); const B = drugLines.filter((x) => hasDrug(x.k, p.b));
+      const A = interactionLines.filter((x) => hasDrug(x.k, p.a)); const B = interactionLines.filter((x) => hasDrug(x.k, p.b));
       for (const y of B) {
         if (!y.l.order_date) { R.noData("DRUG_SAFETY_PAIR", "Thiếu ngày y lệnh để xét dùng cùng ngày"); continue; }
         R.ok("DRUG_SAFETY_PAIR");
@@ -539,8 +580,8 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder): F
         const basis = p.stt ? `QĐ 5948/QĐ-BYT Bảng 3.1 STT ${p.stt}` : "Phụ lục 3 cảnh báo tương tác thuốc";
         const why = p.why ? ` Hậu quả: ${p.why}` : "";
         out.push(p.cond
-          ? mk(y.l, "DRUG_SAFETY_PAIR", "MEDIUM", `${p.b.join(" + ")} dùng cùng ngày với ${x.l.item_name ?? p.a.join(" + ")}: cặp chỉ chống chỉ định trong một số trường hợp cụ thể (bệnh nhân/chỉ định/đường dùng) — đối chiếu hồ sơ.${why} Cơ sở: ${basis}.`)
-          : mk(y.l, "DRUG_SAFETY_PAIR", "HIGH", `${p.b.join(" + ")} dùng cùng ngày với ${x.l.item_name ?? p.a.join(" + ")}: cặp chống chỉ định phối hợp.${why} Cơ sở: ${basis}.`));
+          ? mk(y.l, "DRUG_SAFETY_PAIR", "MEDIUM", `${p.b.join(" + ")} dùng cùng ngày với ${x.l.item_name ?? p.a.join(" + ")}: cặp chỉ chống chỉ định trong một số trường hợp cụ thể (bệnh nhân/chỉ định/đường dùng) — đối chiếu hồ sơ.${why} Cơ sở: ${basis}.`, null)
+          : mk(y.l, "DRUG_SAFETY_PAIR", "HIGH", `${p.b.join(" + ")} dùng cùng ngày với ${x.l.item_name ?? p.a.join(" + ")}: cặp chống chỉ định phối hợp.${why} Cơ sở: ${basis}.`, null));
       }
     }
 
