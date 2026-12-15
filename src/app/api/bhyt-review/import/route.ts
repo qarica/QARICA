@@ -332,7 +332,7 @@ async function handlePost(request: Request) {
   const scopeParam = String(param("scope") ?? "all");
   const familyParam = String(param("family") ?? "");
   const familyRules = new Set<string>(familyParam && familyParam in CROSS_FAMILIES ? CROSS_FAMILIES[familyParam as CrossFamily] : []);
-  if (scopeParam === "all" || (scopeParam === "cross" && (!familyParam || familyParam === "interaction"))) allDrafts.push(...runCrossEncounterInteractionChecks(normLines, evidenceRec, refItems));
+  if (scopeParam === "all" || (scopeParam === "cross" && (!familyParam || familyParam === "interaction"))) allDrafts.push(...runCrossEncounterInteractionChecks(normLines, evidenceRec, refItems).map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null, department: f.department ? nameOfLower.get(f.department) ?? f.department : null })));
   const scoped = scopeParam === "local" ? allDrafts.filter((d) => !isCrossDraft(d)) : scopeParam === "cross" ? allDrafts.filter((d) => isCrossDraft(d) && (!familyRules.size || familyRules.has(d.rule_code))) : allDrafts;
   const guarded = guardAmounts(applyRuleSettings(scoped, (ruleSettings ?? []) as never), normLines);
   const fund = annotateFund(guarded.drafts, normLines as never);
