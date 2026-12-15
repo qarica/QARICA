@@ -270,7 +270,7 @@ const BLOOD_MAX: { re: RegExp; by: "ml" | "unit"; max: Record<number, number> }[
 // Stent phủ thuốc thứ 2: 1/2 giá mua, tối đa 18 triệu; thứ 3 và 4: 1/3 giá mua, mỗi stent tối đa 12 triệu; thứ 5 trở đi không thanh toán.
 const STENT_NTH: { share: number; cap: number }[] = [{ share: 1 / 2, cap: 18_000_000 }, { share: 1 / 3, cap: 12_000_000 }, { share: 1 / 3, cap: 12_000_000 }];
 export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }> = {
-  ...Object.fromEntries(LAB_DRUG_PAIRS.map((r) => [`LAB_PAIR_${r.id}`, { title: r.label, todo: r.todo }])),
+  ...Object.fromEntries(LAB_DRUG_PAIRS.map((r) => [`LAB_PAIR_${r.id}`, { title: r.label, todo: `Đối chiếu cùng lần thực hiện, cơ cấu giá và ngoại lệ; không tự tính tiền từ ngày y lệnh. Nội dung chuyên đề cần xác minh: ${r.todo}` }])),
   ...Object.fromEntries(INTERVALS.map((i) => [`LAB_INTERVAL_${i.id}`, { title: i.label, todo: `${i.basis}. Chỉ sàng lọc, cần hồ sơ điều trị, ngày thực hiện, điều kiện thanh toán và ngoại lệ (kể cả bên mắt với ranibizumab); không xác định tiền.` }])),
   ...Object.fromEntries(NEED_RULES.map((r) => [`LAB_NEED_${r.id}`, { title: r.label, todo: `${r.todo} Chỉ cảnh báo đối chiếu; không xác định tiền từ dữ liệu nhập.` }])),
   ...Object.fromEntries(DRUG_ICD.map((r) => [`DRUG_${r.deny ? "CONTRA" : "INDIC"}_${r.id}`, { title: r.label, todo: (r.extra ? `${r.todo} Quy tắc chỉ hỗ trợ đối chiếu theo ICD (ánh xạ của QARICA): ICD thuộc nhóm chỉ định KHÔNG đồng nghĩa đủ điều kiện thanh toán; còn phải đối chiếu ${r.extra}.` : r.todo) + " Cảnh báo chuyên môn; không tự xác định tiền." }])),
@@ -475,7 +475,7 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
         const x = A.find((c) => c.l !== y.l && sameDay(c.l, y.l)); if (!x) continue;
         const dropB = rule.drop === "b" || (rule.drop === "cheaper" && (amountOf(y.l) ?? 0) <= (amountOf(x.l) ?? 0));
         const [keep, drop] = dropB ? [x.l, y.l] : [y.l, x.l];
-        out.push(mk(drop, `LAB_PAIR_${rule.id}`, "MEDIUM", `${rule.label}: có ${keep.item_code}${keep.item_name ? ` (${keep.item_name})` : ""} ${drop.order_date ? `cùng ngày ${drop.order_date}` : "cùng ca"}. Cơ sở: ${rule.basis}.`));
+        out.push(mk(drop, `LAB_PAIR_${rule.id}`, "MEDIUM", `${rule.label}: có ${keep.item_code}${keep.item_name ? ` (${keep.item_name})` : ""} cùng ngày y lệnh ${drop.order_date}. Chưa chứng minh cùng lần thực hiện, cơ cấu giá và ngoại lệ; chỉ cảnh báo đối chiếu, chưa xác định tiền. Nguồn tham khảo: ${rule.basis}.`, null));
       }
     }
 
