@@ -113,7 +113,7 @@ const NEED_RULES: NeedRule[] = [
 ];
 
 // ---------- Thuốc: chỉ định/chống chỉ định theo ICD của ca ----------
-const NONFINANCIAL_INDICATION_IDS = new Set(["GALANTAMINE_INJ_OUT_OF_SCOPE","GALANTAMINE_ORAL_NOT_ALZHEIMER","ZOLEDRONIC_OUT_OF_SCOPE","AMOXICILLIN_SULBACTAM_INJ","GLUCOSAMINE_NOT_KNEE_OA","NIMODIPINE_NOT_SAH","PIRACETAM_INJ_NOT_MYOCLONUS","VINPOCETINE_NOT_VASCULAR_DEMENTIA","THIOCTIC_NOT_DIABETIC_NEUROPATHY","RITUXIMAB_NOT_NHL","OSELTAMIVIR_NOT_INFLUENZA","SGLT2_NOT_DM_CKD_HF","FLUNARIZINE_NOT_MIGRAINE","FENTANYL_PATCH_NOT_CANCER","OXYCODONE_NOT_CANCER","ALENDRONATE_NOT_OSTEOPOROSIS","PEGINTERFERON_NOT_HCV","PEMETREXED_NOT_NSCLC_MESOTHELIOMA","ABIRATERONE_NOT_PROSTATE_CA","LEVONORGESTREL_IUS_NOT_MENORRHAGIA","ACID_SUPPRESSION_NO_GI_DX"]);
+
 type DrugRoute = "inj" | "oral";
 type DrugIcd = { id: string; label: string; test: RegExp; route?: DrugRoute; /** Điều kiện thanh toán KHÔNG kiểm được bằng ICD — ICD phù hợp chỉ là điều kiện cần, không đủ để kết luận đạt. */ extra?: string; allow?: string[]; deny?: string[]; todo: string; basis: string; skipIfSurgery?: boolean };
 
@@ -272,8 +272,8 @@ const STENT_NTH: { share: number; cap: number }[] = [{ share: 1 / 2, cap: 18_000
 export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }> = {
   ...Object.fromEntries(LAB_DRUG_PAIRS.map((r) => [`LAB_PAIR_${r.id}`, { title: r.label, todo: r.todo }])),
   ...Object.fromEntries(INTERVALS.map((i) => [`LAB_INTERVAL_${i.id}`, { title: i.label, todo: `${i.basis}. Chỉ sàng lọc, cần hồ sơ điều trị, ngày thực hiện, điều kiện thanh toán và ngoại lệ (kể cả bên mắt với ranibizumab); không xác định tiền.` }])),
-  ...Object.fromEntries(NEED_RULES.map((r) => [`LAB_NEED_${r.id}`, { title: r.label, todo: r.todo }])),
-  ...Object.fromEntries(DRUG_ICD.map((r) => [`DRUG_${r.deny ? "CONTRA" : "INDIC"}_${r.id}`, { title: r.label, todo: r.extra ? `${r.todo} Quy tắc chỉ hỗ trợ đối chiếu theo ICD (ánh xạ của QARICA): ICD thuộc nhóm chỉ định KHÔNG đồng nghĩa đủ điều kiện thanh toán; còn phải đối chiếu ${r.extra}.` : r.todo }])),
+  ...Object.fromEntries(NEED_RULES.map((r) => [`LAB_NEED_${r.id}`, { title: r.label, todo: `${r.todo} Chỉ cảnh báo đối chiếu; không xác định tiền từ dữ liệu nhập.` }])),
+  ...Object.fromEntries(DRUG_ICD.map((r) => [`DRUG_${r.deny ? "CONTRA" : "INDIC"}_${r.id}`, { title: r.label, todo: (r.extra ? `${r.todo} Quy tắc chỉ hỗ trợ đối chiếu theo ICD (ánh xạ của QARICA): ICD thuộc nhóm chỉ định KHÔNG đồng nghĩa đủ điều kiện thanh toán; còn phải đối chiếu ${r.extra}.` : r.todo) + " Cảnh báo chuyên môn; không tự xác định tiền." }])),
   DRUG_SAFETY_ICD: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_ICD, todo: "Thuốc có chống chỉ định với mã bệnh của ca (PL2, danh mục tương tác thuốc–bệnh). Rà lại chẩn đoán và y lệnh; sửa chỉ định hoặc giải trình nếu có lý do đặc biệt." },
   DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION: { title: LAB_DRUG_RULE_CODES.DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION, todo: "Đối chiếu PL I STT 683 và ghi chú nhóm PPI TT20: HDSD được cấp phép, hướng dẫn điều trị Bộ Y tế hoặc dự phòng loét stress hồi sức. ICD, tuổi và tên giường chỉ là chỉ báo; thiếu dòng giường không chứng minh không nằm hồi sức. Không xác định tiền." },
   DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE: { title: LAB_DRUG_RULE_CODES.DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE, todo: "Nguồn 3 STT 38: danh sách người bệnh ngoại trú cấp kháng sinh từ 2 đợt trong quý để rà soát chuyên môn. Không giảm trừ, không số tiền. Chỉ so các ca có trong file đang rà (không thấy đợt ở file khác)." },
@@ -627,7 +627,7 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
       }
       R.ok(`LAB_NEED_${rule.id}`);
       if (rule.satisfied({ codes, names, line: l })) continue;
-      out.push(mk(l, `LAB_NEED_${rule.id}`, rule.risk, `${rule.label}: ICD của ca ${codes.length ? codes.join(", ") : "(trống)"}; chỉ xét trong dữ liệu đã nhập — dịch vụ/thuốc đi kèm nằm ngoài file hoặc ngoài đợt nhập sẽ không thấy được, cần đối chiếu hồ sơ. Cơ sở: ${rule.basis}.`));
+      out.push(mk(l, `LAB_NEED_${rule.id}`, rule.risk, `${rule.label}: ICD của ca ${codes.length ? codes.join(", ") : "(trống)"}; chỉ xét trong dữ liệu đã nhập — dịch vụ/thuốc đi kèm nằm ngoài file hoặc ngoài đợt nhập sẽ không thấy được, cần đối chiếu hồ sơ. Cơ sở: ${rule.basis}.`, null));
     }
     // Nuôi cấy sát ngày ra viện (≤ 1 ngày) — không nhằm mục đích điều trị.
     for (const { l, k } of keyed) {
@@ -635,7 +635,7 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
       if (!/nuoi cay/.test(k) || /lao|mycobacter/.test(k)) continue;
       if (!dis || !l.order_date) { R.noData("LAB_NEED_CULTURE_BACTERIAL_NO_ANTIBIOTIC", "Thiếu ngày ra viện hoặc ngày y lệnh"); continue; }
       R.ok("LAB_NEED_CULTURE_BACTERIAL_NO_ANTIBIOTIC");
-      if (dayNum(dis) - dayNum(l.order_date) <= 1 && dayNum(dis) - dayNum(l.order_date) >= 0) out.push(mk(l, "LAB_NEED_CULTURE_BACTERIAL_NO_ANTIBIOTIC", "LOW", `Nuôi cấy ngày ${l.order_date}, sát ngày ra viện ${dis}: khó có mục đích điều trị. Cơ sở: chuyên đề xét nghiệm (nuôi cấy không nhằm mục đích điều trị).`));
+      if (dayNum(dis) - dayNum(l.order_date) <= 1 && dayNum(dis) - dayNum(l.order_date) >= 0) out.push(mk(l, "LAB_NEED_CULTURE_BACTERIAL_NO_ANTIBIOTIC", "LOW", `Nuôi cấy ngày ${l.order_date}, sát ngày ra viện ${dis}: khó có mục đích điều trị. Cơ sở: chuyên đề xét nghiệm (nuôi cấy không nhằm mục đích điều trị).`, null));
     }
 
 
@@ -646,16 +646,16 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
         if (!c.drugs.some((d) => hasDrug(k, d))) continue;
         if (!codes.length) R.noData("DRUG_SAFETY_ICD", "Ca không có ICD"); else R.ok("DRUG_SAFETY_ICD");
         const hit = codes.find((cd) => c.icd.some((p) => icdMatches(cd, p)));
-        if (hit) out.push(mk(l, "DRUG_SAFETY_ICD", "HIGH", `Thuốc có chống chỉ định với bệnh ${hit}${c.why ? ` (${c.why})` : ""}. Cơ sở: ${c.src === "PL2" ? "Phụ lục 2 cảnh báo thuốc–ICD" : c.src === "KD" ? "Danh mục thuốc–bệnh chống chỉ định của khoa Dược (tham chiếu)" : "Danh mục tương tác thuốc–bệnh"}.`));
+        if (hit) out.push(mk(l, "DRUG_SAFETY_ICD", "HIGH", `Thuốc có chống chỉ định với bệnh ${hit}${c.why ? ` (${c.why})` : ""}. Cơ sở: ${c.src === "PL2" ? "Phụ lục 2 cảnh báo thuốc–ICD" : c.src === "KD" ? "Danh mục thuốc–bệnh chống chỉ định của khoa Dược (tham chiếu)" : "Danh mục tương tác thuốc–bệnh"}.`, null));
       }
       const age = lineAge(l);
       // Colistin chống chỉ định cho trẻ < 02 tháng tuổi (HDSD; chuyên đề tth TH.SC.0048 — chưa đủ căn cứ pháp lý). Tính theo THÁNG từ ngày sinh; thiếu ngày sinh → không kết luận.
       if (/colistin/.test(k)) { const mo0 = ageMonthsAt(l.birth_date, l.order_date ?? l.admit_date); if (mo0 === null) R.noData("DRUG_AGE_COLISTIN_UNDER_2_MONTHS", "Thiếu ngày sinh hoặc ngày y lệnh để tính tháng tuổi"); else R.ok("DRUG_AGE_COLISTIN_UNDER_2_MONTHS"); }
-      if (/colistin/.test(k)) { const mo = ageMonthsAt(l.birth_date, l.order_date ?? l.admit_date); if (mo !== null && mo < 2) out.push(mk(l, "DRUG_AGE_COLISTIN_UNDER_2_MONTHS", "MEDIUM", `Colistin cho trẻ ${mo.toFixed(1)} tháng tuổi (< 02 tháng): hướng dẫn sử dụng ghi chống chỉ định. Cơ sở: HDSD thuốc (chuyên đề tth TH.SC.0048, chưa đủ căn cứ pháp lý) — cần đối chiếu hồ sơ.`)); }
+      if (/colistin/.test(k)) { const mo = ageMonthsAt(l.birth_date, l.order_date ?? l.admit_date); if (mo !== null && mo < 2) out.push(mk(l, "DRUG_AGE_COLISTIN_UNDER_2_MONTHS", "MEDIUM", `Colistin cho trẻ ${mo.toFixed(1)} tháng tuổi (< 02 tháng): hướng dẫn sử dụng ghi chống chỉ định. Cơ sở: HDSD thuốc (chuyên đề tth TH.SC.0048, chưa đủ căn cứ pháp lý) — cần đối chiếu hồ sơ.`, null)); }
       { const ageRuleHit = MIN_AGE_ALL.some((a) => a.drugs.some((d) => hasDrug(k, d))); const maxHit = MAX_AGE.some((m) => m.test.test(k)); if (ageRuleHit) { if (age === null) R.noData("DRUG_SAFETY_AGE", "Không tính được tuổi (thiếu ngày sinh/tuổi)"); else R.ok("DRUG_SAFETY_AGE"); } if (maxHit) { if (age === null) R.noData("DRUG_AGE_MAX_DIACEREIN", "Không tính được tuổi"); else R.ok("DRUG_AGE_MAX_DIACEREIN"); } }
       if (age !== null) {
-        for (const a of MIN_AGE_ALL) if (a.drugs.some((d) => hasDrug(k, d)) && age < a.minAge) out.push(mk(l, "DRUG_SAFETY_AGE", a.src === "PL2" ? "HIGH" : "MEDIUM", a.src === "PL2" ? `Người bệnh ${fmtAge(age)}, thuốc không dùng cho trẻ dưới ${a.minAge} tuổi. Cơ sở: Phụ lục 2 cảnh báo thuốc–ICD (tờ hướng dẫn sử dụng, Dược thư quốc gia).` : `Người bệnh ${fmtAge(age)}, tờ hướng dẫn sử dụng thuốc ghi chống chỉ định dưới ${a.minAge} tuổi. Cơ sở: HDSD (chuyên đề giám định, chưa đủ căn cứ pháp lý thanh toán) — cảnh báo chuyên môn, cần đối chiếu.`));
-        for (const m of MAX_AGE) if (m.test.test(k) && age >= m.maxAge) out.push(mk(l, "DRUG_AGE_MAX_DIACEREIN", "HIGH", `Người bệnh ${fmtAge(age)}, diacerein không dùng từ ${m.maxAge} tuổi trở lên. Cơ sở: CV 5543/QLD-ĐK.`));
+        for (const a of MIN_AGE_ALL) if (a.drugs.some((d) => hasDrug(k, d)) && age < a.minAge) out.push(mk(l, "DRUG_SAFETY_AGE", a.src === "PL2" ? "HIGH" : "MEDIUM", a.src === "PL2" ? `Người bệnh ${fmtAge(age)}, thuốc không dùng cho trẻ dưới ${a.minAge} tuổi. Cơ sở: Phụ lục 2 cảnh báo thuốc–ICD (tờ hướng dẫn sử dụng, Dược thư quốc gia).` : `Người bệnh ${fmtAge(age)}, tờ hướng dẫn sử dụng thuốc ghi chống chỉ định dưới ${a.minAge} tuổi. Cơ sở: HDSD (chuyên đề giám định, chưa đủ căn cứ pháp lý thanh toán) — cảnh báo chuyên môn, cần đối chiếu.`, null));
+        for (const m of MAX_AGE) if (m.test.test(k) && age >= m.maxAge) out.push(mk(l, "DRUG_AGE_MAX_DIACEREIN", "HIGH", `Người bệnh ${fmtAge(age)}, diacerein không dùng từ ${m.maxAge} tuổi trở lên. Cơ sở: CV 5543/QLD-ĐK.`, null));
       }
     }
     checkInteractionGroup(g, ingredientIndex, R, out, false);
@@ -673,9 +673,9 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
       R.ok(`DRUG_${rule.deny ? "CONTRA" : "INDIC"}_${rule.id}`);
       const code = `DRUG_${rule.deny ? "CONTRA" : "INDIC"}_${rule.id}`;
       const hit = rule.deny ? codes.find((c) => rule.deny!.some((p) => icdMatches(c, p))) : undefined;
-      if (hit) { out.push(mk(l, code, "HIGH", `${rule.label}: ca có ICD ${hit} thuộc nhóm chống chỉ định. Cơ sở: ${rule.basis} (cần đối chiếu hồ sơ).`)); continue; }
+      if (hit) { out.push(mk(l, code, "HIGH", `${rule.label}: ca có ICD ${hit} thuộc nhóm chống chỉ định. Cơ sở: ${rule.basis} (cần đối chiếu hồ sơ).`, null)); continue; }
       if (rule.allow && !codes.some((c) => rule.allow!.some((p) => icdMatches(c, p)))) {
-        out.push(mk(l, code, rule.deny ? "HIGH" : "MEDIUM", `${rule.label}: ICD của ca ${codes.join(", ")} không thuộc nhóm chỉ định ${rule.allow.slice(0, 6).join(", ")}${rule.allow.length > 6 ? "…" : ""}. Cơ sở: ${rule.basis} (cần đối chiếu hồ sơ).${rule.extra ? ` Lưu ý: ICD phù hợp CHƯA đủ để kết luận được thanh toán — còn phải đối chiếu ${rule.extra}.` : ""}${NONFINANCIAL_INDICATION_IDS.has(rule.id) ? " Chỉ sàng lọc; chưa xác định tiền." : ""}`, NONFINANCIAL_INDICATION_IDS.has(rule.id) ? null : amountOf(l)));
+        out.push(mk(l, code, rule.deny ? "HIGH" : "MEDIUM", `${rule.label}: ICD của ca ${codes.join(", ")} không thuộc nhóm chỉ định ${rule.allow.slice(0, 6).join(", ")}${rule.allow.length > 6 ? "…" : ""}. Cơ sở: ${rule.basis} (cần đối chiếu hồ sơ).${rule.extra ? ` Lưu ý: ICD phù hợp CHƯA đủ để kết luận được thanh toán — còn phải đối chiếu ${rule.extra}.` : ""} Chỉ sàng lọc; chưa xác định tiền.`, null));
       }
     }
     // PL7 #27: Esomeprazol — điều kiện thanh toán chặt hơn nhóm ức chế acid chung (hồi sức / tuổi / ICD).
