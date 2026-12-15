@@ -249,7 +249,7 @@ export const LAB_DRUG_RULE_CODES: Record<string, string> = {
   BLOOD_PRICE_OVER_MAX: "Giá máu/chế phẩm máu vượt mức giá tối đa",
   VTYT_IOL_OVER_PRICE_CAP: "Thủy tinh thể nhân tạo vượt mức thanh toán tối đa",
   VTYT_STENT_MULTI_PAYMENT: "Stent mạch vành phủ thuốc: stent thứ 2 trở đi thanh toán theo tỷ lệ/mức trần",
-  VTYT_TOTAL_OVER_45_SALARY: "Tổng chi phí vật tư y tế trong ngày vượt 45 tháng lương cơ sở",
+  VTYT_TOTAL_OVER_45_SALARY: "Sàng lọc tổng chi phí VTYT theo ngày so với trần 45 tháng lương cơ sở/lần DVKT",
 };
 // TT 24/2025/TT-BYT (hiệu lực 01/9/2025) sửa TT 04/2017: mức thanh toán tối đa của thiết bị y tế theo Phụ lục 01 — dữ liệu quy định quốc gia, có ngày hiệu lực.
 const TT24_EFFECTIVE = "2025-09-01";
@@ -297,8 +297,8 @@ export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }
   VTYT_IOL_OVER_EYES: { title: LAB_DRUG_RULE_CODES.VTYT_IOL_OVER_EYES, todo: "Mỗi mắt một thủy tinh thể nhân tạo; rà số lượng và định mức." },
   BLOOD_PRICE_OVER_MAX: { title: LAB_DRUG_RULE_CODES.BLOOD_PRICE_OVER_MAX, todo: "TT 15/2023/TT-BYT (từ 15/9/2023): giá tối đa theo loại và thể tích máu/chế phẩm máu; được cộng tối đa vận chuyển 17.000đ, kháng thể bất thường 17.000đ, NAT 210.000đ (theo từng loại đơn vị). Đối chiếu đơn giá, thể tích thực và các khoản cộng thêm; phần vượt không được quỹ BHYT thanh toán." },
   VTYT_IOL_OVER_PRICE_CAP: { title: LAB_DRUG_RULE_CODES.VTYT_IOL_OVER_PRICE_CAP, todo: "TT 24/2025/TT-BYT (từ 01/9/2025; áp dụng cả đợt điều trị nếu ra viện từ ngày này): quỹ BHYT thanh toán tối đa 3.000.000 đồng/thủy tinh thể nhân tạo. Phần giá vượt do người bệnh chi trả; đối chiếu giá mua vào và phần đã đề nghị thanh toán." },
-  VTYT_TOTAL_OVER_45_SALARY: { title: LAB_DRUG_RULE_CODES.VTYT_TOTAL_OVER_45_SALARY, todo: "TT 24/2025/TT-BYT Điều 1 khoản 3a: tổng chi phí thiết bị y tế cho một lần sử dụng dịch vụ kỹ thuật không quá 45 tháng lương cơ sở (tại thời điểm dùng). Thiết bị có mức thanh toán riêng ở cột 5 Phụ lục 01 không áp dụng trần này. Hệ thống gộp theo ngày của đợt nên cần tách theo từng dịch vụ kỹ thuật khi đối chiếu hồ sơ." },
-  VTYT_STENT_MULTI_PAYMENT: { title: LAB_DRUG_RULE_CODES.VTYT_STENT_MULTI_PAYMENT, todo: "TT 24/2025/TT-BYT Điều 1 khoản 3b (từ 01/9/2025): đặt nhiều stent mạch vành phủ thuốc thì stent thứ 2 thanh toán 1/2 giá mua (tối đa 18 triệu), stent thứ 3 và 4 mỗi stent 1/3 giá mua (tối đa 12 triệu), stent thứ 5 trở đi không thanh toán. Đối chiếu số stent thực đặt, phần đã đề nghị và tổng chi phí thiết bị y tế ≤ 45 tháng lương cơ sở/lần DVKT." },
+  VTYT_TOTAL_OVER_45_SALARY: { title: LAB_DRUG_RULE_CODES.VTYT_TOTAL_OVER_45_SALARY, todo: "TT 24/2025/TT-BYT Điều 1 khoản 3a: tổng chi phí thiết bị y tế cho một lần sử dụng dịch vụ kỹ thuật không quá 45 tháng lương cơ sở (tại thời điểm dùng). Thiết bị có tỷ lệ thanh toán riêng ở cột 5 Phụ lục 01 không áp dụng trần này. Hệ thống gộp theo ngày của đợt nên cần tách theo từng dịch vụ kỹ thuật khi đối chiếu hồ sơ." },
+  VTYT_STENT_MULTI_PAYMENT: { title: LAB_DRUG_RULE_CODES.VTYT_STENT_MULTI_PAYMENT, todo: "TT 24/2025/TT-BYT Điều 1 khoản 3b (từ 01/9/2025): đặt nhiều stent mạch vành phủ thuốc thì stent thứ 2 thanh toán 1/2 giá mua (tối đa 18 triệu), stent thứ 3 và 4 mỗi stent 1/3 giá mua (tối đa 12 triệu), stent thứ 5 trở đi không thanh toán. Đối chiếu số stent thực đặt, phần đã đề nghị và từng lần thực hiện. Stent thứ nhất cùng thiết bị khác áp trần 45 tháng; stent bổ sung áp cơ chế riêng. Không tự tính giảm trừ từ tổng đợt." },
 };
 
 const norm = (l: ReviewLine) => normHeader(l.item_name ?? "");
@@ -606,17 +606,11 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
     }
 
     // TT 24/2025: stent mạch vành phủ thuốc thứ 2 trở đi.
-    const stents = keyed.filter((x) => /\bstent\b/.test(x.k) && /(phu thuoc|mach vanh)/.test(x.k) && (x.l.order_date ?? x.l.discharge_date ?? "").slice(0, 10) >= TT24_EFFECTIVE);
+    const stents = keyed.filter((x) => /\bstent\b/.test(x.k) && /phu thuoc/.test(x.k) && /mach vanh/.test(x.k) && (x.l.order_date ?? x.l.discharge_date ?? "").slice(0, 10) >= TT24_EFFECTIVE);
     if (stents.length) {
-      R.ok("VTYT_STENT_MULTI_PAYMENT");
-      const units: { l: ReviewLine; p: number }[] = [];
-      for (const { l } of stents) { const q = qtyOf(l); const p = l.unit_price ?? (l.amount !== null && q !== null ? l.amount / q : null); if (q === null || p === null) continue; /* thiếu số lượng/đơn giá: không bịa 1 stent, giá 0 */ for (let i = 0; i < Math.max(1, Math.round(q)); i++) units.push({ l, p }); }
-      if (units.length >= 2) {
-        units.sort((a, b) => b.p - a.p);
-        let risk = 0;
-        units.slice(1).forEach((u, i) => { const rule = STENT_NTH[i]; risk += rule ? u.p - Math.min(u.p * rule.share, rule.cap) : u.p; });
-        if (risk > 0) out.push(mk(units[1].l, "VTYT_STENT_MULTI_PAYMENT", units.length > 4 ? "HIGH" : "MEDIUM", `${units.length} stent mạch vành phủ thuốc trong một đợt: quỹ BHYT chỉ thanh toán stent thứ 2 tối đa 1/2 giá (≤18 triệu), stent thứ 3–4 tối đa 1/3 giá (≤12 triệu/stent)${units.length > 4 ? `, ${units.length - 4} stent từ thứ 5 không thanh toán` : ""} (TT 24/2025/TT-BYT).`, risk));
-      }
+      R.noData("VTYT_STENT_MULTI_PAYMENT", "Thiếu liên kết từng lần đặt stent, giá mua và số tiền đề nghị quỹ");
+      const count = stents.reduce((n, { l }) => { const q = qtyOf(l); return n + (q !== null && Number.isInteger(q) && q > 0 ? q : 0); }, 0);
+      if (count >= 2) out.push(mk(stents[0].l, "VTYT_STENT_MULTI_PAYMENT", "LOW", `Có ít nhất ${count} stent ghi nhận trong đợt; cần xác định từng lần đặt stent mạch vành phủ thuốc. Theo TT24/2025, stent thứ 2 tối đa 1/2 giá mua (18 triệu), thứ 3–4 tối đa 1/3 (12 triệu/cái), từ thứ 5 không thanh toán trong cùng lần; không suy diễn từ tổng số trong đợt hoặc giá bệnh viện. Chưa xác định tiền giảm trừ.`, null));
     }
 
     // Dịch vụ cần bệnh/thuốc/dịch vụ đi kèm.
@@ -759,14 +753,14 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
     if (day < TT24_EFFECTIVE) continue;
     if (a === null) { R.noData("VTYT_TOTAL_OVER_45_SALARY", "Thiếu thành tiền"); continue; }
     if (!basicSalaryOn(day)) { R.noRef("VTYT_TOTAL_OVER_45_SALARY", "Chưa có mốc lương cơ sở tại ngày áp dụng"); continue; }
-    R.ok("VTYT_TOTAL_OVER_45_SALARY");
+    R.noData("VTYT_TOTAL_OVER_45_SALARY", "Thiếu liên kết từng lần DVKT, tỷ lệ thanh toán riêng và quyền lợi BHYT; chỉ sàng lọc theo ngày");
     const k = `${l.case_ref.toLowerCase()}|${day}`; const cur = vtytDay.get(k);
     vtytDay.set(k, { sum: (cur?.sum ?? 0) + a, first: cur?.first ?? l, day });
   }
   for (const { sum, first, day } of vtytDay.values()) {
     const sal = basicSalaryOn(day); if (!sal) continue;
     const cap = VTYT_CAP_MONTHS * sal;
-    if (sum > cap + 1e-9) out.push(mk(first, "VTYT_TOTAL_OVER_45_SALARY", "LOW", `Tổng chi phí vật tư y tế ngày ${day} là ${Math.round(sum).toLocaleString("vi-VN")} đ, vượt 45 tháng lương cơ sở (${cap.toLocaleString("vi-VN")} đ với lương cơ sở ${sal.toLocaleString("vi-VN")} đ). Hệ thống gộp theo ngày, chưa tách từng dịch vụ kỹ thuật và chưa loại thiết bị có mức thanh toán riêng (cột 5 Phụ lục 01 — TT 24/2025 không áp trần 45 tháng cho các thiết bị này) và chưa nhân theo mức hưởng của người bệnh — chỉ là cảnh báo cần đối chiếu, chưa quy ra số tiền.`, null));
+    if (sum > cap + 1e-9) out.push(mk(first, "VTYT_TOTAL_OVER_45_SALARY", "LOW", `Tổng chi phí vật tư y tế ngày ${day} là ${Math.round(sum).toLocaleString("vi-VN")} đ, vượt 45 tháng lương cơ sở (${cap.toLocaleString("vi-VN")} đ với lương cơ sở ${sal.toLocaleString("vi-VN")} đ). Hệ thống gộp theo ngày, chưa tách từng dịch vụ kỹ thuật và chưa loại thiết bị có tỷ lệ thanh toán riêng (cột 5 Phụ lục 01 — TT 24/2025 không áp trần 45 tháng cho các thiết bị này) và chưa nhân theo mức hưởng của người bệnh — chỉ là cảnh báo cần đối chiếu, chưa quy ra số tiền.`, null));
   }
 
   // Liều tối đa theo hướng dẫn sử dụng (chuyên đề thuốc TH_TP1/3/19/25): chỉ kết luận khi đủ hàm lượng (một giá trị mg), số lượng và số ngày dùng.
