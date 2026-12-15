@@ -130,3 +130,20 @@ Nguồn đối chiếu toàn văn dạng HTML thứ cấp TT20: https://www.atld
 | THIOCTIC_NOT_DIABETIC_NEUROPATHY | 907 | GAP: uống/tiêm, rối loạn cảm giác do viêm đa dây thần kinh đái tháo đường; E10.5/E11.5/E14.5 không tự chứng minh biến chứng thần kinh. |
 
 Chưa thay đổi logic, chưa chạy CI. Ưu tiên test đường dùng xác định/không xác định, ngoại lệ cấp cứu hội chẩn TT37, dữ liệu chẩn đoán thiếu; không suy ra số tiền chỉ từ ICD. Không nâng VERIFIED.
+
+
+### Đợt 6c — Tám mục hoạt chất còn lại
+Đối chiếu ngày 15/12/2026 với trích đoạn TT20 tại https://vanban.vcci.com.vn/thong-tu-202022tt-byt-ve-danh-muc-va-ty-le-dieu-kien-thanh-toan-doi-voi-thuoc-hoa-duoc-sinh-pham-thuoc-phong-xa-va-chat-danh-dau-thuoc-pham-vi-duoc-huong-cua-nguoi-tham-gia-bao-hiem-y-te ; https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Circular-20-2022-TT-BYT-payment-conditions-of-chemical-medications-under-health-insurance-554928.aspx ; https://www.atld.vn/law/1921/content. PDF chính phủ 15/VBHN-BYT https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/12/15-vbhn-byt.pdf không mở được toàn văn trong lượt này. PDF đăng tại BV Quảng Trị https://quangtrihospital.vn/uploads/news/2023_02/20_2022_tt-byt_ban-hanh-danh-muc-va-ty-le-dieu-kien-thanh-toan-doi-voi-thuoc-hoa.pdf đọc được trích xuất, screenshot lỗi. Không coi đã đọc bản ký.
+
+| ID | STT PL I | Kết quả |
+|---|---|---|
+| ALENDRONATE_NOT_OSTEOPOROSIS | 82 | PARTIAL: uống, loãng xương; BV Lão khoa TW hoặc khoa cơ xương khớp BV hạng ĐB/I. Đã đối chiếu riêng mục 82, không suy từ mục 83. |
+| PEGINTERFERON_NOT_HCV | 279 | PARTIAL: tiêm, HCV theo hướng dẫn BYT khi không sử dụng được DAA; 30%. ICD không chứng minh điều kiện DAA. |
+| OSELTAMIVIR_NOT_INFLUENZA | 283 | PARTIAL: uống, điều trị cúm; cần xác nhận chỉ định thực tế. |
+| FLUNARIZINE_NOT_MIGRAINE | 344 | PARTIAL: uống, dự phòng migraine khi biện pháp khác không hiệu quả/kém dung nạp. |
+| PEMETREXED_NOT_NSCLC_MESOTHELIOMA | 382 | PARTIAL: tiêm, NSCLC hoặc trung biểu mô màng phổi ác tính, 50%; C34 không chứng minh mô học. |
+| DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION và ACID_SUPPRESSION_NO_GI_DX | 683, ghi chú chung 682–685 | GAP: hướng dẫn sử dụng được cấp phép hoặc hướng dẫn điều trị BYT hoặc dự phòng loét/xuất huyết do stress tại hồi sức tích cực. Không coi danh sách ICD và tuổi trong code là điều kiện đóng; đối chiếu thuốc cụ thể, không suy từ tên giường thiếu. |
+| SGLT2_NOT_DM_CKD_HF | 778, 779 | GAP: uống, tỷ lệ 70%; cột ghi chú không liệt kê ba nhóm ICD E11/N18/I50. Tách điều kiện chuyên môn theo HDSD khỏi tỷ lệ pháp định; chưa đủ căn cứ tự động tính giảm trừ. |
+| LEVONORGESTREL_IUS_NOT_MENORRHAGIA | 887 | PARTIAL: đặt tử cung, rong kinh vô căn; N92.0/N92.1 không tự chứng minh nguyên nhân vô căn. |
+
+Bổ sung nguồn CV3293/BYT-BH 30/05/2025 https://thuvienphapluat.vn/cong-van/Bao-hiem/Cong-van-3293-BYT-BH-2025-huong-dan-thanh-toan-thuoc-Bao-hiem-y-te-theo-Thong-tu-37-2024-TT-BYT-667153.aspx : hướng dẫn sử dụng thuốc vượt hạng theo Điều 8 khoản 2 TT37, yêu cầu hồ sơ danh mục và chứng minh phù hợp gửi cơ quan quản lý và BHXH. Cần phân biệt cột hạng với điều kiện riêng cột 8; chưa đọc bản ký CV, không suy ngoại lệ áp dụng vô điều kiện. Không nâng VERIFIED, không sửa logic hoặc Production. Danh sách 19 mục ưu tiên đã có đối chiếu bước đầu; không phải toàn bộ quy tắc thuốc.
