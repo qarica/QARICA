@@ -10,9 +10,10 @@
 import { limitMatches, normDeptKey, type ReviewLimit, type ReviewLine } from "./bhyt-review-engine";
 import { isBed, isExam } from "./bhyt-inpatient-rules";
 import { isAdminExamLine } from "./bhyt-admin-rules";
+import { maNhomKind } from "./bhyt-ma-nhom";
 import { isFoldingBedCode, physicalBedKey } from "./bhyt-bed-code";
-export type CrossIndexEntry = { r: string; b?: string; /** Ngày bắt đầu / kết thúc (gồm cả ngày kết thúc) của đoạn giường — để chia giường quá lớn theo cửa sổ ngày KHÔNG làm mất chồng lấn qua nửa đêm. */ bs?: string; be?: string; d?: string; e?: string[]; x?: string; s?: string; n?: number; /** Ngày y lệnh của dòng công khám (để chia nhóm bàn khám quá lớn theo ngày — quy tắc công khám tính độc lập từng ngày). */ y?: string };
-export type PartFamily = "bedshared" | "capacity" | "exam" | "limit";
+export type CrossIndexEntry = { r: string; p?: string; b?: string; /** Ngày bắt đầu / kết thúc (gồm cả ngày kết thúc) của đoạn giường — để chia giường quá lớn theo cửa sổ ngày KHÔNG làm mất chồng lấn qua nửa đêm. */ bs?: string; be?: string; d?: string; e?: string[]; x?: string; s?: string; n?: number; /** Ngày y lệnh của dòng công khám (để chia nhóm bàn khám quá lớn theo ngày — quy tắc công khám tính độc lập từng ngày). */ y?: string };
+export type PartFamily = "bedshared" | "capacity" | "exam" | "limit" | "interaction";
 export type PartItem = { family: PartFamily; srcs: string[]; own?: { from: string; to: string } };
 
 const DAY = 86_400_000;
@@ -94,6 +95,8 @@ export function planCross(index: CrossIndexEntry[], size: (src: string) => numbe
   const by = (pick: (e: CrossIndexEntry) => string | undefined) => { const m = new Map<string, string[]>(); for (const e of index) { const k = pick(e); if (k) (m.get(k) ?? m.set(k, []).get(k)!).push(e.r); } return [...m]; };
   const push = (family: PartFamily, bins: string[][]) => { for (const srcs of bins) items.push({ family, srcs: [...new Set(srcs)] }); };
 
+  // Each patient is indivisible; oversize patients are explicitly reported, never silently split.
+  { const { bins, oversize } = pack(by(e => e.p), size, maxBytes); push("interaction", bins); for (const [, rows] of oversize) skipped.push({ family: "interaction", reason: `Một nhóm người bệnh (${rows.length} dòng) vượt giới hạn; chưa đánh giá liên lượt đầy đủ` }); }
   // bedshared
   {
     const { bins, oversize } = pack(by((e) => e.b), size, maxBytes); push("bedshared", bins);
@@ -171,7 +174,10 @@ export function buildCrossIndex(normLines: ReviewLine[], bedLines: ReviewLine[],
       if (keys.length) { e.e = [...new Set(keys)]; e.y = l.order_date.slice(0, 10); }
     }
     if (l.order_date && facilityLimits.some((m) => limitMatches(m, l))) e.x = l.order_date;
-    if (e.b || e.d || e.e || e.x) out.push(e);
+    const p = (l.patient_code ?? "").trim().toLowerCase();
+    const kind = maNhomKind(l.group_code);
+    if (p && !/^(0+|unknown|null|undefined|n\/a|-)$/.test(p) && (kind === "DRUG" || kind === "UNKNOWN")) e.p = p;
+    if (e.b || e.d || e.e || e.x || e.p) out.push(e);
   });
   return out;
 }
