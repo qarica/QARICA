@@ -102,3 +102,16 @@ describe("Shared bed percentage and payment basis", () => {
     }
   );
 });
+
+describe("shared bed input and split segment regression", () => {
+  it.each(["2026-02-30T08:00", "2026-12-10T24:00", "2026-12-10T08:60"])("rejects invalid timestamp %s", order_at => {
+    expect(run([B({ order_at }), B({ case_ref: "B", patient_code: "B" })])).toEqual([]);
+  });
+  it.each(["000", "unknown", "null", "-", "n/a"])("rejects placeholder patient identity %s", patient_code => {
+    expect(run([B({ patient_code }), B({ case_ref: "B", patient_code: "B" })])).toEqual([]);
+  });
+  it("unions contiguous segments of another patient before applying four-hour cutoff", () => {
+    const f = run([B({}), B({ case_ref: "B", patient_code: "B", order_at: "2026-12-10T08:00", result_at: "2026-12-10T11:00" }), B({ case_ref: "B", patient_code: "B", order_at: "2026-12-10T11:00", result_at: "2026-12-10T14:00" })]);
+    expect(f.find(x => x.case_ref === "A")?.description).toContain("ghép 2");
+  });
+});
