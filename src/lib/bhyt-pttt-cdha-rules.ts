@@ -26,7 +26,7 @@ export const PTTT_CDHA_PAIRS: PairRule[] = [
   { id: "VALVE_TRICUSPID_WITH_OTHER_CARDIAC", label: "Van ba lá cùng can thiệp khác trên tim", todo: "Cùng ngày y lệnh giữ dịch vụ giá cao, bỏ dịch vụ giá thấp (xếp tương đương).", a: re(/(thay|tao hinh) van (ba la|3 la)/), b: re(/(thay|tao hinh) van (hai la|2 la|dong mach chu|dong mach phoi)|bac cau/), drop: "cheaper", basis: "Thay/tạo hình van 3 lá làm đồng thời với can thiệp khác trên tim (chuyên đề PTTT)" },
   { id: "CABG_WITH_OTHER_CARDIAC", label: "Bắc cầu động mạch vành cùng thay/tạo hình van", todo: "Cùng ngày y lệnh giữ dịch vụ giá cao, bỏ dịch vụ giá thấp (xếp tương đương).", a: re(/bac cau (dong mach chu )?(dong mach )?vanh/), b: re(/(thay|tao hinh) van/), drop: "cheaper", basis: "Bắc cầu ĐMC–ĐMV làm đồng thời với can thiệp khác trên tim (chuyên đề PTTT)" },
   { id: "PANCREATIC_ANASTOMOSIS_WITH_DISTAL_PANCREATECTOMY", label: "Nối tụy ruột cùng cắt thân đuôi tụy", todo: "Không thanh toán thêm cắt thân đuôi tụy khi đã thanh toán phẫu thuật nối tụy ruột.", a: re(/noi tuy ruot/), b: re(/cat than duoi tuy/), drop: "b", basis: "Chuyên đề PTTT: thanh toán nối tụy ruột, không thanh toán thêm cắt thân đuôi tụy kèm theo" },
-  { id: "ENTROPION_WITH_ANESTHESIA", label: "Phẫu thuật quặm cùng gây mê riêng", todo: "Không thanh toán thêm dịch vụ gây mê khi đã thanh toán phẫu thuật quặm; rà tên dịch vụ gây mê có đúng là gây mê riêng không.", a: re(/phau thuat quam/), b: re(/^gay me/), drop: "b", basis: "Chuyên đề PTTT: thanh toán phẫu thuật quặm, không thanh toán thêm dịch vụ gây mê" },
+  { id: "ENTROPION_WITH_ANESTHESIA", label: "Đối chiếu gây mê riêng trong phẫu thuật quặm", todo: "Điều 4d khoản 11 TT 39/2024/TT-BYT cho phép thanh toán gây mê riêng trong phẫu thuật chuyên khoa Mắt khi thực hiện và đủ điều kiện. Đối chiếu hồ sơ gây mê, giá được duyệt; không mặc định giảm trừ.", a: re(/phau thuat quam/), b: re(/^gay me/), drop: "b", basis: "TT 39/2024/TT-BYT Điều 4d khoản 11 (ngoại lệ chuyên khoa Mắt)" },
   { id: "EMERGENCY_DIALYSIS_WITH_VENOUS_CATHETER", label: "Thận nhân tạo cấp cứu cùng đặt catheter tĩnh mạch trung tâm", todo: "Không thanh toán đặt catheter tĩnh mạch trung tâm khi đã thanh toán thận nhân tạo cấp cứu.", a: re(/(than nhan tao|loc mau) cap cuu/), b: (k) => /dat catheter tinh mach/.test(k) && !/dong mach/.test(k), drop: "b", basis: "Chuyên đề PTTT (CV 4262/BHXH-CSYT): bệnh nhân thận nhân tạo cấp cứu không thanh toán thêm đặt catheter tĩnh mạch" },
   { id: "BRONCHIAL_LAVAGE_WITH_BRONCHOSCOPY", label: "Bơm rửa phế quản cùng nội soi phế quản", todo: "Không thanh toán thêm nội soi phế quản khi đã thanh toán bơm rửa phế quản.", a: re(/bom rua phe quan/), b: (k) => /noi soi phe quan/.test(k) && !/bom rua/.test(k), drop: "b", basis: "Chuyên đề PTTT: bơm rửa phế quản không thanh toán thêm nội soi phế quản" },
   { id: "PACEMAKER_PROGRAMMING_WITH_ECG", label: "Lập trình máy tạo nhịp cùng điện tim", todo: "Không thanh toán điện tâm đồ trong cùng thời điểm lập trình máy tạo nhịp.", a: re(/lap trinh may tao nhip/), b: re(/^(ghi )?dien (tim|tam do)/), drop: "b", basis: "Chuyên đề PTTT: không thanh toán thêm điện tâm đồ khi lập trình máy tạo nhịp" },
@@ -47,7 +47,7 @@ const INTERVALS: Interval[] = [
 ];
 
 export const PTTT_CDHA_RULE_CODES: Record<string, string> = {
-  PTTT_MULTI_PROCEDURE_RATIO: "Phẫu thuật/thủ thuật thứ 2 trở đi cùng ngày chưa giảm tỷ lệ thanh toán",
+  PTTT_MULTI_PROCEDURE_RATIO: "Đối chiếu tỷ lệ thanh toán nhiều phẫu thuật/thủ thuật cùng ngày",
   PTTT_ENDODONTIC_NO_XRAY: "Điều trị tủy răng không có phim X-quang răng",
   CDHA_US_AFTER_DELIVERY: "Siêu âm tử cung phần phụ/ổ bụng sau ngày đẻ",
   CDHA_CT64_MULTI_PER_DAY: "Chụp CT 64–128 dãy nhiều lần trong ngày y lệnh",
@@ -56,7 +56,7 @@ export const PTTT_CDHA_RULE_CODES: Record<string, string> = {
   ...Object.fromEntries(INTERVALS.map((i) => [`CDHA_INTERVAL_${i.id}`, i.label])),
 };
 export const PTTT_CDHA_RULE_GUIDE: Record<string, { title: string; todo: string }> = {
-  PTTT_MULTI_PROCEDURE_RATIO: { title: PTTT_CDHA_RULE_CODES.PTTT_MULTI_PROCEDURE_RATIO, todo: "Nhiều can thiệp trong cùng một lần phẫu thuật/thủ thuật: tính giá dịch vụ phức tạp nhất đủ 100%, các dịch vụ sau 50% (hoặc 80% theo quy định); sửa tỷ lệ thanh toán." },
+  PTTT_MULTI_PROCEDURE_RATIO: { title: PTTT_CDHA_RULE_CODES.PTTT_MULTI_PROCEDURE_RATIO, todo: "Điều 4d khoản 2 TT 39/2024: xác định cùng lần phẫu thuật, kỹ thuật phát sinh ngoài quy trình, cùng kíp hay thay kíp trước khi áp tỷ lệ 50% hoặc 80%. Cùng ngày không chứng minh cùng lần mổ; không tự giảm trừ." },
   PTTT_ENDODONTIC_NO_XRAY: { title: PTTT_CDHA_RULE_CODES.PTTT_ENDODONTIC_NO_XRAY, todo: "Điều trị tủy răng phải có X-quang xác định hệ thống ống tủy; nếu không có phim thì điều chỉnh về giá hàn răng sâu ngà." },
   CDHA_US_AFTER_DELIVERY: { title: PTTT_CDHA_RULE_CODES.CDHA_US_AFTER_DELIVERY, todo: "Siêu âm sau đẻ chỉ hợp lý khi có chỉ định riêng (băng huyết, nghi sót nhau...); không dùng tràn lan sau đẻ/mổ lấy thai." },
   CDHA_CT64_MULTI_PER_DAY: { title: PTTT_CDHA_RULE_CODES.CDHA_CT64_MULTI_PER_DAY, todo: "Chụp từ hai vị trí trở lên trong ngày thanh toán tối đa bằng giá chụp cắt lớp vi tính toàn thân; điều chỉnh về một dịch vụ." },
@@ -102,7 +102,8 @@ export function runPtttCdhaChecks(lines: ReviewLine[], rec?: EvidenceRecorder): 
     for (const [day, ps] of perDay) {
       if (ps.length < 2) continue;
       const sorted = [...ps].sort((a, b) => (amountOf(b.l) ?? 0) - (amountOf(a.l) ?? 0));
-      for (const p of sorted.slice(1)) if ((p.l.pay_ratio ?? 0) >= 100) out.push(mk(p.l, "PTTT_MULTI_PROCEDURE_RATIO", "MEDIUM", `Có ${ps.length} phẫu thuật/thủ thuật ${day ? `ngày ${day}` : "trong ca"}; "${p.l.item_name}" không phải dịch vụ giá cao nhất nhưng tính tỷ lệ ${p.l.pay_ratio}%.`));
+      R.noData("PTTT_MULTI_PROCEDURE_RATIO", "Chưa xác định cùng lần phẫu thuật, quy trình và kíp thực hiện");
+      for (const p of sorted.slice(1)) if ((p.l.pay_ratio ?? 0) >= 100) out.push(mk(p.l, "PTTT_MULTI_PROCEDURE_RATIO", "LOW", `Có ${ps.length} phẫu thuật/thủ thuật ngày ${day}; cần đối chiếu cùng lần mổ, kỹ thuật phát sinh, kíp thực hiện và tỷ lệ thanh toán theo Điều 4d khoản 2 TT 39/2024. Chưa đủ căn cứ xác định tiền giảm trừ.`, null));
     }
     // Điều trị tủy răng phải có phim X-quang răng.
     const hasDentalXray = keyed.some((x) => new RegExp(`${XQ}.*(rang|can chop|toan canh|ham chech)|chup phim (rang|can chop)`).test(x.k));
