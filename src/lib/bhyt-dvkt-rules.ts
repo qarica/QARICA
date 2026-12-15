@@ -282,7 +282,7 @@ export const DVKT_RULE_CODES = { ...Object.fromEntries(PAIR_RULES.map((r) => [`D
   DVKT_SEX_MISMATCH: "DVKT không phù hợp giới tính",
   DVKT_OBSTETRIC_MONITOR_REPEAT: "Monitoring sản khoa nhiều hơn 1 lần/ngày",
   DVKT_CHEST_DRAIN_REPEAT: "Hút dẫn lưu màng phổi áp lực âm nhiều hơn 1 lần/ngày",
-  DVKT_HDF_ONLINE_FREQUENCY: "HDF Online quá 2 lần trong 3 tháng",
+  DVKT_HDF_ONLINE_FREQUENCY: "HDF Online nhiều ngày thực hiện trong tháng — cần đối chiếu chỉ định",
   DVKT_BIOPSY_WITHOUT_PATHOLOGY: "Nội soi sinh thiết/PT ruột thừa không có giải phẫu bệnh",
   DVKT_CATHETER_IN_SURGERY: "Đặt sonde bàng quang trong cơ cấu phẫu thuật",
   DVKT_CESAREAN_DRESSING_OVER_3: "Thay băng vết mổ lấy thai từ lần thứ 4",
@@ -314,7 +314,7 @@ export const DVKT_RULE_GUIDE: Record<string, { title: string; todo: string }> = 
   DVKT_SEX_MISMATCH: { title: DVKT_RULE_CODES.DVKT_SEX_MISMATCH, todo: "Kiểm tra giới tính mã hóa hoặc dịch vụ chỉ định nhầm người bệnh; sửa trên HIS." },
   DVKT_OBSTETRIC_MONITOR_REPEAT: { title: DVKT_RULE_CODES.DVKT_OBSTETRIC_MONITOR_REPEAT, todo: "Chỉ thanh toán 01 lần monitoring sản khoa mỗi ngày y lệnh; bỏ các lần thừa." },
   DVKT_CHEST_DRAIN_REPEAT: { title: DVKT_RULE_CODES.DVKT_CHEST_DRAIN_REPEAT, todo: "Hút dẫn lưu liên tục tính 01 lần/ngày y lệnh; bỏ các lần thừa." },
-  DVKT_HDF_ONLINE_FREQUENCY: { title: DVKT_RULE_CODES.DVKT_HDF_ONLINE_FREQUENCY, todo: "HDF Online chỉ thanh toán tối đa 2 lần trong 3 tháng; rà chỉ định và log máy." },
+  DVKT_HDF_ONLINE_FREQUENCY: { title: DVKT_RULE_CODES.DVKT_HDF_ONLINE_FREQUENCY, todo: "TT39/2024 DM2 mục 4: lọc máu chu kỳ tối đa 1 lần/tháng; kiểm tra các nhánh chỉ định khác, ngày vào viện, ngày thực hiện và hồ sơ. Chỉ sàng lọc, không tính tiền." },
   DVKT_BIOPSY_WITHOUT_PATHOLOGY: { title: DVKT_RULE_CODES.DVKT_BIOPSY_WITHOUT_PATHOLOGY, todo: "Kiểm tra có giải phẫu bệnh/mô bệnh học không; nếu không thì điều chỉnh về giá nội soi không sinh thiết." },
   DVKT_CATHETER_IN_SURGERY: { title: DVKT_RULE_CODES.DVKT_CATHETER_IN_SURGERY, todo: "Đặt sonde bàng quang trong vòng 1 giờ trước/sau phẫu thuật đã nằm trong cơ cấu giá; bỏ dòng riêng." },
   ...Object.fromEntries(CASE_CAP_RULES.map((r) => [r.code, { title: r.label, todo: capNotes[r.topic] }])),
@@ -458,6 +458,23 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder, inter
       for (const y of B) {
         const candidates = A.filter((c) => c.l !== y.l && (rule.same?.(c.k, y.k) ?? true));
         if (!candidates.length) continue;
+        if (rule.id === "DOPPLER_HEART_WITH_CONTRAST_ECHO") {
+          const code = "DVKT_PAIR_" + rule.id;
+          // TT39 DM2 mục 109: cùng thời điểm chỉ định, không phải chỉ cùng ngày.
+          const stamp = (l: ReviewLine) => {
+            const s = l.order_at;
+            return s && validDay(l.order_date) && s.slice(0, 10) === l.order_date && /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2})?$/.test(s) &&
+              Number.isFinite(Date.parse(s.replace(" ", "T") + "Z")) ? (s.length === 16 ? s.replace(" ", "T") + ":00" : s.replace(" ", "T")) : null;
+          };
+          const current = (l: ReviewLine) => validDay(l.admit_date) && l.admit_date >= "2025-01-01" && validDay(l.order_date) && l.order_date >= l.admit_date;
+          const yTime = stamp(y.l);
+          if (!current(y.l) || !yTime) { R.noData(code, "Thiếu ngày vào viện hoặc thời điểm chỉ định hợp lệ theo TT39"); continue; }
+          const x = candidates.find(c => current(c.l) && stamp(c.l) === yTime);
+          if (!x && candidates.some(c => !current(c.l) || !stamp(c.l))) { R.noData(code, "Thiếu thời điểm chỉ định dịch vụ đối chiếu"); continue; }
+          R.ok(code);
+          if (x) out.push(mk(y.l, code, "LOW", "Siêu âm Doppler tim và siêu âm tim cản âm trùng thời điểm chỉ định " + yTime + "; đối chiếu DM2 mục 109 TT39/2024 và hồ sơ, chưa xác định tiền.", null));
+          continue;
+        }
         if (!validDay(y.l.order_date)) { R.noData(`DVKT_PAIR_${rule.id}`, "Thiếu ngày y lệnh hợp lệ để xét cùng ngày"); continue; }
         const x = candidates.find((c) => sameDay(c.l, y.l));
         if (!x && candidates.some((c) => !validDay(c.l.order_date))) { R.noData(`DVKT_PAIR_${rule.id}`, "Thiếu ngày y lệnh của dịch vụ đối chiếu"); continue; }
@@ -520,16 +537,25 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder, inter
     }
   }
 
-  // HDF Online quá 2 lần trong 3 tháng theo mã người bệnh.
+  // TT39 DM2 mục 4: lọc máu chu kỳ tối đa 1 lần/tháng; các nhánh khác cần hồ sơ lâm sàng.
+  // Chỉ sàng lọc ngày thực hiện khác nhau trong cùng tháng lịch; không suy ra chu kỳ/ngoại lệ hoặc tiền.
   const hdf = new Map<string, ReviewLine[]>();
-  for (const l of lines) if (/hdf on ?line|hemodiafiltration offline|sieu loc mau/.test(norm(l))) { if (l.patient_code && l.order_date) R.ok("DVKT_HDF_ONLINE_FREQUENCY"); else R.noData("DVKT_HDF_ONLINE_FREQUENCY", "Thiếu mã người bệnh hoặc ngày y lệnh"); }
-  for (const l of lines) if (l.patient_code && l.order_date && /hdf on ?line|hemodiafiltration offline|sieu loc mau/.test(norm(l))) hdf.set(l.patient_code, [...(hdf.get(l.patient_code) ?? []), l]);
-  for (const ls of hdf.values()) {
-    const days = [...new Map(ls.map((l) => [l.order_date!, l])).values()].sort((a, b) => a.order_date!.localeCompare(b.order_date!));
-    for (let i = 2; i < days.length; i++) {
-      const span = (Date.parse(`${days[i].order_date}T00:00:00Z`) - Date.parse(`${days[i - 2].order_date}T00:00:00Z`)) / 86400000;
-      if (span <= 92) out.push(mk(days[i], "DVKT_HDF_ONLINE_FREQUENCY", "MEDIUM", `HDF Online lần thứ 3 trong ${span} ngày (${days[i - 2].order_date} → ${days[i].order_date}); tối đa 2 lần/3 tháng.`));
+  const hdfCode = "DVKT_HDF_ONLINE_FREQUENCY";
+  for (const l of lines) {
+    if (!/hdf on ?line|hemodiafiltration.*on ?line/.test(norm(l))) continue;
+    const patient = l.patient_code?.trim().toLowerCase();
+    const day = l.exec_date;
+    if (!patient || !validDay(day) || !validDay(l.admit_date) || l.admit_date < "2025-01-01" || day < l.admit_date) {
+      R.noData(hdfCode, "Thiếu mã người bệnh/ngày thực hiện/ngày vào viện theo TT39; không áp hồi tố"); continue;
     }
+    R.ok(hdfCode);
+    const key = JSON.stringify([patient, day.slice(0, 7)]);
+    hdf.set(key, [...(hdf.get(key) ?? []), l]);
+  }
+  for (const ls of hdf.values()) {
+    const sorted = [...ls].sort((a,b) => a.exec_date!.localeCompare(b.exec_date!) || (a.line_id ?? a.case_ref).localeCompare(b.line_id ?? b.case_ref));
+    const days = [...new Map(sorted.map(l => [l.exec_date!, l])).values()];
+    for (const l of days.slice(1)) out.push(mk(l, hdfCode, "LOW", "HDF Online có nhiều ngày thực hiện trong tháng " + l.exec_date!.slice(0,7) + "; DM2 mục 4 TT39/2024 giới hạn 1 lần/tháng cho lọc máu chu kỳ. Cần xác minh chỉ định khác, xét nghiệm và biến chứng; không xác định tiền.", null));
   }
 
   const uniq = new Map<string, FindingDraft>();
