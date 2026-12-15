@@ -17,8 +17,8 @@ describe("PL2 tiền giường", () => {
   });
   it("giường thừa theo TT 39/2024 Điều 4c: ra − vào, chỉ +1 khi tử vong/nặng xin về/chuyển tuyến", () => {
     // vào 10/12, ra 11/12: ngày ra − ngày vào = 1; đề nghị 2 ngày.
-    expect(rules([bed({ ...stay, quantity: 2, treat_result: "1" })])).toContain("BED_STATISTICAL_EXCESS");
-    expect(rules([bed({ ...stay, quantity: 2, discharge_type: "1" })])).toContain("BED_STATISTICAL_EXCESS");
+    expect(rules([bed({ ...stay, quantity: 2, treat_result: "1", discharge_type: "1" })])).toContain("BED_STATISTICAL_EXCESS");
+    expect(rules([bed({ ...stay, quantity: 2, discharge_type: "1" })])).not.toContain("BED_STATISTICAL_EXCESS");
     expect(rules([bed({ ...stay, quantity: 2, treat_result: "5" })])).not.toContain("BED_STATISTICAL_EXCESS");
     expect(rules([bed({ ...stay, quantity: 2, treat_result: "6" })])).not.toContain("BED_STATISTICAL_EXCESS");
     expect(rules([bed({ ...stay, quantity: 2, treat_result: "2", discharge_type: "2" })])).not.toContain("BED_STATISTICAL_EXCESS");
@@ -30,7 +30,7 @@ describe("PL2 tiền giường", () => {
     expect(rules([bed({ admit_at: "2026-12-10T08:00", discharge_at: "2026-12-10T11:30" })])).toEqual(["BED_SHORT_STAY"]);
     const f = run([bed({ admit_at: "2026-12-10T08:00", discharge_at: "2026-12-11T06:00", quantity: 2, pay_ratio: 100 })]);
     expect(f.map((x) => x.rule_code)).toContain("BED_SHORT_STAY");
-    expect(f.find((x) => x.rule_code === "BED_SHORT_STAY")?.amount_at_risk).toBe(200000);
+    expect(f.find((x) => x.rule_code === "BED_SHORT_STAY")?.amount_at_risk).toBeNull();
     expect(rules([bed({ admit_at: "2026-12-10T08:00", discharge_at: "2026-12-11T06:00", quantity: 1 })])).toEqual([]);
   });
   it("băng ca mã K tính nguyên giá", () => {
@@ -114,5 +114,19 @@ describe("tích hợp", () => {
     const r = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
     expect(r).toContain("runInpatientChecks(normLines, { bedsByDept, bedsAt");
     expect(r).toContain("loadBedsByDept");
+  });
+});
+
+describe("bed quantity and eligible department regression", () => {
+  it("raw quantity remains visible at reduced payment ratio without monetary deduction", () => {
+    const f = run([bed({ admit_at: "2026-12-10T08:00", discharge_at: "2026-12-11T10:00", quantity: 3, pay_ratio: 33 })]).find(x => x.rule_code === "BED_STATISTICAL_EXCESS");
+    expect(f?.amount_at_risk).toBeNull();
+    expect(f?.description).toContain("3 (không nhân tỷ lệ)");
+  });
+  it("excludes high-price department with only four hours before testing ceiling", () => {
+    const rows = [bed({ department: "Khoa A", unit_price: 100000, pay_ratio: 100, order_at: "2026-12-10T00:00", result_at: "2026-12-10T09:00" }), bed({ department: "Khoa B", unit_price: 100000, pay_ratio: 100, order_at: "2026-12-10T09:00", result_at: "2026-12-10T18:00" }), bed({ department: "Khoa C", unit_price: 900000, pay_ratio: 0, order_at: "2026-12-10T18:00", result_at: "2026-12-10T22:00" })];
+    const f = run(rows).filter(x => x.rule_code === "BED_MULTI_DEPT_DAY_OVER");
+    expect(f.length).toBeGreaterThan(0);
+    expect(f.reduce((n,x) => n + (x.amount_at_risk ?? 0), 0)).toBe(100000);
   });
 });
