@@ -619,6 +619,12 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
       if (!rule.test(k)) continue;
       // Quy tắc phụ thuộc ICD: ca không có ICD nào thì KHÔNG đủ dữ liệu để kết luận "không có chỉ định".
       if (!codes.length && ICD_NEED.has(rule.id)) { R.noData(`LAB_NEED_${rule.id}`, "Ca không có ICD nên không kết luận được chỉ định"); continue; }
+      if (rule.id === "SCC_NOT_CERVIX_LUNG_CANCER") {
+        const code = "LAB_NEED_" + rule.id;
+        R.noData(code, "Cần mô bệnh học, mục đích xét nghiệm và phiên bản điều kiện thanh toán; ICD chỉ là chỉ báo");
+        if (!rule.satisfied({ codes, names, line: l })) out.push(mk(l, code, "LOW", "SCC: chưa thấy ICD vị trí phù hợp trong dữ liệu nhập; đối chiếu mô bệnh học, mục đích và TT39/2024 DM2 mục 100. Không xác định tiền.", null));
+        continue;
+      }
       R.ok(`LAB_NEED_${rule.id}`);
       if (rule.satisfied({ codes, names, line: l })) continue;
       out.push(mk(l, `LAB_NEED_${rule.id}`, rule.risk, `${rule.label}: ICD của ca ${codes.length ? codes.join(", ") : "(trống)"}; chỉ xét trong dữ liệu đã nhập — dịch vụ/thuốc đi kèm nằm ngoài file hoặc ngoài đợt nhập sẽ không thấy được, cần đối chiếu hồ sơ. Cơ sở: ${rule.basis}.`));
