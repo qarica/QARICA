@@ -1110,6 +1110,10 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "config": "ma_chuyen_de=DV_KH; chi_phi=DV; sai_sot=KH; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_CHEST_DRAIN_REPEAT"
  },
  "DVKT_CORONARY_SUPPORT": { "topic": "DV_DL", "config": "ma_chuyen_de=DV_DL; nguon_1=3.27; pham_vi=cung_ca; chi_kiem_tra_du_lieu=true" },
+ "DVKT_RESP_BED_DAYS": { "topic": "DV_KC", "config": "ma_chuyen_de=DV_KC; nguon_1=3.18; pham_vi=ma_lk; chi_kiem_tra_du_lieu=true" },
+ "DVKT_VENT_BOUNDARY_HOURS": { "topic": "DV_KC", "config": "ma_chuyen_de=DV_KC; nguon_1=3.43; pham_vi=ma_lk; chi_kiem_tra_du_lieu=true" },
+ "DVKT_COMPLEX_RF_RECORD": { "topic": "DV_DL", "config": "ma_chuyen_de=DV_DL; nguon_1=3.86; pham_vi=ma_lk; chi_kiem_tra_du_lieu=true" },
+ "DVKT_BLADDER_RECORD": { "topic": "DV_DL", "config": "ma_chuyen_de=DV_DL; nguon_1=3.93; pham_vi=ma_lk; chi_kiem_tra_du_lieu=true" },
  "DVKT_REHAB_DAILY": { "topic": "DV_KC", "config": "ma_chuyen_de=DV_KC; nguon_1=3.7,3.101; pham_vi=ma_lk_ngay_th_yl; don_vi=ma_khac_nhau; tong=6; vltl=4; khac=3" },
  "DVKT_SWALLOW_VISIT_COUNT": { "topic": "DV_KC", "config": "ma_chuyen_de=DV_KC; nguon_1=3.78; pham_vi=ma_lk; don_vi=lan; nguong_doi_chieu=5" },
  "DVKT_SWALLOW_SUPPORT": { "topic": "DV_DL", "config": "ma_chuyen_de=DV_DL; nguon_1=3.78; pham_vi=cung_ca; chi_kiem_tra_du_lieu=true" },

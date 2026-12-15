@@ -17,8 +17,13 @@ const QD3556 = "QĐ 3556/QĐ-BYT ngày 18/11/2026 (sửa QĐ 3176, 4750, 130) �
 const TT20 = "TT 20/2022/TT-BYT (danh mục thuốc BHYT)";
 const QD1804 = "QĐ 1804/QĐ-BYT ngày 19/6/2026";
 export const RULE_LEGAL: Record<string, LegalBasis[]> = {
+  DVKT_COMPLEX_RF_RECORD: [{ kind: "LAW", verification: "PARTIAL", source: "17/VBHN-BYT", clause: "Danh mục 2, mục 7", effective_from: "2025-01-01", note: "Đã đọc mục trong văn bản hợp nhất. Chưa đủ dữ liệu tự xác định toàn bộ điều kiện, ngoại lệ và thời kỳ áp dụng cho từng hồ sơ." }],
+  DVKT_BLADDER_RECORD: [{ kind: "LAW", verification: "PARTIAL", source: "17/VBHN-BYT", clause: "Danh mục 2, mục 41", effective_from: "2025-01-01", note: "Đã đọc mục trong văn bản hợp nhất. Chưa đủ dữ liệu tự xác định toàn bộ điều kiện, ngoại lệ và thời kỳ áp dụng cho từng hồ sơ." }],
+  DVKT_BURN_BATH_OVER_CASE_CAP: [{ kind: "LAW", verification: "PARTIAL", source: "17/VBHN-BYT", clause: "Danh mục 1, mục 2", effective_from: "2025-01-01", note: "Đã đọc mục trong văn bản hợp nhất. Chưa đủ dữ liệu tự xác định toàn bộ điều kiện, ngoại lệ và thời kỳ áp dụng cho từng hồ sơ." }],
+  DVKT_WHIRLPOOL_OVER_CASE_CAP: [{ kind: "LAW", verification: "PARTIAL", source: "17/VBHN-BYT", clause: "Danh mục 2, mục 40", effective_from: "2025-01-01", note: "Đã đọc mục trong văn bản hợp nhất. Chưa đủ dữ liệu tự xác định toàn bộ điều kiện, ngoại lệ và thời kỳ áp dụng cho từng hồ sơ." }],
+  DVKT_JOINT_INJECTION_OVER_CASE_CAP: [{ kind: "LAW", verification: "PARTIAL", source: "17/VBHN-BYT", clause: "Danh mục 2, mục 13", effective_from: "2025-01-01", note: "Đã đọc mục trong văn bản hợp nhất. Chưa đủ dữ liệu tự xác định toàn bộ điều kiện, ngoại lệ và thời kỳ áp dụng cho từng hồ sơ." }],
   DVKT_REHAB_DAILY: [
-    { kind: "LAW", verification: "PARTIAL", source: "17/VBHN-BYT và bảng tổng hợp điều kiện DVKT", clause: "Danh mục 2, mục 18", effective_from: "2025-01-01", note: "Bản OCR đọc được 4 và 3, mốc tổng 6 từ bảng đối chiếu và chuyên đề 3.7. Đếm mã khác nhau để sàng lọc, chưa xác minh ngoại lệ và cách xử lý lặp." },
+    { kind: "LAW", verification: "PARTIAL", source: "17/VBHN-BYT và phụ lục TT 39/2024/TT-BYT trang 13", clause: "Danh mục 2, mục 18", effective_from: "2025-01-01", note: "Đã đối chiếu trực tiếp cả ba ngưỡng tổng 6, vật lý trị liệu 4, khác 3 theo ngày. Đếm mã khác nhau để sàng lọc, chưa xác minh ngoại lệ và cách xử lý lặp." },
     { kind: "LAW", verification: "ORIGINAL_READ", source: "TT 25/2026/TT-BYT", clause: "Điều 3 khoản 1 và Điều 6 khoản 2", effective_from: "2026-07-01", note: "Phụ lục 01 TT 23/2024 áp dụng đến hết 31/12/2027. Chỉ xác minh kỳ danh mục." },
   ],
   DVKT_SWALLOW_VISIT_COUNT: [{ kind: "LAW", verification: "PARTIAL", source: "17/VBHN-BYT, hợp nhất TT 35/2016/TT-BYT và các sửa đổi", clause: "Danh mục 2, mục 39", effective_from: "2025-01-01", note: "Đối chiếu bản OCR và bảng điều kiện DVKT của đơn vị. Mốc áp dụng bản hợp nhất trong bộ kiểm tra. Chưa xác minh đủ ngoại lệ, mã dịch vụ và sửa đổi sau đó." }],
