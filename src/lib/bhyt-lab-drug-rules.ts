@@ -228,7 +228,7 @@ export const LAB_DRUG_RULE_CODES: Record<string, string> = {
   DRUG_SAFETY_AGE: "Độ tuổi không phù hợp sử dụng thuốc",
   DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE: "Kháng sinh ngoại trú cấp nhiều đợt trong quý (cảnh báo chuyên môn)",
   DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION: "Esomeprazol không đúng điều kiện thanh toán (hồi sức / người lớn loét–trào ngược–Zollinger-Ellison / trẻ ≤12 tuổi trào ngược)",
-  DRUG_SAFETY_PAIR: "Cặp thuốc tương tác chống chỉ định trong cùng ngày y lệnh",
+  DRUG_SAFETY_PAIR: "Cặp thuốc tương tác chống chỉ định cùng ngày y lệnh hoặc khoảng ngày kê dùng giao nhau",
   DRUG_AGE_MAX_DIACEREIN: "Diacerein cho người bệnh từ 65 tuổi trở lên",
   DRUG_AGE_COLISTIN_UNDER_2_MONTHS: "Colistin cho trẻ dưới 02 tháng tuổi",
   DRUG_DOSE_OVER_LABEL_MAX: "Liều thuốc vượt liều tối đa theo hướng dẫn sử dụng (Amlodipin, Meloxicam, Saxagliptin theo ngày; Azithromycin theo đợt)",
@@ -277,7 +277,7 @@ export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }
   DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION: { title: LAB_DRUG_RULE_CODES.DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION, todo: "TT 20/2022 (PL I) + chuyên đề PL7 #27: thanh toán khi nằm giường hồi sức tích cực, hoặc người lớn có loét dạ dày–tá tràng/trào ngược/Zollinger-Ellison, hoặc trẻ ≤12 tuổi có trào ngược dạ dày–thực quản. QARICA nhận hồi sức qua tên dòng giường; không thấy dòng giường hồi sức không đồng nghĩa không nằm hồi sức nếu file thiếu dòng giường. Cảnh báo cần đối chiếu, không kết luận xuất toán." },
   DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE: { title: LAB_DRUG_RULE_CODES.DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE, todo: "Nguồn 3 STT 38: danh sách người bệnh ngoại trú cấp kháng sinh từ 2 đợt trong quý để rà soát chuyên môn. Không giảm trừ, không số tiền. Chỉ so các ca có trong file đang rà (không thấy đợt ở file khác)." },
   DRUG_SAFETY_AGE: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_AGE, todo: "Thuốc không dùng cho trẻ dưới độ tuổi quy định (PL2). Kiểm tra ngày sinh và y lệnh." },
-  DRUG_SAFETY_PAIR: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_PAIR, todo: "Hai thuốc chống chỉ định phối hợp cùng ngày y lệnh (QĐ 5948/QĐ-BYT Bảng 3.1; một số cặp từ Phụ lục 3 của khoa Dược). Mức CAO: chống chỉ định phối hợp không kèm điều kiện. Mức TRUNG BÌNH: văn bản chỉ chống chỉ định ở bệnh nhân/chỉ định/đường dùng cụ thể — đọc cột xử trí của STT tương ứng. Rà đơn và điều chỉnh, hoặc giải trình lợi ích/nguy cơ trong hồ sơ." },
+  DRUG_SAFETY_PAIR: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_PAIR, todo: "Hai thuốc chống chỉ định phối hợp cùng ngày y lệnh hoặc khoảng ngày kê dùng ngoại trú giao nhau (QĐ 5948/QĐ-BYT Bảng 3.1; một số cặp từ Phụ lục 3 của khoa Dược). Mức CAO: cặp cùng ngày y lệnh chống chỉ định không kèm điều kiện. Mức TRUNG BÌNH: khoảng ngày kê dùng giao nhau chưa xác nhận dùng thực tế, hoặc văn bản chỉ chống chỉ định ở bệnh nhân/chỉ định/đường dùng cụ thể — đọc cột xử trí của STT tương ứng. Rà đơn và điều chỉnh, hoặc giải trình lợi ích/nguy cơ trong hồ sơ." },
   DRUG_DOSE_OVER_LABEL_MAX: { title: LAB_DRUG_RULE_CODES.DRUG_DOSE_OVER_LABEL_MAX, todo: "HDSD/Dược thư: Amlodipin ≤ 10 mg/ngày, Meloxicam ≤ 15 mg/ngày, Saxagliptin ≤ 5 mg/ngày; Azithromycin ≤ 1.500 mg/đợt điều trị (chuyên đề TH_TP1/19/25/3). Chỉ tính khi tên thuốc có một hàm lượng mg, có số lượng và số ngày dùng; thuốc phối hợp bị loại. Không quy ra tiền." },
   DRUG_AGE_COLISTIN_UNDER_2_MONTHS: { title: LAB_DRUG_RULE_CODES.DRUG_AGE_COLISTIN_UNDER_2_MONTHS, todo: "HDSD: Colistin chống chỉ định cho trẻ < 02 tháng tuổi (chuyên đề tth TH.SC.0048, chưa đủ căn cứ pháp lý). Tuổi tính THEO THÁNG từ ngày sinh và ngày y lệnh; thiếu ngày sinh thì không kết luận." },
   DRUG_AGE_MAX_DIACEREIN: { title: LAB_DRUG_RULE_CODES.DRUG_AGE_MAX_DIACEREIN, todo: "Công văn 5543/QLD-ĐK: không dùng diacerein cho người từ 65 tuổi trở lên." },
@@ -343,6 +343,24 @@ export function buildInteractionIngredientIndex(items: readonly InteractionCatal
     sets.set(code, values);
   }
   return new Map([...sets].map(([code, values]) => [code, values.size === 1 ? [...values][0] : null]));
+}
+
+/** Prescribed outpatient exposure only. SO_NGAY_DUNG_THUOC is not actual administration.
+ * Never infer an inpatient exposure window from quantity or duration; never span encounters here.
+ */
+function prescribedInteractionWindow(l: ReviewLine): { start: number; end: number } | null {
+  if (!["EXAM", "OUTPATIENT", "CHRONIC_VISIT", "MEDICATION_ONLY"].includes(visitKind(l.visit_type))) return null;
+  if (!l.order_date || !/^\d{4}-\d{2}-\d{2}/.test(l.order_date)) return null;
+  const day = l.order_date.slice(0, 10);
+  const start = dayNum(day);
+  if (!Number.isFinite(start) || new Date(start * 86400000).toISOString().slice(0, 10) !== day) return null;
+  const days = l.drug_days;
+  if (typeof days !== "number" || !Number.isSafeInteger(days) || days < 1 || days > 366) return null;
+  return { start, end: start + days - 1 };
+}
+function prescribedInteractionOverlap(a: ReviewLine, b: ReviewLine): boolean | null {
+  const x = prescribedInteractionWindow(a), y = prescribedInteractionWindow(b);
+  return x && y ? x.start <= y.end && y.start <= x.end : null;
 }
 
 export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, interactionItems: readonly InteractionCatalogItem[] = []): FindingDraft[] {
@@ -577,12 +595,19 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
       for (const y of B) {
         if (!y.l.order_date) { R.noData("DRUG_SAFETY_PAIR", "Thiếu ngày y lệnh để xét dùng cùng ngày"); continue; }
         R.ok("DRUG_SAFETY_PAIR");
-        const x = A.find((c) => c.l !== y.l && sameDay(c.l, y.l)); if (!x) continue;
+        const candidates = A.filter(c => c.l !== y.l);
+        const same = candidates.find(c => sameDay(c.l, y.l));
+        const x = same ?? candidates.find(c => prescribedInteractionOverlap(c.l, y.l) === true);
+        if (!x) {
+          if (candidates.some(c => prescribedInteractionOverlap(c.l, y.l) === null)) R.noData("DRUG_SAFETY_PAIR", "Khác ngày y lệnh: thiếu khoảng ngày dùng thuốc ngoại trú đáng tin cậy; chưa đánh giá được giao nhau");
+          continue;
+        }
+        const timing = same ? "cùng ngày y lệnh" : "có khoảng ngày kê dùng ngoại trú giao nhau (chưa xác nhận dùng thực tế)";
         const basis = p.stt ? `QĐ 5948/QĐ-BYT Bảng 3.1 STT ${p.stt}` : "Phụ lục 3 cảnh báo tương tác thuốc";
         const why = p.why ? ` Hậu quả: ${p.why}` : "";
         out.push(p.cond
-          ? mk(y.l, "DRUG_SAFETY_PAIR", "MEDIUM", `${p.b.join(" + ")} dùng cùng ngày với ${x.l.item_name ?? p.a.join(" + ")}: cặp chỉ chống chỉ định trong một số trường hợp cụ thể (bệnh nhân/chỉ định/đường dùng) — đối chiếu hồ sơ.${why} Cơ sở: ${basis}.`, null)
-          : mk(y.l, "DRUG_SAFETY_PAIR", "HIGH", `${p.b.join(" + ")} dùng cùng ngày với ${x.l.item_name ?? p.a.join(" + ")}: cặp chống chỉ định phối hợp.${why} Cơ sở: ${basis}.`, null));
+          ? mk(y.l, "DRUG_SAFETY_PAIR", "MEDIUM", `${p.b.join(" + ")} ${timing} với ${x.l.item_name ?? p.a.join(" + ")}: cặp chỉ chống chỉ định trong một số trường hợp cụ thể (bệnh nhân/chỉ định/đường dùng) — đối chiếu hồ sơ.${why} Cơ sở: ${basis}.`, null)
+          : mk(y.l, "DRUG_SAFETY_PAIR", same ? "HIGH" : "MEDIUM", `${p.b.join(" + ")} ${timing} với ${x.l.item_name ?? p.a.join(" + ")}: cặp chống chỉ định phối hợp.${why} Cơ sở: ${basis}.`, null));
       }
     }
 
