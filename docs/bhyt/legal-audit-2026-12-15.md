@@ -72,3 +72,18 @@ Nguồn chính thức: TT24/2025/TT-BYT https://datafiles.chinhphu.vn/cpp/files/
 | REF_VTYT_OVER_LIMIT | PENDING: định mức nội bộ không tự động là điều kiện BHYT; cần từng mã và nguồn. |
 
 Không sửa logic ở đợt tài liệu này; không đánh dấu VERIFIED toàn diện. Cần xác nhận phương thức mua sắm HĐIII, danh mục đã gửi BHXH, giá mua/giá BH và bằng chứng từng lần DVKT trước nghiệm thu.
+
+
+## Đợt 5 — Giới hạn kê đơn ngoại trú
+
+Nguồn chính thức đã mở ngày 15/12/2026: TT26/2025/TT-BYT https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/7/26-byt.pdf (trang 4–6, ảnh trang 4 và 6 đọc được, ảnh trang 5 lỗi nhưng trích xuất nội dung đọc được); hiệu lực 01/07/2025 theo https://vanban.chinhphu.vn/?classid=1&docid=214386&pageid=27160&typegroupid=6. TT55/2025/TT-BYT https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/55-byt.pdf (ảnh trang 6–7 đã đối chiếu); hiệu lực 01/03/2026 theo https://vanban.chinhphu.vn/?classid=0&docid=216450&pageid=27160.
+
+| Mã / trường hợp | Căn cứ | Kết quả |
+|---|---|---|
+| ADMIN_DRUG_DAYS_OVER_LIMIT | TT26 Điều 6 khoản 8 | PARTIAL: ngưỡng 30/90 ngày, phụ thuộc Phụ lục VII và lâm sàng; chưa kiểm kê toàn bộ ICD. |
+| Thuốc gây nghiện | TT26 Điều 7.2, Điều 8.1 | GAP: cấp tính 7 ngày; giảm đau ung thư 30 ngày chia 3 đợt tối đa 10 ngày/đợt. Cần nhóm thuốc và hồ sơ chỉ định. |
+| Hướng thần, tiền chất | TT26 Điều 9.2–3 | GAP: cấp tính 10 ngày, điều trị dài ngày 30 ngày; không dùng ICD mạn tính để tự cho phép 90 ngày. |
+| Thuốc thang | TT55 Điều 8.7a | PARTIAL: 30 ngày hoặc theo hướng dẫn có thẩm quyền; cấp tính hoặc chứa vị thuốc từ dược liệu độc 5 ngày. |
+| Thuốc cổ truyền dạng bào chế, thuốc dược liệu | TT55 Điều 8.7a | PARTIAL: tối đa 90 ngày theo lâm sàng. |
+
+Commit 401d36d92b471efa6c132fcd15ebdce3b71f640e đã chuyển cảnh báo ADMIN_DRUG_DAYS_OVER_LIMIT sang không tiền và mức LOW; chưa xác minh CI/manifest. Không đồng nhất giới hạn chuyên môn với căn cứ giảm trừ BHYT. Cần phân loại thuốc theo danh mục chính thức, ngày kê đơn và quy định từng thời kỳ (TT44/2018 trước TT55), kiểm kê toàn bộ Phụ lục VII, kiểm tra ngoại lệ và test biên. Chưa kiểm chứng bản CV9229/BYT-BH trong lượt này, chưa xác nhận đầy đủ sửa đổi đến 15/12/2026. Không nâng VERIFIED, không thay đổi Production.
