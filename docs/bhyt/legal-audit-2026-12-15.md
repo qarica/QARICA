@@ -197,3 +197,9 @@ Nguồn chỉ mục chính thức: https://vanban.chinhphu.vn/?docid=212220&page
 | Đặt nội khí quản hai nòng | TT39 phụ lục, STT sửa đổi 8, mục 10: ho máu một bên hoặc nghi ngờ, phẫu thuật lồng ngực, rửa phổi toàn bộ/nội soi màng phổi | PARTIAL |
 
 Đã đọc 25 bản ghi đầu theo tên, đối chiếu bước đầu 4 mục; 21 mục còn lại trong lô và 78 mục chưa đọc cần xử lý tiếp. Không nâng VERIFIED, không sửa runtime hoặc dữ liệu Production. Cần lấy đủ danh sách đã duyệt, ánh xạ rule, điều khoản trực tiếp, thời điểm hiệu lực, ngoại lệ, test, căn cứ tiền riêng.
+
+
+## Đợt 10 — Kiểm soát hiệu lực và bãi bỏ điều kiện DVKT
+Đối chiếu 15/12/2026: khoản 2 Điều 2 TT39/2024 bãi bỏ mục 14 Danh mục 1 và các mục 12, 37, 50 Danh mục 2 của TT35/2016, từ 01/01/2025. Nguồn toàn văn thứ cấp: https://hethongphapluat.com/thong-tu-39-2024-tt-byt-sua-doi-thong-tu-35-2016-tt-byt-ve-danh-muc-va-ty-le-dieu-kien-thanh-toan-doi-voi-dich-vu-ky-thuat-y-te-thuoc-pham-vi-duoc-huong-cua-nguoi-tham-gia-bao-hiem-y-te-do-bo-truong-bo-y-te-ban-hanh.html ; https://luatvietnam.vn/y-te/van-ban-hop-nhat-17-vbhn-byt-2024-hop-nhat-thong-tu-ban-hanh-danh-muc-dieu-kien-thanh-toan-dich-vu-ky-thuat-y-te-thuoc-bhyt-383230-d5.html . Chưa xác minh tên tương ứng của cả bốn mục từ bản gốc theo lịch sử sửa đổi, không tự ánh xạ bằng STT danh mục mới.
+
+GAP: https://vanban.org/van-ban/thong-tu-35-2016-tt-byt-danh-muc-ty-le-dieu-kien-thanh-toan-dich-vu-ky-thuat liệt kê TT18/2025/TT-BYT hiệu lực 01/07/2025 trong lịch sử sửa đổi, chưa hợp nhất. Cần xác minh phạm vi sửa đổi từ nguồn chính thức, không dùng VBHN17 như nguồn duy nhất cho kỳ 2026. Chưa nâng VERIFIED, chưa sửa rule, chưa xác định tập ứng viên là danh sách 103 được duyệt. Giữ DRAFT và không thay đổi Production.
