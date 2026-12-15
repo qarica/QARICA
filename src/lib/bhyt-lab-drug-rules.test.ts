@@ -82,8 +82,34 @@ describe("PL7 thuốc", () => {
   it("chỉ định ICD: glucosamin chỉ thoái hóa khớp gối; amoxicilin+sulbactam chỉ viêm phổi/tai giữa", () => {
     expect(rules([L("Glucosamin 1500mg", { icd: "M54.5" })])).toContain("DRUG_INDIC_GLUCOSAMINE_NOT_KNEE_OA");
     expect(rules([L("Glucosamin 1500mg", { icd: "M17.1" })])).not.toContain("DRUG_INDIC_GLUCOSAMINE_NOT_KNEE_OA");
-    expect(rules([L("Amoxicillin + sulbactam 1,5g", { icd: "J18.9" })])).not.toContain("DRUG_INDIC_AMOXICILLIN_SULBACTAM_INJ");
-    expect(rules([L("Amoxicillin + sulbactam 1,5g", { icd: "K29" })])).toContain("DRUG_INDIC_AMOXICILLIN_SULBACTAM_INJ");
+    expect(rules([L("Amoxicillin + sulbactam 1,5g tiêm", { icd: "J18.9" })])).not.toContain("DRUG_INDIC_AMOXICILLIN_SULBACTAM_INJ");
+    expect(rules([L("Amoxicillin + sulbactam 1,5g tiêm", { icd: "K29" })])).toContain("DRUG_INDIC_AMOXICILLIN_SULBACTAM_INJ");
+  });
+  it("ba điều kiện thuốc chỉ áp đường tiêm; không tự tính tiền hoặc suy đường dùng từ hàm lượng", () => {
+    for (const [name, code, good] of [
+      ["Amoxicillin + sulbactam", "AMOXICILLIN_SULBACTAM_INJ", "J18.9"],
+      ["Piracetam", "PIRACETAM_INJ_NOT_MYOCLONUS", "G25.3"],
+      ["Vinpocetin", "VINPOCETINE_NOT_VASCULAR_DEMENTIA", "F01.9"],
+    ]) {
+      const id = "DRUG_INDIC_" + code;
+      const f = runLabDrugChecks([L(name + " tiêm", { icd: "K29" })] as never).find(x => x.rule_code === id);
+      expect(f, id).toBeDefined();
+      expect(f?.amount_at_risk, id).toBeNull();
+      for (const suffix of [" viên uống", " 500mg"]) expect(rules([L(name + suffix, { icd: "K29" })])).not.toContain(id);
+      expect(rules([L(name + " tiêm", { icd: good })])).not.toContain(id);
+    }
+  });
+  it("ICD tuần hoàn hoặc phình động mạch không tự chứng minh chỉ định thuốc", () => {
+    for (const [name, icd, id] of [
+      ["Acid thioctic", "E11.5", "THIOCTIC_NOT_DIABETIC_NEUROPATHY"],
+      ["Nimodipin", "I67.1", "NIMODIPINE_NOT_SAH"],
+      ["Vinpocetin tiêm", "I69", "VINPOCETINE_NOT_VASCULAR_DEMENTIA"],
+      ["Esomeprazol 40mg", "K29.7", "ESOMEPRAZOLE_PAYMENT_CONDITION"],
+    ]) {
+      const f = runLabDrugChecks([L(name, { icd })] as never).find(x => x.rule_code === "DRUG_INDIC_" + id);
+      expect(f, id).toBeDefined();
+      expect(f?.amount_at_risk, id).toBeNull();
+    }
   });
   it("PL7 #9/#2: ampicilin+sulbactam và cefotaxim cần ICD nhiễm khuẩn (khác hoạt chất amoxicilin+sulbactam); ca có phẫu thuật bị bỏ qua", () => {
     expect(rules([L("Ampicilin + sulbactam 1,5g", { icd: "K29" })])).toContain("DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION");
