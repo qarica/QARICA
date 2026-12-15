@@ -207,3 +207,16 @@ GAP: https://vanban.org/van-ban/thong-tu-35-2016-tt-byt-danh-muc-ty-le-dieu-kien
 
 ## Đợt 11 — Xác định phạm vi TT18/2025
 Đối chiếu CSDL quốc gia: https://vbpl.moj.gov.vn/nganhangnhanuoc/Pages/vbpq-luocdo.aspx?ItemID=115653 và trích xuất trang 3 văn bản https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/179250/VanBanGoc_660827.pdf#page=3 ; đối chiếu HTML Điều 4: https://hethongphapluat.com/thong-tu-18-2025-tt-byt-quy-dinh-ve-phan-dinh-tham-quyen-cua-chinh-quyen-dia-phuong-02-cap-va-phan-cap-trong-linh-vuc-kham-benh-chua-benh-do-bo-truong-bo-y-te-ban-hanh/dieu-4 . Điều 4 khoản 3 điểm b thay thuật ngữ huyện đảo thành đặc khu tại điểm đ khoản 2 cột điều kiện thanh toán STT15 Danh mục 1 (phẫu thuật nội soi có Robot). Điều 4 khoản 1–2: hiệu lực 01/07/2025, quy định hết hiệu lực 01/03/2027; cần theo dõi sửa đổi tiếp và không tự suy điều kiện sau thời điểm đó. Không có căn cứ từ thay đổi này để sửa hàng loạt điều kiện DVKT. Mở PDF/screenshot thất bại, chưa xác nhận hình ảnh bản ký; PARTIAL. TT39 có điều khoản chuyển tiếp ca vào viện trước hiệu lực, ra viện sau hiệu lực, áp dụng văn bản trước đó: https://vanban.org/van-ban/thong-tu-39-2024-tt-byt-sua-doi-35-2016-tt-byt-danh-muc-ty-le-dieu-kien . Chưa xác định tên bốn mục bị bãi bỏ do không mở được toàn văn danh mục gốc. Không nâng VERIFIED, không đổi runtime/Production.
+
+
+## Đợt 12 — Ánh xạ chính xác bốn mục bị bãi bỏ
+Nguồn toàn văn gốc chính thức (HTML, CSDL quốc gia về VBPL): https://vbpl.moj.gov.vn/bocongthuong/Pages/vbpq-toanvan.aspx?ItemID=115653 ; khoản 2 Điều 2 TT39/2024: https://vanban.org/van-ban/thong-tu-39-2024-tt-byt-sua-doi-35-2016-tt-byt-danh-muc-ty-le-dieu-kien/dieu-2 ; chỉ mục chính thức TT39: https://vanban.chinhphu.vn/?classid=0&docid=211771&pageid=27160 .
+
+| Mục gốc TT35 | DVKT | Hệ quả rà soát |
+|---|---|---|
+| DM1 STT14 | Phẫu thuật thể thủy tinh bằng phaco/femtosecond | Không áp điều kiện riêng cũ về thị lực, cơ sở, người thực hiện và giá tương đương từ mục bị bãi bỏ cho ca thuộc TT39; rà căn cứ hiện hành riêng |
+| DM2 STT12 | Nội soi khớp | Không áp điều kiện hạng BV/chứng chỉ từ mục bị bãi bỏ; kiểm tra phạm vi hành nghề và danh mục được duyệt theo quy định riêng |
+| DM2 STT37 | Tập tri giác và nhận thức | Không dùng giới hạn 10 ngày/đợt từ STT37; STT26 trong bản gốc là mục khác (10 lần/đợt), phải kiểm tra lịch sử sửa đổi và điều kiện hiện hành riêng |
+| DM2 STT50 | Siêu âm tim khác | Không áp yêu cầu bằng cấp/chứng chỉ riêng từ mục bị bãi bỏ; không suy rằng không cần phạm vi hành nghề |
+
+Rà chuỗi tên DVKT trong bhyt-pttt-cdha-rules.ts, bhyt-reference-rules.ts, bhyt-dvkt-rules.ts và bhyt-rule-meta.ts tại HEAD 36093625: chưa thấy rule trực tiếp chứa bốn điều kiện cũ. Có DOPPLER_HEART_WITH_CONTRAST_ECHO (TT39) và RETROBULBAR_INJECTION_WITH_EYE_SURGERY (QĐ3906/4068), là điều kiện khác, không tự xóa. Kiểm tra chuỗi tên không chứng minh toàn runtime sạch; cần rà rule tổng quát, cấu hình tổ chức, dữ liệu danh mục, test và bản hợp nhất hiện hành. Xác nhận tên bốn mục trên HTML chính thức; chưa đối chiếu bản ký TT39 hoặc toàn bộ lịch sử giữa TT35 và TT39, không nâng VERIFIED toàn chuyên đề. Không đổi runtime/Production.
