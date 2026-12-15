@@ -220,3 +220,16 @@ Nguồn toàn văn gốc chính thức (HTML, CSDL quốc gia về VBPL): https:
 | DM2 STT50 | Siêu âm tim khác | Không áp yêu cầu bằng cấp/chứng chỉ riêng từ mục bị bãi bỏ; không suy rằng không cần phạm vi hành nghề |
 
 Rà chuỗi tên DVKT trong bhyt-pttt-cdha-rules.ts, bhyt-reference-rules.ts, bhyt-dvkt-rules.ts và bhyt-rule-meta.ts tại HEAD 36093625: chưa thấy rule trực tiếp chứa bốn điều kiện cũ. Có DOPPLER_HEART_WITH_CONTRAST_ECHO (TT39) và RETROBULBAR_INJECTION_WITH_EYE_SURGERY (QĐ3906/4068), là điều kiện khác, không tự xóa. Kiểm tra chuỗi tên không chứng minh toàn runtime sạch; cần rà rule tổng quát, cấu hình tổ chức, dữ liệu danh mục, test và bản hợp nhất hiện hành. Xác nhận tên bốn mục trên HTML chính thức; chưa đối chiếu bản ký TT39 hoặc toàn bộ lịch sử giữa TT35 và TT39, không nâng VERIFIED toàn chuyên đề. Không đổi runtime/Production.
+
+
+## Đợt 13 — Đối chiếu bốn chuyên đề DVKT bổ sung
+Nguồn chính thức HTML TT35: https://vbpl.moj.gov.vn/bocongthuong/Pages/vbpq-toanvan.aspx?ItemID=115653 (Điều 2–3); chỉ mục VBHN17: https://chinhphu.vn/?docid=212220&pageid=27160 ; bản HTML hợp nhất thứ cấp: https://thuvienphapluat.vn/van-ban/Bao-hiem/Van-ban-hop-nhat-17-VBHN-BYT-2024-Thong-tu-dieu-kien-thanh-toan-dich-vu-ky-thuat-y-te-bao-hiem-638186.aspx . Đối chiếu dữ liệu 25 bản ghi đã đọc ở đợt 9 với Danh mục 2:
+
+| Chuyên đề | STT | Kết quả và dữ liệu cần kiểm tra |
+|---|---|---|
+| Điện di miễn dịch huyết thanh | 67 | PARTIAL: tăng gamma globulin hoặc bệnh globulin miễn dịch đơn dòng; cần chẩn đoán/kết quả xét nghiệm, không suy từ ICD đơn độc |
+| Clostridium nuôi cấy/định danh hoặc C. difficile miễn dịch tự động | 85 | PARTIAL: tiêu chảy nghi C. difficile sau dùng kháng sinh; cần triệu chứng, lịch sử dùng thuốc, đúng phương pháp xét nghiệm |
+| CMV Real-time PCR | 86 | PARTIAL: nghi CMV trong bệnh não/gan/mắt, ghép tạng/tế bào gốc, sốt kéo dài hoặc suy giảm miễn dịch không rõ căn nguyên; cần mục đích và hồ sơ lâm sàng |
+| Điều trị bằng bồn xoáy/bể sục | 40 | PARTIAL/GAP: tối đa 5 lần một lượt KCB đối với Sudeck hoặc mỏm cụt đau; dữ liệu nguồn ghi 'đợt điều trị' khác thuật ngữ hợp nhất, cần ánh xạ lượt KCB và số lần thực tế |
+
+Điều 2–3 TT35: tách tỷ lệ/giá riêng của DM1 khỏi điều kiện DM2; kiểm tra phê duyệt kỹ thuật, quy trình, giá và điều kiện cột 3. DM3 không tự suy thành danh sách cấm hiện hành nếu chưa rà sửa đổi. Không tự tính tiền từ ICD hoặc thiếu dữ liệu. Tiến độ tập ứng viên: đã đối chiếu sơ bộ 8/103 (4 ở đợt 9 + 4 ở đợt 13); chưa xác nhận phạm vi gốc, chưa nghiệm thu VERIFIED. Nguồn hợp nhất là HTML thứ cấp; chưa xác minh bản ký, lịch sử hiệu lực đầy đủ hoặc runtime cho bốn mục. Không thay đổi Production.
