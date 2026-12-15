@@ -915,7 +915,7 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
  },
  "DVKT_PAIR_DOPPLER_HEART_WITH_CONTRAST_ECHO": {
   "topic": "CD_CN",
-  "config": "ma_chuyen_de=CD_CN; chi_phi=CD; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_DOPPLER_HEART_WITH_CONTRAST_ECHO"
+  "config": "ma_chuyen_de=CD_CN; chi_phi=CD; sai_sot=CN; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_thoi_diem_chi_dinh; ma_quy_tac=DVKT_PAIR_DOPPLER_HEART_WITH_CONTRAST_ECHO"
  },
  "DVKT_PAIR_UPPER_ENDOSCOPY_BIOPSY_AND_PLAIN": {
   "topic": "DV_CN",
@@ -1141,7 +1141,7 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
  "DVKT_SLEEP_SUPPORT": { "topic": "DV_DL", "config": "ma_chuyen_de=DV_DL; nguon_1=3.88; pham_vi=cung_ca; chi_kiem_tra_du_lieu=true" },
  "DVKT_HDF_ONLINE_FREQUENCY": {
   "topic": "DV_KC",
-  "config": "ma_chuyen_de=DV_KC; chi_phi=DV; sai_sot=KC; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_HDF_ONLINE_FREQUENCY"
+  "config": "ma_chuyen_de=DV_KC; chi_phi=DV; sai_sot=KC; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=thang_lich_ngay_thuc_hien; ma_quy_tac=DVKT_HDF_ONLINE_FREQUENCY"
  },
  "DVKT_BIOPSY_WITHOUT_PATHOLOGY": {
   "topic": "XN_TK",
