@@ -54,10 +54,12 @@ describe("DVKT cặp không thanh toán đồng thời — mỗi cặp một tes
     const code = `DVKT_PAIR_${id}`;
     it(code, () => {
       // Dòng B đắt hơn A một chút để "cheaper" luôn loại dòng A (giá thấp) hay B được xác định rõ: đặt A rẻ hơn.
-      const la = L(a, { item_code: "A1", unit_price: 100, amount: 100 });
-      const lb = L(b, { item_code: "B1", unit_price: 300, amount: 300 });
+      const timing = id === "DOPPLER_HEART_WITH_CONTRAST_ECHO" ? { admit_date: "2026-12-10", order_at: "2026-12-10T08:00:00" } : {};
+      const la = L(a, { item_code: "A1", unit_price: 100, amount: 100, ...timing });
+      const lb = L(b, { item_code: "B1", unit_price: 300, amount: 300, ...timing });
       const f = run([la, lb]).filter((x) => x.rule_code === code);
       expect(f.length).toBe(1);
+      if (id === "DOPPLER_HEART_WITH_CONTRAST_ECHO") expect(f[0].amount_at_risk).toBeNull();
       // drop "b": bỏ B (300); "cheaper": bỏ dòng giá thấp (A=100).
       expect(f[0].item_code).toBe(drop === "cheaper" ? "A1" : drop === "a" ? "A1" : "B1");
       // Chỉ có một dịch vụ → không bắt.
