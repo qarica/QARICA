@@ -7,7 +7,7 @@ import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 import { PTTT_CDHA_PAIRS, PTTT_CDHA_RULE_CODES, PTTT_CDHA_RULE_GUIDE, runPtttCdhaChecks } from "./bhyt-pttt-cdha-rules";
 import { REFERENCE_RULE_CODES, REFERENCE_RULE_GUIDE } from "./bhyt-reference-rules";
 import { ADMIN_RULE_CODES, ADMIN_RULE_GUIDE, runAdminChecks } from "./bhyt-admin-rules";
-import { LAB_DRUG_RULE_CODES, LAB_DRUG_RULE_GUIDE, runLabDrugChecks } from "./bhyt-lab-drug-rules";
+import { LAB_DRUG_RULE_CODES, LAB_DRUG_RULE_GUIDE, runLabDrugChecks, type InteractionCatalogItem } from "./bhyt-lab-drug-rules";
 import { TENDER_RULE_CODES, TENDER_RULE_GUIDE } from "./bhyt-vtyt-tender-rules";
 import { REFERRAL_RULE_CODES, REFERRAL_RULE_GUIDE } from "./bhyt-referral-one-year";
 
@@ -392,7 +392,7 @@ function reviewRehabDay(group: ReviewLine[], recorder: EvidenceRecorder, out: Fi
   }
 }
 
-export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder): FindingDraft[] {
+export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder, interactionItems: readonly InteractionCatalogItem[] = []): FindingDraft[] {
   const out: FindingDraft[] = [];
   const R = rec ?? new EvidenceRecorder();
   R.ran(...billingPairs.map(r => r.code), ...timeChecks, ...respiratoryCodes, ...manualChecks.map(c => c.code));
@@ -529,5 +529,5 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Find
 
   const uniq = new Map<string, FindingDraft>();
   for (const f of out) { const perLine = f.rule_code === "DVKT_OBSTETRIC_MONITOR_REPEAT" || f.rule_code === "DVKT_CHEST_DRAIN_REPEAT" || f.rule_code === "DVKT_CESAREAN_DRESSING_OVER_3" || CASE_CAP_RULES.some((r) => r.code === f.rule_code); const k = JSON.stringify([f.case_ref.toLowerCase(), f.rule_code, f.item_code.toLowerCase(), f.order_date ?? "", perLine ? f.line_id ?? null : null]); if (!uniq.has(k)) uniq.set(k, f); }
-  return [...uniq.values(), ...rehab, ...runPtttCdhaChecks(lines, R), ...runLabDrugChecks(lines, R), ...runAdminChecks(lines, R)];
+  return [...uniq.values(), ...rehab, ...runPtttCdhaChecks(lines, R), ...runLabDrugChecks(lines, R, interactionItems), ...runAdminChecks(lines, R)];
 }
