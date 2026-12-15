@@ -1,4 +1,5 @@
 "use client";
+import { ManualTopics } from "./bhyt-manual-topics";
 import { SupplementalCheck } from "./bhyt-supplemental-check";
 import { compactEvidence, mergeEvidence, type RuleEvidence } from "@/lib/bhyt-rule-evidence";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -391,6 +392,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
               {pending ? <button type="button" className="button primary" disabled={busy} onClick={() => runImport("commit")}>{pending.kind === "TOPICS" ? `Nạp ${pending.topics.length} chuyên đề` : "Nạp quy tắc chẩn đoán"}</button> : null}
               {preview && !preview.sample ? null : preview ? <button type="button" className="button primary" disabled={busy || !(preview.new_findings ?? preview.findings)} onClick={() => runImport("commit")}>Ghi {preview.new_findings ?? preview.findings} ca từ file vào sổ</button> : null}
             </div>
+            <ManualTopics key={"topics-" + fileVersion} selected={() => fileRef.current?.files?.[0]} />
             <SupplementalCheck key={fileVersion} selected={() => fileRef.current?.files?.[0]} />
             {(detected === "LINES") && (preview || pending) && importFieldsError() ? <p className="tiny" role="status"><strong>Để ghi vào sổ còn thiếu:</strong> {importFieldsError()}</p> : null}
             {progress ? <p className="tiny" role="status" aria-live="polite">{progress}</p> : null}
