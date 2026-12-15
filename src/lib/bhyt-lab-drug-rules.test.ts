@@ -320,3 +320,26 @@ it("stent không suy diễn giảm trừ giữa hai lần can thiệp trong cùn
   const f = runLabDrugChecks([L("Stent mạch vành phủ thuốc", {order_date:"2026-07-01",quantity:1,unit_price:36_000_000,amount:36_000_000}),L("Stent mạch vành phủ thuốc", {order_date:"2026-07-03",quantity:1,unit_price:36_000_000,amount:36_000_000})] as never).find(x=>x.rule_code==="VTYT_STENT_MULTI_PAYMENT");
   expect(f?.amount_at_risk).toBeNull();
 });
+
+describe("TT39 — SCC và khoảng cách xét nghiệm chỉ sàng lọc", () => {
+  it("SCC không tính tiền và không loại ung thư vòm họng chỉ vì ngoài C34/C53", () => {
+    const code = "LAB_NEED_SCC_NOT_CERVIX_LUNG_CANCER";
+    const f = runLabDrugChecks([L("Định lượng SCC", { icd: "J20" })] as never).find(x => x.rule_code === code);
+    expect(f).toBeDefined();
+    expect(f?.amount_at_risk).toBeNull();
+    for (const icd of ["C11", "C15", "C32", "C44", "C53", "C34"]) expect(rules([L("Định lượng SCC", { icd })])).not.toContain(code);
+    expect(rules([L("Định lượng SCC")])).not.toContain(code);
+  });
+  it.each([
+    ["HbA1c", "E11", "LAB_INTERVAL_HBA1C_90D"],
+    ["HBV đo tải lượng", "B18.1", "LAB_INTERVAL_HBV_VIRAL_LOAD_90D"],
+    ["HCV đo tải lượng", "B18.2", "LAB_INTERVAL_HCV_VIRAL_LOAD_140D"],
+    ["Định lượng Ferritin", "Z99.2", "LAB_INTERVAL_DIALYSIS_3M"],
+  ])("%s: khoảng cách ngắn không tự tính tiền", (name, icd, code) => {
+    const rows = [L(name, { icd, case_ref: "A", order_date: "2026-03-01" }), L(name, { icd, case_ref: "B", order_date: "2026-03-20" })];
+    const f = runLabDrugChecks(rows as never).find(x => x.rule_code === code);
+    expect(f).toBeDefined();
+    expect(f?.amount_at_risk).toBeNull();
+    expect(f?.risk_level).toBe("LOW");
+  });
+});
