@@ -106,8 +106,8 @@ export async function runStaffScopeChecksDetailed(lines: ReviewLine[], deps: Sta
         }
         for (const { line: l, byOrderer } of unauthorized) {
           if (byOrderer) count("ASSESSED_BY_ORDERER");
-          findings.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code: "REF_STAFF_OUT_OF_SCOPE", issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: l.amount ?? null,
-            description: `Kỹ thuật "${l.item_name}" ${SCOPE_TEXT}${byOrderer ? " (Dòng không có người thực hiện nên xét theo người chỉ định; cần xác minh người thực hiện thực tế.)" : ""}` });
+          findings.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code: "REF_STAFF_OUT_OF_SCOPE", issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: null,
+            description: `Kỹ thuật "${l.item_name}" ${SCOPE_TEXT} Đối chiếu văn bản cho phép thực hiện, chứng nhận đào tạo và ngoại lệ chuyển tiếp theo TT25/2026; chưa xác định tiền giảm trừ.${byOrderer ? " (Dòng không có người thực hiện nên xét theo người chỉ định; cần xác minh người thực hiện thực tế.)" : ""}` });
         }
       }
     }
