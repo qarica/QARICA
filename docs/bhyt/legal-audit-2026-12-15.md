@@ -87,3 +87,6 @@ Nguồn chính thức đã mở ngày 15/12/2026: TT26/2025/TT-BYT https://dataf
 | Thuốc cổ truyền dạng bào chế, thuốc dược liệu | TT55 Điều 8.7a | PARTIAL: tối đa 90 ngày theo lâm sàng. |
 
 Commit 401d36d92b471efa6c132fcd15ebdce3b71f640e đã chuyển cảnh báo ADMIN_DRUG_DAYS_OVER_LIMIT sang không tiền và mức LOW; chưa xác minh CI/manifest. Không đồng nhất giới hạn chuyên môn với căn cứ giảm trừ BHYT. Cần phân loại thuốc theo danh mục chính thức, ngày kê đơn và quy định từng thời kỳ (TT44/2018 trước TT55), kiểm kê toàn bộ Phụ lục VII, kiểm tra ngoại lệ và test biên. Chưa kiểm chứng bản CV9229/BYT-BH trong lượt này, chưa xác nhận đầy đủ sửa đổi đến 15/12/2026. Không nâng VERIFIED, không thay đổi Production.
+
+### Đối chiếu bổ sung Phụ lục VII — STT 169–252
+Ảnh trang 24–26 PDF TT26 trên Cổng Chính phủ (https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/7/26-byt.pdf) đã đối chiếu với LONG_RX_ICD_PREFIXES trong src/lib/bhyt-admin-rules.ts: 84 mục cuối có mã tương ứng hoặc mã nhóm bao hàm trong danh sách tĩnh. M35.0 và M75.0 có thêm mục nhóm M35 và M75 tại STT 220 và 229; L41.0/.1/.3/.4/.5/.8 nằm trong L41 tại STT 174. Không thay đổi danh sách ở đoạn này. STT 250–251 giữ nguyên Z69.64/Z69.65 theo ảnh văn bản, không tự sửa theo suy đoán ICD. Chưa xác nhận hàm icdMatches ở runtime, điều kiện lâm sàng, các mục 1–168 đầy đủ hoặc lịch sử sửa đổi. Trạng thái PARTIAL.
