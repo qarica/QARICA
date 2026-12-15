@@ -90,3 +90,12 @@ Commit 401d36d92b471efa6c132fcd15ebdce3b71f640e đã chuyển cảnh báo ADMIN_
 
 ### Đối chiếu bổ sung Phụ lục VII — STT 169–252
 Ảnh trang 24–26 PDF TT26 trên Cổng Chính phủ (https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/7/26-byt.pdf) đã đối chiếu với LONG_RX_ICD_PREFIXES trong src/lib/bhyt-admin-rules.ts: 84 mục cuối có mã tương ứng hoặc mã nhóm bao hàm trong danh sách tĩnh. M35.0 và M75.0 có thêm mục nhóm M35 và M75 tại STT 220 và 229; L41.0/.1/.3/.4/.5/.8 nằm trong L41 tại STT 174. Không thay đổi danh sách ở đoạn này. STT 250–251 giữ nguyên Z69.64/Z69.65 theo ảnh văn bản, không tự sửa theo suy đoán ICD. Chưa xác nhận hàm icdMatches ở runtime, điều kiện lâm sàng, các mục 1–168 đầy đủ hoặc lịch sử sửa đổi. Trạng thái PARTIAL.
+
+### Đối chiếu bổ sung Phụ lục VII — STT 1–168
+Nguồn: ảnh PDF TT26 tại https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/7/26-byt.pdf, trang 18–23 (STT 1–168) và trang 26 (STT 252). Đối chiếu tĩnh với LONG_RX_ICD_PREFIXES và LONG_RX_EXCLUDE: 166 mục có mã in trong bảng đều có mã tương ứng hoặc mã nhóm bao hàm; STT 97 (Neuroblastomas) và 138 (nôn chu kỳ) để trống cột ICD, không tự gán mã. Kết hợp lượt trước: 252 mục đã đọc đối chiếu tĩnh, 250 mục có mã tương ứng, 2 mục không có mã in. Chưa phải xác minh đầy đủ điều kiện lâm sàng hoặc độ chính xác runtime.
+
+- STT 39 ghi G70 nên giữ G70 dù STT 80 ghi G70.0; STT 252 ghi Z94 nên giữ Z94 dù STT 118 ghi Z94.7. E26.8 và E27.1 cũng được nhóm E26/E27 bao hàm. Không thu hẹp các nhóm trái với văn bản.
+- STT 30: 10 ngoại lệ E10.0/E10.1 đến E14.0/E14.1 có trong LONG_RX_EXCLUDE.
+- STT 67–68: F70–F79, F80–F89 được biểu diễn bằng F7/F8. icdMatches trong bhyt-review-engine.ts dùng startsWith cho pattern thường, chuẩn hóa mã không dấu chấm nhưng không kiểm tra định dạng; isLongRxIcd có thể nhận chuỗi sai định dạng như F7 hoặc F70XYZ. Cần test và kiểm tra định dạng cục bộ trước khi thay đổi; không sửa hàm dùng chung tùy tiện.
+- STT 4 và các mục có tên bệnh cụ thể: mã ICD chỉ là chỉ báo; không chứng minh phân nhóm lâm sàng, chỉ định thuốc hoặc mức ổn định. Hai mục không mã cần dữ liệu chẩn đoán để rà soát thủ công.
+- Không thay đổi danh mục hay logic trong commit tài liệu này; chưa chạy test/CI, chưa xác nhận bản ký và lịch sử sửa đổi. Giữ PARTIAL, không kết luận xuất toán.
