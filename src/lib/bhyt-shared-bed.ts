@@ -97,11 +97,18 @@ export function runSharedBedChecks(lines: ReviewLine[], isBedLine: (l: ReviewLin
     }
     if (!hits.length) continue;
     const qty = l.quantity ?? null;
-    const sl = qty !== null && qty >= 1 ? hits.slice(0, Math.floor(qty)) : hits;
-    const unit = qty !== null && qty > 0 && qty < 1 ? qty : 1;
+    if (paid !== null && hits.every(h => paid <= h.dc)) continue;
+    // Giới hạn trên cả dòng XML, bao gồm phần ngày lẻ. Không tự chọn ngày ghép 2 hay 3 khi thiếu căn cứ.
+    const capped = qty !== null && Number.isFinite(qty) && qty > 0 && qty < hits.length;
+    const ambiguous = capped && hits.some(h => h.dc !== hits[0].dc);
+    const sl = capped && !ambiguous ? hits.slice(0, Math.ceil(qty)) : hits;
     // Thiếu đơn giá / mức hưởng / tỷ lệ thanh toán / số lượng → không tính tiền (null), không mặc định 100%.
     const missing = [l.unit_price_basis === "BV" ? "đơn giá BHYT (chỉ có giá bệnh viện)" : typeof price !== "number" || !Number.isFinite(price) || price < 0 ? "đơn giá không hợp lệ" : "", l.pay_method && l.pay_method !== "1" ? "phương thức thanh toán phí dịch vụ" : "", rate === null ? "mức hưởng" : "", paid === null ? "tỷ lệ thanh toán" : "", qty === null || !Number.isFinite(qty) || qty <= 0 ? "số lượng không hợp lệ" : ""].filter(Boolean);
-    const calculated = missing.length ? null : sl.reduce((n, h) => n + unit * price! * rate! * Math.max(0, paid! - h.dc), 0);
+    if (ambiguous) missing.push("phân bổ số lượng giữa ngày ghép 2 và ngày ghép từ 3 người");
+    const calculated = missing.length ? null : sl.reduce((n, h, i) => {
+      const units = Math.min(1, qty! - i);
+      return n + units * price! * rate! * Math.max(0, paid! - h.dc);
+    }, 0);
     const refund = calculated !== null && Number.isSafeInteger(Math.round(calculated)) ? calculated : null;
     if (calculated !== null && refund === null) missing.push("kết quả tiền vượt giới hạn số an toàn");
     if (refund !== null && refund <= 0) continue; // bệnh viện đã đề nghị đúng tỷ lệ ghép
@@ -110,7 +117,7 @@ export function runSharedBedChecks(lines: ReviewLine[], isBedLine: (l: ReviewLin
       line_id: l.line_id ?? null, case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code: "BED_SHARED_UNDERPAID_RATIO", issue_type: "KHAC", risk_level: "MEDIUM",
       item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff,
       amount_at_risk: refund === null ? null : Math.round(refund),
-      description: `Mã giường ${l.bed_code} trùng > 4 giờ với người bệnh khác ${sl.length} ngày (${sl.slice(0, 5).map((h) => `${date(h.day)}: ghép ${h.n}`).join("; ")}${sl.length > 5 ? "; …" : ""}) nhưng thanh toán ${paid === null ? "(thiếu tỷ lệ)" : `${Math.round(paid * 100)}%`}; theo CV 644 chỉ ${sl.some((h) => h.n >= 3) ? "50% (ghép 2) hoặc 33% (ghép từ 3)" : "50% (ghép 2)"}. Chưa xét khoa còn giường trống — cần đối chiếu số giường thực kê, CV 644/KT251 và hồ sơ.${missing.length ? ` Chưa tính số tiền vì thiếu: ${missing.join(", ")}.` : ""}`,
+      description: `Mã giường ${l.bed_code} trùng > 4 giờ với người bệnh khác ${hits.length} ngày (${hits.slice(0, 5).map((h) => `${date(h.day)}: ghép ${h.n}`).join("; ")}${hits.length > 5 ? "; …" : ""}) nhưng thanh toán ${paid === null ? "(thiếu tỷ lệ)" : `${Math.round(paid * 100)}%`}; theo CV 644 chỉ ${sl.some((h) => h.n >= 3) ? "50% (ghép 2) hoặc 33% (ghép từ 3)" : "50% (ghép 2)"}. Chưa xét khoa còn giường trống — cần đối chiếu số giường thực kê, CV 644/KT251 và hồ sơ.${missing.length ? ` Chưa tính số tiền vì thiếu: ${missing.join(", ")}.` : ""}`,
     });
   }
   return out;

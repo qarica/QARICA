@@ -115,3 +115,25 @@ describe("shared bed input and split segment regression", () => {
     expect(f.find(x => x.case_ref === "A")?.description).toContain("ghép 2");
   });
 });
+
+describe("Giới hạn tiền ghép theo từng dòng XML", () => {
+  const during = { result_at: "2026-12-12T00:00", quantity: 2 };
+  const other = B({ ...during, case_ref: "B", patient_code: "B" });
+  it.each([[0.5, 60000], [1.5, 180000], [2, 240000]])("hai ngày ghép, đề nghị %s ngày", (quantity, expected) => {
+    const f = run([B({ ...during, quantity }), other]).find(x => x.case_ref === "A");
+    expect(f?.amount_at_risk).toBe(expected);
+  });
+  it("không chọn tùy ý ngày ghép 2 hoặc 3 khi chỉ đề nghị một ngày", () => {
+    const third = B({ case_ref: "C", patient_code: "C" });
+    const f = run([B({ ...during, quantity: 1 }), other, third]).find(x => x.case_ref === "A");
+    expect(f?.amount_at_risk).toBeNull();
+    expect(f?.description).toContain("phân bổ số lượng");
+  });
+  it("đủ hai ngày khác tỷ lệ, cộng phần chênh 67% và 50%", () => {
+    const third = B({ case_ref: "C", patient_code: "C" });
+    expect(run([B(during), other, third]).find(x => x.case_ref === "A")?.amount_at_risk).toBe(280800);
+  });
+  it("đúng tỷ lệ 50% thì không báo dù thiếu giá", () => {
+    expect(run([B({ pay_ratio: 50, unit_price: null }), other]).some(x => x.case_ref === "A")).toBe(false);
+  });
+});
