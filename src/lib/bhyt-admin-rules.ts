@@ -119,7 +119,9 @@ export function runAdminChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Fin
     if (!EXAM.test(norm(l))) continue;
     const who = (l.performing_staff ?? l.ordering_staff ?? "").trim().toLowerCase();
     if (!l.order_date || !who) { R.noData("ADMIN_EXAM_OVER_65_PER_DESK", !l.order_date ? "Công khám thiếu ngày" : "Công khám thiếu người khám"); continue; }
-    R.noData("ADMIN_EXAM_OVER_65_PER_DESK", "Chưa có định danh bàn khám, giờ hoạt động và lịch sử công suất để xác định giảm trừ");
+    // Evidence describes the screening predicate, not a confirmed payment violation.
+    if (qtyOf(l) === null) { R.noData("ADMIN_EXAM_OVER_65_PER_DESK", "Thiếu số lượng lượt khám"); continue; }
+    R.ok("ADMIN_EXAM_OVER_65_PER_DESK");
     const k = `${who}|${(l.department ?? "").toLowerCase()}|${l.order_date}`;
     desks.set(k, [...(desks.get(k) ?? []), l]);
   }
