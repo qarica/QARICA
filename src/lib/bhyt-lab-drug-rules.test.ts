@@ -7,6 +7,23 @@ const L = (name: string, o: object = {}) => ({ case_ref: "LK1", patient_code: "B
 const rules = (l: object[]) => runLabDrugChecks(l as never).map((f) => f.rule_code);
 
 describe("PL6 xét nghiệm", () => {
+  it("7 quy tắc xét nghiệm ưu tiên không tính tiền", () => {
+    const scenarios: [string, object[]][] = [
+      ["LAB_CRP_WITH_PROCALCITONIN", [L("Định lượng CRP/CRPhs"), L("Định lượng Pro-calcitonin [Máu]")]],
+      ["LAB_PROCALCITONIN_OVER_ONCE_PER_DAY", [L("Định lượng Procalcitonin", { quantity: 2, amount: 200 })]],
+      ["LAB_AFB_OVER_2_PER_DAY", [L("Vi khuẩn kháng thuốc nhuộm soi tìm AFB", { quantity: 3, amount: 300 })]],
+      ["LAB_LDL_WITH_LIPID_PANEL", [L("Định lượng Cholesterol toàn phần"), L("Định lượng Triglycerid"), L("Định lượng HDL-C"), L("Định lượng LDL-C")]],
+      ["LAB_GLOBULIN_WITH_PROTEIN_ALBUMIN", [L("Định lượng Protein toàn phần"), L("Định lượng Albumin"), L("Định lượng Globulin")]],
+      ["LAB_BILIRUBIN_INDIRECT_WITH_TOTAL_DIRECT", [L("Định lượng Bilirubin toàn phần"), L("Định lượng Bilirubin trực tiếp"), L("Định lượng Bilirubin gián tiếp")]],
+      ["LAB_AG_RATIO_WITH_ALBUMIN_GLOBULIN", [L("Định lượng Albumin"), L("Định lượng Protein toàn phần"), L("Tỷ lệ A/G")]],
+    ];
+    for (const [code, lines] of scenarios) {
+      const findings = runLabDrugChecks(lines as never).filter(f => f.rule_code === code);
+      expect(findings.length, code).toBeGreaterThan(0);
+      for (const finding of findings) expect(finding.amount_at_risk, code).toBeNull();
+    }
+  });
+
   it("TPTTBM + huyết đồ cùng ngày → bỏ huyết đồ; khác ngày thì không", () => {
     const f = runLabDrugChecks([L("Tổng phân tích tế bào máu ngoại vi"), L("Huyết đồ")] as never);
     expect(f.map((x) => x.rule_code)).toEqual(["LAB_PAIR_CBC_WITH_HEMATOGRAM"]);
