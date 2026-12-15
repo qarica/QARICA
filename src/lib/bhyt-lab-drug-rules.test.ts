@@ -343,3 +343,21 @@ describe("TT39 — SCC và khoảng cách xét nghiệm chỉ sàng lọc", () =
     expect(f?.risk_level).toBe("LOW");
   });
 });
+
+describe("HbA1c interval data integrity", () => {
+  const code = "LAB_INTERVAL_HBA1C_90D";
+  const first = () => L("HbA1c", { case_ref: "A", patient_code: " BN1 ", icd: "E11", order_date: "2026-03-01" });
+  const second = (o: object = {}) => L("HbA1c", { case_ref: "B", patient_code: "bn1", icd: "E11", order_date: "2026-05-26", ...o });
+  it("normalizes identity and flags 86 days, not 87 days", () => {
+    const f = runLabDrugChecks([first(), second()] as never).find(x => x.rule_code === code);
+    expect(f?.risk_level).toBe("LOW");
+    expect(f?.amount_at_risk).toBeNull();
+    expect(rules([first(), second({ order_date: "2026-05-27" })])).not.toContain(code);
+  });
+  it.each(["2026-02-30", "2026-04-31", "2026-5-01", "", null])("ignores invalid or missing date %s", order_date => {
+    expect(rules([first(), second({ order_date })])).not.toContain(code);
+  });
+  it("does not join a different patient or blank patient identity", () => {
+    for (const patient_code of ["BN2", " ", null]) expect(rules([first(), second({ patient_code })])).not.toContain(code);
+  });
+});
