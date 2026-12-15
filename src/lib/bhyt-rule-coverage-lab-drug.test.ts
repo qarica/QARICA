@@ -95,7 +95,7 @@ const INDIC: [string, string, string][] = [
   ["COMPOUND_NUTRITION_RENAL_ORAL", "Ketosteril 600mg", "N18"],
   ["NIMODIPINE_NOT_SAH", "Nimodipin 30mg", "I60"],
   ["PIRACETAM_INJ_NOT_MYOCLONUS", "Piracetam 1g tiêm", "G25.3"],
-  ["VINPOCETINE_NOT_VASCULAR_DEMENTIA", "Vinpocetin 5mg", "F01"],
+  ["VINPOCETINE_NOT_VASCULAR_DEMENTIA", "Vinpocetin 5mg tiêm", "F01"],
   ["THIOCTIC_NOT_DIABETIC_NEUROPATHY", "Acid thioctic 600mg", "E11.4"],
   ["ALFUZOSIN_NOT_BPH", "Alfuzosin 10mg", "N40"],
   ["ORNITHINE_ASPARTATE_NOT_HEPATIC_ENCEPHALOPATHY", "L-Ornithin L-Aspartat 5g", "K72"],
