@@ -221,11 +221,10 @@ describe("TT 24/2025 thiết bị y tế", () => {
     expect(rules([L("Thủy tinh thể nhân tạo mềm", { order_date: "2025-08-01", unit_price: 5_000_000, amount: 5_000_000 })])).not.toContain("VTYT_IOL_OVER_PRICE_CAP");
     expect(rules([L("Thủy tinh thể nhân tạo mềm", { order_date: "2025-10-01", unit_price: 3_000_000, amount: 3_000_000 })])).not.toContain("VTYT_IOL_OVER_PRICE_CAP");
   });
-  it("stent phủ thuốc: 5 stent giá 36 triệu → rủi ro = 18+24+24+36 triệu... theo công thức 1/2, 1/3, 1/3, 0", () => {
+  it("stent phủ thuốc: 5 stent trong đợt chỉ cảnh báo khi chưa biết từng lần đặt", () => {
     const f = runLabDrugChecks([L("Stent mạch vành phủ thuốc", { order_date: "2025-10-01", quantity: 5, unit_price: 36_000_000, amount: 180_000_000 })] as never).find((x) => x.rule_code === "VTYT_STENT_MULTI_PAYMENT");
-    expect(f?.risk_level).toBe("HIGH");
-    // stent 2: 36-18=18; stent 3,4: 36-12=24 mỗi cái; stent 5: 36 → 18+24+24+36 = 102 triệu
-    expect(f?.amount_at_risk).toBe(102_000_000);
+    expect(f?.risk_level).toBe("LOW");
+    expect(f?.amount_at_risk).toBeNull();
     expect(rules([L("Stent mạch vành phủ thuốc", { order_date: "2025-10-01", quantity: 1, unit_price: 36_000_000, amount: 36_000_000 })])).not.toContain("VTYT_STENT_MULTI_PAYMENT");
     expect(rules([L("Stent mạch vành phủ thuốc", { order_date: "2025-08-01", quantity: 2, unit_price: 36_000_000, amount: 72_000_000 })])).not.toContain("VTYT_STENT_MULTI_PAYMENT");
   });
@@ -270,4 +269,10 @@ describe("thành tiền: không mặc định số lượng = 1", () => {
     expect(amt({ unit_price: 500, quantity: 2, amount: null })).toBe(1000);
     expect(amt({ unit_price: 500, quantity: 2, amount: 900 })).toBe(900);
   });
+});
+
+
+it("stent không suy diễn giảm trừ giữa hai lần can thiệp trong cùng đợt", () => {
+  const f = runLabDrugChecks([L("Stent mạch vành phủ thuốc", {order_date:"2026-07-01",quantity:1,unit_price:36_000_000,amount:36_000_000}),L("Stent mạch vành phủ thuốc", {order_date:"2026-07-03",quantity:1,unit_price:36_000_000,amount:36_000_000})] as never).find(x=>x.rule_code==="VTYT_STENT_MULTI_PAYMENT");
+  expect(f?.amount_at_risk).toBeNull();
 });
