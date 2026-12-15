@@ -19,7 +19,7 @@ export default async function CriteriaSetDetailPage({params,searchParams}:{param
  ]);
  if(setError)return <div className="alert error">Không tải được bộ tiêu chí: {setError.message}</div>;if(!set)notFound();
  const current=(versions??[]).find((v:any)=>v.status==="DRAFT")||(versions??[])[0]||null;
- const COLS="id,criteria_version_id,code,title,description,sequence_no,chapter_code,chapter_name,score_weight,is_core,is_mandatory,max_score,parent_criteria_item_id,item_type,owner_department_id,support_department_ids,is_active,created_at,updated_at,maturity_level,item_no,standard_code,standard_name,part_name,group_name,assessment_method,evidence_hint,update_flag,level_descriptions";
+ const COLS="id,criteria_version_id,code,title,description,sequence_no,chapter_code,chapter_name,score_weight,is_core,is_mandatory,max_score,parent_criteria_item_id,item_type,owner_department_id,support_department_ids,is_active,created_at,updated_at,maturity_level,item_no,standard_code,standard_name,part_name,group_name,assessment_method,evidence_hint,update_flag,level_descriptions,is_bonus";
  // PostgREST giới hạn 1.000 dòng/lần → đọc theo trang để không cắt mất tiểu mục (TCCS 2.138 dòng).
  let items:any[]=[];let itemsError:any=null;
  if(current){const r=await fetchAllPages((from,to)=>supabase.from("criteria_items").select(COLS).eq("criteria_version_id",current.id).order("sequence_no",{ascending:true}).order("id",{ascending:true}).range(from,to));items=r.data;itemsError=r.error}

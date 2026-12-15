@@ -9,6 +9,8 @@ const pct = (x: number | null) => (x == null ? "—" : `${Math.round(x * 100)}%`
 function Bar({ value, tone }: { value: number | null; tone?: string }) {
   return <div className="progress-cell"><div className="progress-track"><span style={{ width: `${Math.round((value ?? 0) * 100)}%`, background: tone }} /></div><strong>{pct(value)}</strong></div>;
 }
+const fmtPts = (n: number) => (Math.round(n * 100) / 100).toLocaleString("vi-VN");
+
 function Tile({ label, value, caption, tone }: { label: string; value: string | number; caption?: string; tone?: string }) {
   return <div className={`kpi-tile ${tone ?? "tone-blue"}`}><div className="kpi-tile-top"><span className="kpi-tile-label">{label}</span></div><div className="kpi-tile-main"><span className="kpi-tile-value">{value}</span></div>{caption ? <div className="kpi-tile-caption">{caption}</div> : null}</div>;
 }
@@ -36,11 +38,13 @@ export function RoundDashboard({ model, rows }: { model: ScoringModel; rows: Das
         <Tile label="Tiêu chí áp dụng" value={s.overall.criteria} caption={`${s.overall.scored} đã chấm điểm`} />
         <Tile label="Điểm trung bình" value={s.overall.avg == null ? "—" : s.overall.avg.toFixed(2)} caption="thang 1–5 theo văn bản gốc" tone="tone-green" />
         <Tile label="% so với điểm tối đa" value={pct(s.overall.pctOfMax)} tone="tone-purple" />
-        <Tile label="Chưa chấm" value={s.overall.criteria - s.overall.scored} tone="tone-amber" />
+        <Tile label="Chưa chấm" value={s.overall.criteria - s.overall.scored + s.bonus.criteria - s.bonus.scored} tone="tone-amber" />
+        {s.bonus.criteria ? <Tile label="Tổng điểm" value={`${fmtPts(s.overall.points + s.bonus.points)}`} caption={`${fmtPts(s.overall.points)}/${fmtPts(s.overall.maxPoints)} điểm chuẩn + ${fmtPts(s.bonus.points)}/${fmtPts(s.bonus.maxPoints)} điểm thưởng`} tone="tone-green" /> : null}
       </section>
       <Section title="Điểm theo chương/nhóm" hint="Tổng hợp theo chương như bảng tổng quan của Excel; điểm trung bình tính trên tiêu chí đã chấm.">
         <div className="table-wrap"><table><thead><tr><th>Chương/nhóm</th><th>Tiêu chí</th><th>Đã chấm</th><th>Điểm TB</th><th>% điểm tối đa</th><th>Phân bố điểm 1–5</th></tr></thead><tbody>
           {s.groups.map(g => <tr key={g.key}><td data-label="Chương/nhóm"><strong>{g.key}</strong></td><td data-label="Tiêu chí">{g.criteria}</td><td data-label="Đã chấm">{g.scored}</td><td data-label="Điểm TB">{g.avg == null ? "—" : g.avg.toFixed(2)}</td><td data-label="% điểm tối đa"><Bar value={g.pctOfMax} /></td><td data-label="Phân bố">{[1, 2, 3, 4, 5].map(k => `${k}: ${g.dist[k] ?? 0}`).join(" · ")}</td></tr>)}
+          {s.bonus.criteria ? <tr key="__bonus"><td data-label="Chương/nhóm"><strong>Điểm thưởng</strong></td><td data-label="Tiêu chí">{s.bonus.criteria}</td><td data-label="Đã chấm">{s.bonus.scored}</td><td data-label="Điểm TB">—</td><td data-label="% điểm tối đa">+{fmtPts(s.bonus.points)}/{fmtPts(s.bonus.maxPoints)} điểm</td><td data-label="Phân bố">cộng riêng, không tính vào điểm chuẩn</td></tr> : null}
         </tbody></table></div>
       </Section>
       <DeptTable rows={byDept} showFail={false} />

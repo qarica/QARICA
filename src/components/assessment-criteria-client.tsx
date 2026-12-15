@@ -14,6 +14,7 @@ type Criterion = {
   leadDepartmentName:string;
   supportDepartmentNames:string[];
   maxScore:number|null;
+  bonus?:boolean;
   score:number|null;
   result:string;
   comment:string;
@@ -205,7 +206,7 @@ export function AssessmentCriteriaClient({
               {row.required?<span className="code-pill">Bắt buộc</span>:null}
               <span className="code-pill">{row.leadDepartmentName||"Chưa gán khoa/phòng"}</span>
               {row.supportDepartmentNames.length?<span className="code-pill">Hỗ trợ: {row.supportDepartmentNames.join(", ")}</span>:null}
-              {row.maxScore!=null?<span className="code-pill">Tối đa {row.maxScore} điểm</span>:null}
+              {row.maxScore!=null?<span className="code-pill">{row.bonus?`Điểm thưởng tối đa +${row.maxScore}`:`Tối đa ${row.maxScore} điểm`}</span>:null}
               {row.level!=null?<span className="code-pill">{LEVEL_NAME[row.level]||"Mức "+row.level}</span>:null}
               {row.standardCode?<span className="code-pill">TC {row.standardCode}</span>:null}
               {dirtyIds.has(row.id)?<span className="tiny" style={{color:"#b45309",fontWeight:800}}>● Chưa lưu</span>:null}
