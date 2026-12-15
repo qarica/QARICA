@@ -11,15 +11,15 @@ import { OUTPATIENT_PRESCRIBING_KINDS, visitKind } from "./bhyt-data-quality";
 export const ADMIN_RULE_CODES: Record<string, string> = {
   ADMIN_OUTPATIENT_EXAM_ONLY: "Điều trị ngoại trú chỉ phát sinh tiền khám bệnh",
   ADMIN_STAFF_SAME_TIME_MULTI_PATIENT: "Một nhân viên y tế thực hiện dịch vụ kỹ thuật cùng một thời điểm cho từ hai người bệnh",
-  ADMIN_EXAM_OVER_65_PER_DESK: "Công khám từ lần thứ 66 trở lên của một bàn khám trong một ngày",
+  ADMIN_EXAM_OVER_65_PER_DESK: "Công khám vượt mốc sàng lọc 65 lượt/ngày theo nhóm người khám",
   ADMIN_DRUG_DAYS_OVER_LIMIT: "Số ngày dùng thuốc ngoại trú vượt giới hạn kê đơn",
   ADMIN_SARS_COV2_UNNAMED: "Xét nghiệm chẩn đoán SARS-CoV-2 dùng mã dịch vụ \"Virus\" chung, không có tên cụ thể",
 };
 export const ADMIN_RULE_GUIDE: Record<string, { title: string; todo: string }> = {
   ADMIN_OUTPATIENT_EXAM_ONLY: { title: ADMIN_RULE_CODES.ADMIN_OUTPATIENT_EXAM_ONLY, todo: "Hồ sơ điều trị ngoại trú nhưng chỉ có tiền khám: kiểm tra có đúng là điều trị ngoại trú (có thuốc/dịch vụ điều trị) hay chỉ là khám bệnh; sửa loại KCB trên HIS." },
   ADMIN_STAFF_SAME_TIME_MULTI_PATIENT: { title: ADMIN_RULE_CODES.ADMIN_STAFF_SAME_TIME_MULTI_PATIENT, todo: "Đối chiếu thời gian thực hiện thật (bảng phân công, nhật ký máy). Cùng một người thực hiện cho 2 người bệnh trở lên cùng một thời điểm là bất thường; sửa thời gian hoặc người thực hiện." },
-  ADMIN_EXAM_OVER_65_PER_DESK: { title: ADMIN_RULE_CODES.ADMIN_EXAM_OVER_65_PER_DESK, todo: "CV 285/BHXH-CSYT mục II.1a: một bàn khám (tính cả người bệnh BHYT và không BHYT, nhiều bác sĩ chung một bàn tính chung) quá 65 lượt/ngày thì từ lượt 66 thanh toán 50% giá khám; bàn chỉ khám 01 buổi/ngày ngưỡng là 33 lượt. Nếu sau tối đa 01 quý vẫn còn bàn khám vượt thì từ chối thanh toán từ lượt 66. File HIS thường chỉ có người bệnh BHYT nên số lượt thực tế có thể cao hơn số đếm được. Rà bàn khám và người khám." },
-  ADMIN_DRUG_DAYS_OVER_LIMIT: { title: ADMIN_RULE_CODES.ADMIN_DRUG_DAYS_OVER_LIMIT, todo: "TT 26/2025/TT-BYT Điều 6 khoản 8 (từ 01/7/2025): mỗi thuốc hóa dược kê ngoại trú tối đa 30 ngày; riêng bệnh thuộc Phụ lục VII được kê tới 90 ngày. TT 55/2025/TT-BYT Điều 8 khoản 7a (từ 01/3/2026): thuốc thang ≤30 ngày (≤5 ngày nếu bệnh cấp tính hoặc có vị thuốc từ dược liệu độc), thuốc cổ truyền/dược liệu ≤90 ngày. Đối chiếu đơn thuốc, chẩn đoán (ICD) và hồ sơ bệnh án ngoại trú; ngoài giới hạn thì giảm trừ phần vượt." },
+  ADMIN_EXAM_OVER_65_PER_DESK: { title: ADMIN_RULE_CODES.ADMIN_EXAM_OVER_65_PER_DESK, todo: "TT 39/2024/TT-BYT Điều 4b khoản 5: đối chiếu bàn khám thực tế, số giờ tổ chức khám, tổng lượt BHYT và ngoài BHYT, lịch sử vượt công suất và tỷ lệ đã thanh toán. Nhóm theo nhân sự chỉ là chỉ báo sàng lọc; không xác định số tiền giảm trừ từ file thiếu dữ liệu." },
+  ADMIN_DRUG_DAYS_OVER_LIMIT: { title: ADMIN_RULE_CODES.ADMIN_DRUG_DAYS_OVER_LIMIT, todo: "TT 26/2025/TT-BYT Điều 6 khoản 8 (từ 01/7/2025): mỗi thuốc hóa dược kê ngoại trú tối đa 30 ngày; riêng bệnh thuộc Phụ lục VII được kê tới 90 ngày. TT 55/2025/TT-BYT Điều 8 khoản 7a (từ 01/3/2026): thuốc thang ≤30 ngày (≤5 ngày nếu bệnh cấp tính hoặc có vị thuốc từ dược liệu độc), thuốc cổ truyền/dược liệu ≤90 ngày. Đối chiếu đơn thuốc, chẩn đoán (ICD), loại thuốc, ngày hiệu lực, ngoại lệ Điều 7–9 TT26 và hướng dẫn điều trị theo TT55. Đây là cảnh báo rà soát kê đơn; chưa xác định tiền giảm trừ BHYT." },
   ADMIN_SARS_COV2_UNNAMED: { title: ADMIN_RULE_CODES.ADMIN_SARS_COV2_UNNAMED, todo: "CV 1715/BHXH-CSYT (25/7/2025) mục 4: chỉ thanh toán xét nghiệm SARS-CoV-2 có tên cụ thể (RT-PCR xác định gen, kháng nguyên mẫu đơn, Ag test nhanh, Realtime RT-PCR). Không thanh toán khi dùng các mã \"Virus test nhanh / Virus Ag/Ab miễn dịch / Virus PCR / Virus Real-time PCR\" chung. Đối chiếu mã dịch vụ với danh mục TT 23/2024 chương 24." },
 };
 // Mã dịch vụ \"Virus\" chung (TT 23/2024 PL1 chương 24) — CV 1715/BHXH-CSYT mục 4 nêu không thanh toán khi dùng để chẩn đoán SARS-CoV-2.
@@ -81,7 +81,7 @@ export function runAdminChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Fin
       const limit = thang ? 30 : herbal || longIcd ? 90 : 30;
       if (l.drug_days <= limit) continue;
       const maybeHerbal = limit === 30 && !thang && l.drug_days <= 90;
-      out.push(mk(l, "ADMIN_DRUG_DAYS_OVER_LIMIT", maybeHerbal ? "LOW" : "MEDIUM", `Thuốc kê ${l.drug_days} ngày, vượt giới hạn ${limit} ngày/thuốc ngoại trú (TT 26/2025/TT-BYT${thang ? "; TT 55/2025/TT-BYT: thuốc thang tối đa 30 ngày" : ""})${maybeHerbal ? ". Nếu đây là thuốc cổ truyền/dược liệu thì được kê tới 90 ngày theo TT 55/2025/TT-BYT (từ 01/3/2026) — kiểm tra loại thuốc" : ""}.`));
+      out.push({ ...mk(l, "ADMIN_DRUG_DAYS_OVER_LIMIT", "LOW", `Thuốc kê ${l.drug_days} ngày, vượt giới hạn ${limit} ngày/thuốc ngoại trú (TT 26/2025/TT-BYT${thang ? "; TT 55/2025/TT-BYT: thuốc thang tối đa 30 ngày" : ""})${maybeHerbal ? ". Nếu đây là thuốc cổ truyền/dược liệu thì được kê tới 90 ngày theo TT 55/2025/TT-BYT (từ 01/3/2026) — kiểm tra loại thuốc" : ""}. Cần đối chiếu ngoại lệ và hiệu lực; chưa xác định tiền giảm trừ.`), amount_at_risk: null });
     }
   }
 
@@ -119,6 +119,8 @@ export function runAdminChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Fin
     if (!EXAM.test(norm(l))) continue;
     const who = (l.performing_staff ?? l.ordering_staff ?? "").trim().toLowerCase();
     if (!l.order_date || !who) { R.noData("ADMIN_EXAM_OVER_65_PER_DESK", !l.order_date ? "Công khám thiếu ngày" : "Công khám thiếu người khám"); continue; }
+    // Evidence describes the screening predicate, not a confirmed payment violation.
+    if (qtyOf(l) === null) { R.noData("ADMIN_EXAM_OVER_65_PER_DESK", "Thiếu số lượng lượt khám"); continue; }
     R.ok("ADMIN_EXAM_OVER_65_PER_DESK");
     const k = `${who}|${(l.department ?? "").toLowerCase()}|${l.order_date}`;
     desks.set(k, [...(desks.get(k) ?? []), l]);
@@ -129,7 +131,7 @@ export function runAdminChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Fin
     const qty = ls.reduce((n, l) => n + (qtyOf(l) ?? 0), 0); // cận dưới: dòng thiếu số lượng không được đếm
     if (qty <= MAX_EXAMS_PER_DESK_DAY) continue;
     let run = 0;
-    for (const l of ls) { const q = qtyOf(l); if (q === null) continue; const before = run; run += q; if (run > MAX_EXAMS_PER_DESK_DAY) out.push({ ...mk(l, "ADMIN_EXAM_OVER_65_PER_DESK", "MEDIUM", `Bàn khám của ${l.performing_staff ?? l.ordering_staff} ngày ${l.order_date} có ${qty} lượt khám, vượt ${MAX_EXAMS_PER_DESK_DAY}/ngày; dòng này là lượt thứ ${run} (CV 285: thanh toán 50% giá khám từ lượt 66).`), amount_at_risk: amountOf(l) === null ? null : (Math.round((amountOf(l)! * (run - Math.max(before, MAX_EXAMS_PER_DESK_DAY))) / q / 2) || null) }); } /* chỉ phần lượt vượt 65 của dòng bị 50% */
+    for (const l of ls) { const q = qtyOf(l); if (q === null) continue; run += q; if (run > MAX_EXAMS_PER_DESK_DAY) out.push({ ...mk(l, "ADMIN_EXAM_OVER_65_PER_DESK", "LOW", `Nhóm người khám ${l.performing_staff ?? l.ordering_staff} ngày ${l.order_date} có ${qty} lượt ghi nhận, vượt mốc sàng lọc 65 lượt/8 giờ. Chưa xác định bàn khám thực tế, tổng giờ hoạt động, lượt ngoài BHYT và lịch sử vượt công suất; cần đối chiếu TT 39/2024 Điều 4b khoản 5, không xác định tiền giảm trừ.`), amount_at_risk: null }); }
   }
 
   const uniq = new Map<string, FindingDraft>();
