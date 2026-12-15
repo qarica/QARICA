@@ -74,6 +74,7 @@ export async function PATCH(request:Request,{params}:{params:Promise<{id:string}
   if(Object.prototype.hasOwnProperty.call(body,"max_score")){const raw=String(body.max_score??"").trim();patch.max_score=raw?Number(raw):null;}
   if(Object.prototype.hasOwnProperty.call(body,"is_core"))patch.is_core=body.is_core===true;
   if(Object.prototype.hasOwnProperty.call(body,"is_mandatory"))patch.is_mandatory=body.is_mandatory===true;
+  if(Object.prototype.hasOwnProperty.call(body,"is_bonus"))patch.is_bonus=body.is_bonus===true;
   if(Object.prototype.hasOwnProperty.call(body,"sequence_no"))patch.sequence_no=Math.max(1,Number(body.sequence_no)||1);
   const {error}=await admin.from("criteria_items").update(patch).eq("id",id);
   if(error)return NextResponse.json({error:error.message},{status:400});

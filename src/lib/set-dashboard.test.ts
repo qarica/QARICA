@@ -29,6 +29,19 @@ describe("dashboard theo bộ tiêu chí", () => {
     const s = scoreBreakdown([row({ score: 4, maxScore: 5 }), row({ score: 2, maxScore: 5 }), row({ score: null })]);
     expect(s.overall.avg).toBe(3); expect(s.overall.pctOfMax).toBeCloseTo(0.6);
   });
+  it("tiêu chí điểm thưởng cộng riêng, không vào mẫu số điểm chuẩn (48TC: 100 + C1 tối đa +5)", () => {
+    const s = scoreBreakdown([
+      row({ code: "A1", chapter: "Nhóm A", score: 60, maxScore: 60 }),
+      row({ code: "B1", chapter: "Nhóm B", score: 30, maxScore: 40 }),
+      row({ code: "C1", chapter: "Điểm thưởng (nhóm C)", score: 5, maxScore: 5, bonus: true }),
+    ]);
+    expect(s.overall.points).toBe(90); expect(s.overall.maxPoints).toBe(100); expect(s.overall.pctOfMax).toBeCloseTo(0.9);
+    expect(s.overall.criteria).toBe(2);
+    expect(s.bonus).toEqual({ criteria: 1, scored: 1, points: 5, maxPoints: 5 });
+    expect(s.groups.map(g => g.key)).toEqual(["Nhóm A", "Nhóm B"]);
+    const none = scoreBreakdown([row({ score: 3, maxScore: 5 })]);
+    expect(none.bonus).toEqual({ criteria: 0, scored: 0, points: 0, maxPoints: 0 });
+  });
   it("tổng quan cấu trúc đối chiếu số lượng với văn bản gốc", () => {
     const items = [
       { itemType: "CRITERION", parentId: null, level: null, standardCode: "1.1.1", chapter: "C1", part: "A" },

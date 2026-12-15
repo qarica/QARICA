@@ -23,6 +23,7 @@ export type DashRow = {
   riskFreq: string;
   riskConseq: string;
   riskLevel: string;
+  bonus?: boolean;           // tiêu chí điểm thưởng (vd C1 của 48TC): cộng riêng, không tính vào điểm chuẩn
 };
 
 export type Counts = { total: number; pass: number; fail: number; na: number; pending: number };
@@ -94,16 +95,22 @@ export function ladderFromRows(rows: DashRow[]) {
 }
 
 // Bộ chấm điểm (83TC/48TC): điểm trung bình theo chương, % so với điểm tối đa, phân bố điểm.
-export type ScoreGroup = { key: string; criteria: number; scored: number; avg: number | null; pctOfMax: number | null; dist: Record<number, number> };
-export function scoreBreakdown(rows: DashRow[], keyOf: (r: DashRow) => string = chapterKey): { groups: ScoreGroup[]; overall: ScoreGroup } {
+// Tiêu chí điểm thưởng (bonus) không vào mẫu số điểm chuẩn: tách riêng thành bonus (vd 48TC: chuẩn 100 + thưởng tối đa +5).
+export type ScoreGroup = { key: string; criteria: number; scored: number; avg: number | null; pctOfMax: number | null; dist: Record<number, number>; points: number; maxPoints: number };
+export type BonusSummary = { criteria: number; scored: number; points: number; maxPoints: number };
+export function scoreBreakdown(rows: DashRow[], keyOf: (r: DashRow) => string = chapterKey): { groups: ScoreGroup[]; overall: ScoreGroup; bonus: BonusSummary } {
   const build = (key: string, list: DashRow[]): ScoreGroup => {
-    const dist: Record<number, number> = {}; let sum = 0, max = 0, n = 0;
+    const dist: Record<number, number> = {}; let sum = 0, max = 0, n = 0, maxAll = 0;
+    for (const r of list) if (r.applicable) maxAll += r.maxScore ?? 5;
     for (const r of list) if (r.applicable && r.score != null) { n++; sum += r.score; max += r.maxScore ?? 5; dist[r.score] = (dist[r.score] ?? 0) + 1; }
-    return { key, criteria: list.filter(r => r.applicable).length, scored: n, avg: n ? sum / n : null, pctOfMax: max ? sum / max : null, dist };
+    return { key, criteria: list.filter(r => r.applicable).length, scored: n, avg: n ? sum / n : null, pctOfMax: max ? sum / max : null, dist, points: sum, maxPoints: maxAll };
   };
+  const base = rows.filter(r => !r.bonus);
+  const bonusRows = rows.filter(r => r.bonus && r.applicable);
+  const bonus: BonusSummary = { criteria: bonusRows.length, scored: bonusRows.filter(r => r.score != null).length, points: bonusRows.reduce((a, r) => a + (r.score ?? 0), 0), maxPoints: bonusRows.reduce((a, r) => a + (r.maxScore ?? 5), 0) };
   const by = new Map<string, DashRow[]>();
-  for (const r of rows) (by.get(keyOf(r) || "—") ?? by.set(keyOf(r) || "—", []).get(keyOf(r) || "—")!).push(r);
-  return { groups: [...by.entries()].map(([k, l]) => build(k, l)).sort((a, b) => a.key.localeCompare(b.key, "vi", { numeric: true })), overall: build("ALL", rows) };
+  for (const r of base) (by.get(keyOf(r) || "—") ?? by.set(keyOf(r) || "—", []).get(keyOf(r) || "—")!).push(r);
+  return { groups: [...by.entries()].map(([k, l]) => build(k, l)).sort((a, b) => a.key.localeCompare(b.key, "vi", { numeric: true })), overall: build("ALL", base), bonus };
 }
 
 // Sheet "Tổng quan" của Excel: số tiêu chuẩn và số tiêu chí theo chương × mức, kèm đối chiếu với con số văn bản gốc.
