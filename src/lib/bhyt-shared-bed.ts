@@ -16,9 +16,9 @@ const MIN_MS = 60_000;
 export const toWallMs = (v: string | null | undefined): number | null => {
   if (!v || v.length <= 10) return null; // cần có giờ; thiếu giờ thì bỏ qua, không đoán
   const m = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}):(\d{2})/.exec(v.trim());
-  if (!m) return null;
+  if (!m || Number(m[2]) > 23 || Number(m[3]) > 59) return null;
   const t = Date.parse(`${m[1]}T${m[2]}:${m[3]}:00Z`);
-  return Number.isNaN(t) ? null : t;
+  return !Number.isFinite(t) || new Date(t).toISOString().slice(0, 10) !== m[1] ? null : t;
 };
 const toMs = toWallMs;
 /** ReviewLine giữ TYLE_TT_DV/MUC_HUONG theo thang 0–100 từ file. 1 là 1%, không phải 100%. */
@@ -48,12 +48,12 @@ export function runSharedBedChecks(lines: ReviewLine[], isBedLine: (l: ReviewLin
     const bedKey = physicalBedKey(l.bed_code, l.department);
     if (!bedKey) { if (owned(l)) cov.ambiguousBed = (cov.ambiguousBed ?? 0) + 1; if (owned(l)) R.noData(RC, "Mã giường không xác định được một giường vật lý"); continue; }
     const s = toMs(l.order_at ?? l.order_date), e = toMs(l.result_at ?? l.result_date);
-    if (s === null || e === null || e <= s) { if (owned(l)) cov.missingTime++; if (owned(l)) R.noData(RC, "Dòng giường thiếu hoặc sai thời gian bắt đầu/kết thúc"); continue; }
+    if (s === null || e === null || e <= s || e - s > 400 * DAY_MS) { if (owned(l)) cov.missingTime++; if (owned(l)) R.noData(RC, "Dòng giường thiếu hoặc sai thời gian bắt đầu/kết thúc"); continue; }
     // Số lượng 0/âm: dòng không phát sinh tiền giường, không đưa vào so sánh.
     if (l.quantity !== null && l.quantity !== undefined && !(l.quantity > 0)) { if (owned(l)) cov.badQuantity++; if (owned(l)) R.noData(RC, "Dòng giường số lượng ≤ 0"); continue; }
     // Không dùng MA_LK (case_ref) thay MA_BN: thiếu mã người bệnh thì không khẳng định được "người khác".
     const patient = l.patient_code?.trim().toLowerCase();
-    if (!patient) { if (owned(l)) cov.missingPatient++; if (owned(l)) R.noData(RC, "Dòng giường thiếu mã người bệnh"); continue; }
+    if (!patient || /^(0+|unknown|null|undefined|n\/a|-)$/.test(patient)) { if (owned(l)) cov.missingPatient++; if (owned(l)) R.noData(RC, "Dòng giường thiếu mã người bệnh"); continue; }
     if (owned(l)) cov.assessed++; if (owned(l)) R.ok(RC);
     const isOwn = owned(l);
     for (let d = Math.floor(s / DAY_MS) * DAY_MS; d < e; d += DAY_MS) {
@@ -71,9 +71,22 @@ export function runSharedBedChecks(lines: ReviewLine[], isBedLine: (l: ReviewLin
     const hits: { day: number; n: number; dc: number }[] = [];
     for (const { key, day, seg } of days) {
       // Gộp các đoạn cùng người bệnh (y lệnh giường bị tách 2 dòng không được đếm thành 2 người).
-      const overlaps = (groups.get(key) ?? []).filter(o => o.patient !== seg.patient)
-        .map(o => ({ patient: o.patient, from: Math.max(o.from, seg.from), to: Math.min(o.to, seg.to) }))
-        .filter(o => o.to - o.from > SHARED_BED_OVERLAP_MIN * MIN_MS);
+      const byPatient = new Map<string, { patient: string; from: number; to: number }[]>();
+      for (const o of groups.get(key) ?? []) {
+        if (o.patient === seg.patient) continue;
+        const from = Math.max(o.from, seg.from), to = Math.min(o.to, seg.to);
+        if (to > from) byPatient.set(o.patient, [...(byPatient.get(o.patient) ?? []), { patient: o.patient, from, to }]);
+      }
+      const merged: { patient: string; from: number; to: number }[] = [];
+      for (const spans of byPatient.values()) {
+        const union: typeof spans = [];
+        for (const s of spans.sort((a,b) => a.from - b.from || a.to - b.to)) {
+          const last = union[union.length - 1];
+          if (last && s.from <= last.to) last.to = Math.max(last.to, s.to); else union.push({ ...s });
+        }
+        merged.push(...union);
+      }
+      const overlaps = merged.filter(o => o.to - o.from > SHARED_BED_OVERLAP_MIN * MIN_MS);
       let n = 1;
       for (const a of overlaps) {
         const active = new Set(overlaps.filter(o => o.from <= a.from &&
@@ -122,7 +135,7 @@ export function runBedDailyTurnoverChecks(lines: ReviewLine[], isBedLine: (l: Re
     const s = Date.parse(`${startRaw.slice(0, 10)}T00:00:00Z`), e = endRaw ? Date.parse(`${endRaw.slice(0, 10)}T00:00:00Z`) : s;
     if (Number.isNaN(s) || Number.isNaN(e)) { if (owned(l)) cov.missingTime++; if (owned(l)) R.noData(RT, "Ngày giường không hợp lệ"); continue; }
     const patient = l.patient_code?.trim().toLowerCase();
-    if (!patient) { if (owned(l)) cov.missingPatient++; if (owned(l)) R.noData(RT, "Dòng giường thiếu mã người bệnh"); continue; }
+    if (!patient || /^(0+|unknown|null|undefined|n\/a|-)$/.test(patient)) { if (owned(l)) cov.missingPatient++; if (owned(l)) R.noData(RT, "Dòng giường thiếu mã người bệnh"); continue; }
     // Khoảng ngày bất thường (kết thúc < bắt đầu hoặc > 400 ngày) là lỗi dữ liệu: không đánh giá, không cắt âm thầm.
     if (e < s || (e - s) / DAY_MS > BED_TURNOVER_MAX_SPAN_DAYS) { if (owned(l)) cov.missingTime++; if (owned(l)) R.noData(RT, "Khoảng ngày giường bất thường"); continue; }
     if (owned(l)) cov.assessed++; if (owned(l)) R.ok(RT);
