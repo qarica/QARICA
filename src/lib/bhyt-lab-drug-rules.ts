@@ -287,8 +287,8 @@ export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }
   DVKT_CLOSED_SUCTION_NO_AIRWAY_DEVICE: { title: LAB_DRUG_RULE_CODES.DVKT_CLOSED_SUCTION_NO_AIRWAY_DEVICE, todo: "Hút đờm ống thông kín chỉ thực hiện ở người bệnh có chỉ định thở máy/đặt nội khí quản/mở khí quản (sổ tay chuyên đề DVKT #35, #59). Ca không có dịch vụ nào trong số đó: đối chiếu hồ sơ, có thể điều chỉnh về giá hút đờm thông thường." },
   LAB_PROCALCITONIN_OVER_ONCE_PER_DAY: { title: LAB_DRUG_RULE_CODES.LAB_PROCALCITONIN_OVER_ONCE_PER_DAY, todo: "TT39/2024, Danh mục 1 mục 8 (mục 12 TT35): khi theo dõi đáp ứng điều trị, tối đa 01 lần/24 giờ nếu sốc nhiễm trùng hoặc 01 lần/48 giờ nếu nhiễm trùng nặng. Đối chiếu mục đích, thời điểm thực hiện, kết quả, lâm sàng và quy định chuyển tiếp Điều 3; chỉ sàng lọc, không xác định tiền." },
   VTYT_IV_CATHETER_OVER_DAYS: { title: LAB_DRUG_RULE_CODES.VTYT_IV_CATHETER_OVER_DAYS, todo: "Sổ tay chuyên đề giám định: dùng 01 kim luồn/ngày sử dụng thuốc tiêm truyền. Quy tắc chỉ báo khi số kim luồn vượt số ngày có thuốc hoặc ngày giường (cận trên chắc chắn); đối chiếu thay kim theo chỉ định (tắc, viêm tĩnh mạch)." },
-  LAB_AFB_OVER_2_PER_DAY: { title: LAB_DRUG_RULE_CODES.LAB_AFB_OVER_2_PER_DAY, todo: "Giảm trừ từ lần thứ 3 trong cùng ngày y lệnh." },
-  LAB_CROSSMATCH_OVER_UNITS: { title: LAB_DRUG_RULE_CODES.LAB_CROSSMATCH_OVER_UNITS, todo: "Phản ứng hòa hợp thực hiện 01 lần/01 túi máu; giảm trừ phần vượt số túi máu." },
+  LAB_AFB_OVER_2_PER_DAY: { title: LAB_DRUG_RULE_CODES.LAB_AFB_OVER_2_PER_DAY, todo: "Sàng lọc từ lần thứ 3 trong cùng ngày y lệnh; chưa xác minh căn cứ giới hạn thanh toán 2 lần/ngày. Đối chiếu loại xét nghiệm, mẫu bệnh phẩm và hồ sơ; không xác định tiền." },
+  LAB_CROSSMATCH_OVER_UNITS: { title: LAB_DRUG_RULE_CODES.LAB_CROSSMATCH_OVER_UNITS, todo: "TT26/2013/TT-BYT Điều 43 khoản 5: phân biệt chế phẩm máu, phương pháp hòa hợp và xét nghiệm bổ sung. Số lần vượt số túi chỉ là chỉ báo rà soát, không xác định tiền." },
   LAB_LDL_WITH_LIPID_PANEL: { title: LAB_DRUG_RULE_CODES.LAB_LDL_WITH_LIPID_PANEL, todo: "LDL nội suy được từ ba xét nghiệm mỡ máu còn lại; kiểm tra xuất nhập tồn hóa chất LDL, nếu không dùng hóa chất riêng thì giảm trừ." },
   LAB_GLOBULIN_WITH_PROTEIN_ALBUMIN: { title: LAB_DRUG_RULE_CODES.LAB_GLOBULIN_WITH_PROTEIN_ALBUMIN, todo: "Globulin nội suy từ protein toàn phần và albumin; giảm trừ khi làm cùng ngày y lệnh." },
   LAB_BILIRUBIN_INDIRECT_WITH_TOTAL_DIRECT: { title: LAB_DRUG_RULE_CODES.LAB_BILIRUBIN_INDIRECT_WITH_TOTAL_DIRECT, todo: "Bilirubin gián tiếp ngoại suy được (toàn phần − trực tiếp); giảm trừ khi làm cùng ngày y lệnh với bilirubin toàn phần và trực tiếp." },
@@ -495,7 +495,7 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
     for (const { l, k } of keyed) if (/(\bafb\b|khang acid|ziehl)/.test(k)) { if (!l.order_date) R.noData("LAB_AFB_OVER_2_PER_DAY", "Thiếu ngày y lệnh"); else if (qtyOf(l) === null) R.noData("LAB_AFB_OVER_2_PER_DAY", "Thiếu số lượng"); else R.ok("LAB_AFB_OVER_2_PER_DAY"); }
     const afb = new Map<string, ReviewLine[]>();
     for (const { l, k } of keyed) if (l.order_date && qtyOf(l) !== null && /(\bafb\b|khang acid|ziehl)/.test(k)) afb.set(l.order_date ?? "", [...(afb.get(l.order_date ?? "") ?? []), l]);
-    for (const [day, ls] of afb) { const qty = qtyKnown(ls).sum; if (qty > 2 + 1e-9) for (const e of excessByLine(ls, 2)) out.push(mk(e.l, "LAB_AFB_OVER_2_PER_DAY", "MEDIUM", `Xét nghiệm AFB ${qty} lần${day ? ` trong ngày ${day}` : ""}; chỉ thanh toán tối đa 2 lần/ngày y lệnh. ${EXCESS_NOTE}`, e.amount)); }
+    for (const [day, ls] of afb) { const qty = qtyKnown(ls).sum; if (qty > 2 + 1e-9) for (const e of excessByLine(ls, 2)) out.push(mk(e.l, "LAB_AFB_OVER_2_PER_DAY", "LOW", `Xét nghiệm AFB ${qty} lần${day ? ` trong ngày ${day}` : ""}; vượt mốc sàng lọc 2 lần/ngày. Chưa xác minh căn cứ giới hạn thanh toán; đối chiếu mẫu bệnh phẩm và hồ sơ.`, null)); }
 
     // Procalcitonin: tối đa 01 lần/24 giờ (sốc nhiễm trùng) hoặc 01 lần/48 giờ (nhiễm trùng nặng). KHÔNG mặc định số lượng = 1 khi thiếu; không suy giờ khi chỉ có ngày.
     // (a) Cùng ngày y lệnh có tổng số lượng (chỉ các dòng CÓ số lượng) > 1 → vượt chắc chắn cả hai mức.
@@ -576,7 +576,7 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
       // Số lần hòa hợp: cận dưới (dòng thiếu số lượng không đếm). Số đơn vị máu phải ĐỦ dữ liệu: thiếu số lượng ở bất kỳ dòng máu nào thì không thể kết luận "vượt số túi".
       const nCross = cross.reduce((n, x) => n + (qtyOf(x.l) ?? 0), 0); const bloodUnknown = blood.some((x) => qtyOf(x.l) === null); const nBlood = blood.reduce((n, x) => n + (qtyOf(x.l) ?? 0), 0);
       if (bloodUnknown) R.noData("LAB_CROSSMATCH_OVER_UNITS", "Dòng máu/chế phẩm máu thiếu số lượng"); else R.ok("LAB_CROSSMATCH_OVER_UNITS");
-      if (!bloodUnknown && nCross > nBlood + 1e-9) out.push(mk(cross[0].l, "LAB_CROSSMATCH_OVER_UNITS", "MEDIUM", `Phản ứng hòa hợp ${nCross} lần nhưng chỉ có ${nBlood} đơn vị máu/chế phẩm trong ca.`));
+      if (!bloodUnknown && nCross > nBlood + 1e-9) out.push(mk(cross[0].l, "LAB_CROSSMATCH_OVER_UNITS", "LOW", `Phản ứng hòa hợp ${nCross} lần, ghi nhận ${nBlood} đơn vị máu/chế phẩm trong ca. Đối chiếu phương pháp, chế phẩm, dự trù, cấp phát và xét nghiệm bổ sung theo Điều 43 khoản 5 TT26/2013; chưa xác định tiền.`, null));
     }
 
     // Thủy tinh thể nhân tạo > 2.
