@@ -7,11 +7,11 @@ const pairs = readFileSync("docs/bhyt/data-master-fields.md", "utf8").split("\n"
   .filter(line => line.includes("| PARSED_LOCAL |"))
   .map(line => { const parts = line.split("|").map(s => s.trim()); return { id: parts[1], key: parts[2], type: parts[3] }; });
 
-describe("103 trường bổ sung từ Data Master", () => {
+describe("128 trường bổ sung từ Data Master", () => {
   it("khớp danh mục theo cặp bảng và trường, không đếm lặp", () => {
     const keys = pairs.map(p => p.id + "." + p.key);
-    expect(keys).toHaveLength(103);
-    expect(new Set(keys).size).toBe(103);
+    expect(keys).toHaveLength(128);
+    expect(new Set(keys).size).toBe(128);
     expect(Object.keys(supplemental).flatMap(id => schema(id).map(f => id + "." + f[0])).sort()).toEqual(keys.sort());
   });
   it.each(pairs)("$id.$key đọc đúng giá trị và ô trống", ({ id, key, type }) => {
@@ -25,7 +25,7 @@ describe("103 trường bổ sung từ Data Master", () => {
   });
   it("không nhầm tên bảng hay suy đoán từ tiêu đề chung", () => {
     expect(["XML13", "XML_01", "Bảng 4_Dịch vụ", "Bang Check-in", "XML14", "ABC"].map(sheetTable))
-      .toEqual(["XML13", "XML1", "XML4", "XML0", "", ""]);
+      .toEqual(["XML13", "XML1", "XML4", "XML0", "XML14", ""]);
     expect(inspectSheet("XML5", [["X"], ["Y"]])).toBeNull();
   });
   it("áp độ dài theo bảng, giữ chuỗi mô tả kết quả", () => {
@@ -50,5 +50,34 @@ describe("103 trường bổ sung từ Data Master", () => {
     const data = redactIdentifiers([["MA_LK","MA_DICH_VU","HO_TEN_CHA","HO_TEN_ME","NGUOI_GIAM_HO","SO_CCCD","HOTEN_NGUOI_HT"],
       ["A","DV","SECRET","SECRET","SECRET","SECRET","SECRET"]]);
     expect(data[1]).toEqual(["A","DV","","","","",""]);
+  });
+});
+
+describe("Bổ sung 25 ánh xạ theo từng bảng", () => {
+  it("nhận diện đủ các bảng XML0–15 và bỏ tên ngoài danh mục", () => {
+    for (let i = 0; i < 16; i++) expect(sheetTable("XML" + i + "_export")).toBe("XML" + i);
+    expect(sheetTable("XML16")).toBe("");
+  });
+  it.each(["XML10", "XML11"])("%s chỉ đối chiếu khi đủ hai ngày hợp lệ cùng dòng", id => {
+    const result = inspectSheet(id, [["DEN_NGAY", "TU_NGAY"], ["20261201", "20261202"],
+      ["20260101", "20260101"], ["20260229", "20260301"], ["", "20260501"], ["20260103", "20260101"]]);
+    expect(result?.reversed).toEqual({ count: 1, examples: [2] });
+    expect(result?.fields.find(f => f.key === "DEN_NGAY")?.date).toBe(1);
+  });
+  it("tách hai mốc thời gian XML1 và từ chối ngày giờ không hợp lệ", () => {
+    const r = inspectSheet("XML1", [["NGAY_MIEN_CCT", "NAM_NAM_LIEN_TUC"], ["202402292359", "20240229"], ["202401012460", "20230229"]]);
+    for (const k of ["NGAY_MIEN_CCT", "NAM_NAM_LIEN_TUC"])
+      expect(r?.fields.find(f => f.key === k)).toMatchObject({ ok: 1, date: 1, examples: [3] });
+  });
+  it("không trả mã BHXH trong báo cáo hoặc gửi theo dòng chi phí", () => {
+    const rows = [["MA_LK", "MA_DICH_VU", "MA_BHXH"], ["A", "DV", "0099887766"]];
+    expect(inspectSheet("XML12", rows)?.fields[0].ok).toBe(1);
+    expect(JSON.stringify(inspectSheet("XML11", rows))).not.toContain("0099887766");
+    expect(redactIdentifiers(rows)[1][2]).toBe("");
+  });
+  it("không lấy SO_HOSO làm SO và không làm mất số 0 đầu mã cơ sở", () => {
+    expect(inspectSheet("XML9", [["MA_LK", "SO_HOSO"], ["A", "01"]])?.fields[0].index).toBe(-1);
+    const code = schema("XML6").find(f => f[0] === "MA_CSKCB")!;
+    expect(parseSupplement(code, "00123").value).toBe("00123");
   });
 });

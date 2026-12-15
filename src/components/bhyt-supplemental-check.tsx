@@ -28,7 +28,7 @@ export function SupplementalCheck({ selected }: { selected: () => File | undefin
     } finally { setBusy(false); }
   }
   return <details style={{ marginBlock: 12 }}>
-    <summary style={{ cursor: "pointer" }}>Kiểm tra 103 trường bổ sung trên thiết bị</summary>
+    <summary style={{ cursor: "pointer" }}>Kiểm tra 128 trường bổ sung trên thiết bị</summary>
     <p className="subline">Dùng file đã chọn ở trên. Chức năng này chỉ đọc tại trình duyệt, không gửi dữ liệu hay ghi vào sổ. Tự nhận diện theo tên trang hoặc tên file như XML1, XML13, Bảng 4. Nếu tên khác, chọn bảng để kiểm tra các trang theo cùng mẫu.</p>
     <div className="tc-actions">
       <select aria-label="Mẫu bảng XML" value={id} disabled={busy} onChange={e => { setId(e.target.value); setResults([]); setMessage(""); }}>
@@ -42,6 +42,9 @@ export function SupplementalCheck({ selected }: { selected: () => File | undefin
       ? <p key={sheet}>Trang {sheet} chưa nhận diện được. Chọn mẫu bảng và kiểm tra tiêu đề trong 30 dòng đầu.</p>
       : <details key={sheet} open={results.length === 1}>
         <summary>Trang {sheet} · {report.id} · {report.count} dòng · {report.fields.filter(f => f.index >= 0 && !f.duplicate).length}/{report.fields.length} cột khớp duy nhất</summary>
+        {report.reversed.count > 0 && <p role="status" className="alert warning">
+          Có {report.reversed.count} dòng có ngày kết thúc trước ngày bắt đầu. Kiểm tra dòng {report.reversed.examples.join(", ")}.
+        </p>}
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", textAlign: "left" }}>
             <thead><tr>{["Trường", "Đọc được", "Trống", "Quá dài", "Sai kiểu số", "Sai ngày giờ", "Dòng lỗi (tối đa 5)"].map(h => <th key={h}>{h}</th>)}</tr></thead>
