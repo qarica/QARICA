@@ -361,3 +361,26 @@ describe("HbA1c interval data integrity", () => {
     for (const patient_code of ["BN2", " ", null]) expect(rules([first(), second({ patient_code })])).not.toContain(code);
   });
 });
+
+describe("All remaining interval screens require independent payment evidence", () => {
+  it.each([
+    ["Định lượng Cholesterol toàn phần", "E78", "LIPID_PANEL_60D", "2026-03-05"],
+    ["Định lượng AST", "E11", "LIVER_ENZYME_90D_CHRONIC", "2026-03-05"],
+    ["Tổng phân tích tế bào máu", "E11", "CBC_180D_CHRONIC", "2026-03-05"],
+    ["Định lượng Creatinin", "J20", "CREATININE_1Y_NO_KIDNEY", "2026-03-05"],
+    ["Định lượng AFP", "C22", "AFP_90D_NO_LIVER_CA", "2026-03-05"],
+    ["Định lượng Acid uric", "M10", "URIC_ACID_90D", "2026-03-05"],
+    ["Tổng phân tích tế bào máu", "Z99.2", "DIALYSIS_CBC_30D", "2026-03-05"],
+    ["Định lượng Cholesterol toàn phần", "Z99.2", "DIALYSIS_6M", "2026-03-05"],
+    ["uACR", "E11", "UACR_90D", "2026-03-05"],
+    ["Palonosetron 0,25mg", "C50", "PALONOSETRON_7D", "2026-03-05"],
+    ["Ranibizumab", "H35", "RANIBIZUMAB_28D", "2026-03-05"],
+  ])("%s / %s / %s: only nonfinancial screening", (name, icd, id, day) => {
+    const code = "LAB_INTERVAL_" + id;
+    const rows = [L(name, { icd, case_ref: "A", order_date: "2026-03-01" }), L(name, { icd, case_ref: "B", order_date: day })];
+    const f = runLabDrugChecks(rows as never).find(x => x.rule_code === code);
+    expect(f).toBeDefined();
+    expect(f?.risk_level).toBe("LOW");
+    expect(f?.amount_at_risk).toBeNull();
+  });
+});
