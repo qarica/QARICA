@@ -25,10 +25,11 @@ describe("PL6 xét nghiệm", () => {
     }
   });
 
-  it("TPTTBM + huyết đồ cùng ngày → bỏ huyết đồ; khác ngày thì không", () => {
+  it("TPTTBM + huyết đồ cùng ngày → cảnh báo huyết đồ; khác ngày thì không", () => {
     const f = runLabDrugChecks([L("Tổng phân tích tế bào máu ngoại vi"), L("Huyết đồ")] as never);
     expect(f.map((x) => x.rule_code)).toEqual(["LAB_PAIR_CBC_WITH_HEMATOGRAM"]);
     expect(f[0].item_name).toBe("Huyết đồ");
+    expect(f[0].amount_at_risk).toBeNull();
     expect(rules([L("Tổng phân tích tế bào máu ngoại vi"), L("Huyết đồ", { order_date: "2026-03-05" })])).toEqual([]);
   });
   it("khoảng cách mỡ máu 60 ngày giữa hai ca của cùng người bệnh", () => {
@@ -304,14 +305,14 @@ describe("6.68 Cartridge Xpert trong cơ cấu giá xét nghiệm", () => {
   });
 });
 
-describe("thành tiền: không mặc định số lượng = 1", () => {
-  it("thiếu thành tiền và số lượng → tiền nguy cơ null (không lấy đơn giá); thành tiền hỏng → null; đủ → đúng", () => {
+describe("Cặp dịch vụ cùng ngày không tự xác định tiền", () => {
+  it("không tính tiền cả khi có đủ thành tiền, số lượng và đơn giá", () => {
     const amt = (o: object) => runLabDrugChecks([L("Thở máy"), L("Oxy y tế", o as never)]).find((f) => f.rule_code === "LAB_PAIR_OXYGEN_WITH_VENTILATOR")?.amount_at_risk;
     expect(amt({ unit_price: 500, quantity: null, amount: null })).toBeNull();
     expect(amt({ unit_price: 500, quantity: 2, amount: NaN })).toBeNull();
     expect(amt({ unit_price: 500, quantity: 2, amount: -1 })).toBeNull();
-    expect(amt({ unit_price: 500, quantity: 2, amount: null })).toBe(1000);
-    expect(amt({ unit_price: 500, quantity: 2, amount: 900 })).toBe(900);
+    expect(amt({ unit_price: 500, quantity: 2, amount: null })).toBeNull();
+    expect(amt({ unit_price: 500, quantity: 2, amount: 900 })).toBeNull();
   });
 });
 
@@ -382,5 +383,21 @@ describe("All remaining interval screens require independent payment evidence", 
     expect(f).toBeDefined();
     expect(f?.risk_level).toBe("LOW");
     expect(f?.amount_at_risk).toBeNull();
+  });
+});
+
+describe("ICD and drug safety are independent of payment determination", () => {
+  it.each([
+    ["Định lượng Pro-GRP", { icd: "J18" }, "LAB_NEED_PRO_GRP_NO_SCLC"],
+    ["Định lượng Troponin T hs", { icd: "K29" }, "LAB_NEED_TROPONIN_NO_CARDIAC"],
+    ["Vi khuẩn nuôi cấy và định danh hệ thống tự động", {}, "LAB_NEED_CULTURE_BACTERIAL_NO_ANTIBIOTIC"],
+    ["Meloxicam 7,5mg", { icd: "J45.9" }, "DRUG_SAFETY_ICD"],
+    ["Levofloxacin 500mg", { birth_date: "2015-05-01" }, "DRUG_SAFETY_AGE"],
+    ["Diacerein 50mg", { birth_date: "1950-01-01", icd: "M17.1" }, "DRUG_AGE_MAX_DIACEREIN"],
+  ] as const)("%s: retains warning without financial amount", (name, data, code) => {
+    const f = runLabDrugChecks([L(name, data)] as never).find(x => x.rule_code === code);
+    expect(f).toBeDefined();
+    expect(f?.amount_at_risk).toBeNull();
+    if (code === "DRUG_SAFETY_ICD" || code === "DRUG_AGE_MAX_DIACEREIN") expect(f?.risk_level).toBe("HIGH");
   });
 });
