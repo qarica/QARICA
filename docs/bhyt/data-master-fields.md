@@ -5,16 +5,16 @@ Nguồn: `src/lib/bhyt-xml-fields.ts` (16 bảng, 482 dòng) × bí danh parser 
 Trạng thái: **PARSED** = có bí danh/parse vào ReviewLine hoặc XmlExtras (phiên bản chuẩn, kiểu số/chuỗi do parser: số qua parseNumber, ngày qua parseDate, chuỗi trim); **NAME_REF_ONLY** = tên xuất hiện trong mã (kiểm kích thước/mô tả) nhưng KHÔNG có parser nạp giá trị; **NOT_PARSED** = thuộc bảng trong phạm vi chi phí (G/B) mà chưa nạp; **OUT_OF_SCOPE** = bảng ngoài phạm vi rà soát chi phí (HIV, chứng sinh, nghỉ dưỡng thai, nghỉ BHXH, GĐYK, hẹn khám, lao, …).
 Phạm vi bảng: G = cần cho giám định/tiền, B = báo cáo/chất lượng dữ liệu. Khóa liên kết: MA_LK (XML1–5), MA_BN (người bệnh), STT/MA_DICH_VU theo dòng. Xử lý thiếu/mâu thuẫn: quy tắc dùng `R.noData`/`noRef` (không suy diễn); trường số không phải số → null.
 
-**PARSED_LOCAL** áp dụng cho 103 cặp bảng và trường. Trong màn hình nhập HIS, chọn file, mở “Kiểm tra 103 trường bổ sung trên thiết bị”, chọn mẫu bảng nếu cần rồi kiểm tra. Trình duyệt đọc cột đúng theo từng bảng. Báo cáo chỉ giữ số đếm và tối đa 5 vị trí lỗi cho mỗi cột. Không ghi giá trị vào sổ, không gửi các ô từ chức năng này và không tự kết luận về thanh toán. Cột C giữ chuỗi, kể cả mã có số 0 đầu và nội dung dự phòng. Ngày giờ cố định 8/12 chữ số được kiểm tra lịch. Cột N trong nhóm này nhận số nguyên không âm. Không coi cột thiếu là lỗi bắt buộc.
+**PARSED_LOCAL** áp dụng cho 128 cặp bảng và trường trên 16 bảng. Các mục có ký hiệu N ở cột phạm vi chỉ kiểm tra định dạng tại thiết bị. XML10 và XML11 kiểm tra thứ tự TU_NGAY, DEN_NGAY trên cùng dòng khi cả hai ngày hợp lệ. Trong màn hình nhập HIS, chọn file, mở “Kiểm tra 128 trường bổ sung trên thiết bị”, chọn mẫu bảng nếu cần rồi kiểm tra. Trình duyệt đọc cột đúng theo từng bảng. Báo cáo chỉ giữ số đếm và tối đa 5 vị trí lỗi cho mỗi cột. Không ghi giá trị vào sổ, không gửi các ô từ chức năng này và không tự kết luận về thanh toán. Cột C giữ chuỗi, kể cả mã có số 0 đầu và nội dung dự phòng. Ngày giờ cố định 8/12 chữ số được kiểm tra lịch. Cột N trong nhóm này nhận số nguyên không âm. Không coi cột thiếu là lỗi bắt buộc.
 
-Tổng: PARSED 198, NAME_REF_ONLY 25, PARSED_LOCAL 103, NOT_PARSED 0, OUT_OF_SCOPE 156.
+Tổng: PARSED 198, NAME_REF_ONLY 0, PARSED_LOCAL 128, NOT_PARSED 0, OUT_OF_SCOPE 156.
 
 Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra rằng bộ đọc XML1 độc lập đã nạp các trường này. Khi có nhiều cột đơn giá, ưu tiên DON_GIA_BH, DON_GIA_BHYT, DON_GIA rồi DON_GIA_BV. Ô trống ở cột đã chọn được giữ trống.
 
 | Bảng | Chỉ tiêu | Kiểu | Phạm vi | Trạng thái | Nạp vào | Mã nguồn tham chiếu |
 |---|---|---|---|---|---|---|
 | XML0 | MA_LK | C(100) | B | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
-| XML0 | STT | N(10) | B | NAME_REF_ONLY | — | drug-interaction-data, dvkt-rules, lab-drug-rules, referral-one-year |
+| XML0 | STT | N(10) | B | PARSED_LOCAL | local.XML0.STT | bhyt-supplemental, drug-interaction-data, dvkt-rules, lab-drug-rules, referral-one-year |
 | XML0 | MA_BN | C(100) | B | PARSED | line.patient_code | admin-rules, coverage, shared-bed |
 | XML0 | HO_TEN | C(255) | B | PARSED_LOCAL | local.XML0.HO_TEN | bhyt-supplemental |
 | XML0 | SO_CCCD | C | B | PARSED_LOCAL | local.XML0.SO_CCCD | bhyt-supplemental |
@@ -30,7 +30,7 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML0 | LY_DO_VNT | C | B | PARSED_LOCAL | local.XML0.LY_DO_VNT | bhyt-supplemental |
 | XML0 | MA_LY_DO_VNT | C(5) | B | PARSED_LOCAL | local.XML0.MA_LY_DO_VNT | bhyt-supplemental |
 | XML0 | MA_LOAI_KCB | C(10) | B | PARSED | line.visit_type, xml1.loai_kcb | data-quality, rule-legal, rule-meta, xml-standard |
-| XML0 | MA_CSKCB | C(5) | B | NAME_REF_ONLY | — | department-codes, rule-meta |
+| XML0 | MA_CSKCB | C(5) | B | PARSED_LOCAL | local.XML0.MA_CSKCB | bhyt-supplemental, department-codes, rule-meta |
 | XML0 | MA_DICH_VU | C(50) | B | PARSED | line.item_code, xml1.item_code | review-engine, review, rule-meta, xml-standard |
 | XML0 | TEN_DICH_VU | C(1024) | B | PARSED | line.item_name | — |
 | XML0 | MA_THUOC | C(255) | B | PARSED | line.item_code, xml1.item_code | review-engine |
@@ -40,7 +40,7 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML0 | NGAY_YL | C(12) | B | PARSED | line.order_date | admin-rules, inpatient-rules, review-engine, rule-meta |
 | XML0 | DU_PHONG | C | B | PARSED_LOCAL | local.XML0.DU_PHONG | bhyt-supplemental |
 | XML1 | MA_LK | C(100) | G | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
-| XML1 | STT | N(10) | G | NAME_REF_ONLY | — | drug-interaction-data, dvkt-rules, lab-drug-rules, referral-one-year |
+| XML1 | STT | N(10) | G | PARSED_LOCAL | local.XML1.STT | bhyt-supplemental, drug-interaction-data, dvkt-rules, lab-drug-rules, referral-one-year |
 | XML1 | MA_BN | C(100) | G | PARSED | line.patient_code | admin-rules, coverage, shared-bed |
 | XML1 | HO_TEN | C(255) | G | PARSED_LOCAL | local.XML1.HO_TEN | bhyt-supplemental |
 | XML1 | SO_CCCD | C | G | PARSED_LOCAL | local.XML1.SO_CCCD | bhyt-supplemental |
@@ -59,7 +59,7 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML1 | MA_DKBD | C | G | PARSED | xml1.ma_dkbd | xml-standard |
 | XML1 | GT_THE_TU | C | G | PARSED | line.card_from | — |
 | XML1 | GT_THE_DEN | C | G | PARSED | line.card_to | — |
-| XML1 | NGAY_MIEN_CCT | C(12) | G | NAME_REF_ONLY | — | rule-meta |
+| XML1 | NGAY_MIEN_CCT | C(12) | G | PARSED_LOCAL | local.XML1.NGAY_MIEN_CCT | bhyt-supplemental, rule-meta |
 | XML1 | LY_DO_VV | C | G | PARSED_LOCAL | local.XML1.LY_DO_VV | bhyt-supplemental |
 | XML1 | LY_DO_VNT | C | G | PARSED_LOCAL | local.XML1.LY_DO_VNT | bhyt-supplemental |
 | XML1 | MA_LY_DO_VNT | C(5) | G | PARSED | xml1.ma_ly_do_vnt | xml-standard |
@@ -102,13 +102,13 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML1 | MA_KHUVUC | C(2) | G | PARSED | xml1.ma_khuvuc | xml-standard |
 | XML1 | CAN_NANG | C(6) | G | PARSED_LOCAL | local.XML1.CAN_NANG | bhyt-supplemental |
 | XML1 | CAN_NANG_CON | C(100) | G | PARSED_LOCAL | local.XML1.CAN_NANG_CON | bhyt-supplemental |
-| XML1 | NAM_NAM_LIEN_TUC | C(8) | G | NAME_REF_ONLY | — | rule-meta |
+| XML1 | NAM_NAM_LIEN_TUC | C(8) | G | PARSED_LOCAL | local.XML1.NAM_NAM_LIEN_TUC | bhyt-supplemental, rule-meta |
 | XML1 | NGAY_TAI_KHAM | C(50) | G | PARSED_LOCAL | local.XML1.NGAY_TAI_KHAM | bhyt-supplemental |
 | XML1 | MA_HSBA | C(100) | G | PARSED | line.case_ref, xml1.case_ref | — |
 | XML1 | MA_TTDV | C(255) | G | PARSED | xml1.ma_ttdv | xml-standard |
 | XML1 | DU_PHONG | C | G | PARSED_LOCAL | local.XML1.DU_PHONG | bhyt-supplemental |
 | XML2 | MA_LK | C(100) | G | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
-| XML2 | STT | N(10) | G | NAME_REF_ONLY | — | drug-interaction-data, dvkt-rules, lab-drug-rules, referral-one-year |
+| XML2 | STT | N(10) | G | PARSED_LOCAL | local.XML2.STT | bhyt-supplemental, drug-interaction-data, dvkt-rules, lab-drug-rules, referral-one-year |
 | XML2 | MA_THUOC | C(255) | G | PARSED | line.item_code, xml1.item_code | review-engine |
 | XML2 | MA_PP_CHEBIEN | C(255) | G | PARSED | line.preparation_code | review-engine |
 | XML2 | MA_CSKCB_THUOC | C(10) | G | PARSED | line.drug_facility_code | review-engine |
@@ -147,7 +147,7 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML2 | VET_THUONG_TP | N(1) | G | PARSED | line.wound_code | review-engine |
 | XML2 | DU_PHONG | C | G | PARSED_LOCAL | local.XML2.DU_PHONG | bhyt-supplemental |
 | XML3 | MA_LK | C(100) | G | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
-| XML3 | STT | N(10) | G | NAME_REF_ONLY | — | drug-interaction-data, dvkt-rules, lab-drug-rules, referral-one-year |
+| XML3 | STT | N(10) | G | PARSED_LOCAL | local.XML3.STT | bhyt-supplemental, drug-interaction-data, dvkt-rules, lab-drug-rules, referral-one-year |
 | XML3 | MA_DICH_VU | C(50) | G | PARSED | line.item_code, xml1.item_code | review-engine, review, rule-meta, xml-standard |
 | XML3 | MA_PTTT_QT | C(255) | G | PARSED | line.payment_qt | review-engine |
 | XML3 | MA_VAT_TU | C(255) | G | PARSED | line.item_code, xml1.item_code | review-engine, rule-meta, vtyt-tender |
@@ -194,7 +194,7 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML3 | TAI_SU_DUNG | N(1) | G | PARSED | line.reuse_flag | review-engine |
 | XML3 | DU_PHONG | C | G | PARSED_LOCAL | local.XML3.DU_PHONG | bhyt-supplemental |
 | XML4 | MA_LK | C(100) | B | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
-| XML4 | STT | N(10) | B | NAME_REF_ONLY | — | drug-interaction-data, dvkt-rules, lab-drug-rules, referral-one-year |
+| XML4 | STT | N(10) | B | PARSED_LOCAL | local.XML4.STT | bhyt-supplemental, drug-interaction-data, dvkt-rules, lab-drug-rules, referral-one-year |
 | XML4 | MA_DICH_VU | C(50) | B | PARSED | line.item_code, xml1.item_code | review-engine, review, rule-meta, xml-standard |
 | XML4 | MA_CHI_SO | C(255) | B | PARSED_LOCAL | local.XML4.MA_CHI_SO | bhyt-supplemental |
 | XML4 | TEN_CHI_SO | C(255) | B | PARSED_LOCAL | local.XML4.TEN_CHI_SO | bhyt-supplemental |
@@ -206,7 +206,7 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML4 | MA_BS_DOC_KQ | C(255) | B | PARSED_LOCAL | local.XML4.MA_BS_DOC_KQ | bhyt-supplemental |
 | XML4 | DU_PHONG | C | B | PARSED_LOCAL | local.XML4.DU_PHONG | bhyt-supplemental |
 | XML5 | MA_LK | C(100) | B | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
-| XML5 | STT | N(10) | B | NAME_REF_ONLY | — | drug-interaction-data, dvkt-rules, lab-drug-rules, referral-one-year |
+| XML5 | STT | N(10) | B | PARSED_LOCAL | local.XML5.STT | bhyt-supplemental, drug-interaction-data, dvkt-rules, lab-drug-rules, referral-one-year |
 | XML5 | DIEN_BIEN_LS | C | B | PARSED_LOCAL | local.XML5.DIEN_BIEN_LS | bhyt-supplemental |
 | XML5 | GIAI_DOAN_BENH | C | B | PARSED_LOCAL | local.XML5.GIAI_DOAN_BENH | bhyt-supplemental |
 | XML5 | HOI_CHAN | C | B | PARSED_LOCAL | local.XML5.HOI_CHAN | bhyt-supplemental |
@@ -259,7 +259,7 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML6 | SO_NGAY_CAP_THUOC_ARV | N(3) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML6 | NGAY_CHUYEN_PHAC_DO | C(8) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML6 | LY_DO_CHUYEN_PHAC_DO | N(1) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
-| XML6 | MA_CSKCB | C(5) | N(ngoài phạm vi chi phí) | NAME_REF_ONLY | — | department-codes, rule-meta |
+| XML6 | MA_CSKCB | C(5) | N(ngoài phạm vi chi phí) | PARSED_LOCAL | local.XML6.MA_CSKCB | bhyt-supplemental, department-codes, rule-meta |
 | XML6 | DU_PHONG | C | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML7 | MA_LK | C(100) | B | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
 | XML7 | SO_LUU_TRU | C(200) | B | PARSED_LOCAL | local.XML7.SO_LUU_TRU | bhyt-supplemental |
@@ -341,18 +341,18 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML9 | NGUOI_DO_DE | C(255) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML9 | NGUOI_GHI_PHIEU | C(255) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML9 | NGAY_CT | C(8) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
-| XML9 | SO | C(200) | N(ngoài phạm vi chi phí) | NAME_REF_ONLY | — | coverage, cross-partition, dashboard, data-quality |
+| XML9 | SO | C(200) | N(ngoài phạm vi chi phí) | PARSED_LOCAL | local.XML9.SO | bhyt-supplemental, coverage, cross-partition, dashboard, data-quality |
 | XML9 | QUYEN_SO | C(200) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML9 | MA_TTDV | C(255) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML9 | DU_PHONG | C | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML10 | MA_LK | C(100) | N(ngoài phạm vi chi phí) | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
 | XML10 | SO_SERI | C(200) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML10 | SO_CT | C(200) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
-| XML10 | SO_NGAY | N(3) | N(ngoài phạm vi chi phí) | NAME_REF_ONLY | — | data-quality, explain, rule-legal, rule-meta |
+| XML10 | SO_NGAY | N(3) | N(ngoài phạm vi chi phí) | PARSED_LOCAL | local.XML10.SO_NGAY | bhyt-supplemental, data-quality, explain, rule-legal, rule-meta |
 | XML10 | DON_VI | C(1024) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML10 | CHAN_DOAN_RV | C | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
-| XML10 | TU_NGAY | C(8) | N(ngoài phạm vi chi phí) | NAME_REF_ONLY | — | department-codes, rule-meta, staff-registration, vtyt-tender |
-| XML10 | DEN_NGAY | C(8) | N(ngoài phạm vi chi phí) | NAME_REF_ONLY | — | department-codes, rule-meta, staff-registration, vtyt-tender |
+| XML10 | TU_NGAY | C(8) | N(ngoài phạm vi chi phí) | PARSED_LOCAL | local.XML10.TU_NGAY | bhyt-supplemental, department-codes, rule-meta, staff-registration, vtyt-tender |
+| XML10 | DEN_NGAY | C(8) | N(ngoài phạm vi chi phí) | PARSED_LOCAL | local.XML10.DEN_NGAY | bhyt-supplemental, department-codes, rule-meta, staff-registration, vtyt-tender |
 | XML10 | MA_TTDV | C(255) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML10 | TEN_BS | C(255) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML10 | MA_BS | C(255) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
@@ -363,7 +363,7 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML11 | SO_SERI | C(200) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML11 | SO_KCB | C(200) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML11 | DON_VI | C(1024) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
-| XML11 | MA_BHXH | C | N(ngoài phạm vi chi phí) | NAME_REF_ONLY | — | staff-registration |
+| XML11 | MA_BHXH | C | N(ngoài phạm vi chi phí) | PARSED_LOCAL | local.XML11.MA_BHXH | bhyt-supplemental, staff-registration |
 | XML11 | MA_THE_BHYT | C | N(ngoài phạm vi chi phí) | PARSED | line.card_no | — |
 | XML11 | CHAN_DOAN_RV | C | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML11 | PP_DIEUTRI | C | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
@@ -371,8 +371,8 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML11 | NGUYENNHAN_DINHCHI | C | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML11 | TUOI_THAI | N(2) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML11 | SO_NGAY_NGHI | N(3) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
-| XML11 | TU_NGAY | C(8) | N(ngoài phạm vi chi phí) | NAME_REF_ONLY | — | department-codes, rule-meta, staff-registration, vtyt-tender |
-| XML11 | DEN_NGAY | C(8) | N(ngoài phạm vi chi phí) | NAME_REF_ONLY | — | department-codes, rule-meta, staff-registration, vtyt-tender |
+| XML11 | TU_NGAY | C(8) | N(ngoài phạm vi chi phí) | PARSED_LOCAL | local.XML11.TU_NGAY | bhyt-supplemental, department-codes, rule-meta, staff-registration, vtyt-tender |
+| XML11 | DEN_NGAY | C(8) | N(ngoài phạm vi chi phí) | PARSED_LOCAL | local.XML11.DEN_NGAY | bhyt-supplemental, department-codes, rule-meta, staff-registration, vtyt-tender |
 | XML11 | HO_TEN_CHA | C(255) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML11 | HO_TEN_ME | C(255) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML11 | MA_TTDV | C(255) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
@@ -393,7 +393,7 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML12 | MATINH_CU_TRU | C(3) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML12 | MAHUYEN_CU_TRU | C(3) | N(ngoài phạm vi chi phí) | PARSED | xml1.huyen_cu_tru | xml-standard |
 | XML12 | MAXA_CU_TRU | C(5) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
-| XML12 | MA_BHXH | C | N(ngoài phạm vi chi phí) | NAME_REF_ONLY | — | staff-registration |
+| XML12 | MA_BHXH | C | N(ngoài phạm vi chi phí) | PARSED_LOCAL | local.XML12.MA_BHXH | bhyt-supplemental, staff-registration |
 | XML12 | MA_THE_BHYT | C | N(ngoài phạm vi chi phí) | PARSED | line.card_no | — |
 | XML12 | NGHE_NGHIEP | C(100) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML12 | DIEN_THOAI | C(15) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
@@ -420,7 +420,7 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML13 | SO_HOSO | C(50) | B | PARSED_LOCAL | local.XML13.SO_HOSO | bhyt-supplemental |
 | XML13 | SO_CHUYENTUYEN | C(50) | B | PARSED_LOCAL | local.XML13.SO_CHUYENTUYEN | bhyt-supplemental |
 | XML13 | GIAY_CHUYEN_TUYEN | C(50) | B | PARSED | xml1.giay_chuyen_tuyen | xml-standard |
-| XML13 | MA_CSKCB | C(5) | B | NAME_REF_ONLY | — | department-codes, rule-meta |
+| XML13 | MA_CSKCB | C(5) | B | PARSED_LOCAL | local.XML13.MA_CSKCB | bhyt-supplemental, department-codes, rule-meta |
 | XML13 | MA_NOI_DI | C(100) | B | PARSED | xml1.ma_noi_di | rule-meta, xml-standard |
 | XML13 | MA_NOI_DEN | C(5) | B | PARSED | xml1.ma_noi_den | rule-meta, xml-standard |
 | XML13 | HO_TEN | C(255) | B | PARSED_LOCAL | local.XML13.HO_TEN | bhyt-supplemental |
@@ -442,10 +442,10 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML13 | PP_DIEUTRI | C | B | PARSED_LOCAL | local.XML13.PP_DIEUTRI | bhyt-supplemental |
 | XML13 | MA_BENH_CHINH | C(7) | B | PARSED | line.icd, xml1.icd_main | rule-legal, rule-meta, xml-standard |
 | XML13 | MA_BENH_KT | C(100) | B | PARSED | xml1.icd_secondary | rule-legal, rule-meta, xml-standard |
-| XML13 | MA_BENH_YHCT | C(255) | B | NAME_REF_ONLY | — | rule-meta |
+| XML13 | MA_BENH_YHCT | C(255) | B | PARSED_LOCAL | local.XML13.MA_BENH_YHCT | bhyt-supplemental, rule-meta |
 | XML13 | TINH_TRANG_CT | C | B | PARSED_LOCAL | local.XML13.TINH_TRANG_CT | bhyt-supplemental |
 | XML13 | MA_LOAI_RV | N(1) | B | PARSED | line.discharge_type, xml1.ma_loai_rv | inpatient-rules, rule-meta, xml-standard |
-| XML13 | MA_LYDO_CT | N(1) | B | NAME_REF_ONLY | — | rule-meta |
+| XML13 | MA_LYDO_CT | N(1) | B | PARSED_LOCAL | local.XML13.MA_LYDO_CT | bhyt-supplemental, rule-meta |
 | XML13 | HUONG_DIEU_TRI | C | B | PARSED_LOCAL | local.XML13.HUONG_DIEU_TRI | bhyt-supplemental |
 | XML13 | PHUONGTIEN_VC | C(255) | B | PARSED_LOCAL | local.XML13.PHUONGTIEN_VC | bhyt-supplemental |
 | XML13 | HOTEN_NGUOI_HT | C(255) | B | PARSED_LOCAL | local.XML13.HOTEN_NGUOI_HT | bhyt-supplemental |
@@ -455,7 +455,7 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML13 | DU_PHONG | C | B | PARSED_LOCAL | local.XML13.DU_PHONG | bhyt-supplemental |
 | XML14 | MA_LK | C(100) | N(ngoài phạm vi chi phí) | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
 | XML14 | SO_GIAYHEN_KL | C(50) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
-| XML14 | MA_CSKCB | C(5) | N(ngoài phạm vi chi phí) | NAME_REF_ONLY | — | department-codes, rule-meta |
+| XML14 | MA_CSKCB | C(5) | N(ngoài phạm vi chi phí) | PARSED_LOCAL | local.XML14.MA_CSKCB | bhyt-supplemental, department-codes, rule-meta |
 | XML14 | HO_TEN | C(255) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML14 | NGAY_SINH | C(12) | N(ngoài phạm vi chi phí) | PARSED | line.birth_date | — |
 | XML14 | GIOI_TINH | N(1) | N(ngoài phạm vi chi phí) | PARSED | line.gender | rule-legal, rule-meta |
@@ -469,14 +469,14 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML14 | CHAN_DOAN_RV | C | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML14 | MA_BENH_CHINH | C(7) | N(ngoài phạm vi chi phí) | PARSED | line.icd, xml1.icd_main | rule-legal, rule-meta, xml-standard |
 | XML14 | MA_BENH_KT | C(100) | N(ngoài phạm vi chi phí) | PARSED | xml1.icd_secondary | rule-legal, rule-meta, xml-standard |
-| XML14 | MA_BENH_YHCT | C(255) | N(ngoài phạm vi chi phí) | NAME_REF_ONLY | — | rule-meta |
+| XML14 | MA_BENH_YHCT | C(255) | N(ngoài phạm vi chi phí) | PARSED_LOCAL | local.XML14.MA_BENH_YHCT | bhyt-supplemental, rule-meta |
 | XML14 | MA_DOITUONG_KCB | C(50) | N(ngoài phạm vi chi phí) | PARSED | xml1.doituong_kcb | rule-meta, xml-standard |
 | XML14 | MA_BAC_SI | C(255) | N(ngoài phạm vi chi phí) | PARSED | line.ordering_staff | — |
 | XML14 | MA_TTDV | C(255) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML14 | NGAY_CT | C(8) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML14 | DU_PHONG | C | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML15 | MA_LK | C(100) | N(ngoài phạm vi chi phí) | PARSED | line.case_ref, xml1.case_ref | admin-rules, file-read, interval-rules, review-engine |
-| XML15 | STT | N(10) | N(ngoài phạm vi chi phí) | NAME_REF_ONLY | — | drug-interaction-data, dvkt-rules, lab-drug-rules, referral-one-year |
+| XML15 | STT | N(10) | N(ngoài phạm vi chi phí) | PARSED_LOCAL | local.XML15.STT | bhyt-supplemental, drug-interaction-data, dvkt-rules, lab-drug-rules, referral-one-year |
 | XML15 | MA_BN | C(100) | N(ngoài phạm vi chi phí) | PARSED | line.patient_code | admin-rules, coverage, shared-bed |
 | XML15 | HO_TEN | C(255) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML15 | SO_CCCD | C | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
@@ -490,7 +490,7 @@ Các trường `line.*` chỉ được nạp trên dòng chi phí. Không suy ra
 | XML15 | PHACDO_DTRI_LAO | N(2) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML15 | NGAYKT_DTRI_LAO | C(8) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML15 | KET_QUA_DTRI_LAO | N(1) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
-| XML15 | MA_CSKCB | C(5) | N(ngoài phạm vi chi phí) | NAME_REF_ONLY | — | department-codes, rule-meta |
+| XML15 | MA_CSKCB | C(5) | N(ngoài phạm vi chi phí) | PARSED_LOCAL | local.XML15.MA_CSKCB | bhyt-supplemental, department-codes, rule-meta |
 | XML15 | NGAYKD_HIV | C(8) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML15 | BDDT_ARV | C(8) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |
 | XML15 | NGAY_BAT_DAU_DT_CTX | C(8) | N(ngoài phạm vi chi phí) | OUT_OF_SCOPE | — | — |

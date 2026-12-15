@@ -2,15 +2,22 @@ import { XML_TABLES, type XmlField } from "./bhyt-xml-fields";
 
 // Chỉ đọc trong trình duyệt. Độ dài và kiểu phải tra theo cả bảng và tên cột.
 export const supplemental: Record<string, string[]> = {
-  XML0: "HO_TEN SO_CCCD MA_DKBD NGAY_VAO_NOI_TRU LY_DO_VNT MA_LY_DO_VNT DU_PHONG".split(" "),
-  XML1: "HO_TEN SO_CCCD NHOM_MAU MA_QUOCTICH MA_DANTOC MA_NGHE_NGHIEP DIA_CHI MATINH_CU_TRU MAXA_CU_TRU DIEN_THOAI LY_DO_VV LY_DO_VNT CHAN_DOAN_VAO CHAN_DOAN_RV GHI_CHU CAN_NANG CAN_NANG_CON NGAY_TAI_KHAM DU_PHONG".split(" "),
-  XML2: "DU_PHONG".split(" "),
-  XML3: "DU_PHONG".split(" "),
-  XML4: "MA_CHI_SO TEN_CHI_SO GIA_TRI DON_VI_DO MO_TA KET_LUAN MA_BS_DOC_KQ DU_PHONG".split(" "),
-  XML5: "DIEN_BIEN_LS GIAI_DOAN_BENH HOI_CHAN PHAU_THUAT THOI_DIEM_DBLS DU_PHONG".split(" "),
+  XML0: "HO_TEN SO_CCCD MA_DKBD NGAY_VAO_NOI_TRU LY_DO_VNT MA_LY_DO_VNT DU_PHONG STT MA_CSKCB".split(" "),
+  XML1: "HO_TEN SO_CCCD NHOM_MAU MA_QUOCTICH MA_DANTOC MA_NGHE_NGHIEP DIA_CHI MATINH_CU_TRU MAXA_CU_TRU DIEN_THOAI LY_DO_VV LY_DO_VNT CHAN_DOAN_VAO CHAN_DOAN_RV GHI_CHU CAN_NANG CAN_NANG_CON NGAY_TAI_KHAM DU_PHONG STT NGAY_MIEN_CCT NAM_NAM_LIEN_TUC".split(" "),
+  XML2: "DU_PHONG STT".split(" "),
+  XML3: "DU_PHONG STT".split(" "),
+  XML4: "MA_CHI_SO TEN_CHI_SO GIA_TRI DON_VI_DO MO_TA KET_LUAN MA_BS_DOC_KQ DU_PHONG STT".split(" "),
+  XML5: "DIEN_BIEN_LS GIAI_DOAN_BENH HOI_CHAN PHAU_THUAT THOI_DIEM_DBLS DU_PHONG STT".split(" "),
+  XML6: "MA_CSKCB".split(" "),
   XML7: "SO_LUU_TRU MA_YTE MA_KHOA_RV NGAY_VAO_NOI_TRU MA_DINH_CHI_THAI NGUYENNHAN_DINHCHI THOIGIAN_DINHCHI TUOI_THAI CHAN_DOAN_RV PP_DIEUTRI GHI_CHU MA_TTDV MA_BS TEN_BS NGAY_CT MA_CHA MA_ME MA_THE_TAM HO_TEN_CHA HO_TEN_ME SO_NGAY_NGHI NGOAITRU_TUNGAY NGOAITRU_DENNGAY DU_PHONG".split(" "),
   XML8: "HO_TEN_CHA HO_TEN_ME NGUOI_GIAM_HO DON_VI CHAN_DOAN_VAO CHAN_DOAN_RV QT_BENHLY TOMTAT_KQ PP_DIEUTRI NGAY_SINHCON NGAY_CONCHET SO_CONCHET GHI_CHU MA_TTDV NGAY_CT MA_THE_TAM DU_PHONG".split(" "),
-  XML13: "SO_HOSO SO_CHUYENTUYEN HO_TEN MA_QUOCTICH MA_DANTOC MA_NGHE_NGHIEP DIA_CHI NGAY_VAO_NOI_TRU DAU_HIEU_LS CHAN_DOAN_RV QT_BENHLY TOMTAT_KQ PP_DIEUTRI TINH_TRANG_CT HUONG_DIEU_TRI PHUONGTIEN_VC HOTEN_NGUOI_HT CHUCDANH_NGUOI_HT MA_TTDV DU_PHONG".split(" "),
+  XML9: "SO".split(" "),
+  XML10: "SO_NGAY TU_NGAY DEN_NGAY".split(" "),
+  XML11: "MA_BHXH TU_NGAY DEN_NGAY".split(" "),
+  XML12: "MA_BHXH".split(" "),
+  XML13: "SO_HOSO SO_CHUYENTUYEN HO_TEN MA_QUOCTICH MA_DANTOC MA_NGHE_NGHIEP DIA_CHI NGAY_VAO_NOI_TRU DAU_HIEU_LS CHAN_DOAN_RV QT_BENHLY TOMTAT_KQ PP_DIEUTRI TINH_TRANG_CT HUONG_DIEU_TRI PHUONGTIEN_VC HOTEN_NGUOI_HT CHUCDANH_NGUOI_HT MA_TTDV DU_PHONG MA_CSKCB MA_BENH_YHCT MA_LYDO_CT".split(" "),
+  XML14: "MA_CSKCB MA_BENH_YHCT".split(" "),
+  XML15: "STT MA_CSKCB".split(" "),
 };
 
 const normalize = (v: unknown) => String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
@@ -34,7 +41,7 @@ export function schema(id: string) {
   });
 }
 
-const dates = new Set(["NGAY_VAO_NOI_TRU", "THOI_DIEM_DBLS", "THOIGIAN_DINHCHI", "NGAY_CT",
+const dates = new Set(["TU_NGAY", "DEN_NGAY", "NGAY_MIEN_CCT", "NAM_NAM_LIEN_TUC", "NGAY_VAO_NOI_TRU", "THOI_DIEM_DBLS", "THOIGIAN_DINHCHI", "NGAY_CT",
   "NGOAITRU_TUNGAY", "NGOAITRU_DENNGAY", "NGAY_SINHCON", "NGAY_CONCHET"]);
 const pad = (n: number) => String(n).padStart(2, "0");
 function dateValue(s: string, width: number) {
@@ -81,16 +88,24 @@ export function inspectSheet(id: string, rows: unknown[][]) {
       ok: 0, blank: 0, length: 0, date: 0, number: 0, examples: [] as number[] };
   });
   let count = 0;
+  const reversed = { count: 0, examples: [] as number[] };
   const active = fields.flatMap((f,i) => f.index >= 0 && !f.duplicate ? [{ f, spec: specs[i] }] : []);
   for (let i = header + 1; i < rows.length; i++) {
     const row = rows[i];
     if (!row?.some(c => String(c ?? "").trim())) continue;
     count++;
+    let from = "", to = "";
     for (const { f, spec } of active) {
-      const { status } = parseSupplement(spec, row[f.index]);
+      const { status, value } = parseSupplement(spec, row[f.index]);
+      if (f.key === "TU_NGAY" && typeof value === "string") from = value;
+      if (f.key === "DEN_NGAY" && typeof value === "string") to = value;
       f[status]++;
       if (status !== "ok" && status !== "blank" && f.examples.length < 5) f.examples.push(i+1);
     }
+    if (from && to && to < from) {
+      reversed.count++;
+      if (reversed.examples.length < 5) reversed.examples.push(i+1);
+    }
   }
-  return { id, header: header + 1, count, fields };
+  return { id, header: header + 1, count, fields, reversed };
 }
