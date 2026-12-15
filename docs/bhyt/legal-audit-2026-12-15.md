@@ -147,3 +147,20 @@ Chưa thay đổi logic, chưa chạy CI. Ưu tiên test đường dùng xác đ
 | LEVONORGESTREL_IUS_NOT_MENORRHAGIA | 887 | PARTIAL: đặt tử cung, rong kinh vô căn; N92.0/N92.1 không tự chứng minh nguyên nhân vô căn. |
 
 Bổ sung nguồn CV3293/BYT-BH 30/05/2025 https://thuvienphapluat.vn/cong-van/Bao-hiem/Cong-van-3293-BYT-BH-2025-huong-dan-thanh-toan-thuoc-Bao-hiem-y-te-theo-Thong-tu-37-2024-TT-BYT-667153.aspx : hướng dẫn sử dụng thuốc vượt hạng theo Điều 8 khoản 2 TT37, yêu cầu hồ sơ danh mục và chứng minh phù hợp gửi cơ quan quản lý và BHXH. Cần phân biệt cột hạng với điều kiện riêng cột 8; chưa đọc bản ký CV, không suy ngoại lệ áp dụng vô điều kiện. Không nâng VERIFIED, không sửa logic hoặc Production. Danh sách 19 mục ưu tiên đã có đối chiếu bước đầu; không phải toàn bộ quy tắc thuốc.
+
+
+## Đợt 7 — Xét nghiệm
+Nguồn: chỉ mục chính thức TT39 https://vanban.chinhphu.vn/?classid=0&docid=211771&pageid=27160 và 17/VBHN-BYT https://vanban.chinhphu.vn/?docid=212220&pageid=27160; đối chiếu toàn văn https://thuvienphapluat.vn/van-ban/Bao-hiem/Thong-tu-39-2024-TT-BYT-sua-doi-Thong-tu-35-2016-TT-BYT-dieu-kien-thanh-toan-dich-vu-y-te-631518.aspx?tab=7 và https://thuvienphapluat.vn/van-ban/Bao-hiem/Van-ban-hop-nhat-17-VBHN-BYT-2024-Thong-tu-dieu-kien-thanh-toan-dich-vu-ky-thuat-y-te-bao-hiem-638186.aspx (Danh mục 1 mục 11–12 của TT35 đã sửa). CẢNH BÁO NGUỒN: ảnh trang đầu https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/11/39-byt.pdf hiện trả văn bản để trống số/ngày; không dùng làm bằng chứng bản ký, cần kiểm tra lại các đợt 2–3 từng dẫn URL này.
+
+| ID | Kết quả |
+|---|---|
+| LAB_CRP_WITH_PROCALCITONIN | GAP P0: mục 11–12 Danh mục 1 trong TT39/VBHN17 không còn câu loại thanh toán CRP khi đồng chỉ định PCT như logic đang dẫn TT50/2017. Cần xác minh bản ký và chuyển tiếp; không áp tự động loại CRP cho hồ sơ thuộc TT39. CRP có chỉ định riêng cả bệnh mạch vành, tự miễn. |
+| LAB_PROCALCITONIN_OVER_ONCE_PER_DAY | PARTIAL/GAP: giới hạn 24h sốc nhiễm trùng, 48h nhiễm trùng nặng áp dụng theo dõi đáp ứng điều trị; cần mục đích, thời điểm thực hiện, lâm sàng và kết quả. Điều kiện dừng gồm hết dấu hiệu chỉ định và PCT không vượt 2 lần tham chiếu. Không dùng ICD R57.2 đơn độc hoặc ngày y lệnh để kết luận số tiền. |
+| LAB_AFB_OVER_2_PER_DAY | PENDING: chưa tìm được căn cứ trực tiếp giới hạn thanh toán hai lần/ngày. |
+| LAB_CROSSMATCH_OVER_UNITS | PENDING: cần quy định theo chế phẩm, phương pháp, lần phát máu, xét nghiệm lại; không suy từ quy định định nhóm ABO sang phản ứng hòa hợp. |
+| LAB_LDL_WITH_LIPID_PANEL | PENDING: phân biệt định lượng trực tiếp và tính toán, hóa chất thực tế; chưa xác minh điều kiện giá áp dụng HĐIII. |
+| LAB_GLOBULIN_WITH_PROTEIN_ALBUMIN | PENDING: cần phương pháp và căn cứ giá. |
+| LAB_BILIRUBIN_INDIRECT_WITH_TOTAL_DIRECT | PENDING: tìm thấy ghi chú trong tài liệu đề nghị giá, không coi là quyết định giá áp dụng HĐIII. |
+| LAB_AG_RATIO_WITH_ALBUMIN_GLOBULIN | PENDING: tương tự bilirubin gián tiếp, cần quyết định giá chính thức. |
+
+Chưa sửa logic, chưa chạy CI; ưu tiên sửa cảnh báo CRP/PCT lỗi thời sau xác minh bản ký và test theo ngày áp dụng. Không nâng VERIFIED hoặc thay đổi Production.
