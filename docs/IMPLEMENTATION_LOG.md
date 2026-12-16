@@ -54,3 +54,9 @@ Mục đích: lưu trạng thái để phiên sau tiếp tục ngay. Không ch�
 
 ## Điều kiện phát hành (chưa đạt)
 Không merge main / deploy / áp migration production khi chưa có duyệt phát hành riêng của người dùng. CI xanh ≠ hoàn thành.
+
+## 2026-12-16 — P2 nhóm A (PHCN/chỉnh hình) đợt 1
+- Thêm 3 quy tắc cảnh báo giới hạn số lần trong ca (DM2 mục 25, 28–29, 30–34): `DVKT_WHEELCHAIR_TRAINING_OVER_CAP`, `DVKT_ORTHOSIS_MULTI_JOINT_OVER_CAP`, `DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP`. Mức LOW, tiền null, thiếu số lượng → thiếu dữ liệu.
+- Căn cứ: bảng tổng hợp DVKT có điều kiện (TT 39/2024, TT 35/2016) trong tài liệu của đơn vị; chưa đối chiếu bản ký gốc → verification PARTIAL, chưa LEGAL_VERIFIED.
+- Chưa làm (cần dữ liệu tuổi/đợt/lịch sử): mục 19–24, 26 (tuổi), 27 (đợt điều trị), 39.
+- Catalog 326 quy tắc.

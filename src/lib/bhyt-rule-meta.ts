@@ -1171,6 +1171,18 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "DV_SQ",
   "config": "ma_chuyen_de=DV_SQ; chi_phi=DV; sai_sot=SQ; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=ca; ma_quy_tac=DVKT_JOINT_INJECTION_OVER_CASE_CAP"
  },
+ "DVKT_WHEELCHAIR_TRAINING_OVER_CAP": {
+  "topic": "DV_SQ",
+  "config": "ma_chuyen_de=DV_SQ; chi_phi=DV; sai_sot=SQ; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=ca; ma_quy_tac=DVKT_WHEELCHAIR_TRAINING_OVER_CAP"
+ },
+ "DVKT_ORTHOSIS_MULTI_JOINT_OVER_CAP": {
+  "topic": "DV_SQ",
+  "config": "ma_chuyen_de=DV_SQ; chi_phi=DV; sai_sot=SQ; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=ca; ma_quy_tac=DVKT_ORTHOSIS_MULTI_JOINT_OVER_CAP"
+ },
+ "DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP": {
+  "topic": "DV_SQ",
+  "config": "ma_chuyen_de=DV_SQ; chi_phi=DV; sai_sot=SQ; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=ca; ma_quy_tac=DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP"
+ },
  "DVKT_CESAREAN_DRESSING_OVER_3": {
   "topic": "PT_SQ",
   "config": "ma_chuyen_de=PT_SQ; chi_phi=PT; sai_sot=SQ; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_CESAREAN_DRESSING_OVER_3"
