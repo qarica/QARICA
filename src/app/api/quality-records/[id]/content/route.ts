@@ -106,6 +106,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       reason_for_improvement: cleanOptionalText(body.reason_for_improvement),
       existing_data_summary: cleanOptionalText(body.existing_data_summary),
       proposed_scope: cleanOptionalText(body.proposed_scope),
+      proposer_name: cleanOptionalText(body.proposer_name),
+      expected_benefit: cleanOptionalText(body.expected_benefit),
+      estimated_cost: cleanOptionalText(body.estimated_cost),
       updated_at: now,
     };
   } else {

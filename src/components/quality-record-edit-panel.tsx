@@ -1,6 +1,7 @@
 import { QualityRecordEditClient } from "@/components/quality-record-edit-client";
 import { requireUserContext } from "@/lib/auth";
 import { canEditQualityRecord } from "@/lib/quality-record-edit";
+import { withoutTestAccounts } from "@/lib/test-accounts";
 import { createClient } from "@/lib/supabase/server";
 
 function dateTimeLocalHcm(value: string | null | undefined) {
@@ -61,7 +62,7 @@ export async function QualityRecordEditPanel({ recordId, recordType }: { recordI
     ]);
     if (!row || !canEditQualityRecord(recordType, row.workflow_status)) return null;
     const modelOpts = ((models ?? []) as any[]).filter((m) => !row.method || m.method === row.method).map((m) => ({ id: String(m.id), name: `${m.name} · v${m.version_no}` }));
-    const peopleOpts = ((people ?? []) as any[]).map((x) => ({ id: String(x.user_id), name: String(x.full_name || x.user_id) }));
+    const peopleOpts = withoutTestAccounts((people ?? []) as any[]).map((x) => ({ id: String(x.user_id), name: String(x.full_name || x.user_id) }));
     return <QualityRecordEditClient recordId={recordId} recordType="FMEA" workflowStatus={row.workflow_status} people={peopleOpts} models={modelOpts} initialValues={{
       title: record.title, process_name: row.process_name || "", scope: row.scope || "", start_date: row.start_date || "", target_completion_date: row.target_completion_date || "",
       scoring_model_version_id: row.scoring_model_version_id || "", lead_user_id: row.lead_user_id || "",
@@ -70,7 +71,7 @@ export async function QualityRecordEditPanel({ recordId, recordType }: { recordI
 
   if (recordType === "IMPROVEMENT_PROPOSAL") {
     if (!user.permissions.includes("projects.propose") && !user.permissions.includes("projects.manage")) return null;
-    const { data: row } = await supabase.from("improvement_proposals").select("workflow_status,source_type,problem_description,reason_for_improvement,existing_data_summary,proposed_scope").eq("record_id", recordId).maybeSingle();
+    const { data: row } = await supabase.from("improvement_proposals").select("workflow_status,source_type,problem_description,reason_for_improvement,existing_data_summary,proposed_scope,proposer_name,expected_benefit,estimated_cost").eq("record_id", recordId).maybeSingle();
     if (!row || !canEditQualityRecord(recordType, row.workflow_status)) return null;
     return <QualityRecordEditClient recordId={recordId} recordType="IMPROVEMENT_PROPOSAL" workflowStatus={row.workflow_status} initialValues={{
       title: record.title,
@@ -79,6 +80,9 @@ export async function QualityRecordEditPanel({ recordId, recordType }: { recordI
       reason_for_improvement: row.reason_for_improvement || "",
       existing_data_summary: row.existing_data_summary || "",
       proposed_scope: row.proposed_scope || "",
+      proposer_name: row.proposer_name || "",
+      expected_benefit: row.expected_benefit || "",
+      estimated_cost: row.estimated_cost || "",
     }} />;
   }
 

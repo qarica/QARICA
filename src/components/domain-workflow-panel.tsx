@@ -1,4 +1,5 @@
 import { formatDateTime } from "@/lib/format";
+import { withoutTestAccounts } from "@/lib/test-accounts";
 import { AssessmentWorkflowClient } from "@/components/assessment-workflow-client";
 import { AssessmentCriteriaClient } from "@/components/assessment-criteria-client";
 import { fetchAllIn as selectAllIn, fetchAllPages as selectAllRows } from "@/lib/paging";
@@ -223,7 +224,7 @@ export async function DomainWorkflowPanel({ recordId, recordType }: { recordId: 
       openFindings={openFindings}
       evidence={evidence ?? 0}
       departments={(departments ?? []).map((x: any) => ({ id: x.id, label: x.short_name || x.name }))}
-      profiles={(profiles ?? []).map((x: any) => ({ id: x.user_id, label: x.full_name || x.email || x.user_id, departmentId: x.primary_department_id || x.department_id || "" }))}
+      profiles={withoutTestAccounts((profiles ?? []) as any[]).map((x: any) => ({ id: x.user_id, label: x.full_name || x.email || x.user_id, departmentId: x.primary_department_id || x.department_id || "" }))}
       scopeRows={(scopeRows ?? []).map((x: any) => ({ id: x.id, department: departmentMap.get(x.department_id) || "", process: x.process_name || "", area: x.area_name || "", description: x.scope_description || "" }))}
       sessionRows={(sessionRows ?? []).map((x: any) => ({ id: x.id, start: x.scheduled_start ? formatDateTime(x.scheduled_start) : "", end: x.scheduled_end ? formatDateTime(x.scheduled_end) : "", department: departmentMap.get(x.department_id) || "", location: x.location || "", status: x.session_status || "PLANNED" }))}
       findingRows={(findings ?? []).map((x: any) => {
@@ -261,11 +262,11 @@ export async function DomainWorkflowPanel({ recordId, recordType }: { recordId: 
   }
 
   if (recordType === "IMPROVEMENT_PROPOSAL") {
-    const { data: proposal } = await supabase.from("improvement_proposals").select("id,problem_description,existing_data_summary,proposed_scope,workflow_status").eq("record_id", recordId).maybeSingle();
+    const { data: proposal } = await supabase.from("improvement_proposals").select("id,problem_description,existing_data_summary,proposed_scope,workflow_status,review_note,priority_impact,priority_feasibility,priority_urgency,priority_note").eq("record_id", recordId).maybeSingle();
     if (!proposal) return null;
     const { data: projectLink } = await supabase.from("record_links").select("target_record_id").eq("source_record_id", recordId).eq("relation_type", "CONVERTED_TO_PROJECT").maybeSingle();
     const canManage = user.permissions.includes("projects.manage");
-    return <ImprovementProposalWorkflowClient recordId={recordId} status={proposal.workflow_status} canSubmit={canManage || user.permissions.includes("projects.propose")} canManage={canManage} hasProblem={!!String(proposal.problem_description || "").trim()} hasBaseline={!!String(proposal.existing_data_summary || "").trim()} hasScope={!!String(proposal.proposed_scope || "").trim()} projectRecordId={projectLink?.target_record_id || null} />;
+    return <ImprovementProposalWorkflowClient recordId={recordId} status={proposal.workflow_status} canSubmit={canManage || user.permissions.includes("projects.propose")} canManage={canManage} hasProblem={!!String(proposal.problem_description || "").trim()} hasBaseline={!!String(proposal.existing_data_summary || "").trim()} hasScope={!!String(proposal.proposed_scope || "").trim()} projectRecordId={projectLink?.target_record_id || null} reviewNote={proposal.review_note || null} priority={{ impact: proposal.priority_impact ?? null, feasibility: proposal.priority_feasibility ?? null, urgency: proposal.priority_urgency ?? null, note: proposal.priority_note || null }} />;
   }
 
   if (recordType === "INSPECTION") {
@@ -282,7 +283,7 @@ export async function DomainWorkflowPanel({ recordId, recordType }: { recordId: 
     const actionMap = new Map((actions ?? []).map((x: any) => [x.id, x]));
     const milestones = (links ?? []).map((x: any) => ({ offset: Number(x.offset_days), status: actionMap.get(x.action_id)?.workflow_status || "NOT_STARTED", dueDate: actionMap.get(x.action_id)?.due_date || "-" }));
     const incomplete = (actions ?? []).filter((x: any) => !["COMPLETED", "CANCELLED", "NOT_APPLICABLE"].includes(String(x.workflow_status))).length;
-    return <InspectionWorkflowClient recordId={recordId} status={event.workflow_status} visitDate={event.visit_date} canManage={user.permissions.includes("inspections.manage") || user.permissions.includes("plans.manage")} departments={(departments ?? []) as any[]} profiles={(profiles ?? []).map((p: any) => ({ ...p, id: p.user_id }))} milestones={milestones} evidenceCount={evidenceCount ?? 0} incompleteCount={incomplete} />;
+    return <InspectionWorkflowClient recordId={recordId} status={event.workflow_status} visitDate={event.visit_date} canManage={user.permissions.includes("inspections.manage") || user.permissions.includes("plans.manage")} departments={(departments ?? []) as any[]} profiles={withoutTestAccounts((profiles ?? []) as any[]).map((p: any) => ({ ...p, id: p.user_id }))} milestones={milestones} evidenceCount={evidenceCount ?? 0} incompleteCount={incomplete} />;
   }
 
   if (recordType === "INDICATOR_MEASUREMENT") {

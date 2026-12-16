@@ -1,4 +1,5 @@
 import { StatusBadge } from "@/components/status-badge";
+import { priorityLevel, priorityTotal, proposalSourceLabel } from "@/lib/improvement-proposal";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { roundTypeLabel } from "@/lib/assessment-round-summary";
@@ -159,10 +160,13 @@ export async function DomainRecordDetail({ recordType, recordId }: { recordType:
   }
 
   if (recordType === "IMPROVEMENT_PROPOSAL") {
-    const { data: row } = await supabase.from("improvement_proposals").select("problem_description,reason_for_improvement,source_type,existing_data_summary,proposed_scope,workflow_status,submitted_at,reviewed_at").eq("record_id", recordId).maybeSingle();
+    const { data: row } = await supabase.from("improvement_proposals").select("problem_description,reason_for_improvement,source_type,existing_data_summary,proposed_scope,workflow_status,submitted_at,reviewed_at,proposer_name,expected_benefit,estimated_cost,priority_impact,priority_feasibility,priority_urgency,priority_note").eq("record_id", recordId).maybeSingle();
     if (row) sections.push({ title: "Đề xuất cải tiến", fields: [
-      { label: "Trạng thái", value: row.workflow_status, kind: "status" }, { label: "Nguồn vấn đề", value: row.source_type }, { label: "Đã gửi", value: row.submitted_at, kind: "datetime" }, { label: "Đã thẩm định", value: row.reviewed_at, kind: "datetime" },
-      { label: "Vấn đề", value: row.problem_description, wide: true }, { label: "Lý do cải tiến", value: row.reason_for_improvement, wide: true }, { label: "Dữ liệu nền", value: row.existing_data_summary, wide: true }, { label: "Phạm vi đề xuất", value: row.proposed_scope, wide: true }
+      { label: "Trạng thái", value: row.workflow_status, kind: "status" }, { label: "Nguồn vấn đề", value: proposalSourceLabel(row.source_type) }, { label: "Người đề xuất", value: row.proposer_name }, { label: "Đã gửi", value: row.submitted_at, kind: "datetime" }, { label: "Đã thẩm định", value: row.reviewed_at, kind: "datetime" },
+      { label: "Điểm ưu tiên", value: proposalPriorityText(row) },
+      { label: "Vấn đề", value: row.problem_description, wide: true }, { label: "Lý do cải tiến", value: row.reason_for_improvement, wide: true }, { label: "Dữ liệu nền", value: row.existing_data_summary, wide: true }, { label: "Phạm vi đề xuất", value: row.proposed_scope, wide: true },
+      { label: "Lợi ích dự kiến", value: row.expected_benefit, wide: true }, { label: "Chi phí / nguồn lực dự kiến", value: row.estimated_cost, wide: true },
+      ...(row.priority_note ? [{ label: "Ghi chú chấm điểm", value: row.priority_note, wide: true }] : [])
     ]});
   }
 
@@ -229,4 +233,10 @@ export async function DomainRecordDetail({ recordType, recordId }: { recordType:
   return <div className="domain-detail-stack">
     {sections.map((section, index) => <DetailSection section={section} key={`${section.title}-${index}`} />)}
   </div>;
+}
+
+function proposalPriorityText(row: any): string | null {
+  const total = priorityTotal(row);
+  if (total === null) return null;
+  return `${total}/15 · ${priorityLevel(total)?.label ?? ""} (tác động ${row.priority_impact}, khả thi ${row.priority_feasibility}, cấp thiết ${row.priority_urgency})`;
 }
