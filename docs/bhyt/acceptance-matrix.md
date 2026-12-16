@@ -57,7 +57,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | 38 | 44 | Đo áp lực bàng quang bằng máy niệu động học | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 39 | 11 | Đo biến đổi thể tích toàn thân - Body Plethysmography | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 40 | 9 | Đo đa ký hô hấp | DVKT_SLEEP_SUPPORT | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 41 | 105 | Ghép vật liệu thay thế da điều trị vết thương, vết bỏng | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 41 | 105 | Ghép vật liệu thay thế da điều trị vết thương, vết bỏng | DVKT_PAIR_BURN_SURGERY_WITH_BURN_DRESSING | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 42 | 2 | Hạ thân nhiệt chỉ huy | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 43 | 87 | HBV đo tải lượng Realtime PCR; HBV đo tải lượng hệ thống tự động | LAB_INTERVAL_HBV_VIRAL_LOAD_90D | Mốc tuần điều trị, ALT, tuân thủ, hai phương pháp. |
 | 44 | 93 | HBV kháng thuốc giải trình tự gene | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
@@ -65,7 +65,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | 46 | 92 | HCV genotype giải trình tự gene | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 47 | 89 | Helicobacter pylori nuôi cấy, định danh và kháng thuốc | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 48 | 91 | HIV kháng thuốc giải trình tự gene | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 49 | 107 | Khâu cầm máu, thắt mạch máu để cấp cứu chảy máu trong bỏng sâu | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 49 | 107 | Khâu cầm máu, thắt mạch máu để cấp cứu chảy máu trong bỏng sâu | DVKT_PAIR_BURN_SURGERY_WITH_BURN_DRESSING | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 50 | 21 | Kỹ thuật sử dụng áo nẹp chỉnh hình cột sống ngực- thắt lưng TLSO (điều trị cong vẹo cột sống) | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 51 | 22 | Kỹ thuật sử dụng áo nẹp chỉnh hình cột sống thắt lưng LSO (điều trị cong vẹo cột sống) | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 52 | 32 | Kỹ thuật sử dụng giày, nẹp chỉnh hình điều trị bệnh lý bàn chân của người bệnh đái tháo đường | DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
@@ -81,7 +81,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | 62 | 19 | Kỹ thuật sử dụng tay giả dưới khuỷu/trên khuỷu; Sử dụng chân giả trên gối/dưới gối/tháo khớp háng. | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 63 | 25 | Kỹ thuật tập sử dụng và điều khiển xe lăn | DVKT_WHEELCHAIR_TRAINING_OVER_CAP | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 64 | 35 | Kỹ thuật tập tay và bàn tay cho người bệnh liệt nửa người và liệt tủy | DVKT_REHAB_HAND_VISIT_CAP | Một lần/ngày, 30 ngày/lượt KCB. |
-| 65 | 108 | Làm lại thành âm đạo, tầng sinh môn | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 65 | 108 | Làm lại thành âm đạo, tầng sinh môn | DVKT_PAIR_DELIVERY_WITH_PERINEAL_REPAIR | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 66 | 104 | Lập trình máy tạo nhịp tim | DVKT_PAIR_PACEMAKER_PROGRAMMING_WITH_ECG | Cùng thời điểm. |
 | 67 | 3 | Lọc máu hấp phụ bằng quả lọc resin | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 68 | 102 | Nhuộm PAS Periodic Acid Schiff | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
@@ -91,7 +91,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | 72 | 15 | Phẫu thuật cắt lọc, xử lý vết thương tầng sinh môn phức tạp | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 73 | 14 | Phẫu thuật xử lý vết thương da đầu phức tạp | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 74 | 36 | Phong bế thần kinh bằng Phenol để điều trị co cứng cơ | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 75 | 106 | Rạch hoại tử bỏng giải thoát chèn ép | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 75 | 106 | Rạch hoại tử bỏng giải thoát chèn ép | DVKT_PAIR_BURN_SURGERY_WITH_BURN_DRESSING | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 76 | 52 | Siêu âm doppler mạch máu | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 77 | 109 | Siêu âm Doppler tim | DVKT_PAIR_DOPPLER_HEART_WITH_CONTRAST_ECHO | Cùng thời điểm chỉ định. |
 | 78 | 49 | Siêu âm tim 4D | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
@@ -257,11 +257,11 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DVKT_PAIR_BLADDER_WASH_WITH_CATHETER | Rửa bàng quang cùng đặt sonde bàng quang | — | Đối chiếu | 0 | Chờ |
 | DVKT_PAIR_BONE_GRAFT_WITH_OSTEOSYNTHESIS | Ghép xương cùng kết hợp xương | — | Đối chiếu | 0 | Chờ |
 | DVKT_PAIR_BRONCHIAL_LAVAGE_WITH_BRONCHOSCOPY | Bơm rửa phế quản cùng nội soi phế quản | 103 | Đối chiếu | 1 | Chờ |
-| DVKT_PAIR_BURN_SURGERY_WITH_BURN_DRESSING | Phẫu thuật bỏng cùng thay băng bỏng | — | Đối chiếu | 0 | Chờ |
+| DVKT_PAIR_BURN_SURGERY_WITH_BURN_DRESSING | Phẫu thuật bỏng cùng thay băng bỏng | 105, 106, 107 | Đối chiếu | 0 | Chờ |
 | DVKT_PAIR_CABG_WITH_OTHER_CARDIAC | Bắc cầu động mạch vành cùng thay/tạo hình van | — | Đối chiếu | 0 | Chờ |
 | DVKT_PAIR_CHOLECYSTECTOMY_WITH_LIVER_SURGERY | Cắt túi mật cùng phẫu thuật gan | — | Đối chiếu | 1 | Chờ |
 | DVKT_PAIR_COLON_ENDOSCOPY_WITH_GENERAL_ANESTHESIA | Gây mê khác tính cùng nội soi đại trực tràng | — | Đối chiếu | 1 | Chờ |
-| DVKT_PAIR_DELIVERY_WITH_PERINEAL_REPAIR | Đẻ thường/đẻ khó cùng làm lại thành âm đạo, tầng sinh môn | — | Đối chiếu | 0 | Chờ |
+| DVKT_PAIR_DELIVERY_WITH_PERINEAL_REPAIR | Đẻ thường/đẻ khó cùng làm lại thành âm đạo, tầng sinh môn | 108 | Đối chiếu | 0 | Chờ |
 | DVKT_PAIR_DOPPLER_HEART_WITH_CONTRAST_ECHO | Siêu âm Doppler tim cùng siêu âm tim cản âm | 47, 109 | Đối chiếu | 2 | Chờ |
 | DVKT_PAIR_DOUGLAS_DRAIN_WITH_ABDOMINAL_SURGERY | Dẫn lưu Douglas cùng phẫu thuật ổ bụng | — | Đối chiếu | 0 | Chờ |
 | DVKT_PAIR_DSA_ANGIOGRAPHY_WITH_CARDIAC_INTERVENTION | Chụp động mạch DSA cùng can thiệp tim mạch | — | Đối chiếu | 0 | Chờ |

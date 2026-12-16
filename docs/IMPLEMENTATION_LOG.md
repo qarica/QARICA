@@ -67,3 +67,6 @@ Không merge main / deploy / áp migration production khi chưa có duyệt phá
 
 ## 2026-12-16 — P6 kiểm toán nhất quán catalog
 - Thêm `docs/bhyt/p6-data-audit.md` (326 quy tắc, 0 trường rỗng, 14/326 có ORIGINAL_READ) và tổng hợp blocker pháp lý.
+
+## 2026-12-16 — P2 đối chiếu ánh xạ DM2 105–108
+- Quy tắc đã có trong main nhưng ma trận ghi "—": `DVKT_PAIR_BURN_SURGERY_WITH_BURN_DRESSING` (DM2 105, 106, 107: ghép da, rạch hoại tử, cầm máu/thắt mạch bỏng + thay băng bỏng) và `DVKT_PAIR_DELIVERY_WITH_PERINEAL_REPAIR` (DM2 108). Sửa ánh xạ trong `acceptance-matrix.md`; không đổi logic. Còn 72/103 chuyên đề chưa có mã ứng viên.
