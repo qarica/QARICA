@@ -27,6 +27,17 @@ const NEED: [string, string, string][] = [
   ["LAB_NEED_PELVIC_FLOOR_TRAINING_NO_DX", "Tập mạnh cơ đáy chậu (cơ sàn chậu, Pelvis floor)", "N81.1"],
   ["LAB_NEED_PICCO_NO_SHOCK", "Thăm dò huyết động theo phương pháp PiCCO", "R57.1"],
   ["LAB_NEED_DSA_VASCULAR_MALFORMATION_NO_DX", "Điều trị bơm tắc mạch trực tiếp qua da số hóa xóa nền", "Q27.3"],
+  ["LAB_NEED_CORONARY_ANGIOGRAPHY_NO_ISCHEMIC_DX", "Chụp động mạch vành", "I21.0"],
+  ["LAB_NEED_CORONARY_CT_NO_DX", "Chụp cắt lớp vi tính động mạch vành", "I25.1"],
+  ["LAB_NEED_RF_ABLATION_NO_ARRHYTHMIA", "Điều trị rối loạn nhịp tim phức tạp bằng sóng cao tần", "I47.1"],
+  ["LAB_NEED_VIDEO_EEG_NO_EPILEPSY", "Điện não đồ video", "G40.9"],
+  ["LAB_NEED_DSA_EPISTAXIS_NO_DX", "Chụp và nút mạch điều trị chảy máu mũi số hóa xóa nền", "R04.0"],
+  ["LAB_NEED_DOUBLE_LUMEN_TUBE_NO_HEMOPTYSIS", "Đặt nội khí quản 2 nòng", "R04.2"],
+  ["LAB_NEED_BURN_BATH_NO_BURN_DX", "Tắm điều trị bệnh nhân trong hồi sức, cấp cứu bỏng", "T31.3"],
+  ["LAB_NEED_BOTULINUM_BLADDER_NO_DX", "Tiêm Botulinum toxine vào cơ thành bàng quang để điều trị bàng quang tăng hoạt động", "N31.9"],
+  ["LAB_NEED_HYPERBARIC_OXYGEN_NO_WOUND", "Sử dụng oxy cao áp điều trị vết thương mạn tính", "L97"],
+  ["LAB_NEED_SWALLOW_TRAINING_NO_DX", "Tập nuốt", "I63.9"],
+  ["LAB_NEED_VORTEX_BATH_NO_SUDECK", "Điều trị bằng bồn xoáy hoặc bể sục", "M89.0"],
 ];
 describe("DVKT có điều kiện chỉ định theo ICD (LAB_NEED_*)", () => {
   for (const [id, name, okIcd] of NEED) {

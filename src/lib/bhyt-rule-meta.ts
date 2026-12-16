@@ -533,6 +533,50 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "DV_ST",
   "config": "ma_chuyen_de=DV_ST; chi_phi=DV; sai_sot=ST; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_ACUPUNCTURE_ANESTHESIA_WITH_SURGERY"
  },
+ "LAB_NEED_CORONARY_ANGIOGRAPHY_NO_ISCHEMIC_DX": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_CORONARY_ANGIOGRAPHY_NO_ISCHEMIC_DX"
+ },
+ "LAB_NEED_CORONARY_CT_NO_DX": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_CORONARY_CT_NO_DX"
+ },
+ "LAB_NEED_RF_ABLATION_NO_ARRHYTHMIA": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_RF_ABLATION_NO_ARRHYTHMIA"
+ },
+ "LAB_NEED_VIDEO_EEG_NO_EPILEPSY": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_VIDEO_EEG_NO_EPILEPSY"
+ },
+ "LAB_NEED_DSA_EPISTAXIS_NO_DX": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_DSA_EPISTAXIS_NO_DX"
+ },
+ "LAB_NEED_DOUBLE_LUMEN_TUBE_NO_HEMOPTYSIS": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_DOUBLE_LUMEN_TUBE_NO_HEMOPTYSIS"
+ },
+ "LAB_NEED_BURN_BATH_NO_BURN_DX": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_BURN_BATH_NO_BURN_DX"
+ },
+ "LAB_NEED_BOTULINUM_BLADDER_NO_DX": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_BOTULINUM_BLADDER_NO_DX"
+ },
+ "LAB_NEED_HYPERBARIC_OXYGEN_NO_WOUND": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_HYPERBARIC_OXYGEN_NO_WOUND"
+ },
+ "LAB_NEED_SWALLOW_TRAINING_NO_DX": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_SWALLOW_TRAINING_NO_DX"
+ },
+ "LAB_NEED_VORTEX_BATH_NO_SUDECK": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_VORTEX_BATH_NO_SUDECK"
+ },
  "LAB_NEED_TEE_NO_CARDIAC_INDICATION": {
   "topic": "DV_SC",
   "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien_chi_dinh; doi_chieu=ICD_va_ho_so; ma_quy_tac=LAB_NEED_TEE_NO_CARDIAC_INDICATION"
