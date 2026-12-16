@@ -1,7 +1,8 @@
 import { readSheet } from "read-excel-file/node";
 import writeXlsxFile from "write-excel-file/node";
 import { NextResponse } from "next/server";
-import { buildSelfSheet, MAX_SELF_ROWS, parseSelfSheet, selfSheetFileName, type SelfKind, type SelfSheetItem } from "@/lib/department-self-sheet";
+import { buildSelfSheet, matchSheetDepartment, MAX_SELF_ROWS, parseSelfSheet, readSelfSheetMeta, selfSheetFileName, selfSheetZipName, type SelfKind, type SelfSheetItem } from "@/lib/department-self-sheet";
+import { buildStoredZip } from "@/lib/zip-store";
 import { XLSX_MIME } from "@/lib/xlsx-rows";
 import { rpcErrorMessage } from "@/lib/rpc-compat";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -77,6 +78,18 @@ async function loadDepartmentItems(supabase: Awaited<ReturnType<typeof createCli
   return { record, round, dept, set, list } as const;
 }
 
+// Các khoa/phòng chủ trì có tiêu chí đang áp dụng trong đợt (để tải tất cả phiếu và nhận khoa tự động khi nhập).
+async function loadLeadDepartments(supabase: Awaited<ReturnType<typeof createClient>>, recordId: string) {
+  const { data: round } = await supabase.from("assessment_rounds").select("id").eq("record_id", recordId).maybeSingle();
+  if (!round) return null;
+  const scope = await readAll<any>((f, t) => supabase.from("assessment_round_criteria")
+    .select("lead_department_id,applicability_status").eq("assessment_round_id", (round as any).id).not("lead_department_id", "is", null).order("lead_department_id").range(f, t));
+  const ids = Array.from(new Set(scope.filter((s) => String(s.applicability_status || "APPLICABLE") === "APPLICABLE").map((s) => s.lead_department_id as string)));
+  if (!ids.length) return [] as { id: string; code: string | null; name: string }[];
+  const { data } = await supabase.from("departments").select("id,code,name").in("id", ids);
+  return ((data ?? []) as any[]).map((d) => ({ id: String(d.id), code: d.code ? String(d.code) : null, name: String(d.name || "") })).sort((a, b) => a.name.localeCompare(b.name, "vi"));
+}
+
 async function auth() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
@@ -94,7 +107,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if ("response" in ctx) return ctx.response;
   if (!ctx.manage && !ctx.review) return NextResponse.json({ error: "Bạn chưa có quyền xuất phiếu tự chấm." }, { status: 403 });
   const { id: recordId } = await params;
-  const departmentId = new URL(request.url).searchParams.get("department") || "";
+  const url = new URL(request.url);
+  if (url.searchParams.get("all") === "1") return downloadAll(ctx.supabase, recordId);
+  const departmentId = url.searchParams.get("department") || "";
   if (!UUID_RE.test(departmentId)) return NextResponse.json({ error: "Chưa chọn khoa/phòng." }, { status: 400 });
   let data;
   try { data = await loadDepartmentItems(ctx.supabase, recordId, departmentId); } catch { return NextResponse.json({ error: "Không đọc được dữ liệu đợt đánh giá." }, { status: 500 }); }
@@ -103,6 +118,29 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const buffer = await writeXlsxFile([sheet as any]).toBuffer();
   const name = selfSheetFileName(String(data.record.record_code || ""), String(data.dept.code || ""));
   return new Response(new Uint8Array(buffer), { headers: { "Content-Type": XLSX_MIME, "Content-Disposition": `attachment; filename="${name}"`, "Cache-Control": "no-store" } });
+}
+
+// GET ?all=1: một file .zip gồm phiếu của mọi khoa/phòng chủ trì trong đợt.
+async function downloadAll(supabase: Awaited<ReturnType<typeof createClient>>, recordId: string) {
+  let depts;
+  try { depts = await loadLeadDepartments(supabase, recordId); } catch { return NextResponse.json({ error: "Không đọc được dữ liệu đợt đánh giá." }, { status: 500 }); }
+  if (!depts) return NextResponse.json({ error: "Không tìm thấy đợt đánh giá." }, { status: 404 });
+  if (!depts.length) return NextResponse.json({ error: "Đợt này chưa phân công khoa/phòng chủ trì." }, { status: 400 });
+  const entries: { name: string; data: Uint8Array }[] = [];
+  let recordCode = "";
+  for (const d of depts) {
+    let data;
+    try { data = await loadDepartmentItems(supabase, recordId, d.id); } catch { return NextResponse.json({ error: "Không đọc được dữ liệu đợt đánh giá." }, { status: 500 }); }
+    if ("error" in data) return NextResponse.json({ error: data.error }, { status: data.status });
+    if (!data.list.length) continue;
+    recordCode = String(data.record.record_code || "");
+    const sheet = buildSelfSheet({ recordCode, recordTitle: String(data.record.title || ""), departmentCode: String(data.dept.code || data.dept.id), departmentName: String(data.dept.name || ""), setCode: String(data.set.code || "") }, data.list);
+    const buffer = await writeXlsxFile([sheet as any]).toBuffer();
+    entries.push({ name: selfSheetFileName(recordCode, String(data.dept.code || data.dept.name || "")), data: new Uint8Array(buffer) });
+  }
+  if (!entries.length) return NextResponse.json({ error: "Các khoa chủ trì chưa có tiêu chí đang áp dụng." }, { status: 400 });
+  const zip = buildStoredZip(entries);
+  return new Response(zip as unknown as BodyInit, { headers: { "Content-Type": "application/zip", "Content-Disposition": `attachment; filename="${selfSheetZipName(recordCode)}"`, "Cache-Control": "no-store" } });
 }
 
 // POST (multipart: file, department_id, mode=preview|commit): QLCL nhập phiếu khoa gửi về.
@@ -114,9 +152,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { id: recordId } = await params;
   const form = await request.formData().catch(() => null);
   const file = form?.get("file");
-  const departmentId = String(form?.get("department_id") || "");
+  let departmentId = String(form?.get("department_id") || "auto");
   const mode = String(form?.get("mode") || "preview");
-  if (!UUID_RE.test(departmentId)) return NextResponse.json({ error: "Chưa chọn khoa/phòng." }, { status: 400 });
+  if (departmentId !== "auto" && !UUID_RE.test(departmentId)) return NextResponse.json({ error: "Chưa chọn khoa/phòng." }, { status: 400 });
   if (!(file instanceof File)) return NextResponse.json({ error: "Vui lòng chọn file phiếu (.xlsx)." }, { status: 400 });
   if (file.size <= 0 || file.size > MAX_FILE_SIZE) return NextResponse.json({ error: "File trống hoặc quá 5 MB." }, { status: 400 });
   if (!/\.xlsx$/i.test(file.name)) return NextResponse.json({ error: "Phiếu phải là file Excel .xlsx (dùng phiếu xuất từ QARICA)." }, { status: 400 });
@@ -128,6 +166,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: "Không đọc được file. Hãy dùng phiếu .xlsx xuất từ QARICA." }, { status: 400 });
   }
   if (sheet.length > MAX_SELF_ROWS + 10) return NextResponse.json({ error: "Phiếu quá lớn." }, { status: 400 });
+  if (departmentId === "auto") {
+    const meta = readSelfSheetMeta(sheet);
+    if (!meta.departmentCode) return NextResponse.json({ error: "Phiếu thiếu dòng Mã khoa/phòng ở đầu file. Hãy dùng phiếu xuất từ QARICA." }, { status: 400 });
+    let depts;
+    try { depts = await loadLeadDepartments(ctx.supabase, recordId); } catch { return NextResponse.json({ error: "Không đọc được dữ liệu đợt đánh giá." }, { status: 500 }); }
+    if (!depts) return NextResponse.json({ error: "Không tìm thấy đợt đánh giá." }, { status: 404 });
+    const hit = matchSheetDepartment(meta.departmentCode, depts);
+    if (!hit) return NextResponse.json({ error: `Phiếu ghi mã khoa/phòng ${meta.departmentCode}, không phải khoa chủ trì nào của đợt này.` }, { status: 400 });
+    departmentId = hit.id;
+  }
 
   let data;
   try { data = await loadDepartmentItems(ctx.supabase, recordId, departmentId); } catch { return NextResponse.json({ error: "Không đọc được dữ liệu đợt đánh giá." }, { status: 500 }); }
@@ -143,7 +191,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const invalid = parsed.rows.filter((r) => !r.value);
   const summary = { total: data.list.length, filled: valid.length, invalid: invalid.length, blank: parsed.blank };
   const rows = parsed.rows.filter((r) => r.errors.length).map((r) => ({ rowNumber: r.rowNumber, code: r.code, errors: r.errors }));
-  if (mode !== "commit") return NextResponse.json({ ok: true, mode: "preview", department: data.dept.name, summary, rows });
+  if (mode !== "commit") return NextResponse.json({ ok: true, mode: "preview", department: data.dept.name, departmentId, summary, rows });
   if (invalid.length) return NextResponse.json({ error: `Phiếu còn ${invalid.length} dòng lỗi. Sửa file rồi nhập lại; chưa có dòng nào được ghi.`, summary, rows }, { status: 400 });
   if (!valid.length) return NextResponse.json({ error: "Phiếu chưa có kết quả tự chấm nào.", summary, rows }, { status: 400 });
 
@@ -156,5 +204,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     p_file_name: file.name,
   });
   if (error) return NextResponse.json({ error: rpcErrorMessage(error, "Không nhập được phiếu của khoa."), summary, rows }, { status: 409 });
-  return NextResponse.json({ ok: true, mode: "commit", imported: Number(tx?.imported_count ?? valid.length), department: data.dept.name, summary, rows: [] });
+  return NextResponse.json({ ok: true, mode: "commit", imported: Number(tx?.imported_count ?? valid.length), department: data.dept.name, departmentId, summary, rows: [] });
 }

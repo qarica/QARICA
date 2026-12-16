@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { isFailedCriterion } from "@/lib/assessment-failure";
 
 type Criterion = {
   id:string;
@@ -28,6 +30,8 @@ type Criterion = {
   riskFreq?:string;
   riskConseq?:string;
   riskLevel?:string;
+  capaRecordId?:string;
+  capaCode?:string;
   passFail?:boolean;
   ladder?:boolean;
   crossHint?:string;
@@ -66,10 +70,12 @@ const SAVED_STATUS=new Set(["SUBMITTED","REVIEWED","FINALIZED","COMPLETED","APPR
 export function AssessmentCriteriaClient({
   recordId,
   editable,
+  canCreateCapa=false,
   criteria,
 }:{
   recordId:string;
   editable:boolean;
+  canCreateCapa?:boolean;
   criteria:Criterion[];
 }) {
   const router=useRouter();
@@ -77,6 +83,18 @@ export function AssessmentCriteriaClient({
   const [busyId,setBusyId]=useState("");
   const [message,setMessage]=useState("");
   const [error,setError]=useState("");
+  const [capaBusy,setCapaBusy]=useState("");
+  async function createCapa(row:Criterion){
+    setCapaBusy(row.id);setError("");setMessage("");
+    try{
+      const res=await fetch(`/api/assessments/${recordId}/capa`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({criteria_item_id:row.id})});
+      const data=await res.json().catch(()=>({}));
+      if(!res.ok)throw new Error(data.error||"Không tạo được CAPA.");
+      setRows(rs=>rs.map(r=>r.id===row.id?{...r,capaRecordId:data.record_id,capaCode:data.record_code||""}:r));
+      setMessage(data.existed?`Tiêu chí ${row.code} đã có CAPA ${data.record_code}.`:`Đã tạo CAPA ${data.record_code} (nháp) cho tiêu chí ${row.code}. Mở CAPA để giao người xử lý và hạn.${data.warning?" "+data.warning:""}`);
+    }catch(e){setError(e instanceof Error?e.message:"Không tạo được CAPA.");}
+    finally{setCapaBusy("");}
+  }
   const [query,setQuery]=useState("");
   const [statusFilter,setStatusFilter]=useState("ALL");
   const [dirtyIds,setDirtyIds]=useState<Set<string>>(new Set());
@@ -272,6 +290,9 @@ export function AssessmentCriteriaClient({
           </div>
           <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
             <span>Trạng thái: <strong>{STATUS[row.status]||row.status||"Chưa thực hiện"}</strong></span>
+            {row.capaRecordId?<Link className="button tertiary small" href={`/capa/${row.capaRecordId}`}>Mở CAPA {row.capaCode}</Link>
+              :canCreateCapa&&SAVED_STATUS.has(row.status)&&isFailedCriterion({leveled:row.leveled,result:row.result,score:row.score,scale5:!!row.ladder||row.maxScore===5})
+                ?<button className="button secondary small" disabled={capaBusy===row.id} onClick={()=>void createCapa(row)}>{capaBusy===row.id?"Đang tạo CAPA...":"Tạo CAPA cho tiêu chí này"}</button>:null}
             {editable&&row.applicability!=="NOT_APPLICABLE"?<>
               <button className="button secondary small" disabled={busyId===row.id||!hasResult(row)} onClick={()=>save(row,"SAVE_DRAFT")}>Lưu để làm tiếp</button>
               <button className="button primary small" disabled={busyId===row.id||!hasResult(row)} onClick={()=>save(row,"SUBMIT")}>Hoàn tất & gửi</button>

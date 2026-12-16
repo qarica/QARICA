@@ -129,9 +129,8 @@ export type SelfParseResult = {
   blank: number;
 };
 
-/** Đọc phiếu khoa gửi về. items: tiêu chí của khoa trong đợt (theo mã). Dòng để trống kết quả được bỏ qua (đếm vào blank). */
-export function parseSelfSheet(sheet: unknown[][], expect: { recordCode: string; departmentCode: string }, items: Map<string, Pick<SelfSheetItem, "itemId" | "kind" | "maxScore">>): SelfParseResult {
-  const meta = { recordCode: "", departmentCode: "" };
+/** Đọc Mã đợt / Mã khoa/phòng ở đầu phiếu (để nhận khoa tự động khi nhập nhiều phiếu một lần). */
+export function readSelfSheetMeta(sheet: unknown[][]): { recordCode: string; departmentCode: string } {
   const findMeta = (label: string) => {
     for (const row of sheet.slice(0, 6)) {
       const i = (row ?? []).findIndex((c) => fold(c).replace(/:$/, "") === fold(label));
@@ -139,8 +138,25 @@ export function parseSelfSheet(sheet: unknown[][], expect: { recordCode: string;
     }
     return "";
   };
-  meta.recordCode = findMeta(META_LABELS.record);
-  meta.departmentCode = findMeta(META_LABELS.department);
+  return { recordCode: findMeta(META_LABELS.record), departmentCode: findMeta(META_LABELS.department) };
+}
+
+/** Khớp mã khoa/phòng ghi trong phiếu với danh sách khoa chủ trì của đợt (theo mã, hoặc theo id khi khoa chưa có mã). */
+export function matchSheetDepartment<T extends { id: string; code?: string | null }>(code: string, departments: T[]): T | null {
+  const k = fold(code);
+  if (!k) return null;
+  return departments.find((d) => fold(d.code || d.id) === k) ?? departments.find((d) => fold(d.id) === k) ?? null;
+}
+
+/** Tên file trong gói zip tải tất cả phiếu: thêm tên khoa (ASCII) để khoa nhận đúng phiếu. */
+export function selfSheetZipName(recordCode: string): string {
+  const safe = (s: string) => ascii(s).replace(/[^0-9A-Za-z_-]+/g, "-").replace(/^-+|-+$/g, "");
+  return `phieu-tu-cham_${safe(recordCode) || "dot"}_tat-ca-khoa.zip`;
+}
+
+/** Đọc phiếu khoa gửi về. items: tiêu chí của khoa trong đợt (theo mã). Dòng để trống kết quả được bỏ qua (đếm vào blank). */
+export function parseSelfSheet(sheet: unknown[][], expect: { recordCode: string; departmentCode: string }, items: Map<string, Pick<SelfSheetItem, "itemId" | "kind" | "maxScore">>): SelfParseResult {
+  const meta = readSelfSheetMeta(sheet);
   let metaError: string | null = null;
   if (!meta.recordCode || !meta.departmentCode) metaError = "Phiếu thiếu dòng Mã đợt / Mã khoa/phòng ở đầu file. Hãy dùng phiếu xuất từ QARICA.";
   else if (fold(meta.recordCode) !== fold(expect.recordCode)) metaError = `Phiếu này của đợt ${meta.recordCode}, không phải đợt ${expect.recordCode}.`;
