@@ -119,6 +119,7 @@ const INDIC: [string, string, string][] = [
   ["PROSTATE_HERBAL_NOT_BPH", "Permixon 160mg", "N40"],
   ["SGLT2_NOT_DM_CKD_HF", "Dapagliflozin 10mg", "E11"],
   ["FLUNARIZINE_NOT_MIGRAINE", "Flunarizin 5mg", "G43"],
+  ["TRIMETAZIDINE_NOT_ANGINA", "Vastarel MR 35mg (trimetazidin)", "I25"],
 ];
 describe("DRUG_INDIC — thuốc ngoài chỉ định theo ICD", () => {
   for (const [id, name, okIcd] of INDIC) {
@@ -135,6 +136,7 @@ const CONTRA: [string, string, string, string][] = [
   ["CORYOL_CONTRAINDICATED", "Coryol 6.25mg", "I50", "J20"],
   ["URSODEOXYCHOLIC_CONTRAINDICATED", "Ursodeoxycholic acid 250mg", "K81.0", "J20"],
   ["METFORMIN_CONTRAINDICATED", "Metformin 500mg", "N17", "J20"],
+  ["TRIMETAZIDINE_CONTRAINDICATED", "Vastarel MR 35mg (trimetazidin)", "G20", "J20"],
   ["IVABRADINE_CONTRAINDICATED", "Ivabradin 5mg", "I21", "J20"],
   ["GLICLAZIDE_METFORMIN_CONTRAINDICATED", "Gliclazid + Metformin 80mg/500mg", "K72", "J20"],
   ["DICLOFENAC_CONTRAINDICATED", "Diclofenac 75mg", "I50", "J20"],
