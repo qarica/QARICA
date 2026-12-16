@@ -51,14 +51,17 @@ export const candidates: Candidate[] = [
     proof:"Kiểm tra thời điểm, chỉ định riêng, quy trình và khoản chi thực sự đã nằm trong giá phẫu thuật." },
 ];
 
-export function manualTopics(lines: ReviewLine[]) {
+/** Một dòng chi phí khớp một chuyên đề ứng viên (dùng chung cho kết quả phía máy chủ và bộ lọc tại thiết bị). */
+export type TopicMatch = { line: ReviewLine; id: string; title: string; proof: string; pos: string | undefined };
+
+export function matchTopicCandidates(lines: ReviewLine[]) {
   const groups = new Map<string, ReviewLine[]>();
   for (const l of lines) {
     if (!l.case_ref.trim()) continue;
     const group = groups.get(l.case_ref) ?? [];
     group.push(l); groups.set(l.case_ref,group);
   }
-  const stats = candidates.map(({id,title,proof}) => ({ id,title,proof,count:0,examples: [] as string[] }));
+  const matches: TopicMatch[] = [];
   let mixed = 0;
   for (const group of groups.values()) {
     if (new Set(group.map(l => l.patient_code?.trim()).filter(Boolean)).size > 1) { mixed++; continue; }
@@ -77,13 +80,22 @@ export function manualTopics(lines: ReviewLine[]) {
       if (["LAB","IMAGING","FUNCTIONAL"].includes(kind) && timestamp(l.result_at) && l.result_at! > c.latestResult) c.latestResult=l.result_at!;
     }
     for (const {l,name} of named) {
-      candidates.forEach((rule,i) => {
-        if (!rule.re.test(name) || (rule.when && !rule.when(l,c))) return;
-        const stat = stats[i]; stat.count++;
-        const pos = /^R(\d+\.\d+)-/.exec(l.line_id ?? "")?.[1];
-        if (pos && stat.examples.length<5) stat.examples.push(pos);
-      });
+      for (const rule of candidates) {
+        if (!rule.re.test(name) || (rule.when && !rule.when(l,c))) continue;
+        matches.push({ line:l, id:rule.id, title:rule.title, proof:rule.proof, pos:/^R(\d+\.\d+)-/.exec(l.line_id ?? "")?.[1] });
+      }
     }
+  }
+  return { mixed, matches };
+}
+
+export function manualTopics(lines: ReviewLine[]) {
+  const { mixed, matches } = matchTopicCandidates(lines);
+  const stats = candidates.map(({id,title,proof}) => ({ id,title,proof,count:0,examples: [] as string[] }));
+  for (const m of matches) {
+    const stat = stats[candidates.findIndex(c => c.id === m.id)];
+    stat.count++;
+    if (m.pos && stat.examples.length<5) stat.examples.push(m.pos);
   }
   return { mixed, stats:stats.filter(t => t.count) };
 }

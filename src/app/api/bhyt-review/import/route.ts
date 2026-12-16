@@ -24,6 +24,7 @@ import { runNoticeChecks } from "@/lib/bhyt-notice-rules";
 import { countIntervalUnassessable, runIntervalChecks } from "@/lib/bhyt-interval-rules";
 import { countDeathUnassessable, runDataQualityChecks } from "@/lib/bhyt-data-quality";
 import { isBed, runInpatientChecks } from "@/lib/bhyt-inpatient-rules";
+import { runTopicCandidateChecks } from "@/lib/bhyt-topic-candidate-rules";
 import { EvidenceRecorder, compactEvidence } from "@/lib/bhyt-rule-evidence";
 import { hash32 } from "@/lib/bhyt-rule-version";
 import { signEvidencePart } from "@/lib/bhyt-evidence-token";
@@ -339,6 +340,8 @@ async function handlePost(request: Request) {
   const familyParam = String(param("family") ?? "");
   const familyRules = new Set<string>(familyParam && familyParam in CROSS_FAMILIES ? CROSS_FAMILIES[familyParam as CrossFamily] : []);
   if (scopeParam === "all" || (scopeParam === "cross" && (!familyParam || familyParam === "interaction"))) allDrafts.push(...runCrossEncounterInteractionChecks(normLines, evidenceRec, refItems).map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null, department: f.department ? nameOfLower.get(f.department) ?? f.department : null })));
+  // Chuyên đề ứng viên (cần hồ sơ ngoài dòng chi phí) chạy trong engine chính, khử trùng với mọi phát hiện đã có trên cùng dòng.
+  if (scopeParam === "all" || scopeParam === "local") allDrafts.push(...runTopicCandidateChecks(normLines, allDrafts, evidenceRec).map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null })));
   const scoped = scopeParam === "local" ? allDrafts.filter((d) => !isCrossDraft(d)) : scopeParam === "cross" ? allDrafts.filter((d) => isCrossDraft(d) && (!familyRules.size || familyRules.has(d.rule_code))) : allDrafts;
   const collapsedRows = collapseExpandedRowFindings(scoped, normLines);
   const guarded = guardAmounts(applyRuleSettings(collapsedRows.drafts, (ruleSettings ?? []) as never), normLines);

@@ -1295,6 +1295,10 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "PT_SQ",
   "config": "ma_chuyen_de=PT_SQ; chi_phi=PT; sai_sot=SQ; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_CESAREAN_DRESSING_OVER_3"
  },
+ "TOPIC_CANDIDATE_REVIEW": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=chuyen_de_ung_vien; ma_quy_tac=TOPIC_CANDIDATE_REVIEW"
+ },
  "ENDOSCOPY_DIAG_WITH_INTERVENTION": {
   "topic": "DV_CN",
   "config": "ma_chuyen_de=DV_CN; chi_phi=DV; sai_sot=CN; nhom=thong_bao_BHXH_BYT; ma_quy_tac=ENDOSCOPY_DIAG_WITH_INTERVENTION"
