@@ -11,6 +11,7 @@ import { BATCH_KINDS, BATCH_KIND_LABEL, OBJECT_TYPES, OBJECT_LABEL, batchTitle, 
 import { NOTICE_RULE_LABEL } from "@/lib/bhyt-notice-rules";
 import { DATA_QUALITY_LABEL } from "@/lib/bhyt-data-quality";
 import { BhytRulesPanel } from "@/components/bhyt-rules-panel";
+import { BhytTopicsPanel } from "@/components/bhyt-topics-panel";
 import { RULE_LABEL } from "@/lib/bhyt-rule-labels";
 import { INPATIENT_RULE_LABEL } from "@/lib/bhyt-inpatient-rules";
 import { DVKT_RULE_CODES } from "@/lib/bhyt-dvkt-rules";
@@ -98,7 +99,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [importLabel, setImportLabel] = useState("");
   const [importPeriod, setImportPeriod] = useState("");
   const [importObject, setImportObject] = useState("");
-  const [tab, setTab] = useState<"ledger" | "lookup" | "report" | "dashboard" | "rules">("ledger");
+  const [tab, setTab] = useState<"ledger" | "lookup" | "report" | "dashboard" | "rules" | "topics">("ledger");
   const [today, setToday] = useState<Today | null>(null);
   const [detected, setDetected] = useState<FileKind | null>(null);
   const [q, setQ] = useState("");
@@ -363,9 +364,11 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         <button type="button" role="tab" aria-selected={tab === "report"} className={tab === "report" ? "active" : ""} onClick={() => setTab("report")}>Báo cáo kết quả</button>
         <button type="button" role="tab" aria-selected={tab === "dashboard"} className={tab === "dashboard" ? "active" : ""} onClick={() => setTab("dashboard")}>Tổng hợp & dashboard</button>
         <button type="button" role="tab" aria-selected={tab === "rules"} className={tab === "rules" ? "active" : ""} onClick={() => setTab("rules")}>Quy tắc</button>
+        <button type="button" role="tab" aria-selected={tab === "topics"} className={tab === "topics" ? "active" : ""} onClick={() => setTab("topics")}>Chuyên đề</button>
       </nav>}
       {!canManage && canRespond ? <p className="scope-note">Bạn chỉ thấy các ca phòng QLCL/BHYT đã gửi về khoa của bạn. Bấm “Trả lời” để giải trình hoặc báo đã điều chỉnh; phòng QLCL/BHYT sẽ xem xét và đóng ca.</p> : null}
       {tab === "rules" ? <BhytRulesPanel canManage={canManage} editable /> : null}
+      {tab === "topics" && !deptView ? <BhytTopicsPanel defaultOpen /> : null}
       {tab === "lookup" ? <BhytLookupPanel /> : null}
       {tab === "dashboard" ? <BhytDashboardPanel quarters={quarterOptions()} deptName={deptName} onOpenDoctor={(code) => { setStaff(code); setTab("ledger"); }} onOpenDepartment={(id) => { setDept(id); setTab("ledger"); }} /> : null}
       {tab === "report" ? <BhytReportPanel quarters={quarterOptions()} deptName={deptName} ruleLabel={ruleLabel} /> : null}
