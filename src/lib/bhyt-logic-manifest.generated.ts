@@ -1,7 +1,7 @@
 // TỰ SINH bởi scripts/gen-bhyt-logic-manifest.mjs — KHÔNG sửa tay. Chạy lại sau khi sửa logic quy tắc.
 export const LOGIC_MANIFEST: Record<string, string> = {
   "src/lib/bhyt-review-engine.ts": "df9a662a4e21a454",
-  "src/lib/bhyt-lab-drug-rules.ts": "357576c38cf822c2",
+  "src/lib/bhyt-lab-drug-rules.ts": "b3d4e6ba1079d4ab",
   "src/lib/bhyt-dvkt-rules.ts": "39319514a579d86c",
   "src/lib/bhyt-notice-rules.ts": "03e329df436d9fff",
   "src/lib/bhyt-exam-fee-rules.ts": "af36a7d6959f2d74",
@@ -23,6 +23,9 @@ export const LOGIC_MANIFEST: Record<string, string> = {
   "src/lib/bhyt-drug-grade-data.ts": "e9567582d8f8ed79",
   "src/lib/bhyt-amount-guard.ts": "ca569074bf41168e",
   "src/lib/bhyt-excess.ts": "5f2f54d67a45d420",
-  "src/lib/bhyt-risk-aggregate.ts": "f4f54aeef889307b"
+  "src/lib/bhyt-risk-aggregate.ts": "f4f54aeef889307b",
+  "src/lib/bhyt-p0-qualified-review.ts": "e456b428ad43d76b",
+  "src/lib/bhyt-p0-source.generated.ts": "b0d35f933dc0ebed",
+  "src/lib/bhyt-drug-interaction-data.ts": "80cd65a182de2ccc"
 };
-export const LOGIC_HASH = "49bd19ef41cd47e9";
+export const LOGIC_HASH = "f415ad0910f4f857";
