@@ -6,6 +6,7 @@ import type { PairRule } from "./bhyt-dvkt-rules";
 import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import { visitKind } from "./bhyt-data-quality";
 import { EXCESS_NOTE, excessByLine, qtyKnown, qtyOf } from "./bhyt-excess";
+import { DRUG_CONTRA_ICD_SUPPLEMENT } from "./bhyt-drug-safety-supplement";
 import { DRUG_CONTRA_ICD, DRUG_CONTRA_PAIRS, DRUG_MIN_AGE, type DrugName } from "./bhyt-drug-safety-data";
 import { DRUG_INTERACTIONS_QD5948 } from "./bhyt-drug-interaction-data";
 import { reviewP0Drug } from "./bhyt-p0-qualified-review";
@@ -166,6 +167,8 @@ const DRUG_ICD: DrugIcd[] = [
   { id: "CODEINE_ASTHMA_CONTRAINDICATED", label: "Thuốc chứa codein ở người bệnh hen", test: /codein/, deny: ["J45", "J46"], todo: "Hướng dẫn sử dụng/Dược thư: chống chỉ định ở người bệnh hen (chuyên đề TH_TP4).", basis: "Hướng dẫn sử dụng thuốc, Dược thư QG" },
   { id: "MELANOV_RENAL_CONTRAINDICATED", label: "Melanov-M (glibenclamid + metformin) ở người bệnh suy thận", test: /melanov/, deny: ["N17~N19"], todo: "Hướng dẫn sử dụng: chống chỉ định suy thận (chuyên đề TH_TP13).", basis: "Hướng dẫn sử dụng thuốc" },
   { id: "METFORMIN_CONTRAINDICATED", label: "Metformin ở người bệnh có chống chỉ định", test: /metformin/, deny: ["E87.2", "E10.1", "E11.1", "E12.1", "E13.1", "E14.1", "N17", "N18.5", "N19", "R57", "A41"], todo: "Chống chỉ định nhiễm toan chuyển hóa, tiền hôn mê/ nhiễm toan ceton, suy thận, nhiễm trùng nặng, sốc.", basis: "TT 20/2022/TT-BYT, TT 30/2018/TT-BYT" },
+  { id: "TRIMETAZIDINE_CONTRAINDICATED", label: "Trimetazidin (Vastarel) ở người bệnh có chống chỉ định", test: /trimetazidin|vastarel/, deny: ["G20", "N18.4"], todo: "Đối chiếu chống chỉ định: bệnh Parkinson, suy thận nặng (nguồn: danh mục thuốc giám định của khoa Dược, cột chống chỉ định).", basis: "Danh mục thuốc giám định 2024 của khoa Dược (nguồn nội bộ, chưa đối chiếu bản ký gốc)" },
+  { id: "TRIMETAZIDINE_NOT_ANGINA", label: "Trimetazidin (Vastarel) khi không có chẩn đoán đau thắt ngực/bệnh tim thiếu máu cục bộ", test: /trimetazidin|vastarel/, allow: ["I20", "I25"], extra: "đau thắt ngực ổn định chưa kiểm soát đầy đủ hoặc không dung nạp liệu pháp khác (không kiểm được bằng ICD); mã I20.0 (không ổn định) chỉ là điều kiện cần", todo: "Quỹ BHYT thanh toán điều trị triệu chứng đau thắt ngực ổn định không kiểm soát đầy đủ/không dung nạp liệu pháp khác. Đối chiếu chẩn đoán và hồ sơ.", basis: "Danh mục thuốc giám định 2024 của khoa Dược (cột Mã ICD chẩn đoán: I25; I20) + bảng thanh toán STT 492 trong nguồn P0 (I20.1/I20.8/I20.9)" },
   { id: "IVABRADINE_CONTRAINDICATED", label: "Ivabradin ở người bệnh có chống chỉ định", test: /ivabradin/, deny: ["R57.0", "I21", "I22", "I20.0"], todo: "Chống chỉ định sốc tim, nhồi máu cơ tim cấp, đau thắt ngực không ổn định.", basis: "Hướng dẫn sử dụng thuốc" },
   { id: "GLICLAZIDE_METFORMIN_CONTRAINDICATED", label: "Gliclazid + metformin ở người bệnh có chống chỉ định", test: /gliclazid.*metformin|metformin.*gliclazid/, deny: ["E10", "K72", "N17~N19", "J44", "I50"], todo: "Chống chỉ định đái tháo đường phụ thuộc insulin, suy gan, suy thận, bệnh phổi tắc nghẽn mạn, suy tim.", basis: "Hướng dẫn sử dụng thuốc" },
   { id: "DICLOFENAC_CONTRAINDICATED", label: "Diclofenac ở người bệnh có chống chỉ định", test: /diclofenac|diclophenac/, deny: ["I50", "I20~I25", "I63~I66", "I73.9", "K25~K27"], todo: "Chống chỉ định suy tim, bệnh tim thiếu máu cục bộ, bệnh mạch não/ngoại biên, loét dạ dày–tá tràng.", basis: "CV 5749/QLD-ĐK ngày 27/4/2017" },
@@ -662,7 +665,7 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
       out.push(mk(l, "DRUG_P0_SOURCE_REVIEW", "LOW", `Nguồn nội bộ chưa xác minh — chỉ đối chiếu hồ sơ: ${review.reasons.join(" ")}${payment ? " " + payment : ""}`, null));
     }
     for (const { l, k } of drugLines) {
-      for (const c of DRUG_CONTRA_ICD) {
+      for (const c of [...DRUG_CONTRA_ICD, ...DRUG_CONTRA_ICD_SUPPLEMENT]) {
         if (!c.drugs.some((d) => hasDrug(k, d))) continue;
         if (!codes.length) R.noData("DRUG_SAFETY_ICD", "Ca không có ICD"); else R.ok("DRUG_SAFETY_ICD");
         const hit = codes.find((cd) => c.icd.some((p) => icdMatches(cd, p)));

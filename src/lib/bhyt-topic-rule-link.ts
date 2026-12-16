@@ -33,6 +33,7 @@ export type LinkedTopic = { topic_key: string; code: string | null; status: Topi
 type Curated = { rules: { code: string; coverage: "FULL" | "PARTIAL"; note?: string }[] };
 const c = (code: string, coverage: "FULL" | "PARTIAL" = "FULL", note?: string) => ({ code, coverage, note });
 export const CURATED_LINKS: Record<string, Curated> = {
+  "TH.SQ.0005": { rules: [c("DRUG_INDIC_TRIMETAZIDINE_NOT_ANGINA", "PARTIAL", "Quy tắc kiểm ICD đau thắt ngực (I20, I25); điều kiện \"ổn định, chưa kiểm soát đầy đủ/không dung nạp liệu pháp khác\" không có trong dữ liệu dòng chi phí — cần đối chiếu hồ sơ."), c("DRUG_CONTRA_TRIMETAZIDINE_CONTRAINDICATED", "PARTIAL", "Chống chỉ định Parkinson (G20), suy thận nặng (N18.4) theo danh mục khoa Dược.")] },
   "TG.TK.0001": { rules: [c("BED_STATISTICAL_EXCESS")] },
   "TG.TK.0002": { rules: [c("BED_SHORT_STAY")] },
   "TG.TK.0003": { rules: [c("BED_SHARED_UNDERPAID_RATIO")] },

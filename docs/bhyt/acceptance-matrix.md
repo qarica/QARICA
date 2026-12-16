@@ -181,6 +181,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DRUG_CONTRA_METFORMIN_CONTRAINDICATED | Metformin ở người bệnh có chống chỉ định | — | Đối chiếu | 1 | Chờ |
 | DRUG_CONTRA_PHALINTOP_DIABETES_CONTRAINDICATED | Phalintop ở người bệnh đái tháo đường | — | Đối chiếu | 1 | Chờ |
 | DRUG_CONTRA_TIOGA_CONTRAINDICATED | Tioga ở người bệnh đái tháo đường hoặc viêm/tắc mật | — | Đối chiếu | 1 | Chờ |
+| DRUG_CONTRA_TRIMETAZIDINE_CONTRAINDICATED | Trimetazidin (Vastarel) ở người bệnh có chống chỉ định | — | Đối chiếu | 0 | Chờ |
 | DRUG_CONTRA_URSODEOXYCHOLIC_CONTRAINDICATED | Ursodeoxycholic acid ở người bệnh có chống chỉ định | — | Đối chiếu | 0 | Chờ |
 | DRUG_CONTRA_VITAMIN_3B_IN_MALIGNANCY | Vitamin 3B ở người bệnh u ác tính | — | Đối chiếu | 1 | Chờ |
 | DRUG_DOSE_OVER_LABEL_MAX | Liều thuốc vượt liều tối đa theo hướng dẫn sử dụng (Amlodipin, Meloxicam, Saxagliptin theo ngày; Azithromycin theo đợt) | — | Đối chiếu | 1 | Chờ |
@@ -221,6 +222,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DRUG_INDIC_SILYMARIN_NOT_LIVER | Silymarin khi không có bệnh gan/nhiễm độc gan | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_TACROLIMUS_OUT_OF_SCOPE | Tacrolimus ngoài chỉ định | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_THIOCTIC_NOT_DIABETIC_NEUROPATHY | Acid thioctic khi không viêm đa dây thần kinh đái tháo đường | — | Đối chiếu | 0 | Chờ |
+| DRUG_INDIC_TRIMETAZIDINE_NOT_ANGINA | Trimetazidin (Vastarel) khi không có chẩn đoán đau thắt ngực/bệnh tim thiếu máu cục bộ | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_VINPOCETINE_NOT_VASCULAR_DEMENTIA | Vinpocetin tiêm khi không sa sút trí tuệ do mạch | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE | Acid zoledronic ngoài chỉ định | — | Đối chiếu | 0 | Chờ |
 | DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS | Meglumin natri succinat (Reamberin) dùng từ ngày thứ 12 trở đi | — | Đối chiếu | 1 | Chờ |
