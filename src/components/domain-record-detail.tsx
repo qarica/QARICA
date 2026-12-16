@@ -1,6 +1,7 @@
 import { StatusBadge } from "@/components/status-badge";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { roundTypeLabel } from "@/lib/assessment-round-summary";
 
 type FieldKind = "text" | "date" | "datetime" | "status" | "boolean" | "number";
 type Field = { label: string; value: unknown; kind?: FieldKind; wide?: boolean };
@@ -184,7 +185,7 @@ export async function DomainRecordDetail({ recordType, recordId }: { recordType:
       const { data: assessments } = await supabase.from("criterion_assessments").select("workflow_status").eq("assessment_round_id", row.id);
       const completed = (assessments ?? []).filter((a: any) => ["FINALIZED","COMPLETED","APPROVED"].includes(a.workflow_status)).length;
       sections.push({ title: "Đợt tự đánh giá", metrics: [{ label: "Tiêu chí trong phạm vi", value: criteria }, { label: "Phiếu đánh giá", value: assessments?.length ?? 0 }, { label: "Đã chốt", value: completed }], fields: [
-        { label: "Loại đợt", value: row.round_type }, { label: "Trạng thái", value: row.workflow_status, kind: "status" }, { label: "Bắt đầu", value: row.start_date, kind: "date" }, { label: "Hạn đơn vị nộp", value: row.submission_deadline, kind: "date" }, { label: "Hạn rà soát", value: row.review_deadline, kind: "date" }, { label: "Ngày chốt", value: row.finalization_date, kind: "date" }
+        { label: "Loại đợt", value: roundTypeLabel(row.round_type) }, { label: "Trạng thái", value: row.workflow_status, kind: "status" }, { label: "Bắt đầu", value: row.start_date, kind: "date" }, { label: "Hạn đơn vị nộp", value: row.submission_deadline, kind: "date" }, { label: "Hạn rà soát", value: row.review_deadline, kind: "date" }, { label: "Ngày chốt", value: row.finalization_date, kind: "date" }
       ]});
     }
   }

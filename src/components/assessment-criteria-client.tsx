@@ -33,6 +33,12 @@ type Criterion = {
   crossHint?:string;
   method?:string;
   evidenceHint?:string;
+  selfValue?:string;
+  selfLabel?:string;
+  selfDepartmentName?:string;
+  selfNote?:string;
+  selfEvidenceUrl?:string;
+  overrideReason?:string;
 };
 
 const LEVEL_NAME:Record<number,string>={1:"Mức 1 · Nhận thức & Cấu trúc",2:"Mức 2 · Quy trình & Triển khai",3:"Mức 3 · Kết quả & Thực hành tốt nhất"};
@@ -40,6 +46,9 @@ const FREQ:[string,string][]=[["RARE","Hiếm khi xảy ra"],["UNLIKELY","Thỉn
 const CONSEQ:[string,string][]=[["NONE","Không ảnh hưởng"],["MINOR","Nhỏ"],["MODERATE","Trung bình"],["MAJOR","Lớn"],["SEVERE","Nghiêm trọng"]];
 const RISK_VI:Record<string,string>={LOW:"Thấp",MEDIUM:"Trung bình",HIGH:"Cao",VERY_HIGH:"Rất cao"};
 const isLeveled=(r:Criterion)=>r.level!=null||!!r.passFail;
+// Giá trị đang chọn ở dạng so sánh với phiếu khoa tự chấm (PASS/FAIL/NA hoặc số).
+const currentNorm=(r:Criterion)=>isLeveled(r)?(r.leveled||""):(r.score!=null?String(r.score):r.result.trim());
+const differsFromSelf=(r:Criterion)=>!!r.selfValue&&!!currentNorm(r)&&currentNorm(r)!==r.selfValue;
 const hasResult=(r:Criterion)=>isLeveled(r)?!!r.leveled:(r.score!=null||!!r.result.trim());
 
 const STATUS:Record<string,string>={
@@ -116,6 +125,10 @@ export function AssessmentCriteriaClient({
       setError("Số mẫu đạt không được lớn hơn cỡ mẫu.");
       return;
     }
+    if(differsFromSelf(row)&&String(row.overrideReason||"").trim().length<3){
+      setError("Kết quả của "+(row.code||"tiêu chí")+" khác với khoa tự chấm: vui lòng ghi lý do điều chỉnh.");
+      return;
+    }
     if(row.score!=null && row.score<0){
       setError("Điểm không được nhỏ hơn 0.");
       return;
@@ -141,12 +154,14 @@ export function AssessmentCriteriaClient({
           risk_frequency:row.leveled==="FAIL"?row.riskFreq||null:null,
           risk_consequence:row.leveled==="FAIL"?row.riskConseq||null:null,
           summary_comment:row.comment,
+          override_reason:differsFromSelf(row)?row.overrideReason:null,
         }:{
           action,
           criterion_id:row.id,
           score:row.score,
           result:row.result,
           summary_comment:row.comment,
+          override_reason:differsFromSelf(row)?row.overrideReason:null,
         }),
       });
       const json=await response.json().catch(()=>({}));
@@ -247,6 +262,12 @@ export function AssessmentCriteriaClient({
                 /></label>
                 <label><span>Kết quả</span><input disabled={!editable||busyId===row.id} value={row.result} onChange={e=>change(row.id,{result:e.target.value})} placeholder="Đạt / Không đạt / ghi nhận..."/></label>
               </>}
+            {row.selfValue?<div className="wide" style={{background:"#f8fafc",border:"1px solid #e2e8f0",borderRadius:8,padding:"8px 10px"}}>
+              <div><strong>{row.selfDepartmentName||"Khoa"} tự chấm:</strong> {row.selfLabel||row.selfValue}{differsFromSelf(row)?<span className="tiny" style={{color:"#b45309",fontWeight:800,marginLeft:8}}>QLCL đang chỉnh khác</span>:null}</div>
+              {row.selfNote?<div className="tiny" style={{whiteSpace:"pre-wrap",marginTop:4}}>Ghi chú của khoa: {row.selfNote}</div>:null}
+              {row.selfEvidenceUrl?<div className="tiny" style={{marginTop:4}}><a href={row.selfEvidenceUrl} target="_blank" rel="noopener noreferrer">Minh chứng khoa gửi</a></div>:null}
+              {differsFromSelf(row)?<label style={{marginTop:6}}><span>Lý do điều chỉnh (bắt buộc khi khác khoa tự chấm)</span><input disabled={!editable||busyId===row.id} value={row.overrideReason||""} onChange={e=>change(row.id,{overrideReason:e.target.value})}/></label>:null}
+            </div>:null}
             <label className="wide"><span>Nhận xét / giải trình</span><textarea disabled={!editable||busyId===row.id||row.applicability==="NOT_APPLICABLE"} rows={2} value={row.comment} onChange={e=>change(row.id,{comment:e.target.value})}/></label>
           </div>
           <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>

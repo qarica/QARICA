@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icon";
 import { MultiCheckSelect } from "@/components/multi-check-select";
 import { VnDateInput } from "@/components/vn-date-input";
+import { ROUND_TYPES, isRoundType } from "@/lib/assessment-round-summary";
 import {
   AssignmentTargetSelect,
   AssignmentTargetsMultiSelect,
@@ -830,7 +831,11 @@ export function PlanComposerClient({
                               </select>
                             </label>
                             <label className="span-2">Loại đợt tự đánh giá
-                              <input value={output.assessment_round_type} onChange={(e) => updateAutomationOutput(i, output.kind, { assessment_round_type: e.target.value })} placeholder="Ví dụ: Tự đánh giá định kỳ" />
+                              <select value={output.assessment_round_type} onChange={(e) => updateAutomationOutput(i, output.kind, { assessment_round_type: e.target.value })}>
+                                <option value="">-- Theo kế hoạch (mặc định) --</option>
+                                {ROUND_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+                                {output.assessment_round_type && !isRoundType(output.assessment_round_type) ? <option value={output.assessment_round_type}>{output.assessment_round_type} (giá trị cũ)</option> : null}
+                              </select>
                             </label>
                             {!assessmentCriteriaVersions.length ? <div className="qa-note">Chưa có bộ tiêu chí PUBLISHED. Cần phát hành bộ tiêu chí trước.</div> : null}
                           </>

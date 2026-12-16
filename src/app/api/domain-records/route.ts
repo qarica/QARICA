@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { rpcErrorMessage } from "@/lib/rpc-compat";
+import { isRoundType } from "@/lib/assessment-round-summary";
 
 const SUPPORTED=new Set(["INSPECTION","INDICATOR_MEASUREMENT","FINDING","INCIDENT","CAPA","RISK","FMEA","IMPROVEMENT_PROPOSAL","IMPROVEMENT_PROJECT","ASSESSMENT","EXTERNAL_ASSESSMENT","AUDIT","SAFETY_ALERT","FEEDBACK"]);
 const CREATE_RPC="qlcl_create_domain_record_v1";
@@ -68,6 +69,7 @@ export async function POST(request:Request){
  if(recordType==="ASSESSMENT"){
   const version=required("criteria_version_id"),roundType=required("round_type");
   if(!version||!roundType)return NextResponse.json({error:"Bộ tiêu chí và loại đợt là bắt buộc."},{status:400});
+  if(!isRoundType(String(roundType).trim()))return NextResponse.json({error:"Loại đợt không hợp lệ, hãy chọn trong danh sách."},{status:400});
   const {data:v}=await admin.from("criteria_set_versions").select("id,status").eq("id",version).maybeSingle();
   if(v?.status!=="PUBLISHED")return NextResponse.json({error:"Chỉ được tạo đợt từ bộ tiêu chí đã PUBLISHED."},{status:400});
  }

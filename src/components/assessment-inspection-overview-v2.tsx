@@ -4,6 +4,7 @@ import { TqmDonut, TqmHorizontalBars, TqmTrend } from "@/components/tqm-charts";
 import { TQM_CHART_CSS } from "@/lib/tqm-chart-css";
 import { humanStatus } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { roundResultLabel, roundTypeLabel, summarizeRoundResults } from "@/lib/assessment-round-summary";
 
 type Row={id:string;record_code:string;title:string;lifecycle_status:string;department_name:string;created_at:string;updated_at:string;route:string};
 type Tone="brand"|"blue"|"amber"|"red"|"green"|"slate";
@@ -20,18 +21,15 @@ export async function AssessmentInspectionOverviewV2({rows,recordType}:{rows:Row
  const supabase=await createClient();const recordIds=rows.map(r=>r.id);if(!recordIds.length){const what=recordType==="ASSESSMENT"?"đợt tự đánh giá":recordType==="EXTERNAL_ASSESSMENT"?"đợt đánh giá ngoài":"đợt đánh giá nội bộ / truy vết";const hint=recordType==="ASSESSMENT"?" Bấm \"+ Thêm mới\" để tạo đợt từ một bộ tiêu chí đã phát hành (xem ở \"Quản lý bộ tiêu chí\").":" Bấm \"+ Thêm mới\" để tạo.";return <div className="panel"><div className="empty-state"><strong>Chưa có {what} nào trong năm đang chọn.</strong><div style={{marginTop:6}}>{hint.trim()}</div></div></div>}
  if(recordType==="ASSESSMENT"){
   const {data:rounds}=await supabase.from("assessment_rounds").select("id,record_id,round_type,start_date,submission_deadline,workflow_status").in("record_id",recordIds);const rr=(rounds??[]) as any[];const roundIds=rr.map(x=>x.id);
-  const [scopeResult,assessmentResult]=await Promise.all([roundIds.length?supabase.from("assessment_round_criteria").select("id,assessment_round_id").in("assessment_round_id",roundIds):Promise.resolve({data:[] as any[]}),roundIds.length?supabase.from("criterion_assessments").select("assessment_round_id,workflow_status,result").in("assessment_round_id",roundIds):Promise.resolve({data:[] as any[]})]);
+  const [scopeResult,assessmentResult]=await Promise.all([roundIds.length?supabase.from("assessment_round_criteria").select("id,assessment_round_id").in("assessment_round_id",roundIds):Promise.resolve({data:[] as any[]}),roundIds.length?supabase.from("criterion_assessments").select("assessment_round_id,workflow_status,result,leveled_result,score").in("assessment_round_id",roundIds):Promise.resolve({data:[] as any[]})]);
   const scopes=(scopeResult.data??[]) as any[];const assessments=(assessmentResult.data??[]) as any[];const submitted=assessments.filter(x=>DONE.has(String(x.workflow_status))).length;const completion=scopes.length?Math.min(100,Math.round(submitted/scopes.length*100)):0;const finalized=rr.filter(x=>String(x.workflow_status)==="FINALIZED").length;
-  const resultByRound=new Map<string,{dat:number;khongDat:number}>();assessments.forEach(x=>{const key=String(x.assessment_round_id);const cur=resultByRound.get(key)||{dat:0,khongDat:0};if(x.result==="DAT")cur.dat++;else if(x.result==="KHONG_DAT")cur.khongDat++;resultByRound.set(key,cur)});
+  const assessmentsByRound=new Map<string,any[]>();assessments.forEach(x=>{const key=String(x.assessment_round_id);(assessmentsByRound.get(key)??assessmentsByRound.set(key,[]).get(key)!).push(x)});
   const recordMap=new Map(rows.map(r=>[r.id,r]));
   const roundRows:AssessmentRoundRow[]=rr.map(x=>{
-   const record=recordMap.get(x.record_id);const res=resultByRound.get(String(x.id))||{dat:0,khongDat:0};
-   // Không có business rule nào trong schema tổng hợp kết quả cấp-đợt (assessment_rounds không có cột
-   // result); chỉ criterion_assessments.result là dữ liệu thật (DAT/KHONG_DAT theo assessment-criteria-panel.tsx).
-   // Vì vậy hiển thị đúng số đếm thật, không tự suy ra một "kết luận" đợt (không fabricate mức "cần cải thiện").
-   const resultLabel=res.dat===0&&res.khongDat===0?"Chưa có kết quả":`${res.dat} Đạt · ${res.khongDat} Không đạt`;
-   const resultTone=res.dat===0&&res.khongDat===0?"slate" as const:res.khongDat===0?"green" as const:res.dat===0?"red" as const:"amber" as const;
-   return {id:x.id,route:record?.route||"/assessments",code:record?.record_code||"-",title:record?.title||"Đợt tự đánh giá",roundType:String(x.round_type||""),department:record?.department_name||"-",startDate:x.start_date,deadline:x.submission_deadline,status:String(x.workflow_status||"DRAFT"),resultLabel,resultTone};
+   const record=recordMap.get(x.record_id);
+   // Kết quả lưu theo nhiều kiểu (Đạt/Không đạt, PASS/FAIL, "Mức 1–5", chỉ có điểm); chỉ đếm số thật, không suy ra kết luận cho cả đợt.
+   const {label:resultLabel,tone:resultTone}=roundResultLabel(summarizeRoundResults(assessmentsByRound.get(String(x.id))??[]));
+   return {id:x.id,route:record?.route||"/assessments",code:record?.record_code||"-",title:record?.title||"Đợt tự đánh giá",roundType:roundTypeLabel(x.round_type),department:record?.department_name||"-",startDate:x.start_date,deadline:x.submission_deadline,status:String(x.workflow_status||"DRAFT"),resultLabel,resultTone};
   });
   return <><style>{CSS}</style><Kpis items={[{label:"Đợt tự đánh giá",value:rows.length,note:"Trong năm đang chọn",icon:"clipboard-check",tone:"blue"},{label:"Tiêu chí trong phạm vi",value:scopes.length,note:"Scope đã cấu hình",icon:"list-checks",tone:"purple"},{label:"Đã gửi đánh giá",value:`${completion}%`,note:`${submitted}/${scopes.length||0} tiêu chí`,icon:"badge-check",tone:"green"},{label:"Đợt đã chốt",value:finalized,note:"Đã qua kiểm tra chéo",icon:"folder-check",tone:"amber"}]}/><section className="av2-grid"><article className="panel"><div className="av2-head"><h2>Mức hoàn thành tự đánh giá</h2><p>Tỷ lệ tiêu chí đã gửi/được rà soát trên tổng phạm vi.</p></div><TqmDonut value={completion} label="Hoàn thành" segments={[{label:"Đã gửi",value:submitted,tone:"green"},{label:"Còn lại",value:Math.max(0,scopes.length-submitted),tone:"slate"}]}/></article><article className="panel"><div className="av2-head"><h2>Đợt đánh giá theo workflow</h2><p>Phân bố các đợt theo bước nghiệp vụ.</p></div><TqmHorizontalBars rows={statusBars(rr.map(x=>String(x.workflow_status||"DRAFT")))}/></article></section><section className="panel"><div className="av2-head"><h2>Đợt tự đánh giá được khởi tạo theo tháng</h2><p>Dùng <strong>ngày hồ sơ được ghi nhận</strong> để quan sát nhịp khởi tạo hồ sơ; không diễn giải đây là xu hướng kết quả chất lượng.</p></div><TqmTrend points={monthPoints(rows.map(r=>r.created_at))} unit=""/></section><AssessmentRoundsTable rows={roundRows}/></>;
  }

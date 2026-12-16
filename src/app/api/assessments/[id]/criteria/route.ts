@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { rpcErrorMessage } from "@/lib/rpc-compat";
+import { isMissingRpcFunction, rpcErrorMessage } from "@/lib/rpc-compat";
 
 const ACTIONS=new Set(["SAVE_DRAFT","SUBMIT"]);
 const SAVE_RPC="qlcl_save_criterion_assessment_v1";
 const LEVELED_RPC="qlcl_save_leveled_assessment_v1";
+// Lưu có đối chiếu phiếu khoa tự chấm: kết quả khác khoa ghi thì bắt buộc lý do (CSDL kiểm tra, cùng giao dịch).
+const REVIEW_RPC="qlcl_save_assessment_with_review_v1";
 const intOrNull=(v:unknown)=>v===""||v==null?null:Number.isInteger(Number(v))?Number(v):NaN;
 
 export async function POST(request:Request,{params}:{params:Promise<{id:string}>}){
@@ -27,6 +29,8 @@ export async function POST(request:Request,{params}:{params:Promise<{id:string}>
   const score=scoreRaw===""||scoreRaw==null?null:Number(scoreRaw);
   const result=String(body.result||"").trim()||null;
   const note=String(body.summary_comment||"").trim()||null;
+  const overrideReason=String(body.override_reason||"").trim()||null;
+  const statusFor=(message:string)=>/quyền|đơn vị khác|ngoài phạm vi/i.test(message)?403:/đã đóng|giai đoạn|không áp dụng|không thuộc|đã được rà soát|điểm|trạng thái|khoa tự chấm/i.test(message)?409:400;
 
   const leveledResult=String(body.leveled_result||"").toUpperCase();
   const isLeveledSave=!!leveledResult;
@@ -36,6 +40,20 @@ export async function POST(request:Request,{params}:{params:Promise<{id:string}>
       return NextResponse.json({error:"Kết quả, cỡ mẫu hoặc thao tác không hợp lệ."},{status:400});
     }
     const adminLv=createAdminClient();
+    const reviewed=await adminLv.rpc(REVIEW_RPC,{
+      p_assessment_record_id:recordId,p_actor_user_id:auth.user.id,p_criteria_item_id:criterionId,p_action:action,
+      p_score:null,p_result:null,p_note:note,p_leveled_result:leveledResult,p_sample_total:sampleTotal,p_sample_pass:samplePass,
+      p_risk_frequency:body.risk_frequency?String(body.risk_frequency):null,p_risk_consequence:body.risk_consequence?String(body.risk_consequence):null,
+      p_override_reason:overrideReason,
+    });
+    if(!reviewed.error){
+      const rv:any=reviewed.data;
+      return NextResponse.json({ok:true,status:rv?.status||(action==="SUBMIT"?"SUBMITTED":"DRAFT"),message:rv?.message,leveled_result:rv?.leveled_result,risk_level:rv?.risk_level,override:!!rv?.override,transaction:"atomic"});
+    }
+    if(!isMissingRpcFunction(reviewed.error,REVIEW_RPC)){
+      const message=rpcErrorMessage(reviewed.error,"Không lưu được đánh giá tiêu chí.");
+      return NextResponse.json({error:message},{status:statusFor(message)});
+    }
     const{data:lv,error:lvError}=await adminLv.rpc(LEVELED_RPC,{
       p_assessment_record_id:recordId,p_actor_user_id:auth.user.id,p_criteria_item_id:criterionId,p_action:action,
       p_leveled_result:leveledResult,p_sample_total:sampleTotal,p_sample_pass:samplePass,
@@ -55,6 +73,20 @@ export async function POST(request:Request,{params}:{params:Promise<{id:string}>
   }
 
   const admin=createAdminClient();
+  const reviewed=await admin.rpc(REVIEW_RPC,{
+    p_assessment_record_id:recordId,p_actor_user_id:auth.user.id,p_criteria_item_id:criterionId,p_action:action,
+    p_score:score,p_result:result,p_note:note,p_leveled_result:null,p_sample_total:null,p_sample_pass:null,
+    p_risk_frequency:null,p_risk_consequence:null,p_override_reason:overrideReason,
+  });
+  if(!reviewed.error){
+    const rv:any=reviewed.data;
+    return NextResponse.json({ok:true,status:rv?.status||(action==="SUBMIT"?"SUBMITTED":"DRAFT"),message:rv?.message||(action==="SUBMIT"?"Đã gửi đánh giá tiêu chí.":"Đã lưu nháp tiêu chí."),override:!!rv?.override,transaction:"atomic"});
+  }
+  if(!isMissingRpcFunction(reviewed.error,REVIEW_RPC)){
+    const message=rpcErrorMessage(reviewed.error,"Không lưu được đánh giá tiêu chí.");
+    return NextResponse.json({error:message},{status:statusFor(message)});
+  }
+  // CSDL chưa có REVIEW_RPC (migration chưa áp): giữ đường cũ.
   const{data:tx,error:txError}=await admin.rpc(SAVE_RPC,{
     p_assessment_record_id:recordId,
     p_actor_user_id:auth.user.id,
