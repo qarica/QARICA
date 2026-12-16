@@ -577,6 +577,26 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "DV_SC",
   "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_VORTEX_BATH_NO_SUDECK"
  },
+ "DRUG_INDIC_GALANMER_NOT_B12_ANEMIA": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_INDIC_GALANMER_NOT_B12_ANEMIA"
+ },
+ "DRUG_INDIC_OBIKITON_NOT_MALNUTRITION": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_INDIC_OBIKITON_NOT_MALNUTRITION"
+ },
+ "DRUG_INDIC_CALCIUM_SUPPLEMENT_NO_DEFICIENCY_DX": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_INDIC_CALCIUM_SUPPLEMENT_NO_DEFICIENCY_DX"
+ },
+ "LAB_NEED_EGD_WITH_HEART_FAILURE": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_EGD_WITH_HEART_FAILURE"
+ },
+ "LAB_NEED_RESPIRATORY_KINESITHERAPY_NO_CHRONIC_LUNG_DX": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_RESPIRATORY_KINESITHERAPY_NO_CHRONIC_LUNG_DX"
+ },
  "LAB_NEED_TEE_NO_CARDIAC_INDICATION": {
   "topic": "DV_SC",
   "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien_chi_dinh; doi_chieu=ICD_va_ho_so; ma_quy_tac=LAB_NEED_TEE_NO_CARDIAC_INDICATION"

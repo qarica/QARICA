@@ -44,3 +44,9 @@
 
 Thống kê: 43 mục → 39 mục đã có quy tắc (4 mục bổ sung ở PR này: 9, 17 (tỷ lệ), 19 (tỷ lệ), 34 một phần); 1 mục chưa làm do thiếu dữ liệu tham chiếu (31); điều kiện cần kết quả xét nghiệm/hồ sơ: 3, 8, 9, 10, 13, 17, 19, 23, 26.
 (Tên mã đầy đủ trong catalog có tiền tố `DRUG_INDIC_`/`DRUG_CONTRA_`/`DRUG_`; đã đối chiếu bằng `grep` trên `bhyt-lab-drug-rules.ts`, chưa kiểm bằng dữ liệu thật.)
+
+## Bổ sung — "Thông báo sau kỳ giám định.docx" (batch 3)
+
+Đã tích hợp (5 quy tắc mới, LOW, tiền null, ánh xạ ICD do QARICA suy — cần chuyên gia xác nhận):
+Galanmer (`DRUG_INDIC_GALANMER_NOT_B12_ANEMIA`), Obikiton (`DRUG_INDIC_OBIKITON_NOT_MALNUTRITION`; điều kiện <6 tuổi chưa kiểm), thuốc calci (`DRUG_INDIC_CALCIUM_SUPPLEMENT_NO_DEFICIENCY_DX`), nội soi tiêu hóa ở suy tim (`LAB_NEED_EGD_WITH_HEART_FAILURE`, ngoại lệ K92), vận động trị liệu hô hấp (`LAB_NEED_RESPIRATORY_KINESITHERAPY_NO_CHRONIC_LUNG_DX`).
+Không xây (tránh báo sai): ECG, AST/ALT, X-quang ngực, đường huyết (danh sách cảnh báo nội bộ HIS, không phải quy định); Aquima/Biviantac (mơ hồ); liều Evaldez/vitamin C/cetirizine/Neutrifore/BDF (thiếu danh mục liều); mục phụ thuộc chấm công.
