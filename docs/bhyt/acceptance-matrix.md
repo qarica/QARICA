@@ -2,7 +2,7 @@
 
 Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6c998e58e5607e3ba94bbff7be89) · Logic Hash `573eaa1be539e7f0`
 
-[103 mục DVKT](#dvkt) · [321 mã](#rules) · [Tiền giường](#beds) · [Nhật ký duyệt](#log)
+[103 mục DVKT](#dvkt) · [322 mã](#rules) · [Tiền giường](#beds) · [Nhật ký duyệt](#log)
 
 ## Cách sử dụng
 
@@ -19,6 +19,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 |---:|---:|---|---|---|
 | 1 | 103 | Bơm rửa phế quản | DVKT_PAIR_BRONCHIAL_LAVAGE_WITH_BRONCHOSCOPY | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 2 | 18 | Các dịch vụ kỹ thuật phục hồi chức năng | DVKT_REHAB_DAILY | Trần tổng 6, không cộng trần nhóm thành 7. |
+| DVKT_REHAB_HAND_VISIT_CAP | Tập tay và bàn tay — đối chiếu số lần/ngày và số ngày/lượt | 35 | Đối chiếu | 1 | Chờ |
 | 3 | 51 | Các dịch vụ kỹ thuật: Siêu âm trong lòng mạch hoặc Đo dự trữ lưu lượngđộng mạch vành FFR/Siêu âm trong lòng mạch vành (iVUS)/Đo phân suất dự trữ lưu lượng vành (FFR)/ Siêu âm nội mạch | DVKT_CORONARY_SUPPORT | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 4 | 46 | Các DVKT châm tê | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 5 | 45 | Các DVKT châm, cứu | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
@@ -80,7 +81,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | 61 | 28 | Kỹ thuật sử dụng nẹp trên gối có khớp háng HKAFO | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 62 | 19 | Kỹ thuật sử dụng tay giả dưới khuỷu/trên khuỷu; Sử dụng chân giả trên gối/dưới gối/tháo khớp háng. | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 63 | 25 | Kỹ thuật tập sử dụng và điều khiển xe lăn | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 64 | 35 | Kỹ thuật tập tay và bàn tay cho người bệnh liệt nửa người và liệt tủy | — | Một lần/ngày, 30 ngày/lượt KCB. |
+| 64 | 35 | Kỹ thuật tập tay và bàn tay cho người bệnh liệt nửa người và liệt tủy | DVKT_REHAB_HAND_VISIT_CAP | Một lần/ngày, 30 ngày/lượt KCB. |
 | 65 | 108 | Làm lại thành âm đạo, tầng sinh môn | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 66 | 104 | Lập trình máy tạo nhịp tim | DVKT_PAIR_PACEMAKER_PROGRAMMING_WITH_ECG | Cùng thời điểm. |
 | 67 | 3 | Lọc máu hấp phụ bằng quả lọc resin | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
