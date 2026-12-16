@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { TOPIC_ERROR_LABEL, type TopicDraft } from "@/lib/bhyt-topics";
+import { TOPIC_LINK_STATUS_LABEL, TOPIC_LINK_STATUSES, type LinkedTopic, type TopicLinkStatus } from "@/lib/bhyt-topic-rule-link";
+
+type LinkData = { summary: { total: number; by_status: Record<TopicLinkStatus, number>; duplicate_clusters: number; duplicate_topics: number }; links: Record<string, LinkedTopic>; rules: Record<string, string> };
 
 export function BhytTopicsPanel({ refreshKey = 0, defaultOpen = false }: { refreshKey?: number; defaultOpen?: boolean }) {
   const [topics, setTopics] = useState<TopicDraft[]>([]);
@@ -10,6 +13,9 @@ export function BhytTopicsPanel({ refreshKey = 0, defaultOpen = false }: { refre
   const [group, setGroup] = useState("");
   const [q, setQ] = useState("");
   const [dq, setDq] = useState("");
+  const [linkData, setLinkData] = useState<LinkData | null>(null);
+  const [status, setStatus] = useState<"" | TopicLinkStatus>("");
+  useEffect(() => { void fetch("/api/bhyt-review/topic-links").then((r) => r.json()).then((j) => { if (j?.ok) setLinkData(j as LinkData); }).catch(() => undefined); }, [refreshKey]);
   const [msg, setMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
 
   useEffect(() => { const t = setTimeout(() => setDq(q), 300); return () => clearTimeout(t); }, [q]);
@@ -43,10 +49,12 @@ export function BhytTopicsPanel({ refreshKey = 0, defaultOpen = false }: { refre
           </select>
         </div>
       </div>
+      {linkData ? <p className="subline">Liên kết với quy tắc runtime: {TOPIC_LINK_STATUSES.map((k) => `${TOPIC_LINK_STATUS_LABEL[k]} ${linkData.summary.by_status[k]}`).join(" · ")}. {linkData.summary.duplicate_topics} chuyên đề thuộc {linkData.summary.duplicate_clusters} cụm trùng nội dung. “Ứng viên” là gợi ý tự động theo nhóm và từ khóa, chưa phải xác nhận căn cứ.</p> : null}
+      <div className="toolbar-left"><select value={status} onChange={(e) => setStatus(e.target.value as typeof status)} aria-label="Trạng thái liên kết quy tắc"><option value="">Mọi trạng thái liên kết</option>{TOPIC_LINK_STATUSES.map((k) => <option key={k} value={k}>{TOPIC_LINK_STATUS_LABEL[k]}</option>)}</select></div>
       <div className="table-wrap"><table>
-        <thead><tr><th>Mã</th><th>Nhóm</th><th>Chuyên đề</th><th>Loại</th><th>Khoảng cách</th></tr></thead>
+        <thead><tr><th>Mã</th><th>Nhóm</th><th>Chuyên đề</th><th>Loại</th><th>Khoảng cách</th><th>Quy tắc thực thi</th></tr></thead>
         <tbody>
-          {topics.map((t) => (
+          {topics.filter((t) => !status || linkData?.links[t.topic_key]?.status === status).map((t) => (
             <tr key={t.topic_key}>
               <td>{t.code ?? ""}</td><td>{t.group_name ?? ""}</td>
               <td>
@@ -60,9 +68,10 @@ export function BhytTopicsPanel({ refreshKey = 0, defaultOpen = false }: { refre
               </td>
               <td>{t.error_type ? `${t.error_type} · ${TOPIC_ERROR_LABEL[t.error_type]}` : ""}</td>
               <td>{t.min_interval_days ? `${t.min_interval_days} ngày` : ""}</td>
+              <td>{(() => { const l = linkData?.links[t.topic_key]; if (!l) return ""; return <><strong>{TOPIC_LINK_STATUS_LABEL[l.status]}</strong>{l.duplicate_cluster ? <span className="subline"> · trùng nội dung với chuyên đề khác</span> : null}{l.links.map((x) => <span key={x.rule_code} className="subline" title={x.note ?? ""}><code>{x.rule_code}</code> {linkData?.rules[x.rule_code] ?? ""} ({x.strength === "CURATED" ? (x.coverage === "PARTIAL" ? "một phần" : "đã đối chiếu nội dung") : "ứng viên"})</span>)}</>; })()}</td>
             </tr>
           ))}
-          {!topics.length ? <tr><td colSpan={5}>Chưa có chuyên đề.</td></tr> : null}
+          {!topics.length ? <tr><td colSpan={6}>Chưa có chuyên đề.</td></tr> : null}
         </tbody>
       </table></div>
       <p className="subline">Đang hiển thị {topics.length}/{total} chuyên đề.</p>

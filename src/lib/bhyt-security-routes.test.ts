@@ -31,6 +31,7 @@ const EXPECTED: Record<string, Record<string, Perm>> = {
   "rules/route.ts": { GET: "bhyt_review.view", PUT: "bhyt_review.manage" },
   "staff-registrations/route.ts": { GET: "bhyt_review.view", PUT: "bhyt_review.manage" },
   "topics/route.ts": { GET: "bhyt_review.view", POST: "bhyt_review.manage" },
+  "topic-links/route.ts": { GET: "bhyt_review.view" },
   "vtyt-catalog/route.ts": { GET: "bhyt_review.view", POST: "bhyt_review.manage", DELETE: "bhyt_review.manage" },
 };
 
