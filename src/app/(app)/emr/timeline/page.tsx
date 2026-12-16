@@ -13,7 +13,7 @@ export default async function EmrTimelinePage() {
   return (
     <div className="page-stack">
       <style>{TQM_CHART_CSS}</style>
-      <PageHeader eyebrow="TRIỂN KHAI EMR" title="Timeline & Gantt" description="Khai báo đầu việc lớn và đầu việc con cho dự án." icon="chart-spline" />
+      <PageHeader eyebrow="TRIỂN KHAI EMR" title="Lộ trình & sơ đồ tiến độ" description="Khai báo đầu việc lớn và đầu việc con cho dự án." icon="chart-spline" />
       <EmrTimelineMilestonesClient canManage={canManage} year={year} />
     </div>
   );

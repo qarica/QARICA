@@ -57,6 +57,9 @@ export async function GET(req: NextRequest) {
     return { ...c, total: rows.length, done, blocked, completion: rows.length ? Math.round(done * 100 / rows.length) : null };
   });
   const overdue = items.filter(x => x.status !== "DONE" && x.due_date && x.due_date < today).length;
+  // Việc còn mở chưa đặt hạn: không thể "quá hạn", nên báo riêng để "Quá hạn 0" không bị hiểu là đúng tiến độ.
+  const openNoDue = items.filter(x => x.status !== "DONE" && !x.due_date).length;
+  const openTotal = items.filter(x => x.status !== "DONE").length;
   const gates = items.filter(x => x.is_go_live_gate);
   const gatesPassed = gates.filter(isGatePassed).length;
   const unassigned = items.filter(x => x.status !== "DONE" && (!x.owner_department_id || !x.department_ids?.length)).length;
@@ -121,5 +124,5 @@ export async function GET(req: NextRequest) {
     gateEvidence: doneGates.length ? Math.round(doneGates.filter(isGatePassed).length * 100 / doneGates.length) : null,
   };
 
-  return NextResponse.json({ ok: true, generatedAt: new Date().toISOString(), filter: { from, to, active: dateFilterActive }, total: items.length, counts, completion: items.length ? Math.round(counts.DONE * 100 / items.length) : null, categories, stale, overdue, unassigned, criticalOpen, controlCoverage, gates: { total: gates.length, passed: gatesPassed, evidenceMissing: gateEvidenceMissing }, milestones: milestoneStats, departmentMatrix, upcoming, escalation, attention: items.filter(x => x.status === "BLOCKED" || x.priority === "CRITICAL" || (x.due_date && x.status !== "DONE" && x.due_date < today) || x.status === "TODO").slice(0, 8) });
+  return NextResponse.json({ ok: true, generatedAt: new Date().toISOString(), filter: { from, to, active: dateFilterActive }, total: items.length, counts, completion: items.length ? Math.round(counts.DONE * 100 / items.length) : null, categories, stale, overdue, openNoDue, openTotal, unassigned, criticalOpen, controlCoverage, gates: { total: gates.length, passed: gatesPassed, evidenceMissing: gateEvidenceMissing }, milestones: milestoneStats, departmentMatrix, upcoming, escalation, attention: items.filter(x => x.status === "BLOCKED" || x.priority === "CRITICAL" || (x.due_date && x.status !== "DONE" && x.due_date < today) || x.status === "TODO").slice(0, 8) });
 }

@@ -13,8 +13,10 @@ describe("Việc của tôi (/tasks) - số đếm lọc nhanh phải tính cả
     expect(source).toContain("const allWorkRows=[...unifiedAssignedRows,...unifiedReminderRows]");
   });
 
-  it("số đếm các nút lọc nhanh tính từ allWorkRows bằng workKanbanColumn (cùng cách xếp cột với Kanban)", () => {
-    for (const key of ["OVERDUE", "TODAY", "NEXT7"]) expect(source).toContain(`${key}:allWorkRows.filter(r=>workKanbanColumn(r,today)==="${key}").length`);
+  it("số đếm các nút lọc nhanh tính từ allWorkRows; Quá hạn tính cả việc đang chờ phản hồi để khớp Lịch công tác", () => {
+    for (const key of ["TODAY", "NEXT7"]) expect(source).toContain(`${key}:allWorkRows.filter(r=>workKanbanColumn(r,today)==="${key}").length`);
+    expect(source).toContain("OVERDUE:allWorkRows.filter(r=>isOpenOverdue(r,today)).length");
+    expect(source).toContain('tab==="OVERDUE"?allWorkRows.filter(r=>isOpenOverdue(r,today))');
     expect(source).toContain('DONE:allWorkRows.filter(r=>r.isDone).length');
   });
 

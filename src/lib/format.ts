@@ -68,6 +68,29 @@ export function humanStatus(status?: string | null) {
     ROOT_CAUSE_ANALYSIS: "Đang phân tích RCA",
     EFFECTIVENESS_REVIEW: "Đánh giá hiệu lực",
     PLANNED: "Đã lên kế hoạch",
+    MEETS_TARGET: "Đạt mục tiêu",
+    OUT_OF_TARGET: "Ngoài mục tiêu",
+    NOT_EVALUATED: "Chưa đánh giá",
   };
   return map[status] || status.replaceAll("_", " ");
+}
+
+/** Mã kỹ thuật của chỉ số (cách tính, chiều mong muốn, nguồn số liệu) -> nhãn tiếng Việt cho người dùng. */
+const INDICATOR_CODE_LABEL: Record<string, string> = {
+  RAW: "Giá trị trực tiếp",
+  PERCENTAGE: "Tỷ lệ %",
+  RATIO: "Tỷ số",
+  RATE: "Tỷ suất",
+  AVERAGE: "Trung bình",
+  COUNT: "Số lượng",
+  HIGHER_IS_BETTER: "Càng cao càng tốt",
+  LOWER_IS_BETTER: "Càng thấp càng tốt",
+  MANUAL: "Nhập tay",
+  QARICA_AUTO: "Tự tính từ QARICA",
+  SCHEDULED_AUTO: "Tự tính theo lịch",
+};
+
+export function humanIndicatorCode(code?: string | null) {
+  if (!code) return "-";
+  return INDICATOR_CODE_LABEL[code] || humanStatus(code);
 }
