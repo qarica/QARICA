@@ -60,3 +60,7 @@ Không merge main / deploy / áp migration production khi chưa có duyệt phá
 - Căn cứ: bảng tổng hợp DVKT có điều kiện (TT 39/2024, TT 35/2016) trong tài liệu của đơn vị; chưa đối chiếu bản ký gốc → verification PARTIAL, chưa LEGAL_VERIFIED.
 - Chưa làm (cần dữ liệu tuổi/đợt/lịch sử): mục 19–24, 26 (tuổi), 27 (đợt điều trị), 39.
 - Catalog 326 quy tắc.
+
+## 2026-12-16 — P3 báo cáo + P4 sửa độ chính xác `VTYT_OVER_DON_GIA_BH`
+- P3: thêm `docs/bhyt/p3-bed-audit-report.md` (4 mã "Chưa rõ căn cứ", giữ REVIEW_REQUIRED; CV 4262 và bản tham khảo CV 8216 chưa kiểm tra xác thực/hiệu lực).
+- P4: `VTYT_OVER_DON_GIA_BH` không còn so đơn giá bệnh viện (`unit_price_basis=BV`) với DON_GIA_BH — ghi thiếu dữ liệu thay vì cảnh báo, vì giá bệnh viện cao hơn mức BHYT không phải sai sót.

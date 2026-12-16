@@ -63,7 +63,7 @@ export function runVtytTenderChecks(lines: ReviewLine[], catalog: CatalogRow[], 
       if (!rows?.length) { if (VTYT_GROUPS.has(l.group_code ?? "")) for (const c of TENDER_CODES) R.noRef(c, "Mã VTYT chưa có trong danh mục thầu"); continue; }
       const d = day(l);
       if (!d) { for (const c of TENDER_CODES) R.noData(c, "Thiếu ngày để đối chiếu hiệu lực danh mục"); continue; } else R.ok("VTYT_TENDER_EXPIRED_AT_ORDER");
-      if (l.unit_price === null) R.noData("VTYT_OVER_DON_GIA_BH", "Thiếu đơn giá"); else R.noData("VTYT_OVER_DON_GIA_BH", "Chưa xác nhận giá đề nghị quỹ, lô hàng và cơ chế mua sắm");
+      if (l.unit_price === null) R.noData("VTYT_OVER_DON_GIA_BH", "Thiếu đơn giá"); else if (l.unit_price_basis === "BV") R.noData("VTYT_OVER_DON_GIA_BH", "Đơn giá là giá bệnh viện, không so trực tiếp với giá thanh toán BHYT"); else R.noData("VTYT_OVER_DON_GIA_BH", "Chưa xác nhận giá đề nghị quỹ, lô hàng và cơ chế mua sắm");
       R.ok("VTYT_OVERLAP_TENDER_MULTI_PRICE");
       if (!serviceCodes.size) R.noData("VTYT_DVKT_LINK_MISMATCH", "Ca không có dịch vụ kỹ thuật để đối chiếu liên kết"); else R.ok("VTYT_DVKT_LINK_MISMATCH");
       const items = rows.map(catalogToTenderItem);
@@ -77,7 +77,7 @@ export function runVtytTenderChecks(lines: ReviewLine[], catalog: CatalogRow[], 
       }
       const active = m.matches.map(rowOf);
       const maxBh = Math.max(...active.map((r) => r.don_gia_bh ?? 0));
-      if (maxBh > 0 && l.unit_price !== null && l.unit_price > maxBh) out.push(mk(l, "VTYT_OVER_DON_GIA_BH", "LOW", `Đơn giá dòng ${money(l.unit_price)} vượt mức tham chiếu BHYT ${money(maxBh)} của ${l.item_code}; đối chiếu giá mua, đúng lô/gói, giá đề nghị quỹ và phần người bệnh tự trả. Chưa xác định tiền giảm trừ.`, null));
+      if (maxBh > 0 && l.unit_price !== null && l.unit_price_basis !== "BV" && l.unit_price > maxBh) out.push(mk(l, "VTYT_OVER_DON_GIA_BH", "LOW", `Đơn giá dòng ${money(l.unit_price)} vượt mức tham chiếu BHYT ${money(maxBh)} của ${l.item_code}; đối chiếu giá mua, đúng lô/gói, giá đề nghị quỹ và phần người bệnh tự trả. Chưa xác định tiền giảm trừ.`, null));
       if (active.length > 1 && (m.multiple_prices || new Set(active.map((r) => lc(r.nha_thau))).size > 1)) {
         out.push(mk(l, "VTYT_OVERLAP_TENDER_MULTI_PRICE", "LOW", `${l.item_code} có ${active.length} giai đoạn thầu cùng hiệu lực${d ? ` ngày ${dmy(d)}` : ""}: ${active.map((r) => `${r.so_qd_thau ?? "?"} (${r.don_gia !== null ? money(r.don_gia) : "chưa có giá"}${r.nha_thau ? `, ${r.nha_thau}` : ""})`).join("; ")}.`));
       }

@@ -1,3 +1,4 @@
+import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { applyRuleSettings, buildRuleCatalog } from "./bhyt-rule-catalog";
@@ -52,6 +53,12 @@ describe("quy tắc đối chiếu danh mục VTYT trúng thầu", () => {
     const d = runVtytTenderChecks([line({ unit_price: 150, quantity: 2 })], [row({ don_gia_bh: 100 })]);
     expect(codes(d)).toEqual(["VTYT_OVER_DON_GIA_BH"]); expect(d[0].amount_at_risk).toBeNull();
     expect(runVtytTenderChecks([line({ unit_price: 150 })], [row({ don_gia_bh: 0 })])).toEqual([]);
+  });
+  it("đơn giá là giá bệnh viện (BV): không so với DON_GIA_BH, ghi thiếu dữ liệu; giá BHYT vẫn báo", () => {
+    const rec = new EvidenceRecorder();
+    expect(runVtytTenderChecks([line({ unit_price: 150, unit_price_basis: "BV" })], [row({ don_gia_bh: 100 })], rec)).toEqual([]);
+    expect(rec.finalize([])["VTYT_OVER_DON_GIA_BH"]).toMatchObject({ insufficient: 1, failed: 0 });
+    expect(codes(runVtytTenderChecks([line({ unit_price: 150, unit_price_basis: "BH" })], [row({ don_gia_bh: 100 })]))).toEqual(["VTYT_OVER_DON_GIA_BH"]);
   });
   it("hai giai đoạn thầu cùng hiệu lực với giá khác nhau: báo nhiều giá; so DON_GIA_BH với mức cao nhất để không báo oan", () => {
     const rows = [row({ so_qd_thau: "1/QĐ", don_gia: 100, don_gia_bh: 100 }), row({ so_qd_thau: "2/QĐ", don_gia: 90, don_gia_bh: 90, tu_ngay: "2026-05-01" })];

@@ -10,7 +10,7 @@ export const LOGIC_MANIFEST: Record<string, string> = {
   "src/lib/bhyt-reference-rules.ts": "5b2911adc48b6a9b",
   "src/lib/bhyt-admin-rules.ts": "da628d406528cd0b",
   "src/lib/bhyt-pttt-cdha-rules.ts": "e1a8608513fe7e22",
-  "src/lib/bhyt-vtyt-tender-rules.ts": "0a366295c58c2f60",
+  "src/lib/bhyt-vtyt-tender-rules.ts": "3af82662460641c3",
   "src/lib/bhyt-interval-rules.ts": "f8bde4968b550b59",
   "src/lib/bhyt-shared-bed.ts": "d36143795b19d1ce",
   "src/lib/bhyt-xml-standard.ts": "ef0ba96a19c512af",
@@ -28,4 +28,4 @@ export const LOGIC_MANIFEST: Record<string, string> = {
   "src/lib/bhyt-p0-source.generated.ts": "b0d35f933dc0ebed",
   "src/lib/bhyt-drug-interaction-data.ts": "80cd65a182de2ccc"
 };
-export const LOGIC_HASH = "d38b51fbc7ec731e";
+export const LOGIC_HASH = "d06247002c88f806";
