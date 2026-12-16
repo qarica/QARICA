@@ -443,11 +443,15 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext, rec?: Evide
     }
     // 3) Chẩn đoán so với quy tắc chỉ định (ALLOW) / chống chỉ định (DENY), theo mã mục hoặc theo tên dịch vụ đã chuẩn hóa.
     const byName = l.item_name ? ctx.nameRules?.get(nameKey(l.item_name)) : undefined;
-    const allowed = [...(ctx.icdRules.get(code) ?? []), ...(byName?.allow ?? [])];
-    const denied = [...(ctx.icdDeny?.get(code) ?? []), ...(byName?.deny ?? [])];
+    // Code-specific rules take precedence; a name-only reference must not expand or override them.
+    const codeAllow = ctx.icdRules.get(code) ?? [];
+    const codeDeny = ctx.icdDeny?.get(code) ?? [];
+    const hasCodeRule = codeAllow.length > 0 || codeDeny.length > 0;
+    const allowed = hasCodeRule ? codeAllow : (byName?.allow ?? []);
+    const denied = hasCodeRule ? codeDeny : (byName?.deny ?? []);
     const codes = icdList(l.icd);
     if (!noIcdRules) { if (denied.length) { if (!codes.length) R.noData("ICD_CONTRAINDICATED", "Ca không có mã ICD"); else R.ok("ICD_CONTRAINDICATED"); } if (allowed.length) { R.ok("ICD_MISSING"); if (codes.length) R.ok("ICD_MISMATCH"); else R.noData("ICD_MISMATCH", "Ca không có mã ICD (đã ghi nhận ở ICD_MISSING)"); } }
-    const base = { line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: lineAmount(l), issue_type: "CHI_DINH_KHONG_PHU_HOP_CHAN_DOAN" as IssueType };
+    const base = { line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: null, issue_type: "CHI_DINH_KHONG_PHU_HOP_CHAN_DOAN" as IssueType };
     if (denied.length) {
       const hit = codes.find((c) => denied.some((p) => icdMatches(c, p)));
       if (hit) out.push({ ...base, rule_code: "ICD_CONTRAINDICATED", risk_level: "HIGH", description: `Chẩn đoán ${hit} thuộc nhóm chống chỉ định của dịch vụ này; cần đối chiếu hồ sơ.` });
