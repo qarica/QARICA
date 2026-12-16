@@ -327,6 +327,20 @@ describe("chuyên đề tth: BNP/Pro-BNP, CK-MB, PIVKA, Coombs, Colistin theo th
   });
 });
 
+describe("Obikiton — điều kiện tuổi dưới 6 (Thông báo sau kỳ giám định)", () => {
+  const ob = (birth: string | null, icd: string | null) => L("Obikiton 100mg", { birth_date: birth, icd, order_date: "2026-03-10" });
+  const C = "DRUG_INDIC_OBIKITON_NOT_MALNUTRITION";
+  it("ICD suy dinh dưỡng + dưới 6 tuổi → không báo; ICD đúng nhưng ≥ 6 tuổi → báo; ICD sai → báo; ngày sinh thiếu → chỉ xét ICD", () => {
+    expect(codes([ob("2023-01-01", "E44.0")])).not.toContain(C);
+    expect(codes([ob("2018-01-01", "E44.0")])).toContain(C); // 8 tuổi
+    expect(codes([ob("2023-01-01", "J20")])).toContain(C);
+    expect(codes([ob(null, "E44.0")])).not.toContain(C);
+    expect(codes([ob("2018-01-01", null)])).not.toContain(C); // thiếu ICD → không kết luận
+    const f = run([ob("2018-01-01", "E44.0")]).filter((x) => x.rule_code === C);
+    expect(f.length).toBe(1); expect(f[0].amount_at_risk).toBeNull();
+  });
+});
+
 describe("TT 20/2022 PL I: mở rộng chỉ định hợp lệ", () => {
   it("Mycophenolat: lupus/thận hư (theo PL I) không bị báo; ICD khác vẫn báo", () => {
     for (const icd of ["M32.1", "N04.1", "N08.5"]) expect(codes([L("Mycophenolat mofetil 500mg", { icd })])).not.toContain("DRUG_INDIC_MYCOPHENOLATE_NOT_TRANSPLANT");
