@@ -2,7 +2,7 @@
 
 Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6c998e58e5607e3ba94bbff7be89) · Logic Hash `573eaa1be539e7f0`
 
-[103 mục DVKT](#dvkt) · [321 mã](#rules) · [Tiền giường](#beds) · [Nhật ký duyệt](#log)
+[103 mục DVKT](#dvkt) · [322 mã](#rules) · [Tiền giường](#beds) · [Nhật ký duyệt](#log)
 
 ## Cách sử dụng
 
@@ -224,6 +224,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DRUG_INDIC_VINPOCETINE_NOT_VASCULAR_DEMENTIA | Vinpocetin tiêm khi không sa sút trí tuệ do mạch | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE | Acid zoledronic ngoài chỉ định | — | Đối chiếu | 0 | Chờ |
 | DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS | Meglumin natri succinat (Reamberin) dùng từ ngày thứ 12 trở đi | — | Đối chiếu | 1 | Chờ |
+| DRUG_P0_SOURCE_REVIEW | Thuốc cần đối chiếu điều kiện ICD, tuổi hoặc thanh toán (nguồn nội bộ) | — | Đối chiếu | 1 | Chờ |
 | DRUG_SAFETY_AGE | Độ tuổi không phù hợp sử dụng thuốc | — | Đối chiếu | 2 | Chờ |
 | DRUG_SAFETY_ICD | Thuốc có chống chỉ định với bệnh được chẩn đoán (ICD) | — | Đối chiếu | 1 | Chờ |
 | DRUG_SAFETY_PAIR | Cặp thuốc tương tác chống chỉ định cùng ngày y lệnh hoặc khoảng ngày kê dùng giao nhau | — | Đối chiếu | 2 | Chờ |
