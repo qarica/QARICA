@@ -6,7 +6,7 @@ describe("runtime rule catalog metadata parity", () => {
   it("has metadata for every runtime rule and no orphan metadata", () => {
     const codes = buildRuleCatalog().map(r => r.code).sort();
     expect(Object.keys(RULE_META).sort()).toEqual(codes);
-    expect(codes).toHaveLength(321);
+    expect(codes).toHaveLength(322);
     for (const code of codes) {
       expect(RULE_META[code].topic).not.toBe("");
       expect(RULE_META[code].config).not.toBe("");
