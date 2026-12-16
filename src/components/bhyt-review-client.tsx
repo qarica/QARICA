@@ -1,6 +1,6 @@
 "use client";
-import { ManualTopics } from "./bhyt-manual-topics";
-import { SupplementalCheck } from "./bhyt-supplemental-check";
+import { reviewSheets } from "@/lib/bhyt-manual-topics";
+import { inspectSheet, sheetTable } from "@/lib/bhyt-supplemental";
 import { compactEvidence, mergeEvidence, type RuleEvidence } from "@/lib/bhyt-rule-evidence";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NumberedPager as Pager, ResultCount } from "@/components/numbered-pager";
@@ -117,7 +117,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [pending, setPending] = useState<{ kind: "TOPICS"; topics: TopicDraft[]; fileName: string } | { kind: "RULES" } | null>(null);
   const [showConfig, setShowConfig] = useState(false);
   const [rulesText, setRulesText] = useState<string | null>(null);
-  const [fileVersion, setFileVersion] = useState(0);
+  const [localReview, setLocalReview] = useState<{ manual: ReturnType<typeof reviewSheets> | null; xml: { sheet: number; report: ReturnType<typeof inspectSheet> }[] } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const rowSource = (r: Row) => r.status_source ?? statusSourceOf(batches.find((b) => b.id === r.batch_id)?.kind);
   const deptName = useMemo(() => new Map(departments.map((d) => [d.id, d.name])), [departments]);
@@ -153,7 +153,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
     const file = fileRef.current?.files?.[0];
     if (!file) { setMsg({ tone: "error", text: "Chọn file xuất từ HIS (.xlsx hoặc .csv)." }); return; }
     if (mode === "commit" && !pending && !window.confirm("Ghi các ca nghi sai lệch vào sổ rà soát thành một lô mới? Mỗi file là một lô riêng; cùng ca ở file khác vẫn hiện riêng trong lô đó.")) return;
-    setBusy(true); setMsg(null); setPreview(null);
+    setBusy(true); setMsg(null); setPreview(null); setLocalReview(null);
     let done = 0;
     let ledgerRef: ChunkLedger | null = null; let committedBatchId: string | null = null;
     try {
@@ -165,6 +165,11 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       if (mode === "commit" && (kind === "LINES")) { const err = importFieldsError(); if (err) throw new Error(err); }
       if (kind === "TOPICS") { await handleTopics(sheets, file.name, mode); return; }
       if (kind === "RULES") { setProgress(""); await importRules(mode, file); setBusy(false); return; }
+      if (mode === "preview") {
+        const xml = sheets.map(({ sheet, rows }, i) => { const id = sheetTable(sheet) || (sheets.length === 1 ? sheetTable(file.name) : ""); return { sheet: i + 1, report: id ? inspectSheet(id, rows) : null }; });
+        setLocalReview({ manual: kind === "LINES" ? reviewSheets(sheets) : null, xml });
+        if (kind === "UNKNOWN" && xml.some(x => x.report)) { setProgress(""); setBusy(false); setMsg({ tone: "success", text: "Đã kiểm tra cấu trúc XML; file không có dòng chi phí nhận diện được nên chưa chạy quy tắc thanh toán." }); return; }
+      }
       if (kind === "UNKNOWN") throw new Error("Không nhận ra loại file. File dòng HIS cần cột Mã ca/Mã liên kết và Mã dịch vụ; file chuyên đề cần cột Tên chuyên đề; file quy tắc cần cột tên DVKT và ICD.");
       // Mọi sheet là bảng dòng dịch vụ đều được rà soát (một file BHXH có thể chia nhiều sheet theo chuyên đề).
       const chunks = sheets.map((sh, si) => ({ sh, si })).filter(({ sh }) => isLinesSheet(sh.rows)).flatMap(({ sh, si }) => chunkRows(pruneUnusedColumns(redactIdentifiers(tagSourceRows(sh.rows, si)))));
@@ -390,18 +395,26 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
             </div>
             <p className="subline">Mỗi file là một lô: xem lại đúng thứ tự dòng như file gốc. Lô “Bệnh viện tự kiểm tra” không được cộng vào tiền theo quý, chuyên đề hay tổng hợp bác sĩ.</p>
             <div className="tc-actions">
-              <input ref={fileRef} type="file" accept=".xlsx,.csv,.tsv,.txt" aria-label="Chọn file để nhập" onChange={() => { setFileVersion(v => v + 1); setPreview(null); setPending(null); setDetected(null); }} />
+              <input ref={fileRef} type="file" accept=".xlsx,.csv,.tsv,.txt" aria-label="Chọn file để nhập" onChange={() => { setLocalReview(null); setPreview(null); setPending(null); setDetected(null); }} />
               <button type="button" className="button secondary" disabled={busy} onClick={() => runImport("preview")}>Kiểm tra thử</button>
               {pending ? <button type="button" className="button primary" disabled={busy} onClick={() => runImport("commit")}>{pending.kind === "TOPICS" ? `Nạp ${pending.topics.length} chuyên đề` : "Nạp quy tắc chẩn đoán"}</button> : null}
               {preview && !preview.sample ? null : preview ? <button type="button" className="button primary" disabled={busy || !(preview.new_findings ?? preview.findings)} onClick={() => runImport("commit")}>Ghi {preview.new_findings ?? preview.findings} ca từ file vào sổ</button> : null}
             </div>
-            <ManualTopics key={"topics-" + fileVersion} selected={() => fileRef.current?.files?.[0]} />
-            <SupplementalCheck key={fileVersion} selected={() => fileRef.current?.files?.[0]} />
+
             {(detected === "LINES") && (preview || pending) && importFieldsError() ? <p className="tiny" role="status"><strong>Để ghi vào sổ còn thiếu:</strong> {importFieldsError()}</p> : null}
             {progress ? <p className="tiny" role="status" aria-live="polite">{progress}</p> : null}
             {detected === "LINES" ? (
               <p className="tiny">Mọi file dòng dịch vụ xuất từ HIS đều được chạy thẳng bộ quy tắc rà soát (không phân biệt tên sheet hay cột lý do).</p>
             ) : null}
+            {localReview ? <section className="scope-note" aria-label="Kết quả đối chiếu bổ sung">
+              <strong>Đối chiếu hồ sơ và cấu trúc XML trong cùng lần kiểm tra</strong>
+              <p className="tiny">Kết quả dưới đây được xử lý tại trình duyệt, không cộng vào số ca hoặc tiền rủi ro của engine, không ghi vào sổ. Không có cảnh báo không đồng nghĩa hồ sơ hợp lệ.</p>
+              {localReview.manual ? <><p>Đã lọc {localReview.manual.parsed} dòng; bỏ {localReview.manual.skipped} dòng thiếu dữ liệu, {localReview.manual.ignored} trang khác mẫu, {localReview.manual.mixed} mã ca lẫn người bệnh.</p>
+                {localReview.manual.stats.length ? <div className="table-wrap"><table><thead><tr><th>Chuyên đề cần đối chiếu</th><th>Số dòng</th><th>Vị trí</th><th>Cần xác minh</th></tr></thead><tbody>{localReview.manual.stats.map(t => <tr key={t.id}><td>{t.id} · {t.title}</td><td>{t.count}</td><td>{t.examples.join(", ") || "—"}</td><td>{t.proof}</td></tr>)}</tbody></table></div> : <p>Không có dòng khớp bộ lọc chuyên đề.</p>}</> : null}
+              {localReview.xml.map(({sheet, report}) => report ? <details key={sheet}><summary>Trang {sheet} · {report.id} · {report.count} dòng · {report.fields.filter(f => f.index >= 0 && !f.duplicate).length}/{report.fields.length} cột khớp</summary>
+                {report.reversed.count > 0 ? <p>Ngày kết thúc trước ngày bắt đầu: {report.reversed.count} dòng; ví dụ {report.reversed.examples.join(", ")}.</p> : null}
+                <div className="table-wrap"><table><thead><tr><th>Trường</th><th>Đọc được</th><th>Trống</th><th>Quá dài</th><th>Sai số</th><th>Sai ngày</th><th>Dòng lỗi</th></tr></thead><tbody>{report.fields.map(f => <tr key={f.key}><td>{f.key}</td>{f.index < 0 || f.duplicate ? <td colSpan={6}>{f.duplicate ? "Trùng tiêu đề" : "Thiếu cột"}</td> : <><td>{f.ok}</td><td>{f.blank}</td><td>{f.length}</td><td>{f.number}</td><td>{f.date}</td><td>{f.examples.join(", ") || "—"}</td></>}</tr>)}</tbody></table></div></details> : <p key={sheet} className="tiny">Trang {sheet}: chưa nhận diện được mẫu XML, chưa kiểm tra các trường bổ sung.</p>)}
+            </section> : null}
             {preview ? (
               <div className="bhyt-preview" aria-live="polite">
                 {preview.age_unassessable_lines > 0 ? <div className="alert warning" role="status"><strong>Quy tắc theo tuổi chưa đánh giá được:</strong> {preview.age_unassessable_lines.toLocaleString("vi-VN")} dòng thuốc không có ngày sinh/tuổi (hoặc thiếu mốc ngày y lệnh và ngày vào viện) nên các quy tắc theo tuổi không đánh giá được. Thêm cột ngày sinh hoặc cột tuổi vào file xuất HIS.</div> : null}
