@@ -617,6 +617,14 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "TH_SC",
   "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_CONTRA_METFORMIN_CONTRAINDICATED"
  },
+ "DRUG_CONTRA_TRIMETAZIDINE_CONTRAINDICATED": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_CONTRA_TRIMETAZIDINE_CONTRAINDICATED"
+ },
+ "DRUG_INDIC_TRIMETAZIDINE_NOT_ANGINA": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_TRIMETAZIDINE_NOT_ANGINA"
+ },
  "DRUG_CONTRA_IVABRADINE_CONTRAINDICATED": {
   "topic": "TH_SC",
   "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_CONTRA_IVABRADINE_CONTRAINDICATED"
