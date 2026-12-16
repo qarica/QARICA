@@ -5,9 +5,9 @@ Cập nhật 16/12/2026. Nguồn số liệu: GitHub/Vercel thực tế và `doc
 ## Trạng thái kho mã
 | Mục | Giá trị | Ghi chú |
 |---|---|---|
-| main (commit merge #866) | `08d31808` | Quality Gate trên commit merge đang chạy (run 49788131264); Vercel build-rate-limit. Production READY gần nhất theo ghi nhận trước đó: `09e078ed` (#863), chưa xác minh lại. |
-| 326 mã catalog tại thời điểm test #866 | CODE_DONE + TEST_PASS trước merge | Quality Gate trên commit merge đang chạy (run 49788131264) |
-| PR #864 (P0 thuốc) | MERGED (16/12) | Review-only: mức LOW, tiền null; 324 mã runtime (chưa kiểm lại bằng test hôm nay ngoài CI) |
+| main (commit merge #866) | `08d31808` | Quality Gate trên commit merge PASS (run 49788131264; 506 file/3843 test pass); Vercel build-rate-limit. Production READY gần nhất theo ghi nhận trước đó: `09e078ed` (#863), chưa xác minh lại. |
+| 326 mã catalog trên commit merge #866 | CODE_DONE + TEST_PASS | Quality Gate trên commit merge PASS (run 49788131264; 506 file/3843 test pass) |
+| PR #864 (P0 thuốc) | MERGED (16/12) | Review-only: mức LOW, tiền null; không dùng số catalog lịch sử làm số hiện tại |
 | PR #860, #862 | CLOSED (16/12) | Thay thế bởi #864; đã so sánh nội dung BHYT riêng đã có trên main; không xóa nhánh |
 | PR #849 | Không còn trong danh sách PR mở | Không cần xử lý |
 
@@ -16,7 +16,7 @@ Cập nhật 16/12/2026. Nguồn số liệu: GitHub/Vercel thực tế và `doc
 |---|---|---|
 | P0 thuốc | CODE_DONE + TEST_PASS + MERGED; chưa PRODUCTION_READY | Xác nhận deploy main mới nhất; nguồn Drive vẫn UNVERIFIED_INTERNAL_REFERENCE |
 | P1 ICD/điều kiện DVKT | Một phần MERGED (#861) | Importer điều kiện phức tạp (AND/OR/ngoại lệ) chưa rà đủ |
-| P2 103 chuyên đề | Ánh xạ tên (103/103) ≠ xác minh pháp lý; 27 mục có mã ứng viên, **76 mục chưa có mã** | Nguồn văn bản (thuvienphapluat.vn) trả Cloudflare "Just a moment" 403 với máy khách tự động; không vượt rào. Cần bản văn bản gốc do người dùng cung cấp hoặc kênh chính thức khác trước khi viết quy tắc |
+| P2 103 chuyên đề | Ánh xạ tên (103/103) ≠ xác minh pháp lý; 35 mục có mã ứng viên, **68 mục chưa có mã** | Nguồn văn bản (thuvienphapluat.vn) trả Cloudflare "Just a moment" 403 với máy khách tự động; không vượt rào. Cần bản văn bản gốc do người dùng cung cấp hoặc kênh chính thức khác trước khi viết quy tắc |
 | P3 tiền giường | Chưa rà lại ở phiên này | — |
 | P4 VTYT / P5 nhân sự-thiết bị / P6 dữ liệu | Chưa làm ở phiên này | — |
 
@@ -29,7 +29,7 @@ CODE_DONE: có mã chạy. TEST_PASS: có test. LEGAL_VERIFIED: đã đối chi�
 3. Áp migration BHYT còn thiếu trên production chỉ sau khi có backup xác minh (xem `DEPLOY-ROLLBACK.md`, `rollback-acl-20261214.sql`).
 
 ## Cập nhật 16/12/2026 — P2 nhóm A, đợt 1 (PR #866)
-- Trạng thái: CODE_DONE + TEST_PASS (tsc 0, lint 0 lỗi, vitest 506 file/3842 test pass (trước merge), build OK, clone độc lập vclone110, CI validate success). MERGED (squash #866, main `08d31808`, 16/12/2026). Quality Gate trên commit merge đang chạy (run 49788131264); Vercel báo build-rate-limit, production chưa xác nhận. Chưa LEGAL_VERIFIED, chưa DATA_VERIFIED.
+- Trạng thái: CODE_DONE + TEST_PASS (tsc 0, lint 0 lỗi, vitest 506 file/3842 test pass (trước merge), build OK, clone độc lập vclone110, CI validate success). MERGED (squash #866, main `08d31808`, 16/12/2026). Quality Gate trên commit merge PASS (run 49788131264; 506 file/3843 test pass); Vercel báo build-rate-limit, production chưa xác nhận. Chưa LEGAL_VERIFIED, chưa DATA_VERIFIED.
 - Thêm 3 quy tắc review-only (LOW, tiền null) cho DM2 mục 25, 28–29, 30–34: đếm số lần trong một ca, không suy ra "lần đầu".
 - Căn cứ chữ: bảng tổng hợp DVKT có điều kiện của đơn vị (Drive); chưa đối chiếu bản ký gốc → PARTIAL.
 - Đã lùi lại có chủ đích: mục 19–24, 26 (cần tuổi/đợt/lịch sử), 27 (đợt điều trị ≠ lượt KCB), 52 (Doppler: nhiều hệ mạch hợp lệ cùng ca).
