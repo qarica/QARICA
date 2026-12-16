@@ -21,3 +21,14 @@ describe("P0 qualified reference", () => {
   });
   it("reconciles every pair without changing official data", () => { const a=auditP0Interactions(); expect(a).toHaveLength(60); expect(a.every(x=>x.officialIds.length>0)).toBe(true); });
 });
+
+import { runLabDrugChecks } from "./bhyt-lab-drug-rules";
+import { buildRuleCatalog } from "./bhyt-rule-catalog";
+it("DRUG_P0_SOURCE_REVIEW is emitted by engine and remains nonfinancial", () => {
+  const f = runLabDrugChecks([line()]).filter(x => x.rule_code === "DRUG_P0_SOURCE_REVIEW");
+  expect(f).toHaveLength(1);
+  expect(f[0].amount_at_risk).toBeNull();
+  expect(f[0].risk_level).toBe("LOW");
+  expect(runLabDrugChecks([line({registration_number:null})]).filter(x=>x.rule_code==="DRUG_P0_SOURCE_REVIEW")).toHaveLength(0);
+  expect(buildRuleCatalog().find(x=>x.code==="DRUG_P0_SOURCE_REVIEW")?.assurance.outcome).toBe("REVIEW_REQUIRED");
+});
