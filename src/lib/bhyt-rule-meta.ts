@@ -633,6 +633,10 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "TH_SC",
   "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_CONTRA_CALCIUM_VITAMIN_D_CONTRAINDICATED"
  },
+ "DRUG_P0_SOURCE_REVIEW": {
+  "topic": "TH_SC",
+  "config": "nguon=noi_bo_chua_xac_minh; doi_chieu=so_dang_ky_ten_thuoc_ICD_tuoi_hoat_chat_duong_dung; xu_ly=can_doi_chieu_khong_tien"
+ },
  "DRUG_SAFETY_ICD": {
   "topic": "TH_SC",
   "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_SAFETY_ICD"
