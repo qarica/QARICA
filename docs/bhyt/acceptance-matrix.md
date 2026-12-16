@@ -20,16 +20,16 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | 1 | 103 | Bơm rửa phế quản | DVKT_PAIR_BRONCHIAL_LAVAGE_WITH_BRONCHOSCOPY | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 2 | 18 | Các dịch vụ kỹ thuật phục hồi chức năng | DVKT_REHAB_DAILY | Trần tổng 6, không cộng trần nhóm thành 7. |
 | 3 | 51 | Các dịch vụ kỹ thuật: Siêu âm trong lòng mạch hoặc Đo dự trữ lưu lượngđộng mạch vành FFR/Siêu âm trong lòng mạch vành (iVUS)/Đo phân suất dự trữ lưu lượng vành (FFR)/ Siêu âm nội mạch | DVKT_CORONARY_SUPPORT | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 4 | 46 | Các DVKT châm tê | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 4 | 46 | Các DVKT châm tê | DVKT_PAIR_ACUPUNCTURE_ANESTHESIA_WITH_SURGERY | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 5 | 45 | Các DVKT châm, cứu | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 6 | 101 | Các xét nghiệm giải phẫu bệnh | DVKT_BIOPSY_WITHOUT_PATHOLOGY | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 7 | 53 | Chụp cắt lớp vi tính động mạch vành | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 8 | 63 | Chụp cộng hưởng từ bệnh lý cơ tim có tiêm thuốc tương phản | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 9 | 64 | Chụp cộng hưởng từ động mạch vành | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 8 | 63 | Chụp cộng hưởng từ bệnh lý cơ tim có tiêm thuốc tương phản | LAB_NEED_CARDIAC_MRI_MYOCARDIUM | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 9 | 64 | Chụp cộng hưởng từ động mạch vành | LAB_NEED_CORONARY_MRI | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 10 | 62 | Chụp cộng hưởng từ gan với chất tương phản đặc hiệu mô | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 11 | 60 | Chụp cộng hưởng từ tim đánh giá các bệnh lý tim bẩm sinh | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 12 | 59 | Chụp cộng hưởng từ tim đánh giá các bệnh lý tim bẩm sinh có tiêm thuốc tương phản | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 13 | 61 | Chụp cộng hưởng từ tim đánh giá khuếch tán sức căng | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 11 | 60 | Chụp cộng hưởng từ tim đánh giá các bệnh lý tim bẩm sinh | LAB_NEED_CARDIAC_MRI_CONGENITAL | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 12 | 59 | Chụp cộng hưởng từ tim đánh giá các bệnh lý tim bẩm sinh có tiêm thuốc tương phản | LAB_NEED_CARDIAC_MRI_CONGENITAL | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 13 | 61 | Chụp cộng hưởng từ tim đánh giá khuếch tán sức căng | LAB_NEED_CARDIAC_MRI_MYOCARDIUM | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 14 | 66 | Chụp động mạch vành | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 15 | 54 | Chụp và nút mạch điều trị chảy máu mũi số hóa xóa nền | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 16 | 55 | Chụp và nút mạch tiền phẫu các khối u số hóa xóa nền | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
@@ -37,12 +37,12 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | 18 | 86 | CMV Real-time PCR | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 19 | 10 | Đặt nội khí quản 2 nòng | DVKT_LUNG_SUPPORT | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 20 | 6 | Đặt nội khí quản có cửa hút trên bóng chèn | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 21 | 67 | Điện di miễn dịch huyết thanh | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 21 | 67 | Điện di miễn dịch huyết thanh | LAB_NEED_IMMUNOELECTROPHORESIS_NO_DX | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 22 | 8 | Điện não đồ video | LAB_NEED_EEG_NO_NEURO_DX | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 23 | 40 | Điều trị bằng bồn xoáy hoặc bể sục | DVKT_WHIRLPOOL_OVER_CASE_CAP | Lượt KCB thay cho đợt điều trị. |
-| 24 | 58 | Điều trị bơm tắc mạch trực tiếp qua da số hóa xóa nền | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 24 | 58 | Điều trị bơm tắc mạch trực tiếp qua da số hóa xóa nền | LAB_NEED_DSA_VASCULAR_MALFORMATION_NO_DX | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 25 | 7 | Điều trị rối loạn nhịp tim phức tạp bằng sóng cao tần | DVKT_COMPLEX_RF_RECORD | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 26 | 57 | Điều trị tiêm trực tiếp qua da số hóa xóa nền | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 26 | 57 | Điều trị tiêm trực tiếp qua da số hóa xóa nền | LAB_NEED_DSA_VASCULAR_MALFORMATION_NO_DX | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 27 | 68 | Định danh kháng thể bất thường | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 28 | 69 | Định lượng CD25 (IL2R) hòa tan trong huyết thanh bằng kỹ thuật ELISA | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 29 | 70 | Định lượng gen bệnh máu ác tính bằng kỹ thuật Real - Time PCR | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
@@ -50,15 +50,15 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | 31 | 74 | Định lượng PIVKA | LAB_NEED_PIVKA_NO_LIVER_TUMOR | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 32 | 83 | Định lượng Pro-BNP | LAB_NEED_PRO_BNP_NO_HEART_FAILURE | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 33 | 100 | Định lượng SCC (Squamous cell carcinoma antigen)[Máu] | LAB_NEED_SCC_NOT_CERVIX_LUNG_CANCER | Phạm vi ung thư biểu mô vảy rộng hơn phổi/cổ tử cung. |
-| 34 | 71 | Định lượng yếu tố XIII (Tên khác: Định lượng yếu tố ổn định sợi huyết) | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 34 | 71 | Định lượng yếu tố XIII (Tên khác: Định lượng yếu tố ổn định sợi huyết) | LAB_NEED_FACTOR_XIII_NO_COAG_DISORDER | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 35 | 72 | Định type HLA cho 1 locus (Locus A, hoặc Locus B, hoặc Locus C, hoặc Locus DR, hoặc Locus DQ) bằng kỹ thuật PCRSSP | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 36 | 73 | Định type HLA độ phân giải cao cho 1 locus (Locus A, hoặc Locus B, hoặc Locus C, hoặc Locus DR, hoặc Locus DQ, hoặc Locus DP) bằng kỹ thuật PCR-SSO | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 37 | 43 | Đo áp lực bàng quang bằng cột thước nước | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 38 | 44 | Đo áp lực bàng quang bằng máy niệu động học | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 39 | 11 | Đo biến đổi thể tích toàn thân - Body Plethysmography | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 37 | 43 | Đo áp lực bàng quang bằng cột thước nước | LAB_NEED_BLADDER_PRESSURE_NEURO | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 38 | 44 | Đo áp lực bàng quang bằng máy niệu động học | LAB_NEED_BLADDER_PRESSURE_NEURO | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 39 | 11 | Đo biến đổi thể tích toàn thân - Body Plethysmography | LAB_NEED_BODY_PLETHYSMOGRAPHY_NO_DX | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 40 | 9 | Đo đa ký hô hấp | DVKT_SLEEP_SUPPORT | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 41 | 105 | Ghép vật liệu thay thế da điều trị vết thương, vết bỏng | DVKT_PAIR_BURN_SURGERY_WITH_BURN_DRESSING | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 42 | 2 | Hạ thân nhiệt chỉ huy | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 42 | 2 | Hạ thân nhiệt chỉ huy | LAB_NEED_HYPOTHERMIA_THERAPEUTIC | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 43 | 87 | HBV đo tải lượng Realtime PCR; HBV đo tải lượng hệ thống tự động | LAB_INTERVAL_HBV_VIRAL_LOAD_90D | Mốc tuần điều trị, ALT, tuân thủ, hai phương pháp. |
 | 44 | 93 | HBV kháng thuốc giải trình tự gene | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 45 | 88 | HCV đo tải lượng Realtime PCR; HCV đo tải lượng hệ thống tự động | LAB_INTERVAL_HCV_VIRAL_LOAD_140D | Tuần 12 sau kết thúc điều trị, hai phương pháp. |
@@ -66,16 +66,16 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | 47 | 89 | Helicobacter pylori nuôi cấy, định danh và kháng thuốc | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 48 | 91 | HIV kháng thuốc giải trình tự gene | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 49 | 107 | Khâu cầm máu, thắt mạch máu để cấp cứu chảy máu trong bỏng sâu | DVKT_PAIR_BURN_SURGERY_WITH_BURN_DRESSING | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 50 | 21 | Kỹ thuật sử dụng áo nẹp chỉnh hình cột sống ngực- thắt lưng TLSO (điều trị cong vẹo cột sống) | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 51 | 22 | Kỹ thuật sử dụng áo nẹp chỉnh hình cột sống thắt lưng LSO (điều trị cong vẹo cột sống) | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 50 | 21 | Kỹ thuật sử dụng áo nẹp chỉnh hình cột sống ngực- thắt lưng TLSO (điều trị cong vẹo cột sống) | DVKT_ORTHOSIS_PER_COURSE_OVER_CAP | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 51 | 22 | Kỹ thuật sử dụng áo nẹp chỉnh hình cột sống thắt lưng LSO (điều trị cong vẹo cột sống) | DVKT_ORTHOSIS_PER_COURSE_OVER_CAP | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 52 | 32 | Kỹ thuật sử dụng giày, nẹp chỉnh hình điều trị bệnh lý bàn chân của người bệnh đái tháo đường | DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 53 | 24 | Kỹ thuật sử dụng giày, nẹp chỉnh hình điều trị các dị tật bàn chân (bàn chân bẹt, bàn chân lõm, bàn chân vẹo trong, bàn chân vẹo ngoài...) | — | Lượt KCB và khoảng cách đợt. |
+| 53 | 24 | Kỹ thuật sử dụng giày, nẹp chỉnh hình điều trị các dị tật bàn chân (bàn chân bẹt, bàn chân lõm, bàn chân vẹo trong, bàn chân vẹo ngoài...) | DVKT_ORTHOSIS_PER_COURSE_OVER_CAP | Lượt KCB và khoảng cách đợt. |
 | 54 | 31 | Kỹ thuật sử dụng nẹp bàn chân FO | DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 55 | 34 | Kỹ thuật sử dụng nẹp chỉnh hình tư thế chân, tay cho bệnh nhân sau bỏng | DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 56 | 33 | Kỹ thuật sử dụng nẹp chỉnh hình tư thế cổ cho bệnh nhân sau bỏng | DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 57 | 30 | Kỹ thuật sử dụng nẹp cổ bàn chân AFO | DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 58 | 23 | Kỹ thuật sử dụng nẹp cổ bàn tay WHO | — | Lượt KCB và khoảng cách đợt. |
-| 59 | 20 | Kỹ thuật sử dụng nẹp dạng khớp háng (SWASH) | — | Phân biệt nội trú và ngoại trú. |
+| 58 | 23 | Kỹ thuật sử dụng nẹp cổ bàn tay WHO | DVKT_ORTHOSIS_PER_COURSE_OVER_CAP | Lượt KCB và khoảng cách đợt. |
+| 59 | 20 | Kỹ thuật sử dụng nẹp dạng khớp háng (SWASH) | DVKT_ORTHOSIS_PER_COURSE_OVER_CAP | Phân biệt nội trú và ngoại trú. |
 | 60 | 29 | Kỹ thuật sử dụng nẹp gối cổ bàn chân KAPHO | DVKT_ORTHOSIS_MULTI_JOINT_OVER_CAP | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 61 | 28 | Kỹ thuật sử dụng nẹp trên gối có khớp háng HKAFO | DVKT_ORTHOSIS_MULTI_JOINT_OVER_CAP | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 62 | 19 | Kỹ thuật sử dụng tay giả dưới khuỷu/trên khuỷu; Sử dụng chân giả trên gối/dưới gối/tháo khớp háng. | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
@@ -83,42 +83,42 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | 64 | 35 | Kỹ thuật tập tay và bàn tay cho người bệnh liệt nửa người và liệt tủy | DVKT_REHAB_HAND_VISIT_CAP | Một lần/ngày, 30 ngày/lượt KCB. |
 | 65 | 108 | Làm lại thành âm đạo, tầng sinh môn | DVKT_PAIR_DELIVERY_WITH_PERINEAL_REPAIR | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 66 | 104 | Lập trình máy tạo nhịp tim | DVKT_PAIR_PACEMAKER_PROGRAMMING_WITH_ECG | Cùng thời điểm. |
-| 67 | 3 | Lọc máu hấp phụ bằng quả lọc resin | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 67 | 3 | Lọc máu hấp phụ bằng quả lọc resin | LAB_NEED_RESIN_HEMOPERFUSION_NO_POISONING | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 68 | 102 | Nhuộm PAS Periodic Acid Schiff | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 69 | 76 | Nuôi cấy cụm tế bào gốc (colony forming culture) | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 70 | 77 | Phát hiện gen bệnh Thalassemia bằng kỹ thuật PCR-RFLP | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 70 | 77 | Phát hiện gen bệnh Thalassemia bằng kỹ thuật PCR-RFLP | LAB_NEED_THALASSEMIA_GENE_TEST | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 71 | 79 | Phát hiện kháng thể kháng tiểu cầu bằng kỹ thuật Flowcytometry | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 72 | 15 | Phẫu thuật cắt lọc, xử lý vết thương tầng sinh môn phức tạp | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 73 | 14 | Phẫu thuật xử lý vết thương da đầu phức tạp | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 74 | 36 | Phong bế thần kinh bằng Phenol để điều trị co cứng cơ | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 74 | 36 | Phong bế thần kinh bằng Phenol để điều trị co cứng cơ | LAB_NEED_SPASTICITY_BOTULINUM_PHENOL | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 75 | 106 | Rạch hoại tử bỏng giải thoát chèn ép | DVKT_PAIR_BURN_SURGERY_WITH_BURN_DRESSING | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 76 | 52 | Siêu âm doppler mạch máu | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 77 | 109 | Siêu âm Doppler tim | DVKT_PAIR_DOPPLER_HEART_WITH_CONTRAST_ECHO | Cùng thời điểm chỉ định. |
 | 78 | 49 | Siêu âm tim 4D | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 79 | 47 | Siêu âm tim cản âm | DVKT_PAIR_DOPPLER_HEART_WITH_CONTRAST_ECHO | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 80 | 48 | Siêu âm tim qua thực quản | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 80 | 48 | Siêu âm tim qua thực quản | LAB_NEED_TEE_NO_CARDIAC_INDICATION | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 81 | 17 | Sử dụng oxy cao áp điều trị vết thương mạn tính | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 82 | 16 | Tắm điều trị người bệnh trong hồi sức, cấp cứu bỏng | DVKT_BURN_BATH_OVER_CASE_CAP | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 83 | 27 | Tập các chức năng sinh hoạt hằng ngày ADL với các dụng cụ trợ giúp thích nghi | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 84 | 38 | Tập mạnh cơ đáy chậu (cơ sàn chậu, Pelvis floor) | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 83 | 27 | Tập các chức năng sinh hoạt hằng ngày ADL với các dụng cụ trợ giúp thích nghi | DVKT_ADL_TRAINING_OVER_CAP | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 84 | 38 | Tập mạnh cơ đáy chậu (cơ sàn chậu, Pelvis floor) | LAB_NEED_PELVIC_FLOOR_TRAINING_NO_DX | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 85 | 39 | Tập nuốt | DVKT_SWALLOW_SUPPORT, DVKT_SWALLOW_VISIT_COUNT | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 86 | 26 | Tập tri giác và nhận thức | — | Mục 26 khác mục 37 bị bãi bỏ. |
-| 87 | 1 | Thăm dò huyết động theo phương pháp PiCCO | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 86 | 26 | Tập tri giác và nhận thức | DVKT_COGNITIVE_TRAINING_OVER_CAP | Mục 26 khác mục 37 bị bãi bỏ. |
+| 87 | 1 | Thăm dò huyết động theo phương pháp PiCCO | LAB_NEED_PICCO_NO_SHOCK | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 88 | 4 | Thẩm tách siêu lọc máu (Hemodiafiltration offline: HDF ON - LINE) | DVKT_HDF_ONLINE_FREQUENCY, HD_WITH_HDF_SAME_DAY, HD_AND_HDF_SAME_MONTH | Giới hạn tháng chỉ nhánh lọc máu chu kỳ. |
 | 89 | 5 | Thở máy xâm nhập hai phổi độc lập | DVKT_LUNG_SUPPORT | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 90 | 81 | Thu thập và chiết tách tế bào gốc, máu và các chế phẩm máu để lưu trữ | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 91 | 41 | Tiêm Botulinum toxine vào cơ thành bàng quang để điều trị bàng quang tăng hoạt động | DVKT_BLADDER_RECORD | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 92 | 42 | Tiêm Botulinum toxine vào điểm vận động để điều trị co cứng cơ | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 92 | 42 | Tiêm Botulinum toxine vào điểm vận động để điều trị co cứng cơ | LAB_NEED_SPASTICITY_BOTULINUM_PHENOL | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 93 | 95 | Vi khuẩn định danh giải trình tự gene | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 94 | 90 | Vi nấm giải trình tự gene | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 95 | 94 | Virus giải trình tự gene | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 96 | 97 | Xét nghiệm đột biến gen BRAF | DVKT_BRAF_RECORD | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 97 | 98 | Xét nghiệm đột biến gen EGFR | DVKT_EGFR_RECORD | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 98 | 96 | Xét nghiệm đột biến gen Her 2 | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 98 | 96 | Xét nghiệm đột biến gen Her 2 | LAB_NEED_HER2_GENE_NO_CANCER | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 99 | 99 | Xét nghiệm đột biến gen KRAS | DVKT_KRAS_RECORD | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 100 | 75 | Xét nghiệm giải trình tự gen | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 101 | 78 | Xét nghiệm phát hiện đột biến gen thalassemia bằng kỹ thuật PCR | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 102 | 82 | Xét nghiệm và chẩn đoán hóa mô miễn dịch tủy xương cho một dấu ấn (Marker) trên máy nhuộm tự động | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 101 | 78 | Xét nghiệm phát hiện đột biến gen thalassemia bằng kỹ thuật PCR | LAB_NEED_THALASSEMIA_GENE_TEST | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 102 | 82 | Xét nghiệm và chẩn đoán hóa mô miễn dịch tủy xương cho một dấu ấn (Marker) trên máy nhuộm tự động | LAB_NEED_BONE_MARROW_IHC_NO_HEMATOLOGIC_DX | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 103 | 80 | Xét nghiệm xác định kháng thể kháng tiểu cầu trực tiếp | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 
 
@@ -231,6 +231,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DRUG_SAFETY_ICD | Thuốc có chống chỉ định với bệnh được chẩn đoán (ICD) | — | Đối chiếu | 1 | Chờ |
 | DRUG_SAFETY_PAIR | Cặp thuốc tương tác chống chỉ định cùng ngày y lệnh hoặc khoảng ngày kê dùng giao nhau | — | Đối chiếu | 2 | Chờ |
 | DUPLICATE_ITEM | Chỉ định lặp | — | Dữ liệu | 9 | Chờ |
+| DVKT_ADL_TRAINING_OVER_CAP | Tập ADL với dụng cụ trợ giúp — vượt 10 lần/đợt điều trị | 27 | Đối chiếu | 1 | Chờ |
 | DVKT_ANA_DSDNA_PAIR | ANA và anti-dsDNA ELISA tách dòng cùng phút | — | Đối chiếu | 1 | Chờ |
 | DVKT_BIOPSY_GUIDANCE | Siêu âm u/hạch cùng phút với sinh thiết dưới hướng dẫn siêu âm | — | Đối chiếu | 1 | Chờ |
 | DVKT_BIOPSY_WITHOUT_PATHOLOGY | Nội soi sinh thiết/PT ruột thừa không có giải phẫu bệnh | 101 | Đối chiếu | 1 | Chờ |
@@ -243,6 +244,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DVKT_CHEST_DRAIN_REPEAT | Hút dẫn lưu màng phổi áp lực âm nhiều hơn 1 lần/ngày | — | Đối chiếu | 1 | Chờ |
 | DVKT_CLOSED_SUCTION_NO_AIRWAY_DEVICE | Hút đờm ống thông kín khi ca không có thở máy/đặt nội khí quản/mở khí quản | — | Đối chiếu | 1 | Chờ |
 | DVKT_CLOSED_SUCTION_OVER_BED_DAYS | Hút đờm ống thông kín vượt tổng số ngày giường chia 3 | — | Đối chiếu | 1 | Chờ |
+| DVKT_COGNITIVE_TRAINING_OVER_CAP | Tập tri giác và nhận thức — vượt 15 lần/lượt KCB | 26 | Đối chiếu | 1 | Chờ |
 | DVKT_COMPLEX_RF_RECORD | Đối chiếu hồ sơ điều trị rối loạn nhịp phức tạp | 7 | Đối chiếu | 1 | Chờ |
 | DVKT_CORONARY_SUPPORT | IVUS/FFR — đối chiếu dịch vụ can thiệp tim mạch | 51 | Đối chiếu | 2 | Chờ |
 | DVKT_EGFR_RECORD | EGFR — đối chiếu hồ sơ ung thư phổi không tế bào nhỏ | 98 | Đối chiếu | 1 | Chờ |
@@ -253,8 +255,10 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DVKT_LUNG_SUPPORT | Thở máy xâm nhập hai phổi độc lập — đối chiếu thủ thuật đặt ống nội khí quản hai nòng | 10, 5 | Đối chiếu | 1 | Chờ |
 | DVKT_OBSTETRIC_MONITOR_REPEAT | Monitoring sản khoa nhiều hơn 1 lần/ngày | — | Đối chiếu | 4 | Chờ |
 | DVKT_ORTHOSIS_MULTI_JOINT_OVER_CAP | Nẹp HKAFO/KAPHO — vượt 03 lần/lần đầu sử dụng | 28, 29 | Đối chiếu | 1 | Chờ |
+| DVKT_ORTHOSIS_PER_COURSE_OVER_CAP | Áo nẹp/giày nẹp/nẹp WHO/SWASH — vượt 01 lần/đợt điều trị | 20, 21, 22, 23, 24 | Đối chiếu | 1 | Chờ |
 | DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP | Nẹp AFO/FO/giày chỉnh hình đái tháo đường/nẹp sau bỏng — vượt 01 lần/lần đầu sử dụng | 30, 31, 32, 33, 34 | Đối chiếu | 1 | Chờ |
 | DVKT_OUTPATIENT_REPEAT | Ngoại trú — đối chiếu dịch vụ lặp cùng ngày | — | Đối chiếu | 1 | Chờ |
+| DVKT_PAIR_ACUPUNCTURE_ANESTHESIA_WITH_SURGERY | Châm tê cùng phẫu thuật/thủ thuật | 46 | Đối chiếu | 1 | Chờ |
 | DVKT_PAIR_BACTERIAL_AUTO_ID_AND_RESISTANCE | Nuôi cấy/định danh/kháng thuốc tự động cùng kháng thuốc tự động | — | Đối chiếu | 0 | Chờ |
 | DVKT_PAIR_BLADDER_WASH_WITH_CATHETER | Rửa bàng quang cùng đặt sonde bàng quang | — | Đối chiếu | 0 | Chờ |
 | DVKT_PAIR_BONE_GRAFT_WITH_OSTEOSYNTHESIS | Ghép xương cùng kết hợp xương | — | Đối chiếu | 0 | Chờ |
@@ -361,20 +365,37 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | LAB_LDL_WITH_LIPID_PANEL | LDL tính cùng 3 xét nghiệm mỡ máu còn lại | — | Đối chiếu | 2 | Chờ |
 | LAB_NEED_ABO_RH_NO_SURGERY_TRANSFUSION | Định nhóm máu ABO, Rh khi không phẫu thuật và không truyền máu | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_ALPHA_CHYMOTRYPSIN_NO_EDEMA_CAUSE | Alpha chymotrypsin khi không có chấn thương, phẫu thuật, bỏng | — | Đối chiếu | 1 | Chờ |
+| LAB_NEED_BLADDER_PRESSURE_NEURO | Đo áp lực bàng quang khi không có ICD tổn thương tủy sống/não/nứt đốt sống | 43, 44 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_BNP_NO_HEART_FAILURE_RENAL | BNP khi không đồng thời có suy tim và suy thận | — | Đối chiếu | 1 | Chờ |
+| LAB_NEED_BODY_PLETHYSMOGRAPHY_NO_DX | Đo biến đổi thể tích toàn thân khi không có ICD thần kinh/mô liên kết-phổi kẽ/COPD, giãn phế quản | 11 | Đối chiếu | 1 | Chờ |
+| LAB_NEED_BONE_MARROW_IHC_NO_HEMATOLOGIC_DX | Hóa mô miễn dịch tủy xương khi không có ICD bệnh huyết học ác tính/di căn tủy | 82 | Đối chiếu | 1 | Chờ |
+| LAB_NEED_CARDIAC_MRI_CONGENITAL | Cộng hưởng từ tim tim bẩm sinh khi không có ICD bệnh tim bẩm sinh | 59, 60 | Đối chiếu | 1 | Chờ |
+| LAB_NEED_CARDIAC_MRI_MYOCARDIUM | Cộng hưởng từ cơ tim khi không có ICD bệnh cơ tim/viêm cơ tim/nhồi máu cơ tim | 61, 63 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CKMB_NO_MYOCARDIAL_INJURY | CK-MB khi không có bệnh tim thiếu máu/cơ tim/đau ngực | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_COAGULATION_NO_SURGERY_TRANSFUSION | Đông máu cơ bản khi không phẫu thuật/truyền máu | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_COOMBS_NO_HEMOLYSIS | Nghiệm pháp Coombs trực tiếp khi không có tan máu/bất đồng nhóm máu/phản ứng truyền máu | — | Đối chiếu | 1 | Chờ |
+| LAB_NEED_CORONARY_MRI | Cộng hưởng từ động mạch vành khi không có ICD Kawasaki/bất thường mạch vành/tim bẩm sinh | 64 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CULTURE_BACTERIAL_NO_ANTIBIOTIC | Nuôi cấy vi khuẩn nhưng ca không dùng kháng sinh | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CULTURE_FUNGAL_NO_ANTIFUNGAL | Nuôi cấy vi nấm nhưng ca không dùng thuốc kháng nấm | — | Đối chiếu | 1 | Chờ |
+| LAB_NEED_DSA_VASCULAR_MALFORMATION_NO_DX | Bơm tắc/tiêm mạch qua da DSA khi không có ICD dị dạng mạch/u máu | 57, 58 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_EEG_NO_NEURO_DX | Ghi điện não đồ khi không có chẩn đoán động kinh/tổn thương não | 8 | Đối chiếu | 1 | Chờ |
+| LAB_NEED_FACTOR_XIII_NO_COAG_DISORDER | Định lượng yếu tố XIII khi không có ICD rối loạn đông máu | 71 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_FROZEN_SECTION_NO_SURGERY | Sinh thiết tức thì (cắt lạnh) khi không có phẫu thuật cùng ca | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_HBSAG_HCV_RAPID_NO_LIVER_DISEASE | HBsAg/HCV Ab test nhanh khi không có bệnh gan | — | Đối chiếu | 1 | Chờ |
+| LAB_NEED_HER2_GENE_NO_CANCER | Đột biến gen Her2 khi không có ICD ung thư vú/dạ dày/phổi | 96 | Đối chiếu | 1 | Chờ |
+| LAB_NEED_HYPOTHERMIA_THERAPEUTIC | Hạ thân nhiệt chỉ huy khi không có ICD ngừng tuần hoàn/tăng thân nhiệt ác tính/bệnh não thiếu oxy | 2 | Đối chiếu | 1 | Chờ |
+| LAB_NEED_IMMUNOELECTROPHORESIS_NO_DX | Điện di miễn dịch huyết thanh khi không có ICD tăng gamma globulin/bệnh đơn dòng | 67 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_LIPID_PANEL_NO_DISORDER | Bộ mỡ máu khi không có rối loạn lipid máu và không dùng thuốc hạ mỡ máu | — | Đối chiếu | 1 | Chờ |
+| LAB_NEED_PELVIC_FLOOR_TRAINING_NO_DX | Tập mạnh cơ đáy chậu khi không có ICD sa sinh dục/tiểu-đại tiện không tự chủ | 38 | Đối chiếu | 1 | Chờ |
+| LAB_NEED_PICCO_NO_SHOCK | Thăm dò huyết động PiCCO khi không có ICD sốc | 1 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_PIVKA_NO_LIVER_TUMOR | PIVKA khi không có khối u gan | 74 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_PRO_BNP_NO_HEART_FAILURE | Pro-BNP khi không có chẩn đoán suy tim | 83 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_PRO_GRP_NO_SCLC | Pro-GRP khi không có ung thư phổi | — | Đối chiếu | 1 | Chờ |
+| LAB_NEED_RESIN_HEMOPERFUSION_NO_POISONING | Lọc máu hấp phụ resin khi không có ICD ngộ độc | 3 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_SCC_NOT_CERVIX_LUNG_CANCER | SCC — đối chiếu ung thư biểu mô tế bào vảy và mục đích xét nghiệm | 100 | Đối chiếu | 1 | Chờ |
+| LAB_NEED_SPASTICITY_BOTULINUM_PHENOL | Botulinum/Phenol điều trị co cứng cơ khi không có ICD nguyên nhân theo văn bản | 36, 42 | Đối chiếu | 1 | Chờ |
+| LAB_NEED_TEE_NO_CARDIAC_INDICATION | Siêu âm tim qua thực quản khi không có ICD/dịch vụ tim mạch phù hợp | 48 | Đối chiếu | 1 | Chờ |
+| LAB_NEED_THALASSEMIA_GENE_TEST | Xét nghiệm gen Thalassemia khi không có ICD Thalassemia | 77, 78 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_TROPONIN_NO_CARDIAC | Troponin khi không có bệnh tim thiếu máu/cơ tim | — | Đối chiếu | 3 | Chờ |
 | LAB_PAIR_ANESTHETIC_IN_SURGERY_PRICE | Thuốc tê/mê tính riêng cùng ngày phẫu thuật, thủ thuật | — | Đối chiếu | 1 | Chờ |
 | LAB_PAIR_ANTICOAGULANT_IN_DIALYSIS | Thuốc chống đông tính riêng cùng thận nhân tạo | — | Đối chiếu | 0 | Chờ |

@@ -57,6 +57,7 @@ export const PAIR_RULES: PairRule[] = [
   { id: "INGUINAL_HERNIA_WITH_SPERMATIC_CYST", label: "Thoát vị bẹn cùng cắt nang thừng tinh", todo: "Không thanh toán thêm phẫu thuật thoát vị bẹn khi đã thanh toán cắt nang thừng tinh một bên.", a: re(/cat nang thung tinh/), b: re(/thoat vi ben/), drop: "b", basis: "Chuyên đề DVKT" },
   { id: "LAPAROTOMY_WITH_ULCER_REPAIR", label: "Mở bụng thăm dò cùng khâu lỗ thủng dạ dày tá tràng", todo: "Không thanh toán thêm mở bụng thăm dò, lau rửa, dẫn lưu khi đã khâu lỗ thủng.", a: re(/khau (lo )?thung (da day|ta trang)/), b: re(/mo bung tham do/), drop: "b", basis: "Chuyên đề DVKT" },
   { id: "DURAL_REPAIR_WITH_BRAIN_TUMOR", label: "Vá/tạo hình màng cứng cùng phẫu thuật u não", todo: "Cùng ngày y lệnh giữ dịch vụ giá cao, bỏ dịch vụ giá thấp.", a: re(/(cat|lay|phau thuat) u (nao|so nao)|u nao/), b: re(/(va|tao hinh) mang cung/), drop: "cheaper", basis: "Chuyên đề PTTT" },
+  { id: "ACUPUNCTURE_ANESTHESIA_WITH_SURGERY", label: "Châm tê cùng phẫu thuật/thủ thuật", todo: "Khi thực hiện phẫu thuật, thủ thuật không thanh toán thêm DVKT châm tê; bỏ dòng châm tê cùng ngày.", a: re(/^(phau thuat|thu thuat)\b/), b: re(/^cham te\b/), drop: "b", basis: "TT 35/2016/TT-BYT (DVKT có điều kiện: các DVKT châm tê)" },
   JOINT("goi"), JOINT("co tay"), JOINT("hang"),
   ...PTTT_CDHA_PAIRS,
   { id: "DSA_ANGIOGRAPHY_WITH_CARDIAC_INTERVENTION", label: "Chụp động mạch DSA cùng can thiệp tim mạch", todo: "Chụp mạch nằm trong can thiệp; bỏ dịch vụ chụp động mạch DSA riêng.", a: re(/(dat|nong).*(stent|dong mach vanh)|can thiep tim mach/), b: re(/chup (dong )?mach.*(dsa|xoa nen)|chup dong mach vanh/), drop: "b", basis: "Chuyên đề DVKT" },
@@ -188,6 +189,9 @@ const capNotes = {
   "DM2.25": "Danh mục 2 mục 25: áp dụng cho người bệnh liệt tủy sống hoặc liệt nửa người, tối đa 03 lần cho lần đầu sử dụng. Số lần được đếm trong một ca; cần đối chiếu lần đầu hay lần sau theo hồ sơ.",
   "DM2.28-29": "Danh mục 2 mục 28 và 29: tối đa 03 lần cho lần đầu sử dụng. Số lần được đếm trong một ca; cần đối chiếu lần đầu hay lần sau theo hồ sơ.",
   "DM2.30-34": "Danh mục 2 mục 30 đến 34: 01 lần cho lần đầu sử dụng. Số lần được đếm trong một ca; cần đối chiếu lần đầu hay lần sau theo hồ sơ.",
+  "DM2.20-24": "Danh mục 2 mục 20 đến 24 (TLSO, LSO, giày/nẹp dị tật bàn chân, nẹp cổ bàn tay WHO, nẹp dạng khớp háng SWASH): 01 lần cho một đợt điều trị; khoảng cách giữa các đợt (10 ngày, 3 hoặc 6 tháng tùy dịch vụ và tuổi) cần đối chiếu hồ sơ. Số lần được đếm trong một ca.",
+  "DM2.26": "Danh mục 2 mục 26 (tập tri giác và nhận thức): tối đa 10 lần/lượt KCB với người từ đủ 6 tuổi, 15 lần/lượt với trẻ dưới 6 tuổi. Quy tắc dùng mốc cao nhất 15 vì không tách theo tuổi; người từ 6 tuổi trở lên vượt 10 cần đối chiếu tuổi.",
+  "DM2.27": "Danh mục 2 mục 27 (tập ADL với dụng cụ trợ giúp thích nghi): tối đa 10 lần/đợt điều trị và không quá 02 DVKT/ngày. Quy tắc này chỉ đếm số lần trong ca; giới hạn 02 DVKT/ngày cần đối chiếu riêng.",
   "3.91": "Danh mục 2 mục 13: kiểm tra vị trí, số mũi từng vị trí và số đợt trong 12 tháng. Số lượng kê khai không xác định được số vị trí.",
 } as const;
 
@@ -256,6 +260,9 @@ export const CASE_CAP_RULES = [
   { code: "DVKT_WHEELCHAIR_TRAINING_OVER_CAP", label: "Tập sử dụng và điều khiển xe lăn — vượt 03 lần/lần đầu sử dụng", cap: 3, name: /^ky thuat tap su dung va dieu khien xe lan\b|^tap su dung va dieu khien xe lan\b/, topic: "DM2.25" },
   { code: "DVKT_ORTHOSIS_MULTI_JOINT_OVER_CAP", label: "Nẹp HKAFO/KAPHO — vượt 03 lần/lần đầu sử dụng", cap: 3, name: /^(?:ky thuat )?su dung nep (?:tren goi co khop hanh|goi co ban chan)\b|\b(?:hkafo|kapho)\b/, topic: "DM2.28-29" },
   { code: "DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP", label: "Nẹp AFO/FO/giày chỉnh hình đái tháo đường/nẹp sau bỏng — vượt 01 lần/lần đầu sử dụng", cap: 1, name: /^(?:ky thuat )?su dung (?:nep co ban chan|nep ban chan|giay,? nep chinh hinh dieu tri benh ly ban chan cua nguoi benh dai thao duong|nep chinh hinh tu the (?:co|chan,? tay) cho benh nhan sau bong)\b/, topic: "DM2.30-34" },
+  { code: "DVKT_ORTHOSIS_PER_COURSE_OVER_CAP", label: "Áo nẹp/giày nẹp/nẹp WHO/SWASH — vượt 01 lần/đợt điều trị", cap: 1, name: /^(?:ky thuat )?su dung (?:ao nep chinh hinh cot song|giay,? nep chinh hinh dieu tri cac di tat ban chan|nep co ban tay who|nep dang khop hang)/, topic: "DM2.20-24" },
+  { code: "DVKT_ADL_TRAINING_OVER_CAP", label: "Tập ADL với dụng cụ trợ giúp — vượt 10 lần/đợt điều trị", cap: 10, name: /^tap cac chuc nang sinh hoat hang ngay adl/, topic: "DM2.27" },
+  { code: "DVKT_COGNITIVE_TRAINING_OVER_CAP", label: "Tập tri giác và nhận thức — vượt 15 lần/lượt KCB", cap: 15, name: /^tap tri giac va nhan thuc\b/, topic: "DM2.26" },
 ] as const;
 
 // Chỉ đo độ đầy đủ dữ liệu đối chiếu ở cùng ca. Không kết luận chỉ định hoặc tiền.
@@ -296,6 +303,9 @@ export const DVKT_RULE_CODES = { ...Object.fromEntries(PAIR_RULES.map((r) => [`D
   DVKT_BURN_BATH_OVER_CASE_CAP: "Tắm điều trị bỏng nhiều lần — kiểm tra phân loại vết bỏng",
   DVKT_WHIRLPOOL_OVER_CASE_CAP: "Điều trị bằng bồn xoáy/bể sục quá 05 lần/lượt KCB",
   DVKT_JOINT_INJECTION_OVER_CASE_CAP: "Tiêm khớp/gân — xác minh số vị trí và số đợt",
+  DVKT_ORTHOSIS_PER_COURSE_OVER_CAP: "Áo nẹp/giày nẹp/nẹp WHO/SWASH — vượt 01 lần/đợt điều trị",
+  DVKT_ADL_TRAINING_OVER_CAP: "Tập ADL với dụng cụ trợ giúp — vượt 10 lần/đợt điều trị",
+  DVKT_COGNITIVE_TRAINING_OVER_CAP: "Tập tri giác và nhận thức — vượt 15 lần/lượt KCB",
   DVKT_WHEELCHAIR_TRAINING_OVER_CAP: "Tập sử dụng và điều khiển xe lăn — vượt 03 lần/lần đầu sử dụng",
   DVKT_ORTHOSIS_MULTI_JOINT_OVER_CAP: "Nẹp HKAFO/KAPHO — vượt 03 lần/lần đầu sử dụng",
   DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP: "Nẹp AFO/FO/giày chỉnh hình đái tháo đường/nẹp sau bỏng — vượt 01 lần/lần đầu sử dụng",
