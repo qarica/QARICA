@@ -253,7 +253,7 @@ export function ImprovementProjectWorkflowClient({ recordId, status, canManage, 
   return <section className="panel">
     <div style={{ padding: 18, display: "flex", justifyContent: "space-between", gap: 12 }}>
       <div>
-        <h2 style={{ margin: 0, fontSize: 18 }}>Improvement Project · SMART & PDSA</h2>
+        <h2 style={{ margin: 0, fontSize: 18 }}>Đề án cải tiến · SMART & PDSA</h2>
         <p style={{ color: "#64748b", fontSize: 12 }}>Baseline → mục tiêu SMART → milestone/PDSA → việc khắc phục → dữ liệu trước-sau → sustain/spread.</p>
       </div>
       <strong>{L[status] || status}</strong>

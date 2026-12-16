@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { withoutTestAccounts } from "@/lib/test-accounts";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { rpcErrorMessage } from "@/lib/rpc-compat";
@@ -34,7 +35,7 @@ export async function GET(request:Request){
   const {data:assign}=await admin.from("indicator_assignments").select("id,indicator_version_id,department_id,frequency,local_target,status").eq("work_year",workYear).eq("status","ACTIVE");const versionIds=Array.from(new Set((assign??[]).map((a:any)=>a.indicator_version_id)));const {data:versions}=versionIds.length?await admin.from("indicator_definition_versions").select("id,indicator_definition_id,version_no,unit").in("id",versionIds):{data:[]};const defIds=Array.from(new Set((versions??[]).map((v:any)=>v.indicator_definition_id)));const {data:defs}=defIds.length?await admin.from("indicator_definitions").select("id,code,name").in("id",defIds).eq("organization_id",caller.organization_id):{data:[]};const vm=new Map((versions??[]).map((v:any)=>[v.id,v]));const dm=new Map((defs??[]).map((d:any)=>[d.id,d]));const depm=new Map<string,string>((departments??[]).map((d:any)=>[String(d.id),String(d.short_name||d.name||"")]));indicatorAssignments=(assign??[]).filter((a:any)=>{const v=vm.get(a.indicator_version_id);return !!v&&dm.has(v.indicator_definition_id);}).map((a:any)=>{const v=vm.get(a.indicator_version_id);const d=dm.get(v.indicator_definition_id);return {id:a.id,label:`${d?.code||""} ${d?.name||"Chỉ số"} · ${depm.get(String(a.department_id))||"Toàn viện"} · ${a.frequency||"chưa đặt tần suất"}`.trim()}});
  }
  if(recordType==="FMEA"){const {data}=await admin.from("fmea_scoring_model_versions").select("id,name,method,version_no").eq("status","PUBLISHED").order("effective_from",{ascending:false});fmeaModels=(data??[]).map((x:any)=>({id:x.id,label:`${x.name} · ${x.method} v${x.version_no}`}));}
- return NextResponse.json({departments:departments??[],profiles:(profiles??[]).map((p:any)=>({id:p.user_id,full_name:p.full_name,email:p.email,department_id:p.primary_department_id})),criteria_versions:criteriaVersions,indicator_assignments:indicatorAssignments,fmea_models:fmeaModels});
+ return NextResponse.json({departments:departments??[],profiles:withoutTestAccounts(profiles as any[]).map((p:any)=>({id:p.user_id,full_name:p.full_name,email:p.email,department_id:p.primary_department_id})),criteria_versions:criteriaVersions,indicator_assignments:indicatorAssignments,fmea_models:fmeaModels});
 }
 
 export async function POST(request:Request){
@@ -95,5 +96,9 @@ export async function POST(request:Request){
  const recordCode=typeof result.record_code==="string"?result.record_code:null;
  const domainId=typeof result.domain_id==="string"?result.domain_id:null;
  if(!recordId||!recordCode||!domainId)return NextResponse.json({error:"Kết quả tạo hồ sơ Registry không hợp lệ."},{status:409});
+ if(recordType==="IMPROVEMENT_PROPOSAL"){
+  const extra={proposer_name:text(f.proposer_name),expected_benefit:text(f.expected_benefit),estimated_cost:text(f.estimated_cost)};
+  if(extra.proposer_name||extra.expected_benefit||extra.estimated_cost){const {error:extraError}=await admin.from("improvement_proposals").update(extra).eq("id",domainId);if(extraError)return NextResponse.json({ok:true,record_id:recordId,record_code:recordCode,domain_id:domainId,transaction:"atomic",warning:"Đã tạo đề xuất nhưng chưa lưu được người đề xuất, lợi ích, chi phí. Hãy bổ sung ở mục Sửa nội dung."});}
+ }
  return NextResponse.json({ok:true,record_id:recordId,record_code:recordCode,domain_id:domainId,transaction:"atomic"});
 }
