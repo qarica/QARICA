@@ -4,6 +4,15 @@ Quy ước: **DONE** chỉ khi đủ tiêu chí nghiệm thu nghiệp vụ; MERG
 
 **Production (đo 16/12/2026):** deployment `dpl_DpPGTEx2p9cH7V1CwfboAF8diZXn` target production, READY, commit **de1f08df** (= `main` sau #884; #880–#884 đều đã tự deploy). `/login` = 200; `/api/bhyt-review` chưa đăng nhập = 401. Chưa có tài khoản kiểm thử hợp lệ nên **luồng có đăng nhập (nhập file → chạy → ghi sổ → xuất Excel) chưa kiểm được trên Production**; không tạo tài khoản admin ngoài quy trình, không xin mật khẩu/token.
 
+## Cập nhật đợt "sổ đăng ký nguồn tham chiếu" (sau #885)
+
+| # | Công việc | Kết quả (bằng chứng) | Còn thiếu | Trạng thái |
+|---|---|---|---|---|
+| L-1 | Sổ nguồn tham chiếu có cấu trúc | `src/lib/bhyt-legal-sources.ts` (33 nguồn, phân loại LAW/hướng dẫn/chuyên môn/thông báo/nội bộ/chưa xác minh) + `docs/bhyt/legal-source-register.md` + 5 test (CV 8216, CV 4262, CV 644 = chưa xác minh, không được dùng làm căn cứ xuất toán). Chỉ 3 nguồn đủ điều kiện làm căn cứ kết luận (TT 39/2024, QĐ 3556, QĐ 1804). | Đọc bản gốc + điều khoản cho các nguồn còn lại; PL hướng dẫn BHXH, QĐ 4750, QĐ 3618 chưa lấy được (vbpl/moh/dav/baohiemxahoi không truy cập được) | PARTIAL |
+| L-2 | Đối chiếu TT 39/2024 Điều 4c, TT 25/2026 | Đọc PDF cổng Chính phủ; khớp các quy tắc BED_* hiện có; ngày hiệu lực TT 25/2026 xác nhận | Các điều khác của TT 39 | PARTIAL |
+| L-3 | Sửa lỗi quy tắc từ đối chiếu VBHN 17 Danh mục 2 | `LAB_NEED_DOUBLE_LUMEN_TUBE_NO_HEMOPTYSIS` trước đây báo nhầm khi chỉ có chỉ định phẫu thuật lồng ngực/rửa phổi toàn bộ/nội soi màng phổi; nay đủ ba nhánh theo mục 10 (OCR, cần xem lại bản gốc bằng mắt) + test | 10 quy tắc DVKT còn lại chưa đối chiếu hết với Danh mục 2 (video-EEG, tắm bỏng cần diện tích bỏng) | PARTIAL |
+| L-4 | Production sau #885 | Chưa kiểm tra lại commit `01c926f5` | Kiểm tra deployment sau khi merge đợt này | MERGED_NOT_VERIFIED |
+
 | # | Công việc | Phạm vi giao | Kết quả (bằng chứng) | Căn cứ | PR | Production | Còn thiếu | Trạng thái |
 |---|---|---|---|---|---|---|---|---|
 | P0-1 | Kiểm toán 372 quy tắc: phân loại nguồn căn cứ | Mọi quy tắc runtime | `docs/bhyt/rule-evidence-classification.md` (sinh bằng `scripts/gen-bhyt-rule-evidence.mjs`): 372 quy tắc — nguồn tự nêu: LAW_CITED 163 (có trích số hiệu văn bản nhưng CHƯA đọc lại), PROFESSIONAL 77 (hướng dẫn/dược thư/quy trình), NOTICE 11 (thông báo giám định), NONE 121 (không có căn cứ ghi trong dữ liệu quy tắc — thường là kiểm tra nhất quán dữ liệu/cố định trong mã). Xác minh pháp lý: **12 VERIFIED, 34 PARTIAL, 326 UNVERIFIED**. Kết quả: 355 quy tắc `REVIEW_REQUIRED` (chỉ cảnh báo cần đối chiếu), 17 `FAIL` (chỉ kiểm tra nhất quán dữ liệu tất định). | Văn bản gốc chỉ đọc được 12 quy tắc (`bhyt-rule-legal.ts`); thuvienphapluat.vn bị Cloudflare chặn, không vượt chặn | #885 | MERGED_NOT_VERIFIED | **Chưa** xác minh được căn cứ của 326 quy tắc (cần người có thẩm quyền/nguồn văn bản gốc); 134 quy tắc chưa audit từng điều kiện vẫn chưa audit. Phân loại là theo nguồn quy tắc *tự nêu*, không phải kết luận pháp lý. | PARTIAL |

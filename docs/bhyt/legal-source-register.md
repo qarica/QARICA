@@ -2,7 +2,20 @@
 
 Sinh bằng `node scripts/gen-bhyt-legal-register.mjs` từ `src/lib/bhyt-legal-sources.ts`. **Chỉ nguồn loại “Văn bản quy phạm pháp luật” đã đọc bản gốc kèm điều khoản mới được làm căn cứ kết luận xuất toán**; mọi loại khác chỉ là cơ sở cảnh báo cần đối chiếu. Ô “—” = chưa xác định được từ nguồn đã đọc (không suy đoán).
 
-Môi trường chạy của phiên rà soát chỉ truy cập được một số tên miền; các cổng vanban.chinhphu.vn, vbpl.vn, congbao.chinhphu.vn, moh.gov.vn, baohiemxahoi.gov.vn, dav.gov.vn, canhgiacduoc.org.vn, bvdkbaclieu.gov.vn, bvphcn.hatinh.gov.vn bị proxy từ chối (HTTP 403 "không nằm trong cấu hình mạng") khi thử ngày 16/12/2026 — không phải do chặn của chính các trang đó. Không vượt cơ chế bảo vệ truy cập.
+## Nhật ký truy cập nguồn (phiên 16/12/2026)
+
+| Tên miền | Kết quả | Ghi chú |
+|---|---|---|
+| vanban.chinhphu.vn / datafiles.chinhphu.vn | Truy cập được (HTTP 200) | Trang metadata + PDF văn bản (TT 39/2024, VBHN 13/14/15/17, TT 24/2025, TT 25/2026, TT 37/2024, NĐ 188/2025); NĐ 188/2025 là PDF ảnh, chưa có lớp chữ (cần OCR) |
+| congbao.chinhphu.vn, canhgiacduoc.org.vn, kcb.vn | Truy cập được (HTTP 200) | Chưa tìm thấy văn bản còn thiếu |
+| bvdkbaclieu.gov.vn | Truy cập được | Bản PDF QĐ 1804/QĐ-BYT |
+| vbpl.vn | HTTP 403 | Máy chủ từ chối; không vượt |
+| moh.gov.vn, dav.gov.vn, baohiemxahoi.gov.vn, bvphcn.hatinh.gov.vn | Không có phản hồi (kết nối mở nhưng không trả dữ liệu) | PL hướng dẫn BHXH, QĐ 4750, QĐ 3618 chưa lấy được |
+| bvtamthankontum.vn | HTTP 502 | Lỗi cổng phía máy chủ |
+| thuvienphapluat.vn | Bị Cloudflare chặn | Không vượt cơ chế bảo vệ; dùng bản PDF cổng Chính phủ thay thế |
+| Scribd (CV 8216) | Bản thứ cấp | Chưa xác minh — không dùng làm căn cứ kết luận |
+
+Quy tắc: nguồn chưa đọc được bản gốc giữ trạng thái “Chưa truy cập được/Mới có số hiệu”, quy tắc liên quan chỉ ở mức “cần đối chiếu”.
 
 Tổng 33 nguồn; đủ điều kiện làm căn cứ kết luận xuất toán: 3.
 
