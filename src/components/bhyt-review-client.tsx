@@ -115,7 +115,6 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [preview, setPreview] = useState<Preview | null>(null);
   const [progress, setProgress] = useState("");
   const [pending, setPending] = useState<{ kind: "TOPICS"; topics: TopicDraft[]; fileName: string } | { kind: "RULES" } | null>(null);
-  const [showConfig, setShowConfig] = useState(false);
   const [rulesText, setRulesText] = useState<string | null>(null);
   const [localReview, setLocalReview] = useState<{ manual: ReturnType<typeof reviewSheets> | null; xml: { sheet: number; report: ReturnType<typeof inspectSheet> }[] } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -368,7 +367,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         <button type="button" role="tab" aria-selected={tab === "lookup"} className={tab === "lookup" ? "active" : ""} onClick={() => setTab("lookup")}>Tra cứu nhanh</button>
         <button type="button" role="tab" aria-selected={tab === "report"} className={tab === "report" ? "active" : ""} onClick={() => setTab("report")}>Báo cáo kết quả</button>
         <button type="button" role="tab" aria-selected={tab === "dashboard"} className={tab === "dashboard" ? "active" : ""} onClick={() => setTab("dashboard")}>Tổng hợp & dashboard</button>
-        <button type="button" role="tab" aria-selected={tab === "rules"} className={tab === "rules" ? "active" : ""} onClick={() => setTab("rules")}>Quy tắc</button>
+        <button type="button" role="tab" aria-selected={tab === "rules"} className={tab === "rules" ? "active" : ""} onClick={() => setTab("rules")}>{canManage ? "Quy tắc & cấu hình" : "Quy tắc"}</button>
         <button type="button" role="tab" aria-selected={tab === "topics"} className={tab === "topics" ? "active" : ""} onClick={() => setTab("topics")}>Chuyên đề</button>
       </nav>}
       {!canManage && canRespond ? <p className="scope-note">Bạn chỉ thấy các ca phòng QLCL/BHYT đã gửi về khoa của bạn. Bấm “Trả lời” để giải trình hoặc báo đã điều chỉnh; phòng QLCL/BHYT sẽ xem xét và đóng ca.</p> : null}
@@ -377,6 +376,56 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       {tab === "lookup" ? <BhytLookupPanel /> : null}
       {tab === "dashboard" ? <BhytDashboardPanel quarters={quarterOptions()} deptName={deptName} onOpenDoctor={(code) => { setStaff(code); setTab("ledger"); }} onOpenDepartment={(id) => { setDept(id); setTab("ledger"); }} /> : null}
       {tab === "report" ? <BhytReportPanel quarters={quarterOptions()} deptName={deptName} ruleLabel={ruleLabel} /> : null}
+      {tab === "rules" && msg ? <div className={`alert ${msg.tone}`}>{msg.text}</div> : null}
+      {canManage && tab === "rules" ? (
+        <section className="panel">
+          <div className="panel-head"><h2>Cấu hình dùng chung</h2></div>
+          <div className="panel-body">
+              <h3>Mã khoa trong file HIS/XML</h3>
+              <BhytDepartmentCodesPanel departments={departments} />
+              <h3>Nhân sự đăng ký KCB BHYT (BHXH)</h3>
+              <BhytStaffRegistrationPanel />
+              <h3>Dữ liệu tham chiếu (danh mục, thiết bị, nhân sự, phim)</h3>
+              <BhytReferencePanel />
+              <h3>Danh mục VTYT trúng thầu (giá thầu, nhà thầu, hiệu lực)</h3>
+              <BhytVtytCatalogPanel />
+              <h3>Kiểm tra nâng cao</h3>
+              <p className="subline">Danh mục và giới hạn đã lưu được sử dụng tự động khi rà soát. Chuẩn XML và lương cơ sở hiện áp dụng cho phiên làm việc này.</p>
+              
+              <label className="field">Chuẩn dữ liệu XML</label>
+              <select value={xmlStandard} onChange={(e) => { setXmlStandard(e.target.value as "3176" | "3556"); setPreview(null); }} aria-label="Chuẩn dữ liệu XML" className="tc-select">
+                <option value="3176">QĐ 3176 (chuẩn cổng giám định đang chạy)</option>
+                <option value="3556">QĐ 3556 (chuẩn mới, cổng chưa áp dụng)</option>
+              </select>
+              <label className="field">Lương cơ sở (VNĐ) — kiểm trần cùng chi trả 6 TLCS</label>
+  <input type="text" inputMode="numeric" value={basicSalary} onChange={(e) => { setBasicSalary(e.target.value); setPreview(null); }} placeholder="Ví dụ 2340000" aria-label="Lương cơ sở" title="Chỉ dùng cho quy tắc cùng chi trả lũy kế vượt 6 tháng lương cơ sở (QĐ 3556). Để trống thì bỏ qua quy tắc này." />
+              <details className="tc-details" onToggle={(e) => { if ((e.target as HTMLDetailsElement).open && limitsText === null) openLimits(); }}>
+                <summary>Giới hạn số lượng theo ngày/ca (tùy chọn)</summary>
+                {limitsText !== null ? (
+                  <>
+                    <p className="subline">Mỗi dòng một giới hạn: <code>phạm vi ; kiểu khớp ; giá trị ; tối đa ; ghi chú</code>. Phạm vi: CASE_DAY (tổng trong một ca một ngày), CASE (tổng trong một ca), FACILITY_DAY (số ca trong ngày toàn cơ sở, vd công suất chạy thận). Kiểu khớp: CODE (đúng mã), PREFIX (đầu mã, vd 17. là phục hồi chức năng), NAME (tên chứa cụm từ). Ví dụ: <code>FACILITY_DAY ; NAME ; thận nhân tạo ; 40 ; 10 máy x 4 ca</code></p>
+                    <textarea rows={5} value={limitsText} onChange={(e) => setLimitsText(e.target.value)} aria-label="Giới hạn số lượng" />
+                    <button type="button" className="button primary" disabled={busy} onClick={saveLimits}>Lưu giới hạn</button>
+                  </>
+                ) : <p className="subline">Đang tải...</p>}
+              </details>
+              <details className="tc-details" onToggle={(e) => { if ((e.target as HTMLDetailsElement).open && rulesText === null) openRules(); }}>
+                <summary>Quy tắc chẩn đoán - chỉ định (tùy chọn)</summary>
+                <p className="subline"><strong>Nạp từ file Excel hướng dẫn</strong> (cột tên DVKT + cột ICD chỉ định/chống chỉ định): chọn file ở ô “Nhập file” trong Sổ rà soát, hệ thống tự nhận ra. Quy tắc chỉ để cảnh báo, không tự kết luận xuất toán; khớp theo tên dịch vụ, nên tên trong file HIS cần giống tên trong file quy tắc.</p>
+                <div className="tc-actions">
+                </div>
+                {rulesPreview ? <p className="subline">{rulesPreview.services} dịch vụ: {rulesPreview.allow} dòng chỉ định, {rulesPreview.deny} dòng chống chỉ định, {rulesPreview.exclusion_pairs ?? 0} cặp không thanh toán đồng thời. Sheet dùng được: {rulesPreview.sheets.filter((x) => x.used).map((x) => `${x.name} (${x.services})`).join(", ") || "không có"}.</p> : null}
+                {rulesText !== null ? (
+                  <>
+                    <p className="subline">Khai tay theo mã. Mỗi dòng: mã dịch vụ/thuốc, tiền tố ICD được phép (vd J18), ghi chú — cách nhau bằng Tab hoặc dấu chấm phẩy. Mã không có quy tắc thì không kiểm ICD.</p>
+                    <textarea rows={6} value={rulesText} onChange={(e) => setRulesText(e.target.value)} aria-label="Quy tắc ICD" />
+                    <button type="button" className="button primary" disabled={busy} onClick={saveRules}>Lưu quy tắc</button>
+                  </>
+                ) : <p className="subline">Đang tải...</p>}
+              </details>
+          </div>
+        </section>
+      ) : null}
       {tab === "ledger" ? (
     <>
       <div className="tc-kpis">{kpis.map((k) => <div className="tc-kpi" key={k.label}><span>{k.label}</span><strong>{k.value}</strong></div>)}</div>
@@ -436,55 +485,6 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
           </div>
         </section>
       ) : null}
-      {canManage && showConfig ? (
-        <section className="panel">
-          <div className="panel-head"><h2>Cấu hình (thiết lập một lần)</h2></div>
-          <div className="panel-body">
-              <h3>Mã khoa trong file HIS/XML</h3>
-              <BhytDepartmentCodesPanel departments={departments} />
-              <h3>Nhân sự đăng ký KCB BHYT (BHXH)</h3>
-              <BhytStaffRegistrationPanel />
-              <h3>Dữ liệu tham chiếu (danh mục, thiết bị, nhân sự, phim)</h3>
-              <BhytReferencePanel />
-              <h3>Danh mục VTYT trúng thầu (giá thầu, nhà thầu, hiệu lực)</h3>
-              <BhytVtytCatalogPanel />
-              <h3>Kiểm tra nâng cao</h3>
-              <p className="subline">Chỉ cần khi muốn kiểm trần cùng chi trả, giới hạn số lượng hoặc quy tắc chẩn đoán. Nhập file HIS ở trên không cần các mục này.</p>
-              
-              <label className="field">Chuẩn dữ liệu XML</label>
-              <select value={xmlStandard} onChange={(e) => { setXmlStandard(e.target.value as "3176" | "3556"); setPreview(null); }} aria-label="Chuẩn dữ liệu XML" className="tc-select">
-                <option value="3176">QĐ 3176 (chuẩn cổng giám định đang chạy)</option>
-                <option value="3556">QĐ 3556 (chuẩn mới, cổng chưa áp dụng)</option>
-              </select>
-              <label className="field">Lương cơ sở (VNĐ) — kiểm trần cùng chi trả 6 TLCS</label>
-  <input type="text" inputMode="numeric" value={basicSalary} onChange={(e) => { setBasicSalary(e.target.value); setPreview(null); }} placeholder="Ví dụ 2340000" aria-label="Lương cơ sở" title="Chỉ dùng cho quy tắc cùng chi trả lũy kế vượt 6 tháng lương cơ sở (QĐ 3556). Để trống thì bỏ qua quy tắc này." />
-              <details className="tc-details" onToggle={(e) => { if ((e.target as HTMLDetailsElement).open && limitsText === null) openLimits(); }}>
-                <summary>Giới hạn số lượng theo ngày/ca (tùy chọn)</summary>
-                {limitsText !== null ? (
-                  <>
-                    <p className="subline">Mỗi dòng một giới hạn: <code>phạm vi ; kiểu khớp ; giá trị ; tối đa ; ghi chú</code>. Phạm vi: CASE_DAY (tổng trong một ca một ngày), CASE (tổng trong một ca), FACILITY_DAY (số ca trong ngày toàn cơ sở, vd công suất chạy thận). Kiểu khớp: CODE (đúng mã), PREFIX (đầu mã, vd 17. là phục hồi chức năng), NAME (tên chứa cụm từ). Ví dụ: <code>FACILITY_DAY ; NAME ; thận nhân tạo ; 40 ; 10 máy x 4 ca</code></p>
-                    <textarea rows={5} value={limitsText} onChange={(e) => setLimitsText(e.target.value)} aria-label="Giới hạn số lượng" />
-                    <button type="button" className="button primary" disabled={busy} onClick={saveLimits}>Lưu giới hạn</button>
-                  </>
-                ) : <p className="subline">Đang tải...</p>}
-              </details>
-              <details className="tc-details" onToggle={(e) => { if ((e.target as HTMLDetailsElement).open && rulesText === null) openRules(); }}>
-                <summary>Quy tắc chẩn đoán - chỉ định (tùy chọn)</summary>
-                <p className="subline"><strong>Nạp từ file Excel hướng dẫn</strong> (cột tên DVKT + cột ICD chỉ định/chống chỉ định): chọn file ở ô “Nhập file” phía trên, hệ thống tự nhận ra. Quy tắc chỉ để cảnh báo, không tự kết luận xuất toán; khớp theo tên dịch vụ, nên tên trong file HIS cần giống tên trong file quy tắc.</p>
-                <div className="tc-actions">
-                </div>
-                {rulesPreview ? <p className="subline">{rulesPreview.services} dịch vụ: {rulesPreview.allow} dòng chỉ định, {rulesPreview.deny} dòng chống chỉ định, {rulesPreview.exclusion_pairs ?? 0} cặp không thanh toán đồng thời. Sheet dùng được: {rulesPreview.sheets.filter((x) => x.used).map((x) => `${x.name} (${x.services})`).join(", ") || "không có"}.</p> : null}
-                {rulesText !== null ? (
-                  <>
-                    <p className="subline">Khai tay theo mã. Mỗi dòng: mã dịch vụ/thuốc, tiền tố ICD được phép (vd J18), ghi chú — cách nhau bằng Tab hoặc dấu chấm phẩy. Mã không có quy tắc thì không kiểm ICD.</p>
-                    <textarea rows={6} value={rulesText} onChange={(e) => setRulesText(e.target.value)} aria-label="Quy tắc ICD" />
-                    <button type="button" className="button primary" disabled={busy} onClick={saveRules}>Lưu quy tắc</button>
-                  </>
-                ) : <p className="subline">Đang tải...</p>}
-              </details>
-          </div>
-        </section>
-      ) : null}
       <section className="panel">
         <div className="toolbar">
           <div className="toolbar-left">
@@ -493,7 +493,6 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
             <select value={quarter} onChange={(e) => setQuarter(e.target.value)} aria-label="Quý" className="tc-select"><option value="">Mọi quý</option>{quarterOptions().map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select>
             {deptView ? null : <select value={dept} onChange={(e) => setDept(e.target.value)} aria-label="Khoa" className="tc-select"><option value="">Mọi khoa</option><option value="NONE">Chưa gắn khoa</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>}
           </div>
-          {canManage ? <button type="button" className="button secondary" aria-expanded={showConfig} onClick={() => setShowConfig((v) => !v)}>Cấu hình</button> : null}
           {canManage ? <button type="button" className="button primary" onClick={() => { setForm({ review_date: todayVn(), issue_type: "KHAC", risk_level: "MEDIUM" }); setMsg(null); }}>Ghi nhận ca thủ công</button> : null}
         </div>
         <details className="tc-details bhyt-more-filters">
