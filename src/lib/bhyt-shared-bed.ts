@@ -65,35 +65,59 @@ export function runSharedBedChecks(lines: ReviewLine[], isBedLine: (l: ReviewLin
       if (isOwn) lineDays.set(l, [...(lineDays.get(l) ?? []), { key, day: d, seg }]);
     }
   }
+  // Gộp thời gian liên tục theo từng người bệnh trước khi so sánh. Không nối khoảng trống.
+  const patientSpans = new Map<string, Map<string, { from: number; to: number }[]>>();
+  for (const [key, segments] of groups) {
+    const patients = new Map<string, { from: number; to: number }[]>();
+    for (const s of segments) {
+      const spans = patients.get(s.patient) ?? [];
+      spans.push({ from: s.from, to: s.to });
+      patients.set(s.patient, spans);
+    }
+    for (const [patient, spans] of patients) {
+      const union: typeof spans = [];
+      for (const s of spans.sort((a, b) => a.from - b.from || a.to - b.to)) {
+        const last = union[union.length - 1];
+        if (last && s.from <= last.to) last.to = Math.max(last.to, s.to);
+        else union.push({ ...s });
+      }
+      patients.set(patient, union);
+    }
+    patientSpans.set(key, patients);
+  }
   const out: FindingDraft[] = [];
   for (const [l, days] of lineDays) {
     const price = l.unit_price, rate = pct(l.benefit_rate), paid = pct(l.pay_ratio);
     const hits: { day: number; n: number; dc: number }[] = [];
+    let fragmented = false;
     for (const { key, day, seg } of days) {
-      // Gộp các đoạn cùng người bệnh (y lệnh giường bị tách 2 dòng không được đếm thành 2 người).
-      const byPatient = new Map<string, { patient: string; from: number; to: number }[]>();
-      for (const o of groups.get(key) ?? []) {
-        if (o.patient === seg.patient) continue;
-        const from = Math.max(o.from, seg.from), to = Math.min(o.to, seg.to);
-        if (to > from) byPatient.set(o.patient, [...(byPatient.get(o.patient) ?? []), { patient: o.patient, from, to }]);
-      }
-      const merged: { patient: string; from: number; to: number }[] = [];
-      for (const spans of byPatient.values()) {
-        const union: typeof spans = [];
-        for (const s of spans.sort((a,b) => a.from - b.from || a.to - b.to)) {
-          const last = union[union.length - 1];
-          if (last && s.from <= last.to) last.to = Math.max(last.to, s.to); else union.push({ ...s });
+      const patients = patientSpans.get(key);
+      const ownSpan = patients?.get(seg.patient)?.find(s => s.from <= seg.from && s.to >= seg.to);
+      if (!patients || !ownSpan) continue;
+      const overlaps: { patient: string; from: number; to: number }[] = [];
+      for (const [patient, spans] of patients) {
+        if (patient === seg.patient) continue;
+        for (const s of spans) {
+          const from = Math.max(s.from, ownSpan.from), to = Math.min(s.to, ownSpan.to);
+          if (to - from > SHARED_BED_OVERLAP_MIN * MIN_MS) overlaps.push({ patient, from, to });
         }
-        merged.push(...union);
       }
-      const overlaps = merged.filter(o => o.to - o.from > SHARED_BED_OVERLAP_MIN * MIN_MS);
-      let n = 1;
+      // Chỉ gắn cảnh báo vào dòng thực sự giao với khoảng ghép đủ ngưỡng.
+      let n = 1, localN = 1;
       for (const a of overlaps) {
-        const active = new Set(overlaps.filter(o => o.from <= a.from &&
-          o.to - a.from > SHARED_BED_OVERLAP_MIN * MIN_MS).map(o => o.patient));
-        n = Math.max(n, 1 + active.size);
+        const active = overlaps.filter(o => o.from <= a.from && o.to - a.from > SHARED_BED_OVERLAP_MIN * MIN_MS);
+        const to = Math.min(...active.map(o => o.to));
+        if (Math.min(to, seg.to) <= Math.max(a.from, seg.from)) continue;
+        n = Math.max(n, 1 + new Set(active.map(o => o.patient)).size);
       }
-      if (n >= 2) hits.push({ day, n, dc: n === 2 ? 0.5 : 0.33 });
+      const local = overlaps.map(o => ({ ...o, from: Math.max(o.from, seg.from), to: Math.min(o.to, seg.to) })).filter(o => o.to - o.from > SHARED_BED_OVERLAP_MIN * MIN_MS);
+      for (const a of local) localN = Math.max(localN, 1 + new Set(local.filter(o => o.from <= a.from && o.to - a.from > SHARED_BED_OVERLAP_MIN * MIN_MS).map(o => o.patient)).size);
+      if (n >= 2) {
+        // Nhiều dòng của chính người bệnh trong một khoảng liên tục: chưa đủ căn cứ phân bổ tiền theo dòng.
+        const ownRows = (groups.get(key) ?? []).filter(s => s.patient === seg.patient && s.to > ownSpan.from && s.from < ownSpan.to);
+        fragmented ||= localN < n || ownRows.length > 1;
+        hits.push({ day, n, dc: n === 2 ? 0.5 : 0.33 });
+      }
     }
     if (!hits.length) continue;
     const qty = l.quantity ?? null;
@@ -105,6 +129,7 @@ export function runSharedBedChecks(lines: ReviewLine[], isBedLine: (l: ReviewLin
     // Thiếu đơn giá / mức hưởng / tỷ lệ thanh toán / số lượng → không tính tiền (null), không mặc định 100%.
     const missing = [l.unit_price_basis === "BV" ? "đơn giá BHYT (chỉ có giá bệnh viện)" : typeof price !== "number" || !Number.isFinite(price) || price < 0 ? "đơn giá không hợp lệ" : "", l.pay_method && l.pay_method !== "1" ? "phương thức thanh toán phí dịch vụ" : "", rate === null ? "mức hưởng" : "", paid === null ? "tỷ lệ thanh toán" : "", qty === null || !Number.isFinite(qty) || qty <= 0 ? "số lượng không hợp lệ" : ""].filter(Boolean);
     if (ambiguous) missing.push("phân bổ số lượng giữa ngày ghép 2 và ngày ghép từ 3 người");
+    if (fragmented) missing.push("phân bổ số lượng giữa các dòng giường liên tục của cùng người bệnh");
     const calculated = missing.length ? null : sl.reduce((n, h, i) => {
       const units = Math.min(1, qty! - i);
       return n + units * price! * rate! * Math.max(0, paid! - h.dc);

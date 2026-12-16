@@ -160,3 +160,25 @@ describe("daily bed turnover calendar validation", () => {
     expect(runBedDailyTurnoverChecks(lines as never, () => true).map(x => x.order_date)).toEqual(["2028-02-29"]);
   });
 });
+
+
+describe("shared bed symmetric fragmentation", () => {
+  const segment = (patient: string, from: string, to: string) => B({ case_ref: patient, patient_code: patient, order_at: `2026-12-10T${from}`, result_at: `2026-12-10T${to}`, quantity: 0.5 });
+  it("detects both patients split into short contiguous rows without inventing monetary allocation", () => {
+    const lines = [segment("A", "08:00", "11:00"), segment("A", "11:00", "14:00"), segment("B", "08:00", "11:00"), segment("B", "11:00", "14:00")];
+    const f = run(lines);
+    expect(f).toHaveLength(4);
+    expect(f.every(x => x.amount_at_risk === null && x.description.includes("ghép 2"))).toBe(true);
+    expect(run([...lines].reverse()).map(x => x.case_ref).sort()).toEqual(f.map(x => x.case_ref).sort());
+  });
+  it("does not bridge gaps or count exactly four hours", () => {
+    expect(run([segment("A", "08:00", "11:00"), segment("A", "12:00", "15:00"), segment("B", "08:00", "11:00"), segment("B", "12:00", "15:00")])).toEqual([]);
+    expect(run([segment("A", "08:00", "10:00"), segment("A", "10:00", "12:00"), segment("B", "08:00", "12:00")])).toEqual([]);
+  });
+  it("keeps ordinary unsplit payment calculation and does not flag rows outside shared interval", () => {
+    const f = run([segment("A", "06:00", "08:00"), segment("A", "08:00", "14:00"), segment("B", "08:00", "14:00")]);
+    expect(f.filter(x => x.case_ref === "A")).toHaveLength(1);
+    expect(f.find(x => x.case_ref === "A")?.amount_at_risk).toBeNull();
+    expect(f.find(x => x.case_ref === "B")?.amount_at_risk).toBe(60000);
+  });
+});
