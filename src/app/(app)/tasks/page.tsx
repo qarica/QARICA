@@ -13,7 +13,7 @@ import { MyWorkHanded } from "@/components/my-work-handed";
 import { loadHandedWork } from "@/lib/my-work-handed";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { WorkReassignButton } from "@/components/work-reassign-button";
-import { isOpenOverdue, workKanbanColumn } from "@/lib/my-work-kanban";
+import { isOpenOverdue, waitingText, workKanbanColumn } from "@/lib/my-work-kanban";
 import { WorkFollowupControl } from "@/components/work-followup-control";
 import { IncomingTaskCompleteButton } from "@/components/incoming-task-complete-button";
 import { PageHeader } from "@/components/page-header";
@@ -226,12 +226,14 @@ export default async function TasksPage({searchParams}:{searchParams:Promise<{ta
  // Báo cáo thực tế: tab trống (0 việc) vẫn luôn hiện trong thanh tab, gây
  // thắc mắc "3 loại này là gì" - ẩn hẳn pill của tab khi không có việc nào
  // thuộc loại đó, thay vì luôn hiện cả 7 tab bất kể có dữ liệu hay không.
- const waitingCount=allWorkRows.filter(r=>r.followup?.state==="WAITING").length;
+ // Chờ phản hồi: chỉ việc CHƯA xong (việc đã hoàn tất mà còn sót trạng thái chờ không tính).
+ const isOpenWaiting=(r:UnifiedRow)=>!r.isDone&&r.followup?.state==="WAITING";
+ const waitingCount=allWorkRows.filter(isOpenWaiting).length;
  // Tab Đã hoàn thành sắp theo completedAt GẦN NHẤT -> XA NHẤT (giảm dần) -
  // khác với mọi tab khác vẫn giữ nguyên thứ tự theo hạn xử lý tăng dần của
  // allWorkRows, vì "đã xong" cần đọc như một nhật ký/báo cáo (việc mới hoàn
  // thành lên trên), không phải một hàng đợi cần xử lý tiếp theo.
- const byTab=tab==="OPEN"?allWorkRows.filter(r=>!r.isDone):tab==="OVERDUE"?allWorkRows.filter(r=>isOpenOverdue(r,today)):tab==="TODAY"||tab==="NEXT7"?allWorkRows.filter(r=>workKanbanColumn(r,today)===tab):tab==="REMINDER"?unifiedReminderRows:tab==="ASSIGNED"?unifiedAssignedRows:tab==="WAITING"?allWorkRows.filter(r=>r.followup?.state==="WAITING"):tab==="WATCH"?allWorkRows.filter(r=>r.isWatch):tab==="DONE"?allWorkRows.filter(r=>r.isDone).sort((a,b)=>(b.completedAt||"").localeCompare(a.completedAt||"")):allWorkRows;
+ const byTab=tab==="OPEN"?allWorkRows.filter(r=>!r.isDone):tab==="OVERDUE"?allWorkRows.filter(r=>isOpenOverdue(r,today)):tab==="TODAY"||tab==="NEXT7"?allWorkRows.filter(r=>workKanbanColumn(r,today)===tab):tab==="REMINDER"?unifiedReminderRows:tab==="ASSIGNED"?unifiedAssignedRows:tab==="WAITING"?allWorkRows.filter(isOpenWaiting):tab==="WATCH"?allWorkRows.filter(r=>r.isWatch):tab==="DONE"?allWorkRows.filter(r=>r.isDone).sort((a,b)=>(b.completedAt||"").localeCompare(a.completedAt||"")):allWorkRows;
  const searched=searchQuery?byTab.filter(r=>r.title.toLowerCase().includes(searchQuery.toLowerCase())||r.relatedTo.toLowerCase().includes(searchQuery.toLowerCase())):byTab;
  // Ở tab Đã hoàn thành, "trong tuần" nghĩa là hoàn thành trong tuần đó
  // (completedAt, phải nằm trong đúng khoảng tuần). Các dòng CHƯA hoàn thành
@@ -250,7 +252,7 @@ export default async function TasksPage({searchParams}:{searchParams:Promise<{ta
  const tableRowsPage=weekScoped.slice((currentPage-1)*PAGE_SIZE,currentPage*PAGE_SIZE);
  // Xuất Excel: TOÀN BỘ danh sách đang lọc (weekScoped - cùng nguồn với bảng, không cắt theo trang).
  const TAB_LABEL:Record<string,string>={ALL:"Tất cả",OPEN:"Chưa hoàn thành",DONE:"Đã hoàn thành",REMINDER:"Việc cá nhân",ASSIGNED:"Việc được giao",WAITING:"Chờ phản hồi",WATCH:"Cần theo dõi"};
- const exportRows=weekScoped.map(r=>{const f=r.followup;const note=[f&&typeof f==="object"&&f.state==="WAITING"?`Đang chờ${f.waiting_for_label?`: ${f.waiting_for_label}`:""}`:"",f&&typeof f==="object"?(f.note||""):"",r.noteText||""].filter(Boolean).join(" - ");return{title:r.title,type:r.typeLabel,relatedTo:r.relatedTo,createdAt:r.createdAt?formatDate(r.createdAt):"-",priority:priorityLabel(r.priority),dueDate:r.dueDate?formatDate(r.dueDate):"-",completedAt:r.completedAt?formatDate(r.completedAt):"-",status:humanStatus(r.statusLabel),note}});
+ const exportRows=weekScoped.map(r=>{const f=r.followup;const note=[f&&typeof f==="object"&&f.state==="WAITING"?waitingText(f.waiting_for_label):"",f&&typeof f==="object"?(f.note||""):"",r.noteText||""].filter(Boolean).join(" - ");return{title:r.title,type:r.typeLabel,relatedTo:r.relatedTo,createdAt:r.createdAt?formatDate(r.createdAt):"-",priority:priorityLabel(r.priority),dueDate:r.dueDate?formatDate(r.dueDate):"-",completedAt:r.completedAt?formatDate(r.completedAt):"-",status:humanStatus(r.statusLabel),note}});
  const exportCaption=`Việc của tôi - ${TAB_LABEL[tab]}${periodLabel?` - ${periodLabel}`:""}${searchQuery?` - tìm "${searchQuery}"`:""} (xuất ngày ${formatDate(today)})`;
  const tabHref=(t:string)=>`?tab=${t}${searchQuery?`&q=${encodeURIComponent(searchQuery)}`:""}${periodParam}${viewParam}#all-work`;
  const pageHref=(p:number)=>`?tab=${tab}${searchQuery?`&q=${encodeURIComponent(searchQuery)}`:""}${periodParam}${viewParam}&page=${p}#all-work`;
@@ -268,7 +270,7 @@ export default async function TasksPage({searchParams}:{searchParams:Promise<{ta
  const colCounts={ALL:allWorkRows.length,OPEN:allWorkRows.filter(r=>!r.isDone).length,OVERDUE:allWorkRows.filter(r=>isOpenOverdue(r,today)).length,TODAY:allWorkRows.filter(r=>workKanbanColumn(r,today)==="TODAY").length,NEXT7:allWorkRows.filter(r=>workKanbanColumn(r,today)==="NEXT7").length,WAITING:waitingCount,DONE:allWorkRows.filter(r=>r.isDone).length};
  const incomingBtn=(r:UnifiedRow)=>r.source==="incoming_task"&&r.sourceId?<IncomingTaskCompleteButton id={r.sourceId} isDone={r.isDone}/>:null;
  const waitCtl=(r:UnifiedRow)=>r.sourceType==="REMINDER"&&r.sourceId&&!r.isDone?<WorkFollowupControl sourceType="REMINDER" sourceId={r.sourceId} initial={r.followup}/>:null;
- const waitBadge=(r:UnifiedRow)=>r.sourceType==="REMINDER"&&r.followup?.state==="WAITING"?<small className="badge warning" style={{display:"inline-block",marginTop:4}}>{"Đang chờ"+(r.followup.waiting_for_label?": "+r.followup.waiting_for_label:"")}</small>:null;
+ const waitBadge=(r:UnifiedRow)=>r.sourceType==="REMINDER"&&!r.isDone&&r.followup?.state==="WAITING"?<small className="badge warning" style={{display:"inline-block",marginTop:4}}>{waitingText(r.followup.waiting_for_label)}</small>:null;
  const reassignBtn=(r:UnifiedRow)=>r.canReassign&&r.reassignSource&&r.sourceId?<WorkReassignButton source={r.reassignSource} id={r.sourceId} title={r.title}/>:null;
  const viewHref=(v:"list"|"kanban"|"matrix")=>`?tab=${tab}${searchQuery?`&q=${encodeURIComponent(searchQuery)}`:""}${periodParam}${v!=="list"?`&view=${v}`:""}#all-work`;
  const kanbanRows:MyWorkKanbanRow[]=weekScoped.map(r=>({key:r.key,title:r.title,typeLabel:r.typeLabel,relatedTo:r.relatedTo,priority:r.priority,priorityLabel:priorityLabel(r.priority),priorityTone:priorityTone(r.priority),dueDate:r.dueDate,completedAt:r.completedAt,isDone:r.isDone,isOverdue:r.isOverdue,followup:r.followup,href:r.href}));

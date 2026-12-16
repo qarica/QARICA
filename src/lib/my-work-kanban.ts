@@ -67,3 +67,12 @@ export function daysOverdue(dueDate: string | null, today: string): number {
   const b = Date.parse(`${today}T00:00:00Z`);
   return Math.round((b - a) / 86400000);
 }
+
+/** Nhãn "đang chờ" không lặp chữ: người dùng hay gõ sẵn "Chờ A Huyền xem",
+ * nên chỉ thêm tiền tố "Đang chờ: " khi nhãn chưa bắt đầu bằng "chờ". */
+export function waitingText(label: string | null | undefined): string {
+  const t = (label || "").trim();
+  if (!t) return "Đang chờ phản hồi";
+  if (/^(đang\s+)?chờ(\s|:|$)/i.test(t)) return t.charAt(0).toUpperCase() + t.slice(1);
+  return `Đang chờ: ${t}`;
+}

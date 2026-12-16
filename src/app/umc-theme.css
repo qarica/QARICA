@@ -1208,3 +1208,6 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .bhyt-review details.tc-details>summary{margin:0 -14px 12px;padding:10px 14px}
 .workspace-app .bhyt-review details.tc-details:not([open]){padding-bottom:0}
 .workspace-app .bhyt-review details.tc-details:not([open])>summary{margin-bottom:0}
+/* Việc của tôi: cột STT không bẻ thành "ST/T"; thẻ ma trận Eisenhower hiện 2 dòng thay vì cắt 1 dòng */
+.workspace-app .tqm-my-work .all-table th:first-child{white-space:nowrap}
+@media(min-width:481px){.workspace-app .mx-mini-next{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal!important;overflow:hidden!important}}

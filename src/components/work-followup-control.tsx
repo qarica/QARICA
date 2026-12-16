@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { VnDateInput } from "@/components/vn-date-input";
+import { waitingText } from "@/lib/my-work-kanban";
 
 type Initial = { id: string; waiting_for_label?: string | null; follow_up_at?: string | null; note?: string | null } | null;
 type Props = { sourceType: "ACTION" | "EMR" | "RECORD" | "OTHER" | "REMINDER"; sourceId: string; initial?: Initial };
@@ -88,7 +89,7 @@ export function WorkFollowupControl({ sourceType, sourceId, initial }: Props) {
   if (current) {
     return (
       <span style={{ display: "inline-flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
-        <span className="badge warning" title={current.note || undefined}>{"Đang chờ" + (current.waiting_for_label ? ": " + current.waiting_for_label : "")}{askDate ? " · hỏi lại " + vn(askDate) : ""}</span>
+        <span className="badge warning" title={current.note || undefined}>{waitingText(current.waiting_for_label)}{askDate ? " · hỏi lại " + vn(askDate) : ""}</span>
         {askDue ? <span className="badge danger">Cần hỏi lại</span> : null}
         <button className="button tertiary small" type="button" disabled={busy} onClick={openForm}>Sửa</button>
         <button className="button tertiary small" type="button" disabled={busy} onClick={() => void clearWaiting()} title="Đã nhận được phản hồi: đưa việc về danh sách đang làm">Đã có phản hồi</button>

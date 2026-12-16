@@ -128,7 +128,7 @@
 .workspace-app .status-badge.success::before{content:"✔";font-size:.92em}
 .workspace-app .status-badge.warning{background:var(--qms-warning-soft)!important;color:var(--qms-warning-text)!important;border-color:#FFECB5!important}
 .workspace-app .status-badge.danger{background:var(--qms-danger-soft)!important;color:var(--qms-danger-dark)!important;border-color:#F5C2C7!important}
-.workspace-app .status-badge.danger::before{content:"✖";font-size:.88em}
+.workspace-app .status-badge.danger::before{content:"!";font-weight:900;font-size:.95em}
 .workspace-app .status-badge.info{background:var(--qms-primary-soft)!important;color:var(--qms-primary-dark)!important;border-color:#B6D4FE!important}
 .workspace-app .alert.success{background:var(--qms-success-soft)!important;color:#146C43!important;border-color:#BADBCC!important}
 .workspace-app .alert.success::before{content:"✔ ";font-weight:900}

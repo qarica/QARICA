@@ -11,7 +11,7 @@ const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8")
 describe("src/lib/eisenhower.ts: phân loại Eisenhower (P1-P4) dùng chung toàn app", () => {
   const lib = read("src/lib/eisenhower.ts");
 
-  it("đúng 4 ô theo 2 trục quan trọng x khẩn cấp, đúng hành động gợi ý mỗi ô (Làm ngay/Lên lịch/Ủy thác/Xóa bỏ)", () => {
+  it("đúng 4 ô theo 2 trục quan trọng x khẩn cấp, đúng hành động gợi ý mỗi ô (Làm ngay/Lên lịch/Ủy thác/Để sau)", () => {
     expect(lib).toContain('if (params.important && params.urgent) return "P1";');
     expect(lib).toContain('if (params.important && !params.urgent) return "P2";');
     expect(lib).toContain('if (!params.important && params.urgent) return "P3";');
@@ -19,7 +19,7 @@ describe("src/lib/eisenhower.ts: phân loại Eisenhower (P1-P4) dùng chung to�
     expect(lib).toContain('P1: "Làm ngay",');
     expect(lib).toContain('P2: "Lên lịch làm",');
     expect(lib).toContain('P3: "Ủy thác / giao việc",');
-    expect(lib).toContain('P4: "Xóa bỏ",');
+    expect(lib).toContain('P4: "Để sau / có thể bỏ",');
   });
 
   it("personalReminderQuadrant(): quan trọng = priority HIGH/URGENT; khẩn cấp = hạn đã qua hoặc đúng hôm nay (<=today)", () => {

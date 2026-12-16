@@ -20,7 +20,7 @@ export const EISENHOWER_ACTION: Record<EisenhowerQuadrant, string> = {
   P1: "Làm ngay",
   P2: "Lên lịch làm",
   P3: "Ủy thác / giao việc",
-  P4: "Xóa bỏ",
+  P4: "Để sau / có thể bỏ",
 };
 
 export const EISENHOWER_TONE: Record<EisenhowerQuadrant, string> = {

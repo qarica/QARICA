@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { WORK_KANBAN_COLUMNS, addDaysIso, daysOverdue, groupWorkRows, isOpenOverdue, workKanbanColumn } from "./my-work-kanban";
+import { WORK_KANBAN_COLUMNS, addDaysIso, daysOverdue, groupWorkRows, isOpenOverdue, waitingText, workKanbanColumn } from "./my-work-kanban";
 
 const TODAY = "2026-11-27";
 const row = (over: Partial<{ dueDate: string | null; completedAt: string | null; isDone: boolean; isOverdue: boolean; followup: unknown; id: string }> = {}) => ({ id: "x", dueDate: null, completedAt: null, isDone: false, isOverdue: false, followup: null, ...over });
@@ -100,5 +100,30 @@ describe("isOpenOverdue (đếm Quá hạn khớp Lịch công tác)", () => {
     expect(isOpenOverdue(row({ dueDate: TODAY }), TODAY)).toBe(false);
     expect(isOpenOverdue(row({ dueDate: null }), TODAY)).toBe(false);
     expect(isOpenOverdue(row({ isDone: true, dueDate: "2026-01-01", isOverdue: true }), TODAY)).toBe(false);
+  });
+});
+
+describe("waitingText (nhãn đang chờ không lặp chữ Chờ)", () => {
+  it("giữ nguyên nhãn đã bắt đầu bằng 'Chờ', thêm tiền tố khi chưa có, mặc định khi trống", () => {
+    expect(waitingText("Chờ A Huyền xem")).toBe("Chờ A Huyền xem");
+    expect(waitingText("chờ IT phản hồi")).toBe("Chờ IT phản hồi");
+    expect(waitingText("Đang chờ Khoa Dược")).toBe("Đang chờ Khoa Dược");
+    expect(waitingText("Khoa Dược")).toBe("Đang chờ: Khoa Dược");
+    expect(waitingText("Chợ Rẫy gửi kết quả")).toBe("Đang chờ: Chợ Rẫy gửi kết quả");
+    expect(waitingText(null)).toBe("Đang chờ phản hồi");
+    expect(waitingText("  ")).toBe("Đang chờ phản hồi");
+  });
+});
+
+describe("tab Chờ phản hồi: chỉ việc chưa xong", () => {
+  it("đếm và lọc tab WAITING bỏ việc đã hoàn tất còn sót trạng thái chờ", () => {
+    const page = readFileSync("src/app/(app)/tasks/page.tsx", "utf8");
+    expect(page).toContain('const isOpenWaiting=(r:UnifiedRow)=>!r.isDone&&r.followup?.state==="WAITING";');
+    expect(page).toContain("const waitingCount=allWorkRows.filter(isOpenWaiting).length;");
+    expect(page).toContain('tab==="WAITING"?allWorkRows.filter(isOpenWaiting)');
+  });
+  it("Kanban ẩn cột Đã hoàn thành khi danh sách đang lọc không có việc đã xong", () => {
+    const kb = readFileSync("src/components/my-work-kanban.tsx", "utf8");
+    expect(kb).toContain('WORK_KANBAN_COLUMNS.filter((col) => col.key !== "DONE" || hasDone)');
   });
 });

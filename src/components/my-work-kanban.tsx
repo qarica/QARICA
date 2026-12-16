@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { formatDate } from "@/lib/format";
-import { WORK_KANBAN_COLUMNS, daysOverdue, groupWorkRows, isWaitingFollowup, type WorkKanbanColumnKey } from "@/lib/my-work-kanban";
+import { WORK_KANBAN_COLUMNS, daysOverdue, groupWorkRows, isWaitingFollowup, waitingText, type WorkKanbanColumnKey } from "@/lib/my-work-kanban";
 
 export type MyWorkKanbanRow = {
   key: string;
@@ -23,9 +23,12 @@ const CARD_CAP = 30;
 /** Kanban chỉ xem: mỗi thẻ là liên kết mở việc đó. Cột theo hạn; cùng dữ liệu và bộ lọc với danh sách. */
 export function MyWorkKanban({ rows, today }: { rows: MyWorkKanbanRow[]; today: string }) {
   const groups = groupWorkRows(rows, today);
+  // Đang lọc việc chưa xong (tab Đang mở, Quá hạn...) thì không hiện cột "Đã hoàn thành" trống.
+  const hasDone = rows.some((r) => r.isDone);
+  const columns = WORK_KANBAN_COLUMNS.filter((col) => col.key !== "DONE" || hasDone);
   return (
     <div className="kb-board" aria-label="Việc của tôi theo hạn xử lý">
-      {WORK_KANBAN_COLUMNS.map((col) => {
+      {columns.map((col) => {
         const items = groups[col.key as WorkKanbanColumnKey];
         const shown = items.slice(0, CARD_CAP);
         return (
@@ -48,7 +51,7 @@ export function MyWorkKanban({ rows, today }: { rows: MyWorkKanbanRow[]; today: 
                         {r.isDone ? (r.completedAt ? `Xong ${formatDate(r.completedAt)}` : "Đã xong") : r.dueDate ? (late > 0 ? `Quá hạn ${late} ngày · ${formatDate(r.dueDate)}` : `Hạn ${formatDate(r.dueDate)}`) : "Chưa có hạn"}
                       </span>
                     </span>
-                    {isWaitingFollowup(r.followup) ? <span className="kb-wait">Chờ{f?.waiting_for_label ? `: ${f.waiting_for_label}` : " phản hồi"}</span> : null}
+                    {!r.isDone && isWaitingFollowup(r.followup) ? <span className="kb-wait">{waitingText(f?.waiting_for_label)}</span> : null}
                   </Link>
                 );
               })}
