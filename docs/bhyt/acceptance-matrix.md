@@ -68,18 +68,18 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | 49 | 107 | Khâu cầm máu, thắt mạch máu để cấp cứu chảy máu trong bỏng sâu | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 50 | 21 | Kỹ thuật sử dụng áo nẹp chỉnh hình cột sống ngực- thắt lưng TLSO (điều trị cong vẹo cột sống) | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 51 | 22 | Kỹ thuật sử dụng áo nẹp chỉnh hình cột sống thắt lưng LSO (điều trị cong vẹo cột sống) | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 52 | 32 | Kỹ thuật sử dụng giày, nẹp chỉnh hình điều trị bệnh lý bàn chân của người bệnh đái tháo đường | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 52 | 32 | Kỹ thuật sử dụng giày, nẹp chỉnh hình điều trị bệnh lý bàn chân của người bệnh đái tháo đường | DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 53 | 24 | Kỹ thuật sử dụng giày, nẹp chỉnh hình điều trị các dị tật bàn chân (bàn chân bẹt, bàn chân lõm, bàn chân vẹo trong, bàn chân vẹo ngoài...) | — | Lượt KCB và khoảng cách đợt. |
-| 54 | 31 | Kỹ thuật sử dụng nẹp bàn chân FO | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 55 | 34 | Kỹ thuật sử dụng nẹp chỉnh hình tư thế chân, tay cho bệnh nhân sau bỏng | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 56 | 33 | Kỹ thuật sử dụng nẹp chỉnh hình tư thế cổ cho bệnh nhân sau bỏng | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 57 | 30 | Kỹ thuật sử dụng nẹp cổ bàn chân AFO | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 54 | 31 | Kỹ thuật sử dụng nẹp bàn chân FO | DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 55 | 34 | Kỹ thuật sử dụng nẹp chỉnh hình tư thế chân, tay cho bệnh nhân sau bỏng | DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 56 | 33 | Kỹ thuật sử dụng nẹp chỉnh hình tư thế cổ cho bệnh nhân sau bỏng | DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 57 | 30 | Kỹ thuật sử dụng nẹp cổ bàn chân AFO | DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 58 | 23 | Kỹ thuật sử dụng nẹp cổ bàn tay WHO | — | Lượt KCB và khoảng cách đợt. |
 | 59 | 20 | Kỹ thuật sử dụng nẹp dạng khớp háng (SWASH) | — | Phân biệt nội trú và ngoại trú. |
-| 60 | 29 | Kỹ thuật sử dụng nẹp gối cổ bàn chân KAPHO | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 61 | 28 | Kỹ thuật sử dụng nẹp trên gối có khớp háng HKAFO | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 60 | 29 | Kỹ thuật sử dụng nẹp gối cổ bàn chân KAPHO | DVKT_ORTHOSIS_MULTI_JOINT_OVER_CAP | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 61 | 28 | Kỹ thuật sử dụng nẹp trên gối có khớp háng HKAFO | DVKT_ORTHOSIS_MULTI_JOINT_OVER_CAP | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 62 | 19 | Kỹ thuật sử dụng tay giả dưới khuỷu/trên khuỷu; Sử dụng chân giả trên gối/dưới gối/tháo khớp háng. | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 63 | 25 | Kỹ thuật tập sử dụng và điều khiển xe lăn | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 63 | 25 | Kỹ thuật tập sử dụng và điều khiển xe lăn | DVKT_WHEELCHAIR_TRAINING_OVER_CAP | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 64 | 35 | Kỹ thuật tập tay và bàn tay cho người bệnh liệt nửa người và liệt tủy | DVKT_REHAB_HAND_VISIT_CAP | Một lần/ngày, 30 ngày/lượt KCB. |
 | 65 | 108 | Làm lại thành âm đạo, tầng sinh môn | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 66 | 104 | Lập trình máy tạo nhịp tim | DVKT_PAIR_PACEMAKER_PROGRAMMING_WITH_ECG | Cùng thời điểm. |
@@ -250,6 +250,8 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DVKT_LAB_OUTPATIENT_REPEAT | Ngoại trú — đối chiếu xét nghiệm lặp cùng ngày | — | Đối chiếu | 1 | Chờ |
 | DVKT_LUNG_SUPPORT | Thở máy xâm nhập hai phổi độc lập — đối chiếu thủ thuật đặt ống nội khí quản hai nòng | 10, 5 | Đối chiếu | 1 | Chờ |
 | DVKT_OBSTETRIC_MONITOR_REPEAT | Monitoring sản khoa nhiều hơn 1 lần/ngày | — | Đối chiếu | 4 | Chờ |
+| DVKT_ORTHOSIS_MULTI_JOINT_OVER_CAP | Nẹp HKAFO/KAPHO — vượt 03 lần/lần đầu sử dụng | 28, 29 | Đối chiếu | 1 | Chờ |
+| DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP | Nẹp AFO/FO/giày chỉnh hình đái tháo đường/nẹp sau bỏng — vượt 01 lần/lần đầu sử dụng | 30, 31, 32, 33, 34 | Đối chiếu | 1 | Chờ |
 | DVKT_OUTPATIENT_REPEAT | Ngoại trú — đối chiếu dịch vụ lặp cùng ngày | — | Đối chiếu | 1 | Chờ |
 | DVKT_PAIR_BACTERIAL_AUTO_ID_AND_RESISTANCE | Nuôi cấy/định danh/kháng thuốc tự động cùng kháng thuốc tự động | — | Đối chiếu | 0 | Chờ |
 | DVKT_PAIR_BLADDER_WASH_WITH_CATHETER | Rửa bàng quang cùng đặt sonde bàng quang | — | Đối chiếu | 0 | Chờ |
@@ -312,6 +314,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DVKT_SWALLOW_SUPPORT | Tập nuốt — đối chiếu mã R13 về rối loạn nuốt | 39 | Đối chiếu | 1 | Chờ |
 | DVKT_SWALLOW_VISIT_COUNT | Tập nuốt — đối chiếu số lần trong lượt khám chữa bệnh | 39 | Đối chiếu | 1 | Chờ |
 | DVKT_VENT_BOUNDARY_HOURS | Thở máy — đối chiếu giờ ngày vào và ra viện | — | Đối chiếu | 1 | Chờ |
+| DVKT_WHEELCHAIR_TRAINING_OVER_CAP | Tập sử dụng và điều khiển xe lăn — vượt 03 lần/lần đầu sử dụng | 25 | Đối chiếu | 1 | Chờ |
 | DVKT_WHIRLPOOL_OVER_CASE_CAP | Điều trị bằng bồn xoáy/bể sục quá 05 lần/lượt KCB | 40 | Đối chiếu | 1 | Chờ |
 | ENDOSCOPY_DIAG_WITH_INTERVENTION | Nội soi chẩn đoán tính thêm khi đã nội soi can thiệp | — | Đối chiếu | 2 | Chờ |
 | ENT_ENDOSCOPY_WITH_EAR_WAX | Nội soi TMH tính cùng lấy nút biểu bì ống tai | — | Đối chiếu | 2 | Chờ |

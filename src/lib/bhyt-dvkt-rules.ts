@@ -185,6 +185,9 @@ const manualChecks = [
 const capNotes = {
   "3.74": "Danh mục 1 mục 2: mốc một lần/đợt dành cho vết bỏng ô nhiễm. Bỏng nhiễm khuẩn nặng đủ điều kiện có thể đến hai lần/tuần. Cần kiểm tra tuổi, diện tích, số vùng và tuần điều trị.",
   "3.79": "Danh mục 2 mục 40: xác minh đúng lượt, hội chứng Sudeck hoặc mỏm cụt đau trước khi đối chiếu giới hạn năm lần.",
+  "DM2.25": "Danh mục 2 mục 25: áp dụng cho người bệnh liệt tủy sống hoặc liệt nửa người, tối đa 03 lần cho lần đầu sử dụng. Số lần được đếm trong một ca; cần đối chiếu lần đầu hay lần sau theo hồ sơ.",
+  "DM2.28-29": "Danh mục 2 mục 28 và 29: tối đa 03 lần cho lần đầu sử dụng. Số lần được đếm trong một ca; cần đối chiếu lần đầu hay lần sau theo hồ sơ.",
+  "DM2.30-34": "Danh mục 2 mục 30 đến 34: 01 lần cho lần đầu sử dụng. Số lần được đếm trong một ca; cần đối chiếu lần đầu hay lần sau theo hồ sơ.",
   "3.91": "Danh mục 2 mục 13: kiểm tra vị trí, số mũi từng vị trí và số đợt trong 12 tháng. Số lượng kê khai không xác định được số vị trí.",
 } as const;
 
@@ -250,6 +253,9 @@ export const CASE_CAP_RULES = [
   { code: "DVKT_BURN_BATH_OVER_CASE_CAP", label: "Tắm điều trị bỏng nhiều lần — kiểm tra phân loại vết bỏng", cap: 1, name: /^tam dieu tri (benh nhan )?bong\b/, topic: "3.74" },
   { code: "DVKT_WHIRLPOOL_OVER_CASE_CAP", label: "Điều trị bằng bồn xoáy/bể sục quá 05 lần/lượt KCB", cap: 5, name: /^dieu tri bang (bon xoay|be suc)\b|^(bon xoay|be suc)\b/, topic: "3.79" },
   { code: "DVKT_JOINT_INJECTION_OVER_CASE_CAP", label: "Tiêm khớp/gân — xác minh số vị trí và số đợt", cap: 3, name: /^tiem (khop|gan|diem bam gan)\b/, topic: "3.91" },
+  { code: "DVKT_WHEELCHAIR_TRAINING_OVER_CAP", label: "Tập sử dụng và điều khiển xe lăn — vượt 03 lần/lần đầu sử dụng", cap: 3, name: /^ky thuat tap su dung va dieu khien xe lan\b|^tap su dung va dieu khien xe lan\b/, topic: "DM2.25" },
+  { code: "DVKT_ORTHOSIS_MULTI_JOINT_OVER_CAP", label: "Nẹp HKAFO/KAPHO — vượt 03 lần/lần đầu sử dụng", cap: 3, name: /^(?:ky thuat )?su dung nep (?:tren goi co khop hanh|goi co ban chan)\b|\b(?:hkafo|kapho)\b/, topic: "DM2.28-29" },
+  { code: "DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP", label: "Nẹp AFO/FO/giày chỉnh hình đái tháo đường/nẹp sau bỏng — vượt 01 lần/lần đầu sử dụng", cap: 1, name: /^(?:ky thuat )?su dung (?:nep co ban chan|nep ban chan|giay,? nep chinh hinh dieu tri benh ly ban chan cua nguoi benh dai thao duong|nep chinh hinh tu the (?:co|chan,? tay) cho benh nhan sau bong)\b/, topic: "DM2.30-34" },
 ] as const;
 
 // Chỉ đo độ đầy đủ dữ liệu đối chiếu ở cùng ca. Không kết luận chỉ định hoặc tiền.
@@ -290,6 +296,9 @@ export const DVKT_RULE_CODES = { ...Object.fromEntries(PAIR_RULES.map((r) => [`D
   DVKT_BURN_BATH_OVER_CASE_CAP: "Tắm điều trị bỏng nhiều lần — kiểm tra phân loại vết bỏng",
   DVKT_WHIRLPOOL_OVER_CASE_CAP: "Điều trị bằng bồn xoáy/bể sục quá 05 lần/lượt KCB",
   DVKT_JOINT_INJECTION_OVER_CASE_CAP: "Tiêm khớp/gân — xác minh số vị trí và số đợt",
+  DVKT_WHEELCHAIR_TRAINING_OVER_CAP: "Tập sử dụng và điều khiển xe lăn — vượt 03 lần/lần đầu sử dụng",
+  DVKT_ORTHOSIS_MULTI_JOINT_OVER_CAP: "Nẹp HKAFO/KAPHO — vượt 03 lần/lần đầu sử dụng",
+  DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP: "Nẹp AFO/FO/giày chỉnh hình đái tháo đường/nẹp sau bỏng — vượt 01 lần/lần đầu sử dụng",
   ...PTTT_CDHA_RULE_CODES,
   ...LAB_DRUG_RULE_CODES,
   ...ADMIN_RULE_CODES,
