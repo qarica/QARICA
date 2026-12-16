@@ -42,6 +42,8 @@ describe("giao diện tài khoản khoa", () => {
     expect(ui).toContain("tab === \"topics\" && !deptView");
     expect(ui).toContain("r.source_file && !deptView");
     expect(ui).not.toContain("Việc của khoa");
-    expect(ui).toContain("{canManage ? <details className=\"tc-details\">");
+    // Cấu hình dùng chung (mã khoa, chuẩn XML, lương cơ sở…) nằm trong tab Quy tắc và chỉ hiện với quản lý; khu vực nạp file + đối chiếu bổ sung cũng chỉ của quản lý.
+    expect(ui).toContain("{canManage && tab === \"rules\" ? (");
+    expect(ui).toContain("<BhytRulesPanel canManage={canManage} editable />");
   });
 });
