@@ -21,6 +21,8 @@ export function BhytRulesPanel({ canManage, editable = false }: { canManage: boo
   const [owner, setOwner] = useState("");
   const [state, setState] = useState<"" | "on" | "off" | "changed">("");
   const [busy, setBusy] = useState<string | null>(null);
+  const [rev, setRev] = useState<{ reverse: Record<string, { topic_key: string; strength: string }[]>; topics: Record<string, { code: string | null; name: string }> } | null>(null);
+  useEffect(() => { void fetch("/api/bhyt-review/topic-links").then((r) => r.json()).then((j) => { if (j?.ok) setRev(j); }).catch(() => undefined); }, []);
   const [msg, setMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
 
   const load = useCallback(async () => {
@@ -84,7 +86,7 @@ export function BhytRulesPanel({ canManage, editable = false }: { canManage: boo
       </div>
       <div className="table-wrap">
         <table>
-          <thead><tr><th>Quy tắc</th><th>Nhóm</th><th>Hướng dẫn xử lý / căn cứ</th><th>Mức nguy cơ</th><th>Bật</th></tr></thead>
+          <thead><tr><th>Quy tắc</th><th>Nhóm</th><th>Hướng dẫn xử lý / căn cứ</th><th>Chuyên đề liên quan</th><th>Mức nguy cơ</th><th>Bật</th></tr></thead>
           <tbody>
             {rows.map((r) => {
               const s = settings.get(r.code);
@@ -94,6 +96,7 @@ export function BhytRulesPanel({ canManage, editable = false }: { canManage: boo
                   <td><strong>{r.label}</strong><br /><code>{r.code}</code>{r.topic ? <> · <code title="Mã chuyên đề theo Sổ tay BHYT">{r.topic}</code></> : null}</td>
                   <td>{groupTitle.get(r.group) ?? r.group}{r.owner ? <span className="subline">Trách nhiệm: {RESPONSIBILITY_LABEL[r.owner]}</span> : null}{r.assurance ? <span className="subline" title={r.assurance.note}>{r.assurance.verification === "DETERMINISTIC" ? "Lỗi dữ liệu (tất định)" : "Cần đối chiếu — chưa xác minh căn cứ"}</span> : null}</td>
                   <td>{r.guide || "—"}</td>
+                  <td>{(() => { const l = rev?.reverse[r.code] ?? []; if (!l.length) return rev ? "—" : ""; return <details><summary>{l.length} chuyên đề</summary>{l.slice(0, 12).map((x) => <span key={x.topic_key} className="subline">{rev?.topics[x.topic_key]?.code ? <code>{rev.topics[x.topic_key].code}</code> : null} {rev?.topics[x.topic_key]?.name.slice(0, 90)} ({x.strength === "CURATED" ? "đã đối chiếu" : "ứng viên"})</span>)}{l.length > 12 ? <span className="subline">… và {l.length - 12} chuyên đề khác</span> : null}</details>; })()}</td>
                   <td>
                     {canEdit ? (
                       <select value={s?.risk_override ?? ""} disabled={busy === r.code} aria-label={`Mức nguy cơ ${r.code}`} onChange={(e) => void save(r.code, { enabled, risk_override: (e.target.value || null) as Setting["risk_override"] })}>
