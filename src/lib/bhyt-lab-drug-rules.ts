@@ -8,6 +8,7 @@ import { visitKind } from "./bhyt-data-quality";
 import { EXCESS_NOTE, excessByLine, qtyKnown, qtyOf } from "./bhyt-excess";
 import { DRUG_CONTRA_ICD, DRUG_CONTRA_PAIRS, DRUG_MIN_AGE, type DrugName } from "./bhyt-drug-safety-data";
 import { DRUG_INTERACTIONS_QD5948 } from "./bhyt-drug-interaction-data";
+import { reviewP0Drug } from "./bhyt-p0-qualified-review";
 
 // Chuyên đề giám định BHYT Phụ lục 6 (xét nghiệm), Phụ lục 7 (thuốc), Phụ lục 8 (vật tư y tế): nhận diện theo TÊN dịch vụ/thuốc, không phụ thuộc mã nội bộ.
 // Chỉ phần kiểm tra được bằng tên + số lượng + ngày + ICD của ca. Các chuyên đề cần kết quả xét nghiệm (albumin, creatinin...), hạng bệnh viện,
@@ -226,6 +227,7 @@ export const LAB_DRUG_RULE_CODES: Record<string, string> = {
   ...Object.fromEntries(NEED_RULES.map((r) => [`LAB_NEED_${r.id}`, r.label])),
   ...Object.fromEntries(DRUG_ICD.map((r) => [`DRUG_${r.deny ? "CONTRA" : "INDIC"}_${r.id}`, r.label])),
   DRUG_SAFETY_ICD: "Thuốc có chống chỉ định với bệnh được chẩn đoán (ICD)",
+  DRUG_P0_SOURCE_REVIEW: "Thuốc cần đối chiếu điều kiện ICD, tuổi hoặc thanh toán (nguồn nội bộ)",
   DRUG_SAFETY_AGE: "Độ tuổi không phù hợp sử dụng thuốc",
   DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE: "Kháng sinh ngoại trú cấp nhiều đợt trong quý (cảnh báo chuyên môn)",
   DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION: "Esomeprazol cần đối chiếu điều kiện thanh toán",
@@ -274,6 +276,7 @@ export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }
   ...Object.fromEntries(INTERVALS.map((i) => [`LAB_INTERVAL_${i.id}`, { title: i.label, todo: `${i.basis}. Chỉ sàng lọc, cần hồ sơ điều trị, ngày thực hiện, điều kiện thanh toán và ngoại lệ (kể cả bên mắt với ranibizumab); không xác định tiền.` }])),
   ...Object.fromEntries(NEED_RULES.map((r) => [`LAB_NEED_${r.id}`, { title: r.label, todo: `${r.todo} Chỉ cảnh báo đối chiếu; không xác định tiền từ dữ liệu nhập.` }])),
   ...Object.fromEntries(DRUG_ICD.map((r) => [`DRUG_${r.deny ? "CONTRA" : "INDIC"}_${r.id}`, { title: r.label, todo: (r.extra ? `${r.todo} Quy tắc chỉ hỗ trợ đối chiếu theo ICD (ánh xạ của QARICA): ICD thuộc nhóm chỉ định KHÔNG đồng nghĩa đủ điều kiện thanh toán; còn phải đối chiếu ${r.extra}.` : r.todo) + " Cảnh báo chuyên môn; không tự xác định tiền." }])),
+  DRUG_P0_SOURCE_REVIEW: { title: LAB_DRUG_RULE_CODES.DRUG_P0_SOURCE_REVIEW, todo: "Nguồn nội bộ chưa xác minh: đối chiếu số đăng ký, tên chế phẩm, tuổi, đường dùng, HDSD và căn cứ thanh toán. Không kết luận vi phạm hay số tiền." },
   DRUG_SAFETY_ICD: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_ICD, todo: "Thuốc có chống chỉ định với mã bệnh của ca (PL2, danh mục tương tác thuốc–bệnh). Rà lại chẩn đoán và y lệnh; sửa chỉ định hoặc giải trình nếu có lý do đặc biệt." },
   DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION: { title: LAB_DRUG_RULE_CODES.DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION, todo: "Đối chiếu PL I STT 683 và ghi chú nhóm PPI TT20: HDSD được cấp phép, hướng dẫn điều trị Bộ Y tế hoặc dự phòng loét stress hồi sức. ICD, tuổi và tên giường chỉ là chỉ báo; thiếu dòng giường không chứng minh không nằm hồi sức. Không xác định tiền." },
   DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE: { title: LAB_DRUG_RULE_CODES.DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE, todo: "Nguồn 3 STT 38: danh sách người bệnh ngoại trú cấp kháng sinh từ 2 đợt trong quý để rà soát chuyên môn. Không giảm trừ, không số tiền. Chỉ so các ca có trong file đang rà (không thấy đợt ở file khác)." },
@@ -379,9 +382,10 @@ export function interactionPatientKey(l: ReviewLine): string | null {
   const p = (l.patient_code ?? "").trim().toLowerCase();
   return p && !/^(0+|unknown|null|undefined|n\/a|-)$/.test(p) ? p : null;
 }
+const normalizeInteractionAliases = (s: string): string => s.replace(/\berytromycin\b/g, "erythromycin").replace(/\bhaloperidon\b/g, "haloperidol");
 function checkInteractionGroup(groupLines: ReviewLine[], ingredientIndex: Map<string, string | null>, R: EvidenceRecorder, out: FindingDraft[], crossOnly: boolean): void {
     const interactionLines = groupLines.flatMap(l => {
-      const original = norm(l);
+      const original = normalizeInteractionAliases(norm(l));
       const group = maNhomKind(l.group_code);
       if (group !== "UNKNOWN" && group !== "DRUG") return [];
       if (!isDrugLine(original, l)) return [];
@@ -393,7 +397,7 @@ function checkInteractionGroup(groupLines: ReviewLine[], ingredientIndex: Map<st
         return original ? [{ l, k: original }] : [];
       }
       const ingredient = [...distinct][0];
-      const k = ingredient || original;
+      const k = normalizeInteractionAliases(ingredient || original);
       if (!k) return [];
       if (!l.order_date && (ingredient || group === "DRUG")) R.noData("DRUG_SAFETY_PAIR", "Thiếu ngày y lệnh");
       if (group === "DRUG" && !ingredient && !mapped.length) R.noData("DRUG_SAFETY_PAIR", "Chưa ánh xạ được mã thuốc sang hoạt chất; chỉ đối chiếu tên gốc");
@@ -641,6 +645,22 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
 
     // An toàn thuốc theo dữ liệu tham chiếu dùng chung.
     const drugLines = keyed.filter((x) => isDrugLine(x.k, x.l));
+    for (const { l } of drugLines) {
+      // Require explicit drug classification or a registration number; no DVKT matching by name.
+      if (maNhomKind(l.group_code) !== "DRUG" && !l.registration_number) continue;
+      const keys = [l.drug_facility_code, l.item_code].map(v => (v ?? "").trim().toLowerCase()).filter(Boolean);
+      const mapped = keys.filter(k => ingredientIndex.has(k)).map(k => ingredientIndex.get(k));
+      const distinct = new Set(mapped.filter((v): v is string => typeof v === "string"));
+      const ingredient = mapped.includes(null) || distinct.size !== 1 ? null : [...distinct][0];
+      const review = reviewP0Drug({ ...l, icd: codes.join(";") || null, age_years: lineAge(l) }, ingredient);
+      if (review.status === "NO_REFERENCE") continue;
+      if (review.status === "INSUFFICIENT") R.noData("DRUG_P0_SOURCE_REVIEW", review.reasons.join(" "));
+      else R.ok("DRUG_P0_SOURCE_REVIEW");
+      // Missing identity alone is not a violation and must not become a claim-level finding.
+      if (!review.reasons.length || (!review.sourceRows.length && !review.paymentRows.length)) continue;
+      const payment = review.paymentRows.map(r => `STT ${r.stt}: ${r.condition}`).join("; ");
+      out.push(mk(l, "DRUG_P0_SOURCE_REVIEW", "LOW", `Nguồn nội bộ chưa xác minh — chỉ đối chiếu hồ sơ: ${review.reasons.join(" ")}${payment ? " " + payment : ""}`, null));
+    }
     for (const { l, k } of drugLines) {
       for (const c of DRUG_CONTRA_ICD) {
         if (!c.drugs.some((d) => hasDrug(k, d))) continue;
