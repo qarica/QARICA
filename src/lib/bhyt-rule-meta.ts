@@ -1134,6 +1134,10 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
  "DVKT_KRAS_RECORD": { "topic": "DV_DL", "config": "ma_chuyen_de=DV_DL; nguon_1=6.59; pham_vi=ma_lk; chi_kiem_tra_du_lieu=true" },
  "DVKT_BIOPSY_GUIDANCE": { "topic": "DV_DL", "config": "ma_chuyen_de=DV_DL; nguon_1=3.22,T78:25; pham_vi=ma_lk_ngay_th_yl; chi_kiem_tra_du_lieu=true" },
  "DVKT_ANA_DSDNA_PAIR": { "topic": "DV_DL", "config": "ma_chuyen_de=DV_DL; nguon_1=6.48; pham_vi=ma_lk_ngay_th_yl; chi_kiem_tra_du_lieu=true" },
+ "DVKT_REHAB_HAND_VISIT_CAP": {
+  "topic": "DV_SQ",
+  "config": "DM2_muc_35_tham_chieu_noi_bo; doi_chieu=lan_ngay_va_ngay_luot; xu_ly=can_doi_chieu_khong_tien"
+ },
  "DVKT_REHAB_DAILY": { "topic": "DV_KC", "config": "ma_chuyen_de=DV_KC; nguon_1=3.7,3.101; pham_vi=ma_lk_ngay_th_yl; don_vi=ma_khac_nhau; tong=6; vltl=4; khac=3" },
  "DVKT_SWALLOW_VISIT_COUNT": { "topic": "DV_KC", "config": "ma_chuyen_de=DV_KC; nguon_1=3.78; pham_vi=ma_lk; don_vi=lan; nguong_doi_chieu=5" },
  "DVKT_SWALLOW_SUPPORT": { "topic": "DV_DL", "config": "ma_chuyen_de=DV_DL; nguon_1=3.78; pham_vi=cung_ca; chi_kiem_tra_du_lieu=true" },

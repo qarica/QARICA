@@ -2,7 +2,7 @@
 
 Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6c998e58e5607e3ba94bbff7be89) · Logic Hash `573eaa1be539e7f0`
 
-[103 mục DVKT](#dvkt) · [321 mã](#rules) · [Tiền giường](#beds) · [Nhật ký duyệt](#log)
+[103 mục DVKT](#dvkt) · [322 mã](#rules) · [Tiền giường](#beds) · [Nhật ký duyệt](#log)
 
 ## Cách sử dụng
 
@@ -80,7 +80,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | 61 | 28 | Kỹ thuật sử dụng nẹp trên gối có khớp háng HKAFO | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 62 | 19 | Kỹ thuật sử dụng tay giả dưới khuỷu/trên khuỷu; Sử dụng chân giả trên gối/dưới gối/tháo khớp háng. | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 63 | 25 | Kỹ thuật tập sử dụng và điều khiển xe lăn | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 64 | 35 | Kỹ thuật tập tay và bàn tay cho người bệnh liệt nửa người và liệt tủy | — | Một lần/ngày, 30 ngày/lượt KCB. |
+| 64 | 35 | Kỹ thuật tập tay và bàn tay cho người bệnh liệt nửa người và liệt tủy | DVKT_REHAB_HAND_VISIT_CAP | Một lần/ngày, 30 ngày/lượt KCB. |
 | 65 | 108 | Làm lại thành âm đạo, tầng sinh môn | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 66 | 104 | Lập trình máy tạo nhịp tim | DVKT_PAIR_PACEMAKER_PROGRAMMING_WITH_ECG | Cùng thời điểm. |
 | 67 | 3 | Lọc máu hấp phụ bằng quả lọc resin | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
@@ -303,6 +303,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DVKT_PARALLEL_STAFF | Cùng lượt có nhiều dịch vụ khác nhân sự trùng phút thực hiện | — | Đối chiếu | 1 | Chờ |
 | DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY | Hút dẫn lưu màng phổi áp lực âm liên tục quá 1 lần trong ngày y lệnh | — | Đối chiếu | 1 | Chờ |
 | DVKT_REHAB_DAILY | Phục hồi chức năng — đối chiếu số kỹ thuật khác nhau trong ngày | 18 | Đối chiếu | 1 | Chờ |
+| DVKT_REHAB_HAND_VISIT_CAP | Tập tay và bàn tay — đối chiếu số lần/ngày và số ngày/lượt | 35 | Đối chiếu | 1 | Chờ |
 | DVKT_RESP_BED_DAYS | Thở máy và oxy — đối chiếu thời lượng với ngày giường | — | Đối chiếu | 1 | Chờ |
 | DVKT_SEX_MISMATCH | DVKT không phù hợp giới tính | — | Đối chiếu | 1 | Chờ |
 | DVKT_SLEEP_SUPPORT | Đo đa ký hô hấp — đối chiếu mã G47.3 về ngừng thở khi ngủ | 9 | Đối chiếu | 1 | Chờ |
