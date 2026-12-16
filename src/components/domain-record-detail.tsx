@@ -182,9 +182,13 @@ export async function DomainRecordDetail({ recordType, recordId }: { recordType:
     const { data: row } = await supabase.from("assessment_rounds").select("id,round_type,start_date,submission_deadline,review_deadline,finalization_date,workflow_status").eq("record_id", recordId).maybeSingle();
     if (row) {
       const criteria = await countRows(supabase, "assessment_round_criteria", "assessment_round_id", row.id);
-      const { data: assessments } = await supabase.from("criterion_assessments").select("workflow_status").eq("assessment_round_id", row.id);
-      const completed = (assessments ?? []).filter((a: any) => ["FINALIZED","COMPLETED","APPROVED"].includes(a.workflow_status)).length;
-      sections.push({ title: "Đợt tự đánh giá", metrics: [{ label: "Tiêu chí trong phạm vi", value: criteria }, { label: "Phiếu đánh giá", value: assessments?.length ?? 0 }, { label: "Đã chốt", value: completed }], fields: [
+      // Đếm bằng count exact để không bị giới hạn 1000 dòng mặc định của PostgREST.
+      const [assessmentCount, completedRes] = await Promise.all([
+        countRows(supabase, "criterion_assessments", "assessment_round_id", row.id),
+        supabase.from("criterion_assessments").select("*", { count: "exact", head: true }).eq("assessment_round_id", row.id).in("workflow_status", ["FINALIZED","COMPLETED","APPROVED"]),
+      ]);
+      const completed = completedRes.count ?? 0;
+      sections.push({ title: "Đợt tự đánh giá", metrics: [{ label: "Tiêu chí trong phạm vi", value: criteria }, { label: "Phiếu đánh giá", value: assessmentCount }, { label: "Đã chốt", value: completed }], fields: [
         { label: "Loại đợt", value: roundTypeLabel(row.round_type) }, { label: "Trạng thái", value: row.workflow_status, kind: "status" }, { label: "Bắt đầu", value: row.start_date, kind: "date" }, { label: "Hạn đơn vị nộp", value: row.submission_deadline, kind: "date" }, { label: "Hạn rà soát", value: row.review_deadline, kind: "date" }, { label: "Ngày chốt", value: row.finalization_date, kind: "date" }
       ]});
     }

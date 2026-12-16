@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 export type RecordEvidenceItem = {
@@ -66,6 +66,12 @@ export function RecordCollaborationClient({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [comment, setComment] = useState("");
+  const [notice, setNotice] = useState("");
+  // Hiện ngay minh chứng vừa lưu, không phải chờ trang tải lại; khi máy chủ trả danh sách mới thì dùng danh sách đó.
+  const [recentEvidence, setRecentEvidence] = useState<RecordEvidenceItem[]>([]);
+  const [, startRefresh] = useTransition();
+  useEffect(() => { setRecentEvidence((list) => list.filter((item) => !evidence.some((row) => row.id === item.id))); }, [evidence]);
+  const evidenceList = [...recentEvidence.filter((item) => !evidence.some((row) => row.id === item.id)), ...evidence];
   const isActive = lifecycleStatus === "ACTIVE";
 
   async function submitEvidence(event: FormEvent<HTMLFormElement>) {
@@ -77,14 +83,25 @@ export function RecordCollaborationClient({
       setError("Vui lòng chọn file minh chứng.");
       return;
     }
-    setBusy(true); setError("");
+    setBusy(true); setError(""); setNotice("");
     try {
       const response = await fetch(`/api/records/${recordId}/evidence`, { method: "POST", body: data });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Không tải được minh chứng.");
+      if (result.evidence_id) {
+        setRecentEvidence((list) => [{
+          id: String(result.evidence_id),
+          title: String(result.title || file.name),
+          original_file_name: result.file_name ? String(result.file_name) : file.name,
+          file_size: file.size,
+          validity_status: "PENDING",
+          uploaded_at: new Date().toISOString(),
+        }, ...list]);
+      }
       form.reset();
       setUploadOpen(false);
-      router.refresh();
+      setNotice("Đã lưu minh chứng.");
+      startRefresh(() => router.refresh());
     } catch (err) {
       setError(err instanceof Error ? err.message : "Không tải được minh chứng.");
     } finally { setBusy(false); }
@@ -120,8 +137,9 @@ export function RecordCollaborationClient({
     {uploadOpen ? <form className="rc-form" onSubmit={submitEvidence}><div className="rc-form-grid"><label>Tiêu đề minh chứng<input name="title" placeholder="Nếu để trống sẽ dùng tên file" /></label><label>File minh chứng<input ref={fileRef} name="file" type="file" required /></label></div><div className="rc-form-buttons"><button className="button tertiary" type="button" onClick={() => setUploadOpen(false)}>Đóng</button><button className="button" disabled={busy} type="submit">{busy ? "Đang tải…" : "Lưu minh chứng"}</button></div></form> : null}
     {commentOpen ? <form className="rc-form" onSubmit={submitComment}><label>Nội dung trao đổi<textarea value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Ghi rõ việc cần phối hợp, phản hồi hoặc quyết định nghiệp vụ…" required /></label><div className="rc-form-buttons"><button className="button tertiary" type="button" onClick={() => setCommentOpen(false)}>Đóng</button><button className="button" disabled={busy} type="submit">{busy ? "Đang lưu…" : "Lưu trao đổi"}</button></div></form> : null}
     {error ? <div className="rc-error">{error}</div> : null}
+    {notice && !error ? <div className="alert success" style={{ margin: "0 19px 12px" }}>{notice}</div> : null}
     <div className="rc-grid">
-      <div className="rc-box"><div className="rc-box-head"><strong>Minh chứng liên kết</strong><span className="rc-count">{evidence.length}</span></div><div className="rc-list">{evidence.length ? evidence.map((item) => <div className="rc-evidence" key={item.id}><div><div className="rc-name">{item.title}</div><div className="rc-meta">{item.original_file_name || "Tài liệu"} · {fmtBytes(item.file_size)} · {fmtDateTime(item.uploaded_at)}</div><span className="rc-status">{evidenceLabel(item.validity_status)}</span></div><a className="button tertiary small" href={`/api/evidence/${item.id}/download`} target="_blank" rel="noreferrer">Mở file</a></div>) : <div className="rc-empty">Chưa có minh chứng liên kết với hồ sơ này.</div>}</div></div>
+      <div className="rc-box"><div className="rc-box-head"><strong>Minh chứng liên kết</strong><span className="rc-count">{evidenceList.length}</span></div><div className="rc-list">{evidenceList.length ? evidenceList.map((item) => <div className="rc-evidence" key={item.id}><div><div className="rc-name">{item.title}</div><div className="rc-meta">{item.original_file_name || "Tài liệu"} · {fmtBytes(item.file_size)} · {fmtDateTime(item.uploaded_at)}</div><span className="rc-status">{evidenceLabel(item.validity_status)}</span></div><a className="button tertiary small" href={`/api/evidence/${item.id}/download`} target="_blank" rel="noreferrer">Mở file</a></div>) : <div className="rc-empty">Chưa có minh chứng liên kết với hồ sơ này.</div>}</div></div>
       <div className="rc-box"><div className="rc-box-head"><strong>Trao đổi nghiệp vụ</strong><span className="rc-count">{comments.length}</span></div><div className="rc-list">{comments.length ? comments.map((item) => <div className="rc-comment" key={item.id}><div className="rc-comment-text">{item.comment_text}</div><div className="rc-meta">{item.author_name} · {fmtDateTime(item.created_at)}</div></div>) : <div className="rc-empty">Chưa có trao đổi trong hồ sơ.</div>}</div></div>
     </div>
   </section>;
