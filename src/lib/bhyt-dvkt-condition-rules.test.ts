@@ -87,3 +87,16 @@ describe("LAB_NEED_EGD_WITH_HEART_FAILURE — QĐ 3805/QĐ-BYT (chống chỉ đ
     expect(hit(null)).toHaveLength(0);
   });
 });
+
+describe("LAB_NEED_DOUBLE_LUMEN_TUBE_NO_HEMOPTYSIS — đủ ba nhánh chỉ định theo VBHN 17 Danh mục 2 mục 10", () => {
+  const code = "LAB_NEED_DOUBLE_LUMEN_TUBE_NO_HEMOPTYSIS", tube = "Đặt nội khí quản 2 nòng";
+  const hit = (lines: ReturnType<typeof L>[]) => run(lines).f.filter((x) => x.rule_code === code);
+  it("ho máu → không báo; phẫu thuật lồng ngực / rửa phổi toàn bộ / nội soi màng phổi cùng ca → không báo (trước đây báo nhầm); chỉ ICD không liên quan → báo", () => {
+    expect(hit([L(tube, { icd: "R04.2" })])).toHaveLength(0);
+    expect(hit([L(tube, { icd: "J90" }), L("Phẫu thuật cắt thùy phổi", { icd: "J90" })])).toHaveLength(0);
+    expect(hit([L(tube, { icd: "J84" }), L("Rửa phổi toàn bộ", { icd: "J84" })])).toHaveLength(0);
+    expect(hit([L(tube, { icd: "J90" }), L("Nội soi màng phổi", { icd: "J90" })])).toHaveLength(0);
+    expect(hit([L(tube, { icd: "J20" })]).length).toBeGreaterThan(0);
+    expect(hit([L(tube)])).toHaveLength(0); // thiếu ICD → không kết luận
+  });
+});
