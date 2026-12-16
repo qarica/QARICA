@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { VnDateInput } from "@/components/vn-date-input";
 import { readHisSheets } from "@/lib/bhyt-file-read";
 import { parseStaffRegistrationRows, type StaffRegistration } from "@/lib/bhyt-staff-registration";
+import { adaptRosterRows, parseDeptMapText } from "@/lib/bhyt-staff-roster-adapter";
 
 // Danh sách nhân sự đăng ký KCB BHYT với BHXH (file Excel có cột MA_KHOA, MA_BHXH, MACCHN, THOIGIAN_NGAY, THOIGIAN_TUAN…).
 // Chỉ gửi lên mã định danh nghề nghiệp; họ tên và cột cá nhân khác bị bỏ ngay ở trình duyệt.
@@ -13,6 +14,7 @@ export function BhytStaffRegistrationPanel() {
   const [busy, setBusy] = useState(false);
   const [completeness, setCompleteness] = useState<"FULL" | "PARTIAL" | "UNKNOWN">("UNKNOWN");
   const [asOf, setAsOf] = useState("");
+  const [deptText, setDeptText] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const reload = () => fetch("/api/bhyt-review/staff-registrations").then((r) => r.json()).then((j) => setInfo({ available: !!j.available, count: j.count ?? 0, completeness: j.completeness })).catch(() => setInfo({ available: false, count: 0 }));
   useEffect(() => { void reload(); }, []);
@@ -22,7 +24,16 @@ export function BhytStaffRegistrationPanel() {
     try {
       const sheets = await readHisSheets(file);
       const all = sheets.map((s) => parseStaffRegistrationRows(s.rows));
-      if (!all.some((p) => p.headerFound)) { setMsg({ tone: "error", text: "Không thấy cột MA_KHOA và MA_BHXH/MACCHN trong file. File PDF dạng ảnh cần nhập lại sang Excel." }); return; }
+      if (!all.some((p) => p.headerFound)) {
+        // Mẫu "Quản lý người hành nghề" (khoa bằng tên, lịch bằng chữ): chuyển đổi qua bảng ánh xạ tên khoa → mã khoa HIS do tổ chức khai.
+        const ad = sheets.map((s) => adaptRosterRows(s.rows, { deptMap: parseDeptMapText(deptText), asOf: asOf || undefined }));
+        if (ad.some((a) => a.headerFound)) {
+          const items = ad.flatMap((a) => a.items), issues = ad.flatMap((a) => a.issues), unm = [...new Set(ad.flatMap((a) => a.unmappedDepts))];
+          setPending(items);
+          setMsg({ tone: items.length ? "success" : "error", text: `Mẫu người hành nghề: ${items.length} dòng đăng ký hợp lệ; bỏ ${issues.filter((i) => i.severity === "SKIP").length} dòng, ${issues.filter((i) => i.severity === "WARN").length} cảnh báo${unm.length ? `. Khoa chưa ánh xạ: ${unm.slice(0, 5).join(", ")}${unm.length > 5 ? "…" : ""} (khai ở ô ánh xạ rồi nạp lại)` : ""}${issues.slice(0, 2).map((i) => `; dòng ${i.row}: ${i.reason}`).join("")}. Bấm Lưu để thay danh sách hiện tại.` });
+          if (fileRef.current) fileRef.current.value = "";
+          return;
+        } setMsg({ tone: "error", text: "Không thấy cột MA_KHOA và MA_BHXH/MACCHN trong file. File PDF dạng ảnh cần nhập lại sang Excel." }); return; }
       const items = all.flatMap((p) => p.items);
       const skipped = all.flatMap((p) => p.skipped);
       setPending(items);
@@ -54,6 +65,9 @@ export function BhytStaffRegistrationPanel() {
         <label>Ngày chốt danh sách<VnDateInput value={asOf} onChange={(e) => setAsOf(e.target.value)} /></label>
       </div>
       <p className="subline">Chỉ chọn “Đầy đủ” khi chắc chắn danh sách đủ: khi đó nhân sự vắng trong danh sách, sai khoa hoặc ngoài khung giờ THỰC HIỆN (NGAY_TH_YL; không dùng giờ chỉ định) mới được đưa ra để đối chiếu. Ngoại lệ trực/tăng cường/luân chuyển: thêm cột LOAI_DANG_KY (Trực / Tăng cường / Luân chuyển) và TU_NGAY–DEN_NGAY cho các dòng đó; hệ thống chỉ áp dụng ngoại lệ do bệnh viện khai.</p>
+      <label>Ánh xạ tên khoa → mã khoa HIS (chỉ cần khi nạp mẫu “Quản lý người hành nghề”; mỗi dòng “Tên khoa = MÃ”)
+        <textarea rows={3} value={deptText} onChange={(e) => setDeptText(e.target.value)} placeholder="Khoa Nội = K01" />
+      </label>
       <div className="tc-actions">
         <input ref={fileRef} type="file" accept=".xlsx,.csv" aria-label="Nạp danh sách nhân sự đăng ký KCB BHYT" onChange={(e) => void loadFile(e.target.files?.[0])} />
         <button type="button" className="button primary" disabled={busy || !pending?.length} onClick={save}>Lưu danh sách</button>

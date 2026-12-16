@@ -6,6 +6,7 @@ import { BATCH_KINDS, OBJECT_TYPES, PERIOD_OPTIONAL, isPeriod } from "@/lib/bhyt
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 import { fetchAllRows } from "@/lib/bhyt-async";
 import { buildRunReport } from "@/lib/bhyt-run-report";
+import { sanitizeXmlFieldSummary } from "@/lib/bhyt-xml-field-summary";
 
 // Danh sách lô nhập (kèm số ca) — người xem theo khoa chỉ thấy lô có ca của khoa mình (qua số ca đã lọc theo phạm vi).
 export async function GET(request: Request) {
@@ -99,7 +100,7 @@ export async function PATCH(request: Request) {
     // Dấu vết danh mục dùng cho kiểm tra (số bản ghi tại thời điểm lưu) — ghi vào ảnh chụp cấu hình của báo cáo.
     const catalog: Record<string, number> = {};
     for (const t of ["technique_source_records", "technique_department_approvals", "bhyt_vtyt_catalog"]) { const r = await ctx.admin.from(t).select("id", { count: "exact", head: true }).eq("organization_id", ctx.organizationId); if (!r.error && r.count !== null) catalog[t] = r.count; }
-    const report = buildRunReport({ byRule, coverage, disabledRules: st.map((x) => x.rule_code), integrity, evaluated, config: { hashes: ver?.configHashes ?? [], catalog }, commit: process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || "unknown" });
+    const report = buildRunReport({ byRule, coverage, disabledRules: st.map((x) => x.rule_code), integrity, evaluated, xmlFields: sanitizeXmlFieldSummary(b.xml_fields), config: { hashes: ver?.configHashes ?? [], catalog }, commit: process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || "unknown" });
     const r2 = await ctx.admin.from("bhyt_import_batches").update({ run_report: report }).eq("id", id).eq("organization_id", ctx.organizationId);
     runReportSaved = !r2.error;
   }

@@ -1,5 +1,6 @@
 "use client";
 import { inspectSheet, sheetTable } from "@/lib/bhyt-supplemental";
+import { summarizeXmlInspection } from "@/lib/bhyt-xml-field-summary";
 import { compactEvidence, mergeEvidence, type RuleEvidence } from "@/lib/bhyt-rule-evidence";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NumberedPager as Pager, ResultCount } from "@/components/numbered-pager";
@@ -160,6 +161,8 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       const sheets = await readHisSheets(file);
       const kind = detectFileKind(sheets);
       setDetected(kind);
+      // Kết quả kiểm tra trường XML của lô (chỉ số đếm; kiểm tra chạy tại trình duyệt vì bảng XML có dữ liệu định danh) — lưu cùng báo cáo phạm vi khi ghi vào sổ.
+      const xmlSummary = mode === "commit" ? summarizeXmlInspection(sheets.map(({ sheet, rows }) => { const id = sheetTable(sheet) || (sheets.length === 1 ? sheetTable(file.name) : ""); return id ? inspectSheet(id, rows) : null; })) : null;
       if (mode === "commit" && (kind === "LINES")) { const err = importFieldsError(); if (err) throw new Error(err); }
       if (kind === "TOPICS") { await handleTopics(sheets, file.name, mode); return; }
       if (kind === "RULES") { setProgress(""); await importRules(mode, file); setBusy(false); return; }
@@ -220,7 +223,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       setProgress("");
       if (agg.lines === 0) throw new Error("Không đọc được dòng dữ liệu nào: kiểm tra file có cột Mã ca/Mã HSBA và Mã dịch vụ/thuốc/VTYT.");
       const verdict = ledger.verify();
-      if (batchId) await call("/api/bhyt-review/batches", "PATCH", { id: batchId, rows_checked: agg.lines, by_rule: agg.by_rule, parts: agg.parts, coverage: agg.coverage, integrity: { complete: verdict.complete, reason: verdict.reason } });
+      if (batchId) await call("/api/bhyt-review/batches", "PATCH", { id: batchId, rows_checked: agg.lines, by_rule: agg.by_rule, parts: agg.parts, coverage: agg.coverage, integrity: { complete: verdict.complete, reason: verdict.reason }, xml_fields: xmlSummary ?? undefined });
       if (!verdict.complete) throw new Error(verdict.reason ?? "Chưa xử lý đủ các phần của file.");
       setPreview(agg);
       if (mode === "commit") { setMsg({ tone: "success", text: `Đã ghi ${agg.inserted} ca mới (${agg.duplicates} ca đã có, bỏ qua) từ ${agg.lines.toLocaleString("vi-VN")} dòng.` }); if (fileRef.current) fileRef.current.value = ""; setPreview(null); await Promise.all([load(), loadBatches()]); }

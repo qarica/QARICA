@@ -3,6 +3,7 @@ import { ruleAssurance } from "./bhyt-rule-assurance";
 import { RULE_LEGAL, legalStatusOfBases } from "./bhyt-rule-legal";
 import { hash32, logicHash, ruleMasterVersion as computeRuleMasterVersion } from "./bhyt-rule-version";
 import type { RuleEvidence } from "./bhyt-rule-evidence";
+import type { XmlFieldSummary } from "./bhyt-xml-field-summary";
 import { CROSS_PATIENT_RULES, RESULT_STATUSES, type ResultStatus } from "./bhyt-coverage";
 
 /** Báo cáo phạm vi kiểm tra của MỘT lô: mỗi quy tắc ở đúng một trong sáu trạng thái (mức quy tắc), kèm lý do. Lưu cùng lô để xem lại, không tính lại từ danh mục hiện hành. */
@@ -19,6 +20,8 @@ export type RunReport = {
   rule_master: { version: string; rules_total: number; rules_with_evaluation: number; commit: string; config_version: string; logic_hash: string; /** ảnh chụp cấu hình đã dùng (băm nội dung + dấu vết danh mục) để truy vết */ config_snapshot: { hashes: string[]; catalog: Record<string, string | number>; disabled_rules: number; reference_missing_rules: number } };
   /** Đối soát các phần của lần nhập; complete=false → mọi quy tắc không có phát hiện hiển thị INSUFFICIENT_DATA, không PASS. */
   integrity?: { complete: boolean; reason?: string };
+  /** Kết quả kiểm tra 128 trường XML của lô (chỉ số đếm theo bảng/trường; kiểm tra chạy ở trình duyệt). Không có = lô không kèm bảng XML. */
+  xml_fields?: XmlFieldSummary;
 };
 
 /** Khóa thiếu dữ liệu → mã quy tắc bị ảnh hưởng (chỉ những ánh xạ đã biết chắc; khóa khác chỉ hiển thị ở mức lô). */
@@ -42,6 +45,7 @@ export function buildRunReport(i: {
   coverage: { reference_missing: { rule_codes: string[]; reason: string }[]; insufficient_data: { key: string; count: number; reason: string }[] } | null | undefined;
   disabledRules?: string[];
   integrity?: { complete: boolean; reason?: string };
+  xmlFields?: XmlFieldSummary | null;
   /** Bằng chứng thực thi ghi tại nơi quy tắc chạy (applicable/evaluated/passed/failed/insufficient/reference_missing/skipped). Thiếu khóa = chưa có bằng chứng → không PASS. */
   evaluated?: Record<string, RuleEvidence>;
   /** SHA commit của mã đã chạy (do máy chủ truyền vào; không có → "unknown"). */
@@ -81,5 +85,5 @@ export function buildRunReport(i: {
   const refMissingCodes = [...new Set((i.coverage?.reference_missing ?? []).flatMap((g) => g.rule_codes))].sort();
   const cfg = { hashes: [...(i.config?.hashes ?? [])].sort(), catalog: i.config?.catalog ?? {} };
   const configVersion = hash32(JSON.stringify([[...disabled].sort(), refMissingCodes, cfg.hashes, Object.entries(cfg.catalog).sort()]));
-  return { version: 1, rule_master: { version: computeRuleMasterVersion(cat), rules_total: cat.length, rules_with_evaluation: withEval, commit: i.commit || "unknown", config_version: configVersion, logic_hash: logicHash(), config_snapshot: { hashes: cfg.hashes, catalog: cfg.catalog, disabled_rules: disabled.size, reference_missing_rules: refMissingCodes.length } }, generated_at: (i.now ?? new Date()).toISOString(), rules_total: cat.length, statuses, legal, rules, insufficient_data: i.coverage?.insufficient_data ?? [], reference_missing: i.coverage?.reference_missing ?? [], disabled: [...disabled], ...(i.integrity ? { integrity: i.integrity } : {}) };
+  return { version: 1, rule_master: { version: computeRuleMasterVersion(cat), rules_total: cat.length, rules_with_evaluation: withEval, commit: i.commit || "unknown", config_version: configVersion, logic_hash: logicHash(), config_snapshot: { hashes: cfg.hashes, catalog: cfg.catalog, disabled_rules: disabled.size, reference_missing_rules: refMissingCodes.length } }, generated_at: (i.now ?? new Date()).toISOString(), rules_total: cat.length, statuses, legal, rules, insufficient_data: i.coverage?.insufficient_data ?? [], reference_missing: i.coverage?.reference_missing ?? [], disabled: [...disabled], ...(i.integrity ? { integrity: i.integrity } : {}), ...(i.xmlFields ? { xml_fields: i.xmlFields } : {}) };
 }
