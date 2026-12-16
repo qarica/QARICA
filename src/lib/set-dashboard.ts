@@ -24,6 +24,7 @@ export type DashRow = {
   riskConseq: string;
   riskLevel: string;
   bonus?: boolean;           // tiêu chí điểm thưởng (vd C1 của 48TC): cộng riêng, không tính vào điểm chuẩn
+  weight?: number;           // hệ số khi tính điểm/mức trung bình (QĐ 6858: chương C3, C5 = 2); tiểu mục mang hệ số của tiêu chí cha
 };
 
 export type Counts = { total: number; pass: number; fail: number; na: number; pending: number };
@@ -90,8 +91,12 @@ export function ladderFromRows(rows: DashRow[]) {
     criterion: r.standardCode, level: r.level as number,
     result: ((!r.applicable ? "NA" : (r.leveled === "PASS" || r.leveled === "FAIL" || r.leveled === "NA") ? r.leveled : null) as LadderResult),
   }));
-  const byCode = new Map(rows.map(r => [r.standardCode, r]));
-  return summarizeLadder(items, c => { const r = byCode.get(c); return r ? chapterKey(r) : "Chung"; });
+  // Dòng tiêu chí (không phải tiểu mục) trong đợt: mức nhập tay 1–5, dùng khi tiêu chí không có tiểu mục.
+  const fixed = new Map<string, number | null>();
+  for (const r of rows) if (r.level == null && r.applicable && !r.bonus) fixed.set(r.standardCode || r.code, r.score);
+  const byCode = new Map<string, DashRow>();
+  for (const r of rows) { const k = r.level == null ? (r.standardCode || r.code) : r.standardCode; if (k && !byCode.has(k)) byCode.set(k, r); }
+  return summarizeLadder(items, c => { const r = byCode.get(c); return r ? chapterKey(r) : "Chung"; }, { fixed, weightOf: c => byCode.get(c)?.weight ?? 1 });
 }
 
 // Bộ chấm điểm (83TC/48TC): điểm trung bình theo chương, % so với điểm tối đa, phân bố điểm.
@@ -100,10 +105,15 @@ export type ScoreGroup = { key: string; criteria: number; scored: number; avg: n
 export type BonusSummary = { criteria: number; scored: number; points: number; maxPoints: number };
 export function scoreBreakdown(rows: DashRow[], keyOf: (r: DashRow) => string = chapterKey): { groups: ScoreGroup[]; overall: ScoreGroup; bonus: BonusSummary } {
   const build = (key: string, list: DashRow[]): ScoreGroup => {
-    const dist: Record<number, number> = {}; let sum = 0, max = 0, n = 0, maxAll = 0;
+    // Điểm trung bình có trọng số: Σ(điểm × hệ số) / Σ hệ số của tiêu chí đã chấm (QĐ 6858 mục 10.3; hệ số mặc định 1).
+    const dist: Record<number, number> = {}; let sum = 0, n = 0, maxAll = 0, wSum = 0, wTot = 0, wMax = 0;
     for (const r of list) if (r.applicable) maxAll += r.maxScore ?? 5;
-    for (const r of list) if (r.applicable && r.score != null) { n++; sum += r.score; max += r.maxScore ?? 5; dist[r.score] = (dist[r.score] ?? 0) + 1; }
-    return { key, criteria: list.filter(r => r.applicable).length, scored: n, avg: n ? sum / n : null, pctOfMax: max ? sum / max : null, dist, points: sum, maxPoints: maxAll };
+    for (const r of list) if (r.applicable && r.score != null) {
+      const w = r.weight || 1;
+      n++; sum += r.score; wSum += r.score * w; wTot += w; wMax += (r.maxScore ?? 5) * w;
+      dist[r.score] = (dist[r.score] ?? 0) + 1;
+    }
+    return { key, criteria: list.filter(r => r.applicable).length, scored: n, avg: wTot ? wSum / wTot : null, pctOfMax: wMax ? wSum / wMax : null, dist, points: sum, maxPoints: maxAll };
   };
   const base = rows.filter(r => !r.bonus);
   const bonusRows = rows.filter(r => r.bonus && r.applicable);

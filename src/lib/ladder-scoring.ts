@@ -36,21 +36,31 @@ export type LadderGroupSummary = { key: string; criteria: number; assessed: numb
 export type LadderSummary = { criteria: LadderCriterion[]; overall: LadderGroupSummary; groups: LadderGroupSummary[]; provisional: boolean };
 
 const emptyDist = (): Record<1 | 2 | 3 | 4 | 5, number> => ({ 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 });
-function summarizeGroup(key: string, list: LadderCriterion[]): LadderGroupSummary {
-  const dist = emptyDist(); let sum = 0, n = 0;
-  for (const c of list) if (c.level != null) { dist[c.level as 1 | 2 | 3 | 4 | 5]++; sum += c.level; n++; }
-  return { key, criteria: list.length, assessed: n, avg: n ? sum / n : null, dist };
+// Mức trung bình có trọng số (QĐ 6858 mục 10.2–10.3: điểm chương C3, C5 nhân hệ số 2; mẫu số cộng thêm
+// số tiêu chí C3, C5 có mức). Không truyền weightOf thì mọi tiêu chí hệ số 1.
+function summarizeGroup(key: string, list: LadderCriterion[], weightOf: (criterion: string) => number = () => 1): LadderGroupSummary {
+  const dist = emptyDist(); let sum = 0, n = 0, w = 0;
+  for (const c of list) if (c.level != null) { const k = weightOf(c.criterion) || 1; dist[c.level as 1 | 2 | 3 | 4 | 5]++; sum += c.level * k; w += k; n++; }
+  return { key, criteria: list.length, assessed: n, avg: w ? sum / w : null, dist };
 }
 
 // groupOf: nhóm tổng hợp của một tiêu chí (ví dụ chương A1, B2…).
-export function summarizeLadder(items: LadderItem[], groupOf: (criterion: string) => string): LadderSummary {
+// fixed: tiêu chí không có tiểu mục trong đợt (vd C4.5, C4.6, C5.1 hoặc đợt cũ chỉ lưu mức tiêu chí) — dùng mức nhập tay,
+// null = chưa nhập. Tiêu chí đã có tiểu mục thì luôn tính theo bậc thang, bỏ qua mức nhập tay.
+export type LadderOptions = { weightOf?: (criterion: string) => number; fixed?: Map<string, number | null> };
+export function summarizeLadder(items: LadderItem[], groupOf: (criterion: string) => string, opts: LadderOptions = {}): LadderSummary {
   const byCrit = new Map<string, LadderItem[]>();
   for (const i of items) (byCrit.get(i.criterion) ?? byCrit.set(i.criterion, []).get(i.criterion)!).push(i);
-  const criteria: LadderCriterion[] = [...byCrit.entries()]
-    .sort((a, b) => a[0].localeCompare(b[0], "en", { numeric: true }))
-    .map(([criterion, list]) => ({ criterion, ...ladderLevel(list) }));
+  const fromItems: LadderCriterion[] = [...byCrit.entries()].map(([criterion, list]) => ({ criterion, ...ladderLevel(list) }));
+  const fromFixed: LadderCriterion[] = [...(opts.fixed ?? new Map<string, number | null>()).entries()]
+    .filter(([criterion]) => !byCrit.has(criterion))
+    .map(([criterion, lv]) => {
+      const level = lv != null && Number.isFinite(lv) ? Math.min(5, Math.max(1, Math.round(lv))) : null;
+      return { criterion, level, complete: level != null, pending: level == null ? 1 : 0, fail: 0, pass: 0, na: 0 };
+    });
+  const criteria = [...fromItems, ...fromFixed].sort((a, b) => a.criterion.localeCompare(b.criterion, "en", { numeric: true }));
   const byGroup = new Map<string, LadderCriterion[]>();
   for (const c of criteria) { const g = groupOf(c.criterion); (byGroup.get(g) ?? byGroup.set(g, []).get(g)!).push(c); }
-  const groups = [...byGroup.entries()].map(([k, l]) => summarizeGroup(k, l));
-  return { criteria, overall: summarizeGroup("ALL", criteria), groups, provisional: criteria.some(c => !c.complete) };
+  const groups = [...byGroup.entries()].map(([k, l]) => summarizeGroup(k, l, opts.weightOf));
+  return { criteria, overall: summarizeGroup("ALL", criteria, opts.weightOf), groups, provisional: criteria.some(c => !c.complete) };
 }
