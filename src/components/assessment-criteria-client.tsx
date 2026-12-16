@@ -265,7 +265,7 @@ export function AssessmentCriteriaClient({
                 {row.leveled==="FAIL"?<>
                   <label><span>Tần suất xảy ra</span><select disabled={!editable||busyId===row.id} value={row.riskFreq||""} onChange={e=>change(row.id,{riskFreq:e.target.value})}><option value="">— chọn —</option>{FREQ.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
                   <label><span>Hậu quả nếu xảy ra</span><select disabled={!editable||busyId===row.id} value={row.riskConseq||""} onChange={e=>change(row.id,{riskConseq:e.target.value})}><option value="">— chọn —</option>{CONSEQ.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
-                  {row.riskLevel?<div className="wide"><strong>Mức nguy cơ: {RISK_VI[row.riskLevel]||row.riskLevel}</strong>{row.riskLevel==="HIGH"||row.riskLevel==="VERY_HIGH"?<span className="tiny" style={{color:"#b91c1c",marginLeft:8}}>Nguy cơ Cao/Rất cao: chặn xếp hạng (mục 5.2)</span>:null}</div>:null}
+                  {row.riskLevel?<div className="wide"><strong>Mức nguy cơ: {RISK_VI[row.riskLevel]||row.riskLevel}</strong>{row.riskLevel==="HIGH"||row.riskLevel==="VERY_HIGH"?<span className="tiny" style={{color:"#b91c1c",marginLeft:8}}>Nguy cơ Cao/Rất cao: tiêu chí tính Không đạt, cần ưu tiên khắc phục</span>:null}</div>:null}
                 </>:null}
               </>
               :<>

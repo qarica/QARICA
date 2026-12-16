@@ -50,11 +50,19 @@ describe("xếp hạng (5.4)", () => {
     const l3bad = [...many("1.1.1", 1, 5, 0), ...many("1.1.1", 2, 5, 0), ...many("1.1.1", 3, 7, 3)];
     expect(rankHospital(l3bad).tier).toBe("ADVANCED");
   });
-  it("Không đạt Cao/Rất cao chặn mức dù tỷ lệ còn trong ngưỡng", () => {
+  it("Không đạt Cao/Rất cao chỉ làm tiêu chí đó Không đạt và được cảnh báo, không tự chặn mức", () => {
     const items = [...many("1.1.1", 1, 99, 0), mk("1.1.1", 1, "FAIL", { risk: "VERY_HIGH" })];
     const r = rankHospital(items);
+    expect(r.tier).toBe("STANDARD");
+    expect(r.perStandard[0].l1.fail).toBe(1);
+    expect(r.highRiskWarnings).toEqual([{ standard: "1.1.1", count: 1 }]);
+  });
+  it("Đạt nhưng nguy cơ Cao bị tính Không đạt và vẫn vào tỷ lệ", () => {
+    const items = [...many("1.1.1", 1, 9, 0), mk("1.1.1", 1, "PASS", { risk: "HIGH" })];
+    const r = rankHospital(items);
+    expect(r.perStandard[0].l1.fail).toBe(1);
     expect(r.tier).toBe("NONE");
-    expect(r.blockers[0].standards).toEqual(["1.1.1"]);
+    expect(r.highRiskWarnings[0].count).toBe(1);
   });
   it("còn chưa đánh giá thì kết quả là tạm tính; Không áp dụng không tính vào mẫu số", () => {
     const items = [...many("1.1.1", 1, 10, 0), mk("1.1.1", 1, null), mk("1.1.1", 1, "NA")];

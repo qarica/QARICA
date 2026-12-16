@@ -60,7 +60,8 @@ function tally(items: CriterionInput[], levels: number[], t: Thresholds): Tally 
   return out;
 }
 const meets = (x: Tally, minPass: number, maxFail: number) =>
-  x.applicable === 0 || (x.pass / x.applicable >= minPass && x.fail / x.applicable <= maxFail && x.highRiskFail === 0);
+  x.applicable === 0 || (x.pass / x.applicable >= minPass && x.fail / x.applicable <= maxFail);
+// Lỗi nguy cơ Cao/Rất cao chỉ làm chính tiêu chí đó Không đạt (đã tính trong tỷ lệ), không tự chặn cả mức: chỉ cảnh báo.
 
 export type QualityTier = "NONE" | "STANDARD" | "ADVANCED" | "EXCELLENT";
 export type StandardEval = { standard: string; l1: Tally; l2: Tally; l3: Tally; standardOk: boolean; advancedOk: boolean; excellentOk: boolean };
@@ -70,6 +71,7 @@ export type RankingResult = {
   pending: number;
   perStandard: StandardEval[];
   blockers: { tier: Exclude<QualityTier, "NONE">; standards: string[] }[]; // tiêu chuẩn cản từng mức
+  highRiskWarnings: { standard: string; count: number }[]; // tiêu chí Không đạt có nguy cơ Cao/Rất cao (cảnh báo, không chặn mức)
 };
 
 // 5.4: ngưỡng áp cho TỪNG tiêu chuẩn; bệnh viện đạt mức khi mọi tiêu chuẩn áp dụng đều đạt.
@@ -81,7 +83,7 @@ export function rankHospital(items: CriterionInput[], t: Thresholds = DEFAULT_TH
     const l1 = tally(list, [1], t), l2 = tally(list, [2], t), l3 = tally(list, [3], t), l12 = tally(list, [1, 2], t);
     const standardOk = meets(l1, t.minPass, t.maxFail);
     const advancedOk = meets(l12, t.minPass, t.maxFail);
-    const excellentOk = l12.fail === 0 && l12.pending === 0 && l12.highRiskFail === 0 && meets(l3, t.excellentL3Pass, t.excellentL3MaxFail);
+    const excellentOk = l12.fail === 0 && l12.pending === 0 && meets(l3, t.excellentL3Pass, t.excellentL3MaxFail);
     perStandard.push({ standard, l1, l2, l3, standardOk, advancedOk, excellentOk });
   }
   const bad = (k: "standardOk" | "advancedOk" | "excellentOk") => perStandard.filter(s => !s[k]).map(s => s.standard);
@@ -94,7 +96,10 @@ export function rankHospital(items: CriterionInput[], t: Thresholds = DEFAULT_TH
   if (perStandard.length && !bad("standardOk").length) tier = "STANDARD";
   if (tier === "STANDARD" && hasL2 && !bad("advancedOk").length) tier = "ADVANCED";
   if (tier === "ADVANCED" && hasL3 && !bad("excellentOk").length) tier = "EXCELLENT";
-  return { tier, provisional: pending > 0, pending, perStandard, blockers };
+  const highRiskWarnings = perStandard
+    .map(s => ({ standard: s.standard, count: s.l1.highRiskFail + s.l2.highRiskFail + s.l3.highRiskFail }))
+    .filter(w => w.count > 0);
+  return { tier, provisional: pending > 0, pending, perStandard, blockers, highRiskWarnings };
 }
 
 export const TIER_LABEL: Record<QualityTier, string> = { NONE: "Chưa đạt mức Tiêu chuẩn", STANDARD: "Mức Chất lượng Tiêu chuẩn", ADVANCED: "Mức Chất lượng Nâng cao", EXCELLENT: "Mức Chất lượng Xuất sắc" };
