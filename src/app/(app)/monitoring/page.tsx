@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { KpiCard } from "@/components/kpi-card";
+import { NO_DATA_TEXT } from "@/lib/no-data";
 import { MeasureWorkspaceBar } from "@/components/measure-workspace-bar";
 import { MonitoringClient } from "@/components/monitoring-client";
 import { PageHeader } from "@/components/page-header";
@@ -96,8 +97,8 @@ export default async function MonitoringPage({ searchParams }: { searchParams: P
     <MeasureWorkspaceBar active={tab} year={year}/>
     {firstError ? <div className="alert error">Một phần dữ liệu chưa tải được: {firstError.message}</div> : null}
     <section className="tqm-kpis">
-      <KpiCard icon="badge-check" tone="green" label="Tỷ lệ mục đạt" value={`${passPct}%`} caption={`${allPass}/${allScored || 0} mục được chấm đạt`} href="/monitoring?tab=analytics" active={tab==="analytics"} />
-      <KpiCard icon="check-square" tone="blue" label="Hoàn thành đợt giám sát" value={`${completionPct}%`} caption={`${done}/${monitoringRows.length} đợt đã xác nhận/đóng`} />
+      <KpiCard icon="badge-check" tone="green" label="Tỷ lệ mục đạt" value={allScored ? `${passPct}%` : NO_DATA_TEXT} caption={allScored ? `${allPass}/${allScored} mục được chấm đạt` : "Chưa có mục nào được chấm"} href="/monitoring?tab=analytics" active={tab==="analytics"} />
+      <KpiCard icon="check-square" tone="blue" label="Hoàn thành đợt giám sát" value={monitoringRows.length ? `${completionPct}%` : NO_DATA_TEXT} caption={monitoringRows.length ? `${done}/${monitoringRows.length} đợt đã xác nhận/đóng` : "Chưa có đợt giám sát nào"} />
       <KpiCard icon="calendar-days" tone="purple" label="Lượt giám sát năm" value={monitoringRows.length} caption="Tổng đợt không bị hủy" />
       {/* Ô "Cần xử lý" (tổng) đã gộp: đúng bằng tổng 4 ô giai đoạn Cần kiểm / Đang kiểm / Chờ kiểm lại / Chờ QLCL ngay bên dưới. */}
     </section>

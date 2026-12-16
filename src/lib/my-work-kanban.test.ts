@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { WORK_KANBAN_COLUMNS, addDaysIso, daysOverdue, groupWorkRows, workKanbanColumn } from "./my-work-kanban";
+import { WORK_KANBAN_COLUMNS, addDaysIso, daysOverdue, groupWorkRows, isOpenOverdue, workKanbanColumn } from "./my-work-kanban";
 
 const TODAY = "2026-11-27";
 const row = (over: Partial<{ dueDate: string | null; completedAt: string | null; isDone: boolean; isOverdue: boolean; followup: unknown; id: string }> = {}) => ({ id: "x", dueDate: null, completedAt: null, isDone: false, isOverdue: false, followup: null, ...over });
@@ -88,5 +88,17 @@ describe("bố cục Kanban: mọi cột đều thấy được, không phải c
     expect(page).toContain(".kb-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(172px,1fr))");
     expect(page).not.toMatch(/\.kb-board\{[^}]*overflow-x:auto/);
     expect(page).toContain("@media(max-width:640px){.tqm-my-work .kb-board{grid-template-columns:1fr}}");
+  });
+});
+
+describe("isOpenOverdue (đếm Quá hạn khớp Lịch công tác)", () => {
+  it("tính cả việc quá hạn đang chờ phản hồi, bỏ việc đã xong và việc chưa tới hạn", () => {
+    const waiting = row({ followup: { state: "WAITING" }, dueDate: "2026-11-01", isOverdue: true });
+    expect(workKanbanColumn(waiting, TODAY)).toBe("WAITING");
+    expect(isOpenOverdue(waiting, TODAY)).toBe(true);
+    expect(isOpenOverdue(row({ dueDate: "2026-11-26" }), TODAY)).toBe(true);
+    expect(isOpenOverdue(row({ dueDate: TODAY }), TODAY)).toBe(false);
+    expect(isOpenOverdue(row({ dueDate: null }), TODAY)).toBe(false);
+    expect(isOpenOverdue(row({ isDone: true, dueDate: "2026-01-01", isOverdue: true }), TODAY)).toBe(false);
   });
 });

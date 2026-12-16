@@ -341,7 +341,7 @@ export default async function QualityCalendarPage({ searchParams }: { searchPara
     });
   }
 
-  for (const reminder of (remindersRes.data ?? []) as any[]) { if (!reminder.due_at) continue; const date=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Ho_Chi_Minh"}).format(new Date(reminder.due_at)); const open=reminder.status==="OPEN"; events.push({id:`reminder:${reminder.id}`,date,title:reminder.title,subtitle:"Nhắc việc cá nhân",href:"/tasks",kind:"REMINDER",tone:!open?"success":date<today?"danger":date===today?"warning":"neutral"}); }
+  for (const reminder of (remindersRes.data ?? []) as any[]) { if (!reminder.due_at) continue; const date=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Ho_Chi_Minh"}).format(new Date(reminder.due_at)); const open=reminder.status==="OPEN"; events.push({id:`reminder:${reminder.id}`,date,title:reminder.title,subtitle:"Nhắc việc cá nhân",href:`/tasks?tab=REMINDER&focus=p-${reminder.id}#work-p-${reminder.id}`,kind:"REMINDER",tone:!open?"success":date<today?"danger":date===today?"warning":"neutral"}); }
 
   // Hạng mục dự án triển khai EMR có hạn - hiển thị chung trong lịch QLCL
   // thay vì chỉ nằm riêng ở menu EMR, theo yêu cầu "vừa phụ trách QLCL vừa

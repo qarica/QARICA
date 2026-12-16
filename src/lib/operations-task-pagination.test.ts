@@ -19,7 +19,9 @@ describe("Operations /tasks pagination", () => {
 
   it("guards the page query before calculating row slices", () => {
     expect(source).toContain("Number.isSafeInteger(requestedPage)&&requestedPage>0?requestedPage:1");
-    expect(source).toContain("const currentPage=Math.min(page,totalPages)");
+    expect(source).toContain("const currentPage=Math.min(focusPage,totalPages)");
+    // ?focus=<key> (bấm nhắc việc trên Lịch công tác) chỉ đổi sang trang chứa việc đó, vẫn qua Math.min.
+    expect(source).toContain("const focusPage=focusIdx>=0?Math.floor(focusIdx/PAGE_SIZE)+1:page;");
     // weekScoped = searched further narrowed by the optional ?week= filter
     // (defaults to searched unchanged when no week is selected) - see
     // tasks-week-filter.test.ts for that filter's own coverage.

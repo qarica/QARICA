@@ -473,7 +473,7 @@ export async function TqmSmartCommandCenter({ year, departmentId = null }: { yea
         </article>
 
         <article className="tqm-smart-priority">
-          <h3>Smart Quality Priority Index</h3>
+          <h3>Chỉ số ưu tiên chất lượng</h3>
           <div className="tqm-priority-number">{priorityIndex}/100</div>
           <p>
             Chỉ số ưu tiên vận hành từ tín hiệu thực tế: sự cố nghiêm trọng, điểm chưa đạt/CAPA,

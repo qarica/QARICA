@@ -316,12 +316,12 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ id:
     </section>
 
     <section className="panel">
-      <div className="panel-title"><div><h2>Sơ đồ Gantt kế hoạch</h2><p>Mốc thời gian lấy trực tiếp từ việc khắc phục; nhiệm vụ không có ngày bắt đầu kế thừa ngày bắt đầu kế hoạch.</p></div><span className="status-badge">{formatDate(program.start_date)} – {formatDate(program.end_date)}</span></div>
+      <div className="panel-title"><div><h2>Sơ đồ tiến độ kế hoạch (Gantt)</h2><p>Mốc thời gian lấy trực tiếp từ việc khắc phục; nhiệm vụ không có ngày bắt đầu kế thừa ngày bắt đầu kế hoạch.</p></div><span className="status-badge">{formatDate(program.start_date)} – {formatDate(program.end_date)}</span></div>
       <div style={{ padding: "0 18px 20px", overflowX: "auto" }}>
         <div style={{ minWidth: 720, display: "grid", gap: 8 }}>
           <div style={{ display: "grid", gridTemplateColumns: "260px 1fr", gap: 12 }}><strong className="tiny">NHIỆM VỤ</strong><div style={{ display: "flex", justifyContent: "space-between" }}><span className="tiny muted">{formatDate(program.start_date)}</span><span className="tiny muted">{formatDate(program.end_date)}</span></div></div>
           {ganttRows.map((x: any) => <div key={`gantt-${x.action_id}`} style={{ display: "grid", gridTemplateColumns: "260px 1fr", gap: 12, alignItems: "center" }}><div style={{ minWidth: 0 }}><Link className="table-link" href={`/tasks/${x.action.record_id}`}>{x.action.title}</Link><div className="subline">{formatDate(x.action.start_date || program.start_date)} – {formatDate(x.action.due_date || x.action.start_date || program.end_date)}</div></div><div style={{ position: "relative", height: 24, borderRadius: 8, background: "#eef3f4", overflow: "hidden" }}><span style={{ position: "absolute", left: `${x.ganttLeft}%`, width: `${x.ganttWidth}%`, top: 4, bottom: 4, borderRadius: 6, background: x.action.is_overdue ? "#b42318" : x.action.workflow_status === "COMPLETED" ? "#15803d" : "#0f5b78" }} /></div></div>)}
-          {!ganttRows.length ? <div className="empty-state">Chưa có nhiệm vụ để hiển thị trên Gantt.</div> : null}
+          {!ganttRows.length ? <div className="empty-state">Chưa có nhiệm vụ để hiển thị trên sơ đồ tiến độ.</div> : null}
         </div>
       </div>
     </section>

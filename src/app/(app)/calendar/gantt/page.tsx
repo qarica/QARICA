@@ -146,7 +146,7 @@ export default async function QualityGanttPage(){
     />
     <NavGroupBar group="calendar" active="/calendar" ariaLabel="Luồng việc Lịch công tác" emptyText="Không có nhiệm vụ kế hoạch nào quá hạn." />
 
-    {firstError?<div className="alert error">Một phần dữ liệu Gantt chưa tải được: {firstError.message}</div>:null}
+    {firstError?<div className="alert error">Một phần dữ liệu sơ đồ tiến độ chưa tải được: {firstError.message}</div>:null}
     <section className="kpi-grid">
       <KpiCard icon="calendar-range" tone="blue" label="Kế hoạch có mốc" value={planCount} caption="Plan trong chu kỳ" />
       <KpiCard icon="workflow" tone="purple" label="Nhiệm vụ có mốc" value={actionCount} caption="Nhiệm vụ năm công tác" />

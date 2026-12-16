@@ -43,6 +43,14 @@ export function workKanbanColumn(row: WorkKanbanRow, today: string): WorkKanbanC
   return "LATER";
 }
 
+/** Quá hạn theo nghĩa đếm/lọc: chưa xong và hạn đã qua, KỂ CẢ việc đang chờ phản hồi.
+ * Kanban vẫn xếp việc đang chờ vào cột Chờ phản hồi, nhưng con số "Quá hạn" phải khớp
+ * với Lịch công tác (lịch tính mọi nhắc việc quá hạn, không trừ việc đang chờ). */
+export function isOpenOverdue(row: WorkKanbanRow, today: string): boolean {
+  if (row.isDone) return false;
+  return !!row.isOverdue || (!!row.dueDate && row.dueDate < today);
+}
+
 export function groupWorkRows<T extends WorkKanbanRow>(rows: T[], today: string): Record<WorkKanbanColumnKey, T[]> {
   const out: Record<WorkKanbanColumnKey, T[]> = { OVERDUE: [], TODAY: [], NEXT7: [], LATER: [], WAITING: [], DONE: [] };
   for (const r of rows) out[workKanbanColumn(r, today)].push(r);
