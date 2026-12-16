@@ -180,6 +180,7 @@ const DRUG_ICD: DrugIcd[] = [
   { id: "PIRACETAM_INJ_NOT_MYOCLONUS", label: "Piracetam tiêm khi không giật rung cơ vỏ não", test: /piracetam/, route: "inj", allow: ["G25.3"], todo: "Quỹ BHYT thanh toán dạng tiêm trong giật rung cơ có nguồn gốc vỏ não.", basis: "TT 30/2018/TT-BYT, TT 20/2022/TT-BYT" },
   { id: "VINPOCETINE_NOT_VASCULAR_DEMENTIA", label: "Vinpocetin tiêm khi không sa sút trí tuệ do mạch", test: /vinpocetin/, route: "inj", allow: ["F01"], todo: "Đối chiếu dạng tiêm và triệu chứng thần kinh của sa sút trí tuệ nguyên nhân mạch; ICD I67/I69 không tự chứng minh sa sút trí tuệ. Không xác định tiền.", basis: "TT 20/2022/TT-BYT, TT 30/2018/TT-BYT, 5195/BYT-BH" },
   { id: "THIOCTIC_NOT_DIABETIC_NEUROPATHY", label: "Acid thioctic khi không viêm đa dây thần kinh đái tháo đường", test: /thioctic|thioctat/, allow: ["E10.4", "E11.4", "E12.4", "E13.4", "E14.4", "G63.2"], todo: "Quỹ BHYT thanh toán rối loạn cảm giác do viêm đa dây thần kinh đái tháo đường.", basis: "TT 30/2018/TT-BYT, TT 20/2022/TT-BYT" },
+  { id: "ALBUMIN_NOT_SHOCK_ARDS", label: "Albumin truyền khi không có sốc/hội chứng suy hô hấp tiến triển", test: /(human albumin|albutein|plasbumin|alburaas|albumin \d+ ?%)/, allow: ["R57", "J80", "J96"], extra: "hoặc albumin máu ≤ 2,5 g/dl (cần kết quả xét nghiệm — không có trong dòng chi phí)", todo: "Albumin chỉ thanh toán khi albumin máu ≤ 2,5 g/dl, sốc hoặc hội chứng suy hô hấp tiến triển (thanh toán 70%). Ánh xạ ICD (R57 sốc; J80/J96 suy hô hấp) do QARICA suy từ tên bệnh — cần khoa Dược xác nhận; thiếu ICD thì chỉ đối chiếu.", basis: "TT 20/2022/TT-BYT (Albumin); sheet Thuốc có ĐK mục 9 (T10.2024)" },
   { id: "ALFUZOSIN_NOT_BPH", label: "Alfuzosin khi không có u phì đại tiền liệt tuyến", test: /alfuzosin/, allow: ["N40", "N41", "N13.8"], todo: "Chỉ định điều trị triệu chứng bướu lành tiền liệt tuyến.", basis: "Hướng dẫn sử dụng thuốc" },
   { id: "ORNITHINE_ASPARTATE_NOT_HEPATIC_ENCEPHALOPATHY", label: "L-Ornithin-L-Aspartat khi không bệnh não gan", test: /ornithin/, allow: ["K72", "K76.7", "K70.4", "K71.1", "K74"], todo: "Quỹ BHYT thanh toán bệnh não do gan từ giai đoạn 2 trở lên (West Haven).", basis: "TT 01/2020/TT-BYT, TT 36/2015/TT-BYT" },
   { id: "AMINOLEBAN_NOT_HEPATIC_ENCEPHALOPATHY", label: "Aminoleban ngoài chỉ định bệnh não gan", test: /aminoleban/, allow: ["K72", "K76.7", "K70.4", "K74"], todo: "Chỉ định điều trị bệnh lý não do gan ở bệnh nhân suy gan mạn.", basis: "Hướng dẫn sử dụng thuốc" },
@@ -227,6 +228,11 @@ const DRUG_ICD: DrugIcd[] = [
 
 
 // ---------- An toàn thuốc theo dữ liệu tham chiếu (PL2/PL3/danh mục tương tác thuốc–bệnh) ----------
+const PAY_RATIO_CAPS = [
+  { name: "Albumin", re: /(human albumin|albutein|plasbumin|alburaas|albumin \d+ ?%)/, cap: 70, basis: "TT 20/2022/TT-BYT — albumin" },
+  { name: "Acid amin + glucose + lipid (đạm 3 ngăn)", re: /(kabiven|smofkabiven|oliclinomel|nutriflex lipid|acid amin.{0,20}glucose.{0,20}lipid|dam 3 ngan|\b3 ngan\b)/, cap: 50, basis: "TT 20/2022/TT-BYT — acid amin + glucose + lipid" },
+  { name: "Glutathion", re: /glutathion/, cap: 50, basis: "TT 20/2022/TT-BYT — glutathion" },
+];
 const NOT_A_DRUG = /^(dinh luong|xet nghiem|chup|sieu am|noi soi|phau thuat|thu thuat|kham|giuong|ghi |do |test |dien |nuoi cay|huyet do|tong phan tich|truyen mau|vat tu|bom tiem|kim )/;
 const hasDrug = (k: string, d: DrugName) => d.every((p) => ` ${k} `.includes(` ${p} `));
 /** Mã dịch vụ kỹ thuật dạng TT 23 (vd 02.0259.0137): dòng mang mã này là DVKT, không phải thuốc dù tên chứa tên hoạt chất. */
@@ -284,6 +290,7 @@ export const LAB_DRUG_RULE_CODES: Record<string, string> = {
   LAB_AG_RATIO_WITH_ALBUMIN_GLOBULIN: "Tỷ lệ A/G tính cùng albumin và globulin/protein toàn phần",
   LAB_CRP_WITH_PROCALCITONIN: "Định lượng CRP/CRPhs chỉ định cùng Procalcitonin",
   DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS: "Meglumin natri succinat (Reamberin) dùng từ ngày thứ 12 trở đi",
+  DRUG_PAY_RATIO_OVER_CAP: "Thuốc có tỷ lệ thanh toán quy định (albumin 70%, đạm 3 ngăn 50%, glutathion 50%) nhưng dòng thanh toán cao hơn",
   DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY: "Hút dẫn lưu màng phổi áp lực âm liên tục quá 1 lần trong ngày y lệnh",
   DVKT_CLOSED_SUCTION_OVER_BED_DAYS: "Hút đờm ống thông kín vượt tổng số ngày giường chia 3",
   DVKT_CLOSED_SUCTION_NO_AIRWAY_DEVICE: "Hút đờm ống thông kín khi ca không có thở máy/đặt nội khí quản/mở khí quản",
@@ -326,6 +333,7 @@ export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }
   DRUG_DOSE_OVER_LABEL_MAX: { title: LAB_DRUG_RULE_CODES.DRUG_DOSE_OVER_LABEL_MAX, todo: "HDSD/Dược thư: Amlodipin ≤ 10 mg/ngày, Meloxicam ≤ 15 mg/ngày, Saxagliptin ≤ 5 mg/ngày; Azithromycin ≤ 1.500 mg/đợt điều trị (chuyên đề TH_TP1/19/25/3). Chỉ tính khi tên thuốc có một hàm lượng mg, có số lượng và số ngày dùng; thuốc phối hợp bị loại. Không quy ra tiền." },
   DRUG_AGE_COLISTIN_UNDER_2_MONTHS: { title: LAB_DRUG_RULE_CODES.DRUG_AGE_COLISTIN_UNDER_2_MONTHS, todo: "HDSD: Colistin chống chỉ định cho trẻ < 02 tháng tuổi (chuyên đề tth TH.SC.0048, chưa đủ căn cứ pháp lý). Tuổi tính THEO THÁNG từ ngày sinh và ngày y lệnh; thiếu ngày sinh thì không kết luận." },
   DRUG_AGE_MAX_DIACEREIN: { title: LAB_DRUG_RULE_CODES.DRUG_AGE_MAX_DIACEREIN, todo: "Công văn 5543/QLD-ĐK: không dùng diacerein cho người từ 65 tuổi trở lên." },
+  DRUG_PAY_RATIO_OVER_CAP: { title: LAB_DRUG_RULE_CODES.DRUG_PAY_RATIO_OVER_CAP, todo: "TT 20/2022/TT-BYT: albumin thanh toán 70%; acid amin + glucose + lipid (đạm 3 ngăn) 50%; glutathion 50%. Đối chiếu TYLE_TT_DV của dòng thuốc với tỷ lệ quy định; giảm trừ phần vượt. Không tính số tiền (chưa rõ cách XML của đơn vị ghi tỷ lệ trên thành tiền)." },
   DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS: { title: LAB_DRUG_RULE_CODES.DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS, todo: "Hướng dẫn sử dụng: đợt điều trị tối đa 11 ngày (sổ tay chuyên đề thuốc #23). Giảm trừ các ngày dùng từ ngày thứ 12; đối chiếu ngày y lệnh liên tục." },
   DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY: { title: LAB_DRUG_RULE_CODES.DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY, todo: "Dịch vụ hút dẫn lưu khoang màng phổi bằng máy hút áp lực âm liên tục đã tính đủ chi phí 24 giờ (sổ tay chuyên đề DVKT #17); giảm trừ phần vượt 1 lần/ngày y lệnh." },
   DVKT_CLOSED_SUCTION_OVER_BED_DAYS: { title: LAB_DRUG_RULE_CODES.DVKT_CLOSED_SUCTION_OVER_BED_DAYS, todo: "Hút đờm qua ống nội khí quản bằng ống thông kín thanh toán theo số lần thay ống thông (định mức 01 ống/tối thiểu 03 ngày) — sổ tay chuyên đề DVKT #36; số lượng vượt tổng ngày giường/3 cần giải trình." },
@@ -563,6 +571,15 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
       }
     }
 
+    // Thuốc có tỷ lệ thanh toán quy định (TT 20/2022/TT-BYT): albumin 70%, acid amin + glucose + lipid (đạm 3 ngăn) 50%, glutathion 50%.
+    for (const x of keyed) {
+      const cap = PAY_RATIO_CAPS.find((c) => c.re.test(x.k));
+      if (!cap || maNhomKind(x.l.group_code) !== "DRUG") continue;
+      const r = x.l.pay_ratio;
+      if (typeof r !== "number" || !Number.isFinite(r) || r < 0 || r > 100) { R.noData("DRUG_PAY_RATIO_OVER_CAP", "Dòng thuốc thiếu hoặc sai tỷ lệ thanh toán"); continue; }
+      R.ok("DRUG_PAY_RATIO_OVER_CAP");
+      if (r > cap.cap) out.push(mk(x.l, "DRUG_PAY_RATIO_OVER_CAP", "MEDIUM", `${cap.name} thanh toán ${r}%, quy định tối đa ${cap.cap}% (${cap.basis}); điều kiện chỉ định vẫn cần đối chiếu hồ sơ.`, null));
+    }
     // Meglumin natri succinat (Reamberin): đợt điều trị tối đa 11 ngày (HDSD) — ngày y lệnh thứ 12 trở đi trong cùng ca.
     for (const x of keyed) if (/(meglumin natri succinat|reamberin)/.test(x.k)) { if (x.l.order_date) R.ok("DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS"); else R.noData("DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS", "Thiếu ngày y lệnh"); }
     const meg = keyed.filter((x) => x.l.order_date && /(meglumin natri succinat|reamberin)/.test(x.k));

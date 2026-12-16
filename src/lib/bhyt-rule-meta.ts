@@ -789,6 +789,14 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "DV_SQ",
   "config": "ma_chuyen_de=DV_SQ; chi_phi=DV; sai_sot=SQ; nhom=thong_bao_BHXH_BYT; ma_quy_tac=DVKT_CLOSED_SUCTION_NO_AIRWAY_DEVICE"
  },
+ "DRUG_INDIC_ALBUMIN_NOT_SHOCK_ARDS": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_INDIC_ALBUMIN_NOT_SHOCK_ARDS"
+ },
+ "DRUG_PAY_RATIO_OVER_CAP": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=ty_le_thanh_toan_thuoc; ma_quy_tac=DRUG_PAY_RATIO_OVER_CAP"
+ },
  "DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS": {
   "topic": "TH_SQ",
   "config": "ma_chuyen_de=TH_SQ; chi_phi=TH; sai_sot=SQ; nhom=thong_bao_BHXH_BYT; ma_quy_tac=DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS"
