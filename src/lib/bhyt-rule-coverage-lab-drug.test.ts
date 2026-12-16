@@ -120,6 +120,10 @@ const INDIC: [string, string, string][] = [
   ["SGLT2_NOT_DM_CKD_HF", "Dapagliflozin 10mg", "E11"],
   ["FLUNARIZINE_NOT_MIGRAINE", "Flunarizin 5mg", "G43"],
   ["TRIMETAZIDINE_NOT_ANGINA", "Vastarel MR 35mg (trimetazidin)", "I25"],
+  ["TOLPERISONE_NOT_POST_STROKE_SPASTICITY", "Mydocalm 150mg (tolperison)", "I69.3"],
+  ["ERLOTINIB_NOT_NSCLC", "Erlotinib 150mg", "C34.9"],
+  ["TRASTUZUMAB_NOT_HER2_CANCER", "Trastuzumab 440mg (Herceptin)", "C50.9"],
+  ["SORAFENIB_NOT_HCC_THYROID", "Sorafenib 200mg (Nexavar)", "C22.0"],
 ];
 describe("DRUG_INDIC — thuốc ngoài chỉ định theo ICD", () => {
   for (const [id, name, okIcd] of INDIC) {

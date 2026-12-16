@@ -194,6 +194,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION | Ampicilin + sulbactam khi ca không có chẩn đoán nhiễm khuẩn | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION | Cefotaxim (Goldcefo) khi ca không có chẩn đoán nhiễm khuẩn | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL | Đạm thận dạng uống ngoài chỉ định | — | Đối chiếu | 0 | Chờ |
+| DRUG_INDIC_ERLOTINIB_NOT_NSCLC | Erlotinib khi không có chẩn đoán ung thư phổi | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION | Esomeprazol cần đối chiếu điều kiện thanh toán | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_FENTANYL_PATCH_NOT_CANCER | Fentanyl dán ngoài da khi không có ung thư | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_FLUNARIZINE_NOT_MIGRAINE | Flunarizin khi không có đau nửa đầu | — | Đối chiếu | 0 | Chờ |
@@ -220,8 +221,11 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DRUG_INDIC_RITUXIMAB_NOT_NHL | Rituximab khi không có u lympho không Hodgkin | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_SGLT2_NOT_DM_CKD_HF | Dapagliflozin/Empagliflozin khi không có đái tháo đường típ 2, suy thận mạn hoặc suy tim | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_SILYMARIN_NOT_LIVER | Silymarin khi không có bệnh gan/nhiễm độc gan | — | Đối chiếu | 0 | Chờ |
+| DRUG_INDIC_SORAFENIB_NOT_HCC_THYROID | Sorafenib khi không có chẩn đoán ung thư gan/tuyến giáp | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_TACROLIMUS_OUT_OF_SCOPE | Tacrolimus ngoài chỉ định | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_THIOCTIC_NOT_DIABETIC_NEUROPATHY | Acid thioctic khi không viêm đa dây thần kinh đái tháo đường | — | Đối chiếu | 0 | Chờ |
+| DRUG_INDIC_TOLPERISONE_NOT_POST_STROKE_SPASTICITY | Tolperison (Mydocalm) khi không có chẩn đoán đột quỵ/co cứng cơ | — | Đối chiếu | 0 | Chờ |
+| DRUG_INDIC_TRASTUZUMAB_NOT_HER2_CANCER | Trastuzumab khi không có chẩn đoán ung thư vú/dạ dày | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_TRIMETAZIDINE_NOT_ANGINA | Trimetazidin (Vastarel) khi không có chẩn đoán đau thắt ngực/bệnh tim thiếu máu cục bộ | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_VINPOCETINE_NOT_VASCULAR_DEMENTIA | Vinpocetin tiêm khi không sa sút trí tuệ do mạch | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE | Acid zoledronic ngoài chỉ định | — | Đối chiếu | 0 | Chờ |
