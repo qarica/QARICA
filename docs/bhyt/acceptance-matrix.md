@@ -19,7 +19,6 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 |---:|---:|---|---|---|
 | 1 | 103 | Bơm rửa phế quản | DVKT_PAIR_BRONCHIAL_LAVAGE_WITH_BRONCHOSCOPY | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 2 | 18 | Các dịch vụ kỹ thuật phục hồi chức năng | DVKT_REHAB_DAILY | Trần tổng 6, không cộng trần nhóm thành 7. |
-| DVKT_REHAB_HAND_VISIT_CAP | Tập tay và bàn tay — đối chiếu số lần/ngày và số ngày/lượt | 35 | Đối chiếu | 1 | Chờ |
 | 3 | 51 | Các dịch vụ kỹ thuật: Siêu âm trong lòng mạch hoặc Đo dự trữ lưu lượngđộng mạch vành FFR/Siêu âm trong lòng mạch vành (iVUS)/Đo phân suất dự trữ lưu lượng vành (FFR)/ Siêu âm nội mạch | DVKT_CORONARY_SUPPORT | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 4 | 46 | Các DVKT châm tê | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 5 | 45 | Các DVKT châm, cứu | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
@@ -304,6 +303,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DVKT_PARALLEL_STAFF | Cùng lượt có nhiều dịch vụ khác nhân sự trùng phút thực hiện | — | Đối chiếu | 1 | Chờ |
 | DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY | Hút dẫn lưu màng phổi áp lực âm liên tục quá 1 lần trong ngày y lệnh | — | Đối chiếu | 1 | Chờ |
 | DVKT_REHAB_DAILY | Phục hồi chức năng — đối chiếu số kỹ thuật khác nhau trong ngày | 18 | Đối chiếu | 1 | Chờ |
+| DVKT_REHAB_HAND_VISIT_CAP | Tập tay và bàn tay — đối chiếu số lần/ngày và số ngày/lượt | 35 | Đối chiếu | 1 | Chờ |
 | DVKT_RESP_BED_DAYS | Thở máy và oxy — đối chiếu thời lượng với ngày giường | — | Đối chiếu | 1 | Chờ |
 | DVKT_SEX_MISMATCH | DVKT không phù hợp giới tính | — | Đối chiếu | 1 | Chờ |
 | DVKT_SLEEP_SUPPORT | Đo đa ký hô hấp — đối chiếu mã G47.3 về ngừng thở khi ngủ | 9 | Đối chiếu | 1 | Chờ |
