@@ -375,20 +375,27 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | LAB_NEED_BNP_NO_HEART_FAILURE_RENAL | BNP khi không đồng thời có suy tim và suy thận | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_BODY_PLETHYSMOGRAPHY_NO_DX | Đo biến đổi thể tích toàn thân khi không có ICD thần kinh/mô liên kết-phổi kẽ/COPD, giãn phế quản | 11 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_BONE_MARROW_IHC_NO_HEMATOLOGIC_DX | Hóa mô miễn dịch tủy xương khi không có ICD bệnh huyết học ác tính/di căn tủy | 82 | Đối chiếu | 1 | Chờ |
+| LAB_NEED_BOTULINUM_BLADDER_NO_DX | Tiêm Botulinum vào cơ thành bàng quang khi không có ICD bàng quang tăng hoạt/tổn thương thần kinh | — | Đối chiếu | 1 | Chờ |
+| LAB_NEED_BURN_BATH_NO_BURN_DX | Tắm điều trị bệnh nhân bỏng khi không có ICD bỏng | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CARDIAC_MRI_CONGENITAL | Cộng hưởng từ tim tim bẩm sinh khi không có ICD bệnh tim bẩm sinh | 59, 60 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CARDIAC_MRI_MYOCARDIUM | Cộng hưởng từ cơ tim khi không có ICD bệnh cơ tim/viêm cơ tim/nhồi máu cơ tim | 61, 63 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CKMB_NO_MYOCARDIAL_INJURY | CK-MB khi không có bệnh tim thiếu máu/cơ tim/đau ngực | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_COAGULATION_NO_SURGERY_TRANSFUSION | Đông máu cơ bản khi không phẫu thuật/truyền máu | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_COOMBS_NO_HEMOLYSIS | Nghiệm pháp Coombs trực tiếp khi không có tan máu/bất đồng nhóm máu/phản ứng truyền máu | — | Đối chiếu | 1 | Chờ |
+| LAB_NEED_CORONARY_ANGIOGRAPHY_NO_ISCHEMIC_DX | Chụp động mạch vành khi không có ICD bệnh mạch vành/đau ngực/ngừng tuần hoàn | — | Đối chiếu | 1 | Chờ |
+| LAB_NEED_CORONARY_CT_NO_DX | Chụp cắt lớp vi tính động mạch vành khi không có ICD bệnh mạch vành/đau ngực | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CORONARY_MRI | Cộng hưởng từ động mạch vành khi không có ICD Kawasaki/bất thường mạch vành/tim bẩm sinh | 64 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CULTURE_BACTERIAL_NO_ANTIBIOTIC | Nuôi cấy vi khuẩn nhưng ca không dùng kháng sinh | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CULTURE_FUNGAL_NO_ANTIFUNGAL | Nuôi cấy vi nấm nhưng ca không dùng thuốc kháng nấm | — | Đối chiếu | 1 | Chờ |
+| LAB_NEED_DOUBLE_LUMEN_TUBE_NO_HEMOPTYSIS | Đặt nội khí quản 2 nòng khi không có ICD ho máu | — | Đối chiếu | 1 | Chờ |
+| LAB_NEED_DSA_EPISTAXIS_NO_DX | Chụp và nút mạch điều trị chảy máu mũi khi không có ICD chảy máu mũi/u vòm | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_DSA_VASCULAR_MALFORMATION_NO_DX | Bơm tắc/tiêm mạch qua da DSA khi không có ICD dị dạng mạch/u máu | 57, 58 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_EEG_NO_NEURO_DX | Ghi điện não đồ khi không có chẩn đoán động kinh/tổn thương não | 8 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_FACTOR_XIII_NO_COAG_DISORDER | Định lượng yếu tố XIII khi không có ICD rối loạn đông máu | 71 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_FROZEN_SECTION_NO_SURGERY | Sinh thiết tức thì (cắt lạnh) khi không có phẫu thuật cùng ca | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_HBSAG_HCV_RAPID_NO_LIVER_DISEASE | HBsAg/HCV Ab test nhanh khi không có bệnh gan | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_HER2_GENE_NO_CANCER | Đột biến gen Her2 khi không có ICD ung thư vú/dạ dày/phổi | 96 | Đối chiếu | 1 | Chờ |
+| LAB_NEED_HYPERBARIC_OXYGEN_NO_WOUND | Oxy cao áp khi không có ICD vết thương/loét mạn tính | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_HYPOTHERMIA_THERAPEUTIC | Hạ thân nhiệt chỉ huy khi không có ICD ngừng tuần hoàn/tăng thân nhiệt ác tính/bệnh não thiếu oxy | 2 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_IMMUNOELECTROPHORESIS_NO_DX | Điện di miễn dịch huyết thanh khi không có ICD tăng gamma globulin/bệnh đơn dòng | 67 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_LIPID_PANEL_NO_DISORDER | Bộ mỡ máu khi không có rối loạn lipid máu và không dùng thuốc hạ mỡ máu | — | Đối chiếu | 1 | Chờ |
@@ -398,11 +405,15 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | LAB_NEED_PRO_BNP_NO_HEART_FAILURE | Pro-BNP khi không có chẩn đoán suy tim | 83 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_PRO_GRP_NO_SCLC | Pro-GRP khi không có ung thư phổi | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_RESIN_HEMOPERFUSION_NO_POISONING | Lọc máu hấp phụ resin khi không có ICD ngộ độc | 3 | Đối chiếu | 1 | Chờ |
+| LAB_NEED_RF_ABLATION_NO_ARRHYTHMIA | Điều trị rối loạn nhịp bằng sóng cao tần khi không có ICD rối loạn nhịp | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_SCC_NOT_CERVIX_LUNG_CANCER | SCC — đối chiếu ung thư biểu mô tế bào vảy và mục đích xét nghiệm | 100 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_SPASTICITY_BOTULINUM_PHENOL | Botulinum/Phenol điều trị co cứng cơ khi không có ICD nguyên nhân theo văn bản | 36, 42 | Đối chiếu | 1 | Chờ |
+| LAB_NEED_SWALLOW_TRAINING_NO_DX | Tập nuốt khi không có ICD phù hợp | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_TEE_NO_CARDIAC_INDICATION | Siêu âm tim qua thực quản khi không có ICD/dịch vụ tim mạch phù hợp | 48 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_THALASSEMIA_GENE_TEST | Xét nghiệm gen Thalassemia khi không có ICD Thalassemia | 77, 78 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_TROPONIN_NO_CARDIAC | Troponin khi không có bệnh tim thiếu máu/cơ tim | — | Đối chiếu | 3 | Chờ |
+| LAB_NEED_VIDEO_EEG_NO_EPILEPSY | Điện não đồ video khi không có ICD động kinh | — | Đối chiếu | 1 | Chờ |
+| LAB_NEED_VORTEX_BATH_NO_SUDECK | Bồn xoáy/bể sục khi không có ICD hội chứng Sudeck/mỏm cụt đau | — | Đối chiếu | 1 | Chờ |
 | LAB_PAIR_ANESTHETIC_IN_SURGERY_PRICE | Thuốc tê/mê tính riêng cùng ngày phẫu thuật, thủ thuật | — | Đối chiếu | 1 | Chờ |
 | LAB_PAIR_ANTICOAGULANT_IN_DIALYSIS | Thuốc chống đông tính riêng cùng thận nhân tạo | — | Đối chiếu | 0 | Chờ |
 | LAB_PAIR_BACTERIAL_CULTURE_WITH_GRAM_STAIN | Vi khuẩn nuôi cấy cùng vi khuẩn nhuộm soi | — | Đối chiếu | 0 | Chờ |
