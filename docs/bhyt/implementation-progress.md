@@ -27,3 +27,10 @@ CODE_DONE: có mã chạy. TEST_PASS: có test. LEGAL_VERIFIED: đã đối chi�
 1. Redeploy production cho `779111b9` khi Vercel hết giới hạn.
 2. Khi có văn bản gốc: làm lần lượt nhóm A (PHCN/chỉnh hình: 18–36) → B → C → D → E → F, mỗi mục chỉ chuyển REVIEW_REQUIRED/AUTO_CHECK khi đủ nguyên văn điều kiện.
 3. Áp migration BHYT còn thiếu trên production chỉ sau khi có backup xác minh (xem `DEPLOY-ROLLBACK.md`, `rollback-acl-20261214.sql`).
+
+## Cập nhật 16/12/2026 — P2 nhóm A, đợt 1 (PR #866)
+- Trạng thái: CODE_DONE + TEST_PASS (tsc 0, lint 0 lỗi, vitest 506 file/3842 test, build OK, clone độc lập vclone110, CI validate success). Chưa MERGED (chờ phê duyệt merge). Chưa LEGAL_VERIFIED, chưa DATA_VERIFIED.
+- Thêm 3 quy tắc review-only (LOW, tiền null) cho DM2 mục 25, 28–29, 30–34: đếm số lần trong một ca, không suy ra "lần đầu".
+- Căn cứ chữ: bảng tổng hợp DVKT có điều kiện của đơn vị (Drive); chưa đối chiếu bản ký gốc → PARTIAL.
+- Đã lùi lại có chủ đích: mục 19–24, 26 (cần tuổi/đợt/lịch sử), 27 (đợt điều trị ≠ lượt KCB), 52 (Doppler: nhiều hệ mạch hợp lệ cùng ca).
+- Catalog: 326 quy tắc.
