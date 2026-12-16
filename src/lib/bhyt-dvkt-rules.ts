@@ -278,6 +278,7 @@ export const DVKT_RULE_CODES = { ...Object.fromEntries(PAIR_RULES.map((r) => [`D
   DVKT_COMPLEX_RF_RECORD: "Đối chiếu hồ sơ điều trị rối loạn nhịp phức tạp",
   DVKT_BLADDER_RECORD: "Đối chiếu hồ sơ tiêm Botulinum vào cơ thành bàng quang",
   DVKT_REHAB_DAILY: "Phục hồi chức năng — đối chiếu số kỹ thuật khác nhau trong ngày",
+  DVKT_REHAB_HAND_VISIT_CAP: "Tập tay và bàn tay — đối chiếu số lần/ngày và số ngày/lượt",
   DVKT_SWALLOW_VISIT_COUNT: "Tập nuốt — đối chiếu số lần trong lượt khám chữa bệnh",
   DVKT_SEX_MISMATCH: "DVKT không phù hợp giới tính",
   DVKT_OBSTETRIC_MONITOR_REPEAT: "Monitoring sản khoa nhiều hơn 1 lần/ngày",
@@ -309,6 +310,7 @@ export const DVKT_RULE_GUIDE: Record<string, { title: string; todo: string }> = 
   DVKT_KRAS_RECORD: { title: DVKT_RULE_CODES.DVKT_KRAS_RECORD, todo: "6.59 — KRAS — đối chiếu hồ sơ điều trị ung thư đại trực tràng. Kiểm tra hồ sơ gốc, không kết luận từ ICD." },
   ...Object.fromEntries(billingPairs.map(r => [r.code, { title: DVKT_RULE_CODES[r.code], todo: r.note }])),
   ...supportGuides,
+  DVKT_REHAB_HAND_VISIT_CAP: { title: DVKT_RULE_CODES.DVKT_REHAB_HAND_VISIT_CAP, todo: "DM2 mục 35 theo bảng đối chiếu nội bộ: một lần/ngày, 30 ngày/lượt KCB. Kiểm tra hồ sơ, hiệu lực và dữ liệu đủ; không tự tính tiền." },
   DVKT_REHAB_DAILY: { title: DVKT_RULE_CODES.DVKT_REHAB_DAILY, todo: "Kiểm tra ngày thực hiện và phân nhóm theo Chương XVII. Đối chiếu mục 18 Danh mục 2 và hồ sơ gốc. Không tự tính tiền từ số kỹ thuật." },
   DVKT_SWALLOW_VISIT_COUNT: { title: DVKT_RULE_CODES.DVKT_SWALLOW_VISIT_COUNT, todo: "Đối chiếu số lần tập nuốt, hồ sơ rối loạn nuốt và phạm vi lượt khám chữa bệnh với mục 39 Danh mục 2. Chưa xác định số tiền." },
   DVKT_SEX_MISMATCH: { title: DVKT_RULE_CODES.DVKT_SEX_MISMATCH, todo: "Kiểm tra giới tính mã hóa hoặc dịch vụ chỉ định nhầm người bệnh; sửa trên HIS." },
@@ -396,7 +398,7 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder, inter
   const out: FindingDraft[] = [];
   const R = rec ?? new EvidenceRecorder();
   R.ran(...billingPairs.map(r => r.code), ...timeChecks, ...respiratoryCodes, ...manualChecks.map(c => c.code));
-  R.ran("DVKT_REHAB_DAILY", "DVKT_SWALLOW_VISIT_COUNT", ...supportChecks.map((check) => check.code));
+  R.ran("DVKT_REHAB_HAND_VISIT_CAP", "DVKT_REHAB_DAILY", "DVKT_SWALLOW_VISIT_COUNT", ...supportChecks.map((check) => check.code));
   R.ran(...PAIR_RULES.map((p) => `DVKT_PAIR_${p.id}`), "DVKT_SEX_MISMATCH", "DVKT_OBSTETRIC_MONITOR_REPEAT", "DVKT_CHEST_DRAIN_REPEAT", "DVKT_BIOPSY_WITHOUT_PATHOLOGY", "DVKT_CATHETER_IN_SURGERY", "DVKT_CESAREAN_DRESSING_OVER_3", "DVKT_HDF_ONLINE_FREQUENCY", ...CASE_CAP_RULES.map((r) => r.code));
   const rehab: FindingDraft[] = [];
   const byCase = new Map<string, ReviewLine[]>();
@@ -405,6 +407,33 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder, inter
 
   for (const g of byCase.values()) {
     reviewRehabDay(g, R, rehab);
+    // DM2 item 35: internal mapping, manual review only until source and effective dates are verified.
+    const handCode = "DVKT_REHAB_HAND_VISIT_CAP";
+    const hands = g.filter(l => /^(?:ky thuat )?tap tay va ban tay cho nguoi benh liet nua nguoi va liet tuy$/.test(norm(l)) &&
+      !["DRUG", "SUPPLY", "BLOOD", "BED", "EXAM", "TRANSPORT"].includes(maNhomKind(l.group_code)));
+    if (hands.length) {
+      const first = hands[0];
+      const patients = new Set(g.map(l => l.patient_code?.trim()).filter(Boolean));
+      const ids = hands.map(l => l.line_id);
+      if (!first.case_ref.trim() || !first.visit_id || first.visit_id !== first.case_ref ||
+          !g.every(l => l.visit_id === first.visit_id && l.case_ref === first.case_ref) || patients.size > 1 ||
+          !ids.every(Boolean) || new Set(ids).size !== ids.length ||
+          !validDay(first.admit_date) || first.admit_date < "2025-01-01" ||
+          !hands.every(l => l.admit_date === first.admit_date && validDay(l.exec_date) &&
+            l.exec_date >= first.admit_date! && (!l.discharge_date || (validDay(l.discharge_date) && l.exec_date <= l.discharge_date)) &&
+            normHeader(l.unit_name ?? "") === "lan" && Number.isSafeInteger(l.quantity) && (l.quantity ?? 0) > 0)) {
+        R.noData(handCode, "Cần lượt KCB thống nhất, định danh dòng không trùng, ngày thực hiện và số lần nguyên dương. Không suy từ ngày y lệnh.");
+      } else {
+        R.ok(handCode);
+        const days = new Map<string, ReviewLine[]>();
+        for (const l of hands) days.set(l.exec_date!, [...(days.get(l.exec_date!) ?? []), l]);
+        for (const [day, block] of days) {
+          const n = block.reduce((a,l) => a + l.quantity!, 0);
+          if (n > 1) out.push(mk(block[0], handCode, "LOW", `DM2 mục 35 (tham chiếu chưa xác minh): ${n} lần tập tay và bàn tay ngày ${day}, vượt mốc đối chiếu 1 lần/ngày. Kiểm tra hồ sơ; không xác định tiền.`, null));
+        }
+        if (days.size > 30) out.push(mk(first, handCode, "LOW", `DM2 mục 35 (tham chiếu chưa xác minh): ${days.size} ngày thực hiện trong lượt KCB, vượt mốc đối chiếu 30 ngày. Không xác định tiền.`, null));
+      }
+    }
     reviewRespiratory(g, R, out);
     reviewServiceTimes(g, R, out);
     reviewBillingPairs(g, R, out);
