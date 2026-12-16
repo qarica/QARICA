@@ -38,6 +38,7 @@ const NEED: [string, string, string][] = [
   ["LAB_NEED_HYPERBARIC_OXYGEN_NO_WOUND", "Sử dụng oxy cao áp điều trị vết thương mạn tính", "L97"],
   ["LAB_NEED_SWALLOW_TRAINING_NO_DX", "Tập nuốt", "I63.9"],
   ["LAB_NEED_VORTEX_BATH_NO_SUDECK", "Điều trị bằng bồn xoáy hoặc bể sục", "M89.0"],
+  ["LAB_NEED_RESPIRATORY_KINESITHERAPY_NO_CHRONIC_LUNG_DX", "Vận động trị liệu hô hấp", "J44.9"],
 ];
 describe("DVKT có điều kiện chỉ định theo ICD (LAB_NEED_*)", () => {
   for (const [id, name, okIcd] of NEED) {
@@ -72,5 +73,17 @@ describe("siêu âm tim qua thực quản — ngoại lệ dịch vụ tim mạc
     const code = "LAB_NEED_TEE_NO_CARDIAC_INDICATION";
     const f = run([L("Siêu âm tim qua thực quản", { icd: "J20" }), L("Phẫu thuật thay van tim", { icd: "J20" })]).f.filter((x) => x.rule_code === code);
     expect(f).toHaveLength(0);
+  });
+});
+
+describe("LAB_NEED_EGD_WITH_HEART_FAILURE — QĐ 3805/QĐ-BYT (chống chỉ định suy tim)", () => {
+  const code = "LAB_NEED_EGD_WITH_HEART_FAILURE", name = "Nội soi thực quản - dạ dày - tá tràng ống mềm không sinh thiết";
+  const hit = (icd: string | null) => run([L(name, { icd })]).f.filter((x) => x.rule_code === code);
+  it("suy tim → báo (LOW, tiền null); không suy tim → không; xuất huyết tiêu hóa kèm suy tim → không (ngoại lệ cấp cứu, cần hội chẩn); thiếu ICD → không kết luận", () => {
+    const f = hit("I50.0"); expect(f.length).toBeGreaterThan(0);
+    for (const x of f) { expect(x.amount_at_risk).toBeNull(); expect(x.risk_level).toBe("LOW"); }
+    expect(hit("K29.7")).toHaveLength(0);
+    expect(hit("I50.0;K92.2")).toHaveLength(0);
+    expect(hit(null)).toHaveLength(0);
   });
 });

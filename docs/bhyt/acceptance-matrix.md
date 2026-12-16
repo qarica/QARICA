@@ -193,6 +193,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DRUG_INDIC_AMINOLEBAN_NOT_HEPATIC_ENCEPHALOPATHY | Aminoleban ngoài chỉ định bệnh não gan | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_AMOXICILLIN_SULBACTAM_INJ | Amoxicilin + sulbactam ngoài chỉ định BHYT | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION | Ampicilin + sulbactam khi ca không có chẩn đoán nhiễm khuẩn | — | Đối chiếu | 1 | Chờ |
+| DRUG_INDIC_CALCIUM_SUPPLEMENT_NO_DEFICIENCY_DX | Thuốc chứa calci khi không có chẩn đoán thiếu calci/loãng xương | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION | Cefotaxim (Goldcefo) khi ca không có chẩn đoán nhiễm khuẩn | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL | Đạm thận dạng uống ngoài chỉ định | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_ERLOTINIB_NOT_NSCLC | Erlotinib khi không có chẩn đoán ung thư phổi | — | Đối chiếu | 0 | Chờ |
@@ -200,6 +201,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DRUG_INDIC_FENTANYL_PATCH_NOT_CANCER | Fentanyl dán ngoài da khi không có ung thư | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_FLUNARIZINE_NOT_MIGRAINE | Flunarizin khi không có đau nửa đầu | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_GABAPENTIN_PREGABALIN_OUT_OF_SCOPE | Gabapentin/Pregabalin ngoài chỉ định động kinh cục bộ, đau thần kinh | — | Đối chiếu | 0 | Chờ |
+| DRUG_INDIC_GALANMER_NOT_B12_ANEMIA | Galanmer (mecobalamin) khi không có thiếu máu hồng cầu to/bệnh thần kinh ngoại biên do thiếu B12 | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_GALANTAMINE_INJ_OUT_OF_SCOPE | Galantamin tiêm ngoài chỉ định thanh toán | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_GALANTAMINE_ORAL_NOT_ALZHEIMER | Galantamin uống khi không có sa sút trí tuệ Alzheimer | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_GINKGO_OUT_OF_SCOPE | Ginkgo biloba ngoài chỉ định thanh toán | — | Đối chiếu | 0 | Chờ |
@@ -211,6 +213,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DRUG_INDIC_MECLOFENOXATE_OUT_OF_SCOPE | Meclofenoxat ngoài chỉ định | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_MYCOPHENOLATE_NOT_TRANSPLANT | Mycophenolat khi không ghép thận/tim/gan | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_NIMODIPINE_NOT_SAH | Nimodipin khi không xuất huyết dưới nhện/màng não | — | Đối chiếu | 0 | Chờ |
+| DRUG_INDIC_OBIKITON_NOT_MALNUTRITION | Obikiton khi không có suy dinh dưỡng | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_ORNITHINE_ASPARTATE_NOT_HEPATIC_ENCEPHALOPATHY | L-Ornithin-L-Aspartat khi không bệnh não gan | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_OSELTAMIVIR_NOT_INFLUENZA | Oseltamivir khi không có chẩn đoán cúm | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_OXYCODONE_NOT_CANCER | Oxycodon uống khi không có ung thư | — | Đối chiếu | 1 | Chờ |
@@ -391,6 +394,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | LAB_NEED_DSA_EPISTAXIS_NO_DX | Chụp và nút mạch điều trị chảy máu mũi khi không có ICD chảy máu mũi/u vòm | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_DSA_VASCULAR_MALFORMATION_NO_DX | Bơm tắc/tiêm mạch qua da DSA khi không có ICD dị dạng mạch/u máu | 57, 58 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_EEG_NO_NEURO_DX | Ghi điện não đồ khi không có chẩn đoán động kinh/tổn thương não | 8 | Đối chiếu | 1 | Chờ |
+| LAB_NEED_EGD_WITH_HEART_FAILURE | Nội soi thực quản-dạ dày-tá tràng ở người bệnh suy tim | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_FACTOR_XIII_NO_COAG_DISORDER | Định lượng yếu tố XIII khi không có ICD rối loạn đông máu | 71 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_FROZEN_SECTION_NO_SURGERY | Sinh thiết tức thì (cắt lạnh) khi không có phẫu thuật cùng ca | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_HBSAG_HCV_RAPID_NO_LIVER_DISEASE | HBsAg/HCV Ab test nhanh khi không có bệnh gan | — | Đối chiếu | 1 | Chờ |
@@ -405,6 +409,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | LAB_NEED_PRO_BNP_NO_HEART_FAILURE | Pro-BNP khi không có chẩn đoán suy tim | 83 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_PRO_GRP_NO_SCLC | Pro-GRP khi không có ung thư phổi | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_RESIN_HEMOPERFUSION_NO_POISONING | Lọc máu hấp phụ resin khi không có ICD ngộ độc | 3 | Đối chiếu | 1 | Chờ |
+| LAB_NEED_RESPIRATORY_KINESITHERAPY_NO_CHRONIC_LUNG_DX | Vận động trị liệu hô hấp khi không có ICD bệnh phổi mạn tính | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_RF_ABLATION_NO_ARRHYTHMIA | Điều trị rối loạn nhịp bằng sóng cao tần khi không có ICD rối loạn nhịp | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_SCC_NOT_CERVIX_LUNG_CANCER | SCC — đối chiếu ung thư biểu mô tế bào vảy và mục đích xét nghiệm | 100 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_SPASTICITY_BOTULINUM_PHENOL | Botulinum/Phenol điều trị co cứng cơ khi không có ICD nguyên nhân theo văn bản | 36, 42 | Đối chiếu | 1 | Chờ |
