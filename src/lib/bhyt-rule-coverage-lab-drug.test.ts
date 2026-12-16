@@ -94,6 +94,7 @@ describe("LAB_NEED — thiếu điều kiện đi kèm", () => {
 const INDIC: [string, string, string][] = [
   ["COMPOUND_NUTRITION_RENAL_ORAL", "Ketosteril 600mg", "N18"],
   ["NIMODIPINE_NOT_SAH", "Nimodipin 30mg", "I60"],
+  ["ALBUMIN_NOT_SHOCK_ARDS", "Albumin 20% 50ml (Albutein)", "R57"],
   ["PIRACETAM_INJ_NOT_MYOCLONUS", "Piracetam 1g tiêm", "G25.3"],
   ["VINPOCETINE_NOT_VASCULAR_DEMENTIA", "Vinpocetin 5mg tiêm", "F01"],
   ["THIOCTIC_NOT_DIABETIC_NEUROPATHY", "Acid thioctic 600mg", "E11.4"],
@@ -356,5 +357,24 @@ describe("TH_TP*: liều tối đa theo hướng dẫn sử dụng", () => {
     const f = runLabDrugChecks([L("Azithromycin 500mg", { quantity: 4 } as never)] as never).find((x) => x.rule_code === "DRUG_DOSE_OVER_LABEL_MAX");
     expect(f?.risk_level).toBe("LOW"); expect(f?.amount_at_risk ?? null).toBeNull();
     expect(codes([L("Azithromycin 500mg", { quantity: 3 } as never)])).not.toContain("DRUG_DOSE_OVER_LABEL_MAX");
+  });
+});
+
+describe("DRUG_PAY_RATIO_OVER_CAP — tỷ lệ thanh toán thuốc theo TT 20/2022/TT-BYT", () => {
+  const D = (name: string, ratio: number | null, extra: object = {}) => L(name, { group_code: "4", pay_ratio: ratio, ...extra });
+  it("albumin 70%: 100% bị bắt, 70% hợp lệ, thiếu tỷ lệ → không kết luận, không có số tiền", () => {
+    const f = run([D("Albumin 20% 50ml (Albutein)", 100)]).filter((x) => x.rule_code === "DRUG_PAY_RATIO_OVER_CAP");
+    expect(f).toHaveLength(1); expect(f[0].amount_at_risk).toBeNull();
+    expect(codes([D("Albumin 20% 50ml (Albutein)", 70)])).not.toContain("DRUG_PAY_RATIO_OVER_CAP");
+    expect(codes([D("Albumin 20% 50ml (Albutein)", null)])).not.toContain("DRUG_PAY_RATIO_OVER_CAP");
+  });
+  it("đạm 3 ngăn và glutathion: tối đa 50%", () => {
+    expect(codes([D("SmofKabiven 1477ml", 100)])).toContain("DRUG_PAY_RATIO_OVER_CAP");
+    expect(codes([D("SmofKabiven 1477ml", 50)])).not.toContain("DRUG_PAY_RATIO_OVER_CAP");
+    expect(codes([D("Glutathion 600mg", 80)])).toContain("DRUG_PAY_RATIO_OVER_CAP");
+    expect(codes([D("Glutathion 600mg", 50)])).not.toContain("DRUG_PAY_RATIO_OVER_CAP");
+  });
+  it("xét nghiệm Albumin (không phải thuốc) không bị bắt", () => {
+    expect(codes([L("Định lượng Albumin", { group_code: "1", pay_ratio: 100 })])).not.toContain("DRUG_PAY_RATIO_OVER_CAP");
   });
 });

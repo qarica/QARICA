@@ -187,6 +187,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DRUG_DOSE_OVER_LABEL_MAX | Liều thuốc vượt liều tối đa theo hướng dẫn sử dụng (Amlodipin, Meloxicam, Saxagliptin theo ngày; Azithromycin theo đợt) | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_ABIRATERONE_NOT_PROSTATE_CA | Abirateron khi không có ung thư tiền liệt tuyến | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_ACID_SUPPRESSION_NO_GI_DX | Thuốc ức chế tiết acid khi không có chẩn đoán dạ dày–thực quản | — | Đối chiếu | 0 | Chờ |
+| DRUG_INDIC_ALBUMIN_NOT_SHOCK_ARDS | Albumin truyền khi không có sốc/hội chứng suy hô hấp tiến triển | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_ALENDRONATE_NOT_OSTEOPOROSIS | Alendronat khi không có loãng xương | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_ALFUZOSIN_NOT_BPH | Alfuzosin khi không có u phì đại tiền liệt tuyến | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_AMINOLEBAN_NOT_HEPATIC_ENCEPHALOPATHY | Aminoleban ngoài chỉ định bệnh não gan | — | Đối chiếu | 0 | Chờ |
@@ -231,6 +232,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE | Acid zoledronic ngoài chỉ định | — | Đối chiếu | 0 | Chờ |
 | DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS | Meglumin natri succinat (Reamberin) dùng từ ngày thứ 12 trở đi | — | Đối chiếu | 1 | Chờ |
 | DRUG_P0_SOURCE_REVIEW | Thuốc cần đối chiếu điều kiện ICD, tuổi hoặc thanh toán (nguồn nội bộ) | — | Đối chiếu | 1 | Chờ |
+| DRUG_PAY_RATIO_OVER_CAP | Thuốc có tỷ lệ thanh toán quy định (albumin 70%, đạm 3 ngăn 50%, glutathion 50%) nhưng dòng thanh toán cao hơn | — | Đối chiếu | 1 | Chờ |
 | DRUG_SAFETY_AGE | Độ tuổi không phù hợp sử dụng thuốc | — | Đối chiếu | 2 | Chờ |
 | DRUG_SAFETY_ICD | Thuốc có chống chỉ định với bệnh được chẩn đoán (ICD) | — | Đối chiếu | 1 | Chờ |
 | DRUG_SAFETY_PAIR | Cặp thuốc tương tác chống chỉ định cùng ngày y lệnh hoặc khoảng ngày kê dùng giao nhau | — | Đối chiếu | 2 | Chờ |
