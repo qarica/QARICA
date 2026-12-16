@@ -10,6 +10,7 @@ import { runStaffScopeChecksDetailed } from "@/lib/bhyt-staff-scope";
 import { buildCrossIndex } from "@/lib/bhyt-cross-partition";
 import { buildCoverage, CROSS_FAMILIES, CROSS_PATIENT_RULES, isCrossDraft, type CrossFamily } from "@/lib/bhyt-coverage";
 import { buildRuleCatalog } from "@/lib/bhyt-rule-catalog";
+import { collapseExpandedRowFindings } from "@/lib/bhyt-expanded-rows";
 import { runBedDailyTurnoverChecks, runSharedBedChecks, type BedCoverage } from "@/lib/bhyt-shared-bed";
 import { applyRuleSettings } from "@/lib/bhyt-rule-catalog";
 import { aggregateRisk } from "@/lib/bhyt-risk-aggregate";
@@ -334,7 +335,8 @@ async function handlePost(request: Request) {
   const familyRules = new Set<string>(familyParam && familyParam in CROSS_FAMILIES ? CROSS_FAMILIES[familyParam as CrossFamily] : []);
   if (scopeParam === "all" || (scopeParam === "cross" && (!familyParam || familyParam === "interaction"))) allDrafts.push(...runCrossEncounterInteractionChecks(normLines, evidenceRec, refItems).map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null, department: f.department ? nameOfLower.get(f.department) ?? f.department : null })));
   const scoped = scopeParam === "local" ? allDrafts.filter((d) => !isCrossDraft(d)) : scopeParam === "cross" ? allDrafts.filter((d) => isCrossDraft(d) && (!familyRules.size || familyRules.has(d.rule_code))) : allDrafts;
-  const guarded = guardAmounts(applyRuleSettings(scoped, (ruleSettings ?? []) as never), normLines);
+  const collapsedRows = collapseExpandedRowFindings(scoped, normLines);
+  const guarded = guardAmounts(applyRuleSettings(collapsedRows.drafts, (ruleSettings ?? []) as never), normLines);
   const fund = annotateFund(guarded.drafts, normLines as never);
   const drafts = fund.drafts;
   const risk = aggregateRisk(drafts);
@@ -364,7 +366,7 @@ async function handlePost(request: Request) {
     const pt = Math.max(1, Math.floor(Number(param("part_total")) || 1)), pk = Math.max(0, Math.floor(Number(param("chunk_index")) || 0));
     evidencePart = signEvidencePart(getServerSupabaseSecret(), { org, meta: { s: sc, k: pk, t: pt, l: lines.length, c: configFp, b: batchId ?? undefined }, by_rule: byRule, e: compactEvidence(ruleEvidence) });
   } catch { evidencePart = undefined; }
-  const summary = { fund_estimate: { annotated: fund.annotated, line_money_mismatch: fund.mismatched, line_money_incomplete: fund.incomplete }, amount_guard: { exceeded: guarded.exceeded, unverifiable: guarded.unverifiable, invalid: guarded.invalid, non_fee_for_service: guarded.nonFeeForService, by_rule: guarded.byRule }, ...(wantIndex ? { cross_index: buildCrossIndex(normLines, bedLines as never, (ctxData.limits ?? []).filter((m: { scope: string }) => m.scope === "FACILITY_DAY") as never) } : {}), staff_codes: staffCodes.size, staff_resolved: [...staffCodes].filter((c) => resolvePractitioner(c)).length, lines: lines.length, staff_columns: parsed.columns.includes("ordering_staff"), skipped: parsed.skipped, unknown_department_lines: unknownDept, age_unassessable_lines: countAgeUnassessable(normLines), findings: drafts.length, by_rule: byRule, evaluated: ruleEvidence, evidence_part: evidencePart, risk, coverage, rules_loaded: (rules ?? []).length, name_rules_matched: nameMatched, price_checked_items: ctxData.priceCeiling.size, dept_checked_items: ctxData.approvedDepartments.size };
+  const summary = { expanded_rows_collapsed: collapsedRows.collapsed, fund_estimate: { annotated: fund.annotated, line_money_mismatch: fund.mismatched, line_money_incomplete: fund.incomplete }, amount_guard: { exceeded: guarded.exceeded, unverifiable: guarded.unverifiable, invalid: guarded.invalid, non_fee_for_service: guarded.nonFeeForService, by_rule: guarded.byRule }, ...(wantIndex ? { cross_index: buildCrossIndex(normLines, bedLines as never, (ctxData.limits ?? []).filter((m: { scope: string }) => m.scope === "FACILITY_DAY") as never) } : {}), staff_codes: staffCodes.size, staff_resolved: [...staffCodes].filter((c) => resolvePractitioner(c)).length, lines: lines.length, staff_columns: parsed.columns.includes("ordering_staff"), skipped: parsed.skipped, unknown_department_lines: unknownDept, age_unassessable_lines: countAgeUnassessable(normLines), findings: drafts.length, by_rule: byRule, evaluated: ruleEvidence, evidence_part: evidencePart, risk, coverage, rules_loaded: (rules ?? []).length, name_rules_matched: nameMatched, price_checked_items: ctxData.priceCeiling.size, dept_checked_items: ctxData.approvedDepartments.size };
 
   // Ghi: bỏ qua ca + quy tắc + mã mục đã có (giữ trạng thái xử lý); chỉ thêm dòng mới.
   mark("cai_dat_quy_tac_va_tong_ket");

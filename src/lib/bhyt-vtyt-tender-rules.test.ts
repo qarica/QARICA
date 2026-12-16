@@ -103,7 +103,7 @@ describe("nối vào hệ thống (kiểm tra mã nguồn)", () => {
   it("luồng nhập file chạy các quy tắc mới và nạp danh mục thầu theo mã trong file", () => {
     const r = read("src/app/api/bhyt-review/import/route.ts");
     for (const f of ["runVtytTenderChecks", "runDvktSuffixChecks", "runEquipDeadlineChecks", "bhyt_vtyt_catalog"]) expect(r).toContain(f);
-    expect(r.indexOf("runVtytTenderChecks(normLines")).toBeLessThan(r.indexOf("applyRuleSettings(scoped"));
+    expect(r.indexOf("runVtytTenderChecks(normLines")).toBeLessThan(r.indexOf("applyRuleSettings(collapsedRows.drafts"));
   });
   it("màn quy tắc có bộ lọc và cột xuất Excel Phân nhóm trách nhiệm", () => {
     const p = read("src/components/bhyt-rules-panel.tsx");
