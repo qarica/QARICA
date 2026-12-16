@@ -1,5 +1,7 @@
 // BỔ SUNG chống chỉ định thuốc–ICD từ "DANH MỤC THUỐC GIÁM ĐỊNH 2024" (sheet TÂN DƯỢC, cột "Mã ICD chống chỉ định") của khoa Dược.
 // Mã "B14" của atorvastatin trong nguồn không phải nhóm ICD-10 có thật → loại, chờ khoa Dược xác nhận (không tự đoán mã thay thế).
+// Rà soát lại: "I78.3" (captopril) không phải mã ICD-10 có thật (I78 chỉ có I78.0/.1/.8/.9) → bỏ; chống chỉ định đã có I70.1 ở dữ liệu nền.
+// Đây là chống chỉ định CHUYÊN MÔN theo khoa Dược; không đồng nghĩa điều kiện từ chối thanh toán BHYT (xem thông điệp của DRUG_SAFETY_ICD).
 // Chỉ các dòng mà dữ liệu nền (bhyt-drug-safety-data.ts) CHƯA có. Mã ICD chép đúng theo nguồn, không suy diễn thêm; điều kiện tuổi/ngưỡng chỉ số
 // (TE<..t, ClCr, FEV1, K+) KHÔNG đưa vào vì không kiểm được bằng ICD đơn thuần. Nguồn nội bộ chưa đối chiếu bản ký gốc → mức rủi ro vẫn do DRUG_SAFETY_ICD quyết định (đối chiếu hồ sơ).
 import type { DrugContra } from "./bhyt-drug-safety-data";
@@ -37,6 +39,5 @@ export const DRUG_CONTRA_ICD_SUPPLEMENT: DrugContra[] = [
   { drugs: [["calci lactat"]], icd: ["N20", "N18.4"], src: KD },
   { drugs: [["calci carbonat", "vitamin d3"]], icd: ["N18.4"], src: KD },
   { drugs: [["methyldopa"]], icd: ["K72", "K74", "K75"], src: KD },
-  { drugs: [["captopril"]], icd: ["I78.3"], src: KD },
   { drugs: [["alimemazin"]], icd: ["G70.0"], src: KD },
 ];

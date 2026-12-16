@@ -709,6 +709,22 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "TH_SC",
   "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_TRIMETAZIDINE_NOT_ANGINA"
  },
+ "DRUG_INDIC_TOLPERISONE_NOT_POST_STROKE_SPASTICITY": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_TOLPERISONE_NOT_POST_STROKE_SPASTICITY"
+ },
+ "DRUG_INDIC_ERLOTINIB_NOT_NSCLC": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_ERLOTINIB_NOT_NSCLC"
+ },
+ "DRUG_INDIC_TRASTUZUMAB_NOT_HER2_CANCER": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_TRASTUZUMAB_NOT_HER2_CANCER"
+ },
+ "DRUG_INDIC_SORAFENIB_NOT_HCC_THYROID": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_SORAFENIB_NOT_HCC_THYROID"
+ },
  "DRUG_CONTRA_IVABRADINE_CONTRAINDICATED": {
   "topic": "TH_SC",
   "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_CONTRA_IVABRADINE_CONTRAINDICATED"
