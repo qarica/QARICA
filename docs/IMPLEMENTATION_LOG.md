@@ -64,3 +64,6 @@ Không merge main / deploy / áp migration production khi chưa có duyệt phá
 ## 2026-12-16 — P3 báo cáo + P4 sửa độ chính xác `VTYT_OVER_DON_GIA_BH`
 - P3: thêm `docs/bhyt/p3-bed-audit-report.md` (4 mã "Chưa rõ căn cứ", giữ REVIEW_REQUIRED; CV 4262 và bản tham khảo CV 8216 chưa kiểm tra xác thực/hiệu lực).
 - P4: `VTYT_OVER_DON_GIA_BH` không còn so đơn giá bệnh viện (`unit_price_basis=BV`) với DON_GIA_BH — ghi thiếu dữ liệu thay vì cảnh báo, vì giá bệnh viện cao hơn mức BHYT không phải sai sót.
+
+## 2026-12-16 — P6 kiểm toán nhất quán catalog
+- Thêm `docs/bhyt/p6-data-audit.md` (326 quy tắc, 0 trường rỗng, 14/326 có ORIGINAL_READ) và tổng hợp blocker pháp lý.
