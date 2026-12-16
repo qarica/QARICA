@@ -382,9 +382,10 @@ export function interactionPatientKey(l: ReviewLine): string | null {
   const p = (l.patient_code ?? "").trim().toLowerCase();
   return p && !/^(0+|unknown|null|undefined|n\/a|-)$/.test(p) ? p : null;
 }
+const normalizeInteractionAliases = (s: string): string => s.replace(/\berytromycin\b/g, "erythromycin").replace(/\bhaloperidon\b/g, "haloperidol");
 function checkInteractionGroup(groupLines: ReviewLine[], ingredientIndex: Map<string, string | null>, R: EvidenceRecorder, out: FindingDraft[], crossOnly: boolean): void {
     const interactionLines = groupLines.flatMap(l => {
-      const original = norm(l);
+      const original = normalizeInteractionAliases(norm(l));
       const group = maNhomKind(l.group_code);
       if (group !== "UNKNOWN" && group !== "DRUG") return [];
       if (!isDrugLine(original, l)) return [];
@@ -396,7 +397,7 @@ function checkInteractionGroup(groupLines: ReviewLine[], ingredientIndex: Map<st
         return original ? [{ l, k: original }] : [];
       }
       const ingredient = [...distinct][0];
-      const k = ingredient || original;
+      const k = normalizeInteractionAliases(ingredient || original);
       if (!k) return [];
       if (!l.order_date && (ingredient || group === "DRUG")) R.noData("DRUG_SAFETY_PAIR", "Thiếu ngày y lệnh");
       if (group === "DRUG" && !ingredient && !mapped.length) R.noData("DRUG_SAFETY_PAIR", "Chưa ánh xạ được mã thuốc sang hoạt chất; chỉ đối chiếu tên gốc");
