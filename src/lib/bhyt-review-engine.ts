@@ -570,6 +570,15 @@ export function parseRuleWorkbook(sheets: { name: string; rows: unknown[][] }[])
   const report: { name: string; used: boolean; services: number }[] = [];
   const cellText = (v: unknown) => (v === null || v === undefined ? "" : String(v).trim());
   for (const sh of sheets) {
+    // The legacy resolver ORs code/name rules and cannot preserve product registration or clinical qualifiers.
+    // Reject the whole scoped drug sheet before generic header detection; do not silently broaden its rules.
+    const scopedDrugSheet = sh.rows.slice(0, 6).some(row => {
+      const hdr = (row ?? []).map(c => normHeader(cellText(c)));
+      return hdr.includes("ma thuoc") && hdr.includes("ten thuoc")
+        && hdr.some(x => /^(chong|buoc) chi dinh ma benh$/.test(x))
+        && hdr.some(x => ["so dang ky", "gioi tinh", "tuoi min", "tuoi max", "buoc dvkt", "duong dung", "dang bao che"].includes(x));
+    });
+    if (scopedDrugSheet) { report.push({ name: sh.name, used: false, services: 0 }); continue; }
     let h = -1, nameCol = -1, codeCol = -1, basisCol = -1; let icdCols: { i: number; type: "ALLOW" | "DENY" }[] = [];
     for (let r = 0; r < Math.min(sh.rows.length, 6) && h < 0; r++) {
       const hdr = (sh.rows[r] ?? []).map((c) => normHeader(cellText(c)));
