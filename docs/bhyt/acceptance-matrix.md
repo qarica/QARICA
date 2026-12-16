@@ -455,6 +455,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | SINUS_SURGERY_WITH_NASAL_POLYP | Cắt polyp mũi tính thêm trong PTNS mở xoang | — | Đối chiếu | 2 | Chờ |
 | TECHNIQUE_NOT_APPROVED_FOR_DEPT | Kỹ thuật chưa duyệt cho khoa | — | Đối chiếu | 3 | Chờ |
 | THYROID_US_WITH_NECK_US | Siêu âm tuyến giáp cùng siêu âm hạch cổ/phần mềm cổ | — | Đối chiếu | 2 | Chờ |
+| TOPIC_CANDIDATE_REVIEW | Chuyên đề cần đối chiếu hồ sơ ngoài dòng chi phí (bộ lọc ứng viên) | — | Đối chiếu | 1 | Chờ |
 | UTEROTONIC_WITH_NORMAL_DELIVERY | Thuốc co hồi tử cung kê riêng cùng đỡ đẻ thường | — | Đối chiếu | 1 | Chờ |
 | VTYT_DVKT_LINK_MISMATCH | VTYT không khớp mã DVKT liên kết hoặc quy định thanh toán | — | Đối chiếu | 1 | Chờ |
 | VTYT_IOL_OVER_EYES | Thủy tinh thể nhân tạo nhiều hơn 2 trong một đợt | — | Đối chiếu | 2 | Chờ |

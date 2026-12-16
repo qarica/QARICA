@@ -13,6 +13,7 @@ import { runSharedBedChecks, runBedDailyTurnoverChecks } from "./bhyt-shared-bed
 import { runIntervalChecks } from "./bhyt-interval-rules";
 import { runDvktChecks } from "./bhyt-dvkt-rules";
 import { runNoticeChecks } from "./bhyt-notice-rules";
+import { runTopicCandidateChecks } from "./bhyt-topic-candidate-rules";
 import { isBed } from "./bhyt-inpatient-rules";
 import { signEvidencePart, verifyAndMergeParts } from "./bhyt-evidence-token";
 import { compactEvidence } from "./bhyt-rule-evidence";
@@ -104,7 +105,7 @@ describe("bằng chứng ghi tại điểm chạy của từng engine (không su
     const lines = [L("Khám"), L("Siêu âm ổ bụng"), L("Ngày giường", { group_code: "15", bed_code: "H.1.001", order_at: "2026-03-01T08:00", result_at: "2026-03-02T08:00" } as never), L("Colistin 1MIU", { birth_date: null } as never)];
     runChecks(lines, ctx(), r); runExamFeeChecks(lines, r); runAdminChecks(lines, r); runPtttCdhaChecks(lines, r); runInpatientChecks(lines, {}, r); runDataQualityChecks(lines, {}, r);
     runReferenceChecks(lines, { items: [] }, r); runVtytTenderChecks(lines, [], r); runXmlStandardChecks([], {}, r); runSharedBedChecks(lines, isBed, undefined, r); runIntervalChecks(lines, [], r);
-    runDvktChecks(lines, r); runNoticeChecks(lines, r);
+    runDvktChecks(lines, r); runNoticeChecks(lines, r); runTopicCandidateChecks(lines, [], r);
     const all = fin(r);
     expect(Object.keys(all).length).toBeGreaterThan(150);
     for (const [c, e] of Object.entries(all)) expect(validateEvidence(e as RuleEvidence), c).toBeNull();
@@ -176,7 +177,7 @@ describe("không còn quy tắc nào chưa được gắn bằng chứng thực 
     const r = new EvidenceRecorder(); const lines = [L("k")];
     runChecks(lines, ctx(), r); runExamFeeChecks(lines, r); runInpatientChecks(lines, {}, r); runDataQualityChecks(lines, {}, r); runReferenceChecks(lines, { items: [] }, r);
     runVtytTenderChecks(lines, [], r); runDvktSuffixChecks(lines, r); runEquipDeadlineChecks(lines, [], r); runXmlStandardChecks([], {}, r); runChronicVisitTypeChecks([], new Map(), r);
-    runSharedBedChecks(lines, isBed, undefined, r); turnover(lines, isBed, undefined, r); runDvktChecks(lines, r); runNoticeChecks(lines, r);
+    runSharedBedChecks(lines, isBed, undefined, r); turnover(lines, isBed, undefined, r); runDvktChecks(lines, r); runNoticeChecks(lines, r); runTopicCandidateChecks(lines, [], r);
     runStaffRegistrationChecks(lines, { registrations: [], deptCodeOf: () => null }, r);
     await runStaffScopeChecksDetailed(lines, { resolvePractitioner: () => null, pl1Of: new Map(), catalogId: new Map(), checkScope: async () => [] } as never, r);
     const have = new Set(r.codes());

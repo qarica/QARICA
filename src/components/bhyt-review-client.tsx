@@ -1,5 +1,4 @@
 "use client";
-import { reviewSheets } from "@/lib/bhyt-manual-topics";
 import { inspectSheet, sheetTable } from "@/lib/bhyt-supplemental";
 import { compactEvidence, mergeEvidence, type RuleEvidence } from "@/lib/bhyt-rule-evidence";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -116,7 +115,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [progress, setProgress] = useState("");
   const [pending, setPending] = useState<{ kind: "TOPICS"; topics: TopicDraft[]; fileName: string } | { kind: "RULES" } | null>(null);
   const [rulesText, setRulesText] = useState<string | null>(null);
-  const [localReview, setLocalReview] = useState<{ manual: ReturnType<typeof reviewSheets> | null; xml: { sheet: number; report: ReturnType<typeof inspectSheet> }[] } | null>(null);
+  const [localReview, setLocalReview] = useState<{ xml: { sheet: number; report: ReturnType<typeof inspectSheet> }[] } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const rowSource = (r: Row) => r.status_source ?? statusSourceOf(batches.find((b) => b.id === r.batch_id)?.kind);
   const deptName = useMemo(() => new Map(departments.map((d) => [d.id, d.name])), [departments]);
@@ -166,7 +165,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       if (kind === "RULES") { setProgress(""); await importRules(mode, file); setBusy(false); return; }
       if (mode === "preview") {
         const xml = sheets.map(({ sheet, rows }, i) => { const id = sheetTable(sheet) || (sheets.length === 1 ? sheetTable(file.name) : ""); return { sheet: i + 1, report: id ? inspectSheet(id, rows) : null }; });
-        setLocalReview({ manual: kind === "LINES" ? reviewSheets(sheets) : null, xml });
+        setLocalReview({ xml });
         if (kind === "UNKNOWN" && xml.some(x => x.report)) { setProgress(""); setBusy(false); setMsg({ tone: "success", text: "Đã kiểm tra cấu trúc XML; file không có dòng chi phí nhận diện được nên chưa chạy quy tắc thanh toán." }); return; }
       }
       if (kind === "UNKNOWN") throw new Error("Không nhận ra loại file. File dòng HIS cần cột Mã ca/Mã liên kết và Mã dịch vụ; file chuyên đề cần cột Tên chuyên đề; file quy tắc cần cột tên DVKT và ICD.");
@@ -456,10 +455,8 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
               <p className="tiny">Mọi file dòng dịch vụ xuất từ HIS đều được chạy thẳng bộ quy tắc rà soát (không phân biệt tên sheet hay cột lý do).</p>
             ) : null}
             {localReview ? <section className="scope-note" aria-label="Kết quả đối chiếu bổ sung">
-              <strong>Đối chiếu hồ sơ và cấu trúc XML trong cùng lần kiểm tra</strong>
-              <p className="tiny">Kết quả dưới đây được xử lý tại trình duyệt, không cộng vào số ca hoặc tiền rủi ro của engine, không ghi vào sổ. Không có cảnh báo không đồng nghĩa hồ sơ hợp lệ.</p>
-              {localReview.manual ? <><p>Đã lọc {localReview.manual.parsed} dòng; bỏ {localReview.manual.skipped} dòng thiếu dữ liệu, {localReview.manual.ignored} trang khác mẫu, {localReview.manual.mixed} mã ca lẫn người bệnh.</p>
-                {localReview.manual.stats.length ? <div className="table-wrap"><table><thead><tr><th>Chuyên đề cần đối chiếu</th><th>Số dòng</th><th>Vị trí</th><th>Cần xác minh</th></tr></thead><tbody>{localReview.manual.stats.map(t => <tr key={t.id}><td>{t.id} · {t.title}</td><td>{t.count}</td><td>{t.examples.join(", ") || "—"}</td><td>{t.proof}</td></tr>)}</tbody></table></div> : <p>Không có dòng khớp bộ lọc chuyên đề.</p>}</> : null}
+              <strong>Kiểm tra cấu trúc XML trong cùng lần kiểm tra</strong>
+              <p className="tiny">Phần cấu trúc XML được xử lý tại trình duyệt (không gửi dữ liệu định danh lên máy chủ), không cộng vào số ca hoặc tiền rủi ro. Các chuyên đề cần đối chiếu hồ sơ nằm trong kết quả chính của engine (quy tắc TOPIC_CANDIDATE_REVIEW). Không có cảnh báo không đồng nghĩa hồ sơ hợp lệ.</p>
               {localReview.xml.map(({sheet, report}) => report ? <details key={sheet}><summary>Trang {sheet} · {report.id} · {report.count} dòng · {report.fields.filter(f => f.index >= 0 && !f.duplicate).length}/{report.fields.length} cột khớp</summary>
                 {report.reversed.count > 0 ? <p>Ngày kết thúc trước ngày bắt đầu: {report.reversed.count} dòng; ví dụ {report.reversed.examples.join(", ")}.</p> : null}
                 <div className="table-wrap"><table><thead><tr><th>Trường</th><th>Đọc được</th><th>Trống</th><th>Quá dài</th><th>Sai số</th><th>Sai ngày</th><th>Dòng lỗi</th></tr></thead><tbody>{report.fields.map(f => <tr key={f.key}><td>{f.key}</td>{f.index < 0 || f.duplicate ? <td colSpan={6}>{f.duplicate ? "Trùng tiêu đề" : "Thiếu cột"}</td> : <><td>{f.ok}</td><td>{f.blank}</td><td>{f.length}</td><td>{f.number}</td><td>{f.date}</td><td>{f.examples.join(", ") || "—"}</td></>}</tr>)}</tbody></table></div></details> : <p key={sheet} className="tiny">Trang {sheet}: chưa nhận diện được mẫu XML, chưa kiểm tra các trường bổ sung.</p>)}
