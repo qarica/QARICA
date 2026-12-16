@@ -457,6 +457,90 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "XN_SC",
   "config": "ma_chuyen_de=XN_SC; chi_phi=XN; sai_sot=SC; nhom=chi_dinh_xet_nghiem_thuoc; doi_chieu=ICD_va_dich_vu_dieu_tri; ma_quy_tac=LAB_NEED_FROZEN_SECTION_NO_SURGERY"
  },
+ "LAB_NEED_HYPOTHERMIA_THERAPEUTIC": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien_chi_dinh; doi_chieu=ICD_va_ho_so; ma_quy_tac=LAB_NEED_HYPOTHERMIA_THERAPEUTIC"
+ },
+ "LAB_NEED_BLADDER_PRESSURE_NEURO": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien_chi_dinh; doi_chieu=ICD_va_ho_so; ma_quy_tac=LAB_NEED_BLADDER_PRESSURE_NEURO"
+ },
+ "LAB_NEED_SPASTICITY_BOTULINUM_PHENOL": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien_chi_dinh; doi_chieu=ICD_va_ho_so; ma_quy_tac=LAB_NEED_SPASTICITY_BOTULINUM_PHENOL"
+ },
+ "LAB_NEED_CARDIAC_MRI_MYOCARDIUM": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien_chi_dinh; doi_chieu=ICD_va_ho_so; ma_quy_tac=LAB_NEED_CARDIAC_MRI_MYOCARDIUM"
+ },
+ "LAB_NEED_CARDIAC_MRI_CONGENITAL": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien_chi_dinh; doi_chieu=ICD_va_ho_so; ma_quy_tac=LAB_NEED_CARDIAC_MRI_CONGENITAL"
+ },
+ "LAB_NEED_CORONARY_MRI": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien_chi_dinh; doi_chieu=ICD_va_ho_so; ma_quy_tac=LAB_NEED_CORONARY_MRI"
+ },
+ "LAB_NEED_THALASSEMIA_GENE_TEST": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien_chi_dinh; doi_chieu=ICD_va_ho_so; ma_quy_tac=LAB_NEED_THALASSEMIA_GENE_TEST"
+ },
+ "LAB_NEED_FACTOR_XIII_NO_COAG_DISORDER": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien_chi_dinh; doi_chieu=ICD_va_ho_so; ma_quy_tac=LAB_NEED_FACTOR_XIII_NO_COAG_DISORDER"
+ },
+ "LAB_NEED_HER2_GENE_NO_CANCER": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien_chi_dinh; doi_chieu=ICD_va_ho_so; ma_quy_tac=LAB_NEED_HER2_GENE_NO_CANCER"
+ },
+ "LAB_NEED_BONE_MARROW_IHC_NO_HEMATOLOGIC_DX": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien_chi_dinh; doi_chieu=ICD_va_ho_so; ma_quy_tac=LAB_NEED_BONE_MARROW_IHC_NO_HEMATOLOGIC_DX"
+ },
+ "LAB_NEED_IMMUNOELECTROPHORESIS_NO_DX": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien_chi_dinh; doi_chieu=ICD_va_ho_so; ma_quy_tac=LAB_NEED_IMMUNOELECTROPHORESIS_NO_DX"
+ },
+ "LAB_NEED_RESIN_HEMOPERFUSION_NO_POISONING": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien_chi_dinh; doi_chieu=ICD_va_ho_so; ma_quy_tac=LAB_NEED_RESIN_HEMOPERFUSION_NO_POISONING"
+ },
+ "LAB_NEED_PELVIC_FLOOR_TRAINING_NO_DX": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien_chi_dinh; doi_chieu=ICD_va_ho_so; ma_quy_tac=LAB_NEED_PELVIC_FLOOR_TRAINING_NO_DX"
+ },
+ "LAB_NEED_PICCO_NO_SHOCK": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien_chi_dinh; doi_chieu=ICD_va_ho_so; ma_quy_tac=LAB_NEED_PICCO_NO_SHOCK"
+ },
+ "LAB_NEED_DSA_VASCULAR_MALFORMATION_NO_DX": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien_chi_dinh; doi_chieu=ICD_va_ho_so; ma_quy_tac=LAB_NEED_DSA_VASCULAR_MALFORMATION_NO_DX"
+ },
+ "DVKT_ORTHOSIS_PER_COURSE_OVER_CAP": {
+  "topic": "DV_SQ",
+  "config": "ma_chuyen_de=DV_SQ; chi_phi=DV; sai_sot=SQ; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=ca; ma_quy_tac=DVKT_ORTHOSIS_PER_COURSE_OVER_CAP"
+ },
+ "DVKT_ADL_TRAINING_OVER_CAP": {
+  "topic": "DV_SQ",
+  "config": "ma_chuyen_de=DV_SQ; chi_phi=DV; sai_sot=SQ; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=ca; ma_quy_tac=DVKT_ADL_TRAINING_OVER_CAP"
+ },
+ "DVKT_COGNITIVE_TRAINING_OVER_CAP": {
+  "topic": "DV_SQ",
+  "config": "ma_chuyen_de=DV_SQ; chi_phi=DV; sai_sot=SQ; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=ca; ma_quy_tac=DVKT_COGNITIVE_TRAINING_OVER_CAP"
+ },
+ "DVKT_PAIR_ACUPUNCTURE_ANESTHESIA_WITH_SURGERY": {
+  "topic": "DV_ST",
+  "config": "ma_chuyen_de=DV_ST; chi_phi=DV; sai_sot=ST; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_PAIR_ACUPUNCTURE_ANESTHESIA_WITH_SURGERY"
+ },
+ "LAB_NEED_TEE_NO_CARDIAC_INDICATION": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien_chi_dinh; doi_chieu=ICD_va_ho_so; ma_quy_tac=LAB_NEED_TEE_NO_CARDIAC_INDICATION"
+ },
+ "LAB_NEED_BODY_PLETHYSMOGRAPHY_NO_DX": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien_chi_dinh; doi_chieu=ICD_va_ho_so; ma_quy_tac=LAB_NEED_BODY_PLETHYSMOGRAPHY_NO_DX"
+ },
  "LAB_NEED_EEG_NO_NEURO_DX": {
   "topic": "XN_SC",
   "config": "ma_chuyen_de=XN_SC; chi_phi=XN; sai_sot=SC; nhom=chi_dinh_xet_nghiem_thuoc; doi_chieu=ICD_va_dich_vu_dieu_tri; ma_quy_tac=LAB_NEED_EEG_NO_NEURO_DX"
