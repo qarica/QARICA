@@ -1,0 +1,15 @@
+// Sinh docs/bhyt/legal-source-register.md từ src/lib/bhyt-legal-sources.ts + liên kết quy tắc (bhyt-rule-legal.ts). Chạy: node scripts/gen-bhyt-legal-register.mjs
+import { build } from "esbuild"; import fs from "fs"; import path from "path"; import os from "os";
+const load = async (f) => { const o = path.join(os.tmpdir(), `lr-${process.pid}-${path.basename(f)}.mjs`); await build({ entryPoints: [f], bundle: true, platform: "node", format: "esm", outfile: o, logLevel: "error" }); const m = await import(o); fs.rmSync(o, { force: true }); return m; };
+const { LEGAL_SOURCES, SOURCE_KIND_LABEL, SOURCE_STATUS_LABEL, canSupportDeduction } = await load("src/lib/bhyt-legal-sources.ts");
+const { RULE_LEGAL } = await load("src/lib/bhyt-rule-legal.ts");
+const rulesOf = (s) => { const key = s.number.split(" ")[0].replace(/\/.*$/, ""); return Object.entries(RULE_LEGAL).filter(([, bs]) => bs.some((b) => b.source.includes(s.number.split(" ")[0]) || (key.length > 2 && b.source.includes(s.number.replace(/\/BYT$/, ""))))).map(([c]) => c); };
+const out = ["# Sổ đăng ký nguồn tham chiếu BHYT (legal-source-register)\n",
+  "Sinh bằng `node scripts/gen-bhyt-legal-register.mjs` từ `src/lib/bhyt-legal-sources.ts`. **Chỉ nguồn loại “Văn bản quy phạm pháp luật” đã đọc bản gốc kèm điều khoản mới được làm căn cứ kết luận xuất toán**; mọi loại khác chỉ là cơ sở cảnh báo cần đối chiếu. Ô “—” = chưa xác định được từ nguồn đã đọc (không suy đoán).\n",
+  "Môi trường chạy của phiên rà soát chỉ truy cập được một số tên miền; các cổng vanban.chinhphu.vn, vbpl.vn, congbao.chinhphu.vn, moh.gov.vn, baohiemxahoi.gov.vn, dav.gov.vn, canhgiacduoc.org.vn, bvdkbaclieu.gov.vn, bvphcn.hatinh.gov.vn bị proxy từ chối (HTTP 403 \"không nằm trong cấu hình mạng\") khi thử ngày 16/12/2026 — không phải do chặn của chính các trang đó. Không vượt cơ chế bảo vệ truy cập.\n",
+  `Tổng ${LEGAL_SOURCES.length} nguồn; đủ điều kiện làm căn cứ kết luận xuất toán: ${LEGAL_SOURCES.filter(canSupportDeduction).length}.\n`,
+  "| Mã | Số hiệu | Tên | Cơ quan | Ban hành | Hiệu lực | Loại | Trạng thái xác minh | Điều/khoản đã đọc | Chủ đề | Quy tắc liên quan (đã gắn trong bhyt-rule-legal) | URL | Kiểm tra |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|"];
+const esc = (s) => String(s ?? "—").replace(/\|/g, "\\|");
+for (const s of LEGAL_SOURCES) out.push(`| ${s.id} | ${esc(s.number)} | ${esc(s.title)}${s.note ? ` — _${esc(s.note)}_` : ""} | ${esc(s.issuer)} | ${s.issued ?? "—"} | ${s.effective_from ?? "—"}${s.effective_to ? `→${s.effective_to}` : ""} | ${SOURCE_KIND_LABEL[s.kind]} | ${SOURCE_STATUS_LABEL[s.status]}${canSupportDeduction(s) ? " (**đủ làm căn cứ**)" : ""} | ${esc(s.clauses_read.join("; ") || null)} | ${esc(s.topics.join(", ") || null)} | ${esc(rulesOf(s).slice(0, 8).join(", ") || null)}${rulesOf(s).length > 8 ? ` (+${rulesOf(s).length - 8})` : ""} | ${esc([...s.urls, ...s.alt_urls].join(" ; ") || null)} | ${s.checked_on ?? "—"} |`);
+fs.writeFileSync("docs/bhyt/legal-source-register.md", out.join("\n") + "\n");
+console.log(LEGAL_SOURCES.length, LEGAL_SOURCES.filter(canSupportDeduction).length);
