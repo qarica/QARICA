@@ -9,7 +9,7 @@ import { collapseExpandedRowFindings } from "./bhyt-expanded-rows";
 import { detectBedFileKind, mergePeriodFindings, periodWall, toPeriodLines } from "./bhyt-bed-time-sources";
 
 type Opt = Partial<ReviewLine> & { id: string; patient: string; yl: string; kq: string; tu?: string; den?: string; bed?: string; dept?: string; cost?: string };
-const L = (o: Opt): ReviewLine => ({ case_ref: `LK-${o.patient}`, patient_code: o.patient, department: o.dept ?? "Khoa A", item_code: "K03.NO1", item_name: "Giường", quantity: 1, unit_price: 100000, amount: null, order_date: o.yl.slice(0, 10), order_at: o.yl, result_at: o.kq, result_date: o.kq.slice(0, 10), bed_code: o.bed ?? "G1", benefit_rate: 100, pay_ratio: 100, unit_price_basis: "BH", line_id: o.id, cost_line_id: o.cost ?? o.id, period_from_at: o.tu ?? null, period_to_at: o.den ?? null, department_alt: [] } as ReviewLine);
+const L = (o: Opt): ReviewLine => ({ case_ref: `LK-${o.patient}`, icd: null, patient_code: o.patient, department: o.dept ?? "Khoa A", item_code: "K03.NO1", item_name: "Giường", quantity: 1, unit_price: 100000, amount: null, order_date: o.yl.slice(0, 10), order_at: o.yl, result_at: o.kq, result_date: o.kq.slice(0, 10), bed_code: o.bed ?? "G1", benefit_rate: 100, pay_ratio: 100, unit_price_basis: "BH", line_id: o.id, cost_line_id: o.cost ?? o.id, period_from_at: o.tu ?? null, period_to_at: o.den ?? null, department_alt: [] } as ReviewLine);
 /** Chạy cả hai nguồn như route import. */
 const dual = (lines: ReviewLine[]) => {
   const primary = runSharedBedChecks(lines, isBed, undefined, new EvidenceRecorder());
