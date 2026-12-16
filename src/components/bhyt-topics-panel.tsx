@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { TOPIC_ERROR_LABEL, type TopicDraft } from "@/lib/bhyt-topics";
 
-export function BhytTopicsPanel({ refreshKey = 0 }: { refreshKey?: number }) {
+export function BhytTopicsPanel({ refreshKey = 0, defaultOpen = false }: { refreshKey?: number; defaultOpen?: boolean }) {
   const [topics, setTopics] = useState<TopicDraft[]>([]);
   const [total, setTotal] = useState(0);
   const [groups, setGroups] = useState<string[]>([]);
@@ -30,7 +30,7 @@ export function BhytTopicsPanel({ refreshKey = 0 }: { refreshKey?: number }) {
   const more = async () => { setBusy(true); try { await load(true, topics.length); } finally { setBusy(false); } };
 
   return (
-    <details className="tc-details">
+    <details className="tc-details" open={defaultOpen || undefined}>
       <summary>Thư viện chuyên đề giám định ({total} chuyên đề)</summary>
       <p className="subline">Danh mục chuyên đề BHXH thường nêu; nạp bằng ô “Nhập file” phía trên. Các chuyên đề loại “Khoảng cách” có số ngày tối thiểu được dùng để dò tự động khi nhập file HIS (cần mã người bệnh để nối các lần khám).</p>
       {msg ? <div className={`alert ${msg.tone}`}>{msg.text}</div> : null}

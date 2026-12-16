@@ -38,7 +38,8 @@ describe("giao diện tài khoản khoa", () => {
     expect(ui).toContain("{deptView ? <nav className=\"module-tabs\"");
     expect(ui).toContain("Ca gửi về khoa");
     expect(ui).toContain("Số liệu của khoa");
-    expect(ui).not.toContain("BhytTopicsPanel");
+    expect(ui).not.toContain("<BhytTopicsPanel />"); // chỉ hiện trong tab quản lý, có điều kiện !deptView
+    expect(ui).toContain("tab === \"topics\" && !deptView");
     expect(ui).toContain("r.source_file && !deptView");
     expect(ui).not.toContain("Việc của khoa");
     expect(ui).toContain("{canManage ? <details className=\"tc-details\">");

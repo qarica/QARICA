@@ -60,7 +60,8 @@ describe("mã người bệnh và quy tắc khoảng cách", () => {
     const api = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
     expect(api).toContain("runIntervalChecks"); expect(api).toContain("patient_code");
     expect(readFileSync("src/lib/bhyt-review.ts", "utf8")).toContain("patient_code");
-    expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).not.toContain("BhytTopicsPanel");
+    const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
+    expect(ui).toContain('{tab === "topics" && !deptView ? <BhytTopicsPanel defaultOpen /> : null}'); // thư viện chuyên đề có tab riêng, chỉ cho người quản lý (không cho tài khoản khoa)
     expect(readFileSync("src/app/api/bhyt-review/topics/route.ts", "utf8")).toContain('"bhyt_review.manage"');
     expect(readFileSync("supabase/migrations/20261209000011_bhyt_topics_library_v1.sql", "utf8")).toContain("patient_code");
   });
