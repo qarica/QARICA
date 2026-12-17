@@ -97,3 +97,21 @@ describe("VTYT_PL01_OVER_PAY_CAP — mức thanh toán tối đa mỗi stent (VB
     expect(stent("Bộ dụng cụ đổ xi măng", { fund_paid: 45_000_000, order_date: "2025-05-01", admit_date: "2025-05-01", discharge_date: "2025-05-04" }).codes).not.toContain("VTYT_PL01_OVER_PAY_CAP");
   });
 });
+
+describe("VTYT Y-90 (STT 330) và nhũ tương bề mặt nhãn cầu (VBHN 14 STT 253)", () => {
+  const y = (icd: string, discharge: string) => L("Hạt vi cầu gắn đồng vị phóng xạ Y-90", { icd, visit_type: "03", admit_date: "2025-09-05", discharge_date: discharge, order_date: "2025-09-06" });
+  it("Y-90: ung thư gan C22 hợp lệ, ICD khác báo; ra viện trước 01/9/2025 không áp", () => {
+    expect(run([y("C22.0", "2025-09-10")]).codes).not.toContain("LAB_NEED_Y90_MICROSPHERE_NO_LIVER_CANCER");
+    expect(run([y("J18.9", "2025-09-10")]).codes).toContain("LAB_NEED_Y90_MICROSPHERE_NO_LIVER_CANCER");
+    expect(run([{ ...y("J18.9", "2025-08-20"), admit_date: "2025-08-18", order_date: "2025-08-19" }]).codes).not.toContain("LAB_NEED_Y90_MICROSPHERE_NO_LIVER_CANCER");
+  });
+  it("Y-90 tỷ lệ thanh toán 40%: 100% bị báo khi áp TT 24", () => {
+    const l = { ...y("C22.0", "2025-09-10"), group_code: "10", pay_ratio: 100 } as ReviewLine;
+    expect(run([l]).codes).toContain("DRUG_PAY_RATIO_OVER_CAP");
+  });
+  it("nhũ tương tích điện dương: có phẫu thuật phaco → không báo; không có → báo", () => {
+    const emul = "Dung dịch nhũ tương tích điện dương bảo vệ bề mặt nhãn cầu";
+    expect(run([L(emul, { icd: "H25.1" }), L("Phẫu thuật phaco đặt thể thủy tinh nhân tạo", { icd: "H25.1" })]).codes).not.toContain("LAB_NEED_CATIONIC_EMULSION_NO_OCULAR_SURFACE_PROCEDURE");
+    expect(run([L(emul, { icd: "H25.1" })]).codes).toContain("LAB_NEED_CATIONIC_EMULSION_NO_OCULAR_SURFACE_PROCEDURE");
+  });
+});

@@ -158,3 +158,61 @@ describe("VTYT van tim có điều kiện (VBHN 14 Phụ lục 01 STT 141–142)
     expect(rc([L("Ống van động mạch phổi sinh học các cỡ", { icd: "J18.9" })])).toContain("LAB_NEED_PULMONARY_VALVE_CONDUIT_NO_DX");
   });
 });
+
+describe("Tỷ lệ thanh toán thuốc theo VBHN 15 (ảnh trang gốc) và sorafenib ung thư thận", () => {
+  const drug = (name: string, ratio: number, icd: string | null) =>
+    L(name, { icd, group_code: "4", pay_ratio: ratio } as never);
+  const hit = (ls: ReviewLine[]) => run(ls).f.map((x) => x.rule_code);
+  it("sorafenib ung thư thận C64 không bị báo ngoài chỉ định; tỷ lệ 50% > 30% bị báo", () => {
+    expect(hit([drug("Sorafenib 200mg", 30, "C64")])).not.toContain("DRUG_INDIC_SORAFENIB_NOT_HCC_THYROID");
+    expect(hit([drug("Sorafenib 200mg", 30, "C64")])).not.toContain("DRUG_PAY_RATIO_OVER_CAP");
+    expect(hit([drug("Sorafenib 200mg", 50, "C64")])).toContain("DRUG_PAY_RATIO_OVER_CAP");
+    expect(hit([drug("Sorafenib 200mg", 50, "C22.0")])).not.toContain("DRUG_PAY_RATIO_OVER_CAP");
+    expect(hit([drug("Sorafenib 200mg", 100, "C22.0")])).toContain("DRUG_PAY_RATIO_OVER_CAP");
+  });
+  it("imatinib 80%, gefitinib 50%, trastuzumab dạ dày 50%, everolimus ngoài ung thư 100%", () => {
+    expect(hit([drug("Imatinib 400mg", 100, "C92.1")])).toContain("DRUG_PAY_RATIO_OVER_CAP");
+    expect(hit([drug("Imatinib 400mg", 80, "C92.1")])).not.toContain("DRUG_PAY_RATIO_OVER_CAP");
+    expect(hit([drug("Gefitinib 250mg", 50, "C34.9")])).not.toContain("DRUG_PAY_RATIO_OVER_CAP");
+    expect(hit([drug("Trastuzumab 440mg", 60, "C16.9")])).toContain("DRUG_PAY_RATIO_OVER_CAP");
+    expect(hit([drug("Trastuzumab 440mg", 60, "C50.9")])).not.toContain("DRUG_PAY_RATIO_OVER_CAP");
+    expect(hit([drug("Everolimus 10mg", 100, "T86.1")])).not.toContain("DRUG_PAY_RATIO_OVER_CAP");
+    expect(hit([drug("Everolimus 10mg", 100, "C64")])).toContain("DRUG_PAY_RATIO_OVER_CAP");
+  });
+  it("thiếu tỷ lệ thanh toán → thiếu dữ liệu, không kết luận", () => {
+    expect(hit([L("Gefitinib 250mg", { icd: "C34.9", group_code: "4" } as never)])).not.toContain("DRUG_PAY_RATIO_OVER_CAP");
+  });
+});
+
+describe("Thuốc có điều kiện riêng theo VBHN 15 (ảnh trang gốc)", () => {
+  const d = (name: string, icd: string | null) => L(name, { icd, group_code: "4" } as never);
+  const hit = (ls: ReviewLine[]) => run(ls).f.map((x) => x.rule_code);
+  it("apixaban chỉ thanh toán trong COVID-19: U07.1 không báo; I48 báo; thiếu ICD không kết luận", () => {
+    expect(hit([d("Apixaban 5mg", "U07.1")])).not.toContain("DRUG_INDIC_APIXABAN_NOT_COVID");
+    expect(hit([d("Apixaban 5mg", "I48")])).toContain("DRUG_INDIC_APIXABAN_NOT_COVID");
+    expect(hit([d("Apixaban 5mg", null)])).not.toContain("DRUG_INDIC_APIXABAN_NOT_COVID");
+  });
+  it("eltrombopag D69.3 hợp lệ, D50 báo; imatinib C92.1 hợp lệ, J18 báo", () => {
+    expect(hit([d("Eltrombopag 25mg", "D69.3")])).not.toContain("DRUG_INDIC_ELTROMBOPAG_NOT_ITP");
+    expect(hit([d("Eltrombopag 25mg", "D50.9")])).toContain("DRUG_INDIC_ELTROMBOPAG_NOT_ITP");
+    expect(hit([d("Imatinib 400mg", "C92.1")])).not.toContain("DRUG_INDIC_IMATINIB_NOT_CML_GIST");
+    expect(hit([d("Imatinib 400mg", "J18.9")])).toContain("DRUG_INDIC_IMATINIB_NOT_CML_GIST");
+  });
+  it("dapagliflozin thanh toán 70%: 100% bị báo, 70% không", () => {
+    expect(hit([L("Dapagliflozin 10mg", { icd: "E11.9", group_code: "4", pay_ratio: 100 } as never)])).toContain("DRUG_PAY_RATIO_OVER_CAP");
+    expect(hit([L("Dapagliflozin 10mg", { icd: "E11.9", group_code: "4", pay_ratio: 70 } as never)])).not.toContain("DRUG_PAY_RATIO_OVER_CAP");
+  });
+});
+
+describe("Methylphenidat và nhóm peptid thần kinh (VBHN 15 STT 933, 940–943)", () => {
+  const hit = (ls: ReviewLine[]) => run(ls).f.map((x) => x.rule_code);
+  it("methylphenidat: 10 tuổi không báo, 20 tuổi báo, thiếu tuổi không kết luận", () => {
+    expect(hit([L("Methylphenidat 10mg", { age_years: 10 } as never)])).not.toContain("DRUG_AGE_MAX_METHYLPHENIDATE");
+    expect(hit([L("Methylphenidat 10mg", { age_years: 20 } as never)])).toContain("DRUG_AGE_MAX_METHYLPHENIDATE");
+    expect(hit([L("Methylphenidat 10mg", {})])).not.toContain("DRUG_AGE_MAX_METHYLPHENIDATE");
+  });
+  it("cerebrolysin thanh toán 50%: 100% bị báo", () => {
+    expect(hit([L("Cerebrolysin 10ml", { icd: "I63.9", group_code: "4", pay_ratio: 100 } as never)])).toContain("DRUG_PAY_RATIO_OVER_CAP");
+    expect(hit([L("Cerebrolysin 10ml", { icd: "I63.9", group_code: "4", pay_ratio: 50 } as never)])).not.toContain("DRUG_PAY_RATIO_OVER_CAP");
+  });
+});
