@@ -13,6 +13,9 @@ describe("quy tắc chuyên đề giám định BHYT (nhóm tính trùng/không 
     const polyp = "Nội soi cắt polyp ông tiêu hóa (thực quản, dạ dày, tá tràng, đại trực tràng)";
     expect(rules([L("A", "20.0081.0137", "Nội soi đại tràng sigma"), L("A", "03.1067.0498", polyp)])).toEqual(["ENDOSCOPY_DIAG_WITH_INTERVENTION:20.0081.0137:MEDIUM"]);
     expect(rules([L("B", "02.0259.0137", "Nội soi đại trực tràng toàn bộ ống mềm không sinh thiết", "2026-06-04"), L("B", "03.1067.0498", polyp, "2026-06-05")])).toEqual([]); // V2: khác ngày không ghép (có thể là lần nội soi độc lập)
+    // Theo ngày THỰC HIỆN (NGAY_TH_YL): chỉ định hôm trước nhưng thực hiện cùng ngày thì vẫn báo; chỉ định cùng ngày nhưng thực hiện khác ngày thì không.
+    expect(rules([L("H", "02.0259.0137", "Nội soi đại trực tràng toàn bộ ống mềm không sinh thiết", "2026-06-04", { exec_date: "2026-06-05" }), L("H", "03.1067.0498", polyp, "2026-06-05", { exec_date: "2026-06-05" })])).toEqual(["ENDOSCOPY_DIAG_WITH_INTERVENTION:02.0259.0137:MEDIUM"]);
+    expect(rules([L("I", "02.0259.0137", "Nội soi đại trực tràng toàn bộ ống mềm không sinh thiết", "2026-06-04", { exec_date: "2026-06-04" }), L("I", "03.1067.0498", polyp, "2026-06-04", { exec_date: "2026-06-05" })])).toEqual([]);
     expect(rules([L("C", "03.1067.0498", polyp)])).toEqual([]); // chỉ có can thiệp: không báo
     expect(rules([L("D", "02.0259.0137", "Nội soi đại trực tràng toàn bộ ống mềm không sinh thiết")])).toEqual([]); // chỉ có chẩn đoán: không báo
   });
