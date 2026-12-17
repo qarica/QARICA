@@ -5,6 +5,7 @@ import { clean } from "@/lib/bhyt-review";
 import { BATCH_KINDS, OBJECT_TYPES, PERIOD_OPTIONAL, isPeriod } from "@/lib/bhyt-batches";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 import { fetchAllRows } from "@/lib/bhyt-async";
+import { groupByLine } from "@/lib/bhyt-line-groups";
 import { buildRunReport } from "@/lib/bhyt-run-report";
 import { sanitizeXmlFieldSummary } from "@/lib/bhyt-xml-field-summary";
 
@@ -20,7 +21,13 @@ export async function GET(request: Request) {
   try { try { batches = await loadBatches(true); } catch { batches = await loadBatches(false); } }
   catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : "Không tải được danh sách lô nhập." }, { status: 400 }); }
   const counts = await Promise.all(batches.map(async (b) => { const { count } = await ctx.admin.from("bhyt_review_findings").select("id", { count: "exact", head: true }).eq("organization_id", ctx.organizationId).eq("batch_id", b.id); return count ?? 0; }));
-  const out = batches.map((b, i) => ({ ...b, finding_count: counts[i] }));
+  // Số dòng file gốc có phát hiện (mỗi dòng gom mọi phát hiện của nó) — con số hiện trên sổ khi xem theo dòng.
+  const lineCounts = await Promise.all(batches.map(async (b, i) => {
+    if (!counts[i]) return 0;
+    try { const rs = await fetchAllRows<any>("dòng của lô", (x, y) => ctx.admin.from("bhyt_review_findings").select("id,batch_id,line_id,case_ref,item_code,review_date").eq("organization_id", ctx.organizationId).eq("batch_id", b.id).order("id").range(x, y)); return groupByLine(rs).length; }
+    catch { return null; }
+  }));
+  const out = batches.map((b, i) => ({ ...b, finding_count: counts[i], line_count: lineCounts[i] }));
   // Nhóm lỗi trong một lô (mỗi sheet BHXH / mỗi quy tắc là một nhóm), theo thứ tự dòng đầu tiên của nhóm trong file.
   let groups: { rule_code: string | null; n: number; amount: number; first_row: number }[] | undefined;
   if (id) {
