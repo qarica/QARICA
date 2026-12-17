@@ -1,4 +1,5 @@
 import { qtyOf } from "./bhyt-excess";
+import { sameDoneDayOrUnknown } from "./bhyt-same-day";
 import { isDrugGroup, isProcedureGroup, isSupplyGroup, maNhomKind } from "./bhyt-ma-nhom";
 import { equipRequiredActive, equipRequiredKey } from "./bhyt-reference-data";
 import { EvidenceRecorder } from "./bhyt-rule-evidence";
@@ -78,7 +79,8 @@ export function overCapacityPaidRate(l: ReviewLine): number | null {
 }
 const unitAmountOf = (l: ReviewLine): number | null => { const a = amountOf(l); const q = l.quantity; return a === null || !q || q <= 0 ? null : a / q; };
 /** Cùng ngày y lệnh; nếu một trong hai thiếu ngày thì coi là CHƯA LOẠI TRỪ (cần đối chiếu), không kết luận khác ngày. */
-const sameDayOrUnknown = (a: ReviewLine, b: ReviewLine) => !a.order_date || !b.order_date || a.order_date === b.order_date;
+// Cùng ngày THỰC HIỆN (NGAY_TH_YL); thiếu ngày thực hiện mới dùng ngày y lệnh; thiếu cả hai thì coi là có thể cùng ngày.
+const sameDayOrUnknown = sameDoneDayOrUnknown;
 import { lineAmount as amountOf } from "./bhyt-excess";
 const mk = (l: ReviewLine, rule_code: string, risk: FindingDraft["risk_level"], description: string, amount: number | null = amountOf(l)): FindingDraft => ({
   line_id: l.line_id ?? null, case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code, issue_type: "CAN_LAM_SANG_LAP", risk_level: risk, item_code: l.item_code, item_name: l.item_name,

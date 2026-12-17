@@ -1,4 +1,5 @@
 import { EvidenceRecorder } from "./bhyt-rule-evidence";
+import { doneDay, sameDoneDay } from "./bhyt-same-day";
 import { maNhomKind } from "./bhyt-ma-nhom";
 import { normHeader, parseNumber, parseDate, parseDateTime } from "./technique-sources";
 import { periodWall } from "./bhyt-bed-time-sources";
@@ -531,7 +532,7 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext, rec?: Evide
         const ex = ctx.exclusions.get(a.item_code.toLowerCase());
         if (!ex) continue;
         const partners = group.filter((x) => x !== a && ex.has(x.item_code.toLowerCase()) && x.item_code.toLowerCase() !== a.item_code.toLowerCase());
-        const b = partners.find((x) => !!a.order_date && !!x.order_date && a.order_date === x.order_date);
+        const b = partners.find((x) => sameDoneDay(a, x)); // cùng ngày thực hiện (NGAY_TH_YL), thiếu mới dùng ngày y lệnh
         // Có dòng thuộc cặp nhưng thiếu ngày → không kết luận được "không cùng ngày" (không ghi nhận là đạt).
         if (!a.order_date) R.noData("NOT_CONCURRENT", "Dịch vụ thuộc cặp không đồng thời nhưng thiếu ngày");
         else if (!b && partners.some((x) => !x.order_date)) R.noData("NOT_CONCURRENT", "Dịch vụ cùng cặp trong ca nhưng thiếu ngày y lệnh");
@@ -564,10 +565,10 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext, rec?: Evide
     const label = `${lim.match_value}${lim.note ? ` — ${lim.note}` : ""}`;
     if (lim.scope === "FACILITY_DAY") {
       const byDay = new Map<string, Set<string>>();
-      for (const l of matched) { const d = l.order_date ?? ""; if (!d) continue; byDay.set(d, (byDay.get(d) ?? new Set()).add(l.case_ref.toLowerCase())); }
+      for (const l of matched) { const d = doneDay(l) ?? ""; if (!d) continue; byDay.set(d, (byDay.get(d) ?? new Set()).add(l.case_ref.toLowerCase())); }
       for (const [day, cases] of byDay) {
         if (cases.size <= lim.max_quantity) continue;
-        for (const l of matched.filter((x) => x.order_date === day)) out.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, rule_code: "LIMIT_EXCEEDED", issue_type: "KHAC", risk_level: "MEDIUM", cross: true, item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: null, description: `Ngày ${day} có ${cases.size} ca ${label}, vượt ngưỡng ${lim.max_quantity} ca/ngày.` });
+        for (const l of matched.filter((x) => doneDay(x) === day)) out.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, rule_code: "LIMIT_EXCEEDED", issue_type: "KHAC", risk_level: "MEDIUM", cross: true, item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: null, description: `Ngày ${day} có ${cases.size} ca ${label}, vượt ngưỡng ${lim.max_quantity} ca/ngày.` });
       }
       continue;
     }

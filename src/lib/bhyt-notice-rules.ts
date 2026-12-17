@@ -1,4 +1,5 @@
 import { EvidenceRecorder } from "./bhyt-rule-evidence";
+import { bothExecDated, doneDay, sameDoneDay } from "./bhyt-same-day";
 import { normHeader } from "./technique-sources";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 
@@ -50,8 +51,9 @@ export const ICD_Z_SCREENING_COVERED_FROM = "2026-07-01";
 const isUterotonic = (l: ReviewLine) => /(methylergometrin|oxytocin)/.test(k(l));
 const isNormalDelivery = (l: ReviewLine) => code(l).startsWith("13.0033") || /do de thuong/.test(k(l));
 
-const sameDay = (a: ReviewLine, b: ReviewLine) => !!a.order_date && !!b.order_date && a.order_date === b.order_date;
-const month = (l: ReviewLine) => (l.order_date ?? "").slice(0, 7);
+// "Cùng ngày" = cùng ngày THỰC HIỆN (NGAY_TH_YL); thiếu ngày thực hiện mới dùng ngày y lệnh (bhyt-same-day.ts).
+const sameDay = sameDoneDay;
+const month = (l: ReviewLine) => (doneDay(l) ?? "").slice(0, 7);
 
 export function runNoticeChecks(lines: ReviewLine[], rec?: EvidenceRecorder): FindingDraft[] {
   const out: FindingDraft[] = [];
@@ -68,10 +70,11 @@ export function runNoticeChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Fi
     // Nội soi chẩn đoán đại/trực tràng khi đã cắt polyp (DV.SQ.0001, DV.TK.0005): cùng ngày = nghi trùng; khác ngày = xem lại chỉ định/kết quả riêng.
     for (const d of g.filter(isDiagColonEndo)) {
       dated("ENDOSCOPY_DIAG_WITH_INTERVENTION", d);
-      // Chỉ ghép khi CÙNG NGÀY (cả hai có ngày y lệnh) và cùng cơ quan; khác ngày/thiếu ngày hoặc khác cơ quan không kết luận.
+      // Chỉ ghép khi hai lần nội soi THỰC HIỆN cùng ngày (NGAY_TH_YL) và cùng cơ quan. Dòng không có ngày thực hiện mới dùng ngày y lệnh
+      // (ghi rõ trong mô tả). Khác ngày/thiếu ngày hoặc khác cơ quan không kết luận.
       const iv = g.find((x) => isIntervColon(x) && sameDay(x, d));
       if (iv) out.push(mk(d, "ENDOSCOPY_DIAG_WITH_INTERVENTION", "MEDIUM",
-        `Có nội soi can thiệp (${iv.item_code}) cùng ngày, cùng cơ quan. Nội soi chẩn đoán chỉ tính riêng khi là lần độc lập có chỉ định, thời điểm và kết quả riêng (VBHN 17 Điều 4 khoản 4a; DV.SQ.0001, DV.TK.0005).`));
+        `Có nội soi can thiệp (${iv.item_code}) thực hiện cùng ngày, cùng cơ quan. Nội soi chẩn đoán chỉ tính riêng khi là lần độc lập có chỉ định, thời điểm và kết quả riêng (VBHN 17 Điều 4 khoản 4a; DV.SQ.0001, DV.TK.0005).${bothExecDated(iv, d) ? "" : " (File thiếu ngày thực hiện NGAY_TH_YL nên xét theo ngày y lệnh.)"}`));
     }
     // PTNS mở xoang hàm đã gồm lấy bệnh tích/polyp trong xoang: không tính thêm cắt polyp mũi (QĐ 915/QĐ-BYT; VBHN 17 Điều 4 khoản 4a).
     for (const p of g.filter(isNasalPolyp)) {

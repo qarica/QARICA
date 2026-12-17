@@ -1,4 +1,5 @@
 import { isBedGroup, isDrugGroup, isSupplyGroup, maNhomKind } from "./bhyt-ma-nhom";
+import { sameDoneDay } from "./bhyt-same-day";
 import { normHeader } from "./technique-sources";
 import { icdMatches } from "./bhyt-review-engine";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
@@ -748,7 +749,7 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
       for (const y of B) {
         if (!y.l.order_date) { R.noData(`LAB_PAIR_${rule.id}`, "Thiếu ngày y lệnh để xác định cùng ngày"); continue; }
         R.ok(`LAB_PAIR_${rule.id}`);
-        const x = A.find((c) => c.l !== y.l && sameDay(c.l, y.l) && (PAIR_EXTRA[rule.id]?.(c.k, y.k) ?? true)); if (!x) continue;
+        const x = A.find((c) => c.l !== y.l && sameDoneDay(c.l, y.l) && (PAIR_EXTRA[rule.id]?.(c.k, y.k) ?? true)); if (!x) continue;
         const dropB = rule.drop === "b" || (rule.drop === "cheaper" && (amountOf(y.l) ?? 0) <= (amountOf(x.l) ?? 0));
         const [keep, drop] = dropB ? [x.l, y.l] : [y.l, x.l];
         out.push(mk(drop, `LAB_PAIR_${rule.id}`, PAIR_RISK[rule.id] ?? "MEDIUM", `${rule.label}: có ${keep.item_code}${keep.item_name ? ` (${keep.item_name})` : ""} cùng ngày y lệnh ${drop.order_date}. Chưa chứng minh cùng lần thực hiện, cơ cấu giá và ngoại lệ; chỉ cảnh báo đối chiếu, chưa xác định tiền. Nguồn tham khảo: ${rule.basis}.`, null));
