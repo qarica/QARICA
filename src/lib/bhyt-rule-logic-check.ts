@@ -1,3 +1,4 @@
+import { EXT_LOGIC_CHECK } from "./bhyt-rule-ext-all";
 /**
  * Tiến độ xác minh LOGIC THỰC THI của từng quy tắc — TÁCH RIÊNG với xác minh căn cứ pháp lý (`bhyt-rule-legal.ts`).
  *  - `RULE_LEGAL[...].verification = ORIGINAL_READ` chỉ nghĩa là đã đọc bản gốc.
@@ -9,7 +10,7 @@
 export type LogicCheck = { status: "FULL" | "PARTIAL"; checked_at: string; gaps: string };
 
 const D = "2026-12-17";
-export const RULE_LOGIC_CHECK: Record<string, LogicCheck> = {
+const RULE_LOGIC_CHECK_BASE: Record<string, LogicCheck> = {
   DVKT_COGNITIVE_TRAINING_OVER_CAP: { status: "FULL", checked_at: D, gaps: "" },
   DVKT_ADL_TRAINING_OVER_CAP: { status: "FULL", checked_at: D, gaps: "" },
   DVKT_JOINT_INJECTION_OVER_CASE_CAP: { status: "PARTIAL", checked_at: D, gaps: "Một hồ sơ được xem là một đợt (cần xác minh); vị trí/bên lấy từ tên dịch vụ, không rõ bên → chưa đánh giá được; thiếu mã người bệnh/ngày → chưa đánh giá được 3 đợt/12 tháng." },
@@ -27,3 +28,4 @@ export const RULE_LOGIC_CHECK: Record<string, LogicCheck> = {
   DVKT_ORTHOSIS_MULTI_JOINT_OVER_CAP: { status: "PARTIAL", checked_at: D, gaps: "Không xác định “lần đầu sử dụng”." },
   DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP: { status: "PARTIAL", checked_at: D, gaps: "Không xác định “lần đầu sử dụng”." },
 };
+export const RULE_LOGIC_CHECK: Record<string, LogicCheck> = { ...RULE_LOGIC_CHECK_BASE, ...EXT_LOGIC_CHECK };
