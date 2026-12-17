@@ -100,3 +100,26 @@ describe("LAB_NEED_DOUBLE_LUMEN_TUBE_NO_HEMOPTYSIS — đủ ba nhánh chỉ đ�
     expect(hit([L(tube)])).toHaveLength(0); // thiếu ICD → không kết luận
   });
 });
+
+describe("LAB_NEED_VIDEO_EEG_NO_EPILEPSY — nhánh nghi động kinh do mất ý thức", () => {
+  it("R55 (mất ý thức) được coi là có chỉ định; ICD không liên quan vẫn bị cảnh báo; thiếu ICD không kết luận", () => {
+    expect(run([L("Điện não đồ video", { icd: "R55" })]).f.map((x) => x.rule_code)).not.toContain("LAB_NEED_VIDEO_EEG_NO_EPILEPSY");
+    expect(run([L("Điện não đồ video", { icd: "J18.9" })]).f.map((x) => x.rule_code)).toContain("LAB_NEED_VIDEO_EEG_NO_EPILEPSY");
+    expect(run([L("Điện não đồ video", { icd: null })]).f.map((x) => x.rule_code)).not.toContain("LAB_NEED_VIDEO_EEG_NO_EPILEPSY");
+  });
+});
+
+describe("LAB_NEED_BURN_BATH_NO_BURN_DX — diện tích bỏng (VBHN 17 Danh mục 2: trẻ em ≥10%, người lớn ≥20%)", () => {
+  const codes = (icd: string, extra: Partial<ReviewLine> = {}) => run([L("Tắm điều trị bệnh nhân trong hồi sức, cấp cứu bỏng", { icd, ...extra })]).f.map((x) => x.rule_code);
+  it("T31.0 (<10%) → cảnh báo cho mọi tuổi", () => { expect(codes("T30.0;T31.0")).toContain("LAB_NEED_BURN_BATH_NO_BURN_DX"); });
+  it("T31.3 (30–39%) → hợp lệ", () => { expect(codes("T30.0;T31.3")).not.toContain("LAB_NEED_BURN_BATH_NO_BURN_DX"); });
+  it("T31.1 (10–19%): người lớn ≥18 bị cảnh báo; trẻ em hoặc chưa biết tuổi thì không kết luận", () => {
+    expect(codes("T30.0;T31.1", { age_years: 40 })).toContain("LAB_NEED_BURN_BATH_NO_BURN_DX");
+    expect(codes("T30.0;T31.1", { age_years: 5 })).not.toContain("LAB_NEED_BURN_BATH_NO_BURN_DX");
+    expect(codes("T30.0;T31.1")).not.toContain("LAB_NEED_BURN_BATH_NO_BURN_DX");
+  });
+  it("bỏng không có mã diện tích → không đủ dữ liệu để loại; không có ICD bỏng → cảnh báo", () => {
+    expect(codes("T30.0")).not.toContain("LAB_NEED_BURN_BATH_NO_BURN_DX");
+    expect(codes("J18.9")).toContain("LAB_NEED_BURN_BATH_NO_BURN_DX");
+  });
+});

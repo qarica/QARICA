@@ -4,6 +4,17 @@ Quy ước: **DONE** chỉ khi đủ tiêu chí nghiệm thu nghiệp vụ; MERG
 
 **Production (đo 16/12/2026):** deployment `dpl_DpPGTEx2p9cH7V1CwfboAF8diZXn` target production, READY, commit **de1f08df** (= `main` sau #884; #880–#884 đều đã tự deploy). `/login` = 200; `/api/bhyt-review` chưa đăng nhập = 401. Chưa có tài khoản kiểm thử hợp lệ nên **luồng có đăng nhập (nhập file → chạy → ghi sổ → xuất Excel) chưa kiểm được trên Production**; không tạo tài khoản admin ngoài quy trình, không xin mật khẩu/token.
 
+## Cập nhật đợt "đọc nguồn gốc → sửa logic" (17/12/2026, sau #886)
+
+| # | Công việc | Kết quả (bằng chứng) | Còn thiếu | Trạng thái |
+|---|---|---|---|---|
+| V-1 | Phân vai văn bản trong sổ nguồn | Thêm `role` (điều kiện thanh toán / chuẩn dữ liệu / quy trình / khung / tham khảo). QĐ 3556, QĐ 1804 (chuẩn dữ liệu) **không còn** đủ điều kiện làm căn cứ xuất toán (test). Đủ điều kiện: NĐ 188/2025, TT 39/2024, TT 24/2025, VBHN 14 (đã đọc bản gốc kèm điều khoản). | VBHN 13/15/17, TT 37, TT 25: mới đọc một phần/OCR nhiễu | PARTIAL |
+| V-2 | TT 24/2025: hiệu lực + chuyển tiếp | Điều 2: 01/9/2025; mở đầu VBHN 14 ghi 30/6/2025 (ngày ký) — mâu thuẫn được ghi trong sổ. Điều 3 khoản 2: nội trú/ban ngày vào trước, ra viện từ 01/9/2025 → áp dụng cả đợt. Cài đặt `bhyt-legal-versions.ts` (`tt24Applicability`) dùng cho IOL, stent, trần 45 tháng, `REF_VTYT_PAY_SEPARATELY`; sửa lỗi: trước đây xét theo ngày y lệnh nên bỏ sót/áp sai ca nội trú ra viện sau 01/9. 12 test. | Các rule khác chưa gắn phiên bản theo kỳ (TT 39 từ 01/01/2025, VBHN 15 …) | PARTIAL |
+| V-3 | 3 quy tắc VTYT mới từ TT 24/2025 (STT 88a, 97a, 174a) | NKQ cửa hút trên bóng chèn (cần tiên lượng thở máy >48h), bộ dẫn lưu kín (phẫu thuật sọ não), điện cực kích thích não sâu (phẫu thuật đặt điện cực sâu Parkinson). Cảnh báo cần đối chiếu, không tính tiền; thiếu ngày ra viện → không kết luận. 375 quy tắc. | STT 130a, 330 (Y-90 40%), 183, 195… chưa có quy tắc | PARTIAL |
+| V-4 | NĐ 188/2025 (OCR 106 trang) | Đọc Điều 48–52, 69–70; ảnh trang 50 đối chiếu bằng mắt. `REF_CARD_OUTSIDE_VALIDITY` trước đây báo HIGH khi y lệnh sau ngày thẻ hết hạn dù đang điều trị nội trú → sửa theo Điều 50 khoản 4 (tối đa 15 ngày, từ 01/7/2025); +1 nhánh báo dịch vụ vượt 15 ngày. | Điều 14–21 (mức hưởng, vận chuyển) và Điều 39–47 chưa đối chiếu logic | PARTIAL |
+| V-5 | 10 quy tắc DVKT đối chiếu Danh mục 2 | Video-EEG: thêm R55 (mất ý thức); tắm bỏng: xét mã diện tích T31.x (T31.0 <10% → cảnh báo; T31.1 + người lớn ≥18 → cảnh báo). NKQ 2 nòng đã sửa ở #886. Còn lại (CT vành, nút mạch mũi, botulinum bàng quang, bồn xoáy, tập nuốt…) đã đọc OCR, khớp. | Số vùng chi thể (tắm bỏng) không có trong dữ liệu | PARTIAL |
+| V-6 | QĐ 3618/QĐ-BHXH | Chưa lấy được bản gốc: syt.dongnai.gov.vn (đã được cấp phép trong môi trường) trả "connection reset"; nguồn thứ cấp không dùng làm căn cứ | Cần bản PDF từ người dùng hoặc nguồn chính thức khác | BLOCKED |
+
 ## Cập nhật đợt "sổ đăng ký nguồn tham chiếu" (sau #885)
 
 | # | Công việc | Kết quả (bằng chứng) | Còn thiếu | Trạng thái |

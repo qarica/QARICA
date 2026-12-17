@@ -1,10 +1,10 @@
 # Phân loại nguồn căn cứ của quy tắc runtime
 
-Sinh bằng `node scripts/gen-bhyt-rule-evidence.mjs` (372 quy tắc). Phân loại theo **văn bản nguồn quy tắc tự nêu** (`basis`/mô tả), KHÔNG phải kết quả xác minh. Chỉ `VERIFIED` (đã đối chiếu văn bản gốc, `bhyt-rule-legal.ts`) mới là căn cứ pháp lý đã xác minh; `LAW_CITED` chỉ nghĩa là quy tắc có trích dẫn số hiệu văn bản mà hệ thống chưa đọc lại. `outcome` lấy từ `ruleAssurance`: mọi quy tắc không phải DETERMINISTIC chỉ là REVIEW_REQUIRED (cảnh báo cần đối chiếu, không kết luận xuất toán).
+Sinh bằng `node scripts/gen-bhyt-rule-evidence.mjs` (375 quy tắc). Phân loại theo **văn bản nguồn quy tắc tự nêu** (`basis`/mô tả), KHÔNG phải kết quả xác minh. Chỉ `VERIFIED` (đã đối chiếu văn bản gốc, `bhyt-rule-legal.ts`) mới là căn cứ pháp lý đã xác minh; `LAW_CITED` chỉ nghĩa là quy tắc có trích dẫn số hiệu văn bản mà hệ thống chưa đọc lại. `outcome` lấy từ `ruleAssurance`: mọi quy tắc không phải DETERMINISTIC chỉ là REVIEW_REQUIRED (cảnh báo cần đối chiếu, không kết luận xuất toán).
 
-- Theo loại nguồn tự nêu: {"LAW_CITED":163,"NOTICE":11,"NONE":121,"PROFESSIONAL":77}
-- Theo trạng thái xác minh: {"UNVERIFIED":326,"VERIFIED":12,"PARTIAL":34}
-- Theo outcome: {"REVIEW_REQUIRED":355,"FAIL":17}
+- Theo loại nguồn tự nêu: {"LAW_CITED":165,"NOTICE":11,"NONE":122,"PROFESSIONAL":77}
+- Theo trạng thái xác minh: {"UNVERIFIED":325,"VERIFIED":13,"PARTIAL":37}
+- Theo outcome: {"REVIEW_REQUIRED":358,"FAIL":17}
 
 | Quy tắc | Nhóm | Loại nguồn tự nêu | Xác minh | Outcome | Nguồn tự nêu (rút gọn) |
 |---|---|---|---|---|---|
@@ -134,10 +134,10 @@ Sinh bằng `node scripts/gen-bhyt-rule-evidence.mjs` (372 quy tắc). Phân lo�
 | LAB_NEED_CORONARY_ANGIOGRAPHY_NO_ISCHEMIC_DX | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | TT 39/2024/TT-BYT (DVKT có điều kiện: chụp động mạch vành — NMCT, đau thắt ngực, sau cấp cứu ngừng tuần hoàn,  |
 | LAB_NEED_CORONARY_CT_NO_DX | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | TT 39/2024/TT-BYT (DVKT có điều kiện: CLVT động mạch vành — nghi bệnh mạch vành, đau ngực sau CABG/stent); ánh |
 | LAB_NEED_RF_ABLATION_NO_ARRHYTHMIA | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | TT 39/2024/TT-BYT (DVKT có điều kiện: điều trị rối loạn nhịp phức tạp bằng sóng cao tần — nhịp nhanh nhĩ/cuồng |
-| LAB_NEED_VIDEO_EEG_NO_EPILEPSY | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | TT 39/2024/TT-BYT (DVKT có điều kiện: điện não đồ video — cơn động kinh/động kinh kháng thuốc); ánh xạ ICD do  |
+| LAB_NEED_VIDEO_EEG_NO_EPILEPSY | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | TT 39/2024/TT-BYT, VBHN 17 Danh mục 2 (điện não đồ video: động kinh lần đầu/kháng thuốc/EEG không rõ; nghi độn |
 | LAB_NEED_DSA_EPISTAXIS_NO_DX | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | TT 39/2024/TT-BYT (DVKT có điều kiện: chụp và nút mạch điều trị chảy máu mũi số hóa xóa nền — sau chấn thương/ |
-| LAB_NEED_DOUBLE_LUMEN_TUBE_NO_HEMOPTYSIS | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | TT 39/2024/TT-BYT (DVKT có điều kiện: đặt nội khí quản 2 nòng — ho máu hoặc nghi ngờ ho máu một bên phổi); ánh |
-| LAB_NEED_BURN_BATH_NO_BURN_DX | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | TT 39/2024/TT-BYT (DVKT có điều kiện: tắm điều trị bệnh nhân hồi sức, cấp cứu bỏng — diện tích bỏng, loại bệnh |
+| LAB_NEED_DOUBLE_LUMEN_TUBE_NO_HEMOPTYSIS | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | TT 39/2024/TT-BYT (DVKT có điều kiện, đối chiếu VBHN 17/VBHN-BYT Danh mục 2 mục 10 ngày 16/12/2026: ho máu hoặ |
+| LAB_NEED_BURN_BATH_NO_BURN_DX | labdrug | NONE | UNVERIFIED | REVIEW_REQUIRED |  |
 | LAB_NEED_BOTULINUM_BLADDER_NO_DX | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | TT 39/2024/TT-BYT (DVKT có điều kiện: tiêm botulinum vào cơ thành bàng quang — bàng quang tăng hoạt nguyên phá |
 | LAB_NEED_HYPERBARIC_OXYGEN_NO_WOUND | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | TT 39/2024/TT-BYT (DVKT có điều kiện: oxy cao áp điều trị vết thương mạn tính — không liền sau 6 tuần; thời gi |
 | LAB_NEED_SWALLOW_TRAINING_NO_DX | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | TT 39/2024/TT-BYT (DVKT có điều kiện: tập nuốt — sau PT/xạ trị miệng-hầu-thực quản, TBMMN/CTSN, bại liệt/viêm  |
@@ -147,6 +147,9 @@ Sinh bằng `node scripts/gen-bhyt-rule-evidence.mjs` (372 quy tắc). Phân lo�
 | LAB_NEED_TROPONIN_NO_CARDIAC | labdrug | PROFESSIONAL | UNVERIFIED | REVIEW_REQUIRED | Chuyên đề xét nghiệm: troponin không phù hợp ở người bệnh không có các bệnh lý tim mạch |
 | LAB_NEED_PRO_GRP_NO_SCLC | labdrug | PROFESSIONAL | UNVERIFIED | REVIEW_REQUIRED | Chuyên đề xét nghiệm: Pro-GRP chỉ thực hiện cho người bệnh ung thư biểu mô phổi tế bào nhỏ |
 | LAB_NEED_ALPHA_CHYMOTRYPSIN_NO_EDEMA_CAUSE | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | TT 20/2022/TT-BYT: alpha chymotrypsin thanh toán cho phù nề do chấn thương, phẫu thuật, bỏng |
+| LAB_NEED_SUBGLOTTIC_ETT_NO_VENTILATION | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | TT 24/2025/TT-BYT Điều 1 khoản 6 điểm b (STT 88a, cột 5: thanh toán trong trường hợp người bệnh tiên lượng thở |
+| LAB_NEED_CLOSED_DRAIN_SET_NO_CRANIAL_SURGERY | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | TT 24/2025/TT-BYT Điều 1 khoản 6 điểm b (STT 97a, cột 5: thanh toán trong trường hợp phẫu thuật sọ não) — đã đ |
+| LAB_NEED_DEEP_BRAIN_STIM_NO_PARKINSON_PROCEDURE | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | TT 24/2025/TT-BYT Điều 1 khoản 6 điểm b (STT 174a: thanh toán khi thực hiện DVKT phẫu thuật đặt điện cực sâu đ |
 | DRUG_INDIC_GINKGO_OUT_OF_SCOPE | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | TT 36/2015/TT-BYT (theo sổ tay chuyên đề thuốc #11) |
 | DRUG_INDIC_GLUTATHIONE_OUT_OF_SCOPE | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | CV 1455/QLD-ĐK ngày 02/3/2022; TT 30/2018/TT-BYT (theo sổ tay chuyên đề thuốc #3) |
 | DRUG_INDIC_GALANTAMINE_INJ_OUT_OF_SCOPE | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | TT 30/2018/TT-BYT, TT 01/2020/TT-BYT, TT 20/2022/TT-BYT (theo sổ tay chuyên đề thuốc #19) |
@@ -267,7 +270,7 @@ Sinh bằng `node scripts/gen-bhyt-rule-evidence.mjs` (372 quy tắc). Phân lo�
 | REF_STAFF_LICENSE_EXPIRED | ref | NONE | UNVERIFIED | REVIEW_REQUIRED |  |
 | REF_STAFF_OTHER_SITE | ref | NONE | UNVERIFIED | REVIEW_REQUIRED |  |
 | REF_STAFF_OUT_OF_SCOPE | ref | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | (guide) Kỹ thuật không có trong danh mục phạm vi hành nghề (TT 32/2023/TT-BYT) của chức danh/chuyên khoa đã cấ |
-| REF_CARD_OUTSIDE_VALIDITY | ref | NONE | UNVERIFIED | REVIEW_REQUIRED |  |
+| REF_CARD_OUTSIDE_VALIDITY | ref | NONE | VERIFIED | REVIEW_REQUIRED |  |
 | REF_CARD_MULTI_PER_PATIENT | ref | NONE | UNVERIFIED | REVIEW_REQUIRED |  |
 | REF_LAB_ALBUMIN_ABOVE_THRESHOLD | ref | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | (guide) TT 20/2022/TT-BYT và TT 37/2024/TT-BYT: albumin chỉ thanh toán khi albumin máu ≤ 2,5 g/dl (hoặc sốc, h |
 | REF_LAB_METFORMIN_LOW_EGFR | ref | NONE | UNVERIFIED | REVIEW_REQUIRED |  |

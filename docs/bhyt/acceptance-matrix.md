@@ -383,6 +383,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | LAB_NEED_CARDIAC_MRI_CONGENITAL | Cộng hưởng từ tim tim bẩm sinh khi không có ICD bệnh tim bẩm sinh | 59, 60 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CARDIAC_MRI_MYOCARDIUM | Cộng hưởng từ cơ tim khi không có ICD bệnh cơ tim/viêm cơ tim/nhồi máu cơ tim | 61, 63 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CKMB_NO_MYOCARDIAL_INJURY | CK-MB khi không có bệnh tim thiếu máu/cơ tim/đau ngực | — | Đối chiếu | 1 | Chờ |
+| LAB_NEED_CLOSED_DRAIN_SET_NO_CRANIAL_SURGERY | Bộ dẫn lưu kín khi ca không có phẫu thuật sọ não | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_COAGULATION_NO_SURGERY_TRANSFUSION | Đông máu cơ bản khi không phẫu thuật/truyền máu | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_COOMBS_NO_HEMOLYSIS | Nghiệm pháp Coombs trực tiếp khi không có tan máu/bất đồng nhóm máu/phản ứng truyền máu | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CORONARY_ANGIOGRAPHY_NO_ISCHEMIC_DX | Chụp động mạch vành khi không có ICD bệnh mạch vành/đau ngực/ngừng tuần hoàn | — | Đối chiếu | 1 | Chờ |
@@ -390,6 +391,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | LAB_NEED_CORONARY_MRI | Cộng hưởng từ động mạch vành khi không có ICD Kawasaki/bất thường mạch vành/tim bẩm sinh | 64 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CULTURE_BACTERIAL_NO_ANTIBIOTIC | Nuôi cấy vi khuẩn nhưng ca không dùng kháng sinh | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CULTURE_FUNGAL_NO_ANTIFUNGAL | Nuôi cấy vi nấm nhưng ca không dùng thuốc kháng nấm | — | Đối chiếu | 1 | Chờ |
+| LAB_NEED_DEEP_BRAIN_STIM_NO_PARKINSON_PROCEDURE | Hệ thống điện cực kích thích não sâu khi ca không có phẫu thuật đặt điện cực sâu điều trị Parkinson | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_DOUBLE_LUMEN_TUBE_NO_HEMOPTYSIS | Đặt nội khí quản 2 nòng khi không có ICD ho máu | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_DSA_EPISTAXIS_NO_DX | Chụp và nút mạch điều trị chảy máu mũi khi không có ICD chảy máu mũi/u vòm | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_DSA_VASCULAR_MALFORMATION_NO_DX | Bơm tắc/tiêm mạch qua da DSA khi không có ICD dị dạng mạch/u máu | 57, 58 | Đối chiếu | 1 | Chờ |
@@ -413,6 +415,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | LAB_NEED_RF_ABLATION_NO_ARRHYTHMIA | Điều trị rối loạn nhịp bằng sóng cao tần khi không có ICD rối loạn nhịp | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_SCC_NOT_CERVIX_LUNG_CANCER | SCC — đối chiếu ung thư biểu mô tế bào vảy và mục đích xét nghiệm | 100 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_SPASTICITY_BOTULINUM_PHENOL | Botulinum/Phenol điều trị co cứng cơ khi không có ICD nguyên nhân theo văn bản | 36, 42 | Đối chiếu | 1 | Chờ |
+| LAB_NEED_SUBGLOTTIC_ETT_NO_VENTILATION | Ống nội khí quản có cửa hút trên bóng chèn khi ca không có dịch vụ thở máy | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_SWALLOW_TRAINING_NO_DX | Tập nuốt khi không có ICD phù hợp | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_TEE_NO_CARDIAC_INDICATION | Siêu âm tim qua thực quản khi không có ICD/dịch vụ tim mạch phù hợp | 48 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_THALASSEMIA_GENE_TEST | Xét nghiệm gen Thalassemia khi không có ICD Thalassemia | 77, 78 | Đối chiếu | 1 | Chờ |

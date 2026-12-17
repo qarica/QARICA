@@ -577,6 +577,18 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "DV_SC",
   "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_VORTEX_BATH_NO_SUDECK"
  },
+ "LAB_NEED_SUBGLOTTIC_ETT_NO_VENTILATION": {
+  "topic": "VT_SC",
+  "config": "ma_chuyen_de=VT_SC; chi_phi=VT; sai_sot=SC; nhom=vtyt_dieu_kien_TT24_2025; can_cu=TT24_2025_Dieu1_khoan6b; ma_quy_tac=LAB_NEED_SUBGLOTTIC_ETT_NO_VENTILATION"
+ },
+ "LAB_NEED_CLOSED_DRAIN_SET_NO_CRANIAL_SURGERY": {
+  "topic": "VT_SC",
+  "config": "ma_chuyen_de=VT_SC; chi_phi=VT; sai_sot=SC; nhom=vtyt_dieu_kien_TT24_2025; can_cu=TT24_2025_Dieu1_khoan6b; ma_quy_tac=LAB_NEED_CLOSED_DRAIN_SET_NO_CRANIAL_SURGERY"
+ },
+ "LAB_NEED_DEEP_BRAIN_STIM_NO_PARKINSON_PROCEDURE": {
+  "topic": "VT_SC",
+  "config": "ma_chuyen_de=VT_SC; chi_phi=VT; sai_sot=SC; nhom=vtyt_dieu_kien_TT24_2025; can_cu=TT24_2025_Dieu1_khoan6b; ma_quy_tac=LAB_NEED_DEEP_BRAIN_STIM_NO_PARKINSON_PROCEDURE"
+ },
  "DRUG_INDIC_GALANMER_NOT_B12_ANEMIA": {
   "topic": "TH_SC",
   "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_INDIC_GALANMER_NOT_B12_ANEMIA"

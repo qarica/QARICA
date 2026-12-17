@@ -111,8 +111,20 @@ export const RULE_LEGAL: Record<string, LegalBasis[]> = {
   VTYT_STENT_MULTI_PAYMENT: [
     { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Stent phủ thuốc mạch vành: thứ 2 = ½ giá mua ≤ 18.000.000 đ; thứ 3–4 = ⅓ ≤ 12.000.000 đ; thứ 5 không thanh toán", effective_from: "2025-09-01", note: "Nhận diện stent theo tên dịch vụ." },
   ],
+  LAB_NEED_SUBGLOTTIC_ETT_NO_VENTILATION: [
+    { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Điều 1 khoản 6 điểm b, STT 88a (N04.01.031): thanh toán trong trường hợp người bệnh tiên lượng thở máy trên 48 giờ", effective_from: "2025-09-01", note: "Đã đọc bản gốc và đối chiếu điều kiện thực thi: tiên lượng thở máy là nhận định lâm sàng, dữ liệu nhập chỉ cho biết có/không có dịch vụ thở máy → chỉ cảnh báo đối chiếu. Phiên bản: ra viện nội trú từ 01/9/2025 (Điều 3 khoản 2 chuyển tiếp)." },
+  ],
+  LAB_NEED_CLOSED_DRAIN_SET_NO_CRANIAL_SURGERY: [
+    { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Điều 1 khoản 6 điểm b, STT 97a (N04.02.041): thanh toán trong trường hợp phẫu thuật sọ não", effective_from: "2025-09-01", note: "Đối chiếu theo tên dịch vụ phẫu thuật sọ não; không phân biệt được loại bộ dẫn lưu khác nếu cùng tên → chỉ cảnh báo, cần đối chiếu mã VTYT với Phụ lục 01." },
+  ],
+  LAB_NEED_DEEP_BRAIN_STIM_NO_PARKINSON_PROCEDURE: [
+    { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Điều 1 khoản 6 điểm b, STT 174a (N06.06.090): thanh toán khi thực hiện DVKT phẫu thuật đặt điện cực sâu điều trị Parkinson; mức 240.000.000 đồng", effective_from: "2025-09-01", note: "Chưa tính tiền; chưa đối chiếu mức 240 triệu với giá mua vào trong dữ liệu." },
+  ],
+  REF_CARD_OUTSIDE_VALIDITY: [
+    { kind: "LAW", verification: "ORIGINAL_READ", source: "NĐ 188/2025/NĐ-CP", clause: "Điều 50 khoản 4: thẻ còn giá trị khi đến khám nhưng hết hạn khi đang điều trị nội trú/ban ngày/ngoại trú → thanh toán đến khi ra viện, tối đa 15 ngày kể từ ngày thẻ hết hạn", effective_from: "2025-07-01", note: "Đã đối chiếu ảnh trang gốc (trang 50) và logic: ngày vào viện sau ngày hết hạn → báo; thẻ hết hạn giữa đợt → chỉ báo khi dịch vụ vượt 15 ngày sau hết hạn (từ 01/7/2025); thiếu ngày vào viện/loại KCB điều trị → không kết luận. Chưa xét trường hợp ra viện sớm hơn (không ảnh hưởng)." },
+  ],
   REF_VTYT_PAY_SEPARATELY: [
-    { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Điều 2 khoản 2: bãi bỏ khoản 6 Điều 3 và cụm 'Không thanh toán riêng' ở cột Ghi chú PL01 TT 04/2017 từ 01/09/2025", effective_from: "2025-09-01", note: "Quy tắc chỉ áp cho đợt điều trị ra viện trước 01/09/2025." },
+    { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Điều 2 khoản 2: bãi bỏ khoản 6 Điều 3 và cụm 'Không thanh toán riêng' ở cột Ghi chú PL01 TT 04/2017 từ 01/09/2025", effective_from: "2025-09-01", note: "Quy tắc chỉ áp cho đợt điều trị ra viện trước 01/09/2025 (nội trú/ban ngày: Điều 3 khoản 2 TT 24/2025 — vào trước, ra viện từ 01/9/2025 thì áp TT 24 cho cả đợt)." },
   ],
   // --- Đối chiếu bản gốc QĐ 3556 Bảng 1 (file Excel đính kèm QĐ, đọc lại 13/12/2026) ---
   XML_ICD_MAIN_MULTIPLE: [
