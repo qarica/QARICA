@@ -79,12 +79,12 @@ export function runVtytTenderChecks(lines: ReviewLine[], catalog: CatalogRow[], 
       const maxBh = Math.max(...active.map((r) => r.don_gia_bh ?? 0));
       if (maxBh > 0 && l.unit_price !== null && l.unit_price_basis === "BH" && l.unit_price > maxBh) out.push(mk(l, "VTYT_OVER_DON_GIA_BH", "LOW", `Đơn giá dòng ${money(l.unit_price)} vượt mức tham chiếu BHYT ${money(maxBh)} của ${l.item_code}; đối chiếu giá mua, đúng lô/gói, giá đề nghị quỹ và phần người bệnh tự trả. Chưa xác định tiền giảm trừ.`, null));
       if (active.length > 1 && (m.multiple_prices || new Set(active.map((r) => lc(r.nha_thau))).size > 1)) {
-        out.push(mk(l, "VTYT_OVERLAP_TENDER_MULTI_PRICE", "LOW", `${l.item_code} có ${active.length} giai đoạn thầu cùng hiệu lực${d ? ` ngày ${dmy(d)}` : ""}: ${active.map((r) => `${r.so_qd_thau ?? "?"} (${r.don_gia !== null ? money(r.don_gia) : "chưa có giá"}${r.nha_thau ? `, ${r.nha_thau}` : ""})`).join("; ")}.`));
+        out.push(mk(l, "VTYT_OVERLAP_TENDER_MULTI_PRICE", "LOW", `${l.item_code} có ${active.length} giai đoạn thầu cùng hiệu lực${d ? ` ngày ${dmy(d)}` : ""}: ${active.map((r) => `${r.so_qd_thau ?? "?"} (${r.don_gia !== null ? money(r.don_gia) : "chưa có giá"}${r.nha_thau ? `, ${r.nha_thau}` : ""})`).join("; ")}. Chỉ cảnh báo, không tính tiền: nhiều giai đoạn thầu cùng hiệu lực tự nó không phải vi phạm; giá thanh toán chỉ bị giới hạn ở giá trúng thầu còn hiệu lực của lô đã dùng.`, null));
       }
       const linked = new Set(active.flatMap((r) => r.dvkt_codes ?? []).map(baseCode));
       if (linked.size && serviceCodes.size && ![...linked].some((c) => serviceCodes.has(c))) {
         const rule = active.map((r) => r.quy_dinh_thanh_toan).find(Boolean);
-        out.push(mk(l, "VTYT_DVKT_LINK_MISMATCH", "LOW", `Ca không có dịch vụ nào trong ${linked.size} mã DVKT liên kết của ${l.item_code}.${rule ? ` Quy định thanh toán: ${rule}` : ""}`));
+        out.push(mk(l, "VTYT_DVKT_LINK_MISMATCH", "LOW", `Ca không có dịch vụ nào trong ${linked.size} mã DVKT liên kết của ${l.item_code}.${rule ? ` Quy định thanh toán: ${rule}` : ""} Lỗi dữ liệu cần sửa trước khi gửi; không tính tiền vì VTYT vẫn được thanh toán theo DVKT thực sự dùng nó.`, null));
       }
     }
   }
@@ -123,7 +123,7 @@ export function runEquipDeadlineChecks(lines: ReviewLine[], items: ReferenceItem
     if (d <= EQUIP_INSPECTION_DEADLINE) continue;
     for (const dev of l.device_code.split(";").map((x) => x.trim()).filter(Boolean)) {
       const e = manual.get(lc(dev));
-      if (e && !e.attrs?.inspection_expiry) out.push(mk(l, "EQUIP_INSPECTION_DEADLINE_2026", "LOW", `Máy ${dev} thực hiện ngày ${dmy(d)} (sau mốc kiểm định ${dmy(EQUIP_INSPECTION_DEADLINE)}) nhưng danh mục thiết bị chưa có hạn kiểm định.`));
+      if (e && !e.attrs?.inspection_expiry) out.push(mk(l, "EQUIP_INSPECTION_DEADLINE_2026", "LOW", `Máy ${dev} thực hiện ngày ${dmy(d)} (sau mốc kiểm định ${dmy(EQUIP_INSPECTION_DEADLINE)}) nhưng danh mục thiết bị chưa có hạn kiểm định. Chỉ nhắc bổ sung thông tin, không tính tiền (thiếu ngày kiểm định trong danh mục chưa chứng minh máy quá hạn).`, null));
     }
   }
   return out;

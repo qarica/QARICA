@@ -42,7 +42,8 @@ describe("g5 — XML_COPAY_OVER_6TLCS", () => {
   it("vượt trần: báo mức TRUNG BÌNH, nêu điều kiện 5 năm chưa kiểm được", () => {
     const f = run(H, [["A", "X", "5000000", "10000000"]], { standard: "3556", basicSalary: 2_000_000 }).find((x) => x.rule_code === "XML_COPAY_OVER_6TLCS");
     expect(f?.risk_level).toBe("MEDIUM");
-    expect(f?.amount_at_risk).toBe(3_000_000);
+    expect(f?.amount_at_risk).toBeNull();
+    expect(f?.description).toContain("3.000.000");
     expect(f?.description).toContain("5 năm");
   });
   it("đúng bằng trần (biên) -> không báo; thiếu lương cơ sở -> không báo", () => {

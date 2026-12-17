@@ -123,9 +123,9 @@ export function runStaffRegistrationChecks(lines: ReviewLine[], deps: StaffRegDe
     const inDept = valid.filter((r) => norm(r.his_dept_code) === norm(dept));
     if (!inDept.length) {
       if (!full) { count("LIST_INCOMPLETE"); continue; }
-      assessed++; REG3.forEach((c) => R.ok(c)); findings.push(mkF(l, "REF_STAFF_REG_DEPT_MISMATCH", "MEDIUM", `${staff} đăng ký KCB BHYT tại khoa ${[...new Set(valid.map((r) => r.his_dept_code))].join(", ")}; dòng chi phí ở khoa ${dept} (ngày ${day}). Đối chiếu luân chuyển/tăng cường/trực chưa khai.`)); continue;
+      assessed++; REG3.forEach((c) => R.ok(c)); findings.push({ ...mkF(l, "REF_STAFF_REG_DEPT_MISMATCH", "MEDIUM", `${staff} đăng ký KCB BHYT tại khoa ${[...new Set(valid.map((r) => r.his_dept_code))].join(", ")}; dòng chi phí ở khoa ${dept} (ngày ${day}). Đối chiếu luân chuyển/tăng cường/trực chưa khai. Chỉ cảnh báo, không tính tiền: Hỏi đáp nghiệp vụ BHYT 2026 Câu 76 chỉ kiểm có tên trong Mẫu 02/DM, thời gian và phạm vi hành nghề, không kiểm khoa.`), amount_at_risk: null }); continue;
     }
-    // Khung giờ/thứ — chỉ theo thời điểm THỰC HIỆN. Dòng ngoại lệ (trực/tăng cường/luân chuyển) không khai khung giờ nghĩa là cho phép trong kỳ hiệu lực của chính dòng đó.
+    // Khung giờ/thứ — chỉ theo thời điểm BẮT ĐẦU thực hiện (NGAY_TH_YL). Hỏi đáp nghiệp vụ BHYT 2026 Câu 77: bắt đầu trong giờ làm việc đã đăng ký mà kết thúc sau giờ thì KHÔNG từ chối, nên không dùng giờ kết thúc/giờ trả kết quả. Dòng ngoại lệ (trực/tăng cường/luân chuyển) không khai khung giờ nghĩa là cho phép trong kỳ hiệu lực của chính dòng đó.
     const wd = approxDay ? null : isoWeekday(day);
     const at = minutesOf(l.exec_at ?? undefined);
     const evalRow = (r: StaffRegistration): boolean | null => {
@@ -143,7 +143,7 @@ export function runStaffRegistrationChecks(lines: ReviewLine[], deps: StaffRegDe
     if (rows.some((x) => x.ok === null)) { count("TIME_UNKNOWN"); continue; }
     if (!full) { count("LIST_INCOMPLETE"); continue; }
     assessed++; REG3.forEach((c) => R.ok(c));
-    findings.push(mkF(l, "REF_STAFF_REG_TIME_OUTSIDE", "LOW", `${staff} thực hiện ${l.exec_at ?? day} ngoài khung ngày/giờ đăng ký KCB BHYT tại khoa ${dept}. Có thể do trực/tăng cường/luân chuyển chưa khai; đối chiếu phân công và đăng ký bổ sung.`));
+    findings.push(mkF(l, "REF_STAFF_REG_TIME_OUTSIDE", "LOW", `${staff} thực hiện ${l.exec_at ?? day} ngoài khung ngày/giờ đăng ký KCB BHYT tại khoa ${dept} (xét theo giờ bắt đầu; bắt đầu trong giờ mà kết thúc sau giờ không bị từ chối, Hỏi đáp nghiệp vụ BHYT 2026 Câu 77). Có thể do trực (Câu 78: giờ trực không phải khai ở Mẫu 02/DM, quỹ không từ chối), cấp cứu (khoản 3 Điều 36 Luật KCB), tăng cường/luân chuyển chưa khai; đối chiếu lịch trực, phân công và đăng ký bổ sung.`));
   }
   return { findings, coverage: { considered, assessed, noRegistrationData: noData, byReason, exceptionApplied } };
 }

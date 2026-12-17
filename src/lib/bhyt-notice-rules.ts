@@ -45,6 +45,8 @@ const isHdf = (l: ReviewLine) => /(hemodiafiltration|\bhdf\b|tham tach sieu loc)
 const isHd = (l: ReviewLine) => /than nhan tao/.test(k(l)) && !isHdf(l);
 const isNs1 = (l: ReviewLine) => code(l).startsWith("24.0184") || /dengue.*(ns1|khang nguyen)/.test(k(l));
 const isDengueAb = (l: ReviewLine) => code(l).startsWith("24.0187") || /dengue.*(igm|igg|khang the)/.test(k(l));
+/** Ngày hiệu lực sửa khoản 3 Điều 23 Luật BHYT bởi Luật Phòng bệnh 114/2025/QH15 (khám định kỳ, khám sàng lọc không còn bị loại trừ). */
+export const ICD_Z_SCREENING_COVERED_FROM = "2026-07-01";
 const isUterotonic = (l: ReviewLine) => /(methylergometrin|oxytocin)/.test(k(l));
 const isNormalDelivery = (l: ReviewLine) => code(l).startsWith("13.0033") || /do de thuong/.test(k(l));
 
@@ -105,11 +107,25 @@ export function runNoticeChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Fi
     // Thuốc co hồi tử cung kê riêng cùng đỡ đẻ thường (DVKT 13.0033 đã gồm thuốc trong gói): chỉ kê thêm khi có biến chứng, ghi rõ trong hồ sơ.
     const nd = g.find(isNormalDelivery);
     if (nd) g.filter(isUterotonic).forEach(() => R.ok("UTEROTONIC_WITH_NORMAL_DELIVERY"));
-    if (nd) for (const u of g.filter(isUterotonic)) out.push(mk(u, "UTEROTONIC_WITH_NORMAL_DELIVERY", "MEDIUM", `Thuốc co hồi tử cung kê riêng cùng đỡ đẻ thường (${nd.item_code}); thuốc trong định mức gói chỉ được tính thêm khi có biến chứng (đờ tử cung, chảy máu sau sinh...) ghi rõ trong hồ sơ.`));
-    // Mã ICD nhóm Z (khám sức khỏe/sàng lọc: Z00, Z02, Z11–Z13) không dùng để thanh toán BHYT: một dòng cho mỗi ca.
+    if (nd) for (const u of g.filter(isUterotonic)) out.push({ ...mk(u, "UTEROTONIC_WITH_NORMAL_DELIVERY", "MEDIUM", `Thuốc co hồi tử cung kê riêng cùng đỡ đẻ thường (${nd.item_code}); thuốc trong định mức gói chỉ được tính thêm khi có biến chứng (đờ tử cung, chảy máu sau sinh...) ghi rõ trong hồ sơ. Chỉ cảnh báo, không tính tiền: nguồn là thông báo giám định; nguyên tắc thuốc đã tính trong giá DVKT không thanh toán riêng có ở TT 20/2022/TT-BYT Điều 3 khoản 3 điểm b và NĐ 188/2025/NĐ-CP Điều 35 khoản 2 điểm i, nhưng chưa có văn bản xác định thuốc co hồi tử cung nằm trong giá đỡ đẻ thường.`), amount_at_risk: null });
+    // Mã ICD nhóm Z (khám sức khỏe/sàng lọc: Z00, Z02, Z11–Z13): một dòng cho mỗi ca.
+    // Khoản 3 Điều 23 Luật BHYT (VBHN 40/VBHN-VPQH): quỹ không trả "khám sức khỏe"; từ 01/7/2026 sửa thành "Khám sức khỏe, trừ khám sức khỏe định kỳ và khám sàng lọc"
+    // (điểm d khoản 1 Điều 44 Luật Phòng bệnh 114/2025/QH15). Từ ngày đó Z00 (khám định kỳ/tổng quát) và Z11–Z13 (sàng lọc) chỉ còn cảnh báo, không tính tiền; Z02 (khám vì lý do hành chính) vẫn tính.
     for (const x of g) { if ((x.icd ?? "").trim()) R.ok("ICD_Z_PAID_BY_BHYT"); else R.noData("ICD_Z_PAID_BY_BHYT", "Dòng không có ICD"); }
-    const z = g.find((x) => (x.icd ?? "").split(/[;,]/).some((c) => /^Z(00|02|1[1-3])/.test(c.trim())));
-    if (z) out.push(mk(z, "ICD_Z_PAID_BY_BHYT", "MEDIUM", `Ca có mã ICD nhóm Z (${(z.icd ?? "").split(/[;,]/).find((c) => /^Z/.test(c.trim()))?.trim()}) thuộc khám sức khỏe/sàng lọc; không dùng mã này khi thanh toán BHYT, cần xem lại mục đích khám và mã bệnh.`));
+    const zCode = (x: ReviewLine) => (x.icd ?? "").split(/[;,]/).map((c) => c.trim()).find((c) => /^Z(00|02|1[1-3])/.test(c));
+    const z = g.find((x) => !!zCode(x));
+    if (z) {
+      const code = zCode(z)!; const day = (z.order_date ?? z.admit_date ?? "").slice(0, 10);
+      const screening = !/^Z02/.test(code);
+      const after = !!day && day >= ICD_Z_SCREENING_COVERED_FROM;
+      const law = "khoản 3 Điều 23 Luật BHYT (hợp nhất 40/VBHN-VPQH)";
+      const f = mk(z, "ICD_Z_PAID_BY_BHYT", "MEDIUM", screening && after
+        ? `Ca có mã ${code} (khám sức khỏe định kỳ/sàng lọc). Từ 01/7/2026 ${law}, sửa bởi điểm d khoản 1 Điều 44 Luật Phòng bệnh 114/2025/QH15, không loại trừ khám sức khỏe định kỳ và khám sàng lọc khỏi phạm vi quỹ; chỉ cảnh báo, không tính tiền. Kiểm tra mục đích khám: nếu là khám sức khỏe khác (xin việc, lái xe...) thì không thanh toán.`
+        : screening && !day
+          ? `Ca có mã ${code} (khám sức khỏe/sàng lọc) nhưng thiếu ngày; từ 01/7/2026 khám định kỳ và khám sàng lọc không còn bị loại trừ (${law}). Không tính tiền khi chưa xác định ngày.`
+          : `Ca có mã ${code} thuộc khám sức khỏe${screening ? "/sàng lọc (trước 01/7/2026)" : " vì lý do hành chính"}; quỹ BHYT không thanh toán khám sức khỏe theo ${law}. Xem lại mục đích khám và mã bệnh.`);
+      out.push(screening && (after || !day) ? { ...f, amount_at_risk: null } : f);
+    }
   }
   const uniq = new Map<string, FindingDraft>();
   for (const f of out) { const key = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}`; if (!uniq.has(key)) uniq.set(key, f); }

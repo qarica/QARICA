@@ -12,6 +12,7 @@ const VBHN14 = "14/VBHN-BYT (hợp nhất TT 04/2017/TT-BYT, 50/2017, 24/2025) �
 const TT24 = "TT 24/2025/TT-BYT — https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/7/24-byt.pdf";
 const TT15 = "TT 15/2023/TT-BYT (giá tối đa máu toàn phần, chế phẩm máu) — https://datafiles.chinhphu.vn/cpp/files/vbpq/2023/7/15-byt.pdf";
 
+
 export const LEGAL_EXT: Record<string, LegalBasis[]> = {
   VTYT_IOL_OVER_PRICE_CAP: [
     { kind: "LAW", verification: "ORIGINAL_READ", source: TT24, clause: "Điều 1 khoản 6 điểm a: STT 153 (N06.03.010 thủy tinh thể nhân tạo) cột 5 \"Mức thanh toán 3.000.000 đồng/1 thủy tinh thể\"; Điều 2 khoản 1 (hiệu lực 01/9/2025); Điều 3 khoản 2 (chuyển tiếp nội trú/ban ngày)", effective_from: "2025-09-01", note: "VBHN 14 Điều 3 khoản 2 điểm a và Điều 4 khoản 1: giá mua cao hơn mức cột 5 thì quỹ thanh toán theo mức cột 5, người bệnh tự chi trả phần chênh → giá mua/giá bệnh viện trên 3 triệu KHÔNG phải sai phạm; quy tắc chỉ báo khi số quỹ thanh toán (T_BHTT) hoặc đơn giá BHYT trên mỗi cái vượt 3 triệu." },
@@ -40,6 +41,15 @@ export const LEGAL_EXT: Record<string, LegalBasis[]> = {
   REF_VTYT_PAY_SEPARATELY: [
     { kind: "LAW", verification: "PARTIAL", source: TT24, clause: "Điều 2 khoản 2: bãi bỏ khoản 6 Điều 3 và cụm \"Không thanh toán riêng\" tại cột Ghi chú Phụ lục 01 TT 04/2017 từ 01/9/2025 (đã đọc trực tiếp); Điều 3 khoản 2 (chuyển tiếp nội trú/ban ngày)", effective_from: "2025-09-01", note: "VBHN 14 chỉ còn dòng \"(Được bãi bỏ)\" ở khoản 6 Điều 3 nên nội dung gốc trước 01/9/2025 và ghi chú Phụ lục cũ chưa đọc được từ bản hợp nhất → PARTIAL. Ghi chú \"không thanh toán riêng\" lấy từ danh mục cơ sở; quy tắc chỉ áp cho đợt trước 01/9/2025." },
   ],
+  VTYT_OVERLAP_TENDER_MULTI_PRICE: [
+    { kind: "BUSINESS", verification: "PARTIAL", source: "Danh mục VTYT trúng thầu của cơ sở", clause: "Nhiều giai đoạn thầu cùng hiệu lực", effective_from: "2025-01-01", note: "Chồng giai đoạn thầu tự nó không phải vi phạm; giá thanh toán chỉ bị giới hạn ở giá trúng thầu còn hiệu lực của lô đã dùng. Chỉ cảnh báo, không tính tiền." },
+  ],
+  VTYT_DVKT_LINK_MISMATCH: [
+    { kind: "BUSINESS", verification: "PARTIAL", source: "Danh mục VTYT trúng thầu của cơ sở (cột DVKT liên kết)", clause: "Mã DVKT liên kết", effective_from: "2025-01-01", note: "VTYT được thanh toán theo DVKT thực sự sử dụng; sai mã liên kết là lỗi dữ liệu cần sửa trước khi gửi, văn bản không nói từ chối cả dòng. Chỉ cảnh báo, không tính tiền." },
+  ],
+  VTYT_IOL_OVER_EYES: [
+    { kind: "BUSINESS", verification: "PARTIAL", source: "Nguyên tắc thanh toán VTYT theo số lượng thực tế sử dụng", clause: "Thể thủy tinh nhân tạo", effective_from: "2025-01-01", note: "Văn bản không ghi giới hạn 2 cái/đợt; trên 2 là bất thường đáng tra. Chỉ cảnh báo, không tính tiền." },
+  ],
 };
 
 export const LOGIC_CHECK_EXT: Record<string, LogicCheck> = {
@@ -57,4 +67,7 @@ export const LOGIC_REV_EXT: Record<string, number> = {
   BLOOD_PRICE_OVER_MAX: 2,
   VTYT_OVER_DON_GIA_BH: 2,
   REF_VTYT_OVER_LIMIT: 2,
+  VTYT_OVERLAP_TENDER_MULTI_PRICE: 2,
+  VTYT_DVKT_LINK_MISMATCH: 2,
+  VTYT_IOL_OVER_EYES: 2,
 };

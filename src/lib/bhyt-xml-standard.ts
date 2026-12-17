@@ -84,6 +84,9 @@ export const ALIASES = {
 
 const text = (v: unknown) => (v === null || v === undefined ? "" : String(v).trim());
 
+/** Điều 19 NĐ 188/2025/NĐ-CP: tự đến KCB ngoại trú không đúng tuyến hưởng 50% từ ngày này. */
+export const DOITUONG_HALF_BENEFIT_FROM = "2026-07-01";
+
 export function locateXmlColumns(header: unknown[]): Partial<Record<keyof typeof ALIASES, number>> {
   const norm = header.map((h) => normHeader(text(h)));
   const out: Partial<Record<keyof typeof ALIASES, number>> = {};
@@ -198,7 +201,11 @@ export function runXmlStandardChecks(extras: XmlExtras[], opts: { basicSalary?: 
     const dtReduced = dtCodes.filter((c) => DOITUONG_REDUCED_BENEFIT.has(c));
     if (dtReduced.length) {
       const bhtt = group.reduce((n, x) => n + (x.t_bhtt ?? 0), 0);
-      out.push({ ...base(e), item_code: "XML1", rule_code: "XML_DOITUONG_KCB_REDUCED_BENEFIT", issue_type: "KHAC", risk_level: "MEDIUM", amount_at_risk: bhtt > 0 ? bhtt : null, description: `MA_DOITUONG_KCB ${dtReduced.join(";")}: tự đến KCB ngoại trú không đúng tuyến — từ 01/01/2025 đến 30/6/2026 không được hưởng BHYT, từ 01/7/2026 hưởng 50% chi phí (QĐ 3276/QĐ-BYT; Điều 19 NĐ 188/2025/NĐ-CP). Đối chiếu ngày khám và mức hưởng đã đề nghị.` });
+      // Trước 01/7/2026 không được hưởng nên toàn bộ T_BHTT có nguy cơ bị từ chối; từ 01/7/2026 quỹ vẫn trả 50%,
+      // phần chênh phụ thuộc mức hưởng đã đề nghị nên chỉ cảnh báo, không gắn tiền. Không rõ ngày thì không gắn tiền.
+      const visitDate = group.map((x) => x.ngay_vao ?? x.ngay_ra).find(Boolean) ?? null;
+      const beforeHalf = !!visitDate && visitDate < DOITUONG_HALF_BENEFIT_FROM;
+      out.push({ ...base(e), item_code: "XML1", rule_code: "XML_DOITUONG_KCB_REDUCED_BENEFIT", issue_type: "KHAC", risk_level: "MEDIUM", amount_at_risk: beforeHalf && bhtt > 0 ? bhtt : null, description: `MA_DOITUONG_KCB ${dtReduced.join(";")}: tự đến KCB ngoại trú không đúng tuyến — từ 01/01/2025 đến 30/6/2026 không được hưởng BHYT, từ 01/7/2026 hưởng 50% chi phí (QĐ 3276/QĐ-BYT; Điều 19 NĐ 188/2025/NĐ-CP). ${beforeHalf ? "Ngày khám trước 01/7/2026: phần quỹ đề nghị thanh toán có nguy cơ bị từ chối." : "Từ 01/7/2026 (hoặc chưa rõ ngày) quỹ vẫn trả 50%: chỉ đối chiếu mức hưởng đã đề nghị, không tính tiền."}` });
     }
     // CV 8216/BHXH-CĐBHYT: cân đối chi phí, PP điều trị, hồ sơ chuyển tuyến (chỉ xét khi file có cột tương ứng).
     const pick = <K extends keyof XmlExtras>(k: K) => group.map((x) => x[k]).find((v) => v !== undefined && v !== null && v !== "") as XmlExtras[K] | undefined;
@@ -274,7 +281,8 @@ export function runXmlStandardChecks(extras: XmlExtras[], opts: { basicSalary?: 
     if (new3556) { if (cap === null) R.noRef("XML_COPAY_OVER_6TLCS", "Chưa có mức lương cơ sở hiệu lực"); else if (cc === null || lk === null) R.noData("XML_COPAY_OVER_6TLCS", "Thiếu T_BNCCT hoặc T_BNCCT_LK"); else R.ok("XML_COPAY_OVER_6TLCS"); }
     if (new3556 && cap !== null && cc !== null && lk !== null && cc + lk > cap) {
       const over = cc + lk - cap;
-      out.push({ ...base(e), item_code: "XML1", rule_code: "XML_COPAY_OVER_6TLCS", issue_type: "KHAC", risk_level: "MEDIUM", amount_at_risk: over,
+      // Phần vượt là tiền quỹ phải trả thêm cho người bệnh (nếu đủ 5 năm liên tục), không phải khoản bị từ chối: không gắn tiền.
+      out.push({ ...base(e), item_code: "XML1", rule_code: "XML_COPAY_OVER_6TLCS", issue_type: "KHAC", risk_level: "MEDIUM", amount_at_risk: null,
         description: `Cùng chi trả lũy kế (${(cc + lk).toLocaleString("vi-VN")}) vượt 6 tháng lương cơ sở (${cap.toLocaleString("vi-VN")}). Điều kiện "tham gia BHYT liên tục từ đủ 5 năm" KHÔNG có trong dữ liệu file, cần đối chiếu. Nếu đủ 5 năm: T_BNCCT phải = 6 TLCS − T_BNCCT_LK và phần dư ${over.toLocaleString("vi-VN")} chuyển vào T_BHTT (QĐ 3556).` });
     }
   }

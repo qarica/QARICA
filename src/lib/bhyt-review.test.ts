@@ -195,7 +195,9 @@ describe("Chuẩn dữ liệu XML theo QĐ 3556", () => {
     const f = runXmlStandardChecks(parseXmlExtras(rows, 0), { basicSalary: 2_000_000, standard: "3556" });
     const c = f.find((x) => x.rule_code === "XML_COPAY_OVER_6TLCS");
     expect(c?.case_ref).toBe("C1");
-    expect(c?.amount_at_risk).toBe(3_000_000);
+    // Phần vượt là tiền quỹ trả thêm cho người bệnh, không phải khoản bị từ chối: không gắn tiền, số tiền nằm trong mô tả.
+    expect(c?.amount_at_risk).toBeNull();
+    expect(c?.description).toContain("3.000.000");
   });
   it("file không có cột chuẩn XML thì không phát sinh kết quả", () => {
     expect(parseXmlExtras([["Mã ca", "Mã dịch vụ"], ["C1", "X"]], 0)).toEqual([]);
@@ -310,8 +312,16 @@ describe("QĐ 3276 mã đối tượng KCB", () => {
     const codes = f.map((x) => `${x.case_ref}:${x.rule_code}`);
     expect(codes).toContain("A:XML_DOITUONG_KCB_INVALID");
     expect(codes).toContain("B:XML_DOITUONG_KCB_REDUCED_BENEFIT");
-    expect(f.find((x) => x.case_ref === "B")?.amount_at_risk).toBe(500000);
+    // Không rõ ngày khám: từ 01/7/2026 quỹ vẫn trả 50% nên không gắn tiền.
+    expect(f.find((x) => x.case_ref === "B")?.amount_at_risk).toBeNull();
     expect(codes.filter((c) => c.startsWith("C:") || c.startsWith("D:"))).toEqual([]);
+  });
+  it("tự đến không đúng tuyến: trước 01/7/2026 gắn T_BHTT; từ 01/7/2026 quỹ trả 50% nên không gắn tiền", () => {
+    const h2 = ["MA_LK", "MA_DICH_VU", "MA_DOITUONG_KCB", "T_BHTT", "NGAY_VAO"];
+    const f = runXmlStandardChecks(parseXmlExtras([h2, ["E", "X", "1.13", 400000, "202606150800"], ["F", "X", "1.13", 400000, "202607020800"]], 0), { standard: "3176" })
+      .filter((x) => x.rule_code === "XML_DOITUONG_KCB_REDUCED_BENEFIT");
+    expect(f.find((x) => x.case_ref === "E")?.amount_at_risk).toBe(400000);
+    expect(f.find((x) => x.case_ref === "F")?.amount_at_risk).toBeNull();
   });
 });
 
