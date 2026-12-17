@@ -413,6 +413,7 @@ export const isBedDayLine = (l: ReviewLine) => {
   if (k !== "UNKNOWN") return k === "BED";
   return /giuong/.test(normHeader(l.item_name ?? ""));
 };
+const hasClock = (t: string | null | undefined): t is string => !!t && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t);
 const lineAmount = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
 
 export const CORE_RULE_CODES = ["PRICE_ABOVE_NQ", "ICD_CONTRAINDICATED", "ICD_MISSING", "ICD_MISMATCH", "TECHNIQUE_NOT_APPROVED_FOR_DEPT", "NOT_CONCURRENT", "LIMIT_EXCEEDED", "DUPLICATE_ITEM"] as const;
@@ -424,13 +425,16 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext, rec?: Evide
   if (!ctx.exclusions?.size && lines.length) R.noRef("NOT_CONCURRENT", "Chưa nạp danh mục dịch vụ không thanh toán đồng thời", lines.length);
   if (!ctx.limits?.length && lines.length) R.noRef("LIMIT_EXCEEDED", "Chưa cấu hình giới hạn thanh toán", lines.length);
   const out: FindingDraft[] = [];
-  const seen = new Map<string, number>();
+  const seen = new Map<string, number>(); const seenAt = new Map<string, number>(); const amtAt = new Map<string, number>(); const firstAt = new Map<string, number>(); const timesOf = new Map<string, string[]>(); const timed = new Map<string, number>();
   const groupAmount = new Map<string, number>(); const firstAmount = new Map<string, number>();
   for (const l of lines) {
     const code = l.item_code.toLowerCase();
     // 1) Cận lâm sàng/dịch vụ lặp trong cùng ca (cùng ngày nếu có ngày).
     const key = `${l.case_ref.toLowerCase()}|${code}|${l.order_date ?? ""}`;
     if (l.order_date) {
+      const tkey = `${key}|${hasClock(l.order_at) ? l.order_at : "?"}`; seenAt.set(tkey, (seenAt.get(tkey) ?? 0) + 1);
+      amtAt.set(tkey, (amtAt.get(tkey) ?? 0) + (lineAmount(l) ?? 0)); if (!firstAt.has(tkey)) firstAt.set(tkey, lineAmount(l) ?? 0);
+      timesOf.set(key, [...(timesOf.get(key) ?? []), tkey]); if (hasClock(l.order_at)) timed.set(key, (timed.get(key) ?? 0) + 1);
       seen.set(key, (seen.get(key) ?? 0) + 1);
       groupAmount.set(key, (groupAmount.get(key) ?? 0) + (lineAmount(l) ?? 0)); if (!firstAmount.has(key)) firstAmount.set(key, lineAmount(l) ?? 0);
     }
@@ -445,7 +449,9 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext, rec?: Evide
     }
     if (ceiling !== undefined && l.unit_price !== null && l.unit_price > ceiling) {
       out.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, rule_code: "PRICE_ABOVE_NQ", issue_type: "SAI_MA_DICH_VU", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff,
-        amount_at_risk: typeof l.quantity === "number" && Number.isFinite(l.quantity) && l.quantity > 0 ? (l.unit_price - ceiling) * l.quantity : null, /* thiếu số lượng: không tự coi =1 */ description: `Đơn giá ${l.unit_price.toLocaleString("vi-VN")} vượt giá BHYT theo NQ ${ceiling.toLocaleString("vi-VN")}.` });
+        // Thiếu số lượng: không tự coi =1. Cột đơn giá là GIÁ BỆNH VIỆN (DON_GIA_BV): phần vượt trần chưa chắc nằm trong số tiền đề nghị quỹ BHYT → không tính tiền, chỉ cảnh báo đối chiếu.
+        amount_at_risk: l.unit_price_basis !== "BV" && typeof l.quantity === "number" && Number.isFinite(l.quantity) && l.quantity > 0 ? (l.unit_price - ceiling) * l.quantity : null,
+        description: `Đơn giá ${l.unit_price_basis === "BV" ? "bệnh viện " : ""}${l.unit_price.toLocaleString("vi-VN")} vượt giá BHYT theo NQ ${ceiling.toLocaleString("vi-VN")}.${l.unit_price_basis === "BV" ? " Cột là giá bệnh viện nên chưa xác định phần đề nghị quỹ BHYT thanh toán: không tính tiền, cần đối chiếu đơn giá BHYT (DON_GIA_BH)." : ""}` });
     }
     // 3) Chẩn đoán so với quy tắc chỉ định (ALLOW) / chống chỉ định (DENY), theo mã mục hoặc theo tên dịch vụ đã chuẩn hóa.
     const byName = l.item_name ? ctx.nameRules?.get(nameKey(l.item_name)) : undefined;
@@ -504,9 +510,14 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext, rec?: Evide
       for (const a of group) {
         const ex = ctx.exclusions.get(a.item_code.toLowerCase());
         if (!ex) continue;
-        if (!a.order_date) R.noData("NOT_CONCURRENT", "Dịch vụ thuộc cặp không đồng thời nhưng thiếu ngày"); else R.ok("NOT_CONCURRENT");
-        const b = group.find((x) => x !== a && ex.has(x.item_code.toLowerCase()) && x.item_code.toLowerCase() !== a.item_code.toLowerCase() && !!a.order_date && !!x.order_date && a.order_date === x.order_date);
-        if (b) out.push({ line_id: a.line_id ?? null, case_ref: a.case_ref, department: a.department, rule_code: "NOT_CONCURRENT", issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: a.item_code, item_name: a.item_name, order_date: a.order_date, ordering_staff: a.ordering_staff, performing_staff: a.performing_staff, amount_at_risk: lineAmount(a), description: `Không thanh toán đồng thời với ${b.item_code}${b.item_name ? ` (${b.item_name})` : ""} trong cùng ca${a.order_date ? " cùng ngày" : ""}.` });
+        const partners = group.filter((x) => x !== a && ex.has(x.item_code.toLowerCase()) && x.item_code.toLowerCase() !== a.item_code.toLowerCase());
+        const b = partners.find((x) => !!a.order_date && !!x.order_date && a.order_date === x.order_date);
+        // Có dòng thuộc cặp nhưng thiếu ngày → không kết luận được "không cùng ngày" (không ghi nhận là đạt).
+        if (!a.order_date) R.noData("NOT_CONCURRENT", "Dịch vụ thuộc cặp không đồng thời nhưng thiếu ngày");
+        else if (!b && partners.some((x) => !x.order_date)) R.noData("NOT_CONCURRENT", "Dịch vụ cùng cặp trong ca nhưng thiếu ngày y lệnh");
+        else R.ok("NOT_CONCURRENT");
+        // Cặp có tính đối xứng và danh mục chưa nói dòng nào bị loại (quy trình chứa/kết quả tính từ dịch vụ khác — VBHN 17 Điều 4 khoản 4): không cộng thành tiền của cả hai dòng (đếm trùng).
+        if (b) out.push({ line_id: a.line_id ?? null, case_ref: a.case_ref, department: a.department, rule_code: "NOT_CONCURRENT", issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: a.item_code, item_name: a.item_name, order_date: a.order_date, ordering_staff: a.ordering_staff, performing_staff: a.performing_staff, amount_at_risk: null, description: `Không thanh toán đồng thời với ${b.item_code}${b.item_name ? ` (${b.item_name})` : ""} trong cùng ca cùng ngày. Chưa xác định dòng nào bị loại nên không tính tiền: cần đối chiếu quy định của cặp dịch vụ.` });
       }
     }
   }
@@ -555,8 +566,20 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext, rec?: Evide
     // Dòng giường theo ngày lặp nhiều lần trong ca là bình thường (mỗi ngày nằm viện một dòng), không phải chỉ định lặp.
     if (!isBedDayLine(l)) { if (!l.order_date) R.noData("DUPLICATE_ITEM", "Dòng thiếu ngày y lệnh"); else R.ok("DUPLICATE_ITEM"); }
     if ((seen.get(key) ?? 0) > 1 && !emitted.has(key) && !isBedDayLine(l)) {
+      // Cùng ca + mã + ngày. Khóa trùng của chuẩn dữ liệu có cả giờ phút y lệnh: nếu MỌI dòng đều có giờ thì chỉ trùng khi cùng giờ phút (xét nghiệm/tiêm lặp trong ngày khác giờ là hợp lệ);
+      // nếu có dòng không có giờ thì chỉ cảnh báo, không tính tiền (không phân biệt được lặp thật với lặp khác giờ).
+      const n = seen.get(key) ?? 0; const nTimed = timed.get(key) ?? 0;
+      const tkeys = [...new Set(timesOf.get(key) ?? [])];
+      let dupAmount: number | null; let times = n; let note = "";
+      if (nTimed === n) {
+        const dupSubs = tkeys.filter((t) => (seenAt.get(t) ?? 0) > 1);
+        if (!dupSubs.length) continue; // các lần khác giờ phút: không phải chỉ định lặp
+        dupAmount = Math.max(0, dupSubs.reduce((a, t) => a + (amtAt.get(t) ?? 0) - (firstAt.get(t) ?? 0), 0));
+        times = dupSubs.reduce((a, t) => a + (seenAt.get(t) ?? 0), 0); note = " cùng giờ phút";
+      } else if (nTimed === 0) dupAmount = Math.max(0, (groupAmount.get(key) ?? 0) - (firstAmount.get(key) ?? 0));
+      else { dupAmount = null; note = " (một phần dòng không có giờ y lệnh; chưa phân biệt lặp thật với lặp khác giờ nên không tính tiền)"; }
       emitted.add(key);
-      out.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, rule_code: "DUPLICATE_ITEM", issue_type: "CAN_LAM_SANG_LAP", risk_level: "LOW", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: Math.max(0, (groupAmount.get(key) ?? 0) - (firstAmount.get(key) ?? 0)), description: `Mục xuất hiện ${seen.get(key)} lần trong cùng ca${l.order_date ? " cùng ngày" : ""}.` });
+      out.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, rule_code: "DUPLICATE_ITEM", issue_type: "CAN_LAM_SANG_LAP", risk_level: "LOW", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: dupAmount, description: `Mục xuất hiện ${times} lần trong cùng ca${l.order_date ? " cùng ngày" : ""}${note}.` });
     }
   }
   // Một ca + quy tắc + mã mục chỉ một dòng kết quả.
