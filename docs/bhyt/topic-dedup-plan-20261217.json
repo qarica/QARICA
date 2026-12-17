@@ -1,0 +1,5185 @@
+{
+  "schema_version": 1,
+  "snapshot": "2026-12-17",
+  "base_reference": "225c84e6",
+  "source": "read-only public.bhyt_review_topics; one organization; active rows only; no patient, staff or organization identifiers; reference proposals only",
+  "summary": {
+    "active_rows": 1062,
+    "cluster_count": 108,
+    "clustered_rows": 221,
+    "alias_review_clusters": 27,
+    "alias_candidates": 29,
+    "group_only_review_clusters": 39,
+    "keep_variants_clusters": 42,
+    "unclassified_rows": 280,
+    "header_rows": 2
+  },
+  "header_exclusions": [
+    {
+      "topic_key": "dvkt co dieu kien dvkt nhom",
+      "action": "SOFT_DISABLE_AFTER_SNAPSHOT_AND_RUNTIME_CHECK"
+    },
+    {
+      "topic_key": "dvkt co dieu kien dvkt nhom dvkt",
+      "action": "SOFT_DISABLE_AFTER_SNAPSHOT_AND_RUNTIME_CHECK"
+    }
+  ],
+  "clusters": [
+    {
+      "cluster_id": "DEDUP-001",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "benh nhan kcb ngoai tru nhieu noi trong cung ngay",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "benh nhan kcb ngoai tru nhieu noi trong cung ngay",
+          "code": "DL.KH.0002",
+          "group_name": "Dữ liệu",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "kcb nhieu noi",
+          "code": "DL.KH.0002",
+          "group_name": "Dữ liệu",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-002",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "bo mo mau sai chi dinh",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "bo mo mau sai chi dinh",
+          "code": "XN.SC.0006",
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "bo mo mau dinh luong cholesterol toan phan hdl c ldl c triglycerid sai chi dinh",
+          "code": "XN.SC.0006",
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-003",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "bo mo mau sai khoang cach",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "bo mo mau sai khoang cach",
+          "code": "XN.KC.0002",
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason",
+            "min_interval_days"
+          ]
+        },
+        {
+          "topic_key": "bo mo mau dinh luong cholesterol toan phan hdl c ldl c triglycerid khoang cach",
+          "code": "XN.KC.0002",
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-004",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "trung du lieu xml",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "chay trung du lieu",
+          "code": "DL.KC.0001",
+          "group_name": "Dữ liệu",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        },
+        {
+          "topic_key": "trung du lieu xml",
+          "code": "DL.KC.0001",
+          "group_name": "Dữ liệu",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "legal_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-005",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "chup cat lop vi tinh so nao khong tiem thuoc can quang",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "chup cat lop vi tinh so nao khong tiem thuoc can quang",
+          "code": "CD.SC.0006",
+          "group_name": "CĐHA",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "chup ct so nao khong tiem thuoc can quang",
+          "code": "CD.SC.0006",
+          "group_name": "CĐHA",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-006",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "thanh toan dvkt chuyen khoa nhi doi voi bn 16t",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "dvkt chuyen khoa nhi doi voi bn tren 16 tuoi dich vu khong co ma nguoi lon ap gia ma nhi",
+          "code": "DV.AG.0001",
+          "group_name": "DVKT",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        },
+        {
+          "topic_key": "benh nhan nguoi lon su dung ma tre em",
+          "code": "DV.AG.0001",
+          "group_name": "DVKT",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        },
+        {
+          "topic_key": "thanh toan dvkt chuyen khoa nhi doi voi bn 16t",
+          "code": "DV.AG.0001",
+          "group_name": "DVKT",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-007",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "dien tim",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "dien tim thuong khoang cach",
+          "code": "CD.KC.0002",
+          "group_name": "CĐHA",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        },
+        {
+          "topic_key": "dien tim",
+          "code": "CD.KC.0002",
+          "group_name": "CĐHA",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason",
+            "min_interval_days"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-008",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "dinh luong acid uric mau",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "dinh luong acid uric mau",
+          "code": "XN.SC.0003",
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "dinh luong acid uric sai chi dinh",
+          "code": "XN.SC.0003",
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-009",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "dinh luong creatinin",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "dinh luong creatinin",
+          "code": "XN.KC.0004",
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "dinh luong creatinin khoang cach",
+          "code": "XN.KC.0004",
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-010",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "do hoat do ck mb isozym mb of creatine kinase mau",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "do hoat do ck mb isozym mb of creatine kinase mau",
+          "code": "XN.SC.0002",
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "do hoat do ck mb sai chi dinh",
+          "code": "XN.SC.0002",
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-011",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "tien giuong benh nhan yhct",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "giuong benh nhan yhct",
+          "code": "TG.AG.0006",
+          "group_name": "Tiền giường",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        },
+        {
+          "topic_key": "tien giuong benh nhan yhct",
+          "code": "TG.AG.0006",
+          "group_name": "Tiền giường",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-012",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "giuong hoi suc cap cuu",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "giuong hoi suc cap cuu chi dinh khong hop ly",
+          "code": "TG.KH.0002",
+          "group_name": "Tiền giường",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        },
+        {
+          "topic_key": "giuong hoi suc cap cuu khong phu hop",
+          "code": "TG.KH.0002",
+          "group_name": "Tiền giường",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        },
+        {
+          "topic_key": "giuong hoi suc cap cuu",
+          "code": "TG.KH.0002",
+          "group_name": "Tiền Giường",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-013",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "giuong noi khoa loai 1 sai thong tu 37 15 39",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "giuong noi khoa loai 1 sai 39",
+          "code": "TG.SC.0001",
+          "group_name": "Tiền giường",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "giuong noi khoa loai 1 sai thong tu 37 15 39",
+          "code": "TG.SC.0001",
+          "group_name": "Tiền Giường",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-014",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "giuong cua benh nhan ra vien truoc 09h sang",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "giuong ra vien truoc 9h",
+          "code": "TG.KH.0011",
+          "group_name": "Tiền giường",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        },
+        {
+          "topic_key": "giuong cua benh nhan ra vien truoc 09h sang",
+          "code": "TG.KH.0011",
+          "group_name": "Tiền Giường",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-015",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "thanh toan tien giuong o cs kcb co so giuong thuc ke cao hon phe duyet sai quy dinh",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "giuong thuc ke vuot phe duyet",
+          "code": "TG.TK.0004",
+          "group_name": "Tiền giường",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        },
+        {
+          "topic_key": "thanh toan tien giuong o cs kcb co so giuong thuc ke cao hon phe duyet sai quy dinh",
+          "code": "TG.TK.0004",
+          "group_name": "Tiền Giường",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-016",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "kham rang ham mat nhieu lan",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "kham rang nhieu lan",
+          "code": "TK.KH.0001",
+          "group_name": null,
+          "nonempty_business_fields": []
+        },
+        {
+          "topic_key": "kham rang ham mat nhieu lan",
+          "code": "TK.KH.0001",
+          "group_name": "Tiền khám",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-017",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "lay nut bieu bi ong tai ngoai",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "lay nut bieu bi ong tai ngoai",
+          "code": "DV.KH.0003",
+          "group_name": "DVKT",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "dvkt lay nut bieu bi tai",
+          "code": "DV.KH.0003",
+          "group_name": "DVKT",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-018",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "do hoat do ast got alt gpt ggt",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "men gan sai chi dinh",
+          "code": "XN.SC.0015",
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        },
+        {
+          "topic_key": "do hoat do ast got alt gpt ggt",
+          "code": "XN.SC.0015",
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-019",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "nhan vien y te kham benh ke don trong thoi gian phat sinh dot kcb",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "nhan vien y te kham benh ke don trong thoi gian phat sinh dot kcb",
+          "code": "DL.TK.0006",
+          "group_name": "Dữ liệu",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "nvyt kcb trong thoi gian nghi om",
+          "code": "DL.TK.0006",
+          "group_name": "Dữ liệu",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-020",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "phau thuat thu thuat lan 2 tro di trong cung ca thuc hien",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "phau thuat thu thuat lan 2 tro di trong cung ca thuc hien",
+          "code": "PT.ST.0001",
+          "group_name": "PTTT",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "chi dinh pttt tren 1 lan trong cung 1 ngay y lenh",
+          "code": "PT.ST.0001",
+          "group_name": "PTTT",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-021",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "sieu am o bung",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "sieu am o bung khoang cach",
+          "code": "CD.KC.0001",
+          "group_name": "CĐHA",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        },
+        {
+          "topic_key": "sieu am o bung",
+          "code": "CD.KC.0001",
+          "group_name": "CĐHA",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason",
+            "min_interval_days"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-022",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "thanh toan sai quy dinh doi voi cac truong hop nguoi den kham suc khoe tai co so kcb",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "thanh toan sai quy dinh doi voi cac truong hop nguoi den kham suc khoe tai co so kcb",
+          "code": "DL.SQ.0004",
+          "group_name": "Dữ liệu",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "kham suc khoe",
+          "code": "DL.SQ.0004",
+          "group_name": "Dữ liệu",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-023",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "thanh toan vtyt ngoai co cau gia pttt khi khong thuc hien pttt co ghi chu chua bao gom",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "thanh toan vtyt ngoai co cau gia pttt khi khong thuc hien pttt co ghi chu chua bao gom",
+          "code": "VT.SQ.0005",
+          "group_name": "VTYT",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "vtyt ngoai gia khong pttt",
+          "code": "VT.SQ.0005",
+          "group_name": "VTYT",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-024",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "thuoc te me trong co cau phau thuat thu thuat",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "thuoc te me trong co cau phau thuat thu thuat",
+          "code": "TH.CC.0002",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "thuoc te me trong co cau pttt",
+          "code": "TH.CC.0002",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-025",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "thanh toan vtyt co ghi chu khong thanh toan rieng trong tt04",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "vtyt khong thanh toan rieng",
+          "code": "VT.SQ.0006",
+          "group_name": "VTYT",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        },
+        {
+          "topic_key": "thanh toan vtyt co ghi chu khong thanh toan rieng trong tt04",
+          "code": "VT.SQ.0006",
+          "group_name": "VTYT",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-026",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "xet nghiem bilirubin khong phu hop",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "xet nghiem bilirubin sai chi dinh",
+          "code": "XN.SC.0016",
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        },
+        {
+          "topic_key": "xet nghiem bilirubin khong phu hop",
+          "code": "XN.SC.0016",
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-027",
+      "action": "ALIAS_REVIEW",
+      "canonical_candidate_key": "xet nghiem ldl noi suy",
+      "conflicting_fields": [],
+      "rows": [
+        {
+          "topic_key": "xet nghiem ldl noi suy",
+          "code": "XN.TK.0009",
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "xet nghiem ldl noi suy tinh toan tu xn khac",
+          "code": "XN.TK.0009",
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-028",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "bom rua phe quan",
+          "code": null,
+          "group_name": "PTTT",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "dvkt co dieu kien bom rua phe quan",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-029",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "clostridium nuoi cay dinh danh clostridium difficile mien dich tu dong",
+          "code": null,
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "dvkt co dieu kien clostridium nuoi cay dinh danh clostridium difficile mien dich tu dong",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-030",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "cmv real time pcr",
+          "code": null,
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "dvkt co dieu kien cmv real time pcr",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-031",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "dvkt co dieu kien cac xet nghiem giai phau benh",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "cac xet nghiem giai phau benh",
+          "code": null,
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis",
+            "audit_rule"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-032",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "dvkt co dieu kien chup cong huong tu dong mach vanh",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "chup cong huong tu dong mach vanh",
+          "code": null,
+          "group_name": "CĐHA",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-033",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "dvkt co dieu kien dat noi khi quan co cua hut tren bong chen",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "dat noi khi quan co cua hut tren bong chen",
+          "code": null,
+          "group_name": "DVKT",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-034",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "dvkt co dieu kien dinh luong pivka",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "dinh luong pivka",
+          "code": null,
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-035",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "dvkt co dieu kien do bien doi the tich toan than body plethysmography",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "do bien doi the tich toan than body plethysmography",
+          "code": null,
+          "group_name": "DVKT",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-036",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "dvkt co dieu kien ha than nhiet chi huy",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "ha than nhiet chi huy",
+          "code": null,
+          "group_name": "DVKT",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-037",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "dvkt co dieu kien hbv khang thuoc giai trinh tu gene",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "hbv khang thuoc giai trinh tu gene",
+          "code": null,
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-038",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "dvkt co dieu kien hcv genotype giai trinh tu gene",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "hcv genotype giai trinh tu gene",
+          "code": null,
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-039",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "dvkt co dieu kien hiv khang thuoc giai trinh tu gene",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "hiv khang thuoc giai trinh tu gene",
+          "code": null,
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-040",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "dvkt co dieu kien loc mau hap phu bang qua loc resin",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "loc mau hap phu bang qua loc resin",
+          "code": null,
+          "group_name": "DVKT",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-041",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "dvkt co dieu kien nhuom pas periodic acid schiff",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "nhuom pas periodic acid schiff",
+          "code": null,
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis",
+            "audit_rule"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-042",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "dvkt co dieu kien phat hien gen benh thalassemia bang ky thuat pcr rflp",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "phat hien gen benh thalassemia bang ky thuat pcr rflp",
+          "code": null,
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-043",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "dvkt co dieu kien sieu am tim 4d",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "sieu am tim 4d",
+          "code": null,
+          "group_name": "DVKT",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-044",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "dvkt co dieu kien tho may xam nhap hai phoi doc lap",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "tho may xam nhap hai phoi doc lap",
+          "code": null,
+          "group_name": "DVKT",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-045",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "dvkt co dieu kien xet nghiem dot bien gen kras",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "xet nghiem dot bien gen kras",
+          "code": null,
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis",
+            "audit_rule"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-046",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "dat noi khi quan 2 nong",
+          "code": null,
+          "group_name": "DVKT",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "dvkt co dieu kien dat noi khi quan 2 nong",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-047",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "dien di mien dich huyet thanh",
+          "code": null,
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "dvkt co dieu kien dien di mien dich huyet thanh",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-048",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "dien nao do video",
+          "code": null,
+          "group_name": "DVKT",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "dvkt co dieu kien dien nao do video",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-049",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "dinh danh khang the bat thuong",
+          "code": null,
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "dvkt co dieu kien dinh danh khang the bat thuong",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-050",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "dinh luong scc squamous cell carcinoma antigen mau",
+          "code": null,
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis",
+            "audit_rule"
+          ]
+        },
+        {
+          "topic_key": "dvkt co dieu kien dinh luong scc squamous cell carcinoma antigen mau",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-051",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "do ap luc bang quang bang may nieu dong hoc",
+          "code": null,
+          "group_name": "DVKT",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "dvkt co dieu kien do ap luc bang quang bang may nieu dong hoc",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-052",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "do da ky ho hap",
+          "code": null,
+          "group_name": "DVKT",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "dvkt co dieu kien do da ky ho hap",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-053",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "lam lai thanh am dao tang sinh mon",
+          "code": "KT189_5",
+          "group_name": "PTTT",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis",
+            "deduction_code"
+          ]
+        },
+        {
+          "topic_key": "dvkt co dieu kien lam lai thanh am dao tang sinh mon",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-054",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "lap trinh may tao nhip tim",
+          "code": "KT189_2",
+          "group_name": "PTTT",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis",
+            "deduction_code"
+          ]
+        },
+        {
+          "topic_key": "dvkt co dieu kien lap trinh may tao nhip tim",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-055",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "luot kham ngoai tru bn dtd tha duoi 3 tuan",
+          "code": "DV.KC.0001",
+          "group_name": "Tiền khám",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "chi phi ngoai tru cua bn dtd tha ngoai tru kcb 21 ngay",
+          "code": "DV.KC.0001",
+          "group_name": "DVKT",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-056",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "nvyt kcb vuot cong suat",
+          "code": "DL.SQ.0010",
+          "group_name": "Dữ liệu",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        },
+        {
+          "topic_key": "nhan vien y te kcb vuot cong suat",
+          "code": "DL.SQ.0010",
+          "group_name": "Tiền khám",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-057",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "rach hoai tu bong giai thoat chen ep",
+          "code": null,
+          "group_name": "PTTT",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "dvkt co dieu kien rach hoai tu bong giai thoat chen ep",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-058",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "sieu am doppler tim",
+          "code": null,
+          "group_name": "DVKT",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "dvkt co dieu kien sieu am doppler tim",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-059",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "sieu am tim qua thuc quan",
+          "code": null,
+          "group_name": "DVKT",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "dvkt co dieu kien sieu am tim qua thuc quan",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-060",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "tach luot kcb ngtru o bn thuc hien dvkt cung nhom thay bang cat chi yhct phcn khi dung",
+          "code": "DV.SQ.0006",
+          "group_name": "Tiền khám",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "dvkt ngoai tru tach luot",
+          "code": "DV.SQ.0006",
+          "group_name": "DVKT",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-061",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "tap manh co day chau co san chau pelvis floor",
+          "code": null,
+          "group_name": "DVKT",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        },
+        {
+          "topic_key": "dvkt co dieu kien tap manh co day chau co san chau pelvis floor",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-062",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "tap nuot",
+          "code": null,
+          "group_name": "DVKT",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "dvkt co dieu kien tap nuot",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-063",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "vi nam giai trinh tu gene",
+          "code": null,
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "dvkt co dieu kien vi nam giai trinh tu gene",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-064",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "xet nghiem dot bien gen braf",
+          "code": null,
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis",
+            "audit_rule"
+          ]
+        },
+        {
+          "topic_key": "dvkt co dieu kien xet nghiem dot bien gen braf",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-065",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "xet nghiem dot bien gen egfr",
+          "code": null,
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis",
+            "audit_rule"
+          ]
+        },
+        {
+          "topic_key": "dvkt co dieu kien xet nghiem dot bien gen egfr",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-066",
+      "action": "GROUP_ONLY_REVIEW",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name"
+      ],
+      "rows": [
+        {
+          "topic_key": "xet nghiem dot bien gen her 2",
+          "code": null,
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis",
+            "audit_rule"
+          ]
+        },
+        {
+          "topic_key": "dvkt co dieu kien xet nghiem dot bien gen her 2",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-067",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "chup cat lop vi tinh tu 1 32 day",
+          "code": null,
+          "group_name": "CĐHA",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "dvkt co dieu kien chup cat lop vi tinh tu 1 32 day",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-068",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "chup cong huong tu khac",
+          "code": null,
+          "group_name": "CĐHA",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "dvkt co dieu kien chup cong huong tu khac",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-069",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "dvkt co dieu kien chup cat lop vi tinh 64 day den 128 day",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "chup cat lop vi tinh 64 day den 128 day",
+          "code": null,
+          "group_name": "CĐHA",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis",
+            "audit_rule"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-070",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name",
+        "legal_basis",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "dvkt co dieu kien chup cat lop vi tinh dong mach vanh",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "chup cat lop vi tinh dong mach vanh",
+          "code": "CD.SC.0005",
+          "group_name": "CĐHA",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-071",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "dvkt co dieu kien chup dong mach vanh",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "chup dong mach vanh",
+          "code": null,
+          "group_name": "CĐHA",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-072",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "dvkt co dieu kien helicobacter pylori nuoi cay dinh danh va khang thuoc",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "helicobacter pylori nuoi cay dinh danh va khang thuoc",
+          "code": null,
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-073",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "dvkt co dieu kien tham do huyet dong theo phuong phap picco",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "tham do huyet dong theo phuong phap picco",
+          "code": null,
+          "group_name": "DVKT",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-074",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "legal_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "dinh luong hba1c xet nghiem khong dung dieu kien tt 35 2016 tt byt",
+          "code": "XN.KC.0001",
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason",
+            "min_interval_days"
+          ]
+        },
+        {
+          "topic_key": "dinh luong hba1c sai khoang cach",
+          "code": "XN.KC.0001",
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-075",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "do ap luc bang quang bang cot thuoc nuoc",
+          "code": null,
+          "group_name": "DVKT",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "dvkt co dieu kien do ap luc bang quang bang cot thuoc nuoc",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-076",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "moxifloxacin",
+          "code": "TH.SC.0025",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "thuoc co dieu kien moxifloxacin",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-077",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "oxy thanh toan dong thoi voi tho may",
+          "code": "TH.SQ.0001",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "thuoc co dieu kien oxy thanh toan dong thoi voi tho may",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-078",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "sieu am tim can am",
+          "code": null,
+          "group_name": "DVKT",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "dvkt co dieu kien sieu am tim can am",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-079",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "legal_basis",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc alpha chymotripsin sai chi dinh",
+          "code": "TH.SC.0004",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "thuoc co dieu kien thuoc alpha chymotripsin sai chi dinh",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-080",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "legal_basis",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc co dieu kien albumin sai chi dinh",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "albumin sai chi dinh",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-081",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "legal_basis",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc co dieu kien thuoc acid thioctic meglumin thioctat",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "thuoc acid thioctic meglumin thioctat",
+          "code": "TH.SC.0019",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-082",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "legal_basis",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc co dieu kien thuoc alfuzosin sai chi dinh",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "thuoc alfuzosin sai chi dinh",
+          "code": "TH.SC.0021",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-083",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "legal_basis",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc co dieu kien thuoc amoxicilin sulbactam dang tiem",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "thuoc amoxicilin sulbactam dang tiem",
+          "code": "TH.SC.0008",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-084",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc co dieu kien thuoc ampicilin sulbactam sai chi dinh",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "thuoc ampicilin sulbactam sai chi dinh",
+          "code": "TH.SC.0027",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-085",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "legal_basis",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc co dieu kien thuoc dam than dang uong",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "thuoc dam than dang uong",
+          "code": "TH.SC.0007",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-086",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "legal_basis",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc co dieu kien thuoc ginkgo biloba",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "thuoc ginkgo biloba",
+          "code": "TH.SC.0002",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-087",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "legal_basis",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc co dieu kien thuoc glutathion sai chi dinh",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "thuoc glutathion sai chi dinh",
+          "code": "TH.SC.0029",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-088",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "legal_basis",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc co dieu kien thuoc lansoprazol",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "thuoc lansoprazol",
+          "code": "TH.SC.0031",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-089",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "legal_basis",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc co dieu kien thuoc omeprazol",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "thuoc omeprazol",
+          "code": "TH.SC.0030",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-090",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc co dieu kien thuoc palonosetron",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "thuoc palonosetron",
+          "code": "TH.KC.0001",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason",
+            "min_interval_days"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-091",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "legal_basis",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc co dieu kien thuoc pantoprazol tiem sai chi dinh",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "thuoc pantoprazol tiem sai chi dinh",
+          "code": "TH.SC.0017",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-092",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "legal_basis",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc co dieu kien thuoc sai ty le thanh toan",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "thuoc sai ty le thanh toan",
+          "code": "TH.ST.0001",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-093",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc co dieu kien thuoc tacrolimus sai chi dinh",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "thuoc tacrolimus sai chi dinh",
+          "code": "TH.SC.0026",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-094",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "legal_basis",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc co dieu kien thuoc ursodeoxycholic acid",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "thuoc ursodeoxycholic acid",
+          "code": "TH.SC.0033",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-095",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "legal_basis",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc co dieu kien thuoc vinpocetin",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "thuoc vinpocetin",
+          "code": "TH.SC.0014",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-096",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc diacerein sai chi dinh",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "thuoc co dieu kien thuoc diacerein sai chi dinh",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-097",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "legal_basis",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc dam 3 ngan sai chi dinh",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "thuoc co dieu kien thuoc dam 3 ngan sai chi dinh",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-098",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc famotidin tiem",
+          "code": "TH.SC.0023",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "thuoc co dieu kien thuoc famotidin tiem",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-099",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "legal_basis",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc glucosamin",
+          "code": "TH.SC.0006",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "thuoc co dieu kien thuoc glucosamin",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-100",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc goldcefo sai chi dinh",
+          "code": "TH.SC.0028",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "thuoc co dieu kien thuoc goldcefo sai chi dinh",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-101",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "legal_basis",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc immune globulin",
+          "code": "TH.SC.0022",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "thuoc co dieu kien thuoc immune globulin",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-102",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "legal_basis",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc levofloxacin",
+          "code": "TH.SC.0032",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "thuoc co dieu kien thuoc levofloxacin",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-103",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "legal_basis",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc metformin sai chi dinh",
+          "code": "TH.SC.0034",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        },
+        {
+          "topic_key": "thuoc metformin chi dinh khong hop ly",
+          "code": "TH.SC.0034",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        },
+        {
+          "topic_key": "thuoc co dieu kien thuoc metformin",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "thuoc metformin",
+          "code": "TH.SC.0034",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-104",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "legal_basis",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc nimodipin dang tiem uong",
+          "code": "TH.SC.0009",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "thuoc co dieu kien thuoc nimodipin dang tiem uong",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-105",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "legal_basis",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc piracetam dang tiem",
+          "code": "TH.SC.0010",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "thuoc co dieu kien thuoc piracetam dang tiem",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-106",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "legal_basis",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc su dung sai hang benh vien",
+          "code": "TH.SQ.0002",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "thuoc co dieu kien thuoc su dung sai hang benh vien",
+          "code": null,
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-107",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "legal_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "thuoc trimetazidin",
+          "code": "TH.SQ.0005",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name",
+            "error_type",
+            "cost_codes",
+            "legal_basis",
+            "payment_basis",
+            "audit_rule",
+            "deduction_code",
+            "deduction_reason"
+          ]
+        },
+        {
+          "topic_key": "trimetazidin",
+          "code": null,
+          "group_name": null,
+          "nonempty_business_fields": [
+            "legal_basis"
+          ]
+        },
+        {
+          "topic_key": "thuoc trimetazidin chi dinh khong hop ly",
+          "code": "TH.SQ.0005",
+          "group_name": "Thuốc",
+          "nonempty_business_fields": [
+            "group_name"
+          ]
+        }
+      ]
+    },
+    {
+      "cluster_id": "DEDUP-108",
+      "action": "KEEP_VARIANTS",
+      "canonical_candidate_key": null,
+      "conflicting_fields": [
+        "group_name",
+        "payment_basis"
+      ],
+      "rows": [
+        {
+          "topic_key": "xet nghiem giai trinh tu gen",
+          "code": null,
+          "group_name": "Xét nghiệm",
+          "nonempty_business_fields": [
+            "group_name",
+            "payment_basis"
+          ]
+        },
+        {
+          "topic_key": "dvkt co dieu kien xet nghiem giai trinh tu gen",
+          "code": null,
+          "group_name": "DVKT có điều kiện",
+          "nonempty_business_fields": [
+            "group_name",
+            "legal_basis",
+            "payment_basis"
+          ]
+        }
+      ]
+    }
+  ],
+  "unclassified": [
+    {
+      "topic_key": "xet nghiem d dimer",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan dich vu dat stent dong mach vanh khong thanh toan them dich vu hut huyet",
+      "code": "KT128",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "nguoi hanh nghe kcb trong thoi gian nam dieu tri noi tru nghi om nghi phep nghi huong bhxh van kham benh ke don thuoc chi dinh hoac thuc hien xet nghiem chan doan hinh anh tham do chuc nang",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "ho so bs kham sai pvhdcm",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "trastuzumab",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "chi dinh thuoc diosmin nhung khong co cac trieu chung cua suy tinh mach mach bach huyet vo can man tinh o chi duoi cac trieu chung cua con tri cap va benh tri man tinh",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thoi gian thrombin",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "dvkt rach hoai tu bong giai thoat chen ep stt 106 khong thanh toan them dich vu thay bang bong",
+      "code": "KT189_3",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "ktv xoa bop bam huyet vuot 16 luot ngay",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "chung chi hanh nghe va phan cong nhiem vu kcb 88 so thu hoi",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "sorafenib",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "vuot giuong ke hoach trong ngay",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "sieu am doppler tim thieu chi so trong ket qua qd 3983",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc chua hoat chat piracetam khong dung cac truong hop quy dinh phu luc i thong tu so 20 2022 tt byt",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "sieu am o bung thai nhip tim thai nuoc oi nhieu lan cung thoi gian 1 bn",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan cac thuoc chua hoat chat omeprazol ma chi phi 40 677 esomeprazol ma chi phi 40 678 pantoprazol ma chi phi 40 679 rabeprazol ma chi phi 40 680 khong dung quy dinh tai thong tu so 2",
+      "code": "TH72",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "calci 3 methyl 2 oxovalerat calci 4 methyl 2 oxovalerat calci 2 oxo 3 phenylpropionat calci 3 methyl 2 oxobutyrat calci dl 2 hydroxy 4 methylthiobutyrat l lysin acetat l threonin l tryptopha",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc aminoleban khong dung voi to huong dan su dung trong ho so dang ky thuoc da duoc bo y te cap phep",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "huyet do hong cau luoi",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thuoc dam 3 ngan mg tan acid amin glucose lipid",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan cac thuoc chua hoat chat omeprazol esomeprazol pantoprazol rabeprazol khong dung cac truong hop quy dinh phu luc i thong tu so 20 2022 tt byt",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "kham chua benh khong thuoc trong thang nhieu",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "ngay yl trung ngay kq 3 524 th ngay yl sau ngay kq 8 201 th",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "dinh kem cong van so bhxh gdbhyt ngay thang nam 2024 cua bao hiem xa hoi tinh ben tre",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "chi dinh thuoc glucosamin 40 64 khong dung dieu kien thanh toan cua tt20 30 dieu tri thoai hoa khop goi muc do nhe va trung binh",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "dvkt co ngay yl trung ngay kq",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc phalintop vd 24094 16 chi dinh su dung khong dung to huong dan su dung ve chong chi dinh",
+      "code": "TH91",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "3 b medi vd 22915 15",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "so ngay giuong dieu tri noi tru diem a b khoan 1 dieu 6 tt22",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan dich vu hba1c khong dung chi dinh theo quy dinh tai thong tu so 13 2020 tt byt sua doi bo sung mot so dieu cua thong tu so 35 2016 tt byt",
+      "code": "KT02P1",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan dich vu than nhan tao cap cuu khong thanh toan them dich vu dat catheter loc mau cap cuu do dat catheter la mot buoc thuc hien cua quy trinh than nhan tao cap cuu",
+      "code": "KT189_7",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc xatral so dang ky vn 14355 11 vn 5617 10 chi dinh su dung khong dung chi dinh tai to huong dan su dung",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan cac dvkt phuc hoi chuc nang doi voi cac truong hop chong chi dinh cho nguoi benh co khoi u ac tinh ung thu",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "dien tim thuong dong thoi sieu am doppler tim qd 3983",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "chi dinh thuoc co chong chi dinh voi chan doan benh ghi trong ho so benh an doi chieu voi to huong dan su dung thuoc hoac tra cuu tren ngan hang du lieu nganh duoc bo y te https drugbank vn",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "ho so thanh toan cp thu thuat nhieu lan",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "ho so co luot thanh toan chi phi xet nghiem hba1c 90 ngay",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "ngoai ra con chi dinh rong rai mot ma benh cho 1 thuoc nua",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "men gan gpt got",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "chi dinh cac dvkt phuc hoi chuc nang doi voi cac truong hop chong chi dinh theo quy dinh tai quyet dinh so 54 qd byt ngay 06 01 2014 va quyet dinh so 5737 qd byt ngay 22 12 2017 cua bo y te",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc chua hoat chat vinpocetin duong uong tiem khong dung cac truong hop quy dinh phu luc i thong tu so 20 2022 tt byt",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "dien cham thuy cham gio trong ho so benh an khong khop tren phan mem khong xuat du kim theo dinh muc",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "albumin albutein human albumin behring",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "chi dinh dich vu noi soi thuc quan da day ta trang doi voi benh nhan chan doan suy tim khong dung quy dinh tai quyet dinh so 3805 qd byt huong dan quy trinh ky thuat noi khoa chuyen nganh ti",
+      "code": "KT84",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "ho so kiem tra cong kham va tach luot",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "khong thanh toan sieu am o bung khi da thanh toan sieu am he tiet nieu hoac sieu am tu cung phan phu",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc co chua hoat chat acid amin glucose lipid acid amin glucose lipid dien giai khong dung to huong dan su dung",
+      "code": "KT63",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "erlotinib",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "dinh luong cholesterol toan phan mau",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan sai ty le doi voi phau thuat thu 2 tro di trong cung mot lan phau thuat do khong dung huong dan tai thong tu so 22 2023 tt byt",
+      "code": "KT08",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc co hoat chat ursocholic sai chi dinh chi dinh dieu tri soi duong mat",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "tolperison mydocalm",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "xet nghiem cholesterol triglycerid",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "alpha chymotrypsin statripsine",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh dich vu chay than nhan tao khong thanh toan them thuoc chong dong hoat chat enoxaparin natri hoac heparin natri",
+      "code": "KT102",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan xet nghiem afb hon 2 lan ngay khong dung quy dinh tai quyet dinh so 3126 qd byt",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan cat thuc quan tao hinh thuc quan bang da day khong mo nguc khong thanh toan them mo thong hong trang hoac mo thong hoi trang stt 10 qd 4491 qd byt",
+      "code": "KT01_9",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "khong chi dinh giuong tren so lieu",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "khang the gan interferon gamma o nguoi anaferon for children",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "kham rang nhieu lan",
+      "code": "TK.KH.0001",
+      "group_candidates": [
+        "Tiền khám"
+      ],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thuoc caldihasan calcidvn abricotis ma chi phi 40 1033 khong dung huong dan tai to huong dan su dung thuoc trong cac truong hop co cchan doan su dung",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan chi phi thuoc tioga vd 29197 18 trong cac truong hop dai thao duong viem tac mat khong dung to huong dan su dung ve chong chi dinh",
+      "code": "TH90",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "lilonton injection",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "ma chung chi hanh nghe day len cong sai quy dinh 14 ma",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "ure mau chi dinh dong thoi creatinin mau khi khong co benh ly than tiet nieu",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "cap giay chung nhan nghi viec huong bhxh khong phai nguoi truc tiep kham",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "dinh luong hba1c",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "ke don thuoc khong dung tt20 duoc thu to hdsd chong chi dinh",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc dieu tri dich trong ung thu hoac cac dich vu tiem truyen hoa chat dieu tri ung thu khong thanh toan them dich vu ky thuat dieu tri dich trong ung thu do khong phat sinh them",
+      "code": "KT118",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "tong hop ket qua giam dinh tong hop giam dinh chuyen de 6 thang nam 2024",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "chi phi thuoc hoa duoc trong dieu tri ngoai tru tai cac co so kcb tuyen 1 tuyen 2 va tuyen 3 do y sy ke don khong dung quy dinh tai khoan 2 dieu 2 va khoan 7 dieu 4 thong tu so 52 2017 tt by",
+      "code": "KT167",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan dich vu do cong suat the thuy tinh nhan tao tu dong bang sieu am hoac do cong suat the thuy tinh nhan tao bang sieu am khong thanh toan them dich vu do khuc xa giac mac javal",
+      "code": "KT189_6",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan oxy khi thanh toan dong thoi voi dich vu tho may do da ket cau chi phi oxy trong gia dich vu khong dung diem c khoan 2 dieu 3 thong tu so 22 2023 tt byt",
+      "code": "KT219",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "mot bac si dieu duong y lenh thuc hien dvkt than nhan tao cho 20 36 bn cung thoi diem ngay yl gio bat dau ca",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "bac si kham sai pham vi hanh nghe ngoai khoa kham noi khoa",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "chi dinh chup ct scanner khong hop ly",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan hoat chat diosmin thieu chan doan",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc co thong tin chong chi dinh tai bang 3 1 danh muc tuong tac thuoc chong chi dinh trong thuc hanh lam sang tai cac co so kcb ban hanh kem theo qd 5948 qd byt ngay 30 12 2021",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "alendronat natri cholecalciferol vitamin d3 fosamax plus hop 4 vien 70mg 2800iu",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "dvkt thuc hien 02 lan cung thoi gian tren 1 bn rua bang quang dat sonde kham nhi 2 lan",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc chua hoat chat peptid khong dung quy dinh tai thong tu so 20 2022 tt byt cerebrolysin citicolin choline alfoscerat chi dinh su dung doi voi nguoi benh khong mac cac benh ben",
+      "code": "TH01",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc procoralan 5mg vn 15960 12 vn 15961 12 vn 21893 19 procoralan 7 5mg vn 21894 19 chi dinh su dung khong dung to huong dan su dung ve chong chi dinh",
+      "code": "TH85",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan hoat chat famotidine dang vien hoac tiem chi dinh su dung khong phu hop voi to huong dan su dung",
+      "code": "TH34",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc ginkgo biloba chi dinh khong dung quy dinh tai thong tu so 20 2022 tt byt dieu tri dau do viem dong mach dau that khi di roi loan thi giac benh vong mac do tieu duong tai mu",
+      "code": "TH19",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan xet nghiem dinh luong scc o benh nhan khong chan doan ung thu co tu cung hoac ung thu phoi do khong dung quy dinh tai thong tu so 13 2020 tt byt sua doi bo sung mot so dieu cua th",
+      "code": "KT57",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "kham tmh sau thoi gian thuc hien noi soi tmh cung bn",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan oxy khi thanh toan dong thoi voi ky thuat tho may",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "benh nhan thuc hien nhieu dvkt cung 1 thoi diem",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc hoat chat galantamin uong khong dung cac truong hop quy dinh phu luc i thong tu so 20 2022 tt byt",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "vuot cong suat ban kham",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan hoat chat famotidine khong dung voi to huong dan su dung trong ho so dang ky thuoc da duoc bo y te cap phep",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "benh nhe keo dai ngay dieu tri benh nhe cho vao vien benh nhan ra vien buoi sang benh nhan vang mat buoi toi",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thuoc l ornithin l aspartat hepa merz vin hepa",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "chi dinh cac dich vu phuc hoi chuc nang khac khong co tac dung trong dieu tri benh theo huong dan tai quyet dinh so 3109 qd byt chan doan dieu tri chuyen nganh phcn",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thuoc oxytocin",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc hoat chat levofloxacin khong dung to huong dan su dung ve chong chi dinh trong ho so dang ky thuoc da duoc bo y te cap phep",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan theo muc gia chup cat lop vi tinh co thuoc can quang khi khong su dung thuoc can quang de chup dieu chinh ve muc gia cua dich vu chup cat lop vi tinh khong thuoc can quang",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan sai muc gia tien giuong ngoai khoa sau phau thuat khong dung phan loai phau thuat duoc quy dinh tai thong tu so 50 2014 tt byt",
+      "code": "KT05",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "ap gia gay me cho phau thuat vo cam bang gay te",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "khong thanh toan them xet nghiem vi khuan nhuom soi khi da thanh toan xet nghiem vi khuan nuoi cay dinh danh",
+      "code": "KT01_4",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "truong du lieu ngay yl truoc ngay vao vien sau ngay ra vien",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "cap giay chung nhan nghi bhxh ngoai pham vi hanh nghe",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "truong du lieu ngay th yl truoc thoi diem y lenh sau thoi diem ra vien",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thuoc dotarem trong co cau gia chup cong huong tu",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc co hoat chat magnesi hydroxyd nhom hydroxyd simethicon khong dung voi to huong dan su dung trong ho so dang ky thuoc da duoc bo y te cap phep",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuc hien dinh luong pro bnp tren benh nhan khong co cac truong hop chan doan theo doi suy tim",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "xet nghiem hba1c chi dinh khong dung khoang cach quy dinh cua bo y te",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "chi dinh noi tru rong rai viem da day loet da day tien giuong",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "ho so thanh toan cho tri hdl thieu chan doan",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan dich vu thuc hien lap trinh may tao nhip khong thanh toan them dich vu dien tim",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "so luong tren mau so 01 kbcb khong dung voi phieu cong khai dich vu kcb",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc aminoleban chi dinh su dung khong phu hop voi to huong dan su dung",
+      "code": "TH62",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "chi dinh can lam sang khong phu hop chan doan chinh",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "trung lap voi co so kcb khac trong tinh",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan hoat chat moxifloxacin khong dung voi to huong dan su dung trong ho so dang ky thuoc da duoc bo y te cap phep",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "ho so su dung hoat chat alphachymotrypsin thieu chan doan",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "sieu am khong co ten benh nhan tren anh",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "tien kham bn vao noi tru tai khoa cap cuu",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc tadimax chi dinh su dung khong dung to huong dan su dung chi dinh cho nguoi benh khong co u xo phi dai tlt u xo tu cung",
+      "code": "TH75",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc chua hoat chat amoxicilin sulbactam khong dung quy dinh tai thong tu so 20 2022 tt byt quy bao hiem y te thanh toan trong dieu tri viem tai giua hoac viem phoi cong dong",
+      "code": "TH06",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "nhu dich lipid",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "ho so kcb ngoai tru thanh toan xet nghiem do hoat do ggt gama glutamyl transferase mau nhung khong co chan doan cac benh ly ve gan",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "rituximab",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "tan soi than qua da chuyen giao ky thuat thieu de an hop dong lam co so thanh toan",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc bidilucil khong dung chi dinh tai to huong dan su dung",
+      "code": "TH73",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan dich vu nhuom giemsa tren manh cat mo phat hien hp khong dung huong dan tai quyet dinh so 5199 qd byt huong dan quy trinh ky thuat chuyen nganh giai phau benh te bao benh hoc",
+      "code": "KT104",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan sai ty le doi voi phau thuat thu 2 tro di trong cung mot lan phau thuat",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "cac truong hop thuc hien lap lai cac xet nghiem bo mo acid uric giua 2 lan kham ngoai tru tu 1 29 ngay",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "trimetazidin",
+      "code": null,
+      "group_candidates": [
+        "Thuốc"
+      ],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan dich vu noi soi da day hoac ta trang khong thanh toan them dich vu xet nghiem helicobacter pylori ag test nhanh va khong thanh toan dich vu test hp tren benh pham huyet thanh huye",
+      "code": "KT32",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thuoc tac dung voi cholesterol va lipid mau nhung hs khong co benh ly ve roi loan chuyen hoa lipid mau e71 e71 3 e75 e75 5 e78 e78 0 e78 1 e78 2 e78 5 e78 8 e78 9 i20 i21 i22 i25 0 i25 1 i25",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan doi voi cac truong hop nguoi den kham suc khoe tai co so kham chua benh",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan phau thuat cat be cung giac mac khong thanh toan them phau thuat cat mong mat chu bien",
+      "code": "KT01_20",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "do hoat do alt",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "sieu am o bung va sieu am tu cung phan phu cung bn cung thoi gian",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc melanov m so dang ky vn 20575 17 khong dung voi to huong dan su dung trong ho so dang ky thuoc da duoc bo y te cap phep",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "bilirubin truc tiep bil d",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc ginkgo biloba chi dinh khong dung cac truong hop quy dinh phu luc i thong tu so 20 2022 tt byt",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "dvkt khong du dieu kien thanh toan bhyt theo quy dinh tai thong tu so 35 2016 tt byt xet nghiem hba1c nhung khong co chan doan benh dai thao duong",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thuoc citicholin tiem thuoc gliatilin choline alfoscerate thuoc cerebrolysin concentrate nhom hoat chat peptid tiem choline alfroscerat tiem panax notoginseng saponins tiem uong",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "oxy cung tho may",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "khong thanh toan them dich vu sieu am khi da thanh toan dich vu choc sinh thiet u hach duoi huong dan sieu am hoac dich vu sinh thiet tuyen giap duoi huong dan sieu am hoac dich vu tiem khop",
+      "code": "KT95",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "alpha chymotrypsin chi dinh sai cv 22098 qld dk",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan xet nghiem hong cau luoi dong thoi xet nghiem huyet do do ket qua cua xet nghiem huyet do da co chi so hong cau luoi",
+      "code": "KT226",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "chi dinh dich vu noi soi thuc quan da day ta trang doi voi benh nhan chan doan suy tim",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "tap van dong thu dong chi dinh cho bn hoi chung canh tay co m53 1 van dong han che",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "chi dinh dieu tri noi tru doi voi benh nhe khong hop ly nhu roi loan chuc nang tien dinh viem hong cap viem phe quan cap benh trao nguoc da day thuc quan viem da day va ta trang thoai hoa co",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan hoat chat glucosamin thieu chan doan",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "bo mo mau dinh luong cholesterol toan phan mau dinh luong hdl c high density lipoprotein cholesterol mau dinh luong ldl c low density lipoprotein cholesterol mau dinh luong triglycerid mau m",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thuoc cchan doan phoi hop su dung",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "bang cham cong",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thoi gian thromboplastin",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "ho so trung lap ho so cung ngay vao vien ra vien",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan dich vu vi khuan nuoi cay dinh danh khong thanh toan them dvkt vi khuan nhuom soi",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "tinh bot este hoa hydroxyethyl starch",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "1 cac dvkt phuc hoi chuc nang phai do nguoi hanh nghe co pham vi hoat dong chuyen mon ghi tren chung chi hanh nghe hoac quyet dinh bo sung pham vi hoat dong chuyen mon ve phuc hoi chuc nang",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "dvkt khong dung quy trinh ky thuat",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "human normal immunoglobulin immunoglobulin g",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "cac truong hop cap trung thuoc cung nhom giua 2 lan kham benh tai 2 cskcb khac nhau cskcb kham sau khong tra cuu lich su kham benh",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "glutathion",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "calci ion hoa calci ion calci toan phan dinh luong protein mau",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan ngay giuong vuot so giuong thuc ke",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thieu ma chan doan so voi benh an gop dvkt vtyt thuoc ngay giuong vao ngay cuoi dot",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc co hoat chat sylimarin ma thuoc 40 751 thuoc silygamma carsil 90mg fynkhepar khong dung voi to huong dan su dung trong ho so dang ky thuoc da duoc bo y te cap phep",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "tamiflu oseltamivir",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc chua hoat chat lysin vitamin khoang chat khong dung cac truong hop quy dinh phu luc i thong tu so 20 2022 tt byt",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thuoc caldihasan calcidvn abricotis ma chi phi 40 1033 khong dung huong dan tai to huong dan su dung thuoc ve chong chi dinh",
+      "code": "TH98",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thong ke thanh toan thua ngay giuong ngay ra vien khong cham soc dieu tri",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "sieu am o bung sieu am tiet nieu tu cung phan phu",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc caldihasan calcidvn abricotis ma chi phi 40 1033 khong dung voi to huong dan su dung trong ho so dang ky thuoc da duoc bo y te cap phep",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc hoat chat glucosamin khong dung cac truong hop quy dinh phu luc i thong tu so 20 2022 tt byt",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "boganic fore",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc co hoat chat sylimarin ma thuoc 40 751 thuoc silygamma carsil 90mg fynkhepar chi dinh su dung khong phu hop voi chi dinh trong to huong dan su dung",
+      "code": "TH65",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan chi phi thuoc tioga vd 29197 18 khong dung voi to huong dan su dung trong ho so dang ky thuoc da duoc bo y te cap phep",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "binh can acp bo gan",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "so lieu de nghi thanh toan dvkt khong khop so thuc hien o khoa can lam sang",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan sai quy dinh cac cap thuoc co tuong tac chong chi dinh",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan tien kham trong noi tru thong tu so 22 2023 tt byt dieu 5 khoan 1 kiem tra truong hop khong dang ky kham benh tai khoa kham benh nhung den kham va vao dieu tri noi tru tai cac kho",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "khong thanh toan dich vu dieu tri tuy rang khi khong chup xquang xac dinh he thong ong tuy",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "cac xn hbsag",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "trimpol",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc neutrivit vd 20671 14 va thuoc savi 3b vd 30494 18 chi dinh su dung khong dung to huong dan su dung ve chong chi dinh",
+      "code": "TH81",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan tien kham benh khong dung quy dinh tai khoan 3 dieu 4 thong tu so 22 2023 tt byt tai cac co so kcb chua duoc phan hang phong kham quan y phong kham quan dan y benh xa quan y benh",
+      "code": "KT232",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan hoat chat moxifloxacin chi dinh su dung khong phu hop voi to huong dan su dung ve chong chi dinh",
+      "code": "TH28",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc alphachymotrypsin chi dinh su dung khong dung quy dinh thong tu so 20 2022 tt byt",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thoi gian cua chi phi kcb khong hop ly thoi gian bat dau thuc hien dvkt sau ngay ra vien",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "nhan vien y te nghi thai san van hanh nghe kcb",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc chua hoat chat peptid khong dung cac truong hop quy dinh phu luc i thong tu so 20 2022 tt byt",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan dich vu dinh luong bnp doi voi benh nhan chan doan theo doi suy tim tren nguoi benh suy than chan doan theo doi suy tim tren nguoi benh khong co suy than khong dung quy dinh",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "truong du lieu ngay kq truoc thoi diem thuc hien",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan vuot giuong phe duyet trong giay phep hoat dong",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thuoc cchan doan tuoi tinh trang benh ly",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "bilirubin gian tiep bil i",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc oxy vtyt da mua tu nguon ngan sach nha nuoc cho phong chong dich covid 19 chuyen sang nguon thu dich vu kcb khong dung theo quy dinh tai nghi quyet 129 nd cp ngay 18 8 2023",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "dinh luong ldl c low density lipoprotein cholesterol mau",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan phau thuat ngoai khoa cac loai khong thanh toan them dat sonde bang quang",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "1 ktv thuc hien nhieu dv phuc hoi chuc nang yhct cho 1 bn cung thoi diem",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "fentanyl durogesic",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "fibrinogen",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "calci toan phan",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "xet nghiem hba1c chi dinh khong dung quy dinh cua bo y te",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "nhan vien y te thuc hien nhieu dvkt cho nhieu benh nhan cung 1 thoi diem",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "bo mo mau",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc diacerein cho benh nhan tu 65 tuoi tro len hoac khong co thoai hoa khop goi khop hong mac benh gan khong dung huong dan tai cong van so 5543 qld dk ngay 27 3 2015 cua cuc qu",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan phau thuat cot song cac loai khong thanh toan them phau thuat ghep xuong",
+      "code": "KT01_12",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc co hoat chat magnesi hydroxyd nhom hydroxyd simethicon chi dinh su dung khong phu hop voi to huong dan su dung",
+      "code": "TH60",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "dien giai do dinh luong nong do na kcl",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "nvyt nghi huong che do bhxh van kham y lenh",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "kham tmh trung thoi gian y lenh voi noi soi tai mui hong",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc bidilucil khong dung voi to huong dan su dung trong ho so dang ky thuoc da duoc bo y te cap phep",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "khong thanh toan them dich vu chup dong mach vanh khi da thanh toan dich vu nong va dat stent dong mach vanh",
+      "code": "KT121",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc co chua hoat chat acid amin glucose lipid acid amin glucose lipid dien giai khong dung huong dan su dung doi voi cac truong hop chong chi dinh",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "dinh luong hdl c high density lipoprotein cholesterol mau",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc xatral so dang ky vn 14355 11 vn 5617 10 khong dung voi to huong dan su dung trong ho so dang ky thuoc da duoc bo y te cap phep",
+      "code": "TH04",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thuoc famotidin pantoprazol esomeprazol omeprazol rabeprazol",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thoi gian bat dau thuc hien dvkt ket qua co truoc thoi gian bat dau thuc hien dvkt",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "khong thanh toan dvkt tiem bap tiem tinh mach truyen tinh mach thao bot cat chi thay bang trong dieu tri noi tru",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "gadoteric acid dotarem",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc xatral thieu chan doan",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "flunarizine hydrochloride sibelium",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc alphachymotrypsin chi dinh su dung khong dung cac truong hop quy dinh phu luc i thong tu so 20 2022 tt byt",
+      "code": "TH32",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan dich vu khau cam mau that mach mau de cap cuu chay mau trong bong sau stt 107 khong thanh toan them dich vu thay bang bong",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "bilirubin toan phan bil t",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "dinh muc kham khoan 6 dieu 5 thong tu 22 2023 tt byt ngay 17 11 2023 cua bo y te",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan cao toan phan khong xa phong hoa qua bo cao toan phan khong xa phong hoa dau dau nanh chi dinh su dung khong dung quy dinh",
+      "code": "TH51",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "sieu am dieu tri dien xung 10 phut lan chua co can cu",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "mri so nao cho bn chan thuong so nao s06 khong theo qd 25 qd byt",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "khong thanh toan them noi soi thuc quan da day ta trang khi da thanh toan dich vu noi soi can thiep da day ta trang",
+      "code": "KT01_18",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "dinh luong triglycerid mau mau",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "noi soi tmh cho bn bhyt khong hop ly",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc co hoat chat montelukast sai chi dinh thuoc chi dinh du phong hen va dieu tri viem mui di ung",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc melanov m so dang ky vn 20575 17 chi dinh su dung khong dung to huong dan su dung ve chong chi dinh",
+      "code": "TH77",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "dinh luong ldl c low density lipoprotein cholesterol mau thong tu so 35 2016 tt byt ngay 28 09 2016 dieu 4 khoan 4 muc b dich vu ky thuat y te co ket qua duoc tinh toan tu ket qua cua dich v",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "mecobalamin",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan dich vu noi soi tan soi nieu quan cac loai khong thanh toan them dat ong thong nieu quan qua noi soi sond jj",
+      "code": "KT01_21",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "dinh luong hba1c mau thong tu so 13 2020 tt byt dieu 1 khoan 6 2 thanh toan cho xet nghiem dinh luong hba1c trong mau doi voi truong hop da duoc chan doan xac dinh dai thao duong de xac dinh",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "bac si nghi khong di lam nhung van phat sinh chi phi",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan phau thuat tao hinh tai giua khong thanh toan them phau thuat mo sao bao",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "dvkt chua duoc cap co tham quyen phe duyet thoi gian mau chay duke",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "x quang 2 tu the in tren 1 phim nhung thanh toan gia 2 phim",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "chorlatcyn atiso bo gan",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "bac si khong ky ky khong ro ho ten",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "xet nghiem bilan lipid theo doi sau khi dieu tri 12 tuan cong van so 3024 syt nvy ngay 25 10 2017",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc lysin vitamin khoang chat ma 40 1042 chi dinh su dung khong dung quy dinh thong tu so 20 2022 tt byt quy bao hiem y te thanh toan dieu tri cho tre em duoi 6 tuoi suy dinh du",
+      "code": "TH84",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "chi dinh cac thuoc natri montelukast nhung khong co chan doan benh hen suyen viem mui di ung theo mua",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "vtyt da co trong co cau gia nhung thanh toan rieng mau 19",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "kham suc khoe tong quat de nghi thanh toan bhyt",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan dich vu phuc hoi chuc nang vuot so luong trong mot ngay dieu tri khong dung quy dinh tai so thu tu 18 danh muc 2 thong tu so 50 2017 tt byt va huong dan quy trinh ky thuat chuyen",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan 02 lan dich vu sac thuoc 1 thang khong dung theo quy dinh tai thong tu 22 2023 tt byt ngay 17 11 2023 cua bo y te",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "dich vu ky thuat vat ly tri lieu vuot qua so luong quy dinh trong ngay dieu tri",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan dich vu ky thuat tiem bap tiem tinh mach truyen tinh mach thao bot cac loai cat chi trong dieu tri ngoai tru khong thanh toan trong dieu tri noi tru",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan tien kham benh doi voi nguoi benh kham benh va vao dieu tri noi tru tai khoa cap cuu khong dung quy dinh",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc co hoat chat diacerein khong dung huong dan tai cong van so 889 qld dk ngay 24 01 2019 cua cuc quan ly duoc ve viec cap nhat thong tin duoc ly chong chi dinh benh nhan dang",
+      "code": "TH21",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "tan soi than qua da ap sai gia",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thuoc zoledronic acid ma 40 76 khong dung dieu kien ghi chu tai cot 8 phu luc i thong tu so 20 2022 tt byt dieu tri ung thu di can xuong tai benh vien hang dac biet hang i ii dieu tri loang",
+      "code": "TH88",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan dich vu phau thuat mo bung cat tu cung hoan toan va hai phan phu khong thanh toan them dich vu phau thuat mo bung cat u buong trung hoac cat phan phu",
+      "code": "KT189_9",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan dich vu monitoring san khoa khong dung quy dinh tai thong tu so 22 2023 tt byt stt 1904 pl iii",
+      "code": "KT193",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "cac truong hop cap trung thuoc cung so dang ky giua 2 lan kham benh tai 2 cskcb khac nhau cskcb kham sau khong tra cuu lich su kham benh",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan dich vu de thuong hoac de kho khong thanh toan them dich vu lam lai thanh am dao tang sinh mon",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan dich vu bom rua phe quan khong thanh toan them dich vu noi soi phe quan",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc neutrivit vd 20671 14 va thuoc savi 3b vd 30494 18 khong dung voi to huong dan su dung trong ho so dang ky thuoc da duoc bo y te cap phep",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan dich vu can thiep ong tieu hoa khong thanh toan them dich vu noi soi dai truc trang toan bo ong mem",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan vtyt cua nguoi benh ngoai tru chi phi da bao gom trong gia cua dvkt",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thoi gian prothrombin",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "dinh luong protein mau",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc chua hoat chat vinpocetin duong uong tiem khong dung quy dinh tai thong tu so 20 2022 tt byt quy bao hiem y te thanh toan trong dieu tri trieu chung than kinh cua chung sa s",
+      "code": "TH14",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "pro calcitonin procalcitonin 23 0130 1549 crp dinh luong 23 9000 1483 crphs 23 0050 1484",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "calci ion",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan tien kham benh trong moi lan cap phat thuoc dieu tri lao tai tuyen xa khong dung quy dinh tai khoan 2 dieu 5 thong tu so 36 2021 tt byt",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc diclofenac khong dung dieu kien chi dinh theo noi dung tai phu luc iii cong van so 5749 qld dk ngay 27 4 2017 cua cuc quan ly duoc ve cap nhat huong dan su dung",
+      "code": "TH97",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc acid thioctic duong tiem chi dinh su dung khong dung quy dinh thong tu so 20 2022 tt byt quy bao hiem y te thanh toan dieu tri roi loan cam giac do benh viem da day than kin",
+      "code": "TH15",
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "dieu duong thuc hien dvkt sai tt32",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thuoc che pham tu bao che thanh toan sai gia tham dinh",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "xoa bop bam huyet khong ghi huyet",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "ure mau dong thoi creatinin mau khi khong co benh than tiet nieu",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "do hoat do ast",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "chi dinh dvkt sau thoi gian cap thuoc",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "ho so co chi phi thuoc thanh toan khong dung dieu kien theo thong tu 20 tt byt thong tu 05 tt byt",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thuc hien thu thuat yhct phcn dvkt khong du thoi gian theo quy dinh",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    },
+    {
+      "topic_key": "thanh toan thuoc hoat chat metformin khong dung voi to huong dan su dung trong ho so dang ky thuoc da duoc bo y te cap phep",
+      "code": null,
+      "group_candidates": [],
+      "action": "REVIEW_BEFORE_ASSIGN"
+    }
+  ]
+}
