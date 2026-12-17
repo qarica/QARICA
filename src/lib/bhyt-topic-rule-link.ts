@@ -173,6 +173,12 @@ export const REJECTED_CANDIDATES: Record<string, { rules: string[]; why: string 
 };
 
 export const CURATED_LINKS_CONFIRMED: Record<string, Curated> = {
+  // Tiền giường/tiền khám (17/12/2026, đợt 3): khớp theo tên + điều kiện quy tắc runtime.
+  "giuong dieu tri ngoai khoa ap sai gia so voi ngay phau thuat": { rules: [c("BED_SURGICAL_PRICE_BEFORE_SURGERY", "FULL"), c("BED_SURGICAL_PRICE_OVER_10_DAYS", "FULL")] },
+  "giuong dieu tri ngoai khoa o benh nhan khong phau thuat": { rules: [c("BED_SURGICAL_PRICE_NO_PROCEDURE", "FULL")] },
+  "giuong dieu tri noi tru 4h": { rules: [c("BED_SHORT_STAY", "FULL")] },
+  "giuong de nghi thanh toan nhieu hon tong so ngay dt": { rules: [c("BED_STATISTICAL_EXCESS", "FULL")] },
+  "giuong bn dieu tri ngoai tru khong can thiet nhap vien phcn yhct cxk da day": { rules: [c("BED_NO_CARE_DAY", "PARTIAL", "Quy tắc kiểm ngày giường không có thuốc/DVKT; chuyên đề chỉ trừ khi chỉ có thuốc uống đơn giản (cần phân loại đường dùng thuốc) và giới hạn ở PHCN/YHCT/CXK/dạ dày (cần khoa).")] },
   // Rà 93 ứng viên còn lại (17/12/2026, đợt 2): xác nhận khớp logic quy tắc ↔ chuyên đề; thuốc theo HDSD giữ PARTIAL vì căn cứ chưa đối chiếu bản chính.
   "TH06": { rules: [c("DRUG_INDIC_AMOXICILLIN_SULBACTAM_INJ", "PARTIAL", "Quy tắc đúng hoạt chất/chỉ định của chuyên đề; căn cứ là hướng dẫn sử dụng/TT 20/2022 chưa đối chiếu điều khoản bản chính (REVIEW_REQUIRED), chưa là căn cứ xuất toán.")] },
   "TH14": { rules: [c("DRUG_INDIC_VINPOCETINE_NOT_VASCULAR_DEMENTIA", "PARTIAL", "Quy tắc đúng hoạt chất/chỉ định của chuyên đề; căn cứ là hướng dẫn sử dụng/TT 20/2022 chưa đối chiếu điều khoản bản chính (REVIEW_REQUIRED), chưa là căn cứ xuất toán.")] },
