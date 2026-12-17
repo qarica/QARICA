@@ -150,7 +150,8 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext, r
       // Zoledronic theo hạng bệnh viện + chỉ định.
       if (grade && /zoledron/.test(k)) {
         const codes = icdListOf(l).length ? icdListOf(l) : [...new Set(g.flatMap(icdListOf))];
-        const need: Grade[] | null = codes.some((c) => icdMatches(c, "M80") || icdMatches(c, "M81")) ? ["DB", "I"] : codes.some((c) => icdMatches(c, "C79.5") || icdMatches(c, "C90.0")) ? ["DB", "I", "II"] : null;
+        // VBHN 15 STT 93 (ảnh trang gốc): di căn xương → BV hạng ĐB/I/II; loãng xương → chỉ BV Lão khoa TW và khoa cơ xương khớp BV hạng ĐB/I. Ca có CẢ hai nhóm mã không phân biệt được dòng thuốc dùng cho chỉ định nào → áp hạng rộng hơn (không báo sai hạng II khi có chỉ định di căn xương).
+        const need: Grade[] | null = codes.some((c) => icdMatches(c, "C79.5") || icdMatches(c, "C90.0")) ? ["DB", "I", "II"] : codes.some((c) => icdMatches(c, "M80") || icdMatches(c, "M81")) ? ["DB", "I"] : null;
         if (need && !need.includes(grade)) out.push(mk(l, "REF_GRADE_ZOLEDRONIC", "MEDIUM", `Chỉ định ${codes.join(", ")} chỉ thanh toán ở bệnh viện hạng ${need.join(", ")}; cơ sở hạng ${grade}. Chưa kiểm được ngoại lệ Bệnh viện Lão khoa/khoa dùng thuốc nên CẦN ĐỐI CHIẾU, không tính tiền.`, null));
       }
     }
@@ -161,8 +162,12 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext, r
       if (/albumin/.test(y.k) && !/^(dinh luong|xet nghiem)/.test(y.k) && y.l.result_value == null) { if (!albuminLab) R.noData("REF_LAB_ALBUMIN_ABOVE_THRESHOLD", "Ca không có kết quả albumin máu"); else R.ok("REF_LAB_ALBUMIN_ABOVE_THRESHOLD"); }
       if (/metformin/.test(y.k) && !/^(dinh luong|xet nghiem)/.test(y.k)) { const crx = labs.find((x) => /creatinin/.test(x.k)); const f0 = g.find((l) => (l.birth_date || l.age_years != null) && l.gender); if (!crx || !f0 || !(crx.l.order_date ?? crx.l.admit_date)) R.noData("REF_LAB_METFORMIN_LOW_EGFR", "Thiếu creatinin, tuổi hoặc giới để tính eGFR"); else R.ok("REF_LAB_METFORMIN_LOW_EGFR"); }
     }
+    // VBHN 15 STT 463 (ảnh trang gốc): albumin thanh toán khi albumin máu ≤ 2,5 g/dl HOẶC sốc HOẶC hội chứng suy hô hấp tiến triển. Chỉ báo khi MỌI kết quả albumin máu của ca đều > 2,5 và ca không có mã sốc (R57) / ARDS (J80).
+    const albuminVals = labs.filter((x) => /albumin/.test(x.k)).map((x) => albuminG_dl(x.l.result_value!));
+    const shockOrArdsIcd = g.some((l) => icdListOf(l).some((c) => icdMatches(c, "R57") || icdMatches(c, "J80")));
     if (albuminLab) for (const x of keyed.filter((y) => /albumin/.test(y.k) && !/^(dinh luong|xet nghiem)/.test(y.k) && y.l !== albuminLab.l && y.l.result_value == null)) {
-      const val = albuminG_dl(albuminLab.l.result_value!);
+      const val = Math.min(...albuminVals);
+      if (shockOrArdsIcd) continue;
       if (val > 2.5) out.push(mk(x.l, "REF_LAB_ALBUMIN_ABOVE_THRESHOLD", "MEDIUM", `Albumin máu ${val.toFixed(2)} g/dl (> 2,5) nhưng có truyền albumin; chỉ hợp lý khi có sốc hoặc suy hô hấp tiến triển.`));
     }
     const cr = labs.find((x) => /creatinin/.test(x.k));
