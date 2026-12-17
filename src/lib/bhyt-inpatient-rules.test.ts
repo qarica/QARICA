@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { runInpatientChecks, INPATIENT_RULE_LABEL } from "./bhyt-inpatient-rules";
+import { EvidenceRecorder, validateEvidence } from "./bhyt-rule-evidence";
 import { caseGuide } from "./bhyt-explain";
 import { readFileSync } from "node:fs";
 
@@ -75,35 +76,69 @@ describe("PL2 tiền giường", () => {
 
 describe("PL1 tiền khám", () => {
   const exam = (o: object = {}) => L({ item_code: "K1", item_name: "Khám bệnh", ...o });
-  it("khám cấp cứu cùng ngày vào viện với giường hồi sức", () => {
-    const lines = [exam({ admit_at: "2026-12-10T08:00" }), bed({ department: "Khoa Hồi sức cấp cứu", admit_at: "2026-12-10T08:00" })];
-    expect(rules(lines)).toContain("EXAM_EMERGENCY_ADMIT");
+  const ER = (o: object = {}) => bed({ department: "Khoa Hồi sức cấp cứu", admit_at: "2026-12-10T08:00", ...o });
+  const withStay = (out?: string) => (out ? { admit_at: "2026-12-10T08:00", discharge_at: out } : { admit_at: "2026-12-10T08:00" });
+  const evOf = (lines: object[], code: string) => { const R = new EvidenceRecorder(); const f = runInpatientChecks(lines as never, {} as never, R); const e = R.finalize(f)[code]; return { e, f: f.filter((x) => x.rule_code === code) }; };
+  it("khám cùng ngày vào viện với giường cấp cứu: REVIEW không tiền, không dùng tên khoa làm bằng chứng đăng ký", () => {
+    const { f, e } = evOf([exam({ ...withStay("2026-12-10T20:00") }), ER(withStay("2026-12-10T20:00"))], "EXAM_EMERGENCY_ADMIT");
+    expect(f).toHaveLength(1); expect(f[0].amount_at_risk).toBeNull(); expect(f[0].description).toContain("CẦN ĐỐI CHIẾU");
+    expect(e).toMatchObject({ applicable: 1, evaluated: 1, failed: 1, passed: 0 });
+    // Ghi tại "Khoa Khám bệnh" KHÔNG làm biến mất cảnh báo (tên khoa không phải bằng chứng đăng ký).
+    expect(rules([exam({ department: "Khoa Khám bệnh", ...withStay("2026-12-10T20:00") }), ER(withStay("2026-12-10T20:00"))])).toContain("EXAM_EMERGENCY_ADMIT");
   });
-  it("khám cấp cứu: không kết luận vi phạm, không tính tiền; ghi tại khoa khám bệnh thì không gắn cờ (TT 39/2024 Điều 4b khoản 1)", () => {
-    const bedEr = bed({ department: "Khoa Hồi sức cấp cứu", admit_at: "2026-12-10T08:00" });
-    const f = run([exam({ admit_at: "2026-12-10T08:00" }), bedEr]).filter((x) => x.rule_code === "EXAM_EMERGENCY_ADMIT");
-    expect(f).toHaveLength(1);
-    expect(f[0].amount_at_risk).toBeNull();
-    expect(f[0].description).toContain("CẦN ĐỐI CHIẾU");
-    expect(rules([exam({ admit_at: "2026-12-10T08:00", department: "Khoa Khám bệnh" }), bedEr])).not.toContain("EXAM_EMERGENCY_ADMIT");
-  });
-  it("ngoại lệ Điều 4c khoản 1(c): cấp cứu ≤ 240 phút được tính tiền khám; 241 phút vẫn cần đối chiếu; thiếu giờ ra → chưa đánh giá", () => {
-    const er = (out: string) => bed({ department: "Khoa Hồi sức cấp cứu", admit_at: "2026-12-10T08:00", discharge_at: out });
-    const at = (out: string) => rules([exam({ admit_at: "2026-12-10T08:00", discharge_at: out }), er(out)]);
-    expect(at("2026-12-10T12:00")).not.toContain("EXAM_EMERGENCY_ADMIT");
+  it("ngoại lệ ≤ 4 giờ theo tổng thời gian nằm: 239/240 PASS; 241 phút cần đối chiếu", () => {
+    const at = (out: string) => rules([exam(withStay(out)), ER(withStay(out))]);
     expect(at("2026-12-10T11:59")).not.toContain("EXAM_EMERGENCY_ADMIT");
+    expect(at("2026-12-10T12:00")).not.toContain("EXAM_EMERGENCY_ADMIT");
     expect(at("2026-12-10T12:01")).toContain("EXAM_EMERGENCY_ADMIT");
-    expect(rules([exam({ admit_at: "2026-12-10T08:00" }), bed({ department: "Khoa Hồi sức cấp cứu", admit_at: "2026-12-10T08:00" })])).toContain("EXAM_EMERGENCY_ADMIT");
   });
-  it("ngoại lệ Điều 4b khoản 2: đã đăng ký khám tại khoa khám bệnh thì khám chuyên khoa ở khoa lâm sàng không bị gắn cờ", () => {
+  it("phân biệt thời gian cấp cứu thực tế với tổng thời gian nằm viện", () => {
+    const stay = withStay("2026-12-11T08:00"); // nằm 24 giờ
+    // khoa cấp cứu chỉ 3 giờ → ngoại lệ, PASS dù tổng > 4 giờ
+    const short = ER({ ...stay, order_at: "2026-12-10T08:00", result_at: "2026-12-10T11:00" });
+    expect(rules([exam(stay), short])).not.toContain("EXAM_EMERGENCY_ADMIT");
+    // khoa cấp cứu 6 giờ → REVIEW, mô tả nêu thời gian khoa cấp cứu
+    const long = ER({ ...stay, order_at: "2026-12-10T08:00", result_at: "2026-12-10T14:00" });
+    const f = run([exam(stay), long]).filter((x) => x.rule_code === "EXAM_EMERGENCY_ADMIT");
+    expect(f).toHaveLength(1); expect(f[0].description).toContain("thời gian khoa cấp cứu 360 phút");
+    // tổng > 4 giờ và không có giờ riêng khoa cấp cứu → vẫn REVIEW (không suy cấp cứu ≤ 4 giờ), mô tả nói rõ chưa có giờ riêng
+    const g = run([exam(stay), ER(stay)]).filter((x) => x.rule_code === "EXAM_EMERGENCY_ADMIT");
+    expect(g[0].description).toContain("chưa có giờ riêng của khoa cấp cứu");
+    // hai dòng khoa cấp cứu chồng giờ chỉ đếm một lần
+    const o1 = ER({ ...stay, order_at: "2026-12-10T08:00", result_at: "2026-12-10T10:00" }), o2 = ER({ ...stay, order_at: "2026-12-10T09:00", result_at: "2026-12-10T11:30" });
+    expect(rules([exam(stay), o1, o2])).not.toContain("EXAM_EMERGENCY_ADMIT"); // hợp 210 phút ≤ 240
+  });
+  it("thiếu giờ → insufficient, KHÔNG phát finding, KHÔNG PASS; thiếu ngày/ngoài phạm vi không tính applicable", () => {
+    const { f, e } = evOf([exam(withStay()), ER(withStay())], "EXAM_EMERGENCY_ADMIT");
+    expect(f).toHaveLength(0);
+    expect(e).toMatchObject({ applicable: 1, evaluated: 0, insufficient: 1, failed: 0, passed: 0 });
+    const out = evOf([exam({ order_date: "2026-12-12", ...withStay("2026-12-10T20:00") }), ER(withStay("2026-12-10T20:00"))], "EXAM_EMERGENCY_ADMIT");
+    expect(out.e.applicable).toBe(0); expect(out.f).toHaveLength(0);
+  });
+  it("bất biến bộ đếm bằng chứng với mọi tổ hợp tiền khám (không failed > evaluated, applicable = evaluated + insufficient + reference_missing)", () => {
+    const cases: object[][] = [
+      [exam(withStay("2026-12-10T10:00")), ER(withStay("2026-12-10T10:00"))],
+      [exam(withStay("2026-12-10T20:00")), ER(withStay("2026-12-10T20:00"))],
+      [exam(withStay()), ER(withStay())],
+      [exam({ department: null }), bed({ department: "Khoa Nội" })],
+      [exam({ department: "Khoa Nội", order_date: "2026-12-11" }), bed({ department: "Khoa Nội", admit_at: "2026-12-10T08:00" })],
+      [exam({ department: "Khoa Khám bệnh" }), bed({ department: "Khoa Nội" })],
+    ];
+    for (const lines of cases) {
+      const R = new EvidenceRecorder(); const f = runInpatientChecks(lines as never, {} as never, R); const ev = R.finalize(f);
+      for (const code of ["EXAM_EMERGENCY_ADMIT", "EXAM_IN_INPATIENT_WARD"]) expect(validateEvidence(ev[code]), code).toBeNull();
+    }
+  });
+  it("khám tại khoa lâm sàng nội trú: REVIEW không tiền; khoa khác khoa giường hoặc thiếu khoa không gắn cờ; không cộng trùng với cấp cứu", () => {
     const b = bed({ department: "Khoa Nội", admit_at: "2026-12-10T08:00" });
-    expect(rules([exam({ department: "Khoa Nội", order_date: "2026-12-11" }), exam({ department: "Khoa Khám bệnh", order_date: "2026-12-10" }), b])).not.toContain("EXAM_IN_INPATIENT_WARD");
-    expect(rules([exam({ department: "Khoa Nội", order_date: "2026-12-11" }), b])).toContain("EXAM_IN_INPATIENT_WARD");
-  });
-  it("khám tại khoa lâm sàng nội trú", () => {
-    const lines = [exam({ department: "Khoa Nội", order_date: "2026-12-11" }), bed({ department: "Khoa Nội", admit_at: "2026-12-10T08:00" })];
-    expect(rules(lines)).toContain("EXAM_IN_INPATIENT_WARD");
-    expect(rules([exam({ department: "Khoa Khám bệnh" }), bed({ department: "Khoa Nội" })])).not.toContain("EXAM_IN_INPATIENT_WARD");
+    const w = evOf([exam({ department: "Khoa Nội", order_date: "2026-12-11" }), b], "EXAM_IN_INPATIENT_WARD");
+    expect(w.f).toHaveLength(1); expect(w.f[0].amount_at_risk).toBeNull(); expect(w.e).toMatchObject({ applicable: 1, evaluated: 1, failed: 1 });
+    expect(rules([exam({ department: "Khoa Khám bệnh" }), b])).not.toContain("EXAM_IN_INPATIENT_WARD");
+    expect(evOf([exam({ department: null }), b], "EXAM_IN_INPATIENT_WARD").e).toMatchObject({ applicable: 1, insufficient: 1, evaluated: 0 });
+    // cùng dòng đã gắn cờ cấp cứu thì không gắn thêm cờ khoa lâm sàng
+    const both = [exam({ department: "Khoa Hồi sức cấp cứu", ...withStay("2026-12-10T20:00") }), ER(withStay("2026-12-10T20:00"))];
+    expect(rules(both)).toEqual(["EXAM_EMERGENCY_ADMIT"]);
+    expect(evOf(both, "EXAM_IN_INPATIENT_WARD").e).toMatchObject({ applicable: 0, skipped: 1 });
   });
   it("loại KCB nhận thuốc theo hẹn", () => {
     expect(rules([exam({ visit_type: "7" })])).toEqual(["EXAM_PICKUP_ONLY"]);
