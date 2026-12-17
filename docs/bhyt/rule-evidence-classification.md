@@ -1,10 +1,10 @@
 # Phân loại nguồn căn cứ của quy tắc runtime
 
-Sinh bằng `node scripts/gen-bhyt-rule-evidence.mjs` (382 quy tắc). Phân loại theo **văn bản nguồn quy tắc tự nêu** (`basis`/mô tả), KHÔNG phải kết quả xác minh. Chỉ `VERIFIED` (đã đối chiếu văn bản gốc, `bhyt-rule-legal.ts`) mới là căn cứ pháp lý đã xác minh; `LAW_CITED` chỉ nghĩa là quy tắc có trích dẫn số hiệu văn bản mà hệ thống chưa đọc lại. `outcome` lấy từ `ruleAssurance`: mọi quy tắc không phải DETERMINISTIC chỉ là REVIEW_REQUIRED (cảnh báo cần đối chiếu, không kết luận xuất toán).
+Sinh bằng `node scripts/gen-bhyt-rule-evidence.mjs` (397 quy tắc). Phân loại theo **văn bản nguồn quy tắc tự nêu** (`basis`/mô tả), KHÔNG phải kết quả xác minh. Chỉ `VERIFIED` (đã đối chiếu văn bản gốc, `bhyt-rule-legal.ts`) mới là căn cứ pháp lý đã xác minh; `LAW_CITED` chỉ nghĩa là quy tắc có trích dẫn số hiệu văn bản mà hệ thống chưa đọc lại. `outcome` lấy từ `ruleAssurance`: mọi quy tắc không phải DETERMINISTIC chỉ là REVIEW_REQUIRED (cảnh báo cần đối chiếu, không kết luận xuất toán).
 
-- Theo loại nguồn tự nêu: {"LAW_CITED":172,"NOTICE":11,"NONE":122,"PROFESSIONAL":77}
-- Theo trạng thái xác minh: {"UNVERIFIED":325,"VERIFIED":13,"PARTIAL":44}
-- Theo outcome: {"REVIEW_REQUIRED":365,"FAIL":17}
+- Theo loại nguồn tự nêu: {"LAW_CITED":187,"NOTICE":11,"NONE":122,"PROFESSIONAL":77}
+- Theo trạng thái xác minh: {"UNVERIFIED":325,"VERIFIED":14,"PARTIAL":58}
+- Theo outcome: {"REVIEW_REQUIRED":380,"FAIL":17}
 
 | Quy tắc | Nhóm | Loại nguồn tự nêu | Xác minh | Outcome | Nguồn tự nêu (rút gọn) |
 |---|---|---|---|---|---|
@@ -156,6 +156,8 @@ Sinh bằng `node scripts/gen-bhyt-rule-evidence.mjs` (382 quy tắc). Phân lo�
 | LAB_NEED_COLONY_CULTURE_NO_DX | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | VBHN 17/VBHN-BYT Danh mục 2 (colony forming culture) — đã đọc văn bản gốc (OCR); ánh xạ ICD do QARICA suy từ t |
 | LAB_NEED_AORTIC_ROOT_VALVE_NO_ROOT_DX | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | VBHN 14/VBHN-BYT Phụ lục 01 STT 141 — đã đọc văn bản gốc (OCR); ánh xạ ICD do QARICA suy ra |
 | LAB_NEED_PULMONARY_VALVE_CONDUIT_NO_DX | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | VBHN 14/VBHN-BYT Phụ lục 01 STT 142 — đã đọc văn bản gốc (OCR); ánh xạ ICD do QARICA suy ra |
+| LAB_NEED_Y90_MICROSPHERE_NO_LIVER_CANCER | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | TT 24/2025/TT-BYT Điều 1 khoản 6, STT 330 — đã đọc văn bản gốc (PDF có lớp chữ); áp dụng theo tt24Applicabilit |
+| LAB_NEED_CATIONIC_EMULSION_NO_OCULAR_SURFACE_PROCEDURE | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | VBHN 14/VBHN-BYT Phụ lục 01 STT 253 — đã đọc văn bản gốc (OCR, ảnh trang cùng trang 26); danh sách tên thủ thu |
 | DRUG_INDIC_GINKGO_OUT_OF_SCOPE | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | TT 36/2015/TT-BYT (theo sổ tay chuyên đề thuốc #11) |
 | DRUG_INDIC_GLUTATHIONE_OUT_OF_SCOPE | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | CV 1455/QLD-ĐK ngày 02/3/2022; TT 30/2018/TT-BYT (theo sổ tay chuyên đề thuốc #3) |
 | DRUG_INDIC_GALANTAMINE_INJ_OUT_OF_SCOPE | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | TT 30/2018/TT-BYT, TT 01/2020/TT-BYT, TT 20/2022/TT-BYT (theo sổ tay chuyên đề thuốc #19) |
@@ -201,7 +203,7 @@ Sinh bằng `node scripts/gen-bhyt-rule-evidence.mjs` (382 quy tắc). Phân lo�
 | DRUG_INDIC_TOLPERISONE_NOT_POST_STROKE_SPASTICITY | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | TT 20/2022/TT-BYT; bảng 'CĐ thuốc' trong tài liệu T10.2024 (nguồn nội bộ, chưa đối chiếu bản ký gốc). I60–I69  |
 | DRUG_INDIC_ERLOTINIB_NOT_NSCLC | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | TT 20/2022/TT-BYT; bảng 'CĐ thuốc' T10.2024 (nguồn nội bộ). C34 do QARICA suy từ vị trí ung thư |
 | DRUG_INDIC_TRASTUZUMAB_NOT_HER2_CANCER | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | TT 20/2022/TT-BYT; bảng 'CĐ thuốc' T10.2024 (nguồn nội bộ). C50/C16 do QARICA suy từ vị trí ung thư |
-| DRUG_INDIC_SORAFENIB_NOT_HCC_THYROID | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | TT 20/2022/TT-BYT; bảng 'CĐ thuốc' T10.2024 (nguồn nội bộ). C22/C73 do QARICA suy từ vị trí ung thư |
+| DRUG_INDIC_SORAFENIB_NOT_HCC_THYROID | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | VBHN 15/VBHN-BYT STT 401 (ảnh trang gốc); TT 20/2022/TT-BYT. C22/C73/C64 do QARICA suy từ vị trí ung thư |
 | DRUG_CONTRA_TRIMETAZIDINE_CONTRAINDICATED | labdrug | NOTICE | UNVERIFIED | REVIEW_REQUIRED | Danh mục thuốc giám định 2024 của khoa Dược (nguồn nội bộ, chưa đối chiếu bản ký gốc) |
 | DRUG_INDIC_TRIMETAZIDINE_NOT_ANGINA | labdrug | NOTICE | UNVERIFIED | REVIEW_REQUIRED | Danh mục thuốc giám định 2024 của khoa Dược (cột Mã ICD chẩn đoán: I25; I20) + bảng thanh toán STT 492 trong n |
 | DRUG_CONTRA_IVABRADINE_CONTRAINDICATED | labdrug | PROFESSIONAL | UNVERIFIED | REVIEW_REQUIRED | Hướng dẫn sử dụng thuốc |
@@ -220,6 +222,18 @@ Sinh bằng `node scripts/gen-bhyt-rule-evidence.mjs` (382 quy tắc). Phân lo�
 | DRUG_CONTRA_PHALINTOP_DIABETES_CONTRAINDICATED | labdrug | PROFESSIONAL | UNVERIFIED | REVIEW_REQUIRED | Hướng dẫn sử dụng thuốc (chuyên đề PL7 #56) |
 | DRUG_CONTRA_TIOGA_CONTRAINDICATED | labdrug | PROFESSIONAL | UNVERIFIED | REVIEW_REQUIRED | Hướng dẫn sử dụng thuốc (chuyên đề PL7 #59) |
 | DRUG_CONTRA_GELACTIVE_FORT_CONTRAINDICATED | labdrug | PROFESSIONAL | UNVERIFIED | REVIEW_REQUIRED | Hướng dẫn sử dụng thuốc (chuyên đề PL7 #52) |
+| DRUG_INDIC_GEFITINIB_NOT_NSCLC | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | VBHN 15/VBHN-BYT (hợp nhất TT 30/2018), đã đối chiếu ảnh trang gốc, STT 395. C34 do QARICA suy từ vị trí ung t |
+| DRUG_INDIC_IMATINIB_NOT_CML_GIST | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | VBHN 15/VBHN-BYT (hợp nhất TT 30/2018), đã đối chiếu ảnh trang gốc, STT 396. ICD của GIST do QARICA suy từ vị  |
+| DRUG_INDIC_NILOTINIB_NOT_CML | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | VBHN 15/VBHN-BYT (hợp nhất TT 30/2018), đã đối chiếu ảnh trang gốc, STT 397. C92.1 do QARICA suy |
+| DRUG_INDIC_BENDAMUSTINE_OUT_OF_SCOPE | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | VBHN 15/VBHN-BYT (hợp nhất TT 30/2018), đã đối chiếu ảnh trang gốc, STT 347. ICD do QARICA suy |
+| DRUG_INDIC_CETUXIMAB_OUT_OF_SCOPE | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | VBHN 15/VBHN-BYT (hợp nhất TT 30/2018), đã đối chiếu ảnh trang gốc, STT 393. ICD do QARICA suy |
+| DRUG_INDIC_VALGANCICLOVIR_NOT_CMV_TRANSPLANT | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | VBHN 15/VBHN-BYT (hợp nhất TT 30/2018), đã đối chiếu ảnh trang gốc, STT 285. ICD do QARICA suy |
+| DRUG_INDIC_APIXABAN_NOT_COVID | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | VBHN 15/VBHN-BYT (hợp nhất TT 30/2018), đã đối chiếu ảnh trang gốc, STT 562. U07/B34.2 do QARICA suy |
+| DRUG_INDIC_MOLNUPIRAVIR_NOT_COVID | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | VBHN 15/VBHN-BYT (hợp nhất TT 30/2018), đã đối chiếu ảnh trang gốc, STT 287. U07/B34.2 do QARICA suy |
+| DRUG_INDIC_ELTROMBOPAG_NOT_ITP | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | VBHN 15/VBHN-BYT (hợp nhất TT 30/2018), đã đối chiếu ảnh trang gốc, STT 483. D69.3 do QARICA suy |
+| DRUG_INDIC_SILIBININ_NOT_MUSHROOM_POISONING | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | VBHN 15/VBHN-BYT (hợp nhất TT 30/2018), đã đối chiếu ảnh trang gốc, STT 142. T62 do QARICA suy |
+| DRUG_INDIC_SUCCIMER_NOT_LEAD_POISONING | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | VBHN 15/VBHN-BYT (hợp nhất TT 30/2018), đã đối chiếu ảnh trang gốc, STT 143. T56.0 do QARICA suy |
+| DRUG_INDIC_SUGAMMADEX_NO_QUALIFYING_DX | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | VBHN 15/VBHN-BYT (hợp nhất TT 30/2018), đã đối chiếu ảnh trang gốc, STT 144. ICD do QARICA suy; chỉ báo thô |
 | DRUG_SAFETY_ICD | labdrug | NONE | UNVERIFIED | REVIEW_REQUIRED |  |
 | DRUG_P0_SOURCE_REVIEW | labdrug | NONE | UNVERIFIED | REVIEW_REQUIRED |  |
 | DRUG_SAFETY_AGE | labdrug | NONE | UNVERIFIED | REVIEW_REQUIRED |  |
@@ -227,6 +241,7 @@ Sinh bằng `node scripts/gen-bhyt-rule-evidence.mjs` (382 quy tắc). Phân lo�
 | DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | (guide) Đối chiếu PL I STT 683 và ghi chú nhóm PPI TT20: HDSD được cấp phép, hướng dẫn điều trị Bộ Y tế hoặc d |
 | DRUG_SAFETY_PAIR | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | (guide) Hai thuốc chống chỉ định phối hợp cùng ngày y lệnh hoặc khoảng ngày kê dùng ngoại trú giao nhau (QĐ 59 |
 | DRUG_AGE_MAX_DIACEREIN | labdrug | NONE | UNVERIFIED | REVIEW_REQUIRED |  |
+| DRUG_AGE_MAX_METHYLPHENIDATE | labdrug | LAW_CITED | VERIFIED | REVIEW_REQUIRED | (guide) VBHN 15 STT 933: quỹ BHYT thanh toán methylphenidat cho trẻ em dưới 16 tuổi, tại bệnh viện hạng đặc bi |
 | DRUG_AGE_COLISTIN_UNDER_2_MONTHS | labdrug | NONE | UNVERIFIED | REVIEW_REQUIRED |  |
 | DRUG_DOSE_OVER_LABEL_MAX | labdrug | NONE | UNVERIFIED | REVIEW_REQUIRED |  |
 | LAB_AFB_OVER_2_PER_DAY | labdrug | NONE | UNVERIFIED | REVIEW_REQUIRED |  |
@@ -237,7 +252,7 @@ Sinh bằng `node scripts/gen-bhyt-rule-evidence.mjs` (382 quy tắc). Phân lo�
 | LAB_AG_RATIO_WITH_ALBUMIN_GLOBULIN | labdrug | NONE | UNVERIFIED | REVIEW_REQUIRED |  |
 | LAB_CRP_WITH_PROCALCITONIN | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | (guide) TT39/2024, Danh mục 1 mục 7–8 (mục 11–12 TT35): CRP và Procalcitonin có điều kiện riêng; cùng ngày khô |
 | DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS | labdrug | NONE | UNVERIFIED | REVIEW_REQUIRED |  |
-| DRUG_PAY_RATIO_OVER_CAP | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | (guide) TT 20/2022/TT-BYT: albumin thanh toán 70%; acid amin + glucose + lipid (đạm 3 ngăn) 50%; glutathion 50 |
+| DRUG_PAY_RATIO_OVER_CAP | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | (guide) Tỷ lệ thanh toán tối đa theo danh mục thuốc: albumin 70%, đạm 3 ngăn 50%, glutathion 50% (TT 20/2022); |
 | DVKT_PLEURAL_SUCTION_OVER_ONCE_PER_DAY | labdrug | NONE | UNVERIFIED | REVIEW_REQUIRED |  |
 | DVKT_CLOSED_SUCTION_OVER_BED_DAYS | labdrug | NONE | UNVERIFIED | REVIEW_REQUIRED |  |
 | DVKT_CLOSED_SUCTION_NO_AIRWAY_DEVICE | labdrug | NONE | UNVERIFIED | REVIEW_REQUIRED |  |

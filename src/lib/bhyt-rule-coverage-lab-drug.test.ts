@@ -128,6 +128,18 @@ const INDIC: [string, string, string][] = [
   ["ERLOTINIB_NOT_NSCLC", "Erlotinib 150mg", "C34.9"],
   ["TRASTUZUMAB_NOT_HER2_CANCER", "Trastuzumab 440mg (Herceptin)", "C50.9"],
   ["SORAFENIB_NOT_HCC_THYROID", "Sorafenib 200mg (Nexavar)", "C22.0"],
+  ["SILIBININ_NOT_MUSHROOM_POISONING", "Silibinin 350mg tiêm", "T62.0"],
+  ["SUCCIMER_NOT_LEAD_POISONING", "Succimer 100mg", "T56.0"],
+  ["SUGAMMADEX_NO_QUALIFYING_DX", "Sugammadex 200mg (Bridion)", "J44.9"],
+  ["GEFITINIB_NOT_NSCLC", "Gefitinib 250mg", "C34.9"],
+  ["IMATINIB_NOT_CML_GIST", "Imatinib 400mg", "C92.1"],
+  ["NILOTINIB_NOT_CML", "Nilotinib 200mg", "C92.1"],
+  ["BENDAMUSTINE_OUT_OF_SCOPE", "Bendamustin 100mg", "C91.1"],
+  ["CETUXIMAB_OUT_OF_SCOPE", "Cetuximab 500mg", "C18.9"],
+  ["VALGANCICLOVIR_NOT_CMV_TRANSPLANT", "Valganciclovir 450mg", "B25.9"],
+  ["APIXABAN_NOT_COVID", "Apixaban 5mg", "U07.1"],
+  ["MOLNUPIRAVIR_NOT_COVID", "Molnupiravir 200mg", "U07.1"],
+  ["ELTROMBOPAG_NOT_ITP", "Eltrombopag 25mg", "D69.3"],
 ];
 describe("DRUG_INDIC — thuốc ngoài chỉ định theo ICD", () => {
   for (const [id, name, okIcd] of INDIC) {
