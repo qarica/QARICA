@@ -138,13 +138,13 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext, r
       // Thuốc có điều kiện thanh toán theo hạng bệnh viện (TT 20/2022 Phụ lục I).
       if (grade && (DRUG_GROUPS.has(l.group_code ?? "") || !l.group_code)) {
         const r = DRUG_GRADE_RULES.find((x) => new RegExp(`(^|[^a-z])${x.key}`).test(k));
-        if (r && !r.grades.includes(grade)) out.push(mk(l, "REF_DRUG_GRADE_CONDITION", "MEDIUM", `${l.item_name}: quỹ BHYT chỉ thanh toán tại bệnh viện hạng ${r.grades.join(", ")} (hoặc ${r.except}); cơ sở hạng ${grade}.`));
+        if (r && !r.grades.includes(grade)) out.push(mk(l, "REF_DRUG_GRADE_CONDITION", "MEDIUM", `${l.item_name}: quỹ BHYT chỉ thanh toán tại bệnh viện hạng ${r.grades.join(", ")} (hoặc ${r.except}); cơ sở hạng ${grade}. Chưa kiểm được loại hình/chuyên khoa của cơ sở và khoa dùng thuốc nên CẦN ĐỐI CHIẾU, không tính tiền.`, null));
       }
       // Zoledronic theo hạng bệnh viện + chỉ định.
       if (grade && /zoledron/.test(k)) {
         const codes = icdListOf(l).length ? icdListOf(l) : [...new Set(g.flatMap(icdListOf))];
         const need: Grade[] | null = codes.some((c) => icdMatches(c, "M80") || icdMatches(c, "M81")) ? ["DB", "I"] : codes.some((c) => icdMatches(c, "C79.5") || icdMatches(c, "C90.0")) ? ["DB", "I", "II"] : null;
-        if (need && !need.includes(grade)) out.push(mk(l, "REF_GRADE_ZOLEDRONIC", "MEDIUM", `Chỉ định ${codes.join(", ")} chỉ thanh toán ở bệnh viện hạng ${need.join(", ")}; cơ sở hạng ${grade}.`));
+        if (need && !need.includes(grade)) out.push(mk(l, "REF_GRADE_ZOLEDRONIC", "MEDIUM", `Chỉ định ${codes.join(", ")} chỉ thanh toán ở bệnh viện hạng ${need.join(", ")}; cơ sở hạng ${grade}. Chưa kiểm được ngoại lệ Bệnh viện Lão khoa/khoa dùng thuốc nên CẦN ĐỐI CHIẾU, không tính tiền.`, null));
       }
     }
     // Albumin truyền cần albumin máu ≤ 2,5 g/dl; metformin cần eGFR.

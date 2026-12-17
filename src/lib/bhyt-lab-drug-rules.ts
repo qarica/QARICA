@@ -362,9 +362,9 @@ const ageMonthsAt = (birth: string | null | undefined, ref: string | null | unde
 export const lineAge = (l: ReviewLine): number | null => ageAt(l.birth_date, l.order_date ?? l.admit_date) ?? (typeof l.age_years === "number" && Number.isFinite(l.age_years) && l.age_years >= 0 && l.age_years <= 130 ? l.age_years : null);
 const fmtAge = (a: number) => (a < 2 ? `${Math.floor(a * 12)} tháng` : `${Math.floor(a)} tuổi`);
 const MAX_AGE = [
-  { id: "DIACEREIN", code: "DRUG_AGE_MAX_DIACEREIN", test: /diacerein/, maxAge: 65, risk: "HIGH" as const, msg: (a: string) => `Người bệnh ${a}, diacerein không dùng từ 65 tuổi trở lên. Cơ sở: CV 5543/QLD-ĐK.` },
+  { id: "DIACEREIN", code: "DRUG_AGE_MAX_DIACEREIN", basis: "CV 5543/QLD-ĐK (thư thông báo của cơ quan quản lý dược, không phải điều kiện thanh toán)", role: "CONTRAINDICATION" as const, test: /diacerein/, maxAge: 65, risk: "HIGH" as const, msg: (a: string) => `Người bệnh ${a}, diacerein không dùng từ 65 tuổi trở lên. Cơ sở: CV 5543/QLD-ĐK.` },
   // VBHN 15 STT 933 (đã đối chiếu ảnh trang gốc): Quỹ BHYT thanh toán methylphenidat cho trẻ em dưới 16 tuổi, tại BV hạng đặc biệt, I, II và BV chuyên khoa tâm thần.
-  { id: "METHYLPHENIDATE", code: "DRUG_AGE_MAX_METHYLPHENIDATE", test: /methylphenidat|ritalin|concerta/, maxAge: 16, risk: "MEDIUM" as const, msg: (a: string) => `Người bệnh ${a}; methylphenidat chỉ được quỹ BHYT thanh toán cho trẻ em dưới 16 tuổi (VBHN 15 STT 933). Cần đối chiếu hồ sơ; chưa xác định tiền.` },
+  { id: "METHYLPHENIDATE", code: "DRUG_AGE_MAX_METHYLPHENIDATE", basis: "VBHN 15/VBHN-BYT STT 933 (ảnh trang gốc đã đối chiếu): điều kiện thanh toán thuốc", role: "PAYMENT" as const, test: /methylphenidat|ritalin|concerta/, maxAge: 16, risk: "MEDIUM" as const, msg: (a: string) => `Người bệnh ${a}; methylphenidat chỉ được quỹ BHYT thanh toán cho trẻ em dưới 16 tuổi (VBHN 15 STT 933). Cần đối chiếu hồ sơ; chưa xác định tiền.` },
 ];
 /** Tuổi tối thiểu bổ sung từ chuyên đề giám định (Drive "TH CHUYÊN ĐỀ GIÁM ĐỊNH BHYT. 450", PL7 #37): CHỈ là hướng dẫn sử dụng thuốc (HDSD), chưa có căn cứ pháp lý thanh toán → cảnh báo chuyên môn (MEDIUM), không kết luận xuất toán. Nguồn PL2 (sinh tự động) vẫn ở bhyt-drug-safety-data.ts. */
 type MinAge = { drugs: string[][]; minAge: number; src: "PL2" | "HDSD" };
@@ -1094,6 +1094,30 @@ export function countDrugRouteUnknown(lines: ReviewLine[]): number {
 
 /** Tham số của quy tắc (ngưỡng, danh sách ICD, biểu thức nhận diện, căn cứ) dạng chuỗi ổn định — dùng để băm phiên bản quy tắc: đổi tham số thì phiên bản đổi dù mã quy tắc giữ nguyên. */
 const ser = (v: unknown) => JSON.stringify(v, (_k, x) => (typeof x === "function" ? x.toString() : x instanceof RegExp ? x.source : x));
+
+/** Nguồn THỰC TẾ của từng quy tắc thuốc (lấy từ chính dữ liệu quy tắc, KHÔNG suy từ tiền tố mã): văn bản trích dẫn + vai trò của quy tắc. */
+export type DrugRuleRole = "INDICATION" | "CONTRAINDICATION" | "PAYMENT" | "PAIR" | "INTERVAL" | "DOSE";
+export type DrugRuleSource = { basis: string; role: DrugRuleRole };
+export function drugRuleSource(code: string): DrugRuleSource | null {
+  const iv = INTERVALS.find((r) => `LAB_INTERVAL_${r.id}` === code);
+  if (iv) return /^(PALONOSETRON_7D|RANIBIZUMAB_28D)$/.test(iv.id) ? { basis: iv.basis, role: "INTERVAL" } : null;
+  const di = DRUG_ICD.find((r) => `DRUG_${r.deny ? "CONTRA" : "INDIC"}_${r.id}` === code);
+  if (di) return { basis: di.basis, role: di.deny ? "CONTRAINDICATION" : "INDICATION" };
+  const ma = MAX_AGE.find((m) => m.code === code);
+  if (ma) return { basis: ma.basis, role: ma.role };
+  switch (code) {
+    case "DRUG_PAY_RATIO_OVER_CAP": return { basis: [...new Set(PAY_RATIO_CAPS.map((c) => c.basis))].join(" | "), role: "PAYMENT" };
+    case "DRUG_SAFETY_PAIR": return { basis: "QĐ 5948/QĐ-BYT (danh mục tương tác thuốc chống chỉ định phối hợp — danh mục chuyên môn) và danh sách khoa Dược", role: "PAIR" };
+    case "DRUG_SAFETY_ICD": return { basis: "Phụ lục 2 cảnh báo thuốc–ICD (sheet khoa Dược), HDSD", role: "CONTRAINDICATION" };
+    case "DRUG_SAFETY_AGE": return { basis: "Phụ lục 2 cảnh báo thuốc–tuổi (sheet khoa Dược), HDSD", role: "CONTRAINDICATION" };
+    case "DRUG_AGE_COLISTIN_UNDER_2_MONTHS": return { basis: "Hướng dẫn sử dụng thuốc (chống chỉ định trẻ < 02 tháng tuổi)", role: "CONTRAINDICATION" };
+    case "DRUG_DOSE_OVER_LABEL_MAX": return { basis: "Hướng dẫn sử dụng thuốc, Dược thư QG (liều tối đa)", role: "DOSE" };
+    case "DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS": return { basis: "Hướng dẫn sử dụng thuốc (tối đa 11 ngày)", role: "DOSE" };
+    case "DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE": return { basis: "Danh sách rà soát chuyên môn của đợt giám định (nguồn 3 STT 38), không phải điều kiện thanh toán", role: "DOSE" };
+    case "DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION": return { basis: "TT 20/2022/TT-BYT Phụ lục I STT 683 (ghi chú nhóm PPI) — OCR, chưa đối chiếu bản chính đầy đủ", role: "PAYMENT" };
+    default: return null;
+  }
+}
 export function labDrugRuleParams(code: string): string {
   const iv = INTERVALS.find((r) => `LAB_INTERVAL_${r.id}` === code); if (iv) return ser(iv);
   const nr = NEED_RULES.find((r) => `LAB_NEED_${r.id}` === code); if (nr) return ser({ ...nr, icd: ICD_NEED.has(nr.id) });

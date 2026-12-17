@@ -144,6 +144,15 @@ describe("thuốc theo hạng, gây tê chưa có giá, uACR", () => {
     expect(run("DB", "Alendronat 70mg").length).toBe(0);
     expect(run(null, "Alendronat 70mg").length).toBe(0);
   });
+  it("hạng bệnh viện còn ngoại lệ loại hình/chuyên khoa chưa kiểm được: cảnh báo cần đối chiếu, KHÔNG tính tiền", () => {
+    const f = runReferenceChecks([L({ item_name: "Meropenem 1g", amount: 500000 })], { items: [prof("III")] }).filter((x) => x.rule_code === "REF_DRUG_GRADE_CONDITION");
+    expect(f.length).toBe(1);
+    expect(f[0].amount_at_risk).toBeNull();
+    expect(f[0].description).toContain("không tính tiền");
+    const z = runReferenceChecks([L({ item_name: "Zoledronic acid 5mg", icd: "M81.0", amount: 900000 })], { items: [prof("II")] }).filter((x) => x.rule_code === "REF_GRADE_ZOLEDRONIC");
+    expect(z.length).toBe(1);
+    expect(z[0].amount_at_risk).toBeNull();
+  });
   it("gây tê kèm phẫu thuật thuộc danh sách chưa có giá gây tê", () => {
     const item = { kind: "NO_ANESTHESIA_PRICE", code: "03.2222.0966", name: null, name_key: null, period: null, valid_from: null, valid_to: null, attrs: {} } as never;
     const lines = [L({ item_code: "03.2222.0966", item_name: "FESS", group_code: "8" }), L({ item_code: "GT1", item_name: "Gây tê tại chỗ", group_code: "7" })];
