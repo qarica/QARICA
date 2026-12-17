@@ -186,6 +186,12 @@ export const RULE_LEGAL: Record<string, LegalBasis[]> = {
   LAB_NEED_CATIONIC_EMULSION_NO_OCULAR_SURFACE_PROCEDURE: [
     { kind: "LAW", verification: "PARTIAL", source: "VBHN 14/VBHN-BYT", clause: "Phụ lục 01, STT 253 (N07.03.230): thanh toán trong dịch vụ kỹ thuật là thủ thuật, phẫu thuật có can thiệp bề mặt nhãn cầu", effective_from: "2017-03-14", note: "Danh sách tên thủ thuật nhận diện là của QARICA, chưa đầy đủ; chỉ cảnh báo đối chiếu." },
   ],
+  LAB_NEED_MRI_LIVER_SPECIFIC_CONTRAST_NO_PLAIN_MRI: [
+    { kind: "LAW", verification: "PARTIAL", source: "17/VBHN-BYT (TT 39/2024)", clause: "Danh mục 2: CHT gan với chất tương phản đặc hiệu mô — đã chụp CHT gan thường nhưng chưa xác định bản chất khối u", effective_from: "2025-01-01", note: "Văn bản gốc đọc qua OCR (nhiễu); điều kiện tiên quyết chỉ kiểm được trong cùng ca. Chỉ cảnh báo, không tính tiền." },
+  ],
+  LAB_NEED_ANTIBODY_IDENTIFICATION_NO_SCREENING: [
+    { kind: "LAW", verification: "PARTIAL", source: "17/VBHN-BYT (TT 39/2024)", clause: "Danh mục 2: định danh kháng thể — kết quả sàng lọc kháng thể bất thường dương tính", effective_from: "2025-01-01", note: "Văn bản gốc đọc qua OCR (nhiễu); điều kiện tiên quyết chỉ kiểm được trong cùng ca. Chỉ cảnh báo, không tính tiền." },
+  ],
   REF_CARD_OUTSIDE_VALIDITY: [
     { kind: "LAW", verification: "ORIGINAL_READ", source: "NĐ 188/2025/NĐ-CP", clause: "Điều 50 khoản 4: thẻ còn giá trị khi đến khám nhưng hết hạn khi đang điều trị nội trú/ban ngày/ngoại trú → thanh toán đến khi ra viện, tối đa 15 ngày kể từ ngày thẻ hết hạn", effective_from: "2025-07-01", note: "Đã đối chiếu ảnh trang gốc (trang 50) và logic: ngày vào viện sau ngày hết hạn → báo; thẻ hết hạn giữa đợt → chỉ báo khi dịch vụ vượt 15 ngày sau hết hạn (từ 01/7/2025); thiếu ngày vào viện/loại KCB điều trị → không kết luận. Chưa xét trường hợp ra viện sớm hơn (không ảnh hưởng)." },
   ],
