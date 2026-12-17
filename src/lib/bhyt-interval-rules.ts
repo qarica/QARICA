@@ -45,6 +45,9 @@ const dayNum = (iso: string) => Math.floor(Date.parse(`${iso.slice(0, 10)}T00:00
 const lineAmount = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
 const activeTopics = (topics: IntervalTopic[]) => topics.filter((t) => t.error_type !== "CN" && t.cost_codes.length && ((t.min_interval_days && t.min_interval_days > 0) || specOf(t)));
 
+/** Mã kỹ thuật (chữ thường) của mọi chuyên đề có cấu hình khoảng cách (ngày hoặc tháng lịch): máy chủ dùng để lập khóa phân vùng theo người bệnh. */
+export const intervalCostCodes = (topics: IntervalTopic[]): Set<string> => new Set(activeTopics(topics).flatMap((t) => t.cost_codes.map((c) => c.toLowerCase())));
+
 /**
  * Số hồ sơ (MA_LK) có dòng thuộc mã chuyên đề khoảng cách nhưng KHÔNG đánh giá được: thiếu mã người bệnh (không nối liên hồ sơ bằng MA_LK)
  * hoặc thiếu/sai ngày y lệnh. Dùng để báo "không đủ dữ liệu" thay vì coi như đã kiểm tra đạt.

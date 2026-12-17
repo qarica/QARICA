@@ -12,8 +12,8 @@ import { isBed, isExam } from "./bhyt-inpatient-rules";
 import { isAdminExamLine } from "./bhyt-admin-rules";
 import { maNhomKind } from "./bhyt-ma-nhom";
 import { isFoldingBedCode, physicalBedKey } from "./bhyt-bed-code";
-export type CrossIndexEntry = { r: string; p?: string; b?: string; /** Ngày bắt đầu / kết thúc (gồm cả ngày kết thúc) của đoạn giường — để chia giường quá lớn theo cửa sổ ngày KHÔNG làm mất chồng lấn qua nửa đêm. */ bs?: string; be?: string; d?: string; e?: string[]; x?: string; s?: string; n?: number; /** Ngày y lệnh của dòng công khám (để chia nhóm bàn khám quá lớn theo ngày — quy tắc công khám tính độc lập từng ngày). */ y?: string };
-export type PartFamily = "bedshared" | "capacity" | "exam" | "limit" | "interaction";
+export type CrossIndexEntry = { r: string; /** Khóa người bệnh của dòng thuộc chuyên đề khoảng cách (INTERVAL_*). */ q?: string; p?: string; b?: string; /** Ngày bắt đầu / kết thúc (gồm cả ngày kết thúc) của đoạn giường — để chia giường quá lớn theo cửa sổ ngày KHÔNG làm mất chồng lấn qua nửa đêm. */ bs?: string; be?: string; d?: string; e?: string[]; x?: string; s?: string; n?: number; /** Ngày y lệnh của dòng công khám (để chia nhóm bàn khám quá lớn theo ngày — quy tắc công khám tính độc lập từng ngày). */ y?: string };
+export type PartFamily = "bedshared" | "capacity" | "exam" | "limit" | "interaction" | "interval";
 export type PartItem = { family: PartFamily; srcs: string[]; own?: { from: string; to: string } };
 
 export const CROSS_MAX_ROWS = 6000;
@@ -98,6 +98,8 @@ export function planCross(index: CrossIndexEntry[], size: (src: string) => numbe
 
   // Each patient is indivisible; oversize patients are explicitly reported, never silently split.
   { const { bins, oversize } = pack(by(e => e.p), size, maxBytes, maxRows); push("interaction", bins); for (const [, rows] of oversize) skipped.push({ family: "interaction", reason: `Một nhóm người bệnh (${rows.length} dòng) vượt giới hạn; chưa đánh giá liên lượt đầy đủ` }); }
+  // interval: một người bệnh không bị tách giữa các lượt (khoảng cách giữa các đợt cần thấy mọi đợt của người đó)
+  { const { bins, oversize } = pack(by(e => e.q), size, maxBytes, maxRows); push("interval", bins); for (const [, rows] of oversize) skipped.push({ family: "interval", reason: `Một người bệnh có ${rows.length} dòng thuộc chuyên đề khoảng cách, vượt giới hạn một lượt` }); }
   // bedshared
   {
     const { bins, oversize } = pack(by((e) => e.b), size, maxBytes, maxRows); push("bedshared", bins);
@@ -153,7 +155,7 @@ export function planCross(index: CrossIndexEntry[], size: (src: string) => numbe
 export const srcOfLineId = (id: string | undefined | null): string | null => { const m = /^R(.+)-[^-]+$/.exec(id ?? ""); return m ? m[1] : null; };
 
 /** Máy chủ: chỉ mục khóa phân vùng cho từng dòng, dùng CÙNG hàm/điều kiện với quy tắc (khoa đã ánh xạ theo cấu hình tổ chức). `normLines`/`bedLines` song song theo chỉ số. */
-export function buildCrossIndex(normLines: ReviewLine[], bedLines: ReviewLine[], facilityLimits: ReviewLimit[]): CrossIndexEntry[] {
+export function buildCrossIndex(normLines: ReviewLine[], bedLines: ReviewLine[], facilityLimits: ReviewLimit[], intervalCodes: ReadonlySet<string> = new Set()): CrossIndexEntry[] {
   const out: CrossIndexEntry[] = [];
   normLines.forEach((l, i) => {
     const r = srcOfLineId(l.line_id); if (!r) return;
@@ -178,7 +180,9 @@ export function buildCrossIndex(normLines: ReviewLine[], bedLines: ReviewLine[],
     const p = (l.patient_code ?? "").trim().toLowerCase();
     const kind = maNhomKind(l.group_code);
     if (p && !/^(0+|unknown|null|undefined|n\/a|-)$/.test(p) && (kind === "DRUG" || kind === "UNKNOWN")) e.p = p;
-    if (e.b || e.d || e.e || e.x || e.p) out.push(e);
+    const pq = (l.patient_code ?? "").trim().toLowerCase();
+    if (pq && l.order_date && intervalCodes.has(l.item_code.trim().toLowerCase())) e.q = pq;
+    if (e.b || e.d || e.e || e.x || e.p || e.q) out.push(e);
   });
   return out;
 }
