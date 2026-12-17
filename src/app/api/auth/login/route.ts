@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
+import { ACCOUNT_LOCKED_MESSAGE, isBannedAuthError, isProfileLocked } from "@/lib/account-lock";
 
 const INTERNAL_LOGIN_DOMAIN = "qarica.com";
 
@@ -49,6 +50,9 @@ export async function POST(request: Request) {
 
   if (error || !data.user || !data.session) {
     if (error) console.error("[login] signInWithPassword failed", error.status, error.code, error.message);
+    if (isBannedAuthError(error)) {
+      return NextResponse.json({ ok: false, error: ACCOUNT_LOCKED_MESSAGE }, { status: 403 });
+    }
     return NextResponse.json(
       {
         ok: false,
@@ -56,6 +60,27 @@ export async function POST(request: Request) {
       },
       { status: 401 },
     );
+  }
+
+  // Tài khoản bị khoá trong /admin/users (profiles.is_active=false) không được
+  // vào, kể cả khi Supabase Auth chưa kịp ban (vd tài khoản khoá trước bản sửa này).
+  // Huỷ ngay phiên vừa tạo để cookie đăng nhập không còn hiệu lực.
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("is_active")
+    .eq("user_id", data.user.id)
+    .maybeSingle();
+
+  if (profileError || isProfileLocked(profile)) {
+    await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+    if (profileError) {
+      console.error("[login] profile status check failed", profileError.message);
+      return NextResponse.json(
+        { ok: false, error: "Không kiểm tra được trạng thái tài khoản. Vui lòng thử lại." },
+        { status: 500 },
+      );
+    }
+    return NextResponse.json({ ok: false, error: ACCOUNT_LOCKED_MESSAGE }, { status: 403 });
   }
 
   return NextResponse.json({
