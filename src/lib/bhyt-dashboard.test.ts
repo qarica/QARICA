@@ -59,7 +59,7 @@ describe("tổng hợp tiền theo bác sĩ (sổ rà soát BHYT)", () => {
   it("API dashboard chỉ cho người xem toàn viện; giao diện có tab và xuất Excel (.xlsx)", () => {
     const api = readFileSync("src/app/api/bhyt-review/dashboard/route.ts", "utf8");
     expect(api).toContain("ctx.scope.all"); expect(api).toContain("status: 403");
-    expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain("Tổng hợp & dashboard");
+    expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain("Tổng hợp cho quản lý");
     const panel = readFileSync("src/components/bhyt-dashboard-panel.tsx", "utf8");
     expect(panel).toContain("Xuất Excel"); expect(panel).toContain("downloadXlsx"); expect(panel).not.toContain("text/csv");
     // Bảng so sánh theo quý chỉ hiện quý có dữ liệu ở năm này hoặc năm trước.
