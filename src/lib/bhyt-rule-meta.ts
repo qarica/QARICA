@@ -577,6 +577,22 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "DV_SC",
   "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_VORTEX_BATH_NO_SUDECK"
  },
+ "LAB_NEED_HLA_TYPING_NO_TRANSPLANT": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_HLA_TYPING_NO_TRANSPLANT"
+ },
+ "LAB_NEED_CD25_NO_HLH_OR_TRANSPLANT": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_CD25_NO_HLH_OR_TRANSPLANT"
+ },
+ "LAB_NEED_C_DIFFICILE_NO_DIARRHEA": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_C_DIFFICILE_NO_DIARRHEA"
+ },
+ "LAB_NEED_COLONY_CULTURE_NO_DX": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_COLONY_CULTURE_NO_DX"
+ },
  "LAB_NEED_SUBGLOTTIC_ETT_NO_VENTILATION": {
   "topic": "VT_SC",
   "config": "ma_chuyen_de=VT_SC; chi_phi=VT; sai_sot=SC; nhom=vtyt_dieu_kien_TT24_2025; can_cu=TT24_2025_Dieu1_khoan6b; ma_quy_tac=LAB_NEED_SUBGLOTTIC_ETT_NO_VENTILATION"

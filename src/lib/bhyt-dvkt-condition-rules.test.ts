@@ -123,3 +123,25 @@ describe("LAB_NEED_BURN_BATH_NO_BURN_DX — diện tích bỏng (VBHN 17 Danh m�
     expect(codes("J18.9")).toContain("LAB_NEED_BURN_BATH_NO_BURN_DX");
   });
 });
+
+describe("DVKT có điều kiện đợt 3 (VBHN 17 Danh mục 2: HLA, CD25, Clostridium, colony forming)", () => {
+  const rc = (lines: ReviewLine[]) => run(lines).f.map((x) => x.rule_code);
+  it("HLA: có dịch vụ ghép hoặc ICD Z94 → không báo; không có → báo (không tiền)", () => {
+    expect(rc([L("Định type HLA cho 1 locus bằng kỹ thuật PCR-SSO", { icd: "C92.0" })])).toContain("LAB_NEED_HLA_TYPING_NO_TRANSPLANT");
+    expect(rc([L("Định type HLA cho 1 locus bằng kỹ thuật PCR-SSO", { icd: "C92.0" }), L("Ghép tế bào gốc tạo máu đồng loài")])).not.toContain("LAB_NEED_HLA_TYPING_NO_TRANSPLANT");
+    expect(rc([L("Định type HLA độ phân giải cao", { icd: "Z52.3" })])).not.toContain("LAB_NEED_HLA_TYPING_NO_TRANSPLANT");
+  });
+  it("CD25: D76.1 hợp lệ; ICD khác bị báo; thiếu ICD không kết luận", () => {
+    expect(rc([L("Định lượng CD25 (IL-2R) hòa tan trong huyết thanh bằng kỹ thuật ELISA", { icd: "D76.1" })])).not.toContain("LAB_NEED_CD25_NO_HLH_OR_TRANSPLANT");
+    expect(rc([L("Định lượng CD25 (IL-2R) hòa tan trong huyết thanh bằng kỹ thuật ELISA", { icd: "J18.9" })])).toContain("LAB_NEED_CD25_NO_HLH_OR_TRANSPLANT");
+    expect(rc([L("Định lượng CD25 (IL-2R) hòa tan trong huyết thanh bằng kỹ thuật ELISA", { icd: null })])).not.toContain("LAB_NEED_CD25_NO_HLH_OR_TRANSPLANT");
+  });
+  it("Clostridium difficile: tiêu chảy (A04.7) hợp lệ; ICD khác bị báo", () => {
+    expect(rc([L("Clostridium difficile miễn dịch tự động", { icd: "A04.7" })])).not.toContain("LAB_NEED_C_DIFFICILE_NO_DIARRHEA");
+    expect(rc([L("Clostridium difficile miễn dịch tự động", { icd: "I10" })])).toContain("LAB_NEED_C_DIFFICILE_NO_DIARRHEA");
+  });
+  it("Nuôi cấy cụm tế bào gốc: D61/C92.1 hợp lệ; ICD khác bị báo", () => {
+    expect(rc([L("Nuôi cấy cụm tế bào gốc (colony forming culture)", { icd: "D61.9" })])).not.toContain("LAB_NEED_COLONY_CULTURE_NO_DX");
+    expect(rc([L("Nuôi cấy cụm tế bào gốc (colony forming culture)", { icd: "J18.9" })])).toContain("LAB_NEED_COLONY_CULTURE_NO_DX");
+  });
+});

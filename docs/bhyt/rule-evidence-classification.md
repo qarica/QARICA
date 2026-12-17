@@ -1,10 +1,10 @@
 # Phân loại nguồn căn cứ của quy tắc runtime
 
-Sinh bằng `node scripts/gen-bhyt-rule-evidence.mjs` (376 quy tắc). Phân loại theo **văn bản nguồn quy tắc tự nêu** (`basis`/mô tả), KHÔNG phải kết quả xác minh. Chỉ `VERIFIED` (đã đối chiếu văn bản gốc, `bhyt-rule-legal.ts`) mới là căn cứ pháp lý đã xác minh; `LAW_CITED` chỉ nghĩa là quy tắc có trích dẫn số hiệu văn bản mà hệ thống chưa đọc lại. `outcome` lấy từ `ruleAssurance`: mọi quy tắc không phải DETERMINISTIC chỉ là REVIEW_REQUIRED (cảnh báo cần đối chiếu, không kết luận xuất toán).
+Sinh bằng `node scripts/gen-bhyt-rule-evidence.mjs` (380 quy tắc). Phân loại theo **văn bản nguồn quy tắc tự nêu** (`basis`/mô tả), KHÔNG phải kết quả xác minh. Chỉ `VERIFIED` (đã đối chiếu văn bản gốc, `bhyt-rule-legal.ts`) mới là căn cứ pháp lý đã xác minh; `LAW_CITED` chỉ nghĩa là quy tắc có trích dẫn số hiệu văn bản mà hệ thống chưa đọc lại. `outcome` lấy từ `ruleAssurance`: mọi quy tắc không phải DETERMINISTIC chỉ là REVIEW_REQUIRED (cảnh báo cần đối chiếu, không kết luận xuất toán).
 
-- Theo loại nguồn tự nêu: {"LAW_CITED":166,"NOTICE":11,"NONE":122,"PROFESSIONAL":77}
-- Theo trạng thái xác minh: {"UNVERIFIED":325,"VERIFIED":13,"PARTIAL":38}
-- Theo outcome: {"REVIEW_REQUIRED":359,"FAIL":17}
+- Theo loại nguồn tự nêu: {"LAW_CITED":170,"NOTICE":11,"NONE":122,"PROFESSIONAL":77}
+- Theo trạng thái xác minh: {"UNVERIFIED":325,"VERIFIED":13,"PARTIAL":42}
+- Theo outcome: {"REVIEW_REQUIRED":363,"FAIL":17}
 
 | Quy tắc | Nhóm | Loại nguồn tự nêu | Xác minh | Outcome | Nguồn tự nêu (rút gọn) |
 |---|---|---|---|---|---|
@@ -150,6 +150,10 @@ Sinh bằng `node scripts/gen-bhyt-rule-evidence.mjs` (376 quy tắc). Phân lo�
 | LAB_NEED_SUBGLOTTIC_ETT_NO_VENTILATION | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | TT 24/2025/TT-BYT Điều 1 khoản 6 điểm b (STT 88a, cột 5: thanh toán trong trường hợp người bệnh tiên lượng thở |
 | LAB_NEED_CLOSED_DRAIN_SET_NO_CRANIAL_SURGERY | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | TT 24/2025/TT-BYT Điều 1 khoản 6 điểm b (STT 97a, cột 5: thanh toán trong trường hợp phẫu thuật sọ não) — đã đ |
 | LAB_NEED_DEEP_BRAIN_STIM_NO_PARKINSON_PROCEDURE | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | TT 24/2025/TT-BYT Điều 1 khoản 6 điểm b (STT 174a: thanh toán khi thực hiện DVKT phẫu thuật đặt điện cực sâu đ |
+| LAB_NEED_HLA_TYPING_NO_TRANSPLANT | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | VBHN 17/VBHN-BYT Danh mục 2, STT 172–173 (TT 39/2024) — đã đọc văn bản gốc (OCR) và đối chiếu điều kiện thực t |
+| LAB_NEED_CD25_NO_HLH_OR_TRANSPLANT | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | VBHN 17/VBHN-BYT Danh mục 2 (CD25) — đã đọc văn bản gốc (OCR); ánh xạ ICD do QARICA suy từ tên bệnh |
+| LAB_NEED_C_DIFFICILE_NO_DIARRHEA | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | VBHN 17/VBHN-BYT Danh mục 2 (Clostridium) — đã đọc văn bản gốc (OCR); ánh xạ ICD do QARICA suy từ tên bệnh |
+| LAB_NEED_COLONY_CULTURE_NO_DX | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | VBHN 17/VBHN-BYT Danh mục 2 (colony forming culture) — đã đọc văn bản gốc (OCR); ánh xạ ICD do QARICA suy từ t |
 | DRUG_INDIC_GINKGO_OUT_OF_SCOPE | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | TT 36/2015/TT-BYT (theo sổ tay chuyên đề thuốc #11) |
 | DRUG_INDIC_GLUTATHIONE_OUT_OF_SCOPE | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | CV 1455/QLD-ĐK ngày 02/3/2022; TT 30/2018/TT-BYT (theo sổ tay chuyên đề thuốc #3) |
 | DRUG_INDIC_GALANTAMINE_INJ_OUT_OF_SCOPE | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | TT 30/2018/TT-BYT, TT 01/2020/TT-BYT, TT 20/2022/TT-BYT (theo sổ tay chuyên đề thuốc #19) |

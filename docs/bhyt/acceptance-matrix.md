@@ -382,15 +382,18 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | LAB_NEED_BURN_BATH_NO_BURN_DX | Tắm điều trị bệnh nhân bỏng khi không có ICD bỏng | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CARDIAC_MRI_CONGENITAL | Cộng hưởng từ tim tim bẩm sinh khi không có ICD bệnh tim bẩm sinh | 59, 60 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CARDIAC_MRI_MYOCARDIUM | Cộng hưởng từ cơ tim khi không có ICD bệnh cơ tim/viêm cơ tim/nhồi máu cơ tim | 61, 63 | Đối chiếu | 1 | Chờ |
+| LAB_NEED_CD25_NO_HLH_OR_TRANSPLANT | Định lượng CD25 (IL-2R) hòa tan khi không có hội chứng thực bào/tăng hoạt tính lympho T/sau ghép tế bào gốc | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CKMB_NO_MYOCARDIAL_INJURY | CK-MB khi không có bệnh tim thiếu máu/cơ tim/đau ngực | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CLOSED_DRAIN_SET_NO_CRANIAL_SURGERY | Bộ dẫn lưu kín khi ca không có phẫu thuật sọ não | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_COAGULATION_NO_SURGERY_TRANSFUSION | Đông máu cơ bản khi không phẫu thuật/truyền máu | — | Đối chiếu | 1 | Chờ |
+| LAB_NEED_COLONY_CULTURE_NO_DX | Nuôi cấy cụm tế bào gốc khi ca không có ghép tự thân/suy tủy/bạch cầu mạn dòng tủy | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_COOMBS_NO_HEMOLYSIS | Nghiệm pháp Coombs trực tiếp khi không có tan máu/bất đồng nhóm máu/phản ứng truyền máu | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CORONARY_ANGIOGRAPHY_NO_ISCHEMIC_DX | Chụp động mạch vành khi không có ICD bệnh mạch vành/đau ngực/ngừng tuần hoàn | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CORONARY_CT_NO_DX | Chụp cắt lớp vi tính động mạch vành khi không có ICD bệnh mạch vành/đau ngực | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CORONARY_MRI | Cộng hưởng từ động mạch vành khi không có ICD Kawasaki/bất thường mạch vành/tim bẩm sinh | 64 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CULTURE_BACTERIAL_NO_ANTIBIOTIC | Nuôi cấy vi khuẩn nhưng ca không dùng kháng sinh | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CULTURE_FUNGAL_NO_ANTIFUNGAL | Nuôi cấy vi nấm nhưng ca không dùng thuốc kháng nấm | — | Đối chiếu | 1 | Chờ |
+| LAB_NEED_C_DIFFICILE_NO_DIARRHEA | Clostridium (difficile) khi ca không có ICD tiêu chảy | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_DEEP_BRAIN_STIM_NO_PARKINSON_PROCEDURE | Hệ thống điện cực kích thích não sâu khi ca không có phẫu thuật đặt điện cực sâu điều trị Parkinson | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_DOUBLE_LUMEN_TUBE_NO_HEMOPTYSIS | Đặt nội khí quản 2 nòng khi không có ICD ho máu | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_DSA_EPISTAXIS_NO_DX | Chụp và nút mạch điều trị chảy máu mũi khi không có ICD chảy máu mũi/u vòm | — | Đối chiếu | 1 | Chờ |
@@ -401,6 +404,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | LAB_NEED_FROZEN_SECTION_NO_SURGERY | Sinh thiết tức thì (cắt lạnh) khi không có phẫu thuật cùng ca | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_HBSAG_HCV_RAPID_NO_LIVER_DISEASE | HBsAg/HCV Ab test nhanh khi không có bệnh gan | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_HER2_GENE_NO_CANCER | Đột biến gen Her2 khi không có ICD ung thư vú/dạ dày/phổi | 96 | Đối chiếu | 1 | Chờ |
+| LAB_NEED_HLA_TYPING_NO_TRANSPLANT | Định type HLA khi ca không có chỉ định/dịch vụ ghép tế bào gốc hoặc ghép tạng | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_HYPERBARIC_OXYGEN_NO_WOUND | Oxy cao áp khi không có ICD vết thương/loét mạn tính | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_HYPOTHERMIA_THERAPEUTIC | Hạ thân nhiệt chỉ huy khi không có ICD ngừng tuần hoàn/tăng thân nhiệt ác tính/bệnh não thiếu oxy | 2 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_IMMUNOELECTROPHORESIS_NO_DX | Điện di miễn dịch huyết thanh khi không có ICD tăng gamma globulin/bệnh đơn dòng | 67 | Đối chiếu | 1 | Chờ |

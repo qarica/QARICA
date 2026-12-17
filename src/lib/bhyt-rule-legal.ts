@@ -123,6 +123,18 @@ export const RULE_LEGAL: Record<string, LegalBasis[]> = {
   LAB_NEED_DEEP_BRAIN_STIM_NO_PARKINSON_PROCEDURE: [
     { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Điều 1 khoản 6 điểm b, STT 174a (N06.06.090): thanh toán khi thực hiện DVKT phẫu thuật đặt điện cực sâu điều trị Parkinson; mức 240.000.000 đồng", effective_from: "2025-09-01", note: "Chưa tính tiền; chưa đối chiếu mức 240 triệu với giá mua vào trong dữ liệu." },
   ],
+  LAB_NEED_HLA_TYPING_NO_TRANSPLANT: [
+    { kind: "LAW", verification: "PARTIAL", source: "VBHN 17/VBHN-BYT (TT 39/2024)", clause: "Danh mục 2, STT 172–173: định type HLA khi có chỉ định ghép tế bào gốc tạo máu đồng loài/ghép tạng, hoặc cho đơn vị tế bào gốc/tạng ghép cho người bệnh", effective_from: "2025-01-01", note: "Văn bản gốc đọc qua OCR (nhiễu). Chỉ định ghép nằm trong hồ sơ nên quy tắc chỉ đối chiếu, không tính tiền." },
+  ],
+  LAB_NEED_CD25_NO_HLH_OR_TRANSPLANT: [
+    { kind: "LAW", verification: "PARTIAL", source: "VBHN 17/VBHN-BYT (TT 39/2024)", clause: "Danh mục 2: CD25 hòa tan — hội chứng thực bào tế bào máu, tăng hoạt tính lympho T, sau ghép tế bào gốc tạo máu", effective_from: "2025-01-01", note: "Ánh xạ ICD D76.1–D76.3/Z94 do QARICA suy ra, cần xác nhận; chưa tính tiền." },
+  ],
+  LAB_NEED_C_DIFFICILE_NO_DIARRHEA: [
+    { kind: "LAW", verification: "PARTIAL", source: "VBHN 17/VBHN-BYT (TT 39/2024)", clause: "Danh mục 2: Clostridium — tiêu chảy nghi nhiễm C. difficile sau điều trị kháng sinh", effective_from: "2025-01-01", note: "Không kiểm được yếu tố 'sau kháng sinh' từ dữ liệu; chưa tính tiền." },
+  ],
+  LAB_NEED_COLONY_CULTURE_NO_DX: [
+    { kind: "LAW", verification: "PARTIAL", source: "VBHN 17/VBHN-BYT (TT 39/2024)", clause: "Danh mục 2: nuôi cấy cụm tế bào gốc — ghép tự thân; suy tủy xương; bạch cầu mạn dòng tủy", effective_from: "2025-01-01", note: "Ánh xạ ICD D61/C92.1 do QARICA suy ra, cần xác nhận; chưa tính tiền." },
+  ],
   REF_CARD_OUTSIDE_VALIDITY: [
     { kind: "LAW", verification: "ORIGINAL_READ", source: "NĐ 188/2025/NĐ-CP", clause: "Điều 50 khoản 4: thẻ còn giá trị khi đến khám nhưng hết hạn khi đang điều trị nội trú/ban ngày/ngoại trú → thanh toán đến khi ra viện, tối đa 15 ngày kể từ ngày thẻ hết hạn", effective_from: "2025-07-01", note: "Đã đối chiếu ảnh trang gốc (trang 50) và logic: ngày vào viện sau ngày hết hạn → báo; thẻ hết hạn giữa đợt → chỉ báo khi dịch vụ vượt 15 ngày sau hết hạn (từ 01/7/2025); thiếu ngày vào viện/loại KCB điều trị → không kết luận. Chưa xét trường hợp ra viện sớm hơn (không ảnh hưởng)." },
   ],
