@@ -956,10 +956,13 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
       const ingredient = mapped.includes(null) || distinct.size !== 1 ? null : [...distinct][0];
       const review = reviewP0Drug({ ...l, icd: codes.join(";") || null, age_years: lineAge(l) }, ingredient);
       if (review.status === "NO_REFERENCE") continue;
-      if (review.status === "INSUFFICIENT") R.noData("DRUG_P0_SOURCE_REVIEW", review.reasons.join(" "));
+      // Dòng sẽ được gắn cảnh báo đối chiếu thì phải tính là đã đánh giá; nếu ghi "thiếu dữ liệu" mà vẫn gắn cảnh báo,
+      // số đối tượng vi phạm vượt số đã đánh giá → bằng chứng mâu thuẫn và máy chủ loại cả phần nhập (cả lô thành "không đủ dữ liệu").
+      const flag = review.reasons.length > 0 && (review.sourceRows.length > 0 || review.paymentRows.length > 0);
+      if (review.status === "INSUFFICIENT" && !flag) R.noData("DRUG_P0_SOURCE_REVIEW", review.reasons.join(" "));
       else R.ok("DRUG_P0_SOURCE_REVIEW");
       // Missing identity alone is not a violation and must not become a claim-level finding.
-      if (!review.reasons.length || (!review.sourceRows.length && !review.paymentRows.length)) continue;
+      if (!flag) continue;
       const payment = review.paymentRows.map(r => `STT ${r.stt}: ${r.condition}`).join("; ");
       out.push(mk(l, "DRUG_P0_SOURCE_REVIEW", "LOW", `Nguồn nội bộ chưa xác minh — chỉ đối chiếu hồ sơ: ${review.reasons.join(" ")}${payment ? " " + payment : ""}`, null));
     }

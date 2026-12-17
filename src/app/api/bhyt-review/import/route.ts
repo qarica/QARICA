@@ -206,6 +206,9 @@ async function handlePost(request: Request) {
   for (const nq of refParts) {
     for (const n of nq) addPrice(n.code, n.price_bhyt, n.effective_from, n.effective_to);
   }
+  // Phân biệt "chưa nạp danh mục giá" với "mã trong file không có trong danh mục giá" (vd. file thuốc): đếm cả danh mục của tổ chức.
+  const nqCount = await ctx.admin.from("technique_source_records").select("id", { count: "exact", head: true }).eq("organization_id", org).eq("source", "NQ_PRICE");
+  if (!nqCount.error && (nqCount.count ?? 0) > 0) ctxData.priceCatalogLoaded = true;
   const pl1Of = new Map<string, string>();
   for (const c of itemCodes) {
     const key = c.toLowerCase();

@@ -11,7 +11,7 @@ export const LEGAL_EXT: Record<string, LegalBasis[]> = {
 };
 export const LOGIC_CHECK_EXT: Record<string, LogicCheck> = {};
 export const LOGIC_REV_EXT: Record<string, number> = {
-  PRICE_ABOVE_NQ: 2,
+  PRICE_ABOVE_NQ: 3,
   NOT_CONCURRENT: 2,
   DUPLICATE_ITEM: 2,
   REF_PTTT_NO_ANESTHESIA_PRICE: 2,

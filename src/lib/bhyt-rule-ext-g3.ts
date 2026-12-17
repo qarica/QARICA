@@ -133,6 +133,7 @@ export const LOGIC_CHECK_EXT: Record<string, LogicCheck> = {
 };
 
 export const LOGIC_REV_EXT: Record<string, number> = {
+  DRUG_P0_SOURCE_REVIEW: 2,
   DRUG_INDIC_ACID_SUPPRESSION_NO_GI_DX: 2,
   DRUG_INDIC_GINKGO_OUT_OF_SCOPE: 2,
   DRUG_INDIC_TACROLIMUS_OUT_OF_SCOPE: 2,

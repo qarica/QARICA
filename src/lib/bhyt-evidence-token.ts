@@ -26,11 +26,11 @@ export function verifyEvidencePart(secret: string, p: EvidencePartPayload, sig: 
 }
 
 export type ClientPart = { meta?: unknown; sig?: unknown; by_rule?: unknown; e?: unknown; r?: unknown };
-export type VerifiedEvidence = { configHashes: string[]; evidence: Record<string, RuleEvidence>; byRule: Record<string, number>; rejected: number; duplicates: number; localComplete: boolean; crossParts: number; crossComplete: boolean; localParts: number; localTotal: number; lines: number };
+export type VerifiedEvidence = { /** Quy tắc có bộ đếm mâu thuẫn trong một phần ĐÃ KÝ hợp lệ (lỗi ghi bằng chứng của phần mềm): chỉ bỏ bằng chứng của quy tắc đó, không loại cả phần. */ inconsistentRules: string[]; configHashes: string[]; evidence: Record<string, RuleEvidence>; byRule: Record<string, number>; rejected: number; duplicates: number; localComplete: boolean; crossParts: number; crossComplete: boolean; localParts: number; localTotal: number; lines: number };
 
 /** Xác minh các phần do trình duyệt gửi lại; phần sai chữ ký/sai tổ chức/trùng nonce bị loại. Trả về bằng chứng đã cộng gộp từ phần hợp lệ. */
 export function verifyAndMergeParts(secret: string, org: string, parts: unknown, batchId?: string): VerifiedEvidence {
-  const out: VerifiedEvidence = { configHashes: [], evidence: {}, byRule: {}, rejected: 0, duplicates: 0, localComplete: false, crossParts: 0, crossComplete: true, localParts: 0, localTotal: 0, lines: 0 };
+  const out: VerifiedEvidence = { inconsistentRules: [], configHashes: [], evidence: {}, byRule: {}, rejected: 0, duplicates: 0, localComplete: false, crossParts: 0, crossComplete: true, localParts: 0, localTotal: 0, lines: 0 };
   if (!Array.isArray(parts)) return out;
   if (parts.length > 2000) { out.rejected = parts.length; return out; }
   const seen = new Set<string>(); const localIdx = new Set<number>(); let localTotal = 0; const crossIdx = new Set<number>(); let crossTotal = 0; let localScope: "local" | "all" | undefined;
@@ -48,13 +48,16 @@ export function verifyAndMergeParts(secret: string, org: string, parts: unknown,
     const total = m.s === "cross" ? crossTotal : localTotal;
     if (idx.has(m.k!) || (total !== 0 && total !== m.t) || (m.s !== "cross" && localScope !== undefined && localScope !== m.s) || (m.s === "all" && crossIdx.size > 0) || (m.s === "cross" && localScope === "all")) { out.rejected++; continue; }
     const ev = expandEvidence(raw.e, raw.r);
-    // Phần có bộ đếm mâu thuẫn (đã bị sanitize loại một phần) → không tin cả phần.
-    if (Object.keys(ev).length !== Object.keys(raw.e as object).length) { out.rejected++; continue; }
+    // Chữ ký đã đúng nên bộ đếm do chính máy chủ tạo: quy tắc nào có bộ đếm mâu thuẫn là lỗi ghi bằng chứng của quy tắc đó.
+    // Chỉ bỏ bằng chứng của quy tắc đó (không bao giờ hiển thị "Đạt"), giữ các quy tắc khác; trước đây cả phần bị loại nên cả lô thành "không đủ dữ liệu".
+    for (const c of Object.keys(raw.e as object)) if (!(c in ev) && !out.inconsistentRules.includes(c)) out.inconsistentRules.push(c);
     mergeEvidence(out.evidence, ev);
     for (const [c, n] of Object.entries(byRule)) out.byRule[c] = (out.byRule[c] ?? 0) + n;
     if (m.s === "cross") { crossIdx.add(m.k!); crossTotal = Math.max(crossTotal, m.t!); }
     if (m.s !== "cross") { localScope = m.s; localIdx.add(m.k!); localTotal = Math.max(localTotal, m.t!); out.lines += m.l!; }
   }
+  for (const c of out.inconsistentRules) delete out.evidence[c]; // không cộng phần hợp lệ của quy tắc mâu thuẫn ở phần khác thành "Đạt"
+  out.inconsistentRules.sort();
   out.localParts = localIdx.size; out.localTotal = localTotal;
   out.localComplete = localTotal > 0 && localIdx.size === localTotal && [...localIdx].every((i) => i >= 0 && i < localTotal);
   out.crossParts = crossIdx.size; // A local-only run cannot prove that cross-person checks were completed.

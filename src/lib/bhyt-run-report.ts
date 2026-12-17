@@ -48,6 +48,8 @@ export function buildRunReport(i: {
   xmlFields?: XmlFieldSummary | null;
   /** Bằng chứng thực thi ghi tại nơi quy tắc chạy (applicable/evaluated/passed/failed/insufficient/reference_missing/skipped). Thiếu khóa = chưa có bằng chứng → không PASS. */
   evaluated?: Record<string, RuleEvidence>;
+  /** Quy tắc có bộ đếm bằng chứng mâu thuẫn (lỗi phần mềm) — không hiển thị "Đạt". */
+  inconsistentRules?: string[];
   /** SHA commit của mã đã chạy (do máy chủ truyền vào; không có → "unknown"). */
   commit?: string;
   /** Cấu hình thực tế đã áp dụng: băm nội dung cấu hình (từ các phần đã ký) + dấu vết danh mục giá/kỹ thuật/thầu tại thời điểm lưu. */
@@ -58,6 +60,7 @@ export function buildRunReport(i: {
   const disabled = new Set(i.disabledRules ?? []);
   const missing = new Map<string, string>();
   for (const g of i.coverage?.reference_missing ?? []) for (const c of g.rule_codes) if (!missing.has(c)) missing.set(c, g.reason);
+  const inconsistent = new Set(i.inconsistentRules ?? []);
   const insuff = new Map<string, string>();
   for (const d of i.coverage?.insufficient_data ?? []) for (const c of KEY_RULES(d.key)) if (!insuff.has(c)) insuff.set(c, `${d.reason} (${d.count} dòng/mục)`);
   const statuses = Object.fromEntries(RESULT_STATUSES.map((s) => [s, 0])) as Record<ResultStatus, number>;
@@ -73,6 +76,7 @@ export function buildRunReport(i: {
     else if (missing.has(r.code) || (ev && ev.reference_missing > 0)) { status = "REFERENCE_MISSING"; reason = missing.get(r.code) ?? ev!.reasons.join("; "); }
     else if (ev && (ev.skipped > 0 || ev.insufficient > 0)) { status = "INSUFFICIENT_DATA"; reason = `Đã đánh giá ${ev.evaluated}/${ev.applicable} đối tượng thuộc phạm vi; ${ev.insufficient} thiếu dữ liệu, ${ev.skipped} bị bỏ qua${ev.reasons.length ? ` — ${ev.reasons.join("; ")}` : ""}. Không hiển thị PASS.`; }
     else if (insuff.has(r.code)) { status = "INSUFFICIENT_DATA"; reason = `${insuff.get(r.code)}${ev ? ` — đã đánh giá ${ev.evaluated}/${ev.applicable}, phần còn lại chưa đánh giá được nên không hiển thị PASS` : ""}`; }
+    else if (inconsistent.has(r.code)) { status = "INSUFFICIENT_DATA"; reason = "Bộ đếm bằng chứng của quy tắc này mâu thuẫn (lỗi ghi bằng chứng của phần mềm, không phải do dữ liệu); không hiển thị Đạt. Các quy tắc khác không bị ảnh hưởng."; }
     else if (i.integrity && !i.integrity.complete) { status = "INSUFFICIENT_DATA"; reason = i.integrity.reason ?? "Lần nhập chưa xử lý đủ dữ liệu."; }
     else if (!ev || !ev.ran) { status = "INSUFFICIENT_DATA"; reason = "Chưa có bằng chứng thực thi tại điểm chạy của quy tắc; không có phát hiện KHÔNG được hiểu là đạt."; }
     else if (ev.applicable <= 0) { status = "NOT_APPLICABLE"; reason = "Quy tắc đã chạy nhưng không có đối tượng nào thuộc phạm vi trong dữ liệu đã nhập."; }
