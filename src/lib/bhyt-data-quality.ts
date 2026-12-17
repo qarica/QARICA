@@ -80,7 +80,8 @@ const before = (a: string | null | undefined, b: string | null | undefined): boo
   return dayOf(a)! < dayOf(b)!;
 };
 
-export function runDataQualityChecks(lines: ReviewLine[], opts: { standard?: "3176" | "3556" } = {}, rec?: EvidenceRecorder): FindingDraft[] {
+/** opts.partialCases: file chỉ gồm một phần dòng của mỗi ca (lô BHXH nêu sai sót) → quy tắc dựa trên "y lệnh cuối của ca" không đánh giá được. */
+export function runDataQualityChecks(lines: ReviewLine[], opts: { standard?: "3176" | "3556"; partialCases?: string | null } = {}, rec?: EvidenceRecorder): FindingDraft[] {
   const R = rec ?? new EvidenceRecorder();
   R.ran(...Object.keys(DATA_QUALITY_LABEL));
   const std = opts.standard === "3556" ? "3556" : "3176";
@@ -148,12 +149,13 @@ export function runDataQualityChecks(lines: ReviewLine[], opts: { standard?: "31
       else if (l.treat_days < exp && l.treat_days > 0) push("DQ_TREAT_DAYS_MISMATCH", l, "LOW", `SO_NGAY_DTRI = ${l.treat_days} nhỏ hơn ngày ra − ngày vào + 1 = ${exp} (${a} → ${d}). Đối chiếu trường hợp nghỉ/ra viện sớm trong ngày.`, "THIEU_HO_SO", null);
     }
     const od = dayOf(l.order_at ?? l.order_date);
-    if (!od || !d) R.noData("DQ_LAST_ORDER_FAR_BEFORE_DISCHARGE", "Thiếu ngày y lệnh hoặc ngày ra viện"); else R.ok("DQ_LAST_ORDER_FAR_BEFORE_DISCHARGE");
+    if (opts.partialCases) R.noData("DQ_LAST_ORDER_FAR_BEFORE_DISCHARGE", opts.partialCases);
+    else if (!od || !d) R.noData("DQ_LAST_ORDER_FAR_BEFORE_DISCHARGE", "Thiếu ngày y lệnh hoặc ngày ra viện"); else R.ok("DQ_LAST_ORDER_FAR_BEFORE_DISCHARGE");
     const k = l.case_ref.toLowerCase();
     const cur = lastOrder.get(k);
     if (od && d && (!cur || od > cur.day)) lastOrder.set(k, { day: od, line: l });
   }
-  for (const { day, line } of lastOrder.values()) {
+  if (!opts.partialCases) for (const { day, line } of lastOrder.values()) {
     const d = dayOf(line.discharge_at ?? line.discharge_date);
     if (d && dayNum(d) - dayNum(day) > 7 && once("DQ_LAST_ORDER_FAR_BEFORE_DISCHARGE", line))
       push("DQ_LAST_ORDER_FAR_BEFORE_DISCHARGE", line, "LOW", `Y lệnh cuối ngày ${day}, ra viện ${d} (cách ${dayNum(d) - dayNum(day)} ngày). Đối chiếu bệnh án: có điều trị/theo dõi trong khoảng này không.`, "THIEU_HO_SO", null);

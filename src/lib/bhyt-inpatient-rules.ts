@@ -39,7 +39,7 @@ import { isBedGroup, isProcedureGroup, isSurgeryGroup, maNhomKind, MA_NHOM_TABLE
 import { isFoldingBedCode } from "./bhyt-bed-code";
 const isCareGroup = (g: unknown) => { const k = maNhomKind(g); return k === "DRUG" || k === "PROCEDURE" || k === "LAB" || k === "IMAGING" || k === "FUNCTIONAL"; };
 const careKindsKnown = () => Object.values(MA_NHOM_TABLE).some((e) => e.kind === "DRUG") && Object.values(MA_NHOM_TABLE).some((e) => e.kind === "PROCEDURE");
-export type InpatientCtx = { bedsByDept?: Map<string, number>; /** Số giường thực kê của khoa tại một ngày (theo kỳ hiệu lực); ưu tiên hơn bedsByDept. null = chưa có cấu hình tại ngày đó. */ bedsAt?: (deptKey: string, day: string) => number | null; /** Chỉ đánh giá công suất cho các ngày trong [from,to] (cửa sổ ngày khi khoa quá lớn để gửi một lượt; các cửa sổ không chồng ngày sở hữu). */ ownDays?: { from: string; to: string } };
+export type InpatientCtx = { /** Lý do khi file chỉ gồm một phần dòng của mỗi ca (lô BHXH nêu sai sót): quy tắc dựa trên "ca không có dòng X" không đánh giá được. */ partialCases?: string | null; bedsByDept?: Map<string, number>; /** Số giường thực kê của khoa tại một ngày (theo kỳ hiệu lực); ưu tiên hơn bedsByDept. null = chưa có cấu hình tại ngày đó. */ bedsAt?: (deptKey: string, day: string) => number | null; /** Chỉ đánh giá công suất cho các ngày trong [from,to] (cửa sổ ngày khi khoa quá lớn để gửi một lượt; các cửa sổ không chồng ngày sở hữu). */ ownDays?: { from: string; to: string } };
 
 const nonnegative = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0;
 const amountOf = (l: ReviewLine): number | null => {
@@ -144,7 +144,8 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
             else if (code === "BED_SURGICAL_PRICE_OVER_10_DAYS" && !confirmedDates.length) R.noData(code, "Cần xác minh loại phẫu thuật và ngày mổ gần nhất");
             else R.ok(code);
           }
-          if (!classified0) R.noRef("BED_SURGICAL_PRICE_NO_PROCEDURE", "Chưa xác định được nhóm dịch vụ của ca (thiếu MA_NHOM)"); else R.ok("BED_SURGICAL_PRICE_NO_PROCEDURE");
+          if (ctx.partialCases) R.noData("BED_SURGICAL_PRICE_NO_PROCEDURE", ctx.partialCases);
+          else if (!classified0) R.noRef("BED_SURGICAL_PRICE_NO_PROCEDURE", "Chưa xác định được nhóm dịch vụ của ca (thiếu MA_NHOM)"); else R.ok("BED_SURGICAL_PRICE_NO_PROCEDURE");
         }
         const nm = group.map((l) => nameKey(l.item_name ?? "")).join(" | ");
         if (/(mo|phau thuat) lay thai/.test(nm) || /(do de|de) thuong|de thuong/.test(nm)) R.ok("BED_DELIVERY_OVER_NORM");
@@ -314,7 +315,7 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
         // Giường ngoại khoa nhưng ca không có phẫu thuật/thủ thuật nào (khi file có mã nhóm của ca): ngoại lệ — mổ ở cơ sở khác rồi chuyển đến (khoản 3 vẫn cho giá ngoại khoa tối đa 10 ngày).
         const classified = group.some((l) => !!l.group_code && maNhomKind(l.group_code) !== "UNKNOWN");
         const anyProc = group.some((l) => isProcedureGroup(l.group_code));
-        if (surgBeds.length && classified && !anyProc) out.push(mk(surgBeds[0], "BED_SURGICAL_PRICE_NO_PROCEDURE", "LOW", `Có ${surgBeds.length} dòng giá giường ngoại khoa/bỏng nhưng ca không có dòng phẫu thuật hoặc thủ thuật (MA_NHOM 8/18). Đối chiếu: mổ ở cơ sở khác rồi chuyển đến thì giá ngoại khoa còn áp dụng tối đa 10 ngày sau mổ (TT 39/2024 Điều 4c khoản 3); ngoài ra áp giá giường nội khoa.`, null));
+        if (!ctx.partialCases && surgBeds.length && classified && !anyProc) out.push(mk(surgBeds[0], "BED_SURGICAL_PRICE_NO_PROCEDURE", "LOW", `Có ${surgBeds.length} dòng giá giường ngoại khoa/bỏng nhưng ca không có dòng phẫu thuật hoặc thủ thuật (MA_NHOM 8/18). Đối chiếu: mổ ở cơ sở khác rồi chuyển đến thì giá ngoại khoa còn áp dụng tối đa 10 ngày sau mổ (TT 39/2024 Điều 4c khoản 3); ngoài ra áp giá giường nội khoa.`, null));
       }
       // GIƯ10/11: định mức giường đẻ thường 3 ngày, mổ lấy thai 7 ngày.
       const names = group.map((l) => nameKey(l.item_name ?? "")).join(" | ");
