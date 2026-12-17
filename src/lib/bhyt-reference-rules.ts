@@ -67,6 +67,8 @@ export const REFERENCE_RULE_GUIDE: Record<string, { title: string; todo: string 
 };
 
 const norm = (l: ReviewLine) => normHeader(l.item_name ?? "");
+/** Cùng ngày y lệnh; nếu một trong hai thiếu ngày thì coi là CHƯA LOẠI TRỪ (cần đối chiếu), không kết luận khác ngày. */
+const sameDayOrUnknown = (a: ReviewLine, b: ReviewLine) => !a.order_date || !b.order_date || a.order_date === b.order_date;
 import { lineAmount as amountOf } from "./bhyt-excess";
 const mk = (l: ReviewLine, rule_code: string, risk: FindingDraft["risk_level"], description: string, amount: number | null = amountOf(l)): FindingDraft => ({
   line_id: l.line_id ?? null, case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code, issue_type: "CAN_LAM_SANG_LAP", risk_level: risk, item_code: l.item_code, item_name: l.item_name,
@@ -119,7 +121,7 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext, r
       if (isDrugL) { if (!drugs.size) { R.noRef("REF_DRUG_NOT_IN_CATALOG", "Chưa nạp danh mục thuốc của cơ sở"); R.noRef("REF_VTYT_OVER_LIMIT", "Chưa nạp danh mục thuốc/VTYT của cơ sở"); } else { R.ok("REF_DRUG_NOT_IN_CATALOG"); if (drugs.has(code)) { if (!grade) R.noRef("REF_DRUG_WRONG_GRADE", "Chưa khai báo hạng bệnh viện"); else R.ok("REF_DRUG_WRONG_GRADE"); if (l.quantity == null) R.noData("REF_VTYT_OVER_LIMIT", "Thiếu số lượng"); else R.ok("REF_VTYT_OVER_LIMIT"); } } }
       if (isVtytL) { if (!vtyts.size) { for (const c of ["REF_VTYT_NOT_IN_CATALOG", "REF_VTYT_PAY_SEPARATELY", "REF_VTYT_NO_PROCEDURE", "REF_VTYT_OVER_LIMIT"]) R.noRef(c, "Chưa nạp danh mục VTYT của cơ sở"); } else { R.ok("REF_VTYT_NOT_IN_CATALOG"); if (vtyts.has(code)) { { const ap = tt24Applicability(l); if (ap.applies === null) R.noData("REF_VTYT_PAY_SEPARATELY", ap.reason); else R.ok("REF_VTYT_PAY_SEPARATELY"); } R.ok("REF_VTYT_NO_PROCEDURE"); if (l.quantity == null) R.noData("REF_VTYT_OVER_LIMIT", "Thiếu số lượng"); else R.ok("REF_VTYT_OVER_LIMIT"); } } }
       if (/^gay te/.test(k)) { if (!noTe.size) R.noRef("REF_PTTT_NO_ANESTHESIA_PRICE", "Chưa nạp danh sách phẫu thuật chưa có giá gây tê"); else R.ok("REF_PTTT_NO_ANESTHESIA_PRICE"); }
-      if (isProcedureGroup(l.group_code)) { if (!gtTwin.size) R.noRef("REF_PTTT_GT_PRICE_AVAILABLE", "Chưa nạp danh sách mã có bản _GT"); else R.ok("REF_PTTT_GT_PRICE_AVAILABLE"); }
+      if (isProcedureGroup(l.group_code) || gtTwin.has(code)) { if (!gtTwin.size) R.noRef("REF_PTTT_GT_PRICE_AVAILABLE", "Chưa nạp danh sách mã có bản _GT"); else R.ok("REF_PTTT_GT_PRICE_AVAILABLE"); }
       if (isDrugL || !l.group_code) { if (DRUG_GRADE_RULES.some((x) => new RegExp(`(^|[^a-z])${x.key}`).test(k))) { if (!grade) R.noRef("REF_DRUG_GRADE_CONDITION", "Chưa khai báo hạng bệnh viện"); else R.ok("REF_DRUG_GRADE_CONDITION"); } }
       if (/zoledron/.test(k)) { if (!grade) R.noRef("REF_GRADE_ZOLEDRONIC", "Chưa khai báo hạng bệnh viện"); else if (!icdListOf(l).length && !g.some((x) => icdListOf(x).length)) R.noData("REF_GRADE_ZOLEDRONIC", "Thiếu mã ICD để xác định chỉ định"); else R.ok("REF_GRADE_ZOLEDRONIC"); }
       // Thuốc theo danh mục cơ sở + hạng bệnh viện.
@@ -135,9 +137,11 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext, r
       if (v?.attrs?.requires_procedure === true && !hasProcedure) out.push(mk(l, "REF_VTYT_NO_PROCEDURE", "MEDIUM", `VTYT ${l.item_code} ngoài cơ cấu giá phẫu thuật/thủ thuật nhưng ca không có phẫu thuật/thủ thuật.`));
       const vMax = Number(v?.attrs?.max_per_case); if (v && vMax > 0 && VTYT_GROUPS.has(l.group_code ?? "")) { const tot = vtytQty.get(code) ?? 0; if (tot > vMax && !vtytOverDone.has(code)) { vtytOverDone.add(code); out.push(mk(l, "REF_VTYT_OVER_LIMIT", "MEDIUM", `Tổng số lượng ${tot} (cộng các dòng cùng mã trong ca) vượt định mức ${vMax}/ca của danh mục VTYT.`, null)); } }
       // Gây tê tính kèm phẫu thuật chưa có giá gây tê.
-      if (noTe.size && /^gay te/.test(k) && g.some((x) => x !== l && noTe.has(lc(x.item_code)))) out.push(mk(l, "REF_PTTT_NO_ANESTHESIA_PRICE", "MEDIUM", `Ca có phẫu thuật nằm trong danh sách chưa có giá gây tê; không thanh toán riêng "${l.item_name}".`));
+      // Chỉ xét phẫu thuật cùng ngày (hoặc thiếu ngày). Danh sách và "không thanh toán riêng" là cấu hình theo giá tỉnh (chưa có văn bản gốc): không tính tiền, chỉ cần đối chiếu.
+      if (noTe.size && /^gay te/.test(k) && g.some((x) => x !== l && noTe.has(lc(x.item_code)) && sameDayOrUnknown(l, x))) out.push(mk(l, "REF_PTTT_NO_ANESTHESIA_PRICE", "MEDIUM", `Ca có phẫu thuật nằm trong danh sách chưa có giá gây tê; cần đối chiếu việc thanh toán riêng "${l.item_name}" (không tính tiền: danh sách theo cấu hình giá của tỉnh, chưa xác định dòng gây tê thuộc phẫu thuật nào).`, null));
       // Phẫu thuật có mã GT (giá gây tê thấp hơn) nhưng đang thanh toán mã không GT khi ca có dịch vụ gây tê.
-      if (gtTwin.size && gtTwin.has(code) && g.some((x) => x !== l && /^gay te/.test(norm(x)))) out.push(mk(l, "REF_PTTT_GT_PRICE_AVAILABLE", "MEDIUM", `Ca có dịch vụ gây tê nhưng "${l.item_name}" thanh toán theo mã ${l.item_code}; phẫu thuật này có mã gây tê ${l.item_code}_GT với giá thấp hơn. Đối chiếu phương pháp vô cảm.`, null));
+      // Gây tê cùng ngày và KHÔNG có gây mê cùng ngày (có cả hai: không xác định được hình thức vô cảm thực tế → không báo).
+      if (gtTwin.size && gtTwin.has(code) && g.some((x) => x !== l && /^gay te/.test(norm(x)) && sameDayOrUnknown(l, x)) && !g.some((x) => x !== l && /^gay me/.test(norm(x)) && sameDayOrUnknown(l, x))) out.push(mk(l, "REF_PTTT_GT_PRICE_AVAILABLE", "MEDIUM", `Ca có dịch vụ gây tê nhưng "${l.item_name}" thanh toán theo mã ${l.item_code}; phẫu thuật này có mã gây tê ${l.item_code}_GT với giá thấp hơn. Đối chiếu phương pháp vô cảm.`, null));
       // Thuốc có điều kiện thanh toán theo hạng bệnh viện (TT 20/2022 Phụ lục I).
       if (grade && (DRUG_GROUPS.has(l.group_code ?? "") || !l.group_code)) {
         const r = DRUG_GRADE_RULES.find((x) => new RegExp(`(^|[^a-z])${x.key}`).test(k));
