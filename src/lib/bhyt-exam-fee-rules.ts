@@ -1,4 +1,5 @@
 import { EvidenceRecorder } from "./bhyt-rule-evidence";
+import { sameDoneDay } from "./bhyt-same-day";
 import { nameKey, type FindingDraft, type ReviewLine } from "./bhyt-review-engine";
 
 // Chuyên đề giám định BHYT về TIỀN KHÁM (CV 285/BHXH-CSYT, CV 4861/BHXH-CSYT, TT 52/2017/TT-BYT, QĐ 4210/QĐ-BYT).
@@ -41,7 +42,7 @@ export function runExamFeeChecks(lines: ReviewLine[], rec?: EvidenceRecorder): F
     const scopes = group.filter(isEntEndoscopy);
     for (const e of group.filter(isEntExam)) {
       if (!validDay(e.order_date)) { R.noData("EXAM_WITH_ENT_ENDOSCOPY", "Công khám TMH thiếu ngày y lệnh hợp lệ"); continue; }
-      const scope = scopes.filter(x => x.order_date === e.order_date && !(e.visit_id && x.visit_id && e.visit_id !== x.visit_id));
+      const scope = scopes.filter(x => sameDoneDay(x, e) && !(e.visit_id && x.visit_id && e.visit_id !== x.visit_id));
       // Có nội soi khớp ngày hợp lệ → đã kết luận (có phát hiện); chỉ khi KHÔNG khớp mà còn nội soi thiếu ngày hợp lệ thì mới là thiếu dữ liệu.
       if (!scope.length && scopes.some(x => !validDay(x.order_date))) R.noData("EXAM_WITH_ENT_ENDOSCOPY", "Nội soi TMH thiếu ngày y lệnh hợp lệ");
       else R.ok("EXAM_WITH_ENT_ENDOSCOPY");
