@@ -47,6 +47,17 @@ export const CURATED_LINKS: Record<string, Curated> = {
   "TG.KH.0008": { rules: [c("BED_NO_CARE_DAY", "PARTIAL", "Quy tắc bắt ngày không có thuốc/DVKT; chưa phân biệt 'thuốc đơn giản'.")] },
   "TG.KH.0011": { rules: [c("BED_EARLY_DISCHARGE", "PARTIAL", "Căn cứ pháp lý của quy tắc ra viện trước 9 giờ chưa rõ (REVIEW_REQUIRED).")] },
   "DL.KH.0003": { rules: [c("DQ_EXAM_AFTER_DEATH")] },
+  // Công khám — đối chiếu mô tả quy tắc giám định của chuyên đề với nhãn/logic quy tắc (bhyt-inpatient-rules.ts), 17/12/2026.
+  "TK.KH.0001": { rules: [c("EXAM_REPEATED_SPECIALTY", "PARTIAL", "Quy tắc bắt công khám lặp trong đợt cho RHM/YHCT/PHCN; điều kiện \"điều trị tủy răng lần sau\" cần đối chiếu hồ sơ.")] },
+  "TK.TK.0001": { rules: [c("EXAM_REPEATED_SPECIALTY")] },
+  "TK.CN.0001": { rules: [c("EXAM_WITH_ENT_ENDOSCOPY")] },
+  "DL.SQ.0010": { rules: [c("EXAM_OVER_CAPACITY", "PARTIAL", "Quy tắc đếm theo bác sĩ/ngày; cần mã bác sĩ ở dòng khám.")] },
+  "TK.SQ.0003": { rules: [c("EXAM_AFTER_INPATIENT")] },
+  "TK.SQ.0001": { rules: [c("EXAM_EMERGENCY_ADMIT", "PARTIAL", "Quy tắc đánh dấu MEDIUM, cần xác minh vào thẳng cấp cứu và thời gian cấp cứu thực tế.")] },
+  "KT223": { rules: [c("EXAM_EMERGENCY_ADMIT", "PARTIAL", "Quy tắc đánh dấu MEDIUM, cần xác minh vào thẳng cấp cứu và thời gian cấp cứu thực tế.")] },
+  "TK.SQ.0006": { rules: [c("EXAM_PICKUP_ONLY")] },
+  "TQ.SQ.0004": { rules: [c("EXAM_IN_INPATIENT_WARD")] },
+  "DV.KC.0001": { rules: [c("EXAM_CHRONIC_UNDER_3W", "PARTIAL", "Quy tắc xét công khám ĐTĐ/THA cách lần trước ≤ 3 tuần; chuyên đề giảm trừ cả chi phí KCB (không gồm thuốc), cần đối chiếu phạm vi giảm trừ.")] },
 };
 
 // ── Họ nghiệp vụ: nhóm chuyên đề / tiền tố mã → tiền tố RULE_META.topic cho phép ──
