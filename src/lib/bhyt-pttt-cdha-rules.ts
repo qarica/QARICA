@@ -46,6 +46,9 @@ const INTERVALS: Interval[] = [
   { id: "PET_CT_1Y", label: "PET/CT làm lại dưới 1 năm", days: 365, test: (k) => /pet ?ct|pet scan/.test(k), basis: "PET/CT tối đa 01 lần/năm, trừ chỉ định theo dõi ung thư có quy định riêng (chuyên đề CĐHA)" },
 ];
 
+/** Dòng có thể thuộc quy tắc CDHA_INTERVAL_* (cận trên, bỏ qua ICD của dòng): dùng để phân vùng theo người bệnh khi file nhiều lô. */
+export const cdhaIntervalMayApply = (l: ReviewLine): boolean => { const k = norm(l); return !!k && INTERVALS.some((i) => i.test(k, l) || i.test(k, { ...l, icd: "E11" })); };
+
 export const PTTT_CDHA_RULE_CODES: Record<string, string> = {
   PTTT_MULTI_PROCEDURE_RATIO: "Đối chiếu tỷ lệ thanh toán nhiều phẫu thuật/thủ thuật cùng ngày",
   PTTT_ENDODONTIC_NO_XRAY: "Điều trị tủy răng không có phim X-quang răng",

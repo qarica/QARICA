@@ -185,3 +185,34 @@ describe("bằng chứng họ interval: thiếu dữ liệu → chưa đánh gi�
     expect(skipped.some((s) => s.family === "interval")).toBe(true);
   });
 });
+
+describe("khoảng cách LAB_INTERVAL_*/CDHA_INTERVAL_* xuyên các lô import — qua API", () => {
+  // Một người bệnh có hai đợt nằm ở HAI lô khác nhau: lượt local mỗi lô không thấy đợt kia; lượt cross theo mã người bệnh phải thấy cả hai.
+  const twoLots = async (a: unknown[], b: unknown[]) => {
+    DB.bhyt_review_topics = [];
+    const { tagSourceRows, buildPartitionRequests } = await import("./bhyt-file-read");
+    const tagged = tagSourceRows([HEADER, a, b], 0);
+    const lotA = [tagged[0], tagged[1]], lotB = [tagged[0], tagged[2]];
+    const local: Record<string, number>[] = []; const idx: any[] = [];
+    for (const [i, lot] of [lotA, lotB].entries()) { const { json } = await post(lot, { scope: "local", chunk_total: 2, chunk_index: i, part_total: 1 }); local.push(byRule(json)); idx.push(...(json.summary?.cross_index ?? json.cross_index ?? [])); }
+    const { requests } = buildPartitionRequests([lotA, lotB], idx);
+    const reqs = requests.filter((r) => r.family === "interval");
+    const cross: Record<string, number> = {};
+    for (const r of reqs) { const { json } = await post(r.rows as unknown[][], { scope: "cross", family: "interval", part_total: reqs.length }); for (const [k, v] of Object.entries(byRule(json))) cross[k] = (cross[k] ?? 0) + v; }
+    return { local, cross, reqs };
+  };
+  it("HbA1c cách 31 ngày, hai đợt ở hai lô: lượt local không báo, lượt cross báo LAB_INTERVAL_HBA1C_90D", async () => {
+    const { local, cross } = await twoLots(line("LK1", "BN1", "23.0083.1523", "Định lượng HbA1c", "2026-05-01", "1970-01-01", "01"), line("LK2", "BN1", "23.0083.1523", "Định lượng HbA1c", "2026-06-01", "1970-01-01", "01"));
+    expect(local.every((l) => !Object.keys(l).some((k) => k.startsWith("LAB_INTERVAL_")))).toBe(true);
+    expect(cross.LAB_INTERVAL_HBA1C_90D ?? 0).toBeGreaterThan(0);
+  });
+  it("siêu âm ổ bụng cách 31 ngày, hai lô: CDHA_INTERVAL_ULTRASOUND_ABDOMEN_90D chỉ báo ở lượt cross", async () => {
+    const { local, cross } = await twoLots(line("LK1", "BN1", "18.0001.0001", "Siêu âm ổ bụng", "2026-05-01", "1970-01-01", "01"), line("LK2", "BN1", "18.0001.0001", "Siêu âm ổ bụng", "2026-06-01", "1970-01-01", "01"));
+    expect(local.every((l) => !Object.keys(l).some((k) => k.startsWith("CDHA_INTERVAL_")))).toBe(true);
+    expect(cross.CDHA_INTERVAL_ULTRASOUND_ABDOMEN_90D ?? 0).toBeGreaterThan(0);
+  });
+  it("hai người bệnh khác nhau ở hai lô: không ghép nhầm", async () => {
+    const { cross } = await twoLots(line("LK1", "BN1", "23.0083.1523", "Định lượng HbA1c", "2026-05-01", "1970-01-01", "01"), line("LK2", "BN2", "23.0083.1523", "Định lượng HbA1c", "2026-06-01", "1970-01-01", "01"));
+    expect(cross.LAB_INTERVAL_HBA1C_90D ?? 0).toBe(0);
+  });
+});

@@ -1,6 +1,6 @@
 import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
-import { labIntervalNameCovered, lineAge } from "./bhyt-lab-drug-rules";
+import { lineAge } from "./bhyt-lab-drug-rules";
 import { visitKind } from "./bhyt-data-quality";
 
 // Quy tắc "khoảng cách giữa các lần" (chuyên đề loại KC) chạy theo dữ liệu: thư viện chuyên đề của tổ chức cho biết mã chi phí nào và khoảng tối thiểu bao nhiêu ngày.
@@ -9,7 +9,8 @@ export type IntervalTopic = { code: string | null; name: string; cost_codes: str
 
 export const INTERVAL_RULE_PREFIX = "INTERVAL_";
 export const intervalRuleCode = (t: IntervalTopic) => `${INTERVAL_RULE_PREFIX}${(t.code ?? t.name).toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40)}`;
-export const isIntervalRule = (code: string) => code.startsWith(INTERVAL_RULE_PREFIX);
+/** Họ quy tắc khoảng cách liên hồ sơ (khóa = mã người bệnh, phải thấy toàn file): INTERVAL_* (chuyên đề/built-in), LAB_INTERVAL_* và CDHA_INTERVAL_* (thư viện quy tắc). */
+export const isIntervalRule = (code: string) => code.startsWith(INTERVAL_RULE_PREFIX) || code.startsWith("LAB_INTERVAL_") || code.startsWith("CDHA_INTERVAL_");
 
 
 /**
@@ -120,7 +121,7 @@ export function runIntervalChecks(lines: ReviewLine[], topics: IntervalTopic[], 
       for (let i = 1; i < eps.length; i++) {
         const l = eps[i].first, prev = eps[i - 1];
         const gap = dayNum(l.order_date!) - prev.lastDay;
-        if (gap > 0 && gap < t.min_interval_days! && !labIntervalNameCovered(l.item_name)) { // dòng đã được quy tắc LAB_INTERVAL_* của thư viện quy tắc kiểm → không báo trùng
+        if (gap > 0 && gap < t.min_interval_days!) {
           out.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, patient_code: l.patient_code, department: l.department, rule_code: intervalRuleCode(t), issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: null, // ngưỡng do tổ chức khai báo (thông báo giám định), chưa xác minh văn bản gốc → chỉ cảnh báo đối chiếu, không gắn tiền
             description: `Chuyên đề ${t.code ? `${t.code} ` : ""}"${t.name}": lần này cách lần trước (${prev.first.order_date}, ca ${prev.first.case_ref}) ${gap} ngày, ngắn hơn tối thiểu ${t.min_interval_days} ngày (ngưỡng theo cấu hình chuyên đề của tổ chức — cần đối chiếu căn cứ).` });
         }

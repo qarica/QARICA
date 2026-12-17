@@ -155,7 +155,7 @@ export function planCross(index: CrossIndexEntry[], size: (src: string) => numbe
 export const srcOfLineId = (id: string | undefined | null): string | null => { const m = /^R(.+)-[^-]+$/.exec(id ?? ""); return m ? m[1] : null; };
 
 /** Máy chủ: chỉ mục khóa phân vùng cho từng dòng, dùng CÙNG hàm/điều kiện với quy tắc (khoa đã ánh xạ theo cấu hình tổ chức). `normLines`/`bedLines` song song theo chỉ số. */
-export function buildCrossIndex(normLines: ReviewLine[], bedLines: ReviewLine[], facilityLimits: ReviewLimit[], intervalCodes: ReadonlySet<string> = new Set()): CrossIndexEntry[] {
+export function buildCrossIndex(normLines: ReviewLine[], bedLines: ReviewLine[], facilityLimits: ReviewLimit[], intervalCodes: ReadonlySet<string> = new Set(), intervalLine?: (l: ReviewLine) => boolean): CrossIndexEntry[] {
   const out: CrossIndexEntry[] = [];
   normLines.forEach((l, i) => {
     const r = srcOfLineId(l.line_id); if (!r) return;
@@ -182,7 +182,7 @@ export function buildCrossIndex(normLines: ReviewLine[], bedLines: ReviewLine[],
     if (p && !/^(0+|unknown|null|undefined|n\/a|-)$/.test(p) && (kind === "DRUG" || kind === "UNKNOWN")) e.p = p;
     const pq = (l.patient_code ?? "").trim().toLowerCase();
     // Dòng thuộc chuyên đề khoảng cách LUÔN được gửi: đủ mã người bệnh + ngày → gom theo người bệnh; thiếu một trong hai → gom theo hồ sơ để engine ghi "chưa đánh giá được" (không để rơi ra ngoài rồi hiện Đạt).
-    if (intervalCodes.has(l.item_code.trim().toLowerCase())) e.q = pq && l.order_date ? `p|${pq}` : `n|${(l.case_ref ?? "").trim().toLowerCase()}|${e.r}`;
+    if (intervalCodes.has(l.item_code.trim().toLowerCase()) || intervalLine?.(l)) e.q = pq && l.order_date ? `p|${pq}` : `n|${(l.case_ref ?? "").trim().toLowerCase()}|${e.r}`;
     if (e.b || e.d || e.e || e.x || e.p || e.q) out.push(e);
   });
   return out;
