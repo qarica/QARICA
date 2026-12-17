@@ -1080,6 +1080,8 @@ export function labDrugRuleParams(code: string): string {
   const nr = NEED_RULES.find((r) => `LAB_NEED_${r.id}` === code); if (nr) return ser({ ...nr, icd: ICD_NEED.has(nr.id) });
   const di = DRUG_ICD.find((r) => `DRUG_${r.deny ? "CONTRA" : "INDIC"}_${r.id}` === code); if (di) return ser(di);
   const pr = LAB_DRUG_PAIRS.find((r) => `LAB_PAIR_${r.id}` === code); if (pr) return ser(pr);
+  if (code === "DRUG_PAY_RATIO_OVER_CAP") return ser(PAY_RATIO_CAPS);
+  if (code.startsWith("DRUG_AGE_MAX_")) return ser(MAX_AGE.filter((m) => m.code === code));
   if (code === "DRUG_DOSE_OVER_LABEL_MAX") return ser({ day: [10, 15, 5], azithro: 1500 });
   if (code === "VTYT_TOTAL_OVER_45_SALARY") return ser({ months: VTYT_CAP_MONTHS, from: TT24_EFFECTIVE, salary: BASIC_SALARY_BY_DATE });
   if (code === "VTYT_IOL_OVER_PRICE_CAP") return ser({ cap: IOL_PAY_CAP, from: TT24_EFFECTIVE });
