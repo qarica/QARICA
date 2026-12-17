@@ -166,7 +166,7 @@ describe("BHYT API: tenant (organization) isolation", () => {
     expect(b.DELETE).toContain("clean(b.confirm)");
     expect(b.PATCH).toMatch(/\.update\(\{ rows_checked: rows \}\)\.eq\("id", id\)\.eq\("organization_id", ctx\.organizationId\)/);
     // import chỉ nhận batch_id thuộc tổ chức của người gọi
-    expect(src("import/route.ts")).toMatch(/from\("bhyt_import_batches"\)\.select\("id"\)\.eq\("id", batchId\)\.eq\("organization_id", ctx\.organizationId\)/);
+    expect(src("import/route.ts")).toMatch(/from\("bhyt_import_batches"\)\.select\("id(?:,kind)?"\)\.eq\("id", batchId\)\.eq\("organization_id", ctx\.organizationId\)/);
   });
 
   it("respond route enforces department scope + sent_at in addition to org; bulk uses scope-aware filters", () => {

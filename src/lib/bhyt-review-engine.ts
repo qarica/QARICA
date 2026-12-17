@@ -118,6 +118,19 @@ export function icdMatches(icd: string, pattern: string): boolean {
   }
   return code.startsWith(pattern.toUpperCase().replace(/^([A-Z]\d{2})(\d+)$/, "$1.$2"));
 }
+/** Khóa xét chỉ định lặp: cùng ca + mã + ngày y lệnh. Riêng THUỐC (MA_NHOM thuốc) khi file có GIỜ y lệnh thì so thêm giờ:
+ * một thuốc dùng nhiều lần trong ngày là các y lệnh khác giờ, không phải chỉ định lặp. File không có giờ thì giữ cách so theo ngày. */
+const dupKey = (l: ReviewLine) => `${l.case_ref.toLowerCase()}|${l.item_code.toLowerCase()}|${l.order_date ?? ""}${maNhomKind(l.group_code) === "DRUG" && l.order_at && l.order_at.length > 10 ? `|${l.order_at}` : ""}`;
+const dupByTime = (l: ReviewLine) => maNhomKind(l.group_code) === "DRUG" && !!l.order_at && l.order_at.length > 10;
+/** Mã ICD chỉ có 3 ký tự (vd "E11") không đủ chi tiết để kết luận "không thuộc nhóm được chỉ định" khi quy tắc chỉ cho phép mã con (E11.0–E11.9):
+ * coi là khớp khi có mẫu được phép nằm trong nhóm 3 ký tự đó. Chỉ dùng cho chiều CHỈ ĐỊNH (ICD_MISMATCH), không dùng cho chống chỉ định. */
+function icdCoarseAllowed(icd: string, pattern: string): boolean {
+  const code = icd.trim().toUpperCase();
+  if (!/^[A-Z]\d{2}$/.test(code)) return false;
+  const p = pattern.toUpperCase();
+  if (p.includes("~")) { const [a, b] = p.split("~"); return code >= a.slice(0, 3) && code <= b.slice(0, 3); }
+  return p.replace(/^([A-Z]\d{2})(\d+)$/, "$1.$2").startsWith(`${code}.`);
+}
 const icdList = (icd: string | null) => (icd ? icd.split(/[;,|\s]+/).map((x) => x.trim().toUpperCase()).filter(Boolean) : []);
 
 export const LINE_ALIASES: Record<Exclude<keyof ReviewLine, "service_code_column" | "visit_id" | "order_at" | "exec_at" | "result_at" | "admit_at" | "discharge_at" | "department_alt" | "line_id" | "cost_line_id" | "period_from_at" | "period_to_at" | "amount_basis" | "unit_price_basis">, string[]> = {
@@ -415,6 +428,8 @@ export const isBedDayLine = (l: ReviewLine) => {
 };
 const lineAmount = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
 
+/** Quy tắc chẩn đoán – dịch vụ (ICD_*) lấy từ bảng do bệnh viện nạp, không phải điều khoản văn bản BHYT: ghi rõ để người rà không coi là căn cứ xuất toán. */
+export const HOSPITAL_ICD_TABLE_NOTE = "Nguồn: bảng chỉ định – ICD do bệnh viện nạp, không phải văn bản BHYT.";
 export const CORE_RULE_CODES = ["PRICE_ABOVE_NQ", "ICD_CONTRAINDICATED", "ICD_MISSING", "ICD_MISMATCH", "TECHNIQUE_NOT_APPROVED_FOR_DEPT", "NOT_CONCURRENT", "LIMIT_EXCEEDED", "DUPLICATE_ITEM"] as const;
 export function runChecks(lines: ReviewLine[], ctx: ResolverContext, rec?: EvidenceRecorder): FindingDraft[] {
   const R = rec ?? new EvidenceRecorder();
@@ -429,7 +444,7 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext, rec?: Evide
   for (const l of lines) {
     const code = l.item_code.toLowerCase();
     // 1) Cận lâm sàng/dịch vụ lặp trong cùng ca (cùng ngày nếu có ngày).
-    const key = `${l.case_ref.toLowerCase()}|${code}|${l.order_date ?? ""}`;
+    const key = dupKey(l);
     if (l.order_date) {
       seen.set(key, (seen.get(key) ?? 0) + 1);
       groupAmount.set(key, (groupAmount.get(key) ?? 0) + (lineAmount(l) ?? 0)); if (!firstAmount.has(key)) firstAmount.set(key, lineAmount(l) ?? 0);
@@ -460,15 +475,15 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext, rec?: Evide
     const base = { line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: null, issue_type: "CHI_DINH_KHONG_PHU_HOP_CHAN_DOAN" as IssueType };
     if (denied.length) {
       const hit = codes.find((c) => denied.some((p) => icdMatches(c, p)));
-      if (hit) out.push({ ...base, rule_code: "ICD_CONTRAINDICATED", risk_level: "HIGH", description: `Chẩn đoán ${hit} thuộc nhóm chống chỉ định của dịch vụ này; cần đối chiếu hồ sơ.` });
+      if (hit) out.push({ ...base, rule_code: "ICD_CONTRAINDICATED", risk_level: "HIGH", description: `Chẩn đoán ${hit} thuộc nhóm chống chỉ định của dịch vụ này; cần đối chiếu hồ sơ. ${HOSPITAL_ICD_TABLE_NOTE}` });
     }
     if (allowed.length) {
-      if (!codes.length) out.push({ ...base, rule_code: "ICD_MISSING", risk_level: "MEDIUM", description: "Mục có quy tắc chẩn đoán nhưng ca không có mã ICD." });
-      else if (!codes.some((c) => allowed.some((p) => icdMatches(c, p)))) out.push({ ...base, rule_code: "ICD_MISMATCH", risk_level: "MEDIUM", description: `Chẩn đoán ${codes.join(", ")} không thuộc nhóm được chỉ định. Chỉ là cảnh báo: cần đối chiếu triệu chứng, cận lâm sàng trong hồ sơ.` });
+      if (!codes.length) out.push({ ...base, rule_code: "ICD_MISSING", risk_level: "MEDIUM", description: `Mục có quy tắc chẩn đoán nhưng ca không có mã ICD. ${HOSPITAL_ICD_TABLE_NOTE}` });
+      else if (!codes.some((c) => allowed.some((p) => icdMatches(c, p) || icdCoarseAllowed(c, p)))) out.push({ ...base, rule_code: "ICD_MISMATCH", risk_level: "MEDIUM", description: `Chẩn đoán ${codes.join(", ")} không thuộc nhóm được chỉ định. Chỉ là cảnh báo: cần đối chiếu triệu chứng, cận lâm sàng trong hồ sơ. ${HOSPITAL_ICD_TABLE_NOTE}` });
     }
     // 4) Kỹ thuật chưa được duyệt cho khoa chỉ định (chỉ xét mã đã khớp danh mục kỹ thuật).
     const approved = ctx.approvedDepartments.get(code);
-    const techKind = maNhomKind(l.group_code);
+    const techKind = maNhomKind(l.group_code) === "UNKNOWN" && /^kham\b/.test(nameKey(l.item_name ?? "")) ? "EXAM" : maNhomKind(l.group_code);
     if (ctx.diag && !ctx.skipDeptCheck?.has(code) && (techKind === "PROCEDURE" || techKind === "UNKNOWN")) {
       const bump = (k: string) => { ctx.diag![k] = (ctx.diag![k] ?? 0) + 1; };
       if (ctx.approvedDepartments.size === 0) bump("tech_catalog_empty");
@@ -485,14 +500,15 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext, rec?: Evide
       else if (approved.has(l.department.toLowerCase()) && (!l.order_date || ctx.approvalEffective?.get(code)?.get(l.department.toLowerCase()) == null)) R.noData("TECHNIQUE_NOT_APPROVED_FOR_DEPT", "Thiếu ngày thực hiện hoặc ngày hiệu lực phê duyệt");
       else R.ok("TECHNIQUE_NOT_APPROVED_FOR_DEPT");
     }
+    const techApplies = techKind !== "EXAM"; // tiền khám không phải kỹ thuật: không đối chiếu phê duyệt kỹ thuật theo khoa
     const notYetEffective = (() => {
-      if (!approved || !l.department || ctx.skipDeptCheck?.has(code) || !approved.has(l.department.toLowerCase()) || !l.order_date) return null;
+      if (!techApplies || !approved || !l.department || ctx.skipDeptCheck?.has(code) || !approved.has(l.department.toLowerCase()) || !l.order_date) return null;
       const eff = ctx.approvalEffective?.get(code)?.get(l.department.toLowerCase());
       return eff && l.order_date < eff ? eff : null; // thiếu ngày hiệu lực (null/undefined) → không kết luận
     })();
     if (notYetEffective) {
       out.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, rule_code: "TECHNIQUE_NOT_APPROVED_FOR_DEPT", issue_type: "KY_THUAT_NGOAI_DANH_MUC", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: null, description: `Kỹ thuật được duyệt cho khoa ${l.department} nhưng quyết định duyệt có hiệu lực từ ${notYetEffective}, sau ngày y lệnh ${l.order_date}; cần đối chiếu ngày thực hiện, quyết định duyệt và chuyển tiếp TT25/2026; chưa xác định tiền giảm trừ.` });
-    } else if (approved && l.department && !ctx.skipDeptCheck?.has(code) && !approved.has(l.department.toLowerCase())) {
+    } else if (techApplies && approved && l.department && !ctx.skipDeptCheck?.has(code) && !approved.has(l.department.toLowerCase())) {
       out.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, rule_code: "TECHNIQUE_NOT_APPROVED_FOR_DEPT", issue_type: "KY_THUAT_NGOAI_DANH_MUC", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: null, description: `Kỹ thuật chưa khớp danh mục phê duyệt đã nạp cho ${/^(khoa|phong|don vi|to)\b/.test(normHeader(l.department ?? "")) ? "" : "khoa "}${l.department}; kiểm tra quyết định phê duyệt, phân công và danh mục chuyển tiếp TT25/2026; chưa xác định tiền giảm trừ.` });
     }
   }
@@ -551,12 +567,12 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext, rec?: Evide
   }
   const emitted = new Set<string>();
   for (const l of lines) {
-    const key = `${l.case_ref.toLowerCase()}|${l.item_code.toLowerCase()}|${l.order_date ?? ""}`;
+    const key = dupKey(l);
     // Dòng giường theo ngày lặp nhiều lần trong ca là bình thường (mỗi ngày nằm viện một dòng), không phải chỉ định lặp.
     if (!isBedDayLine(l)) { if (!l.order_date) R.noData("DUPLICATE_ITEM", "Dòng thiếu ngày y lệnh"); else R.ok("DUPLICATE_ITEM"); }
     if ((seen.get(key) ?? 0) > 1 && !emitted.has(key) && !isBedDayLine(l)) {
       emitted.add(key);
-      out.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, rule_code: "DUPLICATE_ITEM", issue_type: "CAN_LAM_SANG_LAP", risk_level: "LOW", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: Math.max(0, (groupAmount.get(key) ?? 0) - (firstAmount.get(key) ?? 0)), description: `Mục xuất hiện ${seen.get(key)} lần trong cùng ca${l.order_date ? " cùng ngày" : ""}.` });
+      out.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, rule_code: "DUPLICATE_ITEM", issue_type: "CAN_LAM_SANG_LAP", risk_level: "LOW", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: Math.max(0, (groupAmount.get(key) ?? 0) - (firstAmount.get(key) ?? 0)), description: dupByTime(l) ? `Thuốc có ${seen.get(key)} dòng cùng giờ y lệnh ${l.order_at!.replace("T", " ")} trong cùng ca.` : `Mục xuất hiện ${seen.get(key)} lần trong cùng ca${l.order_date ? " cùng ngày" : ""}.` });
     }
   }
   // Một ca + quy tắc + mã mục chỉ một dòng kết quả.
@@ -662,8 +678,9 @@ export function parseLimitLines(text: string): { limits: ReviewLimit[]; errors: 
   return { limits, errors };
 }
 
-/** Chương cận lâm sàng (khoa chỉ định khác khoa thực hiện): chẩn đoán hình ảnh, xét nghiệm, thăm dò chức năng, giải phẫu bệnh. Nhận theo tên chương của danh mục. */
+/** Chương cận lâm sàng (khoa chỉ định khác khoa thực hiện): chẩn đoán hình ảnh, xét nghiệm, thăm dò chức năng, giải phẫu bệnh, nội soi chẩn đoán – can thiệp
+ * (đơn vị nội soi thực hiện theo chỉ định của khoa khác; file chỉ có khoa chỉ định nên không so được với khoa được duyệt). Nhận theo tên chương của danh mục. */
 export function isPerformingOnlyGroup(groupName: string | null | undefined): boolean {
   const k = nameKey(groupName ?? "");
-  return /\b(dien quang|chan doan hinh anh|huyet hoc|hoa sinh|vi sinh|ky sinh trung|xet nghiem|tham do chuc nang|giai phau benh)\b/.test(k);
+  return /\b(dien quang|chan doan hinh anh|huyet hoc|hoa sinh|vi sinh|ky sinh trung|xet nghiem|tham do chuc nang|giai phau benh|nscd can thiep|noi soi chan doan)\b/.test(k);
 }

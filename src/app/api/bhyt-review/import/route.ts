@@ -40,6 +40,7 @@ import { referenceGaps, runReferenceChecks } from "@/lib/bhyt-reference-rules";
 import { runDvktSuffixChecks, runEquipDeadlineChecks, runVtytTenderChecks } from "@/lib/bhyt-vtyt-tender-rules";
 import { CATALOG_SELECT, type CatalogRow } from "@/lib/bhyt-vtyt-catalog";
 import { fetchAllRows, mapLimit } from "@/lib/bhyt-async";
+import { PARTIAL_CASE_BATCH_KINDS, PARTIAL_CASE_REASON, type BatchKind } from "@/lib/bhyt-batches";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -78,9 +79,12 @@ async function handlePost(request: Request) {
   // Lô nhập: ca ghi vào đúng một lô (một file); số thứ tự dòng tiếp nối giữa các phần để xem lại đúng như file gốc.
   const batchId = String(param("batch_id") ?? "").trim() || null;
   const rowOffset = Math.max(0, Math.floor(Number(param("row_offset")) || 0));
+  // Lô BHXH nêu sai sót: file chỉ có các dòng bị nêu → quy tắc cần toàn bộ chi phí của ca ghi "chưa đánh giá được".
+  let partialCases: string | null = null;
   if (batchId) {
-    const { data: batch } = await ctx.admin.from("bhyt_import_batches").select("id").eq("id", batchId).eq("organization_id", ctx.organizationId).maybeSingle();
+    const { data: batch } = await ctx.admin.from("bhyt_import_batches").select("id,kind").eq("id", batchId).eq("organization_id", ctx.organizationId).maybeSingle();
     if (!batch) return NextResponse.json({ error: "Không tìm thấy lô nhập." }, { status: 400 });
+    if (PARTIAL_CASE_BATCH_KINDS.includes(batch.kind as BatchKind)) partialCases = PARTIAL_CASE_REASON;
   }
   if (String(param("mode") ?? "preview") === "commit" && !batchId) return NextResponse.json({ error: "Cần chọn loại và tạo lô nhập trước khi ghi." }, { status: 400 });
   let rows: unknown[][];
@@ -335,7 +339,7 @@ async function handlePost(request: Request) {
   const bedDrafts = [...periodRun.drafts, ...runBedDailyTurnoverChecks(bedLines, isBed, undefined, evidenceRec, ownDays ?? undefined)];
   const scopeParam = String(param("scope") ?? "all");
   const familyParam = String(param("family") ?? "");
-  const allDrafts = dropDuplicateExamCapacity([...runChecks(normLines, ctxData, evidenceRec), ...runExamFeeChecks(normLines, evidenceRec), ...runNoticeChecks(normLines, evidenceRec), ...runDataQualityChecks(normLines, { standard: String(param("xml_standard") ?? "") === "3556" ? "3556" : "3176" }, evidenceRec), ...runInpatientChecks(normLines, { bedsByDept, bedsAt: (d, day) => bedsAtDay(bedRows, d, day), ownDays: ownDays ?? undefined }, evidenceRec), ...runDvktChecks(normLines, evidenceRec, refItems), ...refDrafts, ...scopeDrafts, ...regDrafts, ...(scopeParam === "all" || (scopeParam === "cross" && (!String(param("family") ?? "") || String(param("family")) === "interval")) ? runIntervalChecks(normLines, (topicRows ?? []) as any[], evidenceRec) : []), ...xmlDrafts, ...runChronicVisitTypeChecks(xmlExtras, patientOfCase, evidenceRec), ...bedDrafts]).map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
+  const allDrafts = dropDuplicateExamCapacity([...runChecks(normLines, ctxData, evidenceRec), ...runExamFeeChecks(normLines, evidenceRec), ...runNoticeChecks(normLines, evidenceRec), ...runDataQualityChecks(normLines, { standard: String(param("xml_standard") ?? "") === "3556" ? "3556" : "3176", partialCases }, evidenceRec), ...runInpatientChecks(normLines, { bedsByDept, bedsAt: (d, day) => bedsAtDay(bedRows, d, day), ownDays: ownDays ?? undefined, partialCases }, evidenceRec), ...runDvktChecks(normLines, evidenceRec, refItems), ...refDrafts, ...scopeDrafts, ...regDrafts, ...(scopeParam === "all" || (scopeParam === "cross" && (!String(param("family") ?? "") || String(param("family")) === "interval")) ? runIntervalChecks(normLines, (topicRows ?? []) as any[], evidenceRec) : []), ...xmlDrafts, ...runChronicVisitTypeChecks(xmlExtras, patientOfCase, evidenceRec), ...bedDrafts]).map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
   // Cấu hình quy tắc của tổ chức: quy tắc đã tắt không sinh phát hiện; có thể đổi mức nguy cơ (xem tab Quy tắc).
   mark("chay_bo_quy_tac");
   const ruleSettings = await fetchAllRows<any>("cấu hình quy tắc", (x, y) => ctx.admin.from("bhyt_review_rule_settings").select("rule_code,enabled,risk_override").eq("organization_id", org).order("rule_code").range(x, y));
