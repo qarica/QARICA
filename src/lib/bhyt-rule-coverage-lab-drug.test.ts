@@ -258,6 +258,17 @@ describe("Procalcitonin: giờ thực hiện và điều kiện kết quả (VBH
     expect(F([a({ icd: "R65.2" }), b({ icd: "R65.2" })])).toBeUndefined();
     expect(F([a({}), b({})])).toBeDefined();
   });
+  it("liên hồ sơ: hai lần ở HAI hồ sơ khác nhau của cùng người bệnh cách 20 giờ → báo; người bệnh khác → không", () => {
+    const a = T({ case_ref: "A", order_date: "2026-03-01", order_at: "2026-03-01 08:00" });
+    const b = T({ case_ref: "B", order_date: "2026-03-02", order_at: "2026-03-02 04:00" });
+    expect(F([a, b])).toBeDefined();
+    expect(F([a, { ...b, patient_code: "BN2" }])).toBeUndefined();
+  });
+  it("liên hồ sơ: mã sốc ở một trong hai hồ sơ → đạt mức 24 giờ khi cách 25 giờ", () => {
+    const a = T({ case_ref: "A", order_date: "2026-03-01", order_at: "2026-03-01 08:00", icd: "R57.2" });
+    const b = T({ case_ref: "B", order_date: "2026-03-02", order_at: "2026-03-02 09:00" });
+    expect(F([a, b])).toBeUndefined();
+  });
   it("kết quả: ghi nhận khi có, nói rõ chưa đánh giá được điều kiện ≤2 lần tham chiếu; không tính tiền", () => {
     const a = T({ order_date: "2026-03-01", order_at: "2026-03-01 08:00" });
     const withRes = F([a, T({ order_date: "2026-03-02", order_at: "2026-03-02 07:00", result_value: 0.4 })]);

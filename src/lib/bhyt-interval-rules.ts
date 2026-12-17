@@ -10,7 +10,9 @@ export type IntervalTopic = { code: string | null; name: string; cost_codes: str
 export const INTERVAL_RULE_PREFIX = "INTERVAL_";
 export const intervalRuleCode = (t: IntervalTopic) => `${INTERVAL_RULE_PREFIX}${(t.code ?? t.name).toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40)}`;
 /** Họ quy tắc khoảng cách liên hồ sơ (khóa = mã người bệnh, phải thấy toàn file): INTERVAL_* (chuyên đề/built-in), LAB_INTERVAL_* và CDHA_INTERVAL_* (thư viện quy tắc). */
-export const isIntervalRule = (code: string) => code.startsWith(INTERVAL_RULE_PREFIX) || code.startsWith("LAB_INTERVAL_") || code.startsWith("CDHA_INTERVAL_");
+/** Quy tắc đơn lẻ cần thấy mọi hồ sơ của một người bệnh (khóa = mã người bệnh) nên chạy ở họ cross `interval`. */
+export const CROSS_PATIENT_SINGLE_RULES: readonly string[] = ["LAB_PROCALCITONIN_OVER_ONCE_PER_DAY", "DVKT_JOINT_INJECTION_OVER_CASE_CAP"];
+export const isIntervalRule = (code: string) => CROSS_PATIENT_SINGLE_RULES.includes(code) || code.startsWith(INTERVAL_RULE_PREFIX) || code.startsWith("LAB_INTERVAL_") || code.startsWith("CDHA_INTERVAL_");
 
 
 /**
