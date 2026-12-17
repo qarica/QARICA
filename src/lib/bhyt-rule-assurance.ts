@@ -10,7 +10,8 @@ export type RuleAssurance = { verification: RuleVerification; outcome: RuleOutco
 /** Kiểm tra tính nhất quán nội tại của dữ liệu (không cần diễn giải văn bản thanh toán). */
 const DETERMINISTIC = new Set([
   "XML_BED_CODE_FORMAT", "XML_ICD_MAIN_MULTIPLE", "XML_ICD_SECONDARY_OVER_12", "XML_FIELD_TOO_LONG", "XML_ICD_SEPARATOR", "XML_ICD_OTHER_OVERLAP", "XML_HUYEN_NOT_NULL",
-  "XML_TOTAL_BALANCE", "XML_PP_DIEU_TRI_BLANK", "XML_TRANSFER_IN_INCOMPLETE", "XML_TRANSFER_OUT_MISMATCH",
+  // XML_TOTAL_BALANCE không ở đây: đẳng thức cân đối là suy luận của QARICA (căn cứ PARTIAL, chưa có điều khoản nêu), nên chỉ là "cần đối chiếu".
+  "XML_PP_DIEU_TRI_BLANK", "XML_TRANSFER_IN_INCOMPLETE", "XML_TRANSFER_OUT_MISMATCH",
   "DQ_RESULT_BEFORE_ORDER", "DQ_ADMIT_AFTER_DISCHARGE", "DQ_INVALID_GENDER", "DQ_ORDER_OUTSIDE_STAY", "DQ_CLS_NO_RESULT_DATE",
   "DUPLICATE_ITEM",
 ]);

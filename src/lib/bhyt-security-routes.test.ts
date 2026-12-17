@@ -20,6 +20,7 @@ const EXPECTED: Record<string, Record<string, Perm>> = {
   "dashboard/route.ts": { GET: "bhyt_review.view" },
   "department-codes/route.ts": { GET: "bhyt_review.view", PUT: "bhyt_review.manage" },
   "explain-file/route.ts": { GET: "bhyt_review.view" },
+  "explain-templates/route.ts": { GET: "bhyt_review.view", POST: "bhyt_review.manage", DELETE: "bhyt_review.manage" },
   "export/route.ts": { GET: "bhyt_review.view" },
   "import/route.ts": { POST: "bhyt_review.manage" },
   "limits/route.ts": { GET: "bhyt_review.view", PUT: "bhyt_review.manage" },
@@ -165,7 +166,7 @@ describe("BHYT API: tenant (organization) isolation", () => {
     expect(b.DELETE).toContain("clean(b.confirm)");
     expect(b.PATCH).toMatch(/\.update\(\{ rows_checked: rows \}\)\.eq\("id", id\)\.eq\("organization_id", ctx\.organizationId\)/);
     // import chỉ nhận batch_id thuộc tổ chức của người gọi
-    expect(src("import/route.ts")).toMatch(/from\("bhyt_import_batches"\)\.select\("id"\)\.eq\("id", batchId\)\.eq\("organization_id", ctx\.organizationId\)/);
+    expect(src("import/route.ts")).toMatch(/from\("bhyt_import_batches"\)\.select\("id(?:,kind)?"\)\.eq\("id", batchId\)\.eq\("organization_id", ctx\.organizationId\)/);
   });
 
   it("respond route enforces department scope + sent_at in addition to org; bulk uses scope-aware filters", () => {

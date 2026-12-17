@@ -57,8 +57,9 @@ describe("g6 DUPLICATE_ITEM", () => {
     const f = by(runChecks([L({ amount: 200 }), L({ amount: 200 }), L({ amount: 200 })], c), "DUPLICATE_ITEM");
     expect(f).toHaveLength(1); expect(f[0].amount_at_risk).toBe(400);
   });
-  it("tất cả có giờ và khác giờ: không phải lặp", () => {
-    expect(by(runChecks([L({ order_at: "2026-03-01T08:00" }), L({ order_at: "2026-03-01T14:00" })], c), "DUPLICATE_ITEM")).toHaveLength(0);
+  it("tất cả có giờ và khác giờ: chỉ cảnh báo cấp ngày (giữ hành vi #926), KHÔNG tính tiền", () => {
+    const f = by(runChecks([L({ order_at: "2026-03-01T08:00" }), L({ order_at: "2026-03-01T14:00" })], c), "DUPLICATE_ITEM");
+    expect(f).toHaveLength(1); expect(f[0].amount_at_risk).toBeNull();
   });
   it("cùng giờ phút: lặp, tiền = dòng thêm", () => {
     const f = by(runChecks([L({ order_at: "2026-03-01T08:00" }), L({ order_at: "2026-03-01T08:00" }), L({ order_at: "2026-03-01T14:00" })], c), "DUPLICATE_ITEM");

@@ -5,6 +5,10 @@ export const BATCH_KIND_LABEL: Record<BatchKind, string> = { SELF_CHECK: "Bệnh
 /** Tự kiểm tra là phát hiện nội bộ, chưa phải khoản BHXH nêu: không cộng vào tiền theo quý/chuyên đề/tổng hợp bác sĩ. */
 export const COUNTS_TOWARD_TOTAL: Record<BatchKind, boolean> = { SELF_CHECK: false, PRE_NOTICE: false, TOPIC: true, QUARTERLY: true, INSPECTION: true, OTHER: true };
 /** Loại lô không bắt buộc chọn quý (tự kiểm tra, khác; BHXH gửi trước có thể chọn quý nhưng không bắt buộc). */
+/** Lô BHXH gửi để giải trình (chuyên đề, sau giám định quý, thanh tra): file chỉ gồm các dòng bị nêu, KHÔNG phải toàn bộ chi phí của ca.
+ * Quy tắc kết luận từ việc "ca không có" một dòng khác (y lệnh sau, phẫu thuật/thủ thuật…) không đánh giá được trên các file này. */
+export const PARTIAL_CASE_BATCH_KINDS: readonly BatchKind[] = ["TOPIC", "QUARTERLY", "INSPECTION"];
+export const PARTIAL_CASE_REASON = "File BHXH chỉ gồm các dòng bị nêu, không đủ toàn bộ chi phí của ca";
 export const PERIOD_OPTIONAL: readonly BatchKind[] = ["SELF_CHECK", "PRE_NOTICE", "OTHER"];
 export const OBJECT_TYPES = ["DRUG", "TECHNIQUE", "SUPPLY", "OTHER"] as const;
 export const OBJECT_LABEL: Record<(typeof OBJECT_TYPES)[number], string> = { DRUG: "Thuốc", TECHNIQUE: "Dịch vụ kỹ thuật", SUPPLY: "Vật tư y tế", OTHER: "Khác" };
