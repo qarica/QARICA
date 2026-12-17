@@ -387,6 +387,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | LAB_LDL_WITH_LIPID_PANEL | LDL tính cùng 3 xét nghiệm mỡ máu còn lại | — | Đối chiếu | 2 | Chờ |
 | LAB_NEED_ABO_RH_NO_SURGERY_TRANSFUSION | Định nhóm máu ABO, Rh khi không phẫu thuật và không truyền máu | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_ALPHA_CHYMOTRYPSIN_NO_EDEMA_CAUSE | Alpha chymotrypsin khi không có chấn thương, phẫu thuật, bỏng | — | Đối chiếu | 1 | Chờ |
+| LAB_NEED_ANTIBODY_IDENTIFICATION_NO_SCREENING | Định danh kháng thể bất thường khi ca không có xét nghiệm sàng lọc kháng thể bất thường | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_AORTIC_ROOT_VALVE_NO_ROOT_DX | Ống van động mạch chủ khi ca không có ICD hẹp/hở van ĐMC kèm phồng, lóc hoặc nhiễm trùng gốc ĐMC | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_BLADDER_PRESSURE_NEURO | Đo áp lực bàng quang khi không có ICD tổn thương tủy sống/não/nứt đốt sống | 43, 44 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_BNP_NO_HEART_FAILURE_RENAL | BNP khi không đồng thời có suy tim và suy thận | — | Đối chiếu | 1 | Chờ |
@@ -424,6 +425,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | LAB_NEED_HYPOTHERMIA_THERAPEUTIC | Hạ thân nhiệt chỉ huy khi không có ICD ngừng tuần hoàn/tăng thân nhiệt ác tính/bệnh não thiếu oxy | 2 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_IMMUNOELECTROPHORESIS_NO_DX | Điện di miễn dịch huyết thanh khi không có ICD tăng gamma globulin/bệnh đơn dòng | 67 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_LIPID_PANEL_NO_DISORDER | Bộ mỡ máu khi không có rối loạn lipid máu và không dùng thuốc hạ mỡ máu | — | Đối chiếu | 1 | Chờ |
+| LAB_NEED_MRI_LIVER_SPECIFIC_CONTRAST_NO_PLAIN_MRI | Chụp cộng hưởng từ gan với chất tương phản đặc hiệu mô khi ca không có chụp CHT gan thường trước đó | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_PELVIC_FLOOR_TRAINING_NO_DX | Tập mạnh cơ đáy chậu khi không có ICD sa sinh dục/tiểu-đại tiện không tự chủ | 38 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_PICCO_NO_SHOCK | Thăm dò huyết động PiCCO khi không có ICD sốc | 1 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_PIVKA_NO_LIVER_TUMOR | PIVKA khi không có khối u gan | 74 | Đối chiếu | 1 | Chờ |

@@ -1,10 +1,10 @@
 # Phân loại nguồn căn cứ của quy tắc runtime
 
-Sinh bằng `node scripts/gen-bhyt-rule-evidence.mjs` (397 quy tắc). Phân loại theo **văn bản nguồn quy tắc tự nêu** (`basis`/mô tả), KHÔNG phải kết quả xác minh. Chỉ `VERIFIED` (đã đối chiếu văn bản gốc, `bhyt-rule-legal.ts`) mới là căn cứ pháp lý đã xác minh; `LAW_CITED` chỉ nghĩa là quy tắc có trích dẫn số hiệu văn bản mà hệ thống chưa đọc lại. `outcome` lấy từ `ruleAssurance`: mọi quy tắc không phải DETERMINISTIC chỉ là REVIEW_REQUIRED (cảnh báo cần đối chiếu, không kết luận xuất toán).
+Sinh bằng `node scripts/gen-bhyt-rule-evidence.mjs` (399 quy tắc). Phân loại theo **văn bản nguồn quy tắc tự nêu** (`basis`/mô tả), KHÔNG phải kết quả xác minh. Chỉ `VERIFIED` (đã đối chiếu văn bản gốc, `bhyt-rule-legal.ts`) mới là căn cứ pháp lý đã xác minh; `LAW_CITED` chỉ nghĩa là quy tắc có trích dẫn số hiệu văn bản mà hệ thống chưa đọc lại. `outcome` lấy từ `ruleAssurance`: mọi quy tắc không phải DETERMINISTIC chỉ là REVIEW_REQUIRED (cảnh báo cần đối chiếu, không kết luận xuất toán).
 
-- Theo loại nguồn tự nêu: {"LAW_CITED":187,"NOTICE":11,"NONE":122,"PROFESSIONAL":77}
-- Theo trạng thái xác minh: {"UNVERIFIED":325,"VERIFIED":14,"PARTIAL":58}
-- Theo outcome: {"REVIEW_REQUIRED":380,"FAIL":17}
+- Theo loại nguồn tự nêu: {"LAW_CITED":189,"NOTICE":11,"NONE":122,"PROFESSIONAL":77}
+- Theo trạng thái xác minh: {"UNVERIFIED":325,"VERIFIED":14,"PARTIAL":60}
+- Theo outcome: {"REVIEW_REQUIRED":382,"FAIL":17}
 
 | Quy tắc | Nhóm | Loại nguồn tự nêu | Xác minh | Outcome | Nguồn tự nêu (rút gọn) |
 |---|---|---|---|---|---|
@@ -158,6 +158,8 @@ Sinh bằng `node scripts/gen-bhyt-rule-evidence.mjs` (397 quy tắc). Phân lo�
 | LAB_NEED_PULMONARY_VALVE_CONDUIT_NO_DX | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | VBHN 14/VBHN-BYT Phụ lục 01 STT 142 — đã đọc văn bản gốc (OCR); ánh xạ ICD do QARICA suy ra |
 | LAB_NEED_Y90_MICROSPHERE_NO_LIVER_CANCER | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | TT 24/2025/TT-BYT Điều 1 khoản 6, STT 330 — đã đọc văn bản gốc (PDF có lớp chữ); áp dụng theo tt24Applicabilit |
 | LAB_NEED_CATIONIC_EMULSION_NO_OCULAR_SURFACE_PROCEDURE | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | VBHN 14/VBHN-BYT Phụ lục 01 STT 253 — đã đọc văn bản gốc (OCR, ảnh trang cùng trang 26); danh sách tên thủ thu |
+| LAB_NEED_MRI_LIVER_SPECIFIC_CONTRAST_NO_PLAIN_MRI | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | VBHN 17/VBHN-BYT Danh mục 2 — đã đọc văn bản gốc (OCR, dòng 'bản chất khối u'); điều kiện tiên quyết kiểm tron |
+| LAB_NEED_ANTIBODY_IDENTIFICATION_NO_SCREENING | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | VBHN 17/VBHN-BYT Danh mục 2 — đã đọc văn bản gốc (OCR, dòng 'kết quả xét nghiệm kháng thể bất thường dương tín |
 | DRUG_INDIC_GINKGO_OUT_OF_SCOPE | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | TT 36/2015/TT-BYT (theo sổ tay chuyên đề thuốc #11) |
 | DRUG_INDIC_GLUTATHIONE_OUT_OF_SCOPE | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | CV 1455/QLD-ĐK ngày 02/3/2022; TT 30/2018/TT-BYT (theo sổ tay chuyên đề thuốc #3) |
 | DRUG_INDIC_GALANTAMINE_INJ_OUT_OF_SCOPE | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | TT 30/2018/TT-BYT, TT 01/2020/TT-BYT, TT 20/2022/TT-BYT (theo sổ tay chuyên đề thuốc #19) |

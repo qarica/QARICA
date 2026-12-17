@@ -216,3 +216,16 @@ describe("Methylphenidat và nhóm peptid thần kinh (VBHN 15 STT 933, 940–94
     expect(hit([L("Cerebrolysin 10ml", { icd: "I63.9", group_code: "4", pay_ratio: 50 } as never)])).not.toContain("DRUG_PAY_RATIO_OVER_CAP");
   });
 });
+
+describe("DVKT có điều kiện tiên quyết trong cùng ca (VBHN 17 Danh mục 2)", () => {
+  const rc = (lines: ReviewLine[]) => run(lines).f.map((x) => x.rule_code);
+  it("CHT gan chất tương phản đặc hiệu mô: có CHT gan thường → không báo; không có → báo", () => {
+    const sp = "Chụp cộng hưởng từ gan với chất tương phản đặc hiệu mô (Primovist)";
+    expect(rc([L(sp), L("Chụp cộng hưởng từ gan có tiêm thuốc tương phản")])).not.toContain("LAB_NEED_MRI_LIVER_SPECIFIC_CONTRAST_NO_PLAIN_MRI");
+    expect(rc([L(sp)])).toContain("LAB_NEED_MRI_LIVER_SPECIFIC_CONTRAST_NO_PLAIN_MRI");
+  });
+  it("định danh kháng thể bất thường: có sàng lọc → không báo; không có → báo", () => {
+    expect(rc([L("Định danh kháng thể bất thường (kỹ thuật Scangel)"), L("Sàng lọc kháng thể bất thường")])).not.toContain("LAB_NEED_ANTIBODY_IDENTIFICATION_NO_SCREENING");
+    expect(rc([L("Định danh kháng thể bất thường (kỹ thuật Scangel)")])).toContain("LAB_NEED_ANTIBODY_IDENTIFICATION_NO_SCREENING");
+  });
+});

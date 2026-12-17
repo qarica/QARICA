@@ -577,6 +577,14 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "DV_SC",
   "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_VORTEX_BATH_NO_SUDECK"
  },
+ "LAB_NEED_MRI_LIVER_SPECIFIC_CONTRAST_NO_PLAIN_MRI": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_MRI_LIVER_SPECIFIC_CONTRAST_NO_PLAIN_MRI"
+ },
+ "LAB_NEED_ANTIBODY_IDENTIFICATION_NO_SCREENING": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_ANTIBODY_IDENTIFICATION_NO_SCREENING"
+ },
  "LAB_NEED_Y90_MICROSPHERE_NO_LIVER_CANCER": {
   "topic": "DV_SC",
   "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=vtyt_co_dieu_kien; ma_quy_tac=LAB_NEED_Y90_MICROSPHERE_NO_LIVER_CANCER"
