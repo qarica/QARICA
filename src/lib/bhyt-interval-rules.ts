@@ -1,5 +1,7 @@
 import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
+import { lineAge } from "./bhyt-lab-drug-rules";
+import { visitKind } from "./bhyt-data-quality";
 
 // Quy tắc "khoảng cách giữa các lần" (chuyên đề loại KC) chạy theo dữ liệu: thư viện chuyên đề của tổ chức cho biết mã chi phí nào và khoảng tối thiểu bao nhiêu ngày.
 // Nối các lần khám bằng mã người bệnh (mã nội bộ HIS, để dò lại trên HIS), không bằng mã liên kết vì mỗi đợt có một mã liên kết riêng.
@@ -9,10 +11,39 @@ export const INTERVAL_RULE_PREFIX = "INTERVAL_";
 export const intervalRuleCode = (t: IntervalTopic) => `${INTERVAL_RULE_PREFIX}${(t.code ?? t.name).toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40)}`;
 export const isIntervalRule = (code: string) => code.startsWith(INTERVAL_RULE_PREFIX);
 
+
+/**
+ * Khoảng cách giữa các đợt theo ĐÚNG văn bản (VBHN 17/VBHN-BYT, Danh mục 2, trang 35–36 của bản PDF; bản gốc đã đọc; sửa đổi bởi TT 39/2024/TT-BYT hiệu lực 01/01/2025):
+ * KHÔNG quy đổi tháng thành ngày — tháng LỊCH (ngày n tháng m + k tháng; cuối tháng thì lùi về ngày cuối tháng đích), ngày thì tính số ngày.
+ * Chỉ kích hoạt cho chuyên đề có mã kỹ thuật chuẩn trong `codes` (mã kỹ thuật chuẩn, KHÔNG phải mã HIS).
+ */
+export type CalendarSpec = {
+  codes: string[]; clause: string; page: number; url: string;
+  /** Phạm vi áp dụng khoảng cách: "ALL" mọi lượt; "OUTPATIENT" chỉ ngoại trú (nội trú: 01 lần/lượt KCB, không có khoảng cách giữa các lượt). */
+  scope: "ALL" | "OUTPATIENT";
+  /** Số đơn vị tối thiểu theo tuổi (năm tròn tại ngày y lệnh): trả về null nếu không xác định được ngưỡng khi thiếu tuổi. */
+  gap: (ageYears: number | null) => { unit: "day" | "month"; n: number } | { unit: "day" | "month"; n: number; lowerBoundOnly: true };
+};
+const VBHN17_URL = "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/01/17-vbhn-byt.pdf";
+export const CALENDAR_SPECS: CalendarSpec[] = [
+  { codes: ["17.0143.0241"], clause: "Danh mục 2, mục 20 điểm b (nẹp dạng khớp háng SWASH — điều trị ngoại trú: mỗi đợt cách nhau tối thiểu 10 ngày; điểm a nội trú: 01 lần/lượt KCB)", page: 35, url: VBHN17_URL, scope: "OUTPATIENT", gap: () => ({ unit: "day", n: 10 }) },
+  { codes: ["17.0147.0241"], clause: "Danh mục 2, mục 21 (áo nẹp TLSO: 01 lần/đợt, mỗi đợt cách nhau tối thiểu 3 tháng nếu dưới 18 tuổi, 6 tháng nếu từ đủ 18 tuổi)", page: 35, url: VBHN17_URL, scope: "ALL", gap: (a) => a === null ? { unit: "month", n: 3, lowerBoundOnly: true } : { unit: "month", n: a < 18 ? 3 : 6 } },
+  { codes: ["17.0148.0241"], clause: "Danh mục 2, mục 22 (áo nẹp LSO: 01 lần/đợt, mỗi đợt cách nhau tối thiểu 3 tháng nếu dưới 18 tuổi, 6 tháng nếu từ đủ 18 tuổi)", page: 35, url: VBHN17_URL, scope: "ALL", gap: (a) => a === null ? { unit: "month", n: 3, lowerBoundOnly: true } : { unit: "month", n: a < 18 ? 3 : 6 } },
+  { codes: ["17.0149.0241"], clause: "Danh mục 2, mục 23 (nẹp cổ bàn tay WHO: 01 lần/lượt KCB, mỗi đợt cách nhau tối thiểu 10 ngày)", page: 35, url: VBHN17_URL, scope: "ALL", gap: () => ({ unit: "day", n: 10 }) },
+];
+const specOf = (t: IntervalTopic) => CALENDAR_SPECS.find((s) => t.cost_codes.some((c) => s.codes.includes(c)));
+/** Cộng k tháng LỊCH; ngày không tồn tại ở tháng đích (31/01 + 1 tháng) lùi về ngày cuối tháng. */
+export function addCalendarMonths(iso: string, k: number): string {
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  const t = m - 1 + k; const yy = y + Math.floor(t / 12), mm = ((t % 12) + 12) % 12;
+  const last = new Date(Date.UTC(yy, mm + 1, 0)).getUTCDate();
+  return `${yy}-${String(mm + 1).padStart(2, "0")}-${String(Math.min(d, last)).padStart(2, "0")}`;
+}
+
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}/;
 const dayNum = (iso: string) => Math.floor(Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) / 86_400_000);
 const lineAmount = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
-const activeTopics = (topics: IntervalTopic[]) => topics.filter((t) => t.error_type !== "CN" && t.min_interval_days && t.min_interval_days > 0 && t.cost_codes.length);
+const activeTopics = (topics: IntervalTopic[]) => topics.filter((t) => t.error_type !== "CN" && t.cost_codes.length && ((t.min_interval_days && t.min_interval_days > 0) || specOf(t)));
 
 /**
  * Số hồ sơ (MA_LK) có dòng thuộc mã chuyên đề khoảng cách nhưng KHÔNG đánh giá được: thiếu mã người bệnh (không nối liên hồ sơ bằng MA_LK)
@@ -33,7 +64,8 @@ export function runIntervalChecks(lines: ReviewLine[], topics: IntervalTopic[], 
   for (const t of active) {
     const codes = new Set(t.cost_codes.map((c) => c.toLowerCase()));
     const RC = intervalRuleCode(t); R.ran(RC);
-    for (const l of lines) if (codes.has(l.item_code.toLowerCase())) { if (!l.patient_code || !l.order_date || !ISO_DAY.test(l.order_date)) R.noData(RC, "Thiếu mã người bệnh hoặc ngày y lệnh"); else R.ok(RC); }
+    const sp0 = specOf(t); const undetermined = new Set<ReviewLine>();
+    for (const l of lines) if (codes.has(l.item_code.toLowerCase())) { if (!l.patient_code || !l.order_date || !ISO_DAY.test(l.order_date)) R.noData(RC, "Thiếu mã người bệnh hoặc ngày y lệnh"); else if (!sp0) R.ok(RC); }
     // Nối liên hồ sơ CHỈ bằng mã người bệnh; thiếu mã người bệnh hoặc ngày y lệnh thì dòng không được ghép.
     const byPatient = new Map<string, Map<string, ReviewLine[]>>();
     for (const l of lines) {
@@ -41,6 +73,37 @@ export function runIntervalChecks(lines: ReviewLine[], topics: IntervalTopic[], 
       const pk = l.patient_code.toLowerCase(), ck = l.case_ref.toLowerCase();
       const cases = byPatient.get(pk) ?? new Map<string, ReviewLine[]>();
       cases.set(ck, [...(cases.get(ck) ?? []), l]); byPatient.set(pk, cases);
+    }
+    const sp = sp0; const reasonsSpec = new Set<string>();
+    if (sp) {
+      for (const cases of byPatient.values()) {
+        const eps = [...cases.values()].map((ls) => { const so = [...ls].sort((a, b) => a.order_date!.slice(0, 10).localeCompare(b.order_date!.slice(0, 10))); return { first: so[0], last: so[so.length - 1] }; })
+          .sort((a, b) => a.first.order_date!.slice(0, 10).localeCompare(b.first.order_date!.slice(0, 10)));
+        for (let i = 1; i < eps.length; i++) {
+          const cur = eps[i].first, prev = eps[i - 1].last;
+          const pd = prev.order_date!.slice(0, 10), cd = cur.order_date!.slice(0, 10);
+          if (cd <= pd) continue; // cùng ngày/gối ngày: không phải hai đợt khác nhau theo ngày
+          if (sp.scope === "OUTPATIENT") {
+            const kc = visitKind(cur.visit_type), kp = visitKind(prev.visit_type);
+            if (kc === "INPATIENT" || kc === "DAY_INPATIENT" || kp === "INPATIENT" || kp === "DAY_INPATIENT") continue; // nội trú: không có khoảng cách giữa các lượt (điểm a)
+            if (kc !== "OUTPATIENT" || kp !== "OUTPATIENT") { undetermined.add(cur); reasonsSpec.add("Không xác định được ngoại trú/nội trú (MA_LOAI_KCB) của hai đợt"); continue; }
+          }
+          const age = lineAge(cur);
+          const g = sp.gap(age);
+          const earliest = g.unit === "month" ? addCalendarMonths(pd, g.n) : new Date(Date.parse(`${pd}T00:00:00Z`) + g.n * 86_400_000).toISOString().slice(0, 10);
+          if (cd >= earliest) {
+            // đủ khoảng cách theo ngưỡng thấp nhất; nếu chưa biết tuổi mà ngưỡng thật có thể là 6 tháng → không kết luận
+            if ("lowerBoundOnly" in g && addCalendarMonths(pd, 6) > cd) { undetermined.add(cur); reasonsSpec.add("Thiếu ngày sinh/tuổi: ngưỡng 3 hay 6 tháng chưa xác định"); }
+            continue;
+          }
+          const unitTxt = g.unit === "month" ? `${g.n} tháng lịch` : `${g.n} ngày`;
+          out.push({ line_id: cur.line_id ?? null, case_ref: cur.case_ref, patient_code: cur.patient_code, department: cur.department, rule_code: RC, issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: cur.item_code, item_name: cur.item_name,
+            description: `Chuyên đề "${t.name}": đợt ngày ${cd} (ca ${cur.case_ref}) cách đợt trước ngày ${pd} (ca ${prev.case_ref}) chưa đủ ${unitTxt}${"lowerBoundOnly" in g ? " (chưa biết tuổi: đây là ngưỡng tối thiểu theo mọi lứa tuổi)" : ""}; sớm nhất hợp lệ ${earliest}. Căn cứ: VBHN 17/VBHN-BYT ${sp.clause}, trang ${sp.page} (${sp.url}). Cảnh báo cần đối chiếu, chưa xác định tiền.`,
+            amount_at_risk: null } as FindingDraft);
+        }
+      }
+      for (const l of lines) if (codes.has(l.item_code.toLowerCase()) && l.patient_code && l.order_date && ISO_DAY.test(l.order_date)) { if (undetermined.has(l)) R.noData(RC, [...reasonsSpec][0] ?? "Thiếu dữ liệu"); else R.ok(RC); }
+      continue;
     }
     for (const cases of byPatient.values()) {
       // Mỗi hồ sơ là một đợt: so ngày đầu của đợt sau với ngày CUỐI của đợt liền trước (không chỉ dòng đầu của đợt trước).
