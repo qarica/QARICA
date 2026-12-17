@@ -7,7 +7,7 @@ import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 import { PTTT_CDHA_PAIRS, PTTT_CDHA_RULE_CODES, PTTT_CDHA_RULE_GUIDE, runPtttCdhaChecks } from "./bhyt-pttt-cdha-rules";
 import { REFERENCE_RULE_CODES, REFERENCE_RULE_GUIDE } from "./bhyt-reference-rules";
 import { ADMIN_RULE_CODES, ADMIN_RULE_GUIDE, runAdminChecks } from "./bhyt-admin-rules";
-import { LAB_DRUG_RULE_CODES, LAB_DRUG_RULE_GUIDE, runLabDrugChecks, type InteractionCatalogItem } from "./bhyt-lab-drug-rules";
+import { LAB_DRUG_RULE_CODES, LAB_DRUG_RULE_GUIDE, lineAge, runLabDrugChecks, type InteractionCatalogItem } from "./bhyt-lab-drug-rules";
 import { TENDER_RULE_CODES, TENDER_RULE_GUIDE } from "./bhyt-vtyt-tender-rules";
 import { REFERRAL_RULE_CODES, REFERRAL_RULE_GUIDE } from "./bhyt-referral-one-year";
 
@@ -448,9 +448,9 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder, inter
         for (const l of hands) days.set(l.exec_date!, [...(days.get(l.exec_date!) ?? []), l]);
         for (const [day, block] of days) {
           const n = block.reduce((a,l) => a + l.quantity!, 0);
-          if (n > 1) out.push(mk(block[0], handCode, "LOW", `DM2 mục 35 (tham chiếu chưa xác minh): ${n} lần tập tay và bàn tay ngày ${day}, vượt mốc đối chiếu 1 lần/ngày. Kiểm tra hồ sơ; không xác định tiền.`, null));
+          if (n > 1) out.push(mk(block[0], handCode, "LOW", `DM2 mục 35 (VBHN 17 tr.37, đã đọc bản gốc): ${n} lần tập tay và bàn tay ngày ${day}, vượt mốc đối chiếu 1 lần/ngày. Kiểm tra hồ sơ; không xác định tiền.`, null));
         }
-        if (days.size > 30) out.push(mk(first, handCode, "LOW", `DM2 mục 35 (tham chiếu chưa xác minh): ${days.size} ngày thực hiện trong lượt KCB, vượt mốc đối chiếu 30 ngày. Không xác định tiền.`, null));
+        if (days.size > 30) out.push(mk(first, handCode, "LOW", `DM2 mục 35 (VBHN 17 tr.37, đã đọc bản gốc): ${days.size} ngày thực hiện trong lượt KCB, vượt mốc đối chiếu 30 ngày. Không xác định tiền.`, null));
       }
     }
     reviewRespiratory(g, R, out);
@@ -572,8 +572,21 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder, inter
     // Giới hạn số lần/vị trí theo ca (3.74, 3.79, 3.91): đếm số lượng hợp lệ; dòng thiếu số lượng → thiếu dữ liệu; vượt ngưỡng → cảnh báo, tiền null.
     for (const r of CASE_CAP_RULES) {
       const hit = keyed.filter((x) => r.name.test(x.k));
-      for (const x of hit) { if (qtyOf(x.l) === null) R.noData(r.code, "Thiếu số lượng"); else R.ok(r.code); }
       const { sum, known } = qtyKnown(hit.map((x) => x.l));
+      const cogAmbiguous = r.code === "DVKT_COGNITIVE_TRAINING_OVER_CAP" && hit.length > 0 && hit.every((x) => lineAge(x.l) === null) && sum > 10 + 1e-9 && sum <= r.cap + 1e-9;
+      for (const x of hit) { if (qtyOf(x.l) === null) R.noData(r.code, "Thiếu số lượng"); else if (cogAmbiguous) R.noData(r.code, "Thiếu ngày sinh/tuổi: ngưỡng 10 lần (từ đủ 6 tuổi) hay 15 lần (dưới 6 tuổi) chưa xác định"); else R.ok(r.code); }
+      // DM2 mục 26 (VBHN 17 tr.35): từ đủ 6 tuổi tối đa 10 lần/lượt; dưới 6 tuổi tối đa 15 lần/lượt. Có tuổi → dùng đúng ngưỡng; thiếu tuổi → chỉ kết luận khi > 15, vùng 10–15 là chưa đánh giá được.
+      if (r.code === "DVKT_COGNITIVE_TRAINING_OVER_CAP" && hit.length) {
+        const ages = hit.map((x) => lineAge(x.l)).filter((a): a is number => a !== null);
+        const age = ages.length ? Math.min(...ages) : null;
+        if (age !== null && age >= 6 && sum > 10 + 1e-9) { for (const l of known) out.push(mk(l, r.code, "LOW", `Tập tri giác và nhận thức: ghi nhận ${sum} lần trong lượt, người bệnh từ đủ 6 tuổi tối đa 10 lần/lượt (DM2 mục 26, VBHN 17 tr.35). Cần đối chiếu hồ sơ, chưa xác định tiền.`, null)); continue; }
+      }
+      // DM2 mục 27: tối đa không quá 02 DVKT ADL/ngày.
+      if (r.code === "DVKT_ADL_TRAINING_OVER_CAP") {
+        const byDay = new Map<string, Set<string>>();
+        for (const x of hit) { const d = (x.l.exec_date ?? x.l.order_date ?? "").slice(0, 10); if (!d) continue; (byDay.get(d) ?? byDay.set(d, new Set()).get(d)!).add(x.l.item_code.toLowerCase()); }
+        for (const [d, codes] of byDay) if (codes.size > 2) for (const x of hit) if ((x.l.exec_date ?? x.l.order_date ?? "").slice(0, 10) === d) out.push(mk(x.l, r.code, "LOW", `Tập ADL: ${codes.size} dịch vụ kỹ thuật ADL trong ngày ${d}, tối đa không quá 02 DVKT/ngày (DM2 mục 27, VBHN 17 tr.35). Cần đối chiếu hồ sơ, chưa xác định tiền.`, null));
+      }
       if (sum > r.cap + 1e-9) for (const l of known) out.push(mk(l, r.code, "LOW", `${r.label}: ghi nhận ${sum} trong ca (chuyên đề ${r.topic}). ${capNotes[r.topic]} Chỉ cần đối chiếu hồ sơ, chưa xác định tiền.`, null));
     }
     // Thay băng vết mổ 15–30 cm trong mổ lấy thai: từ lần thứ 4 trở đi không thanh toán.
