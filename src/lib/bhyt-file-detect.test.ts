@@ -9,7 +9,9 @@ describe("một đầu vào tự nhận diện loại file", () => {
   it("không nhận ra", () => expect(detectFileKind([{ sheet: "S", rows: [["a", "b"], ["1", "2"]] }])).toBe("UNKNOWN"));
   it("giao diện chỉ còn một ô chọn file", () => {
     const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
-    expect(ui.match(/type="file"/g)?.length).toBe(1);
+    // Một ô nhập file duy nhất; ô còn lại chỉ để chọn lại file BHXH khi tải file giải trình (không nhập gì vào sổ).
+    expect(ui.match(/type="file"/g)?.length).toBe(2);
+    expect(ui.match(/ref=\{explainRef\} type="file"/g)?.length).toBe(1);
     expect(readFileSync("src/components/bhyt-topics-panel.tsx", "utf8")).not.toContain('type="file"');
   });
 
