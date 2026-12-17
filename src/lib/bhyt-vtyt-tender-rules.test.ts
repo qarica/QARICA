@@ -89,11 +89,12 @@ describe("DVKT_SUFFIX_CODE_CHECK và EQUIP_INSPECTION_DEADLINE_2026", () => {
     expect(d.map((x) => x.item_code).sort()).toEqual(["03.1.1_TB", "37.8000.0000"]);
   });
   const eq = (attrs: Record<string, unknown>) => [{ kind: "EQUIPMENT", code: "M1", name: null, name_key: null, period: null, valid_from: null, valid_to: null, attrs }] as never;
-  it("máy nhập tay chưa có hạn kiểm định, dùng sau 31/12/2026 bị báo; có hạn, dùng trước mốc, hoặc máy từ TTBYT thì không", () => {
-    const l = line({ device_code: "M1", order_date: "2027-01-05", group_code: "1" });
+  it("máy nhập tay chưa có hạn kiểm định, dùng sau 31/12/2027 (TT 24/2026/TT-BYT) bị báo; có hạn, dùng trước mốc, hoặc máy từ TTBYT thì không", () => {
+    const l = line({ device_code: "M1", order_date: "2028-01-05", group_code: "1" });
     expect(codes(runEquipDeadlineChecks([l], eq({})))).toEqual(["EQUIP_INSPECTION_DEADLINE_2026"]);
     expect(runEquipDeadlineChecks([l], eq({ inspection_expiry: "2027-12-31" }))).toEqual([]);
-    expect(runEquipDeadlineChecks([{ ...l, order_date: "2026-12-31" }], eq({}))).toEqual([]);
+    expect(runEquipDeadlineChecks([{ ...l, order_date: "2027-12-31" }], eq({}))).toEqual([]);
+    expect(runEquipDeadlineChecks([{ ...l, order_date: "2027-01-05" }], eq({}))).toEqual([]); // mốc cũ 31/12/2026 (TT 59/2025) đã hết hiệu lực
     expect(runEquipDeadlineChecks([l], eq({ source: "medical_equipment" }))).toEqual([]);
   });
 });

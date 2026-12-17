@@ -151,6 +151,8 @@ export const DOITUONG_KCB_CODES = new Set(["1.1", "1.2", "1.3", "1.4", "1.5", "1
 /** Mã tự đến KCB ngoại trú tại cơ sở không đúng tuyến: 01/01/2025–30/6/2026 không được hưởng BHYT, từ 01/7/2026 hưởng 50% (Điều 19 NĐ 188/2025/NĐ-CP). */
 export const DOITUONG_REDUCED_BENEFIT = new Set(["1.13", "1.14", "1.18"]);
 export type XmlStandard = "3176" | "3556";
+/** MA_DOITUONG_KCB: QĐ 3556/3176 cho phép nhiều mã đối tượng đến KBCB, phân cách bằng ";" (tối đa 50 ký tự). */
+const splitDoiTuong = (v: string) => v.split(";").map((x) => x.trim()).filter(Boolean);
 const splitIcd = (v: string) => v.split(/[;,|\s]+/).map((x) => x.trim()).filter(Boolean);
 const base = (e: XmlExtras) => ({ case_ref: e.case_ref, department: e.department, item_code: e.item_code, item_name: null, order_date: e.order_date, amount_at_risk: null as number | null });
 
@@ -190,10 +192,13 @@ export function runXmlStandardChecks(extras: XmlExtras[], opts: { basicSalary?: 
     if (new3556 && kcb && kcb.length > 10) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_FIELD_TOO_LONG", issue_type: "KHAC", risk_level: "LOW", description: `MA_LOAI_KCB "${kcb}" dài ${kcb.length} ký tự, tối đa 10 (QĐ 3556).` });
     const dt = group.map((x) => x.doituong_kcb).find(Boolean) ?? null;
     chk("XML_DOITUONG_KCB_INVALID", !!dt, "Thiếu MA_DOITUONG_KCB"); chk("XML_DOITUONG_KCB_REDUCED_BENEFIT", !!dt, "Thiếu MA_DOITUONG_KCB");
-    if (dt && !DOITUONG_KCB_CODES.has(dt.trim())) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_DOITUONG_KCB_INVALID", issue_type: "KHAC", risk_level: "LOW", description: `MA_DOITUONG_KCB "${dt}" không có trong danh mục QĐ 3276/QĐ-BYT (17/10/2025). Hồ sơ từ 01/7/2025 phải trích xuất lại theo mã mới; dữ liệu trước mốc này có thể dùng mã cũ (QĐ 2010).` });
-    if (dt && DOITUONG_REDUCED_BENEFIT.has(dt.trim())) {
+    const dtCodes = dt ? splitDoiTuong(dt) : [];
+    const dtBad = dtCodes.filter((c) => !DOITUONG_KCB_CODES.has(c));
+    if (dtBad.length) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_DOITUONG_KCB_INVALID", issue_type: "KHAC", risk_level: "LOW", description: `MA_DOITUONG_KCB "${dtBad.join(";")}" (trong "${dt}") không có trong danh mục QĐ 3276/QĐ-BYT (17/10/2025). Hồ sơ từ 01/7/2025 phải trích xuất lại theo mã mới; dữ liệu trước mốc này có thể dùng mã cũ (QĐ 2010).` });
+    const dtReduced = dtCodes.filter((c) => DOITUONG_REDUCED_BENEFIT.has(c));
+    if (dtReduced.length) {
       const bhtt = group.reduce((n, x) => n + (x.t_bhtt ?? 0), 0);
-      out.push({ ...base(e), item_code: "XML1", rule_code: "XML_DOITUONG_KCB_REDUCED_BENEFIT", issue_type: "KHAC", risk_level: "MEDIUM", amount_at_risk: bhtt > 0 ? bhtt : null, description: `MA_DOITUONG_KCB ${dt}: tự đến KCB ngoại trú không đúng tuyến — từ 01/01/2025 đến 30/6/2026 không được hưởng BHYT, từ 01/7/2026 hưởng 50% chi phí (QĐ 3276/QĐ-BYT; Điều 19 NĐ 188/2025/NĐ-CP). Đối chiếu ngày khám và mức hưởng đã đề nghị.` });
+      out.push({ ...base(e), item_code: "XML1", rule_code: "XML_DOITUONG_KCB_REDUCED_BENEFIT", issue_type: "KHAC", risk_level: "MEDIUM", amount_at_risk: bhtt > 0 ? bhtt : null, description: `MA_DOITUONG_KCB ${dtReduced.join(";")}: tự đến KCB ngoại trú không đúng tuyến — từ 01/01/2025 đến 30/6/2026 không được hưởng BHYT, từ 01/7/2026 hưởng 50% chi phí (QĐ 3276/QĐ-BYT; Điều 19 NĐ 188/2025/NĐ-CP). Đối chiếu ngày khám và mức hưởng đã đề nghị.` });
     }
     // CV 8216/BHXH-CĐBHYT: cân đối chi phí, PP điều trị, hồ sơ chuyển tuyến (chỉ xét khi file có cột tương ứng).
     const pick = <K extends keyof XmlExtras>(k: K) => group.map((x) => x[k]).find((v) => v !== undefined && v !== null && v !== "") as XmlExtras[K] | undefined;
@@ -202,25 +207,28 @@ export function runXmlStandardChecks(extras: XmlExtras[], opts: { basicSalary?: 
     const conflict = complete && group.some(x => (["t_tongchi", "t_tongchi_bh", "t_bntt"] as const)
       .some(k => typeof x[k] === "number" && x[k] !== complete[k]));
     const totals = conflict ? undefined : complete;
+    const otherSrc = group.some((x) => typeof x.t_nguonkhac === "number" && x.t_nguonkhac > 0);
     const tc = totals?.t_tongchi, tbh = totals?.t_tongchi_bh, tbn = totals?.t_bntt;
-    chk("XML_TOTAL_BALANCE", !!totals, conflict ? "Các dòng cùng mã ca có số tiền mâu thuẫn" : "Thiếu bộ T_TONGCHI/T_TONGCHI_BH/T_BNTT trên cùng dòng");
+    chk("XML_TOTAL_BALANCE", !!totals && !otherSrc, otherSrc ? "Có T_NGUONKHAC > 0: công thức T_BNTT đổi theo hướng dẫn T_NGUONKHAC (QĐ 3556), chưa đánh giá được cân đối" : conflict ? "Các dòng cùng mã ca có số tiền mâu thuẫn" : "Thiếu bộ T_TONGCHI/T_TONGCHI_BH/T_BNTT trên cùng dòng");
     chk("XML_PP_DIEU_TRI_BLANK", has("pp_dieu_tri"), "File thiếu cột PP_DIEU_TRI");
-    if (typeof tc === "number" && typeof tbh === "number" && typeof tbn === "number" && Math.abs(tc - tbh - tbn) > 10)
+    if (!otherSrc && typeof tc === "number" && typeof tbh === "number" && typeof tbn === "number" && Math.abs(tc - tbh - tbn) > 10)
       out.push({ ...base(e), item_code: "XML1", rule_code: "XML_TOTAL_BALANCE", issue_type: "KHAC", risk_level: "MEDIUM", description: `T_TONGCHI ${tc.toLocaleString("vi-VN")} − T_TONGCHI_BH ${tbh.toLocaleString("vi-VN")} = ${(tc - tbh).toLocaleString("vi-VN")}, khác T_BNTT ${tbn.toLocaleString("vi-VN")} (dung sai 10đ).` });
     if (group.some((x) => x.pp_dieu_tri !== undefined) && !pick("pp_dieu_tri"))
       out.push({ ...base(e), item_code: "XML1", rule_code: "XML_PP_DIEU_TRI_BLANK", issue_type: "KHAC", risk_level: "LOW", description: "PP_DIEU_TRI (phương pháp điều trị) để trống." });
     const gct = pick("giay_chuyen_tuyen"), ndi = pick("ma_noi_di");
-    if (dt && dt.trim() === "1.3" && (!gct || !ndi))
+    if (dtCodes.includes("1.3") && (!gct || !ndi))
       out.push({ ...base(e), item_code: "XML1", rule_code: "XML_TRANSFER_IN_INCOMPLETE", issue_type: "KHAC", risk_level: "MEDIUM", description: `MA_DOITUONG_KCB 1.3 (chuyển đến) nhưng thiếu ${[!gct && "GIAY_CHUYEN_TUYEN", !ndi && "MA_NOI_DI"].filter(Boolean).join(", ")}.` });
-    else if (dt && dt.trim() !== "1.3" && group.some((x) => x.giay_chuyen_tuyen !== undefined || x.ma_noi_di !== undefined) && (gct || ndi))
-      out.push({ ...base(e), item_code: "XML1", rule_code: "XML_TRANSFER_IN_INCOMPLETE", issue_type: "KHAC", risk_level: "LOW", description: `Có ${[gct && "GIAY_CHUYEN_TUYEN", ndi && "MA_NOI_DI"].filter(Boolean).join(", ")} nhưng MA_DOITUONG_KCB là ${dt} (không phải 1.3 chuyển đến).` });
+    else if (dt && !dtCodes.includes("1.3") && group.some((x) => x.giay_chuyen_tuyen !== undefined || x.ma_noi_di !== undefined) && (gct || ndi))
+      out.push({ ...base(e), item_code: "XML1", rule_code: "XML_TRANSFER_IN_INCOMPLETE", issue_type: "KHAC", risk_level: "LOW", description: `Có ${[gct && "GIAY_CHUYEN_TUYEN", ndi && "MA_NOI_DI"].filter(Boolean).join(", ")} nhưng MA_DOITUONG_KCB là ${dt} (không phải 1.3 chuyển đến). Có thể hợp lệ: QĐ 3556 cho ghi số phiếu hẹn khám lại ở GIAY_CHUYEN_TUYEN và ghi MA_NOI_DI khi khám lại theo giấy hẹn hoặc lĩnh thuốc tại TYT xã — chỉ đối chiếu, không kết luận sai.` });
     chk("XML_TRANSFER_IN_INCOMPLETE", !!dt, "Thiếu MA_DOITUONG_KCB");
     const nden = pick("ma_noi_den"), rv = pick("ma_loai_rv");
     chk("XML_TRANSFER_OUT_MISMATCH", has("ma_noi_den") && has("ma_loai_rv"), "File thiếu cột MA_NOI_DEN hoặc MA_LOAI_RV");
     if (gct) chk("REFERRAL_ONE_YEAR_CONDITION_CHECK", has("ngay_cap_phieu_chuyen") || has("loai_phieu_chuyen"), "File thiếu cột ngày cấp/loại phiếu chuyển");
     if (group.some((x) => x.ma_noi_den !== undefined) && group.some((x) => x.ma_loai_rv !== undefined)) {
-      if (rv?.trim() === "2" && !nden) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_TRANSFER_OUT_MISMATCH", issue_type: "KHAC", risk_level: "MEDIUM", description: "MA_LOAI_RV = 2 (chuyển tuyến) nhưng MA_NOI_DEN để trống." });
-      else if (nden && rv?.trim() !== "2") out.push({ ...base(e), item_code: "XML1", rule_code: "XML_TRANSFER_OUT_MISMATCH", issue_type: "KHAC", risk_level: "MEDIUM", description: `Có MA_NOI_DEN "${nden}" nhưng MA_LOAI_RV = ${rv ?? "trống"} (không phải 2 chuyển tuyến).` });
+      // MA_LOAI_RV (QĐ 3556/3176): 2 = chuyển tuyến/chuyển cơ sở theo yêu cầu chuyên môn; 5 = chuyển tuyến/chuyển cơ sở theo yêu cầu người bệnh — cả hai đều phải có MA_NOI_DEN.
+      const rvT = rv?.trim(), isTransfer = rvT === "2" || rvT === "5";
+      if (isTransfer && !nden) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_TRANSFER_OUT_MISMATCH", issue_type: "KHAC", risk_level: "MEDIUM", description: `MA_LOAI_RV = ${rvT} (chuyển tuyến/chuyển cơ sở KBCB) nhưng MA_NOI_DEN để trống.` });
+      else if (nden && !isTransfer) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_TRANSFER_OUT_MISMATCH", issue_type: "KHAC", risk_level: "MEDIUM", description: `Có MA_NOI_DEN "${nden}" nhưng MA_LOAI_RV = ${rv ?? "trống"} (không phải 2 hoặc 5 chuyển tuyến/chuyển cơ sở KBCB).` });
     }
     // Phiếu chuyển cơ sở KBCB có giá trị 1 năm (Phụ lục III TT 01/2025/TT-BYT). Chỉ đánh giá khi file có cột ngày cấp phiếu hoặc loại phiếu.
     if (gct && group.some((x) => x.ngay_cap_phieu_chuyen !== undefined || x.loai_phieu_chuyen !== undefined)) {
@@ -249,7 +257,9 @@ export function runXmlStandardChecks(extras: XmlExtras[], opts: { basicSalary?: 
     const other = group.map((x) => x.icd_other).find(Boolean) ?? null;
     chk("XML_ICD_SEPARATOR", has("icd_secondary") || has("icd_other"), "File thiếu cột mã bệnh kèm theo");
     if (new3556 && other) R.ok("XML_ICD_OTHER_OVERLAP");
-    if (sec?.includes(",") || other?.includes(",")) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_ICD_SEPARATOR", issue_type: "KHAC", risk_level: "LOW", description: "Mã bệnh kèm theo/mã bệnh khác phải phân cách bằng dấu chấm phẩy (;), không dùng dấu phẩy (QĐ 3556)." });
+    // Chỉ chấp nhận ";" làm dấu phân cách (khoảng trắng quanh ";" được bỏ qua); dấu phẩy, "|" hoặc khoảng trắng giữa hai mã là sai.
+    const badSep = (v: string | null) => !!v && /[,|\s]/.test(v.trim().replace(/\s*;\s*/g, ";"));
+    if (badSep(sec) || badSep(other)) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_ICD_SEPARATOR", issue_type: "KHAC", risk_level: "LOW", description: "Mã bệnh kèm theo/mã bệnh khác phải phân cách bằng dấu chấm phẩy (;), không dùng dấu phẩy, dấu | hoặc khoảng trắng (QĐ 3556)." });
     if (new3556 && other) {
       const confirmed = new Set([...(main ? splitIcd(main) : []), ...(sec ? splitIcd(sec) : [])].map((c) => c.toUpperCase()));
       const dup = splitIcd(other).filter((c) => confirmed.has(c.toUpperCase()));
@@ -264,8 +274,8 @@ export function runXmlStandardChecks(extras: XmlExtras[], opts: { basicSalary?: 
     if (new3556) { if (cap === null) R.noRef("XML_COPAY_OVER_6TLCS", "Chưa có mức lương cơ sở hiệu lực"); else if (cc === null || lk === null) R.noData("XML_COPAY_OVER_6TLCS", "Thiếu T_BNCCT hoặc T_BNCCT_LK"); else R.ok("XML_COPAY_OVER_6TLCS"); }
     if (new3556 && cap !== null && cc !== null && lk !== null && cc + lk > cap) {
       const over = cc + lk - cap;
-      out.push({ ...base(e), item_code: "XML1", rule_code: "XML_COPAY_OVER_6TLCS", issue_type: "KHAC", risk_level: "HIGH", amount_at_risk: over,
-        description: `Cùng chi trả lũy kế (${(cc + lk).toLocaleString("vi-VN")}) vượt 6 tháng lương cơ sở (${cap.toLocaleString("vi-VN")}). Nếu người bệnh tham gia BHYT liên tục đủ 5 năm: T_BNCCT phải = 6 TLCS − T_BNCCT_LK và phần dư ${over.toLocaleString("vi-VN")} chuyển vào T_BHTT (QĐ 3556).` });
+      out.push({ ...base(e), item_code: "XML1", rule_code: "XML_COPAY_OVER_6TLCS", issue_type: "KHAC", risk_level: "MEDIUM", amount_at_risk: over,
+        description: `Cùng chi trả lũy kế (${(cc + lk).toLocaleString("vi-VN")}) vượt 6 tháng lương cơ sở (${cap.toLocaleString("vi-VN")}). Điều kiện "tham gia BHYT liên tục từ đủ 5 năm" KHÔNG có trong dữ liệu file, cần đối chiếu. Nếu đủ 5 năm: T_BNCCT phải = 6 TLCS − T_BNCCT_LK và phần dư ${over.toLocaleString("vi-VN")} chuyển vào T_BHTT (QĐ 3556).` });
     }
   }
   return out;
