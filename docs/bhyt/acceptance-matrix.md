@@ -374,6 +374,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | LAB_LDL_WITH_LIPID_PANEL | LDL tính cùng 3 xét nghiệm mỡ máu còn lại | — | Đối chiếu | 2 | Chờ |
 | LAB_NEED_ABO_RH_NO_SURGERY_TRANSFUSION | Định nhóm máu ABO, Rh khi không phẫu thuật và không truyền máu | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_ALPHA_CHYMOTRYPSIN_NO_EDEMA_CAUSE | Alpha chymotrypsin khi không có chấn thương, phẫu thuật, bỏng | — | Đối chiếu | 1 | Chờ |
+| LAB_NEED_AORTIC_ROOT_VALVE_NO_ROOT_DX | Ống van động mạch chủ khi ca không có ICD hẹp/hở van ĐMC kèm phồng, lóc hoặc nhiễm trùng gốc ĐMC | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_BLADDER_PRESSURE_NEURO | Đo áp lực bàng quang khi không có ICD tổn thương tủy sống/não/nứt đốt sống | 43, 44 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_BNP_NO_HEART_FAILURE_RENAL | BNP khi không đồng thời có suy tim và suy thận | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_BODY_PLETHYSMOGRAPHY_NO_DX | Đo biến đổi thể tích toàn thân khi không có ICD thần kinh/mô liên kết-phổi kẽ/COPD, giãn phế quản | 11 | Đối chiếu | 1 | Chờ |
@@ -414,6 +415,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | LAB_NEED_PIVKA_NO_LIVER_TUMOR | PIVKA khi không có khối u gan | 74 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_PRO_BNP_NO_HEART_FAILURE | Pro-BNP khi không có chẩn đoán suy tim | 83 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_PRO_GRP_NO_SCLC | Pro-GRP khi không có ung thư phổi | — | Đối chiếu | 1 | Chờ |
+| LAB_NEED_PULMONARY_VALVE_CONDUIT_NO_DX | Ống van động mạch phổi sinh học khi ca không có ICD bệnh van/thân ĐM phổi hoặc tim bẩm sinh liên quan | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_RESIN_HEMOPERFUSION_NO_POISONING | Lọc máu hấp phụ resin khi không có ICD ngộ độc | 3 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_RESPIRATORY_KINESITHERAPY_NO_CHRONIC_LUNG_DX | Vận động trị liệu hô hấp khi không có ICD bệnh phổi mạn tính | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_RF_ABLATION_NO_ARRHYTHMIA | Điều trị rối loạn nhịp bằng sóng cao tần khi không có ICD rối loạn nhịp | — | Đối chiếu | 1 | Chờ |

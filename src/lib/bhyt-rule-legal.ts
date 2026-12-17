@@ -135,6 +135,12 @@ export const RULE_LEGAL: Record<string, LegalBasis[]> = {
   LAB_NEED_COLONY_CULTURE_NO_DX: [
     { kind: "LAW", verification: "PARTIAL", source: "VBHN 17/VBHN-BYT (TT 39/2024)", clause: "Danh mục 2: nuôi cấy cụm tế bào gốc — ghép tự thân; suy tủy xương; bạch cầu mạn dòng tủy", effective_from: "2025-01-01", note: "Ánh xạ ICD D61/C92.1 do QARICA suy ra, cần xác nhận; chưa tính tiền." },
   ],
+  LAB_NEED_AORTIC_ROOT_VALVE_NO_ROOT_DX: [
+    { kind: "LAW", verification: "PARTIAL", source: "VBHN 14/VBHN-BYT (TT 04/2017, hợp nhất)", clause: "Phụ lục 01 STT 141: ống van ĐMC — phẫu thuật hở/hẹp van ĐMC có kèm phồng, lóc hoặc nhiễm trùng gốc ĐMC", effective_from: "2017-03-14", note: "Đọc văn bản gốc qua OCR; ICD ánh xạ do QARICA suy ra; chưa tính tiền." },
+  ],
+  LAB_NEED_PULMONARY_VALVE_CONDUIT_NO_DX: [
+    { kind: "LAW", verification: "PARTIAL", source: "VBHN 14/VBHN-BYT (TT 04/2017, hợp nhất)", clause: "Phụ lục 01 STT 142: ống van ĐM phổi sinh học — các bệnh lý van/thân ĐM phổi liệt kê", effective_from: "2017-03-14", note: "Đọc văn bản gốc qua OCR; ICD ánh xạ do QARICA suy ra; chưa tính tiền." },
+  ],
   REF_CARD_OUTSIDE_VALIDITY: [
     { kind: "LAW", verification: "ORIGINAL_READ", source: "NĐ 188/2025/NĐ-CP", clause: "Điều 50 khoản 4: thẻ còn giá trị khi đến khám nhưng hết hạn khi đang điều trị nội trú/ban ngày/ngoại trú → thanh toán đến khi ra viện, tối đa 15 ngày kể từ ngày thẻ hết hạn", effective_from: "2025-07-01", note: "Đã đối chiếu ảnh trang gốc (trang 50) và logic: ngày vào viện sau ngày hết hạn → báo; thẻ hết hạn giữa đợt → chỉ báo khi dịch vụ vượt 15 ngày sau hết hạn (từ 01/7/2025); thiếu ngày vào viện/loại KCB điều trị → không kết luận. Chưa xét trường hợp ra viện sớm hơn (không ảnh hưởng)." },
   ],
