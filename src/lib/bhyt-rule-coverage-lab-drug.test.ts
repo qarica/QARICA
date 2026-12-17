@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import { countAgeUnassessable, countDrugRouteUnknown, drugRouteOf, runLabDrugChecks } from "./bhyt-lab-drug-rules";
 
 // Mỗi quy tắc xét nghiệm/thuốc/VTYT/máu: một test bắt đúng + ít nhất một test không bắt nhầm.
@@ -240,6 +241,22 @@ describe("Procalcitonin: giờ thực hiện và điều kiện kết quả (VBH
     const a = T({ order_date: "2026-03-01", order_at: "2026-03-01 08:00", exec_at: "2026-03-01 08:00" });
     const b = T({ order_date: "2026-03-02", order_at: "2026-03-02 07:00" });
     expect(JSON.stringify(F([a, b]))).toContain("giờ y lệnh");
+  });
+  it("chỉ có ngày (không giờ) ở hai ngày liền kề → chưa đánh giá được 24/48 giờ, không Đạt; ngày cách ≥3 ngày → đạt", () => {
+    const R = new EvidenceRecorder();
+    const rows = [T({ order_date: "2026-03-01" }), T({ order_date: "2026-03-02" })];
+    const f = runLabDrugChecks(rows as never, R);
+    const ev = R.finalize(f as never)["LAB_PROCALCITONIN_OVER_ONCE_PER_DAY"];
+    expect(ev.insufficient).toBe(2); expect(ev.passed ?? 0).toBe(0);
+    const R2 = new EvidenceRecorder();
+    const f2 = runLabDrugChecks([T({ order_date: "2026-03-01" }), T({ order_date: "2026-03-05" })] as never, R2);
+    expect(R2.finalize(f2 as never)["LAB_PROCALCITONIN_OVER_ONCE_PER_DAY"].passed).toBe(2);
+  });
+  it("sốc nhiễm trùng (R57.2/R65.2) và cách 25 giờ → đạt mức 24 giờ; không có mã sốc → cần đối chiếu (không coi thiếu lâm sàng là đạt)", () => {
+    const a = (o: object) => T({ order_date: "2026-03-01", order_at: "2026-03-01 08:00", ...o });
+    const b = (o: object) => T({ order_date: "2026-03-02", order_at: "2026-03-02 09:00", ...o });
+    expect(F([a({ icd: "R65.2" }), b({ icd: "R65.2" })])).toBeUndefined();
+    expect(F([a({}), b({})])).toBeDefined();
   });
   it("kết quả: ghi nhận khi có, nói rõ chưa đánh giá được điều kiện ≤2 lần tham chiếu; không tính tiền", () => {
     const a = T({ order_date: "2026-03-01", order_at: "2026-03-01 08:00" });

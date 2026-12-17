@@ -37,7 +37,7 @@ export const CROSS_FAMILIES = {
 } as const satisfies Record<string, readonly string[]>;
 export type CrossFamily = keyof typeof CROSS_FAMILIES;
 /** Phát hiện cần thấy toàn file: quy tắc liên người bệnh, riêng LIMIT_EXCEEDED chỉ khi là giới hạn toàn viện (cross=true). */
-export const isCrossDraft = (d: { rule_code: string; cross?: boolean }): boolean => d.rule_code.startsWith("INTERVAL_") ? true : d.rule_code === "DRUG_SAFETY_PAIR" ? d.cross === true : (CROSS_PATIENT_RULES as readonly string[]).includes(d.rule_code) && (d.rule_code !== "LIMIT_EXCEEDED" || d.cross === true);
+export const isCrossDraft = (d: { rule_code: string; cross?: boolean }): boolean => d.rule_code.startsWith("INTERVAL_") || d.rule_code.startsWith("LAB_INTERVAL_") || d.rule_code.startsWith("CDHA_INTERVAL_") ? true : d.rule_code === "DRUG_SAFETY_PAIR" ? d.cross === true : (CROSS_PATIENT_RULES as readonly string[]).includes(d.rule_code) && (d.rule_code !== "LIMIT_EXCEEDED" || d.cross === true);
 export type Coverage = {
   statuses: readonly ResultStatus[];
   rules_total: number;

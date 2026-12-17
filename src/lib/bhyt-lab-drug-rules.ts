@@ -70,10 +70,14 @@ const INTERVALS: Interval[] = [
   { id: "RANIBIZUMAB_28D", label: "Lucentis/ranibizumab tiêm lại dưới 28 ngày", days: 28, test: (k) => /lucentis|ranibizumab/.test(k), basis: "Hướng dẫn sử dụng: khoảng cách hai liều tiêm cùng một mắt tối thiểu 4 tuần (chuyên đề thuốc)", across: "case", side: eyeSide },
 ];
 
-/** Tên dịch vụ đã được thư viện quy tắc (INTERVALS ở trên) kiểm khoảng cách MÀ KHÔNG phụ thuộc ICD. Dùng để quy tắc chuyên đề khoảng cách theo cấu hình tổ chức (INTERVAL_*) không báo trùng cùng dòng (một nguồn sự thật). Quy tắc phụ thuộc ICD (men gan, CBC mạn tính, creatinin, thận nhân tạo, AFP...) KHÔNG nằm trong tập này vì có ca quy tắc mã không áp dụng mà cấu hình chuyên đề vẫn áp dụng. */
-export const labIntervalNameCovered = (name: string | null | undefined): boolean => {
+/**
+ * Dòng CÓ THỂ thuộc một quy tắc LAB_INTERVAL_* (theo tên dịch vụ, bỏ qua điều kiện ICD của ca). Máy chủ dùng để đưa dòng vào phân vùng theo người bệnh
+ * (khoảng cách liên hồ sơ phải thấy mọi đợt của người bệnh dù các đợt nằm ở nhiều lô import). Tập hợp là cận trên: lấy hợp kết quả `test` qua các ngữ cảnh ICD đại diện.
+ */
+const INTERVAL_ICD_CTX: string[][] = [[], ["E11"], ["I10"], ["N18.5"], ["E11", "N18.5"], ["N10"], ["C22"]];
+export const labIntervalMayApply = (name: string | null | undefined): boolean => {
   const k = normHeader(name ?? "");
-  return !!k && INTERVALS.some((i) => ["LIPID_PANEL_60D", "HBV_VIRAL_LOAD_90D", "HCV_VIRAL_LOAD_140D", "HBA1C_90D", "URIC_ACID_90D", "PALONOSETRON_7D", "RANIBIZUMAB_28D"].includes(i.id) && i.test(k, []));
+  return !!k && INTERVALS.some((i) => INTERVAL_ICD_CTX.some((c) => i.test(k, c)));
 };
 
 // ---------- Cần có bệnh/thuốc/dịch vụ đi kèm trong ca ----------
@@ -707,7 +711,20 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
     // Procalcitonin: tối đa 01 lần/24 giờ (sốc nhiễm trùng) hoặc 01 lần/48 giờ (nhiễm trùng nặng). KHÔNG mặc định số lượng = 1 khi thiếu; không suy giờ khi chỉ có ngày.
     // (a) Cùng ngày y lệnh có tổng số lượng (chỉ các dòng CÓ số lượng) > 1 → vượt chắc chắn cả hai mức.
     // (b) Hai lần có giờ y lệnh: cách < 24 giờ → vượt cả hai mức; 24–<48 giờ → chỉ vượt nếu là nhiễm trùng nặng (không có mã sốc nhiễm trùng R57.2) → cần đối chiếu.
-    for (const x of keyed) if (/procalcitonin/.test(x.k)) { if (!x.l.order_date) R.noData("LAB_PROCALCITONIN_OVER_ONCE_PER_DAY", "Thiếu ngày y lệnh"); else if (x.l.quantity === null || x.l.quantity === undefined) R.noData("LAB_PROCALCITONIN_OVER_ONCE_PER_DAY", "Thiếu số lượng (chỉ xét theo giờ y lệnh nếu có)"); else R.ok("LAB_PROCALCITONIN_OVER_ONCE_PER_DAY"); }
+    {
+      // Giờ dùng để tính 24/48 giờ: giờ THỰC HIỆN khi mọi dòng PCT có đủ; nếu không dùng giờ Y LỆNH cho mọi dòng (không trộn hai loại giờ). Dòng chỉ có ngày (không giờ) ở ngày liền kề dòng khác KHÔNG xác định được khoảng 24/48 giờ → chưa đánh giá được, không coi là đạt.
+      const pctAll = keyed.filter((x) => /procalcitonin/.test(x.k));
+      const withDay = pctAll.filter((x) => x.l.order_date);
+      const hasExecAll = withDay.length > 0 && withDay.every((x) => hourStamp(x.l.exec_at) !== null);
+      const hourOf = (l: ReviewLine) => hourStamp(hasExecAll ? l.exec_at : l.order_at);
+      const dayN = (d: string) => Math.floor(Date.parse(`${d.slice(0, 10)}T00:00:00Z`) / 86_400_000);
+      for (const x of pctAll) {
+        if (!x.l.order_date) R.noData("LAB_PROCALCITONIN_OVER_ONCE_PER_DAY", "Thiếu ngày y lệnh");
+        else if (x.l.quantity === null || x.l.quantity === undefined) R.noData("LAB_PROCALCITONIN_OVER_ONCE_PER_DAY", "Thiếu số lượng (chỉ xét theo giờ nếu có)");
+        else if (hourOf(x.l) === null && withDay.some((y) => y.l !== x.l && Number.isFinite(dayN(y.l.order_date!)) && Math.abs(dayN(y.l.order_date!) - dayN(x.l.order_date!)) >= 1 && Math.abs(dayN(y.l.order_date!) - dayN(x.l.order_date!)) <= 2)) R.noData("LAB_PROCALCITONIN_OVER_ONCE_PER_DAY", "Thiếu giờ thực hiện/giờ y lệnh: khoảng cách 24/48 giờ giữa các ngày liền kề chưa đánh giá được");
+        else R.ok("LAB_PROCALCITONIN_OVER_ONCE_PER_DAY");
+      }
+    }
     const pctLines = keyed.filter((x) => /procalcitonin/.test(x.k) && x.l.order_date);
     if (pctLines.length) {
       const byDay = new Map<string, ReviewLine[]>();
@@ -718,7 +735,7 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
       const basisTxt = useExec ? "giờ thực hiện" : "giờ y lệnh (file không đủ giờ thực hiện)";
       const resultTxt = (l: ReviewLine) => (l.result_value !== null && l.result_value !== undefined ? ` Kết quả ghi nhận ${l.result_value}; file không có giá trị tham chiếu nên chưa đánh giá điều kiện “PCT ≤ 2 lần giá trị tham chiếu và hết dấu hiệu chỉ định”.` : " Chưa có kết quả/giá trị tham chiếu nên chưa đánh giá điều kiện “PCT ≤ 2 lần giá trị tham chiếu”.");
       const timed = pctLines.map((x) => ({ l: x.l, t: hourStamp(useExec ? x.l.exec_at : x.l.order_at) })).filter((x): x is { l: ReviewLine; t: number } => x.t !== null).sort((p, q) => p.t - q.t);
-      const shock = codes.some((c) => icdMatches(c, "R57.2"));
+      const shock = codes.some((c) => icdMatches(c, "R57.2") || icdMatches(c, "R65.2")); // sốc nhiễm trùng; "nhiễm trùng nặng" không suy được từ ICD → cần hồ sơ
       const flagged = new Set<string>();
       for (let i = 1; i < timed.length; i++) {
         const gapH = (timed[i].t - timed[i - 1].t) / 3600000;

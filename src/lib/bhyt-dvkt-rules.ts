@@ -253,6 +253,17 @@ function reviewRespiratory(g: ReviewLine[], R: EvidenceRecorder, out: FindingDra
   }
 }
 
+/**
+ * Vị trí giải phẫu của dòng tiêm khớp/gân, rút từ TÊN dịch vụ (không đồng nhất với mã dịch vụ: cùng một vị trí có thể có nhiều mã — vd có/không hướng dẫn siêu âm — và một mã có thể phục vụ cả hai bên).
+ * Trả { site, side }: site = phần tên sau "tiêm khớp/gân/điểm bám gân", đã bỏ cụm "dưới hướng dẫn…"/ghi chú trong ngoặc; side = "p"|"t"|null (phải/trái, chỉ khi tên ghi rõ). site rỗng → không xác định vị trí.
+ */
+export function jointSiteOf(normName: string): { site: string; side: "p" | "t" | null } {
+  let t = normName.replace(/\(.*?\)/g, " ").replace(/duoi huong dan.*$/, " ").replace(/^tiem (khop|gan|diem bam gan)\s*/, "");
+  const side = /\b(ben )?phai\b/.test(t) ? "p" : /\b(ben )?trai\b/.test(t) ? "t" : null;
+  t = t.replace(/\b(ben )?(phai|trai)\b/g, " ").replace(/\s+/g, " ").trim();
+  return { site: t, side };
+}
+
 export const CASE_CAP_RULES = [
   { code: "DVKT_BURN_BATH_OVER_CASE_CAP", label: "Tắm điều trị bỏng nhiều lần — kiểm tra phân loại vết bỏng", cap: 1, name: /^tam dieu tri (benh nhan )?bong\b/, topic: "3.74" },
   { code: "DVKT_WHIRLPOOL_OVER_CASE_CAP", label: "Điều trị bằng bồn xoáy/bể sục quá 05 lần/lượt KCB", cap: 5, name: /^dieu tri bang (bon xoay|be suc)\b|^(bon xoay|be suc)\b/, topic: "3.79" },
@@ -574,7 +585,13 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder, inter
       const hit = keyed.filter((x) => r.name.test(x.k));
       const { sum, known } = qtyKnown(hit.map((x) => x.l));
       const cogAmbiguous = r.code === "DVKT_COGNITIVE_TRAINING_OVER_CAP" && hit.length > 0 && hit.every((x) => lineAge(x.l) === null) && sum > 10 + 1e-9 && sum <= r.cap + 1e-9;
-      for (const x of hit) { if (qtyOf(x.l) === null) R.noData(r.code, "Thiếu số lượng"); else if (cogAmbiguous) R.noData(r.code, "Thiếu ngày sinh/tuổi: ngưỡng 10 lần (từ đủ 6 tuổi) hay 15 lần (dưới 6 tuổi) chưa xác định"); else R.ok(r.code); }
+      // Tiêm khớp (DM2 mục 13): điều kiện "1 mũi/vị trí" cần vị trí (và bên) xác định từ tên dịch vụ; không xác định được → chưa đánh giá được điều kiện này (không coi là đạt).
+      const jointSites = r.code === "DVKT_JOINT_INJECTION_OVER_CASE_CAP" ? new Map<ReviewLine, { key: string | null; certain: boolean }>() : null;
+      if (jointSites) {
+        const per = new Map<string, number>();
+        for (const x of hit) { const js = jointSiteOf(x.k); const key = js.site ? `${js.site}|${js.side ?? ""}` : null; (key ? per.set(key, (per.get(key) ?? 0) + 1) : 0); jointSites.set(x.l, { key, certain: !!js.site && (js.side !== null) }); }
+      }
+      for (const x of hit) { if (qtyOf(x.l) === null) R.noData(r.code, "Thiếu số lượng"); else if (jointSites && (() => { const j = jointSites.get(x.l)!; return !j.key || (!j.certain && (qtyOf(x.l)! > 1 || hit.filter((y) => jointSites.get(y.l)!.key === j.key).length > 1)); })()) R.noData(r.code, "Không xác định được vị trí/bên của tiêm khớp từ tên dịch vụ nên chưa đánh giá được điều kiện 1 mũi/vị trí/đợt (mục 13)"); else if (cogAmbiguous) R.noData(r.code, "Thiếu ngày sinh/tuổi: ngưỡng 10 lần (từ đủ 6 tuổi) hay 15 lần (dưới 6 tuổi) chưa xác định"); else R.ok(r.code); }
       // DM2 mục 26 (VBHN 17 tr.35): từ đủ 6 tuổi tối đa 10 lần/lượt; dưới 6 tuổi tối đa 15 lần/lượt. Có tuổi → dùng đúng ngưỡng; thiếu tuổi → chỉ kết luận khi > 15, vùng 10–15 là chưa đánh giá được.
       if (r.code === "DVKT_COGNITIVE_TRAINING_OVER_CAP" && hit.length) {
         const ages = hit.map((x) => lineAge(x.l)).filter((a): a is number => a !== null);
@@ -587,11 +604,11 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder, inter
         for (const x of hit) { const d = (x.l.exec_date ?? x.l.order_date ?? "").slice(0, 10); if (!d) continue; (byDay.get(d) ?? byDay.set(d, new Set()).get(d)!).add(x.l.item_code.toLowerCase()); }
         for (const [d, codes] of byDay) if (codes.size > 2) for (const x of hit) if ((x.l.exec_date ?? x.l.order_date ?? "").slice(0, 10) === d) out.push(mk(x.l, r.code, "LOW", `Tập ADL: ${codes.size} dịch vụ kỹ thuật ADL trong ngày ${d}, tối đa không quá 02 DVKT/ngày (DM2 mục 27, VBHN 17 tr.35). Cần đối chiếu hồ sơ, chưa xác định tiền.`, null));
       }
-      // DM2 mục 13 (VBHN 17 tr.34): mỗi đợt tối đa 3 vị trí VÀ mỗi vị trí tối đa 1 mũi. Cùng mã dịch vụ (cùng khớp/gân) > 1 mũi trong một hồ sơ → cần đối chiếu (không thanh toán nếu cùng vị trí > 1 mũi/đợt). Khi tổng đã vượt 3 thì phát hiện trần bên dưới đã bao phủ, không báo thêm trên cùng dòng.
-      if (r.code === "DVKT_JOINT_INJECTION_OVER_CASE_CAP" && sum <= r.cap + 1e-9) {
-        const bySite = new Map<string, ReviewLine[]>();
-        for (const l of known) (bySite.get(l.item_code.toLowerCase()) ?? bySite.set(l.item_code.toLowerCase(), []).get(l.item_code.toLowerCase())!).push(l);
-        for (const [, ls] of bySite) { const q = ls.reduce((n, l) => n + (l.quantity as number), 0); if (q > 1 + 1e-9) for (const l of ls) out.push(mk(l, r.code, "LOW", `Tiêm khớp/gân: cùng một vị trí (cùng mã dịch vụ) ghi nhận ${q} mũi trong hồ sơ; VBHN 17 DM2 mục 13 quy định mỗi vị trí tối đa 1 mũi/đợt điều trị. Cần xác minh các mũi thuộc cùng một đợt hay khác đợt (hệ thống không tự tách đợt); chưa xác định tiền.`, null)); }
+      // DM2 mục 13 (VBHN 17 tr.34): mỗi đợt tối đa 3 vị trí VÀ mỗi vị trí tối đa 1 mũi. Vị trí lấy từ TÊN dịch vụ (không từ mã). Chỉ kết luận khi vị trí và bên xác định; "đợt điều trị" được xem là một hồ sơ (MA_LK) — cần xác minh. Khi tổng đã vượt 3 thì phát hiện trần bên dưới đã bao phủ.
+      if (jointSites && sum <= r.cap + 1e-9) {
+        const by = new Map<string, ReviewLine[]>();
+        for (const l of known) { const j = jointSites.get(l)!; if (j.key && j.certain) (by.get(j.key) ?? by.set(j.key, []).get(j.key)!).push(l); }
+        for (const [, ls] of by) { const q = ls.reduce((n, l) => n + (l.quantity as number), 0); if (q > 1 + 1e-9) for (const l of ls) out.push(mk(l, r.code, "LOW", `Tiêm khớp/gân: cùng một vị trí và bên (theo tên dịch vụ) ghi nhận ${q} mũi trong hồ sơ; VBHN 17 DM2 mục 13 quy định mỗi vị trí tối đa 1 mũi/đợt điều trị. Cần xác minh các mũi thuộc cùng một đợt hay khác đợt (hệ thống xem một hồ sơ là một đợt); chưa xác định tiền.`, null)); }
       }
       if (sum > r.cap + 1e-9) for (const l of known) out.push(mk(l, r.code, "LOW", `${r.label}: ghi nhận ${sum} trong ca (chuyên đề ${r.topic}). ${capNotes[r.topic]} Chỉ cần đối chiếu hồ sơ, chưa xác định tiền.`, null));
     }
