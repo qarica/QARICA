@@ -316,6 +316,13 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext, r
 
 /** Tham chiếu còn thiếu khiến một nhóm quy tắc không đánh giá được (để báo REFERENCE_MISSING thay vì im lặng coi là đạt). */
 export type ReferenceGap = { rule_codes: string[]; reason: string };
+/** Bỏ khỏi danh sách "thiếu danh mục tham chiếu" các quy tắc tổ chức đã tắt; nhóm không còn quy tắc nào đang bật thì bỏ hẳn. */
+export function dropDisabledGaps(gaps: ReferenceGap[], settings: { rule_code: string; enabled: boolean }[] | null | undefined): ReferenceGap[] {
+  const off = new Set((settings ?? []).filter((s) => s.enabled === false).map((s) => s.rule_code));
+  if (!off.size) return gaps;
+  return gaps.map((g) => ({ ...g, rule_codes: g.rule_codes.filter((c) => !off.has(c)) })).filter((g) => g.rule_codes.length > 0);
+}
+
 export function referenceGaps(lines: ReviewLine[], ref: ReferenceContext): ReferenceGap[] {
   const gaps: ReferenceGap[] = [];
   const by = (kind: string) => ref.items.filter((i) => i.kind === kind);
