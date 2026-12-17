@@ -1220,3 +1220,6 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .bhyt-why.internal { opacity: .75; }
 .bhyt-why details > summary { cursor: pointer; font-size: .85em; color: var(--text-secondary, #64748b); }
 .bhyt-explain .chip-row { display: flex; flex-wrap: wrap; gap: 4px; }
+/* Lô cần giải trình: bảng ngắn trên màn chính; ô hạn trả BHXH trong dòng mô tả lô. */
+.bhyt-due table td, .bhyt-due table th { white-space: nowrap; }
+.bhyt-due-edit { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }

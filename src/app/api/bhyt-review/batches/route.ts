@@ -16,18 +16,22 @@ export async function GET(request: Request) {
   if (!ctx.scope.all) return NextResponse.json({ ok: true, batches: [] });
   const id = clean(new URL(request.url).searchParams.get("id"));
   let batches: any[];
-  const loadBatches = (withReport: boolean) => fetchAllRows<any>("danh sách lô nhập", (x, y) => ctx.admin.from("bhyt_import_batches").select(withReport ? "id,kind,label,period,source_file,object_type,rows_checked,created_at,run_report" : "id,kind,label,period,source_file,object_type,rows_checked,created_at").eq("organization_id", ctx.organizationId).order("created_at", { ascending: false }).order("id").range(x, y));
+  const BASE_COLS = "id,kind,label,period,source_file,object_type,rows_checked,created_at";
+  const loadBatchCols = (cols: string) => fetchAllRows<any>("danh sách lô nhập", (x, y) => ctx.admin.from("bhyt_import_batches").select(cols).eq("organization_id", ctx.organizationId).order("created_at", { ascending: false }).order("id").range(x, y));
+  const loadBatches = (withReport: boolean) => fetchAllRows<any>("danh sách lô nhập", (x, y) => ctx.admin.from("bhyt_import_batches").select(withReport ? `${BASE_COLS},run_report` : BASE_COLS).eq("organization_id", ctx.organizationId).order("created_at", { ascending: false }).order("id").range(x, y));
   // run_report chỉ có sau khi áp migration 20261213000005; chưa có → tải lại không cột đó (lô cũ vẫn hiển thị).
-  try { try { batches = await loadBatches(true); } catch { batches = await loadBatches(false); } }
+  // Hạn trả BHXH (response_due_date) chỉ có sau migration 20261217000003; chưa có → bỏ cột đó, lô vẫn hiển thị.
+  try { try { batches = await loadBatchCols(`${BASE_COLS},run_report,response_due_date`); } catch { try { batches = await loadBatches(true); } catch { batches = await loadBatches(false); } } }
   catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : "Không tải được danh sách lô nhập." }, { status: 400 }); }
   const counts = await Promise.all(batches.map(async (b) => { const { count } = await ctx.admin.from("bhyt_review_findings").select("id", { count: "exact", head: true }).eq("organization_id", ctx.organizationId).eq("batch_id", b.id); return count ?? 0; }));
   // Số dòng file gốc có phát hiện (mỗi dòng gom mọi phát hiện của nó) — con số hiện trên sổ khi xem theo dòng.
   const lineCounts = await Promise.all(batches.map(async (b, i) => {
     if (!counts[i]) return 0;
-    try { const rs = await fetchAllRows<any>("dòng của lô", (x, y) => ctx.admin.from("bhyt_review_findings").select("id,batch_id,line_id,case_ref,item_code,review_date").eq("organization_id", ctx.organizationId).eq("batch_id", b.id).order("id").range(x, y)); return groupByLine(rs).length; }
+    try { const rs = await fetchAllRows<any>("dòng của lô", (x, y) => ctx.admin.from("bhyt_review_findings").select("id,batch_id,line_id,case_ref,item_code,review_date,status").eq("organization_id", ctx.organizationId).eq("batch_id", b.id).order("id").range(x, y)); const gs = groupByLine(rs); return { lines: gs.length, open: gs.filter((g) => g.rows.some((r: any) => r.status === "OPEN")).length }; }
     catch { return null; }
   }));
-  const out = batches.map((b, i) => ({ ...b, finding_count: counts[i], line_count: lineCounts[i] }));
+  // open_line_count: số dòng còn ít nhất một lỗi "Mới phát hiện" (chưa giải trình/chưa xử lý) — để biết lô nào còn việc.
+  const out = batches.map((b, i) => { const lc = lineCounts[i]; return { ...b, finding_count: counts[i], line_count: lc === 0 ? 0 : lc?.lines ?? null, open_line_count: lc === 0 ? 0 : lc?.open ?? null }; });
   // Nhóm lỗi trong một lô (mỗi sheet BHXH / mỗi quy tắc là một nhóm), theo thứ tự dòng đầu tiên của nhóm trong file.
   let groups: { rule_code: string | null; n: number; amount: number; first_row: number }[] | undefined;
   if (id) {
@@ -68,6 +72,18 @@ export async function PATCH(request: Request) {
   if (!ctx.ok) return ctx.response;
   const b = await request.json().catch(() => ({}));
   const id = clean(b.id);
+  // Đặt/xóa hạn trả file giải trình cho BHXH của lô (ngày theo công văn/biên bản; để trống nếu chưa có).
+  if (b.response_due_date !== undefined) {
+    const id0 = clean(b.id);
+    const due = b.response_due_date === null || b.response_due_date === "" ? null : clean(b.response_due_date);
+    if (!id0 || (due !== null && !/^\d{4}-\d{2}-\d{2}$/.test(due))) return NextResponse.json({ error: "Ngày hạn trả không hợp lệ." }, { status: 400 });
+    const { data: old } = await ctx.admin.from("bhyt_import_batches").select("id,response_due_date").eq("id", id0).eq("organization_id", ctx.organizationId).maybeSingle();
+    if (!old) return NextResponse.json({ error: "Không tìm thấy lô nhập, hoặc máy chủ chưa có cột hạn trả (chưa cập nhật cơ sở dữ liệu)." }, { status: 404 });
+    const { error } = await ctx.admin.from("bhyt_import_batches").update({ response_due_date: due }).eq("id", id0).eq("organization_id", ctx.organizationId);
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    await bhytAudit(ctx.admin, ctx.user.id, id0, "BHYT_BATCH_DUE_DATE", { response_due_date: old.response_due_date ?? null }, { response_due_date: due }, "Đặt hạn trả file giải trình cho BHXH.");
+    return NextResponse.json({ ok: true });
+  }
   const hasRows = b.rows_checked !== undefined && b.rows_checked !== null;
   const rows = Math.floor(Number(b.rows_checked));
   if (!id || (hasRows && (!Number.isFinite(rows) || rows < 0)) || (!hasRows && !(b.integrity && typeof b.integrity === "object"))) return NextResponse.json({ error: "Dữ liệu không hợp lệ." }, { status: 400 });

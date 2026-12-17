@@ -20,6 +20,7 @@ const EXPECTED: Record<string, Record<string, Perm>> = {
   "dashboard/route.ts": { GET: "bhyt_review.view" },
   "department-codes/route.ts": { GET: "bhyt_review.view", PUT: "bhyt_review.manage" },
   "explain-file/route.ts": { GET: "bhyt_review.view" },
+  "explain-templates/route.ts": { GET: "bhyt_review.view", POST: "bhyt_review.manage", DELETE: "bhyt_review.manage" },
   "export/route.ts": { GET: "bhyt_review.view" },
   "import/route.ts": { POST: "bhyt_review.manage" },
   "limits/route.ts": { GET: "bhyt_review.view", PUT: "bhyt_review.manage" },
