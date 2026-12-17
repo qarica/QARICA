@@ -23,7 +23,8 @@ describe("công thức tiền vượt số lần/ngày — kỳ vọng tính đ�
     const f = runDvktChecks(ls as never).filter((x) => x.rule_code === "DVKT_OBSTETRIC_MONITOR_REPEAT");
     const g = guardAmounts(f, ls as never);
     expect(g.exceeded).toBe(0);
-    expect(g.drafts.map((d) => d.amount_at_risk).sort()).toEqual([100, 100]);
+    // W1-g1a: mốc 1 lần/ngày chưa có căn cứ gốc (VBHN 17 không quy định) → không xác định tiền; guard không được xóa/đổi thành số khác.
+    expect(g.drafts.map((d) => d.amount_at_risk)).toEqual([null, null]);
   });
 });
 

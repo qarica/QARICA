@@ -155,5 +155,7 @@ export function runPtttCdhaChecks(lines: ReviewLine[], rec?: EvidenceRecorder): 
 
   const uniq = new Map<string, FindingDraft>();
   for (const f of out) { const k = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}`; if (!uniq.has(k)) uniq.set(k, f); }
-  return [...uniq.values()];
+  // Căn cứ của các quy tắc này là chuyên đề/định mức chưa đối chiếu được văn bản gốc (hoặc có ngoại lệ chưa kiểm được): chỉ cảnh báo, không xác định tiền.
+  return [...uniq.values()].map((f) => (NO_MONEY_RULES.test(f.rule_code) ? { ...f, amount_at_risk: null } : f));
 }
+const NO_MONEY_RULES = /^(PTTT_ENDODONTIC_NO_XRAY|CDHA_US_AFTER_DELIVERY|CDHA_CT_CONTRAST_WITHOUT_DRUG|CDHA_INTERVAL_.+)$/;

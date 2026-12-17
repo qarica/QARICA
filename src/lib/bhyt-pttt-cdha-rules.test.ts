@@ -19,7 +19,8 @@ describe("PL4 PTTT", () => {
     expect(rules([L("Bơm rửa phế quản"), L("Nội soi phế quản ống mềm")])).toContain("DVKT_PAIR_BRONCHIAL_LAVAGE_WITH_BRONCHOSCOPY");
     expect(rules([L("Thận nhân tạo cấp cứu"), L("Đặt catheter tĩnh mạch trung tâm")])).toContain("DVKT_PAIR_EMERGENCY_DIALYSIS_WITH_VENOUS_CATHETER");
     expect(rules([L("Đặt catheter động mạch"), L("Thận nhân tạo cấp cứu")])).not.toContain("DVKT_PAIR_EMERGENCY_DIALYSIS_WITH_VENOUS_CATHETER");
-    expect(rules([L("Lập trình máy tạo nhịp tim"), L("Điện tim thường")])).toContain("DVKT_PAIR_PACEMAKER_PROGRAMMING_WITH_ECG");
+    const at = { admit_date: "2026-03-01", order_at: "2026-03-01T08:00:00" }; // DM2 mục 104: cùng thời điểm chỉ định (W1-g1a)
+    expect(rules([L("Lập trình máy tạo nhịp tim", at), L("Điện tim thường", at)])).toContain("DVKT_PAIR_PACEMAKER_PROGRAMMING_WITH_ECG");
   });
   it("nhiều phẫu thuật cùng ngày: dịch vụ thứ hai tính 100% bị báo, tính 50% thì không", () => {
     const base = [L("Phẫu thuật cắt túi mật", { item_code: "A", amount: 900, pay_ratio: 100, group_code: "8" })];

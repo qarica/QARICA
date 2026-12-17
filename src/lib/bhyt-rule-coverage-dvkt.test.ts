@@ -99,7 +99,7 @@ describe("DVKT cặp không thanh toán đồng thời — mỗi cặp một tes
   it("DVKT_CHEST_DRAIN_REPEAT", () => {
     const f = run([L("Hút dẫn lưu màng phổi áp lực âm liên tục", { quantity: 3, unit_price: 100, amount: 300 })]).filter((x) => x.rule_code === "DVKT_CHEST_DRAIN_REPEAT");
     expect(f.length).toBe(1);
-    expect(f[0].amount_at_risk).toBe(200);
+    expect(f[0].amount_at_risk).toBeNull(); // W1-g1a: mốc 1 lần/ngày chưa có căn cứ gốc → không tiền
     expect(run([L("Hút dẫn lưu màng phổi áp lực âm liên tục", { quantity: 1 })]).map((x) => x.rule_code)).not.toContain("DVKT_CHEST_DRAIN_REPEAT");
     // Hai dòng khác ngày, mỗi ngày 1 lần → không bắt.
     expect(run([L("Hút dẫn lưu màng phổi áp lực âm", { order_date: "2026-12-10" }), L("Hút dẫn lưu màng phổi áp lực âm", { order_date: "2026-12-11" })]).map((x) => x.rule_code)).not.toContain("DVKT_CHEST_DRAIN_REPEAT");

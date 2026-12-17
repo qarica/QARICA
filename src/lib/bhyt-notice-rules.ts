@@ -18,6 +18,8 @@ export const NOTICE_RULE_LABEL = {
   UTEROTONIC_WITH_NORMAL_DELIVERY: "Thuốc co hồi tử cung kê riêng cùng đỡ đẻ thường",
   ICD_Z_PAID_BY_BHYT: "Mã ICD nhóm Z (khám sàng lọc/sức khỏe) thanh toán BHYT",
 } as const;
+/** Quy tắc có căn cứ là chuyên đề/quy trình/công văn chưa đối chiếu được bản gốc: chỉ cảnh báo, không xác định tiền. */
+const NO_MONEY = new Set<string>(["ENDOSCOPY_DIAG_WITH_INTERVENTION", "SINUS_SURGERY_WITH_NASAL_POLYP", "ENT_ENDOSCOPY_WITH_EAR_WAX", "THYROID_US_WITH_NECK_US", "HD_WITH_HDF_SAME_DAY", "HD_AND_HDF_SAME_MONTH", "DENGUE_NS1_AND_ANTIBODY"]);
 export type NoticeRuleCode = keyof typeof NOTICE_RULE_LABEL;
 
 const k = (l: ReviewLine) => normHeader(`${l.item_name ?? ""}`); // giữ cả phần trong ngoặc (khác nameKey)
@@ -56,7 +58,7 @@ export function runNoticeChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Fi
   const dated = (c: string, l: ReviewLine) => { if (l.order_date) R.ok(c); else R.noData(c, "Thiếu ngày y lệnh để xét cùng ngày"); };
   const mk = (l: ReviewLine, rule_code: NoticeRuleCode, risk: "LOW" | "MEDIUM" | "HIGH", description: string): FindingDraft => ({
     line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, rule_code, issue_type: "CAN_LAM_SANG_LAP", risk_level: risk, item_code: l.item_code, item_name: l.item_name,
-    order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: amountOf(l), description,
+    order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: NO_MONEY.has(rule_code) ? null : amountOf(l), description,
   });
   const byCase = new Map<string, ReviewLine[]>();
   for (const l of lines) { const key = l.case_ref.toLowerCase(); byCase.set(key, [...(byCase.get(key) ?? []), l]); }
