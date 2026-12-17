@@ -325,6 +325,8 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   async function saveHandle() {
     if (!handle) return;
     if (handle.status === "CLOSED" && !window.confirm("Đóng ca? Ca đã đóng không đổi trạng thái được nữa.")) return;
+    // Nội dung này được ghi vào cột "Nội dung giải trình" của file trả BHXH, nên “Đã giải trình” phải có nội dung.
+    if (handle.status === "EXPLAINED" && !handle.note.trim()) { setMsg({ tone: "error", text: "Cần ghi nội dung giải trình: nội dung này sẽ được ghi vào cột giải trình khi tải file trả BHXH." }); return; }
     setBusy(true); setMsg(null);
     // Xử lý cả dòng: cùng trạng thái + ghi chú cho mọi phát hiện chưa đóng của dòng (mỗi phát hiện vẫn được kiểm tra và ghi nhật ký riêng).
     let done = 0;
@@ -360,6 +362,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [assignDept, setAssignDept] = useState("");
   const [bulkPlan, setBulkPlan] = useState<{ preview: string; skipped_by_source: number; action: "SEND" | "SET_STATUS" | "ASSIGN_DEPARTMENT"; affected: number; amount: number; skipped_no_department: number } | null>(null);
   async function runBulk(action: "SEND" | "SET_STATUS" | "ASSIGN_DEPARTMENT", dry: boolean) {
+    if (action === "SET_STATUS" && bulkStatus === "EXPLAINED" && !bulkNote.trim()) { setMsg({ tone: "error", text: "Cần ghi nội dung giải trình chung: nội dung này sẽ được ghi vào cột giải trình khi tải file trả BHXH." }); return; }
     setBusy(true); setMsg(null);
     try {
       const j = await call("/api/bhyt-review/bulk", "POST", { action, dry, preview: dry ? undefined : bulkPlan?.preview, filters: Object.fromEntries(filterParams()), due_date: bulkDue || undefined, status: bulkStatus, note: bulkNote, department_id: assignDept || undefined });
@@ -692,7 +695,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
               <div className="form-grid">
                 <label><span>Trạng thái</span><select value={handle.status} onChange={(e) => setHandle({ ...handle, status: e.target.value as FindingStatus })}>{ALLOWED_STATUSES[rowSource(handle.row)].map((s) => <option key={s} value={s}>{statusLabelFor(rowSource(handle.row), s)}</option>)}</select></label>
                 <div className="chip-row">{NOTE_TEMPLATES.map((t) => <button type="button" key={t.label} className="button small secondary" onClick={() => setHandle({ ...handle, note: t.text })}>{t.label}</button>)}</div>
-                <label><span>Ghi chú xử lý {handle.status !== "OPEN" && handle.status !== "EXPLAINED" ? "*" : ""}</span><textarea rows={3} value={handle.note} onChange={(e) => setHandle({ ...handle, note: e.target.value })} /></label>
+                <label><span>{handle.status === "EXPLAINED" ? "Nội dung giải trình * (ghi vào cột cuối của file trả BHXH)" : `Ghi chú xử lý ${handle.status !== "OPEN" ? "*" : ""}`}</span><textarea rows={3} value={handle.note} onChange={(e) => setHandle({ ...handle, note: e.target.value })} /></label>
               </div>
             </div>
             <div className="modal-footer"><button type="button" className="button secondary" onClick={() => setHandle(null)}>Hủy</button><button type="button" className="button primary" disabled={busy} onClick={saveHandle}>Lưu</button></div>
