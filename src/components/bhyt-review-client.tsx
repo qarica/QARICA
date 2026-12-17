@@ -222,7 +222,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
           setProgress(`Đang kiểm tra các quy tắc liên người bệnh trên toàn file… (${k + 1}/${requests.length})`);
           const j = await sendChunk(0, { ...rq, skipped: k === 0 ? skipped.length : undefined, part: { k, total: requests.length } }); const lines = agg.lines; merge(j); agg.lines = lines; ledger.record("cross", k); // dòng đã đếm ở các phần; lượt này chỉ thêm phát hiện/độ phủ
         }
-        if (skipped.length && !requests.length && agg.coverage) agg.coverage.insufficient_data = [...(agg.coverage.insufficient_data ?? []), { key: "cross_family_skipped", count: skipped.length, reason: `Nhóm quy tắc liên người bệnh chưa đánh giá được toàn file: ${skipped.map((x) => x.reason).slice(0, 3).join("; ")}.` }];
+        if (skipped.length && agg.coverage) agg.coverage.insufficient_data = [...(agg.coverage.insufficient_data ?? []), { key: "cross_family_skipped", count: skipped.length, reason: `Nhóm quy tắc liên người bệnh chưa đánh giá được toàn file: ${skipped.map((x) => x.reason).slice(0, 3).join("; ")}.` }];
       }
       setProgress("");
       if (agg.lines === 0) throw new Error("Không đọc được dòng dữ liệu nào: kiểm tra file có cột Mã ca/Mã HSBA và Mã dịch vụ/thuốc/VTYT.");
