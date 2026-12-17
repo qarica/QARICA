@@ -119,6 +119,8 @@ export function runAdminChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Fin
     if (!EXAM.test(norm(l))) continue;
     const who = (l.performing_staff ?? l.ordering_staff ?? "").trim().toLowerCase();
     if (!l.order_date || !who) { R.noData("ADMIN_EXAM_OVER_65_PER_DESK", !l.order_date ? "Công khám thiếu ngày" : "Công khám thiếu người khám"); continue; }
+    // TT 39/2024 Điều 2 khoản 1, 4: khám trước 01/01/2025 áp dụng văn bản cũ (chưa đọc) → không kết luận.
+    if (l.order_date < "2025-01-01") { R.noRef("ADMIN_EXAM_OVER_65_PER_DESK", "Khám trước 01/01/2025: áp dụng văn bản trước TT 39/2024 (Điều 2 khoản 4), chưa đọc nên không kết luận"); continue; }
     // Evidence describes the screening predicate, not a confirmed payment violation.
     if (qtyOf(l) === null) { R.noData("ADMIN_EXAM_OVER_65_PER_DESK", "Thiếu số lượng lượt khám"); continue; }
     R.ok("ADMIN_EXAM_OVER_65_PER_DESK");
