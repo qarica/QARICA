@@ -16,3 +16,9 @@ update bhyt_review_topics set payment_basis='Khoản 7,8 Điều 4c Thông tư 3
 -- Chuyên đề giường ngoại khoa sau phẫu thuật không đúng phân loại: khôi phục chuỗi cũ ("QĐ")
 update bhyt_review_topics set payment_basis='Khoản 7,8 Điều 4c Thông tư 39/2024/QĐ-BYT ngày 17/11/2024'
  where id='e8610abc-d961-453e-9389-2534ea9cf66a';
+
+-- === Bổ sung 17/12/2026 (V-21): khôi phục từ bảng sao lưu bhyt_topic_normalize_backup_20261217 ===
+update bhyt_review_topics t set group_name = nullif(b.old_value,'') from bhyt_topic_normalize_backup_20261217 b where b.topic_id=t.id and b.field='group_name';
+update bhyt_review_topics t set is_active = true from bhyt_topic_normalize_backup_20261217 b where b.topic_id=t.id and b.field='is_active';
+update bhyt_review_topics t set cost_codes = '{}' from bhyt_topic_normalize_backup_20261217 b where b.topic_id=t.id and b.field='cost_codes';
+update bhyt_review_topics t set audit_rule = b.old_value from bhyt_topic_normalize_backup_20261217 b where b.topic_id=t.id and b.field='audit_rule';

@@ -324,7 +324,9 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
         if (!e.department) R.noData("EXAM_IN_INPATIENT_WARD", "Công khám thiếu khoa"); else R.ok("EXAM_IN_INPATIENT_WARD");
         const emergency = beds.some((b) => /cap cuu|hoi suc|icu|chong doc/.test(nameKey(b.department ?? "")) || /^[HT]\.[12]\./i.test((b.bed_code ?? "").trim()));
         const sameDayAdmit = e.order_date && dayOf(admitAt) === e.order_date && beds.some((b) => b.order_date === e.order_date);
-        if (emergency && sameDayAdmit) out.push(mk(e, "EXAM_EMERGENCY_ADMIT", "MEDIUM", "Công khám cùng ngày vào viện với giường cấp cứu/hồi sức (cần xác minh vào thẳng khoa cấp cứu, không qua khoa khám bệnh và thời gian cấp cứu thực tế).", null));
+        // TT 39/2024 Điều 4b khoản 1: chỉ không thanh toán khi KHÔNG đăng ký khám tại khoa khám bệnh. Công khám ghi tại khoa khám bệnh/ngoại trú = có đăng ký khám → không gắn cờ; thiếu khoa khám → cần đối chiếu, không kết luận, không tính tiền.
+        const registeredAtExamDept = !!e.department && /kham|ngoai tru/.test(nameKey(e.department));
+        if (emergency && sameDayAdmit && !registeredAtExamDept) out.push(mk(e, "EXAM_EMERGENCY_ADMIT", "MEDIUM", "Công khám cùng ngày vào viện với giường cấp cứu/hồi sức. Chỉ không thanh toán khi người bệnh không đăng ký khám tại khoa khám bệnh (TT 39/2024 Điều 4b khoản 1); file chưa cho biết luồng đăng ký khám nên CẦN ĐỐI CHIẾU, chưa kết luận vi phạm và không tính tiền (cần xác minh vào thẳng khoa cấp cứu và thời gian cấp cứu thực tế).", null));
         else if (e.department && bedDepts.has(nameKey(e.department)) && !/kham|ngoai tru/.test(nameKey(e.department))) out.push(mk(e, "EXAM_IN_INPATIENT_WARD", "LOW", `Công khám tính tại khoa lâm sàng "${e.department}" của người bệnh nội trú; cần xác minh vào thẳng khoa và không qua khoa khám bệnh.`, null));
       }
     }
