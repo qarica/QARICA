@@ -223,6 +223,35 @@ describe("LAB_PROCALCITONIN_OVER_ONCE_PER_DAY", () => {
   });
 });
 
+describe("Procalcitonin: giờ thực hiện và điều kiện kết quả (VBHN 17 DM1 mục 12)", () => {
+  const T = (o: object) => L("Định lượng Procalcitonin", o);
+  const F = (rows: object[]) => run(rows).find((f) => f.rule_code === "LAB_PROCALCITONIN_OVER_ONCE_PER_DAY");
+  it("đủ giờ thực hiện → tính theo giờ thực hiện, không theo giờ y lệnh", () => {
+    // y lệnh cách 30 giờ, thực hiện cách 20 giờ → vượt cả hai mức theo giờ thực hiện
+    const a = T({ order_date: "2026-03-01", order_at: "2026-03-01 08:00", exec_at: "2026-03-01 10:00" });
+    const b = T({ order_date: "2026-03-02", order_at: "2026-03-02 14:00", exec_at: "2026-03-02 06:00" });
+    expect(JSON.stringify(F([a, b]))).toContain("giờ thực hiện");
+    // y lệnh cách 20 giờ nhưng thực hiện cách 30 giờ, sốc nhiễm trùng → đạt
+    const c = T({ order_date: "2026-03-01", order_at: "2026-03-01 08:00", exec_at: "2026-03-01 08:00", icd: "R57.2" });
+    const d = T({ order_date: "2026-03-02", order_at: "2026-03-02 04:00", exec_at: "2026-03-02 14:00", icd: "R57.2" });
+    expect(F([c, d])).toBeUndefined();
+  });
+  it("thiếu giờ thực hiện ở một dòng → dùng giờ y lệnh và ghi rõ", () => {
+    const a = T({ order_date: "2026-03-01", order_at: "2026-03-01 08:00", exec_at: "2026-03-01 08:00" });
+    const b = T({ order_date: "2026-03-02", order_at: "2026-03-02 07:00" });
+    expect(JSON.stringify(F([a, b]))).toContain("giờ y lệnh");
+  });
+  it("kết quả: ghi nhận khi có, nói rõ chưa đánh giá được điều kiện ≤2 lần tham chiếu; không tính tiền", () => {
+    const a = T({ order_date: "2026-03-01", order_at: "2026-03-01 08:00" });
+    const withRes = F([a, T({ order_date: "2026-03-02", order_at: "2026-03-02 07:00", result_value: 0.4 })]);
+    expect(JSON.stringify(withRes)).toContain("Kết quả ghi nhận 0.4");
+    expect(JSON.stringify(withRes)).toContain("chưa đánh giá điều kiện");
+    expect(withRes?.amount_at_risk ?? null).toBeNull();
+    const noRes = F([a, T({ order_date: "2026-03-02", order_at: "2026-03-02 07:00" })]);
+    expect(JSON.stringify(noRes)).toContain("Chưa có kết quả/giá trị tham chiếu");
+  });
+});
+
 describe("VTYT_IV_CATHETER_OVER_DAYS", () => {
   const cath = (q: number, o: object = {}) => L("Kim luồn tĩnh mạch ngoại biên", { group_code: "10", quantity: q, unit_price: 20000, amount: q * 20000, ...o });
   const drug = (d: string) => L("Natri clorid 0,9% truyền", { group_code: "4", order_date: d });

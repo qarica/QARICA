@@ -184,7 +184,7 @@ const manualChecks = [
     reason: "Mục 41: cần xác nhận bàng quang tăng hoạt nguyên phát hoặc nguyên nhân thần kinh được liệt kê. Không suy diễn từ tên dịch vụ hoặc ICD đơn lẻ." },
 ] as const;
 const capNotes = {
-  "3.74": "Danh mục 1 mục 2: mốc một lần/đợt dành cho vết bỏng ô nhiễm. Bỏng nhiễm khuẩn nặng đủ điều kiện có thể đến hai lần/tuần. Cần kiểm tra tuổi, diện tích, số vùng và tuần điều trị.",
+  "3.74": "VBHN 17 Danh mục 2 mục 16 (tr.34): mốc một lần/đợt dành cho vết bỏng ô nhiễm. Bỏng nhiễm khuẩn nặng đủ điều kiện có thể đến hai lần/tuần. Cần kiểm tra tuổi, diện tích, số vùng và tuần điều trị.",
   "3.79": "Danh mục 2 mục 40: xác minh đúng lượt, hội chứng Sudeck hoặc mỏm cụt đau trước khi đối chiếu giới hạn năm lần.",
   "DM2.25": "Danh mục 2 mục 25: áp dụng cho người bệnh liệt tủy sống hoặc liệt nửa người, tối đa 03 lần cho lần đầu sử dụng. Số lần được đếm trong một ca; cần đối chiếu lần đầu hay lần sau theo hồ sơ.",
   "DM2.28-29": "Danh mục 2 mục 28 và 29: tối đa 03 lần cho lần đầu sử dụng. Số lần được đếm trong một ca; cần đối chiếu lần đầu hay lần sau theo hồ sơ.",
@@ -586,6 +586,12 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder, inter
         const byDay = new Map<string, Set<string>>();
         for (const x of hit) { const d = (x.l.exec_date ?? x.l.order_date ?? "").slice(0, 10); if (!d) continue; (byDay.get(d) ?? byDay.set(d, new Set()).get(d)!).add(x.l.item_code.toLowerCase()); }
         for (const [d, codes] of byDay) if (codes.size > 2) for (const x of hit) if ((x.l.exec_date ?? x.l.order_date ?? "").slice(0, 10) === d) out.push(mk(x.l, r.code, "LOW", `Tập ADL: ${codes.size} dịch vụ kỹ thuật ADL trong ngày ${d}, tối đa không quá 02 DVKT/ngày (DM2 mục 27, VBHN 17 tr.35). Cần đối chiếu hồ sơ, chưa xác định tiền.`, null));
+      }
+      // DM2 mục 13 (VBHN 17 tr.34): mỗi đợt tối đa 3 vị trí VÀ mỗi vị trí tối đa 1 mũi. Cùng mã dịch vụ (cùng khớp/gân) > 1 mũi trong một hồ sơ → cần đối chiếu (không thanh toán nếu cùng vị trí > 1 mũi/đợt). Khi tổng đã vượt 3 thì phát hiện trần bên dưới đã bao phủ, không báo thêm trên cùng dòng.
+      if (r.code === "DVKT_JOINT_INJECTION_OVER_CASE_CAP" && sum <= r.cap + 1e-9) {
+        const bySite = new Map<string, ReviewLine[]>();
+        for (const l of known) (bySite.get(l.item_code.toLowerCase()) ?? bySite.set(l.item_code.toLowerCase(), []).get(l.item_code.toLowerCase())!).push(l);
+        for (const [, ls] of bySite) { const q = ls.reduce((n, l) => n + (l.quantity as number), 0); if (q > 1 + 1e-9) for (const l of ls) out.push(mk(l, r.code, "LOW", `Tiêm khớp/gân: cùng một vị trí (cùng mã dịch vụ) ghi nhận ${q} mũi trong hồ sơ; VBHN 17 DM2 mục 13 quy định mỗi vị trí tối đa 1 mũi/đợt điều trị. Cần xác minh các mũi thuộc cùng một đợt hay khác đợt (hệ thống không tự tách đợt); chưa xác định tiền.`, null)); }
       }
       if (sum > r.cap + 1e-9) for (const l of known) out.push(mk(l, r.code, "LOW", `${r.label}: ghi nhận ${sum} trong ca (chuyên đề ${r.topic}). ${capNotes[r.topic]} Chỉ cần đối chiếu hồ sơ, chưa xác định tiền.`, null));
     }

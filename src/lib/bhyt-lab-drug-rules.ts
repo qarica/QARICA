@@ -70,6 +70,12 @@ const INTERVALS: Interval[] = [
   { id: "RANIBIZUMAB_28D", label: "Lucentis/ranibizumab tiêm lại dưới 28 ngày", days: 28, test: (k) => /lucentis|ranibizumab/.test(k), basis: "Hướng dẫn sử dụng: khoảng cách hai liều tiêm cùng một mắt tối thiểu 4 tuần (chuyên đề thuốc)", across: "case", side: eyeSide },
 ];
 
+/** Tên dịch vụ đã được thư viện quy tắc (INTERVALS ở trên) kiểm khoảng cách MÀ KHÔNG phụ thuộc ICD. Dùng để quy tắc chuyên đề khoảng cách theo cấu hình tổ chức (INTERVAL_*) không báo trùng cùng dòng (một nguồn sự thật). Quy tắc phụ thuộc ICD (men gan, CBC mạn tính, creatinin, thận nhân tạo, AFP...) KHÔNG nằm trong tập này vì có ca quy tắc mã không áp dụng mà cấu hình chuyên đề vẫn áp dụng. */
+export const labIntervalNameCovered = (name: string | null | undefined): boolean => {
+  const k = normHeader(name ?? "");
+  return !!k && INTERVALS.some((i) => ["LIPID_PANEL_60D", "HBV_VIRAL_LOAD_90D", "HCV_VIRAL_LOAD_140D", "HBA1C_90D", "URIC_ACID_90D", "PALONOSETRON_7D", "RANIBIZUMAB_28D"].includes(i.id) && i.test(k, []));
+};
+
 // ---------- Cần có bệnh/thuốc/dịch vụ đi kèm trong ca ----------
 const TRANSFUSION_OR_SURGERY = /^phau thuat|truyen mau|che pham mau|khoi hong cau|huyet tuong tuoi|khoi tieu cau|mau toan phan|^cat |^mo |lay thai|do de/;
 const ANTIBIOTIC = /(cef|penicil|amoxi|ampi|azithro|clarithro|erythro|levoflox|moxiflox|ciproflox|ofloxac|genta|amikac|tobramy|vanco|teicoplan|meropenem|imipenem|ertapenem|clinda|metronidazol|doxycyclin|colistin|piperacil|sulfamethoxazol|cotrimoxazol|fosfomycin|linezolid|tigecyclin|ceftri|cefuroxim|cefotax|ceftazid|cefepim|cefixim|cefaclor|cefadroxil|rifampicin|isoniazid|streptomycin)/;
@@ -707,14 +713,18 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
       const byDay = new Map<string, ReviewLine[]>();
       for (const { l } of pctLines) if (l.quantity !== null && l.quantity !== undefined) byDay.set(l.order_date!, [...(byDay.get(l.order_date!) ?? []), l]);
       for (const [day, ls] of byDay) { const qty = ls.reduce((n, l) => n + (l.quantity as number), 0); if (qty > 1 + 1e-9) for (const e of excessByLine(ls, 1)) out.push(mk(e.l, "LAB_PROCALCITONIN_OVER_ONCE_PER_DAY", "LOW", `Procalcitonin ${qty} lần trong ngày y lệnh ${day}; TT39/2024 giới hạn 24/48 giờ khi theo dõi đáp ứng điều trị. Cần xác minh mục đích, thời điểm thực hiện, lâm sàng và chuyển tiếp; chưa xác định tiền.`, null)); }
-      const timed = pctLines.map((x) => ({ l: x.l, t: hourStamp(x.l.order_at) })).filter((x): x is { l: ReviewLine; t: number } => x.t !== null).sort((p, q) => p.t - q.t);
+      // Quy định tính theo thời điểm THỰC HIỆN: dùng giờ thực hiện khi MỌI dòng có; nếu không, dùng giờ y lệnh cho mọi dòng (không trộn hai loại giờ) và ghi rõ trong diễn giải.
+      const useExec = pctLines.every((x) => hourStamp(x.l.exec_at) !== null);
+      const basisTxt = useExec ? "giờ thực hiện" : "giờ y lệnh (file không đủ giờ thực hiện)";
+      const resultTxt = (l: ReviewLine) => (l.result_value !== null && l.result_value !== undefined ? ` Kết quả ghi nhận ${l.result_value}; file không có giá trị tham chiếu nên chưa đánh giá điều kiện “PCT ≤ 2 lần giá trị tham chiếu và hết dấu hiệu chỉ định”.` : " Chưa có kết quả/giá trị tham chiếu nên chưa đánh giá điều kiện “PCT ≤ 2 lần giá trị tham chiếu”.");
+      const timed = pctLines.map((x) => ({ l: x.l, t: hourStamp(useExec ? x.l.exec_at : x.l.order_at) })).filter((x): x is { l: ReviewLine; t: number } => x.t !== null).sort((p, q) => p.t - q.t);
       const shock = codes.some((c) => icdMatches(c, "R57.2"));
       const flagged = new Set<string>();
       for (let i = 1; i < timed.length; i++) {
         const gapH = (timed[i].t - timed[i - 1].t) / 3600000;
         if (gapH <= 0 || byDay.size && flagged.has(timed[i].l.order_date!) ) continue;
-        if (gapH < 24) { flagged.add(timed[i].l.order_date!); if ((byDay.get(timed[i].l.order_date!) ?? []).reduce((n, l) => n + (l.quantity as number), 0) > 1) continue; out.push(mk(timed[i].l, "LAB_PROCALCITONIN_OVER_ONCE_PER_DAY", "LOW", `Procalcitonin cách lần trước ${gapH.toFixed(1)} giờ theo giờ y lệnh. Cần xác minh mục đích theo dõi điều trị, giờ thực hiện và chuyển tiếp TT39/2024; chưa xác định tiền.`, null)); }
-        else if (gapH < 48 && !shock) out.push(mk(timed[i].l, "LAB_PROCALCITONIN_OVER_ONCE_PER_DAY", "LOW", `Procalcitonin lần này cách lần trước ${gapH.toFixed(1)} giờ (24–48 giờ): đạt nếu sốc nhiễm trùng (01 lần/24 giờ), vượt nếu nhiễm trùng nặng (01 lần/48 giờ). Ca không có mã sốc nhiễm trùng R57.2 — cần đối chiếu tình trạng lâm sàng và mục đích theo dõi điều trị; hệ thống không kết luận xuất toán.`, null));
+        if (gapH < 24) { flagged.add(timed[i].l.order_date!); if ((byDay.get(timed[i].l.order_date!) ?? []).reduce((n, l) => n + (l.quantity as number), 0) > 1) continue; out.push(mk(timed[i].l, "LAB_PROCALCITONIN_OVER_ONCE_PER_DAY", "LOW", `Procalcitonin cách lần trước ${gapH.toFixed(1)} giờ (theo ${basisTxt}). Cần xác minh mục đích theo dõi điều trị và chuyển tiếp TT39/2024; chưa xác định tiền.${resultTxt(timed[i].l)}`, null)); }
+        else if (gapH < 48 && !shock) out.push(mk(timed[i].l, "LAB_PROCALCITONIN_OVER_ONCE_PER_DAY", "LOW", `Procalcitonin lần này cách lần trước ${gapH.toFixed(1)} giờ (24–48 giờ): đạt nếu sốc nhiễm trùng (01 lần/24 giờ), vượt nếu nhiễm trùng nặng (01 lần/48 giờ). Ca không có mã sốc nhiễm trùng R57.2 — cần đối chiếu tình trạng lâm sàng và mục đích theo dõi điều trị; hệ thống không kết luận xuất toán (khoảng cách theo ${basisTxt}).${resultTxt(timed[i].l)}`, null));
       }
     }
 
