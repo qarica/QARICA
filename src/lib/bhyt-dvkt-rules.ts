@@ -317,7 +317,7 @@ export const DVKT_RULE_CODES = { ...Object.fromEntries(PAIR_RULES.map((r) => [`D
   DVKT_OBSTETRIC_MONITOR_REPEAT: "Monitoring sản khoa nhiều hơn 1 lần/ngày",
   DVKT_CHEST_DRAIN_REPEAT: "Hút dẫn lưu màng phổi áp lực âm nhiều hơn 1 lần/ngày",
   DVKT_HDF_ONLINE_FREQUENCY: "HDF Online nhiều ngày thực hiện trong tháng — cần đối chiếu chỉ định",
-  DVKT_BIOPSY_WITHOUT_PATHOLOGY: "Nội soi sinh thiết/PT ruột thừa không có giải phẫu bệnh",
+  DVKT_BIOPSY_WITHOUT_PATHOLOGY: "Nội soi sinh thiết không có giải phẫu bệnh",
   DVKT_CATHETER_IN_SURGERY: "Đặt sonde bàng quang trong cơ cấu phẫu thuật",
   DVKT_CESAREAN_DRESSING_OVER_3: "Thay băng vết mổ lấy thai từ lần thứ 4",
   DVKT_BURN_BATH_OVER_CASE_CAP: "Tắm điều trị bỏng nhiều lần — kiểm tra phân loại vết bỏng",
@@ -356,7 +356,7 @@ export const DVKT_RULE_GUIDE: Record<string, { title: string; todo: string }> = 
   DVKT_OBSTETRIC_MONITOR_REPEAT: { title: DVKT_RULE_CODES.DVKT_OBSTETRIC_MONITOR_REPEAT, todo: "Chỉ thanh toán 01 lần monitoring sản khoa mỗi ngày y lệnh; bỏ các lần thừa." },
   DVKT_CHEST_DRAIN_REPEAT: { title: DVKT_RULE_CODES.DVKT_CHEST_DRAIN_REPEAT, todo: "Hút dẫn lưu liên tục tính 01 lần/ngày y lệnh; bỏ các lần thừa." },
   DVKT_HDF_ONLINE_FREQUENCY: { title: DVKT_RULE_CODES.DVKT_HDF_ONLINE_FREQUENCY, todo: "TT39/2024 DM2 mục 4: lọc máu chu kỳ tối đa 1 lần/tháng; kiểm tra các nhánh chỉ định khác, ngày vào viện, ngày thực hiện và hồ sơ. Chỉ sàng lọc, không tính tiền." },
-  DVKT_BIOPSY_WITHOUT_PATHOLOGY: { title: DVKT_RULE_CODES.DVKT_BIOPSY_WITHOUT_PATHOLOGY, todo: "Kiểm tra có giải phẫu bệnh/mô bệnh học không; nếu không thì điều chỉnh về giá nội soi không sinh thiết." },
+  DVKT_BIOPSY_WITHOUT_PATHOLOGY: { title: DVKT_RULE_CODES.DVKT_BIOPSY_WITHOUT_PATHOLOGY, todo: "Kiểm tra có giải phẫu bệnh/mô bệnh học không; nếu không thì điều chỉnh về giá nội soi không sinh thiết. Không còn xét phẫu thuật ruột thừa: VBHN 17/VBHN-BYT Danh mục 2 (mục giải phẫu bệnh) không thanh toán giải phẫu bệnh bệnh phẩm ruột thừa, trừ u ruột thừa (đọc qua lớp chữ OCR, cần đối chiếu ảnh trang gốc). Chỉ cảnh báo, không tính tiền." },
   DVKT_CATHETER_IN_SURGERY: { title: DVKT_RULE_CODES.DVKT_CATHETER_IN_SURGERY, todo: "Đặt sonde bàng quang trong vòng 1 giờ trước/sau phẫu thuật đã nằm trong cơ cấu giá; bỏ dòng riêng." },
   ...Object.fromEntries(CASE_CAP_RULES.map((r) => [r.code, { title: r.label, todo: capNotes[r.topic] }])),
   DVKT_CESAREAN_DRESSING_OVER_3: { title: DVKT_RULE_CODES.DVKT_CESAREAN_DRESSING_OVER_3, todo: "Thay băng vết mổ lấy thai dài 15–30 cm không thanh toán từ lần thứ 4 (TT 39/2024 Điều 4d khoản 4 điểm d)." },
@@ -578,11 +578,12 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder, inter
     };
     repeat(/monitoring san khoa|theo doi tim thai.*monitor/, "DVKT_OBSTETRIC_MONITOR_REPEAT", "Monitoring sản khoa");
     repeat(/hut dan luu.*mang phoi.*(ap luc am|lien tuc)|dan luu mang phoi.*ap luc am/, "DVKT_CHEST_DRAIN_REPEAT", "Hút dẫn lưu màng phổi áp lực âm");
-    // Nội soi sinh thiết / PT nội soi ruột thừa phải có giải phẫu bệnh.
+    // Nội soi sinh thiết phải có giải phẫu bệnh. PT ruột thừa KHÔNG còn là điều kiện kích hoạt: VBHN 17/VBHN-BYT Danh mục 2 (mục giải phẫu bệnh) ghi xét nghiệm
+    // giải phẫu bệnh không thanh toán với bệnh phẩm ruột thừa, trừ u ruột thừa — cảnh báo "PT ruột thừa thiếu GPB" là ngược chiều văn bản.
     const hasPatho = hasName(g, /(giai phau benh|mo benh hoc|te bao hoc|patholog)/);
-    for (const { k } of keyed) if ((/noi soi/.test(k) && BIOPSY_YES(k)) || /phau thuat noi soi cat ruot thua/.test(k)) R.ok("DVKT_BIOPSY_WITHOUT_PATHOLOGY");
+    for (const { k } of keyed) if (/noi soi/.test(k) && BIOPSY_YES(k)) R.ok("DVKT_BIOPSY_WITHOUT_PATHOLOGY");
     if (!hasPatho) for (const { l, k } of keyed) {
-      if ((/noi soi/.test(k) && BIOPSY_YES(k)) || /phau thuat noi soi cat ruot thua/.test(k)) out.push(mk(l, "DVKT_BIOPSY_WITHOUT_PATHOLOGY", "LOW", `"${l.item_name}" nhưng trong ca không có xét nghiệm giải phẫu bệnh/mô bệnh học. Căn cứ chưa đối chiếu văn bản gốc: chỉ cảnh báo, không xác định tiền.`, null));
+      if (/noi soi/.test(k) && BIOPSY_YES(k)) out.push(mk(l, "DVKT_BIOPSY_WITHOUT_PATHOLOGY", "LOW", `"${l.item_name}" nhưng trong ca không có xét nghiệm giải phẫu bệnh/mô bệnh học. Căn cứ chưa đối chiếu văn bản gốc: chỉ cảnh báo, không xác định tiền.`, null));
     }
     // Sonde bàng quang trong vòng 1 giờ quanh phẫu thuật.
     const surgeries = keyed.filter((x) => /^phau thuat/.test(x.k) && (x.l.order_at ?? "").length > 10);

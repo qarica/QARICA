@@ -11,6 +11,10 @@ const QD3556 = "QĐ 3556/QĐ-BYT ngày 18/11/2026 (sửa QĐ 3176, 4750, 130) �
 const QD3556_NOTE = "Nội dung diễn giải trường đọc từ file bảng chuẩn của dự án (xlsx); số/ngày ký ở đầu bảng để trống (\"/QĐ-BYT ngày / /2026\"), ngày 18/11/2026 chỉ thấy trên bản xem trước luatvietnam.vn (nguồn thứ cấp) — chưa đối chiếu được với bản ký chính thức.";
 const TT24_2026 = "TT 24/2026/TT-BYT ngày 30/6/2026 (Bộ Y tế) — https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/24-byt.signed.pdf";
 
+const HD2026 = "Hỏi đáp nghiệp vụ BHYT năm 2026 của BHXH Việt Nam (tài liệu nghiệp vụ, không phải văn bản quy phạm)";
+const TT39_4D = "TT 39/2024/TT-BYT (khoản 4 Điều 1 sửa TT 35/2016/TT-BYT, Điều 4d)";
+const LUAT_BHYT = "Luật BHYT, văn bản hợp nhất 40/VBHN-VPQH";
+
 export const LEGAL_EXT: Record<string, LegalBasis[]> = {
   REF_STAFF_LICENSE_EXPIRED: [
     { kind: "LAW", verification: "ORIGINAL_READ", source: LUAT_KBCB, clause: "Điều 19 khoản 1 điểm a (phải có giấy phép hành nghề đang còn hiệu lực); Điều 27 khoản 2 (giấy phép hành nghề có thời hạn 05 năm); Điều 32 (gia hạn khi hết hạn); Điều 121 khoản 1 (chứng chỉ hành nghề cấp trước 01/01/2024 chuyển đổi sang giấy phép theo lộ trình của Chính phủ, gia hạn định kỳ 05 năm kể từ ngày chuyển đổi); Điều 19 khoản 2 và Điều 7 khoản 4 (ngoại lệ: người đang thực hành/chờ cấp phép dưới giám sát, cấp cứu, huy động thiên tai/dịch)", effective_from: "2024-01-01", note: "Chỉ xác nhận điều kiện hành nghề. Hệ quả giảm trừ chi phí BHYT, lộ trình chuyển đổi chứng chỉ cũ (NĐ 96/2023/NĐ-CP) chưa đọc bản gốc; hạn chứng chỉ/giấy phép lấy từ danh mục nhân sự do cơ sở nạp, không tự kiểm được chứng chỉ cũ không ghi hạn." },
@@ -26,13 +30,16 @@ export const LEGAL_EXT: Record<string, LegalBasis[]> = {
   ],
   REF_STAFF_REG_DEPT_MISMATCH: [
     { kind: "LAW", verification: "PARTIAL", source: LUAT_KBCB, clause: "Điều 36 khoản 2 (đăng ký làm việc một hoặc nhiều vị trí chuyên môn trong cùng cơ sở); Điều 37 khoản 2–4 (nội dung đăng ký: chức danh, vị trí, địa điểm, thời gian)", effective_from: "2024-01-01", note: "Luật không quy định đăng ký theo từng khoa BHYT; ràng buộc khoa là của danh sách đăng ký KCB BHYT (văn bản BHXH chưa đọc). Luân chuyển/trực/hội chẩn có thể hợp lệ." },
-  ],
+
+    { kind: "GUIDANCE", verification: "ORIGINAL_READ", source: HD2026, clause: "Câu 76", effective_from: "2026-01-01", note: "Nội dung BHXH giám định tự động gồm có tên trong Mẫu 02/DM, thời gian hành nghề, phạm vi hành nghề, thời gian thực hiện; không kiểm khoa đăng ký. Chỉ cảnh báo, không tính tiền." },  ],
   REF_STAFF_REG_TIME_OUTSIDE: [
     { kind: "LAW", verification: "PARTIAL", source: LUAT_KBCB, clause: "Điều 36 khoản 1 (không trùng thời gian giữa các cơ sở); Điều 37 khoản 4 (thời gian hành nghề là nội dung đăng ký)", effective_from: "2024-01-01", note: "Khung giờ/ngày đăng ký KCB BHYT theo khoa là dữ liệu của danh sách đăng ký (văn bản BHXH chưa đọc); thực hiện ngoài khung giờ không tự là vi phạm (trực, tăng cường, cấp cứu)." },
-  ],
+
+    { kind: "GUIDANCE", verification: "ORIGINAL_READ", source: HD2026, clause: "Câu 76 mục 2, Câu 77, Câu 78", effective_from: "2026-01-01", note: "Ngoài thời gian đăng ký bị từ chối, trừ cấp cứu (khoản 3 Điều 36 Luật KCB). Câu 77: bắt đầu trong giờ đã đăng ký mà kết thúc sau giờ thì không từ chối; QARICA chỉ xét giờ bắt đầu (NGAY_TH_YL). Câu 78: giờ trực không phải khai ở Mẫu 02/DM và không bị từ chối." },  ],
   EQUIP_INSPECTION_DEADLINE_2026: [
     { kind: "LAW", verification: "PARTIAL", source: TT24_2026, clause: "Điều 3 (sửa Điều 8 TT 05/2022/TT-BYT): thiết bị tại khoản 1–6 Điều 5 TT 05/2022 mua sắm sau 30/6/2027 phải kiểm định an toàn và tính năng kỹ thuật theo quy trình; mua sắm trước 01/7/2027 phải hoàn thành kiểm định trước 01/01/2028. Điều 4: hiệu lực 01/7/2026, TT 59/2025/TT-BYT hết hiệu lực từ ngày này", effective_from: "2026-07-01", note: "Mốc cũ 31/12/2026 (TT 59/2025) đã bị thay. Chưa đọc Điều 5 TT 05/2022/TT-BYT (nhóm thiết bị phải kiểm định) nên không xác định được thiết bị nào thuộc phạm vi; dữ liệu cũng không có ngày mua sắm. Quy tắc chỉ nhắc bổ sung thông tin hạn kiểm định." },
-  ],
+
+    { kind: "GUIDANCE", verification: "ORIGINAL_READ", source: HD2026, clause: "Câu 42", effective_from: "2026-01-01", note: "Thiếu hạn kiểm định trong danh mục chưa chứng minh máy quá hạn; BHXH trả lại Mẫu 06/DM để sửa. Chỉ cảnh báo, không tính tiền." },  ],
   DQ_INVALID_GENDER: [
     { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: "QĐ 130/QĐ-BYT ngày 18/01/2023 (chuẩn dữ liệu đầu ra; diễn giải GIOI_TINH nguồn '130' trong bảng chuẩn của dự án, không bị 3556 sửa)", clause: "Bảng 1, GIOI_TINH: Số, tối đa 1 — 1: Nam; 2: Nữ; 3: Chưa xác định", effective_from: "2023-01-18", note: "Căn cứ đúng là QĐ 130 (không phải QĐ 3556 như bảng nền ghi). " + QD3556_NOTE },
   ],
@@ -46,13 +53,35 @@ export const LEGAL_EXT: Record<string, LegalBasis[]> = {
     { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 1 (và các bảng khác có trường): MAHUYEN_CU_TRU — 'Để giá trị null'", effective_from: "2026-11-18", note: QD3556_NOTE },
   ],
   XML_COPAY_OVER_6TLCS: [
-    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 1, T_BNCCT_LK (cùng chi trả lũy kế trong năm tài chính do cổng BHXH cung cấp); T_BNCCT và T_BHTT: nếu lũy kế > 6 tháng lương cơ sở VÀ tham gia BHYT liên tục từ đủ 5 năm thì T_BNCCT = 6 TLCS − T_BNCCT_LK, phần còn lại cộng vào T_BHTT", effective_from: "2026-11-18", note: "Điều kiện 'tham gia BHYT liên tục đủ 5 năm' không có trong dữ liệu → chỉ cảnh báo đối chiếu (mức TRUNG BÌNH), số 'phần dư' là phần chuyển sang quỹ, không phải số xuất toán. Lương cơ sở là tham số nhập khi rà soát. " + QD3556_NOTE },
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 1, T_BNCCT_LK (cùng chi trả lũy kế trong năm tài chính do cổng BHXH cung cấp); T_BNCCT và T_BHTT: nếu lũy kế > 6 tháng lương cơ sở VÀ tham gia BHYT liên tục từ đủ 5 năm thì T_BNCCT = 6 TLCS − T_BNCCT_LK, phần còn lại cộng vào T_BHTT", effective_from: "2026-11-18", note: "Điều kiện 'tham gia BHYT liên tục đủ 5 năm' không có trong dữ liệu → chỉ cảnh báo đối chiếu (mức TRUNG BÌNH), không gắn tiền: 'phần dư' là phần quỹ trả thêm cho người bệnh, không phải số xuất toán (số tiền vẫn ghi trong mô tả). Lương cơ sở là tham số nhập khi rà soát. " + QD3556_NOTE },
   ],
   XML_TRANSFER_OUT_MISMATCH: [
     { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 1: MA_LOAI_RV — mã 2 chuyển tuyến/chuyển cơ sở KBCB theo yêu cầu chuyên môn, mã 5 theo yêu cầu người bệnh; MA_NOI_DEN — mã cơ sở nơi chuyển người bệnh đến, để trống nếu không chuyển", effective_from: "2026-11-18", note: QD3556_NOTE },
   ],
   XML_TRANSFER_IN_INCOMPLETE: [
     { kind: "DATA_STANDARD", verification: "PARTIAL", source: QD3556, clause: "Bảng 1: MA_NOI_DI (ghi khi chuyển tuyến, hoặc khám lại theo giấy hẹn khoản 6 Điều 6 TT 30/2020, hoặc lĩnh thuốc tại TYT xã); GIAY_CHUYEN_TUYEN (số phiếu chuyển hoặc số phiếu hẹn khám lại)", effective_from: "2026-11-18", note: "Mã MA_DOITUONG_KCB '1.3' (chuyển đến) lấy từ QĐ 3276/QĐ-BYT chưa đọc bản gốc trong đợt này; hai trường có thể hợp lệ ở trường hợp khác 1.3 nên nhánh 'có phiếu nhưng không phải 1.3' chỉ là đối chiếu. " + QD3556_NOTE },
+  ],
+  REF_EQUIP_OVER_CAPACITY: [
+    { kind: "LAW", verification: "ORIGINAL_READ", source: TT39_4D, clause: "Điều 4d khoản 6 (số ca tối đa theo quý = định mức/8 × giờ làm việc × ngày làm việc trong quý × số máy × 120%; phần vượt thanh toán theo giá không gồm tiền lương: siêu âm 55%, X-quang thường/số hóa 85%, CT đến 32 dãy 95%, MRI 97%); khoản 7 (chỉ áp giữa BHXH và cơ sở)", effective_from: "2025-01-01", note: "Tiền rủi ro = số lượt vượt × đơn giá × phần bị bỏ (45%/15%/5%/3%). Ngưỡng ngày là cấu hình máy của cơ sở; văn bản tính theo quý nên số ca vượt ngày chỉ là ước tính. Hỏi đáp nghiệp vụ BHYT 2026 Câu 67 trích cùng nội dung." },
+    { kind: "GUIDANCE", verification: "ORIGINAL_READ", source: HD2026, clause: "Câu 67", effective_from: "2026-01-01", note: "Trích khoản 6 Điều 4d TT 35/2016 sửa bởi TT 39/2024." },
+  ],
+  REF_EQUIP_NO_DEVICE: [
+    { kind: "GUIDANCE", verification: "ORIGINAL_READ", source: HD2026, clause: "Câu 42, 43", effective_from: "2026-01-01", note: "BHXH đối chiếu mã máy với Mẫu 06/DM; thiết bị khai sai thì trả lại danh mục để sửa. NĐ 188/2025 Điều 26, 34, 35 không có khoản từ chối thanh toán vì thiếu mã máy. Chỉ cảnh báo, không tính tiền." },
+  ],
+  REF_EQUIP_UNKNOWN_DEVICE: [
+    { kind: "GUIDANCE", verification: "ORIGINAL_READ", source: HD2026, clause: "Câu 42, 43", effective_from: "2026-01-01", note: "BHXH đối chiếu mã máy với Mẫu 06/DM; sai thì trả lại danh mục để sửa (xử lý ở bảng kê theo TT 12/2026 Điều 8 khoản 5, chưa đọc). Chỉ cảnh báo, không tính tiền." },
+  ],
+  REF_EQUIP_INSPECTION_EXPIRED: [
+    { kind: "GUIDANCE", verification: "ORIGINAL_READ", source: HD2026, clause: "Câu 42", effective_from: "2026-01-01", note: "Thiết bị chưa kiểm định hoặc hết hạn kiểm định thì BHXH trả lại Mẫu 06/DM để cơ sở sửa; không nêu từ chối toàn bộ chi phí dòng. Chỉ cảnh báo, không tính tiền." },
+  ],
+  REF_STAFF_UNKNOWN: [
+    { kind: "GUIDANCE", verification: "ORIGINAL_READ", source: HD2026, clause: "Câu 76 mục 1", effective_from: "2026-01-01", note: "BHXH đối chiếu người chỉ định, người thực hiện với Danh mục nhân lực KCB BHYT Mẫu 02/DM trên hệ thống. QARICA so với danh mục nội bộ đã nạp, thiếu bản ghi nội bộ chưa có nghĩa là thiếu trong Mẫu 02/DM. Chỉ cảnh báo, không tính tiền." },
+  ],
+  ICD_Z_PAID_BY_BHYT: [
+    { kind: "LAW", verification: "ORIGINAL_READ", source: LUAT_BHYT, clause: "Điều 23 khoản 3: quỹ không thanh toán khám sức khỏe; từ 01/7/2026 sửa thành \"Khám sức khỏe, trừ khám sức khỏe định kỳ và khám sàng lọc\" (điểm d khoản 1 Điều 44 Luật Phòng bệnh 114/2025/QH15)", effective_from: "2026-07-01", note: "Từ ngày dịch vụ 01/7/2026: Z00, Z11–Z13 chỉ cảnh báo, không tính tiền; Z02 (khám vì lý do hành chính) và hồ sơ trước 01/7/2026 vẫn tính tiền dòng đầu tiên." },
+  ],
+  ADMIN_STAFF_SAME_TIME_MULTI_PATIENT: [
+    { kind: "GUIDANCE", verification: "ORIGINAL_READ", source: HD2026, clause: "Câu 76 mục 4", effective_from: "2026-01-01", note: "Một người hành nghề không thực hiện nhiều DVKT cùng thời điểm, trừ gây mê hồi sức trong phẫu thuật, thủ thuật theo điểm m khoản 2 Điều 10 TT 13/2012/TT-BYT. QARICA bỏ qua dòng gây mê/gây tê/hồi sức." },
   ],
 };
 
@@ -70,16 +99,27 @@ export const LOGIC_CHECK_EXT: Record<string, LogicCheck> = {
   DQ_INVALID_GENDER: { status: "PARTIAL", checked_at: D, gaps: "Chấp nhận thêm chữ 'nam/nữ/chưa xác định' cho file xuất HIS không phải XML thuần; chuẩn chỉ cho mã số 1/2/3." },
   DQ_TREAT_DAYS_MISMATCH: { status: "PARTIAL", checked_at: D, gaps: "Chưa kiểm loại 02/08 (số ngày có DVKT) và 05/07 (số ngày dùng thuốc dài nhất); khám bệnh 01 theo chuẩn 3556 không kiểm; chuẩn áp dụng (3176 hay 3556) là tham số cấu hình." },
   DQ_ZERO_TREAT_DAYS: { status: "PARTIAL", checked_at: D, gaps: "Ngưỡng 4 giờ phân biệt nội trú dưới 4 giờ là quy ước của hệ thống, không phải điều khoản của chuẩn dữ liệu; chuẩn áp dụng là tham số cấu hình." },
+  REF_EQUIP_OVER_CAPACITY: { status: "PARTIAL", checked_at: D, gaps: "Văn bản tính số ca tối đa theo QUÝ trên mỗi máy; quy tắc dùng ngưỡng ngày cấu hình cho máy nên chỉ là ước tính. Nhận loại CĐHA theo tên dịch vụ; loại khác không tính tiền." },
+  ICD_Z_PAID_BY_BHYT: { status: "PARTIAL", checked_at: D, gaps: "Không phân biệt được Z00 là khám định kỳ hay khám sức khỏe khác (xin việc...); chỉ xét mã đầu tiên thuộc nhóm." },
 };
 
 /** Quy tắc đã sửa logic (mã/nhãn không đổi) trong đợt này. */
 export const LOGIC_REV_EXT: Record<string, number> = {
   XML_DOITUONG_KCB_INVALID: 2,
-  XML_DOITUONG_KCB_REDUCED_BENEFIT: 2,
+  XML_DOITUONG_KCB_REDUCED_BENEFIT: 3,
   XML_TRANSFER_IN_INCOMPLETE: 2,
   XML_TRANSFER_OUT_MISMATCH: 2,
   XML_TOTAL_BALANCE: 2,
-  XML_COPAY_OVER_6TLCS: 2,
+  XML_COPAY_OVER_6TLCS: 3,
   XML_ICD_SEPARATOR: 2,
-  EQUIP_INSPECTION_DEADLINE_2026: 2,
+  EQUIP_INSPECTION_DEADLINE_2026: 3,
+  REF_EQUIP_OVER_CAPACITY: 2,
+  REF_EQUIP_NO_DEVICE: 2,
+  REF_EQUIP_UNKNOWN_DEVICE: 2,
+  REF_EQUIP_INSPECTION_EXPIRED: 2,
+  REF_STAFF_UNKNOWN: 2,
+  ICD_Z_PAID_BY_BHYT: 2,
+  REF_STAFF_REG_DEPT_MISMATCH: 2,
+  REF_STAFF_REG_TIME_OUTSIDE: 2,
+  ADMIN_STAFF_SAME_TIME_MULTI_PATIENT: 2,
 };

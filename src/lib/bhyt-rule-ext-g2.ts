@@ -55,7 +55,7 @@ export const LOGIC_CHECK_EXT: Record<string, LogicCheck> = {
   ADMIN_EXAM_OVER_65_PER_DESK: { status: "PARTIAL", checked_at: D, gaps: "Nhóm theo người khám + khoa + ngày chỉ là chỉ báo bàn khám; thiếu giờ tổ chức khám, lượt ngoài BHYT, lịch sử 03 tháng, thông báo thiên tai/dịch bệnh; không tính tiền." },
   EXAM_EMERGENCY_ADMIT: { status: "PARTIAL", checked_at: D, gaps: "XML không có trường luồng đăng ký khám tại khoa khám bệnh → chỉ 'cần đối chiếu', không tính tiền." },
   EXAM_IN_INPATIENT_WARD: { status: "PARTIAL", checked_at: D, gaps: "Không có dữ liệu luồng đăng ký khám → chỉ 'cần đối chiếu', không tính tiền." },
-  EXAM_PICKUP_ONLY: { status: "PARTIAL", checked_at: D, gaps: "Chỉ xét khi loại KCB của ca là đúng mã 07; ca nhiều loại hình ghi 'a;b' không nhận diện; hệ quả thanh toán tiền khám do mã 07 không thuộc đối tượng đi KCB — dữ liệu chuẩn, chưa có điều khoản thanh toán." },
+  EXAM_PICKUP_ONLY: { status: "PARTIAL", checked_at: D, gaps: "Chỉ xét khi loại KCB của ca là đúng mã 07; ca nhiều loại hình ghi 'a;b' không nhận diện; hệ quả thanh toán tiền khám do mã 07 không thuộc đối tượng đi KCB. Giữ tính tiền công khám: sổ tay chuyên đề giám định (trang KHÁM, mục 15, dẫn QĐ 824/QĐ-BYT) xếp tiền khám ở người bệnh lĩnh thuốc theo hẹn không khám là nội dung giảm trừ; TT 39/2024 Điều 4b không có khoản riêng." },
 };
 
 export const LOGIC_REV_EXT: Record<string, number> = {
@@ -63,4 +63,5 @@ export const LOGIC_REV_EXT: Record<string, number> = {
   BED_SURGICAL_PRICE_OVER_10_DAYS: 2, BED_SURGICAL_PRICE_BEFORE_SURGERY: 2, BED_SURGICAL_PRICE_NO_PROCEDURE: 2,
   EXAM_EMERGENCY_ADMIT: 2, EXAM_IN_INPATIENT_WARD: 2, EXAM_OVER_CAPACITY: 2, ADMIN_EXAM_OVER_65_PER_DESK: 2,
   EXAM_SECOND_SPECIALTY_FULL_PRICE: 2, EXAM_VISIT_RATIO_SCALE: 2,
+  EXAM_PICKUP_ONLY: 2,
 };

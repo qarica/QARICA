@@ -17,7 +17,7 @@ export const ADMIN_RULE_CODES: Record<string, string> = {
 };
 export const ADMIN_RULE_GUIDE: Record<string, { title: string; todo: string }> = {
   ADMIN_OUTPATIENT_EXAM_ONLY: { title: ADMIN_RULE_CODES.ADMIN_OUTPATIENT_EXAM_ONLY, todo: "Hồ sơ điều trị ngoại trú nhưng chỉ có tiền khám: kiểm tra có đúng là điều trị ngoại trú (có thuốc/dịch vụ điều trị) hay chỉ là khám bệnh; sửa loại KCB trên HIS." },
-  ADMIN_STAFF_SAME_TIME_MULTI_PATIENT: { title: ADMIN_RULE_CODES.ADMIN_STAFF_SAME_TIME_MULTI_PATIENT, todo: "Đối chiếu thời gian thực hiện thật (bảng phân công, nhật ký máy). Cùng một người thực hiện cho 2 người bệnh trở lên cùng một thời điểm là bất thường; sửa thời gian hoặc người thực hiện." },
+  ADMIN_STAFF_SAME_TIME_MULTI_PATIENT: { title: ADMIN_RULE_CODES.ADMIN_STAFF_SAME_TIME_MULTI_PATIENT, todo: "Đối chiếu thời gian thực hiện thật (bảng phân công, nhật ký máy). Cùng một người thực hiện cho 2 người bệnh trở lên cùng một thời điểm là bất thường; sửa thời gian hoặc người thực hiện. Căn cứ: Hỏi đáp nghiệp vụ BHYT 2026 của BHXH Việt Nam Câu 76 mục 4 (hệ thống BHXH tự cảnh báo/từ chối); ngoại lệ gây mê hồi sức trong phẫu thuật, thủ thuật theo điểm m khoản 2 Điều 10 TT 13/2012/TT-BYT, QARICA bỏ qua các dòng gây mê/gây tê/hồi sức." },
   ADMIN_EXAM_OVER_65_PER_DESK: { title: ADMIN_RULE_CODES.ADMIN_EXAM_OVER_65_PER_DESK, todo: "TT 39/2024/TT-BYT Điều 4b khoản 5: đối chiếu bàn khám thực tế, số giờ tổ chức khám, tổng lượt BHYT và ngoài BHYT, lịch sử vượt công suất và tỷ lệ đã thanh toán. Nhóm theo nhân sự chỉ là chỉ báo sàng lọc; không xác định số tiền giảm trừ từ file thiếu dữ liệu." },
   ADMIN_DRUG_DAYS_OVER_LIMIT: { title: ADMIN_RULE_CODES.ADMIN_DRUG_DAYS_OVER_LIMIT, todo: "TT 26/2025/TT-BYT Điều 6 khoản 8 (từ 01/7/2025): mỗi thuốc hóa dược kê ngoại trú tối đa 30 ngày; riêng bệnh thuộc Phụ lục VII được kê tới 90 ngày. TT 55/2025/TT-BYT Điều 8 khoản 7a (từ 01/3/2026): thuốc thang ≤30 ngày (≤5 ngày nếu bệnh cấp tính hoặc có vị thuốc từ dược liệu độc), thuốc cổ truyền/dược liệu ≤90 ngày. Đối chiếu đơn thuốc, chẩn đoán (ICD), loại thuốc, ngày hiệu lực, ngoại lệ Điều 7–9 TT26 và hướng dẫn điều trị theo TT55. Đây là cảnh báo rà soát kê đơn; chưa xác định tiền giảm trừ BHYT." },
   ADMIN_SARS_COV2_UNNAMED: { title: ADMIN_RULE_CODES.ADMIN_SARS_COV2_UNNAMED, todo: "CV 1715/BHXH-CSYT (25/7/2025) mục 4: chỉ thanh toán xét nghiệm SARS-CoV-2 có tên cụ thể (RT-PCR xác định gen, kháng nguyên mẫu đơn, Ag test nhanh, Realtime RT-PCR). Không thanh toán khi dùng các mã \"Virus test nhanh / Virus Ag/Ab miễn dịch / Virus PCR / Virus Real-time PCR\" chung. Đối chiếu mã dịch vụ với danh mục TT 23/2024 chương 24." },
@@ -49,6 +49,8 @@ const mk = (l: ReviewLine, rule_code: string, risk: FindingDraft["risk_level"], 
 const EXAM = /^kham( |$)/;
 export const isAdminExamLine = (l: ReviewLine) => EXAM.test(norm(l));
 const HANDS_ON = /^(kham|chup|sieu am|noi soi|phau thuat|thu thuat|dien tim|dien nao|nan |bo bot|xoa bop|cham cuu|dat |rach |khau )/;
+/** Ngoại lệ gây mê hồi sức trong phẫu thuật, thủ thuật: điểm m khoản 2 Điều 10 TT 13/2012/TT-BYT (Hỏi đáp nghiệp vụ BHYT 2026 Câu 76). */
+const ANESTHESIA = /(gay me|gay te|hoi suc|vo cam)/;
 export const MAX_EXAMS_PER_DESK_DAY = 65;
 
 export function runAdminChecks(lines: ReviewLine[], rec?: EvidenceRecorder): FindingDraft[] {
@@ -100,7 +102,7 @@ export function runAdminChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Fin
   const slots = new Map<string, ReviewLine[]>();
   for (const l of lines) {
     if (l.performing_staff && HANDS_ON.test(norm(l))) { if (!l.exec_at || l.exec_at.length <= 10) R.noData("ADMIN_STAFF_SAME_TIME_MULTI_PATIENT", "Thiếu giờ THỰC HIỆN đến phút (NGAY_TH_YL); không thay bằng giờ chỉ định NGAY_YL"); else if (!l.patient_code) R.noData("ADMIN_STAFF_SAME_TIME_MULTI_PATIENT", "Thiếu mã người bệnh"); else R.ok("ADMIN_STAFF_SAME_TIME_MULTI_PATIENT"); }
-    if (!l.performing_staff || !l.exec_at || l.exec_at.length <= 10 || !HANDS_ON.test(norm(l))) continue;
+    if (!l.performing_staff || !l.exec_at || l.exec_at.length <= 10 || !HANDS_ON.test(norm(l)) || ANESTHESIA.test(norm(l))) continue;
     const k = `${l.performing_staff.trim().toLowerCase()}|${l.exec_at}`;
     slots.set(k, [...(slots.get(k) ?? []), l]);
   }

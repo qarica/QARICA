@@ -94,6 +94,7 @@ const RULE_LEGAL_BASE: Record<string, LegalBasis[]> = {
   ],
   EXAM_PICKUP_ONLY: [
     { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD1804, clause: "Phụ lục 01, mã 07 (nhận thuốc theo hẹn – không thuộc trường hợp người bệnh đi khám bệnh, chữa bệnh)", effective_from: "2026-06-19" },
+    { kind: "GUIDANCE", verification: "PARTIAL", source: "Sổ tay chuyên đề giám định BHYT (bảng tổng hợp, không rõ đơn vị lập)", clause: "Trang KHÁM, mục 15: tiền khám ở người bệnh lĩnh thuốc theo hẹn (không khám bệnh), dẫn QĐ 824/QĐ-BYT ngày 15/02/2023 (mã loại KCB 7)", effective_from: "2023-02-15", note: "Cách BHXH thường giám định; khi giải trình cần dẫn văn bản gốc còn hiệu lực." },
   ],
   // --- Đối chiếu ngày 13/12/2026: TT 20/2022/TT-BYT (bản OCR từ Drive, thứ tự cột nhiễu) và TT 24/2025/TT-BYT (đọc đầy đủ). Danh sách ICD cho phép là ánh xạ của QARICA → PARTIAL. ---
   DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE: [

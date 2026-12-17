@@ -34,6 +34,8 @@ export type FindingDraft = { review_day?: string; /** true = phát hiện chỉ 
 export type ResolverContext = {
   /** Trần giá BHYT (theo NQ) theo mã mục (chữ thường). Không có thì bỏ qua kiểm tra giá. */
   priceCeiling: Map<string, number>;
+  /** Tổ chức ĐÃ nạp danh mục giá BHYT (NQ) dù không mã nào của file khớp (vd. file thuốc). Không đặt = coi như chưa biết, giữ cách cũ. */
+  priceCatalogLoaded?: boolean;
   /** Mã mục (chữ thường) → các tiền tố ICD được phép (từ quy tắc của bệnh viện). Mã không có quy tắc thì không kiểm tra. */
   icdRules: Map<string, string[]>;
   /** Mã mục (chữ thường) → khoa (chữ thường) đã được duyệt thực hiện kỹ thuật đó. Chỉ gồm mã đã khớp danh mục kỹ thuật. */
@@ -455,11 +457,13 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext, rec?: Evide
     }
     // 2) Đơn giá vượt trần BHYT theo Nghị quyết.
     const ceiling = resolveCeiling(ctx, code, l.order_date);
-    if (ctx.priceCeiling.size === 0 && !ctx.pricePeriods?.size) R.noRef("PRICE_ABOVE_NQ", "Chưa nạp bảng giá trần theo Nghị quyết");
+    // Bảng giá rỗng cho file này chỉ là "chưa nạp" khi tổ chức thật sự chưa có danh mục giá; đã nạp mà mã không khớp (thuốc, VTYT...) thì dòng không thuộc phạm vi quy tắc.
+    const noPriceForFile = ctx.priceCeiling.size === 0 && !ctx.pricePeriods?.size;
+    if (noPriceForFile && !ctx.priceCatalogLoaded) R.noRef("PRICE_ABOVE_NQ", "Chưa nạp bảng giá trần theo Nghị quyết");
     else if (ceiling !== undefined) { if (l.unit_price === null) R.noData("PRICE_ABOVE_NQ", "Dòng có giá trần nhưng thiếu đơn giá"); else R.ok("PRICE_ABOVE_NQ"); }
     else if (ctx.pricePeriods?.has(code) || ctx.priceCeiling.has(code)) R.noData("PRICE_ABOVE_NQ", "Mã có giá trần nhưng thiếu ngày hoặc giai đoạn giá mâu thuẫn");
     if (ctx.diag && l.unit_price !== null && ceiling === undefined) {
-      const k = ctx.priceCeiling.size === 0 && !ctx.pricePeriods?.size ? "price_catalog_empty" : ctx.pricePeriods?.has(code) || ctx.priceCeiling.has(code) ? "price_conflict_or_undated" : null;
+      const k = noPriceForFile ? (ctx.priceCatalogLoaded ? null : "price_catalog_empty") : ctx.pricePeriods?.has(code) || ctx.priceCeiling.has(code) ? "price_conflict_or_undated" : null;
       if (k) ctx.diag[k] = (ctx.diag[k] ?? 0) + 1;
     }
     if (ceiling !== undefined && l.unit_price !== null && l.unit_price > ceiling) {

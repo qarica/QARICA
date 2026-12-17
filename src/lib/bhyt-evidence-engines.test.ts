@@ -19,6 +19,8 @@ import { signEvidencePart, verifyAndMergeParts } from "./bhyt-evidence-token";
 import { compactEvidence } from "./bhyt-rule-evidence";
 import { buildRuleCatalog } from "./bhyt-rule-catalog";
 import { runStaffRegistrationChecks } from "./bhyt-staff-registration";
+import { runLabDrugChecks } from "./bhyt-lab-drug-rules";
+import { buildRunReport } from "./bhyt-run-report";
 import { runStaffScopeChecksDetailed } from "./bhyt-staff-scope";
 import { runBedDailyTurnoverChecks as turnover } from "./bhyt-shared-bed";
 
@@ -164,8 +166,16 @@ describe("bằng chứng do máy chủ ký — trình duyệt không tự khai �
   it("thiếu phần cục bộ hoặc phần liên người bệnh → không complete; phần có bộ đếm mâu thuẫn bị loại", () => {
     expect(verifyAndMergeParts(SECRET, "org1", [part(0, 3), part(2, 3)]).localComplete).toBe(false);
     expect(verifyAndMergeParts(SECRET, "org1", [part(0, 1), part(0, 2, { s: "cross" })]).crossComplete).toBe(false);
-    const bad = part(0, 1, { e: ev({ applicable: 9 }) });
-    expect(verifyAndMergeParts(SECRET, "org1", [bad]).rejected).toBe(1);
+    // Phần ĐÃ KÝ đúng nhưng một quy tắc có bộ đếm mâu thuẫn: chỉ bỏ bằng chứng quy tắc đó, không loại cả phần.
+    const bad = part(0, 1, { e: { ...ev({ applicable: 9 }), RULE_TWO: { ran: true, applicable: 1, evaluated: 1, insufficient: 0, reference_missing: 0, skipped: 0, failed: 0, passed: 1, reasons: [] } } });
+    const v = verifyAndMergeParts(SECRET, "org1", [bad]);
+    expect(v.rejected).toBe(0); expect(v.localComplete).toBe(true);
+    expect(v.inconsistentRules).toEqual(["RULE_ONE"]);
+    expect(v.evidence.RULE_ONE).toBeUndefined(); expect(v.evidence.RULE_TWO.passed).toBe(1);
+  });
+  it("quy tắc mâu thuẫn ở một phần không được cộng phần hợp lệ của phần khác thành Đạt", () => {
+    const v = verifyAndMergeParts(SECRET, "org1", [part(0, 2, { e: ev({ applicable: 9 }) }), part(1, 2)]);
+    expect(v.inconsistentRules).toEqual(["RULE_ONE"]); expect(v.evidence.RULE_ONE).toBeUndefined();
   });
   it("cấu hình khác nhau giữa các phần được ghi nhận", () => {
     expect(verifyAndMergeParts(SECRET, "org1", [part(0, 2, { c: "a" }), part(1, 2, { c: "b" })]).configHashes).toEqual(["a", "b"]);
@@ -261,5 +271,35 @@ describe("3.78 — số lần tập nuốt đã kê trong một lượt", () => 
   });
   it("không hồi tố lượt bắt đầu trước mốc đối chiếu", () => {
     expect(check(item({ quantity: 6, admit_date: "2024-12-31" })).evidence.insufficient).toBe(1);
+  });
+});
+
+describe("lô chuyên đề thuốc bị báo 'không đủ dữ liệu' toàn bộ (lỗi bằng chứng DRUG_P0_SOURCE_REVIEW)", () => {
+  it("thuốc nguồn nội bộ thiếu ICD vẫn gắn cảnh báo đối chiếu → tính là đã đánh giá, bộ đếm không mâu thuẫn", () => {
+    const r = new EvidenceRecorder();
+    const l = L("CELECOXIB", { item_code: "40.28", registration_number: "VD-33466-19", group_code: "4", line_id: "P0A" } as never);
+    const f = runLabDrugChecks([l], r);
+    expect(f.filter((x) => x.rule_code === "DRUG_P0_SOURCE_REVIEW")).toHaveLength(1);
+    expect(validateEvidence(r.finalize(f).DRUG_P0_SOURCE_REVIEW)).toBeNull();
+  });
+  it("báo cáo lô: quy tắc mâu thuẫn chỉ ra 'không đủ dữ liệu' cho riêng nó, quy tắc khác vẫn Đạt", () => {
+    const ok = (code: string) => ({ [code]: { ran: true, applicable: 2, evaluated: 2, insufficient: 0, reference_missing: 0, skipped: 0, failed: 0, passed: 2, reasons: [] } });
+    const rep = buildRunReport({ byRule: {}, coverage: null, integrity: { complete: true }, evaluated: ok("DUPLICATE_ITEM"), inconsistentRules: ["DRUG_P0_SOURCE_REVIEW"] });
+    const st = (c: string) => rep.rules.find((x: { code: string }) => x.code === c)?.status;
+    expect(st("DUPLICATE_ITEM")).toBe("PASS");
+    expect(st("DRUG_P0_SOURCE_REVIEW")).toBe("INSUFFICIENT_DATA");
+  });
+});
+
+describe("'Danh mục giá BHYT chưa nạp' chỉ khi tổ chức thật sự chưa nạp", () => {
+  it("đã nạp danh mục giá nhưng mã trong file không khớp (file thuốc) → không báo thiếu danh mục", () => {
+    const r1 = new EvidenceRecorder(); const c1 = ctx({ diag: {} } as never);
+    runChecks([L("Celecoxib 200mg")], c1, r1);
+    expect(fin(r1).PRICE_ABOVE_NQ?.reference_missing).toBe(1);
+    expect((c1 as { diag: Record<string, number> }).diag.price_catalog_empty).toBe(1);
+    const r2 = new EvidenceRecorder(); const c2 = ctx({ diag: {}, priceCatalogLoaded: true } as never);
+    runChecks([L("Celecoxib 200mg")], c2, r2);
+    expect(fin(r2).PRICE_ABOVE_NQ?.reference_missing ?? 0).toBe(0);
+    expect((c2 as { diag: Record<string, number> }).diag.price_catalog_empty).toBeUndefined();
   });
 });

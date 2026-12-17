@@ -47,19 +47,19 @@ export const REFERENCE_RULE_GUIDE: Record<string, { title: string; todo: string 
   REF_VTYT_PAY_SEPARATELY: { title: REFERENCE_RULE_CODES.REF_VTYT_PAY_SEPARATELY, todo: "VTYT/thiết bị y tế này đã nằm trong cơ cấu giá dịch vụ nên không thanh toán riêng; giảm trừ. Lưu ý: TT 24/2025/TT-BYT bãi bỏ cụm 'Không thanh toán riêng' ở cột Ghi chú Phụ lục 01 TT 04/2017 từ 01/9/2025 (áp dụng cả đợt điều trị nếu ra viện từ ngày này) — với ca từ mốc đó, chỉ giảm trừ khi thiết bị đã thực sự được tính trong giá DVKT/ngày giường/khám bệnh, không dựa riêng ghi chú cũ." },
   REF_VTYT_NO_PROCEDURE: { title: REFERENCE_RULE_CODES.REF_VTYT_NO_PROCEDURE, todo: "VTYT chỉ được thanh toán riêng khi dịch vụ ghi chú 'chưa bao gồm' được thực hiện; ca không có phẫu thuật/thủ thuật thì giảm trừ." },
   REF_VTYT_OVER_LIMIT: { title: REFERENCE_RULE_CODES.REF_VTYT_OVER_LIMIT, todo: "Số lượng vượt định mức/ca của danh mục; rà chỉ định và số lượng thực dùng." },
-  REF_EQUIP_UNKNOWN_DEVICE: { title: REFERENCE_RULE_CODES.REF_EQUIP_UNKNOWN_DEVICE, todo: "Mã máy không thuộc danh mục thiết bị đã đăng ký (QĐ 3176/QĐ-BYT); sửa mã máy hoặc bổ sung danh mục thiết bị." },
-  REF_EQUIP_NO_DEVICE: { title: REFERENCE_RULE_CODES.REF_EQUIP_NO_DEVICE, todo: "Dịch vụ xét nghiệm/chẩn đoán hình ảnh phải có mã máy thực hiện (QĐ 3176/QĐ-BYT); bổ sung mã máy trên HIS." },
-  REF_EQUIP_INSPECTION_EXPIRED: { title: REFERENCE_RULE_CODES.REF_EQUIP_INSPECTION_EXPIRED, todo: "Máy hết hạn kiểm định tại ngày thực hiện: kiểm tra biên bản kiểm định/hiệu chuẩn; không đạt thì không thanh toán." },
-  REF_EQUIP_OVER_CAPACITY: { title: REFERENCE_RULE_CODES.REF_EQUIP_OVER_CAPACITY, todo: "Số lượt trong ngày vượt công suất tối đa của máy (TT 39/2024/TT-BYT định mức); rà log máy và số lượt thực tế." },
+  REF_EQUIP_UNKNOWN_DEVICE: { title: REFERENCE_RULE_CODES.REF_EQUIP_UNKNOWN_DEVICE, todo: "Mã máy không thuộc danh mục thiết bị đã đăng ký (trường MA_MAY, QĐ 3176/QĐ-BYT); sửa mã máy hoặc bổ sung danh mục thiết bị. Chỉ cảnh báo, không tính tiền: NĐ 188/2025/NĐ-CP Điều 26, 34, 35 không có khoản từ chối thanh toán vì sai/thiếu mã máy; Hỏi đáp nghiệp vụ BHYT 2026 của BHXH Việt Nam Câu 42, 43 chỉ nêu đối chiếu mã máy với Mẫu 06/DM và trả lại danh mục để sửa." },
+  REF_EQUIP_NO_DEVICE: { title: REFERENCE_RULE_CODES.REF_EQUIP_NO_DEVICE, todo: "Dịch vụ xét nghiệm/chẩn đoán hình ảnh phải có mã máy thực hiện (trường MA_MAY, QĐ 3176/QĐ-BYT); bổ sung mã máy trên HIS. Chỉ cảnh báo, không tính tiền: đây là lỗi dữ liệu; NĐ 188/2025/NĐ-CP Điều 26, 34, 35 không có khoản từ chối thanh toán vì thiếu mã máy (Hỏi đáp nghiệp vụ BHYT 2026 Câu 42, 43)." },
+  REF_EQUIP_INSPECTION_EXPIRED: { title: REFERENCE_RULE_CODES.REF_EQUIP_INSPECTION_EXPIRED, todo: "Máy hết hạn kiểm định tại ngày thực hiện: kiểm tra biên bản kiểm định/hiệu chuẩn. Chỉ cảnh báo, không tính tiền: Hỏi đáp nghiệp vụ BHYT 2026 của BHXH Việt Nam Câu 42 ghi thiết bị chưa/hết hạn kiểm định thì BHXH trả lại Mẫu 06/DM để cơ sở sửa, không nêu từ chối toàn bộ chi phí dòng." },
+  REF_EQUIP_OVER_CAPACITY: { title: REFERENCE_RULE_CODES.REF_EQUIP_OVER_CAPACITY, todo: "Số lượt trong ngày vượt công suất tối đa khai cho máy; rà log máy và số lượt thực tế. Căn cứ: khoản 6 Điều 4d TT 35/2016/TT-BYT, sửa đổi tại khoản 4 Điều 1 TT 39/2024/TT-BYT (Hỏi đáp nghiệp vụ BHYT 2026 Câu 67): số ca tối đa tính theo QUÝ (định mức/8 × giờ làm việc × ngày làm việc × số máy × 120%); phần vượt VẪN được thanh toán theo giá không gồm tiền lương: siêu âm 55%, X-quang thường/số hóa 85%, CT đến 32 dãy 95%, MRI 97%. Tiền ước tính = số lượt vượt × đơn giá × phần bị bỏ (45%, 15%, 5%, 3%); loại máy khác không tính tiền. Khoản 7 cùng Điều: chỉ áp giữa BHXH và cơ sở, không tính vào phần người bệnh cùng chi trả." },
   REF_FILM_OVER_STOCK: { title: REFERENCE_RULE_CODES.REF_FILM_OVER_STOCK, todo: "Số phim thanh toán trong tháng vượt số phim sử dụng theo báo cáo xuất nhập tồn; giảm trừ phần chênh." },
-  REF_STAFF_UNKNOWN: { title: REFERENCE_RULE_CODES.REF_STAFF_UNKNOWN, todo: "Mã nhân viên y tế không có trong danh mục nhân viên của cơ sở gửi giám định; cập nhật danh mục hoặc sửa mã trên HIS." },
+  REF_STAFF_UNKNOWN: { title: REFERENCE_RULE_CODES.REF_STAFF_UNKNOWN, todo: "Mã nhân viên y tế không có trong danh mục nhân viên đã nạp vào QARICA; cập nhật danh mục hoặc sửa mã trên HIS. Chỉ cảnh báo, không tính tiền: BHXH đối chiếu với Danh mục nhân lực KCB BHYT Mẫu 02/DM gửi lên hệ thống (Hỏi đáp nghiệp vụ BHYT 2026 Câu 76), không phải danh mục nội bộ; thiếu bản ghi trong QARICA chưa có nghĩa là không có trong Mẫu 02/DM." },
   REF_STAFF_LICENSE_EXPIRED: { title: REFERENCE_RULE_CODES.REF_STAFF_LICENSE_EXPIRED, todo: "Chứng chỉ hành nghề hết hạn tại ngày thực hiện: kiểm tra gia hạn/giấy phép hành nghề; không đủ điều kiện thì giảm trừ chi phí người đó thực hiện." },
   REF_STAFF_OTHER_SITE: { title: REFERENCE_RULE_CODES.REF_STAFF_OTHER_SITE, todo: "Điều 36 Luật KCB 15/2023/QH15 cho phép đăng ký tại nhiều cơ sở nếu không trùng thời gian hành nghề. Trùng ngày đăng ký không chứng minh trùng giờ thực tế; đối chiếu lịch đăng ký, bảng phân công và chấm công." },
   REF_STAFF_OUT_OF_SCOPE: { title: REFERENCE_RULE_CODES.REF_STAFF_OUT_OF_SCOPE, todo: "Kỹ thuật không có trong danh mục phạm vi hành nghề (TT 32/2023/TT-BYT) của chức danh/chuyên khoa đã cấu hình. Chưa phải vi phạm: theo khoản 3 Điều 10 NĐ 96/2023/NĐ-CP, CV 3231/BYT-KCB (mục 1.1) và CV 1715/BHXH-CSYT (mục 1a), người chịu trách nhiệm chuyên môn được cho phép bằng văn bản người hành nghề thực hiện kỹ thuật trong danh mục BYT khi có chứng chỉ/chứng nhận đào tạo hoặc chuyển giao kỹ thuật phù hợp (giấy chứng nhận cập nhật kiến thức y khoa liên tục không dùng làm căn cứ). Cần có: quyết định cho phép bằng văn bản + chứng nhận đào tạo ghi rõ kỹ thuật. Chỉ định cận lâm sàng không bị giới hạn bởi phạm vi này. Điều dưỡng, kỹ thuật dấu (*) Phụ lục XII: TT 25/2026/TT-BYT (30/6/2026) cho phép người chịu trách nhiệm chuyên môn quyết định bằng văn bản đến hết 31/12/2029; từ 01/01/2030 chỉ điều dưỡng có văn bằng chuyên khoa hoặc đại học trở lên được đào tạo bổ sung." },
   REF_CARD_OUTSIDE_VALIDITY: { title: REFERENCE_RULE_CODES.REF_CARD_OUTSIDE_VALIDITY, todo: "Đối chiếu giá trị thẻ trên cổng tiếp nhận; thẻ hết hạn/chưa có hiệu lực tại ngày khám thì không thanh toán BHYT." },
   REF_CARD_MULTI_PER_PATIENT: { title: REFERENCE_RULE_CODES.REF_CARD_MULTI_PER_PATIENT, todo: "Cùng một người bệnh dùng nhiều mã thẻ trong cùng giai đoạn; kiểm tra thẻ nào đúng và loại bỏ lượt khám dùng thẻ sai." },
-  REF_LAB_ALBUMIN_ABOVE_THRESHOLD: { title: REFERENCE_RULE_CODES.REF_LAB_ALBUMIN_ABOVE_THRESHOLD, todo: "TT 30/2018: albumin chỉ thanh toán khi albumin máu ≤ 2,5 g/dl (hoặc sốc, hội chứng suy hô hấp tiến triển); nếu không có thì giảm trừ." },
-  REF_LAB_METFORMIN_LOW_EGFR: { title: REFERENCE_RULE_CODES.REF_LAB_METFORMIN_LOW_EGFR, todo: "Metformin chống chỉ định suy thận (độ thanh thải creatinin < 60 ml/phút theo tài liệu hướng dẫn). eGFR ở đây là ước tính CKD-EPI 2021 từ creatinin, tuổi, giới — cần đối chiếu độ thanh thải thực tế." },
+  REF_LAB_ALBUMIN_ABOVE_THRESHOLD: { title: REFERENCE_RULE_CODES.REF_LAB_ALBUMIN_ABOVE_THRESHOLD, todo: "VBHN 15/VBHN-BYT Phụ lục I STT 463: albumin thanh toán khi albumin máu ≤ 2,5 g/dl hoặc sốc hoặc hội chứng suy hô hấp tiến triển. Chỉ cảnh báo, không tính tiền: QARICA không đối chiếu được thời điểm xét nghiệm với thời điểm truyền, và sốc/ARDS không mã ICD vẫn bị báo; đối chiếu bệnh án." },
+  REF_LAB_METFORMIN_LOW_EGFR: { title: REFERENCE_RULE_CODES.REF_LAB_METFORMIN_LOW_EGFR, todo: "Metformin chống chỉ định suy thận (độ thanh thải creatinin < 60 ml/phút theo tài liệu hướng dẫn). eGFR ở đây là ước tính CKD-EPI 2021 từ creatinin, tuổi, giới — cần đối chiếu độ thanh thải thực tế. Chỉ cảnh báo, không tính tiền: VBHN 15/VBHN-BYT Phụ lục I STT 795 không nêu điều kiện thanh toán cho metformin; ngưỡng là chống chỉ định theo hướng dẫn sử dụng, không phải căn cứ từ chối." },
   REF_PTTT_GT_PRICE_AVAILABLE: { title: REFERENCE_RULE_CODES.REF_PTTT_GT_PRICE_AVAILABLE, todo: "Phẫu thuật này có mã tương đương đuôi _GT (giá theo phương pháp gây tê, thấp hơn mã không GT là giá gây mê). Ca có dịch vụ gây tê nhưng đang thanh toán mã không GT: đối chiếu phương pháp vô cảm thực tế trong hồ sơ; nếu là gây tê thì chuyển sang mã _GT. Số tiền chênh lệch là hiệu hai mức giá theo bảng giá hiện hành (không có trong file HIS nên chưa ước tính)." },
   REF_PTTT_NO_ANESTHESIA_PRICE: { title: REFERENCE_RULE_CODES.REF_PTTT_NO_ANESTHESIA_PRICE, todo: "Phẫu thuật này đã có giá gây mê nhưng chưa có giá gây tê trong bảng giá của tỉnh: không thanh toán riêng khoản gây tê. Đối chiếu hình thức vô cảm thực tế; nếu là gây mê thì ghi đúng dịch vụ gây mê." },
   REF_DRUG_GRADE_CONDITION: { title: REFERENCE_RULE_CODES.REF_DRUG_GRADE_CONDITION, todo: "TT 20/2022 (Phụ lục I, cột ghi chú): thuốc chỉ được quỹ BHYT thanh toán khi dùng tại bệnh viện đúng hạng quy định (hoặc loại hình chuyên khoa nêu trong ngoại lệ). Đối chiếu hạng/loại hình cơ sở; nếu không thuộc diện được thanh toán và cơ sở không có văn bản chứng minh dùng thuốc vượt hạng (TT 37/2024 Điều 8 khoản 2; CV 3293/BYT-BH 4.1) thì xuất toán tiền thuốc. Cơ sở cấp phép lần đầu từ 01/01/2025 tạm xếp cấp cơ bản dùng danh mục như hạng II (CV 1715 mục 5a)." },
@@ -67,6 +67,16 @@ export const REFERENCE_RULE_GUIDE: Record<string, { title: string; todo: string 
 };
 
 const norm = (l: ReviewLine) => normHeader(l.item_name ?? "");
+/** Tỷ lệ giá được thanh toán cho số ca vượt định mức CĐHA (khoản 6 Điều 4d TT 35/2016, sửa tại khoản 4 Điều 1 TT 39/2024). null = không thuộc 5 nhóm. */
+export function overCapacityPaidRate(l: ReviewLine): number | null {
+  const k = norm(l);
+  if (/cong huong tu|\bmri\b/.test(k)) return 0.97;
+  if (/cat lop|\bct\b|ct scanner/.test(k)) return /(64|128|256|320) day/.test(k) ? null : 0.95;
+  if (/sieu am/.test(k)) return /(noi soi|trong long mach|can thiep)/.test(k) ? null : 0.55;
+  if (/x ?quang/.test(k)) return 0.85;
+  return null;
+}
+const unitAmountOf = (l: ReviewLine): number | null => { const a = amountOf(l); const q = l.quantity; return a === null || !q || q <= 0 ? null : a / q; };
 /** Cùng ngày y lệnh; nếu một trong hai thiếu ngày thì coi là CHƯA LOẠI TRỪ (cần đối chiếu), không kết luận khác ngày. */
 const sameDayOrUnknown = (a: ReviewLine, b: ReviewLine) => !a.order_date || !b.order_date || a.order_date === b.order_date;
 import { lineAmount as amountOf } from "./bhyt-excess";
@@ -168,7 +178,7 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext, r
     if (albuminLab) for (const x of keyed.filter((y) => /albumin/.test(y.k) && !/^(dinh luong|xet nghiem)/.test(y.k) && y.l !== albuminLab.l && y.l.result_value == null)) {
       const val = Math.min(...albuminVals);
       if (shockOrArdsIcd) continue;
-      if (val > 2.5) out.push(mk(x.l, "REF_LAB_ALBUMIN_ABOVE_THRESHOLD", "MEDIUM", `Albumin máu ${val.toFixed(2)} g/dl (> 2,5) nhưng có truyền albumin; chỉ hợp lý khi có sốc hoặc suy hô hấp tiến triển.`));
+      if (val > 2.5) out.push(mk(x.l, "REF_LAB_ALBUMIN_ABOVE_THRESHOLD", "MEDIUM", `Albumin máu ${val.toFixed(2)} g/dl (> 2,5) nhưng có truyền albumin; chỉ hợp lý khi có sốc hoặc suy hô hấp tiến triển (VBHN 15 Phụ lục I STT 463). Chỉ cảnh báo đối chiếu, không tính tiền.`, null));
     }
     const cr = labs.find((x) => /creatinin/.test(x.k));
     if (cr) {
@@ -178,7 +188,7 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext, r
         const age = first.birth_date ? (Date.parse(`${ref0.slice(0, 10)}T00:00:00Z`) - Date.parse(`${first.birth_date.slice(0, 10)}T00:00:00Z`)) / (365.25 * 86_400_000) : first.age_years!;
         if (age >= 18) {
           const egfr = egfrCkdEpi2021(cr.l.result_value!, age, sex === "2" || sex === "nu");
-          if (egfr < 60) for (const x of keyed.filter((y) => /metformin/.test(y.k) && !/^(dinh luong|xet nghiem)/.test(y.k))) out.push(mk(x.l, "REF_LAB_METFORMIN_LOW_EGFR", "HIGH", `eGFR ước tính ${egfr.toFixed(0)} ml/phút/1,73m² (creatinin ${cr.l.result_value}); metformin chống chỉ định khi suy thận.`));
+          if (egfr < 60) for (const x of keyed.filter((y) => /metformin/.test(y.k) && !/^(dinh luong|xet nghiem)/.test(y.k))) out.push(mk(x.l, "REF_LAB_METFORMIN_LOW_EGFR", "HIGH", `eGFR ước tính ${egfr.toFixed(0)} ml/phút/1,73m² (creatinin ${cr.l.result_value}); metformin chống chỉ định khi suy thận. Chỉ cảnh báo chuyên môn, không tính tiền (VBHN 15 STT 795 không có điều kiện thanh toán).`, null));
         }
       }
     }
@@ -196,7 +206,7 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext, r
         const required = equipReq.length
           ? (equipReqByKey.get(equipRequiredKey(l.item_code)) ?? []).some((i) => equipRequiredActive(i, l.order_date ? l.order_date.slice(0, 10) : null))
           : false;
-        if (required) out.push(mk(l, "REF_EQUIP_NO_DEVICE", "MEDIUM", `Dịch vụ "${l.item_name}" thuộc danh sách cấu hình bắt buộc gửi mã máy nhưng dữ liệu nhập chưa có mã máy; kiểm tra cột MA_MAY và hồ sơ thực tế.`));
+        if (required) out.push(mk(l, "REF_EQUIP_NO_DEVICE", "MEDIUM", `Dịch vụ "${l.item_name}" thuộc danh sách cấu hình bắt buộc gửi mã máy nhưng dữ liệu nhập chưa có mã máy; kiểm tra cột MA_MAY và hồ sơ thực tế. Lỗi dữ liệu, không tính tiền.`, null));
         continue;
       }
       if (!equip.size) { for (const c of ["REF_EQUIP_UNKNOWN_DEVICE", "REF_EQUIP_INSPECTION_EXPIRED", "REF_EQUIP_OVER_CAPACITY"]) R.noRef(c, "Chưa nạp danh mục thiết bị"); continue; }
@@ -204,24 +214,30 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext, r
         const all = equip.get(lc(dev)) ?? [];
         if (all.length && !l.order_date && all.some((i) => i.valid_from || i.valid_to)) { for (const c of ["REF_EQUIP_UNKNOWN_DEVICE", "REF_EQUIP_INSPECTION_EXPIRED", "REF_EQUIP_OVER_CAPACITY"]) R.noData(c, "Thiếu ngày thực hiện để xét hiệu lực thiết bị"); }
         else { R.ok("REF_EQUIP_UNKNOWN_DEVICE"); if (all.length) { R.ok("REF_EQUIP_INSPECTION_EXPIRED"); R.ok("REF_EQUIP_OVER_CAPACITY"); } }
-        if (!all.length) { out.push(mk(l, "REF_EQUIP_UNKNOWN_DEVICE", "MEDIUM", `Mã máy ${dev} không có trong danh mục thiết bị của cơ sở.`)); continue; }
+        if (!all.length) { out.push(mk(l, "REF_EQUIP_UNKNOWN_DEVICE", "MEDIUM", `Mã máy ${dev} không có trong danh mục thiết bị của cơ sở. Lỗi dữ liệu, không tính tiền.`, null)); continue; }
         const day = l.order_date ? l.order_date.slice(0, 10) : null;
         const bounded = all.some((i) => i.valid_from || i.valid_to);
         // Danh mục có giới hạn hiệu lực mà dòng không có ngày thực hiện: không đánh giá được hiệu lực → không kết luận.
         if (!day && bounded) continue;
         const valid = all.filter((i) => i.attrs?.is_active !== false && equipRequiredActive(i, day));
-        if (!valid.length) { out.push(mk(l, "REF_EQUIP_UNKNOWN_DEVICE", "MEDIUM", `Mã máy ${dev} có trong danh mục nhưng không còn hiệu lực/đã ngừng sử dụng tại ngày thực hiện ${day ?? "(không rõ)"}; kiểm tra hồ sơ thiết bị.`)); continue; }
+        if (!valid.length) { out.push(mk(l, "REF_EQUIP_UNKNOWN_DEVICE", "MEDIUM", `Mã máy ${dev} có trong danh mục nhưng không còn hiệu lực/đã ngừng sử dụng tại ngày thực hiện ${day ?? "(không rõ)"}; kiểm tra hồ sơ thiết bị. Không tính tiền.`, null)); continue; }
         // Nhiều bản ghi cùng hiệu lực mâu thuẫn về hạn kiểm định/công suất: không chọn tùy tiện.
         const exps = new Set(valid.map((i) => String(i.attrs?.inspection_expiry ?? ""))); const maxs = new Set(valid.map((i) => String(i.attrs?.max_per_day ?? "")));
         if (exps.size > 1 || maxs.size > 1) continue;
         const e = valid[0];
         const exp = e.attrs?.inspection_expiry as string | undefined;
-        if (exp && l.order_date && l.order_date.slice(0, 10) > exp) out.push(mk(l, "REF_EQUIP_INSPECTION_EXPIRED", "HIGH", `Máy ${dev} hết hạn kiểm định ${exp}, thực hiện ngày ${l.order_date}.`));
+        if (exp && l.order_date && l.order_date.slice(0, 10) > exp) out.push(mk(l, "REF_EQUIP_INSPECTION_EXPIRED", "HIGH", `Máy ${dev} hết hạn kiểm định ${exp}, thực hiện ngày ${l.order_date}. BHXH trả lại Mẫu 06/DM để sửa (Hỏi đáp nghiệp vụ BHYT 2026 Câu 42); không tính tiền.`, null));
         const max = Number(e.attrs?.max_per_day);
         if (max > 0 && l.order_date) { const k = `${lc(dev)}|${l.order_date.slice(0, 10)}`; const c = perDay.get(k) ?? { qty: 0, last: l }; c.qty += qtyOf(l) ?? 0; c.last = l; perDay.set(k, c); }
       }
     }
-    for (const [k, c] of perDay) { const e = (equip.get(k.split("|")[0]) ?? [])[0]; if (!e) continue; const max = Number(e.attrs?.max_per_day); if (c.qty > max) out.push(mk(c.last, "REF_EQUIP_OVER_CAPACITY", "MEDIUM", `Máy ${k.split("|")[0]} thực hiện ${c.qty} lượt ngày ${k.split("|")[1]}, vượt công suất ${max} lượt/ngày.`)); }
+    for (const [k, c] of perDay) {
+      const e = (equip.get(k.split("|")[0]) ?? [])[0]; if (!e) continue; const max = Number(e.attrs?.max_per_day); if (!(c.qty > max)) continue;
+      // Khoản 6 Điều 4d TT 35/2016 (sửa tại khoản 4 Điều 1 TT 39/2024): phần vượt vẫn thanh toán theo tỷ lệ giá; chỉ phần bị bỏ (tiền lương) mới là tiền rủi ro.
+      const over = c.qty - max; const rate = overCapacityPaidRate(c.last); const unit = unitAmountOf(c.last);
+      const amount = rate === null || unit === null ? null : Math.round(over * unit * (1 - rate));
+      out.push(mk(c.last, "REF_EQUIP_OVER_CAPACITY", "MEDIUM", `Máy ${k.split("|")[0]} thực hiện ${c.qty} lượt ngày ${k.split("|")[1]}, vượt công suất ${max} lượt/ngày (${over} lượt vượt). ${rate === null ? "Loại dịch vụ không thuộc 5 nhóm CĐHA có tỷ lệ thanh toán phần vượt; không tính tiền." : `Phần vượt vẫn được thanh toán ${Math.round(rate * 100)}% giá (khoản 6 Điều 4d TT 35/2016 sửa bởi TT 39/2024); tiền ước tính là phần ${Math.round((1 - rate) * 100)}% bị bỏ.`} Văn bản tính số ca tối đa theo quý; ngưỡng ngày là cấu hình của cơ sở.`, amount));
+    }
   }
 
   // Xuất nhập tồn phim theo tháng.
@@ -246,7 +262,7 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext, r
     else { R.ok("REF_STAFF_UNKNOWN"); if (ref.staff.known(code)) { if (ref.staff.licenseExpiry(code) === null) R.noData("REF_STAFF_LICENSE_EXPIRED", "Danh mục nhân viên chưa có hạn chứng chỉ"); else R.ok("REF_STAFF_LICENSE_EXPIRED"); } }
     if (!others.length) R.noRef("REF_STAFF_OTHER_SITE", "Chưa nạp danh mục nhân viên đăng ký nơi khác"); else if (!l.order_date) R.noData("REF_STAFF_OTHER_SITE", "Thiếu ngày thực hiện"); else R.ok("REF_STAFF_OTHER_SITE");
     if (ref.staff && ref.staff.size > 0) {
-      if (!ref.staff.known(code)) out.push(mk(l, "REF_STAFF_UNKNOWN", "MEDIUM", `Mã ${role === "ordering" ? "người chỉ định" : "người thực hiện"} ${code} không có trong danh mục nhân viên y tế của cơ sở.`));
+      if (!ref.staff.known(code)) out.push(mk(l, "REF_STAFF_UNKNOWN", "MEDIUM", `Mã ${role === "ordering" ? "người chỉ định" : "người thực hiện"} ${code} không có trong danh mục nhân viên y tế đã nạp. Đối chiếu Mẫu 02/DM đã gửi BHXH; không tính tiền.`, null));
       else { const exp = ref.staff.licenseExpiry(code); if (exp && l.order_date && l.order_date.slice(0, 10) > exp) out.push(mk(l, "REF_STAFF_LICENSE_EXPIRED", "HIGH", `Chứng chỉ hành nghề của ${code} hết hạn ${exp}, thực hiện ngày ${l.order_date}.`)); }
     }
     if (others.length && l.order_date) {
