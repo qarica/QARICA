@@ -121,6 +121,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [rulesText, setRulesText] = useState<string | null>(null);
   const [localReview, setLocalReview] = useState<{ xml: { sheet: number; report: ReturnType<typeof inspectSheet> }[] } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const explainRef = useRef<HTMLInputElement>(null);
   const rowSource = (r: Row) => r.status_source ?? statusSourceOf(batches.find((b) => b.id === r.batch_id)?.kind);
   const deptName = useMemo(() => new Map(departments.map((d) => [d.id, d.name])), [departments]);
 
@@ -277,6 +278,31 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (e) {
       setMsg({ tone: "error", text: e instanceof Error ? e.message : "Không tải được danh sách." });
+    } finally { setBusy(false); }
+  }
+  // Trả giải trình trên CHÍNH file BHXH gửi: đọc lại file ngay trên trình duyệt (không gửi lên máy chủ), chỉ thêm một cột cuối bảng.
+  async function exportExplainFile(file: File, b: Batch) {
+    setBusy(true); setMsg(null);
+    try {
+      if (!file.name.toLowerCase().endsWith(".xlsx")) throw new Error("Chỉ ghi được vào file .xlsx. File .csv/.xls: mở bằng Excel, lưu thành .xlsx rồi nhập lại.");
+      const [{ appendExplainColumn, checkAgainstFile, explainLines }, { findLinesHeader }] = await Promise.all([import("@/lib/bhyt-explain-file"), import("@/lib/bhyt-review-engine")]);
+      const j = await call(`/api/bhyt-review/explain-file?batch_id=${encodeURIComponent(b.id)}`, "GET");
+      const { lines, unmapped } = explainLines(j.findings ?? []);
+      if (!lines.length) throw new Error(unmapped ? "Lô này nhập trước khi QARICA lưu số dòng của file gốc nên chưa ghi ngược vào file được. Nhập lại file vào một lô mới để dùng chức năng này." : "Lô này chưa có dòng nào có phát hiện.");
+      const sheets = await readHisSheets(file);
+      const { matched, mismatched } = checkAgainstFile(lines, sheets.map((x) => x.rows));
+      if (mismatched.length) throw new Error(matched.length ? `File này đã khác file nhập vào lô: ${mismatched.length.toLocaleString("vi-VN")} dòng có phát hiện không còn đúng vị trí/mã ca (vd dòng ${mismatched[0].row}${sheets.length > 1 ? ` sheet ${sheets[mismatched[0].sheet]?.sheet ?? mismatched[0].sheet + 1}` : ""}). Chọn đúng bản file BHXH đã nhập, chưa thêm/xóa dòng.` : "File này không khớp với lô đang xem. Chọn đúng file đã nhập vào lô.");
+      const bySheet = new Map<number, Map<number, string>>();
+      for (const l of matched) (bySheet.get(l.sheet) ?? bySheet.set(l.sheet, new Map()).get(l.sheet)!).set(l.row, l.text);
+      const out = appendExplainColumn(new Uint8Array(await file.arrayBuffer()), [...bySheet].map(([si, notes]) => ({ name: sheets[si].sheet, header: findLinesHeader(sheets[si].rows) + 1, notes })));
+      const url = URL.createObjectURL(new Blob([out as BlobPart], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+      const link = document.createElement("a");
+      link.href = url; link.download = `${file.name.replace(/\.xlsx$/i, "")} - giai trinh.xlsx`; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const blank = matched.filter((l) => !l.text).length;
+      setMsg({ tone: "success", text: `Đã tạo file giải trình từ đúng file BHXH gửi: giữ nguyên mọi dòng, thêm cột “Nội dung giải trình” ở cuối bảng cho ${matched.length.toLocaleString("vi-VN")} dòng có phát hiện${blank ? `; ${blank.toLocaleString("vi-VN")} dòng chưa có nội dung giải trình nên để trống` : ""}${unmapped ? `; ${unmapped.toLocaleString("vi-VN")} phát hiện cấp ca không gắn với dòng nào nên không ghi vào file` : ""}.` });
+    } catch (e) {
+      setMsg({ tone: "error", text: e instanceof Error ? e.message : "Không tạo được file giải trình." });
     } finally { setBusy(false); }
   }
   async function saveManual() {
@@ -559,7 +585,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
             </>
           ) : null}
         </div> : null}
-        {batchFilter ? (() => { const b = batches.find((x) => x.id === batchFilter); return b ? <p className="scope-note">Đang xem lô <strong>{batchTitle(b)}</strong>: {typeof b.line_count === "number" ? `${b.line_count.toLocaleString("vi-VN")} dòng có phát hiện (${b.finding_count.toLocaleString("vi-VN")} nội dung)` : `${b.finding_count.toLocaleString("vi-VN")} ca`}, đúng thứ tự dòng như file gốc{b.kind === "SELF_CHECK" ? ` · đã kiểm ${b.rows_checked?.toLocaleString("vi-VN") ?? "?"} dòng, phát hiện ${b.finding_count.toLocaleString("vi-VN")} ca lỗi (không cộng vào tiền quý/chuyên đề)` : ""}.</p> : null; })() : null}
+        {batchFilter ? (() => { const b = batches.find((x) => x.id === batchFilter); return b ? <p className="scope-note">Đang xem lô <strong>{batchTitle(b)}</strong>: {typeof b.line_count === "number" ? `${b.line_count.toLocaleString("vi-VN")} dòng có phát hiện (${b.finding_count.toLocaleString("vi-VN")} nội dung)` : `${b.finding_count.toLocaleString("vi-VN")} ca`}, đúng thứ tự dòng như file gốc{b.kind === "SELF_CHECK" ? ` · đã kiểm ${b.rows_checked?.toLocaleString("vi-VN") ?? "?"} dòng, phát hiện ${b.finding_count.toLocaleString("vi-VN")} ca lỗi (không cộng vào tiền quý/chuyên đề)` : ""}. <button type="button" className="button small" disabled={busy} onClick={() => explainRef.current?.click()} title="Chọn lại đúng file đã nhập vào lô này: tải về chính file đó, giữ nguyên mọi dòng và nội dung, chỉ thêm cột “Nội dung giải trình” ở cuối bảng.">Tải file giải trình cho BHXH</button><input ref={explainRef} type="file" accept=".xlsx" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void exportExplainFile(f, b); }} /></p> : null; })() : null}
         <ResultCount total={total} loading={loading} />
         {filteredTotals && !loading ? <p className="tiny muted" role="status">Tiền nguy cơ của {total.toLocaleString("vi-VN")} dòng đang lọc (cộng tất cả các trang): <strong>{money(filteredTotals.amount)}</strong>{filteredTotals.count < total ? ` — chỉ tính ${filteredTotals.count.toLocaleString("vi-VN")} ca đầu (giới hạn tổng hợp)` : ""}. Đây là tiền nguy cơ tham khảo, không phải số xuất toán.{filteredTotals.overlap_amount ? <> Trong đó <strong>{money(filteredTotals.overlap_amount)}</strong> ({(filteredTotals.overlap_cases ?? 0).toLocaleString("vi-VN")} ca) có thể chồng lấn giữa cảnh báo BHXH và cảnh báo hệ thống; nếu bỏ phần chồng lấn còn khoảng <strong>{money(filteredTotals.amount_distinct ?? 0)}</strong>.</> : null}</p> : null}
         <div className="table-wrap">
