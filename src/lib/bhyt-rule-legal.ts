@@ -108,6 +108,9 @@ export const RULE_LEGAL: Record<string, LegalBasis[]> = {
   VTYT_IOL_OVER_PRICE_CAP: [
     { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Mức thanh toán tối đa thủy tinh thể nhân tạo 3.000.000 đ", effective_from: "2025-09-01", note: "Chưa đối chiếu điều kiện áp dụng theo mức hưởng/loại IOL trên dữ liệu HIS." },
   ],
+  VTYT_PL01_OVER_PAY_CAP: [
+    { kind: "LAW", verification: "PARTIAL", source: "14/VBHN-BYT (TT 04/2017/TT-BYT, hợp nhất 19/8/2025)", clause: "Phụ lục 01 cột 5 STT 143–151 (stent: 20/36/20/20/30/260/280/220/70 triệu), 158 (khớp háng toàn phần 45, bán phần 35, gối 45, vai 35), 214 (máy tạo nhịp 42/70/240/260), 279 (xi măng 40, TT 24/2025), 174a (kích thích não sâu 240, TT 24/2025); Điều 4 khoản 1: người bệnh chi trả phần chênh giá mua và mức thanh toán", effective_from: "2017-06-01", note: "Đã đọc bản gốc PDF (có lớp chữ) và đối chiếu logic: chỉ báo khi số quỹ thanh toán/đơn giá BHYT trên mỗi đơn vị vượt mức; giá bệnh viện vượt mức KHÔNG bị báo. Nhận diện loại stent theo tên dịch vụ; mức stent thứ 2 trở đi do VTYT_STENT_MULTI_PAYMENT. Đã đối chiếu ảnh trang 30 PDF (STT 146–151); STT 143–145 theo lớp chữ sạch của PDF. STT 150 (flow diverter 220 triệu) còn điều kiện lâm sàng (phình động mạch não) chưa kiểm được → chỉ kiểm mức." },
+  ],
   VTYT_STENT_MULTI_PAYMENT: [
     { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Stent phủ thuốc mạch vành: thứ 2 = ½ giá mua ≤ 18.000.000 đ; thứ 3–4 = ⅓ ≤ 12.000.000 đ; thứ 5 không thanh toán", effective_from: "2025-09-01", note: "Nhận diện stent theo tên dịch vụ." },
   ],

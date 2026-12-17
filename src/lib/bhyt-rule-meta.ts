@@ -937,6 +937,10 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "VT_ST",
   "config": "ma_chuyen_de=VT_ST; chi_phi=VT; sai_sot=ST; nhom=vtyt_tbyt_mau; can_cu=TT24_2025_Dieu1_khoan3b; pham_vi=tung_lan_dat_stent; xu_ly=can_doi_chieu_khong_tien; ma_quy_tac=VTYT_STENT_MULTI_PAYMENT"
  },
+ "VTYT_PL01_OVER_PAY_CAP": {
+  "topic": "VT_ST",
+  "config": "ma_chuyen_de=VT_ST; chi_phi=VT; sai_sot=ST; nhom=vtyt_tbyt_mau; can_cu=VBHN14_PL01_cot5; pham_vi=tung_stent; xu_ly=chi_bao_khi_so_quy_thanh_toan_vuot_muc; ma_quy_tac=VTYT_PL01_OVER_PAY_CAP"
+ },
  "VTYT_TOTAL_OVER_45_SALARY": {
   "topic": "VT_SQ",
   "config": "ma_chuyen_de=VT_SQ; chi_phi=VT; sai_sot=SQ; nhom=vtyt_tbyt_mau; can_cu=TT24_2025_Dieu1_khoan3a_ND161_2026; pham_vi=tung_lan_DVKT; xu_ly=sang_loc_theo_ngay_khong_tien; ma_quy_tac=VTYT_TOTAL_OVER_45_SALARY"

@@ -66,3 +66,34 @@ describe("VTYT bổ sung theo TT 24/2025 (STT 88a, 97a, 174a)", () => {
     expect(run([L("Hệ thống điện cực (Máy) kích thích não sâu"), L("Phẫu thuật đặt điện cực sâu điều trị bệnh Parkinson")]).codes).not.toContain("LAB_NEED_DEEP_BRAIN_STIM_NO_PARKINSON_PROCEDURE");
   });
 });
+
+describe("VTYT_PL01_OVER_PAY_CAP — mức thanh toán tối đa mỗi stent (VBHN 14 Phụ lục 01 cột 5)", () => {
+  const stent = (name: string, o: Partial<ReviewLine> = {}) => run([L(name, { quantity: 1, unit_price: 40_000_000, amount: 40_000_000, ...o })]);
+  it("chỉ có giá bệnh viện (vượt mức) → không báo (người bệnh chi trả phần chênh), ghi thiếu dữ liệu", () => {
+    expect(stent("Stent động mạch vành phủ thuốc").codes).not.toContain("VTYT_PL01_OVER_PAY_CAP");
+  });
+  it("số quỹ thanh toán vượt 36 triệu/stent phủ thuốc → báo, tiền = phần vượt × số lượng", () => {
+    const f = stent("Stent động mạch vành phủ thuốc Xience", { fund_paid: 40_000_000 }).f.find((x) => x.rule_code === "VTYT_PL01_OVER_PAY_CAP");
+    expect(f?.amount_at_risk).toBe(4_000_000);
+  });
+  it("quỹ thanh toán trong mức → không báo; stent vành thường trần 20 triệu", () => {
+    expect(stent("Stent động mạch vành phủ thuốc", { fund_paid: 36_000_000 }).codes).not.toContain("VTYT_PL01_OVER_PAY_CAP");
+    expect(stent("Stent động mạch vành loại thường", { fund_paid: 25_000_000 }).codes).toContain("VTYT_PL01_OVER_PAY_CAP");
+  });
+  it("đơn giá BHYT (basis BH) vượt trần stent graft động mạch chủ ngực 260 triệu → báo; số lượng 2 nhân đúng", () => {
+    const f = run([L("Stent graft động mạch chủ ngực", { quantity: 2, unit_price: 270_000_000, amount: 540_000_000, unit_price_basis: "BH" })]).f.find((x) => x.rule_code === "VTYT_PL01_OVER_PAY_CAP");
+    expect(f?.amount_at_risk).toBe(20_000_000);
+  });
+  it("nẹp/đai khớp gối không phải khớp nhân tạo → bỏ qua", () => {
+    expect(stent("Nẹp khớp gối có bản lề", { fund_paid: 90_000_000 }).codes).not.toContain("VTYT_PL01_OVER_PAY_CAP");
+  });
+  it("tên không nhận diện được loại stent → bỏ qua", () => {
+    expect(stent("Stent đường mật", { fund_paid: 90_000_000 }).codes).not.toContain("VTYT_PL01_OVER_PAY_CAP");
+  });
+  it("khớp háng toàn phần 45 triệu, máy tạo nhịp 2 buồng 70 triệu; xi măng chỉ theo TT 24 (ra viện trước 01/9/2025 không áp)", () => {
+    expect(stent("Khớp háng toàn phần không xi măng", { fund_paid: 50_000_000 }).f.find((x) => x.rule_code === "VTYT_PL01_OVER_PAY_CAP")?.amount_at_risk).toBe(5_000_000);
+    expect(stent("Máy tạo nhịp 2 buồng", { fund_paid: 70_000_000 }).codes).not.toContain("VTYT_PL01_OVER_PAY_CAP");
+    expect(stent("Bộ dụng cụ đổ xi măng", { fund_paid: 45_000_000 }).codes).toContain("VTYT_PL01_OVER_PAY_CAP");
+    expect(stent("Bộ dụng cụ đổ xi măng", { fund_paid: 45_000_000, order_date: "2025-05-01", admit_date: "2025-05-01", discharge_date: "2025-05-04" }).codes).not.toContain("VTYT_PL01_OVER_PAY_CAP");
+  });
+});

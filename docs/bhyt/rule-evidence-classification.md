@@ -1,10 +1,10 @@
 # Phân loại nguồn căn cứ của quy tắc runtime
 
-Sinh bằng `node scripts/gen-bhyt-rule-evidence.mjs` (375 quy tắc). Phân loại theo **văn bản nguồn quy tắc tự nêu** (`basis`/mô tả), KHÔNG phải kết quả xác minh. Chỉ `VERIFIED` (đã đối chiếu văn bản gốc, `bhyt-rule-legal.ts`) mới là căn cứ pháp lý đã xác minh; `LAW_CITED` chỉ nghĩa là quy tắc có trích dẫn số hiệu văn bản mà hệ thống chưa đọc lại. `outcome` lấy từ `ruleAssurance`: mọi quy tắc không phải DETERMINISTIC chỉ là REVIEW_REQUIRED (cảnh báo cần đối chiếu, không kết luận xuất toán).
+Sinh bằng `node scripts/gen-bhyt-rule-evidence.mjs` (376 quy tắc). Phân loại theo **văn bản nguồn quy tắc tự nêu** (`basis`/mô tả), KHÔNG phải kết quả xác minh. Chỉ `VERIFIED` (đã đối chiếu văn bản gốc, `bhyt-rule-legal.ts`) mới là căn cứ pháp lý đã xác minh; `LAW_CITED` chỉ nghĩa là quy tắc có trích dẫn số hiệu văn bản mà hệ thống chưa đọc lại. `outcome` lấy từ `ruleAssurance`: mọi quy tắc không phải DETERMINISTIC chỉ là REVIEW_REQUIRED (cảnh báo cần đối chiếu, không kết luận xuất toán).
 
-- Theo loại nguồn tự nêu: {"LAW_CITED":165,"NOTICE":11,"NONE":122,"PROFESSIONAL":77}
-- Theo trạng thái xác minh: {"UNVERIFIED":325,"VERIFIED":13,"PARTIAL":37}
-- Theo outcome: {"REVIEW_REQUIRED":358,"FAIL":17}
+- Theo loại nguồn tự nêu: {"LAW_CITED":166,"NOTICE":11,"NONE":122,"PROFESSIONAL":77}
+- Theo trạng thái xác minh: {"UNVERIFIED":325,"VERIFIED":13,"PARTIAL":38}
+- Theo outcome: {"REVIEW_REQUIRED":359,"FAIL":17}
 
 | Quy tắc | Nhóm | Loại nguồn tự nêu | Xác minh | Outcome | Nguồn tự nêu (rút gọn) |
 |---|---|---|---|---|---|
@@ -239,6 +239,7 @@ Sinh bằng `node scripts/gen-bhyt-rule-evidence.mjs` (375 quy tắc). Phân lo�
 | VTYT_IV_CATHETER_OVER_DAYS | labdrug | NONE | UNVERIFIED | REVIEW_REQUIRED |  |
 | VTYT_IOL_OVER_EYES | labdrug | NONE | UNVERIFIED | REVIEW_REQUIRED |  |
 | BLOOD_PRICE_OVER_MAX | labdrug | LAW_CITED | UNVERIFIED | REVIEW_REQUIRED | (guide) Theo giá mua sắm vào nhưng không vượt quá mức giá tối đa theo QĐ 3833/2024/QĐ-BYT (thay thế mức giá tố |
+| VTYT_PL01_OVER_PAY_CAP | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | (guide) VBHN 14/VBHN-BYT (TT 04/2017) Phụ lục 01 cột 5: mức thanh toán tối đa/1 đơn vị — khớp háng toàn phần 4 |
 | VTYT_IOL_OVER_PRICE_CAP | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | (guide) TT 24/2025/TT-BYT (từ 01/9/2025; áp dụng cả đợt điều trị nếu ra viện từ ngày này): quỹ BHYT thanh toán |
 | VTYT_STENT_MULTI_PAYMENT | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | (guide) TT 24/2025/TT-BYT Điều 1 khoản 3b (từ 01/9/2025): đặt nhiều stent mạch vành phủ thuốc thì stent thứ 2  |
 | VTYT_TOTAL_OVER_45_SALARY | labdrug | LAW_CITED | PARTIAL | REVIEW_REQUIRED | (guide) TT 24/2025/TT-BYT Điều 1 khoản 3a: tổng chi phí thiết bị y tế cho một lần sử dụng dịch vụ kỹ thuật khô |

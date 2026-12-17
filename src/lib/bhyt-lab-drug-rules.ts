@@ -341,6 +341,7 @@ export const LAB_DRUG_RULE_CODES: Record<string, string> = {
   VTYT_IV_CATHETER_OVER_DAYS: "Kim luồn nhiều hơn số ngày dùng thuốc/giường của đợt điều trị",
   VTYT_IOL_OVER_EYES: "Thủy tinh thể nhân tạo nhiều hơn 2 trong một đợt",
   BLOOD_PRICE_OVER_MAX: "Giá máu/chế phẩm máu vượt mức giá tối đa",
+  VTYT_PL01_OVER_PAY_CAP: "VTYT có mức thanh toán tối đa tại Phụ lục 01 (stent, khớp nhân tạo, máy tạo nhịp, xi măng, kích thích não sâu): số quỹ thanh toán/đơn giá BHYT vượt mức",
   VTYT_IOL_OVER_PRICE_CAP: "Thủy tinh thể nhân tạo vượt mức thanh toán tối đa",
   VTYT_STENT_MULTI_PAYMENT: "Stent mạch vành phủ thuốc: stent thứ 2 trở đi thanh toán theo tỷ lệ/mức trần",
   VTYT_TOTAL_OVER_45_SALARY: "Sàng lọc tổng chi phí VTYT theo ngày so với trần 45 tháng lương cơ sở/lần DVKT",
@@ -348,6 +349,28 @@ export const LAB_DRUG_RULE_CODES: Record<string, string> = {
 // TT 24/2025/TT-BYT (hiệu lực 01/9/2025) sửa TT 04/2017: mức thanh toán tối đa của thiết bị y tế theo Phụ lục 01 — dữ liệu quy định quốc gia, có ngày hiệu lực.
 const TT24_EFFECTIVE = "2025-09-01";
 const IOL_PAY_CAP = 3_000_000;
+// VBHN 14/VBHN-BYT (TT 04/2017/TT-BYT) Phụ lục 01 cột 5 — MỨC THANH TOÁN tối đa của quỹ BHYT cho một stent (STT 143–151, 158, 214, 279, 174a). Phần giá mua vượt mức do người bệnh tự chi trả (Điều 4 khoản 1) → chỉ báo khi SỐ QUỸ THANH TOÁN/đơn giá BHYT vượt mức.
+const STENT_PAY_CAPS: { stt: number; name: string; re: RegExp; cap: number; tt24?: boolean }[] = [
+  { stt: 148, name: "Stent graft động mạch chủ ngực", re: /stent graft.*chu nguc|chu nguc.*stent graft/, cap: 260_000_000 },
+  { stt: 149, name: "Stent graft động mạch chủ bụng", re: /stent graft.*chu bung|chu bung.*stent graft/, cap: 280_000_000 },
+  { stt: 150, name: "Stent nội mạch làm thay đổi hướng dòng chảy (flow diverter)", re: /thay doi huong dong chay|flow diverter/, cap: 220_000_000 },
+  { stt: 158, name: "Khớp háng toàn phần", re: /khop hang toan phan/, cap: 45_000_000 },
+  { stt: 158, name: "Khớp háng bán phần", re: /khop hang ban phan/, cap: 35_000_000 },
+  { stt: 158, name: "Khớp gối", re: /\bkhop goi\b/, cap: 45_000_000 },
+  { stt: 158, name: "Khớp vai", re: /\bkhop vai\b/, cap: 35_000_000 },
+  { stt: 214, name: "Máy tạo nhịp 1 buồng", re: /may tao nhip.{0,12}(1|mot) buong/, cap: 42_000_000 },
+  { stt: 214, name: "Máy tạo nhịp 2 buồng", re: /may tao nhip.{0,12}(2|hai) buong/, cap: 70_000_000 },
+  { stt: 214, name: "Máy tạo nhịp 3 buồng tái đồng bộ cơ tim", re: /may tao nhip.{0,12}(3|ba) buong|tai dong bo co tim/, cap: 240_000_000 },
+  { stt: 214, name: "Máy tạo nhịp có phá rung cấy vào cơ thể", re: /may tao nhip.*pha rung|pha rung.*cay vao co the/, cap: 260_000_000 },
+  { stt: 279, name: "Bộ dụng cụ đổ xi măng (TT 24/2025 sửa đổi)", re: /bo dung cu do xi mang/, cap: 40_000_000, tt24: true },
+  { stt: 174, name: "Hệ thống điện cực kích thích não sâu (TT 24/2025 bổ sung 174a)", re: /kich thich nao sau/, cap: 240_000_000, tt24: true },
+  { stt: 151, name: "Khung giá đỡ có màng bọc (cover stent)", re: /cover stent|stent co mang boc/, cap: 70_000_000 },
+  { stt: 144, name: "Stent động mạch vành phủ thuốc", re: /\bstent\b(?!.*khong phu thuoc).*(mach vanh.*phu thuoc|phu thuoc.*mach vanh)/, cap: 36_000_000 },
+  { stt: 143, name: "Stent động mạch vành loại thường (không phủ thuốc)", re: /\bstent\b(?!.*phu thuoc).*mach vanh|\bstent\b.*mach vanh.*(khong phu thuoc|thuong)/, cap: 20_000_000 },
+  { stt: 145, name: "Stent động mạch thận", re: /\bstent\b.*mach than/, cap: 20_000_000 },
+  { stt: 146, name: "Stent động mạch chi", re: /\bstent\b.*mach chi/, cap: 20_000_000 },
+  { stt: 147, name: "Stent động mạch cảnh", re: /\bstent\b.*mach canh/, cap: 30_000_000 },
+];
 // TT 15/2023/TT-BYT (hiệu lực 15/9/2023) Điều 3: giá tối đa theo thể tích danh nghĩa (ml) hoặc số đơn vị; chưa gồm vận chuyển, KT bất thường, NAT.
 const BLOOD_EFFECTIVE = "2023-09-15";
 const BLOOD_EXTRAS_MAX = 17_000 + 17_000 + 210_000;
@@ -392,6 +415,7 @@ export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }
   LAB_AG_RATIO_WITH_ALBUMIN_GLOBULIN: { title: LAB_DRUG_RULE_CODES.LAB_AG_RATIO_WITH_ALBUMIN_GLOBULIN, todo: "Tỷ lệ A/G có thể tính từ albumin và globulin; đối chiếu ghi chú giá có hiệu lực tại cơ sở, mã và hồ sơ. Chưa xác định tiền." },
   VTYT_IOL_OVER_EYES: { title: LAB_DRUG_RULE_CODES.VTYT_IOL_OVER_EYES, todo: "Mỗi mắt một thủy tinh thể nhân tạo; rà số lượng và định mức." },
   BLOOD_PRICE_OVER_MAX: { title: LAB_DRUG_RULE_CODES.BLOOD_PRICE_OVER_MAX, todo: "TT 15/2023/TT-BYT (từ 15/9/2023): giá tối đa theo loại và thể tích máu/chế phẩm máu; được cộng tối đa vận chuyển 17.000đ, kháng thể bất thường 17.000đ, NAT 210.000đ (theo từng loại đơn vị). Đối chiếu đơn giá, thể tích thực và các khoản cộng thêm; phần vượt không được quỹ BHYT thanh toán." },
+  VTYT_PL01_OVER_PAY_CAP: { title: LAB_DRUG_RULE_CODES.VTYT_PL01_OVER_PAY_CAP, todo: "VBHN 14/VBHN-BYT (TT 04/2017) Phụ lục 01 cột 5: mức thanh toán tối đa/1 đơn vị — khớp háng toàn phần 45, bán phần 35, khớp gối 45, khớp vai 35; máy tạo nhịp 1 buồng 42, 2 buồng 70, 3 buồng 240, phá rung 260; xi măng 40 (TT 24/2025); điện cực kích thích não sâu 240 (TT 24/2025); stent vành thường 20 triệu; vành phủ thuốc 36 triệu; thận 20; chi 20; cảnh 30; graft ngực 260; graft bụng 280; cover stent 70 (triệu đồng). Phần giá mua vượt mức do người bệnh chi trả, KHÔNG phải sai phạm nếu quỹ chỉ thanh toán trong mức. Chỉ báo khi số quỹ thanh toán (T_BHTT) hoặc đơn giá BHYT (DON_GIA_BH) trên một stent vượt mức; chỉ có giá bệnh viện → không kết luận. Đối chiếu số lượng và từng lần đặt." },
   VTYT_IOL_OVER_PRICE_CAP: { title: LAB_DRUG_RULE_CODES.VTYT_IOL_OVER_PRICE_CAP, todo: "TT 24/2025/TT-BYT (từ 01/9/2025; áp dụng cả đợt điều trị nếu ra viện từ ngày này): quỹ BHYT thanh toán tối đa 3.000.000 đồng/thủy tinh thể nhân tạo. Phần giá vượt do người bệnh chi trả; đối chiếu giá mua vào và phần đã đề nghị thanh toán." },
   VTYT_TOTAL_OVER_45_SALARY: { title: LAB_DRUG_RULE_CODES.VTYT_TOTAL_OVER_45_SALARY, todo: "TT 24/2025/TT-BYT Điều 1 khoản 3a: tổng chi phí thiết bị y tế cho một lần sử dụng dịch vụ kỹ thuật không quá 45 tháng lương cơ sở (tại thời điểm dùng). Thiết bị có tỷ lệ thanh toán riêng ở cột 5 Phụ lục 01 không áp dụng trần này. Hệ thống gộp theo ngày của đợt nên cần tách theo từng dịch vụ kỹ thuật khi đối chiếu hồ sơ." },
   VTYT_STENT_MULTI_PAYMENT: { title: LAB_DRUG_RULE_CODES.VTYT_STENT_MULTI_PAYMENT, todo: "TT 24/2025/TT-BYT Điều 1 khoản 3b (từ 01/9/2025): đặt nhiều stent mạch vành phủ thuốc thì stent thứ 2 thanh toán 1/2 giá mua (tối đa 18 triệu), stent thứ 3 và 4 mỗi stent 1/3 giá mua (tối đa 12 triệu), stent thứ 5 trở đi không thanh toán. Đối chiếu số stent thực đặt, phần đã đề nghị và từng lần thực hiện. Stent thứ nhất cùng thiết bị khác áp trần 45 tháng; stent bổ sung áp cơ chế riêng. Không tự tính giảm trừ từ tổng đợt." },
@@ -711,6 +735,18 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
       if (ap.applies === true && up !== null && up > IOL_PAY_CAP + 1e-9) out.push(mk(l, "VTYT_IOL_OVER_PRICE_CAP", "MEDIUM", `Thủy tinh thể nhân tạo đơn giá ${up.toLocaleString("vi-VN")} đ, vượt mức thanh toán tối đa ${IOL_PAY_CAP.toLocaleString("vi-VN")} đ/cái (TT 24/2025/TT-BYT${ap.basis === "TRANSITION_STAY" ? ", áp dụng cả đợt điều trị theo Điều 3 khoản 2 vì ra viện từ 01/9/2025" : ""}).`, l.quantity !== null && l.quantity > 0 ? (up - IOL_PAY_CAP) * l.quantity : null));
     }
 
+    // VBHN 14 Phụ lục 01 cột 5: mức thanh toán tối đa mỗi stent (STT 143–151, 158, 214, 279, 174a).
+    for (const { l, k } of keyed) {
+      if (/\b(nep|dai|bang|ho tro|chinh hinh|ong lot|ao)\b/.test(k) && /\bkhop\b/.test(k)) continue; // nẹp/đai/băng hỗ trợ khớp không phải khớp nhân tạo
+      const def = STENT_PAY_CAPS.find((c) => c.re.test(k)); if (!def) continue;
+      if (def.tt24) { const ap = tt24Applicability(l); if (ap.applies === null) { R.noData("VTYT_PL01_OVER_PAY_CAP", ap.reason); continue; } if (!ap.applies) continue; }
+      const q = l.quantity !== null && l.quantity > 0 ? l.quantity : null;
+      const paidPerUnit = l.fund_paid !== null && l.fund_paid !== undefined && q ? l.fund_paid / q : l.unit_price_basis === "BH" && l.unit_price !== null ? l.unit_price : null;
+      if (paidPerUnit === null) { R.noData("VTYT_PL01_OVER_PAY_CAP", "Thiếu số quỹ thanh toán (T_BHTT) hoặc đơn giá BHYT (DON_GIA_BH): giá bệnh viện vượt mức không phải sai phạm vì người bệnh chi trả phần chênh"); continue; }
+      R.ok("VTYT_PL01_OVER_PAY_CAP");
+      if (paidPerUnit > def.cap + 1) out.push(mk(l, "VTYT_PL01_OVER_PAY_CAP", "MEDIUM", `${def.name} (Phụ lục 01 VBHN 14, STT ${def.stt}): quỹ thanh toán ${Math.round(paidPerUnit).toLocaleString("vi-VN")} đ/đơn vị, vượt mức tối đa ${def.cap.toLocaleString("vi-VN")} đ/đơn vị. Phần vượt trần là chi phí do người bệnh chi trả; đối chiếu số lượng, giá mua và từng lần đặt (stent thứ 2 trở đi áp mức riêng theo TT 24/2025).`, q ? (paidPerUnit - def.cap) * q : null));
+    }
+
     // TT 24/2025: stent mạch vành phủ thuốc thứ 2 trở đi.
     const stents = keyed.filter((x) => /\bstent\b/.test(x.k) && /phu thuoc/.test(x.k) && /mach vanh/.test(x.k) && tt24Applicability(x.l).applies === true);
     if (stents.length) {
@@ -974,6 +1010,7 @@ export function labDrugRuleParams(code: string): string {
   if (code === "DRUG_DOSE_OVER_LABEL_MAX") return ser({ day: [10, 15, 5], azithro: 1500 });
   if (code === "VTYT_TOTAL_OVER_45_SALARY") return ser({ months: VTYT_CAP_MONTHS, from: TT24_EFFECTIVE, salary: BASIC_SALARY_BY_DATE });
   if (code === "VTYT_IOL_OVER_PRICE_CAP") return ser({ cap: IOL_PAY_CAP, from: TT24_EFFECTIVE });
+  if (code === "VTYT_PL01_OVER_PAY_CAP") return ser({ caps: STENT_PAY_CAPS.map((c) => [c.stt, c.cap]) });
   if (code === "VTYT_STENT_MULTI_PAYMENT") return ser({ nth: STENT_NTH, from: TT24_EFFECTIVE });
   return "";
 }

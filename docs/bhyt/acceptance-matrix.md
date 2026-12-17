@@ -484,6 +484,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | VTYT_IV_CATHETER_OVER_DAYS | Kim luồn nhiều hơn số ngày dùng thuốc/giường của đợt điều trị | — | Đối chiếu | 1 | Chờ |
 | VTYT_OVERLAP_TENDER_MULTI_PRICE | Trùng mã/mã hiệu VTYT qua nhiều giai đoạn hoặc lệch giá thầu | — | Đối chiếu | 1 | Chờ |
 | VTYT_OVER_DON_GIA_BH | Đơn giá VTYT vượt mức thanh toán BHYT (DON_GIA_BH) | — | Đối chiếu | 2 | Chờ |
+| VTYT_PL01_OVER_PAY_CAP | VTYT có mức thanh toán tối đa tại Phụ lục 01 (stent, khớp nhân tạo, máy tạo nhịp, xi măng, kích thích não sâu): số quỹ thanh toán/đơn giá BHYT vượt mức | — | Đối chiếu | 1 | Chờ |
 | VTYT_STENT_MULTI_PAYMENT | Stent mạch vành phủ thuốc: stent thứ 2 trở đi thanh toán theo tỷ lệ/mức trần | — | Đối chiếu | 1 | Chờ |
 | VTYT_TENDER_EXPIRED_AT_ORDER | VTYT sử dụng ngoài hiệu lực thầu | — | Đối chiếu | 1 | Chờ |
 | VTYT_TOTAL_OVER_45_SALARY | Sàng lọc tổng chi phí VTYT theo ngày so với trần 45 tháng lương cơ sở/lần DVKT | — | Đối chiếu | 3 | Chờ |
