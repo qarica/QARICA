@@ -16,18 +16,19 @@ export type CrossIndexEntry = { r: string; p?: string; b?: string; /** Ngày b�
 export type PartFamily = "bedshared" | "capacity" | "exam" | "limit" | "interaction";
 export type PartItem = { family: PartFamily; srcs: string[]; own?: { from: string; to: string } };
 
+export const CROSS_MAX_ROWS = 6000;
 const DAY = 86_400_000;
 const addDay = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * DAY).toISOString().slice(0, 10);
 const validDay = (s: string | undefined): s is string => !!s && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`));
 
 /** Gom các nhóm độc lập vào các lượt ≤ maxBytes (first-fit theo khóa đã sắp xếp → kết quả xác định). Nhóm lớn hơn maxBytes trả riêng để xử lý tiếp. */
-function pack(groups: [string, string[]][], size: (r: string) => number, maxBytes: number): { bins: string[][]; oversize: [string, string[]][] } {
+function pack(groups: [string, string[]][], size: (r: string) => number, maxBytes: number, maxRows: number): { bins: string[][]; oversize: [string, string[]][] } {
   const bins: string[][] = []; const oversize: [string, string[]][] = [];
   let cur: string[] = []; let curBytes = 0;
   for (const g of [...groups].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))) {
     const b = g[1].reduce((n, r) => n + size(r), 0);
-    if (b > maxBytes) { oversize.push(g); continue; }
-    if (cur.length && curBytes + b > maxBytes) { bins.push(cur); cur = []; curBytes = 0; }
+    if (b > maxBytes || g[1].length > maxRows) { oversize.push(g); continue; }
+    if (cur.length && (curBytes + b > maxBytes || cur.length + g[1].length > maxRows)) { bins.push(cur); cur = []; curBytes = 0; }
     cur.push(...g[1]); curBytes += b;
   }
   if (cur.length) bins.push(cur);
@@ -35,7 +36,7 @@ function pack(groups: [string, string[]][], size: (r: string) => number, maxByte
 }
 
 /** Chia một khoa quá lớn thành các cửa sổ ngày liên tiếp [a,e]; mỗi cửa sổ chứa MỌI dòng giao với nó và chỉ "sở hữu" các ngày a..e. */
-export function windowDept(entries: CrossIndexEntry[], size: (r: string) => number, maxBytes: number): { items: { srcs: string[]; own: { from: string; to: string } }[]; unsplittable: string | null } {
+export function windowDept(entries: CrossIndexEntry[], size: (r: string) => number, maxBytes: number, maxRows = CROSS_MAX_ROWS): { items: { srcs: string[]; own: { from: string; to: string } }[]; unsplittable: string | null } {
   const ok = entries.filter((e) => validDay(e.s));
   const span = (e: CrossIndexEntry) => ({ s: e.s!, t: addDay(e.s!, Math.max(1, Math.ceil(e.n ?? 1)) - 1) });
   const sorted = ok.map((e) => ({ e, ...span(e), b: size(e.r) })).sort((x, y) => (x.s < y.s ? -1 : x.s > y.s ? 1 : 0));
@@ -46,15 +47,15 @@ export function windowDept(entries: CrossIndexEntry[], size: (r: string) => numb
   while (a <= last) {
     const activeAtA = sorted.filter((x) => x.s <= a && x.t >= a);
     const base = activeAtA.reduce((n, x) => n + x.b, 0);
-    if (base > maxBytes) return { items, unsplittable: `ngày ${a} một mình đã vượt giới hạn` };
-    const startsOn = new Map<string, number>();
-    for (const x of sorted) if (x.s > a) startsOn.set(x.s, (startsOn.get(x.s) ?? 0) + x.b);
-    let end = a; let bytes = base;
+    if (base > maxBytes || activeAtA.length > maxRows) return { items, unsplittable: `ngày ${a} một mình đã vượt giới hạn` };
+    const startsOn = new Map<string, { bytes: number; rows: number }>();
+    for (const x of sorted) if (x.s > a) { const prev = startsOn.get(x.s) ?? { bytes: 0, rows: 0 }; startsOn.set(x.s, { bytes: prev.bytes + x.b, rows: prev.rows + 1 }); }
+    let end = a; let bytes = base; let rows = activeAtA.length;
     for (;;) {
       const nxt = addDay(end, 1); if (nxt > last) break;
-      const add = startsOn.get(nxt) ?? 0;
-      if (bytes + add > maxBytes) break;
-      bytes += add; end = nxt;
+      const add = startsOn.get(nxt) ?? { bytes: 0, rows: 0 };
+      if (bytes + add.bytes > maxBytes || rows + add.rows > maxRows) break;
+      bytes += add.bytes; rows += add.rows; end = nxt;
     }
     items.push({ srcs: sorted.filter((x) => x.s <= end && x.t >= a).map((x) => x.e.r), own: { from: a, to: end } });
     a = addDay(end, 1);
@@ -63,7 +64,7 @@ export function windowDept(entries: CrossIndexEntry[], size: (r: string) => numb
 }
 
 /** Chia MỘT giường vật lý quá lớn thành các cửa sổ theo ngày bắt đầu (own); mỗi cửa sổ gồm mọi dòng giao với [own.from, ngày kết thúc xa nhất của dòng được sở hữu]. */
-export function planBedWindows(entries: CrossIndexEntry[], size: (r: string) => number, maxBytes: number): { items: { srcs: string[]; own: { from: string; to: string } }[]; noStart: string[]; unsplittable: string | null } {
+export function planBedWindows(entries: CrossIndexEntry[], size: (r: string) => number, maxBytes: number, maxRows = CROSS_MAX_ROWS): { items: { srcs: string[]; own: { from: string; to: string } }[]; noStart: string[]; unsplittable: string | null } {
   const ok = entries.filter((e) => validDay(e.bs)).map((e) => ({ r: e.r, s: e.bs!, t: validDay(e.be) && e.be! >= e.bs! ? e.be! : e.bs!, b: size(e.r) })).sort((x, y) => (x.s < y.s ? -1 : x.s > y.s ? 1 : x.r < y.r ? -1 : 1));
   const noStart = entries.filter((e) => !validDay(e.bs)).map((e) => e.r);
   const items: { srcs: string[]; own: { from: string; to: string } }[] = [];
@@ -79,7 +80,7 @@ export function planBedWindows(entries: CrossIndexEntry[], size: (r: string) => 
       const reach = owned.reduce((m, x) => (x.t > m ? x.t : m), e);
       const srcs = ok.filter((x) => x.s <= reach && x.t >= a);
       const bytes = srcs.reduce((n, x) => n + x.b, 0);
-      if (bytes > maxBytes) break;
+      if (bytes > maxBytes || srcs.length > maxRows) break;
       best = c; bestSrcs = srcs.map((x) => x.r);
     }
     if (best < 0) return { items, noStart, unsplittable: `ngày ${a} một mình đã vượt giới hạn một lượt` };
@@ -90,32 +91,32 @@ export function planBedWindows(entries: CrossIndexEntry[], size: (r: string) => 
   return { items, noStart, unsplittable: null };
 }
 
-export function planCross(index: CrossIndexEntry[], size: (src: string) => number, maxBytes = 3_500_000): { items: PartItem[]; skipped: { family: PartFamily; reason: string }[] } {
+export function planCross(index: CrossIndexEntry[], size: (src: string) => number, maxBytes = 3_500_000, maxRows = CROSS_MAX_ROWS): { items: PartItem[]; skipped: { family: PartFamily; reason: string }[] } {
   const items: PartItem[] = []; const skipped: { family: PartFamily; reason: string }[] = [];
   const by = (pick: (e: CrossIndexEntry) => string | undefined) => { const m = new Map<string, string[]>(); for (const e of index) { const k = pick(e); if (k) (m.get(k) ?? m.set(k, []).get(k)!).push(e.r); } return [...m]; };
   const push = (family: PartFamily, bins: string[][]) => { for (const srcs of bins) items.push({ family, srcs: [...new Set(srcs)] }); };
 
   // Each patient is indivisible; oversize patients are explicitly reported, never silently split.
-  { const { bins, oversize } = pack(by(e => e.p), size, maxBytes); push("interaction", bins); for (const [, rows] of oversize) skipped.push({ family: "interaction", reason: `Một nhóm người bệnh (${rows.length} dòng) vượt giới hạn; chưa đánh giá liên lượt đầy đủ` }); }
+  { const { bins, oversize } = pack(by(e => e.p), size, maxBytes, maxRows); push("interaction", bins); for (const [, rows] of oversize) skipped.push({ family: "interaction", reason: `Một nhóm người bệnh (${rows.length} dòng) vượt giới hạn; chưa đánh giá liên lượt đầy đủ` }); }
   // bedshared
   {
-    const { bins, oversize } = pack(by((e) => e.b), size, maxBytes); push("bedshared", bins);
+    const { bins, oversize } = pack(by((e) => e.b), size, maxBytes, maxRows); push("bedshared", bins);
     for (const [k] of oversize) {
       // Giường ghép/lượt giường tính độc lập từng ngày y lệnh → một giường quá lớn chia theo ngày (mỗi ngày nằm trọn trong một phân vùng).
       // Cửa sổ ngày CÓ SỞ HỮU theo ngày bắt đầu: mỗi dòng thuộc đúng một cửa sổ; cửa sổ mang theo mọi dòng giao với các ngày của dòng mình sở hữu (kể cả qua nửa đêm).
       const es = index.filter((e) => e.b === k);
-      const w = planBedWindows(es, size, maxBytes);
+      const w = planBedWindows(es, size, maxBytes, maxRows);
       for (const it of w.items) items.push({ family: "bedshared", srcs: [...new Set(it.srcs)], own: it.own });
       if (w.noStart.length) { // dòng không có ngày bắt đầu: chỉ ghi nhận thiếu dữ liệu — vẫn phải vừa giới hạn, nếu không thì báo bỏ qua có lý do
         const nb = [...new Set(w.noStart)].reduce((n, r) => n + size(r), 0);
-        if (nb > maxBytes) skipped.push({ family: "bedshared", reason: `Giường ${k.split("|").pop()}: quá nhiều dòng không có ngày bắt đầu để gửi trong một lượt` });
+        if (nb > maxBytes || new Set(w.noStart).size > maxRows) skipped.push({ family: "bedshared", reason: `Giường ${k.split("|").pop()}: quá nhiều dòng không có ngày bắt đầu để gửi trong một lượt` });
         else items.push({ family: "bedshared", srcs: [...new Set(w.noStart)] });
       }
       if (w.unsplittable) skipped.push({ family: "bedshared", reason: `Giường ${k.split("|").pop()}: ${w.unsplittable}` });
     }
   }
   // limit (theo ngày)
-  { const { bins, oversize } = pack(by((e) => e.x), size, maxBytes); push("limit", bins); for (const [k] of oversize) skipped.push({ family: "limit", reason: `Ngày ${k}: số dòng thuộc hạn mức toàn viện vượt giới hạn một lượt` }); }
+  { const { bins, oversize } = pack(by((e) => e.x), size, maxBytes, maxRows); push("limit", bins); for (const [k] of oversize) skipped.push({ family: "limit", reason: `Ngày ${k}: số dòng thuộc hạn mức toàn viện vượt giới hạn một lượt` }); }
   // exam: union-find theo mã người
   {
     const parent = new Map<string, string>();
@@ -124,13 +125,13 @@ export function planCross(index: CrossIndexEntry[], size: (src: string) => numbe
     for (const e of rows) { for (const k of e.e!) if (!parent.has(k)) parent.set(k, k); for (const k of e.e!.slice(1)) { const a = find(e.e![0]), b = find(k); if (a !== b) parent.set(b, a); } }
     const m = new Map<string, string[]>(); const byRoot = new Map<string, CrossIndexEntry[]>();
     for (const e of rows) { const k = find(e.e![0]); (m.get(k) ?? m.set(k, []).get(k)!).push(e.r); (byRoot.get(k) ?? byRoot.set(k, []).get(k)!).push(e); }
-    const { bins, oversize } = pack([...m], size, maxBytes); push("exam", bins);
+    const { bins, oversize } = pack([...m], size, maxBytes, maxRows); push("exam", bins);
     for (const [k] of oversize) {
       // Thành phần liên thông quá lớn: công khám tính độc lập từng ngày → chia theo ngày (mỗi ngày giữ đủ mọi dòng của thành phần trong ngày đó).
       const es = byRoot.get(k)!; const days = new Map<string, string[]>();
       let noDay = false; for (const e of es) { if (!e.y) { noDay = true; break; } (days.get(e.y) ?? days.set(e.y, []).get(e.y)!).push(e.r); }
       if (noDay) { skipped.push({ family: "exam", reason: `Nhóm bàn khám/bác sĩ "${k}" có quá nhiều dòng để gửi trong một lượt` }); continue; }
-      const dp = pack([...days], size, maxBytes); push("exam", dp.bins);
+      const dp = pack([...days], size, maxBytes, maxRows); push("exam", dp.bins);
       for (const [d] of dp.oversize) skipped.push({ family: "exam", reason: `Công khám ngày ${d} của nhóm bàn khám/bác sĩ "${k}" vượt giới hạn một lượt` });
     }
   }
@@ -138,9 +139,9 @@ export function planCross(index: CrossIndexEntry[], size: (src: string) => numbe
   {
     const depts = new Map<string, CrossIndexEntry[]>(); for (const e of index) if (e.d) (depts.get(e.d) ?? depts.set(e.d, []).get(e.d)!).push(e);
     const groups: [string, string[]][] = [...depts].map(([k, es]) => [k, es.map((e) => e.r)]);
-    const { bins, oversize } = pack(groups, size, maxBytes); push("capacity", bins);
+    const { bins, oversize } = pack(groups, size, maxBytes, maxRows); push("capacity", bins);
     for (const [k] of oversize) {
-      const w = windowDept(depts.get(k)!, size, maxBytes);
+      const w = windowDept(depts.get(k)!, size, maxBytes, maxRows);
       for (const it of w.items) items.push({ family: "capacity", srcs: [...new Set(it.srcs)], own: it.own });
       if (w.unsplittable) skipped.push({ family: "capacity", reason: `Khoa "${k}": ${w.unsplittable}` });
     }

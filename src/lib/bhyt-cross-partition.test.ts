@@ -183,3 +183,40 @@ describe("planBedWindows — giường vượt giới hạn một lượt", () =
     expect(planBedWindows(ls.map(entryOf), () => 1, 2).unsplittable).toMatch(/vượt giới hạn/);
   });
 });
+
+describe("planCross — giới hạn số dòng độc lập với dung lượng", () => {
+  it("chia tất cả năm họ qua nhiều lượt khi file vượt 6000 dòng", () => {
+    const index: CrossIndexEntry[] = Array.from({ length: 6001 }, (_, i) => ({
+      r: String(i), p: "p" + i, b: "b" + i, d: "d" + i, e: ["e" + i], x: i < 3000 ? day(0) : i < 6000 ? day(1) : day(2),
+    }));
+    const { items, skipped } = planCross(index, () => 1);
+    expect(skipped).toEqual([]);
+    for (const family of ["interaction", "bedshared", "capacity", "exam", "limit"]) {
+      const parts = items.filter(it => it.family === family);
+      expect(parts.length).toBeGreaterThan(1);
+      expect(parts.every(it => it.srcs.length <= 6000)).toBe(true);
+      expect(parts.flatMap(it => it.srcs).sort()).toEqual(index.map(it => it.r).sort());
+    }
+  });
+
+  it("giường, khoa và bàn khám quá lớn được chia theo ngày, giữ đủ dòng giao nhau", () => {
+    const index: CrossIndexEntry[] = Array.from({ length: 6 }, (_, i) => ({
+      r: String(i), b: "bed", bs: day(i), be: day(i + 1), d: "dept", s: day(i), n: 2, e: ["staff"], y: day(i),
+    }));
+    const { items, skipped } = planCross(index, () => 1, 1000, 3);
+    expect(skipped).toEqual([]);
+    expect(items.every(it => it.srcs.length <= 3)).toBe(true);
+    for (const family of ["bedshared", "capacity", "exam"]) {
+      const parts = items.filter(it => it.family === family);
+      expect(new Set(parts.flatMap(it => it.srcs))).toEqual(new Set(index.map(it => it.r)));
+    }
+    expect(items.filter(it => it.family === "bedshared").some(it => it.own && it.srcs.includes("1") && it.srcs.includes("2"))).toBe(true);
+  });
+
+  it("không cắt ngang nhóm người bệnh/ngày hạn mức; ghi rõ chưa đánh giá thay vì gửi lô vượt giới hạn", () => {
+    const index: CrossIndexEntry[] = Array.from({ length: 4 }, (_, i) => ({ r: String(i), p: "p", x: day(0) }));
+    const { items, skipped } = planCross(index, () => 1, 1000, 3);
+    expect(items).toEqual([]);
+    expect(skipped.map(it => it.family)).toEqual(["interaction", "limit"]);
+  });
+});
