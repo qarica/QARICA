@@ -58,13 +58,24 @@ describe("nhân viên y tế, thẻ BHYT, kết quả xét nghiệm", () => {
     expect(rules([L("Khám", { ordering_staff: "BS1" })], [], staff)).toEqual([]);
     expect(rules([L("Khám", { ordering_staff: "BS9" })], [], { ...staff, size: 0 })).toEqual([]);
   });
+  it("thẻ hết hạn giữa đợt điều trị: NĐ 188/2025 Điều 50 khoản 4 — thanh toán đến khi ra viện, tối đa 15 ngày sau ngày hết hạn", () => {
+    const card = { card_no: "A1", card_from: "2026-01-01", card_to: "2026-02-28" };
+    // nội trú vào 25/2 (thẻ còn hạn), y lệnh 05/3 (5 ngày sau hết hạn) → không báo
+    expect(rules([L("Khám", { ...card, visit_type: "03", admit_date: "2026-02-25", order_date: "2026-03-05" })])).toEqual([]);
+    // y lệnh 20/3 (> 15 ngày sau hết hạn) → báo
+    expect(rules([L("Khám", { ...card, visit_type: "03", admit_date: "2026-02-25", order_date: "2026-03-20" })])).toEqual(["REF_CARD_OUTSIDE_VALIDITY"]);
+    // vào viện khi thẻ đã hết hạn → báo
+    expect(rules([L("Khám", { ...card, visit_type: "03", admit_date: "2026-03-02", order_date: "2026-03-03" })])).toEqual(["REF_CARD_OUTSIDE_VALIDITY"]);
+    // không có ngày vào viện, loại KCB điều trị, trong 15 ngày → không kết luận
+    expect(rules([L("Khám", { ...card, visit_type: "03", order_date: "2026-03-10" })])).toEqual([]);
+  });
   it("nhân viên đăng ký làm việc nơi khác trong thời gian trùng", () => {
     const o = [item("STAFF_OTHER_SITE", "BS1/123", { facility: "BV X" }, { valid_from: "2026-03-01", valid_to: "2026-03-31" })];
     expect(rules([L("Khám", { ordering_staff: "BS1/123" })], o)).toEqual(["REF_STAFF_OTHER_SITE"]);
     expect(rules([L("Khám", { ordering_staff: "BS1/123", order_date: "2026-04-02" })], o)).toEqual([]);
   });
   it("thẻ hết hạn và một người hai thẻ trùng giai đoạn", () => {
-    expect(rules([L("Khám", { card_no: "A1", card_from: "2026-01-01", card_to: "2026-02-28" })])).toEqual(["REF_CARD_OUTSIDE_VALIDITY"]);
+    expect(rules([L("Khám", { card_no: "A1", card_from: "2026-01-01", card_to: "2026-02-28", visit_type: "01" })])).toEqual(["REF_CARD_OUTSIDE_VALIDITY"]);
     expect(rules([L("Khám", { card_no: "A1", case_ref: "X", order_date: "2026-03-01" }), L("Khám", { card_no: "B2", case_ref: "Y", order_date: "2026-03-01" })])).toEqual(["REF_CARD_MULTI_PER_PATIENT"]);
     expect(rules([L("Khám", { card_no: "A1", case_ref: "X", order_date: "2026-03-01" }), L("Khám", { card_no: "B2", case_ref: "Y", order_date: "2026-05-01" })])).toEqual([]);
   });

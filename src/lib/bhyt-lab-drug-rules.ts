@@ -5,6 +5,7 @@ import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 import type { PairRule } from "./bhyt-dvkt-rules";
 import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import { visitKind } from "./bhyt-data-quality";
+import { tt24Applicability } from "./bhyt-legal-versions";
 import { EXCESS_NOTE, excessByLine, qtyKnown, qtyOf } from "./bhyt-excess";
 import { DRUG_CONTRA_ICD_SUPPLEMENT } from "./bhyt-drug-safety-supplement";
 import { DRUG_CONTRA_ICD, DRUG_CONTRA_PAIRS, DRUG_MIN_AGE, type DrugName } from "./bhyt-drug-safety-data";
@@ -73,10 +74,10 @@ const ANTIBIOTIC = /(cef|penicil|amoxi|ampi|azithro|clarithro|erythro|levoflox|m
 const ANTIFUNGAL = /(fluconazol|itraconazol|voriconazol|amphotericin|nystatin|caspofungin|ketoconazol|griseofulvin|terbinafin|miconazol|clotrimazol|micafungin|posaconazol)/;
 const LIPID_DRUG = /(statin|fenofibrat|gemfibrozil|ezetimib|omega ?3|niacin|colestyramin)/;
 
-type NeedRule = { id: string; label: string; todo: string; risk: FindingDraft["risk_level"]; test: (k: string) => boolean; satisfied: (ctx: { codes: string[]; names: string[]; line: ReviewLine }) => boolean; basis: string };
+type NeedRule = { /** true = quy tắc chỉ có hiệu lực theo TT 24/2025 (phiên bản + chuyển tiếp Điều 3 khoản 2). */ tt24?: boolean; id: string; label: string; todo: string; risk: FindingDraft["risk_level"]; test: (k: string) => boolean; satisfied: (ctx: { codes: string[]; names: string[]; line: ReviewLine }) => boolean; basis: string };
 const anyName = (names: string[], r: RegExp) => names.some((n) => r.test(n));
 /** Quy tắc cần ICD để xét chỉ định (thiếu ICD → không kết luận). Các quy tắc còn lại xét theo dịch vụ/thuốc đi kèm trong dữ liệu nhập. */
-const ICD_NEED = new Set(["LIPID_PANEL_NO_DISORDER", "HBSAG_HCV_RAPID_NO_LIVER_DISEASE", "COAGULATION_NO_SURGERY_TRANSFUSION", "TROPONIN_NO_CARDIAC", "PRO_GRP_NO_SCLC", "ALPHA_CHYMOTRYPSIN_NO_EDEMA_CAUSE", "PRO_BNP_NO_HEART_FAILURE", "BNP_NO_HEART_FAILURE_RENAL", "CKMB_NO_MYOCARDIAL_INJURY", "PIVKA_NO_LIVER_TUMOR", "COOMBS_NO_HEMOLYSIS", "SCC_NOT_CERVIX_LUNG_CANCER", "EEG_NO_NEURO_DX", "TEE_NO_CARDIAC_INDICATION", "BODY_PLETHYSMOGRAPHY_NO_DX", "HYPOTHERMIA_THERAPEUTIC", "BLADDER_PRESSURE_NEURO", "SPASTICITY_BOTULINUM_PHENOL", "CARDIAC_MRI_MYOCARDIUM", "CARDIAC_MRI_CONGENITAL", "CORONARY_MRI", "THALASSEMIA_GENE_TEST", "FACTOR_XIII_NO_COAG_DISORDER", "HER2_GENE_NO_CANCER", "BONE_MARROW_IHC_NO_HEMATOLOGIC_DX", "IMMUNOELECTROPHORESIS_NO_DX", "RESIN_HEMOPERFUSION_NO_POISONING", "PELVIC_FLOOR_TRAINING_NO_DX", "PICCO_NO_SHOCK", "DSA_VASCULAR_MALFORMATION_NO_DX", "EGD_WITH_HEART_FAILURE", "RESPIRATORY_KINESITHERAPY_NO_CHRONIC_LUNG_DX", "CORONARY_ANGIOGRAPHY_NO_ISCHEMIC_DX", "CORONARY_CT_NO_DX", "RF_ABLATION_NO_ARRHYTHMIA", "VIDEO_EEG_NO_EPILEPSY", "DSA_EPISTAXIS_NO_DX", "DOUBLE_LUMEN_TUBE_NO_HEMOPTYSIS", "BURN_BATH_NO_BURN_DX", "BOTULINUM_BLADDER_NO_DX", "HYPERBARIC_OXYGEN_NO_WOUND", "SWALLOW_TRAINING_NO_DX", "VORTEX_BATH_NO_SUDECK"]);
+const ICD_NEED = new Set(["CD25_NO_HLH_OR_TRANSPLANT", "C_DIFFICILE_NO_DIARRHEA", "COLONY_CULTURE_NO_DX", "LIPID_PANEL_NO_DISORDER", "HBSAG_HCV_RAPID_NO_LIVER_DISEASE", "COAGULATION_NO_SURGERY_TRANSFUSION", "TROPONIN_NO_CARDIAC", "PRO_GRP_NO_SCLC", "ALPHA_CHYMOTRYPSIN_NO_EDEMA_CAUSE", "PRO_BNP_NO_HEART_FAILURE", "BNP_NO_HEART_FAILURE_RENAL", "CKMB_NO_MYOCARDIAL_INJURY", "PIVKA_NO_LIVER_TUMOR", "COOMBS_NO_HEMOLYSIS", "SCC_NOT_CERVIX_LUNG_CANCER", "EEG_NO_NEURO_DX", "TEE_NO_CARDIAC_INDICATION", "BODY_PLETHYSMOGRAPHY_NO_DX", "HYPOTHERMIA_THERAPEUTIC", "BLADDER_PRESSURE_NEURO", "SPASTICITY_BOTULINUM_PHENOL", "CARDIAC_MRI_MYOCARDIUM", "CARDIAC_MRI_CONGENITAL", "CORONARY_MRI", "THALASSEMIA_GENE_TEST", "FACTOR_XIII_NO_COAG_DISORDER", "HER2_GENE_NO_CANCER", "BONE_MARROW_IHC_NO_HEMATOLOGIC_DX", "IMMUNOELECTROPHORESIS_NO_DX", "RESIN_HEMOPERFUSION_NO_POISONING", "PELVIC_FLOOR_TRAINING_NO_DX", "PICCO_NO_SHOCK", "DSA_VASCULAR_MALFORMATION_NO_DX", "EGD_WITH_HEART_FAILURE", "RESPIRATORY_KINESITHERAPY_NO_CHRONIC_LUNG_DX", "CORONARY_ANGIOGRAPHY_NO_ISCHEMIC_DX", "CORONARY_CT_NO_DX", "RF_ABLATION_NO_ARRHYTHMIA", "VIDEO_EEG_NO_EPILEPSY", "DSA_EPISTAXIS_NO_DX", "DOUBLE_LUMEN_TUBE_NO_HEMOPTYSIS", "BURN_BATH_NO_BURN_DX", "BOTULINUM_BLADDER_NO_DX", "HYPERBARIC_OXYGEN_NO_WOUND", "SWALLOW_TRAINING_NO_DX", "VORTEX_BATH_NO_SUDECK"]);
 const NEED_RULES: NeedRule[] = [
   { id: "PRO_BNP_NO_HEART_FAILURE", label: "Pro-BNP khi không có chẩn đoán suy tim", todo: "TT 35/2016 (chỉ tiêu 83, danh mục 2): Pro-BNP để chẩn đoán, theo dõi suy tim. Đối chiếu mã bệnh chính/kèm theo; ánh xạ ICD là của QARICA, cần rà hồ sơ.", risk: "LOW",
     test: (k) => /(pro ?bnp|nt ?pro ?bnp)/.test(k), satisfied: ({ codes }) => hasIcd(codes, ["I50", "I11.0", "I13.0", "I13.2"]), basis: "TT 35/2016/TT-BYT chỉ tiêu 83 danh mục 2 (theo chuyên đề tth XN.SC.0018; văn bản gốc chưa đối chiếu)" },
@@ -147,13 +148,20 @@ const NEED_RULES: NeedRule[] = [
   { id: "RF_ABLATION_NO_ARRHYTHMIA", label: "Điều trị rối loạn nhịp bằng sóng cao tần khi không có ICD rối loạn nhịp", todo: "Điều kiện thanh toán theo văn bản là bệnh/chỉ định cụ thể; ICD của ca chưa thấy nhóm bệnh phù hợp. Đối chiếu bệnh án.", risk: "LOW",
     test: (k) => /roi loan nhip.*song cao tan|song cao tan.*roi loan nhip/.test(k), satisfied: ({ codes }) => hasIcd(codes, ["I44~I49"]), basis: "TT 39/2024/TT-BYT (DVKT có điều kiện: điều trị rối loạn nhịp phức tạp bằng sóng cao tần — nhịp nhanh nhĩ/cuồng nhĩ/nhịp nhanh thất; điều kiện thất bại sóng cao tần thông thường cần hồ sơ); ánh xạ ICD do QARICA suy từ tên bệnh trong văn bản, cần xác nhận (chưa DATA_VERIFIED)" },
   { id: "VIDEO_EEG_NO_EPILEPSY", label: "Điện não đồ video khi không có ICD động kinh", todo: "Điều kiện thanh toán theo văn bản là bệnh/chỉ định cụ thể; ICD của ca chưa thấy nhóm bệnh phù hợp. Đối chiếu bệnh án.", risk: "LOW",
-    test: (k) => /dien nao do video|video eeg/.test(k), satisfied: ({ codes }) => hasIcd(codes, ["G40", "G41", "R56"]), basis: "TT 39/2024/TT-BYT (DVKT có điều kiện: điện não đồ video — cơn động kinh/động kinh kháng thuốc); ánh xạ ICD do QARICA suy từ tên bệnh trong văn bản, cần xác nhận (chưa DATA_VERIFIED)" },
+    test: (k) => /dien nao do video|video eeg/.test(k), satisfied: ({ codes }) => hasIcd(codes, ["G40", "G41", "R56", "R55"]), basis: "TT 39/2024/TT-BYT, VBHN 17 Danh mục 2 (điện não đồ video: động kinh lần đầu/kháng thuốc/EEG không rõ; nghi động kinh do cơn co giật, cơn rối loạn tâm thần, rối loạn thần kinh thực vật hoặc mất ý thức mà EEG thường không thấy sóng động kinh; chuẩn bị phẫu thuật động kinh) — đã bổ sung R55 (mất ý thức); cơn rối loạn tâm thần/thần kinh thực vật không có ICD tương ứng chắc chắn nên vẫn cần đối chiếu bệnh án; ánh xạ ICD do QARICA suy từ tên bệnh trong văn bản, cần xác nhận (chưa DATA_VERIFIED)" },
   { id: "DSA_EPISTAXIS_NO_DX", label: "Chụp và nút mạch điều trị chảy máu mũi khi không có ICD chảy máu mũi/u vòm", todo: "Điều kiện thanh toán theo văn bản là bệnh/chỉ định cụ thể; ICD của ca chưa thấy nhóm bệnh phù hợp. Đối chiếu bệnh án.", risk: "LOW",
     test: (k) => /nut mach.*chay mau mui|chay mau mui.*nut mach/.test(k), satisfied: ({ codes }) => hasIcd(codes, ["R04.0", "S02.2", "S09", "I72", "D10.6", "D35.2", "C11"]), basis: "TT 39/2024/TT-BYT (DVKT có điều kiện: chụp và nút mạch điều trị chảy máu mũi số hóa xóa nền — sau chấn thương/giả phình/u vòm họng chảy máu không kiểm soát được); ánh xạ ICD do QARICA suy từ tên bệnh trong văn bản, cần xác nhận (chưa DATA_VERIFIED)" },
   { id: "DOUBLE_LUMEN_TUBE_NO_HEMOPTYSIS", label: "Đặt nội khí quản 2 nòng khi không có ho máu, phẫu thuật lồng ngực, rửa phổi toàn bộ hoặc nội soi màng phổi", todo: "Điều kiện thanh toán theo văn bản là bệnh/chỉ định cụ thể; ICD của ca chưa thấy nhóm bệnh phù hợp. Đối chiếu bệnh án.", risk: "LOW",
     test: (k) => /dat noi khi quan 2 nong/.test(k), satisfied: ({ codes, names }) => hasIcd(codes, ["R04.2"]) || anyName(names, /phau thuat.*(long nguc|phoi|thuc quan|trung that)|(long nguc|phoi|thuc quan|trung that).*phau thuat|cat (thuy |phan )?phoi|rua phoi toan bo|noi soi mang phoi/), basis: "TT 39/2024/TT-BYT (DVKT có điều kiện, đối chiếu VBHN 17/VBHN-BYT Danh mục 2 mục 10 ngày 16/12/2026: ho máu hoặc nghi ngờ ho máu một bên phổi; HOẶC chỉ định phẫu thuật vùng lồng ngực; HOẶC chỉ định rửa phổi toàn bộ, nội soi màng phổi — ba nhánh đều được thanh toán, nhánh phẫu thuật/rửa phổi/nội soi màng phổi nhận diện theo tên dịch vụ cùng ca); ánh xạ ICD do QARICA suy từ tên bệnh trong văn bản, cần xác nhận (chưa DATA_VERIFIED)" },
   { id: "BURN_BATH_NO_BURN_DX", label: "Tắm điều trị bệnh nhân bỏng khi không có ICD bỏng", todo: "Điều kiện thanh toán theo văn bản là bệnh/chỉ định cụ thể; ICD của ca chưa thấy nhóm bệnh phù hợp. Đối chiếu bệnh án.", risk: "LOW",
-    test: (k) => /tam dieu tri.*bong|bong.*tam dieu tri/.test(k), satisfied: ({ codes }) => hasIcd(codes, ["T20~T32"]), basis: "TT 39/2024/TT-BYT (DVKT có điều kiện: tắm điều trị bệnh nhân hồi sức, cấp cứu bỏng — diện tích bỏng, loại bệnh viện cần hồ sơ); ánh xạ ICD do QARICA suy từ tên bệnh trong văn bản, cần xác nhận (chưa DATA_VERIFIED)" },
+    test: (k) => /tam dieu tri.*bong|bong.*tam dieu tri/.test(k), satisfied: ({ codes, line }) => {
+      if (!hasIcd(codes, ["T20~T32"])) return false;
+      // VBHN 17 Danh mục 2: trẻ em ≥ 10% diện tích cơ thể (≥ 2 vùng chi thể); người lớn ≥ 20% (≥ 3 vùng). T31.0 = < 10%; T31.1 = 10–19%; T31.2+ = ≥ 20%.
+      const big = hasIcd(codes, ["T31.2~T31.9"]), mid = hasIcd(codes, ["T31.1"]), small = hasIcd(codes, ["T31.0"]);
+      if (big || (!small && !mid)) return true; // đủ diện tích hoặc không có mã diện tích → không đủ dữ liệu để loại (số vùng chi thể không có trong dữ liệu)
+      if (mid) { const ag = lineAge(line); return !(ag !== null && ag >= 18); } // 10–19%: chỉ loại khi chắc chắn là người lớn (≥ 18 tuổi)
+      return false; // chỉ có T31.0 (< 10%): không đạt cho cả trẻ em và người lớn
+    }, basis: "TT 39/2024/TT-BYT (DVKT có điều kiện: tắm điều trị bệnh nhân hồi sức, cấp cứu bỏng — diện tích bỏng, loại bệnh viện cần hồ sơ); ánh xạ ICD do QARICA suy từ tên bệnh trong văn bản, cần xác nhận (chưa DATA_VERIFIED)" },
   { id: "BOTULINUM_BLADDER_NO_DX", label: "Tiêm Botulinum vào cơ thành bàng quang khi không có ICD bàng quang tăng hoạt/tổn thương thần kinh", todo: "Điều kiện thanh toán theo văn bản là bệnh/chỉ định cụ thể; ICD của ca chưa thấy nhóm bệnh phù hợp. Đối chiếu bệnh án.", risk: "LOW",
     test: (k) => /botulinum.*bang quang|bang quang.*botulinum/.test(k), satisfied: ({ codes }) => hasIcd(codes, ["N32.8", "N31", "G95", "G04", "G12.2", "D33", "S14", "S24", "S34", "I60~I69", "S06", "G35", "C71", "Q05", "Q06"]), basis: "TT 39/2024/TT-BYT (DVKT có điều kiện: tiêm botulinum vào cơ thành bàng quang — bàng quang tăng hoạt nguyên phát hoặc do tổn thương tủy/não, nứt đốt sống); ánh xạ ICD do QARICA suy từ tên bệnh trong văn bản, cần xác nhận (chưa DATA_VERIFIED)" },
   { id: "HYPERBARIC_OXYGEN_NO_WOUND", label: "Oxy cao áp khi không có ICD vết thương/loét mạn tính", todo: "Điều kiện thanh toán theo văn bản là bệnh/chỉ định cụ thể; ICD của ca chưa thấy nhóm bệnh phù hợp. Đối chiếu bệnh án.", risk: "LOW",
@@ -172,6 +180,20 @@ const NEED_RULES: NeedRule[] = [
     test: (k) => /pro ?grp/.test(k), satisfied: ({ codes }) => hasIcd(codes, ["C34", "D38.1", "D02.2"]), basis: "Chuyên đề xét nghiệm: Pro-GRP chỉ thực hiện cho người bệnh ung thư biểu mô phổi tế bào nhỏ" },
   { id: "ALPHA_CHYMOTRYPSIN_NO_EDEMA_CAUSE", label: "Alpha chymotrypsin khi không có chấn thương, phẫu thuật, bỏng", todo: "Giảm trừ nếu người bệnh không có phẫu thuật, chấn thương hoặc bỏng.", risk: "MEDIUM",
     test: (k) => /chymotrypsin|chymotripsin|alpha ?choay|katrypsin|alphachymotrypsin/.test(k), satisfied: ({ codes, names }) => hasIcd(codes, ["S00~S99", "T00~T35", "T79"]) || anyName(names, /^phau thuat|^cat |^mo |^khau /), basis: "TT 20/2022/TT-BYT: alpha chymotrypsin thanh toán cho phù nề do chấn thương, phẫu thuật, bỏng" },
+  { tt24: true, id: "SUBGLOTTIC_ETT_NO_VENTILATION", label: "Ống nội khí quản có cửa hút trên bóng chèn khi ca không có dịch vụ thở máy", todo: "TT 24/2025/TT-BYT Điều 1 khoản 6b (bổ sung STT 88a, mã N04.01.031): chỉ thanh toán khi người bệnh TIÊN LƯỢNG thở máy trên 48 giờ. Tiên lượng là nhận định lâm sàng, dữ liệu nhập không có; quy tắc chỉ báo khi ca không có dịch vụ thở máy/thông khí nhân tạo nào — đối chiếu bệnh án.", risk: "LOW",
+    test: (k) => /noi khi quan.*(cua hut tren bong chen|hi.?low|evac)|(hi.?low|evac).*noi khi quan|cua hut tren bong chen/.test(k), satisfied: ({ names }) => anyName(names, /tho may|thong khi nhan tao/), basis: "TT 24/2025/TT-BYT Điều 1 khoản 6 điểm b (STT 88a, cột 5: thanh toán trong trường hợp người bệnh tiên lượng thở máy trên 48 giờ) — đã đọc bản gốc PDF cổng Chính phủ" },
+  { tt24: true, id: "CLOSED_DRAIN_SET_NO_CRANIAL_SURGERY", label: "Bộ dẫn lưu kín khi ca không có phẫu thuật sọ não", todo: "TT 24/2025/TT-BYT Điều 1 khoản 6b (bổ sung STT 97a, mã N04.02.041): bộ dẫn lưu kín chỉ thanh toán trong trường hợp phẫu thuật sọ não. Dữ liệu nhập chỉ có tên dịch vụ nên không phân biệt được các loại bộ dẫn lưu khác (nếu bệnh viện dùng mã VTYT riêng cho loại khác thì quy tắc này có thể báo thừa) — đối chiếu mã VTYT với Phụ lục 01.", risk: "LOW",
+    test: (k) => /\bbo dan luu kin\b/.test(k), satisfied: ({ names }) => anyName(names, /phau thuat.*(so nao|nao that|hop so|noi so)|\b(mo|khoan|cat bo) (xuong )?so\b|(mo|khoan|ha ap luc|dan luu).*(so nao|nao that)|(so nao|noi so).*phau thuat/), basis: "TT 24/2025/TT-BYT Điều 1 khoản 6 điểm b (STT 97a, cột 5: thanh toán trong trường hợp phẫu thuật sọ não) — đã đọc bản gốc" },
+  { tt24: true, id: "DEEP_BRAIN_STIM_NO_PARKINSON_PROCEDURE", label: "Hệ thống điện cực kích thích não sâu khi ca không có phẫu thuật đặt điện cực sâu điều trị Parkinson", todo: "TT 24/2025/TT-BYT Điều 1 khoản 6b (bổ sung STT 174a, mã N06.06.090): chỉ thanh toán khi thực hiện DVKT 'Phẫu thuật đặt điện cực sâu điều trị bệnh Parkinson' theo quy định của Bộ Y tế; mức thanh toán 240.000.000 đồng. Quy tắc xét theo DVKT đi kèm trong dữ liệu; chưa tính tiền vì cần giá mua vào/đối chiếu hồ sơ.", risk: "MEDIUM",
+    test: (k) => /kich thich nao sau/.test(k) && /(dien cuc|he thong|may)/.test(k) && !/phau thuat|dat dien cuc/.test(k), satisfied: ({ names }) => anyName(names, /(dat|cay) dien cuc sau|phau thuat.*dien cuc sau|dien cuc sau.*parkinson/), basis: "TT 24/2025/TT-BYT Điều 1 khoản 6 điểm b (STT 174a: thanh toán khi thực hiện DVKT phẫu thuật đặt điện cực sâu điều trị Parkinson; mức 240.000.000 đ) — đã đọc bản gốc" },
+  { id: "HLA_TYPING_NO_TRANSPLANT", label: "Định type HLA khi ca không có chỉ định/dịch vụ ghép tế bào gốc hoặc ghép tạng", todo: "VBHN 17/VBHN-BYT Danh mục 2 (TT 39/2024) — Định type HLA: thanh toán khi người bệnh có chỉ định ghép tế bào gốc tạo máu đồng loài hoặc ghép tạng, hoặc xét nghiệm cho đơn vị tế bào gốc/tạng ghép cho người bệnh. Chỉ định ghép nằm trong hồ sơ, không có trong dòng chi phí; quy tắc chỉ báo khi ca không có dịch vụ/ICD liên quan đến ghép — đối chiếu bệnh án (kể cả xét nghiệm cho người hiến).", risk: "LOW",
+    test: (k) => /(dinh type hla|type hla)/.test(k), satisfied: ({ codes, names }) => hasIcd(codes, ["Z94", "Z52", "T86"]) || anyName(names, /ghep (te bao goc|tuy|tang|than|gan|tim|phoi)|thu thap.*te bao goc|nguoi hien/), basis: "VBHN 17/VBHN-BYT Danh mục 2, STT 172–173 (TT 39/2024) — đã đọc văn bản gốc (OCR) và đối chiếu điều kiện thực thi" },
+  { id: "CD25_NO_HLH_OR_TRANSPLANT", label: "Định lượng CD25 (IL-2R) hòa tan khi không có hội chứng thực bào/tăng hoạt tính lympho T/sau ghép tế bào gốc", todo: "VBHN 17 Danh mục 2 — CD25 hòa tan (ELISA): chẩn đoán và đánh giá điều trị hội chứng thực bào tế bào máu; tăng hoạt tính lympho T; sau ghép tế bào gốc tạo máu. ICD D76.1–D76.3 (thực bào máu) và Z94 là ánh xạ của QARICA từ tên bệnh, cần xác nhận; 'tăng hoạt tính lympho T' không có ICD riêng nên cần đối chiếu bệnh án.", risk: "LOW",
+    test: (k) => /(cd25|il ?2 ?r\b|il-?2r)/.test(k), satisfied: ({ codes, names }) => hasIcd(codes, ["D76.1~D76.3", "Z94"]) || anyName(names, /ghep te bao goc/), basis: "VBHN 17/VBHN-BYT Danh mục 2 (CD25) — đã đọc văn bản gốc (OCR); ánh xạ ICD do QARICA suy từ tên bệnh" },
+  { id: "C_DIFFICILE_NO_DIARRHEA", label: "Clostridium (difficile) khi ca không có ICD tiêu chảy", todo: "VBHN 17 Danh mục 2 — Clostridium nuôi cấy/C. difficile miễn dịch: người bị tiêu chảy nghi nhiễm C. difficile sau điều trị kháng sinh. Chỉ xét sự có mặt của ICD tiêu chảy/nhiễm Clostridium; không kiểm được 'sau điều trị kháng sinh' từ dữ liệu nhập (kháng sinh có thể ở đợt trước).", risk: "LOW",
+    test: (k) => /(clostridium|c\.? ?difficile)/.test(k), satisfied: ({ codes }) => hasIcd(codes, ["A04", "A09", "K52", "K59.1", "R19.7"]), basis: "VBHN 17/VBHN-BYT Danh mục 2 (Clostridium) — đã đọc văn bản gốc (OCR); ánh xạ ICD do QARICA suy từ tên bệnh" },
+  { id: "COLONY_CULTURE_NO_DX", label: "Nuôi cấy cụm tế bào gốc khi ca không có ghép tự thân/suy tủy/bạch cầu mạn dòng tủy", todo: "VBHN 17 Danh mục 2 — nuôi cấy cụm tế bào gốc (colony forming culture): ghép tế bào gốc tự thân; hoặc đánh giá khả năng sinh máu của tế bào gốc tủy xương trong suy tủy xương, bệnh bạch cầu mạn dòng tủy. ICD D61, C92.1 là ánh xạ của QARICA, cần xác nhận.", risk: "LOW",
+    test: (k) => /(cum te bao goc|colony forming)/.test(k), satisfied: ({ codes, names }) => hasIcd(codes, ["D61", "C92.1", "Z94"]) || anyName(names, /ghep te bao goc/), basis: "VBHN 17/VBHN-BYT Danh mục 2 (colony forming culture) — đã đọc văn bản gốc (OCR); ánh xạ ICD do QARICA suy từ tên bệnh" },
 ];
 
 // ---------- Thuốc: chỉ định/chống chỉ định theo ICD của ca ----------
@@ -327,6 +349,7 @@ export const LAB_DRUG_RULE_CODES: Record<string, string> = {
   VTYT_IV_CATHETER_OVER_DAYS: "Kim luồn nhiều hơn số ngày dùng thuốc/giường của đợt điều trị",
   VTYT_IOL_OVER_EYES: "Thủy tinh thể nhân tạo nhiều hơn 2 trong một đợt",
   BLOOD_PRICE_OVER_MAX: "Giá máu/chế phẩm máu vượt mức giá tối đa",
+  VTYT_PL01_OVER_PAY_CAP: "VTYT có mức thanh toán tối đa tại Phụ lục 01 (stent, khớp nhân tạo, máy tạo nhịp, xi măng, kích thích não sâu): số quỹ thanh toán/đơn giá BHYT vượt mức",
   VTYT_IOL_OVER_PRICE_CAP: "Thủy tinh thể nhân tạo vượt mức thanh toán tối đa",
   VTYT_STENT_MULTI_PAYMENT: "Stent mạch vành phủ thuốc: stent thứ 2 trở đi thanh toán theo tỷ lệ/mức trần",
   VTYT_TOTAL_OVER_45_SALARY: "Sàng lọc tổng chi phí VTYT theo ngày so với trần 45 tháng lương cơ sở/lần DVKT",
@@ -334,6 +357,28 @@ export const LAB_DRUG_RULE_CODES: Record<string, string> = {
 // TT 24/2025/TT-BYT (hiệu lực 01/9/2025) sửa TT 04/2017: mức thanh toán tối đa của thiết bị y tế theo Phụ lục 01 — dữ liệu quy định quốc gia, có ngày hiệu lực.
 const TT24_EFFECTIVE = "2025-09-01";
 const IOL_PAY_CAP = 3_000_000;
+// VBHN 14/VBHN-BYT (TT 04/2017/TT-BYT) Phụ lục 01 cột 5 — MỨC THANH TOÁN tối đa của quỹ BHYT cho một stent (STT 143–151, 158, 214, 279, 174a). Phần giá mua vượt mức do người bệnh tự chi trả (Điều 4 khoản 1) → chỉ báo khi SỐ QUỸ THANH TOÁN/đơn giá BHYT vượt mức.
+const STENT_PAY_CAPS: { stt: number; name: string; re: RegExp; cap: number; tt24?: boolean }[] = [
+  { stt: 148, name: "Stent graft động mạch chủ ngực", re: /stent graft.*chu nguc|chu nguc.*stent graft/, cap: 260_000_000 },
+  { stt: 149, name: "Stent graft động mạch chủ bụng", re: /stent graft.*chu bung|chu bung.*stent graft/, cap: 280_000_000 },
+  { stt: 150, name: "Stent nội mạch làm thay đổi hướng dòng chảy (flow diverter)", re: /thay doi huong dong chay|flow diverter/, cap: 220_000_000 },
+  { stt: 158, name: "Khớp háng toàn phần", re: /khop hang toan phan/, cap: 45_000_000 },
+  { stt: 158, name: "Khớp háng bán phần", re: /khop hang ban phan/, cap: 35_000_000 },
+  { stt: 158, name: "Khớp gối", re: /\bkhop goi\b/, cap: 45_000_000 },
+  { stt: 158, name: "Khớp vai", re: /\bkhop vai\b/, cap: 35_000_000 },
+  { stt: 214, name: "Máy tạo nhịp 1 buồng", re: /may tao nhip.{0,12}(1|mot) buong/, cap: 42_000_000 },
+  { stt: 214, name: "Máy tạo nhịp 2 buồng", re: /may tao nhip.{0,12}(2|hai) buong/, cap: 70_000_000 },
+  { stt: 214, name: "Máy tạo nhịp 3 buồng tái đồng bộ cơ tim", re: /may tao nhip.{0,12}(3|ba) buong|tai dong bo co tim/, cap: 240_000_000 },
+  { stt: 214, name: "Máy tạo nhịp có phá rung cấy vào cơ thể", re: /may tao nhip.*pha rung|pha rung.*cay vao co the/, cap: 260_000_000 },
+  { stt: 279, name: "Bộ dụng cụ đổ xi măng (TT 24/2025 sửa đổi)", re: /bo dung cu do xi mang/, cap: 40_000_000, tt24: true },
+  { stt: 174, name: "Hệ thống điện cực kích thích não sâu (TT 24/2025 bổ sung 174a)", re: /kich thich nao sau/, cap: 240_000_000, tt24: true },
+  { stt: 151, name: "Khung giá đỡ có màng bọc (cover stent)", re: /cover stent|stent co mang boc/, cap: 70_000_000 },
+  { stt: 144, name: "Stent động mạch vành phủ thuốc", re: /\bstent\b(?!.*khong phu thuoc).*(mach vanh.*phu thuoc|phu thuoc.*mach vanh)/, cap: 36_000_000 },
+  { stt: 143, name: "Stent động mạch vành loại thường (không phủ thuốc)", re: /\bstent\b(?!.*phu thuoc).*mach vanh|\bstent\b.*mach vanh.*(khong phu thuoc|thuong)/, cap: 20_000_000 },
+  { stt: 145, name: "Stent động mạch thận", re: /\bstent\b.*mach than/, cap: 20_000_000 },
+  { stt: 146, name: "Stent động mạch chi", re: /\bstent\b.*mach chi/, cap: 20_000_000 },
+  { stt: 147, name: "Stent động mạch cảnh", re: /\bstent\b.*mach canh/, cap: 30_000_000 },
+];
 // TT 15/2023/TT-BYT (hiệu lực 15/9/2023) Điều 3: giá tối đa theo thể tích danh nghĩa (ml) hoặc số đơn vị; chưa gồm vận chuyển, KT bất thường, NAT.
 const BLOOD_EFFECTIVE = "2023-09-15";
 const BLOOD_EXTRAS_MAX = 17_000 + 17_000 + 210_000;
@@ -378,6 +423,7 @@ export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }
   LAB_AG_RATIO_WITH_ALBUMIN_GLOBULIN: { title: LAB_DRUG_RULE_CODES.LAB_AG_RATIO_WITH_ALBUMIN_GLOBULIN, todo: "Tỷ lệ A/G có thể tính từ albumin và globulin; đối chiếu ghi chú giá có hiệu lực tại cơ sở, mã và hồ sơ. Chưa xác định tiền." },
   VTYT_IOL_OVER_EYES: { title: LAB_DRUG_RULE_CODES.VTYT_IOL_OVER_EYES, todo: "Mỗi mắt một thủy tinh thể nhân tạo; rà số lượng và định mức." },
   BLOOD_PRICE_OVER_MAX: { title: LAB_DRUG_RULE_CODES.BLOOD_PRICE_OVER_MAX, todo: "TT 15/2023/TT-BYT (từ 15/9/2023): giá tối đa theo loại và thể tích máu/chế phẩm máu; được cộng tối đa vận chuyển 17.000đ, kháng thể bất thường 17.000đ, NAT 210.000đ (theo từng loại đơn vị). Đối chiếu đơn giá, thể tích thực và các khoản cộng thêm; phần vượt không được quỹ BHYT thanh toán." },
+  VTYT_PL01_OVER_PAY_CAP: { title: LAB_DRUG_RULE_CODES.VTYT_PL01_OVER_PAY_CAP, todo: "VBHN 14/VBHN-BYT (TT 04/2017) Phụ lục 01 cột 5: mức thanh toán tối đa/1 đơn vị — khớp háng toàn phần 45, bán phần 35, khớp gối 45, khớp vai 35; máy tạo nhịp 1 buồng 42, 2 buồng 70, 3 buồng 240, phá rung 260; xi măng 40 (TT 24/2025); điện cực kích thích não sâu 240 (TT 24/2025); stent vành thường 20 triệu; vành phủ thuốc 36 triệu; thận 20; chi 20; cảnh 30; graft ngực 260; graft bụng 280; cover stent 70 (triệu đồng). Phần giá mua vượt mức do người bệnh chi trả, KHÔNG phải sai phạm nếu quỹ chỉ thanh toán trong mức. Chỉ báo khi số quỹ thanh toán (T_BHTT) hoặc đơn giá BHYT (DON_GIA_BH) trên một stent vượt mức; chỉ có giá bệnh viện → không kết luận. Đối chiếu số lượng và từng lần đặt." },
   VTYT_IOL_OVER_PRICE_CAP: { title: LAB_DRUG_RULE_CODES.VTYT_IOL_OVER_PRICE_CAP, todo: "TT 24/2025/TT-BYT (từ 01/9/2025; áp dụng cả đợt điều trị nếu ra viện từ ngày này): quỹ BHYT thanh toán tối đa 3.000.000 đồng/thủy tinh thể nhân tạo. Phần giá vượt do người bệnh chi trả; đối chiếu giá mua vào và phần đã đề nghị thanh toán." },
   VTYT_TOTAL_OVER_45_SALARY: { title: LAB_DRUG_RULE_CODES.VTYT_TOTAL_OVER_45_SALARY, todo: "TT 24/2025/TT-BYT Điều 1 khoản 3a: tổng chi phí thiết bị y tế cho một lần sử dụng dịch vụ kỹ thuật không quá 45 tháng lương cơ sở (tại thời điểm dùng). Thiết bị có tỷ lệ thanh toán riêng ở cột 5 Phụ lục 01 không áp dụng trần này. Hệ thống gộp theo ngày của đợt nên cần tách theo từng dịch vụ kỹ thuật khi đối chiếu hồ sơ." },
   VTYT_STENT_MULTI_PAYMENT: { title: LAB_DRUG_RULE_CODES.VTYT_STENT_MULTI_PAYMENT, todo: "TT 24/2025/TT-BYT Điều 1 khoản 3b (từ 01/9/2025): đặt nhiều stent mạch vành phủ thuốc thì stent thứ 2 thanh toán 1/2 giá mua (tối đa 18 triệu), stent thứ 3 và 4 mỗi stent 1/3 giá mua (tối đa 12 triệu), stent thứ 5 trở đi không thanh toán. Đối chiếu số stent thực đặt, phần đã đề nghị và từng lần thực hiện. Stent thứ nhất cùng thiết bị khác áp trần 45 tháng; stent bổ sung áp cơ chế riêng. Không tự tính giảm trừ từ tổng đợt." },
@@ -691,14 +737,26 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
 
     // TT 24/2025: trần thanh toán thủy tinh thể nhân tạo 3.000.000 đ/cái từ 01/9/2025.
     for (const { l } of iol) {
-      const day = (l.order_date ?? l.discharge_date ?? "").slice(0, 10);
+      const ap = tt24Applicability(l);
       const up = l.unit_price ?? (l.amount !== null && l.quantity ? l.amount / l.quantity : null);
-      if (!day) R.noData("VTYT_IOL_OVER_PRICE_CAP", "Thiếu ngày y lệnh/ra viện để xác định hiệu lực TT 24/2025"); else if (day >= TT24_EFFECTIVE) { if (up === null) R.noData("VTYT_IOL_OVER_PRICE_CAP", "Thiếu đơn giá"); else R.ok("VTYT_IOL_OVER_PRICE_CAP"); }
-      if (day >= TT24_EFFECTIVE && up !== null && up > IOL_PAY_CAP + 1e-9) out.push(mk(l, "VTYT_IOL_OVER_PRICE_CAP", "MEDIUM", `Thủy tinh thể nhân tạo đơn giá ${up.toLocaleString("vi-VN")} đ, vượt mức thanh toán tối đa ${IOL_PAY_CAP.toLocaleString("vi-VN")} đ/cái (TT 24/2025/TT-BYT).`, l.quantity !== null && l.quantity > 0 ? (up - IOL_PAY_CAP) * l.quantity : null));
+      if (ap.applies === null) R.noData("VTYT_IOL_OVER_PRICE_CAP", ap.reason); else if (ap.applies) { if (up === null) R.noData("VTYT_IOL_OVER_PRICE_CAP", "Thiếu đơn giá"); else R.ok("VTYT_IOL_OVER_PRICE_CAP"); }
+      if (ap.applies === true && up !== null && up > IOL_PAY_CAP + 1e-9) out.push(mk(l, "VTYT_IOL_OVER_PRICE_CAP", "MEDIUM", `Thủy tinh thể nhân tạo đơn giá ${up.toLocaleString("vi-VN")} đ, vượt mức thanh toán tối đa ${IOL_PAY_CAP.toLocaleString("vi-VN")} đ/cái (TT 24/2025/TT-BYT${ap.basis === "TRANSITION_STAY" ? ", áp dụng cả đợt điều trị theo Điều 3 khoản 2 vì ra viện từ 01/9/2025" : ""}).`, l.quantity !== null && l.quantity > 0 ? (up - IOL_PAY_CAP) * l.quantity : null));
+    }
+
+    // VBHN 14 Phụ lục 01 cột 5: mức thanh toán tối đa mỗi stent (STT 143–151, 158, 214, 279, 174a).
+    for (const { l, k } of keyed) {
+      if (/\b(nep|dai|bang|ho tro|chinh hinh|ong lot|ao)\b/.test(k) && /\bkhop\b/.test(k)) continue; // nẹp/đai/băng hỗ trợ khớp không phải khớp nhân tạo
+      const def = STENT_PAY_CAPS.find((c) => c.re.test(k)); if (!def) continue;
+      if (def.tt24) { const ap = tt24Applicability(l); if (ap.applies === null) { R.noData("VTYT_PL01_OVER_PAY_CAP", ap.reason); continue; } if (!ap.applies) continue; }
+      const q = l.quantity !== null && l.quantity > 0 ? l.quantity : null;
+      const paidPerUnit = l.fund_paid !== null && l.fund_paid !== undefined && q ? l.fund_paid / q : l.unit_price_basis === "BH" && l.unit_price !== null ? l.unit_price : null;
+      if (paidPerUnit === null) { R.noData("VTYT_PL01_OVER_PAY_CAP", "Thiếu số quỹ thanh toán (T_BHTT) hoặc đơn giá BHYT (DON_GIA_BH): giá bệnh viện vượt mức không phải sai phạm vì người bệnh chi trả phần chênh"); continue; }
+      R.ok("VTYT_PL01_OVER_PAY_CAP");
+      if (paidPerUnit > def.cap + 1) out.push(mk(l, "VTYT_PL01_OVER_PAY_CAP", "MEDIUM", `${def.name} (Phụ lục 01 VBHN 14, STT ${def.stt}): quỹ thanh toán ${Math.round(paidPerUnit).toLocaleString("vi-VN")} đ/đơn vị, vượt mức tối đa ${def.cap.toLocaleString("vi-VN")} đ/đơn vị. Phần vượt trần là chi phí do người bệnh chi trả; đối chiếu số lượng, giá mua và từng lần đặt (stent thứ 2 trở đi áp mức riêng theo TT 24/2025).`, q ? (paidPerUnit - def.cap) * q : null));
     }
 
     // TT 24/2025: stent mạch vành phủ thuốc thứ 2 trở đi.
-    const stents = keyed.filter((x) => /\bstent\b/.test(x.k) && /phu thuoc/.test(x.k) && /mach vanh/.test(x.k) && (x.l.order_date ?? x.l.discharge_date ?? "").slice(0, 10) >= TT24_EFFECTIVE);
+    const stents = keyed.filter((x) => /\bstent\b/.test(x.k) && /phu thuoc/.test(x.k) && /mach vanh/.test(x.k) && tt24Applicability(x.l).applies === true);
     if (stents.length) {
       R.noData("VTYT_STENT_MULTI_PAYMENT", "Thiếu liên kết từng lần đặt stent, giá mua và số tiền đề nghị quỹ");
       const count = stents.reduce((n, { l }) => { const q = qtyOf(l); return n + (q !== null && Number.isInteger(q) && q > 0 ? q : 0); }, 0);
@@ -708,6 +766,7 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
     // Dịch vụ cần bệnh/thuốc/dịch vụ đi kèm.
     for (const rule of NEED_RULES) for (const { l, k } of keyed) {
       if (!rule.test(k)) continue;
+      if (rule.tt24) { const ap = tt24Applicability(l); if (ap.applies === null) { R.noData(`LAB_NEED_${rule.id}`, ap.reason); continue; } if (!ap.applies) continue; }
       // Quy tắc phụ thuộc ICD: ca không có ICD nào thì KHÔNG đủ dữ liệu để kết luận "không có chỉ định".
       if (!codes.length && ICD_NEED.has(rule.id)) { R.noData(`LAB_NEED_${rule.id}`, "Ca không có ICD nên không kết luận được chỉ định"); continue; }
       if (rule.id === "SCC_NOT_CERVIX_LUNG_CANCER") {
@@ -871,7 +930,9 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
     if (!l.group_code || !isSupplyGroup(l.group_code)) continue; // VTYT xác định theo bảng MA_NHOM chung (chưa nạp → không kết luận)
     const day = (l.order_date ?? l.discharge_date ?? "").slice(0, 10); const a = amountOf(l);
     if (!day) { R.noData("VTYT_TOTAL_OVER_45_SALARY", "Thiếu ngày y lệnh/ra viện"); continue; }
-    if (day < TT24_EFFECTIVE) continue;
+    const ap45 = tt24Applicability(l);
+    if (ap45.applies === null) { R.noData("VTYT_TOTAL_OVER_45_SALARY", ap45.reason); continue; }
+    if (!ap45.applies) continue;
     if (a === null) { R.noData("VTYT_TOTAL_OVER_45_SALARY", "Thiếu thành tiền"); continue; }
     if (!basicSalaryOn(day)) { R.noRef("VTYT_TOTAL_OVER_45_SALARY", "Chưa có mốc lương cơ sở tại ngày áp dụng"); continue; }
     // Sufficient for daily screening only; finding explicitly requires per-procedure verification.
@@ -957,6 +1018,7 @@ export function labDrugRuleParams(code: string): string {
   if (code === "DRUG_DOSE_OVER_LABEL_MAX") return ser({ day: [10, 15, 5], azithro: 1500 });
   if (code === "VTYT_TOTAL_OVER_45_SALARY") return ser({ months: VTYT_CAP_MONTHS, from: TT24_EFFECTIVE, salary: BASIC_SALARY_BY_DATE });
   if (code === "VTYT_IOL_OVER_PRICE_CAP") return ser({ cap: IOL_PAY_CAP, from: TT24_EFFECTIVE });
+  if (code === "VTYT_PL01_OVER_PAY_CAP") return ser({ caps: STENT_PAY_CAPS.map((c) => [c.stt, c.cap]) });
   if (code === "VTYT_STENT_MULTI_PAYMENT") return ser({ nth: STENT_NTH, from: TT24_EFFECTIVE });
   return "";
 }

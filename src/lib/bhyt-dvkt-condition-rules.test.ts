@@ -100,3 +100,48 @@ describe("LAB_NEED_DOUBLE_LUMEN_TUBE_NO_HEMOPTYSIS — đủ ba nhánh chỉ đ�
     expect(hit([L(tube)])).toHaveLength(0); // thiếu ICD → không kết luận
   });
 });
+
+describe("LAB_NEED_VIDEO_EEG_NO_EPILEPSY — nhánh nghi động kinh do mất ý thức", () => {
+  it("R55 (mất ý thức) được coi là có chỉ định; ICD không liên quan vẫn bị cảnh báo; thiếu ICD không kết luận", () => {
+    expect(run([L("Điện não đồ video", { icd: "R55" })]).f.map((x) => x.rule_code)).not.toContain("LAB_NEED_VIDEO_EEG_NO_EPILEPSY");
+    expect(run([L("Điện não đồ video", { icd: "J18.9" })]).f.map((x) => x.rule_code)).toContain("LAB_NEED_VIDEO_EEG_NO_EPILEPSY");
+    expect(run([L("Điện não đồ video", { icd: null })]).f.map((x) => x.rule_code)).not.toContain("LAB_NEED_VIDEO_EEG_NO_EPILEPSY");
+  });
+});
+
+describe("LAB_NEED_BURN_BATH_NO_BURN_DX — diện tích bỏng (VBHN 17 Danh mục 2: trẻ em ≥10%, người lớn ≥20%)", () => {
+  const codes = (icd: string, extra: Partial<ReviewLine> = {}) => run([L("Tắm điều trị bệnh nhân trong hồi sức, cấp cứu bỏng", { icd, ...extra })]).f.map((x) => x.rule_code);
+  it("T31.0 (<10%) → cảnh báo cho mọi tuổi", () => { expect(codes("T30.0;T31.0")).toContain("LAB_NEED_BURN_BATH_NO_BURN_DX"); });
+  it("T31.3 (30–39%) → hợp lệ", () => { expect(codes("T30.0;T31.3")).not.toContain("LAB_NEED_BURN_BATH_NO_BURN_DX"); });
+  it("T31.1 (10–19%): người lớn ≥18 bị cảnh báo; trẻ em hoặc chưa biết tuổi thì không kết luận", () => {
+    expect(codes("T30.0;T31.1", { age_years: 40 })).toContain("LAB_NEED_BURN_BATH_NO_BURN_DX");
+    expect(codes("T30.0;T31.1", { age_years: 5 })).not.toContain("LAB_NEED_BURN_BATH_NO_BURN_DX");
+    expect(codes("T30.0;T31.1")).not.toContain("LAB_NEED_BURN_BATH_NO_BURN_DX");
+  });
+  it("bỏng không có mã diện tích → không đủ dữ liệu để loại; không có ICD bỏng → cảnh báo", () => {
+    expect(codes("T30.0")).not.toContain("LAB_NEED_BURN_BATH_NO_BURN_DX");
+    expect(codes("J18.9")).toContain("LAB_NEED_BURN_BATH_NO_BURN_DX");
+  });
+});
+
+describe("DVKT có điều kiện đợt 3 (VBHN 17 Danh mục 2: HLA, CD25, Clostridium, colony forming)", () => {
+  const rc = (lines: ReviewLine[]) => run(lines).f.map((x) => x.rule_code);
+  it("HLA: có dịch vụ ghép hoặc ICD Z94 → không báo; không có → báo (không tiền)", () => {
+    expect(rc([L("Định type HLA cho 1 locus bằng kỹ thuật PCR-SSO", { icd: "C92.0" })])).toContain("LAB_NEED_HLA_TYPING_NO_TRANSPLANT");
+    expect(rc([L("Định type HLA cho 1 locus bằng kỹ thuật PCR-SSO", { icd: "C92.0" }), L("Ghép tế bào gốc tạo máu đồng loài")])).not.toContain("LAB_NEED_HLA_TYPING_NO_TRANSPLANT");
+    expect(rc([L("Định type HLA độ phân giải cao", { icd: "Z52.3" })])).not.toContain("LAB_NEED_HLA_TYPING_NO_TRANSPLANT");
+  });
+  it("CD25: D76.1 hợp lệ; ICD khác bị báo; thiếu ICD không kết luận", () => {
+    expect(rc([L("Định lượng CD25 (IL-2R) hòa tan trong huyết thanh bằng kỹ thuật ELISA", { icd: "D76.1" })])).not.toContain("LAB_NEED_CD25_NO_HLH_OR_TRANSPLANT");
+    expect(rc([L("Định lượng CD25 (IL-2R) hòa tan trong huyết thanh bằng kỹ thuật ELISA", { icd: "J18.9" })])).toContain("LAB_NEED_CD25_NO_HLH_OR_TRANSPLANT");
+    expect(rc([L("Định lượng CD25 (IL-2R) hòa tan trong huyết thanh bằng kỹ thuật ELISA", { icd: null })])).not.toContain("LAB_NEED_CD25_NO_HLH_OR_TRANSPLANT");
+  });
+  it("Clostridium difficile: tiêu chảy (A04.7) hợp lệ; ICD khác bị báo", () => {
+    expect(rc([L("Clostridium difficile miễn dịch tự động", { icd: "A04.7" })])).not.toContain("LAB_NEED_C_DIFFICILE_NO_DIARRHEA");
+    expect(rc([L("Clostridium difficile miễn dịch tự động", { icd: "I10" })])).toContain("LAB_NEED_C_DIFFICILE_NO_DIARRHEA");
+  });
+  it("Nuôi cấy cụm tế bào gốc: D61/C92.1 hợp lệ; ICD khác bị báo", () => {
+    expect(rc([L("Nuôi cấy cụm tế bào gốc (colony forming culture)", { icd: "D61.9" })])).not.toContain("LAB_NEED_COLONY_CULTURE_NO_DX");
+    expect(rc([L("Nuôi cấy cụm tế bào gốc (colony forming culture)", { icd: "J18.9" })])).toContain("LAB_NEED_COLONY_CULTURE_NO_DX");
+  });
+});

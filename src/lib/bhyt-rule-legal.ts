@@ -108,11 +108,38 @@ export const RULE_LEGAL: Record<string, LegalBasis[]> = {
   VTYT_IOL_OVER_PRICE_CAP: [
     { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Mức thanh toán tối đa thủy tinh thể nhân tạo 3.000.000 đ", effective_from: "2025-09-01", note: "Chưa đối chiếu điều kiện áp dụng theo mức hưởng/loại IOL trên dữ liệu HIS." },
   ],
+  VTYT_PL01_OVER_PAY_CAP: [
+    { kind: "LAW", verification: "PARTIAL", source: "14/VBHN-BYT (TT 04/2017/TT-BYT, hợp nhất 19/8/2025)", clause: "Phụ lục 01 cột 5 STT 143–151 (stent: 20/36/20/20/30/260/280/220/70 triệu), 158 (khớp háng toàn phần 45, bán phần 35, gối 45, vai 35), 214 (máy tạo nhịp 42/70/240/260), 279 (xi măng 40, TT 24/2025), 174a (kích thích não sâu 240, TT 24/2025); Điều 4 khoản 1: người bệnh chi trả phần chênh giá mua và mức thanh toán", effective_from: "2017-06-01", note: "Đã đọc bản gốc PDF (có lớp chữ) và đối chiếu logic: chỉ báo khi số quỹ thanh toán/đơn giá BHYT trên mỗi đơn vị vượt mức; giá bệnh viện vượt mức KHÔNG bị báo. Nhận diện loại stent theo tên dịch vụ; mức stent thứ 2 trở đi do VTYT_STENT_MULTI_PAYMENT. Đã đối chiếu ảnh trang 30 PDF (STT 146–151); STT 143–145 theo lớp chữ sạch của PDF. STT 150 (flow diverter 220 triệu) còn điều kiện lâm sàng (phình động mạch não) chưa kiểm được → chỉ kiểm mức." },
+  ],
   VTYT_STENT_MULTI_PAYMENT: [
     { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Stent phủ thuốc mạch vành: thứ 2 = ½ giá mua ≤ 18.000.000 đ; thứ 3–4 = ⅓ ≤ 12.000.000 đ; thứ 5 không thanh toán", effective_from: "2025-09-01", note: "Nhận diện stent theo tên dịch vụ." },
   ],
+  LAB_NEED_SUBGLOTTIC_ETT_NO_VENTILATION: [
+    { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Điều 1 khoản 6 điểm b, STT 88a (N04.01.031): thanh toán trong trường hợp người bệnh tiên lượng thở máy trên 48 giờ", effective_from: "2025-09-01", note: "Đã đọc bản gốc và đối chiếu điều kiện thực thi: tiên lượng thở máy là nhận định lâm sàng, dữ liệu nhập chỉ cho biết có/không có dịch vụ thở máy → chỉ cảnh báo đối chiếu. Phiên bản: ra viện nội trú từ 01/9/2025 (Điều 3 khoản 2 chuyển tiếp)." },
+  ],
+  LAB_NEED_CLOSED_DRAIN_SET_NO_CRANIAL_SURGERY: [
+    { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Điều 1 khoản 6 điểm b, STT 97a (N04.02.041): thanh toán trong trường hợp phẫu thuật sọ não", effective_from: "2025-09-01", note: "Đối chiếu theo tên dịch vụ phẫu thuật sọ não; không phân biệt được loại bộ dẫn lưu khác nếu cùng tên → chỉ cảnh báo, cần đối chiếu mã VTYT với Phụ lục 01." },
+  ],
+  LAB_NEED_DEEP_BRAIN_STIM_NO_PARKINSON_PROCEDURE: [
+    { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Điều 1 khoản 6 điểm b, STT 174a (N06.06.090): thanh toán khi thực hiện DVKT phẫu thuật đặt điện cực sâu điều trị Parkinson; mức 240.000.000 đồng", effective_from: "2025-09-01", note: "Chưa tính tiền; chưa đối chiếu mức 240 triệu với giá mua vào trong dữ liệu." },
+  ],
+  LAB_NEED_HLA_TYPING_NO_TRANSPLANT: [
+    { kind: "LAW", verification: "PARTIAL", source: "VBHN 17/VBHN-BYT (TT 39/2024)", clause: "Danh mục 2, STT 172–173: định type HLA khi có chỉ định ghép tế bào gốc tạo máu đồng loài/ghép tạng, hoặc cho đơn vị tế bào gốc/tạng ghép cho người bệnh", effective_from: "2025-01-01", note: "Văn bản gốc đọc qua OCR (nhiễu). Chỉ định ghép nằm trong hồ sơ nên quy tắc chỉ đối chiếu, không tính tiền." },
+  ],
+  LAB_NEED_CD25_NO_HLH_OR_TRANSPLANT: [
+    { kind: "LAW", verification: "PARTIAL", source: "VBHN 17/VBHN-BYT (TT 39/2024)", clause: "Danh mục 2: CD25 hòa tan — hội chứng thực bào tế bào máu, tăng hoạt tính lympho T, sau ghép tế bào gốc tạo máu", effective_from: "2025-01-01", note: "Ánh xạ ICD D76.1–D76.3/Z94 do QARICA suy ra, cần xác nhận; chưa tính tiền." },
+  ],
+  LAB_NEED_C_DIFFICILE_NO_DIARRHEA: [
+    { kind: "LAW", verification: "PARTIAL", source: "VBHN 17/VBHN-BYT (TT 39/2024)", clause: "Danh mục 2: Clostridium — tiêu chảy nghi nhiễm C. difficile sau điều trị kháng sinh", effective_from: "2025-01-01", note: "Không kiểm được yếu tố 'sau kháng sinh' từ dữ liệu; chưa tính tiền." },
+  ],
+  LAB_NEED_COLONY_CULTURE_NO_DX: [
+    { kind: "LAW", verification: "PARTIAL", source: "VBHN 17/VBHN-BYT (TT 39/2024)", clause: "Danh mục 2: nuôi cấy cụm tế bào gốc — ghép tự thân; suy tủy xương; bạch cầu mạn dòng tủy", effective_from: "2025-01-01", note: "Ánh xạ ICD D61/C92.1 do QARICA suy ra, cần xác nhận; chưa tính tiền." },
+  ],
+  REF_CARD_OUTSIDE_VALIDITY: [
+    { kind: "LAW", verification: "ORIGINAL_READ", source: "NĐ 188/2025/NĐ-CP", clause: "Điều 50 khoản 4: thẻ còn giá trị khi đến khám nhưng hết hạn khi đang điều trị nội trú/ban ngày/ngoại trú → thanh toán đến khi ra viện, tối đa 15 ngày kể từ ngày thẻ hết hạn", effective_from: "2025-07-01", note: "Đã đối chiếu ảnh trang gốc (trang 50) và logic: ngày vào viện sau ngày hết hạn → báo; thẻ hết hạn giữa đợt → chỉ báo khi dịch vụ vượt 15 ngày sau hết hạn (từ 01/7/2025); thiếu ngày vào viện/loại KCB điều trị → không kết luận. Chưa xét trường hợp ra viện sớm hơn (không ảnh hưởng)." },
+  ],
   REF_VTYT_PAY_SEPARATELY: [
-    { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Điều 2 khoản 2: bãi bỏ khoản 6 Điều 3 và cụm 'Không thanh toán riêng' ở cột Ghi chú PL01 TT 04/2017 từ 01/09/2025", effective_from: "2025-09-01", note: "Quy tắc chỉ áp cho đợt điều trị ra viện trước 01/09/2025." },
+    { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Điều 2 khoản 2: bãi bỏ khoản 6 Điều 3 và cụm 'Không thanh toán riêng' ở cột Ghi chú PL01 TT 04/2017 từ 01/09/2025", effective_from: "2025-09-01", note: "Quy tắc chỉ áp cho đợt điều trị ra viện trước 01/09/2025 (nội trú/ban ngày: Điều 3 khoản 2 TT 24/2025 — vào trước, ra viện từ 01/9/2025 thì áp TT 24 cho cả đợt)." },
   ],
   // --- Đối chiếu bản gốc QĐ 3556 Bảng 1 (file Excel đính kèm QĐ, đọc lại 13/12/2026) ---
   XML_ICD_MAIN_MULTIPLE: [

@@ -4,6 +4,8 @@ import { equipRequiredActive, equipRequiredKey } from "./bhyt-reference-data";
 import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import { normHeader } from "./technique-sources";
 import { icdMatches } from "./bhyt-review-engine";
+import { tt24Applicability } from "./bhyt-legal-versions";
+import { visitKind } from "./bhyt-data-quality";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 import type { Grade, ReferenceItem } from "./bhyt-reference-data";
 import { DRUG_GRADE_RULES } from "./bhyt-drug-grade-data";
@@ -112,7 +114,7 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext, r
       const code = lc(l.item_code);
       const isDrugL = DRUG_GROUPS.has(l.group_code ?? ""), isVtytL = VTYT_GROUPS.has(l.group_code ?? "");
       if (isDrugL) { if (!drugs.size) { R.noRef("REF_DRUG_NOT_IN_CATALOG", "Chưa nạp danh mục thuốc của cơ sở"); R.noRef("REF_VTYT_OVER_LIMIT", "Chưa nạp danh mục thuốc/VTYT của cơ sở"); } else { R.ok("REF_DRUG_NOT_IN_CATALOG"); if (drugs.has(code)) { if (!grade) R.noRef("REF_DRUG_WRONG_GRADE", "Chưa khai báo hạng bệnh viện"); else R.ok("REF_DRUG_WRONG_GRADE"); if (l.quantity == null) R.noData("REF_VTYT_OVER_LIMIT", "Thiếu số lượng"); else R.ok("REF_VTYT_OVER_LIMIT"); } } }
-      if (isVtytL) { if (!vtyts.size) { for (const c of ["REF_VTYT_NOT_IN_CATALOG", "REF_VTYT_PAY_SEPARATELY", "REF_VTYT_NO_PROCEDURE", "REF_VTYT_OVER_LIMIT"]) R.noRef(c, "Chưa nạp danh mục VTYT của cơ sở"); } else { R.ok("REF_VTYT_NOT_IN_CATALOG"); if (vtyts.has(code)) { if (!l.discharge_date) R.noData("REF_VTYT_PAY_SEPARATELY", "Thiếu ngày ra viện để xác định hiệu lực TT 24/2025"); else R.ok("REF_VTYT_PAY_SEPARATELY"); R.ok("REF_VTYT_NO_PROCEDURE"); if (l.quantity == null) R.noData("REF_VTYT_OVER_LIMIT", "Thiếu số lượng"); else R.ok("REF_VTYT_OVER_LIMIT"); } } }
+      if (isVtytL) { if (!vtyts.size) { for (const c of ["REF_VTYT_NOT_IN_CATALOG", "REF_VTYT_PAY_SEPARATELY", "REF_VTYT_NO_PROCEDURE", "REF_VTYT_OVER_LIMIT"]) R.noRef(c, "Chưa nạp danh mục VTYT của cơ sở"); } else { R.ok("REF_VTYT_NOT_IN_CATALOG"); if (vtyts.has(code)) { { const ap = tt24Applicability(l); if (ap.applies === null) R.noData("REF_VTYT_PAY_SEPARATELY", ap.reason); else R.ok("REF_VTYT_PAY_SEPARATELY"); } R.ok("REF_VTYT_NO_PROCEDURE"); if (l.quantity == null) R.noData("REF_VTYT_OVER_LIMIT", "Thiếu số lượng"); else R.ok("REF_VTYT_OVER_LIMIT"); } } }
       if (/^gay te/.test(k)) { if (!noTe.size) R.noRef("REF_PTTT_NO_ANESTHESIA_PRICE", "Chưa nạp danh sách phẫu thuật chưa có giá gây tê"); else R.ok("REF_PTTT_NO_ANESTHESIA_PRICE"); }
       if (isProcedureGroup(l.group_code)) { if (!gtTwin.size) R.noRef("REF_PTTT_GT_PRICE_AVAILABLE", "Chưa nạp danh sách mã có bản _GT"); else R.ok("REF_PTTT_GT_PRICE_AVAILABLE"); }
       if (isDrugL || !l.group_code) { if (DRUG_GRADE_RULES.some((x) => new RegExp(`(^|[^a-z])${x.key}`).test(k))) { if (!grade) R.noRef("REF_DRUG_GRADE_CONDITION", "Chưa khai báo hạng bệnh viện"); else R.ok("REF_DRUG_GRADE_CONDITION"); } }
@@ -126,7 +128,7 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext, r
       // VTYT theo danh mục cơ sở.
       if (vtyts.size && VTYT_GROUPS.has(l.group_code ?? "") && !vtyts.has(code)) out.push(mk(l, "REF_VTYT_NOT_IN_CATALOG", "MEDIUM", `Mã VTYT ${l.item_code} không có trong danh mục VTYT của cơ sở (${vtyts.size} mã).`));
       const v = vtyts.get(code);
-      if (v?.attrs?.pay_separately === false && !!l.discharge_date && l.discharge_date.slice(0, 10) < "2025-09-01") out.push(mk(l, "REF_VTYT_PAY_SEPARATELY", "MEDIUM", `VTYT ${l.item_code} ghi chú không thanh toán riêng trong danh mục của cơ sở (ghi chú này bị bãi bỏ từ 01/09/2025 theo TT 24/2025/TT-BYT Điều 2 khoản 2; chỉ áp dụng đợt điều trị ra viện trước ngày này).`));
+      if (v?.attrs?.pay_separately === false && tt24Applicability(l).applies === false) out.push(mk(l, "REF_VTYT_PAY_SEPARATELY", "MEDIUM", `VTYT ${l.item_code} ghi chú không thanh toán riêng trong danh mục của cơ sở (ghi chú này bị bãi bỏ từ 01/09/2025 theo TT 24/2025/TT-BYT Điều 2 khoản 2; chỉ áp dụng khi chưa thuộc TT 24: nội trú/ban ngày ra viện trước ngày này, ngoại trú có ngày thực hiện trước ngày này; Điều 3 khoản 2 chuyển tiếp).`));
       if (v?.attrs?.requires_procedure === true && !hasProcedure) out.push(mk(l, "REF_VTYT_NO_PROCEDURE", "MEDIUM", `VTYT ${l.item_code} ngoài cơ cấu giá phẫu thuật/thủ thuật nhưng ca không có phẫu thuật/thủ thuật.`));
       const vMax = Number(v?.attrs?.max_per_case); if (v && vMax > 0 && (l.quantity ?? 0) > vMax) out.push(mk(l, "REF_VTYT_OVER_LIMIT", "MEDIUM", `Số lượng ${l.quantity} vượt định mức ${vMax}/ca của danh mục VTYT.`));
       // Gây tê tính kèm phẫu thuật chưa có giá gây tê.
@@ -243,13 +245,30 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext, r
   }
 
   // Thẻ BHYT: giá trị thẻ theo ngày khám; một người nhiều thẻ trùng giai đoạn.
+  const CARD_GRACE_DAYS = 15; const NGHI_DINH_188_ART50_FROM = "2025-07-01";
+  const addDaysIso = (iso: string, n: number) => { const d = new Date(`${iso}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   const cases = new Map<string, { patient: string; card: string; from: string; to: string; first: ReviewLine }>();
   for (const l of lines) {
     if (!l.card_no) { R.noData("REF_CARD_OUTSIDE_VALIDITY", "File không có mã thẻ BHYT"); R.noData("REF_CARD_MULTI_PER_PATIENT", "File không có mã thẻ BHYT"); continue; }
     if (!(l.admit_date ?? l.order_date) || (!l.card_from && !l.card_to)) R.noData("REF_CARD_OUTSIDE_VALIDITY", "Thiếu ngày khám hoặc giá trị thẻ"); else R.ok("REF_CARD_OUTSIDE_VALIDITY");
     if (!l.patient_code) R.noData("REF_CARD_MULTI_PER_PATIENT", "Thiếu mã người bệnh"); else R.ok("REF_CARD_MULTI_PER_PATIENT");
     const day = (l.admit_date ?? l.order_date)?.slice(0, 10);
-    if (day && ((l.card_from && day < l.card_from) || (l.card_to && day > l.card_to))) out.push(mk(l, "REF_CARD_OUTSIDE_VALIDITY", "HIGH", `Ngày khám ${day} ngoài giá trị thẻ ${l.card_no} (${l.card_from ?? "…"} – ${l.card_to ?? "…"}).`));
+    const cardTo = l.card_to?.slice(0, 10) ?? null;
+    if (day && l.card_from && day < l.card_from) out.push(mk(l, "REF_CARD_OUTSIDE_VALIDITY", "HIGH", `Ngày khám ${day} ngoài giá trị thẻ ${l.card_no} (${l.card_from ?? "…"} – ${l.card_to ?? "…"}).`));
+    else if (day && cardTo && day > cardTo) {
+      // NĐ 188/2025/NĐ-CP Điều 50 khoản 4 (hiệu lực 01/7/2025): thẻ còn giá trị khi đến khám nhưng hết hạn khi ĐANG điều trị nội trú/ban ngày/ngoại trú → vẫn thanh toán đến khi ra viện, tối đa 15 ngày kể từ ngày thẻ hết hạn.
+      const kind = visitKind(l.visit_type);
+      const singleVisit = kind === "EXAM" || kind === "MEDICATION_ONLY" || kind === "CHRONIC_VISIT";
+      if (l.admit_date || singleVisit) out.push(mk(l, "REF_CARD_OUTSIDE_VALIDITY", "HIGH", `Ngày khám ${day} ngoài giá trị thẻ ${l.card_no} (${l.card_from ?? "…"} – ${l.card_to ?? "…"}).`));
+      else {
+        const lim = addDaysIso(cardTo, CARD_GRACE_DAYS);
+        if (day >= NGHI_DINH_188_ART50_FROM && day > lim) out.push(mk(l, "REF_CARD_OUTSIDE_VALIDITY", "HIGH", `Ngày ${day} vượt quá ${CARD_GRACE_DAYS} ngày sau khi thẻ ${l.card_no} hết hạn (${cardTo}) — NĐ 188/2025 Điều 50 khoản 4 chỉ thanh toán đến khi ra viện, tối đa ${CARD_GRACE_DAYS} ngày kể từ ngày thẻ hết hạn.`));
+        else R.noData("REF_CARD_OUTSIDE_VALIDITY", "Không có ngày vào viện/loại KCB điều trị: thẻ hết hạn trong lúc có thể đang điều trị (NĐ 188/2025 Điều 50 khoản 4: còn được thanh toán tối đa 15 ngày)");
+      }
+    } else if (l.admit_date && cardTo && l.order_date) {
+      const od = l.order_date.slice(0, 10); const lim = addDaysIso(cardTo, CARD_GRACE_DAYS);
+      if (day! <= cardTo && od >= NGHI_DINH_188_ART50_FROM && od > lim && visitKind(l.visit_type) !== "EXAM") out.push(mk(l, "REF_CARD_OUTSIDE_VALIDITY", "HIGH", `Dịch vụ ngày ${od} vượt quá ${CARD_GRACE_DAYS} ngày sau khi thẻ ${l.card_no} hết hạn (${cardTo}); thẻ còn giá trị lúc vào viện ${day} nhưng NĐ 188/2025 Điều 50 khoản 4 chỉ thanh toán tối đa ${CARD_GRACE_DAYS} ngày kể từ ngày thẻ hết hạn.`));
+    }
     if (!l.patient_code) continue;
     const ck = l.case_ref.toLowerCase(); const d = l.order_date?.slice(0, 10) ?? day ?? "";
     const c = cases.get(ck) ?? { patient: l.patient_code.toLowerCase(), card: l.card_no, from: d, to: d, first: l };
