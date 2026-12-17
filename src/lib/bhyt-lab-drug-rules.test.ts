@@ -401,3 +401,47 @@ describe("ICD and drug safety are independent of payment determination", () => {
     if (code === "DRUG_SAFETY_ICD" || code === "DRUG_AGE_MAX_DIACEREIN") expect(f?.risk_level).toBe("HIGH");
   });
 });
+
+describe("quy tắc thuốc theo hướng dẫn sử dụng — kiểm thử trực tiếp (không phải điều kiện thanh toán BHYT)", () => {
+  const f = (rows: object[], code: string) => runLabDrugChecks(rows as never).filter((x) => x.rule_code === code);
+  const day = (d: number) => `2026-03-${String(d).padStart(2, "0")}`;
+  it("Lucentis/ranibizumab: phân biệt cùng một mắt; khác mắt không báo; không xác định được mắt thì báo cần đối chiếu", () => {
+    const inj = (name: string, d: number, ca = "A") => L(name, { case_ref: ca, order_date: day(d), icd: "H35" });
+    const C = "LAB_INTERVAL_RANIBIZUMAB_28D";
+    // cùng mắt phải, cách 14 ngày → báo
+    const same = f([inj("Lucentis 0,23ml (mắt phải)", 1), inj("Lucentis 0,23ml (mắt phải)", 15, "B")], C);
+    expect(same).toHaveLength(1); expect(same[0].description).toContain("bên mắt phải"); expect(same[0].amount_at_risk).toBeNull();
+    // hai mắt khác nhau cách 14 ngày → KHÔNG báo
+    expect(f([inj("Lucentis (mắt phải)", 1), inj("Lucentis (mắt trái)", 15, "B")], C)).toHaveLength(0);
+    // cùng mắt nhưng đủ 28 ngày → không báo; 27 ngày → báo
+    expect(f([inj("Lucentis (mắt trái)", 1), inj("Lucentis (mắt trái)", 29, "B")], C)).toHaveLength(0);
+    expect(f([inj("Lucentis (mắt trái)", 1), inj("Lucentis (mắt trái)", 28, "B")], C)).toHaveLength(1);
+    // không ghi mắt → vẫn cần đối chiếu nhưng nói rõ chưa xác định bên mắt
+    const unk = f([inj("Lucentis 0,23ml", 1), inj("Lucentis 0,23ml", 10, "B")], C);
+    expect(unk).toHaveLength(1); expect(unk[0].description).toContain("KHÔNG xác định được bên mắt");
+    // P rồi T rồi P: lần P thứ hai so với lần P đầu (28 ngày trở lên → không báo), không bị lần T chen giữa che mất
+    expect(f([inj("Lucentis (mắt phải)", 1), inj("Lucentis (mắt trái)", 10, "B"), inj("Lucentis (mắt phải)", 20, "C")], C)).toHaveLength(1);
+    expect(f([inj("Lucentis (mắt phải)", 1), inj("Lucentis (mắt trái)", 10, "B"), inj("Lucentis (mắt phải)", 29, "C")], C)).toHaveLength(0);
+  });
+  it("Palonosetron: lặp liều dưới 7 ngày — biên 6/7 ngày", () => {
+    const p = (d: number, ca: string) => L("Palonosetron 0,25mg", { case_ref: ca, order_date: day(d), icd: "C50" });
+    const C = "LAB_INTERVAL_PALONOSETRON_7D";
+    expect(f([p(1, "A"), p(7, "B")], C)).toHaveLength(1);
+    expect(f([p(1, "A"), p(8, "B")], C)).toHaveLength(0);
+    expect(f([p(1, "A"), p(1, "B")], C)).toHaveLength(0);
+    expect(f([p(1, "A"), p(2, "B")], C)[0].amount_at_risk).toBeNull();
+  });
+  it("Colistin dưới 2 tháng tuổi: 1,9 tháng báo; 2 tháng không; thiếu ngày sinh không kết luận", () => {
+    const C = "DRUG_AGE_COLISTIN_UNDER_2_MONTHS";
+    const c = (birth: string | null) => L("Colistin 1MIU", { birth_date: birth, order_date: "2026-03-10" });
+    expect(f([c("2026-01-20")], C)).toHaveLength(1);
+    expect(f([c("2026-01-10")], C)).toHaveLength(0);
+    expect(f([c(null)], C)).toHaveLength(0);
+  });
+  it("Meglumin natri succinat: ngày 11 không báo, ngày 12 báo, không báo tiền", () => {
+    const C = "DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS";
+    const m = (n: number) => Array.from({ length: n }, (_, i) => L("Reamberin 1,5% (meglumin natri succinat)", { order_date: day(i + 1) }));
+    expect(f(m(11), C)).toHaveLength(0);
+    const r = f(m(12), C); expect(r).toHaveLength(1); expect(r[0].amount_at_risk).toBeNull();
+  });
+});

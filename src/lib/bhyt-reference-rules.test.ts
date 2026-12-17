@@ -136,6 +136,14 @@ describe("thuốc theo hạng, gây tê chưa có giá, uACR", () => {
     expect(run("I", "Meropenem 1g").length).toBe(0);
     expect(run("III", "Escitalopram 10mg").length).toBe(0);
   });
+  it("alendronat (VBHN 15 STT 82/83): hạng II/III bị cảnh báo, hạng I/đặc biệt không; chưa khai báo hạng → thiếu tham chiếu, không kết luận", () => {
+    const run = (grade: string | null, name: string) => runReferenceChecks([L({ item_name: name })], { items: grade ? [prof(grade)] : [] }).filter((f) => f.rule_code === "REF_DRUG_GRADE_CONDITION");
+    expect(run("II", "Alendronat 70mg").length).toBe(1);
+    expect(run("III", "Fosamax Plus (alendronat natri + cholecalciferol)").length).toBe(1);
+    expect(run("I", "Alendronat 70mg").length).toBe(0);
+    expect(run("DB", "Alendronat 70mg").length).toBe(0);
+    expect(run(null, "Alendronat 70mg").length).toBe(0);
+  });
   it("gây tê kèm phẫu thuật thuộc danh sách chưa có giá gây tê", () => {
     const item = { kind: "NO_ANESTHESIA_PRICE", code: "03.2222.0966", name: null, name_key: null, period: null, valid_from: null, valid_to: null, attrs: {} } as never;
     const lines = [L({ item_code: "03.2222.0966", item_name: "FESS", group_code: "8" }), L({ item_code: "GT1", item_name: "Gây tê tại chỗ", group_code: "7" })];

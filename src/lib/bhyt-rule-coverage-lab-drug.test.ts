@@ -304,9 +304,9 @@ describe("Galantamin: dạng tiêm và dạng uống không lẫn nhau", () => {
 
 describe("DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS", () => {
   const days = (n: number) => Array.from({ length: n }, (_, i) => L("Reamberin 1,5% 250ml", { order_date: addDays("2026-03-01", i), unit_price: 100000, amount: 100000 }));
-  it("12 ngày → báo, tiền = 1 ngày vượt; đúng 11 ngày → không", () => {
+  it("12 ngày → báo cần đối chiếu, KHÔNG tính tiền (căn cứ HDSD); đúng 11 ngày → không", () => {
     const f = run(days(12)).filter((x) => x.rule_code === "DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS");
-    expect(f).toHaveLength(1); expect(f[0].amount_at_risk).toBe(100000);
+    expect(f).toHaveLength(1); expect(f[0].amount_at_risk).toBeNull();
     expect(codes(days(11))).not.toContain("DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS");
   });
 });
