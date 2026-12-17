@@ -145,3 +145,16 @@ describe("DVKT có điều kiện đợt 3 (VBHN 17 Danh mục 2: HLA, CD25, Clo
     expect(rc([L("Nuôi cấy cụm tế bào gốc (colony forming culture)", { icd: "J18.9" })])).toContain("LAB_NEED_COLONY_CULTURE_NO_DX");
   });
 });
+
+describe("VTYT van tim có điều kiện (VBHN 14 Phụ lục 01 STT 141–142)", () => {
+  const rc = (lines: ReviewLine[]) => run(lines).f.map((x) => x.rule_code);
+  it("ống van ĐMC: ICD I35/I71 hợp lệ; ICD khác báo; thiếu ICD không kết luận", () => {
+    expect(rc([L("Ống van động mạch chủ cơ học các cỡ", { icd: "I35.0" })])).not.toContain("LAB_NEED_AORTIC_ROOT_VALVE_NO_ROOT_DX");
+    expect(rc([L("Ống van động mạch chủ cơ học các cỡ", { icd: "J18.9" })])).toContain("LAB_NEED_AORTIC_ROOT_VALVE_NO_ROOT_DX");
+    expect(rc([L("Ống van động mạch chủ cơ học các cỡ", { icd: null })])).not.toContain("LAB_NEED_AORTIC_ROOT_VALVE_NO_ROOT_DX");
+  });
+  it("ống van ĐM phổi: Fallot Q21.3 hợp lệ; ICD khác báo", () => {
+    expect(rc([L("Ống van động mạch phổi sinh học các cỡ", { icd: "Q21.3" })])).not.toContain("LAB_NEED_PULMONARY_VALVE_CONDUIT_NO_DX");
+    expect(rc([L("Ống van động mạch phổi sinh học các cỡ", { icd: "J18.9" })])).toContain("LAB_NEED_PULMONARY_VALVE_CONDUIT_NO_DX");
+  });
+});
