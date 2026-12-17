@@ -10,6 +10,8 @@ const L = (case_ref: string, day: string | null, o: { code?: string; patient?: s
   case_ref, patient_code: o.patient === undefined ? "P1" : o.patient, department: "K", item_code: o.code ?? "17.0149.0241", item_name: "Nẹp", order_date: day, birth_date: o.birth === undefined ? "2000-01-01" : o.birth,
   visit_type: o.visit === undefined ? "02" : o.visit, quantity: 1, unit_price: 100, amount: 100, line_id: `${case_ref}-${day}`,
 }) as unknown as ReviewLine;
+// Quy tắc tích hợp sẵn: mã quy tắc theo mã kỹ thuật chuẩn, độc lập mã/tên chuyên đề.
+const RC = (t: IntervalTopic) => intervalRuleCode({ code: t.cost_codes[0], name: "", cost_codes: [], min_interval_days: null });
 const run = (topic: IntervalTopic, a: ReviewLine, b: ReviewLine, rec?: EvidenceRecorder) => runIntervalChecks([a, b], [topic], rec);
 
 describe("addCalendarMonths — tháng lịch, không quy đổi 30/90 ngày", () => {
@@ -48,7 +50,7 @@ describe("TLSO/LSO (mục 21/22): tháng lịch theo tuổi", () => {
     const f = run(TLSO, L("A", "2026-01-01", u), L("B", "2026-02-15", u)); expect(f.length).toBe(1); expect(f[0].description).toContain("chưa biết tuổi");
     const rec = new EvidenceRecorder();
     expect(run(TLSO, L("A", "2026-01-01", u), L("B", "2026-05-01", u), rec)).toEqual([]);
-    const ev = rec.finalize([])[intervalRuleCode(TLSO)]; expect(ev.insufficient).toBe(1); expect(ev.evaluated).toBe(1); expect(validateEvidence(ev)).toBeNull();
+    const ev = rec.finalize([])[RC(TLSO)]; expect(ev.insufficient).toBe(1); expect(ev.evaluated).toBe(1); expect(validateEvidence(ev)).toBeNull();
     expect(run(TLSO, L("A", "2026-01-01", u), L("B", "2026-07-01", u))).toEqual([]);
   });
   it("tuổi lấy từ cột tuổi khi không có ngày sinh", () => {
@@ -73,14 +75,14 @@ describe("WHO (mục 23) và SWASH (mục 20): ngày; SWASH chỉ ngoại trú",
   it("SWASH thiếu MA_LOAI_KCB → noData, không kết luận", () => {
     const rec = new EvidenceRecorder(); const o = { code: "17.0143.0241", visit: null };
     expect(run(SWASH, L("A", "2026-01-01", o), L("B", "2026-01-03", o), rec)).toEqual([]);
-    const ev = rec.finalize([])[intervalRuleCode(SWASH)]; expect(ev.insufficient).toBe(1); expect(validateEvidence(ev)).toBeNull();
+    const ev = rec.finalize([])[RC(SWASH)]; expect(ev.insufficient).toBe(1); expect(validateEvidence(ev)).toBeNull();
   });
 });
 describe("dữ liệu thiếu và chống trùng", () => {
   it("thiếu mã người bệnh/ngày y lệnh: không ghép, noData; người bệnh khác nhau không ghép; cùng hồ sơ không phải hai đợt", () => {
     const rec = new EvidenceRecorder();
     expect(run(WHO, L("A", "2026-01-01"), L("B", null), rec)).toEqual([]);
-    expect(rec.finalize([])[intervalRuleCode(WHO)].insufficient).toBe(1);
+    expect(rec.finalize([])[RC(WHO)].insufficient).toBe(1);
     expect(run(WHO, L("A", "2026-01-01", { patient: null }), L("B", "2026-01-03", { patient: null }))).toEqual([]);
     expect(run(WHO, L("A", "2026-01-01"), L("B", "2026-01-03", { patient: "P2" }))).toEqual([]);
     expect(run(WHO, L("A", "2026-01-01"), L("A", "2026-01-02"))).toEqual([]);
