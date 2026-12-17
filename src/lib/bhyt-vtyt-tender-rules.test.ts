@@ -50,9 +50,9 @@ describe("quy tắc đối chiếu danh mục VTYT trúng thầu", () => {
     expect(d[0].description).toContain("hết hạn thầu");
   });
   it("đơn giá vượt DON_GIA_BH chỉ cảnh báo đối chiếu; không báo khi DON_GIA_BH = 0", () => {
-    const d = runVtytTenderChecks([line({ unit_price: 150, quantity: 2 })], [row({ don_gia_bh: 100 })]);
+    const d = runVtytTenderChecks([line({ unit_price: 150, quantity: 2, unit_price_basis: "BH" })], [row({ don_gia_bh: 100 })]);
     expect(codes(d)).toEqual(["VTYT_OVER_DON_GIA_BH"]); expect(d[0].amount_at_risk).toBeNull();
-    expect(runVtytTenderChecks([line({ unit_price: 150 })], [row({ don_gia_bh: 0 })])).toEqual([]);
+    expect(runVtytTenderChecks([line({ unit_price: 150, unit_price_basis: "BH" })], [row({ don_gia_bh: 0 })])).toEqual([]);
   });
   it("đơn giá là giá bệnh viện (BV): không so với DON_GIA_BH, ghi thiếu dữ liệu; giá BHYT vẫn báo", () => {
     const rec = new EvidenceRecorder();

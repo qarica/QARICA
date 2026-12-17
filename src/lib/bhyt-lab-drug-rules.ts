@@ -463,6 +463,8 @@ const STENT_PAY_CAPS: { stt: number; name: string; re: RegExp; cap: number; tt24
 // TT 15/2023/TT-BYT (hiệu lực 15/9/2023) Điều 3: giá tối đa theo thể tích danh nghĩa (ml) hoặc số đơn vị; chưa gồm vận chuyển, KT bất thường, NAT.
 const BLOOD_EFFECTIVE = "2023-09-15";
 const BLOOD_EXTRAS_MAX = 17_000 + 17_000 + 210_000;
+// QĐ 3833/QĐ-BYT ngày 19/12/2024 thay mức giá tối đa tại Điều 3 TT 15/2023 (bản gốc QĐ 3833 CHƯA đọc được: chưa có bảng giá và ngày hiệu lực) → từ ngày ký trở đi không đối chiếu bảng giá cũ.
+const BLOOD_SUPERSEDED_FROM = "2024-12-19";
 const BLOOD_MAX: { re: RegExp; by: "ml" | "unit"; max: Record<number, number> }[] = [
   { re: /huyet tuong giau tieu cau/, by: "ml", max: { 100: 219_000, 150: 243_000, 200: 268_000 } },
   { re: /huyet tuong tuoi/, by: "ml", max: { 30: 66_000, 50: 96_000, 100: 163_000, 150: 189_000, 200: 296_000, 250: 363_000 } },
@@ -841,21 +843,26 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
     // TT 15/2023: giá tối đa máu/chế phẩm máu (+ tối đa các khoản cộng thêm).
     for (const { l, k } of keyed) {
       if (/(gan tach|bat hoat|pool|bach cau|nat\b|xet nghiem)/.test(k)) continue;
-      const day = (l.order_date ?? l.discharge_date ?? "").slice(0, 10); if (day && day < BLOOD_EFFECTIVE) continue;
       const def = BLOOD_MAX.find((b) => b.re.test(k)); if (!def) continue;
+      const day = (l.order_date ?? l.discharge_date ?? "").slice(0, 10);
+      if (!day) { R.noData("BLOOD_PRICE_OVER_MAX", "Thiếu ngày y lệnh/ra viện nên không xác định bảng giá tối đa áp dụng"); continue; }
+      if (day < BLOOD_EFFECTIVE) continue;
+      if (day >= BLOOD_SUPERSEDED_FROM) { R.noRef("BLOOD_PRICE_OVER_MAX", "QĐ 3833/QĐ-BYT (19/12/2024) thay mức giá tối đa Điều 3 TT 15/2023; chưa nạp bảng giá của QĐ 3833 (chưa đọc bản gốc)"); continue; }
       const m = def.by === "ml" ? k.match(/(\d+)\s*ml/) : k.match(/(\d+)\s*don vi/) ?? k.match(/(\d+)\s*(?:u\b|dv\b)/);
       const lim = m ? def.max[Number(m[1])] : undefined; if (!lim) { R.noData("BLOOD_PRICE_OVER_MAX", "Không đọc được thể tích/đơn vị từ tên chế phẩm"); continue; }
       const up = l.unit_price ?? (l.amount !== null && l.quantity ? l.amount / l.quantity : null);
       if (up === null) R.noData("BLOOD_PRICE_OVER_MAX", "Thiếu đơn giá"); else R.ok("BLOOD_PRICE_OVER_MAX");
-      if (up !== null && up > lim + BLOOD_EXTRAS_MAX + 1e-9) out.push(mk(l, "BLOOD_PRICE_OVER_MAX", "MEDIUM", `Đơn giá ${up.toLocaleString("vi-VN")} đ vượt giá tối đa ${lim.toLocaleString("vi-VN")} đ + các khoản cộng thêm tối đa ${BLOOD_EXTRAS_MAX.toLocaleString("vi-VN")} đ (TT 15/2023/TT-BYT).`, l.quantity !== null && l.quantity > 0 ? (up - lim - BLOOD_EXTRAS_MAX) * l.quantity : null));
+      if (up !== null && up > lim + BLOOD_EXTRAS_MAX + 1e-9) out.push(mk(l, "BLOOD_PRICE_OVER_MAX", "MEDIUM", `Đơn giá ${up.toLocaleString("vi-VN")} đ vượt giá tối đa ${lim.toLocaleString("vi-VN")} đ + các khoản cộng thêm tối đa ${BLOOD_EXTRAS_MAX.toLocaleString("vi-VN")} đ (Điều 3 và Điều 3 khoản 10 TT 15/2023/TT-BYT). Cần đối chiếu: chi phí xét nghiệm bắt buộc tại Điều 3 khoản 10 điểm d và khoản 11 không bị giới hạn bởi mức cộng thêm này, nên chưa xác định số tiền giảm trừ.`, null));
     }
 
-    // TT 24/2025: trần thanh toán thủy tinh thể nhân tạo 3.000.000 đ/cái từ 01/9/2025.
+    // TT 24/2025 (STT 153 Phụ lục 01 cột 5): mức thanh toán tối đa thủy tinh thể nhân tạo 3.000.000 đ/cái từ 01/9/2025. Chỉ so SỐ QUỸ THANH TOÁN (T_BHTT) hoặc đơn giá BHYT:
+    // giá mua/giá bệnh viện cao hơn mức này là hợp lệ, người bệnh chi trả phần chênh (VBHN 14 Điều 3 khoản 2 điểm a, Điều 4 khoản 1).
     for (const { l } of iol) {
       const ap = tt24Applicability(l);
-      const up = l.unit_price ?? (l.amount !== null && l.quantity ? l.amount / l.quantity : null);
-      if (ap.applies === null) R.noData("VTYT_IOL_OVER_PRICE_CAP", ap.reason); else if (ap.applies) { if (up === null) R.noData("VTYT_IOL_OVER_PRICE_CAP", "Thiếu đơn giá"); else R.ok("VTYT_IOL_OVER_PRICE_CAP"); }
-      if (ap.applies === true && up !== null && up > IOL_PAY_CAP + 1e-9) out.push(mk(l, "VTYT_IOL_OVER_PRICE_CAP", "MEDIUM", `Thủy tinh thể nhân tạo đơn giá ${up.toLocaleString("vi-VN")} đ, vượt mức thanh toán tối đa ${IOL_PAY_CAP.toLocaleString("vi-VN")} đ/cái (TT 24/2025/TT-BYT${ap.basis === "TRANSITION_STAY" ? ", áp dụng cả đợt điều trị theo Điều 3 khoản 2 vì ra viện từ 01/9/2025" : ""}).`, l.quantity !== null && l.quantity > 0 ? (up - IOL_PAY_CAP) * l.quantity : null));
+      const q = l.quantity !== null && l.quantity > 0 ? l.quantity : null;
+      const paidPerUnit = l.fund_paid !== null && l.fund_paid !== undefined && q ? l.fund_paid / q : l.unit_price_basis === "BH" && l.unit_price !== null ? l.unit_price : null;
+      if (ap.applies === null) R.noData("VTYT_IOL_OVER_PRICE_CAP", ap.reason); else if (ap.applies) { if (paidPerUnit === null) R.noData("VTYT_IOL_OVER_PRICE_CAP", "Thiếu số quỹ thanh toán (T_BHTT) hoặc đơn giá BHYT: giá bệnh viện vượt 3.000.000 đ không phải sai phạm vì người bệnh chi trả phần chênh"); else R.ok("VTYT_IOL_OVER_PRICE_CAP"); }
+      if (ap.applies === true && paidPerUnit !== null && paidPerUnit > IOL_PAY_CAP + 1) out.push(mk(l, "VTYT_IOL_OVER_PRICE_CAP", "MEDIUM", `Thủy tinh thể nhân tạo: quỹ thanh toán ${Math.round(paidPerUnit).toLocaleString("vi-VN")} đ/cái, vượt mức thanh toán tối đa ${IOL_PAY_CAP.toLocaleString("vi-VN")} đ/cái (STT 153 Phụ lục 01 cột 5, TT 24/2025/TT-BYT${ap.basis === "TRANSITION_STAY" ? ", áp dụng cả đợt điều trị theo Điều 3 khoản 2 vì ra viện từ 01/9/2025" : ""}). Phần giá mua vượt mức do người bệnh chi trả.`, q ? (paidPerUnit - IOL_PAY_CAP) * q : null));
     }
 
     // VBHN 14 Phụ lục 01 cột 5: mức thanh toán tối đa mỗi stent (STT 143–151, 158, 214, 279, 174a).
@@ -873,9 +880,28 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
     // TT 24/2025: stent mạch vành phủ thuốc thứ 2 trở đi.
     const stents = keyed.filter((x) => /\bstent\b/.test(x.k) && /phu thuoc/.test(x.k) && /mach vanh/.test(x.k) && tt24Applicability(x.l).applies === true);
     if (stents.length) {
-      R.noData("VTYT_STENT_MULTI_PAYMENT", "Thiếu liên kết từng lần đặt stent, giá mua và số tiền đề nghị quỹ");
+      // Cận trên số quỹ được thanh toán cho stent phủ thuốc trong MỘT lần sử dụng DVKT (cùng ngày): stent 1 ≤ 36 triệu (STT 144), stent 2 ≤ 18 triệu, stent 3–4 ≤ 12 triệu/cái, từ stent 5 không thanh toán (TT 24/2025 Điều 1 khoản 3 điểm b).
+      // Chỉ kết luận (kèm tiền) khi MỌI dòng stent của nhóm ngày có số quỹ thanh toán (T_BHTT); số lần can thiệp khác ngày được xét riêng.
+      const FIRST_CAP = 36_000_000;
+      const maxPay = (n: number) => FIRST_CAP + STENT_NTH.slice(0, Math.max(0, Math.min(n, 4) - 1)).reduce((t, x) => t + x.cap, 0);
+      const byDay = new Map<string, typeof stents>();
+      let allKnown = true;
+      for (const x of stents) {
+        const d = (x.l.exec_date ?? x.l.order_date ?? "").slice(0, 10); const q = qtyOf(x.l);
+        if (!d || q === null || !Number.isInteger(q) || q <= 0 || x.l.fund_paid === null || x.l.fund_paid === undefined) { allKnown = false; continue; }
+        byDay.set(d, [...(byDay.get(d) ?? []), x]);
+      }
+      let flagged = false;
+      if (allKnown) {
+        R.ok("VTYT_STENT_MULTI_PAYMENT");
+        for (const [d, xs] of byDay) {
+          const n = xs.reduce((t, x) => t + (qtyOf(x.l) as number), 0); if (n < 2) continue;
+          const paid = xs.reduce((t, x) => t + (x.l.fund_paid as number), 0); const lim = maxPay(n);
+          if (paid > lim + 1) { flagged = true; out.push(mk(xs[0].l, "VTYT_STENT_MULTI_PAYMENT", "MEDIUM", `${n} stent mạch vành phủ thuốc ngày ${d}: quỹ thanh toán ${Math.round(paid).toLocaleString("vi-VN")} đ, vượt cận trên ${lim.toLocaleString("vi-VN")} đ (stent 1 ≤ 36 triệu; stent 2 ≤ 18 triệu; stent 3–4 ≤ 12 triệu/cái; từ stent 5 không thanh toán — TT 24/2025/TT-BYT Điều 1 khoản 3 điểm b). Cận trên tính theo mức trần, chưa theo giá mua (1/2, 1/3) nên có thể còn bỏ sót; coi cùng ngày là một lần sử dụng DVKT.`, paid - lim)); }
+        }
+      } else R.noData("VTYT_STENT_MULTI_PAYMENT", "Thiếu số quỹ thanh toán (T_BHTT), ngày hoặc số lượng của dòng stent nên không xác định từng lần đặt và số tiền");
       const count = stents.reduce((n, { l }) => { const q = qtyOf(l); return n + (q !== null && Number.isInteger(q) && q > 0 ? q : 0); }, 0);
-      if (count >= 2) out.push(mk(stents[0].l, "VTYT_STENT_MULTI_PAYMENT", "LOW", `Có ít nhất ${count} stent ghi nhận trong đợt; cần xác định từng lần đặt stent mạch vành phủ thuốc. Theo TT24/2025, stent thứ 2 tối đa 1/2 giá mua (18 triệu), thứ 3–4 tối đa 1/3 (12 triệu/cái), từ thứ 5 không thanh toán trong cùng lần; không suy diễn từ tổng số trong đợt hoặc giá bệnh viện. Chưa xác định tiền giảm trừ.`, null));
+      if (!allKnown && count >= 2 && !flagged) out.push(mk(stents[0].l, "VTYT_STENT_MULTI_PAYMENT", "LOW", `Có ít nhất ${count} stent ghi nhận trong đợt; cần xác định từng lần đặt stent mạch vành phủ thuốc. Theo TT24/2025, stent thứ 2 tối đa 1/2 giá mua (18 triệu), thứ 3–4 tối đa 1/3 (12 triệu/cái), từ thứ 5 không thanh toán trong cùng lần; không suy diễn từ tổng số trong đợt hoặc giá bệnh viện. Chưa xác định tiền giảm trừ.`, null));
     }
 
     // Dịch vụ cần bệnh/thuốc/dịch vụ đi kèm.
@@ -1070,13 +1096,20 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
     if (!basicSalaryOn(day)) { R.noRef("VTYT_TOTAL_OVER_45_SALARY", "Chưa có mốc lương cơ sở tại ngày áp dụng"); continue; }
     // Sufficient for daily screening only; finding explicitly requires per-procedure verification.
     R.ok("VTYT_TOTAL_OVER_45_SALARY");
+    // VBHN 14 Điều 3 khoản 2 điểm b (Ví dụ 2): thiết bị có mức thanh toán tại cột 5 được tính theo MỨC ĐÓ (không phải giá mua); thiết bị có TỶ LỆ thanh toán cột 5 (Y-90, STT 330) không áp trần này;
+    // stent phủ thuốc thứ 2 trở đi tính riêng (điểm c) nên chỉ tính 1 stent vào tổng.
+    if (/\by[ -]?90\b/.test(norm(l))) continue;
+    const kn = norm(l); const capDef = STENT_PAY_CAPS.find((c) => c.re.test(kn)); const ql = l.quantity !== null && l.quantity > 0 ? l.quantity : null;
+    let contrib = a;
+    if (capDef && ql) contrib = Math.min(a, capDef.cap * (capDef.stt === 144 ? 1 : ql));
+    else if (/thuy tinh the nhan tao/.test(kn) && ql) contrib = Math.min(a, IOL_PAY_CAP * ql);
     const k = `${l.case_ref.toLowerCase()}|${day}`; const cur = vtytDay.get(k);
-    vtytDay.set(k, { sum: (cur?.sum ?? 0) + a, first: cur?.first ?? l, day });
+    vtytDay.set(k, { sum: (cur?.sum ?? 0) + contrib, first: cur?.first ?? l, day });
   }
   for (const { sum, first, day } of vtytDay.values()) {
     const sal = basicSalaryOn(day); if (!sal) continue;
     const cap = VTYT_CAP_MONTHS * sal;
-    if (sum > cap + 1e-9) out.push(mk(first, "VTYT_TOTAL_OVER_45_SALARY", "LOW", `Tổng chi phí vật tư y tế ngày ${day} là ${Math.round(sum).toLocaleString("vi-VN")} đ, vượt 45 tháng lương cơ sở (${cap.toLocaleString("vi-VN")} đ với lương cơ sở ${sal.toLocaleString("vi-VN")} đ). Hệ thống gộp theo ngày, chưa tách từng dịch vụ kỹ thuật và chưa loại thiết bị có tỷ lệ thanh toán riêng (cột 5 Phụ lục 01 — TT 24/2025 không áp trần 45 tháng cho các thiết bị này) và chưa nhân theo mức hưởng của người bệnh — chỉ là cảnh báo cần đối chiếu, chưa quy ra số tiền.`, null));
+    if (sum > cap + 1e-9) out.push(mk(first, "VTYT_TOTAL_OVER_45_SALARY", "LOW", `Tổng chi phí vật tư y tế ngày ${day} là ${Math.round(sum).toLocaleString("vi-VN")} đ, vượt 45 tháng lương cơ sở (${cap.toLocaleString("vi-VN")} đ với lương cơ sở ${sal.toLocaleString("vi-VN")} đ). Hệ thống gộp theo ngày, chưa tách từng dịch vụ kỹ thuật và chưa loại thiết bị có tỷ lệ thanh toán riêng (chỉ loại thiết bị có TỶ LỆ thanh toán cột 5 như Y-90; thiết bị có mức thanh toán cột 5 đã được tính theo mức) và chưa nhân theo mức hưởng của người bệnh — chỉ là cảnh báo cần đối chiếu, chưa quy ra số tiền.`, null));
   }
 
   // Liều tối đa theo hướng dẫn sử dụng (chuyên đề thuốc TH_TP1/3/19/25): chỉ kết luận khi đủ hàm lượng (một giá trị mg), số lượng và số ngày dùng.
