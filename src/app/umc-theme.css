@@ -1215,3 +1215,8 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 /* Ghi giải trình ngay trên dòng BHYT: ô nhập chiếm hết bề ngang cột thao tác, nút lưu nằm dưới. */
 .bhyt-explain { display: grid; gap: 6px; min-width: 220px; margin-bottom: 6px; }
 .bhyt-explain textarea { width: 100%; resize: vertical; font: inherit; }
+/* Dòng BHYT gọn: mỗi lỗi một dòng tên ngắn, chi tiết gấp lại; cảnh báo dữ liệu nội bộ nhạt hơn. */
+.bhyt-why + .bhyt-why { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border, #e5e7eb); }
+.bhyt-why.internal { opacity: .75; }
+.bhyt-why details > summary { cursor: pointer; font-size: .85em; color: var(--text-secondary, #64748b); }
+.bhyt-explain .chip-row { display: flex; flex-wrap: wrap; gap: 4px; }
