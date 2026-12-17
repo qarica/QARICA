@@ -180,6 +180,14 @@ describe("PL7 thuốc", () => {
     expect(rules([L("Ghi điện não đồ thông thường", { icd: "K29" })])).toContain("LAB_NEED_EEG_NO_NEURO_DX");
     expect(rules([L("Ghi điện não đồ thông thường", { icd: "G40.9" })])).not.toContain("LAB_NEED_EEG_NO_NEURO_DX");
   });
+  it("VBHN 17 DM2 mục 11 (Body Plethysmography): biến dạng cột sống/phổi do xạ trị/phẫu thuật ngực không bị cảnh báo sai; không có chỉ định thì vẫn cảnh báo", () => {
+    const BP = "Đo biến đổi thể tích toàn thân - Body Plethysmography";
+    expect(rules([L(BP, { icd: "K29" })])).toContain("LAB_NEED_BODY_PLETHYSMOGRAPHY_NO_DX");
+    expect(rules([L(BP, { icd: "M41.1" })])).not.toContain("LAB_NEED_BODY_PLETHYSMOGRAPHY_NO_DX");
+    expect(rules([L(BP, { icd: "J70.1" })])).not.toContain("LAB_NEED_BODY_PLETHYSMOGRAPHY_NO_DX");
+    expect(rules([L(BP, { icd: "J44.9" })])).not.toContain("LAB_NEED_BODY_PLETHYSMOGRAPHY_NO_DX");
+    expect(rules([L(BP, { icd: "K29" }), L("Phẫu thuật cắt thùy phổi", { icd: "K29" })])).not.toContain("LAB_NEED_BODY_PLETHYSMOGRAPHY_NO_DX");
+  });
   it("nguồn 3 STT 38: kháng sinh ngoại trú ≥2 đợt cùng quý — chỉ cảnh báo, không số tiền", () => {
     const ab = (cs: string, d: string, p = "P1", n = "Amoxicillin 500mg", vt = "01") => L(n, { case_ref: cs, patient_code: p, order_date: d, visit_type: vt, amount: 50000 } as never);
     const f = (ls: ReturnType<typeof ab>[]) => runLabDrugChecks(ls as never).filter((x) => x.rule_code === "DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE");
