@@ -220,3 +220,31 @@ describe("planCross — giới hạn số dòng độc lập với dung lượng
     expect(skipped.map(it => it.family)).toEqual(["interaction", "limit"]);
   });
 });
+
+describe("planCross — file > 6.000 dòng (kiểm lại #908): không mất dòng, không trùng, mỗi lượt ≤ giới hạn", () => {
+  const N = 6500;
+  // 6.500 dòng: 3.000 dòng giường trên 30 giường vật lý, 2.000 dòng công khám của 40 bác sĩ, 1.500 dòng thuốc của 300 người bệnh.
+  const idx: CrossIndexEntry[] = [];
+  for (let i = 0; i < 3000; i++) idx.push({ r: `b${i}`, b: `k1|h1|${String(i % 30).padStart(3, "0")}`, bs: day(i % 20), be: day(i % 20), d: `khoa${i % 5}`, s: day(i % 20), n: 1 });
+  for (let i = 0; i < 2000; i++) idx.push({ r: `e${i}`, e: [`bs${i % 40}`], y: day(i % 10) });
+  for (let i = 0; i < 1500; i++) idx.push({ r: `p${i}`, p: `bn${i % 300}` });
+  it("giới hạn 6.000 dòng/lượt: mọi dòng thuộc đúng một lượt trong họ của nó (không mất, không cộng trùng)", () => {
+    expect(idx.length).toBe(N);
+    const { items, skipped } = planCross(idx, () => 10, 3_500_000, 6000);
+    expect(skipped).toEqual([]);
+    for (const it of items) expect(it.srcs.length).toBeLessThanOrEqual(6000);
+    const count = (fam: string, r: string) => items.filter((it) => it.family === fam && it.srcs.includes(r)).length;
+    for (let i = 0; i < 2000; i++) expect(count("exam", `e${i}`)).toBe(1);
+    for (let i = 0; i < 1500; i++) expect(count("interaction", `p${i}`)).toBe(1);
+    for (let i = 0; i < 3000; i++) { expect(count("bedshared", `b${i}`)).toBe(1); }
+  });
+  it("giới hạn nhỏ buộc chia lô: vẫn không mất dòng và nhóm bác sĩ/giường/người bệnh không bị tách đôi", () => {
+    const { items, skipped } = planCross(idx, () => 10, 3_500_000, 700);
+    for (const it of items) expect(it.srcs.length).toBeLessThanOrEqual(700);
+    const lost = skipped.length;
+    expect(lost).toBe(0);
+    const where = (fam: string, r: string) => items.map((it, i) => (it.family === fam && it.srcs.includes(r) ? i : -1)).filter((i) => i >= 0);
+    for (let i = 0; i < 1500; i++) { const a = where("interaction", `p${i}`), b = where("interaction", `p${i % 300}`); expect(a.length).toBe(1); expect(a).toEqual(b); }
+    for (let i = 0; i < 2000; i++) { const a = where("exam", `e${i}`), b = where("exam", `e${i % 40}`); expect(a.length).toBe(1); expect(a).toEqual(b); }
+  });
+});

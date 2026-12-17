@@ -349,7 +349,14 @@ const isDrugLine = (k: string, l?: ReviewLine) => !NOT_A_DRUG.test(k) && !(l && 
 const ageAt = (birth: string | null | undefined, ref: string | null | undefined) => {
   if (!birth || !ref) return null;
   const b = Date.parse(`${birth.slice(0, 10)}T00:00:00Z`); const r = Date.parse(`${ref.slice(0, 10)}T00:00:00Z`);
-  return Number.isFinite(b) && Number.isFinite(r) && r >= b ? (r - b) / (365.25 * 86_400_000) : null;
+  if (!Number.isFinite(b) || !Number.isFinite(r) || r < b) return null;
+  // Tuổi theo LỊCH: số năm tròn + phần lẻ trong năm hiện tại; đúng sinh nhật thì ra số nguyên (không dùng 365,25 ngày/năm làm lệch biên 18/65 tuổi).
+  const bd = new Date(b), rd = new Date(r);
+  let years = rd.getUTCFullYear() - bd.getUTCFullYear();
+  const anniv = (y: number) => Date.UTC(y, bd.getUTCMonth(), bd.getUTCDate());
+  if (r < anniv(rd.getUTCFullYear())) years -= 1;
+  const last = anniv(bd.getUTCFullYear() + years), next = anniv(bd.getUTCFullYear() + years + 1);
+  return years + (r - last) / Math.max(1, next - last);
 };
 /** Tuổi tại ngày y lệnh/vào viện: ưu tiên tính từ ngày sinh; không có thì dùng tuổi tính sẵn trong file; không có cả hai thì null (không đánh giá được). */
 /** Số THÁNG TUỔI TRÒN theo lịch (ngày sinh → ngày tham chiếu); sinh 10/01 thì đúng 2 tháng tuổi vào 10/03 (không dùng 30,44 ngày/tháng làm lệch biên). */
