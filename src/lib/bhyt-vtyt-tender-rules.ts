@@ -13,7 +13,7 @@ export const TENDER_RULE_CODES: Record<string, string> = {
   VTYT_OVERLAP_TENDER_MULTI_PRICE: "Trùng mã/mã hiệu VTYT qua nhiều giai đoạn hoặc lệch giá thầu",
   VTYT_DVKT_LINK_MISMATCH: "VTYT không khớp mã DVKT liên kết hoặc quy định thanh toán",
   DVKT_SUFFIX_CODE_CHECK: "Kiểm tra hậu tố & mã hóa đặc biệt của DVKT (_TB, 0000)",
-  EQUIP_INSPECTION_DEADLINE_2026: "Rà soát mốc kiểm định thiết bị y tế theo Thông tư 59/2025/TT-BYT",
+  EQUIP_INSPECTION_DEADLINE_2026: "Rà soát mốc kiểm định thiết bị y tế theo Thông tư 24/2026/TT-BYT (thay Thông tư 59/2025/TT-BYT)",
 };
 /** Nhóm hiển thị trong danh mục quy tắc (theo bộ quy tắc v3). */
 export const TENDER_RULE_GROUP: Record<string, "core" | "dq" | "labdrug" | "ref"> = {
@@ -26,11 +26,11 @@ export const TENDER_RULE_GUIDE: Record<string, { title: string; todo: string }> 
   VTYT_OVERLAP_TENDER_MULTI_PRICE: { title: TENDER_RULE_CODES.VTYT_OVERLAP_TENDER_MULTI_PRICE, todo: "Mã vật tư có nhiều giai đoạn thầu cùng hiệu lực tại ngày chỉ định với đơn giá hoặc nhà thầu khác nhau; xác định đúng gói/quyết định thầu đã dùng cho lô vật tư này." },
   VTYT_DVKT_LINK_MISMATCH: { title: TENDER_RULE_CODES.VTYT_DVKT_LINK_MISMATCH, todo: "Ca có vật tư nhưng không có dịch vụ kỹ thuật nào nằm trong danh sách DVKT liên kết của vật tư trên danh mục thầu; kiểm tra mã dịch vụ đi kèm và đọc quy định thanh toán của vật tư (có thể đã nằm trong cơ cấu giá hoặc có trần thanh toán)." },
   DVKT_SUFFIX_CODE_CHECK: { title: TENDER_RULE_CODES.DVKT_SUFFIX_CODE_CHECK, todo: "Mã dịch vụ có hậu tố _TB (ngừng thực hiện) hoặc kết thúc 0000 (chưa có mức giá BHYT) mà vẫn có đơn giá lớn hơn 0; đối chiếu quy tắc mã hóa của chuẩn dữ liệu XML (đơn giá bệnh viện và đơn giá BHYT thường bằng 0 với các mã này) và việc tách thuốc/VTYT đã dùng." },
-  EQUIP_INSPECTION_DEADLINE_2026: { title: TENDER_RULE_CODES.EQUIP_INSPECTION_DEADLINE_2026, todo: "Thiết bị thực hiện sau mốc kiểm định 31/12/2026 (Thông tư 59/2025/TT-BYT) nhưng danh mục thiết bị chưa có hạn kiểm định; bổ sung thông tin kiểm định hoặc biên bản kiểm định." },
+  EQUIP_INSPECTION_DEADLINE_2026: { title: TENDER_RULE_CODES.EQUIP_INSPECTION_DEADLINE_2026, todo: "Thiết bị thực hiện sau mốc kiểm định 31/12/2027 (Điều 3 Thông tư 24/2026/TT-BYT sửa Điều 8 Thông tư 05/2022/TT-BYT: mua sắm trước 01/7/2027 phải kiểm định xong trước 01/01/2028; TT 59/2025 đã hết hiệu lực từ 01/7/2026; chỉ áp cho nhóm thiết bị tại khoản 1–6 Điều 5 TT 05/2022, chưa kiểm được loại thiết bị/ngày mua) nhưng danh mục thiết bị chưa có hạn kiểm định; bổ sung thông tin kiểm định hoặc biên bản kiểm định." },
 };
 
-/** Mốc hoàn thành kiểm định an toàn và tính năng kỹ thuật của thiết bị mua sắm trước 01/7/2026 (Thông tư 59/2025/TT-BYT). */
-export const EQUIP_INSPECTION_DEADLINE = "2026-12-31";
+/** Mốc hoàn thành kiểm định an toàn và tính năng kỹ thuật (ngày cuối cùng được phép): thiết bị mua sắm trước 01/7/2027 phải hoàn thành kiểm định TRƯỚC 01/01/2028 (Điều 3 Thông tư 24/2026/TT-BYT ngày 30/6/2026, hiệu lực 01/7/2026, đã thay Thông tư 59/2025/TT-BYT với mốc 31/12/2026). */
+export const EQUIP_INSPECTION_DEADLINE = "2027-12-31";
 
 const lc = (s: string | null | undefined) => (s ?? "").trim().toLowerCase();
 const DRUG_GROUPS = { has: (g: string) => isDrugGroup(g) }; const VTYT_GROUPS = { has: (g: string) => isSupplyGroup(g) }; // theo bảng MA_NHOM chung; mã chưa xác minh không bị coi là thuốc/VTYT
@@ -63,7 +63,7 @@ export function runVtytTenderChecks(lines: ReviewLine[], catalog: CatalogRow[], 
       if (!rows?.length) { if (VTYT_GROUPS.has(l.group_code ?? "")) for (const c of TENDER_CODES) R.noRef(c, "Mã VTYT chưa có trong danh mục thầu"); continue; }
       const d = day(l);
       if (!d) { for (const c of TENDER_CODES) R.noData(c, "Thiếu ngày để đối chiếu hiệu lực danh mục"); continue; } else R.ok("VTYT_TENDER_EXPIRED_AT_ORDER");
-      if (l.unit_price === null) R.noData("VTYT_OVER_DON_GIA_BH", "Thiếu đơn giá"); else if (l.unit_price_basis === "BV") R.noData("VTYT_OVER_DON_GIA_BH", "Đơn giá là giá bệnh viện, không so trực tiếp với giá thanh toán BHYT"); else R.noData("VTYT_OVER_DON_GIA_BH", "Chưa xác nhận giá đề nghị quỹ, lô hàng và cơ chế mua sắm");
+      if (l.unit_price === null) R.noData("VTYT_OVER_DON_GIA_BH", "Thiếu đơn giá"); else if (l.unit_price_basis !== "BH") R.noData("VTYT_OVER_DON_GIA_BH", l.unit_price_basis === "BV" ? "Đơn giá là giá bệnh viện, không so trực tiếp với giá thanh toán BHYT" : "Không xác định đơn giá là giá BHYT hay giá bệnh viện nên không so với DON_GIA_BH"); else R.noData("VTYT_OVER_DON_GIA_BH", "Chưa xác nhận giá đề nghị quỹ, lô hàng và cơ chế mua sắm");
       R.ok("VTYT_OVERLAP_TENDER_MULTI_PRICE");
       if (!serviceCodes.size) R.noData("VTYT_DVKT_LINK_MISMATCH", "Ca không có dịch vụ kỹ thuật để đối chiếu liên kết"); else R.ok("VTYT_DVKT_LINK_MISMATCH");
       const items = rows.map(catalogToTenderItem);
@@ -77,7 +77,7 @@ export function runVtytTenderChecks(lines: ReviewLine[], catalog: CatalogRow[], 
       }
       const active = m.matches.map(rowOf);
       const maxBh = Math.max(...active.map((r) => r.don_gia_bh ?? 0));
-      if (maxBh > 0 && l.unit_price !== null && l.unit_price_basis !== "BV" && l.unit_price > maxBh) out.push(mk(l, "VTYT_OVER_DON_GIA_BH", "LOW", `Đơn giá dòng ${money(l.unit_price)} vượt mức tham chiếu BHYT ${money(maxBh)} của ${l.item_code}; đối chiếu giá mua, đúng lô/gói, giá đề nghị quỹ và phần người bệnh tự trả. Chưa xác định tiền giảm trừ.`, null));
+      if (maxBh > 0 && l.unit_price !== null && l.unit_price_basis === "BH" && l.unit_price > maxBh) out.push(mk(l, "VTYT_OVER_DON_GIA_BH", "LOW", `Đơn giá dòng ${money(l.unit_price)} vượt mức tham chiếu BHYT ${money(maxBh)} của ${l.item_code}; đối chiếu giá mua, đúng lô/gói, giá đề nghị quỹ và phần người bệnh tự trả. Chưa xác định tiền giảm trừ.`, null));
       if (active.length > 1 && (m.multiple_prices || new Set(active.map((r) => lc(r.nha_thau))).size > 1)) {
         out.push(mk(l, "VTYT_OVERLAP_TENDER_MULTI_PRICE", "LOW", `${l.item_code} có ${active.length} giai đoạn thầu cùng hiệu lực${d ? ` ngày ${dmy(d)}` : ""}: ${active.map((r) => `${r.so_qd_thau ?? "?"} (${r.don_gia !== null ? money(r.don_gia) : "chưa có giá"}${r.nha_thau ? `, ${r.nha_thau}` : ""})`).join("; ")}.`));
       }

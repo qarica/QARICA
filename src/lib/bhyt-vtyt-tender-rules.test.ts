@@ -50,9 +50,9 @@ describe("quy tắc đối chiếu danh mục VTYT trúng thầu", () => {
     expect(d[0].description).toContain("hết hạn thầu");
   });
   it("đơn giá vượt DON_GIA_BH chỉ cảnh báo đối chiếu; không báo khi DON_GIA_BH = 0", () => {
-    const d = runVtytTenderChecks([line({ unit_price: 150, quantity: 2 })], [row({ don_gia_bh: 100 })]);
+    const d = runVtytTenderChecks([line({ unit_price: 150, quantity: 2, unit_price_basis: "BH" })], [row({ don_gia_bh: 100 })]);
     expect(codes(d)).toEqual(["VTYT_OVER_DON_GIA_BH"]); expect(d[0].amount_at_risk).toBeNull();
-    expect(runVtytTenderChecks([line({ unit_price: 150 })], [row({ don_gia_bh: 0 })])).toEqual([]);
+    expect(runVtytTenderChecks([line({ unit_price: 150, unit_price_basis: "BH" })], [row({ don_gia_bh: 0 })])).toEqual([]);
   });
   it("đơn giá là giá bệnh viện (BV): không so với DON_GIA_BH, ghi thiếu dữ liệu; giá BHYT vẫn báo", () => {
     const rec = new EvidenceRecorder();
@@ -89,11 +89,12 @@ describe("DVKT_SUFFIX_CODE_CHECK và EQUIP_INSPECTION_DEADLINE_2026", () => {
     expect(d.map((x) => x.item_code).sort()).toEqual(["03.1.1_TB", "37.8000.0000"]);
   });
   const eq = (attrs: Record<string, unknown>) => [{ kind: "EQUIPMENT", code: "M1", name: null, name_key: null, period: null, valid_from: null, valid_to: null, attrs }] as never;
-  it("máy nhập tay chưa có hạn kiểm định, dùng sau 31/12/2026 bị báo; có hạn, dùng trước mốc, hoặc máy từ TTBYT thì không", () => {
-    const l = line({ device_code: "M1", order_date: "2027-01-05", group_code: "1" });
+  it("máy nhập tay chưa có hạn kiểm định, dùng sau 31/12/2027 (TT 24/2026/TT-BYT) bị báo; có hạn, dùng trước mốc, hoặc máy từ TTBYT thì không", () => {
+    const l = line({ device_code: "M1", order_date: "2028-01-05", group_code: "1" });
     expect(codes(runEquipDeadlineChecks([l], eq({})))).toEqual(["EQUIP_INSPECTION_DEADLINE_2026"]);
     expect(runEquipDeadlineChecks([l], eq({ inspection_expiry: "2027-12-31" }))).toEqual([]);
-    expect(runEquipDeadlineChecks([{ ...l, order_date: "2026-12-31" }], eq({}))).toEqual([]);
+    expect(runEquipDeadlineChecks([{ ...l, order_date: "2027-12-31" }], eq({}))).toEqual([]);
+    expect(runEquipDeadlineChecks([{ ...l, order_date: "2027-01-05" }], eq({}))).toEqual([]); // mốc cũ 31/12/2026 (TT 59/2025) đã hết hiệu lực
     expect(runEquipDeadlineChecks([l], eq({ source: "medical_equipment" }))).toEqual([]);
   });
 });

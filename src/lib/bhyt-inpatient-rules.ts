@@ -30,6 +30,17 @@ export const INPATIENT_RULE_LABEL = {
 } as const;
 export type InpatientRuleCode = keyof typeof INPATIENT_RULE_LABEL;
 
+/** TT 39/2024/TT-BYT hiệu lực 01/01/2025 (Điều 2 khoản 1); khoản 4: khám/vào viện trước ngày đó áp dụng văn bản cũ. */
+export const TT39_EFFECTIVE = "2025-01-01";
+export const isBeforeTT39 = (day: string | null | undefined): boolean => !!day && /^\d{4}-\d{2}-\d{2}/.test(day) && day.slice(0, 10) < TT39_EFFECTIVE;
+const TT39_GATED = new Set(["BED_STATISTICAL_EXCESS", "BED_SHORT_STAY", "BED_MULTI_DEPT_DAY_OVER", "BED_FOLDING_FULL_PRICE", "BED_SURGICAL_PRICE_OVER_10_DAYS", "BED_SURGICAL_PRICE_BEFORE_SURGERY", "BED_SURGICAL_PRICE_NO_PROCEDURE", "EXAM_EMERGENCY_ADMIT", "EXAM_IN_INPATIENT_WARD"]);
+/** Bộ ghi bằng chứng cho ca trước 01/01/2025: các quy tắc dựa TT 39 ghi "thiếu tham chiếu (văn bản cũ chưa nạp)", không ghi đạt. */
+const gateLegacyRecorder = (real: EvidenceRecorder): EvidenceRecorder => {
+  const why = "Vào viện trước 01/01/2025: áp dụng văn bản trước TT 39/2024 (Điều 2 khoản 4), chưa đọc nên không kết luận";
+  const g = (c: string) => TT39_GATED.has(c);
+  return { ran: (...c: string[]) => real.ran(...c), ok: (c: string, n = 1) => (g(c) ? real.noRef(c, why, n) : real.ok(c, n)), noData: (c: string, r: string, n = 1) => (g(c) ? real.noRef(c, why, n) : real.noData(c, r, n)),
+    noRef: (c: string, r: string, n = 1) => real.noRef(c, g(c) ? why : r, n), skip: (c: string, r: string, n = 1) => real.skip(c, r, n) } as unknown as EvidenceRecorder;
+};
 export const MAX_EXAMS_PER_DOCTOR_DAY = 65;
 export const NORMAL_DELIVERY_BED_DAYS = 3;
 export const CESAREAN_BED_DAYS = 7;
@@ -95,13 +106,19 @@ function unionMinutes(rows: ReviewLine[]): number | null {
 }
 
 export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, rec?: EvidenceRecorder): FindingDraft[] {
-  const R = rec ?? new EvidenceRecorder();
+  const RR = rec ?? new EvidenceRecorder();
+  let R: EvidenceRecorder = RR;
   R.ran(...Object.keys(INPATIENT_RULE_LABEL));
   const out: FindingDraft[] = [];
   const byCase = new Map<string, ReviewLine[]>();
   for (const l of lines) { const k = l.case_ref.toLowerCase(); byCase.set(k, [...(byCase.get(k) ?? []), l]); }
 
   for (const group of byCase.values()) {
+    // TT 39/2024 Điều 2 khoản 4: người bệnh vào viện trước 01/01/2025 (kể cả ra viện sau đó) thanh toán theo văn bản cũ (chưa đọc) → quy tắc dựa Điều 4b/4c không kết luận.
+    const stayStart = dayOf(group.map((l) => l.admit_at ?? l.admit_date).find(Boolean)) ?? ([...group.map((l) => dayOf(l.order_date)).filter((d): d is string => !!d)].sort()[0] ?? null);
+    const legacy = isBeforeTT39(stayStart);
+    const startLen = out.length;
+    R = legacy ? gateLegacyRecorder(RR) : RR;
     const beds = group.filter(isBed);
     const first = group[0];
     const admitAt = group.map((l) => l.admit_at ?? l.admit_date).find(Boolean) ?? null;
@@ -160,7 +177,8 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
         const result = [...results][0] ?? "";
         const dtype = [...types][0] ?? "";
         const known = results.size === 1 && types.size === 1 && /^[1-6]$/.test(result) && /^[1-5]$/.test(dtype);
-        const plusOne = known && (/^[456]$/.test(result) || dtype === "2");
+        // Điều 4c khoản 1a: tử vong; nặng xin về; chuyển cơ sở khác (MA_LOAI_RV 2 = theo yêu cầu chuyên môn, 5 = theo yêu cầu người bệnh — cả hai đều là chuyển cơ sở).
+        const plusOne = known && (/^[456]$/.test(result) || dtype === "2" || dtype === "5");
         const diff = diffDays(dayOf(admitAt)!, dayOf(dischargeAt)!);
         // Chưa biết KET_QUA_DTRI/MA_LOAI_RV: chỉ báo khi vượt cả mức nới +1 (vượt cả hai cách tính); phần nằm giữa diff và diff+1 là "chưa đánh giá được".
         const cap = !known || plusOne ? diff + 1 : Math.max(1, diff);
@@ -270,7 +288,7 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
       }
       // GIƯ19: ≤ 4 giờ trừ toàn bộ tiền giường; > 4 giờ và < 24 giờ chỉ tính 01 giường.
       if (stayMin !== null) {
-        if (stayMin <= 240) out.push(mk(beds[0], "BED_SHORT_STAY", "MEDIUM", `Nằm viện ${Math.floor(stayMin / 60)} giờ ${stayMin % 60} phút (≤ 4 giờ) nhưng có dòng giường. Đối chiếu loại KCB, thời gian thực tế và giá đề nghị quỹ.`, null));
+        if (stayMin <= 240) { if (!rawQtyKnown || rawBedTotal > 0) out.push(mk(beds[0], "BED_SHORT_STAY", "MEDIUM", `Nằm viện ${Math.floor(stayMin / 60)} giờ ${stayMin % 60} phút (≤ 4 giờ) nhưng có dòng giường. Đối chiếu loại KCB, thời gian thực tế và giá đề nghị quỹ.`, null)); }
         else if (stayMin < 1440 && rawBedTotal > 1 + 1e-9) out.push(mk(beds[0], "BED_SHORT_STAY", "LOW", `Nằm viện ${Math.floor(stayMin / 60)} giờ ${stayMin % 60} phút (< 24 giờ), tổng số lượng giường ${rawBedTotal}; đối chiếu chuyển khoa và tỷ lệ thanh toán. Chưa xác định tiền giảm trừ.`, null));
       }
       // GIƯ20: ra viện trước 9 giờ nhưng vẫn tính giường ngày cuối (ngày y lệnh thuốc/DVKT cuối không phải ngày ra).
@@ -357,6 +375,8 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
     }
     for (const e of exams) { void e; if (!first.visit_type) R.noData("EXAM_PICKUP_ONLY", "Ca thiếu loại KCB"); else R.ok("EXAM_PICKUP_ONLY"); }
     if (exams.length && first.visit_type && /^0?7$/.test(first.visit_type.trim())) for (const e of exams) out.push(mk(e, "EXAM_PICKUP_ONLY", "MEDIUM", `Loại KCB ${first.visit_type} (nhận thuốc theo hẹn, không khám bệnh) nhưng có công khám.`));
+    if (legacy) { const kept = out.slice(startLen).filter((f) => !TT39_GATED.has(f.rule_code)); out.length = startLen; out.push(...kept); }
+    R = RR;
   }
 
   // GIƯ22 sàng lọc lượt giường chưa giảm tỷ lệ. Không suy ra giường trống hoặc người phải giảm trừ.
@@ -429,9 +449,9 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
   }
 
   // GIƯ... KHÁ11: bác sĩ khám quá 65 lượt/ngày.
-  for (const l of lines) if (isExam(l)) { if (!l.ordering_staff || !l.order_date) R.noData("EXAM_OVER_CAPACITY", "Công khám thiếu mã bác sĩ hoặc ngày"); else R.ok("EXAM_OVER_CAPACITY"); }
+  for (const l of lines) if (isExam(l)) { if (!l.ordering_staff || !l.order_date) R.noData("EXAM_OVER_CAPACITY", "Công khám thiếu mã bác sĩ hoặc ngày"); else if (isBeforeTT39(l.order_date)) R.noRef("EXAM_OVER_CAPACITY", "Khám trước 01/01/2025: áp dụng văn bản trước TT 39/2024 (Điều 2 khoản 4), chưa đọc nên không kết luận"); else R.ok("EXAM_OVER_CAPACITY"); }
   const perDoc = new Map<string, ReviewLine[]>();
-  for (const l of lines.filter((x) => isExam(x) && x.ordering_staff && x.order_date)) { const k = `${l.ordering_staff}|${l.order_date}`; perDoc.set(k, [...(perDoc.get(k) ?? []), l]); }
+  for (const l of lines.filter((x) => isExam(x) && x.ordering_staff && x.order_date && !isBeforeTT39(x.order_date))) { const k = `${l.ordering_staff}|${l.order_date}`; perDoc.set(k, [...(perDoc.get(k) ?? []), l]); }
   for (const g of perDoc.values()) {
     const seen = new Set<string>(); const uniq = g.filter((l) => { const k = l.case_ref.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
     if (uniq.length <= MAX_EXAMS_PER_DOCTOR_DAY) continue;

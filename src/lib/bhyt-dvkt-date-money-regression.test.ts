@@ -60,7 +60,7 @@ describe("DVKT date and money regression", () => {
     expect(result.findings.map(f => f.line_id).sort()).toEqual(["B", "C"]);
     const guarded = guardAmounts(result.findings, rows);
     expect(guarded.exceeded).toBe(0);
-    expect(guarded.drafts.map(f => f.amount_at_risk)).toEqual([100, 100]);
+    expect(guarded.drafts.map(f => f.amount_at_risk)).toEqual([null, null]); // W1-g1a: không tiền khi chưa có căn cứ gốc
     expect(result.evidence).toMatchObject({ evaluated: 3, failed: 2 });
   });
 });

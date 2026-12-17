@@ -1,3 +1,4 @@
+import { EXT_LEGAL } from "./bhyt-rule-ext-all";
 /**
  * Căn cứ pháp lý ĐÃ ĐỐI CHIẾU VĂN BẢN GỐC cho từng quy tắc (nguồn của Rule Master). Chỉ ghi quy tắc mà văn bản gốc (và điều/khoản/phụ lục) đã được đọc trực tiếp.
  * Quy tắc không có trong bảng này = CHƯA xác minh pháp lý (không có nghĩa là sai). Phân loại: LAW = quy định pháp luật; DATA_STANDARD = chuẩn dữ liệu của Bộ Y tế;
@@ -16,7 +17,7 @@ const TT39 = "TT 39/2024/TT-BYT (sửa đổi, bổ sung TT 35/2016/TT-BYT)";
 const QD3556 = "QĐ 3556/QĐ-BYT ngày 18/11/2026 (sửa QĐ 3176, 4750, 130) – bảng chuẩn dữ liệu đầu ra";
 const TT20 = "TT 20/2022/TT-BYT (danh mục thuốc BHYT)";
 const QD1804 = "QĐ 1804/QĐ-BYT ngày 19/6/2026";
-export const RULE_LEGAL: Record<string, LegalBasis[]> = {
+const RULE_LEGAL_BASE: Record<string, LegalBasis[]> = {
   DVKT_COMPLEX_RF_RECORD: [{ kind: "LAW", verification: "ORIGINAL_READ", source: "17/VBHN-BYT (hợp nhất TT 35/2016, 50/2017, 13/2020, 39/2024) — https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/01/17-vbhn-byt.pdf", clause: "Danh mục 2, mục 7 (trang 32)", effective_from: "2025-01-01", note: "Nhịp nhanh nhĩ, cuồng nhĩ, nhịp nhanh thất hoặc rối loạn nhịp khác đã điều trị bằng sóng cao tần thông thường thất bại. Đọc trực tiếp ảnh trang bản gốc 17/12/2026 (không dựa OCR hay bảng tổng hợp thứ cấp). Thiếu dữ liệu chỉ định lâm sàng → chỉ cảnh báo đối chiếu, không gắn tiền." }],
   DVKT_BLADDER_RECORD: [{ kind: "LAW", verification: "PARTIAL", source: "17/VBHN-BYT", clause: "Danh mục 2, mục 41", effective_from: "2025-01-01", note: "Đã đọc mục trong văn bản hợp nhất. Chưa đủ dữ liệu tự xác định toàn bộ điều kiện, ngoại lệ và thời kỳ áp dụng cho từng hồ sơ." }],
   DVKT_BURN_BATH_OVER_CASE_CAP: [{ kind: "LAW", verification: "ORIGINAL_READ", source: "17/VBHN-BYT (hợp nhất TT 35/2016, 50/2017, 13/2020, 39/2024) — https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/01/17-vbhn-byt.pdf", clause: "Danh mục 2, mục 16 (trang 34; trước đây ghi nhầm Danh mục 1 mục 2)", effective_from: "2025-01-01", note: "Tắm điều trị bỏng: (1) trẻ em diện tích bỏng ≥10% ở ≥2 vùng; người lớn ≥20% ở ≥3 vùng; (2) vết bỏng ô nhiễm 1 lần/đợt; vết bỏng nhiễm khuẩn nặng tối đa 2 lần/tuần. Engine chỉ đếm >1 lần/ca → cảnh báo đối chiếu (không kiểm diện tích/số vùng/nhiễm khuẩn/tuần); không gắn tiền. Đọc trực tiếp ảnh trang bản gốc 17/12/2026." }],
@@ -226,6 +227,7 @@ export const RULE_LEGAL: Record<string, LegalBasis[]> = {
     { kind: "DATA_STANDARD", verification: "PARTIAL", source: QD3556, clause: "Bảng 1, T_TONGCHI_BV/T_TONGCHI_BH/T_BNTT/T_BNCCT/T_BHTT: tổng các bảng XML2 và XML3", effective_from: "2026-11-18", note: "Công thức đẳng thức cân đối mà quy tắc dùng là suy luận của QARICA từ định nghĩa các trường; chưa có điều khoản nêu đẳng thức đó (T_BNCCT_LK và trường hợp cùng chi trả > 6 TLCS làm đổi công thức)." },
   ],
 };
+export const RULE_LEGAL: Record<string, LegalBasis[]> = { ...RULE_LEGAL_BASE, ...EXT_LEGAL };
 /** VERIFIED chỉ khi MỌI căn cứ ghi cho quy tắc đều đã đọc văn bản gốc (ORIGINAL_READ); còn một căn cứ PARTIAL → PARTIAL; không có căn cứ → UNVERIFIED. */
 export const legalStatusOfBases = (b: LegalBasis[] | undefined): "VERIFIED" | "PARTIAL" | "UNVERIFIED" =>
   !b || !b.length ? "UNVERIFIED" : b.every((x) => x.verification === "ORIGINAL_READ") ? "VERIFIED" : "PARTIAL";

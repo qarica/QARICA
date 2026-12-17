@@ -29,6 +29,13 @@ export function runTopicCandidateChecks(lines: ReviewLine[], existing: FindingDr
       description: `Chuyên đề cần đối chiếu hồ sơ: ${ms.map((m) => `${m.id} ${m.title} — ${m.proof}`).join(" | ")}. Không kết luận xuất toán; không có số tiền.`,
     });
   }
-  R.ok(RC, Math.max(1, perLine.size));
+  // Bằng chứng trung thực: chỉ dòng của ca có mã ca và một người bệnh mới được bộ lọc xét; dòng thiếu mã ca hoặc thuộc ca lẫn nhiều người bệnh = CHƯA đánh giá.
+  // Không còn ghi "1 dòng đã đạt" khi không có dòng nào được xét. Kết quả không có ứng viên không phải là kết luận "đạt" của chuyên đề (đây là cảnh báo, báo cáo không bao giờ PASS).
+  const patientsOfCase = new Map<string, Set<string>>();
+  for (const l of lines) { if (!l.case_ref.trim()) continue; const set = patientsOfCase.get(l.case_ref) ?? new Set<string>(); const p = l.patient_code?.trim(); if (p) set.add(p); patientsOfCase.set(l.case_ref, set); }
+  let evaluated = 0, insufficient = 0;
+  for (const l of lines) { if (!l.case_ref.trim() || (patientsOfCase.get(l.case_ref)?.size ?? 0) > 1) insufficient++; else evaluated++; }
+  if (evaluated) R.ok(RC, evaluated);
+  if (insufficient) R.noData(RC, "Dòng thiếu mã ca hoặc ca gồm nhiều mã người bệnh: bộ lọc chuyên đề không xét", insufficient);
   return out;
 }

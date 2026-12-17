@@ -33,7 +33,7 @@ describe("phiên bản TT 24/2025 + chuyển tiếp", () => {
     expect(tt24Applicability({ visit_type: null, order_date: "2025-03-01", discharge_date: "2025-03-05" }).applies).toBe(false);
   });
   it("IOL: y lệnh 29/8, ra viện 03/9 (nội trú) → áp trần 3.000.000 cho cả đợt; ra viện 31/8 → không", () => {
-    const inside = run([L("Thủy tinh thể nhân tạo mềm", { order_date: "2025-08-29", admit_date: "2025-08-28", discharge_date: "2025-09-03" })]);
+    const inside = run([L("Thủy tinh thể nhân tạo mềm", { order_date: "2025-08-29", admit_date: "2025-08-28", discharge_date: "2025-09-03", unit_price_basis: "BH" })]);
     expect(inside.f.find((x) => x.rule_code === "VTYT_IOL_OVER_PRICE_CAP")?.amount_at_risk).toBe(2_000_000);
     const before = run([L("Thủy tinh thể nhân tạo mềm", { order_date: "2025-08-29", admit_date: "2025-08-28", discharge_date: "2025-08-31" })]);
     expect(before.codes).not.toContain("VTYT_IOL_OVER_PRICE_CAP");

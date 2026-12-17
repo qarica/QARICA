@@ -21,6 +21,9 @@ const isExam = (l: ReviewLine) => !!l.item_name && /^kham\b/.test(nameKey(l.item
 const isEntExam = (l: ReviewLine) => { const k = nameKey(l.item_name ?? ""); return /^kham\b/.test(k) && (k.includes("tai mui hong") || /\btmh\b/.test(k)); };
 const isEntEndoscopy = (l: ReviewLine) => { const k = nameKey(l.item_name ?? ""); return k.includes("noi soi") && (k.includes("tai mui hong") || /\btmh\b/.test(k) || /noi soi (tai|mui|hong|thanh quan)/.test(k)); };
 import { lineAmount as amountOf } from "./bhyt-excess";
+/** TT 39/2024 hiệu lực 01/01/2025 (Điều 2 khoản 1, 4): khám trước ngày đó áp dụng văn bản cũ (chưa đọc) → quy tắc dựa Điều 4b không kết luận. */
+const TT39_EFFECTIVE = "2025-01-01";
+const LEGACY_WHY = "Khám trước 01/01/2025: áp dụng văn bản trước TT 39/2024 (Điều 2 khoản 4), chưa đọc nên không kết luận";
 const validDay = (d?: string | null): d is string => !!d && /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d;
 const mk = (l: ReviewLine, rule_code: keyof typeof EXAM_FEE_RULE_LABEL, description: string): FindingDraft => ({
   line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, rule_code, issue_type: "KHAC", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name,
@@ -55,11 +58,14 @@ export function runExamFeeChecks(lines: ReviewLine[], rec?: EvidenceRecorder): F
   }
   // TT 39/2024/TT-BYT Điều 4b khoản 3: cùng một lần đến khám, khám thêm chuyên khoa khác thì từ lần thứ 02 chỉ tính 30% giá khám (tổng tối đa 02 lần giá khám).
   // Chỉ xét khi file có cột tỷ lệ thanh toán; mã khám khác nhau = chuyên khoa khác nhau; cùng mã lặp lại thuộc quy tắc khác.
+  // Dòng đã bị EXAM_SECOND_SPECIALTY_FULL_PRICE báo (và có số tiền) → EXAM_VISIT_RATIO_SCALE không cộng trùng phần 70% đã tính.
+  const bySecond = new Map<ReviewLine, boolean>();
   for (const group of byCase.values()) {
     const code = "EXAM_SECOND_SPECIALTY_FULL_PRICE";
     const byDay = new Map<string, ReviewLine[]>();
     for (const l of group.filter(isExam)) {
       if (!validDay(l.order_date)) { R.noData(code, "Thiếu ngày y lệnh hợp lệ"); continue; }
+      if (l.order_date < TT39_EFFECTIVE) { R.noRef(code, LEGACY_WHY); continue; }
       const day = `${l.order_date}|${l.visit_id || "UNKNOWN"}`;
       byDay.set(day, [...(byDay.get(day) ?? []), l]);
     }
@@ -77,6 +83,7 @@ export function runExamFeeChecks(lines: ReviewLine[], rec?: EvidenceRecorder): F
         R.ok(code);
         if (l === first || l.item_code.toLowerCase() === first.item_code.toLowerCase() || ratio <= 30) continue;
         const a = l.amount;
+        bySecond.set(l, !!(l.visit_id && l.visit_id === first.visit_id && uniqueFirst && l.amount_basis === "BH" && a !== null && Number.isFinite(a) && a >= 0));
         out.push({ ...mk(l, code, `Công khám "${l.item_name}" cùng ngày với mã khám ${first.item_code}, tỷ lệ ${ratio}%; đối chiếu lần đến khám theo TT 39/2024 Điều 4b khoản 3. Chưa xác định khoản vượt nếu không chứng minh cùng lượt khám.`), amount_at_risk: l.visit_id && l.visit_id === first.visit_id && uniqueFirst && l.amount_basis === "BH" && a !== null && Number.isFinite(a) && a >= 0 ? Math.round(a * (1 - 30 / ratio)) : null });
       }
     }
@@ -88,6 +95,7 @@ export function runExamFeeChecks(lines: ReviewLine[], rec?: EvidenceRecorder): F
   const validRatio = (r: unknown): r is number => typeof r === "number" && Number.isFinite(r) && r > 0 && r <= 100;
   for (const group of byCase.values()) {
     const exams = group.filter(isExam);
+    if (exams.some((l) => validDay(l.order_date) && l.order_date! < TT39_EFFECTIVE)) { R.noRef("EXAM_VISIT_RATIO_SCALE", LEGACY_WHY, exams.length); continue; }
     if (exams.length < 3) { for (const l of exams) R.ok("EXAM_VISIT_RATIO_SCALE"); continue; }
     const timed = exams.filter((l) => (l.order_at ?? l.order_date));
     for (const l of exams) { if (!(l.order_at ?? l.order_date)) R.noData("EXAM_VISIT_RATIO_SCALE", "Công khám thiếu thời điểm y lệnh, không xếp được thứ tự lần khám"); else if (!validRatio(l.pay_ratio)) R.noData("EXAM_VISIT_RATIO_SCALE", "File không có tỷ lệ thanh toán hợp lệ (0–100) của dòng khám"); else R.ok("EXAM_VISIT_RATIO_SCALE"); }
@@ -99,7 +107,11 @@ export function runExamFeeChecks(lines: ReviewLine[], rec?: EvidenceRecorder): F
       const allowed = n <= 4 ? 30 : n === 5 ? 10 : 0;
       if (l.pay_ratio <= allowed) return;
       const a = amountOf(l);
-      out.push({ ...mk(l, "EXAM_VISIT_RATIO_SCALE", `Công khám "${l.item_name}" là lần khám thứ ${n} (theo thời điểm y lệnh) trong ca nhưng thanh toán ${l.pay_ratio}%; thang TYLE_TT_DV theo QĐ 3556 chỉ cho ${allowed}% (lần 1: 100; lần 2–4: 30; lần 5: 10; từ lần 6: 0). Số lần là cận dưới theo dòng có trong file; nếu là đợt khám khác thì đối chiếu hồ sơ.`), amount_at_risk: a !== null ? Math.round(a * (1 - allowed / l.pay_ratio)) : null });
+      // Đã báo ở EXAM_SECOND_SPECIALTY_FULL_PRICE (mức 30%): lần 3–4 không báo lại; lần ≥5 chỉ tính phần chênh thêm so với 30% (không cộng trùng).
+      const sec = bySecond.get(l);
+      if (sec !== undefined && allowed >= 30) return;
+      const amt = sec ? (a !== null ? Math.round(a * (30 - allowed) / l.pay_ratio) : null) : sec === false ? null : a !== null ? Math.round(a * (1 - allowed / l.pay_ratio)) : null;
+      out.push({ ...mk(l, "EXAM_VISIT_RATIO_SCALE", `Công khám "${l.item_name}" là lần khám thứ ${n} (theo thời điểm y lệnh) trong ca nhưng thanh toán ${l.pay_ratio}%; thang TYLE_TT_DV theo QĐ 3556 chỉ cho ${allowed}% (lần 1: 100; lần 2–4: 30; lần 5: 10; từ lần 6: 0). Số lần là cận dưới theo dòng có trong file; nếu là đợt khám khác thì đối chiếu hồ sơ.`), amount_at_risk: amt });
     });
   }
   const uniq = new Map<string, FindingDraft>();

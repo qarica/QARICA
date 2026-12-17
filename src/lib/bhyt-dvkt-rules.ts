@@ -26,6 +26,13 @@ const companionWanted = (r: { a: NameTest; b: NameTest }) => ["gay me", "gay te"
 type Drop = "a" | "b" | "cheaper";
 export type PairRule = { id: string; label: string; todo: string; a: NameTest; b: NameTest; drop: Drop; basis: string; /** Điều kiện thêm giữa tên hai dòng (vd cùng cơ quan nội soi). */ same?: (ka: string, kb: string) => boolean };
 
+/** Cặp có điều kiện "cùng thời điểm chỉ định" (VBHN 17 DM2 mục 109 và 104): đối chiếu theo phút/giây y lệnh, không theo ngày. Giá trị = mẫu mô tả. */
+const SAME_TIME_PAIRS: Record<string, string> = {
+  DOPPLER_HEART_WITH_CONTRAST_ECHO: "Siêu âm Doppler tim và siêu âm tim cản âm trùng thời điểm chỉ định {t}; đối chiếu DM2 mục 109 TT39/2024 và hồ sơ, chưa xác định tiền.",
+  PACEMAKER_PROGRAMMING_WITH_ECG: "Lập trình máy tạo nhịp và điện tâm đồ trùng thời điểm chỉ định {t}; đối chiếu DM2 mục 104 VBHN 17 (TT39/2024) và hồ sơ, chưa xác định tiền.",
+};
+/** Cặp dịch vụ đã đối chiếu văn bản gốc (VBHN 17 DM2 mục 46, 103, 105–108): được tính tiền nguy cơ. Cặp khác chỉ cảnh báo, không tiền, vì căn cứ là chuyên đề/quy trình chưa đọc bản gốc. */
+const PAIR_PRIMARY_BASIS = new Set(["ACUPUNCTURE_ANESTHESIA_WITH_SURGERY", "BRONCHIAL_LAVAGE_WITH_BRONCHOSCOPY", "DELIVERY_WITH_PERINEAL_REPAIR", "BURN_SURGERY_WITH_BURN_DRESSING"]);
 const UPPER_GI = /noi soi thuc quan da day ta trang/;
 /** Tên danh mục ghi rõ "có sinh thiết" / "không sinh thiết" (TT23): "không sinh thiết" cũng chứa cụm "sinh thiết", nên phải tách riêng hai vế. */
 const BIOPSY_NO = (k: string) => /khong (can )?sinh thiet/.test(k);
@@ -275,7 +282,7 @@ export const CASE_CAP_RULES = [
   { code: "DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP", label: "Nẹp AFO/FO/giày chỉnh hình đái tháo đường/nẹp sau bỏng — vượt 01 lần/lần đầu sử dụng", cap: 1, name: /^(?:ky thuat )?su dung (?:nep co ban chan|nep ban chan|giay,? nep chinh hinh dieu tri benh ly ban chan cua nguoi benh dai thao duong|nep chinh hinh tu the (?:co|chan,? tay) cho benh nhan sau bong)\b/, topic: "DM2.30-34" },
   { code: "DVKT_ORTHOSIS_PER_COURSE_OVER_CAP", label: "Áo nẹp/giày nẹp/nẹp WHO/SWASH — vượt 01 lần/đợt điều trị", cap: 1, name: /^(?:ky thuat )?su dung (?:ao nep chinh hinh cot song|giay,? nep chinh hinh dieu tri cac di tat ban chan|nep co ban tay who|nep dang khop hang)/, topic: "DM2.20-24" },
   { code: "DVKT_ADL_TRAINING_OVER_CAP", label: "Tập ADL với dụng cụ trợ giúp — vượt 10 lần/đợt điều trị", cap: 10, name: /^tap cac chuc nang sinh hoat hang ngay adl/, topic: "DM2.27" },
-  { code: "DVKT_COGNITIVE_TRAINING_OVER_CAP", label: "Tập tri giác và nhận thức — vượt 15 lần/lượt KCB", cap: 15, name: /^tap tri giac va nhan thuc\b/, topic: "DM2.26" },
+  { code: "DVKT_COGNITIVE_TRAINING_OVER_CAP", label: "Tập tri giác và nhận thức — vượt 10 lần/lượt KCB (từ đủ 6 tuổi) hoặc 15 lần (dưới 6 tuổi)", cap: 15, name: /^tap tri giac va nhan thuc\b/, topic: "DM2.26" },
 ] as const;
 
 // Chỉ đo độ đầy đủ dữ liệu đối chiếu ở cùng ca. Không kết luận chỉ định hoặc tiền.
@@ -318,7 +325,7 @@ export const DVKT_RULE_CODES = { ...Object.fromEntries(PAIR_RULES.map((r) => [`D
   DVKT_JOINT_INJECTION_OVER_CASE_CAP: "Tiêm khớp/gân — xác minh số vị trí và số đợt",
   DVKT_ORTHOSIS_PER_COURSE_OVER_CAP: "Áo nẹp/giày nẹp/nẹp WHO/SWASH — vượt 01 lần/đợt điều trị",
   DVKT_ADL_TRAINING_OVER_CAP: "Tập ADL với dụng cụ trợ giúp — vượt 10 lần/đợt điều trị",
-  DVKT_COGNITIVE_TRAINING_OVER_CAP: "Tập tri giác và nhận thức — vượt 15 lần/lượt KCB",
+  DVKT_COGNITIVE_TRAINING_OVER_CAP: "Tập tri giác và nhận thức — vượt 10 lần/lượt KCB (từ đủ 6 tuổi) hoặc 15 lần (dưới 6 tuổi)",
   DVKT_WHEELCHAIR_TRAINING_OVER_CAP: "Tập sử dụng và điều khiển xe lăn — vượt 03 lần/lần đầu sử dụng",
   DVKT_ORTHOSIS_MULTI_JOINT_OVER_CAP: "Nẹp HKAFO/KAPHO — vượt 03 lần/lần đầu sử dụng",
   DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP: "Nẹp AFO/FO/giày chỉnh hình đái tháo đường/nẹp sau bỏng — vượt 01 lần/lần đầu sử dụng",
@@ -519,9 +526,9 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder, inter
       for (const y of B) {
         const candidates = A.filter((c) => c.l !== y.l && (rule.same?.(c.k, y.k) ?? true));
         if (!candidates.length) continue;
-        if (rule.id === "DOPPLER_HEART_WITH_CONTRAST_ECHO") {
+        if (SAME_TIME_PAIRS[rule.id]) {
           const code = "DVKT_PAIR_" + rule.id;
-          // TT39 DM2 mục 109: cùng thời điểm chỉ định, không phải chỉ cùng ngày.
+          // TT39 DM2 mục 109 (Doppler tim) và mục 104 (điện tâm đồ khi lập trình máy tạo nhịp): cùng thời điểm chỉ định, không phải chỉ cùng ngày.
           const stamp = (l: ReviewLine) => {
             const s = l.order_at;
             return s && validDay(l.order_date) && s.slice(0, 10) === l.order_date && /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2})?$/.test(s) &&
@@ -533,7 +540,7 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder, inter
           const x = candidates.find(c => current(c.l) && stamp(c.l) === yTime);
           if (!x && candidates.some(c => !current(c.l) || !stamp(c.l))) { R.noData(code, "Thiếu thời điểm chỉ định dịch vụ đối chiếu"); continue; }
           R.ok(code);
-          if (x) out.push(mk(y.l, code, "LOW", "Siêu âm Doppler tim và siêu âm tim cản âm trùng thời điểm chỉ định " + yTime + "; đối chiếu DM2 mục 109 TT39/2024 và hồ sơ, chưa xác định tiền.", null));
+          if (x) out.push(mk(y.l, code, "LOW", SAME_TIME_PAIRS[rule.id].replace("{t}", yTime), null));
           continue;
         }
         if (!validDay(y.l.order_date)) { R.noData(`DVKT_PAIR_${rule.id}`, "Thiếu ngày y lệnh hợp lệ để xét cùng ngày"); continue; }
@@ -548,7 +555,9 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder, inter
           out.push(mk(drop, `DVKT_PAIR_${rule.id}`, "LOW", `${rule.label}: gây mê riêng có thể được thanh toán theo Điều 4d khoản 11 TT 39/2024; đối chiếu hồ sơ, không mặc định giảm trừ.`, null));
           continue;
         }
-        out.push(mk(drop, `DVKT_PAIR_${rule.id}`, "MEDIUM", `${rule.label}: có ${keep.item_code}${keep.item_name ? ` (${keep.item_name})` : ""} ${drop.order_date ? `cùng ngày ${drop.order_date}` : "cùng ca"}. Cơ sở: ${rule.basis}.`));
+        const where = `${rule.label}: có ${keep.item_code}${keep.item_name ? ` (${keep.item_name})` : ""} ${drop.order_date ? `cùng ngày ${drop.order_date}` : "cùng ca"}. Cơ sở: ${rule.basis}.`;
+        if (PAIR_PRIMARY_BASIS.has(rule.id)) out.push(mk(drop, `DVKT_PAIR_${rule.id}`, "MEDIUM", where));
+        else out.push(mk(drop, `DVKT_PAIR_${rule.id}`, "LOW", `${where} Căn cứ cặp dịch vụ này CHƯA đối chiếu được văn bản gốc (chuyên đề/quy trình kỹ thuật): chỉ cảnh báo cần đối chiếu quy trình và hồ sơ, không xác định tiền.${rule.id === "COLON_ENDOSCOPY_WITH_GENERAL_ANESTHESIA" ? " Lưu ý Điều 4d khoản 11 VBHN 17: giá thủ thuật chưa gồm gây mê (trừ khi tên dịch vụ ghi đã gồm gây mê) nên gây mê của thủ thuật có thể được thanh toán riêng." : ""}`, null));
       }
     }
     // Giới tính: dịch vụ chỉ dành cho một giới nhưng người bệnh mã hóa giới kia.
@@ -564,7 +573,7 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder, inter
       for (const { l, k } of keyed) if (validDay(l.order_date) && qtyOf(l) !== null && test.test(k)) perDay.set(l.order_date ?? "", [...(perDay.get(l.order_date ?? "") ?? []), l]);
       for (const [day, ls] of perDay) {
         const qty = qtyKnown(ls).sum;
-        if (qty > 1 + 1e-9) for (const e of excessByLine(ls, 1)) out.push(mk(e.l, rule, "MEDIUM", `${label}: ${qty} lần${day ? ` trong ngày ${day}` : ""}, chỉ thanh toán 01 lần/ngày. ${EXCESS_NOTE}`, e.amount));
+        if (qty > 1 + 1e-9) for (const e of excessByLine(ls, 1)) out.push(mk(e.l, rule, "MEDIUM", `${label}: ${qty} lần${day ? ` trong ngày ${day}` : ""}, vượt mốc 01 lần/ngày. Mốc này CHƯA đối chiếu được văn bản gốc (VBHN 17 không quy định): chỉ cảnh báo cần đối chiếu quy trình/bảng giá được duyệt, không xác định tiền.`, null));
       }
     };
     repeat(/monitoring san khoa|theo doi tim thai.*monitor/, "DVKT_OBSTETRIC_MONITOR_REPEAT", "Monitoring sản khoa");
@@ -573,14 +582,14 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder, inter
     const hasPatho = hasName(g, /(giai phau benh|mo benh hoc|te bao hoc|patholog)/);
     for (const { k } of keyed) if ((/noi soi/.test(k) && BIOPSY_YES(k)) || /phau thuat noi soi cat ruot thua/.test(k)) R.ok("DVKT_BIOPSY_WITHOUT_PATHOLOGY");
     if (!hasPatho) for (const { l, k } of keyed) {
-      if ((/noi soi/.test(k) && BIOPSY_YES(k)) || /phau thuat noi soi cat ruot thua/.test(k)) out.push(mk(l, "DVKT_BIOPSY_WITHOUT_PATHOLOGY", "LOW", `"${l.item_name}" nhưng trong ca không có xét nghiệm giải phẫu bệnh/mô bệnh học.`));
+      if ((/noi soi/.test(k) && BIOPSY_YES(k)) || /phau thuat noi soi cat ruot thua/.test(k)) out.push(mk(l, "DVKT_BIOPSY_WITHOUT_PATHOLOGY", "LOW", `"${l.item_name}" nhưng trong ca không có xét nghiệm giải phẫu bệnh/mô bệnh học. Căn cứ chưa đối chiếu văn bản gốc: chỉ cảnh báo, không xác định tiền.`, null));
     }
     // Sonde bàng quang trong vòng 1 giờ quanh phẫu thuật.
     const surgeries = keyed.filter((x) => /^phau thuat/.test(x.k) && (x.l.order_at ?? "").length > 10);
     for (const { l } of keyed.filter((x) => /dat (ong )?(thong|sonde) bang quang|thong tieu/.test(x.k))) {
       if ((l.order_at ?? "").length <= 10) R.noData("DVKT_CATHETER_IN_SURGERY", "Thiếu giờ y lệnh (chỉ có ngày) nên không xét được khoảng ±1 giờ quanh phẫu thuật"); else R.ok("DVKT_CATHETER_IN_SURGERY");
       const near = surgeries.find((s) => { const m = minutesBetween(l.order_at, s.l.order_at); return m !== null && Math.abs(m) <= 60; });
-      if (near) out.push(mk(l, "DVKT_CATHETER_IN_SURGERY", "MEDIUM", `Đặt sonde bàng quang lúc ${l.order_at} cách phẫu thuật ${near.l.item_code} (${near.l.order_at}) ≤ 1 giờ; đã nằm trong cơ cấu giá phẫu thuật.`));
+      if (near) out.push(mk(l, "DVKT_CATHETER_IN_SURGERY", "MEDIUM", `Đặt sonde bàng quang lúc ${l.order_at} cách phẫu thuật ${near.l.item_code} (${near.l.order_at}) ≤ 1 giờ; có thể đã nằm trong cơ cấu giá phẫu thuật. Căn cứ chưa đối chiếu văn bản gốc: chỉ cảnh báo, không xác định tiền.`, null));
     }
     // Giới hạn số lần/vị trí theo ca (3.74, 3.79, 3.91): đếm số lượng hợp lệ; dòng thiếu số lượng → thiếu dữ liệu; vượt ngưỡng → cảnh báo, tiền null.
     for (const r of CASE_CAP_RULES) {
@@ -616,7 +625,7 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder, inter
     }
     // Thay băng vết mổ 15–30 cm trong mổ lấy thai: từ lần thứ 4 trở đi không thanh toán.
     if (hasName(g, /lay thai/)) {
-      const dr = keyed.filter((x) => /thay bang vet mo/.test(x.k) && /(tren 15|15 ?cm|15 den 30|tren 15cm)/.test(x.k));
+      const dr = keyed.filter((x) => /thay bang vet mo/.test(x.k) && /(tren 15|15 ?cm? den 30)/.test(x.k) && !/(<|≤|duoi|khong qua) ?=? ?15/.test(x.k));
       for (const x of dr) { if (qtyOf(x.l) === null) R.noData("DVKT_CESAREAN_DRESSING_OVER_3", "Thiếu số lượng"); else R.ok("DVKT_CESAREAN_DRESSING_OVER_3"); }
       const qty = qtyKnown(dr.map((x) => x.l)).sum;
       if (qty > 3 + 1e-9) for (const e of excessByLine(dr.map((x) => x.l), 3)) out.push(mk(e.l, "DVKT_CESAREAN_DRESSING_OVER_3", "MEDIUM", `Thay băng vết mổ lấy thai dài 15–30 cm: ${qty} lần, không thanh toán từ lần thứ 4. ${EXCESS_NOTE}`, e.amount));
