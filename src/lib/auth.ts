@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { loadRequestContext } from "@/lib/request-context";
+import { isAccountLockedError, LOCKED_REDIRECT_PATH } from "@/lib/account-lock";
 import { createClient } from "@/lib/supabase/server";
 import type { UserContext } from "@/lib/types";
 
@@ -21,9 +22,14 @@ export const requireUserContext = cache(async () => {
   try {
     return await loadRequestContext(supabase, userId, authEmail);
   } catch (error) {
-    console.error("[requireUserContext] request context failed:", error);
-    throw error;
+    if (!isAccountLockedError(error)) {
+      console.error("[requireUserContext] request context failed:", error);
+      throw error;
+    }
   }
+  // Tài khoản bị khoá khi đang mở phiên: đưa qua route huỷ phiên rồi về màn hình
+  // đăng nhập (redirect() phải gọi ngoài try/catch vì nó ném NEXT_REDIRECT).
+  redirect(LOCKED_REDIRECT_PATH);
 });
 
 export function hasPermission(user: UserContext, code: string) {

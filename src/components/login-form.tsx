@@ -4,6 +4,7 @@ import Image from "next/image";
 import { FormEvent, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Icon } from "@/components/icon";
+import { ACCOUNT_LOCKED_MESSAGE } from "@/lib/account-lock";
 
 export function LoginForm() {
   const router = useRouter();
@@ -13,7 +14,7 @@ export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(search.get("locked") ? ACCOUNT_LOCKED_MESSAGE : "");
 
   async function submit(e: FormEvent) {
     e.preventDefault();

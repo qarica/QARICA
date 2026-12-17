@@ -2,12 +2,26 @@ import { NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadRequestContext } from "@/lib/request-context";
 import { createClient } from "@/lib/supabase/server";
+import { ACCOUNT_LOCKED_MESSAGE, isProfileLocked } from "@/lib/account-lock";
 
 async function authenticatedApiUser() {
   const supabase = await createClient();
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError || !user) {
     return { ok: false as const, response: NextResponse.json({ error: "Chưa đăng nhập." }, { status: 401 }) };
+  }
+  // Phiên còn hạn của tài khoản đã bị khoá không được gọi API nữa (không chờ hết hạn phiên).
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("is_active")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (profileError) {
+    console.error("[authenticatedApiUser] profile status check failed:", profileError.message);
+    return { ok: false as const, response: NextResponse.json({ error: "Không kiểm tra được trạng thái tài khoản." }, { status: 500 }) };
+  }
+  if (isProfileLocked(profile)) {
+    return { ok: false as const, response: NextResponse.json({ error: ACCOUNT_LOCKED_MESSAGE, code: "ACCOUNT_LOCKED" }, { status: 403 }) };
   }
   return { ok: true as const, user, supabase };
 }

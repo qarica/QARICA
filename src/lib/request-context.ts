@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { OrganizationInfo, UserContext } from "@/lib/types";
+import { AccountLockedError, isProfileLocked } from "@/lib/account-lock";
 
 export type RequestContext = {
   user: UserContext;
@@ -18,7 +19,7 @@ export async function loadRequestContext(
   const [profileResult, rolesResult, overridesResult, scopesResult] = await Promise.all([
     supabase
       .from("profiles")
-      .select("user_id,email,full_name,job_title,primary_department_id,organization_id")
+      .select("user_id,email,full_name,job_title,primary_department_id,organization_id,is_active")
       .eq("user_id", userId)
       .maybeSingle(),
     supabase.from("user_roles").select("role_id,roles(code,name)").eq("user_id", userId),
@@ -33,6 +34,7 @@ export async function loadRequestContext(
 
   const profile = profileResult.data as any;
   if (!profile) throw new Error("[RequestContext:profile] Tài khoản chưa có hồ sơ người dùng.");
+  if (isProfileLocked(profile)) throw new AccountLockedError();
 
   const userRoles = (rolesResult.data ?? []) as any[];
   const overrides = (overridesResult.data ?? []) as any[];

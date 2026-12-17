@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireApiPermission } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isMissingRpcFunction, rpcErrorMessage } from "@/lib/rpc-compat";
+import { syncAuthLock } from "@/lib/account-lock";
 
 const SET_USER_ACCESS_RPC = "qlcl_set_user_access_v1";
 
@@ -105,6 +106,19 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     // Trạng thái hoạt động (khóa/mở khóa) không nằm trong RPC giao dịch phân
     // quyền - cập nhật riêng, đơn giản, không ảnh hưởng vai trò/quyền đã lưu.
     if (typeof body.is_active === "boolean") {
+      // Khoá phải chặn được đăng nhập, không chỉ ẩn khỏi danh sách: đồng bộ sang
+      // Supabase Auth (ban/gỡ ban) trước, rồi mới đổi cờ trong hồ sơ. Chỉ gọi khi
+      // khoá, hoặc khi trạng thái thực sự đổi (mở khoá), để các lần lưu thông
+      // thường của tài khoản đang hoạt động không phụ thuộc Auth admin.
+      if (!body.is_active || targetVisible.is_active !== body.is_active) {
+        const { error: lockError } = await syncAuthLock(admin, id, body.is_active);
+        if (lockError) {
+          return NextResponse.json(
+            { error: (body.is_active ? "Đã lưu phân quyền nhưng chưa mở khoá đăng nhập được: " : "Đã lưu phân quyền nhưng chưa khoá đăng nhập được: ") + lockError.message },
+            { status: 500 },
+          );
+        }
+      }
       const { error: activeError } = await admin.from("profiles").update({ is_active: body.is_active }).eq("user_id", id);
       if (activeError) return NextResponse.json({ error: "Đã lưu phân quyền nhưng không cập nhật được trạng thái hoạt động: " + activeError.message }, { status: 500 });
     }

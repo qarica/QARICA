@@ -25,6 +25,7 @@ const original = { id: "id1", organization_id: org, status: "OPEN", sent_at: "20
 let row: Record<string, unknown>;
 let kind: string;
 let race: Record<string, unknown>;
+let profileActive: boolean;
 const write = vi.fn(), audit = vi.fn(), apply = vi.fn();
 const params = { params: Promise.resolve({ id: original.id }) };
 const req = (body: unknown) => new Request("https://example.invalid", { method: "POST", body: JSON.stringify(body) });
@@ -33,11 +34,12 @@ const action = (overrides = {}) => bulk(req({ action: "SET_STATUS", status: "EXP
 
 beforeEach(() => {
   vi.clearAllMocks();
-  row = { ...original }; kind = "QUARTERLY"; race = {};
+  row = { ...original }; kind = "QUARTERLY"; race = {}; profileActive = true;
   user.permissions = ["bhyt_review.view", "bhyt_review.respond"];
   user.scopeTypes = ["DEPARTMENT"];
   stub.client.mockReturnValue({
     auth: { getUser: async () => ({ data: { user: { id: actor } } }) },
+    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { is_active: profileActive }, error: null }) }) }) }),
     rpc: async (_: string, args: { p_permission_code: string }) => ({ data: user.permissions.includes(args.p_permission_code) }),
   });
   stub.context.mockResolvedValue({ user });
@@ -75,6 +77,14 @@ it("checks identity and permission before admin access", async () => {
   expect((await answer()).status).toBe(401);
   user.permissions = ["bhyt_review.view"];
   expect((await answer()).status).toBe(403);
+  expect(stub.admin).not.toHaveBeenCalled();
+});
+
+it("blocks a locked account's still-open session before admin access", async () => {
+  profileActive = false;
+  const res = await answer();
+  expect(res.status).toBe(403);
+  expect((await res.json()).code).toBe("ACCOUNT_LOCKED");
   expect(stub.admin).not.toHaveBeenCalled();
 });
 
