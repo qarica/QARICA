@@ -60,6 +60,127 @@ export const CURATED_LINKS: Record<string, Curated> = {
   "DV.KC.0001": { rules: [c("EXAM_CHRONIC_UNDER_3W", "PARTIAL", "Quy tắc xét công khám ĐTĐ/THA cách lần trước ≤ 3 tuần; chuyên đề giảm trừ cả chi phí KCB (không gồm thuốc), cần đối chiếu phạm vi giảm trừ.")] },
 };
 
+// Liên kết theo khóa chuyên đề (topic_key = tên chuẩn hóa) cho chuyên đề không có mã (125/126 chuyên đề DVKT có điều kiện). Đối chiếu 17/12/2026: mỗi quy tắc đã tồn tại và chạy theo TÊN dịch vụ/ICD trong engine DVKT, không phụ thuộc cost_codes; FULL chỉ khi quy tắc kiểm đúng toàn bộ điều kiện đọc từ payment_basis.
+export const CURATED_LINKS_BY_KEY: Record<string, Curated> = {
+  "dvkt co dieu kien bom rua phe quan": { rules: [c("DVKT_PAIR_BRONCHIAL_LAVAGE_WITH_BRONCHOSCOPY", "FULL")] },
+  "dvkt co dieu kien cac dich vu ky thuat phuc hoi chuc nang": { rules: [c("DVKT_REHAB_DAILY", "PARTIAL", "Quy tắc đếm số kỹ thuật PHCN/ngày; tách nhóm vật lý trị liệu ≤4 và nhóm khác ≤3 cần đối chiếu từng mã.")] },
+  "cac dich vu ky thuat sieu am trong long mach hoac do du tru luu luong dong mach vanh ffr sieu am trong long mach vanh ivus do phan suat du tru luu luong vanh ffr sieu am noi mach": { rules: [c("DVKT_CORONARY_SUPPORT", "FULL")] },
+  "dvkt co dieu kien cac dvkt cham te": { rules: [c("DVKT_PAIR_ACUPUNCTURE_ANESTHESIA_WITH_SURGERY", "FULL")] },
+  "dvkt co dieu kien cac dvkt phuc hoi chuc nang": { rules: [c("DVKT_REHAB_DAILY", "PARTIAL", "Quy tắc đếm số kỹ thuật PHCN/ngày; tách nhóm vật lý trị liệu ≤4 và nhóm khác ≤3 cần đối chiếu từng mã.")] },
+  "dvkt co dieu kien chup cat lop vi tinh 64 day den 128 day": { rules: [c("CDHA_CT64_MULTI_PER_DAY", "PARTIAL", "Quy tắc chỉ bắt nhiều lần/ngày; danh sách chỉ định cần hồ sơ.")] },
+  "dvkt co dieu kien chup cat lop vi tinh dong mach vanh": { rules: [c("LAB_NEED_CORONARY_CT_NO_DX", "PARTIAL", "Quy tắc kiểm ICD; điều kiện kết quả gắng sức/siêu âm cần hồ sơ.")] },
+  "chup cong huong tu benh ly co tim co tiem thuoc tuong phan": { rules: [c("LAB_NEED_CARDIAC_MRI_MYOCARDIUM", "PARTIAL", "Quy tắc kiểm ICD; điều kiện lâm sàng (EF, sống còn cơ tim) cần hồ sơ.")] },
+  "dvkt co dieu kien chup cong huong tu dong mach vanh": { rules: [c("LAB_NEED_CORONARY_MRI", "PARTIAL", "Quy tắc kiểm ICD; chỉ định chi tiết cần hồ sơ.")] },
+  "chup cong huong tu gan voi chat tuong phan dac hieu mo": { rules: [c("LAB_NEED_MRI_LIVER_SPECIFIC_CONTRAST_NO_PLAIN_MRI", "PARTIAL", "Quy tắc kiểm có MRI gan thường trong ca; điều kiện \"không xác định được bản chất khối u\" cần hồ sơ/kết quả CĐHA.")] },
+  "chup cong huong tu tim danh gia cac benh ly tim bam sinh": { rules: [c("LAB_NEED_CARDIAC_MRI_CONGENITAL", "PARTIAL", "Quy tắc kiểm ICD tim bẩm sinh; điều kiện \"từ 2 thương tổn\"/\"thăm dò thường không đủ\" cần hồ sơ.")] },
+  "chup cong huong tu tim danh gia cac benh ly tim bam sinh co tiem thuoc tuong phan": { rules: [c("LAB_NEED_CARDIAC_MRI_CONGENITAL", "PARTIAL", "Quy tắc kiểm ICD tim bẩm sinh; điều kiện \"từ 2 thương tổn\"/\"thăm dò thường không đủ\" cần hồ sơ.")] },
+  "chup cong huong tu tim danh gia khuech tan suc cang": { rules: [c("LAB_NEED_CARDIAC_MRI_MYOCARDIUM", "PARTIAL", "Quy tắc kiểm ICD; điều kiện lâm sàng (EF, sống còn cơ tim) cần hồ sơ.")] },
+  "dvkt co dieu kien chup dong mach vanh": { rules: [c("LAB_NEED_CORONARY_ANGIOGRAPHY_NO_ISCHEMIC_DX", "PARTIAL", "Quy tắc kiểm ICD thiếu máu cơ tim; các chỉ định a–i cần hồ sơ.")] },
+  "chup va nut mach dieu tri chay mau mui so hoa xoa nen": { rules: [c("LAB_NEED_DSA_EPISTAXIS_NO_DX", "PARTIAL", "Quy tắc kiểm ICD; nguyên nhân chảy máu mũi cần hồ sơ.")] },
+  "dvkt co dieu kien clostridium nuoi cay dinh danh clostridium difficile mien dich tu dong": { rules: [c("LAB_NEED_C_DIFFICILE_NO_DIARRHEA", "PARTIAL", "Quy tắc kiểm ICD tiêu chảy; điều kiện \"sau điều trị kháng sinh\" cần hồ sơ thuốc.")] },
+  "dieu tri bang bon xoay hoac be suc": { rules: [c("DVKT_WHIRLPOOL_OVER_CASE_CAP", "PARTIAL", "Quy tắc bắt vượt 5 lần/lượt; điều kiện bệnh (Sudeck/mỏm cụt đau) cần hồ sơ.")] },
+  "dieu tri roi loan nhip tim phuc tap bang song cao tan": { rules: [c("DVKT_COMPLEX_RF_RECORD", "PARTIAL", "Điều kiện \"đã thất bại với sóng cao tần thông thường\" cần hồ sơ.")] },
+  "dvkt co dieu kien dinh danh khang the bat thuong": { rules: [c("LAB_NEED_ANTIBODY_IDENTIFICATION_NO_SCREENING", "PARTIAL", "Quy tắc kiểm có sàng lọc kháng thể trong ca; kết quả dương tính cần hồ sơ xét nghiệm.")] },
+  "dvkt co dieu kien do da ky ho hap": { rules: [c("DVKT_SLEEP_SUPPORT", "PARTIAL", "Quy tắc kiểm mã G47.3.")] },
+  "ghep vat lieu thay the da dieu tri vet thuong vet bong": { rules: [c("DVKT_PAIR_BURN_SURGERY_WITH_BURN_DRESSING", "PARTIAL", "Quy tắc bắt thay băng bỏng cùng phẫu thuật bỏng; cần đối chiếu danh sách phẫu thuật bỏng của chuyên đề.")] },
+  "khau cam mau that mach mau de cap cuu chay mau trong bong sau": { rules: [c("DVKT_PAIR_BURN_SURGERY_WITH_BURN_DRESSING", "PARTIAL", "Quy tắc bắt thay băng bỏng cùng phẫu thuật bỏng; cần đối chiếu danh sách phẫu thuật bỏng của chuyên đề.")] },
+  "dvkt co dieu kien ky thuat su dung ao nep chinh hinh cot song nguc that lung tlso dieu tri cong veo cot song": { rules: [c("DVKT_ORTHOSIS_PER_COURSE_OVER_CAP", "PARTIAL", "Quy tắc bắt vượt 1 lần/đợt; khoảng cách giữa các đợt (3/6 tháng theo tuổi) chưa kiểm liên ca.")] },
+  "dvkt co dieu kien ky thuat su dung ao nep chinh hinh cot song that lung lso dieu tri cong veo cot song": { rules: [c("DVKT_ORTHOSIS_PER_COURSE_OVER_CAP", "PARTIAL", "Quy tắc bắt vượt 1 lần/đợt; khoảng cách giữa các đợt (3/6 tháng theo tuổi) chưa kiểm liên ca.")] },
+  "dvkt co dieu kien ky thuat su dung giay nep chinh hinh dieu tri benh ly ban chan cua nguoi benh dai thao duong": { rules: [c("DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP", "PARTIAL", "Quy tắc bắt vượt 1 lần trong ca; \"lần đầu sử dụng\" liên ca chưa kiểm.")] },
+  "dvkt co dieu kien ky thuat su dung giay nep chinh hinh dieu tri cac di tat ban chan ban chan bet ban chan lom ban chan veo trong ban chan veo ngoai": { rules: [c("DVKT_ORTHOSIS_PER_COURSE_OVER_CAP", "PARTIAL", "Quy tắc bắt vượt 1 lần/đợt; khoảng cách 10 ngày giữa các đợt chưa kiểm liên ca.")] },
+  "dvkt co dieu kien ky thuat su dung nep ban chan fo": { rules: [c("DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP", "PARTIAL", "Quy tắc bắt vượt 1 lần trong ca; \"lần đầu sử dụng\" liên ca chưa kiểm.")] },
+  "dvkt co dieu kien ky thuat su dung nep chinh hinh tu the chan tay cho benh nhan sau bong": { rules: [c("DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP", "PARTIAL", "Quy tắc bắt vượt 1 lần trong ca; \"lần đầu sử dụng\" liên ca chưa kiểm.")] },
+  "dvkt co dieu kien ky thuat su dung nep chinh hinh tu the co cho benh nhan sau bong": { rules: [c("DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP", "PARTIAL", "Quy tắc bắt vượt 1 lần trong ca; \"lần đầu sử dụng\" liên ca chưa kiểm.")] },
+  "dvkt co dieu kien ky thuat su dung nep co ban chan afo": { rules: [c("DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP", "PARTIAL", "Quy tắc bắt vượt 1 lần trong ca; \"lần đầu sử dụng\" liên ca chưa kiểm.")] },
+  "dvkt co dieu kien ky thuat su dung nep co ban tay who": { rules: [c("DVKT_ORTHOSIS_PER_COURSE_OVER_CAP", "PARTIAL", "Quy tắc bắt vượt 1 lần/đợt; khoảng cách 10 ngày giữa các đợt chưa kiểm liên ca.")] },
+  "dvkt co dieu kien ky thuat su dung nep dang khop hang swash": { rules: [c("DVKT_ORTHOSIS_PER_COURSE_OVER_CAP", "PARTIAL", "Quy tắc bắt vượt 1 lần/đợt; khoảng cách 10 ngày giữa các đợt chưa kiểm liên ca.")] },
+  "dvkt co dieu kien ky thuat su dung nep goi co ban chan kapho": { rules: [c("DVKT_ORTHOSIS_MULTI_JOINT_OVER_CAP", "PARTIAL", "Quy tắc bắt vượt 3 lần trong ca; \"lần đầu sử dụng\" liên ca chưa kiểm.")] },
+  "dvkt co dieu kien ky thuat su dung nep tren goi co khop hang hkafo": { rules: [c("DVKT_ORTHOSIS_MULTI_JOINT_OVER_CAP", "PARTIAL", "Quy tắc bắt vượt 3 lần trong ca; \"lần đầu sử dụng\" liên ca chưa kiểm.")] },
+  "dvkt co dieu kien ky thuat tap su dung va dieu khien xe lan": { rules: [c("DVKT_WHEELCHAIR_TRAINING_OVER_CAP", "PARTIAL", "Quy tắc bắt vượt 3 lần; điều kiện liệt tủy/nửa người cần hồ sơ.")] },
+  "dvkt co dieu kien ky thuat tap tay va ban tay cho nguoi benh liet nua nguoi va liet tuy": { rules: [c("DVKT_REHAB_HAND_VISIT_CAP", "FULL")] },
+  "dvkt co dieu kien lam lai thanh am dao tang sinh mon": { rules: [c("DVKT_PAIR_DELIVERY_WITH_PERINEAL_REPAIR", "FULL")] },
+  "dvkt co dieu kien lap trinh may tao nhip tim": { rules: [c("DVKT_PAIR_PACEMAKER_PROGRAMMING_WITH_ECG", "FULL")] },
+  "dvkt co dieu kien rach hoai tu bong giai thoat chen ep": { rules: [c("DVKT_PAIR_BURN_SURGERY_WITH_BURN_DRESSING", "PARTIAL", "Quy tắc bắt thay băng bỏng cùng phẫu thuật bỏng; cần đối chiếu danh sách phẫu thuật bỏng của chuyên đề.")] },
+  "dvkt co dieu kien sieu am doppler tim": { rules: [c("DVKT_PAIR_DOPPLER_HEART_WITH_CONTRAST_ECHO", "FULL")] },
+  "tam dieu tri nguoi benh trong hoi suc cap cuu bong": { rules: [c("DVKT_BURN_BATH_OVER_CASE_CAP", "PARTIAL", "Phân loại vết bỏng/diện tích bỏng cần hồ sơ.")] },
+  "dvkt co dieu kien tap cac chuc nang sinh hoat hang ngay adl voi cac dung cu tro giup thich nghi": { rules: [c("DVKT_ADL_TRAINING_OVER_CAP", "PARTIAL", "Quy tắc bắt vượt 10 lần/đợt; giới hạn ≤2 kỹ thuật/ngày chưa kiểm.")] },
+  "dvkt co dieu kien tap nuot": { rules: [c("DVKT_SWALLOW_VISIT_COUNT", "FULL"), c("DVKT_SWALLOW_SUPPORT", "PARTIAL", "Điều kiện rối loạn nuốt: kiểm mã R13.")] },
+  "dvkt co dieu kien tap tri giac va nhan thuc": { rules: [c("DVKT_COGNITIVE_TRAINING_OVER_CAP", "PARTIAL", "Quy tắc bắt vượt 15 lần; ngưỡng 10 lần cho người từ 6 tuổi chưa kiểm theo tuổi.")] },
+  "tham tach sieu loc mau hemodiafiltration offline hdf on line": { rules: [c("DVKT_HDF_ONLINE_FREQUENCY", "PARTIAL", "Quy tắc chỉ nêu tần suất; điều kiện PTH/chỉ định cần hồ sơ.")] },
+  "dvkt co dieu kien tho may xam nhap hai phoi doc lap": { rules: [c("DVKT_LUNG_SUPPORT", "FULL")] },
+  "tiem botulinum toxine vao co thanh bang quang de dieu tri bang quang tang hoat dong": { rules: [c("DVKT_BLADDER_RECORD", "PARTIAL", "Điều kiện nguyên nhân bàng quang tăng hoạt cần hồ sơ.")] },
+  "tiem khop khop gan diem bam gan can canh cot song ngoai mang cung": { rules: [c("DVKT_JOINT_INJECTION_OVER_CASE_CAP", "PARTIAL", "Cần xác minh số vị trí, số mũi, số đợt/12 tháng.")] },
+  "dvkt co dieu kien xet nghiem dot bien gen braf": { rules: [c("DVKT_BRAF_RECORD", "PARTIAL", "Điều kiện ung thư đại trực tràng/tuyến giáp cần hồ sơ.")] },
+  "dvkt co dieu kien xet nghiem dot bien gen egfr": { rules: [c("DVKT_EGFR_RECORD", "PARTIAL", "Điều kiện ung thư phổi không tế bào nhỏ cần hồ sơ.")] },
+  "dvkt co dieu kien xet nghiem dot bien gen kras": { rules: [c("DVKT_KRAS_RECORD", "PARTIAL", "Điều kiện ung thư đại trực tràng cần hồ sơ.")] },
+  "dvkt co dieu kien ty le chup cat lop vi tinh 64 day den 128 day": { rules: [c("CDHA_CT64_MULTI_PER_DAY", "PARTIAL", "Quy tắc chỉ bắt nhiều lần/ngày; danh sách chỉ định cần hồ sơ.")] },
+  "dvkt co dieu kien ty le tam dieu tri benh nhan bong": { rules: [c("DVKT_BURN_BATH_OVER_CASE_CAP", "PARTIAL", "Phân loại vết bỏng/diện tích bỏng cần hồ sơ.")] },
+  "dvkt co dieu kien dien di mien dich huyet thanh": { rules: [c("LAB_NEED_IMMUNOELECTROPHORESIS_NO_DX", "PARTIAL", "Quy tắc kiểm ICD.")] },
+  "dvkt co dieu kien dien nao do video": { rules: [c("LAB_NEED_VIDEO_EEG_NO_EPILEPSY", "PARTIAL", "Quy tắc kiểm ICD động kinh.")] },
+  "dieu tri bom tac mach truc tiep qua da so hoa xoa nen": { rules: [c("LAB_NEED_DSA_VASCULAR_MALFORMATION_NO_DX", "PARTIAL", "Quy tắc kiểm ICD dị dạng mạch.")] },
+  "dieu tri tiem truc tiep qua da so hoa xoa nen": { rules: [c("LAB_NEED_DSA_VASCULAR_MALFORMATION_NO_DX", "PARTIAL", "Quy tắc kiểm ICD dị dạng mạch.")] },
+  "dvkt co dieu kien dinh luong cd25 il2r hoa tan trong huyet thanh bang ky thuat elisa": { rules: [c("LAB_NEED_CD25_NO_HLH_OR_TRANSPLANT", "PARTIAL", "Quy tắc kiểm ICD/ghép (VBHN 17 đã đọc).")] },
+  "dinh luong hba1c mau de xac dinh phac do dieu tri hoac de danh gia ket qua dieu tri benh dai thao duong": { rules: [c("LAB_INTERVAL_HBA1C_90D", "PARTIAL", "Quy tắc kiểm khoảng cách; điều kiện chẩn đoán đái tháo đường cần hồ sơ.")] },
+  "dvkt co dieu kien dinh luong pivka": { rules: [c("LAB_NEED_PIVKA_NO_LIVER_TUMOR", "PARTIAL", "Quy tắc kiểm ICD khối u gan; điều kiện AFP < 400 ng/ml và kết quả hình ảnh cần hồ sơ.")] },
+  "dvkt co dieu kien dinh luong pro bnp": { rules: [c("LAB_NEED_PRO_BNP_NO_HEART_FAILURE", "PARTIAL", "Quy tắc kiểm ICD suy tim.")] },
+  "dvkt co dieu kien dinh luong scc squamous cell carcinoma antigen mau": { rules: [c("LAB_NEED_SCC_NOT_CERVIX_LUNG_CANCER", "PARTIAL", "Quy tắc kiểm ICD ung thư tế bào vảy.")] },
+  "dinh luong yeu to xiii ten khac dinh luong yeu to on dinh soi huyet": { rules: [c("LAB_NEED_FACTOR_XIII_NO_COAG_DISORDER", "PARTIAL", "Quy tắc kiểm ICD rối loạn đông máu.")] },
+  "dvkt co dieu kien dinh type hla cho 1 locus locus a hoac locus b hoac locus c hoac locus dr hoac locus dq bang ky thuat pcrssp": { rules: [c("LAB_NEED_HLA_TYPING_NO_TRANSPLANT", "PARTIAL", "Quy tắc kiểm ICD/chỉ định ghép (VBHN 17 đã đọc).")] },
+  "dinh type hla do phan giai cao cho 1 locus locus a hoac locus b hoac locus c hoac locus dr hoac locus dq hoac locus dp bang ky thuat pcr sso": { rules: [c("LAB_NEED_HLA_TYPING_NO_TRANSPLANT", "PARTIAL", "Quy tắc kiểm ICD/chỉ định ghép (VBHN 17 đã đọc).")] },
+  "dvkt co dieu kien ha than nhiet chi huy": { rules: [c("LAB_NEED_HYPOTHERMIA_THERAPEUTIC", "PARTIAL", "Điều kiện sau ngừng tuần hoàn cần hồ sơ.")] },
+  "dvkt co dieu kien hbv do tai luong realtime pcr hbv do tai luong he thong tu dong": { rules: [c("LAB_INTERVAL_HBV_VIRAL_LOAD_90D", "PARTIAL", "Quy tắc kiểm khoảng cách giữa các lần; lần đầu/điều trị cần hồ sơ.")] },
+  "dvkt co dieu kien hcv do tai luong realtime pcr hcv do tai luong he thong tu dong": { rules: [c("LAB_INTERVAL_HCV_VIRAL_LOAD_140D", "PARTIAL", "Quy tắc kiểm khoảng cách giữa các lần; lần đầu/điều trị cần hồ sơ.")] },
+  "dvkt co dieu kien loc mau hap phu bang qua loc resin": { rules: [c("LAB_NEED_RESIN_HEMOPERFUSION_NO_POISONING", "PARTIAL", "Quy tắc kiểm ICD ngộ độc.")] },
+  "nuoi cay cum te bao goc colony forming culture": { rules: [c("LAB_NEED_COLONY_CULTURE_NO_DX", "PARTIAL", "Quy tắc kiểm ICD/chỉ định (VBHN 17 đã đọc).")] },
+  "dvkt co dieu kien phat hien gen benh thalassemia bang ky thuat pcr rflp": { rules: [c("LAB_NEED_THALASSEMIA_GENE_TEST", "PARTIAL", "Quy tắc kiểm ICD thalassemia.")] },
+  "dvkt co dieu kien phong be than kinh bang phenol de dieu tri co cung co": { rules: [c("LAB_NEED_SPASTICITY_BOTULINUM_PHENOL", "PARTIAL", "Quy tắc kiểm ICD co cứng cơ.")] },
+  "dvkt co dieu kien sieu am tim qua thuc quan": { rules: [c("LAB_NEED_TEE_NO_CARDIAC_INDICATION", "PARTIAL", "Quy tắc kiểm ICD/chỉ định tim.")] },
+  "su dung oxy cao ap dieu tri vet thuong man tinh": { rules: [c("LAB_NEED_HYPERBARIC_OXYGEN_NO_WOUND", "PARTIAL", "Quy tắc kiểm ICD vết thương; \"không liền sau 6 tuần\" cần hồ sơ.")] },
+  "dvkt co dieu kien tham do huyet dong theo phuong phap picco": { rules: [c("LAB_NEED_PICCO_NO_SHOCK", "PARTIAL", "Quy tắc kiểm ICD sốc.")] },
+  "dvkt co dieu kien tiem botulinum toxine vao diem van dong de dieu tri co cung co": { rules: [c("LAB_NEED_SPASTICITY_BOTULINUM_PHENOL", "PARTIAL", "Quy tắc kiểm ICD co cứng cơ.")] },
+  "xet nghiem phat hien dot bien gen thalassemia bang ky thuat pcr": { rules: [c("LAB_NEED_THALASSEMIA_GENE_TEST", "PARTIAL", "Quy tắc kiểm ICD thalassemia.")] },
+  "xet nghiem va chan doan hoa mo mien dich tuy xuong cho mot dau an marker tren may nhuom tu dong": { rules: [c("LAB_NEED_BONE_MARROW_IHC_NO_HEMATOLOGIC_DX", "PARTIAL", "Quy tắc kiểm ICD huyết học.")] },
+  "dvkt co dieu kien ty le dinh luong bnp": { rules: [c("LAB_NEED_BNP_NO_HEART_FAILURE_RENAL", "PARTIAL", "Quy tắc kiểm ICD suy tim kèm suy thận; thanh toán theo giá DVKT.")] },
+};
+
+// Rà 128 ứng viên tự động (17/12/2026): xác nhận (CURATED_LINKS_CONFIRMED, khóa = mã chuyên đề hoặc topic_key) và loại bỏ ứng viên sai nghĩa (REJECTED_CANDIDATES). Ứng viên thuốc theo HDSD giữ nguyên là ứng viên — chưa xác nhận căn cứ pháp lý.
+export const REJECTED_CANDIDATES: Record<string, { rules: string[]; why: string }> = {
+  "alendronat natri cholecalciferol vitamin d3 fosamax plus hop 4 vien 70mg 2800iu": { rules: ["DRUG_CONTRA_VITAMIN_3B_IN_MALIGNANCY"], why: "Alendronat+D3 không liên quan chống chỉ định Vitamin 3B" },
+  "chi dinh can lam sang khong phu hop chan doan chinh": { rules: ["XML_ICD_MAIN_MULTIPLE"], why: "Chỉ định CLS không phù hợp chẩn đoán chính ≠ nhiều mã bệnh chính XML" },
+  "DV.CN.0009": { rules: ["DVKT_PAIR_BLADDER_WASH_WITH_CATHETER"], why: "Đặt sonde bàng quang trong phẫu thuật ≠ rửa bàng quang cùng đặt sonde" },
+  "dich vu chup cat lop vi tinh so nao khong tiem thuoc can quang theo huong dan tai quy trinh so 29 cua quyet dinh so 25 qd byt ngay 03 01 2013 cua bo y te ve viec ban hanh tai lieu huong dan": { rules: ["DVKT_PAIR_PACEMAKER_PROGRAMMING_WITH_ECG"], why: "CT sọ não ≠ lập trình máy tạo nhịp" },
+  "dien tim thuong dong thoi sieu am doppler tim qd 3983": { rules: ["DVKT_PAIR_DOPPLER_HEART_WITH_CONTRAST_ECHO"], why: "Điện tim + Doppler tim ≠ Doppler tim + siêu âm tim cản âm" },
+  "dvkt co dieu kien sieu am doppler mach mau": { rules: ["DVKT_PAIR_DOPPLER_HEART_WITH_CONTRAST_ECHO"], why: "Doppler mạch máu ≠ Doppler tim" },
+  "dvkt ghi dien co quy trinh ky thuat ghi dien co do toc do dan truyen van dong va cam giac cua day than kinh ngoai bien chi tren va chi duoi ban hanh kem theo quyet dinh so 3154 qd byt ngay 2": { rules: ["DVKT_PAIR_PACEMAKER_PROGRAMMING_WITH_ECG"], why: "Ghi điện cơ ≠ lập trình máy tạo nhịp" },
+  "sieu am doppler tim thieu chi so trong ket qua qd 3983": { rules: ["DVKT_PAIR_DOPPLER_HEART_WITH_CONTRAST_ECHO"], why: "Doppler tim thiếu chỉ số kết quả ≠ cặp Doppler/cản âm" },
+  "thanh toan theo muc gia chup cat lop vi tinh co thuoc can quang khi khong su dung thuoc can quang de chup dieu chinh ve muc gia cua dich vu chup cat lop vi tinh khong thuoc can quang": { rules: ["XML_ICD_MAIN_MULTIPLE"], why: "CT có thuốc cản quang ≠ XML mã bệnh chính" },
+  "thanh toan thuoc chua hoat chat lysin vitamin khoang chat khong dung cac truong hop quy dinh phu luc i thong tu so 20 2022 tt byt": { rules: ["DRUG_CONTRA_VITAMIN_3B_IN_MALIGNANCY"], why: "Lysin+Vitamin+khoáng ≠ chống chỉ định Vitamin 3B" },
+  "thanh toan thuoc oxy vtyt da mua tu nguon ngan sach nha nuoc cho phong chong dich covid 19 chuyen sang nguon thu dich vu kcb khong dung theo quy dinh tai nghi quyet 129 nd cp ngay 18 8 2023": { rules: ["XML_ICD_MAIN_MULTIPLE"], why: "Thuốc/VTYT mua từ ngân sách ≠ XML mã bệnh chính" },
+  "thuc hien dong thoi 2 dvkt sieu am doppler mach mau trong o bung va sieu am o bung theo quy dinh tai cv 4262 bhxh csyt khong thanh toan khi thuc hien dong thoi 02 ky thuat sieu am doppler ma": { rules: ["DVKT_PAIR_DOPPLER_HEART_WITH_CONTRAST_ECHO"], why: "Doppler mạch máu ổ bụng ≠ Doppler tim" },
+  "thuoc vitamin k1 trong de thuong mo lay thai": { rules: ["DRUG_CONTRA_VITAMIN_3B_IN_MALIGNANCY"], why: "Vitamin K1 đẻ thường ≠ chống chỉ định Vitamin 3B" },
+};
+
+export const CURATED_LINKS_CONFIRMED: Record<string, Curated> = {
+  "PT.CN.0014": { rules: [c("DVKT_PAIR_DOUGLAS_DRAIN_WITH_ABDOMINAL_SURGERY", "FULL")] },
+  "PT.CN.0002": { rules: [c("DVKT_PAIR_URETEROSCOPIC_LITHOTRIPSY_WITH_JJ", "FULL")] },
+  "PT.CN.0010": { rules: [c("DVKT_PAIR_LAPAROTOMY_WITH_ULCER_REPAIR", "FULL")] },
+  "PT.CN.0013": { rules: [c("DVKT_PAIR_INGUINAL_HERNIA_WITH_SPERMATIC_CYST", "FULL")] },
+  "PT.CN.0001": { rules: [c("DVKT_PAIR_SPINE_FIXATION_WITH_LIGAMENTUM_FLAVUM", "FULL")] },
+  "DV.CN.0009": { rules: [c("DVKT_CATHETER_IN_SURGERY", "FULL")] },
+  "KT189_2": { rules: [c("DVKT_PAIR_PACEMAKER_PROGRAMMING_WITH_ECG", "FULL")] },
+  "thanh toan dich vu thuc hien lap trinh may tao nhip khong thanh toan them dich vu dien tim": { rules: [c("DVKT_PAIR_PACEMAKER_PROGRAMMING_WITH_ECG", "FULL")] },
+  "sieu am doppler tim": { rules: [c("DVKT_PAIR_DOPPLER_HEART_WITH_CONTRAST_ECHO", "FULL")] },
+  "dien nao do video": { rules: [c("LAB_NEED_VIDEO_EEG_NO_EPILEPSY", "PARTIAL", "Quy tắc kiểm ICD động kinh; chỉ định theo kết quả điện não đồ thường cần hồ sơ.")] },
+  "loc mau hap phu bang qua loc resin": { rules: [c("LAB_NEED_RESIN_HEMOPERFUSION_NO_POISONING", "PARTIAL", "Quy tắc kiểm ICD ngộ độc; danh sách chất gây ngộ độc cần hồ sơ.")] },
+  "tham do huyet dong theo phuong phap picco": { rules: [c("LAB_NEED_PICCO_NO_SHOCK", "PARTIAL", "Quy tắc kiểm ICD sốc; \"không đáp ứng truyền dịch\" cần hồ sơ.")] },
+  "XN.SC.0012": { rules: [c("LAB_NEED_COOMBS_NO_HEMOLYSIS", "PARTIAL", "Quy tắc kiểm ICD tan máu.")] },
+  "thanh toan dong thoi bom streptokinase va choc do mang phoi cong van 4262 bhxh csyt khong thanh toan dong thoi bom streptokinase vao khoang mang phoi va choc do mang phoi choc thao dich mang": { rules: [c("DVKT_PAIR_STREPTOKINASE_WITH_PLEURAL_TAP", "FULL")] },
+  "KT189_6": { rules: [c("DVKT_PAIR_KERATOMETRY_WITH_IOL_POWER_MEASUREMENT", "FULL")] },
+  "KT189_9": { rules: [c("DVKT_PAIR_HYSTERECTOMY_WITH_ADNEXECTOMY", "FULL")] },
+  "KT189_7": { rules: [c("DVKT_PAIR_EMERGENCY_DIALYSIS_WITH_VENOUS_CATHETER", "FULL")] },
+  "KT193": { rules: [c("DVKT_OBSTETRIC_MONITOR_REPEAT", "PARTIAL", "Quy tắc bắt monitoring > 1 lần/ngày; điều kiện \"đủ chỉ số/thời gian theo TT\" cần hồ sơ.")] },
+};
+
 // ── Họ nghiệp vụ: nhóm chuyên đề / tiền tố mã → tiền tố RULE_META.topic cho phép ──
 const GROUP_FAMILY: Record<string, string[]> = {
   "thuoc": ["TH_"], "xet nghiem": ["XN_"], "xet nghiem benh mt": ["XN_"], "cdha": ["CD_"], "cdha de an benh man tinh": ["CD_"], "tham do chuc nang": ["CD_"],
@@ -113,7 +234,8 @@ export function linkTopics(topics: LinkTopic[], rules: LinkRule[], opts: { maxCa
 
   return topics.map((t) => {
     const links: TopicRuleLink[] = [];
-    const cur = t.code ? CURATED_LINKS[t.code] : undefined;
+    const cur = (t.code ? CURATED_LINKS[t.code] : undefined) ?? CURATED_LINKS_CONFIRMED[t.code ?? ""] ?? CURATED_LINKS_CONFIRMED[t.topic_key] ?? CURATED_LINKS_BY_KEY[t.topic_key];
+    const rejected = new Set([...(REJECTED_CANDIDATES[t.code ?? ""]?.rules ?? []), ...(REJECTED_CANDIDATES[t.topic_key]?.rules ?? [])]);
     if (cur) for (const x of cur.rules) if (byCode.has(x.code)) links.push({ rule_code: x.code, strength: "CURATED", coverage: x.coverage, note: x.note });
     if (!links.length) {
       const fam = topicFamily(t);
@@ -122,11 +244,13 @@ export function linkTopics(topics: LinkTopic[], rules: LinkRule[], opts: { maxCa
       const scored: { code: string; score: number }[] = [];
       if (tt.length) for (const { r, toks } of rtok) {
         if (!toks.length) continue;
+        if (rejected.has(r.code)) continue;
         if (fam && !fam.some((p) => (r.topic ?? "").startsWith(p))) continue;
         const rt = (r.topic ?? "").split("_")[1] ?? null;
         if (ttype && rt && ttype !== rt) continue; // khác loại sai sót (vd chuyên đề SC vs quy tắc KC) → không ứng viên
         const shared = toks.filter((w) => tt.includes(w));
-        if (!shared.length) continue;
+        // Một từ chung lẻ (vd "trinh" trong "quy trình" ↔ "lập trình") không đủ làm ứng viên: cần ≥2 từ chung khi nhãn quy tắc có ≥2 từ đặc trưng.
+        if (shared.length < Math.min(2, toks.length)) continue;
         const score = shared.reduce((a, w) => a + idf(w), 0) / toks.reduce((a, w) => a + idf(w), 0);
         const strong = shared.some((w) => w.length >= 5 && (df.get(w) ?? 0) <= 4);
         if (strong && score >= 0.6) scored.push({ code: r.code, score });
