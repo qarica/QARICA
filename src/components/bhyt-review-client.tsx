@@ -67,6 +67,11 @@ const ruleLabel = (k: string) => RULE_LABEL[k] ?? (NOTICE_RULE_LABEL as Record<s
 // chuyên đề và thanh tra thì giải trình rồi trả file. "Khác" không còn trong luồng nhận file (lô cũ vẫn lọc được).
 const IMPORT_KINDS: BatchKind[] = ["PRE_NOTICE", "QUARTERLY", "TOPIC", "INSPECTION", "SELF_CHECK"];
 const IMPORT_KIND_LABEL: Partial<Record<BatchKind, string>> = { PRE_NOTICE: "Danh sách BHXH gửi trước giám định quý (chỉ xem nguy cơ)", QUARTERLY: "Kết quả sau giám định quý (giải trình)", TOPIC: "Chuyên đề (giải trình)", INSPECTION: "Thanh tra (giải trình)", SELF_CHECK: "Bệnh viện tự kiểm tra" };
+// Cảnh báo dữ liệu nội bộ của bệnh viện (mã người hành nghề, trùng mục, ngày y lệnh, cấu trúc XML), không phải nội dung BHXH nêu: xếp sau và đánh dấu riêng.
+const isInternalCheck = (code: string | null | undefined) => !!code && (code.startsWith("REF_") || code.startsWith("DQ_") || code.startsWith("XML_") || code === "DUPLICATE_ITEM");
+// Mẫu giải trình riêng của người dùng, lưu trên trình duyệt này theo từng loại lỗi (không đặt sẵn lời nghiệp vụ).
+const TEMPLATE_KEY = "qarica.bhyt.explain-templates.v1";
+function readTemplates(): Record<string, string[]> { try { const v = JSON.parse(window.localStorage.getItem(TEMPLATE_KEY) || "{}"); return v && typeof v === "object" ? v : {}; } catch { return {}; } }
 const RISK_TONE: Record<string, string> = { LOW: "muted", MEDIUM: "warning", HIGH: "danger" };
 const STATUS_TONE: Record<string, string> = { OPEN: "warning", EXPLAINED: "info", CORRECTED: "success", REJECTED: "danger", CLOSED: "muted" };
 const money = (v: number | null | undefined) => (v === null || v === undefined ? "—" : new Intl.NumberFormat("vi-VN").format(v) + " đ");
@@ -328,6 +333,39 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   }
   // Ghi giải trình ngay trên dòng: có nội dung là dòng thành “Đã giải trình” (áp cho mọi phát hiện còn mở của dòng), không phải chọn trạng thái.
   const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [templates, setTemplates] = useState<Record<string, string[]>>({});
+  useEffect(() => { setTemplates(readTemplates()); }, []);
+  function saveTemplate(codes: string[], text: string) {
+    const t = text.trim(); if (!t) return;
+    const next = readTemplates();
+    for (const c of codes) next[c] = [t, ...(next[c] ?? []).filter((x) => x !== t)].slice(0, 10);
+    try { window.localStorage.setItem(TEMPLATE_KEY, JSON.stringify(next)); } catch { setMsg({ tone: "error", text: "Trình duyệt không cho lưu mẫu." }); return; }
+    setTemplates(next); setMsg({ tone: "success", text: "Đã lưu câu này làm mẫu cho loại lỗi của dòng (trên trình duyệt này)." });
+  }
+  function removeTemplate(code: string, text: string) {
+    const next = readTemplates(); next[code] = (next[code] ?? []).filter((x) => x !== text);
+    try { window.localStorage.setItem(TEMPLATE_KEY, JSON.stringify(next)); } catch { /* bỏ qua */ }
+    setTemplates(next);
+  }
+  // Câu giải trình đã dùng cho cùng loại lỗi trong danh sách đang xem: chọn lại rồi sửa tiếp.
+  const usedNotes = useMemo(() => {
+    const m = new Map<string, Map<string, number>>();
+    for (const x of rows) { const n = (x.resolution_note ?? "").trim(); if (!x.rule_code || !n || x.status !== "EXPLAINED") continue; const inner = m.get(x.rule_code) ?? new Map<string, number>(); inner.set(n, (inner.get(n) ?? 0) + 1); m.set(x.rule_code, inner); }
+    return m;
+  }, [rows]);
+  // Áp một nội dung giải trình cho mọi lỗi cùng loại còn chưa giải trình trong lô (mọi trang): xem trước số lượng rồi mới ghi.
+  const [applySame, setApplySame] = useState<{ batchId: string; note: string; rules: { code: string; title: string }[]; code: string; plan: { affected: number; preview: string } | null } | null>(null);
+  async function planApplySame(a: NonNullable<typeof applySame>, dry: boolean) {
+    const note = a.note.trim();
+    if (!note) { setMsg({ tone: "error", text: "Cần ghi nội dung giải trình trước khi áp cho các dòng khác." }); return; }
+    setBusy(true); setMsg(null);
+    try {
+      const j = await call("/api/bhyt-review/bulk", "POST", { action: "SET_STATUS", dry, preview: dry ? undefined : a.plan?.preview, filters: { batch_id: a.batchId, rule_code: a.code, status: "OPEN" }, status: "EXPLAINED", note });
+      if (dry) setApplySame({ ...a, plan: { affected: j.affected ?? 0, preview: j.preview } });
+      else { setApplySame(null); setMsg({ tone: "success", text: `Đã ghi giải trình cho ${(j.affected ?? j.updated ?? 0).toLocaleString("vi-VN")} lỗi cùng loại.` }); await load(); }
+    } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    setBusy(false);
+  }
   async function saveExplain(key: string, lineRows: Row[]) {
     const note = (drafts[key] ?? "").trim();
     if (!note) { setMsg({ tone: "error", text: "Cần ghi nội dung giải trình: nội dung này sẽ được ghi vào cột giải trình khi tải file trả BHXH." }); return; }
@@ -646,16 +684,23 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                     <td><div className="bhyt-cell"><strong>{r.case_ref}</strong>{r.patient_code ? <><br /><span className="subline">BN {r.patient_code}</span></> : null}<br /><span className="subline">{dmy(r.review_date)}{rowNo ? ` · dòng ${rowNo}` : ""}</span></div></td>
                     {deptView ? null : <td><div className="bhyt-cell">{r.department_id ? deptName.get(r.department_id) || "—" : "Chưa gắn khoa"}{person ? <><br /><span className="subline">Chỉ định: {person}</span></> : null}{performer && performer !== person ? <><br /><span className="subline">Thực hiện: {performer}</span></> : null}</div></td>}
                     <td><div className="bhyt-cell">{r.item_name || r.item_code || ISSUE_LABEL[r.issue_type]}{r.item_name && r.item_code ? <><br /><span className="subline">{r.item_code}</span></> : null}{r.cost_type ? <><br /><span className="subline">{COST_TYPE_LABEL[r.cost_type as CostType] ?? r.cost_type}</span></> : null}{r.tender ? <TenderNote t={r.tender} /> : null}</div></td>
-                    <td><div className="bhyt-cell">{g.rows.map((f, i) => {
+                    <td><div className="bhyt-cell">{[...g.rows].sort((x, y) => Number(isInternalCheck(x.rule_code)) - Number(isInternalCheck(y.rule_code))).map((f, i) => {
                       const guide = caseGuide(f.rule_code, f.source_file);
                       const a = f.rule_code && !f.rule_code.startsWith("BHXH_") ? ruleAssurance(f.rule_code) : null;
+                      const internal = isInternalCheck(f.rule_code);
+                      const hasDetail = !f.rule_code?.startsWith("BHXH_") || !!guide || !!a;
+                      // Mỗi lỗi một dòng ngắn (tên lỗi); lời giải thích, việc cần làm và mức chắc chắn gấp trong “Chi tiết” để bảng dễ nhìn.
                       return (
-                        <div key={f.id} style={i ? { marginTop: 8, paddingTop: 8, borderTop: "1px solid var(--border, #e5e7eb)" } : undefined}>
-                          <strong>{many ? `${i + 1}. ` : ""}{guide?.title ?? ISSUE_LABEL[f.issue_type]}</strong>{many ? <span className="subline"> · {RISK_LABEL[f.risk_level]}{f.amount_at_risk !== null ? ` · ${money(f.amount_at_risk)}` : ""}{statuses.length > 1 ? ` · ${statusLabelFor(rowSource(f), f.status)}` : ""}</span> : null}
-                          {f.rule_code?.startsWith("BHXH_") ? null : <><br /><span className="subline">{f.description}</span></>}
-                          {guide ? <><br /><strong>Cần làm:</strong> {guide.todo}</> : null}
-                          {a ? <><br /><span className="subline" title={a.note}><strong>Kết quả:</strong> {a.outcome === "FAIL" ? "lỗi dữ liệu xác định" : "cảnh báo, cần đối chiếu hồ sơ"}{a.verification === "NEEDS_VERIFICATION" ? "; căn cứ pháp lý chưa xác minh trong hệ thống" : ""}{f.amount_at_risk === null ? "; số tiền chưa xác định (thiếu đơn giá/số lượng/tỷ lệ/tham chiếu — bổ sung dữ liệu để tính)" : ""}</span></> : null}
-                          {f.resolution_note ? <><br /><span className="subline"><strong>Đã xử lý:</strong> {f.resolution_note}</span></> : null}
+                        <div key={f.id} className={`bhyt-why${internal ? " internal" : ""}`}>
+                          <strong>{many ? `${i + 1}. ` : ""}{guide?.title ?? (f.rule_code ? ruleLabel(f.rule_code) : ISSUE_LABEL[f.issue_type])}</strong>
+                          {internal ? <span className="subline"> · cảnh báo dữ liệu nội bộ</span> : null}
+                          {many && (f.amount_at_risk !== null || statuses.length > 1) ? <span className="subline">{f.amount_at_risk !== null ? ` · ${money(f.amount_at_risk)}` : ""}{statuses.length > 1 ? ` · ${statusLabelFor(rowSource(f), f.status)}` : ""}</span> : null}
+                          {hasDetail ? <details><summary>Chi tiết</summary>
+                            {f.rule_code?.startsWith("BHXH_") ? null : <span className="subline">{f.description}</span>}
+                            {guide ? <><br /><strong>Cần làm:</strong> {guide.todo}</> : null}
+                            {a ? <><br /><span className="subline" title={a.note}><strong>Kết quả:</strong> {a.outcome === "FAIL" ? "lỗi dữ liệu xác định" : "cảnh báo, cần đối chiếu hồ sơ"}{a.verification === "NEEDS_VERIFICATION" ? "; căn cứ pháp lý chưa xác minh trong hệ thống" : ""}{f.amount_at_risk === null ? "; số tiền chưa xác định (thiếu đơn giá/số lượng/tỷ lệ/tham chiếu — bổ sung dữ liệu để tính)" : ""}</span></> : null}
+                          </details> : null}
+                          {f.resolution_note && !(canManage && rowSource(f) === "official") ? <><br /><span className="subline"><strong>Đã xử lý:</strong> {f.resolution_note}</span></> : null}
                         </div>
                       );
                     })}</div></td>
@@ -667,7 +712,27 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                       {!canManage && canRespond && canAnswer.length ? <button type="button" className="button small primary" onClick={() => setRespond({ row: canAnswer[0], rows: canAnswer, status: rowSource(r) === "official" ? "EXPLAINED" : "CORRECTED", note: canAnswer[0].resolution_note ?? "" })}>Trả lời</button> : null}
                       {canManage && explainable.length ? <div className="bhyt-explain">
                         <textarea rows={2} maxLength={1000} aria-label={`Giải trình dòng ${r.case_ref}`} placeholder="Ghi nội dung giải trình (ghi vào cột cuối file trả BHXH)" value={drafts[g.key] ?? currentNote} onChange={(e) => setDrafts((d) => ({ ...d, [g.key]: e.target.value }))} />
-                        <button type="button" className="button small primary" disabled={busy || drafts[g.key] === undefined || !drafts[g.key].trim() || drafts[g.key] === currentNote} onClick={() => void saveExplain(g.key, explainable)}>Lưu giải trình</button>
+                        {(() => {
+                          // Chọn câu mẫu: câu đã dùng cho cùng loại lỗi, mẫu anh/chị tự lưu, rồi mẫu chung. Chọn xong vẫn sửa tiếp được.
+                          const codes = [...new Set(explainable.map((x) => x.rule_code).filter(Boolean) as string[])];
+                          const used = [...new Set(codes.flatMap((c) => [...(usedNotes.get(c) ?? new Map()).entries()].sort((x, y) => y[1] - x[1]).map(([t]) => t as string)))].slice(0, 6);
+                          const mine = [...new Set(codes.flatMap((c) => templates[c] ?? []))].filter((t) => !used.includes(t));
+                          const text = drafts[g.key] ?? currentNote;
+                          return <>
+                            <select className="tc-select" aria-label={`Chọn câu giải trình mẫu cho dòng ${r.case_ref}`} value="" onChange={(e) => { const v = e.target.value; if (v) setDrafts((d) => ({ ...d, [g.key]: v })); }}>
+                              <option value="">Chọn câu mẫu…</option>
+                              {used.length ? <optgroup label="Đã dùng cho lỗi này">{used.map((t) => <option key={`u-${t}`} value={t}>{t.length > 90 ? `${t.slice(0, 90)}…` : t}</option>)}</optgroup> : null}
+                              {mine.length ? <optgroup label="Mẫu đã lưu cho lỗi này">{mine.map((t) => <option key={`m-${t}`} value={t}>{t.length > 90 ? `${t.slice(0, 90)}…` : t}</option>)}</optgroup> : null}
+                              <optgroup label="Mẫu chung">{NOTE_TEMPLATES.map((t) => <option key={`n-${t.label}`} value={t.text}>{t.label}</option>)}</optgroup>
+                            </select>
+                            <div className="chip-row">
+                              <button type="button" className="button small primary" disabled={busy || drafts[g.key] === undefined || !drafts[g.key].trim() || drafts[g.key] === currentNote} onClick={() => void saveExplain(g.key, explainable)}>Lưu giải trình</button>
+                              {r.batch_id && codes.length && text.trim() ? <button type="button" className="button small secondary" disabled={busy} title="Ghi cùng nội dung này cho mọi lỗi cùng loại chưa giải trình trong lô (mọi trang); xem trước số lượng trước khi ghi" onClick={() => { const a = { batchId: r.batch_id!, note: text, rules: codes.map((c) => ({ code: c, title: caseGuide(c, r.source_file)?.title ?? ruleLabel(c) })), code: codes[0], plan: null }; setApplySame(a); void planApplySame(a, true); }}>Áp cho lỗi cùng loại</button> : null}
+                              {codes.length && text.trim() && !mine.includes(text.trim()) ? <button type="button" className="button small secondary" onClick={() => saveTemplate(codes, text)}>Lưu làm mẫu</button> : null}
+                              {mine.includes(text.trim()) ? <button type="button" className="button small secondary" onClick={() => codes.forEach((c) => removeTemplate(c, text.trim()))}>Bỏ khỏi mẫu</button> : null}
+                            </div>
+                          </>;
+                        })()}
                       </div> : null}
                       {canManage && open.length ? <button type="button" className={`button small ${explainable.length ? "secondary" : "primary"}`} onClick={() => { const f = open[0]; setHandle({ row: f, rows: open, status: f.status === "OPEN" ? (ALLOWED_STATUSES[rowSource(f)].includes("EXPLAINED") ? "EXPLAINED" : "CORRECTED") : f.status, note: f.resolution_note ?? "" }); }}>{explainable.length ? "Trạng thái khác" : open.length > 1 ? `Xử lý cả dòng (${open.length})` : "Xử lý"}</button> : null}
                     </div></td>
@@ -683,6 +748,24 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         </div>
         <Pager page={page} total={total} pageSize={50} onPage={setPage} />
       </section>
+
+      {applySame ? (
+        <div className="modal-backdrop" role="dialog" aria-modal="true">
+          <div className="modal-card">
+            <div className="modal-head"><h2>Áp giải trình cho lỗi cùng loại</h2></div>
+            <div className="modal-body">
+              {applySame.rules.length > 1 ? <label><span>Loại lỗi</span><select value={applySame.code} onChange={(e) => { const a = { ...applySame, code: e.target.value, plan: null }; setApplySame(a); void planApplySame(a, true); }}>{applySame.rules.map((x) => <option key={x.code} value={x.code}>{x.title}</option>)}</select></label> : <p><strong>{applySame.rules[0]?.title}</strong></p>}
+              <label><span>Nội dung giải trình</span><textarea rows={3} maxLength={1000} value={applySame.note} onChange={(e) => setApplySame({ ...applySame, note: e.target.value, plan: null })} /></label>
+              <p className="subline">Chỉ ghi vào các lỗi loại này trong cùng lô mà chưa giải trình; lỗi đã có giải trình giữ nguyên.</p>
+              {applySame.plan ? <p>{applySame.plan.affected ? `Sẽ ghi cho ${applySame.plan.affected.toLocaleString("vi-VN")} lỗi cùng loại chưa giải trình.` : "Không còn lỗi cùng loại nào chưa giải trình."}</p> : <p className="subline">{busy ? "Đang đếm…" : "Bấm Xem trước để đếm số lỗi sẽ ghi."}</p>}
+            </div>
+            <div className="modal-footer">
+              <button type="button" className="button secondary" onClick={() => setApplySame(null)}>Đóng</button>
+              {applySame.plan ? (applySame.plan.affected ? <button type="button" className="button primary" disabled={busy} onClick={() => void planApplySame(applySame, false)}>Ghi cho {applySame.plan.affected.toLocaleString("vi-VN")} lỗi</button> : null) : <button type="button" className="button primary" disabled={busy} onClick={() => void planApplySame(applySame, true)}>Xem trước</button>}
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {form ? (
         <div className="modal-backdrop" role="dialog" aria-modal="true">
