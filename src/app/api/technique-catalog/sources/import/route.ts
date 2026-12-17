@@ -4,7 +4,8 @@ import readXlsxFile from "read-excel-file/node";
 import { requireApiPermission } from "@/lib/api-auth";
 import { csvToRows } from "@/lib/xlsx-rows";
 import { MAX_SOURCE_ROWS, REFERENCE_TARGETS, SOURCE_TARGETS, SOURCE_TARGET_LABEL, parseSourceRows, type SourceTarget } from "@/lib/technique-sources";
-import { techniqueApiContext, techniqueAudit } from "@/lib/technique-catalog-server";
+import { loadApprovedKeys, loadHisImportState, loadHisRecords, techniqueApiContext, techniqueAudit } from "@/lib/technique-catalog-server";
+import { diffHisImport, type HisDiff } from "@/lib/technique-his-lines";
 import { parsePracticeScopeWorkbook } from "@/lib/practice-scope";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -77,8 +78,23 @@ export async function POST(request: Request) {
   const parsed = parseSourceRows(target, rows);
   const sheetNames = sheets.map((s) => s.sheet);
   if (parsed.error) return NextResponse.json({ error: parsed.error, columns: parsed.columns, sheets: sheetNames, sheet: chosen.sheet }, { status: 400 });
-  if (String(form?.get("mode") ?? "commit") === "preview") {
-    return NextResponse.json({ ok: true, preview: true, sheets: sheetNames, sheet: chosen.sheet, columns: parsed.columns, total: parsed.records.length, skipped: parsed.skipped, sample: parsed.records.slice(0, 5) });
+  const isPreview = String(form?.get("mode") ?? "commit") === "preview";
+  // File HIS: so với dữ liệu đang có để biết trước dòng nào sẽ đổi mã/giá, nhất là dòng đã sửa trên QARICA sau lần nhập HIS gần nhất.
+  let hisDiff: HisDiff | null = null;
+  if (target === "HIS") {
+    const [existing, state, approved] = await Promise.all([loadHisRecords(admin, organizationId), loadHisImportState(admin, organizationId), loadApprovedKeys(admin, organizationId)]);
+    if (existing.error || approved.error) return NextResponse.json({ error: existing.error ?? approved.error }, { status: 400 });
+    hisDiff = diffHisImport(existing.rows, parsed.records, { lastImportAt: state.lastImportAt, keptCodes: state.keptCodes, inScope: (k) => !approved.keys.size || approved.keys.has(k) });
+  }
+  if (isPreview) {
+    return NextResponse.json({ ok: true, preview: true, sheets: sheetNames, sheet: chosen.sheet, columns: parsed.columns, total: parsed.records.length, skipped: parsed.skipped, sample: parsed.records.slice(0, 5), hisDiff });
+  }
+  // Giữ nguyên dòng đã sửa trên QARICA: bỏ cả dòng đó khỏi lần nhập (mặc định giữ nếu người dùng không chọn khác).
+  const keepEdited = target === "HIS" && String(form?.get("keep_edited") ?? "1") !== "0";
+  const keptCodes = keepEdited && hisDiff ? hisDiff.editedCodes : [];
+  if (keptCodes.length) {
+    const keep = new Set(keptCodes);
+    parsed.records = parsed.records.filter((r) => !keep.has(String(r.code ?? "").trim().toLowerCase()));
   }
 
   let inserted = 0, updated = 0, missing = 0, outOfScope = 0;
@@ -97,7 +113,7 @@ export async function POST(request: Request) {
       if (target === "HIS" || target === "NQ_PRICE") outOfScope += Math.max(0, chunk.length - Number(row.inserted ?? 0) - Number(row.updated ?? 0));
     }
   }
-  await techniqueAudit(admin, userId, "technique_source_records", organizationId || "00000000-0000-0000-0000-000000000000", "TECHNIQUE_SOURCE_IMPORT", null, { target, file: file.name, inserted, updated, missing, skipped: parsed.skipped, out_of_scope: outOfScope }, `Import ${SOURCE_TARGET_LABEL[target]}.`);
+  await techniqueAudit(admin, userId, "technique_source_records", organizationId || "00000000-0000-0000-0000-000000000000", "TECHNIQUE_SOURCE_IMPORT", null, { target, file: file.name, inserted, updated, missing, skipped: parsed.skipped, out_of_scope: outOfScope, ...(target === "HIS" ? { kept_codes: Array.from(new Set([...keptCodes, ...(hisDiff?.editedMissingCodes ?? [])])), overwritten_edited: keepEdited ? 0 : hisDiff?.editedChangedCount ?? 0 } : {}) }, `Import ${SOURCE_TARGET_LABEL[target]}.`);
   invalidateTechniqueAggregates(organizationId);
-  return NextResponse.json({ ok: true, inserted, updated, missing, skipped: parsed.skipped, outOfScope });
+  return NextResponse.json({ ok: true, inserted, updated, missing, skipped: parsed.skipped, outOfScope, kept: keptCodes.length });
 }

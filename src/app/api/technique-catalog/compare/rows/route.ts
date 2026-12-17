@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { clean } from "@/lib/technique-catalog";
-import { techniqueApiContext } from "@/lib/technique-catalog-server";
+import { loadHisRecords, techniqueApiContext } from "@/lib/technique-catalog-server";
+import { anesthesiaOf, hisKey, keyCodeForms, techniqueKey } from "@/lib/technique-his-lines";
 
 const PAGE_SIZE = 50;
 const ISSUES = ["on_portal", "not_portal", "no_shared", "no_price", "ready", "portal_no_price", "price_mismatch", "price_mismatch_gt", "price_mismatch_other", "portal_not_his"] as const;
@@ -25,8 +26,28 @@ export async function GET(request: Request) {
   else if (issue === "price_mismatch_gt") query = query.eq("price_mismatch", true).eq("gt_possible", true);
   else if (issue === "price_mismatch_other") query = query.eq("price_mismatch", true).eq("gt_possible", false);
   else if (issue === "portal_not_his") query = query.eq("on_portal", true).eq("on_his", false);
-  if (q) query = query.or(`code.ilike.${like(q)},name.ilike.${like(q)},equiv_code.ilike.${like(q)},his_code.ilike.${like(q)},his_name.ilike.${like(q)}`);
+  // Mọi dòng HIS (không chỉ dòng giá cao nhất đang hiện): để đếm số dòng HIS của từng kỹ thuật và tìm được theo mã/tên HIS của dòng bị ẩn.
+  const his = await loadHisRecords(ctx.admin, ctx.organizationId);
+  if (his.error) return NextResponse.json({ error: his.error }, { status: 400 });
+  const perKey = new Map<string, { n: number; gt: number }>();
+  for (const r of his.rows) {
+    const k = hisKey(r);
+    const c = perKey.get(k) ?? { n: 0, gt: 0 };
+    c.n++; if (anesthesiaOf(r.ref_code).kind === "GT") c.gt++;
+    perKey.set(k, c);
+  }
+  if (q) {
+    const ql = q.toLowerCase();
+    const hitKeys = new Set(his.rows.filter((r) => [r.code, r.name, r.ref_code].some((v) => String(v ?? "").toLowerCase().includes(ql))).map(hisKey));
+    const forms = Array.from(hitKeys).flatMap(keyCodeForms).filter((f) => /^\d{1,2}\.\d{1,5}$/.test(f)).slice(0, 400);
+    const byHis = forms.length ? `,code.in.(${forms.map((f) => `"${f}"`).join(",")})` : "";
+    query = query.or(`code.ilike.${like(q)},name.ilike.${like(q)},equiv_code.ilike.${like(q)},his_code.ilike.${like(q)},his_name.ilike.${like(q)}${byHis}`);
+  }
   const { data, error, count } = await query.order("code", { ascending: true }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  return NextResponse.json({ ok: true, rows: data ?? [], total: count ?? 0, page, pageSize: PAGE_SIZE });
+  const rows = ((data ?? []) as { code: string }[]).map((r) => {
+    const c = perKey.get(techniqueKey(r.code));
+    return { ...r, his_lines: c?.n ?? 0, his_gt_lines: c?.gt ?? 0 };
+  });
+  return NextResponse.json({ ok: true, rows, total: count ?? 0, page, pageSize: PAGE_SIZE });
 }
