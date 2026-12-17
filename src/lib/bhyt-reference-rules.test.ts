@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { runReferenceChecks, egfrCkdEpi2021, REFERENCE_RULE_CODES, REFERENCE_RULE_GUIDE } from "./bhyt-reference-rules";
+import { dropDisabledGaps, referenceGaps, runReferenceChecks, egfrCkdEpi2021, REFERENCE_RULE_CODES, REFERENCE_RULE_GUIDE } from "./bhyt-reference-rules";
 import { parseReferenceRows, parseGrades, parsePeriod, withManagedEquipment, loadManagedEquipment } from "./bhyt-reference-data";
 
 let n = 0;
@@ -210,5 +210,17 @@ describe("Mã máy lấy từ menu quản lý TTBYT (một nguồn sự thật)"
     const ok = await loadManagedEquipment(mk({ data: [{ machine_code: " A.1 ", equipment_name: "N" }, { machine_code: "  ", equipment_name: "Z" }], error: null }), "org");
     expect(ok.map((i) => i.code)).toEqual(["A.1"]);
     expect(await loadManagedEquipment(mk({ data: null, error: { message: "x" } }), "org")).toEqual([]);
+  });
+});
+
+describe("quy tắc đã tắt không còn hiện trong thiếu danh mục tham chiếu", () => {
+  it("tắt REF_FILM_OVER_STOCK thì bỏ dòng thiếu báo cáo xuất nhập tồn phim, nhóm còn quy tắc bật thì giữ", () => {
+    const gaps = referenceGaps([], { items: [], staff: new Map() } as never);
+    expect(gaps.some((g) => g.rule_codes.includes("REF_FILM_OVER_STOCK"))).toBe(true);
+    const out = dropDisabledGaps(gaps, [{ rule_code: "REF_FILM_OVER_STOCK", enabled: false }, { rule_code: "REF_STAFF_UNKNOWN", enabled: false }, { rule_code: "REF_DRUG_NOT_IN_CATALOG", enabled: true }]);
+    expect(out.some((g) => g.rule_codes.includes("REF_FILM_OVER_STOCK"))).toBe(false);
+    expect(out.find((g) => g.rule_codes.includes("REF_STAFF_LICENSE_EXPIRED"))?.rule_codes).toEqual(["REF_STAFF_LICENSE_EXPIRED"]);
+    expect(out.some((g) => g.rule_codes.includes("REF_DRUG_NOT_IN_CATALOG"))).toBe(true);
+    expect(dropDisabledGaps(gaps, [])).toBe(gaps);
   });
 });

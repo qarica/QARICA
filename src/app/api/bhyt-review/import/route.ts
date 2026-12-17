@@ -36,7 +36,7 @@ import { cdhaIntervalMayApply } from "@/lib/bhyt-pttt-cdha-rules";
 import { jointInjectionMayApply } from "@/lib/bhyt-dvkt-rules";
 import { countStaffSameTimeUnassessable, dropDuplicateExamCapacity } from "@/lib/bhyt-admin-rules";
 import { loadReferenceItems } from "@/lib/bhyt-reference-data";
-import { referenceGaps, runReferenceChecks } from "@/lib/bhyt-reference-rules";
+import { dropDisabledGaps, referenceGaps, runReferenceChecks } from "@/lib/bhyt-reference-rules";
 import { runDvktSuffixChecks, runEquipDeadlineChecks, runVtytTenderChecks } from "@/lib/bhyt-vtyt-tender-rules";
 import { CATALOG_SELECT, type CatalogRow } from "@/lib/bhyt-vtyt-catalog";
 import { fetchAllRows, mapLimit } from "@/lib/bhyt-async";
@@ -365,7 +365,7 @@ async function handlePost(request: Request) {
   // Độ phủ: quy tắc/dòng KHÔNG đánh giá được (thiếu tham chiếu hoặc thiếu dữ liệu) — để "không có phát hiện" không bị hiểu là "đã kiểm tra đạt".
   const coverage = buildCoverage({
     rulesTotal: buildRuleCatalog().length,
-    referenceGaps: referenceGaps(normLines, { items: refItems, staff: staffDirectory }),
+    referenceGaps: dropDisabledGaps(referenceGaps(normLines, { items: refItems, staff: staffDirectory }), (ruleSettings ?? []) as never),
     staffScope: staffCoverage as never, bed: bedCoverage,
     unassessable: { ...(ctxData.diag ?? {}), age: countAgeUnassessable(normLines), drug_route_unknown: countDrugRouteUnknown(normLines), death: countDeathUnassessable(normLines), interval: countIntervalUnassessable(normLines, (topicRows ?? []) as any[]), staff_same_time: countStaffSameTimeUnassessable(normLines), staff_reg_no_data: regCoverage.byReason.NO_REGISTRATION_DATA ?? 0, staff_reg_date_missing: regCoverage.byReason.SERVICE_DATE_MISSING ?? 0, staff_reg_dept_unresolved: regCoverage.byReason.DEPT_UNRESOLVED ?? 0, staff_reg_time_unknown: regCoverage.byReason.TIME_UNKNOWN ?? 0, staff_reg_list_incomplete: regCoverage.byReason.LIST_INCOMPLETE ?? 0, staff_reg_exec_missing: regCoverage.byReason.EXEC_DATE_MISSING ?? 0, cross_family_skipped: Math.max(0, Math.floor(Number(param("cross_skipped")) || 0)) },
     unknownDepartmentLines: unknownDept,
