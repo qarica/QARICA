@@ -63,6 +63,10 @@ function mergePreview(agg: Preview, j: any) {
   for (const [k, n] of Object.entries((j.timing_ms ?? {}) as Record<string, number>)) (agg.timing_ms ??= {})[k] = (agg.timing_ms[k] ?? 0) + n;
 }
 const ruleLabel = (k: string) => RULE_LABEL[k] ?? (NOTICE_RULE_LABEL as Record<string, string>)[k] ?? (DATA_QUALITY_LABEL as Record<string, string>)[k] ?? (INPATIENT_RULE_LABEL as Record<string, string>)[k] ?? DVKT_RULE_CODES[k] ?? (k.startsWith("INTERVAL_") ? `Khoảng cách giữa các lần — ${k.slice(9).replace(/_/g, ".")}` : k.startsWith("BHXH_") ? `BHXH nêu — ${k.slice(5).replace(/_/g, " ").toLowerCase()}` : k);
+// Khi nhận file, nhân viên chọn theo việc phải làm với file: danh sách trước giám định chỉ để xem nguy cơ; kết quả sau giám định quý,
+// chuyên đề và thanh tra thì giải trình rồi trả file. "Khác" không còn trong luồng nhận file (lô cũ vẫn lọc được).
+const IMPORT_KINDS: BatchKind[] = ["PRE_NOTICE", "QUARTERLY", "TOPIC", "INSPECTION", "SELF_CHECK"];
+const IMPORT_KIND_LABEL: Partial<Record<BatchKind, string>> = { PRE_NOTICE: "Danh sách BHXH gửi trước giám định quý (chỉ xem nguy cơ)", QUARTERLY: "Kết quả sau giám định quý (giải trình)", TOPIC: "Chuyên đề (giải trình)", INSPECTION: "Thanh tra (giải trình)", SELF_CHECK: "Bệnh viện tự kiểm tra" };
 const RISK_TONE: Record<string, string> = { LOW: "muted", MEDIUM: "warning", HIGH: "danger" };
 const STATUS_TONE: Record<string, string> = { OPEN: "warning", EXPLAINED: "info", CORRECTED: "success", REJECTED: "danger", CLOSED: "muted" };
 const money = (v: number | null | undefined) => (v === null || v === undefined ? "—" : new Intl.NumberFormat("vi-VN").format(v) + " đ");
@@ -322,6 +326,20 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       setRespond(null); setMsg({ tone: "success", text: `Đã gửi trả lời về phòng QLCL/BHYT (${done} nội dung của dòng).` }); await load();
     } catch (e: any) { setMsg({ tone: "error", text: done ? `${e.message} Đã trả lời xong ${done} nội dung trước đó.` : e.message }); if (done) await load(); } finally { setBusy(false); }
   }
+  // Ghi giải trình ngay trên dòng: có nội dung là dòng thành “Đã giải trình” (áp cho mọi phát hiện còn mở của dòng), không phải chọn trạng thái.
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  async function saveExplain(key: string, lineRows: Row[]) {
+    const note = (drafts[key] ?? "").trim();
+    if (!note) { setMsg({ tone: "error", text: "Cần ghi nội dung giải trình: nội dung này sẽ được ghi vào cột giải trình khi tải file trả BHXH." }); return; }
+    setBusy(true); setMsg(null);
+    let done = 0;
+    try {
+      for (const r of lineRows) { if (!(r.status === "OPEN" || r.status === "EXPLAINED") || (r.status === "EXPLAINED" && (r.resolution_note ?? "") === note)) continue; await call(`/api/bhyt-review/${r.id}`, "PATCH", { status: "EXPLAINED", resolution_note: note, updated_at: r.updated_at }); done++; }
+      setDrafts((d) => { const n = { ...d }; delete n[key]; return n; });
+      setMsg({ tone: "success", text: done ? "Đã lưu giải trình của dòng." : "Nội dung giải trình không đổi." }); await load();
+    } catch (e: any) { setMsg({ tone: "error", text: done ? `${e.message} Đã lưu xong ${done} nội dung trước đó.` : e.message }); if (done) await load(); }
+    setBusy(false);
+  }
   async function saveHandle() {
     if (!handle) return;
     if (handle.status === "CLOSED" && !window.confirm("Đóng ca? Ca đã đóng không đổi trạng thái được nữa.")) return;
@@ -407,19 +425,19 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         <button type="button" role="tab" aria-selected={tab !== "dashboard"} className={tab !== "dashboard" ? "active" : ""} onClick={() => setTab("ledger")}>Ca gửi về khoa</button>
         <button type="button" role="tab" aria-selected={tab === "dashboard"} className={tab === "dashboard" ? "active" : ""} onClick={() => setTab("dashboard")}>Số liệu của khoa</button>
       </nav> : <nav className="module-tabs" role="tablist" aria-label="Các màn của Rà soát chi phí BHYT">
-        <button type="button" role="tab" aria-selected={tab === "ledger"} className={tab === "ledger" ? "active" : ""} onClick={() => setTab("ledger")}>Sổ rà soát</button>
-        <button type="button" role="tab" aria-selected={tab === "lookup"} className={tab === "lookup" ? "active" : ""} onClick={() => setTab("lookup")}>Tra cứu nhanh</button>
-        <button type="button" role="tab" aria-selected={tab === "report"} className={tab === "report" ? "active" : ""} onClick={() => setTab("report")}>Báo cáo kết quả</button>
-        <button type="button" role="tab" aria-selected={tab === "dashboard"} className={tab === "dashboard" ? "active" : ""} onClick={() => setTab("dashboard")}>Tổng hợp & dashboard</button>
-        <button type="button" role="tab" aria-selected={tab === "rules"} className={tab === "rules" ? "active" : ""} onClick={() => setTab("rules")}>{canManage ? "Quy tắc & cấu hình" : "Quy tắc"}</button>
-        <button type="button" role="tab" aria-selected={tab === "topics"} className={tab === "topics" ? "active" : ""} onClick={() => setTab("topics")}>Chuyên đề</button>
+        {/* Luồng chính của nhân viên: nhận file → xem lỗi → tra → ghi giải trình → trả file. Tiền, quy trách nhiệm, xuất toán nằm ở “Tổng hợp cho quản lý”. */}
+        <button type="button" role="tab" aria-selected={tab === "ledger"} className={tab === "ledger" ? "active" : ""} onClick={() => setTab("ledger")}>Rà và giải trình</button>
+        <button type="button" role="tab" aria-selected={tab === "lookup"} className={tab === "lookup" ? "active" : ""} onClick={() => setTab("lookup")}>Tra cứu</button>
+        <button type="button" role="tab" aria-selected={tab === "dashboard" || tab === "report"} className={tab === "dashboard" || tab === "report" ? "active" : ""} onClick={() => setTab("dashboard")}>Tổng hợp cho quản lý</button>
+        <button type="button" role="tab" aria-selected={tab === "rules" || tab === "topics"} className={tab === "rules" || tab === "topics" ? "active" : ""} onClick={() => setTab("rules")}>{canManage ? "Cài đặt BHYT" : "Quy tắc"}</button>
       </nav>}
       {!canManage && canRespond ? <p className="scope-note">Bạn chỉ thấy các ca phòng QLCL/BHYT đã gửi về khoa của bạn. Bấm “Trả lời” để giải trình hoặc báo đã điều chỉnh; phòng QLCL/BHYT sẽ xem xét và đóng ca.</p> : null}
       {tab === "rules" ? <BhytRulesPanel canManage={canManage} editable /> : null}
-      {tab === "topics" && !deptView ? <BhytTopicsPanel defaultOpen /> : null}
+      {(tab === "topics" || tab === "rules") && !deptView ? <BhytTopicsPanel defaultOpen={tab === "topics"} /> : null}
       {tab === "lookup" ? <BhytLookupPanel /> : null}
+      {tab === "dashboard" && !deptView ? <><div className="tc-kpis">{kpis.map((k) => <div className="tc-kpi" key={k.label}><span>{k.label}</span><strong>{k.value}</strong></div>)}</div><p className="tiny muted">Số chung toàn viện, không đổi theo bộ lọc. Tiền xuất toán chốt theo file BHXH gửi sau giám định.</p></> : null}
       {tab === "dashboard" ? <BhytDashboardPanel quarters={quarterOptions()} deptName={deptName} onOpenDoctor={(code) => { setStaff(code); setTab("ledger"); }} onOpenDepartment={(id) => { setDept(id); setTab("ledger"); }} /> : null}
-      {tab === "report" ? <BhytReportPanel quarters={quarterOptions()} deptName={deptName} ruleLabel={ruleLabel} /> : null}
+      {(tab === "report" || tab === "dashboard") && !deptView ? <BhytReportPanel quarters={quarterOptions()} deptName={deptName} ruleLabel={ruleLabel} /> : null}
       {tab === "rules" && msg ? <div className={`alert ${msg.tone}`}>{msg.text}</div> : null}
       {canManage && tab === "rules" ? (
         <section className="panel">
@@ -472,23 +490,29 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       ) : null}
       {tab === "ledger" ? (
     <>
-      <div className="tc-kpis">{kpis.map((k) => <div className="tc-kpi" key={k.label}><span>{k.label}</span><strong>{k.value}</strong></div>)}</div>
-      <p className="tiny muted">Các thẻ số liệu phía trên là số chung (toàn viện, hoặc của khoa với tài khoản khoa), không đổi theo bộ lọc. Số ca và tiền theo bộ lọc nằm ngay phía trên bảng kết quả.</p>
+      {deptView ? <><div className="tc-kpis">{kpis.map((k) => <div className="tc-kpi" key={k.label}><span>{k.label}</span><strong>{k.value}</strong></div>)}</div>
+      <p className="tiny muted">Các thẻ số liệu phía trên là số chung của khoa, không đổi theo bộ lọc. Số ca theo bộ lọc nằm ngay phía trên bảng kết quả.</p></> : null}
       {msg ? <div className={`alert ${msg.tone}`}>{msg.text}</div> : null}
       {canManage ? (
         <section className="panel">
-          <div className="panel-head"><h2>Nhập file</h2></div>
+          <div className="panel-head"><h2>Nhận file BHXH</h2></div>
           <div className="panel-body">
             <p className="scope-note">Chỉ cần chọn một file, hệ thống tự nhận diện: file dòng dịch vụ xuất từ HIS (rà soát tự động), file thư viện chuyên đề, hoặc file quy tắc chẩn đoán. Với file HIS (.xlsx/.csv), cần có cột mã ca/mã HSBA, khoa, ICD, mã dịch vụ/thuốc/VTYT, số lượng, đơn giá, thành tiền, ngày. <strong>Không đưa họ tên, ngày sinh, CCCD</strong> (trình duyệt tự bỏ các cột này); mã người bệnh (MA_BN) được giữ để dò lại trên HIS và nối các lần khám cho quy tắc khoảng cách. Dòng dữ liệu gốc không được lưu, chỉ lưu các ca nghi sai lệch.</p>
             <div className="form-grid two">
-              <label><span>Loại nhập (bắt buộc khi ghi)</span><select value={importKind} onChange={(e) => setImportKind(e.target.value)} aria-label="Loại nhập"><option value="">Chọn loại…</option>{BATCH_KINDS.map((k) => <option key={k} value={k}>{BATCH_KIND_LABEL[k]}</option>)}</select></label>
+              <label><span>Loại nhập (bắt buộc khi ghi)</span><select value={importKind} onChange={(e) => setImportKind(e.target.value)} aria-label="Loại nhập"><option value="">Chọn loại…</option>{IMPORT_KINDS.map((k) => <option key={k} value={k}>{IMPORT_KIND_LABEL[k]}</option>)}</select></label>
               <label><span>Tên lô (bắt buộc khi ghi)</span><input value={importLabel} onChange={(e) => setImportLabel(e.target.value)} placeholder="Ví dụ: Giám định quý 3/2026" aria-label="Tên lô" /></label>
-              <label><span>Quý{importKind === "TOPIC" || importKind === "QUARTERLY" || importKind === "INSPECTION" ? " *" : ""}</span><select value={importPeriod} onChange={(e) => setImportPeriod(e.target.value)} aria-label="Quý của lô"><option value="">—</option>{quarterOptions().map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select></label>
+              {importKind === "TOPIC" || importKind === "QUARTERLY" || importKind === "INSPECTION" ? <label><span>Quý *</span><select value={importPeriod} onChange={(e) => setImportPeriod(e.target.value)} aria-label="Quý của lô"><option value="">—</option>{quarterOptions().map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select></label> : null}
+            </div>
+            {importKind === "PRE_NOTICE" ? <p className="subline">Danh sách trước giám định chỉ để xem trước lỗi và tiền có nguy cơ bị xuất toán, chuẩn bị hồ sơ; không giải trình trên lô này. Giải trình ở lô “Kết quả sau giám định quý”.</p> : null}
+            <details className="tc-details"><summary>Tùy chọn thêm</summary>
+            <div className="form-grid two">
               <label><span>Loại chi phí mặc định</span><select value={importObject} onChange={(e) => setImportObject(e.target.value)} aria-label="Loại chi phí mặc định" title="Chỉ dùng cho dòng hệ thống không tự nhận được (theo nhóm chi phí trong file hoặc danh mục VTYT/kỹ thuật). Dòng đã nhận được không bị ghi đè. Để trống được."><option value="">—</option>{OBJECT_TYPES.map((k) => <option key={k} value={k}>{OBJECT_LABEL[k]}</option>)}</select></label>
             </div>
+            </details>
+            <p className="subline">Không có file, chỉ có biên bản (ví dụ thanh tra xuống trực tiếp)? <button type="button" className="button small secondary" onClick={() => { setForm({ review_date: todayVn(), issue_type: "KHAC", risk_level: "MEDIUM" }); setMsg(null); }}>Ghi nhận ca thủ công</button> rồi giải trình như các dòng khác.</p>
             <p className="subline">Mỗi file là một lô: xem lại đúng thứ tự dòng như file gốc. Lô “Bệnh viện tự kiểm tra” không được cộng vào tiền theo quý, chuyên đề hay tổng hợp bác sĩ.</p>
             <div className="tc-actions">
-              <input ref={fileRef} type="file" accept=".xlsx,.csv,.tsv,.txt" aria-label="Chọn file để nhập" onChange={() => { setLocalReview(null); setPreview(null); setPending(null); setDetected(null); }} />
+              <input ref={fileRef} type="file" accept=".xlsx,.csv,.tsv,.txt" aria-label="Chọn file để nhập" onChange={(e) => { setLocalReview(null); setPreview(null); setPending(null); setDetected(null); const n = e.target.files?.[0]?.name; if (n && !importLabel.trim()) setImportLabel(n.replace(/\.[^.]+$/, "")); }} />
               <button type="button" className="button secondary" disabled={busy} onClick={() => runImport("preview")}>Kiểm tra thử</button>
               {pending ? <button type="button" className="button primary" disabled={busy} onClick={() => runImport("commit")}>{pending.kind === "TOPICS" ? `Nạp ${pending.topics.length} chuyên đề` : "Nạp quy tắc chẩn đoán"}</button> : null}
               {preview && !preview.sample ? null : preview ? <button type="button" className="button primary" disabled={busy || !(preview.new_findings ?? preview.findings)} onClick={() => runImport("commit")}>{preview.flagged_lines !== undefined ? `Ghi ${preview.flagged_lines.toLocaleString("vi-VN")} dòng có phát hiện vào sổ` : `Ghi ${preview.new_findings ?? preview.findings} ca từ file vào sổ`}</button> : null}
@@ -509,10 +533,12 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
             {preview ? (
               <div className="bhyt-preview" aria-live="polite">
                 {preview.age_unassessable_lines > 0 ? <div className="alert warning" role="status"><strong>Quy tắc theo tuổi chưa đánh giá được:</strong> {preview.age_unassessable_lines.toLocaleString("vi-VN")} dòng thuốc không có ngày sinh/tuổi (hoặc thiếu mốc ngày y lệnh và ngày vào viện) nên các quy tắc theo tuổi không đánh giá được. Thêm cột ngày sinh hoặc cột tuổi vào file xuất HIS.</div> : null}
+                <details className="tc-details"><summary>Phạm vi kiểm tra và cảnh báo dữ liệu</summary>
                 {preview.coverage ? <BhytRunReportPanel report={buildRunReport({ byRule: preview.by_rule, coverage: preview.coverage, evaluated: preview.evaluated })} title="Phạm vi kiểm tra của lần chạy này" /> : null}
                 {preview.coverage?.reference_missing.length ? <div className="alert warning" role="status"><strong>Thiếu danh mục tham chiếu (không đánh giá được):</strong><ul>{preview.coverage.reference_missing.map((g, i) => <li key={i}>{g.reason} <span className="tiny muted">({g.rule_codes.join(", ")})</span></li>)}</ul></div> : null}
                 {preview.coverage?.insufficient_data.length ? <div className="alert warning" role="status"><strong>Không đủ dữ liệu để đánh giá một phần quy tắc:</strong><ul>{preview.coverage.insufficient_data.map((d) => <li key={d.key}>{d.key === "cross_chunk" ? "" : `${d.count.toLocaleString("vi-VN")} · `}{d.reason}</li>)}</ul><span className="tiny muted">“Không có phát hiện” ở các mục này nghĩa là chưa đánh giá được, không phải đã đạt.</span></div> : null}
                 {preview.risk && preview.risk.sum_all > 0 ? <div className="scope-note"><strong>Tiền nguy cơ (tham khảo, không phải số xuất toán):</strong> cộng từng quy tắc {preview.risk.sum_all.toLocaleString("vi-VN")} đ{preview.risk.overlap_lines > 0 ? `; có ${preview.risk.overlap_lines.toLocaleString("vi-VN")} dòng chi phí bị nhiều quy tắc cùng tác động nên tổng không trùng chỉ chắc chắn ≥ ${preview.risk.lower_bound.toLocaleString("vi-VN")} đ (chưa xác định được phần chồng lấn). Khoản độc lập (một quy tắc/dòng): ${preview.risk.independent_amount.toLocaleString("vi-VN")} đ; khoản chồng lấn: từ ${preview.risk.overlap_amount_max.toLocaleString("vi-VN")} đến ${preview.risk.overlap_amount_sum.toLocaleString("vi-VN")} đ` : ""}{preview.risk.undetermined > 0 ? `; ${preview.risk.undetermined.toLocaleString("vi-VN")} phát hiện chưa xác định được số tiền do thiếu dữ liệu` : ""}.</div> : null}
+                </details>
                 <div className="scope-note"><strong>Kết quả kiểm tra thử:</strong> đọc {preview.lines.toLocaleString("vi-VN")} dòng, phát hiện <strong>{preview.flagged_lines !== undefined ? `${preview.flagged_lines.toLocaleString("vi-VN")} dòng có dấu hiệu sai lệch (${preview.findings.toLocaleString("vi-VN")} nội dung)` : `${preview.findings.toLocaleString("vi-VN")} ca nghi sai lệch`}</strong>{preview.new_findings !== undefined ? ` (${preview.new_findings.toLocaleString("vi-VN")} ca mới sẽ được ghi, ${(preview.duplicates ?? 0).toLocaleString("vi-VN")} ca đã có trong sổ nên sẽ bỏ qua)` : ""}. Đây là cảnh báo cần đối chiếu hồ sơ, chưa phải kết luận.</div>
                 <div className="alert warning" role="status"><strong>Lưu ý khi đọc kết quả:</strong> “Không có phát hiện” KHÔNG có nghĩa là hồ sơ đúng. Chỉ các quy tắc đã chạy và đủ dữ liệu/danh mục mới được đánh giá (xem “Phạm vi kiểm tra” và các cảnh báo thiếu dữ liệu/danh mục ở trên). Mọi phát hiện là cảnh báo cần đối chiếu, không phải quyết định xuất toán; quy tắc chưa xác minh pháp lý chỉ là gợi ý chuyên môn.</div>
                 {Object.keys(preview.by_rule).length ? <div className="table-wrap"><table><thead><tr><th>Quy tắc</th><th>Số ca</th></tr></thead><tbody>{Object.entries(preview.by_rule).sort((a, b) => b[1] - a[1]).map(([k, n]) => <tr key={k}><td>{ruleLabel(k)}</td><td>{n.toLocaleString("vi-VN")}</td></tr>)}</tbody></table></div> : null}
@@ -531,23 +557,23 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         <div className="toolbar">
           <div className="toolbar-left">
             <label className="search-box"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm mã ca, mã BN, mã dịch vụ, mô tả..." aria-label="Tìm ca" /></label>
+            {deptView ? null : <select value={batchFilter} onChange={(e) => { setBatchFilter(e.target.value); setGroupFilter(""); }} aria-label="Lô (file)" className="tc-select"><option value="">Mọi lô (file)</option>{batches.filter((b) => !kindFilter || b.kind === kindFilter).map((b) => <option key={b.id} value={b.id}>{batchTitle(b)} ({b.finding_count})</option>)}</select>}
+            {deptView || !batchFilter || !canManage ? null : <button type="button" className="button small danger" disabled={busy} onClick={deleteBatch} title="Xóa phát hiện và dòng lô này; không ảnh hưởng danh mục, cấu hình, bộ quy tắc hay lô khác">Xóa lô này</button>}
             <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Trạng thái" className="tc-select"><option value="NOT_CLOSED">Chưa đóng (mặc định)</option><option value="">Tất cả, kể cả đã đóng</option>{FINDING_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select>
-            <select value={quarter} onChange={(e) => setQuarter(e.target.value)} aria-label="Quý" className="tc-select"><option value="">Mọi quý</option>{quarterOptions().map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select>
             {deptView ? null : <select value={dept} onChange={(e) => setDept(e.target.value)} aria-label="Khoa" className="tc-select"><option value="">Mọi khoa</option><option value="NONE">Chưa gắn khoa</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>}
-
-              <select value={issue} onChange={(e) => setIssue(e.target.value)} aria-label="Loại sai lệch" className="tc-select"><option value="">Mọi loại</option>{ISSUE_TYPES.map((s) => <option key={s} value={s}>{ISSUE_LABEL[s]}</option>)}</select>
-              <select value={risk} onChange={(e) => setRisk(e.target.value)} aria-label="Mức nguy cơ" className="tc-select"><option value="">Mọi mức</option>{RISK_LEVELS.map((s) => <option key={s} value={s}>{RISK_LABEL[s]}</option>)}</select>
-              {deptView ? null : <select value={kindFilter} onChange={(e) => { setKindFilter(e.target.value); setBatchFilter(""); setGroupFilter(""); }} aria-label="Loại nhập" className="tc-select"><option value="">Mọi loại nhập</option>{BATCH_KINDS.map((k) => <option key={k} value={k}>{BATCH_KIND_LABEL[k]}</option>)}</select>}
-              {deptView ? null : <select value={batchFilter} onChange={(e) => { setBatchFilter(e.target.value); setGroupFilter(""); }} aria-label="Lô (file)" className="tc-select"><option value="">Mọi lô (file)</option>{batches.filter((b) => !kindFilter || b.kind === kindFilter).map((b) => <option key={b.id} value={b.id}>{batchTitle(b)} ({b.finding_count})</option>)}</select>}
-              {deptView || !batchFilter || !canManage ? null : <button type="button" className="button small danger" disabled={busy} onClick={deleteBatch} title="Xóa phát hiện và dòng lô này; không ảnh hưởng danh mục, cấu hình, bộ quy tắc hay lô khác">Xóa lô này</button>}
-              {deptView || !batchFilter ? null : <select value={groupFilter} onChange={(e) => setGroupFilter(e.target.value)} aria-label="Nhóm lỗi" className="tc-select"><option value="">Mọi nhóm lỗi trong file</option>{groups.map((g) => <option key={g.rule_code ?? ""} value={g.rule_code ?? ""}>{caseGuide(g.rule_code)?.title ?? ruleLabel(g.rule_code ?? "")} ({g.n})</option>)}</select>}
+            {deptView ? <><select value={quarter} onChange={(e) => setQuarter(e.target.value)} aria-label="Quý" className="tc-select"><option value="">Mọi quý</option>{quarterOptions().map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select><select value={issue} onChange={(e) => setIssue(e.target.value)} aria-label="Loại sai lệch" className="tc-select"><option value="">Mọi loại</option>{ISSUE_TYPES.map((s) => <option key={s} value={s}>{ISSUE_LABEL[s]}</option>)}</select><select value={risk} onChange={(e) => setRisk(e.target.value)} aria-label="Mức nguy cơ" className="tc-select"><option value="">Mọi mức</option>{RISK_LEVELS.map((s) => <option key={s} value={s}>{RISK_LABEL[s]}</option>)}</select></> : <details className="tc-details"><summary>Lọc thêm</summary>
+            <select value={quarter} onChange={(e) => setQuarter(e.target.value)} aria-label="Quý" className="tc-select"><option value="">Mọi quý</option>{quarterOptions().map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select>
+            <select value={issue} onChange={(e) => setIssue(e.target.value)} aria-label="Loại sai lệch" className="tc-select"><option value="">Mọi loại</option>{ISSUE_TYPES.map((s) => <option key={s} value={s}>{ISSUE_LABEL[s]}</option>)}</select>
+            <select value={risk} onChange={(e) => setRisk(e.target.value)} aria-label="Mức nguy cơ" className="tc-select"><option value="">Mọi mức</option>{RISK_LEVELS.map((s) => <option key={s} value={s}>{RISK_LABEL[s]}</option>)}</select>
+            {deptView ? null : <select value={kindFilter} onChange={(e) => { setKindFilter(e.target.value); setBatchFilter(""); setGroupFilter(""); }} aria-label="Loại nhập" className="tc-select"><option value="">Mọi loại nhập</option>{BATCH_KINDS.map((k) => <option key={k} value={k}>{BATCH_KIND_LABEL[k]}</option>)}</select>}
+            {deptView || !batchFilter ? null : <select value={groupFilter} onChange={(e) => setGroupFilter(e.target.value)} aria-label="Nhóm lỗi" className="tc-select"><option value="">Mọi nhóm lỗi trong file</option>{groups.map((g) => <option key={g.rule_code ?? ""} value={g.rule_code ?? ""}>{caseGuide(g.rule_code)?.title ?? ruleLabel(g.rule_code ?? "")} ({g.n})</option>)}</select>}
+            </details>}
 
           </div>
-          {canManage ? <button type="button" className="button primary" onClick={() => { setForm({ review_date: todayVn(), issue_type: "KHAC", risk_level: "MEDIUM" }); setMsg(null); }}>Ghi nhận ca thủ công</button> : null}
         </div>
 
         {deptView || !batchFilter ? null : (() => { const rr = batches.find((x) => x.id === batchFilter)?.run_report; return rr ? <BhytRunReportPanel report={rr} /> : <p className="subline">Lô này chưa có báo cáo phạm vi kiểm tra (lô cũ hoặc chưa áp cập nhật CSDL).</p>; })()}
-        {canManage ? <div className="toolbar" style={{flexWrap:"wrap"}}>
+        {canManage ? <details className="tc-details"><summary>Thao tác cho quản lý: tải Excel, gửi khoa, gán khoa, đổi trạng thái hàng loạt</summary><div className="toolbar" style={{flexWrap:"wrap"}}>
           <div className="toolbar-left"><strong>Thao tác kết quả · {total.toLocaleString("vi-VN")} dòng{filteredTotals ? ` (${filteredTotals.count.toLocaleString("vi-VN")} phát hiện)` : ""} đang lọc</strong></div>
           <p className="subline">Mọi thao tác dưới đây dùng đúng bộ lọc đang chọn ở trên (khoa, quý, loại…). Luôn xem trước số ca và số tiền rồi mới thực hiện. Gợi ý: chọn một khoa, trạng thái “Mới phát hiện”, bấm Gửi khoa.</p>
           <div className="tc-actions">
@@ -587,8 +613,8 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
               </details>
             </>
           ) : null}
-        </div> : null}
-        {batchFilter ? (() => { const b = batches.find((x) => x.id === batchFilter); return b ? <p className="scope-note">Đang xem lô <strong>{batchTitle(b)}</strong>: {typeof b.line_count === "number" ? `${b.line_count.toLocaleString("vi-VN")} dòng có phát hiện (${b.finding_count.toLocaleString("vi-VN")} nội dung)` : `${b.finding_count.toLocaleString("vi-VN")} ca`}, đúng thứ tự dòng như file gốc{b.kind === "SELF_CHECK" ? ` · đã kiểm ${b.rows_checked?.toLocaleString("vi-VN") ?? "?"} dòng, phát hiện ${b.finding_count.toLocaleString("vi-VN")} ca lỗi (không cộng vào tiền quý/chuyên đề)` : ""}. <button type="button" className="button small" disabled={busy} onClick={() => explainRef.current?.click()} title="Chọn lại đúng file đã nhập vào lô này: tải về chính file đó, giữ nguyên mọi dòng và nội dung, chỉ thêm cột “Nội dung giải trình” ở cuối bảng.">Tải file giải trình cho BHXH</button><input ref={explainRef} type="file" accept=".xlsx" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void exportExplainFile(f, b); }} /></p> : null; })() : null}
+        </div></details> : null}
+        {batchFilter ? (() => { const b = batches.find((x) => x.id === batchFilter); return b ? <p className="scope-note">Đang xem lô <strong>{batchTitle(b)}</strong>: {typeof b.line_count === "number" ? `${b.line_count.toLocaleString("vi-VN")} dòng có phát hiện (${b.finding_count.toLocaleString("vi-VN")} nội dung)` : `${b.finding_count.toLocaleString("vi-VN")} ca`}, đúng thứ tự dòng như file gốc{b.kind === "SELF_CHECK" ? ` · đã kiểm ${b.rows_checked?.toLocaleString("vi-VN") ?? "?"} dòng, phát hiện ${b.finding_count.toLocaleString("vi-VN")} ca lỗi (không cộng vào tiền quý/chuyên đề)` : ""}. {statusSourceOf(b.kind) !== "official" ? <span>{b.kind === "PRE_NOTICE" ? "Lô trước giám định: chỉ xem lỗi và tiền có nguy cơ, không giải trình." : ""}</span> : <><button type="button" className="button small" disabled={busy} onClick={() => explainRef.current?.click()} title="Chọn lại đúng file đã nhập vào lô này: tải về chính file đó, giữ nguyên mọi dòng và nội dung, chỉ thêm cột “Nội dung giải trình” ở cuối bảng.">Tải file giải trình cho BHXH</button><input ref={explainRef} type="file" accept=".xlsx" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void exportExplainFile(f, b); }} /></>}</p> : null; })() : null}
         <ResultCount total={total} loading={loading} />
         {filteredTotals && !loading ? <p className="tiny muted" role="status">Tiền nguy cơ của {total.toLocaleString("vi-VN")} dòng đang lọc (cộng tất cả các trang): <strong>{money(filteredTotals.amount)}</strong>{filteredTotals.count < total ? ` — chỉ tính ${filteredTotals.count.toLocaleString("vi-VN")} ca đầu (giới hạn tổng hợp)` : ""}. Đây là tiền nguy cơ tham khảo, không phải số xuất toán.{filteredTotals.overlap_amount ? <> Trong đó <strong>{money(filteredTotals.overlap_amount)}</strong> ({(filteredTotals.overlap_cases ?? 0).toLocaleString("vi-VN")} ca) có thể chồng lấn giữa cảnh báo BHXH và cảnh báo hệ thống; nếu bỏ phần chồng lấn còn khoảng <strong>{money(filteredTotals.amount_distinct ?? 0)}</strong>.</> : null}</p> : null}
         <div className="table-wrap">
@@ -610,6 +636,9 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                 const performer = r.performing_practitioner_id && people[r.performing_practitioner_id] ? people[r.performing_practitioner_id].full_name : r.performing_staff_code || null;
                 const overdue = g.rows.some((x) => x.status === "OPEN" && x.due_date && x.due_date < todayVn());
                 const sent = g.rows.find((x) => x.sent_at);
+                // Dòng giải trình được: thuộc khoản BHXH nêu chính thức (không phải danh sách trước giám định hay tự kiểm tra) và còn mở/đã giải trình.
+                const explainable = g.rows.filter((x) => rowSource(x) === "official" && (x.status === "OPEN" || x.status === "EXPLAINED"));
+                const currentNote = [...new Set(explainable.map((x) => x.resolution_note ?? "").filter(Boolean))].join("; ");
                 const canAnswer = g.rows.filter((x) => x.sent_at && x.department_id && (x.status === "OPEN" || x.status === "EXPLAINED"));
                 return (
                   <tr key={g.key} className={`risk-${risk.toLowerCase()}`}>
@@ -636,7 +665,11 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                       <br /><span className="subline">{sent?.sent_at ? `Đã gửi khoa ${dmy(sent.sent_at.slice(0, 10))}${sent.due_date ? ` · hạn ${dmy(sent.due_date)}` : ""}` : r.source_file && !deptView ? `Nguồn: ${r.source_file}` : r.source === "MANUAL" ? "Nhập tay" : ""}</span>
                       <br />
                       {!canManage && canRespond && canAnswer.length ? <button type="button" className="button small primary" onClick={() => setRespond({ row: canAnswer[0], rows: canAnswer, status: rowSource(r) === "official" ? "EXPLAINED" : "CORRECTED", note: canAnswer[0].resolution_note ?? "" })}>Trả lời</button> : null}
-                      {canManage && open.length ? <button type="button" className="button small primary" onClick={() => { const f = open[0]; setHandle({ row: f, rows: open, status: f.status === "OPEN" ? (ALLOWED_STATUSES[rowSource(f)].includes("EXPLAINED") ? "EXPLAINED" : "CORRECTED") : f.status, note: f.resolution_note ?? "" }); }}>{open.length > 1 ? `Xử lý cả dòng (${open.length})` : "Xử lý"}</button> : null}
+                      {canManage && explainable.length ? <div className="bhyt-explain">
+                        <textarea rows={2} maxLength={1000} aria-label={`Giải trình dòng ${r.case_ref}`} placeholder="Ghi nội dung giải trình (ghi vào cột cuối file trả BHXH)" value={drafts[g.key] ?? currentNote} onChange={(e) => setDrafts((d) => ({ ...d, [g.key]: e.target.value }))} />
+                        <button type="button" className="button small primary" disabled={busy || drafts[g.key] === undefined || !drafts[g.key].trim() || drafts[g.key] === currentNote} onClick={() => void saveExplain(g.key, explainable)}>Lưu giải trình</button>
+                      </div> : null}
+                      {canManage && open.length ? <button type="button" className={`button small ${explainable.length ? "secondary" : "primary"}`} onClick={() => { const f = open[0]; setHandle({ row: f, rows: open, status: f.status === "OPEN" ? (ALLOWED_STATUSES[rowSource(f)].includes("EXPLAINED") ? "EXPLAINED" : "CORRECTED") : f.status, note: f.resolution_note ?? "" }); }}>{explainable.length ? "Trạng thái khác" : open.length > 1 ? `Xử lý cả dòng (${open.length})` : "Xử lý"}</button> : null}
                     </div></td>
                   </tr>
                 );
@@ -645,7 +678,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
           </table>
         </div>
         <div className="table-wrap">
-          {!loading && !rows.length ? <div className="empty-state">Chưa có ca nào.{canManage ? " Nhập file từ HIS hoặc bấm Ghi nhận ca thủ công." : ""}</div> : null}
+          {!loading && !rows.length ? <div className="empty-state">Chưa có ca nào.{canManage ? " Nhận file BHXH ở trên, hoặc ghi nhận ca thủ công khi chỉ có biên bản." : ""}</div> : null}
           {loading ? <div className="empty-state compact">Đang tải...</div> : null}
         </div>
         <Pager page={page} total={total} pageSize={50} onPage={setPage} />

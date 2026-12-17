@@ -39,7 +39,7 @@ describe("giao diện tài khoản khoa", () => {
     expect(ui).toContain("Ca gửi về khoa");
     expect(ui).toContain("Số liệu của khoa");
     expect(ui).not.toContain("<BhytTopicsPanel />"); // chỉ hiện trong tab quản lý, có điều kiện !deptView
-    expect(ui).toContain("tab === \"topics\" && !deptView");
+    expect(ui).toContain("(tab === \"topics\" || tab === \"rules\") && !deptView"); // thư viện chuyên đề nằm trong Cài đặt BHYT, chỉ người quản lý
     expect(ui).toContain("r.source_file && !deptView");
     expect(ui).not.toContain("Việc của khoa");
     // Cấu hình dùng chung (mã khoa, chuẩn XML, lương cơ sở…) nằm trong tab Quy tắc và chỉ hiện với quản lý; khu vực nạp file + đối chiếu bổ sung cũng chỉ của quản lý.

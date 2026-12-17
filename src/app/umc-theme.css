@@ -1211,3 +1211,7 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 /* Việc của tôi: cột STT không bẻ thành "ST/T"; thẻ ma trận Eisenhower hiện 2 dòng thay vì cắt 1 dòng */
 .workspace-app .tqm-my-work .all-table th:first-child{white-space:nowrap}
 @media(min-width:481px){.workspace-app .mx-mini-next{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal!important;overflow:hidden!important}}
+
+/* Ghi giải trình ngay trên dòng BHYT: ô nhập chiếm hết bề ngang cột thao tác, nút lưu nằm dưới. */
+.bhyt-explain { display: grid; gap: 6px; min-width: 220px; margin-bottom: 6px; }
+.bhyt-explain textarea { width: 100%; resize: vertical; font: inherit; }
