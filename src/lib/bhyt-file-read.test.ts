@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { tagSourceRows, pruneUnusedColumns, chunkRows, decodeText, detectDelimiter, pickLinesSheet, readCsvRows } from "./bhyt-file-read";
+import { buildCrossRequests, buildPartitionRequests, splitStaffByDay, tagSourceRows, pruneUnusedColumns, chunkRows, decodeText, detectDelimiter, pickLinesSheet, readCsvRows } from "./bhyt-file-read";
 import { parseReviewLines } from "./bhyt-review-engine";
 
 const HEADER = ["Mã ca", "Khoa", "Mã ICD", "Mã dịch vụ", "Tên dịch vụ", "Số lượng", "Đơn giá", "Thành tiền"];
@@ -177,5 +177,32 @@ describe("ngưỡng gửi JSON của API nhập BHYT", () => {
   it("báo trước khi gửi nếu một ca riêng lẻ vượt ngưỡng", () => {
     const row = ["C", "Nội", "J18", "DV", "DV", 1, 1, 1, "P"];
     expect(() => chunkRows([header, ...Array(6001).fill(row)])).toThrow(/Một ca vượt giới hạn/);
+  });
+});
+
+describe("nhập HIS — lượt rà soát liên hồ sơ không vượt ngưỡng API", () => {
+  it("6001 dòng nhân sự nhỏ hơn giới hạn byte vẫn chia thành nhiều request", () => {
+    const head = ["MA_LK", "MA_CP", "MA_NGUOI_THUC_HIEN", "NGAY_YL"];
+    const rows = Array.from({ length: 6001 }, (_, i) => ["C" + i, "DV", "BS" + i, "202612170800"]);
+    const { requests, skipped } = buildCrossRequests(chunkRows([head, ...rows]));
+    expect(skipped).toEqual([]);
+    expect(requests.map(it => it.rows.length - 1)).toEqual([6000, 1]);
+    expect(requests.flatMap(it => it.rows.slice(1)).map(r => r[0]).sort()).toEqual(rows.map(r => r[0]).sort());
+  });
+
+  it("cùng nhân sự chia theo ngày và giữ ngày trước làm ngữ cảnh", () => {
+    const rows = [["20261201", "a"], ["20261202", "b"], ["20261203", "c"], ["20261204", "d"]];
+    expect(splitStaffByDay(rows, 0, 1000, 3)).toEqual([rows.slice(0, 3), rows.slice(2)]);
+    expect(splitStaffByDay(rows, 0, 1000, 1)).toBeNull();
+  });
+
+  it("6001 dòng thuộc các nhóm tương tác độc lập không tạo request vượt ngưỡng", () => {
+    const head = ["MA_LK", "MA_CP", "MA_BN", "__SRC_ROW"];
+    const rows = Array.from({ length: 6001 }, (_, i) => ["C" + i, "DV", "BN" + i, String(i + 1)]);
+    const index = rows.map(r => ({ r: r[3], p: r[2] }));
+    const { requests, skipped } = buildPartitionRequests(chunkRows([head, ...rows]), index);
+    expect(skipped).toEqual([]);
+    expect(requests.map(it => it.rows.length - 1)).toEqual([6000, 1]);
+    expect(requests.flatMap(it => it.rows.slice(1)).map(r => r[3]).sort()).toEqual(rows.map(r => r[3]).sort());
   });
 });
