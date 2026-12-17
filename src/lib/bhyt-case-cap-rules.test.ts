@@ -11,6 +11,7 @@ const CASES: [string, string, number][] = [["DVKT_ORTHOSIS_PER_COURSE_OVER_CAP",
 describe("giới hạn số lần theo ca (3.74 / 3.79 / 3.91)", () => {
   it("bảng quy tắc có đúng các chuyên đề", () => expect(CASE_CAP_RULES.map((r) => r.topic)).toEqual(["3.74", "3.79", "3.91", "DM2.25", "DM2.28-29", "DM2.30-34", "DM2.20-24", "DM2.27", "DM2.26"]));
   for (const [code, name, cap] of CASES) {
+    if (code === "DVKT_JOINT_INJECTION_OVER_CASE_CAP") continue; // một vị trí tối đa 1 mũi (DM2 mục 13) — kiểm riêng ở khối bên dưới
     it(`${code}: bằng ngưỡng → không phát hiện; vượt → cảnh báo, tiền null, bằng chứng nhất quán`, () => {
       const ok = run([L(name, { quantity: cap })]);
       expect(ok.f.filter((x) => x.rule_code === code)).toHaveLength(0);
@@ -58,5 +59,26 @@ describe("giới hạn số lần theo ca (3.74 / 3.79 / 3.91)", () => {
       expect(run([adl(1), adl(2), adl(3)]).f.filter((x) => x.rule_code === "DVKT_ADL_TRAINING_OVER_CAP").length).toBeGreaterThan(0);
       expect(run([adl(1), adl(2)]).f.filter((x) => x.rule_code === "DVKT_ADL_TRAINING_OVER_CAP")).toHaveLength(0);
     });
+  });
+});
+
+describe("VBHN 17 DM2 mục 13: tiêm khớp — mỗi vị trí tối đa 1 mũi", () => {
+  const J = (name: string, code: string, q: number) => ({ case_ref: "K1", patient_code: "BN1", department: null, icd: null, item_code: code, item_name: name, quantity: q, unit_price: 1, amount: 1, order_date: "2026-03-01", age_years: 40 });
+  const codes = (rows: object[]) => runDvktChecks(rows as never).map((f) => f.rule_code);
+  it("cùng vị trí 2 mũi (tổng ≤3) → cảnh báo; 3 vị trí khác nhau mỗi nơi 1 mũi → không", () => {
+    expect(codes([J("Tiêm khớp gối", "J1", 2)])).toContain("DVKT_JOINT_INJECTION_OVER_CASE_CAP");
+    expect(codes([J("Tiêm khớp gối", "J1", 1), J("Tiêm khớp vai", "J2", 1), J("Tiêm khớp háng", "J3", 1)])).not.toContain("DVKT_JOINT_INJECTION_OVER_CASE_CAP");
+  });
+  it("3 vị trí × 1 mũi → đạt (bằng chứng passed 3); thêm vị trí thứ 4 → vượt trần 3", () => {
+    const ok = run([L("Tiêm khớp gối", { quantity: 1 }), L("Tiêm khớp vai", { quantity: 1 }), L("Tiêm khớp háng", { quantity: 1 })]);
+    expect(ok.f.filter((x) => x.rule_code === "DVKT_JOINT_INJECTION_OVER_CASE_CAP")).toHaveLength(0);
+    expect(ok.ev["DVKT_JOINT_INJECTION_OVER_CASE_CAP"]).toMatchObject({ applicable: 3, evaluated: 3, failed: 0, passed: 3 });
+    const bad = run([L("Tiêm khớp gối", { quantity: 1 }), L("Tiêm khớp vai", { quantity: 1 }), L("Tiêm khớp háng", { quantity: 1 }), L("Tiêm khớp cổ chân", { quantity: 1 })]);
+    expect(bad.f.filter((x) => x.rule_code === "DVKT_JOINT_INJECTION_OVER_CASE_CAP").length).toBeGreaterThan(0);
+  });
+  it("tổng >3 vẫn một phát hiện mỗi dòng (không nhân đôi); thiếu số lượng → không kết luận", () => {
+    const f = runDvktChecks([J("Tiêm khớp gối", "J1", 4)] as never).filter((x) => x.rule_code === "DVKT_JOINT_INJECTION_OVER_CASE_CAP");
+    expect(f).toHaveLength(1);
+    expect(codes([J("Tiêm khớp gối", "J1", null as never)])).not.toContain("DVKT_JOINT_INJECTION_OVER_CASE_CAP");
   });
 });
