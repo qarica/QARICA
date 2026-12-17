@@ -49,7 +49,9 @@ const RENAL = ["N00~N29"];
 const DIALYSIS = ["N18.5", "Z49", "Z99.2"];
 const LIVER_CA = ["C22"];
 
-type Interval = { id: string; label: string; days: number | ((codes: string[]) => number); test: (k: string, codes: string[]) => boolean; basis: string; across?: "patient" | "case" };
+type Interval = { id: string; label: string; days: number | ((codes: string[]) => number); test: (k: string, codes: string[]) => boolean; basis: string; across?: "patient" | "case"; /** Bên (mắt phải/trái) của dòng; null = không xác định được. Hai dòng khác bên đã biết thì không so khoảng cách. */ side?: (k: string) => "R" | "L" | null };
+/** Bên mắt từ tên dịch vụ/thuốc đã chuẩn hóa (không dấu, chữ thường). XML3 không có trường riêng nên chỉ nhận khi tên ghi rõ. */
+export const eyeSide = (k: string): "R" | "L" | null => { const r = /(mat phai|\(p\)|\bod\b|\bphai\b)/.test(k), l = /(mat trai|\(t\)|\bos\b|\btrai\b)/.test(k); return r && !l ? "R" : l && !r ? "L" : null; };
 const INTERVALS: Interval[] = [
   { id: "LIPID_PANEL_60D", label: "Bộ mỡ máu làm lại dưới 60 ngày", days: 60, test: (k) => /(cholesterol toan phan|triglycerid|hdl|ldl)/.test(k), basis: "QĐ 3879/QĐ-BYT: điều trị rối loạn lipid bằng lối sống sau 2–3 tháng (chuyên đề xét nghiệm)" },
   { id: "LIVER_ENZYME_90D_CHRONIC", label: "Men gan (AST/ALT) ở người bệnh ĐTĐ/THA làm lại dưới 90 ngày", days: 90, test: (k, c) => /^(do hoat do|dinh luong)?\s*(ast|alt|got|gpt)\b|\b(ast|got)\b.*\b(alt|gpt)\b/.test(k) && hasIcd(c, CHRONIC), basis: "CV 900/BHXH-GĐ1, CV 213/BHXH-GĐ1: định mức 3 tháng cho người bệnh ngoại trú ĐTĐ, THA (nguồn 3 STT 134)" },
@@ -65,7 +67,7 @@ const INTERVALS: Interval[] = [
   { id: "DIALYSIS_6M", label: "Xét nghiệm định kỳ 6 tháng ở người bệnh thận nhân tạo chu kỳ làm lại dưới 180 ngày", days: 180, test: (k, c) => /(cholesterol toan phan|triglycerid|\bhdl\b|\bldl\b|anti ?hbs|hbs ab)/.test(k) && hasIcd(c, DIALYSIS), basis: "Sổ tay chuyên đề giám định (hướng dẫn giám định, văn bản gốc chưa xác định): người bệnh thận nhân tạo chu kỳ làm lipid máu, anti-HBs tối thiểu 6 tháng/lần" },
   { id: "UACR_90D", label: "uACR (albumin/creatinin niệu) làm lại dưới 90 ngày", days: 90, test: (k, c) => /(uacr|ty so albumin|albumin.{0,8}creatinin.{0,12}nieu)/.test(k) && !hasIcd(c, DIALYSIS), basis: "CV 8101/BYT-KCB, QĐ 2388/QĐ-BYT: tần suất tối thiểu 1–4 lần/năm theo phân loại G/A (≥ 4 lần/năm chỉ ở G4–G5 hoặc A3); không chỉ định theo từng đợt tái khám khi không đổi lâm sàng" },
   { id: "PALONOSETRON_7D", label: "Palonosetron lặp lại liều dưới 7 ngày", days: 7, test: (k) => /palonosetron/.test(k), basis: "Hướng dẫn sử dụng thuốc: không lặp lại liều trong vòng 7 ngày (chuyên đề thuốc)", across: "case" },
-  { id: "RANIBIZUMAB_28D", label: "Lucentis/ranibizumab tiêm lại dưới 28 ngày", days: 28, test: (k) => /lucentis|ranibizumab/.test(k), basis: "Hướng dẫn sử dụng: khoảng cách hai liều tiêm cùng một mắt tối thiểu 4 tuần (chuyên đề thuốc)", across: "case" },
+  { id: "RANIBIZUMAB_28D", label: "Lucentis/ranibizumab tiêm lại dưới 28 ngày", days: 28, test: (k) => /lucentis|ranibizumab/.test(k), basis: "Hướng dẫn sử dụng: khoảng cách hai liều tiêm cùng một mắt tối thiểu 4 tuần (chuyên đề thuốc)", across: "case", side: eyeSide },
 ];
 
 // ---------- Cần có bệnh/thuốc/dịch vụ đi kèm trong ca ----------
@@ -350,10 +352,12 @@ const ageAt = (birth: string | null | undefined, ref: string | null | undefined)
   return Number.isFinite(b) && Number.isFinite(r) && r >= b ? (r - b) / (365.25 * 86_400_000) : null;
 };
 /** Tuổi tại ngày y lệnh/vào viện: ưu tiên tính từ ngày sinh; không có thì dùng tuổi tính sẵn trong file; không có cả hai thì null (không đánh giá được). */
+/** Số THÁNG TUỔI TRÒN theo lịch (ngày sinh → ngày tham chiếu); sinh 10/01 thì đúng 2 tháng tuổi vào 10/03 (không dùng 30,44 ngày/tháng làm lệch biên). */
 const ageMonthsAt = (birth: string | null | undefined, ref: string | null | undefined) => {
   if (!birth || !ref) return null;
-  const b = Date.parse(`${birth.slice(0, 10)}T00:00:00Z`); const r = Date.parse(`${ref.slice(0, 10)}T00:00:00Z`);
-  return Number.isFinite(b) && Number.isFinite(r) && r >= b ? (r - b) / (30.4375 * 86_400_000) : null;
+  const b = new Date(`${birth.slice(0, 10)}T00:00:00Z`), r = new Date(`${ref.slice(0, 10)}T00:00:00Z`);
+  if (!Number.isFinite(b.getTime()) || !Number.isFinite(r.getTime()) || r < b) return null;
+  return (r.getUTCFullYear() - b.getUTCFullYear()) * 12 + (r.getUTCMonth() - b.getUTCMonth()) - (r.getUTCDate() < b.getUTCDate() ? 1 : 0);
 };
 export const lineAge = (l: ReviewLine): number | null => ageAt(l.birth_date, l.order_date ?? l.admit_date) ?? (typeof l.age_years === "number" && Number.isFinite(l.age_years) && l.age_years >= 0 && l.age_years <= 130 ? l.age_years : null);
 const fmtAge = (a: number) => (a < 2 ? `${Math.floor(a * 12)} tháng` : `${Math.floor(a)} tuổi`);
@@ -727,7 +731,7 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
       const days = [...new Set(meg.map((x) => x.l.order_date!))].sort();
       if (days.length > 11) {
         const late = new Set(days.slice(11)); const lateLines = meg.filter((x) => late.has(x.l.order_date!));
-        for (const x of lateLines) out.push(mk(x.l, "DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS", "MEDIUM", `Meglumin natri succinat dùng ${days.length} ngày y lệnh khác nhau; hướng dẫn sử dụng tối đa 11 ngày. Ngày y lệnh ${x.l.order_date ?? "?"} nằm trong các ngày từ thứ 12.`, amountOf(x.l)));
+        for (const x of lateLines) out.push(mk(x.l, "DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS", "MEDIUM", `Meglumin natri succinat dùng ${days.length} ngày y lệnh khác nhau; hướng dẫn sử dụng tối đa 11 ngày. Ngày y lệnh ${x.l.order_date ?? "?"} nằm trong các ngày từ thứ 12. Căn cứ là hướng dẫn sử dụng, không phải điều kiện thanh toán BHYT: CẦN ĐỐI CHIẾU hồ sơ, không tính tiền.`, null));
       }
     }
 
@@ -882,7 +886,7 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
       const age = lineAge(l);
       // Colistin chống chỉ định cho trẻ < 02 tháng tuổi (HDSD; chuyên đề tth TH.SC.0048 — chưa đủ căn cứ pháp lý). Tính theo THÁNG từ ngày sinh; thiếu ngày sinh → không kết luận.
       if (/colistin/.test(k)) { const mo0 = ageMonthsAt(l.birth_date, l.order_date ?? l.admit_date); if (mo0 === null) R.noData("DRUG_AGE_COLISTIN_UNDER_2_MONTHS", "Thiếu ngày sinh hoặc ngày y lệnh để tính tháng tuổi"); else R.ok("DRUG_AGE_COLISTIN_UNDER_2_MONTHS"); }
-      if (/colistin/.test(k)) { const mo = ageMonthsAt(l.birth_date, l.order_date ?? l.admit_date); if (mo !== null && mo < 2) out.push(mk(l, "DRUG_AGE_COLISTIN_UNDER_2_MONTHS", "MEDIUM", `Colistin cho trẻ ${mo.toFixed(1)} tháng tuổi (< 02 tháng): hướng dẫn sử dụng ghi chống chỉ định. Cơ sở: HDSD thuốc (chuyên đề tth TH.SC.0048, chưa đủ căn cứ pháp lý) — cần đối chiếu hồ sơ.`, null)); }
+      if (/colistin/.test(k)) { const mo = ageMonthsAt(l.birth_date, l.order_date ?? l.admit_date); if (mo !== null && mo < 2) out.push(mk(l, "DRUG_AGE_COLISTIN_UNDER_2_MONTHS", "MEDIUM", `Colistin cho trẻ ${mo} tháng tuổi (< 02 tháng): hướng dẫn sử dụng ghi chống chỉ định. Cơ sở: HDSD thuốc (chuyên đề tth TH.SC.0048, chưa đủ căn cứ pháp lý) — cần đối chiếu hồ sơ.`, null)); }
       { const ageRuleHit = MIN_AGE_ALL.some((a) => a.drugs.some((d) => hasDrug(k, d))); const maxHit = MAX_AGE.some((m) => m.test.test(k)); if (ageRuleHit) { if (age === null) R.noData("DRUG_SAFETY_AGE", "Không tính được tuổi (thiếu ngày sinh/tuổi)"); else R.ok("DRUG_SAFETY_AGE"); } for (const m of MAX_AGE) if (m.test.test(k)) { if (age === null) R.noData(m.code, "Không tính được tuổi"); else R.ok(m.code); } void maxHit; }
       if (age !== null) {
         for (const a of MIN_AGE_ALL) if (a.drugs.some((d) => hasDrug(k, d)) && age < a.minAge) out.push(mk(l, "DRUG_SAFETY_AGE", a.src === "PL2" ? "HIGH" : "MEDIUM", a.src === "PL2" ? `Người bệnh ${fmtAge(age)}, thuốc không dùng cho trẻ dưới ${a.minAge} tuổi. Cơ sở: Phụ lục 2 cảnh báo thuốc–ICD (tờ hướng dẫn sử dụng, Dược thư quốc gia).` : `Người bệnh ${fmtAge(age)}, tờ hướng dẫn sử dụng thuốc ghi chống chỉ định dưới ${a.minAge} tuổi. Cơ sở: HDSD (chuyên đề giám định, chưa đủ căn cứ pháp lý thanh toán) — cảnh báo chuyên môn, cần đối chiếu.`, null));
@@ -950,7 +954,22 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
     for (const group of groups.values()) {
       group.sort((a, b) => a.order_date!.localeCompare(b.order_date!));
       let last: ReviewLine | null = null;
+      const sideOf = (l: ReviewLine) => (iv.side ? iv.side(norm(l)) : null);
+      const lastBySide = new Map<string, ReviewLine>();
       for (const l of group) {
+        if (iv.side) {
+          // Chỉ so với lần trước CÙNG bên mắt; bên chưa xác định thì so với lần gần nhất bất kỳ (không loại trừ được → cần đối chiếu).
+          const sd = sideOf(l);
+          const cands = [...lastBySide.entries()].filter(([s2]) => sd === null || s2 === "?" || s2 === sd).map(([, v]) => v).sort((a, b) => b.order_date!.localeCompare(a.order_date!));
+          const prev = cands[0] ?? null;
+          if (prev) {
+            const gap = dayNum(l.order_date!) - dayNum(prev.order_date!);
+            const days = typeof iv.days === "function" ? iv.days([]) : iv.days;
+            if (gap > 0 && gap < days) out.push(mk(l, `LAB_INTERVAL_${iv.id}`, "LOW", `Khoảng cách ngày y lệnh ${gap} ngày (< ${days} ngày) giữa hai lần tiêm; ${sd ? `bên mắt ${sd === "R" ? "phải" : "trái"} theo tên dịch vụ` : "KHÔNG xác định được bên mắt (XML không có trường riêng) nên chưa loại trừ được tiêm hai mắt khác nhau"}. Chỉ sàng lọc theo hướng dẫn sử dụng (không phải điều kiện thanh toán BHYT): CẦN ĐỐI CHIẾU bên mắt, hồ sơ và chỉ định; không kết luận, không tính tiền.`, null));
+          }
+          lastBySide.set(sd ?? "?", l);
+          continue;
+        }
         const sameCase = !!last && last.case_ref.toLowerCase() === l.case_ref.toLowerCase();
         if (last && (iv.across === "case" || !sameCase)) {
           const gap = dayNum(l.order_date!) - dayNum(last.order_date!);

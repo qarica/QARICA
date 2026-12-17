@@ -16,5 +16,7 @@ export const DRUG_GRADE_RULES: DrugGradeRule[] = [
   ...["bevacizumab", "cetuximab", "trastuzumab"].map((key) => ({ key, label: key, grades: ["DB", "I"] as Grade[], except: "bệnh viện chuyên khoa ung bướu hạng II" })),
   { key: "besifloxacin", label: "besifloxacin", grades: ["DB", "I"], except: "bệnh viện chuyên khoa mắt hạng II" },
   { key: "dinoproston", label: "dinoproston", grades: ["DB", "I"], except: "bệnh viện chuyên khoa sản hạng II" },
+  // VBHN 15/VBHN-BYT STT 82, 83 (đọc trực tiếp 17/12/2026): loãng xương, chỉ tại Bệnh viện Lão khoa Trung ương và khoa cơ xương khớp của bệnh viện hạng đặc biệt, hạng I. Khoa cơ xương khớp chưa kiểm (không có trường khoa chuẩn).
+  { key: "alendronat", label: "alendronat", grades: ["DB", "I"], except: "Bệnh viện Lão khoa Trung ương; ở hạng đặc biệt/I chỉ khi dùng tại khoa cơ xương khớp — khoa chưa được kiểm" },
   { key: "tocilizumab", label: "tocilizumab", grades: ["DB", "I"], except: "khoa cơ xương khớp của bệnh viện hạng II" },
 ];

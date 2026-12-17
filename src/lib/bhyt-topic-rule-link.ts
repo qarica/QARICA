@@ -172,6 +172,7 @@ export const REJECTED_CANDIDATES: Record<string, { rules: string[]; why: string 
   "thuoc vitamin k1 trong de thuong mo lay thai": { rules: ["DRUG_CONTRA_VITAMIN_3B_IN_MALIGNANCY"], why: "Vitamin K1 đẻ thường ≠ chống chỉ định Vitamin 3B" },
 };
 
+const NOTE_HDSD = "Căn cứ của quy tắc là hướng dẫn sử dụng (khuyến cáo liều/khoảng cách/chống chỉ định), KHÔNG phải điều kiện thanh toán BHYT: quy tắc chỉ cảnh báo cần đối chiếu, không đủ căn cứ để giảm trừ như chuyên đề nêu; không tính tiền.";
 const NOTE_DRUG = "Quy tắc kiểm theo chẩn đoán ICD/điều kiện của hoạt chất; căn cứ là TT 20/2022/hướng dẫn sử dụng chưa đối chiếu điều khoản bản chính (REVIEW_REQUIRED) và chưa kiểm các điều kiện khác của chuyên đề (liều, thời gian, hạng BV, tương tác).";
 export const CURATED_LINKS_CONFIRMED: Record<string, Curated> = {
   // Thuốc (đợt 5): liên kết chuyên đề ↔ quy tắc thuốc/khoảng cách đã có (khớp hoạt chất/điều kiện); PARTIAL khi căn cứ HDSD/Dược thư chưa đối chiếu bản chính, FULL khi điều kiện khớp trực tiếp (vẫn chưa LEGAL_VERIFIED).
@@ -183,16 +184,16 @@ export const CURATED_LINKS_CONFIRMED: Record<string, Curated> = {
   "thuoc diacerein": { rules: [c("DRUG_CONTRA_DIACEREIN_OUT_OF_SCOPE", "PARTIAL", NOTE_DRUG), c("DRUG_AGE_MAX_DIACEREIN", "PARTIAL", NOTE_DRUG)] },
   "thuoc khang sinh ngoai tru cap nhieu dot": { rules: [c("DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE", "PARTIAL", NOTE_DRUG)] },
   "thuoc co dieu kien thuoc diacerein sai chi dinh": { rules: [c("DRUG_CONTRA_DIACEREIN_OUT_OF_SCOPE", "PARTIAL", NOTE_DRUG), c("DRUG_AGE_MAX_DIACEREIN", "PARTIAL", NOTE_DRUG)] },
-  "thuoc meglumin natri succinat ten thuong mai reamberin": { rules: [c("DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS", "FULL")] },
+  "thuoc meglumin natri succinat ten thuong mai reamberin": { rules: [c("DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS", "PARTIAL", NOTE_HDSD)] },
   "thuoc te me trong co cau phau thuat thu thuat": { rules: [c("LAB_PAIR_ANESTHETIC_IN_SURGERY_PRICE", "PARTIAL", NOTE_DRUG)] },
   "thuoc silymarin sai chi dinh": { rules: [c("DRUG_INDIC_SILYMARIN_NOT_LIVER", "PARTIAL", NOTE_DRUG)] },
   "thuoc tadimax": { rules: [c("DRUG_INDIC_PROSTATE_HERBAL_NOT_BPH", "PARTIAL", NOTE_DRUG)] },
   "thuoc phalintop": { rules: [c("DRUG_CONTRA_PHALINTOP_DIABETES_CONTRAINDICATED", "PARTIAL", NOTE_DRUG)] },
-  "thuoc colistin thanh toan trong truong hop chong chi dinh": { rules: [c("DRUG_AGE_COLISTIN_UNDER_2_MONTHS", "FULL")] },
+  "thuoc colistin thanh toan trong truong hop chong chi dinh": { rules: [c("DRUG_AGE_COLISTIN_UNDER_2_MONTHS", "PARTIAL", NOTE_HDSD)] },
   "thuoc tioga vd 29 197 18": { rules: [c("DRUG_CONTRA_TIOGA_CONTRAINDICATED", "PARTIAL", NOTE_DRUG)] },
   "thuoc diclophenac": { rules: [c("DRUG_CONTRA_DICLOFENAC_CONTRAINDICATED", "PARTIAL", NOTE_DRUG)] },
   "thanh toan thuoc melanov m so dang ky vn 20575 17 khong dung voi to huong dan su dung trong ho so dang ky thuoc da duoc bo y te cap phep": { rules: [c("DRUG_CONTRA_MELANOV_RENAL_CONTRAINDICATED", "PARTIAL", NOTE_DRUG)] },
-  "thuoc lucentis su dung tan suat cao": { rules: [c("LAB_INTERVAL_RANIBIZUMAB_28D", "FULL")] },
+  "thuoc lucentis su dung tan suat cao": { rules: [c("LAB_INTERVAL_RANIBIZUMAB_28D", "PARTIAL", NOTE_HDSD)] },
   "thuoc mycophenolate": { rules: [c("DRUG_INDIC_MYCOPHENOLATE_NOT_TRANSPLANT", "PARTIAL", NOTE_DRUG)] },
   "thanh toan chi phi thuoc tioga vd 29197 18 khong dung voi to huong dan su dung trong ho so dang ky thuoc da duoc bo y te cap phep": { rules: [c("DRUG_CONTRA_TIOGA_CONTRAINDICATED", "PARTIAL", NOTE_DRUG)] },
   "thanh toan thuoc co hoat chat sylimarin ma thuoc 40 751 thuoc silygamma carsil 90mg fynkhepar khong dung voi to huong dan su dung trong ho so dang ky thuoc da duoc bo y te cap phep": { rules: [c("DRUG_INDIC_SILYMARIN_NOT_LIVER", "PARTIAL", NOTE_DRUG)] },
@@ -214,8 +215,8 @@ export const CURATED_LINKS_CONFIRMED: Record<string, Curated> = {
   "meloxicam can cu to hdsd duoc thu meloxicam lieu dung toi da la 15mg ngay": { rules: [c("DRUG_DOSE_OVER_LABEL_MAX", "PARTIAL", NOTE_DRUG)] },
   "pregabalin can cu duoc thu to hdsd pregabalin duoc chi dinh trong dieu tri ho tro trong dong kinh cuc bo dieu tri dau do viem cac day than kinh ngoai bien dau": { rules: [c("DRUG_INDIC_GABAPENTIN_PREGABALIN_OUT_OF_SCOPE", "PARTIAL", NOTE_DRUG)] },
   "thanh toan thuoc melanov m so dang ky vn 20575 17 chi dinh su dung khong dung to huong dan su dung ve chong chi dinh": { rules: [c("DRUG_CONTRA_MELANOV_RENAL_CONTRAINDICATED", "PARTIAL", NOTE_DRUG)] },
-  "thuoc palonosetron": { rules: [c("LAB_INTERVAL_PALONOSETRON_7D", "FULL")] },
-  "thuoc co dieu kien thuoc palonosetron": { rules: [c("LAB_INTERVAL_PALONOSETRON_7D", "FULL")] },
+  "thuoc palonosetron": { rules: [c("LAB_INTERVAL_PALONOSETRON_7D", "PARTIAL", NOTE_HDSD)] },
+  "thuoc co dieu kien thuoc palonosetron": { rules: [c("LAB_INTERVAL_PALONOSETRON_7D", "PARTIAL", NOTE_HDSD)] },
   "thuoc diacerein sai chi dinh": { rules: [c("DRUG_CONTRA_DIACEREIN_OUT_OF_SCOPE", "PARTIAL", NOTE_DRUG), c("DRUG_AGE_MAX_DIACEREIN", "PARTIAL", NOTE_DRUG)] },
   "thuoc goldcefo sai chi dinh": { rules: [c("DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION", "PARTIAL", NOTE_DRUG)] },
   "thuoc co dieu kien thuoc goldcefo sai chi dinh": { rules: [c("DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION", "PARTIAL", NOTE_DRUG)] },
@@ -236,7 +237,7 @@ export const CURATED_LINKS_CONFIRMED: Record<string, Curated> = {
   "thuoc citicholin tiem thuoc gliatilin choline alfoscerate thuoc cerebrolysin concentrate nhom hoat chat peptid tiem choline alfroscerat tiem panax notoginseng saponins tiem uong": { rules: [c("DRUG_INDIC_PEPTIDE_NEURO_OUT_OF_SCOPE", "PARTIAL", NOTE_DRUG)] },
   "flunarizine hydrochloride sibelium": { rules: [c("DRUG_INDIC_FLUNARIZINE_NOT_MIGRAINE", "PARTIAL", "Đã đối chiếu VBHN 15/VBHN-BYT (2024) STT 344: dự phòng cơn đau nửa đầu khi các biện pháp điều trị khác không có hiệu quả. Quy tắc kiểm theo ICD; CHƯA kiểm điều kiện \"biện pháp khác không hiệu quả\" (không có trong XML).")] },
   "mecobalamin": { rules: [c("DRUG_INDIC_GALANMER_NOT_B12_ANEMIA", "PARTIAL", NOTE_DRUG)] },
-  "alendronat natri cholecalciferol vitamin d3 fosamax plus hop 4 vien 70mg 2800iu": { rules: [c("DRUG_INDIC_ALENDRONATE_NOT_OSTEOPOROSIS", "PARTIAL", "Đã đối chiếu VBHN 15/VBHN-BYT (2024) STT 82/83: Quỹ BHYT thanh toán điều trị loãng xương, chỉ sử dụng tại Bệnh viện Lão khoa TW và khoa cơ xương khớp của bệnh viện hạng đặc biệt, hạng I. Quy tắc kiểm theo ICD; CHƯA kiểm điều kiện hạng bệnh viện/khoa sử dụng.")] },
+  "alendronat natri cholecalciferol vitamin d3 fosamax plus hop 4 vien 70mg 2800iu": { rules: [c("DRUG_INDIC_ALENDRONATE_NOT_OSTEOPOROSIS", "PARTIAL", "Đã đối chiếu VBHN 15/VBHN-BYT (2024) STT 82/83: Quỹ BHYT thanh toán điều trị loãng xương, chỉ sử dụng tại Bệnh viện Lão khoa TW và khoa cơ xương khớp của bệnh viện hạng đặc biệt, hạng I. Quy tắc kiểm theo ICD; hạng bệnh viện được kiểm bởi REF_DRUG_GRADE_CONDITION (cần khai báo hạng của cơ sở), khoa cơ xương khớp CHƯA kiểm."), c("REF_DRUG_GRADE_CONDITION", "PARTIAL", "VBHN 15 STT 82/83: chỉ Bệnh viện Lão khoa TW và hạng đặc biệt/I (khoa cơ xương khớp); quy tắc kiểm hạng bệnh viện khi cơ sở đã khai báo hạng.")] },
   "tamiflu oseltamivir": { rules: [c("DRUG_INDIC_OSELTAMIVIR_NOT_INFLUENZA", "PARTIAL", NOTE_DRUG)] },
   "calci 3 methyl 2 oxovalerat calci 4 methyl 2 oxovalerat calci 2 oxo 3 phenylpropionat calci 3 methyl 2 oxobutyrat calci dl 2 hydroxy 4 methylthiobutyrat l lysin acetat l threonin l tryptopha": { rules: [c("DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL", "PARTIAL", NOTE_DRUG)] },
   "nhu dich lipid": { rules: [c("DRUG_PAY_RATIO_OVER_CAP", "PARTIAL", NOTE_DRUG)] },
