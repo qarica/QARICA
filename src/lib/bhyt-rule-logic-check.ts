@@ -12,7 +12,7 @@ export type LogicCheck = { status: "FULL" | "PARTIAL"; checked_at: string; gaps:
 const D = "2026-12-17";
 const RULE_LOGIC_CHECK_BASE: Record<string, LogicCheck> = {
   DVKT_COGNITIVE_TRAINING_OVER_CAP: { status: "FULL", checked_at: D, gaps: "" },
-  DVKT_ADL_TRAINING_OVER_CAP: { status: "FULL", checked_at: D, gaps: "" },
+  DVKT_ADL_TRAINING_OVER_CAP: { status: "PARTIAL", checked_at: D, gaps: "Mục 27: tối đa 10 lần/đợt và không quá 02 DVKT/ngày. Mã đếm số MÃ dịch vụ khác nhau mỗi ngày; chưa xác minh trường hợp một mã làm nhiều lần/ngày (kiểm toán g6, 17/12/2026) — hạ từ FULL cho đến khi đối chiếu số lượng." },
   DVKT_JOINT_INJECTION_OVER_CASE_CAP: { status: "PARTIAL", checked_at: D, gaps: "Một hồ sơ được xem là một đợt (cần xác minh); vị trí/bên lấy từ tên dịch vụ, không rõ bên → chưa đánh giá được; thiếu mã người bệnh/ngày → chưa đánh giá được 3 đợt/12 tháng." },
   LAB_PROCALCITONIN_OVER_ONCE_PER_DAY: { status: "PARTIAL", checked_at: D, gaps: "Dòng thiếu mã người bệnh chỉ xét trong hồ sơ của nó; không phân biệt được sốc nhiễm trùng/nhiễm trùng nặng ngoài mã ICD; chưa đánh giá điều kiện PCT ≤ 2 lần giá trị tham chiếu (file không có giá trị tham chiếu); mục đích theo dõi điều trị cần hồ sơ." },
   LAB_NEED_BODY_PLETHYSMOGRAPHY_NO_DX: { status: "PARTIAL", checked_at: D, gaps: "Ánh xạ ICD là của QARICA; chỉ định d/đ/e xét thêm theo tên dịch vụ phẫu thuật cùng ca; mức độ tổn thương phổi kẽ cần hồ sơ." },

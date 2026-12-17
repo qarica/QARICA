@@ -282,7 +282,7 @@ export const CASE_CAP_RULES = [
   { code: "DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP", label: "Nẹp AFO/FO/giày chỉnh hình đái tháo đường/nẹp sau bỏng — vượt 01 lần/lần đầu sử dụng", cap: 1, name: /^(?:ky thuat )?su dung (?:nep co ban chan|nep ban chan|giay,? nep chinh hinh dieu tri benh ly ban chan cua nguoi benh dai thao duong|nep chinh hinh tu the (?:co|chan,? tay) cho benh nhan sau bong)\b/, topic: "DM2.30-34" },
   { code: "DVKT_ORTHOSIS_PER_COURSE_OVER_CAP", label: "Áo nẹp/giày nẹp/nẹp WHO/SWASH — vượt 01 lần/đợt điều trị", cap: 1, name: /^(?:ky thuat )?su dung (?:ao nep chinh hinh cot song|giay,? nep chinh hinh dieu tri cac di tat ban chan|nep co ban tay who|nep dang khop hang)/, topic: "DM2.20-24" },
   { code: "DVKT_ADL_TRAINING_OVER_CAP", label: "Tập ADL với dụng cụ trợ giúp — vượt 10 lần/đợt điều trị", cap: 10, name: /^tap cac chuc nang sinh hoat hang ngay adl/, topic: "DM2.27" },
-  { code: "DVKT_COGNITIVE_TRAINING_OVER_CAP", label: "Tập tri giác và nhận thức — vượt 15 lần/lượt KCB", cap: 15, name: /^tap tri giac va nhan thuc\b/, topic: "DM2.26" },
+  { code: "DVKT_COGNITIVE_TRAINING_OVER_CAP", label: "Tập tri giác và nhận thức — vượt 10 lần/lượt KCB (từ đủ 6 tuổi) hoặc 15 lần (dưới 6 tuổi)", cap: 15, name: /^tap tri giac va nhan thuc\b/, topic: "DM2.26" },
 ] as const;
 
 // Chỉ đo độ đầy đủ dữ liệu đối chiếu ở cùng ca. Không kết luận chỉ định hoặc tiền.
@@ -325,7 +325,7 @@ export const DVKT_RULE_CODES = { ...Object.fromEntries(PAIR_RULES.map((r) => [`D
   DVKT_JOINT_INJECTION_OVER_CASE_CAP: "Tiêm khớp/gân — xác minh số vị trí và số đợt",
   DVKT_ORTHOSIS_PER_COURSE_OVER_CAP: "Áo nẹp/giày nẹp/nẹp WHO/SWASH — vượt 01 lần/đợt điều trị",
   DVKT_ADL_TRAINING_OVER_CAP: "Tập ADL với dụng cụ trợ giúp — vượt 10 lần/đợt điều trị",
-  DVKT_COGNITIVE_TRAINING_OVER_CAP: "Tập tri giác và nhận thức — vượt 15 lần/lượt KCB",
+  DVKT_COGNITIVE_TRAINING_OVER_CAP: "Tập tri giác và nhận thức — vượt 10 lần/lượt KCB (từ đủ 6 tuổi) hoặc 15 lần (dưới 6 tuổi)",
   DVKT_WHEELCHAIR_TRAINING_OVER_CAP: "Tập sử dụng và điều khiển xe lăn — vượt 03 lần/lần đầu sử dụng",
   DVKT_ORTHOSIS_MULTI_JOINT_OVER_CAP: "Nẹp HKAFO/KAPHO — vượt 03 lần/lần đầu sử dụng",
   DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP: "Nẹp AFO/FO/giày chỉnh hình đái tháo đường/nẹp sau bỏng — vượt 01 lần/lần đầu sử dụng",
