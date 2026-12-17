@@ -127,27 +127,31 @@ describe("lượt liên người bệnh chia theo họ quy tắc — không còn
   it("tổng các lượt chia theo người = một lần chạy toàn file, kể cả khi mỗi lượt rất nhỏ và khi đảo thứ tự dòng", () => {
     const whole = count([header, ...body]);
     expect(whole.length).toBeGreaterThan(0);
-    // Ngân sách phần thân tính theo UTF-8, gồm dấu phân cách từng dòng.
+    // Ngân sách request tính cả tiêu đề; kích thước từng nhóm gồm dấu phân cách dòng.
     const encoder = new TextEncoder();
     const sizes = new Map<unknown, number>();
     for (const row of body) sizes.set(row[5], (sizes.get(row[5]) ?? 0) + encoder.encode(JSON.stringify(row)).byteLength + 1);
     const minimum = Math.max(...sizes.values());
-    const small = buildCrossRequests(chunkRows([header, ...body]), { maxBytes: 200 });
-    expect(minimum).toBeGreaterThan(200);
-    expect(small.skipped.filter(r => r.family === "staff")).toHaveLength([...sizes.values()].filter(size => size > 200).length);
+    const headerBytes = encoder.encode(JSON.stringify([header])).byteLength;
+    const bodyBudget = 200;
+    const small = buildCrossRequests(chunkRows([header, ...body]), { maxBytes: bodyBudget + headerBytes });
+    expect(minimum).toBeGreaterThan(bodyBudget);
+    expect(small.requests.every(r => encoder.encode(JSON.stringify(r.rows)).byteLength <= bodyBudget + headerBytes)).toBe(true);
+    expect(small.skipped.filter(r => r.family === "staff")).toHaveLength([...sizes.values()].filter(size => size > bodyBudget).length);
     const kept = small.requests.filter(r => r.family === "staff").flatMap(r => count(r.rows));
-    expect(kept.sort()).toEqual(count([header, ...body.filter(row => sizes.get(row[5])! <= 200)]));
-    for (const maxBytes of [minimum, 600, 5000, 3_500_000]) {
+    expect(kept.sort()).toEqual(count([header, ...body.filter(row => sizes.get(row[5])! <= bodyBudget)]));
+    for (const maxBytes of [minimum + headerBytes, 600, 5000, 3_500_000]) {
       for (const rows of [body, [...body].reverse()]) {
         const chunks = chunkRows([header, ...rows], { maxRows: 7 });
         const { requests, skipped } = buildCrossRequests(chunks, { maxBytes });
         expect(skipped).toEqual([]);
         const staffReqs = requests.filter((r) => r.family === "staff");
+        expect(staffReqs.every(r => encoder.encode(JSON.stringify(r.rows)).byteLength <= maxBytes)).toBe(true);
         const union = staffReqs.flatMap((r) => count(r.rows));
         expect([...new Set(union)].sort()).toEqual(whole);
       }
     }
-    expect(buildCrossRequests(chunkRows([header, ...body], { maxRows: 7 }), { maxBytes: 300 }).requests.filter((r) => r.family === "staff").length).toBeGreaterThan(1);
+    expect(buildCrossRequests(chunkRows([header, ...body], { maxRows: 7 }), { maxBytes: 300 + headerBytes }).requests.filter((r) => r.family === "staff").length).toBeGreaterThan(1);
   });
   it("một người có quá nhiều dòng để gửi một lượt → skipped (không bỏ qua âm thầm)", () => {
     const many: unknown[][] = Array.from({ length: 40 }, (_, i) => [`LK${i}`, `BN${i}`, `S${i}`, "Siêu âm", "202603010830", "BS1"]);
