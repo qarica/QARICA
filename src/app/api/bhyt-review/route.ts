@@ -1,4 +1,5 @@
 import { riskTotals } from "@/lib/bhyt-report";
+import { groupByLine, sortLineGroups } from "@/lib/bhyt-line-groups";
 import { NextResponse } from "next/server";
 import { FINDING_SELECT, applyFindingFilters, vnToday, ISSUE_TYPES, RISK_LEVELS, clean, cleanOrNull, isDate, statusSourceOf } from "@/lib/bhyt-review";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
@@ -15,22 +16,44 @@ export async function GET(request: Request) {
   const page = Math.max(1, Number(sp.get("page")) || 1);
   const todayStr = vnToday();
   const applyFilters = (qb: any) => applyFindingFilters(qb, ctx.organizationId, sp, todayStr, ctx.scope);
-  const query = applyFilters(ctx.admin.from("bhyt_review_findings").select(FINDING_SELECT + ",source,rule_code,item_code,item_name,cost_type", { count: "exact" }));
+  const ROW_SELECT = FINDING_SELECT + ",source,rule_code,item_code,item_name,cost_type,line_id,created_at";
   // Xem theo một lô (file): đúng thứ tự dòng như file gốc; các trường hợp khác: mới nhất trước.
   const inBatch = /^[0-9a-f-]{36}$/i.test((sp.get("batch_id") ?? "").trim());
-  const ordered = inBatch ? query.order("source_row_no", { ascending: true, nullsFirst: false }).order("created_at", { ascending: true }) : query.order("review_date", { ascending: false }).order("created_at", { ascending: false });
-  const { data, error, count } = await ordered.order("id").range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  // view=line (mặc định): mỗi dòng file gốc là MỘT dòng trên sổ, gom mọi phát hiện của dòng đó; view=finding: mỗi phát hiện một dòng như trước.
+  const lineView = sp.get("view") !== "finding";
+  let data: any[] | null = null, count: number | null = null;
+  if (!lineView) {
+    const query = applyFilters(ctx.admin.from("bhyt_review_findings").select(ROW_SELECT, { count: "exact" }));
+    const ordered = inBatch ? query.order("source_row_no", { ascending: true, nullsFirst: false }).order("created_at", { ascending: true }) : query.order("review_date", { ascending: false }).order("created_at", { ascending: false });
+    const res = await ordered.order("id").range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+    if (res.error) return NextResponse.json({ error: res.error.message }, { status: 400 });
+    data = res.data; count = res.count;
+  }
   // Tổng số ca/tiền nguy cơ theo đúng bộ lọc hiện tại và theo khoa (đọc đủ các trang).
   const byDept = new Map<string, { count: number; amount: number }>();
   let totalAmount = 0, totalCount = 0; const allRows: { case_ref: string | null; rule_code: string | null; amount_at_risk: number | null }[] = [];
+  const keyRows: any[] = [];
   for (let from = 0; ; from += 1000) {
-    const { data: part, error: e2 } = await applyFilters(ctx.admin.from("bhyt_review_findings").select("department_id,amount_at_risk,case_ref,rule_code")).order("id").range(from, from + 999);
+    const { data: part, error: e2 } = await applyFilters(ctx.admin.from("bhyt_review_findings").select("department_id,amount_at_risk,case_ref,rule_code,id,batch_id,line_id,item_code,review_date,source_row_no,created_at")).order("id").range(from, from + 999);
     if (e2) return NextResponse.json({ error: e2.message }, { status: 400 });
-    for (const r of (part ?? []) as any[]) { const k = r.department_id ?? ""; const e = byDept.get(k) ?? { count: 0, amount: 0 }; e.count++; e.amount += r.amount_at_risk ?? 0; byDept.set(k, e); allRows.push({ case_ref: r.case_ref ?? null, rule_code: r.rule_code ?? null, amount_at_risk: r.amount_at_risk ?? null }); totalAmount += r.amount_at_risk ?? 0; totalCount++; }
+    for (const r of (part ?? []) as any[]) { const k = r.department_id ?? ""; const e = byDept.get(k) ?? { count: 0, amount: 0 }; e.count++; e.amount += r.amount_at_risk ?? 0; byDept.set(k, e); allRows.push({ case_ref: r.case_ref ?? null, rule_code: r.rule_code ?? null, amount_at_risk: r.amount_at_risk ?? null }); totalAmount += r.amount_at_risk ?? 0; totalCount++; keyRows.push(r); }
     if ((part ?? []).length < 1000) break;
   }
-  const filteredTotals = { count: totalCount, amount: totalAmount, ...(() => { const t = riskTotals(allRows); return { overlap_amount: t.overlap_amount, amount_distinct: t.amount_distinct, overlap_cases: t.overlap_cases }; })(), by_department: [...byDept.entries()].map(([department_id, v]) => ({ department_id: department_id || null, ...v })).sort((x, y) => y.amount - x.amount) };
+  // Theo dòng: gom toàn bộ tập đang lọc theo dòng file gốc, xếp thứ tự, cắt trang theo DÒNG rồi mới đọc đủ nội dung các phát hiện của trang.
+  const lineGroups = sortLineGroups(groupByLine(keyRows), inBatch);
+  if (lineView) {
+    const pageGroups = lineGroups.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+    const pageIds = pageGroups.flatMap((g) => g.rows.map((r) => r.id as string));
+    const full = new Map<string, any>();
+    for (let i = 0; i < pageIds.length; i += 200) {
+      const { data: part, error: e4 } = await ctx.admin.from("bhyt_review_findings").select(ROW_SELECT).eq("organization_id", ctx.organizationId).in("id", pageIds.slice(i, i + 200));
+      if (e4) return NextResponse.json({ error: e4.message }, { status: 400 });
+      for (const r of (part ?? []) as any[]) full.set(r.id, r);
+    }
+    data = pageIds.map((id) => full.get(id)).filter(Boolean);
+    count = lineGroups.length;
+  }
+  const filteredTotals = { count: totalCount, lines: lineGroups.length, amount: totalAmount, ...(() => { const t = riskTotals(allRows); return { overlap_amount: t.overlap_amount, amount_distinct: t.amount_distinct, overlap_cases: t.overlap_cases }; })(), by_department: [...byDept.entries()].map(([department_id, v]) => ({ department_id: department_id || null, ...v })).sort((x, y) => y.amount - x.amount) };
   // "Việc hôm nay": đếm nhanh các nhóm việc cần người xử lý (mỗi nhóm bấm vào là lọc đúng nhóm đó).
   const countWhere = async (build: (qb: any) => any) => { const { count: c } = await build(applyFindingFilters(ctx.admin.from("bhyt_review_findings").select("id", { count: "exact", head: true }), ctx.organizationId, new URLSearchParams(), todayStr, ctx.scope)); return c ?? 0; };
   const [tInsurer, tHigh, tExplained, tNew, tOverdue] = await Promise.all([
@@ -93,7 +116,7 @@ export async function GET(request: Request) {
       }
     }
   }
-  return NextResponse.json({ ok: true, findings, total: count ?? 0, filtered: filteredTotals, page, pageSize: PAGE_SIZE, summary: summary.data, scope: { all: ctx.scope.all }, today, by_staff: byStaff.data ?? [], people });
+  return NextResponse.json({ ok: true, findings, total: count ?? 0, view: lineView ? "line" : "finding", filtered: filteredTotals, page, pageSize: PAGE_SIZE, summary: summary.data, scope: { all: ctx.scope.all }, today, by_staff: byStaff.data ?? [], people });
 }
 
 // Ghi nhận tay một ca nghi sai lệch (khi rà soát trực tiếp trên HIS).

@@ -1,4 +1,5 @@
 import { overlapCaseSet } from "@/lib/bhyt-report";
+import { groupByLine, lineAmount, lineRisk, lineRowNo, sortLineGroups } from "@/lib/bhyt-line-groups";
 import { NextResponse } from "next/server";
 import { FINDING_SELECT, ISSUE_LABEL, RISK_LABEL, STATUS_LABEL, applyFindingFilters, vnToday } from "@/lib/bhyt-review";
 import { bhytApiContext } from "@/lib/bhyt-review-server";
@@ -18,7 +19,7 @@ export async function GET(request: Request) {
   const rows: (string | number)[][] = [["Dòng trong file", "Lỗi gì", "Cần làm", "Khoa", "Ngày", "Mã ca (MA_LK)", "Mã người bệnh (MA_BN)", "Mã dịch vụ", "Tên dịch vụ", "Sai lệch", "Nội dung", "Mức nguy cơ", "Tiền nguy cơ (tham khảo)", "Chồng lấn BHXH/hệ thống", "Trạng thái", "Hạn trả lời", "Ghi chú xử lý", "Nguồn file tải lên"]];
   const rawFindings: any[] = [];
   for (let from = 0; from <= 30000; from += 1000) {
-    const base = applyFindingFilters(ctx.admin.from("bhyt_review_findings").select(FINDING_SELECT + ",item_name,item_code,rule_code"), ctx.organizationId, sp, vnToday(), ctx.scope);
+    const base = applyFindingFilters(ctx.admin.from("bhyt_review_findings").select(FINDING_SELECT + ",item_name,item_code,rule_code,line_id,created_at"), ctx.organizationId, sp, vnToday(), ctx.scope);
     const { data, error } = await (inBatch ? base.order("source_row_no", { nullsFirst: false }).order("id") : base.order("department_id", { nullsFirst: false }).order("review_date").order("id")).range(from, from + 999);
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
     if (from === 30000 && data?.length) {
@@ -34,5 +35,25 @@ export async function GET(request: Request) {
     const ov = overlapCaseSet(rawFindings);
     rawFindings.forEach((f, i) => { const r = rows[i + 1]; r[ovIdx] = ov.has(String(f.case_ref ?? "").toLowerCase()) ? "Có thể chồng lấn — đối chiếu, không cộng" : "" });
   }
-  return xlsxResponse(rows, `bhyt-ca-${vnToday()}.xlsx`, "Ca rà soát");
+  if (sp.get("view") === "finding") return xlsxResponse(rows, `bhyt-ca-${vnToday()}.xlsx`, "Ca rà soát");
+  // Mặc định: mỗi dòng file gốc một dòng Excel, các phát hiện của dòng đánh số 1, 2, 3… trong cùng ô.
+  const ov = overlapCaseSet(rawFindings);
+  const out: (string | number)[][] = [["Dòng trong file", "Khoa", "Ngày", "Mã ca (MA_LK)", "Mã người bệnh (MA_BN)", "Mã dịch vụ", "Tên dịch vụ", "Số phát hiện", "Lỗi gì", "Nội dung", "Cần làm", "Mức nguy cơ cao nhất", "Tiền nguy cơ (lớn nhất trong dòng, tham khảo)", "Chồng lấn BHXH/hệ thống", "Trạng thái", "Hạn trả lời", "Ghi chú xử lý", "Nguồn file tải lên"]];
+  const uniq = (xs: (string | null | undefined)[]) => [...new Set(xs.map((x) => String(x ?? "").trim()).filter(Boolean))];
+  const numbered = (xs: string[]) => (xs.length > 1 ? xs.map((x, i) => `${i + 1}. ${x}`) : xs).join("\n");
+  for (const g of sortLineGroups(groupByLine(rawFindings), inBatch)) {
+    const f = g.rows[0];
+    const guides = g.rows.map((r) => caseGuide(r.rule_code, r.source_file));
+    const risk = lineRisk(g.rows);
+    out.push([
+      lineRowNo(g.rows), deptName.get(f.department_id) ?? "Chưa gắn khoa", f.review_date, f.case_ref, f.patient_code, f.item_code, f.item_name, g.rows.length,
+      numbered(g.rows.map((r, i) => guides[i]?.title ?? r.rule_code ?? "")),
+      numbered(g.rows.map((r) => (String(r.rule_code ?? "").startsWith("BHXH_") ? "" : String(r.description ?? "")))),
+      numbered(uniq(guides.map((x) => x?.todo))),
+      (RISK_LABEL as Record<string, string>)[risk] ?? risk, lineAmount(g.rows), ov.has(String(f.case_ref ?? "").toLowerCase()) ? "Có thể chồng lấn — đối chiếu, không cộng" : "",
+      uniq(g.rows.map((r) => (STATUS_LABEL as Record<string, string>)[r.status] ?? r.status)).join("; "),
+      uniq(g.rows.map((r) => r.due_date)).join("; "), uniq(g.rows.map((r) => r.resolution_note)).join("\n"), ctx.scope.all ? f.source_file : null,
+    ].map(cell));
+  }
+  return xlsxResponse(out, `bhyt-dong-${vnToday()}.xlsx`, "Dòng rà soát");
 }

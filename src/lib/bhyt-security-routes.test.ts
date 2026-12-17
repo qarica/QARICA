@@ -19,6 +19,7 @@ const EXPECTED: Record<string, Record<string, Perm>> = {
   "bulk/route.ts": { POST: "bhyt_review.manage" },
   "dashboard/route.ts": { GET: "bhyt_review.view" },
   "department-codes/route.ts": { GET: "bhyt_review.view", PUT: "bhyt_review.manage" },
+  "explain-file/route.ts": { GET: "bhyt_review.view" },
   "export/route.ts": { GET: "bhyt_review.view" },
   "import/route.ts": { POST: "bhyt_review.manage" },
   "limits/route.ts": { GET: "bhyt_review.view", PUT: "bhyt_review.manage" },
@@ -147,7 +148,7 @@ describe("BHYT API: tenant (organization) isolation", () => {
   it("finding queries go through applyFindingFilters which pins organization_id first", () => {
     const lib = fs.readFileSync(path.join(process.cwd(), "src/lib/bhyt-review.ts"), "utf8");
     expect(lib).toMatch(/export function applyFindingFilters\(qb: any, organizationId: string[\s\S]{0,400}?qb = qb\.eq\("organization_id", organizationId\);/);
-    for (const rel of ["export/route.ts", "report/route.ts", "lookup/route.ts", "bulk/route.ts"]) expect(src(rel), rel).toContain("applyFindingFilters(");
+    for (const rel of ["export/route.ts", "explain-file/route.ts", "report/route.ts", "lookup/route.ts", "bulk/route.ts"]) expect(src(rel), rel).toContain("applyFindingFilters(");
     expect(src("route.ts")).toContain("applyFindingFilters(");
   });
 
