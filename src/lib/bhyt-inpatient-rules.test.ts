@@ -79,6 +79,14 @@ describe("PL1 tiền khám", () => {
     const lines = [exam({ admit_at: "2026-12-10T08:00" }), bed({ department: "Khoa Hồi sức cấp cứu", admit_at: "2026-12-10T08:00" })];
     expect(rules(lines)).toContain("EXAM_EMERGENCY_ADMIT");
   });
+  it("khám cấp cứu: không kết luận vi phạm, không tính tiền; ghi tại khoa khám bệnh thì không gắn cờ (TT 39/2024 Điều 4b khoản 1)", () => {
+    const bedEr = bed({ department: "Khoa Hồi sức cấp cứu", admit_at: "2026-12-10T08:00" });
+    const f = run([exam({ admit_at: "2026-12-10T08:00" }), bedEr]).filter((x) => x.rule_code === "EXAM_EMERGENCY_ADMIT");
+    expect(f).toHaveLength(1);
+    expect(f[0].amount_at_risk).toBeNull();
+    expect(f[0].description).toContain("CẦN ĐỐI CHIẾU");
+    expect(rules([exam({ admit_at: "2026-12-10T08:00", department: "Khoa Khám bệnh" }), bedEr])).not.toContain("EXAM_EMERGENCY_ADMIT");
+  });
   it("khám tại khoa lâm sàng nội trú", () => {
     const lines = [exam({ department: "Khoa Nội", order_date: "2026-12-11" }), bed({ department: "Khoa Nội", admit_at: "2026-12-10T08:00" })];
     expect(rules(lines)).toContain("EXAM_IN_INPATIENT_WARD");

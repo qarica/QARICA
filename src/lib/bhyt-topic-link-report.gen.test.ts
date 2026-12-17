@@ -15,7 +15,7 @@ describe.skipIf(!process.env.TOPIC_JSON)("sinh báo cáo liên kết chuyên đ�
     const sum = summarize(linked);
     const byGroup = new Map<string, Record<string, number>>();
     rows.forEach((r, i) => { const g = r.g ?? "(không nhóm)"; const m = byGroup.get(g) ?? {}; m[linked[i].status] = (m[linked[i].status] ?? 0) + 1; byGroup.set(g, m); });
-    const out: string[] = ["# Liên kết 1.062 chuyên đề ↔ catalog quy tắc (linkTopics)", "", `Tổng ${sum.total}; cụm trùng nội dung ${sum.duplicate_clusters} (${sum.duplicate_topics} chuyên đề). Ứng viên tự động CHƯA phải xác nhận.`, "", "| Trạng thái | Số |", "|---|---|"];
+    const out: string[] = ["# Liên kết chuyên đề ↔ catalog quy tắc (linkTopics)", "", `Tổng ${sum.total}; cụm trùng nội dung ${sum.duplicate_clusters} (${sum.duplicate_topics} chuyên đề). Ứng viên tự động CHƯA phải xác nhận.`, "", "| Trạng thái | Số |", "|---|---|"];
     for (const [k, v] of Object.entries(sum.by_status)) out.push(`| ${k} — ${TOPIC_LINK_STATUS_LABEL[k as keyof typeof TOPIC_LINK_STATUS_LABEL]} | ${v} |`);
     out.push("", "## Theo nhóm", "", "| Nhóm | " + Object.keys(sum.by_status).join(" | ") + " |", "|---|" + Object.keys(sum.by_status).map(() => "---").join("|") + "|");
     for (const [g, m] of [...byGroup].sort()) out.push(`| ${g} | ` + Object.keys(sum.by_status).map((s) => m[s] ?? 0).join(" | ") + " |");
