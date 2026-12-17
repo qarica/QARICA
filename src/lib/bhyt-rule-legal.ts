@@ -100,7 +100,7 @@ export const RULE_LEGAL: Record<string, LegalBasis[]> = {
     { kind: "LAW", verification: "PARTIAL", source: TT20, clause: "Phụ lục I, Tacrolimus (uống/tiêm): như Mycophenolat; dạng dùng ngoài là mục riêng", effective_from: "2022-12-01", note: "Bản OCR; dạng dùng ngoài được loại khỏi quy tắc." },
   ],
   DRUG_INDIC_IMMUNE_GLOBULIN_OUT_OF_SCOPE: [
-    { kind: "LAW", verification: "PARTIAL", source: TT20, clause: "Phụ lục I, Globulin miễn dịch: ITP kháng corticoid, Guillain-Barré, Kawasaki, suy giảm miễn dịch, tay-chân-miệng nặng, MIS-C; thanh toán 30%", effective_from: "2022-12-01", note: "Tỷ lệ 30% chưa được mô hình hóa." },
+    { kind: "LAW", verification: "PARTIAL", source: TT20, clause: "Phụ lục I, Globulin miễn dịch: ITP kháng corticoid, Guillain-Barré, Kawasaki, suy giảm miễn dịch, tay-chân-miệng nặng, MIS-C; thanh toán 30%", effective_from: "2022-12-01", note: "VBHN 15 STT 810 (ảnh trang gốc, trang 56–57) không nêu tỷ lệ 30% trong phần ghi chú đã đọc; không áp tỷ lệ này. Đã bổ sung nhóm ICD hội chứng giảm tiểu cầu/huyết khối sau vaccine COVID-19 (U12, T88.1 — ánh xạ QARICA)." },
   ],
   VTYT_TOTAL_OVER_45_SALARY: [
     { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Điều 1 khoản 3a: trần 45 tháng lương cơ sở/lần sử dụng DVKT; không áp cho thiết bị có mức thanh toán tại cột 5 Phụ lục 01 TT 04/2017; nhân theo mức hưởng", effective_from: "2025-09-01", note: "HIS không liên kết VTYT→DVKT và không có cột 5 PL01 → chỉ cảnh báo, không quy ra tiền." },
@@ -140,6 +140,57 @@ export const RULE_LEGAL: Record<string, LegalBasis[]> = {
   ],
   LAB_NEED_PULMONARY_VALVE_CONDUIT_NO_DX: [
     { kind: "LAW", verification: "PARTIAL", source: "VBHN 14/VBHN-BYT (TT 04/2017, hợp nhất)", clause: "Phụ lục 01 STT 142: ống van ĐM phổi sinh học — các bệnh lý van/thân ĐM phổi liệt kê", effective_from: "2017-03-14", note: "Đọc văn bản gốc qua OCR; ICD ánh xạ do QARICA suy ra; chưa tính tiền." },
+  ],
+  DRUG_INDIC_GEFITINIB_NOT_NSCLC: [
+    { kind: "LAW", verification: "PARTIAL", source: "VBHN 15/VBHN-BYT (hợp nhất TT 30/2018, 12/2024)", clause: "Phụ lục danh mục thuốc hóa dược, STT 395: Quỹ BHYT thanh toán 50% điều trị ung thư phổi không phải tế bào nhỏ có EGFR dương tính (STT 395).", effective_from: "2024-12-16", note: "Điều kiện đối chiếu trực tiếp ảnh trang gốc; ánh xạ ICD là của QARICA nên giữ PARTIAL. Thay đổi sau 12/2024 chưa đối chiếu; điều kiện lâm sàng/hạng bệnh viện/tỷ lệ không kiểm hết bằng ICD → chỉ cảnh báo, không tính tiền." },
+  ],
+  DRUG_INDIC_IMATINIB_NOT_CML_GIST: [
+    { kind: "LAW", verification: "PARTIAL", source: "VBHN 15/VBHN-BYT (hợp nhất TT 30/2018, 12/2024)", clause: "Phụ lục danh mục thuốc hóa dược, STT 396: Quỹ BHYT thanh toán 80% điều trị bệnh bạch cầu tủy mạn (CML) và u mô đệm dạ dày ruột (GIST) (STT 396).", effective_from: "2024-12-16", note: "Điều kiện đối chiếu trực tiếp ảnh trang gốc; ánh xạ ICD là của QARICA nên giữ PARTIAL. Thay đổi sau 12/2024 chưa đối chiếu; điều kiện lâm sàng/hạng bệnh viện/tỷ lệ không kiểm hết bằng ICD → chỉ cảnh báo, không tính tiền." },
+  ],
+  DRUG_INDIC_NILOTINIB_NOT_CML: [
+    { kind: "LAW", verification: "PARTIAL", source: "VBHN 15/VBHN-BYT (hợp nhất TT 30/2018, 12/2024)", clause: "Phụ lục danh mục thuốc hóa dược, STT 397: Quỹ BHYT thanh toán 80% điều trị CML không dung nạp hoặc kháng với Imatinib (STT 397).", effective_from: "2024-12-16", note: "Điều kiện đối chiếu trực tiếp ảnh trang gốc; ánh xạ ICD là của QARICA nên giữ PARTIAL. Thay đổi sau 12/2024 chưa đối chiếu; điều kiện lâm sàng/hạng bệnh viện/tỷ lệ không kiểm hết bằng ICD → chỉ cảnh báo, không tính tiền." },
+  ],
+  DRUG_INDIC_BENDAMUSTINE_OUT_OF_SCOPE: [
+    { kind: "LAW", verification: "PARTIAL", source: "VBHN 15/VBHN-BYT (hợp nhất TT 30/2018, 12/2024)", clause: "Phụ lục danh mục thuốc hóa dược, STT 347: Quỹ BHYT thanh toán 50% bệnh bạch cầu lympho mạn Binet B/C không phù hợp Fludarabin; u lympho không Hodgkin diễn tiến chậm tiến triển sau Rituximab (STT 347).", effective_from: "2024-12-16", note: "Điều kiện đối chiếu trực tiếp ảnh trang gốc; ánh xạ ICD là của QARICA nên giữ PARTIAL. Thay đổi sau 12/2024 chưa đối chiếu; điều kiện lâm sàng/hạng bệnh viện/tỷ lệ không kiểm hết bằng ICD → chỉ cảnh báo, không tính tiền." },
+  ],
+  DRUG_INDIC_CETUXIMAB_OUT_OF_SCOPE: [
+    { kind: "LAW", verification: "PARTIAL", source: "VBHN 15/VBHN-BYT (hợp nhất TT 30/2018, 12/2024)", clause: "Phụ lục danh mục thuốc hóa dược, STT 393: Quỹ BHYT thanh toán 50% ung thư đại trực tràng di căn RAS tự nhiên; ung thư tế bào vảy vùng đầu cổ (STT 393).", effective_from: "2024-12-16", note: "Điều kiện đối chiếu trực tiếp ảnh trang gốc; ánh xạ ICD là của QARICA nên giữ PARTIAL. Thay đổi sau 12/2024 chưa đối chiếu; điều kiện lâm sàng/hạng bệnh viện/tỷ lệ không kiểm hết bằng ICD → chỉ cảnh báo, không tính tiền." },
+  ],
+  DRUG_INDIC_VALGANCICLOVIR_NOT_CMV_TRANSPLANT: [
+    { kind: "LAW", verification: "PARTIAL", source: "VBHN 15/VBHN-BYT (hợp nhất TT 30/2018, 12/2024)", clause: "Phụ lục danh mục thuốc hóa dược, STT 285: Quỹ BHYT thanh toán 50% bệnh do CMV tái hoạt động trên người bệnh ghép tạng hoặc ghép tế bào gốc (STT 285).", effective_from: "2024-12-16", note: "Điều kiện đối chiếu trực tiếp ảnh trang gốc; ánh xạ ICD là của QARICA nên giữ PARTIAL. Thay đổi sau 12/2024 chưa đối chiếu; điều kiện lâm sàng/hạng bệnh viện/tỷ lệ không kiểm hết bằng ICD → chỉ cảnh báo, không tính tiền." },
+  ],
+  DRUG_INDIC_APIXABAN_NOT_COVID: [
+    { kind: "LAW", verification: "PARTIAL", source: "VBHN 15/VBHN-BYT (hợp nhất TT 30/2018, 12/2024)", clause: "Phụ lục danh mục thuốc hóa dược, STT 562: Theo VBHN 15 STT 562, Quỹ BHYT chỉ thanh toán apixaban trong điều trị COVID-19 theo hướng dẫn của Bộ Y tế.", effective_from: "2024-12-16", note: "Điều kiện đối chiếu trực tiếp ảnh trang gốc; ánh xạ ICD là của QARICA nên giữ PARTIAL. Thay đổi sau 12/2024 chưa đối chiếu; điều kiện lâm sàng/hạng bệnh viện/tỷ lệ không kiểm hết bằng ICD → chỉ cảnh báo, không tính tiền." },
+  ],
+  DRUG_INDIC_MOLNUPIRAVIR_NOT_COVID: [
+    { kind: "LAW", verification: "PARTIAL", source: "VBHN 15/VBHN-BYT (hợp nhất TT 30/2018, 12/2024)", clause: "Phụ lục danh mục thuốc hóa dược, STT 287: Quỹ BHYT thanh toán trong điều trị COVID-19 theo hướng dẫn của Bộ Y tế (STT 287).", effective_from: "2024-12-16", note: "Điều kiện đối chiếu trực tiếp ảnh trang gốc; ánh xạ ICD là của QARICA nên giữ PARTIAL. Thay đổi sau 12/2024 chưa đối chiếu; điều kiện lâm sàng/hạng bệnh viện/tỷ lệ không kiểm hết bằng ICD → chỉ cảnh báo, không tính tiền." },
+  ],
+  DRUG_INDIC_ELTROMBOPAG_NOT_ITP: [
+    { kind: "LAW", verification: "PARTIAL", source: "VBHN 15/VBHN-BYT (hợp nhất TT 30/2018, 12/2024)", clause: "Phụ lục danh mục thuốc hóa dược, STT 483: Quỹ BHYT thanh toán khi điều trị xuất huyết giảm tiểu cầu miễn dịch mạn tính ở người lớn kháng trị với cắt lách (STT 483).", effective_from: "2024-12-16", note: "Điều kiện đối chiếu trực tiếp ảnh trang gốc; ánh xạ ICD là của QARICA nên giữ PARTIAL. Thay đổi sau 12/2024 chưa đối chiếu; điều kiện lâm sàng/hạng bệnh viện/tỷ lệ không kiểm hết bằng ICD → chỉ cảnh báo, không tính tiền." },
+  ],
+  DRUG_AGE_MAX_METHYLPHENIDATE: [
+    { kind: "LAW", verification: "ORIGINAL_READ", source: "VBHN 15/VBHN-BYT (hợp nhất TT 30/2018, 12/2024)", clause: "Danh mục thuốc hóa dược, STT 933: methylphenidat — thanh toán cho trẻ em dưới 16 tuổi, tại bệnh viện hạng đặc biệt, hạng I, II và bệnh viện chuyên khoa tâm thần", effective_from: "2024-12-16", note: "Đã đối chiếu ảnh trang gốc (trang 64). Điều kiện tuổi kiểm được bằng ngày sinh/ngày y lệnh; hạng bệnh viện kiểm ở quy tắc riêng. Thay đổi sau 12/2024 chưa đối chiếu." },
+  ],
+  DRUG_INDIC_SILIBININ_NOT_MUSHROOM_POISONING: [
+    { kind: "LAW", verification: "PARTIAL", source: "VBHN 15/VBHN-BYT (hợp nhất TT 30/2018, 12/2024)", clause: "Danh mục thuốc hóa dược, Quỹ BHYT thanh toán điều trị ngộ độc nấm (STT 142).", effective_from: "2024-12-16", note: "Điều kiện đối chiếu trực tiếp ảnh trang gốc; ánh xạ ICD là của QARICA nên giữ PARTIAL. Thay đổi sau 12/2024 chưa đối chiếu; chỉ cảnh báo, không tính tiền." },
+  ],
+  DRUG_INDIC_SUCCIMER_NOT_LEAD_POISONING: [
+    { kind: "LAW", verification: "PARTIAL", source: "VBHN 15/VBHN-BYT (hợp nhất TT 30/2018, 12/2024)", clause: "Danh mục thuốc hóa dược, Quỹ BHYT thanh toán điều trị ngộ độc chì (STT 143).", effective_from: "2024-12-16", note: "Điều kiện đối chiếu trực tiếp ảnh trang gốc; ánh xạ ICD là của QARICA nên giữ PARTIAL. Thay đổi sau 12/2024 chưa đối chiếu; chỉ cảnh báo, không tính tiền." },
+  ],
+  DRUG_INDIC_SUGAMMADEX_NO_QUALIFYING_DX: [
+    { kind: "LAW", verification: "PARTIAL", source: "VBHN 15/VBHN-BYT (hợp nhất TT 30/2018, 12/2024)", clause: "Danh mục thuốc hóa dược, Quỹ BHYT thanh toán sugammadex trong 6 trường hợp (STT 144): không đặt được NKQ sau giãn cơ; COPD/hen; suy tim, loạn nhịp, bệnh van tim, mạch vành; béo phì BMI >30; bệnh thần kinh–cơ; chống chỉ định neostigmin và atropin; tại BV hạng đặc biệt, hạng I.", effective_from: "2024-12-16", note: "Điều kiện đối chiếu trực tiếp ảnh trang gốc; ánh xạ ICD là của QARICA nên giữ PARTIAL. Thay đổi sau 12/2024 chưa đối chiếu; chỉ cảnh báo, không tính tiền." },
+  ],
+  LAB_NEED_Y90_MICROSPHERE_NO_LIVER_CANCER: [
+    { kind: "LAW", verification: "PARTIAL", source: "TT 24/2025/TT-BYT", clause: "Điều 1 khoản 6 điểm a, STT 330 (N08.00.460): thanh toán 40% trong ung thư gan nguyên phát chưa di căn hoặc ung thư gan thứ phát chưa di căn ngoài gan, không thể phẫu thuật", effective_from: "2025-09-01", note: "Đã đọc văn bản gốc. ICD C22/C78.7 là ánh xạ của QARICA; 'chưa di căn', 'không thể phẫu thuật' không kiểm được từ dữ liệu. Chỉ cảnh báo." },
+  ],
+  LAB_NEED_CATIONIC_EMULSION_NO_OCULAR_SURFACE_PROCEDURE: [
+    { kind: "LAW", verification: "PARTIAL", source: "VBHN 14/VBHN-BYT", clause: "Phụ lục 01, STT 253 (N07.03.230): thanh toán trong dịch vụ kỹ thuật là thủ thuật, phẫu thuật có can thiệp bề mặt nhãn cầu", effective_from: "2017-03-14", note: "Danh sách tên thủ thuật nhận diện là của QARICA, chưa đầy đủ; chỉ cảnh báo đối chiếu." },
+  ],
+  LAB_NEED_MRI_LIVER_SPECIFIC_CONTRAST_NO_PLAIN_MRI: [
+    { kind: "LAW", verification: "PARTIAL", source: "17/VBHN-BYT (TT 39/2024)", clause: "Danh mục 2: CHT gan với chất tương phản đặc hiệu mô — đã chụp CHT gan thường nhưng chưa xác định bản chất khối u", effective_from: "2025-01-01", note: "Văn bản gốc đọc qua OCR (nhiễu); điều kiện tiên quyết chỉ kiểm được trong cùng ca. Chỉ cảnh báo, không tính tiền." },
+  ],
+  LAB_NEED_ANTIBODY_IDENTIFICATION_NO_SCREENING: [
+    { kind: "LAW", verification: "PARTIAL", source: "17/VBHN-BYT (TT 39/2024)", clause: "Danh mục 2: định danh kháng thể — kết quả sàng lọc kháng thể bất thường dương tính", effective_from: "2025-01-01", note: "Văn bản gốc đọc qua OCR (nhiễu); điều kiện tiên quyết chỉ kiểm được trong cùng ca. Chỉ cảnh báo, không tính tiền." },
   ],
   REF_CARD_OUTSIDE_VALIDITY: [
     { kind: "LAW", verification: "ORIGINAL_READ", source: "NĐ 188/2025/NĐ-CP", clause: "Điều 50 khoản 4: thẻ còn giá trị khi đến khám nhưng hết hạn khi đang điều trị nội trú/ban ngày/ngoại trú → thanh toán đến khi ra viện, tối đa 15 ngày kể từ ngày thẻ hết hạn", effective_from: "2025-07-01", note: "Đã đối chiếu ảnh trang gốc (trang 50) và logic: ngày vào viện sau ngày hết hạn → báo; thẻ hết hạn giữa đợt → chỉ báo khi dịch vụ vượt 15 ngày sau hết hạn (từ 01/7/2025); thiếu ngày vào viện/loại KCB điều trị → không kết luận. Chưa xét trường hợp ra viện sớm hơn (không ảnh hưởng)." },

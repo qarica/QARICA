@@ -64,7 +64,7 @@ describe("đối chiếu chứng từ", () => {
   it("đăng ký nhóm mã mới", () => {
     const codes = buildRuleCatalog().map(r => r.code);
     for (const code of [D, H, "DVKT_COMPLEX_RF_RECORD", "DVKT_BLADDER_RECORD"]) expect(codes).toContain(code);
-    expect(codes).toHaveLength(382);
+    expect(codes).toHaveLength(399);
     for (const code of ["DVKT_OUTPATIENT_REPEAT","DVKT_LAB_OUTPATIENT_REPEAT","DVKT_PARALLEL_STAFF","DVKT_BRAF_RECORD","DVKT_EGFR_RECORD","DVKT_KRAS_RECORD","DVKT_BIOPSY_GUIDANCE","DVKT_ANA_DSDNA_PAIR"]) expect(codes).toContain(code);
   });
 });

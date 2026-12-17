@@ -166,6 +166,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DQ_ZERO_TREAT_DAYS | Số ngày điều trị bằng 0 dù có thời gian nằm viện | — | Đối chiếu | 2 | Chờ |
 | DRUG_AGE_COLISTIN_UNDER_2_MONTHS | Colistin cho trẻ dưới 02 tháng tuổi | — | Đối chiếu | 2 | Chờ |
 | DRUG_AGE_MAX_DIACEREIN | Diacerein cho người bệnh từ 65 tuổi trở lên | — | Đối chiếu | 2 | Chờ |
+| DRUG_AGE_MAX_METHYLPHENIDATE | Methylphenidat cho người bệnh từ 16 tuổi trở lên | — | Đối chiếu | 1 | Chờ |
 | DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE | Kháng sinh ngoại trú cấp nhiều đợt trong quý (cảnh báo chuyên môn) | — | Đối chiếu | 1 | Chờ |
 | DRUG_CONTRA_CALCIUM_VITAMIN_D_CONTRAINDICATED | Calci + vitamin D3 ở người bệnh có chống chỉ định | — | Đối chiếu | 0 | Chờ |
 | DRUG_CONTRA_CODEINE_ASTHMA_CONTRAINDICATED | Thuốc chứa codein ở người bệnh hen | — | Đối chiếu | 0 | Chờ |
@@ -193,9 +194,13 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DRUG_INDIC_AMINOLEBAN_NOT_HEPATIC_ENCEPHALOPATHY | Aminoleban ngoài chỉ định bệnh não gan | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_AMOXICILLIN_SULBACTAM_INJ | Amoxicilin + sulbactam ngoài chỉ định BHYT | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION | Ampicilin + sulbactam khi ca không có chẩn đoán nhiễm khuẩn | — | Đối chiếu | 1 | Chờ |
+| DRUG_INDIC_APIXABAN_NOT_COVID | Apixaban khi không có COVID-19 | — | Đối chiếu | 0 | Chờ |
+| DRUG_INDIC_BENDAMUSTINE_OUT_OF_SCOPE | Bendamustin khi không có bạch cầu lympho mạn/u lympho không Hodgkin | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_CALCIUM_SUPPLEMENT_NO_DEFICIENCY_DX | Thuốc chứa calci khi không có chẩn đoán thiếu calci/loãng xương | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION | Cefotaxim (Goldcefo) khi ca không có chẩn đoán nhiễm khuẩn | — | Đối chiếu | 1 | Chờ |
+| DRUG_INDIC_CETUXIMAB_OUT_OF_SCOPE | Cetuximab khi không có ung thư đại trực tràng hoặc ung thư tế bào vảy vùng đầu cổ | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL | Đạm thận dạng uống ngoài chỉ định | — | Đối chiếu | 0 | Chờ |
+| DRUG_INDIC_ELTROMBOPAG_NOT_ITP | Eltrombopag khi không có xuất huyết giảm tiểu cầu miễn dịch mạn | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_ERLOTINIB_NOT_NSCLC | Erlotinib khi không có chẩn đoán ung thư phổi | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION | Esomeprazol cần đối chiếu điều kiện thanh toán | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_FENTANYL_PATCH_NOT_CANCER | Fentanyl dán ngoài da khi không có ung thư | — | Đối chiếu | 1 | Chờ |
@@ -204,14 +209,18 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DRUG_INDIC_GALANMER_NOT_B12_ANEMIA | Galanmer (mecobalamin) khi không có thiếu máu hồng cầu to/bệnh thần kinh ngoại biên do thiếu B12 | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_GALANTAMINE_INJ_OUT_OF_SCOPE | Galantamin tiêm ngoài chỉ định thanh toán | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_GALANTAMINE_ORAL_NOT_ALZHEIMER | Galantamin uống khi không có sa sút trí tuệ Alzheimer | — | Đối chiếu | 1 | Chờ |
+| DRUG_INDIC_GEFITINIB_NOT_NSCLC | Gefitinib khi không có chẩn đoán ung thư phổi | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_GINKGO_OUT_OF_SCOPE | Ginkgo biloba ngoài chỉ định thanh toán | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_GLUCOSAMINE_NOT_KNEE_OA | Glucosamin khi không thoái hóa khớp gối | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_GLUTATHIONE_OUT_OF_SCOPE | Glutathion ngoài chỉ định thanh toán | — | Đối chiếu | 0 | Chờ |
+| DRUG_INDIC_IMATINIB_NOT_CML_GIST | Imatinib khi không có bạch cầu tủy mạn hoặc u mô đệm dạ dày ruột | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_IMMUNE_GLOBULIN_OUT_OF_SCOPE | Immune globulin ngoài chỉ định thanh toán | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_ITOPRIDE_NOT_GASTRITIS | Itoprid khi không có chẩn đoán viêm dạ dày mạn/rối loạn tiêu hóa chức năng | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_LEVONORGESTREL_IUS_NOT_MENORRHAGIA | Levonorgestrel đặt tử cung khi không có rong kinh vô căn | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_MECLOFENOXATE_OUT_OF_SCOPE | Meclofenoxat ngoài chỉ định | — | Đối chiếu | 0 | Chờ |
+| DRUG_INDIC_MOLNUPIRAVIR_NOT_COVID | Molnupiravir khi không có COVID-19 | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_MYCOPHENOLATE_NOT_TRANSPLANT | Mycophenolat khi không ghép thận/tim/gan | — | Đối chiếu | 1 | Chờ |
+| DRUG_INDIC_NILOTINIB_NOT_CML | Nilotinib khi không có bạch cầu tủy mạn | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_NIMODIPINE_NOT_SAH | Nimodipin khi không xuất huyết dưới nhện/màng não | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_OBIKITON_NOT_MALNUTRITION | Obikiton khi không có suy dinh dưỡng | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_ORNITHINE_ASPARTATE_NOT_HEPATIC_ENCEPHALOPATHY | L-Ornithin-L-Aspartat khi không bệnh não gan | — | Đối chiếu | 0 | Chờ |
@@ -224,13 +233,17 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DRUG_INDIC_PROSTATE_HERBAL_NOT_BPH | Permixon/Tadimax khi không có u lành tuyến tiền liệt (hoặc u xơ tử cung với Tadimax) | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_RITUXIMAB_NOT_NHL | Rituximab khi không có u lympho không Hodgkin | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_SGLT2_NOT_DM_CKD_HF | Dapagliflozin/Empagliflozin khi không có đái tháo đường típ 2, suy thận mạn hoặc suy tim | — | Đối chiếu | 0 | Chờ |
+| DRUG_INDIC_SILIBININ_NOT_MUSHROOM_POISONING | Silibinin tiêm khi không có ngộ độc nấm | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_SILYMARIN_NOT_LIVER | Silymarin khi không có bệnh gan/nhiễm độc gan | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_SORAFENIB_NOT_HCC_THYROID | Sorafenib khi không có chẩn đoán ung thư gan/tuyến giáp | — | Đối chiếu | 0 | Chờ |
+| DRUG_INDIC_SUCCIMER_NOT_LEAD_POISONING | Succimer khi không có ngộ độc chì | — | Đối chiếu | 0 | Chờ |
+| DRUG_INDIC_SUGAMMADEX_NO_QUALIFYING_DX | Sugammadex khi ca không có bệnh thuộc nhóm được thanh toán | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_TACROLIMUS_OUT_OF_SCOPE | Tacrolimus ngoài chỉ định | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_THIOCTIC_NOT_DIABETIC_NEUROPATHY | Acid thioctic khi không viêm đa dây thần kinh đái tháo đường | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_TOLPERISONE_NOT_POST_STROKE_SPASTICITY | Tolperison (Mydocalm) khi không có chẩn đoán đột quỵ/co cứng cơ | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_TRASTUZUMAB_NOT_HER2_CANCER | Trastuzumab khi không có chẩn đoán ung thư vú/dạ dày | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_TRIMETAZIDINE_NOT_ANGINA | Trimetazidin (Vastarel) khi không có chẩn đoán đau thắt ngực/bệnh tim thiếu máu cục bộ | — | Đối chiếu | 0 | Chờ |
+| DRUG_INDIC_VALGANCICLOVIR_NOT_CMV_TRANSPLANT | Valganciclovir khi không có CMV hoặc ghép tạng/tế bào gốc | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_VINPOCETINE_NOT_VASCULAR_DEMENTIA | Vinpocetin tiêm khi không sa sút trí tuệ do mạch | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE | Acid zoledronic ngoài chỉ định | — | Đối chiếu | 0 | Chờ |
 | DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS | Meglumin natri succinat (Reamberin) dùng từ ngày thứ 12 trở đi | — | Đối chiếu | 1 | Chờ |
@@ -374,6 +387,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | LAB_LDL_WITH_LIPID_PANEL | LDL tính cùng 3 xét nghiệm mỡ máu còn lại | — | Đối chiếu | 2 | Chờ |
 | LAB_NEED_ABO_RH_NO_SURGERY_TRANSFUSION | Định nhóm máu ABO, Rh khi không phẫu thuật và không truyền máu | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_ALPHA_CHYMOTRYPSIN_NO_EDEMA_CAUSE | Alpha chymotrypsin khi không có chấn thương, phẫu thuật, bỏng | — | Đối chiếu | 1 | Chờ |
+| LAB_NEED_ANTIBODY_IDENTIFICATION_NO_SCREENING | Định danh kháng thể bất thường khi ca không có xét nghiệm sàng lọc kháng thể bất thường | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_AORTIC_ROOT_VALVE_NO_ROOT_DX | Ống van động mạch chủ khi ca không có ICD hẹp/hở van ĐMC kèm phồng, lóc hoặc nhiễm trùng gốc ĐMC | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_BLADDER_PRESSURE_NEURO | Đo áp lực bàng quang khi không có ICD tổn thương tủy sống/não/nứt đốt sống | 43, 44 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_BNP_NO_HEART_FAILURE_RENAL | BNP khi không đồng thời có suy tim và suy thận | — | Đối chiếu | 1 | Chờ |
@@ -383,6 +397,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | LAB_NEED_BURN_BATH_NO_BURN_DX | Tắm điều trị bệnh nhân bỏng khi không có ICD bỏng | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CARDIAC_MRI_CONGENITAL | Cộng hưởng từ tim tim bẩm sinh khi không có ICD bệnh tim bẩm sinh | 59, 60 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CARDIAC_MRI_MYOCARDIUM | Cộng hưởng từ cơ tim khi không có ICD bệnh cơ tim/viêm cơ tim/nhồi máu cơ tim | 61, 63 | Đối chiếu | 1 | Chờ |
+| LAB_NEED_CATIONIC_EMULSION_NO_OCULAR_SURFACE_PROCEDURE | Dung dịch nhũ tương tích điện dương bảo vệ bề mặt nhãn cầu khi ca không có thủ thuật/phẫu thuật can thiệp bề mặt nhãn cầu | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CD25_NO_HLH_OR_TRANSPLANT | Định lượng CD25 (IL-2R) hòa tan khi không có hội chứng thực bào/tăng hoạt tính lympho T/sau ghép tế bào gốc | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CKMB_NO_MYOCARDIAL_INJURY | CK-MB khi không có bệnh tim thiếu máu/cơ tim/đau ngực | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_CLOSED_DRAIN_SET_NO_CRANIAL_SURGERY | Bộ dẫn lưu kín khi ca không có phẫu thuật sọ não | — | Đối chiếu | 1 | Chờ |
@@ -410,6 +425,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | LAB_NEED_HYPOTHERMIA_THERAPEUTIC | Hạ thân nhiệt chỉ huy khi không có ICD ngừng tuần hoàn/tăng thân nhiệt ác tính/bệnh não thiếu oxy | 2 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_IMMUNOELECTROPHORESIS_NO_DX | Điện di miễn dịch huyết thanh khi không có ICD tăng gamma globulin/bệnh đơn dòng | 67 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_LIPID_PANEL_NO_DISORDER | Bộ mỡ máu khi không có rối loạn lipid máu và không dùng thuốc hạ mỡ máu | — | Đối chiếu | 1 | Chờ |
+| LAB_NEED_MRI_LIVER_SPECIFIC_CONTRAST_NO_PLAIN_MRI | Chụp cộng hưởng từ gan với chất tương phản đặc hiệu mô khi ca không có chụp CHT gan thường trước đó | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_PELVIC_FLOOR_TRAINING_NO_DX | Tập mạnh cơ đáy chậu khi không có ICD sa sinh dục/tiểu-đại tiện không tự chủ | 38 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_PICCO_NO_SHOCK | Thăm dò huyết động PiCCO khi không có ICD sốc | 1 | Đối chiếu | 1 | Chờ |
 | LAB_NEED_PIVKA_NO_LIVER_TUMOR | PIVKA khi không có khối u gan | 74 | Đối chiếu | 1 | Chờ |
@@ -428,6 +444,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | LAB_NEED_TROPONIN_NO_CARDIAC | Troponin khi không có bệnh tim thiếu máu/cơ tim | — | Đối chiếu | 3 | Chờ |
 | LAB_NEED_VIDEO_EEG_NO_EPILEPSY | Điện não đồ video khi không có ICD động kinh | — | Đối chiếu | 1 | Chờ |
 | LAB_NEED_VORTEX_BATH_NO_SUDECK | Bồn xoáy/bể sục khi không có ICD hội chứng Sudeck/mỏm cụt đau | — | Đối chiếu | 1 | Chờ |
+| LAB_NEED_Y90_MICROSPHERE_NO_LIVER_CANCER | Hạt vi cầu Y-90 khi ca không có ung thư gan nguyên phát hoặc thứ phát chưa di căn ngoài gan | — | Đối chiếu | 1 | Chờ |
 | LAB_PAIR_ANESTHETIC_IN_SURGERY_PRICE | Thuốc tê/mê tính riêng cùng ngày phẫu thuật, thủ thuật | — | Đối chiếu | 1 | Chờ |
 | LAB_PAIR_ANTICOAGULANT_IN_DIALYSIS | Thuốc chống đông tính riêng cùng thận nhân tạo | — | Đối chiếu | 0 | Chờ |
 | LAB_PAIR_BACTERIAL_CULTURE_WITH_GRAM_STAIN | Vi khuẩn nuôi cấy cùng vi khuẩn nhuộm soi | — | Đối chiếu | 0 | Chờ |

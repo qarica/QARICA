@@ -577,6 +577,22 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "DV_SC",
   "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_VORTEX_BATH_NO_SUDECK"
  },
+ "LAB_NEED_MRI_LIVER_SPECIFIC_CONTRAST_NO_PLAIN_MRI": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_MRI_LIVER_SPECIFIC_CONTRAST_NO_PLAIN_MRI"
+ },
+ "LAB_NEED_ANTIBODY_IDENTIFICATION_NO_SCREENING": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_ANTIBODY_IDENTIFICATION_NO_SCREENING"
+ },
+ "LAB_NEED_Y90_MICROSPHERE_NO_LIVER_CANCER": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=vtyt_co_dieu_kien; ma_quy_tac=LAB_NEED_Y90_MICROSPHERE_NO_LIVER_CANCER"
+ },
+ "LAB_NEED_CATIONIC_EMULSION_NO_OCULAR_SURFACE_PROCEDURE": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=vtyt_co_dieu_kien; ma_quy_tac=LAB_NEED_CATIONIC_EMULSION_NO_OCULAR_SURFACE_PROCEDURE"
+ },
  "LAB_NEED_AORTIC_ROOT_VALVE_NO_ROOT_DX": {
   "topic": "DV_SC",
   "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=dvkt_co_dieu_kien; ma_quy_tac=LAB_NEED_AORTIC_ROOT_VALVE_NO_ROOT_DX"
@@ -817,6 +833,54 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "TH_SC",
   "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_ERLOTINIB_NOT_NSCLC"
  },
+ "DRUG_INDIC_SILIBININ_NOT_MUSHROOM_POISONING": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=VBHN15_2024; ma_quy_tac=DRUG_INDIC_SILIBININ_NOT_MUSHROOM_POISONING"
+ },
+ "DRUG_INDIC_SUCCIMER_NOT_LEAD_POISONING": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=VBHN15_2024; ma_quy_tac=DRUG_INDIC_SUCCIMER_NOT_LEAD_POISONING"
+ },
+ "DRUG_INDIC_SUGAMMADEX_NO_QUALIFYING_DX": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=VBHN15_2024; ma_quy_tac=DRUG_INDIC_SUGAMMADEX_NO_QUALIFYING_DX"
+ },
+ "DRUG_INDIC_GEFITINIB_NOT_NSCLC": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=VBHN15_2024; ma_quy_tac=DRUG_INDIC_GEFITINIB_NOT_NSCLC"
+ },
+ "DRUG_INDIC_IMATINIB_NOT_CML_GIST": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=VBHN15_2024; ma_quy_tac=DRUG_INDIC_IMATINIB_NOT_CML_GIST"
+ },
+ "DRUG_INDIC_NILOTINIB_NOT_CML": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=VBHN15_2024; ma_quy_tac=DRUG_INDIC_NILOTINIB_NOT_CML"
+ },
+ "DRUG_INDIC_BENDAMUSTINE_OUT_OF_SCOPE": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=VBHN15_2024; ma_quy_tac=DRUG_INDIC_BENDAMUSTINE_OUT_OF_SCOPE"
+ },
+ "DRUG_INDIC_CETUXIMAB_OUT_OF_SCOPE": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=VBHN15_2024; ma_quy_tac=DRUG_INDIC_CETUXIMAB_OUT_OF_SCOPE"
+ },
+ "DRUG_INDIC_VALGANCICLOVIR_NOT_CMV_TRANSPLANT": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=VBHN15_2024; ma_quy_tac=DRUG_INDIC_VALGANCICLOVIR_NOT_CMV_TRANSPLANT"
+ },
+ "DRUG_INDIC_APIXABAN_NOT_COVID": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=VBHN15_2024; ma_quy_tac=DRUG_INDIC_APIXABAN_NOT_COVID"
+ },
+ "DRUG_INDIC_MOLNUPIRAVIR_NOT_COVID": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=VBHN15_2024; ma_quy_tac=DRUG_INDIC_MOLNUPIRAVIR_NOT_COVID"
+ },
+ "DRUG_INDIC_ELTROMBOPAG_NOT_ITP": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=VBHN15_2024; ma_quy_tac=DRUG_INDIC_ELTROMBOPAG_NOT_ITP"
+ },
  "DRUG_INDIC_TRASTUZUMAB_NOT_HER2_CANCER": {
   "topic": "TH_SC",
   "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_INDIC_TRASTUZUMAB_NOT_HER2_CANCER"
@@ -860,6 +924,10 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
  "DRUG_AGE_MAX_DIACEREIN": {
   "topic": "TH_SQ",
   "config": "ma_chuyen_de=TH_SQ; chi_phi=TH; sai_sot=SQ; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_AGE_MAX_DIACEREIN"
+ },
+ "DRUG_AGE_MAX_METHYLPHENIDATE": {
+  "topic": "TH_SQ",
+  "config": "ma_chuyen_de=TH_SQ; chi_phi=TH; sai_sot=SQ; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=VBHN15_2024; ma_quy_tac=DRUG_AGE_MAX_METHYLPHENIDATE"
  },
  "LAB_AFB_OVER_2_PER_DAY": {
   "topic": "XN_SQ",
