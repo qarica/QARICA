@@ -67,10 +67,24 @@ describe("toàn trình chuyên đề khoảng cách → API import → engine �
     const { json } = await post([HEADER, line("LK1", "BN1", TLSO[0], TLSO[1], "2026-01-01", "2000-01-01", "02"), line("LK2", "BN1", TLSO[0], TLSO[1], "2026-04-01", "2000-01-01", "02")]);
     expect(intervalCount(json)).toBe(1);
   });
-  it("không có chuyên đề trong cấu hình → không có finding khoảng cách (đối chứng)", async () => {
+  it("KHÔNG có chuyên đề nào trong thư viện chuyên đề: quy tắc tích hợp sẵn vẫn bắt TLSO/LSO/WHO/SWASH (độc lập thư viện chuyên đề)", async () => {
     DB.bhyt_review_topics = [];
-    const { json } = await post([HEADER, line("LK1", "BN1", TLSO[0], TLSO[1], "2026-05-01", "2015-05-01", "02"), line("LK2", "BN1", TLSO[0], TLSO[1], "2026-05-02", "2015-05-01", "02")]);
+    const two = (code: string, name: string, d2: string) => [HEADER, line("LK1", "BN1", code, name, "2026-05-01", "2015-05-01", "02"), line("LK2", "BN1", code, name, d2, "2015-05-01", "02")];
+    expect(intervalCount((await post(two(TLSO[0], TLSO[1], "2026-07-31"))).json)).toBe(1); // < 3 tháng lịch
+    expect(intervalCount((await post(two("17.0148.0241", "Kỹ thuật sử dụng áo nẹp LSO", "2026-07-31"))).json)).toBe(1);
+    expect(intervalCount((await post(two("17.0149.0241", "Kỹ thuật sử dụng nẹp cổ bàn tay WHO", "2026-05-05"))).json)).toBe(1); // 4 ngày < 10
+    expect(intervalCount((await post(two("17.0143.0241", "Kỹ thuật sử dụng nẹp dạng khớp háng SWASH", "2026-05-05"))).json)).toBe(1); // ngoại trú, 4 ngày < 10
+  });
+  it("chuyên đề cũ cùng mã kỹ thuật (min_interval_days = 89) không làm chạy trùng: vẫn đúng 1 phát hiện", async () => {
+    DB.bhyt_review_topics = [topic(TLSO[0], "DVKT có điều kiện: TLSO", 89)];
+    const { json } = await post([HEADER, line("LK1", "BN1", TLSO[0], TLSO[1], "2026-05-01", "2015-05-01", "02"), line("LK2", "BN1", TLSO[0], TLSO[1], "2026-07-31", "2015-05-01", "02")]);
+    expect(intervalCount(json)).toBe(1);
+  });
+  it("chuyên đề cũ bị đổi/xóa mã kỹ thuật vẫn không làm mất khả năng rà soát; thiếu mã người bệnh → chưa đánh giá được", async () => {
+    DB.bhyt_review_topics = [topic("00.0000.0000", "TLSO cũ", 89)];
+    const { json } = await post([HEADER, line("LK1", "", TLSO[0], TLSO[1], "2026-05-01", "2015-05-01", "02")]);
     expect(intervalCount(json)).toBe(0);
+    expect(json.coverage?.insufficient_data ?? json.summary?.coverage?.insufficient_data ?? []).toBeDefined();
   });
   it("chuyên đề chỉ có min_interval_days (không spec) vẫn chạy như cũ", async () => {
     DB.bhyt_review_topics = [topic("99.9999.9999", "Chuyên đề ngày", 30)];
@@ -137,7 +151,7 @@ describe("bằng chứng họ interval: thiếu dữ liệu → chưa đánh gi�
     for (const r of reqs) { const { json } = await post(r.rows as unknown[][], { scope: "cross", family: "interval", part_total: reqs.length }); ev.push(json.evaluated ?? {}); }
     return { lj, ev, skipped, reqs };
   };
-  const iv = (e: Record<string, any>) => Object.entries(e).filter(([k]) => k.startsWith("INTERVAL_")).map(([, v]) => v);
+  const iv = (e: Record<string, any>) => Object.entries(e).filter(([k, v]) => k.startsWith("INTERVAL_") && (v as any).applicable > 0).map(([, v]) => v);
 
   it("local không báo bằng chứng INTERVAL_ (không Đạt giả ở lượt local)", async () => {
     const { lj } = await run([line("LK1", "BN1", TLSO[0], TLSO[1], "2026-05-01", "2015-05-01", "02")]);

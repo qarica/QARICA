@@ -18,7 +18,7 @@ export const isIntervalRule = (code: string) => code.startsWith(INTERVAL_RULE_PR
  * Chỉ kích hoạt cho chuyên đề có mã kỹ thuật chuẩn trong `codes` (mã kỹ thuật chuẩn, KHÔNG phải mã HIS).
  */
 export type CalendarSpec = {
-  codes: string[]; clause: string; page: number; url: string;
+  name: string; codes: string[]; clause: string; page: number; url: string;
   /** Phạm vi áp dụng khoảng cách: "ALL" mọi lượt; "OUTPATIENT" chỉ ngoại trú (nội trú: 01 lần/lượt KCB, không có khoảng cách giữa các lượt). */
   scope: "ALL" | "OUTPATIENT";
   /** Số đơn vị tối thiểu theo tuổi (năm tròn tại ngày y lệnh): trả về null nếu không xác định được ngưỡng khi thiếu tuổi. */
@@ -26,11 +26,17 @@ export type CalendarSpec = {
 };
 const VBHN17_URL = "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/01/17-vbhn-byt.pdf";
 export const CALENDAR_SPECS: CalendarSpec[] = [
-  { codes: ["17.0143.0241"], clause: "Danh mục 2, mục 20 điểm b (nẹp dạng khớp háng SWASH — điều trị ngoại trú: mỗi đợt cách nhau tối thiểu 10 ngày; điểm a nội trú: 01 lần/lượt KCB)", page: 35, url: VBHN17_URL, scope: "OUTPATIENT", gap: () => ({ unit: "day", n: 10 }) },
-  { codes: ["17.0147.0241"], clause: "Danh mục 2, mục 21 (áo nẹp TLSO: 01 lần/đợt, mỗi đợt cách nhau tối thiểu 3 tháng nếu dưới 18 tuổi, 6 tháng nếu từ đủ 18 tuổi)", page: 35, url: VBHN17_URL, scope: "ALL", gap: (a) => a === null ? { unit: "month", n: 3, lowerBoundOnly: true } : { unit: "month", n: a < 18 ? 3 : 6 } },
-  { codes: ["17.0148.0241"], clause: "Danh mục 2, mục 22 (áo nẹp LSO: 01 lần/đợt, mỗi đợt cách nhau tối thiểu 3 tháng nếu dưới 18 tuổi, 6 tháng nếu từ đủ 18 tuổi)", page: 35, url: VBHN17_URL, scope: "ALL", gap: (a) => a === null ? { unit: "month", n: 3, lowerBoundOnly: true } : { unit: "month", n: a < 18 ? 3 : 6 } },
-  { codes: ["17.0149.0241"], clause: "Danh mục 2, mục 23 (nẹp cổ bàn tay WHO: 01 lần/lượt KCB, mỗi đợt cách nhau tối thiểu 10 ngày)", page: 35, url: VBHN17_URL, scope: "ALL", gap: () => ({ unit: "day", n: 10 }) },
+  { name: "Nẹp dạng khớp háng SWASH", codes: ["17.0143.0241"], clause: "Danh mục 2, mục 20 điểm b (nẹp dạng khớp háng SWASH — điều trị ngoại trú: mỗi đợt cách nhau tối thiểu 10 ngày; điểm a nội trú: 01 lần/lượt KCB)", page: 35, url: VBHN17_URL, scope: "OUTPATIENT", gap: () => ({ unit: "day", n: 10 }) },
+  { name: "Áo nẹp chỉnh hình TLSO", codes: ["17.0147.0241"], clause: "Danh mục 2, mục 21 (áo nẹp TLSO: 01 lần/đợt, mỗi đợt cách nhau tối thiểu 3 tháng nếu dưới 18 tuổi, 6 tháng nếu từ đủ 18 tuổi)", page: 35, url: VBHN17_URL, scope: "ALL", gap: (a) => a === null ? { unit: "month", n: 3, lowerBoundOnly: true } : { unit: "month", n: a < 18 ? 3 : 6 } },
+  { name: "Áo nẹp chỉnh hình LSO", codes: ["17.0148.0241"], clause: "Danh mục 2, mục 22 (áo nẹp LSO: 01 lần/đợt, mỗi đợt cách nhau tối thiểu 3 tháng nếu dưới 18 tuổi, 6 tháng nếu từ đủ 18 tuổi)", page: 35, url: VBHN17_URL, scope: "ALL", gap: (a) => a === null ? { unit: "month", n: 3, lowerBoundOnly: true } : { unit: "month", n: a < 18 ? 3 : 6 } },
+  { name: "Nẹp cổ bàn tay WHO", codes: ["17.0149.0241"], clause: "Danh mục 2, mục 23 (nẹp cổ bàn tay WHO: 01 lần/lượt KCB, mỗi đợt cách nhau tối thiểu 10 ngày)", page: 35, url: VBHN17_URL, scope: "ALL", gap: () => ({ unit: "day", n: 10 }) },
 ];
+/**
+ * Cấu hình khoảng cách tích hợp sẵn (thư viện QUY TẮC, trong mã): chạy độc lập với thư viện chuyên đề — không cần chuyên đề tương ứng và không bị ảnh hưởng nếu chuyên đề bị đổi/xóa.
+ * Chuyên đề trong cơ sở dữ liệu mang cùng mã kỹ thuật được hấp thụ (không chạy trùng); chuyên đề chỉ có `min_interval_days` vẫn chạy như cũ (tương thích).
+ */
+const builtInTopics = (): IntervalTopic[] => CALENDAR_SPECS.map((s) => ({ code: s.codes[0], name: s.name, cost_codes: [...s.codes], min_interval_days: null }));
+export const withBuiltInIntervals = (topics: IntervalTopic[]): IntervalTopic[] => [...topics.filter((t) => !specOf(t)), ...builtInTopics()];
 const specOf = (t: IntervalTopic) => CALENDAR_SPECS.find((s) => t.cost_codes.some((c) => s.codes.includes(c)));
 /** Cộng k tháng LỊCH; ngày không tồn tại ở tháng đích (31/01 + 1 tháng) lùi về ngày cuối tháng. */
 export function addCalendarMonths(iso: string, k: number): string {
@@ -42,8 +48,7 @@ export function addCalendarMonths(iso: string, k: number): string {
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}/;
 const dayNum = (iso: string) => Math.floor(Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) / 86_400_000);
-const lineAmount = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : l.unit_price);
-const activeTopics = (topics: IntervalTopic[]) => topics.filter((t) => t.error_type !== "CN" && t.cost_codes.length && ((t.min_interval_days && t.min_interval_days > 0) || specOf(t)));
+const activeTopics = (topics: IntervalTopic[]) => withBuiltInIntervals(topics).filter((t) => t.error_type !== "CN" && t.cost_codes.length && ((t.min_interval_days && t.min_interval_days > 0) || specOf(t)));
 
 /** Mã kỹ thuật (chữ thường) của mọi chuyên đề có cấu hình khoảng cách (ngày hoặc tháng lịch): máy chủ dùng để lập khóa phân vùng theo người bệnh. */
 export const intervalCostCodes = (topics: IntervalTopic[]): Set<string> => new Set(activeTopics(topics).flatMap((t) => t.cost_codes.map((c) => c.toLowerCase())));
@@ -116,7 +121,7 @@ export function runIntervalChecks(lines: ReviewLine[], topics: IntervalTopic[], 
         const l = eps[i].first, prev = eps[i - 1];
         const gap = dayNum(l.order_date!) - prev.lastDay;
         if (gap > 0 && gap < t.min_interval_days!) {
-          out.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, patient_code: l.patient_code, department: l.department, rule_code: intervalRuleCode(t), issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: lineAmount(l),
+          out.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, patient_code: l.patient_code, department: l.department, rule_code: intervalRuleCode(t), issue_type: "CAN_LAM_SANG_LAP", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: null, // ngưỡng do tổ chức khai báo (thông báo giám định), chưa xác minh văn bản gốc → chỉ cảnh báo đối chiếu, không gắn tiền
             description: `Chuyên đề ${t.code ? `${t.code} ` : ""}"${t.name}": lần này cách lần trước (${prev.first.order_date}, ca ${prev.first.case_ref}) ${gap} ngày, ngắn hơn tối thiểu ${t.min_interval_days} ngày (ngưỡng theo cấu hình chuyên đề của tổ chức — cần đối chiếu căn cứ).` });
         }
       }
