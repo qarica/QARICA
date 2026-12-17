@@ -38,7 +38,7 @@ export const CURATED_LINKS: Record<string, Curated> = {
   "TG.TK.0002": { rules: [c("BED_SHORT_STAY")] },
   "TG.TK.0003": { rules: [c("BED_SHARED_UNDERPAID_RATIO")] },
   "TG.TK.0004": { rules: [c("BED_OVER_CAPACITY", "PARTIAL", "Quy tắc so số người nằm trong ngày với số giường thực kê; chưa so giường thực kê với số giường phê duyệt (cần số giường phê duyệt theo khoa).")] },
-  "TG.AG.0002": { rules: [c("BED_SURGICAL_PRICE_BEFORE_SURGERY"), c("BED_SURGICAL_PRICE_OVER_10_DAYS")] },
+  "TG.AG.0002": { rules: [c("BED_SURGICAL_PRICE_BEFORE_SURGERY"), c("BED_SURGICAL_PRICE_OVER_10_DAYS", "PARTIAL", "Chỉ cảnh báo từ ngày mổ+11 (bảo thủ); thiếu lịch sử ngày đã hưởng giá ngoại khoa ở cơ sở khác/lần mổ trước (kiểm toán độc lập đợt 01).")] },
   "TG.AG.0003": { rules: [c("BED_SURGICAL_PRICE_NO_PROCEDURE")] },
   "TG.AG.0004": { rules: [c("BED_NO_CARE_DAY", "PARTIAL", "Căn cứ pháp lý của quy tắc ngày giường không chăm sóc chưa rõ (REVIEW_REQUIRED).")] },
   "TG.AG.0007": { rules: [c("BED_FOLDING_FULL_PRICE", "PARTIAL", "TT 39/2024 Điều 4c khoản 13 (băng ca/giường gấp = 50%) đã đối chiếu; nhưng nhận diện giường qua mã \"K\" theo QĐ 4750 và trường tỷ lệ thanh toán chưa đối chiếu với bản chính thức/HIS (REVIEW_REQUIRED).")] },
@@ -53,10 +53,10 @@ export const CURATED_LINKS: Record<string, Curated> = {
   "TK.CN.0001": { rules: [c("EXAM_WITH_ENT_ENDOSCOPY")] },
   "DL.SQ.0010": { rules: [c("EXAM_OVER_CAPACITY", "PARTIAL", "Quy tắc đếm theo bác sĩ/ngày; cần mã bác sĩ ở dòng khám.")] },
   "TK.SQ.0003": { rules: [c("EXAM_AFTER_INPATIENT")] },
-  "TK.SQ.0001": { rules: [c("EXAM_EMERGENCY_ADMIT", "PARTIAL", "Quy tắc đánh dấu MEDIUM, cần xác minh vào thẳng cấp cứu và thời gian cấp cứu thực tế.")] },
-  "KT223": { rules: [c("EXAM_EMERGENCY_ADMIT", "PARTIAL", "Quy tắc đánh dấu MEDIUM, cần xác minh vào thẳng cấp cứu và thời gian cấp cứu thực tế.")] },
+  "TK.SQ.0001": { rules: [c("EXAM_EMERGENCY_ADMIT", "PARTIAL", "Đã xử lý ngoại lệ ≤ 04 giờ (Điều 4c khoản 1 điểm c) và khoa khám bệnh; còn thiếu trường luồng đăng ký khám (khoa khám là suy từ tên khoa) và xác minh vào thẳng khoa cấp cứu — chỉ cảnh báo, không tính tiền.")] },
+  "KT223": { rules: [c("EXAM_EMERGENCY_ADMIT", "PARTIAL", "Đã xử lý ngoại lệ ≤ 04 giờ (Điều 4c khoản 1 điểm c) và khoa khám bệnh; còn thiếu trường luồng đăng ký khám (khoa khám là suy từ tên khoa) và xác minh vào thẳng khoa cấp cứu — chỉ cảnh báo, không tính tiền.")] },
   "TK.SQ.0006": { rules: [c("EXAM_PICKUP_ONLY")] },
-  "TQ.SQ.0004": { rules: [c("EXAM_IN_INPATIENT_WARD")] },
+  "TQ.SQ.0004": { rules: [c("EXAM_IN_INPATIENT_WARD", "PARTIAL", "Đã loại ngoại lệ Điều 4b khoản 2 (có công khám tại khoa khám bệnh); chưa có trường luồng đăng ký khám — thiếu thì chỉ cảnh báo LOW không tiền, cần đối chiếu.")] },
   "DV.KC.0001": { rules: [c("EXAM_CHRONIC_UNDER_3W", "PARTIAL", "Quy tắc xét công khám ĐTĐ/THA cách lần trước ≤ 3 tuần; chuyên đề giảm trừ cả chi phí KCB (không gồm thuốc), cần đối chiếu phạm vi giảm trừ.")] },
 };
 
@@ -174,7 +174,7 @@ export const REJECTED_CANDIDATES: Record<string, { rules: string[]; why: string 
 
 export const CURATED_LINKS_CONFIRMED: Record<string, Curated> = {
   // Tiền giường/tiền khám (17/12/2026, đợt 3): khớp theo tên + điều kiện quy tắc runtime.
-  "giuong dieu tri ngoai khoa ap sai gia so voi ngay phau thuat": { rules: [c("BED_SURGICAL_PRICE_BEFORE_SURGERY", "FULL"), c("BED_SURGICAL_PRICE_OVER_10_DAYS", "FULL")] },
+  "giuong dieu tri ngoai khoa ap sai gia so voi ngay phau thuat": { rules: [c("BED_SURGICAL_PRICE_BEFORE_SURGERY", "FULL"), c("BED_SURGICAL_PRICE_OVER_10_DAYS", "PARTIAL", "Chỉ cảnh báo từ ngày mổ+11 (bảo thủ); thiếu lịch sử ngày đã hưởng giá ngoại khoa ở cơ sở khác/lần mổ trước (kiểm toán độc lập đợt 01).")] },
   "giuong dieu tri ngoai khoa o benh nhan khong phau thuat": { rules: [c("BED_SURGICAL_PRICE_NO_PROCEDURE", "FULL")] },
   "giuong dieu tri noi tru 4h": { rules: [c("BED_SHORT_STAY", "FULL")] },
   "giuong de nghi thanh toan nhieu hon tong so ngay dt": { rules: [c("BED_STATISTICAL_EXCESS", "FULL")] },

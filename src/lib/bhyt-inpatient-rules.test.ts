@@ -87,6 +87,19 @@ describe("PL1 tiền khám", () => {
     expect(f[0].description).toContain("CẦN ĐỐI CHIẾU");
     expect(rules([exam({ admit_at: "2026-12-10T08:00", department: "Khoa Khám bệnh" }), bedEr])).not.toContain("EXAM_EMERGENCY_ADMIT");
   });
+  it("ngoại lệ Điều 4c khoản 1(c): cấp cứu ≤ 240 phút được tính tiền khám; 241 phút vẫn cần đối chiếu; thiếu giờ ra → chưa đánh giá", () => {
+    const er = (out: string) => bed({ department: "Khoa Hồi sức cấp cứu", admit_at: "2026-12-10T08:00", discharge_at: out });
+    const at = (out: string) => rules([exam({ admit_at: "2026-12-10T08:00", discharge_at: out }), er(out)]);
+    expect(at("2026-12-10T12:00")).not.toContain("EXAM_EMERGENCY_ADMIT");
+    expect(at("2026-12-10T11:59")).not.toContain("EXAM_EMERGENCY_ADMIT");
+    expect(at("2026-12-10T12:01")).toContain("EXAM_EMERGENCY_ADMIT");
+    expect(rules([exam({ admit_at: "2026-12-10T08:00" }), bed({ department: "Khoa Hồi sức cấp cứu", admit_at: "2026-12-10T08:00" })])).toContain("EXAM_EMERGENCY_ADMIT");
+  });
+  it("ngoại lệ Điều 4b khoản 2: đã đăng ký khám tại khoa khám bệnh thì khám chuyên khoa ở khoa lâm sàng không bị gắn cờ", () => {
+    const b = bed({ department: "Khoa Nội", admit_at: "2026-12-10T08:00" });
+    expect(rules([exam({ department: "Khoa Nội", order_date: "2026-12-11" }), exam({ department: "Khoa Khám bệnh", order_date: "2026-12-10" }), b])).not.toContain("EXAM_IN_INPATIENT_WARD");
+    expect(rules([exam({ department: "Khoa Nội", order_date: "2026-12-11" }), b])).toContain("EXAM_IN_INPATIENT_WARD");
+  });
   it("khám tại khoa lâm sàng nội trú", () => {
     const lines = [exam({ department: "Khoa Nội", order_date: "2026-12-11" }), bed({ department: "Khoa Nội", admit_at: "2026-12-10T08:00" })];
     expect(rules(lines)).toContain("EXAM_IN_INPATIENT_WARD");

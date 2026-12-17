@@ -320,14 +320,18 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
     if (beds.length && exams.length) {
       const bedDepts = new Set(beds.map((b) => nameKey(b.department ?? "")).filter(Boolean));
       for (const e of exams) {
-        if (!e.order_date) R.noData("EXAM_EMERGENCY_ADMIT", "Công khám thiếu ngày"); else R.ok("EXAM_EMERGENCY_ADMIT");
+        // Điều 4c khoản 1(c): vào khoa cấp cứu, thời gian cấp cứu/điều trị ≤ 04 giờ → được thanh toán tiền khám. Thiếu giờ vào/ra thì không thể loại trừ ngoại lệ → "chưa đánh giá được", không ghi PASS.
+        const shortEmergencyStay = stayMin !== null && stayMin <= 240;
+        if (!e.order_date) R.noData("EXAM_EMERGENCY_ADMIT", "Công khám thiếu ngày"); else if (stayMin === null) R.noData("EXAM_EMERGENCY_ADMIT", "Thiếu giờ vào/ra viện để xét ngoại lệ ≤ 04 giờ (Điều 4c khoản 1 điểm c)"); else R.ok("EXAM_EMERGENCY_ADMIT");
         if (!e.department) R.noData("EXAM_IN_INPATIENT_WARD", "Công khám thiếu khoa"); else R.ok("EXAM_IN_INPATIENT_WARD");
+        // Điều 4b khoản 2: đã đăng ký khám tại khoa khám bệnh rồi khám chuyên khoa tại khoa lâm sàng → tính như khám tại khoa khám bệnh, không phải vi phạm.
+        const registeredElsewhere = exams.some((x) => !!x.department && /kham|ngoai tru/.test(nameKey(x.department)));
         const emergency = beds.some((b) => /cap cuu|hoi suc|icu|chong doc/.test(nameKey(b.department ?? "")) || /^[HT]\.[12]\./i.test((b.bed_code ?? "").trim()));
         const sameDayAdmit = e.order_date && dayOf(admitAt) === e.order_date && beds.some((b) => b.order_date === e.order_date);
         // TT 39/2024 Điều 4b khoản 1: chỉ không thanh toán khi KHÔNG đăng ký khám tại khoa khám bệnh. Công khám ghi tại khoa khám bệnh/ngoại trú = có đăng ký khám → không gắn cờ; thiếu khoa khám → cần đối chiếu, không kết luận, không tính tiền.
         const registeredAtExamDept = !!e.department && /kham|ngoai tru/.test(nameKey(e.department));
-        if (emergency && sameDayAdmit && !registeredAtExamDept) out.push(mk(e, "EXAM_EMERGENCY_ADMIT", "MEDIUM", "Công khám cùng ngày vào viện với giường cấp cứu/hồi sức. Chỉ không thanh toán khi người bệnh không đăng ký khám tại khoa khám bệnh (TT 39/2024 Điều 4b khoản 1); file chưa cho biết luồng đăng ký khám nên CẦN ĐỐI CHIẾU, chưa kết luận vi phạm và không tính tiền (cần xác minh vào thẳng khoa cấp cứu và thời gian cấp cứu thực tế).", null));
-        else if (e.department && bedDepts.has(nameKey(e.department)) && !/kham|ngoai tru/.test(nameKey(e.department))) out.push(mk(e, "EXAM_IN_INPATIENT_WARD", "LOW", `Công khám tính tại khoa lâm sàng "${e.department}" của người bệnh nội trú; cần xác minh vào thẳng khoa và không qua khoa khám bệnh.`, null));
+        if (emergency && sameDayAdmit && !registeredAtExamDept && !shortEmergencyStay) out.push(mk(e, "EXAM_EMERGENCY_ADMIT", "MEDIUM", "Công khám cùng ngày vào viện với giường cấp cứu/hồi sức. Chỉ không thanh toán khi người bệnh không đăng ký khám tại khoa khám bệnh (TT 39/2024 Điều 4b khoản 1); file chưa cho biết luồng đăng ký khám nên CẦN ĐỐI CHIẾU, chưa kết luận vi phạm và không tính tiền (cần xác minh vào thẳng khoa cấp cứu và thời gian cấp cứu thực tế).", null));
+        else if (e.department && !registeredElsewhere && bedDepts.has(nameKey(e.department)) && !/kham|ngoai tru/.test(nameKey(e.department))) out.push(mk(e, "EXAM_IN_INPATIENT_WARD", "LOW", `Công khám tính tại khoa lâm sàng "${e.department}" của người bệnh nội trú; cần xác minh vào thẳng khoa và không qua khoa khám bệnh.`, null));
       }
     }
     for (const e of exams) { void e; if (!first.visit_type) R.noData("EXAM_PICKUP_ONLY", "Ca thiếu loại KCB"); else R.ok("EXAM_PICKUP_ONLY"); }
