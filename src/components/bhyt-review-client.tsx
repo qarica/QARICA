@@ -38,7 +38,7 @@ import { FINDING_STATUSES, NOTE_TEMPLATES, ISSUE_LABEL, ISSUE_TYPES, RISK_LABEL,
 type Dept = { id: string; name: string };
 type Person = { full_name: string; department_id: string | null };
 type Row = Finding & { line_id?: string | null; created_at?: string | null; source: string; rule_code: string | null; item_code: string | null; item_name: string | null; cost_type?: string | null; tender?: TenderSummary & { outside_validity: boolean; multiple_prices: boolean; match_count: number } };
-type Batch = { id: string; kind: BatchKind; label: string; period: string | null; source_file: string | null; object_type: string | null; rows_checked: number | null; finding_count: number; line_count?: number | null; run_report?: RunReport | null };
+type Batch = { id: string; kind: BatchKind; label: string; period: string | null; source_file: string | null; object_type: string | null; rows_checked: number | null; finding_count: number; line_count?: number | null; open_line_count?: number | null; response_due_date?: string | null; run_report?: RunReport | null };
 type Group = { rule_code: string | null; n: number; amount: number };
 type Today = { insurer_open: number; high_open: number; explained: number; new_7d: number; overdue: number };
 type Summary = { open: number; high_open: number; amount_open: number; amount_rejected: number; by_issue: { issue_type: string; n: number }[] | null; by_department: { department_id: string | null; n: number }[] | null };
@@ -333,19 +333,60 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   }
   // Ghi giải trình ngay trên dòng: có nội dung là dòng thành “Đã giải trình” (áp cho mọi phát hiện còn mở của dòng), không phải chọn trạng thái.
   const [drafts, setDrafts] = useState<Record<string, string>>({});
+  // Câu mẫu lưu trên máy chủ (dùng chung mọi máy, điện thoại). Máy chủ chưa có nơi lưu → dùng tạm trình duyệt như trước.
+  const [tplServer, setTplServer] = useState<boolean | null>(null);
   const [templates, setTemplates] = useState<Record<string, string[]>>({});
-  useEffect(() => { setTemplates(readTemplates()); }, []);
-  function saveTemplate(codes: string[], text: string) {
+  const [localTpl, setLocalTpl] = useState<Record<string, string[]>>({});
+  const loadTemplates = useCallback(async () => {
+    setLocalTpl(readTemplates());
+    try {
+      const j = await call("/api/bhyt-review/explain-templates", "GET");
+      if (!j.available) { setTplServer(false); setTemplates(readTemplates()); return; }
+      const m: Record<string, string[]> = {};
+      for (const t of (j.templates ?? []) as { rule_code: string; body: string }[]) (m[t.rule_code] ??= []).push(t.body);
+      setTplServer(true); setTemplates(m);
+    } catch { setTplServer(false); setTemplates(readTemplates()); }
+  }, []);
+  useEffect(() => { if (canManage) void loadTemplates(); }, [canManage, loadTemplates]);
+  async function saveTemplate(codes: string[], text: string) {
     const t = text.trim(); if (!t) return;
+    if (tplServer) {
+      try { await call("/api/bhyt-review/explain-templates", "POST", { rule_codes: codes, body: t }); setMsg({ tone: "success", text: "Đã lưu câu này làm mẫu cho loại lỗi của dòng (dùng được trên mọi máy)." }); await loadTemplates(); }
+      catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+      return;
+    }
     const next = readTemplates();
     for (const c of codes) next[c] = [t, ...(next[c] ?? []).filter((x) => x !== t)].slice(0, 10);
     try { window.localStorage.setItem(TEMPLATE_KEY, JSON.stringify(next)); } catch { setMsg({ tone: "error", text: "Trình duyệt không cho lưu mẫu." }); return; }
-    setTemplates(next); setMsg({ tone: "success", text: "Đã lưu câu này làm mẫu cho loại lỗi của dòng (trên trình duyệt này)." });
+    setTemplates(next); setLocalTpl(next); setMsg({ tone: "success", text: "Đã lưu câu này làm mẫu cho loại lỗi của dòng (trên trình duyệt này)." });
   }
-  function removeTemplate(code: string, text: string) {
-    const next = readTemplates(); next[code] = (next[code] ?? []).filter((x) => x !== text);
+  async function removeTemplate(codes: string[], text: string) {
+    if (tplServer) {
+      try { await call("/api/bhyt-review/explain-templates", "DELETE", { rule_codes: codes, body: text }); await loadTemplates(); } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+      return;
+    }
+    const next = readTemplates(); for (const c of codes) next[c] = (next[c] ?? []).filter((x) => x !== text);
     try { window.localStorage.setItem(TEMPLATE_KEY, JSON.stringify(next)); } catch { /* bỏ qua */ }
-    setTemplates(next);
+    setTemplates(next); setLocalTpl(next);
+  }
+  // Mẫu đã lưu trên trình duyệt từ trước: chuyển lên máy chủ một lần, chuyển xong thì xóa bản trên trình duyệt.
+  const localTplCount = Object.values(localTpl).reduce((n, a) => n + a.length, 0);
+  async function moveLocalTemplates() {
+    setBusy(true); setMsg(null);
+    let moved = 0;
+    try {
+      for (const [code, list] of Object.entries(localTpl)) for (const body of list) { await call("/api/bhyt-review/explain-templates", "POST", { rule_codes: [code], body }); moved++; }
+      window.localStorage.removeItem(TEMPLATE_KEY);
+      setMsg({ tone: "success", text: `Đã chuyển ${moved} câu mẫu lên máy chủ.` });
+    } catch (e: any) { setMsg({ tone: "error", text: `${e.message}${moved ? ` Đã chuyển ${moved} câu trước đó; câu trên trình duyệt vẫn giữ nguyên.` : ""}` }); }
+    await loadTemplates(); setBusy(false);
+  }
+  // Hạn trả file giải trình cho BHXH của lô (để trống nếu công văn/biên bản chưa ghi hạn).
+  async function saveDueDate(b: Batch, due: string) {
+    setBusy(true); setMsg(null);
+    try { await call("/api/bhyt-review/batches", "PATCH", { id: b.id, response_due_date: due || null }); setMsg({ tone: "success", text: due ? `Đã đặt hạn trả BHXH cho lô "${b.label}": ${dmy(due)}.` : `Đã bỏ hạn trả của lô "${b.label}".` }); await loadBatches(); }
+    catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    setBusy(false);
   }
   // Câu giải trình đã dùng cho cùng loại lỗi trong danh sách đang xem: chọn lại rồi sửa tiếp.
   const usedNotes = useMemo(() => {
@@ -591,6 +632,28 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
           </div>
         </section>
       ) : null}
+      {canManage && !deptView && tab === "ledger" ? (() => {
+        // Lô cần giải trình: chỉ lô phải trả BHXH (không gồm danh sách trước giám định, tự kiểm tra). Lô có hạn gần nhất lên trước, quá hạn đánh dấu; lô chưa đặt hạn xếp sau.
+        const today = todayVn();
+        const due = batches.filter((b) => statusSourceOf(b.kind) === "official" && b.finding_count > 0)
+          .sort((a, b) => (a.response_due_date ? 0 : 1) - (b.response_due_date ? 0 : 1) || String(a.response_due_date ?? "").localeCompare(String(b.response_due_date ?? "")) || ((b.open_line_count ?? 0) - (a.open_line_count ?? 0)));
+        if (!due.length && !(tplServer && localTplCount)) return null;
+        return <section className="panel bhyt-due" aria-label="Lô cần giải trình">
+          {due.length ? <>
+            <h2 className="panel-title">Lô cần giải trình</h2>
+            <div className="table-wrap"><table><thead><tr><th>Lô</th><th>Hạn trả BHXH</th><th>Còn chưa giải trình</th><th></th></tr></thead><tbody>
+              {due.map((b) => { const left = b.open_line_count; const late = !!b.response_due_date && b.response_due_date < today && (left ?? 1) > 0; return <tr key={b.id}>
+                <td>{batchTitle(b)}</td>
+                <td>{b.response_due_date ? <span className={late ? "status-badge danger" : b.response_due_date === today ? "status-badge warning" : undefined}>{dmy(b.response_due_date)}{late ? " · quá hạn" : ""}</span> : <span className="subline">Chưa đặt hạn</span>}</td>
+                <td>{left === null || left === undefined ? "—" : left === 0 ? "Đã giải trình hết" : `${left.toLocaleString("vi-VN")}/${(b.line_count ?? left).toLocaleString("vi-VN")} dòng`}</td>
+                <td><button type="button" className="button small" onClick={() => { setBatchFilter(b.id); setGroupFilter(""); }}>Mở</button></td>
+              </tr>; })}
+            </tbody></table></div>
+          </> : null}
+          {tplServer && localTplCount ? <p className="subline">Trình duyệt này còn {localTplCount} câu mẫu lưu từ trước. <button type="button" className="button small secondary" disabled={busy} onClick={() => void moveLocalTemplates()}>Chuyển lên máy chủ</button></p> : null}
+        </section>;
+      })() : null}
+
       <section className="panel">
         <div className="toolbar">
           <div className="toolbar-left">
@@ -652,7 +715,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
             </>
           ) : null}
         </div></details> : null}
-        {batchFilter ? (() => { const b = batches.find((x) => x.id === batchFilter); return b ? <p className="scope-note">Đang xem lô <strong>{batchTitle(b)}</strong>: {typeof b.line_count === "number" ? `${b.line_count.toLocaleString("vi-VN")} dòng có phát hiện (${b.finding_count.toLocaleString("vi-VN")} nội dung)` : `${b.finding_count.toLocaleString("vi-VN")} ca`}, đúng thứ tự dòng như file gốc{b.kind === "SELF_CHECK" ? ` · đã kiểm ${b.rows_checked?.toLocaleString("vi-VN") ?? "?"} dòng, phát hiện ${b.finding_count.toLocaleString("vi-VN")} ca lỗi (không cộng vào tiền quý/chuyên đề)` : ""}. {statusSourceOf(b.kind) !== "official" ? <span>{b.kind === "PRE_NOTICE" ? "Lô trước giám định: chỉ xem lỗi và tiền có nguy cơ, không giải trình." : ""}</span> : <><button type="button" className="button small" disabled={busy} onClick={() => explainRef.current?.click()} title="Chọn lại đúng file đã nhập vào lô này: tải về chính file đó, giữ nguyên mọi dòng và nội dung, chỉ thêm cột “Nội dung giải trình” ở cuối bảng.">Tải file giải trình cho BHXH</button><input ref={explainRef} type="file" accept=".xlsx" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void exportExplainFile(f, b); }} /></>}</p> : null; })() : null}
+        {batchFilter ? (() => { const b = batches.find((x) => x.id === batchFilter); return b ? <p className="scope-note">Đang xem lô <strong>{batchTitle(b)}</strong>: {typeof b.line_count === "number" ? `${b.line_count.toLocaleString("vi-VN")} dòng có phát hiện (${b.finding_count.toLocaleString("vi-VN")} nội dung)` : `${b.finding_count.toLocaleString("vi-VN")} ca`}, đúng thứ tự dòng như file gốc{b.kind === "SELF_CHECK" ? ` · đã kiểm ${b.rows_checked?.toLocaleString("vi-VN") ?? "?"} dòng, phát hiện ${b.finding_count.toLocaleString("vi-VN")} ca lỗi (không cộng vào tiền quý/chuyên đề)` : ""}. {statusSourceOf(b.kind) === "official" ? <span className="bhyt-due-edit"> Hạn trả BHXH: <VnDateInput aria-label="Hạn trả file giải trình cho BHXH" value={b.response_due_date ?? ""} onChange={(e) => { const v = e.target.value; if (v && v >= "2020-01-01" && v !== (b.response_due_date ?? "")) void saveDueDate(b, v); }} />{b.response_due_date ? <button type="button" className="button small secondary" disabled={busy} onClick={() => void saveDueDate(b, "")}>Bỏ hạn</button> : null} </span> : null}{statusSourceOf(b.kind) !== "official" ? <span>{b.kind === "PRE_NOTICE" ? "Lô trước giám định: chỉ xem lỗi và tiền có nguy cơ, không giải trình." : ""}</span> : <><button type="button" className="button small" disabled={busy} onClick={() => explainRef.current?.click()} title="Chọn lại đúng file đã nhập vào lô này: tải về chính file đó, giữ nguyên mọi dòng và nội dung, chỉ thêm cột “Nội dung giải trình” ở cuối bảng.">Tải file giải trình cho BHXH</button><input ref={explainRef} type="file" accept=".xlsx" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void exportExplainFile(f, b); }} /></>}</p> : null; })() : null}
         <ResultCount total={total} loading={loading} />
         {filteredTotals && !loading ? <p className="tiny muted" role="status">Tiền nguy cơ của {total.toLocaleString("vi-VN")} dòng đang lọc (cộng tất cả các trang): <strong>{money(filteredTotals.amount)}</strong>{filteredTotals.count < total ? ` — chỉ tính ${filteredTotals.count.toLocaleString("vi-VN")} ca đầu (giới hạn tổng hợp)` : ""}. Đây là tiền nguy cơ tham khảo, không phải số xuất toán.{filteredTotals.overlap_amount ? <> Trong đó <strong>{money(filteredTotals.overlap_amount)}</strong> ({(filteredTotals.overlap_cases ?? 0).toLocaleString("vi-VN")} ca) có thể chồng lấn giữa cảnh báo BHXH và cảnh báo hệ thống; nếu bỏ phần chồng lấn còn khoảng <strong>{money(filteredTotals.amount_distinct ?? 0)}</strong>.</> : null}</p> : null}
         <div className="table-wrap">
@@ -728,8 +791,8 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                             <div className="chip-row">
                               <button type="button" className="button small primary" disabled={busy || drafts[g.key] === undefined || !drafts[g.key].trim() || drafts[g.key] === currentNote} onClick={() => void saveExplain(g.key, explainable)}>Lưu giải trình</button>
                               {r.batch_id && codes.length && text.trim() ? <button type="button" className="button small secondary" disabled={busy} title="Ghi cùng nội dung này cho mọi lỗi cùng loại chưa giải trình trong lô (mọi trang); xem trước số lượng trước khi ghi" onClick={() => { const a = { batchId: r.batch_id!, note: text, rules: codes.map((c) => ({ code: c, title: caseGuide(c, r.source_file)?.title ?? ruleLabel(c) })), code: codes[0], plan: null }; setApplySame(a); void planApplySame(a, true); }}>Áp cho lỗi cùng loại</button> : null}
-                              {codes.length && text.trim() && !mine.includes(text.trim()) ? <button type="button" className="button small secondary" onClick={() => saveTemplate(codes, text)}>Lưu làm mẫu</button> : null}
-                              {mine.includes(text.trim()) ? <button type="button" className="button small secondary" onClick={() => codes.forEach((c) => removeTemplate(c, text.trim()))}>Bỏ khỏi mẫu</button> : null}
+                              {codes.length && text.trim() && !mine.includes(text.trim()) ? <button type="button" className="button small secondary" onClick={() => void saveTemplate(codes, text)}>Lưu làm mẫu</button> : null}
+                              {mine.includes(text.trim()) ? <button type="button" className="button small secondary" onClick={() => void removeTemplate(codes, text.trim())}>Bỏ khỏi mẫu</button> : null}
                             </div>
                           </>;
                         })()}

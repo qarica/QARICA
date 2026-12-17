@@ -17,12 +17,18 @@ describe("migration siết quyền đọc trực tiếp bảng BHYT", () => {
     expect(sql).not.toMatch(/grant (insert|update|delete)/i);
   });
   it("phủ mọi bảng bhyt_* có RLS trong migration repo", () => {
-    const all = new Set<string>();
+    // Bảng tạo sau migration 20261214000001 phải tự bật RLS và chặn đọc trực tiếp
+    // (policy restrictive bhyt_api_only) ngay trong migration tạo ra nó.
+    const all = new Map<string, string>();
     for (const f of readdirSync(join(process.cwd(), "supabase/migrations"))) {
       const txt = readFileSync(join(process.cwd(), "supabase/migrations", f), "utf8");
-      for (const m of txt.matchAll(/create table (?:if not exists )?public\.(bhyt_[a-z_]+)/g)) all.add(m[1]);
+      for (const m of txt.matchAll(/create table (?:if not exists )?public\.(bhyt_[a-z_]+)/g)) all.set(m[1], txt);
     }
-    const missing = [...all].filter((t) => !sql.includes(`'${t}'`));
+    const selfLocked = (t: string, txt: string) =>
+      txt.includes(`alter table public.${t} enable row level security`) &&
+      new RegExp(`create policy bhyt_api_only on public\\.${t}\\s+as restrictive`).test(txt) &&
+      txt.includes(`revoke all on table public.${t} from public, anon, authenticated`);
+    const missing = [...all].filter(([t, txt]) => !sql.includes(`'${t}'`) && !selfLocked(t, txt)).map(([t]) => t);
     expect(missing).toEqual([]);
   });
   it("là file mới, không sửa migration cũ (tên sau 20261213000007)", () => {
