@@ -4,8 +4,8 @@ Tổng 1030; cụm trùng nội dung 86 (171 chuyên đề). Ứng viên tự đ
 
 | Trạng thái | Số |
 |---|---|
-| COVERED — Đã có quy tắc | 49 |
-| PARTIAL — Bao phủ một phần | 168 |
+| COVERED — Đã có quy tắc | 48 |
+| PARTIAL — Bao phủ một phần | 169 |
 | CANDIDATE — Có ứng viên, chờ xác nhận | 0 |
 | NEEDS_DATA — Thiếu dữ liệu cấu hình | 11 |
 | NO_RULE — Chưa có quy tắc | 469 |
@@ -27,7 +27,7 @@ Tổng 1030; cụm trùng nội dung 86 (171 chuyên đề). Ứng viên tự đ
 | Thuốc | 0 | 68 | 0 | 0 | 132 | 64 |
 | Thăm dò chức năng | 0 | 0 | 0 | 0 | 1 | 0 |
 | Tiền giường | 9 | 8 | 0 | 0 | 20 | 10 |
-| Tiền khám | 5 | 5 | 0 | 0 | 7 | 13 |
+| Tiền khám | 4 | 6 | 0 | 0 | 7 | 13 |
 | VTYT | 0 | 0 | 0 | 0 | 9 | 3 |
 | Xét nghiệm - Bệnh MT | 0 | 0 | 0 | 0 | 3 | 0 |
 | Xét nghiệm | 8 | 7 | 0 | 0 | 97 | 25 |
