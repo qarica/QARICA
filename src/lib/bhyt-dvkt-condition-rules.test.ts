@@ -40,6 +40,15 @@ const NEED: [string, string, string][] = [
   ["LAB_NEED_VORTEX_BATH_NO_SUDECK", "Điều trị bằng bồn xoáy hoặc bể sục", "M89.0"],
   ["LAB_NEED_RESPIRATORY_KINESITHERAPY_NO_CHRONIC_LUNG_DX", "Vận động trị liệu hô hấp", "J44.9"],
 ];
+describe("PiCCO: chỉ mã sốc mới là chỉ báo (không đồng nhất nhiễm khuẩn huyết/SIRS với sốc)", () => {
+  const name = "Thăm dò huyết động theo phương pháp PiCCO";
+  const f = (icd: string) => run([L(name, { icd })]).f.filter((x) => x.rule_code === "LAB_NEED_PICCO_NO_SHOCK");
+  it("R57.2/R65.2/T78.2 → không báo; A41.9 và R65.1 → cần đối chiếu", () => {
+    for (const ok of ["R57.2", "R65.2", "T78.2"]) expect(f(ok)).toHaveLength(0);
+    for (const bad of ["A41.9", "R65.1"]) expect(f(bad).length).toBeGreaterThan(0);
+  });
+});
+
 describe("DVKT có điều kiện chỉ định theo ICD (LAB_NEED_*)", () => {
   for (const [id, name, okIcd] of NEED) {
     const code = id;

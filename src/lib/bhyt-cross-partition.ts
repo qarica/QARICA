@@ -182,7 +182,7 @@ export function buildCrossIndex(normLines: ReviewLine[], bedLines: ReviewLine[],
     if (p && !/^(0+|unknown|null|undefined|n\/a|-)$/.test(p) && (kind === "DRUG" || kind === "UNKNOWN")) e.p = p;
     const pq = (l.patient_code ?? "").trim().toLowerCase();
     // Dòng thuộc chuyên đề khoảng cách LUÔN được gửi: đủ mã người bệnh + ngày → gom theo người bệnh; thiếu một trong hai → gom theo hồ sơ để engine ghi "chưa đánh giá được" (không để rơi ra ngoài rồi hiện Đạt).
-    if (intervalCodes.has(l.item_code.trim().toLowerCase()) || intervalLine?.(l)) e.q = pq && l.order_date ? `p|${pq}` : `n|${(l.case_ref ?? "").trim().toLowerCase()}|${e.r}`;
+    if (intervalCodes.has(l.item_code.trim().toLowerCase()) || intervalLine?.(l)) e.q = pq ? `p|${pq}` : `n|${(l.case_ref ?? "").trim().toLowerCase()}`; // có mã người bệnh → gom theo người bệnh (kể cả thiếu ngày, để cùng hồ sơ không bị tách); không có → gom theo hồ sơ
     if (e.b || e.d || e.e || e.x || e.p || e.q) out.push(e);
   });
   return out;

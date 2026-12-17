@@ -89,3 +89,23 @@ describe("VBHN 17 DM2 mục 13: tiêm khớp — mỗi vị trí tối đa 1 mũ
     expect(flagged([J("Tiêm khớp gối phải", "J1", 4)])).toHaveLength(1);
   });
 });
+
+describe("VBHN 17 DM2 mục 13: không quá 3 đợt tiêm khớp/12 tháng (theo người bệnh, qua các hồ sơ)", () => {
+  const E = (case_ref: string, day: string, o: Partial<ReviewLine> = {}) => L("Tiêm khớp gối phải", { case_ref, order_date: day, quantity: 1, ...o });
+  const f = (rows: ReviewLine[]) => run(rows).f.filter((x) => x.rule_code === "DVKT_JOINT_INJECTION_OVER_CASE_CAP");
+  it("4 hồ sơ trong 12 tháng → đợt thứ 4 bị cảnh báo; 3 hồ sơ → không", () => {
+    expect(f([E("A", "2026-01-10"), E("B", "2026-03-10"), E("C", "2026-06-10")])).toHaveLength(0);
+    const r = f([E("A", "2026-01-10"), E("B", "2026-03-10"), E("C", "2026-06-10"), E("D", "2026-09-10")]);
+    expect(r).toHaveLength(1); expect(r[0].case_ref).toBe("D"); expect(r[0].amount_at_risk).toBeNull();
+  });
+  it("biên 12 tháng: đợt đầu cách đúng 12 tháng lịch không tính vào cửa sổ; người bệnh khác không cộng dồn", () => {
+    expect(f([E("A", "2025-09-10"), E("B", "2026-03-10"), E("C", "2026-06-10"), E("D", "2026-09-10")])).toHaveLength(0);
+    expect(f([E("A", "2025-09-11"), E("B", "2026-03-10"), E("C", "2026-06-10"), E("D", "2026-09-10")])).toHaveLength(1);
+    expect(f([E("A", "2026-01-10"), E("B", "2026-03-10"), E("C", "2026-06-10"), E("D", "2026-09-10", { patient_code: "BN2" })])).toHaveLength(0);
+  });
+  it("thiếu mã người bệnh/ngày → chưa đánh giá được (không Đạt)", () => {
+    const r = run([E("A", "2026-01-10", { patient_code: null }), E("B", "2026-03-10")]);
+    const ev = r.ev["DVKT_JOINT_INJECTION_OVER_CASE_CAP"];
+    expect(ev.insufficient).toBe(1); expect(ev.passed).toBe(1);
+  });
+});

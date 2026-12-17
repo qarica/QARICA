@@ -264,6 +264,8 @@ export function jointSiteOf(normName: string): { site: string; side: "p" | "t" |
   return { site: t, side };
 }
 
+/** Dòng có thể thuộc quy tắc tiêm khớp (DM2 mục 13): dùng lập khóa phân vùng theo người bệnh (3 đợt/12 tháng cần mọi hồ sơ của người bệnh). */
+export const jointInjectionMayApply = (l: ReviewLine): boolean => /^tiem (khop|gan|diem bam gan)\b/.test(norm(l));
 export const CASE_CAP_RULES = [
   { code: "DVKT_BURN_BATH_OVER_CASE_CAP", label: "Tắm điều trị bỏng nhiều lần — kiểm tra phân loại vết bỏng", cap: 1, name: /^tam dieu tri (benh nhan )?bong\b/, topic: "3.74" },
   { code: "DVKT_WHIRLPOOL_OVER_CASE_CAP", label: "Điều trị bằng bồn xoáy/bể sục quá 05 lần/lượt KCB", cap: 5, name: /^dieu tri bang (bon xoay|be suc)\b|^(bon xoay|be suc)\b/, topic: "3.79" },
@@ -591,7 +593,7 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder, inter
         const per = new Map<string, number>();
         for (const x of hit) { const js = jointSiteOf(x.k); const key = js.site ? `${js.site}|${js.side ?? ""}` : null; (key ? per.set(key, (per.get(key) ?? 0) + 1) : 0); jointSites.set(x.l, { key, certain: !!js.site && (js.side !== null) }); }
       }
-      for (const x of hit) { if (qtyOf(x.l) === null) R.noData(r.code, "Thiếu số lượng"); else if (jointSites && (() => { const j = jointSites.get(x.l)!; return !j.key || (!j.certain && (qtyOf(x.l)! > 1 || hit.filter((y) => jointSites.get(y.l)!.key === j.key).length > 1)); })()) R.noData(r.code, "Không xác định được vị trí/bên của tiêm khớp từ tên dịch vụ nên chưa đánh giá được điều kiện 1 mũi/vị trí/đợt (mục 13)"); else if (cogAmbiguous) R.noData(r.code, "Thiếu ngày sinh/tuổi: ngưỡng 10 lần (từ đủ 6 tuổi) hay 15 lần (dưới 6 tuổi) chưa xác định"); else R.ok(r.code); }
+      for (const x of hit) { if (qtyOf(x.l) === null) R.noData(r.code, "Thiếu số lượng"); else if (jointSites && (!x.l.patient_code || !validDay(x.l.order_date))) R.noData(r.code, "Thiếu mã người bệnh hoặc ngày y lệnh: chưa đánh giá được điều kiện không quá 3 đợt/12 tháng (mục 13)"); else if (jointSites && (() => { const j = jointSites.get(x.l)!; return !j.key || (!j.certain && (qtyOf(x.l)! > 1 || hit.filter((y) => jointSites.get(y.l)!.key === j.key).length > 1)); })()) R.noData(r.code, "Không xác định được vị trí/bên của tiêm khớp từ tên dịch vụ nên chưa đánh giá được điều kiện 1 mũi/vị trí/đợt (mục 13)"); else if (cogAmbiguous) R.noData(r.code, "Thiếu ngày sinh/tuổi: ngưỡng 10 lần (từ đủ 6 tuổi) hay 15 lần (dưới 6 tuổi) chưa xác định"); else R.ok(r.code); }
       // DM2 mục 26 (VBHN 17 tr.35): từ đủ 6 tuổi tối đa 10 lần/lượt; dưới 6 tuổi tối đa 15 lần/lượt. Có tuổi → dùng đúng ngưỡng; thiếu tuổi → chỉ kết luận khi > 15, vùng 10–15 là chưa đánh giá được.
       if (r.code === "DVKT_COGNITIVE_TRAINING_OVER_CAP" && hit.length) {
         const ages = hit.map((x) => lineAge(x.l)).filter((a): a is number => a !== null);
@@ -618,6 +620,28 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder, inter
       for (const x of dr) { if (qtyOf(x.l) === null) R.noData("DVKT_CESAREAN_DRESSING_OVER_3", "Thiếu số lượng"); else R.ok("DVKT_CESAREAN_DRESSING_OVER_3"); }
       const qty = qtyKnown(dr.map((x) => x.l)).sum;
       if (qty > 3 + 1e-9) for (const e of excessByLine(dr.map((x) => x.l), 3)) out.push(mk(e.l, "DVKT_CESAREAN_DRESSING_OVER_3", "MEDIUM", `Thay băng vết mổ lấy thai dài 15–30 cm: ${qty} lần, không thanh toán từ lần thứ 4. ${EXCESS_NOTE}`, e.amount));
+    }
+  }
+
+  // DM2 mục 13 (VBHN 17 tr.34): không quá 03 đợt điều trị tiêm khớp/gân trong 12 tháng. Xét THEO NGƯỜI BỆNH qua mọi hồ sơ; "đợt" = một hồ sơ (MA_LK) có tiêm khớp (cần xác minh). Cửa sổ 12 tháng lịch tính lùi từ ngày y lệnh đầu của đợt. Thiếu mã người bệnh/ngày y lệnh → không đưa vào (đã ghi "chưa đánh giá được" ở bằng chứng).
+  {
+    const JOINT_CODE = "DVKT_JOINT_INJECTION_OVER_CASE_CAP";
+    const rule = CASE_CAP_RULES.find((c) => c.code === JOINT_CODE)!;
+    const byPatient = new Map<string, Map<string, ReviewLine[]>>();
+    for (const l of lines) {
+      if (!rule.name.test(norm(l)) || qtyOf(l) === null || (qtyOf(l) as number) <= 0 || !l.patient_code || !validDay(l.order_date)) continue;
+      const p = l.patient_code.trim().toLowerCase(); const cs = byPatient.get(p) ?? byPatient.set(p, new Map()).get(p)!;
+      (cs.get(l.case_ref.toLowerCase()) ?? cs.set(l.case_ref.toLowerCase(), []).get(l.case_ref.toLowerCase())!).push(l);
+    }
+    const dnum = (d: string) => Math.floor(Date.parse(`${d.slice(0, 10)}T00:00:00Z`) / 86_400_000);
+    const minus12m = (d: string) => { const [y, m, dd] = d.slice(0, 10).split("-").map(Number); const last = new Date(Date.UTC(y - 1, m, 0)).getUTCDate(); return Math.floor(Date.UTC(y - 1, m - 1, Math.min(dd, last)) / 86_400_000); };
+    for (const cs of byPatient.values()) {
+      const eps = [...cs.values()].map((ls) => ({ ls, d: ls.map((l) => l.order_date!.slice(0, 10)).sort()[0] })).sort((a, b) => a.d.localeCompare(b.d));
+      for (let i = 0; i < eps.length; i++) {
+        const from = minus12m(eps[i].d);
+        const n = eps.filter((e, j) => j <= i && dnum(e.d) > from).length;
+        if (n > 3) for (const l of eps[i].ls) out.push(mk(l, JOINT_CODE, "LOW", `Tiêm khớp/gân: đây là đợt thứ ${n} (theo hồ sơ) của người bệnh trong 12 tháng gần nhất; VBHN 17 DM2 mục 13 quy định không quá 03 đợt điều trị/12 tháng. Cần xác minh các hồ sơ có phải các đợt điều trị riêng biệt; chưa xác định tiền.`, null));
+      }
     }
   }
 

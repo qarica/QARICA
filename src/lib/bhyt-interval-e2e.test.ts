@@ -216,3 +216,31 @@ describe("khoảng cách LAB_INTERVAL_*/CDHA_INTERVAL_* xuyên các lô import �
     expect(cross.LAB_INTERVAL_HBA1C_90D ?? 0).toBe(0);
   });
 });
+
+describe("Procalcitonin và tiêm khớp 3 đợt/12 tháng xuyên lô — qua API", () => {
+  const twoLots = async (rowsA: unknown[][], rowsB: unknown[][]) => {
+    DB.bhyt_review_topics = [];
+    const { tagSourceRows, buildPartitionRequests } = await import("./bhyt-file-read");
+    const tagged = tagSourceRows([HEADER, ...rowsA, ...rowsB], 0);
+    const lotA = [tagged[0], ...tagged.slice(1, 1 + rowsA.length)], lotB = [tagged[0], ...tagged.slice(1 + rowsA.length)];
+    const local: Record<string, number>[] = []; const idx: any[] = [];
+    for (const [i, lot] of [lotA, lotB].entries()) { const { json } = await post(lot, { scope: "local", chunk_total: 2, chunk_index: i, part_total: 1 }); local.push(byRule(json)); idx.push(...(json.summary?.cross_index ?? json.cross_index ?? [])); }
+    const { requests } = buildPartitionRequests([lotA, lotB], idx);
+    const reqs = requests.filter((r) => r.family === "interval");
+    const cross: Record<string, number> = {};
+    for (const r of reqs) { const { json } = await post(r.rows as unknown[][], { scope: "cross", family: "interval", part_total: reqs.length }); for (const [k, v] of Object.entries(byRule(json))) cross[k] = (cross[k] ?? 0) + v; }
+    return { local, cross };
+  };
+  it("Procalcitonin cùng ngày ở hai hồ sơ nằm hai lô: local không báo, cross báo", async () => {
+    const pct = (lk: string) => line(lk, "BN1", "23.0130.1549", "Định lượng Procalcitonin", "2026-05-01", "1970-01-01", "01");
+    const { local, cross } = await twoLots([pct("LK1")], [pct("LK2")]);
+    expect(local.every((l) => !l.LAB_PROCALCITONIN_OVER_ONCE_PER_DAY)).toBe(true);
+    expect(cross.LAB_PROCALCITONIN_OVER_ONCE_PER_DAY ?? 0).toBeGreaterThan(0);
+  });
+  it("tiêm khớp: 4 hồ sơ của một người bệnh ở hai lô → cross báo đợt thứ 4; local không báo", async () => {
+    const inj = (lk: string, d: string) => line(lk, "BN1", "03.0001.0001", "Tiêm khớp gối phải", d, "1970-01-01", "01");
+    const { local, cross } = await twoLots([inj("LK1", "2026-01-10"), inj("LK2", "2026-03-10")], [inj("LK3", "2026-06-10"), inj("LK4", "2026-09-10")]);
+    expect(local.every((l) => !l.DVKT_JOINT_INJECTION_OVER_CASE_CAP)).toBe(true);
+    expect(cross.DVKT_JOINT_INJECTION_OVER_CASE_CAP ?? 0).toBe(1);
+  });
+});
