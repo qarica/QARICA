@@ -123,3 +123,51 @@ describe("tối đa 01 lần/lượt-đợt trong cùng một hồ sơ (DM2 mụ
     });
   }
 });
+
+describe("bằng chứng họ interval: thiếu dữ liệu → chưa đánh giá được, không Đạt", () => {
+  const run = async (rows: unknown[][]) => {
+    DB.bhyt_review_topics = [topic(TLSO[0], "DVKT có điều kiện: TLSO", null)];
+    const { tagSourceRows, buildPartitionRequests } = await import("./bhyt-file-read");
+    const lot = tagSourceRows([HEADER, ...rows], 0);
+    const { json: lj } = await post(lot, { scope: "local", chunk_total: 2, chunk_index: 0, part_total: 1 });
+    const idx = lj.summary?.cross_index ?? lj.cross_index ?? [];
+    const { requests, skipped } = buildPartitionRequests([lot], idx);
+    const reqs = requests.filter((r) => r.family === "interval");
+    const ev: Record<string, any>[] = [];
+    for (const r of reqs) { const { json } = await post(r.rows as unknown[][], { scope: "cross", family: "interval", part_total: reqs.length }); ev.push(json.evaluated ?? {}); }
+    return { lj, ev, skipped, reqs };
+  };
+  const iv = (e: Record<string, any>) => Object.entries(e).filter(([k]) => k.startsWith("INTERVAL_")).map(([, v]) => v);
+
+  it("local không báo bằng chứng INTERVAL_ (không Đạt giả ở lượt local)", async () => {
+    const { lj } = await run([line("LK1", "BN1", TLSO[0], TLSO[1], "2026-05-01", "2015-05-01", "02")]);
+    expect(iv(lj.evaluated ?? {})).toEqual([]);
+  });
+  it("thiếu mã người bệnh: dòng vẫn được gửi ở họ interval và ghi 'chưa đánh giá được', passed = 0", async () => {
+    const { ev, reqs } = await run([line("LK1", "", TLSO[0], TLSO[1], "2026-05-01", "2015-05-01", "02")]);
+    expect(reqs.length).toBe(1);
+    const e = iv(ev[0]);
+    expect(e.length).toBe(1);
+    expect(e[0].insufficient).toBeGreaterThan(0);
+    expect(e[0].passed ?? 0).toBe(0);
+  });
+  it("thiếu ngày y lệnh: chưa đánh giá được, passed = 0", async () => {
+    const { ev } = await run([line("LK1", "BN1", TLSO[0], TLSO[1], "", "2015-05-01", "02")]);
+    const e = iv(ev[0]);
+    expect(e[0].insufficient).toBeGreaterThan(0);
+    expect(e[0].passed ?? 0).toBe(0);
+  });
+  it("đủ dữ liệu một đợt: được tính là đã đánh giá (đối chứng), mỗi dòng đếm đúng 1 lần", async () => {
+    const { ev } = await run([line("LK1", "BN1", TLSO[0], TLSO[1], "2026-05-01", "2015-05-01", "02")]);
+    const e = iv(ev[0]);
+    expect(e[0].evaluated).toBe(1);
+    expect(e[0].insufficient ?? 0).toBe(0);
+  });
+  it("nhóm vượt giới hạn một lượt được báo skipped (không rơi im lặng)", async () => {
+    const { planCross } = await import("./bhyt-cross-partition");
+    const idx = Array.from({ length: 10 }, (_, i) => ({ r: `r${i}`, q: "p|bn1" }));
+    const { items, skipped } = planCross(idx as never, () => 10, 3_500_000, 5);
+    expect(items.filter((x) => x.family === "interval")).toEqual([]);
+    expect(skipped.some((s) => s.family === "interval")).toBe(true);
+  });
+});
