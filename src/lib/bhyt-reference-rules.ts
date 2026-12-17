@@ -109,6 +109,9 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext, r
 
   for (const g of byCase.values()) {
     const keyed = g.map((l) => ({ l, k: norm(l) }));
+    // Định mức/ca của VTYT tính trên TỔNG số lượng cùng mã trong ca (nhiều dòng cùng mã không được né định mức); báo một lần cho mỗi mã.
+    const vtytQty = new Map<string, number>(); const vtytOverDone = new Set<string>();
+    for (const x of g) if (VTYT_GROUPS.has(x.group_code ?? "") && x.quantity != null && Number.isFinite(x.quantity) && x.quantity > 0) vtytQty.set(lc(x.item_code), (vtytQty.get(lc(x.item_code)) ?? 0) + x.quantity);
     const hasProcedure = g.some((l) => isProcedureGroup(l.group_code) || /^(phau thuat|thu thuat)/.test(norm(l)));
     for (const { l, k } of keyed) {
       const code = lc(l.item_code);
@@ -130,7 +133,7 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext, r
       const v = vtyts.get(code);
       if (v?.attrs?.pay_separately === false && tt24Applicability(l).applies === false) out.push(mk(l, "REF_VTYT_PAY_SEPARATELY", "MEDIUM", `VTYT ${l.item_code} ghi chú không thanh toán riêng trong danh mục của cơ sở (ghi chú này bị bãi bỏ từ 01/09/2025 theo TT 24/2025/TT-BYT Điều 2 khoản 2; chỉ áp dụng khi chưa thuộc TT 24: nội trú/ban ngày ra viện trước ngày này, ngoại trú có ngày thực hiện trước ngày này; Điều 3 khoản 2 chuyển tiếp).`));
       if (v?.attrs?.requires_procedure === true && !hasProcedure) out.push(mk(l, "REF_VTYT_NO_PROCEDURE", "MEDIUM", `VTYT ${l.item_code} ngoài cơ cấu giá phẫu thuật/thủ thuật nhưng ca không có phẫu thuật/thủ thuật.`));
-      const vMax = Number(v?.attrs?.max_per_case); if (v && vMax > 0 && (l.quantity ?? 0) > vMax) out.push(mk(l, "REF_VTYT_OVER_LIMIT", "MEDIUM", `Số lượng ${l.quantity} vượt định mức ${vMax}/ca của danh mục VTYT.`));
+      const vMax = Number(v?.attrs?.max_per_case); if (v && vMax > 0 && VTYT_GROUPS.has(l.group_code ?? "")) { const tot = vtytQty.get(code) ?? 0; if (tot > vMax && !vtytOverDone.has(code)) { vtytOverDone.add(code); out.push(mk(l, "REF_VTYT_OVER_LIMIT", "MEDIUM", `Tổng số lượng ${tot} (cộng các dòng cùng mã trong ca) vượt định mức ${vMax}/ca của danh mục VTYT.`, null)); } }
       // Gây tê tính kèm phẫu thuật chưa có giá gây tê.
       if (noTe.size && /^gay te/.test(k) && g.some((x) => x !== l && noTe.has(lc(x.item_code)))) out.push(mk(l, "REF_PTTT_NO_ANESTHESIA_PRICE", "MEDIUM", `Ca có phẫu thuật nằm trong danh sách chưa có giá gây tê; không thanh toán riêng "${l.item_name}".`));
       // Phẫu thuật có mã GT (giá gây tê thấp hơn) nhưng đang thanh toán mã không GT khi ca có dịch vụ gây tê.
