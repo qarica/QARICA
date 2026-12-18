@@ -41,3 +41,11 @@ export const DRUG_CONTRA_ICD_SUPPLEMENT: DrugContra[] = [
   { drugs: [["methyldopa"]], icd: ["K72", "K74", "K75"], src: KD },
   { drugs: [["alimemazin"]], icd: ["G70.0"], src: KD },
 ];
+
+/**
+ * Chống chỉ định thuốc–ICD lấy từ 27 chuyên đề BHXH đã xuất toán tại bệnh viện (bộ chuyên đề v4, 18/12/2026), chỉ các dòng dữ liệu nền chưa có.
+ * Levofloxacin (Ozanier, TH42) đã có trong Phụ lục 2 (G40/G41, dưới 18 tuổi): biệt dược được nối hoạt chất ở quy tắc thuốc, không lặp ở đây.
+ */
+export const DRUG_CONTRA_ICD_TOPIC: DrugContra[] = [
+  { drugs: [["hoastex"]], icd: ["E10", "E11", "E12", "E13", "E14"], src: "CD", why: "Thuốc ho có đường, chống chỉ định ở người bệnh đái tháo đường (chuyên đề TH_TP22)" },
+];

@@ -22,7 +22,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | 3 | 51 | Các dịch vụ kỹ thuật: Siêu âm trong lòng mạch hoặc Đo dự trữ lưu lượngđộng mạch vành FFR/Siêu âm trong lòng mạch vành (iVUS)/Đo phân suất dự trữ lưu lượng vành (FFR)/ Siêu âm nội mạch | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 4 | 46 | Các DVKT châm tê | DVKT_PAIR_ACUPUNCTURE_ANESTHESIA_WITH_SURGERY | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 5 | 45 | Các DVKT châm, cứu | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 6 | 101 | Các xét nghiệm giải phẫu bệnh | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 6 | 101 | Các xét nghiệm giải phẫu bệnh | DVKT_BIOPSY_WITHOUT_PATHOLOGY | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 7 | 53 | Chụp cắt lớp vi tính động mạch vành | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 8 | 63 | Chụp cộng hưởng từ bệnh lý cơ tim có tiêm thuốc tương phản | LAB_NEED_CARDIAC_MRI_MYOCARDIUM | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 9 | 64 | Chụp cộng hưởng từ động mạch vành | LAB_NEED_CORONARY_MRI | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
@@ -161,6 +161,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DQ_ZERO_TREAT_DAYS | Số ngày điều trị bằng 0 dù có thời gian nằm viện | — | Đối chiếu | 2 | Chờ |
 | DRUG_AGE_COLISTIN_UNDER_2_MONTHS | Colistin cho trẻ dưới 02 tháng tuổi | — | Đối chiếu | 2 | Chờ |
 | DRUG_AGE_MAX_METHYLPHENIDATE | Methylphenidat cho người bệnh từ 16 tuổi trở lên | — | Đối chiếu | 1 | Chờ |
+| DRUG_CLAVULANIC_OVER_200MG | Amoxicillin + Acid clavulanic: liều một lần quá 200 mg acid clavulanic | — | Đối chiếu | 1 | Chờ |
 | DRUG_CONTRA_CALCIUM_VITAMIN_D_CONTRAINDICATED | Calci + vitamin D3 ở người bệnh có chống chỉ định | — | Đối chiếu | 0 | Chờ |
 | DRUG_CONTRA_CODEINE_ASTHMA_CONTRAINDICATED | Thuốc chứa codein ở người bệnh hen | — | Đối chiếu | 0 | Chờ |
 | DRUG_CONTRA_CORYOL_CONTRAINDICATED | Coryol ở người bệnh suy tim/suy gan/hen/sốc tim | — | Đối chiếu | 0 | Chờ |
@@ -243,10 +244,12 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DRUG_SAFETY_AGE | Độ tuổi không phù hợp sử dụng thuốc | — | Đối chiếu | 2 | Chờ |
 | DRUG_SAFETY_ICD | Thuốc có chống chỉ định với bệnh được chẩn đoán (ICD) | — | Đối chiếu | 1 | Chờ |
 | DRUG_SAFETY_PAIR | Cặp thuốc tương tác chống chỉ định cùng ngày y lệnh hoặc khoảng ngày kê dùng giao nhau | — | Đối chiếu | 2 | Chờ |
+| DRUG_SR_XR_MR_SPLIT_DOSE | Thuốc giải phóng kéo dài (SR/XR/MR) kê liều lẻ (bẻ viên) | — | Đối chiếu | 1 | Chờ |
 | DUPLICATE_ITEM | Chỉ định lặp | — | Dữ liệu | 9 | Chờ |
 | DVKT_ADL_TRAINING_OVER_CAP | Tập ADL với dụng cụ trợ giúp — vượt 10 lần/đợt điều trị | 27 | Đối chiếu | 1 | Chờ |
 | DVKT_ANA_DSDNA_PAIR | ANA và anti-dsDNA ELISA tách dòng cùng phút | — | Đối chiếu | 1 | Chờ |
 | DVKT_BIOPSY_GUIDANCE | Siêu âm u/hạch cùng phút với sinh thiết dưới hướng dẫn siêu âm | — | Đối chiếu | 1 | Chờ |
+| DVKT_BIOPSY_WITHOUT_PATHOLOGY | Nội soi sinh thiết không có giải phẫu bệnh | 101 | Đối chiếu | 1 | Chờ |
 | DVKT_BURN_BATH_OVER_CASE_CAP | Tắm điều trị bỏng nhiều lần — kiểm tra phân loại vết bỏng | 16 | Đối chiếu | 2 | Chờ |
 | DVKT_CATHETER_IN_SURGERY | Đặt sonde bàng quang trong cơ cấu phẫu thuật | — | Đối chiếu | 1 | Chờ |
 | DVKT_CESAREAN_DRESSING_OVER_3 | Thay băng vết mổ lấy thai từ lần thứ 4 | — | Đối chiếu | 3 | Chờ |
