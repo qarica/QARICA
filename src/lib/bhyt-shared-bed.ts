@@ -43,9 +43,9 @@ export function runSharedBedChecks(lines: ReviewLine[], isBedLine: (l: ReviewLin
   const groups = new Map<string, Seg[]>();
   const lineDays = new Map<ReviewLine, { key: string; day: number; seg: Seg }[]>();
   for (const l of lines) {
-    if (!isBedLine(l) || !l.bed_code || !l.department || isFoldingBedCode(l.bed_code)) continue;
+    if (!isBedLine(l) || !l.bed_code || !(l.bed_department !== undefined ? l.bed_department : l.department) || isFoldingBedCode(l.bed_code)) continue;
     if (owned(l)) cov.considered++;
-    const bedKey = physicalBedKey(l.bed_code, l.department);
+    const bedKey = physicalBedKey(l.bed_code, l.department, l.bed_department);
     if (!bedKey) { if (owned(l)) cov.ambiguousBed = (cov.ambiguousBed ?? 0) + 1; if (owned(l)) R.noData(RC, "Mã giường không xác định được một giường vật lý"); continue; }
     const s = toMs(l.order_at ?? l.order_date), e = toMs(l.result_at ?? l.result_date);
     if (s === null || e === null || e <= s || e - s > 400 * DAY_MS) { if (owned(l)) cov.missingTime++; if (owned(l)) R.noData(RC, "Dòng giường thiếu hoặc sai thời gian bắt đầu/kết thúc"); continue; }

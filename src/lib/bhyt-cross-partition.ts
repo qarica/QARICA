@@ -163,14 +163,15 @@ export function buildCrossIndex(normLines: ReviewLine[], bedLines: ReviewLine[],
     const bl = bedLines[i];
     if (isBed(l)) {
       if (l.bed_code && !isFoldingBedCode(l.bed_code)) {
-        const b = physicalBedKey(l.bed_code, bl.department);
+        const b = physicalBedKey(l.bed_code, bl.department, bl.bed_department);
         if (b) {
           e.b = b;
           const st = (l.order_at ?? l.order_date)?.slice(0, 10), en = (l.result_at ?? l.result_date)?.slice(0, 10);
           if (validDay(st)) { e.bs = st; e.be = validDay(en) && en >= st ? en : st; }
         }
       }
-      if (l.order_date && l.department) { e.d = normDeptKey(l.department); e.s = l.order_date; e.n = Math.max(1, Math.ceil(l.quantity ?? 1)); }
+      const bd = l.bed_department !== undefined ? l.bed_department : l.department;
+      if (l.order_date && bd) { e.d = normDeptKey(bd); e.s = l.order_date; e.n = Math.max(1, Math.ceil(l.quantity ?? 1)); }
     }
     if ((isExam(l) || isAdminExamLine(l)) && l.order_date) {
       const keys = [l.ordering_staff, l.performing_staff].map((x) => String(x ?? "").trim().toLowerCase()).filter(Boolean);

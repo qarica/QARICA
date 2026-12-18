@@ -1,5 +1,6 @@
 import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
+import { DEPT_MAP_RULE, normGroup, parsePractitionerIds } from "./bhyt-technique-dept";
 
 /**
  * Nhân sự đăng ký KCB BHYT với cơ quan BHXH: mỗi dòng = một người × khoa × phạm vi chuyên môn × khung giờ/thứ × hiệu lực.
@@ -64,86 +65,148 @@ const timeToMin = (v: string | null | undefined): number | null => { const m = /
 export type StaffRegCoverage = { considered: number; assessed: number; noRegistrationData: boolean; byReason: Record<string, number>; exceptionApplied: number };
 export type StaffRegDeps = {
   registrations: readonly StaffRegistration[];
-  /** MA_KHOA của dòng (mã trong file) → mã khoa chuẩn hóa dùng để so với danh sách đăng ký; null nếu không xác định. */
+  /** MA_KHOA của XML3 (mã khoa thực hiện, KHÔNG lấy MA_KHOA_XML1); null nếu dòng không có. */
   deptCodeOf: (l: ReviewLine) => string | null;
+  /** Mã khoa (đã chuẩn hóa bằng normDeptCode) của Khoa Khám bệnh. */
+  examDeptCodes?: ReadonlySet<string>;
   /** Dòng cần người thực hiện đã đăng ký (dịch vụ kỹ thuật, khám). Mặc định: mọi dòng có người thực hiện. */
   needsStaff?: (l: ReviewLine) => boolean;
-  /** Danh sách có ĐẦY ĐỦ nhân sự của cơ sở không. Chỉ FULL mới được kết luận "không có/không đúng khoa/ngoài giờ"; PARTIAL/UNKNOWN → không đủ dữ liệu (danh sách thiếu ≠ người chưa đăng ký). Mặc định UNKNOWN. */
+  /** Danh sách khai PARTIAL/UNKNOWN (chưa chắc đủ nhân sự) thì không kết luận "không có trong Mẫu 02/DM". Sai khoa/ngoài giờ vẫn xét vì người đó có trong danh sách. */
   completeness?: ListCompleteness;
 };
 const RULES = {
-  REF_STAFF_NOT_BHYT_REGISTERED: "Người thực hiện không có trong danh sách nhân sự đăng ký KCB BHYT tại ngày thực hiện",
-  REF_STAFF_REG_DEPT_MISMATCH: "Người thực hiện đăng ký KCB BHYT ở khoa khác với khoa của dòng chi phí",
-  REF_STAFF_REG_TIME_OUTSIDE: "Thực hiện ngoài khung giờ/ngày làm việc đã đăng ký KCB BHYT",
+  REF_STAFF_NOT_BHYT_REGISTERED: "Người thực hiện không có trong danh sách nhân sự đăng ký KCB BHYT (Mẫu 02/DM) hoặc ngoài hiệu lực đăng ký tại ngày thực hiện",
+  REF_STAFF_REG_DEPT_MISMATCH: "Người thực hiện đăng ký KCB BHYT ở khoa khác với khoa thực hiện trên XML3",
+  REF_STAFF_REG_TIME_OUTSIDE: "Thời điểm thực hiện ngoài khung giờ đăng ký KCB BHYT",
 } as const;
 export const STAFF_REGISTRATION_RULE_LABEL = RULES;
+
+/** Chuẩn hóa mã khoa để so (đặc tả norm_dept): chữ hoa, bỏ số 0 đầu của từng đoạn ("02.13" ≡ "2.13", "K01" giữ nguyên). */
+export function normDeptCode(v: string | null | undefined): string {
+  return String(v ?? "").trim().toUpperCase().split(".").map((p) => p.replace(/^([A-Z]*)0+(\d+)$/, "$1$2")).join(".");
+}
+/** Các khoa đăng ký của một dòng Mẫu 02/DM (đặc tả parse_staff_depts): MA_KHOA có thể nhiều mã cách nhau ';'. */
+export function parseStaffDepts(v: string | null | undefined): string[] {
+  return String(v ?? "").split(";").map((x) => normDeptCode(x)).filter(Boolean);
+}
+/** MA_DOITUONG_KCB = 2: cấp cứu. */
+const isEmergency = (l: ReviewLine) => /^0?2(\.|$)/.test(String(l.kcb_object_code ?? "").trim());
+const CLS = new Set(["1", "2", "3"]);
 
 export function runStaffRegistrationChecks(lines: ReviewLine[], deps: StaffRegDeps, rec?: EvidenceRecorder): { findings: FindingDraft[]; coverage: StaffRegCoverage } {
   const findings: FindingDraft[] = [];
   const byReason: Record<string, number> = {};
   const R = rec ?? new EvidenceRecorder();
   const REG3 = Object.keys(RULES);
-  R.ran(...REG3);
-  const count = (r: string) => { byReason[r] = (byReason[r] ?? 0) + 1; for (const c of REG3) { if (r === "NO_REGISTRATION_DATA") R.noRef(c, "Chưa nạp danh sách nhân sự đăng ký KCB BHYT"); else R.noData(c, r === "LIST_INCOMPLETE" ? "Danh sách nhân sự chưa đầy đủ nên không kết luận" : r === "DEPT_UNRESOLVED" ? "Không xác định được khoa chuẩn của dòng" : r === "TIME_UNKNOWN" ? "Thiếu giờ/thứ thực hiện" : r === "SERVICE_DATE_MISSING" ? "Thiếu ngày thực hiện" : "Thiếu ngày thực hiện chính xác"); } };
+  R.ran(...REG3, DEPT_MAP_RULE);
+  const WHY: Record<string, string> = {
+    LIST_INCOMPLETE: "Danh sách nhân sự khai là chưa đầy đủ nên không kết luận người thực hiện chưa đăng ký",
+    DEPT_UNRESOLVED: "Dòng không có MA_KHOA của XML3",
+    TIME_UNKNOWN: "Dòng thiếu giờ thực hiện hoặc khung giờ đăng ký không đủ để so",
+    SERVICE_DATE_MISSING: "Thiếu ngày thực hiện",
+  };
+  const count = (r: string, rule?: string) => {
+    byReason[r] = (byReason[r] ?? 0) + 1;
+    for (const c of rule ? [rule] : REG3) { if (r === "NO_REGISTRATION_DATA") R.noRef(c, "Chưa nạp danh sách nhân sự đăng ký KCB BHYT (Mẫu 02/DM)"); else R.noData(c, WHY[r] ?? r); }
+  };
   const reg = new Map<string, StaffRegistration[]>();
   for (const r of deps.registrations) { const k = norm(r.staff_code); reg.set(k, [...(reg.get(k) ?? []), r]); }
-  const lic = new Map<string, StaffRegistration[]>();
-  for (const r of deps.registrations) if (r.license_number) { const k = norm(r.license_number); lic.set(k, [...(lic.get(k) ?? []), r]); }
+  for (const r of deps.registrations) if (r.license_number) { const k = norm(r.license_number); if (!reg.has(k)) reg.set(k, []); const arr = reg.get(k)!; if (!arr.includes(r)) arr.push(r); }
   const noData = deps.registrations.length === 0;
-  const full = (deps.completeness ?? "UNKNOWN") === "FULL";
+  const partial = deps.completeness === "PARTIAL" || deps.completeness === "UNKNOWN";
   let considered = 0, assessed = 0, exceptionApplied = 0;
   const needs = deps.needsStaff ?? (() => true);
-  const mkF = (l: ReviewLine, rule: keyof typeof RULES, risk: FindingDraft["risk_level"], description: string, amount: number | null | undefined = undefined): FindingDraft => ({
-    line_id: l.line_id ?? null, case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code: rule, issue_type: "CAN_LAM_SANG_LAP", risk_level: risk,
+  const mkF = (l: ReviewLine, rule: string, risk: FindingDraft["risk_level"], description: string): FindingDraft => ({
+    line_id: l.line_id ?? null, case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code: rule, issue_type: rule === DEPT_MAP_RULE ? "SAI_MA_DICH_VU" : "CAN_LAM_SANG_LAP", risk_level: risk,
     item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff,
-    amount_at_risk: amount !== undefined ? amount : l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : null), description,
+    amount_at_risk: 0, description,
   });
   for (const l of lines) {
-    const staff = (l.performing_staff ?? "").trim();
-    if (!staff || !needs(l)) continue;
+    const staffRaw = (l.performing_staff ?? "").trim();
+    if (!staffRaw || !needs(l)) continue;
     considered++;
     if (noData) { count("NO_REGISTRATION_DATA"); continue; }
-    // THỜI ĐIỂM THỰC HIỆN = NGAY_TH_YL. Ngày/giờ chỉ định (NGAY_YL) KHÔNG được coi là giờ thực hiện: khi thiếu NGAY_TH_YL chỉ dùng ngày chỉ định làm ngày gần đúng cho các kiểm tra theo NGÀY
-    // (không kết luận được khi nó quyết định kết quả) và tuyệt đối không dùng để kết luận theo giờ/thứ trong tuần.
-    const execDay = l.exec_at ? l.exec_at.slice(0, 10) : l.exec_date ? l.exec_date.slice(0, 10) : null;
-    const approxDay = !execDay;
-    const day = execDay ?? (l.order_at ?? l.order_date)?.slice(0, 10) ?? null;
-    if (!day) { count("SERVICE_DATE_MISSING"); continue; }
-    const all = reg.get(norm(staff)) ?? lic.get(norm(staff)) ?? [];
-    const valid = all.filter((r) => (!r.valid_from || day >= r.valid_from.slice(0, 10)) && (!r.valid_to || day <= r.valid_to.slice(0, 10)));
-    if (!valid.length) {
-      // Không thấy đăng ký hiệu lực: chỉ kết luận khi danh sách là ĐẦY ĐỦ; ngày thực hiện chỉ gần đúng thì chỉ chắc chắn khi người đó không có dòng nào.
-      if (!full) { count("LIST_INCOMPLETE"); continue; }
-      if (all.length === 0) { assessed++; REG3.forEach((c) => R.ok(c)); findings.push(mkF(l, "REF_STAFF_NOT_BHYT_REGISTERED", "MEDIUM", `${staff} không có trong danh sách nhân sự đăng ký KCB BHYT (danh sách đã khai là đầy đủ). Đối chiếu danh sách đã gửi BHXH, phân công thực tế và trường hợp trực, cấp cứu, huy động/điều động (khoản 3 Điều 36 Luật KCB) chưa khai. Chỉ cảnh báo, không tính tiền (bộ quy tắc v2.1).`, null)); continue; }
-      if (approxDay) { count("EXEC_DATE_MISSING"); continue; }
-      assessed++; REG3.forEach((c) => R.ok(c)); findings.push(mkF(l, "REF_STAFF_NOT_BHYT_REGISTERED", "MEDIUM", `${staff} có đăng ký KCB BHYT nhưng không hiệu lực vào ngày thực hiện ${day}. Đối chiếu trực, cấp cứu, huy động/điều động; chỉ cảnh báo, không tính tiền (bộ quy tắc v2.1).`, null)); continue;
+    const code = l.item_code ?? "";
+    const isK = /\.K\./i.test(code), isKC = /\.[KC]\./i.test(code);
+    const ids = parsePractitionerIds(staffRaw);
+    // Ngày thực hiện = NGAY_TH_YL; trống thì NGAY_YL (đặc tả REF_STAFF_NOT_BHYT_REGISTERED).
+    const day = (l.exec_at ?? l.exec_date ?? l.order_at ?? l.order_date)?.slice(0, 10) ?? null;
+    const validAt = (rows: StaffRegistration[]) => (day ? rows.filter((r) => (!r.valid_from || day >= r.valid_from.slice(0, 10)) && (!r.valid_to || day <= r.valid_to.slice(0, 10))) : []);
+
+    // 1) REF_STAFF_NOT_BHYT_REGISTERED (CAO, 0 đ). Bỏ dịch vụ chuyển gửi CLS (.K.): XML3 không bắt buộc người thực hiện.
+    if (!isK) {
+      if (!day) count("SERVICE_DATE_MISSING", "REF_STAFF_NOT_BHYT_REGISTERED");
+      else {
+        let hit: string | null = null;
+        let skipped = false;
+        for (const id of ids) {
+          const rows = reg.get(id) ?? [];
+          if (!rows.length) { if (partial) { skipped = true; continue; } hit = `Người thực hiện ${id} không có trong Mẫu 02/DM.`; break; }
+          if (!validAt(rows).length) { hit = `Người thực hiện ${id} không nằm trong hiệu lực đăng ký tại ngày ${day}.`; break; }
+        }
+        if (hit) { assessed++; R.ok("REF_STAFF_NOT_BHYT_REGISTERED"); findings.push(mkF(l, "REF_STAFF_NOT_BHYT_REGISTERED", "HIGH", `${hit} Đối chiếu danh sách đã gửi BHXH và trường hợp trực, cấp cứu, huy động/điều động. Chỉ cảnh báo, không tính tiền.`)); }
+        else if (skipped) count("LIST_INCOMPLETE", "REF_STAFF_NOT_BHYT_REGISTERED");
+        else R.ok("REF_STAFF_NOT_BHYT_REGISTERED");
+      }
     }
-    const dept = deps.deptCodeOf(l);
-    if (!dept) { count("DEPT_UNRESOLVED"); continue; }
-    const inDept = valid.filter((r) => norm(r.his_dept_code) === norm(dept));
-    if (!inDept.length) {
-      if (!full) { count("LIST_INCOMPLETE"); continue; }
-      assessed++; REG3.forEach((c) => R.ok(c)); findings.push({ ...mkF(l, "REF_STAFF_REG_DEPT_MISMATCH", "MEDIUM", `${staff} đăng ký KCB BHYT tại khoa ${[...new Set(valid.map((r) => r.his_dept_code))].join(", ")}; dòng chi phí ở khoa ${dept} (ngày ${day}). Đối chiếu luân chuyển/tăng cường/trực chưa khai. Chỉ cảnh báo, không tính tiền: Hỏi đáp nghiệp vụ BHYT 2026 Câu 76 chỉ kiểm có tên trong Mẫu 02/DM, thời gian và phạm vi hành nghề, không kiểm khoa.`), amount_at_risk: null }); continue;
+
+    // 2) REF_STAFF_REG_DEPT_MISMATCH (TRUNG BÌNH, 0 đ). Khoa so sánh = MA_KHOA của XML3, không lấy XML1. Bỏ .K./.C.
+    if (!isKC) {
+      const rawDept = deps.deptCodeOf(l);
+      const khoa = rawDept ? normDeptCode(rawDept) : "";
+      if (!khoa) count("DEPT_UNRESOLVED", "REF_STAFF_REG_DEPT_MISMATCH");
+      else {
+        let out: FindingDraft | null = null;
+        for (const id of ids) {
+          const rows = validAt(reg.get(id) ?? []);
+          if (!rows.length) continue; // không có/không hiệu lực: đã xét ở REF_STAFF_NOT_BHYT_REGISTERED
+          const depts = [...new Set(rows.flatMap((r) => parseStaffDepts(r.his_dept_code)))];
+          if (depts.includes(khoa)) { if (rows.some((r) => parseStaffDepts(r.his_dept_code).includes(khoa) && (r.kind ?? "REGISTERED") !== "REGISTERED")) exceptionApplied++; continue; }
+          const regText = depts.join(";");
+          // Bẫy 1: CLS mà XML3 ghi Khoa Khám bệnh (HIS xuất khoa chỉ định) → lỗi ánh xạ dữ liệu, không phải sai khoa đăng ký.
+          if (CLS.has(normGroup(l.group_code) ?? "") && deps.examDeptCodes?.has(khoa)) {
+            out = mkF(l, DEPT_MAP_RULE, "LOW", `HIS xuất khoa chỉ định (${rawDept}) cho dịch vụ CLS; người thực hiện thuộc khoa ${regText}.`);
+            break;
+          }
+          // Bẫy 2 (luân phiên Khoa Khám bệnh): khai bằng dòng Mẫu 02/DM có MA_KHOA của Khoa Khám bệnh, loại LUÂN CHUYỂN, kèm hiệu lực; khi đó khoa đã có trong danh sách ở trên.
+          out = mkF(l, "REF_STAFF_REG_DEPT_MISMATCH", "MEDIUM", `Người thực hiện (${id}) đăng ký khoa ${regText}, khác với XML3.MA_KHOA (${rawDept}). Chỉ cảnh báo, không tính tiền.`);
+          break;
+        }
+        assessed++; R.ok(out?.rule_code === DEPT_MAP_RULE ? DEPT_MAP_RULE : "REF_STAFF_REG_DEPT_MISMATCH");
+        if (out) findings.push(out);
+      }
     }
-    // Khung giờ/thứ — chỉ theo thời điểm BẮT ĐẦU thực hiện (NGAY_TH_YL). Hỏi đáp nghiệp vụ BHYT 2026 Câu 77: bắt đầu trong giờ làm việc đã đăng ký mà kết thúc sau giờ thì KHÔNG từ chối, nên không dùng giờ kết thúc/giờ trả kết quả. Dòng ngoại lệ (trực/tăng cường/luân chuyển) không khai khung giờ nghĩa là cho phép trong kỳ hiệu lực của chính dòng đó.
-    const wd = approxDay ? null : isoWeekday(day);
-    const at = minutesOf(l.exec_at ?? undefined);
-    const evalRow = (r: StaffRegistration): boolean | null => {
-      const exception = (r.kind ?? "REGISTERED") !== "REGISTERED";
-      const dayOk = r.weekdays.length ? (wd === null ? null : r.weekdays.includes(wd)) : exception ? true : null;
-      const from = timeToMin(r.daily_from), to = timeToMin(r.daily_to);
-      const clockOk = from === null || to === null ? (exception ? true : null) : at === null ? null : (from < to ? at >= from && at <= to : at >= from || at <= to);
-      if (dayOk === false || clockOk === false) return false;
-      if (dayOk === null || clockOk === null) return null;
-      return true;
-    };
-    const rows = inDept.map((r) => ({ r, ok: evalRow(r) }));
-    const hit = rows.find((x) => x.ok === true);
-    if (hit) { assessed++; REG3.forEach((c) => R.ok(c)); if ((hit.r.kind ?? "REGISTERED") !== "REGISTERED" && !rows.some((x) => x.ok === true && (x.r.kind ?? "REGISTERED") === "REGISTERED")) exceptionApplied++; continue; }
-    if (rows.some((x) => x.ok === null)) { count("TIME_UNKNOWN"); continue; }
-    if (!full) { count("LIST_INCOMPLETE"); continue; }
-    assessed++; REG3.forEach((c) => R.ok(c));
-    findings.push(mkF(l, "REF_STAFF_REG_TIME_OUTSIDE", "LOW", `${staff} thực hiện ${l.exec_at ?? day} ngoài khung ngày/giờ đăng ký KCB BHYT tại khoa ${dept} (xét theo giờ bắt đầu; bắt đầu trong giờ mà kết thúc sau giờ không bị từ chối, Hỏi đáp nghiệp vụ BHYT 2026 Câu 77). Có thể do trực (Câu 78: giờ trực không phải khai ở Mẫu 02/DM, quỹ không từ chối), cấp cứu (khoản 3 Điều 36 Luật KCB), tăng cường/luân chuyển chưa khai; đối chiếu lịch trực, phân công và đăng ký bổ sung. Chỉ cảnh báo, không tính tiền (bộ quy tắc v2.1).`, null));
+
+    // 3) REF_STAFF_REG_TIME_OUTSIDE (TRUNG BÌNH, 0 đ). Chỉ so NGAY_TH_YL (không dùng NGAY_KQ, không dùng NGAY_YL); bỏ .K., ca cấp cứu,
+    //    và việc trong phiên trực/tăng cường/luân chuyển đã khai (dòng Mẫu 02/DM loại TRỰC… trong hiệu lực).
+    if (!isK) {
+      const at = minutesOf(l.exec_at ?? undefined);
+      if (!l.exec_at || at === null) { count("TIME_UNKNOWN", "REF_STAFF_REG_TIME_OUTSIDE"); continue; }
+      if (isEmergency(l)) { R.skip("REF_STAFF_REG_TIME_OUTSIDE", "Ca cấp cứu (MA_DOITUONG_KCB = 2)"); continue; }
+      const execDay = l.exec_at.slice(0, 10);
+      const wd = isoWeekday(execDay);
+      const evalRow = (r: StaffRegistration): boolean | null => {
+        const exception = (r.kind ?? "REGISTERED") !== "REGISTERED";
+        const wds = r.weekdays ?? []; const dayOk = wds.length ? (wd === null ? null : wds.includes(wd)) : exception ? true : null;
+        const from = timeToMin(r.daily_from), to = timeToMin(r.daily_to);
+        const clockOk = from === null || to === null ? (exception ? true : null) : (from < to ? at >= from && at <= to : at >= from || at <= to);
+        if (dayOk === false || clockOk === false) return false;
+        if (dayOk === null || clockOk === null) return null;
+        return true;
+      };
+      let outside: string | null = null; let unknown = false;
+      for (const id of ids) {
+        const rows = (reg.get(id) ?? []).filter((r) => (!r.valid_from || execDay >= r.valid_from.slice(0, 10)) && (!r.valid_to || execDay <= r.valid_to.slice(0, 10)));
+        if (!rows.length) continue;
+        const res = rows.map((r) => ({ r, ok: evalRow(r) }));
+        if (res.some((x) => x.ok === true)) { if (!res.some((x) => x.ok === true && (x.r.kind ?? "REGISTERED") === "REGISTERED")) exceptionApplied++; continue; }
+        if (res.some((x) => x.ok === null)) { unknown = true; continue; }
+        outside = id; break;
+      }
+      if (outside) { assessed++; R.ok("REF_STAFF_REG_TIME_OUTSIDE"); findings.push(mkF(l, "REF_STAFF_REG_TIME_OUTSIDE", "MEDIUM", `Thời điểm thực hiện ${l.exec_at.replace("T", " ")} nằm ngoài khung giờ đăng ký của ${outside}. Đối chiếu lịch trực/phân công; chỉ cảnh báo, không tính tiền.`)); }
+      else if (unknown) count("TIME_UNKNOWN", "REF_STAFF_REG_TIME_OUTSIDE");
+      else R.ok("REF_STAFF_REG_TIME_OUTSIDE");
+    }
   }
   return { findings, coverage: { considered, assessed, noRegistrationData: noData, byReason, exceptionApplied } };
 }

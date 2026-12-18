@@ -71,7 +71,7 @@ describe("Rà soát BHYT: đọc file HIS và quy tắc", () => {
     expect(p.lines[0].icd).toBe("J18.9");
   });
   it("sinh đủ các loại phát hiện, mỗi ca + quy tắc + mã chỉ một dòng", () => {
-    const f = runChecks(parseReviewLines(rows).lines.map((l) => ({ ...l, department: l.department?.toLowerCase() ?? null })), ctx());
+    const f = runChecks(parseReviewLines(rows).lines.map((l) => ({ ...l, group_code: "8", department: l.department?.toLowerCase() ?? null })), ctx());
     const rules = f.map((x) => x.rule_code).sort();
     expect(rules).toEqual(["DUPLICATE_ITEM", "ICD_MISSING", "PRICE_ABOVE_NQ", "TECHNIQUE_NOT_APPROVED_FOR_DEPT"]);
     expect(f.find((x) => x.rule_code === "PRICE_ABOVE_NQ")!.amount_at_risk).toBe(50000);

@@ -52,7 +52,7 @@ describe("đối chiếu chứng từ", () => {
   it("đăng ký nhóm mã mới", () => {
     const codes = buildRuleCatalog().map(r => r.code);
     for (const code of [D, H]) expect(codes).toContain(code);
-    expect(codes).toHaveLength(372);
+    expect(codes).toHaveLength(373);
     for (const code of ["DVKT_PARALLEL_STAFF","DVKT_BIOPSY_GUIDANCE","DVKT_ANA_DSDNA_PAIR"]) expect(codes).toContain(code);
     // v2.1: các mã đối chiếu chứng từ/sàng lọc lặp đã xoá khỏi bộ quy tắc.
     for (const code of ["DVKT_COMPLEX_RF_RECORD","DVKT_BLADDER_RECORD","DVKT_CORONARY_SUPPORT","DVKT_OUTPATIENT_REPEAT","DVKT_LAB_OUTPATIENT_REPEAT","DVKT_BRAF_RECORD","DVKT_EGFR_RECORD","DVKT_KRAS_RECORD"]) expect(codes).not.toContain(code);

@@ -50,14 +50,14 @@ export const LOGIC_CHECK_EXT: Record<string, LogicCheck> = {
   EXAM_VISIT_RATIO_SCALE: { status: "PARTIAL", checked_at: D, gaps: "Số lần khám là cận dưới đếm theo dòng khám trong một mã đợt; không phân biệt các lần đến khám khác nhau trong cùng mã liên kết; ngoại lệ cấp cứu (khoản 4) không có dữ liệu." },
   EXAM_OVER_CAPACITY: { status: "PARTIAL", checked_at: D, gaps: "Đơn vị văn bản là bàn khám (file chỉ có bác sĩ chỉ định); không có số giờ tổ chức khám (ngưỡng 65/8 giờ), lượt ngoài BHYT, lịch sử 03 tháng, thông báo thiên tai/dịch bệnh; không tính tiền." },
   EXAM_EMERGENCY_ADMIT: { status: "PARTIAL", checked_at: D, gaps: "XML không có trường luồng đăng ký khám tại khoa khám bệnh → chỉ 'cần đối chiếu', không tính tiền." },
-  EXAM_IN_INPATIENT_WARD: { status: "PARTIAL", checked_at: D, gaps: "Không có dữ liệu luồng đăng ký khám → chỉ 'cần đối chiếu', không tính tiền." },
+  EXAM_IN_INPATIENT_WARD: { status: "PARTIAL", checked_at: D, gaps: "Khoa khám bệnh lấy theo cấu hình mã khoa KHOA_KHAM_BENH; cần NGAY_YL có giờ và giờ vào nội trú. Khám tại khoa cấp cứu/hồi sức trước giờ vào nội trú để cho EXAM_EMERGENCY_ADMIT xét." },
   EXAM_PICKUP_ONLY: { status: "PARTIAL", checked_at: D, gaps: "Chỉ xét khi loại KCB của ca là đúng mã 07; ca nhiều loại hình ghi 'a;b' không nhận diện; hệ quả thanh toán tiền khám do mã 07 không thuộc đối tượng đi KCB. Giữ tính tiền công khám: sổ tay chuyên đề giám định (trang KHÁM, mục 15, dẫn QĐ 824/QĐ-BYT) xếp tiền khám ở người bệnh lĩnh thuốc theo hẹn không khám là nội dung giảm trừ; TT 39/2024 Điều 4b không có khoản riêng." },
 };
 
 export const LOGIC_REV_EXT: Record<string, number> = {
   BED_STATISTICAL_EXCESS: 2, BED_SHORT_STAY: 2, BED_MULTI_DEPT_DAY_OVER: 2, BED_FOLDING_FULL_PRICE: 3,
   BED_SURGICAL_PRICE_OVER_10_DAYS: 2, BED_SURGICAL_PRICE_BEFORE_SURGERY: 2, BED_SURGICAL_PRICE_NO_PROCEDURE: 2,
-  EXAM_EMERGENCY_ADMIT: 2, EXAM_IN_INPATIENT_WARD: 2, EXAM_OVER_CAPACITY: 2,
+  EXAM_EMERGENCY_ADMIT: 2, EXAM_IN_INPATIENT_WARD: 3, EXAM_OVER_CAPACITY: 2,
   EXAM_SECOND_SPECIALTY_FULL_PRICE: 2, EXAM_VISIT_RATIO_SCALE: 2,
   EXAM_PICKUP_ONLY: 2,
 };

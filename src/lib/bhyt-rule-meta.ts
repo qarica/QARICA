@@ -41,6 +41,10 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "TK_CN",
   "config": "ma_chuyen_de=TK_CN; chi_phi=TK; sai_sot=CN; chuyen_khoa=RHM_YHCT_PHCN; can_cu=TT39_2024_Dieu4b"
  },
+ "XML_DEPT_MAPPING_WARNING": {
+  "topic": "DL_DL",
+  "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; truong_xml=XML3.MA_KHOA; doi_chieu=khoa_kham_benh_vs_khoa_nguoi_thuc_hien_CLS; xu_ly=canh_bao_khong_tien; ma_quy_tac=XML_DEPT_MAPPING_WARNING"
+ },
  "XML_BED_CODE_FORMAT": {
   "topic": "DL_DL",
   "config": "ma_chuyen_de=DL_DL; chi_phi=DL; sai_sot=DL; truong_xml=MA_GIUONG; chuan_xml=QD130_4750_3176_3556"

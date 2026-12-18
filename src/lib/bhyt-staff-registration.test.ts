@@ -22,13 +22,13 @@ describe("kiểm tra đăng ký KCB BHYT của người thực hiện", () => {
     expect(rules([L()], [reg({ valid_to: "2026-06-30" })])).toContain("REF_STAFF_NOT_BHYT_REGISTERED");
     expect(rules([L()], [reg({ valid_from: "2027-01-01" })])).toContain("REF_STAFF_NOT_BHYT_REGISTERED");
   });
-  it("danh sách CHƯA ĐẦY ĐỦ (PARTIAL/UNKNOWN): thiếu tên ≠ chưa đăng ký → không báo, ghi LIST_INCOMPLETE", () => {
+  it("danh sách CHƯA ĐẦY ĐỦ (PARTIAL/UNKNOWN): thiếu tên ≠ chưa đăng ký → không báo, ghi LIST_INCOMPLETE; sai khoa/ngoài giờ vẫn xét vì người đó có trong danh sách", () => {
     for (const c of ["PARTIAL", "UNKNOWN"] as const) {
       const r = run([L()], [reg({ staff_code: "NV999", license_number: null })], "K99", c);
-      expect(r.findings).toEqual([]); expect(r.coverage.byReason.LIST_INCOMPLETE).toBe(1); expect(r.coverage.assessed).toBe(0);
+      expect(r.findings).toEqual([]); expect(r.coverage.byReason.LIST_INCOMPLETE).toBe(1);
     }
-    expect(run([L()], [reg({ his_dept_code: "K01" })], "K99", "PARTIAL").coverage.byReason.LIST_INCOMPLETE).toBe(1); // sai khoa nhưng danh sách thiếu
-    expect(run([L({ exec_at: "2026-12-09T20:00" })], [reg()], "K99", "PARTIAL").findings).toEqual([]); // ngoài giờ nhưng danh sách thiếu
+    expect(rules([L()], [reg({ his_dept_code: "K01" })], "K99", "PARTIAL")).toContain("REF_STAFF_REG_DEPT_MISMATCH");
+    expect(rules([L({ exec_at: "2026-12-09T20:00" })], [reg()], "K99", "PARTIAL")).toContain("REF_STAFF_REG_TIME_OUTSIDE");
   });
   it("sai khoa → REF_STAFF_REG_DEPT_MISMATCH (danh sách đủ); khoa không xác định → không kết luận", () => {
     expect(rules([L()], [reg({ his_dept_code: "K01" })])).toContain("REF_STAFF_REG_DEPT_MISMATCH");
@@ -44,10 +44,12 @@ describe("kiểm tra đăng ký KCB BHYT của người thực hiện", () => {
     // chỉ có ngày thực hiện (không có giờ) với đăng ký có khung giờ → không kết luận
     expect(run([L({ exec_at: "2026-12-09" })], [reg()]).coverage.byReason.TIME_UNKNOWN).toBe(1);
   });
-  it("không có ngày thực hiện: người hoàn toàn vắng trong danh sách đủ vẫn kết luận được; đăng ký hết hạn thì cần ngày thực hiện", () => {
+  it("không có ngày thực hiện: lấy ngày y lệnh (NGAY_YL) để xét hiệu lực đăng ký; không có cả hai thì không kết luận hiệu lực", () => {
     const miss = { exec_at: null, exec_date: null };
     expect(rules([L(miss)], [reg({ staff_code: "NV999", license_number: null })])).toContain("REF_STAFF_NOT_BHYT_REGISTERED");
-    const r = run([L(miss)], [reg({ valid_to: "2026-06-30" })]); expect(r.findings).toEqual([]); expect(r.coverage.byReason.EXEC_DATE_MISSING).toBe(1);
+    expect(rules([L(miss)], [reg({ valid_to: "2026-06-30" })])).toContain("REF_STAFF_NOT_BHYT_REGISTERED");
+    const r = run([L({ ...miss, order_at: null, order_date: null })], [reg({ valid_to: "2026-06-30" })]);
+    expect(r.findings.filter((f) => f.rule_code === "REF_STAFF_NOT_BHYT_REGISTERED")).toEqual([]);
   });
   it("ngoại lệ trực/tăng cường/luân chuyển do bệnh viện khai: thay thế đăng ký khoa/giờ, được ghi nhận số lần áp dụng", () => {
     const base = [reg({ his_dept_code: "K01" })]; // đăng ký thường xuyên ở khoa khác

@@ -4,6 +4,7 @@ import { maNhomKind } from "./bhyt-ma-nhom";
 import { normHeader, parseNumber, parseDate, parseDateTime } from "./technique-sources";
 import { periodWall } from "./bhyt-bed-time-sources";
 import type { IssueType, RiskLevel } from "./bhyt-review";
+import { checkTechniqueDept, type TechDeptContext } from "./bhyt-technique-dept";
 
 // Bộ máy rà soát rủi ro BHYT từ file xuất HIS. Hàm thuần (không đọc DB) để kiểm thử; dữ liệu tra cứu do API nạp vào ResolverContext.
 // KHÔNG lưu và KHÔNG yêu cầu định danh người bệnh: chỉ dùng mã ca/mã HSBA nội bộ.
@@ -30,9 +31,10 @@ export type ReviewLine = {
   wound_code?: number | null;
   anesthesia_code?: number | null;
   service_location_code?: number | null;
-  visit_id?: string | null; service_code_column?: boolean; /** Chỉ tiêu thuốc/VTYT theo QĐ 3556 (chỉ nạp; quy tắc dùng khi có căn cứ): đường dùng (DUONG_DUNG), dạng bào chế (DANG_BAO_CHE), hàm lượng (HAM_LUONG), đơn vị tính, cờ tái sử dụng VTYT (TAI_SU_DUNG), thông tin thầu (TT_THAU). null = không có cột/ô trống. */ route?: string | null; dosage_form?: string | null; strength?: string | null; unit_name?: string | null; reuse_flag?: string | null; tender_info?: string | null; /** Nguồn gốc của `amount`: "BH" = cột THANH_TIEN_BH/BHYT; "BV" = cột THANH_TIEN_BV (giá bệnh viện); "UNKNOWN" = cột tên khác (THANH_TIEN/TONG_TIEN…). Quyết định có được suy ra phần quỹ từ T_BHTT/THANH_TIEN_BH hay không. */ amount_basis?: "BH" | "BV" | "UNKNOWN"; /** Nguồn của `unit_price` (theo tên cột): BV = DON_GIA_BV (giá bệnh viện) — KHÔNG dùng thay giá BHYT khi tính tiền. */ unit_price_basis?: "BH" | "BV" | "UNKNOWN"; /** Các khái niệm tiền theo chuẩn dữ liệu (QĐ 130/3176/3556) — KHÔNG đồng nhất: THANH_TIEN_BV (giá bệnh viện), `amount` (ưu tiên THANH_TIEN_BH: giá BHYT × tỷ lệ), T_BHTT (quỹ BHYT), T_BNCCT (người bệnh cùng chi trả), T_BNTT (người bệnh tự trả), T_NGUONKHAC (nguồn khác), TYLE_TT_BH (tỷ lệ thanh toán BHYT của dịch vụ, khác TYLE_TT_DV). null = file không có cột. */ hospital_amount?: number | null; fund_paid?: number | null; copay?: number | null; patient_paid?: number | null; other_source?: number | null; bh_ratio?: number | null; /** MA_PTTT (XML2/XML3): 1 = thanh toán theo phí dịch vụ; mã khác (định suất/DRG/…) thì số tiền theo dòng KHÔNG áp dụng công thức phí dịch vụ. null = file không có cột hoặc giá trị không phải một chữ số. */ pay_method?: string | null; /** T_TRANTT (XML3). Hai phiên bản định nghĩa (QĐ 3556 sửa đổi chuẩn dữ liệu): bản cũ = trần thanh toán gói VTYT trong một lần thực hiện DVKT (45 tháng lương cơ sở, TT 04/2017); bản sửa đổi = MỨC THANH TOÁN BHYT của VTYT (DON_GIA_BH = T_TRANTT nếu DON_GIA_BV > T_TRANTT, ngược lại = DON_GIA_BV). Chưa quy tắc nào dùng để kết luận tiền; null = không có/để trống. */ max_pay?: number | null; /** Thời điểm THỰC HIỆN dịch vụ (NGAY_TH_YL) — khác ngày/giờ chỉ định (NGAY_YL). null = file không có cột này; KHÔNG được thay bằng giờ chỉ định khi kết luận theo thời điểm thực hiện. */ exec_date?: string | null; exec_at?: string | null; /** Kỳ TU_NGAY+TU_GIO → DEN_NGAY+DEN_GIO ("YYYY-MM-DD HH:MM"); chỉ có ở file đã xử lý, null nếu thiếu ngày hoặc giờ. Xem bhyt-bed-time-sources.ts. */ period_from_at?: string | null; period_to_at?: string | null; /** Mã chi phí nguồn (cột ID_CP/ID chi phí) khi file có: nhiều dòng file có thể cùng một chi phí nguồn (file tách theo ngày thống kê) → phát hiện cùng quy tắc trên các dòng đó chỉ tính một lần. */ cost_line_id?: string | null; /** Định danh DUY NHẤT, ỔN ĐỊNH của dòng chi phí nguồn (số dòng trong file + dấu vân tay nội dung; không phải MA_LK+mã+ngày). */ line_id?: string; /** Giá trị ở các cột khoa khác của file (vd MA_KHOA, MA_KHOA_XML1 khi cột chính là TEN_KHOA) để máy chủ chọn cái nhận dạng được. */ department_alt?: string[]; gender?: string | null; birth_date?: string | null; /** Tuổi (năm) tính sẵn — dự phòng khi không có ngày sinh. */ age_years?: number | null; result_value?: number | null; device_code?: string | null; card_no?: string | null; card_from?: string | null; card_to?: string | null; treat_days?: number | null; treat_result?: string | null; discharge_type?: string | null; drug_days?: number | null; order_at?: string | null; result_at?: string | null; admit_at?: string | null; discharge_at?: string | null; refused_amount?: number | null; result_date?: string | null; admit_date?: string | null; discharge_date?: string | null; bed_code?: string | null; pay_ratio?: number | null; benefit_rate?: number | null; group_code?: string | null; visit_type?: string | null; case_ref: string; patient_code?: string | null; department: string | null; icd: string | null; item_code: string; item_name: string | null; quantity: number | null; unit_price: number | null; amount: number | null; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
+  /** MA_DOITUONG_KCB (XML1; 2 = cấp cứu). */ kcb_object_code?: string | null; /** NGAY_VAO_NOI_TRU (XML1/XML0): thời điểm vào nội trú. */ inpatient_admit_date?: string | null; inpatient_admit_at?: string | null; /** Khoa đặt giường thực tế (tên chữ thường), máy chủ tính từ hậu tố nằm nhờ của MA_GIUONG hoặc MA_KHOA XML3; null = không xác định. */ bed_department?: string | null;
+  visit_id?: string | null; service_code_column?: boolean; /** Chỉ tiêu thuốc/VTYT theo QĐ 3556 (chỉ nạp; quy tắc dùng khi có căn cứ): đường dùng (DUONG_DUNG), dạng bào chế (DANG_BAO_CHE), hàm lượng (HAM_LUONG), đơn vị tính, cờ tái sử dụng VTYT (TAI_SU_DUNG), thông tin thầu (TT_THAU). null = không có cột/ô trống. */ route?: string | null; dosage_form?: string | null; strength?: string | null; unit_name?: string | null; reuse_flag?: string | null; tender_info?: string | null; /** Nguồn gốc của `amount`: "BH" = cột THANH_TIEN_BH/BHYT; "BV" = cột THANH_TIEN_BV (giá bệnh viện); "UNKNOWN" = cột tên khác (THANH_TIEN/TONG_TIEN…). Quyết định có được suy ra phần quỹ từ T_BHTT/THANH_TIEN_BH hay không. */ amount_basis?: "BH" | "BV" | "UNKNOWN"; /** Nguồn của `unit_price` (theo tên cột): BV = DON_GIA_BV (giá bệnh viện) — KHÔNG dùng thay giá BHYT khi tính tiền. */ unit_price_basis?: "BH" | "BV" | "UNKNOWN"; /** Các khái niệm tiền theo chuẩn dữ liệu (QĐ 130/3176/3556) — KHÔNG đồng nhất: THANH_TIEN_BV (giá bệnh viện), `amount` (ưu tiên THANH_TIEN_BH: giá BHYT × tỷ lệ), T_BHTT (quỹ BHYT), T_BNCCT (người bệnh cùng chi trả), T_BNTT (người bệnh tự trả), T_NGUONKHAC (nguồn khác), TYLE_TT_BH (tỷ lệ thanh toán BHYT của dịch vụ, khác TYLE_TT_DV). null = file không có cột. */ hospital_amount?: number | null; fund_paid?: number | null; copay?: number | null; patient_paid?: number | null; other_source?: number | null; bh_ratio?: number | null; /** MA_PTTT (XML2/XML3): 1 = thanh toán theo phí dịch vụ; mã khác (định suất/DRG/…) thì số tiền theo dòng KHÔNG áp dụng công thức phí dịch vụ. null = file không có cột hoặc giá trị không phải một chữ số. */ pay_method?: string | null; /** T_TRANTT (XML3). Hai phiên bản định nghĩa (QĐ 3556 sửa đổi chuẩn dữ liệu): bản cũ = trần thanh toán gói VTYT trong một lần thực hiện DVKT (45 tháng lương cơ sở, TT 04/2017); bản sửa đổi = MỨC THANH TOÁN BHYT của VTYT (DON_GIA_BH = T_TRANTT nếu DON_GIA_BV > T_TRANTT, ngược lại = DON_GIA_BV). Chưa quy tắc nào dùng để kết luận tiền; null = không có/để trống. */ max_pay?: number | null; /** Thời điểm THỰC HIỆN dịch vụ (NGAY_TH_YL) — khác ngày/giờ chỉ định (NGAY_YL). null = file không có cột này; KHÔNG được thay bằng giờ chỉ định khi kết luận theo thời điểm thực hiện. */ exec_date?: string | null; exec_at?: string | null; /** Kỳ TU_NGAY+TU_GIO → DEN_NGAY+DEN_GIO ("YYYY-MM-DD HH:MM"); chỉ có ở file đã xử lý, null nếu thiếu ngày hoặc giờ. Xem bhyt-bed-time-sources.ts. */ period_from_at?: string | null; period_to_at?: string | null; /** Mã chi phí nguồn (cột ID_CP/ID chi phí) khi file có: nhiều dòng file có thể cùng một chi phí nguồn (file tách theo ngày thống kê) → phát hiện cùng quy tắc trên các dòng đó chỉ tính một lần. */ cost_line_id?: string | null; /** Định danh DUY NHẤT, ỔN ĐỊNH của dòng chi phí nguồn (số dòng trong file + dấu vân tay nội dung; không phải MA_LK+mã+ngày). */ line_id?: string; /** Giá trị ở các cột khoa khác của file (vd MA_KHOA, MA_KHOA_XML1 khi cột chính là TEN_KHOA) để máy chủ chọn cái nhận dạng được. */ department_alt?: string[]; gender?: string | null; birth_date?: string | null; /** Tuổi (năm) tính sẵn — dự phòng khi không có ngày sinh. */ age_years?: number | null; result_value?: number | null; device_code?: string | null; /** Khoa thực hiện theo cột khoa của XML3 (ưu tiên MA_KHOA), KHÔNG lấy cột XML1: `exec_department_raw` = ô gốc (null = trống/không có cột), `exec_department` = tên khoa (chữ thường) nếu mã đã cấu hình, ngược lại null. Không đặt = dòng không qua bộ đọc file. */ exec_department_raw?: string | null; exec_department?: string | null; /** File không có cột khoa nào của XML3 (chỉ có cột XML1 hoặc không có cột khoa). */ no_exec_dept_column?: boolean; card_no?: string | null; card_from?: string | null; card_to?: string | null; treat_days?: number | null; treat_result?: string | null; discharge_type?: string | null; drug_days?: number | null; order_at?: string | null; result_at?: string | null; admit_at?: string | null; discharge_at?: string | null; refused_amount?: number | null; result_date?: string | null; admit_date?: string | null; discharge_date?: string | null; bed_code?: string | null; pay_ratio?: number | null; benefit_rate?: number | null; group_code?: string | null; visit_type?: string | null; case_ref: string; patient_code?: string | null; department: string | null; icd: string | null; item_code: string; item_name: string | null; quantity: number | null; unit_price: number | null; amount: number | null; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
 export type FindingDraft = { review_day?: string; /** true = phát hiện chỉ xác định được khi thấy TOÀN file (vd giới hạn ca/ngày toàn viện). */ cross?: boolean; /** Dòng chi phí nguồn phát sinh phát hiện (ReviewLine.line_id). */ line_id?: string | null; case_ref: string; patient_code?: string | null; department: string | null; rule_code: string; issue_type: IssueType; risk_level: RiskLevel; item_code: string; item_name: string | null; amount_at_risk: number | null; description: string; order_date: string | null; ordering_staff?: string | null; performing_staff?: string | null };
-export type ResolverContext = {
+export type ResolverContext = Omit<TechDeptContext, "approvedDepartments" | "approvalEffective"> & {
   /** Trần giá BHYT (theo NQ) theo mã mục (chữ thường). Không có thì bỏ qua kiểm tra giá. */
   priceCeiling: Map<string, number>;
   /** Tổ chức ĐÃ nạp danh mục giá BHYT (NQ) dù không mã nào của file khớp (vd. file thuốc). Không đặt = coi như chưa biết, giữ cách cũ. */
@@ -136,7 +138,7 @@ function icdCoarseAllowed(icd: string, pattern: string): boolean {
 }
 const icdList = (icd: string | null) => (icd ? icd.split(/[;,|\s]+/).map((x) => x.trim().toUpperCase()).filter(Boolean) : []);
 
-export const LINE_ALIASES: Record<Exclude<keyof ReviewLine, "service_code_column" | "visit_id" | "order_at" | "exec_at" | "result_at" | "admit_at" | "discharge_at" | "department_alt" | "line_id" | "cost_line_id" | "period_from_at" | "period_to_at" | "amount_basis" | "unit_price_basis">, string[]> = {
+export const LINE_ALIASES: Record<Exclude<keyof ReviewLine, "service_code_column" | "visit_id" | "order_at" | "exec_at" | "result_at" | "admit_at" | "inpatient_admit_at" | "discharge_at" | "department_alt" | "exec_department_raw" | "exec_department" | "no_exec_dept_column" | "bed_department" | "line_id" | "cost_line_id" | "period_from_at" | "period_to_at" | "amount_basis" | "unit_price_basis">, string[]> = {
   case_ref: ["ma ca", "ma hsba", "ma ho so", "ma ho so benh an", "ma luot kham", "ma dot dieu tri", "so ho so", "ma noi bo", "ma ba", "ma benh an", "so benh an", "ma lk"],
   patient_code: ["ma bn", "ma benh nhan", "ma nguoi benh", "id benh nhan", "ma bn his"],
   department: ["khoa", "khoa phong", "ten khoa", "khoa dieu tri", "ma khoa"],
@@ -182,6 +184,7 @@ export const LINE_ALIASES: Record<Exclude<keyof ReviewLine, "service_code_column
   result_date: ["ngay kq", "ngay tra ket qua", "ngay ket qua"],
   // Đứng SAU order_date: khi file có cả NGAY_YL và NGAY_TH_YL thì NGAY_YL là ngày chỉ định và NGAY_TH_YL là ngày thực hiện.
   exec_date: ["ngay th yl", "ngay thuc hien yl", "ngay thuc hien"],
+  inpatient_admit_date: ["ngay vao noi tru"],
   admit_date: ["ngay vao"],
   discharge_date: ["ngay ra"],
   bed_code: ["ma giuong"],
@@ -190,6 +193,7 @@ export const LINE_ALIASES: Record<Exclude<keyof ReviewLine, "service_code_column
   benefit_rate: ["muc huong", "muc huong dtl"],
   group_code: ["ma nhom"],
   visit_type: ["ma loai kcb"],
+  kcb_object_code: ["ma doituong kcb", "ma doi tuong kcb"],
   gender: ["gioi tinh"],
   birth_date: ["ngay sinh", "ngay thang nam sinh"],
   age_years: ["tuoi", "tuoi benh nhan", "tuoi nguoi benh"],
@@ -243,7 +247,7 @@ const extraOf = (get: (f: keyof ReviewLine) => unknown): Partial<ReviewLine> => 
   const t = (f: keyof ReviewLine) => { const v = get(f); return v === null || v === undefined ? "" : String(v).trim(); };
   return {
     order_at: parseDateTime(get("order_date")), exec_at: parseDateTime(get("exec_date")), exec_date: parseDate(get("exec_date")) || null, result_at: parseDateTime(get("result_date")), admit_at: parseDateTime(get("admit_date")), discharge_at: parseDateTime(get("discharge_date")),
-    result_date: parseDate(get("result_date")) || null, admit_date: parseDate(get("admit_date")) || null, discharge_date: parseDate(get("discharge_date")) || null,
+    result_date: parseDate(get("result_date")) || null, admit_date: parseDate(get("admit_date")) || null, inpatient_admit_at: parseDateTime(get("inpatient_admit_date")), inpatient_admit_date: parseDate(get("inpatient_admit_date")) || null, kcb_object_code: t("kcb_object_code") || null, discharge_date: parseDate(get("discharge_date")) || null,
     other_source_nsnn: parseNumber(get("other_source_nsnn")),
     other_source_vtnn: parseNumber(get("other_source_vtnn")),
     other_source_vttn: parseNumber(get("other_source_vttn")),
@@ -345,6 +349,10 @@ export function parseReviewLines(rows: unknown[][]): { lines: ReviewLine[]; skip
   const itemCols = itemCodeColumns(rows[h] ?? []);
   const deptCols = departmentColumns(rows[h] ?? []);
   const nameCols = itemNameColumns(rows[h] ?? []);
+  // Khoa thực hiện (XML3) cho quy tắc duyệt kỹ thuật theo khoa: chỉ các cột khoa KHÔNG thuộc XML1, ưu tiên MA_KHOA, MA_KHOA rỗng mới dùng cột tên khoa.
+  const deptHdr = (i: number) => normHeader(text((rows[h] ?? [])[i]));
+  const execCols = deptCols.filter((i) => !/xml1$/.test(deptHdr(i))).sort((a, b) => Number(deptHdr(b) === "ma khoa") - Number(deptHdr(a) === "ma khoa"));
+  const execOf = (r: unknown[]): Pick<ReviewLine, "exec_department_raw" | "no_exec_dept_column"> => { if (!execCols.length) return { exec_department_raw: null, no_exec_dept_column: true }; for (const i of execCols) { const v = text(r[i]); if (v) return { exec_department_raw: v }; } return { exec_department_raw: null }; };
   // Người thực hiện/chỉ định: ưu tiên cột MÃ, dự phòng TỪNG DÒNG sang cột tên khi ô mã của dòng rỗng (không dựa một cột duy nhất cho cả file).
   const perfCols = aliasColumns(rows[h] ?? [], LINE_ALIASES.performing_staff); const ordCols = aliasColumns(rows[h] ?? [], LINE_ALIASES.ordering_staff);
   // File XML BHXH có thêm cột bệnh kèm theo (MA_BENHKHAC): gộp vào ICD của ca.
@@ -370,7 +378,7 @@ export function parseReviewLines(rows: unknown[][]): { lines: ReviewLine[]; skip
     const up = withAlt<ReviewLine["unit_price_basis"]>(r, cell(r, "unit_price"), unit_price_basis, upAlt), am = withAlt<ReviewLine["amount_basis"]>(r, cell(r, "amount"), amount_basis, amAlt);
     const rowName = codeOf(r, pairedNameColumns(rows[h] ?? [], codeCol, nameCols), codeCol === null ? cell(r, "item_name") : "") || null;
     if (!case_ref || !item_code) { skipped++; continue; }
-    lines.push({ case_ref, ...(codeCol !== null && serviceColumns.has(codeCol) ? { service_code_column: true } : {}), ...(visitCol >= 0 ? { visit_id: text(r[visitCol]) || null } : {}), item_code, patient_code: text(cell(r, "patient_code")) || null, department: text(cell(r, "department")) || null, ...deptAlt(r, deptCols, cols.department), icd: [text(cell(r, "icd")), ...otherIcd.map((i) => text(r[i]))].filter(Boolean).join(";").toUpperCase() || null, item_name: rowName, quantity: parseNumber(cell(r, "quantity")), unit_price: parseNumber(up.v), amount: parseNumber(am.v), amount_basis: am.basis, unit_price_basis: up.basis, order_date: parseDate(cell(r, "order_date")), ordering_staff: codeOf(r, ordCols, cell(r, "ordering_staff")) || null, performing_staff: codeOf(r, perfCols, cell(r, "performing_staff")) || null, ...extraOf((f) => cell(r, f)) });
+    lines.push({ case_ref, ...(codeCol !== null && serviceColumns.has(codeCol) ? { service_code_column: true } : {}), ...(visitCol >= 0 ? { visit_id: text(r[visitCol]) || null } : {}), item_code, patient_code: text(cell(r, "patient_code")) || null, department: text(cell(r, "department")) || null, ...deptAlt(r, deptCols, cols.department), ...execOf(r), icd: [text(cell(r, "icd")), ...otherIcd.map((i) => text(r[i]))].filter(Boolean).join(";").toUpperCase() || null, item_name: rowName, quantity: parseNumber(cell(r, "quantity")), unit_price: parseNumber(up.v), amount: parseNumber(am.v), amount_basis: am.basis, unit_price_basis: up.basis, order_date: parseDate(cell(r, "order_date")), ordering_staff: codeOf(r, ordCols, cell(r, "ordering_staff")) || null, performing_staff: codeOf(r, perfCols, cell(r, "performing_staff")) || null, ...extraOf((f) => cell(r, f)) });
     if (costIdCol >= 0 && text(r[costIdCol])) lines[lines.length - 1].cost_line_id = text(r[costIdCol]);
     if (tuNgayCol >= 0 && denNgayCol >= 0) { lines[lines.length - 1].period_from_at = periodWall(text(r[tuNgayCol]), tuGioCol >= 0 ? text(r[tuGioCol]) : ""); lines[lines.length - 1].period_to_at = periodWall(text(r[denNgayCol]), denGioCol >= 0 ? text(r[denGioCol]) : ""); }
     srcs.push(srcCol >= 0 ? text(r[srcCol]) : "");
@@ -451,7 +459,7 @@ const priceShareNote = (payRatio: number | null | undefined, benefitRate: number
   return ` Tiền nguy cơ = chênh giá × số lượng × tỷ lệ thanh toán × mức hưởng.${miss.length ? ` File thiếu ${miss.join(", ")} nên phần đó tạm tính 100%.` : ""}`;
 };
 
-export const CORE_RULE_CODES = ["PRICE_ABOVE_NQ", "ICD_CONTRAINDICATED", "ICD_MISSING", "ICD_MISMATCH", "TECHNIQUE_NOT_APPROVED_FOR_DEPT", "NOT_CONCURRENT", "LIMIT_EXCEEDED", "DUPLICATE_ITEM"] as const;
+export const CORE_RULE_CODES = ["PRICE_ABOVE_NQ", "ICD_CONTRAINDICATED", "ICD_MISSING", "ICD_MISMATCH", "TECHNIQUE_NOT_APPROVED_FOR_DEPT", "XML_DEPT_MAPPING_WARNING", "NOT_CONCURRENT", "LIMIT_EXCEEDED", "DUPLICATE_ITEM"] as const;
 export function runChecks(lines: ReviewLine[], ctx: ResolverContext, rec?: EvidenceRecorder): FindingDraft[] {
   const R = rec ?? new EvidenceRecorder();
   R.ran(...CORE_RULE_CODES);
@@ -510,36 +518,9 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext, rec?: Evide
       if (!codes.length) out.push({ ...base, rule_code: "ICD_MISSING", risk_level: "MEDIUM", description: `Mục có quy tắc chẩn đoán nhưng ca không có mã ICD. ${HOSPITAL_ICD_TABLE_NOTE}` });
       else if (!codes.some((c) => allowed.some((p) => icdMatches(c, p) || icdCoarseAllowed(c, p)))) out.push({ ...base, rule_code: "ICD_MISMATCH", risk_level: "MEDIUM", description: `Chẩn đoán ${codes.join(", ")} không thuộc nhóm được chỉ định. Chỉ là cảnh báo: cần đối chiếu triệu chứng, cận lâm sàng trong hồ sơ. ${HOSPITAL_ICD_TABLE_NOTE}` });
     }
-    // 4) Kỹ thuật chưa được duyệt cho khoa chỉ định (chỉ xét mã đã khớp danh mục kỹ thuật).
-    const approved = ctx.approvedDepartments.get(code);
-    const techKind = maNhomKind(l.group_code) === "UNKNOWN" && /^kham\b/.test(nameKey(l.item_name ?? "")) ? "EXAM" : maNhomKind(l.group_code);
-    if (ctx.diag && !ctx.skipDeptCheck?.has(code) && (techKind === "PROCEDURE" || techKind === "UNKNOWN")) {
-      const bump = (k: string) => { ctx.diag![k] = (ctx.diag![k] ?? 0) + 1; };
-      if (ctx.approvedDepartments.size === 0) bump("tech_catalog_empty");
-      else if (!approved) bump("tech_not_in_catalog");
-      else if (!l.department) bump("tech_dept_missing");
-      else if (!approved.has(l.department.toLowerCase())) { /* đã kết luận: chưa duyệt cho khoa */ }
-      else if (!l.order_date) bump("tech_service_date_missing");
-      else if (ctx.approvalEffective?.get(code)?.get(l.department.toLowerCase()) == null) bump("tech_approval_date_missing");
-    }
-    if ((techKind === "PROCEDURE" || techKind === "UNKNOWN") && !ctx.skipDeptCheck?.has(code)) {
-      if (ctx.approvedDepartments.size === 0) R.noRef("TECHNIQUE_NOT_APPROVED_FOR_DEPT", "Chưa nạp danh mục kỹ thuật được duyệt theo khoa");
-      else if (!approved) R.noRef("TECHNIQUE_NOT_APPROVED_FOR_DEPT", "Mã kỹ thuật chưa có trong danh mục kỹ thuật");
-      else if (!l.department) R.noData("TECHNIQUE_NOT_APPROVED_FOR_DEPT", "Dòng thiếu khoa chỉ định");
-      else if (approved.has(l.department.toLowerCase()) && (!l.order_date || ctx.approvalEffective?.get(code)?.get(l.department.toLowerCase()) == null)) R.noData("TECHNIQUE_NOT_APPROVED_FOR_DEPT", "Thiếu ngày thực hiện hoặc ngày hiệu lực phê duyệt");
-      else R.ok("TECHNIQUE_NOT_APPROVED_FOR_DEPT");
-    }
-    const techApplies = techKind !== "EXAM"; // tiền khám không phải kỹ thuật: không đối chiếu phê duyệt kỹ thuật theo khoa
-    const notYetEffective = (() => {
-      if (!techApplies || !approved || !l.department || ctx.skipDeptCheck?.has(code) || !approved.has(l.department.toLowerCase()) || !l.order_date) return null;
-      const eff = ctx.approvalEffective?.get(code)?.get(l.department.toLowerCase());
-      return eff && l.order_date < eff ? eff : null; // thiếu ngày hiệu lực (null/undefined) → không kết luận
-    })();
-    if (notYetEffective) {
-      out.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, rule_code: "TECHNIQUE_NOT_APPROVED_FOR_DEPT", issue_type: "KY_THUAT_NGOAI_DANH_MUC", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: null, description: `Kỹ thuật được duyệt cho khoa ${l.department} nhưng quyết định duyệt có hiệu lực từ ${notYetEffective}, sau ngày y lệnh ${l.order_date}; cần đối chiếu ngày thực hiện, quyết định duyệt và chuyển tiếp TT25/2026; chưa xác định tiền giảm trừ.` });
-    } else if (techApplies && approved && l.department && !ctx.skipDeptCheck?.has(code) && !approved.has(l.department.toLowerCase())) {
-      out.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, rule_code: "TECHNIQUE_NOT_APPROVED_FOR_DEPT", issue_type: "KY_THUAT_NGOAI_DANH_MUC", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: null, description: `Kỹ thuật chưa khớp danh mục phê duyệt đã nạp cho ${/^(khoa|phong|don vi|to)\b/.test(normHeader(l.department ?? "")) ? "" : "khoa "}${l.department}; kiểm tra quyết định phê duyệt, phân công và danh mục chuyển tiếp TT25/2026; chưa xác định tiền giảm trừ.` });
-    }
+    // 4) Kỹ thuật chưa được duyệt cho khoa (đặc tả 18/12/2026: hai tầng Mẫu 05/DM toàn cơ sở rồi theo khoa thực hiện XML3; xem bhyt-technique-dept.ts).
+    const techFinding = checkTechniqueDept(l, ctx, R);
+    if (techFinding) out.push(techFinding);
   }
   // 5) Hai dịch vụ không được thanh toán đồng thời xuất hiện trong cùng ca (cùng ngày nếu có ngày).
   if (ctx.exclusions?.size) {

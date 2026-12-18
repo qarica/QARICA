@@ -16,10 +16,19 @@ describe("T06 phạm vi hành nghề — không bỏ qua âm thầm", () => {
     const r = await runStaffScopeChecksDetailed([L()], deps("OUT_OF_SCOPE", { hasAuthorization: () => true }));
     expect(r.findings).toHaveLength(0); expect(r.coverage.byReason.AUTHORIZED_BY_DOCUMENT).toBe(1);
   });
-  it("thiếu mã người thực hiện: xét người chỉ định (ghi rõ), không có cả hai thì ghi MISSING_PERFORMER", async () => {
+  it("chỉ xét người thực hiện (NGUOI_THUC_HIEN), không lấy người chỉ định thay thế; thiếu thì ghi MISSING_PERFORMER", async () => {
     const r = await runStaffScopeChecksDetailed([L({ performing_staff: "" }), L({ performing_staff: "", ordering_staff: "", case_ref: "C2" })], deps("OUT_OF_SCOPE"));
-    expect(r.findings).toHaveLength(1); expect(r.findings[0].description).toContain("người chỉ định");
-    expect(r.coverage.byReason.MISSING_PERFORMER).toBe(1);
+    expect(r.findings).toHaveLength(0);
+    expect(r.coverage.byReason.MISSING_PERFORMER).toBe(2);
+  });
+  it("mã người thực hiện theo đặc tả: GPHN.HD./.CG. và GPHN.CCCD 12 số → lấy GPHN gốc; nhiều người cách ';' — một người trong phạm vi là đạt", async () => {
+    const seen: string[] = [];
+    const ck = (st: (p: string) => string) => deps("IN_SCOPE", { checkScope: async (p, ids) => { seen.push(p); return ids.map((technique_id) => ({ technique_id, status: st(p) })); } });
+    await runStaffScopeChecksDetailed([L({ performing_staff: "G1.HD.12345;G2.079123456789" })], ck(() => "IN_SCOPE"));
+    expect(seen.sort()).toEqual(["pid-G1", "pid-G2"]);
+    expect((await runStaffScopeChecksDetailed([L({ performing_staff: "G1;G2" })], ck((p) => (p === "pid-G2" ? "IN_SCOPE" : "OUT_OF_SCOPE")))).findings).toHaveLength(0);
+    const f = (await runStaffScopeChecksDetailed([L({ performing_staff: "G1;G2" })], ck(() => "OUT_OF_SCOPE"))).findings;
+    expect(f).toHaveLength(1); expect(f[0].amount_at_risk).toBe(0); expect(f[0].risk_level).toBe("MEDIUM");
   });
   it("người thực hiện được ưu tiên hơn người chỉ định", async () => {
     const seen: string[] = [];

@@ -1,25 +1,25 @@
 // TỰ SINH bởi scripts/gen-bhyt-logic-manifest.mjs — KHÔNG sửa tay. Chạy lại sau khi sửa logic quy tắc.
 export const LOGIC_MANIFEST: Record<string, string> = {
-  "src/lib/bhyt-review-engine.ts": "a6078476fa63223a",
+  "src/lib/bhyt-review-engine.ts": "716cbf4d1935eb78",
   "src/lib/bhyt-lab-drug-rules.ts": "a462bc6c62301efc",
   "src/lib/bhyt-dvkt-rules.ts": "26f79ed058e68176",
   "src/lib/bhyt-notice-rules.ts": "e9106e267add5493",
   "src/lib/bhyt-exam-fee-rules.ts": "9fba3b4c7e0e4505",
   "src/lib/bhyt-data-quality.ts": "dfb539c18e0ff36a",
-  "src/lib/bhyt-inpatient-rules.ts": "a92c42ed3018dd8c",
+  "src/lib/bhyt-inpatient-rules.ts": "38b877ef45134701",
   "src/lib/bhyt-reference-rules.ts": "911de6da80756634",
   "src/lib/bhyt-admin-rules.ts": "d0b03b72f1217374",
   "src/lib/bhyt-pttt-cdha-rules.ts": "60e7532709ea5f8a",
   "src/lib/bhyt-vtyt-tender-rules.ts": "1a02231a57defd95",
   "src/lib/bhyt-interval-rules.ts": "90439f0bb3e7c667",
-  "src/lib/bhyt-shared-bed.ts": "aa85161da5b665bd",
+  "src/lib/bhyt-shared-bed.ts": "1b02547a7b3e8459",
   "src/lib/bhyt-xml-standard.ts": "e279970e49c19442",
-  "src/lib/bhyt-staff-scope.ts": "a477aaf22c4e0688",
-  "src/lib/bhyt-staff-registration.ts": "67b975acff5c2cfa",
+  "src/lib/bhyt-staff-scope.ts": "e50dc2a19b3601bc",
+  "src/lib/bhyt-staff-registration.ts": "2c07cced2707e975",
   "src/lib/bhyt-rule-evidence.ts": "19c2095302bc4fee",
   "src/lib/bhyt-rule-assurance.ts": "5bca7b13d5ce6e9e",
   "src/lib/bhyt-ma-nhom.ts": "a77c6620b28c8854",
-  "src/lib/bhyt-bed-code.ts": "d97075236e49d29a",
+  "src/lib/bhyt-bed-code.ts": "d6bdce57b86f04a4",
   "src/lib/bhyt-drug-grade-data.ts": "4a9d1501b22f3343",
   "src/lib/bhyt-amount-guard.ts": "ca569074bf41168e",
   "src/lib/bhyt-excess.ts": "5f2f54d67a45d420",
@@ -28,4 +28,4 @@ export const LOGIC_MANIFEST: Record<string, string> = {
   "src/lib/bhyt-p0-source.generated.ts": "b0d35f933dc0ebed",
   "src/lib/bhyt-drug-interaction-data.ts": "80cd65a182de2ccc"
 };
-export const LOGIC_HASH = "5aab6b300aa4cd51";
+export const LOGIC_HASH = "016ad666424711e1";

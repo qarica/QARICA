@@ -129,16 +129,43 @@ describe("PL1 tiền khám", () => {
       for (const code of ["EXAM_EMERGENCY_ADMIT", "EXAM_IN_INPATIENT_WARD"]) expect(validateEvidence(ev[code]), code).toBeNull();
     }
   });
-  it("khám tại khoa lâm sàng nội trú: REVIEW không tiền; khoa khác khoa giường hoặc thiếu khoa không gắn cờ; không cộng trùng với cấp cứu", () => {
-    const b = bed({ department: "Khoa Nội", admit_at: "2026-12-10T08:00" });
-    const w = evOf([exam({ department: "Khoa Nội", order_date: "2026-12-11" }), b], "EXAM_IN_INPATIENT_WARD");
-    expect(w.f).toHaveLength(1); expect(w.f[0].amount_at_risk).toBeNull(); expect(w.e).toMatchObject({ applicable: 1, evaluated: 1, failed: 1 });
-    expect(rules([exam({ department: "Khoa Khám bệnh" }), b])).not.toContain("EXAM_IN_INPATIENT_WARD");
-    expect(evOf([exam({ department: null }), b], "EXAM_IN_INPATIENT_WARD").e).toMatchObject({ applicable: 1, insufficient: 1, evaluated: 0 });
-    // cùng dòng đã gắn cờ cấp cứu thì không gắn thêm cờ khoa lâm sàng
+  it("công khám tại khoa nội trú hoặc sau giờ vào nội trú: CAO, tiền = THANH_TIEN_BH × MUC_HUONG; khám KKB trước giờ vào nội trú hợp lệ", () => {
+    const kkb = new Set(["khoa khám bệnh"]);
+    const ctx = { examDepartments: kkb };
+    const ex = (o: object) => exam({ group_code: "13", visit_type: "03", amount_basis: "BH", amount: 40000, benefit_rate: 80, ...o });
+    const b = bed({ visit_type: "03", admit_at: "2026-12-10T10:00", exec_department_raw: "K05", exec_department: "khoa nội" });
+    const at = (raw: string, dept: string, t: string) => ({ exec_department_raw: raw, exec_department: dept, order_at: t });
+    // khám tại Khoa Khám bệnh trước giờ vào nội trú → hợp lệ
+    expect(rules([ex(at("K01", "khoa khám bệnh", "2026-12-10T08:00")), b], ctx)).not.toContain("EXAM_IN_INPATIENT_WARD");
+    // khám tại khoa nội trú → CAO, tiền 32.000
+    const w = run([ex(at("K05", "khoa nội", "2026-12-10T11:00")), b], ctx).filter((x) => x.rule_code === "EXAM_IN_INPATIENT_WARD");
+    expect(w).toHaveLength(1); expect(w[0].risk_level).toBe("HIGH"); expect(w[0].amount_at_risk).toBe(32000);
+    // khám tại KKB nhưng sau giờ vào nội trú → vẫn gắn cờ
+    expect(rules([ex(at("K01", "khoa khám bệnh", "2026-12-10T11:00")), b], ctx)).toContain("EXAM_IN_INPATIENT_WARD");
+    // NGAY_VAO_NOI_TRU được ưu tiên hơn NGAY_VAO
+    expect(rules([ex(at("K01", "khoa khám bệnh", "2026-12-10T11:00")), { ...b, inpatient_admit_at: "2026-12-10T12:00" }], ctx)).not.toContain("EXAM_IN_INPATIENT_WARD");
+    // chưa cấu hình Khoa Khám bệnh / thiếu MA_KHOA / thiếu giờ → không kết luận
+    const ev = (lines: object[], c: object) => { const R = new EvidenceRecorder(); const f = runInpatientChecks(lines as never, c as never, R); return { f: f.filter((x) => x.rule_code === "EXAM_IN_INPATIENT_WARD"), e: R.finalize(f).EXAM_IN_INPATIENT_WARD }; };
+    expect(ev([ex(at("K05", "khoa nội", "2026-12-10T11:00")), b], {}).e).toMatchObject({ reference_missing: 1 });
+    expect(ev([ex(at("", "", "2026-12-10T11:00")), b], ctx).e).toMatchObject({ insufficient: 1 });
+    expect(ev([ex({ ...at("K05", "khoa nội", "2026-12-10T11:00"), order_at: null }), b], ctx).f).toHaveLength(0);
+    // hồ sơ ngoại trú (MA_LOAI_KCB 01) không xét
+    expect(rules([ex({ ...at("K05", "khoa nội", "2026-12-10T11:00"), visit_type: "01" }), bed({ visit_type: "01", admit_at: "2026-12-10T10:00" })], ctx)).not.toContain("EXAM_IN_INPATIENT_WARD");
+  });
+  it("IX.3: khám ngoại trú tại K01 lúc 08:00, làm CLS, nhập nội trú K05 lúc 10:00 (MA_LOAI_KCB '01;03') → không gắn EXAM_IN_INPATIENT_WARD", () => {
+    const kinds = "01;03";
+    const lines = [
+      exam({ group_code: "13", visit_type: kinds, exec_department_raw: "K01", exec_department: "khoa khám bệnh", order_at: "2026-12-10T08:00", amount_basis: "BH", benefit_rate: 80 }),
+      L({ item_code: "23.0001.0001", item_name: "Định lượng Glucose", group_code: "1", visit_type: kinds, exec_department_raw: "K01", exec_department: "khoa khám bệnh", order_at: "2026-12-10T08:30" }),
+      bed({ visit_type: kinds, admit_at: "2026-12-10T10:00", inpatient_admit_at: "2026-12-10T10:00", exec_department_raw: "K05", exec_department: "khoa nội" }),
+    ];
+    const R = new EvidenceRecorder(); const f = runInpatientChecks(lines as never, { examDepartments: new Set(["khoa khám bệnh"]) } as never, R);
+    expect(f.map((x) => x.rule_code)).not.toContain("EXAM_IN_INPATIENT_WARD");
+    expect(R.finalize(f).EXAM_IN_INPATIENT_WARD).toMatchObject({ evaluated: 1, passed: 1, failed: 0 });
+  });
+  it("không cộng trùng với cấp cứu: dòng đã gắn EXAM_EMERGENCY_ADMIT thì bỏ qua", () => {
     const both = [exam({ department: "Khoa Hồi sức cấp cứu", ...withStay("2026-12-10T20:00") }), ER(withStay("2026-12-10T20:00"))];
     expect(rules(both)).toEqual(["EXAM_EMERGENCY_ADMIT"]);
-    expect(evOf(both, "EXAM_IN_INPATIENT_WARD").e).toMatchObject({ applicable: 0, skipped: 1 });
   });
   it("loại KCB nhận thuốc theo hẹn", () => {
     expect(rules([exam({ visit_type: "7" })])).toEqual(["EXAM_PICKUP_ONLY"]);
@@ -168,7 +195,7 @@ describe("tích hợp", () => {
   it("mọi quy tắc có hướng dẫn xử lý", () => { for (const k of Object.keys(INPATIENT_RULE_LABEL)) expect(caseGuide(k)).not.toBeNull(); });
   it("route gọi bộ quy tắc và nạp số giường", () => {
     const r = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
-    expect(r).toContain("runInpatientChecks(normLines, { bedsByDept, bedsAt");
+    expect(r).toContain("runInpatientChecks(normLines, { examDepartments: ctxData.examDepartments, bedsByDept, bedsAt");
     expect(r).toContain("loadBedsByDept");
   });
 });

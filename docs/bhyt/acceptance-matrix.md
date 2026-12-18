@@ -330,7 +330,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | EQUIP_INSPECTION_DEADLINE_2026 | Rà soát mốc kiểm định thiết bị y tế theo Thông tư 59/2025/TT-BYT | — | Đối chiếu | 1 | Chờ |
 | EXAM_AFTER_INPATIENT | Công khám ngoại trú ngay sau đợt nội trú | — | Đối chiếu | 1 | Chờ |
 | EXAM_EMERGENCY_ADMIT | Công khám tính cho người bệnh vào thẳng cấp cứu/hồi sức | — | Đối chiếu | 1 | Chờ |
-| EXAM_IN_INPATIENT_WARD | Công khám tính tại khoa lâm sàng của người bệnh nội trú | — | Đối chiếu | 1 | Chờ |
+| EXAM_IN_INPATIENT_WARD | Công khám tính tại khoa điều trị nội trú hoặc sau thời điểm nhập viện nội trú | — | Đối chiếu | 1 | Chờ |
 | EXAM_OVER_CAPACITY | Công khám vượt 65 lượt/ngày/bác sĩ (từ lượt 66 chỉ 50%) | — | Đối chiếu | 4 | Chờ |
 | EXAM_PICKUP_ONLY | Công khám tính khi chỉ nhận thuốc theo hẹn | — | Đối chiếu | 1 | Chờ |
 | EXAM_REPEATED_SPECIALTY | Công khám lặp trong đợt (RHM/YHCT/PHCN) | — | Đối chiếu | 2 | Chờ |
@@ -485,6 +485,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | XML_BED_CODE_FORMAT | Mã giường sai định dạng (QĐ 3556) | — | Dữ liệu | 1 | Chờ |
 | XML_CHRONIC_VISIT_TYPE_01 | Bệnh mạn tính ghi loại KCB 01 từ 3 lượt/người | — | Đối chiếu | 1 | Chờ |
 | XML_COPAY_OVER_6TLCS | Cùng chi trả lũy kế vượt 6 TLCS | — | Đối chiếu | 2 | Chờ |
+| XML_DEPT_MAPPING_WARNING | HIS xuất khoa chỉ định thay khoa thực hiện cho CLS (cảnh báo ánh xạ khoa) | — | Dữ liệu | 1 | Chờ |
 | XML_DOITUONG_KCB_INVALID | Mã đối tượng KCB không thuộc danh mục QĐ 3276 | — | Đối chiếu | 1 | Chờ |
 | XML_DOITUONG_KCB_REDUCED_BENEFIT | Mã đối tượng KCB tự đến không đúng tuyến (không/giảm hưởng BHYT) | — | Đối chiếu | 1 | Chờ |
 | XML_FIELD_TOO_LONG | Trường XML vượt độ dài tối đa | — | Dữ liệu | 1 | Chờ |
