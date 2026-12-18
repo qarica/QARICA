@@ -16,7 +16,10 @@ export async function GET(request: Request) {
   const page = Math.max(1, Number(sp.get("page")) || 1);
   const todayStr = vnToday();
   const applyFilters = (qb: any) => applyFindingFilters(qb, ctx.organizationId, sp, todayStr, ctx.scope);
-  const ROW_SELECT = FINDING_SELECT + ",source,rule_code,item_code,item_name,cost_type,line_id,created_at";
+  // Lựa chọn xuất toán của dòng và tiền của dòng (refund_decision, line_amount) chỉ có sau migration 20261218000001; chưa có → bỏ hai cột.
+  const hasRefundCols = !(await ctx.admin.from("bhyt_review_findings").select("refund_decision,line_amount").limit(1)).error;
+  const ROW_SELECT = FINDING_SELECT + ",source,rule_code,item_code,item_name,cost_type,line_id,created_at" + (hasRefundCols ? ",refund_decision,line_amount" : "");
+  if (!hasRefundCols && sp.get("refund")) return NextResponse.json({ error: "Cần cập nhật cơ sở dữ liệu cho luồng xuất toán trước khi lọc theo lựa chọn xuất toán." }, { status: 400 });
   // Xem theo một lô (file): đúng thứ tự dòng như file gốc; các trường hợp khác: mới nhất trước.
   const inBatch = /^[0-9a-f-]{36}$/i.test((sp.get("batch_id") ?? "").trim());
   // view=line (mặc định): mỗi dòng file gốc là MỘT dòng trên sổ, gom mọi phát hiện của dòng đó; view=finding: mỗi phát hiện một dòng như trước.

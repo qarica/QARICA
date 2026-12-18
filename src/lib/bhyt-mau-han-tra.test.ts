@@ -18,15 +18,15 @@ describe("câu mẫu trên máy chủ và hạn trả BHXH theo lô", () => {
     expect(api).toContain('.eq("organization_id", ctx.organizationId)');
     expect(api).toContain('bhytApiContext("bhyt_review.manage")');
     expect(api).toContain("available: false");
-    expect(ui).toContain('if (!j.available) { setTplServer(false); setTemplates(readTemplates()); return; }');
-    expect(ui).toContain("Chuyển lên máy chủ");
+    // Từ 18/12/2026 màn rà soát không dùng câu mẫu nữa (giải trình ở Excel bên ngoài); API giữ nguyên cho dữ liệu đã lưu.
+    expect(ui).not.toContain("explain-templates");
   });
 
-  it("hạn trả: không tự đặt ngày; lô cần giải trình xếp lô có hạn gần nhất trước, đếm dòng còn chưa giải trình", () => {
+  it("hạn trả: không tự đặt ngày; bảng lô xuất toán xếp lô chưa duyệt, hạn gần nhất trước", () => {
     expect(batches).toContain('b.response_due_date === null || b.response_due_date === "" ? null');
     expect(batches).toContain('open_line_count');
-    expect(ui).toContain("Lô cần giải trình");
+    expect(ui).toContain("Lô xuất toán");
     expect(ui).toContain("Chưa đặt hạn");
-    expect(ui).toContain('statusSourceOf(b.kind) === "official" && b.finding_count > 0');
+    expect(ui).toContain("batchHasRefund(b.kind) && b.finding_count > 0");
   });
 });

@@ -12,14 +12,11 @@ describe("màn Rà và giải trình gọn theo luồng đơn giản", () => {
     expect(ui).not.toContain("Chỉ định: {person}");
     expect(ui).not.toContain("Thực hiện: {performer}");
   });
-  it("không cho chọn Xuất toán trong sổ (xử lý từng dòng và đổi trạng thái hàng loạt)", () => {
-    expect(ui).toContain('FINDING_STATUSES.filter((s) => s !== "OPEN" && s !== "REJECTED")');
-    expect(ui).toContain('.filter((s) => s !== "REJECTED" || handle.status === "REJECTED")');
-  });
-  it("ghi nhận xuất toán nằm ở Tổng hợp cho quản lý, có xem trước và lý do bắt buộc", () => {
-    expect(ui).toContain('{tab === "dashboard" && canManage && !deptView ? <details className="tc-details panel"><summary>Ghi nhận xuất toán theo file BHXH sau giám định</summary>');
-    expect(ui).toContain('status: "REJECTED", note: xt.note');
-    expect(ui).toContain("Ghi lý do xuất toán theo file BHXH (bắt buộc).");
+  // Luồng 18/12/2026 thay luồng 17/12: không còn đổi trạng thái hay ghi xuất toán theo trạng thái REJECTED; xuất toán chọn theo dòng rồi duyệt cả lô.
+  it("không còn đổi trạng thái hàng loạt hay hộp ghi nhận xuất toán kiểu cũ", () => {
+    expect(ui).not.toContain("Đổi trạng thái hàng loạt");
+    expect(ui).not.toContain("Ghi nhận xuất toán theo file BHXH sau giám định");
+    expect(ui).not.toContain('status: "REJECTED"');
   });
   it("cấu hình là tab riêng; thư viện chuyên đề đã bỏ (18/12/2026)", () => {
     expect(ui).not.toContain('setTab("topics")'); expect(ui).not.toContain("BhytTopicsPanel");

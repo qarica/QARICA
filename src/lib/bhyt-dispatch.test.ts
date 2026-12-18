@@ -30,10 +30,11 @@ describe("gửi khoa và thao tác hàng loạt", () => {
     const exp = readFileSync("src/app/api/bhyt-review/export/route.ts", "utf8");
     expect(exp).toContain('bhytApiContext("bhyt_review.view")'); expect(exp).not.toMatch(/\.(insert|update|delete)\(/); expect(exp).toContain("xlsxResponse"); expect(exp).not.toContain("text/csv");
   });
-  it("mẫu ghi chú không rỗng và nối vào cả hộp xử lý từng ca lẫn hàng loạt và hộp trả lời của khoa", () => {
+  // Luồng xuất toán 18/12/2026: quản lý không ghi giải trình/trạng thái trên phần mềm nữa; mẫu ghi chú chỉ còn ở hộp trả lời của khoa.
+  it("mẫu ghi chú không rỗng và nối vào hộp trả lời của khoa", () => {
     expect(NOTE_TEMPLATES.length).toBeGreaterThan(3);
     const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
-    expect(ui.match(/NOTE_TEMPLATES\.map/g)?.length).toBe(4); expect(ui).toContain("/api/bhyt-review/bulk"); expect(ui).not.toContain("Việc hôm nay");
+    expect(ui.match(/NOTE_TEMPLATES\.map/g)?.length).toBe(1); expect(ui).toContain("/api/bhyt-review/bulk"); expect(ui).not.toContain("Việc hôm nay");
   });
 });
 

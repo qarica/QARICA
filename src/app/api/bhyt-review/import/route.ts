@@ -427,6 +427,11 @@ async function handlePost(request: Request) {
   const existing = new Set<string>();
   // line_id (migration 20261213000003): có cột thì khóa trùng theo DÒNG NGUỒN; chưa có thì giữ khóa cũ (case|rule|item).
   const hasLineId = !(await ctx.admin.from("bhyt_review_findings").select("line_id").limit(1)).error;
+  // Tiền của DÒNG chi phí (dùng khi chốt xuất toán): cột tiền xuất toán/BHYT từ chối của file, không có thì THANH_TIEN_BH, không có thì đơn giá × số lượng.
+  // Cột line_amount chỉ có sau migration 20261218000001; chưa có thì không ghi (luồng xuất toán lấy tiền nguy cơ lớn nhất của dòng).
+  const hasLineAmount = !(await ctx.admin.from("bhyt_review_findings").select("line_amount").limit(1)).error;
+  const amountOfLine = new Map<string, number | null>();
+  if (hasLineAmount) for (const l of lines) if (l.line_id && !amountOfLine.has(l.line_id)) amountOfLine.set(l.line_id, lineRefundBase(l));
   const dupKey = (d: { case_ref: string; rule_code: string; item_code: string; line_id?: string | null }) => hasLineId && d.line_id ? `${d.case_ref.toLowerCase()}|${d.rule_code}|L:${d.line_id}` : `${d.case_ref.toLowerCase()}|${d.rule_code}|${String(d.item_code ?? "").toLowerCase()}`;
   const existParts = batchId ? await mapLimit(chunks(caseRefs), DB_CONCURRENCY, (part) => fetchAllRows<any>("phát hiện đã có trong lô", (x, y) => ctx.admin.from("bhyt_review_findings").select(hasLineId ? "case_ref,rule_code,item_code,line_id" : "case_ref,rule_code,item_code").eq("organization_id", org).eq("batch_id", batchId).eq("source", "IMPORT").in("case_ref", part).order("id").range(x, y))) : [];
   for (const data of existParts) {
@@ -446,7 +451,7 @@ async function handlePost(request: Request) {
   const costLookup = await loadCostLookup(ctx.admin, org, drafts.map((d) => d.item_code));
   // Số dòng: dòng Excel thật của dòng chi phí (có trong line_id từ khi trình duyệt gắn số dòng gốc); không có thì giữ số thứ tự cũ.
   const fresh = drafts.map((d, i) => ({ d, row_no: srcRowOfLineId(d.line_id) ?? rowOffset + i + 1 })).filter(({ d }) => isNew(d)).map(({ d, row_no }) => ({
-    ...(hasLineId ? { line_id: d.line_id ?? null } : {}), batch_id: batchId, source_row_no: row_no, organization_id: org, cost_type: classifyCostType({ group_code: groupOfItem.get(d.item_code.toLowerCase()), item_code: d.item_code }, costLookup), review_date: d.review_day ?? d.order_date ?? today, department_id: d.department ? deptByName.get(d.department.toLowerCase()) ?? null : null,
+    ...(hasLineId ? { line_id: d.line_id ?? null } : {}), ...(hasLineAmount ? { line_amount: d.line_id ? amountOfLine.get(d.line_id) ?? null : null } : {}), batch_id: batchId, source_row_no: row_no, organization_id: org, cost_type: classifyCostType({ group_code: groupOfItem.get(d.item_code.toLowerCase()), item_code: d.item_code }, costLookup), review_date: d.review_day ?? d.order_date ?? today, department_id: d.department ? deptByName.get(d.department.toLowerCase()) ?? null : null,
     case_ref: d.case_ref, patient_code: d.patient_code ? String(d.patient_code).slice(0, 60) : null, issue_type: d.issue_type, risk_level: d.risk_level, amount_at_risk: d.amount_at_risk === null ? null : Math.round(d.amount_at_risk),
     description: d.description, source: "IMPORT", source_file: sourceFile, rule_code: d.rule_code, item_code: d.item_code, item_name: d.item_name, created_by: ctx.user.id, updated_by: ctx.user.id,
     ordering_staff_code: d.ordering_staff ?? null, performing_staff_code: d.performing_staff ?? null,
@@ -499,6 +504,7 @@ async function importFlagged(ctx: { admin: any; organizationId: string; user: { 
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
   const desc = `BHXH nêu: ${topic}${parsed.note ? ` — ${parsed.note}` : ""}. Cần giải trình hoặc điều chỉnh.`;
   const amountOf = (l: { amount: number | null; refused_amount?: number | null; unit_price: number | null; quantity: number | null }) => { const a = l.refused_amount ?? l.amount ?? (l.unit_price !== null && l.quantity !== null && l.quantity > 0 ? l.unit_price * l.quantity : null); return a === null ? null : Math.round(a); };
+  const hasLineAmount = !(await ctx.admin.from("bhyt_review_findings").select("line_amount").limit(1)).error;
   const drafts = parsed.lines.map((l) => ({ l, key: `${l.case_ref.toLowerCase()}|${rule_code}|${l.item_code.toLowerCase()}|${l.order_date ?? l.result_date ?? today}|${l.result_date ?? ""}` }));
   const uniq = new Map(drafts.map((d) => [d.key, d.l]));
   // Độ phủ: ca BHXH nêu mà hệ thống đã cảnh báo trước bằng quy tắc khác (cùng mã ca).
@@ -520,7 +526,7 @@ async function importFlagged(ctx: { admin: any; organizationId: string; user: { 
   const costLookup = await loadCostLookup(ctx.admin, org, [...uniq.values()].map((l) => l.item_code));
   const fresh = [...uniq.entries()].map(([k, l], i) => ({ k, l, row_no: rowOffset + i + 1 })).filter(({ k }) => !existing.has(k)).map(({ l, row_no }) => ({
     batch_id: batchId, source_row_no: row_no, organization_id: org, cost_type: classifyCostType({ group_code: (l as { group_code?: string | null }).group_code, item_code: l.item_code }, costLookup), review_date: l.order_date ?? l.result_date ?? today, result_date: l.result_date ?? null, department_id: l.department ? deptByName.get((translateDeptCode(l.department, deptCodes) ?? "").trim().toLowerCase()) ?? null : null,
-    case_ref: l.case_ref, patient_code: l.patient_code ? String(l.patient_code).slice(0, 60) : null, issue_type, risk_level: "MEDIUM", amount_at_risk: amountOf(l), description: desc, source: "IMPORT", source_file: sourceFile, rule_code, item_code: l.item_code, item_name: l.item_name,
+    case_ref: l.case_ref, patient_code: l.patient_code ? String(l.patient_code).slice(0, 60) : null, issue_type, risk_level: "MEDIUM", amount_at_risk: amountOf(l), ...(hasLineAmount ? { line_amount: lineRefundBase(l) } : {}), description: desc, source: "IMPORT", source_file: sourceFile, rule_code, item_code: l.item_code, item_name: l.item_name,
     created_by: ctx.user.id, updated_by: ctx.user.id, ordering_staff_code: l.ordering_staff, performing_staff_code: l.performing_staff,
   }));
   let inserted = 0;
@@ -531,4 +537,13 @@ async function importFlagged(ctx: { admin: any; organizationId: string; user: { 
   }
   await bhytAudit(ctx.admin, ctx.user.id, org, "BHYT_REVIEW_IMPORT_INSURER", null, { ...summary, inserted, duplicates: uniq.size - fresh.length }, "Nhập danh sách BHXH nêu sai sót để theo dõi giải trình.");
   return NextResponse.json({ ...summary, inserted, duplicates: uniq.size - fresh.length });
+}
+
+/** Tiền của một dòng chi phí: cột tiền xuất toán/BHYT từ chối (file BHXH) → thành tiền (ưu tiên THANH_TIEN_BH) → đơn giá × số lượng.
+ * Cột tiền theo giá bệnh viện (THANH_TIEN_BV, DON_GIA_BV) không phải tiền BHYT nên không dùng. */
+function lineRefundBase(l: { amount: number | null; refused_amount?: number | null; unit_price: number | null; quantity: number | null; amount_basis?: string; unit_price_basis?: string }): number | null {
+  const amount = l.amount_basis === "BV" ? null : l.amount;
+  const byPrice = l.unit_price !== null && l.quantity !== null && l.quantity > 0 && l.unit_price_basis !== "BV" ? l.unit_price * l.quantity : null;
+  const a = l.refused_amount ?? amount ?? byPrice;
+  return a === null || !Number.isFinite(a) ? null : Math.round(a);
 }

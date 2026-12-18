@@ -19,7 +19,7 @@ export type FindingStatus = (typeof FINDING_STATUSES)[number];
 export const STATUS_LABEL: Record<FindingStatus, string> = { OPEN: "Mới phát hiện", EXPLAINED: "Đã giải trình", CORRECTED: "Đã điều chỉnh", REJECTED: "Bị xuất toán", CLOSED: "Đã đóng" };
 
 export type Finding = {
-  updated_at?: string; status_source?: StatusSource;
+  updated_at?: string; status_source?: StatusSource; refund_decision?: "AGREE" | "DISAGREE" | null; line_amount?: number | null;
   id: string; review_date: string; department_id: string | null; case_ref: string; patient_code: string | null; issue_type: IssueType; risk_level: RiskLevel;
   amount_at_risk: number | null; description: string; technique_id: string | null; status: FindingStatus; resolution_note: string | null;
   due_date?: string | null; sent_at?: string | null; source_file?: string | null; batch_id?: string | null; source_row_no?: number | null; ordering_staff_code: string | null; performing_staff_code: string | null; ordering_practitioner_id: string | null; performing_practitioner_id: string | null;
@@ -82,6 +82,9 @@ export function applyFindingFilters(qb: any, organizationId: string, sp: URLSear
   if (scope && !scope.all) qb = scope.departmentIds.length ? qb.in("department_id", scope.departmentIds).not("sent_at", "is", null) : qb.eq("id", "00000000-0000-0000-0000-000000000000");
   const statusFilter = clean(sp.get("status"));
   if (statusFilter === "NOT_CLOSED") qb = qb.neq("status", "CLOSED"); else if (statusFilter) qb = qb.eq("status", statusFilter);
+  // Lựa chọn xuất toán của dòng (đặt cho mọi phát hiện của dòng): NONE = chưa chọn.
+  const refund = clean(sp.get("refund"));
+  if (refund === "NONE") qb = qb.is("refund_decision", null); else if (refund === "AGREE" || refund === "DISAGREE") qb = qb.eq("refund_decision", refund);
   for (const [param, col] of [["issue_type", "issue_type"], ["risk_level", "risk_level"], ["department_id", "department_id"], ["ordering_practitioner_id", "ordering_practitioner_id"]] as const) { const v = clean(sp.get(param)); if (!v) continue; qb = param === "department_id" && v === NO_DEPARTMENT ? qb.is(col, null) : qb.eq(col, v); }
   const range = quarterRange(clean(sp.get("quarter")));
   if (range) qb = qb.gte("review_date", range.from).lt("review_date", range.to);
