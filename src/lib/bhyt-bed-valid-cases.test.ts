@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { runBedDailyTurnoverChecks, runSharedBedChecks } from "./bhyt-shared-bed";
+import { runSharedBedChecks } from "./bhyt-shared-bed";
 import { isBed, runInpatientChecks } from "./bhyt-inpatient-rules";
 
 /**
@@ -11,9 +11,8 @@ const B = (o: object) => ({ case_ref: "A", patient_code: "A", department: "Khoa 
 const all = (l: object[]) => {
   const ls = l as never[];
   const shared = runSharedBedChecks(ls, isBed);
-  const daily = runBedDailyTurnoverChecks(ls, isBed);
   const inp = runInpatientChecks(ls).filter((f) => f.rule_code.startsWith("BED_"));
-  return [...shared, ...daily, ...inp];
+  return [...shared, ...inp];
 };
 const codes = (l: object[]) => all(l).map((f) => f.rule_code);
 

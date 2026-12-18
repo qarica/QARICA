@@ -105,7 +105,6 @@ describe("PL7 thuốc", () => {
       ["Acid thioctic", "E11.5", "THIOCTIC_NOT_DIABETIC_NEUROPATHY"],
       ["Nimodipin", "I67.1", "NIMODIPINE_NOT_SAH"],
       ["Vinpocetin tiêm", "I69", "VINPOCETINE_NOT_VASCULAR_DEMENTIA"],
-      ["Esomeprazol 40mg", "K29.7", "ESOMEPRAZOLE_PAYMENT_CONDITION"],
     ]) {
       const f = runLabDrugChecks([L(name, { icd })] as never).find(x => x.rule_code === "DRUG_INDIC_" + id);
       expect(f, id).toBeDefined();
@@ -129,16 +128,6 @@ describe("PL7 thuốc", () => {
     expect(rules([L("Tioga 400", { icd: "K76.0" })])).not.toContain("DRUG_CONTRA_TIOGA_CONTRAINDICATED");
     expect(rules([L("Gelactive Fort", { icd: "O14.1" })])).toContain("DRUG_CONTRA_GELACTIVE_FORT_CONTRAINDICATED");
     expect(rules([L("Gelactive Fort", { icd: "K29" })])).not.toContain("DRUG_CONTRA_GELACTIVE_FORT_CONTRAINDICATED");
-  });
-  it("PL7 #27: Esomeprazol — hồi sức / người lớn loét–trào ngược / trẻ ≤12 chỉ trào ngược", () => {
-    const C = "DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION";
-    expect(rules([L("Esomeprazol 40mg", { icd: "K29.7" })])).toContain(C);
-    expect(rules([L("Esomeprazol 40mg", { icd: "K29.7" }), L("Giường hồi sức tích cực", { icd: "K29.7" })])).not.toContain(C);
-    expect(rules([L("Esomeprazol 40mg", { icd: "K25.3", age_years: 40 })])).not.toContain(C);
-    expect(rules([L("Esomeprazol 40mg", { icd: "K25.3", age_years: 8 })])).toContain(C);
-    expect(rules([L("Esomeprazol 40mg", { icd: "K21.9", age_years: 8 })])).not.toContain(C);
-    expect(rules([L("Esomeprazol 40mg", { icd: "K25.3", age_years: null })])).not.toContain(C);
-    expect(rules([L("Esomeprazol 40mg", { icd: null })])).not.toContain(C);
   });
   it("nguồn 4 (PL I TT 20/2022): thuốc có điều kiện ICD — báo khi ICD ngoài nhóm, không báo khi đúng", () => {
     const cases: [string, string, string, string][] = [
@@ -165,9 +154,7 @@ describe("PL7 thuốc", () => {
     expect(rules([L("Oxycodon 10mg", { icd: "K29" })])).not.toContain(C); // không rõ đường dùng → noData
     expect(rules([L("Oxycodon 10mg viên uống", { icd: null })])).not.toContain(C);
   });
-  it("nguồn 3: men gan ĐTĐ-THA < 90 ngày; cetirizin <6 tuổi, loratadin <2 tuổi", () => {
-    const two = (n: string, d2: string, icd = "E11.9") => rules([L(n, { icd, order_date: "2026-01-01", case_ref: "A", patient_code: "P1" }), L(n, { icd, order_date: d2, case_ref: "B", patient_code: "P1" })]);
-    expect(two("Định lượng AST (GOT)", "2026-02-01")).toContain("LAB_INTERVAL_LIVER_ENZYME_90D_CHRONIC");
+  it("nguồn 3: cetirizin <6 tuổi, loratadin <2 tuổi", () => {
     expect(rules([L("Cetirizin 10mg", { age_years: 4 })])).toContain("DRUG_SAFETY_AGE");
     expect(rules([L("Cetirizin 10mg", { age_years: 20 })])).not.toContain("DRUG_SAFETY_AGE");
     expect(rules([L("Loratadin 10mg", { age_years: 1 })])).toContain("DRUG_SAFETY_AGE");
@@ -187,17 +174,6 @@ describe("PL7 thuốc", () => {
     expect(rules([L(BP, { icd: "J70.1" })])).not.toContain("LAB_NEED_BODY_PLETHYSMOGRAPHY_NO_DX");
     expect(rules([L(BP, { icd: "J44.9" })])).not.toContain("LAB_NEED_BODY_PLETHYSMOGRAPHY_NO_DX");
     expect(rules([L(BP, { icd: "K29" }), L("Phẫu thuật cắt thùy phổi", { icd: "K29" })])).not.toContain("LAB_NEED_BODY_PLETHYSMOGRAPHY_NO_DX");
-  });
-  it("nguồn 3 STT 38: kháng sinh ngoại trú ≥2 đợt cùng quý — chỉ cảnh báo, không số tiền", () => {
-    const ab = (cs: string, d: string, p = "P1", n = "Amoxicillin 500mg", vt = "01") => L(n, { case_ref: cs, patient_code: p, order_date: d, visit_type: vt, amount: 50000 } as never);
-    const f = (ls: ReturnType<typeof ab>[]) => runLabDrugChecks(ls as never).filter((x) => x.rule_code === "DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE");
-    expect(f([ab("A", "2026-01-05"), ab("B", "2026-03-20")])).toHaveLength(1);
-    expect(f([ab("A", "2026-01-05"), ab("B", "2026-03-20")])[0].amount_at_risk).toBeNull();
-    expect(f([ab("A", "2026-01-05"), ab("B", "2026-04-02")])).toHaveLength(0);
-    expect(f([ab("A", "2026-01-05"), ab("B", "2026-02-02", "P2")])).toHaveLength(0);
-    expect(f([ab("A", "2026-01-05"), ab("A", "2026-01-06")])).toHaveLength(0);
-    expect(f([ab("A", "2026-01-05", "P1", "Rifampicin 150mg"), ab("B", "2026-02-02", "P1", "Rifampicin 150mg")])).toHaveLength(0);
-    expect(f([ab("A", "2026-01-05", "P1", "Amoxicillin 500mg", "03"), ab("B", "2026-02-02", "P1", "Amoxicillin 500mg", "03")])).toHaveLength(0);
   });
   it("không có ICD thì không báo thiếu chỉ định (không đủ dữ liệu)", () => {
     expect(rules([L("Glucosamin 1500mg", { icd: null })])).toEqual([]);
@@ -234,7 +210,7 @@ describe("an toàn thuốc theo dữ liệu tham chiếu", () => {
     expect(rules([L("Moxifloxacin 400mg", { birth_date: "2015-05-01" })])).toContain("DRUG_SAFETY_AGE");
     expect(rules([L("Moxifloxacin 400mg", { birth_date: "1990-05-01" })])).not.toContain("DRUG_SAFETY_AGE");
     expect(rules([L("Moxifloxacin 400mg")])).not.toContain("DRUG_SAFETY_AGE");
-    expect(rules([L("Diacerein 50mg", { birth_date: "1950-01-01", icd: "M17.1" })])).toContain("DRUG_AGE_MAX_DIACEREIN");
+    expect(rules([L("Diacerein 50mg", { birth_date: "1950-01-01", icd: "M17.1" })])).toContain("DRUG_CONTRA_DIACEREIN_OUT_OF_SCOPE");
   });
   it("QĐ 5948 Bảng 3.1: cặp tuyệt đối mức CAO, cặp có điều kiện mức TRUNG BÌNH, kèm số STT", () => {
     const find = (names: string[]) => runLabDrugChecks(names.map((n, i) => L(n, { item_code: `Z${i}` })) as never).filter((f) => f.rule_code === "DRUG_SAFETY_PAIR");
@@ -374,14 +350,12 @@ describe("HbA1c interval data integrity", () => {
 describe("All remaining interval screens require independent payment evidence", () => {
   it.each([
     ["Định lượng Cholesterol toàn phần", "E78", "LIPID_PANEL_60D", "2026-03-05"],
-    ["Định lượng AST", "E11", "LIVER_ENZYME_90D_CHRONIC", "2026-03-05"],
     ["Tổng phân tích tế bào máu", "E11", "CBC_180D_CHRONIC", "2026-03-05"],
     ["Định lượng Creatinin", "J20", "CREATININE_1Y_NO_KIDNEY", "2026-03-05"],
     ["Định lượng AFP", "C22", "AFP_90D_NO_LIVER_CA", "2026-03-05"],
     ["Định lượng Acid uric", "M10", "URIC_ACID_90D", "2026-03-05"],
     ["Tổng phân tích tế bào máu", "Z99.2", "DIALYSIS_CBC_30D", "2026-03-05"],
     ["Định lượng Cholesterol toàn phần", "Z99.2", "DIALYSIS_6M", "2026-03-05"],
-    ["uACR", "E11", "UACR_90D", "2026-03-05"],
     ["Palonosetron 0,25mg", "C50", "PALONOSETRON_7D", "2026-03-05"],
     ["Ranibizumab", "H35", "RANIBIZUMAB_28D", "2026-03-05"],
   ])("%s / %s / %s: only nonfinancial screening", (name, icd, id, day) => {
@@ -401,12 +375,12 @@ describe("ICD and drug safety are independent of payment determination", () => {
     ["Vi khuẩn nuôi cấy và định danh hệ thống tự động", {}, "LAB_NEED_CULTURE_BACTERIAL_NO_ANTIBIOTIC"],
     ["Meloxicam 7,5mg", { icd: "J45.9" }, "DRUG_SAFETY_ICD"],
     ["Levofloxacin 500mg", { birth_date: "2015-05-01" }, "DRUG_SAFETY_AGE"],
-    ["Diacerein 50mg", { birth_date: "1950-01-01", icd: "M17.1" }, "DRUG_AGE_MAX_DIACEREIN"],
+    ["Diacerein 50mg", { birth_date: "1950-01-01", icd: "M17.1" }, "DRUG_CONTRA_DIACEREIN_OUT_OF_SCOPE"],
   ] as const)("%s: retains warning without financial amount", (name, data, code) => {
     const f = runLabDrugChecks([L(name, data)] as never).find(x => x.rule_code === code);
     expect(f).toBeDefined();
     expect(f?.amount_at_risk).toBeNull();
-    if (code === "DRUG_SAFETY_ICD" || code === "DRUG_AGE_MAX_DIACEREIN") expect(f?.risk_level).toBe("HIGH");
+    if (code === "DRUG_SAFETY_ICD" || code === "DRUG_CONTRA_DIACEREIN_OUT_OF_SCOPE") expect(f?.risk_level).toBe("HIGH");
   });
 });
 

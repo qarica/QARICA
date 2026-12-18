@@ -63,14 +63,6 @@ describe("Quy tắc cần toàn bộ chi phí của ca: không đánh giá trên
   it("lô chuyên đề, sau giám định quý, thanh tra là file một phần; tự kiểm tra và danh sách trước giám định thì không", () => {
     expect([...PARTIAL_CASE_BATCH_KINDS].sort()).toEqual(["INSPECTION", "QUARTERLY", "TOPIC"]);
   });
-  it("DQ_LAST_ORDER_FAR_BEFORE_DISCHARGE: không báo, ghi chưa đánh giá được", () => {
-    const far = { case_ref: "LK1", patient_code: "BN1", department: null, icd: null, item_code: "X", item_name: "DV", quantity: 1, unit_price: 100, amount: 100, visit_type: "03", treat_days: 12, admit_at: "2026-12-01T08:00", discharge_at: "2026-12-12T08:00", order_at: "2026-12-02T09:00", order_date: "2026-12-02" };
-    expect(runDataQualityChecks([far] as never).map((f) => f.rule_code)).toContain("DQ_LAST_ORDER_FAR_BEFORE_DISCHARGE");
-    const rec = new EvidenceRecorder();
-    expect(runDataQualityChecks([far] as never, { partialCases: PARTIAL_CASE_REASON }, rec).map((f) => f.rule_code)).not.toContain("DQ_LAST_ORDER_FAR_BEFORE_DISCHARGE");
-    const e = rec.finalize([]).DQ_LAST_ORDER_FAR_BEFORE_DISCHARGE;
-    expect(e.evaluated).toBe(0); expect(e.insufficient).toBe(1); expect(e.reasons).toContain(PARTIAL_CASE_REASON);
-  });
   it("BED_SURGICAL_PRICE_NO_PROCEDURE: không báo, ghi chưa đánh giá được", () => {
     const B = { case_ref: "LK1", patient_code: "BN1", department: "Ngoại", icd: null, item_code: "B-NK2", item_name: "Ngày giường bệnh Ngoại khoa loại 2", group_code: "15", quantity: 1, unit_price: 200000, amount: 200000, order_date: "2026-12-03", pay_ratio: 100 };
     const X = { ...B, item_code: "X", item_name: "Xét nghiệm công thức máu", group_code: "1", unit_price: 50000, amount: 50000 };

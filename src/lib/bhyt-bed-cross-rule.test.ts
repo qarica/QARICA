@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { runInpatientChecks, isBed, INPATIENT_RULE_LABEL } from "./bhyt-inpatient-rules";
-import { runSharedBedChecks, runBedDailyTurnoverChecks } from "./bhyt-shared-bed";
+import { runSharedBedChecks } from "./bhyt-shared-bed";
 import { guardAmounts } from "./bhyt-amount-guard";
 import { aggregateRisk } from "./bhyt-risk-aggregate";
 import type { ReviewLine } from "./bhyt-review-engine";
@@ -14,13 +14,13 @@ const B = (line_id: string, extra: Partial<ReviewLine> = {}): ReviewLine => ({
   pay_ratio: 100, benefit_rate: 80, ...extra
 });
 const assess = (rows: ReviewLine[]) => {
-  const drafts = [...runInpatientChecks(rows), ...runSharedBedChecks(rows, isBed), ...runBedDailyTurnoverChecks(rows, isBed)]
+  const drafts = [...runInpatientChecks(rows), ...runSharedBedChecks(rows, isBed)]
     .filter(d => d.rule_code === "BED_MULTI_DEPT_DAY_OVER" || d.rule_code === "BED_SHARED_UNDERPAID_RATIO");
   return aggregateRisk(guardAmounts(drafts, rows).drafts);
 };
 describe("Bed acceptance: cross-rule monetary overlap", () => {
-  it("tracks all 13 registered bed rules", () => {
-    expect(Object.keys(INPATIENT_RULE_LABEL).filter(k => k.startsWith("BED_"))).toHaveLength(13);
+  it("tracks all 12 registered bed rules (v2.1 bỏ BED_DAILY_TURNOVER_OVER_6)", () => {
+    expect(Object.keys(INPATIENT_RULE_LABEL).filter(k => k.startsWith("BED_"))).toHaveLength(12);
   });
   it("does not label overlapping shared-bed and multi-department amounts as an exact total", () => {
     const rows = [

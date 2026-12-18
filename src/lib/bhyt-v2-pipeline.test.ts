@@ -163,7 +163,7 @@ describe("lượt liên người bệnh chia theo họ quy tắc — không còn
     expect(isCrossDraft({ rule_code: "LIMIT_EXCEEDED" })).toBe(false);
     expect(isCrossDraft({ rule_code: "BED_OVER_CAPACITY" })).toBe(true);
     expect(isCrossDraft({ rule_code: "DUPLICATE_ITEM" })).toBe(false);
-    expect(isCrossDraft({ rule_code: "ADMIN_EXAM_OVER_65_PER_DESK" })).toBe(true); // bàn khám/ngày cần thấy mọi người bệnh của bàn
+    expect(isCrossDraft({ rule_code: "EXAM_OVER_CAPACITY" })).toBe(true); // bàn khám/ngày cần thấy mọi người bệnh của bàn
   });
 });
 

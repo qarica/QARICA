@@ -9,7 +9,7 @@ export type RuleAssurance = { verification: RuleVerification; outcome: RuleOutco
 
 /** Kiểm tra tính nhất quán nội tại của dữ liệu (không cần diễn giải văn bản thanh toán). */
 const DETERMINISTIC = new Set([
-  "XML_BED_CODE_FORMAT", "XML_ICD_MAIN_MULTIPLE", "XML_ICD_SECONDARY_OVER_12", "XML_FIELD_TOO_LONG", "XML_ICD_SEPARATOR", "XML_ICD_OTHER_OVERLAP", "XML_HUYEN_NOT_NULL",
+  "XML_BED_CODE_FORMAT", "XML_ICD_MAIN_MULTIPLE", "XML_ICD_SECONDARY_OVER_12", "XML_FIELD_TOO_LONG", "XML_ICD_SEPARATOR", "XML_ICD_OTHER_OVERLAP", "XML_HUYEN_NOT_NULL", "XML_TOTAL_DRUG_VTYT_NOT_NULL", "DVKT_TRANSFER_CLS_CODE_FORMAT",
   // XML_TOTAL_BALANCE không ở đây: đẳng thức cân đối là suy luận của QARICA (căn cứ PARTIAL, chưa có điều khoản nêu), nên chỉ là "cần đối chiếu".
   "XML_PP_DIEU_TRI_BLANK", "XML_TRANSFER_IN_INCOMPLETE", "XML_TRANSFER_OUT_MISMATCH",
   "DQ_RESULT_BEFORE_ORDER", "DQ_ADMIT_AFTER_DISCHARGE", "DQ_INVALID_GENDER", "DQ_ORDER_OUTSIDE_STAY", "DQ_CLS_NO_RESULT_DATE",
@@ -46,8 +46,6 @@ export function classifyBasis(source: string, role: "INDICATION" | "CONTRAINDICA
 /** Nguồn thực tế các quy tắc hạng bệnh viện (đối chiếu danh mục theo hạng do tổ chức khai báo/TT 20/2022 PL I): điều kiện thanh toán, ngoại lệ loại hình cơ sở/khoa chưa kiểm được. */
 const REF_BASIS: Record<string, string> = {
   REF_DRUG_GRADE_CONDITION: "TT 20/2022/TT-BYT Phụ lục I (ghi chú hạng bệnh viện); VBHN 15/VBHN-BYT — ngoại lệ chuyên khoa/khoa chưa kiểm được",
-  REF_GRADE_ZOLEDRONIC: "TT 20/2022/TT-BYT Phụ lục I STT 93 (zoledronic) — ngoại lệ Bệnh viện Lão khoa/khoa chưa kiểm được",
-  REF_DRUG_WRONG_GRADE: "Danh mục thuốc do tổ chức nạp (cột hạng bệnh viện), TT 20/2022/TT-BYT",
 };
 export function ruleBasis(code: string): RuleBasis | null {
   if (REF_BASIS[code]) return classifyBasis(REF_BASIS[code], "PAYMENT");

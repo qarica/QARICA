@@ -41,7 +41,8 @@ describe("MA_LOAI_KCB: một nơi phân loại", () => {
     // 05 = số ngày dùng thuốc, 08 = số ngày thực tế dùng DVKT → không đánh đồng với khoảng ngày vào–ra
     expect(dq([{ ...l, visit_type: "05" }])).not.toContain("DQ_TREAT_DAYS_MISMATCH");
     expect(dq([{ ...l, visit_type: "08" }])).not.toContain("DQ_TREAT_DAYS_MISMATCH");
-    expect(dq([{ ...l, visit_type: "01;03" }])).not.toContain("DQ_TREAT_DAYS_MISMATCH");
+    // v2.1: nhiều mã (01;03) tính theo mã hình thức điều trị cuối của đợt (03)
+    expect(dq([{ ...l, visit_type: "01;03" }])).toContain("DQ_TREAT_DAYS_MISMATCH");
     // 02, 04, 06 cùng công thức ra − vào + 1
     for (const t of ["02", "04", "06"]) expect(dq([{ ...l, visit_type: t }])).toContain("DQ_TREAT_DAYS_MISMATCH");
     expect(dq([l])).not.toContain("DQ_TREAT_DAYS_MISMATCH");
@@ -49,7 +50,8 @@ describe("MA_LOAI_KCB: một nơi phân loại", () => {
   it("DQ_ZERO_TREAT_DAYS: loại 09 và mã không rõ không kết luận; thiếu ngày không kết luận", () => {
     const l = { ...base, admit_date: "2026-12-01", discharge_date: "2026-12-03", treat_days: 0 };
     expect(dq([{ ...l, visit_type: "03" }])).toContain("DQ_ZERO_TREAT_DAYS");
-    for (const t of ["01", "05", "07", "08", "09", "01;03"]) expect(dq([{ ...l, visit_type: t }])).not.toContain("DQ_ZERO_TREAT_DAYS");
+    for (const t of ["01", "05", "07", "08", "09"]) expect(dq([{ ...l, visit_type: t }])).not.toContain("DQ_ZERO_TREAT_DAYS");
+    expect(dq([{ ...l, visit_type: "01;03" }])).toContain("DQ_ZERO_TREAT_DAYS"); // v2.1: tính theo mã cuối 03
     for (const t of ["02", "04", "06"]) expect(dq([{ ...l, visit_type: t }])).toContain("DQ_ZERO_TREAT_DAYS");
     expect(dq([l])).not.toContain("DQ_ZERO_TREAT_DAYS");
     expect(dq([{ ...l, visit_type: "03", admit_date: null }])).not.toContain("DQ_ZERO_TREAT_DAYS");

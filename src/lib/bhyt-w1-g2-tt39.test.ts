@@ -67,12 +67,6 @@ describe("TT 39/2024 Điều 4b — tiền khám", () => {
     expect(inp(l, rec).filter((f) => f.rule_code === "EXAM_OVER_CAPACITY")).toHaveLength(0);
     expect(rec.finalize([]).EXAM_OVER_CAPACITY.reference_missing).toBe(70);
   });
-  it("ADMIN_EXAM_OVER_65_PER_DESK: 66 lượt (số lượng) báo; 2024 không báo", () => {
-    const one = (d: string) => [L({ item_name: "Khám bệnh", performing_staff: "BS1", order_date: d, quantity: 66 })];
-    expect(runAdminChecks(one("2026-12-10") as never).map((f) => f.rule_code)).toEqual(["ADMIN_EXAM_OVER_65_PER_DESK"]);
-    expect(runAdminChecks(one("2024-12-10") as never)).toEqual([]);
-    expect(runAdminChecks([L({ item_name: "Khám bệnh", performing_staff: "BS1", quantity: 65 })] as never)).toEqual([]);
-  });
   it("EXAM_SECOND_SPECIALTY_FULL_PRICE: khám thứ 2 cùng ngày 100% báo, 30% không; 2024 không báo", () => {
     const pair = (d: string, r2: number) => [ex({ order_date: d, order_at: `${d}T08:00` }), ex({ item_code: "K2", item_name: "Khám Ngoại", order_date: d, order_at: `${d}T09:00`, pay_ratio: r2, amount: 100000 })];
     expect(run(pair("2026-12-10", 100)).map((f) => f.rule_code)).toEqual(["EXAM_SECOND_SPECIALTY_FULL_PRICE"]);

@@ -13,7 +13,7 @@ import { buildCoverage, CROSS_FAMILIES, CROSS_PATIENT_RULES, isCrossDraft, type 
 import { buildRuleCatalog } from "@/lib/bhyt-rule-catalog";
 import { collapseExpandedRowFindings } from "@/lib/bhyt-expanded-rows";
 import { detectBedFileKind, mergePeriodFindings, toPeriodLines } from "@/lib/bhyt-bed-time-sources";
-import { runBedDailyTurnoverChecks, runSharedBedChecks, type BedCoverage } from "@/lib/bhyt-shared-bed";
+import { runSharedBedChecks, type BedCoverage } from "@/lib/bhyt-shared-bed";
 import { applyRuleSettings } from "@/lib/bhyt-rule-catalog";
 import { aggregateRisk } from "@/lib/bhyt-risk-aggregate";
 import { guardAmounts } from "@/lib/bhyt-amount-guard";
@@ -25,7 +25,6 @@ import { runNoticeChecks } from "@/lib/bhyt-notice-rules";
 import { countIntervalUnassessable, intervalCostCodes, isIntervalRule, runIntervalChecks } from "@/lib/bhyt-interval-rules";
 import { countDeathUnassessable, runDataQualityChecks } from "@/lib/bhyt-data-quality";
 import { isBed, runInpatientChecks } from "@/lib/bhyt-inpatient-rules";
-import { runTopicCandidateChecks } from "@/lib/bhyt-topic-candidate-rules";
 import { EvidenceRecorder, compactEvidence } from "@/lib/bhyt-rule-evidence";
 import { hash32 } from "@/lib/bhyt-rule-version";
 import { signEvidencePart } from "@/lib/bhyt-evidence-token";
@@ -34,7 +33,7 @@ import { runDvktChecks } from "@/lib/bhyt-dvkt-rules";
 import { countAgeUnassessable, countDrugRouteUnknown, labIntervalMayApply, runCrossEncounterInteractionChecks } from "@/lib/bhyt-lab-drug-rules";
 import { cdhaIntervalMayApply } from "@/lib/bhyt-pttt-cdha-rules";
 import { jointInjectionMayApply } from "@/lib/bhyt-dvkt-rules";
-import { countStaffSameTimeUnassessable, dropDuplicateExamCapacity } from "@/lib/bhyt-admin-rules";
+import { countStaffSameTimeUnassessable } from "@/lib/bhyt-admin-rules";
 import { loadReferenceItems } from "@/lib/bhyt-reference-data";
 import { dropDisabledGaps, referenceGaps, runReferenceChecks } from "@/lib/bhyt-reference-rules";
 import { runDvktSuffixChecks, runEquipDeadlineChecks, runVtytTenderChecks } from "@/lib/bhyt-vtyt-tender-rules";
@@ -339,10 +338,10 @@ async function handlePost(request: Request) {
   // Đối chứng nguồn thời gian: file đã xử lý có TU_NGAY/TU_GIO–DEN_NGAY/DEN_GIO → chạy lại nằm ghép theo kỳ đó (recorder riêng, không nhân đôi bằng chứng) và chỉ bổ sung chi phí nguồn chuẩn không bắt.
   const bedFileKind = detectBedFileKind(bedLines);
   const periodRun = bedFileKind === "XML3_STANDARD" ? { drafts: bedPrimary, added: 0 } : mergePeriodFindings(bedPrimary, runSharedBedChecks(toPeriodLines(bedLines), isBed, undefined, new EvidenceRecorder(), ownDays ?? undefined), bedLines);
-  const bedDrafts = [...periodRun.drafts, ...runBedDailyTurnoverChecks(bedLines, isBed, undefined, evidenceRec, ownDays ?? undefined)];
+  const bedDrafts = [...periodRun.drafts];
   const scopeParam = String(param("scope") ?? "all");
   const familyParam = String(param("family") ?? "");
-  const allDrafts = dropDuplicateExamCapacity([...runChecks(normLines, ctxData, evidenceRec), ...runExamFeeChecks(normLines, evidenceRec), ...runNoticeChecks(normLines, evidenceRec), ...runDataQualityChecks(normLines, { standard: String(param("xml_standard") ?? "") === "3556" ? "3556" : "3176", partialCases }, evidenceRec), ...runInpatientChecks(normLines, { bedsByDept, bedsAt: (d, day) => bedsAtDay(bedRows, d, day), ownDays: ownDays ?? undefined, partialCases }, evidenceRec), ...runDvktChecks(normLines, evidenceRec, refItems), ...refDrafts, ...scopeDrafts, ...regDrafts, ...(scopeParam === "all" || (scopeParam === "cross" && (!String(param("family") ?? "") || String(param("family")) === "interval")) ? runIntervalChecks(normLines, (topicRows ?? []) as any[], evidenceRec) : []), ...xmlDrafts, ...runChronicVisitTypeChecks(xmlExtras, patientOfCase, evidenceRec), ...bedDrafts]).map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
+  const allDrafts = [...runChecks(normLines, ctxData, evidenceRec), ...runExamFeeChecks(normLines, evidenceRec), ...runNoticeChecks(normLines, evidenceRec), ...runDataQualityChecks(normLines, { standard: String(param("xml_standard") ?? "") === "3556" ? "3556" : "3176", partialCases }, evidenceRec), ...runInpatientChecks(normLines, { bedsByDept, bedsAt: (d, day) => bedsAtDay(bedRows, d, day), ownDays: ownDays ?? undefined, partialCases }, evidenceRec), ...runDvktChecks(normLines, evidenceRec, refItems), ...refDrafts, ...scopeDrafts, ...regDrafts, ...(scopeParam === "all" || (scopeParam === "cross" && (!String(param("family") ?? "") || String(param("family")) === "interval")) ? runIntervalChecks(normLines, (topicRows ?? []) as any[], evidenceRec) : []), ...xmlDrafts, ...runChronicVisitTypeChecks(xmlExtras, patientOfCase, evidenceRec), ...bedDrafts].map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
   // Cấu hình quy tắc của tổ chức: quy tắc đã tắt không sinh phát hiện; có thể đổi mức nguy cơ (xem tab Quy tắc).
   mark("chay_bo_quy_tac");
   const ruleSettings = await fetchAllRows<any>("cấu hình quy tắc", (x, y) => ctx.admin.from("bhyt_review_rule_settings").select("rule_code,enabled,risk_override").eq("organization_id", org).order("rule_code").range(x, y));
@@ -351,7 +350,6 @@ async function handlePost(request: Request) {
   const familyRules = new Set<string>(familyParam && familyParam in CROSS_FAMILIES ? CROSS_FAMILIES[familyParam as CrossFamily] : []);
   if (scopeParam === "all" || (scopeParam === "cross" && (!familyParam || familyParam === "interaction"))) allDrafts.push(...runCrossEncounterInteractionChecks(normLines, evidenceRec, refItems).map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null, department: f.department ? nameOfLower.get(f.department) ?? f.department : null })));
   // Chuyên đề ứng viên (cần hồ sơ ngoài dòng chi phí) chạy trong engine chính, khử trùng với mọi phát hiện đã có trên cùng dòng.
-  if (scopeParam === "all" || scopeParam === "local") allDrafts.push(...runTopicCandidateChecks(normLines, allDrafts, evidenceRec).map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null })));
   const scoped = scopeParam === "local" ? allDrafts.filter((d) => !isCrossDraft(d)) : scopeParam === "cross" ? allDrafts.filter((d) => isCrossDraft(d) && (familyParam === "interval" ? isIntervalRule(d.rule_code) : (!familyRules.size || familyRules.has(d.rule_code)))) : allDrafts;
   const collapsedRows = collapseExpandedRowFindings(scoped, normLines);
   const guarded = guardAmounts(applyRuleSettings(collapsedRows.drafts, (ruleSettings ?? []) as never), normLines);

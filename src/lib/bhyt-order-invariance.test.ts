@@ -33,9 +33,9 @@ function runAll(lines: typeof fixture) {
 
 describe("bất biến theo thứ tự dòng: phát hiện, tiền và bằng chứng", () => {
   const ref = runAll(fixture);
-  it("fixture có phát hiện thật (giường nhiều khoa, AFB, thay băng, 65 lượt) và bằng chứng hợp lệ", () => {
+  it("fixture có phát hiện thật (giường nhiều khoa, AFB, thay băng) và bằng chứng hợp lệ", () => {
     const codes = new Set(ref.keys.map((k) => k.split("|")[0]));
-    for (const c of ["BED_MULTI_DEPT_DAY_OVER", "LAB_AFB_OVER_2_PER_DAY", "DVKT_CESAREAN_DRESSING_OVER_3", "ADMIN_EXAM_OVER_65_PER_DESK"]) expect(codes.has(c), c).toBe(true);
+    for (const c of ["BED_MULTI_DEPT_DAY_OVER", "LAB_AFB_OVER_2_PER_DAY", "DVKT_CESAREAN_DRESSING_OVER_3"]) expect(codes.has(c), c).toBe(true);
     for (const [c, e] of Object.entries(ref.ev)) expect(validateEvidence(e), c).toBeNull();
     expect(ref.exceeded).toBe(0); // guard không phải che công thức
   });
@@ -48,8 +48,8 @@ describe("bất biến theo thứ tự dòng: phát hiện, tiền và bằng ch
     const parts = cases.map((c) => runAll(fixture.filter((l) => l.case_ref === c)));
     const merged: Record<string, RuleEvidence> = {};
     for (const p of parts) mergeEvidence(merged, p.ev);
-    // Quy tắc theo ca (giường, AFB, thay băng) phải khớp tuyệt đối; công khám 65 lượt/bàn là quy tắc liên ca nên bỏ khỏi so sánh.
-    const perCase = (k: string) => !k.startsWith("ADMIN_EXAM_OVER_65") && !k.startsWith("EXAM_OVER_CAPACITY");
+    // Quy tắc theo ca (giường, AFB, thay băng) phải khớp tuyệt đối; công khám vượt công suất là quy tắc liên ca nên bỏ khỏi so sánh.
+    const perCase = (k: string) => !k.startsWith("EXAM_OVER_CAPACITY");
     expect(parts.flatMap((p) => p.keys).filter(perCase).sort()).toEqual(ref.keys.filter(perCase));
     for (const c of ["BED_MULTI_DEPT_DAY_OVER", "LAB_AFB_OVER_2_PER_DAY", "DVKT_CESAREAN_DRESSING_OVER_3"]) expect(merged[c], c).toEqual(ref.ev[c]);
   });

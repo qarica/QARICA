@@ -47,18 +47,6 @@ export const LEGAL_EXT: Record<string, LegalBasis[]> = {
   DVKT_BURN_BATH_OVER_CASE_CAP: [
     { kind: "LAW", verification: "ORIGINAL_READ", source: "17/VBHN-BYT (hợp nhất TT 35/2016, 50/2017, 13/2020, 39/2024) — https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/01/17-vbhn-byt.pdf", clause: "Danh mục 1, mục 2 (trang 21) và Danh mục 2, mục 16 (trang 34)", effective_from: "2025-01-01", note: "Danh mục 1 mục 2 'Tắm điều trị bệnh nhân bỏng': 01 lần/đợt điều trị đối với vết bỏng ô nhiễm; tối đa 2 lần/tuần đối với vết bỏng nhiễm khuẩn nặng (trẻ em ≥10% diện tích cơ thể ở ≥2 vùng chi thể; người lớn ≥20% ở ≥3 vùng chi thể; vùng chi thể theo Lê Thế Trung); giá theo có/không gây mê. Danh mục 2 mục 16 'Tắm điều trị người bệnh trong hồi sức, cấp cứu bỏng' có cùng điều kiện. Tên dịch vụ mà quy tắc nhận diện ('tắm điều trị bệnh nhân bỏng') khớp Danh mục 1 mục 2; ghi chú 'ghi nhầm Danh mục 1 mục 2' trước đây là CHƯA đúng — cả hai mục đều tồn tại. Đọc trực tiếp ảnh trang bản gốc 17/12/2026 (không dựa OCR hay bảng tổng hợp thứ cấp)." },
   ],
-  DVKT_CORONARY_SUPPORT: [
-    { kind: "LAW", verification: "ORIGINAL_READ", source: "17/VBHN-BYT (hợp nhất TT 35/2016, 50/2017, 13/2020, 39/2024) — https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/01/17-vbhn-byt.pdf", clause: "Danh mục 2, mục 51 (trang 40–41)", effective_from: "2025-01-01", note: "Siêu âm trong lòng mạch / Đo dự trữ lưu lượng động mạch vành FFR / iVUS / siêu âm nội mạch: có thực hiện can thiệp tim mạch. Quy tắc chỉ đối chiếu có dịch vụ can thiệp cùng ca theo tên; không xác nhận chỉ định lâm sàng. Đọc trực tiếp ảnh trang bản gốc 17/12/2026 (không dựa OCR hay bảng tổng hợp thứ cấp)." },
-  ],
-  DVKT_BRAF_RECORD: [
-    { kind: "LAW", verification: "ORIGINAL_READ", source: "17/VBHN-BYT (hợp nhất TT 35/2016, 50/2017, 13/2020, 39/2024) — https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/01/17-vbhn-byt.pdf", clause: "Danh mục 2, mục 97", effective_from: "2025-01-01", note: "Xét nghiệm đột biến gen BRAF: chẩn đoán đột biến gen trong điều trị ung thư đại trực tràng hoặc ung thư tuyến giáp (trang 49). Mục sửa bởi TT 39/2024, hiệu lực 01/01/2025. Quy tắc chỉ ghi nhận cần đối chiếu hồ sơ điều trị, không kết luận từ ICD. Đọc trực tiếp ảnh trang bản gốc 17/12/2026 (không dựa OCR hay bảng tổng hợp thứ cấp)." },
-  ],
-  DVKT_EGFR_RECORD: [
-    { kind: "LAW", verification: "ORIGINAL_READ", source: "17/VBHN-BYT (hợp nhất TT 35/2016, 50/2017, 13/2020, 39/2024) — https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/01/17-vbhn-byt.pdf", clause: "Danh mục 2, mục 98", effective_from: "2025-01-01", note: "Xét nghiệm đột biến gen EGFR: chẩn đoán đột biến gen trong điều trị ung thư phổi không tế bào nhỏ (trang 50). Mục sửa bởi TT 39/2024, hiệu lực 01/01/2025. Quy tắc chỉ ghi nhận cần đối chiếu hồ sơ điều trị, không kết luận từ ICD. Đọc trực tiếp ảnh trang bản gốc 17/12/2026 (không dựa OCR hay bảng tổng hợp thứ cấp)." },
-  ],
-  DVKT_KRAS_RECORD: [
-    { kind: "LAW", verification: "ORIGINAL_READ", source: "17/VBHN-BYT (hợp nhất TT 35/2016, 50/2017, 13/2020, 39/2024) — https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/01/17-vbhn-byt.pdf", clause: "Danh mục 2, mục 99", effective_from: "2025-01-01", note: "Xét nghiệm đột biến gen KRAS: chẩn đoán đột biến gen trong điều trị ung thư đại trực tràng (trang 50). Mục sửa bởi TT 39/2024, hiệu lực 01/01/2025. Quy tắc chỉ ghi nhận cần đối chiếu hồ sơ điều trị, không kết luận từ ICD. Đọc trực tiếp ảnh trang bản gốc 17/12/2026 (không dựa OCR hay bảng tổng hợp thứ cấp)." },
-  ],
 };
 export const LOGIC_CHECK_EXT: Record<string, LogicCheck> = {
   CDHA_CT64_MULTI_PER_DAY: { status: "PARTIAL", checked_at: D, gaps: "Không biết chỉ định a–l hay trường hợp khác (giá khác nhau) nên không tính tiền; \"vị trí\" không có trong dữ liệu — dùng số lượng trong ngày làm xấp xỉ; văn bản không có mốc \"trong ngày\"; chưa xét CT 256 dãy trở lên (mục 5) và CT toàn thân." },
@@ -72,13 +60,6 @@ export const LOGIC_CHECK_EXT: Record<string, LogicCheck> = {
   DVKT_PAIR_ENTROPION_WITH_ANESTHESIA: { status: "PARTIAL", checked_at: D, gaps: "Chỉ phẫu thuật quặm; không xét chuyên khoa Mắt khác, không phân biệt gây mê/gây tê; luôn là cảnh báo cần đối chiếu, không tiền." },
   PTTT_MULTI_PROCEDURE_RATIO: { status: "PARTIAL", checked_at: D, gaps: "Không xác định cùng lần mổ, kỹ thuật ngoài quy trình, cùng kíp hay thay kíp nên không tính tỷ lệ 50%/80%; chỉ cảnh báo dòng thứ hai ≥100%." },
   DVKT_CESAREAN_DRESSING_OVER_3: { status: "PARTIAL", checked_at: D, gaps: "Không kiểm điều kiện điều trị nội trú; nhận diện dịch vụ theo tên (trên 15 đến 30 cm); mổ lấy thai nhận diện theo tên dịch vụ cùng ca; \"lần\" lấy từ số lượng." },
-  DVKT_CORONARY_SUPPORT: { status: "PARTIAL", checked_at: D, gaps: "Chỉ kiểm có dịch vụ can thiệp tim mạch cùng ca theo tên; không có kết luận Đạt về chỉ định; thiếu = cần đối chiếu hồ sơ." },
-  DVKT_BRAF_RECORD: { status: "PARTIAL", checked_at: D, gaps: "Quy tắc không kết luận: chỉ ghi nhận cần đối chiếu hồ sơ điều trị (không dùng ICD để kết luận); điều kiện lâm sàng cần hồ sơ gốc." },
-  DVKT_EGFR_RECORD: { status: "PARTIAL", checked_at: D, gaps: "Quy tắc không kết luận: chỉ ghi nhận cần đối chiếu hồ sơ ung thư phổi không tế bào nhỏ; điều kiện lâm sàng cần hồ sơ gốc." },
-  DVKT_KRAS_RECORD: { status: "PARTIAL", checked_at: D, gaps: "Quy tắc không kết luận: chỉ ghi nhận cần đối chiếu hồ sơ điều trị ung thư đại trực tràng; điều kiện lâm sàng cần hồ sơ gốc." },
-  DVKT_LUNG_SUPPORT: { status: "PARTIAL", checked_at: D, gaps: "Chỉ kiểm có thủ thuật đặt NKQ hai nòng cùng ca theo tên; không có kết luận Đạt về điều kiện; thiếu = cần đối chiếu hồ sơ." },
-  DVKT_SLEEP_SUPPORT: { status: "PARTIAL", checked_at: D, gaps: "Chỉ kiểm có mã G47.3 trong ca; không xác nhận chẩn đoán lâm sàng; thiếu = cần đối chiếu hồ sơ." },
-  DVKT_COMPLEX_RF_RECORD: { status: "PARTIAL", checked_at: D, gaps: "Quy tắc không kết luận: chỉ ghi nhận cần hồ sơ xác nhận loại nhịp và thất bại sóng cao tần thông thường." },
   DVKT_BURN_BATH_OVER_CASE_CAP: { status: "PARTIAL", checked_at: D, gaps: "Không xác định vết bỏng ô nhiễm hay nhiễm khuẩn nặng, tuổi, diện tích, số vùng, tuần điều trị; \"đợt\" lấy theo ca; mốc 1 lần/ca chỉ cảnh báo." },
 };
 /** Quy tắc đã sửa logic (hạ tiền → cảnh báo, điều kiện cùng thời điểm, bỏ đếm nhầm) mà mã/nhãn không đổi. */
@@ -129,8 +110,6 @@ export const LOGIC_REV_EXT: Record<string, number> = {
   DVKT_PAIR_XRAY_KNEE_TWO_VIEWS: 2,
   DVKT_PAIR_XRAY_SHOULDER_TWO_VIEWS: 2,
   DVKT_OBSTETRIC_MONITOR_REPEAT: 2,
-  DVKT_CHEST_DRAIN_REPEAT: 2,
-  DVKT_BIOPSY_WITHOUT_PATHOLOGY: 3,
   DVKT_CATHETER_IN_SURGERY: 2,
   DVKT_CESAREAN_DRESSING_OVER_3: 2,
   PTTT_ENDODONTIC_NO_XRAY: 2,
@@ -140,11 +119,8 @@ export const LOGIC_REV_EXT: Record<string, number> = {
   CDHA_INTERVAL_ECG_90D_CHRONIC: 2,
   CDHA_INTERVAL_PET_CT_1Y: 2,
   CDHA_INTERVAL_ULTRASOUND_ABDOMEN_90D: 2,
-  ENDOSCOPY_DIAG_WITH_INTERVENTION: 2,
   SINUS_SURGERY_WITH_NASAL_POLYP: 2,
   ENT_ENDOSCOPY_WITH_EAR_WAX: 2,
   THYROID_US_WITH_NECK_US: 2,
   HD_WITH_HDF_SAME_DAY: 2,
-  HD_AND_HDF_SAME_MONTH: 2,
-  DENGUE_NS1_AND_ANTIBODY: 2,
 };

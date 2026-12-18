@@ -2,14 +2,14 @@
 
 Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6c998e58e5607e3ba94bbff7be89) · Logic Hash `573eaa1be539e7f0`
 
-[103 mục DVKT](#dvkt) · [323 mã](#rules) · [Tiền giường](#beds) · [Nhật ký duyệt](#log)
+[103 mục DVKT](#dvkt) · [369 mã](#rules) · [Tiền giường](#beds) · [Nhật ký duyệt](#log)
 
 ## Cách sử dụng
 
 - Tra theo STT kiểm kê hoặc số Danh mục 2 (DM2) trong [bảng nguồn](legal-audit-dvkt-103-mapping.md). Bảng mã dùng số DM2. Liên kết là ứng viên theo dịch vụ hoặc điều kiện liên quan. Ví dụ DM2 10 là điều kiện hỗ trợ cho DM2 5. Kiểm tra cặp dịch vụ chỉ phản ánh một phần điều kiện. Dấu — nghĩa là chưa gán, chưa kết luận thiếu quy tắc.
 - Luồng chuyên đề kiểm tra bản ký, điều khoản, hiệu lực, chuyển tiếp và ngoại lệ. Luồng kỹ thuật kiểm tra đầu vào XML, logic, bằng chứng thiếu, test biên và tiền. Số tệp test chỉ đếm tệp bhyt*.test.ts trong src/lib có nhắc trực tiếp mã. Test sinh động có thể không nằm trong số đếm này.
 - Đối chiếu hai luồng theo từng mã. Ghi bằng chứng theo [G1–G7](legal-acceptance-gate.md), SHA, người duyệt và ngày vào nhật ký. Chỉ đóng từng mã khi đủ bằng chứng áp dụng. Mã được duyệt không tự động đóng cả chuyên đề. Rà lại khi logic hoặc văn bản thay đổi.
-- 17 mã kiểm tra dữ liệu được ghi “Dữ liệu”. 304 mã cần xác minh ghi “Đối chiếu”. Cả hai là phân loại mặc định. Chưa có mã nào được ký duyệt trong ma trận này.
+- 19 mã kiểm tra dữ liệu được ghi “Dữ liệu”. 350 mã cần xác minh ghi “Đối chiếu”. Cả hai là phân loại mặc định. Chưa có mã nào được ký duyệt trong ma trận này.
 - Đợt 1 kiểm tra tiền giường và chồng lấn chi phí. Đợt 2 đối chiếu tập nuốt, HDF và HbA1c với hồ sơ gốc. Đợt 3 rà các mục chưa gán theo nhóm, kể cả quy tắc độc lập ngoài DM2.
 
 <a id="dvkt"></a>
@@ -19,10 +19,10 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 |---:|---:|---|---|---|
 | 1 | 103 | Bơm rửa phế quản | DVKT_PAIR_BRONCHIAL_LAVAGE_WITH_BRONCHOSCOPY | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 2 | 18 | Các dịch vụ kỹ thuật phục hồi chức năng | DVKT_REHAB_DAILY | Trần tổng 6, không cộng trần nhóm thành 7. |
-| 3 | 51 | Các dịch vụ kỹ thuật: Siêu âm trong lòng mạch hoặc Đo dự trữ lưu lượngđộng mạch vành FFR/Siêu âm trong lòng mạch vành (iVUS)/Đo phân suất dự trữ lưu lượng vành (FFR)/ Siêu âm nội mạch | DVKT_CORONARY_SUPPORT | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 3 | 51 | Các dịch vụ kỹ thuật: Siêu âm trong lòng mạch hoặc Đo dự trữ lưu lượngđộng mạch vành FFR/Siêu âm trong lòng mạch vành (iVUS)/Đo phân suất dự trữ lưu lượng vành (FFR)/ Siêu âm nội mạch | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 4 | 46 | Các DVKT châm tê | DVKT_PAIR_ACUPUNCTURE_ANESTHESIA_WITH_SURGERY | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 5 | 45 | Các DVKT châm, cứu | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 6 | 101 | Các xét nghiệm giải phẫu bệnh | DVKT_BIOPSY_WITHOUT_PATHOLOGY | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 6 | 101 | Các xét nghiệm giải phẫu bệnh | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 7 | 53 | Chụp cắt lớp vi tính động mạch vành | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 8 | 63 | Chụp cộng hưởng từ bệnh lý cơ tim có tiêm thuốc tương phản | LAB_NEED_CARDIAC_MRI_MYOCARDIUM | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 9 | 64 | Chụp cộng hưởng từ động mạch vành | LAB_NEED_CORONARY_MRI | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
@@ -35,13 +35,13 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | 16 | 55 | Chụp và nút mạch tiền phẫu các khối u số hóa xóa nền | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 17 | 85 | Clostridium nuôi cấy, định danh/Clostridium difficile miễn dịch tự động | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 18 | 86 | CMV Real-time PCR | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 19 | 10 | Đặt nội khí quản 2 nòng | DVKT_LUNG_SUPPORT | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 19 | 10 | Đặt nội khí quản 2 nòng | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 20 | 6 | Đặt nội khí quản có cửa hút trên bóng chèn | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 21 | 67 | Điện di miễn dịch huyết thanh | LAB_NEED_IMMUNOELECTROPHORESIS_NO_DX | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 22 | 8 | Điện não đồ video | LAB_NEED_EEG_NO_NEURO_DX | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 23 | 40 | Điều trị bằng bồn xoáy hoặc bể sục | DVKT_WHIRLPOOL_OVER_CASE_CAP | Lượt KCB thay cho đợt điều trị. |
 | 24 | 58 | Điều trị bơm tắc mạch trực tiếp qua da số hóa xóa nền | LAB_NEED_DSA_VASCULAR_MALFORMATION_NO_DX | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 25 | 7 | Điều trị rối loạn nhịp tim phức tạp bằng sóng cao tần | DVKT_COMPLEX_RF_RECORD | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 25 | 7 | Điều trị rối loạn nhịp tim phức tạp bằng sóng cao tần | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 26 | 57 | Điều trị tiêm trực tiếp qua da số hóa xóa nền | LAB_NEED_DSA_VASCULAR_MALFORMATION_NO_DX | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 27 | 68 | Định danh kháng thể bất thường | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 28 | 69 | Định lượng CD25 (IL2R) hòa tan trong huyết thanh bằng kỹ thuật ELISA | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
@@ -56,7 +56,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | 37 | 43 | Đo áp lực bàng quang bằng cột thước nước | LAB_NEED_BLADDER_PRESSURE_NEURO | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 38 | 44 | Đo áp lực bàng quang bằng máy niệu động học | LAB_NEED_BLADDER_PRESSURE_NEURO | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 39 | 11 | Đo biến đổi thể tích toàn thân - Body Plethysmography | LAB_NEED_BODY_PLETHYSMOGRAPHY_NO_DX | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 40 | 9 | Đo đa ký hô hấp | DVKT_SLEEP_SUPPORT | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 40 | 9 | Đo đa ký hô hấp | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 41 | 105 | Ghép vật liệu thay thế da điều trị vết thương, vết bỏng | DVKT_PAIR_BURN_SURGERY_WITH_BURN_DRESSING | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 42 | 2 | Hạ thân nhiệt chỉ huy | LAB_NEED_HYPOTHERMIA_THERAPEUTIC | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 43 | 87 | HBV đo tải lượng Realtime PCR; HBV đo tải lượng hệ thống tự động | LAB_INTERVAL_HBV_VIRAL_LOAD_90D | Mốc tuần điều trị, ALT, tuân thủ, hai phương pháp. |
@@ -101,21 +101,21 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | 82 | 16 | Tắm điều trị người bệnh trong hồi sức, cấp cứu bỏng | DVKT_BURN_BATH_OVER_CASE_CAP | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 83 | 27 | Tập các chức năng sinh hoạt hằng ngày ADL với các dụng cụ trợ giúp thích nghi | DVKT_ADL_TRAINING_OVER_CAP | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 84 | 38 | Tập mạnh cơ đáy chậu (cơ sàn chậu, Pelvis floor) | LAB_NEED_PELVIC_FLOOR_TRAINING_NO_DX | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 85 | 39 | Tập nuốt | DVKT_SWALLOW_SUPPORT, DVKT_SWALLOW_VISIT_COUNT | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 85 | 39 | Tập nuốt | DVKT_SWALLOW_VISIT_COUNT | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 86 | 26 | Tập tri giác và nhận thức | DVKT_COGNITIVE_TRAINING_OVER_CAP | Mục 26 khác mục 37 bị bãi bỏ. |
 | 87 | 1 | Thăm dò huyết động theo phương pháp PiCCO | LAB_NEED_PICCO_NO_SHOCK | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 88 | 4 | Thẩm tách siêu lọc máu (Hemodiafiltration offline: HDF ON - LINE) | DVKT_HDF_ONLINE_FREQUENCY, HD_WITH_HDF_SAME_DAY, HD_AND_HDF_SAME_MONTH | Giới hạn tháng chỉ nhánh lọc máu chu kỳ. |
-| 89 | 5 | Thở máy xâm nhập hai phổi độc lập | DVKT_LUNG_SUPPORT | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 88 | 4 | Thẩm tách siêu lọc máu (Hemodiafiltration offline: HDF ON - LINE) | DVKT_HDF_ONLINE_FREQUENCY, HD_WITH_HDF_SAME_DAY | Giới hạn tháng chỉ nhánh lọc máu chu kỳ. |
+| 89 | 5 | Thở máy xâm nhập hai phổi độc lập | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 90 | 81 | Thu thập và chiết tách tế bào gốc, máu và các chế phẩm máu để lưu trữ | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 91 | 41 | Tiêm Botulinum toxine vào cơ thành bàng quang để điều trị bàng quang tăng hoạt động | DVKT_BLADDER_RECORD | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 91 | 41 | Tiêm Botulinum toxine vào cơ thành bàng quang để điều trị bàng quang tăng hoạt động | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 92 | 42 | Tiêm Botulinum toxine vào điểm vận động để điều trị co cứng cơ | LAB_NEED_SPASTICITY_BOTULINUM_PHENOL | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 93 | 95 | Vi khuẩn định danh giải trình tự gene | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 94 | 90 | Vi nấm giải trình tự gene | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 95 | 94 | Virus giải trình tự gene | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 96 | 97 | Xét nghiệm đột biến gen BRAF | DVKT_BRAF_RECORD | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 97 | 98 | Xét nghiệm đột biến gen EGFR | DVKT_EGFR_RECORD | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 96 | 97 | Xét nghiệm đột biến gen BRAF | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 97 | 98 | Xét nghiệm đột biến gen EGFR | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 98 | 96 | Xét nghiệm đột biến gen Her 2 | LAB_NEED_HER2_GENE_NO_CANCER | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 99 | 99 | Xét nghiệm đột biến gen KRAS | DVKT_KRAS_RECORD | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
+| 99 | 99 | Xét nghiệm đột biến gen KRAS | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 100 | 75 | Xét nghiệm giải trình tự gen | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 101 | 78 | Xét nghiệm phát hiện đột biến gen thalassemia bằng kỹ thuật PCR | LAB_NEED_THALASSEMIA_GENE_TEST | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 102 | 82 | Xét nghiệm và chẩn đoán hóa mô miễn dịch tủy xương cho một dấu ấn (Marker) trên máy nhuộm tự động | LAB_NEED_BONE_MARROW_IHC_NO_HEMATOLOGIC_DX | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
@@ -128,11 +128,8 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | Mã | Tên | DM2 | Phân loại | Tệp test | Nghiệm thu |
 |---|---|---|---|---:|---|
 | ADMIN_DRUG_DAYS_OVER_LIMIT | Số ngày dùng thuốc ngoại trú vượt giới hạn kê đơn | — | Đối chiếu | 2 | Chờ |
-| ADMIN_EXAM_OVER_65_PER_DESK | Công khám vượt mốc sàng lọc 65 lượt/ngày theo nhóm người khám | — | Đối chiếu | 4 | Chờ |
 | ADMIN_OUTPATIENT_EXAM_ONLY | Điều trị ngoại trú chỉ phát sinh tiền khám bệnh | — | Đối chiếu | 2 | Chờ |
-| ADMIN_SARS_COV2_UNNAMED | Xét nghiệm chẩn đoán SARS-CoV-2 dùng mã dịch vụ "Virus" chung, không có tên cụ thể | — | Đối chiếu | 2 | Chờ |
 | ADMIN_STAFF_SAME_TIME_MULTI_PATIENT | Một nhân viên y tế thực hiện dịch vụ kỹ thuật cùng một thời điểm cho từ hai người bệnh | — | Đối chiếu | 5 | Chờ |
-| BED_DAILY_TURNOVER_OVER_6 | Một mã giường trong ngày có trên 6 lượt người bệnh | — | Đối chiếu | 3 | Chưa rõ căn cứ |
 | BED_DELIVERY_OVER_NORM | Giường đẻ/mổ lấy thai vượt định mức ngày | — | Đối chiếu | 1 | Chưa rõ căn cứ |
 | BED_EARLY_DISCHARGE | Ra viện trước 9 giờ vẫn tính giường ngày cuối | — | Đối chiếu | 1 | Chưa rõ căn cứ |
 | BED_FOLDING_FULL_PRICE | Băng ca/giường gấp (mã K) tính nguyên giá | — | Đối chiếu | 2 | Sẵn sàng ký |
@@ -153,21 +150,17 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | CDHA_INTERVAL_PET_CT_1Y | PET/CT làm lại dưới 1 năm | — | Đối chiếu | 1 | Chờ |
 | CDHA_INTERVAL_ULTRASOUND_ABDOMEN_90D | Siêu âm ổ bụng làm lại dưới 90 ngày | — | Đối chiếu | 1 | Chờ |
 | CDHA_US_AFTER_DELIVERY | Siêu âm tử cung phần phụ/ổ bụng sau ngày đẻ | — | Đối chiếu | 1 | Chờ |
-| DENGUE_NS1_AND_ANTIBODY | Test nhanh Dengue NS1 và IgM/IgG cùng ca | — | Đối chiếu | 1 | Chờ |
 | DQ_ADMIT_AFTER_DISCHARGE | Ngày vào sau ngày ra | — | Dữ liệu | 1 | Chờ |
 | DQ_CLS_NO_RESULT_DATE | Cận lâm sàng không có ngày kết quả | — | Dữ liệu | 1 | Chờ |
 | DQ_EXAM_AFTER_DEATH | Khám, chữa bệnh sau ngày tử vong | — | Đối chiếu | 2 | Chờ |
 | DQ_INVALID_GENDER | Giới tính mã hóa sai (chỉ 1, 2, 3) | — | Dữ liệu | 2 | Chờ |
-| DQ_LAST_ORDER_FAR_BEFORE_DISCHARGE | Y lệnh cuối cách ngày ra viện hơn 7 ngày | — | Đối chiếu | 1 | Chờ |
 | DQ_ORDER_OUTSIDE_STAY | Y lệnh nằm ngoài thời gian đợt khám, chữa bệnh | — | Dữ liệu | 1 | Chờ |
 | DQ_RESULT_AFTER_DISCHARGE | Thời gian trả kết quả có sau thời điểm ra viện | — | Đối chiếu | 1 | Chờ |
 | DQ_RESULT_BEFORE_ORDER | Thời gian trả kết quả có trước y lệnh | — | Dữ liệu | 1 | Chờ |
 | DQ_TREAT_DAYS_MISMATCH | Số ngày điều trị nội trú lệch so với ngày ra − ngày vào + 1 | — | Đối chiếu | 3 | Chờ |
 | DQ_ZERO_TREAT_DAYS | Số ngày điều trị bằng 0 dù có thời gian nằm viện | — | Đối chiếu | 2 | Chờ |
 | DRUG_AGE_COLISTIN_UNDER_2_MONTHS | Colistin cho trẻ dưới 02 tháng tuổi | — | Đối chiếu | 2 | Chờ |
-| DRUG_AGE_MAX_DIACEREIN | Diacerein cho người bệnh từ 65 tuổi trở lên | — | Đối chiếu | 2 | Chờ |
 | DRUG_AGE_MAX_METHYLPHENIDATE | Methylphenidat cho người bệnh từ 16 tuổi trở lên | — | Đối chiếu | 1 | Chờ |
-| DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE | Kháng sinh ngoại trú cấp nhiều đợt trong quý (cảnh báo chuyên môn) | — | Đối chiếu | 1 | Chờ |
 | DRUG_CONTRA_CALCIUM_VITAMIN_D_CONTRAINDICATED | Calci + vitamin D3 ở người bệnh có chống chỉ định | — | Đối chiếu | 0 | Chờ |
 | DRUG_CONTRA_CODEINE_ASTHMA_CONTRAINDICATED | Thuốc chứa codein ở người bệnh hen | — | Đối chiếu | 0 | Chờ |
 | DRUG_CONTRA_CORYOL_CONTRAINDICATED | Coryol ở người bệnh suy tim/suy gan/hen/sốc tim | — | Đối chiếu | 0 | Chờ |
@@ -202,7 +195,6 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL | Đạm thận dạng uống ngoài chỉ định | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_ELTROMBOPAG_NOT_ITP | Eltrombopag khi không có xuất huyết giảm tiểu cầu miễn dịch mạn | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_ERLOTINIB_NOT_NSCLC | Erlotinib khi không có chẩn đoán ung thư phổi | — | Đối chiếu | 0 | Chờ |
-| DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION | Esomeprazol cần đối chiếu điều kiện thanh toán | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_FENTANYL_PATCH_NOT_CANCER | Fentanyl dán ngoài da khi không có ung thư | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_FLUNARIZINE_NOT_MIGRAINE | Flunarizin khi không có đau nửa đầu | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_GABAPENTIN_PREGABALIN_OUT_OF_SCOPE | Gabapentin/Pregabalin ngoài chỉ định động kinh cục bộ, đau thần kinh | — | Đối chiếu | 0 | Chờ |
@@ -219,7 +211,6 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DRUG_INDIC_LEVONORGESTREL_IUS_NOT_MENORRHAGIA | Levonorgestrel đặt tử cung khi không có rong kinh vô căn | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_MECLOFENOXATE_OUT_OF_SCOPE | Meclofenoxat ngoài chỉ định | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_MOLNUPIRAVIR_NOT_COVID | Molnupiravir khi không có COVID-19 | — | Đối chiếu | 0 | Chờ |
-| DRUG_INDIC_MYCOPHENOLATE_NOT_TRANSPLANT | Mycophenolat khi không ghép thận/tim/gan | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_NILOTINIB_NOT_CML | Nilotinib khi không có bạch cầu tủy mạn | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_NIMODIPINE_NOT_SAH | Nimodipin khi không xuất huyết dưới nhện/màng não | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_OBIKITON_NOT_MALNUTRITION | Obikiton khi không có suy dinh dưỡng | — | Đối chiếu | 1 | Chờ |
@@ -256,30 +247,19 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DVKT_ADL_TRAINING_OVER_CAP | Tập ADL với dụng cụ trợ giúp — vượt 10 lần/đợt điều trị | 27 | Đối chiếu | 1 | Chờ |
 | DVKT_ANA_DSDNA_PAIR | ANA và anti-dsDNA ELISA tách dòng cùng phút | — | Đối chiếu | 1 | Chờ |
 | DVKT_BIOPSY_GUIDANCE | Siêu âm u/hạch cùng phút với sinh thiết dưới hướng dẫn siêu âm | — | Đối chiếu | 1 | Chờ |
-| DVKT_BIOPSY_WITHOUT_PATHOLOGY | Nội soi sinh thiết/PT ruột thừa không có giải phẫu bệnh | 101 | Đối chiếu | 1 | Chờ |
-| DVKT_BLADDER_RECORD | Đối chiếu hồ sơ tiêm Botulinum vào cơ thành bàng quang | 41 | Đối chiếu | 1 | Chờ |
-| DVKT_BRAF_RECORD | BRAF — đối chiếu hồ sơ điều trị đại trực tràng hoặc tuyến giáp | 97 | Đối chiếu | 1 | Chờ |
 | DVKT_BURN_BATH_OVER_CASE_CAP | Tắm điều trị bỏng nhiều lần — kiểm tra phân loại vết bỏng | 16 | Đối chiếu | 2 | Chờ |
 | DVKT_CATHETER_IN_SURGERY | Đặt sonde bàng quang trong cơ cấu phẫu thuật | — | Đối chiếu | 1 | Chờ |
 | DVKT_CESAREAN_DRESSING_OVER_3 | Thay băng vết mổ lấy thai từ lần thứ 4 | — | Đối chiếu | 3 | Chờ |
 | DVKT_CHEMO_INPATIENT_OUTPATIENT_PRICE | Truyền hóa chất tĩnh mạch ở người bệnh nội trú áp mã giá ngoại trú | — | Đối chiếu | 1 | Chờ |
-| DVKT_CHEST_DRAIN_REPEAT | Hút dẫn lưu màng phổi áp lực âm nhiều hơn 1 lần/ngày | — | Đối chiếu | 1 | Chờ |
 | DVKT_CLOSED_SUCTION_NO_AIRWAY_DEVICE | Hút đờm ống thông kín khi ca không có thở máy/đặt nội khí quản/mở khí quản | — | Đối chiếu | 1 | Chờ |
 | DVKT_CLOSED_SUCTION_OVER_BED_DAYS | Hút đờm ống thông kín vượt tổng số ngày giường chia 3 | — | Đối chiếu | 1 | Chờ |
 | DVKT_COGNITIVE_TRAINING_OVER_CAP | Tập tri giác và nhận thức — vượt 15 lần/lượt KCB | 26 | Đối chiếu | 1 | Chờ |
-| DVKT_COMPLEX_RF_RECORD | Đối chiếu hồ sơ điều trị rối loạn nhịp phức tạp | 7 | Đối chiếu | 1 | Chờ |
-| DVKT_CORONARY_SUPPORT | IVUS/FFR — đối chiếu dịch vụ can thiệp tim mạch | 51 | Đối chiếu | 2 | Chờ |
-| DVKT_EGFR_RECORD | EGFR — đối chiếu hồ sơ ung thư phổi không tế bào nhỏ | 98 | Đối chiếu | 1 | Chờ |
 | DVKT_HDF_ONLINE_FREQUENCY | HDF Online nhiều ngày thực hiện trong tháng — cần đối chiếu chỉ định | 4 | Đối chiếu | 1 | Chờ |
 | DVKT_JOINT_INJECTION_OVER_CASE_CAP | Tiêm khớp/gân — xác minh số vị trí và số đợt | — | Đối chiếu | 1 | Chờ |
-| DVKT_KRAS_RECORD | KRAS — đối chiếu hồ sơ điều trị ung thư đại trực tràng | 99 | Đối chiếu | 1 | Chờ |
-| DVKT_LAB_OUTPATIENT_REPEAT | Ngoại trú — đối chiếu xét nghiệm lặp cùng ngày | — | Đối chiếu | 1 | Chờ |
-| DVKT_LUNG_SUPPORT | Thở máy xâm nhập hai phổi độc lập — đối chiếu thủ thuật đặt ống nội khí quản hai nòng | 10, 5 | Đối chiếu | 1 | Chờ |
 | DVKT_OBSTETRIC_MONITOR_REPEAT | Monitoring sản khoa nhiều hơn 1 lần/ngày | — | Đối chiếu | 4 | Chờ |
 | DVKT_ORTHOSIS_MULTI_JOINT_OVER_CAP | Nẹp HKAFO/KAPHO — vượt 03 lần/lần đầu sử dụng | 28, 29 | Đối chiếu | 1 | Chờ |
 | DVKT_ORTHOSIS_PER_COURSE_OVER_CAP | Áo nẹp/giày nẹp/nẹp WHO/SWASH — vượt 01 lần/đợt điều trị | 20, 21, 22, 23, 24 | Đối chiếu | 1 | Chờ |
 | DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP | Nẹp AFO/FO/giày chỉnh hình đái tháo đường/nẹp sau bỏng — vượt 01 lần/lần đầu sử dụng | 30, 31, 32, 33, 34 | Đối chiếu | 1 | Chờ |
-| DVKT_OUTPATIENT_REPEAT | Ngoại trú — đối chiếu dịch vụ lặp cùng ngày | — | Đối chiếu | 1 | Chờ |
 | DVKT_PAIR_ACUPUNCTURE_ANESTHESIA_WITH_SURGERY | Châm tê cùng phẫu thuật/thủ thuật | 46 | Đối chiếu | 1 | Chờ |
 | DVKT_PAIR_BACTERIAL_AUTO_ID_AND_RESISTANCE | Nuôi cấy/định danh/kháng thuốc tự động cùng kháng thuốc tự động | — | Đối chiếu | 0 | Chờ |
 | DVKT_PAIR_BLADDER_WASH_WITH_CATHETER | Rửa bàng quang cùng đặt sonde bàng quang | — | Đối chiếu | 0 | Chờ |
@@ -337,18 +317,15 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DVKT_REHAB_HAND_VISIT_CAP | Tập tay và bàn tay — đối chiếu số lần/ngày và số ngày/lượt | 35 | Đối chiếu | 1 | Chờ |
 | DVKT_RESP_BED_DAYS | Thở máy và oxy — đối chiếu thời lượng với ngày giường | — | Đối chiếu | 1 | Chờ |
 | DVKT_SEX_MISMATCH | DVKT không phù hợp giới tính | — | Đối chiếu | 1 | Chờ |
-| DVKT_SLEEP_SUPPORT | Đo đa ký hô hấp — đối chiếu mã G47.3 về ngừng thở khi ngủ | 9 | Đối chiếu | 1 | Chờ |
 | DVKT_SUFFIX_CODE_CHECK | Kiểm tra hậu tố & mã hóa đặc biệt của DVKT (_TB, 0000) | — | Đối chiếu | 1 | Chờ |
-| DVKT_SWALLOW_SUPPORT | Tập nuốt — đối chiếu mã R13 về rối loạn nuốt | 39 | Đối chiếu | 1 | Chờ |
 | DVKT_SWALLOW_VISIT_COUNT | Tập nuốt — đối chiếu số lần trong lượt khám chữa bệnh | 39 | Đối chiếu | 1 | Chờ |
+| DVKT_TRANSFER_CLS_CODE_FORMAT | Mã dịch vụ chuyển gửi cận lâm sàng/nhận chuyển giao kỹ thuật sai cấu trúc | — | Dữ liệu | 1 | Chờ |
 | DVKT_VENT_BOUNDARY_HOURS | Thở máy — đối chiếu giờ ngày vào và ra viện | — | Đối chiếu | 1 | Chờ |
 | DVKT_WHEELCHAIR_TRAINING_OVER_CAP | Tập sử dụng và điều khiển xe lăn — vượt 03 lần/lần đầu sử dụng | 25 | Đối chiếu | 1 | Chờ |
 | DVKT_WHIRLPOOL_OVER_CASE_CAP | Điều trị bằng bồn xoáy/bể sục quá 05 lần/lượt KCB | 40 | Đối chiếu | 1 | Chờ |
-| ENDOSCOPY_DIAG_WITH_INTERVENTION | Nội soi chẩn đoán tính thêm khi đã nội soi can thiệp | — | Đối chiếu | 2 | Chờ |
 | ENT_ENDOSCOPY_WITH_EAR_WAX | Nội soi TMH tính cùng lấy nút biểu bì ống tai | — | Đối chiếu | 2 | Chờ |
 | EQUIP_INSPECTION_DEADLINE_2026 | Rà soát mốc kiểm định thiết bị y tế theo Thông tư 59/2025/TT-BYT | — | Đối chiếu | 1 | Chờ |
 | EXAM_AFTER_INPATIENT | Công khám ngoại trú ngay sau đợt nội trú | — | Đối chiếu | 1 | Chờ |
-| EXAM_CHRONIC_UNDER_3W | Khám ngoại trú ĐTĐ/THA cách lần trước ≤ 3 tuần | — | Đối chiếu | 1 | Chờ |
 | EXAM_EMERGENCY_ADMIT | Công khám tính cho người bệnh vào thẳng cấp cứu/hồi sức | — | Đối chiếu | 1 | Chờ |
 | EXAM_IN_INPATIENT_WARD | Công khám tính tại khoa lâm sàng của người bệnh nội trú | — | Đối chiếu | 1 | Chờ |
 | EXAM_OVER_CAPACITY | Công khám vượt 65 lượt/ngày/bác sĩ (từ lượt 66 chỉ 50%) | — | Đối chiếu | 4 | Chờ |
@@ -357,7 +334,6 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | EXAM_SECOND_SPECIALTY_FULL_PRICE | Khám chuyên khoa thứ hai trong cùng lần đến khám nhưng thanh toán trên 30% giá | — | Đối chiếu | 2 | Chờ |
 | EXAM_VISIT_RATIO_SCALE | Công khám từ lần thứ 3 trong ca thanh toán cao hơn thang tỷ lệ 100/30/10/0 | — | Đối chiếu | 1 | Chờ |
 | EXAM_WITH_ENT_ENDOSCOPY | Công khám TMH cùng ngày nội soi TMH | — | Đối chiếu | 3 | Chờ |
-| HD_AND_HDF_SAME_MONTH | Thận nhân tạo + HDF Online cùng tháng | 4 | Đối chiếu | 2 | Chờ |
 | HD_WITH_HDF_SAME_DAY | Thận nhân tạo + HDF Online cùng ngày | 4 | Đối chiếu | 2 | Chờ |
 | ICD_CONTRAINDICATED | ICD thuộc nhóm chống chỉ định | — | Đối chiếu | 2 | Chờ |
 | ICD_MISMATCH | ICD không thuộc nhóm chỉ định | — | Đối chiếu | 3 | Chờ |
@@ -379,10 +355,8 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | LAB_INTERVAL_HBV_VIRAL_LOAD_90D | HBV tải lượng khoảng cách ngắn — rà mốc điều trị | 87 | Đối chiếu | 1 | Chờ |
 | LAB_INTERVAL_HCV_VIRAL_LOAD_140D | HCV tải lượng khoảng cách ngắn — rà mốc điều trị | 88 | Đối chiếu | 1 | Chờ |
 | LAB_INTERVAL_LIPID_PANEL_60D | Bộ mỡ máu làm lại dưới 60 ngày | — | Đối chiếu | 1 | Chờ |
-| LAB_INTERVAL_LIVER_ENZYME_90D_CHRONIC | Men gan (AST/ALT) ở người bệnh ĐTĐ/THA làm lại dưới 90 ngày | — | Đối chiếu | 1 | Chờ |
 | LAB_INTERVAL_PALONOSETRON_7D | Palonosetron lặp lại liều dưới 7 ngày | — | Đối chiếu | 1 | Chờ |
 | LAB_INTERVAL_RANIBIZUMAB_28D | Lucentis/ranibizumab tiêm lại dưới 28 ngày | — | Đối chiếu | 0 | Chờ |
-| LAB_INTERVAL_UACR_90D | uACR (albumin/creatinin niệu) làm lại dưới 90 ngày | — | Đối chiếu | 0 | Chờ |
 | LAB_INTERVAL_URIC_ACID_90D | Acid uric làm lại dưới 90 ngày | — | Đối chiếu | 2 | Chờ |
 | LAB_LDL_WITH_LIPID_PANEL | LDL tính cùng 3 xét nghiệm mỡ máu còn lại | — | Đối chiếu | 2 | Chờ |
 | LAB_NEED_ABO_RH_NO_SURGERY_TRANSFUSION | Định nhóm máu ABO, Rh khi không phẫu thuật và không truyền máu | — | Đối chiếu | 1 | Chờ |
@@ -474,14 +448,10 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | REF_CARD_OUTSIDE_VALIDITY | Ngày khám nằm ngoài thời hạn giá trị thẻ BHYT | — | Đối chiếu | 1 | Chờ |
 | REF_DRUG_GRADE_CONDITION | Thuốc có điều kiện thanh toán theo hạng bệnh viện, cơ sở không thuộc hạng được thanh toán | — | Đối chiếu | 1 | Chờ |
 | REF_DRUG_NOT_IN_CATALOG | Thuốc không có trong danh mục thuốc của cơ sở | — | Đối chiếu | 2 | Chờ |
-| REF_DRUG_WRONG_GRADE | Thuốc sử dụng không đúng hạng bệnh viện | — | Đối chiếu | 1 | Chờ |
 | REF_EQUIP_INSPECTION_EXPIRED | Thực hiện bằng máy đã hết hạn kiểm định | — | Đối chiếu | 2 | Chờ |
 | REF_EQUIP_NO_DEVICE | Dịch vụ cận lâm sàng không có mã máy thực hiện | — | Đối chiếu | 3 | Chờ |
 | REF_EQUIP_OVER_CAPACITY | Số lượt thực hiện của máy trong ngày vượt công suất | — | Đối chiếu | 1 | Chờ |
 | REF_EQUIP_UNKNOWN_DEVICE | Mã máy không có trong danh mục thiết bị | — | Đối chiếu | 2 | Chờ |
-| REF_FILM_OVER_STOCK | Số phim đề nghị thanh toán vượt số phim sử dụng trong báo cáo xuất nhập tồn | — | Đối chiếu | 1 | Chờ |
-| REF_GRADE_ZOLEDRONIC | Zoledronic acid không đúng hạng bệnh viện theo chỉ định | — | Đối chiếu | 1 | Chờ |
-| REF_LAB_ALBUMIN_ABOVE_THRESHOLD | Albumin truyền khi albumin máu trên 2,5 g/dl | — | Đối chiếu | 1 | Chờ |
 | REF_LAB_METFORMIN_LOW_EGFR | Metformin khi độ lọc cầu thận ước tính dưới 60 | — | Đối chiếu | 1 | Chờ |
 | REF_PTTT_GT_PRICE_AVAILABLE | Phẫu thuật có gây tê nhưng thanh toán mã không GT (giá gây mê cao hơn giá gây tê) | — | Đối chiếu | 1 | Chờ |
 | REF_PTTT_NO_ANESTHESIA_PRICE | Gây tê tính kèm phẫu thuật chưa có giá gây tê | — | Đối chiếu | 1 | Chờ |
@@ -499,8 +469,6 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | SINUS_SURGERY_WITH_NASAL_POLYP | Cắt polyp mũi tính thêm trong PTNS mở xoang | — | Đối chiếu | 2 | Chờ |
 | TECHNIQUE_NOT_APPROVED_FOR_DEPT | Kỹ thuật chưa duyệt cho khoa | — | Đối chiếu | 3 | Chờ |
 | THYROID_US_WITH_NECK_US | Siêu âm tuyến giáp cùng siêu âm hạch cổ/phần mềm cổ | — | Đối chiếu | 2 | Chờ |
-| TOPIC_CANDIDATE_REVIEW | Chuyên đề cần đối chiếu hồ sơ ngoài dòng chi phí (bộ lọc ứng viên) | — | Đối chiếu | 1 | Chờ |
-| UTEROTONIC_WITH_NORMAL_DELIVERY | Thuốc co hồi tử cung kê riêng cùng đỡ đẻ thường | — | Đối chiếu | 1 | Chờ |
 | VTYT_DVKT_LINK_MISMATCH | VTYT không khớp mã DVKT liên kết hoặc quy định thanh toán | — | Đối chiếu | 1 | Chờ |
 | VTYT_IOL_OVER_EYES | Thủy tinh thể nhân tạo nhiều hơn 2 trong một đợt | — | Đối chiếu | 2 | Chờ |
 | VTYT_IOL_OVER_PRICE_CAP | Thủy tinh thể nhân tạo vượt mức thanh toán tối đa | — | Đối chiếu | 1 | Chờ |
@@ -522,8 +490,10 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | XML_ICD_OTHER_OVERLAP | Mã bệnh khác trùng mã đã xác định | — | Dữ liệu | 1 | Chờ |
 | XML_ICD_SECONDARY_OVER_12 | Mã bệnh kèm theo vượt 12 mã | — | Dữ liệu | 1 | Chờ |
 | XML_ICD_SEPARATOR | Mã bệnh phân cách sai (phải dùng ;) | — | Dữ liệu | 2 | Chờ |
+| XML_OUTPATIENT_TO_INPATIENT_RATE | Ca khám ngoại trú có cận lâm sàng rồi nhập nội trú chưa ghi đủ loại KCB hoặc mức hưởng | — | Đối chiếu | 1 | Chờ |
 | XML_PP_DIEU_TRI_BLANK | Phương pháp điều trị để trống | — | Dữ liệu | 1 | Chờ |
 | XML_TOTAL_BALANCE | Tổng chi − chi BH ≠ người bệnh tự trả | — | Dữ liệu | 4 | Chờ |
+| XML_TOTAL_DRUG_VTYT_NOT_NULL | T_THUOC hoặc T_VTYT tại XML1 chưa để giá trị null (QĐ 3556) | — | Dữ liệu | 1 | Chờ |
 | XML_TRANSFER_IN_INCOMPLETE | Hồ sơ chuyển đến thiếu/không khớp mã đối tượng 1.3 | — | Dữ liệu | 1 | Chờ |
 | XML_TRANSFER_OUT_MISMATCH | Nơi chuyển đến không khớp loại ra viện chuyển tuyến | — | Dữ liệu | 1 | Chờ |
 
@@ -547,7 +517,6 @@ Rà luồng B ngày 15/12/2026 (Logic Hash sau sửa `dfc8a9d567a3c0b8`). Căn c
 | BED_SURGICAL_PRICE_OVER_10_DAYS | Mổ lại, ngày thứ 10/11 và thời gian ở cơ sở trước | Đối chiếu hồ sơ | Đạt | 4c.3: tối đa 10 ngày sau phẫu thuật, từ ngày thứ 11 áp giá nội khoa; văn bản không nói ngày mổ là ngày 0 hay 1, code báo từ ngày mổ + 11 nên có thể sót 1 ngày, không báo sai. Mổ lại tính lại từ lần mổ gần nhất. Dòng giường nhiều ngày bắt đầu trước ngày 11 chưa được tách. |
 | BED_OVER_CAPACITY | Sổ sử dụng giường, lượt nối tiếp, giường ngừng dùng và hiệu lực theo khoa | Đối chiếu hồ sơ | Đạt | 4c.4a: 01 người/01 giường; TT 39/2024 Điều 2 yêu cầu hợp đồng ghi số giường. Số giường thực kê lấy từ cấu hình theo kỳ hiệu lực. Chỉ sàng lọc, không quy giảm trừ cho lượt nào. |
 | BED_SHARED_UNDERPAID_RATIO | So sánh 33% với 1/3, phạm vi CV 644, ghép đồng thời và số lượng lẻ | Kiểm tra công thức | Đạt | 4c.4b: ghép 2 người 1/2, từ 3 người 1/3, điều kiện "cùng một thời điểm". Người duyệt quyết định ngày 15/12/2026 giữ mốc trùng trên 4 giờ theo CV 644, nên ca trùng dưới 4 giờ không bị bắt. Rà lại cùng ngày: không tìm thấy bản gốc CV 644 trên Drive lẫn web nên không xác nhận được còn hiệu lực; TT 22/2023/TT-BYT Điều 6 khoản 4, TT 39/2024 Điều 4c khoản 4, sổ tay giám định BHXH (GIƯỜNG #22) và slide tập huấn 2026 đều chỉ ghi "cùng một thời điểm", không có mốc 4 giờ. QĐ 3556 ghi 33 cho 1/3 nên so 33 đúng chuẩn dữ liệu. Tiền nhân thêm mức hưởng (phần quỹ), khác các mã giường khác dùng chi phí đề nghị BHYT. |
-| BED_DAILY_TURNOVER_OVER_6 | Đối chiếu mã giường vật lý và lượt qua ngày | Đối chiếu hồ sơ | Chưa rõ căn cứ | Ngưỡng 6 lượt ghi theo CV 8216/BHXH-CĐBHYT; không tìm thấy văn bản này trên Drive lẫn web. Sổ tay giám định và slide tập huấn không có ngưỡng 6 lượt. Quy định gần nhất là giường điều trị ban ngày tối đa 3 người/giường/ngày (TT 56/2024, theo slide tập huấn), là quy tắc khác. Điều 4c không có ngưỡng này. |
 | BED_DELIVERY_OVER_NORM | Đẻ thường, mổ lấy thai và ngoại lệ biến chứng | Đối chiếu hồ sơ | Chưa rõ căn cứ | Định mức 3 ngày đẻ thường, 5–7 ngày mổ lấy thai chỉ có trong sổ tay giám định BHXH (GIƯỜNG #10, #11; cơ sở thanh toán ghi "Định mức"); các bảng tổng hợp chuyên đề quy về 339/GĐB-NVGĐ2 ngày 13/9/2018, là văn bản nội bộ ngành BHXH, chưa thấy bản gốc. Không có văn bản BYT nào đặt định mức này; Điều 4c không có. Giữ cảnh báo không tiền. |
 
 Tìm căn cứ bổ sung ngày 15/12/2026 cho 4 mã chưa rõ và CV 644. Drive: sổ tay "TH chuyên đề giám định BHYT 450" (sheet GIƯỜNG), Tổng hợp chuyên đề Lớp T10.2024, TTH đến 2.2025, TH chuyên đề Tỉnh T7–8/2026, slide "Buổi 2 - Hướng dẫn thanh toán BHYT KB và Ngày Giường" (2026), tìm toàn văn "644/TTKS", "8216", "nằm ghép", "trước 9 giờ". Web: vbpl.vn, thuvienphapluat.vn, luatvietnam.vn, hoatieu.vn, cổng BHXH Việt Nam và BHXH tỉnh. Sổ tay và slide là tài liệu nghiệp vụ thứ cấp, không phải văn bản quy phạm; 339/GĐB-NVGĐ2 là văn bản nội bộ BHXH. Không đổi logic mã nào sau lần rà này.

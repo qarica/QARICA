@@ -49,11 +49,22 @@ export const LEGAL_EXT: Record<string, LegalBasis[]> = {
   XML_ICD_OTHER_OVERLAP: [
     { kind: "DATA_STANDARD", verification: "PARTIAL", source: QD3556, clause: "Bảng 1, MA_BENH_KHAC: mã chẩn đoán nghi ngờ/theo dõi/phân biệt đã loại trừ khi ra viện; MA_BENH_KT: không ghi các chẩn đoán nghi ngờ đã loại trừ", effective_from: "2026-11-18", note: "Chuẩn không nêu tường minh 'MA_BENH_KHAC không được trùng mã chính/kèm theo'; đây là suy luận từ hai định nghĩa loại trừ nhau → chỉ cảnh báo đối chiếu. " + QD3556_NOTE },
   ],
+  XML_TOTAL_DRUG_VTYT_NOT_NULL: [
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 1: T_THUOC, T_VTYT — bổ sung diễn giải 'Để giá trị null' (bộ quy tắc v2.1 ghi STT 46, 47)", effective_from: "2026-11-18", note: QD3556_NOTE },
+  ],
+  XML_OUTPATIENT_TO_INPATIENT_RATE: [
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 1, MA_LOAI_KCB: một lần KBCB có nhiều loại hình (khám ngoại trú sau đó nhập viện nội trú theo yêu cầu chuyên môn…) thì ghi đầy đủ các mã, phân cách bằng dấu chấm phẩy", effective_from: "2026-11-18", note: QD3556_NOTE },
+    { kind: "DATA_STANDARD", verification: "PARTIAL", source: QD3556, clause: "Bảng 2/3, MUC_HUONG theo từng dịch vụ; bộ quy tắc v2.1 dẫn 'Điều 2 & Bảng 1 STT 58' (chưa đối chiếu được số điều/STT)", effective_from: "2026-11-18", note: "Chưa tìm được trong bản gốc QĐ 3556 điều/STT mà đặc tả v2.1 dẫn cho ngưỡng mức hưởng ≤ 50% khi chuyển ngoại trú sang nội trú; ngưỡng lấy theo đặc tả." },
+  ],
   XML_HUYEN_NOT_NULL: [
     { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 1 (và các bảng khác có trường): MAHUYEN_CU_TRU — 'Để giá trị null'", effective_from: "2026-11-18", note: QD3556_NOTE },
   ],
   XML_COPAY_OVER_6TLCS: [
     { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 1, T_BNCCT_LK (cùng chi trả lũy kế trong năm tài chính do cổng BHXH cung cấp); T_BNCCT và T_BHTT: nếu lũy kế > 6 tháng lương cơ sở VÀ tham gia BHYT liên tục từ đủ 5 năm thì T_BNCCT = 6 TLCS − T_BNCCT_LK, phần còn lại cộng vào T_BHTT", effective_from: "2026-11-18", note: "Điều kiện 'tham gia BHYT liên tục đủ 5 năm' không có trong dữ liệu → chỉ cảnh báo đối chiếu (mức TRUNG BÌNH), không gắn tiền: 'phần dư' là phần quỹ trả thêm cho người bệnh, không phải số xuất toán (số tiền vẫn ghi trong mô tả). Lương cơ sở là tham số nhập khi rà soát. " + QD3556_NOTE },
+  ],
+  DVKT_TRANSFER_CLS_CODE_FORMAT: [
+    { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 3, MA_DICH_VU (Lưu ý): nhận chuyển giao kỹ thuật theo Điều 45 NĐ 188/2025/NĐ-CP mã hoá XX.YYYY.ZZZZ.C.WWWWW, WWWWW là mã cơ sở KBCB thực hiện chuyển giao", effective_from: "2026-11-18", note: QD3556_NOTE },
+    { kind: "BUSINESS", verification: "PARTIAL", source: "Bộ quy tắc QARICA v2.1 (kỳ 2027)", clause: "Hậu tố .K.WWWWW cho chuyển gửi cận lâm sàng: theo đặc tả (dẫn QĐ 130, NĐ 188/2025 Điều 44, CV 261014); chưa đọc văn bản gốc phần này", effective_from: "2026-11-18", note: "Hậu tố .K. (chuyển gửi cận lâm sàng) chỉ có trong đặc tả v2.1; chưa đọc được văn bản gốc quy định định dạng này." },
   ],
   XML_TRANSFER_OUT_MISMATCH: [
     { kind: "DATA_STANDARD", verification: "ORIGINAL_READ", source: QD3556, clause: "Bảng 1: MA_LOAI_RV — mã 2 chuyển tuyến/chuyển cơ sở KBCB theo yêu cầu chuyên môn, mã 5 theo yêu cầu người bệnh; MA_NOI_DEN — mã cơ sở nơi chuyển người bệnh đến, để trống nếu không chuyển", effective_from: "2026-11-18", note: QD3556_NOTE },
@@ -93,7 +104,10 @@ export const LOGIC_CHECK_EXT: Record<string, LogicCheck> = {
   XML_ICD_SEPARATOR: { status: "FULL", checked_at: D, gaps: "" },
   XML_HUYEN_NOT_NULL: { status: "FULL", checked_at: D, gaps: "" },
   XML_TRANSFER_OUT_MISMATCH: { status: "PARTIAL", checked_at: D, gaps: "Chỉ kiểm mã 2/5 ↔ MA_NOI_DEN; không kiểm MA_NOI_DEN đúng 5 ký tự/có trong danh mục cơ sở KBCB, không kiểm trường hợp thiên tai chuyển thuốc/VTYT." },
-  XML_FIELD_TOO_LONG: { status: "PARTIAL", checked_at: D, gaps: "Chỉ kiểm MA_BENH_CHINH (7), MA_BENH_KT (100), MA_LOAI_KCB (10, chuẩn 3556); các trường khác (vd MA_DOITUONG_KCB tối đa 50, MA_GIUONG 50, GIAY_CHUYEN_TUYEN 50) chưa kiểm độ dài." },
+  XML_FIELD_TOO_LONG: { status: "PARTIAL", checked_at: D, gaps: "Kiểm MA_BENH_CHINH (7), MA_BENH_KT (100); theo chuẩn 3556 thêm MA_LOAI_KCB (10), MA_DOITUONG_KCB, GIAY_CHUYEN_TUYEN, MA_GIUONG (50). Các trường khác chưa kiểm độ dài." },
+  XML_TOTAL_DRUG_VTYT_NOT_NULL: { status: "FULL", checked_at: D, gaps: "" },
+  XML_OUTPATIENT_TO_INPATIENT_RATE: { status: "PARTIAL", checked_at: D, gaps: "Ngày nhập nội trú lấy theo ngày giường sớm nhất (không có trường riêng); chỉ cảnh báo khi mọi dòng cùng một MUC_HUONG ≤ 50%; không kiểm MUC_HUONG có đúng theo tỷ lệ hưởng từng loại hình." },
+  DVKT_TRANSFER_CLS_CODE_FORMAT: { status: "PARTIAL", checked_at: D, gaps: "Chỉ kiểm cấu trúc mã; không đối chiếu được WWWWW với danh sách cơ sở liên kết/hợp đồng đã gửi BHXH." },
   XML_COPAY_OVER_6TLCS: { status: "PARTIAL", checked_at: D, gaps: "Không có dữ liệu 'tham gia BHYT liên tục đủ 5 năm'; không kiểm phần dư đã cộng vào T_BHTT; T_BNCCT_LK lấy từ file (do cổng BHXH cung cấp) và lương cơ sở là tham số người dùng." },
   XML_BED_CODE_FORMAT: { status: "PARTIAL", checked_at: D, gaps: "Chuẩn cũ H/T/C/K### (QĐ 3176) chỉ có bản quét OCR nhiễu, chưa xác nhận lại; chuẩn 3556 không kiểm số thứ tự 001..số giường của khoa, độ dài 50, MAKHOA có trong danh mục, và không nêu nhiều giường/ca." },
   DQ_INVALID_GENDER: { status: "PARTIAL", checked_at: D, gaps: "Chấp nhận thêm chữ 'nam/nữ/chưa xác định' cho file xuất HIS không phải XML thuần; chuẩn chỉ cho mã số 1/2/3." },
@@ -112,6 +126,7 @@ export const LOGIC_REV_EXT: Record<string, number> = {
   XML_TOTAL_BALANCE: 2,
   XML_COPAY_OVER_6TLCS: 3,
   XML_ICD_SEPARATOR: 2,
+  XML_FIELD_TOO_LONG: 2,
   EQUIP_INSPECTION_DEADLINE_2026: 3,
   REF_EQUIP_OVER_CAPACITY: 2,
   REF_EQUIP_NO_DEVICE: 2,

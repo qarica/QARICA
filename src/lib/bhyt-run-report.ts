@@ -29,7 +29,7 @@ export type RunReport = {
 /** Khóa thiếu dữ liệu → mã quy tắc bị ảnh hưởng (chỉ những ánh xạ đã biết chắc; khóa khác chỉ hiển thị ở mức lô). */
 const KEY_RULES = (key: string): string[] => {
   if (key === "drug_route_unknown") return ["DRUG_INDIC_GALANTAMINE_INJ_OUT_OF_SCOPE", "DRUG_INDIC_GALANTAMINE_ORAL_NOT_ALZHEIMER"];
-  if (key === "age") return ["DRUG_SAFETY_AGE", "DRUG_AGE_MAX_DIACEREIN", "DRUG_AGE_MAX_METHYLPHENIDATE", "DRUG_AGE_COLISTIN_UNDER_2_MONTHS"];
+  if (key === "age") return ["DRUG_SAFETY_AGE", "DRUG_AGE_MAX_METHYLPHENIDATE", "DRUG_AGE_COLISTIN_UNDER_2_MONTHS"];
   if (key === "death") return ["DQ_EXAM_AFTER_DEATH"];
   if (key === "interval") return buildRuleCatalog().map((r) => r.code).filter((c) => c.startsWith("LAB_INTERVAL_") || c.startsWith("CDHA_INTERVAL_"));
   if (key.startsWith("tech_")) return ["TECHNIQUE_NOT_APPROVED_FOR_DEPT"];
@@ -37,7 +37,7 @@ const KEY_RULES = (key: string): string[] => {
   if (key === "staff_same_time") return ["ADMIN_STAFF_SAME_TIME_MULTI_PATIENT"];
   if (key.startsWith("staff_reg_")) return key === "staff_reg_no_data" ? [] : ["REF_STAFF_NOT_BHYT_REGISTERED", "REF_STAFF_REG_DEPT_MISMATCH", "REF_STAFF_REG_TIME_OUTSIDE"];
   if (key === "cross_family_skipped") return [...CROSS_PATIENT_RULES];
-  if (key.startsWith("bed:")) return ["BED_SHARED_UNDERPAID_RATIO", "BED_DAILY_TURNOVER_OVER_6"];
+  if (key.startsWith("bed:")) return ["BED_SHARED_UNDERPAID_RATIO"];
   if (key.startsWith("staff_scope:")) return ["REF_STAFF_OUT_OF_SCOPE"];
   return [];
 };

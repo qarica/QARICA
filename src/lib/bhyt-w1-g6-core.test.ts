@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { runChecks, type ResolverContext, type ReviewLine } from "./bhyt-review-engine";
 import { runReferenceChecks } from "./bhyt-reference-rules";
-import { runTopicCandidateChecks } from "./bhyt-topic-candidate-rules";
 import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import { LEGAL_EXT, LOGIC_REV_EXT } from "./bhyt-rule-ext-g6";
 
@@ -96,18 +95,6 @@ describe("g6 REF_PTTT_*", () => {
   });
 });
 
-describe("g6 TOPIC_CANDIDATE_REVIEW bằng chứng", () => {
-  it("không còn ghi 'đạt' khi không dòng nào được xét", () => {
-    const r = new EvidenceRecorder();
-    runTopicCandidateChecks([L({ case_ref: " " })], [], r);
-    expect(r.finalize([]).TOPIC_CANDIDATE_REVIEW).toMatchObject({ evaluated: 0, insufficient: 1 });
-  });
-  it("ca lẫn nhiều người bệnh = chưa đánh giá", () => {
-    const r = new EvidenceRecorder();
-    runTopicCandidateChecks([L({ patient_code: "p1" }), L({ patient_code: "p2" })], [], r);
-    expect(r.finalize([]).TOPIC_CANDIDATE_REVIEW).toMatchObject({ evaluated: 0, insufficient: 2 });
-  });
-});
 
 describe("g6 ext", () => {
   it("khóa thuộc nhóm", () => {

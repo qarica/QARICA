@@ -440,6 +440,17 @@ const lineAmount = (l: ReviewLine) => l.amount ?? (l.unit_price !== null && l.qu
 
 /** Quy tắc chẩn đoán – dịch vụ (ICD_*) lấy từ bảng do bệnh viện nạp, không phải điều khoản văn bản BHYT: ghi rõ để người rà không coi là căn cứ xuất toán. */
 export const HOSPITAL_ICD_TABLE_NOTE = "Nguồn: bảng chỉ định – ICD do bệnh viện nạp, không phải văn bản BHYT.";
+/** Tỷ lệ % hợp lệ (0–100) hay không. */
+const pct = (v: number | null | undefined): number | null => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 100 ? v : null;
+/** Phần quỹ BHYT của khoản vượt giá trần: chênh × số lượng × TYLE_TT_DV × MUC_HUONG (thiếu cột nào thì coi 100% và ghi rõ trong mô tả). */
+export function priceExcessFundShare(excessUnit: number, qty: number, payRatio: number | null | undefined, benefitRate: number | null | undefined): number {
+  return Math.round(excessUnit * qty * ((pct(payRatio) ?? 100) / 100) * ((pct(benefitRate) ?? 100) / 100));
+}
+const priceShareNote = (payRatio: number | null | undefined, benefitRate: number | null | undefined): string => {
+  const miss = [pct(payRatio) === null ? "TYLE_TT_DV" : null, pct(benefitRate) === null ? "MUC_HUONG" : null].filter(Boolean);
+  return ` Tiền nguy cơ = chênh giá × số lượng × tỷ lệ thanh toán × mức hưởng.${miss.length ? ` File thiếu ${miss.join(", ")} nên phần đó tạm tính 100%.` : ""}`;
+};
+
 export const CORE_RULE_CODES = ["PRICE_ABOVE_NQ", "ICD_CONTRAINDICATED", "ICD_MISSING", "ICD_MISMATCH", "TECHNIQUE_NOT_APPROVED_FOR_DEPT", "NOT_CONCURRENT", "LIMIT_EXCEEDED", "DUPLICATE_ITEM"] as const;
 export function runChecks(lines: ReviewLine[], ctx: ResolverContext, rec?: EvidenceRecorder): FindingDraft[] {
   const R = rec ?? new EvidenceRecorder();
@@ -476,8 +487,9 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext, rec?: Evide
     if (ceiling !== undefined && l.unit_price !== null && l.unit_price > ceiling) {
       out.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, rule_code: "PRICE_ABOVE_NQ", issue_type: "SAI_MA_DICH_VU", risk_level: "MEDIUM", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff,
         // Thiếu số lượng: không tự coi =1. Cột đơn giá là GIÁ BỆNH VIỆN (DON_GIA_BV): phần vượt trần chưa chắc nằm trong số tiền đề nghị quỹ BHYT → không tính tiền, chỉ cảnh báo đối chiếu.
-        amount_at_risk: l.unit_price_basis !== "BV" && typeof l.quantity === "number" && Number.isFinite(l.quantity) && l.quantity > 0 ? (l.unit_price - ceiling) * l.quantity : null,
-        description: `Đơn giá ${l.unit_price_basis === "BV" ? "bệnh viện " : ""}${l.unit_price.toLocaleString("vi-VN")} vượt giá BHYT theo NQ ${ceiling.toLocaleString("vi-VN")}.${l.unit_price_basis === "BV" ? " Cột là giá bệnh viện nên chưa xác định phần đề nghị quỹ BHYT thanh toán: không tính tiền, cần đối chiếu đơn giá BHYT (DON_GIA_BH)." : ""}` });
+        // Bộ quy tắc v2.1: phần quỹ = chênh giá × số lượng × tỷ lệ thanh toán dịch vụ (TYLE_TT_DV) × mức hưởng (MUC_HUONG); phần người bệnh cùng chi trả không tính vào nguy cơ quỹ.
+        amount_at_risk: l.unit_price_basis !== "BV" && typeof l.quantity === "number" && Number.isFinite(l.quantity) && l.quantity > 0 ? priceExcessFundShare(l.unit_price - ceiling, l.quantity, l.pay_ratio, l.benefit_rate) : null,
+        description: `Đơn giá ${l.unit_price_basis === "BV" ? "bệnh viện " : ""}${l.unit_price.toLocaleString("vi-VN")} vượt giá BHYT theo NQ ${ceiling.toLocaleString("vi-VN")}.${l.unit_price_basis === "BV" ? " Cột là giá bệnh viện nên chưa xác định phần đề nghị quỹ BHYT thanh toán: không tính tiền, cần đối chiếu đơn giá BHYT (DON_GIA_BH)." : priceShareNote(l.pay_ratio, l.benefit_rate)}` });
     }
     // 3) Chẩn đoán so với quy tắc chỉ định (ALLOW) / chống chỉ định (DENY), theo mã mục hoặc theo tên dịch vụ đã chuẩn hóa.
     const byName = l.item_name ? ctx.nameRules?.get(nameKey(l.item_name)) : undefined;

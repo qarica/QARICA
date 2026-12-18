@@ -7,6 +7,7 @@ import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 import { fetchAllRows } from "@/lib/bhyt-async";
 import { groupByLine } from "@/lib/bhyt-line-groups";
 import { buildRunReport } from "@/lib/bhyt-run-report";
+import { withDefaultSettings } from "@/lib/bhyt-rule-defaults";
 import { sanitizeXmlFieldSummary } from "@/lib/bhyt-xml-field-summary";
 
 // Danh sách lô nhập (kèm số ca) — người xem theo khoa chỉ thấy lô có ca của khoa mình (qua số ca đã lọc theo phạm vi).
@@ -116,14 +117,14 @@ export async function PATCH(request: Request) {
     else if (!ver.localComplete) downgrade(`Máy chủ chỉ nhận đủ ${ver.localParts}/${ver.localTotal || "?"} phần dữ liệu cục bộ.`);
     else if (!ver.crossComplete) downgrade("Máy chủ chưa nhận đủ các phần kiểm tra liên người bệnh.");
     else if (ver.configHashes.length > 1) downgrade("Cấu hình/danh mục thay đổi giữa các phần của lần nhập; cần nhập lại.");
-    let st: { rule_code: string }[];
+    let st: { rule_code: string; enabled: boolean }[];
     // Không đọc đủ danh sách quy tắc đang tắt thì KHÔNG lưu báo cáo (tránh báo cáo coi quy tắc đã tắt là đã chạy).
-    try { st = await fetchAllRows<{ rule_code: string }>("quy tắc đã tắt", (a, c) => ctx.admin.from("bhyt_review_rule_settings").select("rule_code").eq("organization_id", ctx.organizationId).eq("enabled", false).order("rule_code").range(a, c)); }
+    try { st = await fetchAllRows<{ rule_code: string; enabled: boolean }>("cấu hình quy tắc", (a, c) => ctx.admin.from("bhyt_review_rule_settings").select("rule_code,enabled").eq("organization_id", ctx.organizationId).order("rule_code").range(a, c)); }
     catch { return NextResponse.json({ ok: true, run_report_saved: false }); }
     // Dấu vết danh mục dùng cho kiểm tra (số bản ghi tại thời điểm lưu) — ghi vào ảnh chụp cấu hình của báo cáo.
     const catalog: Record<string, number> = {};
     for (const t of ["technique_source_records", "technique_department_approvals", "bhyt_vtyt_catalog"]) { const r = await ctx.admin.from(t).select("id", { count: "exact", head: true }).eq("organization_id", ctx.organizationId); if (!r.error && r.count !== null) catalog[t] = r.count; }
-    const report = buildRunReport({ byRule, coverage, disabledRules: st.map((x) => x.rule_code), integrity, evaluated, inconsistentRules: ver?.inconsistentRules ?? [], xmlFields: sanitizeXmlFieldSummary(b.xml_fields), config: { hashes: ver?.configHashes ?? [], catalog }, commit: process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || "unknown" });
+    const report = buildRunReport({ byRule, coverage, disabledRules: withDefaultSettings(st as { rule_code: string; enabled: boolean }[]).filter((x) => x.enabled === false).map((x) => x.rule_code), integrity, evaluated, inconsistentRules: ver?.inconsistentRules ?? [], xmlFields: sanitizeXmlFieldSummary(b.xml_fields), config: { hashes: ver?.configHashes ?? [], catalog }, commit: process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || "unknown" });
     // Tên sheet của file (chỉ để hiển thị "tên sheet – dòng" trên sổ): danh sách chuỗi, giới hạn số lượng/độ dài.
     const sheets = Array.isArray(b.sheets) ? (b.sheets as unknown[]).slice(0, 100).map((x) => String(x ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 100)) : [];
     const r2 = await ctx.admin.from("bhyt_import_batches").update({ run_report: sheets.length ? { ...report, sheets } : report }).eq("id", id).eq("organization_id", ctx.organizationId);

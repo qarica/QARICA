@@ -9,11 +9,10 @@ import { runDataQualityChecks } from "./bhyt-data-quality";
 import { runReferenceChecks } from "./bhyt-reference-rules";
 import { runVtytTenderChecks, runDvktSuffixChecks, runEquipDeadlineChecks } from "./bhyt-vtyt-tender-rules";
 import { runXmlStandardChecks, runChronicVisitTypeChecks } from "./bhyt-xml-standard";
-import { runSharedBedChecks, runBedDailyTurnoverChecks } from "./bhyt-shared-bed";
+import { runSharedBedChecks } from "./bhyt-shared-bed";
 import { runIntervalChecks } from "./bhyt-interval-rules";
 import { runDvktChecks } from "./bhyt-dvkt-rules";
 import { runNoticeChecks } from "./bhyt-notice-rules";
-import { runTopicCandidateChecks } from "./bhyt-topic-candidate-rules";
 import { isBed } from "./bhyt-inpatient-rules";
 import { signEvidencePart, verifyAndMergeParts } from "./bhyt-evidence-token";
 import { compactEvidence } from "./bhyt-rule-evidence";
@@ -22,7 +21,6 @@ import { runStaffRegistrationChecks } from "./bhyt-staff-registration";
 import { runLabDrugChecks } from "./bhyt-lab-drug-rules";
 import { buildRunReport } from "./bhyt-run-report";
 import { runStaffScopeChecksDetailed } from "./bhyt-staff-scope";
-import { runBedDailyTurnoverChecks as turnover } from "./bhyt-shared-bed";
 
 let n = 0;
 const L = (name: string, o: Partial<ReviewLine> = {}): ReviewLine => ({ case_ref: "LK1", patient_code: "BN1", department: "Khoa A", icd: null, item_code: `C${++n}`, item_name: name, quantity: 1, unit_price: 100, amount: 100, order_date: "2026-03-01", ...o } as ReviewLine);
@@ -38,12 +36,11 @@ describe("bằng chứng ghi tại điểm chạy của từng engine (không su
     expect(e.EXAM_SECOND_SPECIALTY_FULL_PRICE).toMatchObject({ applicable: 1, insufficient: 1 });
     expect(e.EXAM_REPEATED_SPECIALTY.applicable).toBe(0);
   });
-  it("hành chính: giờ thực hiện thiếu mã người bệnh → insufficient; mã SARS chung → evaluated", () => {
+  it("hành chính: giờ thực hiện thiếu mã người bệnh → insufficient", () => {
     const r = new EvidenceRecorder();
-    runAdminChecks([L("Chụp X-quang", { performing_staff: "BS1", order_at: "2026-03-01T08:00", patient_code: null } as never), L("Xét nghiệm SARS-CoV-2", { item_code: "24.0108.1720" })], r);
+    runAdminChecks([L("Chụp X-quang", { performing_staff: "BS1", order_at: "2026-03-01T08:00", patient_code: null } as never)], r);
     const e = fin(r);
     expect(e.ADMIN_STAFF_SAME_TIME_MULTI_PATIENT).toMatchObject({ applicable: 1, insufficient: 1, evaluated: 0 });
-    expect(e.ADMIN_SARS_COV2_UNNAMED.evaluated).toBe(1);
   });
   it("nội trú: không có ngày vào/ra → BED_STATISTICAL_EXCESS insufficient; chưa cấu hình giường → BED_OVER_CAPACITY reference_missing", () => {
     const r = new EvidenceRecorder();
@@ -77,10 +74,8 @@ describe("bằng chứng ghi tại điểm chạy của từng engine (không su
     const r = new EvidenceRecorder();
     const bed = (o: object) => L("Ngày giường", { bed_code: "H.1.001", department: "K", order_at: "2026-03-01T08:00", result_at: "2026-03-02T08:00", group_code: "15", ...o } as never);
     runSharedBedChecks([bed({ patient_code: null }), bed({ patient_code: "P1" })], isBed, undefined, r);
-    runBedDailyTurnoverChecks([bed({ patient_code: null })], isBed, undefined, r);
     const e = fin(r);
     expect(e.BED_SHARED_UNDERPAID_RATIO).toMatchObject({ applicable: 2, insufficient: 1, evaluated: 1 });
-    expect(e.BED_DAILY_TURNOVER_OVER_6.insufficient).toBe(1);
   });
   it("khoảng cách chuyên đề: dòng thiếu ngày → insufficient", () => {
     const r = new EvidenceRecorder();
@@ -107,7 +102,7 @@ describe("bằng chứng ghi tại điểm chạy của từng engine (không su
     const lines = [L("Khám"), L("Siêu âm ổ bụng"), L("Ngày giường", { group_code: "15", bed_code: "H.1.001", order_at: "2026-03-01T08:00", result_at: "2026-03-02T08:00" } as never), L("Colistin 1MIU", { birth_date: null } as never)];
     runChecks(lines, ctx(), r); runExamFeeChecks(lines, r); runAdminChecks(lines, r); runPtttCdhaChecks(lines, r); runInpatientChecks(lines, {}, r); runDataQualityChecks(lines, {}, r);
     runReferenceChecks(lines, { items: [] }, r); runVtytTenderChecks(lines, [], r); runXmlStandardChecks([], {}, r); runSharedBedChecks(lines, isBed, undefined, r); runIntervalChecks(lines, [], r);
-    runDvktChecks(lines, r); runNoticeChecks(lines, r); runTopicCandidateChecks(lines, [], r);
+    runDvktChecks(lines, r); runNoticeChecks(lines, r);
     const all = fin(r);
     expect(Object.keys(all).length).toBeGreaterThan(150);
     for (const [c, e] of Object.entries(all)) expect(validateEvidence(e as RuleEvidence), c).toBeNull();
@@ -187,7 +182,7 @@ describe("không còn quy tắc nào chưa được gắn bằng chứng thực 
     const r = new EvidenceRecorder(); const lines = [L("k")];
     runChecks(lines, ctx(), r); runExamFeeChecks(lines, r); runInpatientChecks(lines, {}, r); runDataQualityChecks(lines, {}, r); runReferenceChecks(lines, { items: [] }, r);
     runVtytTenderChecks(lines, [], r); runDvktSuffixChecks(lines, r); runEquipDeadlineChecks(lines, [], r); runXmlStandardChecks([], {}, r); runChronicVisitTypeChecks([], new Map(), r);
-    runSharedBedChecks(lines, isBed, undefined, r); turnover(lines, isBed, undefined, r); runDvktChecks(lines, r); runNoticeChecks(lines, r); runTopicCandidateChecks(lines, [], r);
+    runSharedBedChecks(lines, isBed, undefined, r); runDvktChecks(lines, r); runNoticeChecks(lines, r);
     runStaffRegistrationChecks(lines, { registrations: [], deptCodeOf: () => null }, r);
     await runStaffScopeChecksDetailed(lines, { resolvePractitioner: () => null, pl1Of: new Map(), catalogId: new Map(), checkScope: async () => [] } as never, r);
     const have = new Set(r.codes());
@@ -218,29 +213,6 @@ describe("Giới hạn cấu hình theo ca và ngày", () => {
       expect(fin(r, findings).LIMIT_EXCEEDED).toMatchObject({ applicable: 7, insufficient: 6, evaluated: 1, failed: quantity - 2 });
       expect(findings.map(f => f.amount_at_risk)).toEqual(quantity === 2 ? [] : [null]);
     }
-  });
-});
-
-describe("Chỉ kiểm tra dữ liệu cùng ca, không suy diễn vi phạm", () => {
-  it.each([
-    ["DVKT_CORONARY_SUPPORT", "Đo dự trữ lưu lượng động mạch vành FFR", "Đặt stent động mạch vành", "", "Siêu âm tim"],
-    ["DVKT_LUNG_SUPPORT", "Thở máy xâm nhập hai phổi độc lập", "Đặt ống NKQ hai nòng", "", "Đặt ống NKQ một nòng"],
-    ["DVKT_SWALLOW_SUPPORT", "Tập nuốt", "Khám", "I10;R13.1", "R130X"],
-    ["DVKT_SLEEP_SUPPORT", "Đo đa ký hô hấp", "Khám", "I10;G47.3", "G47.4"],
-  ])("%s phân biệt bằng chứng, thiếu dữ liệu và khác ca", (code, target, companion, icd, other) => {
-    const check = (lines: ReviewLine[]) => {
-      const r = new EvidenceRecorder();
-      const findings = runDvktChecks(lines, r);
-      expect(findings.filter((f) => f.rule_code === code)).toEqual([]);
-      return fin(r, findings)[code];
-    };
-    const item = L(target);
-    const support = L(companion, { icd });
-    expect(check([item, support])).toMatchObject({ applicable: 1, evaluated: 1, insufficient: 0, failed: 0 });
-    expect(check([item, item, L(other, { icd: other })])).toMatchObject({ applicable: 2, evaluated: 0, insufficient: 2 });
-    expect(check([item, { ...support, case_ref: "LK2" }]).insufficient).toBe(1);
-    expect(check([item, { ...support, patient_code: "BN2" }]).insufficient).toBe(1);
-    expect(check([support]).applicable).toBe(0);
   });
 });
 

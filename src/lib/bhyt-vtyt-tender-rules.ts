@@ -72,7 +72,7 @@ export function runVtytTenderChecks(lines: ReviewLine[], catalog: CatalogRow[], 
       const rowOf = (it: (typeof items)[number]) => rows[items.indexOf(it)];
       if (d && m.outside_validity) {
         const near = m.matches[0];
-        out.push(mk(l, "VTYT_TENDER_EXPIRED_AT_ORDER", "LOW", `Ngày chỉ định ${dmy(d)} nằm ngoài hiệu lực thầu của ${l.item_code}: giai đoạn gần nhất ${dmy(near.valid_from)} – ${dmy(near.valid_to)}${tenderStatus(near, d) === "EXPIRED" ? " (đã hết hạn thầu)" : " (chưa đến hạn hiệu lực)"}.`));
+        out.push(mk(l, "VTYT_TENDER_EXPIRED_AT_ORDER", "LOW", `Ngày chỉ định ${dmy(d)} nằm ngoài hiệu lực thầu của ${l.item_code}: giai đoạn gần nhất ${dmy(near.valid_from)} – ${dmy(near.valid_to)}${tenderStatus(near, d) === "EXPIRED" ? " (đã hết hạn thầu)" : " (chưa đến hạn hiệu lực)"}. Rà soát gia hạn thầu/gói thầu tiếp nối; chỉ cảnh báo, không tính tiền cả dòng (bộ quy tắc v2.1).`, null));
         continue;
       }
       const active = m.matches.map(rowOf);
