@@ -6,7 +6,9 @@ import { downloadXlsxSheets } from "@/lib/xlsx-browser";
 import { TOPIC_LEGEND } from "@/lib/bhyt-rule-meta";
 import { RESPONSIBILITY_GROUPS, RESPONSIBILITY_LABEL, type ResponsibilityGroup } from "@/lib/bhyt-rule-owner";
 
-type Entry = { code: string; label: string; group: string; guide: string; topic?: string; config?: string; owner?: ResponsibilityGroup | null; assurance?: { verification: "DETERMINISTIC" | "NEEDS_VERIFICATION"; outcome: "FAIL" | "REVIEW_REQUIRED"; note: string } };
+type Entry = { code: string; label: string; group: string; guide: string; topic?: string; config?: string; owner?: ResponsibilityGroup | null; assurance?: { verification: "DETERMINISTIC" | "NEEDS_VERIFICATION"; outcome: "FAIL" | "REVIEW_REQUIRED"; note: string }; legal?: "VERIFIED" | "PARTIAL" | "UNVERIFIED" };
+// Trạng thái căn cứ pháp lý lấy từ bảng đối chiếu văn bản (RULE_LEGAL), không lấy từ cờ "cần đối chiếu hồ sơ" cũ.
+const LEGAL_LABEL = { VERIFIED: "Căn cứ: đã đối chiếu văn bản gốc", PARTIAL: "Căn cứ: đối chiếu một phần", UNVERIFIED: "Căn cứ: chưa xác minh" } as const;
 type Setting = { rule_code: string; enabled: boolean; risk_override: "LOW" | "MEDIUM" | "HIGH" | null; note: string | null; is_default?: boolean };
 
 // Bảng các quy tắc rà soát đang chạy; người quản lý bật/tắt và chỉnh mức nguy cơ theo tổ chức (logic quy tắc nằm trong mã).
@@ -61,10 +63,10 @@ export function BhytRulesPanel({ canManage, editable = false }: { canManage: boo
 
   // Tải danh sách quy tắc đang hiển thị (theo bộ lọc) dạng .xlsx.
   const downloadXlsxFile = () => {
-    const out: string[][] = [["Mã quy tắc", "Tên quy tắc", "Nhóm", "Mã chuyên đề", "Hướng dẫn xử lý / căn cứ", "Mức nguy cơ", "Trạng thái", "Ghi chú cấu hình", "Ghi chú của tổ chức", "Phân nhóm trách nhiệm"]];
+    const out: string[][] = [["Mã quy tắc", "Tên quy tắc", "Nhóm", "Mã chuyên đề", "Hướng dẫn xử lý / căn cứ", "Mức nguy cơ", "Trạng thái", "Ghi chú cấu hình", "Ghi chú của tổ chức", "Phân nhóm trách nhiệm", "Kiểu kết quả", "Căn cứ pháp lý"]];
     for (const r of rows) {
       const st = settings.get(r.code);
-      out.push([r.code, r.label, groupTitle.get(r.group) ?? r.group, r.topic ?? "", r.guide, st?.risk_override ? RISK_LABEL[st.risk_override] : "Mặc định", st?.enabled === false ? "Tắt" : "Bật", r.config ?? "", st?.note ?? "", r.owner ? RESPONSIBILITY_LABEL[r.owner] : ""]);
+      out.push([r.code, r.label, groupTitle.get(r.group) ?? r.group, r.topic ?? "", r.guide, st?.risk_override ? RISK_LABEL[st.risk_override] : "Mặc định", st?.enabled === false ? "Tắt" : "Bật", r.config ?? "", st?.note ?? "", r.owner ? RESPONSIBILITY_LABEL[r.owner] : "", r.assurance ? (r.assurance.verification === "DETERMINISTIC" ? "Lỗi dữ liệu (tất định)" : "Cảnh báo, cần đối chiếu hồ sơ") : "", r.legal ? LEGAL_LABEL[r.legal].replace("Căn cứ: ", "") : ""]);
     }
     const legend: string[][] = [["Phân loại", "Ký hiệu", "Diễn giải theo Sổ tay BHYT"], ...TOPIC_LEGEND.map((x) => [...x])];
     void downloadXlsxSheets(`bo-quy-tac-bhyt-${new Date().toISOString().slice(0, 10)}.xlsx`, [{ name: "Bộ quy tắc", rows: out }, { name: "Quy ước mã chuyên đề", rows: legend }]);
@@ -94,7 +96,7 @@ export function BhytRulesPanel({ canManage, editable = false }: { canManage: boo
               return (
                 <tr key={r.code} className={enabled ? "" : "muted"}>
                   <td><strong>{r.label}</strong><br /><code>{r.code}</code>{r.topic ? <> · <code title="Mã chuyên đề theo Sổ tay BHYT">{r.topic}</code></> : null}</td>
-                  <td>{groupTitle.get(r.group) ?? r.group}{r.owner ? <span className="subline">Trách nhiệm: {RESPONSIBILITY_LABEL[r.owner]}</span> : null}{r.assurance ? <span className="subline" title={r.assurance.note}>{r.assurance.verification === "DETERMINISTIC" ? "Lỗi dữ liệu (tất định)" : "Cần đối chiếu — chưa xác minh căn cứ"}</span> : null}</td>
+                  <td>{groupTitle.get(r.group) ?? r.group}{r.owner ? <span className="subline">Trách nhiệm: {RESPONSIBILITY_LABEL[r.owner]}</span> : null}{r.assurance ? <span className="subline" title={r.assurance.note}>{r.assurance.verification === "DETERMINISTIC" ? "Lỗi dữ liệu (tất định)" : "Cảnh báo, cần đối chiếu hồ sơ"}</span> : null}{r.legal ? <span className="subline">{LEGAL_LABEL[r.legal]}</span> : null}</td>
                   <td>{r.guide || "—"}</td>
                   <td>{(() => { const l = rev?.reverse[r.code] ?? []; if (!l.length) return rev ? "—" : ""; return <details><summary>{l.length} chuyên đề</summary>{l.slice(0, 12).map((x) => <span key={x.topic_key} className="subline">{rev?.topics[x.topic_key]?.code ? <code>{rev.topics[x.topic_key].code}</code> : null} {rev?.topics[x.topic_key]?.name.slice(0, 90)} ({x.strength === "CURATED" ? "đã đối chiếu" : "ứng viên"})</span>)}{l.length > 12 ? <span className="subline">… và {l.length - 12} chuyên đề khác</span> : null}</details>; })()}</td>
                   <td>

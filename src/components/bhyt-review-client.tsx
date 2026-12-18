@@ -7,6 +7,7 @@ import { NumberedPager as Pager, ResultCount } from "@/components/numbered-pager
 import { VnDateInput } from "@/components/vn-date-input";
 import { caseGuide, RISK_ICON } from "@/lib/bhyt-explain";
 import { ruleAssurance } from "@/lib/bhyt-rule-assurance";
+import { legalStatusOf } from "@/lib/bhyt-rule-legal";
 import { BATCH_KINDS, BATCH_KIND_LABEL, OBJECT_TYPES, OBJECT_LABEL, batchTitle, type BatchKind } from "@/lib/bhyt-batches";
 import { NOTICE_RULE_LABEL } from "@/lib/bhyt-notice-rules";
 import { DATA_QUALITY_LABEL } from "@/lib/bhyt-data-quality";
@@ -32,12 +33,11 @@ import { chunkRows, pruneUnusedColumns, readHisSheets, redactIdentifiers, buildC
 import { planLineSheets } from "@/lib/bhyt-sheet-merge";
 import { ChunkLedger } from "@/lib/bhyt-chunk-ledger";
 import { COST_TYPE_LABEL, type CostType } from "@/lib/bhyt-cost-type";
-import { groupByLine, lineAmount, linePos, linePosLabel, lineRisk } from "@/lib/bhyt-line-groups";
+import { groupByLine, linePos, linePosLabel, lineRisk } from "@/lib/bhyt-line-groups";
 import { TENDER_STATUS_LABEL, type TenderSummary } from "@/lib/bhyt-vtyt-tender";
 import { FINDING_STATUSES, NOTE_TEMPLATES, ISSUE_LABEL, ISSUE_TYPES, RISK_LABEL, RISK_LEVELS, STATUS_LABEL, ALLOWED_STATUSES, statusLabelFor, statusSourceOf, type Finding, type FindingStatus } from "@/lib/bhyt-review";
 
 type Dept = { id: string; name: string };
-type Person = { full_name: string; department_id: string | null };
 type Row = Finding & { line_id?: string | null; created_at?: string | null; source: string; rule_code: string | null; item_code: string | null; item_name: string | null; cost_type?: string | null; tender?: TenderSummary & { outside_validity: boolean; multiple_prices: boolean; match_count: number } };
 type Batch = { id: string; kind: BatchKind; label: string; period: string | null; source_file: string | null; object_type: string | null; rows_checked: number | null; finding_count: number; line_count?: number | null; open_line_count?: number | null; response_due_date?: string | null; run_report?: RunReport | null };
 type Group = { rule_code: string | null; n: number; amount: number };
@@ -112,12 +112,11 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [importLabel, setImportLabel] = useState("");
   const [importPeriod, setImportPeriod] = useState("");
   const [importObject, setImportObject] = useState("");
-  const [tab, setTab] = useState<"ledger" | "lookup" | "report" | "dashboard" | "rules" | "topics">("ledger");
+  const [tab, setTab] = useState<"ledger" | "lookup" | "report" | "dashboard" | "rules" | "topics" | "config">("ledger");
   const [today, setToday] = useState<Today | null>(null);
   const [detected, setDetected] = useState<FileKind | null>(null);
   const [q, setQ] = useState("");
   const [staff, setStaff] = useState("");
-  const [people, setPeople] = useState<Record<string, Person>>({});
   const dq = useDebounced(q);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -146,7 +145,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
     try {
       const sp = filterParams(); sp.set("page", String(page));
       const j = await call(`/api/bhyt-review?${sp}`, "GET");
-      setRows(j.findings); setTotal(j.total); setFilteredTotals(j.filtered ? { count: j.filtered.count, amount: j.filtered.amount, overlap_amount: j.filtered.overlap_amount, amount_distinct: j.filtered.amount_distinct, overlap_cases: j.filtered.overlap_cases } : null); setSummary(j.summary); setToday(j.today ?? null); setPeople(j.people ?? {});
+      setRows(j.findings); setTotal(j.total); setFilteredTotals(j.filtered ? { count: j.filtered.count, amount: j.filtered.amount, overlap_amount: j.filtered.overlap_amount, amount_distinct: j.filtered.amount_distinct, overlap_cases: j.filtered.overlap_cases } : null); setSummary(j.summary); setToday(j.today ?? null);
     } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
     setLoading(false);
   }, [page, filterParams]);
@@ -474,6 +473,32 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
     } catch (e: any) { setBulkPlan(null); setMsg({ tone: "error", text: e.message }); }
     setBusy(false);
   }
+  // Ghi nhận xuất toán: chỉ ở “Tổng hợp cho quản lý”, theo file BHXH gửi sau giám định (không nằm trong màn rà và giải trình của nhân viên).
+  const [xt, setXt] = useState<{ batch: string; rule: string; q: string; note: string }>({ batch: "", rule: "", q: "", note: "" });
+  const [xtGroups, setXtGroups] = useState<Group[]>([]);
+  const [xtPlan, setXtPlan] = useState<{ preview: string; affected: number; amount: number; skipped_by_source: number } | null>(null);
+  const [xtMsg, setXtMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
+  useEffect(() => {
+    setXtGroups([]);
+    if (!xt.batch) return;
+    let live = true;
+    void call(`/api/bhyt-review/batches?id=${xt.batch}`, "GET").then((j) => { if (live) setXtGroups(j.groups ?? []); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [xt.batch]);
+  async function runReject(dry: boolean) {
+    if (!xt.batch) { setXtMsg({ tone: "error", text: "Chọn lô (file) BHXH gửi sau giám định." }); return; }
+    if (!xt.note.trim()) { setXtMsg({ tone: "error", text: "Ghi lý do xuất toán theo file BHXH (bắt buộc)." }); return; }
+    setBusy(true); setXtMsg(null);
+    try {
+      const filters: Record<string, string> = { batch_id: xt.batch, status: "NOT_CLOSED" };
+      if (xt.rule) filters.rule_code = xt.rule;
+      if (xt.q.trim()) filters.q = xt.q.trim();
+      const j = await call("/api/bhyt-review/bulk", "POST", { action: "SET_STATUS", dry, preview: dry ? undefined : xtPlan?.preview, filters, status: "REJECTED", note: xt.note });
+      if (dry) setXtPlan({ preview: j.preview, affected: j.affected, amount: j.amount, skipped_by_source: j.skipped_by_source ?? 0 });
+      else { setXtPlan(null); setXtMsg({ tone: "success", text: `Đã ghi xuất toán ${j.affected.toLocaleString("vi-VN")} ca.` }); await load(); }
+    } catch (e: any) { setXtPlan(null); setXtMsg({ tone: "error", text: e.message }); }
+    setBusy(false);
+  }
   const [limitsText, setLimitsText] = useState<string | null>(null);
   async function openLimits() {
     try { const j = await call("/api/bhyt-review/limits", "GET"); setLimitsText((j.limits as any[]).map((l) => [l.scope, l.match_type, l.match_value, l.max_quantity, l.note ?? ""].join(" ; ")).join("\n")); } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
@@ -514,17 +539,36 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         <button type="button" role="tab" aria-selected={tab === "ledger"} className={tab === "ledger" ? "active" : ""} onClick={() => setTab("ledger")}>Rà và giải trình</button>
         <button type="button" role="tab" aria-selected={tab === "lookup"} className={tab === "lookup" ? "active" : ""} onClick={() => setTab("lookup")}>Tra cứu</button>
         <button type="button" role="tab" aria-selected={tab === "dashboard" || tab === "report"} className={tab === "dashboard" || tab === "report" ? "active" : ""} onClick={() => setTab("dashboard")}>Tổng hợp cho quản lý</button>
-        <button type="button" role="tab" aria-selected={tab === "rules" || tab === "topics"} className={tab === "rules" || tab === "topics" ? "active" : ""} onClick={() => setTab("rules")}>{canManage ? "Cài đặt BHYT" : "Quy tắc"}</button>
+        <button type="button" role="tab" aria-selected={tab === "rules"} className={tab === "rules" ? "active" : ""} onClick={() => setTab("rules")}>Quy tắc</button>
+        {/* Thư viện chuyên đề tách tab riêng: trước nằm gập dưới cuối danh sách quy tắc, trên điện thoại gần như không thấy. */}
+        <button type="button" role="tab" aria-selected={tab === "topics"} className={tab === "topics" ? "active" : ""} onClick={() => setTab("topics")}>Chuyên đề</button>
+        {/* Cấu hình dùng chung tách tab riêng: trước nằm dưới danh sách quy tắc dài, phải cuộn rất xa mới thấy. */}
+        {canManage ? <button type="button" role="tab" aria-selected={tab === "config"} className={tab === "config" ? "active" : ""} onClick={() => setTab("config")}>Cấu hình</button> : null}
       </nav>}
       {!canManage && canRespond ? <p className="scope-note">Bạn chỉ thấy các ca phòng QLCL/BHYT đã gửi về khoa của bạn. Bấm “Trả lời” để giải trình hoặc báo đã điều chỉnh; phòng QLCL/BHYT sẽ xem xét và đóng ca.</p> : null}
       {tab === "rules" ? <BhytRulesPanel canManage={canManage} editable /> : null}
-      {(tab === "topics" || tab === "rules") && !deptView ? <BhytTopicsPanel defaultOpen={tab === "topics"} /> : null}
+      {tab === "topics" && !deptView ? <BhytTopicsPanel defaultOpen /> : null}
       {tab === "lookup" ? <BhytLookupPanel /> : null}
       {tab === "dashboard" && !deptView ? <><div className="tc-kpis">{kpis.map((k) => <div className="tc-kpi" key={k.label}><span>{k.label}</span><strong>{k.value}</strong></div>)}</div><p className="tiny muted">Số chung toàn viện, không đổi theo bộ lọc. Tiền xuất toán chốt theo file BHXH gửi sau giám định.</p></> : null}
+      {tab === "dashboard" && canManage && !deptView ? <details className="tc-details panel"><summary>Ghi nhận xuất toán theo file BHXH sau giám định</summary>
+        <p className="subline">Chỉ dùng khi BHXH đã gửi kết quả sau giám định. Chọn lô, thu hẹp theo nhóm lỗi hoặc mã ca nếu chỉ một phần bị xuất toán, xem trước số ca rồi mới ghi. Ca đã đóng không bị đụng tới.</p>
+        <div className="tc-actions">
+          <select value={xt.batch} onChange={(e) => { setXt({ ...xt, batch: e.target.value, rule: "" }); setXtPlan(null); }} aria-label="Lô xuất toán" className="tc-select"><option value="">Chọn lô (file)…</option>{batches.filter((b) => statusSourceOf(b.kind) === "official").map((b) => <option key={b.id} value={b.id}>{batchTitle(b)} ({b.finding_count})</option>)}</select>
+          {xt.batch ? <select value={xt.rule} onChange={(e) => { setXt({ ...xt, rule: e.target.value }); setXtPlan(null); }} aria-label="Nhóm lỗi xuất toán" className="tc-select"><option value="">Mọi nhóm lỗi trong lô</option>{xtGroups.map((g) => <option key={g.rule_code ?? ""} value={g.rule_code ?? ""}>{caseGuide(g.rule_code)?.title ?? ruleLabel(g.rule_code ?? "")} ({g.n})</option>)}</select> : null}
+          <label className="search-box"><input value={xt.q} onChange={(e) => { setXt({ ...xt, q: e.target.value }); setXtPlan(null); }} placeholder="Mã ca hoặc mã BN (để trống: cả lô/nhóm)" aria-label="Mã ca xuất toán" /></label>
+        </div>
+        <textarea rows={2} maxLength={1000} value={xt.note} onChange={(e) => { setXt({ ...xt, note: e.target.value }); setXtPlan(null); }} aria-label="Lý do xuất toán" placeholder="Lý do xuất toán theo file BHXH (bắt buộc)" />
+        <div className="tc-actions">
+          <button type="button" className="button secondary" disabled={busy || !xt.batch} onClick={() => void runReject(true)}>Xem trước</button>
+          {xtPlan && xtPlan.affected > 0 ? <button type="button" className="button danger" disabled={busy} onClick={() => { if (window.confirm(`Ghi xuất toán cho ${xtPlan.affected.toLocaleString("vi-VN")} ca?`)) void runReject(false); }}>Ghi xuất toán {xtPlan.affected.toLocaleString("vi-VN")} ca</button> : null}
+        </div>
+        {xtPlan ? <p className="subline">Sẽ ghi xuất toán {xtPlan.affected.toLocaleString("vi-VN")} ca · số tiền theo hệ thống {money(xtPlan.amount)} (đối chiếu lại với số trong file BHXH).{xtPlan.skipped_by_source > 0 ? ` Bỏ qua ${xtPlan.skipped_by_source} ca không thuộc file chính thức.` : ""}</p> : null}
+        {xtMsg ? <div className={`alert ${xtMsg.tone}`}>{xtMsg.text}</div> : null}
+      </details> : null}
       {tab === "dashboard" ? <BhytDashboardPanel quarters={quarterOptions()} deptName={deptName} onOpenDoctor={(code) => { setStaff(code); setTab("ledger"); }} onOpenDepartment={(id) => { setDept(id); setTab("ledger"); }} /> : null}
       {(tab === "report" || tab === "dashboard") && !deptView ? <BhytReportPanel quarters={quarterOptions()} deptName={deptName} ruleLabel={ruleLabel} /> : null}
-      {tab === "rules" && msg ? <div className={`alert ${msg.tone}`}>{msg.text}</div> : null}
-      {canManage && tab === "rules" ? (
+      {(tab === "rules" || tab === "config") && msg ? <div className={`alert ${msg.tone}`}>{msg.text}</div> : null}
+      {canManage && tab === "config" ? (
         <section className="panel">
           <div className="panel-head"><h2>Cấu hình dùng chung</h2></div>
           <div className="panel-body">
@@ -620,7 +664,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                 {preview.age_unassessable_lines > 0 ? <div className="alert warning" role="status"><strong>Quy tắc theo tuổi chưa đánh giá được:</strong> {preview.age_unassessable_lines.toLocaleString("vi-VN")} dòng thuốc không có ngày sinh/tuổi (hoặc thiếu mốc ngày y lệnh và ngày vào viện) nên các quy tắc theo tuổi không đánh giá được. Thêm cột ngày sinh hoặc cột tuổi vào file xuất HIS.</div> : null}
                 <details className="tc-details"><summary>Phạm vi kiểm tra và cảnh báo dữ liệu</summary>
                 {preview.coverage ? <BhytRunReportPanel report={buildRunReport({ byRule: preview.by_rule, coverage: preview.coverage, evaluated: preview.evaluated })} title="Phạm vi kiểm tra của lần chạy này" /> : null}
-                {preview.risk && preview.risk.sum_all > 0 ? <div className="scope-note"><strong>Tiền nguy cơ (tham khảo, không phải số xuất toán):</strong> cộng từng quy tắc {preview.risk.sum_all.toLocaleString("vi-VN")} đ{preview.risk.overlap_lines > 0 ? `; có ${preview.risk.overlap_lines.toLocaleString("vi-VN")} dòng chi phí bị nhiều quy tắc cùng tác động nên tổng không trùng chỉ chắc chắn ≥ ${preview.risk.lower_bound.toLocaleString("vi-VN")} đ (chưa xác định được phần chồng lấn). Khoản độc lập (một quy tắc/dòng): ${preview.risk.independent_amount.toLocaleString("vi-VN")} đ; khoản chồng lấn: từ ${preview.risk.overlap_amount_max.toLocaleString("vi-VN")} đến ${preview.risk.overlap_amount_sum.toLocaleString("vi-VN")} đ` : ""}{preview.risk.undetermined > 0 ? `; ${preview.risk.undetermined.toLocaleString("vi-VN")} phát hiện chưa xác định được số tiền do thiếu dữ liệu` : ""}.</div> : null}
+                
                 </details>
                 <div className="scope-note"><strong>Kết quả kiểm tra thử:</strong> đọc {preview.lines.toLocaleString("vi-VN")} dòng, phát hiện <strong>{preview.flagged_lines !== undefined ? `${preview.flagged_lines.toLocaleString("vi-VN")} dòng có dấu hiệu sai lệch (${preview.findings.toLocaleString("vi-VN")} nội dung)` : `${preview.findings.toLocaleString("vi-VN")} ca nghi sai lệch`}</strong>{preview.new_findings !== undefined ? ` (${preview.new_findings.toLocaleString("vi-VN")} ca mới sẽ được ghi, ${(preview.duplicates ?? 0).toLocaleString("vi-VN")} ca đã có trong sổ nên sẽ bỏ qua)` : ""}. Đây là cảnh báo cần đối chiếu hồ sơ, chưa phải kết luận.</div>
                 <div className="alert warning" role="status"><strong>Lưu ý khi đọc kết quả:</strong> “Không có phát hiện” KHÔNG có nghĩa là hồ sơ đúng. Chỉ các quy tắc đã chạy và đủ dữ liệu/danh mục mới được đánh giá (xem “Phạm vi kiểm tra” và các cảnh báo thiếu dữ liệu/danh mục ở trên). Mọi phát hiện là cảnh báo cần đối chiếu, không phải quyết định xuất toán; quy tắc chưa xác minh pháp lý chỉ là gợi ý chuyên môn.</div>
@@ -680,7 +724,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         {deptView || !batchFilter ? null : (() => { const rr = batches.find((x) => x.id === batchFilter)?.run_report; return rr ? <BhytRunReportPanel report={rr} /> : <p className="subline">Lô này chưa có báo cáo phạm vi kiểm tra (lô cũ hoặc chưa áp cập nhật CSDL).</p>; })()}
         {canManage ? <details className="tc-details"><summary>Thao tác cho quản lý: tải Excel, gửi khoa, gán khoa, đổi trạng thái hàng loạt</summary><div className="toolbar" style={{flexWrap:"wrap"}}>
           <div className="toolbar-left"><strong>Thao tác kết quả · {total.toLocaleString("vi-VN")} dòng{filteredTotals ? ` (${filteredTotals.count.toLocaleString("vi-VN")} phát hiện)` : ""} đang lọc</strong></div>
-          <p className="subline">Mọi thao tác dưới đây dùng đúng bộ lọc đang chọn ở trên (khoa, quý, loại…). Luôn xem trước số ca và số tiền rồi mới thực hiện. Gợi ý: chọn một khoa, trạng thái “Mới phát hiện”, bấm Gửi khoa.</p>
+          <p className="subline">Mọi thao tác dưới đây dùng đúng bộ lọc đang chọn ở trên (khoa, quý, loại…). Luôn xem trước số ca rồi mới thực hiện. Gợi ý: chọn một khoa, trạng thái “Mới phát hiện”, bấm Gửi khoa.</p>
           <div className="tc-actions">
             <button type="button" className="button secondary" onClick={downloadFindings} disabled={busy}>Tải danh sách (Excel)</button>
           </div>
@@ -693,7 +737,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                 <button type="button" className="button secondary" disabled={busy || !bulkDue} onClick={() => runBulk("SEND", true)}>Xem trước</button>
                 {bulkPlan?.action === "SEND" && bulkPlan.affected > 0 ? <button type="button" className="button primary" disabled={busy} onClick={() => runBulk("SEND", false)}>Gửi {bulkPlan.affected.toLocaleString("vi-VN")} ca</button> : null}
               </div>
-              {bulkPlan?.action === "SEND" ? <p className="subline">Sẽ gửi {bulkPlan.affected.toLocaleString("vi-VN")} ca · tiền nguy cơ {money(bulkPlan.amount)}{bulkPlan.skipped_no_department ? ` · bỏ qua ${bulkPlan.skipped_no_department} ca chưa gắn khoa` : ""}.</p> : null}
+              {bulkPlan?.action === "SEND" ? <p className="subline">Sẽ gửi {bulkPlan.affected.toLocaleString("vi-VN")} ca{bulkPlan.skipped_no_department ? ` · bỏ qua ${bulkPlan.skipped_no_department} ca chưa gắn khoa` : ""}.</p> : null}
               </details><details className="tc-details"><summary>Gán khoa</summary>
               <h3>Gán khoa cho ca chưa có khoa</h3>
               <p className="subline">Chỉ đổi các ca chưa có khoa trong tập đang lọc (ca đã có khoa giữ nguyên). Nên lọc “Chưa gắn khoa” và một quy tắc/nguồn file rồi mới gán; thao tác được ghi nhật ký kèm danh sách ca để hoàn tác.</p>
@@ -702,43 +746,39 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                 <button type="button" className="button secondary" disabled={busy || !assignDept} onClick={() => runBulk("ASSIGN_DEPARTMENT", true)}>Xem trước</button>
                 {bulkPlan?.action === "ASSIGN_DEPARTMENT" && bulkPlan.affected > 0 ? <button type="button" className="button primary" disabled={busy} onClick={() => { if (window.confirm(`Gán “${departments.find((d) => d.id === assignDept)?.name ?? ""}” cho ${bulkPlan.affected.toLocaleString("vi-VN")} ca chưa có khoa?`)) void runBulk("ASSIGN_DEPARTMENT", false); }}>Gán cho {bulkPlan.affected.toLocaleString("vi-VN")} ca</button> : null}
               </div>
-              {bulkPlan?.action === "ASSIGN_DEPARTMENT" ? <p className="subline">Sẽ gán khoa cho {bulkPlan.affected.toLocaleString("vi-VN")} ca chưa có khoa · tiền nguy cơ {money(bulkPlan.amount)}.{bulkPlan.skipped_by_source > 0 ? ` Bỏ qua ${bulkPlan.skipped_by_source} ca do trạng thái không áp dụng cho nguồn này.` : ""}</p> : null}
+              {bulkPlan?.action === "ASSIGN_DEPARTMENT" ? <p className="subline">Sẽ gán khoa cho {bulkPlan.affected.toLocaleString("vi-VN")} ca chưa có khoa.{bulkPlan.skipped_by_source > 0 ? ` Bỏ qua ${bulkPlan.skipped_by_source} ca do trạng thái không áp dụng cho nguồn này.` : ""}</p> : null}
               </details><details className="tc-details"><summary>Đổi trạng thái hàng loạt</summary>
               <h3>Đổi trạng thái hàng loạt</h3>
               <div className="tc-actions">
-                <select value={bulkStatus} onChange={(e) => { setBulkStatus(e.target.value as FindingStatus); setBulkPlan(null); }} aria-label="Trạng thái mới" className="tc-select">{FINDING_STATUSES.filter((s) => s !== "OPEN").map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select>
+                <select value={bulkStatus} onChange={(e) => { setBulkStatus(e.target.value as FindingStatus); setBulkPlan(null); }} aria-label="Trạng thái mới" className="tc-select">{FINDING_STATUSES.filter((s) => s !== "OPEN" && s !== "REJECTED").map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select>
               </div>
               <div className="chip-row">{NOTE_TEMPLATES.map((t) => <button type="button" key={t.label} className="button small secondary" onClick={() => { setBulkNote(t.text); setBulkPlan(null); }}>{t.label}</button>)}</div>
-              <textarea rows={2} maxLength={1000} value={bulkNote} onChange={(e) => { setBulkNote(e.target.value); setBulkPlan(null); }} aria-label="Ghi chú xử lý chung" placeholder="Ghi chú xử lý chung cho các ca (bắt buộc khi điều chỉnh, xuất toán hoặc đóng)" />
+              <textarea rows={2} maxLength={1000} value={bulkNote} onChange={(e) => { setBulkNote(e.target.value); setBulkPlan(null); }} aria-label="Ghi chú xử lý chung" placeholder="Ghi chú xử lý chung cho các ca (bắt buộc khi điều chỉnh hoặc đóng)" />
               <div className="tc-actions">
                 <button type="button" className="button secondary" disabled={busy} onClick={() => runBulk("SET_STATUS", true)}>Xem trước</button>
                 {bulkPlan?.action === "SET_STATUS" && bulkPlan.affected > 0 ? <button type="button" className="button primary" disabled={busy} onClick={() => { if (bulkStatus !== "CLOSED" || window.confirm("Đóng các ca này? Ca đã đóng không đổi trạng thái được nữa.")) void runBulk("SET_STATUS", false); }}>Áp dụng cho {bulkPlan.affected.toLocaleString("vi-VN")} ca</button> : null}
               </div>
-              {bulkPlan?.action === "SET_STATUS" ? <p className="subline">Sẽ chuyển {bulkPlan.affected.toLocaleString("vi-VN")} ca sang “{STATUS_LABEL[bulkStatus]}” · tiền nguy cơ {money(bulkPlan.amount)}.{bulkPlan.skipped_by_source > 0 ? ` Bỏ qua ${bulkPlan.skipped_by_source} ca do trạng thái không áp dụng cho nguồn này.` : ""}</p> : null}
+              {bulkPlan?.action === "SET_STATUS" ? <p className="subline">Sẽ chuyển {bulkPlan.affected.toLocaleString("vi-VN")} ca sang “{STATUS_LABEL[bulkStatus]}”.{bulkPlan.skipped_by_source > 0 ? ` Bỏ qua ${bulkPlan.skipped_by_source} ca do trạng thái không áp dụng cho nguồn này.` : ""}</p> : null}
               </details>
             </>
           ) : null}
         </div></details> : null}
         {batchFilter ? (() => { const b = batches.find((x) => x.id === batchFilter); return b ? <p className="scope-note">Đang xem lô <strong>{batchTitle(b)}</strong>: {typeof b.line_count === "number" ? `${b.line_count.toLocaleString("vi-VN")} dòng có phát hiện (${b.finding_count.toLocaleString("vi-VN")} nội dung)` : `${b.finding_count.toLocaleString("vi-VN")} ca`}, đúng thứ tự dòng như file gốc{b.kind === "SELF_CHECK" ? ` · đã kiểm ${b.rows_checked?.toLocaleString("vi-VN") ?? "?"} dòng, phát hiện ${b.finding_count.toLocaleString("vi-VN")} ca lỗi (không cộng vào tiền quý/chuyên đề)` : ""}. {statusSourceOf(b.kind) === "official" ? <span className="bhyt-due-edit"> Hạn trả BHXH: <VnDateInput aria-label="Hạn trả file giải trình cho BHXH" value={b.response_due_date ?? ""} onChange={(e) => { const v = e.target.value; if (v && v >= "2020-01-01" && v !== (b.response_due_date ?? "")) void saveDueDate(b, v); }} />{b.response_due_date ? <button type="button" className="button small secondary" disabled={busy} onClick={() => void saveDueDate(b, "")}>Bỏ hạn</button> : null} </span> : null}{statusSourceOf(b.kind) !== "official" ? <span>{b.kind === "PRE_NOTICE" ? "Lô trước giám định: chỉ xem lỗi và tiền có nguy cơ, không giải trình." : ""}</span> : <><button type="button" className="button small" disabled={busy} onClick={() => explainRef.current?.click()} title="Chọn lại đúng file đã nhập vào lô này: tải về chính file đó, giữ nguyên mọi dòng và nội dung, chỉ thêm cột “Nội dung giải trình” ở cuối bảng.">Tải file giải trình cho BHXH</button><input ref={explainRef} type="file" accept=".xlsx" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void exportExplainFile(f, b); }} /></>}</p> : null; })() : null}
         <ResultCount total={total} loading={loading} />
-        {filteredTotals && !loading ? <p className="tiny muted" role="status">Tiền nguy cơ của {total.toLocaleString("vi-VN")} dòng đang lọc (cộng tất cả các trang): <strong>{money(filteredTotals.amount)}</strong>{filteredTotals.count < total ? ` — chỉ tính ${filteredTotals.count.toLocaleString("vi-VN")} ca đầu (giới hạn tổng hợp)` : ""}. Đây là tiền nguy cơ tham khảo, không phải số xuất toán.{filteredTotals.overlap_amount ? <> Trong đó <strong>{money(filteredTotals.overlap_amount)}</strong> ({(filteredTotals.overlap_cases ?? 0).toLocaleString("vi-VN")} ca) có thể chồng lấn giữa cảnh báo BHXH và cảnh báo hệ thống; nếu bỏ phần chồng lấn còn khoảng <strong>{money(filteredTotals.amount_distinct ?? 0)}</strong>.</> : null}</p> : null}
         <div className="table-wrap">
           <table className="bhyt-grid">
             <thead>
-              <tr><th>Mức / số tiền</th><th>Ca / người bệnh</th>{deptView ? null : <th>Khoa</th>}<th>Mục</th><th>Vì sao / cần làm</th><th>Trạng thái / thao tác</th></tr>
+              <tr><th>Mức nguy cơ</th><th>Ca / người bệnh</th>{deptView ? null : <th>Khoa</th>}<th>Mục</th><th>Vì sao / cần làm</th><th>Trạng thái / thao tác</th></tr>
             </thead>
             <tbody>
               {groupByLine(rows).map((g) => {
                 // Một dòng file gốc = một dòng sổ; mọi quy tắc bắt lỗi trên dòng đó đánh số 1, 2, 3… trong cùng ô.
                 const r = g.rows[0];
                 const risk = lineRisk(g.rows) as Row["risk_level"];
-                const amount = lineAmount(g.rows);
                 const rowLabel = linePosLabel(linePos(g.rows), r.batch_id ? batches.find((b) => b.id === r.batch_id)?.run_report?.sheets : null);
                 const many = g.rows.length > 1;
                 const statuses = [...new Set(g.rows.map((x) => x.status))];
                 const open = g.rows.filter((x) => x.status !== "CLOSED");
-                const person = r.ordering_practitioner_id && people[r.ordering_practitioner_id] ? people[r.ordering_practitioner_id].full_name : r.ordering_staff_code || null;
-                const performer = r.performing_practitioner_id && people[r.performing_practitioner_id] ? people[r.performing_practitioner_id].full_name : r.performing_staff_code || null;
                 const overdue = g.rows.some((x) => x.status === "OPEN" && x.due_date && x.due_date < todayVn());
                 const sent = g.rows.find((x) => x.sent_at);
                 // Dòng giải trình được: thuộc khoản BHXH nêu chính thức (không phải danh sách trước giám định hay tự kiểm tra) và còn mở/đã giải trình.
@@ -747,9 +787,9 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                 const canAnswer = g.rows.filter((x) => x.sent_at && x.department_id && (x.status === "OPEN" || x.status === "EXPLAINED"));
                 return (
                   <tr key={g.key} className={`risk-${risk.toLowerCase()}`}>
-                    <td><div className="bhyt-cell"><span className={`status-badge ${RISK_TONE[risk]}`}>{RISK_ICON[risk]} {RISK_LABEL[risk]}</span><br /><strong>{amount === null ? "Cần rà soát" : money(amount)}</strong>{many ? <><br /><span className="subline" title="Tiền của dòng lấy số lớn nhất trong các phát hiện, không cộng (cùng một dòng chi phí)">{g.rows.length} phát hiện trên dòng</span></> : null}</div></td>
+                    <td><div className="bhyt-cell"><span className={`status-badge ${RISK_TONE[risk]}`}>{RISK_ICON[risk]} {RISK_LABEL[risk]}</span>{many ? <><br /><span className="subline">{g.rows.length} phát hiện trên dòng</span></> : null}</div></td>
                     <td><div className="bhyt-cell"><strong>{r.case_ref}</strong>{r.patient_code ? <><br /><span className="subline">BN {r.patient_code}</span></> : null}<br /><span className="subline">{dmy(r.review_date)}{rowLabel ? ` · ${rowLabel}` : ""}</span></div></td>
-                    {deptView ? null : <td><div className="bhyt-cell">{r.department_id ? deptName.get(r.department_id) || "—" : "Chưa gắn khoa"}{person ? <><br /><span className="subline">Chỉ định: {person}</span></> : null}{performer && performer !== person ? <><br /><span className="subline">Thực hiện: {performer}</span></> : null}</div></td>}
+                    {deptView ? null : <td><div className="bhyt-cell">{r.department_id ? deptName.get(r.department_id) || "—" : "Chưa gắn khoa"}</div></td>}
                     <td><div className="bhyt-cell">{r.item_name || r.item_code || ISSUE_LABEL[r.issue_type]}{r.item_name && r.item_code ? <><br /><span className="subline">{r.item_code}</span></> : null}{r.cost_type ? <><br /><span className="subline">{COST_TYPE_LABEL[r.cost_type as CostType] ?? r.cost_type}</span></> : null}{r.tender ? <TenderNote t={r.tender} /> : null}</div></td>
                     <td><div className="bhyt-cell">{[...g.rows].sort((x, y) => Number(isInternalCheck(x.rule_code)) - Number(isInternalCheck(y.rule_code))).map((f, i) => {
                       const guide = caseGuide(f.rule_code, f.source_file);
@@ -761,11 +801,11 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                         <div key={f.id} className={`bhyt-why${internal ? " internal" : ""}`}>
                           <strong>{many ? `${i + 1}. ` : ""}{guide?.title ?? (f.rule_code ? ruleLabel(f.rule_code) : ISSUE_LABEL[f.issue_type])}</strong>
                           {internal ? <span className="subline"> · cảnh báo dữ liệu nội bộ</span> : null}
-                          {many && (f.amount_at_risk !== null || statuses.length > 1) ? <span className="subline">{f.amount_at_risk !== null ? ` · ${money(f.amount_at_risk)}` : ""}{statuses.length > 1 ? ` · ${statusLabelFor(rowSource(f), f.status)}` : ""}</span> : null}
+                          {many && statuses.length > 1 ? <span className="subline">{` · ${statusLabelFor(rowSource(f), f.status)}`}</span> : null}
                           {hasDetail ? <details><summary>Chi tiết</summary>
                             {f.rule_code?.startsWith("BHXH_") ? null : <span className="subline">{f.description}</span>}
                             {guide ? <><br /><strong>Cần làm:</strong> {guide.todo}</> : null}
-                            {a ? <><br /><span className="subline" title={a.note}><strong>Kết quả:</strong> {a.outcome === "FAIL" ? "lỗi dữ liệu xác định" : "cảnh báo, cần đối chiếu hồ sơ"}{a.verification === "NEEDS_VERIFICATION" ? "; căn cứ pháp lý chưa xác minh trong hệ thống" : ""}{f.amount_at_risk === null ? "; số tiền chưa xác định (thiếu đơn giá/số lượng/tỷ lệ/tham chiếu — bổ sung dữ liệu để tính)" : ""}</span></> : null}
+                            {a ? <><br /><span className="subline" title={a.note}><strong>Kết quả:</strong> {a.outcome === "FAIL" ? "lỗi dữ liệu xác định" : "cảnh báo, cần đối chiếu hồ sơ"}{f.rule_code ? ({ VERIFIED: "; căn cứ đã đối chiếu văn bản gốc", PARTIAL: "; căn cứ mới đối chiếu một phần", UNVERIFIED: "; căn cứ pháp lý chưa xác minh" } as const)[legalStatusOf(f.rule_code)] : ""}</span></> : null}
                           </details> : null}
                           {f.resolution_note && !(canManage && rowSource(f) === "official") ? <><br /><span className="subline"><strong>Đã xử lý:</strong> {f.resolution_note}</span></> : null}
                         </div>
@@ -876,7 +916,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
             <div className="modal-head"><h2>Xử lý ca {handle.row.case_ref}{handle.rows.length > 1 ? ` · ${handle.rows.length} nội dung của dòng` : ""}</h2></div>
             <div className="modal-body">
               <div className="form-grid">
-                <label><span>Trạng thái</span><select value={handle.status} onChange={(e) => setHandle({ ...handle, status: e.target.value as FindingStatus })}>{ALLOWED_STATUSES[rowSource(handle.row)].map((s) => <option key={s} value={s}>{statusLabelFor(rowSource(handle.row), s)}</option>)}</select></label>
+                <label><span>Trạng thái</span><select value={handle.status} onChange={(e) => setHandle({ ...handle, status: e.target.value as FindingStatus })}>{ALLOWED_STATUSES[rowSource(handle.row)].filter((s) => s !== "REJECTED" || handle.status === "REJECTED").map((s) => <option key={s} value={s}>{statusLabelFor(rowSource(handle.row), s)}</option>)}</select></label>
                 <div className="chip-row">{NOTE_TEMPLATES.map((t) => <button type="button" key={t.label} className="button small secondary" onClick={() => setHandle({ ...handle, note: t.text })}>{t.label}</button>)}</div>
                 <label><span>{handle.status === "EXPLAINED" ? "Nội dung giải trình * (ghi vào cột cuối của file trả BHXH)" : `Ghi chú xử lý ${handle.status !== "OPEN" ? "*" : ""}`}</span><textarea rows={3} value={handle.note} onChange={(e) => setHandle({ ...handle, note: e.target.value })} /></label>
               </div>
