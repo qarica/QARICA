@@ -9,9 +9,11 @@ describe("một đầu vào tự nhận diện loại file", () => {
   it("không nhận ra", () => expect(detectFileKind([{ sheet: "S", rows: [["a", "b"], ["1", "2"]] }])).toBe("UNKNOWN"));
   it("giao diện chỉ còn một ô chọn file", () => {
     const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
-    // Một ô nhập file duy nhất; ô còn lại chỉ để chọn lại file BHXH khi tải file giải trình (không nhập gì vào sổ).
-    expect(ui.match(/type="file"/g)?.length).toBe(2);
+    // Một ô nhập file duy nhất; hai ô còn lại nằm trong thanh xuất toán của lô: chọn lại file BHXH khi tải file giải trình
+    // (không nhập gì vào sổ) và nạp file chốt BHXH (chỉ đổi lựa chọn xuất toán của dòng đã có, không thêm dòng).
+    expect(ui.match(/type="file"/g)?.length).toBe(3);
     expect(ui.match(/ref=\{explainRef\} type="file"/g)?.length).toBe(1);
+    expect(ui.match(/ref=\{finalRef\} type="file"/g)?.length).toBe(1);
   });
 
   const lines = [["MA_LK", "MA_BN", "MA_CP", "TEN_CP"], ["L1", "B1", "24.0001.1714", "x"]];

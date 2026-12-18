@@ -4,12 +4,16 @@ import { clean } from "@/lib/bhyt-review";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 import { groupByLine, lineKeyOf } from "@/lib/bhyt-line-groups";
 import { approveBlocker, decideBlocker, isRefundDecision, refundSummary, type RefundRow } from "@/lib/bhyt-refund";
+import { cleanFinalLines, matchFinalFile, refundByOwner, REFUND_OWNER_KINDS, type OwnerRow } from "@/lib/bhyt-refund-final";
 
 // Luồng xuất toán: chọn Đồng ý / Không đồng ý xuất toán cho từng DÒNG file gốc, duyệt cả lô (chốt tiền), mở lại lô.
 //  DECIDE        { batch_id, finding_ids, decision: AGREE | DISAGREE | null } — áp cho CẢ dòng chứa các phát hiện đó (mọi quy tắc trên dòng).
 //  DECIDE_REST   { batch_id, decision, dry } — chọn cho mọi dòng CHƯA chọn của lô (mặc định chỉ đếm; ghi khi dry === false).
 //  APPROVE       { batch_id } — duyệt lô khi mọi dòng đã chọn: khóa lô, chốt tiền xuất toán = tổng tiền dòng Đồng ý.
 //  REOPEN        { batch_id } — mở lại lô đã duyệt để chỉnh (bỏ số đã chốt; lựa chọn trên dòng giữ nguyên).
+//  APPLY_FINAL   { batch_id, lines, dry } — nạp file chốt BHXH: dòng còn trong file = Đồng ý (tiền theo file chốt nếu có), dòng không còn = Không đồng ý;
+//                trả về các dòng file không khớp. Mặc định chỉ đếm; ghi khi dry === false. Nhật ký giữ lựa chọn và tiền cũ của từng dòng đổi.
+//  OWNERS        { batch_id } — chỉ đọc: tiền xuất toán (dòng Đồng ý) cộng theo khoa, bác sĩ chỉ định, người thực hiện.
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NEEDS_DB = "Cần cập nhật cơ sở dữ liệu cho luồng xuất toán trước khi dùng chức năng này.";
 
@@ -26,9 +30,9 @@ export async function POST(request: Request) {
   if (batchError) return NextResponse.json({ error: NEEDS_DB }, { status: 503 });
   if (!batch) return NextResponse.json({ error: "Không tìm thấy lô." }, { status: 404 });
 
-  let rows: (RefundRow & { id: string })[];
+  let rows: (RefundRow & OwnerRow & { id: string })[];
   try {
-    rows = await fetchAllRows<any>("dòng của lô", (x, y) => ctx.admin.from("bhyt_review_findings").select("id,batch_id,line_id,case_ref,item_code,review_date,source_row_no,refund_decision,line_amount,amount_at_risk").eq("organization_id", ctx.organizationId).eq("batch_id", batchId).order("id").range(x, y));
+    rows = await fetchAllRows<any>("dòng của lô", (x, y) => ctx.admin.from("bhyt_review_findings").select("id,batch_id,line_id,case_ref,item_code,review_date,source_row_no,refund_decision,line_amount,amount_at_risk,department_id,ordering_staff_code,ordering_practitioner_id,performing_staff_code,performing_practitioner_id").eq("organization_id", ctx.organizationId).eq("batch_id", batchId).order("id").range(x, y));
   } catch { return NextResponse.json({ error: NEEDS_DB }, { status: 503 }); }
   const now = new Date().toISOString();
 
@@ -89,6 +93,47 @@ export async function POST(request: Request) {
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
     await bhytAudit(ctx.admin, ctx.user.id, batchId, "BHYT_REFUND_REOPEN", { approved_at: batch.refund_approved_at, amount: batch.refund_approved_amount, lines: batch.refund_approved_lines }, null, "Mở lại lô đã duyệt để chỉnh.");
     return NextResponse.json({ ok: true });
+  }
+
+  if (action === "APPLY_FINAL") {
+    const blocked = decideBlocker(batch.kind, batch.refund_approved_at);
+    if (blocked) return NextResponse.json({ error: blocked }, { status: 409 });
+    const lines = cleanFinalLines(body.lines);
+    if (!lines.length) return NextResponse.json({ error: "File chốt không có dòng nào đọc được mã liên kết và mã dịch vụ." }, { status: 400 });
+    if (!rows.length) return NextResponse.json({ error: "Lô này không có dòng nào có phát hiện." }, { status: 400 });
+    const m = matchFinalFile(rows, lines);
+    const changedAmount = m.agree.filter((g) => g.amount !== null && g.rows.some((r) => r.line_amount !== g.amount));
+    const result = { agree_lines: m.agree.length, disagree_lines: m.disagree.length, file_lines: lines.length, amount_from_file_lines: m.agree.filter((g) => g.amount !== null).length, amount_changed_lines: changedAmount.length, unmatched: m.unmatched.slice(0, 200), unmatched_count: m.unmatched.length };
+    const agreeOf = new Map(m.agree.flatMap((g) => g.rows.map((r) => [r.id, g] as const)));
+    const after = (r: (typeof rows)[number]) => { const a = agreeOf.get(r.id); return a ? { ...r, refund_decision: "AGREE", line_amount: a.amount ?? r.line_amount } : { ...r, refund_decision: "DISAGREE" }; };
+    if (body.dry !== false) return NextResponse.json({ ok: true, dry: true, ...result, summary: refundSummary(rows.map(after)) });
+    if (!m.agree.length) return NextResponse.json({ error: "Không dòng nào của file chốt khớp với lô này. Kiểm tra đúng lô và đúng file." }, { status: 400 });
+    const before = rows.map((r) => [r.id, r.refund_decision ?? null, r.line_amount ?? null]);
+    let err = await setDecision(m.agree.flatMap((g) => g.rows.map((r) => r.id)), "AGREE");
+    if (!err) err = await setDecision(m.disagree.flatMap((g) => g.rows.map((r) => r.id)), "DISAGREE");
+    // Tiền xuất toán theo file chốt: gom các dòng cùng số tiền để giảm số lần ghi.
+    const byAmount = new Map<number, string[]>();
+    for (const g of changedAmount) for (const r of g.rows) (byAmount.get(g.amount!) ?? byAmount.set(g.amount!, []).get(g.amount!)!).push(r.id);
+    for (const [amount, ids] of byAmount) {
+      if (err) break;
+      for (let i = 0; i < ids.length && !err; i += 200) {
+        const { error } = await ctx.admin.from("bhyt_review_findings").update({ line_amount: amount, updated_by: ctx.user.id, updated_at: now }).eq("organization_id", ctx.organizationId).eq("batch_id", batchId).in("id", ids.slice(i, i + 200));
+        if (error) err = error.message;
+      }
+    }
+    await bhytAudit(ctx.admin, ctx.user.id, batchId, "BHYT_REFUND_APPLY_FINAL", { rows: before }, { ...result, unmatched: undefined, error: err ?? undefined }, err ? "Nạp file chốt BHXH: lỗi giữa chừng, xem nhật ký để khôi phục." : "Nạp file chốt BHXH: chọn xuất toán theo file chốt.");
+    if (err) return NextResponse.json({ error: `Ghi chưa xong: ${err}. Lựa chọn và tiền cũ của từng dòng đã lưu trong nhật ký.` }, { status: 400 });
+    return NextResponse.json({ ok: true, ...result, summary: refundSummary(rows.map(after)) });
+  }
+
+  if (action === "OWNERS") {
+    const owners = Object.fromEntries(REFUND_OWNER_KINDS.map((k) => [k, refundByOwner(rows, k)]));
+    const deptIds = [...new Set(owners.department.map((o) => o.key).filter(Boolean) as string[])];
+    const peopleIds = [...new Set([...owners.ordering, ...owners.performing].map((o) => o.practitioner_id).filter(Boolean) as string[])];
+    const departments: Record<string, string> = {}, people: Record<string, string> = {};
+    if (deptIds.length) { const { data } = await ctx.admin.from("departments").select("id,name").eq("organization_id", ctx.organizationId).in("id", deptIds); for (const d of (data ?? []) as { id: string; name: string }[]) departments[d.id] = d.name; }
+    if (peopleIds.length) { const { data } = await ctx.admin.from("practitioner_credentials").select("id,full_name").eq("organization_id", ctx.organizationId).in("id", peopleIds); for (const p of (data ?? []) as { id: string; full_name: string }[]) people[p.id] = p.full_name; }
+    return NextResponse.json({ ok: true, owners, departments, people, approved: !!batch.refund_approved_at });
   }
 
   return NextResponse.json({ error: "Thao tác không hợp lệ." }, { status: 400 });
