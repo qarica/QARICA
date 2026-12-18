@@ -358,13 +358,19 @@ export function parseReviewLines(rows: unknown[][]): { lines: ReviewLine[]; skip
   const hcol = (names: string[]) => (rows[h] ?? []).findIndex((c) => names.includes(normHeader(text(c))));
   const tuNgayCol = hcol(["tu ngay"]), tuGioCol = hcol(["tu gio"]), denNgayCol = hcol(["den ngay"]), denGioCol = hcol(["den gio"]);
   const costIdCol = (rows[h] ?? []).findIndex((c) => ["id cp", "id chi phi"].includes(normHeader(text(c))));
+  // Bảng gộp từ nhiều sheet (xem bhyt-sheet-merge): đơn giá/thành tiền của sheet có tên cột khác loại giá (vd DON_GIA của XML2 so với DON_GIA_BH của XML3)
+  // nằm ở cột dự phòng `__ALT:<chỉ tiêu>:<loại giá>`; dòng nào ô chính trống thì lấy ô dự phòng KÈM loại giá của nó. File thường không có cột này nên không đổi.
+  const altCols = (f: string) => (rows[h] ?? []).flatMap((c, i) => { const m = /^__ALT:([a-z_]+):(BH|BV|UNKNOWN)$/.exec(text(c)); return m && m[1] === f ? [{ i, basis: m[2] as "BH" | "BV" | "UNKNOWN" }] : []; });
+  const upAlt = altCols("unit_price"), amAlt = altCols("amount");
+  const withAlt = <B,>(r: unknown[], v: unknown, basis: B, alts: { i: number; basis: B }[]): { v: unknown; basis: B } => { if (text(v) || !alts.length) return { v, basis }; for (const a of alts) if (text(r[a.i])) return { v: r[a.i], basis: a.basis }; return { v, basis }; };
   for (const r of rows.slice(h + 1)) {
     if (!r || !r.some((c) => text(c))) continue;
     const case_ref = text(cell(r, "case_ref")); const item_code = codeOf(r, itemCols, cell(r, "item_code"));
     const codeCol = codeColumnOf(r, itemCols);
+    const up = withAlt<ReviewLine["unit_price_basis"]>(r, cell(r, "unit_price"), unit_price_basis, upAlt), am = withAlt<ReviewLine["amount_basis"]>(r, cell(r, "amount"), amount_basis, amAlt);
     const rowName = codeOf(r, pairedNameColumns(rows[h] ?? [], codeCol, nameCols), codeCol === null ? cell(r, "item_name") : "") || null;
     if (!case_ref || !item_code) { skipped++; continue; }
-    lines.push({ case_ref, ...(codeCol !== null && serviceColumns.has(codeCol) ? { service_code_column: true } : {}), ...(visitCol >= 0 ? { visit_id: text(r[visitCol]) || null } : {}), item_code, patient_code: text(cell(r, "patient_code")) || null, department: text(cell(r, "department")) || null, ...deptAlt(r, deptCols, cols.department), icd: [text(cell(r, "icd")), ...otherIcd.map((i) => text(r[i]))].filter(Boolean).join(";").toUpperCase() || null, item_name: rowName, quantity: parseNumber(cell(r, "quantity")), unit_price: parseNumber(cell(r, "unit_price")), amount: parseNumber(cell(r, "amount")), amount_basis, unit_price_basis, order_date: parseDate(cell(r, "order_date")), ordering_staff: codeOf(r, ordCols, cell(r, "ordering_staff")) || null, performing_staff: codeOf(r, perfCols, cell(r, "performing_staff")) || null, ...extraOf((f) => cell(r, f)) });
+    lines.push({ case_ref, ...(codeCol !== null && serviceColumns.has(codeCol) ? { service_code_column: true } : {}), ...(visitCol >= 0 ? { visit_id: text(r[visitCol]) || null } : {}), item_code, patient_code: text(cell(r, "patient_code")) || null, department: text(cell(r, "department")) || null, ...deptAlt(r, deptCols, cols.department), icd: [text(cell(r, "icd")), ...otherIcd.map((i) => text(r[i]))].filter(Boolean).join(";").toUpperCase() || null, item_name: rowName, quantity: parseNumber(cell(r, "quantity")), unit_price: parseNumber(up.v), amount: parseNumber(am.v), amount_basis: am.basis, unit_price_basis: up.basis, order_date: parseDate(cell(r, "order_date")), ordering_staff: codeOf(r, ordCols, cell(r, "ordering_staff")) || null, performing_staff: codeOf(r, perfCols, cell(r, "performing_staff")) || null, ...extraOf((f) => cell(r, f)) });
     if (costIdCol >= 0 && text(r[costIdCol])) lines[lines.length - 1].cost_line_id = text(r[costIdCol]);
     if (tuNgayCol >= 0 && denNgayCol >= 0) { lines[lines.length - 1].period_from_at = periodWall(text(r[tuNgayCol]), tuGioCol >= 0 ? text(r[tuGioCol]) : ""); lines[lines.length - 1].period_to_at = periodWall(text(r[denNgayCol]), denGioCol >= 0 ? text(r[denGioCol]) : ""); }
     srcs.push(srcCol >= 0 ? text(r[srcCol]) : "");

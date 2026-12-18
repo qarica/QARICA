@@ -45,3 +45,26 @@ describe("gom phát hiện theo dòng file gốc", () => {
     expect(sortLineGroups(g, true).map((x) => lineRowNo(x.rows))).toEqual([3, 5, 9]);
   });
 });
+
+describe("file nhiều sheet: vị trí sheet – dòng", async () => {
+  const { linePos, linePosLabel, linePosCell, srcPosOfLineId } = await import("./bhyt-line-groups");
+  it("đọc sheet và dòng từ line_id", () => {
+    expect(srcPosOfLineId("R2.15-abc")).toEqual({ sheet: 2, row: 15 });
+    expect(srcPosOfLineId("R7-abc")).toEqual({ sheet: 0, row: 7 });
+    expect(srcPosOfLineId("LK1|X#1")).toBeNull();
+  });
+  it("nhãn có tên sheet khi file nhiều sheet, giữ 'dòng N' khi một sheet", () => {
+    const p = linePos([f("a", { line_id: "R1.27-x" })]);
+    expect(linePosLabel(p, ["XML2", "XML3"])).toBe("XML3 – dòng 27");
+    expect(linePosLabel(p, ["Sheet1"])).toBe("dòng 27");
+    expect(linePosLabel(p, null)).toBe("dòng 27");
+    expect(linePosCell(p, ["XML2", "XML3"])).toBe("XML3 – dòng 27");
+    expect(linePosCell(p, ["Sheet1"])).toBe(27);
+    // Không có line_id: chỉ biết số thứ tự đã lưu, không gắn tên sheet.
+    expect(linePosLabel(linePos([f("b", { source_row_no: 4 })]), ["XML2", "XML3"])).toBe("dòng 4");
+  });
+  it("trong lô xếp theo sheet rồi dòng, không xen kẽ các sheet", () => {
+    const rows = [f("a", { line_id: "R1.2-x" }), f("b", { line_id: "R0.9-y" }), f("c", { line_id: "R0.3-z" }), f("d", { line_id: "R1.1-w" })];
+    expect(sortLineGroups(groupByLine(rows), true).map((g) => g.rows[0].id)).toEqual(["c", "b", "d", "a"]);
+  });
+});

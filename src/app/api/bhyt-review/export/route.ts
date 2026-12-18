@@ -1,5 +1,5 @@
 import { overlapCaseSet } from "@/lib/bhyt-report";
-import { groupByLine, lineAmount, lineRisk, lineRowNo, sortLineGroups } from "@/lib/bhyt-line-groups";
+import { comparePos, groupByLine, lineAmount, linePos, linePosCell, lineRisk, sortLineGroups } from "@/lib/bhyt-line-groups";
 import { NextResponse } from "next/server";
 import { FINDING_SELECT, ISSUE_LABEL, RISK_LABEL, STATUS_LABEL, applyFindingFilters, vnToday } from "@/lib/bhyt-review";
 import { bhytApiContext } from "@/lib/bhyt-review-server";
@@ -29,13 +29,32 @@ export async function GET(request: Request) {
     for (const f of (data ?? []) as any[]) rows.push([f.source_row_no, caseGuide(f.rule_code, f.source_file)?.title ?? f.rule_code, caseGuide(f.rule_code, f.source_file)?.todo, deptName.get(f.department_id) ?? "Chưa gắn khoa", f.review_date, f.case_ref, f.patient_code, f.item_code, f.item_name, (ISSUE_LABEL as Record<string, string>)[f.issue_type] ?? f.issue_type, f.description, (RISK_LABEL as Record<string, string>)[f.risk_level], f.amount_at_risk, "__OV__", (STATUS_LABEL as Record<string, string>)[f.status], f.due_date, f.resolution_note, ctx.scope.all ? f.source_file : null].map(cell));
     if ((data ?? []).length < 1000) break;
   }
+  // Tên sheet của từng lô (file nhiều sheet): cột "Dòng trong file" ghi "<tên sheet> – dòng N" để tìm đúng dòng trong file gốc.
+  const sheetsOf = new Map<string, string[]>();
+  {
+    const ids = [...new Set(rawFindings.map((f) => f.batch_id).filter(Boolean))] as string[];
+    for (let i = 0; i < ids.length; i += 200) {
+      const { data: bs } = await ctx.admin.from("bhyt_import_batches").select("id,sheets:run_report->sheets").eq("organization_id", ctx.organizationId).in("id", ids.slice(i, i + 200));
+      for (const b of (bs ?? []) as any[]) if (Array.isArray(b.sheets)) sheetsOf.set(b.id, b.sheets.map(String));
+    }
+  }
+  const posCell = (rs: any[]) => linePosCell(linePos(rs), rs[0]?.batch_id ? sheetsOf.get(rs[0].batch_id) : null);
+  rawFindings.forEach((f, i) => { rows[i + 1][0] = cell(posCell([f])); });
   {
     // Cột "Chồng lấn": ca có cả cảnh báo BHXH_* và cảnh báo khác → tiền hai phía có thể là cùng một khoản; không cộng thành xuất toán.
     const ovIdx = rows[0].indexOf("Chồng lấn BHXH/hệ thống");
     const ov = overlapCaseSet(rawFindings);
     rawFindings.forEach((f, i) => { const r = rows[i + 1]; r[ovIdx] = ov.has(String(f.case_ref ?? "").toLowerCase()) ? "Có thể chồng lấn — đối chiếu, không cộng" : "" });
   }
-  if (sp.get("view") === "finding") return xlsxResponse(rows, `bhyt-ca-${vnToday()}.xlsx`, "Ca rà soát");
+  if (sp.get("view") === "finding") {
+    // Trong một lô: xếp theo sheet rồi dòng của file gốc (CSDL chỉ xếp được theo số dòng, các sheet bị xen kẽ).
+    if (inBatch) {
+      const order = rawFindings.map((f, i) => ({ i, p: linePos([f]) })).sort((a, b) => comparePos(a.p, b.p) || a.i - b.i);
+      const body = order.map(({ i }) => rows[i + 1]);
+      rows.length = 1; for (const r of body) rows.push(r);
+    }
+    return xlsxResponse(rows, `bhyt-ca-${vnToday()}.xlsx`, "Ca rà soát");
+  }
   // Mặc định: mỗi dòng file gốc một dòng Excel, các phát hiện của dòng đánh số 1, 2, 3… trong cùng ô.
   const ov = overlapCaseSet(rawFindings);
   const out: (string | number)[][] = [["Dòng trong file", "Khoa", "Ngày", "Mã ca (MA_LK)", "Mã người bệnh (MA_BN)", "Mã dịch vụ", "Tên dịch vụ", "Số phát hiện", "Lỗi gì", "Nội dung", "Cần làm", "Mức nguy cơ cao nhất", "Tiền nguy cơ (lớn nhất trong dòng, tham khảo)", "Chồng lấn BHXH/hệ thống", "Trạng thái", "Hạn trả lời", "Ghi chú xử lý", "Nguồn file tải lên"]];
@@ -46,7 +65,7 @@ export async function GET(request: Request) {
     const guides = g.rows.map((r) => caseGuide(r.rule_code, r.source_file));
     const risk = lineRisk(g.rows);
     out.push([
-      lineRowNo(g.rows), deptName.get(f.department_id) ?? "Chưa gắn khoa", f.review_date, f.case_ref, f.patient_code, f.item_code, f.item_name, g.rows.length,
+      posCell(g.rows), deptName.get(f.department_id) ?? "Chưa gắn khoa", f.review_date, f.case_ref, f.patient_code, f.item_code, f.item_name, g.rows.length,
       numbered(g.rows.map((r, i) => guides[i]?.title ?? r.rule_code ?? "")),
       numbered(g.rows.map((r) => (String(r.rule_code ?? "").startsWith("BHXH_") ? "" : String(r.description ?? "")))),
       numbered(uniq(guides.map((x) => x?.todo))),
