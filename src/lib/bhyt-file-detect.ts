@@ -1,5 +1,6 @@
 import { findLinesHeader, locateColumns, parseRuleWorkbook } from "./bhyt-review-engine";
 import { parseTopicSheets } from "./bhyt-topics";
+import { parseTopicFile } from "./bhyt-topic-file";
 
 export type FileKind = "LINES" | "INSURER" | "TOPICS" | "RULES" | "UNKNOWN";
 type Sheet = { sheet: string; rows: unknown[][] };
@@ -14,7 +15,7 @@ export function isLinesSheet(rows: unknown[][]): boolean {
 export function detectFileKind(sheets: Sheet[]): FileKind {
   if (sheets.some((s) => isLinesSheet(s.rows))) return "LINES"; // mọi file dòng dịch vụ đều chạy thẳng bộ quy tắc (không rẽ nhánh theo tên sheet/cột lý do)
   const named = sheets.map((s) => ({ name: s.sheet, rows: s.rows }));
-  if (parseTopicSheets(named).topics.length) return "TOPICS";
+  if (parseTopicSheets(named).topics.length || parseTopicFile(sheets).rows.length) return "TOPICS";
   if (parseRuleWorkbook(named).rules.length) return "RULES";
   return "UNKNOWN";
 }

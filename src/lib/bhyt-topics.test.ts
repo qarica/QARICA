@@ -61,9 +61,10 @@ describe("mã người bệnh và quy tắc khoảng cách", () => {
     expect(api).toContain("runIntervalChecks"); expect(api).toContain("patient_code");
     expect(readFileSync("src/lib/bhyt-review.ts", "utf8")).toContain("patient_code");
     const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
-    // Thư viện chuyên đề đã bỏ (18/12/2026): không còn tab, API hay bảng chuyên đề trong luồng nạp.
-    expect(ui).not.toContain("BhytTopicsPanel"); expect(ui).not.toContain('setTab("topics")');
-    expect(existsSync("src/app/api/bhyt-review/topics/route.ts")).toBe(false);
+    // Thư viện chuyên đề đưa lại theo file (18/12/2026): có tab và API riêng, nhưng luồng nạp file HIS không đọc bảng chuyên đề
+    // (quy tắc khoảng cách chạy theo cấu hình trong mã).
+    expect(ui).toContain("BhytTopicsPanel"); expect(ui).toContain('setTab("topics")');
+    expect(existsSync("src/app/api/bhyt-review/topics/route.ts")).toBe(true);
     expect(api).not.toContain('from("bhyt_review_topics")');
     expect(readFileSync("supabase/migrations/20261209000011_bhyt_topics_library_v1.sql", "utf8")).toContain("patient_code");
   });

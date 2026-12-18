@@ -18,8 +18,8 @@ describe("màn Rà và giải trình gọn theo luồng đơn giản", () => {
     expect(ui).not.toContain("Ghi nhận xuất toán theo file BHXH sau giám định");
     expect(ui).not.toContain('status: "REJECTED"');
   });
-  it("cấu hình là tab riêng; thư viện chuyên đề đã bỏ (18/12/2026)", () => {
-    expect(ui).not.toContain('setTab("topics")'); expect(ui).not.toContain("BhytTopicsPanel");
+  it("cấu hình là tab riêng; thư viện chuyên đề là tab riêng theo file (18/12/2026)", () => {
+    expect(ui).toContain('onClick={() => setTab("topics")}>Chuyên đề</button>'); expect(ui).toContain("<BhytTopicsPanel canManage={canManage} />");
     expect(ui).toContain('onClick={() => setTab("config")}>Cấu hình</button>');
   });
 });
