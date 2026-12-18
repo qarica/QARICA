@@ -103,38 +103,56 @@ export function runNoticeChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Fi
 
 /** Số buổi chuẩn của lọc máu chu kỳ trong một tháng (3 buổi/tuần: thứ 2-4-6 hoặc 3-5-7), theo quy ước của bệnh viện. */
 export const HD_SESSIONS_PER_MONTH = 12;
+/** Hồ sơ lọc máu chu kỳ ngoại trú thường là một đợt khoảng 1 tháng. Hồ sơ dài hơn số ngày này (nội trú dài ngày…) thì đếm theo từng tháng dương lịch trong hồ sơ. */
+export const HD_CASE_MAX_DAYS = 35;
 const sessionsOf = (l: ReviewLine) => { const q = l.quantity; return typeof q === "number" && Number.isFinite(q) && q >= 1 && q <= 31 ? Math.round(q) : 1; };
+const dayNo = (d: string) => Math.round(Date.parse(`${d.slice(0, 10)}T00:00:00Z`) / 86_400_000);
+const vnDate = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
 
 /**
  * Lọc máu chu kỳ: một tháng chuẩn 12 buổi. Tháng có HDF Online thì HDF thay một buổi thận nhân tạo thường quy (còn 11 HD + 1 HDF);
- * 12 HD + 1 HDF (tổng vượt 12) là tính thêm một buổi. Gom theo người bệnh (thiếu mã người bệnh thì theo mã ca) và tháng của ngày thực hiện
- * (NGAY_TH_YL, thiếu thì NGAY_YL). Số buổi = SO_LUONG của dòng (trống/không hợp lệ thì 1). Chỉ cảnh báo, không tính tiền (tiền xuất toán theo file chốt BHXH).
+ * 12 HD + 1 HDF (tổng vượt 12) là tính thêm một buổi. Đếm theo HỒ SƠ (MA_LK): file thường gộp số buổi của cả đợt vào một dòng
+ * với một ngày y lệnh, nên đếm theo tháng dương lịch dễ tách HDF và buổi chạy thường của cùng một đợt sang hai tháng.
+ * Hồ sơ dài hơn HD_CASE_MAX_DAYS ngày (theo NGAY_VAO–NGAY_RA, thiếu thì theo ngày của các dòng) thì đếm theo từng tháng của
+ * ngày thực hiện (NGAY_TH_YL, thiếu thì NGAY_YL). Số buổi = SO_LUONG của dòng (trống/không hợp lệ thì 1).
+ * Chỉ cảnh báo, không tính tiền (tiền xuất toán theo file chốt BHXH).
  */
 function hdfMonthChecks(lines: ReviewLine[], R: EvidenceRecorder, mk: (l: ReviewLine, rule_code: NoticeRuleCode, risk: "LOW" | "MEDIUM" | "HIGH", description: string) => FindingDraft): FindingDraft[] {
   const code = "HD_HDF_MONTH_OVER_12";
-  const groups = new Map<string, { hd: ReviewLine[]; hdf: ReviewLine[] }>();
+  const byCase = new Map<string, ReviewLine[]>();
   for (const l of lines) {
-    const hdf = isHdf(l), hd = !hdf && isHd(l);
-    if (!hd && !hdf) continue;
-    const day = doneDay(l);
-    if (!day) { R.noData(code, "Thiếu ngày thực hiện/ngày y lệnh để gom buổi lọc máu theo tháng"); continue; }
-    R.ok(code);
-    const who = (l.patient_code ?? "").trim().toLowerCase() || `ca:${l.case_ref.toLowerCase()}`;
-    const key = JSON.stringify([who, day.slice(0, 7)]);
-    const g = groups.get(key) ?? { hd: [], hdf: [] };
-    (hdf ? g.hdf : g.hd).push(l);
-    groups.set(key, g);
+    if (!isHdf(l) && !isHd(l)) continue;
+    const k = l.case_ref.toLowerCase();
+    byCase.set(k, [...(byCase.get(k) ?? []), l]);
   }
   const out: FindingDraft[] = [];
-  for (const [key, g] of groups) {
-    if (!g.hdf.length || !g.hd.length) continue;
-    const hd = g.hd.reduce((n, l) => n + sessionsOf(l), 0), hdf = g.hdf.reduce((n, l) => n + sessionsOf(l), 0);
-    const total = hd + hdf;
-    if (total <= HD_SESSIONS_PER_MONTH) continue;
-    const month = (JSON.parse(key) as string[])[1];
-    // Gắn vào dòng thận nhân tạo thực hiện muộn nhất trong tháng (buổi tính thêm).
-    const last = [...g.hd].sort((a, b) => (doneDay(a) ?? "").localeCompare(doneDay(b) ?? "") || (a.line_id ?? "").localeCompare(b.line_id ?? "")).at(-1)!;
-    out.push({ ...mk(last, code, "HIGH", `Tháng ${month.slice(5)}/${month.slice(0, 4)}: ${hd} buổi thận nhân tạo thường quy + ${hdf} buổi HDF Online = ${total} buổi, vượt ${HD_SESSIONS_PER_MONTH} buổi/tháng. Tháng có HDF thì HDF thay một buổi chạy thường (11 + 1); đối chiếu lịch chạy, bỏ ${total - HD_SESSIONS_PER_MONTH} buổi thận nhân tạo tính thêm hoặc giải trình chỉ định riêng.`), patient_code: last.patient_code ?? null, amount_at_risk: null });
+  for (const cl of byCase.values()) {
+    const days = cl.map(doneDay).filter((d): d is string => !!d).sort();
+    const admit = cl.find((l) => l.admit_date)?.admit_date ?? null, discharge = cl.find((l) => l.discharge_date)?.discharge_date ?? null;
+    const from = admit ?? days[0] ?? null, to = discharge ?? days.at(-1) ?? null;
+    const long = !!from && !!to && dayNo(to) - dayNo(from) + 1 > HD_CASE_MAX_DAYS;
+    const groups = new Map<string, ReviewLine[]>();
+    for (const l of cl) {
+      let key = "";
+      if (long) {
+        const day = doneDay(l);
+        if (!day) { R.noData(code, "Hồ sơ lọc máu dài hơn 1 tháng nhưng dòng thiếu ngày thực hiện/ngày y lệnh để gom theo tháng"); continue; }
+        key = day.slice(0, 7);
+      }
+      R.ok(code);
+      groups.set(key, [...(groups.get(key) ?? []), l]);
+    }
+    for (const [month, g] of groups) {
+      const hds = g.filter((l) => !isHdf(l)), hdfs = g.filter(isHdf);
+      if (!hdfs.length || !hds.length) continue;
+      const hd = hds.reduce((n, l) => n + sessionsOf(l), 0), hdf = hdfs.reduce((n, l) => n + sessionsOf(l), 0);
+      const total = hd + hdf;
+      if (total <= HD_SESSIONS_PER_MONTH) continue;
+      const scope = month ? `Tháng ${month.slice(5)}/${month.slice(0, 4)} của hồ sơ` : from && to ? `Hồ sơ đợt ${vnDate(from)}–${vnDate(to)}` : "Hồ sơ";
+      // Gắn vào dòng thận nhân tạo thực hiện muộn nhất (buổi tính thêm).
+      const last = [...hds].sort((a, b) => (doneDay(a) ?? "").localeCompare(doneDay(b) ?? "") || (a.line_id ?? "").localeCompare(b.line_id ?? "")).at(-1)!;
+      out.push({ ...mk(last, code, "HIGH", `${scope}: ${hd} buổi thận nhân tạo thường quy + ${hdf} buổi HDF Online = ${total} buổi, vượt ${HD_SESSIONS_PER_MONTH} buổi/tháng. Tháng có HDF thì HDF thay một buổi chạy thường (11 + 1); đối chiếu lịch chạy, bỏ ${total - HD_SESSIONS_PER_MONTH} buổi thận nhân tạo tính thêm hoặc giải trình chỉ định riêng.`), patient_code: last.patient_code ?? null, amount_at_risk: null });
+    }
   }
   return out;
 }

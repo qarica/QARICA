@@ -51,14 +51,27 @@ describe("quy tắc chuyên đề giám định BHYT (nhóm tính trùng/không 
     it("một dòng chạy thường SO_LUONG = 12 + 1 HDF: bắt", () => {
       expect(month([HD("A", "2026-03-27", { quantity: 12 }), HDF("A", "2026-03-10")])).toHaveLength(1);
     });
-    it("tách theo tháng và theo người bệnh; gom qua các hồ sơ của cùng người bệnh", () => {
-      expect(month([...days.map((d) => HD("A", d)), HDF("A", "2026-04-01")])).toEqual([]);
-      expect(month([...days.map((d) => HD("A", d, { patient_code: "BN2" })), HDF("B", "2026-03-10")])).toEqual([]);
-      expect(month([...days.slice(0, 6).map((d) => HD("A", d)), ...days.slice(6).map((d) => HD("B", d)), HDF("C", "2026-03-10")])).toHaveLength(1);
+    it("đếm theo hồ sơ: HDF rơi sang tháng sau trong cùng hồ sơ vẫn bắt; không gom hai hồ sơ", () => {
+      expect(month([...days.map((d) => HD("A", d)), HDF("A", "2026-04-01")])).toHaveLength(1);
+      expect(month([...days.map((d) => HD("A", d)), HDF("B", "2026-03-10")])).toEqual([]);
+      expect(month([...days.slice(0, 6).map((d) => HD("A", d)), ...days.slice(6).map((d) => HD("B", d)), HDF("C", "2026-03-10")])).toEqual([]);
     });
-    it("tháng theo ngày thực hiện (NGAY_TH_YL), thiếu thì theo ngày y lệnh", () => {
-      expect(month([...days.map((d) => HD("A", d)), HDF("A", "2026-02-28", { exec_date: "2026-03-01" })])).toHaveLength(1);
-      expect(month([...days.map((d) => HD("A", d, { exec_date: null })), HDF("A", "2026-03-10", { exec_date: null })])).toHaveLength(1);
+    it("file gộp số buổi theo hồ sơ, không có ngày: 12 + 1 bắt, 11 + 1 không bắt", () => {
+      const nd = { exec_date: null, order_date: null } as Partial<ReviewLine>;
+      const f = month([HD("A", "2026-03-02", { ...nd, quantity: 12 }), HDF("A", "2026-03-02", nd)]);
+      expect(f).toHaveLength(1);
+      expect(f[0].description).toContain("12 buổi thận nhân tạo thường quy + 1 buổi HDF Online = 13 buổi");
+      expect(month([HD("A", "2026-03-02", { ...nd, quantity: 11 }), HDF("A", "2026-03-02", nd)])).toEqual([]);
+    });
+    it("hồ sơ dài hơn 35 ngày thì đếm theo từng tháng", () => {
+      const span = { admit_date: "2026-03-01", discharge_date: "2026-04-30" } as Partial<ReviewLine>;
+      const april = ["01", "03", "06", "08", "10", "13", "15", "17", "20", "22", "24"].map((x) => `2026-04-${x}`);
+      // Tháng 3: 12 buổi thường, không HDF; tháng 4: 11 + 1 HDF → không bắt
+      expect(month([...days.map((d) => HD("L", d, span)), ...april.map((d) => HD("L", d, span)), HDF("L", "2026-04-27", span)])).toEqual([]);
+      // HDF trong tháng 3 → tháng 3 có 12 + 1
+      const f = month([...days.map((d) => HD("L", d, span)), ...april.map((d) => HD("L", d, span)), HDF("L", "2026-03-30", span)]);
+      expect(f).toHaveLength(1);
+      expect(f[0].description).toContain("Tháng 03/2026 của hồ sơ");
     });
     it("HDF cùng ngày với chạy thường vẫn bắt bằng quy tắc cùng ngày", () => {
       expect(runNoticeChecks([HD("A", "2026-03-02"), HDF("A", "2026-03-02")]).map((f) => f.rule_code)).toEqual(["HD_WITH_HDF_SAME_DAY"]);
