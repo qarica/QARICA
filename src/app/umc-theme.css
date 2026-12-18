@@ -1223,3 +1223,39 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 /* Lô cần giải trình: bảng ngắn trên màn chính; ô hạn trả BHXH trong dòng mô tả lô. */
 .bhyt-due table td, .bhyt-due table th { white-space: nowrap; }
 .bhyt-due-edit { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+/* ===== BHYT · bảng Quy tắc rà soát: vừa khung, không kéo ngang =====
+   Mã quy tắc dài (vd DRUG_INDIC_GABAPENTIN_PREGABALIN_OUT_OF_SCOPE) không có chỗ ngắt nên trước đây ép cả bảng rộng hơn khung;
+   ô hướng dẫn dài làm các ô khác căn giữa theo chiều dọc nên nhìn lệch hàng. Cột cố định bề rộng, mã được ngắt, mọi ô căn trên. */
+.workspace-app table.bhyt-rules-table{table-layout:fixed;width:100%!important;min-width:0!important}
+.workspace-app table.bhyt-rules-table col.c-stt{width:48px}
+.workspace-app table.bhyt-rules-table col.c-rule{width:27%}
+.workspace-app table.bhyt-rules-table col.c-group{width:19%}
+.workspace-app table.bhyt-rules-table col.c-risk{width:150px}
+.workspace-app table.bhyt-rules-table col.c-on{width:78px}
+.workspace-app table.bhyt-rules-table :is(th,td){vertical-align:top;white-space:normal;min-width:0;max-width:none}
+.workspace-app table.bhyt-rules-table td{overflow-wrap:anywhere;line-height:1.45}
+.workspace-app table.bhyt-rules-table th{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.workspace-app table.bhyt-rules-table :is(th,td)[data-stt]{text-align:center;color:#5b6f86}
+.workspace-app table.bhyt-rules-table code{word-break:break-all;font-size:11.5px}
+.workspace-app table.bhyt-rules-table select{width:100%;min-width:0;min-height:34px;padding:5px 8px}
+.workspace-app table.bhyt-rules-table .inline-check{white-space:nowrap}
+.workspace-app .bhyt-rule-guide.is-clamped{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.workspace-app table.bhyt-rules-table .link-button{padding:2px 0;margin-top:2px}
+@media(max-width:1100px){
+  .workspace-app table.bhyt-rules-table col.c-rule{width:30%}
+  .workspace-app table.bhyt-rules-table col.c-group{width:22%}
+  .workspace-app table.bhyt-rules-table col.c-risk{width:130px}
+}
+/* Màn hẹp (điện thoại, máy tính bảng dọc): mỗi quy tắc là một thẻ, nhãn cột đứng trước giá trị. */
+@media(max-width:760px){
+  .workspace-app table.bhyt-rules-table{display:block;table-layout:auto}
+  .workspace-app table.bhyt-rules-table colgroup,.workspace-app table.bhyt-rules-table thead{display:none}
+  .workspace-app table.bhyt-rules-table tbody{display:grid;gap:10px}
+  .workspace-app table.bhyt-rules-table tbody tr{display:block;border:1px solid #d9e2ee;border-radius:var(--umc-r-sm,12px);background:#fff;padding:4px 12px}
+  .workspace-app table.bhyt-rules-table tbody td{display:block;padding:7px 0!important;border:0;border-bottom:1px dashed #d9e2ee}
+  .workspace-app table.bhyt-rules-table tbody td:last-child{border-bottom:0}
+  .workspace-app table.bhyt-rules-table tbody td::before{content:attr(data-label);display:block;color:#5b6f86;font-size:12px;font-weight:700;margin-bottom:2px}
+  .workspace-app table.bhyt-rules-table tbody td[data-stt]{display:flex;gap:8px;align-items:baseline;text-align:left;width:auto;min-width:0}
+  .workspace-app table.bhyt-rules-table tbody td[data-stt]::before{margin:0}
+}
