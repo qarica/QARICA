@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { chunkRows, redactIdentifiers } from "./bhyt-file-read";
 import { intervalRuleCode, runIntervalChecks } from "./bhyt-interval-rules";
@@ -61,8 +61,10 @@ describe("mã người bệnh và quy tắc khoảng cách", () => {
     expect(api).toContain("runIntervalChecks"); expect(api).toContain("patient_code");
     expect(readFileSync("src/lib/bhyt-review.ts", "utf8")).toContain("patient_code");
     const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
-    expect(ui).toContain('{tab === "topics" && !deptView ? <BhytTopicsPanel defaultOpen /> : null}'); // thư viện chuyên đề có tab riêng, chỉ cho người quản lý (không cho tài khoản khoa)
-    expect(readFileSync("src/app/api/bhyt-review/topics/route.ts", "utf8")).toContain('"bhyt_review.manage"');
+    // Thư viện chuyên đề đã bỏ (18/12/2026): không còn tab, API hay bảng chuyên đề trong luồng nạp.
+    expect(ui).not.toContain("BhytTopicsPanel"); expect(ui).not.toContain('setTab("topics")');
+    expect(existsSync("src/app/api/bhyt-review/topics/route.ts")).toBe(false);
+    expect(api).not.toContain('from("bhyt_review_topics")');
     expect(readFileSync("supabase/migrations/20261209000011_bhyt_topics_library_v1.sql", "utf8")).toContain("patient_code");
   });
 });
@@ -120,13 +122,3 @@ describe("lọc theo quý, khoa và tổng tiền theo bộ lọc", () => {
   });
 });
 
-describe("danh sách chuyên đề không bị cắt im lặng ở 1.000 dòng", () => {
-  it("API phân trang bằng offset có khóa sắp xếp duy nhất (id) và báo truncated/next_offset; giao diện có nút tải thêm", () => {
-    const api = readFileSync("src/app/api/bhyt-review/topics/route.ts", "utf8");
-    expect(api).toContain('.order("id").range(offset');
-    expect(api).toContain("next_offset"); expect(api).toContain("truncated: offset +");
-    expect(api).not.toContain(".limit(LIST_LIMIT)");
-    const ui = readFileSync("src/components/bhyt-topics-panel.tsx", "utf8");
-    expect(ui).toContain("Tải thêm chuyên đề"); expect(ui).toContain('p.set("offset"');
-  });
-});

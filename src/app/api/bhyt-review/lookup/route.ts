@@ -6,26 +6,25 @@ import { summarizeTender } from "@/lib/bhyt-vtyt-tender";
 import { CATALOG_SELECT, catalogToTenderItem } from "@/lib/bhyt-vtyt-catalog";
 
 // Tra cứu nhanh, CHỈ ĐỌC (bhyt_review.view): không ghi dữ liệu nghiệp vụ nào. Một ô tìm duy nhất, tìm đồng thời trong
-// danh mục kỹ thuật (khoa nào được duyệt), quy tắc ICD, thư viện chuyên đề và các ca đã ghi trong sổ.
+// danh mục kỹ thuật (khoa nào được duyệt), quy tắc ICD và các ca đã ghi trong sổ.
 // Riêng khi tra theo mã người bệnh/mã ca và có kết quả, ghi một dòng nhật ký truy vết (ai tra mã nào, lúc nào) — không ghi nội dung.
 export async function GET(request: Request) {
   const ctx = await bhytApiContext("bhyt_review.view");
   if (!ctx.ok) return ctx.response;
   const q = clean(new URL(request.url).searchParams.get("q")).slice(0, 80);
-  if (q.length < 2) return NextResponse.json({ ok: true, q, techniques: [], rules: [], topics: [], findings: [], vtyt: [] });
+  if (q.length < 2) return NextResponse.json({ ok: true, q, techniques: [], rules: [], findings: [], vtyt: [] });
   const org = ctx.organizationId;
   const needle = `%${q.replace(/[%_\\,()]/g, " ").trim()}%`;
   const key = nameKey(q);
 
-  const [techRes, ruleCodeRes, ruleNameRes, topicRes, findRes, vtytRes] = await Promise.all([
+  const [techRes, ruleCodeRes, ruleNameRes, findRes, vtytRes] = await Promise.all([
     ctx.admin.from("technique_catalog_items").select("id,code,name,group_name").eq("organization_id", org).eq("is_active", true).or(`code.ilike.${needle},name.ilike.${needle}`).order("code").limit(8),
     ctx.admin.from("bhyt_review_rules").select("item_code,item_name,rule_type,icd_prefix,note,basis").eq("organization_id", org).ilike("item_code", needle).limit(40),
     key.length >= 3 ? ctx.admin.from("bhyt_review_rules").select("item_code,item_name,rule_type,icd_prefix,note,basis").eq("organization_id", org).like("item_name_key", `%${key.replace(/[%_\\]/g, " ")}%`).limit(40) : Promise.resolve({ data: [] as any[] }),
-    ctx.admin.from("bhyt_review_topics").select("code,name,group_name,error_type,min_interval_days,legal_basis,payment_basis,deduction_reason").eq("organization_id", org).eq("is_active", true).or(`name.ilike.${needle},code.ilike.${needle}`).limit(6),
     applyFindingFilters(ctx.admin.from("bhyt_review_findings").select((ctx.scope.all ? FINDING_SELECT : FINDING_SELECT.replace(",source_file", "")) + ",source,rule_code,item_code,item_name"), org, new URLSearchParams(), vnToday(), ctx.scope).or(`case_ref.ilike.${needle},patient_code.ilike.${needle},item_code.ilike.${needle}`).order("review_date", { ascending: false }).limit(20),
     ctx.admin.from("bhyt_vtyt_catalog").select(CATALOG_SELECT).eq("organization_id", org).or(`ma_vat_tu.ilike.${needle},ten_vat_tu.ilike.${needle},ma_hieu.ilike.${needle}`).order("ma_vat_tu").order("tu_ngay", { ascending: false }).limit(40),
   ]);
-  for (const r of [techRes, ruleCodeRes, ruleNameRes, topicRes, findRes, vtytRes] as any[]) if (r.error) return NextResponse.json({ error: r.error.message }, { status: 400 });
+  for (const r of [techRes, ruleCodeRes, ruleNameRes, findRes, vtytRes] as any[]) if (r.error) return NextResponse.json({ error: r.error.message }, { status: 400 });
 
   // Khoa được duyệt cho từng kỹ thuật tìm thấy + giá trần theo NQ (qua mã tương đương) nếu có.
   const techniques: any[] = [];
@@ -54,5 +53,5 @@ export async function GET(request: Request) {
   if (byPerson.length) await bhytAudit(ctx.admin, ctx.user.id, org, "BHYT_REVIEW_LOOKUP", null, { query: q, matches: byPerson.length }, "Tra cứu ca theo mã người bệnh/mã ca (chỉ đọc).");
   const today = vnToday();
   const vtyt = ((vtytRes.data ?? []) as any[]).map((r) => summarizeTender(catalogToTenderItem(r), today));
-  return NextResponse.json({ ok: true, q, techniques, rules, topics: topicRes.data ?? [], findings, vtyt });
+  return NextResponse.json({ ok: true, q, techniques, rules, findings, vtyt });
 }

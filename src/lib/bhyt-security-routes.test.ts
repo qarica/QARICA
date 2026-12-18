@@ -32,8 +32,6 @@ const EXPECTED: Record<string, Record<string, Perm>> = {
   "rules/import/route.ts": { POST: "bhyt_review.manage" },
   "rules/route.ts": { GET: "bhyt_review.view", PUT: "bhyt_review.manage" },
   "staff-registrations/route.ts": { GET: "bhyt_review.view", PUT: "bhyt_review.manage" },
-  "topics/route.ts": { GET: "bhyt_review.view", POST: "bhyt_review.manage" },
-  "topic-links/route.ts": { GET: "bhyt_review.view" },
   "vtyt-catalog/route.ts": { GET: "bhyt_review.view", POST: "bhyt_review.manage", DELETE: "bhyt_review.manage" },
 };
 
@@ -133,7 +131,7 @@ describe("BHYT API: tenant (organization) isolation", () => {
   });
 
   it("inserts into bhyt_* tables stamp organization_id from the context", () => {
-    for (const rel of ["batches/route.ts", "route.ts", "limits/route.ts", "topics/route.ts", "reference/route.ts", "vtyt-catalog/route.ts", "staff-registrations/route.ts", "department-codes/route.ts"]) {
+    for (const rel of ["batches/route.ts", "route.ts", "limits/route.ts", "reference/route.ts", "vtyt-catalog/route.ts", "staff-registrations/route.ts", "department-codes/route.ts"]) {
       expect(src(rel), rel).toMatch(/organization_id:\s*(ctx\.organizationId|org)\b/);
     }
   });

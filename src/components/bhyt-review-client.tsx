@@ -12,7 +12,6 @@ import { BATCH_KINDS, BATCH_KIND_LABEL, OBJECT_TYPES, OBJECT_LABEL, batchTitle, 
 import { NOTICE_RULE_LABEL } from "@/lib/bhyt-notice-rules";
 import { DATA_QUALITY_LABEL } from "@/lib/bhyt-data-quality";
 import { BhytRulesPanel } from "@/components/bhyt-rules-panel";
-import { BhytTopicsPanel } from "@/components/bhyt-topics-panel";
 import { RULE_LABEL } from "@/lib/bhyt-rule-labels";
 import { INPATIENT_RULE_LABEL } from "@/lib/bhyt-inpatient-rules";
 import { DVKT_RULE_CODES } from "@/lib/bhyt-dvkt-rules";
@@ -24,7 +23,6 @@ import { BhytVtytCatalogPanel } from "@/components/bhyt-vtyt-catalog-panel";
 import { BhytDepartmentCodesPanel } from "@/components/bhyt-department-codes-panel";
 import { BhytStaffRegistrationPanel } from "@/components/bhyt-staff-registration-panel";
 import { BhytDashboardPanel } from "@/components/bhyt-dashboard-panel";
-import { parseTopicSheets, type TopicDraft } from "@/lib/bhyt-topics";
 import { mergeCoverage, mergeRisk, newCoverageAgg, newRiskAgg, type CoverageAgg, type RiskAgg } from "@/lib/bhyt-coverage";
 import type { CrossIndexEntry } from "@/lib/bhyt-cross-partition";
 import { BhytRunReportPanel } from "@/components/bhyt-run-report-panel";
@@ -112,7 +110,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [importLabel, setImportLabel] = useState("");
   const [importPeriod, setImportPeriod] = useState("");
   const [importObject, setImportObject] = useState("");
-  const [tab, setTab] = useState<"ledger" | "lookup" | "report" | "dashboard" | "rules" | "topics" | "config">("ledger");
+  const [tab, setTab] = useState<"ledger" | "lookup" | "report" | "dashboard" | "rules" | "config">("ledger");
   const [today, setToday] = useState<Today | null>(null);
   const [detected, setDetected] = useState<FileKind | null>(null);
   const [q, setQ] = useState("");
@@ -126,7 +124,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [handle, setHandle] = useState<{ row: Row; rows: Row[]; status: FindingStatus; note: string } | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [progress, setProgress] = useState("");
-  const [pending, setPending] = useState<{ kind: "TOPICS"; topics: TopicDraft[]; fileName: string } | { kind: "RULES" } | null>(null);
+  const [pending, setPending] = useState<{ kind: "RULES" } | null>(null);
   const [rulesText, setRulesText] = useState<string | null>(null);
   const [localReview, setLocalReview] = useState<{ xml: { sheet: number; report: ReturnType<typeof inspectSheet> }[] } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -178,14 +176,14 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       // Kết quả kiểm tra trường XML của lô (chỉ số đếm; kiểm tra chạy tại trình duyệt vì bảng XML có dữ liệu định danh) — lưu cùng báo cáo phạm vi khi ghi vào sổ.
       const xmlSummary = mode === "commit" ? summarizeXmlInspection(sheets.map(({ sheet, rows }) => { const id = sheetTable(sheet) || (sheets.length === 1 ? sheetTable(file.name) : ""); return id ? inspectSheet(id, rows) : null; })) : null;
       if (mode === "commit" && (kind === "LINES")) { const err = importFieldsError(); if (err) throw new Error(err); }
-      if (kind === "TOPICS") { await handleTopics(sheets, file.name, mode); return; }
+      if (kind === "TOPICS") throw new Error("Đây là file thư viện chuyên đề. QARICA đã bỏ thư viện chuyên đề nên không nạp file này; file dòng HIS cần cột Mã ca/Mã liên kết và Mã dịch vụ.");
       if (kind === "RULES") { setProgress(""); await importRules(mode, file); setBusy(false); return; }
       if (mode === "preview") {
         const xml = sheets.map(({ sheet, rows }, i) => { const id = sheetTable(sheet) || (sheets.length === 1 ? sheetTable(file.name) : ""); return { sheet: i + 1, report: id ? inspectSheet(id, rows) : null }; });
         setLocalReview({ xml });
         if (kind === "UNKNOWN" && xml.some(x => x.report)) { setProgress(""); setBusy(false); setMsg({ tone: "success", text: "Đã kiểm tra cấu trúc XML; file không có dòng chi phí nhận diện được nên chưa chạy quy tắc thanh toán." }); return; }
       }
-      if (kind === "UNKNOWN") throw new Error("Không nhận ra loại file. File dòng HIS cần cột Mã ca/Mã liên kết và Mã dịch vụ; file chuyên đề cần cột Tên chuyên đề; file quy tắc cần cột tên DVKT và ICD.");
+      if (kind === "UNKNOWN") throw new Error("Không nhận ra loại file. File dòng HIS cần cột Mã ca/Mã liên kết và Mã dịch vụ; file quy tắc cần cột tên DVKT và ICD.");
       // Mọi sheet là bảng dòng dịch vụ đều được rà soát. File nhiều sheet: ghép thông tin ca (XML1) theo MA_LK và gộp các sheet chi phí (XML2, XML3…)
       // thành một bảng để quy tắc theo ca thấy đủ thuốc + DVKT của ca; mỗi dòng vẫn giữ vị trí sheet/dòng gốc (__SRC_ROW) cho sổ và file giải trình.
       // File chia chuyên đề (cùng dòng ở nhiều sheet) thì vẫn rà riêng từng sheet như cũ.
@@ -252,23 +250,6 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       setMsg({ tone: "error", text: mode === "commit" && done > 0 ? `${e.message} Đã ghi xong ${done} phần trước đó; nhập lại cùng file là an toàn (ca đã có được giữ nguyên, không tạo trùng).` : e.message });
       if (mode === "commit" && done > 0) await load();
     }
-    setBusy(false);
-  }
-  async function handleTopics(sheets: { sheet: string; rows: unknown[][] }[], fileName: string, mode: "preview" | "commit") {
-    const parsed = pending?.kind === "TOPICS" && mode === "commit" ? pending : { topics: parseTopicSheets(sheets.map((x) => ({ name: x.sheet, rows: x.rows })), fileName.replace(/\.[^.]+$/, "")).topics, fileName };
-    setProgress("");
-    if (mode === "preview") {
-      setPending({ kind: "TOPICS", topics: parsed.topics, fileName });
-      setMsg({ tone: "success", text: `Nhận diện: file thư viện chuyên đề, ${parsed.topics.length} chuyên đề (${parsed.topics.filter((t) => t.min_interval_days).length} có số ngày tối thiểu giữa các lần, ${parsed.topics.filter((t) => t.cost_codes.length).length} có mã chi phí). Bấm “Nạp” để lưu.` });
-      setBusy(false); return;
-    }
-    let added = 0, updated = 0;
-    for (let i = 0; i < parsed.topics.length; i += 300) {
-      const j = await call("/api/bhyt-review/topics", "POST", { topics: parsed.topics.slice(i, i + 300), source_ref: fileName });
-      added += j.added ?? 0; updated += j.updated ?? 0;
-    }
-    setMsg({ tone: "success", text: `Đã nạp ${parsed.topics.length} chuyên đề: thêm mới ${added}, cập nhật ${updated}.` });
-    setPending(null); if (fileRef.current) fileRef.current.value = "";
     setBusy(false);
   }
   async function deleteBatch() {
@@ -540,14 +521,11 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         <button type="button" role="tab" aria-selected={tab === "lookup"} className={tab === "lookup" ? "active" : ""} onClick={() => setTab("lookup")}>Tra cứu</button>
         <button type="button" role="tab" aria-selected={tab === "dashboard" || tab === "report"} className={tab === "dashboard" || tab === "report" ? "active" : ""} onClick={() => setTab("dashboard")}>Tổng hợp cho quản lý</button>
         <button type="button" role="tab" aria-selected={tab === "rules"} className={tab === "rules" ? "active" : ""} onClick={() => setTab("rules")}>Quy tắc</button>
-        {/* Thư viện chuyên đề tách tab riêng: trước nằm gập dưới cuối danh sách quy tắc, trên điện thoại gần như không thấy. */}
-        <button type="button" role="tab" aria-selected={tab === "topics"} className={tab === "topics" ? "active" : ""} onClick={() => setTab("topics")}>Chuyên đề</button>
         {/* Cấu hình dùng chung tách tab riêng: trước nằm dưới danh sách quy tắc dài, phải cuộn rất xa mới thấy. */}
         {canManage ? <button type="button" role="tab" aria-selected={tab === "config"} className={tab === "config" ? "active" : ""} onClick={() => setTab("config")}>Cấu hình</button> : null}
       </nav>}
       {!canManage && canRespond ? <p className="scope-note">Bạn chỉ thấy các ca phòng QLCL/BHYT đã gửi về khoa của bạn. Bấm “Trả lời” để giải trình hoặc báo đã điều chỉnh; phòng QLCL/BHYT sẽ xem xét và đóng ca.</p> : null}
       {tab === "rules" ? <BhytRulesPanel canManage={canManage} editable /> : null}
-      {tab === "topics" && !deptView ? <BhytTopicsPanel defaultOpen /> : null}
       {tab === "lookup" ? <BhytLookupPanel /> : null}
       {tab === "dashboard" && !deptView ? <><div className="tc-kpis">{kpis.map((k) => <div className="tc-kpi" key={k.label}><span>{k.label}</span><strong>{k.value}</strong></div>)}</div><p className="tiny muted">Số chung toàn viện, không đổi theo bộ lọc. Tiền xuất toán chốt theo file BHXH gửi sau giám định.</p></> : null}
       {tab === "dashboard" && canManage && !deptView ? <details className="tc-details panel"><summary>Ghi nhận xuất toán theo file BHXH sau giám định</summary>
@@ -626,7 +604,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         <section className="panel">
           <div className="panel-head"><h2>Nhận file BHXH</h2></div>
           <div className="panel-body">
-            <p className="scope-note">Chỉ cần chọn một file, hệ thống tự nhận diện: file dòng dịch vụ xuất từ HIS (rà soát tự động), file thư viện chuyên đề, hoặc file quy tắc chẩn đoán. Với file HIS (.xlsx/.csv), cần có cột mã ca/mã HSBA, khoa, ICD, mã dịch vụ/thuốc/VTYT, số lượng, đơn giá, thành tiền, ngày. <strong>Không đưa họ tên, ngày sinh, CCCD</strong> (trình duyệt tự bỏ các cột này); mã người bệnh (MA_BN) được giữ để dò lại trên HIS và nối các lần khám cho quy tắc khoảng cách. Dòng dữ liệu gốc không được lưu, chỉ lưu các ca nghi sai lệch.</p>
+            <p className="scope-note">Chỉ cần chọn một file, hệ thống tự nhận diện: file dòng dịch vụ xuất từ HIS (rà soát tự động) hoặc file quy tắc chẩn đoán. Với file HIS (.xlsx/.csv), cần có cột mã ca/mã HSBA, khoa, ICD, mã dịch vụ/thuốc/VTYT, số lượng, đơn giá, thành tiền, ngày. <strong>Không đưa họ tên, ngày sinh, CCCD</strong> (trình duyệt tự bỏ các cột này); mã người bệnh (MA_BN) được giữ để dò lại trên HIS và nối các lần khám cho quy tắc khoảng cách. Dòng dữ liệu gốc không được lưu, chỉ lưu các ca nghi sai lệch.</p>
             <div className="form-grid two">
               <label><span>Loại nhập (bắt buộc khi ghi)</span><select value={importKind} onChange={(e) => setImportKind(e.target.value)} aria-label="Loại nhập"><option value="">Chọn loại…</option>{IMPORT_KINDS.map((k) => <option key={k} value={k}>{IMPORT_KIND_LABEL[k]}</option>)}</select></label>
               <label><span>Tên lô (bắt buộc khi ghi)</span><input value={importLabel} onChange={(e) => setImportLabel(e.target.value)} placeholder="Ví dụ: Giám định quý 3/2026" aria-label="Tên lô" /></label>
@@ -643,7 +621,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
             <div className="tc-actions">
               <input ref={fileRef} type="file" accept=".xlsx,.csv,.tsv,.txt" aria-label="Chọn file để nhập" onChange={(e) => { setLocalReview(null); setPreview(null); setPending(null); setDetected(null); const n = e.target.files?.[0]?.name; if (n && !importLabel.trim()) setImportLabel(n.replace(/\.[^.]+$/, "")); }} />
               <button type="button" className="button secondary" disabled={busy} onClick={() => runImport("preview")}>Kiểm tra thử</button>
-              {pending ? <button type="button" className="button primary" disabled={busy} onClick={() => runImport("commit")}>{pending.kind === "TOPICS" ? `Nạp ${pending.topics.length} chuyên đề` : "Nạp quy tắc chẩn đoán"}</button> : null}
+              {pending ? <button type="button" className="button primary" disabled={busy} onClick={() => runImport("commit")}>Nạp quy tắc chẩn đoán</button> : null}
               {preview && !preview.sample ? null : preview ? <button type="button" className="button primary" disabled={busy || !(preview.new_findings ?? preview.findings)} onClick={() => runImport("commit")}>{preview.flagged_lines !== undefined ? `Ghi ${preview.flagged_lines.toLocaleString("vi-VN")} dòng có phát hiện vào sổ` : `Ghi ${preview.new_findings ?? preview.findings} ca từ file vào sổ`}</button> : null}
             </div>
 
