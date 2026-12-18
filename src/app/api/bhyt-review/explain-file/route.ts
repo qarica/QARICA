@@ -15,8 +15,11 @@ export async function GET(request: Request) {
   if (!batch) return NextResponse.json({ error: "Không tìm thấy lô." }, { status: 404 });
   const sp = new URLSearchParams({ batch_id: batchId });
   try {
-    const findings = await fetchAllRows<any>("nội dung giải trình của lô", (x, y) => applyFindingFilters(ctx.admin.from("bhyt_review_findings").select("id,line_id,case_ref,item_code,status,resolution_note"), ctx.organizationId, sp, vnToday(), ctx.scope).order("id").range(x, y));
-    return NextResponse.json({ batch: { id: batch.id, label: batch.label, source_file: ctx.scope.all ? batch.source_file : null }, findings: findings.map((f) => ({ line_id: f.line_id, case_ref: f.case_ref, item_code: f.item_code, status: f.status, resolution_note: f.resolution_note })) });
+    // Lựa chọn xuất toán (refund_decision) chỉ có sau migration 20261218000001; chưa có → bỏ cột đó (cột "Xuất toán" để trống).
+    const load = (cols: string) => fetchAllRows<any>("nội dung giải trình của lô", (x, y) => applyFindingFilters(ctx.admin.from("bhyt_review_findings").select(cols), ctx.organizationId, sp, vnToday(), ctx.scope).order("id").range(x, y));
+    let findings: any[];
+    try { findings = await load("id,line_id,case_ref,item_code,status,resolution_note,rule_code,source_file,refund_decision"); } catch { findings = await load("id,line_id,case_ref,item_code,status,resolution_note,rule_code,source_file"); }
+    return NextResponse.json({ batch: { id: batch.id, label: batch.label, source_file: ctx.scope.all ? batch.source_file : null }, findings: findings.map((f) => ({ line_id: f.line_id, case_ref: f.case_ref, item_code: f.item_code, status: f.status, resolution_note: f.resolution_note, rule_code: f.rule_code ?? null, source_file: f.source_file ?? null, refund_decision: f.refund_decision ?? null })) });
   } catch {
     return NextResponse.json({ error: "Không tải được nội dung giải trình." }, { status: 503 });
   }

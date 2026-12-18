@@ -28,4 +28,10 @@ describe("KT251 giường nằm ghép", () => {
     expect(p.lines[0].refused_amount).toBe(120000);
     expect(p.lines[0].amount).toBe(500000);
   });
+  it("cột “Số tiền xuất toán” của file BHXH (xuất toán một phần) là tiền dòng; cột “Xuất toán” chữ của QARICA không bị nhận nhầm", () => {
+    const rows = [["MA_LK", "MA_BN", "MA_CP", "NGAY_YL", "THANH_TIEN_BH", "Số tiền xuất toán", "Xuất toán"], ["LK1", "BN1", "G01", "2026-07-01", 500000, 200000, "Đồng ý xuất toán"]];
+    const p = parseKt251(rows);
+    expect(p.lines[0].refused_amount).toBe(200000);
+    expect(p.lines[0].amount).toBe(500000);
+  });
 });

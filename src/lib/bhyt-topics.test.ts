@@ -100,8 +100,8 @@ describe("kỹ thuật cận lâm sàng xét theo khoa thực hiện XML3, khôn
 });
 
 describe("ca đã đóng mặc định được ẩn", () => {
-  it("UI mặc định NOT_CLOSED, API loại CLOSED, vẫn xem được tất cả", () => {
-    expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain('useState("NOT_CLOSED")');
+  it("UI mặc định NOT_CLOSED (tài khoản khoa), API loại CLOSED, vẫn xem được tất cả", () => {
+    expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain('useState(canManage ? "" : "NOT_CLOSED")');
     const api = readFileSync("src/lib/bhyt-review.ts", "utf8");
     expect(api).toContain('neq("status", "CLOSED")'); expect(api).toContain('eq("status", statusFilter)');
   });

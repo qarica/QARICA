@@ -3,7 +3,7 @@ import { strFromU8, unzipSync } from "fflate";
 import writeXlsxFile from "write-excel-file/node";
 import readXlsxFile from "read-excel-file/node";
 const sheetOf = async (buf: Uint8Array, name: string) => ((await readXlsxFile(Buffer.from(buf))) as unknown as { sheet: string; data: unknown[][] }[]).find((x) => x.sheet === name)!.data;
-import { appendColumnToSheetXml, appendExplainColumn, checkAgainstFile, colIndex, colLetters, explainLines, sheetRowOfLineId } from "./bhyt-explain-file";
+import { appendColumnToSheetXml, appendExplainColumn, checkAgainstFile, colIndex, colLetters, explainLines, ERRORS_COLUMN_TITLE, REFUND_COLUMN_TITLE, refundFileLines, sheetRowOfLineId } from "./bhyt-explain-file";
 
 async function workbook(): Promise<Uint8Array> {
   const cell = (value: string | number) => ({ value });
@@ -85,5 +85,54 @@ describe("thêm cột giải trình vào file BHXH", () => {
     const out = appendColumnToSheetXml(xml, 1, new Map());
     expect(out).toContain(`<cols><col min="1" max="16384" width="9"/></cols>`);
     expect(out).toContain(`<c r="B1" t="inlineStr">`);
+  });
+});
+
+describe("file gốc kèm lỗi và xuất toán", () => {
+  const title = (f: { rule_code?: string | null }) => ({ R1: "Chỉ định không phù hợp ICD", R2: "Trùng dịch vụ trong ngày" } as Record<string, string>)[f.rule_code ?? ""] ?? "";
+  it("gom lỗi theo dòng, đánh số khi nhiều lỗi, lấy lựa chọn của dòng", () => {
+    const { lines, unmapped } = refundFileLines([
+      { line_id: "R0.3-a", case_ref: "LK001", item_code: "18.0001", resolution_note: null, rule_code: "R1", refund_decision: "AGREE" },
+      { line_id: "R0.3-a", case_ref: "LK001", item_code: "18.0001", resolution_note: null, rule_code: "R2", refund_decision: "AGREE" },
+      { line_id: "R0.5-b", case_ref: "LK003", item_code: "18.0003", resolution_note: null, rule_code: "R1", refund_decision: null },
+      { line_id: "R0.4-c", case_ref: "LK002", item_code: "18.0002", resolution_note: null, rule_code: "R2", refund_decision: "DISAGREE" },
+      { line_id: null, case_ref: "LK009", item_code: null, resolution_note: null, rule_code: "R1", refund_decision: "AGREE" },
+    ], title);
+    expect(unmapped).toBe(1);
+    expect(lines.map((l) => [l.row, l.text, l.decision])).toEqual([
+      [3, "1) Chỉ định không phù hợp ICD; 2) Trùng dịch vụ trong ngày", "Đồng ý xuất toán"],
+      [4, "Trùng dịch vụ trong ngày", "Không đồng ý xuất toán"],
+      [5, "Chỉ định không phù hợp ICD", ""],
+    ]);
+  });
+  it("lựa chọn lệch nhau trong một dòng (dữ liệu cũ) thì để trống", () => {
+    const { lines } = refundFileLines([
+      { line_id: "R0.3-a", case_ref: "LK001", item_code: "18.0001", resolution_note: null, rule_code: "R1", refund_decision: "AGREE" },
+      { line_id: "R0.3-a", case_ref: "LK001", item_code: "18.0001", resolution_note: null, rule_code: "R2", refund_decision: null },
+    ], title);
+    expect(lines[0].decision).toBe("");
+  });
+  it("thêm đúng 2 cột cuối bảng, giữ nguyên mọi ô và thứ tự dòng", async () => {
+    const src = await workbook();
+    const before = await sheetOf(src, "Chỉ định");
+    const { lines } = refundFileLines([
+      { line_id: "R0.3-a", case_ref: "LK001", item_code: "18.0001", resolution_note: null, rule_code: "R1", refund_decision: "AGREE" },
+      { line_id: "R0.5-b", case_ref: "LK003", item_code: "18.0003", resolution_note: null, rule_code: "R2", refund_decision: "DISAGREE" },
+    ], title);
+    const { matched } = checkAgainstFile(lines, [before]);
+    expect(matched.map((l) => l.decision)).toEqual(["Đồng ý xuất toán", "Không đồng ý xuất toán"]);
+    let out = appendExplainColumn(src, [{ name: "Chỉ định", header: 2, notes: new Map(matched.map((l) => [l.row, l.text])) }], ERRORS_COLUMN_TITLE);
+    out = appendExplainColumn(out, [{ name: "Chỉ định", header: 2, notes: new Map(matched.map((l) => [l.row, l.decision])) }], REFUND_COLUMN_TITLE);
+    const after = await sheetOf(out, "Chỉ định");
+    expect(after.length).toBe(before.length);
+    after.forEach((r, i) => expect(r.slice(0, 4)).toEqual(before[i].slice(0, 4)));
+    expect(after.map((r) => [r[4] ?? null, r[5] ?? null])).toEqual([
+      [null, null],
+      ["Lỗi QARICA bắt", "Xuất toán"],
+      ["Chỉ định không phù hợp ICD", "Đồng ý xuất toán"],
+      [null, null],
+      ["Trùng dịch vụ trong ngày", "Không đồng ý xuất toán"],
+    ]);
+    expect(await sheetOf(out, "Thuốc")).toEqual(await sheetOf(src, "Thuốc"));
   });
 });

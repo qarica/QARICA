@@ -379,7 +379,8 @@ describe("Rà soát chi phí BHYT: trạng thái theo nguồn của ca", () => {
     expect(fs.readFileSync("src/app/api/bhyt-review/[id]/route.ts", "utf8")).toContain("validateStatusForSource(statusSourceOf(kind)");
     const bulk = fs.readFileSync("src/app/api/bhyt-review/bulk/route.ts", "utf8");
     expect(bulk).toContain("skipped_by_source"); expect(bulk).toContain("restricted.has(r.batch_id)");
-    expect(fs.readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain("ALLOWED_STATUSES[rowSource(handle.row)]");
+    // Màn rà soát không còn hộp đổi trạng thái của quản lý (luồng xuất toán 18/12/2026): khoa chỉ trả lời theo nguồn của ca.
+    expect(fs.readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain('rowSource(respond.row) === "official"');
   });
 });
 

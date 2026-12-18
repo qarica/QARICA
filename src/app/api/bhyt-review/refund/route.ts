@@ -1,0 +1,95 @@
+import { NextResponse } from "next/server";
+import { fetchAllRows } from "@/lib/bhyt-async";
+import { clean } from "@/lib/bhyt-review";
+import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
+import { groupByLine, lineKeyOf } from "@/lib/bhyt-line-groups";
+import { approveBlocker, decideBlocker, isRefundDecision, refundSummary, type RefundRow } from "@/lib/bhyt-refund";
+
+// Luồng xuất toán: chọn Đồng ý / Không đồng ý xuất toán cho từng DÒNG file gốc, duyệt cả lô (chốt tiền), mở lại lô.
+//  DECIDE        { batch_id, finding_ids, decision: AGREE | DISAGREE | null } — áp cho CẢ dòng chứa các phát hiện đó (mọi quy tắc trên dòng).
+//  DECIDE_REST   { batch_id, decision, dry } — chọn cho mọi dòng CHƯA chọn của lô (mặc định chỉ đếm; ghi khi dry === false).
+//  APPROVE       { batch_id } — duyệt lô khi mọi dòng đã chọn: khóa lô, chốt tiền xuất toán = tổng tiền dòng Đồng ý.
+//  REOPEN        { batch_id } — mở lại lô đã duyệt để chỉnh (bỏ số đã chốt; lựa chọn trên dòng giữ nguyên).
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const NEEDS_DB = "Cần cập nhật cơ sở dữ liệu cho luồng xuất toán trước khi dùng chức năng này.";
+
+export async function POST(request: Request) {
+  const ctx = await bhytApiContext("bhyt_review.manage");
+  if (!ctx.ok) return ctx.response;
+  if (!ctx.scope.all) return NextResponse.json({ error: "Cần phạm vi quản lý toàn viện." }, { status: 403 });
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== "object") return NextResponse.json({ error: "Nội dung không hợp lệ." }, { status: 400 });
+  const action = clean(body.action);
+  const batchId = clean(body.batch_id);
+  if (!UUID.test(batchId)) return NextResponse.json({ error: "Chọn một lô (file) trước." }, { status: 400 });
+  const { data: batch, error: batchError } = await ctx.admin.from("bhyt_import_batches").select("id,kind,label,refund_approved_at,refund_approved_amount,refund_approved_lines").eq("id", batchId).eq("organization_id", ctx.organizationId).maybeSingle();
+  if (batchError) return NextResponse.json({ error: NEEDS_DB }, { status: 503 });
+  if (!batch) return NextResponse.json({ error: "Không tìm thấy lô." }, { status: 404 });
+
+  let rows: (RefundRow & { id: string })[];
+  try {
+    rows = await fetchAllRows<any>("dòng của lô", (x, y) => ctx.admin.from("bhyt_review_findings").select("id,batch_id,line_id,case_ref,item_code,review_date,source_row_no,refund_decision,line_amount,amount_at_risk").eq("organization_id", ctx.organizationId).eq("batch_id", batchId).order("id").range(x, y));
+  } catch { return NextResponse.json({ error: NEEDS_DB }, { status: 503 }); }
+  const now = new Date().toISOString();
+
+  const setDecision = async (ids: string[], decision: string | null) => {
+    for (let i = 0; i < ids.length; i += 200) {
+      const { error } = await ctx.admin.from("bhyt_review_findings").update({ refund_decision: decision, refund_decided_by: decision ? ctx.user.id : null, refund_decided_at: decision ? now : null, updated_by: ctx.user.id, updated_at: now }).eq("organization_id", ctx.organizationId).eq("batch_id", batchId).in("id", ids.slice(i, i + 200));
+      if (error) return error.message;
+    }
+    return null;
+  };
+
+  if (action === "DECIDE") {
+    const blocked = decideBlocker(batch.kind, batch.refund_approved_at);
+    if (blocked) return NextResponse.json({ error: blocked }, { status: 409 });
+    const decision = body.decision === null ? null : isRefundDecision(body.decision) ? body.decision : undefined;
+    if (decision === undefined) return NextResponse.json({ error: "Lựa chọn không hợp lệ." }, { status: 400 });
+    const wanted = new Set((Array.isArray(body.finding_ids) ? body.finding_ids : []).map(String).filter((x: string) => UUID.test(x)).slice(0, 500));
+    if (!wanted.size) return NextResponse.json({ error: "Chọn dòng cần ghi." }, { status: 400 });
+    // Mở rộng ra cả dòng: lựa chọn là của dòng chi phí, không phải của từng quy tắc.
+    const keys = new Set(rows.filter((r) => wanted.has(r.id)).map((r) => lineKeyOf(r)));
+    if (!keys.size) return NextResponse.json({ error: "Dòng không thuộc lô này." }, { status: 400 });
+    const ids = rows.filter((r) => keys.has(lineKeyOf(r))).map((r) => r.id);
+    const err = await setDecision(ids, decision);
+    if (err) return NextResponse.json({ error: err }, { status: 400 });
+    await bhytAudit(ctx.admin, ctx.user.id, batchId, "BHYT_REFUND_DECIDE", null, { decision, lines: keys.size, finding_ids: ids }, "Chọn xuất toán cho dòng của lô.");
+    const after = rows.map((r) => (keys.has(lineKeyOf(r)) ? { ...r, refund_decision: decision } : r));
+    return NextResponse.json({ ok: true, lines: keys.size, findings: ids.length, summary: refundSummary(after) });
+  }
+
+  if (action === "DECIDE_REST") {
+    const blocked = decideBlocker(batch.kind, batch.refund_approved_at);
+    if (blocked) return NextResponse.json({ error: blocked }, { status: 409 });
+    if (!isRefundDecision(body.decision)) return NextResponse.json({ error: "Lựa chọn không hợp lệ." }, { status: 400 });
+    const rest = groupByLine(rows).filter((g) => !g.rows.every((r) => r.refund_decision === g.rows[0].refund_decision && (r.refund_decision === "AGREE" || r.refund_decision === "DISAGREE")));
+    const ids = rest.flatMap((g) => g.rows.map((r) => r.id));
+    if (body.dry !== false) return NextResponse.json({ ok: true, dry: true, lines: rest.length });
+    const err = await setDecision(ids, body.decision);
+    if (err) return NextResponse.json({ error: err }, { status: 400 });
+    await bhytAudit(ctx.admin, ctx.user.id, batchId, "BHYT_REFUND_DECIDE_REST", null, { decision: body.decision, lines: rest.length, finding_ids: ids }, "Chọn xuất toán cho mọi dòng chưa chọn của lô.");
+    const idSet = new Set(ids);
+    return NextResponse.json({ ok: true, lines: rest.length, summary: refundSummary(rows.map((r) => (idSet.has(r.id) ? { ...r, refund_decision: body.decision } : r))) });
+  }
+
+  if (action === "APPROVE") {
+    const s = refundSummary(rows);
+    const blocked = approveBlocker(batch.kind, batch.refund_approved_at, s);
+    if (blocked) return NextResponse.json({ error: blocked, summary: s }, { status: 409 });
+    const { data: updated, error } = await ctx.admin.from("bhyt_import_batches").update({ refund_approved_at: now, refund_approved_by: ctx.user.id, refund_approved_amount: s.agree_amount, refund_approved_lines: s.agree_lines }).eq("id", batchId).eq("organization_id", ctx.organizationId).is("refund_approved_at", null).select("id");
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    if (!updated?.length) return NextResponse.json({ error: "Lô vừa được người khác duyệt. Tải lại trang." }, { status: 409 });
+    await bhytAudit(ctx.admin, ctx.user.id, batchId, "BHYT_REFUND_APPROVE", null, { label: batch.label, ...s }, "Duyệt lô: chốt tiền xuất toán.");
+    return NextResponse.json({ ok: true, summary: s, approved_at: now });
+  }
+
+  if (action === "REOPEN") {
+    if (!batch.refund_approved_at) return NextResponse.json({ error: "Lô chưa duyệt." }, { status: 409 });
+    const { error } = await ctx.admin.from("bhyt_import_batches").update({ refund_approved_at: null, refund_approved_by: null, refund_approved_amount: null, refund_approved_lines: null }).eq("id", batchId).eq("organization_id", ctx.organizationId);
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    await bhytAudit(ctx.admin, ctx.user.id, batchId, "BHYT_REFUND_REOPEN", { approved_at: batch.refund_approved_at, amount: batch.refund_approved_amount, lines: batch.refund_approved_lines }, null, "Mở lại lô đã duyệt để chỉnh.");
+    return NextResponse.json({ ok: true });
+  }
+
+  return NextResponse.json({ error: "Thao tác không hợp lệ." }, { status: 400 });
+}

@@ -33,10 +33,39 @@ export function explainLines(findings: ExplainFinding[]): { lines: ExplainLine[]
   return { lines, unmapped };
 }
 
+/** Luồng xuất toán (18/12/2026): file tải về là chính file đã nhập, thêm hai cột cuối bảng: lỗi phần mềm bắt và lựa chọn xuất toán. */
+export const ERRORS_COLUMN_TITLE = "Lỗi QARICA bắt";
+export const REFUND_COLUMN_TITLE = "Xuất toán";
+export type RefundFileFinding = ExplainFinding & { rule_code?: string | null; refund_decision?: string | null };
+export type RefundFileLine = ExplainLine & { decision: string };
+const DECISION_TEXT: Record<string, string> = { AGREE: "Đồng ý xuất toán", DISAGREE: "Không đồng ý xuất toán" };
+
+/** Gom theo dòng file gốc: `text` = các lỗi của dòng (đánh số khi nhiều), `decision` = lựa chọn của dòng (trống nếu chưa chọn). */
+export function refundFileLines(findings: RefundFileFinding[], titleOf: (f: RefundFileFinding) => string): { lines: RefundFileLine[]; unmapped: number } {
+  const by = new Map<string, { sheet: number; row: number; case_ref: string; item_code: string; findings: number; titles: string[]; decisions: Set<string> }>();
+  let unmapped = 0;
+  for (const f of findings) {
+    const pos = sheetRowOfLineId(f.line_id);
+    if (!pos) { unmapped++; continue; }
+    const k = `${pos.sheet}.${pos.row}`;
+    const e = by.get(k) ?? { ...pos, case_ref: String(f.case_ref ?? ""), item_code: String(f.item_code ?? ""), findings: 0, titles: [], decisions: new Set<string>() };
+    e.findings++;
+    const t = titleOf(f).trim();
+    if (t && !e.titles.includes(t)) e.titles.push(t);
+    e.decisions.add(f.refund_decision ?? "");
+    by.set(k, e);
+  }
+  const lines = [...by.values()].sort((a, b) => a.sheet - b.sheet || a.row - b.row).map(({ titles, decisions, ...e }) => {
+    const [only] = decisions.size === 1 ? [...decisions] : [""];
+    return { ...e, text: titles.length > 1 ? titles.map((n, i) => `${i + 1}) ${n}`).join("; ") : titles[0] ?? "", decision: DECISION_TEXT[only] ?? "" };
+  });
+  return { lines, unmapped };
+}
+
 const norm = (v: unknown) => String(v ?? "").trim().toLowerCase();
 /** Đối chiếu file anh chọn với lô: dòng phải còn đúng vị trí và có cùng mã ca (và mã dịch vụ nếu tìm thấy ô đó). */
-export function checkAgainstFile(lines: ExplainLine[], sheets: unknown[][][]): { matched: ExplainLine[]; mismatched: ExplainLine[] } {
-  const matched: ExplainLine[] = [], mismatched: ExplainLine[] = [];
+export function checkAgainstFile<T extends ExplainLine>(lines: T[], sheets: unknown[][][]): { matched: T[]; mismatched: T[] } {
+  const matched: T[] = [], mismatched: T[] = [];
   for (const l of lines) {
     const r = sheets[l.sheet]?.[l.row - 1];
     const cells = (r ?? []).map(norm);

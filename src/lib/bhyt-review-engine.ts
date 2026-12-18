@@ -176,7 +176,7 @@ export const LINE_ALIASES: Record<Exclude<keyof ReviewLine, "service_code_column
   other_source: ["t nguonkhac"],
   amount: ["thanh tien bh", "thanh tien bhyt", "thanh tien", "thanh tien bv", "tong tien"],
   hospital_amount: ["thanh tien bv"], // SAU `amount`: file chỉ có THANH_TIEN_BV thì `amount` lấy cột đó, `hospital_amount` để trống (không dùng một cột cho hai khái niệm)
-  refused_amount: ["t kiem tra bhyt", "tien kiem tra bhyt", "tien bhyt tu choi", "so tien tu choi"],
+  refused_amount: ["t kiem tra bhyt", "tien kiem tra bhyt", "tien bhyt tu choi", "so tien tu choi", "so tien xuat toan", "tien xuat toan"], // tiền BHXH xuất toán của dòng (có thể chỉ một phần)
   ordering_staff: ["ma bac si", "ma bs chi dinh", "bac si chi dinh", "ma cchn bac si"],
   performing_staff: ["ma nguoi thuc hien", "ma bsi thuc hien", "ma bs thuc hien", "nguoi thuc hien", "bac si thuc hien"],
   order_date: ["ngay chi dinh", "ngay y lenh", "ngay yl", "ngay su dung", "ngay"],
