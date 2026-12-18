@@ -254,9 +254,10 @@ async function handlePost(request: Request) {
   const evidenceRec = new EvidenceRecorder();
   const xmlDrafts = runXmlStandardChecks(xmlExtras, { basicSalary, standard: String(param("xml_standard") ?? "") === "3556" ? "3556" : "3176" }, evidenceRec);
   const lineCodes = [...new Set(normLines.map((l) => l.item_code.trim()).filter(Boolean))];
-  // Bốn nguồn độc lập (chuyên đề, hồ sơ hành nghề, danh mục tham chiếu, danh mục thầu theo mã) tải cùng lúc thay vì nối đuôi.
-  const [topicRows, creds, refItems, tenderParts] = await Promise.all([
-    fetchAllRows<any>("chuyên đề rà soát", (x, y) => ctx.admin.from("bhyt_review_topics").select("code,name,error_type,cost_codes,min_interval_days").eq("organization_id", org).eq("is_active", true).order("id").range(x, y)),
+  // Thư viện chuyên đề đã bỏ khỏi QARICA (18/12/2026): quy tắc khoảng cách chỉ chạy theo cấu hình trong mã (LAB_INTERVAL_*, CDHA_INTERVAL_*, VBHN 17).
+  const topicRows: never[] = [];
+  // Ba nguồn độc lập (hồ sơ hành nghề, danh mục tham chiếu, danh mục thầu theo mã) tải cùng lúc thay vì nối đuôi.
+  const [creds, refItems, tenderParts] = await Promise.all([
     fetchAllRows<any>("danh mục hồ sơ hành nghề", (x, y) => ctx.admin.from("practitioner_credentials").select("id,license_number,license_expiry_date").eq("organization_id", org).not("license_number", "is", null).order("id").range(x, y)),
     loadReferenceItems(ctx.admin, org),
     mapLimit(chunks(lineCodes, 200), DB_CONCURRENCY, (part) => fetchAllRows<any>("danh mục VTYT thầu", (x, y) => ctx.admin.from("bhyt_vtyt_catalog").select(CATALOG_SELECT).eq("organization_id", org).in("ma_vat_tu", part).order("id").range(x, y))),

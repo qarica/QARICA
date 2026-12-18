@@ -86,11 +86,11 @@ describe("toàn trình chuyên đề khoảng cách → API import → engine �
     expect(intervalCount(json)).toBe(0);
     expect(json.coverage?.insufficient_data ?? json.summary?.coverage?.insufficient_data ?? []).toBeDefined();
   });
-  it("chuyên đề chỉ có min_interval_days (không spec) vẫn chạy như cũ", async () => {
+  it("thư viện chuyên đề đã bỏ (18/12/2026): bảng chuyên đề không còn được đọc khi nạp, quy tắc khoảng cách chỉ theo mã", async () => {
     DB.bhyt_review_topics = [topic("99.9999.9999", "Chuyên đề ngày", 30)];
     const r = (lk: string, d: string) => line(lk, "BN1", "99.9999.9999", "Dịch vụ X", d, "1990-01-01", "02");
     const { json } = await post([HEADER, r("LK1", "2026-01-01"), r("LK2", "2026-01-10")]);
-    expect(intervalCount(json)).toBe(1);
+    expect(intervalCount(json)).toBe(0);
   });
 });
 

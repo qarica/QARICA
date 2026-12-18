@@ -21,8 +21,8 @@ describe("màn Rà và giải trình gọn theo luồng đơn giản", () => {
     expect(ui).toContain('status: "REJECTED", note: xt.note');
     expect(ui).toContain("Ghi lý do xuất toán theo file BHXH (bắt buộc).");
   });
-  it("thư viện chuyên đề và cấu hình là tab riêng", () => {
-    expect(ui).toContain('onClick={() => setTab("topics")}>Chuyên đề</button>');
+  it("cấu hình là tab riêng; thư viện chuyên đề đã bỏ (18/12/2026)", () => {
+    expect(ui).not.toContain('setTab("topics")'); expect(ui).not.toContain("BhytTopicsPanel");
     expect(ui).toContain('onClick={() => setTab("config")}>Cấu hình</button>');
   });
 });

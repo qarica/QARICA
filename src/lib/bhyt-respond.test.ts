@@ -39,7 +39,6 @@ describe("giao diện tài khoản khoa", () => {
     expect(ui).toContain("Ca gửi về khoa");
     expect(ui).toContain("Số liệu của khoa");
     expect(ui).not.toContain("<BhytTopicsPanel />"); // chỉ hiện trong tab quản lý, có điều kiện !deptView
-    expect(ui).toContain("{tab === \"topics\" && !deptView ? <BhytTopicsPanel defaultOpen /> : null}"); // thư viện chuyên đề là tab riêng, tài khoản khoa không thấy
     expect(ui).toContain("r.source_file && !deptView");
     expect(ui).not.toContain("Việc của khoa");
     // Cấu hình dùng chung (mã khoa, chuẩn XML, lương cơ sở…) là tab Cấu hình riêng, chỉ người quản lý thấy nút và nội dung.
