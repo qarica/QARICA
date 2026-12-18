@@ -30,8 +30,42 @@ describe("quy tắc chuyên đề giám định BHYT (nhóm tính trùng/không 
     expect(amt("Z12.3", "2026-08-10")).toBeNull();
     expect(amt("Z02.7", "2026-08-10")).toBe(100000);
   });
+  describe("lọc máu chu kỳ: 12 buổi/tháng, có HDF thì HDF thay 1 buổi chạy thường", () => {
+    const HD = (case_ref: string, d: string, extra: Partial<ReviewLine> = {}) => L(case_ref, "01.0175.0196", "Thận nhân tạo thường quy", d, { patient_code: "BN1", exec_date: d, ...extra });
+    const HDF = (case_ref: string, d: string, extra: Partial<ReviewLine> = {}) => L(case_ref, "02.0209.0194", "Lọc máu bằng kỹ thuật thẩm tách siêu lọc dịch bù trực tiếp từ dịch lọc (Hemodiafiltration Online: HDF-Online)", d, { patient_code: "BN1", exec_date: d, ...extra });
+    // Lịch 2-4-6 tháng 3/2026: 12 ngày đầu (không gồm ngày HDF)
+    const days = ["02", "04", "06", "09", "11", "13", "16", "18", "20", "23", "25", "27"].map((x) => `2026-03-${x}`);
+    const month = (lines: ReviewLine[]) => runNoticeChecks(lines).filter((f) => f.rule_code === "HD_HDF_MONTH_OVER_12");
+    it("12 buổi chạy thường + 1 HDF khác ngày: bắt (1 cảnh báo, gắn buổi chạy thường cuối tháng, không tính tiền)", () => {
+      const f = month([...days.map((d) => HD("A", d)), HDF("A", "2026-03-10")]);
+      expect(f).toHaveLength(1);
+      expect(f[0]).toMatchObject({ item_code: "01.0175.0196", order_date: "2026-03-27", risk_level: "HIGH", amount_at_risk: null, patient_code: "BN1" });
+      expect(f[0].description).toContain("12 buổi thận nhân tạo thường quy + 1 buổi HDF Online = 13 buổi");
+    });
+    it("11 buổi chạy thường + 1 HDF: không bắt", () => {
+      expect(month([...days.slice(1).map((d) => HD("A", d)), HDF("A", "2026-03-02")])).toEqual([]);
+    });
+    it("12 buổi chạy thường không có HDF: không bắt", () => {
+      expect(month(days.map((d) => HD("A", d)))).toEqual([]);
+    });
+    it("một dòng chạy thường SO_LUONG = 12 + 1 HDF: bắt", () => {
+      expect(month([HD("A", "2026-03-27", { quantity: 12 }), HDF("A", "2026-03-10")])).toHaveLength(1);
+    });
+    it("tách theo tháng và theo người bệnh; gom qua các hồ sơ của cùng người bệnh", () => {
+      expect(month([...days.map((d) => HD("A", d)), HDF("A", "2026-04-01")])).toEqual([]);
+      expect(month([...days.map((d) => HD("A", d, { patient_code: "BN2" })), HDF("B", "2026-03-10")])).toEqual([]);
+      expect(month([...days.slice(0, 6).map((d) => HD("A", d)), ...days.slice(6).map((d) => HD("B", d)), HDF("C", "2026-03-10")])).toHaveLength(1);
+    });
+    it("tháng theo ngày thực hiện (NGAY_TH_YL), thiếu thì theo ngày y lệnh", () => {
+      expect(month([...days.map((d) => HD("A", d)), HDF("A", "2026-02-28", { exec_date: "2026-03-01" })])).toHaveLength(1);
+      expect(month([...days.map((d) => HD("A", d, { exec_date: null })), HDF("A", "2026-03-10", { exec_date: null })])).toHaveLength(1);
+    });
+    it("HDF cùng ngày với chạy thường vẫn bắt bằng quy tắc cùng ngày", () => {
+      expect(runNoticeChecks([HD("A", "2026-03-02"), HDF("A", "2026-03-02")]).map((f) => f.rule_code)).toEqual(["HD_WITH_HDF_SAME_DAY"]);
+    });
+  });
   it("mỗi quy tắc có nhãn và được nối vào API import", () => {
-    expect(Object.keys(NOTICE_RULE_LABEL)).toHaveLength(5);
+    expect(Object.keys(NOTICE_RULE_LABEL)).toHaveLength(6);
     expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain("runNoticeChecks(normLines, evidenceRec)");
     expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain("NOTICE_RULE_LABEL");
   });
