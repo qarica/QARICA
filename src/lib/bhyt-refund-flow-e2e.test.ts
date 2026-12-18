@@ -210,6 +210,7 @@ describe("luồng xuất toán, chạy thử từ đầu đến cuối", () => {
     expect(ef.status).toBe(200);
   });
 
+  // 6.000 bản ghi qua PostgREST giả trong bộ nhớ: máy CI chạy chậm hơn mặc định 5 giây của vitest, nên đặt hạn riêng.
   it("lô lớn (6.000 lỗi / 3.000 dòng): đọc theo trang, ghi theo từng phần, không gọi CSDL theo từng dòng", async () => {
     db.findings = Array.from({ length: 6000 }, (_, i) => finding(i + 1, 3 + Math.floor(i / 2), `LK${Math.floor(i / 2)}`, "18.0001", 10000, i % 2 ? "R_B" : "R_A"));
     let r = await post({ action: "DECIDE_REST", decision: "AGREE", dry: false });
@@ -218,5 +219,5 @@ describe("luồng xuất toán, chạy thử từ đầu đến cuối", () => {
     expect(r.json.summary).toMatchObject({ agree_lines: 3000, agree_amount: 30000000 });
     // 6 trang đọc mỗi thao tác + 30 lượt ghi (200 lỗi/lượt) + lô, nhật ký: không phải 6.000 lượt.
     expect(requests).toBeLessThan(60);
-  });
+  }, 30_000);
 });
