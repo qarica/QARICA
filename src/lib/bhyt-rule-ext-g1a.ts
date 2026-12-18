@@ -124,4 +124,5 @@ export const LOGIC_REV_EXT: Record<string, number> = {
   ENT_ENDOSCOPY_WITH_EAR_WAX: 2,
   THYROID_US_WITH_NECK_US: 2,
   HD_WITH_HDF_SAME_DAY: 2,
+  HD_HDF_MONTH_OVER_12: 2,
 };

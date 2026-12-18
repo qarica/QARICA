@@ -104,7 +104,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | 85 | 39 | Tập nuốt | DVKT_SWALLOW_VISIT_COUNT | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 86 | 26 | Tập tri giác và nhận thức | DVKT_COGNITIVE_TRAINING_OVER_CAP | Mục 26 khác mục 37 bị bãi bỏ. |
 | 87 | 1 | Thăm dò huyết động theo phương pháp PiCCO | LAB_NEED_PICCO_NO_SHOCK | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
-| 88 | 4 | Thẩm tách siêu lọc máu (Hemodiafiltration offline: HDF ON - LINE) | DVKT_HDF_ONLINE_FREQUENCY, HD_WITH_HDF_SAME_DAY | Giới hạn tháng chỉ nhánh lọc máu chu kỳ. |
+| 88 | 4 | Thẩm tách siêu lọc máu (Hemodiafiltration offline: HDF ON - LINE) | DVKT_HDF_ONLINE_FREQUENCY, HD_HDF_MONTH_OVER_12, HD_WITH_HDF_SAME_DAY | Giới hạn tháng chỉ nhánh lọc máu chu kỳ. |
 | 89 | 5 | Thở máy xâm nhập hai phổi độc lập | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 90 | 81 | Thu thập và chiết tách tế bào gốc, máu và các chế phẩm máu để lưu trữ | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
 | 91 | 41 | Tiêm Botulinum toxine vào cơ thành bàng quang để điều trị bàng quang tăng hoạt động | — | Cần đối chiếu đầy đủ điều kiện và dữ liệu. |
@@ -337,6 +337,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | EXAM_SECOND_SPECIALTY_FULL_PRICE | Khám chuyên khoa thứ hai trong cùng lần đến khám nhưng thanh toán trên 30% giá | — | Đối chiếu | 2 | Chờ |
 | EXAM_VISIT_RATIO_SCALE | Công khám từ lần thứ 3 trong ca thanh toán cao hơn thang tỷ lệ 100/30/10/0 | — | Đối chiếu | 1 | Chờ |
 | EXAM_WITH_ENT_ENDOSCOPY | Công khám TMH cùng ngày nội soi TMH | — | Đối chiếu | 3 | Chờ |
+| HD_HDF_MONTH_OVER_12 | Có HDF Online mà tổng buổi lọc máu trong tháng vượt 12 | 4 | Đối chiếu | 1 | Chờ |
 | HD_WITH_HDF_SAME_DAY | Thận nhân tạo + HDF Online cùng ngày | 4 | Đối chiếu | 2 | Chờ |
 | ICD_CONTRAINDICATED | ICD thuộc nhóm chống chỉ định | — | Đối chiếu | 2 | Chờ |
 | ICD_MISMATCH | ICD không thuộc nhóm chỉ định | — | Đối chiếu | 3 | Chờ |
