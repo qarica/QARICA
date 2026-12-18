@@ -124,7 +124,9 @@ export async function PATCH(request: Request) {
     const catalog: Record<string, number> = {};
     for (const t of ["technique_source_records", "technique_department_approvals", "bhyt_vtyt_catalog"]) { const r = await ctx.admin.from(t).select("id", { count: "exact", head: true }).eq("organization_id", ctx.organizationId); if (!r.error && r.count !== null) catalog[t] = r.count; }
     const report = buildRunReport({ byRule, coverage, disabledRules: st.map((x) => x.rule_code), integrity, evaluated, inconsistentRules: ver?.inconsistentRules ?? [], xmlFields: sanitizeXmlFieldSummary(b.xml_fields), config: { hashes: ver?.configHashes ?? [], catalog }, commit: process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || "unknown" });
-    const r2 = await ctx.admin.from("bhyt_import_batches").update({ run_report: report }).eq("id", id).eq("organization_id", ctx.organizationId);
+    // Tên sheet của file (chỉ để hiển thị "tên sheet – dòng" trên sổ): danh sách chuỗi, giới hạn số lượng/độ dài.
+    const sheets = Array.isArray(b.sheets) ? (b.sheets as unknown[]).slice(0, 100).map((x) => String(x ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 100)) : [];
+    const r2 = await ctx.admin.from("bhyt_import_batches").update({ run_report: sheets.length ? { ...report, sheets } : report }).eq("id", id).eq("organization_id", ctx.organizationId);
     runReportSaved = !r2.error;
   }
   return NextResponse.json({ ok: true, run_report_saved: runReportSaved });

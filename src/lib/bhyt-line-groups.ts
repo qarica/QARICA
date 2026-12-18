@@ -65,19 +65,60 @@ export function lineAmount(rows: readonly { amount_at_risk?: number | null }[]):
   for (const r of rows) if (typeof r.amount_at_risk === "number" && Number.isFinite(r.amount_at_risk) && (best === null || r.amount_at_risk > best)) best = r.amount_at_risk;
   return best;
 }
-/** Số dòng trong file của nhóm: ưu tiên số dòng Excel trong line_id, sau đó số thứ tự đã lưu. */
-export function lineRowNo(rows: readonly LineKeyFields[]): number | null {
-  let best: number | null = null;
-  for (const r of rows) { const n = srcRowOfLineId(r.line_id) ?? r.source_row_no ?? null; if (n !== null && (best === null || n < best)) best = n; }
+/** Vị trí của dòng trong file gốc: `sheet` = thứ tự sheet (0 = sheet đầu) khi line_id có ghi sheet; `known` = vị trí lấy từ line_id. */
+export type LinePos = { sheet: number; row: number; known: boolean };
+
+/** line_id `R<sheet>.<dòng>-…` → { sheet, row }; dạng cũ `R<dòng>-…` → sheet 0. */
+export function srcPosOfLineId(lineId: string | null | undefined): { sheet: number; row: number } | null {
+  const m = /^R(?:(\d+)\.)?(\d+)-/.exec(lineId ?? "");
+  if (!m) return null;
+  const sheet = m[1] === undefined ? 0 : Number(m[1]), row = Number(m[2]);
+  return Number.isSafeInteger(sheet) && sheet >= 0 && Number.isSafeInteger(row) && row > 0 ? { sheet, row } : null;
+}
+
+/** Vị trí nhỏ nhất (theo sheet rồi dòng) của nhóm: ưu tiên line_id, sau đó số thứ tự đã lưu. */
+export function linePos(rows: readonly LineKeyFields[]): LinePos | null {
+  let best: LinePos | null = null;
+  for (const r of rows) {
+    const p = srcPosOfLineId(r.line_id);
+    const cand: LinePos | null = p ? { ...p, known: true } : typeof r.source_row_no === "number" && r.source_row_no > 0 ? { sheet: 0, row: r.source_row_no, known: false } : null;
+    if (cand && (!best || cand.sheet < best.sheet || (cand.sheet === best.sheet && cand.row < best.row))) best = cand;
+  }
   return best;
 }
 
-/** Thứ tự dòng: trong một lô theo đúng thứ tự file; ngoài lô mới nhất trước. */
+/** Số dòng trong file của nhóm: ưu tiên số dòng Excel trong line_id, sau đó số thứ tự đã lưu. */
+export function lineRowNo(rows: readonly LineKeyFields[]): number | null {
+  return linePos(rows)?.row ?? null;
+}
+
+/**
+ * Nhãn vị trí cho người đọc: file nhiều sheet → "<tên sheet> – dòng N" (để tìm đúng dòng trong file BHXH gửi);
+ * file một sheet hoặc không biết tên sheet → "dòng N". Không có vị trí → "".
+ */
+export function linePosLabel(pos: LinePos | null, sheetNames?: readonly string[] | null): string {
+  if (!pos) return "";
+  if (pos.known && sheetNames && sheetNames.length > 1) return `${String(sheetNames[pos.sheet] ?? "").trim() || `Sheet ${pos.sheet + 1}`} – dòng ${pos.row}`;
+  return `dòng ${pos.row}`;
+}
+
+/** Ô "Dòng trong file" khi xuất Excel: file một sheet giữ số (lọc/sắp được trong Excel), nhiều sheet ghi kèm tên sheet. */
+export function linePosCell(pos: LinePos | null, sheetNames?: readonly string[] | null): string | number | null {
+  if (!pos) return null;
+  return pos.known && sheetNames && sheetNames.length > 1 ? linePosLabel(pos, sheetNames) : pos.row;
+}
+
+/** So sánh vị trí: theo sheet rồi dòng; không có vị trí xếp cuối. */
+export function comparePos(a: LinePos | null, b: LinePos | null): number {
+  if (!a || !b) return a ? -1 : b ? 1 : 0;
+  return a.sheet - b.sheet || a.row - b.row;
+}
+
+/** Thứ tự dòng: trong một lô theo đúng thứ tự file (sheet rồi dòng); ngoài lô mới nhất trước. */
 export function sortLineGroups<T extends LineKeyFields & { created_at?: string | null }>(groups: LineGroup<T>[], inBatch: boolean): LineGroup<T>[] {
   const first = (g: LineGroup<T>) => g.rows.reduce((a, r) => ((r.created_at ?? "") < a ? (r.created_at ?? "") : a), g.rows[0]?.created_at ?? "");
   const day = (g: LineGroup<T>) => g.rows.reduce((a, r) => ((r.review_date ?? "") > a ? (r.review_date ?? "") : a), "");
-  const rowNo = (g: LineGroup<T>) => lineRowNo(g.rows) ?? Number.MAX_SAFE_INTEGER;
   return [...groups].sort((a, b) => inBatch
-    ? rowNo(a) - rowNo(b) || (first(a) < first(b) ? -1 : first(a) > first(b) ? 1 : 0) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
+    ? comparePos(linePos(a.rows), linePos(b.rows)) || (first(a) < first(b) ? -1 : first(a) > first(b) ? 1 : 0) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
     : (day(a) > day(b) ? -1 : day(a) < day(b) ? 1 : 0) || (first(a) > first(b) ? -1 : first(a) < first(b) ? 1 : 0) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
 }

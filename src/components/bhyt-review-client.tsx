@@ -15,7 +15,7 @@ import { BhytTopicsPanel } from "@/components/bhyt-topics-panel";
 import { RULE_LABEL } from "@/lib/bhyt-rule-labels";
 import { INPATIENT_RULE_LABEL } from "@/lib/bhyt-inpatient-rules";
 import { DVKT_RULE_CODES } from "@/lib/bhyt-dvkt-rules";
-import { detectFileKind, isLinesSheet, type FileKind } from "@/lib/bhyt-file-detect";
+import { detectFileKind, type FileKind } from "@/lib/bhyt-file-detect";
 import { BhytLookupPanel } from "@/components/bhyt-lookup-panel";
 import { BhytReportPanel } from "@/components/bhyt-report-panel";
 import { BhytReferencePanel } from "@/components/bhyt-reference-panel";
@@ -29,9 +29,10 @@ import type { CrossIndexEntry } from "@/lib/bhyt-cross-partition";
 import { BhytRunReportPanel } from "@/components/bhyt-run-report-panel";
 import { buildRunReport, type RunReport } from "@/lib/bhyt-run-report";
 import { chunkRows, pruneUnusedColumns, readHisSheets, redactIdentifiers, buildCrossRequests, buildPartitionRequests, tagSourceRows } from "@/lib/bhyt-file-read";
+import { planLineSheets } from "@/lib/bhyt-sheet-merge";
 import { ChunkLedger } from "@/lib/bhyt-chunk-ledger";
 import { COST_TYPE_LABEL, type CostType } from "@/lib/bhyt-cost-type";
-import { groupByLine, lineAmount, lineRisk, lineRowNo } from "@/lib/bhyt-line-groups";
+import { groupByLine, lineAmount, linePos, linePosLabel, lineRisk } from "@/lib/bhyt-line-groups";
 import { TENDER_STATUS_LABEL, type TenderSummary } from "@/lib/bhyt-vtyt-tender";
 import { FINDING_STATUSES, NOTE_TEMPLATES, ISSUE_LABEL, ISSUE_TYPES, RISK_LABEL, RISK_LEVELS, STATUS_LABEL, ALLOWED_STATUSES, statusLabelFor, statusSourceOf, type Finding, type FindingStatus } from "@/lib/bhyt-review";
 
@@ -167,11 +168,12 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
     if (mode === "commit" && !pending && !window.confirm("Ghi các ca nghi sai lệch vào sổ rà soát thành một lô mới? Mỗi file là một lô riêng; cùng ca ở file khác vẫn hiện riêng trong lô đó.")) return;
     setBusy(true); setMsg(null); setPreview(null); setLocalReview(null);
     let done = 0;
-    let ledgerRef: ChunkLedger | null = null; let committedBatchId: string | null = null;
+    let ledgerRef: ChunkLedger | null = null; let committedBatchId: string | null = null; let sheetNames: string[] = [];
     try {
       // Đọc file ngay trên trình duyệt rồi gửi từng phần (không cắt ngang một ca): file lớn không bị chặn 413 và hiện được tiến độ.
       setProgress("Đang đọc file…");
       const sheets = await readHisSheets(file);
+      sheetNames = sheets.map((x) => x.sheet);
       const kind = detectFileKind(sheets);
       setDetected(kind);
       // Kết quả kiểm tra trường XML của lô (chỉ số đếm; kiểm tra chạy tại trình duyệt vì bảng XML có dữ liệu định danh) — lưu cùng báo cáo phạm vi khi ghi vào sổ.
@@ -185,8 +187,11 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         if (kind === "UNKNOWN" && xml.some(x => x.report)) { setProgress(""); setBusy(false); setMsg({ tone: "success", text: "Đã kiểm tra cấu trúc XML; file không có dòng chi phí nhận diện được nên chưa chạy quy tắc thanh toán." }); return; }
       }
       if (kind === "UNKNOWN") throw new Error("Không nhận ra loại file. File dòng HIS cần cột Mã ca/Mã liên kết và Mã dịch vụ; file chuyên đề cần cột Tên chuyên đề; file quy tắc cần cột tên DVKT và ICD.");
-      // Mọi sheet là bảng dòng dịch vụ đều được rà soát (một file BHXH có thể chia nhiều sheet theo chuyên đề).
-      const chunks = sheets.map((sh, si) => ({ sh, si })).filter(({ sh }) => isLinesSheet(sh.rows)).flatMap(({ sh, si }) => chunkRows(pruneUnusedColumns(redactIdentifiers(tagSourceRows(sh.rows, si)))));
+      // Mọi sheet là bảng dòng dịch vụ đều được rà soát. File nhiều sheet: ghép thông tin ca (XML1) theo MA_LK và gộp các sheet chi phí (XML2, XML3…)
+      // thành một bảng để quy tắc theo ca thấy đủ thuốc + DVKT của ca; mỗi dòng vẫn giữ vị trí sheet/dòng gốc (__SRC_ROW) cho sổ và file giải trình.
+      // File chia chuyên đề (cùng dòng ở nhiều sheet) thì vẫn rà riêng từng sheet như cũ.
+      const plan = planLineSheets(sheets.map((sh, si) => ({ sheet: sh.sheet, rows: tagSourceRows(sh.rows, si) })));
+      const chunks = plan.tables.flatMap((t) => chunkRows(pruneUnusedColumns(redactIdentifiers(t))));
       if (!chunks.length) throw new Error("Không có dòng dữ liệu nào trong file (kiểm tra sheet/dòng tiêu đề).");
       const agg: Preview = newAgg();
       const batchId = mode === "commit" ? await createBatch(file.name) : null;
@@ -233,17 +238,18 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         }
         if (skipped.length && agg.coverage) agg.coverage.insufficient_data = [...(agg.coverage.insufficient_data ?? []), { key: "cross_family_skipped", count: skipped.length, reason: `Nhóm quy tắc liên người bệnh chưa đánh giá được toàn file: ${skipped.map((x) => x.reason).slice(0, 3).join("; ")}.` }];
       }
+      if (plan.note && agg.coverage) agg.coverage.insufficient_data = [...(agg.coverage.insufficient_data ?? []), plan.note];
       setProgress("");
       if (agg.lines === 0) throw new Error("Không đọc được dòng dữ liệu nào: kiểm tra file có cột Mã ca/Mã HSBA và Mã dịch vụ/thuốc/VTYT.");
       const verdict = ledger.verify();
-      if (batchId) await call("/api/bhyt-review/batches", "PATCH", { id: batchId, rows_checked: agg.lines, by_rule: agg.by_rule, parts: agg.parts, coverage: agg.coverage, integrity: { complete: verdict.complete, reason: verdict.reason }, xml_fields: xmlSummary ?? undefined });
+      if (batchId) await call("/api/bhyt-review/batches", "PATCH", { id: batchId, rows_checked: agg.lines, by_rule: agg.by_rule, parts: agg.parts, coverage: agg.coverage, integrity: { complete: verdict.complete, reason: verdict.reason }, xml_fields: xmlSummary ?? undefined, sheets: sheetNames });
       if (!verdict.complete) throw new Error(verdict.reason ?? "Chưa xử lý đủ các phần của file.");
       setPreview(agg);
-      if (mode === "commit") { setMsg({ tone: "success", text: `Đã ghi kết quả từ ${agg.lines.toLocaleString("vi-VN")} dòng: ${(agg.flagged_lines ?? 0).toLocaleString("vi-VN")} dòng có phát hiện (${agg.inserted} nội dung mới${agg.duplicates ? `, ${agg.duplicates} nội dung đã có nên bỏ qua` : ""}). Sổ hiện mỗi dòng file một dòng, gom mọi phát hiện của dòng đó.` }); if (fileRef.current) fileRef.current.value = ""; setPreview(null); await Promise.all([load(), loadBatches()]); }
+      if (mode === "commit") { setMsg({ tone: "success", text: `Đã ghi kết quả từ ${agg.lines.toLocaleString("vi-VN")} dòng: ${(agg.flagged_lines ?? 0).toLocaleString("vi-VN")} dòng có phát hiện (${agg.inserted} nội dung mới${agg.duplicates ? `, ${agg.duplicates} nội dung đã có nên bỏ qua` : ""}). Sổ hiện mỗi dòng file một dòng, gom mọi phát hiện của dòng đó.${plan.merged.length ? ` Các sheet ${plan.merged.join(", ")} được gộp theo MA_LK để rà chung theo ca; sổ vẫn ghi đúng sheet và dòng gốc.` : plan.note ? " Các sheet chi phí được rà riêng (file chia theo chuyên đề)." : ""}` }); if (fileRef.current) fileRef.current.value = ""; setPreview(null); await Promise.all([load(), loadBatches()]); }
     } catch (e: any) {
       setProgress("");
       // Import ngắt giữa chừng: đánh dấu lô CHƯA ĐỦ DỮ LIỆU để báo cáo phạm vi không hiện "Đạt" cho phần chưa chạy.
-      if (committedBatchId) { const v = ledgerRef?.verify(); try { await call("/api/bhyt-review/batches", "PATCH", { id: committedBatchId, by_rule: {}, coverage: null, integrity: { complete: false, reason: v?.reason ?? `Lần nhập bị ngắt: ${String(e?.message ?? "lỗi").slice(0, 200)}` } }); } catch { /* lô vẫn không có báo cáo phạm vi nên không thể hiện Đạt */ } }
+      if (committedBatchId) { const v = ledgerRef?.verify(); try { await call("/api/bhyt-review/batches", "PATCH", { id: committedBatchId, by_rule: {}, coverage: null, integrity: { complete: false, reason: v?.reason ?? `Lần nhập bị ngắt: ${String(e?.message ?? "lỗi").slice(0, 200)}` }, sheets: sheetNames }); } catch { /* lô vẫn không có báo cáo phạm vi nên không thể hiện Đạt */ } }
       setMsg({ tone: "error", text: mode === "commit" && done > 0 ? `${e.message} Đã ghi xong ${done} phần trước đó; nhập lại cùng file là an toàn (ca đã có được giữ nguyên, không tạo trùng).` : e.message });
       if (mode === "commit" && done > 0) await load();
     }
@@ -727,7 +733,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                 const r = g.rows[0];
                 const risk = lineRisk(g.rows) as Row["risk_level"];
                 const amount = lineAmount(g.rows);
-                const rowNo = lineRowNo(g.rows);
+                const rowLabel = linePosLabel(linePos(g.rows), r.batch_id ? batches.find((b) => b.id === r.batch_id)?.run_report?.sheets : null);
                 const many = g.rows.length > 1;
                 const statuses = [...new Set(g.rows.map((x) => x.status))];
                 const open = g.rows.filter((x) => x.status !== "CLOSED");
@@ -742,7 +748,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                 return (
                   <tr key={g.key} className={`risk-${risk.toLowerCase()}`}>
                     <td><div className="bhyt-cell"><span className={`status-badge ${RISK_TONE[risk]}`}>{RISK_ICON[risk]} {RISK_LABEL[risk]}</span><br /><strong>{amount === null ? "Cần rà soát" : money(amount)}</strong>{many ? <><br /><span className="subline" title="Tiền của dòng lấy số lớn nhất trong các phát hiện, không cộng (cùng một dòng chi phí)">{g.rows.length} phát hiện trên dòng</span></> : null}</div></td>
-                    <td><div className="bhyt-cell"><strong>{r.case_ref}</strong>{r.patient_code ? <><br /><span className="subline">BN {r.patient_code}</span></> : null}<br /><span className="subline">{dmy(r.review_date)}{rowNo ? ` · dòng ${rowNo}` : ""}</span></div></td>
+                    <td><div className="bhyt-cell"><strong>{r.case_ref}</strong>{r.patient_code ? <><br /><span className="subline">BN {r.patient_code}</span></> : null}<br /><span className="subline">{dmy(r.review_date)}{rowLabel ? ` · ${rowLabel}` : ""}</span></div></td>
                     {deptView ? null : <td><div className="bhyt-cell">{r.department_id ? deptName.get(r.department_id) || "—" : "Chưa gắn khoa"}{person ? <><br /><span className="subline">Chỉ định: {person}</span></> : null}{performer && performer !== person ? <><br /><span className="subline">Thực hiện: {performer}</span></> : null}</div></td>}
                     <td><div className="bhyt-cell">{r.item_name || r.item_code || ISSUE_LABEL[r.issue_type]}{r.item_name && r.item_code ? <><br /><span className="subline">{r.item_code}</span></> : null}{r.cost_type ? <><br /><span className="subline">{COST_TYPE_LABEL[r.cost_type as CostType] ?? r.cost_type}</span></> : null}{r.tender ? <TenderNote t={r.tender} /> : null}</div></td>
                     <td><div className="bhyt-cell">{[...g.rows].sort((x, y) => Number(isInternalCheck(x.rule_code)) - Number(isInternalCheck(y.rule_code))).map((f, i) => {

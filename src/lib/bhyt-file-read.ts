@@ -214,7 +214,8 @@ export function pruneUnusedColumns(rows: unknown[][]): unknown[][] {
   const h = findLinesHeader(rows);
   const header = rows[h] ?? [];
   const srcIdx = header.findIndex((c) => String(c ?? "").trim() === SRC_ROW_HEADER);
-  const keep = new Set<number>([...(srcIdx >= 0 ? [srcIdx] : []), ...Object.values(locateColumns(header)), ...itemCodeColumns(header), ...departmentColumns(header), ...itemNameColumns(header), ...aliasColumns(header, LINE_ALIASES.performing_staff), ...aliasColumns(header, LINE_ALIASES.ordering_staff), ...Object.values(locateXmlColumns(header))].filter((i): i is number => typeof i === "number"));
+  const altIdx = header.flatMap((c, i) => (String(c ?? "").startsWith("__ALT:") ? [i] : []));
+  const keep = new Set<number>([...(srcIdx >= 0 ? [srcIdx] : []), ...altIdx, ...Object.values(locateColumns(header)), ...itemCodeColumns(header), ...departmentColumns(header), ...itemNameColumns(header), ...aliasColumns(header, LINE_ALIASES.performing_staff), ...aliasColumns(header, LINE_ALIASES.ordering_staff), ...Object.values(locateXmlColumns(header))].filter((i): i is number => typeof i === "number"));
   if (!keep.size || keep.size >= header.length) return rows;
   const idx = [...keep].sort((a, b) => a - b);
   return rows.map((r) => (r ? idx.map((i) => r[i] ?? null) : r));

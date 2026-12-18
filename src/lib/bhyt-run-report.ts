@@ -22,6 +22,8 @@ export type RunReport = {
   integrity?: { complete: boolean; reason?: string };
   /** Kết quả kiểm tra 128 trường XML của lô (chỉ số đếm theo bảng/trường; kiểm tra chạy ở trình duyệt). Không có = lô không kèm bảng XML. */
   xml_fields?: XmlFieldSummary;
+  /** Tên các sheet có dữ liệu của file đã nạp, theo đúng thứ tự dùng trong line_id (`R<sheet>.<dòng>`) — để sổ ghi "tên sheet – dòng". */
+  sheets?: string[];
 };
 
 /** Khóa thiếu dữ liệu → mã quy tắc bị ảnh hưởng (chỉ những ánh xạ đã biết chắc; khóa khác chỉ hiển thị ở mức lô). */
