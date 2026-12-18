@@ -15,12 +15,6 @@ describe("V2 – nội soi / TMH / xoang: chỉ ghép cùng ngày, cùng cơ qua
   const polypColon = "Nội soi cắt polyp đại trực tràng";
   const polypStomach = "Nội soi can thiệp cắt polyp dạ dày";
   const diag = "Nội soi đại trực tràng ống mềm không sinh thiết";
-  it("ENDOSCOPY_DIAG_WITH_INTERVENTION", () => {
-    expect(notice([L("A", "1", diag), L("A", "2", polypColon)])).toEqual(["ENDOSCOPY_DIAG_WITH_INTERVENTION:MEDIUM"]);
-    expect(notice([L("A", "1", diag, "2026-03-01"), L("A", "2", polypColon, "2026-03-02")])).toEqual([]); // khác ngày
-    expect(notice([L("A", "1", diag, null), L("A", "2", polypColon, null)])).toEqual([]); // thiếu ngày
-    expect(notice([L("A", "1", diag), L("A", "2", polypStomach)])).toEqual([]); // dạ dày ≠ đại tràng
-  });
   it("SINUS_SURGERY_WITH_NASAL_POLYP", () => {
     const s = "Phẫu thuật nội soi mở xoang hàm", p = "Phẫu thuật nội soi cắt polyp mũi";
     expect(notice([L("A", "1", s), L("A", "2", p)])).toEqual(["SINUS_SURGERY_WITH_NASAL_POLYP:MEDIUM"]);

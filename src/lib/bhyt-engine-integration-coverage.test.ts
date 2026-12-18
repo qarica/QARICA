@@ -5,10 +5,9 @@ import { parseReviewLines, runChecks, type ReviewLine } from "./bhyt-review-engi
 import { runDvktChecks } from "./bhyt-dvkt-rules";
 import { runDataQualityChecks } from "./bhyt-data-quality";
 import { isBed, runInpatientChecks } from "./bhyt-inpatient-rules";
-import { runBedDailyTurnoverChecks, runSharedBedChecks } from "./bhyt-shared-bed";
+import { runSharedBedChecks } from "./bhyt-shared-bed";
 import { runExamFeeChecks } from "./bhyt-exam-fee-rules";
 import { runNoticeChecks } from "./bhyt-notice-rules";
-import { runTopicCandidateChecks } from "./bhyt-topic-candidate-rules";
 import { runReferenceChecks } from "./bhyt-reference-rules";
 import { runChronicVisitTypeChecks, runXmlStandardChecks } from "./bhyt-xml-standard";
 import { runDvktSuffixChecks, runEquipDeadlineChecks, runVtytTenderChecks } from "./bhyt-vtyt-tender-rules";
@@ -28,10 +27,10 @@ describe("tích hợp engine ↔ catalog", () => {
     const R = new EvidenceRecorder();
     const ctx = { priceCeiling: new Map(), icdRules: new Map(), approvedDepartments: new Map() } as never;
     const drafts = [
-      ...runChecks(lines, ctx, R), ...runExamFeeChecks(lines, R), ...runNoticeChecks(lines, R), ...runTopicCandidateChecks(lines, [], R), ...runDataQualityChecks(lines, { standard: "3176" }, R),
+      ...runChecks(lines, ctx, R), ...runExamFeeChecks(lines, R), ...runNoticeChecks(lines, R), ...runDataQualityChecks(lines, { standard: "3176" }, R),
       ...runInpatientChecks(lines, {}, R), ...runDvktChecks(lines, R), ...runReferenceChecks(lines, { items: [] }, R), ...runXmlStandardChecks([], {}, R),
       ...runChronicVisitTypeChecks([], new Map(), R), ...runVtytTenderChecks(lines, [], R), ...runDvktSuffixChecks(lines, R), ...runEquipDeadlineChecks(lines, [], R),
-      ...runSharedBedChecks(lines, isBed, undefined, R), ...runBedDailyTurnoverChecks(lines, isBed, undefined, R),
+      ...runSharedBedChecks(lines, isBed, undefined, R),
       ...runStaffRegistrationChecks(lines, { registrations: [], deptCodeOf: () => null, needsStaff: () => true, completeness: "UNKNOWN" }, R).findings,
     ];
     const ran = new Set(Object.keys(R.finalize(drafts as never)));

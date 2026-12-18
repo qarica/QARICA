@@ -7,7 +7,7 @@ import { TOPIC_LEGEND } from "@/lib/bhyt-rule-meta";
 import { RESPONSIBILITY_GROUPS, RESPONSIBILITY_LABEL, type ResponsibilityGroup } from "@/lib/bhyt-rule-owner";
 
 type Entry = { code: string; label: string; group: string; guide: string; topic?: string; config?: string; owner?: ResponsibilityGroup | null; assurance?: { verification: "DETERMINISTIC" | "NEEDS_VERIFICATION"; outcome: "FAIL" | "REVIEW_REQUIRED"; note: string } };
-type Setting = { rule_code: string; enabled: boolean; risk_override: "LOW" | "MEDIUM" | "HIGH" | null; note: string | null };
+type Setting = { rule_code: string; enabled: boolean; risk_override: "LOW" | "MEDIUM" | "HIGH" | null; note: string | null; is_default?: boolean };
 
 // Bảng các quy tắc rà soát đang chạy; người quản lý bật/tắt và chỉnh mức nguy cơ theo tổ chức (logic quy tắc nằm trong mã).
 // Bật/tắt và chỉnh mức nguy cơ ngay trên giao diện khi `editable` và có quyền quản lý (bhyt_review.manage).
@@ -53,7 +53,7 @@ export function BhytRulesPanel({ canManage, editable = false }: { canManage: boo
       if (owner && r.owner !== owner) return false;
       if (state === "off" && s?.enabled !== false) return false;
       if (state === "on" && s?.enabled === false) return false;
-      if (state === "changed" && !s) return false;
+      if (state === "changed" && (!s || s.is_default)) return false;
       return !k || r.code.toLowerCase().includes(k) || r.label.toLowerCase().includes(k) || r.guide.toLowerCase().includes(k);
     });
   }, [catalog, settings, q, group, owner, state]);

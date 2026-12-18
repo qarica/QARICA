@@ -45,15 +45,12 @@ describe("kiểm tra chất lượng dữ liệu XML", () => {
     expect(rules([{ ...base, ...stay, treat_days: 0, visit_type: "01" }])).toEqual([]);
     expect(rules([{ ...base, ...stay, treat_days: 0, visit_type: "09" }])).toEqual([]);
   });
-  it("nội trú: số ngày điều trị lệch và y lệnh cuối xa ngày ra", () => {
+  it("nội trú: số ngày điều trị lệch", () => {
     const st = { ...base, visit_type: "03", admit_at: "2026-12-01T08:00", discharge_at: "2026-12-05T08:00", order_at: "2026-12-02T09:00" };
     expect(rules([{ ...st, treat_days: 7 }])).toContain("DQ_TREAT_DAYS_MISMATCH");
     expect(rules([{ ...st, treat_days: 5 }])).not.toContain("DQ_TREAT_DAYS_MISMATCH");
     expect(rules([{ ...st, treat_days: 3 }])).toContain("DQ_TREAT_DAYS_MISMATCH");
     expect(rules([{ ...st, treat_days: 0, visit_type: "01" }])).not.toContain("DQ_TREAT_DAYS_MISMATCH"); // 01: chuẩn 3176 = 0, không so với khoảng ngày
-    const far = { ...st, treat_days: 12, discharge_at: "2026-12-12T08:00", order_at: "2026-12-02T09:00" };
-    expect(rules([far])).toContain("DQ_LAST_ORDER_FAR_BEFORE_DISCHARGE");
-    expect(rules([far, { ...far, item_code: "Q", order_at: "2026-12-10T09:00" }])).not.toContain("DQ_LAST_ORDER_FAR_BEFORE_DISCHARGE");
   });
   it("khám sau tử vong, tính theo mã người bệnh, mỗi ca một cảnh báo", () => {
     const dead = { ...base, case_ref: "LK1", treat_result: "5", discharge_at: "2026-12-10T09:00" };

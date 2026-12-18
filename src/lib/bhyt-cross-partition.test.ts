@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildCrossIndex, planCross, srcOfLineId, windowDept, type CrossIndexEntry } from "./bhyt-cross-partition";
 import { runInpatientChecks } from "./bhyt-inpatient-rules";
-import { runAdminChecks } from "./bhyt-admin-rules";
-import { runSharedBedChecks, runBedDailyTurnoverChecks } from "./bhyt-shared-bed";
+import { runSharedBedChecks } from "./bhyt-shared-bed";
 import { isBed } from "./bhyt-inpatient-rules";
 import { bedsAtDay, type BedRow } from "./bhyt-department-codes";
 import { isCrossDraft } from "./bhyt-coverage";
@@ -68,7 +67,7 @@ describe("họ giường ghép / công khám: hợp các phân vùng = cả file
   const beds: any[] = [];
   for (let b = 1; b <= 12; b++) for (let k = 0; k < 2; k++) beds.push({ ...base, case_ref: `LK${b}${k}`, patient_code: `BN${b}${k}`, department: "Khoa A", item_code: "G1", item_name: "Ngày giường", group_code: "15", bed_code: `H.4.${String(b).padStart(3, "0")}`, order_at: `2026-12-02T08:00`, result_at: `2026-12-02T20:00`, order_date: "2026-12-02", benefit_rate: 100, pay_ratio: 100, line_id: `R0.${b * 10 + k}-x` });
   const keyOf = (f: { case_ref: string; rule_code: string }) => `${f.case_ref}|${f.rule_code}`;
-  const run = (ls: any[]) => [...runSharedBedChecks(ls as never, isBed as never), ...runBedDailyTurnoverChecks(ls as never, isBed as never)].map(keyOf).sort();
+  const run = (ls: any[]) => [...runSharedBedChecks(ls as never, isBed as never)].map(keyOf).sort();
   it("tổng các lượt theo giường = một lần chạy cả file", () => {
     const whole = run(beds); expect(whole.length).toBeGreaterThan(0);
     const idx = buildCrossIndex(beds as never, beds as never, []);
@@ -77,27 +76,16 @@ describe("họ giường ghép / công khám: hợp các phân vùng = cả file
     expect(parts.length).toBeGreaterThan(1);
     expect(parts.flatMap((p) => run(beds.filter((l) => p.srcs.includes(srcOfLineId(l.line_id)!)))).sort()).toEqual(whole);
   });
-  it("bàn khám 66 lượt/ngày: công khám của một bác sĩ nằm trong một phân vùng, kết quả = cả file", () => {
-    const ex: any[] = [];
-    for (let i = 0; i < 70; i++) ex.push({ ...base, case_ref: `E${i}`, patient_code: `P${i}`, department: "Khám", item_code: "K1", item_name: "Khám bệnh", group_code: "13", order_date: "2026-12-03", ordering_staff: "BS1", performing_staff: "BS1", line_id: `R0.${i + 1}-x` });
-    for (let i = 0; i < 70; i++) ex.push({ ...base, case_ref: `F${i}`, patient_code: `Q${i}`, department: "Khám", item_code: "K1", item_name: "Khám bệnh", group_code: "13", order_date: "2026-12-03", ordering_staff: "BS2", performing_staff: "BS2", line_id: `R0.${i + 101}-x` });
-    const count = (ls: any[]) => runAdminChecks(ls as never).filter((f) => f.rule_code === "ADMIN_EXAM_OVER_65_PER_DESK").length;
-    const whole = count(ex); expect(whole).toBe(10);
-    const { items } = planCross(buildCrossIndex(ex as never, ex as never, []), bytes, 7000);
-    const parts = items.filter((i) => i.family === "exam"); expect(parts.length).toBe(2);
-    expect(parts.reduce((n, p) => n + count(ex.filter((l) => p.srcs.includes(srcOfLineId(l.line_id)!))), 0)).toBe(whole);
-    // chia theo lô ngẫu nhiên (cũ) sẽ cho kết quả khác — chứng minh vì sao phải phân vùng theo bàn khám
-    expect(count(ex.slice(0, 40)) + count(ex.slice(40))).not.toBe(whole);
-  });
-  it("ADMIN_EXAM_OVER_65_PER_DESK được xem là quy tắc liên người bệnh", () => expect(isCrossDraft({ rule_code: "ADMIN_EXAM_OVER_65_PER_DESK" })).toBe(true));
+  it("EXAM_OVER_CAPACITY được xem là quy tắc liên người bệnh", () => expect(isCrossDraft({ rule_code: "EXAM_OVER_CAPACITY" })).toBe(true));
 });
 
 describe("planCross — thành phần bàn khám quá lớn được chia theo ngày", () => {
   it("không còn skipped; mỗi ngày nằm trọn trong một phân vùng; hợp = chạy cả file", () => {
     const ex: any[] = [];
     for (let d = 0; d < 6; d++) for (let i = 0; i < 70; i++) ex.push({ ...base, case_ref: `E${d}_${i}`, patient_code: `P${d}_${i}`, department: "Khám", item_code: "K1", item_name: "Khám bệnh", group_code: "13", order_date: day(d), ordering_staff: "bs1", performing_staff: "bs1", line_id: `R0.${d * 100 + i + 1}-x` });
-    const count = (ls: any[]) => runAdminChecks(ls as never).filter((f) => f.rule_code === "ADMIN_EXAM_OVER_65_PER_DESK").length;
-    const whole = count(ex); expect(whole).toBe(30);
+    // v2.1: quy tắc 65 lượt/bàn khám (hành chính) đã xoá; dùng EXAM_OVER_CAPACITY (thiếu giờ khám → một cảnh báo mỗi bác sĩ/ngày).
+    const count = (ls: any[]) => runInpatientChecks(ls as never).filter((f) => f.rule_code === "EXAM_OVER_CAPACITY").length;
+    const whole = count(ex); expect(whole).toBe(6);
     const idx = buildCrossIndex(ex as never, ex as never, []);
     const { items, skipped } = planCross(idx, bytes, 8000); // cả thành phần = 420 dòng×100 > 8000; một ngày = 70×100 = 7000
     expect(skipped).toEqual([]);
@@ -121,7 +109,7 @@ describe("planCross — một giường quá lớn được chia theo ngày", ()
 
 // ===== Giường quá lớn: chia theo cửa sổ ngày CÓ SỞ HỮU — không mất chồng lấn qua nửa đêm, không đổi kết quả =====
 import { planBedWindows, type CrossIndexEntry as CIE } from "./bhyt-cross-partition";
-import { runBedDailyTurnoverChecks as turn, runSharedBedChecks as shared, startDayOf } from "./bhyt-shared-bed";
+import { runSharedBedChecks as shared, startDayOf } from "./bhyt-shared-bed";
 import { isBed as isBedLine } from "./bhyt-inpatient-rules";
 import type { ReviewLine as RL } from "./bhyt-review-engine";
 
@@ -145,12 +133,12 @@ describe("planBedWindows — giường vượt giới hạn một lượt", () =
   for (const seed of [1, 7, 42]) {
     it(`kết quả hợp các cửa sổ = chạy cả giường (seed ${seed}), kể cả dòng qua nửa đêm`, () => {
       const all = lines(seed);
-      const whole = [...shared(all, isBedLine), ...turn(all, isBedLine)];
+      const whole = [...shared(all, isBedLine)];
       const bySrc = new Map(all.map((l) => [l.line_id!, l]));
       const w = planBedWindows(all.map(entryOf), () => 1, 30);
       expect(w.unsplittable).toBeNull(); expect(w.items.length).toBeGreaterThan(2);
       const union: typeof whole = [];
-      for (const it of w.items) { const ls = it.srcs.map((s) => bySrc.get(s)!); union.push(...shared(ls, isBedLine, undefined, undefined, it.own), ...turn(ls, isBedLine, undefined, undefined, it.own)); }
+      for (const it of w.items) { const ls = it.srcs.map((s) => bySrc.get(s)!); union.push(...shared(ls, isBedLine, undefined, undefined, it.own)); }
       expect(key(union)).toEqual(key(whole));
       // mỗi dòng thuộc đúng một cửa sổ sở hữu
       const owners = new Map<string, number>(); for (const it of w.items) for (const s of it.srcs) { const l = bySrc.get(s)!; const d = startDayOf(l)!; if (d >= it.own.from && d <= it.own.to) owners.set(s, (owners.get(s) ?? 0) + 1); }
@@ -162,10 +150,10 @@ describe("planBedWindows — giường vượt giới hạn một lượt", () =
     for (const seed of [1, 7, 42]) {
       const all = lines(seed); const bySrc = new Map(all.map((l) => [l.line_id!, l]));
       const fin = (rec: InstanceType<typeof EvidenceRecorder>, fs: ReturnType<typeof shared>) => rec.finalize(fs.map((f) => ({ rule_code: f.rule_code, line_id: f.line_id, case_ref: f.case_ref, item_code: f.item_code, order_date: f.order_date })));
-      const rw = new EvidenceRecorder(); const fw = [...shared(all, isBedLine, undefined, rw), ...turn(all, isBedLine, undefined, rw)]; const whole = fin(rw, fw);
+      const rw = new EvidenceRecorder(); const fw = [...shared(all, isBedLine, undefined, rw)]; const whole = fin(rw, fw);
       const w = planBedWindows(all.map(entryOf), () => 1, 30); expect(w.unsplittable).toBeNull();
       let merged: Record<string, import("./bhyt-rule-evidence").RuleEvidence> = {};
-      for (const it of w.items) { const rp = new EvidenceRecorder(); const ls = it.srcs.map((x) => bySrc.get(x)!); const fp = [...shared(ls, isBedLine, undefined, rp, it.own), ...turn(ls, isBedLine, undefined, rp, it.own)]; merged = mergeEvidence(merged, fin(rp, fp)); }
+      for (const it of w.items) { const rp = new EvidenceRecorder(); const ls = it.srcs.map((x) => bySrc.get(x)!); const fp = [...shared(ls, isBedLine, undefined, rp, it.own)]; merged = mergeEvidence(merged, fin(rp, fp)); }
       for (const code of Object.keys(whole)) for (const k of ["applicable", "evaluated", "insufficient", "failed", "passed"] as const) expect([seed, code, k, merged[code]?.[k]]).toEqual([seed, code, k, whole[code][k]]);
     }
   });

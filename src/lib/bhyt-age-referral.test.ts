@@ -10,9 +10,9 @@ const rules = (o: Partial<ReviewLine>) => runLabDrugChecks([{ ...base, ...o }]).
 
 describe("quy tắc theo tuổi: ngày sinh ưu tiên, tuổi tính sẵn dự phòng, thiếu cả hai thì đếm vào tổng kết", () => {
   it("tính từ ngày sinh; không có thì dùng tuổi tính sẵn; ngày sinh thắng tuổi tính sẵn", () => {
-    expect(rules({ birth_date: "1960-01-01" })).toEqual(["DRUG_AGE_MAX_DIACEREIN"]);
+    expect(rules({ birth_date: "1960-01-01" })).toEqual(["DRUG_CONTRA_DIACEREIN_OUT_OF_SCOPE"]);
     expect(rules({ birth_date: "1962-01-01" })).toEqual([]);
-    expect(rules({ age_years: 66 })).toEqual(["DRUG_AGE_MAX_DIACEREIN"]);
+    expect(rules({ age_years: 66 })).toEqual(["DRUG_CONTRA_DIACEREIN_OUT_OF_SCOPE"]);
     expect(rules({ age_years: 64 })).toEqual([]);
     expect(rules({ birth_date: "1962-01-01", age_years: 99 })).toEqual([]); // ngày sinh thắng
     expect(lineAge({ ...base, birth_date: null, age_years: null })).toBeNull();

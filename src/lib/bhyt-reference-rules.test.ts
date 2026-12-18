@@ -13,7 +13,7 @@ describe("danh mục thuốc/VTYT của cơ sở + hạng bệnh viện", () => 
   const items = [item("HOSPITAL_PROFILE", "GRADE", { grade: "III" }), item("DRUG_CATALOG", "40.1", { grades: ["I", "II"] }), item("DRUG_CATALOG", "40.2", { grades: ["I", "II", "III"] }), item("VTYT_CATALOG", "V1", { pay_separately: false }), item("VTYT_CATALOG", "V2", { requires_procedure: true, max_per_case: 2 })];
   it("thuốc không có trong danh mục (chỉ nhóm thuốc) và sai hạng", () => {
     expect(rules([L("Thuốc A", { item_code: "99", group_code: "4" })], items)).toEqual(["REF_DRUG_NOT_IN_CATALOG"]);
-    expect(rules([L("Thuốc B", { item_code: "40.1", group_code: "4" })], items)).toEqual(["REF_DRUG_WRONG_GRADE"]);
+    expect(rules([L("Thuốc B", { item_code: "40.1", group_code: "4" })], items)).toEqual(["REF_DRUG_GRADE_CONDITION"]);
     expect(rules([L("Thuốc C", { item_code: "40.2", group_code: "4" })], items)).toEqual([]);
     expect(rules([L("Thuốc A", { item_code: "99" })], items)).toEqual([]);
   });
@@ -27,8 +27,8 @@ describe("danh mục thuốc/VTYT của cơ sở + hạng bệnh viện", () => 
     expect(rules([L("Chỉ", { item_code: "V2", group_code: "10" }), L("Phẫu thuật cắt ruột thừa", { group_code: "8" })], items)).toEqual([]);
   });
   it("zoledronic theo chỉ định và hạng", () => {
-    expect(rules([L("Zoledronic acid 5mg", { icd: "M81.0" })], items)).toEqual(["REF_GRADE_ZOLEDRONIC"]);
-    expect(rules([L("Zoledronic acid 4mg", { icd: "C79.5" })], items)).toEqual(["REF_GRADE_ZOLEDRONIC"]);
+    expect(rules([L("Zoledronic acid 5mg", { icd: "M81.0" })], items)).toEqual(["DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE"]);
+    expect(rules([L("Zoledronic acid 4mg", { icd: "C79.5" })], items)).toEqual(["DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE"]);
     expect(rules([L("Zoledronic acid 4mg", { icd: "C79.5" })], [item("HOSPITAL_PROFILE", "GRADE", { grade: "II" })])).toEqual([]);
   });
 });
@@ -42,12 +42,6 @@ describe("thiết bị, xuất nhập tồn phim", () => {
     expect(rules([1, 2, 3].map((i) => L("Siêu âm", { device_code: "M2", group_code: "2", case_ref: `C${i}` })), eq)).toEqual(["REF_EQUIP_OVER_CAPACITY"]);
   });
   it("file không có cột mã máy thì không kết luận", () => { expect(rules([L("X-quang ngực", { group_code: "2" })], eq)).toEqual([]); });
-  it("phim thanh toán vượt báo cáo xuất nhập tồn của tháng", () => {
-    const stock = [item("FILM_STOCK", null, { used: 2 }, { period: "2026-03", name: "phim x quang", name_key: "phim x quang" })];
-    expect(rules([1, 2, 3].map((i) => L("Phim X-quang 30x40", { case_ref: `C${i}` })), stock)).toEqual(["REF_FILM_OVER_STOCK"]);
-    expect(rules([1, 2].map((i) => L("Phim X-quang 30x40", { case_ref: `C${i}` })), stock)).toEqual([]);
-    expect(rules([1, 2, 3].map((i) => L("Phim X-quang 30x40", { case_ref: `C${i}`, order_date: "2026-04-01" })), stock)).toEqual([]);
-  });
 });
 
 describe("nhân viên y tế, thẻ BHYT, kết quả xét nghiệm", () => {
@@ -78,12 +72,6 @@ describe("nhân viên y tế, thẻ BHYT, kết quả xét nghiệm", () => {
     expect(rules([L("Khám", { card_no: "A1", card_from: "2026-01-01", card_to: "2026-02-28", visit_type: "01" })])).toEqual(["REF_CARD_OUTSIDE_VALIDITY"]);
     expect(rules([L("Khám", { card_no: "A1", case_ref: "X", order_date: "2026-03-01" }), L("Khám", { card_no: "B2", case_ref: "Y", order_date: "2026-03-01" })])).toEqual(["REF_CARD_MULTI_PER_PATIENT"]);
     expect(rules([L("Khám", { card_no: "A1", case_ref: "X", order_date: "2026-03-01" }), L("Khám", { card_no: "B2", case_ref: "Y", order_date: "2026-05-01" })])).toEqual([]);
-  });
-  it("albumin truyền khi albumin máu > 2,5 g/dl (g/L tự đổi); không có kết quả thì không kết luận", () => {
-    expect(rules([L("Định lượng Albumin [Máu]", { result_value: 3.1, group_code: "1" }), L("Albumin 20% 100ml")])).toEqual(["REF_LAB_ALBUMIN_ABOVE_THRESHOLD"]);
-    expect(rules([L("Định lượng Albumin [Máu]", { result_value: 31, group_code: "1" }), L("Albumin 20% 100ml")])).toEqual(["REF_LAB_ALBUMIN_ABOVE_THRESHOLD"]);
-    expect(rules([L("Định lượng Albumin [Máu]", { result_value: 2.1, group_code: "1" }), L("Albumin 20% 100ml")])).toEqual([]);
-    expect(rules([L("Albumin 20% 100ml")])).toEqual([]);
   });
   it("metformin khi eGFR < 60 (creatinin µmol/L, tuổi, giới)", () => {
     expect(egfrCkdEpi2021(100, 50, false)).toBeGreaterThan(60);
@@ -149,7 +137,7 @@ describe("thuốc theo hạng, gây tê chưa có giá, uACR", () => {
     expect(f.length).toBe(1);
     expect(f[0].amount_at_risk).toBeNull();
     expect(f[0].description).toContain("không tính tiền");
-    const z = runReferenceChecks([L({ item_name: "Zoledronic acid 5mg", icd: "M81.0", amount: 900000 })], { items: [prof("II")] }).filter((x) => x.rule_code === "REF_GRADE_ZOLEDRONIC");
+    const z = runReferenceChecks([L({ item_name: "Zoledronic acid 5mg", icd: "M81.0", amount: 900000 })], { items: [prof("II")] }).filter((x) => x.rule_code === "DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE");
     expect(z.length).toBe(1);
     expect(z[0].amount_at_risk).toBeNull();
   });
@@ -214,13 +202,13 @@ describe("Mã máy lấy từ menu quản lý TTBYT (một nguồn sự thật)"
 });
 
 describe("quy tắc đã tắt không còn hiện trong thiếu danh mục tham chiếu", () => {
-  it("tắt REF_FILM_OVER_STOCK thì bỏ dòng thiếu báo cáo xuất nhập tồn phim, nhóm còn quy tắc bật thì giữ", () => {
+  it("tắt REF_EQUIP_NO_DEVICE thì bỏ dòng thiếu danh sách bắt buộc mã máy, nhóm còn quy tắc bật thì giữ", () => {
     const gaps = referenceGaps([], { items: [], staff: new Map() } as never);
-    expect(gaps.some((g) => g.rule_codes.includes("REF_FILM_OVER_STOCK"))).toBe(true);
-    const out = dropDisabledGaps(gaps, [{ rule_code: "REF_FILM_OVER_STOCK", enabled: false }, { rule_code: "REF_STAFF_UNKNOWN", enabled: false }, { rule_code: "REF_DRUG_NOT_IN_CATALOG", enabled: true }]);
-    expect(out.some((g) => g.rule_codes.includes("REF_FILM_OVER_STOCK"))).toBe(false);
+    expect(gaps.some((g) => g.rule_codes.includes("REF_EQUIP_NO_DEVICE"))).toBe(true);
+    const out = dropDisabledGaps(gaps, [{ rule_code: "REF_EQUIP_NO_DEVICE", enabled: false }, { rule_code: "REF_STAFF_UNKNOWN", enabled: false }, { rule_code: "REF_DRUG_NOT_IN_CATALOG", enabled: true }]);
+    expect(out.some((g) => g.rule_codes.includes("REF_EQUIP_NO_DEVICE"))).toBe(false);
     expect(out.find((g) => g.rule_codes.includes("REF_STAFF_LICENSE_EXPIRED"))?.rule_codes).toEqual(["REF_STAFF_LICENSE_EXPIRED"]);
     expect(out.some((g) => g.rule_codes.includes("REF_DRUG_NOT_IN_CATALOG"))).toBe(true);
-    expect(dropDisabledGaps(gaps, [])).toBe(gaps);
+    expect(dropDisabledGaps(gaps, [])).toEqual(gaps); // các quy tắc tắt mặc định không có trong nhóm thiếu tham chiếu này
   });
 });

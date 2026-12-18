@@ -44,18 +44,6 @@ describe("3.18 / 3.43 đối chiếu nội bộ, không tính tiền", () => {
   });
 });
 describe("đối chiếu chứng từ", () => {
-  it.each([
-    ["DVKT_COMPLEX_RF_RECORD", "Điều trị rối loạn nhịp tim phức tạp bằng sóng cao tần"],
-    ["DVKT_BLADDER_RECORD", "Tiêm Botulinum toxine vào cơ thành bàng quang"],
-  ])("%s cần hồ sơ, không tự kết luận", (code, item_name) => {
-    const result = run([vent({ item_name })], code);
-    expect(result.ev).toMatchObject({ insufficient: 1, evaluated: 0 });
-    expect(result.findings).toHaveLength(0);
-    expect(run([vent({ item_name, group_code: "15" })], code).ev.applicable).toBe(0);
-  });
-  it("nhận tên thay thế ở mục 51", () => {
-    expect(run([vent({ item_name: "Siêu âm nội mạch" })], "DVKT_CORONARY_SUPPORT").ev.insufficient).toBe(1);
-  });
   it("3.74 lưu ý ngoại lệ, không tính tiền", () => {
     const f = run([vent({ item_name: "Tắm điều trị bệnh nhân bỏng", quantity: 2 })], "DVKT_BURN_BATH_OVER_CASE_CAP").findings[0];
     expect(f.description).toContain("hai lần/tuần");
@@ -63,24 +51,18 @@ describe("đối chiếu chứng từ", () => {
   });
   it("đăng ký nhóm mã mới", () => {
     const codes = buildRuleCatalog().map(r => r.code);
-    for (const code of [D, H, "DVKT_COMPLEX_RF_RECORD", "DVKT_BLADDER_RECORD"]) expect(codes).toContain(code);
-    expect(codes).toHaveLength(399);
-    for (const code of ["DVKT_OUTPATIENT_REPEAT","DVKT_LAB_OUTPATIENT_REPEAT","DVKT_PARALLEL_STAFF","DVKT_BRAF_RECORD","DVKT_EGFR_RECORD","DVKT_KRAS_RECORD","DVKT_BIOPSY_GUIDANCE","DVKT_ANA_DSDNA_PAIR"]) expect(codes).toContain(code);
+    for (const code of [D, H]) expect(codes).toContain(code);
+    expect(codes).toHaveLength(369);
+    for (const code of ["DVKT_PARALLEL_STAFF","DVKT_BIOPSY_GUIDANCE","DVKT_ANA_DSDNA_PAIR"]) expect(codes).toContain(code);
+    // v2.1: các mã đối chiếu chứng từ/sàng lọc lặp đã xoá khỏi bộ quy tắc.
+    for (const code of ["DVKT_COMPLEX_RF_RECORD","DVKT_BLADDER_RECORD","DVKT_CORONARY_SUPPORT","DVKT_OUTPATIENT_REPEAT","DVKT_LAB_OUTPATIENT_REPEAT","DVKT_BRAF_RECORD","DVKT_EGFR_RECORD","DVKT_KRAS_RECORD"]) expect(codes).not.toContain(code);
   });
 });
 
-describe("sàng lọc 3.31, 6.42 và 9.27", () => {
+describe("sàng lọc 9.27 (trùng phút)", () => {
   const service = (patch: Partial<ReviewLine> = {}) => vent({ item_code: "A", item_name: "Dịch vụ mẫu",
     visit_type: "02", group_code: "2", unit_name: "lần", quantity: 1,
     performing_staff: "NV1", exec_at: "2026-06-01T11:30", ...patch });
-  it.each([["1", "DVKT_LAB_OUTPATIENT_REPEAT"], ["2", "DVKT_OUTPATIENT_REPEAT"]])("nhóm %s cùng mã và ngày", (group_code, code) => {
-    const a = service({ group_code });
-    expect(run([a, a], code).findings[0].amount_at_risk).toBeNull();
-    expect(run([a, { ...a, order_date: "2026-06-02" }], code).findings).toHaveLength(0);
-    expect(run([{ ...a, visit_type: "03", quantity: 3 }], code).findings).toHaveLength(0);
-    expect(run([{ ...a, unit_name: "mẫu", quantity: 3 }], code).ev.insufficient).toBe(1);
-    expect(run([{ ...a, quantity: 2, visit_id: null }], code).ev.insufficient).toBe(1);
-  });
   it("chỉ đối chiếu trùng phút khi khác cả dịch vụ và người thực hiện", () => {
     const code = "DVKT_PARALLEL_STAFF";
     const b = service({ item_code: "B", performing_staff: "NV2" });
@@ -88,12 +70,6 @@ describe("sàng lọc 3.31, 6.42 và 9.27", () => {
     for (const patch of [{ item_code: "A" }, { performing_staff: "NV1" }, { exec_at: "2026-06-01T11:31" },
       { performing_staff: "NV2;NV3" }, { patient_code: "OTHER" }])
       expect(run([service(), { ...b, ...patch }], code).findings).toHaveLength(0);
-  });
-  it.each(["BRAF","EGFR","KRAS"])("%s không tự suy đoán chỉ định", gene => {
-    const code = "DVKT_" + gene + "_RECORD";
-    const result = run([service({ group_code: "1", item_name: "Xét nghiệm đột biến gen " + gene })], code);
-    expect(result.ev.insufficient).toBe(1);
-    expect(result.findings).toHaveLength(0);
   });
 });
 

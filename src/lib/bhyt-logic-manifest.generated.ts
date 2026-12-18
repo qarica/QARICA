@@ -1,23 +1,23 @@
 // TỰ SINH bởi scripts/gen-bhyt-logic-manifest.mjs — KHÔNG sửa tay. Chạy lại sau khi sửa logic quy tắc.
 export const LOGIC_MANIFEST: Record<string, string> = {
-  "src/lib/bhyt-review-engine.ts": "8bc61baa182f10f4",
-  "src/lib/bhyt-lab-drug-rules.ts": "0f495ce9155a1510",
-  "src/lib/bhyt-dvkt-rules.ts": "415e68ed579e9647",
-  "src/lib/bhyt-notice-rules.ts": "800acddc054202e4",
+  "src/lib/bhyt-review-engine.ts": "a6078476fa63223a",
+  "src/lib/bhyt-lab-drug-rules.ts": "8dfe017871cc7b69",
+  "src/lib/bhyt-dvkt-rules.ts": "d951e78bd6302d8b",
+  "src/lib/bhyt-notice-rules.ts": "e9106e267add5493",
   "src/lib/bhyt-exam-fee-rules.ts": "9fba3b4c7e0e4505",
-  "src/lib/bhyt-data-quality.ts": "2dd9976b32f10da3",
-  "src/lib/bhyt-inpatient-rules.ts": "69be83d20164d296",
-  "src/lib/bhyt-reference-rules.ts": "119ca85d83237dac",
-  "src/lib/bhyt-admin-rules.ts": "69c11521f817848f",
-  "src/lib/bhyt-pttt-cdha-rules.ts": "6be1218691729d14",
-  "src/lib/bhyt-vtyt-tender-rules.ts": "1cf3e559315ade7d",
+  "src/lib/bhyt-data-quality.ts": "dfb539c18e0ff36a",
+  "src/lib/bhyt-inpatient-rules.ts": "a92c42ed3018dd8c",
+  "src/lib/bhyt-reference-rules.ts": "911de6da80756634",
+  "src/lib/bhyt-admin-rules.ts": "d0b03b72f1217374",
+  "src/lib/bhyt-pttt-cdha-rules.ts": "60e7532709ea5f8a",
+  "src/lib/bhyt-vtyt-tender-rules.ts": "1a02231a57defd95",
   "src/lib/bhyt-interval-rules.ts": "90439f0bb3e7c667",
-  "src/lib/bhyt-shared-bed.ts": "d36143795b19d1ce",
-  "src/lib/bhyt-xml-standard.ts": "e0fe47cabcd9b28f",
+  "src/lib/bhyt-shared-bed.ts": "aa85161da5b665bd",
+  "src/lib/bhyt-xml-standard.ts": "e279970e49c19442",
   "src/lib/bhyt-staff-scope.ts": "a477aaf22c4e0688",
-  "src/lib/bhyt-staff-registration.ts": "2b0941c9e9f4a6e6",
+  "src/lib/bhyt-staff-registration.ts": "67b975acff5c2cfa",
   "src/lib/bhyt-rule-evidence.ts": "19c2095302bc4fee",
-  "src/lib/bhyt-rule-assurance.ts": "224e91bfe9f22d3c",
+  "src/lib/bhyt-rule-assurance.ts": "5bca7b13d5ce6e9e",
   "src/lib/bhyt-ma-nhom.ts": "a77c6620b28c8854",
   "src/lib/bhyt-bed-code.ts": "d97075236e49d29a",
   "src/lib/bhyt-drug-grade-data.ts": "4a9d1501b22f3343",
@@ -28,4 +28,4 @@ export const LOGIC_MANIFEST: Record<string, string> = {
   "src/lib/bhyt-p0-source.generated.ts": "b0d35f933dc0ebed",
   "src/lib/bhyt-drug-interaction-data.ts": "80cd65a182de2ccc"
 };
-export const LOGIC_HASH = "16c1a4c23833163c";
+export const LOGIC_HASH = "1004b7937c25b38b";

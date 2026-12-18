@@ -49,7 +49,6 @@ const INTERVALS: [string, string, string | null, number, number][] = [
   ["DIALYSIS_CBC_30D", "Tổng phân tích tế bào máu ngoại vi", "N18.5", 10, 40],
   ["DIALYSIS_3M", "Định lượng Ferritin", "Z99.2", 30, 100],
   ["DIALYSIS_6M", "Định lượng Cholesterol toàn phần", "Z99.2", 100, 200],
-  ["UACR_90D", "Định lượng uACR", "J20", 30, 100],
   ["RANIBIZUMAB_28D", "Lucentis 10mg/ml", "H35", 10, 40],
 ];
 const addDays = (d: string, k: number) => new Date(Date.parse(`${d}T00:00:00Z`) + k * 86_400_000).toISOString().slice(0, 10);
@@ -114,7 +113,6 @@ const INDIC: [string, string, string][] = [
   ["GALANTAMINE_INJ_OUT_OF_SCOPE", "Galantamin 2,5mg/ml tiêm", "G82"],
   ["GALANTAMINE_ORAL_NOT_ALZHEIMER", "Galantamin 4mg viên uống", "G30"],
   ["TACROLIMUS_OUT_OF_SCOPE", "Tacrolimus 1mg", "Z94"],
-  ["MYCOPHENOLATE_NOT_TRANSPLANT", "Mycophenolat mofetil 500mg", "T86"],
   ["RITUXIMAB_NOT_NHL", "Rituximab 500mg", "C83"],
   ["ZOLEDRONIC_OUT_OF_SCOPE", "Acid zoledronic 5mg/100ml", "M81"],
   ["IMMUNE_GLOBULIN_OUT_OF_SCOPE", "Immune globulin 5g/100ml", "D69.3"],
@@ -411,10 +409,6 @@ describe("Obikiton — điều kiện tuổi dưới 6 (Thông báo sau kỳ gi�
 });
 
 describe("TT 20/2022 PL I: mở rộng chỉ định hợp lệ", () => {
-  it("Mycophenolat: lupus/thận hư (theo PL I) không bị báo; ICD khác vẫn báo", () => {
-    for (const icd of ["M32.1", "N04.1", "N08.5"]) expect(codes([L("Mycophenolat mofetil 500mg", { icd })])).not.toContain("DRUG_INDIC_MYCOPHENOLATE_NOT_TRANSPLANT");
-    expect(codes([L("Mycophenolat mofetil 500mg", { icd: "J20" })])).toContain("DRUG_INDIC_MYCOPHENOLATE_NOT_TRANSPLANT");
-  });
   it("Immune globulin: MIS-C (M35.8) không bị báo", () => {
     expect(codes([L("Immune globulin 5g/100ml", { icd: "M35.8" })])).not.toContain("DRUG_INDIC_IMMUNE_GLOBULIN_OUT_OF_SCOPE");
   });

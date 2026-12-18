@@ -4,7 +4,7 @@ import { icdCodesOf, icdEditionForVisitEnd, icdFlags2026, isIcdCancelled2026, is
 import { icdMatches } from "./bhyt-review-engine";
 
 /**
- * Đối chiếu mã ICD trong logic 399 quy tắc với danh mục ICD-10 Việt Nam theo thời kỳ.
+ * Đối chiếu mã ICD trong logic các quy tắc với danh mục ICD-10 Việt Nam theo thời kỳ.
  * Nguồn 2026: Phụ lục TT 06/2026/TT-BYT (datafiles.chinhphu.vn/cpp/files/vbpq/2026/4/06-byt-kem.pdf), hiệu lực 01/07/2026;
  * Điều 6: xét theo NGÀY KẾT THÚC lượt KCB; mã đã ghi trong hồ sơ cũ vẫn có giá trị (không hồi tố).
  * Nguồn 2020 (QĐ 4469/QĐ-BYT + QĐ 98/2022): chưa tải được bản gốc, dùng bản đóng băng "2020-legacy" của FHIR VN Core (nguồn thứ cấp).

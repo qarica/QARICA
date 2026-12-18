@@ -18,7 +18,7 @@ export type CoverageInput = {
   chunkTotal?: number;
 };
 /** Quy tắc cần so sánh GIỮA các người bệnh (giường ghép, lượt giường, nhân sự trùng giờ, công suất khám, hạn mức toàn viện): chỉ đánh giá trọn vẹn khi cả file nằm trong một phần. */
-export const CROSS_PATIENT_RULES = ["BED_SHARED_UNDERPAID_RATIO", "BED_DAILY_TURNOVER_OVER_6", "BED_OVER_CAPACITY", "ADMIN_STAFF_SAME_TIME_MULTI_PATIENT", "EXAM_OVER_CAPACITY", "ADMIN_EXAM_OVER_65_PER_DESK", "LIMIT_EXCEEDED"] as const;
+export const CROSS_PATIENT_RULES = ["BED_SHARED_UNDERPAID_RATIO", "BED_OVER_CAPACITY", "ADMIN_STAFF_SAME_TIME_MULTI_PATIENT", "EXAM_OVER_CAPACITY", "LIMIT_EXCEEDED"] as const;
 /**
  * Họ quy tắc liên người bệnh và cách chia nhóm độc lập (kết quả không phụ thuộc cách chia lô):
  *  - staff: ADMIN_STAFF_SAME_TIME_MULTI_PATIENT — khóa = người thực hiện (mỗi người độc lập) → chia được theo người.
@@ -27,9 +27,9 @@ export const CROSS_PATIENT_RULES = ["BED_SHARED_UNDERPAID_RATIO", "BED_DAILY_TUR
  */
 export const CROSS_FAMILIES = {
   staff: ["ADMIN_STAFF_SAME_TIME_MULTI_PATIENT"],
-  bedshared: ["BED_SHARED_UNDERPAID_RATIO", "BED_DAILY_TURNOVER_OVER_6"],
+  bedshared: ["BED_SHARED_UNDERPAID_RATIO"],
   capacity: ["BED_OVER_CAPACITY"],
-  exam: ["EXAM_OVER_CAPACITY", "ADMIN_EXAM_OVER_65_PER_DESK"],
+  exam: ["EXAM_OVER_CAPACITY"],
   limit: ["LIMIT_EXCEEDED"],
   interaction: ["DRUG_SAFETY_PAIR"],
   /** Quy tắc khoảng cách giữa các đợt (INTERVAL_*, mã động theo chuyên đề): khóa = mã người bệnh; lọc theo tiền tố mã, không theo danh sách tĩnh. */

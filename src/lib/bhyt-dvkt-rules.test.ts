@@ -24,12 +24,13 @@ describe("PL3 DVKT — cặp dịch vụ", () => {
     const up = run([L("Nội soi thực quản - dạ dày - tá tràng ống mềm có sinh thiết", { item_code: "A" }), L("Nội soi thực quản - dạ dày - tá tràng ống mềm không sinh thiết", { item_code: "B" })]);
     expect(up.find((x) => x.rule_code === "DVKT_PAIR_UPPER_ENDOSCOPY_BIOPSY_AND_PLAIN")?.item_code).toBe("B");
     const colon = run([L("Nội soi đại trực tràng ống mềm có sinh thiết", { item_code: "C" }), L("Nội soi đại trực tràng ống mềm không sinh thiết", { item_code: "D" })]);
-    expect(colon.find((x) => x.rule_code === "DVKT_PAIR_UPPER_ENDOSCOPY_BIOPSY_AND_PLAIN")?.item_code).toBe("D");
+    // v2.1: mẫu tên theo đặc tả chỉ nêu "đại tràng", nên "đại trực tràng" không vào cặp này.
+    expect(colon.find((x) => x.rule_code === "DVKT_PAIR_UPPER_ENDOSCOPY_BIOPSY_AND_PLAIN")).toBeUndefined();
     expect(rules([L("Nội soi đại trực tràng ống mềm có sinh thiết"), L("Nội soi thực quản - dạ dày - tá tràng ống mềm không sinh thiết")])).not.toContain("DVKT_PAIR_UPPER_ENDOSCOPY_BIOPSY_AND_PLAIN");
     expect(rules([L("Nội soi đại trực tràng ống mềm có sinh thiết"), L("Nội soi đại trực tràng ống mềm không sinh thiết", { order_date: "2026-12-12" })])).not.toContain("DVKT_PAIR_UPPER_ENDOSCOPY_BIOPSY_AND_PLAIN");
   });
   it("nội soi can thiệp + chẩn đoán", () => {
-    expect(rules([L("Nội soi can thiệp cắt polyp thực quản dạ dày tá tràng", { item_code: "A" }), L("Nội soi thực quản dạ dày tá tràng", { item_code: "B" })])).toContain("DVKT_PAIR_UPPER_ENDOSCOPY_WITH_INTERVENTION");
+    expect(rules([L("Nội soi thực quản dạ dày tá tràng can thiệp cắt polyp", { item_code: "A" }), L("Nội soi thực quản dạ dày tá tràng", { item_code: "B" })])).toContain("DVKT_PAIR_UPPER_ENDOSCOPY_WITH_INTERVENTION");
   });
   it("hút dịch khớp gối + tiêm khớp gối; khác khớp thì không", () => {
     expect(rules([L("Hút dịch khớp gối"), L("Tiêm khớp gối")])).toEqual(["DVKT_PAIR_JOINT_ASPIRATION_INJECTION_GOI"]);
@@ -59,10 +60,6 @@ describe("PL3 DVKT — quy tắc khác", () => {
   it("monitoring sản khoa > 1 lần/ngày", () => {
     expect(rules([L("Monitoring sản khoa", { quantity: 2 })])).toEqual(["DVKT_OBSTETRIC_MONITOR_REPEAT"]);
     expect(rules([L("Monitoring sản khoa", { quantity: 1 })])).toEqual([]);
-  });
-  it("nội soi sinh thiết không có giải phẫu bệnh", () => {
-    expect(rules([L("Nội soi đại tràng có sinh thiết")])).toContain("DVKT_BIOPSY_WITHOUT_PATHOLOGY");
-    expect(rules([L("Nội soi đại tràng có sinh thiết"), L("Xét nghiệm mô bệnh học")])).not.toContain("DVKT_BIOPSY_WITHOUT_PATHOLOGY");
   });
   it("sonde bàng quang trong vòng 1 giờ quanh phẫu thuật cần giờ", () => {
     const s = L("Phẫu thuật cắt u bàng quang", { order_at: "2026-12-10T09:00" });

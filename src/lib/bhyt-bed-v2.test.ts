@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { runSharedBedChecks, runBedDailyTurnoverChecks, toWallMs, type BedCoverage } from "./bhyt-shared-bed";
+import { runSharedBedChecks, toWallMs, type BedCoverage } from "./bhyt-shared-bed";
 import { isBed, runInpatientChecks } from "./bhyt-inpatient-rules";
 
 // Dữ liệu hoàn toàn tổng hợp (synthetic).
@@ -83,23 +83,6 @@ describe("giường ghép — thời gian", () => {
   });
 });
 
-describe("lượt giường/ngày", () => {
-  const mk = (n: number, o: object = {}) => Array.from({ length: n }, (_, i) => B({ case_ref: `C${i}`, patient_code: `P${i}`, order_at: "2026-12-10T00:00", result_at: "2026-12-10T01:00", ...o }));
-  it("7 người → báo; 6 người → không", () => {
-    expect(runBedDailyTurnoverChecks(mk(7) as never, isBed as never).length).toBe(1);
-    expect(runBedDailyTurnoverChecks(mk(6) as never, isBed as never)).toEqual([]);
-  });
-  it("thiếu MA_BN: không đếm người", () => {
-    const c = cov();
-    expect(runBedDailyTurnoverChecks(mk(8, { patient_code: null }) as never, isBed as never, c)).toEqual([]);
-    expect(c.missingPatient).toBe(8);
-  });
-  it("nằm dài > 31 ngày vẫn đếm đủ các ngày (không cắt âm thầm)", () => {
-    const long = (i: number) => B({ case_ref: `C${i}`, patient_code: `P${i}`, order_at: "2026-10-01T00:00", result_at: "2026-12-10T10:00", order_date: "2026-10-01" });
-    const f = runBedDailyTurnoverChecks(Array.from({ length: 7 }, (_, i) => long(i)) as never, isBed as never);
-    expect(f.some((x) => x.order_date === "2026-12-10")).toBe(true);
-  });
-});
 
 describe("tiền giường nội trú", () => {
   const stay = { admit_at: "2026-12-10T08:00", discharge_at: "2026-12-11T10:00" };

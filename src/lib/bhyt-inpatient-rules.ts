@@ -19,14 +19,12 @@ export const INPATIENT_RULE_LABEL = {
   BED_SURGICAL_PRICE_OVER_10_DAYS: "Giá giường ngoại khoa/bỏng áp dụng quá 10 ngày sau phẫu thuật (từ ngày 11 áp giá giường nội khoa)",
   BED_OVER_CAPACITY: "Số người nằm giường trong ngày vượt số giường thực kê (chưa tính nằm ghép)",
   BED_SHARED_UNDERPAID_RATIO: "Giường nằm ghép (CV 644) chưa tính 50%/33%",
-  BED_DAILY_TURNOVER_OVER_6: "Một mã giường trong ngày có trên 6 lượt người bệnh",
   BED_DELIVERY_OVER_NORM: "Giường đẻ/mổ lấy thai vượt định mức ngày",
   EXAM_IN_INPATIENT_WARD: "Công khám tính tại khoa lâm sàng của người bệnh nội trú",
   EXAM_EMERGENCY_ADMIT: "Công khám tính cho người bệnh vào thẳng cấp cứu/hồi sức",
   EXAM_PICKUP_ONLY: "Công khám tính khi chỉ nhận thuốc theo hẹn",
   EXAM_OVER_CAPACITY: "Công khám vượt 65 lượt/ngày/bác sĩ (từ lượt 66 chỉ 50%)",
   EXAM_AFTER_INPATIENT: "Công khám ngoại trú ngay sau đợt nội trú",
-  EXAM_CHRONIC_UNDER_3W: "Khám ngoại trú ĐTĐ/THA cách lần trước ≤ 3 tuần",
 } as const;
 export type InpatientRuleCode = keyof typeof INPATIENT_RULE_LABEL;
 
@@ -44,7 +42,6 @@ const gateLegacyRecorder = (real: EvidenceRecorder): EvidenceRecorder => {
 export const MAX_EXAMS_PER_DOCTOR_DAY = 65;
 export const NORMAL_DELIVERY_BED_DAYS = 3;
 export const CESAREAN_BED_DAYS = 7;
-export const CHRONIC_VISIT_MIN_DAYS = 21;
 
 import { isBedGroup, isProcedureGroup, isSurgeryGroup, maNhomKind, MA_NHOM_TABLE } from "./bhyt-ma-nhom";
 import { isFoldingBedCode } from "./bhyt-bed-code";
@@ -72,7 +69,9 @@ const dayOf = (v: string | null | undefined): string | null => {
 };
 const addDays = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 const diffDays = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
-const isFoldingBed = (l: ReviewLine) => isFoldingBedCode(l.bed_code);
+// Bộ quy tắc v2.1: chuẩn 3556 không còn ký tự K trong MA_GIUONG → nhận diện thêm bằng tên dịch vụ giường ("băng ca", "giường gấp").
+const FOLDING_BED_NAME = /\b(bang ca|giuong gap)\b/;
+const isFoldingBed = (l: ReviewLine) => isFoldingBedCode(l.bed_code) || FOLDING_BED_NAME.test(nameKey(l.item_name ?? ""));
 const mk = (l: ReviewLine, rule_code: InpatientRuleCode, risk: FindingDraft["risk_level"], description: string, amount: number | null = amountOf(l)): FindingDraft => ({
   line_id: l.line_id ?? null, case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code, issue_type: "KHAC", risk_level: risk, item_code: l.item_code, item_name: l.item_name,
   order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: amount, description,
@@ -303,7 +302,7 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
       for (const l of beds.filter((x) => isFoldingBed(x) && (ratio(x) ?? 0) > 0.5)) {
         const r = ratio(l)!;
         const over = l.amount_basis === "BH" && nonnegative(l.amount) ? money(l.amount * (r - 0.5) / r) || null : null;
-        out.push(mk(l, "BED_FOLDING_FULL_PRICE", "MEDIUM", `Mã giường ${l.bed_code} (băng ca/giường gấp) thanh toán ${l.pay_ratio}%, phải là 50% (QĐ 3556 trường TYLE_TT_DV; TT 39/2024 Điều 4c khoản 13).`, over));
+        out.push(mk(l, "BED_FOLDING_FULL_PRICE", "MEDIUM", `${isFoldingBedCode(l.bed_code) ? `Mã giường ${l.bed_code}` : `Dịch vụ giường "${l.item_name ?? l.item_code}"`} (băng ca/giường gấp) thanh toán ${l.pay_ratio}%, phải là 50% (QĐ 3556 trường TYLE_TT_DV; TT 39/2024 Điều 4c khoản 13).`, over));
       }
       // GIƯ15: số ngày giường không quá số ngày có y lệnh thuốc/DVKT (chỉ khi file có mã nhóm).
       // Chỉ xét khi bảng MA_NHOM xác định được nhóm thuốc/DVKT (hiện chưa nạp → không kết luận, không dùng tập mã tự đặt).
@@ -451,7 +450,7 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
   // GIƯ... KHÁ11: bác sĩ khám quá 65 lượt/ngày.
   for (const l of lines) if (isExam(l)) { if (!l.ordering_staff || !l.order_date) R.noData("EXAM_OVER_CAPACITY", "Công khám thiếu mã bác sĩ hoặc ngày"); else if (isBeforeTT39(l.order_date)) R.noRef("EXAM_OVER_CAPACITY", "Khám trước 01/01/2025: áp dụng văn bản trước TT 39/2024 (Điều 2 khoản 4), chưa đọc nên không kết luận"); else R.ok("EXAM_OVER_CAPACITY"); }
   const perDoc = new Map<string, ReviewLine[]>();
-  for (const l of lines.filter((x) => isExam(x) && x.ordering_staff && x.order_date && !isBeforeTT39(x.order_date))) { const k = `${l.ordering_staff}|${l.order_date}`; perDoc.set(k, [...(perDoc.get(k) ?? []), l]); }
+  for (const l of lines.filter((x) => isExam(x) && x.ordering_staff && x.order_date && !isBeforeTT39(x.order_date))) { const k = `${l.ordering_staff}|${l.department ? normDeptKey(l.department) : ""}|${l.order_date}`; perDoc.set(k, [...(perDoc.get(k) ?? []), l]); }
   for (const g of perDoc.values()) {
     const seen = new Set<string>(); const uniq = g.filter((l) => { const k = l.case_ref.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
     if (uniq.length <= MAX_EXAMS_PER_DOCTOR_DAY) continue;
@@ -461,17 +460,17 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
     if (!chronological) {
       R.noData("EXAM_OVER_CAPACITY", "Thiếu giờ khám hoặc trùng giờ; không thể xác định thứ tự lượt vượt");
       const anchor = [...uniq].sort((a,b) => a.case_ref.localeCompare(b.case_ref))[0];
-      out.push(mk(anchor, "EXAM_OVER_CAPACITY", "LOW", `Có ${uniq.length} ca khám trong ngày ${anchor.order_date} của bác sĩ ${anchor.ordering_staff}; cần đối chiếu bàn khám, thứ tự và thời gian vượt công suất. Chưa xác định ca giảm trừ.`, null));
+      out.push(mk(anchor, "EXAM_OVER_CAPACITY", "LOW", `Có ${uniq.length} ca khám trong ngày ${anchor.order_date} của bác sĩ ${anchor.ordering_staff}; cần đối chiếu bàn khám, thứ tự và thời gian vượt công suất. Chưa xác định ca giảm trừ. File không có mã bàn khám nên gom theo người khám + khoa + ngày (ước tính). Chỉ từ chối khi vượt 3 tháng liên tiếp và loại trừ thiên tai, dịch bệnh (TT 39/2024 Điều 4b).`, null));
       continue;
     }
-    for (const l of ordered.slice(MAX_EXAMS_PER_DOCTOR_DAY)) out.push(mk(l, "EXAM_OVER_CAPACITY", "LOW", `Lượt theo giờ y lệnh thứ ${ordered.indexOf(l) + 1} của bác sĩ ${l.ordering_staff} ngày ${l.order_date}; cần đối chiếu công suất bàn khám và giai đoạn áp dụng trước khi giảm trừ.`, null));
+    for (const l of ordered.slice(MAX_EXAMS_PER_DOCTOR_DAY)) out.push(mk(l, "EXAM_OVER_CAPACITY", "LOW", `Lượt theo giờ y lệnh thứ ${ordered.indexOf(l) + 1} của bác sĩ ${l.ordering_staff} ngày ${l.order_date}; cần đối chiếu công suất bàn khám và giai đoạn áp dụng trước khi giảm trừ. File không có mã bàn khám nên gom theo người khám + khoa + ngày (ước tính). Chỉ từ chối khi vượt 3 tháng liên tiếp và loại trừ thiên tai, dịch bệnh (TT 39/2024 Điều 4b).`, null));
   }
 
-  // Liên ca theo mã người bệnh: khám ngay sau nội trú; ĐTĐ/THA khám cách ≤ 3 tuần.
+  // Liên ca theo mã người bệnh: khám ngay sau nội trú.
   const episodes = new Map<string, { ref: string; lines: ReviewLine[]; inpatient: boolean; start: string | null; end: string | null; icd: string }[]>();
   for (const [ref, g] of byCase) {
     const p = g.find((l) => l.patient_code)?.patient_code;
-    if (!p) { if (g.some(isExam)) for (const c of ["EXAM_AFTER_INPATIENT", "EXAM_CHRONIC_UNDER_3W"]) R.noData(c, "Ca có công khám nhưng thiếu mã người bệnh để nối liên ca"); continue; }
+    if (!p) { if (g.some(isExam)) R.noData("EXAM_AFTER_INPATIENT", "Ca có công khám nhưng thiếu mã người bệnh để nối liên ca"); continue; }
     const dates = g.map((l) => l.order_date).filter(Boolean).sort() as string[];
     const start = dayOf(g.map((l) => l.admit_at ?? l.admit_date).find(Boolean)) ?? dates[0] ?? null;
     const end = dayOf(g.map((l) => l.discharge_at ?? l.discharge_date).find(Boolean)) ?? dates[dates.length - 1] ?? null;
@@ -483,12 +482,6 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
       R.ok("EXAM_AFTER_INPATIENT");
       const prevIn = eps.find((i) => i.inpatient && i.end && i.end === o.start && i.icd.slice(0, 3) && i.icd.slice(0, 3) === o.icd.slice(0, 3));
       if (prevIn) out.push(mk(exam, "EXAM_AFTER_INPATIENT", "MEDIUM", `Đợt ngoại trú bắt đầu đúng ngày ra viện nội trú (${prevIn.ref}, ${prevIn.end}), cùng nhóm bệnh ${o.icd.slice(0, 3)}; cần xác minh đợt cấp thuốc ≤ 7 ngày và loại KCB thực tế trước khi kết luận.`, null));
-    }
-    const chronic = eps.filter((e) => !e.inpatient && e.start && /^(E1[0-4]|I1[0-5])/.test(e.icd) && e.lines.some(isExam)).sort((a, b) => a.start!.localeCompare(b.start!));
-    for (const c of chronic) { void c; R.ok("EXAM_CHRONIC_UNDER_3W"); }
-    for (let i = 1; i < chronic.length; i++) {
-      const gap = diffDays(chronic[i - 1].start!, chronic[i].start!);
-      if (gap >= 0 && gap <= CHRONIC_VISIT_MIN_DAYS) out.push(mk(chronic[i].lines.find(isExam)!, "EXAM_CHRONIC_UNDER_3W", "LOW", `Khám ngoại trú ${chronic[i].icd.slice(0, 3)} cách lần trước (${chronic[i - 1].ref}, ${chronic[i - 1].start}) ${gap} ngày (≤ 21 ngày); bệnh mạn tính thường cấp thuốc 1 tháng/lần; cần đối chiếu chỉ định và diễn biến bệnh, không tự động giảm trừ.`, null));
     }
   }
 

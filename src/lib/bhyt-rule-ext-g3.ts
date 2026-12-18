@@ -15,11 +15,9 @@ const hdsd = (clause: string, why: string): LegalBasis[] => [{ kind: "GUIDANCE",
 
 export const LEGAL_EXT: Record<string, LegalBasis[]> = {
   DRUG_CONTRA_DIACEREIN_OUT_OF_SCOPE: [...read("Phụ lục I, STT 79 (trang 10): thanh toán điều trị thoái hóa khớp hông hoặc gối"), { kind: "GUIDANCE", verification: "PARTIAL", source: "CV 5543/QLD-ĐK", clause: "Chống chỉ định bệnh gan (nhánh deny K70–K77)", effective_from: EFF, note: "CV 5543/QLD-ĐK chưa truy cập được bản gốc; thông báo cơ quan quản lý dược, không phải điều kiện thanh toán." }],
-  DRUG_AGE_MAX_DIACEREIN: hdsd("CV 5543/QLD-ĐK: không dùng từ 65 tuổi", "Bản gốc CV 5543/QLD-ĐK chưa truy cập được."),
   DRUG_INDIC_GLUCOSAMINE_NOT_KNEE_OA: read("Phụ lục I, STT 80 (trang 10): thoái hóa khớp gối mức độ nhẹ và trung bình"),
   DRUG_INDIC_ALENDRONATE_NOT_OSTEOPOROSIS: read("Phụ lục I, STT 82, 83 (trang 10): loãng xương, chỉ tại Bệnh viện Lão khoa TW và khoa cơ xương khớp của BV hạng đặc biệt, hạng I"),
   DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE: read("Phụ lục I, STT 93 (trang 11–12): ung thư di căn xương tại BV hạng ĐB, I, II; loãng xương tại BV Lão khoa TW và khoa cơ xương khớp BV hạng ĐB, I", "Văn bản KHÔNG nêu tăng calci máu ác tính hay đa u tủy; đã bỏ E83.5/C90 khỏi danh sách cho phép (17/12/2026)."),
-  REF_GRADE_ZOLEDRONIC: read("Phụ lục I, STT 93 (trang 11–12): ung thư di căn xương tại BV hạng ĐB, I, II; loãng xương tại BV Lão khoa TW và khoa cơ xương khớp BV hạng ĐB, I"),
   DRUG_INDIC_GLUTATHIONE_OUT_OF_SCOPE: read("Phụ lục I, STT 126 (trang 13): người bệnh sau xạ trị, người bệnh điều trị ung thư bằng cisplatin hoặc carboplatin; thanh toán 50%; BV hạng ĐB, I, II"),
   DRUG_INDIC_SILIBININ_NOT_MUSHROOM_POISONING: read("Phụ lục I, STT 142 (trang 14): điều trị ngộ độc nấm"),
   DRUG_INDIC_SUCCIMER_NOT_LEAD_POISONING: read("Phụ lục I, STT 143 (trang 14): điều trị ngộ độc chì"),
@@ -47,10 +45,8 @@ export const LEGAL_EXT: Record<string, LegalBasis[]> = {
   DRUG_INDIC_TRASTUZUMAB_NOT_HER2_CANCER: read("Phụ lục I, STT 402 (trang 34): BV hạng ĐB, I và BV chuyên khoa ung bướu hạng II; 60% ung thư vú HER2 dương tính; 50% ung thư dạ dày tiến xa hoặc di căn HER2 dương tính"),
   DRUG_INDIC_ABIRATERONE_NOT_PROSTATE_CA: read("Phụ lục I, STT 403 (trang 34): ung thư tiền liệt tuyến sau thất bại điều trị nội tiết hoặc hóa trị; thanh toán 30%"),
   DRUG_INDIC_TACROLIMUS_OUT_OF_SCOPE: read("Phụ lục I, STT 423 (trang 35): theo tờ HDSD kèm hồ sơ đăng ký, hướng dẫn chẩn đoán điều trị huyết học/ghép tạng của Bộ Y tế, hoặc ghép tim/phổi/tụy/chi thể/ruột, viêm thận lupus, hội chứng thận hư không đáp ứng/kháng/không dung nạp corticoid", "Hai nhánh đầu theo HDSD/hướng dẫn nên không thể kết luận bằng ICD."),
-  DRUG_INDIC_MYCOPHENOLATE_NOT_TRANSPLANT: noCond("Phụ lục I, STT 422 (mycophenolat, trang 35)", "Bản nền ghi nhầm điều kiện của tacrolimus (STT 423) cho mycophenolat."),
   DRUG_INDIC_ALFUZOSIN_NOT_BPH: noCond("Phụ lục I, STT 427 (alfuzosin, trang 35)", "Chỉ định theo HDSD."),
   DRUG_INDIC_ALBUMIN_NOT_SHOCK_ARDS: read("Phụ lục I, STT 463 (trang 37): albumin máu ≤ 2,5 g/dl hoặc sốc hoặc hội chứng suy hô hấp tiến triển; thanh toán 70%"),
-  REF_LAB_ALBUMIN_ABOVE_THRESHOLD: read("Phụ lục I, STT 463 (trang 37): albumin máu ≤ 2,5 g/dl hoặc sốc hoặc hội chứng suy hô hấp tiến triển; thanh toán 70%"),
   DRUG_PAY_RATIO_OVER_CAP: read("Phụ lục I các STT 40–55, 126, 279, 285, 347, 353, 360, 362, 381, 382, 385, 391–403, 409, 463, 778–779, 940–943 (ảnh trang) và Điều 8 khoản 2 (trang 5–6)", "Đã đối chiếu tỷ lệ của các STT liệt kê; chuyển tiếp Điều 8 khoản 2 chưa mã hóa vì file không có ngày bắt đầu điều trị (chỉ nêu trong lời cảnh báo)."),
   DRUG_INDIC_ELTROMBOPAG_NOT_ITP: read("Phụ lục I, STT 483 (trang 39): xuất huyết giảm tiểu cầu miễn dịch mạn tính ở người lớn kháng trị với cắt lách"),
   DRUG_INDIC_TRIMETAZIDINE_NOT_ANGINA: read("Phụ lục I, STT 492 (trang 39): đau thắt ngực ổn định chưa được kiểm soát đầy đủ hoặc không dung nạp liệu pháp khác"),
@@ -72,21 +68,18 @@ export const LEGAL_EXT: Record<string, LegalBasis[]> = {
   DRUG_INDIC_TOLPERISONE_NOT_POST_STROKE_SPASTICITY: read("Phụ lục I, STT 823 (trang 57): điều trị co cứng cơ sau đột quỵ", "R29.1 trong quy tắc là mã màng não, chép từ bảng nguồn, chưa xác nhận."),
   DRUG_INDIC_SGLT2_NOT_DM_CKD_HF: noCond("Phụ lục I, STT 778–779 (dapagliflozin, empagliflozin, trang 54)", "Văn bản chỉ ghi thanh toán 70% (đã kiểm ở DRUG_PAY_RATIO_OVER_CAP), không giới hạn chỉ định."),
   DRUG_INDIC_ACID_SUPPRESSION_NO_GI_DX: read("Phụ lục I, STT 677, 682–685 (trang 48–49): theo chỉ định trong tờ HDSD kèm hồ sơ đăng ký, hoặc hướng dẫn chẩn đoán điều trị của Bộ Y tế, hoặc dự phòng loét/xuất huyết tiêu hóa do stress ở người bệnh hồi sức tích cực", "Famotidin (STT 675) không có điều kiện nên bị loại khỏi quy tắc."),
-  DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION: read("Phụ lục I, STT 683 (trang 49): theo tờ HDSD kèm hồ sơ đăng ký, hướng dẫn BYT, hoặc dự phòng loét stress hồi sức tích cực"),
   DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL: hdsd("Đạm thận dạng uống (ketosteril…)", "Không thấy mục tương ứng trong Phụ lục I VBHN 15 (đã đọc STT 987–990 nhóm acid amin tiêm truyền)."),
   DRUG_CONTRA_METFORMIN_CONTRAINDICATED: noCond("Phụ lục I, STT 795 (metformin, trang 55)", "Chống chỉ định theo HDSD."),
   REF_LAB_METFORMIN_LOW_EGFR: noCond("Phụ lục I, STT 795 (metformin, trang 55)", "Ngưỡng eGFR theo HDSD."),
   DRUG_CONTRA_GLICLAZIDE_METFORMIN_CONTRAINDICATED: noCond("Phụ lục I, STT 782 (gliclazid + metformin, trang 54)", "Chống chỉ định theo HDSD."),
-  UTEROTONIC_WITH_NORMAL_DELIVERY: [{ kind: "GUIDANCE", verification: "PARTIAL", source: "Thông báo kết quả giám định (nguồn chuyên đề); TT 20/2022/TT-BYT Điều 3 khoản 3 điểm b; NĐ 188/2025/NĐ-CP Điều 35 khoản 2 điểm i", clause: "Thuốc đã tính trong giá DVKT không thanh toán riêng", effective_from: EFF, note: "Đã đọc nguyên tắc chung; chưa có văn bản xác định thuốc co hồi tử cung nằm trong giá đỡ đẻ thường. Chỉ cảnh báo, không tính tiền." }],
 };
 
 const P = (gaps: string): LogicCheck => ({ status: "PARTIAL", checked_at: "2026-12-17", gaps });
-const ICD = "ICD là chỉ báo thô của QARICA; chỉ cảnh báo đối chiếu, thiếu ICD = chưa đánh giá được; hạng bệnh viện kiểm ở REF_DRUG_WRONG_GRADE/REF_DRUG_GRADE_CONDITION.";
+const ICD = "ICD là chỉ báo thô của QARICA; chỉ cảnh báo đối chiếu, thiếu ICD = chưa đánh giá được; hạng bệnh viện kiểm ở REF_DRUG_GRADE_CONDITION.";
 export const LOGIC_CHECK_EXT: Record<string, LogicCheck> = {
   DRUG_INDIC_GLUCOSAMINE_NOT_KNEE_OA: P(`${ICD} Chưa kiểm mức độ nhẹ/trung bình.`),
   DRUG_INDIC_ALENDRONATE_NOT_OSTEOPOROSIS: P(`${ICD} Chưa kiểm khoa cơ xương khớp/Bệnh viện Lão khoa TW.`),
-  DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE: P(`${ICD} Đã bỏ E83.5, C90; hạng xét ở REF_GRADE_ZOLEDRONIC.`),
-  REF_GRADE_ZOLEDRONIC: P("Ca có cả di căn xương và loãng xương: áp hạng rộng (không phân biệt được dòng dùng cho chỉ định nào); chưa kiểm Bệnh viện Lão khoa/khoa cơ xương khớp; hạng II chỉ cho di căn xương."),
+  DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE: P(`${ICD} Đã bỏ E83.5, C90; v2.1 gộp thêm điều kiện hạng bệnh viện (quy tắc kiểm tra hạng zoledronic cũ đã xoá).`),
   DRUG_INDIC_GLUTATHIONE_OUT_OF_SCOPE: P(`${ICD} Chưa kiểm xạ trị/phác đồ cisplatin-carboplatin, đường truyền; tỷ lệ 50% ở DRUG_PAY_RATIO_OVER_CAP.`),
   DRUG_INDIC_SILIBININ_NOT_MUSHROOM_POISONING: P(ICD),
   DRUG_INDIC_SUCCIMER_NOT_LEAD_POISONING: P(ICD),
@@ -110,7 +103,6 @@ export const LOGIC_CHECK_EXT: Record<string, LogicCheck> = {
   DRUG_INDIC_ABIRATERONE_NOT_PROSTATE_CA: P(`${ICD} Chưa kiểm thất bại nội tiết/hóa trị.`),
   DRUG_INDIC_TACROLIMUS_OUT_OF_SCOPE: P(`${ICD} Nhánh theo HDSD/hướng dẫn BYT và điều kiện corticoid không kiểm được; đã bổ sung N04, N08.5.`),
   DRUG_INDIC_ALBUMIN_NOT_SHOCK_ARDS: P("ICD R57/J80 là chỉ báo (đã bỏ J96 vì rộng hơn ARDS); nhánh albumin máu ≤ 2,5 g/dl đã kiểm từ kết quả xét nghiệm của ca (mọi kết quả, g/L tự đổi); thiếu thời điểm truyền so với thời điểm xét nghiệm."),
-  REF_LAB_ALBUMIN_ABOVE_THRESHOLD: P("Chỉ báo khi mọi kết quả albumin máu > 2,5 g/dl và ca không có mã R57/J80; không đối chiếu thời điểm xét nghiệm với thời điểm truyền; sốc/ARDS không có ICD vẫn bị báo. Vì vậy chỉ cảnh báo, không tính tiền (17/12/2026)."),
   DRUG_PAY_RATIO_OVER_CAP: P("Đã đối chiếu tỷ lệ các STT liệt kê; chuyển tiếp Điều 8 khoản 2 không mã hóa được (thiếu ngày bắt đầu điều trị) nên chỉ nêu trong cảnh báo; nhánh bổ sung theo chỉ định chỉ có cho sorafenib/trastuzumab/everolimus."),
   DRUG_INDIC_ELTROMBOPAG_NOT_ITP: P(`${ICD} Chưa kiểm người lớn, kháng trị cắt lách.`),
   DRUG_INDIC_TRIMETAZIDINE_NOT_ANGINA: P(`${ICD} Chưa kiểm "chưa kiểm soát/không dung nạp liệu pháp khác".`),
@@ -129,7 +121,6 @@ export const LOGIC_CHECK_EXT: Record<string, LogicCheck> = {
   DRUG_INDIC_OXYCODONE_NOT_CANCER: P(`${ICD} Tỷ lệ 50% đã bổ sung ở DRUG_PAY_RATIO_OVER_CAP.`),
   DRUG_INDIC_TOLPERISONE_NOT_POST_STROKE_SPASTICITY: P(`${ICD} Chưa kiểm co cứng cơ; R29.1 chưa xác nhận.`),
   DRUG_INDIC_ACID_SUPPRESSION_NO_GI_DX: P("Điều kiện chính theo HDSD/hướng dẫn BYT nên ICD chỉ là chỉ báo thô; ca có giường hồi sức → chưa đánh giá được; famotidin đã loại."),
-  DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION: P("Điều kiện theo HDSD/hướng dẫn BYT; ICD, tuổi, giường hồi sức chỉ là chỉ báo."),
 };
 
 export const LOGIC_REV_EXT: Record<string, number> = {
@@ -139,11 +130,7 @@ export const LOGIC_REV_EXT: Record<string, number> = {
   DRUG_INDIC_TACROLIMUS_OUT_OF_SCOPE: 2,
   DRUG_INDIC_ALBUMIN_NOT_SHOCK_ARDS: 3,
   DRUG_PAY_RATIO_OVER_CAP: 2,
-  REF_LAB_ALBUMIN_ABOVE_THRESHOLD: 3,
-  REF_GRADE_ZOLEDRONIC: 2,
   REF_LAB_METFORMIN_LOW_EGFR: 2,
-  UTEROTONIC_WITH_NORMAL_DELIVERY: 2,
   DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE: 2,
   DRUG_INDIC_ORNITHINE_ASPARTATE_NOT_HEPATIC_ENCEPHALOPATHY: 2,
-  DRUG_INDIC_MYCOPHENOLATE_NOT_TRANSPLANT: 2,
 };

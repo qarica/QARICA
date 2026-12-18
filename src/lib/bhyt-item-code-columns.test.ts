@@ -39,7 +39,7 @@ import { runDvktChecks } from "./bhyt-dvkt-rules";
 describe("file XML3 thật: quy tắc theo tên dịch vụ chạy được (trước đây tên rỗng nên bị bỏ qua hoàn toàn)", () => {
   it("nội soi có sinh thiết + không sinh thiết cùng cơ quan, cùng ngày → bị bắt", () => {
     const h = ["MA_LK", "MA_CP", "MA_VAT_TU", "TEN_CP", "TEN_VAT_TU", "NGAY_YL", "MA_NHOM"];
-    const parsed = parseLinesForName([h, ["L1", "A.1", "", "Nội soi đại trực tràng ống mềm có sinh thiết", "", "202610100900", "3"], ["L1", "A.2", "", "Nội soi đại trực tràng ống mềm không sinh thiết", "", "202610100930", "3"]]);
+    const parsed = parseLinesForName([h, ["L1", "A.1", "", "Nội soi thực quản dạ dày tá tràng ống mềm có sinh thiết", "", "202610100900", "3"], ["L1", "A.2", "", "Nội soi thực quản dạ dày tá tràng ống mềm không sinh thiết", "", "202610100930", "3"]]);
     expect(runDvktChecks(parsed.lines).map((f) => f.rule_code)).toContain("DVKT_PAIR_UPPER_ENDOSCOPY_BIOPSY_AND_PLAIN");
   });
 });

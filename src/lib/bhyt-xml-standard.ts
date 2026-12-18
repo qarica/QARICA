@@ -159,7 +159,7 @@ const splitDoiTuong = (v: string) => v.split(";").map((x) => x.trim()).filter(Bo
 const splitIcd = (v: string) => v.split(/[;,|\s]+/).map((x) => x.trim()).filter(Boolean);
 const base = (e: XmlExtras) => ({ case_ref: e.case_ref, department: e.department, item_code: e.item_code, item_name: null, order_date: e.order_date, amount_at_risk: null as number | null });
 
-export const XML_EXEC_CODES = ["XML_BED_CODE_FORMAT", "XML_ICD_MAIN_MULTIPLE", "XML_ICD_SECONDARY_OVER_12", "XML_FIELD_TOO_LONG", "XML_DOITUONG_KCB_INVALID", "XML_DOITUONG_KCB_REDUCED_BENEFIT", "XML_TOTAL_BALANCE", "XML_PP_DIEU_TRI_BLANK", "XML_TRANSFER_IN_INCOMPLETE", "XML_TRANSFER_OUT_MISMATCH", "REFERRAL_ONE_YEAR_CONDITION_CHECK", "XML_ICD_SEPARATOR", "XML_ICD_OTHER_OVERLAP", "XML_HUYEN_NOT_NULL", "XML_COPAY_OVER_6TLCS"];
+export const XML_EXEC_CODES = ["XML_BED_CODE_FORMAT", "XML_ICD_MAIN_MULTIPLE", "XML_ICD_SECONDARY_OVER_12", "XML_FIELD_TOO_LONG", "XML_DOITUONG_KCB_INVALID", "XML_DOITUONG_KCB_REDUCED_BENEFIT", "XML_TOTAL_BALANCE", "XML_PP_DIEU_TRI_BLANK", "XML_TRANSFER_IN_INCOMPLETE", "XML_TRANSFER_OUT_MISMATCH", "REFERRAL_ONE_YEAR_CONDITION_CHECK", "XML_ICD_SEPARATOR", "XML_ICD_OTHER_OVERLAP", "XML_HUYEN_NOT_NULL", "XML_COPAY_OVER_6TLCS", "XML_TOTAL_DRUG_VTYT_NOT_NULL"];
 export function runXmlStandardChecks(extras: XmlExtras[], opts: { basicSalary?: number | null; standard?: XmlStandard } = {}, rec?: EvidenceRecorder): FindingDraft[] {
   const R = rec ?? new EvidenceRecorder();
   R.ran(...XML_EXEC_CODES);
@@ -194,6 +194,13 @@ export function runXmlStandardChecks(extras: XmlExtras[], opts: { basicSalary?: 
     const kcb = group.map((x) => x.loai_kcb).find(Boolean) ?? null;
     if (new3556 && kcb && kcb.length > 10) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_FIELD_TOO_LONG", issue_type: "KHAC", risk_level: "LOW", description: `MA_LOAI_KCB "${kcb}" dài ${kcb.length} ký tự, tối đa 10 (QĐ 3556).` });
     const dt = group.map((x) => x.doituong_kcb).find(Boolean) ?? null;
+    // Bộ quy tắc v2.1 (QĐ 3556 Bảng 1, Bảng 3): MA_DOITUONG_KCB, MA_GIUONG, GIAY_CHUYEN_TUYEN tối đa 50 ký tự.
+    if (new3556) {
+      const long50: [string, string | null | undefined][] = [["MA_DOITUONG_KCB", dt], ["GIAY_CHUYEN_TUYEN", group.map((x) => x.giay_chuyen_tuyen).find(Boolean)]];
+      for (const [f, v] of long50) if (v && v.length > 50) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_FIELD_TOO_LONG", issue_type: "KHAC", risk_level: "LOW", description: `${f} dài ${v.length} ký tự, tối đa 50 (QĐ 3556).` });
+      const bed = [...new Set(group.map((x) => x.bed_code).filter((b): b is string => !!b && b.length > 50))];
+      for (const b of bed) out.push({ ...base(e), item_code: "XML3", rule_code: "XML_FIELD_TOO_LONG", issue_type: "KHAC", risk_level: "LOW", description: `MA_GIUONG "${b.slice(0, 60)}…" dài ${b.length} ký tự, tối đa 50 (QĐ 3556).` });
+    }
     chk("XML_DOITUONG_KCB_INVALID", !!dt, "Thiếu MA_DOITUONG_KCB"); chk("XML_DOITUONG_KCB_REDUCED_BENEFIT", !!dt, "Thiếu MA_DOITUONG_KCB");
     const dtCodes = dt ? splitDoiTuong(dt) : [];
     const dtBad = dtCodes.filter((c) => !DOITUONG_KCB_CODES.has(c));
@@ -275,6 +282,12 @@ export function runXmlStandardChecks(extras: XmlExtras[], opts: { basicSalary?: 
     const huyen = group.map((x) => x.huyen_cu_tru).find(Boolean) ?? null;
     if (new3556) chk("XML_HUYEN_NOT_NULL", has("huyen_cu_tru"), "File thiếu cột MAHUYEN_CU_TRU");
     if (new3556 && huyen) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_HUYEN_NOT_NULL", issue_type: "KHAC", risk_level: "LOW", description: `MAHUYEN_CU_TRU = "${huyen}" nhưng QĐ 3556 yêu cầu để giá trị null (chỉ ghi mã tỉnh và mã xã mới).` });
+    // Bộ quy tắc v2.1 (mới): QĐ 3556 sửa Bảng 1 STT 46, 47 — T_THUOC và T_VTYT phải để null (kể cả không ghi 0).
+    if (new3556) chk("XML_TOTAL_DRUG_VTYT_NOT_NULL", has("t_thuoc") || has("t_vtyt"), "File không có cột T_THUOC/T_VTYT");
+    if (new3556) {
+      const filled = (["t_thuoc", "t_vtyt"] as const).map((f) => [f, group.map((x) => x[f]).find((v) => v !== null && v !== undefined)] as const).filter(([, v]) => v !== undefined);
+      if (filled.length) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_TOTAL_DRUG_VTYT_NOT_NULL", issue_type: "KHAC", risk_level: "LOW", description: `${filled.map(([f, v]) => `${f.toUpperCase()} = ${v}`).join(", ")} nhưng QĐ 3556 (Bảng 1 STT 46, 47) yêu cầu để giá trị null, kể cả khi bằng 0. Cập nhật bộ trích xuất XML1 trên HIS.` });
+    }
     const cc = group.map((x) => x.t_bncct).find((v) => v !== null && v !== undefined) ?? null;
     const lk = group.map((x) => x.t_bncct_lk).find((v) => v !== null && v !== undefined) ?? null;
     const cap = opts.basicSalary && opts.basicSalary > 0 ? 6 * opts.basicSalary : null;

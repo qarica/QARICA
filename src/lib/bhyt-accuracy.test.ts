@@ -31,12 +31,11 @@ describe("siêu âm vùng cổ: 'cơ' không bị nhầm thành 'cổ'", () => {
     expect(runNoticeChecks([thyroid, us("Siêu âm phần mềm vùng cổ")]).filter((f) => f.rule_code === "THYROID_US_WITH_NECK_US")).toHaveLength(1);
   });
 });
-describe("HD + HDF cùng tháng chỉ là tín hiệu rà soát, không ước tính tiền", () => {
-  it("amount_at_risk null; cùng ngày cũng không xác định tiền (chưa có căn cứ gốc)", () => {
+describe("HD + HDF cùng ngày không ước tính tiền (v2.1: bỏ quy tắc cùng tháng)", () => {
+  it("cùng ngày không xác định tiền (chưa có căn cứ gốc); khác ngày cùng tháng không còn báo", () => {
     const hd = line({ item_code: "01.0175.0196", item_name: "Thận nhân tạo thường quy", order_date: "2026-06-01", amount: 588500 });
     const hdf = line({ item_code: "02.0209.0194", item_name: "Lọc máu HDF-Online (Hemodiafiltration Online)", order_date: "2026-06-12", amount: 1570000 });
-    const m = runNoticeChecks([hd, hdf]).filter((f) => f.rule_code === "HD_AND_HDF_SAME_MONTH");
-    expect(m).toHaveLength(1); expect(m[0].amount_at_risk).toBeNull();
+    expect(runNoticeChecks([hd, hdf])).toEqual([]);
     const d = runNoticeChecks([hd, { ...hdf, order_date: "2026-06-01" }]).filter((f) => f.rule_code === "HD_WITH_HDF_SAME_DAY");
     expect(d[0].amount_at_risk).toBeNull(); // W1-g1a: căn cứ "HDF thay một buổi HD" chưa đối chiếu được bản gốc → không tiền
   });

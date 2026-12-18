@@ -17,7 +17,7 @@ describe("ruleBasisKind theo nguồn thực tế", () => {
     expect(ruleBasisKind("DRUG_PAY_RATIO_OVER_CAP")).toBe("PAYMENT_CONDITION");
     expect(ruleBasisKind("DRUG_AGE_MAX_METHYLPHENIDATE")).toBe("PAYMENT_CONDITION");
     expect(ruleBasisKind("REF_DRUG_GRADE_CONDITION")).toBe("PAYMENT_CONDITION");
-    expect(ruleBasisKind("DRUG_AGE_MAX_DIACEREIN")).toBe("CONTRAINDICATION"); // CV 5543/QLD-ĐK không phải văn bản thanh toán
+    expect(ruleBasisKind("DRUG_CONTRA_DIACEREIN_OUT_OF_SCOPE")).toBe("CONTRAINDICATION"); // CV 5543/QLD-ĐK không phải văn bản thanh toán
     expect(ruleBasisKind("BED_SHORT_STAY")).toBeNull();
   });
   it("KHÔNG suy từ tiền tố: DRUG_INDIC_* dẫn HDSD → hướng dẫn sử dụng; dẫn thông báo giám định → AUDIT_NOTICE; dẫn VBHN 15 → điều kiện thanh toán", () => {

@@ -19,7 +19,7 @@ const PAIRS: [string, string, string, "a" | "b" | "cheaper"][] = [
   ["LYMPH_DISSECTION_WITH_LIVER_RESECTION", "Cắt gan nội soi", "Nạo vét hạch", "b"],
   ["LYMPH_DISSECTION_WITH_GASTRIC_SURGERY", "Phẫu thuật cắt dạ dày", "Nạo vét hạch", "b"],
   ["LYMPH_DISSECTION_WITH_OTHER_SURGERY", "Phẫu thuật cắt đại tràng", "Phẫu thuật nạo vét hạch", "b"],
-  ["LYMPH_DISSECTION_WITH_OTHER_SURGERY", "Cắt toàn bộ tuyến giáp", "Phẫu thuật nạo vét hạch", "b"],
+  ["LYMPH_DISSECTION_WITH_OTHER_SURGERY", "Phẫu thuật cắt toàn bộ tuyến giáp", "Phẫu thuật nạo vét hạch", "b"],
   ["VESSEL_HARVEST_WITH_BYPASS", "Phẫu thuật làm cầu nối điều trị tắc động mạch mãn tính", "Phẫu thuật nội soi lấy tĩnh mạch hiển để làm cầu nối", "b"],
   ["VESSEL_HARVEST_WITH_BYPASS", "Phẫu thuật tạo thông động - tĩnh mạch để chạy thận nhân tạo", "Phẫu thuật nội soi lấy động mạch quay để làm cầu nối", "b"],
   ["NERVE_HARVEST_WITH_NERVE_GRAFT", "Phẫu thuật nối thần kinh ngoại biên", "Phẫu thuật nội soi lấy thần kinh trong phẫu thuật ghép thần kinh", "b"],
@@ -54,7 +54,7 @@ describe("DVKT cặp không thanh toán đồng thời — mỗi cặp một tes
     const code = `DVKT_PAIR_${id}`;
     it(code, () => {
       // Dòng B đắt hơn A một chút để "cheaper" luôn loại dòng A (giá thấp) hay B được xác định rõ: đặt A rẻ hơn.
-      const timing = id === "DOPPLER_HEART_WITH_CONTRAST_ECHO" ? { admit_date: "2026-12-10", order_at: "2026-12-10T08:00:00" } : {};
+      const timing = id === "DOPPLER_HEART_WITH_CONTRAST_ECHO" ? { admit_date: "2026-12-10", order_at: "2026-12-10T08:00:00" } : id === "LYMPH_DISSECTION_WITH_OTHER_SURGERY" ? { group_code: "8" } : {};
       const la = L(a, { item_code: "A1", unit_price: 100, amount: 100, ...timing });
       const lb = L(b, { item_code: "B1", unit_price: 300, amount: 300, ...timing });
       const f = run([la, lb]).filter((x) => x.rule_code === code);
@@ -79,11 +79,16 @@ describe("DVKT cặp không thanh toán đồng thời — mỗi cặp một tes
     }
   });
   it("Nạo vét hạch: không bắt nhầm dòng gây mê/hồi sức đi kèm, dịch vụ gộp 'cắt … + nạo vét hạch', hay 'Cắt chỉ' (tên thật trong danh mục kỹ thuật)", () => {
-    const surgery = L("Phẫu thuật cắt túi mật", { item_code: "A1", unit_price: 500, amount: 500 });
+    const surgery = L("Phẫu thuật cắt túi mật", { item_code: "A1", unit_price: 500, amount: 500, group_code: "8" });
     const lymphCodes = (b: string) => run([surgery, L(b, { item_code: "B1", unit_price: 300, amount: 300 })]).map((x) => x.rule_code).filter((c) => c.startsWith("DVKT_PAIR_LYMPH_DISSECTION"));
-    for (const b of ["Gây mê phẫu thuật nạo vét hạch cổ", "Hồi sức phẫu thuật nạo vét hạch D2", "Phẫu thuật nội soi cắt đại tràng phải + nạo vét hạch", "Cắt thận rộng rãi + nạo vét hạch"]) expect(lymphCodes(b), b).toEqual([]);
+    for (const b of ["Gây mê phẫu thuật nạo vét hạch cổ", "Hồi sức phẫu thuật nạo vét hạch D2"]) expect(lymphCodes(b), b).toEqual([]);
+    // v2.1 (đặc tả): dòng B chỉ cần tên có "nạo vét hạch", nên dịch vụ gộp "cắt … + nạo vét hạch" đi cùng một phẫu thuật khác vẫn bị cảnh báo (chỉ cảnh báo, không tính tiền).
+    for (const b of ["Phẫu thuật nội soi cắt đại tràng phải + nạo vét hạch", "Cắt thận rộng rãi + nạo vét hạch"]) expect(lymphCodes(b), b).toEqual(["DVKT_PAIR_LYMPH_DISSECTION_WITH_OTHER_SURGERY"]);
+    // Dòng A phải là phẫu thuật (MA_NHOM 8); thủ thuật MA_NHOM 18 hoặc thiếu MA_NHOM thì không.
+    expect(run([L("Phẫu thuật cắt túi mật", { item_code: "A1", group_code: "18" }), L("Nạo vét hạch cổ", { item_code: "B1" })]).map((x) => x.rule_code)).not.toContain("DVKT_PAIR_LYMPH_DISSECTION_WITH_OTHER_SURGERY");
+    expect(run([L("Phẫu thuật cắt túi mật", { item_code: "A1" }), L("Nạo vét hạch cổ", { item_code: "B1" })]).map((x) => x.rule_code)).not.toContain("DVKT_PAIR_LYMPH_DISSECTION_WITH_OTHER_SURGERY");
     for (const b of ["Nạo vét hạch cổ", "Phẫu thuật nạo vét hạch D2", "Phẫu thuật nội soi nạo vét hạch cổ trong ung thư tuyến giáp"]) expect(lymphCodes(b), b).toEqual(["DVKT_PAIR_LYMPH_DISSECTION_WITH_OTHER_SURGERY"]);
-    const light = run([L("Cắt chỉ khâu da", { item_code: "A1", unit_price: 50, amount: 50 }), L("Nạo vét hạch cổ", { item_code: "B1", unit_price: 300, amount: 300 })]).map((x) => x.rule_code);
+    const light = run([L("Cắt chỉ khâu da", { item_code: "A1", unit_price: 50, amount: 50, group_code: "8" }), L("Nạo vét hạch cổ", { item_code: "B1", unit_price: 300, amount: 300 })]).map((x) => x.rule_code);
     expect(light.filter((c) => c.startsWith("DVKT_PAIR_LYMPH_DISSECTION"))).toEqual([]);
   });
   it("dòng đi kèm (Gây mê/Hồi sức/Gây tê … phẫu thuật) không bị bắt như phẫu thuật chính, trừ rule cố ý về gây mê", () => {
@@ -95,13 +100,5 @@ describe("DVKT cặp không thanh toán đồng thời — mỗi cặp một tes
     // Rule cố ý về gây mê vẫn hoạt động.
     const colon = run([L("Nội soi đại tràng toàn bộ", { item_code: "A1", unit_price: 500, amount: 500 }), L("Gây mê nội soi đại tràng", { item_code: "B1", unit_price: 300, amount: 300 })]);
     expect(colon.map((x) => x.rule_code)).toContain("DVKT_PAIR_COLON_ENDOSCOPY_WITH_GENERAL_ANESTHESIA");
-  });
-  it("DVKT_CHEST_DRAIN_REPEAT", () => {
-    const f = run([L("Hút dẫn lưu màng phổi áp lực âm liên tục", { quantity: 3, unit_price: 100, amount: 300 })]).filter((x) => x.rule_code === "DVKT_CHEST_DRAIN_REPEAT");
-    expect(f.length).toBe(1);
-    expect(f[0].amount_at_risk).toBeNull(); // W1-g1a: mốc 1 lần/ngày chưa có căn cứ gốc → không tiền
-    expect(run([L("Hút dẫn lưu màng phổi áp lực âm liên tục", { quantity: 1 })]).map((x) => x.rule_code)).not.toContain("DVKT_CHEST_DRAIN_REPEAT");
-    // Hai dòng khác ngày, mỗi ngày 1 lần → không bắt.
-    expect(run([L("Hút dẫn lưu màng phổi áp lực âm", { order_date: "2026-12-10" }), L("Hút dẫn lưu màng phổi áp lực âm", { order_date: "2026-12-11" })]).map((x) => x.rule_code)).not.toContain("DVKT_CHEST_DRAIN_REPEAT");
   });
 });

@@ -162,11 +162,6 @@ describe("PL1 tiền khám", () => {
     expect(rules([inp, out])).toContain("EXAM_AFTER_INPATIENT");
     expect(rules([inp, exam({ case_ref: "N2", icd: "J00", order_date: "2026-12-05" })])).not.toContain("EXAM_AFTER_INPATIENT");
   });
-  it("ĐTĐ/THA khám lại trong 3 tuần", () => {
-    const a = exam({ case_ref: "V1", icd: "E11", order_date: "2026-12-01" });
-    expect(rules([a, exam({ case_ref: "V2", icd: "E11.9", order_date: "2026-12-15" })])).toContain("EXAM_CHRONIC_UNDER_3W");
-    expect(rules([a, exam({ case_ref: "V2", icd: "E11.9", order_date: "2027-01-05" })])).not.toContain("EXAM_CHRONIC_UNDER_3W");
-  });
 });
 
 describe("tích hợp", () => {

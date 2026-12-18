@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { runBedDailyTurnoverChecks, runSharedBedChecks } from "./bhyt-shared-bed";
+import { runSharedBedChecks } from "./bhyt-shared-bed";
 import { isBed } from "./bhyt-inpatient-rules";
 import { parseReviewLines } from "./bhyt-review-engine";
 import { csvToRows } from "./xlsx-rows";
@@ -38,13 +38,6 @@ describe("CV 644 nằm ghép (PA1)", () => {
   });
 });
 
-describe("một mã giường > 6 lượt/ngày", () => {
-  const mk = (n: number) => Array.from({ length: n }, (_, i) => B({ case_ref: `C${i}`, patient_code: `P${i}`, order_at: "2026-12-10T00:00", result_at: "2026-12-10T01:00" }));
-  it("báo khi từ 7 người, không báo khi 6", () => {
-    expect(runBedDailyTurnoverChecks(mk(7) as never, () => true).map((x) => x.rule_code)).toEqual(["BED_DAILY_TURNOVER_OVER_6"]);
-    expect(runBedDailyTurnoverChecks(mk(6) as never, () => true)).toEqual([]);
-  });
-});
 
 describe("đường đọc file → quy tắc giường, khoa chưa ánh xạ", () => {
   const header = "MA_LK,MA_BN,MA_KHOA,MA_BENH,MA_DICH_VU,TEN_DICH_VU,SO_LUONG,DON_GIA,THANH_TIEN,NGAY_YL,NGAY_KQ,MA_GIUONG,TYLE_TT_DV,MUC_HUONG,MA_NHOM";
@@ -58,10 +51,6 @@ describe("đường đọc file → quy tắc giường, khoa chưa ánh xạ", 
   it("cùng mã giường ở hai khoa khác nhau không bị coi là ghép", () => {
     const l = parse([row("A", "PA", "H001", "202610050800", "202610052000", "K1"), row("B", "PB", "H001", "202610050800", "202610052000", "K2")]);
     expect(runSharedBedChecks(l, isBed)).toEqual([]);
-  });
-  it("trên 6 lượt/ngày một mã giường", () => {
-    const l = parse(Array.from({ length: 7 }, (_, i) => row(`R${i}`, `P${i}`, "H002", "202610060700", "202610060800")));
-    expect(runBedDailyTurnoverChecks(l, isBed).map((x) => x.rule_code)).toEqual(["BED_DAILY_TURNOVER_OVER_6"]);
   });
 });
 
@@ -143,23 +132,6 @@ describe("Giới hạn tiền ghép theo từng dòng XML", () => {
 });
 
 
-describe("daily bed turnover calendar validation", () => {
-  it.each([
-    { order_at: "2026-02-30", result_at: "2026-03-02" },
-    { order_at: "2026-03-02", result_at: "2026-02-30" },
-    { order_at: "2026-02-29", result_at: "2026-03-01" },
-  ])("does not count impossible dates: %j", (dates) => {
-    const lines = Array.from({ length: 7 }, (_, i) => B({ ...dates, case_ref: `C${i}`, patient_code: `P${i}` }));
-    const coverage = { considered: 0, missingPatient: 0, missingTime: 0, badQuantity: 0, assessed: 0 };
-    expect(runBedDailyTurnoverChecks(lines as never, () => true, coverage)).toEqual([]);
-    expect(coverage.missingTime).toBe(7);
-    expect(coverage.assessed).toBe(0);
-  });
-  it("accepts a valid leap day", () => {
-    const lines = Array.from({ length: 7 }, (_, i) => B({ order_at: "2028-02-29", result_at: "2028-02-29", case_ref: `C${i}`, patient_code: `P${i}` }));
-    expect(runBedDailyTurnoverChecks(lines as never, () => true).map(x => x.order_date)).toEqual(["2028-02-29"]);
-  });
-});
 
 
 describe("shared bed symmetric fragmentation", () => {

@@ -80,24 +80,6 @@ describe("g3 — tỷ lệ thanh toán: oxycodon 50% (STT 55) và lưu ý chuy�
   });
 });
 
-describe("g3 — REF_LAB_ALBUMIN_ABOVE_THRESHOLD: nhánh sốc/ARDS và nhiều kết quả albumin", () => {
-  const lab = (v: number, o: object = {}) => L("Định lượng Albumin [Máu]", { result_value: v, group_code: "1", ...o });
-  const inf = (o: object = {}) => L("Albumin 20% 100ml", o);
-  it("albumin máu > 2,5 không có sốc/ARDS: báo", () => { expect(refCodes([lab(3.1), inf()])).toEqual(["REF_LAB_ALBUMIN_ABOVE_THRESHOLD"]); });
-  it("có mã sốc R57 hoặc ARDS J80: không báo (điều kiện thanh toán có nhánh sốc/ARDS)", () => {
-    expect(refCodes([lab(3.1, { icd: "R57.2" }), inf({ icd: "R57.2" })])).toEqual([]);
-    expect(refCodes([lab(3.1), inf({ icd: "J80" })])).toEqual([]);
-  });
-  it("nhiều kết quả: chỉ cần một kết quả ≤ 2,5 g/dl thì không báo; mọi kết quả > 2,5 mới báo", () => {
-    expect(refCodes([lab(3.4, { order_date: "2026-03-02" }), lab(2.2, { order_date: "2026-03-01" }), inf()])).toEqual([]);
-    expect(refCodes([lab(3.4, { order_date: "2026-03-02" }), lab(2.9, { order_date: "2026-03-01" }), inf()])).toEqual(["REF_LAB_ALBUMIN_ABOVE_THRESHOLD"]);
-  });
-  it("biên đúng 2,5 g/dl (và 25 g/L) không báo; không có kết quả thì không kết luận", () => {
-    expect(refCodes([lab(2.5), inf()])).toEqual([]);
-    expect(refCodes([lab(25), inf()])).toEqual([]);
-    expect(refCodes([inf()])).toEqual([]);
-  });
-});
 
 describe("g3 — bảng bổ sung chỉ chứa mã của nhóm và nhất quán", () => {
   const mine = new Set<string>((groups as unknown as { groups: Record<string, string[]> }).groups.g3);
@@ -113,19 +95,19 @@ describe("g3 — bảng bổ sung chỉ chứa mã của nhóm và nhất quán"
   });
 });
 
-describe("g3 — REF_GRADE_ZOLEDRONIC: ca có cả di căn xương và loãng xương (STT 93)", () => {
+describe("g3 — hạng zoledronic (gộp vào DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE): ca có cả di căn xương và loãng xương (STT 93)", () => {
   const prof = (g: string) => [{ kind: "HOSPITAL_PROFILE", code: "GRADE", name: null, name_key: null, period: null, valid_from: null, valid_to: null, attrs: { grade: g } }] as never;
   const rc = (ls: object[], g: string) => runReferenceChecks(ls as never, { items: prof(g) }).map((f) => f.rule_code);
   const z = (icd: string) => L("Acid zoledronic 5mg/100ml", { icd, group_code: "4" });
   it("hạng II: chỉ loãng xương → báo; chỉ di căn xương → không báo; có cả hai → không báo sai", () => {
-    expect(rc([z("M81.0")], "II")).toContain("REF_GRADE_ZOLEDRONIC");
-    expect(rc([z("C79.5")], "II")).not.toContain("REF_GRADE_ZOLEDRONIC");
-    expect(rc([z("C79.5;M81.0")], "II")).not.toContain("REF_GRADE_ZOLEDRONIC");
+    expect(rc([z("M81.0")], "II")).toContain("DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE");
+    expect(rc([z("C79.5")], "II")).not.toContain("DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE");
+    expect(rc([z("C79.5;M81.0")], "II")).not.toContain("DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE");
   });
   it("hạng III: di căn xương vẫn báo (chỉ ĐB/I/II); hạng I loãng xương không báo; thiếu hạng/ICD không kết luận", () => {
-    expect(rc([z("C79.5")], "III")).toContain("REF_GRADE_ZOLEDRONIC");
-    expect(rc([z("M81.0")], "I")).not.toContain("REF_GRADE_ZOLEDRONIC");
-    expect(rc([z("J20")], "III")).not.toContain("REF_GRADE_ZOLEDRONIC");
-    expect(runReferenceChecks([z("M81.0")] as never, { items: [] as never }).map((f) => f.rule_code)).not.toContain("REF_GRADE_ZOLEDRONIC");
+    expect(rc([z("C79.5")], "III")).toContain("DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE");
+    expect(rc([z("M81.0")], "I")).not.toContain("DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE");
+    expect(rc([z("J20")], "III")).not.toContain("DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE");
+    expect(runReferenceChecks([z("M81.0")] as never, { items: [] as never }).map((f) => f.rule_code)).not.toContain("DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE");
   });
 });

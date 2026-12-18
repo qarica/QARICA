@@ -1,5 +1,5 @@
 import { isBedGroup, isDrugGroup, isSupplyGroup, maNhomKind } from "./bhyt-ma-nhom";
-import { sameDoneDay } from "./bhyt-same-day";
+import { sameDoneDay, sameOrderDay } from "./bhyt-same-day";
 import { normHeader } from "./technique-sources";
 import { icdMatches } from "./bhyt-review-engine";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
@@ -19,7 +19,6 @@ import { reviewP0Drug } from "./bhyt-p0-qualified-review";
 // Là cảnh báo "cần đối chiếu hồ sơ", không tự kết luận xuất toán.
 const re = (r: RegExp) => (k: string) => r.test(k);
 
-const ENDOSCOPY_STOMACH = /noi soi (thuc quan )?da day|noi soi thuc quan da day ta trang|noi soi da day ta trang/;
 
 export const LAB_DRUG_PAIRS: PairRule[] = [
   { id: "CBC_WITH_HEMATOGRAM", label: "Tổng phân tích tế bào máu cùng huyết đồ", todo: "Cùng ngày y lệnh giảm trừ huyết đồ khi đã thanh toán tổng phân tích tế bào máu.", a: re(/tong phan tich te bao mau/), b: re(/huyet do/), drop: "b", basis: "Chuyên đề xét nghiệm: huyết đồ nằm trong tổng phân tích tế bào máu" },
@@ -30,12 +29,12 @@ export const LAB_DRUG_PAIRS: PairRule[] = [
   { id: "BLOOD_GAS_WITH_ELECTROLYTE_LACTATE", label: "Khí máu cùng điện giải đồ/lactat/calci ion hóa", todo: "Kiểm tra máy xét nghiệm: nếu máy khí máu trả đồng thời điện giải, lactat, calci ion thì chỉ giữ 01 chi phí.", a: re(/khi mau/), b: re(/dien giai do|lactat|calci ion hoa/), drop: "b", basis: "Chuyên đề xét nghiệm: máy khí máu có sẵn chức năng điện giải, lactat, calci ion hóa" },
   { id: "DENGUE_NS1_WITH_IGM_IGG", label: "Dengue NS1Ag cùng IgM/IgG thực hiện đồng thời", todo: "Giảm trừ 01 trong 02 xét nghiệm theo giai đoạn bệnh (kháng thể IgM/IgG xuất hiện từ ngày thứ 5).", a: re(/dengue.*ns1/), b: re(/dengue.*(igm|igg)/), drop: "cheaper", basis: "Chuyên đề xét nghiệm: NS1 và IgM/IgG không cần làm đồng thời" },
   { id: "CHLAMYDIA_RAPID_WITH_VAGINAL_SMEAR", label: "Chlamydia test nhanh cùng nhuộm soi viêm âm đạo", todo: "Giảm trừ Chlamydia test nhanh khi thanh toán đồng thời với nhuộm soi viêm âm đạo.", a: re(/nhuom soi.*(dich )?am dao|soi tuoi dich am dao|nhuom soi.*huyet trang/), b: re(/chlamydia.*test nhanh/), drop: "b", basis: "Chuyên đề xét nghiệm: Chlamydia test nhanh làm đồng thời với nhuộm soi viêm âm đạo" },
-  { id: "HP_RAPID_WITH_STOMACH_ENDOSCOPY", label: "H. pylori Ag test nhanh cùng nội soi dạ dày/tá tràng", todo: "Giảm trừ H. pylori Ag test nhanh làm đồng thời với nội soi dạ dày hoặc tá tràng.", a: re(ENDOSCOPY_STOMACH), b: re(/helicobacter pylori.*ag.*test nhanh|hp ag.*test nhanh/), drop: "b", basis: "Chuyên đề xét nghiệm: nội soi dạ dày có sinh thiết đã bao gồm test chẩn đoán H. pylori" },
-  { id: "HP_GIEMSA_WITH_STOMACH_BIOPSY", label: "Nhuộm Giemsa phát hiện H. pylori cùng nội soi dạ dày có sinh thiết", todo: "Giảm trừ nhuộm Giemsa trên mảnh cắt mô phát hiện H. pylori khi làm cùng nội soi dạ dày có sinh thiết.", a: (k) => ENDOSCOPY_STOMACH.test(k) && /sinh thiet/.test(k) && !/khong (can )?sinh thiet/.test(k), b: re(/nhuom giemsa.*(manh cat|mo).*(hp|helicobacter)|nhuom giemsa.*phat hien hp/), drop: "b", basis: "Chuyên đề xét nghiệm: quy trình nội soi dạ dày có sinh thiết đã bao gồm chẩn đoán H. pylori" },
+  { id: "HP_RAPID_WITH_STOMACH_ENDOSCOPY", label: "H. pylori Ag test nhanh cùng nội soi dạ dày/tá tràng", todo: "Giảm trừ H. pylori Ag test nhanh làm đồng thời với nội soi dạ dày hoặc tá tràng.", a: re(/noi soi.*(da day|ta trang|thuc quan.*da day.*ta trang)/), b: re(/(helicobacter pylori|h\.? pylori).*ag.*test nhanh/), drop: "b", basis: "Chuyên đề xét nghiệm: nội soi dạ dày có sinh thiết đã bao gồm test chẩn đoán H. pylori" },
+  { id: "HP_GIEMSA_WITH_STOMACH_BIOPSY", label: "Nhuộm Giemsa phát hiện H. pylori cùng nội soi dạ dày có sinh thiết", todo: "Giảm trừ nhuộm Giemsa trên mảnh cắt mô phát hiện H. pylori khi làm cùng nội soi dạ dày có sinh thiết.", a: (k) => /noi soi.*(da day|thuc quan.*da day.*ta trang).*sinh thiet/.test(k) && !/khong (can )?sinh thiet/.test(k), b: re(/nhuom giemsa.*(hp|helicobacter)/), drop: "b", basis: "Chuyên đề xét nghiệm: quy trình nội soi dạ dày có sinh thiết đã bao gồm chẩn đoán H. pylori" },
   { id: "OXYGEN_WITH_VENTILATOR", label: "Oxy cùng thở máy", todo: "Giảm trừ oxy khi thanh toán đồng thời trong ngày y lệnh với thở máy/thông khí nhân tạo.", a: re(/tho may|thong khi nhan tao/), b: re(/^oxy\b|^khi oxy|oxy long|oxy y te/), drop: "b", basis: "VBHN 17/VBHN-BYT Điều 4a khoản 1 điểm b (ảnh trang 7): khí oxy, dây/mask thở oxy thanh toán riêng theo thực tế, TRỪ trường hợp người bệnh được chỉ định thở máy" },
   { id: "ANESTHETIC_IN_SURGERY_PRICE", label: "Thuốc tê/mê tính riêng cùng ngày phẫu thuật, thủ thuật", todo: "Thuốc tê, mê hoặc oxy đã bao gồm trong cơ cấu giá phẫu thuật, thủ thuật; giảm trừ nếu tính riêng cùng ngày y lệnh.", a: re(/^(phau thuat|thu thuat|cat |mo |khau |noi soi can thiep|nho rang)/), b: re(/^(lidocain|bupivacain|ropivacain|propofol|ketamin|sevofluran|isofluran|desfluran|procain|levobupivacain|mepivacain|articain|thuoc te|thuoc me)/), drop: "b", basis: "VBHN 17/VBHN-BYT Điều 4đ khoản 11 (ảnh trang 14–15): giá phẫu thuật đã gồm chi phí gây mê hoặc gây tê (TRỪ chuyên khoa Mắt, gây mê tính riêng); giá thủ thuật gồm thuốc gây tê, an thần tiền mê nhưng CHƯA gồm gây mê" },
   { id: "ANTICOAGULANT_IN_DIALYSIS", label: "Thuốc chống đông tính riêng cùng thận nhân tạo", todo: "Thuốc chống đông đã bao gồm trong cơ cấu kỹ thuật thận nhân tạo; giảm trừ nếu tính riêng.", a: re(/than nhan tao|loc mau chu ky|^hdf|loc mau lien tuc/), b: re(/^heparin|^enoxaparin|^natri citrat|^nadroparin/), drop: "b", basis: "QĐ 2482/QĐ-BYT: thuốc chống đông trong cơ cấu thận nhân tạo (chuyên đề thuốc)" },
-  { id: "OXYTOCIN_IN_DELIVERY", label: "Oxytocin tính riêng cùng đỡ đẻ/mổ lấy thai", todo: "Oxytocin là thuốc trong cơ cấu phẫu thuật, thủ thuật đẻ; giảm trừ nếu tính riêng.", a: re(/do de|lay thai|phau thuat de|mo de/), b: re(/oxytocin|syntocinon/), drop: "b", basis: "Khoản 4 Điều 3 TT 30/2018/TT-BYT: oxytocin trong cơ cấu giá đẻ (chuyên đề thuốc)" },
+  { id: "OXYTOCIN_IN_DELIVERY", label: "Thuốc co hồi tử cung (oxytocin, carbetocin) tính riêng cùng đỡ đẻ/mổ lấy thai", todo: "Oxytocin là thuốc trong cơ cấu phẫu thuật, thủ thuật đẻ; đối chiếu hồ sơ nếu thuốc co hồi tử cung (oxytocin, syntocinon, carbetocin, duratocin) được tính riêng cùng ngày y lệnh.", a: re(/(do de|mo lay thai)/), b: re(/(oxytocin|syntocinon|carbetocin|duratocin)/), drop: "b", basis: "Khoản 4 Điều 3 TT 30/2018/TT-BYT: oxytocin trong cơ cấu giá đẻ (chuyên đề thuốc)" },
   { id: "VITAMIN_K1_IN_DELIVERY", label: "Vitamin K1 cùng đẻ thường/mổ lấy thai", todo: "Giảm trừ vitamin K1 khi thanh toán đồng thời trong đẻ thường, mổ lấy thai.", a: re(/do de|lay thai|phau thuat de|mo de/), b: re(/vitamin k1|phytomenadion|phytonadion/), drop: "b", basis: "Chuyên đề thuốc: vitamin K1 trong đẻ thường, mổ lấy thai" },
   { id: "MRI_CONTRAST_IN_PRICE", label: "Thuốc cản quang từ tính tính riêng cùng chụp cộng hưởng từ có thuốc", todo: "Thuốc cản quang đã nằm trong cơ cấu giá chụp MRI có thuốc cản quang; giảm trừ nếu tính riêng.", a: re(/chup cong huong tu.*(thuoc|tuong phan|can quang)/), b: re(/gadol|dotarem|magnevist|gadovist|clariscan|omniscan|multihance|primovist|prohance/), drop: "b", basis: "Chuyên đề thuốc: thuốc cản quang trong cơ cấu giá chụp MRI có thuốc" },
   { id: "XPERT_CARTRIDGE_IN_PRICE", label: "Cartridge tính riêng cùng xét nghiệm Xpert MTB/RIF", todo: "Cartridge nằm trong cơ cấu giá xét nghiệm Mycobacterium tuberculosis định danh và kháng RMP (Xpert); giảm trừ cartridge tính riêng cùng ngày y lệnh. Nếu cartridge do chương trình/viện trợ cấp thì đối chiếu nguồn cấp.", a: re(/mycobacterium tuberculosis.*(khang rmp|khang rifampicin|xpert)|xpert.*(mtb|mycobacterium)/), b: re(/^(cartridge|cartrige)\b/), drop: "b", basis: "Chuyên đề XN.CC.0001 (6.68): cartridge trong cơ cấu giá xét nghiệm Xpert; văn bản gốc CHƯA đối chiếu trong QARICA" },
@@ -46,6 +45,8 @@ export const LAB_DRUG_PAIRS: PairRule[] = [
  * Điều kiện phụ theo văn bản gốc cho cặp (a, b) — VBHN 17 Điều 4đ khoản 11: phẫu thuật chuyên khoa Mắt tính gây mê/gây tê riêng (không giảm trừ);
  * giá thủ thuật chỉ gồm thuốc gây tê/an thần tiền mê, chưa gồm gây mê → thuốc gây mê cùng thủ thuật không bị giảm trừ.
  */
+/** 3 cặp sửa theo bộ quy tắc v2.1 (kỳ 2027): so cùng ngày theo ngày y lệnh NGAY_YL như đặc tả. */
+const LAB_V21_ORDER_DAY = new Set(["HP_GIEMSA_WITH_STOMACH_BIOPSY", "HP_RAPID_WITH_STOMACH_ENDOSCOPY", "OXYTOCIN_IN_DELIVERY"]);
 const EYE_PROCEDURE = /phaco|thuy tinh the|giac mac|ket mac|vong mac|glocom|nhan cau|\bnhan khoa\b|\bmong mat\b|\bleo mat\b|\bchap\b|\bmi mat\b|duong le|\b(phau thuat|thu thuat) mat\b/;
 const GENERAL_ANESTHETIC = /^(propofol|ketamin|sevofluran|isofluran|desfluran|thuoc me)/;
 const PAIR_EXTRA: Record<string, (ka: string, kb: string) => boolean> = {
@@ -67,7 +68,6 @@ type Interval = { id: string; label: string; days: number | ((codes: string[]) =
 export const eyeSide = (k: string): "R" | "L" | null => { const r = /(mat phai|\(p\)|\bod\b|\bphai\b)/.test(k), l = /(mat trai|\(t\)|\bos\b|\btrai\b)/.test(k); return r && !l ? "R" : l && !r ? "L" : null; };
 const INTERVALS: Interval[] = [
   { id: "LIPID_PANEL_60D", label: "Bộ mỡ máu làm lại dưới 60 ngày", days: 60, test: (k) => /(cholesterol toan phan|triglycerid|hdl|ldl)/.test(k), basis: "QĐ 3879/QĐ-BYT: điều trị rối loạn lipid bằng lối sống sau 2–3 tháng (chuyên đề xét nghiệm)" },
-  { id: "LIVER_ENZYME_90D_CHRONIC", label: "Men gan (AST/ALT) ở người bệnh ĐTĐ/THA làm lại dưới 90 ngày", days: 90, test: (k, c) => /^(do hoat do|dinh luong)?\s*(ast|alt|got|gpt)\b|\b(ast|got)\b.*\b(alt|gpt)\b/.test(k) && hasIcd(c, CHRONIC), basis: "CV 900/BHXH-GĐ1, CV 213/BHXH-GĐ1: định mức 3 tháng cho người bệnh ngoại trú ĐTĐ, THA (nguồn 3 STT 134)" },
   { id: "CBC_180D_CHRONIC", label: "Tổng phân tích tế bào máu ở người bệnh ĐTĐ/THA làm lại dưới 180 ngày", days: 180, test: (k, c) => /^tong phan tich te bao mau/.test(k) && hasIcd(c, CHRONIC) && !hasIcd(c, DIALYSIS), basis: "Định mức thanh toán 6 tháng cho người bệnh ngoại trú ĐTĐ, THA (chuyên đề xét nghiệm)" },
   { id: "CREATININE_1Y_NO_KIDNEY", label: "Định lượng creatinin làm lại dưới 1 năm khi không có bệnh lý thận", days: 365, test: (k, c) => /dinh luong creatinin/.test(k) && !hasIcd(c, RENAL) && !hasIcd(c, CHRONIC), basis: "Chuyên đề xét nghiệm: giảm trừ khi làm dưới 01 năm mà không có bệnh lý thận" },
   { id: "HBV_VIRAL_LOAD_90D", label: "HBV tải lượng khoảng cách ngắn — rà mốc điều trị", days: 84, test: (k) => /hbv do tai luong/.test(k), basis: "VBHN 17 Danh mục 2 mục 87 (đọc ảnh trang 48): người bệnh được điều trị xét nghiệm lần đầu và tuần thứ 12, 24, 48 (mốc ngắn nhất hợp lệ = 12 tuần = 84 ngày); sau đó 24–48 tuần hoặc khi ALT tăng không rõ nguyên nhân/không tuân thủ điều trị (ngoại lệ cần hồ sơ). Ngưỡng 84 ngày là suy ra từ văn bản, không phải số ngày ghi trong văn bản" },
@@ -78,7 +78,6 @@ const INTERVALS: Interval[] = [
   { id: "DIALYSIS_CBC_30D", label: "Tổng phân tích máu/ure ở người bệnh thận nhân tạo chu kỳ làm lại dưới 30 ngày", days: 30, test: (k, c) => /(tong phan tich te bao mau|ure mau|dinh luong ure)/.test(k) && hasIcd(c, DIALYSIS), basis: "Chuyên đề xét nghiệm người bệnh thận nhân tạo chu kỳ" },
   { id: "DIALYSIS_3M", label: "Xét nghiệm định kỳ 3 tháng ở người bệnh thận nhân tạo chu kỳ làm lại dưới 90 ngày", days: 90, test: (k, c) => /(sat huyet thanh|ferritin|\bpth\b|hormon can giap|dinh luong calci toan phan|dinh luong phospho|phosphat|dinh luong glucose|hba1c|hbsag|anti ?hcv|hcv ab|anti ?hiv|hiv ab|\bast\b|\balt\b|\bgot\b|\bgpt\b|\bggt\b)/.test(k) && !/test nhanh/.test(k) && hasIcd(c, DIALYSIS), basis: "Sổ tay chuyên đề giám định (hướng dẫn giám định, văn bản gốc chưa xác định): người bệnh thận nhân tạo chu kỳ làm các xét nghiệm sắt, chức năng gan, calci, phosphat, PTH, đường huyết, HbA1c, HBsAg, anti-HCV, anti-HIV tối thiểu 3 tháng/lần" },
   { id: "DIALYSIS_6M", label: "Xét nghiệm định kỳ 6 tháng ở người bệnh thận nhân tạo chu kỳ làm lại dưới 180 ngày", days: 180, test: (k, c) => /(cholesterol toan phan|triglycerid|\bhdl\b|\bldl\b|anti ?hbs|hbs ab)/.test(k) && hasIcd(c, DIALYSIS), basis: "Sổ tay chuyên đề giám định (hướng dẫn giám định, văn bản gốc chưa xác định): người bệnh thận nhân tạo chu kỳ làm lipid máu, anti-HBs tối thiểu 6 tháng/lần" },
-  { id: "UACR_90D", label: "uACR (albumin/creatinin niệu) làm lại dưới 90 ngày", days: 90, test: (k, c) => /(uacr|ty so albumin|albumin.{0,8}creatinin.{0,12}nieu)/.test(k) && !hasIcd(c, DIALYSIS), basis: "CV 8101/BYT-KCB, QĐ 2388/QĐ-BYT: tần suất tối thiểu 1–4 lần/năm theo phân loại G/A (≥ 4 lần/năm chỉ ở G4–G5 hoặc A3); không chỉ định theo từng đợt tái khám khi không đổi lâm sàng" },
   { id: "PALONOSETRON_7D", label: "Palonosetron lặp lại liều dưới 7 ngày", days: 7, test: (k) => /palonosetron/.test(k), basis: "Hướng dẫn sử dụng thuốc: không lặp lại liều trong vòng 7 ngày (chuyên đề thuốc)", across: "case" },
   { id: "RANIBIZUMAB_28D", label: "Lucentis/ranibizumab tiêm lại dưới 28 ngày", days: 28, test: (k) => /lucentis|ranibizumab/.test(k), basis: "Hướng dẫn sử dụng: khoảng cách hai liều tiêm cùng một mắt tối thiểu 4 tuần (chuyên đề thuốc)", across: "case", side: eyeSide },
 ];
@@ -253,9 +252,8 @@ const DRUG_ICD: DrugIcd[] = [
   { id: "GALANTAMINE_INJ_OUT_OF_SCOPE", label: "Galantamin tiêm ngoài chỉ định thanh toán", extra: "tuổi, mức độ liệt/chức năng, hạng/chuyên khoa bệnh viện, thời gian điều trị", test: /galantamin/, route: "inj", allow: ["G82", "G83", "G95", "I69", "G80", "K56", "R33", "N31", "T44", "G58", "G62", "G63", "G64"], todo: "Quỹ BHYT thanh toán liệt vận động sau bệnh tủy sống, mất vận động sau đột quỵ/liệt não trẻ em, liệt ruột–bàng quang sau mổ, giải độc atropin, bệnh lý thần kinh ngoại vi rối loạn vận động (nội trú); đối chiếu chẩn đoán.", basis: "TT 30/2018/TT-BYT, TT 01/2020/TT-BYT, TT 20/2022/TT-BYT (theo sổ tay chuyên đề thuốc #19)" },
   { id: "GALANTAMINE_ORAL_NOT_ALZHEIMER", label: "Galantamin uống khi không có sa sút trí tuệ Alzheimer", extra: "mức độ sa sút trí tuệ (nhẹ–trung bình), thang điểm MMSE/ADAS-cog, chuyên khoa kê đơn", test: /galantamin/, route: "oral", allow: ["G30", "F00"], todo: "Quỹ BHYT thanh toán sa sút trí tuệ nhẹ đến trung bình trong bệnh Alzheimer; đối chiếu chẩn đoán.", basis: "TT 30/2018/TT-BYT, TT 20/2022/TT-BYT (theo sổ tay chuyên đề thuốc #20)" },
   { id: "TACROLIMUS_OUT_OF_SCOPE", label: "Tacrolimus ngoài chỉ định", extra: "loại ghép/bệnh cụ thể, tuổi (viêm gan tự miễn, lupus trẻ em), phác đồ, nồng độ thuốc, hạng bệnh viện", test: /tacrolimus(?!.*(dung ngoai|boi|mo boi|thuoc mo|ointment|topical))/, allow: ["Z94", "T86", "K75.4", "M32", "N04", "N08.5"], todo: "VBHN 15 STT 423 (ảnh trang gốc): thanh toán theo chỉ định tờ HDSD kèm hồ sơ đăng ký, hướng dẫn chẩn đoán điều trị huyết học/ghép tạng của Bộ Y tế, hoặc ghép tim/phổi/tụy/chi thể/ruột, viêm thận lupus, hội chứng thận hư không đáp ứng/kháng/không dung nạp corticoid; đối chiếu chẩn đoán.", basis: "HDSD thuốc; QĐ 3312/QĐ-BYT ngày 07/8/2015 (theo sổ tay chuyên đề thuốc #40)" },
-  { id: "MYCOPHENOLATE_NOT_TRANSPLANT", label: "Mycophenolat khi không ghép thận/tim/gan", extra: "xác nhận người bệnh ghép dị thân, thời điểm sau ghép, phác đồ, hạng bệnh viện", test: /mycophenol/, allow: ["Z94", "T86", "M32", "N08.5", "N04", "N03"], todo: "Gợi ý chuyên môn, không phải căn cứ từ chối: VBHN 15/VBHN-BYT Phụ lục I STT 422 không nêu điều kiện thanh toán cho mycophenolat (điều kiện ghép tạng là của tacrolimus, STT 423). Đối chiếu chỉ định theo hướng dẫn sử dụng.", basis: "VBHN 15/VBHN-BYT Phụ lục I STT 422 (không có điều kiện thanh toán); HDSD thuốc" },
   { id: "RITUXIMAB_NOT_NHL", label: "Rituximab khi không có u lympho không Hodgkin", extra: "tế bào B CD20 dương tính (hóa mô miễn dịch), phác đồ/số chu kỳ, hạng bệnh viện", test: /rituximab/, allow: ["C82", "C83", "C85"], todo: "TT 20/2022 chỉ thanh toán u lympho không Hodgkin tế bào B có CD20 dương tính; đối chiếu chẩn đoán và kết quả hóa mô miễn dịch.", basis: "TT 20/2022/TT-BYT (theo sổ tay chuyên đề thuốc #68)" },
-  { id: "ZOLEDRONIC_OUT_OF_SCOPE", label: "Acid zoledronic ngoài chỉ định", extra: "hạng bệnh viện/khoa chuyên khoa theo chỉ định, chẩn đoán xác nhận (di căn xương, loãng xương T-score), liều và đường dùng", test: /zoledron/, allow: ["C79.5", "M80", "M81"], todo: "TT 20/2022: ung thư di căn xương (hạng ĐB/I/II), loãng xương (BV Lão khoa TW, khoa cơ xương khớp hạng ĐB/I); Văn bản không nêu tăng calci máu ác tính hay đa u tủy nên đã bỏ E83.5, C90. Hạng bệnh viện xét ở REF_GRADE_ZOLEDRONIC.", basis: "VBHN 15/VBHN-BYT Phụ lục I STT 93 (hợp nhất TT 20/2022, sửa đổi TT 37/2024)" },
+  { id: "ZOLEDRONIC_OUT_OF_SCOPE", label: "Acid zoledronic ngoài chỉ định", extra: "hạng bệnh viện/khoa chuyên khoa theo chỉ định, chẩn đoán xác nhận (di căn xương, loãng xương T-score), liều và đường dùng", test: /zoledron/, allow: ["C79.5", "M80", "M81"], todo: "TT 20/2022: ung thư di căn xương (hạng ĐB/I/II), loãng xương (BV Lão khoa TW, khoa cơ xương khớp hạng ĐB/I); Văn bản không nêu tăng calci máu ác tính hay đa u tủy nên đã bỏ E83.5, C90. v2.1: hạng bệnh viện theo chỉ định cũng xét ở quy tắc này.", basis: "VBHN 15/VBHN-BYT Phụ lục I STT 93 (hợp nhất TT 20/2022, sửa đổi TT 37/2024)" },
   { id: "IMMUNE_GLOBULIN_OUT_OF_SCOPE", label: "Immune globulin ngoài chỉ định thanh toán", extra: "đường dùng, tuổi, kháng thể IgG, đáp ứng corticoid (ITP), phác đồ, hạng bệnh viện", test: /(immune globulin|immunoglobulin|globulin mien dich)/, allow: ["D69.3", "G61.0", "M30.3", "D80", "D81", "D83", "D84", "B05", "B08.4", "A40", "A41", "M35.8", "U10", "U12", "T88.1"], todo: "Quỹ BHYT thanh toán ITP không đáp ứng corticoid, Guillain-Barré, Kawasaki, nhiễm trùng nặng giảm IgG, thiếu hụt IgG, tay-chân-miệng, sởi (TT 01/2020/TT-BYT); đối chiếu chẩn đoán/xét nghiệm IgG.", basis: "TT 01/2020/TT-BYT (theo sổ tay chuyên đề thuốc #36)" },
   { id: "AMOXICILLIN_SULBACTAM_INJ", label: "Amoxicilin + sulbactam ngoài chỉ định BHYT", test: /amoxicillin.*sulbactam|amoxicilin.*sulbactam/, route: "inj", allow: ["H65", "H66", "J12~J18"], todo: "Quỹ BHYT chỉ thanh toán trong viêm tai giữa và viêm phổi cộng đồng; đối chiếu chẩn đoán.", basis: "TT 30/2018/TT-BYT, TT 20/2022/TT-BYT" },
   { id: "COMPOUND_NUTRITION_RENAL_ORAL", label: "Đạm thận dạng uống ngoài chỉ định", test: /ketosteril|nephgold|a ?xit amin.*(than|thiet yeu)|keto ?analog/, allow: ["N17~N19", "R39.2", "E87.5"], todo: "Quỹ BHYT chỉ thanh toán điều trị suy thận mạn, tăng ure máu; đối chiếu chẩn đoán.", basis: "TT 30/2018/TT-BYT, TT 20/2022/TT-BYT" },
@@ -395,7 +393,7 @@ const ageMonthsAt = (birth: string | null | undefined, ref: string | null | unde
 export const lineAge = (l: ReviewLine): number | null => ageAt(l.birth_date, l.order_date ?? l.admit_date) ?? (typeof l.age_years === "number" && Number.isFinite(l.age_years) && l.age_years >= 0 && l.age_years <= 130 ? l.age_years : null);
 const fmtAge = (a: number) => (a < 2 ? `${Math.floor(a * 12)} tháng` : `${Math.floor(a)} tuổi`);
 const MAX_AGE = [
-  { id: "DIACEREIN", code: "DRUG_AGE_MAX_DIACEREIN", basis: "CV 5543/QLD-ĐK (thư thông báo của cơ quan quản lý dược, không phải điều kiện thanh toán)", role: "CONTRAINDICATION" as const, test: /diacerein/, maxAge: 65, risk: "HIGH" as const, msg: (a: string) => `Người bệnh ${a}, diacerein không dùng từ 65 tuổi trở lên. Cơ sở: CV 5543/QLD-ĐK.` },
+  { id: "DIACEREIN", code: "DRUG_CONTRA_DIACEREIN_OUT_OF_SCOPE", basis: "CV 5543/QLD-ĐK (thư thông báo của cơ quan quản lý dược, không phải điều kiện thanh toán)", role: "CONTRAINDICATION" as const, test: /diacerein/, maxAge: 65, risk: "HIGH" as const, msg: (a: string) => `Người bệnh ${a}, diacerein không dùng từ 65 tuổi trở lên (bộ v2.1 gộp kiểm tra tuổi vào quy tắc diacerein ngoài chỉ định; chỉ cảnh báo đối chiếu). Cơ sở: CV 5543/QLD-ĐK.` },
   // VBHN 15 STT 933 (đã đối chiếu ảnh trang gốc): Quỹ BHYT thanh toán methylphenidat cho trẻ em dưới 16 tuổi, tại BV hạng đặc biệt, I, II và BV chuyên khoa tâm thần.
   { id: "METHYLPHENIDATE", code: "DRUG_AGE_MAX_METHYLPHENIDATE", basis: "VBHN 15/VBHN-BYT STT 933 (ảnh trang gốc đã đối chiếu): điều kiện thanh toán thuốc", role: "PAYMENT" as const, test: /methylphenidat|ritalin|concerta/, maxAge: 16, risk: "MEDIUM" as const, msg: (a: string) => `Người bệnh ${a}; methylphenidat chỉ được quỹ BHYT thanh toán cho trẻ em dưới 16 tuổi (VBHN 15 STT 933). Cần đối chiếu hồ sơ; chưa xác định tiền.` },
 ];
@@ -423,10 +421,7 @@ export const LAB_DRUG_RULE_CODES: Record<string, string> = {
   DRUG_SAFETY_ICD: "Thuốc có chống chỉ định với bệnh được chẩn đoán (ICD)",
   DRUG_P0_SOURCE_REVIEW: "Thuốc cần đối chiếu điều kiện ICD, tuổi hoặc thanh toán (nguồn nội bộ)",
   DRUG_SAFETY_AGE: "Độ tuổi không phù hợp sử dụng thuốc",
-  DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE: "Kháng sinh ngoại trú cấp nhiều đợt trong quý (cảnh báo chuyên môn)",
-  DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION: "Esomeprazol cần đối chiếu điều kiện thanh toán",
   DRUG_SAFETY_PAIR: "Cặp thuốc tương tác chống chỉ định cùng ngày y lệnh hoặc khoảng ngày kê dùng giao nhau",
-  DRUG_AGE_MAX_DIACEREIN: "Diacerein cho người bệnh từ 65 tuổi trở lên",
   DRUG_AGE_MAX_METHYLPHENIDATE: "Methylphenidat cho người bệnh từ 16 tuổi trở lên",
   DRUG_AGE_COLISTIN_UNDER_2_MONTHS: "Colistin cho trẻ dưới 02 tháng tuổi",
   DRUG_DOSE_OVER_LABEL_MAX: "Liều thuốc vượt liều tối đa theo hướng dẫn sử dụng (Amlodipin, Meloxicam, Saxagliptin theo ngày; Azithromycin theo đợt)",
@@ -499,13 +494,10 @@ export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }
   ...Object.fromEntries(DRUG_ICD.map((r) => [`DRUG_${r.deny ? "CONTRA" : "INDIC"}_${r.id}`, { title: r.label, todo: (r.extra ? `${r.todo} Quy tắc chỉ hỗ trợ đối chiếu theo ICD (ánh xạ của QARICA): ICD thuộc nhóm chỉ định KHÔNG đồng nghĩa đủ điều kiện thanh toán; còn phải đối chiếu ${r.extra}.` : r.todo) + " Cảnh báo chuyên môn; không tự xác định tiền." }])),
   DRUG_P0_SOURCE_REVIEW: { title: LAB_DRUG_RULE_CODES.DRUG_P0_SOURCE_REVIEW, todo: "Nguồn nội bộ chưa xác minh: đối chiếu số đăng ký, tên chế phẩm, tuổi, đường dùng, HDSD và căn cứ thanh toán. Không kết luận vi phạm hay số tiền." },
   DRUG_SAFETY_ICD: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_ICD, todo: "Thuốc có chống chỉ định với mã bệnh của ca (PL2, danh mục tương tác thuốc–bệnh). Rà lại chẩn đoán và y lệnh; sửa chỉ định hoặc giải trình nếu có lý do đặc biệt." },
-  DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION: { title: LAB_DRUG_RULE_CODES.DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION, todo: "Đối chiếu PL I STT 683 và ghi chú nhóm PPI TT20: HDSD được cấp phép, hướng dẫn điều trị Bộ Y tế hoặc dự phòng loét stress hồi sức. ICD, tuổi và tên giường chỉ là chỉ báo; thiếu dòng giường không chứng minh không nằm hồi sức. Không xác định tiền." },
-  DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE: { title: LAB_DRUG_RULE_CODES.DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE, todo: "Nguồn 3 STT 38: danh sách người bệnh ngoại trú cấp kháng sinh từ 2 đợt trong quý để rà soát chuyên môn. Không giảm trừ, không số tiền. Chỉ so các ca có trong file đang rà (không thấy đợt ở file khác)." },
   DRUG_SAFETY_AGE: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_AGE, todo: "Thuốc không dùng cho trẻ dưới độ tuổi quy định (PL2). Kiểm tra ngày sinh và y lệnh." },
   DRUG_SAFETY_PAIR: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_PAIR, todo: "Hai thuốc chống chỉ định phối hợp cùng ngày y lệnh hoặc khoảng ngày kê dùng ngoại trú giao nhau (QĐ 5948/QĐ-BYT Bảng 3.1; một số cặp từ Phụ lục 3 của khoa Dược). Mức CAO: cặp cùng ngày y lệnh chống chỉ định không kèm điều kiện. Mức TRUNG BÌNH: khoảng ngày kê dùng giao nhau chưa xác nhận dùng thực tế, hoặc văn bản chỉ chống chỉ định ở bệnh nhân/chỉ định/đường dùng cụ thể — đọc cột xử trí của STT tương ứng. Rà đơn và điều chỉnh, hoặc giải trình lợi ích/nguy cơ trong hồ sơ." },
   DRUG_DOSE_OVER_LABEL_MAX: { title: LAB_DRUG_RULE_CODES.DRUG_DOSE_OVER_LABEL_MAX, todo: "HDSD/Dược thư: Amlodipin ≤ 10 mg/ngày, Meloxicam ≤ 15 mg/ngày, Saxagliptin ≤ 5 mg/ngày; Azithromycin ≤ 1.500 mg/đợt điều trị (chuyên đề TH_TP1/19/25/3). Chỉ tính khi tên thuốc có một hàm lượng mg, có số lượng và số ngày dùng; thuốc phối hợp bị loại. Không quy ra tiền." },
   DRUG_AGE_COLISTIN_UNDER_2_MONTHS: { title: LAB_DRUG_RULE_CODES.DRUG_AGE_COLISTIN_UNDER_2_MONTHS, todo: "HDSD: Colistin chống chỉ định cho trẻ < 02 tháng tuổi (chuyên đề tth TH.SC.0048, chưa đủ căn cứ pháp lý). Tuổi tính THEO THÁNG từ ngày sinh và ngày y lệnh; thiếu ngày sinh thì không kết luận." },
-  DRUG_AGE_MAX_DIACEREIN: { title: LAB_DRUG_RULE_CODES.DRUG_AGE_MAX_DIACEREIN, todo: "Công văn 5543/QLD-ĐK: không dùng diacerein cho người từ 65 tuổi trở lên." },
   DRUG_AGE_MAX_METHYLPHENIDATE: { title: LAB_DRUG_RULE_CODES.DRUG_AGE_MAX_METHYLPHENIDATE, todo: "VBHN 15 STT 933: quỹ BHYT thanh toán methylphenidat cho trẻ em dưới 16 tuổi, tại bệnh viện hạng đặc biệt, I, II và bệnh viện chuyên khoa tâm thần. Tuổi tính theo ngày sinh/ngày y lệnh; hạng bệnh viện kiểm ở quy tắc thuốc–hạng riêng." },
   DRUG_PAY_RATIO_OVER_CAP: { title: LAB_DRUG_RULE_CODES.DRUG_PAY_RATIO_OVER_CAP, todo: "Tỷ lệ thanh toán tối đa theo danh mục thuốc: albumin 70%, đạm 3 ngăn 50%, glutathion 50% (TT 20/2022); và theo VBHN 15 (đã đối chiếu ảnh trang gốc): gefitinib/erlotinib/afatinib/pazopanib/bevacizumab/cetuximab/pemetrexed/fulvestrant/nimotuzumab 50%, imatinib/nilotinib 80%, abirateron 30%, tegafur+gimeracil+oteracil 70%, dapagliflozin/empagliflozin 70%, sofosbuvir/daclatasvir 50%, sorafenib 50% (30% ung thư thận), trastuzumab 60% (50% dạ dày), everolimus 50% khi điều trị ung thư. Đối chiếu TYLE_TT_DV của dòng thuốc với tỷ lệ quy định; giảm trừ phần vượt. Không tính số tiền (chưa rõ cách XML của đơn vị ghi tỷ lệ trên thành tiền)." },
   DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS: { title: LAB_DRUG_RULE_CODES.DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS, todo: "Hướng dẫn sử dụng: đợt điều trị tối đa 11 ngày (sổ tay chuyên đề thuốc #23). Giảm trừ các ngày dùng từ ngày thứ 12; đối chiếu ngày y lệnh liên tục." },
@@ -749,7 +741,7 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
       for (const y of B) {
         if (!y.l.order_date) { R.noData(`LAB_PAIR_${rule.id}`, "Thiếu ngày y lệnh để xác định cùng ngày"); continue; }
         R.ok(`LAB_PAIR_${rule.id}`);
-        const x = A.find((c) => c.l !== y.l && sameDoneDay(c.l, y.l) && (PAIR_EXTRA[rule.id]?.(c.k, y.k) ?? true)); if (!x) continue;
+        const x = A.find((c) => c.l !== y.l && (LAB_V21_ORDER_DAY.has(rule.id) ? sameOrderDay : sameDoneDay)(c.l, y.l) && (PAIR_EXTRA[rule.id]?.(c.k, y.k) ?? true)); if (!x) continue;
         const dropB = rule.drop === "b" || (rule.drop === "cheaper" && (amountOf(y.l) ?? 0) <= (amountOf(x.l) ?? 0));
         const [keep, drop] = dropB ? [x.l, y.l] : [y.l, x.l];
         out.push(mk(drop, `LAB_PAIR_${rule.id}`, PAIR_RISK[rule.id] ?? "MEDIUM", `${rule.label}: có ${keep.item_code}${keep.item_name ? ` (${keep.item_name})` : ""} cùng ngày y lệnh ${drop.order_date}. Chưa chứng minh cùng lần thực hiện, cơ cấu giá và ngoại lệ; chỉ cảnh báo đối chiếu, chưa xác định tiền. Nguồn tham khảo: ${rule.basis}.`, null));
@@ -808,9 +800,15 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
     // Hút đờm ống thông kín: (a) không có thở máy/NKQ/mở khí quản trong ca; (b) số lượng > tổng ngày giường / 3.
     const closed = keyed.filter((x) => /hut dom.*(ong thong kin|catheter kin|ong noi khi quan|canuyn)/.test(x.k) && /kin/.test(x.k));
     if (closed.length) {
-      const airway = keyed.some((x) => /(tho may|noi khi quan|mo khi quan|canuyn|cham soc lo mo khi quan)/.test(x.k) && !/hut dom/.test(x.k));
-      R.ok("DVKT_CLOSED_SUCTION_NO_AIRWAY_DEVICE");
-      if (!airway) out.push(mk(closed[0].l, "DVKT_CLOSED_SUCTION_NO_AIRWAY_DEVICE", "LOW", `Hút đờm ống thông kín nhưng ca không có dịch vụ thở máy, đặt nội khí quản hoặc mở khí quản/canuyn.`));
+      // Bộ quy tắc v2.1: cùng MA_LK và cùng ngày y lệnh (NGAY_YL) phải có thở máy / đặt nội khí quản / mở khí quản.
+      // Tiền đúng theo đặc tả là phần chênh so với giá hút đờm thường; dữ liệu chưa có giá hút đờm thường nên chỉ cảnh báo, không tính tiền.
+      const airwayDays = new Set(keyed.filter((x) => /(tho may|dat noi khi quan|mo khi quan)/.test(x.k) && !/hut dom/.test(x.k)).map((x) => (x.l.order_date ?? "").slice(0, 10)).filter(Boolean));
+      for (const c of closed) {
+        const day = (c.l.order_date ?? "").slice(0, 10);
+        if (!day) { R.noData("DVKT_CLOSED_SUCTION_NO_AIRWAY_DEVICE", "Thiếu ngày y lệnh để xét cùng ngày"); continue; }
+        R.ok("DVKT_CLOSED_SUCTION_NO_AIRWAY_DEVICE");
+        if (!airwayDays.has(day)) out.push(mk(c.l, "DVKT_CLOSED_SUCTION_NO_AIRWAY_DEVICE", "LOW", `Hút đờm ống thông kín ngày y lệnh ${day} nhưng cùng ngày không có thở máy, đặt nội khí quản hoặc mở khí quản. Nếu đúng là không có, chỉ giảm trừ phần chênh so với giá hút đờm thông thường (không từ chối cả dòng); chưa có giá hút đờm thường để tính nên chỉ cảnh báo, không tính tiền.`, null));
+      }
       const bedLinesC = g.filter((l) => l.group_code && isBedGroup(l.group_code));
       const qtyKnown = bedLinesC.every((l) => l.quantity !== null && l.quantity !== undefined) && closed.every((x) => x.l.quantity !== null && x.l.quantity !== undefined); // thiếu số lượng → không kết luận
       const bedDays = bedLinesC.reduce((n, l) => n + (l.quantity ?? 0), 0);
@@ -934,6 +932,14 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
       }
       R.ok(`LAB_NEED_${rule.id}`);
       if (rule.satisfied({ codes, names, line: l })) continue;
+      // Bộ quy tắc v2.1: tách 2 nhánh BNP — có suy tim, không suy thận: điều chỉnh về giá Pro-BNP (không từ chối); không có suy tim: rà chỉ định.
+      if (rule.id === "BNP_NO_HEART_FAILURE_RENAL") {
+        const hf = hasIcd(codes, ["I50", "I11.0", "I13.0", "I13.2"]);
+        out.push(mk(l, `LAB_NEED_${rule.id}`, rule.risk, hf
+          ? `BNP: ca có suy tim (${codes.join(", ")}) nhưng không có suy thận N17–N19 → thanh toán theo giá Pro-BNP, không từ chối toàn bộ; đối chiếu và điều chỉnh phần chênh giá. Cơ sở: ${rule.basis}.`
+          : `BNP: ca không có chẩn đoán suy tim (ICD: ${codes.length ? codes.join(", ") : "(trống)"}) → đối chiếu chỉ định trong hồ sơ. Cơ sở: ${rule.basis}.`, null));
+        continue;
+      }
       out.push(mk(l, `LAB_NEED_${rule.id}`, rule.risk, `${rule.label}: ICD của ca ${codes.length ? codes.join(", ") : "(trống)"}; chỉ xét trong dữ liệu đã nhập — dịch vụ/thuốc đi kèm nằm ngoài file hoặc ngoài đợt nhập sẽ không thấy được, cần đối chiếu hồ sơ. Cơ sở: ${rule.basis}.`, null));
     }
     // Nuôi cấy sát ngày ra viện (≤ 1 ngày) — không nhằm mục đích điều trị.
@@ -1010,23 +1016,6 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
         out.push(mk(l, code, rule.deny ? "HIGH" : "MEDIUM", `${rule.label}: ICD của ca ${codes.join(", ")} không thuộc nhóm chỉ định ${rule.allow.slice(0, 6).join(", ")}${rule.allow.length > 6 ? "…" : ""}. Cơ sở: ${rule.basis} (cần đối chiếu hồ sơ).${rule.extra ? ` Lưu ý: ICD phù hợp CHƯA đủ để kết luận được thanh toán — còn phải đối chiếu ${rule.extra}.` : ""} Chỉ sàng lọc; chưa xác định tiền.`, null));
       }
     }
-    // PL7 #27: Esomeprazol — điều kiện thanh toán chặt hơn nhóm ức chế acid chung (hồi sức / tuổi / ICD).
-    {
-      const eso = drugLines.filter(({ k }) => /esomeprazol|nexium/.test(k));
-      const icu = names.some((n) => /giuong/.test(n) && /(hoi suc|\bicu\b)/.test(n));
-      for (const { l } of eso) {
-        if (icu) { R.ok("DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION"); continue; }
-        if (!codes.length) { R.noData("DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION", "Ca không có ICD"); continue; }
-        const adultOk = hasIcd(codes, ["K21", "K25", "K26", "E16.4"]);
-        const childOk = hasIcd(codes, ["K21"]);
-        if (!adultOk) { R.ok("DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION"); out.push(mk(l, "DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION", "LOW", "Esomeprazol: chưa thấy dòng giường hồi sức và ICD của ca " + codes.join(", ") + " không thuộc loét dạ dày–tá tràng, trào ngược (K21), Zollinger-Ellison (E16.4). Cơ sở: TT 20/2022/TT-BYT, chuyên đề PL7 #27 (cần đối chiếu HDSD, hướng dẫn điều trị và hồ sơ; chưa xác định tiền).", null)); continue; }
-        if (childOk) { R.ok("DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION"); continue; }
-        const age = lineAge(l);
-        if (age === null) { R.noData("DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION", "Thiếu tuổi để phân biệt người lớn/trẻ ≤12 tuổi"); continue; }
-        R.ok("DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION");
-        if (age <= 12) out.push(mk(l, "DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION", "LOW", "Esomeprazol ở trẻ ≤12 tuổi cần đối chiếu HDSD và hướng dẫn điều trị, chưa thấy trào ngược dạ dày–thực quản (K21); ICD của ca " + codes.join(", ") + ". Cơ sở: TT 20/2022/TT-BYT, chuyên đề PL7 #27 (cần đối chiếu HDSD, hướng dẫn điều trị và hồ sơ; chưa xác định tiền).", null));
-      }
-    }
   }
 
   // Procalcitonin theo người bệnh (liên hồ sơ).
@@ -1079,31 +1068,6 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
         }
         last = l; // luôn lấy dòng gần nhất (cùng hồ sơ thì cập nhật sang dòng muộn hơn) để đợt sau so với NGÀY CUỐI của đợt trước
       }
-    }
-  }
-
-  // Nguồn 3 STT 38: người bệnh ngoại trú được cấp kháng sinh từ 2 đợt (khác ca) trong cùng quý → danh sách cảnh báo chuyên môn (không giảm trừ, không số tiền).
-  {
-    const CODE = "DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE";
-    const TB = /rifampicin|isoniazid|streptomycin|pyrazinamid|ethambutol/;
-    const byPQ = new Map<string, Map<string, ReviewLine>>();
-    for (const l of lines) {
-      const k = norm(l); if (!k || !ANTIBIOTIC.test(k) || TB.test(k) || !isDrugLine(k, l)) continue;
-      if (!["EXAM", "OUTPATIENT", "CHRONIC_VISIT", "MEDICATION_ONLY"].includes(visitKind(l.visit_type))) continue;
-      if (!l.order_date || !l.patient_code) { R.noData(CODE, "Thiếu ngày y lệnh hoặc mã người bệnh"); continue; }
-      R.ok(CODE);
-      const d = l.order_date.slice(0, 10), q = `${d.slice(0, 4)}-Q${Math.floor((Number(d.slice(5, 7)) - 1) / 3) + 1}`;
-      const key = `${l.patient_code.toLowerCase()}|${q}`;
-      const cases = byPQ.get(key) ?? new Map<string, ReviewLine>();
-      const ck = l.case_ref.toLowerCase();
-      const cur = cases.get(ck);
-      if (!cur || (l.order_date ?? "") < (cur.order_date ?? "")) cases.set(ck, l);
-      byPQ.set(key, cases);
-    }
-    for (const [key, cases] of byPQ) {
-      if (cases.size < 2) continue;
-      const ordered = [...cases.values()].sort((a, b) => (a.order_date ?? "").localeCompare(b.order_date ?? "") || a.case_ref.localeCompare(b.case_ref));
-      for (const l of ordered.slice(1)) out.push(mk(l, CODE, "LOW", `Người bệnh ngoại trú được cấp kháng sinh ở ${cases.size} đợt khác nhau trong quý ${key.split("|")[1]}. Chỉ là danh sách cảnh báo chuyên môn (không tràn lan kháng sinh), không phải điều kiện thanh toán.`, null));
     }
   }
 
@@ -1219,15 +1183,13 @@ export function drugRuleSource(code: string): DrugRuleSource | null {
     case "DRUG_AGE_COLISTIN_UNDER_2_MONTHS": return { basis: "Hướng dẫn sử dụng thuốc (chống chỉ định trẻ < 02 tháng tuổi)", role: "CONTRAINDICATION" };
     case "DRUG_DOSE_OVER_LABEL_MAX": return { basis: "Hướng dẫn sử dụng thuốc, Dược thư QG (liều tối đa)", role: "DOSE" };
     case "DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS": return { basis: "Hướng dẫn sử dụng thuốc (tối đa 11 ngày)", role: "DOSE" };
-    case "DRUG_ANTIBIOTIC_OUTPATIENT_MULTI_EPISODE": return { basis: "Danh sách rà soát chuyên môn của đợt giám định (nguồn 3 STT 38), không phải điều kiện thanh toán", role: "DOSE" };
-    case "DRUG_INDIC_ESOMEPRAZOLE_PAYMENT_CONDITION": return { basis: "TT 20/2022/TT-BYT Phụ lục I STT 683 (ghi chú nhóm PPI) — OCR, chưa đối chiếu bản chính đầy đủ", role: "PAYMENT" };
     default: return null;
   }
 }
 export function labDrugRuleParams(code: string): string {
   const iv = INTERVALS.find((r) => `LAB_INTERVAL_${r.id}` === code); if (iv) return ser(iv);
   const nr = NEED_RULES.find((r) => `LAB_NEED_${r.id}` === code); if (nr) return ser({ ...nr, icd: ICD_NEED.has(nr.id) });
-  const di = DRUG_ICD.find((r) => `DRUG_${r.deny ? "CONTRA" : "INDIC"}_${r.id}` === code); if (di) return ser(di);
+  const di = DRUG_ICD.find((r) => `DRUG_${r.deny ? "CONTRA" : "INDIC"}_${r.id}` === code); if (di) { const ma = MAX_AGE.find((m) => m.code === code); return ser(ma ? { ...di, maxAge: ma.maxAge } : di); }
   const pr = LAB_DRUG_PAIRS.find((r) => `LAB_PAIR_${r.id}` === code); if (pr) return ser(pr);
   if (code === "DRUG_PAY_RATIO_OVER_CAP") return ser(PAY_RATIO_CAPS);
   if (code.startsWith("DRUG_AGE_MAX_")) return ser(MAX_AGE.filter((m) => m.code === code));

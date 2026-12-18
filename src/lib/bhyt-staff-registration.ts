@@ -93,10 +93,10 @@ export function runStaffRegistrationChecks(lines: ReviewLine[], deps: StaffRegDe
   const full = (deps.completeness ?? "UNKNOWN") === "FULL";
   let considered = 0, assessed = 0, exceptionApplied = 0;
   const needs = deps.needsStaff ?? (() => true);
-  const mkF = (l: ReviewLine, rule: keyof typeof RULES, risk: FindingDraft["risk_level"], description: string): FindingDraft => ({
+  const mkF = (l: ReviewLine, rule: keyof typeof RULES, risk: FindingDraft["risk_level"], description: string, amount: number | null | undefined = undefined): FindingDraft => ({
     line_id: l.line_id ?? null, case_ref: l.case_ref, patient_code: l.patient_code ?? null, department: l.department, rule_code: rule, issue_type: "CAN_LAM_SANG_LAP", risk_level: risk,
     item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff,
-    amount_at_risk: l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : null), description,
+    amount_at_risk: amount !== undefined ? amount : l.amount ?? (l.unit_price !== null && l.quantity !== null ? l.unit_price * l.quantity : null), description,
   });
   for (const l of lines) {
     const staff = (l.performing_staff ?? "").trim();
@@ -114,9 +114,9 @@ export function runStaffRegistrationChecks(lines: ReviewLine[], deps: StaffRegDe
     if (!valid.length) {
       // Không thấy đăng ký hiệu lực: chỉ kết luận khi danh sách là ĐẦY ĐỦ; ngày thực hiện chỉ gần đúng thì chỉ chắc chắn khi người đó không có dòng nào.
       if (!full) { count("LIST_INCOMPLETE"); continue; }
-      if (all.length === 0) { assessed++; REG3.forEach((c) => R.ok(c)); findings.push(mkF(l, "REF_STAFF_NOT_BHYT_REGISTERED", "MEDIUM", `${staff} không có trong danh sách nhân sự đăng ký KCB BHYT (danh sách đã khai là đầy đủ). Đối chiếu danh sách đã gửi BHXH, phân công thực tế và trường hợp trực/tăng cường/luân chuyển chưa khai.`)); continue; }
+      if (all.length === 0) { assessed++; REG3.forEach((c) => R.ok(c)); findings.push(mkF(l, "REF_STAFF_NOT_BHYT_REGISTERED", "MEDIUM", `${staff} không có trong danh sách nhân sự đăng ký KCB BHYT (danh sách đã khai là đầy đủ). Đối chiếu danh sách đã gửi BHXH, phân công thực tế và trường hợp trực, cấp cứu, huy động/điều động (khoản 3 Điều 36 Luật KCB) chưa khai. Chỉ cảnh báo, không tính tiền (bộ quy tắc v2.1).`, null)); continue; }
       if (approxDay) { count("EXEC_DATE_MISSING"); continue; }
-      assessed++; REG3.forEach((c) => R.ok(c)); findings.push(mkF(l, "REF_STAFF_NOT_BHYT_REGISTERED", "MEDIUM", `${staff} có đăng ký KCB BHYT nhưng không hiệu lực vào ngày thực hiện ${day}.`)); continue;
+      assessed++; REG3.forEach((c) => R.ok(c)); findings.push(mkF(l, "REF_STAFF_NOT_BHYT_REGISTERED", "MEDIUM", `${staff} có đăng ký KCB BHYT nhưng không hiệu lực vào ngày thực hiện ${day}. Đối chiếu trực, cấp cứu, huy động/điều động; chỉ cảnh báo, không tính tiền (bộ quy tắc v2.1).`, null)); continue;
     }
     const dept = deps.deptCodeOf(l);
     if (!dept) { count("DEPT_UNRESOLVED"); continue; }
@@ -143,7 +143,7 @@ export function runStaffRegistrationChecks(lines: ReviewLine[], deps: StaffRegDe
     if (rows.some((x) => x.ok === null)) { count("TIME_UNKNOWN"); continue; }
     if (!full) { count("LIST_INCOMPLETE"); continue; }
     assessed++; REG3.forEach((c) => R.ok(c));
-    findings.push(mkF(l, "REF_STAFF_REG_TIME_OUTSIDE", "LOW", `${staff} thực hiện ${l.exec_at ?? day} ngoài khung ngày/giờ đăng ký KCB BHYT tại khoa ${dept} (xét theo giờ bắt đầu; bắt đầu trong giờ mà kết thúc sau giờ không bị từ chối, Hỏi đáp nghiệp vụ BHYT 2026 Câu 77). Có thể do trực (Câu 78: giờ trực không phải khai ở Mẫu 02/DM, quỹ không từ chối), cấp cứu (khoản 3 Điều 36 Luật KCB), tăng cường/luân chuyển chưa khai; đối chiếu lịch trực, phân công và đăng ký bổ sung.`));
+    findings.push(mkF(l, "REF_STAFF_REG_TIME_OUTSIDE", "LOW", `${staff} thực hiện ${l.exec_at ?? day} ngoài khung ngày/giờ đăng ký KCB BHYT tại khoa ${dept} (xét theo giờ bắt đầu; bắt đầu trong giờ mà kết thúc sau giờ không bị từ chối, Hỏi đáp nghiệp vụ BHYT 2026 Câu 77). Có thể do trực (Câu 78: giờ trực không phải khai ở Mẫu 02/DM, quỹ không từ chối), cấp cứu (khoản 3 Điều 36 Luật KCB), tăng cường/luân chuyển chưa khai; đối chiếu lịch trực, phân công và đăng ký bổ sung. Chỉ cảnh báo, không tính tiền (bộ quy tắc v2.1).`, null));
   }
   return { findings, coverage: { considered, assessed, noRegistrationData: noData, byReason, exceptionApplied } };
 }
