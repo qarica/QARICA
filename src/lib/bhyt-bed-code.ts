@@ -19,7 +19,7 @@ export type ParsedBedCode = {
   lendingDept: string | null;
 };
 const LEGACY = /^([HTCK])(\d{3})$/i;
-const V3556 = /^([HT])\.([1-4])\.(\d{3})(?:\.([A-Za-z0-9_-]+))?$/i;
+const V3556 = /^([HT])\.([1-4])\.(\d{3,})(?:\.([A-Za-z0-9_-]+))?$/i;
 /** Một giường duy nhất → thông tin phân tích; "a;b" (nhiều giường) hoặc sai định dạng → null (gọi `splitBedCodes` để xử lý nhiều giường). */
 export function parseBedCode(raw: string | null | undefined): ParsedBedCode | null {
   const s = String(raw ?? "").trim();
@@ -37,13 +37,14 @@ export const isFoldingBedCode = (raw: string | null | undefined): boolean => par
  * Khóa giường vật lý để đối chiếu nằm ghép/công suất: khoa sở hữu giường + số hiệu giường. Trả null khi không xác định được một giường duy nhất
  * (nhiều giường trong một dòng, sai định dạng, thiếu khoa) — KHÔNG đoán.
  */
-export function physicalBedKey(bedCode: string | null | undefined, lineDept: string | null | undefined): string | null {
-  const dept = String(lineDept ?? "").trim().toLowerCase();
+/** `bedDept` (nếu có): khoa đặt giường thực tế do máy chủ tính (mục 2.6 đặc tả 18/12/2026: hậu tố nằm nhờ X.Y.ZZZ.<MA_KHOA> → khoa đó; không có hậu tố → MA_KHOA XML3), đã quy về tên khoa. */
+export function physicalBedKey(bedCode: string | null | undefined, lineDept: string | null | undefined, bedDept?: string | null): string | null {
+  const dept = String((bedDept !== undefined ? bedDept : lineDept) ?? "").trim().toLowerCase();
   if (!dept) return null;
   const parts = splitBedCodes(bedCode);
   if (parts.length !== 1) return null;
   const p = parseBedCode(parts[0]);
   if (!p) return `${dept}|${parts[0].toLowerCase()}`; // định dạng lạ (cơ sở tự đặt): giữ nguyên nguyên văn, cảnh báo định dạng do quy tắc XML_BED_CODE_FORMAT
-  const owner = (p.lendingDept ?? dept).toLowerCase();
+  const owner = (bedDept !== undefined ? dept : p.lendingDept ?? dept).toLowerCase();
   return `${owner}|${p.plan.toLowerCase()}${p.bedType ?? ""}|${p.seq}`;
 }

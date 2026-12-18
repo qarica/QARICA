@@ -86,15 +86,16 @@ describe("sổ rà soát giữ từng dòng, mã người bệnh để tìm/đi�
   });
 });
 
-describe("kỹ thuật cận lâm sàng không so khoa chỉ định", () => {
-  it("nhận diện chương cận lâm sàng và bỏ qua kiểm tra khoa", async () => {
-    const { isPerformingOnlyGroup, runChecks } = await import("./bhyt-review-engine");
-    for (const g of ["18. ĐIỆN QUANG", "23. HÓA SINH", "22. HUYẾT HỌC-TRUYỀN MÁU", "24. VI SINH-KÝ SINH TRÙNG", "21. THĂM DÒ CHỨC NĂNG", "25. GIẢI PHẪU BỆNH"]) expect(isPerformingOnlyGroup(g)).toBe(true);
-    for (const g of ["02. NỘI KHOA", "10. NGOẠI KHOA", null]) expect(isPerformingOnlyGroup(g)).toBe(false);
-    const line = { case_ref: "L1", department: "khoa ung buou", icd: null, item_code: "18.0001.0001", item_name: "x", quantity: 1, unit_price: 1, amount: 1, order_date: "2026-01-01" };
-    const base = { priceCeiling: new Map(), icdRules: new Map(), approvedDepartments: new Map([["18.0001.0001", new Set(["khoa chan doan hinh anh"])]]) };
-    expect(runChecks([line], base).some((f) => f.rule_code === "TECHNIQUE_NOT_APPROVED_FOR_DEPT")).toBe(true);
-    expect(runChecks([line], { ...base, skipDeptCheck: new Set(["18.0001.0001"]) }).some((f) => f.rule_code === "TECHNIQUE_NOT_APPROVED_FOR_DEPT")).toBe(false);
+describe("kỹ thuật cận lâm sàng xét theo khoa thực hiện XML3, không theo khoa chỉ định", () => {
+  it("CLS tại khoa thực hiện đã duyệt → không báo; HIS ghi Khoa Khám bệnh cho CLS → chỉ cảnh báo ánh xạ khoa, không tiền", async () => {
+    const { runChecks } = await import("./bhyt-review-engine");
+    const line = { case_ref: "L1", department: "khoa ung buou", icd: null, item_code: "18.0001.0001", item_name: "x", quantity: 1, unit_price: 1, amount: 1, order_date: "2026-01-01", group_code: "2" };
+    const base = { priceCeiling: new Map(), icdRules: new Map(), approvedDepartments: new Map([["18.0001.0001", new Set(["khoa chan doan hinh anh"])]]), examDepartments: new Set(["khoa kham benh"]) };
+    const at = (raw: string, dept: string) => runChecks([{ ...line, exec_department_raw: raw, exec_department: dept }], base);
+    expect(at("K20", "khoa chan doan hinh anh").filter((f) => f.rule_code === "TECHNIQUE_NOT_APPROVED_FOR_DEPT")).toHaveLength(0);
+    const kkb = at("K01", "khoa kham benh");
+    expect(kkb.map((f) => f.rule_code)).toEqual(["XML_DEPT_MAPPING_WARNING"]);
+    expect(kkb[0].amount_at_risk).toBe(0);
   });
 });
 

@@ -2,6 +2,7 @@ import { allocateIntegral } from "./bhyt-excess";
 import { isBedDayLine, nameKey, normDeptKey, type FindingDraft, type ReviewLine } from "./bhyt-review-engine";
 import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import { toWallMs } from "./bhyt-shared-bed";
+import { execDeptOf, normGroup, tier1Amount } from "./bhyt-technique-dept";
 
 // Chuyên đề giám định BHYT về TIỀN GIƯỜNG (Phụ lục 2) và TIỀN KHÁM nội/ngoại trú (Phụ lục 1, phần cần giờ/liên ca).
 // Căn cứ: TT 39/2024/TT-BYT Điều 4b, 4c (giường nằm ghép, băng ca, nhiều khoa/ngày, khám bệnh); QĐ 3556/QĐ-BYT (TYLE_TT_DV, MA_GIUONG, SO_LUONG giường).
@@ -20,7 +21,7 @@ export const INPATIENT_RULE_LABEL = {
   BED_OVER_CAPACITY: "Số người nằm giường trong ngày vượt số giường thực kê (chưa tính nằm ghép)",
   BED_SHARED_UNDERPAID_RATIO: "Giường nằm ghép (CV 644) chưa tính 50%/33%",
   BED_DELIVERY_OVER_NORM: "Giường đẻ/mổ lấy thai vượt định mức ngày",
-  EXAM_IN_INPATIENT_WARD: "Công khám tính tại khoa lâm sàng của người bệnh nội trú",
+  EXAM_IN_INPATIENT_WARD: "Công khám tính tại khoa điều trị nội trú hoặc sau thời điểm nhập viện nội trú",
   EXAM_EMERGENCY_ADMIT: "Công khám tính cho người bệnh vào thẳng cấp cứu/hồi sức",
   EXAM_PICKUP_ONLY: "Công khám tính khi chỉ nhận thuốc theo hẹn",
   EXAM_OVER_CAPACITY: "Công khám vượt 65 lượt/ngày/bác sĩ (từ lượt 66 chỉ 50%)",
@@ -47,7 +48,7 @@ import { isBedGroup, isProcedureGroup, isSurgeryGroup, maNhomKind, MA_NHOM_TABLE
 import { isFoldingBedCode } from "./bhyt-bed-code";
 const isCareGroup = (g: unknown) => { const k = maNhomKind(g); return k === "DRUG" || k === "PROCEDURE" || k === "LAB" || k === "IMAGING" || k === "FUNCTIONAL"; };
 const careKindsKnown = () => Object.values(MA_NHOM_TABLE).some((e) => e.kind === "DRUG") && Object.values(MA_NHOM_TABLE).some((e) => e.kind === "PROCEDURE");
-export type InpatientCtx = { /** Lý do khi file chỉ gồm một phần dòng của mỗi ca (lô BHXH nêu sai sót): quy tắc dựa trên "ca không có dòng X" không đánh giá được. */ partialCases?: string | null; bedsByDept?: Map<string, number>; /** Số giường thực kê của khoa tại một ngày (theo kỳ hiệu lực); ưu tiên hơn bedsByDept. null = chưa có cấu hình tại ngày đó. */ bedsAt?: (deptKey: string, day: string) => number | null; /** Chỉ đánh giá công suất cho các ngày trong [from,to] (cửa sổ ngày khi khoa quá lớn để gửi một lượt; các cửa sổ không chồng ngày sở hữu). */ ownDays?: { from: string; to: string } };
+export type InpatientCtx = { /** Lý do khi file chỉ gồm một phần dòng của mỗi ca (lô BHXH nêu sai sót): quy tắc dựa trên "ca không có dòng X" không đánh giá được. */ partialCases?: string | null; bedsByDept?: Map<string, number>; /** Số giường thực kê của khoa tại một ngày (theo kỳ hiệu lực); ưu tiên hơn bedsByDept. null = chưa có cấu hình tại ngày đó. */ bedsAt?: (deptKey: string, day: string) => number | null; /** Chỉ đánh giá công suất cho các ngày trong [from,to] (cửa sổ ngày khi khoa quá lớn để gửi một lượt; các cửa sổ không chồng ngày sở hữu). */ ownDays?: { from: string; to: string }; /** Tên khoa (chữ thường) là Khoa Khám bệnh. */ examDepartments?: Set<string> };
 
 const nonnegative = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0;
 const amountOf = (l: ReviewLine): number | null => {
@@ -62,6 +63,8 @@ const ratio = (l: ReviewLine): number | null => nonnegative(l.pay_ratio) && l.pa
 const bedQtyKnown = (l: ReviewLine): number | null => { const r = ratio(l); return !nonnegative(l.quantity) || r === null ? null : l.quantity * r; };
 // Số lượng để đếm: thiếu tỷ lệ thì dùng số lượng gốc (cận trên, chỉ để cảnh báo đối chiếu, không dùng tính tiền).
 const bedQty = (l: ReviewLine) => (l.quantity !== null && l.quantity !== undefined && Number.isFinite(l.quantity) && l.quantity > 0 ? l.quantity : 0) * (ratio(l) ?? 1); // thiếu số lượng: cận dưới 0 (không tự điền 1); thiếu tỷ lệ: theo QĐ 3556 "còn lại ghi 100"
+/** Khoa đặt giường thực tế (mục 2.6): máy chủ tính `bed_department`; dòng dựng tay không có thì dùng `department`. */
+const bedDeptOf = (l: ReviewLine) => (l.bed_department !== undefined ? l.bed_department : l.department);
 export const isExam = (l: ReviewLine) => /^kham\b/.test(nameKey(l.item_name ?? ""));
 const dayOf = (v: string | null | undefined): string | null => {
   const d = v?.slice(0, 10);
@@ -120,6 +123,7 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
     R = legacy ? gateLegacyRecorder(RR) : RR;
     const beds = group.filter(isBed);
     const first = group[0];
+    const emergencyExamLines = new Set<ReviewLine>();
     const admitAt = group.map((l) => l.admit_at ?? l.admit_date).find(Boolean) ?? null;
     const dischargeAt = group.map((l) => l.discharge_at ?? l.discharge_date).find(Boolean) ?? null;
     const start = toWallMs(admitAt), end = toWallMs(dischargeAt);
@@ -347,7 +351,6 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
     // Tên khoa KHÔNG phải bằng chứng đã/chưa đăng ký khám (QĐ 3556 không có trường luồng đăng ký) → không dùng để bỏ qua hay xác nhận; mọi ca còn lại là REVIEW, không tính tiền.
     const exams = group.filter(isExam);
     if (beds.length && exams.length) {
-      const bedDepts = new Set(beds.map((b) => nameKey(b.department ?? "")).filter(Boolean));
       const emergencyBeds = beds.filter((b) => /cap cuu|hoi suc|icu|chong doc/.test(nameKey(b.department ?? "")) || /^[HT]\.[12]\./i.test((b.bed_code ?? "").trim()));
       // Thời gian cấp cứu THỰC TẾ = hợp các khoảng order_at→result_at của dòng giường cấp cứu/hồi sức; null nếu thiếu giờ ở bất kỳ dòng nào. Khác tổng thời gian nằm viện.
       const emergencyMin = emergencyBeds.length ? unionMinutes(emergencyBeds) : null;
@@ -364,13 +367,34 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
             if (!exceptionProven) { emergencyFlagged = true; out.push(mk(e, "EXAM_EMERGENCY_ADMIT", "MEDIUM", `Công khám cùng ngày vào viện với giường cấp cứu/hồi sức${emergencyMin !== null ? ` (thời gian khoa cấp cứu ${Math.round(emergencyMin)} phút > 240)` : stayMin !== null ? ` (tổng thời gian nằm ${Math.round(stayMin)} phút > 240; chưa có giờ riêng của khoa cấp cứu)` : ""}. Chỉ không thanh toán khi người bệnh không đăng ký khám tại khoa khám bệnh (TT 39/2024 Điều 4b khoản 1); file XML không có trường luồng đăng ký khám và tên khoa không phải bằng chứng đăng ký nên CẦN ĐỐI CHIẾU, chưa kết luận vi phạm và không tính tiền.`, null)); }
           }
         }
-        // Điều 4b khoản 2: khám chuyên khoa tại khoa lâm sàng vẫn được tính nếu người bệnh ĐÃ đăng ký khám tại khoa khám bệnh — XML không chứng minh được → REVIEW, không PASS/FAIL.
-        if (!e.department) R.noData("EXAM_IN_INPATIENT_WARD", "Công khám thiếu khoa");
-        else if (bedDepts.has(nameKey(e.department))) {
-          if (emergencyFlagged) R.skip("EXAM_IN_INPATIENT_WARD", "Cùng dòng đã gắn cờ EXAM_EMERGENCY_ADMIT (không cộng trùng)");
-          else { R.ok("EXAM_IN_INPATIENT_WARD"); out.push(mk(e, "EXAM_IN_INPATIENT_WARD", "LOW", `Công khám tính tại khoa lâm sàng "${e.department}" của người bệnh nội trú; không có dữ liệu luồng đăng ký khám tại khoa khám bệnh (Điều 4b khoản 1, 2) nên CẦN ĐỐI CHIẾU, không tính tiền.`, null)); }
-        }
+        if (emergencyFlagged) emergencyExamLines.add(e);
       }
+    }
+    // EXAM_IN_INPATIENT_WARD (đặc tả 18/12/2026): chỉ dòng công khám (MA_NHOM 13) của hồ sơ MA_LOAI_KCB 03/04. Hợp lệ khi khám tại Khoa Khám bệnh
+    // (MA_KHOA của XML3) TRƯỚC giờ vào nội trú (NGAY_VAO_NOI_TRU, trống thì NGAY_VAO); còn lại → CAO, tiền = THANH_TIEN_BH × MUC_HUONG/100.
+    // Không cộng trùng EXAM_EMERGENCY_ADMIT: dòng đã gắn cờ cấp cứu, hoặc khám tại khoa cấp cứu/hồi sức trước giờ vào nội trú, xét ở quy tắc đó.
+    const examLines = group.filter((l) => { const g = normGroup(l.group_code); return g ? g === "13" : isExam(l); });
+    if (examLines.length) {
+      const kinds = String(group.find((l) => l.visit_type)?.visit_type ?? "").split(";").map((x) => x.trim()).filter(Boolean).map((x) => x.padStart(2, "0"));
+      if (!kinds.length) for (const e of examLines) { void e; R.noData("EXAM_IN_INPATIENT_WARD", "Ca thiếu MA_LOAI_KCB"); }
+      else if (kinds.includes("03") || kinds.includes("04")) {
+        const admitIn = toWallMs(group.map((l) => l.inpatient_admit_at).find((v) => v && v.length > 10) ?? group.map((l) => l.admit_at).find((v) => v && v.length > 10) ?? null);
+        for (const e of examLines) {
+          if (emergencyExamLines.has(e)) { R.skip("EXAM_IN_INPATIENT_WARD", "Cùng dòng đã gắn cờ EXAM_EMERGENCY_ADMIT (không cộng trùng)"); continue; }
+          if (!ctx.examDepartments?.size) { R.noRef("EXAM_IN_INPATIENT_WARD", "Chưa cấu hình Khoa Khám bệnh (mã khoa KHOA_KHAM_BENH)"); continue; }
+          const { dept, raw } = execDeptOf(e);
+          if (!raw || !raw.trim()) { R.noData("EXAM_IN_INPATIENT_WARD", "Công khám thiếu MA_KHOA của XML3"); continue; }
+          if (!dept) { R.noData("EXAM_IN_INPATIENT_WARD", "Mã khoa của công khám chưa có trong cấu hình mã khoa"); continue; }
+          const t = toWallMs(e.order_at);
+          if (t === null || admitIn === null) { R.noData("EXAM_IN_INPATIENT_WARD", "Thiếu giờ y lệnh khám (NGAY_YL) hoặc giờ vào nội trú"); continue; }
+          const inKkb = ctx.examDepartments.has(dept);
+          if (inKkb && t < admitIn) { R.ok("EXAM_IN_INPATIENT_WARD"); continue; }
+          if (!inKkb && t < admitIn && /cap cuu|hoi suc|icu|chong doc/.test(nameKey(dept))) { R.skip("EXAM_IN_INPATIENT_WARD", "Khám tại khoa cấp cứu/hồi sức trước giờ vào nội trú: xét ở EXAM_EMERGENCY_ADMIT"); continue; }
+          R.ok("EXAM_IN_INPATIENT_WARD");
+          const amt = tier1Amount(e);
+          out.push(mk(e, "EXAM_IN_INPATIENT_WARD", "HIGH", `Công khám tính tại khoa điều trị nội trú hoặc sau thời điểm nhập viện nội trú (khoa ${raw.trim()}, giờ y lệnh ${e.order_at!.replace("T", " ")}).${amt === null ? " File thiếu THANH_TIEN_BH hoặc MUC_HUONG nên chưa tính tiền nguy cơ." : " Tiền nguy cơ = THANH_TIEN_BH × MUC_HUONG/100."}`, amt));
+        }
+      } else for (const e of examLines) { void e; R.skip("EXAM_IN_INPATIENT_WARD", "Không phải hồ sơ nội trú (MA_LOAI_KCB khác 03/04)"); }
     }
     for (const e of exams) { void e; if (!first.visit_type) R.noData("EXAM_PICKUP_ONLY", "Ca thiếu loại KCB"); else R.ok("EXAM_PICKUP_ONLY"); }
     if (exams.length && first.visit_type && /^0?7$/.test(first.visit_type.trim())) for (const e of exams) out.push(mk(e, "EXAM_PICKUP_ONLY", "MEDIUM", `Loại KCB ${first.visit_type} (nhận thuốc theo hẹn, không khám bệnh) nhưng có công khám.`));
@@ -385,8 +409,8 @@ export function runInpatientChecks(lines: ReviewLine[], ctx: InpatientCtx = {}, 
     type Occupancy = { lines: Map<string, ReviewLine>; events: Event[]; unknown: Set<string> };
     const occ = new Map<string, Map<string, Occupancy>>();
     // Chỉ đếm dòng giường thường (không băng ca K), chưa bị giảm tỷ lệ (dòng đã thanh toán < 100% là đã ghép; dòng thiếu tỷ lệ vẫn đếm nhưng chỉ là cảnh báo đối chiếu, không tính tiền) và số lượng > 0.
-    for (const l of lines.filter((x) => isBed(x) && dayOf(x.order_date) && x.department && (ratio(x) ?? 1) >= 1 && !isFoldingBed(x) && (x.quantity === null || x.quantity === undefined || x.quantity > 0))) {
-      const dept = normDeptKey(l.department!);
+    for (const l of lines.filter((x) => isBed(x) && dayOf(x.order_date) && bedDeptOf(x) && (ratio(x) ?? 1) >= 1 && !isFoldingBed(x) && (x.quantity === null || x.quantity === undefined || x.quantity > 0))) {
+      const dept = normDeptKey(bedDeptOf(l)!);
       const days = Math.max(1, Math.ceil(l.quantity ?? 1));
       // Reject corrupt or unbounded quantities rather than expanding arbitrary dates.
       if (!Number.isSafeInteger(days) || days > 3660) { R.noData("BED_OVER_CAPACITY", "Số ngày giường không hợp lệ hoặc vượt phạm vi mở rộng an toàn"); continue; }

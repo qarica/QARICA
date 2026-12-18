@@ -4,9 +4,10 @@ import { classifyCostType, loadCostLookup } from "@/lib/bhyt-cost-type";
 import readXlsxFile from "read-excel-file/node";
 import { csvToRows } from "@/lib/xlsx-rows";
 import { MAX_SOURCE_ROWS } from "@/lib/technique-sources";
-import { equivToPl1, findLinesHeader, flaggedIssueType, flaggedRuleCode, parseFlaggedLines, parseReviewLines, runChecks, isPerformingOnlyGroup, normDeptKey, nameKey, licenseKey, type ResolverContext } from "@/lib/bhyt-review-engine";
+import { equivToPl1, findLinesHeader, flaggedIssueType, flaggedRuleCode, parseFlaggedLines, parseReviewLines, runChecks, normDeptKey, nameKey, licenseKey, type ResolverContext } from "@/lib/bhyt-review-engine";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
-import { runStaffRegistrationChecks, type StaffRegistration } from "@/lib/bhyt-staff-registration";
+import { parseBedCode, splitBedCodes } from "@/lib/bhyt-bed-code";
+import { normDeptCode, runStaffRegistrationChecks, type StaffRegistration } from "@/lib/bhyt-staff-registration";
 import { runStaffScopeChecksDetailed } from "@/lib/bhyt-staff-scope";
 import { buildCrossIndex } from "@/lib/bhyt-cross-partition";
 import { buildCoverage, CROSS_FAMILIES, CROSS_PATIENT_RULES, isCrossDraft, type CrossFamily } from "@/lib/bhyt-coverage";
@@ -114,7 +115,7 @@ async function handlePost(request: Request) {
   mark("doc_va_phan_tich_dong");
   const org = ctx.organizationId;
   const [deps, deptCodeRows, bedsByDept, bedRows] = await Promise.all([
-    fetchAllRows<any>("danh sách khoa", (x, y) => ctx.admin.from("departments").select("id,name").eq("organization_id", org).eq("is_active", true).order("id").range(x, y)),
+    fetchAllRows<any>("danh sách khoa", (x, y) => ctx.admin.from("departments").select("id,name,code").eq("organization_id", org).eq("is_active", true).order("id").range(x, y)),
     loadDeptCodeRows(ctx.admin, org),
     loadBedsByDept(ctx.admin, org),
     loadBedRows(ctx.admin, org),
@@ -208,6 +209,11 @@ async function handlePost(request: Request) {
   // Phân biệt "chưa nạp danh mục giá" với "mã trong file không có trong danh mục giá" (vd. file thuốc): đếm cả danh mục của tổ chức.
   const nqCount = await ctx.admin.from("technique_source_records").select("id", { count: "exact", head: true }).eq("organization_id", org).eq("source", "NQ_PRICE");
   if (!nqCount.error && (nqCount.count ?? 0) > 0) ctxData.priceCatalogLoaded = true;
+  // Mẫu 05/DM của cơ sở: đã nạp danh mục kỹ thuật thì mã không khớp được coi là "chưa có trong danh mục" (tầng 1).
+  const techCount = await ctx.admin.from("technique_catalog_items").select("id", { count: "exact", head: true }).eq("organization_id", org).eq("is_active", true);
+  ctxData.techniqueCatalogLoaded = !techCount.error && (techCount.count ?? 0) > 0;
+  // Khoa Khám bệnh: khoa mã KHOA_KHAM_BENH hoặc tên "Khoa Khám bệnh"; mã HIS của khoa này dùng cho các bẫy XML_DEPT_MAPPING_WARNING.
+  ctxData.examDepartments = new Set(((deps ?? []) as any[]).filter((d) => String(d.code ?? "").toUpperCase() === "KHOA_KHAM_BENH" || normDeptKey(String(d.name)) === "kham benh").map((d) => String(d.name).trim().toLowerCase()));
   const pl1Of = new Map<string, string>();
   for (const c of itemCodes) {
     const key = c.toLowerCase();
@@ -223,10 +229,9 @@ async function handlePost(request: Request) {
   // Kỹ thuật đã duyệt theo khoa (chỉ mã khớp danh mục kỹ thuật của bệnh viện).
   const pl1Codes = [...new Set(pl1Of.values())];
   const catalogId = new Map<string, string>();
-  const performingOnly = new Set<string>(); // mã PL1 thuộc chương cận lâm sàng
-  const catParts = await mapLimit(chunks(pl1Codes), DB_CONCURRENCY, (part) => fetchAllRows<any>("danh mục kỹ thuật", (x, y) => ctx.admin.from("technique_catalog_items").select("id,code,group_name").eq("organization_id", org).eq("is_active", true).in("code", part).order("id").range(x, y)));
+  const catParts = await mapLimit(chunks(pl1Codes), DB_CONCURRENCY, (part) => fetchAllRows<any>("danh mục kỹ thuật", (x, y) => ctx.admin.from("technique_catalog_items").select("id,code").eq("organization_id", org).eq("is_active", true).in("code", part).order("id").range(x, y)));
   for (const data of catParts) {
-    for (const t of data) { catalogId.set(String(t.code).toLowerCase(), t.id); if (isPerformingOnlyGroup(t.group_name)) performingOnly.add(String(t.code).toLowerCase()); }
+    for (const t of data) catalogId.set(String(t.code).toLowerCase(), t.id);
   }
   const deptNameById = new Map((deps ?? []).map((d: any) => [d.id as string, String(d.name).trim().toLowerCase()]));
   const approvedByTech = new Map<string, Set<string>>();
@@ -242,10 +247,22 @@ async function handlePost(request: Request) {
       }
     }
   }
-  for (const [code, pl1] of pl1Of) { if (performingOnly.has(pl1.toLowerCase())) (ctxData.skipDeptCheck ??= new Set()).add(code); const id = catalogId.get(pl1.toLowerCase()); if (id && approvedByTech.get(id)?.size) { ctxData.approvedDepartments.set(code, approvedByTech.get(id)!); const eff = effectiveByTech.get(id); if (eff) (ctxData.approvalEffective ??= new Map()).set(code, eff); } }
+  ctxData.techniqueCodeOf = pl1Of;
+  for (const [code, pl1] of pl1Of) { const id = catalogId.get(pl1.toLowerCase()); if (id && approvedByTech.get(id)?.size) { ctxData.approvedDepartments.set(code, approvedByTech.get(id)!); const eff = effectiveByTech.get(id); if (eff) (ctxData.approvalEffective ??= new Map()).set(code, eff); } }
   mark("tra_cuu_gia_danh_muc");
   // Chuẩn hóa tên khoa về chữ thường để so khớp.
-  const normLines = lines.map((l) => ({ ...l, department: resolveDept(l.department, l.order_date) }));
+  // Khoa thực hiện (XML3 MA_KHOA, ô trống thì TEN_KHOA; không lấy cột XML1) → tên khoa chuẩn để so danh mục kỹ thuật theo khoa.
+  // Mục 2.6: khoa đặt giường thực tế. MA_GIUONG nằm nhờ "X.Y.ZZZ.<MA_KHOA>" → khoa ở hậu tố; không có hậu tố → MA_KHOA XML3 (không lấy XML1).
+  // File không có cột khoa XML3 → giữ cách cũ (undefined). BED_MULTI_DEPT_DAY_OVER vẫn tính theo khoa điều trị (department), không theo khoa giường.
+  const bedDeptOf = (l: (typeof lines)[number]): { bed_department?: string | null } => {
+    const codes = splitBedCodes(l.bed_code);
+    const lending = codes.length === 1 ? parseBedCode(codes[0])?.lendingDept ?? null : null;
+    if (lending) return { bed_department: resolveDept(lending, l.order_date) ?? normDeptCode(lending).toLowerCase() };
+    if (l.exec_department_raw === undefined || l.no_exec_dept_column) return {};
+    const raw = (l.exec_department_raw ?? "").trim();
+    return { bed_department: raw ? resolveDept(raw, l.order_date) ?? raw.toLowerCase() : null };
+  };
+  const normLines = lines.map((l) => ({ ...l, department: resolveDept(l.department, l.order_date), ...(l.exec_department_raw !== undefined ? { exec_department: l.exec_department_raw ? resolveDept(l.exec_department_raw, l.order_date) : null } : {}), ...(isBed(l) ? bedDeptOf(l) : {}) }));
   const nameOfLower = new Map((deps ?? []).map((d: any) => [String(d.name).trim().toLowerCase(), String(d.name).trim()]));
 
   // Chuẩn dữ liệu XML (QĐ 130/4750/3176/3556): chỉ chạy khi file có cột XML; lương cơ sở do người dùng nhập (không hard-code).
@@ -322,10 +339,29 @@ async function handlePost(request: Request) {
   const registrations: StaffRegistration[] = regRows.map((r) => ({ staff_code: String(r.staff_code), license_number: r.license_number ?? null, his_dept_code: String(r.his_dept_code), scope_code: r.scope_code ?? null, daily_from: r.daily_from ?? null, daily_to: r.daily_to ?? null, weekdays: (r.weekdays ?? []) as number[], valid_from: r.valid_from ?? null, valid_to: r.valid_to ?? null, kind: (regMeta ? r.reg_kind : "REGISTERED") ?? "REGISTERED" }));
   // Đầy đủ chỉ khi MỌI dòng của danh sách được khai FULL; lỗi tải/không rõ → UNKNOWN (không kết luận).
   const regCompleteness = !regLoadFailed && regMeta && regRows.length > 0 && regRows.every((r) => r.list_completeness === "FULL") ? "FULL" : regRows.some((r) => r.list_completeness === "PARTIAL") ? "PARTIAL" : "UNKNOWN";
-  const rawDeptOf = new Map(normLines.map((l, i) => [l, lines[i].department] as const));
+  // Mã khoa XML3 của dòng để so với MA_KHOA của Mẫu 02/DM: ô là mã thì dùng nguyên; ô là tên khoa (TEN_KHOA) thì tra mã HIS đã cấu hình của khoa đó.
+  const codeByDeptName = new Map<string, string>();
+  for (const r of deptCodeRows) if (!codeByDeptName.has(r.name)) codeByDeptName.set(r.name, r.code);
+  const xml3DeptCode = (l: (typeof normLines)[number]): string | null => {
+    const raw = (l.exec_department_raw ?? "").trim();
+    if (!raw) return null;
+    if (/^[A-Za-z]{0,3}\d+(\.\d+)*$/.test(raw)) return raw;
+    const name = resolveDept(raw, l.order_date);
+    return name ? codeByDeptName.get(name) ?? null : null;
+  };
+  const examDeptCodes = new Set(deptCodeRows.filter((r) => ctxData.examDepartments?.has(r.name)).map((r) => normDeptCode(r.code)));
+  // Mẫu 02/DM → khoa đăng ký của từng người (cho bẫy Khoa Khám bệnh của TECHNIQUE_NOT_APPROVED_FOR_DEPT).
+  const staffDepartments = new Map<string, Set<string>>();
+  for (const r of registrations) for (const k of [r.staff_code, r.license_number].filter(Boolean).map((x) => String(x).trim().toLowerCase())) {
+    const set = staffDepartments.get(k) ?? new Set<string>();
+    for (const c of String(r.his_dept_code).split(";").map((x) => x.trim()).filter(Boolean)) { const n = resolveDept(c, r.valid_from); if (n) set.add(n); }
+    staffDepartments.set(k, set);
+  }
+  ctxData.staffDepartments = staffDepartments;
   const { findings: regDrafts, coverage: regCoverage } = runStaffRegistrationChecks(normLines, {
     registrations,
-    deptCodeOf: (l) => { const raw = (rawDeptOf.get(l) ?? "").trim(); return raw && !/[;,]/.test(raw) ? raw : null; },
+    deptCodeOf: (l) => xml3DeptCode(l as (typeof normLines)[number]),
+    examDeptCodes,
     needsStaff: (l) => !isBed(l),
     completeness: regCompleteness,
   }, evidenceRec);
@@ -333,7 +369,7 @@ async function handlePost(request: Request) {
   mark("kiem_tra_pham_vi_hanh_nghe");
   const ownFrom = String(param("own_from") ?? ""), ownTo = String(param("own_to") ?? "");
   const ownDays = /^\d{4}-\d{2}-\d{2}$/.test(ownFrom) && /^\d{4}-\d{2}-\d{2}$/.test(ownTo) ? { from: ownFrom, to: ownTo } : null;
-  const bedLines = lines.map((l) => ({ ...l, department: resolveDept(l.department, l.order_date) ?? (l.department ? l.department.trim() : null) }));
+  const bedLines = lines.map((l) => ({ ...l, department: resolveDept(l.department, l.order_date) ?? (l.department ? l.department.trim() : null), ...(isBed(l) ? bedDeptOf(l) : {}) }));
   const bedCoverage: BedCoverage = { considered: 0, missingPatient: 0, missingTime: 0, badQuantity: 0, assessed: 0 };
   const bedPrimary = runSharedBedChecks(bedLines, isBed, bedCoverage, evidenceRec, ownDays ?? undefined);
   // Đối chứng nguồn thời gian: file đã xử lý có TU_NGAY/TU_GIO–DEN_NGAY/DEN_GIO → chạy lại nằm ghép theo kỳ đó (recorder riêng, không nhân đôi bằng chứng) và chỉ bổ sung chi phí nguồn chuẩn không bắt.
@@ -342,7 +378,7 @@ async function handlePost(request: Request) {
   const bedDrafts = [...periodRun.drafts];
   const scopeParam = String(param("scope") ?? "all");
   const familyParam = String(param("family") ?? "");
-  const allDrafts = [...runChecks(normLines, ctxData, evidenceRec), ...runExamFeeChecks(normLines, evidenceRec), ...runNoticeChecks(normLines, evidenceRec), ...runDataQualityChecks(normLines, { standard: String(param("xml_standard") ?? "") === "3556" ? "3556" : "3176", partialCases }, evidenceRec), ...runInpatientChecks(normLines, { bedsByDept, bedsAt: (d, day) => bedsAtDay(bedRows, d, day), ownDays: ownDays ?? undefined, partialCases }, evidenceRec), ...runDvktChecks(normLines, evidenceRec, refItems), ...refDrafts, ...scopeDrafts, ...regDrafts, ...(scopeParam === "all" || (scopeParam === "cross" && (!String(param("family") ?? "") || String(param("family")) === "interval")) ? runIntervalChecks(normLines, (topicRows ?? []) as any[], evidenceRec) : []), ...xmlDrafts, ...runChronicVisitTypeChecks(xmlExtras, patientOfCase, evidenceRec), ...bedDrafts].map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
+  const allDrafts = [...runChecks(normLines, ctxData, evidenceRec), ...runExamFeeChecks(normLines, evidenceRec), ...runNoticeChecks(normLines, evidenceRec), ...runDataQualityChecks(normLines, { standard: String(param("xml_standard") ?? "") === "3556" ? "3556" : "3176", partialCases }, evidenceRec), ...runInpatientChecks(normLines, { examDepartments: ctxData.examDepartments, bedsByDept, bedsAt: (d, day) => bedsAtDay(bedRows, d, day), ownDays: ownDays ?? undefined, partialCases }, evidenceRec), ...runDvktChecks(normLines, evidenceRec, refItems), ...refDrafts, ...scopeDrafts, ...regDrafts, ...(scopeParam === "all" || (scopeParam === "cross" && (!String(param("family") ?? "") || String(param("family")) === "interval")) ? runIntervalChecks(normLines, (topicRows ?? []) as any[], evidenceRec) : []), ...xmlDrafts, ...runChronicVisitTypeChecks(xmlExtras, patientOfCase, evidenceRec), ...bedDrafts].map((f) => ({ ...f, patient_code: f.patient_code ?? patientOfCase.get(f.case_ref.toLowerCase()) ?? null, department: f.department ? nameOfLower.get(f.department) ?? f.department : null }));
   // Cấu hình quy tắc của tổ chức: quy tắc đã tắt không sinh phát hiện; có thể đổi mức nguy cơ (xem tab Quy tắc).
   mark("chay_bo_quy_tac");
   const ruleSettings = await fetchAllRows<any>("cấu hình quy tắc", (x, y) => ctx.admin.from("bhyt_review_rule_settings").select("rule_code,enabled,risk_override").eq("organization_id", org).order("rule_code").range(x, y));
