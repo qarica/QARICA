@@ -68,3 +68,25 @@ describe("file nhiều sheet: vị trí sheet – dòng", async () => {
     expect(sortLineGroups(groupByLine(rows), true).map((g) => g.rows[0].id)).toEqual(["c", "b", "d", "a"]);
   });
 });
+
+describe("sổ không lọc lô vẫn theo thứ tự dòng file gốc", () => {
+  const B2 = "22222222-2222-2222-2222-222222222222";
+  it("một lô: xếp theo dòng file, không theo ngày y lệnh", () => {
+    const rows = [
+      f("a", { line_id: "R0.20-a", review_date: "2026-07-21", case_ref: "LK1" }),
+      f("b", { line_id: "R0.15-b", review_date: "2026-07-13", case_ref: "LK2" }),
+      f("c", { line_id: "R0.3-c", review_date: "2026-07-01", case_ref: "LK3" }),
+    ];
+    expect(sortLineGroups(groupByLine(rows), false).map((g) => lineRowNo(g.rows))).toEqual([3, 15, 20]);
+  });
+  it("nhiều lô: lô nhập sau đứng trước, trong lô theo dòng; ghi nhận tay xếp cuối", () => {
+    const rows = [
+      f("a", { line_id: "R0.9-a", created_at: "2026-12-01T00:00:00Z" }),
+      f("b", { line_id: "R0.2-b", created_at: "2026-12-01T00:00:00Z" }),
+      f("c", { batch_id: B2, line_id: "R0.7-c", created_at: "2026-12-10T00:00:00Z" }),
+      f("d", { batch_id: B2, line_id: "R0.4-d", created_at: "2026-12-10T00:00:00Z" }),
+      f("m", { batch_id: null, created_at: "2026-12-12T00:00:00Z" }),
+    ];
+    expect(sortLineGroups(groupByLine(rows), false).map((g) => g.rows[0].id)).toEqual(["d", "c", "b", "a", "m"]);
+  });
+});

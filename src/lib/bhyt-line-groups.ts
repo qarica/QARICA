@@ -114,11 +114,28 @@ export function comparePos(a: LinePos | null, b: LinePos | null): number {
   return a.sheet - b.sheet || a.row - b.row;
 }
 
-/** Thứ tự dòng: trong một lô theo đúng thứ tự file (sheet rồi dòng); ngoài lô mới nhất trước. */
+/**
+ * Thứ tự dòng trên sổ: luôn theo đúng thứ tự file gốc (sheet rồi dòng), vì giải trình làm trên chính file BHXH gửi.
+ * Nhiều lô cùng hiện (không lọc theo lô): lô nhập sau đứng trước, trong mỗi lô vẫn theo thứ tự file.
+ * Ghi nhận tay (không thuộc lô) xếp sau các lô, mới nhất trước.
+ * `inBatch` giữ cho tương thích (đang xem một lô): khi đó mọi dòng cùng một lô nên kết quả như nhau.
+ */
 export function sortLineGroups<T extends LineKeyFields & { created_at?: string | null }>(groups: LineGroup<T>[], inBatch: boolean): LineGroup<T>[] {
+  void inBatch;
   const first = (g: LineGroup<T>) => g.rows.reduce((a, r) => ((r.created_at ?? "") < a ? (r.created_at ?? "") : a), g.rows[0]?.created_at ?? "");
   const day = (g: LineGroup<T>) => g.rows.reduce((a, r) => ((r.review_date ?? "") > a ? (r.review_date ?? "") : a), "");
-  return [...groups].sort((a, b) => inBatch
-    ? comparePos(linePos(a.rows), linePos(b.rows)) || (first(a) < first(b) ? -1 : first(a) > first(b) ? 1 : 0) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
-    : (day(a) > day(b) ? -1 : day(a) < day(b) ? 1 : 0) || (first(a) > first(b) ? -1 : first(a) < first(b) ? 1 : 0) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  const batchOf = (g: LineGroup<T>) => g.rows.find((r) => r.batch_id)?.batch_id ?? "";
+  // Thời điểm nhập của lô = bản ghi sớm nhất của lô trong tập đang xem.
+  const batchStart = new Map<string, string>();
+  for (const g of groups) { const b = batchOf(g); if (!b) continue; const t = first(g); const cur = batchStart.get(b); if (cur === undefined || t < cur) batchStart.set(b, t); }
+  const cmpStr = (x: string, y: string) => (x < y ? -1 : x > y ? 1 : 0);
+  return [...groups].sort((a, b) => {
+    const ba = batchOf(a), bb = batchOf(b);
+    if (ba && bb) {
+      if (ba !== bb) return cmpStr(batchStart.get(bb) ?? "", batchStart.get(ba) ?? "") || cmpStr(ba, bb);
+      return comparePos(linePos(a.rows), linePos(b.rows)) || cmpStr(first(a), first(b)) || cmpStr(a.key, b.key);
+    }
+    if (ba || bb) return ba ? -1 : 1;
+    return cmpStr(day(b), day(a)) || cmpStr(first(b), first(a)) || cmpStr(a.key, b.key);
+  });
 }
