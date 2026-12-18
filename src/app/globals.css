@@ -93,3 +93,11 @@
 .bhyt-grid tr.risk-high td:first-child { box-shadow: inset 3px 0 0 var(--danger, #c0392b); }
 .bhyt-grid tr.risk-medium td:first-child { box-shadow: inset 3px 0 0 var(--warning, #d98c00); }
 .bhyt-grid tr.risk-low td:first-child { box-shadow: inset 3px 0 0 var(--muted, #9aa3ad); }
+/* Nạp file chốt BHXH: dòng không khớp và bảng quy tiền xuất toán theo khoa / bác sĩ chỉ định / người thực hiện. */
+.bhyt-refund-panel{margin:8px 0;padding:8px 12px;border:1px solid #d9e2ee;border-radius:8px;background:#fff}
+.bhyt-refund-panel>summary{cursor:pointer;font-weight:600}
+.bhyt-refund-panel .chip-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.bhyt-owner-table{width:100%;border-collapse:collapse;font-size:.92rem}
+.bhyt-owner-table th,.bhyt-owner-table td{padding:6px 8px;border-bottom:1px solid #e6ecf3;text-align:left;vertical-align:top}
+.bhyt-owner-table td:nth-child(n+2):not(:last-child),.bhyt-owner-table th:nth-child(n+2):not(:last-child){white-space:nowrap}
+.bhyt-owner-table td:last-child{white-space:nowrap}

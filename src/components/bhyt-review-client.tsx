@@ -35,6 +35,7 @@ import { groupByLine, linePos, linePosLabel, lineRisk } from "@/lib/bhyt-line-gr
 import { TENDER_STATUS_LABEL, type TenderSummary } from "@/lib/bhyt-vtyt-tender";
 import { FINDING_STATUSES, NOTE_TEMPLATES, ISSUE_LABEL, ISSUE_TYPES, RISK_LABEL, RISK_LEVELS, STATUS_LABEL, statusLabelFor, statusSourceOf, type Finding } from "@/lib/bhyt-review";
 import { REFUND_LABEL, batchHasRefund, lineDecision, lineRefundAmount, type RefundDecision, type RefundSummary } from "@/lib/bhyt-refund";
+import { REFUND_OWNER_KINDS, REFUND_OWNER_LABEL, type FinalFileLine, type OwnerTotal, type RefundOwnerKind } from "@/lib/bhyt-refund-final";
 
 type Dept = { id: string; name: string };
 type Row = Finding & { line_id?: string | null; created_at?: string | null; source: string; rule_code: string | null; item_code: string | null; item_name: string | null; cost_type?: string | null; tender?: TenderSummary & { outside_validity: boolean; multiple_prices: boolean; match_count: number } };
@@ -129,6 +130,11 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [localReview, setLocalReview] = useState<{ xml: { sheet: number; report: ReturnType<typeof inspectSheet> }[] } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const explainRef = useRef<HTMLInputElement>(null);
+  const finalRef = useRef<HTMLInputElement>(null);
+  // Kết quả nạp file chốt BHXH gần nhất (dòng file không khớp) và bảng quy tiền xuất toán theo đối tượng của lô đang xem.
+  const [finalResult, setFinalResult] = useState<{ batchId: string; unmatched: FinalFileLine[]; unmatched_count: number } | null>(null);
+  const [owners, setOwners] = useState<{ batchId: string; data: Record<RefundOwnerKind, OwnerTotal[]>; departments: Record<string, string>; people: Record<string, string> } | null>(null);
+  const [ownerKind, setOwnerKind] = useState<RefundOwnerKind>("department");
   const rowSource = (r: Row) => r.status_source ?? statusSourceOf(batches.find((b) => b.id === r.batch_id)?.kind);
   const deptName = useMemo(() => new Map(departments.map((d) => [d.id, d.name])), [departments]);
 
@@ -307,6 +313,38 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       setMsg({ tone: "error", text: e instanceof Error ? e.message : "Không tạo được file." });
     } finally { setBusy(false); }
   }
+  // Nạp file chốt của BHXH sau giải trình: đọc ngay trên trình duyệt, chỉ gửi mã liên kết + mã dịch vụ + ngày + tiền xuất toán của từng dòng.
+  // Dòng của lô còn trong file = Đồng ý xuất toán (tiền theo file chốt nếu có cột), dòng không còn = Không đồng ý. Xem trước rồi mới ghi.
+  async function applyFinalFile(file: File, b: Batch) {
+    setBusy(true); setMsg(null); setFinalResult(null);
+    try {
+      if (!/\.(xlsx|xls|csv)$/i.test(file.name)) throw new Error("Chọn file Excel (.xlsx) hoặc .csv của BHXH.");
+      const { parseReviewLines } = await import("@/lib/bhyt-review-engine");
+      const sheets = await readHisSheets(file);
+      const lines: FinalFileLine[] = [];
+      for (const sh of sheets) {
+        const p = parseReviewLines(sh.rows);
+        for (const l of p.lines) lines.push({ case_ref: l.case_ref, item_code: l.item_code, dates: [l.order_date, l.exec_date, l.result_date].filter((d): d is string => !!d).map((d) => d.slice(0, 10)), refused_amount: typeof l.refused_amount === "number" ? l.refused_amount : null, ...(sheets.length > 1 ? { where: sh.sheet } : {}) });
+      }
+      if (!lines.length) throw new Error("Không đọc được dòng nào trong file chốt. File cần cột mã liên kết (MA_LK) và mã dịch vụ/thuốc/VTYT.");
+      const d = await call("/api/bhyt-review/refund", "POST", { action: "APPLY_FINAL", batch_id: b.id, lines, dry: true });
+      const n = (x: number) => x.toLocaleString("vi-VN");
+      if (!d.agree_lines) { setFinalResult({ batchId: b.id, unmatched: d.unmatched ?? [], unmatched_count: d.unmatched_count ?? 0 }); throw new Error(`File chốt có ${n(d.file_lines)} dòng nhưng không dòng nào khớp với lô "${b.label}". Kiểm tra đúng lô và đúng file.`); }
+      const ok = window.confirm(`Nạp file chốt vào lô "${b.label}":\n\n• ${n(d.agree_lines)} dòng còn trong file chốt → ${REFUND_LABEL.AGREE}${d.amount_from_file_lines ? ` (${n(d.amount_from_file_lines)} dòng lấy tiền theo cột xuất toán của file)` : " (file không có cột tiền xuất toán, giữ tiền cũ)"}\n• ${n(d.disagree_lines)} dòng không còn trong file → ${REFUND_LABEL.DISAGREE}${d.unmatched_count ? `\n• ${n(d.unmatched_count)} dòng của file không khớp dòng nào của lô (sẽ liệt kê để anh/chị xem)` : ""}\n\nTiền xuất toán sau khi nạp: ${money(d.summary?.agree_amount ?? 0)}.\nLựa chọn cũ của các dòng sẽ được thay. Ghi?`);
+      if (!ok) return;
+      const j = await call("/api/bhyt-review/refund", "POST", { action: "APPLY_FINAL", batch_id: b.id, lines, dry: false });
+      setFinalResult({ batchId: b.id, unmatched: j.unmatched ?? [], unmatched_count: j.unmatched_count ?? 0 });
+      setMsg({ tone: "success", text: `Đã nạp file chốt: ${n(j.agree_lines)} dòng đồng ý xuất toán, ${n(j.disagree_lines)} dòng không đồng ý. Danh sách đang chỉ hiện các dòng bị xuất toán.${j.unmatched_count ? ` ${n(j.unmatched_count)} dòng file chốt không khớp, xem bên dưới.` : ""} Kiểm tra lại rồi bấm Duyệt lô để chốt tiền.` });
+      setRefundFilter("AGREE");
+      await Promise.all([load(), loadBatches(), loadOwners(b)]);
+    } catch (e) {
+      setMsg({ tone: "error", text: e instanceof Error ? e.message : "Không nạp được file chốt." });
+    } finally { setBusy(false); }
+  }
+  async function loadOwners(b: { id: string }) {
+    try { const j = await call("/api/bhyt-review/refund", "POST", { action: "OWNERS", batch_id: b.id }); setOwners({ batchId: b.id, data: j.owners, departments: j.departments ?? {}, people: j.people ?? {} }); }
+    catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+  }
   async function saveManual() {
     if (!form) return;
     setBusy(true); setMsg(null);
@@ -340,6 +378,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       const set = new Set(ids);
       setRows((rs) => rs.map((r) => (set.has(r.id) ? { ...r, refund_decision: decision } : r)));
       if (j.summary) setBatches((bs) => bs.map((b) => (b.id === batchId ? { ...b, refund: j.summary } : b)));
+      if (owners?.batchId === batchId) void loadOwners({ id: batchId });
     } catch (e: any) { setMsg({ tone: "error", text: e.message }); await load(); }
     setBusy(false);
   }
@@ -351,7 +390,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       if (!window.confirm(`Chọn “${REFUND_LABEL[decision]}” cho ${d.lines.toLocaleString("vi-VN")} dòng chưa chọn của lô "${b.label}"? Các dòng đã chọn giữ nguyên.`)) return;
       const j = await call("/api/bhyt-review/refund", "POST", { action: "DECIDE_REST", batch_id: b.id, decision, dry: false });
       setMsg({ tone: "success", text: `Đã chọn “${REFUND_LABEL[decision]}” cho ${j.lines.toLocaleString("vi-VN")} dòng.` });
-      await Promise.all([load(), loadBatches()]);
+      await Promise.all([load(), loadBatches(), owners?.batchId === b.id ? loadOwners(b) : null]);
     } catch (e: any) { setMsg({ tone: "error", text: e.message }); } finally { setBusy(false); }
   }
   async function approveBatch(b: Batch) {
@@ -644,9 +683,24 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                 {b.refund.undecided_lines ? <><button type="button" className="button small secondary" disabled={busy} onClick={() => void decideRest(b, "AGREE")}>Đồng ý cho các dòng chưa chọn</button> <button type="button" className="button small secondary" disabled={busy} onClick={() => void decideRest(b, "DISAGREE")}>Không đồng ý cho các dòng chưa chọn</button> </> : null}
                 <button type="button" className="button small primary" disabled={busy || !b.refund.lines || b.refund.undecided_lines > 0} title={b.refund.undecided_lines ? "Chọn hết các dòng rồi mới duyệt được lô." : "Chốt tiền xuất toán của lô; lô bị khóa sau khi duyệt."} onClick={() => void approveBatch(b)}>Duyệt lô</button>
               </>}
+              {" "}{b.refund_approved_at ? null : <><button type="button" className="button small primary" disabled={busy} onClick={() => finalRef.current?.click()} title="Chọn file kết quả BHXH chốt sau giải trình: dòng còn trong file là đồng ý xuất toán, dòng không còn là không đồng ý. Xem trước rồi mới ghi.">Nạp file chốt BHXH</button><input ref={finalRef} type="file" accept=".xlsx,.xls,.csv" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void applyFinalFile(f, b); }} /> </>}
+              <button type="button" className={`button small ${refundFilter === "AGREE" ? "primary" : "secondary"}`} aria-pressed={refundFilter === "AGREE"} disabled={busy} onClick={() => setRefundFilter(refundFilter === "AGREE" ? "" : "AGREE")}>Chỉ dòng xuất toán</button>
+              {" "}<button type="button" className="button small secondary" disabled={busy || !b.refund.agree_lines} onClick={() => void loadOwners(b)}>Quy tiền cho khoa / người</button>
             </>}
             {" "}<button type="button" className="button small" disabled={busy} onClick={() => explainRef.current?.click()} title="Chọn lại đúng file đã nhập vào lô này: tải về chính file đó, giữ nguyên mọi dòng và nội dung, chỉ thêm cột lỗi QARICA bắt (và cột xuất toán) ở cuối bảng.">{batchHasRefund(b.kind) ? "Tải file gốc kèm lỗi và xuất toán" : "Tải file gốc kèm lỗi"}</button><input ref={explainRef} type="file" accept=".xlsx" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void exportRefundFile(f, b); }} />
-          </div></> : null; })() : null}
+          </div>
+          {finalResult?.batchId === b.id && finalResult.unmatched_count ? <details className="bhyt-refund-panel" open><summary>{finalResult.unmatched_count.toLocaleString("vi-VN")} dòng file chốt không khớp dòng nào của lô</summary>
+            <p className="subline">Thường là lỗi BHXH bắt thêm mà QARICA không bắt, hoặc mã/ngày trong file chốt khác file gốc. Các dòng này chưa được tính vào tiền xuất toán.{finalResult.unmatched_count > finalResult.unmatched.length ? ` Đang hiện ${finalResult.unmatched.length.toLocaleString("vi-VN")} dòng đầu.` : ""}</p>
+            <div className="table-wrap"><table className="bhyt-owner-table"><thead><tr><th>Mã liên kết</th><th>Mã dịch vụ</th><th>Ngày</th><th>Tiền xuất toán</th>{finalResult.unmatched.some((l) => l.where) ? <th>Sheet</th> : null}</tr></thead>
+              <tbody>{finalResult.unmatched.map((l, i) => <tr key={i}><td>{l.case_ref}</td><td>{l.item_code}</td><td>{l.dates[0] ? dmy(l.dates[0]) : ""}</td><td>{l.refused_amount === null ? "" : money(l.refused_amount)}</td>{finalResult.unmatched.some((x) => x.where) ? <td>{l.where ?? ""}</td> : null}</tr>)}</tbody></table></div>
+          </details> : null}
+          {owners?.batchId === b.id ? <details className="bhyt-refund-panel" open><summary>Tiền xuất toán theo {REFUND_OWNER_LABEL[ownerKind].toLowerCase()}{b.refund_approved_at ? " (đã chốt)" : " (chưa duyệt lô)"}</summary>
+            <div className="chip-row" role="group" aria-label="Quy tiền theo">{REFUND_OWNER_KINDS.map((k) => <button key={k} type="button" className={`button small ${ownerKind === k ? "primary" : "secondary"}`} aria-pressed={ownerKind === k} onClick={() => setOwnerKind(k)}>{REFUND_OWNER_LABEL[k]}</button>)}</div>
+            <div className="table-wrap"><table className="bhyt-owner-table"><thead><tr><th>{REFUND_OWNER_LABEL[ownerKind]}</th><th>Số dòng</th><th>Tiền xuất toán</th></tr></thead>
+              <tbody>{owners.data[ownerKind].map((o) => <tr key={o.key ?? "none"}><td>{o.key === null ? (ownerKind === "department" ? "Chưa rõ khoa" : "File không có mã nhân viên") : ownerKind === "department" ? owners.departments[o.key] ?? "Khoa chưa cấu hình" : o.practitioner_id && owners.people[o.practitioner_id] ? `${owners.people[o.practitioner_id]} (${o.code})` : o.code}</td><td>{o.lines.toLocaleString("vi-VN")}{o.no_amount_lines ? ` (${o.no_amount_lines.toLocaleString("vi-VN")} dòng không có tiền)` : ""}</td><td>{money(o.amount)}</td></tr>)}
+              {owners.data[ownerKind].length ? null : <tr><td colSpan={3}>Lô chưa có dòng đồng ý xuất toán.</td></tr>}</tbody></table></div>
+          </details> : null}
+          </> : null; })() : null}
         <ResultCount total={total} loading={loading} />
         <div className="table-wrap">
           <table className="bhyt-grid">
