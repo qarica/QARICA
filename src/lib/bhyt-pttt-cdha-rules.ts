@@ -69,6 +69,8 @@ export const PTTT_CDHA_RULE_GUIDE: Record<string, { title: string; todo: string 
 };
 
 const norm = (l: ReviewLine) => normHeader(l.item_name ?? "");
+/** Cùng cách nhận dạng HD/HDF như quy tắc lọc máu (bhyt-notice-rules: isHd/isHdf). */
+const PERIODIC_DIALYSIS = /than nhan tao|hemodiafiltration|\bhdf\b|tham tach sieu loc/;
 import { lineAmount as amountOf } from "./bhyt-excess";
 const dayNum = (iso: string) => Math.floor(Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) / 86_400_000);
 const CONTRAST_DRUG = /(thuoc can quang|iohexol|iopamidol|iodixanol|iopromide|ioversol|iomeprol|ultravist|omnipaque|visipaque|optiray|iopamiro|xenetix|telebrix|gadolinium|dotarem|magnevist|gadovist)/;
@@ -98,8 +100,11 @@ export function runPtttCdhaChecks(lines: ReviewLine[], rec?: EvidenceRecorder): 
   for (const g of byCase.values()) {
     const keyed = g.map((l) => ({ l, k: norm(l) })).filter((x) => x.k);
     // Nhiều phẫu thuật/thủ thuật cùng ngày: dịch vụ giá cao nhất 100%, các dịch vụ sau phải giảm tỷ lệ.
-    const procs = keyed.filter((x) => x.l.pay_ratio !== null && x.l.pay_ratio !== undefined && (isProcedureGroup(x.l.group_code) || /^phau thuat/.test(x.k)));
-    for (const x of keyed.filter((y) => isProcedureGroup(y.l.group_code) || /^phau thuat/.test(y.k))) { if (x.l.pay_ratio === null || x.l.pay_ratio === undefined) R.noData("PTTT_MULTI_PROCEDURE_RATIO", "Dòng phẫu thuật/thủ thuật thiếu tỷ lệ thanh toán"); else if (!x.l.order_date) R.noData("PTTT_MULTI_PROCEDURE_RATIO", "Dòng phẫu thuật/thủ thuật thiếu ngày"); else R.ok("PTTT_MULTI_PROCEDURE_RATIO"); }
+    // Lọc máu chu kỳ (thận nhân tạo / HDF) là buổi điều trị định kỳ, không phải phẫu thuật/thủ thuật cùng lần mổ: không xét tỷ lệ nhiều PTTT
+    // (trùng buổi HD với HDF cùng ngày đã có quy tắc HD_WITH_HDF_SAME_DAY).
+    const isPttt = (x: { l: ReviewLine; k: string }) => (isProcedureGroup(x.l.group_code) || /^phau thuat/.test(x.k)) && !PERIODIC_DIALYSIS.test(x.k);
+    const procs = keyed.filter((x) => x.l.pay_ratio !== null && x.l.pay_ratio !== undefined && isPttt(x));
+    for (const x of keyed.filter(isPttt)) { if (x.l.pay_ratio === null || x.l.pay_ratio === undefined) R.noData("PTTT_MULTI_PROCEDURE_RATIO", "Dòng phẫu thuật/thủ thuật thiếu tỷ lệ thanh toán"); else if (!x.l.order_date) R.noData("PTTT_MULTI_PROCEDURE_RATIO", "Dòng phẫu thuật/thủ thuật thiếu ngày"); else R.ok("PTTT_MULTI_PROCEDURE_RATIO"); }
     const perDay = new Map<string, typeof procs>();
     for (const p of procs.filter((x) => x.l.order_date)) perDay.set(p.l.order_date ?? "", [...(perDay.get(p.l.order_date ?? "") ?? []), p]);
     for (const [day, ps] of perDay) {

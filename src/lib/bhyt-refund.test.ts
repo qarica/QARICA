@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { approveBlocker, batchHasRefund, decideBlocker, lineDecision, lineRefundAmount, refundSummary, type RefundRow } from "./bhyt-refund";
+import { approveBlocker, batchHasRefund, decideBlocker, isDataWarning, lineDecision, lineRefundAmount, refundRows, refundSummary, type RefundRow } from "./bhyt-refund";
 
 const B = "11111111-1111-1111-1111-111111111111";
 const row = (id: string, line: string, extra: Partial<RefundRow> = {}): RefundRow => ({ id, batch_id: B, line_id: line, ...extra });
@@ -49,5 +49,21 @@ describe("duyệt cả lô", () => {
     expect(decideBlocker("QUARTERLY", null)).toBeNull();
     expect(decideBlocker("QUARTERLY", "2026-12-18T10:00:00Z")).toMatch(/Mở lại lô/);
     expect(decideBlocker("SELF_CHECK", null)).toMatch(/chỉ để xem lỗi/);
+  });
+});
+
+describe("cảnh báo dữ liệu (DQ_*) tách khỏi xuất toán", () => {
+  it("dòng chỉ có cảnh báo dữ liệu không tính vào số dòng, dòng chưa chọn hay tiền", () => {
+    expect(isDataWarning("DQ_TREAT_DAYS_MISMATCH")).toBe(true);
+    expect(isDataWarning("HD_WITH_HDF_SAME_DAY")).toBe(false);
+    expect(isDataWarning(null)).toBe(false);
+    const rows = [
+      row("a", "R0.3-x", { rule_code: "DQ_TREAT_DAYS_MISMATCH" }),
+      row("b", "R0.4-y", { rule_code: "HD_WITH_HDF_SAME_DAY", refund_decision: "AGREE", line_amount: 588500 }),
+      row("c", "R0.4-y", { rule_code: "DQ_TREAT_DAYS_MISMATCH" }),
+    ];
+    expect(refundSummary(rows)).toMatchObject({ lines: 1, agree_lines: 1, agree_amount: 588500, undecided_lines: 0 });
+    expect(refundRows(rows).map((r) => r.id)).toEqual(["b"]);
+    expect(approveBlocker("QUARTERLY", null, refundSummary(rows))).toBeNull();
   });
 });

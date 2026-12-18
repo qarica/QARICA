@@ -28,6 +28,13 @@ describe("PL4 PTTT", () => {
     expect(rules([...base, L("Phẫu thuật thoát vị bẹn", { item_code: "B", amount: 400, pay_ratio: 50, group_code: "8" })])).not.toContain("PTTT_MULTI_PROCEDURE_RATIO");
     expect(rules([L("Phẫu thuật cắt túi mật", { amount: 900, group_code: "8" }), L("Phẫu thuật thoát vị bẹn", { item_code: "B", group_code: "8" })])).not.toContain("PTTT_MULTI_PROCEDURE_RATIO");
   });
+  it("lọc máu chu kỳ (thận nhân tạo, HDF) không xét tỷ lệ nhiều phẫu thuật/thủ thuật cùng ngày", () => {
+    const tnt = L("Thận nhân tạo thường quy", { item_code: "01.0175.0196", amount: 588500, pay_ratio: 100, group_code: "8" });
+    const hdf = L("Lọc máu bằng kỹ thuật thẩm tách siêu lọc dịch bù trực tiếp từ dịch lọc (Hemodiafiltration Online: HDF-Online)", { item_code: "02.0209.0194", amount: 1500000, pay_ratio: 100, group_code: "8" });
+    expect(rules([tnt, hdf])).not.toContain("PTTT_MULTI_PROCEDURE_RATIO");
+    // Phẫu thuật thật cùng ngày với buổi lọc máu: chỉ xét giữa các phẫu thuật/thủ thuật khác.
+    expect(rules([tnt, L("Phẫu thuật cắt túi mật", { item_code: "A", amount: 900, pay_ratio: 100, group_code: "8" })])).not.toContain("PTTT_MULTI_PROCEDURE_RATIO");
+  });
   it("điều trị tủy răng không có phim X-quang răng", () => {
     expect(rules([L("Điều trị tủy răng số 6")])).toContain("PTTT_ENDODONTIC_NO_XRAY");
     expect(rules([L("Điều trị tủy răng số 6"), L("Chụp X-quang răng cận chóp")])).not.toContain("PTTT_ENDODONTIC_NO_XRAY");

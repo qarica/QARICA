@@ -42,6 +42,13 @@ describe("quy tắc chuyên đề giám định BHYT (nhóm tính trùng/không 
       expect(f[0]).toMatchObject({ item_code: "01.0175.0196", order_date: "2026-03-27", risk_level: "HIGH", amount_at_risk: null, patient_code: "BN1" });
       expect(f[0].description).toContain("12 buổi thận nhân tạo thường quy + 1 buổi HDF Online = 13 buổi");
     });
+    it("file gộp: một dòng chạy thường có cột tổng số buổi (sum(SO_LUONG)=12) + 1 HDF: đếm theo cột tổng, bắt", () => {
+      // Cột SO_LUONG thường = 1 (giá một buổi), cột tổng = 12 buổi cả hồ sơ.
+      expect(month([HD("A", "2026-03-27", { quantity: 1, quantity_total: 12 }), HDF("A", "2026-03-10")])).toHaveLength(1);
+      expect(month([HD("A", "2026-03-27", { quantity: 1, quantity_total: 11 }), HDF("A", "2026-03-10")])).toEqual([]);
+      // Không có cột tổng: vẫn theo SO_LUONG như trước.
+      expect(month([HD("A", "2026-03-27", { quantity: 1 }), HDF("A", "2026-03-10")])).toEqual([]);
+    });
     it("11 buổi chạy thường + 1 HDF: không bắt", () => {
       expect(month([...days.slice(1).map((d) => HD("A", d)), HDF("A", "2026-03-02")])).toEqual([]);
     });

@@ -6,7 +6,7 @@ import { BATCH_KINDS, OBJECT_TYPES, PERIOD_OPTIONAL, isPeriod } from "@/lib/bhyt
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 import { fetchAllRows } from "@/lib/bhyt-async";
 import { groupByLine } from "@/lib/bhyt-line-groups";
-import { batchHasRefund, refundSummary } from "@/lib/bhyt-refund";
+import { batchHasRefund, isDataWarning, refundRows, refundSummary } from "@/lib/bhyt-refund";
 import { buildRunReport } from "@/lib/bhyt-run-report";
 import { withDefaultSettings } from "@/lib/bhyt-rule-defaults";
 import { sanitizeXmlFieldSummary } from "@/lib/bhyt-xml-field-summary";
@@ -32,17 +32,19 @@ export async function GET(request: Request) {
     if (!counts[i]) return 0;
     try {
       const load = (cols: string) => fetchAllRows<any>("dòng của lô", (x, y) => ctx.admin.from("bhyt_review_findings").select(cols).eq("organization_id", ctx.organizationId).eq("batch_id", b.id).order("id").range(x, y));
-      const base = "id,batch_id,line_id,case_ref,item_code,review_date,status,amount_at_risk";
+      const base = "id,batch_id,line_id,case_ref,item_code,review_date,status,amount_at_risk,rule_code";
       // Lựa chọn xuất toán (refund_decision, line_amount) chỉ có sau migration 20261218000001.
       let rs: any[], hasRefund = true;
       try { rs = await load(`${base},refund_decision,line_amount`); } catch { rs = await load(base); hasRefund = false; }
       const gs = groupByLine(rs);
-      return { lines: gs.length, open: gs.filter((g) => g.rows.some((r: any) => r.status === "OPEN")).length, refund: hasRefund && batchHasRefund(b.kind) ? refundSummary(rs) : null };
+      // Dòng có cảnh báo dữ liệu (DQ_*) và dòng có lỗi khác: hai nhóm xem riêng trên sổ (một dòng có cả hai thì ở cả hai nhóm).
+      const data_lines = groupByLine(rs.filter((r: any) => isDataWarning(r.rule_code))).length, main_lines = groupByLine(refundRows(rs)).length;
+      return { lines: gs.length, data_lines, main_lines, open: gs.filter((g) => g.rows.some((r: any) => r.status === "OPEN")).length, refund: hasRefund && batchHasRefund(b.kind) ? refundSummary(rs) : null };
     }
     catch { return null; }
   }));
   // open_line_count: số dòng còn ít nhất một lỗi "Mới phát hiện" (chưa giải trình/chưa xử lý) — để biết lô nào còn việc.
-  const out = batches.map((b, i) => { const lc = lineCounts[i]; return { ...b, finding_count: counts[i], line_count: lc === 0 ? 0 : lc?.lines ?? null, open_line_count: lc === 0 ? 0 : lc?.open ?? null, refund: lc === 0 ? (batchHasRefund(b.kind) ? refundSummary([]) : null) : lc?.refund ?? null }; });
+  const out = batches.map((b, i) => { const lc = lineCounts[i]; return { ...b, finding_count: counts[i], line_count: lc === 0 ? 0 : lc?.lines ?? null, data_line_count: lc === 0 ? 0 : lc?.data_lines ?? null, main_line_count: lc === 0 ? 0 : lc?.main_lines ?? null, open_line_count: lc === 0 ? 0 : lc?.open ?? null, refund: lc === 0 ? (batchHasRefund(b.kind) ? refundSummary([]) : null) : lc?.refund ?? null }; });
   // Nhóm lỗi trong một lô (mỗi sheet BHXH / mỗi quy tắc là một nhóm), theo thứ tự dòng đầu tiên của nhóm trong file.
   let groups: { rule_code: string | null; n: number; amount: number; first_row: number }[] | undefined;
   if (id) {

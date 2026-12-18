@@ -78,3 +78,16 @@ describe("confirmed monetary basis", () => {
     expect(lineMoney({ amount: Number.MAX_SAFE_INTEGER + 1, amount_basis: "BH" }).bhyt).toBeNull();
   });
 });
+
+describe("cột tổng số lượng (sum(SO_LUONG))", () => {
+  it("có cả SO_LUONG và sum(SO_LUONG): số lượng lấy SO_LUONG, tổng lấy cột gộp", () => {
+    const f = locateColumns(["MA_LK", "MA_DICH_VU", "SO_LUONG", "sum(SO_LUONG)"]) as Record<string, number>;
+    expect(f.quantity).toBe(2);
+    expect(f.quantity_total).toBe(3);
+  });
+  it("chỉ có sum(SO_LUONG): dùng làm số lượng như trước, không có cột tổng riêng", () => {
+    const f = locateColumns(["MA_LK", "MA_DICH_VU", "sum(SO_LUONG)"]) as Record<string, number>;
+    expect(f.quantity).toBe(2);
+    expect(f.quantity_total).toBeUndefined();
+  });
+});
