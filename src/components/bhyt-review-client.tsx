@@ -17,6 +17,7 @@ import { INPATIENT_RULE_LABEL } from "@/lib/bhyt-inpatient-rules";
 import { DVKT_RULE_CODES } from "@/lib/bhyt-dvkt-rules";
 import { detectFileKind, type FileKind } from "@/lib/bhyt-file-detect";
 import { BhytLookupPanel } from "@/components/bhyt-lookup-panel";
+import { BhytTopicsPanel } from "@/components/bhyt-topics-panel";
 import { BhytReportPanel } from "@/components/bhyt-report-panel";
 import { BhytReferencePanel } from "@/components/bhyt-reference-panel";
 import { BhytVtytCatalogPanel } from "@/components/bhyt-vtyt-catalog-panel";
@@ -112,7 +113,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [importLabel, setImportLabel] = useState("");
   const [importPeriod, setImportPeriod] = useState("");
   const [importObject, setImportObject] = useState("");
-  const [tab, setTab] = useState<"ledger" | "lookup" | "report" | "dashboard" | "rules" | "config">("ledger");
+  const [tab, setTab] = useState<"ledger" | "lookup" | "report" | "dashboard" | "rules" | "topics" | "config">("ledger");
   const [today, setToday] = useState<Today | null>(null);
   const [detected, setDetected] = useState<FileKind | null>(null);
   const [q, setQ] = useState("");
@@ -182,7 +183,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       // Kết quả kiểm tra trường XML của lô (chỉ số đếm; kiểm tra chạy tại trình duyệt vì bảng XML có dữ liệu định danh) — lưu cùng báo cáo phạm vi khi ghi vào sổ.
       const xmlSummary = mode === "commit" ? summarizeXmlInspection(sheets.map(({ sheet, rows }) => { const id = sheetTable(sheet) || (sheets.length === 1 ? sheetTable(file.name) : ""); return id ? inspectSheet(id, rows) : null; })) : null;
       if (mode === "commit" && (kind === "LINES")) { const err = importFieldsError(); if (err) throw new Error(err); }
-      if (kind === "TOPICS") throw new Error("Đây là file thư viện chuyên đề. QARICA đã bỏ thư viện chuyên đề nên không nạp file này; file dòng HIS cần cột Mã ca/Mã liên kết và Mã dịch vụ.");
+      if (kind === "TOPICS") throw new Error("Đây là file thư viện chuyên đề: nạp ở tab Chuyên đề. Ô này nhận file dòng HIS (cần cột Mã ca/Mã liên kết và Mã dịch vụ).");
       if (kind === "RULES") { setProgress(""); await importRules(mode, file); setBusy(false); return; }
       if (mode === "preview") {
         const xml = sheets.map(({ sheet, rows }, i) => { const id = sheetTable(sheet) || (sheets.length === 1 ? sheetTable(file.name) : ""); return { sheet: i + 1, report: id ? inspectSheet(id, rows) : null }; });
@@ -482,12 +483,14 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         <button type="button" role="tab" aria-selected={tab === "lookup"} className={tab === "lookup" ? "active" : ""} onClick={() => setTab("lookup")}>Tra cứu</button>
         <button type="button" role="tab" aria-selected={tab === "dashboard" || tab === "report"} className={tab === "dashboard" || tab === "report" ? "active" : ""} onClick={() => setTab("dashboard")}>Tổng hợp cho quản lý</button>
         <button type="button" role="tab" aria-selected={tab === "rules"} className={tab === "rules" ? "active" : ""} onClick={() => setTab("rules")}>Quy tắc</button>
+        <button type="button" role="tab" aria-selected={tab === "topics"} className={tab === "topics" ? "active" : ""} onClick={() => setTab("topics")}>Chuyên đề</button>
         {/* Cấu hình dùng chung tách tab riêng: trước nằm dưới danh sách quy tắc dài, phải cuộn rất xa mới thấy. */}
         {canManage ? <button type="button" role="tab" aria-selected={tab === "config"} className={tab === "config" ? "active" : ""} onClick={() => setTab("config")}>Cấu hình</button> : null}
       </nav>}
       {!canManage && canRespond ? <p className="scope-note">Bạn chỉ thấy các ca phòng QLCL/BHYT đã gửi về khoa của bạn. Bấm “Trả lời” để giải trình hoặc báo đã điều chỉnh; phòng QLCL/BHYT sẽ xem xét và đóng ca.</p> : null}
       {tab === "rules" ? <BhytRulesPanel canManage={canManage} editable /> : null}
       {tab === "lookup" ? <BhytLookupPanel /> : null}
+      {tab === "topics" && !deptView ? <BhytTopicsPanel canManage={canManage} /> : null}
       {tab === "dashboard" && !deptView ? <><div className="tc-kpis">{kpis.map((k) => <div className="tc-kpi" key={k.label}><span>{k.label}</span><strong>{k.value}</strong></div>)}</div><p className="tiny muted">Số chung toàn viện, không đổi theo bộ lọc. Xuất toán đã duyệt là tổng tiền các dòng “Đồng ý xuất toán” của những lô đã duyệt.</p></> : null}
       {tab === "dashboard" ? <BhytDashboardPanel quarters={quarterOptions()} deptName={deptName} onOpenDoctor={(code) => { setStaff(code); setTab("ledger"); }} onOpenDepartment={(id) => { setDept(id); setTab("ledger"); }} /> : null}
       {(tab === "report" || tab === "dashboard") && !deptView ? <BhytReportPanel quarters={quarterOptions()} deptName={deptName} ruleLabel={ruleLabel} /> : null}
