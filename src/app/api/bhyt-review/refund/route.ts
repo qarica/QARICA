@@ -3,7 +3,7 @@ import { fetchAllRows } from "@/lib/bhyt-async";
 import { clean } from "@/lib/bhyt-review";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 import { groupByLine, lineKeyOf } from "@/lib/bhyt-line-groups";
-import { approveBlocker, decideBlocker, isRefundDecision, refundSummary, type RefundRow } from "@/lib/bhyt-refund";
+import { approveBlocker, decideBlocker, isRefundDecision, refundRows, refundSummary, type RefundRow } from "@/lib/bhyt-refund";
 import { cleanFinalLines, matchFinalFile, refundByOwner, REFUND_OWNER_KINDS, type OwnerRow } from "@/lib/bhyt-refund-final";
 
 // Luồng xuất toán: chọn Đồng ý / Không đồng ý xuất toán cho từng DÒNG file gốc, duyệt cả lô (chốt tiền), mở lại lô.
@@ -32,8 +32,10 @@ export async function POST(request: Request) {
 
   let rows: (RefundRow & OwnerRow & { id: string })[];
   try {
-    rows = await fetchAllRows<any>("dòng của lô", (x, y) => ctx.admin.from("bhyt_review_findings").select("id,batch_id,line_id,case_ref,item_code,review_date,source_row_no,refund_decision,line_amount,amount_at_risk,department_id,ordering_staff_code,ordering_practitioner_id,performing_staff_code,performing_practitioner_id").eq("organization_id", ctx.organizationId).eq("batch_id", batchId).order("id").range(x, y));
+    rows = await fetchAllRows<any>("dòng của lô", (x, y) => ctx.admin.from("bhyt_review_findings").select("id,batch_id,line_id,case_ref,item_code,review_date,source_row_no,rule_code,refund_decision,line_amount,amount_at_risk,department_id,ordering_staff_code,ordering_practitioner_id,performing_staff_code,performing_practitioner_id").eq("organization_id", ctx.organizationId).eq("batch_id", batchId).order("id").range(x, y));
   } catch { return NextResponse.json({ error: NEEDS_DB }, { status: 503 }); }
+  // Cảnh báo dữ liệu (DQ_*) không thuộc luồng xuất toán: mọi thao tác dưới đây chỉ trên các phát hiện còn lại.
+  rows = refundRows(rows);
   const now = new Date().toISOString();
 
   const setDecision = async (ids: string[], decision: string | null) => {

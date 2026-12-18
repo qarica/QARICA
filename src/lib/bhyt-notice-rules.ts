@@ -105,7 +105,8 @@ export function runNoticeChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Fi
 export const HD_SESSIONS_PER_MONTH = 12;
 /** Hồ sơ lọc máu chu kỳ ngoại trú thường là một đợt khoảng 1 tháng. Hồ sơ dài hơn số ngày này (nội trú dài ngày…) thì đếm theo từng tháng dương lịch trong hồ sơ. */
 export const HD_CASE_MAX_DAYS = 35;
-const sessionsOf = (l: ReviewLine) => { const q = l.quantity; return typeof q === "number" && Number.isFinite(q) && q >= 1 && q <= 31 ? Math.round(q) : 1; };
+// File có cả cột SO_LUONG (mỗi dòng 1 buổi) và cột tổng "sum(SO_LUONG)" (số buổi cả hồ sơ): đếm theo cột tổng.
+const sessionsOf = (l: ReviewLine) => { const q = l.quantity_total ?? l.quantity; return typeof q === "number" && Number.isFinite(q) && q >= 1 && q <= 31 ? Math.round(q) : 1; };
 const dayNo = (d: string) => Math.round(Date.parse(`${d.slice(0, 10)}T00:00:00Z`) / 86_400_000);
 const vnDate = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
 

@@ -13,7 +13,14 @@ export const isRefundDecision = (v: unknown): v is RefundDecision => typeof v ==
 /** Lô có xuất toán: lô BHXH gửi chính thức (sau giám định quý, chuyên đề, thanh tra, khác). Tự kiểm tra và danh sách trước giám định chỉ để xem lỗi. */
 export const batchHasRefund = (kind: string | null | undefined) => statusSourceOf(kind) === "official";
 
-export type RefundRow = LineKeyFields & { refund_decision?: string | null; line_amount?: number | null; amount_at_risk?: number | null };
+export type RefundRow = LineKeyFields & { refund_decision?: string | null; line_amount?: number | null; amount_at_risk?: number | null; rule_code?: string | null };
+
+/**
+ * Cảnh báo chất lượng dữ liệu (mã DQ_*, vd số ngày điều trị lệch ngày vào/ra) là việc sửa dữ liệu trên HIS, không phải lý do xuất toán:
+ * tách khỏi danh sách xuất toán (không có nút Đồng ý/Không đồng ý, không tính vào số dòng chưa chọn, tiền đồng ý hay duyệt lô).
+ */
+export const isDataWarning = (code: string | null | undefined) => !!code && code.startsWith("DQ_");
+export const refundRows = <T extends { rule_code?: string | null }>(rows: readonly T[]): T[] => rows.filter((r) => !isDataWarning(r.rule_code));
 
 /** Lựa chọn của một dòng: mọi phát hiện của dòng cùng một lựa chọn; chưa chọn hoặc lệch nhau (dữ liệu cũ) = null, coi như chưa chọn. */
 export function lineDecision(rows: readonly RefundRow[]): RefundDecision | null {
@@ -39,7 +46,7 @@ export type RefundSummary = { lines: number; agree_lines: number; agree_amount: 
 /** Tổng hợp lựa chọn của một lô theo dòng file gốc (một dòng chỉ tính một lần dù nhiều quy tắc cùng bắt). */
 export function refundSummary(rows: readonly RefundRow[]): RefundSummary {
   const s: RefundSummary = { lines: 0, agree_lines: 0, agree_amount: 0, agree_no_amount_lines: 0, disagree_lines: 0, undecided_lines: 0 };
-  for (const g of groupByLine(rows)) {
+  for (const g of groupByLine(refundRows(rows))) {
     s.lines++;
     const d = lineDecision(g.rows);
     if (d === "AGREE") { s.agree_lines++; const a = lineRefundAmount(g.rows); if (a === null) s.agree_no_amount_lines++; else s.agree_amount += Math.round(a); }

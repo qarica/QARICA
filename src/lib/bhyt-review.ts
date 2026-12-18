@@ -90,6 +90,10 @@ export function applyFindingFilters(qb: any, organizationId: string, sp: URLSear
   if (range) qb = qb.gte("review_date", range.from).lt("review_date", range.to);
   // origin=INSURER: ca do BHXH nêu (mã quy tắc BHXH_*); new_days=N: ca nhập vào sổ trong N ngày qua.
   if (clean(sp.get("origin")) === "INSURER") qb = qb.like("rule_code", "BHXH\\_%");
+  // (Không có mã quy tắc nào khác bắt đầu bằng "DQ" ngoài DQ_*.)
+  // group=main: bỏ cảnh báo dữ liệu (DQ_*) khỏi danh sách lỗi/xuất toán (giữ dòng không có mã quy tắc); group=data: chỉ cảnh báo dữ liệu.
+  const group = clean(sp.get("group"));
+  if (group === "main") qb = qb.or("rule_code.is.null,rule_code.not.like.DQ_*"); else if (group === "data") qb = qb.like("rule_code", "DQ\\_%");
   const newDays = Number(sp.get("new_days")); if (Number.isInteger(newDays) && newDays > 0 && newDays <= 90) qb = qb.gte("created_at", new Date(Date.now() - newDays * 86400_000).toISOString());
   // sent=1: đã gửi khoa; sent=0: chưa gửi; overdue=1: đã gửi, quá hạn trả lời mà ca vẫn "Mới phát hiện".
   const sent = clean(sp.get("sent")); if (sent === "1") qb = qb.not("sent_at", "is", null); else if (sent === "0") qb = qb.is("sent_at", null);

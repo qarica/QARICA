@@ -35,12 +35,12 @@ import { COST_TYPE_LABEL, type CostType } from "@/lib/bhyt-cost-type";
 import { groupByLine, linePos, linePosLabel, lineRisk } from "@/lib/bhyt-line-groups";
 import { TENDER_STATUS_LABEL, type TenderSummary } from "@/lib/bhyt-vtyt-tender";
 import { FINDING_STATUSES, NOTE_TEMPLATES, ISSUE_LABEL, ISSUE_TYPES, RISK_LABEL, RISK_LEVELS, STATUS_LABEL, statusLabelFor, statusSourceOf, type Finding } from "@/lib/bhyt-review";
-import { REFUND_LABEL, batchHasRefund, lineDecision, lineRefundAmount, type RefundDecision, type RefundSummary } from "@/lib/bhyt-refund";
+import { REFUND_LABEL, batchHasRefund, isDataWarning, lineDecision, lineRefundAmount, type RefundDecision, type RefundSummary } from "@/lib/bhyt-refund";
 import { REFUND_OWNER_KINDS, REFUND_OWNER_LABEL, type FinalFileLine, type OwnerTotal, type RefundOwnerKind } from "@/lib/bhyt-refund-final";
 
 type Dept = { id: string; name: string };
 type Row = Finding & { line_id?: string | null; created_at?: string | null; source: string; rule_code: string | null; item_code: string | null; item_name: string | null; cost_type?: string | null; tender?: TenderSummary & { outside_validity: boolean; multiple_prices: boolean; match_count: number } };
-type Batch = { id: string; kind: BatchKind; label: string; period: string | null; source_file: string | null; object_type: string | null; rows_checked: number | null; finding_count: number; line_count?: number | null; open_line_count?: number | null; response_due_date?: string | null; run_report?: RunReport | null; refund_approved_at?: string | null; refund_approved_amount?: number | null; refund_approved_lines?: number | null; refund?: RefundSummary | null };
+type Batch = { id: string; kind: BatchKind; label: string; period: string | null; source_file: string | null; object_type: string | null; rows_checked: number | null; finding_count: number; line_count?: number | null; data_line_count?: number | null; main_line_count?: number | null; open_line_count?: number | null; response_due_date?: string | null; run_report?: RunReport | null; refund_approved_at?: string | null; refund_approved_amount?: number | null; refund_approved_lines?: number | null; refund?: RefundSummary | null };
 type Group = { rule_code: string | null; n: number; amount: number };
 type Today = { insurer_open: number; high_open: number; explained: number; new_7d: number; overdue: number };
 type Summary = { open: number; high_open: number; amount_open: number; amount_rejected: number; by_issue: { issue_type: string; n: number }[] | null; by_department: { department_id: string | null; n: number }[] | null };
@@ -100,6 +100,8 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   // Tài khoản khoa: mặc định ẩn ca đã đóng. Quản lý BHYT không đổi trạng thái nữa (chỉ chọn xuất toán) nên xem mọi dòng.
   const [status, setStatus] = useState(canManage ? "" : "NOT_CLOSED");
   const [refundFilter, setRefundFilter] = useState("");
+  // Khi xem một lô: "main" = danh sách lỗi / xuất toán; "data" = cảnh báo dữ liệu (DQ_*), xem riêng, không xét xuất toán.
+  const [lineGroup, setLineGroup] = useState<"main" | "data">("main");
   const [issue, setIssue] = useState("");
   const [risk, setRisk] = useState("");
   const [dept, setDept] = useState("");
@@ -142,9 +144,10 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const filterParams = useCallback(() => {
     const sp = new URLSearchParams();
     for (const [k, v] of [["status", status], ["issue_type", issue], ["risk_level", risk], ["department_id", dept], ["quarter", quarter], ["staff", staff], ["q", dq], ["batch_id", batchFilter], ["rule_code", groupFilter], ["refund", refundFilter]]) if (v) sp.set(k, v);
+    if (batchFilter && canManage && !groupFilter.startsWith("DQ_")) sp.set("group", lineGroup);
     if (kindFilter && !batchFilter) { const ids = batches.filter((b) => b.kind === kindFilter).map((b) => b.id); sp.set("batch_ids", ids.length ? ids.join(",") : "00000000-0000-0000-0000-000000000000"); }
     return sp;
-  }, [status, issue, risk, dept, quarter, staff, dq, batchFilter, groupFilter, refundFilter, kindFilter, batches]);
+  }, [status, issue, risk, dept, quarter, staff, dq, batchFilter, groupFilter, refundFilter, kindFilter, batches, lineGroup, canManage]);
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -155,7 +158,8 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
     setLoading(false);
   }, [page, filterParams]);
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { setPage(1); }, [status, issue, risk, dept, quarter, staff, dq, batchFilter, groupFilter, refundFilter, kindFilter]);
+  useEffect(() => { setPage(1); }, [status, issue, risk, dept, quarter, staff, dq, batchFilter, groupFilter, refundFilter, kindFilter, lineGroup]);
+  useEffect(() => { setLineGroup("main"); }, [batchFilter]);
   const loadBatches = useCallback(async () => {
     if (!canManage) return;
     try { const j = await call(`/api/bhyt-review/batches${batchFilter ? `?id=${batchFilter}` : ""}`, "GET"); setBatches(j.batches ?? []); setGroups(j.groups ?? []); } catch { /* danh sách lô chỉ để lọc */ }
@@ -704,6 +708,11 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
               {owners.data[ownerKind].length ? null : <tr><td colSpan={3}>Lô chưa có dòng đồng ý xuất toán.</td></tr>}</tbody></table></div>
           </details> : null}
           </> : null; })() : null}
+        {batchFilter && canManage && !groupFilter.startsWith("DQ_") ? (() => { const b = batches.find((x) => x.id === batchFilter); const n = (v: number | null | undefined) => (typeof v === "number" ? ` (${v.toLocaleString("vi-VN")} dòng)` : ""); return <div className="chip-row" role="group" aria-label="Nhóm dòng của lô">
+          <button type="button" className={`button small ${lineGroup === "main" ? "primary" : "secondary"}`} aria-pressed={lineGroup === "main"} onClick={() => setLineGroup("main")}>{batchHasRefund(b?.kind) ? "Lỗi cần xét xuất toán" : "Lỗi"}{n(b?.main_line_count)}</button>
+          <button type="button" className={`button small ${lineGroup === "data" ? "primary" : "secondary"}`} aria-pressed={lineGroup === "data"} onClick={() => setLineGroup("data")} title="Lỗi nhập liệu trên HIS (vd số ngày điều trị lệch ngày vào/ra): sửa dữ liệu, không phải lý do xuất toán.">Cảnh báo dữ liệu{n(b?.data_line_count)}</button>
+        </div>; })() : null}
+        {lineGroup === "data" && batchFilter && canManage ? <p className="subline">Cảnh báo dữ liệu là lỗi nhập liệu cần sửa trên HIS. Các dòng này không có nút xuất toán và không tính vào số dòng chưa chọn hay tiền xuất toán của lô.</p> : null}
         <ResultCount total={total} loading={loading} />
         <div className="table-wrap">
           <table className="bhyt-grid">
@@ -757,6 +766,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                         // Hai nút cho cả DÒNG file (mọi phát hiện của dòng cùng một lựa chọn); bấm lại nút đang chọn để bỏ chọn. Lô đã duyệt: chỉ hiện lựa chọn.
                         const b = r.batch_id ? batches.find((x) => x.id === r.batch_id) : undefined;
                         if (!b || !batchHasRefund(b.kind)) return b ? <span className="subline">Lô chỉ để xem lỗi</span> : null;
+                        if (g.rows.every((x) => isDataWarning(x.rule_code))) return <span className="subline">Cảnh báo dữ liệu: sửa trên HIS, không xét xuất toán</span>;
                         const d = lineDecision(g.rows);
                         const amt = lineRefundAmount(g.rows);
                         const badge = d ? <span className={`status-badge ${d === "AGREE" ? "danger" : "info"}`}>{REFUND_LABEL[d]}</span> : <span className="subline">Chưa chọn</span>;
