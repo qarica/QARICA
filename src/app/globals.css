@@ -80,8 +80,16 @@
 /* Sổ rà soát BHYT dạng bảng hàng-cột lưới */
 .bhyt-grid th { white-space: nowrap; }
 .bhyt-grid td { vertical-align: top; }
-.bhyt-grid td:nth-child(5) { min-width: 200px; }
-.bhyt-grid td:nth-child(6) { min-width: 240px; }
+.bhyt-grid td:nth-child(5) { min-width: 180px; }
+/* Luồng xuất toán. Thanh duyệt lô KHÔNG dùng .scope-note vì giao diện UMC ẩn mọi ghi chú phụ (umc-theme.css), làm mất nút Duyệt lô / Mở lại lô / tải file. */
+.bhyt-refund-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 10px; padding: 10px 12px; border: 1px solid #d9e2ee; border-radius: 8px; background: #f8fafc; font-size: 13.5px; line-height: 1.5; }
+/* Cột Xuất toán gọn: hai nút xếp dọc, chữ được xuống dòng, không đẩy bảng tràn ngang khi mở menu trái. */
+.bhyt-grid .bhyt-refund { min-width: 150px; }
+.bhyt-refund .chip-row { display: flex; flex-direction: column; align-items: stretch; gap: 6px; margin-top: 6px; }
+.bhyt-refund .chip-row .button { white-space: normal; justify-content: center; text-align: center; line-height: 1.25; }
+/* Đã chọn “Đồng ý xuất toán”: nút đỏ đặc, rõ như nút “Không đồng ý” đã chọn (xanh đặc). */
+.workspace-app .bhyt-refund .button.danger[aria-pressed="true"] { background: #b83443 !important; border-color: #b83443 !important; color: #fff !important; }
+.workspace-app .bhyt-refund .button.danger[aria-pressed="true"]:hover:not(:disabled) { background: #9f2c39 !important; border-color: #9f2c39 !important; }
 .bhyt-grid tr.risk-high td:first-child { box-shadow: inset 3px 0 0 var(--danger, #c0392b); }
 .bhyt-grid tr.risk-medium td:first-child { box-shadow: inset 3px 0 0 var(--warning, #d98c00); }
 .bhyt-grid tr.risk-low td:first-child { box-shadow: inset 3px 0 0 var(--muted, #9aa3ad); }
