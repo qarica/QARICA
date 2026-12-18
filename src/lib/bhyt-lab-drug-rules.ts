@@ -8,7 +8,7 @@ import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import { visitKind } from "./bhyt-data-quality";
 import { tt24Applicability } from "./bhyt-legal-versions";
 import { EXCESS_NOTE, excessByLine, qtyKnown, qtyOf } from "./bhyt-excess";
-import { DRUG_CONTRA_ICD_SUPPLEMENT } from "./bhyt-drug-safety-supplement";
+import { DRUG_CONTRA_ICD_SUPPLEMENT, DRUG_CONTRA_ICD_TOPIC } from "./bhyt-drug-safety-supplement";
 import { DRUG_CONTRA_ICD, DRUG_CONTRA_PAIRS, DRUG_MIN_AGE, type DrugName } from "./bhyt-drug-safety-data";
 import { DRUG_INTERACTIONS_QD5948 } from "./bhyt-drug-interaction-data";
 import { reviewP0Drug } from "./bhyt-p0-qualified-review";
@@ -425,6 +425,8 @@ export const LAB_DRUG_RULE_CODES: Record<string, string> = {
   DRUG_AGE_MAX_METHYLPHENIDATE: "Methylphenidat cho người bệnh từ 16 tuổi trở lên",
   DRUG_AGE_COLISTIN_UNDER_2_MONTHS: "Colistin cho trẻ dưới 02 tháng tuổi",
   DRUG_DOSE_OVER_LABEL_MAX: "Liều thuốc vượt liều tối đa theo hướng dẫn sử dụng (Amlodipin, Meloxicam, Saxagliptin theo ngày; Azithromycin theo đợt)",
+  DRUG_CLAVULANIC_OVER_200MG: "Amoxicillin + Acid clavulanic: liều một lần quá 200 mg acid clavulanic",
+  DRUG_SR_XR_MR_SPLIT_DOSE: "Thuốc giải phóng kéo dài (SR/XR/MR) kê liều lẻ (bẻ viên)",
   LAB_AFB_OVER_2_PER_DAY: "Xét nghiệm AFB quá 2 lần trong ngày y lệnh",
   LAB_CROSSMATCH_OVER_UNITS: "Phản ứng hòa hợp nhiều hơn số túi máu",
   LAB_LDL_WITH_LIPID_PANEL: "LDL tính cùng 3 xét nghiệm mỡ máu còn lại",
@@ -496,7 +498,9 @@ export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }
   DRUG_SAFETY_ICD: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_ICD, todo: "Thuốc có chống chỉ định với mã bệnh của ca (PL2, danh mục tương tác thuốc–bệnh). Rà lại chẩn đoán và y lệnh; sửa chỉ định hoặc giải trình nếu có lý do đặc biệt." },
   DRUG_SAFETY_AGE: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_AGE, todo: "Thuốc không dùng cho trẻ dưới độ tuổi quy định (PL2). Kiểm tra ngày sinh và y lệnh." },
   DRUG_SAFETY_PAIR: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_PAIR, todo: "Hai thuốc chống chỉ định phối hợp cùng ngày y lệnh hoặc khoảng ngày kê dùng ngoại trú giao nhau (QĐ 5948/QĐ-BYT Bảng 3.1; một số cặp từ Phụ lục 3 của khoa Dược). Mức CAO: cặp cùng ngày y lệnh chống chỉ định không kèm điều kiện. Mức TRUNG BÌNH: khoảng ngày kê dùng giao nhau chưa xác nhận dùng thực tế, hoặc văn bản chỉ chống chỉ định ở bệnh nhân/chỉ định/đường dùng cụ thể — đọc cột xử trí của STT tương ứng. Rà đơn và điều chỉnh, hoặc giải trình lợi ích/nguy cơ trong hồ sơ." },
-  DRUG_DOSE_OVER_LABEL_MAX: { title: LAB_DRUG_RULE_CODES.DRUG_DOSE_OVER_LABEL_MAX, todo: "HDSD/Dược thư: Amlodipin ≤ 10 mg/ngày, Meloxicam ≤ 15 mg/ngày, Saxagliptin ≤ 5 mg/ngày; Azithromycin ≤ 1.500 mg/đợt điều trị (chuyên đề TH_TP1/19/25/3). Chỉ tính khi tên thuốc có một hàm lượng mg, có số lượng và số ngày dùng; thuốc phối hợp bị loại. Không quy ra tiền." },
+  DRUG_DOSE_OVER_LABEL_MAX: { title: LAB_DRUG_RULE_CODES.DRUG_DOSE_OVER_LABEL_MAX, todo: "HDSD/Dược thư: Amlodipin ≤ 10 mg/ngày, Meloxicam ≤ 15 mg/ngày, Saxagliptin ≤ 5 mg/ngày; Azithromycin ≤ 1.500 mg/đợt điều trị (chuyên đề TH_TP1/19/25/3). Chỉ tính khi tên thuốc (hoặc HAM_LUONG nếu tên không ghi) có một hàm lượng mg, có số lượng và số ngày dùng; biệt dược Zaromax, Azicine được nhận là Azithromycin (bộ chuyên đề v4); thuốc phối hợp bị loại. Không quy ra tiền." },
+  DRUG_CLAVULANIC_OVER_200MG: { title: LAB_DRUG_RULE_CODES.DRUG_CLAVULANIC_OVER_200MG, todo: "Chuyên đề BHXH TH_TP02 (Curam 1000mg/625mg; bộ chuyên đề v4): liều một lần của Amoxicillin + Acid clavulanic không quá 200 mg acid clavulanic (theo HDSD). Hàm lượng acid clavulanic lấy từ số mg thứ hai của cặp hàm lượng (tên thuốc hoặc HAM_LUONG); số viên/gói mỗi lần đọc từ LIEU_DUNG. Kê lại liều hoặc giải trình theo HDSD. Không quy ra tiền." },
+  DRUG_SR_XR_MR_SPLIT_DOSE: { title: LAB_DRUG_RULE_CODES.DRUG_SR_XR_MR_SPLIT_DOSE, todo: "Chuyên đề BHXH TH_TP26 (Dalekine 500, Nifedipin T20 retard; bộ chuyên đề v4): thuốc giải phóng kéo dài/biến đổi không được nhai, bẻ, nghiền. Phát hiện khi LIEU_DUNG ghi liều lẻ (1/2 viên, 0,5 viên) hoặc số lượng có phần lẻ. Trừ viên có vạch chia mà HDSD cho phép bẻ đôi: đối chiếu HDSD trước khi giải trình. Không quy ra tiền." },
   DRUG_AGE_COLISTIN_UNDER_2_MONTHS: { title: LAB_DRUG_RULE_CODES.DRUG_AGE_COLISTIN_UNDER_2_MONTHS, todo: "HDSD: Colistin chống chỉ định cho trẻ < 02 tháng tuổi (chuyên đề tth TH.SC.0048, chưa đủ căn cứ pháp lý). Tuổi tính THEO THÁNG từ ngày sinh và ngày y lệnh; thiếu ngày sinh thì không kết luận." },
   DRUG_AGE_MAX_METHYLPHENIDATE: { title: LAB_DRUG_RULE_CODES.DRUG_AGE_MAX_METHYLPHENIDATE, todo: "VBHN 15 STT 933: quỹ BHYT thanh toán methylphenidat cho trẻ em dưới 16 tuổi, tại bệnh viện hạng đặc biệt, I, II và bệnh viện chuyên khoa tâm thần. Tuổi tính theo ngày sinh/ngày y lệnh; hạng bệnh viện kiểm ở quy tắc thuốc–hạng riêng." },
   DRUG_PAY_RATIO_OVER_CAP: { title: LAB_DRUG_RULE_CODES.DRUG_PAY_RATIO_OVER_CAP, todo: "Tỷ lệ thanh toán tối đa theo danh mục thuốc: albumin 70%, đạm 3 ngăn 50%, glutathion 50% (TT 20/2022); và theo VBHN 15 (đã đối chiếu ảnh trang gốc): gefitinib/erlotinib/afatinib/pazopanib/bevacizumab/cetuximab/pemetrexed/fulvestrant/nimotuzumab 50%, imatinib/nilotinib 80%, abirateron 30%, tegafur+gimeracil+oteracil 70%, dapagliflozin/empagliflozin 70%, sofosbuvir/daclatasvir 50%, sorafenib 50% (30% ung thư thận), trastuzumab 60% (50% dạ dày), everolimus 50% khi điều trị ung thư. Đối chiếu TYLE_TT_DV của dòng thuốc với tỷ lệ quy định; giảm trừ phần vượt. Không tính số tiền (chưa rõ cách XML của đơn vị ghi tỷ lệ trên thành tiền)." },
@@ -521,7 +525,50 @@ export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }
   VTYT_STENT_MULTI_PAYMENT: { title: LAB_DRUG_RULE_CODES.VTYT_STENT_MULTI_PAYMENT, todo: "TT 24/2025/TT-BYT Điều 1 khoản 3b (từ 01/9/2025): đặt nhiều stent mạch vành phủ thuốc thì stent thứ 2 thanh toán 1/2 giá mua (tối đa 18 triệu), stent thứ 3 và 4 mỗi stent 1/3 giá mua (tối đa 12 triệu), stent thứ 5 trở đi không thanh toán. Đối chiếu số stent thực đặt, phần đã đề nghị và từng lần thực hiện. Stent thứ nhất cùng thiết bị khác áp trần 45 tháng; stent bổ sung áp cơ chế riêng. Không tự tính giảm trừ từ tổng đợt." },
 };
 
-const norm = (l: ReviewLine) => normHeader(l.item_name ?? "");
+/**
+ * Biệt dược trong 27 chuyên đề BHXH đã xuất toán tại bệnh viện (bộ chuyên đề v4, 18/12/2026): nối thêm tên hoạt chất vào khóa tên để các quy tắc
+ * so theo hoạt chất (chỉ định, chống chỉ định, liều, tương tác) nhận ra biệt dược. Chỉ thêm, không bỏ chữ nào của tên gốc.
+ */
+const DRUG_BRAND_ALIASES: readonly (readonly [RegExp, string])[] = [
+  [/\bozanier\b/, "levofloxacin"], // TH42
+  [/\bvoltaren\b/, "diclofenac"], // TH97
+  [/\bneurontin\b/, "gabapentin"], // TH_TP08
+  [/\b(?:zaromax|azicine)\b/, "azithromycin"], // TH_TP03
+  [/\bcuram\b/, "amoxicillin acid clavulanic"], // TH_TP02
+  [/\bforxiga\b/, "dapagliflozin"], // TH_TP05
+  [/\bsilygamma\b/, "silymarin"], // TH65, TH_TP20
+];
+export const withDrugBrandAliases = (k: string): string => {
+  const add = DRUG_BRAND_ALIASES.filter(([re, g]) => re.test(k) && !` ${k} `.includes(` ${g} `)).map(([, g]) => g);
+  return add.length ? `${k} ${add.join(" ")}` : k;
+};
+const norm = (l: ReviewLine) => withDrugBrandAliases(normHeader(l.item_name ?? ""));
+/** Số đơn vị (viên/gói/ống…) mỗi lần dùng đọc từ LIEU_DUNG, vd "1 viên/lần * 2 lần/ngày", "1/2 viên/lần", "0,5 viên/lần", "nửa viên/lần". null = không đọc được. */
+export function unitsPerDose(text: string | null | undefined): number | null {
+  const t = (text ?? "").normalize("NFC").toLowerCase().replace(/,/g, ".");
+  if (!t.trim()) return null;
+  const UNIT = "(?:viên|vien|gói|goi|ống|ong|lọ|lo|túi|tui|chai)";
+  const m = t.match(new RegExp(`(\\d+\\s*/\\s*\\d+|\\d+(?:\\.\\d+)?|nửa|nua)\\s*${UNIT}\\s*(?:/|mỗi|moi)\\s*(?:lần|lan)`));
+  if (!m) return null;
+  const v = m[1].replace(/\s+/g, "");
+  if (v === "nửa" || v === "nua") return 0.5;
+  if (v.includes("/")) { const [a, b] = v.split("/").map(Number); return b > 0 ? a / b : null; }
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+/** Hàm lượng acid clavulanic (mg) trên một đơn vị: số mg thứ hai của cặp "875mg + 125mg", "500mg/125mg" trong tên thuốc hoặc HAM_LUONG. null = không tách được (vd chỉ ghi tổng "1000mg", hay dạng mg/ml). */
+export function clavulanicMgPerUnit(l: Pick<ReviewLine, "item_name" | "strength">): number | null {
+  for (const raw of [l.strength, l.item_name]) {
+    const t = (raw ?? "").toLowerCase().replace(/,/g, ".");
+    if (/\d\s*ml\b/.test(t)) continue;
+    const m = t.match(/(\d+(?:\.\d+)?)\s*(?:mg)?\s*[+/]\s*(\d+(?:\.\d+)?)\s*mg\b/);
+    if (m) { const v = Number(m[2]); if (Number.isFinite(v) && v > 0) return v; }
+  }
+  return null;
+}
+/** Thuốc dạng giải phóng kéo dài/biến đổi (SR/XR/MR/ER/CR/XL, retard) theo tên hoặc DANG_BAO_CHE; Dalekine theo chuyên đề TH_TP26 (bộ chuyên đề v4). */
+const SR_FORM = /\b(?:sr|xr|mr|er|cr|xl|retard)\b|giai phong (?:keo dai|cham|co kiem soat|bien doi|ru)|phong thich (?:keo dai|cham)|tac dung keo dai/;
+const SR_BRAND = /\bdalekine\b/;
 import { lineAmount as amountOf } from "./bhyt-excess";
 const dayNum = (iso: string) => Math.floor(Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) / 86_400_000);
 const sameDay = (a: ReviewLine, b: ReviewLine) => !!a.order_date && !!b.order_date && a.order_date.slice(0, 10) === b.order_date.slice(0, 10);
@@ -974,11 +1021,11 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
       out.push(mk(l, "DRUG_P0_SOURCE_REVIEW", "LOW", `Nguồn nội bộ chưa xác minh — chỉ đối chiếu hồ sơ: ${review.reasons.join(" ")}${payment ? " " + payment : ""}`, null));
     }
     for (const { l, k } of drugLines) {
-      for (const c of [...DRUG_CONTRA_ICD, ...DRUG_CONTRA_ICD_SUPPLEMENT]) {
+      for (const c of [...DRUG_CONTRA_ICD, ...DRUG_CONTRA_ICD_SUPPLEMENT, ...DRUG_CONTRA_ICD_TOPIC]) {
         if (!c.drugs.some((d) => hasDrug(k, d))) continue;
         if (!codes.length) R.noData("DRUG_SAFETY_ICD", "Ca không có ICD"); else R.ok("DRUG_SAFETY_ICD");
         const hit = codes.find((cd) => c.icd.some((p) => icdMatches(cd, p)));
-        if (hit) out.push(mk(l, "DRUG_SAFETY_ICD", "HIGH", `Thuốc có chống chỉ định với bệnh ${hit}${c.why ? ` (${c.why})` : ""}. Cơ sở: ${c.src === "PL2" ? "Phụ lục 2 cảnh báo thuốc–ICD" : c.src === "KD" ? "Danh mục thuốc–bệnh chống chỉ định của khoa Dược (tham chiếu nội bộ; là chống chỉ định chuyên môn, không đồng nghĩa điều kiện từ chối thanh toán BHYT — cần đối chiếu hồ sơ)" : "Danh mục tương tác thuốc–bệnh"}.`, null));
+        if (hit) out.push(mk(l, "DRUG_SAFETY_ICD", "HIGH", `Thuốc có chống chỉ định với bệnh ${hit}${c.why ? ` (${c.why})` : ""}. Cơ sở: ${c.src === "PL2" ? "Phụ lục 2 cảnh báo thuốc–ICD" : c.src === "KD" ? "Danh mục thuốc–bệnh chống chỉ định của khoa Dược (tham chiếu nội bộ; là chống chỉ định chuyên môn, không đồng nghĩa điều kiện từ chối thanh toán BHYT — cần đối chiếu hồ sơ)" : c.src === "CD" ? "Chuyên đề giám định BHXH đã xuất toán tại bệnh viện (bộ chuyên đề v4) — chống chỉ định theo hướng dẫn sử dụng, cần đối chiếu hồ sơ" : "Danh mục tương tác thuốc–bệnh"}.`, null));
       }
       const age = lineAge(l);
       // Colistin chống chỉ định cho trẻ < 02 tháng tuổi (HDSD; chuyên đề tth TH.SC.0048 — chưa đủ căn cứ pháp lý). Tính theo THÁNG từ ngày sinh; thiếu ngày sinh → không kết luận.
@@ -1108,7 +1155,7 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
   for (const l of lines) {
     const k = norm(l); if (!k || !isDrugLine(k, l)) continue;
     const doseSubject = /azithromycin/.test(k) || DOSE_DAY.some((d) => d.test.test(k));
-    const mg = strengthMg(k); const q = l.quantity;
+    const mg = strengthMg(k) ?? strengthMg(normHeader(l.strength ?? "")); const q = l.quantity;
     if (doseSubject && !DOSE_COMBO.test(k) && (mg === null || q === null || q === undefined || q <= 0)) { R.noData("DRUG_DOSE_OVER_LABEL_MAX", "Thiếu hàm lượng (một giá trị mg) hoặc số lượng"); continue; }
     if (mg === null || q === null || q === undefined || q <= 0) continue;
     if (/azithromycin/.test(k) && !DOSE_COMBO.test(k) && !/nhỏ mắt|nho mat/.test(k)) { R.ok("DRUG_DOSE_OVER_LABEL_MAX"); const c = l.case_ref.toLowerCase(); const cur = azithroByCase.get(c); azithroByCase.set(c, { mg: (cur?.mg ?? 0) + mg * q, first: cur?.first ?? l }); continue; }
@@ -1119,6 +1166,27 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
     if (daily > rule.max + 1e-9) out.push(mk(l, "DRUG_DOSE_OVER_LABEL_MAX", "MEDIUM", `${l.item_name ?? k}: liều trung bình ${daily.toFixed(1)} mg/ngày (${q} đơn vị × ${mg} mg ÷ ${days} ngày) vượt liều tối đa ${rule.max} mg/ngày theo hướng dẫn sử dụng. Cơ sở: HDSD/Dược thư (chuyên đề thuốc, chưa đủ căn cứ pháp lý) — cần đối chiếu y lệnh thực tế, không quy ra tiền.`, null));
   }
   for (const { mg, first } of azithroByCase.values()) if (mg > 1500 + 1e-9) out.push(mk(first, "DRUG_DOSE_OVER_LABEL_MAX", "LOW", `Azithromycin tổng ${mg} mg trong ca, vượt 1.500 mg/đợt điều trị theo hướng dẫn sử dụng; ca có thể gồm nhiều đợt điều trị — cần đối chiếu, không quy ra tiền. Cơ sở: HDSD/Dược thư (chuyên đề TH_TP3).`, null));
+  // Chuyên đề TH_TP02 (bộ chuyên đề v4): Amoxicillin + Acid clavulanic — liều một lần không quá 200 mg acid clavulanic.
+  for (const l of lines) {
+    const k = norm(l); if (!k || !isDrugLine(k, l) || !/clavulan/.test(k)) continue;
+    const clav = clavulanicMgPerUnit(l); const per = unitsPerDose(l.dose_text);
+    if (clav === null) { R.noData("DRUG_CLAVULANIC_OVER_200MG", "Không tách được hàm lượng acid clavulanic (tên thuốc/HAM_LUONG)"); continue; }
+    if (per === null) { R.noData("DRUG_CLAVULANIC_OVER_200MG", "Thiếu hoặc không đọc được liều mỗi lần (LIEU_DUNG)"); continue; }
+    R.ok("DRUG_CLAVULANIC_OVER_200MG");
+    const dose = clav * per;
+    if (dose > 200 + 1e-9) out.push(mk(l, "DRUG_CLAVULANIC_OVER_200MG", "MEDIUM", `${l.item_name ?? k}: ${per} đơn vị/lần × ${clav} mg acid clavulanic = ${dose} mg/lần, vượt 200 mg acid clavulanic một lần theo hướng dẫn sử dụng. Cơ sở: chuyên đề BHXH TH_TP02 (đã xuất toán tại bệnh viện), HDSD — không quy ra tiền.`, null));
+  }
+  // Chuyên đề TH_TP26 (bộ chuyên đề v4): thuốc giải phóng kéo dài/biến đổi không được bẻ viên — liều lẻ mỗi lần hoặc số lượng có phần lẻ.
+  for (const l of lines) {
+    const k = norm(l); if (!k || !isDrugLine(k, l)) continue;
+    if (!SR_FORM.test(k) && !SR_FORM.test(normHeader(l.dosage_form ?? "")) && !SR_BRAND.test(k)) continue;
+    const per = unitsPerDose(l.dose_text); const q = l.quantity;
+    const fracQty = typeof q === "number" && Number.isFinite(q) && Math.abs(q - Math.round(q)) > 1e-9;
+    const fracDose = per !== null && Math.abs(per - Math.round(per)) > 1e-9;
+    if (per === null && !fracQty) { R.noData("DRUG_SR_XR_MR_SPLIT_DOSE", "Thiếu hoặc không đọc được liều mỗi lần (LIEU_DUNG)"); continue; }
+    R.ok("DRUG_SR_XR_MR_SPLIT_DOSE");
+    if (fracDose || fracQty) out.push(mk(l, "DRUG_SR_XR_MR_SPLIT_DOSE", "LOW", `${l.item_name ?? k}: thuốc giải phóng kéo dài nhưng kê ${fracDose ? `${per} viên/lần` : `số lượng lẻ ${q}`} (phải bẻ viên). Cơ sở: chuyên đề BHXH TH_TP26 (đã xuất toán tại bệnh viện), HDSD không nhai, bẻ, nghiền; trừ viên có vạch chia mà HDSD cho phép bẻ — cần đối chiếu, không quy ra tiền.`, null));
+  }
 
   const uniq = new Map<string, FindingDraft>();
   for (const f of out) { const k = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}|${f.order_date ?? ""}`; if (!uniq.has(k)) uniq.set(k, f); }
@@ -1182,6 +1250,8 @@ export function drugRuleSource(code: string): DrugRuleSource | null {
     case "DRUG_SAFETY_AGE": return { basis: "Phụ lục 2 cảnh báo thuốc–tuổi (sheet khoa Dược), HDSD", role: "CONTRAINDICATION" };
     case "DRUG_AGE_COLISTIN_UNDER_2_MONTHS": return { basis: "Hướng dẫn sử dụng thuốc (chống chỉ định trẻ < 02 tháng tuổi)", role: "CONTRAINDICATION" };
     case "DRUG_DOSE_OVER_LABEL_MAX": return { basis: "Hướng dẫn sử dụng thuốc, Dược thư QG (liều tối đa)", role: "DOSE" };
+    case "DRUG_CLAVULANIC_OVER_200MG": return { basis: "Chuyên đề BHXH TH_TP02 (bộ chuyên đề v4), hướng dẫn sử dụng thuốc (acid clavulanic ≤ 200 mg/lần)", role: "DOSE" };
+    case "DRUG_SR_XR_MR_SPLIT_DOSE": return { basis: "Chuyên đề BHXH TH_TP26 (bộ chuyên đề v4), hướng dẫn sử dụng thuốc (không nhai, bẻ, nghiền viên giải phóng kéo dài)", role: "DOSE" };
     case "DRUG_MEGLUMIN_SUCCINATE_OVER_11_DAYS": return { basis: "Hướng dẫn sử dụng thuốc (tối đa 11 ngày)", role: "DOSE" };
     default: return null;
   }
@@ -1194,6 +1264,8 @@ export function labDrugRuleParams(code: string): string {
   if (code === "DRUG_PAY_RATIO_OVER_CAP") return ser(PAY_RATIO_CAPS);
   if (code.startsWith("DRUG_AGE_MAX_")) return ser(MAX_AGE.filter((m) => m.code === code));
   if (code === "DRUG_DOSE_OVER_LABEL_MAX") return ser({ day: [10, 15, 5], azithro: 1500 });
+  if (code === "DRUG_CLAVULANIC_OVER_200MG") return ser({ clavulanicMaxPerDoseMg: 200 });
+  if (code === "DRUG_SR_XR_MR_SPLIT_DOSE") return ser({ form: SR_FORM.source, brand: SR_BRAND.source });
   if (code === "VTYT_TOTAL_OVER_45_SALARY") return ser({ months: VTYT_CAP_MONTHS, from: TT24_EFFECTIVE, salary: BASIC_SALARY_BY_DATE });
   if (code === "VTYT_IOL_OVER_PRICE_CAP") return ser({ cap: IOL_PAY_CAP, from: TT24_EFFECTIVE });
   if (code === "VTYT_PL01_OVER_PAY_CAP") return ser({ caps: STENT_PAY_CAPS.map((c) => [c.stt, c.cap]) });

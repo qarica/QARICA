@@ -781,6 +781,14 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "TH_SC",
   "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_DOSE_OVER_LABEL_MAX"
  },
+ "DRUG_CLAVULANIC_OVER_200MG": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_CLAVULANIC_OVER_200MG"
+ },
+ "DRUG_SR_XR_MR_SPLIT_DOSE": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; ma_quy_tac=DRUG_SR_XR_MR_SPLIT_DOSE"
+ },
  "DRUG_CONTRA_CORYOL_CONTRAINDICATED": {
   "topic": "TH_SC",
   "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_TT37_2024_QD5948; ma_quy_tac=DRUG_CONTRA_CORYOL_CONTRAINDICATED"
@@ -1375,6 +1383,10 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
  "DVKT_HDF_ONLINE_FREQUENCY": {
   "topic": "DV_KC",
   "config": "ma_chuyen_de=DV_KC; chi_phi=DV; sai_sot=KC; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=thang_lich_ngay_thuc_hien; ma_quy_tac=DVKT_HDF_ONLINE_FREQUENCY"
+ },
+ "DVKT_BIOPSY_WITHOUT_PATHOLOGY": {
+  "topic": "XN_TK",
+  "config": "ma_chuyen_de=XN_TK; chi_phi=XN; sai_sot=TK; nhom=dvkt_khong_dong_thoi_hoac_dinh_muc; pham_vi=cung_ngay_hoac_dot; ma_quy_tac=DVKT_BIOPSY_WITHOUT_PATHOLOGY"
  },
  "DVKT_CATHETER_IN_SURGERY": {
   "topic": "PT_CC",
