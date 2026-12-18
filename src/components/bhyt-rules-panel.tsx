@@ -9,6 +9,8 @@ import { RESPONSIBILITY_GROUPS, RESPONSIBILITY_LABEL, type ResponsibilityGroup }
 type Entry = { code: string; label: string; group: string; guide: string; topic?: string; config?: string; owner?: ResponsibilityGroup | null; assurance?: { verification: "DETERMINISTIC" | "NEEDS_VERIFICATION"; outcome: "FAIL" | "REVIEW_REQUIRED"; note: string }; legal?: "VERIFIED" | "PARTIAL" | "UNVERIFIED" };
 // Trạng thái căn cứ pháp lý lấy từ bảng đối chiếu văn bản (RULE_LEGAL), không lấy từ cờ "cần đối chiếu hồ sơ" cũ.
 const LEGAL_LABEL = { VERIFIED: "Căn cứ: đã đối chiếu văn bản gốc", PARTIAL: "Căn cứ: đối chiếu một phần", UNVERIFIED: "Căn cứ: chưa xác minh" } as const;
+// Hướng dẫn dài hơn ngưỡng này hiện 3 dòng đầu, bấm "Xem đủ" để mở.
+const GUIDE_CLAMP = 220;
 type Setting = { rule_code: string; enabled: boolean; risk_override: "LOW" | "MEDIUM" | "HIGH" | null; note: string | null; is_default?: boolean };
 
 // Bảng các quy tắc rà soát đang chạy; người quản lý bật/tắt và chỉnh mức nguy cơ theo tổ chức (logic quy tắc nằm trong mã).
@@ -24,6 +26,8 @@ export function BhytRulesPanel({ canManage, editable = false }: { canManage: boo
   const [state, setState] = useState<"" | "on" | "off" | "changed">("");
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
+  const [openGuide, setOpenGuide] = useState<Set<string>>(new Set());
+  const toggleGuide = (code: string) => setOpenGuide((prev) => { const next = new Set(prev); if (next.has(code)) next.delete(code); else next.add(code); return next; });
 
   const load = useCallback(async () => {
     const res = await fetch("/api/bhyt-review/rule-settings");
@@ -84,19 +88,24 @@ export function BhytRulesPanel({ canManage, editable = false }: { canManage: boo
         </div>
         <div className="toolbar-right"><button type="button" className="button secondary" onClick={downloadXlsxFile} disabled={!rows.length}>Xuất Excel</button></div>
       </div>
-      <div className="table-wrap">
-        <table>
-          <thead><tr><th>Quy tắc</th><th>Nhóm</th><th>Hướng dẫn xử lý / căn cứ</th><th>Mức nguy cơ</th><th>Bật</th></tr></thead>
+      {/* Bảng cố định bề rộng cột, mã quy tắc dài được ngắt dòng → vừa khung, không phải kéo ngang; màn hẹp hiện dạng thẻ (CSS .bhyt-rules-table). */}
+      <div className="table-wrap bhyt-rules-wrap">
+        <table className="bhyt-rules-table">
+          <colgroup><col className="c-stt" /><col className="c-rule" /><col className="c-group" /><col className="c-guide" /><col className="c-risk" /><col className="c-on" /></colgroup>
+          <thead><tr><th data-stt="">STT</th><th>Quy tắc</th><th>Nhóm</th><th>Hướng dẫn xử lý / căn cứ</th><th>Mức nguy cơ</th><th>Bật</th></tr></thead>
           <tbody>
-            {rows.map((r) => {
+            {rows.map((r, i) => {
               const s = settings.get(r.code);
               const enabled = s?.enabled !== false;
+              const open = openGuide.has(r.code);
+              const longGuide = (r.guide ?? "").length > GUIDE_CLAMP;
               return (
                 <tr key={r.code} className={enabled ? "" : "muted"}>
-                  <td><strong>{r.label}</strong><br /><code>{r.code}</code>{r.topic ? <> · <code title="Mã chuyên đề theo Sổ tay BHYT">{r.topic}</code></> : null}</td>
-                  <td>{groupTitle.get(r.group) ?? r.group}{r.owner ? <span className="subline">Trách nhiệm: {RESPONSIBILITY_LABEL[r.owner]}</span> : null}{r.assurance ? <span className="subline" title={r.assurance.note}>{r.assurance.verification === "DETERMINISTIC" ? "Lỗi dữ liệu (tất định)" : "Cảnh báo, cần đối chiếu hồ sơ"}</span> : null}{r.legal ? <span className="subline">{LEGAL_LABEL[r.legal]}</span> : null}</td>
-                  <td>{r.guide || "—"}</td>
-                  <td>
+                  <td data-stt="" data-label="STT">{i + 1}</td>
+                  <td data-label="Quy tắc"><strong>{r.label}</strong><br /><code>{r.code}</code>{r.topic ? <> · <code title="Mã chuyên đề theo Sổ tay BHYT">{r.topic}</code></> : null}</td>
+                  <td data-label="Nhóm">{groupTitle.get(r.group) ?? r.group}{r.owner ? <span className="subline">Trách nhiệm: {RESPONSIBILITY_LABEL[r.owner]}</span> : null}{r.assurance ? <span className="subline" title={r.assurance.note}>{r.assurance.verification === "DETERMINISTIC" ? "Lỗi dữ liệu (tất định)" : "Cảnh báo, cần đối chiếu hồ sơ"}</span> : null}{r.legal ? <span className="subline">{LEGAL_LABEL[r.legal]}</span> : null}</td>
+                  <td data-label="Hướng dẫn"><div className={longGuide && !open ? "bhyt-rule-guide is-clamped" : "bhyt-rule-guide"}>{r.guide || "—"}</div>{longGuide ? <button type="button" className="link-button" aria-expanded={open} onClick={() => toggleGuide(r.code)}>{open ? "Thu gọn" : "Xem đủ"}</button> : null}</td>
+                  <td data-label="Mức nguy cơ">
                     {canEdit ? (
                       <select value={s?.risk_override ?? ""} disabled={busy === r.code} aria-label={`Mức nguy cơ ${r.code}`} onChange={(e) => void save(r.code, { enabled, risk_override: (e.target.value || null) as Setting["risk_override"] })}>
                         <option value="">Mặc định của quy tắc</option>
@@ -104,7 +113,7 @@ export function BhytRulesPanel({ canManage, editable = false }: { canManage: boo
                       </select>
                     ) : (s?.risk_override ? RISK_LABEL[s.risk_override] : "Mặc định")}
                   </td>
-                  <td>
+                  <td data-label="Bật">
                     {canEdit ? (
                       <label className="inline-check"><input type="checkbox" checked={enabled} disabled={busy === r.code} onChange={(e) => void save(r.code, { enabled: e.target.checked, risk_override: s?.risk_override ?? null })} /><span>{enabled ? "Bật" : "Tắt"}</span></label>
                     ) : (enabled ? "Bật" : "Tắt")}
