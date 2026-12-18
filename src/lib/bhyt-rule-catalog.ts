@@ -1,4 +1,5 @@
 import { ADMIN_RULE_CODES } from "./bhyt-admin-rules";
+import { legalStatusOf } from "./bhyt-rule-legal";
 import { DATA_QUALITY_LABEL } from "./bhyt-data-quality";
 import { DVKT_RULE_CODES } from "./bhyt-dvkt-rules";
 import { caseGuide } from "./bhyt-explain";
@@ -20,7 +21,7 @@ import { defaultEnabled, withDefaultSettings } from "./bhyt-rule-defaults";
 
 // Danh mục quy tắc rà soát BHYT, dựng từ chính các bảng nhãn/hướng dẫn mà bộ quy tắc đang dùng → luôn khớp với quy tắc đang chạy.
 // Chỉ bật/tắt và chỉnh mức nguy cơ được cấu hình theo tổ chức; logic của quy tắc nằm trong mã.
-export type RuleCatalogEntry = { code: string; label: string; group: string; guide: string; topic: string; config: string; owner: ResponsibilityGroup | null; assurance: RuleAssurance; default_enabled: boolean };
+export type RuleCatalogEntry = { code: string; label: string; group: string; guide: string; topic: string; config: string; owner: ResponsibilityGroup | null; assurance: RuleAssurance; legal: "VERIFIED" | "PARTIAL" | "UNVERIFIED"; default_enabled: boolean };
 /** Nhãn quy tắc đối chiếu danh mục thầu/thiết bị (bộ quy tắc v3) thuộc nhóm hiển thị `g`. */
 const tenderLabels = (g: string) => Object.fromEntries(Object.entries({ ...TENDER_RULE_CODES, ...REFERRAL_RULE_CODES }).filter(([k]) => ({ ...TENDER_RULE_GROUP, ...REFERRAL_RULE_GROUP })[k] === g));
 export type RuleSetting = { rule_code: string; enabled: boolean; risk_override: "LOW" | "MEDIUM" | "HIGH" | null; note?: string | null };
@@ -50,7 +51,7 @@ export function buildRuleCatalog(): RuleCatalogEntry[] {
     seen.add(code);
     const guide = caseGuide(code);
     const base = guide && guide.title !== code ? guide.todo : "";
-    out.push({ code, label, group: g.id, guide: RULE_GUIDE_OVERRIDES[code] ?? base, topic: RULE_META[code]?.topic ?? "", config: RULE_META[code]?.config ?? "", owner: RULE_OWNER[code] ?? null, assurance: ruleAssurance(code), default_enabled: defaultEnabled(code) });
+    out.push({ code, label, group: g.id, guide: RULE_GUIDE_OVERRIDES[code] ?? base, topic: RULE_META[code]?.topic ?? "", config: RULE_META[code]?.config ?? "", owner: RULE_OWNER[code] ?? null, assurance: ruleAssurance(code), legal: legalStatusOf(code), default_enabled: defaultEnabled(code) });
   }
   return out;
 }
