@@ -7,6 +7,7 @@ import { DataTable, type DataTableColumn } from "@/components/data-table";
 import { Icon } from "@/components/icon";
 import { buildAssignmentDecisionDraft } from "@/lib/practitioner-credentials";
 
+import { PracticeImportPanel } from "@/components/practice-import-panel";
 import { VnDateInput } from "@/components/vn-date-input";
 type Department = { id: string; name: string };
 type DocumentType = "DEGREE" | "SPECIALIST_DEGREE" | "CERTIFICATE" | "SCOPE_ADJUSTMENT";
@@ -364,6 +365,7 @@ export function PractitionerCredentialsClient({ departments, initialCredentials,
 
   return (
     <>
+      {canManage && <PracticeImportPanel kind="credentials" departments={departments} onImported={()=>router.refresh()} />}
       <section className="panel practitioner-credentials-panel">
         <div className="toolbar">
           <div className="toolbar-left">

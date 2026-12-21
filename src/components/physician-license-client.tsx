@@ -3,6 +3,7 @@
 import { useDeferredValue, useState } from "react";
 
 import { DataTable, type DataTableColumn } from "@/components/data-table";
+import { PracticeImportPanel } from "@/components/practice-import-panel";
 import { VnDateInput } from "@/components/vn-date-input";
 type Department = { id: string; name: string };
 type Credential = { id: string; full_name: string };
@@ -279,6 +280,7 @@ export function PhysicianLicenseClient({
   return (
     <div className="physician-license-overview mobile-module-redesign">
       <div className="pl-overview-kpis"><div><small>Tổng hồ sơ</small><strong>{registrations.length}</strong></div><div><small>Chưa đăng ký</small><strong>{registrations.filter((r) => r.status === "PENDING").length}</strong></div><div><small>Quá hạn</small><strong>{registrations.filter((r) => r.status === "PENDING" && r.deadline < today()).length}</strong></div></div>
+      {canManage && <PracticeImportPanel kind="registrations" departments={departments} onImported={rows=>setRegistrations(prev=>[...rows as Registration[],...prev])} />}
       {canManage ? (
         <section className="panel">
           <div className="panel-title">
