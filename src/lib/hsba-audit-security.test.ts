@@ -64,12 +64,12 @@ describe("HSBA audit module security and control gates", () => {
     expect(read("src/components/hsba-audit-overview-client.tsx")).toContain("{canManage ? (");
   });
 
-  it("is reachable from the sidebar only behind hsba_audit.view, as its own top-level menu with 3 sub-menus, one per audit type (not nested under Quản lý chất lượng - explicit request)", () => {
+  it("is reachable from the sidebar only behind hsba_audit.view, as its own top-level menu with 3 audit types and the morbidity report (not nested under Quản lý chất lượng - explicit request)", () => {
     const nav = read("src/lib/navigation.ts");
-    for (const slug of ["chat-luong", "phac-do-dieu-tri", "quy-trinh-ky-thuat"]) {
-      expect(nav).toContain(`href: "/hsba-audit/${slug}", icon:`);
+    for (const slug of ["chat-luong", "phac-do-dieu-tri", "quy-trinh-ky-thuat", "mo-hinh-benh-tat"]) {
+      expect(nav.split("\n").find(line => line.includes(`href: "/hsba-audit/${slug}"`))).toContain('permission: "hsba_audit.view"');
     }
-    expect(nav.match(/permission: "hsba_audit\.view"/g)?.length).toBe(3);
+    expect(nav.match(/permission: "hsba_audit\.view"/g)?.length).toBe(4);
   });
 
   it("keeps every write tenant-scoped by organization_id", () => {
