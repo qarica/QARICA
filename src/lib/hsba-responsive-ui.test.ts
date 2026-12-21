@@ -8,6 +8,14 @@ describe("Audit lâm sàng UMC responsive UI", () => {
     expect(css).toContain(".hsba-today-grid{grid-template-columns:1fr}");
     expect(css).toContain(".hsba-audit-page>.module-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))");
   });
+  it("keeps the clinical meetings mobile search compact after the desktop flex rule", () => {
+    const desktop = ".toolbar .search-box{flex:1 1 280px;max-width:420px}";
+    const mobile = ".clinical-meetings .toolbar .search-box{flex:0 0 auto;width:100%;max-width:100%;height:44px;min-height:44px;box-sizing:border-box}";
+    expect(css).toContain(desktop);
+    expect(css).toContain("@media(max-width:760px){\n  .workspace-app " + mobile);
+    expect(css.indexOf(mobile)).toBeGreaterThan(css.indexOf(desktop));
+    expect(read("src/components/clinical-meetings-client.tsx")).toContain('className="search-box"');
+  });
   it("prioritizes workbook import and preserves its visible labels", () => {
     const checklist = read("src/components/hsba-checklist-client.tsx");
     const importer = read("src/components/hsba-checklist-import-client.tsx");
