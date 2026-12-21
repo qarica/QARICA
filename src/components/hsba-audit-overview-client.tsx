@@ -135,7 +135,7 @@ export function HsbaAuditOverviewClient({
   const shownFindings = attention ? findings.filter((f) => ATTENTION_STATUSES[attention].includes(f.status)) : findings;
   return (
     <div className="hsba-audit-overview">
-      {auditType === "HSBA" ? <WorkspaceFlowBar ariaLabel="Cần xử lý · Quản lý HSBA" tabs={[]} active="" emptyText="Không có lỗi hồ sơ nào cần xử lý." chips={[
+      {auditType === "HSBA" ? <WorkspaceFlowBar ariaLabel="Cần xử lý · Audit Lâm sàng" tabs={[]} active="" emptyText="Không có lỗi hồ sơ nào cần xử lý." chips={[
         { n: countOf("disputed"), tone: "danger", text: `${countOf("disputed")} lỗi khoa phản đối - chờ quyết định`, href: attentionHref("disputed") },
         { n: countOf("sent"), tone: "warning", text: `${countOf("sent")} lỗi chờ khoa phản hồi`, href: attentionHref("sent") },
         { n: countOf("open"), tone: "warning", text: `${countOf("open")} lỗi chưa gửi khoa`, href: attentionHref("open") },

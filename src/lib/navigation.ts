@@ -112,7 +112,7 @@ const NAV_GROUPS: NavGroupDef[] = [
   },
   {
     id: "hsba-audit",
-    label: "Quản lý HSBA",
+    label: "Audit Lâm sàng",
     icon: "clipboard-list",
     section: "Chuyên môn & Hồ sơ",
     children: [

@@ -22,6 +22,17 @@ describe("Dashboard page carries the 'dashboard-page' class an existing mobile C
     expect(page).toContain("<TqmPriorityBoard ");
   });
 
+  it("bỏ ba thẻ câu hỏi, giữ bộ lọc và các KPI chất lượng", () => {
+    const page = readFileSync("src/app/(app)/dashboard/page.tsx", "utf8");
+    expect(page).not.toContain('className="ceo-three"');
+    for (const title of ["Cái gì đang nguy cấp?", "Cái gì đang trễ?", "Cái gì đang xấu đi?"]) {
+      expect(page).not.toContain(title);
+    }
+    expect(page).toContain("<DashboardScopeForm ");
+    expect(page).toContain('<section className="kpis">');
+    expect(page).toContain("<TqmPriorityBoard ");
+  });
+
   it("qlvb-theme.css's dashboard-page rule is still there to receive it (not removed/renamed since)", () => {
     const theme = readFileSync("src/app/qlvb-theme.css", "utf8");
     expect(theme).toContain(".dashboard-page tbody tr,");
