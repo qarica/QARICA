@@ -116,6 +116,7 @@ const NAV_GROUPS: NavGroupDef[] = [
     icon: "clipboard-list",
     section: "Chuyên môn & Hồ sơ",
     children: [
+      { label: "Mô hình bệnh tật", href: "/hsba-audit/mo-hinh-benh-tat", icon: "chart-spline", permission: "hsba_audit.view" },
       { label: "Bảng kiểm chất lượng", href: "/hsba-audit/chat-luong", icon: "list-checks", permission: "hsba_audit.view", tabGroup: "Bảng kiểm" },
       { label: "Bảng kiểm phác đồ điều trị", href: "/hsba-audit/phac-do-dieu-tri", icon: "clipboard-check", permission: "hsba_audit.view", tabGroup: "Bảng kiểm" },
       { label: "Bảng kiểm quy trình kỹ thuật", href: "/hsba-audit/quy-trinh-ky-thuat", icon: "file-text", permission: "hsba_audit.view", tabGroup: "Bảng kiểm" },

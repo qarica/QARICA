@@ -28,9 +28,12 @@ describe("Quản lý HSBA: gộp lỗi lặp, nhắc rà lại bảng kiểm, m�
     expect(page).toContain('.from("hsba_audits")');
     expect(page).toContain("recurringFindings");
   });
-  it("tab Bảng kiểm: thẻ mẫu + trình sửa full width, mẫu dựng sẵn và tạo mới gấp trong details", () => {
+  it("tab Bảng kiểm: thẻ mẫu + trình sửa full width, import Excel và tạo mới gấp trong details", () => {
     const client = read("src/components/hsba-checklist-client.tsx");
     expect(client).toContain("hsba-tpl-grid");
     expect(client).toContain('className="hsba-tpl-details"');
+    expect(client).toContain("Import bảng kiểm từ Excel");
+    expect(client).not.toContain("Tạo từ mẫu dựng sẵn");
+    expect(client).not.toContain("QtktPresetCreateClient");
   });
 });

@@ -4,8 +4,6 @@ import type { InternalAuditType } from "@/lib/internal-audit-types";
 import { HsbaChecklistImportClient } from "@/components/hsba-checklist-import-client";
 import { HsbaDocumentPicker } from "@/components/hsba-document-picker";
 import { auditTypeUsesDocument } from "@/lib/hsba-document-link";
-import { QtktPresetCreateClient } from "@/components/qtkt-preset-create-client";
-import { PROCEDURE_CHECKLIST_PRESETS, procedurePresetItemCount } from "@/lib/procedure-checklist-presets";
 import { CHECKLIST_VERSION_STATUS_LABEL, type ChecklistLinkedDocument, type ChecklistTemplateSummary } from "@/lib/hsba-checklist-template-types";
 
 type Item = { id: string; content: string; category: string | null; sort_order: number; is_active: boolean; group_id: string | null; create_finding_on_partial: boolean };
@@ -310,19 +308,6 @@ export function HsbaChecklistClient({ auditType, canManage }: { auditType: Inter
               if (current) await loadItems(current, { silent: true });
             }} />
           </details>
-          {auditType === "QTKT_NOI_TRU" ? (
-            <details className="hsba-tpl-details">
-              <summary>Tạo từ mẫu dựng sẵn (QTKT Khoa Lọc thận)</summary>
-              <QtktPresetCreateClient
-                presets={PROCEDURE_CHECKLIST_PRESETS.map((p) => ({ key: p.key, name: p.name, summary: p.summary, sectionCount: p.sections.length, itemCount: procedurePresetItemCount(p) }))}
-                existingNames={templates.map((t) => t.name)}
-                onCreated={async (templateId) => {
-                  await loadTemplates({ silent: true, keepSelection: true });
-                  setSelectedTemplateId(templateId);
-                }}
-              />
-            </details>
-          ) : null}
           <details className="hsba-tpl-details">
             <summary>+ Tạo mẫu mới{usesDocument ? " (gợi ý văn bản liên quan)" : ""}</summary>
             <form onSubmit={createTemplate} style={{ display: "flex", flexDirection: "column", gap: 8, maxWidth: 640 }}>
