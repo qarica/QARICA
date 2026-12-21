@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { InternalAuditType } from "@/lib/internal-audit-types";
+import { HsbaChecklistImportClient } from "@/components/hsba-checklist-import-client";
 import { HsbaDocumentPicker } from "@/components/hsba-document-picker";
 import { auditTypeUsesDocument } from "@/lib/hsba-document-link";
 import { QtktPresetCreateClient } from "@/components/qtkt-preset-create-client";
@@ -300,6 +301,15 @@ export function HsbaChecklistClient({ auditType, canManage }: { auditType: Inter
       </div>
       {canManage ? (
         <div className="hsba-tpl-tools">
+          <details className="hsba-tpl-details">
+            <summary>Import bảng kiểm từ Excel</summary>
+            <HsbaChecklistImportClient key={auditType} auditType={auditType} templates={templates} onImported={async (id) => {
+              await loadTemplates({ silent: true, keepSelection: true });
+              setSelectedTemplateId(id);
+              const current = templates.find(t => t.id === id)?.draft_version?.id;
+              if (current) await loadItems(current, { silent: true });
+            }} />
+          </details>
           {auditType === "QTKT_NOI_TRU" ? (
             <details className="hsba-tpl-details">
               <summary>Tạo từ mẫu dựng sẵn (QTKT Khoa Lọc thận)</summary>
