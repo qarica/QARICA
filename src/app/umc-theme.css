@@ -963,6 +963,30 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 
 /* Rà soát rủi ro BHYT: khối nhập file, tải tệp, phần cấu hình thu gọn cùng kiểu các trang khác */
 .workspace-app .bhyt-review .panel-body{padding:14px 16px;display:grid;gap:12px}
+/* BHYT import: một bảng preview rộng không được quyết định chiều rộng cột grid
+   (auto min-size của track/child), khiến cả form bị cắt bởi panel. */
+.workspace-app .bhyt-review .panel-body{grid-template-columns:minmax(0,1fr);min-width:0}
+.workspace-app .bhyt-review .panel-body>*{min-width:0;max-width:100%}
+.workspace-app .bhyt-review .bhyt-import-panel :is(.bhyt-preview,.form-grid,.tc-actions,.tc-details,.table-wrap){min-width:0;max-width:100%}
+.workspace-app .bhyt-review .bhyt-import-panel :is(.subline,.tiny,.alert,summary,li){overflow-wrap:anywhere;white-space:normal}
+.workspace-app .bhyt-review .bhyt-import-panel .form-grid>*{min-width:0}
+.workspace-app .bhyt-review .bhyt-import-panel :is(input,select,textarea){min-width:0;max-width:100%;box-sizing:border-box}
+.workspace-app .bhyt-review .bhyt-import-panel .tc-actions>button{min-width:0;max-width:100%;white-space:normal}
+.workspace-app .bhyt-review .bhyt-import-panel .bhyt-preview>.table-wrap>table{table-layout:fixed;width:100%!important;min-width:0!important}
+.workspace-app .bhyt-review .bhyt-import-panel .bhyt-preview>.table-wrap>table :is(th,td){white-space:normal;overflow-wrap:anywhere;min-width:0}
+.workspace-app .bhyt-review .bhyt-import-panel .bhyt-preview>.table-wrap>table th:last-child{width:90px}
+.workspace-app .bhyt-review .bhyt-import-panel .bhyt-preview>.table-wrap>table th[data-stt]{width:44px}
+@media(max-width:760px){
+  .workspace-app .bhyt-review .bhyt-import-panel .form-grid.two{grid-template-columns:minmax(0,1fr)}
+  .workspace-app .bhyt-review .bhyt-import-panel .tc-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+  .workspace-app .bhyt-review .bhyt-import-panel input[type="file"]{flex:0 0 auto;width:100%;max-width:100%;min-width:0}
+  .workspace-app .bhyt-review .bhyt-import-panel .tc-actions>button{width:100%;min-height:44px;justify-content:center;text-align:center}
+  .workspace-app .bhyt-review .bhyt-import-panel .subline>.button{display:flex;width:fit-content;max-width:100%;white-space:normal;margin:6px 0}
+  .workspace-app .bhyt-review .bhyt-import-panel .bhyt-preview>.table-wrap>table th:last-child{width:64px}
+  .workspace-app .bhyt-review .bhyt-import-panel .bhyt-preview>.table-wrap>table th[data-stt]{width:38px}
+  .workspace-app .bhyt-review .bhyt-import-panel .bhyt-preview>.table-wrap>table :is(th,td){padding-inline:6px}
+}
+
 .workspace-app .bhyt-review input[type="file"]{width:auto;flex:1 1 280px;min-height:44px;padding:9px 12px;border:1px dashed var(--line);border-radius:12px;background:#f8fafc;font-size:13px;cursor:pointer}
 .workspace-app .bhyt-review input[type="file"]::file-selector-button{margin-right:12px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;font-size:12px;font-weight:700;color:#46555c;cursor:pointer}
 .workspace-app .bhyt-review details.tc-details{margin:0}
