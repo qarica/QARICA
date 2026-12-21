@@ -159,7 +159,7 @@ export async function HsbaReportView({ type, searchParams }: { type: InternalAud
           <label>Từ tháng <input className="input" type="month" name="from" defaultValue={range.from || ""} /></label>
           <label>Đến tháng <input className="input" type="month" name="to" defaultValue={range.to || ""} /></label>
           <button type="submit" className="button secondary small">Xem</button>
-          <a className="button tertiary small" href={`/api/hsba-audit/audits/export?${exportParams.toString()}`}>Xuất Excel</a>
+          <a className="button tertiary small hsba-excel-label" href={`/api/hsba-audit/audits/export?${exportParams.toString()}`}>Xuất Excel</a>
         </form>
       </section>
 
