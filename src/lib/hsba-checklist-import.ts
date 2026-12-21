@@ -2,7 +2,7 @@
 export type ImportCriterion = { group: string; content: string; category: string | null };
 export const IMPORT_HEADERS = ["Nhóm tiêu chí", "Nội dung tiêu chí", "Phân loại phụ"];
 export const MAX_IMPORT_ROWS = 500;
-const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").toLowerCase().trim();
+const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase().trim();
 const val = (v: unknown) => typeof v === "string" ? v.trim() : v == null ? "" : String(v).trim();
 
 export function validateImportCriteria(input: unknown): ImportCriterion[] {
@@ -33,4 +33,49 @@ export function parseChecklistSheet(rows: unknown[][]): ImportCriterion[] {
     parsed.push({group:val(row[0]),content:val(row[1]),category:val(row[2])||null});
   }
   return validateImportCriteria(parsed);
+}
+
+export type ChecklistWorkbook = { rows: ImportCriterion[]; title: string; warnings: string[] };
+type WorkbookSheet = { sheet: string; data: unknown[][] };
+const compact = (v: unknown) => norm(val(v)).replace(/\s+/g," ").trim();
+
+/** Recognize the hospital's existing QTKT form independently of sheet names and
+ * merged-cell layout. Never import evaluation values, signatures or notes. */
+export function parseChecklistWorkbook(sheets: WorkbookSheet[]): ChecklistWorkbook {
+  if (sheets.length === 1 && IMPORT_HEADERS.every((h,i)=>norm(h)===norm(val(sheets[0].data[0]?.[i])))) {
+    return {rows:parseChecklistSheet(sheets[0].data),title:"",warnings:[]};
+  }
+  const candidates=sheets.flatMap(s=>s.data.flatMap((r,i)=>{
+    const headers=r.map(compact);
+    const stt=headers.indexOf("stt"), content=headers.indexOf("noi dung bang kiem"), standard=headers.findIndex(v=>v.replace(/\s/g,"")==="chuan");
+    return stt>=0&&content>stt&&standard>content&&headers.includes("tieu chi danh gia")?[{s,i,stt,content,standard}]:[];
+  }));
+  if(candidates.length!==1)throw new Error("Cần một bảng kiểm trong mỗi file: dùng mẫu 3 cột hoặc biểu mẫu QTKT có STT, NỘI DUNG BẢNG KIỂM, CHUẨN và TIÊU CHÍ ĐÁNH GIÁ.");
+  const {s,i,stt,content,standard}=candidates[0];
+  const allText=sheets.flatMap(x=>x.data.slice(0,5).flatMap(r=>r.map(val)));
+  const title=(allText.find(v=>/^bang kiem\b/.test(compact(v)))??"").replace(/\s+/g," ").trim();
+  const warnings:string[]=[], parsed:ImportCriterion[]=[];
+  let group="", declared:number|null=null, count=0, done=false, blank=false;
+  const flush=()=>{if(group&&declared!==null&&count!==declared)warnings.push(`${group}: CHUẨN ghi ${declared}, đọc được ${count} tiêu chí. Cần đối chiếu file gốc.`);};
+  for(let j=i+1;j<s.data.length;j++){
+    const r=s.data[j]??[], id=val(r[stt]), cell=val(r[content]), key=compact(id);
+    if(key==="tong ket"||compact(cell)==="tong ket"){flush();done=true;break;}
+    if(/^[A-Z]$/.test(id)&&cell){
+      flush(); group=`${id}. ${cell}`;count=0;blank=false;
+      const n=val(r[standard]);declared=/^\d+$/.test(n)?Number(n):null;
+      if(declared===null)warnings.push(`${group}: không đọc được số CHUẨN.`);
+      continue;
+    }
+    if(!group){if(cell)throw new Error(`Dòng ${j+1}: có nội dung trước nhóm tiêu chí đầu tiên.`);continue;}
+    if(!cell&&!r.some(v=>val(v))){blank=true;continue;}
+    if(!cell||id&&!/^\d+[.)]?$/.test(id))throw new Error(`Dòng ${j+1}: không nhận diện được tiêu chí; kiểm tra cột STT và nội dung.`);
+    if(r.slice(standard).some(v=>val(v)))throw new Error(`Dòng ${j+1}: có dữ liệu ở cột đánh giá/CHUẨN; chỉ nhập bảng kiểm trắng, không nhập kết quả kiểm tra.`);
+    const prev=parsed.at(-1);
+    if(blank&&prev?.group===group&&/^\d+\.\s/.test(cell)&&(/:\s*$/.test(prev.content)||/\n\d+\.\s/.test(prev.content))){
+      prev.content+="\n"+cell;warnings.push(`${group}: nối nội dung danh sách bị ngắt bởi dòng trống; đối chiếu bản xem trước.`);
+    }else{parsed.push({group,content:cell,category:null});count++;}
+    blank=false;
+  }
+  if(!done)throw new Error("Không tìm thấy dòng TỔNG KẾT, chưa xác nhận được đầy đủ nội dung.");
+  return {rows:validateImportCriteria(parsed),title,warnings};
 }
