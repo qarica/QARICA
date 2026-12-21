@@ -51,7 +51,8 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
     expect(navigation).not.toContain('id: "work-plans"');
     expect(navigation).toContain('label: "Điều hành chất lượng"');
     expect(navigation).toContain('label: "Quản lý chất lượng"');
-    expect(navigation).toContain('label: "Quản lý HSBA"');
+    expect(navigation).toContain('label: "Audit Lâm sàng"');
+    expect(navigation).not.toContain('label: "Quản lý HSBA"');
     expect(navigation).toContain('label: "Bệnh án điện tử"');
     expect(navigation).toContain('label: "Quản lý văn bản"');
     expect(navigation).toContain('label: "Cấu hình hệ thống"');
@@ -109,7 +110,7 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
     expect(navigation).not.toContain('label: "CÁ NHÂN & VIỆC CỦA TÔI"');
   });
 
-  it("promotes Quản lý công văn and Quản lý HSBA to their own top-level single-item groups, in normal Title Case to match the other level-1 menus", () => {
+  it("promotes Quản lý công văn and Audit Lâm sàng to their own top-level single-item groups, in normal Title Case to match the other level-1 menus", () => {
     const expectations: [string, string, string][] = [
       ["incoming-documents", "Quản lý công văn", "/incoming-documents"],
           ];
@@ -119,14 +120,14 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
     }
   });
 
-  it("Quản lý HSBA tách thành 3 menu con: Bảng kiểm chất lượng / phác đồ điều trị / quy trình kỹ thuật", () => {
+  it("Audit Lâm sàng tách thành 3 menu con: Bảng kiểm chất lượng / phác đồ điều trị / quy trình kỹ thuật", () => {
     const block = groupBlock(navigation, "hsba-audit");
     expect(block).toContain('label: "Bảng kiểm chất lượng", href: "/hsba-audit/chat-luong"');
     expect(block).toContain('label: "Bảng kiểm phác đồ điều trị", href: "/hsba-audit/phac-do-dieu-tri"');
     expect(block).toContain('label: "Bảng kiểm quy trình kỹ thuật", href: "/hsba-audit/quy-trinh-ky-thuat"');
   });
 
-  it("Rà soát chi phí BHYT là menu cấp 1 riêng, không còn là tab con của Quản lý HSBA", () => {
+  it("Rà soát chi phí BHYT là menu cấp 1 riêng, không còn là tab con của Audit Lâm sàng", () => {
     expect(groupBlock(navigation, "hsba-audit")).not.toContain("/bhyt-review");
     const block = groupBlock(navigation, "bhyt-review");
     expect(block).toContain('label: "Rà soát chi phí BHYT"');
