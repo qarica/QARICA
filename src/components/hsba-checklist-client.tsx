@@ -281,25 +281,9 @@ export function HsbaChecklistClient({ auditType, canManage }: { auditType: Inter
 
   return (
     <div className="panel" style={{ display: "flex", flexDirection: "column", gap: 12, padding: 12 }}>
-      <div className="hsba-tpl-grid" aria-label="Mẫu bảng kiểm">
-        {templates.map((t) => (
-          <button key={t.id} type="button" onClick={() => setSelectedTemplateId(t.id)} className={`hsba-tpl-card${t.id === selectedTemplateId ? " is-selected" : ""}`} aria-pressed={t.id === selectedTemplateId}>
-            <strong>{t.name}</strong>
-            <span className="hsba-tpl-meta">
-              <span className={`status-badge ${t.published_version ? "success" : "muted"}`}>{t.published_version ? `Đã phát hành v${t.published_version.version_no}` : "Chưa phát hành"}</span>
-              {t.draft_version && t.published_version ? <span className="status-badge muted">Có bản nháp</span> : null}
-              {!t.is_active ? <span className="status-badge muted">Ngừng dùng</span> : null}
-              {t.document_review_needed ? <span className="status-badge warning">Cần rà lại</span> : null}
-              <span className="muted">{(t.draft_version || t.published_version)?.item_count ?? 0} tiêu chí</span>
-            </span>
-            {t.document ? <span className="muted">Văn bản: {t.document.title}</span> : null}
-          </button>
-        ))}
-        {!templates.length ? <div className="empty-state compact">Chưa có mẫu bảng kiểm nào.</div> : null}
-      </div>
       {canManage ? (
         <div className="hsba-tpl-tools">
-          <details className="hsba-tpl-details">
+          <details className="hsba-tpl-details hsba-import-details">
             <summary>Import bảng kiểm từ Excel</summary>
             <HsbaChecklistImportClient key={auditType} auditType={auditType} templates={templates} onImported={async (id) => {
               await loadTemplates({ silent: true, keepSelection: true });
@@ -336,10 +320,27 @@ export function HsbaChecklistClient({ auditType, canManage }: { auditType: Inter
         </div>
       ) : null}
 
+      <div className="hsba-tpl-grid" aria-label="Mẫu bảng kiểm">
+        {templates.map((t) => (
+          <button key={t.id} type="button" onClick={() => setSelectedTemplateId(t.id)} className={`hsba-tpl-card${t.id === selectedTemplateId ? " is-selected" : ""}`} aria-pressed={t.id === selectedTemplateId}>
+            <strong>{t.name}</strong>
+            <span className="hsba-tpl-meta">
+              <span className={`status-badge ${t.published_version ? "success" : "muted"}`}>{t.published_version ? `Đã phát hành v${t.published_version.version_no}` : "Chưa phát hành"}</span>
+              {t.draft_version && t.published_version ? <span className="status-badge muted">Có bản nháp</span> : null}
+              {!t.is_active ? <span className="status-badge muted">Ngừng dùng</span> : null}
+              {t.document_review_needed ? <span className="status-badge warning">Cần rà lại</span> : null}
+              <span className="muted">{(t.draft_version || t.published_version)?.item_count ?? 0} tiêu chí</span>
+            </span>
+            {t.document ? <span className="muted">Văn bản: {t.document.title}</span> : null}
+          </button>
+        ))}
+        {!templates.length ? <div className="empty-state compact">Chưa có mẫu bảng kiểm nào.{canManage ? " Import Excel hoặc tạo mẫu mới." : ""}</div> : null}
+      </div>
+
       <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
         <div style={{ flex: "1 1 100%", minWidth: 0 }}>
           {!selectedTemplate ? (
-            <div className="empty-state">Chọn một mẫu bảng kiểm để xem/sửa tiêu chí.</div>
+            templates.length ? <div className="empty-state">Chọn một mẫu bảng kiểm để xem/sửa tiêu chí.</div> : null
           ) : (
             <>
               <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
