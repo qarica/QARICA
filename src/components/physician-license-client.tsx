@@ -9,7 +9,7 @@ import { PracticeImportPanel } from "@/components/practice-import-panel";
 import { VnDateInput } from "@/components/vn-date-input";
 type Department = { id: string; name: string };
 type Credential = { id: string; full_name: string };
-type Registration = {
+export type Registration = {
   id: string;
   department_id: string;
   physician_name: string;
@@ -44,6 +44,10 @@ export function PhysicianLicenseClient({
   credentials,
   canManage,
   attention,
+  embedded = false,
+  scope,
+  selectedCredential,
+  onChanged,
 }: {
   departments: Department[];
   initialRegistrations: Registration[];
@@ -51,6 +55,10 @@ export function PhysicianLicenseClient({
   canManage: boolean;
   // Bộ lọc từ thanh "Cần xử lý": hồ sơ chờ đăng ký đã quá hạn, hoặc đến hạn trong 7 ngày.
   attention?: "overdue" | "soon";
+  embedded?: boolean;
+  scope?: string | null; // null = chưa liên kết; undefined = mọi đăng ký được phép xem
+  selectedCredential?: Credential & { department_id: string | null };
+  onChanged?: () => void;
 }) {
   const [registrations, setRegistrations] = useState(initialRegistrations);
   const [showCreate, setShowCreate] = useState(false);
@@ -66,12 +74,22 @@ export function PhysicianLicenseClient({
   const [credentialId, setCredentialId] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [onlyPending, setOnlyPending] = useState(true);
+  const [onlyPending, setOnlyPending] = useState(!embedded);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState<{ department_id: string; physician_name: string; physician_code: string; role_type: "GDTT_TK" | "BS"; case_type: "NEW_HIRE" | "INTERNAL_TRANSFER"; effective_date: string; notes: string; credential_id: string } | null>(null);
 
   const departmentName = (id: string) => departments.find((d) => d.id === id)?.name || "-";
   const credentialName = (id: string | null) => (id ? credentials.find((c) => c.id === id)?.full_name : null) || "-";
+
+  function startCreate() {
+    setError("");
+    setPhysicianName(selectedCredential?.full_name || "");
+    setDepartmentId(selectedCredential?.department_id || "");
+    setCredentialId(selectedCredential?.id || "");
+    setPhysicianCode("");
+    setEffectiveDate("");
+    setShowCreate(true);
+  }
 
   function startEdit(reg: Registration) {
     setError("");
@@ -124,6 +142,7 @@ export function PhysicianLicenseClient({
     setRegistrations((v) => v.map((r) => (r.id === reg.id ? { ...r, ...body.registration } : r)));
     setEditingId(null);
     setEditDraft(null);
+    onChanged?.();
   }
 
   async function removeRegistration(reg: Registration) {
@@ -136,6 +155,7 @@ export function PhysicianLicenseClient({
       return;
     }
     setRegistrations((v) => v.filter((r) => r.id !== reg.id));
+    onChanged?.();
   }
 
   async function submit() {
@@ -159,7 +179,7 @@ export function PhysicianLicenseClient({
         role_type: roleType,
         case_type: caseType,
         effective_date: effectiveDate,
-        credential_id: credentialId || null,
+        credential_id: selectedCredential?.id || credentialId || null,
       }),
     });
     const body = await res.json().catch(() => ({}));
@@ -174,6 +194,7 @@ export function PhysicianLicenseClient({
     setEffectiveDate("");
     setCredentialId("");
     setShowCreate(false);
+    onChanged?.();
   }
 
   async function markRegistered(reg: Registration) {
@@ -189,12 +210,14 @@ export function PhysicianLicenseClient({
       return;
     }
     setRegistrations((v) => v.map((r) => (r.id === reg.id ? { ...r, ...body.registration } : r)));
+    onChanged?.();
   }
 
   const attentionDay = today();
   const attentionLimit = new Date(Date.parse(`${attentionDay}T00:00:00Z`) + 7 * 86400000).toISOString().slice(0, 10);
   const byAttention = (r: Registration) => !attention || (r.status === "PENDING" && (attention === "overdue" ? r.deadline < attentionDay : r.deadline >= attentionDay && r.deadline <= attentionLimit));
-  const visible = (onlyPending ? registrations.filter((r) => r.status === "PENDING") : registrations).filter(byAttention).filter((r) => !deferredSearch.trim() || [r.physician_name, r.physician_code, departmentName(r.department_id)].some((v) => String(v ?? "").toLocaleLowerCase("vi").includes(deferredSearch.trim().toLocaleLowerCase("vi"))));
+  const scoped = scope === undefined ? registrations : registrations.filter(r => r.credential_id === scope);
+  const visible = (onlyPending ? scoped.filter((r) => r.status === "PENDING") : scoped).filter(byAttention).filter((r) => !deferredSearch.trim() || [r.physician_name, r.physician_code, departmentName(r.department_id)].some((v) => String(v ?? "").toLocaleLowerCase("vi").includes(deferredSearch.trim().toLocaleLowerCase("vi"))));
   const now = today();
 
   // Cột của bảng "Danh sách theo dõi". Dòng đang sửa (editingId) hiển thị ô nhập thay cho giá trị.
@@ -285,14 +308,14 @@ export function PhysicianLicenseClient({
   return (
     <div className="physician-license-overview practice-management-body">
       <PracticeManagementStyles />
-      <PracticeKpis items={[
+      {!embedded && <PracticeKpis items={[
         {label:"Tổng hồ sơ",value:registrations.length,tone:"blue"},
         {label:"Chưa đăng ký",value:registrations.filter(r=>r.status==="PENDING").length,tone:"amber"},
         {label:"Quá hạn",value:registrations.filter(r=>r.status==="PENDING"&&r.deadline<now).length,tone:"red"},
-      ]}/>
-      {canManage && <PracticeImportPanel kind="registrations" departments={departments} onImported={rows=>setRegistrations(prev=>[...rows as Registration[],...prev])} />}
+      ]}/>}
+      {!embedded && canManage && <PracticeImportPanel kind="registrations" departments={departments} onImported={rows=>setRegistrations(prev=>[...rows as Registration[],...prev])} />}
       <section className="panel practice-list">
-        <PracticeListToolbar title="Danh sách theo dõi" search={search} onSearch={setSearch} placeholder="Tìm bác sĩ, mã nhân viên, khoa/phòng..." onCreate={canManage?()=>{setError("");setShowCreate(true)}:undefined}>
+        <PracticeListToolbar title={selectedCredential ? "Lịch sử đăng ký hành nghề" : "Danh sách theo dõi đăng ký"} search={search} onSearch={setSearch} placeholder="Tìm bác sĩ, mã nhân viên, khoa/phòng..." onCreate={canManage?startCreate:undefined}>
           <label className="inline-check"><input type="checkbox" checked={onlyPending} onChange={e=>setOnlyPending(e.target.checked)}/> Chỉ hiện chưa đăng ký</label>
         </PracticeListToolbar>
         {!showCreate&&error?<div className="alert error" role="alert">{error}</div>:null}
@@ -311,7 +334,7 @@ export function PhysicianLicenseClient({
                 <label>Vai trò<select value={roleType} onChange={e=>setRoleType(e.target.value as "BS"|"GDTT_TK")}><option value="BS">Bác sĩ</option><option value="GDTT_TK">GĐTT / Trưởng khoa</option></select></label>
                 <label>Trường hợp<select value={caseType} onChange={e=>setCaseType(e.target.value as "NEW_HIRE"|"INTERNAL_TRANSFER")}><option value="NEW_HIRE">Nhân sự mới</option><option value="INTERNAL_TRANSFER">Luân chuyển nội bộ</option></select></label>
                 <label>Ngày hiệu lực *<VnDateInput value={effectiveDate} onChange={e=>setEffectiveDate(e.target.value)}/></label>
-                {credentials.length>0&&<label className="span-2">Hồ sơ năng lực hành nghề liên kết<select value={credentialId} onChange={e=>setCredentialId(e.target.value)}><option value="">Chưa liên kết</option>{credentials.map(c=><option key={c.id} value={c.id}>{c.full_name}</option>)}</select></label>}
+                {credentials.length>0&&<label className="span-2">Hồ sơ năng lực hành nghề liên kết<select value={credentialId} disabled={!!selectedCredential} onChange={e=>setCredentialId(e.target.value)}><option value="">Chưa liên kết</option>{credentials.map(c=><option key={c.id} value={c.id}>{c.full_name}</option>)}</select></label>}
               </div>
               {error&&<div className="alert error" role="alert">{error}</div>}
             </div>
