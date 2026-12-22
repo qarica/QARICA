@@ -225,7 +225,7 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
       if (original !== null && h.firstChild && titleLabel && h.firstChild.nodeValue !== titleLabel) h.firstChild.nodeValue = titleLabel;
       if (!tabsLabel || (slot && slot.isConnected && slot.previousElementSibling)) return;
       let el: HTMLElement = h.closest(".page-header") as HTMLElement | null ?? h;
-      while (el.parentElement && el.parentElement !== content && !el.parentElement.classList.contains("page-flip-stage") && el.parentElement.children.length < 3) el = el.parentElement;
+      while (el.parentElement && el.parentElement !== content && !el.parentElement.classList.contains("page-flip-stage") && !el.parentElement.classList.contains("practice-management-page") && el.parentElement.children.length < 3) el = el.parentElement;
       if (!el.parentElement || el.parentElement === content || el.parentElement.classList.contains("page-flip-stage") || !el.nextElementSibling) return; // không tìm được khối tiêu đề riêng → giữ tab ở đầu trang
       slot?.remove();
       slot = document.createElement("div"); slot.className = "section-tabs-slot";
