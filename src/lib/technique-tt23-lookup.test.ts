@@ -82,3 +82,15 @@ describe("Danh mục kỹ thuật: bố cục cột tên", () => {
     expect(css).toContain('table.tc-catalog-table.umc-cards .tc-name-row>div{flex-basis:100%}');
   });
 });
+
+describe("Danh mục kỹ thuật: Khoa được duyệt", () => {
+  it("cột khoa đủ rộng, nhãn khoa gọn, căn trái, không ảnh hưởng thẻ mobile", () => {
+    const cat = readFileSync("src/components/technique-catalog-client.tsx", "utf8");
+    const css = readFileSync("src/app/umc-theme.css", "utf8");
+    expect(cat).toContain('<th className="tc-dept-col">Khoa được duyệt</th>');
+    expect(cat).toContain('<td className="tc-dept-col"><div className="chip-row tc-approved-departments">');
+    expect(css).toContain('table.tc-catalog-table:not(.umc-cards) :is(th,td).tc-dept-col{min-width:196px!important');
+    expect(css).toContain('.tc-approved-departments{display:flex;flex-direction:column;align-items:flex-start');
+    expect(css).toContain('border-radius:8px;padding:4px 8px;text-align:left;line-height:1.35');
+  });
+});
