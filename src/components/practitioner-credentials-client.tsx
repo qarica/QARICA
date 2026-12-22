@@ -7,6 +7,7 @@ import { DataTable, type DataTableColumn } from "@/components/data-table";
 import { Icon } from "@/components/icon";
 import { buildAssignmentDecisionDraft } from "@/lib/practitioner-credentials";
 
+import { PracticeKpis, PracticeListToolbar, PracticeManagementStyles } from "@/components/practice-management-ui";
 import { PracticeImportPanel } from "@/components/practice-import-panel";
 import { VnDateInput } from "@/components/vn-date-input";
 type Department = { id: string; name: string };
@@ -358,28 +359,25 @@ export function PractitionerCredentialsClient({ departments, initialCredentials,
     { key: "practice", detail: true, label: "Tình trạng hành nghề", exportValue: (c) => c.practice_status_note || "", render: (c) => c.practice_status_note || "-" },
     { key: "expiry", label: "Hạn GPHN/CME", kind: "code", sortValue: (c) => c.license_expiry_date, exportValue: (c) => dmy(c.license_expiry_date), render: (c) => (c.license_expiry_date ? <span className={`status-badge ${expiryTone(c.license_expiry_date)}`}>{dmy(c.license_expiry_date)}</span> : "-") },
     { key: "notes", detail: true, label: "Ghi chú", exportValue: (c) => c.notes || "", render: (c) => c.notes || "-" },
-    { key: "draft", label: "", render: (c) => <button className="button tertiary small" onClick={() => { setDecisionFor(c); setCopied(false); }}><Icon name="file-text" size={15} /> Soạn QĐ</button> },
-    ...(canViewTechniques ? [{ key: "techniques", label: "", render: (c: Credential) => <Link className="button tertiary small" href={`/technique-catalog/phan-quyen?credential=${c.id}`}><Icon name="list-checks" size={15} /> Kỹ thuật được cấp</Link> }] : []),
-    ...(canManage ? [{ key: "edit", label: "", render: (c: Credential) => <button className="button tertiary small" onClick={() => { setForm(toForm(c)); setDocDraft(DOC_DRAFT_EMPTY); setMessage(null); }}><Icon name="pencil" size={15} /> Sửa</button> }] : []),
+    { key: "actions", label: "Thao tác", render: (c) => <div className="practice-row-actions">
+      <button className="button tertiary small" onClick={() => { setDecisionFor(c); setCopied(false); }}><Icon name="file-text" size={15} /> Soạn QĐ</button>
+      {canViewTechniques && <Link className="button tertiary small" href={`/technique-catalog/phan-quyen?credential=${c.id}`}><Icon name="list-checks" size={15} /> Kỹ thuật được cấp</Link>}
+      {canManage && <button className="button tertiary small" onClick={() => { setForm(toForm(c)); setDocDraft(DOC_DRAFT_EMPTY); setMessage(null); }}><Icon name="pencil" size={15} /> Sửa</button>}
+    </div> },
+
   ];
 
   return (
-    <>
+    <div className="practice-management-body">
+      <PracticeManagementStyles />
+      <PracticeKpis items={[
+        {label:"Tổng hồ sơ",value:initialCredentials.length,tone:"blue"},
+        {label:"Sắp hết hạn (60 ngày)",value:initialCredentials.filter(c=>expiryTone(c.license_expiry_date)==="warning").length,tone:"amber"},
+        {label:"Đã hết hạn",value:initialCredentials.filter(c=>expiryTone(c.license_expiry_date)==="danger").length,tone:"red"},
+      ]}/>
       {canManage && <PracticeImportPanel kind="credentials" departments={departments} onImported={()=>router.refresh()} />}
-      <section className="panel practitioner-credentials-panel">
-        <div className="toolbar">
-          <div className="toolbar-left">
-            <div className="search-box">
-              <Icon name="search" size={18} />
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Tìm theo tên, chức danh, số GPHN/CCHN, CCCD, khoa..." />
-            </div>
-          </div>
-          {canManage ? (
-            <button className="button primary" onClick={() => { setForm({ ...EMPTY }); setMessage(null); }}>
-              <Icon name="plus" size={18} /> Thêm hồ sơ
-            </button>
-          ) : null}
-        </div>
+      <section className="panel practitioner-credentials-panel practice-list">
+        <PracticeListToolbar title="Danh sách hồ sơ năng lực" search={search} onSearch={setSearch} placeholder="Tìm tên, khoa/phòng, chức danh, GPHN/CCHN..." onCreate={canManage?()=>{setForm({...EMPTY});setMessage(null)}:undefined}/>
         {/* Bảng chỉ giữ cột chính; các cột còn lại hiện ở dòng Chi tiết (bấm dưới tên) và vẫn có đủ trong file Excel xuất ra. */}
         <DataTable<Credential>
           columns={columns}
@@ -391,7 +389,7 @@ export function PractitionerCredentialsClient({ departments, initialCredentials,
           emptyText="Chưa có hồ sơ năng lực hành nghề nào phù hợp."
         />
       </section>
-      <style>{`.practitioner-credentials-panel dl.pc-detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 24px;margin:0;padding:6px 4px}.practitioner-credentials-panel dl.pc-detail dt{font-size:11px;font-weight:700;color:#64748b;margin-bottom:3px}.practitioner-credentials-panel dl.pc-detail dd{margin:0;font-size:12px}.practitioner-credentials-panel .tc-expand{display:block;margin-top:4px;border:0;background:none;color:#1d4ed8;font-size:12px;cursor:pointer;padding:0}@media(max-width:760px){.practitioner-credentials-panel .table-wrap{overflow:visible!important}.practitioner-credentials-panel .table-wrap table{display:block!important;min-width:0!important;width:100%!important}.practitioner-credentials-panel .table-wrap thead{display:none!important}.practitioner-credentials-panel .table-wrap tbody{display:grid!important;gap:12px}.practitioner-credentials-panel .table-wrap tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0;padding:12px;border:1px solid #dce5ee;border-radius:14px;background:#fff;box-shadow:0 3px 12px #10233a0a}.practitioner-credentials-panel .table-wrap tbody td{display:grid!important;grid-template-columns:140px minmax(0,1fr);gap:9px;align-items:start;min-width:0!important;width:100%!important;padding:9px 0!important;border:0!important;border-bottom:1px solid #edf1f5!important;overflow-wrap:anywhere;white-space:normal!important}.practitioner-credentials-panel .table-wrap tbody td:last-child{border-bottom:0!important}.practitioner-credentials-panel .table-wrap tbody td[data-label]::before{content:attr(data-label);font-size:12px;font-weight:700;color:#64748b}.practitioner-credentials-panel .table-wrap tbody td.empty-state{display:block!important}}`}</style>
+
 
       {form ? (
         <div className="modal-backdrop">
@@ -563,6 +561,6 @@ export function PractitionerCredentialsClient({ departments, initialCredentials,
           </div>
         </div>
       ) : null}
-    </>
+    </div>
   );
 }
