@@ -323,7 +323,10 @@ export function HsbaChecklistClient({ auditType, canManage }: { auditType: Inter
       <div className="hsba-tpl-grid" aria-label="Mẫu bảng kiểm">
         {templates.map((t) => (
           <button key={t.id} type="button" onClick={() => setSelectedTemplateId(t.id)} className={`hsba-tpl-card${t.id === selectedTemplateId ? " is-selected" : ""}`} aria-pressed={t.id === selectedTemplateId}>
-            <strong>{t.name}</strong>
+            <span className="hsba-tpl-info">
+              <strong>{t.name}</strong>
+              {t.document ? <span className="muted">Văn bản: {t.document.title}</span> : null}
+            </span>
             <span className="hsba-tpl-meta">
               <span className={`status-badge ${t.published_version ? "success" : "muted"}`}>{t.published_version ? `Đã phát hành v${t.published_version.version_no}` : "Chưa phát hành"}</span>
               {t.draft_version && t.published_version ? <span className="status-badge muted">Có bản nháp</span> : null}
@@ -331,7 +334,6 @@ export function HsbaChecklistClient({ auditType, canManage }: { auditType: Inter
               {t.document_review_needed ? <span className="status-badge warning">Cần rà lại</span> : null}
               <span className="muted">{(t.draft_version || t.published_version)?.item_count ?? 0} tiêu chí</span>
             </span>
-            {t.document ? <span className="muted">Văn bản: {t.document.title}</span> : null}
           </button>
         ))}
         {!templates.length ? <div className="empty-state compact">Chưa có mẫu bảng kiểm nào.{canManage ? " Import Excel hoặc tạo mẫu mới." : ""}</div> : null}

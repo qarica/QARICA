@@ -750,11 +750,21 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .procedure-presets{padding:16px 18px}
 
 /* Quản lý HSBA: danh sách mẫu bảng kiểm dạng thẻ + trình sửa full width */
-.workspace-app .hsba-tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
-.workspace-app .hsba-tpl-card{display:grid;gap:6px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer}
+.workspace-app .hsba-tpl-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.workspace-app .hsba-tpl-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);align-items:center;gap:12px;min-width:0;width:100%;text-align:left;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer}
 .workspace-app .hsba-tpl-card.is-selected{border-color:#1d4ed8;background:#eef2ff}
 .workspace-app .hsba-tpl-card strong{line-height:1.35}
-.workspace-app .hsba-tpl-meta{display:flex;gap:6px;flex-wrap:wrap;font-size:12px}
+.workspace-app .hsba-tpl-info{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.workspace-app .hsba-tpl-info>.muted{font-size:12px;line-height:1.4}
+.workspace-app .hsba-tpl-card:hover{border-color:#93a8e8}
+.workspace-app .hsba-tpl-card:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+.workspace-app .hsba-tpl-meta{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;font-size:12px;min-width:0;max-width:420px}
+.workspace-app .hsba-tpl-meta>.status-badge{align-self:center;align-items:center;flex:0 0 auto;max-width:100%;height:auto;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+.workspace-app .hsba-tpl-meta>.muted{white-space:nowrap}
+@media(max-width:760px){
+  .workspace-app .hsba-tpl-card{grid-template-columns:minmax(0,1fr);gap:8px;padding:10px 12px}
+  .workspace-app .hsba-tpl-meta{justify-content:flex-start;max-width:100%}
+}
 .workspace-app .hsba-tpl-details{border:1px solid var(--line);border-radius:14px;background:#fff;padding:10px 14px}
 .workspace-app .hsba-tpl-details>summary{cursor:pointer;font-weight:700;color:#172554}
 .workspace-app .hsba-tpl-details[open]>summary{margin-bottom:10px}
