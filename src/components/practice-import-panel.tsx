@@ -71,12 +71,12 @@ export function PracticeImportPanel({kind,departments,onImported}:{kind:Practice
     }catch(e){setError(e instanceof Error?e.message:"Không nhập được dữ liệu.");}finally{setBusy(false);}
   }
   return <section className="panel practice-import">
-    <details>
-      <summary>Nhập hồ sơ từ Excel</summary>
+    <details className="practice-import-details">
+      <summary>Import hồ sơ Excel</summary>
       <div className="practice-import-body">
         <p className="subline">Tải mẫu, điền thông tin, chọn file để kiểm tra trước khi lưu. Chỉ thêm hồ sơ mới.</p>
         <div className="practice-import-actions">
-          <button type="button" className="button secondary" onClick={template} disabled={busy}>Tải mẫu Excel</button>
+          <button type="button" className="button secondary practice-template" onClick={template} disabled={busy}>Tải mẫu Excel</button>
           <label className="button secondary practice-file">Chọn file .xlsx<input type="file" accept=".xlsx" disabled={busy} aria-label="Chọn file Excel" onChange={e=>{const file=e.target.files?.[0];e.target.value="";if(file)void choose(file);}}/></label>
         </div>
         {filename&&<p className="practice-filename">{filename}</p>}
@@ -95,8 +95,10 @@ export function PracticeImportPanel({kind,departments,onImported}:{kind:Practice
     </details>
     <style>{`
       .practice-import{min-width:0;max-width:100%;overflow:hidden;padding:14px 16px}
-      .practice-import summary{cursor:pointer;font-weight:700;color:var(--text,#17375b)}
-      .practice-import-body{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding-top:12px;min-width:0}
+      .workspace-app .practice-import .practice-import-details{border:1px solid #cfe0f7;border-radius:12px;background:var(--umc-blue,#eef5fd);min-width:0}
+      .workspace-app .practice-import summary{cursor:pointer;font-weight:700;color:var(--umc-blue-ink,#172554);padding:12px 14px;min-height:44px;overflow-wrap:anywhere}
+      .workspace-app .practice-import .practice-template.umc-xlsx{width:auto!important;height:auto!important;min-height:42px!important;padding:8px 12px!important;font-size:13px!important;line-height:1.25!important;color:var(--umc-blue-ink,#172554)!important;gap:6px;white-space:normal}
+      .practice-import-body{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px;min-width:0;background:white;border-radius:0 0 12px 12px}
       .practice-import-body>*{min-width:0;max-width:100%;overflow-wrap:anywhere;margin:0}
       .practice-import-actions{display:flex;flex-wrap:wrap;gap:8px}
       .practice-import-actions .button{min-height:42px;max-width:100%;white-space:normal}

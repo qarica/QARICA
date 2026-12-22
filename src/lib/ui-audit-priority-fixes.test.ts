@@ -28,7 +28,6 @@ describe("Đánh giá nội bộ giao diện QARICA - ưu tiên #1: bảng mobil
     { file: "src/app/(app)/risks/page.tsx", cls: "risk-table" },
     { file: "src/app/(app)/capa/page.tsx", cls: "capa-table" },
     { file: "src/app/(app)/evidence/page.tsx", cls: "evidence-table" },
-    { file: "src/components/practitioner-credentials-client.tsx", cls: "practitioner-credentials-panel" },
     { file: "src/components/medical-equipment-client.tsx", cls: "medical-equipment-panel" },
     { file: "src/components/admin-users-client.tsx", cls: "admin-users-panel" },
   ];
@@ -47,6 +46,25 @@ describe("Đánh giá nội bộ giao diện QARICA - ưu tiên #1: bảng mobil
       expect(src).toContain(`.${cls} .table-wrap tbody td[data-label]::before{content:attr(data-label)`);
     });
   }
+
+  it("hai tab hành nghề dùng cùng bộ CSS chuyển bảng thành thẻ trên mobile, bao gồm các override !important", () => {
+    const src = read("src/components/practice-management-ui.tsx");
+    const prefix = ".workspace-app .practice-list";
+    for (const file of ["physician-license-client", "practitioner-credentials-client"]) {
+      const client=read(`src/components/${file}.tsx`);
+      expect(client).toContain("<PracticeManagementStyles");
+      expect(client).toMatch(/className="panel [^"]*practice-list"/);
+    }
+    expect(src).toContain(`${prefix} .table-wrap{overflow:visible!important}`);
+    expect(src).toContain(`${prefix} table.dt-table{display:block!important;min-width:0!important;width:100%!important}`);
+    expect(src).toContain(`${prefix} table.dt-table thead{display:none!important}`);
+    expect(src).toContain(`${prefix} table.dt-table tbody{display:grid!important`);
+    expect(src).toContain(`${prefix} table.dt-table tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr)!important`);
+    expect(src).toContain(`${prefix} table.dt-table tbody td{display:grid!important`);
+    expect(src).toContain("min-width:0!important;width:100%!important;padding:9px 0!important;border:0!important;border-bottom:1px solid #edf1f5!important");
+    expect(src).toContain(`${prefix} table.dt-table tbody td:last-child{border-bottom:0!important}`);
+    expect(src).toContain(`${prefix} table.dt-table tbody td[data-label]::before{content:attr(data-label)`);
+  });
 
   it("practitioner-credentials-client.tsx: cả 19 cột gốc đều có data-label (không ẩn cột nào - đúng chủ ý thiết kế mirror sheet Excel INPUT đã ghi trong comment gốc)", () => {
     const src = read("src/components/practitioner-credentials-client.tsx");

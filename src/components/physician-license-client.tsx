@@ -3,6 +3,8 @@
 import { useDeferredValue, useState } from "react";
 
 import { DataTable, type DataTableColumn } from "@/components/data-table";
+import { Icon } from "@/components/icon";
+import { PracticeKpis, PracticeListToolbar, PracticeManagementStyles } from "@/components/practice-management-ui";
 import { PracticeImportPanel } from "@/components/practice-import-panel";
 import { VnDateInput } from "@/components/vn-date-input";
 type Department = { id: string; name: string };
@@ -171,6 +173,7 @@ export function PhysicianLicenseClient({
     setPhysicianCode("");
     setEffectiveDate("");
     setCredentialId("");
+    setShowCreate(false);
   }
 
   async function markRegistered(reg: Registration) {
@@ -197,8 +200,10 @@ export function PhysicianLicenseClient({
   // Cột của bảng "Danh sách theo dõi". Dòng đang sửa (editingId) hiển thị ô nhập thay cho giá trị.
   const isEditing = (r: Registration) => editingId === r.id && !!editDraft;
   const physicianColumns: DataTableColumn<Registration>[] = [
+    { key: "staff-code", label: "Mã nhân viên", detail: true, exportValue: (r) => r.physician_code || "", render: (r) => r.physician_code || "-" },
+    { key: "effective", label: "Ngày hiệu lực", detail: true, exportValue: (r) => formatDate(r.effective_date), render: (r) => formatDate(r.effective_date) },
     {
-      key: "physician", label: "Bác sĩ", kind: "title",
+      key: "physician", label: "Bác sĩ", kind: "title", exportValue: (r) => r.physician_name,
       render: (r) => isEditing(r) && editDraft ? (
         <>
           <input className="input" value={editDraft.physician_name} onChange={(e) => setEditDraft({ ...editDraft, physician_name: e.target.value })} placeholder="Tên bác sĩ" style={{ marginBottom: 6 }} />
@@ -207,7 +212,7 @@ export function PhysicianLicenseClient({
       ) : (<>{r.physician_name}{r.physician_code ? ` (${r.physician_code})` : ""}</>),
     },
     {
-      key: "credential", label: "Hồ sơ năng lực hành nghề",
+      key: "credential", label: "Hồ sơ năng lực", exportValue: (r) => credentialName(r.credential_id),
       render: (r) => isEditing(r) && editDraft ? (
         <select className="input" value={editDraft.credential_id} onChange={(e) => setEditDraft({ ...editDraft, credential_id: e.target.value })}>
           <option value="">- Chưa liên kết -</option>
@@ -216,7 +221,7 @@ export function PhysicianLicenseClient({
       ) : (r.credential_id ? credentialName(r.credential_id) : "-"),
     },
     {
-      key: "department", label: "Khoa/Phòng",
+      key: "department", label: "Khoa/Phòng", exportValue: (r) => departmentName(r.department_id),
       render: (r) => isEditing(r) && editDraft ? (
         <select className="input" value={editDraft.department_id} onChange={(e) => setEditDraft({ ...editDraft, department_id: e.target.value })}>
           {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
@@ -224,7 +229,7 @@ export function PhysicianLicenseClient({
       ) : departmentName(r.department_id),
     },
     {
-      key: "role", label: "Vai trò",
+      key: "role", label: "Vai trò", exportValue: (r) => ROLE_LABEL[r.role_type],
       render: (r) => isEditing(r) && editDraft ? (
         <select className="input" value={editDraft.role_type} onChange={(e) => setEditDraft({ ...editDraft, role_type: e.target.value as any })}>
           <option value="BS">Bác sĩ</option>
@@ -233,7 +238,7 @@ export function PhysicianLicenseClient({
       ) : ROLE_LABEL[r.role_type],
     },
     {
-      key: "case", label: "Trường hợp",
+      key: "case", label: "Trường hợp", exportValue: (r) => CASE_LABEL[r.case_type],
       render: (r) => isEditing(r) && editDraft ? (
         <select className="input" value={editDraft.case_type} onChange={(e) => setEditDraft({ ...editDraft, case_type: e.target.value as any })}>
           <option value="NEW_HIRE">Nhân sự mới</option>
@@ -242,13 +247,13 @@ export function PhysicianLicenseClient({
       ) : CASE_LABEL[r.case_type],
     },
     {
-      key: "deadline", label: "Hạn đăng ký",
+      key: "deadline", label: "Hạn đăng ký", exportValue: (r) => formatDate(r.deadline),
       render: (r) => isEditing(r) && editDraft
         ? <VnDateInput className="input" value={editDraft.effective_date} onChange={(e) => setEditDraft({ ...editDraft, effective_date: e.target.value })} />
         : formatDate(r.deadline),
     },
     {
-      key: "status", label: "Trạng thái",
+      key: "status", label: "Trạng thái", exportValue: (r) => r.status === "REGISTERED" ? "Đã đăng ký" : r.deadline < now ? "Quá hạn" : "Chưa đăng ký",
       render: (r) => {
         if (isEditing(r)) return "-";
         const overdue = r.status === "PENDING" && r.deadline < now;
@@ -263,12 +268,12 @@ export function PhysicianLicenseClient({
     ...(canManage ? [{
       key: "actions", label: "Thao tác",
       render: (r: Registration) => isEditing(r) ? (
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        <div className="practice-row-actions">
           <button className="button primary small" disabled={busy} onClick={() => void saveEdit(r)}>Lưu</button>
           <button className="button tertiary small" disabled={busy} onClick={() => { setEditingId(null); setEditDraft(null); }}>Huỷ</button>
         </div>
       ) : r.status === "PENDING" ? (
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        <div className="practice-row-actions">
           <button className="button primary small" onClick={() => void markRegistered(r)}>Đánh dấu đã đăng ký</button>
           <button className="button tertiary small" onClick={() => startEdit(r)}>Sửa</button>
           <button className="button tertiary small" onClick={() => void removeRegistration(r)}>Xoá</button>
@@ -278,96 +283,42 @@ export function PhysicianLicenseClient({
   ];
 
   return (
-    <div className="physician-license-overview mobile-module-redesign">
-      <div className="pl-overview-kpis"><div><small>Tổng hồ sơ</small><strong>{registrations.length}</strong></div><div><small>Chưa đăng ký</small><strong>{registrations.filter((r) => r.status === "PENDING").length}</strong></div><div><small>Quá hạn</small><strong>{registrations.filter((r) => r.status === "PENDING" && r.deadline < today()).length}</strong></div></div>
+    <div className="physician-license-overview practice-management-body">
+      <PracticeManagementStyles />
+      <PracticeKpis items={[
+        {label:"Tổng hồ sơ",value:registrations.length,tone:"blue"},
+        {label:"Chưa đăng ký",value:registrations.filter(r=>r.status==="PENDING").length,tone:"amber"},
+        {label:"Quá hạn",value:registrations.filter(r=>r.status==="PENDING"&&r.deadline<now).length,tone:"red"},
+      ]}/>
       {canManage && <PracticeImportPanel kind="registrations" departments={departments} onImported={rows=>setRegistrations(prev=>[...rows as Registration[],...prev])} />}
-      {canManage ? (
-        <section className="panel">
-          <div className="panel-title">
-            <div>
-              <h2>Khai báo đăng ký hành nghề</h2>
-              <p>Hạn tự tính: GĐTT/Trưởng khoa 14 ngày, Bác sĩ 60 ngày kể từ ngày hiệu lực; luân chuyển nội bộ phải đăng ký trước 10 ngày.</p>
-            </div>
-          </div>
-          <button type="button" className="button secondary pl-create-toggle" aria-expanded={showCreate} onClick={() => setShowCreate((v) => !v)}>{showCreate ? "Thu gọn biểu mẫu" : "+ Khai báo hồ sơ mới"}</button>
-          <div className={showCreate ? "pl-form mobile-collapsible-form is-open" : "pl-form mobile-collapsible-form"}>
-            <input className="input" placeholder="Tên bác sĩ..." value={physicianName} onChange={(e) => setPhysicianName(e.target.value)} />
-            <div className="pl-form-row">
-              <select className="input" value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} disabled={!departments.length}>
-                <option value="">{departments.length ? "- Chọn khoa/phòng -" : "- Chưa có khoa/phòng nào -"}</option>
-                {departments.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
-              <input className="input" placeholder="Mã nhân viên (tùy chọn)" value={physicianCode} onChange={(e) => setPhysicianCode(e.target.value)} />
-            </div>
-            <div className="pl-form-row">
-              <select className="input" value={roleType} onChange={(e) => setRoleType(e.target.value as any)}>
-                <option value="BS">Bác sĩ</option>
-                <option value="GDTT_TK">GĐTT / Trưởng khoa</option>
-              </select>
-              <select className="input" value={caseType} onChange={(e) => setCaseType(e.target.value as any)}>
-                <option value="NEW_HIRE">Nhân sự mới</option>
-                <option value="INTERNAL_TRANSFER">Luân chuyển nội bộ</option>
-              </select>
-              <VnDateInput className="input" value={effectiveDate} onChange={(e) => setEffectiveDate(e.target.value)} />
-            </div>
-            {credentials.length ? (
-              <select className="input" value={credentialId} onChange={(e) => setCredentialId(e.target.value)} aria-label="Hồ sơ năng lực hành nghề liên kết">
-                <option value="">- Chưa liên kết hồ sơ năng lực hành nghề -</option>
-                {credentials.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.full_name}
-                  </option>
-                ))}
-              </select>
-            ) : null}
-            {error ? <div className="alert error">{error}</div> : null}
-            <button className="button primary" disabled={busy || !physicianName.trim() || !effectiveDate || !departmentId} onClick={() => void submit()}>
-              Khai báo
-            </button>
-          </div>
-        </section>
-      ) : null}
-
-      <section className="panel">
-        <div className="panel-title">
-          <h2>Danh sách theo dõi</h2>
-          <label className="inline-check">
-            <input type="checkbox" checked={onlyPending} onChange={(e) => setOnlyPending(e.target.checked)} /> Chỉ hiện chưa đăng ký
-          </label>
-        </div>
-        <input className="input pl-search" aria-label="Tìm bác sĩ" placeholder="Tìm bác sĩ, mã nhân viên, khoa/phòng..." value={search} onChange={(e) => setSearch(e.target.value)} />
-        <DataTable
-          rows={visible}
-          rowKey={(r) => r.id}
-          emptyText="Không có bản ghi nào."
-          columns={physicianColumns}
-        />
+      <section className="panel practice-list">
+        <PracticeListToolbar title="Danh sách theo dõi" search={search} onSearch={setSearch} placeholder="Tìm bác sĩ, mã nhân viên, khoa/phòng..." onCreate={canManage?()=>{setError("");setShowCreate(true)}:undefined}>
+          <label className="inline-check"><input type="checkbox" checked={onlyPending} onChange={e=>setOnlyPending(e.target.checked)}/> Chỉ hiện chưa đăng ký</label>
+        </PracticeListToolbar>
+        {!showCreate&&error?<div className="alert error" role="alert">{error}</div>:null}
+        <DataTable rows={visible} rowKey={r=>r.id} emptyText="Không có bản ghi nào." columns={physicianColumns} exportName="theo-doi-dang-ky-hanh-nghe" pageSize={50}/>
       </section>
-      <style jsx>{`
-        .physician-license-overview {
-          display: grid;
-          gap: 16px;
-        }
-        .pl-form {
-          display: grid;
-          gap: 8px;
-          padding: 0 12px 12px;
-        }
-        .pl-form-row {
-          display: grid;
-          grid-template-columns: 1fr 1fr 1fr;
-          gap: 8px;
-        }
-        @media (max-width: 760px) {
-          .pl-form-row {
-            grid-template-columns: 1fr;
-          }
-        }
-      `}</style>
+      {canManage&&showCreate&&<div className="modal-backdrop">
+        <form className="modal-card" onSubmit={e=>{e.preventDefault();void submit()}}>
+          <div className="modal-head"><h2>Khai báo đăng ký hành nghề</h2><button type="button" className="icon-button" aria-label="Đóng" disabled={busy} onClick={()=>setShowCreate(false)}><Icon name="x"/></button></div>
+          <div className="modal-body">
+            <p className="scope-note">Hạn tự tính: GĐTT/Trưởng khoa 14 ngày, Bác sĩ 60 ngày kể từ ngày hiệu lực; luân chuyển nội bộ trước 10 ngày.</p>
+            <div className="form-stack">
+              <div className="form-grid two">
+                <label className="span-2">Tên bác sĩ *<input required value={physicianName} onChange={e=>setPhysicianName(e.target.value)}/></label>
+                <label>Khoa/Phòng *<select required value={departmentId} onChange={e=>setDepartmentId(e.target.value)} disabled={!departments.length}><option value="">Chọn khoa/phòng</option>{departments.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
+                <label>Mã nhân viên<input value={physicianCode} onChange={e=>setPhysicianCode(e.target.value)}/></label>
+                <label>Vai trò<select value={roleType} onChange={e=>setRoleType(e.target.value as "BS"|"GDTT_TK")}><option value="BS">Bác sĩ</option><option value="GDTT_TK">GĐTT / Trưởng khoa</option></select></label>
+                <label>Trường hợp<select value={caseType} onChange={e=>setCaseType(e.target.value as "NEW_HIRE"|"INTERNAL_TRANSFER")}><option value="NEW_HIRE">Nhân sự mới</option><option value="INTERNAL_TRANSFER">Luân chuyển nội bộ</option></select></label>
+                <label>Ngày hiệu lực *<VnDateInput value={effectiveDate} onChange={e=>setEffectiveDate(e.target.value)}/></label>
+                {credentials.length>0&&<label className="span-2">Hồ sơ năng lực hành nghề liên kết<select value={credentialId} onChange={e=>setCredentialId(e.target.value)}><option value="">Chưa liên kết</option>{credentials.map(c=><option key={c.id} value={c.id}>{c.full_name}</option>)}</select></label>}
+              </div>
+              {error&&<div className="alert error" role="alert">{error}</div>}
+            </div>
+          </div>
+          <div className="modal-footer"><button type="button" className="button secondary" disabled={busy} onClick={()=>setShowCreate(false)}>Huỷ</button><button type="submit" className="button primary" disabled={busy||!physicianName.trim()||!effectiveDate||!departmentId}>Lưu hồ sơ</button></div>
+        </form>
+      </div>}
     </div>
   );
 }
