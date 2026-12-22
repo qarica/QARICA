@@ -16,12 +16,12 @@ export default async function DocumentPublicationsPage({ searchParams }: { searc
   const canManage = hasPermission(user, "document_publication.manage");
   const supabase = await createClient();
 
-  const [departmentsRes, documentsRes, staffRes, statsRes, publishedRes] = await Promise.all([
+  const [departmentsRes, documentsRes, staffRes, statsRes, publishedRes, activeRes] = await Promise.all([
     supabase.from("departments").select("id,name").eq("is_active", true).order("name"),
     supabase
       .from("document_publications")
       .select(
-        "id,title,document_type,drafting_department_id,requested_by_name,reason,version_label,stage,stage_due_date,current_owner_label,document_code,effective_date,review_date,dissemination_type,file_name,created_at,request_type,target_document_id,retracted_at",
+        "id,title,document_type,drafting_department_id,requested_by_name,reason,version_label,stage,stage_due_date,current_owner_label,document_code,effective_date,review_date,dissemination_type,file_name,created_at,request_type,target_document_id,retracted_at,created_by",
       )
       .order("created_at", { ascending: false })
       .limit(300),
@@ -37,14 +37,20 @@ export default async function DocumentPublicationsPage({ searchParams }: { searc
     supabase
       .from("document_publications")
       .select(
-        "id,title,document_type,drafting_department_id,requested_by_name,reason,version_label,stage,stage_due_date,current_owner_label,document_code,effective_date,review_date,dissemination_type,file_name,created_at,request_type,target_document_id,retracted_at",
+        "id,title,document_type,drafting_department_id,requested_by_name,reason,version_label,stage,stage_due_date,current_owner_label,document_code,effective_date,review_date,dissemination_type,file_name,created_at,request_type,target_document_id,retracted_at,created_by",
       )
       .eq("stage", "PUBLISHED")
       .order("created_at", { ascending: false })
       .limit(5000),
+    // Yêu cầu đang xử lý không được ẩn chỉ vì có nhiều văn bản đã ban hành mới hơn.
+    supabase.from("document_publications")
+      .select("id,title,document_type,drafting_department_id,requested_by_name,reason,version_label,stage,stage_due_date,current_owner_label,document_code,effective_date,review_date,dissemination_type,file_name,created_at,request_type,target_document_id,retracted_at,created_by")
+      .not("stage", "in", "(PUBLISHED,RETRACTED)")
+      .order("stage_due_date", { ascending: true })
+      .limit(5000),
   ]);
   const docById = new Map<string, unknown>();
-  for (const d of [...(documentsRes.data ?? []), ...(publishedRes.data ?? [])] as Array<{ id: string }>) if (!docById.has(d.id)) docById.set(d.id, d);
+  for (const d of [...(documentsRes.data ?? []), ...(publishedRes.data ?? []), ...(activeRes.data ?? [])] as Array<{ id: string }>) if (!docById.has(d.id)) docById.set(d.id, d);
   const mergedDocuments = [...docById.values()] as Array<{ created_at?: string | null }>;
   mergedDocuments.sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
 
@@ -75,6 +81,7 @@ export default async function DocumentPublicationsPage({ searchParams }: { searc
         initialStatsRows={(statsRes.data ?? []) as any}
         kpiBase={kpiBase}
         canManage={canManage}
+        currentUserId={user.id}
       />
     </div>
   );
