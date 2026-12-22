@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizePracticeDate, parsePracticeWorkbook, practiceHeaders, validatePracticeRows } from "./practice-import";
+import { normalizePracticeDate, parsePracticeWorkbook, practiceHeaders, validatePracticeRows, validateUnifiedPracticeRows } from "./practice-import";
 
 const departments=[{id:"d1",name:"Khoa Nội"}];
 const row={line:2,values:{physician_name:"Bác sĩ A",physician_code:"001",department:"Khoa Nội",role_type:"BS",case_type:"NEW_HIRE",effective_date:"01/01/2027"}};
@@ -36,5 +36,30 @@ describe("Excel hành nghề",()=>{
     expect(result.inserts[0]).toMatchObject({license_number:"001",national_id:"012345678901",decision_status:"CHUA_SOAN"});
     expect(validatePracticeRows("credentials",[{...cred,values:{...cred.values,decision_status:"DA_KY"}}],departments,[]).preview[0].status).toBe("error");
     expect(validatePracticeRows("credentials",[cred],departments,result.inserts).preview[0].status).toBe("duplicate");
+  });
+});
+
+describe("Một dòng nhân sự và đăng ký",()=>{
+  const data={line:2,values:{full_name:"Bác sĩ A",license_number:"001",department:"Khoa Nội",role_type:"BS",case_type:"NEW_HIRE",effective_date:"01/01/2027"}};
+  it("hợp nhất nhân sự và đăng ký trong một bundle, tính hạn tự động",()=>{
+    const r=validateUnifiedPracticeRows([data],departments,[],[]);
+    expect(r.bundles[0]).toMatchObject({credential:{full_name:"Bác sĩ A",license_number:"001"},registration:{department_id:"d1",deadline:"2027-03-02",status:"PENDING"}});
+    expect(practiceHeaders("unified").filter(h=>h==="Họ và tên")).toHaveLength(1);
+    expect(practiceHeaders("unified")).toContain("Ngày hiệu lực đăng ký");
+  });
+  it("giữ ID hồ sơ hiện có, không ghi đè hồ sơ và không lặp đăng ký",()=>{
+    const existing=[{id:"person",full_name:"Bác sĩ A",license_number:"001"}];
+    const r=validateUnifiedPracticeRows([data],departments,existing,[]);
+    expect(r.bundles[0].credential_id).toBe("person");expect(r.bundles[0].credential).toBeUndefined();
+    expect(validateUnifiedPracticeRows([data],departments,existing,[{credential_id:"person",department_id:"d1",effective_date:"2027-01-01"}]).bundles).toHaveLength(0);
+  });
+  it("không tự liên kết người trùng tên khác giấy phép; cho phép chỉ nhập nhân sự",()=>{
+    expect(validateUnifiedPracticeRows([data],departments,[{id:"other",full_name:"Bác sĩ A",license_number:"002"}],[]).bundles).toHaveLength(0);
+    const only=validateUnifiedPracticeRows([{line:2,values:{full_name:"Bác sĩ B"}}],departments,[],[]);
+    expect(only.bundles[0].registration).toBeUndefined();
+  });
+  it("không import nếu thiếu thông tin đăng ký, hoặc khai báo hoàn tất ngày tương lai",()=>{
+    expect(validateUnifiedPracticeRows([{...data,values:{...data.values,effective_date:""}}],departments,[],[]).preview[0].status).toBe("error");
+    expect(validateUnifiedPracticeRows([{...data,values:{...data.values,registration_date:"2099-01-01"}}],departments,[],[]).preview[0].status).toBe("error");
   });
 });
