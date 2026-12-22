@@ -44,6 +44,7 @@ type DocumentPublication = {
   dissemination_type: DisseminationType | null;
   file_name: string | null;
   created_at: string;
+  created_by: string;
   request_type: DocumentPublicationRequestType;
   target_document_id: string | null;
   retracted_at: string | null;
@@ -78,6 +79,7 @@ export function DocumentPublicationsClient({
   initialStatsRows,
   kpiBase,
   canManage,
+  currentUserId,
   attention,
 }: {
   departments: Department[];
@@ -86,6 +88,7 @@ export function DocumentPublicationsClient({
   initialStatsRows: StatsRow[];
   kpiBase: KpiBase;
   canManage: boolean;
+  currentUserId: string;
   // Bộ lọc từ thanh "Cần xử lý": văn bản đang xử lý quá hạn bước / văn bản đã phát hành quá hạn rà soát.
   attention?: "stage_overdue" | "review_overdue";
 }) {
@@ -123,6 +126,9 @@ export function DocumentPublicationsClient({
   const [targetMenuOpen, setTargetMenuOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState("");
+  const [deleteNotice, setDeleteNotice] = useState("");
   const [publishingId, setPublishingId] = useState<string | null>(null);
   const [documentCode, setDocumentCode] = useState("");
   const [effectiveDate, setEffectiveDate] = useState("");
@@ -449,21 +455,34 @@ export function DocumentPublicationsClient({
     setDisseminationType(DISSEMINATION_TYPES[0]);
   }
 
+  const canDeleteRequest = (doc: DocumentPublication) =>
+    doc.stage === "REQUESTED" && (canManage || doc.created_by === currentUserId);
+
   async function removeDocument(doc: DocumentPublication) {
-    if (!window.confirm(`Xoá đề nghị "${doc.title}"? Không thể hoàn tác.`)) return;
-    setError("");
-    const res = await fetch(`/api/document-publications/${doc.id}`, { method: "DELETE" });
-    const body = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      setError(body.error || "Không xoá được.");
-      return;
+    if (!canDeleteRequest(doc) || deletingId) return;
+    if (!window.confirm(`Xóa yêu cầu "${doc.title}"? Thao tác không thể hoàn tác. Văn bản đã phát hành không bị xóa.`)) return;
+    setDeletingId(doc.id);
+    setDeleteError("");
+    setDeleteNotice("");
+    try {
+      const res = await fetch(`/api/document-publications/${doc.id}`, { method: "DELETE" });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setDeleteError(body.error || "Không xóa được yêu cầu.");
+        return;
+      }
+      setDocuments((v) => v.filter((d) => d.id !== doc.id));
+      setStatsRows((v) => {
+        const idx = v.findIndex((row) => row.drafting_department_id === doc.drafting_department_id && row.document_type === doc.document_type);
+        if (idx === -1) return v;
+        return [...v.slice(0, idx), ...v.slice(idx + 1)];
+      });
+      setDeleteNotice("Đã xóa yêu cầu.");
+    } catch {
+      setDeleteError("Không kết nối được máy chủ. Vui lòng tải lại trang trước khi thử lại.");
+    } finally {
+      setDeletingId(null);
     }
-    setDocuments((v) => v.filter((d) => d.id !== doc.id));
-    setStatsRows((v) => {
-      const idx = v.findIndex((row) => row.drafting_department_id === doc.drafting_department_id && row.document_type === doc.document_type);
-      if (idx === -1) return v;
-      return [...v.slice(0, idx), ...v.slice(idx + 1)];
-    });
   }
 
   function startPublish(doc: DocumentPublication) {
@@ -891,9 +910,11 @@ export function DocumentPublicationsClient({
 
       <section className="panel">
         <div className="panel-title">
-          <h2><span className="dp-section-icon"><Icon name="clipboard-check" size={15} /></span>Đang xử lý</h2>
+          <div><h2><span className="dp-section-icon"><Icon name="clipboard-check" size={15} /></span>Đang xử lý</h2><p>Có thể xóa yêu cầu tạo nhầm khi còn ở bước Đề nghị.</p></div>
         </div>
         <div className="mobile-workflow-filters"><input className="input" aria-label="Tìm văn bản" placeholder="Tìm tên văn bản đang xử lý..." value={listQuery} onChange={(e) => setListQuery(e.target.value)} /></div>
+        {deleteError ? <div className="alert error" role="alert">{deleteError}</div> : null}
+        {deleteNotice ? <p role="status">{deleteNotice}</p> : null}
         <div className="work-list">
           {inProgress.filter((d) => attention !== "stage_overdue" || (!!d.stage_due_date && d.stage_due_date.slice(0, 10) < today)).filter((d) => !deferredListQuery.trim() || d.title.toLocaleLowerCase("vi").includes(deferredListQuery.trim().toLocaleLowerCase("vi"))).map((d) => {
             const overdue = !!d.stage_due_date && d.stage_due_date < today;
@@ -969,10 +990,11 @@ export function DocumentPublicationsClient({
                     </div>
                   ) : null}
                 </div>
-                {canManage && publishingId !== d.id && editingId !== d.id ? (
+                {(canManage || canDeleteRequest(d)) && publishingId !== d.id && editingId !== d.id ? (
                   <div className="dp-actions">
+                    {canManage ? <>
                     {d.request_type === "RETRACT" ? (
-                      <button className="button primary small" onClick={() => void confirmRetract(d)}>
+                      <button className="button primary small" disabled={deletingId !== null} onClick={() => void confirmRetract(d)}>
                         Xác nhận thu hồi
                       </button>
                     ) : d.stage === "APPROVING" ? (
@@ -980,16 +1002,17 @@ export function DocumentPublicationsClient({
                         Phát hành
                       </button>
                     ) : (
-                      <button className="button secondary small" onClick={() => void advance(d)}>
+                      <button className="button secondary small" disabled={deletingId !== null} onClick={() => void advance(d)}>
                         Chuyển bước: {STAGE_LABEL[d.stage]} → tiếp theo
                       </button>
                     )}
-                    <button className="button tertiary small" onClick={() => startEdit(d)}>
+                    <button className="button tertiary small" disabled={deletingId !== null} onClick={() => startEdit(d)}>
                       Sửa
                     </button>
-                    {d.stage === "REQUESTED" ? (
-                      <button className="button tertiary small" onClick={() => void removeDocument(d)}>
-                        Xoá
+                    </> : null}
+                    {canDeleteRequest(d) ? (
+                      <button type="button" className="button danger small" disabled={deletingId !== null} onClick={() => void removeDocument(d)}>
+                        {deletingId === d.id ? "Đang xóa..." : "Xóa yêu cầu"}
                       </button>
                     ) : null}
                   </div>

@@ -6,7 +6,7 @@ import type { DocumentPublicationRequestType } from "@/lib/document-publication-
 import { addDaysISO, createTrainingForDocument, recordDocumentVersion, REVIEW_CYCLE_DAYS, archiveCurrentVersionFile } from "@/lib/document-publication-server";
 
 const SELECT_COLUMNS =
-  "id,title,document_type,drafting_department_id,requested_by_name,reason,version_label,stage,stage_due_date,current_owner_label,document_code,effective_date,review_date,dissemination_type,file_name,created_at,request_type,target_document_id,retracted_at";
+  "id,title,document_type,drafting_department_id,requested_by_name,reason,version_label,stage,stage_due_date,current_owner_label,document_code,effective_date,review_date,dissemination_type,file_name,created_at,request_type,target_document_id,retracted_at,created_by";
 
 // Sửa thông tin 1 văn bản đã tạo - chữa lỗi gõ nhầm tên/đơn vị soạn thảo/
 // người đề nghị/lý do ở mọi bước ("xoá rồi tạo lại" không áp dụng được cho
@@ -219,7 +219,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 // đây là bước duy nhất chưa ai đầu tư công sức kiểm soát/góp ý/phê duyệt; từ
 // DRAFTING trở đi phải tiếp tục đi hết quy trình, không xoá ngang được.
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiPermission("document_publication.manage");
+  const auth = await requireApiPermission("document_publication.view");
   if (!auth.ok) return auth.response;
   const { id } = await params;
   const admin = createAdminClient();
@@ -229,16 +229,24 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
 
   const { data: current, error: currentError } = await admin
     .from("document_publications")
-    .select("id,title,stage")
+    .select("id,title,stage,created_by,request_type,target_document_id,file_path")
     .eq("id", id)
     .eq("organization_id", organizationId)
     .maybeSingle();
   if (currentError) return NextResponse.json({ error: currentError.message }, { status: 400 });
   if (!current) return NextResponse.json({ error: "Không tìm thấy văn bản." }, { status: 404 });
+  if (current.created_by !== auth.user.id) {
+    const { data: canManage, error: permissionError } = await auth.supabase.rpc("has_permission", { p_permission_code: "document_publication.manage" });
+    if (permissionError) return NextResponse.json({ error: "Không kiểm tra được quyền xóa yêu cầu." }, { status: 500 });
+    if (!canManage) return NextResponse.json({ error: "Bạn chỉ được xóa yêu cầu do mình tạo." }, { status: 403 });
+  }
   if (current.stage !== "REQUESTED") return NextResponse.json({ error: "Chỉ xoá được văn bản còn ở bước Đề nghị." }, { status: 400 });
 
-  const { error } = await admin.from("document_publications").delete().eq("id", id).eq("organization_id", organizationId);
+  if (current.file_path) return NextResponse.json({ error: "Yêu cầu đã có tệp đính kèm, cần xử lý tệp trước khi xóa." }, { status: 409 });
+  const { data: deleted, error } = await admin.from("document_publications").delete().eq("id", id).eq("organization_id", organizationId).eq("stage", "REQUESTED").is("file_path", null).select("id").maybeSingle();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+
+  if (!deleted) return NextResponse.json({ error: "Yêu cầu đã thay đổi. Vui lòng tải lại trang." }, { status: 409 });
 
   const { error: auditError } = await admin.from("audit_logs").insert({
     actor_user_id: auth.user.id,
