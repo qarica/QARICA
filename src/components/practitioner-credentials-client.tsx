@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { DataTable, type DataTableColumn } from "@/components/data-table";
 import { Icon } from "@/components/icon";
 import { buildAssignmentDecisionDraft } from "@/lib/practitioner-credentials";
 
 import { PracticeKpis, PracticeListToolbar, PracticeManagementStyles } from "@/components/practice-management-ui";
+import { PhysicianLicenseClient, type Registration } from "@/components/physician-license-client";
 import { PracticeImportPanel } from "@/components/practice-import-panel";
 import { VnDateInput } from "@/components/vn-date-input";
 type Department = { id: string; name: string };
@@ -145,8 +146,33 @@ function expiryTone(dateStr: string | null): "muted" | "warning" | "danger" | "s
 
 const DOC_DRAFT_EMPTY = { document_type: "CERTIFICATE" as DocumentType, title: "", specialization: "", document_no: "", issued_at: "", issued_by: "", note: "" };
 
-export function PractitionerCredentialsClient({ departments, initialCredentials, canManage, expiringWithinDays, initialSearch = "", canViewTechniques = false }: { departments: Department[]; initialCredentials: Credential[]; canManage: boolean; expiringWithinDays?: number; initialSearch?: string; canViewTechniques?: boolean }) {
+export function PractitionerCredentialsClient({ departments, initialCredentials, canManage, expiringWithinDays, initialSearch = "", canViewTechniques = false, registrationAccess }: { departments: Department[]; initialCredentials: Credential[]; canManage: boolean; expiringWithinDays?: number; initialSearch?: string; canViewTechniques?: boolean; registrationAccess?: { entries: Registration[]; canManage: boolean; attention?: "overdue" | "soon"; openAll?: boolean } }) {
   const router = useRouter();
+  const [registrationPanel, setRegistrationPanel] = useState<string | null>(registrationAccess?.openAll ? "all" : null);
+  const registrationRef = useRef<HTMLDivElement>(null);
+  const registrationEntries = registrationAccess?.entries ?? [];
+  const registrationToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
+  const registrationByCredential = useMemo(() => {
+    const map = new Map<string, Registration[]>();
+    for (const r of registrationAccess?.entries ?? []) {
+      if (r.credential_id) map.set(r.credential_id, [...(map.get(r.credential_id) ?? []), r]);
+    }
+    return map;
+  }, [registrationAccess?.entries]);
+  function openRegistration(id: string) {
+    setRegistrationPanel(id);
+    requestAnimationFrame(() => registrationRef.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
+  }
+  function registrationSummary(id: string) {
+    const linked = registrationByCredential.get(id) ?? [];
+    const pending = linked.filter(r => r.status === "PENDING");
+    if (pending.some(r => r.deadline < registrationToday)) return { label: "Quá hạn", tone: "danger" };
+    if (pending.length) return { label: "Chờ đăng ký", tone: "warning" };
+    if (linked.some(r => r.status === "REGISTERED")) return { label: "Đã ghi nhận đăng ký", tone: "success" };
+    return { label: "Chưa thấy khai báo", tone: "muted" };
+  }
+  const selectedCredential = initialCredentials.find(c => c.id === registrationPanel);
+
   const [search, setSearch] = useState(initialSearch);
   const [form, setForm] = useState<Form | null>(null);
   const [busy, setBusy] = useState(false);
@@ -359,6 +385,10 @@ export function PractitionerCredentialsClient({ departments, initialCredentials,
     { key: "practice", detail: true, label: "Tình trạng hành nghề", exportValue: (c) => c.practice_status_note || "", render: (c) => c.practice_status_note || "-" },
     { key: "expiry", label: "Hạn GPHN/CME", kind: "code", sortValue: (c) => c.license_expiry_date, exportValue: (c) => dmy(c.license_expiry_date), render: (c) => (c.license_expiry_date ? <span className={`status-badge ${expiryTone(c.license_expiry_date)}`}>{dmy(c.license_expiry_date)}</span> : "-") },
     { key: "notes", detail: true, label: "Ghi chú", exportValue: (c) => c.notes || "", render: (c) => c.notes || "-" },
+    ...(registrationAccess ? [{
+      key: "registration", label: "Đăng ký hành nghề", exportValue: (c: Credential) => registrationSummary(c.id).label,
+      render: (c: Credential) => <button type="button" className="button tertiary small" onClick={() => openRegistration(c.id)}><span className={`status-badge ${registrationSummary(c.id).tone}`}>{registrationSummary(c.id).label}</span></button>,
+    }] : []),
     { key: "actions", label: "Thao tác", render: (c) => <div className="practice-row-actions">
       <button className="button tertiary small" onClick={() => { setDecisionFor(c); setCopied(false); }}><Icon name="file-text" size={15} /> Soạn QĐ</button>
       {canViewTechniques && <Link className="button tertiary small" href={`/technique-catalog/phan-quyen?credential=${c.id}`}><Icon name="list-checks" size={15} /> Kỹ thuật được cấp</Link>}
@@ -374,17 +404,48 @@ export function PractitionerCredentialsClient({ departments, initialCredentials,
         {label:"Tổng hồ sơ",value:initialCredentials.length,tone:"blue"},
         {label:"Sắp hết hạn (60 ngày)",value:initialCredentials.filter(c=>expiryTone(c.license_expiry_date)==="warning").length,tone:"amber"},
         {label:"Đã hết hạn",value:initialCredentials.filter(c=>expiryTone(c.license_expiry_date)==="danger").length,tone:"red"},
+        ...(registrationAccess ? [
+          {label:"Chờ đăng ký",value:registrationEntries.filter(r=>r.status==="PENDING").length,tone:"amber" as const},
+          {label:"Quá hạn đăng ký",value:registrationEntries.filter(r=>r.status==="PENDING"&&r.deadline<registrationToday).length,tone:"red" as const},
+        ] : []),
       ]}/>
-      {canManage && <PracticeImportPanel kind="credentials" departments={departments} onImported={()=>router.refresh()} />}
+      {(canManage || registrationAccess?.canManage) && <PracticeImportPanel kind={canManage?"credentials":"registrations"} allowBoth={canManage && !!registrationAccess?.canManage} departments={departments} onImported={()=>router.refresh()} />}
+      {registrationAccess && <section className="panel" style={{padding:12}}>
+        <div className="practice-row-actions">
+          <button type="button" className="button secondary" onClick={()=>openRegistration("all")}>Theo dõi đăng ký ({registrationEntries.length})</button>
+          <button type="button" className="button secondary" onClick={()=>openRegistration("unlinked")}>Chưa liên kết hồ sơ ({registrationEntries.filter(r=>!r.credential_id).length})</button>
+        </div>
+      </section>}
+      {registrationAccess && registrationPanel && <div ref={registrationRef} style={{scrollMarginTop:100,minWidth:0}}>
+        <section className="panel" style={{padding:12,marginBottom:8}}>
+          <div className="practice-row-actions">
+            <strong>{selectedCredential ? `Đăng ký: ${selectedCredential.full_name}` : registrationPanel === "unlinked" ? "Đăng ký chưa liên kết hồ sơ" : "Theo dõi đăng ký hành nghề"}</strong>
+            <button type="button" className="button tertiary" onClick={()=>setRegistrationPanel(null)}>Đóng</button>
+          </div>
+        </section>
+        <PhysicianLicenseClient
+          key={`${registrationPanel}:${registrationEntries.map(r=>[r.id,r.credential_id,r.status,r.deadline,r.department_id].join(":")).join("|")}`}
+          embedded
+          departments={departments}
+          initialRegistrations={registrationEntries}
+          credentials={initialCredentials.map(c=>({id:c.id,full_name:c.full_name}))}
+          canManage={registrationAccess.canManage}
+          attention={registrationPanel==="all"?registrationAccess.attention:undefined}
+          scope={registrationPanel==="all"?undefined:registrationPanel==="unlinked"?null:registrationPanel}
+          selectedCredential={selectedCredential}
+          onChanged={()=>router.refresh()}
+        />
+      </div>}
+
       <section className="panel practitioner-credentials-panel practice-list">
-        <PracticeListToolbar title="Danh sách hồ sơ năng lực" search={search} onSearch={setSearch} placeholder="Tìm tên, khoa/phòng, chức danh, GPHN/CCHN..." onCreate={canManage?()=>{setForm({...EMPTY});setMessage(null)}:undefined}/>
+        <PracticeListToolbar title="Danh sách nhân sự hành nghề" search={search} onSearch={setSearch} placeholder="Tìm tên, khoa/phòng, chức danh, GPHN/CCHN..." onCreate={canManage?()=>{setForm({...EMPTY});setMessage(null)}:undefined}/>
         {/* Bảng chỉ giữ cột chính; các cột còn lại hiện ở dòng Chi tiết (bấm dưới tên) và vẫn có đủ trong file Excel xuất ra. */}
         <DataTable<Credential>
           columns={columns}
           rows={rows}
           rowKey={(c) => c.id}
           pageSize={50}
-          exportName="ho-so-nang-luc-hanh-nghe"
+          exportName="danh-sach-nhan-su-hanh-nghe"
           expandedRow={(c) => openId === c.id ? <dl className="pc-detail">{columns.filter((x) => x.detail).map((x) => <div key={x.key}><dt>{x.label}</dt><dd>{x.render(c)}</dd></div>)}</dl> : null}
           emptyText="Chưa có hồ sơ năng lực hành nghề nào phù hợp."
         />
