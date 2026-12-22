@@ -24,6 +24,12 @@ describe("Audit lâm sàng UMC responsive UI", () => {
     expect(importer).toContain("inline-check hsba-inline-check");
     expect(css).toContain(".hsba-excel-label.umc-xlsx{width:auto!important");
   });
+  it("keeps checklist cards content-aligned and status badges at intrinsic height", () => {
+    expect(css).toContain(".hsba-tpl-card{display:grid;align-content:start;");
+    expect(css).toContain(".hsba-tpl-meta{display:flex;align-items:center;");
+    expect(css).toContain(".hsba-tpl-meta>.status-badge{align-self:center;align-items:center;flex:0 0 auto;max-width:100%;height:auto;");
+    expect(css).toContain(".hsba-tpl-card>strong,.workspace-app .hsba-tpl-card>.muted{min-width:0;overflow-wrap:anywhere}");
+  });
   it("uses the shared header, KPI cards and checkbox style on morbidity reports", () => {
     const morbidity = read("src/components/hsba-morbidity-client.tsx");
     expect(morbidity).toContain('<PageHeader title="Mô hình bệnh tật"');
