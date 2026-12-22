@@ -39,11 +39,11 @@ export default async function PhysicianLicensePage({ searchParams }: { searchPar
   ]);
 
   return (
-    <div className="page-stack physician-license-page">
+    <div className="page-stack physician-license-page practice-management-page">
       <PageHeader
-        title="Theo dõi hành nghề bác sĩ"
-        description="Theo dõi hạn đăng ký hành nghề trên cổng SYT/BHYT cho từng bác sĩ - tránh xuất toán BHYT do sai/thiếu chứng chỉ hành nghề."
-        icon="list-checks"
+        title="Quản lý hành nghề"
+        description="Theo dõi đăng ký, hồ sơ năng lực và phạm vi hành nghề của nhân viên y tế."
+        icon="badge-check"
       />
       <NavGroupBar group="physician-license" active="/physician-license" ariaLabel="Luồng việc Quản lý hành nghề" emptyText="Không có hồ sơ hành nghề nào cần xử lý gấp." />
       {filter ? <div className="scope-note">Đang lọc: <strong>{FILTER_LABEL[filter]}</strong> · <Link className="table-link" href="/physician-license">Bỏ lọc</Link></div> : null}
