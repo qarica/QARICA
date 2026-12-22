@@ -142,12 +142,12 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
   // hành nghề") thay vì 2 nhóm cấp 1 tách rời - 2 bảng dữ liệu đứng sau vẫn
   // tách biệt hoàn toàn (quyết định tường minh trước đó), đây chỉ là gộp ở
   // tầng điều hướng/UI.
-  it("gộp THEO DÕI HÀNH NGHỀ và HỒ SƠ NĂNG LỰC HÀNH NGHỀ thành 2 mục con của 1 nhóm QUẢN LÝ HÀNH NGHỀ duy nhất (không còn là 2 nhóm cấp 1 tách rời)", () => {
+  it("một mục Quản lý hành nghề với quyền xem độc lập, không còn hai mục con", () => {
     expect(navigation).not.toContain('id: "practitioner-credentials"');
     const block = groupBlock(navigation, "physician-license");
     expect(block).toContain('label: "Quản lý hành nghề"');
-    expect(block).toContain('{ label: "Theo dõi hạn đăng ký hành nghề", href: "/physician-license", icon: "badge-check", permission: "physician_license.view" }');
-    expect(block).toContain('{ label: "Hồ sơ năng lực hành nghề", href: "/practitioner-credentials", icon: "folder-check", permission: "practitioner_credentials.view" }');
+    expect(block).toContain('{ label: "Quản lý hành nghề", href: "/practitioner-credentials", icon: "badge-check", anyPermissions: ["practitioner_credentials.view", "physician_license.view"] }');
+    expect(block).not.toContain('href: "/physician-license"');
   });
 
   // Yêu cầu tường minh: "Nên gộp 2 menu kiểm soát tài liệu và đào tạo quy
