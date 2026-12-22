@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { callerOrganizationId, requireApiPermission } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { registrationInput } from "@/lib/practice-import";
 
 const SELECT =
   "id,department_id,full_name,date_of_birth,gender,national_id,phone,email,license_type,license_number,license_issued_at,license_issued_by,professional_title,display_title,scope_of_practice,proposed_technique,registration_date,decision_no,decision_signed_at,decision_signed_by,decision_status,decision_file_path,decision_file_name,decision_verified_at,decision_verified_by,practice_status_note,license_expiry_date,notes,created_at,updated_at";
@@ -60,9 +61,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Trạng thái quyết định không hợp lệ. 'Đã ký' chỉ đạt được qua thao tác xác minh có đính kèm file." }, { status: 400 });
   }
 
-  const { data, error } = await admin
-    .from("practitioner_credentials")
-    .insert({
+  const credential = {
       organization_id: organizationId,
       department_id: departmentId,
       full_name: fullName,
@@ -89,7 +88,18 @@ export async function POST(request: Request) {
       notes: cleanOrNull(body.notes),
       created_by: auth.user.id,
       updated_by: auth.user.id,
-    })
+    };
+  if(body.registration){
+    const regAuth=await requireApiPermission("physician_license.manage");
+    if(!regAuth.ok)return regAuth.response;
+    try{
+      const registration=registrationInput(body.registration,departmentId,fullName,body.registration.completed_date||null);
+      const {data,error}=await admin.rpc("save_practice_bundles",{p_org:organizationId,p_actor:auth.user.id,p_rows:[{credential,registration}]});
+      if(error)return NextResponse.json({error:"Không lưu được hồ sơ hợp nhất. Kiểm tra dữ liệu trùng rồi thử lại."},{status:400});
+      return NextResponse.json({ok:true,credential:{id:data?.[0]?.credential_id}});
+    }catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Đăng ký không hợp lệ."},{status:400});}
+  }
+  const {data,error}=await admin.from("practitioner_credentials").insert(credential)
     .select(SELECT)
     .single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
