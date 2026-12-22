@@ -1332,7 +1332,7 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 
 /* Danh mục kỹ thuật: ưu tiên tên đầy đủ, không để bộ tự ép bảng thu nhỏ cột tên
    xuống còn vài ký tự. Khi thiếu chỗ, nút Chi tiết xuống hàng thay vì bóp chữ. */
-.workspace-app .technique-catalog table.tc-catalog-table:not(.umc-cards) :is(th,td).tc-name-col{min-width:260px!important;width:32%;white-space:normal!important;word-break:normal;overflow-wrap:break-word}
+.workspace-app .technique-catalog table.tc-catalog-table:not(.umc-cards) :is(th,td).tc-name-col{min-width:260px!important;width:28%;white-space:normal!important;word-break:normal;overflow-wrap:break-word}
 .workspace-app .technique-catalog .tc-catalog-table .tc-name-row{flex-wrap:wrap;gap:6px 12px;width:100%;align-items:center}
 .workspace-app .technique-catalog .tc-catalog-table .tc-name-row>div{flex:1 1 220px;min-width:0;white-space:normal;word-break:normal;overflow-wrap:break-word}
 .workspace-app .technique-catalog .tc-catalog-table .tc-name-row>button{flex:0 0 auto;margin:0 0 0 auto}
@@ -1343,3 +1343,8 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
   .workspace-app .technique-catalog table.tc-catalog-table.umc-cards .tc-name-row>button{margin-left:0}
   .workspace-app .technique-catalog table.tc-catalog-table.umc-cards .tc-name-row>div{flex-basis:100%}
 }
+
+/* Khoa được duyệt: cân bằng với cột tên, tránh badge hình bầu dục cao do ép chữ. */
+.workspace-app .technique-catalog table.tc-catalog-table:not(.umc-cards) :is(th,td).tc-dept-col{min-width:196px!important;width:21%;white-space:normal!important;word-break:normal}
+.workspace-app .technique-catalog .tc-catalog-table .tc-approved-departments{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;width:100%}
+.workspace-app .technique-catalog .tc-catalog-table .tc-approved-departments .status-badge{display:inline-block;min-width:0;max-width:100%;height:auto;min-height:24px;border-radius:8px;padding:4px 8px;text-align:left;line-height:1.35;white-space:normal!important;word-break:normal;overflow-wrap:break-word}
