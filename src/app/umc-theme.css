@@ -1358,3 +1358,17 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 .workspace-app .technique-catalog table.tc-catalog-table:not(.umc-cards) :is(th,td).tc-dept-col{min-width:196px!important;width:21%;white-space:normal!important;word-break:normal}
 .workspace-app .technique-catalog .tc-catalog-table .tc-approved-departments{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;width:100%}
 .workspace-app .technique-catalog .tc-catalog-table .tc-approved-departments .status-badge{display:inline-block;min-width:0;max-width:100%;height:auto;min-height:24px;border-radius:8px;padding:4px 8px;text-align:left;line-height:1.35;white-space:normal!important;word-break:normal;overflow-wrap:break-word}
+
+/* Mẫu bảng kiểm: phân cấp chữ thống nhất cho cả 3 loại Audit, không phụ thuộc
+   cỡ mặc định của button/span hay lớp sàn chữ umc-min-font tự gắn. */
+.workspace-app .hsba-checklist-manager{--hsba-text-size:14px;--hsba-meta-size:13px;font-size:var(--hsba-text-size);line-height:1.5}
+.workspace-app .hsba-checklist-manager :is(.hsba-tpl-info>strong,.hsba-tpl-details>summary,.hsba-checklist-section-title){font-size:var(--hsba-text-size);font-weight:600;line-height:1.45}
+.workspace-app .hsba-checklist-manager .hsba-checklist-section-title{margin-bottom:6px}
+.workspace-app .hsba-checklist-manager :is(.hsba-tpl-info>.muted,.hsba-tpl-meta>.muted,.hsba-import-form>.muted,.alert,.empty-state,small){font-size:var(--hsba-meta-size);line-height:1.45}
+.workspace-app .hsba-checklist-manager .status-badge{font-size:var(--hsba-meta-size)!important;line-height:1.35}
+.workspace-app .hsba-checklist-manager :is(.button,input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:var(--hsba-text-size)!important;line-height:1.45}
+.workspace-app .hsba-checklist-manager .hsba-excel-label.umc-xlsx{font-size:var(--hsba-text-size)!important}
+.workspace-app .hsba-checklist-manager :is(.hsba-items-table,.hsba-import-form table) th{font-size:var(--hsba-meta-size)!important;line-height:1.45}
+.workspace-app .hsba-checklist-manager :is(.hsba-items-table,.hsba-import-form table) td{font-size:var(--hsba-text-size);line-height:1.5}
+.workspace-app .hsba-checklist-manager table.umc-cards tbody td::before{font-size:var(--hsba-meta-size);line-height:1.45}
+.workspace-app .hsba-checklist-manager .hsba-tpl-card{font:inherit}
