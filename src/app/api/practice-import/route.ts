@@ -1,15 +1,16 @@
 import { NextResponse } from "next/server";
 import { callerOrganizationId, requireApiPermission } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { validatePracticeRows } from "@/lib/practice-import";
+import { validatePracticeRows, validateUnifiedPracticeRows } from "@/lib/practice-import";
 
 export async function POST(request:Request){
   if(Number(request.headers.get("content-length")??0)>5*1024*1024)return NextResponse.json({error:"Dữ liệu import quá lớn."},{status:413});
   const body=await request.json().catch(()=>null);
-  if(!body||(body.kind!=="registrations"&&body.kind!=="credentials")||!["preview","commit"].includes(body.mode))return NextResponse.json({error:"Yêu cầu import không hợp lệ."},{status:400});
-  const kind=body.kind as "registrations"|"credentials";
+  if(!body||(!["credentials","registrations","unified"].includes(body.kind))||!["preview","commit"].includes(body.mode))return NextResponse.json({error:"Yêu cầu import không hợp lệ."},{status:400});
+  const kind=body.kind as "registrations"|"credentials"|"unified";
   const auth=kind==="registrations"?await requireApiPermission("physician_license.manage"):await requireApiPermission("practitioner_credentials.manage");
   if(!auth.ok)return auth.response;
+  if(kind==="unified"){const regAuth=await requireApiPermission("physician_license.manage");if(!regAuth.ok)return regAuth.response;}
   const admin=createAdminClient();
   const {organizationId,error:callerError}=await callerOrganizationId(admin,auth.user.id);
   if(callerError||!organizationId)return NextResponse.json({error:"Không xác định được tổ chức."},{status:400});
@@ -28,6 +29,20 @@ export async function POST(request:Request){
     }
   }
   try{
+    if(kind==="unified"){
+      const [depts,credentials,registrations]=await Promise.all([
+        allRows("departments","id,name",true),
+        allRows("practitioner_credentials","id,full_name,department_id,date_of_birth,license_number,national_id"),
+        allRows("physician_license_registrations","id,credential_id,department_id,physician_name,physician_code,effective_date")
+      ]);
+      const {preview,bundles}=validateUnifiedPracticeRows(body.rows,depts.map(d=>({id:String(d.id),name:String(d.name)})),credentials,registrations);
+      if(body.mode==="preview")return NextResponse.json({ok:true,preview,count:bundles.length});
+      if(preview.some(r=>r.status==="error"))return NextResponse.json({error:"Có dòng lỗi. Chưa ghi dữ liệu.",preview},{status:400});
+      if(!bundles.length)return NextResponse.json({ok:true,count:0,preview});
+      const {error}=await admin.rpc("save_practice_bundles",{p_org:organizationId,p_actor:auth.user.id,p_rows:bundles});
+      if(error)return NextResponse.json({error:"Không lưu được lô hợp nhất (chưa ghi dữ liệu). Kiểm tra trùng và chọn lại file.",preview},{status:400});
+      return NextResponse.json({ok:true,count:bundles.length,preview});
+    }
     const [depts,existing,credentials]=await Promise.all([
       allRows("departments","id,name",true),
       allRows(table,kind==="registrations"?"id,department_id,physician_name,physician_code,effective_date":"id,full_name,date_of_birth,license_number,national_id"),
