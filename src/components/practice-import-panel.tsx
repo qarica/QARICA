@@ -5,8 +5,8 @@ import { downloadXlsxSheets } from "@/lib/xlsx-browser";
 import { parsePracticeWorkbook, practiceFields, practiceHeaders, type ImportRow, type PracticeImportKind, type PracticePreview } from "@/lib/practice-import";
 
 type ImportResponse = { error?:string; preview?:PracticePreview[]; count?:number; registrations?:unknown[]; auditWarning?:boolean };
-export function PracticeImportPanel({kind:initialKind,allowBoth=false,departments,onImported}:{kind:PracticeImportKind;allowBoth?:boolean;departments:{id:string;name:string}[];onImported:(rows:unknown[])=>void}){
-  const [kind,setKind]=useState<PracticeImportKind>(initialKind);
+export function PracticeImportPanel({kind:initialKind,departments,onImported}:{kind:PracticeImportKind;allowBoth?:boolean;departments:{id:string;name:string}[];onImported:(rows:unknown[])=>void}){
+  const kind=initialKind;
   const [rows,setRows]=useState<ImportRow[]>([]);
   const [preview,setPreview]=useState<PracticePreview[]>([]);
   const [busy,setBusy]=useState(false);
@@ -15,6 +15,7 @@ export function PracticeImportPanel({kind:initialKind,allowBoth=false,department
   const [success,setSuccess]=useState("");
   const [committed,setCommitted]=useState(false);
   const registration=kind==="registrations";
+  const unified=kind==="unified";
   const valid=preview.filter(r=>r.status==="new").length;
   const duplicates=preview.filter(r=>r.status==="duplicate").length;
   const errors=preview.filter(r=>r.status==="error").length;
@@ -23,25 +24,22 @@ export function PracticeImportPanel({kind:initialKind,allowBoth=false,department
     setError("");
     try{
       await downloadXlsxSheets("mau-quan-ly-hanh-nghe",[
-        ...(allowBoth ? [
-          {name:"Hồ sơ nhân sự",rows:[practiceHeaders("credentials")]},
-          {name:"Đăng ký hành nghề",rows:[practiceHeaders("registrations")]},
-        ] : [{name:registration?"Đăng ký hành nghề":"Hồ sơ nhân sự",rows:[practiceHeaders(kind)]}]),
+        {name:unified?"Nhân sự hành nghề":registration?"Đăng ký hành nghề":"Hồ sơ nhân sự",rows:[practiceHeaders(kind)]},
         {name:"Khoa phòng",rows:[["Khoa/Phòng"],...departments.map(d=>[d.name])]},
         {name:"Hướng dẫn",rows:[["Nội dung","Quy định"],
           ["Cách nhập","Điền từ dòng 2 của sheet cần import. Không đổi thứ tự hoặc tiêu đề cột. Tối đa 500 hồ sơ/lần."],
-          ...((allowBoth ? ["credentials","registrations"] as const : [kind]).map(k=>[k==="credentials"?"Bắt buộc – Hồ sơ nhân sự":"Bắt buộc – Đăng ký",practiceFields[k].filter(f=>f.required).map(f=>f.label).join("; ")])),
-          ...(allowBoth ? [["Thứ tự import","Nhập Hồ sơ nhân sự trước, sau đó chọn Đăng ký hành nghề và chọn lại cùng file. Liên kết bằng số GPHN/CCHN khớp duy nhất."]] : []),
+          ["Bắt buộc",practiceFields[kind].filter(f=>f.required).map(f=>f.label).join("; ")],
+          ...(unified ? [["Một dòng một người","Nếu cần theo dõi đăng ký, nhập khoa, vai trò, loại hồ sơ và ngày hiệu lực ngay trên dòng nhân sự. Ngày đăng ký chỉ nhập nếu đã thực hiện."],["Nhân sự đã có","Khớp duy nhất số GPHN/CCHN và họ tên để thêm đăng ký; không ghi đè nhân sự."]] : []),
           ["Khoa/Phòng","Sao chép đúng tên từ sheet Khoa phòng."],
           ["Ngày","dd/mm/yyyy hoặc yyyy-mm-dd, hoặc ngày Excel hợp lệ."],
           ["Mã/định danh","Định dạng ô là Text trước khi nhập mã, số giấy phép, CCCD, điện thoại để giữ số 0 đầu."],
-          ...(registration||allowBoth?[
+          ...(registration||unified?[
             ["Vai trò","BS = Bác sĩ; GDTT_TK = Giám đốc trung tâm/Trưởng khoa"],
             ["Loại hồ sơ","NEW_HIRE = Nhân sự mới; INTERNAL_TRANSFER = Luân chuyển nội bộ"],
-            ["Hạn đăng ký","Hệ thống tự tính theo quy tắc hiện tại; trạng thái Chưa đăng ký."],
-            ["Liên kết","Số GPHN/CCHN phải khớp duy nhất tên hồ sơ năng lực đã có. Có thể để trống."],
+            ["Hạn đăng ký","Hệ thống tự tính theo quy tắc hiện tại."],
+            ...(registration?[["Liên kết","Số GPHN/CCHN phải khớp duy nhất tên hồ sơ năng lực đã có. Có thể để trống."]]:[]),
           ]:[]),
-          ...(!registration||allowBoth?[
+          ...(!registration?[
             ["Loại giấy phép","GPHN / CCHN / CCHN_DUOC"],
             ["Tình trạng quyết định","CHUA_SOAN (mặc định) / DA_SOAN / LUU_HO_SO. Không nhập DA_KY."],
             ["Văn bằng, chứng chỉ và file","Bổ sung trong chi tiết hồ sơ sau khi import. Xác minh quyết định đã ký theo quy trình hiện hành."],
@@ -80,9 +78,8 @@ export function PracticeImportPanel({kind:initialKind,allowBoth=false,department
     <details className="practice-import-details">
       <summary>Import hồ sơ Excel</summary>
       <div className="practice-import-body">
-        <p className="subline">Tải mẫu, điền thông tin và kiểm tra trước khi lưu. Chỉ thêm hồ sơ mới, không ghi đè dữ liệu cũ.</p>
-        {allowBoth && <label>Nhóm dữ liệu cần nhập<select disabled={busy} value={kind} onChange={e=>{setKind(e.target.value as PracticeImportKind);setRows([]);setPreview([]);setFilename("");setError("");setSuccess("");setCommitted(false);}}><option value="credentials">1. Hồ sơ nhân sự</option><option value="registrations">2. Đăng ký hành nghề</option></select></label>}
-        {allowBoth && <p className="subline">Dùng cùng một file Excel: nhập hồ sơ nhân sự trước, sau đó chọn nhóm đăng ký hành nghề.</p>}
+        <p className="subline">Tải mẫu, điền thông tin và kiểm tra trước khi lưu. Không ghi đè hồ sơ nhân sự và đăng ký đã có.</p>
+        {unified && <p className="subline">Mỗi dòng một nhân sự, thông tin đăng ký nằm cùng dòng. Chọn file và xác nhận một lần.</p>}
         <div className="practice-import-actions">
           <button type="button" className="button secondary practice-template" onClick={template} disabled={busy}>Tải mẫu Excel</button>
           <label className="button secondary practice-file">Chọn file .xlsx<input type="file" accept=".xlsx" disabled={busy} aria-label="Chọn file Excel" onChange={e=>{const file=e.target.files?.[0];e.target.value="";if(file)void choose(file);}}/></label>
