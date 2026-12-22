@@ -7,7 +7,7 @@ describe("Hồ sơ năng lực hành nghề ↔ Phân quyền bác sĩ có đư�
   it("hồ sơ năng lực có nút tới kỹ thuật được cấp, chỉ hiện khi có quyền xem danh mục kỹ thuật", () => {
     const client = read("src/components/practitioner-credentials-client.tsx");
     expect(client).toContain("/technique-catalog/phan-quyen?credential=${c.id}");
-    expect(client).toContain("canViewTechniques ? [");
+    expect(client).toContain("canViewTechniques && <Link");
     const page = read("src/app/(app)/practitioner-credentials/page.tsx");
     expect(page).toContain('canViewTechniques={hasPermission(user, "technique_catalog.view")}');
     expect(page).toContain("initialSearch={initialSearch}");
