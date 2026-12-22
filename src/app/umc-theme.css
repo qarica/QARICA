@@ -1329,3 +1329,17 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 @media(max-width:400px){
   .workspace-app .hsba-report-range,.workspace-app .hsba-morbidity-filters{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Danh mục kỹ thuật: ưu tiên tên đầy đủ, không để bộ tự ép bảng thu nhỏ cột tên
+   xuống còn vài ký tự. Khi thiếu chỗ, nút Chi tiết xuống hàng thay vì bóp chữ. */
+.workspace-app .technique-catalog table.tc-catalog-table:not(.umc-cards) :is(th,td).tc-name-col{min-width:260px!important;width:32%;white-space:normal!important;word-break:normal;overflow-wrap:break-word}
+.workspace-app .technique-catalog .tc-catalog-table .tc-name-row{flex-wrap:wrap;gap:6px 12px;width:100%;align-items:center}
+.workspace-app .technique-catalog .tc-catalog-table .tc-name-row>div{flex:1 1 220px;min-width:0;white-space:normal;word-break:normal;overflow-wrap:break-word}
+.workspace-app .technique-catalog .tc-catalog-table .tc-name-row>button{flex:0 0 auto;margin:0 0 0 auto}
+.workspace-app .technique-catalog .tc-catalog-table:not(.umc-cards) .tc-actions{flex-wrap:wrap;min-width:104px}
+.workspace-app .technique-catalog .tc-catalog-table .chip-row .status-badge{max-width:100%;white-space:normal}
+.workspace-app .technique-catalog .table-wrap:has(>table.tc-catalog-table:not(.umc-cards)){min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+@media(max-width:899px){
+  .workspace-app .technique-catalog table.tc-catalog-table.umc-cards .tc-name-row>button{margin-left:0}
+  .workspace-app .technique-catalog table.tc-catalog-table.umc-cards .tc-name-row>div{flex-basis:100%}
+}

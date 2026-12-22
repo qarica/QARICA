@@ -42,7 +42,7 @@ describe("Tra cứu bộ DMKT TT23", () => {
   });
   it("nút Chi tiết đứng riêng ở mép phải ô tên, không nằm chung nhóm Sửa / Đề xuất khoa", () => {
     const cat = readFileSync("src/components/technique-catalog-client.tsx", "utf8");
-    expect(cat).toContain('<td><div className="tc-name-row">');
+    expect(cat).toContain('<td className="tc-name-col"><div className="tc-name-row">');
     expect(cat).not.toContain('<div className="tc-actions"><button type="button" className="tc-expand"');
     const pc = readFileSync("src/components/practitioner-credentials-client.tsx", "utf8");
     expect(pc).toContain('<div className="tc-name-row">');
@@ -65,5 +65,20 @@ describe("Tra cứu bộ DMKT TT23", () => {
   });
   it("tab hiển thị trong thanh tab DMKT", () => {
     expect(readFileSync("src/components/technique-tabs.tsx", "utf8")).toContain("/technique-catalog/tra-cuu-tt23");
+  });
+});
+
+describe("Danh mục kỹ thuật: bố cục cột tên", () => {
+  it("giữ tên kỹ thuật đủ rộng và cho nút Chi tiết xuống hàng, riêng bảng danh mục", () => {
+    const cat = readFileSync("src/components/technique-catalog-client.tsx", "utf8");
+    const css = readFileSync("src/app/umc-theme.css", "utf8");
+    expect(cat).toContain('<table className="tc-catalog-table">');
+    expect(cat).toContain('<th className="tc-name-col">Tên kỹ thuật theo TT23</th>');
+    expect(cat).toContain('<td className="tc-name-col"><div className="tc-name-row">');
+    expect(css).toContain('table.tc-catalog-table:not(.umc-cards) :is(th,td).tc-name-col{min-width:260px!important');
+    expect(css).toContain('.tc-catalog-table .tc-name-row{flex-wrap:wrap');
+    expect(css).toContain('.tc-catalog-table .tc-name-row>div{flex:1 1 220px');
+    expect(css).toContain('.table-wrap:has(>table.tc-catalog-table:not(.umc-cards)){min-width:0;max-width:100%;overflow-x:auto');
+    expect(css).toContain('table.tc-catalog-table.umc-cards .tc-name-row>div{flex-basis:100%}');
   });
 });
