@@ -27,11 +27,11 @@ export default async function PractitionerCredentialsPage({ searchParams }: { se
   ]);
 
   return (
-    <div className="page-stack">
+    <div className="page-stack practice-management-page">
       <PageHeader
-        title="Hồ sơ năng lực hành nghề"
-        description="GPHN/CCHN, văn bằng, chứng chỉ, phạm vi hành nghề của nhân viên y tế - soạn nhanh Quyết định phân công, thay cho bước copy tay sang công cụ AI bên ngoài."
-        icon="folder-check"
+        title="Quản lý hành nghề"
+        description="Theo dõi đăng ký, hồ sơ năng lực và phạm vi hành nghề của nhân viên y tế."
+        icon="badge-check"
       />
       <NavGroupBar group="physician-license" active="/practitioner-credentials" ariaLabel="Luồng việc Quản lý hành nghề" emptyText="Không có hồ sơ hành nghề nào cần xử lý gấp." />
       {filter ? <div className="scope-note">Đang lọc: <strong>{FILTER_LABEL[filter]}</strong> · <Link className="table-link" href="/practitioner-credentials">Bỏ lọc</Link></div> : null}
