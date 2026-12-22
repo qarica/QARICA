@@ -33,6 +33,13 @@ describe("Audit lâm sàng UMC responsive UI", () => {
     expect(css).toContain(".hsba-tpl-info{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}");
     expect(read("src/components/hsba-checklist-client.tsx")).toContain('className="hsba-tpl-info"');
   });
+  it("uses one scoped typography scale across checklist names, metadata, statuses and controls", () => {
+    expect(read("src/components/hsba-checklist-client.tsx")).toContain('className="panel hsba-checklist-manager"');
+    expect(css).toContain(".hsba-checklist-manager{--hsba-text-size:14px;--hsba-meta-size:13px;");
+    expect(css).toContain(".hsba-checklist-manager .status-badge{font-size:var(--hsba-meta-size)!important;");
+    expect(css).toContain(".hsba-checklist-manager :is(.hsba-items-table,.hsba-import-form table) td{font-size:var(--hsba-text-size);");
+    expect(css).toContain(".hsba-checklist-manager .hsba-tpl-card{font:inherit}");
+  });
   it("uses the shared header, KPI cards and checkbox style on morbidity reports", () => {
     const morbidity = read("src/components/hsba-morbidity-client.tsx");
     expect(morbidity).toContain('<PageHeader title="Mô hình bệnh tật"');

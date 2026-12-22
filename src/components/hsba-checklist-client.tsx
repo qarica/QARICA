@@ -280,7 +280,7 @@ export function HsbaChecklistClient({ auditType, canManage }: { auditType: Inter
   if (templatesError) return <div className="alert error">Không tải được dữ liệu: {templatesError}</div>;
 
   return (
-    <div className="panel" style={{ display: "flex", flexDirection: "column", gap: 12, padding: 12 }}>
+    <div className="panel hsba-checklist-manager" style={{ display: "flex", flexDirection: "column", gap: 12, padding: 12 }}>
       {canManage ? (
         <div className="hsba-tpl-tools">
           <details className="hsba-tpl-details hsba-import-details">
@@ -407,7 +407,7 @@ export function HsbaChecklistClient({ auditType, canManage }: { auditType: Inter
 
               {canEditItems ? (
                 <div style={{ marginBottom: 10 }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 6 }}>Nhóm tiêu chí</div>
+                  <div className="hsba-checklist-section-title">Nhóm tiêu chí</div>
                   <div className="toolbar" style={{ padding: 0, flexWrap: "wrap", gap: 8 }}>
                     <input value={newGroupName} onChange={(e) => setNewGroupName(e.target.value)} placeholder="Tên nhóm mới..." />
                     <button type="button" className="button secondary small" onClick={() => void createGroup()} disabled={!newGroupName.trim()}>+ Thêm nhóm</button>
