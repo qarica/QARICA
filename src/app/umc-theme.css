@@ -751,10 +751,12 @@ html,body{background:linear-gradient(180deg,#e6effb 0,#f1f6fd 360px,#f4f8fd 100%
 
 /* Quản lý HSBA: danh sách mẫu bảng kiểm dạng thẻ + trình sửa full width */
 .workspace-app .hsba-tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
-.workspace-app .hsba-tpl-card{display:grid;gap:6px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer}
+.workspace-app .hsba-tpl-card{display:grid;align-content:start;gap:6px;min-width:0;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer}
 .workspace-app .hsba-tpl-card.is-selected{border-color:#1d4ed8;background:#eef2ff}
 .workspace-app .hsba-tpl-card strong{line-height:1.35}
-.workspace-app .hsba-tpl-meta{display:flex;gap:6px;flex-wrap:wrap;font-size:12px}
+.workspace-app .hsba-tpl-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;min-width:0}
+.workspace-app .hsba-tpl-meta>.status-badge{align-self:center;align-items:center;flex:0 0 auto;max-width:100%;height:auto;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+.workspace-app .hsba-tpl-card>strong,.workspace-app .hsba-tpl-card>.muted{min-width:0;overflow-wrap:anywhere}
 .workspace-app .hsba-tpl-details{border:1px solid var(--line);border-radius:14px;background:#fff;padding:10px 14px}
 .workspace-app .hsba-tpl-details>summary{cursor:pointer;font-weight:700;color:#172554}
 .workspace-app .hsba-tpl-details[open]>summary{margin-bottom:10px}
