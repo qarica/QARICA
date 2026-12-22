@@ -1,6 +1,6 @@
 import { computeDeadline } from "./physician-license";
 
-export type PracticeImportKind = "registrations" | "credentials";
+export type PracticeImportKind = "registrations" | "credentials" | "unified";
 type Field = { key: string; label: string; required?: boolean; date?: boolean; text?: boolean };
 const regFields: Field[] = [
   {key:"physician_name",label:"Họ và tên bác sĩ",required:true},
@@ -37,7 +37,14 @@ const credentialFields: Field[] = [
   {key:"license_expiry_date",label:"Hạn GPHN/CME",date:true},
   {key:"notes",label:"Ghi chú"},
 ];
-export const practiceFields = {registrations:regFields,credentials:credentialFields};
+const unifiedFields: Field[] = [...credentialFields,
+  {key:"physician_code",label:"Mã nhân viên",text:true},
+  {key:"role_type",label:"Vai trò đăng ký (BS/GDTT_TK)"},
+  {key:"case_type",label:"Loại hồ sơ đăng ký (NEW_HIRE/INTERNAL_TRANSFER)"},
+  {key:"effective_date",label:"Ngày hiệu lực đăng ký",date:true},
+  {key:"registration_notes",label:"Ghi chú đăng ký"},
+];
+export const practiceFields = {registrations:regFields,credentials:credentialFields,unified:unifiedFields};
 export const MAX_PRACTICE_IMPORT = 500;
 export const practiceHeaders = (kind:PracticeImportKind) => practiceFields[kind].map(f=>f.label);
 export type ImportRow = {line:number; values:Record<string,string>};
@@ -82,7 +89,7 @@ export function parsePracticeWorkbook(kind:PracticeImportKind,sheets:{sheet:stri
   return out;
 }
 
-export function validatePracticeRows(kind:PracticeImportKind, input:unknown, departments:Department[], existing:Existing[], credentials:Existing[]=[]){
+export function validatePracticeRows(kind:Exclude<PracticeImportKind,"unified">, input:unknown, departments:Department[], existing:Existing[], credentials:Existing[]=[]){
   if(!Array.isArray(input)||!input.length||input.length>MAX_PRACTICE_IMPORT)throw new Error("Cần 1–500 dòng dữ liệu.");
   const fields=practiceFields[kind], preview:PracticePreview[]=[], inserts:Record<string,unknown>[]=[];
   const names=(r:Existing)=>normal(kind==="registrations"?r.physician_name:r.full_name);
@@ -144,4 +151,52 @@ export function validatePracticeRows(kind:PracticeImportKind, input:unknown, dep
     preview.push(result);
   }
   return {preview,inserts};
+}
+
+export type PracticeBundle = {credential_id?:string; credential?:Record<string,unknown>; registration?:Record<string,unknown>; registration_id?:string};
+export function registrationInput(input:Record<string,unknown>, departmentId:string|null, name:string, registrationDate?:string|null){
+  const effective=normalizePracticeDate(clean(input.effective_date));
+  const role=clean(input.role_type),type=clean(input.case_type);
+  if(!departmentId)throw new Error("Chọn khoa/phòng để theo dõi đăng ký.");
+  if(!["BS","GDTT_TK"].includes(role)||!["NEW_HIRE","INTERNAL_TRANSFER"].includes(type))throw new Error("Vai trò hoặc trường hợp đăng ký không hợp lệ.");
+  if(clean(input.physician_code).length>200||clean(input.notes).length>2000)throw new Error("Thông tin đăng ký vượt giới hạn ký tự.");
+  const registered=registrationDate?normalizePracticeDate(registrationDate):null;
+  const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Ho_Chi_Minh"}).format(new Date());
+  if(registered&&registered>today)throw new Error("Ngày đã đăng ký không được ở tương lai.");
+  return {department_id:departmentId,physician_name:name,physician_code:clean(input.physician_code)||null,role_type:role,case_type:type,effective_date:effective,deadline:computeDeadline(effective,role,type),status:registered?"REGISTERED":"PENDING",registered_at:registered?registered+"T00:00:00+07:00":null,notes:clean(input.notes)||null};
+}
+
+/** Matching by unique exact licence and name only. Preserve existing credentials and history. */
+export function validateUnifiedPracticeRows(input:unknown,departments:Department[],credentials:Existing[],registrations:Existing[]){
+  if(!Array.isArray(input)||!input.length||input.length>MAX_PRACTICE_IMPORT)throw new Error("Cần 1–500 dòng dữ liệu.");
+  const base=validatePracticeRows("credentials",input,departments,[]);
+  const preview=base.preview, bundles:PracticeBundle[]=[];
+  const seen:Existing[]=[];
+  for(let i=0;i<input.length;i++){
+    const row=input[i] as ImportRow, v=row.values, p=preview[i];
+    if(p.status!=="new")continue;
+    const parsed=validatePracticeRows("credentials",[row],departments,[]).inserts[0];
+    if(!parsed){p.status="error";p.message="Hồ sơ không hợp lệ.";continue;}
+    try{
+      const name=normal(parsed.full_name), license=normal(parsed.license_number), nid=normal(parsed.national_id);
+      const collides=(x:Existing)=>!!(license&&license===normal(x.license_number))||!!(nid&&nid===normal(x.national_id))||(name===normal(x.full_name)&&(!parsed.date_of_birth||!x.date_of_birth||parsed.date_of_birth===x.date_of_birth));
+      if(seen.some(collides))throw new Error("Trùng nhân sự trong file; chỉ một dòng mỗi người.");
+      seen.push(parsed);
+      const matches=credentials.filter(collides);
+      const existing=matches.length===1&&license&&license===normal(matches[0].license_number)&&name===normal(matches[0].full_name)?matches[0]:undefined;
+      if(existing&&((nid&&normal(existing.national_id)&&nid!==normal(existing.national_id))||(parsed.date_of_birth&&existing.date_of_birth&&parsed.date_of_birth!==existing.date_of_birth)))throw new Error("Thông tin định danh khác hồ sơ hiện có; cần đối chiếu.");
+      const hasReg=["physician_code","role_type","case_type","effective_date","registration_notes"].some(k=>!!clean(v[k]));
+      if(matches.length&&!existing){p.status="duplicate";p.message="Nghi trùng nhân sự, cần kiểm tra; không tự liên kết.";continue;}
+      const bundle:PracticeBundle=existing?{credential_id:String(existing.id)}:{credential:parsed};
+      if(hasReg){
+        const reg=registrationInput({...v,notes:v.registration_notes},String(parsed.department_id||"")||null,String(parsed.full_name),parsed.registration_date as string|null);
+        const collision=registrations.some(r=>r.department_id===reg.department_id&&r.effective_date===reg.effective_date&&(r.credential_id===existing?.id||normal(r.physician_name)===name||(reg.physician_code&&normal(r.physician_code)===normal(reg.physician_code))));
+        if(collision){p.status="duplicate";p.message="Đã có đăng ký cùng ngày hiệu lực và khoa; không ghi đè hoặc tự liên kết.";continue;}
+        bundle.registration=reg;p.deadline=reg.deadline;
+      }
+      if(existing&&!bundle.registration){p.status="duplicate";p.message="Đã có hồ sơ nhân sự; giữ nguyên.";continue;}
+      bundles.push(bundle);p.message=existing?"Thêm đăng ký vào hồ sơ hiện có":"Thêm nhân sự"+(bundle.registration?" và đăng ký":"");
+    }catch(e){p.status="error";p.message=(e as Error).message;}
+  }
+  return {preview,bundles};
 }

@@ -23,24 +23,25 @@ describe("Quản lý hành nghề – bố cục chung",()=>{
   });
   it("hồ sơ nhân sự là trung tâm; theo dõi lịch sử và bản ghi chưa liên kết không tạo trùng",()=>{
     const client=read("src/components/practitioner-credentials-client.tsx");
-    expect(client).toContain('title="Danh sách nhân sự hành nghề"');
+    expect(client).toContain('title="Danh sách nhân sự và đăng ký hành nghề"');
     expect(client).toContain('registrationByCredential.get(id)');
     expect(client).toContain('openRegistration(c.id)');
-    expect(client).toContain('registrationPanel==="unlinked"?null:registrationPanel');
-    expect(client).toContain('onChanged={()=>router.refresh()}');
+    expect(client).toContain('scope={unlinkedRegistration?null:registrationPanel}');
+    expect(client).toContain('onChanged={()=>{setRegistrationPanel(null);router.refresh()}}');
     const registration=read("src/components/physician-license-client.tsx");
     expect(registration).toContain('selectedCredential?.id || credentialId || null');
     expect(registration).toContain('registrations.filter(r => r.credential_id === scope)');
     expect(registration).toContain('useState(!embedded)');
     expect(registration).toContain('disabled={!!selectedCredential}');
   });
-  it("một file Excel có hai sheet, người dùng xác nhận từng lô bằng đúng quyền",()=>{
+  it("một sheet dữ liệu hợp nhất, người dùng xác nhận một lần",()=>{
     const panel=read("src/components/practice-import-panel.tsx");
     expect(panel).toContain('downloadXlsxSheets("mau-quan-ly-hanh-nghe"');
-    expect(panel).toContain('name:"Hồ sơ nhân sự",rows:[practiceHeaders("credentials")]');
-    expect(panel).toContain('name:"Đăng ký hành nghề",rows:[practiceHeaders("registrations")]');
-    expect(panel).toContain('allowBoth');
-    expect(panel).toContain('Chỉ thêm hồ sơ mới, không ghi đè dữ liệu cũ');
+    expect(panel).toContain('name:unified?"Nhân sự hành nghề"');
+    expect(panel).toContain('rows:[practiceHeaders(kind)]');
+    expect(panel).not.toContain('Nhóm dữ liệu cần nhập');
+    expect(read("src/app/api/practice-import/route.ts")).toContain('if(kind==="unified"){const regAuth=await requireApiPermission("physician_license.manage")');
+    expect(read("src/components/practitioner-credentials-client.tsx")).toContain("payload.registration=registrationDraft");
   });
   it("cùng KPI, import, toolbar và form modal; giữ nút nghiệp vụ",()=>{
     for(const name of ["physician-license-client","practitioner-credentials-client"]){

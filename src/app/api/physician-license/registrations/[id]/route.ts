@@ -23,6 +23,20 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (currentError) return NextResponse.json({ error: currentError.message }, { status: 400 });
   if (!current) return NextResponse.json({ error: "Không tìm thấy bản ghi." }, { status: 404 });
 
+  if(body.action==="LINK"){
+    const credentialAuth=await requireApiPermission("practitioner_credentials.manage");
+    if(!credentialAuth.ok)return credentialAuth.response;
+    if(current.credential_id)return NextResponse.json({error:"Đăng ký đã liên kết hồ sơ."},{status:409});
+    const {data:person,error:personError}=await admin.from("practitioner_credentials").select("id,full_name").eq("organization_id",organizationId).eq("id",String(body.credential_id||"")).maybeSingle();
+    if(personError||!person)return NextResponse.json({error:"Hồ sơ nhân sự không hợp lệ."},{status:400});
+    const norm=(v:string)=>v.trim().normalize("NFC").toLocaleLowerCase("vi").replace(/\s+/g," ");
+    if(norm(person.full_name)!==norm(current.physician_name))return NextResponse.json({error:"Tên nhân sự và tên đăng ký không khớp. Cần đối chiếu nguồn trước."},{status:400});
+    const {data,error}=await admin.from("physician_license_registrations").update({credential_id:person.id,updated_at:new Date().toISOString()}).eq("id",id).eq("organization_id",organizationId).is("credential_id",null).select("id").single();
+    if(error||!data)return NextResponse.json({error:"Không liên kết được hoặc đã được liên kết."},{status:409});
+    await admin.from("audit_logs").insert({actor_user_id:auth.user.id,table_name:"physician_license_registrations",row_id:id,action_type:"PRACTICE_REGISTRATION_LINK",new_value:{credential_id:person.id},reason:"Đối chiếu liên kết hồ sơ hành nghề hiện có."});
+    return NextResponse.json({ok:true});
+  }
+
   if (body.action === "REGISTER") {
     if (current.status === "REGISTERED") return NextResponse.json({ error: "Bản ghi này đã đăng ký xong." }, { status: 400 });
     const { data, error } = await admin

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { callerOrganizationId, requireApiPermission } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { registrationInput } from "@/lib/practice-import";
 
 const SELECT =
   "id,department_id,full_name,date_of_birth,gender,national_id,phone,email,license_type,license_number,license_issued_at,license_issued_by,professional_title,display_title,scope_of_practice,proposed_technique,registration_date,decision_no,decision_signed_at,decision_signed_by,decision_status,decision_file_path,decision_file_name,decision_verified_at,decision_verified_by,practice_status_note,license_expiry_date,notes,created_at,updated_at";
@@ -99,6 +100,20 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     // Rời khỏi "Đã ký" (hoặc không đụng tới nó) làm mất hiệu lực xác minh cũ.
     patch.decision_verified_at = null;
     patch.decision_verified_by = null;
+  }
+
+  if(body.registration){
+    const regAuth=await requireApiPermission("physician_license.manage");
+    if(!regAuth.ok)return regAuth.response;
+    if(body.verify_completed===true)return NextResponse.json({error:"Xác minh quyết định riêng với thao tác đăng ký."},{status:400});
+    try{
+      const {data:person,error:personError}=await admin.from("practitioner_credentials").select("department_id,full_name").eq("id",id).eq("organization_id",organizationId).single();
+      if(personError||!person)return NextResponse.json({error:"Không tìm thấy nhân sự."},{status:404});
+      const registration=registrationInput(body.registration,has("department_id")?patch.department_id as string|null:person.department_id,has("full_name")?String(patch.full_name):person.full_name,body.registration.completed_date||null);
+      const {error}=await admin.rpc("save_practice_bundles",{p_org:organizationId,p_actor:auth.user.id,p_rows:[{credential_id:id,credential:patch,registration,registration_id:body.registration.id||undefined}]});
+      if(error)return NextResponse.json({error:"Không lưu được hồ sơ hợp nhất. Kiểm tra trùng hoặc đăng ký đã hoàn tất."},{status:400});
+      return NextResponse.json({ok:true,credential:{id}});
+    }catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Đăng ký không hợp lệ."},{status:400});}
   }
 
   const { data, error } = await admin.from("practitioner_credentials").update(patch).eq("id", id).select(SELECT).single();

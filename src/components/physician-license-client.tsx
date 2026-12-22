@@ -45,6 +45,7 @@ export function PhysicianLicenseClient({
   canManage,
   attention,
   embedded = false,
+  allowCreate = true,
   scope,
   selectedCredential,
   onChanged,
@@ -56,6 +57,7 @@ export function PhysicianLicenseClient({
   // Bộ lọc từ thanh "Cần xử lý": hồ sơ chờ đăng ký đã quá hạn, hoặc đến hạn trong 7 ngày.
   attention?: "overdue" | "soon";
   embedded?: boolean;
+  allowCreate?: boolean;
   scope?: string | null; // null = chưa liên kết; undefined = mọi đăng ký được phép xem
   selectedCredential?: Credential & { department_id: string | null };
   onChanged?: () => void;
@@ -315,7 +317,7 @@ export function PhysicianLicenseClient({
       ]}/>}
       {!embedded && canManage && <PracticeImportPanel kind="registrations" departments={departments} onImported={rows=>setRegistrations(prev=>[...rows as Registration[],...prev])} />}
       <section className="panel practice-list">
-        <PracticeListToolbar title={selectedCredential ? "Lịch sử đăng ký hành nghề" : "Danh sách theo dõi đăng ký"} search={search} onSearch={setSearch} placeholder="Tìm bác sĩ, mã nhân viên, khoa/phòng..." onCreate={canManage?startCreate:undefined}>
+        <PracticeListToolbar title={selectedCredential ? "Lịch sử đăng ký hành nghề" : "Danh sách theo dõi đăng ký"} search={search} onSearch={setSearch} placeholder="Tìm bác sĩ, mã nhân viên, khoa/phòng..." onCreate={canManage&&allowCreate?startCreate:undefined}>
           <label className="inline-check"><input type="checkbox" checked={onlyPending} onChange={e=>setOnlyPending(e.target.checked)}/> Chỉ hiện chưa đăng ký</label>
         </PracticeListToolbar>
         {!showCreate&&error?<div className="alert error" role="alert">{error}</div>:null}
