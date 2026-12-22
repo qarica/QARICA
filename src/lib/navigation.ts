@@ -153,8 +153,7 @@ const NAV_GROUPS: NavGroupDef[] = [
     icon: "badge-check",
     section: "Chuyên môn & Hồ sơ",
     children: [
-      { label: "Theo dõi hạn đăng ký hành nghề", href: "/physician-license", icon: "badge-check", permission: "physician_license.view" },
-      { label: "Hồ sơ năng lực hành nghề", href: "/practitioner-credentials", icon: "folder-check", permission: "practitioner_credentials.view" },
+      { label: "Quản lý hành nghề", href: "/practitioner-credentials", icon: "badge-check", anyPermissions: ["practitioner_credentials.view", "physician_license.view"] },
     ],
   },
   {

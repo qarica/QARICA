@@ -171,10 +171,10 @@ describe("Trang /practitioner-credentials và điều hướng", () => {
     expect(page).toContain("practitioner_credential_documents(id,document_type,title,specialization,document_no,issued_at,issued_by,note)");
   });
 
-  it("navigation.ts có mục Hồ sơ năng lực hành nghề (gộp chung nhóm HÀNH NGHỀ với Theo dõi hạn đăng ký hành nghề theo yêu cầu gộp menu), gắn đúng quyền xem", () => {
+  it("navigation.ts có một menu Quản lý hành nghề, giữ quyền xem riêng cho hai loại hồ sơ", () => {
     const nav = read("src/lib/navigation.ts");
     expect(nav).not.toContain('id: "practitioner-credentials"');
-    expect(nav).toContain('{ label: "Hồ sơ năng lực hành nghề", href: "/practitioner-credentials", icon: "folder-check", permission: "practitioner_credentials.view" }');
+    expect(nav).toContain('{ label: "Quản lý hành nghề", href: "/practitioner-credentials", icon: "badge-check", anyPermissions: ["practitioner_credentials.view", "physician_license.view"] }');
   });
 });
 

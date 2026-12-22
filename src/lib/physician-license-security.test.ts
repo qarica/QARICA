@@ -13,9 +13,9 @@ describe("Physician license tracking module security and control gates", () => {
     expect(read("src/app/api/physician-license/registrations/[id]/route.ts")).toContain('requireApiPermission("physician_license.manage")');
   });
 
-  it("is reachable from the sidebar only behind physician_license.view (now a child row inside the merged HÀNH NGHỀ group, alongside Hồ sơ năng lực hành nghề)", () => {
+  it("merged route grants registration view independently of credential view", () => {
     const nav = read("src/lib/navigation.ts");
-    expect(nav).toContain('{ label: "Theo dõi hạn đăng ký hành nghề", href: "/physician-license", icon: "badge-check", permission: "physician_license.view" }');
+    expect(nav).toContain('anyPermissions: ["practitioner_credentials.view", "physician_license.view"]');
   });
 
   it("keeps every write tenant-scoped by organization_id", () => {
@@ -92,9 +92,10 @@ describe("Physician license proactive due-soon warning (not just after-the-fact 
     expect(route).toContain('has_permission", { p_permission_code: "physician_license.manage" }');
     expect(route).toContain('query = query.eq("department_id", profile?.primary_department_id');
 
-    const page = read("src/app/(app)/physician-license/page.tsx");
-    expect(page).toContain("if (!canManage) {");
+    const page = read("src/app/(app)/practitioner-credentials/page.tsx");
+    expect(page).toContain("if (!canManageRegistration) {");
     expect(page).toContain('registrationsQuery.eq("department_id", user.primaryDepartmentId)');
+    expect(page).toContain("if (!canViewRegistration) return { data: [], error: null }");
   });
 
   it("the reminder sync is wired into both existing polling entry points and the background cron", () => {
