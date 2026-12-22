@@ -724,3 +724,34 @@ describe("KPI đầu trang Kiểm soát tài liệu đếm đủ mọi văn bả
     expect(client).toContain("<strong>{kpi.published}</strong>");
   });
 });
+
+describe("Xóa yêu cầu phát hành tạo nhầm", () => {
+  const client = read("src/components/document-publications-client.tsx");
+  const api = read("src/app/api/document-publications/[id]/route.ts");
+  const deletion = api.slice(api.indexOf("export async function DELETE("), api.indexOf("// Cập nhật phiên bản ĐÃ PHÁT HÀNH"));
+  it("người tạo và quản lý mới được xóa yêu cầu còn ở bước Đề nghị", () => {
+    expect(deletion).toContain('requireApiPermission("document_publication.view")');
+    expect(deletion).toContain('if (current.created_by !== auth.user.id)');
+    expect(deletion).toContain('p_permission_code: "document_publication.manage"');
+    expect(deletion).toContain('if (!canManage)');
+    expect(deletion).toContain('if (current.stage !== "REQUESTED")');
+    expect(deletion).toContain('.delete().eq("id", id).eq("organization_id", organizationId).eq("stage", "REQUESTED").is("file_path", null)');
+    expect(deletion).toContain("if (!deleted)");
+    expect(deletion).toContain('action_type: "DOCUMENT_PUBLICATION_DELETE"');
+  });
+  it("hiển thị thao tác rõ ràng và phản hồi ngay trong danh sách", () => {
+    expect(client).toContain('doc.stage === "REQUESTED" && (canManage || doc.created_by === currentUserId)');
+    expect(client).toContain('{(canManage || canDeleteRequest(d))');
+    expect(client).toContain('"Xóa yêu cầu"');
+    expect(client).toContain('role="alert">{deleteError}');
+    expect(client).toContain('role="status">{deleteNotice}');
+    expect(client).toContain('window.confirm(');
+  });
+  it("giữ danh sách yêu cầu cũ đang xử lý không phụ thuộc văn bản ban hành", () => {
+    const page = read("src/app/(app)/document-publications/page.tsx");
+    expect(page).toContain('.not("stage", "in", "(PUBLISHED,RETRACTED)")');
+    expect(page).toContain('...(activeRes.data ?? [])');
+    expect(page).toContain('currentUserId={user.id}');
+    expect(read("src/app/api/document-publications/route.ts")).toContain("retracted_at,created_by");
+  });
+});
