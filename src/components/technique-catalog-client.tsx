@@ -1,6 +1,6 @@
 "use client";
 
-import { TechniqueReferences } from "./technique-references";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -168,7 +168,7 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
         <div className="tc-kpi"><span>Đã chuyển đổi Phụ lục 2 TT23</span><strong>{pct}%</strong><em>{kpi.converted}/{kpi.total}</em></div>
         <div className="tc-kpi"><span>Đề xuất chờ phê duyệt</span><strong>{kpi.pending}</strong></div>
       </div>
-      <TechniqueReferences />
+      <Link href="/technique-catalog/qtkt">Tra cứu quyết định theo mã hoặc tên DVKT →</Link>
       {msg ? <div className={`alert ${msg.tone}`}>{msg.text}</div> : null}
       <section className="panel">
         <div className="toolbar">
@@ -197,7 +197,7 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
                 return (
                   <Fragment key={it.id}>
                   <tr className={it.is_active ? "" : "tc-inactive"}>
-                    <td><span className="code-pill">{it.code}</span></td>
+                    <td><span className="code-pill">{it.code}</span><div><Link href={{pathname:"/technique-catalog/qtkt",query:{name:it.pl1_name||it.name,codes:[it.his_code,it.equiv_code].filter(Boolean).join(","),pl1:it.code,status:"Danh mục bệnh viện"}}}>Tra QĐ</Link></div></td>
                     <td className="tc-name-col"><div className="tc-name-row"><div>{it.pl1_name || it.name}{it.pl1_name && it.pl1_name.trim().toLowerCase() !== it.name.trim().toLowerCase() ? <span className="subline" title="Tên đang lưu trong danh mục của bệnh viện">Tên trong danh mục BV: {it.name}</span> : null}{it.is_active ? null : <span className="subline">Ngừng sử dụng</span>}</div><button type="button" className="tc-expand" aria-expanded={openId === it.id} onClick={() => setOpenId(openId === it.id ? "" : it.id)}>{openId === it.id ? "Thu gọn ▴" : "Chi tiết ▾"}</button></div></td>
                     <td>{it.equiv_code ? <span className="code-pill">{it.equiv_code}</span> : "—"}{(it.equiv_count ?? 0) > 1 ? <span className="subline">+{(it.equiv_count ?? 1) - 1} mã khác</span> : null}</td>
                     <td>{it.group_name || "—"}{it.technique_class ? <span className="subline">{it.technique_class}</span> : null}</td>

@@ -109,7 +109,7 @@ export function Tt23LookupClient({ chaptersByAppendix }: { chaptersByAppendix: R
           <tbody>
             {rows.map((r) => (
               <tr key={r.ref_id}>
-                <td><span className="record-code-pill">{r.code}</span></td>
+                <td><span className="record-code-pill">{r.code}</span><div><Link href={{pathname:"/technique-catalog/qtkt",query:{name:r.name,codes:[r.equiv_codes,r.shared_codes].filter(Boolean).join(","),pl1:appendix===1?r.code:r.pl1_codes||"",status:TT23_LOOKUP_LABEL[r.lookup_status]}}}>Tra QĐ</Link></div></td>
                 <td>{r.name}{appendix === 2 ? <small style={{ display: "block" }}>{r.pl1_codes ? `Tương ứng PL1: ${r.pl1_codes}` : "Chưa ánh xạ sang PL1"}</small> : null}</td>
                 <td><CodeList value={[r.equiv_codes, r.shared_codes].filter(Boolean).join(", ")} /></td>
                 <td>{r.chapter || "-"}</td>

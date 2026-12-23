@@ -4,8 +4,9 @@ import { usePathname } from "next/navigation";
 
 const TABS: { href: string; label: string; admin?: boolean }[] = [
   { href: "/technique-catalog/tong-quan", label: "Tổng quan" },
-  { href: "/technique-catalog", label: "Danh mục kỹ thuật" },
-  { href: "/technique-catalog/tra-cuu-tt23", label: "Bộ DMKT TT23" },
+  { href: "/technique-catalog", label: "Danh mục bệnh viện" },
+  { href: "/technique-catalog/tra-cuu-tt23", label: "Tra cứu danh mục Bộ ban hành" },
+  { href: "/technique-catalog/qtkt", label: "Thư viện QTKT" },
   { href: "/technique-catalog/phe-duyet", label: "Phê duyệt theo khoa" },
   { href: "/technique-catalog/phan-quyen", label: "Phân quyền bác sĩ" },
   { href: "/technique-catalog/du-lieu-nguon", label: "Dữ liệu nguồn & chuẩn hóa" },
