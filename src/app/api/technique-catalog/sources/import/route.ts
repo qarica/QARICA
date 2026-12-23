@@ -1,9 +1,10 @@
+import {audit} from "@/lib/tt23-control";
 import { invalidateTechniqueAggregates } from "@/lib/technique-cache";
 import { NextResponse } from "next/server";
 import readXlsxFile from "read-excel-file/node";
 import { requireApiPermission } from "@/lib/api-auth";
 import { csvToRows } from "@/lib/xlsx-rows";
-import { MAX_SOURCE_ROWS, REFERENCE_TARGETS, SOURCE_TARGETS, SOURCE_TARGET_LABEL, parseSourceRows, type SourceTarget } from "@/lib/technique-sources";
+import { findColumns, MAX_SOURCE_ROWS, REFERENCE_TARGETS, SOURCE_TARGETS, SOURCE_TARGET_LABEL, parseSourceRows, type SourceTarget } from "@/lib/technique-sources";
 import { loadApprovedKeys, loadHisImportState, loadHisRecords, techniqueApiContext, techniqueAudit } from "@/lib/technique-catalog-server";
 import { diffHisImport, type HisDiff } from "@/lib/technique-his-lines";
 import { parsePracticeScopeWorkbook } from "@/lib/practice-scope";
@@ -79,6 +80,26 @@ export async function POST(request: Request) {
   const sheetNames = sheets.map((s) => s.sheet);
   if (parsed.error) return NextResponse.json({ error: parsed.error, columns: parsed.columns, sheets: sheetNames, sheet: chosen.sheet }, { status: 400 });
   const isPreview = String(form?.get("mode") ?? "commit") === "preview";
+  let control: {message:string;blocked:boolean}|undefined;
+  if(target==="PL1"||target==="PL2"){
+    const app=target==="PL1"?1:2;
+    const {data,error}=await admin.rpc("qarica_tt23_control_v1",{p_app:app,p_original_only:true});
+    if(error||!data?.source)return NextResponse.json({error:"Không đọc được bảng gốc. Chưa nhập dữ liệu."},{status:503});
+    const col=findColumns(rows[0],["code","name","chapter","technique_class"]);
+    const numeric=app===1?rows.slice(1).filter(r=>typeof r[col.code]==="number").length:0;
+    const result=audit(app,data.source,parsed.records.map(r=>[String(r.code),String(r.name),r.chapter?String(r.chapter):null]));
+    const blocked=Boolean(numeric||result.extra||result.duplicates);
+    const first=result.issues.filter(r=>/Ngoài bảng|Trùng mã|số 0/.test(r[3])).slice(0,5).map(r=>r[2]+" ("+r[3]+")");
+    const message=[
+      target+" · Khớp mã "+result.matched+"/"+result.expected+".",
+      result.missing?"Thiếu "+result.missing+" mã so với toàn bảng. Chỉ cập nhật các dòng có trong tệp, không xóa dòng khác.":"",
+      "Ngoài bảng "+result.extra+" · Trùng "+result.duplicates+" · Khác tên "+result.nameDiff+" · "+(col.chapter===undefined?"Không có cột chương":"Khác chương "+result.chapterDiff)+".",
+      numeric?numeric+" dòng PL1 dạng số có nguy cơ mất số 0 cuối. Dùng mã văn bản từ nguồn gốc.":"",
+      first.join(", "),blocked?"Chưa thể nhập. Kiểm tra lại tệp hoặc dùng mục Tham chiếu net.kcb.":"Bảng gốc đối chiếu được giữ nguyên."
+    ].filter(Boolean).join(" ");
+    control={message,blocked};
+    if(blocked&&!isPreview)return NextResponse.json({error:message},{status:400});
+  }
   // File HIS: so với dữ liệu đang có để biết trước dòng nào sẽ đổi mã/giá, nhất là dòng đã sửa trên QARICA sau lần nhập HIS gần nhất.
   let hisDiff: HisDiff | null = null;
   if (target === "HIS") {
@@ -87,7 +108,7 @@ export async function POST(request: Request) {
     hisDiff = diffHisImport(existing.rows, parsed.records, { lastImportAt: state.lastImportAt, keptCodes: state.keptCodes, inScope: (k) => !approved.keys.size || approved.keys.has(k) });
   }
   if (isPreview) {
-    return NextResponse.json({ ok: true, preview: true, sheets: sheetNames, sheet: chosen.sheet, columns: parsed.columns, total: parsed.records.length, skipped: parsed.skipped, sample: parsed.records.slice(0, 5), hisDiff });
+    return NextResponse.json({ ok: true, preview: true, sheets: sheetNames, sheet: chosen.sheet, columns: parsed.columns, total: parsed.records.length, skipped: parsed.skipped, sample: parsed.records.slice(0, 5), control, hisDiff });
   }
   // Giữ nguyên dòng đã sửa trên QARICA: bỏ cả dòng đó khỏi lần nhập (mặc định giữ nếu người dùng không chọn khác).
   const keepEdited = target === "HIS" && String(form?.get("keep_edited") ?? "1") !== "0";

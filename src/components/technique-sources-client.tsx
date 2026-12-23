@@ -244,7 +244,7 @@ export function TechniqueCompareClient() {
 export function TechniqueSourceImportClient({ canManage, canReference }: { canManage: boolean; canReference: boolean }) {
   const [target, setTarget] = useState<SourceTarget>(canManage ? "HIS" : "PL2");
   const [sheet, setSheet] = useState("");
-  const [preview, setPreview] = useState<{ sheets?: string[]; sheet?: string; columns: string[]; total: number; skipped: number; sample: Record<string, unknown>[]; hisDiff?: HisDiff | null } | null>(null);
+  const [preview, setPreview] = useState<{ sheets?: string[]; sheet?: string; columns: string[]; total: number; skipped: number; sample: Record<string, unknown>[]; control?: {message:string;blocked:boolean}; hisDiff?: HisDiff | null } | null>(null);
   const [keepEdited, setKeepEdited] = useState(true);
   const [msg, setMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -295,7 +295,7 @@ export function TechniqueSourceImportClient({ canManage, canReference }: { canMa
           </div>
           <div className="tc-actions">
             <button type="button" className="button secondary" disabled={busy} onClick={() => send("preview")}>Bước 3 — Xem trước</button>
-            <button type="button" className="button primary" disabled={busy || !preview?.columns.length} onClick={() => { const d = preview?.hisDiff; const extra = d ? ` ${d.changedCount} dòng sẽ đổi mã/giá/tên.${d.editedChangedCount ? (keepEdited ? ` ${d.editedChangedCount} dòng đã sửa trên QARICA sẽ được giữ nguyên.` : ` ${d.editedChangedCount} dòng đã sửa trên QARICA sẽ bị ghi đè.`) : ""}` : ""; if (window.confirm(`Nhập ${preview?.total ?? 0} dòng vào "${SOURCE_TARGET_LABEL[target]}"? Dòng trùng mã sẽ được cập nhật.${extra}`)) send("commit"); }}>Bước 4 — Nhập dữ liệu</button>
+            <button type="button" className="button primary" disabled={busy || !preview?.columns.length || preview?.control?.blocked} onClick={() => { const d = preview?.hisDiff; const extra = d ? ` ${d.changedCount} dòng sẽ đổi mã/giá/tên.${d.editedChangedCount ? (keepEdited ? ` ${d.editedChangedCount} dòng đã sửa trên QARICA sẽ được giữ nguyên.` : ` ${d.editedChangedCount} dòng đã sửa trên QARICA sẽ bị ghi đè.`) : ""}` : ""; if (window.confirm(`Nhập ${preview?.total ?? 0} dòng vào "${SOURCE_TARGET_LABEL[target]}"? Dòng trùng mã sẽ được cập nhật.${extra} ${preview?.control?.message || ""}`)) send("commit"); }}>Bước 4 — Nhập dữ liệu</button>
           </div>
           {msg ? <div className={`alert ${msg.tone}`}>{msg.text}</div> : null}
           {preview?.sheets && preview.sheets.length > 1 ? (
@@ -307,6 +307,7 @@ export function TechniqueSourceImportClient({ canManage, canReference }: { canMa
           {preview && preview.columns.length ? (
             <div>
               <p className="scope-note">Đọc được <strong>{preview.total}</strong> dòng hợp lệ ({preview.skipped} dòng thiếu dữ liệu). Cột nhận diện: {preview.columns.join(", ")}.</p>
+              {preview.control && <p role="status" className={preview.control.blocked?"alert error":"scope-note"}>{preview.control.message}</p>}
               {preview.hisDiff ? <HisDiffPanel diff={preview.hisDiff} keepEdited={keepEdited} onKeepEdited={setKeepEdited} /> : null}
               <div className="table-wrap"><table>
                 <thead><tr>{preview.columns.map((c) => <th key={c}>{c}</th>)}</tr></thead>

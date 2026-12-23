@@ -103,7 +103,7 @@ export function parseDate(v: unknown): string | null {
   return null;
 }
 
-function findColumns(header: unknown[], fields: string[], aliases: Record<string, string[]> = ALIASES) {
+export function findColumns(header: unknown[], fields: string[], aliases: Record<string, string[]> = ALIASES) {
   const h = header.map((c) => normHeader(text(c)));
   const col: Record<string, number> = {};
   for (const f of fields) {
