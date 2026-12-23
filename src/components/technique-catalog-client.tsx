@@ -1,5 +1,6 @@
 "use client";
 
+import { TechniqueReferences } from "./technique-references";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -167,6 +168,7 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
         <div className="tc-kpi"><span>Đã chuyển đổi Phụ lục 2 TT23</span><strong>{pct}%</strong><em>{kpi.converted}/{kpi.total}</em></div>
         <div className="tc-kpi"><span>Đề xuất chờ phê duyệt</span><strong>{kpi.pending}</strong></div>
       </div>
+      <TechniqueReferences />
       {msg ? <div className={`alert ${msg.tone}`}>{msg.text}</div> : null}
       <section className="panel">
         <div className="toolbar">
