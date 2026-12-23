@@ -72,12 +72,11 @@ export function QtktLibrary({manage}:{manage:boolean}){
  return <article key={line} className="dvkt-ref-item">
  <strong>{code||"Thiếu mã"} · {name}</strong>
  <div>{ctx.name&&["","Khớp mã","Gợi ý theo mã bỏ hậu tố","Gợi ý trùng tên","Gợi ý cùng mã PL1"][rank]} · Dòng {line}</div>
- <div>Căn cứ trong file: <b>{info.fileRef}</b> · {info.fileState}{info.partial?" · cần đối chiếu từng kỹ thuật":""}</div>
- {info.replaced&&<div>{info.partial?"Tập mới có thể chứa kỹ thuật này:":"Thay bằng:"}{!info.options.length?" chờ xác minh QĐ mới":!info.partial&&info.options.length>1?" đối chiếu từng tập":""}</div>}
- {info.options.map(d=><div key={d[0]+d[1]}>
- <a href={d[5]} target="_blank" rel="noopener noreferrer">{d[0]}/QĐ-BYT · {d[1]} · {hostLabel(d[5])} ↗</a> · {d[2]}
- <button type="button" className="button small secondary" onClick={()=>{setDoc(d[0]);document.getElementById("qtkt-doc")?.scrollIntoView()}}>Chi tiết</button>
- </div>)}
+ <div>Căn cứ trong file: <b>{info.fileRef}</b> · {info.fileState}</div>
+ {info.origin&&<div>
+ <a href={info.origin[5]} target="_blank" rel="noopener noreferrer">{info.origin[2]} ↗</a>
+ <button type="button" className="button small secondary" onClick={()=>{setDoc(info.origin![0]);document.getElementById("qtkt-doc")?.scrollIntoView()}}>Chi tiết</button>
+ </div>}
  <details><summary>Chữ gốc trong file tải lên</summary>{ref}</details>
  </article>})}
  {limit<results.length&&<button onClick={()=>setLimit(limit+25)}>Xem thêm 25 dòng</button>}

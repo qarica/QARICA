@@ -30,6 +30,7 @@ describe("technique decision resolver", () => {
     expect(info.fileRef).toBe("QĐ 1296/QĐ-BYT ngày 08/05/2026");
     expect(info.fileState).toBe("Còn hiệu lực");
     expect(info.replaced).toBe(false);
+    expect(info.origin?.[2]).toBe("Tài liệu 1296");
   });
 
   it("keeps non-ministry decisions unparsed", () => {

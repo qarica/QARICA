@@ -49,7 +49,7 @@ export function resolver(docs:string[][]){
  // What the uploaded file itself cites, and what has happened to that decision since.
  const fileRef=m?"QĐ "+m[4]+"/QĐ-BYT ngày "+date:ref.trim();
  const fileState=partial[key]?"đã bị thay một phần":full[key]?"đã bị thay toàn bộ":retired?"đã hết hiệu lực":pending?"chưa đến ngày áp dụng":origin?origin[3]:"chưa xác minh hiệu lực";
- return {label,note,options,retired,partial:!!partial[key],date,fileRef,fileState,replaced:!!(full[key]||partial[key])};
+ return {label,note,options,retired,partial:!!partial[key],date,fileRef,fileState,replaced:!!(full[key]||partial[key]),origin};
  }
  return (ref:string)=>{if(!cache.has(ref))cache.set(ref,resolve(ref));return cache.get(ref)!};
 }
