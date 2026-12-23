@@ -29,6 +29,16 @@ describe("technique decision resolver", () => {
     expect(info.label).toBe("Gốc 2482/QĐ-BYT");
     expect(info.options.map((d) => d[0])).toEqual(["3365"]);
   });
+
+  it("dates QĐ 26 (Vi sinh) 03/01/2014 and still reads old 2013 rows", () => {
+    const withVs = [...docs, doc("2633", "19/08/2025")];
+    for (const ref of ["20140103_26/QĐ-BYT", "20130103_26/QĐ-BYT"]) {
+      const info = resolver(withVs)(ref);
+      expect(info.date).toBe("03/01/2014");
+      expect(info.partial).toBe(true);
+      expect(info.options.map((d) => d[0])).toEqual(["2633"]);
+    }
+  });
 });
 
 describe("technique decision labels", () => {
