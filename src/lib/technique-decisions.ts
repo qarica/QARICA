@@ -44,9 +44,12 @@ export function resolver(docs:string[][]){
  const ids=(full[key]||partial[key]||"").split(" ").filter(Boolean);
  const current=ids.flatMap(id=>(byId.get(id)||[]).filter(d=>phase(d[3])==="Đang dùng"&&d[1]===dates[id]));
  const options=ids.length?current:origin&&!retired&&!pending?[origin]:[];
- const label=partial[key]&&m?"Gốc "+m[4]+"/QĐ-BYT":options.length?options.map(d=>d[0]).join(", ")+"/QĐ-BYT":retired?"Chờ xác minh QĐ mới":pending?"Chưa áp dụng":m?m[4]+"/QĐ-BYT":ref.replace(/^\d{8}_/,"");
+ const label=partial[key]&&m?m[4]+"/QĐ-BYT (trong file)":options.length?options.map(d=>d[0]).join(", ")+"/QĐ-BYT":retired?"Chờ xác minh QĐ mới":pending?"Chưa áp dụng":m?m[4]+"/QĐ-BYT":ref.replace(/^\d{8}_/,"");
  const note=partial[key]?"Thay thế một phần · cần đối chiếu từng kỹ thuật":retired?(options.length>1?"Đối chiếu từng tập":"Văn bản thay thế"):pending?"Chưa đến ngày áp dụng":origin?origin[3]:"Chưa xác minh hiệu lực";
- return {label,note,options,retired,partial:!!partial[key],date};
+ // What the uploaded file itself cites, and what has happened to that decision since.
+ const fileRef=m?"QĐ "+m[4]+"/QĐ-BYT ngày "+date:ref.trim();
+ const fileState=partial[key]?"đã bị thay một phần":full[key]?"đã bị thay toàn bộ":retired?"đã hết hiệu lực":pending?"chưa đến ngày áp dụng":origin?origin[3]:"chưa xác minh hiệu lực";
+ return {label,note,options,retired,partial:!!partial[key],date,fileRef,fileState,replaced:!!(full[key]||partial[key])};
  }
  return (ref:string)=>{if(!cache.has(ref))cache.set(ref,resolve(ref));return cache.get(ref)!};
 }
