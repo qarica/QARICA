@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolver } from "./technique-decisions";
+import { resolver, basisOf } from "./technique-decisions";
 
 const doc = (id: string, date: string, status = "Còn hiệu lực") => [id, date, "Tài liệu " + id, status, "", "https://example.vn/" + id, ""];
 const docs = [doc("3634", "24/11/2025"), doc("1007", "14/04/2026"), doc("1296", "08/05/2026"), doc("3365", "29/10/2025"), doc("2482", "04/08/2026", "Có hiệu lực từ 01/01/2028")];
@@ -63,5 +63,28 @@ describe("technique decision labels", () => {
   it("shows a tidy number for untracked ministry decisions", () => {
     expect(resolver(docs)("20140116_201QĐ/BYT").label).toBe("201/QĐ-BYT");
     expect(resolver(docs)("20131225_5199/QĐ-Byt").label).toBe("5199/QĐ-BYT");
+  });
+});
+
+describe("basisOf", () => {
+  const docs = [
+    ["7708", "30/12/2016", "Hướng dẫn quy trình kỹ thuật Phẫu thuật Nội soi", "Chưa thấy văn bản thay thế", "", "", ""],
+    ["1119", "05/04/2013", "Hướng dẫn quy trình kỹ thuật khám bệnh, chữa bệnh chuyên ngành Nội tiết", "Được thay thế bởi QĐ 3771/QĐ-BYT", "", "", ""],
+    ["3771", "08/12/2025", "Hướng dẫn quy trình kỹ thuật về Nội tiết – Tập 1", "Còn hiệu lực", "", "", ""],
+  ];
+  const resolve = resolver(docs);
+  it("shows an old decision's name without calling it in force", () => {
+    const b = basisOf(resolve("20161230_7708/QĐ-BYT"), "20161230_7708/QĐ-BYT");
+    expect(b.title).toBe("Hướng dẫn quy trình kỹ thuật Phẫu thuật Nội soi");
+    expect(b.state).toBe("Chưa thấy văn bản thay thế");
+    expect(b.tone).toBe("muted");
+  });
+  it("names the replacing decision and keeps the old name", () => {
+    const b = basisOf(resolve("20130405_1119/QĐ-BYT"), "20130405_1119/QĐ-BYT");
+    expect(b.state).toBe("Đã bị thay bằng QĐ 3771/QĐ-BYT");
+    expect(b.title).toContain("Nội tiết");
+  });
+  it("marks a non-Ministry basis as missing", () => {
+    expect(basisOf(resolve("20160304_782/QĐ-KCB"), "20160304_782/QĐ-KCB").missing).toBe(true);
   });
 });

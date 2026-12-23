@@ -1,7 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
-import {resolver,hostLabel} from "@/lib/technique-decisions";
-import Link from "next/link";
+import {resolver,basisOf,basisTones} from "@/lib/technique-decisions";
 type Row=[number,string,string,string];
 type Data={links?:Row[];docs?:string[][]};
 type Hit={row:Row;rank:number};
@@ -55,30 +54,19 @@ export function useDecisionIndex(){
  },[]);
  return index;
 }
-const reasons=["Khớp mã và tên","Khớp mã, khác tên","Khớp PL1 và tên","Gợi ý theo mã bỏ hậu tố","Gợi ý theo PL1","Gợi ý theo tên"];
+// Show only the Ministry decision the service rests on: number, date, name and whether it still applies.
 export function DecisionCell({index,name,codes,pl1}:{index:Index;name:string;codes:string;pl1:string}){
  if(!index)return <td>{index===false?"Lỗi tải QĐ":"…"}</td>;
  const hits=index.find(name,codes,pl1);
- if(!hits.length)return <td><small>Chưa có căn cứ</small></td>;
- const top=hits[0],main=index.resolve(top.row[3]);
- const labels=new Set(hits.map(h=>index.resolve(h.row[3]).label));
+ if(!hits.length)return <td><small>Chưa có căn cứ Bộ Y tế</small></td>;
+ const best=hits.filter(h=>h.rank===hits[0].rank);
+ const seen=new Set<string>();
+ const list=best.map(h=>basisOf(index.resolve(h.row[3]),h.row[3])).filter(b=>!seen.has(b.text)&&seen.add(b.text));
  return <td className="dvkt-qd">
- <details key={name+codes+pl1}>
- <summary><strong>{main.label}</strong>{labels.size>1?" +"+(labels.size-1):""}
- <span>{labels.size>1?"Nhiều căn cứ · kiểm tra":main.partial||main.retired||!main.options.length?main.note:reasons[top.rank]}</span>
- </summary>
- <div className="dvkt-qd-content">
- {hits.map(({row,rank})=>{
- const info=index.resolve(row[3]);
- return <section key={row[3]}>
- <b>{info.note}</b>{info.partial && <div>QĐ cần đối chiếu theo phạm vi thay thế</div>}
- {info.options.map(doc=><div key={doc[0]+doc[1]}>
- <a href={doc[5]} target="_blank" rel="noopener noreferrer">{doc[0]}/QĐ-BYT · {doc[1]} · {hostLabel(doc[5])} ↗</a>
- <div>{doc[2]} · {doc[3]}</div></div>)}
- <small>{reasons[rank]} · {row[1]||"Thiếu mã"} · Dòng {row[0]}</small>
- <div>{row[2]}</div>
- <details><summary>Xem dữ liệu gốc</summary>{row[3]}</details>
- </section>})}
- <Link href={{pathname:"/technique-catalog/qtkt",query:{name,codes,pl1}}} target="_blank" rel="noopener noreferrer">Đối chiếu trong thư viện ↗</Link>
- </div></details></td>
+ {list.map(b=><div key={b.text} className="dvkt-qd-basis">
+ <strong>{b.text}</strong>
+ {b.title&&<div>{b.title}</div>}
+ <div style={{color:basisTones[b.tone],fontWeight:650}}>{b.state}</div>
+ </div>)}
+ </td>
 }

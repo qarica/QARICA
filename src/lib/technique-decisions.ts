@@ -53,3 +53,22 @@ export function resolver(docs:string[][]){
  }
  return (ref:string)=>{if(!cache.has(ref))cache.set(ref,resolve(ref));return cache.get(ref)!};
 }
+// Users look up a service and need only the Ministry decision it rests on: number, date, name and whether it still applies.
+export type Basis={text:string;title:string;state:string;tone:"ok"|"warn"|"bad"|"muted";missing:boolean;replaced:boolean};
+export function basisOf(info:ReturnType<ReturnType<typeof resolver>>,ref:string):Basis{
+ const r=ref.trim();
+ if(!r)return {text:"",title:"",state:"Chưa có căn cứ Bộ Y tế",tone:"bad",missing:true,replaced:false};
+ const m=r.match(/^(\d{4})(\d{2})(\d{2})_(.+)$/);
+ const byt=/^QĐ \d+\/QĐ-BYT ngày /.test(info.fileRef);
+ const text=byt?info.fileRef:m?m[4]+" ngày "+m[3]+"/"+m[2]+"/"+m[1]:r;
+ const title=info.origin?.[2]||"";
+ if(!byt)return {text,title,state:"Không phải QĐ của Bộ Y tế",tone:"bad",missing:true,replaced:false};
+ const by=info.options.map(d=>d[0]);
+ const byText=by.length?" bằng QĐ "+by.join(", ")+"/QĐ-BYT":"";
+ if(info.partial)return {text,title,state:"Đã bị thay một phần"+byText,tone:"warn",missing:false,replaced:true};
+ if(info.replaced)return {text,title,state:"Đã bị thay"+byText,tone:"bad",missing:false,replaced:true};
+ if(info.retired)return {text,title,state:info.origin?.[3]||"Đã hết hiệu lực",tone:"bad",missing:false,replaced:true};
+ if(info.origin)return {text,title,state:info.origin[3],tone:/còn hiệu lực/i.test(info.origin[3])?"ok":/chưa thấy văn bản thay thế/i.test(info.origin[3])?"muted":"warn",missing:false,replaced:false};
+ return {text,title,state:"Chưa thấy văn bản thay thế",tone:"muted",missing:false,replaced:false};
+}
+export const basisTones={ok:"#15803d",warn:"#b45309",bad:"#b91c1c",muted:"var(--muted)"};
