@@ -24,6 +24,13 @@ export async function GET(request: Request) {
   });
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   const rows = (data ?? []) as any[];
+  if (appendix === 1 && rows.length) {
+    const reverse = await ctx.admin.rpc("qarica_tt23_reverse_codes_v1", { ids: rows.map(r => r.ref_id) });
+    if (reverse.error) return NextResponse.json({error: "Không đọc được ánh xạ PL2."}, {status: 400});
+    const codes = new Map<string,string>();
+    for (const entry of reverse.data ?? []) codes.set(entry.ref_id,entry.pl2_codes);
+    for (const row of rows) row.pl2_codes = codes.get(row.ref_id) ?? null;
+  }
   let stats: Record<string, number> | undefined;
   if (sp.get("stats") === "1") {
     const s = await ctx.admin.rpc("qlcl_technique_tt23_stats_v1", { p_organization_id: ctx.organizationId, p_appendix: appendix });

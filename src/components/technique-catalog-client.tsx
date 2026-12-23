@@ -1,6 +1,7 @@
 "use client";
 
 
+import { DecisionCell, useDecisionIndex } from "./technique-decision-cell";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -86,6 +87,7 @@ function QtktLinks({ techniqueId, canManage, onChanged }: { techniqueId: string;
 
 /* ───────── Danh mục ───────── */
 export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: { departments: Dept[]; groups: string[]; canManage: boolean; kpi: { total: number; converted: number; pending: number } }) {
+  const decisions=useDecisionIndex();
   const [items, setItems] = useState<TechniqueItem[]>([]);
   const [approvals, setApprovals] = useState<TechniqueApproval[]>([]);
   const [total, setTotal] = useState(0);
@@ -168,7 +170,7 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
         <div className="tc-kpi"><span>Đã chuyển đổi Phụ lục 2 TT23</span><strong>{pct}%</strong><em>{kpi.converted}/{kpi.total}</em></div>
         <div className="tc-kpi"><span>Đề xuất chờ phê duyệt</span><strong>{kpi.pending}</strong></div>
       </div>
-      <Link href="/technique-catalog/qtkt">Tra cứu quyết định theo mã hoặc tên DVKT →</Link>
+
       {msg ? <div className={`alert ${msg.tone}`}>{msg.text}</div> : null}
       <section className="panel">
         <div className="toolbar">
@@ -190,15 +192,16 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
         <ResultCount total={total} loading={loading} />
         <div className="table-wrap">
           <table className="tc-catalog-table">
-            <thead><tr><th>Mã TT23 (PL1)</th><th className="tc-name-col">Tên kỹ thuật theo TT23</th><th>Mã tương đương</th><th>Chương / phân loại PTTT</th><th>Giá BHYT theo NQ</th><th className="tc-dept-col">Khoa được duyệt</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
+            <thead><tr><th>Mã TT23 (PL1)</th><th className="tc-name-col">Tên kỹ thuật theo TT23</th><th>QĐ QTKT</th><th>Mã tương đương</th><th>Chương / phân loại PTTT</th><th>Giá BHYT theo NQ</th><th className="tc-dept-col">Khoa được duyệt</th>{canManage ? <th>Thao tác</th> : null}</tr></thead>
             <tbody>
               {items.map((it) => {
                 const ap = approvals.filter((a) => a.technique_id === it.id);
                 return (
                   <Fragment key={it.id}>
                   <tr className={it.is_active ? "" : "tc-inactive"}>
-                    <td><span className="code-pill">{it.code}</span><div><Link href={{pathname:"/technique-catalog/qtkt",query:{name:it.pl1_name||it.name,codes:[it.his_code,it.equiv_code].filter(Boolean).join(","),pl1:it.code,status:"Danh mục bệnh viện"}}}>Tra QĐ</Link></div></td>
+                    <td><span className="code-pill">{it.code}</span></td>
                     <td className="tc-name-col"><div className="tc-name-row"><div>{it.pl1_name || it.name}{it.pl1_name && it.pl1_name.trim().toLowerCase() !== it.name.trim().toLowerCase() ? <span className="subline" title="Tên đang lưu trong danh mục của bệnh viện">Tên trong danh mục BV: {it.name}</span> : null}{it.is_active ? null : <span className="subline">Ngừng sử dụng</span>}</div><button type="button" className="tc-expand" aria-expanded={openId === it.id} onClick={() => setOpenId(openId === it.id ? "" : it.id)}>{openId === it.id ? "Thu gọn ▴" : "Chi tiết ▾"}</button></div></td>
+                    <DecisionCell index={decisions} name={it.pl1_name||it.name} codes={[it.his_code,it.equiv_code].filter(Boolean).join(",")} pl1={it.code}/>
                     <td>{it.equiv_code ? <span className="code-pill">{it.equiv_code}</span> : "—"}{(it.equiv_count ?? 0) > 1 ? <span className="subline">+{(it.equiv_count ?? 1) - 1} mã khác</span> : null}</td>
                     <td>{it.group_name || "—"}{it.technique_class ? <span className="subline">{it.technique_class}</span> : null}</td>
                     <td className="tc-num">{(it.nq_price_count ?? 0) <= 0 || it.nq_price_min == null ? "—" : it.nq_price_min === it.nq_price_max ? money(it.nq_price_min) : `${money(it.nq_price_min)} – ${money(it.nq_price_max)}`}{(it.nq_price_count ?? 0) > 1 ? <span className="subline">{it.nq_price_count} mức theo mã tương đương</span> : null}</td>
@@ -206,7 +209,7 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
                     {canManage ? <td><div className="tc-actions"><button type="button" className="button small secondary" onClick={() => setEdit({ ...it })}>Sửa</button><button type="button" className="button small secondary" disabled={!it.is_active} onClick={() => { setPropose(it); setProposeDepts([]); }}>Đề xuất khoa</button></div></td> : null}
                   </tr>
                   {openId === it.id ? (
-                    <tr className="tc-variants"><td colSpan={canManage ? 7 : 6}>
+                    <tr className="tc-variants"><td colSpan={canManage ? 8 : 7}>
                       <dl className="tc-detail">
                         <div><dt>Mã TT23 (PL2)</dt><dd>{it.tt23_code || it.pl2_code ? <span className="code-pill">{it.tt23_code || it.pl2_code}</span> : "—"}{!it.tt23_code && (it.pl2_count ?? 0) > 1 ? <span className="subline">+{(it.pl2_count ?? 1) - 1} mã PL2 khác</span> : null}{it.pl2_name ? <span className="subline" title="Tên theo Phụ lục 2 TT23">{it.pl2_name}</span> : null}{it.tt23_status === "CONVERTED" ? <span className="tc-tick" role="img" aria-label={TT23_STATUS_LABEL[it.tt23_status]} title={TT23_STATUS_LABEL[it.tt23_status]}>✓</span> : <span className={`status-badge ${it.tt23_status === "NOT_APPLICABLE" ? "muted" : "warning"}`}>{TT23_STATUS_LABEL[it.tt23_status]}</span>}</dd></div>
                         <div><dt>Trên HIS (mã, tên, giá BHYT)</dt><dd>{it.his_code ? <><span className="code-pill">{it.his_code}</span>{it.his_name ? <span className="subline">{it.his_name}</span> : null}<span className="subline">Giá BHYT: {money(it.price_bhyt)}</span></> : "—"}</dd></div>

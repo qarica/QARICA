@@ -95,7 +95,7 @@ export async function POST(request: Request) {
       result.missing?"Thiếu "+result.missing+" mã so với toàn bảng. Chỉ cập nhật các dòng có trong tệp, không xóa dòng khác.":"",
       "Ngoài bảng "+result.extra+" · Trùng "+result.duplicates+" · Khác tên "+result.nameDiff+" · "+(col.chapter===undefined?"Không có cột chương":"Khác chương "+result.chapterDiff)+".",
       numeric?numeric+" dòng PL1 dạng số có nguy cơ mất số 0 cuối. Dùng mã văn bản từ nguồn gốc.":"",
-      first.join(", "),blocked?"Chưa thể nhập. Kiểm tra lại tệp hoặc dùng mục Tham chiếu net.kcb.":"Bảng gốc đối chiếu được giữ nguyên."
+      first.join(", "),blocked?"Chưa thể nhập. Kiểm tra lại mã trong tệp theo phụ lục gốc TT23.":"Bảng gốc đối chiếu được giữ nguyên."
     ].filter(Boolean).join(" ");
     control={message,blocked};
     if(blocked&&!isPreview)return NextResponse.json({error:message},{status:400});
