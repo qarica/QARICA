@@ -17,6 +17,21 @@ describe("technique decision resolver", () => {
     expect(resolve("20140116_201QĐ/BYT").date).toBe("16/01/2014");
   });
 
+  it("names the decision cited in the file when it has been fully replaced", () => {
+    const info = resolver([...docs, doc("3517", "12/11/2025"), doc("3519", "12/11/2025")])("20121012_3906/QĐ-BYT");
+    expect(info.fileRef).toBe("QĐ 3906/QĐ-BYT ngày 12/10/2012");
+    expect(info.fileState).toBe("đã bị thay toàn bộ");
+    expect(info.replaced).toBe(true);
+    expect(info.options.map((d) => d[0])).toEqual(["3517", "3519"]);
+  });
+
+  it("keeps a current decision cited in the file as it is", () => {
+    const info = resolver(docs)("20260508_1296/QĐ-BYT");
+    expect(info.fileRef).toBe("QĐ 1296/QĐ-BYT ngày 08/05/2026");
+    expect(info.fileState).toBe("Còn hiệu lực");
+    expect(info.replaced).toBe(false);
+  });
+
   it("keeps non-ministry decisions unparsed", () => {
     const info = resolver(docs)("20191122_926/QĐ-BV");
     expect(info.date).toBe("");
@@ -26,7 +41,9 @@ describe("technique decision resolver", () => {
   it("treats QĐ 2482/2018 as partly replaced by QĐ 3365, not as QĐ 2482/2026", () => {
     const info = resolver(docs)("20180413_2482/QĐ-BYT");
     expect(info.partial).toBe(true);
-    expect(info.label).toBe("Gốc 2482/QĐ-BYT");
+    expect(info.label).toBe("2482/QĐ-BYT (trong file)");
+    expect(info.fileRef).toBe("QĐ 2482/QĐ-BYT ngày 13/04/2018");
+    expect(info.fileState).toBe("đã bị thay một phần");
     expect(info.options.map((d) => d[0])).toEqual(["3365"]);
   });
 
