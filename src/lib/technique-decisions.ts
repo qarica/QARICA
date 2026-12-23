@@ -9,11 +9,12 @@ const full:Record<string,string>={
  "20171221_5731":"1186","20130424_1377":"1296"
 };
 const partial:Record<string,string>={
- "20130103_26":"2633","20181108_6769":"2633","20130909_3338":"2644 1585","20140530_1904":"3365 1920","20140911_3592":"3365",
+ "20140103_26":"2633","20181108_6769":"2633","20130909_3338":"2644 1585","20140530_1904":"3365 1920","20140911_3592":"3365",
  "20140609_2017":"3632","20170720_3336":"3632","20130312_792":"486","20201230_5480":"486",
  "20140821_3154":"2480","20140116_200":"2481","20160818_4485":"2481","20171213_5590":"2481","20220104_11":"2481 2981",
  "20140224_654":"2980","20180607_3449":"3073","20180413_2482":"3365"
 };
+const aliases:Record<string,string>={"20130103_26":"20140103_26"};
 export function phase(status:string){
  if(/hết hiệu lực|được thay thế|đã thay thế|bị bãi bỏ/i.test(status))return "Lịch sử";
  if(/2028/.test(status)&&new Date().getTime()<Date.parse("2028-01-01T00:00:00+07:00"))return "Từ 2028";
@@ -33,8 +34,10 @@ export function resolver(docs:string[][]){
  function resolve(ref:string){
  // Some source rows drop the slash or write QĐ/BYT (e.g. 20130829_3207QĐ-BYT); accept them.
  const m=ref.trim().match(/^(\d{4})(\d{2})(\d{2})_(\d+)\/?QĐ[-_/]BYT$/i);
- const date=m?m[3]+"/"+m[2]+"/"+m[1]:"";
- const key=m?m[1]+m[2]+m[3]+"_"+m[4]:"";
+ // Old uploads wrote QĐ 26 (Vi sinh) as 2013; the signed decision is dated 03/01/2014.
+ const raw=m?m[1]+m[2]+m[3]+"_"+m[4]:"";
+ const key=aliases[raw]||raw;
+ const date=key?key.slice(6,8)+"/"+key.slice(4,6)+"/"+key.slice(0,4):"";
  const origin=m?byId.get(m[4])?.find(d=>d[1]===date):undefined;
  const retired=Boolean(full[key]||origin&&phase(origin[3])==="Lịch sử");
  const pending=Boolean(origin&&phase(origin[3])==="Từ 2028");
