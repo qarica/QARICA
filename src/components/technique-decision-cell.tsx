@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
+import {resolver,hostLabel} from "@/lib/technique-decisions";
 import Link from "next/link";
 type Row=[number,string,string,string];
 type Data={links?:Row[];docs?:string[][]};
@@ -38,7 +39,7 @@ function indexData(data:Data){
  }
  return Array.from(hits.values()).sort((a,b)=>a.rank-b.rank);
  }
- return {find,docs:data.docs||[]};
+ return {find,resolve:resolver(data.docs||[])};
 }
 type Index=ReturnType<typeof indexData>|null|false;
 export function useDecisionIndex(){
@@ -55,31 +56,29 @@ export function useDecisionIndex(){
  return index;
 }
 const reasons=["Khớp mã và tên","Khớp mã, khác tên","Khớp PL1 và tên","Gợi ý theo mã bỏ hậu tố","Gợi ý theo PL1","Gợi ý theo tên"];
-function parts(ref:string){
- const m=ref.match(/^(?:(\d{4})(\d{2})(\d{2})_)?(.+)$/);
- return {label:m?.[4]||ref,date:m?.[1]?m[3]+"/"+m[2]+"/"+m[1]:""};
-}
 export function DecisionCell({index,name,codes,pl1}:{index:Index;name:string;codes:string;pl1:string}){
  if(!index)return <td>{index===false?"Lỗi tải QĐ":"…"}</td>;
  const hits=index.find(name,codes,pl1);
  if(!hits.length)return <td><small>Chưa có căn cứ</small></td>;
- const top=hits[0];
- return <td style={{minWidth:158,verticalAlign:"top"}}>
+ const top=hits[0],main=index.resolve(top.row[3]);
+ const labels=new Set(hits.map(h=>index.resolve(h.row[3]).label));
+ return <td className="dvkt-qd">
  <details key={name+codes+pl1}>
- <summary style={{cursor:"pointer",color:top.rank===0&&hits.length===1?"#105481":"#885003"}}>
- <strong>{parts(top.row[3]).label}</strong>{hits.length>1?" +"+(hits.length-1):""}
- <small style={{display:"block"}}>{hits.length>1?"Nhiều căn cứ · kiểm tra":reasons[top.rank]}</small>
+ <summary><strong>{main.label}</strong>{labels.size>1?" +"+(labels.size-1):""}
+ <span>{labels.size>1?"Nhiều căn cứ · kiểm tra":main.partial||main.retired?main.note:reasons[top.rank]}</span>
  </summary>
- <div style={{minWidth:205,maxWidth:310,maxHeight:300,overflow:"auto",overflowWrap:"anywhere",padding:"6px 2px"}}>
- <small>QĐ theo dữ liệu quy trình. Cần đối chiếu phạm vi và hiệu lực.</small>
+ <div className="dvkt-qd-content">
  {hits.map(({row,rank})=>{
- const {label,date}=parts(row[3]),id=label.split("/")[0];
- const doc=index.docs.find(d=>d[0]===id&&date&&d[1]===date);
- return <div key={row[3]} style={{borderTop:"1px solid #bccdd7",marginTop:6,paddingTop:6}}>
- <strong>{label} {date}</strong><br/><small>{reasons[rank]} · {row[1]||"Thiếu mã"} · Dòng {row[0]}</small>
+ const info=index.resolve(row[3]);
+ return <section key={row[3]}>
+ <b>{info.note}</b>
+ {info.options.map(doc=><div key={doc[0]+doc[1]}>
+ <a href={doc[5]} target="_blank" rel="noopener noreferrer">{doc[0]}/QĐ-BYT · {doc[1]} · {hostLabel(doc[5])} ↗</a>
+ <div>{doc[2]} · {doc[3]}</div></div>)}
+ <small>{reasons[rank]} · {row[1]||"Thiếu mã"} · Dòng {row[0]}</small>
  <div>{row[2]}</div>
- {doc?<><div>{doc[3]} · {doc[4]}</div><a href={doc[5]} target="_blank" rel="noopener noreferrer">Mở nguồn ↗</a></>:<small>Chưa xác minh hiệu lực trong thư viện.</small>}
- </div>})}
- <div><Link href={{pathname:"/technique-catalog/qtkt",query:{name,codes,pl1}}} target="_blank" rel="noopener noreferrer">Đối chiếu trong thư viện ↗</Link></div>
+ <details><summary>Xem dữ liệu gốc</summary>{row[3]}</details>
+ </section>})}
+ <Link href={{pathname:"/technique-catalog/qtkt",query:{name,codes,pl1}}} target="_blank" rel="noopener noreferrer">Đối chiếu trong thư viện ↗</Link>
  </div></details></td>
 }

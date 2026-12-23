@@ -1,4 +1,5 @@
 "use client";
+import {phase,historyTerms,hostLabel,resolver} from "@/lib/technique-decisions";
 import {useEffect,useState,useMemo} from "react";
 type Version={id:string;kind:string;label:string;created_at:string;size:number};
 type Data={links:[number,string,string,string][];docs:string[][];versions:Version[]};
@@ -46,6 +47,7 @@ export function QtktLibrary({manage}:{manage:boolean}){
  setCtx({name:p.get("name")||"",codes:p.get("codes")||"",pl1:p.get("pl1")||"",status:p.get("status")||""});
  fetch(api,{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error();const a=await r.json();setData({links:a.links||[],docs:a.docs||[],versions:a.versions})}).catch(()=>setErr("Không tải được dữ liệu. Kiểm tra quyền và tải lại trang."));
  },[]);
+ const resolve=useMemo(()=>resolver(data?.docs||[]),[data]);
  const results=useMemo(()=>{
  const codes=ctx.codes.toUpperCase().split(/[,;\s]+/).filter(Boolean);
  const names=fold(ctx.name),keys=ctx.pl1.split(/[,;\s]+/).map(pl).filter(Boolean);
@@ -53,12 +55,12 @@ export function QtktLibrary({manage}:{manage:boolean}){
  return (data?.links||[]).map(([line,code,name,ref])=>{
  const rank=codes.includes(code.toUpperCase())?1:code&&codes.some(c=>prefix(c)===prefix(code))?2:names&&fold(name)===names?3:keys.includes(pl(code))?4:5;
  return {line,code,name,ref,rank};
- }).filter(r=> (!ctx.name||r.rank<5)&&(!words.length||words.every(w=>fold(r.code+" "+r.name+" "+r.ref).includes(w)))).sort((a,b)=>a.rank-b.rank)
- },[data,q,ctx]);
+ }).filter(r=> (!ctx.name||r.rank<5)&&(!words.length||words.every(w=>fold(r.code+" "+r.name+" "+r.ref+" "+resolve(r.ref).label).includes(w)))).sort((a,b)=>a.rank-b.rank)
+ },[data,q,ctx,resolve]);
  if(!data)return <p>{err||"Đang tải thư viện…"}</p>;
  return <>
- <section className="panel" style={{padding:16}}>
- <h2>Tra quyết định theo dịch vụ kỹ thuật</h2>
+ <section className="panel dvkt-ref-list">
+ <div className="panel-title"><h2>Tra quyết định theo dịch vụ kỹ thuật</h2></div>
  {data.versions.filter((v,i,a)=>a.findIndex(x=>x.kind===v.kind)===i).map(v=><small key={v.id} style={{display:"block"}}>{v.kind==="links"?"Liên kết":"Văn bản"} · {v.label} · {v.size} dòng · {new Date(v.created_at).toLocaleString("vi-VN")}</small>)}
  {ctx.name&&<p><strong>{ctx.name}</strong> · {ctx.status} · {ctx.codes||ctx.pl1||"Chưa có mã đối chiếu"} <button onClick={()=>{setCtx({name:"",codes:"",pl1:"",status:""});setQ("")}}>Tra toàn bộ</button></p>}
  <p className="scope-note">QĐ ghi trong dữ liệu nguồn có thể đã được thay thế. Kiểm tra tên, phạm vi và hiệu lực trước khi dùng. Liên kết này không xác nhận bệnh viện đã được phê duyệt kỹ thuật.</p>
@@ -66,13 +68,16 @@ export function QtktLibrary({manage}:{manage:boolean}){
  <p>{results.length} dòng {results.length===0?"· Chưa có liên kết phù hợp. Có thể tra toàn bộ theo từ khóa.":""}</p>
  <div style={{maxHeight:"52vh",overflow:"auto"}}>
  {results.slice(0,limit).map(({line,code,name,ref,rank})=>{
- const id=ref.split("_").find(v=>/^\d+\//.test(v))?.split("/")[0]||"";
- const hits=id?data.docs.filter(d=>d[0]===id||new RegExp("(^|[^0-9/])"+id+"(?=/QĐ|/20[0-9]{2}|\\s*\\(|[.,]|$)").test(d[4])):[];
- return <article key={line} style={{padding:"12px 0",borderTop:"1px solid #d1dde7"}}>
+ const info=resolve(ref);
+ return <article key={line} className="dvkt-ref-item">
  <strong>{code||"Thiếu mã"} · {name}</strong>
  <div>{ctx.name&&["","Khớp mã","Gợi ý theo mã bỏ hậu tố","Gợi ý trùng tên","Gợi ý cùng mã PL1"][rank]} · Dòng {line}</div>
- <div>QĐ nguồn <b>{ref}</b> {id&&<button onClick={()=>{setDoc(id);document.getElementById("qtkt-doc")?.scrollIntoView()}}>Tra văn bản liên quan</button>}</div>
- {hits.length===0?<small>Chưa xác định hiệu lực từ thư viện.</small>:hits.map(d=><div key={d[0]+d[1]}><a href={d[5]} target="_blank" rel="noopener noreferrer">{d[0]===id?"Cùng số":"Đối chiếu"} · {d[0]}/QĐ-BYT ngày {d[1]}</a> · {d[3]} · {d[4]}</div>)}
+ <div><b>{info.label}</b> · {info.note}</div>
+ {info.options.map(d=><div key={d[0]+d[1]}>
+ <a href={d[5]} target="_blank" rel="noopener noreferrer">{d[0]}/QĐ-BYT · {d[1]} · {hostLabel(d[5])} ↗</a> · {d[2]}
+ <button type="button" className="button small secondary" onClick={()=>{setDoc(d[0]);document.getElementById("qtkt-doc")?.scrollIntoView()}}>Chi tiết</button>
+ </div>)}
+ <details><summary>Dữ liệu gốc</summary>{ref}</details>
  </article>})}
  {limit<results.length&&<button onClick={()=>setLimit(limit+25)}>Xem thêm 25 dòng</button>}
  </div></section>
@@ -82,39 +87,34 @@ export function QtktLibrary({manage}:{manage:boolean}){
 function fold(value:string) {
   return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/[^a-z0-9]+/g," ").trim();
 }
-function group(status:string){
-  if(status.includes("2028")) return "Từ 2028";
-  if(status.includes("thay") || status.startsWith("Hết")) return "Đã thay thế";
-  return status;
-}
 export function TechniqueReferences({documents,initial=""}:{documents:string[][];initial?:string}){
- const filters=Array.from(new Set(documents.map(row=>group(row[3]))));
+ const filters=["Đang dùng","Từ 2028","Lịch sử"];
   const [q,setQ]=useState(initial);
-  const [filter,setFilter]=useState("");
+  const [filter,setFilter]=useState("Đang dùng");
   const words=fold(q).split(" ");
   const rows=documents.filter(([id,date,title,status,note])=>{
-    const value=fold(id+"/QĐ-BYT "+date+" "+title+" "+note+" "+status);
-    return (!filter || group(status)===filter) && words.every(word=>value.includes(word));
+    const value=fold(id+"/QĐ-BYT "+date+" "+title+" "+note+" "+status+" "+historyTerms(id,date));
+    return (phase(status)===filter) && words.every(word=>value.includes(word));
   });
-  return <details open className="panel" style={{padding:16,marginBottom:16}}>
-    <summary style={{cursor:"pointer",fontWeight:650}}>Tra cứu văn bản QTKT · {documents.length} quyết định</summary>
+  return <details open className="panel dvkt-doc-list">
+    <summary style={{cursor:"pointer",fontWeight:650}}>Văn bản QTKT · {rows.length} quyết định</summary>
     <p style={{fontSize:13}}>Kiểm tra phạm vi tại văn bản nguồn trước khi áp dụng cho dịch vụ. Các mốc năm 2028 cần đọc cùng văn bản sửa đổi.</p>
     <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
       <input aria-label="Tìm văn bản QTKT" style={{flex:"1 1 240px",minWidth:0,padding:10}} placeholder="Số QĐ, chuyên ngành, văn bản cũ…" value={q} onChange={e=>setQ(e.target.value)}/>
       <select style={{padding:10,maxWidth:"100%"}} aria-label="Lọc hiệu lực" value={filter} onChange={e=>setFilter(e.target.value)}>
-        <option value="">Tất cả trạng thái</option>
+        
         {filters.map(f=><option key={f}>{f}</option>)}
       </select>
-      <button type="button" onClick={()=>{setQ("");setFilter("")}}>Xóa lọc</button>
+      <button type="button" onClick={()=>{setQ("");setFilter("Đang dùng")}}>Xóa lọc</button>
       <span aria-live="polite">{rows.length} kết quả</span>
     </div>
     <div style={{maxHeight:"52vh",overflowY:"auto",marginTop:12}}>
-      {rows.map(([id,date,title,status,note,url,level])=><article key={id+date} style={{padding:"12px 4px",borderTop:"1px solid #cad6de",overflowWrap:"anywhere"}}>
-        <strong>{id}/QĐ-BYT · {date}</strong>　<span style={{color:group(status)==="Đã thay thế"?"#aa3027":status.includes("2028")?"#885003":"inherit"}}>{status}</span>
+      {rows.map(([id,date,title,status,note,url,level])=><article key={id+date} className="dvkt-ref-item">
+        <strong>{id}/QĐ-BYT · {date}</strong>　<span style={{color:phase(status)==="Lịch sử"?"#aa3027":status.includes("2028")?"#885003":"inherit"}}>{status}</span>
         <div>{title}</div>
         <div style={{fontSize:13,marginBlock:5}}>{note}</div>
-        <a href={url} target="_blank" rel="noopener noreferrer" style={{textDecoration:"underline"}}>{level.includes("1986")?"Xem căn cứ QĐ 1986":"Mở nguồn đối chiếu"} ↗</a> · <small>{level}</small>
-        {id==="486" || id==="1269" ? <a href={documents.find(row=>row[0]===(id==="486"?"2149":"3142"))?.[5]} target="_blank" rel="noopener noreferrer"> · Xem QĐ {id==="486"?"2149":"3142"} ↗</a>:null}
+        <a href={url} target="_blank" rel="noopener noreferrer" style={{textDecoration:"underline"}}>{hostLabel(url)} ↗</a> · <small>{level}</small>
+        {level.includes("1986")?<a href={documents.find(row=>row[0]==="1986")?.[5]} target="_blank" rel="noopener noreferrer"> · Xem QĐ 1986 ↗</a>:id==="486" || id==="1269" ? <a href={documents.find(row=>row[0]===(id==="486"?"2149":"3142"))?.[5]} target="_blank" rel="noopener noreferrer"> · Xem QĐ {id==="486"?"2149":"3142"} ↗</a>:null}
       </article>)}
     </div>
   </details>;

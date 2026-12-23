@@ -1,3 +1,4 @@
+import "./dvkt-lookup.css";
 import { PageHeader } from "@/components/page-header";
 import { TechniqueTabs } from "@/components/technique-tabs";
 import { hasPermission, requirePermission, requireUserContext } from "@/lib/auth";

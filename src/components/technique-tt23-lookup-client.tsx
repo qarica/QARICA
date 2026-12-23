@@ -1,6 +1,7 @@
 "use client";
 
 import { DecisionCell, useDecisionIndex } from "./technique-decision-cell";
+import { Icon } from "@/components/icon";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { NumberedPager as Pager, ResultCount } from "@/components/numbered-pager";
@@ -78,9 +79,9 @@ export function Tt23LookupClient({ chaptersByAppendix }: { chaptersByAppendix: R
 
   const all = stats ? Object.values(stats).reduce((a, b) => a + b, 0) : 0;
   return (
-    <section className="panel">
+    <section className="panel dvkt-lookup">
       <div className="panel-title"><h2>Bộ danh mục kỹ thuật theo Thông tư 23</h2></div>
-      <div className="module-tabs" role="tablist" aria-label="Phụ lục TT23" style={{ margin: "0 19px 12px" }}>
+      <div className="module-tabs" role="tablist" aria-label="Phụ lục TT23">
         <button type="button" role="tab" aria-selected={appendix === 1} className={appendix === 1 ? "active" : ""} onClick={() => setAppendix(1)}>Phụ lục 1 (mã chương.số)</button>
         <button type="button" role="tab" aria-selected={appendix === 2} className={appendix === 2 ? "active" : ""} onClick={() => setAppendix(2)}>Phụ lục 2 (mã số)</button>
       </div>
@@ -92,7 +93,7 @@ export function Tt23LookupClient({ chaptersByAppendix }: { chaptersByAppendix: R
       </div>
       <div className="toolbar">
         <div className="toolbar-left">
-          <input type="search" placeholder="Tìm theo mã hoặc tên kỹ thuật (vd: 18.132, nội soi dạ dày)…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Tìm kỹ thuật" />
+          <div className="search-box"><Icon name="search" size={18}/><input type="search" placeholder="Tìm theo mã hoặc tên kỹ thuật (vd: 18.132, nội soi dạ dày)…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Tìm kỹ thuật" /></div>
           <select value={chapter} onChange={(e) => setChapter(e.target.value)} aria-label="Chương" className="tc-select">
             <option value="">Tất cả chương</option>
             {chapters.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -106,13 +107,13 @@ export function Tt23LookupClient({ chaptersByAppendix }: { chaptersByAppendix: R
       {error ? <div className="alert error">{error}</div> : null}
       <ResultCount total={total} loading={loading} />
       <div className="table-wrap">
-        <table>
-          <thead><tr><th>Mã PL{appendix}</th><th>Tên kỹ thuật</th><th>QĐ QTKT</th><th>Mã dùng chung / tương đương</th><th>Chương</th><th>Loại</th><th>Tình trạng duyệt</th><th>Khoa được duyệt</th></tr></thead>
+        <table className="tc-catalog-table">
+          <thead><tr><th>Mã PL{appendix}</th><th className="tc-name-col">Tên kỹ thuật</th><th>QĐ QTKT</th><th>Mã dùng chung / tương đương</th><th>Chương</th><th>Loại</th><th>Tình trạng duyệt</th><th>Khoa được duyệt</th></tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.ref_id}>
                 <td><span className="record-code-pill">{r.code}</span></td>
-                <td>{r.name}{appendix === 2 ? <small style={{ display: "block" }}>{r.pl1_codes ? `Tương ứng PL1: ${r.pl1_codes}` : "Chưa ánh xạ sang PL1"}</small> : r.pl2_codes ? <small style={{display:"block"}}>Tương ứng PL2: {r.pl2_codes}</small> : null}</td>
+                <td className="tc-name-col">{r.name}{appendix === 2 ? <small style={{ display: "block" }}>{r.pl1_codes ? `Tương ứng PL1: ${r.pl1_codes}` : "Chưa ánh xạ sang PL1"}</small> : r.pl2_codes ? <small style={{display:"block"}}>Tương ứng PL2: {r.pl2_codes}</small> : null}</td>
                 <DecisionCell index={decisions} name={r.name} codes={[r.equiv_codes,r.shared_codes].filter(Boolean).join(",")} pl1={appendix===1?r.code:r.pl1_codes||""}/>
                 <td><CodeList value={[r.equiv_codes, r.shared_codes].filter(Boolean).join(", ")} /></td>
                 <td>{r.chapter || "-"}</td>

@@ -1,0 +1,31 @@
+.workspace-app .technique-catalog .dvkt-ref-list,.workspace-app .technique-catalog .dvkt-doc-list{padding:16px;border-radius:var(--umc-r);box-shadow:var(--umc-shadow)}
+.workspace-app .technique-catalog .dvkt-ref-item{padding:12px 4px;border-bottom:1px dashed var(--line);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.workspace-app .technique-catalog .dvkt-ref-item summary{font-size:12px;color:var(--muted);cursor:pointer}
+.workspace-app .technique-catalog .dvkt-ref-item a,.workspace-app .technique-catalog .dvkt-qd-content a{color:var(--brand);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.workspace-app .technique-catalog .dvkt-ref-item button{margin:4px}
+.workspace-app .technique-catalog .dvkt-doc-list>summary{cursor:pointer;color:var(--brand-dark);font-weight:700}
+.workspace-app .technique-catalog table:not(.umc-cards) .dvkt-qd{min-width:142px;vertical-align:top}
+.workspace-app .technique-catalog .dvkt-qd details{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.workspace-app .technique-catalog .dvkt-qd>details>summary{display:block;cursor:pointer;color:var(--brand);font-size:13px;line-height:1.5;min-height:34px}
+.workspace-app .technique-catalog .dvkt-qd>details>summary strong{display:inline-block;background:var(--brand-soft);color:var(--brand-dark);border:1px solid var(--line);border-radius:9px;padding:3px 7px}
+.workspace-app .technique-catalog .dvkt-qd>details>summary strong:after{content:" ▾"}
+.workspace-app .technique-catalog .dvkt-qd>details[open]>summary strong:after{content:" ▴"}
+.workspace-app .technique-catalog .dvkt-qd>details>summary span{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.workspace-app .technique-catalog .dvkt-qd-content{width:min(280px,58vw);max-height:300px;overflow:auto;padding:8px;line-height:1.55;font-size:13px;background:white;border:1px solid var(--line);border-radius:12px}
+.workspace-app .technique-catalog .dvkt-qd-content section{padding-block:7px;border-bottom:1px dashed var(--line)}
+.workspace-app .technique-catalog .dvkt-qd-content summary{cursor:pointer;color:var(--muted)}
+.workspace-app .technique-catalog .dvkt-lookup .search-box{flex:1 1 260px;min-width:0}
+.workspace-app .technique-catalog .dvkt-lookup .toolbar-left{display:flex;gap:10px;flex-wrap:wrap;width:100%;min-width:0}
+.workspace-app .technique-catalog .dvkt-lookup .tc-select{max-width:100%;min-width:0}
+.workspace-app .technique-catalog .dvkt-lookup .tc-kpis{margin:12px 16px}
+.workspace-app .technique-catalog .dvkt-lookup .module-tabs{margin:0 16px 12px}
+.workspace-app .technique-catalog .dvkt-lookup .tc-name-col small{display:block;color:var(--brand);font-size:12px;padding-top:4px}
+@media(max-width:760px){
+.workspace-app .technique-catalog .dvkt-lookup .toolbar-left>*{width:100%;max-width:100%;flex:1 1 100%}
+.workspace-app .technique-catalog .dvkt-lookup .tc-kpis{grid-template-columns:repeat(2,minmax(0,1fr));margin:8px;gap:8px}
+.workspace-app .technique-catalog .dvkt-lookup .tc-kpi:first-child{grid-column:1/-1}
+.workspace-app .technique-catalog .dvkt-lookup .module-tabs{margin:0 6px 8px;display:flex;flex-wrap:wrap}
+.workspace-app .technique-catalog .dvkt-lookup .module-tabs button{min-height:40px;flex:1 1 130px;white-space:normal}
+.workspace-app .technique-catalog .dvkt-qd>details>summary{min-height:42px}
+.workspace-app .technique-catalog .dvkt-doc-list,.workspace-app .technique-catalog .dvkt-ref-list{padding:10px}
+}
