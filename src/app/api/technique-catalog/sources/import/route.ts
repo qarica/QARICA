@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import readXlsxFile from "read-excel-file/node";
 import { requireApiPermission } from "@/lib/api-auth";
 import { csvToRows } from "@/lib/xlsx-rows";
-import { findColumns, MAX_SOURCE_ROWS, REFERENCE_TARGETS, SOURCE_TARGETS, SOURCE_TARGET_LABEL, parseSourceRows, type SourceTarget } from "@/lib/technique-sources";
+import { findHeaderRow, findColumns, MAX_SOURCE_ROWS, REFERENCE_TARGETS, SOURCE_TARGETS, SOURCE_TARGET_LABEL, parseSourceRows, type SourceTarget } from "@/lib/technique-sources";
 import { loadApprovedKeys, loadHisImportState, loadHisRecords, techniqueApiContext, techniqueAudit } from "@/lib/technique-catalog-server";
 import { diffHisImport, type HisDiff } from "@/lib/technique-his-lines";
 import { parsePracticeScopeWorkbook } from "@/lib/practice-scope";
@@ -79,6 +79,14 @@ export async function POST(request: Request) {
   const parsed = parseSourceRows(target, rows);
   const sheetNames = sheets.map((s) => s.sheet);
   if (parsed.error) return NextResponse.json({ error: parsed.error, columns: parsed.columns, sheets: sheetNames, sheet: chosen.sheet }, { status: 400 });
+  if (target === "MAPPING") {
+    const fields = ["pl1_code","pl2_code"];
+    const header = findHeaderRow(rows, fields);
+    const col = findColumns(rows[header], fields);
+    const numeric = rows.slice(header+1).filter(row => typeof row[col.pl1_code] === "number").length;
+    if (numeric) return NextResponse.json({columns:parsed.columns,sheets:sheetNames,sheet:chosen.sheet,
+      error: numeric + " dòng có mã PL1 dạng số. Hãy lấy lại mã dạng văn bản từ bảng gốc để tránh nhầm 1.10 với 1.1."}, {status:400});
+  }
   const isPreview = String(form?.get("mode") ?? "commit") === "preview";
   let control: {message:string;blocked:boolean}|undefined;
   if(target==="PL1"||target==="PL2"){
