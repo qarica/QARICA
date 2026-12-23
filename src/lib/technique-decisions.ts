@@ -48,7 +48,7 @@ export function resolver(docs:string[][]){
  const note=partial[key]?"Thay thế một phần · cần đối chiếu từng kỹ thuật":retired?(options.length>1?"Đối chiếu từng tập":"Văn bản thay thế"):pending?"Chưa đến ngày áp dụng":origin?origin[3]:"Chưa xác minh hiệu lực";
  // What the uploaded file itself cites, and what has happened to that decision since.
  const fileRef=m?"QĐ "+m[4]+"/QĐ-BYT ngày "+date:ref.trim();
- const fileState=partial[key]?"đã bị thay một phần":full[key]?"đã bị thay toàn bộ":retired?"đã hết hiệu lực":pending?"chưa đến ngày áp dụng":origin?origin[3]:"chưa xác minh hiệu lực";
+ const fileState=partial[key]?"đã bị thay một phần":full[key]?"đã bị thay toàn bộ":retired?"đã hết hiệu lực":pending?"chưa đến ngày áp dụng":origin?origin[3]:"chưa thấy văn bản thay thế";
  return {label,note,options,retired,partial:!!partial[key],date,fileRef,fileState,replaced:!!(full[key]||partial[key]),origin};
  }
  return (ref:string)=>{if(!cache.has(ref))cache.set(ref,resolve(ref));return cache.get(ref)!};
