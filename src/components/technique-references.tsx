@@ -1,5 +1,5 @@
 "use client";
-import {phase,historyTerms,hostLabel,resolver} from "@/lib/technique-decisions";
+import {resolver} from "@/lib/technique-decisions";
 import {useEffect,useState,useMemo} from "react";
 type Version={id:string;kind:string;label:string;created_at:string;size:number};
 type Data={links:[number,string,string,string][];docs:string[][];versions:Version[]};
@@ -39,8 +39,27 @@ function LibraryAdmin({data}:{data:Data}){
  {versions.map((v,i)=><p key={v.id}>{new Date(v.created_at).toLocaleString("vi-VN")} · {v.label} · {v.size} dòng {i===0?" · Đang dùng":<button onClick={()=>{const f=new FormData();f.set("restore",v.id);send(f)}}>Xem trước khôi phục</button>}</p>)}
  </fieldset></details>
 }
+// Users look up a service and need only the Ministry decision it rests on: number, date, name and whether it still applies.
+type Basis={text:string;title:string;state:string;tone:"ok"|"warn"|"bad"|"muted";missing:boolean;replaced:boolean};
+function basisOf(info:ReturnType<ReturnType<typeof resolver>>,ref:string):Basis{
+ const r=ref.trim();
+ if(!r)return {text:"",title:"",state:"Chưa có căn cứ Bộ Y tế",tone:"bad",missing:true,replaced:false};
+ const m=r.match(/^(\d{4})(\d{2})(\d{2})_(.+)$/);
+ const byt=/^QĐ \d+\/QĐ-BYT ngày /.test(info.fileRef);
+ const text=byt?info.fileRef:m?m[4]+" ngày "+m[3]+"/"+m[2]+"/"+m[1]:r;
+ const title=info.origin?.[2]||"";
+ if(!byt)return {text,title,state:"Không phải QĐ của Bộ Y tế",tone:"bad",missing:true,replaced:false};
+ const by=info.options.map(d=>d[0]);
+ const byText=by.length?" bằng QĐ "+by.join(", ")+"/QĐ-BYT":"";
+ if(info.partial)return {text,title,state:"Đã bị thay một phần"+byText,tone:"warn",missing:false,replaced:true};
+ if(info.replaced)return {text,title,state:"Đã bị thay"+byText,tone:"bad",missing:false,replaced:true};
+ if(info.retired)return {text,title,state:info.origin?.[3]||"Đã hết hiệu lực",tone:"bad",missing:false,replaced:true};
+ if(info.origin)return {text,title,state:info.origin[3],tone:/còn hiệu lực/i.test(info.origin[3])?"ok":"warn",missing:false,replaced:false};
+ return {text,title,state:"Chưa thấy văn bản thay thế",tone:"muted",missing:false,replaced:false};
+}
+const tones={ok:"#15803d",warn:"#b45309",bad:"#b91c1c",muted:"var(--muted)"};
 export function QtktLibrary({manage}:{manage:boolean}){
- const [data,setData]=useState<Data|null>(null),[err,setErr]=useState(""),[q,setQ]=useState(""),[doc,setDoc]=useState(""),[limit,setLimit]=useState(25);
+ const [data,setData]=useState<Data|null>(null),[err,setErr]=useState(""),[q,setQ]=useState(""),[limit,setLimit]=useState(25),[show,setShow]=useState("");
  const [ctx,setCtx]=useState({name:"",codes:"",pl1:"",status:""});
  useEffect(()=>{
  const p=new URLSearchParams(window.location.search);
@@ -54,68 +73,30 @@ export function QtktLibrary({manage}:{manage:boolean}){
  const words=fold(q).split(" ").filter(Boolean);
  return (data?.links||[]).map(([line,code,name,ref])=>{
  const rank=codes.includes(code.toUpperCase())?1:code&&codes.some(c=>prefix(c)===prefix(code))?2:names&&fold(name)===names?3:keys.includes(pl(code))?4:5;
- return {line,code,name,ref,rank};
- }).filter(r=> (!ctx.name||r.rank<5)&&(!words.length||words.every(w=>fold(r.code+" "+r.name+" "+r.ref+" "+resolve(r.ref).label).includes(w)))).sort((a,b)=>a.rank-b.rank)
- },[data,q,ctx,resolve]);
- if(!data)return <p>{err||"Đang tải thư viện…"}</p>;
+ return {line,code,name,ref,rank,basis:basisOf(resolve(ref),ref)};
+ }).filter(r=>(!ctx.name||r.rank<5)&&(!show||(show==="missing"?r.basis.missing:r.basis.replaced))&&(!words.length||words.every(w=>fold(r.code+" "+r.name+" "+r.basis.text+" "+r.basis.title).includes(w)))).sort((a,b)=>a.rank-b.rank)
+ },[data,q,ctx,resolve,show]);
+ if(!data)return <p>{err||"Đang tải…"}</p>;
  return <>
  <section className="panel dvkt-ref-list">
- <div className="panel-title"><h2>Tra quyết định theo dịch vụ kỹ thuật</h2></div>
- {data.versions.filter((v,i,a)=>a.findIndex(x=>x.kind===v.kind)===i).map(v=><small key={v.id} style={{display:"block"}}>{v.kind==="links"?"Liên kết":"Văn bản"} · {v.label} · {v.size} dòng · {new Date(v.created_at).toLocaleString("vi-VN")}</small>)}
- {ctx.name&&<p><strong>{ctx.name}</strong> · {ctx.status} · {ctx.codes||ctx.pl1||"Chưa có mã đối chiếu"} <button onClick={()=>{setCtx({name:"",codes:"",pl1:"",status:""});setQ("")}}>Tra toàn bộ</button></p>}
- <p className="scope-note">QĐ ghi trong dữ liệu nguồn có thể đã được thay thế. Kiểm tra tên, phạm vi và hiệu lực trước khi dùng. Liên kết này không xác nhận bệnh viện đã được phê duyệt kỹ thuật.</p>
- <input style={{width:"100%",padding:10}} aria-label="Tìm dịch vụ" value={q} placeholder="Tìm mã DVKT, tên kỹ thuật hoặc số QĐ gốc…" onChange={e=>{setQ(e.target.value);setLimit(25)}}/>
- <p>{results.length} dòng {results.length===0?"· Chưa có liên kết phù hợp. Có thể tra toàn bộ theo từ khóa.":""}</p>
- <div style={{maxHeight:"52vh",overflow:"auto"}}>
- {results.slice(0,limit).map(({line,code,name,ref,rank})=>{
- const info=resolve(ref);
- return <article key={line} className="dvkt-ref-item">
- <strong>{code||"Thiếu mã"} · {name}</strong>
- <div>{ctx.name&&["","Khớp mã","Gợi ý theo mã bỏ hậu tố","Gợi ý trùng tên","Gợi ý cùng mã PL1"][rank]} · Dòng {line}</div>
- <div>Căn cứ trong file: <b>{info.fileRef}</b> · {info.fileState}</div>
- {info.origin&&<div>
- <a href={info.origin[5]} target="_blank" rel="noopener noreferrer">{info.origin[2]} ↗</a>
- <button type="button" className="button small secondary" onClick={()=>{setDoc(info.origin![0]);document.getElementById("qtkt-doc")?.scrollIntoView()}}>Chi tiết</button>
- </div>}
- <details><summary>Chữ gốc trong file tải lên</summary>{ref}</details>
- </article>})}
- {limit<results.length&&<button onClick={()=>setLimit(limit+25)}>Xem thêm 25 dòng</button>}
+ <div className="panel-title"><h2>Tra căn cứ Bộ Y tế theo dịch vụ kỹ thuật</h2></div>
+ {ctx.name&&<div className="dvkt-ctx"><strong>{ctx.name}</strong>
+ <button type="button" className="button small secondary" onClick={()=>{setCtx({name:"",codes:"",pl1:"",status:""});setQ("")}}>Tra dịch vụ khác</button></div>}
+ <div className="dvkt-search">
+ <input aria-label="Tìm dịch vụ kỹ thuật" value={q} placeholder="Nhập mã hoặc tên dịch vụ kỹ thuật…" onChange={e=>{setQ(e.target.value);setLimit(25)}}/>
+ {manage&&<select aria-label="Lọc để rà lại" value={show} onChange={e=>{setShow(e.target.value);setLimit(25)}}><option value="">Tất cả</option><option value="missing">Chưa có căn cứ</option><option value="replaced">Đã bị thay</option></select>}
+ </div>
+ <p className="dvkt-count">{results.length?results.length.toLocaleString("vi-VN")+" kết quả":ctx.name&&!q&&!show?"Chưa có căn cứ Bộ Y tế cho dịch vụ này.":"Không tìm thấy dịch vụ phù hợp."}</p>
+ <div className="dvkt-results">
+ {results.slice(0,limit).map(({line,code,name,basis})=><article key={line} className="dvkt-ref-item">
+ <strong>{code?code+" · ":""}{name}</strong>
+ <div>Căn cứ: {basis.text?<b>{basis.text}</b>:"chưa có"}{basis.title&&<> · {basis.title}</>}</div>
+ <div>Tình trạng: <span style={{color:tones[basis.tone],fontWeight:650}}>{basis.state}</span></div>
+ </article>)}
+ {limit<results.length&&<button type="button" className="button small secondary" onClick={()=>setLimit(limit+25)}>Xem thêm</button>}
  </div></section>
- <div id="qtkt-doc" style={{scrollMarginTop:100}}><TechniqueReferences key={doc} initial={doc} documents={data.docs}/></div>
  {manage&&<LibraryAdmin data={data}/>}</>
 }
 function fold(value:string) {
   return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/[^a-z0-9]+/g," ").trim();
-}
-export function TechniqueReferences({documents,initial=""}:{documents:string[][];initial?:string}){
- const filters=["Đang dùng","Từ 2028","Lịch sử"];
-  const [q,setQ]=useState(initial);
-  const [filter,setFilter]=useState("Đang dùng");
-  const words=fold(q).split(" ");
-  const rows=documents.filter(([id,date,title,status,note])=>{
-    const value=fold(id+"/QĐ-BYT "+date+" "+title+" "+note+" "+status+" "+historyTerms(id,date));
-    return (phase(status)===filter) && words.every(word=>value.includes(word));
-  });
-  return <details open className="panel dvkt-doc-list">
-    <summary style={{cursor:"pointer",fontWeight:650}}>Văn bản QTKT · {rows.length} quyết định</summary>
-    <p style={{fontSize:13}}>Kiểm tra phạm vi tại văn bản nguồn trước khi áp dụng cho dịch vụ. Các mốc năm 2028 cần đọc cùng văn bản sửa đổi.</p>
-    <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
-      <input aria-label="Tìm văn bản QTKT" style={{flex:"1 1 240px",minWidth:0,padding:10}} placeholder="Số QĐ, chuyên ngành, văn bản cũ…" value={q} onChange={e=>setQ(e.target.value)}/>
-      <select style={{padding:10,maxWidth:"100%"}} aria-label="Lọc hiệu lực" value={filter} onChange={e=>setFilter(e.target.value)}>
-        
-        {filters.map(f=><option key={f}>{f}</option>)}
-      </select>
-      <button type="button" onClick={()=>{setQ("");setFilter("Đang dùng")}}>Xóa lọc</button>
-      <span aria-live="polite">{rows.length} kết quả</span>
-    </div>
-    <div style={{maxHeight:"52vh",overflowY:"auto",marginTop:12}}>
-      {rows.map(([id,date,title,status,note,url,level])=><article key={id+date} className="dvkt-ref-item">
-        <strong>{id}/QĐ-BYT · {date}</strong>　<span style={{color:phase(status)==="Lịch sử"?"#aa3027":status.includes("2028")?"#885003":"inherit"}}>{status}</span>
-        <div>{title}</div>
-        <div style={{fontSize:13,marginBlock:5}}>{note}</div>
-        <a href={url} target="_blank" rel="noopener noreferrer" style={{textDecoration:"underline"}}>{hostLabel(url)} ↗</a> · <small>{level}</small>
-        {level.includes("1986")?<a href={documents.find(row=>row[0]==="1986")?.[5]} target="_blank" rel="noopener noreferrer"> · Xem QĐ 1986 ↗</a>:id==="486" || id==="1269" ? <a href={documents.find(row=>row[0]===(id==="486"?"2149":"3142"))?.[5]} target="_blank" rel="noopener noreferrer"> · Xem QĐ {id==="486"?"2149":"3142"} ↗</a>:null}
-      </article>)}
-    </div>
-  </details>;
 }

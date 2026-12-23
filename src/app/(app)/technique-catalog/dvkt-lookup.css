@@ -28,4 +28,6 @@
 .workspace-app .technique-catalog .dvkt-lookup .module-tabs button{min-height:40px;flex:1 1 130px;white-space:normal}
 .workspace-app .technique-catalog .dvkt-qd>details>summary{min-height:42px}
 .workspace-app .technique-catalog .dvkt-doc-list,.workspace-app .technique-catalog .dvkt-ref-list{padding:10px}
-}
+.workspace-app .technique-catalog .dvkt-ctx{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;padding:10px 12px;border-radius:10px;background:#eef4ff}
+.workspace-app .technique-catalog .dvkt-search{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.workspace-app .technique-catalog .dvkt-search input{flex:1 1 220px;min-width:0;padding:10px}.workspace-app .technique-catalog .dvkt-search select{flex:0 1 180px;padding:10px}
+.workspace-app .technique-catalog .dvkt-count{margin:10px 0 0;font-size:13px;color:var(--muted)}.workspace-app .technique-catalog .dvkt-results{max-height:65vh;overflow:auto}
