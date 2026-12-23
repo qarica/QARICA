@@ -3,10 +3,10 @@ import {useEffect,useState,useMemo} from "react";
 type Version={id:string;kind:string;label:string;created_at:string;size:number};
 type Data={links:[number,string,string,string][];docs:string[][];versions:Version[]};
 const api="/api/technique-catalog/qtkt";
-const prefix=(s:string)=>s.trim().toUpperCase().split("_")[0];
+const prefix=(s:string)=>s.trim().toUpperCase().replace(/^((?:BS_)?[^_]+)_.+$/,"$1");
 function pl(s:string){
- const m=s.trim().match(/^(\d+)\.(\d+)(?:\.|_|$)/);
- return m?Number(m[1])+"."+Number(m[2]):"";
+ const m=s.trim().toUpperCase().match(/^(BS_)?(\d+)\.(\d+)([A-Z]?)(?:\.|_|$)/);
+ return m?(m[1]||"")+Number(m[2])+"."+Number(m[3])+m[4]:"";
 }
 function LibraryAdmin({data}:{data:Data}){
  const [kind,setKind]=useState("links"),[note,setNote]=useState(""),[pending,setPending]=useState<FormData|null>(null),[busy,setBusy]=useState(false);

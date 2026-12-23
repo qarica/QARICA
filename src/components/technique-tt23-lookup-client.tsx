@@ -63,7 +63,7 @@ export function Tt23LookupClient({chaptersByAppendix}:{chaptersByAppendix:Record
  const chapters=rows?[...summary.chapters.keys()].sort(cmp.compare):chaptersByAppendix[app];
  const selectChapter=(ch:string)=>{setChapter(ch);setPage(1)};
  return <section className="panel">
- <div className="panel-title"><h2>Tra cứu danh mục Bộ ban hành</h2></div>
+ <div className="panel-title"><h2>Tra cứu danh mục Bộ ban hành</h2><Link href="/technique-catalog/net-kcb">Xem phiên bản net.kcb và đối chiếu →</Link></div>
  <div className="module-tabs" style={{margin:"0 16px 12px",flexWrap:"wrap"}}>
  {([1,2,2,1] as const).map((a,i)=><button key={i} type="button" aria-pressed={app===a&&mapping===(i>1)} className={app===a&&mapping===(i>1)?"active":""} onClick={()=>{reset();setApp(a);setMapping(i>1);setMapped(i>1?"yes":"");setRetry(v=>v+1)}}>{i<2?"Danh mục PL"+a:"Ánh xạ PL"+a+" → PL"+(3-a)}</button>)}
  </div>
