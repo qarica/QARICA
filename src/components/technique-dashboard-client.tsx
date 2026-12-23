@@ -1,5 +1,4 @@
 "use client";
-import { OriginalCheck } from "./technique-original-check";
 import { useEffect, useState } from "react";
 
 type Chapter = { chapter_no: number; chapter: string | null; total: number; approved: number };
@@ -163,7 +162,6 @@ export function TechniqueDashboardClient() {
           ))}
         </div>
       </div>
-      <OriginalCheck />
       <QtktCoverage />
       {empty ? <div className="scope-note">Chưa có dữ liệu Phụ lục TT23. Vào tab <strong>Nhập dữ liệu nguồn</strong> để nhập Phụ lục 1, Phụ lục 2 và danh sách BYT đã phê duyệt.</div> : null}
       {view === "class" ? (classData ? <ClassView data={classData} /> : null) : null}
