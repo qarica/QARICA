@@ -65,13 +65,13 @@ export function DecisionCell({index,name,codes,pl1}:{index:Index;name:string;cod
  return <td className="dvkt-qd">
  <details key={name+codes+pl1}>
  <summary><strong>{main.label}</strong>{labels.size>1?" +"+(labels.size-1):""}
- <span>{labels.size>1?"Nhiều căn cứ · kiểm tra":main.partial||main.retired?main.note:reasons[top.rank]}</span>
+ <span>{labels.size>1?"Nhiều căn cứ · kiểm tra":main.partial||main.retired||!main.options.length?main.note:reasons[top.rank]}</span>
  </summary>
  <div className="dvkt-qd-content">
  {hits.map(({row,rank})=>{
  const info=index.resolve(row[3]);
  return <section key={row[3]}>
- <b>{info.note}</b>
+ <b>{info.note}</b>{info.partial && <div>QĐ cần đối chiếu theo phạm vi thay thế</div>}
  {info.options.map(doc=><div key={doc[0]+doc[1]}>
  <a href={doc[5]} target="_blank" rel="noopener noreferrer">{doc[0]}/QĐ-BYT · {doc[1]} · {hostLabel(doc[5])} ↗</a>
  <div>{doc[2]} · {doc[3]}</div></div>)}

@@ -94,9 +94,10 @@ function QtktCoverage() {
   const [err, setErr] = useState("");
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    fetch(`/api/technique-catalog/qtkt?page=${page}`).then(async (r) => {
+    fetch(`/api/technique-catalog/qtkt-coverage?page=${page}`).then(async (r) => {
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "Không tải được độ phủ QTKT.");
+      if (!Number.isInteger(j?.approved) || !Number.isInteger(j?.covered) || !Array.isArray(j?.gaps)) throw new Error("Thiếu dữ liệu độ phủ QTKT.");
       setD(j);
     }).catch((e) => setErr(e.message));
   }, [page]);
@@ -109,7 +110,7 @@ function QtktCoverage() {
       <div className="panel-title"><h2>Độ phủ QTKT / phác đồ</h2><span>Kỹ thuật đã duyệt cho khoa, có văn bản hiệu lực trong Kiểm soát tài liệu</span></div>
       <div className="tc-kpis">
         <div className="tc-kpi"><span>Có QTKT/phác đồ hiệu lực</span><strong>{pct(d.covered, d.approved)}</strong><em>{fmt(d.covered)}/{fmt(d.approved)} kỹ thuật đã duyệt cho khoa</em></div>
-        <div className="tc-kpi"><span>Chưa có văn bản hiệu lực</span><strong>{fmt(missing)}</strong><em>{missing ? "cần soạn hoặc gắn văn bản" : "đã đủ"}</em></div>
+        <div className="tc-kpi"><span>Chưa gắn văn bản hiệu lực</span><strong>{fmt(missing)}</strong><em>{missing ? "cần soạn hoặc gắn văn bản" : d.approved ? "đã đủ" : "chưa có kỹ thuật được duyệt"}</em></div>
       </div>
       {missing ? <div className="tc-gap-bar"><button type="button" className="button small secondary" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Ẩn danh sách kỹ thuật còn thiếu" : `Xem danh sách kỹ thuật còn thiếu (${fmt(missing)})`}</button></div> : null}
       {open ? (

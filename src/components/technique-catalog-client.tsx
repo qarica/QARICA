@@ -162,12 +162,12 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
     if (fileRef.current) fileRef.current.value = "";
   }
 
-  const pct = kpi.total ? Math.round((kpi.converted / kpi.total) * 100) : 0;
+  const pct = conversionPercent(Number(kpi.converted), Number(kpi.total));
   return (
     <>
       <div className="tc-kpis">
         <div className="tc-kpi"><span>Tổng kỹ thuật đang dùng</span><strong>{kpi.total}</strong></div>
-        <div className="tc-kpi"><span>Đã chuyển đổi Phụ lục 2 TT23</span><strong>{pct}%</strong><em>{kpi.converted}/{kpi.total}</em></div>
+        <div className="tc-kpi"><span>Đã xử lý Phụ lục 2 TT23</span><strong>{kpi.total ? pct.toLocaleString("vi-VN")+"%" : "—"}</strong><em>{Number(kpi.converted).toLocaleString("vi-VN")}/{Number(kpi.total).toLocaleString("vi-VN")}</em></div>
         <div className="tc-kpi"><span>Đề xuất chờ phê duyệt</span><strong>{kpi.pending}</strong></div>
       </div>
 
@@ -507,14 +507,14 @@ export function TechniqueTt23Client({ progress, canManage }: { progress: { group
     try { await call(`/api/technique-catalog/${it.id}`, "PATCH", { tt23_status: "NOT_APPLICABLE" }); await load(); router.refresh(); } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
   }
 
-  const rowInfo = (p: (typeof progress)[number]) => { const done = Number(p.converted) + Number(p.not_applicable); const pct = Number(p.total) ? Math.round((done / Number(p.total)) * 100) : 0; return { done, pct }; };
+  const rowInfo = (p: (typeof progress)[number]) => { const done = Number(p.converted) + Number(p.not_applicable); const pct = conversionPercent(done, Number(p.total)); return { done, pct }; };
   const renderRow = (p: (typeof progress)[number]) => {
     const { done, pct } = rowInfo(p);
     return (
       <div className="tc-progress-row" key={p.group_name ?? "__none"}>
         <span className="tc-progress-name">{p.group_name || "Chưa phân chương"}</span>
         <span className="progress-track"><span style={{ width: `${pct}%` }} /></span>
-        <span className="tc-progress-num">{done}/{p.total} · {pct}%</span>
+        <span className="tc-progress-num">{done}/{p.total} · {pct.toLocaleString("vi-VN")}%</span>
       </div>
     );
   };
@@ -757,4 +757,9 @@ export function TechniquePrivilegesClient({ initialCredentialId = "", credential
       <details className="tc-details tc-details-panel"><summary>Cấu hình phạm vi hành nghề mặc định của khoa/phòng</summary><PracticeScopePanel departments={departments} canManage={canManage} /></details>
     </>
   );
+}
+
+function conversionPercent(done: number, total: number) {
+  if (!total) return 0;
+  return done === total ? 100 : Math.min(99.99, Math.round(done / total * 10000) / 100);
 }
