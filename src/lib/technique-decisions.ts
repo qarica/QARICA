@@ -12,7 +12,7 @@ const partial:Record<string,string>={
  "20130103_26":"2633","20181108_6769":"2633","20130909_3338":"2644 1585","20140530_1904":"3365 1920","20140911_3592":"3365",
  "20140609_2017":"3632","20170720_3336":"3632","20130312_792":"486","20201230_5480":"486",
  "20140821_3154":"2480","20140116_200":"2481","20160818_4485":"2481","20171213_5590":"2481","20220104_11":"2481 2981",
- "20140224_654":"2980","20180607_3449":"3073"
+ "20140224_654":"2980","20180607_3449":"3073","20180413_2482":"3365"
 };
 export function phase(status:string){
  if(/hết hiệu lực|được thay thế|đã thay thế|bị bãi bỏ/i.test(status))return "Lịch sử";
@@ -31,7 +31,8 @@ export function resolver(docs:string[][]){
  const cache=new Map<string,ReturnType<typeof resolve>>();
  for(const d of docs){if(!byId.has(d[0]))byId.set(d[0],[]);byId.get(d[0])!.push(d)}
  function resolve(ref:string){
- const m=ref.trim().match(/^(\d{4})(\d{2})(\d{2})_(\d+)\/QĐ[-_]BYT$/i);
+ // Some source rows drop the slash or write QĐ/BYT (e.g. 20130829_3207QĐ-BYT); accept them.
+ const m=ref.trim().match(/^(\d{4})(\d{2})(\d{2})_(\d+)\/?QĐ[-_/]BYT$/i);
  const date=m?m[3]+"/"+m[2]+"/"+m[1]:"";
  const key=m?m[1]+m[2]+m[3]+"_"+m[4]:"";
  const origin=m?byId.get(m[4])?.find(d=>d[1]===date):undefined;
@@ -40,7 +41,7 @@ export function resolver(docs:string[][]){
  const ids=(full[key]||partial[key]||"").split(" ").filter(Boolean);
  const current=ids.flatMap(id=>(byId.get(id)||[]).filter(d=>phase(d[3])==="Đang dùng"&&d[1]===dates[id]));
  const options=ids.length?current:origin&&!retired&&!pending?[origin]:[];
- const label=partial[key]&&m?"Gốc "+m[4]+"/QĐ-BYT":options.length?options.map(d=>d[0]).join(", ")+"/QĐ-BYT":retired?"Chờ xác minh QĐ mới":pending?"Chưa áp dụng":ref.replace(/^\d{8}_/,"");
+ const label=partial[key]&&m?"Gốc "+m[4]+"/QĐ-BYT":options.length?options.map(d=>d[0]).join(", ")+"/QĐ-BYT":retired?"Chờ xác minh QĐ mới":pending?"Chưa áp dụng":m?m[4]+"/QĐ-BYT":ref.replace(/^\d{8}_/,"");
  const note=partial[key]?"Thay thế một phần · cần đối chiếu từng kỹ thuật":retired?(options.length>1?"Đối chiếu từng tập":"Văn bản thay thế"):pending?"Chưa đến ngày áp dụng":origin?origin[3]:"Chưa xác minh hiệu lực";
  return {label,note,options,retired,partial:!!partial[key],date};
  }
