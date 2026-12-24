@@ -1450,7 +1450,7 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
  },
  "HD_DAILY_OVER_CAPACITY": {
   "topic": "DV_CN",
-  "config": "ma_chuyen_de=DV_CN; chi_phi=DV; sai_sot=CN; nhom=thong_bao_BHXH_BYT; so_may=35; ca_ngay=3; cong_suat_ngay=105; dem_theo=ngay_thuc_hien; ma_quy_tac=HD_DAILY_OVER_CAPACITY"
+  "config": "ma_chuyen_de=DV_CN; chi_phi=DV; sai_sot=CN; nhom=thong_bao_BHXH_BYT; so_may=35; ca_ngay=3; cong_suat_ngay=105; dem_theo=ngay_thuc_hien; khong_dem=than_nhan_tao_cap_cuu,HDF; ma_quy_tac=HD_DAILY_OVER_CAPACITY"
  },
  "ICD_Z_PAID_BY_BHYT": {
   "topic": "DL_SC",
