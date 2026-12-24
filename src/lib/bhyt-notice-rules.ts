@@ -14,10 +14,12 @@ export const NOTICE_RULE_LABEL = {
   THYROID_US_WITH_NECK_US: "Siêu âm tuyến giáp cùng siêu âm hạch cổ/phần mềm cổ",
   HD_WITH_HDF_SAME_DAY: "Thận nhân tạo + HDF Online cùng ngày",
   HD_HDF_MONTH_OVER_12: "Có HDF Online mà tổng buổi lọc máu trong tháng vượt 12",
+  HD_WITH_HDF_SAME_CASE: "Thận nhân tạo thường quy và HDF Online trong cùng hồ sơ",
+  HD_DAILY_OVER_CAPACITY: "Số ca thận nhân tạo trong ngày vượt công suất máy",
   ICD_Z_PAID_BY_BHYT: "Mã ICD nhóm Z (khám sàng lọc/sức khỏe) thanh toán BHYT",
 } as const;
 /** Quy tắc có căn cứ là chuyên đề/quy trình/công văn chưa đối chiếu được bản gốc: chỉ cảnh báo, không xác định tiền. */
-const NO_MONEY = new Set<string>(["SINUS_SURGERY_WITH_NASAL_POLYP", "ENT_ENDOSCOPY_WITH_EAR_WAX", "THYROID_US_WITH_NECK_US", "HD_WITH_HDF_SAME_DAY", "HD_HDF_MONTH_OVER_12"]);
+const NO_MONEY = new Set<string>(["SINUS_SURGERY_WITH_NASAL_POLYP", "ENT_ENDOSCOPY_WITH_EAR_WAX", "THYROID_US_WITH_NECK_US", "HD_WITH_HDF_SAME_DAY", "HD_HDF_MONTH_OVER_12", "HD_WITH_HDF_SAME_CASE", "HD_DAILY_OVER_CAPACITY"]);
 export type NoticeRuleCode = keyof typeof NOTICE_RULE_LABEL;
 
 const k = (l: ReviewLine) => normHeader(`${l.item_name ?? ""}`); // giữ cả phần trong ngoặc (khác nameKey)
@@ -43,7 +45,7 @@ export const ICD_Z_SCREENING_COVERED_FROM = "2026-07-01";
 export function runNoticeChecks(lines: ReviewLine[], rec?: EvidenceRecorder): FindingDraft[] {
   const out: FindingDraft[] = [];
   const R = rec ?? new EvidenceRecorder();
-  R.ran("SINUS_SURGERY_WITH_NASAL_POLYP", "ENT_ENDOSCOPY_WITH_EAR_WAX", "THYROID_US_WITH_NECK_US", "HD_WITH_HDF_SAME_DAY", "HD_HDF_MONTH_OVER_12", "ICD_Z_PAID_BY_BHYT");
+  R.ran("SINUS_SURGERY_WITH_NASAL_POLYP", "ENT_ENDOSCOPY_WITH_EAR_WAX", "THYROID_US_WITH_NECK_US", "HD_WITH_HDF_SAME_DAY", "HD_HDF_MONTH_OVER_12", "HD_WITH_HDF_SAME_CASE", "HD_DAILY_OVER_CAPACITY", "ICD_Z_PAID_BY_BHYT");
   const dated = (c: string, l: ReviewLine) => { if (l.order_date) R.ok(c); else R.noData(c, "Thiếu ngày y lệnh để xét cùng ngày"); };
   const mk = (l: ReviewLine, rule_code: NoticeRuleCode, risk: "LOW" | "MEDIUM" | "HIGH", description: string): FindingDraft => ({
     line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, rule_code, issue_type: "CAN_LAM_SANG_LAP", risk_level: risk, item_code: l.item_code, item_name: l.item_name,
@@ -98,7 +100,7 @@ export function runNoticeChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Fi
   }
   const uniq = new Map<string, FindingDraft>();
   for (const f of out) { const key = `${f.case_ref.toLowerCase()}|${f.rule_code}|${f.item_code.toLowerCase()}`; if (!uniq.has(key)) uniq.set(key, f); }
-  return [...uniq.values(), ...hdfMonthChecks(lines, R, mk)];
+  return [...uniq.values(), ...hdfMonthChecks(lines, R, mk), ...hdCapacityChecks(lines, R, mk)];
 }
 
 /** Số buổi chuẩn của lọc máu chu kỳ trong một tháng (3 buổi/tuần: thứ 2-4-6 hoặc 3-5-7), theo quy ước của bệnh viện. */
@@ -120,6 +122,7 @@ const vnDate = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4
  */
 function hdfMonthChecks(lines: ReviewLine[], R: EvidenceRecorder, mk: (l: ReviewLine, rule_code: NoticeRuleCode, risk: "LOW" | "MEDIUM" | "HIGH", description: string) => FindingDraft): FindingDraft[] {
   const code = "HD_HDF_MONTH_OVER_12";
+  R.ran("HD_WITH_HDF_SAME_CASE");
   const byCase = new Map<string, ReviewLine[]>();
   for (const l of lines) {
     if (!isHdf(l) && !isHd(l)) continue;
@@ -140,7 +143,7 @@ function hdfMonthChecks(lines: ReviewLine[], R: EvidenceRecorder, mk: (l: Review
         if (!day) { R.noData(code, "Hồ sơ lọc máu dài hơn 1 tháng nhưng dòng thiếu ngày thực hiện/ngày y lệnh để gom theo tháng"); continue; }
         key = day.slice(0, 7);
       }
-      R.ok(code);
+      R.ok(code); R.ok("HD_WITH_HDF_SAME_CASE");
       groups.set(key, [...(groups.get(key) ?? []), l]);
     }
     for (const [month, g] of groups) {
@@ -148,12 +151,52 @@ function hdfMonthChecks(lines: ReviewLine[], R: EvidenceRecorder, mk: (l: Review
       if (!hdfs.length || !hds.length) continue;
       const hd = hds.reduce((n, l) => n + sessionsOf(l), 0), hdf = hdfs.reduce((n, l) => n + sessionsOf(l), 0);
       const total = hd + hdf;
-      if (total <= HD_SESSIONS_PER_MONTH) continue;
+      if (total <= HD_SESSIONS_PER_MONTH) {
+        // HDF cùng ngày với buổi chạy thường đã có quy tắc HD_WITH_HDF_SAME_DAY, không báo lặp.
+        // Chưa vượt 12 buổi nhưng vẫn có cả HDF và chạy thường trong cùng hồ sơ: BHXH có xuất toán dạng này (file giám định người dùng gửi 24/12/2026), nên cảnh báo mức thấp để đối chiếu chỉ định HDF.
+        const scope = month ? `Tháng ${month.slice(5)}/${month.slice(0, 4)} của hồ sơ` : from && to ? `Hồ sơ đợt ${vnDate(from)}–${vnDate(to)}` : "Hồ sơ";
+        for (const h of hdfs.filter((x) => !hds.some((d) => sameDay(d, x)))) out.push({ ...mk(h, "HD_WITH_HDF_SAME_CASE", "LOW", `${scope} có ${hd} buổi thận nhân tạo thường quy và ${hdf} buổi HDF Online (tổng ${total}, chưa vượt ${HD_SESSIONS_PER_MONTH}). BHXH có thể xuất toán HDF khi cùng hồ sơ chạy thường: đối chiếu chỉ định HDF Online và lịch chạy trong hồ sơ.`), patient_code: h.patient_code ?? null, amount_at_risk: null });
+        continue;
+      }
       const scope = month ? `Tháng ${month.slice(5)}/${month.slice(0, 4)} của hồ sơ` : from && to ? `Hồ sơ đợt ${vnDate(from)}–${vnDate(to)}` : "Hồ sơ";
       // Gắn vào dòng thận nhân tạo thực hiện muộn nhất (buổi tính thêm).
       const last = [...hds].sort((a, b) => (doneDay(a) ?? "").localeCompare(doneDay(b) ?? "") || (a.line_id ?? "").localeCompare(b.line_id ?? "")).at(-1)!;
       out.push({ ...mk(last, code, "HIGH", `${scope}: ${hd} buổi thận nhân tạo thường quy + ${hdf} buổi HDF Online = ${total} buổi, vượt ${HD_SESSIONS_PER_MONTH} buổi/tháng. Tháng có HDF thì HDF thay một buổi chạy thường (11 + 1); đối chiếu lịch chạy, bỏ ${total - HD_SESSIONS_PER_MONTH} buổi thận nhân tạo tính thêm hoặc giải trình chỉ định riêng.`), patient_code: last.patient_code ?? null, amount_at_risk: null });
     }
+  }
+  return out;
+}
+
+/**
+ * Công suất chạy thận của bệnh viện theo lời người dùng ngày 24/12/2026: 35 máy chạy thận, mỗi máy 3 ca/ngày.
+ * Sửa số máy hoặc số ca ở đây nếu khoa thay đổi.
+ */
+export const HD_MACHINES = 35;
+export const HD_SHIFTS_PER_DAY = 3;
+export const HD_DAILY_CAPACITY = HD_MACHINES * HD_SHIFTS_PER_DAY;
+
+/**
+ * Đếm số ca thận nhân tạo thường quy theo NGÀY THỰC HIỆN (NGAY_TH_YL, thiếu thì NGAY_YL) trên cả lô, so với công suất máy.
+ * Mỗi dòng là một ca; dòng có SO_LUONG > 1 là dòng gộp nhiều buổi nên không xếp được vào một ngày (bỏ qua, ghi thiếu dữ liệu).
+ * Không cần mã máy (MA_MAY). Ngày vượt công suất: đánh dấu mọi dòng thận nhân tạo của ngày đó để đối chiếu; không tính tiền
+ * (không biết ca nào là ca vượt). Chỉ có nghĩa khi lô chứa đủ các ca của ngày đó.
+ */
+function hdCapacityChecks(lines: ReviewLine[], R: EvidenceRecorder, mk: (l: ReviewLine, rule_code: NoticeRuleCode, risk: "LOW" | "MEDIUM" | "HIGH", description: string) => FindingDraft): FindingDraft[] {
+  const code = "HD_DAILY_OVER_CAPACITY";
+  const byDay = new Map<string, ReviewLine[]>();
+  for (const l of lines) {
+    if (!isHd(l)) continue;
+    const q = l.quantity_total ?? l.quantity;
+    if (typeof q === "number" && Number.isFinite(q) && q > 1) { R.noData(code, "Dòng thận nhân tạo gộp nhiều buổi (số lượng > 1) nên không xếp được theo ngày"); continue; }
+    const day = doneDay(l);
+    if (!day) { R.noData(code, "Thiếu ngày thực hiện/ngày y lệnh để đếm ca trong ngày"); continue; }
+    R.ok(code);
+    byDay.set(day, [...(byDay.get(day) ?? []), l]);
+  }
+  const out: FindingDraft[] = [];
+  for (const [day, g] of byDay) {
+    if (g.length <= HD_DAILY_CAPACITY) continue;
+    for (const l of g) out.push({ ...mk(l, code, "MEDIUM", `Ngày ${vnDate(day)} có ${g.length} ca thận nhân tạo thường quy, vượt công suất ${HD_DAILY_CAPACITY} ca/ngày (${HD_MACHINES} máy × ${HD_SHIFTS_PER_DAY} ca), dư ${g.length - HD_DAILY_CAPACITY} ca. Đối chiếu lịch chạy máy, sổ theo dõi và ngày thực hiện trên HIS.`), patient_code: l.patient_code ?? null, amount_at_risk: null });
   }
   return out;
 }

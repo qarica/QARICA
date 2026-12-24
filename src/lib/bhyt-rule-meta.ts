@@ -1444,6 +1444,14 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "DV_CN",
   "config": "ma_chuyen_de=DV_CN; chi_phi=DV; sai_sot=CN; nhom=thong_bao_BHXH_BYT; so_buoi_thang=12; dem_theo=ho_so; ho_so_toi_da_ngay=35; ma_quy_tac=HD_HDF_MONTH_OVER_12"
  },
+ "HD_WITH_HDF_SAME_CASE": {
+  "topic": "DV_CN",
+  "config": "ma_chuyen_de=DV_CN; chi_phi=DV; sai_sot=CN; nhom=thong_bao_BHXH_BYT; dem_theo=ho_so; ma_quy_tac=HD_WITH_HDF_SAME_CASE"
+ },
+ "HD_DAILY_OVER_CAPACITY": {
+  "topic": "DV_CN",
+  "config": "ma_chuyen_de=DV_CN; chi_phi=DV; sai_sot=CN; nhom=thong_bao_BHXH_BYT; so_may=35; ca_ngay=3; cong_suat_ngay=105; dem_theo=ngay_thuc_hien; ma_quy_tac=HD_DAILY_OVER_CAPACITY"
+ },
  "ICD_Z_PAID_BY_BHYT": {
   "topic": "DL_SC",
   "config": "ma_chuyen_de=DL_SC; chi_phi=DL; sai_sot=SC; nhom_icd=Z; truong_xml=MA_LOAI_KCB_15_16; can_cu=Luat51_2024_ND188_2025"
