@@ -427,3 +427,12 @@ describe("quy tắc thuốc theo hướng dẫn sử dụng — kiểm thử tr�
     const r = f(m(12), C); expect(r).toHaveLength(1); expect(r[0].amount_at_risk).toBeNull();
   });
 });
+
+describe("đông máu cơ bản ở người bệnh dùng thuốc chống đông (24/12/2026)", () => {
+  const PT = "Thời gian prothrombin (PT: Prothrombin Time) bằng máy tự động";
+  it("rung nhĩ dùng warfarin xét nghiệm PT/INR: không báo; không dùng thuốc chống đông: vẫn báo", () => {
+    expect(rules([L(PT, { icd: "I48.9" }), L("Warfarin 2mg", { icd: "I48.9", group_code: "4" })])).not.toContain("LAB_NEED_COAGULATION_NO_SURGERY_TRANSFUSION");
+    expect(rules([L("Thời gian thromboplastin một phần hoạt hoá (APTT)", { icd: "I80.2" }), L("Enoxaparin 40mg/0,4ml tiêm", { icd: "I80.2", group_code: "4" })])).not.toContain("LAB_NEED_COAGULATION_NO_SURGERY_TRANSFUSION");
+    expect(rules([L(PT, { icd: "I48.9" }), L("Bisoprolol 2,5mg", { icd: "I48.9", group_code: "4" })])).toContain("LAB_NEED_COAGULATION_NO_SURGERY_TRANSFUSION");
+  });
+});

@@ -97,3 +97,19 @@ describe("TT39 Điều 4d — cảnh báo không suy diễn giảm trừ", () =>
     expect(f[0].risk_level).toBe("LOW");
   });
 });
+
+describe("nhiều phẫu thuật/thủ thuật cùng ngày: không xét PHCN, YHCT, thở máy (24/12/2026)", () => {
+  const P = (name: string, code: string) => L(name, { item_code: code, group_code: "18", pay_ratio: 100 });
+  const code = "PTTT_MULTI_PROCEDURE_RATIO";
+  it("3 kỹ thuật phục hồi chức năng trong ngày: không báo", () => {
+    expect(rules([P("Điện xung", "17.0001.0236"), P("Tập vận động có trợ giúp", "17.0010.0260"), P("Kỹ thuật xoa bóp vùng", "17.0085.0282")])).not.toContain(code);
+  });
+  it("điện châm + xoa bóp bấm huyệt: không báo (theo mã chương 08 hoặc theo tên)", () => {
+    expect(rules([P("Điện châm", "08.0006.0230"), P("Xoa bóp bấm huyệt", "08.0018.0280")])).not.toContain(code);
+    expect(rules([P("Điện châm", "YHCT01"), P("Xoa bóp bấm huyệt", "YHCT02")])).not.toContain(code);
+  });
+  it("đặt nội khí quản + thở máy: không báo; hai thủ thuật khác cùng ngày vẫn báo", () => {
+    expect(rules([P("Đặt ống nội khí quản", "01.0094.0099"), P("Thông khí nhân tạo xâm nhập [giờ theo thực tế]", "01.0144.0209")])).not.toContain(code);
+    expect(rules([P("Đặt ống nội khí quản", "01.0094.0099"), P("Đặt catheter tĩnh mạch trung tâm một nòng", "01.0081.0105")])).toContain(code);
+  });
+});
