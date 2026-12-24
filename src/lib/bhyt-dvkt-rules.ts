@@ -23,7 +23,7 @@ const re = (r: RegExp): NameTest => (k) => r.test(k);
 const COMPANION_LINE = /^(gay me|gay te|hoi suc|an than|vat ly tri lieu)\b/;
 const companionWanted = (r: { a: NameTest; b: NameTest }) => ["gay me", "gay te", "hoi suc"].some((p) => r.a(p) || r.b(p));
 type Drop = "a" | "b" | "cheaper";
-export type PairRule = { id: string; label: string; todo: string; a: NameTest; b: NameTest; drop: Drop; basis: string; /** Điều kiện thêm giữa tên hai dòng (vd cùng cơ quan nội soi). */ same?: (ka: string, kb: string) => boolean; /** Điều kiện thêm trên dòng A ngoài tên (vd MA_NHOM). */ aLine?: (l: ReviewLine) => boolean };
+export type PairRule = { id: string; label: string; todo: string; a: NameTest; b: NameTest; drop: Drop; basis: string; /** Điều kiện thêm giữa tên hai dòng (vd cùng cơ quan nội soi). */ same?: (ka: string, kb: string) => boolean; /** Điều kiện thêm trên dòng A ngoài tên (vd MA_NHOM). */ aLine?: (l: ReviewLine) => boolean; /** Cho phép dòng B làm trước dòng A tối đa số ngày này (cùng hồ sơ), ngoài trường hợp cùng ngày. */ dayBefore?: number };
 
 /** Cặp có điều kiện "cùng thời điểm chỉ định" (VBHN 17 DM2 mục 109 và 104): đối chiếu theo phút/giây y lệnh, không theo ngày. Giá trị = mẫu mô tả. */
 const SAME_TIME_PAIRS: Record<string, string> = {
@@ -40,7 +40,11 @@ const BIOPSY_YES = (k: string) => /sinh thiet/.test(k) && !BIOPSY_NO(k);
 const ORGANS_BIOPSY = ["thuc quan", "da day", "ta trang", "dai trang"];
 const ORGANS_INTERVENTION = ["thuc quan", "da day", "ta trang", "dai truc trang"];
 /** KT01_19 (bộ chuyên đề v4): "nội soi đại tràng" và "nội soi đại trực tràng" cùng là đại tràng, quy về một khóa để ghép cặp can thiệp với nội soi thường. */
+/** Nội soi tiêu hóa: tên có "nội soi" và một cơ quan tiêu hóa, cụm can thiệp đứng trước hay sau tên cơ quan đều nhận (vd "Nội soi cắt polyp ống tiêu hóa (thực quản, dạ dày, tá tràng, đại trực tràng)"). */
+const GI_ENDOSCOPY = /noi soi.*(thuc quan|da day|ta trang|dai (?:truc )?trang)/;
+const GI_INTERVENTION = /noi soi.*(can thiep|cat polyp|cam mau)/;
 const organKey = (k: string) => k.replace(/dai trang/g, "dai truc trang");
+const dayIndex = (d: string) => Math.round(Date.parse(`${d.slice(0, 10)}T00:00:00Z`) / 86_400_000);
 const sameOrgan = (ka: string, kb: string, organs: string[]) => organs.some((o) => ka.includes(o) && kb.includes(o));
 /**
  * 16 cặp đã sửa theo bộ quy tắc v2.1 (kỳ 2027): so "cùng ngày" theo ngày y lệnh NGAY_YL như đặc tả (người dùng chọn ngày 18/12/2026).
@@ -59,7 +63,7 @@ export const PAIR_RULES: PairRule[] = [
   { id: "US_ABDOMEN_WITH_URO_GYN", label: "Siêu âm ổ bụng cùng siêu âm tiết niệu/tử cung phần phụ", todo: "Cùng ngày y lệnh chỉ giữ 01 chi phí siêu âm (giữ dòng giá cao, bỏ dòng thấp) theo quy trình số 73 QĐ 3805/QĐ-BYT.", a: re(/sieu am o bung/), b: re(/sieu am (he tiet nieu|tiet nieu|tu cung phan phu|tu cung buong trung)/), drop: "cheaper", basis: "QĐ 3805/QĐ-BYT quy trình 73" },
   { id: "DOPPLER_HEART_WITH_CONTRAST_ECHO", label: "Siêu âm Doppler tim cùng siêu âm tim cản âm", todo: "Không thanh toán Doppler tim khi chỉ định cùng thời điểm với siêu âm tim cản âm.", a: re(/sieu am tim can am/), b: re(/sieu am doppler tim/), drop: "b", basis: "TT 39/2024/TT-BYT" },
   { id: "UPPER_ENDOSCOPY_BIOPSY_AND_PLAIN", label: "Nội soi có sinh thiết cùng nội soi không sinh thiết (cùng cơ quan)", todo: "Chỉ tính nội soi có sinh thiết; bỏ dòng nội soi không sinh thiết cùng ngày.", a: (k) => /noi soi.*(thuc quan|da day|ta trang|dai trang).*sinh thiet/.test(k) && BIOPSY_YES(k), b: (k) => /noi soi.*(thuc quan|da day|ta trang|dai trang)/.test(k) && !BIOPSY_YES(k), same: (ka, kb) => sameOrgan(ka, kb, ORGANS_BIOPSY), drop: "b", basis: "QĐ 3805/QĐ-BYT" },
-  { id: "UPPER_ENDOSCOPY_WITH_INTERVENTION", label: "Nội soi tiêu hóa (TQ-DD-TT, đại tràng) cùng nội soi can thiệp cùng cơ quan", todo: "Nội soi chẩn đoán nằm trong nội soi can thiệp cùng đợt (kể cả nội soi đại tràng cắt polyp cùng nội soi đại tràng không sinh thiết, chuyên đề KT01_19); bỏ dòng nội soi chẩn đoán trừ khi có chỉ định riêng.", a: re(/noi soi.*(thuc quan|da day|ta trang|dai (?:truc )?trang).*(can thiep|cat polyp|cam mau)/), b: (k) => /noi soi.*(thuc quan|da day|ta trang|dai (?:truc )?trang)/.test(k) && !/(can thiep|cat polyp|cam mau)/.test(k), same: (ka, kb) => sameOrgan(organKey(ka), organKey(kb), ORGANS_INTERVENTION), drop: "b", basis: "VBHN 17/VBHN-BYT Điều 4" },
+  { id: "UPPER_ENDOSCOPY_WITH_INTERVENTION", label: "Nội soi tiêu hóa (TQ-DD-TT, đại tràng) cùng nội soi can thiệp cùng cơ quan", todo: "Nội soi chẩn đoán nằm trong nội soi can thiệp cùng đợt (kể cả nội soi đại tràng cắt polyp cùng nội soi đại tràng không sinh thiết, chuyên đề KT01_19); bỏ dòng nội soi chẩn đoán trừ khi có chỉ định riêng.", a: (k) => GI_ENDOSCOPY.test(k) && GI_INTERVENTION.test(k), b: (k) => GI_ENDOSCOPY.test(k) && !GI_INTERVENTION.test(k), same: (ka, kb) => sameOrgan(organKey(ka), organKey(kb), ORGANS_INTERVENTION), drop: "b", basis: "VBHN 17/VBHN-BYT Điều 4", dayBefore: 1 },
   { id: "COLON_ENDOSCOPY_WITH_GENERAL_ANESTHESIA", label: "Gây mê khác tính cùng nội soi đại trực tràng", todo: "Quy về 01 dịch vụ nội soi đại trực tràng có gây mê; bỏ dòng gây mê riêng.", a: re(/noi soi (dai|truc|dai truc|sigma)/), b: re(/^gay me/), drop: "b", basis: "Chuyên đề DVKT gây mê khác" },
   { id: "FNA_WITH_MGG_STAIN", label: "Chọc hút kim nhỏ cùng nhuộm May-Grünwald-Giemsa", todo: "Giảm trừ chọc hút kim nhỏ khi làm cùng nhuộm May trong cùng đợt.", a: re(/nhuom may|may grunwald/), b: re(/choc hut kim nho/), drop: "b", basis: "Chuyên đề DVKT" },
   { id: "BACTERIAL_AUTO_ID_AND_RESISTANCE", label: "Nuôi cấy/định danh/kháng thuốc tự động cùng kháng thuốc tự động", todo: "Cùng tác dụng trong ngày y lệnh: giữ dịch vụ giá cao, bỏ dịch vụ giá thấp.", a: re(/vi khuan nuoi cay.*dinh danh.*he thong tu dong/), b: re(/vi khuan khang thuoc he thong tu dong/), drop: "cheaper", basis: "Chuyên đề DVKT" },
@@ -472,7 +476,8 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder, inter
         }
         if (!validDay(y.l.order_date)) { R.noData(`DVKT_PAIR_${rule.id}`, "Thiếu ngày y lệnh hợp lệ để xét cùng ngày"); continue; }
         const sameDay = V21_ORDER_DAY_PAIRS.has(rule.id) ? sameOrderDay : sameDoneDay; // cặp v2.1: theo NGAY_YL; cặp khác: theo NGAY_TH_YL, thiếu mới dùng ngày y lệnh
-        const x = candidates.find((c) => sameDay(c.l, y.l));
+        const before = (c: { l: ReviewLine }) => { if (!rule.dayBefore || !validDay(c.l.order_date) || !validDay(y.l.order_date)) return false; const gap = dayIndex(c.l.order_date!) - dayIndex(y.l.order_date!); return gap >= 1 && gap <= rule.dayBefore; };
+        const x = candidates.find((c) => sameDay(c.l, y.l)) ?? candidates.find(before);
         if (!x && candidates.some((c) => !validDay(c.l.order_date))) { R.noData(`DVKT_PAIR_${rule.id}`, "Thiếu ngày y lệnh của dịch vụ đối chiếu"); continue; }
         R.ok(`DVKT_PAIR_${rule.id}`);
         if (!x) continue;
@@ -483,7 +488,8 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder, inter
           out.push(mk(drop, `DVKT_PAIR_${rule.id}`, "LOW", `${rule.label}: gây mê riêng có thể được thanh toán theo Điều 4d khoản 11 TT 39/2024; đối chiếu hồ sơ, không mặc định giảm trừ.`, null));
           continue;
         }
-        const where = `${rule.label}: có ${keep.item_code}${keep.item_name ? ` (${keep.item_name})` : ""} ${drop.order_date ? `cùng ngày ${drop.order_date}` : "cùng ca"}. Cơ sở: ${rule.basis}.`;
+        const when = !drop.order_date ? "cùng ca" : keep.order_date && keep.order_date !== drop.order_date ? `cùng hồ sơ, ${drop.item_code} ngày ${drop.order_date} làm trước ${keep.item_code} ngày ${keep.order_date}` : `cùng ngày ${drop.order_date}`;
+        const where = `${rule.label}: có ${keep.item_code}${keep.item_name ? ` (${keep.item_name})` : ""} ${when}. Cơ sở: ${rule.basis}.`;
         if (PAIR_PRIMARY_BASIS.has(rule.id)) out.push(mk(drop, `DVKT_PAIR_${rule.id}`, "MEDIUM", where));
         else if (TT39_COMPANION_PAIRS.has(rule.id)) out.push(mk(drop, `DVKT_PAIR_${rule.id}`, "LOW", `${where}${TT39_COMPANION_NOTE} Chỉ cảnh báo, không tính tiền.`, null));
         else out.push(mk(drop, `DVKT_PAIR_${rule.id}`, "LOW", `${where} Căn cứ cặp dịch vụ này CHƯA đối chiếu được văn bản gốc (chuyên đề/quy trình kỹ thuật): chỉ cảnh báo cần đối chiếu quy trình và hồ sơ, không xác định tiền.${rule.id === "COLON_ENDOSCOPY_WITH_GENERAL_ANESTHESIA" ? " Lưu ý Điều 4d khoản 11 VBHN 17: giá thủ thuật chưa gồm gây mê (trừ khi tên dịch vụ ghi đã gồm gây mê) nên gây mê của thủ thuật có thể được thanh toán riêng." : ""}`, null));
@@ -621,5 +627,9 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder, inter
 
   const uniq = new Map<string, FindingDraft>();
   for (const f of out) { const perLine = f.rule_code === "DVKT_OBSTETRIC_MONITOR_REPEAT" || f.rule_code === "DVKT_CESAREAN_DRESSING_OVER_3" || CASE_CAP_RULES.some((r) => r.code === f.rule_code); const k = JSON.stringify([f.case_ref.toLowerCase(), f.rule_code, f.item_code.toLowerCase(), f.order_date ?? "", perLine ? f.line_id ?? null : null]); if (!uniq.has(k)) uniq.set(k, f); }
-  return [...uniq.values(), ...rehab, ...runPtttCdhaChecks(lines, R), ...runLabDrugChecks(lines, R, interactionItems), ...runAdminChecks(lines, R)];
+  const base = [...uniq.values()];
+  // Nội soi chẩn đoán đã bị bắt trong cặp "nội soi can thiệp cùng cơ quan" thì không báo thêm lần nữa ở quy tắc tỷ lệ nhiều phẫu thuật/thủ thuật cùng ngày.
+  const endoPair = new Set(base.filter((f) => f.rule_code === "DVKT_PAIR_UPPER_ENDOSCOPY_WITH_INTERVENTION").map((f) => JSON.stringify([f.case_ref.toLowerCase(), f.line_id ?? f.item_code.toLowerCase()])));
+  const pttt = runPtttCdhaChecks(lines, R).filter((f) => !(f.rule_code === "PTTT_MULTI_PROCEDURE_RATIO" && endoPair.has(JSON.stringify([f.case_ref.toLowerCase(), f.line_id ?? f.item_code.toLowerCase()]))));
+  return [...base, ...rehab, ...pttt, ...runLabDrugChecks(lines, R, interactionItems), ...runAdminChecks(lines, R)];
 }

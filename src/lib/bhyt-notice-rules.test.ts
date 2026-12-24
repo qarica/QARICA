@@ -85,8 +85,41 @@ describe("quy tắc chuyên đề giám định BHYT (nhóm tính trùng/không 
     });
   });
   it("mỗi quy tắc có nhãn và được nối vào API import", () => {
-    expect(Object.keys(NOTICE_RULE_LABEL)).toHaveLength(6);
+    expect(Object.keys(NOTICE_RULE_LABEL)).toHaveLength(8);
     expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain("runNoticeChecks(normLines, evidenceRec)");
     expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain("NOTICE_RULE_LABEL");
+  });
+});
+
+describe("lọc máu: HDF cùng hồ sơ và công suất máy theo ngày (file mẫu BHXH quý 3/2026)", () => {
+  const HD = (c: string, d: string, o: Partial<ReviewLine> = {}) => L(c, "01.0175.0196", "Thận nhân tạo thường quy", d, { exec_date: d, patient_code: "BN" + c, ...o });
+  const HDF = (c: string, d: string) => L(c, "02.0209.0194", "Lọc máu bằng kỹ thuật thẩm tách siêu lọc dịch bù trực tiếp từ dịch lọc (Hemodiafiltration Online: HDF-Online)", d, { exec_date: d, patient_code: "BN" + c });
+  const of = (code: string, lines: ReviewLine[]) => runNoticeChecks(lines).filter((f) => f.rule_code === code);
+  it("11 buổi chạy thường + 1 HDF: không vượt 12 nhưng cảnh báo thấp trên dòng HDF, không tính tiền", () => {
+    const f = of("HD_WITH_HDF_SAME_CASE", [HD("A", "2026-03-27", { quantity: 1, quantity_total: 11 }), HDF("A", "2026-03-10")]);
+    expect(f).toHaveLength(1);
+    expect(f[0]).toMatchObject({ item_code: "02.0209.0194", risk_level: "LOW", amount_at_risk: null });
+  });
+  it("12 + 1 HDF: chỉ quy tắc vượt 12 buổi, không báo thêm cùng hồ sơ", () => {
+    const lines = [HD("A", "2026-03-27", { quantity: 1, quantity_total: 12 }), HDF("A", "2026-03-10")];
+    expect(of("HD_HDF_MONTH_OVER_12", lines)).toHaveLength(1);
+    expect(of("HD_WITH_HDF_SAME_CASE", lines)).toEqual([]);
+  });
+  it("chỉ chạy thường, không HDF: không báo cùng hồ sơ", () => {
+    expect(of("HD_WITH_HDF_SAME_CASE", [HD("A", "2026-03-27", { quantity: 1, quantity_total: 12 })])).toEqual([]);
+  });
+  it("106 ca trong một ngày vượt 105 ca (35 máy × 3 ca): đánh dấu cả 106 dòng, không tính tiền", () => {
+    const lines = Array.from({ length: 106 }, (_, i) => HD(`C${i}`, "2026-03-02"));
+    const f = of("HD_DAILY_OVER_CAPACITY", lines);
+    expect(f).toHaveLength(106);
+    expect(f[0]).toMatchObject({ risk_level: "MEDIUM", amount_at_risk: null });
+    expect(f[0].description).toContain("106 ca");
+  });
+  it("105 ca trong ngày: không báo", () => {
+    expect(of("HD_DAILY_OVER_CAPACITY", Array.from({ length: 105 }, (_, i) => HD(`C${i}`, "2026-03-02")))).toEqual([]);
+  });
+  it("dòng gộp nhiều buổi (SO_LUONG hoặc cột tổng > 1) không đếm vào ngày", () => {
+    expect(of("HD_DAILY_OVER_CAPACITY", Array.from({ length: 120 }, (_, i) => HD(`C${i}`, "2026-03-02", { quantity: 1, quantity_total: 12 })))).toEqual([]);
+    expect(of("HD_DAILY_OVER_CAPACITY", Array.from({ length: 120 }, (_, i) => HD(`C${i}`, "2026-03-02", { quantity: 12 })))).toEqual([]);
   });
 });

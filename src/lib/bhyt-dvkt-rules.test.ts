@@ -93,6 +93,19 @@ describe("PL3 DVKT — quy tắc khác", () => {
     expect(rules([a, {...b, order_at: null}])).toEqual([]);
     expect(rules([a, {...b, admit_date: "2024-12-31"}])).toEqual([]);
   });
+  it("nội soi cắt polyp tên đặt cụm can thiệp trước cơ quan: bắt nội soi chẩn đoán cùng ngày hoặc làm trước 1 ngày, không báo trùng ở quy tắc nhiều thủ thuật", () => {
+    const polyp = (d: string) => L("Nội soi cắt polyp ống tiêu hóa (thực quản, dạ dày, tá tràng, đại trực tràng)", { item_code: "03.1067.0498", group_code: "18", order_date: d, exec_date: d, line_id: "p" });
+    const dx = (d: string, name = "Nội soi đại trực tràng toàn bộ ống mềm không sinh thiết") => L(name, { item_code: "02.0259.0137", group_code: "18", order_date: d, exec_date: d, line_id: "d" });
+    expect(rules([polyp("2026-06-22"), dx("2026-06-22", "Nội soi đại tràng sigma")])).toContain("DVKT_PAIR_UPPER_ENDOSCOPY_WITH_INTERVENTION");
+    expect(rules([polyp("2026-06-22"), dx("2026-06-22")])).not.toContain("PTTT_MULTI_PROCEDURE_RATIO");
+    const before = run([polyp("2026-06-05"), dx("2026-06-04")]).filter((f) => f.rule_code === "DVKT_PAIR_UPPER_ENDOSCOPY_WITH_INTERVENTION");
+    expect(before).toHaveLength(1);
+    expect(before[0].item_code).toBe("02.0259.0137");
+    expect(before[0].description).toContain("làm trước");
+    // Nội soi chẩn đoán làm sau cắt polyp, hoặc trước 2 ngày: không bắt.
+    expect(rules([polyp("2026-06-05"), dx("2026-06-06")])).not.toContain("DVKT_PAIR_UPPER_ENDOSCOPY_WITH_INTERVENTION");
+    expect(rules([polyp("2026-06-05"), dx("2026-06-03")])).not.toContain("DVKT_PAIR_UPPER_ENDOSCOPY_WITH_INTERVENTION");
+  });
   it("route gọi bộ quy tắc", () => {
     expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain("runDvktChecks(normLines, evidenceRec, refItems)");
   });
