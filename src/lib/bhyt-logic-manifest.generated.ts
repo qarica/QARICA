@@ -7,13 +7,13 @@ export const LOGIC_MANIFEST: Record<string, string> = {
   "src/lib/bhyt-exam-fee-rules.ts": "9fba3b4c7e0e4505",
   "src/lib/bhyt-data-quality.ts": "dfb539c18e0ff36a",
   "src/lib/bhyt-inpatient-rules.ts": "38b877ef45134701",
-  "src/lib/bhyt-reference-rules.ts": "911de6da80756634",
+  "src/lib/bhyt-reference-rules.ts": "1e270d2ccd58f2a2",
   "src/lib/bhyt-admin-rules.ts": "d0b03b72f1217374",
   "src/lib/bhyt-pttt-cdha-rules.ts": "b946dd6d90d29bfe",
   "src/lib/bhyt-vtyt-tender-rules.ts": "1a02231a57defd95",
   "src/lib/bhyt-interval-rules.ts": "90439f0bb3e7c667",
   "src/lib/bhyt-shared-bed.ts": "1b02547a7b3e8459",
-  "src/lib/bhyt-xml-standard.ts": "e279970e49c19442",
+  "src/lib/bhyt-xml-standard.ts": "54539a07ec6d7fe2",
   "src/lib/bhyt-staff-scope.ts": "e50dc2a19b3601bc",
   "src/lib/bhyt-staff-registration.ts": "2c07cced2707e975",
   "src/lib/bhyt-rule-evidence.ts": "19c2095302bc4fee",
@@ -28,4 +28,4 @@ export const LOGIC_MANIFEST: Record<string, string> = {
   "src/lib/bhyt-p0-source.generated.ts": "b0d35f933dc0ebed",
   "src/lib/bhyt-drug-interaction-data.ts": "80cd65a182de2ccc"
 };
-export const LOGIC_HASH = "f5f812ee901b06cd";
+export const LOGIC_HASH = "87c43c15987d1357";
