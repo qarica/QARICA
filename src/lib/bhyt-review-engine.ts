@@ -127,6 +127,12 @@ export function icdMatches(icd: string, pattern: string): boolean {
  * một thuốc dùng nhiều lần trong ngày là các y lệnh khác giờ, không phải chỉ định lặp. File không có giờ thì giữ cách so theo ngày. */
 const dupKey = (l: ReviewLine) => `${l.case_ref.toLowerCase()}|${l.item_code.toLowerCase()}|${l.order_date ?? ""}${maNhomKind(l.group_code) === "DRUG" && l.order_at && l.order_at.length > 10 ? `|${l.order_at}` : ""}`;
 const dupByTime = (l: ReviewLine) => maNhomKind(l.group_code) === "DRUG" && !!l.order_at && l.order_at.length > 10;
+/**
+ * Dịch vụ răng hàm mặt tính theo từng răng (chương 16 TT 23, mã 16.xxxx.xxxx; hoặc tên trám/hàn/nhổ/điều trị tủy/lấy cao/răng):
+ * hai dòng cùng mã cùng buổi thường là hai răng khác nhau nên "chỉ định lặp" chỉ cảnh báo, không tính tiền.
+ * Theo lựa chọn của người dùng ngày 24/12/2026 sau khi tự kiểm trên dữ liệu thử.
+ */
+const isPerToothDental = (l: ReviewLine) => /^16\./.test(l.item_code.trim()) || /\b(rang|nho rang|tram rang|han rang|dieu tri tuy|lay cao rang)\b/.test(nameKey(l.item_name ?? ""));
 /** Mã ICD chỉ có 3 ký tự (vd "E11") không đủ chi tiết để kết luận "không thuộc nhóm được chỉ định" khi quy tắc chỉ cho phép mã con (E11.0–E11.9):
  * coi là khớp khi có mẫu được phép nằm trong nhóm 3 ký tự đó. Chỉ dùng cho chiều CHỈ ĐỊNH (ICD_MISMATCH), không dùng cho chống chỉ định. */
 function icdCoarseAllowed(icd: string, pattern: string): boolean {
@@ -605,6 +611,7 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext, rec?: Evide
         }
       } else if (nTimed === 0) dupAmount = Math.max(0, (groupAmount.get(key) ?? 0) - (firstAmount.get(key) ?? 0));
       else { dupAmount = null; note = " (một phần dòng không có giờ y lệnh; chưa phân biệt lặp thật với lặp khác giờ nên không tính tiền)"; }
+      if (dupAmount !== null && isPerToothDental(l)) { dupAmount = null; note += " (dịch vụ răng tính theo từng răng, thường là răng khác nhau; không tính tiền)"; }
       emitted.add(key);
       out.push({ line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, rule_code: "DUPLICATE_ITEM", issue_type: "CAN_LAM_SANG_LAP", risk_level: "LOW", item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: dupAmount, description: dupByTime(l) ? `Thuốc có ${n} dòng cùng giờ y lệnh ${l.order_at!.replace("T", " ")} trong cùng ca.` : `Mục xuất hiện ${times} lần trong cùng ca${l.order_date ? " cùng ngày" : ""}${note}.` });
     }

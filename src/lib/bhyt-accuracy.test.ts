@@ -16,8 +16,17 @@ describe("chỉ định lặp: không báo dòng giường theo ngày, tiền ng
     expect(isBedDayLine(line({ item_code: "24.0001.1714" }))).toBe(false);
   });
   it("dịch vụ khác lặp 3 lần: tiền nguy cơ = tổng trừ dòng đầu (không phải cả dòng đầu)", () => {
-    const f = runChecks([line({ item_code: "16.0068.1031", amount: 200 }), line({ item_code: "16.0068.1031", amount: 200 }), line({ item_code: "16.0068.1031", amount: 200 })], ctx).filter((x) => x.rule_code === "DUPLICATE_ITEM");
+    const f = runChecks([line({ item_code: "02.0085.1778", amount: 200 }), line({ item_code: "02.0085.1778", amount: 200 }), line({ item_code: "02.0085.1778", amount: 200 })], ctx).filter((x) => x.rule_code === "DUPLICATE_ITEM");
     expect(f).toHaveLength(1); expect(f[0].amount_at_risk).toBe(400);
+  });
+  it("dịch vụ răng (chương 16 hoặc tên trám/nhổ răng) lặp cùng buổi: vẫn cảnh báo nhưng không tính tiền, vì tính theo từng răng", () => {
+    const at = { order_at: "2026-01-01T09:00" };
+    const byCode = runChecks([line({ item_code: "16.0068.1031", amount: 200, ...at }), line({ item_code: "16.0068.1031", amount: 200, ...at })], ctx).filter((x) => x.rule_code === "DUPLICATE_ITEM");
+    expect(byCode).toHaveLength(1); expect(byCode[0].amount_at_risk).toBeNull(); expect(byCode[0].description).toContain("từng răng");
+    const byName = runChecks([line({ item_code: "RHM01", item_name: "Nhổ răng vĩnh viễn", amount: 200, ...at }), line({ item_code: "RHM01", item_name: "Nhổ răng vĩnh viễn", amount: 200, ...at })], ctx).filter((x) => x.rule_code === "DUPLICATE_ITEM");
+    expect(byName[0].amount_at_risk).toBeNull();
+    const other = runChecks([line({ item_code: "02.0085.1778", item_name: "Điện tim thường", amount: 200, ...at }), line({ item_code: "02.0085.1778", item_name: "Điện tim thường", amount: 200, ...at })], ctx).filter((x) => x.rule_code === "DUPLICATE_ITEM");
+    expect(other[0].amount_at_risk).toBe(200);
   });
 });
 describe("siêu âm vùng cổ: 'cơ' không bị nhầm thành 'cổ'", () => {
