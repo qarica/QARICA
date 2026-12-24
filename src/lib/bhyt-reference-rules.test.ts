@@ -212,3 +212,20 @@ describe("quy tắc đã tắt không còn hiện trong thiếu danh mục tham 
     expect(dropDisabledGaps(gaps, [])).toEqual(gaps); // các quy tắc tắt mặc định không có trong nhóm thiếu tham chiếu này
   });
 });
+
+describe("ca đúng không bị báo (rà 40 quy tắc đối chiếu, 24/12)", () => {
+  const L2 = (p: Record<string, unknown>) => ({ case_ref: "K1", department: "k", item_code: "02.0209.0194", item_name: "Thận nhân tạo", quantity: 1, unit_price: 1, amount: 1, group_code: "18", ...p }) as never;
+  const rc = (lines: unknown[], items: unknown[] = []) => runReferenceChecks(lines as never, { items: items as never }).map((f) => f.rule_code);
+  it("đợt ngoại trú mở trước ngày thẻ mới có giá trị: dịch vụ làm từ ngày thẻ có giá trị không bị báo", () => {
+    const card = { card_no: "GD4790000000001", card_from: "2026-02-01", card_to: "2026-12-31", admit_date: "2026-01-31", visit_type: "2" };
+    expect(rc([L2({ ...card, order_date: "2026-02-02" })])).toEqual([]);
+    expect(rc([L2({ ...card, order_date: "2026-01-31" })])).toEqual(["REF_CARD_OUTSIDE_VALIDITY"]);
+  });
+  it("mã nằm ở cả hai danh sách gây tê không bị báo hai cảnh báo trái nhau", () => {
+    const it2 = (kind: string, code: string) => ({ kind, code, name: code, name_key: null, period: null, valid_from: null, valid_to: null, attrs: {} });
+    const lines = [L2({ item_code: "03.3774.0577", item_name: "Cắt lọc vết thương", group_code: "8", order_date: "2026-03-02" }), L2({ item_code: "01.0001", item_name: "Gây tê tủy sống", order_date: "2026-03-02" })];
+    expect(rc(lines, [it2("NO_ANESTHESIA_PRICE", "03.3774.0577"), it2("ANESTHESIA_GT_TWIN", "03.3774.0577")])).toEqual([]);
+    expect(rc(lines, [it2("ANESTHESIA_GT_TWIN", "03.3774.0577")])).toEqual(["REF_PTTT_GT_PRICE_AVAILABLE"]);
+    expect(rc(lines, [it2("NO_ANESTHESIA_PRICE", "03.3774.0577")])).toEqual(["REF_PTTT_NO_ANESTHESIA_PRICE"]);
+  });
+});

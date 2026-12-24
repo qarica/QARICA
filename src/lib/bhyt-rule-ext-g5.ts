@@ -119,9 +119,11 @@ export const LOGIC_CHECK_EXT: Record<string, LogicCheck> = {
 
 /** Quy tắc đã sửa logic (mã/nhãn không đổi) trong đợt này. */
 export const LOGIC_REV_EXT: Record<string, number> = {
-  XML_DOITUONG_KCB_INVALID: 2,
+  XML_DOITUONG_KCB_INVALID: 3,
   XML_DOITUONG_KCB_REDUCED_BENEFIT: 3,
-  XML_TRANSFER_IN_INCOMPLETE: 2,
+  XML_TRANSFER_IN_INCOMPLETE: 3,
+  XML_BED_CODE_FORMAT: 2,
+  REF_CARD_OUTSIDE_VALIDITY: 2,
   XML_TRANSFER_OUT_MISMATCH: 2,
   XML_TOTAL_BALANCE: 2,
   XML_COPAY_OVER_6TLCS: 3,

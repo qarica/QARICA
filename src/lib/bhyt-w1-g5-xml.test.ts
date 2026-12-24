@@ -110,3 +110,23 @@ describe("g5 — XML_TRANSFER_OUT_MISMATCH: MA_LOAI_RV 2 và 5 đều là chuy�
     expect(codes(run(H, [["A", "X", "1", ""]]))).not.toContain("XML_TRANSFER_OUT_MISMATCH");
   });
 });
+
+describe("ca đúng không bị báo (rà 17 quy tắc chuẩn XML, 24/12)", () => {
+  const X = (p: Record<string, unknown>) => ({ case_ref: "C1", item_code: "XML", department: null, order_date: null, bed_code: null, icd_main: "K52", icd_secondary: null, icd_other: null, loai_kcb: "03", huyen_cu_tru: null, t_bncct: null, t_bncct_lk: null, t_bhtt: 1, doituong_kcb: "1.1", ...p }) as never;
+  const rc = (p: Record<string, unknown>, standard: "3176" | "3556" = "3176") => runXmlStandardChecks([X(p)], { standard }).map((f) => f.rule_code);
+  it("mã giường có khoảng trắng quanh dấu ;", () => {
+    expect(rc({ bed_code: "H001; H002" })).toEqual([]);
+    expect(rc({ bed_code: "H001;G002" })).toEqual(["XML_BED_CODE_FORMAT"]);
+  });
+  it("mã đối tượng cũ ở hồ sơ trước 01/7/2025", () => {
+    expect(rc({ doituong_kcb: "1.10", ngay_vao: "2025-03-01" })).toEqual([]);
+    expect(rc({ doituong_kcb: "1.10", ngay_vao: "2025-08-01" })).toEqual(["XML_DOITUONG_KCB_INVALID"]);
+    expect(rc({ doituong_kcb: "1.10" })).toEqual(["XML_DOITUONG_KCB_INVALID"]);
+  });
+  it("QĐ 3556: số phiếu hẹn ở GIAY_CHUYEN_TUYEN, MA_NOI_DI khi tái khám không bị báo; chuẩn cũ vẫn nhắc", () => {
+    expect(rc({ doituong_kcb: "1.1", giay_chuyen_tuyen: "HEN-12", ma_noi_di: null }, "3556")).toEqual([]);
+    expect(rc({ doituong_kcb: "1.1", giay_chuyen_tuyen: null, ma_noi_di: "79001" }, "3556")).toEqual([]);
+    expect(rc({ doituong_kcb: "1.1", giay_chuyen_tuyen: "HEN-12", ma_noi_di: null })).toEqual(["XML_TRANSFER_IN_INCOMPLETE"]);
+    expect(rc({ doituong_kcb: "1.3", giay_chuyen_tuyen: null, ma_noi_di: null }, "3556")).toEqual(["XML_TRANSFER_IN_INCOMPLETE"]);
+  });
+});

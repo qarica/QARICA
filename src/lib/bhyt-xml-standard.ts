@@ -167,7 +167,8 @@ export function runXmlStandardChecks(extras: XmlExtras[], opts: { basicSalary?: 
   const out: FindingDraft[] = [];
   const caseSeen = new Set<string>();
   for (const e of extras) {
-    if (e.bed_code && !(new3556 ? BED_CODE_RE : BED_CODE_LEGACY_RE).test(e.bed_code)) {
+    // Khoảng trắng quanh dấu ";" giữa các mã giường không làm sai định dạng (cùng cách xét với dấu phân cách mã bệnh).
+    if (e.bed_code && !(new3556 ? BED_CODE_RE : BED_CODE_LEGACY_RE).test(e.bed_code.trim().replace(/\s*;\s*/g, ";"))) {
       out.push({ ...base(e), rule_code: "XML_BED_CODE_FORMAT", issue_type: "SAI_MA_DICH_VU", risk_level: "MEDIUM", description: new3556 ? `Mã giường "${e.bed_code}" sai định dạng X.Y.ZZZ (H/T . 1–4 . số thứ tự 3 chữ số) theo QĐ 3556.` : `Mã giường "${e.bed_code}" sai định dạng chuẩn hiện hành (QĐ 4750/3176): 04 ký tự H/T/C/K + số giường 3 chữ số, nhiều giường cách nhau bằng ";".` });
     }
     if (e.bed_code) R.ok("XML_BED_CODE_FORMAT");
@@ -204,7 +205,11 @@ export function runXmlStandardChecks(extras: XmlExtras[], opts: { basicSalary?: 
     chk("XML_DOITUONG_KCB_INVALID", !!dt, "Thiếu MA_DOITUONG_KCB"); chk("XML_DOITUONG_KCB_REDUCED_BENEFIT", !!dt, "Thiếu MA_DOITUONG_KCB");
     const dtCodes = dt ? splitDoiTuong(dt) : [];
     const dtBad = dtCodes.filter((c) => !DOITUONG_KCB_CODES.has(c));
-    if (dtBad.length) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_DOITUONG_KCB_INVALID", issue_type: "KHAC", risk_level: "LOW", description: `MA_DOITUONG_KCB "${dtBad.join(";")}" (trong "${dt}") không có trong danh mục QĐ 3276/QĐ-BYT (17/10/2025). Hồ sơ từ 01/7/2025 phải trích xuất lại theo mã mới; dữ liệu trước mốc này có thể dùng mã cũ (QĐ 2010).` });
+    // Mô tả quy tắc: dữ liệu trước 01/7/2025 có thể dùng mã cũ (QĐ 2010) → chỉ báo khi biết ngày vào từ 01/7/2025 hoặc không rõ ngày.
+    const dtDate = group.map((x) => x.ngay_vao ?? x.ngay_ra).find(Boolean) ?? null;
+    const oldCodesAllowed = !!dtDate && dtDate < "2025-07-01";
+    if (dtBad.length && oldCodesAllowed) R.skip("XML_DOITUONG_KCB_INVALID", "Hồ sơ trước 01/7/2025 được dùng mã đối tượng cũ (QĐ 2010)");
+    if (dtBad.length && !oldCodesAllowed) out.push({ ...base(e), item_code: "XML1", rule_code: "XML_DOITUONG_KCB_INVALID", issue_type: "KHAC", risk_level: "LOW", description: `MA_DOITUONG_KCB "${dtBad.join(";")}" (trong "${dt}") không có trong danh mục QĐ 3276/QĐ-BYT (17/10/2025). Hồ sơ từ 01/7/2025 phải trích xuất lại theo mã mới; dữ liệu trước mốc này có thể dùng mã cũ (QĐ 2010).` });
     const dtReduced = dtCodes.filter((c) => DOITUONG_REDUCED_BENEFIT.has(c));
     if (dtReduced.length) {
       const bhtt = group.reduce((n, x) => n + (x.t_bhtt ?? 0), 0);
@@ -232,7 +237,8 @@ export function runXmlStandardChecks(extras: XmlExtras[], opts: { basicSalary?: 
     const gct = pick("giay_chuyen_tuyen"), ndi = pick("ma_noi_di");
     if (dtCodes.includes("1.3") && (!gct || !ndi))
       out.push({ ...base(e), item_code: "XML1", rule_code: "XML_TRANSFER_IN_INCOMPLETE", issue_type: "KHAC", risk_level: "MEDIUM", description: `MA_DOITUONG_KCB 1.3 (chuyển đến) nhưng thiếu ${[!gct && "GIAY_CHUYEN_TUYEN", !ndi && "MA_NOI_DI"].filter(Boolean).join(", ")}.` });
-    else if (dt && !dtCodes.includes("1.3") && group.some((x) => x.giay_chuyen_tuyen !== undefined || x.ma_noi_di !== undefined) && (gct || ndi))
+    // QĐ 3556 cho ghi số phiếu hẹn khám lại ở GIAY_CHUYEN_TUYEN và MA_NOI_DI khi khám lại theo giấy hẹn/lĩnh thuốc tại TYT xã: theo chuẩn này không phân biệt được đúng sai, không báo.
+    else if (!new3556 && dt && !dtCodes.includes("1.3") && group.some((x) => x.giay_chuyen_tuyen !== undefined || x.ma_noi_di !== undefined) && (gct || ndi))
       out.push({ ...base(e), item_code: "XML1", rule_code: "XML_TRANSFER_IN_INCOMPLETE", issue_type: "KHAC", risk_level: "LOW", description: `Có ${[gct && "GIAY_CHUYEN_TUYEN", ndi && "MA_NOI_DI"].filter(Boolean).join(", ")} nhưng MA_DOITUONG_KCB là ${dt} (không phải 1.3 chuyển đến). Có thể hợp lệ: QĐ 3556 cho ghi số phiếu hẹn khám lại ở GIAY_CHUYEN_TUYEN và ghi MA_NOI_DI khi khám lại theo giấy hẹn hoặc lĩnh thuốc tại TYT xã — chỉ đối chiếu, không kết luận sai.` });
     chk("XML_TRANSFER_IN_INCOMPLETE", !!dt, "Thiếu MA_DOITUONG_KCB");
     const nden = pick("ma_noi_den"), rv = pick("ma_loai_rv");
