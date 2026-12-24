@@ -126,5 +126,5 @@ export const LOGIC_REV_EXT: Record<string, number> = {
   HD_WITH_HDF_SAME_DAY: 2,
   HD_HDF_MONTH_OVER_12: 2,
   HD_WITH_HDF_SAME_CASE: 1,
-  HD_DAILY_OVER_CAPACITY: 1,
+  HD_DAILY_OVER_CAPACITY: 2,
 };

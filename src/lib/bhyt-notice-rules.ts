@@ -39,6 +39,8 @@ const isNeckUs = (l: ReviewLine) => {
 };
 const isHdf = (l: ReviewLine) => /(hemodiafiltration|\bhdf\b|tham tach sieu loc)/.test(k(l));
 const isHd = (l: ReviewLine) => /than nhan tao/.test(k(l)) && !isHdf(l);
+/** Thận nhân tạo cấp cứu: không đếm vào công suất máy chạy thận chu kỳ (xem hdCapacityChecks). */
+const isEmergencyHd = (l: ReviewLine) => isHd(l) && /cap cuu/.test(k(l));
 /** Ngày hiệu lực sửa khoản 3 Điều 23 Luật BHYT bởi Luật Phòng bệnh 114/2025/QH15 (khám định kỳ, khám sàng lọc không còn bị loại trừ). */
 export const ICD_Z_SCREENING_COVERED_FROM = "2026-07-01";
 
@@ -180,12 +182,14 @@ export const HD_DAILY_CAPACITY = HD_MACHINES * HD_SHIFTS_PER_DAY;
  * Mỗi dòng là một ca; dòng có SO_LUONG > 1 là dòng gộp nhiều buổi nên không xếp được vào một ngày (bỏ qua, ghi thiếu dữ liệu).
  * Không cần mã máy (MA_MAY). Ngày vượt công suất: đánh dấu mọi dòng thận nhân tạo của ngày đó để đối chiếu; không tính tiền
  * (không biết ca nào là ca vượt). Chỉ có nghĩa khi lô chứa đủ các ca của ngày đó.
+ * Không đếm thận nhân tạo cấp cứu: 35 máy × 3 ca là công suất chạy thận chu kỳ; ca cấp cứu phát sinh ngoài lịch, thường chạy ở khoa cấp cứu/hồi sức
+ * (khi người dùng giao tự chọn ngày 24/12/2026, chọn cách ít bắt nhầm nhất). Cũng không đếm HDF Online (chỉ đếm như cũ: dòng thận nhân tạo thường quy).
  */
 function hdCapacityChecks(lines: ReviewLine[], R: EvidenceRecorder, mk: (l: ReviewLine, rule_code: NoticeRuleCode, risk: "LOW" | "MEDIUM" | "HIGH", description: string) => FindingDraft): FindingDraft[] {
   const code = "HD_DAILY_OVER_CAPACITY";
   const byDay = new Map<string, ReviewLine[]>();
   for (const l of lines) {
-    if (!isHd(l)) continue;
+    if (!isHd(l) || isEmergencyHd(l)) continue;
     const q = l.quantity_total ?? l.quantity;
     if (typeof q === "number" && Number.isFinite(q) && q > 1) { R.noData(code, "Dòng thận nhân tạo gộp nhiều buổi (số lượng > 1) nên không xếp được theo ngày"); continue; }
     const day = doneDay(l);

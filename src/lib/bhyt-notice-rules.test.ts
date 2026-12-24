@@ -122,4 +122,12 @@ describe("lọc máu: HDF cùng hồ sơ và công suất máy theo ngày (file 
     expect(of("HD_DAILY_OVER_CAPACITY", Array.from({ length: 120 }, (_, i) => HD(`C${i}`, "2026-03-02", { quantity: 1, quantity_total: 12 })))).toEqual([]);
     expect(of("HD_DAILY_OVER_CAPACITY", Array.from({ length: 120 }, (_, i) => HD(`C${i}`, "2026-03-02", { quantity: 12 })))).toEqual([]);
   });
+  it("công suất chạy thận: không đếm thận nhân tạo cấp cứu (105 ca thường + 4 ca cấp cứu không báo; 106 ca thường thì báo, không gắn dòng cấp cứu)", () => {
+    const ER = (case_ref: string, d: string) => L(case_ref, "01.0174.0195", "Thận nhân tạo cấp cứu", d, { exec_date: d });
+    const normal = Array.from({ length: 105 }, (_, i) => HD(`C${i}`, "2026-03-02"));
+    expect(of("HD_DAILY_OVER_CAPACITY", [...normal, ...Array.from({ length: 4 }, (_, i) => ER(`E${i}`, "2026-03-02"))])).toEqual([]);
+    const over = of("HD_DAILY_OVER_CAPACITY", [...normal, HD("C105", "2026-03-02"), ER("E0", "2026-03-02")]);
+    expect(over).toHaveLength(106);
+    expect(over.every((f) => f.item_code === "01.0175.0196")).toBe(true);
+  });
 });
