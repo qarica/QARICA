@@ -51,11 +51,12 @@ export function QtktLibrary({manage}:{manage:boolean}){
  const results=useMemo(()=>{
  const codes=ctx.codes.toUpperCase().split(/[,;\s]+/).filter(Boolean);
  const names=fold(ctx.name),keys=ctx.pl1.split(/[,;\s]+/).map(pl).filter(Boolean);
- const words=fold(q).split(" ").filter(Boolean);
+ const qc=/^\s*\S+\s*$/.test(q)?pl(q):"",qu=q.trim().toUpperCase();
+ const words=qc?[]:fold(q).split(" ").filter(Boolean);
  return (data?.links||[]).map(([line,code,name,ref])=>{
  const rank=codes.includes(code.toUpperCase())?1:code&&codes.some(c=>prefix(c)===prefix(code))?2:names&&fold(name)===names?3:keys.includes(pl(code))?4:5;
  return {line,code,name,ref,rank,basis:basisOf(resolve(ref),ref)};
- }).filter(r=>(!ctx.name||r.rank<5)&&(!show||(show==="missing"?r.basis.missing:r.basis.replaced))&&(!words.length||words.every(w=>fold(r.code+" "+r.name+" "+r.basis.text+" "+r.basis.title).includes(w)))).sort((a,b)=>a.rank-b.rank)
+ }).filter(r=>(!ctx.name||r.rank<5)&&(!show||(show==="missing"?r.basis.missing:r.basis.replaced))&&(!qc||pl(r.code)===qc||r.code.toUpperCase().startsWith(qu))&&(!words.length||words.every(w=>fold(r.code+" "+r.name+" "+r.basis.text+" "+r.basis.title).includes(w)))).sort((a,b)=>a.rank-b.rank||(qc?Number(pl(a.code)!==qc)-Number(pl(b.code)!==qc):0))
  },[data,q,ctx,resolve,show]);
  if(!data)return <p>{err||"Đang tải…"}</p>;
  return <>
