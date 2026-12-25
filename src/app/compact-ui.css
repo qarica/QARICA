@@ -56,3 +56,36 @@
 .workspace-app .emr-command .emr-title .crumb,.workspace-app .emr-command .emr-title .icon-badge,.workspace-app .emr-command .emr-title .title-with-icon p{display:none!important}
 .workspace-app .emr-command .emr-title h2{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
 .workspace-app .emr-command .emr-title .title-with-icon{gap:0!important}
+
+/* ===== Thu gọn khoảng trống (anh: "nhiều khoảng trống", "tự xem hết đi", 25/12/2026). Không đổi chức năng. ===== */
+/* Lề trang và khoảng cách giữa các khối. */
+@media (min-width:761px){.workspace-app main.content{padding:16px 22px 28px!important}}
+@media (max-width:760px){.workspace-app main.content{padding:10px 10px 22px!important}}
+.workspace-app .page-stack{gap:14px!important}
+@media (max-width:760px){.workspace-app .page-stack{gap:10px!important}}
+/* Dải tiêu đề màu của từng khối thấp hơn; khung khối và bảng sát mép hơn. */
+.workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head){padding:9px 16px 9px 36px!important}
+.workspace-app .panel:has(>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head)){padding:12px!important}
+.workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head){margin:-12px -12px 10px!important}
+.workspace-app .panel>.table-wrap,.workspace-app .work-section>.table-wrap{margin:0 12px 12px}
+.workspace-app .table-wrap :is(th,td){padding-top:9px;padding-bottom:9px}
+/* Thẻ số của Danh mục kỹ thuật cũng thành dải nhỏ như các trang khác. */
+.workspace-app main .tc-kpis{display:flex!important;flex-wrap:nowrap!important;gap:0!important;background:#fff;border:1px solid #e1e7f0;border-radius:12px;overflow-x:auto;grid-template-columns:none!important}
+.workspace-app main .tc-kpis>.tc-kpi{flex:1 1 0;min-width:170px;border:0!important;border-left:1px solid #eef2f7!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:9px 14px!important;min-height:0!important}
+.workspace-app main .tc-kpis>.tc-kpi:first-child{border-left:0!important}
+.workspace-app main .tc-kpis>.tc-kpi::before{display:none!important}
+.workspace-app main .tc-kpis>.tc-kpi strong{font-size:19px!important;line-height:1.2!important;margin:1px 0!important}
+.workspace-app main .tc-kpis>.tc-kpi>span{font-size:12px!important;color:#64748b!important}
+.workspace-app main .tc-kpis>.tc-kpi em{font-size:11px!important}
+/* Điện thoại: dải số 2 cột (trước đây bị xếp mỗi số một hàng); bộ lọc 2 ô một hàng, ô tìm kiếm đủ rộng. */
+@media (max-width:760px){
+  .workspace-app main :is(.kpis,.kpi-grid):has(> .kpi-tile),.workspace-app .emr-command .emr-kpis,.workspace-app main .tc-kpis{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile,.workspace-app .emr-command .emr-kpis > .emr-kpi,.workspace-app main .tc-kpis>.tc-kpi{min-width:0!important;width:auto!important;padding:8px 12px!important;border-left:0!important;border-top:1px solid #eef2f7!important}
+  .workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile:nth-child(even),.workspace-app .emr-command .emr-kpis > .emr-kpi:nth-child(even),.workspace-app main .tc-kpis>.tc-kpi:nth-child(even){border-left:1px solid #eef2f7!important}
+  .workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile:nth-child(-n+2),.workspace-app .emr-command .emr-kpis > .emr-kpi:nth-child(-n+2),.workspace-app main .tc-kpis>.tc-kpi:nth-child(-n+2){border-top:0!important}
+  .workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile .kpi-tile-value{font-size:17px!important}
+  .workspace-app :is(.incident-registry-toolbar,.risk-filter){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .workspace-app :is(.incident-registry-toolbar,.risk-filter)>:first-child{grid-column:1/-1}
+  .workspace-app :is(.incident-registry-toolbar,.risk-filter) select{min-width:0!important;width:100%!important}
+  .workspace-app .qarica-kind-filter{margin:0}
+}

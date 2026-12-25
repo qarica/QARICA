@@ -90,11 +90,12 @@
 .workspace-app .page-header.qarica-title-in-topbar .page-header-main{flex:0 0 0!important;min-width:0!important;width:0!important;overflow:hidden!important;padding:0!important}
 .workspace-app .page-header.qarica-title-in-topbar:not(:has(.page-actions)):not(:has(> :not(.page-header-main))){display:none!important}
 .workspace-app .page-header.qarica-title-in-topbar .page-actions{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
-/* Trang có thanh tab luồng việc ngay dưới: đặt nút thao tác cùng hàng với thanh tab, bên phải. */
-.workspace-app main :has(> .page-header.qarica-title-in-topbar:has(.page-actions) + .cw-bar){display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
-.workspace-app main :has(> .page-header.qarica-title-in-topbar:has(.page-actions) + .cw-bar) > *{grid-column:1/-1}
-.workspace-app main :has(> .page-header.qarica-title-in-topbar:has(.page-actions) + .cw-bar) > .page-header.qarica-title-in-topbar{grid-column:2;grid-row:1;align-self:start}
-.workspace-app main :has(> .page-header.qarica-title-in-topbar:has(.page-actions) + .cw-bar) > .page-header.qarica-title-in-topbar + .cw-bar{grid-column:1;grid-row:1;min-width:0}
+/* Trang có thanh tab luồng việc ngay dưới: đặt nút thao tác cùng hàng với thanh tab, bên phải.
+   Không lồng :has() trong :has() (trình duyệt bỏ cả luật); đầu trang không có nút thì đã display:none nên cột 2 rỗng. */
+.workspace-app main :has(> .page-header.qarica-title-in-topbar + .cw-bar){display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
+.workspace-app main :has(> .page-header.qarica-title-in-topbar + .cw-bar) > *{grid-column:1/-1}
+.workspace-app main :has(> .page-header.qarica-title-in-topbar + .cw-bar) > .page-header.qarica-title-in-topbar{grid-column:2;grid-row:1;align-self:center}
+.workspace-app main :has(> .page-header.qarica-title-in-topbar + .cw-bar) > .page-header.qarica-title-in-topbar + .cw-bar{grid-column:1;grid-row:1;min-width:0}
 /* Nhóm lọc dạng tab (vd. Sự cố: Tất cả / Sự cố / Phản ánh, Đang xử lý / Đã đóng): cùng kiểu thanh tab chung. */
 .workspace-app .qarica-seg-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:2px 0}
 .workspace-app .qarica-seg{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:#eef2f7;border:1px solid #e1e7f0;flex-wrap:wrap}
@@ -104,5 +105,5 @@
 .workspace-app .qarica-seg .qarica-seg-count{font-size:11px;font-weight:800;padding:0 6px;border-radius:999px;background:#e2e8f0;color:#334155}
 .workspace-app .qarica-seg a.active .qarica-seg-count{background:var(--brand-soft);color:var(--brand)}
 @media (max-width:900px){
-  .workspace-app main :has(> .page-header.qarica-title-in-topbar:has(.page-actions) + .cw-bar){display:block!important}
+  .workspace-app main :has(> .page-header.qarica-title-in-topbar + .cw-bar){display:block!important}
 }

@@ -12,7 +12,21 @@ describe("đầu trang gọn 25/12", () => {
     expect(css).not.toContain("topbar-page-desc");
   });
   it("đặt nút thao tác cùng hàng với thanh tab luồng việc", () => {
-    expect(css).toContain(":has(> .page-header.qarica-title-in-topbar:has(.page-actions) + .cw-bar)");
+    expect(css).toContain(":has(> .page-header.qarica-title-in-topbar + .cw-bar)");
+    // :has() lồng trong :has() là cú pháp sai, trình duyệt bỏ cả luật (lỗi khiến nút không lên cùng hàng tab sau #994).
+    for (const f of ["src/app/water-theme.css", "src/app/compact-ui.css"]) {
+      for (const sel of readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").split("{").map((x) => x.split("}").pop() ?? "")) {
+        for (const part of sel.split(",")) {
+          let depth = 0; let inHas = 0; let nested = false;
+          for (let i = 0; i < part.length; i++) {
+            if (part.startsWith(":has(", i)) { if (inHas > 0) nested = true; inHas++; depth++; i += 4; continue; }
+            if (part[i] === "(") depth++;
+            if (part[i] === ")") { depth--; if (inHas > depth) inHas = Math.min(inHas, depth); }
+          }
+          expect(nested, `${f}: ${part.trim()}`).toBe(false);
+        }
+      }
+    }
   });
   it("Sự cố: Đã đóng là tab, loại hồ sơ là ô chọn, không còn hàng nút có dấu |", () => {
     expect(bar).toContain('label: "Đã đóng"');
@@ -64,5 +78,15 @@ describe("gom gọn tab và nút (anh chọn Làm cả 13, 25/12)", () => {
     expect(readFileSync("src/app/(app)/tccs/tccs.css", "utf8")).toContain(".workspace-app .tw-sets a.tw-set,.workspace-app .tw-sets a.tw-set:visited{color:#475569!important}");
     expect(readFileSync("src/components/tccs/tccs-workspace.tsx", "utf8")).toContain('data-ui-keep=""');
     expect(readFileSync("src/components/global-responsive-ui.tsx", "utf8")).toContain('table.hasAttribute("data-ui-keep")');
+  });
+});
+
+describe("thu gọn khoảng trống (anh: tự xem hết đi, 25/12)", () => {
+  const ui = readFileSync("src/app/compact-ui.css", "utf8");
+  it("lề trang, khoảng cách khối, dải tiêu đề khối nhỏ lại; dải số 2 cột trên điện thoại", () => {
+    expect(ui).toContain(".workspace-app .page-stack{gap:14px!important}");
+    expect(ui).toContain("padding:9px 16px 9px 36px!important");
+    expect(ui).toContain(".workspace-app main .tc-kpis{display:flex!important");
+    expect(ui).toContain("grid-template-columns:repeat(2,minmax(0,1fr))!important");
   });
 });
