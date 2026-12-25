@@ -22,7 +22,8 @@ describe("QLCL TB/Thấp batch", () => {
     expect(route).toContain("deep_analysis_required: deepAnalysisRequired");
 
     const client = read("src/components/incident-rca-workspace-client.tsx");
-    expect(client).toContain("setDeepAnalysisRequired(!!json.deep_analysis_required)");
+    expect(client).toContain("setDeepAnalysisRequired(json.serious_event === undefined ? !!json.deep_analysis_required : !!json.serious_event)");
+    expect(route).toContain("serious_event: isSeriousEvent");
     expect(client).toContain("const requireDeepAnalysis = deepAnalysisRequired || counts.whys > 0;");
   });
 

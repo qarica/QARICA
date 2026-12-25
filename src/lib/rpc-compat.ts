@@ -13,6 +13,12 @@ const VIETNAMESE_CHARS = /[àáạảãâầấậẩẫăằắặẳẵèéẹ
 
 function translatedRpcMessage(raw: string): string | null {
   const value = raw.toLowerCase();
+  if (/contributing factor/.test(value)) return "Cần lưu ít nhất 1 yếu tố góp phần (mục Yếu tố góp phần) trước khi hoàn tất điều tra.";
+  if (/structured rca gate incomplete/.test(value)) return "RCA chưa đủ: cần ít nhất 1 mốc dòng thời gian, 1 nhánh xương cá và 1 nguyên nhân gốc; nếu dùng 5 Why thì cần đủ 3 cấp.";
+  if (/structured rca is required/.test(value)) return "Cần lập RCA trước khi hoàn tất điều tra.";
+  if (/verified event summary|harm conclusion|investigation conclusion/.test(value)) return "Cần nhập tóm tắt sự việc đã xác minh, kết luận mức độ tổn hại và kết luận điều tra.";
+  if (/incident must be investigating/.test(value)) return "Sự cố phải đang ở bước điều tra mới hoàn tất được.";
+  if (/no active investigation/.test(value)) return "Chưa có phiên điều tra đang mở cho sự cố này.";
   if (/finding.*not active|finding record is not active/.test(value)) return "Điểm chưa đạt không còn hoạt động.";
   if (/capa.*not active|capa record is not active/.test(value)) return "CAPA không còn hoạt động.";
   if (/record.*not active|must be active/.test(value)) return "Hồ sơ không còn ở trạng thái hoạt động.";

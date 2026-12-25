@@ -25,7 +25,9 @@ describe("KpiCard (src/components/kpi-card.tsx): component chung cho KPI, dùng 
   });
 
   it("urgent (tuỳ chọn) thêm class 'urgent' lên kpi-tile - thay cho quy ước <article className={`kpi ${overdue?\"danger\":\"\"}`}> ở các trang cũ (capa/page.tsx...), gộp 2 biến thể danger/warning cũ thành 1 tông nhấn chung", () => {
-    expect(source).toContain('const className = `kpi-tile tone-${tone}${urgent ? " urgent" : ""}${active ? " is-active" : ""}`;');
+    expect(source).toContain('const className = `kpi-tile tone-${tone}${urgent && !isZero ? " urgent" : ""}${isZero ? " is-zero" : ""}${active ? " is-active" : ""}`;');
+    // Giá trị 0 không tô đỏ dù trang truyền urgent (vd "Quá hạn 0").
+    expect(source).toContain("const isZero = value === 0");
   });
 
   it("render class gốc 'kpi-tile' (KHÔNG tái dùng kpi-card/kpi của 23 file cũ, tránh đụng CSS trang khác)", () => {

@@ -148,6 +148,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     trace_state: traceState,
     deep_analysis_used: deepAnalysisUsed,
     deep_analysis_required: deepAnalysisRequired,
+    serious_event: isSeriousEvent,
     counts: { timeline: timeline.length, five_whys: fiveWhys.length, fishbone: fishbone.length, root_causes: rootCauses.length },
   });
 }

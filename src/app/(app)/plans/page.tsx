@@ -92,7 +92,6 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
     </section> : null}
 
     {!isAnalytics ? <>
-    <div className="plans-detail-label">CHI TIẾT KẾ HOẠCH & THAO TÁC NGHIỆP VỤ</div>
     {filter ? <div className="scope-note">Đang lọc: <strong>{FILTER_LABEL[filter]}</strong> · <Link className="table-link" href="/plans">Bỏ lọc</Link></div> : null}
       <PlansClient overdueOnly={filter === "overdue"} year={year} canManage={canManage} rows={rows} departments={(departmentsRes.data ?? []) as any[]} profiles={(profilesRes.data ?? []) as any[]} />
     </> : null}

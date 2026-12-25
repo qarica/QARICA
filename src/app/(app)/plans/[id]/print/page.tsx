@@ -66,7 +66,7 @@ export default async function PlanPrintPage({ params }: { params: Promise<{ id: 
   return <div className="plan-print-page">
     <style>{`
       .plan-print-page{max-width:980px;margin:0 auto;background:#fff;color:#111827;padding:26px;box-shadow:0 8px 24px rgba(15,23,42,.08);font-family:"Times New Roman",Times,serif}
-      .ppr-toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px;font-family:Arial,sans-serif}.ppr-toolbar a{text-decoration:none;color:#0f766e;font-weight:750}
+      .ppr-toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px;font-family:Arial,sans-serif}.ppr-toolbar a{text-decoration:none;color:#1D4ED8;font-weight:750}
       .ppr-letterhead{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;margin-bottom:6px}
       .ppr-letterhead .org{font-weight:800;text-transform:uppercase;font-size:13px}.ppr-letterhead .org small{display:block;font-weight:600;font-size:12px;margin-top:2px}
       .ppr-letterhead .nation{font-weight:800;font-size:13px}.ppr-letterhead .nation .slogan{font-weight:700;text-decoration:underline;margin-top:2px;font-size:13px}

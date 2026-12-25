@@ -872,7 +872,7 @@ export function PlanComposerClient({
                       </label>
                     ))}
                   </div>
-                  {task.criteria_refs.length ? <div style={{ marginTop: 4, fontSize:12, color: "#0f766e" }}>Đã chọn: {task.criteria_refs.join(", ")}</div> : null}
+                  {task.criteria_refs.length ? <div style={{ marginTop: 4, fontSize:12, color: "#1D4ED8" }}>Đã chọn: {task.criteria_refs.join(", ")}</div> : null}
                 </div> : null}
               </div>
             </div>

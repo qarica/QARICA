@@ -319,6 +319,10 @@ export async function DomainWorkflowPanel({ recordId, recordType }: { recordId: 
   if (recordType === "CAPA") {
     const { data: capa } = await supabase.from("capas").select("id,workflow_status,approval_required,rca_analysis_id,required_resources").eq("record_id", recordId).maybeSingle();
     if (!capa) return null;
+    // Người tạo CAPA không được tự phê duyệt (kiểm soát ở /api/capa/[id]/workflow);
+    // biết trước để khóa nút và nói rõ lý do thay vì bấm xong mới báo lỗi.
+    const { data: capaRecord } = await supabase.from("records").select("created_by").eq("id", recordId).maybeSingle();
+    const isCreator = !!capaRecord?.created_by && capaRecord.created_by === user.id;
     const [{ data: links }, { count: evidenceCount }, { count: reviewCount }, rcaResult, { data: latestReview }] = await Promise.all([
       supabase.from("capa_action_links").select("action_id,action_type").eq("capa_id", capa.id),
       supabase.from("evidence_links").select("id", { count: "exact", head: true }).eq("record_id", recordId),
@@ -329,7 +333,7 @@ export async function DomainWorkflowPanel({ recordId, recordType }: { recordId: 
     const actionIds = (links ?? []).map((row: any) => row.action_id).filter(Boolean);
     const { data: actions } = actionIds.length ? await supabase.from("actions").select("id,workflow_status").in("id", actionIds) : { data: [] as any[] };
     const incomplete = (actions ?? []).filter((row: any) => !["COMPLETED", "CANCELLED", "NOT_APPLICABLE"].includes(String(row.workflow_status))).length;
-    return <CapaWorkflowClient recordId={recordId} status={capa.workflow_status} canManage={user.permissions.includes("capa.manage")} approvalRequired={!!capa.approval_required} hasCompletedRca={rcaResult.data?.status === "COMPLETED" && !!String(rcaResult.data?.conclusion || "").trim()} correctiveCount={(links ?? []).filter((x: any) => x.action_type === "CORRECTIVE").length} preventiveCount={(links ?? []).filter((x: any) => x.action_type === "PREVENTIVE").length} incompleteActionCount={incomplete} evidenceCount={evidenceCount ?? 0} effectivenessReviewCount={reviewCount ?? 0} requiredResources={capa.required_resources || ""} latestEffectivenessResult={latestReview?.result || null} />;
+    return <CapaWorkflowClient recordId={recordId} isCreator={isCreator} status={capa.workflow_status} canManage={user.permissions.includes("capa.manage")} approvalRequired={!!capa.approval_required} hasCompletedRca={rcaResult.data?.status === "COMPLETED" && !!String(rcaResult.data?.conclusion || "").trim()} correctiveCount={(links ?? []).filter((x: any) => x.action_type === "CORRECTIVE").length} preventiveCount={(links ?? []).filter((x: any) => x.action_type === "PREVENTIVE").length} incompleteActionCount={incomplete} evidenceCount={evidenceCount ?? 0} effectivenessReviewCount={reviewCount ?? 0} requiredResources={capa.required_resources || ""} latestEffectivenessResult={latestReview?.result || null} />;
   }
 
   if (recordType === "FINDING") {
