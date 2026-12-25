@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { fetchAllIn as selectAllIn, fetchAllPages as selectAllRows } from "@/lib/paging";
 import type { UserContext } from "@/lib/types";
 import type { TccsItem } from "@/lib/tccs-workspace";
+import { ASSESSMENT_CAPA_LINK } from "@/lib/assessment-failure";
 
 export const TCCS_SET_CODE = "TCCS-01-2026-BYT";
 const ACCESS = ["criteria.view", "criteria.assess", "criteria.review", "criteria.manage"];
@@ -73,13 +74,20 @@ export async function loadTccsRound(user: UserContext, recordId: string): Promis
 
   const perms = tccsPerms(user);
   const restricted = !perms.canManage && !perms.canReview;
-  const [{ data: scopeRows }, { data: saved }, { count: evidence }, { data: depts }, meRes] = await Promise.all([
+  const [{ data: scopeRows }, { data: saved }, { count: evidence }, { data: depts }, meRes, { data: capaLinks }] = await Promise.all([
     selectAllRows((from, to) => supabase.from("assessment_round_criteria").select("criteria_item_id,criterion_id,applicability_status,not_applicable_reason,lead_department_id,support_department_ids").eq("assessment_round_id", (round as any).id).order("criteria_item_id").range(from, to)),
     selectAllRows((from, to) => supabase.from("criterion_assessments").select("criteria_item_id,note,workflow_status,leveled_result,sample_total,sample_pass,risk_frequency,risk_consequence,risk_level").eq("assessment_round_id", (round as any).id).order("criteria_item_id").range(from, to)),
     supabase.from("evidence_links").select("id", { count: "exact", head: true }).eq("record_id", recordId),
     supabase.from("departments").select("id,name,short_name").eq("is_active", true),
     restricted ? supabase.from("profiles").select("primary_department_id,department_id").eq("user_id", user.id).maybeSingle() : Promise.resolve({ data: null as any }),
+    supabase.from("record_links").select("target_record_id,metadata").eq("source_record_id", recordId).eq("relation_type", ASSESSMENT_CAPA_LINK),
   ]);
+  // CAPA đã tạo từ từng tiêu chí (giống màn hồ sơ đợt): hiện "Mở CAPA" thay cho nút tạo.
+  const capaIds = Array.from(new Set((capaLinks ?? []).map((l: any) => l.target_record_id).filter(Boolean))) as string[];
+  const { data: capaRecs } = capaIds.length ? await supabase.from("records").select("id,record_code").in("id", capaIds) : { data: [] as any[] };
+  const capaCode = new Map((capaRecs ?? []).map((r: any) => [r.id, String(r.record_code || "")]));
+  const capaByItem = new Map<string, { id: string; code: string }>();
+  for (const l of (capaLinks ?? []) as any[]) { const it = l?.metadata?.criteria_item_id; if (it && capaCode.has(l.target_record_id) && !capaByItem.has(it)) capaByItem.set(it, { id: l.target_record_id, code: capaCode.get(l.target_record_id) || "" }); }
   const ids = Array.from(new Set((scopeRows ?? []).map((x: any) => x.criteria_item_id || x.criterion_id).filter(Boolean))) as string[];
   const { data: crit } = ids.length
     ? await selectAllIn(ids, (part, from, to) => supabase.from("criteria_items").select("id,code,title,sequence_no,item_type,maturity_level,standard_code,standard_name,part_name,chapter_name,assessment_method,evidence_hint").in("id", part).order("sequence_no").range(from, to))
@@ -107,6 +115,7 @@ export async function loadTccsRound(user: UserContext, recordId: string): Promis
       leveled: (["PASS", "FAIL", "NA"].includes(lv) ? lv : "") as TccsItem["leveled"], status: String(s.workflow_status || "NOT_STARTED"),
       sampleTotal: s.sample_total ?? null, samplePass: s.sample_pass ?? null, riskFreq: String(s.risk_frequency || ""), riskConseq: String(s.risk_consequence || ""), riskLevel: String(s.risk_level || ""),
       comment: String(s.note || ""), method: String(c.assessment_method || ""), evidenceHint: String(c.evidence_hint || ""), dept: sc.lead_department_id ? (deptMap.get(sc.lead_department_id) || "") : "", deptId: sc.lead_department_id || "", naReason: String(sc.not_applicable_reason || ""),
+      supportIds: Array.isArray(sc.support_department_ids) ? sc.support_department_ids.map(String) : [], capaId: capaByItem.get(c.id)?.id || "", capaCode: capaByItem.get(c.id)?.code || "",
     });
   }
   const scopeNote = !restricted ? null

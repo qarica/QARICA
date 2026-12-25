@@ -302,7 +302,6 @@ export function AssessmentCriteriaClient({
                   <label><span>Hậu quả nếu xảy ra</span><select disabled={!editable||busyId===row.id} value={row.riskConseq||""} onChange={e=>change(row.id,{riskConseq:e.target.value})}><option value="">— chọn —</option>{CONSEQ.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
                   {row.riskLevel?<div className="wide"><strong>Mức nguy cơ: {RISK_VI[row.riskLevel]||row.riskLevel}</strong>{row.riskLevel==="HIGH"||row.riskLevel==="VERY_HIGH"?<span className="tiny" style={{color:"#b91c1c",marginLeft:8}}>Nguy cơ Cao/Rất cao: tiêu chí tính Không đạt, cần ưu tiên khắc phục</span>:null}</div>:null}
                 </>:null}
-                <label className="wide"><span>Nhận xét / giải trình</span><textarea disabled={!editable||busyId===row.id} rows={2} value={row.comment} onChange={e=>change(row.id,{comment:e.target.value})}/></label>
                 </div></details>:null}
               </>
               :<>
@@ -323,7 +322,7 @@ export function AssessmentCriteriaClient({
               {row.selfEvidenceUrl?<div className="tiny" style={{marginTop:4}}><a href={row.selfEvidenceUrl} target="_blank" rel="noopener noreferrer">Minh chứng khoa gửi</a></div>:null}
               {differsFromSelf(row)?<label style={{marginTop:6}}><span>Lý do điều chỉnh (bắt buộc khi khác khoa tự chấm)</span><input disabled={!editable||busyId===row.id} value={row.overrideReason||""} onChange={e=>change(row.id,{overrideReason:e.target.value})}/></label>:null}
             </div>:null}
-            {isLeveled(row)&&row.applicability!=="NOT_APPLICABLE"&&row.leveled&&row.leveled!=="NA"?null:<label className="wide"><span>Nhận xét / giải trình</span><textarea disabled={!editable||busyId===row.id||row.applicability==="NOT_APPLICABLE"} rows={2} value={row.comment} onChange={e=>change(row.id,{comment:e.target.value})}/></label>}
+            {/* Nhận xét / giải trình luôn hiện sẵn (không gói trong mục thu gọn) theo góp ý 25/12/2026 */}<label className="wide"><span>Nhận xét / giải trình</span><textarea disabled={!editable||busyId===row.id||row.applicability==="NOT_APPLICABLE"} rows={2} value={row.comment} onChange={e=>change(row.id,{comment:e.target.value})}/></label>
           </div>
           <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
             <span>Trạng thái: <strong>{STATUS[row.status]||row.status||"Chưa thực hiện"}</strong></span>

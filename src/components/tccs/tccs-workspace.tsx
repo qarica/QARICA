@@ -1,12 +1,11 @@
 "use client";
-// Không gian đánh giá TCCS 01:2026/BYT theo bố cục web mẫu: menu trái (4 mục + lọc Phần), đầu trang chọn kỳ / nhập mã kỳ,
+// Không gian đánh giá TCCS 01:2026/BYT nằm trong khung QARICA (menu chính, thanh trên, style UMC): thanh tab chức năng + lọc Phần, chọn kỳ / nhập mã kỳ,
 // Đánh giá tiêu chí (tổng quan + bảng 112 TC), màn chấm từng nhóm, Ma trận nguy cơ 5.3, Xếp mức 5.4, Quy tắc & Hướng dẫn.
 // Lưu và gửi dùng đúng API chấm hiện có (/api/assessments/[id]/criteria); xếp mức dùng chung bộ máy leveled-ranking.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { VnDateInput } from "@/components/vn-date-input";
-import { ArrowLeft, Award, BookOpen, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, CircleMinus, CircleX, ClipboardCheck, Clock, FileText, KeyRound, LogOut, Minimize2, Plus, Save, Search, Send, ShieldCheck, SlidersHorizontal, Settings2, TriangleAlert, X, CheckCheck, Info, ArrowRight } from "lucide-react";
+import { ArrowLeft, Download, FolderOpen, History, RefreshCw, Users, Award, BookOpen, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, CircleMinus, CircleX, ClipboardCheck, Clock, FileText, KeyRound, Minimize2, Plus, Save, Search, Send, ShieldCheck, SlidersHorizontal, Settings2, TriangleAlert, X, CheckCheck, Info, ArrowRight } from "lucide-react";
 import { riskLevel, type Consequence, type Frequency, type RiskLevel } from "@/lib/leveled-ranking";
 import {
   CONSEQ_LABEL, CONSEQ_SHORT, FREQ_LABEL, FREQ_SHORT, LEVEL_NAME, RISK_NAME, SENT_STATUS, STD_STATUS_LABEL, TCCS_CONSEQS, TCCS_FREQS,
@@ -66,8 +65,8 @@ export function TccsWorkspace(props: {
   const parts = useMemo(() => partsOf(stds), [stds]);
   const editable = !!round && !round.cancelled && round.workflowStatus === "IN_PROGRESS" && perms.canAssess;
 
-  const go = (v: TccsView) => { setView(v); setStd(""); document.querySelector(".tw-main")?.scrollTo({ top: 0 }); };
-  const openStd = (code: string) => { setStd(code); document.querySelector(".tw-main")?.scrollTo({ top: 0 }); };
+  const go = (v: TccsView) => { setView(v); setStd(""); window.scrollTo({ top: 0 }); };
+  const openStd = (code: string) => { setStd(code); window.scrollTo({ top: 0 }); };
   const nextPending = () => stds.find((s) => s.all.pending > 0)?.code || stds[0]?.code || "";
 
   const hero = view === "nguy-co"
@@ -83,11 +82,7 @@ export function TccsWorkspace(props: {
   const myDone = sum.all.pass + sum.all.fail + sum.all.na;
 
   return <div className="tw">
-    <aside className="tw-side">
-      <div className="tw-brand">
-        <div className="tw-brand-mark"><Plus size={30} strokeWidth={3} /></div>
-        <b>TCCS 01:2026</b><span>Hệ thống Đánh giá Chất lượng Bệnh viện</span>
-      </div>
+    <aside className="tw-side" aria-label="Chức năng màn đánh giá">
       <nav className="tw-nav" aria-label="Chức năng đánh giá">
         <button className={view === "tieu-chi" ? "on" : ""} onClick={() => go("tieu-chi")}><ClipboardCheck size={20} />Đánh giá tiêu chí ({num(sum.standards || 112)} TC)</button>
         <button className={view === "nguy-co" ? "on" : ""} onClick={() => go("nguy-co")}><TriangleAlert size={20} />Đánh giá nguy cơ (5.3)</button>
@@ -95,29 +90,21 @@ export function TccsWorkspace(props: {
         <button className={view === "quy-tac" ? "on" : ""} onClick={() => go("quy-tac")}><BookOpen size={20} />Quy tắc &amp; Hướng dẫn</button>
         {perms.canManage ? <button className={view === "quan-ly" ? "on" : ""} onClick={() => go("quan-ly")}><Settings2 size={20} />Quản lý kỳ đánh giá</button> : null}
       </nav>
-      <div className="tw-sep" />
       {parts.length ? <div className="tw-parts">
         <div className="tw-parts-hd"><span>Lọc nhanh theo phần</span>{part ? <button onClick={() => setPart("")}>Tất cả</button> : null}</div>
         {parts.map((p) => <button key={p.letter} className={`p${part === p.letter ? " on" : ""}`} title={p.title} onClick={() => { setPart(part === p.letter ? "" : p.letter); if (std || view !== "tieu-chi") go("tieu-chi"); }}><span>{p.title}</span><em>{p.standards} TC</em></button>)}
       </div> : null}
-      <div className="tw-user">
-        <div className="tw-ava">{(props.userName || "?").trim().split(/\s+/).slice(-1)[0]?.charAt(0) || "?"}</div>
-        <div><b>{props.userName}</b><small>{props.userTitle}</small></div>
-        <Link href="/" title="Về trang chính QARICA" aria-label="Về trang chính QARICA"><LogOut size={20} /></Link>
-      </div>
     </aside>
 
     <main className="tw-main">
       <header className="tw-top">
-        <div className="tw-hosp"><i><ShieldCheck size={18} /></i>{props.hospital}</div>
         {props.rounds.length ? <select className="tw-select" aria-label="Kỳ đánh giá" value={round?.id ?? ""} onChange={(e) => { if (dirty.size && !confirm("Còn tiêu chí chưa lưu. Chuyển kỳ sẽ bỏ các thay đổi này?")) return; router.push(`/tccs/${e.target.value}`); }}>
           {!round ? <option value="">Chọn kỳ đánh giá</option> : null}
           {props.rounds.map((r) => <option key={r.id} value={r.id}>{roundLabel(r)}</option>)}
         </select> : null}
         <button className="tw-btn link" onClick={() => { setJoinOpen((x) => !x); setOpenRound(false); }}><KeyRound size={16} />Nhập mã kỳ</button>
         {perms.canManage && props.publishedVersion ? <button className="tw-btn link" onClick={() => { setOpenRound((x) => !x); setJoinOpen(false); }}><Plus size={16} />Mở kỳ mới</button> : null}
-        {round && (perms.canManage || perms.canReview) ? <a className="tw-btn" href={`/assessments/${round.id}`} title="Rà soát, chốt kỳ, minh chứng chung, phân công khoa">Hồ sơ kỳ</a> : null}
-        <span className="tw-tag">Hệ thống đánh giá chất lượng • Phòng quản lý chất lượng</span>
+        {round && (perms.canManage || perms.canReview) ? <a className="tw-btn" href={`/assessments/${round.id}`} title="Minh chứng chung, phiếu khoa gửi về, nhật ký thay đổi">Hồ sơ kỳ</a> : null}
       </header>
       {joinOpen ? <JoinBar rounds={props.rounds} onClose={() => setJoinOpen(false)} onGo={(id) => router.push(`/tccs/${id}`)} /> : null}
       {openRound && props.publishedVersion ? <OpenRoundBar versionId={props.publishedVersion} onClose={() => setOpenRound(false)} onDone={(id) => router.push(`/tccs/${id}`)} /> : null}
@@ -126,7 +113,7 @@ export function TccsWorkspace(props: {
         <ClipboardCheck size={40} color="#1a8ce8" />
         <b>Chưa có kỳ đánh giá TCCS 01:2026 nào đang mở</b>
         {perms.canManage ? <p>Bấm <strong>Mở kỳ mới</strong> ở đầu trang: chỉ cần tên kỳ và ngày, phần mềm tự đưa đủ 112 tiêu chuẩn và phân công khoa đang có.</p> : <p>Phòng Quản lý chất lượng mở kỳ rồi gửi mã kỳ. Bấm <strong>Nhập mã kỳ</strong> ở đầu trang để vào đúng kỳ.</p>}
-      </div></div> : std ? <ScoringView key={std} round={round} items={items} setItems={setItems} stds={stds} std={std} setStd={openStd} editable={editable} dirty={dirty} setDirty={setDirty} onBack={() => setStd("")} router={router} />
+      </div></div> : std ? <ScoringView key={std} canCapa={perms.canManage} round={round} items={items} setItems={setItems} stds={stds} std={std} setStd={openStd} editable={editable} dirty={dirty} setDirty={setDirty} onBack={() => setStd("")} router={router} />
       : <>
         <section className="tw-hero">
           <h1>{hero.t}</h1>
@@ -368,8 +355,8 @@ function CriteriaView({ sum, stds, groups, part, setPart, openStd, go, items, ed
 // ---------- Màn chấm điểm theo nhóm ----------
 const RES_OPTS: { v: "PASS" | "FAIL" | "NA"; label: string; Icon: typeof CircleCheck }[] = [{ v: "PASS", label: "Đạt", Icon: CircleCheck }, { v: "FAIL", label: "Không đạt", Icon: CircleX }, { v: "NA", label: "K.AD", Icon: CircleMinus }];
 
-function ScoringView({ round, items, setItems, stds, std, setStd, editable, dirty, setDirty, onBack, router }: {
-  round: RoundInfo; items: TccsItem[]; setItems: React.Dispatch<React.SetStateAction<TccsItem[]>>; stds: TccsStandard[]; std: string; setStd: (c: string) => void; editable: boolean;
+function ScoringView({ round, items, setItems, stds, std, setStd, editable, dirty, setDirty, onBack, router, canCapa }: {
+  canCapa: boolean; round: RoundInfo; items: TccsItem[]; setItems: React.Dispatch<React.SetStateAction<TccsItem[]>>; stds: TccsStandard[]; std: string; setStd: (c: string) => void; editable: boolean;
   dirty: Set<string>; setDirty: React.Dispatch<React.SetStateAction<Set<string>>>; onBack: () => void; router: ReturnType<typeof useRouter>;
 }) {
   const g = groupOf(std);
@@ -388,6 +375,8 @@ function ScoringView({ round, items, setItems, stds, std, setStd, editable, dirt
     setItems((cur) => cur.map((i) => (i.id === id ? { ...i, ...p } : i)));
     setDirty((d) => new Set(d).add(id));
   }, [setItems, setDirty]);
+  // Cập nhật CAPA vừa tạo: không tính là thay đổi chưa lưu.
+  const onCapa = useCallback((id: string, p: Partial<TccsItem>) => setItems((cur) => cur.map((i) => (i.id === id ? { ...i, ...p } : i))), [setItems]);
   const setResult = (i: TccsItem, v: "PASS" | "FAIL" | "NA") => {
     patch(i.id, { leveled: i.leveled === v ? "" : v, ...(v !== "FAIL" ? { riskFreq: "", riskConseq: "" } : {}) });
     if (v === "FAIL") setOpen((o) => new Set(o).add(i.id));
@@ -455,7 +444,7 @@ function ScoringView({ round, items, setItems, stds, std, setStd, editable, dirt
     </section>
     {msg ? <div className={`tw-note ${msg.tone}`}>{msg.text}</div> : null}
     {!editable ? <div className="tw-note warn">Chưa lưu hoặc gửi được: {lockReason}.</div> : null}
-    <div className="tw-split">
+    <div className="tw-split sc">
       <div className="tw-col" style={{ gap: 16 }}>
         <section className="tw-card tw-sc-std">
           <div className="top">
@@ -469,7 +458,7 @@ function ScoringView({ round, items, setItems, stds, std, setStd, editable, dirt
             {editable ? <button className="tw-btn ok" onClick={quickPassL1}><CheckCheck size={16} />Đạt nhanh Mức 1</button> : null}
           </div>
         </section>
-        {shown.map((i) => <ItemCard key={i.id} i={i} open={open.has(i.id)} toggle={() => setOpen((o) => { const n = new Set(o); if (n.has(i.id)) n.delete(i.id); else n.add(i.id); return n; })} editable={editable && i.applicable} dirty={dirty.has(i.id)} setResult={setResult} patch={patch} />)}
+        {shown.map((i) => <ItemCard key={i.id} i={i} open={open.has(i.id)} toggle={() => setOpen((o) => { const n = new Set(o); if (n.has(i.id)) n.delete(i.id); else n.add(i.id); return n; })} editable={editable && i.applicable} dirty={dirty.has(i.id)} setResult={setResult} patch={patch} onCapa={onCapa} roundId={round.id} canCapa={canCapa} />)}
         {!shown.length ? <div className="tw-card tw-empty">Không có tiêu chí nào khớp bộ lọc.</div> : null}
         <div className="tw-foot">
           <button className="tw-btn" disabled={idx <= 0} onClick={() => setStd(stds[idx - 1].code)}><ChevronLeft size={16} />Tiêu chuẩn trước</button>
@@ -489,10 +478,25 @@ function ScoringView({ round, items, setItems, stds, std, setStd, editable, dirt
   </div>;
 }
 
-function ItemCard({ i, open, toggle, editable, dirty, setResult, patch }: { i: TccsItem; open: boolean; toggle: () => void; editable: boolean; dirty: boolean; setResult: (i: TccsItem, v: "PASS" | "FAIL" | "NA") => void; patch: (id: string, p: Partial<TccsItem>) => void }) {
+function ItemCard({ i, open, toggle, editable, dirty, setResult, patch, onCapa, roundId, canCapa }: { i: TccsItem; open: boolean; toggle: () => void; editable: boolean; dirty: boolean; setResult: (i: TccsItem, v: "PASS" | "FAIL" | "NA") => void; patch: (id: string, p: Partial<TccsItem>) => void; onCapa: (id: string, p: Partial<TccsItem>) => void; roundId: string; canCapa: boolean }) {
   const r = itemResult(i);
   const rk: RiskLevel | null = riskOf(i);
   const short = i.code.replace(/-0?(\d+)$/, (_, n) => `.${Number(n)}`);
+  // Tạo CAPA cho tiêu chí Không đạt đã lưu (như màn hồ sơ đợt cũ). Mỗi tiêu chí một CAPA; bấm lại trả về CAPA đã có.
+  const [capaBusy, setCapaBusy] = useState(false);
+  const [capaMsg, setCapaMsg] = useState("");
+  const savedFail = i.applicable && i.leveled === "FAIL" && i.status !== "NOT_STARTED" && !dirty;
+  const createCapa = async () => {
+    setCapaBusy(true); setCapaMsg("");
+    try {
+      const res = await fetch(`/api/assessments/${roundId}/capa`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ criteria_item_id: i.id }) });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.error || "Không tạo được CAPA.");
+      onCapa(i.id, { capaId: d.record_id, capaCode: d.record_code || "" });
+      setCapaMsg(d.existed ? `Tiêu chí này đã có CAPA ${d.record_code}.` : `Đã tạo CAPA ${d.record_code} (nháp). Mở CAPA để giao người xử lý và hạn.${d.warning ? " " + d.warning : ""}`);
+    } catch (e) { setCapaMsg(e instanceof Error ? e.message : "Không tạo được CAPA."); }
+    setCapaBusy(false);
+  };
   return <section className={`tw-card tw-item${dirty ? " dirty" : ""}${r === "PASS" ? " is-pass" : r === "FAIL" ? " is-fail" : ""}`}>
     <div>
       <div className="chips"><span className="tw-codechip dk">{short}</span><span className={`tw-lvchip ${lvClass(i.level)}`}>Mức {i.level}</span>{!i.applicable ? <span className="tw-pill">Không áp dụng trong kỳ</span> : SENT_STATUS.has(i.status) && !dirty ? <span className="tw-pill ok">Đã gửi</span> : i.status === "DRAFT" && !dirty ? <span className="tw-pill run">Nháp</span> : null}{rk && r === "FAIL" ? <span className={`tw-pill ${rk === "HIGH" || rk === "VERY_HIGH" ? "bad" : "warn"}`}>Nguy cơ {RISK_NAME[rk]}</span> : null}{isRuleDeviation(i) ? <span className="tw-pill warn">Lệch quy tắc 80%</span> : null}</div>
@@ -501,6 +505,11 @@ function ItemCard({ i, open, toggle, editable, dirty, setResult, patch }: { i: T
     <div className="tw-seg" role="group" aria-label={`Kết quả ${i.code}`}>
       {RES_OPTS.map((o) => <button key={o.v} type="button" className={`${o.v}${(i.applicable ? i.leveled : "NA") === o.v ? " on" : ""}`} disabled={!editable} aria-pressed={(i.applicable ? i.leveled : "NA") === o.v} onClick={() => setResult(i, o.v)}><o.Icon size={16} />{o.label}</button>)}
     </div>
+    {i.capaId || (savedFail && canCapa) ? <div className="tw-capa">
+      {i.capaId ? <a className="tw-btn" href={`/capa/${i.capaId}`}><ClipboardCheck size={15} />Mở CAPA {i.capaCode}</a>
+        : <button className="tw-btn" disabled={capaBusy} onClick={() => void createCapa()}><Plus size={15} />{capaBusy ? "Đang tạo CAPA..." : "Tạo CAPA cho tiêu chí này"}</button>}
+      {capaMsg ? <span className="tw-mute">{capaMsg}</span> : null}
+    </div> : null}
     <button className="tw-more" onClick={toggle}><SlidersHorizontal size={15} />{open ? "Thu gọn" : <>Mẫu, Nguy cơ &amp; Ghi chú</>}<ChevronDown size={15} style={{ transform: open ? "rotate(180deg)" : undefined }} /></button>
     {open ? <div className="tw-more-bd">
       <div className="tw-subbox">
@@ -625,7 +634,7 @@ function RankView({ sum, stds, part, onChapter }: { sum: ReturnType<typeof summa
 const STEPS: { key: string; label: string }[] = [
   { key: "DRAFT", label: "Chuẩn bị" }, { key: "IN_PROGRESS", label: "Đang chấm" }, { key: "REVIEWING", label: "Rà soát" }, { key: "FINALIZED", label: "Đã chốt" },
 ];
-type ScopeEdit = { applicable: boolean; reason: string; deptId: string };
+type ScopeEdit = { applicable: boolean; reason: string; deptId: string; supportIds: string[] };
 
 function ManageView({ round, rounds, stds, items, departments, router }: {
   round: RoundInfo; rounds: RoundOpt[]; stds: TccsStandard[]; items: TccsItem[]; departments: Dept[]; router: ReturnType<typeof useRouter>;
@@ -645,12 +654,19 @@ function ManageView({ round, rounds, stds, items, departments, router }: {
       const cnt = new Map<string, number>();
       for (const i of its) if (i.deptId) cnt.set(i.deptId, (cnt.get(i.deptId) || 0) + 1);
       const deptId = [...cnt.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || "";
-      m.set(s.code, { applicable, reason: its.find((i) => !i.applicable && i.naReason)?.naReason || "", deptId, missing: its.filter((i) => i.applicable && !i.deptId).length });
+      const sup = new Set<string>(); for (const i of its) for (const x of i.supportIds ?? []) sup.add(x);
+      m.set(s.code, { applicable, reason: its.find((i) => !i.applicable && i.naReason)?.naReason || "", deptId, supportIds: [...sup].sort(), missing: its.filter((i) => i.applicable && !i.deptId).length });
     }
     return m;
   }, [stds, items]);
-  const cur = (code: string): ScopeEdit => edit[code] ?? base.get(code) ?? { applicable: true, reason: "", deptId: "" };
-  const changed = Object.keys(edit).filter((code) => { const b = base.get(code); const e = edit[code]; return !!b && (b.applicable !== e.applicable || b.deptId !== e.deptId || (!e.applicable && b.reason !== e.reason)); });
+  const cur = (code: string): ScopeEdit => edit[code] ?? base.get(code) ?? { applicable: true, reason: "", deptId: "", supportIds: [] };
+  const sameSup = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
+  const changed = Object.keys(edit).filter((code) => { const b = base.get(code); const e = edit[code]; return !!b && (b.applicable !== e.applicable || b.deptId !== e.deptId || !sameSup(b.supportIds, e.supportIds) || (!e.applicable && b.reason !== e.reason)); });
+  // Số liệu trực quan cho thẻ tiến trình
+  const appItems = items.filter((i) => i.applicable);
+  const sentN = appItems.filter((i) => SENT_STATUS.has(i.status)).length;
+  const scoredN = appItems.filter((i) => i.leveled).length;
+  const deptName = (id: string) => departments.find((d) => d.id === id)?.name || "";
   const missingAll = [...base.values()].reduce((a, b) => a + b.missing, 0);
   const naStds = [...base.values()].filter((b) => !b.applicable).length;
   const rows = stds.filter((s) => {
@@ -676,12 +692,16 @@ function ManageView({ round, rounds, stds, items, departments, router }: {
   const doFinalize = () => { if (note.trim().length < 3) { setMsg({ tone: "err", text: "Ghi kết luận chốt kỳ (ít nhất 3 ký tự) vào ô Ghi chú thao tác trước khi chốt." }); return; } void call("final", () => post(`/api/assessments/${round.id}/workflow`, { action: "FINALIZE", comment: note.trim() }, "Chưa chốt được kỳ."), "Đã chốt kỳ. Kết quả được giữ nguyên để tra cứu."); };
   const doCancel = () => { if (note.trim().length < 3) { setMsg({ tone: "err", text: "Ghi lý do hủy kỳ (ít nhất 3 ký tự) vào ô Ghi chú thao tác trước khi hủy." }); return; } if (!confirm(`Hủy kỳ ${round.code}? Dữ liệu và lịch sử vẫn được giữ, kỳ chỉ còn xem lại.`)) return; void call("cancel", () => post("/api/record-lifecycle", { recordId: round.id, action: "CANCEL", reason: note.trim() }, "Chưa hủy được kỳ."), "Đã hủy kỳ (không xoá dữ liệu)."); };
   const doDefault = () => call("default", () => applyDefaultScope(round.id), "Đã áp phạm vi mặc định (nhóm 8.6 Không áp dụng).");
+  const doSync = () => call("sync", () => post(`/api/assessments/${round.id}/sync-departments`, {}, "Chưa đồng bộ được khoa phụ trách."), "Đã đồng bộ khoa phụ trách từ Bộ tiêu chí.");
   async function saveScope() {
     const app = changed.filter((c) => base.get(c)!.applicable !== edit[c].applicable || (!edit[c].applicable && base.get(c)!.reason !== edit[c].reason))
       .map((c) => ({ code: c, applicable: edit[c].applicable, reason: edit[c].reason.trim() }));
     const bad = app.find((a) => !a.applicable && a.reason.length < 3);
     if (bad) { setMsg({ tone: "err", text: `Tiêu chuẩn ${bad.code}: ghi lý do Không áp dụng.` }); return; }
-    const asg = changed.filter((c) => base.get(c)!.deptId !== edit[c].deptId && edit[c].deptId).map((c) => ({ key: c, lead_department_id: edit[c].deptId, support_department_ids: [] as string[] }));
+    const asg = changed.filter((c) => edit[c].deptId && (base.get(c)!.deptId !== edit[c].deptId || !sameSup(base.get(c)!.supportIds, edit[c].supportIds)))
+      .map((c) => ({ key: c, lead_department_id: edit[c].deptId, support_department_ids: edit[c].supportIds.filter((x) => x !== edit[c].deptId) }));
+    const supNoLead = changed.find((c) => !edit[c].deptId && !sameSup(base.get(c)!.supportIds, edit[c].supportIds));
+    if (supNoLead) { setMsg({ tone: "err", text: `Tiêu chuẩn ${supNoLead}: chọn khoa chủ trì trước khi thêm khoa hỗ trợ.` }); return; }
     if (status === "IN_PROGRESS" && asg.length && note.trim().length < 3) { setMsg({ tone: "err", text: "Kỳ đang chấm: ghi lý do đổi khoa phụ trách vào ô Ghi chú thao tác." }); return; }
     await call("scope", async () => {
       if (app.length) { const e = await post(`/api/assessments/${round.id}/applicability`, { standards: app, reason: note.trim() || "Đặt phạm vi áp dụng" }, "Không lưu được phạm vi."); if (e) return e; }
@@ -696,16 +716,24 @@ function ManageView({ round, rounds, stds, items, departments, router }: {
       <div className="tw-card-hd up"><Settings2 size={18} color="#1a8ce8" />Tiến trình kỳ {round.code}</div>
       <div className="tw-card-bd" style={{ display: "grid", gap: 16 }}>
         <div className="tw-steps">{STEPS.map((x, k) => <div key={x.key} className={`st${status === "CANCELLED" ? "" : k < stepIdx ? " done" : k === stepIdx ? " on" : ""}`}><i>{k + 1}</i>{x.label}</div>)}{status === "CANCELLED" ? <div className="st bad"><i>×</i>Đã hủy</div> : null}</div>
+        <div className="tw-mgr-stats">
+          <div><span>Tiêu chí áp dụng</span><b>{num(appItems.length)}</b></div>
+          <div><span>Đã chấm</span><b>{num(scoredN)}</b><div className="tw-bar"><span style={{ width: `${appItems.length ? Math.round(scoredN * 100 / appItems.length) : 0}%` }} /></div></div>
+          <div><span>Đã gửi</span><b>{num(sentN)}</b><div className="tw-bar g"><span style={{ width: `${appItems.length ? Math.round(sentN * 100 / appItems.length) : 0}%` }} /></div></div>
+          <div className={missingAll ? "warn" : "ok"}><span>Chưa có khoa chủ trì</span><b>{num(missingAll)}</b></div>
+        </div>
+        <div className={`tw-next ${status === "CANCELLED" ? "bad" : status === "FINALIZED" ? "ok" : ""}`}><b>Bước tiếp theo:</b> {status === "DRAFT" ? (missingAll ? `Gán khoa cho ${num(missingAll)} tiêu chí (hoặc bấm Đồng bộ khoa / đặt Không áp dụng), rồi bấm Bắt đầu chấm.` : "Bấm Bắt đầu chấm để mở phiếu cho các khoa.")
+          : status === "IN_PROGRESS" ? (sentN < appItems.length ? `Các khoa gửi nốt ${num(appItems.length - sentN)} tiêu chí, rồi bấm Chuyển sang rà soát.` : "Mọi tiêu chí đã gửi: bấm Chuyển sang rà soát.")
+          : status === "REVIEWING" ? "Ghi kết luận vào ô Ghi chú thao tác rồi bấm Chốt kỳ." : status === "FINALIZED" ? "Kỳ đã chốt: xem kết quả ở Xếp mức (5.4) và xuất kế hoạch cải tiến." : "Kỳ đã hủy: chỉ xem lại."}</div>
         <div className="tw-row" style={{ gap: 10, flexWrap: "wrap" }}>
           {status === "DRAFT" ? <button className="tw-btn pri" disabled={!!busy} onClick={() => void doStart()}><ClipboardCheck size={16} />{busy === "start" ? "Đang mở chấm…" : "Bắt đầu chấm"}</button> : null}
+          {status === "DRAFT" ? <button className="tw-btn" disabled={!!busy} onClick={() => void doSync()}><RefreshCw size={16} />{busy === "sync" ? "Đang đồng bộ…" : "Đồng bộ khoa từ Bộ tiêu chí"}</button> : null}
           {status === "DRAFT" ? <button className="tw-btn" disabled={!!busy} onClick={() => void doDefault()}>Áp phạm vi mặc định (8.6 Không áp dụng)</button> : null}
           {status === "IN_PROGRESS" ? <button className="tw-btn pri" disabled={!!busy} onClick={() => void doReview()}><Send size={16} />{busy === "review" ? "Đang chuyển…" : "Chuyển sang rà soát"}</button> : null}
           {status === "REVIEWING" ? <button className="tw-btn pri" disabled={!!busy} onClick={doFinalize}><CheckCheck size={16} />{busy === "final" ? "Đang chốt…" : "Chốt kỳ"}</button> : null}
           {status !== "CANCELLED" && status !== "FINALIZED" ? <button className="tw-btn danger" disabled={!!busy} onClick={doCancel}><X size={16} />Hủy kỳ</button> : null}
         </div>
         <label className="tw-field"><span>Ghi chú thao tác (lý do hủy, kết luận chốt kỳ, lý do đổi khoa khi kỳ đang chấm)</span><input value={note} onChange={(e) => setNote(e.target.value)} placeholder="VD: Kết luận đợt tự đánh giá quý IV" /></label>
-        <div className="tw-mute">{status === "DRAFT" ? (missingAll ? `Còn ${num(missingAll)} tiêu chí áp dụng chưa có khoa phụ trách: gán khoa hoặc đặt Không áp dụng ở bảng dưới rồi mới bắt đầu chấm được.` : "Phạm vi đã đủ khoa phụ trách, bấm Bắt đầu chấm để mở phiếu chấm.")
-          : status === "IN_PROGRESS" ? "Chuyển sang rà soát khi mọi tiêu chí áp dụng đã được gửi." : status === "REVIEWING" ? "Ghi kết luận vào ô Ghi chú thao tác rồi bấm Chốt kỳ." : status === "FINALIZED" ? "Kỳ đã chốt: kết quả chỉ xem." : "Kỳ đã hủy: chỉ xem lại."}</div>
         {msg ? <div className={`tw-note ${msg.tone}`}>{msg.text}</div> : null}
       </div>
     </section>
@@ -719,7 +747,7 @@ function ManageView({ round, rounds, stds, items, departments, router }: {
         <button className="tw-btn pri" disabled={!scopeOpen || !changed.length || !!busy} onClick={() => void saveScope()}><Save size={16} />{busy === "scope" ? "Đang lưu…" : `Lưu thay đổi (${changed.length})`}</button>
       </div>
       {!scopeOpen ? <div className="tw-note" style={{ margin: "0 18px 14px" }}>Phạm vi và khoa phụ trách chỉ sửa được khi kỳ đang Chuẩn bị hoặc Đang chấm.</div> : null}
-      <table className="tw-tbl tw-scope"><thead><tr><th className="c-code">Mã TC</th><th>Tên tiêu chuẩn</th><th className="c-n">Tiêu chí</th><th className="c-app">Áp dụng</th><th className="c-dept">Khoa / Phòng chủ trì</th></tr></thead>
+      <table className="tw-tbl tw-scope"><thead><tr><th className="c-code">Mã TC</th><th>Tên tiêu chuẩn</th><th className="c-n">Tiêu chí</th><th className="c-app">Áp dụng</th><th className="c-dept">Khoa / Phòng chủ trì</th><th className="c-sup">Khoa hỗ trợ</th></tr></thead>
         <tbody>{rows.map((s) => { const e = cur(s.code); const b = base.get(s.code); const set = (p: Partial<ScopeEdit>) => setEdit((x) => ({ ...x, [s.code]: { ...e, ...p } })); return <tr key={s.code} className={changed.includes(s.code) ? "chg" : ""}>
           <td className="code"><b>TC {s.code}</b><small>{s.partLetter} • Nhóm {s.group}</small></td>
           <td className="name">{s.name}</td>
@@ -728,7 +756,19 @@ function ManageView({ round, rounds, stds, items, departments, router }: {
             {!e.applicable ? <input aria-label={`Lý do ${s.code}`} disabled={!scopeOpen} value={e.reason} placeholder="Lý do Không áp dụng" onChange={(ev) => set({ reason: ev.target.value })} /> : null}</td>
           <td><select aria-label={`Khoa chủ trì ${s.code}`} disabled={!scopeOpen || !e.applicable} value={e.deptId} onChange={(ev) => set({ deptId: ev.target.value })}><option value="">— Chưa gán —</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>
             {b && b.missing && e.applicable ? <small className="tw-r">{b.missing} tiêu chí chưa có khoa</small> : null}</td>
+          <td><details className="tw-sup"><summary aria-label={`Khoa hỗ trợ ${s.code}`}><Users size={14} />{e.supportIds.length ? e.supportIds.map(deptName).filter(Boolean).join(", ") : "Chưa có"}</summary>
+            <div className="tw-sup-list">{departments.filter((d) => d.id !== e.deptId).map((d) => <label key={d.id}><input type="checkbox" disabled={!scopeOpen || !e.applicable} checked={e.supportIds.includes(d.id)} onChange={(ev) => set({ supportIds: ev.target.checked ? [...e.supportIds, d.id] : e.supportIds.filter((x) => x !== d.id) })} />{d.name}</label>)}</div></details></td>
         </tr>; })}</tbody></table>
+    </section>
+
+    <section className="tw-card">
+      <div className="tw-card-hd up"><FolderOpen size={18} />Hồ sơ, minh chứng &amp; báo cáo của kỳ</div>
+      <div className="tw-card-bd tw-links">
+        <a className="tw-link" href={`/assessments/${round.id}`}><FolderOpen size={20} /><span><b>Minh chứng chung</b><small>{num(round.evidence)} tệp/liên kết đã gắn</small></span></a>
+        <a className="tw-link" href={`/assessments/${round.id}`}><Users size={20} /><span><b>Phiếu khoa gửi về</b><small>Khoa tự đánh giá rồi gửi phòng QLCL</small></span></a>
+        <a className="tw-link" href={`/api/assessments/${round.id}/improvement-plan`} download><Download size={20} /><span><b>Xuất kế hoạch cải tiến</b><small>Tiêu chí Không đạt, Excel</small></span></a>
+        <a className="tw-link" href={`/assessments/${round.id}`}><History size={20} /><span><b>Nhật ký thay đổi</b><small>Ai đổi gì, khi nào</small></span></a>
+      </div>
     </section>
 
     <section className="tw-card">

@@ -7,7 +7,7 @@ import "./tccs.css";
 const VIEWS = new Set(["tieu-chi", "nguy-co", "xep-muc", "quy-tac", "quan-ly"]);
 type SP = { view?: string; tc?: string; phan?: string };
 
-/** Trang dùng chung cho /tccs và /tccs/[id]: toàn màn hình, không có khung menu QARICA (giống web mẫu). */
+/** Trang dùng chung cho /tccs và /tccs/[id]: nằm trong khung QARICA (menu chính, thanh trên, tài khoản), style UMC. */
 export async function TccsWorkspacePage({ id, searchParams }: { id: string | null; searchParams: SP }) {
   const { user, organization } = await requireUserContext();
   const perms = tccsPerms(user);
