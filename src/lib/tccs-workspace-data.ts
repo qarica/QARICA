@@ -3,6 +3,7 @@ import { fetchAllIn as selectAllIn, fetchAllPages as selectAllRows } from "@/lib
 import type { UserContext } from "@/lib/types";
 import type { TccsItem } from "@/lib/tccs-workspace";
 import { ASSESSMENT_CAPA_LINK } from "@/lib/assessment-failure";
+import { setByCode } from "@/lib/set-workspace";
 
 export const TCCS_SET_CODE = "TCCS-01-2026-BYT";
 const ACCESS = ["criteria.view", "criteria.assess", "criteria.review", "criteria.manage"];
@@ -63,7 +64,9 @@ export async function loadOtherSetLinks(): Promise<OtherSetLink[]> {
   return OTHER_SETS.map((o) => {
     const mine = (rounds ?? []).filter((r: any) => setCode.get(vToSet.get(r.criteria_version_id)) === o.code && recMap.has(r.record_id) && (recMap.get(r.record_id) as any).lifecycle_status !== "CANCELLED")
       .sort((a: any, b: any) => String((recMap.get(b.record_id) as any).created_at).localeCompare(String((recMap.get(a.record_id) as any).created_at)));
-    return { code: o.code, label: o.label, href: mine[0] ? `/assessments/${mine[0].record_id}` : "/assessments", rounds: mine.length };
+    // Cùng khung màn chấm (anh chọn 25/12/2026): nút bộ mở /tccs/bo/<bộ>, trang đó tự vào kỳ mới nhất.
+    const slug = setByCode(o.code)?.slug;
+    return { code: o.code, label: o.label, href: slug ? `/tccs/bo/${slug}` : mine[0] ? `/assessments/${mine[0].record_id}` : "/assessments", rounds: mine.length };
   });
 }
 
