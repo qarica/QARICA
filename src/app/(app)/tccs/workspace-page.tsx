@@ -37,7 +37,7 @@ export async function TccsWorkspacePage({ id, searchParams }: { id: string | nul
   const view = asked as TccsView;
   const part = /^[A-Z]$/.test(String(searchParams.phan || "")) ? String(searchParams.phan) : "";
   const std = /^\d+(\.\d+){2}$/.test(String(searchParams.tc || "")) ? String(searchParams.tc) : "";
-  // Gói gọn trước khi gửi xuống trình duyệt (bỏ chữ lặp lại, cách kiểm tra/minh chứng gợi ý tải riêng khi mở tiêu chuẩn).
+  // Gói gọn trước khi gửi xuống trình duyệt: chỉ phần cần cho số tổng; tên tiêu chí, ghi chú, gợi ý tải khi bấm Chấm điểm.
   const packed = packTccsItems(round?.items ?? []);
   const hospital = (organization?.name || "Bệnh viện").toUpperCase();
   // Phương án A: tiêu đề, chọn Bộ/Kỳ và thao tác kỳ nằm ngay trong màn (TccsWorkspace), 2 hàng, không chồng thêm tiêu đề trang.
@@ -45,7 +45,7 @@ export async function TccsWorkspacePage({ id, searchParams }: { id: string | nul
     hospital={hospital} userName={user.fullName || user.email || "Người dùng"} userTitle={user.jobTitle || user.roleNames[0] || "Thành viên đoàn đánh giá"}
     perms={{ canAssess: perms.canAssess, canManage: perms.canManage, canReview: perms.canReview }}
     rounds={rounds} round={round ? { id: round.id, code: round.code, title: round.title, date: round.date, workflowStatus: round.workflowStatus, cancelled: round.cancelled, evidence: round.evidence, scopeNote: round.scopeNote } : null}
-    items={packed.items} stdMeta={packed.meta} initialView={view} initialStd={std} initialPart={part} publishedVersion={version} departments={round?.departments ?? []} otherSets={otherSets} />;
+    items={packed.items} stdMeta={packed.meta} deptNames={packed.deptNames} initialView={view} initialStd={std} initialPart={part} publishedVersion={version} departments={round?.departments ?? []} otherSets={otherSets} />;
 }
 
 /** Màn chấm của một bộ ngoài TCCS: có kỳ thì chấm kỳ đó, không có kỳ thì màn Kỳ đánh giá để chọn / mở kỳ. */
