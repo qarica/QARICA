@@ -124,7 +124,7 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
     };
     sync();
     const mo = new MutationObserver(sync);
-    mo.observe(main, { childList: true, subtree: true });
+    mo.observe(main, { childList: true, subtree: true, characterData: true });
     return () => { mo.disconnect(); cancelAnimationFrame(raf); };
   }, [pathname]);
 
@@ -493,7 +493,7 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
     `}</style>
     {navigating ? <div className="route-progress" aria-label="Đang chuyển trang"><span /></div> : null}
     <aside className={`sidebar ${mobileOpen ? "open" : ""} ${sidebarCollapsed ? "collapsed" : ""}`}>
-      <div className="sidebar-brand"><div className="brand-mark"><Image src="/brand/qarica-mark-v2.svg" alt="" width={32} height={32} aria-hidden="true" /></div><div className="sidebar-brand-copy"><strong>QARICA</strong><span>Quality</span></div><button className="icon-button sidebar-close" onClick={() => setMobileOpen(false)} aria-label="Đóng menu"><Icon name="x" /></button></div>
+      <div className="sidebar-brand"><div className="brand-mark"><Image src="/brand/qarica-mark-v2.svg" alt="" width={32} height={32} aria-hidden="true" /></div><div className="sidebar-brand-copy"><strong aria-label="QARICA" /><span>Quality</span></div><button className="icon-button sidebar-close" onClick={() => setMobileOpen(false)} aria-label="Đóng menu"><Icon name="x" /></button></div>
       <nav id="qarica-main-navigation" className="sidebar-nav" aria-label="Điều hướng chính">
         {mainNavGroups.map(renderGroup)}
         <div className="nav-footer-divider" aria-hidden="true" />

@@ -53,6 +53,9 @@
 .login-page .login-panel{background:#f8fbff!important;overflow:hidden}
 .login-page .login-panel::before{content:"";position:absolute;inset:0;pointer-events:none;background:url("/brand/water-wave-header.jpg") right -160px top -120px/900px auto no-repeat;opacity:.55}
 .login-page .login-panel>*{position:relative}
+/* Nút ngôn ngữ và lớp trang trí phải nằm đè lên góc, không chiếm chỗ làm lệch khung đăng nhập (lỗi lệch phải trên điện thoại). */
+.login-page .login-panel>.login-lang-select{position:absolute!important;top:16px;right:16px;z-index:2}
+.login-page .login-panel>.login-panel-decor{position:absolute!important;inset:0;pointer-events:none}
 @media (max-width:900px){
   .login-page .login-hero{background-size:520px auto!important;background-position:left bottom!important}
 }
@@ -74,3 +77,9 @@
   .tw-a .tw-lv{grid-template-columns:auto minmax(0,1fr) auto!important;min-width:0}
 }
 .tw-a .tw-head:has(h1.qarica-h1-in-topbar) .tw-head-icon{display:none}
+
+/* Điện thoại: dòng mô tả bị ẩn (umc-theme), nên khi tiêu đề đã lên thanh trên thì hộp đầu trang không còn gì để hiện.
+   Ẩn luôn hộp đó, trừ khi có nút thao tác. */
+@media(max-width:640px){
+  .workspace-app .page-header.qarica-title-in-topbar:not(:has(.page-actions)){display:none!important}
+}

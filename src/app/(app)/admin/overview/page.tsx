@@ -6,6 +6,15 @@ import { requireUserContext } from "@/lib/auth";
 import { MODULE_UX_TYPE_COUNT } from "@/lib/module-ux";
 import { createClient } from "@/lib/supabase/server";
 
+// Tên tiếng Việt cho mã loại hồ sơ (người dùng không cần đọc mã kỹ thuật tiếng Anh).
+const RECORD_TYPE_LABEL: Record<string, string> = {
+  ASSESSMENT: "Đánh giá", AUDIT: "Kiểm tra nội bộ", CAPA: "Khắc phục, phòng ngừa (CAPA)", DIRECTIVE: "Chỉ đạo",
+  EXTERNAL_ASSESSMENT: "Đánh giá ngoài", FEEDBACK: "Phản ánh", FINDING: "Phát hiện", FMEA: "Phân tích FMEA",
+  IMPROVEMENT_PROJECT: "Đề án cải tiến", IMPROVEMENT_PROPOSAL: "Sáng kiến cải tiến", INCIDENT: "Sự cố",
+  INDICATOR_MEASUREMENT: "Đo lường chỉ số", INSPECTION: "Kiểm tra", MONITORING: "Giám sát", PROGRAM: "Kế hoạch",
+  REPORT: "Báo cáo", RISK: "Rủi ro", SAFETY_ALERT: "Cảnh báo an toàn",
+};
+
 export default async function AdminOverviewPage() {
   const { user } = await requireUserContext();
   const canUsers = user.permissions.includes("users.manage");
@@ -86,8 +95,8 @@ export default async function AdminOverviewPage() {
         <Link className="link-button" href="/admin/permissions">Xem tất cả vai trò →</Link>
       </article> : null}
       {canSystem ? <article className="panel">
-        <div className="panel-title"><div><h2>Danh mục hệ thống</h2><p>Loại hồ sơ dùng để định tuyến và phân loại Registry trung tâm.</p></div></div>
-        <div className="table-wrap"><table><thead><tr><th>Mã loại</th><th>Route</th></tr></thead><tbody>{recordTypes.map((t: any) => <tr key={t.code}><td><strong>{t.code}</strong></td><td>{t.route_template || "-"}</td></tr>)}{!recordTypes.length ? <tr><td colSpan={2}><div className="empty-state">Chưa có danh mục.</div></td></tr> : null}</tbody></table></div>
+        <div className="panel-title"><div><h2>Danh mục hệ thống</h2><p>Các loại hồ sơ mà hệ thống đang quản lý.</p></div></div>
+        <div className="table-wrap"><table><thead><tr><th>Loại hồ sơ</th><th>Mã</th></tr></thead><tbody>{recordTypes.map((t: any) => <tr key={t.code}><td><strong>{RECORD_TYPE_LABEL[t.code] ?? t.code}</strong></td><td><span className="muted tiny">{t.code}</span></td></tr>)}{!recordTypes.length ? <tr><td colSpan={2}><div className="empty-state">Chưa có danh mục.</div></td></tr> : null}</tbody></table></div>
         <Link className="link-button" href="/admin/catalogs">Xem tất cả danh mục →</Link>
       </article> : null}
     </section>
