@@ -65,6 +65,22 @@ const STATUS:Record<string,string>={
   APPROVED:"Đã duyệt",
 };
 
+const CSS=`
+.sc-root .sc-nav{display:grid;gap:10px;padding:12px;border:1px solid var(--line,#dfe5ec);border-radius:14px;background:#f7fafd}
+.sc-root .sc-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.sc-root .sc-tab{flex:0 0 auto;border:0;border-radius:12px;padding:9px 14px;background:#eaf1f8;color:#274;font-weight:600;cursor:pointer;min-height:40px}
+.sc-root .sc-tab small{opacity:.7}
+.sc-root .sc-tab.on{background:#0f78c4;color:#fff}
+.sc-root .sc-pager{display:flex;gap:12px;align-items:center}
+.sc-root .sc-stdname{font-size:15px;line-height:1.4}
+.sc-root .sc-segs{display:flex;gap:6px;padding:6px;border:1px solid var(--line,#dfe5ec);border-radius:14px;background:#f4f8fc;flex-wrap:wrap}
+.sc-root .sc-seg{position:relative;flex:1 1 90px;text-align:center;padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center;justify-content:center}
+.sc-root .sc-seg input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.sc-root .sc-seg.on.PASS{background:#e1f6ea;color:#117a4a}
+.sc-root .sc-seg.on.FAIL{background:#fde7e5;color:#b3261e}
+.sc-root .sc-seg.on.NA{background:#e7ebf0;color:#445}
+.sc-root .sc-more>summary{cursor:pointer;font-weight:600;padding:6px 0}
+`;
 const SAVED_STATUS=new Set(["SUBMITTED","REVIEWED","FINALIZED","COMPLETED","APPROVED"]);
 
 export function AssessmentCriteriaClient({
@@ -99,6 +115,17 @@ export function AssessmentCriteriaClient({
   const [statusFilter,setStatusFilter]=useState("ALL");
   const [dirtyIds,setDirtyIds]=useState<Set<string>>(new Set());
   const [limit,setLimit]=useState(50);
+  const [lvFilter,setLvFilter]=useState("ALL");
+  const stds=useMemo(()=>{
+    const m=new Map<string,{code:string;name:string;done:number;total:number}>();
+    for(const r of rows){ if(!r.standardCode||r.applicability==="NOT_APPLICABLE") continue;
+      const e=m.get(r.standardCode)||{code:r.standardCode,name:r.standardName||"",done:0,total:0}; e.total++; if(r.leveled) e.done++; m.set(r.standardCode,e); }
+    return [...m.values()].sort((a,b)=>a.code.localeCompare(b.code,"vi",{numeric:true}));
+  },[rows]);
+  const useStd=stds.length>1&&rows.some(isLeveled);
+  const [std,setStd]=useState("");
+  const curStd=useStd?(stds.some(x=>x.code===std)?std:stds[0].code):"";
+  const stdIdx=stds.findIndex(x=>x.code===curStd);
 
   useEffect(()=>setRows(criteria),[criteria]);
 
@@ -120,6 +147,8 @@ export function AssessmentCriteriaClient({
   const visibleRows=useMemo(()=>{
     const needle=query.trim().toLocaleLowerCase("vi");
     return rows.filter(row=>{
+      if(useStd&&!needle&&row.standardCode!==curStd) return false;
+      if(lvFilter!=="ALL"&&String(row.level??"")!==lvFilter) return false;
       if(statusFilter==="PENDING" && SAVED_STATUS.has(row.status)) return false;
       if(statusFilter==="SUBMITTED" && !SAVED_STATUS.has(row.status)) return false;
       if(statusFilter==="NOT_APPLICABLE" && row.applicability!=="NOT_APPLICABLE") return false;
@@ -128,7 +157,7 @@ export function AssessmentCriteriaClient({
       return [row.code,row.name,row.leadDepartmentName,...row.supportDepartmentNames,row.result,row.comment]
         .some(value=>String(value||"").toLocaleLowerCase("vi").includes(needle));
     });
-  },[rows,query,statusFilter]);
+  },[rows,query,statusFilter,useStd,curStd,lvFilter]);
 
   async function save(row:Criterion,action:"SAVE_DRAFT"|"SUBMIT"){
     if(row.applicability==="NOT_APPLICABLE"){
@@ -202,7 +231,8 @@ export function AssessmentCriteriaClient({
   const submitted=rows.filter(x=>x.applicability!=="NOT_APPLICABLE"&&SAVED_STATUS.has(x.status)).length;
   const applicable=rows.filter(x=>x.applicability!=="NOT_APPLICABLE").length;
 
-  return <section className="panel">
+  return <section className="panel sc-root">
+    <style>{CSS}</style>
     <div className="panel-title">
       <div>
         <h2>Bảng tự đánh giá</h2>
@@ -227,6 +257,12 @@ export function AssessmentCriteriaClient({
         </select>
         <span className="tiny muted">{visibleRows.length}/{rows.length} tiêu chí hiển thị{dirtyIds.size ? " · "+dirtyIds.size+" chưa lưu" : ""}</span>
       </div>
+      {useStd?<div className="sc-nav">
+        <div className="sc-tabs" role="tablist" aria-label="Tiêu chuẩn">{stds.map(x=><button key={x.code} type="button" role="tab" aria-selected={x.code===curStd} className={"sc-tab"+(x.code===curStd?" on":"")} onClick={()=>{setStd(x.code);setLimit(50);}}>TC {x.code} <small>({x.done}/{x.total})</small></button>)}</div>
+        <div className="sc-pager"><button type="button" className="button secondary small" disabled={stdIdx<=0} onClick={()=>setStd(stds[stdIdx-1].code)} aria-label="Tiêu chuẩn trước">‹</button><span>{stdIdx+1}/{stds.length}</span><button type="button" className="button secondary small" disabled={stdIdx>=stds.length-1} onClick={()=>setStd(stds[stdIdx+1].code)} aria-label="Tiêu chuẩn sau">›</button></div>
+        {stds[stdIdx]?.name?<div className="sc-stdname"><strong>TC {curStd}</strong> {stds[stdIdx].name}</div>:null}
+        <select value={lvFilter} onChange={e=>setLvFilter(e.target.value)} aria-label="Lọc theo Mức"><option value="ALL">Tất cả Mức</option><option value="1">Mức 1</option><option value="2">Mức 2</option><option value="3">Mức 3</option></select>
+      </div>:null}
       {dirtyIds.size?<div className="alert warning">Có {dirtyIds.size} tiêu chí đang thay đổi nhưng chưa lưu. Hệ thống sẽ cảnh báo nếu rời trang.</div>:null}
       {error?<div className="alert error">{error}</div>:null}
       {message?<div className="alert success">{message}</div>:null}
@@ -255,18 +291,19 @@ export function AssessmentCriteriaClient({
             {row.applicability==="NOT_APPLICABLE"
               ?<div className="wide"><strong>Không áp dụng</strong><div>{row.notApplicableReason||"Chưa có lý do"}</div></div>
               :isLeveled(row)?<>
-                <div className="wide" style={{display:"flex",flexDirection:"row",gap:18,flexWrap:"wrap",alignItems:"center"}}>
-                  {([["PASS",row.ladder&&row.level===1?"Không có lỗi (Đạt)":"Đạt"],["FAIL",row.ladder&&row.level===1?"Có lỗi (Không đạt)":"Không đạt"],["NA","Không áp dụng"]] as [string,string][]).map(([v,l])=><label key={v} className="inline-check"><input type="radio" name={"lv-"+row.id} disabled={!editable||busyId===row.id} checked={row.leveled===v} onChange={()=>change(row.id,{leveled:v})}/> {l}</label>)}
+                <div className="wide sc-segs">
+                  {([["PASS",row.ladder&&row.level===1?"Không có lỗi (Đạt)":"Đạt"],["FAIL",row.ladder&&row.level===1?"Có lỗi (Không đạt)":"Không đạt"],["NA","Không áp dụng"]] as [string,string][]).map(([v,l])=><label key={v} className={"sc-seg "+v+(row.leveled===v?" on":"")}><input type="radio" name={"lv-"+row.id} disabled={!editable||busyId===row.id} checked={row.leveled===v} onChange={()=>change(row.id,{leveled:v})}/> {l}</label>)}
                 </div>
-                {row.leveled&&row.leveled!=="NA"?<>
+                {row.leveled&&row.leveled!=="NA"?<details className="wide sc-more" open={row.leveled==="FAIL"}><summary>Mẫu, Nguy cơ &amp; Ghi chú</summary><div className="detail-grid">
                   <label><span>Cỡ mẫu (hồ sơ/quan sát/phỏng vấn)</span><input type="number" min={1} disabled={!editable||busyId===row.id} value={row.sampleTotal??""} onChange={e=>change(row.id,{sampleTotal:e.target.value===""?null:Number(e.target.value)})}/></label>
                   <label><span>Số mẫu đạt (≥80% tự tính là Đạt)</span><input type="number" min={0} disabled={!editable||busyId===row.id} value={row.samplePass??""} onChange={e=>change(row.id,{samplePass:e.target.value===""?null:Number(e.target.value)})}/></label>
-                </>:null}
                 {row.leveled==="FAIL"?<>
                   <label><span>Tần suất xảy ra</span><select disabled={!editable||busyId===row.id} value={row.riskFreq||""} onChange={e=>change(row.id,{riskFreq:e.target.value})}><option value="">— chọn —</option>{FREQ.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
                   <label><span>Hậu quả nếu xảy ra</span><select disabled={!editable||busyId===row.id} value={row.riskConseq||""} onChange={e=>change(row.id,{riskConseq:e.target.value})}><option value="">— chọn —</option>{CONSEQ.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
                   {row.riskLevel?<div className="wide"><strong>Mức nguy cơ: {RISK_VI[row.riskLevel]||row.riskLevel}</strong>{row.riskLevel==="HIGH"||row.riskLevel==="VERY_HIGH"?<span className="tiny" style={{color:"#b91c1c",marginLeft:8}}>Nguy cơ Cao/Rất cao: tiêu chí tính Không đạt, cần ưu tiên khắc phục</span>:null}</div>:null}
                 </>:null}
+                <label className="wide"><span>Nhận xét / giải trình</span><textarea disabled={!editable||busyId===row.id} rows={2} value={row.comment} onChange={e=>change(row.id,{comment:e.target.value})}/></label>
+                </div></details>:null}
               </>
               :<>
                 <label><span>Điểm</span><input
@@ -286,7 +323,7 @@ export function AssessmentCriteriaClient({
               {row.selfEvidenceUrl?<div className="tiny" style={{marginTop:4}}><a href={row.selfEvidenceUrl} target="_blank" rel="noopener noreferrer">Minh chứng khoa gửi</a></div>:null}
               {differsFromSelf(row)?<label style={{marginTop:6}}><span>Lý do điều chỉnh (bắt buộc khi khác khoa tự chấm)</span><input disabled={!editable||busyId===row.id} value={row.overrideReason||""} onChange={e=>change(row.id,{overrideReason:e.target.value})}/></label>:null}
             </div>:null}
-            <label className="wide"><span>Nhận xét / giải trình</span><textarea disabled={!editable||busyId===row.id||row.applicability==="NOT_APPLICABLE"} rows={2} value={row.comment} onChange={e=>change(row.id,{comment:e.target.value})}/></label>
+            {isLeveled(row)&&row.applicability!=="NOT_APPLICABLE"&&row.leveled&&row.leveled!=="NA"?null:<label className="wide"><span>Nhận xét / giải trình</span><textarea disabled={!editable||busyId===row.id||row.applicability==="NOT_APPLICABLE"} rows={2} value={row.comment} onChange={e=>change(row.id,{comment:e.target.value})}/></label>}
           </div>
           <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
             <span>Trạng thái: <strong>{STATUS[row.status]||row.status||"Chưa thực hiện"}</strong></span>
