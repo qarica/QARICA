@@ -26,7 +26,7 @@ type DraftState = {
 };
 
 const FALLBACK_AREAS = ["Sảnh đón khách và cửa ra về","Khu vực bãi đỗ xe","Khu vực sân xung quanh bệnh viện","Khu vực đường bao quanh khuôn viên BV","Khu vực cầu thang bộ lối lên khu Văn Phòng","Bảng hiệu của bệnh viện","Khu vực phía trước các ki-ốt","Khu vực tập kết rác thải y tế và rác thải thông thường"];
-const radioStyle = { width: 18, height: 18, minWidth: 18, padding: 0, margin: 0, cursor: "pointer", accentColor: "#0b8f87" } as const;
+const radioStyle = { width: 18, height: 18, minWidth: 18, padding: 0, margin: 0, cursor: "pointer", accentColor: "#1D4ED8" } as const;
 
 const FIVE_S_FAMILY_CODES = new Set([
   "BK01.V1_QLCL.QĐ.06",

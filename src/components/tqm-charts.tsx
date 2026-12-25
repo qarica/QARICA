@@ -12,7 +12,7 @@ import React, { useId, useState } from "react";
 //    không được chỉ dựa vào màu sắc để phân biệt tốt/xấu.
 export type Tone = "brand" | "blue" | "amber" | "red" | "green" | "slate";
 const COLORS: Record<Tone,string> = {
-  brand:"#0b8a7f", blue:"#2a78d6", amber:"#c9860a", red:"#d03b3b", green:"#0ca30c", slate:"#93a1a6"
+  brand:"#1D4ED8", blue:"#60A5FA", amber:"#c9860a", red:"#d03b3b", green:"#0ca30c", slate:"#93a1a6"
 };
 const TARGET_LINE_COLOR = "#c1571f"; // đã kiểm tra: phân biệt rõ với brand teal (ΔE 28, mù màu ΔE 9.8)
 
@@ -77,16 +77,16 @@ export function TqmTrend({points,unit="%",targetLine,targetLabel="Mục tiêu"}:
       }}
       tabIndex={0}
     >
-      <defs><linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#14a394" stopOpacity=".28"/><stop offset="100%" stopColor="#14a394" stopOpacity=".02"/></linearGradient></defs>
+      <defs><linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#1D4ED8" stopOpacity=".28"/><stop offset="100%" stopColor="#1D4ED8" stopOpacity=".02"/></linearGradient></defs>
       <line x1={pad} y1={height-pad} x2={width-pad} y2={height-pad} stroke="#dce7ea"/>
       <polygon points={area} fill={`url(#${gradId})`}/>
       {targetY!==null?<g><line x1={pad} y1={targetY} x2={width-pad} y2={targetY} stroke={TARGET_LINE_COLOR} strokeWidth="2" strokeDasharray="6 5"/><text x={width-pad} y={targetY-7} textAnchor="end" fontSize="10" fontWeight="800" fill={TARGET_LINE_COLOR}>{targetLabel}: {targetLine}{unit}</text></g>:null}
       {active?<line x1={active.x} y1={pad*0.4} x2={active.x} y2={height-pad} stroke="#31515a" strokeWidth="1" strokeDasharray="3 3" opacity=".55"/>:null}
-      <polyline points={poly} fill="none" stroke="#0b8a7f" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+      <polyline points={poly} fill="none" stroke="#1D4ED8" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
       {pts.map((p,i)=><g key={i}>
         {/* vùng bắt sự kiện lớn hơn chấm thật, để rê/chạm dễ trúng */}
         <circle cx={p.x} cy={p.y} r="14" fill="transparent" onFocus={()=>setHover(i)} />
-        <circle cx={p.x} cy={p.y} r={hover===i?6:4.5} fill={hover===i?"#0b8a7f":"#fff"} stroke="#0b8a7f" strokeWidth="3"/>
+        <circle cx={p.x} cy={p.y} r={hover===i?6:4.5} fill={hover===i?"#1D4ED8":"#fff"} stroke="#1D4ED8" strokeWidth="3"/>
         {directLabelIdx.has(i)&&hover!==i?<text x={p.x} y={p.y-11} textAnchor="middle" fontSize="11" fontWeight="800" fill="#31515a">{p.value}{unit}</text>:null}
         <text x={p.x} y={height-10} textAnchor="middle" fontSize="10" fill="#71848b">{p.label}</text>
       </g>)}

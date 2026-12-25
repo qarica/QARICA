@@ -18,7 +18,7 @@ const PRESETS = [
 
 // Màu theo ý nghĩa: đạt xanh lá, một phần cam, không đạt đỏ, không áp dụng xám (luôn có nhãn + số, không chỉ dựa vào màu).
 const RESULT_COLOR = { PASS: "#22a45a", PARTIAL: "#f08a1c", FAIL: "#e5484d", NA: "#93a1a6" };
-const DEPT_COLORS = ["#2a78d6", "#0b8a7f", "#c9860a", "#7c4dde", "#d03b3b", "#0d71ba", "#93a1a6"];
+const DEPT_COLORS = ["#2a78d6", "#16a34a", "#c9860a", "#7c4dde", "#d03b3b", "#0d71ba", "#93a1a6"];
 
 function nowPeriod() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date()).slice(0, 7);
