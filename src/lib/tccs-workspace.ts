@@ -96,6 +96,9 @@ export type TccsItem = {
   dept: string;
   deptId?: string;         // id khoa chủ trì của dòng phạm vi (màn Quản lý kỳ)
   naReason?: string;       // lý do Không áp dụng theo phạm vi kỳ
+  supportIds?: string[];   // id các khoa hỗ trợ của dòng phạm vi
+  capaId?: string;         // CAPA đã tạo từ tiêu chí này (nếu có)
+  capaCode?: string;
 };
 
 export type ItemResult = "PASS" | "FAIL" | "NA" | null;

@@ -73,7 +73,7 @@ describe("TCCS workspace wiring", () => {
   it("lối vào menu trỏ /assessments/tccs và trang đó chuyển sang /tccs toàn màn hình", () => {
     expect(readFileSync("src/lib/workspace-navigation.ts", "utf8")).toContain('href: "/assessments/tccs"');
     expect(readFileSync("src/app/(app)/assessments/tccs/page.tsx", "utf8")).toContain('redirect("/tccs")');
-    expect(existsSync("src/app/tccs/[id]/page.tsx")).toBe(true);
+    expect(existsSync("src/app/(app)/tccs/[id]/page.tsx")).toBe(true);
   });
   it("lưu và gửi dùng đúng API chấm hiện có, mở kỳ dùng API tạo hồ sơ hiện có", () => {
     const ui = readFileSync("src/components/tccs/tccs-workspace.tsx", "utf8");
@@ -115,11 +115,11 @@ describe("TCCS workspace wiring", () => {
     expect(api).toContain('p_permission_code: "criteria.manage"');
     expect(api).toContain('["DRAFT", "IN_PROGRESS"]');
     expect(api).toContain("audit_logs");
-    const page = readFileSync("src/app/tccs/workspace-page.tsx", "utf8");
+    const page = readFileSync("src/app/(app)/tccs/workspace-page.tsx", "utf8");
     expect(page).toContain('asked === "quan-ly" && !perms.canManage');
   });
   it("khối đầu màn chấm dính khi cuộn, bảng tiêu chuẩn vừa khung", () => {
-    const css = readFileSync("src/app/tccs/tccs.css", "utf8");
+    const css = readFileSync("src/app/(app)/tccs/tccs.css", "utf8");
     expect(css).toMatch(/\.tw-sc-hd\{[^}]*position:sticky/);
     expect(css).toMatch(/\.tw-std\{table-layout:fixed;width:100%\}/);
     // ô tìm + bộ lọc cùng hàng, tiêu đề cột xuống dòng, cột phải màn chấm đứng yên
@@ -128,5 +128,24 @@ describe("TCCS workspace wiring", () => {
     expect(css).toMatch(/\.tw-split\.sc>\.tw-col:last-child\{position:sticky/);
     const ui = readFileSync("src/components/tccs/tccs-workspace.tsx", "utf8");
     expect(ui).toContain('className="tw-split sc"');
+  });
+  it("nằm trong khung QARICA, style UMC, đủ chức năng (CAPA, khoa hỗ trợ, đồng bộ khoa), không trùng hồ sơ kỳ", () => {
+    // Trang thuộc nhóm (app) nên dùng AppShell của QARICA (menu chính, thanh trên, tài khoản, sóng nước).
+    expect(existsSync("src/app/(app)/tccs/page.tsx")).toBe(true);
+    expect(existsSync("src/app/tccs/page.tsx")).toBe(false);
+    const css = readFileSync("src/app/(app)/tccs/tccs.css", "utf8");
+    expect(css).toMatch(/\.tw\{[^}]*--tw-blue:var\(--brand/);
+    expect(css).toContain("var(--umc-r");
+    const ui = readFileSync("src/components/tccs/tccs-workspace.tsx", "utf8");
+    expect(ui).not.toContain(`className="tw-brand"`);
+    expect(ui).toContain("/capa`");
+    expect(ui).toContain("Tạo CAPA cho tiêu chí này");
+    expect(ui).toContain("support_department_ids: edit[c].supportIds");
+    expect(ui).toContain("/sync-departments");
+    expect(ui).toContain("Bước tiếp theo:");
+    const panel = readFileSync("src/components/domain-workflow-panel.tsx", "utf8");
+    expect(panel).toContain("Chấm và quản lý kỳ ở màn Đánh giá TCCS 01:2026");
+    const old = readFileSync("src/components/assessment-criteria-client.tsx", "utf8");
+    expect(old.match(/Nhận xét \/ giải trình<\/span>/g)?.length).toBe(1);
   });
 });
