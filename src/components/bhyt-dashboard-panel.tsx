@@ -29,7 +29,7 @@ function Donut({ items, label }: { items: { key: string; value: number }[]; labe
 const top = (rows: { key: string; money: Money }[], max = 7) => { const head = rows.slice(0, max).map((r) => ({ key: r.key, value: r.money.amount })); const rest = rows.slice(max).reduce((a, r) => a + r.money.amount, 0); return rest > 0 ? [...head, { key: "Khác", value: rest }] : head; };
 const delta = (cur: number, prev: number | null | undefined) => (prev === null || prev === undefined ? "" : prev === 0 ? (cur === 0 ? "không đổi" : "mới phát sinh") : `${cur >= prev ? "▲" : "▼"} ${Math.abs(Math.round(((cur - prev) / prev) * 100))}% so với kỳ trước`);
 
-export function BhytDashboardPanel({ quarters, deptName, onOpenDoctor, onOpenDepartment }: { quarters: { v: string; l: string }[]; deptName: Map<string, string>; onOpenDoctor: (code: string) => void; onOpenDepartment: (id: string) => void }) {
+export function BhytDashboardPanel({ quarters, deptName, onOpenDoctor, onOpenDepartment, ruleLabel }: { quarters: { v: string; l: string }[]; deptName: Map<string, string>; onOpenDoctor: (code: string) => void; onOpenDepartment: (id: string) => void; ruleLabel?: (k: string) => string }) {
   const thisYear = new Date().getFullYear();
   const [year, setYear] = useState(String(thisYear));
   const [quarter, setQuarter] = useState("");
@@ -97,7 +97,7 @@ export function BhytDashboardPanel({ quarters, deptName, onOpenDoctor, onOpenDep
           {cur.total.n === 0 ? <div className="empty-state">Chưa có dữ liệu giám định quý, chuyên đề hoặc thanh tra trong kỳ này. Nhập file ở tab “Sổ rà soát” và chọn đúng loại, quý của lô.</div> : (
             <>
               <div className="chart-grid">
-                <section className="panel"><div className="panel-head"><h2>Tiền theo nhóm lỗi</h2></div><div className="panel-body"><Donut label="Tiền theo nhóm lỗi" items={top(cur.by_rule.map((r) => ({ key: caseGuide(r.key)?.title ?? r.key, money: r.money })))} /></div></section>
+                <section className="panel"><div className="panel-head"><h2>Tiền theo nhóm lỗi</h2></div><div className="panel-body"><Donut label="Tiền theo nhóm lỗi" items={top(cur.by_rule.map((r) => ({ key: caseGuide(r.key)?.title ?? (ruleLabel ? ruleLabel(r.key) : r.key), money: r.money })))} /></div></section>
                 <section className="panel"><div className="panel-head"><h2>Tiền theo loại chi phí</h2></div><div className="panel-body"><Donut label="Tiền theo loại chi phí" items={top(cur.by_object.map((r) => ({ key: OBJECT_LABEL[r.key as keyof typeof OBJECT_LABEL] ?? "Chưa phân loại", money: r.money })))} /></div></section>
               </div>
               {data && data.trend.length ? (() => { const max = Math.max(1, ...data.trend.map((t) => t.post_audit + t.thematic_inspection)); const maxRate = Math.max(1, ...data.trend.map((t) => t.self_rate ?? 0)); return (

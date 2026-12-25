@@ -23,6 +23,14 @@ export function humanStatus(status?: string | null) {
   if (!status) return "-";
   const map: Record<string, string> = {
     NOT_STARTED: "Chưa thực hiện",
+    IDENTIFIED: "Đã nhận diện",
+    ASSESSED: "Đã đánh giá",
+    TREATMENT_REQUIRED: "Cần xử lý",
+    IN_TREATMENT: "Đang xử lý",
+    RESIDUAL_REVIEW: "Đánh giá rủi ro còn lại",
+    RISK_ACCEPTED: "Đã chấp nhận rủi ro",
+    MONITORING: "Đang theo dõi",
+    EVALUATED: "Đã đánh giá kết quả",
     IN_PROGRESS: "Đang thực hiện",
     EVIDENCE_SUBMITTED: "Đã nộp minh chứng",
     VERIFYING: "Chờ xác minh",

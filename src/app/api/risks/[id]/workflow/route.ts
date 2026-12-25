@@ -26,7 +26,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { id: recordId } = await params;
   const body: any = await request.json().catch(() => ({}));
   const command = String(body.action || "").toUpperCase();
-  if (!command) return NextResponse.json({ error: "Thiếu thao tác Risk Register." }, { status: 400 });
+  if (!command) return NextResponse.json({ error: "Thiếu thao tác sổ đăng ký rủi ro." }, { status: 400 });
 
   const { data: record } = await supabase
     .from("records")
@@ -46,7 +46,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     .eq("record_id", recordId)
     .maybeSingle();
   if (riskError) return NextResponse.json({ error: riskError.message }, { status: 400 });
-  if (!risk) return NextResponse.json({ error: "Không tìm thấy dữ liệu Risk Register." }, { status: 404 });
+  if (!risk) return NextResponse.json({ error: "Không tìm thấy dữ liệu sổ đăng ký rủi ro." }, { status: 404 });
 
   const oldStatus = String(risk.workflow_status || "IDENTIFIED");
   const reason = String(body.comment || "").trim() || null;
@@ -55,7 +55,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const severity = Number(body.severity);
     const likelihood = Number(body.likelihood);
     if (!Number.isInteger(severity) || !Number.isInteger(likelihood)) {
-      return NextResponse.json({ error: "Severity và Likelihood phải là số nguyên." }, { status: 400 });
+      return NextResponse.json({ error: "Mức độ nghiêm trọng và khả năng xảy ra phải là số nguyên." }, { status: 400 });
     }
 
     const { data: tx, error: txError } = await admin.rpc(ASSESS_RISK_RPC, {
@@ -79,7 +79,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       ok: true,
       status: newStatus,
       message: oldStatus === "REASSESSMENT"
-        ? "Đã lưu residual risk và chuyển sang theo dõi."
+        ? "Đã lưu rủi ro còn lại và chuyển sang theo dõi."
         : oldStatus === "MONITORING"
           ? "Đã lưu đánh giá định kỳ."
           : "Đã lưu đánh giá rủi ro.",
@@ -106,7 +106,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const message =
       command === "REQUIRE_TREATMENT" ? "Đã chuyển sang bước cần xử lý." :
       command === "START_TREATMENT" ? "Đã bắt đầu triển khai xử lý rủi ro." :
-      "Đã chuyển sang đánh giá residual risk.";
+      "Đã chuyển sang đánh giá rủi ro còn lại.";
 
     return NextResponse.json({
       ok: true,
@@ -166,9 +166,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   if (command === "RETIRE") {
     if (!["RISK_ACCEPTED", "MONITORING"].includes(oldStatus)) {
-      return NextResponse.json({ error: "Chỉ rủi ro đã chấp nhận hoặc đang theo dõi mới được retire." }, { status: 409 });
+      return NextResponse.json({ error: "Chỉ rủi ro đã chấp nhận hoặc đang theo dõi mới được ngừng theo dõi." }, { status: 409 });
     }
-    if (!reason) return NextResponse.json({ error: "Lý do retire là bắt buộc." }, { status: 400 });
+    if (!reason) return NextResponse.json({ error: "Lý do ngừng theo dõi là bắt buộc." }, { status: 400 });
 
     const { data: tx, error: txError } = await admin.rpc(RETIRE_RISK_RPC, {
       p_risk_record_id: recordId,
@@ -176,17 +176,17 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       p_reason: reason,
     });
     if (txError) {
-      const txMessage = rpcErrorMessage(txError, "Không thể retire rủi ro.");
+      const txMessage = rpcErrorMessage(txError, "Không thể ngừng theo dõi rủi ro.");
       return NextResponse.json({ error: txMessage }, { status: /not active|not eligible|required/i.test(txMessage) ? 409 : 400 });
     }
     return NextResponse.json({
       ok: true,
       status: "RETIRED",
-      message: "Đã retire rủi ro; lịch sử vẫn được giữ để truy vết.",
+      message: "Đã ngừng theo dõi rủi ro; lịch sử vẫn được giữ để truy vết.",
       transaction: "atomic",
       result: tx,
     });
   }
 
-  return NextResponse.json({ error: "Thao tác Risk Register không hợp lệ." }, { status: 400 });
+  return NextResponse.json({ error: "Thao tác sổ đăng ký rủi ro không hợp lệ." }, { status: 400 });
 }

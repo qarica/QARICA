@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { twoPersonApprovalRequiredForRecord } from "@/lib/two-person-approval";
 import { notFound, redirect } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
 import { KpiCard } from "@/components/kpi-card";
@@ -8,6 +9,23 @@ import { hasAnyPermission, requireUserContext } from "@/lib/auth";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { canVerifyTask, taskStepResponsibility } from "@/lib/task-verification-policy";
+import { routeForRecord } from "@/lib/record-route";
+
+const SOURCE_TYPE_LABELS: Record<string, string> = {
+  INCIDENT: "Sự cố",
+  CAPA: "CAPA",
+  FINDING: "Điểm chưa đạt",
+  RISK: "Rủi ro",
+  FMEA: "FMEA",
+  MONITORING: "Giám sát",
+  INDICATOR_MEASUREMENT: "Đo lường chỉ số",
+  ASSESSMENT: "Đánh giá",
+  AUDIT: "Audit",
+  INSPECTION: "Kiểm tra",
+  FEEDBACK: "Phản ánh",
+  IMPROVEMENT_PROJECT: "Dự án cải tiến",
+  IMPROVEMENT_PROPOSAL: "Đề xuất cải tiến",
+};
 
 const PRIORITY_LABELS: Record<string, string> = {
   LOW: "Thấp",
@@ -127,7 +145,7 @@ export default async function TaskDetailPage({ params, searchParams }: { params:
       icon="inbox"
       actions={<div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
         {sourcePlan ? <Link className="button secondary" href={`/plans/${sourcePlan.id}`}>← Kế hoạch nguồn</Link> : <Link className="button secondary" href="/tasks">← Việc của tôi</Link>}
-        <TaskWorkflowClient recordId={recordId} currentStatus={action.workflow_status} canOperate={canOperate} canVerify={canVerify} evidenceCount={evidenceItems.length} departmentExecutionId={isDepartmentAssignment ? ((departmentExecution as any)?.id || null) : null} departmentExecutionStatus={isDepartmentAssignment ? ((departmentExecution as any)?.workflow_status || null) : null} />
+        <TaskWorkflowClient recordId={recordId} currentStatus={action.workflow_status} canOperate={canOperate} canVerify={canVerify} isSelfAssignee={action.assignment_target_type === "USER" && action.assignee_user_id === user.id && await twoPersonApprovalRequiredForRecord(recordId)} evidenceCount={evidenceItems.length} departmentExecutionId={isDepartmentAssignment ? ((departmentExecution as any)?.id || null) : null} departmentExecutionStatus={isDepartmentAssignment ? ((departmentExecution as any)?.workflow_status || null) : null} />
       </div>}
     />
     {firstError ? <div className="alert error">Một phần dữ liệu chưa tải được: {firstError.message}</div> : null}
@@ -157,6 +175,7 @@ export default async function TaskDetailPage({ params, searchParams }: { params:
           <div><span className="tiny muted">Phân công cho</span><div style={{ marginTop: 5 }}><strong>{isGroupAssignment ? `Nhóm · ${assigneeLabel}` : isDepartmentAssignment ? `Khoa/Phòng · ${assigneeLabel}` : `Cá nhân · ${assigneeLabel}`}</strong></div></div>
           <div><span className="tiny muted">Ngày bắt đầu</span><div style={{ marginTop: 5 }}><strong>{formatDate(action.start_date)}</strong></div></div>
           <div><span className="tiny muted">Hạn hoàn thành</span><div style={{ marginTop: 5 }}><strong>{formatDate(action.due_date)}</strong></div></div>
+          {(sourceRecordsRes.data ?? []).length ? <div className="span-2"><span className="tiny muted">Hồ sơ nguồn</span><div style={{ marginTop: 5, display: "flex", flexDirection: "column", gap: 4 }}>{(sourceRecordsRes.data ?? []).map((row: any) => <Link key={row.id} className="table-link" href={routeForRecord(String(row.record_type || ""), row.id)}>{SOURCE_TYPE_LABELS[String(row.record_type || "")] ? `${SOURCE_TYPE_LABELS[String(row.record_type || "")]} · ` : ""}{row.record_code} · {row.title}</Link>)}</div></div> : null}
           {sourcePlan ? <div className="span-2"><span className="tiny muted">Kế hoạch nguồn</span><div style={{ marginTop: 5 }}><Link className="table-link" href={`/plans/${sourcePlan.id}`}>{sourcePlan.code} · {sourcePlan.title}</Link></div></div> : null}
           {planLinkRes.data?.milestone_group ? <div className="span-2"><span className="tiny muted">Nhóm / mốc công việc</span><div style={{ marginTop: 5 }}>{planLinkRes.data.milestone_group}</div></div> : null}
         </div>

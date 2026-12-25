@@ -28,6 +28,18 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   // Bút phê + triển khai xuống đơn vị + thời hạn - ghi cùng lúc, không phải
   // approve/reject nhị phân, đúng với thực tế "Bút phê của GĐ" trong sổ theo dõi.
+  // Sửa lại thông tin tiếp nhận khi gõ nhầm (trích yếu, cơ quan, số văn bản).
+  if (body.summary !== undefined) {
+    const summary = String(body.summary).trim();
+    if (!summary) return NextResponse.json({ error: "Trích yếu không được để trống." }, { status: 400 });
+    update.summary = summary;
+  }
+  if (body.issuing_authority !== undefined) {
+    const issuingAuthority = String(body.issuing_authority).trim();
+    if (!issuingAuthority) return NextResponse.json({ error: "Cơ quan ban hành không được để trống." }, { status: 400 });
+    update.issuing_authority = issuingAuthority;
+  }
+  if (body.document_no !== undefined) update.document_no = String(body.document_no).trim() || null;
   if (body.director_note !== undefined) update.director_note = String(body.director_note).trim() || null;
   if (body.department_id !== undefined) {
     const departmentId = body.department_id ? String(body.department_id) : null;

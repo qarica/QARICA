@@ -14,7 +14,7 @@ const L: Record<string, string> = {
   CLOSED: "Đã đóng",
 };
 
-const PHASE_LABEL: Record<string, string> = { PLAN: "Plan", DO: "Do", STUDY: "Study", ACT: "Act" };
+const PHASE_LABEL: Record<string, string> = { PLAN: "P · Lập kế hoạch", DO: "D · Thực hiện", STUDY: "S · Nghiên cứu kết quả", ACT: "A · Hành động" };
 const MILESTONE_STATUS_LABEL: Record<string, string> = { PLANNED: "Dự kiến", IN_PROGRESS: "Đang thực hiện", COMPLETED: "Hoàn thành" };
 
 type Objective = { id: string; order: number; statement: string; indicator: string | null; baseline: string | null; target: string | null; unit: string | null; due_date: string | null };
@@ -126,7 +126,7 @@ export function ImprovementProjectWorkflowClient({ recordId, status, canManage, 
 
   async function executeMilestoneStatus(item: Milestone, action: "START" | "COMPLETE" | "RESET" | "REOPEN", reason = "") {
     if (busy) return false;
-    if (action === "COMPLETE" && !window.confirm(`Xác nhận milestone “${item.title}” đã hoàn thành?`)) return false;
+    if (action === "COMPLETE" && !window.confirm(`Xác nhận mốc “${item.title}” đã hoàn thành?`)) return false;
     setBusy(true); setError(""); setNotice("");
     try {
       const response = await fetch(`/api/improvement/projects/${recordId}/milestones/status`, {
@@ -135,14 +135,14 @@ export function ImprovementProjectWorkflowClient({ recordId, status, canManage, 
         body: JSON.stringify({ milestone_id: item.id, action, reason }),
       });
       const json = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(json.error || "Không cập nhật được trạng thái milestone PDSA.");
-      setNotice(json.message || "Đã cập nhật milestone PDSA.");
+      if (!response.ok) throw new Error(json.error || "Không cập nhật được trạng thái mốc PDSA.");
+      setNotice(json.message || "Đã cập nhật mốc PDSA.");
       if ((action === "RESET" || action === "REOPEN") && editingMilestoneId === item.id) resetMilestoneForm();
       await loadSetup();
       router.refresh();
       return true;
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Không cập nhật được trạng thái milestone PDSA.");
+      setError(e instanceof Error ? e.message : "Không cập nhật được trạng thái mốc PDSA.");
       return false;
     } finally { setBusy(false); }
   }
@@ -254,7 +254,7 @@ export function ImprovementProjectWorkflowClient({ recordId, status, canManage, 
     <div style={{ padding: 18, display: "flex", justifyContent: "space-between", gap: 12 }}>
       <div>
         <h2 style={{ margin: 0, fontSize: 18 }}>Đề án cải tiến · SMART & PDSA</h2>
-        <p style={{ color: "#64748b", fontSize: 12 }}>Baseline → mục tiêu SMART → milestone/PDSA → việc khắc phục → dữ liệu trước-sau → sustain/spread.</p>
+        <p style={{ color: "#64748b", fontSize: 12 }}>Giá trị ban đầu → mục tiêu SMART → mốc PDSA → việc khắc phục → dữ liệu trước-sau → duy trì/nhân rộng.</p>
       </div>
       <strong>{L[status] || status}</strong>
     </div>
@@ -264,7 +264,7 @@ export function ImprovementProjectWorkflowClient({ recordId, status, canManage, 
       {notice ? <div className="alert success">{notice}</div> : null}
       <div className="domain-metrics">
         <div><strong>{liveObjectives}</strong><span>Mục tiêu SMART</span></div>
-        <div><strong>{completedMilestones}/{liveMilestones}</strong><span>Milestone hoàn thành</span></div>
+        <div><strong>{completedMilestones}/{liveMilestones}</strong><span>Mốc hoàn thành</span></div>
         <div><strong>{actions}/{incomplete}</strong><span>Việc khắc phục / chưa xong</span></div>
         <div><strong>{evidence}</strong><span>Minh chứng</span></div>
       </div>
@@ -278,8 +278,8 @@ export function ImprovementProjectWorkflowClient({ recordId, status, canManage, 
         <form onSubmit={submitObjective} className="domain-detail-grid">
           <label className="wide">Mục tiêu cụ thể *<DictationTextarea rows={3} value={objectiveStatement} onValueChange={setObjectiveStatement} disabled={busy} placeholder="Mô tả mục tiêu cụ thể, đo lường được và có hạn hoàn thành." /></label>
           <label className="wide">Chỉ số đo lường *<input value={indicator} onChange={(e) => setIndicator(e.target.value)} placeholder="Tên chỉ số / cách đo" required /></label>
-          <label>Baseline *<input value={baseline} onChange={(e) => setBaseline(e.target.value)} placeholder="18" required /></label>
-          <label>Target *<input value={target} onChange={(e) => setTarget(e.target.value)} placeholder="8" required /></label>
+          <label>Giá trị ban đầu *<input value={baseline} onChange={(e) => setBaseline(e.target.value)} placeholder="Ví dụ: 18" required /></label>
+          <label>Mục tiêu đạt *<input value={target} onChange={(e) => setTarget(e.target.value)} placeholder="Ví dụ: 8" required /></label>
           <label>Đơn vị<input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="%, phút, ca..." /></label>
           <label>Hạn đạt *<VnDateInput min={projectStart || undefined} max={projectEnd || undefined} value={objectiveDue} onChange={(e) => setObjectiveDue(e.target.value)} required /></label>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -290,21 +290,21 @@ export function ImprovementProjectWorkflowClient({ recordId, status, canManage, 
       </section> : null}
 
       {canManage && objectiveRows.length ? <div className="table-wrap">
-        <table className="data-table"><thead><tr><th>STT</th><th>Mục tiêu SMART</th><th>Chỉ số</th><th>Baseline</th><th>Target</th><th>Hạn</th>{status === "DRAFT" ? <th>Thao tác</th> : null}</tr></thead><tbody>
+        <table className="data-table"><thead><tr><th>STT</th><th>Mục tiêu SMART</th><th>Chỉ số</th><th>Ban đầu</th><th>Mục tiêu</th><th>Hạn</th>{status === "DRAFT" ? <th>Thao tác</th> : null}</tr></thead><tbody>
           {objectiveRows.map((item) => <tr key={item.id}><td>{item.order}</td><td>{item.statement}</td><td>{item.indicator || "-"}</td><td>{item.baseline ?? "-"}</td><td>{item.target ?? "-"}{item.unit ? ` ${item.unit}` : ""}</td><td>{item.due_date || "-"}</td>{status === "DRAFT" ? <td><div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}><button type="button" className="button tertiary small" disabled={busy} onClick={() => editObjective(item)}>Sửa</button><button type="button" className="button danger small" disabled={busy} onClick={() => void deleteObjective(item)}>Xóa</button></div></td> : null}</tr>)}
         </tbody></table>
       </div> : null}
 
       {canManage && milestoneEditable ? <section style={{ display: "grid", gap: 10 }}>
-        <h3 style={{ margin: 0, fontSize: 15 }}>2. Milestone / chu trình PDSA</h3>
+        <h3 style={{ margin: 0, fontSize: 15 }}>2. Mốc / chu trình PDSA</h3>
         <form onSubmit={submitMilestone} className="domain-detail-grid">
-          <label className="wide">Milestone / việc cần đạt *<input value={milestoneTitle} onChange={(e) => setMilestoneTitle(e.target.value)} placeholder="Ví dụ: Pilot biểu mẫu mới tại Khoa A" required /></label>
-          <label>Pha PDSA *<select value={phase} onChange={(e) => setPhase(e.target.value)}><option value="PLAN">Plan</option><option value="DO">Do</option><option value="STUDY">Study</option><option value="ACT">Act</option></select></label>
+          <label className="wide">Mốc / việc cần đạt *<input value={milestoneTitle} onChange={(e) => setMilestoneTitle(e.target.value)} placeholder="Ví dụ: Thử biểu mẫu mới tại Khoa A" required /></label>
+          <label>Pha PDSA *<select value={phase} onChange={(e) => setPhase(e.target.value)}><option value="PLAN">P · Lập kế hoạch</option><option value="DO">D · Thực hiện</option><option value="STUDY">S · Nghiên cứu kết quả</option><option value="ACT">A · Hành động</option></select></label>
           <label className="wide">Mô tả<DictationTextarea rows={2} value={milestoneDescription} onValueChange={setMilestoneDescription} disabled={busy} placeholder="Đầu ra hoặc tiêu chí hoàn thành" /></label>
           <label>Bắt đầu<VnDateInput min={projectStart || undefined} max={projectEnd || undefined} value={milestoneStart} onChange={(e) => setMilestoneStart(e.target.value)} /></label>
           <label>Kết thúc<VnDateInput min={projectStart || undefined} max={projectEnd || undefined} value={milestoneEnd} onChange={(e) => setMilestoneEnd(e.target.value)} /></label>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <button className="button secondary" disabled={busy || setupLoading}>{editingMilestoneId ? "Lưu milestone/PDSA" : "Thêm milestone/PDSA"}</button>
+            <button className="button secondary" disabled={busy || setupLoading}>{editingMilestoneId ? "Lưu mốc PDSA" : "Thêm mốc PDSA"}</button>
             {editingMilestoneId ? <button type="button" className="button tertiary" disabled={busy} onClick={resetMilestoneForm}>Hủy sửa</button> : null}
           </div>
         </form>
@@ -315,7 +315,7 @@ export function ImprovementProjectWorkflowClient({ recordId, status, canManage, 
           {phaseSummary.map((item) => <div key={item.key}><strong>{item.count}</strong><span>{PHASE_LABEL[item.key]}</span></div>)}
         </div>
         <div className="table-wrap">
-          <table className="data-table"><thead><tr><th>STT</th><th>PDSA</th><th>Milestone</th><th>Thời gian</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
+          <table className="data-table"><thead><tr><th>STT</th><th>PDSA</th><th>Mốc</th><th>Thời gian</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
             {milestoneRows.map((item) => {
               const canEdit = milestoneEditable && item.status === "PLANNED";
               const canDelete = status === "DRAFT" && item.status === "PLANNED";
@@ -343,12 +343,12 @@ export function ImprovementProjectWorkflowClient({ recordId, status, canManage, 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><button type="button" className="button secondary" disabled={busy} onClick={() => { setPendingReason(null); setPendingReasonText(""); }}>Hủy</button><button type="button" className="button primary" disabled={busy || !pendingReasonText.trim()} onClick={() => void confirmPendingReason()}>Xác nhận</button></div>
       </div> : null}
 
-      {status === "DRAFT" && canManage ? <button className="button primary" disabled={busy || liveObjectives < 1 || liveMilestones < 1} onClick={() => void cmd("SUBMIT")}>Gửi phê duyệt</button> : null}
-      {status === "DRAFT" && canManage && (liveObjectives < 1 || liveMilestones < 1) ? <div className="alert">Cần ít nhất 01 mục tiêu SMART và 01 milestone/PDSA trước khi gửi phê duyệt.</div> : null}
-      {status === "PENDING_APPROVAL" && canManage ? <button className="button primary" disabled={busy} onClick={() => void cmd("APPROVE")}>Phê duyệt đề án</button> : null}
-      {status === "APPROVED" && canManage ? <button className="button primary" disabled={busy} onClick={() => void cmd("START")}>Bắt đầu triển khai PDSA</button> : null}
+      {status === "DRAFT" && canManage ? <button className="button primary" style={{ alignSelf: "flex-start" }} disabled={busy || liveObjectives < 1 || liveMilestones < 1} onClick={() => void cmd("SUBMIT")}>Gửi phê duyệt</button> : null}
+      {status === "DRAFT" && canManage && (liveObjectives < 1 || liveMilestones < 1) ? <div className="alert">Cần ít nhất 01 mục tiêu SMART và 01 mốc PDSA trước khi gửi phê duyệt.</div> : null}
+      {status === "PENDING_APPROVAL" && canManage ? <button className="button primary" style={{ alignSelf: "flex-start" }} disabled={busy} onClick={() => void cmd("APPROVE")}>Phê duyệt đề án</button> : null}
+      {status === "APPROVED" && canManage ? <button className="button primary" style={{ alignSelf: "flex-start" }} disabled={busy} onClick={() => void cmd("START")}>Bắt đầu triển khai PDSA</button> : null}
       {status === "IN_PROGRESS" && canManage ? <>
-        {incompleteMilestones > 0 ? <div className="alert">Còn <strong>{incompleteMilestones}</strong> milestone PDSA chưa hoàn thành. Hoàn tất toàn bộ milestone trước khi đánh giá kết quả đề án.</div> : null}
+        {incompleteMilestones > 0 ? <div className="alert">Còn <strong>{incompleteMilestones}</strong> mốc PDSA chưa hoàn thành. Hoàn tất toàn bộ mốc trước khi đánh giá kết quả đề án.</div> : null}
         <form onSubmit={evaluate} className="domain-detail-grid">
           <label className="wide">Đánh giá mức đạt mục tiêu *<DictationTextarea rows={4} value={summary} onValueChange={setSummary} disabled={busy} /></label>
           <label>Kết quả<select value={result} onChange={(e) => setResult(e.target.value)}><option value="ACHIEVED">Đạt</option><option value="PARTIAL">Đạt một phần</option><option value="NOT_ACHIEVED">Chưa đạt</option></select></label>

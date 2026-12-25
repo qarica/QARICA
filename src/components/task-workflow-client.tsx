@@ -13,6 +13,7 @@ export function TaskWorkflowClient({
   currentStatus,
   canOperate,
   canVerify,
+  isSelfAssignee = false,
   evidenceCount,
   departmentExecutionId,
   departmentExecutionStatus,
@@ -21,6 +22,7 @@ export function TaskWorkflowClient({
   currentStatus: string;
   canOperate: boolean;
   canVerify: boolean;
+  isSelfAssignee?: boolean;
   evidenceCount: number;
   departmentExecutionId?: string | null;
   departmentExecutionStatus?: string | null;
@@ -158,6 +160,7 @@ export function TaskWorkflowClient({
             <DictationTextarea rows={5} value={reviewNote} onValueChange={setReviewNote} disabled={busy} placeholder={reviewOpen === "RETURN" ? "Ví dụ: Bổ sung bản đã ký phê duyệt và cập nhật ngày hiệu lực..." : "Có thể ghi nhận xét ngắn hoặc để trống"} />
           </label>
         </div>
+        {message ? <div className="alert error" role="alert" style={{ margin: "0 28px 16px" }}>{message}</div> : null}
         <div className="modal-footer" style={{ padding: "14px 24px" }}>
           <button type="button" className="button secondary" disabled={busy} onClick={() => setReviewOpen(null)}>Hủy / Đóng</button>
           <button className="button primary" disabled={busy}>{busy ? "Đang xử lý..." : reviewOpen === "RETURN" ? "Trả lại bổ sung" : "Xác nhận hoàn thành"}</button>
@@ -183,6 +186,8 @@ export function TaskWorkflowClient({
       <button type="button" className="button secondary" onClick={() => { setMessage(null); setUploadOpen(true); }} disabled={busy}><Icon name="file-input" size={17} /> Nộp minh chứng</button>
       <button type="button" className="button primary" onClick={() => runWorkflow("SUBMIT")} disabled={busy || evidenceCount < 1}><Icon name="send" size={17} /> {busy ? "Đang gửi..." : "Gửi xác minh"}</button>
     </>;
+  } else if ((operationalStatus === "EVIDENCE_SUBMITTED" || operationalStatus === "VERIFYING") && canVerify && isSelfAssignee && !departmentExecutionId) {
+    controls = <span className="code-pill" title="Người được giao thực hiện không tự xác minh công việc của mình. Người có quyền xác minh khác sẽ xử lý bước này.">Chờ người khác xác minh</span>;
   } else if (operationalStatus === "EVIDENCE_SUBMITTED") {
     controls = canVerify
       ? <button type="button" className="button primary" onClick={() => runWorkflow("BEGIN_VERIFY")} disabled={busy}>{busy ? "Đang cập nhật..." : "Bắt đầu xác minh"}</button>

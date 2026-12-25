@@ -16,13 +16,13 @@ const COLORS: Record<Tone,string> = {
 };
 const TARGET_LINE_COLOR = "#c1571f"; // đã kiểm tra: phân biệt rõ với brand teal (ΔE 28, mù màu ΔE 9.8)
 
-export function TqmDonut({value,label,segments}:{value:number;label:string;segments:{label:string;value:number;tone?:Tone}[]}){
+export function TqmDonut({value,label,segments,unit="%"}:{value:number;label:string;segments:{label:string;value:number;tone?:Tone}[];unit?:string}){
   const sum=segments.reduce((s,x)=>s+Math.max(0,x.value),0);
   // Không vẽ lát giả khi chưa có số liệu: một lát "1" dễ bị đọc nhầm thành 1 hồ sơ.
   if(sum<=0) return <div className="empty-state compact">Chưa có dữ liệu trong phạm vi đang xem.</div>;
   const total=Math.max(1,sum);
   let offset=0;
-  return <div className="tqm-donut-wrap"><div className="tqm-donut" style={{background:`conic-gradient(${segments.map((s)=>{const start=offset;offset+=s.value/total*360;return `${COLORS[s.tone||"brand"]} ${start}deg ${offset}deg`}).join(",")})`}}><div className="tqm-donut-hole"><strong>{value}%</strong><span>{label}</span></div></div><div className="tqm-donut-legend">{segments.map((s,i)=><div key={`${s.label}-${i}`}><i style={{background:COLORS[s.tone||"brand"]}}/><span>{s.label}</span><strong>{s.value}</strong></div>)}</div></div>
+  return <div className="tqm-donut-wrap"><div className="tqm-donut" style={{background:`conic-gradient(${segments.map((s)=>{const start=offset;offset+=s.value/total*360;return `${COLORS[s.tone||"brand"]} ${start}deg ${offset}deg`}).join(",")})`}}><div className="tqm-donut-hole"><strong>{value}{unit}</strong><span>{label}</span></div></div><div className="tqm-donut-legend">{segments.map((s,i)=><div key={`${s.label}-${i}`}><i style={{background:COLORS[s.tone||"brand"]}}/><span>{s.label}</span><strong>{s.value}</strong></div>)}</div></div>
 }
 
 export function TqmHorizontalBars({rows,max}:{rows:{label:string;value:number;tone?:Tone;caption?:string}[];max?:number}){

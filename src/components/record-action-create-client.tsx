@@ -125,11 +125,11 @@ export function RecordActionCreateClient({
     <button className="button" type="button" onClick={() => { setOpen(true); setError(""); setNotice(""); }}>+ Giao công việc</button>
     {open ? <div className="modal-backdrop" role="presentation"><div className="modal-card" role="dialog" aria-modal="true" aria-label="Giao công việc từ hồ sơ">
       <div className="modal-head"><div><strong>Giao công việc</strong><div className="subline">Nguồn: {sourceTitle}</div></div><button className="icon-button" type="button" onClick={() => setOpen(false)}>×</button></div>
-      <form onSubmit={submit}><div className="modal-body form-stack">
+      <form onSubmit={submit} onInvalidCapture={(e) => { const el = e.target as HTMLInputElement; if (el?.validity?.valueMissing) el.setCustomValidity("Vui lòng nhập/chọn mục bắt buộc (*)."); }} onInputCapture={(e) => (e.target as unknown as HTMLInputElement)?.setCustomValidity?.("")} onChangeCapture={(e) => (e.target as unknown as HTMLInputElement)?.setCustomValidity?.("")}><div className="modal-body form-stack">
         {error ? <div className="alert error">{error}</div> : null}
-        {recordType === "FMEA" ? <label>Failure mode cần xử lý<select name="failure_mode_id" required><option value="">Chọn failure mode</option>{failureModes.map((m) => <option key={m.id} value={m.id}>{m.high ? "[Ưu tiên cao] " : ""}{m.label}</option>)}</select></label> : null}
+        {recordType === "FMEA" ? <label>Failure mode cần xử lý *<select name="failure_mode_id" required><option value="">Chọn failure mode</option>{failureModes.map((m) => <option key={m.id} value={m.id}>{m.high ? "[Ưu tiên cao] " : ""}{m.label}</option>)}</select></label> : null}
         {rootCauses.length ? <div className="form-stack" style={{ gap: 7 }}><div style={{ fontSize: 12, fontWeight: 800 }}>Nguyên nhân gốc RCA mà việc khắc phục này xử lý</div><div style={{ display: "grid", gap: 7 }}>{rootCauses.map((root) => <label key={root.id} className="inline-check" style={{ alignItems: "flex-start" }}><input type="checkbox" checked={selectedRootCauseIds.includes(root.id)} onChange={(e) => toggleRootCause(root.id, e.target.checked)} /><span>{root.actionRequired ? "[Cần hành động] " : ""}{root.label}</span></label>)}</div><div className="subline">Có thể chọn nhiều nguyên nhân gốc. Liên kết này được dùng để kiểm tra gate đóng sự cố và truy vết hiệu lực CAPA.</div></div> : null}
-        <label>Nội dung công việc<input name="title" required placeholder="Việc cần thực hiện" /></label>
+        <label>Nội dung công việc *<input name="title" required placeholder="Việc cần thực hiện" /></label>
         <div className="form-grid two">
           <label className="span-2">Giao cho *
             <AssignmentTargetSelect
@@ -149,12 +149,12 @@ export function RecordActionCreateClient({
             <summary className="subline" style={{ cursor: "pointer", fontWeight: 700 }}>Điều chỉnh đơn vị phụ trách</summary>
             <label style={{ marginTop: 8 }}>Khoa/Phòng phụ trách<select name="lead_department_id" value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}><option value="">Chọn khoa/phòng</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.short_name || d.name}</option>)}</select></label>
           </details>
-          <label>Ngày bắt đầu<VnDateInput name="start_date" /></label><label>Hạn hoàn thành<VnDateInput name="due_date" required /></label>
+          <label>Ngày bắt đầu<VnDateInput name="start_date" /></label><label>Hạn hoàn thành *<VnDateInput name="due_date" required /></label>
           <label>Mức ưu tiên<select name="priority" defaultValue="NORMAL"><option value="LOW">Thấp</option><option value="NORMAL">Bình thường</option><option value="HIGH">Cao</option><option value="URGENT">Khẩn</option><option value="CRITICAL">Rất khẩn / trọng yếu</option></select></label>
           {recordType === "CAPA" ? <label>Loại hành động CAPA<select name="capa_action_type" value={capaActionType} onChange={(e) => setCapaActionType(e.target.value)}><option value="CORRECTION">Khắc phục tức thời</option><option value="CORRECTIVE">Khắc phục nguyên nhân</option><option value="PREVENTIVE">Phòng ngừa tái diễn</option><option value="VERIFICATION">Xác minh</option></select></label> : null}
           {recordType === "RISK" ? <label>Biện pháp xử lý rủi ro<select name="risk_treatment_type" defaultValue="REDUCE"><option value="AVOID">Tránh</option><option value="REDUCE">Giảm thiểu</option><option value="TRANSFER">Chuyển giao</option><option value="ACCEPT">Chấp nhận</option><option value="CONTINGENCY">Dự phòng</option></select></label> : null}
         </div>
-        <label>Kết quả mong đợi<textarea name="expected_result" required placeholder="Sản phẩm/kết quả phải có khi hoàn thành" /></label>
+        <label>Kết quả mong đợi *<textarea name="expected_result" required placeholder="Sản phẩm/kết quả phải có khi hoàn thành" /></label>
         <label>Yêu cầu minh chứng / xác minh<textarea name="verification_requirement" placeholder="File, biên bản, ảnh, số liệu hoặc cách kiểm tra kết quả" /></label>
         <label>Hướng dẫn thực hiện<textarea name="description" placeholder="Mô tả thêm nếu cần" /></label>
       </div><div className="modal-footer"><button className="button secondary" type="button" onClick={() => setOpen(false)}>Hủy</button><button className="button" disabled={busy} type="submit">{busy ? "Đang tạo…" : "Tạo & giao việc"}</button></div></form>

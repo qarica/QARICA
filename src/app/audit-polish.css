@@ -47,3 +47,26 @@
  .workspace-app :is(.document-publications-overview,.procurement-overview,.pt-overview,.emr-group-overview) .mobile-collapsible-form:not(.is-open){display:none!important}
 }
 :is(.document-publications-overview,.procurement-overview,.pt-overview,.emr-group-overview) .panel-title p{display:none}
+/* Công văn: khi bấm Cập nhật, sửa được cả trích yếu, cơ quan, số văn bản. */
+.incoming-doc-overview .doc-item-edit-head{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
+@media(max-width:760px){.incoming-doc-overview .doc-item-edit-head{grid-template-columns:minmax(0,1fr)}}
+
+/* Biểu mẫu chi tiết (SMART, mốc PDSA, đánh giá...): nút lưu xuống hàng riêng, không bị ép cạnh nút ghi âm. */
+.workspace-app .domain-detail-grid>button.button{grid-column:1/-1;justify-self:start;width:auto}
+
+/* Hộp thoại trên máy tính: cao vừa nội dung, không còn kéo dài hết màn hình với khoảng trắng lớn bên dưới.
+   Nội dung dài vẫn cuộn trong thân hộp vì hộp bị giới hạn chiều cao tối đa. Điện thoại giữ nguyên dạng tấm trượt. */
+@media(min-width:761px){
+ .modal-backdrop > :is(.modal-card,.domain-create-modal,.lifecycle-modal-card,[data-modal-root]){height:auto!important}
+ .modal-backdrop > .modal-card > .modal-body,
+ .modal-backdrop > .domain-create-modal > .domain-create-grid,
+ .modal-backdrop > .lifecycle-modal-card > .lifecycle-modal-body,
+ .modal-backdrop > [data-modal-root] > .modal-body,
+ .modal-backdrop > .modal-card > form > .domain-create-grid,
+ .modal-backdrop > .modal-card > form > .modal-body,
+ .modal-backdrop > [data-modal-root] > form > .modal-body{height:auto!important}
+}
+
+/* Tổng hợp BHYT: ô chọn số ngày nằm gọn trong dòng nhãn "Sắp đến hạn (trong … ngày)" */
+.workspace-app .tc-kpi>span .tc-select{display:inline-block;width:auto!important;min-width:0!important;max-width:64px!important;height:24px!important;min-height:0!important;padding:0 18px 0 6px!important;margin:0 3px;font-size:12px!important;vertical-align:baseline}
+

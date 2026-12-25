@@ -24,6 +24,12 @@ import { createClient } from "@/lib/supabase/server";
 
 const STANDARD_PRINT_TYPES = new Set(["FINDING", "CAPA", "RISK", "AUDIT"]);
 const SHARED_DOMAIN_TYPES = new Set(["INCIDENT", "CAPA", "RISK", "FMEA", "INDICATOR_MEASUREMENT", "IMPROVEMENT_PROPOSAL", "IMPROVEMENT_PROJECT"]);
+const RECORD_TYPE_LABEL: Record<string, string> = {
+  INCIDENT: "Sự cố", CAPA: "CAPA", RISK: "Rủi ro", FMEA: "FMEA", AUDIT: "Audit", INSPECTION: "Kiểm tra",
+  FINDING: "Điểm chưa đạt", FEEDBACK: "Phản ánh", ASSESSMENT: "Đánh giá", EXTERNAL_ASSESSMENT: "Đánh giá ngoài",
+  INDICATOR_MEASUREMENT: "Đo lường chỉ số", MONITORING: "Giám sát", SAFETY_ALERT: "Cảnh báo an toàn",
+  IMPROVEMENT_PROPOSAL: "Đề xuất cải tiến", IMPROVEMENT_PROJECT: "Đề án cải tiến", ACTION: "Công việc", PROGRAM: "Kế hoạch",
+};
 const RECORD_TYPE_ICON: Record<string, string> = {
   INCIDENT: "shield-alert", CAPA: "workflow", RISK: "triangle-alert", FMEA: "workflow",
   AUDIT: "search-check", INSPECTION: "clipboard-search", FINDING: "circle-alert", FEEDBACK: "message-circle-warning",
@@ -93,7 +99,7 @@ export async function DomainRecordPage({ id, moduleTitle, listHref, permissions 
   const nextSteps = suggestNextSteps(nextStepInput);
 
   const meta = <section className="panel detail-grid domain-record-meta">
-    <div><span>Loại hồ sơ</span><strong>{record.record_type}</strong></div><div><span>Trạng thái Registry</span><StatusBadge status={record.lifecycle_status} /></div>
+    <div><span>Loại hồ sơ</span><strong>{RECORD_TYPE_LABEL[record.record_type] || record.record_type}</strong></div><div><span>Trạng thái hồ sơ</span><StatusBadge status={record.lifecycle_status} /></div>
     <div><span>Đơn vị phụ trách</span><strong>{department?.short_name || department?.name || "-"}</strong></div><div><span>Người phụ trách</span><strong>{owner?.full_name || owner?.email || "Chưa gán"}</strong></div>
     <div><span>Tạo lúc</span><strong>{formatDateTime(record.created_at)}</strong></div><div><span>Cập nhật</span><strong>{formatDateTime(record.updated_at)}</strong></div>
     {record.closed_at ? <div><span>Đóng lúc</span><strong>{formatDateTime(record.closed_at)}</strong></div> : null}

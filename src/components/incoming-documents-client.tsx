@@ -286,6 +286,7 @@ export function IncomingDocumentsClient({
     setDocumentType("");
     setDueDate("");
     setAttachFile(null);
+    setShowIntake(false);
   }
 
   async function viewFile(doc: Doc) {
@@ -382,6 +383,9 @@ export function IncomingDocumentsClient({
   function startEdit(doc: Doc) {
     setEditingId(doc.id);
     setEditDraft({
+      summary: doc.summary || "",
+      issuing_authority: doc.issuing_authority || "",
+      document_no: doc.document_no || "",
       director_note: doc.director_note || "",
       department_id: doc.department_id || "",
       deployed_at: doc.deployed_at || "",
@@ -428,7 +432,6 @@ export function IncomingDocumentsClient({
           <div className="panel-title">
             <div>
               <h2>Tiếp nhận công văn mới</h2>
-              <p>Ghi nhận công văn đến từ SYT, cơ quan khác, thư tay hoặc email.</p>
             </div>
           </div>
           <button type="button" className="button secondary doc-intake-toggle" aria-expanded={showIntake} onClick={() => setShowIntake((v) => !v)}>{showIntake ? "Thu gọn biểu mẫu" : "+ Tiếp nhận công văn"}</button>
@@ -532,6 +535,13 @@ export function IncomingDocumentsClient({
                 {detailOpen ? (
                   <div className="doc-item-detail">
                     {suggestForDocument(doc.summary).length ? <div className="doc-item-suggest">{suggestForDocument(doc.summary).map((x) => <span className="chip" key={x.key}>💡 {x.label}</span>)}</div> : null}
+                    {editingId === doc.id ? (
+                      <div className="doc-item-edit-head">
+                        <label className="doc-task-field">Trích yếu nội dung<input className="input" value={String(editDraft.summary ?? "")} onChange={(e) => setEditDraft((v) => ({ ...v, summary: e.target.value }))} /></label>
+                        <label className="doc-task-field">Cơ quan ban hành<input className="input" value={String(editDraft.issuing_authority ?? "")} onChange={(e) => setEditDraft((v) => ({ ...v, issuing_authority: e.target.value }))} /></label>
+                        <label className="doc-task-field">Số văn bản<input className="input" value={String(editDraft.document_no ?? "")} onChange={(e) => setEditDraft((v) => ({ ...v, document_no: e.target.value }))} /></label>
+                      </div>
+                    ) : null}
                     <div className="doc-item-fields">
                       {["note", "dept", "due", "file", "tasks", "actions"].filter((k) => columns.some((c) => c.key === k)).map((k) => (
                         <div className="doc-item-field" key={k}>

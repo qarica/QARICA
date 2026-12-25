@@ -72,11 +72,26 @@ export async function GET(request: Request) {
   if (ctx.scope.all) summary = await ctx.admin.rpc("qlcl_bhyt_review_summary_v1", { p_organization_id: ctx.organizationId });
   else {
     let open = 0, highOpen = 0, amountOpen = 0, amountRejected = 0;
+    // Giống RPC toàn viện: lô "Bệnh viện tự kiểm tra" và "BHXH gửi trước" không cộng vào tiền.
+    const rowsForSummary: any[] = [];
     for (let from = 0; ; from += 1000) {
-      const { data: part, error: e3 } = await applyFindingFilters(ctx.admin.from("bhyt_review_findings").select("status,risk_level,amount_at_risk"), ctx.organizationId, new URLSearchParams(), todayStr, ctx.scope).order("id").range(from, from + 999);
+      const { data: part, error: e3 } = await applyFindingFilters(ctx.admin.from("bhyt_review_findings").select("status,risk_level,amount_at_risk,batch_id"), ctx.organizationId, new URLSearchParams(), todayStr, ctx.scope).order("id").range(from, from + 999);
       if (e3) return NextResponse.json({ error: e3.message }, { status: 400 });
-      for (const r of (part ?? []) as any[]) { if (r.status === "OPEN") { open++; if (r.risk_level === "HIGH") highOpen++; } if (r.status === "OPEN" || r.status === "EXPLAINED") amountOpen += r.amount_at_risk ?? 0; if (r.status === "REJECTED") amountRejected += r.amount_at_risk ?? 0; }
+      rowsForSummary.push(...((part ?? []) as any[]));
       if ((part ?? []).length < 1000) break;
+    }
+    const noMoneyBatch = new Set<string>();
+    const batchIds = [...new Set(rowsForSummary.map((r) => r.batch_id).filter(Boolean))] as string[];
+    for (let i = 0; i < batchIds.length; i += 200) {
+      const { data: bs, error: eb } = await ctx.admin.from("bhyt_import_batches").select("id,kind").eq("organization_id", ctx.organizationId).in("id", batchIds.slice(i, i + 200));
+      if (eb) return NextResponse.json({ error: eb.message }, { status: 400 });
+      for (const b of (bs ?? []) as any[]) if (b.kind === "SELF_CHECK" || b.kind === "PRE_NOTICE") noMoneyBatch.add(b.id);
+    }
+    for (const r of rowsForSummary) {
+      if (r.status === "OPEN") { open++; if (r.risk_level === "HIGH") highOpen++; }
+      const countsMoney = !(r.batch_id && noMoneyBatch.has(r.batch_id));
+      if (countsMoney && (r.status === "OPEN" || r.status === "EXPLAINED")) amountOpen += r.amount_at_risk ?? 0;
+      if (countsMoney && r.status === "REJECTED") amountRejected += r.amount_at_risk ?? 0;
     }
     summary = { data: { open, high_open: highOpen, amount_open: amountOpen, amount_rejected: amountRejected, by_issue: null, by_department: null }, error: null };
   }
