@@ -23,3 +23,11 @@ describe("đầu trang gọn 25/12", () => {
     expect(exp).toContain("hasOwnExport");
   });
 });
+
+describe("logo chữ Q xanh dương dùng tên file mới để máy đã lưu logo cá tải lại", () => {
+  it("thanh bên, thanh trên, đăng nhập dùng qarica-q-xanh.svg", () => {
+    for (const f of ["src/components/app-shell.tsx", "src/components/login-form.tsx", "src/app/login/page.tsx"]) {
+      expect(readFileSync(f, "utf8")).toContain("/brand/qarica-q-xanh.svg");
+    }
+  });
+});
