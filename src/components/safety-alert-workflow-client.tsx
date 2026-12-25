@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { DictationTextarea } from "@/components/dictation-textarea";
 
@@ -15,7 +15,7 @@ function localDateTimeValue(value: string | null) {
 }
 
 export function SafetyAlertWorkflowClient({ recordId, status, canEdit, canPublish, contentReady, evidence, expiresAt }: { recordId: string; status: string; canEdit: boolean; canPublish: boolean; contentReady: boolean; evidence: number; expiresAt: string | null }) {
-  const router = useRouter();
+  const router = useRouter();const [refreshing, startRefresh] = useTransition();
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -54,7 +54,7 @@ export function SafetyAlertWorkflowClient({ recordId, status, canEdit, canPublis
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Không xử lý được cảnh báo.");
       setNotice(result.message || "Đã cập nhật cảnh báo.");
-      router.refresh();
+      startRefresh(() => router.refresh());
       await loadContent();
     } catch (value) {
       setError(value instanceof Error ? value.message : "Không xử lý được cảnh báo.");
@@ -69,7 +69,7 @@ export function SafetyAlertWorkflowClient({ recordId, status, canEdit, canPublis
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Không lưu được nội dung nháp.");
       setNotice(result.message || "Đã lưu nội dung nháp.");
-      router.refresh();
+      startRefresh(() => router.refresh());
     } catch (value) {
       setError(value instanceof Error ? value.message : "Không lưu được nội dung nháp.");
     } finally { setBusy(false); }
@@ -82,7 +82,7 @@ export function SafetyAlertWorkflowClient({ recordId, status, canEdit, canPublis
     <div className="panel-title"><div><h2>Safety Alert Workflow</h2><p>Soạn bài học → rà soát → phát hành → hết hiệu lực; nguồn và quyết định được lưu nhật ký thay đổi.</p></div><strong>{LABEL[status] || status}</strong></div>
     <div style={{ padding: "0 18px 18px", display: "grid", gap: 12 }}>
       {error ? <div className="alert error">{error}</div> : null}
-      {notice ? <div className="alert success">{notice}</div> : null}
+      {notice ? <div className="alert success">{notice}{refreshing?" Đang cập nhật trang...":""}</div> : null}
       <div className="domain-metrics">
         <div><strong>{status === "DRAFT" ? (draftReady ? "Đủ" : "Thiếu") : (contentReady ? "Đủ" : "Thiếu")}</strong><span>Nội dung cốt lõi</span></div>
         <div><strong>{evidence}</strong><span>Nguồn/minh chứng rà soát</span></div>
@@ -95,14 +95,14 @@ export function SafetyAlertWorkflowClient({ recordId, status, canEdit, canPublis
         <label className="wide">Bài học an toàn *<DictationTextarea rows={4} value={lesson} onValueChange={setLesson} placeholder="Điều hệ thống cần ghi nhớ từ sự việc hoặc nguy cơ." /></label>
         <label className="wide">Khuyến nghị áp dụng *<DictationTextarea rows={4} value={recommendation} onValueChange={setRecommendation} placeholder="Hành động/biện pháp phòng ngừa cụ thể cho các đơn vị liên quan." /></label>
         <label>Hết hiệu lực / rà soát lại<input type="datetime-local" value={expires} onChange={(e) => setExpires(e.target.value)} /></label>
-        <button className="button secondary" disabled={busy || loading}>Lưu nội dung nháp</button>
+        <button className="button secondary" disabled={busy||refreshing || loading}>Lưu nội dung nháp</button>
       </form> : null}
 
-      {status === "DRAFT" && canEdit ? <button className="button primary" disabled={busy || loading || !draftReady} onClick={() => void run("SUBMIT_REVIEW")}>Gửi rà soát nội dung</button> : null}
-      {status === "REVIEWING" && canPublish ? <><button className="button primary" disabled={busy || evidence < 1} onClick={() => openReview("PUBLISH")}>Phát hành cảnh báo</button><button className="button secondary" disabled={busy} onClick={() => openReview("RETURN")}>Trả lại chỉnh sửa</button></> : null}
+      {status === "DRAFT" && canEdit ? <button className="button primary" disabled={busy||refreshing || loading || !draftReady} onClick={() => void run("SUBMIT_REVIEW")}>Gửi rà soát nội dung</button> : null}
+      {status === "REVIEWING" && canPublish ? <><button className="button primary" disabled={busy||refreshing || evidence < 1} onClick={() => openReview("PUBLISH")}>Phát hành cảnh báo</button><button className="button secondary" disabled={busy||refreshing} onClick={() => openReview("RETURN")}>Trả lại chỉnh sửa</button></> : null}
       {status === "REVIEWING" && canPublish && evidence < 1 ? <p style={{ margin: "6px 0 0", fontSize: 12.5, color: "var(--muted,#64748b)" }}>Cần đính ít nhất 1 minh chứng (nút “+ Minh chứng” bên dưới) trước khi phát hành.</p> : null}
-      {status === "PUBLISHED" && canPublish ? <button className="button secondary" disabled={busy} onClick={() => openReview("ARCHIVE")}>Lưu hết hiệu lực</button> : null}
-      {reviewAction ? <div className="page-stack"><label>{reviewAction === "PUBLISH" ? "Kết luận phê duyệt phát hành" : reviewAction === "RETURN" ? "Lý do trả lại chỉnh sửa" : "Lý do lưu hết hiệu lực/thay thế"} *<DictationTextarea rows={3} value={reviewNote} onValueChange={setReviewNote} disabled={busy} /></label><div style={{display:"flex",gap:8,justifyContent:"flex-end"}}><button type="button" className="button secondary" disabled={busy} onClick={() => { setReviewAction(null); setReviewNote(""); }}>Hủy</button><button type="button" className="button primary" disabled={busy || !reviewNote.trim()} onClick={() => void run(reviewAction, reviewNote.trim())}>Xác nhận</button></div></div> : null}
+      {status === "PUBLISHED" && canPublish ? <button className="button secondary" disabled={busy||refreshing} onClick={() => openReview("ARCHIVE")}>Lưu hết hiệu lực</button> : null}
+      {reviewAction ? <div className="page-stack"><label>{reviewAction === "PUBLISH" ? "Kết luận phê duyệt phát hành" : reviewAction === "RETURN" ? "Lý do trả lại chỉnh sửa" : "Lý do lưu hết hiệu lực/thay thế"} *<DictationTextarea rows={3} value={reviewNote} onValueChange={setReviewNote} disabled={busy||refreshing} /></label><div style={{display:"flex",gap:8,justifyContent:"flex-end"}}><button type="button" className="button secondary" disabled={busy||refreshing} onClick={() => { setReviewAction(null); setReviewNote(""); }}>Hủy</button><button type="button" className="button primary" disabled={busy||refreshing || !reviewNote.trim()} onClick={() => void run(reviewAction, reviewNote.trim())}>Xác nhận</button></div></div> : null}
     </div>
   </section>;
 }

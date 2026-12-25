@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { FormEvent, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { DictationTextarea } from "@/components/dictation-textarea";
 
@@ -33,7 +33,7 @@ export function FeedbackWorkflowClient({
   incident?: { href: string; code: string } | null;
   canConvert?: boolean;
 }) {
-  const router = useRouter();
+  const router = useRouter();const [refreshing, startRefresh] = useTransition();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -72,7 +72,7 @@ export function FeedbackWorkflowClient({
       setDraftAction(null);
       setComment("");
       setDueDate("");
-      router.refresh();
+      startRefresh(() => router.refresh());
     } catch (value) {
       setError(value instanceof Error ? value.message : "Không xử lý được phản ánh.");
     } finally {
@@ -116,7 +116,7 @@ export function FeedbackWorkflowClient({
 
       <div className="feedback-body">
         {error ? <div className="alert error">{error}</div> : null}
-        {notice ? <div className="alert success">{notice}</div> : null}
+        {notice ? <div className="alert success">{notice}{refreshing?" Đang cập nhật trang...":""}</div> : null}
 
         <div className="domain-metrics">
           <div><strong>{evidence}</strong><span>Minh chứng xác minh/phản hồi</span></div>
@@ -137,30 +137,30 @@ export function FeedbackWorkflowClient({
 
         <div className="feedback-actions">
           {canManage && canConvert && !incident && status !== "CLOSED" ? (
-            <button className="button secondary" disabled={busy} onClick={() => openDraft("CONVERT_TO_INCIDENT")}>Chuyển thành sự cố</button>
+            <button className="button secondary" disabled={busy||refreshing} onClick={() => openDraft("CONVERT_TO_INCIDENT")}>Chuyển thành sự cố</button>
           ) : null}
 
           {canManage && status === "RECEIVED" ? (
-            <button className="button primary" disabled={busy} onClick={() => openDraft("TRIAGE")}>Phân loại phản ánh</button>
+            <button className="button primary" disabled={busy||refreshing} onClick={() => openDraft("TRIAGE")}>Phân loại phản ánh</button>
           ) : null}
 
           {canManage && status === "TRIAGED" ? (
-            <button className="button primary" disabled={busy} onClick={() => void run("START_COORDINATION")}>Chuyển phối hợp xác minh</button>
+            <button className="button primary" disabled={busy||refreshing} onClick={() => void run("START_COORDINATION")}>Chuyển phối hợp xác minh</button>
           ) : null}
 
           {canManage && ["TRIAGED", "COORDINATING"].includes(status) && !finding ? (
-            <button className="button secondary" disabled={busy} onClick={() => openDraft("CREATE_FINDING")}>Tạo điểm chưa đạt hệ thống</button>
+            <button className="button secondary" disabled={busy||refreshing} onClick={() => openDraft("CREATE_FINDING")}>Tạo điểm chưa đạt hệ thống</button>
           ) : null}
 
           {canManage && ["TRIAGED", "COORDINATING"].includes(status) ? (
-            <button className="button primary" disabled={busy || evidence < 1} onClick={() => openDraft("MARK_RESPONDED")}>Xác nhận đã phản hồi</button>
+            <button className="button primary" disabled={busy||refreshing || evidence < 1} onClick={() => openDraft("MARK_RESPONDED")}>Xác nhận đã phản hồi</button>
           ) : null}
           {canManage && ["TRIAGED", "COORDINATING"].includes(status) && evidence < 1 ? (
             <p style={{ flexBasis: "100%", margin: "4px 0 0", fontSize: 12.5, color: "var(--muted,#64748b)" }}>Cần đính ít nhất 1 minh chứng xác minh/phản hồi (nút “+ Minh chứng” bên dưới) trước khi xác nhận đã phản hồi.</p>
           ) : null}
 
           {canManage && status === "RESPONDED" ? (
-            <button className="button primary" disabled={busy} onClick={() => openDraft("CLOSE")}>Đóng phản ánh</button>
+            <button className="button primary" disabled={busy||refreshing} onClick={() => openDraft("CLOSE")}>Đóng phản ánh</button>
           ) : null}
         </div>
 
@@ -172,7 +172,7 @@ export function FeedbackWorkflowClient({
                 rows={4}
                 value={comment}
                 onValueChange={setComment}
-                disabled={busy}
+                disabled={busy||refreshing}
                 placeholder="Ghi nội dung đã xác minh hoặc trao đổi thực tế; có thể dùng nhập bằng giọng nói rồi kiểm tra lại trước khi lưu."
               />
             </label>
@@ -180,13 +180,13 @@ export function FeedbackWorkflowClient({
             {draftAction === "CREATE_FINDING" ? (
               <label>
                 Hạn khắc phục *
-                <VnDateInput value={dueDate} disabled={busy} onChange={(event) => setDueDate(event.target.value)} />
+                <VnDateInput value={dueDate} disabled={busy||refreshing} onChange={(event) => setDueDate(event.target.value)} />
               </label>
             ) : null}
 
             <div className="feedback-draft-actions">
-              <button type="button" className="button secondary" disabled={busy} onClick={closeDraft}>Hủy</button>
-              <button className="button primary" disabled={busy || !comment.trim() || (draftAction === "CREATE_FINDING" && !dueDate)}>
+              <button type="button" className="button secondary" disabled={busy||refreshing} onClick={closeDraft}>Hủy</button>
+              <button className="button primary" disabled={busy||refreshing || !comment.trim() || (draftAction === "CREATE_FINDING" && !dueDate)}>
                 {busy ? "Đang xử lý..." : "Xác nhận"}
               </button>
             </div>

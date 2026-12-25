@@ -14,7 +14,7 @@ describe("hoàn tất điều tra sự cố", () => {
     const client = readFileSync("src/components/incident-workflow-client.tsx", "utf8");
     expect(client).toContain("const rcaGateReady=!rcaRequired||(rcaReady&&factorCount>=1);");
     expect(client).toContain("onSavedCountChange={setFactorCount}");
-    expect(client).toContain("disabled={busy||!rcaGateReady||!conclusion.trim()}");
+    expect(client).toContain("disabled={busy||refreshing||!rcaGateReady||!conclusion.trim()}");
   });
 
   it("người tạo CAPA thấy nút phê duyệt bị khóa kèm lý do", () => {
