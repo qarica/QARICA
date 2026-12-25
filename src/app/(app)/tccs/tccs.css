@@ -433,3 +433,9 @@
 .tw-sum .tw-row{flex-wrap:wrap;row-gap:10px}
 .tw-sum .tw-n{white-space:nowrap}
 .tw-sum .tw-ring{flex:0 0 auto}
+/* Điện thoại: thanh chức năng và lọc phần thành một hàng vuốt ngang, để nội dung lên ngay màn đầu. */
+@media (max-width:760px){
+  .tw-side .tw-nav,.tw-side .tw-parts{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+  .tw-side .tw-nav>button,.tw-side .tw-parts>button{flex:0 0 auto;white-space:nowrap}
+  .tw-side .tw-parts-hd{flex:0 0 auto}
+}
