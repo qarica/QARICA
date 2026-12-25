@@ -71,7 +71,7 @@ describe("ghi chú + đề xuất khắc phục trong một ô note", () => {
 
 describe("TCCS workspace wiring", () => {
   it("lối vào menu trỏ /assessments/tccs và trang đó chuyển sang /tccs toàn màn hình", () => {
-    expect(readFileSync("src/lib/workspace-navigation.ts", "utf8")).toContain('href: "/assessments/tccs"');
+    expect(readFileSync("src/lib/workspace-navigation.ts", "utf8")).toContain('href: "/tccs"');
     expect(readFileSync("src/app/(app)/assessments/tccs/page.tsx", "utf8")).toContain('redirect("/tccs")');
     expect(existsSync("src/app/(app)/tccs/[id]/page.tsx")).toBe(true);
   });
@@ -137,6 +137,9 @@ describe("TCCS workspace wiring", () => {
     expect(css).toMatch(/\.tw\{[^}]*--tw-blue:var\(--brand/);
     expect(css).toContain("var(--umc-r");
     expect(css).toMatch(/\.tw \.tw-top \.tw-select\{width:auto/);
+    // Lối vào các bộ khác ngay trên màn đánh giá; tab menu trỏ thẳng /tccs để thanh tab của khu Đánh giá luôn hiện
+    expect(readFileSync("src/components/tccs/tccs-workspace.tsx", "utf8")).toContain('aria-label="Bộ tiêu chí"');
+    expect(readFileSync("src/lib/tccs-workspace-data.ts", "utf8")).toMatch(/"83TC-BYT"[\s\S]*"BV2\.0-2026"[\s\S]*"48TC-KSK-SYT"[\s\S]*"KSNK-LAO-2026"/);
     const ui = readFileSync("src/components/tccs/tccs-workspace.tsx", "utf8");
     expect(ui).not.toContain(`className="tw-brand"`);
     expect(ui).toContain("/capa`");
