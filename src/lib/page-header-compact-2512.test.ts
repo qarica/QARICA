@@ -122,3 +122,11 @@ describe("đồng bộ một kiểu cho mọi màn hình (anh: style chưa đồ
     expect(ui).toContain(":is(.kpis,.kpi-grid,.ttbyt-kpis):has(> .kpi-tile)");
   });
 });
+
+describe("đầu khối khung chấm tiêu chí trắng, không chấm tròn", () => {
+  it("tw-card-hd nền trắng và bỏ chấm", () => {
+    const ui = readFileSync("src/app/compact-ui.css", "utf8");
+    expect(ui).toContain(".workspace-app main .tw-card>.tw-card-hd{background:#fff!important");
+    expect(ui).toContain(".workspace-app main .tw-card>.tw-card-hd::before{display:none!important}");
+  });
+});
