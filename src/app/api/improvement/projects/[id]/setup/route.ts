@@ -74,11 +74,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
 function actionMessage(action: string) {
   if (action === "ADD_OBJECTIVE") return "Đã thêm mục tiêu SMART.";
-  if (action === "UPDATE_OBJECTIVE") return "Đã cập nhật mục tiêu SMART và ghi audit trail.";
-  if (action === "DELETE_OBJECTIVE") return "Đã xóa mục tiêu SMART nháp và ghi audit trail.";
-  if (action === "ADD_MILESTONE") return "Đã thêm milestone PDSA.";
-  if (action === "UPDATE_MILESTONE") return "Đã cập nhật milestone PDSA và ghi audit trail.";
-  if (action === "DELETE_MILESTONE") return "Đã xóa milestone PDSA nháp và ghi audit trail.";
+  if (action === "UPDATE_OBJECTIVE") return "Đã cập nhật mục tiêu SMART và ghi nhật ký thay đổi.";
+  if (action === "DELETE_OBJECTIVE") return "Đã xóa mục tiêu SMART nháp và ghi nhật ký thay đổi.";
+  if (action === "ADD_MILESTONE") return "Đã thêm mốc PDSA.";
+  if (action === "UPDATE_MILESTONE") return "Đã cập nhật mốc PDSA và ghi nhật ký thay đổi.";
+  if (action === "DELETE_MILESTONE") return "Đã xóa mốc PDSA nháp và ghi nhật ký thay đổi.";
   return "Đã cập nhật SMART/PDSA.";
 }
 

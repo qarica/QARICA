@@ -63,3 +63,6 @@
 /* Công văn: khi bấm Cập nhật, sửa được cả trích yếu, cơ quan, số văn bản. */
 .incoming-doc-overview .doc-item-edit-head{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
 @media(max-width:760px){.incoming-doc-overview .doc-item-edit-head{grid-template-columns:minmax(0,1fr)}}
+
+/* Biểu mẫu chi tiết (SMART, mốc PDSA, đánh giá...): nút lưu xuống hàng riêng, không bị ép cạnh nút ghi âm. */
+.workspace-app .domain-detail-grid>button.button{grid-column:1/-1;justify-self:start;width:auto}

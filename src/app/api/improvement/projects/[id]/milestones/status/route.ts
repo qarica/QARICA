@@ -66,7 +66,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { error: updateError } = await admin.from("project_milestones").update(patch).eq("id", milestoneId).eq("project_id", project.id);
   if (updateError) return NextResponse.json({ error: updateError.message }, { status: 400 });
 
-  const actionReason = reason || (action === "START" ? "Bắt đầu thực hiện milestone PDSA." : "Xác nhận hoàn thành milestone PDSA.");
+  const actionReason = reason || (action === "START" ? "Bắt đầu thực hiện mốc PDSA." : "Xác nhận hoàn thành mốc PDSA.");
   const { error: auditError } = await admin.from("audit_logs").insert({
     actor_user_id: auth.user.id,
     record_id: recordId,
@@ -84,9 +84,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
 
   const message = action === "START"
-    ? "Đã bắt đầu milestone PDSA."
+    ? "Đã bắt đầu mốc PDSA."
     : action === "COMPLETE"
-      ? "Đã hoàn thành milestone PDSA."
+      ? "Đã hoàn thành mốc PDSA."
       : action === "RESET"
         ? "Đã hoàn milestone về trạng thái Dự kiến để chỉnh sửa/thực hiện lại."
         : "Đã mở lại milestone để thực hiện lại.";
