@@ -106,10 +106,3 @@
 @media (max-width:900px){
   .workspace-app main :has(> .page-header.qarica-title-in-topbar:has(.page-actions) + .cw-bar){display:block!important}
 }
-
-/* Thanh bên trên điện thoại (menu kéo ra): sóng nước đè lên chữ menu cuối danh sách, nên bỏ sóng ở đây.
-   Máy tính giữ sóng nhưng nhạt hơn để chữ menu luôn đọc rõ. */
-.workspace-app .sidebar::before,.workspace-app .sidebar:before{opacity:.5!important}
-@media (max-width:900px){
-  .workspace-app .sidebar::before,.workspace-app .sidebar:before{display:none!important}
-}
