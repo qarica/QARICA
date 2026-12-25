@@ -89,3 +89,55 @@
   .workspace-app :is(.incident-registry-toolbar,.risk-filter) select{min-width:0!important;width:100%!important}
   .workspace-app .qarica-kind-filter{margin:0}
 }
+
+/* ===== Gọn và phẳng hơn (anh: "vẫn còn thưa và xấu", để em tự quyết, 25/12/2026). Chỉ đổi hình thức. ===== */
+/* Khối: bỏ dải màu tiêu đề và chấm tròn; tiêu đề chữ đậm vừa trên nền trắng, kẻ mảnh bên dưới. */
+.workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head){background:#fff!important;padding:10px 14px!important;border-bottom:1px solid #eef2f7!important;min-height:0!important}
+.workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head)::before{display:none!important}
+.workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head) :is(h2,h3){color:#0f172a!important;font-size:14.5px!important;font-weight:700!important}
+.workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head) p,.workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head)>span{color:#64748b!important;font-size:12px!important}
+.workspace-app .panel{box-shadow:0 1px 2px rgba(15,23,42,.04)!important;border-color:#e5eaf1!important;border-radius:12px!important}
+.workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head){border-radius:12px 12px 0 0!important}
+/* Bảng: không lồng khung thứ hai trong khối, tiêu đề cột trắng chữ xám nhỏ, kẻ dòng liền mảnh, bỏ chấm tròn ở mép dòng. */
+.workspace-app .panel>.table-wrap,.workspace-app .work-section>.table-wrap{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.workspace-app .table-wrap>table tbody tr>td:first-child::before,.workspace-app .table-wrap>table tbody tr>td:last-child::after{display:none!important}
+.workspace-app table thead th{background:#fff!important;color:#64748b!important;font-size:11px!important;font-weight:700!important;letter-spacing:.03em!important;border-bottom:1px solid #e5eaf1!important;padding-top:8px!important;padding-bottom:8px!important}
+.workspace-app table:not(.umc-cards) tbody td{border-bottom:1px solid #f1f4f8!important;font-size:13px}
+.workspace-app table:not(.umc-cards) tbody tr:hover>td{background:#f8fafc}
+.workspace-app .table-wrap :is(th,td){padding-top:8px;padding-bottom:8px}
+/* Ô nhập, ô chọn, nút thấp hơn (máy tính); điện thoại giữ cỡ dễ bấm. */
+@media (min-width:761px){
+  .workspace-app main :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select){min-height:36px!important;padding-top:6px;padding-bottom:6px;border-width:1px}
+  .workspace-app main .button{min-height:34px}
+}
+@media (max-width:760px){.workspace-app main :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select){min-height:40px!important}}
+/* Dải số: số cùng một màu đậm; chỉ ô cảnh báo (đỏ) giữ màu đỏ. Không còn nhiều màu. */
+.workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile .kpi-tile-value{color:#0f172a!important}
+.workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile.tone-red .kpi-tile-value,.workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile.urgent .kpi-tile-value{color:#b42318!important}
+.workspace-app .emr-command .emr-kpis > .emr-kpi strong{color:#0f172a!important}
+.workspace-app main :is(.kpis,.kpi-grid):has(> .kpi-tile),.workspace-app .emr-command .emr-kpis,.workspace-app main .tc-kpis{border-color:#e5eaf1!important}
+.workspace-app .emr-command .emr-kpis > .emr-kpi{border-top:0!important}
+.workspace-app .emr-command .emr-kpis > .emr-kpi::before{display:none!important}
+/* Thanh tab luồng việc: bỏ nền xám kéo dài; tab gạch chân, đang mở chữ màu chủ đạo. */
+.workspace-app .cw-bar .cw-tabs{background:transparent!important;padding:0!important;gap:4px!important;border-bottom:1px solid #e5eaf1;border-radius:0!important}
+.workspace-app .cw-bar .cw-tabs a{border-radius:0!important;padding:8px 10px!important;box-shadow:none!important;background:transparent!important;border-bottom:2px solid transparent;margin-bottom:-1px;font-size:13px!important}
+.workspace-app .cw-bar .cw-tabs a.active{color:var(--brand,#1D4ED8)!important;border-bottom-color:var(--brand,#1D4ED8)}
+.workspace-app .cw-bar .cw-tabs a:hover{color:#0f172a}
+.workspace-app .cw-bar .cw-tabs a.active .cw-count{background:#eff4ff!important;color:var(--brand,#1D4ED8)!important}
+.workspace-app .cw-bar .cw-more>summary{padding:8px 10px!important;border-radius:0!important;font-size:13px!important}
+.workspace-app .module-tabs{background:transparent!important;padding:0!important;border:0!important;border-bottom:1px solid #e5eaf1!important;border-radius:0!important;box-shadow:none!important;gap:4px!important}
+.workspace-app .module-tabs>a{border-radius:0!important;background:transparent!important;box-shadow:none!important;border-bottom:2px solid transparent!important;margin-bottom:-1px;padding:8px 10px!important}
+.workspace-app .module-tabs>a:is(.active,[aria-current=page]){color:var(--brand,#1D4ED8)!important;border-bottom-color:var(--brand,#1D4ED8)!important}
+.workspace-app .module-tabs>a>:is(.step,.num,small){display:none}
+@media (max-width:760px){
+  .workspace-app :is(.cw-bar .cw-tabs,.module-tabs){scrollbar-width:none}
+  .workspace-app :is(.cw-bar .cw-tabs,.module-tabs)::-webkit-scrollbar{display:none}
+}
+/* Danh mục kỹ thuật: nút chọn Phụ lục thành nhóm nút nhỏ, không nằm trong khung trắng riêng. */
+.workspace-app .technique-catalog [role=tablist][aria-label="Chọn phụ lục xem"]{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;gap:6px!important}
+.workspace-app .technique-catalog [role=tablist][aria-label="Chọn phụ lục xem"] [role=tab]{min-height:32px!important;padding:5px 12px!important;font-size:12.5px!important;border-radius:8px!important}
+.workspace-app .technique-catalog .tc-gap-bar{padding:8px 0 0!important}
+.workspace-app :is(.module-tabs>a,.cw-bar .cw-tabs a){border-left:0!important;border-right:0!important}
+.workspace-app :is(.module-tabs>a,.cw-bar .cw-tabs a)::before,.workspace-app :is(.module-tabs>a,.cw-bar .cw-tabs a)::after{display:none!important}
+.workspace-app .cw-bar .cw-tabs .cw-step{display:none!important}
+.workspace-app .technique-catalog .toolbar:has(> [role=tablist][aria-label="Chọn phụ lục xem"]){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important}

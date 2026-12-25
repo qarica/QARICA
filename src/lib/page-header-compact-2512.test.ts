@@ -90,3 +90,17 @@ describe("thu gọn khoảng trống (anh: tự xem hết đi, 25/12)", () => {
     expect(ui).toContain("grid-template-columns:repeat(2,minmax(0,1fr))!important");
   });
 });
+
+describe("gọn và phẳng (anh để em tự quyết, 25/12)", () => {
+  const ui = readFileSync("src/app/compact-ui.css", "utf8");
+  it("khối nền trắng, bảng phẳng, số một màu, tab gạch chân; Loại hồ sơ cùng hàng thanh tab", () => {
+    expect(ui).toContain("::before{display:none!important}");
+    expect(ui).toContain(".workspace-app table thead th{background:#fff!important");
+    expect(ui).toContain(".kpi-tile .kpi-tile-value{color:#0f172a!important}");
+    expect(ui).toContain(".workspace-app .cw-bar .cw-tabs{background:transparent!important");
+    expect(readFileSync("src/app/water-theme.css", "utf8")).toContain("> .cw-bar + .qarica-kind-filter{grid-column:2;grid-row:1");
+  });
+  it("thanh trên ghi tên module ở trang có thanh tab riêng (Danh mục kỹ thuật)", () => {
+    expect(readFileSync("src/components/app-shell.tsx", "utf8")).toContain('content.querySelector(".module-tabs") && groupLabel ? groupLabel : titleLabel');
+  });
+});

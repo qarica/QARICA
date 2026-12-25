@@ -92,9 +92,11 @@
 .workspace-app .page-header.qarica-title-in-topbar .page-actions{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
 /* Trang có thanh tab luồng việc ngay dưới: đặt nút thao tác cùng hàng với thanh tab, bên phải.
    Không lồng :has() trong :has() (trình duyệt bỏ cả luật); đầu trang không có nút thì đã display:none nên cột 2 rỗng. */
-.workspace-app main :has(> .page-header.qarica-title-in-topbar + .cw-bar){display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
+.workspace-app main :has(> .page-header.qarica-title-in-topbar + .cw-bar){display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;column-gap:10px}
 .workspace-app main :has(> .page-header.qarica-title-in-topbar + .cw-bar) > *{grid-column:1/-1}
-.workspace-app main :has(> .page-header.qarica-title-in-topbar + .cw-bar) > .page-header.qarica-title-in-topbar{grid-column:2;grid-row:1;align-self:center}
+.workspace-app main :has(> .page-header.qarica-title-in-topbar + .cw-bar) > .page-header.qarica-title-in-topbar{grid-column:3;grid-row:1;align-self:center}
+/* Ô chọn ngay sau thanh tab (vd. Sự cố: Loại hồ sơ) lên cùng hàng, giữa thanh tab và nút. */
+.workspace-app main :has(> .page-header.qarica-title-in-topbar + .cw-bar) > .cw-bar + .qarica-kind-filter{grid-column:2;grid-row:1;align-self:center;margin:0!important}
 .workspace-app main :has(> .page-header.qarica-title-in-topbar + .cw-bar) > .page-header.qarica-title-in-topbar + .cw-bar{grid-column:1;grid-row:1;min-width:0}
 /* Nhóm lọc dạng tab (vd. Sự cố: Tất cả / Sự cố / Phản ánh, Đang xử lý / Đã đóng): cùng kiểu thanh tab chung. */
 .workspace-app .qarica-seg-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:2px 0}
