@@ -26,7 +26,9 @@ export function KpiCard({
   // active: ô đang được dùng làm bộ lọc (khuôn Kho hóa chất - bấm ô chỉ số để lọc danh sách bên dưới).
   active?: boolean;
 }) {
-  const className = `kpi-tile tone-${tone}${urgent ? " urgent" : ""}${active ? " is-active" : ""}`;
+  // Ô có giá trị 0 không tô đỏ: màu cảnh báo chỉ dùng khi thật sự có việc cần xử lý.
+  const isZero = value === 0 || (typeof value === "string" && /^\s*0(\s*%|\s*\/\s*\d+)?\s*$/.test(value));
+  const className = `kpi-tile tone-${tone}${urgent && !isZero ? " urgent" : ""}${isZero ? " is-zero" : ""}${active ? " is-active" : ""}`;
   const showArrow = trend?.arrow !== false;
   const body = <>
     <div className="kpi-tile-top">

@@ -13,7 +13,7 @@ const FACTORS = [
   { code: "INSTITUTIONAL_CONTEXT", label: "Bối cảnh thể chế", hint: "Quy định, chính sách, yếu tố bên ngoài bệnh viện" },
 ] as const;
 
-export function IncidentContributingFactorsClient({ recordId }: { recordId: string }) {
+export function IncidentContributingFactorsClient({ recordId, onSavedCountChange }: { recordId: string; onSavedCountChange?: (count: number) => void }) {
   const [selected, setSelected] = useState<string[]>([]);
   const [editable, setEditable] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -28,14 +28,16 @@ export function IncidentContributingFactorsClient({ recordId }: { recordId: stri
       const response = await fetch(`/api/incidents/${recordId}/contributing-factors`, { cache: "no-store" });
       const json = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(json.error || "Không tải được yếu tố góp phần.");
-      setSelected((json.factors || []).map((x: any) => String(x.factor_code)));
+      const saved = (json.factors || []).map((x: any) => String(x.factor_code));
+      setSelected(saved);
+      onSavedCountChange?.(saved.length);
       setEditable(!!json.editable);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Không tải được yếu tố góp phần.");
     } finally {
       setLoading(false);
     }
-  }, [recordId]);
+  }, [recordId, onSavedCountChange]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -89,7 +91,7 @@ export function IncidentContributingFactorsClient({ recordId }: { recordId: stri
       `}</style>
       <div className="factor-head">
         <div>
-          <h3>Yếu tố góp phần · Systems Thinking</h3>
+          <h3>Yếu tố góp phần</h3>
           <p>Chọn các nhóm yếu tố của hệ thống có góp phần tạo ra sự cố; không dùng để quy lỗi cá nhân.</p>
         </div>
         <span className="factor-count">{selected.length}/8 nhóm</span>

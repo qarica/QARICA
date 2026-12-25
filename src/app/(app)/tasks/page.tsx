@@ -178,7 +178,7 @@ export default async function TasksPage({searchParams}:{searchParams:Promise<{ta
   canReassign:r.assignment_target_type==="USER"&&r.assignee_user_id===user.id&&["NOT_STARTED","IN_PROGRESS","RETURNED"].includes(String(r.workflow_status)),reassignSource:"ACTION",
  }));
  const unifiedReminderRows:UnifiedRow[]=[...personalReminders.map((p:any):UnifiedRow=>({
-  key:`p-${p.id}`,title:p.title,typeLabel:"Note cá nhân",relatedTo:"-",priority:p.priority,
+  key:`p-${p.id}`,title:p.title,typeLabel:"Ghi chú cá nhân",relatedTo:"-",priority:p.priority,
   dueDate:p.due_at?dateOnly(p.due_at):null,completedAt:p.status==="COMPLETED"&&p.completed_at?dateOnly(p.completed_at):null,
   createdAt:p.created_at?dateOnly(p.created_at):null,
   statusLabel:p.status==="COMPLETED"?"COMPLETED":(p.due_at&&dateOnly(p.due_at)<today?"OVERDUE":p.status),

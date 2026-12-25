@@ -101,7 +101,7 @@ export function IncidentRcaWorkspaceClient({ recordId, onReadyChange }: { record
       setEditable(!!json.editable);
       setStatus(String(json.status || "NOT_STARTED"));
       setRevision(Number(json.revision || 0));
-      setDeepAnalysisRequired(!!json.deep_analysis_required);
+      setDeepAnalysisRequired(json.serious_event === undefined ? !!json.deep_analysis_required : !!json.serious_event);
 
       const loadedTimeline = Array.isArray(json.timeline) ? json.timeline.map((row: any) => ({
         event_time: localInput(row.event_time),
@@ -243,16 +243,16 @@ export function IncidentRcaWorkspaceClient({ recordId, onReadyChange }: { record
 
       <div className="rca-head">
         <div>
-          <h3>RCA có cấu trúc · Timeline → Five Why → Fishbone → Root Cause</h3>
+          <h3>Phân tích nguyên nhân gốc (RCA)</h3>
           <p>Phân tích theo chuỗi nguyên nhân hệ thống. Không dùng RCA để tìm cá nhân chịu lỗi; nguyên nhân gốc phải dẫn được đến việc khắc phục/CAPA có thể kiểm soát.</p>
         </div>
         <span className="rca-status">{ready ? "Đủ gate RCA" : status === "COMPLETED" ? "RCA đã hoàn tất" : "RCA chưa đủ gate"}</span>
       </div>
 
       <div className="rca-gates">
-        <div className="rca-gate"><strong>{counts.timeline}</strong><span>Timeline · tối thiểu 1</span></div>
-        <div className="rca-gate"><strong>{counts.whys}/5</strong><span>Five Why · tối thiểu 3 cấp</span></div>
-        <div className="rca-gate"><strong>{counts.fishbone}</strong><span>Yếu tố Fishbone · tối thiểu 1</span></div>
+        <div className="rca-gate"><strong>{counts.timeline}</strong><span>Mốc thời gian · tối thiểu 1</span></div>
+        <div className="rca-gate"><strong>{counts.whys}/5</strong><span>5 Why · {requireDeepAnalysis ? "cần đủ 3 cấp" : "không bắt buộc"}</span></div>
+        <div className="rca-gate"><strong>{counts.fishbone}</strong><span>Yếu tố xương cá · tối thiểu 1</span></div>
         <div className="rca-gate"><strong>{counts.roots}</strong><span>Nguyên nhân gốc · tối thiểu 1</span></div>
       </div>
 
@@ -262,7 +262,7 @@ export function IncidentRcaWorkspaceClient({ recordId, onReadyChange }: { record
 
       {!loading ? <>
         <div className="rca-section">
-          <h4>1. Timeline sự cố</h4>
+          <h4>1. Dòng thời gian sự cố</h4>
           <p>Sắp xếp diễn biến theo thời gian; ghi nguồn thông tin nếu có để phân biệt dữ kiện với suy luận.</p>
           {timeline.map((row, index) => <div className="timeline-card" key={index}>
             <div className="timeline-grid">
@@ -273,11 +273,11 @@ export function IncidentRcaWorkspaceClient({ recordId, onReadyChange }: { record
             </div>
             {editable && timeline.length > 1 ? <div className="row-actions"><button type="button" className="button tertiary small" onClick={() => setTimeline((current) => current.filter((_, i) => i !== index))}>Xóa mốc</button></div> : null}
           </div>)}
-          {editable ? <button type="button" className="button secondary small" onClick={() => setTimeline((current) => [...current, emptyTimeline()])}>+ Thêm mốc Timeline</button> : null}
+          {editable ? <button type="button" className="button secondary small" onClick={() => setTimeline((current) => [...current, emptyTimeline()])}>+ Thêm mốc thời gian</button> : null}
         </div>
 
         <div className="rca-section">
-          <h4>2. Five Why · Phân tích sâu {deepAnalysisRequired ? "(bắt buộc - sự cố mức Nặng/Tử vong)" : "(tùy chọn)"}</h4>
+          <h4>2. 5 Why · Phân tích sâu {deepAnalysisRequired ? "(bắt buộc - sự cố mức Nặng/Tử vong)" : counts.whys > 0 ? "(đã dùng nên cần đủ 3 cấp)" : "(không bắt buộc)"}</h4>
           <p>{deepAnalysisRequired ? "Sự cố mức Nặng/Tử vong bắt buộc phân tích sâu - cần tối thiểu 3 cấp Why trước khi RCA được xem là hoàn chỉnh." : "Chỉ sử dụng khi cần đào sâu chuỗi nguyên nhân. Nếu bắt đầu dùng Five Why, cần tối thiểu 3 cấp; không bắt buộc dùng cho mọi RCA."}</p>
           <div className="why-grid">
             {whys.map((row) => <div className="why-card" key={row.why_level}>
@@ -289,7 +289,7 @@ export function IncidentRcaWorkspaceClient({ recordId, onReadyChange }: { record
         </div>
 
         <div className="rca-section">
-          <h4>3. Fishbone · nhóm yếu tố hệ thống</h4>
+          <h4>3. Biểu đồ xương cá · nhóm yếu tố hệ thống</h4>
           <p>Mỗi dòng là một yếu tố. Dùng cùng hệ phân loại với phần yếu tố góp phần để có thể phân tích xu hướng toàn viện.</p>
           <div className="fishbone-grid">
             {CATEGORIES.map((category) => <div className="fishbone-card" key={category.code}>

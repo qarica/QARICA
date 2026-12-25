@@ -1,0 +1,28 @@
+/* Rà soát giao diện 25/12: các chỉnh dùng chung, nạp sau cùng. */
+
+/* Đoạn giải thích dài phía trên quy trình sự cố/CAPA: bỏ, phần bước đã đủ rõ. */
+.workspace-app .priority-context{display:none!important}
+.workspace-app :is(.in-head,.cw-head)>div>p{display:none}
+
+/* Ô số liệu: giá trị 0 không tô đỏ. */
+.workspace-app main .kpi-tile.is-zero .kpi-tile-value,
+.workspace-app main :is(.kpis,.kpi-grid)>.kpi-tile.is-zero .kpi-tile-value{color:var(--text,#172126)!important}
+
+/* Tab dạng nút (BHYT, chuyên đề...): cùng kiểu gạch chân như các tab khác, không đánh số, không vạch đứt. */
+.workspace-app .module-tabs>:is(a,button){counter-increment:none;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;margin-bottom:-1px;padding:8px 10px!important}
+.workspace-app .module-tabs>:is(a,button)::before{content:none!important;display:none!important}
+.workspace-app .module-tabs>:is(a,button)+:is(a,button){border-left:0!important}
+.workspace-app .module-tabs>:is(a,button):is(.active,[aria-selected=true],[aria-current=page]){color:var(--brand,#1D4ED8)!important;border-bottom-color:var(--brand,#1D4ED8)!important;background:transparent!important;box-shadow:none!important}
+.workspace-app .module-tabs>:is(a,button):hover{background:transparent!important;color:#0f172a}
+
+/* Thanh lọc trên máy tính: ô tìm và các ô chọn nằm trên một hàng, nút Xuất Excel cùng hàng. */
+@media (min-width:1100px){
+  .workspace-app .panel>.toolbar{flex-wrap:nowrap}
+  .workspace-app .panel>.toolbar>.toolbar-left{flex-wrap:nowrap;min-width:0;flex:1 1 auto}
+  .workspace-app .panel>.toolbar>.toolbar-left>.search-box{flex:1 1 220px;min-width:180px}
+  .workspace-app .panel>.toolbar>.toolbar-left>select{flex:0 1 170px;min-width:130px;width:auto!important}
+  .workspace-app .panel>.toolbar>.button{flex:0 0 auto}
+}
+
+/* Nhãn trạng thái trong trang chi tiết không kéo giãn hết cột. */
+.workspace-app .detail-grid .status-badge,.workspace-app .record-meta .status-badge{justify-self:start;width:auto;max-width:max-content}

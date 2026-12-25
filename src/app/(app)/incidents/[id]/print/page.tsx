@@ -6,7 +6,7 @@ import { formatDateTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-const HARM: Record<string,string> = { NEAR_MISS:"Near-miss", NO_HARM:"Không tổn hại", MILD:"Nhẹ", MODERATE:"Trung bình", SEVERE:"Nặng", DEATH:"Tử vong" };
+const HARM: Record<string,string> = { NEAR_MISS:"Suýt xảy ra", NO_HARM:"Không tổn hại", MILD:"Nhẹ", MODERATE:"Trung bình", SEVERE:"Nặng", DEATH:"Tử vong" };
 const STATUS: Record<string,string> = { REPORTED:"Mới báo cáo", RETURNED:"Cần bổ sung", TRIAGED:"Đã xác minh", INVESTIGATION_REQUIRED:"Cần điều tra", INVESTIGATING:"Đang điều tra", ACTION_FOLLOW_UP:"Theo dõi hành động", AWAITING_CLOSURE:"Chờ đóng", CLOSED:"Đã đóng" };
 const REPORT_TYPE: Record<string,string> = { VOLUNTARY:"Tự nguyện", MANDATORY:"Bắt buộc" };
 
@@ -47,9 +47,9 @@ export default async function IncidentPrintPage({ params }: { params: Promise<{ 
   return <div className="incident-print-page">
     <style>{`
       .incident-print-page{max-width:980px;margin:0 auto;background:#fff;color:#111827;padding:26px;box-shadow:0 8px 24px rgba(15,23,42,.08)}
-      .ipr-toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px}.ipr-toolbar a{text-decoration:none;color:#0f766e;font-weight:750}
-      .ipr-header{display:grid;grid-template-columns:1fr auto;gap:18px;border-bottom:2px solid #0f766e;padding-bottom:14px;margin-bottom:16px}.ipr-org{font-size:13px;font-weight:800;text-transform:uppercase}.ipr-title{font-size:24px;font-weight:900;margin-top:6px}.ipr-code{text-align:right;font-weight:850;font-size:14px}.ipr-code small{display:block;font-weight:600;color:#64748b;margin-top:4px}
-      .ipr-section{margin:16px 0;break-inside:avoid}.ipr-section h2{font-size:15px;margin:0 0 8px;padding:8px 10px;background:#ecfdf5;border-left:4px solid #0f766e}.ipr-grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid #d7dee8;border-bottom:0}.ipr-row{display:grid;grid-template-columns:150px 1fr;min-height:42px;border-bottom:1px solid #d7dee8}.ipr-row:nth-child(odd){border-right:1px solid #d7dee8}.ipr-row.wide{grid-column:1/-1;border-right:0}.ipr-row span{padding:9px;background:#f8fafc;color:#475569;font-size:12px;border-right:1px solid #d7dee8}.ipr-row strong{padding:9px;font-size:12px;white-space:pre-wrap;font-weight:650;line-height:1.45}
+      .ipr-toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px}.ipr-toolbar a{text-decoration:none;color:#1D4ED8;font-weight:750}
+      .ipr-header{display:grid;grid-template-columns:1fr auto;gap:18px;border-bottom:2px solid #1D4ED8;padding-bottom:14px;margin-bottom:16px}.ipr-org{font-size:13px;font-weight:800;text-transform:uppercase}.ipr-title{font-size:24px;font-weight:900;margin-top:6px}.ipr-code{text-align:right;font-weight:850;font-size:14px}.ipr-code small{display:block;font-weight:600;color:#64748b;margin-top:4px}
+      .ipr-section{margin:16px 0;break-inside:avoid}.ipr-section h2{font-size:15px;margin:0 0 8px;padding:8px 10px;background:#ecfdf5;border-left:4px solid #1D4ED8}.ipr-grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid #d7dee8;border-bottom:0}.ipr-row{display:grid;grid-template-columns:150px 1fr;min-height:42px;border-bottom:1px solid #d7dee8}.ipr-row:nth-child(odd){border-right:1px solid #d7dee8}.ipr-row.wide{grid-column:1/-1;border-right:0}.ipr-row span{padding:9px;background:#f8fafc;color:#475569;font-size:12px;border-right:1px solid #d7dee8}.ipr-row strong{padding:9px;font-size:12px;white-space:pre-wrap;font-weight:650;line-height:1.45}
       .ipr-table{width:100%;border-collapse:collapse;font-size:11px}.ipr-table th,.ipr-table td{border:1px solid #d7dee8;padding:7px;text-align:left;vertical-align:top}.ipr-table th{background:#f8fafc}.ipr-note{font-size:10px;color:#64748b;line-height:1.45;margin-top:14px}.ipr-footer{margin-top:24px;padding-top:10px;border-top:1px solid #cbd5e1;display:flex;justify-content:space-between;gap:20px;font-size:10px;color:#64748b}
       @media(max-width:760px){.incident-print-page{padding:15px}.ipr-header{grid-template-columns:1fr}.ipr-code{text-align:left}.ipr-grid{grid-template-columns:1fr}.ipr-row:nth-child(odd){border-right:0}.ipr-row{grid-template-columns:125px 1fr}}
       @media print{
