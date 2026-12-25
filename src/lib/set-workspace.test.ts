@@ -67,3 +67,13 @@ describe("trang đánh giá tải nhẹ (anh: load chậm, 25/12)", () => {
     expect(l.map((x) => x.href)).toEqual(["/tccs/bo/83tc", "/tccs/bo/bv20", "/tccs/bo/48tc", "/tccs/bo/ksnk-lao"]);
   });
 });
+
+import { readFileSync } from "node:fs";
+describe("màn đánh giá co giãn, không tràn ngang", () => {
+  it("cột lưới co được (min-width:0) và một cột khi hẹp", () => {
+    const css = readFileSync("src/app/(app)/tccs/tccs.css", "utf8");
+    expect(css).toContain(".tw-a .tw-main,.tw-a .tw-body>*,.tw-a .tw-split>*,.tw-a .tw-col>*{min-width:0}");
+    expect(css).toContain("@media (max-width:1600px){.tw-a .tw-split{grid-template-columns:minmax(0,1fr)}}");
+    expect(css).toContain(".tw-a .tw-tabs{flex-wrap:wrap;overflow-x:visible;row-gap:0}");
+  });
+});

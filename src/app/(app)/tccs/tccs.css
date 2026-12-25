@@ -531,3 +531,19 @@
   .workspace-app .tw-std td.act{grid-column:1/-1}
   .workspace-app .tw-std td.act .tw-btn{width:100%;justify-content:center}
 }
+
+/* Co giãn đúng ở mọi độ rộng (anh báo 25/12: hẹp cửa sổ thì bảng và khung Xếp mức bị cắt bên phải).
+   Lưới mặc định "1fr" không cho cột co nhỏ hơn nội dung (thanh chương rất dài) nên cả khối bị đẩy rộng ra. */
+.tw-a .tw-main,.tw-a .tw-body>*,.tw-a .tw-split>*,.tw-a .tw-col>*{min-width:0}
+@media (max-width:1600px){.tw-a .tw-split{grid-template-columns:minmax(0,1fr)}}
+.tw-a .tw-split>.tw-col:last-child{grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))}
+.tw-a .tw-tabs{max-width:100%}
+/* Bớt khoảng trống giữa hàng tab chức năng và dải tóm tắt */
+.tw-a .tw-tabs2{margin-bottom:6px}
+.tw-a .tw-main>.tw-body{padding-top:6px}
+/* Thanh chương: máy tính xuống dòng để thấy và chọn được mọi chương (anh báo C7 bị cắt, không kéo sang C8);
+   điện thoại giữ một hàng vuốt ngang. */
+@media (min-width:721px){
+  .tw-a .tw-tabs{flex-wrap:wrap;overflow-x:visible;row-gap:0}
+  .tw-a .tw-tabs button{padding:10px 14px}
+}
