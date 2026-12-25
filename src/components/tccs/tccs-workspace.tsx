@@ -455,7 +455,7 @@ function ScoringView({ round, items, setItems, stds, std, setStd, editable, dirt
     </section>
     {msg ? <div className={`tw-note ${msg.tone}`}>{msg.text}</div> : null}
     {!editable ? <div className="tw-note warn">Chưa lưu hoặc gửi được: {lockReason}.</div> : null}
-    <div className="tw-split">
+    <div className="tw-split sc">
       <div className="tw-col" style={{ gap: 16 }}>
         <section className="tw-card tw-sc-std">
           <div className="top">

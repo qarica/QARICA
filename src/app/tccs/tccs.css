@@ -307,3 +307,11 @@
 .tw-scope small{display:block;margin-top:4px;font-size:12.5px}
 .tw-scope tr.chg td{background:#fffbea}
 @media (max-width:1280px){.tw-scope .c-app{width:170px}.tw-scope .c-dept{width:220px}}
+/* Giữ đúng tỷ lệ như web mẫu: ô tìm + bộ lọc cùng 1 hàng, tiêu đề cột tự xuống dòng (ghi đè style chung của QARICA) */
+.tw-tools select{width:auto;flex:0 0 auto;min-height:0}
+.tw-tools>.tw-btn{flex:0 0 auto}
+.tw-search{min-width:0}
+.tw-search input{width:auto;min-width:0;min-height:0;border:0;box-shadow:none;padding:11px 0}
+.tw-tbl th{white-space:normal;text-transform:none;line-height:1.35;vertical-align:bottom}
+/* Màn chấm: cột phải (tiến độ nhóm, ma trận) đứng yên khi cuộn, nằm dưới khối đầu */
+@media (min-width:1601px){.tw-split.sc>.tw-col:last-child{position:sticky;top:206px;max-height:calc(100vh - 220px);overflow:auto}}

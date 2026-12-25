@@ -122,5 +122,11 @@ describe("TCCS workspace wiring", () => {
     const css = readFileSync("src/app/tccs/tccs.css", "utf8");
     expect(css).toMatch(/\.tw-sc-hd\{[^}]*position:sticky/);
     expect(css).toMatch(/\.tw-std\{table-layout:fixed;width:100%\}/);
+    // ô tìm + bộ lọc cùng hàng, tiêu đề cột xuống dòng, cột phải màn chấm đứng yên
+    expect(css).toMatch(/\.tw-tools select\{width:auto/);
+    expect(css).toMatch(/\.tw-tbl th\{white-space:normal/);
+    expect(css).toMatch(/\.tw-split\.sc>\.tw-col:last-child\{position:sticky/);
+    const ui = readFileSync("src/components/tccs/tccs-workspace.tsx", "utf8");
+    expect(ui).toContain('className="tw-split sc"');
   });
 });
