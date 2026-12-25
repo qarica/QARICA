@@ -33,3 +33,12 @@ describe("CAPA: chờ trang cập nhật sau mỗi bước", () => {
     expect(capa).not.toMatch(/disabled=\{busy(?!\|\|refreshing)/);
   });
 });
+
+describe("Công việc: chờ trang cập nhật sau mỗi bước", () => {
+  const task = readFileSync("src/components/task-workflow-client.tsx", "utf8");
+  it("nút giữ trạng thái đang cập nhật cho tới khi trang làm mới xong", () => {
+    expect(task).toContain("const working = busy || refreshing;");
+    expect(task).not.toContain("router.refresh();\n");
+    expect(task).not.toMatch(/disabled=\{busy/);
+  });
+});
