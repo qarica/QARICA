@@ -56,7 +56,7 @@
 .workspace-app .mobile-module-redesign .mobile-workflow-kpis strong{font-size:19px!important;line-height:1.15;color:#12324d}
 .workspace-app .mobile-module-redesign .mobile-workflow-kpis .dp-kpi-icon{display:none!important}
 @media(min-width:761px){
- :is(.document-publications-overview,.procurement-overview,.pt-overview,.emr-group-overview) .mobile-form-toggle{display:inline-flex!important;width:auto!important;margin:0 16px 14px!important}
- :is(.document-publications-overview,.procurement-overview,.pt-overview,.emr-group-overview) .mobile-collapsible-form:not(.is-open){display:none!important}
+ .workspace-app :is(.document-publications-overview,.procurement-overview,.pt-overview,.emr-group-overview) .mobile-form-toggle{display:inline-flex!important;width:auto!important;margin:0 16px 14px!important}
+ .workspace-app :is(.document-publications-overview,.procurement-overview,.pt-overview,.emr-group-overview) .mobile-collapsible-form:not(.is-open){display:none!important}
 }
 :is(.document-publications-overview,.procurement-overview,.pt-overview,.emr-group-overview) .panel-title p{display:none}
