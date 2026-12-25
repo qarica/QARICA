@@ -88,8 +88,10 @@ describe("TCCS workspace wiring", () => {
   });
   it("danh sách kỳ không đọc cột created_at của assessment_rounds (bảng không có cột này)", () => {
     const data = readFileSync("src/lib/tccs-workspace-data.ts", "utf8");
-    expect(data).not.toMatch(/assessment_rounds"\)\.select\("[^"]*created_at/);
-    expect(data).toContain('select("id,record_code,title,lifecycle_status,created_at")');
+    // created_at chỉ đọc từ hồ sơ (records) nối kèm trong cùng truy vấn, không đọc ở assessment_rounds.
+    const sel = data.match(/from\("assessment_rounds"\)\s*\.select\("([^"]*)"/)?.[1] ?? "";
+    expect(sel).toContain("records!inner(id,record_code,title,lifecycle_status,created_at)");
+    expect(sel.replace(/records!inner\([^)]*\)/, "")).not.toContain("created_at");
   });
   it("nhãn kỳ không lặp ngày và dùng dạng dd/mm/yyyy", () => {
     expect(vnDate("2026-12-25")).toBe("25/12/2026");

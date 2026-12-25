@@ -17,13 +17,14 @@ export async function TccsWorkspacePage({ id, searchParams }: { id: string | nul
   const perms = tccsPerms(user);
   if (!perms.canView) redirect("/");
   // Nạp kỳ đang mở song song với danh sách kỳ / bộ khác (trước đây chờ xong danh sách mới nạp kỳ).
-  const roundP = id ? loadTccsRound(user, id) : Promise.resolve(null);
-  const [rounds, version, otherSets, round] = await Promise.all([loadTccsRounds(), perms.canManage ? loadTccsPublishedVersion() : Promise.resolve(null), loadOtherSetLinks(), roundP]);
-  if (!id) {
-    // Vào thẳng kỳ đang chạy mới nhất; không có thì kỳ chưa hủy mới nhất; không có nữa thì màn trống để mở kỳ.
-    const live = rounds.find((r) => !r.cancelled && r.status === "IN_PROGRESS") ?? rounds.find((r) => !r.cancelled);
-    if (live) redirect(`/tccs/${live.id}`);
-  }
+  const roundsP = loadTccsRounds();
+  // Mở từ menu (/tccs): hiện thẳng kỳ đang chạy mới nhất ngay tại đây, không chuyển hướng sang /tccs/<kỳ>
+  // (trước đây trình duyệt phải gọi máy chủ 2 lượt nối nhau). Không có kỳ chạy thì kỳ chưa hủy mới nhất; không có nữa thì màn trống để mở kỳ.
+  const roundP = id ? loadTccsRound(user, id) : roundsP.then((rs) => {
+    const live = rs.find((r) => !r.cancelled && r.status === "IN_PROGRESS") ?? rs.find((r) => !r.cancelled);
+    return live ? loadTccsRound(user, live.id) : null;
+  });
+  const [rounds, version, otherSets, round] = await Promise.all([roundsP, perms.canManage ? loadTccsPublishedVersion() : Promise.resolve(null), loadOtherSetLinks(), roundP]);
   if (id && !round) redirect("/tccs");
   if (round && !round.isTccs) {
     // Bộ khác (83 TC, 2.0, 48 TC, KSNK): cùng khung màn chấm; bộ ngoài danh sách vẫn về Hồ sơ kỳ.

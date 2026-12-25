@@ -58,8 +58,9 @@ describe("trang đánh giá tải nhẹ (anh: load chậm, 25/12)", () => {
   it("gói bỏ chữ lặp lại và gợi ý, mở gói ghép lại đúng tên tiêu chuẩn/phần/chương", () => {
     const { items, meta } = packTccsItems([it0("1.1.1-01", "1.1.1"), it0("1.1.1-02", "1.1.1"), it0("1.1.2-01", "1.1.2")]);
     expect(Object.keys(meta)).toEqual(["1.1.1", "1.1.2"]);
-    expect(items.every((i) => !i.standardName && !i.part && !i.method && !i.evidenceHint)).toBe(true);
+    expect(items.every((r) => Array.isArray(r) && !r.includes("Tên 1.1.1") && !r.includes("m") && !r.includes("h"))).toBe(true);
     const back = unpackTccsItems(items, meta);
+    expect(back[1].code).toBe("1.1.1-02"); expect(back[0].level).toBe(1); expect(back[0].supportIds).toEqual([]);
     expect(back[2].standardName).toBe("Tên 1.1.2"); expect(back[0].chapter).toBe("CHƯƠNG 1");
   });
   it("nút 4 bộ khác không cần đọc CSDL, trỏ /tccs/bo/<bộ>", async () => {

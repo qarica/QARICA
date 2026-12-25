@@ -256,24 +256,31 @@ export function splitNote(note: string): { obs: string; fix: string } {
 export const joinNote = (obs: string, fix: string) => (fix.trim() ? `${obs.replace(/\s+$/, "")}${FIX_MARK}${fix}` : obs);
 
 
-/**
- * Gói danh sách tiêu chí trước khi gửi xuống trình duyệt: tên tiêu chuẩn, phần, chương lặp lại ở mọi tiểu mục
- * (2.026 dòng TCCS) nên tách thành bảng tra theo mã tiêu chuẩn, trình duyệt ghép lại. Cách kiểm tra và minh chứng
- * gợi ý không gửi kèm; màn chấm tải riêng khi mở tiêu chuẩn.
- */
 export type TccsStdMeta = Record<string, [string, string, string]>;
-export function packTccsItems(items: TccsItem[]): { items: TccsItem[]; meta: TccsStdMeta } {
+/** Một dòng tiêu chí gói gọn thành mảng (không lặp tên khóa 2.026 lần); thứ tự cột theo PACK_KEYS. */
+export type TccsPackedRow = (string | number | boolean | null | string[])[];
+const PACK_KEYS = ["id", "code", "name", "standardCode", "level", "applicable", "leveled", "status", "sampleTotal", "samplePass", "riskFreq", "riskConseq", "riskLevel", "comment", "dept", "deptId", "naReason", "supportIds", "capaId", "capaCode"] as const;
+/**
+ * Gói danh sách tiêu chí trước khi gửi xuống trình duyệt: tên tiêu chuẩn/phần/chương gom theo tiêu chuẩn,
+ * cách kiểm tra/minh chứng gợi ý bỏ ra (tải riêng khi mở tiêu chuẩn), mỗi tiêu chí là một mảng giá trị.
+ */
+export function packTccsItems(items: TccsItem[]): { items: TccsPackedRow[]; meta: TccsStdMeta } {
   const meta: TccsStdMeta = {};
   const out = items.map((i) => {
     if (!meta[i.standardCode]) meta[i.standardCode] = [i.standardName, i.part, i.chapter];
-    return { ...i, standardName: "", part: "", chapter: "", method: "", evidenceHint: "" };
+    const r = i as unknown as Record<string, unknown>;
+    return PACK_KEYS.map((k) => (r[k] ?? null) as TccsPackedRow[number]);
   });
   return { items: out, meta };
 }
-export function unpackTccsItems(items: TccsItem[], meta: TccsStdMeta | undefined): TccsItem[] {
-  if (!meta) return items;
-  return items.map((i) => {
-    const m = meta[i.standardCode];
-    return m ? { ...i, standardName: m[0], part: m[1], chapter: m[2] } : i;
+export function unpackTccsItems(rows: TccsPackedRow[], meta: TccsStdMeta | undefined): TccsItem[] {
+  return rows.map((row) => {
+    const o: Record<string, unknown> = {};
+    PACK_KEYS.forEach((k, n) => { o[k] = row[n]; });
+    const m = meta?.[String(o.standardCode)];
+    return {
+      ...o, standardName: m?.[0] ?? "", part: m?.[1] ?? "", chapter: m?.[2] ?? "", method: "", evidenceHint: "",
+      deptId: (o.deptId as string) ?? "", naReason: (o.naReason as string) ?? "", supportIds: (o.supportIds as string[]) ?? [], capaId: (o.capaId as string) ?? "", capaCode: (o.capaCode as string) ?? "",
+    } as TccsItem;
   });
 }
