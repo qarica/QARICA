@@ -46,6 +46,30 @@ export const RISK_NAME: Record<RiskLevel, string> = { LOW: "Thấp", MEDIUM: "Tr
 export const TCCS_FREQS: Frequency[] = ["RARE", "UNLIKELY", "POSSIBLE", "LIKELY", "CERTAIN"];
 export const TCCS_CONSEQS: Consequence[] = ["NONE", "MINOR", "MODERATE", "MAJOR", "SEVERE"];
 
+/**
+ * Nhóm tiêu chuẩn mặc định Không áp dụng khi mở kỳ mới. Anh Vinh chọn 25/12/2026: bệnh viện không thực hiện ghép mô
+ * nên nhóm 8.6 luôn Không áp dụng (vẫn sửa lại được ở màn Quản lý kỳ).
+ */
+export const TCCS_DEFAULT_NOT_APPLICABLE: { prefix: string; reason: string }[] = [
+  { prefix: "8.6.", reason: "Bệnh viện không thực hiện ghép mô" },
+];
+
+/** Ngày dạng dd/mm/yyyy từ chuỗi ISO (yyyy-mm-dd...). */
+export function vnDate(d: string | null | undefined): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || ""));
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : "";
+}
+
+/** Nhãn kỳ ở ô chọn kỳ: không lặp ngày khi tên kỳ đã có ngày (ISO hoặc dd/mm/yyyy). */
+export function roundLabelOf(r: { title: string; date: string | null; cancelled?: boolean }): string {
+  const vd = vnDate(r.date);
+  const iso = String(r.date || "").slice(0, 10);
+  let title = r.title;
+  if (iso && title.includes(iso)) title = title.replace(iso, vd);
+  const hasDate = !!vd && title.includes(vd);
+  return `${title}${vd && !hasDate ? ` — ${vd}` : ""}${r.cancelled ? " (đã hủy)" : ""}`;
+}
+
 /** Trạng thái được coi là "đã gửi" (Gửi kết quả). */
 export const SENT_STATUS = new Set(["SUBMITTED", "REVIEWED", "FINALIZED", "COMPLETED", "APPROVED"]);
 
@@ -70,6 +94,8 @@ export type TccsItem = {
   method: string;
   evidenceHint: string;
   dept: string;
+  deptId?: string;         // id khoa chủ trì của dòng phạm vi (màn Quản lý kỳ)
+  naReason?: string;       // lý do Không áp dụng theo phạm vi kỳ
 };
 
 export type ItemResult = "PASS" | "FAIL" | "NA" | null;

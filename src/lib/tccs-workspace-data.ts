@@ -50,6 +50,7 @@ export async function loadTccsPublishedVersion(): Promise<string | null> {
 export type TccsRoundData = {
   id: string; code: string; title: string; date: string | null; workflowStatus: string; cancelled: boolean; isTccs: boolean;
   items: TccsItem[]; evidence: number; scopeNote: string | null;
+  departments: { id: string; name: string }[];
 };
 
 /**
@@ -68,12 +69,12 @@ export async function loadTccsRound(user: UserContext, recordId: string): Promis
     : { data: null as any };
   const isTccs = (setInfo as any)?.criteria_sets?.code === TCCS_SET_CODE;
   const base = { id: recordId, code: String((rec as any).record_code || ""), title: String((rec as any).title || ""), date: (round as any).start_date || null, workflowStatus: String((round as any).workflow_status || ""), cancelled: (rec as any).lifecycle_status === "CANCELLED", isTccs };
-  if (!isTccs) return { ...base, items: [], evidence: 0, scopeNote: null };
+  if (!isTccs) return { ...base, items: [], evidence: 0, scopeNote: null, departments: [] };
 
   const perms = tccsPerms(user);
   const restricted = !perms.canManage && !perms.canReview;
   const [{ data: scopeRows }, { data: saved }, { count: evidence }, { data: depts }, meRes] = await Promise.all([
-    selectAllRows((from, to) => supabase.from("assessment_round_criteria").select("criteria_item_id,criterion_id,applicability_status,lead_department_id,support_department_ids").eq("assessment_round_id", (round as any).id).order("criteria_item_id").range(from, to)),
+    selectAllRows((from, to) => supabase.from("assessment_round_criteria").select("criteria_item_id,criterion_id,applicability_status,not_applicable_reason,lead_department_id,support_department_ids").eq("assessment_round_id", (round as any).id).order("criteria_item_id").range(from, to)),
     selectAllRows((from, to) => supabase.from("criterion_assessments").select("criteria_item_id,note,workflow_status,leveled_result,sample_total,sample_pass,risk_frequency,risk_consequence,risk_level").eq("assessment_round_id", (round as any).id).order("criteria_item_id").range(from, to)),
     supabase.from("evidence_links").select("id", { count: "exact", head: true }).eq("record_id", recordId),
     supabase.from("departments").select("id,name,short_name").eq("is_active", true),
@@ -105,11 +106,12 @@ export async function loadTccsRound(user: UserContext, recordId: string): Promis
       applicable: String(sc.applicability_status || "APPLICABLE") !== "NOT_APPLICABLE",
       leveled: (["PASS", "FAIL", "NA"].includes(lv) ? lv : "") as TccsItem["leveled"], status: String(s.workflow_status || "NOT_STARTED"),
       sampleTotal: s.sample_total ?? null, samplePass: s.sample_pass ?? null, riskFreq: String(s.risk_frequency || ""), riskConseq: String(s.risk_consequence || ""), riskLevel: String(s.risk_level || ""),
-      comment: String(s.note || ""), method: String(c.assessment_method || ""), evidenceHint: String(c.evidence_hint || ""), dept: sc.lead_department_id ? (deptMap.get(sc.lead_department_id) || "") : "",
+      comment: String(s.note || ""), method: String(c.assessment_method || ""), evidenceHint: String(c.evidence_hint || ""), dept: sc.lead_department_id ? (deptMap.get(sc.lead_department_id) || "") : "", deptId: sc.lead_department_id || "", naReason: String(sc.not_applicable_reason || ""),
     });
   }
   const scopeNote = !restricted ? null
     : !myDept ? "Tài khoản của bạn chưa được gắn khoa/phòng nên chưa có tiêu chí nào để chấm. Liên hệ quản trị để gắn khoa/phòng."
     : items.length === 0 ? "Kỳ này chưa phân công tiêu chí nào cho khoa/phòng của bạn." : `Bạn đang xem ${items.length.toLocaleString("vi-VN")} tiêu chí được giao cho khoa/phòng của mình.`;
-  return { ...base, items, evidence: evidence ?? 0, scopeNote };
+  const departments = perms.canManage ? (depts ?? []).map((d: any) => ({ id: String(d.id), name: String(d.name || d.short_name || "") })).sort((a, b) => a.name.localeCompare(b.name, "vi")) : [];
+  return { ...base, items, evidence: evidence ?? 0, scopeNote, departments };
 }

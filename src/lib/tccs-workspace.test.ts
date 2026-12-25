@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync, existsSync } from "node:fs";
-import { joinNote, splitNote, chapterInfo, chaptersOf, groupName, groupOf, groupsOf, isRuleDeviation, itemResult, partLetter, partsOf, standardsOf, summarize, tierRows, TCCS_GROUP_NAMES, type TccsItem } from "./tccs-workspace";
+import { joinNote, splitNote, chapterInfo, chaptersOf, groupName, groupOf, groupsOf, isRuleDeviation, itemResult, partLetter, partsOf, standardsOf, summarize, tierRows, TCCS_GROUP_NAMES, TCCS_DEFAULT_NOT_APPLICABLE, roundLabelOf, vnDate, type TccsItem } from "./tccs-workspace";
 
 const item = (code: string, level: 1 | 2 | 3, p: Partial<TccsItem> = {}): TccsItem => {
   const std = code.split("-")[0];
@@ -90,5 +90,37 @@ describe("TCCS workspace wiring", () => {
     const data = readFileSync("src/lib/tccs-workspace-data.ts", "utf8");
     expect(data).not.toMatch(/assessment_rounds"\)\.select\("[^"]*created_at/);
     expect(data).toContain('select("id,record_code,title,lifecycle_status,created_at")');
+  });
+  it("nhãn kỳ không lặp ngày và dùng dạng dd/mm/yyyy", () => {
+    expect(vnDate("2026-12-25")).toBe("25/12/2026");
+    expect(roundLabelOf({ title: "Đánh giá chất lượng BV — 2026-12-25", date: "2026-12-25" })).toBe("Đánh giá chất lượng BV — 25/12/2026");
+    expect(roundLabelOf({ title: "Quý IV", date: "2026-12-25", cancelled: true })).toBe("Quý IV — 25/12/2026 (đã hủy)");
+    expect(roundLabelOf({ title: "Test", date: null })).toBe("Test");
+  });
+  it("nhóm 8.6 mặc định Không áp dụng khi mở kỳ (anh chọn 25/12/2026)", () => {
+    expect(TCCS_DEFAULT_NOT_APPLICABLE).toEqual([{ prefix: "8.6.", reason: "Bệnh viện không thực hiện ghép mô" }]);
+    const ui = readFileSync("src/components/tccs/tccs-workspace.tsx", "utf8");
+    expect(ui).toContain("applyDefaultScope(j.record_id)");
+    expect(ui).toContain("Vào kỳ vừa tạo");
+  });
+  it("Quản lý kỳ ngay trên màn đánh giá, dùng đúng API hiện có, chỉ người quản lý thấy", () => {
+    const ui = readFileSync("src/components/tccs/tccs-workspace.tsx", "utf8");
+    expect(ui).toContain('view === "quan-ly" && perms.canManage');
+    expect(ui).toContain("/api/assessments/${round.id}/assignments");
+    expect(ui).toContain("/api/assessments/${round.id}/applicability");
+    expect(ui).toContain('action: "SUBMIT_REVIEW"');
+    expect(ui).toContain('action: "FINALIZE", comment');
+    expect(ui).toContain('"/api/record-lifecycle", { recordId: round.id, action: "CANCEL"');
+    const api = readFileSync("src/app/api/assessments/[id]/applicability/route.ts", "utf8");
+    expect(api).toContain('p_permission_code: "criteria.manage"');
+    expect(api).toContain('["DRAFT", "IN_PROGRESS"]');
+    expect(api).toContain("audit_logs");
+    const page = readFileSync("src/app/tccs/workspace-page.tsx", "utf8");
+    expect(page).toContain('asked === "quan-ly" && !perms.canManage');
+  });
+  it("khối đầu màn chấm dính khi cuộn, bảng tiêu chuẩn vừa khung", () => {
+    const css = readFileSync("src/app/tccs/tccs.css", "utf8");
+    expect(css).toMatch(/\.tw-sc-hd\{[^}]*position:sticky/);
+    expect(css).toMatch(/\.tw-std\{table-layout:fixed;width:100%\}/);
   });
 });
