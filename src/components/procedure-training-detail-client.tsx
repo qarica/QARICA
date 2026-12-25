@@ -3037,7 +3037,7 @@ function QuestionEditorRow({
           color: var(--muted);
         }
         .ptd-choice-list-locked li.correct {
-          color: var(--brand, #0e7c66);
+          color: var(--brand, #1d4ed8);
           font-weight: 700;
         }
       `}</style>

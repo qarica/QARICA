@@ -258,7 +258,7 @@ export function AdminOrgChartClient({ departments, people, equipment }: { depart
         .org-chart-section { margin-top: 16px; }
         .org-chart-section h3 { font-size: 13px; margin: 0 0 8px; display: flex; align-items: center; gap: 6px; }
         .org-chart-decision { display: grid; gap: 4px; font-size: 13px; }
-        .org-floor-box .org-floor-box-decision { color: #0b5e4e; }
+        .org-floor-box .org-floor-box-decision { color: #1e40af; }
         .org-chart-person-row, .org-chart-asset-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid #eef2f7; border-radius: 10px; margin-bottom: 6px; font-size: 13px; }
         .org-floor-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; background: none; border: none; cursor: pointer; padding: 16px; text-align: left; }
         .org-floor-head h2 { margin: 0; font-size: 15px; }
@@ -270,7 +270,7 @@ export function AdminOrgChartClient({ departments, people, equipment }: { depart
         .org-floor-mode-sep { width: 1px; height: 18px; background: #e2e8f0; margin: 0 2px; }
         .org-floor-legend { display: flex; flex-wrap: wrap; gap: 14px; padding: 0 16px 14px; font-size: 12px; color: #64748b; }
         .org-floor-legend-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 6px; vertical-align: middle; border: 1.5px solid #cbd5e1; background: #fff; }
-        .org-floor-legend-swatch.org-floor-box-mgmt { border-color: #0E7C66; background: #E7F6F1; }
+        .org-floor-legend-swatch.org-floor-box-mgmt { border-color: #1D4ED8; background: #EEF2FF; }
         .org-floor-legend-swatch.org-floor-box-clinical { border-color: #cbd5e1; background: #fff; }
         .org-floor-legend-swatch.org-floor-box-para { border-color: #dc2626; background: #FEE2E2; }
         .org-floor-legend-swatch.org-floor-box-support { border-color: #94a3b8; border-style: dashed; background: #fff; }
@@ -286,7 +286,7 @@ export function AdminOrgChartClient({ departments, people, equipment }: { depart
         .org-floor-box.is-selected { background: var(--brand-soft); }
         .org-floor-box.is-child-here { margin-left: 10px; border-left-width: 3px; background: #f8fafc; }
         .org-floor-box-parent-hint { font-style: italic; }
-        .org-floor-box-mgmt { border-color: #0E7C66; }
+        .org-floor-box-mgmt { border-color: #1D4ED8; }
         .org-floor-box-clinical { border-color: #cbd5e1; }
         .org-floor-box-para { border-color: #dc2626; }
         .org-floor-box-support { border-style: dashed; border-color: #94a3b8; }

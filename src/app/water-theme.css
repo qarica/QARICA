@@ -29,7 +29,7 @@
 .workspace-app .topbar::before,.workspace-app .qarica-topbar::before{width:900px!important;max-width:78%!important;background:url("/brand/water-wave-header.jpg") right -20px top -70px/760px auto no-repeat!important;opacity:.95!important;-webkit-mask-image:linear-gradient(to left,#000 45%,transparent 98%)!important;mask-image:linear-gradient(to left,#000 45%,transparent 98%)!important}
 .workspace-app .topbar-left{display:flex!important;align-items:center;gap:12px;min-width:0;flex:1 1 auto!important}
 .workspace-app .qarica-header-brand{display:none!important}
-.workspace-app .topbar .mobile-current-page{display:block!important;font-size:19px;font-weight:700;color:#0a3d33;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%}
+.workspace-app .topbar .mobile-current-page{display:block!important;font-size:19px;font-weight:700;color:#0b1e46;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%}
 .workspace-app .topbar-right{flex:0 0 auto}
 .workspace-app .profile-dropdown-mobile{display:none}
 @media (max-width:760px){
@@ -46,9 +46,9 @@
 }
 
 /* ===== Màn đăng nhập: sóng nước thay nền xanh đậm ===== */
-.login-page .login-hero{background:linear-gradient(180deg,rgba(244,248,253,.2),rgba(244,248,253,0)),url("/brand/water-wave-sidebar.jpg") left bottom/cover no-repeat,#f4f8fd!important;color:#0a3d33!important}
+.login-page .login-hero{background:linear-gradient(180deg,rgba(244,248,253,.2),rgba(244,248,253,0)),url("/brand/water-wave-sidebar.jpg") left bottom/cover no-repeat,#f4f8fd!important;color:#0b1e46!important}
 .login-page .login-hero .login-hero-decor{display:none!important}
-.login-page .login-brand-word{color:#0a3d33!important}
+.login-page .login-brand-word{color:#0b1e46!important}
 .login-page .login-tagline{color:#3b5b8a!important}
 .login-page .login-panel{background:#f8fbff!important;overflow:hidden}
 .login-page .login-panel::before{content:"";position:absolute;inset:0;pointer-events:none;background:url("/brand/water-wave-header.jpg") right -160px top -120px/900px auto no-repeat;opacity:.55}
@@ -60,9 +60,6 @@
   .login-page .login-hero{background-size:520px auto!important;background-position:left bottom!important}
 }
 
-/* Biểu tượng cá koi trên màn đăng nhập: lớn, đặt trên chữ QARICA. */
-.login-page .login-brand-row{flex-direction:column;align-items:flex-start;gap:10px}
-.login-page .login-koi{width:132px;height:132px;filter:drop-shadow(0 10px 18px rgba(10,77,64,.18))}
 
 /* Tiêu đề trang chỉ hiện một lần (trên thanh trên): ẩn tiêu đề lớn trong trang, giữ cho trình đọc màn hình. */
 .workspace-app main h1.qarica-h1-in-topbar{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}

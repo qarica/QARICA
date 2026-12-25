@@ -70,7 +70,7 @@ export async function DashboardAttentionCards({ year, recordIds, departmentId }:
         .dac-card p{margin:0 0 10px;font-size:12px;color:#64748b}
         .dac-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
         .dac-list li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;font-size:13px;align-items:center}
-        .dac-list a{color:#0e7c66;text-decoration:none}
+        .dac-list a{color:#1d4ed8;text-decoration:none}
         .dac-chip{display:inline-block;border:1px solid #fde68a;background:#fffbeb;color:#92400e;border-radius:999px;padding:1px 8px;font-size:11px;margin-left:4px}
         .dac-trend{font-size:12px;color:#64748b;font-variant-numeric:tabular-nums}
       `}</style>

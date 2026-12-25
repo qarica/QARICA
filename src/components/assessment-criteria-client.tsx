@@ -70,7 +70,7 @@ const CSS=`
 .sc-root .sc-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
 .sc-root .sc-tab{flex:0 0 auto;border:0;border-radius:12px;padding:9px 14px;background:#eaf1f8;color:#274;font-weight:600;cursor:pointer;min-height:40px}
 .sc-root .sc-tab small{opacity:.7}
-.sc-root .sc-tab.on{background:#0e8a6e;color:#fff}
+.sc-root .sc-tab.on{background:#0f78c4;color:#fff}
 .sc-root .sc-pager{display:flex;gap:12px;align-items:center}
 .sc-root .sc-stdname{font-size:15px;line-height:1.4}
 .sc-root .sc-segs{display:flex;gap:6px;padding:6px;border:1px solid var(--line,#dfe5ec);border-radius:14px;background:#f4f8fc;flex-wrap:wrap}

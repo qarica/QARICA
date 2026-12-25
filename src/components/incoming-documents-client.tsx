@@ -627,13 +627,13 @@ export function IncomingDocumentsClient({
       <style>{`
         .incoming-doc-overview .doc-edit-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
         .incoming-doc-overview .doc-file-icon{display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;padding:0;color:#b7c0c6}
-        .incoming-doc-overview .doc-file-icon.has-file{color:var(--brand,#0E7C66);cursor:pointer}
+        .incoming-doc-overview .doc-file-icon.has-file{color:var(--brand,#1D4ED8);cursor:pointer}
         .incoming-doc-overview .doc-export-bar{padding:0 4px;display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:8px 0;font-size:13px}
         .incoming-doc-overview .doc-list{display:grid}
         .incoming-doc-overview .doc-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:8px 0}
         .incoming-doc-overview .doc-item{min-width:0;border:1px solid #e3eaf3;border-radius:12px;background:#fff;padding:12px 14px;transition:background .15s,border-color .15s}
-        .incoming-doc-overview .doc-item:hover{border-color:#c5e5da}
-        .incoming-doc-overview .doc-item.open{background:#f7faff;border-color:#bfe3d7;box-shadow:inset 3px 0 0 var(--brand,#0E7C66)}
+        .incoming-doc-overview .doc-item:hover{border-color:#c5d5ea}
+        .incoming-doc-overview .doc-item.open{background:#f7faff;border-color:#bcd0ee;box-shadow:inset 3px 0 0 var(--brand,#1D4ED8)}
         .incoming-doc-overview .doc-item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
         .incoming-doc-overview .doc-item-main{min-width:0;flex:1}
         .incoming-doc-overview .doc-item-title{font-size:14.5px;font-weight:600;line-height:1.4;color:#1e293b;overflow-wrap:anywhere}
@@ -643,8 +643,8 @@ export function IncomingDocumentsClient({
         .incoming-doc-overview .doc-item-meta .status-badge{min-height:22px;padding:0 9px;font-size:12px;font-weight:600;margin:0}
         .incoming-doc-overview .doc-item-meta .chip{font-weight:500}
         @media (max-width:480px){.incoming-doc-overview .doc-item-title{font-size:14px}.incoming-doc-overview .doc-item{padding:11px 12px}.incoming-doc-overview .doc-item-head{gap:8px}}
-        .incoming-doc-overview .doc-item-toggle{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:28px;width:auto;padding:0 12px;border:1px solid #c6e9dd;border-radius:999px;background:#fff;color:var(--brand,#0E7C66);font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap}
-        .incoming-doc-overview .doc-item-toggle:hover{background:var(--brand-soft,#e4f5ef)}
+        .incoming-doc-overview .doc-item-toggle{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:28px;width:auto;padding:0 12px;border:1px solid #cfe0f7;border-radius:999px;background:#fff;color:var(--brand,#1D4ED8);font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap}
+        .incoming-doc-overview .doc-item-toggle:hover{background:var(--brand-soft,#e8f1fb)}
         .incoming-doc-overview .doc-item-detail{min-width:0;margin-top:12px;padding-top:12px;border-top:1px dashed #c9d6e8;display:grid;gap:12px}
         .incoming-doc-overview .doc-item-suggest{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
         .incoming-doc-overview .doc-item-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 20px}
@@ -704,7 +704,7 @@ export function IncomingDocumentsClient({
           color: #b7c0c6;
         }
         .doc-file-icon.has-file {
-          color: var(--brand, #0E7C66);
+          color: var(--brand, #1D4ED8);
           cursor: pointer;
         }
         .doc-task-panel-cell {
