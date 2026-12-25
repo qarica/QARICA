@@ -20,7 +20,8 @@ function CountCells({ c }: { c: Counts }) {
   return <><td data-label="Đạt" className="text-success">{c.pass}</td><td data-label="Không đạt" className={c.fail ? "text-danger" : undefined}>{c.fail}</td><td data-label="N/A">{c.na}</td><td data-label="Chưa chấm">{c.pending}</td><td data-label="Tỷ lệ đạt"><Bar value={passRate(c)} /></td></>;
 }
 
-export function RoundDashboard({ model, rows }: { model: ScoringModel; rows: DashRow[] }) {
+export function RoundDashboard({ model, rows, roundTitle, roundDate }: { model: ScoringModel; rows: DashRow[]; roundTitle?: string | null; roundDate?: string | null }) {
+  const hdr = { roundDate, title: roundTitle?.trim() || "Tổng quan chấm điểm chất lượng" };
   if (!rows.length) return null;
   const all = emptyCounts(); for (const r of rows) addCount(all, resultOf(r));
   const done = all.pass + all.fail + all.na; const applicable = all.total - all.na;
@@ -33,7 +34,7 @@ export function RoundDashboard({ model, rows }: { model: ScoringModel; rows: Das
     // Bộ chấm điểm không có Đạt/Không đạt: coi "đã có điểm" là đã chấm để tính tiến độ theo khoa.
     const byDept = breakdownBy(rows.filter(r => r.applicable).map(r => ({ ...r, leveled: r.score != null ? "PASS" : "" })), r => r.dept || "Chưa gán khoa/phòng");
     return <div className="page-stack" style={{ gap: 14 }}>
-      <OverviewShell label="Tổng quan bộ chấm điểm" chip="Bộ chấm điểm thang 1–5" title="Tổng quan chấm điểm chất lượng"
+      <OverviewShell label="Tổng quan bộ chấm điểm" chip="Bộ chấm điểm thang 1–5" title={hdr.title} roundDate={hdr.roundDate}
         subtitle={`${s.overall.criteria + s.bonus.criteria} tiêu chí áp dụng`}
         resultCaption="Kết quả tổng hợp" result={s.overall.scored + s.bonus.scored === 0 ? "CHƯA CHẤM ĐIỂM" : `Điểm trung bình ${s.overall.avg == null ? "—" : s.overall.avg.toFixed(2)} • ${pct(s.overall.pctOfMax)} điểm tối đa`}
         progressText={`Đã chấm ${s.overall.scored + s.bonus.scored}/${s.overall.criteria + s.bonus.criteria} tiêu chí`} progress={(s.overall.criteria + s.bonus.criteria) ? (s.overall.scored + s.bonus.scored) / (s.overall.criteria + s.bonus.criteria) : 0}
@@ -59,7 +60,7 @@ export function RoundDashboard({ model, rows }: { model: ScoringModel; rows: Das
     const l = ladderFromRows(rows);
     const byDept = breakdownBy(rows, r => r.dept || "Chưa gán khoa/phòng");
     return <div className="page-stack" style={{ gap: 14 }}>
-      <OverviewShell label="Tổng quan bộ bậc thang 1–5" chip="Bộ tiêu chí bậc thang 1–5" title="Tổng quan chấm điểm chất lượng"
+      <OverviewShell label="Tổng quan bộ bậc thang 1–5" chip="Bộ tiêu chí bậc thang 1–5" title={hdr.title} roundDate={hdr.roundDate}
         subtitle={`${l.overall.criteria} tiêu chí • ${all.total} tiểu mục`}
         resultCaption="Mức trung bình" result={l.overall.assessed === 0 ? "CHƯA CHẤM ĐIỂM" : `${l.overall.avg == null ? "—" : l.overall.avg.toFixed(2)}${l.provisional ? " (tạm tính)" : ""}`}
         progressText={`Tiểu mục đã chấm ${done}/${all.total}`} progress={all.total ? done / all.total : 0}
@@ -93,8 +94,8 @@ export function RoundDashboard({ model, rows }: { model: ScoringModel; rows: Das
   const T = DEFAULT_THRESHOLDS;
   const tierOk = (k: "STANDARD" | "ADVANCED" | "EXCELLENT") => rank ? !rank.blockers.some(b => b.tier === k) : false;
   return <div className="page-stack" style={{ gap: 14 }}>
-    {rank ? <TccsOverview rows={rows} rank={rank} /> : null}
-    {isTccs ? null : <OverviewShell label="Tổng quan bộ Đạt/Không đạt" chip="Bộ tiêu chí Đạt / Không đạt" title="Tổng quan chấm điểm chất lượng"
+    {rank ? <TccsOverview rows={rows} rank={rank} title={hdr.title} roundDate={hdr.roundDate} /> : null}
+    {isTccs ? null : <OverviewShell label="Tổng quan bộ Đạt/Không đạt" chip="Bộ tiêu chí Đạt / Không đạt" title={hdr.title} roundDate={hdr.roundDate}
       subtitle={`${applicable} tiêu chí áp dụng • ${all.na} không áp dụng`}
       resultCaption="Kết quả tổng hợp" result={all.pass + all.fail === 0 ? "CHƯA CHẤM ĐIỂM" : `Tỷ lệ đạt ${pct(passRate(all))}`}
       progressText={`Tiến độ chấm ${done}/${all.total} (${all.total ? Math.round((done / all.total) * 100) : 0}%)`} progress={all.total ? done / all.total : 0}

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 /** Khung tổng quan dùng chung cho mọi bộ tiêu chí (TCCS, KSNK-Lao, 83TC/48TC, Bộ 2.0): khối kết quả + hàng thẻ chỉ số.
  * Chỉ là khung trình bày; số liệu và cách tính do từng bộ cung cấp. */
+const fmtDate = (d: string) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d); return m ? `${m[3]}/${m[2]}/${m[1]}` : d; };
 export type OverviewStat = { label: string; value: ReactNode; caption?: ReactNode; tone?: "ok" | "bad" | "warn" };
 
 const CSS = `
@@ -29,14 +30,14 @@ const CSS = `
 @media (max-width:900px){.ov-shell .ov-hero{grid-template-columns:1fr}}
 `;
 
-export function OverviewShell({ label, chip, title, subtitle, resultCaption, result, progressText, progress, stats, children }: {
-  label: string; chip: string; title: string; subtitle?: string; resultCaption: string; result: string; progressText: string; progress: number; stats: OverviewStat[]; children?: ReactNode;
+export function OverviewShell({ label, chip, title, subtitle, roundDate, resultCaption, result, progressText, progress, stats, children }: {
+  label: string; chip: string; title: string; subtitle?: string; roundDate?: string | null; resultCaption: string; result: string; progressText: string; progress: number; stats: OverviewStat[]; children?: ReactNode;
 }) {
   const p = Math.max(0, Math.min(1, progress));
   return <section className="ov-shell" aria-label={label}>
     <style>{CSS}</style>
     <div className="ov-hero">
-      <div><span className="ov-chip">{chip}</span><h2>{title}</h2>{subtitle ? <p>{subtitle}</p> : null}</div>
+      <div><span className="ov-chip">{chip}</span><h2>{title}</h2>{roundDate ? <p>Ngày đánh giá: {fmtDate(roundDate)}</p> : null}{subtitle ? <p>{subtitle}</p> : null}</div>
       <div className="ov-result">
         <small>{resultCaption}</small><strong>{result}</strong><small>{progressText}</small>
         <div className="ov-track" role="progressbar" aria-valuenow={Math.round(p * 100)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${Math.round(p * 100)}%` }} /></div>
