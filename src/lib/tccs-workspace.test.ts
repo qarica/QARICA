@@ -136,6 +136,7 @@ describe("TCCS workspace wiring", () => {
     const css = readFileSync("src/app/(app)/tccs/tccs.css", "utf8");
     expect(css).toMatch(/\.tw\{[^}]*--tw-blue:var\(--brand/);
     expect(css).toContain("var(--umc-r");
+    expect(css).toMatch(/\.tw \.tw-top \.tw-select\{width:auto/);
     const ui = readFileSync("src/components/tccs/tccs-workspace.tsx", "utf8");
     expect(ui).not.toContain(`className="tw-brand"`);
     expect(ui).toContain("/capa`");

@@ -380,3 +380,6 @@
 .tw-link:hover{background:var(--tw-blue-soft)}
 .tw-link b{display:block;color:var(--tw-ink)}.tw-link small{color:var(--tw-mute)}
 @media (max-width:1280px){.tw-mgr-stats,.tw-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Trong khung QARICA, style chung đặt mọi ô chọn/ô nhập rộng 100% và có viền: giữ ô chọn kỳ gọn cùng hàng với các nút, ô tìm không lồng 2 viền. */
+.tw .tw-top .tw-select{width:auto;flex:0 1 420px;min-width:260px;min-height:0}
+.tw .tw-search input{border:0!important;box-shadow:none!important;background:transparent!important;outline:0}
