@@ -18,7 +18,6 @@ import { RecordTraceabilityPanel } from "@/components/record-traceability-panel"
 import { StatusBadge } from "@/components/status-badge";
 import { hasAnyPermission, requireUserContext } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
-import { getModuleOperatingSpec } from "@/lib/module-operating-spec";
 import { canCreateLinkedAction } from "@/lib/source-action-policy";
 import { createClient } from "@/lib/supabase/server";
 
@@ -38,20 +37,6 @@ const RECORD_TYPE_ICON: Record<string, string> = {
   IMPROVEMENT_PROPOSAL: "file-input", SAFETY_ALERT: "megaphone",
 };
 
-function SpecCard({ title, items }: { title: string; items: string[] }) {
-  return <article className="operating-spec-card"><div className="operating-spec-title">{title}</div><ul>{items.map((item, index) => <li key={`${title}-${index}`}>{item}</li>)}</ul></article>;
-}
-
-function OperatingGate({ spec }: { spec: ReturnType<typeof getModuleOperatingSpec> }) {
-  if (!spec) return null;
-  return <section className="operating-spec-panel domain-gate-panel">
-    <div className="operating-spec-head"><div><span className="module-overline">GATE NGHIỆP VỤ TỪ TÀI LIỆU NGUỒN</span><h3>Chỉ chuyển trạng thái hoặc đóng khi hồ sơ đáp ứng đủ điều kiện</h3></div></div>
-    <div className="operating-spec-grid"><SpecCard title="Dữ liệu bắt buộc" items={spec.required}/><SpecCard title="Minh chứng phải giữ" items={spec.evidence}/><SpecCard title="Điều kiện đóng" items={spec.closeGate}/></div>
-    {spec.cadence?.length ? <div className="operating-cadence"><strong>Nhịp / thời điểm:</strong>{spec.cadence.map((item,index)=><span key={index}>{item}</span>)}</div> : null}
-    <div className="operating-source-row"><strong>Nguồn:</strong>{spec.source.map((item,index)=><span key={`${item}-${index}`}>{item}</span>)}</div>
-  </section>;
-}
-
 export async function DomainRecordPage({ id, moduleTitle, listHref, permissions }: { id: string; moduleTitle: string; listHref: string; permissions: string[] }) {
   const { user } = await requireUserContext();
   if (!hasAnyPermission(user, permissions)) redirect("/dashboard?forbidden=1");
@@ -62,7 +47,7 @@ export async function DomainRecordPage({ id, moduleTitle, listHref, permissions 
     record.owner_department_id ? supabase.from("departments").select("name,short_name").eq("id", record.owner_department_id).maybeSingle() : Promise.resolve({ data: null }),
     record.owner_user_id ? supabase.from("profiles").select("full_name,email,job_title").eq("user_id", record.owner_user_id).maybeSingle() : Promise.resolve({ data: null }),
   ] as any);
-  const department = departmentResult.data; const owner = ownerResult.data; const spec = getModuleOperatingSpec([record.record_type]);
+  const department = departmentResult.data; const owner = ownerResult.data;
   const isIncident = record.record_type === "INCIDENT";
   const isCapa = record.record_type === "CAPA";
   const isPriorityWorkflow = isIncident || isCapa;
@@ -122,7 +107,7 @@ export async function DomainRecordPage({ id, moduleTitle, listHref, permissions 
         <DomainWorkflowPanel recordId={record.id} recordType={record.record_type} />
         {incidentAtActions ? <div id="incident-actions" style={{display:"grid",gap:12,scrollMarginTop:90}}><RecordActionsPanel recordId={record.id} recordType={record.record_type} sourceTitle={`${record.record_code} · ${record.title}`} allowCreate={incidentStatus === "ACTION_FOLLOW_UP"} /><IncidentCapaLinkClient recordId={record.id} /></div> : null}
         {incidentClosed ? <div id="incident-lessons" style={{scrollMarginTop:90}}><IncidentLessonsLearnedClient recordId={record.id} /></div> : null}
-        <details className="priority-support-details"><summary>Thông tin bổ sung / quản trị / lịch sử - chỉ mở khi cần tra cứu</summary><div className="priority-support-body">{!incidentAtIntake ? <DomainRecordDetail recordType={record.record_type} recordId={record.id} /> : null}<QualityRecordEditPanel recordId={record.id} recordType={record.record_type} />{showSharedDomains ? <RecordQualityDomainsClient recordId={record.id} canManage={canManageDomains} /> : null}<OperatingGate spec={spec} />{meta}<RecordTraceabilityPanel recordId={record.id} /><RecordCollaborationPanel recordId={record.id} /><RecordHistoryPanel recordId={record.id} /></div></details>
+        <details className="priority-support-details"><summary>Thông tin bổ sung / quản trị / lịch sử - chỉ mở khi cần tra cứu</summary><div className="priority-support-body">{!incidentAtIntake ? <DomainRecordDetail recordType={record.record_type} recordId={record.id} /> : null}<QualityRecordEditPanel recordId={record.id} recordType={record.record_type} />{showSharedDomains ? <RecordQualityDomainsClient recordId={record.id} canManage={canManageDomains} /> : null}{meta}<RecordTraceabilityPanel recordId={record.id} /><RecordCollaborationPanel recordId={record.id} /><RecordHistoryPanel recordId={record.id} /></div></details>
       </div> : <>
         <div className="priority-record-stack">
           <DomainWorkflowPanel recordId={record.id} recordType={record.record_type} />
@@ -130,7 +115,7 @@ export async function DomainRecordPage({ id, moduleTitle, listHref, permissions 
           <QualityRecordEditPanel recordId={record.id} recordType={record.record_type} />
           {showSharedDomains ? <RecordQualityDomainsClient recordId={record.id} canManage={canManageDomains} /> : null}
           <RecordActionsPanel recordId={record.id} recordType={record.record_type} sourceTitle={`${record.record_code} · ${record.title}`} />
-          <OperatingGate spec={spec} />
+          
         </div>
         <details className="priority-support-details"><summary>Thông tin quản trị, liên kết và lịch sử hồ sơ</summary><div className="priority-support-body">{meta}<RecordTraceabilityPanel recordId={record.id} /><RecordCollaborationPanel recordId={record.id} /><RecordHistoryPanel recordId={record.id} /></div></details>
       </>}
@@ -147,7 +132,6 @@ export async function DomainRecordPage({ id, moduleTitle, listHref, permissions 
       <RecordTraceabilityPanel recordId={record.id} />
       <RecordCollaborationPanel recordId={record.id} />
       <RecordHistoryPanel recordId={record.id} />
-      <OperatingGate spec={spec} />
     </>}
   </div>;
 }
