@@ -113,3 +113,12 @@ describe("giữ nét đứt và nửa vòng tròn ở bảng (anh hỏi 25/12)",
     expect(readFileSync("src/app/umc-theme.css", "utf8")).toContain("border-bottom:1px dashed #cfd9e6!important");
   });
 });
+
+describe("đồng bộ một kiểu cho mọi màn hình (anh: style chưa đồng bộ, 25/12)", () => {
+  const ui = readFileSync("src/app/compact-ui.css", "utf8");
+  it("thanh tab cấp trang các module dùng chung kiểu gạch chân; ô lọc dạng thẻ và dải số TTBYT thành dải nhỏ", () => {
+    for (const c of [".section-tabs", ".page-stack>.cw-tabs", ".ls-tabs", ".tw-tabs2-list", ".work-tabs", ".recurring-cadence-tabs"]) expect(ui).toContain(c);
+    expect(ui).toContain(".workspace-app .lab-supplies .ls-attn{display:flex!important");
+    expect(ui).toContain(":is(.kpis,.kpi-grid,.ttbyt-kpis):has(> .kpi-tile)");
+  });
+});
