@@ -11,7 +11,7 @@ import { riskLevel, type Consequence, type Frequency, type RiskLevel } from "@/l
 import {
   CONSEQ_LABEL, CONSEQ_SHORT, FREQ_LABEL, FREQ_SHORT, LEVEL_NAME, RISK_NAME, SENT_STATUS, STD_STATUS_LABEL, TCCS_CONSEQS, TCCS_FREQS,
   chapterInfo, chaptersOf, groupName, groupOf, groupsOf, isRuleDeviation, itemResult, num, partsOf, pct1, rateOf, riskOf, standardsOf, summarize, tierRows,
-  type TccsItem, type TccsStandard, type StdStatus,
+  splitNote, joinNote, type TccsItem, type TccsStandard, type StdStatus,
 } from "@/lib/tccs-workspace";
 import { DEFAULT_THRESHOLDS, TIER_LABEL } from "@/lib/leveled-ranking";
 
@@ -409,7 +409,7 @@ function ScoringView({ round, items, setItems, stds, std, setStd, editable, dirt
           <div className="tw-row" style={{ gap: 10, flexWrap: "wrap" }}>
             <button className="tw-btn" onClick={() => { if (gDirty && !confirm("Còn thay đổi chưa lưu. Vẫn quay về bảng tiêu chuẩn?")) return; onBack(); }}><ArrowLeft size={16} />Bảng {stds.length} TC</button>
             <span className="tw-chip">{cur.partLetter} • Nhóm {g}</span>
-            <span className={`tw-pill ${gSent ? "ok" : ""}`}>{gSent ? "Đã gửi" : gDirty ? "Có thay đổi chưa lưu" : "Chưa gửi"}</span>
+            <span className={`tw-pill ${gSent ? "ok" : ""}`}>{gSent ? "Đã gửi" : "Chưa gửi"}</span>{gDirty ? <span className="tw-pill warn">Có thay đổi chưa lưu</span> : null}
           </div>
           <h2>{g}. {groupName(g)}</h2>
         </div>
@@ -461,7 +461,7 @@ function ItemCard({ i, open, toggle, editable, dirty, setResult, patch }: { i: T
   const r = itemResult(i);
   const rk: RiskLevel | null = riskOf(i);
   const short = i.code.replace(/-0?(\d+)$/, (_, n) => `.${Number(n)}`);
-  return <section className={`tw-card tw-item${dirty ? " dirty" : ""}`}>
+  return <section className={`tw-card tw-item${dirty ? " dirty" : ""}${r === "PASS" ? " is-pass" : r === "FAIL" ? " is-fail" : ""}`}>
     <div>
       <div className="chips"><span className="tw-codechip dk">{short}</span><span className={`tw-lvchip ${lvClass(i.level)}`}>Mức {i.level}</span>{!i.applicable ? <span className="tw-pill">Không áp dụng trong kỳ</span> : SENT_STATUS.has(i.status) && !dirty ? <span className="tw-pill ok">Đã gửi</span> : i.status === "DRAFT" && !dirty ? <span className="tw-pill run">Nháp</span> : null}{rk && r === "FAIL" ? <span className={`tw-pill ${rk === "HIGH" || rk === "VERY_HIGH" ? "bad" : "warn"}`}>Nguy cơ {RISK_NAME[rk]}</span> : null}{isRuleDeviation(i) ? <span className="tw-pill warn">Lệch quy tắc 80%</span> : null}</div>
       <div className="txt">{i.name}</div>
@@ -469,16 +469,30 @@ function ItemCard({ i, open, toggle, editable, dirty, setResult, patch }: { i: T
     <div className="tw-seg" role="group" aria-label={`Kết quả ${i.code}`}>
       {RES_OPTS.map((o) => <button key={o.v} type="button" className={`${o.v}${(i.applicable ? i.leveled : "NA") === o.v ? " on" : ""}`} disabled={!editable} aria-pressed={(i.applicable ? i.leveled : "NA") === o.v} onClick={() => setResult(i, o.v)}><o.Icon size={16} />{o.label}</button>)}
     </div>
-    <button className="tw-more" onClick={toggle}><SlidersHorizontal size={15} />Mẫu, Nguy cơ &amp; Ghi chú<ChevronDown size={15} style={{ transform: open ? "rotate(180deg)" : undefined }} /></button>
+    <button className="tw-more" onClick={toggle}><SlidersHorizontal size={15} />{open ? "Thu gọn" : <>Mẫu, Nguy cơ &amp; Ghi chú</>}<ChevronDown size={15} style={{ transform: open ? "rotate(180deg)" : undefined }} /></button>
     {open ? <div className="tw-more-bd">
-      <label>Cỡ mẫu (hồ sơ/quan sát)<input type="number" min={0} disabled={!editable} value={i.sampleTotal ?? ""} onChange={(e) => patch(i.id, { sampleTotal: e.target.value === "" ? null : Math.max(0, Math.floor(Number(e.target.value))) })} /></label>
-      <label>Số mẫu đạt<input type="number" min={0} disabled={!editable} value={i.samplePass ?? ""} onChange={(e) => patch(i.id, { samplePass: e.target.value === "" ? null : Math.max(0, Math.floor(Number(e.target.value))) })} /></label>
-      <label>Tần suất (khi Không đạt)<select disabled={!editable || i.leveled !== "FAIL"} value={i.riskFreq} onChange={(e) => patch(i.id, { riskFreq: e.target.value })}><option value="">—</option>{TCCS_FREQS.map((f) => <option key={f} value={f}>{FREQ_LABEL[f]}</option>)}</select></label>
-      <label>Hậu quả (khi Không đạt)<select disabled={!editable || i.leveled !== "FAIL"} value={i.riskConseq} onChange={(e) => patch(i.id, { riskConseq: e.target.value })}><option value="">—</option>{TCCS_CONSEQS.map((c) => <option key={c} value={c}>{CONSEQ_LABEL[c as Consequence]}</option>)}</select></label>
-      {i.sampleTotal ? <div className="hint" style={{ gridColumn: "1/-1" }}>Tỷ lệ mẫu đạt: <b>{pct1((i.samplePass ?? 0) / i.sampleTotal)}</b> (Mục 5.2: cần ≥ 80% để Đạt)</div> : null}
-      <label className="wide">Ghi chú / minh chứng<textarea rows={2} disabled={!editable} value={i.comment} onChange={(e) => patch(i.id, { comment: e.target.value })} placeholder="Mã văn bản, hồ sơ đã kiểm, khoảng trống cần khắc phục…" /></label>
+      <div className="tw-subbox">
+        <h4>Kiểm tra tỷ lệ mẫu (ngưỡng ≥{Math.round(DEFAULT_THRESHOLDS.samplePass * 100)}%)</h4>
+        <div className="g2">
+          <label>Số mẫu đạt<input type="number" min={0} placeholder="VD: 8" disabled={!editable} value={i.samplePass ?? ""} onChange={(e) => patch(i.id, { samplePass: e.target.value === "" ? null : Math.max(0, Math.floor(Number(e.target.value))) })} /></label>
+          <label>Tổng số mẫu<input type="number" min={0} placeholder="VD: 10" disabled={!editable} value={i.sampleTotal ?? ""} onChange={(e) => patch(i.id, { sampleTotal: e.target.value === "" ? null : Math.max(0, Math.floor(Number(e.target.value))) })} /></label>
+        </div>
+        {i.sampleTotal ? <div className={`tw-mute${isRuleDeviation(i) ? " tw-a" : ""}`}>Tỷ lệ mẫu đạt: <b>{pct1((i.samplePass ?? 0) / i.sampleTotal)}</b>{isRuleDeviation(i) ? " — dưới ngưỡng, chưa đủ để Đạt" : ""}</div> : null}
+      </div>
+      <div className="tw-subbox">
+        <h4>Ma trận đánh giá Nguy cơ (Bảng 3 — Mục 5.3)</h4>
+        <div className="g2">
+          <label>Tần suất xảy ra<select disabled={!editable || i.leveled !== "FAIL"} value={i.riskFreq} onChange={(e) => patch(i.id, { riskFreq: e.target.value })}><option value="">-- Chọn tần suất --</option>{TCCS_FREQS.map((f) => <option key={f} value={f}>{FREQ_LABEL[f]}</option>)}</select></label>
+          <label>Mức độ hậu quả<select disabled={!editable || i.leveled !== "FAIL"} value={i.riskConseq} onChange={(e) => patch(i.id, { riskConseq: e.target.value })}><option value="">-- Chọn hậu quả --</option>{TCCS_CONSEQS.map((c) => <option key={c} value={c}>{CONSEQ_LABEL[c as Consequence]}</option>)}</select></label>
+        </div>
+        {i.leveled !== "FAIL" ? <div className="tw-mute">Chỉ nhập khi tiêu chí Không đạt.</div> : rk ? <div className="tw-mute">Mức nguy cơ: <b className={rk === "HIGH" || rk === "VERY_HIGH" ? "tw-r" : undefined}>{RISK_NAME[rk]}</b></div> : null}
+      </div>
+      <div className="g3">
+        <label>Ghi nhận thực tế / Minh chứng<textarea rows={2} disabled={!editable} value={splitNote(i.comment).obs} onChange={(e) => patch(i.id, { comment: joinNote(e.target.value, splitNote(i.comment).fix) })} placeholder="Số hiệu QT, biên bản, kết quả quan sát..." /></label>
+        <label>Khoa / Phòng phụ trách<textarea rows={2} disabled value={i.dept || "Chưa phân công"} title="Theo phân công khoa của kỳ (đổi ở Hồ sơ kỳ)" /></label>
+        <label>Đề xuất khắc phục / Cải tiến<textarea rows={2} disabled={!editable} value={splitNote(i.comment).fix} onChange={(e) => patch(i.id, { comment: joinNote(splitNote(i.comment).obs, e.target.value) })} placeholder="Hành động khắc phục, thời hạn..." /></label>
+      </div>
       {i.evidenceHint || i.method ? <div className="hint">{i.evidenceHint ? <>Minh chứng gợi ý: {i.evidenceHint}</> : null}{i.evidenceHint && i.method ? "\n" : null}{i.method ? <>Cách kiểm tra: {i.method}</> : null}</div> : null}
-      {i.dept ? <div className="tw-mute" style={{ gridColumn: "1/-1" }}>Khoa/phòng phụ trách: {i.dept}</div> : null}
     </div> : null}
   </section>;
 }

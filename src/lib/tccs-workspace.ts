@@ -216,3 +216,13 @@ export function tierRows(s: TccsSummary) {
     { key: "EXCELLENT" as const, name: "Mức Xuất sắc", group: "Mức 3 (Kết quả & Thực hành tốt nhất)", rule: `Xuất sắc: M1+2 đạt 100% & Mức 3 đạt ≥${Math.round(T.excellentL3Pass * 100)}% (≤${Math.round(T.excellentL3MaxFail * 100)}% K.Đạt)`, short: `Yêu cầu 100% Mức 1+2`, t: s.lv[3], ok: s.started && !blocked("STANDARD") && !blocked("ADVANCED") && !blocked("EXCELLENT") },
   ];
 }
+
+// Ghi chú lưu chung một ô (note) như hiện nay: phần đề xuất khắc phục nối sau dấu mốc cố định, đọc lại tách đôi.
+const FIX_MARK = "\n\nĐề xuất khắc phục: ";
+export function splitNote(note: string): { obs: string; fix: string } {
+  const k = note.indexOf(FIX_MARK.trim());
+  if (k < 0) return { obs: note, fix: "" };
+  return { obs: note.slice(0, k).replace(/\s+$/, ""), fix: note.slice(k + FIX_MARK.trim().length).replace(/^\s+/, "") };
+}
+export const joinNote = (obs: string, fix: string) => (fix.trim() ? `${obs.replace(/\s+$/, "")}${FIX_MARK}${fix}` : obs);
+

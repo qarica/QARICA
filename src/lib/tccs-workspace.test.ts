@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync, existsSync } from "node:fs";
-import { chapterInfo, chaptersOf, groupName, groupOf, groupsOf, isRuleDeviation, itemResult, partLetter, partsOf, standardsOf, summarize, tierRows, TCCS_GROUP_NAMES, type TccsItem } from "./tccs-workspace";
+import { joinNote, splitNote, chapterInfo, chaptersOf, groupName, groupOf, groupsOf, isRuleDeviation, itemResult, partLetter, partsOf, standardsOf, summarize, tierRows, TCCS_GROUP_NAMES, type TccsItem } from "./tccs-workspace";
 
 const item = (code: string, level: 1 | 2 | 3, p: Partial<TccsItem> = {}): TccsItem => {
   const std = code.split("-")[0];
@@ -57,6 +57,15 @@ describe("TCCS workspace helpers", () => {
     const stds = standardsOf([item("1.1.1-01", 1), item("1.1.2-01", 1), item("8.1.1-01", 1)]);
     expect(partsOf(stds).map((p) => [p.letter, p.standards])).toEqual([["A", 2], ["C", 1]]);
     expect(chaptersOf(stds).map((c) => [c.no, c.standards])).toEqual([[1, 2], [8, 1]]);
+  });
+});
+
+describe("ghi chú + đề xuất khắc phục trong một ô note", () => {
+  it("tách và ghép lại không mất chữ, ghi chú cũ không có mốc vẫn đọc được", () => {
+    expect(splitNote("Đã có QĐ 12")).toEqual({ obs: "Đã có QĐ 12", fix: "" });
+    const n = joinNote("Biển hiệu mờ", "Thay biển trước 30/1");
+    expect(splitNote(n)).toEqual({ obs: "Biển hiệu mờ", fix: "Thay biển trước 30/1" });
+    expect(joinNote("Chỉ ghi nhận", "  ")).toBe("Chỉ ghi nhận");
   });
 });
 
