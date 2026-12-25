@@ -80,3 +80,13 @@ describe("gom gọn tab và nút (anh chọn Làm cả 13, 25/12)", () => {
     expect(readFileSync("src/components/global-responsive-ui.tsx", "utf8")).toContain('table.hasAttribute("data-ui-keep")');
   });
 });
+
+describe("thu gọn khoảng trống (anh: tự xem hết đi, 25/12)", () => {
+  const ui = readFileSync("src/app/compact-ui.css", "utf8");
+  it("lề trang, khoảng cách khối, dải tiêu đề khối nhỏ lại; dải số 2 cột trên điện thoại", () => {
+    expect(ui).toContain(".workspace-app .page-stack{gap:14px!important}");
+    expect(ui).toContain("padding:9px 16px 9px 36px!important");
+    expect(ui).toContain(".workspace-app main .tc-kpis{display:flex!important");
+    expect(ui).toContain("grid-template-columns:repeat(2,minmax(0,1fr))!important");
+  });
+});
