@@ -10,3 +10,16 @@
 @media print{.sidebar::before,.topbar::before{display:none}}
 /* Chân sidebar từng phủ gradient trắng đặc che hết sóng: làm trong suốt hơn để thấy ảnh nền. */
 .sidebar .sidebar-footer,.workspace-app .sidebar .sidebar-footer,.sidebar .sidebar-bottom{background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.4) 35%)!important}
+/* 25/12/2026 (anh Vinh: "Ko thấy sóng biển ở sidebar và topbar chung"):
+   final-visual-lock.css đặt `.workspace-app .sidebar:before{background:linear-gradient(...)!important}`
+   và nền trắng đặc cho thanh trên, nên ảnh sóng bị thay mất. File này nạp sau cùng: ghi đè bằng cùng độ ưu tiên + !important. */
+.workspace-app .sidebar,.workspace-app .topbar,.workspace-app .qarica-topbar{isolation:isolate}
+.workspace-app .sidebar::before,.workspace-app .sidebar:before{content:""!important;display:block!important;position:absolute!important;left:0;right:0;bottom:0;top:auto;height:300px;z-index:-1!important;pointer-events:none;
+  background:url("/brand/water-wave-sidebar.jpg") left bottom/cover no-repeat!important;mix-blend-mode:multiply;opacity:.85!important;
+  -webkit-mask-image:linear-gradient(to top right,#000 40%,transparent 88%);mask-image:linear-gradient(to top right,#000 40%,transparent 88%)}
+.workspace-app .topbar::before,.workspace-app .qarica-topbar::before{content:""!important;display:block!important;position:absolute!important;top:0;bottom:0;right:0;left:auto;width:640px;max-width:70%;z-index:-1!important;pointer-events:none;
+  background:url("/brand/water-wave-header.jpg") right -10px top -30px/560px auto no-repeat!important;mix-blend-mode:multiply;opacity:.8!important;
+  -webkit-mask-image:linear-gradient(to left,#000 35%,transparent 95%);mask-image:linear-gradient(to left,#000 35%,transparent 95%)}
+/* Nút trên thanh trên nửa trong suốt để thấy sóng phía sau */
+.workspace-app .topbar-right>:is(a,button,.year-select-wrap,.header-icon){background:rgba(255,255,255,.7)!important}
+@media print{.workspace-app .sidebar::before,.workspace-app .topbar::before{display:none!important}}
