@@ -104,3 +104,12 @@ describe("gọn và phẳng (anh để em tự quyết, 25/12)", () => {
     expect(readFileSync("src/components/app-shell.tsx", "utf8")).toContain('content.querySelector(".module-tabs") && groupLabel ? groupLabel : titleLabel');
   });
 });
+
+describe("giữ nét đứt và nửa vòng tròn ở bảng (anh hỏi 25/12)", () => {
+  const ui = readFileSync("src/app/compact-ui.css", "utf8");
+  it("không còn luật ẩn nửa vòng tròn hay thay nét đứt bằng nét liền", () => {
+    expect(ui).not.toContain("td:first-child::before,.workspace-app .table-wrap>table tbody tr>td:last-child::after{display:none");
+    expect(ui).not.toContain("border-bottom:1px solid #f1f4f8!important");
+    expect(readFileSync("src/app/umc-theme.css", "utf8")).toContain("border-bottom:1px dashed #cfd9e6!important");
+  });
+});
