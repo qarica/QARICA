@@ -12,7 +12,7 @@ import {
   CONSEQ_LABEL, CONSEQ_SHORT, FREQ_LABEL, FREQ_SHORT, LEVEL_NAME, RISK_NAME, SENT_STATUS, STD_STATUS_LABEL, TCCS_CONSEQS, TCCS_FREQS,
   chapterInfo, chaptersOf, groupName, groupOf, groupsOf, isRuleDeviation, itemResult, num, partsOf, pct1, rateOf, riskOf, standardsOf, summarize, tierRows,
   splitNote, joinNote, type TccsItem, type TccsStandard, type StdStatus,
-  TCCS_DEFAULT_NOT_APPLICABLE, roundLabelOf, vnDate, unpackTccsItems, type TccsStdMeta,
+  TCCS_DEFAULT_NOT_APPLICABLE, roundLabelOf, vnDate, unpackTccsItems, type TccsStdMeta, type TccsPackedRow,
 } from "@/lib/tccs-workspace";
 import { DEFAULT_THRESHOLDS, TIER_LABEL } from "@/lib/leveled-ranking";
 
@@ -29,7 +29,7 @@ const stdPill = (s: StdStatus) => (s === "DONE" ? "ok" : s === "HAS_FAIL" ? "bad
 export function TccsWorkspace(props: {
   hospital: string; userName: string; userTitle: string;
   perms: { canAssess: boolean; canManage: boolean; canReview: boolean };
-  rounds: RoundOpt[]; round: RoundInfo | null; items: TccsItem[]; stdMeta?: TccsStdMeta;
+  rounds: RoundOpt[]; round: RoundInfo | null; items: TccsPackedRow[]; stdMeta?: TccsStdMeta;
   initialView: TccsView; initialStd: string; initialPart: string; publishedVersion: string | null;
   departments?: Dept[];
   otherSets?: { code: string; label: string; href: string; rounds: number }[];
@@ -53,8 +53,10 @@ export function TccsWorkspace(props: {
     if (std) q.set("tc", std);
     if (part) q.set("phan", part);
     const s = q.toString();
-    window.history.replaceState(null, "", `${window.location.pathname}${s ? `?${s}` : ""}`);
-  }, [view, std, part]);
+    // Mở từ menu (/tccs) thì trang hiện thẳng kỳ đang chạy, không chuyển hướng thêm một lượt; đổi địa chỉ sang /tccs/<kỳ> cho đúng khi tải lại / chia sẻ.
+    const path = window.location.pathname === "/tccs" && round ? `/tccs/${round.id}` : window.location.pathname;
+    window.history.replaceState(null, "", `${path}${s ? `?${s}` : ""}`);
+  }, [view, std, part, round]);
   useEffect(() => {
     if (!dirty.size) return;
     const h = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
