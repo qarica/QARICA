@@ -24,12 +24,14 @@ export async function loadTccsRounds(): Promise<TccsRoundOption[]> {
   const { data: versions } = await supabase.from("criteria_set_versions").select("id").in("criteria_set_id", setIds);
   const versionIds = (versions ?? []).map((v: any) => v.id);
   if (!versionIds.length) return [];
-  const { data: rounds } = await supabase.from("assessment_rounds").select("record_id,workflow_status,start_date,created_at").in("criteria_version_id", versionIds).order("created_at", { ascending: false }).limit(200);
+  const { data: rounds } = await supabase.from("assessment_rounds").select("record_id,workflow_status,start_date").in("criteria_version_id", versionIds).limit(500);
   const ids = (rounds ?? []).map((r: any) => r.record_id).filter(Boolean);
   if (!ids.length) return [];
-  const { data: recs } = await supabase.from("records").select("id,record_code,title,lifecycle_status").in("id", ids);
+  const { data: recs } = await supabase.from("records").select("id,record_code,title,lifecycle_status,created_at").in("id", ids);
   const recMap = new Map((recs ?? []).map((r: any) => [r.id, r]));
-  return (rounds ?? []).filter((r: any) => recMap.has(r.record_id)).map((r: any) => {
+  // assessment_rounds không có created_at: xếp kỳ mới nhất trước theo ngày tạo hồ sơ.
+  const created = (r: any) => String((recMap.get(r.record_id) as any)?.created_at || "");
+  return (rounds ?? []).filter((r: any) => recMap.has(r.record_id)).sort((a: any, b: any) => created(b).localeCompare(created(a))).map((r: any) => {
     const rec: any = recMap.get(r.record_id);
     return { id: r.record_id, code: String(rec.record_code || ""), title: String(rec.title || ""), date: r.start_date || null, status: String(r.workflow_status || ""), cancelled: rec.lifecycle_status === "CANCELLED" };
   });
