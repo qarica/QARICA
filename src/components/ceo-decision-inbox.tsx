@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { twoPersonApprovalRequiredForRecord } from "@/lib/two-person-approval";
 import { InlineWorkflowButton } from "@/components/inline-workflow-button";
 import { hasPermission } from "@/lib/auth";
 import type { UserContext } from "@/lib/types";
@@ -27,10 +28,13 @@ export async function CeoDecisionInbox({ user }: { user: UserContext }) {
   const rec = new Map(((recRes.data ?? []) as any[]).filter((r) => r.lifecycle_status === "ACTIVE").map((r) => [r.id, r]));
   const dep = new Map(((depRes.data ?? []) as any[]).map((d) => [d.id, d.short_name || d.name]));
 
+  // Quy tắc hai người tắt mặc định (anh 25/12: "Cho tự duyệt"); chỉ khóa nút Duyệt của người lập khi tổ chức bật lại.
+  const firstRecordId = recordIds[0];
+  const twoPerson = firstRecordId ? await twoPersonApprovalRequiredForRecord(firstRecordId) : false;
   const rows: InboxRow[] = [];
   for (const c of (capaRes.data ?? []) as any[]) {
     const r: any = rec.get(c.record_id); if (!r) continue;
-    const self = r.created_by === user.id;
+    const self = r.created_by === user.id && twoPerson;
     rows.push({ blockedReason: self ? "Anh/chị là người lập - cần người khác duyệt" : undefined, key: `capa-${c.record_id}`, kind: "CAPA", code: r.record_code, title: r.title, department: dep.get(c.lead_department_id || r.owner_department_id) || "-", since: c.updated_at, href: routeForRecord("CAPA", c.record_id),
       actions: self ? [] : [{ label: "Duyệt", url: `/api/capa/${c.record_id}/workflow`, method: "POST", body: { action: "APPROVE" }, tone: "primary", confirm: `Phê duyệt CAPA ${r.record_code}?` }] });
   }
