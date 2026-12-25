@@ -29,10 +29,11 @@ describe("Calendar (/calendar) - ô \"+N mốc khác\" phải bấm xem được
     expect(block).not.toContain('label: "Lịch QLCL"');
   });
 
-  it("có nút Lịch QLCL riêng trên topbar, dẫn tới /calendar", () => {
+  // Anh yêu cầu 25/12/2026: "Ẩn nút lịch trên topbar vì ít dùng" - Lịch công tác vẫn vào từ menu trái.
+  it("không còn nút Lịch trên topbar; trang /calendar vẫn có trong menu trái", () => {
     const shell = read("src/components/app-shell.tsx");
-    expect(shell).toContain('href="/calendar" prefetch={false} className="icon-button header-icon calendar-launcher"');
-    expect(shell).toContain('<Icon name="calendar-days" size={18} /></Link>');
+    expect(shell).not.toContain("calendar-launcher");
+    expect(read("src/lib/navigation.ts")).toContain('"/calendar"');
   });
 });
 

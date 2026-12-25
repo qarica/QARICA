@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const read = (p: string) => readFileSync(p, "utf8");
@@ -54,8 +54,11 @@ describe("Trang /modules - danh mục module dạng lưới (không đụng /das
     expect(catalog).toContain("...Object.fromEntries(EMR_CATEGORIES.map((c) => [c.label, c.description]))");
   });
 
-  it("topbar có nút Danh mục module, không điều kiện theo quyền riêng (giống Sổ tay cá nhân - nội dung trang tự lọc quyền qua visibleNavGroups)", () => {
+  // Anh yêu cầu 25/12/2026 ("Xoá nút space vì ko dùng" = nút bên trái cái chuông): bỏ nút Danh mục module khỏi thanh trên; trang /modules vẫn giữ.
+  it("thanh trên không còn nút Danh mục module, trang /modules vẫn còn", () => {
     const shell = read("src/components/app-shell.tsx");
-    expect(shell).toContain('<Link href="/modules" prefetch={false} className="icon-button header-icon modules-launcher" onClick={() => startNavigation("/modules")} title="Danh mục module" aria-label="Danh mục module"><Icon name="layers" size={18} /></Link>');
+    expect(shell).not.toContain("modules-launcher");
+    expect(shell).not.toContain('href="/modules"');
+    expect(existsSync("src/app/(app)/modules/page.tsx")).toBe(true);
   });
 });

@@ -136,9 +136,9 @@ describe("TCCS workspace wiring", () => {
     const css = readFileSync("src/app/(app)/tccs/tccs.css", "utf8");
     expect(css).toMatch(/\.tw\{[^}]*--tw-blue:var\(--brand/);
     expect(css).toContain("var(--umc-r");
-    expect(css).toMatch(/\.tw \.tw-top \.tw-select\{width:auto/);
+    expect(css).toMatch(/\.tw-a \.tw-head\{/);
     // Lối vào các bộ khác ngay trên màn đánh giá; tab menu trỏ thẳng /tccs để thanh tab của khu Đánh giá luôn hiện
-    expect(readFileSync("src/components/tccs/tccs-workspace.tsx", "utf8")).toContain('aria-label="Bộ tiêu chí"');
+    expect(readFileSync("src/components/tccs/tccs-workspace.tsx", "utf8")).toContain('aria-label="Bộ tiêu chí và kỳ đánh giá"');
     expect(readFileSync("src/lib/tccs-workspace-data.ts", "utf8")).toMatch(/"83TC-BYT"[\s\S]*"BV2\.0-2026"[\s\S]*"48TC-KSK-SYT"[\s\S]*"KSNK-LAO-2026"/);
     const ui = readFileSync("src/components/tccs/tccs-workspace.tsx", "utf8");
     expect(ui).not.toContain(`className="tw-brand"`);
@@ -151,5 +151,16 @@ describe("TCCS workspace wiring", () => {
     expect(panel).toContain("Chấm và quản lý kỳ ở màn Đánh giá TCCS 01:2026");
     const old = readFileSync("src/components/assessment-criteria-client.tsx", "utf8");
     expect(old.match(/Nhận xét \/ giải trình<\/span>/g)?.length).toBe(1);
+  });
+  // Anh chọn phương án A (25/12/2026): phần đầu màn chỉ 2 hàng, các nút kỳ gom vào menu "Thao tác kỳ".
+  it("phần đầu màn đánh giá theo phương án A: 2 hàng, Bộ/Kỳ một ô chọn, thao tác kỳ trong menu, lọc Phần là ô chọn", () => {
+    const ui = readFileSync("src/components/tccs/tccs-workspace.tsx", "utf8");
+    expect(ui).toContain('className="tw-head"');
+    expect(ui).toContain('className="tw-tabs2"');
+    expect(ui).toContain('<summary className="tw-btn">Thao tác kỳ');
+    expect(ui).toContain('aria-label="Lọc theo phần"');
+    for (const gone of ['className="tw-sets"', 'className="tw-side"', 'className="tw-top"', 'className="tw-hero"']) expect(ui).not.toContain(gone);
+    const page = readFileSync("src/app/(app)/tccs/workspace-page.tsx", "utf8");
+    expect(page).not.toContain("<PageHeader");
   });
 });
