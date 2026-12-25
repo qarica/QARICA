@@ -138,3 +138,10 @@ describe("điện thoại: thẻ tiêu chí không tràn mép", () => {
     expect(ui).toContain(":is(.tw-sets,.tw-seg)::-webkit-scrollbar{display:none}");
   });
 });
+
+describe("khối khung chấm không tràn ngang trên điện thoại", () => {
+  it("phần tử con của tw-body (grid) có min-width:0", () => {
+    const ui = readFileSync("src/app/compact-ui.css", "utf8");
+    expect(ui).toContain(".workspace-app main .tw-body>*{min-width:0;max-width:100%}");
+  });
+});

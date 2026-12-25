@@ -188,3 +188,8 @@
   .workspace-app main :is(.tw-sets,.tw-seg)::-webkit-scrollbar{display:none}
   .workspace-app main .tw-setbar-round{white-space:normal!important;flex-wrap:wrap}
 }
+
+/* Khối trong khung chấm không bị thanh chương (cuộn ngang) kéo rộng ra ngoài màn hình */
+.workspace-app main .tw-body>*{min-width:0;max-width:100%}
+.workspace-app main .tw-tabs{scrollbar-width:none}
+.workspace-app main .tw-tabs::-webkit-scrollbar{display:none}
