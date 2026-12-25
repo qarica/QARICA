@@ -8,7 +8,7 @@ import type { Dashboard, DeadlineSummary, DoctorRow, Money } from "@/lib/bhyt-da
 type Payload = { year: string; quarter: string | null; previous_key: string | null; current: Dashboard; previous: Dashboard | null; people: Record<string, string>; restricted?: boolean; trend: { key: string; post_audit: number; thematic_inspection: number; self_rate: number | null }[]; deadlines: DeadlineSummary };
 const SOURCE_OPTIONS = [{ v: "", l: "Tất cả nguồn (tách lớp)" }, { v: "self_audit", l: "1. Tự kiểm tra" }, { v: "pre_notice", l: "2. BHXH gửi trước" }, { v: "post_audit", l: "3. Sau giám định" }, { v: "thematic_inspection", l: "4. Chuyên đề / Thanh tra" }];
 const money = (v: number) => new Intl.NumberFormat("vi-VN").format(Math.round(v)) + " đ";
-const PALETTE = ["#0e7c66", "#f59e0b", "#16a34a", "#9333ea", "#dc2626", "#0891b2", "#db2777", "#65a30d", "#64748b"];
+const PALETTE = ["#1d4ed8", "#f59e0b", "#16a34a", "#9333ea", "#dc2626", "#0891b2", "#db2777", "#65a30d", "#64748b"];
 
 function Donut({ items, label }: { items: { key: string; value: number }[]; label: string }) {
   const total = items.reduce((a, i) => a + i.value, 0);

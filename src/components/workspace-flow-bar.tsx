@@ -14,10 +14,10 @@ export function WorkspaceFlowBar({ ariaLabel, tabs, active, chips, emptyText }: 
       @media(max-width:760px){.cw-bar .cw-tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}}
       .cw-bar .cw-tabs a{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;border-radius:10px;padding:5px 10px;font-weight:700;font-size:12px;color:#475569;white-space:nowrap}
       .cw-bar .cw-tabs a:hover{background:#f8fafc}
-      .cw-bar .cw-tabs a.active{background:#fff;color:var(--brand-dark,#0a4d40);box-shadow:0 1px 4px rgba(15,31,54,.14)}
+      .cw-bar .cw-tabs a.active{background:#fff;color:var(--brand-dark,#172554);box-shadow:0 1px 4px rgba(15,31,54,.14)}
       .cw-bar .cw-tabs .cw-step{font-size:10px;font-weight:800;color:#94a3b8}
       .cw-bar .cw-tabs .cw-count{font-size:11px;font-weight:800;background:#e2e8f0;color:#334155;border-radius:999px;padding:1px 7px}
-      .cw-bar .cw-tabs a.active .cw-count{background:#d4f1e7;color:#0e7c66}
+      .cw-bar .cw-tabs a.active .cw-count{background:#dbeafe;color:#1d4ed8}
       .cw-bar .cw-attn{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:12px;padding:10px 14px}
       .cw-bar .cw-attn-title{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#475569}
       .cw-bar .cw-attn-items{display:flex;flex-wrap:wrap;gap:6px}

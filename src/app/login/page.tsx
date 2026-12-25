@@ -8,7 +8,7 @@ export default function LoginPage(){
       <div className="login-hero-decor" aria-hidden="true"></div>
       <div className="login-hero-inner">
         <div className="login-brand-row">
-          <Image className="login-koi" src="/brand/qarica-koi-animated.svg" alt="" width={132} height={132} priority unoptimized aria-hidden="true" />
+          <Image src="/brand/qarica-mark-v2.svg" alt="" width={56} height={56} priority aria-hidden="true" />
           <strong className="login-brand-word">QARICA</strong>
         </div>
         <p className="login-tagline">QUALITY · RISK · INCIDENT · COMPLIANCE</p>

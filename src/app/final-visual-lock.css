@@ -3,7 +3,7 @@
    without changing business logic, routing, RBAC or data access. */
 :root{
   --qf-bg:#f4f8fc;--qf-surface:#fff;--qf-line:#dce8f5;--qf-text:#102a56;
-  --qf-muted:#687b95;--qf-blue:#0E7C66;--qf-blue-soft:#E7F6F1;
+  --qf-muted:#687b95;--qf-blue:#1D4ED8;--qf-blue-soft:#EEF2FF;
 }
 html,body{background:var(--qf-bg)!important;color:var(--qf-text)!important}
 .workspace-app{background:var(--qf-bg)!important;color:var(--qf-text)!important}
@@ -14,12 +14,12 @@ html,body{background:var(--qf-bg)!important;color:var(--qf-text)!important}
 .workspace-app .sidebar:before{background:linear-gradient(180deg,#f8fbff,rgba(255,255,255,0))!important}
 .workspace-app .sidebar-brand{background:#fff!important;border-bottom:1px solid var(--qf-line)!important}
 .workspace-app .brand-mark,.workspace-app .brand-logo-wrap{background:transparent!important;border:0!important;box-shadow:none!important}
-.workspace-app .sidebar-brand-copy strong,.workspace-app .sidebar-brand-copy strong::after{color:#0E7C66!important}
+.workspace-app .sidebar-brand-copy strong,.workspace-app .sidebar-brand-copy strong::after{color:#1D4ED8!important}
 .workspace-app .sidebar-brand-copy span,.workspace-app .sidebar-brand-copy span::after{color:#6b86a6!important}
 .workspace-app .nav-label{color:#91a3b8!important}
 .workspace-app .nav-link{color:#506985!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
-.workspace-app .nav-link:hover{background:#f3f8ff!important;color:#0a4d40!important;border-color:#e0ecfb!important;transform:none!important}
-.workspace-app .nav-link.active{background:#0E7C66!important;color:#ffffff!important;border-color:transparent!important;box-shadow:0 4px 12px rgba(14,124,102,.28)!important}
+.workspace-app .nav-link:hover{background:#f3f8ff!important;color:#172554!important;border-color:#e0ecfb!important;transform:none!important}
+.workspace-app .nav-link.active{background:#1D4ED8!important;color:#ffffff!important;border-color:transparent!important;box-shadow:0 4px 12px rgba(29,78,216,.28)!important}
 .workspace-app .nav-link.active svg{color:#ffffff!important}
 .workspace-app .sidebar-footer{background:linear-gradient(180deg,rgba(255,255,255,0),#fff 28%)!important}
 
@@ -49,8 +49,8 @@ html,body{background:var(--qf-bg)!important;color:var(--qf-text)!important}
 .workspace-app .header-icon.my-work-launcher{background:var(--brand)!important;border-color:var(--brand)!important;color:#fff!important}
 .workspace-app .header-icon.my-work-launcher:hover,
 .workspace-app .header-icon.my-work-launcher:focus,
-.workspace-app .header-icon.my-work-launcher:focus-visible{background:#0a4d40!important;border-color:#0a4d40!important;color:#fff!important;box-shadow:none!important}
-.workspace-app .avatar{background:linear-gradient(135deg,#3B5BDB,#0E7C66)!important;color:#fff!important}
+.workspace-app .header-icon.my-work-launcher:focus-visible{background:#15306e!important;border-color:#15306e!important;color:#fff!important;box-shadow:none!important}
+.workspace-app .avatar{background:linear-gradient(135deg,#3B5BDB,#1D4ED8)!important;color:#fff!important}
 
 /* TQM dashboard: remove the legacy dark hero that overrode the approved light baseline. */
 .workspace-app .tqm-dashboard .hero{
@@ -60,7 +60,7 @@ html,body{background:var(--qf-bg)!important;color:var(--qf-text)!important}
   border-radius:18px!important;
   box-shadow:0 8px 26px rgba(30,64,120,.07)!important;
 }
-.workspace-app .tqm-dashboard .hero .eyebrow{color:#0E7C66!important}
+.workspace-app .tqm-dashboard .hero .eyebrow{color:#1D4ED8!important}
 .workspace-app .tqm-dashboard .hero h2{color:#12355f!important}
 .workspace-app .tqm-dashboard .hero p{color:#65758a!important}
 .workspace-app .tqm-dashboard .kpi,.workspace-app .tqm-dashboard .panel,.workspace-app .panel,.workspace-app .kpi-card{background:#fff!important;border-color:var(--qf-line)!important;box-shadow:0 4px 16px rgba(27,78,140,.045)!important}
@@ -71,11 +71,11 @@ html,body{background:var(--qf-bg)!important;color:var(--qf-text)!important}
 .workspace-app td{border-color:#edf2f7!important}
 .workspace-app tbody tr:hover{background:#f8fbff!important}
 .workspace-app .workspace-strip{background:#fff!important;border-bottom-color:var(--qf-line)!important}
-.workspace-app .workspace-tab.active{background:var(--qf-blue-soft)!important;color:#0a4d40!important;border-color:#C7D2FE!important;box-shadow:none!important}
+.workspace-app .workspace-tab.active{background:var(--qf-blue-soft)!important;color:#172554!important;border-color:#C7D2FE!important;box-shadow:none!important}
 
 /* Keep semantic status colors; primary action remains medical blue. */
-.workspace-app .button.primary{background:linear-gradient(135deg,#0a4d40,#0E7C66)!important;border-color:#0a4d40!important;color:#fff!important}
-.workspace-app input:focus,.workspace-app select:focus,.workspace-app textarea:focus{border-color:#0E7C66!important;box-shadow:0 0 0 3px rgba(14,124,102,.10)!important}
+.workspace-app .button.primary{background:linear-gradient(135deg,#172554,#1D4ED8)!important;border-color:#172554!important;color:#fff!important}
+.workspace-app input:focus,.workspace-app select:focus,.workspace-app textarea:focus{border-color:#1D4ED8!important;box-shadow:0 0 0 3px rgba(29,78,216,.10)!important}
 
 /* Unify every page-local KPI/card variant (radius + shadow varied from 10px to 17px
    depending which module a page was built in) onto the same radius+shadow already used
@@ -112,8 +112,8 @@ html,body{background:var(--qf-bg)!important;color:var(--qf-text)!important}
 
 /* Buttons: consistent depth and hover feedback everywhere, instead of a flat click target. */
 .workspace-app .button{transition:background .15s ease,box-shadow .15s ease,transform .15s ease,border-color .15s ease!important}
-.workspace-app .button.primary:hover{box-shadow:0 6px 16px rgba(14,124,102,.28)!important;transform:translateY(-1px)}
-.workspace-app .button.secondary:hover,.workspace-app .button.tertiary:hover{background:#f3f8ff!important;border-color:#C7D2FE!important;color:#0a4d40!important}
+.workspace-app .button.primary:hover{box-shadow:0 6px 16px rgba(29,78,216,.28)!important;transform:translateY(-1px)}
+.workspace-app .button.secondary:hover,.workspace-app .button.tertiary:hover{background:#f3f8ff!important;border-color:#C7D2FE!important;color:#172554!important}
 .workspace-app .button.danger:hover{background:#ffe4e4!important;border-color:#f3b8b8!important}
 
 /* Status badges: a subtle tinted border so the pill reads as a defined chip, not a flat fill. */
@@ -658,7 +658,7 @@ html,body{background:var(--qf-bg)!important;color:var(--qf-text)!important}
  .workspace-app .page-header-icon{
    width:34px!important;height:34px!important;min-width:34px!important;
    border-radius:10px!important;display:grid;place-items:center;
-   background:#E7F6F1!important;color:#0E7C66!important;
+   background:#EEF2FF!important;color:#1D4ED8!important;
  }
  .workspace-app .page-header h1{
    font-size:clamp(18px,5vw,21px)!important;line-height:1.25!important;
@@ -772,7 +772,7 @@ html,body{background:var(--qf-bg)!important;color:var(--qf-text)!important}
    box-shadow:0 5px 18px rgba(20,69,125,.06)!important;
  }
  .workspace-app .mobile-module-redesign > .panel:first-child{
-   border-top:3px solid #0E7C66!important;
+   border-top:3px solid #1D4ED8!important;
  }
  .workspace-app .mobile-module-redesign .panel-title{
    display:flex;align-items:flex-start;gap:9px;flex-wrap:wrap;
@@ -781,7 +781,7 @@ html,body{background:var(--qf-bg)!important;color:var(--qf-text)!important}
  }
  .workspace-app .mobile-module-redesign .panel-title h2{
    font-size:15px!important;font-weight:800!important;line-height:1.35!important;
-   margin:0!important;color:#0a4d40!important;
+   margin:0!important;color:#172554!important;
  }
  .workspace-app .mobile-module-redesign .panel-title p{
    font-size:12px!important;line-height:1.5!important;color:#71829a!important;
@@ -965,7 +965,7 @@ html,body{background:var(--qf-bg)!important;color:var(--qf-text)!important}
 }
 
 .incoming-doc-overview .doc-overview-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.incoming-doc-overview .doc-overview-kpis>div{background:#fff;border:1px solid #e1e8f0;border-left:3px solid #0e7c66;border-radius:12px;padding:10px 14px;display:grid;gap:2px}
+.incoming-doc-overview .doc-overview-kpis>div{background:#fff;border:1px solid #e1e8f0;border-left:3px solid #1d4ed8;border-radius:12px;padding:10px 14px;display:grid;gap:2px}
 .incoming-doc-overview .doc-overview-kpis small{font-size:12px;color:#64748b}
 .incoming-doc-overview .doc-overview-kpis strong{font-size:26px;color:#12324d}
 .incoming-doc-overview .doc-intake-toggle{margin:0 12px 12px}
@@ -979,7 +979,7 @@ html,body{background:var(--qf-bg)!important;color:var(--qf-text)!important}
 @media(max-width:760px){.incoming-doc-overview .doc-overview-kpis{gap:7px}.incoming-doc-overview .doc-overview-kpis>div{padding:10px}.incoming-doc-overview .doc-overview-kpis small{font-size:11px}.incoming-doc-overview .doc-overview-kpis strong{font-size:22px}.incoming-doc-overview .doc-view-tabs{padding:0 10px 12px}.incoming-doc-overview .doc-search{font-size:16px}}
 
 .physician-license-overview .pl-overview-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.physician-license-overview .pl-overview-kpis>div{background:white;border:1px solid #dce5ee;border-left:3px solid #0e7c66;border-radius:12px;padding:10px 14px;display:grid;gap:2px}
+.physician-license-overview .pl-overview-kpis>div{background:white;border:1px solid #dce5ee;border-left:3px solid #1d4ed8;border-radius:12px;padding:10px 14px;display:grid;gap:2px}
 .physician-license-overview .pl-overview-kpis small{color:#64748b;font-size:12px}
 .physician-license-overview .pl-overview-kpis strong{color:#12324d;font-size:26px}
 .physician-license-overview .pl-create-toggle{margin:0 12px 12px}
@@ -1010,7 +1010,7 @@ html,body{background:var(--qf-bg)!important;color:var(--qf-text)!important}
 }
 
 .mobile-module-redesign .mobile-workflow-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.mobile-module-redesign .mobile-workflow-kpis>div{display:grid;gap:2px;padding:10px 14px;background:white;border:1px solid #dce5ee;border-left:3px solid #0e7c66;border-radius:12px}
+.mobile-module-redesign .mobile-workflow-kpis>div{display:grid;gap:2px;padding:10px 14px;background:white;border:1px solid #dce5ee;border-left:3px solid #1d4ed8;border-radius:12px}
 .mobile-module-redesign .mobile-workflow-kpis small{font-size:12px;color:#64748b}
 .mobile-module-redesign .mobile-workflow-kpis strong{font-size:26px;color:#12324d}
 .mobile-module-redesign .mobile-workflow-filters{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:0 12px 12px}
