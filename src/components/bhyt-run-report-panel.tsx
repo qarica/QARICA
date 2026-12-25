@@ -41,7 +41,7 @@ export function BhytRunReportPanel({ report, title }: { report: RunReport; title
 .bhyt-run-report .rr-kpi span{font-size:12px;font-weight:700;color:var(--muted);line-height:1.3}
 .bhyt-run-report .rr-kpi strong{font-size:24px;line-height:1.1;font-weight:800;letter-spacing:-.02em;color:var(--rr-ink)}
 .bhyt-run-report .rr-kpi:hover{background:#f8fafc}
-.bhyt-run-report .rr-kpi.active{border-color:var(--brand);border-top-color:var(--rr-dot);box-shadow:0 0 0 2px rgba(29,78,216,.12)}
+.bhyt-run-report .rr-kpi.active{border-color:var(--brand);border-top-color:var(--rr-dot);box-shadow:0 0 0 2px rgba(14,124,102,.12)}
 .bhyt-run-report .rr-kpi:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .bhyt-run-report .rr-kpi.rr-success{--rr-dot:var(--umc-green-dot,#22a45a);--rr-ink:var(--umc-green-ink,#166534)}
 .bhyt-run-report .rr-kpi.rr-danger{--rr-dot:#e5484d;--rr-ink:#b42318}

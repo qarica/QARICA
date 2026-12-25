@@ -161,7 +161,7 @@ export function LabSuppliesClient({ supplyKind, items, lots, movements, lastClos
         /* Thanh bước nghiệp vụ: nối liền nhau, 1 hàng, cuộn ngang trên điện thoại (không xuống dòng lộn xộn). */
         .lab-supplies .ls-tabs{display:flex;gap:4px;overflow-x:auto;padding:4px;background:#eef2f7;border-radius:12px;-webkit-overflow-scrolling:touch}
         .lab-supplies .ls-tabs button{flex:0 0 auto;border:0;background:transparent;border-radius:9px;padding:9px 16px;font-weight:700;font-size:13px;color:#475569;cursor:pointer;white-space:nowrap}
-        .lab-supplies .ls-tabs button.active{background:#fff;color:var(--brand-dark,#172554);box-shadow:0 1px 4px rgba(15,31,54,.14)}
+        .lab-supplies .ls-tabs button.active{background:#fff;color:var(--brand-dark,#0a4d40);box-shadow:0 1px 4px rgba(15,31,54,.14)}
         .lab-supplies .ls-stack{display:flex;flex-direction:column;gap:14px}
         .lab-supplies .ls-voucher{display:flex;flex-direction:column;gap:14px}
         .lab-supplies .ls-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 19px}
@@ -212,7 +212,7 @@ export function LabSuppliesClient({ supplyKind, items, lots, movements, lastClos
         /* Nhóm nút chuyển (Danh sách/Kanban, Xuất dùng/Hủy hàng, Phiếu/Thẻ kho/Báo cáo). */
         .lab-supplies .ls-seg{display:inline-flex;background:#eef2f7;border-radius:10px;padding:3px;gap:2px}
         .lab-supplies .ls-seg button{border:0;background:transparent;border-radius:8px;padding:7px 14px;font-weight:700;font-size:12px;color:#475569;cursor:pointer}
-        .lab-supplies .ls-seg button.active{background:#fff;color:var(--brand-dark,#172554);box-shadow:0 1px 3px rgba(15,31,54,.14)}
+        .lab-supplies .ls-seg button.active{background:#fff;color:var(--brand-dark,#0a4d40);box-shadow:0 1px 3px rgba(15,31,54,.14)}
         /* Menu Xuất Excel (1 nút duy nhất, gom các loại file). */
         .lab-supplies .ls-menu{position:relative}
         .lab-supplies .ls-menu summary{list-style:none;cursor:pointer}
@@ -229,7 +229,7 @@ export function LabSuppliesClient({ supplyKind, items, lots, movements, lastClos
         .lab-supplies .ls-attn-card.warning{border-left-color:var(--warning)}.lab-supplies .ls-attn-card.warning strong{color:#b45309}
         .lab-supplies .ls-attn-card.info{border-left-color:var(--info)}
         .lab-supplies .ls-attn-card.success{border-left-color:var(--success)}
-        .lab-supplies .ls-attn-card.active{background:#eff4ff;border-color:#93b4ee;box-shadow:0 0 0 2px rgba(29,78,216,.12)}
+        .lab-supplies .ls-attn-card.active{background:#eff4ff;border-color:#93d4bf;box-shadow:0 0 0 2px rgba(14,124,102,.12)}
         /* Phiếu nhập/xuất. */
         .lab-supplies .ls-head-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
         .lab-supplies .ls-head-grid label,.lab-supplies .ls-f{display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:700;color:#46545a;min-width:0}
@@ -275,7 +275,7 @@ export function LabSuppliesClient({ supplyKind, items, lots, movements, lastClos
         .lab-supplies .ls-kcol-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
         .lab-supplies .ls-kcol small{color:var(--muted);font-size:11px}
         .lab-supplies .ls-kcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;cursor:pointer;width:100%}
-        .lab-supplies .ls-kcard:hover{border-color:#93b4ee;box-shadow:0 2px 8px rgba(29,78,216,.1)}
+        .lab-supplies .ls-kcard:hover{border-color:#93d4bf;box-shadow:0 2px 8px rgba(14,124,102,.1)}
         .lab-supplies .ls-kcard strong{font-size:13px}
         .lab-supplies .ls-kcard-code{font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.04em}
         .lab-supplies .ls-kempty{color:var(--muted);font-size:12px;text-align:center;padding:12px 0}

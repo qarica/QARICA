@@ -100,16 +100,16 @@ export function PracticeImportPanel({kind:initialKind,departments,onImported}:{k
     </details>
     <style>{`
       .practice-import{min-width:0;max-width:100%;overflow:hidden;padding:14px 16px}
-      .workspace-app .practice-import .practice-import-details{border:1px solid #cfe0f7;border-radius:12px;background:var(--umc-blue,#eef5fd);min-width:0}
-      .workspace-app .practice-import summary{cursor:pointer;font-weight:700;color:var(--umc-blue-ink,#172554);padding:12px 14px;min-height:44px;overflow-wrap:anywhere}
-      .workspace-app .practice-import .practice-template.umc-xlsx{width:auto!important;height:auto!important;min-height:42px!important;padding:8px 12px!important;font-size:13px!important;line-height:1.25!important;color:var(--umc-blue-ink,#172554)!important;gap:6px;white-space:normal}
+      .workspace-app .practice-import .practice-import-details{border:1px solid #c6e9dd;border-radius:12px;background:var(--umc-blue,#eef5fd);min-width:0}
+      .workspace-app .practice-import summary{cursor:pointer;font-weight:700;color:var(--umc-blue-ink,#0a4d40);padding:12px 14px;min-height:44px;overflow-wrap:anywhere}
+      .workspace-app .practice-import .practice-template.umc-xlsx{width:auto!important;height:auto!important;min-height:42px!important;padding:8px 12px!important;font-size:13px!important;line-height:1.25!important;color:var(--umc-blue-ink,#0a4d40)!important;gap:6px;white-space:normal}
       .practice-import-body{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px;min-width:0;background:white;border-radius:0 0 12px 12px}
       .practice-import-body>*{min-width:0;max-width:100%;overflow-wrap:anywhere;margin:0}
       .practice-import-actions{display:flex;flex-wrap:wrap;gap:8px}
       .practice-import-actions .button{min-height:42px;max-width:100%;white-space:normal}
       .practice-file{position:relative;cursor:pointer}
       .practice-file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-      .practice-file:focus-within{outline:2px solid #1b66af;outline-offset:2px}
+      .practice-file:focus-within{outline:2px solid #0e7c66;outline-offset:2px}
       .practice-preview{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
       .practice-counts{display:flex;gap:12px;flex-wrap:wrap;background:#eef5fd;padding:10px;border-radius:8px}
       .practice-preview-scroll{max-height:340px;overflow:auto;overscroll-behavior:contain;border:1px solid #d8e1ed;border-radius:8px;min-width:0}

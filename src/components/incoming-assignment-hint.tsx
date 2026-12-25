@@ -32,7 +32,7 @@ export function IncomingAssignmentHint({ issuingAuthority, receivedAt, departmen
   return (
     <div className="iah-hint" role="note">
       <style>{`
-        .iah-hint{border:1px solid #bcd4f0;background:#f0f6fe;border-radius:8px;padding:8px 12px;font-size:13px;line-height:1.5;color:#1d3f6e;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+        .iah-hint{border:1px solid #bcd4f0;background:#f0f6fe;border-radius:8px;padding:8px 12px;font-size:13px;line-height:1.5;color:#0a4d40;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
         .iah-hint strong{font-weight:600}
       `}</style>
       <span>

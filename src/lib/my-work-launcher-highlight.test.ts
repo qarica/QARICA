@@ -15,7 +15,7 @@ describe("Icon \"Việc của tôi\" ở topbar nổi bật có chủ đích (kh
   });
 
   it("vẫn giữ hover/focus đồng bộ màu nổi bật, không rơi về trắng mặc định của .header-icon", () => {
-    expect(finalLock).toContain(".workspace-app .header-icon.my-work-launcher:hover,\n.workspace-app .header-icon.my-work-launcher:focus,\n.workspace-app .header-icon.my-work-launcher:focus-visible{background:#15306e!important;border-color:#15306e!important;color:#fff!important;box-shadow:none!important}");
+    expect(finalLock).toContain(".workspace-app .header-icon.my-work-launcher:hover,\n.workspace-app .header-icon.my-work-launcher:focus,\n.workspace-app .header-icon.my-work-launcher:focus-visible{background:#0a4d40!important;border-color:#0a4d40!important;color:#fff!important;box-shadow:none!important}");
   });
 
   it("className của my-work-launcher trong app-shell.tsx vẫn tĩnh (không quay lại pathname.startsWith(...) ? \"active\" : \"\")", () => {

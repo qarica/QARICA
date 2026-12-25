@@ -294,8 +294,8 @@ describe("Navigation V3 - data model (src/lib/navigation.ts)", () => {
   // (an inherited value never outranks a rule matching the element itself).
   // A fix must target `svg` directly with matching specificity+importance.
   it("gives both the promoted single-child link and a real child link an explicit active-icon color targeting svg directly, not just the wrapping .nav-icon span (a span-only override loses to final-visual-lock.css's .nav-link.active svg{color:#ffffff!important})", () => {
-    expect(shell).toContain(".workspace-app.workspace-app .nav-group-link.active .nav-icon,.workspace-app.workspace-app .nav-group-link.active svg{color:#172554!important}");
-    expect(shell).toContain(".workspace-app.workspace-app .nav-child-link.active .nav-icon,.workspace-app.workspace-app .nav-child-link.active svg{color:#1D4ED8!important}");
+    expect(shell).toContain(".workspace-app.workspace-app .nav-group-link.active .nav-icon,.workspace-app.workspace-app .nav-group-link.active svg{color:#0a4d40!important}");
+    expect(shell).toContain(".workspace-app.workspace-app .nav-child-link.active .nav-icon,.workspace-app.workspace-app .nav-child-link.active svg{color:#0E7C66!important}");
   });
 
   // Reversed per explicit follow-up request: "Đưa tất cả các nút menu con của
@@ -419,7 +419,7 @@ describe("Navigation V3 - accordion behavior (src/components/app-shell.tsx)", ()
   });
 
   // Lịch sử: thiết kế trước (theo yêu cầu "cùng 1 hue, phân biệt cấp bằng
-  // weight/size") tô MỌI cấp nav (không active) màu navy #1d4ed8 - khác hue
+  // weight/size") tô MỌI cấp nav (không active) màu navy #0e7c66 - khác hue
   // riêng #60a5fa cho Level 2 đã bị bỏ trước đó vì thừa, không cần 2 hue.
   // 2026-11-14: đối chiếu trực tiếp ảnh tham khảo Oryvia do người dùng gửi,
   // người dùng xác nhận đổi hướng lần nữa - nav không active giờ màu XÁM
@@ -427,11 +427,11 @@ describe("Navigation V3 - accordion behavior (src/components/app-shell.tsx)", ()
   // riêng cho mục đang active (xem .active-context/.active bên dưới, không
   // đổi) - cùng quyết định với việc bỏ icon màu theo tone. Vẫn giữ nguyên lý
   // "weight/size phân biệt cấp, không cần hue riêng" của quyết định cũ.
-  it("colors Level 1 (group headers, promoted single-child links) and Level 2 (child links) the same neutral gray when KHÔNG active - weight/size vẫn phân biệt cấp, màu chỉ dành cho active state, đúng ảnh tham khảo Oryvia (không còn navy #1d4ed8 ở trạng thái thường)", () => {
+  it("colors Level 1 (group headers, promoted single-child links) and Level 2 (child links) the same neutral gray when KHÔNG active - weight/size vẫn phân biệt cấp, màu chỉ dành cho active state, đúng ảnh tham khảo Oryvia (không còn navy #0e7c66 ở trạng thái thường)", () => {
     expect(shell).toContain(".nav-group-header,.workspace-app.workspace-app .nav-group-label{color:#475569!important");
     expect(shell).toContain(".nav-group-link{color:#475569!important");
-    expect(shell).toContain(".nav-group.active-context>.nav-group-header{background:#eef2ff}");
-    expect(shell).toContain(".nav-group.active-context>.nav-group-header .nav-group-icon{color:#1d4ed8!important}");
+    expect(shell).toContain(".nav-group.active-context>.nav-group-header{background:#e7f6f1}");
+    expect(shell).toContain(".nav-group.active-context>.nav-group-header .nav-group-icon{color:#0e7c66!important}");
     expect(shell).toContain(".nav-child-link,.workspace-app.workspace-app .nav-child-link .nav-link-label{color:#475569!important");
     expect(shell).toContain(".nav-child-link .nav-icon{color:#475569!important");
     expect(shell).not.toContain("#60a5fa");
@@ -491,8 +491,8 @@ describe("Navigation V3 - accordion behavior (src/components/app-shell.tsx)", ()
   });
 
   it("active state nổi bật hơn: thanh nhấn trái dày hơn (4px) và có bóng nhẹ, không đổi cơ chế active hiện có", () => {
-    expect(shell).toContain('.workspace-app .nav-link.active:before{content:"";position:absolute;left:-10px;top:7px;bottom:7px;width:4px;border-radius:0 4px 4px 0;background:#1D4ED8}');
-    expect(shell).toContain(".workspace-app .nav-link.active{background:#EEF2FF;border-color:#C7D2FE;color:#172554;font-weight:700;box-shadow:0 1px 3px rgba(29,78,216,.08)}");
+    expect(shell).toContain('.workspace-app .nav-link.active:before{content:"";position:absolute;left:-10px;top:7px;bottom:7px;width:4px;border-radius:0 4px 4px 0;background:#0E7C66}');
+    expect(shell).toContain(".workspace-app .nav-link.active{background:#E7F6F1;border-color:#C7D2FE;color:#0a4d40;font-weight:700;box-shadow:0 1px 3px rgba(14,124,102,.08)}");
   });
 });
 

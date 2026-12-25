@@ -26,7 +26,7 @@ export function PracticeManagementStyles(){
     .workspace-app .practice-management-page .section-tabs-slot{min-width:0;max-width:100%}
     .workspace-app .practice-management-page .section-tabs a{white-space:normal;line-height:1.35}
     .workspace-app .practice-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;min-width:0}
-    .workspace-app .practice-kpi{position:relative;min-width:0;overflow:hidden;background:#fff;border:1px solid #d9e2ee;border-top:4px solid var(--umc-blue-dot,#1478b6);border-radius:var(--umc-r,16px);padding:14px 16px;box-shadow:var(--umc-shadow,0 3px 12px #10233a0a);display:grid;gap:5px}
+    .workspace-app .practice-kpi{position:relative;min-width:0;overflow:hidden;background:#fff;border:1px solid #d9e2ee;border-top:4px solid var(--umc-blue-dot,#0e8a6e);border-radius:var(--umc-r,16px);padding:14px 16px;box-shadow:var(--umc-shadow,0 3px 12px #10233a0a);display:grid;gap:5px}
     .workspace-app .practice-kpi.tone-amber{border-top-color:#df962b}
     .workspace-app .practice-kpi.tone-red{border-top-color:#dc5454}
     .workspace-app .practice-kpi span{font-weight:600;color:#64748b;overflow-wrap:anywhere}

@@ -93,8 +93,8 @@ export function GlobalSearch() {
         .gsearch-input kbd{font-size:11px;border:1px solid #e2e8f0;border-radius:6px;padding:2px 6px;color:#94a3b8;background:#fff}
         .gsearch-list{max-height:min(50vh,380px);overflow-y:auto;padding:6px}
         .gsearch-item{display:grid;gap:2px;width:100%;text-align:left;padding:9px 12px;border:0;background:transparent;border-radius:8px;cursor:pointer;color:inherit}
-        .gsearch-item.active{background:#eef2ff}
-        .gsearch-label{font-size:11px;color:#1d4ed8;text-transform:uppercase;letter-spacing:.03em}
+        .gsearch-item.active{background:#e7f6f1}
+        .gsearch-label{font-size:11px;color:#0e7c66;text-transform:uppercase;letter-spacing:.03em}
         .gsearch-item strong{font-size:14px;font-weight:500}
         .gsearch-item small{font-size:12px;color:#64748b}
         .gsearch-empty{padding:18px;text-align:center;font-size:13px;color:#94a3b8}

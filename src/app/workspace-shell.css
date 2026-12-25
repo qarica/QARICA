@@ -9,10 +9,10 @@
      redeclaration here still silently outranked it by import order alone
      (the exact bug class already fixed once for qlvb-theme.css - see
      brand-token-single-source.test.ts). */
-  --navy: #1D4ED8;
-  --navy-dark: #172554;
+  --navy: #0E7C66;
+  --navy-dark: #0a4d40;
   --navy-mid: #3B5BDB;
-  --navy-soft: #EEF2FF;
+  --navy-soft: #E7F6F1;
   --focus: #93c5fd;
 
   /* Type scale - single source of truth. Reference these tokens
@@ -140,7 +140,7 @@ body {
 }
 
 .workspace-app .sidebar-brand-copy span {
-  color: #c2d3e8 !important;
+  color: #c3e2d7 !important;
   font-size: var(--fs-2xs) !important;
   font-weight: 650 !important;
 }
@@ -156,7 +156,7 @@ body {
 
 .workspace-app .nav-label {
   padding: 10px 12px 6px !important;
-  color: #c2d3e8 !important;
+  color: #c3e2d7 !important;
   font-size: var(--fs-3xs) !important;
   line-height: 1.25 !important;
   font-weight: 850 !important;

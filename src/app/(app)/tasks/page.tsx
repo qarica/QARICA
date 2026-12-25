@@ -299,7 +299,7 @@ export default async function TasksPage({searchParams}:{searchParams:Promise<{ta
   .tqm-my-work .kb-cards{display:flex;flex-direction:column;gap:8px;padding:6px 10px 12px}
   .tqm-my-work .kb-card{display:flex;flex-direction:column;gap:6px;padding:10px 11px;background:#fff;border:1px solid #e1e8ed;border-radius:8px;color:inherit;text-decoration:none;min-width:0}
   .tqm-my-work .kb-card:hover{border-color:#93b4c4;box-shadow:0 1px 4px rgba(15,23,42,.1)}
-  .tqm-my-work .kb-card:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+  .tqm-my-work .kb-card:focus-visible{outline:2px solid #0e7c66;outline-offset:2px}
   .tqm-my-work .kb-card.late{border-left:3px solid #dc2626}
   .tqm-my-work .kb-title{font-size:13px;font-weight:700;line-height:1.35;color:#0f172a;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
   .tqm-my-work .kb-meta{font-size:11px;color:#64748b;overflow-wrap:anywhere}
@@ -310,7 +310,7 @@ export default async function TasksPage({searchParams}:{searchParams:Promise<{ta
   .tqm-my-work .kb-empty,.tqm-my-work .kb-more{padding:10px;text-align:center;font-size:12px;color:#94a3b8}
   @media(max-width:640px){.tqm-my-work .kb-board{grid-template-columns:1fr}}
   .tqm-my-work .work-columns{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
-  .tqm-my-work .work-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px 0}.tqm-my-work .work-tab{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;font-size:11px;font-weight:800;color:#52656d;border:1px solid #d7e1e5;background:#fff}.tqm-my-work .work-tab.active{background:#1D4ED8;border-color:#1D4ED8;color:#fff}
+  .tqm-my-work .work-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px 0}.tqm-my-work .work-tab{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;font-size:11px;font-weight:800;color:#52656d;border:1px solid #d7e1e5;background:#fff}.tqm-my-work .work-tab.active{background:#0E7C66;border-color:#0E7C66;color:#fff}
   .tqm-my-work .work-search-row{display:flex;gap:8px;align-items:center;padding:10px 16px}.tqm-my-work .work-search-row .search-box{flex:1;max-width:280px}
   .tqm-my-work .week-filter-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 16px 10px}
   .tqm-my-work .week-nav-controls{display:flex;align-items:center;gap:8px}
@@ -318,9 +318,9 @@ export default async function TasksPage({searchParams}:{searchParams:Promise<{ta
   .tqm-my-work .week-nav-arrow:hover{background:#f1f5f9;border-color:#bcd0d8}
   .tqm-my-work .week-filter-label{font-size:12px;font-weight:800;color:#0f172a;white-space:nowrap}
   .tqm-my-work .week-nav-links{display:flex;align-items:center;gap:12px}
-  .tqm-my-work .week-nav-link{font-size:11px;font-weight:700;color:#1D4ED8;text-decoration:underline;white-space:nowrap}
+  .tqm-my-work .week-nav-link{font-size:11px;font-weight:700;color:#0E7C66;text-decoration:underline;white-space:nowrap}
   .tqm-my-work .week-nav-link.clear{color:#64748b}
-  .tqm-my-work .week-filter-report{margin:0;padding:9px 16px;background:#EEF2FF;color:#172554;font-size:12px;font-weight:600;border-top:1px solid #e2e9ec;border-bottom:1px solid #e2e9ec}
+  .tqm-my-work .week-filter-report{margin:0;padding:9px 16px;background:#E7F6F1;color:#0a4d40;font-size:12px;font-weight:600;border-top:1px solid #e2e9ec;border-bottom:1px solid #e2e9ec}
   .tqm-my-work .week-filter-report .muted{color:#64748b;font-weight:500}
   .tqm-my-work .week-report-link{text-decoration:underline}
   .tqm-my-work .week-report-link.done strong{color:#16a34a}
@@ -337,7 +337,7 @@ export default async function TasksPage({searchParams}:{searchParams:Promise<{ta
   .tqm-my-work .my-work-card .button{white-space:normal}
   .tqm-my-work .mw-card{border:1px solid #e3eaf3;border-radius:12px;background:#fff;padding:12px 14px;min-width:0}
   .tqm-my-work .mw-card.overdue{border-color:#f0c4c4}
-  .tqm-my-work .mw-card.open{background:#f7faff;border-color:#bcd0ee;box-shadow:inset 3px 0 0 var(--brand,#1D4ED8)}
+  .tqm-my-work .mw-card.open{background:#f7faff;border-color:#bfe3d7;box-shadow:inset 3px 0 0 var(--brand,#0E7C66)}
   .tqm-my-work .mw-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
   .tqm-my-work .mw-main{min-width:0;flex:1}
   .tqm-my-work .mw-title{font-size:14px;font-weight:600;line-height:1.4;color:#1e293b;overflow-wrap:anywhere}
@@ -345,7 +345,7 @@ export default async function TasksPage({searchParams}:{searchParams:Promise<{ta
   .tqm-my-work .mw-chips .status-badge{min-height:22px;padding:0 9px;font-size:12px;margin:0}
   .tqm-my-work .mw-chip{display:inline-flex;align-items:center;min-height:22px;padding:0 9px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:12px;font-weight:500;line-height:1;white-space:nowrap}
   .tqm-my-work .mw-chip.danger{background:#fde8e8;color:#b42318}
-  .tqm-my-work .mw-toggle{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:28px;width:auto;padding:0 12px;border:1px solid #cfe0f7;border-radius:999px;background:#fff;color:var(--brand,#1D4ED8);font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap}
+  .tqm-my-work .mw-toggle{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:28px;width:auto;padding:0 12px;border:1px solid #c6e9dd;border-radius:999px;background:#fff;color:var(--brand,#0E7C66);font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap}
   .tqm-my-work .mw-detail{margin-top:12px;padding-top:12px;border-top:1px dashed #c9d6e8;display:grid;gap:10px}
   .tqm-my-work .mw-dates{font-size:13px;color:#475569}
   .tqm-my-work .mw-actions{display:flex;gap:8px;flex-wrap:wrap;min-width:0}
