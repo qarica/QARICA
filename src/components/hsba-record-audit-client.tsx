@@ -18,7 +18,7 @@ export type RecordTemplateOption = {
   documentReviewNeeded?: boolean;
 };
 type Department = { id: string; name: string };
-type SectionState = { results: Record<string, ScoreResult>; notes: Record<string, string>; saved: string | null; error: string; items: ScoringItem[]; groups: ScoringGroup[]; loading: boolean };
+type SectionState = { results: Record<string, ScoreResult>; notes: Record<string, string>; saved: string | null; error: string; items: ScoringItem[]; groups: ScoringGroup[]; loading: boolean; loadedVersionId?: string };
 
 const CHECK_HINT: Record<InternalAuditType, string> = {
   HSBA: "Chất lượng hồ sơ bệnh án - lỗi được gửi khoa xử lý.",
@@ -83,10 +83,11 @@ export function HsbaRecordAuditClient({
             items: res.ok ? (res.items || []).filter((i: { is_active: boolean }) => i.is_active) : [],
             groups: res.ok ? (res.groups || []).filter((g: { is_active: boolean }) => g.is_active) : [],
             loading: false,
+            loadedVersionId: template.versionId,
           });
         })
         .catch(() => {
-          if (!cancelled) patchSection(type, { loading: false });
+          if (!cancelled) patchSection(type, { loading: false, loadedVersionId: template.versionId });
         });
     }
     return () => {
@@ -130,7 +131,7 @@ export function HsbaRecordAuditClient({
     if (!res.ok) return `${INTERNAL_AUDIT_TYPE_LABEL[type]}: ${body.error || "không lưu được."}`;
     patchSection(type, {
       saved: type === "HSBA"
-        ? `Đã lưu - ${body.findings_created || 0} lỗi mới gửi khoa${body.findings_merged ? `, ${body.findings_merged} lỗi gộp vào lỗi đã có (lặp lại)` : ""}.`
+        ? `Đã lưu - ${body.findings_created ? `${body.findings_created} lỗi mới, gán người phụ trách rồi bấm "Gửi khoa" ở mục Lỗi cần xử lý` : "không có lỗi mới"}${body.findings_merged ? `, ${body.findings_merged} lỗi gộp vào lỗi đã có (lặp lại)` : ""}.`
         : `Đã lưu - ${results.filter((r) => r.result === "FAIL" || r.result === "PARTIAL").length}/${results.length} tiêu chí chưa đạt (chỉ tính vào báo cáo).`,
       error: "",
     });
@@ -225,7 +226,7 @@ export function HsbaRecordAuditClient({
                       groups={section.groups}
                       results={section.results}
                       notes={section.notes}
-                      loading={section.loading}
+                      loading={section.loading || section.loadedVersionId !== template.versionId}
                       disabled={!!section.saved}
                       emptyText="Bảng kiểm này chưa có tiêu chí nào - vào tab Mẫu bảng kiểm để khai báo."
                       onResults={(results) => patchSection(type, { results })}

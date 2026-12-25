@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icon";
@@ -29,6 +29,9 @@ export function TaskWorkflowClient({
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  // router.refresh() trên trang công việc mất vài giây: giữ nút ở trạng thái "đang cập nhật" cho tới khi trang đổi xong.
+  const [refreshing, startRefresh] = useTransition();
+  const working = busy || refreshing;
   const [message, setMessage] = useState<string | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [evidenceTitle, setEvidenceTitle] = useState("");
@@ -57,7 +60,7 @@ export function TaskWorkflowClient({
       if (!res.ok) throw new Error(data.error || "Không cập nhật được trạng thái công việc.");
       setReviewOpen(null);
       setReviewNote("");
-      router.refresh();
+      startRefresh(() => router.refresh());
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Có lỗi xảy ra.");
     } finally {
@@ -90,9 +93,9 @@ export function TaskWorkflowClient({
       setEvidenceTitle("");
       setFiles([]);
       setUploadOpen(false);
-      router.refresh();
+      startRefresh(() => router.refresh());
     } catch (error) {
-      if (uploadedCount > 0) router.refresh();
+      if (uploadedCount > 0) startRefresh(() => router.refresh());
       const detail = error instanceof Error ? error.message : "Có lỗi xảy ra.";
       setMessage(uploadedCount > 0
         ? `Đã tải thành công ${uploadedCount}/${originalCount} file. Danh sách chọn chỉ còn các file chưa tải. ${detail}`
@@ -135,8 +138,8 @@ export function TaskWorkflowClient({
           </div>
         </div>
         <div className="modal-footer" style={{ padding: "14px 24px" }}>
-          <button type="button" className="button secondary" disabled={busy} onClick={() => setUploadOpen(false)}>Hủy / Đóng</button>
-          <button className="button primary" disabled={busy}><Icon name="file-input" size={17} /> {busy ? "Đang tải..." : "Tải minh chứng"}</button>
+          <button type="button" className="button secondary" disabled={working} onClick={() => setUploadOpen(false)}>Hủy / Đóng</button>
+          <button className="button primary" disabled={working}><Icon name="file-input" size={17} /> {working ? "Đang tải..." : "Tải minh chứng"}</button>
         </div>
       </form>
     </div>,
@@ -157,13 +160,13 @@ export function TaskWorkflowClient({
         <div className="modal-body" style={{ padding: "24px 28px 30px" }}>
           <label>
             <span>{reviewOpen === "RETURN" ? "Nội dung cần bổ sung *" : "Nhận xét xác minh"}</span>
-            <DictationTextarea rows={5} value={reviewNote} onValueChange={setReviewNote} disabled={busy} placeholder={reviewOpen === "RETURN" ? "Ví dụ: Bổ sung bản đã ký phê duyệt và cập nhật ngày hiệu lực..." : "Có thể ghi nhận xét ngắn hoặc để trống"} />
+            <DictationTextarea rows={5} value={reviewNote} onValueChange={setReviewNote} disabled={working} placeholder={reviewOpen === "RETURN" ? "Ví dụ: Bổ sung bản đã ký phê duyệt và cập nhật ngày hiệu lực..." : "Có thể ghi nhận xét ngắn hoặc để trống"} />
           </label>
         </div>
         {message ? <div className="alert error" role="alert" style={{ margin: "0 28px 16px" }}>{message}</div> : null}
         <div className="modal-footer" style={{ padding: "14px 24px" }}>
-          <button type="button" className="button secondary" disabled={busy} onClick={() => setReviewOpen(null)}>Hủy / Đóng</button>
-          <button className="button primary" disabled={busy}>{busy ? "Đang xử lý..." : reviewOpen === "RETURN" ? "Trả lại bổ sung" : "Xác nhận hoàn thành"}</button>
+          <button type="button" className="button secondary" disabled={working} onClick={() => setReviewOpen(null)}>Hủy / Đóng</button>
+          <button className="button primary" disabled={working}>{working ? "Đang xử lý..." : reviewOpen === "RETURN" ? "Trả lại bổ sung" : "Xác nhận hoàn thành"}</button>
         </div>
       </form>
     </div>,
@@ -174,28 +177,28 @@ export function TaskWorkflowClient({
   const operationalStatus = departmentExecutionId && departmentExecutionStatus ? departmentExecutionStatus : currentStatus;
   if (canVerify && departmentExecutionId && departmentExecutionStatus === "SUBMITTED") {
     controls = <>
-      <button type="button" className="button secondary" onClick={() => { setMessage(null); setReviewNote(""); setReviewOpen("RETURN"); }} disabled={busy}>Trả lại bổ sung</button>
-      <button type="button" className="button primary" onClick={() => { setMessage(null); setReviewNote(""); setReviewOpen("APPROVE"); }} disabled={busy}><Icon name="shield-check" size={17} /> Xác minh đạt</button>
+      <button type="button" className="button secondary" onClick={() => { setMessage(null); setReviewNote(""); setReviewOpen("RETURN"); }} disabled={working}>Trả lại bổ sung</button>
+      <button type="button" className="button primary" onClick={() => { setMessage(null); setReviewNote(""); setReviewOpen("APPROVE"); }} disabled={working}><Icon name="shield-check" size={17} /> Xác minh đạt</button>
     </>;
   } else if (operationalStatus === "NOT_STARTED" && canOperate) {
-    controls = <button type="button" className="button primary" onClick={() => runWorkflow("START")} disabled={busy}>{busy ? "Đang cập nhật..." : "Bắt đầu thực hiện"}</button>;
+    controls = <button type="button" className="button primary" onClick={() => runWorkflow("START")} disabled={working}>{working ? "Đang cập nhật..." : "Bắt đầu thực hiện"}</button>;
   } else if (operationalStatus === "RETURNED" && canOperate) {
-    controls = <button type="button" className="button primary" onClick={() => runWorkflow("RESUME")} disabled={busy}>{busy ? "Đang cập nhật..." : "Tiếp tục thực hiện"}</button>;
+    controls = <button type="button" className="button primary" onClick={() => runWorkflow("RESUME")} disabled={working}>{working ? "Đang cập nhật..." : "Tiếp tục thực hiện"}</button>;
   } else if (operationalStatus === "IN_PROGRESS" && canOperate) {
     controls = <>
-      <button type="button" className="button secondary" onClick={() => { setMessage(null); setUploadOpen(true); }} disabled={busy}><Icon name="file-input" size={17} /> Nộp minh chứng</button>
-      <button type="button" className="button primary" onClick={() => runWorkflow("SUBMIT")} disabled={busy || evidenceCount < 1}><Icon name="send" size={17} /> {busy ? "Đang gửi..." : "Gửi xác minh"}</button>
+      <button type="button" className="button secondary" onClick={() => { setMessage(null); setUploadOpen(true); }} disabled={working}><Icon name="file-input" size={17} /> Nộp minh chứng</button>
+      <button type="button" className="button primary" onClick={() => runWorkflow("SUBMIT")} disabled={working || evidenceCount < 1}><Icon name="send" size={17} /> {working ? "Đang gửi..." : "Gửi xác minh"}</button>
     </>;
   } else if ((operationalStatus === "EVIDENCE_SUBMITTED" || operationalStatus === "VERIFYING") && canVerify && isSelfAssignee && !departmentExecutionId) {
     controls = <span className="code-pill" title="Người được giao thực hiện không tự xác minh công việc của mình. Người có quyền xác minh khác sẽ xử lý bước này.">Chờ người khác xác minh</span>;
   } else if (operationalStatus === "EVIDENCE_SUBMITTED") {
     controls = canVerify
-      ? <button type="button" className="button primary" onClick={() => runWorkflow("BEGIN_VERIFY")} disabled={busy}>{busy ? "Đang cập nhật..." : "Bắt đầu xác minh"}</button>
+      ? <button type="button" className="button primary" onClick={() => runWorkflow("BEGIN_VERIFY")} disabled={working}>{working ? "Đang cập nhật..." : "Bắt đầu xác minh"}</button>
       : <span className="code-pill">Đã gửi xác minh</span>;
   } else if (operationalStatus === "VERIFYING") {
     controls = canVerify ? <>
-      <button type="button" className="button secondary" onClick={() => { setMessage(null); setReviewNote(""); setReviewOpen("RETURN"); }} disabled={busy}>Trả lại bổ sung</button>
-      <button type="button" className="button primary" onClick={() => { setMessage(null); setReviewNote(""); setReviewOpen("APPROVE"); }} disabled={busy}><Icon name="shield-check" size={17} /> Xác minh đạt</button>
+      <button type="button" className="button secondary" onClick={() => { setMessage(null); setReviewNote(""); setReviewOpen("RETURN"); }} disabled={working}>Trả lại bổ sung</button>
+      <button type="button" className="button primary" onClick={() => { setMessage(null); setReviewNote(""); setReviewOpen("APPROVE"); }} disabled={working}><Icon name="shield-check" size={17} /> Xác minh đạt</button>
     </> : <span className="code-pill">Đang xác minh</span>;
   } else if (operationalStatus === "COMPLETED" || operationalStatus === "VERIFIED") {
     controls = (
