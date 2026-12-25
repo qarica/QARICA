@@ -86,4 +86,9 @@ describe("TCCS workspace wiring", () => {
     expect(data).toContain("restricted");
     expect(data).toContain("support_department_ids");
   });
+  it("danh sách kỳ không đọc cột created_at của assessment_rounds (bảng không có cột này)", () => {
+    const data = readFileSync("src/lib/tccs-workspace-data.ts", "utf8");
+    expect(data).not.toMatch(/assessment_rounds"\)\.select\("[^"]*created_at/);
+    expect(data).toContain('select("id,record_code,title,lifecycle_status,created_at")');
+  });
 });
