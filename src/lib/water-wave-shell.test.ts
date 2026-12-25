@@ -13,4 +13,8 @@ describe("sóng nước khung chung QARICA", () => {
     expect(css).toMatch(/\.workspace-app \.sidebar::before[^{]*\{[^}]*water-wave-sidebar\.jpg[^}]*!important/);
     expect(css).toMatch(/\.workspace-app \.topbar::before[^{]*\{[^}]*water-wave-header\.jpg[^}]*!important/);
   });
+  it("nút Việc của tôi (nền xanh) không bị nền trắng mờ của thanh trên che mất icon", () => {
+    const rule = css.split("\n").find((l) => l.includes(".topbar-right>:is(")) ?? "";
+    expect(rule).toContain(":not(.my-work-launcher)");
+  });
 });

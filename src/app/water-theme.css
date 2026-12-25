@@ -21,5 +21,5 @@
   background:url("/brand/water-wave-header.jpg") right -10px top -30px/560px auto no-repeat!important;mix-blend-mode:multiply;opacity:.8!important;
   -webkit-mask-image:linear-gradient(to left,#000 35%,transparent 95%);mask-image:linear-gradient(to left,#000 35%,transparent 95%)}
 /* Nút trên thanh trên nửa trong suốt để thấy sóng phía sau */
-.workspace-app .topbar-right>:is(a,button,.year-select-wrap,.header-icon){background:rgba(255,255,255,.7)!important}
+.workspace-app .topbar-right>:is(a,button,.year-select-wrap,.header-icon):not(.my-work-launcher){background:rgba(255,255,255,.7)!important}
 @media print{.workspace-app .sidebar::before,.workspace-app .topbar::before{display:none!important}}
