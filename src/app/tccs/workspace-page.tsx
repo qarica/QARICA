@@ -4,7 +4,7 @@ import { loadTccsPublishedVersion, loadTccsRound, loadTccsRounds, tccsPerms } fr
 import { TccsWorkspace, type TccsView } from "@/components/tccs/tccs-workspace";
 import "./tccs.css";
 
-const VIEWS = new Set(["tieu-chi", "nguy-co", "xep-muc", "quy-tac"]);
+const VIEWS = new Set(["tieu-chi", "nguy-co", "xep-muc", "quy-tac", "quan-ly"]);
 type SP = { view?: string; tc?: string; phan?: string };
 
 /** Trang dùng chung cho /tccs và /tccs/[id]: toàn màn hình, không có khung menu QARICA (giống web mẫu). */
@@ -21,7 +21,8 @@ export async function TccsWorkspacePage({ id, searchParams }: { id: string | nul
   const round = id ? await loadTccsRound(user, id) : null;
   if (id && !round) redirect("/tccs");
   if (round && !round.isTccs) redirect(`/assessments/${round.id}`);
-  const view = (VIEWS.has(String(searchParams.view)) ? searchParams.view : "tieu-chi") as TccsView;
+  const asked = VIEWS.has(String(searchParams.view)) ? String(searchParams.view) : "tieu-chi";
+  const view = (asked === "quan-ly" && !perms.canManage ? "tieu-chi" : asked) as TccsView;
   const part = /^[A-Z]$/.test(String(searchParams.phan || "")) ? String(searchParams.phan) : "";
   const std = /^\d+(\.\d+){2}$/.test(String(searchParams.tc || "")) ? String(searchParams.tc) : "";
   const hospital = (organization?.name || "Bệnh viện").toUpperCase();
@@ -29,5 +30,5 @@ export async function TccsWorkspacePage({ id, searchParams }: { id: string | nul
     hospital={hospital} userName={user.fullName || user.email || "Người dùng"} userTitle={user.jobTitle || user.roleNames[0] || "Thành viên đoàn đánh giá"}
     perms={{ canAssess: perms.canAssess, canManage: perms.canManage, canReview: perms.canReview }}
     rounds={rounds} round={round ? { id: round.id, code: round.code, title: round.title, date: round.date, workflowStatus: round.workflowStatus, cancelled: round.cancelled, evidence: round.evidence, scopeNote: round.scopeNote } : null}
-    items={round?.items ?? []} initialView={view} initialStd={std} initialPart={part} publishedVersion={version} />;
+    items={round?.items ?? []} initialView={view} initialStd={std} initialPart={part} publishedVersion={version} departments={round?.departments ?? []} />;
 }
