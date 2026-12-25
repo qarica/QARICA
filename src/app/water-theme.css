@@ -23,3 +23,36 @@
 /* Nút trên thanh trên nửa trong suốt để thấy sóng phía sau */
 .workspace-app .topbar-right>:is(a,button,.year-select-wrap,.header-icon):not(.my-work-launcher){background:rgba(255,255,255,.7)!important}
 @media print{.workspace-app .sidebar::before,.workspace-app .topbar::before{display:none!important}}
+
+/* ===== Thanh trên cao hơn, có tiêu đề trang, sóng nước rõ như web mẫu (anh chốt 25/12/2026) ===== */
+.workspace-app .topbar,.workspace-app .qarica-topbar{height:76px!important;min-height:76px!important}
+.workspace-app .topbar::before,.workspace-app .qarica-topbar::before{width:900px!important;max-width:78%!important;background:url("/brand/water-wave-header.jpg") right -20px top -70px/760px auto no-repeat!important;opacity:.95!important;-webkit-mask-image:linear-gradient(to left,#000 45%,transparent 98%)!important;mask-image:linear-gradient(to left,#000 45%,transparent 98%)!important}
+.workspace-app .topbar-left{display:flex!important;align-items:center;gap:12px;min-width:0;flex:1 1 auto!important}
+.workspace-app .qarica-header-brand{display:none!important}
+.workspace-app .topbar .mobile-current-page{display:block!important;font-size:19px;font-weight:700;color:#0b1e46;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%}
+.workspace-app .topbar-right{flex:0 0 auto}
+.workspace-app .profile-dropdown-mobile{display:none}
+@media (max-width:760px){
+  .workspace-app .topbar,.workspace-app .qarica-topbar{height:64px!important;min-height:64px!important}
+  .workspace-app .topbar::before,.workspace-app .qarica-topbar::before{width:100%!important;max-width:100%!important;background-size:520px auto!important;background-position:right -60px top -60px!important;opacity:.85!important}
+  .workspace-app .topbar .mobile-current-page{font-size:16px}
+  /* Điện thoại: bỏ bớt nút ít dùng khỏi thanh trên, gom vào menu tài khoản (Năm, Danh mục module, Quản trị). */
+  .workspace-app .topbar-right>.year-select-wrap,.workspace-app .topbar-right>.modules-launcher,.workspace-app .topbar-right>.admin-launcher{display:none!important}
+  .workspace-app .profile-dropdown-mobile{display:grid;gap:2px;border-top:1px solid var(--qf-line,#e2e8f0);border-bottom:1px solid var(--qf-line,#e2e8f0);padding:6px 0;margin:6px 0}
+  .workspace-app .profile-dropdown-mobile>a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:inherit;text-decoration:none;font-weight:500}
+  .workspace-app .profile-dropdown-year{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px}
+  .workspace-app .profile-dropdown-year>span{font-size:13px;color:#64748b}
+  .workspace-app .profile-dropdown-year .year-select-wrap{display:inline-flex!important}
+}
+
+/* ===== Màn đăng nhập: sóng nước thay nền xanh đậm ===== */
+.login-page .login-hero{background:linear-gradient(180deg,rgba(244,248,253,.2),rgba(244,248,253,0)),url("/brand/water-wave-sidebar.jpg") left bottom/cover no-repeat,#f4f8fd!important;color:#0b1e46!important}
+.login-page .login-hero .login-hero-decor{display:none!important}
+.login-page .login-brand-word{color:#0b1e46!important}
+.login-page .login-tagline{color:#3b5b8a!important}
+.login-page .login-panel{background:#f8fbff!important;overflow:hidden}
+.login-page .login-panel::before{content:"";position:absolute;inset:0;pointer-events:none;background:url("/brand/water-wave-header.jpg") right -160px top -120px/900px auto no-repeat;opacity:.55}
+.login-page .login-panel>*{position:relative}
+@media (max-width:900px){
+  .login-page .login-hero{background-size:520px auto!important;background-position:left bottom!important}
+}

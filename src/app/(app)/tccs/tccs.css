@@ -439,3 +439,46 @@
   .tw-side .tw-nav>button,.tw-side .tw-parts>button{flex:0 0 auto;white-space:nowrap}
   .tw-side .tw-parts-hd{flex:0 0 auto}
 }
+
+/* ===== Phương án A (anh chọn 25/12/2026): phần đầu 2 hàng ===== */
+.tw-a{display:block}
+.tw-a .tw-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid var(--tw-line);border-radius:var(--umc-r,10px);padding:14px 18px;margin-bottom:12px;box-shadow:var(--umc-shadow,none);border-top:3px solid var(--brand,#1D4ED8)}
+.tw-a .tw-head-title{display:flex;align-items:center;gap:14px;min-width:0}
+.tw-a .tw-head-icon{width:42px;height:42px;border-radius:10px;background:var(--umc-blue,#e7f1fb);color:var(--brand,#1D4ED8);display:grid;place-items:center;flex:0 0 auto}
+.tw-a .tw-head h1{margin:0;font-size:21px;line-height:1.25;font-weight:700;color:var(--tw-ink)}
+.tw-a .tw-head p{margin:4px 0 0;font-size:13px;color:var(--tw-mute);display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tw-a .tw-head-acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tw-a .tw-pick{display:flex;align-items:center;gap:8px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;padding:0 4px 0 12px;min-height:40px}
+.tw-a .tw-pick>span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tw-mute);white-space:nowrap}
+.tw-a .tw-pick select{width:auto;max-width:380px;min-width:220px;border:0!important;background:transparent;font-weight:500;font-size:14px;padding:8px 6px;box-shadow:none!important}
+.tw-a .tw-pick.sm select{min-width:180px;max-width:300px}
+.tw-a .tw-menu{position:relative}
+.tw-a .tw-menu>summary{list-style:none;cursor:pointer}
+.tw-a .tw-menu>summary::-webkit-details-marker{display:none}
+.tw-a .tw-menu-list{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:290px;background:#fff;border:1px solid var(--tw-line);border-radius:10px;box-shadow:0 12px 28px rgba(15,23,42,.14);padding:6px;display:grid}
+.tw-a .tw-menu-list>a,.tw-a .tw-menu-list>button{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;border:0;background:none;font:inherit;font-size:14px;color:var(--tw-ink);text-align:left;cursor:pointer;text-decoration:none}
+.tw-a .tw-menu-list>a:hover,.tw-a .tw-menu-list>button:hover{background:var(--umc-blue,#e7f1fb);color:var(--brand,#1D4ED8)}
+.tw-a .tw-menu-list hr{border:0;border-top:1px solid var(--tw-line);margin:4px 2px}
+.tw-a .tw-tabs2{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.tw-a .tw-tabs2-list{display:flex;gap:8px;flex-wrap:wrap}
+.tw-a .tw-tabs2-list>button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--tw-line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:13.5px;font-weight:500;color:#334155;cursor:pointer}
+.tw-a .tw-tabs2-list>button em{font-style:normal;font-size:11px;font-weight:700;background:#dbeafe;color:var(--brand,#1D4ED8);border-radius:8px;padding:1px 7px}
+.tw-a .tw-tabs2-list>button.on{background:var(--brand,#1D4ED8);border-color:var(--brand,#1D4ED8);color:#fff}
+.tw-a .tw-tabs2-list>button.on em{background:rgba(255,255,255,.22);color:#fff}
+.tw-a .tw-main{padding:0;min-width:0}
+/* Thanh dính của màn chấm: không còn hàng đầu cũ nên dính sát thanh trên. */
+.tw-a .tw-sc-hd{top:76px}
+@media (max-width:760px){
+  .tw-a .tw-head{padding:12px}
+  .tw-a .tw-head h1{font-size:17px}
+  .tw-a .tw-head-icon{display:none}
+  .tw-a .tw-head-acts{width:100%}
+  .tw-a .tw-head-acts .tw-pick{flex:1 1 100%}
+  .tw-a .tw-pick select{min-width:0;max-width:none;flex:1}
+  .tw-a .tw-head-acts .tw-menu,.tw-a .tw-head-acts .tw-btn.pri{flex:1 1 0}
+  .tw-a .tw-head-acts .tw-menu>summary{justify-content:center;width:100%}
+  .tw-a .tw-menu-list{left:0;right:auto;min-width:260px}
+  .tw-a .tw-tabs2-list{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px}
+  .tw-a .tw-tabs2-list>button{flex:0 0 auto;white-space:nowrap;min-height:40px}
+  .tw-a .tw-tabs2 .tw-pick{width:100%}
+}

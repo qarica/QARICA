@@ -4,6 +4,7 @@
 // Lưu và gửi dùng đúng API chấm hiện có (/api/assessments/[id]/criteria); xếp mức dùng chung bộ máy leveled-ranking.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { VnDateInput } from "@/components/vn-date-input";
 import { ArrowLeft, Download, FolderOpen, History, RefreshCw, Users, Award, BookOpen, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, CircleMinus, CircleX, ClipboardCheck, Clock, FileText, KeyRound, Maximize2, Minimize2, Plus, Save, Search, Send, ShieldCheck, SlidersHorizontal, Settings2, TriangleAlert, X, CheckCheck, Info, ArrowRight } from "lucide-react";
 import { riskLevel, type Consequence, type Frequency, type RiskLevel } from "@/lib/leveled-ranking";
@@ -70,72 +71,84 @@ export function TccsWorkspace(props: {
   const openStd = (code: string) => { setStd(code); window.scrollTo({ top: 0 }); };
   const nextPending = () => stds.find((s) => s.all.pending > 0)?.code || stds[0]?.code || "";
 
-  const hero = view === "nguy-co"
-    ? { t: "Đánh giá nguy cơ theo ma trận 5×5 (Mục 5.3 — TCCS 01:2026/BYT)", s: "Theo dõi tập trung các tiêu chí Không đạt, Nguy cơ Cao / Rất cao và cảnh báo quy tắc 80%" }
-    : view === "xep-muc"
-    ? { t: "Xếp mức chất lượng bệnh viện (Mục 5.4 — TCCS 01:2026/BYT)", s: "Phân tích điều kiện Mức Tiêu chuẩn, Mức Nâng cao, Mức Xuất sắc & kết quả theo 8 Chương" }
-    : view === "quan-ly"
-    ? { t: "Quản lý kỳ đánh giá (TCCS 01:2026/BYT)", s: "Mở kỳ, bắt đầu chấm, phạm vi áp dụng, khoa phụ trách, rà soát, chốt hoặc hủy kỳ ngay trên màn này" }
-    : view === "quy-tac"
-    ? { t: "Quy tắc chấm điểm & ma trận nguy cơ (TCCS 01:2026/BYT)", s: "Hướng dẫn Mục 5.1 (3 Mức), Mục 5.2 (Ngưỡng 80%), Mục 5.3 (Bảng 3) và Mục 5.4 (Xếp mức)" }
-    : { t: "Đánh giá chất lượng bệnh viện: Bộ tiêu chuẩn chất lượng nâng cao (TCCS 01:2026/BYT)", s: `Trọn bộ ${num(sum.standards || 112)} Tiêu chuẩn • ${num(sum.all.total || 2026)} Tiêu chí • Tự động tổng hợp xếp mức & ma trận nguy cơ` };
-
   const myDone = sum.all.pass + sum.all.fail + sum.all.na;
 
-  return <div className="tw">
-    <nav className="tw-sets" aria-label="Bộ tiêu chí">
-      <span className="lbl">Bộ tiêu chí</span>
-      <span className="set on" aria-current="page">TCCS 01:2026 (112 tiêu chuẩn)</span>
-      {(props.otherSets ?? []).map((o) => <a key={o.code} className="set" href={o.href} title={o.rounds ? `Mở kỳ mới nhất của ${o.label}` : `Chưa có kỳ: mở danh sách Tự đánh giá để tạo đợt ${o.label}`}>{o.label}{o.rounds ? <em>{o.rounds} kỳ</em> : <em className="no">chưa có kỳ</em>}</a>)}
+  const sets = props.otherSets ?? [];
+  const onPick = (v: string) => {
+    if (v.startsWith("set:")) { router.push(v.slice(4)); return; }
+    if (dirty.size && !confirm("Còn tiêu chí chưa lưu. Chuyển kỳ sẽ bỏ các thay đổi này?")) return;
+    router.push(`/tccs/${v}`);
+  };
+  const tabs: { v: TccsView; label: string; icon: React.ReactNode; badge?: string }[] = [
+    { v: "tieu-chi", label: "Tiêu chí", icon: <ClipboardCheck size={16} />, badge: num(sum.standards || 112) },
+    { v: "nguy-co", label: "Nguy cơ 5.3", icon: <TriangleAlert size={16} /> },
+    { v: "xep-muc", label: "Xếp mức 5.4", icon: <Award size={16} /> },
+    { v: "quy-tac", label: "Quy tắc", icon: <BookOpen size={16} /> },
+    ...(perms.canManage ? [{ v: "quan-ly" as TccsView, label: "Quản lý kỳ", icon: <Settings2 size={16} /> }] : []),
+  ];
+
+  // Phương án A (anh chọn 25/12): 2 hàng như các menu khác. Hàng 1: tiêu đề + 1 ô chọn Bộ/Kỳ + menu Thao tác kỳ + Tiếp tục chấm.
+  // Hàng 2: tab chức năng + ô chọn Phần. Các nút cũ (thanh bộ tiêu chí, nhập mã, mở kỳ, hồ sơ kỳ, lọc phần) gom vào 2 hàng này.
+  return <div className="tw tw-a">
+    <header className="tw-head">
+      <div className="tw-head-title">
+        <span className="tw-head-icon"><ClipboardCheck size={22} /></span>
+        <div>
+          <h1>Đánh giá TCCS 01:2026</h1>
+          <p>{round ? <>Kỳ: {roundLabel(round)} · {num(myDone)}/{num(sum.all.total)} tiêu chí đã chấm ({pct1(sum.all.total ? myDone / sum.all.total : 0)})</> : "Chưa chọn kỳ đánh giá"}
+            {round && (round.workflowStatus !== "IN_PROGRESS" || round.cancelled) ? <span className="tw-pill warn">{round.cancelled ? "Kỳ đã hủy" : STATUS_VI[round.workflowStatus] || round.workflowStatus}</span> : null}</p>
+        </div>
+      </div>
+      <div className="tw-head-acts">
+        <label className="tw-pick"><span>Bộ / Kỳ</span>
+          <select aria-label="Bộ tiêu chí và kỳ đánh giá" value={round?.id ?? ""} onChange={(e) => onPick(e.target.value)}>
+            {!round ? <option value="">Chọn kỳ đánh giá</option> : null}
+            <optgroup label="TCCS 01:2026 (112 tiêu chuẩn)">
+              {props.rounds.map((r) => <option key={r.id} value={r.id}>{roundLabel(r)}</option>)}
+            </optgroup>
+            {sets.length ? <optgroup label="Bộ tiêu chí khác">
+              {sets.map((o) => <option key={o.code} value={`set:${o.href}`}>{o.label}{o.rounds ? "" : " (chưa có kỳ)"}</option>)}
+            </optgroup> : null}
+          </select>
+        </label>
+        <details className="tw-menu">
+          <summary className="tw-btn">Thao tác kỳ <ChevronDown size={15} /></summary>
+          <div className="tw-menu-list" role="menu">
+            <button role="menuitem" onClick={(e) => { (e.currentTarget.closest("details") as HTMLDetailsElement).open = false; setJoinOpen(true); setOpenRound(false); }}><KeyRound size={16} />Nhập mã kỳ</button>
+            {perms.canManage && props.publishedVersion ? <button role="menuitem" onClick={(e) => { (e.currentTarget.closest("details") as HTMLDetailsElement).open = false; setOpenRound(true); setJoinOpen(false); }}><Plus size={16} />Mở kỳ mới</button> : null}
+            {round && (perms.canManage || perms.canReview) ? <a role="menuitem" href={`/assessments/${round.id}`}><FolderOpen size={16} />Hồ sơ kỳ (minh chứng chung, phiếu khoa, nhật ký)</a> : null}
+            {perms.canManage ? <Link role="menuitem" href="/assessments/catalog"><Settings2 size={16} />Quản lý bộ tiêu chí</Link> : null}
+            <hr />
+            <Link role="menuitem" href="/assessments"><FileText size={16} />Tự đánh giá (các bộ khác)</Link>
+            <Link role="menuitem" href="/external-assessments"><Users size={16} />Đoàn ngoài</Link>
+            <Link role="menuitem" href="/audits"><ShieldCheck size={16} />Đánh giá nội bộ / Truy vết</Link>
+          </div>
+        </details>
+        {round ? <button className="tw-btn pri" onClick={() => openStd(nextPending())} disabled={!stds.length}><ClipboardCheck size={16} />{editable ? "Tiếp tục chấm" : "Xem phiếu chấm"}</button> : null}
+      </div>
+    </header>
+    <nav className="tw-tabs2" aria-label="Chức năng đánh giá">
+      <div className="tw-tabs2-list">
+        {tabs.map((t) => <button key={t.v} className={view === t.v && !std ? "on" : ""} aria-current={view === t.v && !std ? "page" : undefined} onClick={() => go(t.v)}>{t.icon}{t.label}{t.badge ? <em>{t.badge}</em> : null}</button>)}
+      </div>
+      {parts.length ? <label className="tw-pick sm"><span>Phần</span>
+        <select aria-label="Lọc theo phần" value={part} onChange={(e) => { setPart(e.target.value); if (std || view !== "tieu-chi") go("tieu-chi"); }}>
+          <option value="">Tất cả ({num(sum.standards || 112)} TC)</option>
+          {parts.map((p) => <option key={p.letter} value={p.letter}>{p.title} ({p.standards} TC)</option>)}
+        </select>
+      </label> : null}
     </nav>
-    <aside className="tw-side" aria-label="Chức năng màn đánh giá">
-      <nav className="tw-nav" aria-label="Chức năng đánh giá">
-        <button className={view === "tieu-chi" ? "on" : ""} onClick={() => go("tieu-chi")}><ClipboardCheck size={20} />Đánh giá tiêu chí ({num(sum.standards || 112)} TC)</button>
-        <button className={view === "nguy-co" ? "on" : ""} onClick={() => go("nguy-co")}><TriangleAlert size={20} />Đánh giá nguy cơ (5.3)</button>
-        <button className={view === "xep-muc" ? "on" : ""} onClick={() => go("xep-muc")}><Award size={20} />Xếp mức chất lượng (5.4)</button>
-        <button className={view === "quy-tac" ? "on" : ""} onClick={() => go("quy-tac")}><BookOpen size={20} />Quy tắc &amp; Hướng dẫn</button>
-        {perms.canManage ? <button className={view === "quan-ly" ? "on" : ""} onClick={() => go("quan-ly")}><Settings2 size={20} />Quản lý kỳ đánh giá</button> : null}
-      </nav>
-      {parts.length ? <div className="tw-parts">
-        <div className="tw-parts-hd"><span>Lọc nhanh theo phần</span>{part ? <button onClick={() => setPart("")}>Tất cả</button> : null}</div>
-        {parts.map((p) => <button key={p.letter} className={`p${part === p.letter ? " on" : ""}`} title={p.title} onClick={() => { setPart(part === p.letter ? "" : p.letter); if (std || view !== "tieu-chi") go("tieu-chi"); }}><span>{p.title}</span><em>{p.standards} TC</em></button>)}
-      </div> : null}
-    </aside>
 
     <main className="tw-main">
-      <header className="tw-top">
-        {props.rounds.length ? <select className="tw-select" aria-label="Kỳ đánh giá" value={round?.id ?? ""} onChange={(e) => { if (dirty.size && !confirm("Còn tiêu chí chưa lưu. Chuyển kỳ sẽ bỏ các thay đổi này?")) return; router.push(`/tccs/${e.target.value}`); }}>
-          {!round ? <option value="">Chọn kỳ đánh giá</option> : null}
-          {props.rounds.map((r) => <option key={r.id} value={r.id}>{roundLabel(r)}</option>)}
-        </select> : null}
-        <button className="tw-btn link" onClick={() => { setJoinOpen((x) => !x); setOpenRound(false); }}><KeyRound size={16} />Nhập mã kỳ</button>
-        {perms.canManage && props.publishedVersion ? <button className="tw-btn link" onClick={() => { setOpenRound((x) => !x); setJoinOpen(false); }}><Plus size={16} />Mở kỳ mới</button> : null}
-        {round && (perms.canManage || perms.canReview) ? <a className="tw-btn" href={`/assessments/${round.id}`} title="Minh chứng chung, phiếu khoa gửi về, nhật ký thay đổi">Hồ sơ kỳ</a> : null}
-      </header>
       {joinOpen ? <JoinBar rounds={props.rounds} onClose={() => setJoinOpen(false)} onGo={(id) => router.push(`/tccs/${id}`)} /> : null}
       {openRound && props.publishedVersion ? <OpenRoundBar versionId={props.publishedVersion} onClose={() => setOpenRound(false)} onDone={(id) => router.push(`/tccs/${id}`)} /> : null}
 
       {!round ? <div className="tw-body"><div className="tw-card tw-empty">
         <ClipboardCheck size={40} color="#1a8ce8" />
         <b>Chưa có kỳ đánh giá TCCS 01:2026 nào đang mở</b>
-        {perms.canManage ? <p>Bấm <strong>Mở kỳ mới</strong> ở đầu trang: chỉ cần tên kỳ và ngày, phần mềm tự đưa đủ 112 tiêu chuẩn và phân công khoa đang có.</p> : <p>Phòng Quản lý chất lượng mở kỳ rồi gửi mã kỳ. Bấm <strong>Nhập mã kỳ</strong> ở đầu trang để vào đúng kỳ.</p>}
+        {perms.canManage ? <p>Bấm <strong>Thao tác kỳ → Mở kỳ mới</strong>: chỉ cần tên kỳ và ngày, phần mềm tự đưa đủ 112 tiêu chuẩn và phân công khoa đang có.</p> : <p>Phòng Quản lý chất lượng mở kỳ rồi gửi mã kỳ. Bấm <strong>Thao tác kỳ → Nhập mã kỳ</strong> để vào đúng kỳ.</p>}
       </div></div> : std ? <ScoringView key={std} canCapa={perms.canManage} round={round} items={items} setItems={setItems} stds={stds} std={std} setStd={openStd} editable={editable} dirty={dirty} setDirty={setDirty} onBack={() => setStd("")} router={router} />
       : <>
-        <section className="tw-hero">
-          <h2 className="tw-h">{hero.t}</h2>
-          <p className="sub">{hero.s}</p>
-          <div className="tw-meta">
-            <span className="kv">Đợt đánh giá: <b>{roundLabel(round)}</b></span><span className="dot">•</span>
-            <span className="kv">Đơn vị: <b>{props.hospital}</b></span>
-            <span className="tw-chip" title={`${num(myDone)}/${num(sum.all.total)} tiêu chí đã chấm`}>Tiến độ chấm của bạn · {pct1(sum.all.total ? myDone / sum.all.total : 0)}</span>
-            {round.workflowStatus !== "IN_PROGRESS" || round.cancelled ? <span className="tw-pill warn">{round.cancelled ? "Kỳ đã hủy" : STATUS_VI[round.workflowStatus] || round.workflowStatus}</span> : null}
-            <div className="acts">
-              <button className={`tw-btn${view === "nguy-co" ? " link" : ""}`} onClick={() => go("nguy-co")}><TriangleAlert size={17} color="#e08600" />Ma trận nguy cơ (5.3)</button>
-              <button className={`tw-btn${view === "xep-muc" ? " link" : ""}`} onClick={() => go("xep-muc")}><Award size={17} color="#1a8ce8" />Dự kiến xếp mức (5.4)</button>
-              <button className="tw-btn pri" onClick={() => openStd(nextPending())} disabled={!stds.length}><ClipboardCheck size={17} />{editable ? "Tiếp tục chấm điểm" : "Xem phiếu chấm"}</button>
-            </div>
-          </div>
-        </section>
         <div className="tw-body">
           {round.scopeNote ? <div className="tw-note">{round.scopeNote}</div> : null}
           {round.cancelled ? <div className="tw-note warn">Kỳ này đã hủy nên chỉ xem lại, không chấm được.</div>
