@@ -1,4 +1,4 @@
-import { addCount, emptyCounts, resultOf, riskMatrixCounts, type Counts, type DashRow } from "@/lib/set-dashboard";
+import { addCount, breakdownBy, chapterKey, emptyCounts, resultOf, riskMatrixCounts, type Counts, type DashRow } from "@/lib/set-dashboard";
 import { OverviewShell } from "@/components/overview-shell";
 import { DEFAULT_THRESHOLDS, TIER_LABEL, type RankingResult } from "@/lib/leveled-ranking";
 import type { Frequency, Consequence } from "@/lib/leveled-ranking";
@@ -24,6 +24,41 @@ function standardsOf(rows: DashRow[]): Std[] {
 }
 const statusOf = (c: Counts) => c.fail ? { t: "Có K.Đạt", k: "bad" } : c.pass + c.fail + c.na === 0 ? { t: "Chưa chấm", k: "" } : c.pending ? { t: "Đang chấm", k: "mid" } : { t: "Hoàn thành", k: "ok" };
 
+
+const CONSEQ_GUIDE: [string, string][] = [
+  ["Không ảnh hưởng", "Không gây tác động bất lợi."],
+  ["Nhỏ", "Không gây hậu quả đáng kể, chỉ cần điều trị hoặc can thiệp đơn giản."],
+  ["Trung bình", "Gây hậu quả ở mức trung bình khiến phải điều trị."],
+  ["Lớn", "Ảnh hưởng người bệnh/con người ở mức phải nhập viện hoặc kéo dài thời gian điều trị."],
+  ["Nghiêm trọng", "Gây tử vong, thương tật hoặc ảnh hưởng nghiêm trọng lâu dài."],
+];
+/** Quy tắc & Hướng dẫn (Mục 5.1–5.4 TCCS 01:2026/BYT): nội dung tham chiếu, thu gọn mặc định. Ngưỡng Mục 5.4 lấy từ cùng hằng số với bộ máy xếp mức. */
+function TccsGuide() {
+  const T = DEFAULT_THRESHOLDS;
+  return <details className="ov-part"><summary><span>Quy tắc &amp; Hướng dẫn (Mục 5.1–5.4)</span></summary><div style={{ padding: "0 12px 12px" }}>
+    <h3>5.1. Nguyên tắc phân chia 3 Mức (Mô hình Donabedian)</h3>
+    <div className="ov-g"><h4>Mức 1. Nhận thức và Cấu trúc</h4><p>Hiểu rõ yêu cầu cơ bản của tiêu chuẩn, tuân thủ pháp luật liên quan và thiết lập các yếu tố nền tảng về cơ cấu tổ chức, trách nhiệm quản lý và điều kiện cấu trúc cần thiết.</p></div>
+    <div className="ov-g neutral"><h4>Mức 2. Quy trình và Triển khai</h4><p>Xây dựng và ban hành các quy định, quy trình hoặc hướng dẫn chuyên môn phù hợp; đồng thời tổ chức triển khai thực hiện các quy trình này trong thực tế hoạt động.</p></div>
+    <div className="ov-g ok"><h4>Mức 3. Kết quả và Thực hành tốt nhất</h4><p>Theo dõi, đánh giá và cải tiến việc triển khai quy trình; áp dụng các thực hành tốt nhất (tham khảo JCI hoặc ACHSI) và chứng minh hiệu quả qua dữ liệu, chỉ số cải tiến.</p></div>
+    <h3>5.2. Nguyên tắc chấm điểm tiêu chí</h3>
+    <div className="ov-g ok"><h4>Đạt</h4><ul>
+      <li>Tiêu chí về văn bản/quy trình: Đã có quy trình/quy định/văn bản đáp ứng yêu cầu và được <strong>ban hành chính thức</strong>.</li>
+      <li>Tiêu chí về tuân thủ: Có <strong>từ 80% trở lên</strong> số hồ sơ, quan sát, phỏng vấn hoặc nội dung lấy mẫu đáp ứng yêu cầu (VD: ≥8/10).</li>
+      <li><strong>Lưu ý:</strong> Chưa có quy trình/văn bản đáp ứng yêu cầu, dù thực hành phù hợp, vẫn <strong>không được</strong> đánh giá là Đạt.</li></ul></div>
+    <div className="ov-g bad"><h4>Không đạt</h4><ul>
+      <li><strong>(2.1) Không đáp ứng yêu cầu:</strong> Chưa có văn bản/chưa ban hành chính thức; hoặc dưới 80% mẫu lấy đáp ứng; hoặc không có bằng chứng triển khai tại các khoa/phòng áp dụng.</li>
+      <li><strong>(2.2) Rủi ro cao:</strong> Có nội dung chưa đáp ứng và được đánh giá có mức độ rủi ro từ <strong>Cao đến Rất cao</strong> theo Ma trận Bảng 3.</li>
+      <li>Một sai lệch đơn lẻ có thể không làm tiêu chí bị Không đạt nếu không mang tính hệ thống và không gây nguy cơ Cao hoặc Rất cao.</li></ul></div>
+    <div className="ov-g neutral"><h4>Không áp dụng</h4><p>Áp dụng khi bệnh viện không cung cấp dịch vụ liên quan hoặc nội dung tiêu chí không thuộc phạm vi hoạt động của bệnh viện (do đoàn đánh giá quyết định căn cứ hồ sơ và thực tế).</p></div>
+    <h3>5.3. Mức độ hậu quả (Ma trận nguy cơ Bảng 3: xem mục Ma trận nguy cơ)</h3>
+    {CONSEQ_GUIDE.map(([n, d]) => <div className="ov-g neutral" key={n}><h4>{n}</h4><p>{d}</p></div>)}
+    <h3>5.4. Nguyên tắc xếp mức Chất lượng Bệnh viện</h3>
+    <div className="ov-g"><h4>Mức Chất lượng Tiêu chuẩn</h4><p>Tiêu chí Mức 1: ≥ <strong>{pct1(T.minPass)} Đạt</strong> và ≤ <strong>{pct1(T.maxFail)} Không đạt</strong>.</p></div>
+    <div className="ov-g ok"><h4>Mức Chất lượng Nâng cao</h4><p>Tiêu chí Mức 1 và Mức 2: ≥ <strong>{pct1(T.minPass)} Đạt</strong> và ≤ <strong>{pct1(T.maxFail)} Không đạt</strong>.</p></div>
+    <div className="ov-g ok"><h4>Mức Chất lượng Xuất sắc</h4><p>Tiêu chí Mức 1 và Mức 2: <strong>100% Đạt</strong>. Tiêu chí Mức 3: ≥ <strong>{pct1(T.excellentL3Pass)} Đạt</strong> và ≤ <strong>{pct1(T.excellentL3MaxFail)} Không đạt</strong>.</p></div>
+  </div></details>;
+}
+
 /** Tổng quan kiểu TCCS 01:2026/BYT (mục 5.4.2): khối kết quả xếp mức dự kiến + 4 thẻ chỉ số + bảng điều kiện theo mức. Chỉ trình bày lại dữ liệu đã tính, không đổi cách xếp mức. */
 export function TccsOverview({ rows, rank, title, roundDate }: { rows: DashRow[]; rank: RankingResult; title?: string; roundDate?: string | null }) {
   const all = emptyCounts(); for (const r of rows) addCount(all, resultOf(r));
@@ -32,6 +67,7 @@ export function TccsOverview({ rows, rank, title, roundDate }: { rows: DashRow[]
   const risk = riskMatrixCounts(rows);
   let veryHigh = 0, high = 0;
   for (const f of FREQS) for (const c of CONSEQS) { const n = risk.cells[`${f}|${c}`] ?? 0; const lv = risk.levelOf(f, c); if (lv === "VERY_HIGH") veryHigh += n; else if (lv === "HIGH") high += n; }
+  const chapters = breakdownBy(rows, chapterKey);
   const T = DEFAULT_THRESHOLDS;
   const stdMap = new Map<string, Std[]>(); for (const e of standardsOf(rows)) { const a = stdMap.get(e.part); if (a) a.push(e); else stdMap.set(e.part, [e]); }
   const parts = [...stdMap.entries()].sort((a, b) => a[0].localeCompare(b[0], "vi")).map(([p, l]) => [p, l.sort((x, y) => x.code.localeCompare(y.code, "vi", { numeric: true }))] as const);
@@ -55,17 +91,33 @@ export function TccsOverview({ rows, rank, title, roundDate }: { rows: DashRow[]
     <div className="ov-panel">
       <h3>Đánh giá điều kiện xếp mức theo Mục 5.4.2</h3>
       <p>Tỷ lệ tính trên tiêu chí áp dụng của từng phạm vi; mức đạt khi mọi tiêu chuẩn áp dụng đều đạt ngưỡng.</p>
+      {tiers.map((t) => { const app = t.c.total - t.c.na; const done = t.c.pass + t.c.fail; return <div className="ov-tier" key={t.name}>
+        <div className="hd"><span>{t.name}</span>{done === 0 ? <span className="ov-pill">Chưa chấm</span> : <span className={`ov-pill ${t.ok ? "ok" : "bad"}`}>{t.ok ? "Đạt" : "Chưa đạt"}</span>}</div>
+        <div className="th">Ngưỡng: {t.thr}</div>
+        <div className="ov-mini"><div className="g">% Đạt<b>{app ? pct1(t.c.pass / app) : "—"}</b></div><div className="r">% K.Đạt<b>{app ? pct1(t.c.fail / app) : "—"}</b></div><div>Chưa chấm<b>{t.c.pending.toLocaleString("vi-VN")}</b></div></div>
+      </div>; })}
+      <details className="ov-part"><summary>Xem dạng bảng chi tiết</summary>
       <div className="table-wrap"><table><thead><tr><th>Phạm vi đánh giá</th><th>Ngưỡng quy định</th><th>Áp dụng</th><th>Đạt</th><th>K.Đạt</th><th>Chưa chấm</th><th>% Đạt</th><th>% K.Đạt</th><th>Trạng thái</th></tr></thead><tbody>
         {tiers.map((t) => { const app = t.c.total - t.c.na; const done = t.c.pass + t.c.fail; return <tr key={t.name}>
           <td data-label="Phạm vi"><strong>{t.name}</strong></td><td data-label="Ngưỡng">{t.thr}</td><td data-label="Áp dụng">{app}</td><td data-label="Đạt" className="text-success">{t.c.pass}</td><td data-label="K.Đạt" className={t.c.fail ? "text-danger" : undefined}>{t.c.fail}</td><td data-label="Chưa chấm">{t.c.pending}</td>
           <td data-label="% Đạt">{app ? pct1(t.c.pass / app) : "—"}</td><td data-label="% K.Đạt">{app ? pct1(t.c.fail / app) : "—"}</td>
           <td data-label="Trạng thái">{done === 0 ? <span className="status-badge">Chưa chấm</span> : <span className={`status-badge ${t.ok ? "success" : "danger"}`}>{t.ok ? "Đạt" : "Chưa đạt"}</span>}</td></tr>; })}
       </tbody></table></div>
+      </details>
     </div>
     <div className="ov-panel">
       <h3>Phân loại theo Mức (Mục 5.1)</h3>
       <p>Tỷ lệ Đạt trên tiêu chí áp dụng của từng Mức.</p>
       {([[1, "Mức 1 (Cấu trúc)"], [2, "Mức 2 (Quy trình)"], [3, "Mức 3 (Kết quả)"]] as const).map(([k, nm]) => { const c = countsFor(rows, [k]); const app = c.total - c.na; const v = app ? c.pass / app : 0; return <div className="ov-lv" key={k}><span>{nm}</span><div className="bar" role="progressbar" aria-valuenow={Math.round(v * 100)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${Math.round(v * 100)}%` }} /></div><b>{pct1(v)}</b></div>; })}
+    </div>
+    <div className="ov-panel">
+      <h3>Tiến độ &amp; Tỷ lệ Đạt theo chương</h3>
+      {chapters.map((g) => { const done = g.counts.pass + g.counts.fail + g.counts.na; const app = g.counts.total - g.counts.na; const pr = g.counts.total ? done / g.counts.total : 0; return <div className="ov-chap" key={g.key}>
+        <div className="nm">{g.key}</div>
+        <div className="rw"><span>{g.standards} TC</span><span>{done.toLocaleString("vi-VN")}/{g.counts.total.toLocaleString("vi-VN")} ({pct1(pr)})</span></div>
+        <div className="rw"><span>Đạt <strong className="text-success">{app ? pct1(g.counts.pass / app) : "0%"}</strong> • K.Đạt <strong className={g.counts.fail ? "text-danger" : undefined}>{g.counts.fail}</strong></span></div>
+        <div className="bar" role="progressbar" aria-valuenow={Math.round(pr * 100)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${Math.round(pr * 100)}%` }} /></div>
+      </div>; })}
     </div>
     <div className="ov-panel">
       <h3>Tiêu chuẩn theo phần</h3>
@@ -77,5 +129,6 @@ export function TccsOverview({ rows, rank, title, roundDate }: { rows: DashRow[]
           <div className="ms">{([1, 2, 3] as const).map((k) => <span key={k}>M{k}: <strong>{e.lv[k].done}/{e.lv[k].total}</strong></span>)}<span className="text-success"><strong>{e.c.pass}</strong> Đạt</span></div>
         </div>; })}</div></details>)}
     </div>
+    <TccsGuide />
   </OverviewShell>;
 }

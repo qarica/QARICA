@@ -43,6 +43,27 @@ const CSS = `
 .ov-shell .ov-pill.ok{background:#e1f6ea;color:#117a4a}
 .ov-shell .ov-pill.bad{background:#fde7e5;color:#b3261e}
 .ov-shell .ov-pill.mid{background:#e3eef8;color:#0f4a7a}
+.ov-shell .ov-tier{padding:14px 0;border-top:1px solid var(--line,#e6ebf1)}
+.ov-shell .ov-tier:first-of-type{border-top:0}
+.ov-shell .ov-tier .hd{display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:700}
+.ov-shell .ov-tier .th{font-size:13px;color:#5b6775;margin:4px 0 10px}
+.ov-shell .ov-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ov-shell .ov-mini div{border:1px solid var(--line,#dfe5ec);border-radius:12px;padding:10px 6px;text-align:center;background:#f7fafd;font-size:12px;color:#5b6775}
+.ov-shell .ov-mini b{display:block;font-size:18px;margin-top:2px;color:#0f2b46}
+.ov-shell .ov-mini .g b{color:#117a4a}
+.ov-shell .ov-mini .r b{color:#b3261e}
+.ov-shell .ov-chap{border:1px solid var(--line,#dfe5ec);border-radius:14px;padding:14px;background:#f7fafd;display:grid;gap:8px;margin:10px 0}
+.ov-shell .ov-chap .nm{font-weight:700;font-size:16px}
+.ov-shell .ov-chap .rw{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:#445}
+.ov-shell .ov-chap .bar{height:8px;border-radius:99px;background:#dcebf7;overflow:hidden}
+.ov-shell .ov-chap .bar span{display:block;height:100%;background:#1d7fd6}
+.ov-shell .ov-g{border:1px solid #cfe8ee;border-radius:14px;padding:14px 16px;margin:10px 0;background:#f4fbfd;line-height:1.5}
+.ov-shell .ov-g h4{margin:0 0 6px;font-size:16px;color:#0f4a7a}
+.ov-shell .ov-g p{margin:0;font-size:14px;color:#2b3a4a}
+.ov-shell .ov-g ul{margin:4px 0 0;padding-left:20px;font-size:14px;color:#2b3a4a}
+.ov-shell .ov-g.ok{background:#effaf4;border-color:#bfe8d1}.ov-shell .ov-g.ok h4{color:#117a4a}
+.ov-shell .ov-g.bad{background:#fff4f4;border-color:#f3c9c6}.ov-shell .ov-g.bad h4{color:#9b1c3a}
+.ov-shell .ov-g.neutral{background:#f4f8fc;border-color:#dfe5ec}
 @media (max-width:900px){.ov-shell .ov-hero{grid-template-columns:1fr}}
 `;
 
