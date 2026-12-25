@@ -37,7 +37,10 @@ export function GlobalTableCsvExport() {
       tries += 1;
       const target = document.querySelector(".page-header .page-actions") || document.querySelector(".page-header");
       const table = document.querySelector("main table");
-      if (target && table) { setHost(target); window.clearInterval(timer); }
+      // Trang đã có nút xuất riêng (vd. "Xuất chi tiết sự cố", "Xuất Excel") thì không thêm nút thứ hai.
+      const hasOwnExport = !!target && Array.from(target.querySelectorAll("a,button")).some((el) => /xuất/i.test(el.textContent || "") || /\/export/.test(el.getAttribute("href") || ""));
+      if (target && table && hasOwnExport) { window.clearInterval(timer); }
+      else if (target && table) { setHost(target); window.clearInterval(timer); }
       else if (tries > 20) window.clearInterval(timer);
     }, 400);
     return () => window.clearInterval(timer);

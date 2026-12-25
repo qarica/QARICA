@@ -83,14 +83,13 @@ export async function SafetyWorkspaceBar({ active, year, kind = "all" }: { activ
 
   return <>
     <WorkspaceFlowBar ariaLabel="Luồng việc Sự cố & Phản ánh" tabs={tabs} active={tabActive} chips={chips} emptyText="Không có sự cố hay phản ánh nào cần xử lý gấp." />
-    {showSwitch ? <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", margin: "4px 0" }}>
-      <div role="tablist" aria-label="Loại hồ sơ tiếp nhận" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        {kindChips.map((item) => <Link key={item.key} role="tab" aria-selected={item.key === kind} className={`button ${item.key === kind ? "" : "secondary"}`} href={intakeHref(item.key, active === "closed")}>{item.label} ({item.count})</Link>)}
+    {showSwitch ? <div className="qarica-seg-row">
+      <div role="tablist" aria-label="Loại hồ sơ tiếp nhận" className="qarica-seg">
+        {kindChips.map((item) => <Link key={item.key} role="tab" aria-selected={item.key === kind} className={item.key === kind ? "active" : ""} href={intakeHref(item.key, active === "closed")}>{item.label} <span className="qarica-seg-count">{item.count}</span></Link>)}
       </div>
-      <span className="muted" aria-hidden="true">|</span>
-      <div role="tablist" aria-label="Trạng thái xử lý" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <Link role="tab" aria-selected={active === "open"} className={`button ${active === "open" ? "" : "secondary"}`} href={intakeHref(kind, false)}>Đang xử lý</Link>
-        <Link role="tab" aria-selected={active === "closed"} className={`button ${active === "closed" ? "" : "secondary"}`} href={intakeHref(kind, true)}>Đã đóng</Link>
+      <div role="tablist" aria-label="Trạng thái xử lý" className="qarica-seg">
+        <Link role="tab" aria-selected={active === "open"} className={active === "open" ? "active" : ""} href={intakeHref(kind, false)}>Đang xử lý</Link>
+        <Link role="tab" aria-selected={active === "closed"} className={active === "closed" ? "active" : ""} href={intakeHref(kind, true)}>Đã đóng</Link>
       </div>
     </div> : null}
   </>;
