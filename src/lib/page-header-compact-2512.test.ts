@@ -65,7 +65,7 @@ describe("gom gọn tab và nút (anh chọn Làm cả 13, 25/12)", () => {
     expect(ui).toContain(".qarica-more:not(:has(.qarica-more-list > *)){display:none!important}");
   });
   it("thẻ tóm tắt thành dải nhỏ; EMR bỏ khung đầu trang", () => {
-    expect(ui).toContain(":is(.kpis,.kpi-grid):has(> .kpi-tile)");
+    expect(ui).toContain(":is(.kpis,.kpi-grid,.kpi-row):has(> .kpi-tile)");
     expect(ui).toContain(".emr-command .emr-title .crumb");
     expect(readFileSync("src/app/layout.tsx", "utf8")).toContain('import "./compact-ui.css";');
   });
