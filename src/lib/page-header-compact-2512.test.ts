@@ -64,8 +64,8 @@ describe("gom gọn tab và nút (anh chọn Làm cả 13, 25/12)", () => {
     expect(exp).toContain(".page-header .page-actions .qarica-more-list");
     expect(ui).toContain(".qarica-more:not(:has(.qarica-more-list > *)){display:none!important}");
   });
-  it("thẻ tóm tắt thành dải nhỏ; EMR bỏ khung đầu trang", () => {
-    expect(ui).toContain(":is(.kpis,.kpi-grid):has(> .kpi-tile)");
+  it("thẻ số giữ kiểu thẻ màu UMC (anh 25/12: style UMC bị mất); EMR bỏ khung đầu trang", () => {
+    expect(ui).not.toContain("> .kpi-tile::before{display:none!important}");
     expect(ui).toContain(".emr-command .emr-title .crumb");
     expect(readFileSync("src/app/layout.tsx", "utf8")).toContain('import "./compact-ui.css";');
   });
@@ -86,17 +86,16 @@ describe("thu gọn khoảng trống (anh: tự xem hết đi, 25/12)", () => {
   it("lề trang, khoảng cách khối, dải tiêu đề khối nhỏ lại; dải số 2 cột trên điện thoại", () => {
     expect(ui).toContain(".workspace-app .page-stack{gap:14px!important}");
     expect(ui).toContain("padding:9px 16px 9px 36px!important");
-    expect(ui).toContain(".workspace-app main .tc-kpis{display:flex!important");
     expect(ui).toContain("grid-template-columns:repeat(2,minmax(0,1fr))!important");
   });
 });
 
 describe("gọn và phẳng (anh để em tự quyết, 25/12)", () => {
   const ui = readFileSync("src/app/compact-ui.css", "utf8");
-  it("khối nền trắng, bảng phẳng, số một màu, tab gạch chân; Loại hồ sơ cùng hàng thanh tab", () => {
-    expect(ui).toContain("::before{display:none!important}");
-    expect(ui).toContain(".workspace-app table thead th{background:#fff!important");
-    expect(ui).toContain(".kpi-tile .kpi-tile-value{color:#0f172a!important}");
+  it("giữ dải màu đầu khối, tiêu đề cột và số nhiều màu kiểu UMC; tab gạch chân; Loại hồ sơ cùng hàng thanh tab", () => {
+    expect(ui).not.toContain("tqm-loop-head)::before{display:none!important}");
+    expect(ui).not.toContain(".workspace-app table thead th{background:#fff!important");
+    expect(ui).not.toContain(".kpi-tile .kpi-tile-value{color:#0f172a!important}");
     expect(ui).toContain(".workspace-app .cw-bar .cw-tabs{background:transparent!important");
     expect(readFileSync("src/app/water-theme.css", "utf8")).toContain("> .cw-bar + .qarica-kind-filter{grid-column:2;grid-row:1");
   });
@@ -118,16 +117,15 @@ describe("đồng bộ một kiểu cho mọi màn hình (anh: style chưa đồ
   const ui = readFileSync("src/app/compact-ui.css", "utf8");
   it("thanh tab cấp trang các module dùng chung kiểu gạch chân; ô lọc dạng thẻ và dải số TTBYT thành dải nhỏ", () => {
     for (const c of [".section-tabs", ".page-stack>.cw-tabs", ".ls-tabs", ".tw-tabs2-list", ".work-tabs", ".recurring-cadence-tabs"]) expect(ui).toContain(c);
-    expect(ui).toContain(".workspace-app .lab-supplies .ls-attn{display:flex!important");
+    expect(ui).not.toContain(".workspace-app .lab-supplies .ls-attn{display:flex!important");
     expect(ui).toContain(":is(.kpis,.kpi-grid,.ttbyt-kpis):has(> .kpi-tile)");
   });
 });
 
 describe("đầu khối khung chấm tiêu chí trắng, không chấm tròn", () => {
-  it("tw-card-hd nền trắng và bỏ chấm", () => {
+  it("tw-card-hd giữ dải màu UMC", () => {
     const ui = readFileSync("src/app/compact-ui.css", "utf8");
-    expect(ui).toContain(".workspace-app main .tw-card>.tw-card-hd{background:#fff!important");
-    expect(ui).toContain(".workspace-app main .tw-card>.tw-card-hd::before{display:none!important}");
+    expect(ui).not.toContain(".workspace-app main .tw-card>.tw-card-hd{background:#fff!important");
   });
 });
 

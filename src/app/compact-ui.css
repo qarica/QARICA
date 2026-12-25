@@ -1,27 +1,6 @@
 /* ===== Gom gọn giao diện (anh chọn "Làm cả 13", 25/12/2026). Nạp sau cùng. ===== */
 
-/* 1. Thẻ tóm tắt thành một dải nhỏ một hàng (vẫn bấm được để lọc như cũ). */
-.workspace-app main :is(.kpis,.kpi-grid,.ttbyt-kpis):has(> .kpi-tile),.workspace-app .emr-command .emr-kpis{display:flex!important;flex-wrap:nowrap!important;gap:0!important;background:#fff;border:1px solid #e1e7f0;border-radius:12px;overflow-x:auto;padding:0!important;grid-template-columns:none!important}
-.workspace-app main :is(.kpis,.kpi-grid,.ttbyt-kpis) > .kpi-tile,.workspace-app .emr-command .emr-kpis > .emr-kpi{flex:1 1 0!important;min-width:150px!important;border:0!important;border-left:1px solid #eef2f7!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:9px 14px!important;min-height:0!important}
-.workspace-app main :is(.kpis,.kpi-grid,.ttbyt-kpis) > .kpi-tile:first-child,.workspace-app .emr-command .emr-kpis > .emr-kpi:first-child{border-left:0!important}
-.workspace-app main :is(.kpis,.kpi-grid,.ttbyt-kpis) > .kpi-tile::before{display:none!important}
-.workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile .kpi-tile-label{font-size:12px!important;font-weight:600!important;color:#64748b!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
-.workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile .kpi-tile-main{margin-top:2px!important}
-.workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile .kpi-tile-value{font-size:19px!important;line-height:1.15!important}
-.workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile .kpi-tile-caption,.workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile .kpi-tile-visual{display:none!important}
-.workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile.is-active{background:#eff4ff!important;box-shadow:inset 0 -2px 0 var(--brand,#1D4ED8)!important}
-.workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile.urgent .kpi-tile-value{color:#dc2626!important}
-.workspace-app .emr-command .emr-kpis > .emr-kpi .emr-kpi-icon{display:none!important}
-.workspace-app .emr-command .emr-kpis > .emr-kpi label{font-size:12px!important;color:#64748b!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.workspace-app .emr-command .emr-kpis > .emr-kpi strong{font-size:19px!important}
-.workspace-app .emr-command .emr-kpis > .emr-kpi small{font-size:11px!important;color:#94a3b8!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:760px){
-  .workspace-app main :is(.kpis,.kpi-grid):has(> .kpi-tile),.workspace-app .emr-command .emr-kpis{flex-wrap:wrap!important;overflow:hidden}
-  .workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile,.workspace-app .emr-command .emr-kpis > .emr-kpi{flex:1 1 50%!important;min-width:50%!important;border-left:0!important;border-top:1px solid #eef2f7!important}
-  .workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile:nth-child(even),.workspace-app .emr-command .emr-kpis > .emr-kpi:nth-child(even){border-left:1px solid #eef2f7!important}
-  .workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile:nth-child(-n+2),.workspace-app .emr-command .emr-kpis > .emr-kpi:nth-child(-n+2){border-top:0!important}
-  .workspace-app .emr-command .emr-kpis > .emr-kpi small{display:none!important}
-}
+/* 1. Thẻ số: giữ kiểu thẻ màu UMC (anh: "style UMC bị mất và các chỉ thị màu trực quan cũng mất", 25/12). */
 
 /* 5. Một nút chính nổi, các nút phụ trong "⋯". */
 .workspace-app .page-actions{align-items:center}
@@ -69,21 +48,9 @@
 .workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head){margin:-12px -12px 10px!important}
 .workspace-app .panel>.table-wrap,.workspace-app .work-section>.table-wrap{margin:0 12px 12px}
 .workspace-app .table-wrap :is(th,td){padding-top:9px;padding-bottom:9px}
-/* Thẻ số của Danh mục kỹ thuật cũng thành dải nhỏ như các trang khác. */
-.workspace-app main .tc-kpis{display:flex!important;flex-wrap:nowrap!important;gap:0!important;background:#fff;border:1px solid #e1e7f0;border-radius:12px;overflow-x:auto;grid-template-columns:none!important}
-.workspace-app main .tc-kpis>.tc-kpi{flex:1 1 0;min-width:170px;border:0!important;border-left:1px solid #eef2f7!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:9px 14px!important;min-height:0!important}
-.workspace-app main .tc-kpis>.tc-kpi:first-child{border-left:0!important}
-.workspace-app main .tc-kpis>.tc-kpi::before{display:none!important}
-.workspace-app main .tc-kpis>.tc-kpi strong{font-size:19px!important;line-height:1.2!important;margin:1px 0!important}
-.workspace-app main .tc-kpis>.tc-kpi>span{font-size:12px!important;color:#64748b!important}
-.workspace-app main .tc-kpis>.tc-kpi em{font-size:11px!important}
 /* Điện thoại: dải số 2 cột (trước đây bị xếp mỗi số một hàng); bộ lọc 2 ô một hàng, ô tìm kiếm đủ rộng. */
 @media (max-width:760px){
-  .workspace-app main :is(.kpis,.kpi-grid,.ttbyt-kpis):has(> .kpi-tile),.workspace-app .emr-command .emr-kpis,.workspace-app main .tc-kpis{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  .workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile,.workspace-app .emr-command .emr-kpis > .emr-kpi,.workspace-app main .tc-kpis>.tc-kpi{min-width:0!important;width:auto!important;padding:8px 12px!important;border-left:0!important;border-top:1px solid #eef2f7!important}
-  .workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile:nth-child(even),.workspace-app .emr-command .emr-kpis > .emr-kpi:nth-child(even),.workspace-app main .tc-kpis>.tc-kpi:nth-child(even){border-left:1px solid #eef2f7!important}
-  .workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile:nth-child(-n+2),.workspace-app .emr-command .emr-kpis > .emr-kpi:nth-child(-n+2),.workspace-app main .tc-kpis>.tc-kpi:nth-child(-n+2){border-top:0!important}
-  .workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile .kpi-tile-value{font-size:17px!important}
+  .workspace-app main :is(.kpis,.kpi-grid,.ttbyt-kpis):has(> .kpi-tile),.workspace-app .emr-command .emr-kpis,.workspace-app main .tc-kpis{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
   .workspace-app :is(.incident-registry-toolbar,.risk-filter){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
   .workspace-app :is(.incident-registry-toolbar,.risk-filter)>:first-child{grid-column:1/-1}
   .workspace-app :is(.incident-registry-toolbar,.risk-filter) select{min-width:0!important;width:100%!important}
@@ -92,16 +59,10 @@
 
 /* ===== Gọn và phẳng hơn (anh: "vẫn còn thưa và xấu", để em tự quyết, 25/12/2026). Chỉ đổi hình thức. ===== */
 /* Khối: bỏ dải màu tiêu đề và chấm tròn; tiêu đề chữ đậm vừa trên nền trắng, kẻ mảnh bên dưới. */
-.workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head){background:#fff!important;padding:10px 14px!important;border-bottom:1px solid #eef2f7!important;min-height:0!important}
-.workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head)::before{display:none!important}
-.workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head) :is(h2,h3){color:#0f172a!important;font-size:14.5px!important;font-weight:700!important}
-.workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head) p,.workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head)>span{color:#64748b!important;font-size:12px!important}
 .workspace-app .panel{box-shadow:0 1px 2px rgba(15,23,42,.04)!important;border-color:#e5eaf1!important;border-radius:12px!important}
-.workspace-app .panel>:is(.panel-title,.panel-head,.tqm-head,.head,.cs-head,.ceo-inbox-head,.tqm-loop-head){border-radius:12px 12px 0 0!important}
 /* Bảng: tiêu đề cột trắng chữ xám nhỏ. Giữ khung bảng, kẻ dòng nét đứt và nửa vòng tròn ở mép dòng (anh: "nét đứt và bán nguyệt đâu", 25/12). */
 .workspace-app .panel>.table-wrap,.workspace-app .work-section>.table-wrap{margin:0 0 2px!important}
 .workspace-app table:not(.umc-cards) tbody td{font-size:13px}
-.workspace-app table thead th{background:#fff!important;color:#64748b!important;font-size:11px!important;font-weight:700!important;letter-spacing:.03em!important;padding-top:8px!important;padding-bottom:8px!important}
 .workspace-app table:not(.umc-cards) tbody tr:hover>td{background:#f8fafc}
 .workspace-app .table-wrap :is(th,td){padding-top:8px;padding-bottom:8px}
 /* Ô nhập, ô chọn, nút thấp hơn (máy tính); điện thoại giữ cỡ dễ bấm. */
@@ -110,13 +71,6 @@
   .workspace-app main .button{min-height:34px}
 }
 @media (max-width:760px){.workspace-app main :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select){min-height:40px!important}}
-/* Dải số: số cùng một màu đậm; chỉ ô cảnh báo (đỏ) giữ màu đỏ. Không còn nhiều màu. */
-.workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile .kpi-tile-value{color:#0f172a!important}
-.workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile.tone-red .kpi-tile-value,.workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile.urgent .kpi-tile-value{color:#b42318!important}
-.workspace-app .emr-command .emr-kpis > .emr-kpi strong{color:#0f172a!important}
-.workspace-app main :is(.kpis,.kpi-grid):has(> .kpi-tile),.workspace-app .emr-command .emr-kpis,.workspace-app main .tc-kpis{border-color:#e5eaf1!important}
-.workspace-app .emr-command .emr-kpis > .emr-kpi{border-top:0!important}
-.workspace-app .emr-command .emr-kpis > .emr-kpi::before{display:none!important}
 /* Thanh tab luồng việc: bỏ nền xám kéo dài; tab gạch chân, đang mở chữ màu chủ đạo. */
 .workspace-app .cw-bar .cw-tabs{background:transparent!important;padding:0!important;gap:4px!important;border-bottom:1px solid #e5eaf1;border-radius:0!important}
 .workspace-app .cw-bar .cw-tabs a{border-radius:0!important;padding:8px 10px!important;box-shadow:none!important;background:transparent!important;border-bottom:2px solid transparent;margin-bottom:-1px;font-size:13px!important}
@@ -151,27 +105,12 @@
 .workspace-app :is(.section-tabs,.page-stack>.cw-tabs,.ls-tabs,.tw-tabs2-list,.pw-tabs,.work-tabs,.recurring-cadence-tabs)>:is(a,button) :is(em,b,.cw-count,.count){font-style:normal;font-size:11px;font-weight:800;background:#eef2f7;color:#334155;border-radius:999px;padding:1px 7px}
 .workspace-app :is(.section-tabs,.page-stack>.cw-tabs,.ls-tabs,.tw-tabs2-list,.pw-tabs,.work-tabs,.recurring-cadence-tabs)>:is(.active,.on,[aria-selected=true],[aria-current=page]) :is(em,b,.cw-count,.count){background:#eff4ff;color:var(--brand,#1D4ED8)}
 .workspace-app .tw-tabs2{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
-/* Nhóm ô lọc dạng thẻ (vd Kho xét nghiệm: Tất cả / Hết hàng / Có lô hết hạn...) thành dải nhỏ như dải số chung. */
-.workspace-app .lab-supplies .ls-attn{display:flex!important;flex-wrap:nowrap!important;gap:0!important;padding:0!important;margin:12px 14px 4px;background:#fff;border:1px solid #e5eaf1;border-radius:12px;overflow-x:auto}
-.workspace-app .lab-supplies .ls-attn-card{flex:1 1 0;min-width:130px;border:0!important;border-left:1px solid #eef2f7!important;border-radius:0!important;padding:8px 12px!important;box-shadow:none!important;background:transparent!important}
-.workspace-app .lab-supplies .ls-attn-card:first-child{border-left:0!important}
-.workspace-app .lab-supplies .ls-attn-card strong{font-size:18px!important;color:#0f172a}
-.workspace-app .lab-supplies .ls-attn-card.danger strong{color:#b42318!important}
-.workspace-app .lab-supplies .ls-attn-card:is(.on,.active,[aria-pressed=true]){background:#eff4ff!important;box-shadow:inset 0 -2px 0 var(--brand,#1D4ED8)!important}
-.workspace-app .lab-supplies .ls-attn-card:not(.danger) strong{color:#0f172a!important}
-@media (max-width:760px){.workspace-app .lab-supplies .ls-attn{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-app .lab-supplies .ls-attn-card{min-width:0;border-top:1px solid #eef2f7!important}}
 /* Thẻ số kiểu cũ (nhãn span + số strong, vd Quản lý TTBYT) cùng cỡ chữ với dải số chung; biểu đồ tròn nhỏ lại cho đỡ chiếm chỗ. */
-.workspace-app main .ttbyt-kpis > .kpi-tile > span{font-size:12px!important;font-weight:600!important;color:#64748b!important}
-.workspace-app main .ttbyt-kpis > .kpi-tile > strong{display:block;font-size:19px!important;line-height:1.2!important;color:#0f172a!important;margin-top:2px}
-.workspace-app main .ttbyt-kpis{margin:10px 14px!important}
 .workspace-app .tqm-donut{width:150px!important;height:150px!important}
 .workspace-app .ttbyt-dashboard .ttbyt-charts{gap:10px!important;padding:0 14px 14px!important}
 .workspace-app .tqm-donut-hole{width:98px!important;height:98px!important}
 .workspace-app .tqm-donut-hole strong{font-size:26px!important}
 
-/* Khung chấm tiêu chí: đầu khối trắng như các màn khác (#998), nút liên kết chữ đậm thường */
-.workspace-app main .tw-card>.tw-card-hd{background:#fff!important;color:#0f172a!important;padding:10px 14px!important;border-bottom:1px solid #eef2f7!important;font-size:14.5px!important;border-radius:12px 12px 0 0!important}
-.workspace-app main .tw-card>.tw-card-hd::before{display:none!important}
 .workspace-app main .tw-card a.tw-btn:not(.pri),.workspace-app main .tw-join>label{color:#0f172a!important}
 
 /* Điện thoại: dòng tiêu chí thành thẻ gọn, không tràn mép, nút Chấm/Xem nằm cùng hàng trạng thái */
