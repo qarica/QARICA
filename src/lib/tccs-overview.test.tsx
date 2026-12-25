@@ -18,8 +18,18 @@ describe("Tổng quan TCCS 01:2026/BYT", () => {
     expect(html).toContain("Rất cao: 1");
     expect(html).toContain("Cao: 1");
   });
-  it("bộ khác (bậc 1–5) không dùng khối TCCS", () => {
-    const html = renderToStaticMarkup(<RoundDashboard model="LADDER_1_5" rows={[row("1", 1)]} />);
-    expect(html).not.toContain("tccs-overview");
+  it("khung chung: mọi bộ dùng cùng khối kết quả + thẻ chỉ số, nhưng chỉ TCCS có bảng xếp mức 5.4.2", () => {
+    const scoreRows = [row("1", 1, { score: 4, maxScore: 5 }), row("2", 1)].map((r) => ({ ...r, level: null }));
+    const score = renderToStaticMarkup(<RoundDashboard model="SCORE" rows={scoreRows} />);
+    const ladder = renderToStaticMarkup(<RoundDashboard model="LADDER_1_5" rows={[row("1", 1, { leveled: "PASS" })]} />);
+    const ksnk = renderToStaticMarkup(<RoundDashboard model="LEVELED_PASS_FAIL" rows={[row("1", 0, { leveled: "PASS" }), row("2", 0, { leveled: "FAIL" })].map((r) => ({ ...r, level: null }))} />);
+    for (const h of [score, ladder, ksnk]) { expect(h).toContain("ov-shell"); expect(h).toContain("ov-stat"); expect(h).not.toContain("Mục 5.4.2"); }
+    expect(score).toContain("Điểm trung bình");
+    expect(ladder).toContain("Mức trung bình");
+    expect(ksnk).toContain("Tỷ lệ đạt 50%");
+  });
+  it("chưa chấm: bộ chấm điểm và bộ Đạt/Không đạt hiện 'CHƯA CHẤM ĐIỂM', không hiện số 0 như một kết quả", () => {
+    expect(renderToStaticMarkup(<RoundDashboard model="SCORE" rows={[{ ...row("1", 1), level: null }]} />)).toContain("CHƯA CHẤM ĐIỂM");
+    expect(renderToStaticMarkup(<RoundDashboard model="LEVELED_PASS_FAIL" rows={[{ ...row("1", 1), level: null }]} />)).toContain("CHƯA CHẤM ĐIỂM");
   });
 });
