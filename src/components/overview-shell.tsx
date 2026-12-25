@@ -27,6 +27,22 @@ const CSS = `
 .ov-shell .ov-panel{border:1px solid var(--line,#dfe5ec);border-radius:14px;background:#fff;padding:16px 18px}
 .ov-shell .ov-panel h3{margin:0 0 2px;font-size:16px}
 .ov-shell .ov-panel p{margin:0 0 10px;font-size:12px;color:#5b6775}
+.ov-shell .ov-lv{display:grid;grid-template-columns:minmax(110px,170px) 1fr 56px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.ov-shell .ov-lv .bar{height:10px;border-radius:99px;background:#e3eef8;overflow:hidden}
+.ov-shell .ov-lv .bar span{display:block;height:100%;background:#1d7fd6}
+.ov-shell .ov-lv b{text-align:right;color:#0f4a7a}
+.ov-shell .ov-part{border:1px solid var(--line,#dfe5ec);border-radius:12px;margin:8px 0;background:#fff}
+.ov-shell .ov-part>summary{cursor:pointer;padding:12px 14px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.ov-shell .ov-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;padding:0 12px 12px}
+.ov-shell .ov-card{border:1px solid var(--line,#dfe5ec);border-radius:12px;padding:12px;display:grid;gap:6px}
+.ov-shell .ov-card .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ov-shell .ov-card .code{font-weight:700;color:#0f4a7a}
+.ov-shell .ov-card .nm{font-size:14px;line-height:1.35}
+.ov-shell .ov-card .ms{font-size:13px;color:#5b6775;display:flex;gap:12px;flex-wrap:wrap}
+.ov-shell .ov-pill{padding:3px 10px;border-radius:99px;font-size:12px;background:#eef1f5;color:#445}
+.ov-shell .ov-pill.ok{background:#e1f6ea;color:#117a4a}
+.ov-shell .ov-pill.bad{background:#fde7e5;color:#b3261e}
+.ov-shell .ov-pill.mid{background:#e3eef8;color:#0f4a7a}
 @media (max-width:900px){.ov-shell .ov-hero{grid-template-columns:1fr}}
 `;
 

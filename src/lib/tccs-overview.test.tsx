@@ -41,4 +41,8 @@ describe("Tổng quan TCCS 01:2026/BYT", () => {
       expect(without).toContain("Tổng quan chấm điểm chất lượng"); expect(without).not.toContain("Ngày đánh giá");
     }
   });
+  it("TCCS: có phân loại theo Mức và thẻ tiêu chuẩn với tiến độ M1/M2/M3", () => {
+    const h = renderToStaticMarkup(<RoundDashboard model="LEVELED_PASS_FAIL" rows={[{ ...row("1", 1, { leveled: "PASS" }), standardCode: "1.1.1", standardName: "Tiêu chuẩn thử", part: "A" }, { ...row("2", 2), standardCode: "1.1.1", standardName: "Tiêu chuẩn thử", part: "A" }]} />);
+    expect(h).toContain("Phân loại theo Mức"); expect(h).toContain("TC 1.1.1"); expect(h).toContain("Tiêu chuẩn thử"); expect(h).toContain("M1:"); expect(h).toContain("Đang chấm");
+  });
 });
