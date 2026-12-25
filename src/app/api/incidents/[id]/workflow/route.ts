@@ -134,7 +134,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const ids = (links || []).map((x: any) => x.target_record_id).filter(Boolean);
     const { data: actions } = ids.length ? await admin.from("actions").select("workflow_status").in("record_id", ids) : { data: [] };
     const incomplete = (actions || []).filter((x: any) => !["COMPLETED", "CANCELLED", "NOT_APPLICABLE"].includes(String(x.workflow_status))).length;
-    const { count } = await admin.from("evidence_links").select("id", { count: "exact", head: true }).eq("record_id", recordId);
+    // Minh chứng ở hồ sơ sự cố hoặc ở các việc khắc phục liên kết đều tính (khớp qlcl_close_incident_v1).
+    const { count } = await admin.from("evidence_links").select("id", { count: "exact", head: true }).in("record_id", [recordId, ...ids]);
     const { count: capaLinkCount } = await admin.from("record_links").select("id", { count: "exact", head: true }).eq("source_record_id", recordId).eq("relation_type", "GENERATED_CAPA");
     const noActionRequired = !!body.no_action_required;
     const noActionReason = String(body.no_action_reason || "").trim();
