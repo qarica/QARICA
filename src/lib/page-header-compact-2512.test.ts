@@ -31,3 +31,9 @@ describe("logo chữ Q xanh dương dùng tên file mới để máy đã lưu l
     }
   });
 });
+
+describe("sóng nước thanh bên", () => {
+  it("ẩn trên điện thoại để không đè chữ menu", () => {
+    expect(css).toMatch(/@media \(max-width:900px\)\{\s*\.workspace-app \.sidebar::before,\.workspace-app \.sidebar:before\{display:none!important\}/);
+  });
+});
