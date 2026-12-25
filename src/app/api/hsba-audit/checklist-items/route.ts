@@ -81,7 +81,7 @@ export async function POST(request: Request) {
     .eq("checklist_version_id", versionId);
   const { data, error } = await admin
     .from("hsba_checklist_items")
-    .insert({ organization_id: organizationId, content, category, group_id: groupId, create_finding_on_partial: createFindingOnPartial, sort_order: count ?? 0, audit_type: version.auditType, checklist_version_id: versionId })
+    .insert({ organization_id: organizationId, content, category, group_id: groupId, create_finding_on_partial: createFindingOnPartial, sort_order: (count ?? 0) + 1, audit_type: version.auditType, checklist_version_id: versionId })
     .select("id,content,category,sort_order,is_active,audit_type,checklist_version_id,group_id,create_finding_on_partial")
     .single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
