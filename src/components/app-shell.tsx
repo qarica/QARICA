@@ -103,6 +103,30 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
     return () => { document.removeEventListener("click", close); document.removeEventListener("keydown", esc); };
   }, [openTabMenu]);
   useEffect(() => { try { setSidebarCollapsed(window.localStorage.getItem("qlcl-sidebar-collapsed") === "1"); } catch {} }, []);
+  // Anh yêu cầu 25/12/2026 ("Trùng lặp tiêu đề"): tiêu đề trang chỉ hiện một lần, trên thanh trên.
+  // Lấy chữ của tiêu đề lớn đầu tiên trong vùng nội dung, đưa lên thanh trên, và ẩn tiêu đề đó trong trang
+  // (vẫn giữ cho trình đọc màn hình). Dòng mô tả và các nút của trang giữ nguyên.
+  const [pageTitle, setPageTitle] = useState<string | null>(null);
+  useEffect(() => {
+    const main = document.querySelector(".workspace-app main");
+    if (!main) return;
+    let raf = 0;
+    const sync = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const h1 = main.querySelector("h1");
+        if (!h1) { setPageTitle(null); return; }
+        h1.classList.add("qarica-h1-in-topbar");
+        h1.closest(".page-header")?.classList.add("qarica-title-in-topbar");
+        const text = (h1.textContent || "").replace(/\s+/g, " ").trim();
+        setPageTitle(text || null);
+      });
+    };
+    sync();
+    const mo = new MutationObserver(sync);
+    mo.observe(main, { childList: true, subtree: true });
+    return () => { mo.disconnect(); cancelAnimationFrame(raf); };
+  }, [pathname]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -482,7 +506,7 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
     <button type="button" className={`sidebar-handle ${sidebarCollapsed ? "collapsed" : ""}`} onClick={toggleSidebarCollapsed} aria-label={sidebarCollapsed ? "Mở rộng menu" : "Thu gọn menu"} title={sidebarCollapsed ? "Mở rộng menu" : "Thu gọn menu"}><Icon name={sidebarCollapsed ? "panel-left-open" : "panel-left-close"} size={15} /></button>
     {mobileOpen ? <button className="sidebar-overlay" onClick={() => setMobileOpen(false)} aria-label="Đóng menu" /> : null}
     <div className={`main-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
-      <header className="topbar qarica-topbar"><div className="topbar-left"><button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Mở menu" aria-expanded={mobileOpen} aria-controls="qarica-main-navigation"><Icon name="menu" /></button><span className="mobile-current-page" title={currentNavLabel}>{currentNavLabel}</span><div className="qarica-header-brand"><Image className="qarica-header-mark" src="/brand/qarica-mark-v2.svg" alt="" width={26} height={26} aria-hidden="true" /><strong className="qarica-header-name">QARICA</strong><span className="qarica-header-divider" aria-hidden="true"/></div></div><div className="topbar-right"><GlobalSearch /><YearSelector value={year} />{canSeeMyWork ? <Link href="/tasks" prefetch={false} className="icon-button header-icon my-work-launcher" onClick={() => startNavigation("/tasks")} title={`Việc của tôi${myWorkBadgeCount ? ` · ${myWorkBadgeCount} việc cần chú ý` : ""}`} aria-label="Việc của tôi"><Icon name="inbox" size={18} />{myWorkBadgeCount ? <span className="notification-badge">{myWorkBadgeCount > 99 ? "99+" : myWorkBadgeCount}</span> : null}</Link> : null}<NotificationBell />{adminHref ? <Link href={adminHref} className="icon-button header-icon admin-launcher" onClick={() => startNavigation(adminHref)} title="Quản trị hệ thống" aria-label="Quản trị hệ thống"><Icon name="settings" size={18} /></Link> : null}<div className="profile-menu-wrap"><button className="profile-button" onClick={() => setProfileOpen((value) => !value)} aria-expanded={profileOpen}><span className="avatar">{initials}</span><span className="profile-copy"><strong>{displayName}</strong><small>{user.roleNames[0] || user.roleCodes[0] || user.primaryDepartmentName || user.email}</small></span><Icon name="chevron-down" size={16} /></button>{profileOpen ? <div className="profile-dropdown"><div className="profile-dropdown-head"><strong>{displayName}</strong><span>{user.roleNames.join(" · ") || user.roleCodes.join(" · ") || "USER"}</span></div><div className="profile-dropdown-mobile"><div className="profile-dropdown-year"><span>Năm làm việc</span><YearSelector value={year} /></div>{adminHref ? <Link href={adminHref} onClick={() => { setProfileOpen(false); startNavigation(adminHref); }}><Icon name="settings" size={17} /> Quản trị hệ thống</Link> : null}</div><button onClick={logout}><Icon name="logout" size={17} /> Đăng xuất</button></div> : null}</div></div></header>
+      <header className="topbar qarica-topbar"><div className="topbar-left"><button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Mở menu" aria-expanded={mobileOpen} aria-controls="qarica-main-navigation"><Icon name="menu" /></button><span className="mobile-current-page" title={pageTitle || currentNavLabel}>{pageTitle || currentNavLabel}</span><div className="qarica-header-brand"><Image className="qarica-header-mark" src="/brand/qarica-mark-v2.svg" alt="" width={26} height={26} aria-hidden="true" /><strong className="qarica-header-name">QARICA</strong><span className="qarica-header-divider" aria-hidden="true"/></div></div><div className="topbar-right"><GlobalSearch /><YearSelector value={year} />{canSeeMyWork ? <Link href="/tasks" prefetch={false} className="icon-button header-icon my-work-launcher" onClick={() => startNavigation("/tasks")} title={`Việc của tôi${myWorkBadgeCount ? ` · ${myWorkBadgeCount} việc cần chú ý` : ""}`} aria-label="Việc của tôi"><Icon name="inbox" size={18} />{myWorkBadgeCount ? <span className="notification-badge">{myWorkBadgeCount > 99 ? "99+" : myWorkBadgeCount}</span> : null}</Link> : null}<NotificationBell />{adminHref ? <Link href={adminHref} className="icon-button header-icon admin-launcher" onClick={() => startNavigation(adminHref)} title="Quản trị hệ thống" aria-label="Quản trị hệ thống"><Icon name="settings" size={18} /></Link> : null}<div className="profile-menu-wrap"><button className="profile-button" onClick={() => setProfileOpen((value) => !value)} aria-expanded={profileOpen}><span className="avatar">{initials}</span><span className="profile-copy"><strong>{displayName}</strong><small>{user.roleNames[0] || user.roleCodes[0] || user.primaryDepartmentName || user.email}</small></span><Icon name="chevron-down" size={16} /></button>{profileOpen ? <div className="profile-dropdown"><div className="profile-dropdown-head"><strong>{displayName}</strong><span>{user.roleNames.join(" · ") || user.roleCodes.join(" · ") || "USER"}</span></div><div className="profile-dropdown-mobile"><div className="profile-dropdown-year"><span>Năm làm việc</span><YearSelector value={year} /></div>{adminHref ? <Link href={adminHref} onClick={() => { setProfileOpen(false); startNavigation(adminHref); }}><Icon name="settings" size={17} /> Quản trị hệ thống</Link> : null}</div><button onClick={logout}><Icon name="logout" size={17} /> Đăng xuất</button></div> : null}</div></div></header>
       <main className="content">{tabSlot && tabsWanted ? null : sectionTabs}{children}{tabSlot && tabsWanted && sectionTabs ? createPortal(sectionTabs, tabSlot) : null}</main>
     </div>
   </div>;
