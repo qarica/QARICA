@@ -32,4 +32,13 @@ describe("Tổng quan TCCS 01:2026/BYT", () => {
     expect(renderToStaticMarkup(<RoundDashboard model="SCORE" rows={[{ ...row("1", 1), level: null }]} />)).toContain("CHƯA CHẤM ĐIỂM");
     expect(renderToStaticMarkup(<RoundDashboard model="LEVELED_PASS_FAIL" rows={[{ ...row("1", 1), level: null }]} />)).toContain("CHƯA CHẤM ĐIỂM");
   });
+  it("hiện tên đợt và ngày đánh giá (dd/mm/yyyy) ở mọi bộ; thiếu thì dùng tiêu đề chung và không hiện ngày", () => {
+    for (const model of ["LEVELED_PASS_FAIL", "SCORE", "LADDER_1_5"] as const) {
+      const rows = [{ ...row("1", 1), level: model === "LEVELED_PASS_FAIL" ? 1 : null }];
+      const withInfo = renderToStaticMarkup(<RoundDashboard model={model} rows={rows} roundTitle="Đợt đánh giá 2026" roundDate="2026-12-24" />);
+      expect(withInfo).toContain("Đợt đánh giá 2026"); expect(withInfo).toContain("Ngày đánh giá: 24/12/2026");
+      const without = renderToStaticMarkup(<RoundDashboard model={model} rows={rows} roundTitle={null} roundDate={null} />);
+      expect(without).toContain("Tổng quan chấm điểm chất lượng"); expect(without).not.toContain("Ngày đánh giá");
+    }
+  });
 });

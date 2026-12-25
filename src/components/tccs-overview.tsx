@@ -10,7 +10,7 @@ const CONSEQS: Consequence[] = ["NONE", "MINOR", "MODERATE", "MAJOR", "SEVERE"];
 const countsFor = (rows: DashRow[], levels: number[]): Counts => { const c = emptyCounts(); for (const r of rows) if (r.level != null && levels.includes(r.level)) addCount(c, resultOf(r)); return c; };
 
 /** Tổng quan kiểu TCCS 01:2026/BYT (mục 5.4.2): khối kết quả xếp mức dự kiến + 4 thẻ chỉ số + bảng điều kiện theo mức. Chỉ trình bày lại dữ liệu đã tính, không đổi cách xếp mức. */
-export function TccsOverview({ rows, rank }: { rows: DashRow[]; rank: RankingResult }) {
+export function TccsOverview({ rows, rank, title, roundDate }: { rows: DashRow[]; rank: RankingResult; title?: string; roundDate?: string | null }) {
   const all = emptyCounts(); for (const r of rows) addCount(all, resultOf(r));
   const applicable = all.total - all.na; const assessed = all.pass + all.fail;
   const progress = all.total ? (all.pass + all.fail + all.na) / all.total : 0;
@@ -25,7 +25,7 @@ export function TccsOverview({ rows, rank }: { rows: DashRow[]; rank: RankingRes
     { name: "Mức Nâng cao (Mức 1 + 2)", thr: `≥ ${pct1(T.minPass)} Đạt & ≤ ${pct1(T.maxFail)} K.Đạt`, c: countsFor(rows, [1, 2]), ok: tierOk("ADVANCED") },
     { name: "Mức Xuất sắc (Mức 1–2 = 100%; Mức 3)", thr: `M3 ≥ ${pct1(T.excellentL3Pass)} Đạt & ≤ ${pct1(T.excellentL3MaxFail)} K.Đạt`, c: countsFor(rows, [3]), ok: tierOk("EXCELLENT") },
   ];
-  return <OverviewShell label="Tổng quan TCCS 01:2026/BYT" chip="TCCS 01:2026/BYT • Bộ Y tế" title="Tổng quan chấm điểm chất lượng"
+  return <OverviewShell label="Tổng quan TCCS 01:2026/BYT" chip="TCCS 01:2026/BYT • Bộ Y tế" title={title ?? "Tổng quan chấm điểm chất lượng"} roundDate={roundDate}
     subtitle={`${new Set(rows.map((r) => r.standardCode)).size} tiêu chuẩn • ${all.total.toLocaleString("vi-VN")} tiêu chí`}
     resultCaption="Kết quả xếp mức dự kiến (Mục 5.4.2)" result={started ? `${TIER_LABEL[rank.tier]}${rank.provisional ? " (tạm tính)" : ""}` : "CHƯA CHẤM ĐIỂM"}
     progressText={`Tiến độ chấm điểm ${all.pass + all.fail + all.na}/${all.total} (${pct1(progress)})`} progress={progress}
