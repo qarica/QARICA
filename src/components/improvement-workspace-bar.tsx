@@ -46,7 +46,7 @@ export async function ImprovementWorkspaceBar({ active, year }: { active: Improv
     { key: "all", label: "Tất cả đề án", href: "/improvement/projects", count: projects.length },
     { key: "active", label: "Đang triển khai", href: "/improvement/projects?status=active", count: projects.filter((p) => PROJECT_ACTIVE.has(st(p))).length },
     { key: "closed", label: "Đã đánh giá / đóng", href: "/improvement/projects?status=closed", count: projects.filter((p) => PROJECT_CLOSED.has(st(p))).length },
-    { key: "analytics", label: "Phân tích", href: "/improvement/projects?tab=analytics", count: null },
+    { key: "analytics", label: "Phân tích", href: "/improvement/projects?tab=analytics", count: null, more: true },
   ];
   return <WorkspaceFlowBar ariaLabel="Luồng việc Cải tiến chất lượng" tabs={tabs} active={active} chips={chips} emptyText="Không có đề án nào cần can thiệp hay chờ phê duyệt." />;
 }

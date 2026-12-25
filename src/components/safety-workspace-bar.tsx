@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AutoSubmitForm } from "@/components/auto-submit-form";
 import { WorkspaceFlowBar, type FlowChip, type FlowTab } from "@/components/workspace-flow-bar";
 import { hasAnyPermission, requireUserContext } from "@/lib/auth";
 import { incidentHarmClassification } from "@/lib/incident-dashboard";
@@ -62,13 +62,7 @@ export async function SafetyWorkspaceBar({ active, year, kind = "all" }: { activ
   ];
 
   const intakeCount = (canIncident ? openIncidents.length : 0) + (canFeedback ? feedbackOpen.length : 0);
-  const tabs: FlowTab[] = [
-    ...(canIncident || canFeedback ? [{ key: "open", label: "Tiếp nhận & xử lý", href: canIncident ? "/incidents" : "/feedback", count: intakeCount }] : []),
-    ...(canIncident ? [{ key: "investigating", label: "Điều tra / RCA", href: "/incidents?tab=investigating", count: investigating }] : []),
-    ...(canLessons ? [{ key: "lessons", label: "Bài học / Cảnh báo", href: "/safety-alerts", count: null }] : []),
-    ...(canIncident ? [{ key: "analytics", label: "Phân tích", href: "/incidents?tab=analytics", count: null }] : []),
-  ];
-  const tabActive = active === "closed" || active === "feedback" ? "open" : active;
+  const tabActive = active === "feedback" ? "open" : active;
   // Một danh sách chung: chọn loại (Tất cả / Sự cố / Phản ánh) và trạng thái (đang xử lý / đã đóng) ngay trên cùng một màn.
   const closedIncidents = incidents.length - openIncidents.length;
   const closedFeedback = feedback.length - feedbackOpen.length;
@@ -80,17 +74,26 @@ export async function SafetyWorkspaceBar({ active, year, kind = "all" }: { activ
     { key: "feedback", label: "Phản ánh / Góp ý", count: active === "closed" ? closedFeedback : feedbackOpen.length },
   ];
   const showSwitch = (active === "open" || active === "closed") && bothKinds;
+  // Anh chọn 25/12: "Đã đóng" là một tab của thanh luồng việc; loại hồ sơ (Tất cả / Sự cố / Phản ánh) là một ô chọn.
+  const closedCount = kind === "incident" ? closedIncidents : kind === "feedback" ? closedFeedback : (canIncident ? closedIncidents : 0) + (canFeedback ? closedFeedback : 0);
+  const tabs: FlowTab[] = [
+    ...(canIncident || canFeedback ? [{ key: "open", label: "Tiếp nhận & xử lý", href: canIncident ? intakeHref(kind, false) : "/feedback", count: intakeCount }] : []),
+    ...(canIncident ? [{ key: "investigating", label: "Điều tra / RCA", href: "/incidents?tab=investigating", count: investigating }] : []),
+    ...(canIncident ? [{ key: "closed", label: "Đã đóng", href: intakeHref(kind, true), count: closedCount }] : []),
+    ...(canLessons ? [{ key: "lessons", label: "Bài học / Cảnh báo", href: "/safety-alerts", count: null }] : []),
+    ...(canIncident ? [{ key: "analytics", label: "Phân tích", href: "/incidents?tab=analytics", count: null, more: true }] : []),
+  ];
+
 
   return <>
     <WorkspaceFlowBar ariaLabel="Luồng việc Sự cố & Phản ánh" tabs={tabs} active={tabActive} chips={chips} emptyText="Không có sự cố hay phản ánh nào cần xử lý gấp." />
-    {showSwitch ? <div className="qarica-seg-row">
-      <div role="tablist" aria-label="Loại hồ sơ tiếp nhận" className="qarica-seg">
-        {kindChips.map((item) => <Link key={item.key} role="tab" aria-selected={item.key === kind} className={item.key === kind ? "active" : ""} href={intakeHref(item.key, active === "closed")}>{item.label} <span className="qarica-seg-count">{item.count}</span></Link>)}
-      </div>
-      <div role="tablist" aria-label="Trạng thái xử lý" className="qarica-seg">
-        <Link role="tab" aria-selected={active === "open"} className={active === "open" ? "active" : ""} href={intakeHref(kind, false)}>Đang xử lý</Link>
-        <Link role="tab" aria-selected={active === "closed"} className={active === "closed" ? "active" : ""} href={intakeHref(kind, true)}>Đã đóng</Link>
-      </div>
-    </div> : null}
+    {showSwitch ? <AutoSubmitForm className="qarica-kind-filter">
+      {active === "closed" ? <input type="hidden" name="tab" value="closed" /> : null}
+      <label>Loại hồ sơ
+        <select name="kind" defaultValue={kind === "all" ? "" : kind} aria-label="Loại hồ sơ tiếp nhận">
+          {kindChips.map((item) => <option key={item.key} value={item.key === "all" ? "" : item.key}>{item.label} ({item.count})</option>)}
+        </select>
+      </label>
+    </AutoSubmitForm> : null}
   </>;
 }

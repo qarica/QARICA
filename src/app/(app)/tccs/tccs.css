@@ -511,3 +511,23 @@
   .tw-setbar>.tw-btn.pri{width:100%;justify-content:center}
   .tw-strip-i>em{display:none}
 }
+
+/* Nút chọn bộ: giữ màu chữ chuẩn (một quy tắc màu liên kết chung làm chữ hiện màu cam). */
+.workspace-app .tw-sets a.tw-set,.workspace-app .tw-sets a.tw-set:visited{color:#475569!important}
+.workspace-app .tw-sets a.tw-set:hover{color:#0f172a!important}
+.workspace-app .tw-sets a.tw-set.on{color:var(--brand,#1D4ED8)!important}
+/* Điện thoại: mỗi tiêu chuẩn là một thẻ gọn (mã + tên, số tiêu chí/Đạt/Mức, trạng thái + nút chấm). */
+@media (max-width:900px){
+  .workspace-app .tw-std{table-layout:auto}
+  .workspace-app .tw-std,.workspace-app .tw-std tbody{display:block;width:100%}
+  .workspace-app .tw-std thead{display:none}
+  .workspace-app .tw-std tbody tr{display:grid!important;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start;border:1px solid var(--tw-line,#e2e8f0);border-radius:12px;padding:12px;margin:0 0 10px;background:#fff}
+  .workspace-app .tw-std tbody td{display:block;border:0!important;padding:0!important;width:auto!important;min-width:0}
+  .workspace-app .tw-std td.code{grid-column:1/-1;display:flex;gap:8px;align-items:baseline}
+  .workspace-app .tw-std td.code small{display:inline}
+  .workspace-app .tw-std td.name{grid-column:1/-1;font-weight:600;color:#0f172a}
+  .workspace-app .tw-std td.lvls{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap;font-size:12px}
+  .workspace-app .tw-std td.mc{display:none}
+  .workspace-app .tw-std td.act{grid-column:1/-1}
+  .workspace-app .tw-std td.act .tw-btn{width:100%;justify-content:center}
+}

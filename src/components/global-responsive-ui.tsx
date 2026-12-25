@@ -196,6 +196,8 @@ function layoutTable(table: HTMLTableElement) {
   const wrap = table.closest<HTMLElement>(".table-wrap") || table.parentElement;
   if (!wrap) return;
   table.classList.remove("umc-cards", "umc-fit");
+  // Bảng tự lo bố cục điện thoại (vd. bảng tiêu chuẩn màn Đánh giá) thì không đổi sang thẻ chung.
+  if (table.hasAttribute("data-ui-keep")) return;
   const overflows = () => wrap.scrollWidth > wrap.clientWidth + 2;
   const cols = table.querySelectorAll("thead th").length;
   if (!overflows() || cols < 3) return;

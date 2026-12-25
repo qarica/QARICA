@@ -53,10 +53,10 @@ export async function RiskWorkspaceBar({ active, year }: { active: RiskTab; year
     { key: "open", label: "Rủi ro đang mở", href: "/risks", count: open.length },
     { key: "treatment", label: "Đánh giá & xử lý", href: "/risks?tab=treatment", count: open.filter((r) => RISK_TREATMENT.has(st(r))).length },
     { key: "monitoring", label: "Theo dõi & rà soát", href: "/risks?tab=monitoring", count: open.filter((r) => RISK_MONITORING.has(st(r))).length },
-    { key: "retired", label: "Đã ngừng", href: "/risks?tab=retired", count: risks.length - open.length },
+    { key: "retired", label: "Đã ngừng", href: "/risks?tab=retired", count: risks.length - open.length, more: true },
     { key: "fmea", label: "FMEA / HFMEA", href: "/fmea", count: fmeaOpen.length },
-    { key: "score", label: "Thang điểm", href: "/risks/score-tool", count: null },
-    { key: "analytics", label: "Phân tích", href: "/risks?tab=analytics", count: null },
+    { key: "score", label: "Thang điểm", href: "/risks/score-tool", count: null, more: true },
+    { key: "analytics", label: "Phân tích", href: "/risks?tab=analytics", count: null, more: true },
   ];
 
   return <WorkspaceFlowBar ariaLabel="Luồng việc Rủi ro & FMEA" tabs={tabs} active={active} chips={chips} emptyText="Không có rủi ro hay FMEA nào cần xử lý gấp." />;

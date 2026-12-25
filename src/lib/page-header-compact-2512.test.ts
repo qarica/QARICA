@@ -14,10 +14,10 @@ describe("đầu trang gọn 25/12", () => {
   it("đặt nút thao tác cùng hàng với thanh tab luồng việc", () => {
     expect(css).toContain(":has(> .page-header.qarica-title-in-topbar:has(.page-actions) + .cw-bar)");
   });
-  it("nhóm lọc Sự cố dùng kiểu tab chung, không còn dấu |", () => {
-    expect(bar).toContain('className="qarica-seg"');
+  it("Sự cố: Đã đóng là tab, loại hồ sơ là ô chọn, không còn hàng nút có dấu |", () => {
+    expect(bar).toContain('label: "Đã đóng"');
+    expect(bar).toContain('className="qarica-kind-filter"');
     expect(bar).not.toContain('aria-hidden="true">|</span>');
-    expect(css).toContain(".qarica-seg a.active");
   });
   it("không thêm nút Xuất Excel thứ hai khi trang đã có nút xuất", () => {
     expect(exp).toContain("hasOwnExport");
@@ -29,5 +29,40 @@ describe("logo chữ Q xanh dương dùng tên file mới để máy đã lưu l
     for (const f of ["src/components/app-shell.tsx", "src/components/login-form.tsx", "src/app/login/page.tsx"]) {
       expect(readFileSync(f, "utf8")).toContain("/brand/qarica-q-xanh.svg");
     }
+  });
+});
+
+describe("gom gọn tab và nút (anh chọn Làm cả 13, 25/12)", () => {
+  const flow = readFileSync("src/components/workspace-flow-bar.tsx", "utf8");
+  const ui = readFileSync("src/app/compact-ui.css", "utf8");
+  it("thanh tab chung có nút ⋯ Thêm cho tab phụ", () => {
+    expect(flow).toContain("more?: boolean");
+    expect(flow).toContain('className="cw-more"');
+    for (const f of ["risk", "corrective", "improvement", "safety"]) expect(readFileSync(`src/components/${f}-workspace-bar.tsx`, "utf8")).toContain('label: "Phân tích"');
+    expect(readFileSync("src/components/risk-workspace-bar.tsx", "utf8").match(/more: true/g)?.length).toBe(3);
+    expect(readFileSync("src/components/technique-tabs.tsx", "utf8").match(/more: true/g)?.length).toBe(3);
+    expect(readFileSync("src/lib/navigation.ts", "utf8")).toContain('"/admin/user-groups", "/admin/org-chart", "/admin/settings", "/admin/audit-log"');
+  });
+  it("đầu trang: một nút chính, các nút phụ trong ⋯; nút Xuất Excel chung vào ⋯", () => {
+    const ph = readFileSync("src/components/page-header.tsx", "utf8");
+    expect(ph).toContain('className="qarica-more"');
+    expect(ph).toContain("isPrimary");
+    expect(exp).toContain(".page-header .page-actions .qarica-more-list");
+    expect(ui).toContain(".qarica-more:not(:has(.qarica-more-list > *)){display:none!important}");
+  });
+  it("thẻ tóm tắt thành dải nhỏ; EMR bỏ khung đầu trang", () => {
+    expect(ui).toContain(":is(.kpis,.kpi-grid):has(> .kpi-tile)");
+    expect(ui).toContain(".emr-command .emr-title .crumb");
+    expect(readFileSync("src/app/layout.tsx", "utf8")).toContain('import "./compact-ui.css";');
+  });
+  it("Rủi ro: ô trạng thái chỉ hiện khi có nhiều trạng thái, bỏ câu giải thích", () => {
+    const r = readFileSync("src/app/(app)/risks/page.tsx", "utf8");
+    expect(r).toContain("statusOptions.length>1||status?");
+    expect(r).not.toContain('<div className="risk-filter-summary">');
+  });
+  it("Đánh giá: màu nút bộ chuẩn, bảng tiêu chuẩn tự lo bố cục điện thoại", () => {
+    expect(readFileSync("src/app/(app)/tccs/tccs.css", "utf8")).toContain(".workspace-app .tw-sets a.tw-set,.workspace-app .tw-sets a.tw-set:visited{color:#475569!important}");
+    expect(readFileSync("src/components/tccs/tccs-workspace.tsx", "utf8")).toContain('data-ui-keep=""');
+    expect(readFileSync("src/components/global-responsive-ui.tsx", "utf8")).toContain('table.hasAttribute("data-ui-keep")');
   });
 });
