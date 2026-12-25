@@ -1,4 +1,5 @@
 import { formatDateTime } from "@/lib/format";
+import { twoPersonApprovalRequiredForRecord } from "@/lib/two-person-approval";
 import { withoutTestAccounts } from "@/lib/test-accounts";
 import { AssessmentWorkflowClient } from "@/components/assessment-workflow-client";
 import { AssessmentCriteriaClient } from "@/components/assessment-criteria-client";
@@ -322,7 +323,7 @@ export async function DomainWorkflowPanel({ recordId, recordType }: { recordId: 
     // Người tạo CAPA không được tự phê duyệt (kiểm soát ở /api/capa/[id]/workflow);
     // biết trước để khóa nút và nói rõ lý do thay vì bấm xong mới báo lỗi.
     const { data: capaRecord } = await supabase.from("records").select("created_by").eq("id", recordId).maybeSingle();
-    const isCreator = !!capaRecord?.created_by && capaRecord.created_by === user.id;
+    const isCreator = !!capaRecord?.created_by && capaRecord.created_by === user.id && await twoPersonApprovalRequiredForRecord(recordId);
     const [{ data: links }, { count: evidenceCount }, { count: reviewCount }, rcaResult, { data: latestReview }] = await Promise.all([
       supabase.from("capa_action_links").select("action_id,action_type").eq("capa_id", capa.id),
       supabase.from("evidence_links").select("id", { count: "exact", head: true }).eq("record_id", recordId),

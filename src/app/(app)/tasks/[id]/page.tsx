@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { twoPersonApprovalRequiredForRecord } from "@/lib/two-person-approval";
 import { notFound, redirect } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
 import { KpiCard } from "@/components/kpi-card";
@@ -144,7 +145,7 @@ export default async function TaskDetailPage({ params, searchParams }: { params:
       icon="inbox"
       actions={<div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
         {sourcePlan ? <Link className="button secondary" href={`/plans/${sourcePlan.id}`}>← Kế hoạch nguồn</Link> : <Link className="button secondary" href="/tasks">← Việc của tôi</Link>}
-        <TaskWorkflowClient recordId={recordId} currentStatus={action.workflow_status} canOperate={canOperate} canVerify={canVerify} isSelfAssignee={action.assignment_target_type === "USER" && action.assignee_user_id === user.id} evidenceCount={evidenceItems.length} departmentExecutionId={isDepartmentAssignment ? ((departmentExecution as any)?.id || null) : null} departmentExecutionStatus={isDepartmentAssignment ? ((departmentExecution as any)?.workflow_status || null) : null} />
+        <TaskWorkflowClient recordId={recordId} currentStatus={action.workflow_status} canOperate={canOperate} canVerify={canVerify} isSelfAssignee={action.assignment_target_type === "USER" && action.assignee_user_id === user.id && await twoPersonApprovalRequiredForRecord(recordId)} evidenceCount={evidenceItems.length} departmentExecutionId={isDepartmentAssignment ? ((departmentExecution as any)?.id || null) : null} departmentExecutionStatus={isDepartmentAssignment ? ((departmentExecution as any)?.workflow_status || null) : null} />
       </div>}
     />
     {firstError ? <div className="alert error">Một phần dữ liệu chưa tải được: {firstError.message}</div> : null}

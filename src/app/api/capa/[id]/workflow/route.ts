@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { rpcErrorMessage } from "@/lib/rpc-compat";
 import { notifyWorkflowEvent } from "@/lib/workflow-notifications";
+import { twoPersonApprovalRequiredForRecord } from "@/lib/two-person-approval";
 
 const validReview = new Set(["EFFECTIVE", "PARTIALLY_EFFECTIVE", "INEFFECTIVE"]);
 const CLOSE_RPC = "qlcl_close_capa_v1";
@@ -34,7 +35,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (command === "START" || command === "APPROVE") {
     // Kiểm soát "4 mắt": người đề xuất CAPA (records.created_by) không được
     // tự phê duyệt chính CAPA mình đã tạo - tách bạch lập/duyệt.
-    if (command === "APPROVE" && visible.created_by && visible.created_by === auth.user.id) {
+    // Tắt mặc định (anh 25/12: "Cho tự duyệt" vì chỉ có 1 người dùng); bật bằng organizations.require_two_person_approval.
+    if (command === "APPROVE" && visible.created_by && visible.created_by === auth.user.id && await twoPersonApprovalRequiredForRecord(recordId)) {
       return NextResponse.json({ error: "Người phê duyệt phải khác người đã tạo/đề xuất CAPA này." }, { status: 403 });
     }
     const { data: tx, error: txError } = await admin.rpc(CORE_TRANSITION_RPC, {
