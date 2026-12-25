@@ -1,0 +1,10 @@
+/* Hoạ tiết sóng nước cho thanh bên và thanh trên (ảnh nền trang trí, không chặn thao tác).
+   Ảnh nằm sau nội dung: pseudo-element z-index:-1 trong ngữ cảnh xếp chồng riêng (isolation). */
+.sidebar,.topbar{isolation:isolate}
+.sidebar::before{content:"";position:absolute;left:0;right:0;bottom:0;height:288px;z-index:-1;pointer-events:none;
+  background:url("/brand/water-wave-sidebar.jpg") left bottom/cover no-repeat;mix-blend-mode:multiply;opacity:.78;
+  -webkit-mask-image:linear-gradient(to top right,#000 35%,transparent 82%);mask-image:linear-gradient(to top right,#000 35%,transparent 82%)}
+.topbar::before{content:"";position:absolute;top:0;bottom:0;right:0;width:460px;max-width:65%;z-index:-1;pointer-events:none;
+  background:url("/brand/water-wave-header.jpg") right -16px top -24px/460px auto no-repeat;mix-blend-mode:multiply;opacity:.72;
+  -webkit-mask-image:radial-gradient(ellipse 84% 84% at 88% 12%,#000 26%,transparent 76%);mask-image:radial-gradient(ellipse 84% 84% at 88% 12%,#000 26%,transparent 76%)}
+@media print{.sidebar::before,.topbar::before{display:none}}
