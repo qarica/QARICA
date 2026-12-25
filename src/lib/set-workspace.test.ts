@@ -68,7 +68,6 @@ describe("trang đánh giá tải nhẹ (anh: load chậm, 25/12)", () => {
   });
 });
 
-import { readFileSync } from "node:fs";
 describe("màn đánh giá co giãn, không tràn ngang", () => {
   it("cột lưới co được (min-width:0) và một cột khi hẹp", () => {
     const css = readFileSync("src/app/(app)/tccs/tccs.css", "utf8");
