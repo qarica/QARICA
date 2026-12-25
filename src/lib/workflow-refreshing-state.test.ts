@@ -21,3 +21,11 @@ describe("Tổng quan: thẻ Tình trạng CAPA đếm cả CAPA đã đóng", (
     expect(s).toContain("Đã hiệu lực / đóng");
   });
 });
+
+describe("Việc khắc phục liên kết vẫn hiện người phụ trách khi hồ sơ đã chờ đóng", () => {
+  it("nạp khoa và người phụ trách khi không còn quyền tạo việc", () => {
+    const s = readFileSync("src/components/record-actions-panel.tsx", "utf8");
+    expect(s).toContain("if (!canCreate) {");
+    expect(s).toContain('.in("user_id", needUser)');
+  });
+});
