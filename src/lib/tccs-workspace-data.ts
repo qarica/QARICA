@@ -38,6 +38,35 @@ export async function loadTccsRounds(): Promise<TccsRoundOption[]> {
   });
 }
 
+export type OtherSetLink = { code: string; label: string; href: string; rounds: number };
+const OTHER_SETS: { code: string; label: string }[] = [
+  { code: "83TC-BYT", label: "83 tiêu chí (BYT)" },
+  { code: "BV2.0-2026", label: "Bộ tiêu chí 2.0" },
+  { code: "48TC-KSK-SYT", label: "48 tiêu chí KSK (SYT)" },
+  { code: "KSNK-LAO-2026", label: "KSNK – Lao" },
+];
+/**
+ * Lối vào các bộ tiêu chí khác ngay trên màn đánh giá: mỗi bộ trỏ tới kỳ chưa hủy mới nhất (Hồ sơ kỳ, nơi chấm bộ đó),
+ * chưa có kỳ thì trỏ danh sách Tự đánh giá để mở đợt.
+ */
+export async function loadOtherSetLinks(): Promise<OtherSetLink[]> {
+  const supabase = await createClient();
+  const { data: sets } = await supabase.from("criteria_sets").select("id,code,name").in("code", OTHER_SETS.map((x) => x.code));
+  const setIds = (sets ?? []).map((x: any) => x.id);
+  const { data: versions } = setIds.length ? await supabase.from("criteria_set_versions").select("id,criteria_set_id").in("criteria_set_id", setIds) : { data: [] as any[] };
+  const vToSet = new Map((versions ?? []).map((v: any) => [v.id, v.criteria_set_id]));
+  const { data: rounds } = vToSet.size ? await supabase.from("assessment_rounds").select("record_id,criteria_version_id").in("criteria_version_id", [...vToSet.keys()]).limit(1000) : { data: [] as any[] };
+  const ids = (rounds ?? []).map((r: any) => r.record_id).filter(Boolean);
+  const { data: recs } = ids.length ? await supabase.from("records").select("id,lifecycle_status,created_at").in("id", ids) : { data: [] as any[] };
+  const recMap = new Map((recs ?? []).map((r: any) => [r.id, r]));
+  const setCode = new Map((sets ?? []).map((x: any) => [x.id, String(x.code)]));
+  return OTHER_SETS.map((o) => {
+    const mine = (rounds ?? []).filter((r: any) => setCode.get(vToSet.get(r.criteria_version_id)) === o.code && recMap.has(r.record_id) && (recMap.get(r.record_id) as any).lifecycle_status !== "CANCELLED")
+      .sort((a: any, b: any) => String((recMap.get(b.record_id) as any).created_at).localeCompare(String((recMap.get(a.record_id) as any).created_at)));
+    return { code: o.code, label: o.label, href: mine[0] ? `/assessments/${mine[0].record_id}` : "/assessments", rounds: mine.length };
+  });
+}
+
 /** Bản đã phát hành mới nhất của bộ TCCS (để mở kỳ mới). */
 export async function loadTccsPublishedVersion(): Promise<string | null> {
   const supabase = await createClient();

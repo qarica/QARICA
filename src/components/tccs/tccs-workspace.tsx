@@ -31,6 +31,7 @@ export function TccsWorkspace(props: {
   rounds: RoundOpt[]; round: RoundInfo | null; items: TccsItem[];
   initialView: TccsView; initialStd: string; initialPart: string; publishedVersion: string | null;
   departments?: Dept[];
+  otherSets?: { code: string; label: string; href: string; rounds: number }[];
 }) {
   const router = useRouter();
   const { round, perms } = props;
@@ -82,6 +83,11 @@ export function TccsWorkspace(props: {
   const myDone = sum.all.pass + sum.all.fail + sum.all.na;
 
   return <div className="tw">
+    <nav className="tw-sets" aria-label="Bộ tiêu chí">
+      <span className="lbl">Bộ tiêu chí</span>
+      <span className="set on" aria-current="page">TCCS 01:2026 (112 tiêu chuẩn)</span>
+      {(props.otherSets ?? []).map((o) => <a key={o.code} className="set" href={o.href} title={o.rounds ? `Mở kỳ mới nhất của ${o.label}` : `Chưa có kỳ: mở danh sách Tự đánh giá để tạo đợt ${o.label}`}>{o.label}{o.rounds ? <em>{o.rounds} kỳ</em> : <em className="no">chưa có kỳ</em>}</a>)}
+    </nav>
     <aside className="tw-side" aria-label="Chức năng màn đánh giá">
       <nav className="tw-nav" aria-label="Chức năng đánh giá">
         <button className={view === "tieu-chi" ? "on" : ""} onClick={() => go("tieu-chi")}><ClipboardCheck size={20} />Đánh giá tiêu chí ({num(sum.standards || 112)} TC)</button>

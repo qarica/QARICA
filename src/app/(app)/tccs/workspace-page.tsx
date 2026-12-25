@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { requireUserContext } from "@/lib/auth";
-import { loadTccsPublishedVersion, loadTccsRound, loadTccsRounds, tccsPerms } from "@/lib/tccs-workspace-data";
+import { loadOtherSetLinks, loadTccsPublishedVersion, loadTccsRound, loadTccsRounds, tccsPerms } from "@/lib/tccs-workspace-data";
 import { TccsWorkspace, type TccsView } from "@/components/tccs/tccs-workspace";
 import "./tccs.css";
 
@@ -12,7 +12,7 @@ export async function TccsWorkspacePage({ id, searchParams }: { id: string | nul
   const { user, organization } = await requireUserContext();
   const perms = tccsPerms(user);
   if (!perms.canView) redirect("/");
-  const [rounds, version] = await Promise.all([loadTccsRounds(), perms.canManage ? loadTccsPublishedVersion() : Promise.resolve(null)]);
+  const [rounds, version, otherSets] = await Promise.all([loadTccsRounds(), perms.canManage ? loadTccsPublishedVersion() : Promise.resolve(null), loadOtherSetLinks()]);
   if (!id) {
     // Vào thẳng kỳ đang chạy mới nhất; không có thì kỳ chưa hủy mới nhất; không có nữa thì màn trống để mở kỳ.
     const live = rounds.find((r) => !r.cancelled && r.status === "IN_PROGRESS") ?? rounds.find((r) => !r.cancelled);
@@ -30,5 +30,5 @@ export async function TccsWorkspacePage({ id, searchParams }: { id: string | nul
     hospital={hospital} userName={user.fullName || user.email || "Người dùng"} userTitle={user.jobTitle || user.roleNames[0] || "Thành viên đoàn đánh giá"}
     perms={{ canAssess: perms.canAssess, canManage: perms.canManage, canReview: perms.canReview }}
     rounds={rounds} round={round ? { id: round.id, code: round.code, title: round.title, date: round.date, workflowStatus: round.workflowStatus, cancelled: round.cancelled, evidence: round.evidence, scopeNote: round.scopeNote } : null}
-    items={round?.items ?? []} initialView={view} initialStd={std} initialPart={part} publishedVersion={version} departments={round?.departments ?? []} />;
+    items={round?.items ?? []} initialView={view} initialStd={std} initialPart={part} publishedVersion={version} departments={round?.departments ?? []} otherSets={otherSets} />;
 }
