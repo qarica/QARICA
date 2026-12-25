@@ -255,3 +255,25 @@ export function splitNote(note: string): { obs: string; fix: string } {
 }
 export const joinNote = (obs: string, fix: string) => (fix.trim() ? `${obs.replace(/\s+$/, "")}${FIX_MARK}${fix}` : obs);
 
+
+/**
+ * Gói danh sách tiêu chí trước khi gửi xuống trình duyệt: tên tiêu chuẩn, phần, chương lặp lại ở mọi tiểu mục
+ * (2.026 dòng TCCS) nên tách thành bảng tra theo mã tiêu chuẩn, trình duyệt ghép lại. Cách kiểm tra và minh chứng
+ * gợi ý không gửi kèm; màn chấm tải riêng khi mở tiêu chuẩn.
+ */
+export type TccsStdMeta = Record<string, [string, string, string]>;
+export function packTccsItems(items: TccsItem[]): { items: TccsItem[]; meta: TccsStdMeta } {
+  const meta: TccsStdMeta = {};
+  const out = items.map((i) => {
+    if (!meta[i.standardCode]) meta[i.standardCode] = [i.standardName, i.part, i.chapter];
+    return { ...i, standardName: "", part: "", chapter: "", method: "", evidenceHint: "" };
+  });
+  return { items: out, meta };
+}
+export function unpackTccsItems(items: TccsItem[], meta: TccsStdMeta | undefined): TccsItem[] {
+  if (!meta) return items;
+  return items.map((i) => {
+    const m = meta[i.standardCode];
+    return m ? { ...i, standardName: m[0], part: m[1], chapter: m[2] } : i;
+  });
+}

@@ -51,22 +51,11 @@ const OTHER_SETS: { code: string; label: string }[] = [
  * chưa có kỳ thì trỏ danh sách Tự đánh giá để mở đợt.
  */
 export async function loadOtherSetLinks(): Promise<OtherSetLink[]> {
-  const supabase = await createClient();
-  const { data: sets } = await supabase.from("criteria_sets").select("id,code,name").in("code", OTHER_SETS.map((x) => x.code));
-  const setIds = (sets ?? []).map((x: any) => x.id);
-  const { data: versions } = setIds.length ? await supabase.from("criteria_set_versions").select("id,criteria_set_id").in("criteria_set_id", setIds) : { data: [] as any[] };
-  const vToSet = new Map((versions ?? []).map((v: any) => [v.id, v.criteria_set_id]));
-  const { data: rounds } = vToSet.size ? await supabase.from("assessment_rounds").select("record_id,criteria_version_id").in("criteria_version_id", [...vToSet.keys()]).limit(1000) : { data: [] as any[] };
-  const ids = (rounds ?? []).map((r: any) => r.record_id).filter(Boolean);
-  const { data: recs } = ids.length ? await supabase.from("records").select("id,lifecycle_status,created_at").in("id", ids) : { data: [] as any[] };
-  const recMap = new Map((recs ?? []).map((r: any) => [r.id, r]));
-  const setCode = new Map((sets ?? []).map((x: any) => [x.id, String(x.code)]));
+  // Cả 4 bộ đều mở trong cùng khung (/tccs/bo/<bộ>, trang đó tự vào kỳ mới nhất), nên không cần đọc CSDL ở đây:
+  // trước đây mỗi lần mở màn đánh giá tốn thêm 4 lượt truy vấn nối đuôi chỉ để tính đường dẫn.
   return OTHER_SETS.map((o) => {
-    const mine = (rounds ?? []).filter((r: any) => setCode.get(vToSet.get(r.criteria_version_id)) === o.code && recMap.has(r.record_id) && (recMap.get(r.record_id) as any).lifecycle_status !== "CANCELLED")
-      .sort((a: any, b: any) => String((recMap.get(b.record_id) as any).created_at).localeCompare(String((recMap.get(a.record_id) as any).created_at)));
-    // Cùng khung màn chấm (anh chọn 25/12/2026): nút bộ mở /tccs/bo/<bộ>, trang đó tự vào kỳ mới nhất.
     const slug = setByCode(o.code)?.slug;
-    return { code: o.code, label: o.label, href: slug ? `/tccs/bo/${slug}` : mine[0] ? `/assessments/${mine[0].record_id}` : "/assessments", rounds: mine.length };
+    return { code: o.code, label: o.label, href: slug ? `/tccs/bo/${slug}` : "/assessments", rounds: 0 };
   });
 }
 
@@ -122,7 +111,7 @@ export async function loadTccsRound(user: UserContext, recordId: string): Promis
   for (const l of (capaLinks ?? []) as any[]) { const it = l?.metadata?.criteria_item_id; if (it && capaCode.has(l.target_record_id) && !capaByItem.has(it)) capaByItem.set(it, { id: l.target_record_id, code: capaCode.get(l.target_record_id) || "" }); }
   const ids = Array.from(new Set((scopeRows ?? []).map((x: any) => x.criteria_item_id || x.criterion_id).filter(Boolean))) as string[];
   const { data: crit } = ids.length
-    ? await selectAllIn(ids, (part, from, to) => supabase.from("criteria_items").select("id,code,title,sequence_no,item_type,maturity_level,standard_code,standard_name,part_name,chapter_name,assessment_method,evidence_hint").in("id", part).order("sequence_no").range(from, to))
+    ? await selectAllIn(ids, (part, from, to) => supabase.from("criteria_items").select("id,code,title,sequence_no,item_type,maturity_level,standard_code,standard_name,part_name,chapter_name").in("id", part).order("sequence_no").range(from, to))
     : { data: [] as any[] };
   const savedMap = new Map((saved ?? []).map((x: any) => [x.criteria_item_id, x]));
   const scopeMap = new Map((scopeRows ?? []).map((x: any) => [x.criteria_item_id || x.criterion_id, x]));
@@ -146,7 +135,7 @@ export async function loadTccsRound(user: UserContext, recordId: string): Promis
       applicable: String(sc.applicability_status || "APPLICABLE") !== "NOT_APPLICABLE",
       leveled: (["PASS", "FAIL", "NA"].includes(lv) ? lv : "") as TccsItem["leveled"], status: String(s.workflow_status || "NOT_STARTED"),
       sampleTotal: s.sample_total ?? null, samplePass: s.sample_pass ?? null, riskFreq: String(s.risk_frequency || ""), riskConseq: String(s.risk_consequence || ""), riskLevel: String(s.risk_level || ""),
-      comment: String(s.note || ""), method: String(c.assessment_method || ""), evidenceHint: String(c.evidence_hint || ""), dept: sc.lead_department_id ? (deptMap.get(sc.lead_department_id) || "") : "", deptId: sc.lead_department_id || "", naReason: String(sc.not_applicable_reason || ""),
+      comment: String(s.note || ""), method: "", evidenceHint: "", dept: sc.lead_department_id ? (deptMap.get(sc.lead_department_id) || "") : "", deptId: sc.lead_department_id || "", naReason: String(sc.not_applicable_reason || ""),
       supportIds: Array.isArray(sc.support_department_ids) ? sc.support_department_ids.map(String) : [], capaId: capaByItem.get(c.id)?.id || "", capaCode: capaByItem.get(c.id)?.code || "",
     });
   }
