@@ -8,3 +8,5 @@
   background:url("/brand/water-wave-header.jpg") right -16px top -24px/460px auto no-repeat;mix-blend-mode:multiply;opacity:.72;
   -webkit-mask-image:radial-gradient(ellipse 84% 84% at 88% 12%,#000 26%,transparent 76%);mask-image:radial-gradient(ellipse 84% 84% at 88% 12%,#000 26%,transparent 76%)}
 @media print{.sidebar::before,.topbar::before{display:none}}
+/* Chân sidebar từng phủ gradient trắng đặc che hết sóng: làm trong suốt hơn để thấy ảnh nền. */
+.sidebar .sidebar-footer,.workspace-app .sidebar .sidebar-footer,.sidebar .sidebar-bottom{background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.4) 35%)!important}
