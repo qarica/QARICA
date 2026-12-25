@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { VnDateInput } from "@/components/vn-date-input";
-import { ArrowLeft, Download, FolderOpen, History, RefreshCw, Users, Award, BookOpen, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, CircleMinus, CircleX, ClipboardCheck, Clock, FileText, KeyRound, Minimize2, Plus, Save, Search, Send, ShieldCheck, SlidersHorizontal, Settings2, TriangleAlert, X, CheckCheck, Info, ArrowRight } from "lucide-react";
+import { ArrowLeft, Download, FolderOpen, History, RefreshCw, Users, Award, BookOpen, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, CircleMinus, CircleX, ClipboardCheck, Clock, FileText, KeyRound, Maximize2, Minimize2, Plus, Save, Search, Send, ShieldCheck, SlidersHorizontal, Settings2, TriangleAlert, X, CheckCheck, Info, ArrowRight } from "lucide-react";
 import { riskLevel, type Consequence, type Frequency, type RiskLevel } from "@/lib/leveled-ranking";
 import {
   CONSEQ_LABEL, CONSEQ_SHORT, FREQ_LABEL, FREQ_SHORT, LEVEL_NAME, RISK_NAME, SENT_STATUS, STD_STATUS_LABEL, TCCS_CONSEQS, TCCS_FREQS,
@@ -122,7 +122,7 @@ export function TccsWorkspace(props: {
       </div></div> : std ? <ScoringView key={std} canCapa={perms.canManage} round={round} items={items} setItems={setItems} stds={stds} std={std} setStd={openStd} editable={editable} dirty={dirty} setDirty={setDirty} onBack={() => setStd("")} router={router} />
       : <>
         <section className="tw-hero">
-          <h1>{hero.t}</h1>
+          <h2 className="tw-h">{hero.t}</h2>
           <p className="sub">{hero.s}</p>
           <div className="tw-meta">
             <span className="kv">Đợt đánh giá: <b>{roundLabel(round)}</b></span><span className="dot">•</span>
@@ -441,7 +441,7 @@ function ScoringView({ round, items, setItems, stds, std, setStd, editable, dirt
           <h2>{g}. {groupName(g)}</h2>
         </div>
         <div className="r">
-          <button className="tw-btn" onClick={() => setOpen(allOpen ? new Set() : new Set(shown.map((i) => i.id)))}><Minimize2 size={16} />{allOpen ? "Gọn" : "Mở hết"}</button>
+          <button className="tw-btn" onClick={() => setOpen(allOpen ? new Set() : new Set(shown.map((i) => i.id)))}>{allOpen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}{allOpen ? "Thu gọn hết" : "Mở hết"}</button>
           <button className="tw-btn" disabled={!editable || busy || !gDirty} title={editable ? undefined : lockReason} onClick={() => void persist("SAVE_DRAFT")}><Save size={16} />Lưu nháp</button>
           <button className="tw-btn pri" disabled={!editable || busy} title={editable ? undefined : lockReason} onClick={() => void persist("SUBMIT")}><Send size={16} />{busy ? "Đang gửi…" : "Gửi kết quả về Admin"}</button>
         </div>
