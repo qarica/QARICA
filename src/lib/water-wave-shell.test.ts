@@ -18,10 +18,10 @@ describe("sóng nước khung chung QARICA", () => {
     expect(rule).toContain(":not(.my-work-launcher)");
   });
   // Anh chốt 25/12/2026: thanh trên cao hơn, có tiêu đề trang, sóng nước rõ; điện thoại gom nút ít dùng vào menu tài khoản.
-  it("thanh trên cao 76px, hiện tiêu đề trang, điện thoại gom Năm/Danh mục module/Quản trị vào menu tài khoản", () => {
+  it("thanh trên cao 76px, hiện tiêu đề trang, điện thoại gom Năm/Quản trị vào menu tài khoản", () => {
     expect(css).toMatch(/\.workspace-app \.topbar,\.workspace-app \.qarica-topbar\{height:76px!important/);
     expect(css).toMatch(/\.workspace-app \.topbar \.mobile-current-page\{display:block!important/);
-    expect(css).toMatch(/\.topbar-right>\.year-select-wrap,[^{]*\.modules-launcher,[^{]*\.admin-launcher\{display:none!important\}/);
+    expect(css).toMatch(/\.topbar-right>\.year-select-wrap,[^{]*\.admin-launcher\{display:none!important\}/);
     const shell = readFileSync("src/components/app-shell.tsx", "utf8");
     expect(shell).toContain('className="profile-dropdown-mobile"');
   });

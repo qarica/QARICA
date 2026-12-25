@@ -37,7 +37,7 @@
   .workspace-app .topbar::before,.workspace-app .qarica-topbar::before{width:100%!important;max-width:100%!important;background-size:520px auto!important;background-position:right -60px top -60px!important;opacity:.85!important}
   .workspace-app .topbar .mobile-current-page{font-size:16px}
   /* Điện thoại: bỏ bớt nút ít dùng khỏi thanh trên, gom vào menu tài khoản (Năm, Danh mục module, Quản trị). */
-  .workspace-app .topbar-right>.year-select-wrap,.workspace-app .topbar-right>.modules-launcher,.workspace-app .topbar-right>.admin-launcher{display:none!important}
+  .workspace-app .topbar-right>.year-select-wrap,.workspace-app .topbar-right>.admin-launcher{display:none!important}
   .workspace-app .profile-dropdown-mobile{display:grid;gap:2px;border-top:1px solid var(--qf-line,#e2e8f0);border-bottom:1px solid var(--qf-line,#e2e8f0);padding:6px 0;margin:6px 0}
   .workspace-app .profile-dropdown-mobile>a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:inherit;text-decoration:none;font-weight:500}
   .workspace-app .profile-dropdown-year{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px}
