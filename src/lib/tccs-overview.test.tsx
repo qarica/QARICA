@@ -45,4 +45,12 @@ describe("Tổng quan TCCS 01:2026/BYT", () => {
     const h = renderToStaticMarkup(<RoundDashboard model="LEVELED_PASS_FAIL" rows={[{ ...row("1", 1, { leveled: "PASS" }), standardCode: "1.1.1", standardName: "Tiêu chuẩn thử", part: "A" }, { ...row("2", 2), standardCode: "1.1.1", standardName: "Tiêu chuẩn thử", part: "A" }]} />);
     expect(h).toContain("Phân loại theo Mức"); expect(h).toContain("TC 1.1.1"); expect(h).toContain("Tiêu chuẩn thử"); expect(h).toContain("M1:"); expect(h).toContain("Đang chấm");
   });
+  it("TCCS: bảng điều kiện dạng thẻ và tiến độ theo chương", () => {
+    const h = renderToStaticMarkup(<RoundDashboard model="LEVELED_PASS_FAIL" rows={[{ ...row("1", 1, { leveled: "PASS" }), chapter: "Chương 1. Hướng đến người bệnh", standardCode: "1.1.1", part: "A" }]} />);
+    expect(h).toContain("Tiến độ &amp; Tỷ lệ Đạt theo chương"); expect(h).toContain("Chương 1. Hướng đến người bệnh"); expect(h).toContain("ov-mini"); expect(h).toContain("Xem dạng bảng chi tiết");
+  });
+  it("TCCS: có phần Quy tắc & Hướng dẫn 5.1–5.4 với ngưỡng lấy từ hằng số xếp mức", () => {
+    const h = renderToStaticMarkup(<RoundDashboard model="LEVELED_PASS_FAIL" rows={[{ ...row("1", 1), standardCode: "1.1.1", part: "A" }]} />);
+    expect(h).toContain("Mô hình Donabedian"); expect(h).toContain("5.2. Nguyên tắc chấm điểm tiêu chí"); expect(h).toContain("Mức Chất lượng Xuất sắc"); expect(h).toContain("Nghiêm trọng");
+  });
 });
