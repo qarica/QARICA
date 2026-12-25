@@ -1,25 +1,25 @@
 /* ===== Gom gọn giao diện (anh chọn "Làm cả 13", 25/12/2026). Nạp sau cùng. ===== */
 
 /* 1. Thẻ tóm tắt thành một dải nhỏ một hàng (vẫn bấm được để lọc như cũ). */
-.workspace-app main :is(.kpis,.kpi-grid,.kpi-row,.ttbyt-kpis):has(> .kpi-tile),.workspace-app .emr-command .emr-kpis{display:flex!important;flex-wrap:nowrap!important;gap:0!important;background:#fff;border:1px solid #e1e7f0;border-radius:12px;overflow-x:auto;padding:0!important;grid-template-columns:none!important}
-.workspace-app main :is(.kpis,.kpi-grid,.kpi-row,.ttbyt-kpis) > .kpi-tile,.workspace-app .emr-command .emr-kpis > .emr-kpi{flex:1 1 0!important;min-width:150px!important;border:0!important;border-left:1px solid #eef2f7!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:9px 14px!important;min-height:0!important}
-.workspace-app main :is(.kpis,.kpi-grid,.kpi-row,.ttbyt-kpis) > .kpi-tile:first-child,.workspace-app .emr-command .emr-kpis > .emr-kpi:first-child{border-left:0!important}
-.workspace-app main :is(.kpis,.kpi-grid,.kpi-row,.ttbyt-kpis) > .kpi-tile::before{display:none!important}
-.workspace-app main :is(.kpis,.kpi-grid,.kpi-row) > .kpi-tile .kpi-tile-label{font-size:12px!important;font-weight:600!important;color:#64748b!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
-.workspace-app main :is(.kpis,.kpi-grid,.kpi-row) > .kpi-tile .kpi-tile-main{margin-top:2px!important}
-.workspace-app main :is(.kpis,.kpi-grid,.kpi-row) > .kpi-tile .kpi-tile-value{font-size:19px!important;line-height:1.15!important}
-.workspace-app main :is(.kpis,.kpi-grid,.kpi-row) > .kpi-tile .kpi-tile-caption,.workspace-app main :is(.kpis,.kpi-grid,.kpi-row) > .kpi-tile .kpi-tile-visual{display:none!important}
-.workspace-app main :is(.kpis,.kpi-grid,.kpi-row) > .kpi-tile.is-active{background:#eff4ff!important;box-shadow:inset 0 -2px 0 var(--brand,#1D4ED8)!important}
-.workspace-app main :is(.kpis,.kpi-grid,.kpi-row) > .kpi-tile.urgent .kpi-tile-value{color:#dc2626!important}
+.workspace-app main :is(.kpis,.kpi-grid,.ttbyt-kpis):has(> .kpi-tile),.workspace-app .emr-command .emr-kpis{display:flex!important;flex-wrap:nowrap!important;gap:0!important;background:#fff;border:1px solid #e1e7f0;border-radius:12px;overflow-x:auto;padding:0!important;grid-template-columns:none!important}
+.workspace-app main :is(.kpis,.kpi-grid,.ttbyt-kpis) > .kpi-tile,.workspace-app .emr-command .emr-kpis > .emr-kpi{flex:1 1 0!important;min-width:150px!important;border:0!important;border-left:1px solid #eef2f7!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:9px 14px!important;min-height:0!important}
+.workspace-app main :is(.kpis,.kpi-grid,.ttbyt-kpis) > .kpi-tile:first-child,.workspace-app .emr-command .emr-kpis > .emr-kpi:first-child{border-left:0!important}
+.workspace-app main :is(.kpis,.kpi-grid,.ttbyt-kpis) > .kpi-tile::before{display:none!important}
+.workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile .kpi-tile-label{font-size:12px!important;font-weight:600!important;color:#64748b!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile .kpi-tile-main{margin-top:2px!important}
+.workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile .kpi-tile-value{font-size:19px!important;line-height:1.15!important}
+.workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile .kpi-tile-caption,.workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile .kpi-tile-visual{display:none!important}
+.workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile.is-active{background:#eff4ff!important;box-shadow:inset 0 -2px 0 var(--brand,#1D4ED8)!important}
+.workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile.urgent .kpi-tile-value{color:#dc2626!important}
 .workspace-app .emr-command .emr-kpis > .emr-kpi .emr-kpi-icon{display:none!important}
 .workspace-app .emr-command .emr-kpis > .emr-kpi label{font-size:12px!important;color:#64748b!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .workspace-app .emr-command .emr-kpis > .emr-kpi strong{font-size:19px!important}
 .workspace-app .emr-command .emr-kpis > .emr-kpi small{font-size:11px!important;color:#94a3b8!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:760px){
-  .workspace-app main :is(.kpis,.kpi-grid,.kpi-row):has(> .kpi-tile),.workspace-app .emr-command .emr-kpis{flex-wrap:wrap!important;overflow:hidden}
-  .workspace-app main :is(.kpis,.kpi-grid,.kpi-row) > .kpi-tile,.workspace-app .emr-command .emr-kpis > .emr-kpi{flex:1 1 50%!important;min-width:50%!important;border-left:0!important;border-top:1px solid #eef2f7!important}
-  .workspace-app main :is(.kpis,.kpi-grid,.kpi-row) > .kpi-tile:nth-child(even),.workspace-app .emr-command .emr-kpis > .emr-kpi:nth-child(even){border-left:1px solid #eef2f7!important}
-  .workspace-app main :is(.kpis,.kpi-grid,.kpi-row) > .kpi-tile:nth-child(-n+2),.workspace-app .emr-command .emr-kpis > .emr-kpi:nth-child(-n+2){border-top:0!important}
+  .workspace-app main :is(.kpis,.kpi-grid):has(> .kpi-tile),.workspace-app .emr-command .emr-kpis{flex-wrap:wrap!important;overflow:hidden}
+  .workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile,.workspace-app .emr-command .emr-kpis > .emr-kpi{flex:1 1 50%!important;min-width:50%!important;border-left:0!important;border-top:1px solid #eef2f7!important}
+  .workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile:nth-child(even),.workspace-app .emr-command .emr-kpis > .emr-kpi:nth-child(even){border-left:1px solid #eef2f7!important}
+  .workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile:nth-child(-n+2),.workspace-app .emr-command .emr-kpis > .emr-kpi:nth-child(-n+2){border-top:0!important}
   .workspace-app .emr-command .emr-kpis > .emr-kpi small{display:none!important}
 }
 
@@ -79,11 +79,11 @@
 .workspace-app main .tc-kpis>.tc-kpi em{font-size:11px!important}
 /* Điện thoại: dải số 2 cột (trước đây bị xếp mỗi số một hàng); bộ lọc 2 ô một hàng, ô tìm kiếm đủ rộng. */
 @media (max-width:760px){
-  .workspace-app main :is(.kpis,.kpi-grid,.kpi-row,.ttbyt-kpis):has(> .kpi-tile),.workspace-app .emr-command .emr-kpis,.workspace-app main .tc-kpis{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  .workspace-app main :is(.kpis,.kpi-grid,.kpi-row) > .kpi-tile,.workspace-app .emr-command .emr-kpis > .emr-kpi,.workspace-app main .tc-kpis>.tc-kpi{min-width:0!important;width:auto!important;padding:8px 12px!important;border-left:0!important;border-top:1px solid #eef2f7!important}
-  .workspace-app main :is(.kpis,.kpi-grid,.kpi-row) > .kpi-tile:nth-child(even),.workspace-app .emr-command .emr-kpis > .emr-kpi:nth-child(even),.workspace-app main .tc-kpis>.tc-kpi:nth-child(even){border-left:1px solid #eef2f7!important}
-  .workspace-app main :is(.kpis,.kpi-grid,.kpi-row) > .kpi-tile:nth-child(-n+2),.workspace-app .emr-command .emr-kpis > .emr-kpi:nth-child(-n+2),.workspace-app main .tc-kpis>.tc-kpi:nth-child(-n+2){border-top:0!important}
-  .workspace-app main :is(.kpis,.kpi-grid,.kpi-row) > .kpi-tile .kpi-tile-value{font-size:17px!important}
+  .workspace-app main :is(.kpis,.kpi-grid,.ttbyt-kpis):has(> .kpi-tile),.workspace-app .emr-command .emr-kpis,.workspace-app main .tc-kpis{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile,.workspace-app .emr-command .emr-kpis > .emr-kpi,.workspace-app main .tc-kpis>.tc-kpi{min-width:0!important;width:auto!important;padding:8px 12px!important;border-left:0!important;border-top:1px solid #eef2f7!important}
+  .workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile:nth-child(even),.workspace-app .emr-command .emr-kpis > .emr-kpi:nth-child(even),.workspace-app main .tc-kpis>.tc-kpi:nth-child(even){border-left:1px solid #eef2f7!important}
+  .workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile:nth-child(-n+2),.workspace-app .emr-command .emr-kpis > .emr-kpi:nth-child(-n+2),.workspace-app main .tc-kpis>.tc-kpi:nth-child(-n+2){border-top:0!important}
+  .workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile .kpi-tile-value{font-size:17px!important}
   .workspace-app :is(.incident-registry-toolbar,.risk-filter){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
   .workspace-app :is(.incident-registry-toolbar,.risk-filter)>:first-child{grid-column:1/-1}
   .workspace-app :is(.incident-registry-toolbar,.risk-filter) select{min-width:0!important;width:100%!important}
@@ -111,10 +111,10 @@
 }
 @media (max-width:760px){.workspace-app main :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select){min-height:40px!important}}
 /* Dải số: số cùng một màu đậm; chỉ ô cảnh báo (đỏ) giữ màu đỏ. Không còn nhiều màu. */
-.workspace-app main :is(.kpis,.kpi-grid,.kpi-row) > .kpi-tile .kpi-tile-value{color:#0f172a!important}
-.workspace-app main :is(.kpis,.kpi-grid,.kpi-row) > .kpi-tile.tone-red .kpi-tile-value,.workspace-app main :is(.kpis,.kpi-grid,.kpi-row) > .kpi-tile.urgent .kpi-tile-value{color:#b42318!important}
+.workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile .kpi-tile-value{color:#0f172a!important}
+.workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile.tone-red .kpi-tile-value,.workspace-app main :is(.kpis,.kpi-grid) > .kpi-tile.urgent .kpi-tile-value{color:#b42318!important}
 .workspace-app .emr-command .emr-kpis > .emr-kpi strong{color:#0f172a!important}
-.workspace-app main :is(.kpis,.kpi-grid,.kpi-row):has(> .kpi-tile),.workspace-app .emr-command .emr-kpis,.workspace-app main .tc-kpis{border-color:#e5eaf1!important}
+.workspace-app main :is(.kpis,.kpi-grid):has(> .kpi-tile),.workspace-app .emr-command .emr-kpis,.workspace-app main .tc-kpis{border-color:#e5eaf1!important}
 .workspace-app .emr-command .emr-kpis > .emr-kpi{border-top:0!important}
 .workspace-app .emr-command .emr-kpis > .emr-kpi::before{display:none!important}
 /* Thanh tab luồng việc: bỏ nền xám kéo dài; tab gạch chân, đang mở chữ màu chủ đạo. */

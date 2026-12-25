@@ -67,15 +67,6 @@
 /* Biểu mẫu chi tiết (SMART, mốc PDSA, đánh giá...): nút lưu xuống hàng riêng, không bị ép cạnh nút ghi âm. */
 .workspace-app .domain-detail-grid>button.button{grid-column:1/-1;justify-self:start;width:auto}
 
-/* Quản lý hành nghề: ô tổng hợp thành dải gọn một hàng như các menu khác (trước đây ô to, viền màu trên, xếp 3 + 2). */
-.workspace-app .practice-kpis{display:flex!important;flex-wrap:nowrap!important;gap:0!important;background:#fff;border:1px solid #e1e7f0;border-radius:12px;overflow-x:auto;padding:0!important;grid-template-columns:none!important}
-.workspace-app .practice-kpis>.practice-kpi{flex:1 1 0;min-width:130px;border:0!important;border-left:1px solid #eef2f7!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:9px 14px!important;min-height:0!important}
-.workspace-app .practice-kpis>.practice-kpi:first-child{border-left:0!important}
-.workspace-app .practice-kpis>.practice-kpi::before,.workspace-app .practice-kpis>.practice-kpi::after{display:none!important}
-.workspace-app .practice-kpis>.practice-kpi span{font-size:12px!important;font-weight:600!important;color:#64748b!important;white-space:nowrap}
-.workspace-app .practice-kpis>.practice-kpi strong{font-size:19px!important;line-height:1.15!important;color:#0f172a!important}
-@media(max-width:760px){.workspace-app .practice-kpis{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}.workspace-app .practice-kpis>.practice-kpi{border-left:0!important;border-top:1px solid #eef2f7!important}.workspace-app .practice-kpis>.practice-kpi:nth-child(even){border-left:1px solid #eef2f7!important}.workspace-app .practice-kpis>.practice-kpi:nth-child(-n+2){border-top:0!important}}
-
 /* Hộp thoại trên máy tính: cao vừa nội dung, không còn kéo dài hết màn hình với khoảng trắng lớn bên dưới.
    Nội dung dài vẫn cuộn trong thân hộp vì hộp bị giới hạn chiều cao tối đa. Điện thoại giữ nguyên dạng tấm trượt. */
 @media(min-width:761px){
@@ -92,7 +83,3 @@
 /* Tổng hợp BHYT: ô chọn số ngày nằm gọn trong dòng nhãn "Sắp đến hạn (trong … ngày)" */
 .workspace-app .tc-kpi>span .tc-select{display:inline-block;width:auto!important;min-width:0!important;max-width:64px!important;height:24px!important;min-height:0!important;padding:0 18px 0 6px!important;margin:0 3px;font-size:12px!important;vertical-align:baseline}
 
-/* Bệnh án điện tử: khối trắng phẳng như các trang khác, bỏ nền màu xanh/xanh lá/cam và chấm màu ở đầu khối */
-.workspace-app .emr-command .emr-panel-head{background:#fff!important;padding:12px 16px!important;border-bottom:1px solid #eef2f7!important}
-.workspace-app .emr-command .emr-panel-head::before{content:none!important;display:none!important}
-.workspace-app .emr-command .emr-panel-head h2{color:#0f172a!important}
