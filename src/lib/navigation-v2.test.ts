@@ -384,7 +384,7 @@ describe("Navigation V3 - accordion behavior (src/components/app-shell.tsx)", ()
     expect(shell).not.toContain('className="workspace-strip"');
     expect(shell).not.toContain("isWorkspaceTabActive");
     expect(navigation).toContain("function expandWorkspaceChild(");
-    expect(navigation).toContain("workspace.tabs.map((tab) => ({ label: tab.label, href: tab.href, icon: tab.icon }))");
+    expect(navigation).toContain("workspace.tabs.map((tab) => ({ label: tab.label, href: tab.href, icon: tab.icon, ...(ADMIN_MORE.has(tab.href) ? { tabGroup: \"⋯ Thêm\" } : {}) }))");
   });
 
   it("provides a collapsed-rail flyout so authorized children stay reachable without expanding the whole sidebar", () => {

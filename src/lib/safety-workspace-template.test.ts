@@ -10,10 +10,10 @@ describe("Sự cố & Phản ánh theo khuôn Kho hóa chất", () => {
 
   it("thanh dùng chung có đủ luồng việc, mỗi tab theo đúng quyền của trang đích, dùng chung khuôn WorkspaceFlowBar", () => {
     for (const label of ["Tiếp nhận & xử lý", "Điều tra / RCA", "Bài học / Cảnh báo", "Phân tích"]) expect(bar).toContain(`label: "${label}"`);
-    // Một danh sách chung: chuyển loại (Tất cả / Sự cố / Phản ánh) và trạng thái (Đang xử lý / Đã đóng) ngay trên cùng màn.
+    // Một danh sách chung: loại (Tất cả / Sự cố / Phản ánh) là ô chọn, "Đã đóng" là một tab của thanh luồng việc (anh chọn 25/12).
     for (const label of ["Tất cả", "Sự cố", "Phản ánh / Góp ý"]) expect(bar).toContain(`label: "${label}"`);
-    expect(bar).toContain("Đang xử lý");
-    expect(bar).toContain("Đã đóng");
+    expect(bar).toContain('label: "Đã đóng"');
+    expect(bar).toContain('aria-label="Loại hồ sơ tiếp nhận"');
     expect(bar).toContain("<WorkspaceFlowBar ");
     expect(bar).toContain('export const SAFETY_ALERT_PERMISSIONS = ["safety_alert.view", "safety_alert.edit", "safety_alert.publish"];');
     expect(readFileSync("src/app/(app)/feedback/page.tsx", "utf8")).toContain('redirect(overdue === "1" ? "/incidents?kind=feedback&filter=feedback_overdue" : "/incidents?kind=feedback")');

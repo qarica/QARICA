@@ -7,7 +7,7 @@ describe("tiêu đề trang chỉ hiện một lần", () => {
   const css = readFileSync("src/app/water-theme.css", "utf8");
   it("thanh trên lấy chữ của tiêu đề lớn đầu tiên trong trang, có dự phòng tên menu", () => {
     expect(shell).toContain('main.querySelector("h1")');
-    expect(shell).toContain("{pageTitle || currentNavLabel}");
+    expect(shell).toContain("{pageTitle || tabsLabel || currentNavLabel}");
   });
   it("tiêu đề trong trang được ẩn khỏi mắt nhưng vẫn còn cho trình đọc màn hình", () => {
     expect(css).toMatch(/main h1\.qarica-h1-in-topbar\{position:absolute!important;width:1px!important/);

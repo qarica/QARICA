@@ -20,6 +20,7 @@ import "./mobile-responsive-fixes.css";
 import "./final-visual-lock.css";
 import "./umc-theme.css";
 import "./water-theme.css";
+import "./compact-ui.css";
 
 const criticalCss=`
   html,body{font-family:var(--font-app),"Segoe UI",Arial,sans-serif}

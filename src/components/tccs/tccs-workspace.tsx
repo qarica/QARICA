@@ -333,7 +333,7 @@ function CriteriaView({ sum, stds, groups, part, setPart, openStd, go, items, ed
             {(["PENDING", "IN_PROGRESS", "DONE", "HAS_FAIL"] as StdStatus[]).map((k) => <option key={k} value={k}>{STD_STATUS_LABEL[k]} ({base.filter((s) => s.status === k).length})</option>)}
           </select>
         </div>
-        <div><table className="tw-tbl tw-std"><thead><tr><th className="c-code">Mã TC</th><th>Tên tiêu chuẩn (TCCS 01:2026/BYT)</th><th className="c-n">Số tiêu chí</th><th className="c-ok">Đạt / K.Đạt</th><th className="c-lv">Đánh giá Mức (5.1)</th><th className="mc">Minh chứng</th><th className="c-st">Trạng thái</th><th className="act">Thao tác</th></tr></thead>
+        <div><table className="tw-tbl tw-std" data-ui-keep="" data-no-stt=""><thead><tr><th className="c-code">Mã TC</th><th>Tên tiêu chuẩn (TCCS 01:2026/BYT)</th><th className="c-n">Số tiêu chí</th><th className="c-ok">Đạt / K.Đạt</th><th className="c-lv">Đánh giá Mức (5.1)</th><th className="mc">Minh chứng</th><th className="c-st">Trạng thái</th><th className="act">Thao tác</th></tr></thead>
           <tbody>{list.map((s) => <tr key={s.code}>
             <td className="code"><b>TC {s.code}</b><small>{s.partLetter} • Nhóm {s.group}</small></td>
             <td className="name">{s.name}</td>

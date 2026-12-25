@@ -47,7 +47,7 @@ export async function CorrectiveWorkspaceBar({ active, year }: { active: Correct
     { key: "capa", label: "CAPA đang xử lý", href: "/capa", count: capaActive.length },
     { key: "review", label: "Đánh giá hiệu lực", href: "/capa?tab=review", count: capaReviewDue },
     { key: "closed", label: "CAPA đã đóng", href: "/capa?tab=closed", count: capaClosed },
-    { key: "analytics", label: "Phân tích", href: "/capa?tab=analytics", count: null },
+    { key: "analytics", label: "Phân tích", href: "/capa?tab=analytics", count: null, more: true },
   ];
 
   return <WorkspaceFlowBar ariaLabel="Luồng việc Khắc phục & CAPA" tabs={tabs} active={active} chips={chips} emptyText="Không có điểm chưa đạt hay CAPA nào cần xử lý gấp." />;

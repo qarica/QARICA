@@ -254,7 +254,10 @@ function expandWorkspaceChild(child: ChildDef, user: UserContext): NavItem[] {
   // (/admin) không có thanh tab ngang nên vẫn mở thành từng dòng trong sidebar.
   const workspace = visibleWorkspaceForPath(child.workspaceRoot, user);
   if (workspace && workspace.tabs.length > 1 && child.workspaceRoot === "/admin") {
-    return workspace.tabs.map((tab) => ({ label: tab.label, href: tab.href, icon: tab.icon }));
+    // Anh chọn 25/12: thanh tab Cấu hình chỉ giữ 5 tab chính; các trang còn lại gom vào nút "⋯ Thêm" (tabGroup gộp các dòng liền nhau).
+    const ADMIN_MORE = new Set(["/admin/user-groups", "/admin/org-chart", "/admin/settings", "/admin/audit-log"]);
+    const items = workspace.tabs.map((tab) => ({ label: tab.label, href: tab.href, icon: tab.icon, ...(ADMIN_MORE.has(tab.href) ? { tabGroup: "⋯ Thêm" } : {}) }));
+    return [...items.filter((i) => !("tabGroup" in i)), ...items.filter((i) => "tabGroup" in i)];
   }
   const one = resolveChild(child, user);
   return one ? [one] : [];
