@@ -84,6 +84,18 @@ export async function RecordActionsPanel({ recordId, recordType, sourceTitle, al
   for (const d of (departmentsRes.data ?? []) as any[]) departmentMap.set(String(d.id), String(d.short_name || d.name || "-"));
   const profileMap = new Map<string, string>();
   for (const p of (profilesRes.data ?? []) as any[]) profileMap.set(String(p.user_id), String(p.full_name || p.email || "Người dùng"));
+  // Khi hồ sơ đã qua bước tạo việc (chờ đóng/đã đóng), không nạp danh sách để giao việc,
+  // nhưng vẫn phải hiện đúng khoa và người phụ trách của các việc đã có.
+  if (!canCreate) {
+    const needDept = Array.from(new Set(((recordRes.data ?? []) as any[]).map((r: any) => String(r.owner_department_id || "")).filter((id) => id && !departmentMap.has(id))));
+    const needUser = Array.from(new Set(((recordRes.data ?? []) as any[]).flatMap((r: any) => [String(r.owner_user_id || ""), String(actionMap.get(String(r.id))?.assignee_user_id || "")]).filter((id) => id && !profileMap.has(id))));
+    const [deptExtra, userExtra] = await Promise.all([
+      needDept.length ? supabase.from("departments").select("id,name,short_name").in("id", needDept) : Promise.resolve({ data: [] }),
+      needUser.length ? supabase.from("profiles").select("user_id,full_name,email").in("user_id", needUser) : Promise.resolve({ data: [] }),
+    ] as any);
+    for (const d of (deptExtra.data ?? []) as any[]) departmentMap.set(String(d.id), String(d.short_name || d.name || "-"));
+    for (const p of (userExtra.data ?? []) as any[]) profileMap.set(String(p.user_id), String(p.full_name || p.email || "Người dùng"));
+  }
   const groupMap = new Map<string, string>();
   for (const g of (groupsRes.data ?? []) as any[]) groupMap.set(String(g.id), [g.code, g.name].filter(Boolean).join(" · "));
   const rows = ((recordRes.data ?? []) as any[]).filter((record: any) => !isOperationallyHiddenStatus(record.lifecycle_status) && actionMap.get(String(record.id))?.workflow_status !== "CANCELLED").map((record: any) => ({ ...record, action: actionMap.get(String(record.id)) }));

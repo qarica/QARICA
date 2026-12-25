@@ -1,7 +1,7 @@
 "use client";
 import { VnDateInput } from "@/components/vn-date-input";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { DictationTextarea } from "@/components/dictation-textarea";
 import { PRIORITY_CRITERIA, priorityLevel, priorityTotal } from "@/lib/improvement-proposal";
@@ -15,7 +15,7 @@ export function ImprovementProposalWorkflowClient({ recordId, status, canSubmit,
   recordId: string; status: string; canSubmit: boolean; canManage: boolean; hasProblem: boolean; hasBaseline: boolean; hasScope: boolean; projectRecordId: string | null;
   reviewNote?: string | null; priority?: Priority | null;
 }) {
-  const router = useRouter();
+  const router = useRouter();const [refreshing, startRefresh] = useTransition();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -39,7 +39,7 @@ export function ImprovementProposalWorkflowClient({ recordId, status, canSubmit,
       if (!r.ok) throw new Error(j.error || "Không xử lý được đề xuất.");
       setNotice(j.message);
       setReviewAction(null);
-      router.refresh();
+      startRefresh(() => router.refresh());
     } catch (e) {
       setError(e instanceof Error ? e.message : "Không xử lý được đề xuất.");
     } finally { setBusy(false); }
@@ -56,7 +56,7 @@ export function ImprovementProposalWorkflowClient({ recordId, status, canSubmit,
     <div className="ip-head"><div><h2>Sàng lọc đề xuất cải tiến</h2><p>Chỉ chuyển thành đề án khi vấn đề, dữ liệu nền, phạm vi đã rõ và đã chấm điểm ưu tiên.</p></div><span className="ip-status">{LABEL[status] || status}</span></div>
     <div className="ip-body">
       {error ? <div className="alert error">{error}</div> : null}
-      {notice ? <div className="alert success">{notice}</div> : null}
+      {notice ? <div className="alert success">{notice}{refreshing?" Đang cập nhật trang...":""}</div> : null}
       {reviewNote && ["RETURNED", "REJECTED"].includes(status) ? <div className={`ip-note${status === "REJECTED" ? " reject" : ""}`}><strong>{status === "RETURNED" ? "Nội dung cần bổ sung" : "Lý do không phê duyệt"}</strong><p>{reviewNote}</p></div> : null}
       <div className="ip-gates">
         <div className="ip-gate"><strong>{hasProblem ? "Đủ" : "Thiếu"}</strong><span>Vấn đề rõ</span></div>
@@ -64,17 +64,17 @@ export function ImprovementProposalWorkflowClient({ recordId, status, canSubmit,
         <div className="ip-gate"><strong>{hasScope ? "Đủ" : "Thiếu"}</strong><span>Phạm vi</span></div>
         <div className="ip-gate"><strong>{savedTotal !== null ? `${savedTotal}/15` : "Chưa chấm"}</strong><span>{savedLevel ? savedLevel.label : "Điểm ưu tiên"}</span></div>
       </div>
-      {["DRAFT", "RETURNED"].includes(status) && canSubmit ? <div className="ip-box"><h3>Gửi thẩm định</h3><p>{status === "RETURNED" ? "Bổ sung theo nội dung ở trên (mục Sửa nội dung), rồi gửi lại." : "Hệ thống chặn gửi nếu thiếu vấn đề, dữ liệu nền hoặc phạm vi."}</p><button className="button primary" disabled={busy || !ready} onClick={() => command("SUBMIT")}>{status === "RETURNED" ? "Gửi lại đề xuất" : "Gửi đề xuất"}</button></div> : null}
+      {["DRAFT", "RETURNED"].includes(status) && canSubmit ? <div className="ip-box"><h3>Gửi thẩm định</h3><p>{status === "RETURNED" ? "Bổ sung theo nội dung ở trên (mục Sửa nội dung), rồi gửi lại." : "Hệ thống chặn gửi nếu thiếu vấn đề, dữ liệu nền hoặc phạm vi."}</p><button className="button primary" disabled={busy||refreshing || !ready} onClick={() => command("SUBMIT")}>{status === "RETURNED" ? "Gửi lại đề xuất" : "Gửi đề xuất"}</button></div> : null}
       {status === "SUBMITTED" && canManage ? <>
         <div className="ip-box"><h3>Chấm điểm ưu tiên</h3><p>Mỗi tiêu chí 1 đến 5 điểm. Tổng từ 12 trở lên là ưu tiên cao, 8 đến 11 trung bình, dưới 8 thấp.</p>
-          <div className="ip-scores">{PRIORITY_CRITERIA.map((c) => <label key={c.key}>{c.label} *<small>{c.hint}</small><select value={scores[c.key]} disabled={busy} onChange={(e) => setScores((s) => ({ ...s, [c.key]: e.target.value }))}><option value="">Chọn điểm</option>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}</select></label>)}</div>
-          <label>Ghi chú chấm điểm<DictationTextarea rows={2} value={priorityNote} onValueChange={setPriorityNote} disabled={busy} /></label>
-          <div className="ip-actions"><button type="button" className="button secondary" disabled={busy || draftTotal === null || !scoresChanged} onClick={() => command("PRIORITIZE", { ...scores, comment: priorityNote.trim() })}>Lưu điểm ưu tiên</button>{draftTotal !== null ? <span>Tổng <strong>{draftTotal}/15</strong> · <span className={`ip-level ${draftLevel?.code}`}>{draftLevel?.label}</span></span> : null}</div>
+          <div className="ip-scores">{PRIORITY_CRITERIA.map((c) => <label key={c.key}>{c.label} *<small>{c.hint}</small><select value={scores[c.key]} disabled={busy||refreshing} onChange={(e) => setScores((s) => ({ ...s, [c.key]: e.target.value }))}><option value="">Chọn điểm</option>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}</select></label>)}</div>
+          <label>Ghi chú chấm điểm<DictationTextarea rows={2} value={priorityNote} onValueChange={setPriorityNote} disabled={busy||refreshing} /></label>
+          <div className="ip-actions"><button type="button" className="button secondary" disabled={busy||refreshing || draftTotal === null || !scoresChanged} onClick={() => command("PRIORITIZE", { ...scores, comment: priorityNote.trim() })}>Lưu điểm ưu tiên</button>{draftTotal !== null ? <span>Tổng <strong>{draftTotal}/15</strong> · <span className={`ip-level ${draftLevel?.code}`}>{draftLevel?.label}</span></span> : null}</div>
         </div>
         <div className="ip-box"><h3>Thẩm định và chuyển thành đề án</h3><p>{savedTotal === null ? "Cần lưu điểm ưu tiên trước khi phê duyệt." : "Nếu phê duyệt, hệ thống tạo một hồ sơ đề án riêng và giữ liên kết với đề xuất gốc."}</p>
           <div className="ip-form"><label>Ngày bắt đầu *<VnDateInput value={start} onChange={(e) => setStart(e.target.value)} /></label><label>Hạn mục tiêu *<VnDateInput value={end} onChange={(e) => setEnd(e.target.value)} /></label></div>
-          <div className="ip-actions"><button className="button primary" disabled={busy || !start || !end || savedTotal === null} onClick={() => command("APPROVE_AND_CREATE_PROJECT", { start_date: start, target_end_date: end })}>Phê duyệt & tạo đề án</button><button className="button secondary" disabled={busy} onClick={() => { setReviewAction("RETURN"); setNote(""); }}>Trả bổ sung</button><button className="button tertiary" disabled={busy} onClick={() => { setReviewAction("REJECT"); setNote(""); }}>Không phê duyệt</button></div>
-          {reviewAction ? <div className="page-stack"><label>{reviewAction === "RETURN" ? "Nội dung cần bổ sung" : "Lý do không phê duyệt"} *<DictationTextarea rows={3} value={note} onValueChange={setNote} disabled={busy} /></label><div className="ip-actions"><button type="button" className="button secondary" disabled={busy} onClick={() => { setReviewAction(null); setNote(""); }}>Hủy</button><button type="button" className="button primary" disabled={busy || !note.trim()} onClick={() => command(reviewAction, { comment: note.trim() })}>Xác nhận</button></div></div> : null}
+          <div className="ip-actions"><button className="button primary" disabled={busy||refreshing || !start || !end || savedTotal === null} onClick={() => command("APPROVE_AND_CREATE_PROJECT", { start_date: start, target_end_date: end })}>Phê duyệt & tạo đề án</button><button className="button secondary" disabled={busy||refreshing} onClick={() => { setReviewAction("RETURN"); setNote(""); }}>Trả bổ sung</button><button className="button tertiary" disabled={busy||refreshing} onClick={() => { setReviewAction("REJECT"); setNote(""); }}>Không phê duyệt</button></div>
+          {reviewAction ? <div className="page-stack"><label>{reviewAction === "RETURN" ? "Nội dung cần bổ sung" : "Lý do không phê duyệt"} *<DictationTextarea rows={3} value={note} onValueChange={setNote} disabled={busy||refreshing} /></label><div className="ip-actions"><button type="button" className="button secondary" disabled={busy||refreshing} onClick={() => { setReviewAction(null); setNote(""); }}>Hủy</button><button type="button" className="button primary" disabled={busy||refreshing || !note.trim()} onClick={() => command(reviewAction, { comment: note.trim() })}>Xác nhận</button></div></div> : null}
         </div>
       </> : null}
       {status === "APPROVED" && projectRecordId ? <div className="ip-box"><h3>Đã chuyển thành đề án</h3><p>Đề xuất gốc tiếp tục được giữ để truy xuất nguồn hình thành đề án.</p><Link className="button primary" href={`/improvement/projects/${projectRecordId}`}>Mở đề án cải tiến</Link></div> : null}

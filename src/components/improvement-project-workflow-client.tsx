@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { DictationTextarea } from "@/components/dictation-textarea";
 
@@ -32,7 +32,7 @@ type Props = {
 };
 
 export function ImprovementProjectWorkflowClient({ recordId, status, canManage, objectives, milestones, actions, incomplete, evidence }: Props) {
-  const router = useRouter();
+  const router = useRouter();const [refreshing, startRefresh] = useTransition();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -99,7 +99,7 @@ export function ImprovementProjectWorkflowClient({ recordId, status, canManage, 
       const json = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(json.error || "Không xử lý được đề án.");
       setNotice(json.message || "Đã cập nhật đề án.");
-      router.refresh();
+      startRefresh(() => router.refresh());
       await loadSetup();
       return true;
     } catch (e) {
@@ -116,7 +116,7 @@ export function ImprovementProjectWorkflowClient({ recordId, status, canManage, 
       if (!response.ok) throw new Error(json.error || "Không lưu được dữ liệu SMART/PDSA.");
       setNotice(json.message || "Đã lưu.");
       await loadSetup();
-      router.refresh();
+      startRefresh(() => router.refresh());
       return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : "Không lưu được dữ liệu SMART/PDSA.");
@@ -139,7 +139,7 @@ export function ImprovementProjectWorkflowClient({ recordId, status, canManage, 
       setNotice(json.message || "Đã cập nhật mốc PDSA.");
       if ((action === "RESET" || action === "REOPEN") && editingMilestoneId === item.id) resetMilestoneForm();
       await loadSetup();
-      router.refresh();
+      startRefresh(() => router.refresh());
       return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : "Không cập nhật được trạng thái mốc PDSA.");
@@ -261,7 +261,7 @@ export function ImprovementProjectWorkflowClient({ recordId, status, canManage, 
 
     <div style={{ padding: "0 18px 18px", display: "grid", gap: 14 }}>
       {error ? <div className="alert error">{error}</div> : null}
-      {notice ? <div className="alert success">{notice}</div> : null}
+      {notice ? <div className="alert success">{notice}{refreshing?" Đang cập nhật trang...":""}</div> : null}
       <div className="domain-metrics">
         <div><strong>{liveObjectives}</strong><span>Mục tiêu SMART</span></div>
         <div><strong>{completedMilestones}/{liveMilestones}</strong><span>Mốc hoàn thành</span></div>
@@ -276,22 +276,22 @@ export function ImprovementProjectWorkflowClient({ recordId, status, canManage, 
       {status === "DRAFT" && canManage ? <section style={{ display: "grid", gap: 10 }}>
         <h3 style={{ margin: 0, fontSize: 15 }}>1. Mục tiêu SMART</h3>
         <form onSubmit={submitObjective} className="domain-detail-grid">
-          <label className="wide">Mục tiêu cụ thể *<DictationTextarea rows={3} value={objectiveStatement} onValueChange={setObjectiveStatement} disabled={busy} placeholder="Mô tả mục tiêu cụ thể, đo lường được và có hạn hoàn thành." /></label>
+          <label className="wide">Mục tiêu cụ thể *<DictationTextarea rows={3} value={objectiveStatement} onValueChange={setObjectiveStatement} disabled={busy||refreshing} placeholder="Mô tả mục tiêu cụ thể, đo lường được và có hạn hoàn thành." /></label>
           <label className="wide">Chỉ số đo lường *<input value={indicator} onChange={(e) => setIndicator(e.target.value)} placeholder="Tên chỉ số / cách đo" required /></label>
           <label>Giá trị ban đầu *<input value={baseline} onChange={(e) => setBaseline(e.target.value)} placeholder="Ví dụ: 18" required /></label>
           <label>Mục tiêu đạt *<input value={target} onChange={(e) => setTarget(e.target.value)} placeholder="Ví dụ: 8" required /></label>
           <label>Đơn vị<input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="%, phút, ca..." /></label>
           <label>Hạn đạt *<VnDateInput min={projectStart || undefined} max={projectEnd || undefined} value={objectiveDue} onChange={(e) => setObjectiveDue(e.target.value)} required /></label>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <button className="button secondary" disabled={busy || setupLoading}>{editingObjectiveId ? "Lưu mục tiêu SMART" : "Thêm mục tiêu SMART"}</button>
-            {editingObjectiveId ? <button type="button" className="button tertiary" disabled={busy} onClick={resetObjectiveForm}>Hủy sửa</button> : null}
+            <button className="button secondary" disabled={busy||refreshing || setupLoading}>{editingObjectiveId ? "Lưu mục tiêu SMART" : "Thêm mục tiêu SMART"}</button>
+            {editingObjectiveId ? <button type="button" className="button tertiary" disabled={busy||refreshing} onClick={resetObjectiveForm}>Hủy sửa</button> : null}
           </div>
         </form>
       </section> : null}
 
       {canManage && objectiveRows.length ? <div className="table-wrap">
         <table className="data-table"><thead><tr><th>STT</th><th>Mục tiêu SMART</th><th>Chỉ số</th><th>Ban đầu</th><th>Mục tiêu</th><th>Hạn</th>{status === "DRAFT" ? <th>Thao tác</th> : null}</tr></thead><tbody>
-          {objectiveRows.map((item) => <tr key={item.id}><td>{item.order}</td><td>{item.statement}</td><td>{item.indicator || "-"}</td><td>{item.baseline ?? "-"}</td><td>{item.target ?? "-"}{item.unit ? ` ${item.unit}` : ""}</td><td>{item.due_date || "-"}</td>{status === "DRAFT" ? <td><div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}><button type="button" className="button tertiary small" disabled={busy} onClick={() => editObjective(item)}>Sửa</button><button type="button" className="button danger small" disabled={busy} onClick={() => void deleteObjective(item)}>Xóa</button></div></td> : null}</tr>)}
+          {objectiveRows.map((item) => <tr key={item.id}><td>{item.order}</td><td>{item.statement}</td><td>{item.indicator || "-"}</td><td>{item.baseline ?? "-"}</td><td>{item.target ?? "-"}{item.unit ? ` ${item.unit}` : ""}</td><td>{item.due_date || "-"}</td>{status === "DRAFT" ? <td><div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}><button type="button" className="button tertiary small" disabled={busy||refreshing} onClick={() => editObjective(item)}>Sửa</button><button type="button" className="button danger small" disabled={busy||refreshing} onClick={() => void deleteObjective(item)}>Xóa</button></div></td> : null}</tr>)}
         </tbody></table>
       </div> : null}
 
@@ -300,12 +300,12 @@ export function ImprovementProjectWorkflowClient({ recordId, status, canManage, 
         <form onSubmit={submitMilestone} className="domain-detail-grid">
           <label className="wide">Mốc / việc cần đạt *<input value={milestoneTitle} onChange={(e) => setMilestoneTitle(e.target.value)} placeholder="Ví dụ: Thử biểu mẫu mới tại Khoa A" required /></label>
           <label>Pha PDSA *<select value={phase} onChange={(e) => setPhase(e.target.value)}><option value="PLAN">P · Lập kế hoạch</option><option value="DO">D · Thực hiện</option><option value="STUDY">S · Nghiên cứu kết quả</option><option value="ACT">A · Hành động</option></select></label>
-          <label className="wide">Mô tả<DictationTextarea rows={2} value={milestoneDescription} onValueChange={setMilestoneDescription} disabled={busy} placeholder="Đầu ra hoặc tiêu chí hoàn thành" /></label>
+          <label className="wide">Mô tả<DictationTextarea rows={2} value={milestoneDescription} onValueChange={setMilestoneDescription} disabled={busy||refreshing} placeholder="Đầu ra hoặc tiêu chí hoàn thành" /></label>
           <label>Bắt đầu<VnDateInput min={projectStart || undefined} max={projectEnd || undefined} value={milestoneStart} onChange={(e) => setMilestoneStart(e.target.value)} /></label>
           <label>Kết thúc<VnDateInput min={projectStart || undefined} max={projectEnd || undefined} value={milestoneEnd} onChange={(e) => setMilestoneEnd(e.target.value)} /></label>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <button className="button secondary" disabled={busy || setupLoading}>{editingMilestoneId ? "Lưu mốc PDSA" : "Thêm mốc PDSA"}</button>
-            {editingMilestoneId ? <button type="button" className="button tertiary" disabled={busy} onClick={resetMilestoneForm}>Hủy sửa</button> : null}
+            <button className="button secondary" disabled={busy||refreshing || setupLoading}>{editingMilestoneId ? "Lưu mốc PDSA" : "Thêm mốc PDSA"}</button>
+            {editingMilestoneId ? <button type="button" className="button tertiary" disabled={busy||refreshing} onClick={resetMilestoneForm}>Hủy sửa</button> : null}
           </div>
         </form>
       </section> : null}
@@ -325,12 +325,12 @@ export function ImprovementProjectWorkflowClient({ recordId, status, canManage, 
               const canReopen = status === "IN_PROGRESS" && item.status === "COMPLETED";
               const hasAction = canEdit || canDelete || canStart || canComplete || canReset || canReopen;
               return <tr key={item.id}><td>{item.order}</td><td>{PHASE_LABEL[item.phase] || item.phase}</td><td><strong>{item.title}</strong>{item.description ? <div style={{ color: "#64748b", fontSize: 12 }}>{item.description}</div> : null}</td><td>{item.start_date || "-"} → {item.end_date || "-"}</td><td>{MILESTONE_STATUS_LABEL[item.status] || item.status}</td><td>{hasAction ? <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                {canStart ? <button type="button" className="button primary small" disabled={busy} onClick={() => void milestoneStatusCmd(item, "START")}>Bắt đầu</button> : null}
-                {canComplete ? <button type="button" className="button primary small" disabled={busy} onClick={() => void milestoneStatusCmd(item, "COMPLETE")}>Hoàn thành</button> : null}
-                {canReset ? <button type="button" className="button tertiary small" disabled={busy} onClick={() => void milestoneStatusCmd(item, "RESET")}>Hoàn về dự kiến</button> : null}
-                {canReopen ? <button type="button" className="button tertiary small" disabled={busy} onClick={() => void milestoneStatusCmd(item, "REOPEN")}>Mở lại</button> : null}
-                {canEdit ? <button type="button" className="button tertiary small" disabled={busy} onClick={() => editMilestone(item)}>Sửa</button> : null}
-                {canDelete ? <button type="button" className="button danger small" disabled={busy} onClick={() => void deleteMilestone(item)}>Xóa</button> : null}
+                {canStart ? <button type="button" className="button primary small" disabled={busy||refreshing} onClick={() => void milestoneStatusCmd(item, "START")}>Bắt đầu</button> : null}
+                {canComplete ? <button type="button" className="button primary small" disabled={busy||refreshing} onClick={() => void milestoneStatusCmd(item, "COMPLETE")}>Hoàn thành</button> : null}
+                {canReset ? <button type="button" className="button tertiary small" disabled={busy||refreshing} onClick={() => void milestoneStatusCmd(item, "RESET")}>Hoàn về dự kiến</button> : null}
+                {canReopen ? <button type="button" className="button tertiary small" disabled={busy||refreshing} onClick={() => void milestoneStatusCmd(item, "REOPEN")}>Mở lại</button> : null}
+                {canEdit ? <button type="button" className="button tertiary small" disabled={busy||refreshing} onClick={() => editMilestone(item)}>Sửa</button> : null}
+                {canDelete ? <button type="button" className="button danger small" disabled={busy||refreshing} onClick={() => void deleteMilestone(item)}>Xóa</button> : null}
               </div> : <span className="muted">Đã khóa</span>}</td></tr>;
             })}
           </tbody></table>
@@ -339,25 +339,25 @@ export function ImprovementProjectWorkflowClient({ recordId, status, canManage, 
 
       {pendingReason ? <div className="page-stack" style={{ border: "1px solid #dfe8ea", borderRadius: 12, padding: 12 }}>
         <strong>{pendingReason.kind === "MILESTONE_STATUS" ? `${pendingReason.action === "RESET" ? "Hoàn về dự kiến" : "Mở lại"} · ${pendingReason.title}` : `Xác nhận xóa · ${pendingReason.title}`}</strong>
-        <label>Lý do *<DictationTextarea rows={3} value={pendingReasonText} onValueChange={setPendingReasonText} disabled={busy} placeholder="Nêu lý do để lưu nhật ký thay đổi." /></label>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><button type="button" className="button secondary" disabled={busy} onClick={() => { setPendingReason(null); setPendingReasonText(""); }}>Hủy</button><button type="button" className="button primary" disabled={busy || !pendingReasonText.trim()} onClick={() => void confirmPendingReason()}>Xác nhận</button></div>
+        <label>Lý do *<DictationTextarea rows={3} value={pendingReasonText} onValueChange={setPendingReasonText} disabled={busy||refreshing} placeholder="Nêu lý do để lưu nhật ký thay đổi." /></label>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><button type="button" className="button secondary" disabled={busy||refreshing} onClick={() => { setPendingReason(null); setPendingReasonText(""); }}>Hủy</button><button type="button" className="button primary" disabled={busy||refreshing || !pendingReasonText.trim()} onClick={() => void confirmPendingReason()}>Xác nhận</button></div>
       </div> : null}
 
-      {status === "DRAFT" && canManage ? <button className="button primary" style={{ alignSelf: "flex-start" }} disabled={busy || liveObjectives < 1 || liveMilestones < 1} onClick={() => void cmd("SUBMIT")}>Gửi phê duyệt</button> : null}
+      {status === "DRAFT" && canManage ? <button className="button primary" style={{ alignSelf: "flex-start" }} disabled={busy||refreshing || liveObjectives < 1 || liveMilestones < 1} onClick={() => void cmd("SUBMIT")}>Gửi phê duyệt</button> : null}
       {status === "DRAFT" && canManage && (liveObjectives < 1 || liveMilestones < 1) ? <div className="alert">Cần ít nhất 01 mục tiêu SMART và 01 mốc PDSA trước khi gửi phê duyệt.</div> : null}
-      {status === "PENDING_APPROVAL" && canManage ? <button className="button primary" style={{ alignSelf: "flex-start" }} disabled={busy} onClick={() => void cmd("APPROVE")}>Phê duyệt đề án</button> : null}
-      {status === "APPROVED" && canManage ? <button className="button primary" style={{ alignSelf: "flex-start" }} disabled={busy} onClick={() => void cmd("START")}>Bắt đầu triển khai PDSA</button> : null}
+      {status === "PENDING_APPROVAL" && canManage ? <button className="button primary" style={{ alignSelf: "flex-start" }} disabled={busy||refreshing} onClick={() => void cmd("APPROVE")}>Phê duyệt đề án</button> : null}
+      {status === "APPROVED" && canManage ? <button className="button primary" style={{ alignSelf: "flex-start" }} disabled={busy||refreshing} onClick={() => void cmd("START")}>Bắt đầu triển khai PDSA</button> : null}
       {status === "IN_PROGRESS" && canManage ? <>
         {incompleteMilestones > 0 ? <div className="alert">Còn <strong>{incompleteMilestones}</strong> mốc PDSA chưa hoàn thành. Hoàn tất toàn bộ mốc trước khi đánh giá kết quả đề án.</div> : null}
         <form onSubmit={evaluate} className="domain-detail-grid">
-          <label className="wide">Đánh giá mức đạt mục tiêu *<DictationTextarea rows={4} value={summary} onValueChange={setSummary} disabled={busy} /></label>
+          <label className="wide">Đánh giá mức đạt mục tiêu *<DictationTextarea rows={4} value={summary} onValueChange={setSummary} disabled={busy||refreshing} /></label>
           <label>Kết quả<select value={result} onChange={(e) => setResult(e.target.value)}><option value="ACHIEVED">Đạt</option><option value="PARTIAL">Đạt một phần</option><option value="NOT_ACHIEVED">Chưa đạt</option></select></label>
           <label className="inline-check"><input type="checkbox" checked={sustain} onChange={(e) => setSustain(e.target.checked)} /> Cần kế hoạch duy trì</label>
           <label className="inline-check"><input type="checkbox" checked={scale} onChange={(e) => setScale(e.target.checked)} /> Đề xuất nhân rộng</label>
-          <button className="button primary" disabled={busy || incompleteMilestones > 0 || actions < 1 || incomplete > 0 || evidence < 1}>Đánh giá kết quả</button>
+          <button className="button primary" disabled={busy||refreshing || incompleteMilestones > 0 || actions < 1 || incomplete > 0 || evidence < 1}>Đánh giá kết quả</button>
         </form>
       </> : null}
-      {status === "EVALUATED" && canManage ? <div className="page-stack"><label>Kết luận duy trì/nhân rộng *<DictationTextarea rows={3} value={closeNote} onValueChange={setCloseNote} disabled={busy} placeholder="Tóm tắt kết quả, kế hoạch duy trì và quyết định nhân rộng nếu có." /></label><button className="button primary" disabled={busy || !closeNote.trim()} onClick={() => void cmd("CLOSE", { comment: closeNote.trim() })}>Đóng đề án</button></div> : null}
+      {status === "EVALUATED" && canManage ? <div className="page-stack"><label>Kết luận duy trì/nhân rộng *<DictationTextarea rows={3} value={closeNote} onValueChange={setCloseNote} disabled={busy||refreshing} placeholder="Tóm tắt kết quả, kế hoạch duy trì và quyết định nhân rộng nếu có." /></label><button className="button primary" disabled={busy||refreshing || !closeNote.trim()} onClick={() => void cmd("CLOSE", { comment: closeNote.trim() })}>Đóng đề án</button></div> : null}
     </div>
   </section>;
 }
