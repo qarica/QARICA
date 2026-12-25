@@ -84,69 +84,37 @@ export function TccsWorkspace(props: {
     { v: "nguy-co", label: "Nguy cơ 5.3", icon: <TriangleAlert size={16} /> },
     { v: "xep-muc", label: "Xếp mức 5.4", icon: <Award size={16} /> },
     { v: "quy-tac", label: "Quy tắc", icon: <BookOpen size={16} /> },
-    ...(perms.canManage ? [{ v: "quan-ly" as TccsView, label: "Quản lý kỳ", icon: <Settings2 size={16} /> }] : []),
+    { v: "quan-ly" as TccsView, label: perms.canManage ? "Quản lý kỳ" : "Kỳ đánh giá", icon: <Settings2 size={16} /> },
   ];
 
-  // Phương án A (anh chọn 25/12): 2 hàng như các menu khác. Hàng 1: tiêu đề + 1 ô chọn Bộ/Kỳ + menu Thao tác kỳ + Tiếp tục chấm.
-  // Hàng 2: tab chức năng + ô chọn Phần. Các nút cũ (thanh bộ tiêu chí, nhập mã, mở kỳ, hồ sơ kỳ, lọc phần) gom vào 2 hàng này.
+  // Anh chọn 25/12 ("Làm cả 6"): đầu trang chỉ còn một hàng nút chọn bộ tiêu chí + nút chấm; bỏ khung, dòng mô tả, ô Bộ/Kỳ,
+  // menu Thao tác kỳ và ô lọc Phần. Đổi kỳ, nhập mã kỳ, mở kỳ mới và các liên kết gom vào tab "Kỳ đánh giá".
+  // Tiêu đề trang (lên thanh trên) là tên menu "Đánh giá & Kiểm tra", khớp thanh bên.
   return <div className="tw tw-a">
-    <header className="tw-head">
-      <div className="tw-head-title">
-        <span className="tw-head-icon"><ClipboardCheck size={22} /></span>
-        <div>
-          <h1>Đánh giá TCCS 01:2026</h1>
-          <p>{round ? <>Kỳ: {roundLabel(round)} · {num(myDone)}/{num(sum.all.total)} tiêu chí đã chấm ({pct1(sum.all.total ? myDone / sum.all.total : 0)})</> : "Chưa chọn kỳ đánh giá"}
-            {round && (round.workflowStatus !== "IN_PROGRESS" || round.cancelled) ? <span className="tw-pill warn">{round.cancelled ? "Kỳ đã hủy" : STATUS_VI[round.workflowStatus] || round.workflowStatus}</span> : null}</p>
-        </div>
+    <h1 className="tw-sr-title">Đánh giá &amp; Kiểm tra</h1>
+    <div className="tw-setbar">
+      <div className="tw-sets" role="group" aria-label="Bộ tiêu chí">
+        <Link href="/tccs" className="tw-set on" aria-current="page">TCCS 01:2026</Link>
+        {sets.map((o) => <Link key={o.code} href={o.href} className="tw-set" onClick={(e) => { if (dirty.size && !confirm("Còn tiêu chí chưa lưu. Chuyển bộ sẽ bỏ các thay đổi này?")) e.preventDefault(); }}>{o.label}</Link>)}
       </div>
-      <div className="tw-head-acts">
-        <label className="tw-pick"><span>Bộ / Kỳ</span>
-          <select aria-label="Bộ tiêu chí và kỳ đánh giá" value={round?.id ?? ""} onChange={(e) => onPick(e.target.value)}>
-            {!round ? <option value="">Chọn kỳ đánh giá</option> : null}
-            <optgroup label="TCCS 01:2026 (112 tiêu chuẩn)">
-              {props.rounds.map((r) => <option key={r.id} value={r.id}>{roundLabel(r)}</option>)}
-            </optgroup>
-            {sets.length ? <optgroup label="Bộ tiêu chí khác">
-              {sets.map((o) => <option key={o.code} value={`set:${o.href}`}>{o.label}{o.rounds ? "" : " (chưa có kỳ)"}</option>)}
-            </optgroup> : null}
-          </select>
-        </label>
-        <details className="tw-menu">
-          <summary className="tw-btn">Thao tác kỳ <ChevronDown size={15} /></summary>
-          <div className="tw-menu-list" role="menu">
-            <button role="menuitem" onClick={(e) => { (e.currentTarget.closest("details") as HTMLDetailsElement).open = false; setJoinOpen(true); setOpenRound(false); }}><KeyRound size={16} />Nhập mã kỳ</button>
-            {perms.canManage && props.publishedVersion ? <button role="menuitem" onClick={(e) => { (e.currentTarget.closest("details") as HTMLDetailsElement).open = false; setOpenRound(true); setJoinOpen(false); }}><Plus size={16} />Mở kỳ mới</button> : null}
-            {round && (perms.canManage || perms.canReview) ? <a role="menuitem" href={`/assessments/${round.id}`}><FolderOpen size={16} />Hồ sơ kỳ (minh chứng chung, phiếu khoa, nhật ký)</a> : null}
-            {perms.canManage ? <Link role="menuitem" href="/assessments/catalog"><Settings2 size={16} />Quản lý bộ tiêu chí</Link> : null}
-            <hr />
-            <Link role="menuitem" href="/assessments"><FileText size={16} />Tự đánh giá (các bộ khác)</Link>
-            <Link role="menuitem" href="/external-assessments"><Users size={16} />Đoàn ngoài</Link>
-            <Link role="menuitem" href="/audits"><ShieldCheck size={16} />Đánh giá nội bộ / Truy vết</Link>
-          </div>
-        </details>
-        {round ? <button className="tw-btn pri" onClick={() => openStd(nextPending())} disabled={!stds.length}><ClipboardCheck size={16} />{editable ? "Tiếp tục chấm" : "Xem phiếu chấm"}</button> : null}
-      </div>
-    </header>
+      {round ? <span className="tw-setbar-round" title={roundLabel(round)}>Kỳ: {roundLabel(round)}{round.cancelled || round.workflowStatus !== "IN_PROGRESS" ? <span className="tw-pill warn">{round.cancelled ? "Kỳ đã hủy" : STATUS_VI[round.workflowStatus] || round.workflowStatus}</span> : null}</span> : null}
+      {round ? <button className="tw-btn pri" onClick={() => openStd(nextPending())} disabled={!stds.length}><ClipboardCheck size={16} />{editable ? "Tiếp tục chấm" : "Xem phiếu chấm"}</button> : null}
+    </div>
     <nav className="tw-tabs2" aria-label="Chức năng đánh giá">
       <div className="tw-tabs2-list">
         {tabs.map((t) => <button key={t.v} className={view === t.v && !std ? "on" : ""} aria-current={view === t.v && !std ? "page" : undefined} onClick={() => go(t.v)}>{t.icon}{t.label}{t.badge ? <em>{t.badge}</em> : null}</button>)}
       </div>
-      {parts.length ? <label className="tw-pick sm"><span>Phần</span>
-        <select aria-label="Lọc theo phần" value={part} onChange={(e) => { setPart(e.target.value); if (std || view !== "tieu-chi") go("tieu-chi"); }}>
-          <option value="">Tất cả ({num(sum.standards || 112)} TC)</option>
-          {parts.map((p) => <option key={p.letter} value={p.letter}>{p.title} ({p.standards} TC)</option>)}
-        </select>
-      </label> : null}
     </nav>
 
     <main className="tw-main">
       {joinOpen ? <JoinBar rounds={props.rounds} onClose={() => setJoinOpen(false)} onGo={(id) => router.push(`/tccs/${id}`)} /> : null}
       {openRound && props.publishedVersion ? <OpenRoundBar versionId={props.publishedVersion} onClose={() => setOpenRound(false)} onDone={(id) => router.push(`/tccs/${id}`)} /> : null}
 
-      {!round ? <div className="tw-body"><div className="tw-card tw-empty">
+      {!round && view === "quan-ly" ? <div className="tw-body"><RoundPanel round={null} rounds={props.rounds} perms={perms} publishedVersion={props.publishedVersion} onPick={onPick} onJoin={() => { setJoinOpen(true); setOpenRound(false); }} onOpenNew={() => { setOpenRound(true); setJoinOpen(false); }} /></div>
+      : !round ? <div className="tw-body"><div className="tw-card tw-empty">
         <ClipboardCheck size={40} color="#1a8ce8" />
         <b>Chưa có kỳ đánh giá TCCS 01:2026 nào đang mở</b>
-        {perms.canManage ? <p>Bấm <strong>Thao tác kỳ → Mở kỳ mới</strong>: chỉ cần tên kỳ và ngày, phần mềm tự đưa đủ 112 tiêu chuẩn và phân công khoa đang có.</p> : <p>Phòng Quản lý chất lượng mở kỳ rồi gửi mã kỳ. Bấm <strong>Thao tác kỳ → Nhập mã kỳ</strong> để vào đúng kỳ.</p>}
+        {perms.canManage ? <p>Vào tab <strong>Quản lý kỳ → Mở kỳ mới</strong>: chỉ cần tên kỳ và ngày, phần mềm tự đưa đủ 112 tiêu chuẩn và phân công khoa đang có.</p> : <p>Phòng Quản lý chất lượng mở kỳ rồi gửi mã kỳ. Vào tab <strong>Kỳ đánh giá → Nhập mã kỳ</strong> để vào đúng kỳ.</p>}
       </div></div> : std ? <ScoringView key={std} canCapa={perms.canManage} round={round} items={items} setItems={setItems} stds={stds} std={std} setStd={openStd} editable={editable} dirty={dirty} setDirty={setDirty} onBack={() => setStd("")} router={router} />
       : <>
         <div className="tw-body">
@@ -158,7 +126,10 @@ export function TccsWorkspace(props: {
           {view === "tieu-chi" ? <CriteriaView sum={sum} stds={stds} groups={groups} part={part} setPart={setPart} openStd={openStd} go={go} items={items} editable={editable} />
             : view === "nguy-co" ? <RiskView items={items} stds={stds} sum={sum} part={part} openStd={openStd} />
             : view === "xep-muc" ? <RankView sum={sum} stds={stds} part={part} onChapter={(no) => { setView("tieu-chi"); setChapterJump(no); }} />
-            : view === "quan-ly" && perms.canManage ? <ManageView round={round} rounds={props.rounds} stds={stds} items={items} departments={props.departments ?? []} router={router} />
+            : view === "quan-ly" ? <>
+              <RoundPanel round={round} rounds={props.rounds} perms={perms} publishedVersion={props.publishedVersion} onPick={onPick} onJoin={() => { setJoinOpen(true); setOpenRound(false); }} onOpenNew={() => { setOpenRound(true); setJoinOpen(false); }} />
+              {perms.canManage ? <ManageView round={round} rounds={props.rounds} stds={stds} items={items} departments={props.departments ?? []} router={router} /> : null}
+            </>
             : <RulesView />}
         </div>
       </>}
@@ -169,6 +140,39 @@ export function TccsWorkspace(props: {
 // Bấm thẻ chương ở màn Xếp mức → về bảng tiêu chuẩn đúng tab chương.
 let chapterJumpValue: number | null = null;
 function setChapterJump(no: number) { chapterJumpValue = no; }
+
+/** Tab "Kỳ đánh giá" / "Quản lý kỳ": đổi kỳ (kỳ đã hủy ẩn mặc định, dữ liệu giữ nguyên), nhập mã kỳ, mở kỳ mới, hồ sơ kỳ và các liên kết
+ *  trước đây nằm trong menu "Thao tác kỳ" ở đầu trang. */
+function RoundPanel({ round, rounds, perms, publishedVersion, onPick, onJoin, onOpenNew }: { round: RoundInfo | null; rounds: RoundOpt[]; perms: { canAssess: boolean; canManage: boolean; canReview: boolean }; publishedVersion: string | null; onPick: (v: string) => void; onJoin: () => void; onOpenNew: () => void }) {
+  const [showCancelled, setShowCancelled] = useState(false);
+  const shown = rounds.filter((r) => showCancelled || !r.cancelled || r.id === round?.id);
+  const hidden = rounds.filter((r) => r.cancelled && r.id !== round?.id).length;
+  return <section className="tw-card tw-roundpanel">
+    <div className="tw-card-hd up"><Clock size={18} color="#1a8ce8" />Kỳ đánh giá TCCS 01:2026</div>
+    <div className="tw-card-bd" style={{ display: "grid", gap: 12 }}>
+      <div className="tw-row" style={{ gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+        <label className="tw-pick"><span>Kỳ đang chấm</span>
+          <select aria-label="Kỳ đánh giá" value={round?.id ?? ""} onChange={(e) => onPick(e.target.value)}>
+            {!round ? <option value="">Chọn kỳ đánh giá</option> : null}
+            {shown.map((r) => <option key={r.id} value={r.id}>{roundLabel(r)}</option>)}
+          </select>
+        </label>
+        {hidden ? <label className="tw-mute" style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><input type="checkbox" style={{ width: "auto", minHeight: 0 }} checked={showCancelled} onChange={(e) => setShowCancelled(e.target.checked)} />Hiện {hidden} kỳ đã hủy</label> : null}
+      </div>
+      <div className="tw-links">
+        <button className="tw-btn" onClick={onJoin}><KeyRound size={16} />Nhập mã kỳ</button>
+        {perms.canManage && publishedVersion ? <button className="tw-btn" onClick={onOpenNew}><Plus size={16} />Mở kỳ mới</button> : null}
+        {round && (perms.canManage || perms.canReview) ? <a className="tw-btn" href={`/assessments/${round.id}`}><FolderOpen size={16} />Hồ sơ kỳ</a> : null}
+        {perms.canManage ? <Link className="tw-btn" href="/assessments/catalog"><Settings2 size={16} />Quản lý bộ tiêu chí</Link> : null}
+      </div>
+      <div className="tw-links">
+        <Link className="tw-btn" href="/assessments"><FileText size={16} />Tự đánh giá (các bộ khác)</Link>
+        <Link className="tw-btn" href="/external-assessments"><Users size={16} />Đoàn ngoài</Link>
+        <Link className="tw-btn" href="/audits"><ShieldCheck size={16} />Đánh giá nội bộ / Truy vết</Link>
+      </div>
+    </div>
+  </section>;
+}
 
 function JoinBar({ rounds, onClose, onGo }: { rounds: RoundOpt[]; onClose: () => void; onGo: (id: string) => void }) {
   const [code, setCode] = useState(""); const [msg, setMsg] = useState("");
@@ -244,33 +248,12 @@ function KpiRow({ sum, items }: { sum: ReturnType<typeof summarize>; items: Tccs
   const prog = sum.all.total ? (sum.all.pass + sum.all.fail + sum.all.na) / sum.all.total : 0;
   const passRate = rateOf(sum.all.pass, sum.all);
   const sentItems = items.filter((i) => SENT_STATUS.has(i.status)).length;
-  return <div className="tw-sums">
-    <div className="tw-card tw-sum">
-      <h3><CircleCheck size={18} />Xếp mức dự kiến (Mục 5.4)</h3>
-      <div className="tw-big"><Award size={22} color={sum.started ? "#0f9d58" : "#9fb3c8"} />{sum.started ? `${TIER_LABEL[sum.rank.tier]}${sum.rank.provisional ? " (tạm tính)" : ""}` : "Chưa chấm điểm"}</div>
-      <div className="tw-row"><div className="tw-bar g grow"><span style={{ width: `${Math.round(passRate * 100)}%` }} /></div><b>{pct1(passRate)} đạt</b></div>
-      <span className="tw-mute">{sum.started ? `Tỷ lệ Đạt trên ${num(sum.all.total - sum.all.na)} tiêu chí áp dụng` : `Bấm "Chấm điểm" ở tiêu chuẩn bất kỳ để bắt đầu`}</span>
-    </div>
-    <div className="tw-card tw-sum">
-      <h3><Clock size={18} />Tiến độ đánh giá</h3>
-      <div className="tw-row" style={{ gap: 20 }}>
-        <div><div className="tw-n">{num(sum.standardsDone)}<small> / {num(sum.standards)}</small></div><span className="tw-mute">Tiêu chuẩn xong</span></div>
-        <div className="grow"><div className="tw-n">{num(sum.all.pass + sum.all.fail + sum.all.na)}<small> / {num(sum.all.total)}</small></div><span className="tw-mute">Tiêu chí đã chấm</span></div>
-        <div className="tw-ring" style={{ ["--v" as any]: Math.round(prog * 100) }}><span>{pct1(prog)}</span></div>
-      </div>
-    </div>
-    <div className="tw-card tw-sum">
-      <h3><SlidersHorizontal size={18} />Phân loại theo Mức (Mục 5.1)</h3>
-      {([1, 2, 3] as const).map((l) => { const v = rateOf(sum.lv[l].pass, sum.lv[l]); return <div className="tw-lv" key={l}><span>Mức {l} ({LEVEL_NAME[l]})</span><div className="tw-bar"><span style={{ width: `${Math.round(v * 100)}%` }} /></div><b>{pct1(v)}</b></div>; })}
-    </div>
-    <div className="tw-card tw-sum">
-      <h3><FileText size={18} />Trạng thái nộp bài &amp; Minh chứng</h3>
-      <div className="tw-row" style={{ gap: 40 }}>
-        <div><div className="tw-n">{num(sum.groupsSent)}<small> / {num(sum.groups)}</small></div><span className="tw-mute">Nhóm đã gửi Admin</span></div>
-        <div><div className="tw-n">{num(sum.notes)}</div><span className="tw-mute">Ghi chú minh chứng</span></div>
-      </div>
-      <span className="tw-mute">Đạt <b className="tw-g">{num(sum.all.pass)}</b> • K.Đạt <b className="tw-r">{num(sum.all.fail)}</b> • Đã gửi {num(sentItems)} tiêu chí</span>
-    </div>
+  // Anh chọn 25/12: bốn thẻ tóm tắt thu thành một dải nhỏ một hàng, để danh sách tiêu chuẩn hiện ngay bên dưới.
+  return <div className="tw-strip" aria-label="Tóm tắt kỳ đánh giá">
+    <div className="tw-strip-i"><Award size={16} color={sum.started ? "#0f9d58" : "#9fb3c8"} /><span>Xếp mức</span><b>{sum.started ? `${TIER_LABEL[sum.rank.tier]}${sum.rank.provisional ? " (tạm tính)" : ""}` : "Chưa chấm"}</b><em>{pct1(passRate)} đạt</em></div>
+    <div className="tw-strip-i"><Clock size={16} /><span>Tiến độ</span><b>{num(sum.all.pass + sum.all.fail + sum.all.na)}/{num(sum.all.total)}</b><em>{pct1(prog)} · {num(sum.standardsDone)}/{num(sum.standards)} TC xong</em></div>
+    <div className="tw-strip-i"><SlidersHorizontal size={16} /><span>Mức 1/2/3</span><b>{([1, 2, 3] as const).map((l) => pct1(rateOf(sum.lv[l].pass, sum.lv[l]))).join(" · ")}</b></div>
+    <div className="tw-strip-i"><FileText size={16} /><span>Đã gửi</span><b>{num(sum.groupsSent)}/{num(sum.groups)} nhóm</b><em>Đạt <b className="tw-g">{num(sum.all.pass)}</b> · K.Đạt <b className="tw-r">{num(sum.all.fail)}</b> · {num(sentItems)} tiêu chí · {num(sum.notes)} ghi chú</em></div>
   </div>;
 }
 
@@ -316,6 +299,13 @@ function warningsOf(items: TccsItem[], stds: TccsStandard[]) {
   return out;
 }
 
+// Tên chương ghi ngắn trên tab (anh chọn 25/12); di chuột vào tab để thấy tên đầy đủ.
+const CHAPTER_SHORT: Record<number, string> = { 1: "Người bệnh", 2: "Điều trị", 3: "Chuyên môn", 4: "Lãnh đạo & nhân lực", 5: "Thông tin", 6: "Chất lượng", 7: "Cơ sở vật chất", 8: "Đặc thù" };
+function chapterShort(no: number, title: string) {
+  const short = CHAPTER_SHORT[no] ?? title.replace(/^Chương\s+\d+:\s*/, "").split(/\s+/).slice(0, 3).join(" ");
+  return `C${no} ${short}`;
+}
+
 function CriteriaView({ sum, stds, groups, part, setPart, openStd, go, items, editable }: { sum: ReturnType<typeof summarize>; stds: TccsStandard[]; groups: ReturnType<typeof groupsOf>; part: string; setPart: (p: string) => void; openStd: (c: string) => void; go: (v: TccsView) => void; items: TccsItem[]; editable: boolean }) {
   const inPart = part ? stds.filter((s) => s.partLetter === part) : stds;
   const chapters = useMemo(() => chaptersOf(inPart), [inPart]);
@@ -334,7 +324,7 @@ function CriteriaView({ sum, stds, groups, part, setPart, openStd, go, items, ed
         {part ? <div className="tw-filter"><span>Đang lọc theo Phần {part}{partName ? `: ${partName.toLocaleLowerCase("vi").replace(/^./, (x) => x.toLocaleUpperCase("vi"))}` : ""}</span><button onClick={() => setPart("")}><X size={13} style={{ verticalAlign: -2 }} /> Bỏ lọc Phần</button></div> : null}
         <div className="tw-tabs" role="tablist">
           <button role="tab" className={ch == null ? "on" : ""} onClick={() => setCh(null)}>Tất cả<small>({inPart.length} TC)</small></button>
-          {chapters.map((c) => <button role="tab" key={c.no} className={ch === c.no ? "on" : ""} onClick={() => setCh(c.no)}>{c.title}<small>({c.standards} TC)</small></button>)}
+          {chapters.map((c) => <button role="tab" key={c.no} title={c.title} className={ch === c.no ? "on" : ""} onClick={() => setCh(c.no)}>{chapterShort(c.no, c.title)}<small>({c.standards} TC)</small></button>)}
         </div>
         <div className="tw-tools">
           <label className="tw-search"><Search size={18} /><input placeholder="Tìm theo mã (TC 1.1.1, nhóm 2.1...) hoặc tên tiêu chuẩn..." value={q} onChange={(e) => setQ(e.target.value)} /></label>

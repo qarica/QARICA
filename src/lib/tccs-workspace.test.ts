@@ -105,7 +105,7 @@ describe("TCCS workspace wiring", () => {
   });
   it("Quản lý kỳ ngay trên màn đánh giá, dùng đúng API hiện có, chỉ người quản lý thấy", () => {
     const ui = readFileSync("src/components/tccs/tccs-workspace.tsx", "utf8");
-    expect(ui).toContain('view === "quan-ly" && perms.canManage');
+    expect(ui).toContain('{perms.canManage ? <ManageView');
     expect(ui).toContain("/api/assessments/${round.id}/assignments");
     expect(ui).toContain("/api/assessments/${round.id}/applicability");
     expect(ui).toContain('action: "SUBMIT_REVIEW"');
@@ -116,7 +116,7 @@ describe("TCCS workspace wiring", () => {
     expect(api).toContain('["DRAFT", "IN_PROGRESS"]');
     expect(api).toContain("audit_logs");
     const page = readFileSync("src/app/(app)/tccs/workspace-page.tsx", "utf8");
-    expect(page).toContain('asked === "quan-ly" && !perms.canManage');
+    expect(page).toContain("const view = asked as TccsView");
   });
   it("khối đầu màn chấm dính khi cuộn, bảng tiêu chuẩn vừa khung", () => {
     const css = readFileSync("src/app/(app)/tccs/tccs.css", "utf8");
@@ -136,9 +136,8 @@ describe("TCCS workspace wiring", () => {
     const css = readFileSync("src/app/(app)/tccs/tccs.css", "utf8");
     expect(css).toMatch(/\.tw\{[^}]*--tw-blue:var\(--brand/);
     expect(css).toContain("var(--umc-r");
-    expect(css).toMatch(/\.tw-a \.tw-head\{/);
-    // Lối vào các bộ khác ngay trên màn đánh giá; tab menu trỏ thẳng /tccs để thanh tab của khu Đánh giá luôn hiện
-    expect(readFileSync("src/components/tccs/tccs-workspace.tsx", "utf8")).toContain('aria-label="Bộ tiêu chí và kỳ đánh giá"');
+    // Lối vào các bộ khác ngay trên màn đánh giá (hàng nút chọn bộ); tab menu trỏ thẳng /tccs để thanh tab của khu Đánh giá luôn hiện
+    expect(readFileSync("src/components/tccs/tccs-workspace.tsx", "utf8")).toContain('aria-label="Bộ tiêu chí"');
     expect(readFileSync("src/lib/tccs-workspace-data.ts", "utf8")).toMatch(/"83TC-BYT"[\s\S]*"BV2\.0-2026"[\s\S]*"48TC-KSK-SYT"[\s\S]*"KSNK-LAO-2026"/);
     const ui = readFileSync("src/components/tccs/tccs-workspace.tsx", "utf8");
     expect(ui).not.toContain(`className="tw-brand"`);
@@ -152,14 +151,17 @@ describe("TCCS workspace wiring", () => {
     const old = readFileSync("src/components/assessment-criteria-client.tsx", "utf8");
     expect(old.match(/Nhận xét \/ giải trình<\/span>/g)?.length).toBe(1);
   });
-  // Anh chọn phương án A (25/12/2026): phần đầu màn chỉ 2 hàng, các nút kỳ gom vào menu "Thao tác kỳ".
-  it("phần đầu màn đánh giá theo phương án A: 2 hàng, Bộ/Kỳ một ô chọn, thao tác kỳ trong menu, lọc Phần là ô chọn", () => {
+  // Anh chọn "Làm cả 6" (25/12/2026): đầu trang chỉ còn hàng nút chọn bộ + nút chấm; kỳ và liên kết gom vào tab Kỳ đánh giá.
+  it("đầu màn đánh giá gọn: tên menu trên thanh trên, nút chọn bộ, không còn ô Bộ/Kỳ, Thao tác kỳ, lọc Phần, khung đầu trang", () => {
     const ui = readFileSync("src/components/tccs/tccs-workspace.tsx", "utf8");
-    expect(ui).toContain('className="tw-head"');
+    expect(ui).toContain('<h1 className="tw-sr-title">Đánh giá &amp; Kiểm tra</h1>');
+    expect(ui).toContain('className="tw-sets"');
     expect(ui).toContain('className="tw-tabs2"');
-    expect(ui).toContain('<summary className="tw-btn">Thao tác kỳ');
-    expect(ui).toContain('aria-label="Lọc theo phần"');
-    for (const gone of ['className="tw-sets"', 'className="tw-side"', 'className="tw-top"', 'className="tw-hero"']) expect(ui).not.toContain(gone);
+    expect(ui).toContain("function RoundPanel(");
+    expect(ui).toContain("Hiện {hidden} kỳ đã hủy");
+    expect(ui).toContain('className="tw-strip"');
+    expect(ui).toContain("chapterShort(c.no, c.title)");
+    for (const gone of ['className="tw-head"', "Thao tác kỳ <ChevronDown", 'aria-label="Lọc theo phần"', 'aria-label="Bộ tiêu chí và kỳ đánh giá"', 'className="tw-sums"']) expect(ui).not.toContain(gone);
     const page = readFileSync("src/app/(app)/tccs/workspace-page.tsx", "utf8");
     expect(page).not.toContain("<PageHeader");
   });
