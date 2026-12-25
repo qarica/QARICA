@@ -500,7 +500,6 @@ export function IncomingDocumentsClient({
         ) : null}
         <input className="input doc-search" aria-label="Tìm công văn" placeholder="Tìm trích yếu, số văn bản, cơ quan..." value={query} onChange={(e) => setQuery(e.target.value)} />
         <div className="doc-export-bar">
-          <span className="muted">{filteredDocuments.length} công văn</span>
           <button type="button" className="button secondary small" disabled={!filteredDocuments.length} onClick={exportExcel}>Xuất Excel</button>
         </div>
         <div className="doc-list">
@@ -629,7 +628,7 @@ export function IncomingDocumentsClient({
         .incoming-doc-overview .doc-edit-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
         .incoming-doc-overview .doc-file-icon{display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;padding:0;color:#b7c0c6}
         .incoming-doc-overview .doc-file-icon.has-file{color:var(--brand,#0E7C66);cursor:pointer}
-        .incoming-doc-overview .doc-export-bar{padding:0 4px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;font-size:13px}
+        .incoming-doc-overview .doc-export-bar{padding:0 4px;display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:8px 0;font-size:13px}
         .incoming-doc-overview .doc-list{display:grid}
         .incoming-doc-overview .doc-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:8px 0}
         .incoming-doc-overview .doc-item{min-width:0;border:1px solid #e3eaf3;border-radius:12px;background:#fff;padding:12px 14px;transition:background .15s,border-color .15s}
