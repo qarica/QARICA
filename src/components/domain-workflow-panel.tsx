@@ -332,9 +332,12 @@ export async function DomainWorkflowPanel({ recordId, recordType }: { recordId: 
       supabase.from("capa_effectiveness_reviews").select("result").eq("capa_id", capa.id).order("review_no", { ascending: false }).limit(1).maybeSingle(),
     ] as any);
     const actionIds = (links ?? []).map((row: any) => row.action_id).filter(Boolean);
-    const { data: actions } = actionIds.length ? await supabase.from("actions").select("id,workflow_status").in("id", actionIds) : { data: [] as any[] };
+    const { data: actions } = actionIds.length ? await supabase.from("actions").select("id,record_id,workflow_status").in("id", actionIds) : { data: [] as any[] };
+    // Minh chứng nộp ở các việc khắc phục/phòng ngừa liên kết cũng tính cho CAPA (khớp qlcl_request_capa_effectiveness_v1).
+    const actionRecordIds = (actions ?? []).map((row: any) => row.record_id).filter(Boolean);
+    const { count: actionEvidenceCount } = actionRecordIds.length ? await supabase.from("evidence_links").select("id", { count: "exact", head: true }).in("record_id", actionRecordIds) : { count: 0 };
     const incomplete = (actions ?? []).filter((row: any) => !["COMPLETED", "CANCELLED", "NOT_APPLICABLE"].includes(String(row.workflow_status))).length;
-    return <CapaWorkflowClient recordId={recordId} isCreator={isCreator} status={capa.workflow_status} canManage={user.permissions.includes("capa.manage")} approvalRequired={!!capa.approval_required} hasCompletedRca={rcaResult.data?.status === "COMPLETED" && !!String(rcaResult.data?.conclusion || "").trim()} correctiveCount={(links ?? []).filter((x: any) => x.action_type === "CORRECTIVE").length} preventiveCount={(links ?? []).filter((x: any) => x.action_type === "PREVENTIVE").length} incompleteActionCount={incomplete} evidenceCount={evidenceCount ?? 0} effectivenessReviewCount={reviewCount ?? 0} requiredResources={capa.required_resources || ""} latestEffectivenessResult={latestReview?.result || null} />;
+    return <CapaWorkflowClient recordId={recordId} isCreator={isCreator} status={capa.workflow_status} canManage={user.permissions.includes("capa.manage")} approvalRequired={!!capa.approval_required} hasCompletedRca={rcaResult.data?.status === "COMPLETED" && !!String(rcaResult.data?.conclusion || "").trim()} correctiveCount={(links ?? []).filter((x: any) => x.action_type === "CORRECTIVE").length} preventiveCount={(links ?? []).filter((x: any) => x.action_type === "PREVENTIVE").length} incompleteActionCount={incomplete} evidenceCount={(evidenceCount ?? 0) + (actionEvidenceCount ?? 0)} effectivenessReviewCount={reviewCount ?? 0} requiredResources={capa.required_resources || ""} latestEffectivenessResult={latestReview?.result || null} />;
   }
 
   if (recordType === "FINDING") {
