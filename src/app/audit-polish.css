@@ -70,3 +70,9 @@
 /* Tổng hợp BHYT: ô chọn số ngày nằm gọn trong dòng nhãn "Sắp đến hạn (trong … ngày)" */
 .workspace-app .tc-kpi>span .tc-select{display:inline-block;width:auto!important;min-width:0!important;max-width:64px!important;height:24px!important;min-height:0!important;padding:0 18px 0 6px!important;margin:0 3px;font-size:12px!important;vertical-align:baseline}
 
+
+/* Thanh tab nhóm (vd Audit lâm sàng "Bảng kiểm", Bệnh án điện tử "Hạng mục"): khi menu thả xuống đang mở,
+   bỏ cuộn ngang để menu không bị cắt mất (thanh tab cuộn ngang làm menu tuyệt đối bị ẩn, bấm như không có gì). */
+.workspace-app .section-tabs:has(.st-menu-list){overflow:visible!important}
+.workspace-app .section-tabs .st-menu{position:relative}
+.workspace-app .section-tabs .st-menu-list{z-index:60}
