@@ -233,6 +233,7 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
   const normPath = (v: string) => v.split("?")[0].replace(/\/+$/, "") || "/";
   const titleLabel = activeGroup && activeEntry && normPath(pathname) === normPath(activeEntry.href)
     ? (tabsLabel ? activeGroup.label : activeEntry.label) : null;
+  const groupLabel = activeGroup?.label ?? null;
   useEffect(() => {
     setTabsWanted(tabsLabel);
     if (!tabsLabel && !titleLabel) { setTabSlot(null); return; }
@@ -246,7 +247,9 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
       if (!h) return;
       // Tên tiêu đề trang = tên module ở sidebar (đổi nội dung nút văn bản sẵn có để không phá việc React cập nhật).
       if (h !== heading) { restoreTitle(); heading = h; original = h.childNodes.length === 1 && h.firstChild?.nodeType === 3 ? h.firstChild.nodeValue : null; }
-      if (original !== null && h.firstChild && titleLabel && h.firstChild.nodeValue !== titleLabel) h.firstChild.nodeValue = titleLabel;
+      // Trang tự có thanh tab riêng (vd. Danh mục kỹ thuật): tên module, không phải tên tab con ("Tổng quan").
+      const label = content.querySelector(".module-tabs") && groupLabel ? groupLabel : titleLabel;
+      if (original !== null && h.firstChild && label && h.firstChild.nodeValue !== label) h.firstChild.nodeValue = label;
       if (!tabsLabel || (slot && slot.isConnected && slot.previousElementSibling)) return;
       let el: HTMLElement = h.closest(".page-header") as HTMLElement | null ?? h;
       while (el.parentElement && el.parentElement !== content && !el.parentElement.classList.contains("page-flip-stage") && !el.parentElement.classList.contains("practice-management-page") && el.parentElement.children.length < 3) el = el.parentElement;
@@ -261,7 +264,7 @@ export function AppShell({ children, user, organization, navGroups, year }: { ch
     const mo = new MutationObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(sync); });
     mo.observe(content, { childList: true, subtree: true });
     return () => { mo.disconnect(); cancelAnimationFrame(raf); restoreTitle(); slot?.remove(); setTabSlot(null); };
-  }, [pathname, tabsLabel, titleLabel]);
+  }, [pathname, tabsLabel, titleLabel, groupLabel]);
   const mainNavGroups = navGroups.filter((group) => !group.footer);
   const footerNavGroups = navGroups.filter((group) => group.footer);
   const currentNavLabel = navGroups.flatMap((group) => group.children)
