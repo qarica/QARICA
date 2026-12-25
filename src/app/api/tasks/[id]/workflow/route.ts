@@ -44,7 +44,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   const { data: action, error: actionError } = await admin
     .from("actions")
-    .select("id,assignment_target_type,assignee_user_id,assignee_group_id,workflow_status,evidence_required")
+    .select("id,assignment_target_type,assignee_user_id,assignee_group_id,workflow_status,evidence_required,start_date")
     .eq("record_id", recordId)
     .maybeSingle();
   if (actionError || !action) {
@@ -383,7 +383,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   const { error: updateError } = await admin
     .from("actions")
-    .update({ workflow_status: "IN_PROGRESS", completion_note: null, verified_at: null, verified_by: null })
+    .update({
+      workflow_status: "IN_PROGRESS",
+      completion_note: null,
+      verified_at: null,
+      verified_by: null,
+      // Ngày bắt đầu trống thì lấy ngày bấm "Bắt đầu thực hiện" (giờ Việt Nam).
+      ...(requestedAction === "START" && !(action as any).start_date
+        ? { start_date: new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date()) }
+        : {}),
+    })
     .eq("id", action.id)
     .eq("workflow_status", allowedFrom);
   if (updateError) return NextResponse.json({ error: updateError.message }, { status: 400 });
