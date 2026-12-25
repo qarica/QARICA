@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 // Bộ tiêu chí KHÔNG là tab (yêu cầu cũ: "Dời nút bộ tiêu chí vào nút quản lý bộ tiêu chí") - vào bằng nút "Quản lý bộ tiêu chí" ở /assessments.
 // Không xóa trang nào; tab chỉ hiện khi người dùng có đúng quyền mà chính trang đó kiểm tra.
 
-export type AssessmentTab = "self" | "external" | "audit" | "inspection";
+export type AssessmentTab = "tccs" | "self" | "external" | "audit" | "inspection";
 
 export const SELF_PERMISSIONS = ["criteria.view", "criteria.assess", "criteria.review", "criteria.manage"];
 export const EXTERNAL_PERMISSIONS = ["criteria.view", "criteria.review", "criteria.manage"];
@@ -64,6 +64,8 @@ export async function AssessmentWorkspaceBar({ active, year }: { active: Assessm
   ];
 
   const tabs: FlowTab[] = [
+    // Màn chấm TCCS 01:2026 (/tccs) là một tab của cùng luồng việc, để mọi màn trong khu Đánh giá có cùng thanh tab.
+    ...(can.self ? [{ key: "tccs", label: "Đánh giá TCCS 01:2026", href: "/tccs", count: null }] : []),
     ...(can.self ? [{ key: "self", label: "Tự đánh giá", href: "/assessments", count: idsOf("ASSESSMENT").length }] : []),
     ...(can.external || can.inspection ? [{ key: "external", label: "Đoàn ngoài", href: can.external ? "/external-assessments" : "/external-assessments?view=inspection", count: idsOf("EXTERNAL_ASSESSMENT").length + idsOf("INSPECTION").length }] : []),
     ...(can.audit ? [{ key: "audit", label: "Đánh giá nội bộ / Truy vết", href: "/audits", count: idsOf("AUDIT").length }] : []),

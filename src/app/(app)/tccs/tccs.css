@@ -54,7 +54,7 @@
 .tw-join .lnk{border:0;background:none;color:var(--tw-ink2)}
 
 .tw-hero{padding:24px 30px 18px;border-bottom:1px solid var(--tw-line);background:linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,0))}
-.tw-hero h1{margin:0;font-size:27px;line-height:1.3;font-weight:700;text-transform:uppercase;color:var(--tw-ink);max-width:1060px}
+.tw-hero .tw-h{margin:0;font-size:27px;line-height:1.3;font-weight:700;text-transform:uppercase;color:var(--tw-ink);max-width:1060px}
 .tw-hero p.sub{margin:6px 0 0;color:var(--tw-ink2);font-size:16px}
 .tw-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px}
 .tw-meta .kv{color:var(--tw-ink2)}
@@ -269,7 +269,7 @@
   .tw-main{overflow:visible}
   .tw-top,.tw-hero,.tw-body,.tw-join{padding-left:14px;padding-right:14px}
   .tw-tag{display:none}
-  .tw-hero h1{font-size:20px}
+  .tw-hero .tw-h{font-size:20px}
   .tw-sums,.tw-g3,.tw-chaps,.tw-g5{grid-template-columns:1fr}
   .tw-tbl thead{display:none}
   .tw-tbl tr{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--tw-line);padding:10px 4px}
@@ -340,7 +340,7 @@
 .tw-top::before{display:none}
 .tw-join{padding:12px 14px;margin-bottom:14px;border:1px solid var(--tw-line);border-radius:var(--umc-r,10px)}
 .tw-hero{padding:0 0 16px;background:transparent}
-.tw-hero h1{font-size:24px;text-transform:none;font-weight:700;line-height:1.25}
+.tw-hero .tw-h{font-size:24px;text-transform:none;font-weight:700;line-height:1.25}
 .tw-hero p.sub{font-size:14px;color:var(--tw-mute)}
 .tw-body{padding:16px 0 32px;gap:16px}
 /* Thẻ kiểu UMC: bo 10px, viền #d9e2ee, dải đầu thẻ pastel + chấm màu */
@@ -396,7 +396,7 @@
    Thứ bậc cỡ chữ: tiêu đề trang 24px/700 · tiêu đề thẻ 15px/700 · nội dung 14.5px/400 · nhãn phụ 12.5px · tiêu đề bảng 13px/500. */
 .tw{font-family:inherit;font-size:14.5px;line-height:1.5;letter-spacing:-.003em}
 .tw :is(b,strong,h1,h2,h3){font-weight:700}
-.tw-hero h1{font-size:24px;line-height:1.3;margin:0}
+.tw-hero .tw-h{font-size:24px;line-height:1.3;margin:0}
 .tw-hero p.sub{margin-top:4px;font-size:14px}
 .tw-card>.tw-card-hd{font-size:15px;font-weight:700;letter-spacing:0;text-transform:none}
 .tw-tbl th{font-size:13px;font-weight:500;padding:12px 10px}
@@ -414,3 +414,22 @@
 .tw-split{gap:16px}
 .tw-card-bd{padding:14px 18px 18px}
 .tw-sets{margin-bottom:10px}
+/* Đồng bộ khung trang với các menu khác: tiêu đề chuẩn (PageHeader) + thanh tab luồng việc ở trên; tiêu đề trong màn chấm thành tiêu đề cấp 2. */
+.tw-side .tw-nav,.tw-side .tw-parts{justify-content:flex-start}
+.tw-hero .tw-h{font-size:19px;line-height:1.35}
+.tccs-page>.tw{margin-top:0}
+/* Thanh thao tác của trang (chọn kỳ, nhập mã, mở kỳ, hồ sơ kỳ) thành thẻ trắng như thanh lọc của các menu khác; không nằm trong top bar chung. */
+.tw .tw-top{background:#fff;border:1px solid var(--tw-line);border-radius:var(--umc-r,10px);padding:10px 14px;margin-bottom:14px;box-shadow:var(--umc-shadow,none)}
+.tw .tw-top::before{content:"Kỳ đánh giá";display:inline-block;position:static;width:auto;max-width:none;background:none;opacity:1;mix-blend-mode:normal;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tw-mute)}
+/* Nút trên điện thoại đủ lớn để bấm (≥40px). */
+@media (max-width:760px){
+  .tw .tw-top{padding:10px}
+  .tw .tw-top .tw-select{flex:1 1 100%;min-width:0}
+  .tw .tw-btn{min-height:40px}
+  .tw-sets{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+  .tw-sets .set{white-space:nowrap}
+}
+/* Thẻ Tiến độ: số không bị xuống dòng ("52 / 2.026"), vòng tròn không ép chữ. */
+.tw-sum .tw-row{flex-wrap:wrap;row-gap:10px}
+.tw-sum .tw-n{white-space:nowrap}
+.tw-sum .tw-ring{flex:0 0 auto}
