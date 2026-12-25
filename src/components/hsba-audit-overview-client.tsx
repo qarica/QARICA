@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import { useEffect, useState } from "react";
 import { hsbaAuditHref } from "@/lib/hsba-audit-routes";
@@ -50,6 +51,7 @@ export function HsbaAuditOverviewClient({
   // Bộ lọc từ thanh "Cần xử lý" (khuôn Kho hóa chất): chỉ lọc danh sách "Lỗi cần xử lý", không đổi dữ liệu.
   attention?: "open" | "sent" | "disputed" | "confirm";
 }) {
+  const router = useRouter();
   const [error, setError] = useState("");
   const [findings, setFindings] = useState(initialFindings);
   const [respondingId, setRespondingId] = useState<string | null>(null);
@@ -101,6 +103,8 @@ export function HsbaAuditOverviewClient({
 
   // Sau khi lưu một phép kiểm HSBA có lỗi: nạp lại danh sách lỗi cần xử lý.
   async function afterRecordSaved(savedType: InternalAuditType, result: { findingsCreated: number }) {
+    // Cập nhật số liệu "Hôm nay" (tháng này, hồ sơ vừa kiểm) mà không mất phiếu vừa chấm.
+    router.refresh();
     if (savedType === "HSBA" && result.findingsCreated && auditType === "HSBA") {
       const refreshed = await fetch(`/api/hsba-audit/findings?audit_type=${auditType}`).then((r) => r.json()).catch(() => null);
       if (refreshed?.ok) setFindings(refreshed.findings.filter((f: Finding) => f.status !== "RESOLVED"));
@@ -124,6 +128,7 @@ export function HsbaAuditOverviewClient({
     } else {
       setFindings((v) => v.map((f) => (f.id === finding.id ? { ...f, ...body.finding } : f)));
     }
+    router.refresh();
     setRespondingId(null);
     setResponseText("");
   }

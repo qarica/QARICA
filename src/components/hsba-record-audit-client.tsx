@@ -131,7 +131,7 @@ export function HsbaRecordAuditClient({
     if (!res.ok) return `${INTERNAL_AUDIT_TYPE_LABEL[type]}: ${body.error || "không lưu được."}`;
     patchSection(type, {
       saved: type === "HSBA"
-        ? `Đã lưu - ${body.findings_created || 0} lỗi mới gửi khoa${body.findings_merged ? `, ${body.findings_merged} lỗi gộp vào lỗi đã có (lặp lại)` : ""}.`
+        ? `Đã lưu - ${body.findings_created ? `${body.findings_created} lỗi mới, gán người phụ trách rồi bấm "Gửi khoa" ở mục Lỗi cần xử lý` : "không có lỗi mới"}${body.findings_merged ? `, ${body.findings_merged} lỗi gộp vào lỗi đã có (lặp lại)` : ""}.`
         : `Đã lưu - ${results.filter((r) => r.result === "FAIL" || r.result === "PARTIAL").length}/${results.length} tiêu chí chưa đạt (chỉ tính vào báo cáo).`,
       error: "",
     });

@@ -13,3 +13,14 @@ describe("Audit lâm sàng: chấm hồ sơ", () => {
     expect(itemsRoute).toContain("sort_order: (count ?? 0) + 1");
   });
 });
+
+describe("Audit lâm sàng: sau khi lưu", () => {
+  const overview = readFileSync("src/components/hsba-audit-overview-client.tsx", "utf8");
+  it("không báo đã gửi khoa khi lỗi còn chờ bấm Gửi khoa", () => {
+    expect(client).not.toContain("lỗi mới gửi khoa");
+    expect(client).toContain('bấm "Gửi khoa" ở mục Lỗi cần xử lý');
+  });
+  it("làm mới số liệu Hôm nay sau khi lưu và sau khi xử lý lỗi", () => {
+    expect(overview.match(/router\.refresh\(\)/g)?.length).toBe(2);
+  });
+});
