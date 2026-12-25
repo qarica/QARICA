@@ -47,6 +47,8 @@ export const WORKSPACES: WorkspaceDefinition[] = [
     // tab "Bộ tiêu chí" riêng (trùng với nút "Quản lý bộ tiêu chí" sẵn có ở
     // trang /assessments, cùng trỏ tới /assessments/catalog).
     tabs: [
+      // Bấm "Đánh giá & Kiểm tra" ở menu là vào thẳng không gian chấm TCCS 01:2026 (bảng 112 tiêu chuẩn), giống web mẫu.
+      { label: "Đánh giá TCCS 01:2026", href: "/assessments/tccs", icon: "clipboard-check", anyPermissions: ["criteria.view", "criteria.assess", "criteria.review", "criteria.manage"] },
       { label: "Tự đánh giá", href: "/assessments", icon: "badge-check", anyPermissions: ["criteria.view", "criteria.assess", "criteria.review", "criteria.manage"] },
       { label: "Đoàn ngoài", href: "/external-assessments", icon: "search-check", anyPermissions: ["criteria.view", "criteria.assess", "criteria.review", "criteria.manage", "inspections.view", "inspections.manage"] },
       { label: "Đánh giá nội bộ / Truy vết", href: "/audits", icon: "search-check", anyPermissions: ["audit.view", "audit.perform", "audit.manage"] },

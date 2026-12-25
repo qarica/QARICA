@@ -1,0 +1,218 @@
+// Không gian đánh giá TCCS 01:2026/BYT (QĐ 3757/QĐ-BYT): hàm thuần dùng cho màn chấm điểm kiểu "web mẫu".
+// Chỉ trình bày lại dữ liệu đã lưu; cách xếp mức dùng chung bộ máy leveled-ranking (không đổi công thức).
+import { rankFromRows, riskMatrixCounts, type DashRow } from "./set-dashboard";
+import { DEFAULT_THRESHOLDS, riskLevel, type Consequence, type Frequency, type RankingResult, type RiskLevel } from "./leveled-ranking";
+
+/** Tên 30 nhóm tiêu chuẩn theo TCCS 01:2026/BYT (bản 01/12/2026), lấy từ file hướng dẫn minh chứng anh gửi 16/12/2026. */
+export const TCCS_GROUP_NAMES: Record<string, string> = {
+  "1.1": "Chỉ dẫn, đón tiếp, hướng dẫn người bệnh",
+  "1.2": "Điều kiện cơ sở vật chất phục vụ người bệnh",
+  "1.3": "Điều kiện chăm sóc người bệnh",
+  "1.4": "Quyền và lợi ích của người bệnh",
+  "2.1": "Các ưu tiên về an toàn người bệnh",
+  "2.2": "Đánh giá và chăm sóc người bệnh",
+  "2.3": "Dinh dưỡng lâm sàng",
+  "2.4": "Quản lý cung ứng và sử dụng thuốc",
+  "3.1": "Quản lý chất lượng lâm sàng",
+  "3.2": "Phòng ngừa và kiểm soát nhiễm khuẩn",
+  "3.3": "Quản lý chất lượng xét nghiệm và chẩn đoán hình ảnh",
+  "3.4": "Quản lý đào tạo lâm sàng",
+  "3.5": "Quản lý nghiên cứu khoa học và thử nghiệm lâm sàng",
+  "4.1": "Lãnh đạo bệnh viện",
+  "4.2": "Số lượng và cơ cấu nhân lực bệnh viện",
+  "4.3": "Chất lượng nguồn nhân lực",
+  "4.4": "Chế độ đãi ngộ và điều kiện, môi trường làm việc",
+  "5.1": "Quản lý hồ sơ bệnh án",
+  "5.2": "Quản lý thông tin và chuyển đổi số",
+  "6.1": "Hệ thống quản lý chất lượng",
+  "6.2": "Phòng ngừa, khắc phục sự cố và quản trị rủi ro",
+  "6.3": "Đánh giá, đo lường và cải tiến chất lượng",
+  "7.1": "Hệ thống quản lý cơ sở vật chất hạ tầng",
+  "7.2": "Quản lý hệ thống thiết bị y tế và hệ thống kỹ thuật",
+  "8.1": "Tiêu chuẩn sản khoa",
+  "8.2": "Tiêu chuẩn nhi khoa",
+  "8.3": "Tiêu chuẩn hồi sức tích cực",
+  "8.4": "Tiêu chuẩn về bệnh truyền nhiễm",
+  "8.5": "Tiêu chuẩn y học cổ truyền",
+  "8.6": "Tiêu chuẩn ghép mô và bộ phận cơ thể người",
+};
+
+export const LEVEL_NAME: Record<1 | 2 | 3, string> = { 1: "Cấu trúc", 2: "Quy trình", 3: "Kết quả" };
+export const FREQ_LABEL: Record<Frequency, string> = { RARE: "Hiếm khi xảy ra", UNLIKELY: "Thỉnh thoảng xảy ra", POSSIBLE: "Có thể xảy ra", LIKELY: "Hầu hết xảy ra", CERTAIN: "Chắc chắn xảy ra" };
+export const FREQ_SHORT: Record<Frequency, string> = { RARE: "Hiếm khi", UNLIKELY: "Thỉnh thoảng", POSSIBLE: "Có thể", LIKELY: "Hầu hết", CERTAIN: "Chắc chắn" };
+export const CONSEQ_LABEL: Record<Consequence, string> = { NONE: "Không ảnh hưởng", MINOR: "Nhỏ", MODERATE: "Trung bình", MAJOR: "Lớn", SEVERE: "Nghiêm trọng" };
+export const CONSEQ_SHORT: Record<Consequence, string> = { NONE: "Không AH", MINOR: "Nhỏ", MODERATE: "T.Bình", MAJOR: "Lớn", SEVERE: "N.Trọng" };
+export const RISK_NAME: Record<RiskLevel, string> = { LOW: "Thấp", MEDIUM: "Trung bình", HIGH: "Cao", VERY_HIGH: "Rất cao" };
+export const TCCS_FREQS: Frequency[] = ["RARE", "UNLIKELY", "POSSIBLE", "LIKELY", "CERTAIN"];
+export const TCCS_CONSEQS: Consequence[] = ["NONE", "MINOR", "MODERATE", "MAJOR", "SEVERE"];
+
+/** Trạng thái được coi là "đã gửi" (Gửi kết quả). */
+export const SENT_STATUS = new Set(["SUBMITTED", "REVIEWED", "FINALIZED", "COMPLETED", "APPROVED"]);
+
+export type TccsItem = {
+  id: string;
+  code: string;            // 1.1.1-01
+  name: string;
+  standardCode: string;    // 1.1.1
+  standardName: string;
+  part: string;            // PHẦN A. ĐIỀU TRỊ CHĂM SÓC
+  chapter: string;         // CHƯƠNG 1. HƯỚNG ĐẾN NGƯỜI BỆNH
+  level: 1 | 2 | 3;
+  applicable: boolean;     // false = Không áp dụng theo phạm vi kỳ
+  leveled: "" | "PASS" | "FAIL" | "NA";
+  status: string;
+  sampleTotal: number | null;
+  samplePass: number | null;
+  riskFreq: string;
+  riskConseq: string;
+  riskLevel: string;
+  comment: string;
+  method: string;
+  evidenceHint: string;
+  dept: string;
+};
+
+export type ItemResult = "PASS" | "FAIL" | "NA" | null;
+export function itemResult(i: Pick<TccsItem, "applicable" | "leveled">): ItemResult {
+  if (!i.applicable || i.leveled === "NA") return "NA";
+  return i.leveled === "PASS" || i.leveled === "FAIL" ? i.leveled : null;
+}
+
+/** "1.1.1" → "1.1" */
+export const groupOf = (standardCode: string) => standardCode.split(".").slice(0, 2).join(".");
+export const groupName = (g: string) => TCCS_GROUP_NAMES[g] ?? `Nhóm ${g}`;
+/** "PHẦN A. ĐIỀU TRỊ CHĂM SÓC" → "A" */
+export function partLetter(part: string): string {
+  const m = /PH[ẦA]N\s+([A-Z])/i.exec(part || "");
+  return m ? m[1].toUpperCase() : "";
+}
+/** "CHƯƠNG 1. HƯỚNG ĐẾN NGƯỜI BỆNH" → { no: 1, title: "Chương 1: Hướng đến người bệnh" } */
+export function chapterInfo(chapter: string): { no: number; title: string; short: string } {
+  const m = /CH[ƯU][ƠO]NG\s+(\d+)\.?\s*(.*)$/i.exec((chapter || "").trim());
+  if (!m) return { no: 99, title: chapter || "Chung", short: chapter || "Chung" };
+  const rest = m[2].toLocaleLowerCase("vi");
+  const nice = rest ? rest.charAt(0).toLocaleUpperCase("vi") + rest.slice(1) : "";
+  return { no: Number(m[1]), title: `Chương ${m[1]}: ${nice}`, short: `Chương ${m[1]}. ${nice}` };
+}
+/** Tên phần dạng hiển thị như mẫu: "PHẦN A. ĐIỀU TRỊ CHĂM SÓC" giữ nguyên chữ hoa. */
+export const partTitle = (part: string) => (part || "").trim();
+
+export const byCode = (a: string, b: string) => a.localeCompare(b, "en", { numeric: true });
+
+export type LvTally = { pass: number; fail: number; na: number; pending: number; total: number };
+const tally0 = (): LvTally => ({ pass: 0, fail: 0, na: 0, pending: 0, total: 0 });
+function add(t: LvTally, r: ItemResult) { t.total++; if (r === "PASS") t.pass++; else if (r === "FAIL") t.fail++; else if (r === "NA") t.na++; else t.pending++; }
+
+export type StdStatus = "PENDING" | "IN_PROGRESS" | "DONE" | "HAS_FAIL";
+export const STD_STATUS_LABEL: Record<StdStatus, string> = { PENDING: "Chưa chấm", IN_PROGRESS: "Đang chấm", DONE: "Hoàn thành", HAS_FAIL: "Có K.Đạt" };
+
+export type TccsStandard = {
+  code: string; name: string; part: string; partLetter: string; chapter: string; chapterNo: number; group: string;
+  all: LvTally; lv: Record<1 | 2 | 3, LvTally>; notes: number; sent: number; applicable: number; status: StdStatus;
+};
+
+export function standardsOf(items: TccsItem[]): TccsStandard[] {
+  const m = new Map<string, TccsStandard>();
+  for (const i of items) {
+    let s = m.get(i.standardCode);
+    if (!s) {
+      const ch = chapterInfo(i.chapter);
+      s = { code: i.standardCode, name: i.standardName, part: i.part, partLetter: partLetter(i.part), chapter: i.chapter, chapterNo: ch.no, group: groupOf(i.standardCode),
+        all: tally0(), lv: { 1: tally0(), 2: tally0(), 3: tally0() }, notes: 0, sent: 0, applicable: 0, status: "PENDING" };
+      m.set(i.standardCode, s);
+    }
+    const r = itemResult(i);
+    add(s.all, r); add(s.lv[i.level], r);
+    if (i.comment.trim()) s.notes++;
+    if (r !== "NA") { s.applicable++; if (SENT_STATUS.has(i.status)) s.sent++; }
+  }
+  for (const s of m.values()) {
+    const done = s.all.pass + s.all.fail + s.all.na;
+    s.status = s.all.fail > 0 ? "HAS_FAIL" : done === 0 ? "PENDING" : s.all.pending === 0 ? "DONE" : "IN_PROGRESS";
+  }
+  return [...m.values()].sort((a, b) => byCode(a.code, b.code));
+}
+
+export type TccsGroup = { code: string; name: string; part: string; partLetter: string; chapterNo: number; standards: TccsStandard[]; all: LvTally; applicable: number; sent: number; submitted: boolean };
+export function groupsOf(stds: TccsStandard[]): TccsGroup[] {
+  const m = new Map<string, TccsGroup>();
+  for (const s of stds) {
+    let g = m.get(s.group);
+    if (!g) { g = { code: s.group, name: groupName(s.group), part: s.part, partLetter: s.partLetter, chapterNo: s.chapterNo, standards: [], all: tally0(), applicable: 0, sent: 0, submitted: false }; m.set(s.group, g); }
+    g.standards.push(s); g.applicable += s.applicable; g.sent += s.sent;
+    for (const k of ["pass", "fail", "na", "pending", "total"] as const) g.all[k] += s.all[k];
+  }
+  for (const g of m.values()) g.submitted = g.applicable > 0 && g.sent === g.applicable;
+  return [...m.values()].sort((a, b) => byCode(a.code, b.code));
+}
+
+export type TccsChapter = { no: number; title: string; short: string; partLetter: string; standards: number; all: LvTally };
+export function chaptersOf(stds: TccsStandard[]): TccsChapter[] {
+  const m = new Map<number, TccsChapter>();
+  for (const s of stds) {
+    let c = m.get(s.chapterNo);
+    if (!c) { const ci = chapterInfo(s.chapter); c = { no: ci.no, title: ci.title, short: ci.short, partLetter: s.partLetter, standards: 0, all: tally0() }; m.set(s.chapterNo, c); }
+    c.standards++;
+    for (const k of ["pass", "fail", "na", "pending", "total"] as const) c.all[k] += s.all[k];
+  }
+  return [...m.values()].sort((a, b) => a.no - b.no);
+}
+
+export type TccsPart = { letter: string; title: string; standards: number };
+export function partsOf(stds: TccsStandard[]): TccsPart[] {
+  const m = new Map<string, TccsPart>();
+  for (const s of stds) { const p = m.get(s.partLetter) ?? m.set(s.partLetter, { letter: s.partLetter, title: partTitle(s.part), standards: 0 }).get(s.partLetter)!; p.standards++; }
+  return [...m.values()].sort((a, b) => a.letter.localeCompare(b.letter));
+}
+
+/** Tỷ lệ trên tiêu chí áp dụng (bỏ Không áp dụng khỏi mẫu số), như Mục 5.4.2. */
+export const rateOf = (n: number, t: LvTally) => { const app = t.total - t.na; return app ? n / app : 0; };
+export const pct1 = (x: number) => `${(Math.round(x * 1000) / 10).toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+export const num = (n: number) => n.toLocaleString("vi-VN");
+
+/** Lệch quy tắc Mục 5.2: chấm Đạt nhưng tỷ lệ mẫu đạt dưới 80%. */
+export function isRuleDeviation(i: TccsItem): boolean {
+  return i.leveled === "PASS" && i.sampleTotal != null && i.sampleTotal > 0 && i.samplePass != null && i.samplePass / i.sampleTotal < DEFAULT_THRESHOLDS.samplePass;
+}
+export function riskOf(i: TccsItem): RiskLevel | null {
+  if ((TCCS_FREQS as string[]).includes(i.riskFreq) && (TCCS_CONSEQS as string[]).includes(i.riskConseq)) return riskLevel(i.riskFreq as Frequency, i.riskConseq as Consequence);
+  return (i.riskLevel as RiskLevel) || null;
+}
+
+export function toDashRows(items: TccsItem[]): DashRow[] {
+  return items.map((i) => ({
+    code: i.code, standardCode: i.standardCode, standardName: i.standardName, part: i.part, chapter: i.chapter, level: i.level,
+    applicable: i.applicable, leveled: i.leveled, score: null, maxScore: null, status: i.status, dept: i.dept,
+    sampleTotal: i.sampleTotal, samplePass: i.samplePass, riskFreq: i.riskFreq, riskConseq: i.riskConseq, riskLevel: i.riskLevel,
+  }));
+}
+
+export type TccsSummary = {
+  all: LvTally; lv: Record<1 | 2 | 3, LvTally>; lv12: LvTally;
+  standardsDone: number; standards: number; groupsSent: number; groups: number; notes: number;
+  rank: RankingResult; started: boolean; riskCells: Record<string, number>; veryHigh: number; high: number; medium: number; low: number;
+};
+export function summarize(items: TccsItem[], stds = standardsOf(items), groups = groupsOf(stds)): TccsSummary {
+  const all = tally0(); const lv = { 1: tally0(), 2: tally0(), 3: tally0() } as Record<1 | 2 | 3, LvTally>; const lv12 = tally0();
+  let notes = 0;
+  for (const i of items) { const r = itemResult(i); add(all, r); add(lv[i.level], r); if (i.level !== 3) add(lv12, r); if (i.comment.trim()) notes++; }
+  const risk = riskMatrixCounts(toDashRows(items));
+  let veryHigh = 0, high = 0, medium = 0, low = 0;
+  for (const f of TCCS_FREQS) for (const c of TCCS_CONSEQS) { const n = risk.cells[`${f}|${c}`] ?? 0; const l = riskLevel(f, c); if (l === "VERY_HIGH") veryHigh += n; else if (l === "HIGH") high += n; else if (l === "MEDIUM") medium += n; else low += n; }
+  return {
+    all, lv, lv12, standardsDone: stds.filter((s) => s.all.pending === 0 && s.all.total > 0 && s.all.na < s.all.total).length, standards: stds.length,
+    groupsSent: groups.filter((g) => g.submitted).length, groups: groups.length, notes,
+    rank: rankFromRows(toDashRows(items)), started: all.pass + all.fail > 0, riskCells: risk.cells, veryHigh, high, medium, low,
+  };
+}
+
+/** Điều kiện từng mức xếp hạng (Mục 5.4.2) cho bảng kiểm tra và thẻ bên phải. */
+export function tierRows(s: TccsSummary) {
+  const T = DEFAULT_THRESHOLDS;
+  const blocked = (k: "STANDARD" | "ADVANCED" | "EXCELLENT") => s.rank.blockers.some((b) => b.tier === k);
+  return [
+    { key: "STANDARD" as const, name: "Mức Tiêu chuẩn", group: "Mức 1 (Nhận thức & Cấu trúc)", rule: `Tiêu chuẩn: ≥${Math.round(T.minPass * 100)}% Đạt & ≤${Math.round(T.maxFail * 100)}% Không đạt`, short: `Mức 1 ≥${Math.round(T.minPass * 100)}% Đạt`, t: s.lv[1], ok: s.started && !blocked("STANDARD") },
+    { key: "ADVANCED" as const, name: "Mức Nâng cao", group: "Mức 1 + Mức 2 (Cấu trúc & Quy trình)", rule: `Nâng cao: ≥${Math.round(T.minPass * 100)}% Đạt & ≤${Math.round(T.maxFail * 100)}% K.Đạt • Xuất sắc: 100% Đạt`, short: `Mức 1+2 ≥${Math.round(T.minPass * 100)}% Đạt`, t: s.lv12, ok: s.started && !blocked("STANDARD") && !blocked("ADVANCED") },
+    { key: "EXCELLENT" as const, name: "Mức Xuất sắc", group: "Mức 3 (Kết quả & Thực hành tốt nhất)", rule: `Xuất sắc: M1+2 đạt 100% & Mức 3 đạt ≥${Math.round(T.excellentL3Pass * 100)}% (≤${Math.round(T.excellentL3MaxFail * 100)}% K.Đạt)`, short: `Yêu cầu 100% Mức 1+2`, t: s.lv[3], ok: s.started && !blocked("STANDARD") && !blocked("ADVANCED") && !blocked("EXCELLENT") },
+  ];
+}
