@@ -22,6 +22,8 @@ import { RISK_MONITORING, RISK_TREATMENT, RiskWorkspaceBar } from "@/components/
 import { TqmPrincipleLine } from "@/components/tqm-principle-line";
 
 function levelTone(level:string){const v=String(level||"").toUpperCase();if(["EXTREME","CRITICAL","VERY_HIGH","HIGH","RED"].includes(v))return"danger";if(["MEDIUM","MODERATE","YELLOW","AMBER"].includes(v))return"warning";if(["LOW","GREEN"].includes(v))return"success";return"muted"}
+const LEVEL_LABEL:Record<string,string>={EXTREME:"Cực cao",CRITICAL:"Nghiêm trọng",VERY_HIGH:"Rất cao",HIGH:"Cao",MEDIUM:"Trung bình",MODERATE:"Trung bình",LOW:"Thấp",VERY_LOW:"Rất thấp"};
+function levelLabel(level:string){return LEVEL_LABEL[String(level||"").toUpperCase()]||level}
 function cellTone(levels:string[]){if(levels.some(x=>levelTone(x)==="danger"))return"danger";if(levels.some(x=>levelTone(x)==="warning"))return"warning";if(levels.some(x=>levelTone(x)==="success"))return"success";return"empty"}
 function workflowLabel(value:string){return humanStatus(value)}
 
@@ -94,7 +96,7 @@ export default async function RisksPage({searchParams}:{searchParams:Promise<{q?
 {key:"next",label:"Việc tiếp theo",render:r=>nextStep(r)?<Link className={`button small ${isDue(r)||isHigh(r)?"danger":"secondary"}`} href={r.route}>{nextStep(r)}</Link>:<span className="empty-inline">-</span>},
 {key:"dept",label:"Khoa/Phòng",render:r=>r.department},
 {key:"sl",label:"S × L",render:r=>r.assessment?`${r.assessment.severity} × ${r.assessment.likelihood}`:"-"},
-{key:"level",label:"Mức",render:r=><span className={levelTone(r.assessment?.calculated_level)}>{r.assessment?.calculated_level||"Chưa đánh giá"}</span>},
+{key:"level",label:"Mức",render:r=>r.assessment?.calculated_level?<span className={`status-badge ${levelTone(r.assessment.calculated_level)||"muted"}`}>{levelLabel(r.assessment.calculated_level)}</span>:<span className="muted">Chưa đánh giá</span>},
 {key:"review",label:"Rà soát tiếp",render:r=>r.next_review_date||"-"},
 {key:"status",label:"Trạng thái",render:r=><StatusBadge status={r.workflow_status}/>},
 {key:"open",label:"Thao tác",render:r=><Link className="button tertiary small" href={r.route}>Mở</Link>},
