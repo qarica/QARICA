@@ -1,4 +1,5 @@
 import { CONSEQS, FREQS, addCount, breakdownBy, chapterKey, emptyCounts, ladderFromRows, passRate, rankFromRows, resultOf, riskMatrixCounts, scoreBreakdown, type Counts, type DashRow, type ScoringModel } from "@/lib/set-dashboard";
+import { TccsOverview } from "@/components/tccs-overview";
 import { RISK_LABEL, TIER_LABEL, DEFAULT_THRESHOLDS } from "@/lib/leveled-ranking";
 
 const FREQ_VI: Record<string, string> = { RARE: "Hiếm khi xảy ra", UNLIKELY: "Thỉnh thoảng có thể xảy ra", POSSIBLE: "Có thể xảy ra", LIKELY: "Hầu hết xảy ra", CERTAIN: "Chắc chắn xảy ra" };
@@ -86,13 +87,14 @@ export function RoundDashboard({ model, rows }: { model: ScoringModel; rows: Das
   const T = DEFAULT_THRESHOLDS;
   const tierOk = (k: "STANDARD" | "ADVANCED" | "EXCELLENT") => rank ? !rank.blockers.some(b => b.tier === k) : false;
   return <div className="page-stack" style={{ gap: 14 }}>
-    <section className="kpi-grid">
+    {rank ? <TccsOverview rows={rows} rank={rank} /> : null}
+    {isTccs ? null : <section className="kpi-grid">
       <Tile label="Tiêu chí áp dụng" value={applicable} caption={`${all.na} không áp dụng`} />
       <Tile label="Đạt" value={all.pass} caption={pct(passRate(all)) + " trên số đã chấm"} tone="tone-green" />
       <Tile label="Không đạt" value={all.fail} tone="tone-red" />
       <Tile label="Chưa chấm" value={all.pending} caption={`Tiến độ ${all.total ? Math.round((done / all.total) * 100) : 0}%`} tone="tone-amber" />
       {rank ? <Tile label="Xếp mức" value={TIER_LABEL[rank.tier].replace("Mức Chất lượng ", "")} caption={rank.provisional ? "tạm tính" : "chính thức"} tone="tone-purple" /> : null}
-    </section>
+    </section>}
 
     <Section title={isTccs ? "Tổng quan theo chương" : "Tổng quan theo trụ cột/nhóm"} hint={isTccs ? "Tương ứng sheet “Tổng quan” của Excel: số tiêu chuẩn, tiêu chí theo Mức 1/2/3 và kết quả chấm." : "Kết quả chấm theo từng trụ cột và nhóm của bộ công cụ."}>
       <div className="table-wrap"><table><thead><tr><th>{isTccs ? "Chương" : "Trụ cột"}</th>{isTccs ? <><th>Tiêu chuẩn</th><th>Mức 1</th><th>Mức 2</th><th>Mức 3</th></> : <th>Tiêu chí</th>}<th>Đạt</th><th>Không đạt</th><th>N/A</th><th>Chưa chấm</th><th>Tỷ lệ đạt</th></tr></thead><tbody>
