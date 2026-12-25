@@ -144,7 +144,7 @@ export function TccsWorkspace(props: {
       {openRound && props.publishedVersion ? <OpenRoundBar versionId={props.publishedVersion} onClose={() => setOpenRound(false)} onDone={(id) => router.push(`/tccs/${id}`)} /> : null}
 
       {!round ? <div className="tw-body"><div className="tw-card tw-empty">
-        <ClipboardCheck size={40} color="#1a8ce8" />
+        <ClipboardCheck size={40} color="#14a07e" />
         <b>Chưa có kỳ đánh giá TCCS 01:2026 nào đang mở</b>
         {perms.canManage ? <p>Bấm <strong>Thao tác kỳ → Mở kỳ mới</strong>: chỉ cần tên kỳ và ngày, phần mềm tự đưa đủ 112 tiêu chuẩn và phân công khoa đang có.</p> : <p>Phòng Quản lý chất lượng mở kỳ rồi gửi mã kỳ. Bấm <strong>Thao tác kỳ → Nhập mã kỳ</strong> để vào đúng kỳ.</p>}
       </div></div> : std ? <ScoringView key={std} canCapa={perms.canManage} round={round} items={items} setItems={setItems} stds={stds} std={std} setStd={openStd} editable={editable} dirty={dirty} setDirty={setDirty} onBack={() => setStd("")} router={router} />
@@ -275,7 +275,7 @@ function KpiRow({ sum, items }: { sum: ReturnType<typeof summarize>; items: Tccs
 }
 
 function TierCard({ sum, onDetail }: { sum: ReturnType<typeof summarize>; onDetail: () => void }) {
-  return <section className="tw-card"><div className="tw-card-hd up"><CircleCheck size={18} color="#1a8ce8" />Xếp mức chất lượng (Mục 5.4)<button className="r" onClick={onDetail}>Chi tiết</button></div>
+  return <section className="tw-card"><div className="tw-card-hd up"><CircleCheck size={18} color="#14a07e" />Xếp mức chất lượng (Mục 5.4)<button className="r" onClick={onDetail}>Chi tiết</button></div>
     <div className="tw-card-bd" style={{ paddingTop: 0 }}>
       {tierRows(sum).map((t) => { const p = rateOf(t.t.pass, t.t), f = rateOf(t.t.fail, t.t); const done = t.t.pass + t.t.fail; return <div className="tw-tier" key={t.key}>
         <div><b><span className={`dot${t.ok ? " ok" : ""}`} />{t.name}: {pct1(p)} Đạt</b><small>{t.key === "EXCELLENT" ? `Yêu cầu 100% Mức 1+2 (${pct1(rateOf(sum.lv12.pass, sum.lv12))}) & ≥${Math.round(DEFAULT_THRESHOLDS.excellentL3Pass * 100)}% Mức 3` : `${t.short} • K.Đạt hiện tại: ${pct1(f)} (≤${Math.round(DEFAULT_THRESHOLDS.maxFail * 100)}%)`}</small></div>
@@ -364,7 +364,7 @@ function CriteriaView({ sum, stds, groups, part, setPart, openStd, go, items, ed
         <section className="tw-card"><div className="tw-card-hd up"><TriangleAlert size={18} color="#d93244" />Cảnh báo &amp; nhiệm vụ cần xử lý</div>
           <div className="tw-card-bd" style={{ display: "grid", gap: 10 }}>
             {warns.length ? warns.map((w, k) => <button key={k} className="tw-tier" style={{ marginTop: 0, textAlign: "left", background: "#fff", width: "100%" }} onClick={w.std ? () => openStd(w.std!) : undefined}><span><span className={`dot${w.tone === "run" ? " ok" : ""}`} />{w.text}</span>{w.std ? <ChevronRight size={16} /> : null}</button>)
-              : <div className="tw-tier" style={{ marginTop: 0 }}><span><span className="dot" style={{ background: "#1a8ce8" }} />{sum.started ? "Chưa có cảnh báo nào trong phạm vi hiện tại." : "Chưa có tiêu chí nào được chấm trong phạm vi hiện tại — bấm \"Chấm điểm\" để bắt đầu"}</span></div>}
+              : <div className="tw-tier" style={{ marginTop: 0 }}><span><span className="dot" style={{ background: "#14a07e" }} />{sum.started ? "Chưa có cảnh báo nào trong phạm vi hiện tại." : "Chưa có tiêu chí nào được chấm trong phạm vi hiện tại — bấm \"Chấm điểm\" để bắt đầu"}</span></div>}
           </div></section>
       </div>
     </div>
@@ -486,7 +486,7 @@ function ScoringView({ round, items, setItems, stds, std, setStd, editable, dirt
       </div>
       <div className="tw-col">
         <section className="tw-card"><div className="tw-card-hd up">Tiến độ nhóm {g}</div><div className="tw-card-bd" style={{ display: "grid", gap: 12 }}>
-          <div className="tw-row"><div className="tw-n grow">{gT.done}<small> / {gT.total}</small></div><b style={{ color: "#0f74d1" }}>{pct1(gT.total ? gT.done / gT.total : 0)}</b></div>
+          <div className="tw-row"><div className="tw-n grow">{gT.done}<small> / {gT.total}</small></div><b style={{ color: "#0e8a6e" }}>{pct1(gT.total ? gT.done / gT.total : 0)}</b></div>
           <div className="tw-bar"><span style={{ width: `${gT.total ? Math.round(gT.done * 100 / gT.total) : 0}%` }} /></div>
           <div className="tw-prog3"><div style={{ background: "#e8f7ef", color: "#0f9d58" }}>Đạt<b>{gT.pass}</b></div><div style={{ background: "#fdecee", color: "#d93244" }}>K.Đạt<b>{gT.fail}</b></div><div style={{ background: "#f1f4f8", color: "#425a73" }}>K.AD<b>{gT.na}</b></div></div>
           <div style={{ borderTop: "1px solid #e2e9f2", paddingTop: 12 }} className="tw-dl"><b style={{ color: "#0f2742" }}>Chi tiết TC {cur.code}</b>{([1, 2, 3] as const).map((l) => <div key={l}><span>Mức {l} ({LEVEL_NAME[l]}):</span><b>{cur.lv[l].pass}/{cur.lv[l].total - cur.lv[l].na} Đạt</b></div>)}</div>
@@ -630,7 +630,7 @@ function RankView({ sum, stds, part, onChapter }: { sum: ReturnType<typeof summa
         {tiers.map((t) => { const app = t.t.total - t.t.na; const d = t.t.pass + t.t.fail; return <tr key={t.key}>
           <td className="name"><b>{t.group}</b><br /><span className="tw-mute">{t.rule}</span></td>
           <td><b>{num(app)}</b></td><td><b className="tw-g">{num(t.t.pass)}</b></td><td><b className="tw-r">{num(t.t.fail)}</b></td><td className="tw-mute">{num(t.t.pending)}</td>
-          <td><b style={{ color: "#0f74d1" }}>{pct1(rateOf(t.t.pass, t.t))}</b></td><td><b className="tw-r">{pct1(rateOf(t.t.fail, t.t))}</b></td>
+          <td><b style={{ color: "#0e8a6e" }}>{pct1(rateOf(t.t.pass, t.t))}</b></td><td><b className="tw-r">{pct1(rateOf(t.t.fail, t.t))}</b></td>
           <td className="act">{d === 0 ? <span className="tw-pill">Chưa chấm</span> : <span className={`tw-pill ${t.ok ? "ok" : "bad"}`}>{t.ok ? "Đạt" : "Chưa đạt"}</span>}</td>
         </tr>; })}
       </tbody></table></div>
@@ -732,7 +732,7 @@ function ManageView({ round, rounds, stds, items, departments, router }: {
   const stepIdx = STEPS.findIndex((x) => x.key === status);
   return <div className="tw-col" style={{ gap: 22 }}>
     <section className="tw-card">
-      <div className="tw-card-hd up"><Settings2 size={18} color="#1a8ce8" />Tiến trình kỳ {round.code}</div>
+      <div className="tw-card-hd up"><Settings2 size={18} color="#14a07e" />Tiến trình kỳ {round.code}</div>
       <div className="tw-card-bd" style={{ display: "grid", gap: 16 }}>
         <div className="tw-steps">{STEPS.map((x, k) => <div key={x.key} className={`st${status === "CANCELLED" ? "" : k < stepIdx ? " done" : k === stepIdx ? " on" : ""}`}><i>{k + 1}</i>{x.label}</div>)}{status === "CANCELLED" ? <div className="st bad"><i>×</i>Đã hủy</div> : null}</div>
         <div className="tw-mgr-stats">
@@ -758,7 +758,7 @@ function ManageView({ round, rounds, stds, items, departments, router }: {
     </section>
 
     <section className="tw-card">
-      <div className="tw-card-hd up"><SlidersHorizontal size={18} color="#1a8ce8" />Phạm vi áp dụng &amp; khoa phụ trách theo tiêu chuẩn
+      <div className="tw-card-hd up"><SlidersHorizontal size={18} color="#14a07e" />Phạm vi áp dụng &amp; khoa phụ trách theo tiêu chuẩn
         <span className="tw-mute" style={{ marginLeft: "auto", fontWeight: 400, textTransform: "none" }}>{naStds} tiêu chuẩn Không áp dụng • {num(missingAll)} tiêu chí chưa có khoa</span></div>
       <div className="tw-tools">
         <label className="tw-search"><Search size={18} /><input placeholder="Tìm mã hoặc tên tiêu chuẩn..." value={q} onChange={(e) => setQ(e.target.value)} /></label>
@@ -791,7 +791,7 @@ function ManageView({ round, rounds, stds, items, departments, router }: {
     </section>
 
     <section className="tw-card">
-      <div className="tw-card-hd up"><FileText size={18} color="#1a8ce8" />Danh sách kỳ đánh giá TCCS 01:2026 ({rounds.length})</div>
+      <div className="tw-card-hd up"><FileText size={18} color="#14a07e" />Danh sách kỳ đánh giá TCCS 01:2026 ({rounds.length})</div>
       <table className="tw-tbl"><thead><tr><th>Mã kỳ</th><th>Tên kỳ</th><th>Trạng thái</th><th className="act">Thao tác</th></tr></thead>
         <tbody>{rounds.map((r) => <tr key={r.id}><td className="code"><b>{r.code}</b></td><td className="name">{roundLabel(r)}</td>
           <td><span className={`tw-pill ${r.cancelled ? "bad" : r.status === "IN_PROGRESS" ? "run" : r.status === "FINALIZED" ? "ok" : ""}`}>{r.cancelled ? "Đã hủy" : STATUS_VI[r.status] || r.status}</span></td>

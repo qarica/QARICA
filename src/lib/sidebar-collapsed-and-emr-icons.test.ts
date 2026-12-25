@@ -84,7 +84,7 @@ describe("EMR Command Center KPI icons - fixed styled-jsx child-component scopin
 
   it("styles the KPI icon badge inline with the same flat-tint palette Tổng quan chất lượng's .kpi-icon uses (not a gradient)", () => {
     expect(command).toContain('const KPI_TONE_COLORS: Record<string,{bg:string;color:string}> = {');
-    expect(command).toContain('blue:{bg:"#dbeafe",color:"#2563eb"}');
+    expect(command).toContain('blue:{bg:"#d4f1e7",color:"#12a07e"}');
     expect(command).toContain('green:{bg:"#dcfce7",color:"#16a34a"}');
     expect(command).toContain('purple:{bg:"#ede9fe",color:"#7c3aed"}');
     expect(command).toContain('red:{bg:"#fee2e2",color:"#dc2626"}');

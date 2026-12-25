@@ -154,7 +154,7 @@ describe("Cột Đính kèm chỉ còn icon (không hiện tên file trần), t�
     expect(client).toContain(".doc-file-icon {");
     expect(client).toContain("color: #b7c0c6;");
     expect(client).toContain(".doc-file-icon.has-file {");
-    expect(client).toContain("color: var(--brand, #1D4ED8);");
+    expect(client).toContain("color: var(--brand, #0E7C66);");
   });
 
   it("thu gọn cột Đính kèm (kind icon của DataTable: 56px, canh giữa icon) - nhường chỗ ngang cho cột Trích yếu", () => {

@@ -153,7 +153,7 @@ describe("Sơ đồ bố trí - ô màu chú thích (legend) phải tự có bor
   });
 
   it("cả 4 tone (mgmt/clinical/para/support) đều có rule riêng cho .org-floor-legend-swatch, khớp đúng border-color của .org-floor-box tương ứng", () => {
-    expect(client).toContain(".org-floor-legend-swatch.org-floor-box-mgmt { border-color: #1D4ED8; background: #EEF2FF; }");
+    expect(client).toContain(".org-floor-legend-swatch.org-floor-box-mgmt { border-color: #0E7C66; background: #E7F6F1; }");
     expect(client).toContain(".org-floor-legend-swatch.org-floor-box-para { border-color: #dc2626; background: #FEE2E2; }");
     expect(client).toContain(".org-floor-legend-swatch.org-floor-box-support { border-color: #94a3b8; border-style: dashed; background: #fff; }");
   });

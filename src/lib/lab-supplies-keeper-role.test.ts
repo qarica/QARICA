@@ -32,7 +32,7 @@ describe("banner nhắc việc: màu dịu", () => {
     const c = read("src/components/lab-supplies-client.tsx");
     expect(c).toContain(".lab-supplies .ls-alert-banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;border:1px solid #e2e8f0;background:#f8fafc");
     expect(c).toContain(".lab-supplies .ls-alert-item::before{");
-    for (const bad of ["#fffbeb", "#fee2e2", "#fef3c7", "#dbeafe"]) expect(c.slice(c.indexOf(".ls-alert-banner{"), c.indexOf(".ls-adjust-form .ls-head-grid{")), bad).not.toContain(bad);
+    for (const bad of ["#fffbeb", "#fee2e2", "#fef3c7", "#d4f1e7"]) expect(c.slice(c.indexOf(".ls-alert-banner{"), c.indexOf(".ls-adjust-form .ls-head-grid{")), bad).not.toContain(bad);
   });
 });
 

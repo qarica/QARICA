@@ -319,12 +319,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       .qcc-dashboard .compliance-rows{display:grid;gap:12px;padding:14px 18px 18px}
       .qcc-dashboard .compliance-row{display:grid;grid-template-columns:16px 1fr auto;align-items:center;gap:8px;font-size:12px;color:#334155}
       .qcc-dashboard .compliance-row .bar-track{grid-column:1/-1;height:6px;background:#eef2f6;border-radius:99px;overflow:hidden}
-      .qcc-dashboard .compliance-row .bar-track i{display:block;height:100%;background:#1D4ED8;border-radius:99px}
+      .qcc-dashboard .compliance-row .bar-track i{display:block;height:100%;background:#0E7C66;border-radius:99px}
       @media(max-width:1100px){.qcc-dashboard .grid2b,.qcc-dashboard .grid3b{grid-template-columns:1fr}}
       .qcc-dashboard .chart-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
       .qcc-dashboard .range-toggle{display:flex;gap:2px;background:#f1f5f9;border-radius:9px;padding:2px}
       .qcc-dashboard .range-toggle a{padding:6px 12px;border-radius:7px;font-size:12px;font-weight:700;color:#64748b}
-      .qcc-dashboard .range-toggle a.active{background:#1D4ED8;color:#fff}
+      .qcc-dashboard .range-toggle a.active{background:#0E7C66;color:#fff}
       .qcc-dashboard .grid2{display:grid;grid-template-columns:1.3fr .9fr;gap:14px}
       .qcc-dashboard .head{padding:16px 18px 4px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
       .qcc-dashboard .head h2{margin:0;font-size:15px}
@@ -388,7 +388,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     <section className="grid2b">
       <article className="panel"><div className="head"><h2>Tình trạng CAPA</h2><Link className="button tertiary small" href="/capa">Xem chi tiết →</Link></div>
         <div className="capa-stat-row">
-          <div className="capa-stat"><span className="capa-stat-icon" style={{background:"#dbeafe",color:"#1d4ed8"}}><Icon name="folder-check" size={16}/></span><strong>{capaByStatus.NOT_STARTED}</strong><span>Chưa bắt đầu</span></div>
+          <div className="capa-stat"><span className="capa-stat-icon" style={{background:"#d4f1e7",color:"#0e7c66"}}><Icon name="folder-check" size={16}/></span><strong>{capaByStatus.NOT_STARTED}</strong><span>Chưa bắt đầu</span></div>
           <div className="capa-stat"><span className="capa-stat-icon" style={{background:"#fef3c7",color:"#b45309"}}><Icon name="workflow" size={16}/></span><strong>{capaByStatus.IN_PROGRESS}</strong><span>Đang triển khai</span></div>
           <div className="capa-stat"><span className="capa-stat-icon" style={{background:"#dcfce7",color:"#16a34a"}}><Icon name="badge-check" size={16}/></span><strong>{capaByStatus.DONE}</strong><span>Đã hiệu lực</span></div>
           <div className="capa-stat"><span className="capa-stat-icon" style={{background:"#fee2e2",color:"#dc2626"}}><Icon name="triangle-alert" size={16}/></span><strong>{capaByStatus.OVERDUE}</strong><span>Quá hạn</span></div>

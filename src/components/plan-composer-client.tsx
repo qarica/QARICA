@@ -536,7 +536,7 @@ export function PlanComposerClient({
       <style>{`
         .plan-composer .qarica-assist{grid-column:1/-1;border:1px solid #cbdced;border-radius:14px;background:linear-gradient(135deg,#f9fcff,#f1f7fc);padding:12px 13px}
         .plan-composer .qa-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
-        .plan-composer .qa-eyebrow{font-size:9px;font-weight:900;letter-spacing:.08em;color:#315f91;text-transform:uppercase}
+        .plan-composer .qa-eyebrow{font-size:9px;font-weight:900;letter-spacing:.08em;color:#2f6e5f;text-transform:uppercase}
         .plan-composer .qa-title{margin-top:3px;font-size:13px;font-weight:850;color:#173b64}
         .plan-composer .qa-copy{margin-top:4px;color:#66788a;font-size:10px;line-height:1.45}
         .plan-composer .qa-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
@@ -548,7 +548,7 @@ export function PlanComposerClient({
         .plan-composer .task-card{position:relative;padding:16px;background:#f7fbfc;border:2px solid #7898a8;border-radius:14px;box-shadow:0 3px 10px rgba(31,55,70,.10)}
         .plan-composer .task-card input:not([type="checkbox"]),.plan-composer .task-card select,.plan-composer .task-card textarea{background:#fff;border:2px solid #8aa7b5!important;border-radius:9px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.8)}
         .plan-composer .task-card input:not([type="checkbox"]):hover,.plan-composer .task-card select:hover,.plan-composer .task-card textarea:hover{border-color:#607f8f!important}
-        .plan-composer .task-card input:not([type="checkbox"]):focus,.plan-composer .task-card select:focus,.plan-composer .task-card textarea:focus{border-color:#1D4ED8!important;box-shadow:0 0 0 3px rgba(29,78,216,.16)!important;outline:none}
+        .plan-composer .task-card input:not([type="checkbox"]):focus,.plan-composer .task-card select:focus,.plan-composer .task-card textarea:focus{border-color:#0E7C66!important;box-shadow:0 0 0 3px rgba(14,124,102,.16)!important;outline:none}
         .plan-composer .task-card.child{margin-left:30px;background:#f8fbfd;border:1.5px solid #c7d8e2;border-left:4px solid #7c9fb3}
         .plan-composer .task-card.child:before{content:"";position:absolute;left:-18px;top:-11px;width:14px;height:31px;border-left:2px solid #c8d8dd;border-bottom:2px solid #c8d8dd;border-bottom-left-radius:8px}
         .plan-composer .task-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap}

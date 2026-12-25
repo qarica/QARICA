@@ -159,7 +159,7 @@ export default async function SafetyAlertsPage() {
         .learning-hub .learning-card{display:block;border:1px solid #dde7ef;border-radius:14px;background:#fff;padding:14px;transition:.18s}
         .learning-hub .learning-card:hover{border-color:#8fb0d1;box-shadow:0 8px 20px rgba(16,40,72,.07);transform:translateY(-1px)}
         .learning-hub .learning-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-        .learning-hub .learning-kind{display:inline-flex;padding:4px 7px;border-radius:999px;background:#edf4fb;color:#315f91;font-size:9px;font-weight:850}
+        .learning-hub .learning-kind{display:inline-flex;padding:4px 7px;border-radius:999px;background:#edf4fb;color:#2f6e5f;font-size:9px;font-weight:850}
         .learning-hub .learning-kind.lesson{background:#eef8f1;color:#23744a}
         .learning-hub .learning-date{color:#7a8997;font-size:9px}
         .learning-hub .learning-card h3{margin:9px 0 0;font-size:14px;color:#17304e}
@@ -167,7 +167,7 @@ export default async function SafetyAlertsPage() {
         .learning-hub .learning-block{margin-top:10px;padding-top:9px;border-top:1px solid #edf1f4}
         .learning-hub .learning-block strong{display:block;color:#445b72;font-size:10px}
         .learning-hub .learning-block span{display:block;margin-top:3px;color:#687987;font-size:10px;line-height:1.45}
-        .learning-hub .learning-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px;color:#315f91;font-size:10px;font-weight:800}
+        .learning-hub .learning-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px;color:#2f6e5f;font-size:10px;font-weight:800}
         .learning-hub .pending-list{display:grid;gap:7px;padding:8px 16px 16px}
         .learning-hub .pending-row{display:grid;grid-template-columns:110px minmax(0,1fr) 120px auto;gap:10px;align-items:center;border:1px solid #e3e9ef;border-radius:12px;padding:10px 11px;background:#fbfcfd}
         .learning-hub .empty{padding:28px 18px;text-align:center;color:#71808e;font-size:11px}
