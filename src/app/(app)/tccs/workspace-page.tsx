@@ -22,7 +22,8 @@ export async function TccsWorkspacePage({ id, searchParams }: { id: string | nul
   if (id && !round) redirect("/tccs");
   if (round && !round.isTccs) redirect(`/assessments/${round.id}`);
   const asked = VIEWS.has(String(searchParams.view)) ? String(searchParams.view) : "tieu-chi";
-  const view = (asked === "quan-ly" && !perms.canManage ? "tieu-chi" : asked) as TccsView;
+  // Tab "quan-ly" mở cho mọi người: người không quản lý thấy phần "Kỳ đánh giá" (đổi kỳ, nhập mã kỳ, liên kết), còn phần quản lý kỳ chỉ hiện khi có quyền.
+  const view = asked as TccsView;
   const part = /^[A-Z]$/.test(String(searchParams.phan || "")) ? String(searchParams.phan) : "";
   const std = /^\d+(\.\d+){2}$/.test(String(searchParams.tc || "")) ? String(searchParams.tc) : "";
   const hospital = (organization?.name || "Bệnh viện").toUpperCase();
