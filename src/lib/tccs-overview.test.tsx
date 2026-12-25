@@ -53,4 +53,8 @@ describe("Tổng quan TCCS 01:2026/BYT", () => {
     const h = renderToStaticMarkup(<RoundDashboard model="LEVELED_PASS_FAIL" rows={[{ ...row("1", 1), standardCode: "1.1.1", part: "A" }]} />);
     expect(h).toContain("Mô hình Donabedian"); expect(h).toContain("5.2. Nguyên tắc chấm điểm tiêu chí"); expect(h).toContain("Mức Chất lượng Xuất sắc"); expect(h).toContain("Nghiêm trọng");
   });
+  it("TCCS: danh sách tiêu chuẩn có tab chương, ô tìm và lọc trạng thái", () => {
+    const h = renderToStaticMarkup(<RoundDashboard model="LEVELED_PASS_FAIL" rows={[{ ...row("1", 1, { leveled: "PASS" }), chapter: "Chương 1", standardCode: "1.1.1", part: "A" }, { ...row("2", 1), chapter: "Chương 2", standardCode: "2.1.1", part: "A" }]} />);
+    expect(h).toContain("Tìm theo mã"); expect(h).toContain("Tất cả"); expect(h).toContain("Chương 2"); expect(h).toContain("2/2 tiêu chuẩn hiển thị"); expect(h).toContain("Có K.Đạt");
+  });
 });

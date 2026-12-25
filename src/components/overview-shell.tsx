@@ -64,6 +64,12 @@ const CSS = `
 .ov-shell .ov-g.ok{background:#effaf4;border-color:#bfe8d1}.ov-shell .ov-g.ok h4{color:#117a4a}
 .ov-shell .ov-g.bad{background:#fff4f4;border-color:#f3c9c6}.ov-shell .ov-g.bad h4{color:#9b1c3a}
 .ov-shell .ov-g.neutral{background:#f4f8fc;border-color:#dfe5ec}
+.ov-shell .ov-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px}
+.ov-shell .ov-tab{flex:0 0 auto;border:0;border-radius:12px;padding:9px 14px;background:#eaf1f8;color:#0f4a7a;font-weight:600;cursor:pointer;min-height:40px;text-align:left}
+.ov-shell .ov-tab small{opacity:.7}
+.ov-shell .ov-tab.on{background:#0f78c4;color:#fff}
+.ov-shell .ov-filters{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin:6px 0}
+@media (max-width:640px){.ov-shell .ov-filters{grid-template-columns:1fr}}
 @media (max-width:900px){.ov-shell .ov-hero{grid-template-columns:1fr}}
 `;
 

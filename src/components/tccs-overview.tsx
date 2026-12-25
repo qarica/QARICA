@@ -1,4 +1,5 @@
 import { addCount, breakdownBy, chapterKey, emptyCounts, resultOf, riskMatrixCounts, type Counts, type DashRow } from "@/lib/set-dashboard";
+import { TccsStandardsList, type StdCard } from "@/components/tccs-standards-list";
 import { OverviewShell } from "@/components/overview-shell";
 import { DEFAULT_THRESHOLDS, TIER_LABEL, type RankingResult } from "@/lib/leveled-ranking";
 import type { Frequency, Consequence } from "@/lib/leveled-ranking";
@@ -22,7 +23,6 @@ function standardsOf(rows: DashRow[]): Std[] {
   }
   return [...m.values()];
 }
-const statusOf = (c: Counts) => c.fail ? { t: "Có K.Đạt", k: "bad" } : c.pass + c.fail + c.na === 0 ? { t: "Chưa chấm", k: "" } : c.pending ? { t: "Đang chấm", k: "mid" } : { t: "Hoàn thành", k: "ok" };
 
 
 const CONSEQ_GUIDE: [string, string][] = [
@@ -69,8 +69,7 @@ export function TccsOverview({ rows, rank, title, roundDate }: { rows: DashRow[]
   for (const f of FREQS) for (const c of CONSEQS) { const n = risk.cells[`${f}|${c}`] ?? 0; const lv = risk.levelOf(f, c); if (lv === "VERY_HIGH") veryHigh += n; else if (lv === "HIGH") high += n; }
   const chapters = breakdownBy(rows, chapterKey);
   const T = DEFAULT_THRESHOLDS;
-  const stdMap = new Map<string, Std[]>(); for (const e of standardsOf(rows)) { const a = stdMap.get(e.part); if (a) a.push(e); else stdMap.set(e.part, [e]); }
-  const parts = [...stdMap.entries()].sort((a, b) => a[0].localeCompare(b[0], "vi")).map(([p, l]) => [p, l.sort((x, y) => x.code.localeCompare(y.code, "vi", { numeric: true }))] as const);
+  const stdCards: StdCard[] = standardsOf(rows).map((e) => ({ code: e.code, name: e.name, part: e.part, chapter: e.chapter, lv: e.lv, pass: e.c.pass, fail: e.c.fail, pending: e.c.pending, started: e.c.pass + e.c.fail + e.c.na > 0 }));
   const tierOk = (k: "STANDARD" | "ADVANCED" | "EXCELLENT") => !rank.blockers.some((b) => b.tier === k);
   const started = assessed > 0;
   const tiers = [
@@ -122,12 +121,7 @@ export function TccsOverview({ rows, rank, title, roundDate }: { rows: DashRow[]
     <div className="ov-panel">
       <h3>Tiêu chuẩn theo phần</h3>
       <p>Tiến độ chấm từng tiêu chuẩn theo Mức 1/2/3 (đã chấm/tổng, không tính tiêu chí không áp dụng).</p>
-      {parts.map(([part, list]) => <details className="ov-part" key={part}><summary><span>{part}</span><span className="ov-pill mid">{list.length} TC</span></summary>
-        <div className="ov-cards">{list.map((e) => { const st = statusOf(e.c); return <div className="ov-card" key={e.code}>
-          <div className="top"><span className="code">TC {e.code}</span><span className={`ov-pill ${st.k}`}>{st.t}</span></div>
-          <div className="nm">{e.name}</div>
-          <div className="ms">{([1, 2, 3] as const).map((k) => <span key={k}>M{k}: <strong>{e.lv[k].done}/{e.lv[k].total}</strong></span>)}<span className="text-success"><strong>{e.c.pass}</strong> Đạt</span></div>
-        </div>; })}</div></details>)}
+      <TccsStandardsList items={stdCards} />
     </div>
     <TccsGuide />
   </OverviewShell>;
