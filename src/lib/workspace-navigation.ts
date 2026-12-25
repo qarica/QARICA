@@ -85,10 +85,12 @@ export const WORKSPACES: WorkspaceDefinition[] = [
   {
     root: "/improvement/projects",
     title: "Cải tiến chất lượng",
-    eyebrow: "Đề xuất · đề án · PDSA",
+    eyebrow: "Đề xuất · đề án · PDSA · nghiệm thu",
     tabs: [
       { label: "Đề án cải tiến", href: "/improvement/projects", icon: "lightbulb", anyPermissions: ["projects.view", "projects.manage"] },
       { label: "Đề xuất cải tiến", href: "/improvement/proposals", icon: "file-input", anyPermissions: ["projects.view", "projects.propose", "projects.manage"] },
+      // Nghiệm thu đề tài NCKH và sáng kiến cải tiến (đợt, phiếu kiểm tra sàng lọc, hội đồng, lịch báo cáo, bảng tổng hợp).
+      { label: "Nghiệm thu NCKH/SKCT", href: "/improvement/acceptance", icon: "clipboard-check", anyPermissions: ["projects.view", "projects.manage"] },
     ],
   },
   {
