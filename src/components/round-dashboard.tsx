@@ -1,4 +1,5 @@
 import { CONSEQS, FREQS, addCount, breakdownBy, chapterKey, emptyCounts, ladderFromRows, passRate, rankFromRows, resultOf, riskMatrixCounts, scoreBreakdown, type Counts, type DashRow, type ScoringModel } from "@/lib/set-dashboard";
+import { OverviewShell } from "@/components/overview-shell";
 import { TccsOverview } from "@/components/tccs-overview";
 import { RISK_LABEL, TIER_LABEL, DEFAULT_THRESHOLDS } from "@/lib/leveled-ranking";
 
@@ -12,9 +13,6 @@ function Bar({ value, tone }: { value: number | null; tone?: string }) {
 }
 const fmtPts = (n: number) => (Math.round(n * 100) / 100).toLocaleString("vi-VN");
 
-function Tile({ label, value, caption, tone }: { label: string; value: string | number; caption?: string; tone?: string }) {
-  return <div className={`kpi-tile ${tone ?? "tone-blue"}`}><div className="kpi-tile-top"><span className="kpi-tile-label">{label}</span></div><div className="kpi-tile-main"><span className="kpi-tile-value">{value}</span></div>{caption ? <div className="kpi-tile-caption">{caption}</div> : null}</div>;
-}
 const Section = ({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) =>
   <section className="panel"><div className="panel-title"><div><h2>{title}</h2>{hint ? <p>{hint}</p> : null}</div></div><div style={{ padding: "0 18px 18px", display: "grid", gap: 10 }}>{children}</div></section>;
 
@@ -35,13 +33,17 @@ export function RoundDashboard({ model, rows }: { model: ScoringModel; rows: Das
     // Bộ chấm điểm không có Đạt/Không đạt: coi "đã có điểm" là đã chấm để tính tiến độ theo khoa.
     const byDept = breakdownBy(rows.filter(r => r.applicable).map(r => ({ ...r, leveled: r.score != null ? "PASS" : "" })), r => r.dept || "Chưa gán khoa/phòng");
     return <div className="page-stack" style={{ gap: 14 }}>
-      <section className="kpi-grid">
-        <Tile label="Tiêu chí áp dụng" value={s.overall.criteria} caption={`${s.overall.scored} đã chấm điểm`} />
-        <Tile label="Điểm trung bình" value={s.overall.avg == null ? "—" : s.overall.avg.toFixed(2)} caption="thang 1–5 theo văn bản gốc" tone="tone-green" />
-        <Tile label="% so với điểm tối đa" value={pct(s.overall.pctOfMax)} tone="tone-purple" />
-        <Tile label="Chưa chấm" value={s.overall.criteria - s.overall.scored + s.bonus.criteria - s.bonus.scored} tone="tone-amber" />
-        {s.bonus.criteria ? <Tile label="Tổng điểm" value={`${fmtPts(s.overall.points + s.bonus.points)}`} caption={`${fmtPts(s.overall.points)}/${fmtPts(s.overall.maxPoints)} điểm chuẩn + ${fmtPts(s.bonus.points)}/${fmtPts(s.bonus.maxPoints)} điểm thưởng`} tone="tone-green" /> : null}
-      </section>
+      <OverviewShell label="Tổng quan bộ chấm điểm" chip="Bộ chấm điểm thang 1–5" title="Tổng quan chấm điểm chất lượng"
+        subtitle={`${s.overall.criteria + s.bonus.criteria} tiêu chí áp dụng`}
+        resultCaption="Kết quả tổng hợp" result={s.overall.scored + s.bonus.scored === 0 ? "CHƯA CHẤM ĐIỂM" : `Điểm trung bình ${s.overall.avg == null ? "—" : s.overall.avg.toFixed(2)} • ${pct(s.overall.pctOfMax)} điểm tối đa`}
+        progressText={`Đã chấm ${s.overall.scored + s.bonus.scored}/${s.overall.criteria + s.bonus.criteria} tiêu chí`} progress={(s.overall.criteria + s.bonus.criteria) ? (s.overall.scored + s.bonus.scored) / (s.overall.criteria + s.bonus.criteria) : 0}
+        stats={[
+          { label: "Tiêu chí áp dụng", value: s.overall.criteria, caption: `${s.overall.scored} đã chấm điểm` },
+          { label: "Điểm trung bình", value: s.overall.avg == null ? "—" : s.overall.avg.toFixed(2), caption: "thang 1–5 theo văn bản gốc", tone: "ok" },
+          { label: "% so với điểm tối đa", value: pct(s.overall.pctOfMax) },
+          { label: "Chưa chấm", value: s.overall.criteria - s.overall.scored + s.bonus.criteria - s.bonus.scored, tone: "warn" },
+          ...(s.bonus.criteria ? [{ label: "Tổng điểm", value: fmtPts(s.overall.points + s.bonus.points), caption: `${fmtPts(s.overall.points)}/${fmtPts(s.overall.maxPoints)} điểm chuẩn + ${fmtPts(s.bonus.points)}/${fmtPts(s.bonus.maxPoints)} điểm thưởng`, tone: "ok" as const }] : []),
+        ]} />
       <Section title="Điểm theo chương/nhóm" hint="Tổng hợp theo chương như bảng tổng quan của Excel; điểm trung bình tính trên tiêu chí đã chấm.">
         <div className="table-wrap"><table><thead><tr><th>Chương/nhóm</th><th>Tiêu chí</th><th>Đã chấm</th><th>Điểm TB</th><th>% điểm tối đa</th><th>Phân bố điểm 1–5</th></tr></thead><tbody>
           {s.groups.map(g => <tr key={g.key}><td data-label="Chương/nhóm"><strong>{g.key}</strong></td><td data-label="Tiêu chí">{g.criteria}</td><td data-label="Đã chấm">{g.scored}</td><td data-label="Điểm TB">{g.avg == null ? "—" : g.avg.toFixed(2)}</td><td data-label="% điểm tối đa"><Bar value={g.pctOfMax} /></td><td data-label="Phân bố">{[1, 2, 3, 4, 5].map(k => `${k}: ${g.dist[k] ?? 0}`).join(" · ")}</td></tr>)}
@@ -57,12 +59,16 @@ export function RoundDashboard({ model, rows }: { model: ScoringModel; rows: Das
     const l = ladderFromRows(rows);
     const byDept = breakdownBy(rows, r => r.dept || "Chưa gán khoa/phòng");
     return <div className="page-stack" style={{ gap: 14 }}>
-      <section className="kpi-grid">
-        <Tile label="Tiêu chí (80)" value={l.overall.criteria} caption={`${l.overall.assessed} đã có mức`} />
-        <Tile label="Mức trung bình" value={l.overall.avg == null ? "—" : l.overall.avg.toFixed(2)} caption={l.provisional ? "tạm tính — còn tiểu mục chưa chấm" : "đã chấm đủ"} tone="tone-green" />
-        <Tile label="Tiểu mục đã chấm" value={`${done}/${all.total}`} tone="tone-purple" />
-        <Tile label="Mức 4–5" value={l.overall.dist[4] + l.overall.dist[5]} caption="tiêu chí đạt mức cao" tone="tone-amber" />
-      </section>
+      <OverviewShell label="Tổng quan bộ bậc thang 1–5" chip="Bộ tiêu chí bậc thang 1–5" title="Tổng quan chấm điểm chất lượng"
+        subtitle={`${l.overall.criteria} tiêu chí • ${all.total} tiểu mục`}
+        resultCaption="Mức trung bình" result={l.overall.assessed === 0 ? "CHƯA CHẤM ĐIỂM" : `${l.overall.avg == null ? "—" : l.overall.avg.toFixed(2)}${l.provisional ? " (tạm tính)" : ""}`}
+        progressText={`Tiểu mục đã chấm ${done}/${all.total}`} progress={all.total ? done / all.total : 0}
+        stats={[
+          { label: `Tiêu chí (${l.overall.criteria})`, value: l.overall.criteria, caption: `${l.overall.assessed} đã có mức` },
+          { label: "Mức trung bình", value: l.overall.avg == null ? "—" : l.overall.avg.toFixed(2), caption: l.provisional ? "tạm tính — còn tiểu mục chưa chấm" : "đã chấm đủ", tone: "ok" },
+          { label: "Tiểu mục đã chấm", value: `${done}/${all.total}` },
+          { label: "Mức 4–5", value: l.overall.dist[4] + l.overall.dist[5], caption: "tiêu chí đạt mức cao", tone: "warn" },
+        ]} />
       <Section title="Phân bố mức theo chương" hint="Mức tiêu chí suy ra từ bậc thang: Mức 1 là lỗi loại trừ; mức cao hơn chỉ công nhận khi đạt mọi tiểu mục của mức đó và các mức dưới.">
         <div className="table-wrap"><table><thead><tr><th>Chương</th><th>Tiêu chí</th><th>Đã có mức</th><th>Mức 1</th><th>Mức 2</th><th>Mức 3</th><th>Mức 4</th><th>Mức 5</th><th>Mức TB</th></tr></thead><tbody>
           {l.groups.map(g => <tr key={g.key}><td data-label="Chương"><strong>{g.key}</strong></td><td data-label="Tiêu chí">{g.criteria}</td><td data-label="Đã có mức">{g.assessed}</td>{[1, 2, 3, 4, 5].map(k => <td key={k} data-label={`Mức ${k}`}>{g.dist[k as 1]}</td>)}<td data-label="Mức TB">{g.avg == null ? "—" : g.avg.toFixed(2)}</td></tr>)}
@@ -88,13 +94,16 @@ export function RoundDashboard({ model, rows }: { model: ScoringModel; rows: Das
   const tierOk = (k: "STANDARD" | "ADVANCED" | "EXCELLENT") => rank ? !rank.blockers.some(b => b.tier === k) : false;
   return <div className="page-stack" style={{ gap: 14 }}>
     {rank ? <TccsOverview rows={rows} rank={rank} /> : null}
-    {isTccs ? null : <section className="kpi-grid">
-      <Tile label="Tiêu chí áp dụng" value={applicable} caption={`${all.na} không áp dụng`} />
-      <Tile label="Đạt" value={all.pass} caption={pct(passRate(all)) + " trên số đã chấm"} tone="tone-green" />
-      <Tile label="Không đạt" value={all.fail} tone="tone-red" />
-      <Tile label="Chưa chấm" value={all.pending} caption={`Tiến độ ${all.total ? Math.round((done / all.total) * 100) : 0}%`} tone="tone-amber" />
-      {rank ? <Tile label="Xếp mức" value={TIER_LABEL[rank.tier].replace("Mức Chất lượng ", "")} caption={rank.provisional ? "tạm tính" : "chính thức"} tone="tone-purple" /> : null}
-    </section>}
+    {isTccs ? null : <OverviewShell label="Tổng quan bộ Đạt/Không đạt" chip="Bộ tiêu chí Đạt / Không đạt" title="Tổng quan chấm điểm chất lượng"
+      subtitle={`${applicable} tiêu chí áp dụng • ${all.na} không áp dụng`}
+      resultCaption="Kết quả tổng hợp" result={all.pass + all.fail === 0 ? "CHƯA CHẤM ĐIỂM" : `Tỷ lệ đạt ${pct(passRate(all))}`}
+      progressText={`Tiến độ chấm ${done}/${all.total} (${all.total ? Math.round((done / all.total) * 100) : 0}%)`} progress={all.total ? done / all.total : 0}
+      stats={[
+        { label: "Tiêu chí áp dụng", value: applicable, caption: `${all.na} không áp dụng` },
+        { label: "Đạt", value: all.pass, caption: pct(passRate(all)) + " trên số đã chấm", tone: "ok" },
+        { label: "Không đạt", value: all.fail, tone: "bad" },
+        { label: "Chưa chấm", value: all.pending, caption: `Tiến độ ${all.total ? Math.round((done / all.total) * 100) : 0}%`, tone: "warn" },
+      ]} />}
 
     <Section title={isTccs ? "Tổng quan theo chương" : "Tổng quan theo trụ cột/nhóm"} hint={isTccs ? "Tương ứng sheet “Tổng quan” của Excel: số tiêu chuẩn, tiêu chí theo Mức 1/2/3 và kết quả chấm." : "Kết quả chấm theo từng trụ cột và nhóm của bộ công cụ."}>
       <div className="table-wrap"><table><thead><tr><th>{isTccs ? "Chương" : "Trụ cột"}</th>{isTccs ? <><th>Tiêu chuẩn</th><th>Mức 1</th><th>Mức 2</th><th>Mức 3</th></> : <th>Tiêu chí</th>}<th>Đạt</th><th>Không đạt</th><th>N/A</th><th>Chưa chấm</th><th>Tỷ lệ đạt</th></tr></thead><tbody>
