@@ -130,3 +130,11 @@ describe("đầu khối khung chấm tiêu chí trắng, không chấm tròn", (
     expect(ui).toContain(".workspace-app main .tw-card>.tw-card-hd::before{display:none!important}");
   });
 });
+
+describe("điện thoại: thẻ tiêu chí không tràn mép", () => {
+  it("dòng tw-std thành thẻ flex, bỏ nửa vòng tròn, ẩn thanh cuộn hàng chọn bộ", () => {
+    const ui = readFileSync("src/app/compact-ui.css", "utf8");
+    expect(ui).toContain(".workspace-app main table.tw-std tbody tr{display:flex!important");
+    expect(ui).toContain(":is(.tw-sets,.tw-seg)::-webkit-scrollbar{display:none}");
+  });
+});
