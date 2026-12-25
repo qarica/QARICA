@@ -1,0 +1,52 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { chapterOf, chapterShortLabel, scoreOptions, setBySlug, standardsOfSet, summarizeSet, type SetItem } from "./set-workspace";
+
+const item = (p: Partial<SetItem>): SetItem => ({
+  id: p.code ?? "x", code: "x", name: "", standardCode: "", standardName: "", chapter: "", level: null, applicable: true, leveled: "",
+  score: null, maxScore: null, bonus: false, comment: "", status: "NOT_STARTED", dept: "", method: "", evidenceHint: "", ...p,
+});
+
+describe("màn chấm chung các bộ tiêu chí (anh: các bộ còn lại cũng hướng này, 25/12)", () => {
+  it("Bộ 2.0: mức tiêu chí theo bậc thang; lỗi Mức 1 kéo về Mức 1", () => {
+    const rows = [
+      item({ id: "a", code: "A1.1.M1.01", standardCode: "A1.1", level: 1, leveled: "PASS" }),
+      item({ id: "b", code: "A1.1.M2.01", standardCode: "A1.1", level: 2, leveled: "PASS" }),
+      item({ id: "c", code: "A1.1.M3.01", standardCode: "A1.1", level: 3, leveled: "FAIL" }),
+      item({ id: "d", code: "A1.2.M1.01", standardCode: "A1.2", level: 1, leveled: "FAIL" }),
+      item({ id: "e", code: "A1.2.M2.01", standardCode: "A1.2", level: 2, leveled: "PASS" }),
+    ];
+    const s = standardsOfSet(rows, "LADDER");
+    expect(s.map((x) => [x.code, x.level])).toEqual([["A1.1", 2], ["A1.2", 1]]);
+    expect(summarizeSet(s, "LADDER").avgLevel).toBe(1.5);
+    expect(s[0].chapter).toBe("Phần A. Hướng đến người bệnh");
+  });
+  it("83 TC chấm mức theo tiêu chí; 48 TC chấm điểm, điểm thưởng tách riêng", () => {
+    const tc83 = standardsOfSet([item({ id: "1", code: "A1.1", standardCode: "A1.1", score: 4 }), item({ id: "2", code: "A1.2", standardCode: "A1.2", score: 2 }), item({ id: "3", code: "A1.3", standardCode: "A1.3" })], "SCORE");
+    expect(summarizeSet(tc83, "SCORE").avgScore).toBe(3);
+    const tc48 = standardsOfSet([
+      item({ id: "a", code: "A1", standardCode: "A1", chapter: "Nhóm A", score: 2, maxScore: 2 }),
+      item({ id: "b", code: "B1", standardCode: "B1", chapter: "Nhóm B", score: 1, maxScore: 3 }),
+      item({ id: "c", code: "C1", standardCode: "C1", chapter: "Điểm thưởng (nhóm C)", score: 4, maxScore: 5, bonus: true }),
+    ], "SCORE");
+    const s48 = summarizeSet(tc48, "SCORE");
+    expect([s48.points, s48.maxPoints, s48.bonusPoints]).toEqual([3, 5, 4]);
+    expect(chapterOf(item({ code: "A1", standardCode: "A1", chapter: "Nhóm A" }))).toBe("Nhóm A");
+    expect(chapterShortLabel("Nhóm A")).toBe("Nhóm A");
+    expect(chapterShortLabel("A. KIỂM SOÁT HÀNH CHÍNH")).toBe("A. kiểm soát hành chính");
+    expect(chapterShortLabel("Phần A. Hướng đến người bệnh")).toBe("A. Hướng đến người bệnh");
+    expect(scoreOptions(setBySlug("48tc")!, 3)).toEqual([0, 1, 2, 3]);
+    expect(scoreOptions(setBySlug("83tc")!, null)).toEqual([1, 2, 3, 4, 5]);
+  });
+  it("KSNK: Đạt / Không đạt, có K.Đạt thì trạng thái Có K.Đạt", () => {
+    const s = standardsOfSet([item({ id: "a", code: "A1.1", standardCode: "A1", leveled: "PASS" }), item({ id: "b", code: "A1.2", standardCode: "A1", leveled: "FAIL" })], "PASS_FAIL");
+    expect(s[0].status).toBe("HAS_FAIL");
+    expect(summarizeSet(s, "PASS_FAIL").passRate).toBe(0.5);
+  });
+  it("nút bộ mở màn chấm chung; kỳ bộ khác không còn chuyển về Hồ sơ kỳ cũ", () => {
+    expect(readFileSync("src/lib/tccs-workspace-data.ts", "utf8")).toContain("`/tccs/bo/${slug}`");
+    const page = readFileSync("src/app/(app)/tccs/workspace-page.tsx", "utf8");
+    expect(page).toContain("const other = await loadSetRound(user, round.id);");
+    expect(readFileSync("src/components/tccs/set-workspace.tsx", "utf8")).toContain("/api/assessments/${round.id}/criteria");
+  });
+});

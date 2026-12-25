@@ -2,6 +2,9 @@ import { redirect } from "next/navigation";
 import { requireUserContext } from "@/lib/auth";
 import { loadOtherSetLinks, loadTccsPublishedVersion, loadTccsRound, loadTccsRounds, tccsPerms } from "@/lib/tccs-workspace-data";
 import { TccsWorkspace, type TccsView } from "@/components/tccs/tccs-workspace";
+import { SetWorkspace } from "@/components/tccs/set-workspace";
+import { loadSetPublishedVersion, loadSetRound, loadSetRounds } from "@/lib/set-workspace-data";
+import type { SetDef } from "@/lib/set-workspace";
 import "./tccs.css";
 
 const VIEWS = new Set(["tieu-chi", "nguy-co", "xep-muc", "quy-tac", "quan-ly"]);
@@ -20,7 +23,12 @@ export async function TccsWorkspacePage({ id, searchParams }: { id: string | nul
   }
   const round = id ? await loadTccsRound(user, id) : null;
   if (id && !round) redirect("/tccs");
-  if (round && !round.isTccs) redirect(`/assessments/${round.id}`);
+  if (round && !round.isTccs) {
+    // Bộ khác (83 TC, 2.0, 48 TC, KSNK): cùng khung màn chấm; bộ ngoài danh sách vẫn về Hồ sơ kỳ.
+    const other = await loadSetRound(user, round.id);
+    if (!other) redirect(`/assessments/${round.id}`);
+    return <SetPage set={other.set} perms={perms} round={other} />;
+  }
   const asked = VIEWS.has(String(searchParams.view)) ? String(searchParams.view) : "tieu-chi";
   // Tab "quan-ly" mở cho mọi người: người không quản lý thấy phần "Kỳ đánh giá" (đổi kỳ, nhập mã kỳ, liên kết), còn phần quản lý kỳ chỉ hiện khi có quyền.
   const view = asked as TccsView;
@@ -33,4 +41,12 @@ export async function TccsWorkspacePage({ id, searchParams }: { id: string | nul
     perms={{ canAssess: perms.canAssess, canManage: perms.canManage, canReview: perms.canReview }}
     rounds={rounds} round={round ? { id: round.id, code: round.code, title: round.title, date: round.date, workflowStatus: round.workflowStatus, cancelled: round.cancelled, evidence: round.evidence, scopeNote: round.scopeNote } : null}
     items={round?.items ?? []} initialView={view} initialStd={std} initialPart={part} publishedVersion={version} departments={round?.departments ?? []} otherSets={otherSets} />;
+}
+
+/** Màn chấm của một bộ ngoài TCCS: có kỳ thì chấm kỳ đó, không có kỳ thì màn Kỳ đánh giá để chọn / mở kỳ. */
+export async function SetPage({ set, perms, round }: { set: SetDef; perms: ReturnType<typeof tccsPerms>; round: Awaited<ReturnType<typeof loadSetRound>> }) {
+  const [rounds, version] = await Promise.all([loadSetRounds(set.code), perms.canManage ? loadSetPublishedVersion(set.code) : Promise.resolve(null)]);
+  return <SetWorkspace set={set} perms={{ canAssess: perms.canAssess, canManage: perms.canManage, canReview: perms.canReview }} rounds={rounds}
+    round={round ? { id: round.id, code: round.code, title: round.title, date: round.date, workflowStatus: round.workflowStatus, cancelled: round.cancelled, scopeNote: round.scopeNote } : null}
+    items={round?.items ?? []} publishedVersion={version} />;
 }
