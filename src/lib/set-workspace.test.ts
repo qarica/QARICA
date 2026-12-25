@@ -53,6 +53,7 @@ describe("màn chấm chung các bộ tiêu chí (anh: các bộ còn lại cũn
 
 import { packTccsItems, unpackTccsItems, withDetail, summarize } from "./tccs-workspace";
 import { loadOtherSetLinks } from "./tccs-workspace-data";
+import { cleanDetailKeys, resolveDetailKeys } from "./tccs-details";
 describe("trang đánh giá tải nhẹ (anh: load chậm, 25/12)", () => {
   const it0 = (code: string, std: string) => ({ id: code, code, name: "n", standardCode: std, standardName: "Tên " + std, part: "PHẦN A", chapter: "CHƯƠNG 1", level: 1, applicable: true, leveled: "", status: "NOT_STARTED", sampleTotal: null, samplePass: null, riskFreq: "", riskConseq: "", riskLevel: "", comment: "", method: "m", evidenceHint: "h", dept: "", deptId: "", naReason: "", supportIds: [], capaId: "", capaCode: "" }) as any;
   it("gói bỏ chữ lặp lại và gợi ý, mở gói ghép lại đúng tên tiêu chuẩn/phần/chương", () => {
@@ -63,23 +64,32 @@ describe("trang đánh giá tải nhẹ (anh: load chậm, 25/12)", () => {
     expect(back[1].code).toBe("1.1.1-02"); expect(back[0].level).toBe(1); expect(back[0].supportIds).toEqual([]);
     expect(back[2].standardName).toBe("Tên 1.1.2"); expect(back[0].chapter).toBe("CHƯƠNG 1");
   });
-  it("trang chỉ gửi số tổng: không kèm tên, ghi chú, khoa; vẫn đếm được ghi chú; chi tiết ghép lại khi tải", () => {
-    const a = { ...it0("1.1.1-01", "1.1.1"), name: "Tên tiêu chí bí", comment: "Ghi chú dài", dept: "Khoa Khám", deptId: "d1", leveled: "FAIL" };
-    const b = { ...it0("1.1.1-02", "1.1.1"), dept: "Khoa Khám", deptId: "d1" };
-    const { items, meta, deptNames } = packTccsItems([a, b]);
+  it("trang chỉ gửi số tổng: không kèm tên, ghi chú, mã CSDL; khoa theo số thứ tự; vẫn đếm được ghi chú", () => {
+    const U = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+    const a = { ...it0("1.1.1-01", "1.1.1"), id: U(1), name: "Tên tiêu chí bí", comment: "Ghi chú dài", dept: "Khoa Khám", deptId: U(90), supportIds: [U(91), U(90)], leveled: "FAIL", riskFreq: "POSSIBLE" };
+    const b = { ...it0("1.1.1-02", "1.1.1"), id: U(2), dept: "Khoa Khám", deptId: U(90), applicable: false, naReason: "Không có khoa" };
+    const { items, meta, depts } = packTccsItems([a, b]);
     const raw = JSON.stringify(items);
-    expect(raw).not.toContain("Tên tiêu chí bí"); expect(raw).not.toContain("Ghi chú dài"); expect(raw).not.toContain("Khoa Khám");
-    expect(deptNames).toEqual({ d1: "Khoa Khám" });
-    const back = unpackTccsItems(items, meta, deptNames);
-    expect(back[0]).toMatchObject({ name: "", comment: "", detail: false, hasNote: true, dept: "Khoa Khám", leveled: "FAIL" });
-    expect(back[1].hasNote).toBe(false);
+    for (const bad of ["Tên tiêu chí bí", "Ghi chú dài", "Khoa Khám", U(1), U(2), U(90), U(91)]) expect(raw).not.toContain(bad);
+    expect(depts).toEqual([[U(90), "Khoa Khám"], [U(91), ""]]);
+    const back = unpackTccsItems(items, meta, depts);
+    expect(back[0]).toMatchObject({ id: "", key: "1.1.1-01", name: "", comment: "", detail: false, hasNote: true, dept: "Khoa Khám", deptId: U(90), supportIds: [U(91), U(90)], leveled: "FAIL", riskFreq: "POSSIBLE", applicable: true });
+    expect(back[1]).toMatchObject({ key: "1.1.1-02", applicable: false, naReason: "Không có khoa", hasNote: false, supportIds: [], status: "NOT_STARTED", sampleTotal: null });
     expect(summarize(back).notes).toBe(1);
-    const full = withDetail(back[0], { name: "Tên tiêu chí bí", comment: "Ghi chú dài", method: "m", evidenceHint: "h" });
-    expect(full).toMatchObject({ name: "Tên tiêu chí bí", comment: "Ghi chú dài", detail: true, hasNote: true });
+    // chưa có mã CSDL thì chưa coi là đã tải (không cho lưu); có chi tiết kèm mã CSDL thì ghép đủ
+    expect(withDetail(back[0], { id: "", name: "x", comment: "", method: "", evidenceHint: "" })).toBe(back[0]);
+    const full = withDetail(back[0], { id: U(1), name: "Tên tiêu chí bí", comment: "Ghi chú dài", method: "m", evidenceHint: "h" });
+    expect(full).toMatchObject({ id: U(1), key: "1.1.1-01", name: "Tên tiêu chí bí", comment: "Ghi chú dài", detail: true, hasNote: true });
     expect(summarize([full, back[1]]).notes).toBe(1);
-    // người dùng xóa hết ghi chú sau khi tải: không còn đếm ghi chú cũ
     expect(summarize([{ ...full, comment: "", hasNote: false }]).notes).toBe(0);
     expect(withDetail(back[1], undefined)).toBe(back[1]);
+  });
+  it("mã tiêu chí trùng trong kỳ thì dòng đó vẫn gửi mã CSDL làm khóa", () => {
+    const U = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+    const { items, meta, depts } = packTccsItems([{ ...it0("1.1.1-01", "1.1.1"), id: U(1) }, { ...it0("1.1.1-01", "1.1.1"), id: U(2) }, { ...it0("1.1.1-02", "1.1.1"), id: U(3) }]);
+    const back = unpackTccsItems(items, meta, depts);
+    expect(back.map((i) => i.key)).toEqual([U(1), U(2), "1.1.1-02"]);
+    expect(back.map((i) => i.id)).toEqual([U(1), U(2), ""]);
   });
   it("nút 4 bộ khác không cần đọc CSDL, trỏ /tccs/bo/<bộ>", async () => {
     const l = await loadOtherSetLinks();
@@ -93,5 +103,27 @@ describe("màn đánh giá co giãn, không tràn ngang", () => {
     expect(css).toContain(".tw-a .tw-main,.tw-a .tw-body>*,.tw-a .tw-split>*,.tw-a .tw-col>*{min-width:0}");
     expect(css).toContain("@media (max-width:1600px){.tw-a .tw-split{grid-template-columns:minmax(0,1fr)}}");
     expect(css).toContain(".tw-a .tw-tabs{flex-wrap:wrap;overflow-x:visible;row-gap:0}");
+  });
+});
+
+describe("đối chiếu khóa tiêu chí về đúng kỳ (route chi tiết)", () => {
+  const U = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+  it("chỉ nhận tiêu chí trong phạm vi kỳ, không phụ thuộc thứ tự hay phiên bản", () => {
+    // cùng mã 1.1.1-01 có ở 2 phiên bản bộ; kỳ chỉ dùng bản U(11). Thứ tự ứng viên đảo ngược vẫn ra đúng.
+    const cands = [{ id: U(10), code: "1.1.1-01" }, { id: U(11), code: "1.1.1-01" }, { id: U(12), code: "1.1.1-02" }, { id: U(20), code: "1.1.1-02" }];
+    const scope = new Set([U(11), U(12)]);
+    for (const list of [cands, [...cands].reverse()]) {
+      const r = resolveDetailKeys(["1.1.1-01", "1.1.1-02", "9.9.9-01"], list, scope);
+      expect(r.get("1.1.1-01")?.id).toBe(U(11)); expect(r.get("1.1.1-02")?.id).toBe(U(12)); expect(r.has("9.9.9-01")).toBe(false);
+    }
+  });
+  it("mã khớp 2 tiêu chí trong phạm vi thì không đoán; mã CSDL ngoài phạm vi bị bỏ", () => {
+    const r = resolveDetailKeys(["1.1.1-01", U(1), U(5)], [{ id: U(1), code: "1.1.1-01" }, { id: U(2), code: "1.1.1-01" }, { id: U(5), code: "x" }], new Set([U(1), U(2)]));
+    expect(r.has("1.1.1-01")).toBe(false); expect(r.get(U(1))?.id).toBe(U(1)); expect(r.has(U(5))).toBe(false);
+  });
+  it("lọc khóa lạ, giới hạn số khóa", () => {
+    const k = cleanDetailKeys(["1.1.1-01", U(1), "a,b", "x'); drop", "", null, "1.1.1-01"], 10);
+    expect(k.keys).toEqual(["1.1.1-01", U(1)]); expect(k.ids).toEqual([U(1)]); expect(k.codes).toEqual(["1.1.1-01"]);
+    expect(cleanDetailKeys(Array.from({ length: 700 }, (_, i) => `1.1.1-${i}`), 600).keys.length).toBe(600);
   });
 });

@@ -74,7 +74,8 @@ export function roundLabelOf(r: { title: string; date: string | null; cancelled?
 export const SENT_STATUS = new Set(["SUBMITTED", "REVIEWED", "FINALIZED", "COMPLETED", "APPROVED"]);
 
 export type TccsItem = {
-  id: string;
+  id: string;              // mã criteria_items trong CSDL; trên trình duyệt chỉ có sau khi tải chi tiết (gửi điểm dùng mã này)
+  key?: string;            // khóa nội bộ trên trình duyệt: mã tiêu chí (duy nhất trong kỳ), hoặc mã CSDL nếu trùng mã tiêu chí
   code: string;            // 1.1.1-01
   name: string;
   standardCode: string;    // 1.1.1
@@ -260,39 +261,67 @@ export const joinNote = (obs: string, fix: string) => (fix.trim() ? `${obs.repla
 
 export type TccsStdMeta = Record<string, [string, string, string]>;
 /** Một dòng tiêu chí gói gọn thành mảng (không lặp tên khóa 2.026 lần); thứ tự cột theo PACK_KEYS. */
-export type TccsPackedRow = (string | number | boolean | null | string[])[];
+export type TccsPackedRow = (string | number | boolean | null | number[])[];
+/** Danh sách khoa gửi một lần: [mã khoa, tên]; dòng tiêu chí chỉ ghi số thứ tự (1 = khoa đầu tiên, 0 = chưa có). */
+export type TccsDeptList = [string, string][];
 const PACK_KEYS = ["id", "code", "standardCode", "level", "applicable", "leveled", "status", "sampleTotal", "samplePass", "riskFreq", "riskConseq", "riskLevel", "hasNote", "deptId", "naReason", "supportIds", "capaId", "capaCode"] as const;
 /**
  * Gói danh sách tiêu chí trước khi gửi xuống trình duyệt: bảng 112 tiêu chuẩn chỉ cần kết quả, mức, phạm vi, nguy cơ để tính số tổng,
- * nên không gửi tên tiêu chí, ghi chú, cách kiểm tra, minh chứng gợi ý (tải theo nhóm khi bấm Chấm điểm, xem loadDetails);
- * tên tiêu chuẩn/phần/chương gom theo tiêu chuẩn, tên khoa gom theo mã khoa; mỗi tiêu chí là một mảng giá trị.
+ * nên không gửi tên tiêu chí, ghi chú, cách kiểm tra, minh chứng gợi ý (tải theo nhóm khi bấm Chấm điểm, xem loadDetails).
+ * Mã CSDL của tiêu chí (chuỗi 36 ký tự, không nén được, chiếm phần lớn dung lượng) cũng không gửi: trình duyệt dùng mã tiêu chí
+ * (vd 1.1.1-01) làm khóa, mã CSDL trả về cùng chi tiết và máy chủ đối chiếu theo đúng kỳ, nên thứ tự tiêu chí đổi cũng không gắn nhầm.
+ * Mã tiêu chí nào trùng trong kỳ (hiện không có) thì vẫn gửi mã CSDL cho dòng đó. Khoa ghi theo số thứ tự trong danh sách khoa.
  */
-export function packTccsItems(items: TccsItem[]): { items: TccsPackedRow[]; meta: TccsStdMeta; deptNames: Record<string, string> } {
+export function packTccsItems(items: TccsItem[]): { items: TccsPackedRow[]; meta: TccsStdMeta; depts: TccsDeptList } {
   const meta: TccsStdMeta = {};
-  const deptNames: Record<string, string> = {};
+  const depts: TccsDeptList = [];
+  const di = new Map<string, number>();
+  const idx = (id: string, name = "") => {
+    if (!id) return 0;
+    let n = di.get(id);
+    if (n === undefined) { depts.push([id, name]); n = depts.length; di.set(id, n); }
+    else if (name && !depts[n - 1][1]) depts[n - 1][1] = name;
+    return n;
+  };
+  const seen = new Map<string, number>();
+  for (const i of items) seen.set(i.code, (seen.get(i.code) ?? 0) + 1);
   const out = items.map((i) => {
     if (!meta[i.standardCode]) meta[i.standardCode] = [i.standardName, i.part, i.chapter];
-    if (i.deptId && i.dept && !deptNames[i.deptId]) deptNames[i.deptId] = i.dept;
-    const r = { ...i, hasNote: i.hasNote ?? !!i.comment.trim() } as unknown as Record<string, unknown>;
-    return PACK_KEYS.map((k) => (r[k] ?? null) as TccsPackedRow[number]);
+    const r = {
+      ...i, id: (seen.get(i.code) ?? 0) > 1 || !i.code ? i.id : null, hasNote: i.hasNote ?? !!i.comment.trim(),
+      deptId: idx(i.deptId || "", i.dept), supportIds: (i.supportIds ?? []).map((x) => idx(x)), capaId: i.capaId || null, capaCode: i.capaCode || null, naReason: i.naReason || null,
+    } as unknown as Record<string, unknown>;
+    const row = PACK_KEYS.map((k) => (r[k] ?? null) as TccsPackedRow[number]);
+    while (row.length && (row[row.length - 1] === null || (Array.isArray(row[row.length - 1]) && !(row[row.length - 1] as number[]).length))) row.pop();
+    return row;
   });
-  return { items: out, meta, deptNames };
+  return { items: out, meta, depts };
 }
-export function unpackTccsItems(rows: TccsPackedRow[], meta: TccsStdMeta | undefined, deptNames?: Record<string, string>): TccsItem[] {
+export function unpackTccsItems(rows: TccsPackedRow[], meta: TccsStdMeta | undefined, depts?: TccsDeptList): TccsItem[] {
+  const dep = (n: unknown) => (typeof n === "number" && n > 0 ? depts?.[n - 1] : undefined);
   return rows.map((row) => {
     const o: Record<string, unknown> = {};
-    PACK_KEYS.forEach((k, n) => { o[k] = row[n]; });
+    PACK_KEYS.forEach((k, n) => { o[k] = row[n] ?? null; });
     const m = meta?.[String(o.standardCode)];
-    const deptId = (o.deptId as string) ?? "";
+    const lead = dep(o.deptId);
+    const id = (o.id as string) || "";
     return {
-      ...o, name: "", comment: "", method: "", evidenceHint: "", detail: false, hasNote: !!o.hasNote,
-      standardName: m?.[0] ?? "", part: m?.[1] ?? "", chapter: m?.[2] ?? "", dept: (deptId && deptNames?.[deptId]) || "",
-      deptId, naReason: (o.naReason as string) ?? "", supportIds: (o.supportIds as string[]) ?? [], capaId: (o.capaId as string) ?? "", capaCode: (o.capaCode as string) ?? "",
+      ...o, id, key: id || String(o.code), name: "", comment: "", method: "", evidenceHint: "", detail: false, hasNote: !!o.hasNote,
+      applicable: o.applicable !== false, leveled: (o.leveled as string) || "", status: (o.status as string) || "NOT_STARTED",
+      sampleTotal: (o.sampleTotal as number | null) ?? null, samplePass: (o.samplePass as number | null) ?? null,
+      riskFreq: (o.riskFreq as string) || "", riskConseq: (o.riskConseq as string) || "", riskLevel: (o.riskLevel as string) || "",
+      standardName: m?.[0] ?? "", part: m?.[1] ?? "", chapter: m?.[2] ?? "", dept: lead?.[1] ?? "", deptId: lead?.[0] ?? "",
+      naReason: (o.naReason as string) ?? "", supportIds: ((o.supportIds as number[] | null) ?? []).map((n) => dep(n)?.[0]).filter((x): x is string => !!x),
+      capaId: (o.capaId as string) ?? "", capaCode: (o.capaCode as string) ?? "",
     } as TccsItem;
   });
 }
+/** Khóa nội bộ của tiêu chí trên trình duyệt (mã tiêu chí, hoặc mã CSDL khi trùng mã). */
+export const itemKey = (i: TccsItem) => i.key || i.id || i.code;
 /** Nội dung chi tiết một tiêu chí, tải khi mở tiêu chuẩn: tên, ghi chú đã lưu của kỳ, cách kiểm tra, minh chứng gợi ý. */
-export type TccsItemDetail = { name: string; comment: string; method: string; evidenceHint: string };
+export type TccsItemDetail = { id: string; name: string; comment: string; method: string; evidenceHint: string };
+/** Ghép chi tiết vào tiêu chí; mã CSDL lấy từ chi tiết (máy chủ đã đối chiếu đúng kỳ). Thiếu mã CSDL thì coi như chưa tải xong. */
 export function withDetail(i: TccsItem, d: TccsItemDetail | undefined): TccsItem {
-  return d ? { ...i, name: d.name, comment: d.comment, method: d.method, evidenceHint: d.evidenceHint, hasNote: !!d.comment.trim(), detail: true } : i;
+  if (!d || !(d.id || i.id)) return i;
+  return { ...i, id: d.id || i.id, name: d.name, comment: d.comment, method: d.method, evidenceHint: d.evidenceHint, hasNote: !!d.comment.trim(), detail: true };
 }
