@@ -51,7 +51,7 @@ describe("màn chấm chung các bộ tiêu chí (anh: các bộ còn lại cũn
   });
 });
 
-import { packTccsItems, unpackTccsItems } from "./tccs-workspace";
+import { packTccsItems, unpackTccsItems, withDetail, summarize } from "./tccs-workspace";
 import { loadOtherSetLinks } from "./tccs-workspace-data";
 describe("trang đánh giá tải nhẹ (anh: load chậm, 25/12)", () => {
   const it0 = (code: string, std: string) => ({ id: code, code, name: "n", standardCode: std, standardName: "Tên " + std, part: "PHẦN A", chapter: "CHƯƠNG 1", level: 1, applicable: true, leveled: "", status: "NOT_STARTED", sampleTotal: null, samplePass: null, riskFreq: "", riskConseq: "", riskLevel: "", comment: "", method: "m", evidenceHint: "h", dept: "", deptId: "", naReason: "", supportIds: [], capaId: "", capaCode: "" }) as any;
@@ -62,6 +62,24 @@ describe("trang đánh giá tải nhẹ (anh: load chậm, 25/12)", () => {
     const back = unpackTccsItems(items, meta);
     expect(back[1].code).toBe("1.1.1-02"); expect(back[0].level).toBe(1); expect(back[0].supportIds).toEqual([]);
     expect(back[2].standardName).toBe("Tên 1.1.2"); expect(back[0].chapter).toBe("CHƯƠNG 1");
+  });
+  it("trang chỉ gửi số tổng: không kèm tên, ghi chú, khoa; vẫn đếm được ghi chú; chi tiết ghép lại khi tải", () => {
+    const a = { ...it0("1.1.1-01", "1.1.1"), name: "Tên tiêu chí bí", comment: "Ghi chú dài", dept: "Khoa Khám", deptId: "d1", leveled: "FAIL" };
+    const b = { ...it0("1.1.1-02", "1.1.1"), dept: "Khoa Khám", deptId: "d1" };
+    const { items, meta, deptNames } = packTccsItems([a, b]);
+    const raw = JSON.stringify(items);
+    expect(raw).not.toContain("Tên tiêu chí bí"); expect(raw).not.toContain("Ghi chú dài"); expect(raw).not.toContain("Khoa Khám");
+    expect(deptNames).toEqual({ d1: "Khoa Khám" });
+    const back = unpackTccsItems(items, meta, deptNames);
+    expect(back[0]).toMatchObject({ name: "", comment: "", detail: false, hasNote: true, dept: "Khoa Khám", leveled: "FAIL" });
+    expect(back[1].hasNote).toBe(false);
+    expect(summarize(back).notes).toBe(1);
+    const full = withDetail(back[0], { name: "Tên tiêu chí bí", comment: "Ghi chú dài", method: "m", evidenceHint: "h" });
+    expect(full).toMatchObject({ name: "Tên tiêu chí bí", comment: "Ghi chú dài", detail: true, hasNote: true });
+    expect(summarize([full, back[1]]).notes).toBe(1);
+    // người dùng xóa hết ghi chú sau khi tải: không còn đếm ghi chú cũ
+    expect(summarize([{ ...full, comment: "", hasNote: false }]).notes).toBe(0);
+    expect(withDetail(back[1], undefined)).toBe(back[1]);
   });
   it("nút 4 bộ khác không cần đọc CSDL, trỏ /tccs/bo/<bộ>", async () => {
     const l = await loadOtherSetLinks();

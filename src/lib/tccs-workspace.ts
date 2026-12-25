@@ -99,6 +99,8 @@ export type TccsItem = {
   supportIds?: string[];   // id các khoa hỗ trợ của dòng phạm vi
   capaId?: string;         // CAPA đã tạo từ tiêu chí này (nếu có)
   capaCode?: string;
+  hasNote?: boolean;       // có ghi chú (bản nhẹ gửi khi mở trang không kèm nội dung ghi chú)
+  detail?: boolean;        // đã tải tên tiêu chí + ghi chú + gợi ý (khi mở tiêu chuẩn)
 };
 
 export type ItemResult = "PASS" | "FAIL" | "NA" | null;
@@ -152,7 +154,7 @@ export function standardsOf(items: TccsItem[]): TccsStandard[] {
     }
     const r = itemResult(i);
     add(s.all, r); add(s.lv[i.level], r);
-    if (i.comment.trim()) s.notes++;
+    if (i.comment.trim() || (!i.detail && i.hasNote)) s.notes++;
     if (r !== "NA") { s.applicable++; if (SENT_STATUS.has(i.status)) s.sent++; }
   }
   for (const s of m.values()) {
@@ -224,7 +226,7 @@ export type TccsSummary = {
 export function summarize(items: TccsItem[], stds = standardsOf(items), groups = groupsOf(stds)): TccsSummary {
   const all = tally0(); const lv = { 1: tally0(), 2: tally0(), 3: tally0() } as Record<1 | 2 | 3, LvTally>; const lv12 = tally0();
   let notes = 0;
-  for (const i of items) { const r = itemResult(i); add(all, r); add(lv[i.level], r); if (i.level !== 3) add(lv12, r); if (i.comment.trim()) notes++; }
+  for (const i of items) { const r = itemResult(i); add(all, r); add(lv[i.level], r); if (i.level !== 3) add(lv12, r); if (i.comment.trim() || (!i.detail && i.hasNote)) notes++; }
   const risk = riskMatrixCounts(toDashRows(items));
   let veryHigh = 0, high = 0, medium = 0, low = 0;
   for (const f of TCCS_FREQS) for (const c of TCCS_CONSEQS) { const n = risk.cells[`${f}|${c}`] ?? 0; const l = riskLevel(f, c); if (l === "VERY_HIGH") veryHigh += n; else if (l === "HIGH") high += n; else if (l === "MEDIUM") medium += n; else low += n; }
@@ -259,28 +261,38 @@ export const joinNote = (obs: string, fix: string) => (fix.trim() ? `${obs.repla
 export type TccsStdMeta = Record<string, [string, string, string]>;
 /** Một dòng tiêu chí gói gọn thành mảng (không lặp tên khóa 2.026 lần); thứ tự cột theo PACK_KEYS. */
 export type TccsPackedRow = (string | number | boolean | null | string[])[];
-const PACK_KEYS = ["id", "code", "name", "standardCode", "level", "applicable", "leveled", "status", "sampleTotal", "samplePass", "riskFreq", "riskConseq", "riskLevel", "comment", "dept", "deptId", "naReason", "supportIds", "capaId", "capaCode"] as const;
+const PACK_KEYS = ["id", "code", "standardCode", "level", "applicable", "leveled", "status", "sampleTotal", "samplePass", "riskFreq", "riskConseq", "riskLevel", "hasNote", "deptId", "naReason", "supportIds", "capaId", "capaCode"] as const;
 /**
- * Gói danh sách tiêu chí trước khi gửi xuống trình duyệt: tên tiêu chuẩn/phần/chương gom theo tiêu chuẩn,
- * cách kiểm tra/minh chứng gợi ý bỏ ra (tải riêng khi mở tiêu chuẩn), mỗi tiêu chí là một mảng giá trị.
+ * Gói danh sách tiêu chí trước khi gửi xuống trình duyệt: bảng 112 tiêu chuẩn chỉ cần kết quả, mức, phạm vi, nguy cơ để tính số tổng,
+ * nên không gửi tên tiêu chí, ghi chú, cách kiểm tra, minh chứng gợi ý (tải theo nhóm khi bấm Chấm điểm, xem loadDetails);
+ * tên tiêu chuẩn/phần/chương gom theo tiêu chuẩn, tên khoa gom theo mã khoa; mỗi tiêu chí là một mảng giá trị.
  */
-export function packTccsItems(items: TccsItem[]): { items: TccsPackedRow[]; meta: TccsStdMeta } {
+export function packTccsItems(items: TccsItem[]): { items: TccsPackedRow[]; meta: TccsStdMeta; deptNames: Record<string, string> } {
   const meta: TccsStdMeta = {};
+  const deptNames: Record<string, string> = {};
   const out = items.map((i) => {
     if (!meta[i.standardCode]) meta[i.standardCode] = [i.standardName, i.part, i.chapter];
-    const r = i as unknown as Record<string, unknown>;
+    if (i.deptId && i.dept && !deptNames[i.deptId]) deptNames[i.deptId] = i.dept;
+    const r = { ...i, hasNote: i.hasNote ?? !!i.comment.trim() } as unknown as Record<string, unknown>;
     return PACK_KEYS.map((k) => (r[k] ?? null) as TccsPackedRow[number]);
   });
-  return { items: out, meta };
+  return { items: out, meta, deptNames };
 }
-export function unpackTccsItems(rows: TccsPackedRow[], meta: TccsStdMeta | undefined): TccsItem[] {
+export function unpackTccsItems(rows: TccsPackedRow[], meta: TccsStdMeta | undefined, deptNames?: Record<string, string>): TccsItem[] {
   return rows.map((row) => {
     const o: Record<string, unknown> = {};
     PACK_KEYS.forEach((k, n) => { o[k] = row[n]; });
     const m = meta?.[String(o.standardCode)];
+    const deptId = (o.deptId as string) ?? "";
     return {
-      ...o, standardName: m?.[0] ?? "", part: m?.[1] ?? "", chapter: m?.[2] ?? "", method: "", evidenceHint: "",
-      deptId: (o.deptId as string) ?? "", naReason: (o.naReason as string) ?? "", supportIds: (o.supportIds as string[]) ?? [], capaId: (o.capaId as string) ?? "", capaCode: (o.capaCode as string) ?? "",
+      ...o, name: "", comment: "", method: "", evidenceHint: "", detail: false, hasNote: !!o.hasNote,
+      standardName: m?.[0] ?? "", part: m?.[1] ?? "", chapter: m?.[2] ?? "", dept: (deptId && deptNames?.[deptId]) || "",
+      deptId, naReason: (o.naReason as string) ?? "", supportIds: (o.supportIds as string[]) ?? [], capaId: (o.capaId as string) ?? "", capaCode: (o.capaCode as string) ?? "",
     } as TccsItem;
   });
+}
+/** Nội dung chi tiết một tiêu chí, tải khi mở tiêu chuẩn: tên, ghi chú đã lưu của kỳ, cách kiểm tra, minh chứng gợi ý. */
+export type TccsItemDetail = { name: string; comment: string; method: string; evidenceHint: string };
+export function withDetail(i: TccsItem, d: TccsItemDetail | undefined): TccsItem {
+  return d ? { ...i, name: d.name, comment: d.comment, method: d.method, evidenceHint: d.evidenceHint, hasNote: !!d.comment.trim(), detail: true } : i;
 }

@@ -61,7 +61,7 @@ export async function loadTccsPublishedVersion(): Promise<string | null> {
   return (v?.[0] as any)?.id ?? null;
 }
 
-const CRIT_COLS = "id,code,title,sequence_no,item_type,maturity_level,standard_code,standard_name,part_name,chapter_name";
+const CRIT_COLS = "id,code,sequence_no,item_type,maturity_level,standard_code,standard_name,part_name,chapter_name";
 
 export type TccsRoundData = {
   id: string; code: string; title: string; date: string | null; workflowStatus: string; cancelled: boolean; isTccs: boolean;
@@ -134,12 +134,12 @@ export async function loadTccsRound(user: UserContext, recordId: string): Promis
     const s: any = savedMap.get(c.id) ?? {};
     const lv = String(s.leveled_result || "").toUpperCase();
     items.push({
-      id: c.id, code: String(c.code || ""), name: String(c.title || ""), standardCode: String(c.standard_code), standardName: String(c.standard_name || ""),
+      id: c.id, code: String(c.code || ""), name: "", standardCode: String(c.standard_code), standardName: String(c.standard_name || ""),
       part: String(c.part_name || ""), chapter: String(c.chapter_name || ""), level: lvl as 1 | 2 | 3,
       applicable: String(sc.applicability_status || "APPLICABLE") !== "NOT_APPLICABLE",
       leveled: (["PASS", "FAIL", "NA"].includes(lv) ? lv : "") as TccsItem["leveled"], status: String(s.workflow_status || "NOT_STARTED"),
       sampleTotal: s.sample_total ?? null, samplePass: s.sample_pass ?? null, riskFreq: String(s.risk_frequency || ""), riskConseq: String(s.risk_consequence || ""), riskLevel: String(s.risk_level || ""),
-      comment: String(s.note || ""), method: "", evidenceHint: "", dept: sc.lead_department_id ? (deptMap.get(sc.lead_department_id) || "") : "", deptId: sc.lead_department_id || "", naReason: String(sc.not_applicable_reason || ""),
+      comment: "", hasNote: !!String(s.note || "").trim(), method: "", evidenceHint: "", dept: sc.lead_department_id ? (deptMap.get(sc.lead_department_id) || "") : "", deptId: sc.lead_department_id || "", naReason: String(sc.not_applicable_reason || ""),
       supportIds: Array.isArray(sc.support_department_ids) ? sc.support_department_ids.map(String) : [], capaId: capaByItem.get(c.id)?.id || "", capaCode: capaByItem.get(c.id)?.code || "",
     });
   }
