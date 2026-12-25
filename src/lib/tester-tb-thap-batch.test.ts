@@ -23,8 +23,8 @@ describe("Tester TB/Thấp batch", () => {
 
   it("CAPA's RCA and effectiveness-review forms disable submit until their own required fields are filled, not just the server", () => {
     const source = read("src/components/capa-workflow-client.tsx");
-    expect(source).toContain('disabled={busy||!conclusion.trim()}>Lưu/hoàn tất RCA');
-    expect(source).toContain('disabled={busy||!evalMethod.trim()||!target.trim()||!actual.trim()}>Lưu đánh giá hiệu lực');
+    expect(source).toContain('disabled={busy||refreshing||!conclusion.trim()}>Lưu/hoàn tất RCA');
+    expect(source).toContain('disabled={busy||refreshing||!evalMethod.trim()||!target.trim()||!actual.trim()}>Lưu đánh giá hiệu lực');
   });
 
   it("\"Việc của tôi\" resyncs periodically and when the tab becomes visible again, not only once on mount", () => {

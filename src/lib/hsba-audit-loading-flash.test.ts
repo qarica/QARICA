@@ -24,3 +24,12 @@ describe("Audit lâm sàng: sau khi lưu", () => {
     expect(overview.match(/router\.refresh\(\)/g)?.length).toBe(2);
   });
 });
+
+describe("CAPA: chờ trang cập nhật sau mỗi bước", () => {
+  const capa = readFileSync("src/components/capa-workflow-client.tsx", "utf8");
+  it("khóa nút và báo đang cập nhật trong lúc trang làm mới", () => {
+    expect(capa).toContain("startRefresh(()=>router.refresh())");
+    expect(capa).toContain('refreshing?" Đang cập nhật trang...":""');
+    expect(capa).not.toMatch(/disabled=\{busy(?!\|\|refreshing)/);
+  });
+});

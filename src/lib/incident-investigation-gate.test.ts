@@ -19,6 +19,6 @@ describe("hoàn tất điều tra sự cố", () => {
 
   it("người tạo CAPA thấy nút phê duyệt bị khóa kèm lý do", () => {
     const client = readFileSync("src/components/capa-workflow-client.tsx", "utf8");
-    expect(client).toContain("disabled={busy||isCreator}");
+    expect(client).toContain("disabled={busy||refreshing||isCreator}");
   });
 });
