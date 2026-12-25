@@ -13,3 +13,11 @@ describe("Màn hình quy trình khóa nút trong lúc trang đang cập nhật",
     });
   }
 });
+
+describe("Tổng quan: thẻ Tình trạng CAPA đếm cả CAPA đã đóng", () => {
+  it("nhóm Đã hiệu lực / đóng gồm EFFECTIVE và CLOSED", () => {
+    const s = readFileSync("src/app/(app)/dashboard/page.tsx", "utf8");
+    expect(s).toContain('DONE: capas.filter((x: any) => ["EFFECTIVE", "CLOSED"]');
+    expect(s).toContain("Đã hiệu lực / đóng");
+  });
+});

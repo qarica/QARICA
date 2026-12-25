@@ -177,7 +177,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const capas = (capasRes.data ?? []) as any[];
   const capaOverdue = capas.filter((x: any) => !["CLOSED", "CANCELLED", "EFFECTIVE"].includes(String(x.workflow_status)) && x.effectiveness_due_date && x.effectiveness_due_date < today);
   const capaOverdueLastMonth = capas.filter((x: any) => x.effectiveness_due_date && x.effectiveness_due_date < prevMonth + "-28").length;
-  const capaByStatus = { DONE: capas.filter((x: any) => x.workflow_status === "EFFECTIVE").length, IN_PROGRESS: capas.filter((x: any) => ["IN_PROGRESS", "EFFECTIVENESS_REVIEW"].includes(String(x.workflow_status))).length, OVERDUE: capaOverdue.length, NOT_STARTED: capas.filter((x: any) => x.workflow_status === "DRAFT").length };
+  const capaByStatus = { DONE: capas.filter((x: any) => ["EFFECTIVE", "CLOSED"].includes(String(x.workflow_status))).length, IN_PROGRESS: capas.filter((x: any) => ["ROOT_CAUSE_ANALYSIS", "IN_PROGRESS", "EFFECTIVENESS_REVIEW"].includes(String(x.workflow_status))).length, OVERDUE: capaOverdue.length, NOT_STARTED: capas.filter((x: any) => ["DRAFT", "PENDING_APPROVAL"].includes(String(x.workflow_status))).length };
 
   const risks = (risksRes.data ?? []) as any[];
   const riskIds = risks.map((x: any) => x.id);
@@ -390,7 +390,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <div className="capa-stat-row">
           <div className="capa-stat"><span className="capa-stat-icon" style={{background:"#dbeafe",color:"#1d4ed8"}}><Icon name="folder-check" size={16}/></span><strong>{capaByStatus.NOT_STARTED}</strong><span>Chưa bắt đầu</span></div>
           <div className="capa-stat"><span className="capa-stat-icon" style={{background:"#fef3c7",color:"#b45309"}}><Icon name="workflow" size={16}/></span><strong>{capaByStatus.IN_PROGRESS}</strong><span>Đang triển khai</span></div>
-          <div className="capa-stat"><span className="capa-stat-icon" style={{background:"#dcfce7",color:"#16a34a"}}><Icon name="badge-check" size={16}/></span><strong>{capaByStatus.DONE}</strong><span>Đã hiệu lực</span></div>
+          <div className="capa-stat"><span className="capa-stat-icon" style={{background:"#dcfce7",color:"#16a34a"}}><Icon name="badge-check" size={16}/></span><strong>{capaByStatus.DONE}</strong><span>Đã hiệu lực / đóng</span></div>
           <div className="capa-stat"><span className="capa-stat-icon" style={{background:"#fee2e2",color:"#dc2626"}}><Icon name="triangle-alert" size={16}/></span><strong>{capaByStatus.OVERDUE}</strong><span>Quá hạn</span></div>
         </div>
       </article>
