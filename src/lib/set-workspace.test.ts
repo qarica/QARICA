@@ -50,3 +50,30 @@ describe("màn chấm chung các bộ tiêu chí (anh: các bộ còn lại cũn
     expect(readFileSync("src/components/tccs/set-workspace.tsx", "utf8")).toContain("/api/assessments/${round.id}/criteria");
   });
 });
+
+import { packTccsItems, unpackTccsItems } from "./tccs-workspace";
+import { loadOtherSetLinks } from "./tccs-workspace-data";
+describe("trang đánh giá tải nhẹ (anh: load chậm, 25/12)", () => {
+  const it0 = (code: string, std: string) => ({ id: code, code, name: "n", standardCode: std, standardName: "Tên " + std, part: "PHẦN A", chapter: "CHƯƠNG 1", level: 1, applicable: true, leveled: "", status: "NOT_STARTED", sampleTotal: null, samplePass: null, riskFreq: "", riskConseq: "", riskLevel: "", comment: "", method: "m", evidenceHint: "h", dept: "", deptId: "", naReason: "", supportIds: [], capaId: "", capaCode: "" }) as any;
+  it("gói bỏ chữ lặp lại và gợi ý, mở gói ghép lại đúng tên tiêu chuẩn/phần/chương", () => {
+    const { items, meta } = packTccsItems([it0("1.1.1-01", "1.1.1"), it0("1.1.1-02", "1.1.1"), it0("1.1.2-01", "1.1.2")]);
+    expect(Object.keys(meta)).toEqual(["1.1.1", "1.1.2"]);
+    expect(items.every((i) => !i.standardName && !i.part && !i.method && !i.evidenceHint)).toBe(true);
+    const back = unpackTccsItems(items, meta);
+    expect(back[2].standardName).toBe("Tên 1.1.2"); expect(back[0].chapter).toBe("CHƯƠNG 1");
+  });
+  it("nút 4 bộ khác không cần đọc CSDL, trỏ /tccs/bo/<bộ>", async () => {
+    const l = await loadOtherSetLinks();
+    expect(l.map((x) => x.href)).toEqual(["/tccs/bo/83tc", "/tccs/bo/bv20", "/tccs/bo/48tc", "/tccs/bo/ksnk-lao"]);
+  });
+});
+
+import { readFileSync } from "node:fs";
+describe("màn đánh giá co giãn, không tràn ngang", () => {
+  it("cột lưới co được (min-width:0) và một cột khi hẹp", () => {
+    const css = readFileSync("src/app/(app)/tccs/tccs.css", "utf8");
+    expect(css).toContain(".tw-a .tw-main,.tw-a .tw-body>*,.tw-a .tw-split>*,.tw-a .tw-col>*{min-width:0}");
+    expect(css).toContain("@media (max-width:1600px){.tw-a .tw-split{grid-template-columns:minmax(0,1fr)}}");
+    expect(css).toContain(".tw-a .tw-tabs{flex-wrap:wrap;overflow-x:visible;row-gap:0}");
+  });
+});

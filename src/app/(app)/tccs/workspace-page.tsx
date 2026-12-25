@@ -5,6 +5,7 @@ import { TccsWorkspace, type TccsView } from "@/components/tccs/tccs-workspace";
 import { SetWorkspace } from "@/components/tccs/set-workspace";
 import { loadSetPublishedVersion, loadSetRound, loadSetRounds } from "@/lib/set-workspace-data";
 import type { SetDef } from "@/lib/set-workspace";
+import { packTccsItems } from "@/lib/tccs-workspace";
 import "./tccs.css";
 
 const VIEWS = new Set(["tieu-chi", "nguy-co", "xep-muc", "quy-tac", "quan-ly"]);
@@ -15,13 +16,14 @@ export async function TccsWorkspacePage({ id, searchParams }: { id: string | nul
   const { user, organization } = await requireUserContext();
   const perms = tccsPerms(user);
   if (!perms.canView) redirect("/");
-  const [rounds, version, otherSets] = await Promise.all([loadTccsRounds(), perms.canManage ? loadTccsPublishedVersion() : Promise.resolve(null), loadOtherSetLinks()]);
+  // Nạp kỳ đang mở song song với danh sách kỳ / bộ khác (trước đây chờ xong danh sách mới nạp kỳ).
+  const roundP = id ? loadTccsRound(user, id) : Promise.resolve(null);
+  const [rounds, version, otherSets, round] = await Promise.all([loadTccsRounds(), perms.canManage ? loadTccsPublishedVersion() : Promise.resolve(null), loadOtherSetLinks(), roundP]);
   if (!id) {
     // Vào thẳng kỳ đang chạy mới nhất; không có thì kỳ chưa hủy mới nhất; không có nữa thì màn trống để mở kỳ.
     const live = rounds.find((r) => !r.cancelled && r.status === "IN_PROGRESS") ?? rounds.find((r) => !r.cancelled);
     if (live) redirect(`/tccs/${live.id}`);
   }
-  const round = id ? await loadTccsRound(user, id) : null;
   if (id && !round) redirect("/tccs");
   if (round && !round.isTccs) {
     // Bộ khác (83 TC, 2.0, 48 TC, KSNK): cùng khung màn chấm; bộ ngoài danh sách vẫn về Hồ sơ kỳ.
@@ -34,13 +36,15 @@ export async function TccsWorkspacePage({ id, searchParams }: { id: string | nul
   const view = asked as TccsView;
   const part = /^[A-Z]$/.test(String(searchParams.phan || "")) ? String(searchParams.phan) : "";
   const std = /^\d+(\.\d+){2}$/.test(String(searchParams.tc || "")) ? String(searchParams.tc) : "";
+  // Gói gọn trước khi gửi xuống trình duyệt (bỏ chữ lặp lại, cách kiểm tra/minh chứng gợi ý tải riêng khi mở tiêu chuẩn).
+  const packed = packTccsItems(round?.items ?? []);
   const hospital = (organization?.name || "Bệnh viện").toUpperCase();
   // Phương án A: tiêu đề, chọn Bộ/Kỳ và thao tác kỳ nằm ngay trong màn (TccsWorkspace), 2 hàng, không chồng thêm tiêu đề trang.
   return <TccsWorkspace
     hospital={hospital} userName={user.fullName || user.email || "Người dùng"} userTitle={user.jobTitle || user.roleNames[0] || "Thành viên đoàn đánh giá"}
     perms={{ canAssess: perms.canAssess, canManage: perms.canManage, canReview: perms.canReview }}
     rounds={rounds} round={round ? { id: round.id, code: round.code, title: round.title, date: round.date, workflowStatus: round.workflowStatus, cancelled: round.cancelled, evidence: round.evidence, scopeNote: round.scopeNote } : null}
-    items={round?.items ?? []} initialView={view} initialStd={std} initialPart={part} publishedVersion={version} departments={round?.departments ?? []} otherSets={otherSets} />;
+    items={packed.items} stdMeta={packed.meta} initialView={view} initialStd={std} initialPart={part} publishedVersion={version} departments={round?.departments ?? []} otherSets={otherSets} />;
 }
 
 /** Màn chấm của một bộ ngoài TCCS: có kỳ thì chấm kỳ đó, không có kỳ thì màn Kỳ đánh giá để chọn / mở kỳ. */

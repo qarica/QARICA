@@ -12,7 +12,7 @@ import {
   CONSEQ_LABEL, CONSEQ_SHORT, FREQ_LABEL, FREQ_SHORT, LEVEL_NAME, RISK_NAME, SENT_STATUS, STD_STATUS_LABEL, TCCS_CONSEQS, TCCS_FREQS,
   chapterInfo, chaptersOf, groupName, groupOf, groupsOf, isRuleDeviation, itemResult, num, partsOf, pct1, rateOf, riskOf, standardsOf, summarize, tierRows,
   splitNote, joinNote, type TccsItem, type TccsStandard, type StdStatus,
-  TCCS_DEFAULT_NOT_APPLICABLE, roundLabelOf, vnDate,
+  TCCS_DEFAULT_NOT_APPLICABLE, roundLabelOf, vnDate, unpackTccsItems, type TccsStdMeta,
 } from "@/lib/tccs-workspace";
 import { DEFAULT_THRESHOLDS, TIER_LABEL } from "@/lib/leveled-ranking";
 
@@ -29,15 +29,16 @@ const stdPill = (s: StdStatus) => (s === "DONE" ? "ok" : s === "HAS_FAIL" ? "bad
 export function TccsWorkspace(props: {
   hospital: string; userName: string; userTitle: string;
   perms: { canAssess: boolean; canManage: boolean; canReview: boolean };
-  rounds: RoundOpt[]; round: RoundInfo | null; items: TccsItem[];
+  rounds: RoundOpt[]; round: RoundInfo | null; items: TccsItem[]; stdMeta?: TccsStdMeta;
   initialView: TccsView; initialStd: string; initialPart: string; publishedVersion: string | null;
   departments?: Dept[];
   otherSets?: { code: string; label: string; href: string; rounds: number }[];
 }) {
   const router = useRouter();
   const { round, perms } = props;
-  const [items, setItems] = useState<TccsItem[]>(props.items);
-  useEffect(() => { setItems(props.items); setDirty(new Set()); }, [props.items]);
+  const fullItems = useMemo(() => unpackTccsItems(props.items, props.stdMeta), [props.items, props.stdMeta]);
+  const [items, setItems] = useState<TccsItem[]>(fullItems);
+  useEffect(() => { setItems(fullItems); setDirty(new Set()); }, [fullItems]);
   const [view, setView] = useState<TccsView>(props.initialView);
   const [std, setStd] = useState(props.initialStd);
   const [part, setPart] = useState(props.initialPart);
@@ -377,6 +378,18 @@ function ScoringView({ round, items, setItems, stds, std, setStd, editable, dirt
   const stdItems = items.filter((i) => i.standardCode === std);
   const [q, setQ] = useState(""); const [lv, setLv] = useState(""); const [res, setRes] = useState("");
   const [open, setOpen] = useState<Set<string>>(() => new Set(stdItems.filter((i) => i.leveled === "FAIL").map((i) => i.id)));
+  // Cách kiểm tra & minh chứng gợi ý không gửi kèm khi mở trang (cho nhẹ); tải riêng cho tiêu chuẩn đang chấm.
+  const [hints, setHints] = useState<Record<string, { method: string; evidenceHint: string }>>({});
+  const missingIds = stdItems.filter((i) => !(i.id in hints)).map((i) => i.id).join(",");
+  useEffect(() => {
+    if (!missingIds) return;
+    let stop = false;
+    fetch(`/api/assessments/${round.id}/hints?ids=${missingIds}`).then((r) => (r.ok ? r.json() : null)).then((j) => {
+      if (stop || !j?.hints) return;
+      setHints((h) => { const n = { ...h }; for (const id of missingIds.split(",")) n[id] = j.hints[id] ?? { method: "", evidenceHint: "" }; return n; });
+    }).catch(() => undefined);
+    return () => { stop = true; };
+  }, [missingIds, round.id]);
   const [busy, setBusy] = useState(false); const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
   const shown = stdItems.filter((i) => (!lv || String(i.level) === lv) && (!res || (res === "PENDING" ? !itemResult(i) : itemResult(i) === res)) && (!q.trim() || `${i.code} ${i.name}`.toLocaleLowerCase("vi").includes(q.trim().toLocaleLowerCase("vi"))));
 
@@ -467,7 +480,7 @@ function ScoringView({ round, items, setItems, stds, std, setStd, editable, dirt
             {editable ? <button className="tw-btn ok" onClick={quickPassL1}><CheckCheck size={16} />Đạt nhanh Mức 1</button> : null}
           </div>
         </section>
-        {shown.map((i) => <ItemCard key={i.id} i={i} open={open.has(i.id)} toggle={() => setOpen((o) => { const n = new Set(o); if (n.has(i.id)) n.delete(i.id); else n.add(i.id); return n; })} editable={editable && i.applicable} dirty={dirty.has(i.id)} setResult={setResult} patch={patch} onCapa={onCapa} roundId={round.id} canCapa={canCapa} />)}
+        {shown.map((i) => <ItemCard key={i.id} i={hints[i.id] ? { ...i, ...hints[i.id] } : i} open={open.has(i.id)} toggle={() => setOpen((o) => { const n = new Set(o); if (n.has(i.id)) n.delete(i.id); else n.add(i.id); return n; })} editable={editable && i.applicable} dirty={dirty.has(i.id)} setResult={setResult} patch={patch} onCapa={onCapa} roundId={round.id} canCapa={canCapa} />)}
         {!shown.length ? <div className="tw-card tw-empty">Không có tiêu chí nào khớp bộ lọc.</div> : null}
         <div className="tw-foot">
           <button className="tw-btn" disabled={idx <= 0} onClick={() => setStd(stds[idx - 1].code)}><ChevronLeft size={16} />Tiêu chuẩn trước</button>
