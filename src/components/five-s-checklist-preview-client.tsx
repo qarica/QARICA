@@ -33,7 +33,7 @@ const radioStyle = {
   padding: 0,
   margin: 0,
   cursor: "pointer",
-  accentColor: "#0b8f87",
+  accentColor: "#1D4ED8",
 } as const;
 
 export function FiveSChecklistPreviewClient({

@@ -498,9 +498,11 @@ export function IncomingDocumentsClient({
             ))}
           </div>
         ) : null}
-        <input className="input doc-search" aria-label="Tìm công văn" placeholder="Tìm trích yếu, số văn bản, cơ quan..." value={query} onChange={(e) => setQuery(e.target.value)} />
-        <div className="doc-export-bar">
-          <button type="button" className="button secondary small" disabled={!filteredDocuments.length} onClick={exportExcel}>Xuất Excel</button>
+        <div className="doc-search-row">
+          <input className="input doc-search" aria-label="Tìm công văn" placeholder="Tìm trích yếu, số văn bản, cơ quan..." value={query} onChange={(e) => setQuery(e.target.value)} />
+          <div className="doc-export-bar">
+            <button type="button" className="button secondary small" disabled={!filteredDocuments.length} onClick={exportExcel}>Xuất Excel</button>
+          </div>
         </div>
         <div className="doc-list">
           {filteredDocuments.length ? <p className="result-count" role="status"><strong>{filteredDocuments.length.toLocaleString("vi-VN")}</strong> công văn</p> : null}
