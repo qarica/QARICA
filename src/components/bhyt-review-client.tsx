@@ -472,7 +472,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   ] : [
     { label: "Ca chưa xử lý", value: summary.open },
     { label: "Nguy cơ cao chưa xử lý", value: summary.high_open },
-    { label: "Tiền nguy cơ (chưa xử lý)", value: money(summary.amount_open) },
+    { label: "Tiền chính thức chưa xử lý", value: money(summary.amount_open) },
     { label: "Xuất toán đã duyệt", value: money(batches.reduce((n, b) => n + (b.refund_approved_at ? Number(b.refund_approved_amount ?? 0) : 0), 0)) },
   ]) : [];
 
@@ -496,7 +496,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       {tab === "lookup" ? <BhytLookupPanel /> : null}
       {tab === "topics" && !deptView ? <BhytTopicsPanel canManage={canManage} /> : null}
       {tab === "dashboard" && !deptView ? <><div className="tc-kpis">{kpis.map((k) => <div className="tc-kpi" key={k.label}><span>{k.label}</span><strong>{k.value}</strong></div>)}</div><p className="tiny muted">Số chung toàn viện, không đổi theo bộ lọc. Xuất toán đã duyệt là tổng tiền các dòng “Đồng ý xuất toán” của những lô đã duyệt.</p></> : null}
-      {tab === "dashboard" ? <BhytDashboardPanel quarters={quarterOptions()} deptName={deptName} onOpenDoctor={(code) => { setStaff(code); setTab("ledger"); }} onOpenDepartment={(id) => { setDept(id); setTab("ledger"); }} /> : null}
+      {tab === "dashboard" ? <BhytDashboardPanel quarters={quarterOptions()} deptName={deptName} onOpenDoctor={(code) => { setStaff(code); setTab("ledger"); }} onOpenDepartment={(id) => { setDept(id); setTab("ledger"); }} ruleLabel={ruleLabel} /> : null}
       {(tab === "report" || tab === "dashboard") && !deptView ? <BhytReportPanel quarters={quarterOptions()} deptName={deptName} ruleLabel={ruleLabel} /> : null}
       {(tab === "rules" || tab === "config") && msg ? <div className={`alert ${msg.tone}`}>{msg.text}</div> : null}
       {canManage && tab === "config" ? (
