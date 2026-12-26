@@ -39,8 +39,10 @@ describe("đầu trang gọn 25/12", () => {
 });
 
 describe("logo chữ Q xanh dương dùng tên file mới để máy đã lưu logo cá tải lại", () => {
-  it("thanh bên, thanh trên, đăng nhập dùng qarica-q-xanh.svg", () => {
-    expect(readFileSync("src/components/app-shell.tsx", "utf8")).toContain("/brand/qarica-q-xanh.svg");
+  // 26/12/2026 anh: "Cập nhật logo mới tất cả" -> thanh bên, thanh trên cũng dùng logo chữ Q dải lụa.
+  it("thanh bên, thanh trên, đăng nhập dùng logo chữ Q dải lụa", () => {
+    expect(readFileSync("src/components/app-shell.tsx", "utf8")).not.toContain("/brand/qarica-q-xanh.svg");
+    expect(readFileSync("src/components/app-shell.tsx", "utf8")).toContain("/brand/qarica-q-song.png");
     // 26/12/2026 anh chọn logo chữ Q dải lụa cho màn đăng nhập và màn chờ ("Lấy cái này").
     for (const f of ["src/components/login-form.tsx", "src/components/water-mark.tsx"]) {
       expect(readFileSync(f, "utf8")).toContain("/brand/qarica-q-song.png");

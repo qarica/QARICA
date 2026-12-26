@@ -43,6 +43,6 @@ const criticalCss=`
 // Font Roboto như trang UMC Events (có bộ ký tự tiếng Việt, nạp bằng next/font nên không bị lệch dấu).
 const inter = Roboto({ subsets: ["latin", "vietnamese"], weight: ["400", "500", "700"], variable: "--font-app", display: "swap" });
 
-export const metadata:Metadata={title:"QARICA",description:"Nền tảng Quản trị Chất lượng & Cải tiến",icons:{icon:"/icon.svg",apple:"/apple-icon.svg"}};
+export const metadata:Metadata={title:"QARICA",description:"Nền tảng Quản trị Chất lượng & Cải tiến",icons:{icon:"/icon.png",apple:"/apple-icon.png"}};
 export const viewport:Viewport={width:"device-width",initialScale:1,viewportFit:"cover",themeColor:"#f5f8fc"};
 export default function RootLayout({children}:Readonly<{children:React.ReactNode}>){return <html lang="vi" className={inter.variable} style={{"--font-app":inter.style.fontFamily} as React.CSSProperties}><body>{children}<style>{criticalCss}</style></body></html>}
