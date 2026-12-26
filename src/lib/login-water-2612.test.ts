@@ -29,6 +29,16 @@ describe("màn đăng nhập và màn chờ: nước bắn động", () => {
     expect(layout.indexOf('"./login-water.css"')).toBeGreaterThan(layout.indexOf('"./audit-polish.css"'));
   });
 
+  // Anh chỉnh 26/12/2026 chiều: "nước chuyển từ 2 phía xong cuộn lại hình thành logo và nền sáng hơn như nước biển".
+  it("nước chảy vào từ hai phía rồi cuộn thành logo; nền xanh biển sáng", () => {
+    expect(splash).toContain("side === 0 ? -0.05 * w : 1.05 * w");
+    expect(splash).toContain("Q_RING");
+    expect(login).toContain('target=".login-hero .lx-logo"');
+    expect(loading).toContain('target=".lx-loading-brand .lx-logo"');
+    expect(css).toMatch(/\.lx-scene,\.login-page\.lx\{background:radial-gradient\([^}]*#3b82f6[^}]*#1D4ED8/);
+    expect(css).toMatch(/\.lx-logo\{animation:lx-logo/);
+  });
+
   it("tôn trọng chế độ giảm chuyển động và dừng vẽ khi tab bị ẩn", () => {
     expect(splash).toContain("prefers-reduced-motion: reduce");
     expect(splash).toContain("document.hidden");
