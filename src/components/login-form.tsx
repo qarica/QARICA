@@ -51,7 +51,7 @@ export function LoginForm() {
   return (
     <form className="login-card" onSubmit={submit}>
       <div className="login-card-header">
-        <Image src="/brand/qarica-q-xanh.svg" alt="" width={44} height={44} aria-hidden="true" />
+        <Image src="/brand/qarica-q-song.png" alt="" width={44} height={44} aria-hidden="true" />
         <div>
           <strong>QARICA</strong>
           <span>QUALITY · RISK · INCIDENT · COMPLIANCE</span>
