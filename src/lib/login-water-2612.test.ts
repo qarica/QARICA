@@ -1,38 +1,44 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// Anh gửi video mẫu 26/12/2026 ("Kiểu nước động như vậy"): màn đăng nhập và màn chờ tải
-// có nước bắn động trên nền tối. Vẫn giữ màu xanh dương cũ và logo Q cũ (anh chốt 25/12).
-describe("màn đăng nhập và màn chờ: nước bắn động", () => {
+// Anh Vinh 26/12/2026: nước "chân thật như thật, kiểu như sóng nước ở sidebar topbar", chảy từ 2 phía
+// rồi cuộn lại quanh logo, nền xanh biển sáng; logo chữ Q dải lụa anh gửi ("Lấy cái này").
+describe("màn đăng nhập và màn chờ: nước thật cuộn quanh logo", () => {
   const login = readFileSync("src/app/login/page.tsx", "utf8");
   const loading = readFileSync("src/app/loading.tsx", "utf8");
   const css = readFileSync("src/app/login-water.css", "utf8");
-  const splash = readFileSync("src/components/water-splash.tsx", "utf8");
+  const mark = readFileSync("src/components/water-mark.tsx", "utf8");
   const layout = readFileSync("src/app/layout.tsx", "utf8");
   const form = readFileSync("src/components/login-form.tsx", "utf8");
 
-  it("cả hai màn đều vẽ nước bắn bằng WaterSplash và dùng logo Q xanh cũ", () => {
-    for (const src of [login, loading]) {
-      expect(src).toContain("<WaterSplash");
-      expect(src).toContain("/brand/qarica-q-xanh.svg");
-      expect(src).not.toMatch(/koi|ca-vang/i);
-    }
+  it("cả hai màn dùng WaterMark với logo chữ Q dải lụa", () => {
+    expect(login).toContain("<WaterMark");
+    expect(loading).toContain("<WaterMark");
+    expect(mark).toContain("/brand/qarica-q-song.png");
+    expect(existsSync("public/brand/qarica-q-song.png")).toBe(true);
   });
 
-  it("nút đăng nhập màu xanh dương #1D4ED8, không có màu xanh ngọc", () => {
+  it("nước là ảnh sóng thật của khung QARICA: dải nước từ trái và phải, hai con sóng cuộn quanh logo", () => {
+    expect(css).toContain('url("/brand/water-wave-header.jpg")');
+    expect(css).toContain('url("/brand/water-wave-sidebar.jpg")');
+    expect(mark).toContain("lx-w-l");
+    expect(mark).toContain("lx-w-r");
+    expect(mark).toContain("lx-c-a");
+    expect(css).toMatch(/\.lx-w,\.lx-c\{[^}]*mix-blend-mode:multiply/);
+  });
+
+  it("nền xanh biển sáng, nút đăng nhập xanh #1D4ED8, không có màu xanh ngọc", () => {
+    expect(css).toMatch(/\.lx-scene,\.login-page\.lx\{[^}]*radial-gradient\([^}]*#d8eaff/);
     expect(css).toMatch(/\.login-page\.lx \.login-card \.button\.primary\{background:#1D4ED8!important/);
     expect(css.toLowerCase()).not.toContain("#0e7c66");
   });
 
-  it("CSS nạp sau water-theme để đè được lớp đăng nhập cũ", () => {
+  it("CSS nạp sau water-theme và audit-polish", () => {
     expect(layout.indexOf('"./login-water.css"')).toBeGreaterThan(layout.indexOf('"./water-theme.css"'));
     expect(layout.indexOf('"./login-water.css"')).toBeGreaterThan(layout.indexOf('"./audit-polish.css"'));
   });
 
-  it("tôn trọng chế độ giảm chuyển động và dừng vẽ khi tab bị ẩn", () => {
-    expect(splash).toContain("prefers-reduced-motion: reduce");
-    expect(splash).toContain("document.hidden");
-    expect(splash).toContain("cancelAnimationFrame");
+  it("tôn trọng chế độ giảm chuyển động", () => {
     expect(css).toContain("@media(prefers-reduced-motion:reduce)");
   });
 

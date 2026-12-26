@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 describe("static QARICA brand images", () => {
   for (const path of [
-    "src/app/login/page.tsx",
+    "src/components/water-mark.tsx",
     "src/components/app-shell.tsx",
     "src/components/login-form.tsx",
   ]) {

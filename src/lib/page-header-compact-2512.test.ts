@@ -40,8 +40,10 @@ describe("đầu trang gọn 25/12", () => {
 
 describe("logo chữ Q xanh dương dùng tên file mới để máy đã lưu logo cá tải lại", () => {
   it("thanh bên, thanh trên, đăng nhập dùng qarica-q-xanh.svg", () => {
-    for (const f of ["src/components/app-shell.tsx", "src/components/login-form.tsx", "src/app/login/page.tsx"]) {
-      expect(readFileSync(f, "utf8")).toContain("/brand/qarica-q-xanh.svg");
+    expect(readFileSync("src/components/app-shell.tsx", "utf8")).toContain("/brand/qarica-q-xanh.svg");
+    // 26/12/2026 anh chọn logo chữ Q dải lụa cho màn đăng nhập và màn chờ ("Lấy cái này").
+    for (const f of ["src/components/login-form.tsx", "src/components/water-mark.tsx"]) {
+      expect(readFileSync(f, "utf8")).toContain("/brand/qarica-q-song.png");
     }
   });
 });
