@@ -64,9 +64,9 @@ describe("Chuẩn hoá font-size lẻ về thang cố định (ngoài vùng in �
     expect(source).toContain(".ipr-table{font-size:9.5px}");
   });
 
-  it("loading.tsx: inline fontSize 11.5 (React style prop) đã làm tròn thành 12", () => {
+  it("loading.tsx: không còn fontSize 11.5; chữ phụ màn chờ (đã chuyển sang login-water.css 26/12) là 12px", () => {
     const source = read("src/app/loading.tsx");
     expect(source).not.toContain("fontSize:11.5");
-    expect(source).toContain("fontSize:12");
+    expect(read("src/app/login-water.css")).toMatch(/\.lx-loading-brand \.lx-tag\{font-size:12px/);
   });
 });
