@@ -39,13 +39,22 @@ describe("màn đăng nhập và màn chờ: nước thật cuộn quanh logo", 
   });
 
   it("mặt nước chảy thật bằng WebGL (anh: \"Dòng nước đơ\"), giảm chuyển động thì giữ ảnh tĩnh", () => {
-    const flow = readFileSync("src/components/water-flow.tsx", "utf8");
+    const flow = readFileSync("src/components/water-flow.tsx", "utf8") + readFileSync("src/lib/water-flow-gl.ts", "utf8");
     expect(mark).toContain("<WaterFlow");
     expect(flow).toContain('getContext("webgl"');
     expect(flow).toContain("prefers-reduced-motion: reduce");
     expect(flow).toContain("document.hidden");
     expect(flow).toContain("cancelAnimationFrame");
     expect(css).toContain("@media(prefers-reduced-motion:reduce)");
+  });
+
+  it("vân nước trôi dọc thân dải nước về phía logo (anh: \"Dòng nước chảy như thật mà\")", () => {
+    const gl = readFileSync("src/lib/water-flow-gl.ts", "utf8");
+    // Hướng chảy tính từ hình dải nước, vân nước trôi theo hai pha lệch nửa chu kỳ.
+    expect(gl).toContain("function flowField");
+    expect(gl).toContain("fract(ph+.5)");
+    expect(mark).toContain("dir={RIBBON}");
+    expect(mark).toContain("swirl={CURL_CENTER}");
   });
 
   it("cách đăng nhập không đổi: vẫn gọi /api/auth/login và báo tài khoản bị khoá", () => {
