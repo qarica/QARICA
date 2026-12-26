@@ -65,7 +65,7 @@
 .lx-loading-brand{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px}
 .lx-loading-brand strong{position:relative;font-size:32px;font-weight:800;letter-spacing:.06em;color:#0b1e46}
 .lx-loading-brand .lx-streak{position:relative;width:min(260px,60vw)}
-.lx-loading-brand .lx-tag{position:relative;font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#1e3a8a}
+.lx-loading-brand .lx-tag{font-size:12px;position:relative;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#1e3a8a}
 
 @media(prefers-reduced-motion:reduce){
   .lx-scene::before,.login-page.lx::before,.lx-w,.lx-c,.lx-streak,.lx-logo,.lx-word,.login-page.lx .login-card{animation:none!important}
