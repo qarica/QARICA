@@ -4,11 +4,11 @@ import { isOperationallyHiddenStatus } from "@/lib/operational-record";
 import { createClient } from "@/lib/supabase/server";
 
 // CẢI TIẾN CHẤT LƯỢNG - cùng khuôn Kho hóa chất / các nhóm QLCL khác: tab theo luồng việc + thanh "Cần xử lý".
-//   Đề xuất cải tiến → Tất cả đề án → Đang triển khai → Đã đánh giá/đóng → Phân tích.
+//   Đề xuất cải tiến → Tất cả đề án → Đang triển khai → Đã đánh giá/đóng → Nghiệm thu NCKH/SKCT → Phân tích.
 // Hai trang /improvement/proposals và /improvement/projects dùng chung quyền projects.view/propose/manage.
 // "Đề án cần can thiệp" dùng chung improvement-project-signals với trang Danh mục đề án nên không lệch số.
 
-export type ImprovementTab = "proposals" | "all" | "active" | "closed" | "analytics";
+export type ImprovementTab = "proposals" | "all" | "active" | "closed" | "acceptance" | "analytics";
 export const PROJECT_ACTIVE = new Set(["IN_PROGRESS", "APPROVED", "PENDING_APPROVAL"]);
 
 export async function ImprovementWorkspaceBar({ active, year }: { active: ImprovementTab; year: number }) {
@@ -36,6 +36,11 @@ export async function ImprovementWorkspaceBar({ active, year }: { active: Improv
     return isProjectDelayed({ overdueActions: projectOverdueActions(acts, today), overdueMilestones: projectOverdueMilestones(ms, today), target_end_date: p.target_end_date, workflow_status: p.workflow_status }, today);
   }).length;
   const pending = projects.filter((p) => st(p) === "PENDING_APPROVAL").length;
+  // Nghiệm thu NCKH/SKCT: số hồ sơ của các đợt thuộc năm làm việc (bảng riêng research_acceptance_*; chưa có bảng thì không hiện số).
+  const roundsRes = await supabase.from("research_acceptance_rounds").select("id").eq("work_year", year);
+  const roundIds = ((roundsRes.data ?? []) as any[]).map((r) => r.id);
+  const acceptanceRes = roundIds.length ? await supabase.from("research_acceptance_items").select("id", { count: "exact", head: true }).in("round_id", roundIds) : { count: roundsRes.error ? null : 0 };
+  const acceptanceCount = typeof acceptanceRes.count === "number" ? acceptanceRes.count : null;
 
   const chips: FlowChip[] = [
     { n: delayed, tone: "danger", text: `${delayed} đề án cần can thiệp (Việc khắc phục/mốc/đề án quá hạn)`, href: "/improvement/projects?status=attention" },
@@ -46,6 +51,7 @@ export async function ImprovementWorkspaceBar({ active, year }: { active: Improv
     { key: "all", label: "Tất cả đề án", href: "/improvement/projects", count: projects.length },
     { key: "active", label: "Đang triển khai", href: "/improvement/projects?status=active", count: projects.filter((p) => PROJECT_ACTIVE.has(st(p))).length },
     { key: "closed", label: "Đã đánh giá / đóng", href: "/improvement/projects?status=closed", count: projects.filter((p) => PROJECT_CLOSED.has(st(p))).length },
+    { key: "acceptance", label: "Nghiệm thu NCKH/SKCT", href: "/improvement/acceptance", count: acceptanceCount },
     { key: "analytics", label: "Phân tích", href: "/improvement/projects?tab=analytics", count: null, more: true },
   ];
   return <WorkspaceFlowBar ariaLabel="Luồng việc Cải tiến chất lượng" tabs={tabs} active={active} chips={chips} emptyText="Không có đề án nào cần can thiệp hay chờ phê duyệt." />;
