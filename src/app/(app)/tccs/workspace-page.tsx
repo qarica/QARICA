@@ -45,7 +45,7 @@ export async function TccsWorkspacePage({ id, searchParams }: { id: string | nul
     hospital={hospital} userName={user.fullName || user.email || "Người dùng"} userTitle={user.jobTitle || user.roleNames[0] || "Thành viên đoàn đánh giá"}
     perms={{ canAssess: perms.canAssess, canManage: perms.canManage, canReview: perms.canReview }}
     rounds={rounds} round={round ? { id: round.id, code: round.code, title: round.title, date: round.date, workflowStatus: round.workflowStatus, cancelled: round.cancelled, evidence: round.evidence, scopeNote: round.scopeNote } : null}
-    items={packed.items} stdMeta={packed.meta} deptNames={packed.deptNames} initialView={view} initialStd={std} initialPart={part} publishedVersion={version} departments={round?.departments ?? []} otherSets={otherSets} />;
+    items={packed.items} stdMeta={packed.meta} depts={packed.depts} initialView={view} initialStd={std} initialPart={part} publishedVersion={version} departments={round?.departments ?? []} otherSets={otherSets} />;
 }
 
 /** Màn chấm của một bộ ngoài TCCS: có kỳ thì chấm kỳ đó, không có kỳ thì màn Kỳ đánh giá để chọn / mở kỳ. */

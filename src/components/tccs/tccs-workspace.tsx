@@ -12,7 +12,7 @@ import {
   CONSEQ_LABEL, CONSEQ_SHORT, FREQ_LABEL, FREQ_SHORT, LEVEL_NAME, RISK_NAME, SENT_STATUS, STD_STATUS_LABEL, TCCS_CONSEQS, TCCS_FREQS,
   chapterInfo, chaptersOf, groupName, groupOf, groupsOf, isRuleDeviation, itemResult, num, partsOf, pct1, rateOf, riskOf, standardsOf, summarize, tierRows,
   splitNote, joinNote, type TccsItem, type TccsStandard, type StdStatus,
-  TCCS_DEFAULT_NOT_APPLICABLE, roundLabelOf, vnDate, unpackTccsItems, withDetail, type TccsStdMeta, type TccsPackedRow, type TccsItemDetail,
+  TCCS_DEFAULT_NOT_APPLICABLE, roundLabelOf, vnDate, unpackTccsItems, withDetail, itemKey, type TccsStdMeta, type TccsPackedRow, type TccsItemDetail, type TccsDeptList,
 } from "@/lib/tccs-workspace";
 import { DEFAULT_THRESHOLDS, TIER_LABEL } from "@/lib/leveled-ranking";
 
@@ -29,32 +29,35 @@ const stdPill = (s: StdStatus) => (s === "DONE" ? "ok" : s === "HAS_FAIL" ? "bad
 export function TccsWorkspace(props: {
   hospital: string; userName: string; userTitle: string;
   perms: { canAssess: boolean; canManage: boolean; canReview: boolean };
-  rounds: RoundOpt[]; round: RoundInfo | null; items: TccsPackedRow[]; stdMeta?: TccsStdMeta; deptNames?: Record<string, string>;
+  rounds: RoundOpt[]; round: RoundInfo | null; items: TccsPackedRow[]; stdMeta?: TccsStdMeta; depts?: TccsDeptList;
   initialView: TccsView; initialStd: string; initialPart: string; publishedVersion: string | null;
   departments?: Dept[];
   otherSets?: { code: string; label: string; href: string; rounds: number }[];
 }) {
   const router = useRouter();
   const { round, perms } = props;
-  const fullItems = useMemo(() => unpackTccsItems(props.items, props.stdMeta, props.deptNames), [props.items, props.stdMeta, props.deptNames]);
+  const fullItems = useMemo(() => unpackTccsItems(props.items, props.stdMeta, props.depts), [props.items, props.stdMeta, props.depts]);
   // Tên tiêu chí, ghi chú, gợi ý không gửi kèm khi mở trang; tải theo nhóm khi bấm Chấm điểm và giữ lại qua các lần làm mới trang.
   const details = useRef<Record<string, TccsItemDetail>>({});
   const loading = useRef<Set<string>>(new Set());
   const [items, setItems] = useState<TccsItem[]>(() => fullItems);
-  useEffect(() => { setItems(fullItems.map((i) => withDetail(i, details.current[i.id]))); setDirty(new Set()); }, [fullItems]);
+  useEffect(() => { setItems(fullItems.map((i) => withDetail(i, details.current[itemKey(i)]))); setDirty(new Set()); }, [fullItems]);
   const [detailErr, setDetailErr] = useState("");
-  const loadDetails = useCallback(async (ids: string[]) => {
-    const need = ids.filter((x) => !details.current[x] && !loading.current.has(x));
+  const loadDetails = useCallback(async (keys: string[]) => {
+    const need = keys.filter((x) => !details.current[x] && !loading.current.has(x));
     if (!need.length || !round) return;
     need.forEach((x) => loading.current.add(x));
     try {
-      const r = await fetch(`/api/assessments/${round.id}/details`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: need }) });
+      const r = await fetch(`/api/assessments/${round.id}/details`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ keys: need }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.items) throw new Error(j.error || "Không tải được nội dung tiêu chí.");
-      for (const x of need) details.current[x] = j.items[x] ?? { name: "", comment: "", method: "", evidenceHint: "" };
-      setDetailErr("");
+      // Chỉ nhận chi tiết có mã CSDL do máy chủ đối chiếu trong đúng kỳ; khóa nào không đối chiếu được thì để chưa tải (không cho lưu) và báo.
+      const got = need.filter((x) => j.items[x]?.id);
+      for (const x of got) details.current[x] = j.items[x];
       // Tiêu chí đang sửa dở giữ nguyên nội dung người dùng đã gõ.
-      setItems((cur) => cur.map((i) => (need.includes(i.id) && !i.detail ? withDetail(i, details.current[i.id]) : i)));
+      setItems((cur) => cur.map((i) => (got.includes(itemKey(i)) && !i.detail ? withDetail(i, details.current[itemKey(i)]) : i)));
+      const miss = need.filter((x) => !j.items[x]?.id);
+      setDetailErr(miss.length ? `Không tìm thấy ${miss.length} tiêu chí trong kỳ (${miss.slice(0, 3).join(", ")}${miss.length > 3 ? "…" : ""}). Tải lại trang rồi thử lại.` : "");
     } catch (e) {
       setDetailErr(e instanceof Error ? e.message : "Không tải được nội dung tiêu chí.");
     } finally { need.forEach((x) => loading.current.delete(x)); }
@@ -402,9 +405,9 @@ function ScoringView({ round, items, setItems, loadDetails, detailErr, keepComme
   const groupItems = items.filter((i) => groupOf(i.standardCode) === g);
   const stdItems = items.filter((i) => i.standardCode === std);
   const [q, setQ] = useState(""); const [lv, setLv] = useState(""); const [res, setRes] = useState("");
-  const [open, setOpen] = useState<Set<string>>(() => new Set(stdItems.filter((i) => i.leveled === "FAIL").map((i) => i.id)));
+  const [open, setOpen] = useState<Set<string>>(() => new Set(stdItems.filter((i) => i.leveled === "FAIL").map((i) => itemKey(i))));
   // Tên tiêu chí, ghi chú đã lưu, cách kiểm tra, minh chứng gợi ý: tải cho cả nhóm (Gửi kết quả gửi cả nhóm, cần đủ ghi chú).
-  const groupMissing = groupItems.filter((i) => !i.detail).map((i) => i.id);
+  const groupMissing = groupItems.filter((i) => !i.detail).map((i) => itemKey(i));
   const missingKey = groupMissing.join(",");
   useEffect(() => { if (missingKey) void loadDetails(missingKey.split(",")); }, [missingKey, loadDetails]);
   const stdReady = stdItems.every((i) => i.detail);
@@ -414,22 +417,22 @@ function ScoringView({ round, items, setItems, loadDetails, detailErr, keepComme
 
   const patch = useCallback((id: string, p: Partial<TccsItem>) => {
     if (p.comment !== undefined) { keepComment(id, p.comment); p = { ...p, hasNote: !!p.comment.trim() }; }
-    setItems((cur) => cur.map((i) => (i.id === id ? { ...i, ...p } : i)));
+    setItems((cur) => cur.map((i) => (itemKey(i) === id ? { ...i, ...p } : i)));
     setDirty((d) => new Set(d).add(id));
   }, [setItems, setDirty, keepComment]);
   // Cập nhật CAPA vừa tạo: không tính là thay đổi chưa lưu.
-  const onCapa = useCallback((id: string, p: Partial<TccsItem>) => setItems((cur) => cur.map((i) => (i.id === id ? { ...i, ...p } : i))), [setItems]);
+  const onCapa = useCallback((id: string, p: Partial<TccsItem>) => setItems((cur) => cur.map((i) => (itemKey(i) === id ? { ...i, ...p } : i))), [setItems]);
   const setResult = (i: TccsItem, v: "PASS" | "FAIL" | "NA") => {
-    patch(i.id, { leveled: i.leveled === v ? "" : v, ...(v !== "FAIL" ? { riskFreq: "", riskConseq: "" } : {}) });
-    if (v === "FAIL") setOpen((o) => new Set(o).add(i.id));
+    patch(itemKey(i), { leveled: i.leveled === v ? "" : v, ...(v !== "FAIL" ? { riskFreq: "", riskConseq: "" } : {}) });
+    if (v === "FAIL") setOpen((o) => new Set(o).add(itemKey(i)));
   };
-  const quickPassL1 = () => { for (const i of stdItems) if (i.level === 1 && i.applicable && !i.leveled) patch(i.id, { leveled: "PASS" }); };
+  const quickPassL1 = () => { for (const i of stdItems) if (i.level === 1 && i.applicable && !i.leveled) patch(itemKey(i), { leveled: "PASS" }); };
 
   async function persist(action: "SAVE_DRAFT" | "SUBMIT") {
-    const scope = action === "SUBMIT" ? groupItems.filter((i) => i.applicable && i.leveled) : groupItems.filter((i) => dirty.has(i.id) && i.applicable && i.leveled);
+    const scope = action === "SUBMIT" ? groupItems.filter((i) => i.applicable && i.leveled) : groupItems.filter((i) => dirty.has(itemKey(i)) && i.applicable && i.leveled);
     if (!scope.length) { setMsg({ tone: "err", text: action === "SUBMIT" ? "Nhóm này chưa có tiêu chí nào được chấm để gửi." : "Không có thay đổi nào cần lưu." }); return; }
     // Không lưu khi chưa tải xong ghi chú đã có, để không ghi đè ghi chú bằng ô trống.
-    if (scope.some((i) => !i.detail)) { setMsg({ tone: "err", text: "Đang tải nội dung tiêu chí của nhóm, anh/chị thử lại sau giây lát." }); void loadDetails(scope.map((i) => i.id)); return; }
+    if (scope.some((i) => !i.detail || !i.id)) { setMsg({ tone: "err", text: "Đang tải nội dung tiêu chí của nhóm, anh/chị thử lại sau giây lát." }); void loadDetails(scope.map((i) => itemKey(i))); return; }
     const bad = scope.find((i) => i.samplePass != null && (i.sampleTotal == null || i.samplePass > i.sampleTotal));
     if (bad) { setMsg({ tone: "err", text: `${bad.code}: số mẫu đạt không được lớn hơn cỡ mẫu.` }); return; }
     setBusy(true); setMsg(null);
@@ -443,8 +446,8 @@ function ScoringView({ round, items, setItems, loadDetails, detailErr, keepComme
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.error || "Không lưu được.");
         ok++;
-        setItems((cur) => cur.map((x) => (x.id === i.id ? { ...x, status: j.status || x.status, leveled: (j.leveled_result || x.leveled) as TccsItem["leveled"], riskLevel: j.risk_level || x.riskLevel } : x)));
-        setDirty((d) => { const n = new Set(d); n.delete(i.id); return n; });
+        setItems((cur) => cur.map((x) => (itemKey(x) === itemKey(i) ? { ...x, status: j.status || x.status, leveled: (j.leveled_result || x.leveled) as TccsItem["leveled"], riskLevel: j.risk_level || x.riskLevel } : x)));
+        setDirty((d) => { const n = new Set(d); n.delete(itemKey(i)); return n; });
       } catch (e) { errors.push(`${i.code}: ${e instanceof Error ? e.message : "lỗi"}`); }
     }
     setBusy(false);
@@ -460,12 +463,12 @@ function ScoringView({ round, items, setItems, loadDetails, detailErr, keepComme
   for (const i of groupItems) if (itemResult(i) === "FAIL" && (TCCS_FREQS as string[]).includes(i.riskFreq) && (TCCS_CONSEQS as string[]).includes(i.riskConseq)) { const k = `${i.riskFreq}|${i.riskConseq}`; gRisk[k] = (gRisk[k] ?? 0) + 1; }
   const gHigh = groupItems.filter((i) => itemResult(i) === "FAIL" && (riskOf(i) === "HIGH" || riskOf(i) === "VERY_HIGH"));
   const gSent = groupItems.filter((i) => i.applicable).length > 0 && groupItems.filter((i) => i.applicable).every((i) => SENT_STATUS.has(i.status));
-  const gDirty = groupItems.some((i) => dirty.has(i.id));
+  const gDirty = groupItems.some((i) => dirty.has(itemKey(i)));
   const gApplicable = groupItems.filter((i) => i.applicable).length;
   const gSentN = groupItems.filter((i) => i.applicable && SENT_STATUS.has(i.status)).length;
   const lockReason = round.cancelled ? "Kỳ đã hủy" : round.workflowStatus === "DRAFT" ? "Kỳ chưa mở chấm: vào Quản lý kỳ đánh giá bấm Bắt đầu chấm" : round.workflowStatus !== "IN_PROGRESS" ? `Kỳ ${STATUS_VI[round.workflowStatus]?.toLowerCase() || ""}` : "Tài khoản chỉ có quyền xem";
   if (!cur) return <div className="tw-body"><div className="tw-card tw-empty">Không tìm thấy tiêu chuẩn {std}. <button className="tw-btn" onClick={onBack}>Về bảng tiêu chuẩn</button></div></div>;
-  const allOpen = shown.length > 0 && shown.every((i) => open.has(i.id));
+  const allOpen = shown.length > 0 && shown.every((i) => open.has(itemKey(i)));
 
   return <div className="tw-body">
     <section className="tw-card tw-sc-hd">
@@ -479,7 +482,7 @@ function ScoringView({ round, items, setItems, loadDetails, detailErr, keepComme
           <h2>{g}. {groupName(g)}</h2>
         </div>
         <div className="r">
-          <button className="tw-btn" onClick={() => setOpen(allOpen ? new Set() : new Set(shown.map((i) => i.id)))}>{allOpen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}{allOpen ? "Thu gọn hết" : "Mở hết"}</button>
+          <button className="tw-btn" onClick={() => setOpen(allOpen ? new Set() : new Set(shown.map((i) => itemKey(i))))}>{allOpen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}{allOpen ? "Thu gọn hết" : "Mở hết"}</button>
           <button className="tw-btn" disabled={!editable || busy || !gDirty || !groupReady} title={editable ? undefined : lockReason} onClick={() => void persist("SAVE_DRAFT")}><Save size={16} />Lưu nháp</button>
           <button className="tw-btn pri" disabled={!editable || busy || !groupReady} title={editable ? (groupReady ? undefined : "Đang tải nội dung tiêu chí của nhóm") : lockReason} onClick={() => void persist("SUBMIT")}><Send size={16} />{busy ? "Đang gửi…" : "Gửi kết quả về Admin"}</button>
         </div>
@@ -502,8 +505,8 @@ function ScoringView({ round, items, setItems, loadDetails, detailErr, keepComme
             {editable ? <button className="tw-btn ok" disabled={!stdReady} onClick={quickPassL1}><CheckCheck size={16} />Đạt nhanh Mức 1</button> : null}
           </div>
         </section>
-        {!stdReady ? <div className="tw-card tw-empty">{detailErr ? <>{detailErr} <button className="tw-btn" onClick={() => void loadDetails(stdItems.map((i) => i.id))}><RefreshCw size={15} />Tải lại</button></> : "Đang tải nội dung tiêu chí…"}</div>
-        : shown.map((i) => <ItemCard key={i.id} i={i} open={open.has(i.id)} toggle={() => setOpen((o) => { const n = new Set(o); if (n.has(i.id)) n.delete(i.id); else n.add(i.id); return n; })} editable={editable && i.applicable} dirty={dirty.has(i.id)} setResult={setResult} patch={patch} onCapa={onCapa} roundId={round.id} canCapa={canCapa} />)}
+        {!stdReady ? <div className="tw-card tw-empty">{detailErr ? <>{detailErr} <button className="tw-btn" onClick={() => void loadDetails(stdItems.map((i) => itemKey(i)))}><RefreshCw size={15} />Tải lại</button></> : "Đang tải nội dung tiêu chí…"}</div>
+        : shown.map((i) => <ItemCard key={itemKey(i)} i={i} open={open.has(itemKey(i))} toggle={() => setOpen((o) => { const n = new Set(o); if (n.has(itemKey(i))) n.delete(itemKey(i)); else n.add(itemKey(i)); return n; })} editable={editable && i.applicable} dirty={dirty.has(itemKey(i))} setResult={setResult} patch={patch} onCapa={onCapa} roundId={round.id} canCapa={canCapa} />)}
         {stdReady && !shown.length ? <div className="tw-card tw-empty">Không có tiêu chí nào khớp bộ lọc.</div> : null}
         <div className="tw-foot">
           <button className="tw-btn" disabled={idx <= 0} onClick={() => setStd(stds[idx - 1].code)}><ChevronLeft size={16} />Tiêu chuẩn trước</button>
@@ -534,10 +537,11 @@ function ItemCard({ i, open, toggle, editable, dirty, setResult, patch, onCapa, 
   const createCapa = async () => {
     setCapaBusy(true); setCapaMsg("");
     try {
+      if (!i.id) throw new Error("Chưa tải xong nội dung tiêu chí.");
       const res = await fetch(`/api/assessments/${roundId}/capa`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ criteria_item_id: i.id }) });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(d.error || "Không tạo được CAPA.");
-      onCapa(i.id, { capaId: d.record_id, capaCode: d.record_code || "" });
+      onCapa(itemKey(i), { capaId: d.record_id, capaCode: d.record_code || "" });
       setCapaMsg(d.existed ? `Tiêu chí này đã có CAPA ${d.record_code}.` : `Đã tạo CAPA ${d.record_code} (nháp). Mở CAPA để giao người xử lý và hạn.${d.warning ? " " + d.warning : ""}`);
     } catch (e) { setCapaMsg(e instanceof Error ? e.message : "Không tạo được CAPA."); }
     setCapaBusy(false);
@@ -560,23 +564,23 @@ function ItemCard({ i, open, toggle, editable, dirty, setResult, patch, onCapa, 
       <div className="tw-subbox">
         <h4>Kiểm tra tỷ lệ mẫu (ngưỡng ≥{Math.round(DEFAULT_THRESHOLDS.samplePass * 100)}%)</h4>
         <div className="g2">
-          <label>Số mẫu đạt<input type="number" min={0} placeholder="VD: 8" disabled={!editable} value={i.samplePass ?? ""} onChange={(e) => patch(i.id, { samplePass: e.target.value === "" ? null : Math.max(0, Math.floor(Number(e.target.value))) })} /></label>
-          <label>Tổng số mẫu<input type="number" min={0} placeholder="VD: 10" disabled={!editable} value={i.sampleTotal ?? ""} onChange={(e) => patch(i.id, { sampleTotal: e.target.value === "" ? null : Math.max(0, Math.floor(Number(e.target.value))) })} /></label>
+          <label>Số mẫu đạt<input type="number" min={0} placeholder="VD: 8" disabled={!editable} value={i.samplePass ?? ""} onChange={(e) => patch(itemKey(i), { samplePass: e.target.value === "" ? null : Math.max(0, Math.floor(Number(e.target.value))) })} /></label>
+          <label>Tổng số mẫu<input type="number" min={0} placeholder="VD: 10" disabled={!editable} value={i.sampleTotal ?? ""} onChange={(e) => patch(itemKey(i), { sampleTotal: e.target.value === "" ? null : Math.max(0, Math.floor(Number(e.target.value))) })} /></label>
         </div>
         {i.sampleTotal ? <div className={`tw-mute${isRuleDeviation(i) ? " tw-a" : ""}`}>Tỷ lệ mẫu đạt: <b>{pct1((i.samplePass ?? 0) / i.sampleTotal)}</b>{isRuleDeviation(i) ? " — dưới ngưỡng, chưa đủ để Đạt" : ""}</div> : null}
       </div>
       <div className="tw-subbox">
         <h4>Ma trận đánh giá Nguy cơ (Bảng 3 — Mục 5.3)</h4>
         <div className="g2">
-          <label>Tần suất xảy ra<select disabled={!editable || i.leveled !== "FAIL"} value={i.riskFreq} onChange={(e) => patch(i.id, { riskFreq: e.target.value })}><option value="">-- Chọn tần suất --</option>{TCCS_FREQS.map((f) => <option key={f} value={f}>{FREQ_LABEL[f]}</option>)}</select></label>
-          <label>Mức độ hậu quả<select disabled={!editable || i.leveled !== "FAIL"} value={i.riskConseq} onChange={(e) => patch(i.id, { riskConseq: e.target.value })}><option value="">-- Chọn hậu quả --</option>{TCCS_CONSEQS.map((c) => <option key={c} value={c}>{CONSEQ_LABEL[c as Consequence]}</option>)}</select></label>
+          <label>Tần suất xảy ra<select disabled={!editable || i.leveled !== "FAIL"} value={i.riskFreq} onChange={(e) => patch(itemKey(i), { riskFreq: e.target.value })}><option value="">-- Chọn tần suất --</option>{TCCS_FREQS.map((f) => <option key={f} value={f}>{FREQ_LABEL[f]}</option>)}</select></label>
+          <label>Mức độ hậu quả<select disabled={!editable || i.leveled !== "FAIL"} value={i.riskConseq} onChange={(e) => patch(itemKey(i), { riskConseq: e.target.value })}><option value="">-- Chọn hậu quả --</option>{TCCS_CONSEQS.map((c) => <option key={c} value={c}>{CONSEQ_LABEL[c as Consequence]}</option>)}</select></label>
         </div>
         {i.leveled !== "FAIL" ? <div className="tw-mute">Chỉ nhập khi tiêu chí Không đạt.</div> : rk ? <div className="tw-mute">Mức nguy cơ: <b className={rk === "HIGH" || rk === "VERY_HIGH" ? "tw-r" : undefined}>{RISK_NAME[rk]}</b></div> : null}
       </div>
       <div className="g3">
-        <label>Ghi nhận thực tế / Minh chứng<textarea rows={2} disabled={!editable} value={splitNote(i.comment).obs} onChange={(e) => patch(i.id, { comment: joinNote(e.target.value, splitNote(i.comment).fix) })} placeholder="Số hiệu QT, biên bản, kết quả quan sát..." /></label>
+        <label>Ghi nhận thực tế / Minh chứng<textarea rows={2} disabled={!editable} value={splitNote(i.comment).obs} onChange={(e) => patch(itemKey(i), { comment: joinNote(e.target.value, splitNote(i.comment).fix) })} placeholder="Số hiệu QT, biên bản, kết quả quan sát..." /></label>
         <label>Khoa / Phòng phụ trách<textarea rows={2} disabled value={i.dept || "Chưa phân công"} title="Theo phân công khoa của kỳ (đổi ở Hồ sơ kỳ)" /></label>
-        <label>Đề xuất khắc phục / Cải tiến<textarea rows={2} disabled={!editable} value={splitNote(i.comment).fix} onChange={(e) => patch(i.id, { comment: joinNote(splitNote(i.comment).obs, e.target.value) })} placeholder="Hành động khắc phục, thời hạn..." /></label>
+        <label>Đề xuất khắc phục / Cải tiến<textarea rows={2} disabled={!editable} value={splitNote(i.comment).fix} onChange={(e) => patch(itemKey(i), { comment: joinNote(splitNote(i.comment).obs, e.target.value) })} placeholder="Hành động khắc phục, thời hạn..." /></label>
       </div>
       {i.evidenceHint || i.method ? <div className="hint">{i.evidenceHint ? <>Minh chứng gợi ý: {i.evidenceHint}</> : null}{i.evidenceHint && i.method ? "\n" : null}{i.method ? <>Cách kiểm tra: {i.method}</> : null}</div> : null}
     </div> : null}
@@ -596,7 +600,7 @@ function RiskView({ loadDetails, items, stds, sum, part, openStd }: { loadDetail
   let list = tab === "HIGH" ? scoped.filter(isHigh) : tab === "FAIL" ? scoped.filter((i) => itemResult(i) === "FAIL") : tab === "DEV" ? scoped.filter(isRuleDeviation) : flagged;
   if (cell) list = list.filter((i) => `${i.riskFreq}|${i.riskConseq}` === cell);
   // Tên tiêu chí trong danh sách tải khi cần (trang đánh giá không gửi kèm tên để mở nhanh).
-  const nameKey = list.slice(0, 300).filter((i) => !i.detail).map((i) => i.id).join(",");
+  const nameKey = list.slice(0, 300).filter((i) => !i.detail).map((i) => itemKey(i)).join(",");
   useEffect(() => { if (nameKey) void loadDetails(nameKey.split(",")); }, [nameKey, loadDetails]);
   const lvCount = (l: RiskLevel) => { let n = 0; for (const f of TCCS_FREQS) for (const c of TCCS_CONSEQS) if (riskLevel(f, c) === l) n += cells[`${f}|${c}`] ?? 0; return n; };
   void sum;
@@ -625,7 +629,7 @@ function RiskView({ loadDetails, items, stds, sum, part, openStd }: { loadDetail
         {([["ALL", "Tất cả"], ["HIGH", "Nguy cơ Cao / Rất cao"], ["FAIL", "Không đạt"], ["DEV", "Lệch quy tắc"]] as const).map(([k, l]) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l} ({counts[k]})</button>)}
       </div>
       {list.length ? <div style={{ overflowX: "auto" }}><table className="tw-tbl"><thead><tr><th>Mã tiêu chí</th><th>Nội dung</th><th>Mức</th><th>Kết quả</th><th>Tần suất × Hậu quả</th><th>Nguy cơ</th><th className="act">Thao tác</th></tr></thead><tbody>
-        {list.slice(0, 300).map((i) => { const rk = riskOf(i); return <tr key={i.id}>
+        {list.slice(0, 300).map((i) => { const rk = riskOf(i); return <tr key={itemKey(i)}>
           <td className="code"><b>{i.code}</b><small>TC {i.standardCode}</small></td><td className="name">{i.detail ? i.name : <span className="tw-mute">Đang tải…</span>}</td><td>Mức {i.level}</td>
           <td>{itemResult(i) === "FAIL" ? <span className="tw-pill bad">Không đạt</span> : <span className="tw-pill ok">Đạt</span>}{isRuleDeviation(i) ? <><br /><span className="tw-pill warn">Mẫu {i.samplePass}/{i.sampleTotal}</span></> : null}</td>
           <td>{i.riskFreq && i.riskConseq ? `${FREQ_SHORT[i.riskFreq as Frequency] ?? i.riskFreq} × ${CONSEQ_LABEL[i.riskConseq as Consequence] ?? i.riskConseq}` : <span className="tw-mute">Chưa nhập</span>}</td>
