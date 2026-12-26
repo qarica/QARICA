@@ -28,6 +28,7 @@ describe("sóng nước khung chung QARICA", () => {
   it("màn đăng nhập và màn chờ tải dùng ảnh sóng nước", () => {
     expect(css).toMatch(/\.login-page \.login-hero\{[^}]*water-wave-sidebar\.jpg/);
     expect(css).toMatch(/\.login-page \.login-panel::before\{[^}]*water-wave-header\.jpg/);
-    expect(readFileSync("src/app/loading.tsx", "utf8")).toContain("/brand/water-wave-header.jpg");
+    // 26/12/2026 anh gửi video mẫu "kiểu nước động": màn chờ chuyển sang nước bắn động (WaterSplash).
+    expect(readFileSync("src/app/loading.tsx", "utf8")).toContain("<WaterSplash");
   });
 });
