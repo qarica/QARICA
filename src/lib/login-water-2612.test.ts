@@ -38,7 +38,13 @@ describe("màn đăng nhập và màn chờ: nước thật cuộn quanh logo", 
     expect(layout.indexOf('"./login-water.css"')).toBeGreaterThan(layout.indexOf('"./audit-polish.css"'));
   });
 
-  it("tôn trọng chế độ giảm chuyển động", () => {
+  it("mặt nước chảy thật bằng WebGL (anh: \"Dòng nước đơ\"), giảm chuyển động thì giữ ảnh tĩnh", () => {
+    const flow = readFileSync("src/components/water-flow.tsx", "utf8");
+    expect(mark).toContain("<WaterFlow");
+    expect(flow).toContain('getContext("webgl"');
+    expect(flow).toContain("prefers-reduced-motion: reduce");
+    expect(flow).toContain("document.hidden");
+    expect(flow).toContain("cancelAnimationFrame");
     expect(css).toContain("@media(prefers-reduced-motion:reduce)");
   });
 

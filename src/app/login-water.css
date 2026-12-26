@@ -6,7 +6,6 @@
 
 /* Khối logo + nước. Các lớp nước nằm dưới logo, hoà vào nền bằng multiply (ảnh nước nền trắng). */
 .lx-mark{position:relative;display:inline-grid;place-items:center;width:var(--m);height:var(--m);flex:0 0 auto}
-.lx-defs{position:absolute;width:0;height:0;overflow:hidden}
 .lx-w,.lx-c{position:absolute;pointer-events:none;mix-blend-mode:multiply;background-repeat:no-repeat}
 /* Dải nước: ảnh water-wave-header xoay ngang, chỉ hiện nửa chảy vào logo; mờ dần cả 4 mép để không lộ khung ảnh.
    Lớp mask thứ 3 trượt dần để nước "chảy" vào (không trượt cứng cả tấm ảnh), sau đó lượn nhẹ liên tục. */
@@ -14,6 +13,9 @@
 .lx-w-l{right:50%;transform-origin:100% 50%;transform:translate(6%,-50%) rotate(-31deg);-webkit-mask-position:0 0,0 0,0 0;mask-position:0 0,0 0,0 0;animation:lx-in-l 3s cubic-bezier(.33,.0,.2,1) 0s both,lx-reveal-l 2.6s cubic-bezier(.4,0,.2,1) 0s both,lx-sway-l 8s ease-in-out 3s infinite alternate}
 /* Bên phải: lật ảnh qua lớp ::before để dòng nước chảy từ mép phải vào logo. */
 .lx-w-r{left:50%;background-image:none;transform-origin:0 50%;transform:translate(-6%,-50%) rotate(31deg);--lx-fade-x:linear-gradient(270deg,transparent 0,#000 20%,#000 70%,transparent 90%);--lx-reveal:linear-gradient(270deg,#000 42%,transparent 58%);-webkit-mask-position:0 0,0 0,100% 0;mask-position:0 0,0 0,100% 0;animation:lx-in-r 3s cubic-bezier(.33,.0,.2,1) .15s both,lx-reveal-r 2.6s cubic-bezier(.4,0,.2,1) .15s both,lx-sway-r 8.8s ease-in-out 3.15s infinite alternate}
+.lx-flow{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .4s}
+.lx-flow[data-ready]{opacity:1}
+.lx-w-r .lx-flow{z-index:1}
 .lx-w-r::before{content:"";position:absolute;inset:0;background:url("/brand/water-wave-header.jpg") 0 0/100% 100% no-repeat;transform:scaleX(-1)}
 @keyframes lx-in-l{from{opacity:0;transform:translate(-26%,-50%) rotate(-36deg) scale(.92,.8)}30%{opacity:1}to{opacity:1;transform:translate(6%,-50%) rotate(-31deg) scale(1)}}
 @keyframes lx-in-r{from{opacity:0;transform:translate(26%,-50%) rotate(36deg) scale(.92,.8)}30%{opacity:1}to{opacity:1;transform:translate(-6%,-50%) rotate(31deg) scale(1)}}
@@ -29,8 +31,6 @@
 @keyframes lx-curl-b{from{opacity:0;transform:rotate(10deg) scale(.45)}40%{opacity:.85}to{opacity:.95;transform:rotate(180deg) scale(1)}}
 @keyframes lx-spin{from{transform:rotate(0)}to{transform:rotate(-360deg)}}
 @keyframes lx-spin-b{from{transform:rotate(180deg)}to{transform:rotate(-180deg)}}
-/* Gợn nước nhẹ trên vòng sóng (chỉ máy tính; vòng nhỏ nên nhẹ máy). */
-@media(min-width:900px) and (prefers-reduced-motion:no-preference){.lx-c{filter:url(#lx-ripple)}}
 
 .lx-logo{position:relative;animation:lx-logo 1.4s cubic-bezier(.22,.61,.36,1) 2.4s both;filter:drop-shadow(0 12px 22px rgba(15,40,120,.22))}
 @keyframes lx-logo{from{opacity:0;transform:scale(.7) rotate(-12deg)}60%{opacity:1}to{opacity:1;transform:none}}
