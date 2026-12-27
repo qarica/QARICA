@@ -1,5 +1,4 @@
 "use client";
-import {guidelineRefsFor} from "@/lib/technique-guideline-refs";
 import {useEffect,useState} from "react";
 import {resolver,basisOf,basisTones} from "@/lib/technique-decisions";
 type Row=[number,string,string,string];
@@ -57,11 +56,9 @@ export function useDecisionIndex(){
 }
 // Show only the Ministry decision the service rests on: number, date, name and whether it still applies.
 export function DecisionCell({index,name,codes,pl1}:{index:Index;name:string;codes:string;pl1:string}){
- const guides=guidelineRefsFor(name);
- const guideList=guides.map(g=><div key={g.id} className="dvkt-guide">Phác đồ Bộ Y tế ({g.scope}): {g.text} · <b>{g.doc}</b>, {g.clause}{g.rule&&<> · quy tắc rà soát BHYT {g.rule}</>}</div>);
- if(!index)return <td>{index===false?"Lỗi tải QĐ":"…"}{guideList}</td>;
+ if(!index)return <td>{index===false?"Lỗi tải QĐ":"…"}</td>;
  const hits=index.find(name,codes,pl1);
- if(!hits.length)return <td><small>Chưa có căn cứ Bộ Y tế</small>{guideList}</td>;
+ if(!hits.length)return <td><small>Chưa có căn cứ Bộ Y tế</small></td>;
  const best=hits.filter(h=>h.rank===hits[0].rank);
  const seen=new Set<string>();
  const list=best.map(h=>basisOf(index.resolve(h.row[3]),h.row[3])).filter(b=>!seen.has(b.text)&&seen.add(b.text));
@@ -71,6 +68,5 @@ export function DecisionCell({index,name,codes,pl1}:{index:Index;name:string;cod
  {b.title&&<div>{b.title}</div>}
  <div style={{color:basisTones[b.tone],fontWeight:650}}>{b.state}</div>
  </div>)}
- {guideList}
  </td>
 }
