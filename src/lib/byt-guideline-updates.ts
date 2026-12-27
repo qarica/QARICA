@@ -17,13 +17,14 @@ export type GuidelineUpdate = {
   /** Tên phác đồ nội bộ cùng bệnh (đã bỏ dấu, chữ thường). */
   topic: RegExp;
   /** Phần trong quyết định mới tương ứng. */
-  part: string;
+  /** Phần cụ thể của văn bản mới cần đối chiếu; bỏ trống khi áp dụng cả văn bản. */
+  part?: string;
 };
 
 export const GUIDELINE_UPDATES: GuidelineUpdate[] = [
-  { id: "DM2", doc: GUIDELINE_DOCS.QD4031, date: "2026-12-25", replaces: { test: /5481 ?\/ ?QD-BYT|QD 5481\b|\b5481\/QĐ-BYT|QĐ 5481\b/i, label: "QĐ 5481/QĐ-BYT ngày 30/12/2020", clause: "Điều 3" }, topic: /(dai thao duong|tieu duong|\bdtd\b).*(type|tip|typ) ?(2|ii)\b|(dai thao duong|tieu duong)$/, part: "Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2" },
-  { id: "GDM", doc: GUIDELINE_DOCS.QD4031, date: "2026-12-25", topic: /(dai thao duong|tieu duong).*thai ky/, part: "Phần đái tháo đường thai kỳ (tiêu chí nhập viện trang 80)" },
-  { id: "DENGUE", doc: GUIDELINE_DOCS.QD3848, date: "2026-12-08", replaces: { test: /2760 ?\/ ?QD-BYT|\b2760\/QĐ-BYT|QĐ 2760\b/i, label: "QĐ 2760/QĐ-BYT ngày 04/7/2023", clause: "Điều 1" }, topic: /sot xuat huyet|dengue/, part: "Hướng dẫn chẩn đoán, điều trị Sốt xuất huyết Dengue (người lớn và trẻ em)" },
+  { id: "DM2", doc: GUIDELINE_DOCS.QD4031, date: "2026-12-25", replaces: { test: /5481 ?\/ ?QD-BYT|QD 5481\b|\b5481\/QĐ-BYT|QĐ 5481\b/i, label: "QĐ 5481/QĐ-BYT ngày 30/12/2020", clause: "Điều 3" }, topic: /(dai thao duong|tieu duong|\bdtd\b).*(type|tip|typ) ?(2|ii)\b|(dai thao duong|tieu duong)$/ },
+  { id: "GDM", doc: GUIDELINE_DOCS.QD4031, date: "2026-12-25", topic: /(dai thao duong|tieu duong).*thai ky/, part: "đái tháo đường thai kỳ (tiêu chí nhập viện trang 80)" },
+  { id: "DENGUE", doc: GUIDELINE_DOCS.QD3848, date: "2026-12-08", replaces: { test: /2760 ?\/ ?QD-BYT|\b2760\/QĐ-BYT|QĐ 2760\b/i, label: "QĐ 2760/QĐ-BYT ngày 04/7/2023", clause: "Điều 1" }, topic: /sot xuat huyet|dengue/ },
   { id: "YHCT_TRIGGER", doc: GUIDELINE_DOCS.QD4035, date: "2026-12-25", topic: /ngon tay lo xo|viem gan gap/, part: "Bài 2 Viêm gân gấp ngón tay (ngón tay lò xo)" },
   { id: "YHCT_OTHERS", doc: GUIDELINE_DOCS.QD4035, date: "2026-12-25", topic: /(y hoc co truyen|yhct|dong y).*(zona|kinh nguyet|thieu mau|xo gan)|(zona|kinh nguyet|thieu mau|xo gan).*(y hoc co truyen|yhct|dong y)/, part: "Đau thần kinh sau zona, rối loạn kinh nguyệt, thiếu máu, xơ gan theo y học cổ truyền" },
 ];
