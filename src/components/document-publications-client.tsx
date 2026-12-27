@@ -1,5 +1,6 @@
 "use client";
 
+import { newerGuidelinesFor } from "@/lib/byt-guideline-updates";
 import { downloadXlsx } from "@/lib/xlsx-browser";
 import { htmlToRows } from "@/lib/xlsx-rows";
 import Link from "next/link";
@@ -735,9 +736,12 @@ export function DocumentPublicationsClient({
     {
       key: "title", label: "Tên văn bản", kind: "title", sortValue: (d) => d.title, exportValue: (d) => d.title,
       // Văn bản đã có file: bấm vào tên để mở file xem luôn; chưa có file thì chỉ hiện tên.
-      render: (d) => (d.file_name ? (
-        <button type="button" className="dp-title-link" disabled={fileBusyIds.has(d.id)} onClick={() => void viewFile(d)} title={`Mở file đính kèm: ${d.file_name}`} aria-label={`Mở file đính kèm của ${d.title}: ${d.file_name}`}>{d.title}</button>
-      ) : d.title),
+      render: (d) => {
+        const newer = newerGuidelinesFor(d);
+        return <>{(d.file_name ? (
+          <button type="button" className="dp-title-link" disabled={fileBusyIds.has(d.id)} onClick={() => void viewFile(d)} title={`Mở file đính kèm: ${d.file_name}`} aria-label={`Mở file đính kèm của ${d.title}: ${d.file_name}`}>{d.title}</button>
+        ) : d.title)}{newer.map((u) => <span key={u.id} className="subline dp-guideline-update">Bộ Y tế đã ban hành {u.doc}{u.replaces ? ` (thay ${u.replaces.label})` : ""}, phần {u.part}: cần rà soát cập nhật phác đồ này.</span>)}</>;
+      },
     },
     { key: "version", label: "Phiên bản", exportValue: (d) => d.version_label, render: (d) => d.version_label },
     { key: "type", label: "Loại", sortValue: (d) => DOCUMENT_TYPE_LABEL[d.document_type], exportValue: (d) => DOCUMENT_TYPE_LABEL[d.document_type], render: (d) => DOCUMENT_TYPE_LABEL[d.document_type] },

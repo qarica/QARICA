@@ -24,7 +24,7 @@ describe("căn cứ phác đồ BYT 12/2026 ở Danh mục kỹ thuật", () => 
     const codes = new Set(buildRuleCatalog().map((r) => r.code));
     for (const r of GUIDELINE_REFS) {
       expect(r.clause, r.id).toMatch(/trang \d+/);
-      if (r.rule) expect(codes.has(r.rule), r.id).toBe(true);
+      if (r.rule) for (const c of r.rule.split(", ")) expect(codes.has(c), `${r.id}: ${c}`).toBe(true);
     }
   });
 });

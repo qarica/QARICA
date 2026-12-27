@@ -156,11 +156,17 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | CDHA_US_AFTER_DELIVERY | Siêu âm tử cung phần phụ/ổ bụng sau ngày đẻ | — | Đối chiếu | 1 | Chờ |
 | DENGUE_ADMISSION_NO_CRITERIA | Nhập viện sốt xuất huyết Dengue không dấu hiệu cảnh báo, dữ liệu không thấy tiêu chí nhập viện | — | Đối chiếu | 1 | Chờ |
 | DENGUE_CORTICOID_UNCOMPLICATED | Corticoid toàn thân ở sốt xuất huyết Dengue chưa có biến chứng | — | Đối chiếu | 1 | Chờ |
+| DENGUE_IV_FLUID_NO_WARNING | Truyền dịch ở sốt xuất huyết Dengue không dấu hiệu cảnh báo, không thấy mã mất nước hay nôn | — | Đối chiếu | 1 | Chờ |
+| DENGUE_NS1_LATE | Xét nghiệm NS1 Dengue từ ngày thứ 8 của bệnh trở đi (tính từ ngày vào viện) | — | Đối chiếu | 1 | Chờ |
 | DENGUE_NSAID | Thuốc NSAID (aspirin, ibuprofen, diclofenac…) ở người bệnh sốt xuất huyết Dengue | — | Đối chiếu | 1 | Chờ |
+| DENGUE_PARACETAMOL_OVER_4G | Paracetamol vượt 60 mg/kg/ngày hoặc trên 4 g/ngày ở người lớn sốt xuất huyết Dengue | — | Đối chiếu | 1 | Chờ |
 | DM_ACEI_WITH_ARB | Phối hợp thuốc ức chế men chuyển với ức chế thụ thể ở người bệnh ĐTĐ típ 2 | — | Đối chiếu | 1 | Chờ |
 | DM_CAPILLARY_GLUCOSE_OVER_DAILY | Glucose máu mao mạch nội trú ở người bệnh ĐTĐ típ 2 vượt số lần/ngày theo Bảng 11.1 | — | Đối chiếu | 1 | Chờ |
 | DM_FRUCTOSAMINE_WITH_HBA1C | Fructosamin cùng lần khám có HbA1c ở người bệnh ĐTĐ típ 2 | — | Đối chiếu | 1 | Chờ |
+| DM_GESTATIONAL_ADMISSION_NO_CRITERIA | Nhập viện ĐTĐ thai kỳ không thấy tiêu chí nhập viện trong dữ liệu (glucose, HbA1c, insulin, bất thường thai) | — | Đối chiếu | 1 | Chờ |
 | DM_INSULIN_WITH_C_PEPTIDE | Định lượng insulin và C-peptide cùng lần ở người bệnh ĐTĐ típ 2 | — | Đối chiếu | 1 | Chờ |
+| DM_REFILL_BEFORE_SUPPLY_END | Người bệnh ĐTĐ típ 2 được cấp lại cùng thuốc khi thuốc lần trước còn trên 7 ngày | — | Đối chiếu | 1 | Chờ |
+| DM_STATIN_WITH_FIBRATE | Statin phối hợp fibrat, niacin hoặc omega-3 ở người bệnh ĐTĐ típ 2 không thấy tăng triglycerid | — | Đối chiếu | 1 | Chờ |
 | DQ_ADMIT_AFTER_DISCHARGE | Ngày vào sau ngày ra | — | Dữ liệu | 1 | Chờ |
 | DQ_CLS_NO_RESULT_DATE | Cận lâm sàng không có ngày kết quả | — | Dữ liệu | 1 | Chờ |
 | DQ_EXAM_AFTER_DEATH | Khám, chữa bệnh sau ngày tử vong | — | Đối chiếu | 2 | Chờ |
@@ -369,6 +375,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | LAB_INTERVAL_DIALYSIS_6M | Xét nghiệm định kỳ 6 tháng ở người bệnh thận nhân tạo chu kỳ làm lại dưới 180 ngày | — | Đối chiếu | 1 | Chờ |
 | LAB_INTERVAL_DIALYSIS_CBC_30D | Tổng phân tích máu/ure ở người bệnh thận nhân tạo chu kỳ làm lại dưới 30 ngày | — | Đối chiếu | 0 | Chờ |
 | LAB_INTERVAL_DM_BNP_365D | BNP/NT-proBNP ở người bệnh ĐTĐ típ 2 không suy tim làm lại dưới 1 năm | — | Đối chiếu | 1 | Chờ |
+| LAB_INTERVAL_DM_DENTAL_EXAM_365D | Khám Răng Hàm Mặt định kỳ ở người bệnh ĐTĐ típ 2 nhắc lại dưới 1 năm | — | Đối chiếu | 1 | Chờ |
 | LAB_INTERVAL_DM_UACR_365D | Albumin/protein niệu (uACR, PR/CR) ở người bệnh ĐTĐ típ 2 không bệnh thận làm lại dưới 1 năm | — | Đối chiếu | 1 | Chờ |
 | LAB_INTERVAL_HBA1C_90D | HbA1c khoảng cách ngắn — rà mục đích và ngoại lệ | 84 | Đối chiếu | 4 | Chờ |
 | LAB_INTERVAL_HBV_VIRAL_LOAD_90D | HBV tải lượng khoảng cách ngắn — rà mốc điều trị | 87 | Đối chiếu | 1 | Chờ |
@@ -489,6 +496,8 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | SINUS_SURGERY_WITH_NASAL_POLYP | Cắt polyp mũi tính thêm trong PTNS mở xoang | — | Đối chiếu | 2 | Chờ |
 | TECHNIQUE_NOT_APPROVED_FOR_DEPT | Kỹ thuật chưa duyệt cho khoa | — | Đối chiếu | 3 | Chờ |
 | THYROID_US_WITH_NECK_US | Siêu âm tuyến giáp cùng siêu âm hạch cổ/phần mềm cổ | — | Đối chiếu | 2 | Chờ |
+| TRIGGER_FINGER_STEROID_CONTRA | Tiêm corticoid tại chỗ ngón tay lò xo khi có nhiễm khuẩn tại chỗ hoặc đang dùng thuốc chống đông | — | Đối chiếu | 1 | Chờ |
+| TRIGGER_FINGER_STEROID_OVER_3_PER_YEAR | Tiêm corticoid tại chỗ ngón tay lò xo quá ba đợt trong 12 tháng | — | Đối chiếu | 1 | Chờ |
 | VTYT_DVKT_LINK_MISMATCH | VTYT không khớp mã DVKT liên kết hoặc quy định thanh toán | — | Đối chiếu | 1 | Chờ |
 | VTYT_IOL_OVER_EYES | Thủy tinh thể nhân tạo nhiều hơn 2 trong một đợt | — | Đối chiếu | 2 | Chờ |
 | VTYT_IOL_OVER_PRICE_CAP | Thủy tinh thể nhân tạo vượt mức thanh toán tối đa | — | Đối chiếu | 1 | Chờ |
