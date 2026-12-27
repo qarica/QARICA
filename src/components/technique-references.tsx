@@ -1,5 +1,6 @@
 "use client";
 import {resolver,basisOf,basisTones as tones} from "@/lib/technique-decisions";
+import {guidelineRefsFor} from "@/lib/technique-guideline-refs";
 import {useEffect,useState,useMemo} from "react";
 type Version={id:string;kind:string;label:string;created_at:string;size:number};
 type Data={links:[number,string,string,string][];docs:string[][];versions:Version[]};
@@ -55,8 +56,9 @@ export function QtktLibrary({manage}:{manage:boolean}){
  const words=qc?[]:fold(q).split(" ").filter(Boolean);
  return (data?.links||[]).map(([line,code,name,ref])=>{
  const rank=codes.includes(code.toUpperCase())?1:code&&codes.some(c=>prefix(c)===prefix(code))?2:names&&fold(name)===names?3:keys.includes(pl(code))?4:5;
- return {line,code,name,ref,rank,basis:basisOf(resolve(ref),ref)};
- }).filter(r=>(!ctx.name||r.rank<5)&&(!show||(show==="missing"?r.basis.missing:r.basis.replaced))&&(!qc||pl(r.code)===qc||r.code.toUpperCase().startsWith(qu))&&(!words.length||words.every(w=>fold(r.code+" "+r.name+" "+r.basis.text+" "+r.basis.title).includes(w)))).sort((a,b)=>a.rank-b.rank||(qc?Number(pl(a.code)!==qc)-Number(pl(b.code)!==qc):0))
+ const guides=guidelineRefsFor(name);
+ return {line,code,name,ref,rank,basis:basisOf(resolve(ref),ref),guides,guideText:guides.map(g=>g.doc+" "+g.clause+" "+g.scope+" "+g.text).join(" ")};
+ }).filter(r=>(!ctx.name||r.rank<5)&&(!show||(show==="missing"?r.basis.missing:r.basis.replaced))&&(!qc||pl(r.code)===qc||r.code.toUpperCase().startsWith(qu))&&(!words.length||words.every(w=>fold(r.code+" "+r.name+" "+r.basis.text+" "+r.basis.title+" "+r.guideText).includes(w)))).sort((a,b)=>a.rank-b.rank||(qc?Number(pl(a.code)!==qc)-Number(pl(b.code)!==qc):0))
  },[data,q,ctx,resolve,show]);
  if(!data)return <p>{err||"Đang tải…"}</p>;
  return <>
@@ -70,10 +72,11 @@ export function QtktLibrary({manage}:{manage:boolean}){
  </div>
  <p className="dvkt-count">{results.length?results.length.toLocaleString("vi-VN")+" kết quả":ctx.name&&!q&&!show?"Chưa có căn cứ Bộ Y tế cho dịch vụ này.":"Không tìm thấy dịch vụ phù hợp."}</p>
  <div className="dvkt-results">
- {results.slice(0,limit).map(({line,code,name,basis})=><article key={line} className="dvkt-ref-item">
+ {results.slice(0,limit).map(({line,code,name,basis,guides})=><article key={line} className="dvkt-ref-item">
  <strong>{code?code+" · ":""}{name}</strong>
  <div>Căn cứ: {basis.text?<b>{basis.text}</b>:"chưa có"}{basis.title&&<> · {basis.title}</>}</div>
  <div>Tình trạng: <span style={{color:tones[basis.tone],fontWeight:650}}>{basis.state}</span></div>
+ {guides.map(g=><div key={g.id} className="dvkt-guide">Phác đồ Bộ Y tế ({g.scope}): {g.text} · <b>{g.doc}</b>, {g.clause}{g.rule&&<> · quy tắc rà soát BHYT {g.rule}</>}</div>)}
  </article>)}
  {limit<results.length&&<button type="button" className="button small secondary" onClick={()=>setLimit(limit+25)}>Xem thêm</button>}
  </div></section>

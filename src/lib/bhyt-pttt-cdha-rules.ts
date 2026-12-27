@@ -2,6 +2,7 @@ import { isProcedureGroup } from "./bhyt-ma-nhom";
 import { EvidenceRecorder } from "./bhyt-rule-evidence";
 import { normHeader } from "./technique-sources";
 import { qtyKnown, qtyOf } from "./bhyt-excess";
+import { icdMatches } from "./bhyt-review-engine";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 import type { PairRule } from "./bhyt-dvkt-rules";
 
@@ -35,14 +36,25 @@ export const PTTT_CDHA_PAIRS: PairRule[] = [
   viewPair("CHEST", "nguc", "ngực"), viewPair("KNEE", "khop goi", "khớp gối"), viewPair("SHOULDER", "khop vai", "khớp vai"),
 ];
 
-type Interval = { id: string; label: string; days: number; test: (k: string, l: ReviewLine) => boolean; basis: string };
+type Interval = { id: string; label: string; days: number; test: (k: string, l: ReviewLine) => boolean; basis: string; /** Chỉ báo khi khoảng cách ≥ mốc này (khoảng ngắn hơn đã có quy tắc khác bắt, tránh hai cảnh báo trùng). */ minGap?: number; risk?: FindingDraft["risk_level"] };
 const icd3 = (l: ReviewLine) => (l.icd ?? "").trim().toUpperCase().slice(0, 3);
 const chronic = (l: ReviewLine) => { const c = icd3(l); return (c >= "E10" && c <= "E14") || (c >= "I10" && c <= "I15"); };
+const icdAll = (l: ReviewLine) => (l.icd ?? "").split(/[;,|\s]+/).map((x) => x.trim().toUpperCase()).filter(Boolean);
+const icdHas = (l: ReviewLine, pats: string[]) => icdAll(l).some((c) => pats.some((p) => icdMatches(c, p)));
+/** ĐTĐ típ 2 (E11) — QĐ 4031/QĐ-BYT ngày 25/12/2026, Bảng 2.1 (trang 18–19). */
+const dm2 = (l: ReviewLine) => icdHas(l, ["E11"]);
+const QD4031_T21 = "QĐ 4031/QĐ-BYT ngày 25/12/2026 (Hướng dẫn chẩn đoán và điều trị ĐTĐ típ 2), Bảng 2.1";
+const GUIDELINE_NOTE = "tài liệu chuyên môn, không phải điều kiện thanh toán BHYT; chỉ cảnh báo đối chiếu, không tính tiền";
 // Khoảng cách tối thiểu giữa hai lần làm cùng một dịch vụ cho cùng người bệnh (nối bằng mã người bệnh qua các đợt).
 const INTERVALS: Interval[] = [
   { id: "ULTRASOUND_ABDOMEN_90D", label: "Siêu âm ổ bụng làm lại dưới 90 ngày", days: 90, test: (k) => /^sieu am o bung( tong quat)?$/.test(k), basis: "Định mức thanh toán siêu âm ổ bụng: 3 tháng (chuyên đề CĐHA)" },
-  { id: "ECG_90D_CHRONIC", label: "Điện tim ở người bệnh ĐTĐ/THA làm lại dưới 90 ngày", days: 90, test: (k, l) => /^(ghi )?dien (tim|tam do)/.test(k) && chronic(l), basis: "Định mức thanh toán điện tim: 3 tháng; người bệnh ngoại trú ĐTĐ, THA (chuyên đề CĐHA)" },
+  { id: "ECG_90D_CHRONIC", label: "Điện tim ở người bệnh ĐTĐ/THA làm lại dưới 90 ngày", days: 90, test: (k, l) => /^(ghi )?dien (tim|tam do)/.test(k) && chronic(l), basis: `Định mức thanh toán điện tim: 3 tháng; người bệnh ngoại trú ĐTĐ, THA (chuyên đề CĐHA). Với ĐTĐ típ 2: ${QD4031_T21} trang 18 ghi điện tim 3–6 tháng/lần hoặc khi cần` },
   { id: "DEXA_2Y", label: "Đo mật độ xương DEXA làm lại dưới 2 năm", days: 730, test: (k) => /(do mat do xuong|dexa|dxa)/.test(k), basis: "Đo khối lượng xương (DXA) mỗi 2 năm để theo dõi điều trị (chuyên đề CĐHA)" },
+  // QĐ 4031/QĐ-BYT (25/12/2026) Bảng 2.1: tần suất thăm dò ở người bệnh ĐTĐ típ 2 theo dõi định kỳ. Loại trừ ca có bệnh của cơ quan được thăm dò (chỉ định riêng).
+  { id: "DM_ULTRASOUND_ABDOMEN_180D", label: "Siêu âm ổ bụng ở người bệnh ĐTĐ típ 2 làm lại sau 90 nhưng dưới 180 ngày", days: 180, minGap: 90, risk: "LOW", test: (k, l) => /^sieu am o bung( tong quat)?$/.test(k) && dm2(l) && !icdHas(l, ["K", "N", "C", "O", "R10", "R18", "R19", "I85", "A0", "D37", "D13", "Q4"]), basis: `${QD4031_T21} trang 19: siêu âm ổ bụng 6 tháng/lần hoặc khi cần (khoảng dưới 90 ngày do quy tắc siêu âm ổ bụng 90 ngày bắt); ${GUIDELINE_NOTE}` },
+  { id: "DM_CHEST_XRAY_365D", label: "X-quang ngực ở người bệnh ĐTĐ típ 2 làm lại dưới 1 năm", days: 365, risk: "LOW", test: (k, l) => new RegExp(`^chup ${XQ} (tim phoi|nguc)`).test(k) && dm2(l) && !icdHas(l, ["J", "A15~A19", "B90", "I", "C", "D38", "S2", "T", "R0", "U07", "U09"]), basis: `${QD4031_T21} trang 18: X-quang ngực 1 năm/lần hoặc khi cần; ${GUIDELINE_NOTE}` },
+  { id: "DM_ECHO_DOPPLER_365D", label: "Siêu âm tim, Doppler mạch ở người bệnh ĐTĐ típ 2 làm lại dưới 1 năm", days: 365, risk: "LOW", test: (k, l) => /^sieu am (doppler )?(tim|mach|dong mach|tinh mach)|^doppler (tim|mach|dong mach|tinh mach)/.test(k) && !/thai/.test(k) && dm2(l) && !icdHas(l, ["I11~I99", "Q2", "R00~R01", "R06", "R07", "E11.5", "L97", "R60"]), basis: `${QD4031_T21} trang 19: siêu âm tim, Doppler mạch 1 năm/1 lần, tùy tình trạng người bệnh, làm khi cần; ${GUIDELINE_NOTE}` },
+  { id: "DM_FUNDUS_365D", label: "Chụp/soi đáy mắt ở người bệnh ĐTĐ típ 2 không có bệnh mắt làm lại dưới 1 năm", days: 365, risk: "LOW", test: (k, l) => /(chup|soi|kham).*(day mat|vong mac)/.test(k) && !/(oct|cat lop|mach huynh quang|laser)/.test(k) && dm2(l) && !icdHas(l, ["H", "E11.3"]), basis: `${QD4031_T21} trang 19: khám đáy mắt (có hoặc không kèm chụp đáy mắt) 1–2 năm/lần; các khám nghiệm chẩn đoán hình ảnh Nhãn khoa theo chỉ định bác sĩ chuyên khoa (ca có mã bệnh mắt hoặc E11.3 không xét); ${GUIDELINE_NOTE}` },
   { id: "PET_CT_1Y", label: "PET/CT làm lại dưới 1 năm", days: 365, test: (k) => /pet ?ct|pet scan/.test(k), basis: "PET/CT tối đa 01 lần/năm, trừ chỉ định theo dõi ung thư có quy định riêng (chuyên đề CĐHA)" },
 ];
 
@@ -156,7 +168,7 @@ export function runPtttCdhaChecks(lines: ReviewLine[], rec?: EvidenceRecorder): 
       for (const l of group) {
         if (last && last.case_ref.toLowerCase() !== l.case_ref.toLowerCase()) {
           const gap = dayNum(l.order_date!) - dayNum(last.order_date!);
-          if (gap > 0 && gap < iv.days) out.push(mk(l, `CDHA_INTERVAL_${iv.id}`, "MEDIUM", `${iv.label}: lần này cách lần trước (${last.order_date}, ca ${last.case_ref}) ${gap} ngày, ngắn hơn ${iv.days} ngày. Cơ sở: ${iv.basis}.`));
+          if (gap > 0 && gap < iv.days && gap >= (iv.minGap ?? 0)) out.push(mk(l, `CDHA_INTERVAL_${iv.id}`, iv.risk ?? "MEDIUM", `${iv.label}: lần này cách lần trước (${last.order_date}, ca ${last.case_ref}) ${gap} ngày, ngắn hơn ${iv.days} ngày. Cơ sở: ${iv.basis}.`));
         }
         if (!last || last.case_ref.toLowerCase() !== l.case_ref.toLowerCase()) last = l;
       }

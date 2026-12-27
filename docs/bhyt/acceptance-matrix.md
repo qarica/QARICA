@@ -146,10 +146,21 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | CDHA_CT64_MULTI_PER_DAY | Chụp CT 64–128 dãy nhiều lần trong ngày y lệnh | — | Đối chiếu | 2 | Chờ |
 | CDHA_CT_CONTRAST_WITHOUT_DRUG | Chụp CT có thuốc cản quang nhưng không tính tiền thuốc cản quang | — | Đối chiếu | 1 | Chờ |
 | CDHA_INTERVAL_DEXA_2Y | Đo mật độ xương DEXA làm lại dưới 2 năm | — | Đối chiếu | 1 | Chờ |
+| CDHA_INTERVAL_DM_CHEST_XRAY_365D | X-quang ngực ở người bệnh ĐTĐ típ 2 làm lại dưới 1 năm | — | Đối chiếu | 1 | Chờ |
+| CDHA_INTERVAL_DM_ECHO_DOPPLER_365D | Siêu âm tim, Doppler mạch ở người bệnh ĐTĐ típ 2 làm lại dưới 1 năm | — | Đối chiếu | 1 | Chờ |
+| CDHA_INTERVAL_DM_FUNDUS_365D | Chụp/soi đáy mắt ở người bệnh ĐTĐ típ 2 không có bệnh mắt làm lại dưới 1 năm | — | Đối chiếu | 1 | Chờ |
+| CDHA_INTERVAL_DM_ULTRASOUND_ABDOMEN_180D | Siêu âm ổ bụng ở người bệnh ĐTĐ típ 2 làm lại sau 90 nhưng dưới 180 ngày | — | Đối chiếu | 1 | Chờ |
 | CDHA_INTERVAL_ECG_90D_CHRONIC | Điện tim ở người bệnh ĐTĐ/THA làm lại dưới 90 ngày | — | Đối chiếu | 1 | Chờ |
 | CDHA_INTERVAL_PET_CT_1Y | PET/CT làm lại dưới 1 năm | — | Đối chiếu | 1 | Chờ |
 | CDHA_INTERVAL_ULTRASOUND_ABDOMEN_90D | Siêu âm ổ bụng làm lại dưới 90 ngày | — | Đối chiếu | 1 | Chờ |
 | CDHA_US_AFTER_DELIVERY | Siêu âm tử cung phần phụ/ổ bụng sau ngày đẻ | — | Đối chiếu | 1 | Chờ |
+| DENGUE_ADMISSION_NO_CRITERIA | Nhập viện sốt xuất huyết Dengue không dấu hiệu cảnh báo, dữ liệu không thấy tiêu chí nhập viện | — | Đối chiếu | 1 | Chờ |
+| DENGUE_CORTICOID_UNCOMPLICATED | Corticoid toàn thân ở sốt xuất huyết Dengue chưa có biến chứng | — | Đối chiếu | 1 | Chờ |
+| DENGUE_NSAID | Thuốc NSAID (aspirin, ibuprofen, diclofenac…) ở người bệnh sốt xuất huyết Dengue | — | Đối chiếu | 1 | Chờ |
+| DM_ACEI_WITH_ARB | Phối hợp thuốc ức chế men chuyển với ức chế thụ thể ở người bệnh ĐTĐ típ 2 | — | Đối chiếu | 1 | Chờ |
+| DM_CAPILLARY_GLUCOSE_OVER_DAILY | Glucose máu mao mạch nội trú ở người bệnh ĐTĐ típ 2 vượt số lần/ngày theo Bảng 11.1 | — | Đối chiếu | 1 | Chờ |
+| DM_FRUCTOSAMINE_WITH_HBA1C | Fructosamin cùng lần khám có HbA1c ở người bệnh ĐTĐ típ 2 | — | Đối chiếu | 1 | Chờ |
+| DM_INSULIN_WITH_C_PEPTIDE | Định lượng insulin và C-peptide cùng lần ở người bệnh ĐTĐ típ 2 | — | Đối chiếu | 1 | Chờ |
 | DQ_ADMIT_AFTER_DISCHARGE | Ngày vào sau ngày ra | — | Dữ liệu | 1 | Chờ |
 | DQ_CLS_NO_RESULT_DATE | Cận lâm sàng không có ngày kết quả | — | Dữ liệu | 1 | Chờ |
 | DQ_EXAM_AFTER_DEATH | Khám, chữa bệnh sau ngày tử vong | — | Đối chiếu | 2 | Chờ |
@@ -357,12 +368,15 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | LAB_INTERVAL_DIALYSIS_3M | Xét nghiệm định kỳ 3 tháng ở người bệnh thận nhân tạo chu kỳ làm lại dưới 90 ngày | — | Đối chiếu | 2 | Chờ |
 | LAB_INTERVAL_DIALYSIS_6M | Xét nghiệm định kỳ 6 tháng ở người bệnh thận nhân tạo chu kỳ làm lại dưới 180 ngày | — | Đối chiếu | 1 | Chờ |
 | LAB_INTERVAL_DIALYSIS_CBC_30D | Tổng phân tích máu/ure ở người bệnh thận nhân tạo chu kỳ làm lại dưới 30 ngày | — | Đối chiếu | 0 | Chờ |
+| LAB_INTERVAL_DM_BNP_365D | BNP/NT-proBNP ở người bệnh ĐTĐ típ 2 không suy tim làm lại dưới 1 năm | — | Đối chiếu | 1 | Chờ |
+| LAB_INTERVAL_DM_UACR_365D | Albumin/protein niệu (uACR, PR/CR) ở người bệnh ĐTĐ típ 2 không bệnh thận làm lại dưới 1 năm | — | Đối chiếu | 1 | Chờ |
 | LAB_INTERVAL_HBA1C_90D | HbA1c khoảng cách ngắn — rà mục đích và ngoại lệ | 84 | Đối chiếu | 4 | Chờ |
 | LAB_INTERVAL_HBV_VIRAL_LOAD_90D | HBV tải lượng khoảng cách ngắn — rà mốc điều trị | 87 | Đối chiếu | 1 | Chờ |
 | LAB_INTERVAL_HCV_VIRAL_LOAD_140D | HCV tải lượng khoảng cách ngắn — rà mốc điều trị | 88 | Đối chiếu | 1 | Chờ |
 | LAB_INTERVAL_LIPID_PANEL_60D | Bộ mỡ máu làm lại dưới 60 ngày | — | Đối chiếu | 1 | Chờ |
 | LAB_INTERVAL_PALONOSETRON_7D | Palonosetron lặp lại liều dưới 7 ngày | — | Đối chiếu | 1 | Chờ |
 | LAB_INTERVAL_RANIBIZUMAB_28D | Lucentis/ranibizumab tiêm lại dưới 28 ngày | — | Đối chiếu | 0 | Chờ |
+| LAB_INTERVAL_TRIGGER_FINGER_STEROID_90D | Tiêm corticoid tại chỗ ngón tay lò xo nhắc lại dưới 3 tháng | — | Đối chiếu | 1 | Chờ |
 | LAB_INTERVAL_URIC_ACID_90D | Acid uric làm lại dưới 90 ngày | — | Đối chiếu | 2 | Chờ |
 | LAB_LDL_WITH_LIPID_PANEL | LDL tính cùng 3 xét nghiệm mỡ máu còn lại | — | Đối chiếu | 2 | Chờ |
 | LAB_NEED_ABO_RH_NO_SURGERY_TRANSFUSION | Định nhóm máu ABO, Rh khi không phẫu thuật và không truyền máu | — | Đối chiếu | 1 | Chờ |

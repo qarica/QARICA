@@ -1480,6 +1480,62 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "DL_DM",
   "config": "ma_chuyen_de=DL_DM; chi_phi=DL; sai_sot=DM; doi_chieu=MA_BENH_vs_PHU_LUC_III_TT01_2025; cot_nhap=ngay_cap_phieu_chuyen,loai_phieu_chuyen,ngay_vao"
  },
+ "LAB_INTERVAL_DM_BNP_365D": {
+  "topic": "XN_KC",
+  "config": "ma_chuyen_de=XN_KC; chi_phi=XN; sai_sot=KC; nhom=tan_suat_xet_nghiem_thuoc; kiem_tra=khoang_cach_ngay_giua_2_lan; icd=E11_khong_suy_tim; nguong_ngay=365; can_cu=QD4031_2026_Bang2.1_tr18; tien=khong; ma_quy_tac=LAB_INTERVAL_DM_BNP_365D"
+ },
+ "LAB_INTERVAL_DM_UACR_365D": {
+  "topic": "XN_KC",
+  "config": "ma_chuyen_de=XN_KC; chi_phi=XN; sai_sot=KC; nhom=tan_suat_xet_nghiem_thuoc; kiem_tra=khoang_cach_ngay_giua_2_lan; icd=E11_khong_benh_than; nguong_ngay=365; can_cu=QD4031_2026_Bang2.1_tr18; tien=khong; ma_quy_tac=LAB_INTERVAL_DM_UACR_365D"
+ },
+ "LAB_INTERVAL_TRIGGER_FINGER_STEROID_90D": {
+  "topic": "DV_KC",
+  "config": "ma_chuyen_de=DV_KC; chi_phi=DV; sai_sot=KC; nhom=tan_suat_xet_nghiem_thuoc; kiem_tra=khoang_cach_ngay_giua_2_lan; icd=M65.3; nguong_ngay=90; can_cu=QD4035_2026_tap4_bai2_tr23; tien=khong; ma_quy_tac=LAB_INTERVAL_TRIGGER_FINGER_STEROID_90D"
+ },
+ "CDHA_INTERVAL_DM_ULTRASOUND_ABDOMEN_180D": {
+  "topic": "CD_KC",
+  "config": "ma_chuyen_de=CD_KC; chi_phi=CD; sai_sot=KC; nhom=pttt_cdha; icd=E11; khoang_ngay=90_179; can_cu=QD4031_2026_Bang2.1_tr19; tien=khong; ma_quy_tac=CDHA_INTERVAL_DM_ULTRASOUND_ABDOMEN_180D"
+ },
+ "CDHA_INTERVAL_DM_CHEST_XRAY_365D": {
+  "topic": "CD_KC",
+  "config": "ma_chuyen_de=CD_KC; chi_phi=CD; sai_sot=KC; nhom=pttt_cdha; icd=E11; nguong_ngay=365; can_cu=QD4031_2026_Bang2.1_tr18; tien=khong; ma_quy_tac=CDHA_INTERVAL_DM_CHEST_XRAY_365D"
+ },
+ "CDHA_INTERVAL_DM_ECHO_DOPPLER_365D": {
+  "topic": "CD_KC",
+  "config": "ma_chuyen_de=CD_KC; chi_phi=CD; sai_sot=KC; nhom=pttt_cdha; icd=E11; nguong_ngay=365; can_cu=QD4031_2026_Bang2.1_tr19; tien=khong; ma_quy_tac=CDHA_INTERVAL_DM_ECHO_DOPPLER_365D"
+ },
+ "CDHA_INTERVAL_DM_FUNDUS_365D": {
+  "topic": "CD_KC",
+  "config": "ma_chuyen_de=CD_KC; chi_phi=CD; sai_sot=KC; nhom=pttt_cdha; icd=E11_khong_benh_mat; nguong_ngay=365; can_cu=QD4031_2026_Bang2.1_tr19; tien=khong; ma_quy_tac=CDHA_INTERVAL_DM_FUNDUS_365D"
+ },
+ "DM_FRUCTOSAMINE_WITH_HBA1C": {
+  "topic": "XN_CN",
+  "config": "ma_chuyen_de=XN_CN; chi_phi=XN; sai_sot=CN; nhom=phac_do_BYT_2026; pham_vi=cung_ngay_thuc_hien; icd=E11; can_cu=QD4031_2026_Bang2.1_tr18; tien=khong; ma_quy_tac=DM_FRUCTOSAMINE_WITH_HBA1C"
+ },
+ "DM_INSULIN_WITH_C_PEPTIDE": {
+  "topic": "XN_CN",
+  "config": "ma_chuyen_de=XN_CN; chi_phi=XN; sai_sot=CN; nhom=phac_do_BYT_2026; pham_vi=cung_ngay_thuc_hien; icd=E11; can_cu=QD4031_2026_Bang2.1_tr18; tien=khong; ma_quy_tac=DM_INSULIN_WITH_C_PEPTIDE"
+ },
+ "DM_CAPILLARY_GLUCOSE_OVER_DAILY": {
+  "topic": "XN_KC",
+  "config": "ma_chuyen_de=XN_KC; chi_phi=XN; sai_sot=KC; nhom=phac_do_BYT_2026; pham_vi=noi_tru_moi_ngay; icd=E11; moc_lan_ngay=2_khong_insulin_4_co_insulin; can_cu=QD4031_2026_Bang11.1_tr82; tien=khong; ma_quy_tac=DM_CAPILLARY_GLUCOSE_OVER_DAILY"
+ },
+ "DM_ACEI_WITH_ARB": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=phac_do_BYT_2026; pham_vi=cung_ngay_yl; icd=E11; can_cu=QD4031_2026_tr40; tien=khong; ma_quy_tac=DM_ACEI_WITH_ARB"
+ },
+ "DENGUE_NSAID": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=phac_do_BYT_2026; icd=A97; can_cu=QD3848_2026_muc3.1.2_tr16; tien=khong; ma_quy_tac=DENGUE_NSAID"
+ },
+ "DENGUE_CORTICOID_UNCOMPLICATED": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=phac_do_BYT_2026; icd=A97.0; can_cu=QD3848_2026_muc3.1.2_tr16; tien=khong; ma_quy_tac=DENGUE_CORTICOID_UNCOMPLICATED"
+ },
+ "DENGUE_ADMISSION_NO_CRITERIA": {
+  "topic": "TG_SC",
+  "config": "ma_chuyen_de=TG_SC; chi_phi=TG; sai_sot=SC; nhom=phac_do_BYT_2026; icd=A97.0; loai_kcb=noi_tru; can_cu=QD3848_2026_muc3.1_tr15_16; tien=khong; ma_quy_tac=DENGUE_ADMISSION_NO_CRITERIA"
+ },
  "EQUIP_INSPECTION_DEADLINE_2026": {
   "topic": "DV_SQ",
   "config": "ma_chuyen_de=DV_SQ; chi_phi=DV; sai_sot=SQ; doi_chieu=DANH_MUC_THIET_BI_06DM_vs_MOC_KIEM_DINH_TT59_2025"
