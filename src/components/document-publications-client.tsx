@@ -740,7 +740,7 @@ export function DocumentPublicationsClient({
         const newer = newerGuidelinesFor(d);
         return <>{(d.file_name ? (
           <button type="button" className="dp-title-link" disabled={fileBusyIds.has(d.id)} onClick={() => void viewFile(d)} title={`Mở file đính kèm: ${d.file_name}`} aria-label={`Mở file đính kèm của ${d.title}: ${d.file_name}`}>{d.title}</button>
-        ) : d.title)}{newer.map((u) => <span key={u.id} className="subline dp-guideline-update">Bộ Y tế đã ban hành {u.doc}{u.replaces ? ` (thay ${u.replaces.label})` : ""}, phần {u.part}: cần rà soát cập nhật phác đồ này.</span>)}</>;
+        ) : d.title)}{newer.map((u) => <span key={u.id} className="subline dp-guideline-update">Bộ Y tế đã ban hành {u.doc}{u.replaces ? ` (thay ${u.replaces.label})` : ""}{u.part ? `, phần ${u.part}` : ""}: cần rà soát cập nhật phác đồ này.</span>)}</>;
       },
     },
     { key: "version", label: "Phiên bản", exportValue: (d) => d.version_label, render: (d) => d.version_label },

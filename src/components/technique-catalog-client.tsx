@@ -74,7 +74,7 @@ function QtktLinks({ techniqueId, canManage, onChanged }: { techniqueId: string;
             {canManage ? <button type="button" className="tc-expand" disabled={busy} onClick={() => unlink(d.id)}>Bỏ gắn</button> : null}
           </li>
         ))}</ul>
-      ) : <span className="text-danger">Chưa có QTKT/phác đồ gắn với kỹ thuật này.</span>}
+      ) : <span className="text-danger">Chưa gắn QTKT/phác đồ của bệnh viện với kỹ thuật này.</span>}
       {docs && docs.length && !effective.length ? <span className="subline text-danger">Chưa có văn bản nào đang hiệu lực.</span> : null}
       {canManage ? (
         <div className="tc-qtkt-add">
