@@ -10,6 +10,7 @@ import { batchHasRefund, isDataWarning, refundRows, refundSummary } from "@/lib/
 import { buildRunReport } from "@/lib/bhyt-run-report";
 import { withDefaultSettings } from "@/lib/bhyt-rule-defaults";
 import { sanitizeXmlFieldSummary } from "@/lib/bhyt-xml-field-summary";
+import { sanitizeClinicalIndicators } from "@/lib/bhyt-clinical-indicators";
 
 // Danh sách lô nhập (kèm số ca) — người xem theo khoa chỉ thấy lô có ca của khoa mình (qua số ca đã lọc theo phạm vi).
 export async function GET(request: Request) {
@@ -139,7 +140,9 @@ export async function PATCH(request: Request) {
     const report = buildRunReport({ byRule, coverage, disabledRules: withDefaultSettings(st as { rule_code: string; enabled: boolean }[]).filter((x) => x.enabled === false).map((x) => x.rule_code), integrity, evaluated, inconsistentRules: ver?.inconsistentRules ?? [], xmlFields: sanitizeXmlFieldSummary(b.xml_fields), config: { hashes: ver?.configHashes ?? [], catalog }, commit: process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || "unknown" });
     // Tên sheet của file (chỉ để hiển thị "tên sheet – dòng" trên sổ): danh sách chuỗi, giới hạn số lượng/độ dài.
     const sheets = Array.isArray(b.sheets) ? (b.sheets as unknown[]).slice(0, 100).map((x) => String(x ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 100)) : [];
-    const r2 = await ctx.admin.from("bhyt_import_batches").update({ run_report: sheets.length ? { ...report, sheets } : report }).eq("id", id).eq("organization_id", ctx.organizationId);
+    // Chỉ số quản trị lâm sàng (số đếm theo hồ sơ, tính tại trình duyệt): làm sạch theo định nghĩa trên máy chủ, không nhận nhãn hay chuỗi tự do.
+    const clinical = sanitizeClinicalIndicators(b.clinical);
+    const r2 = await ctx.admin.from("bhyt_import_batches").update({ run_report: { ...report, ...(sheets.length ? { sheets } : {}), ...(clinical ? { clinical } : {}) } }).eq("id", id).eq("organization_id", ctx.organizationId);
     runReportSaved = !r2.error;
   }
   return NextResponse.json({ ok: true, run_report_saved: runReportSaved });

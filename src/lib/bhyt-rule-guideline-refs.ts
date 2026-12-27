@@ -58,6 +58,19 @@ export const RULE_GUIDELINE_REFS: Record<string, string> = {
   LAB_NEED_Y90_MICROSPHERE_NO_LIVER_CANCER: `${G.QD1514} phần 4 (điều trị bằng y học hạt nhân) có bài xạ trị chọn lọc ung thư gan bằng hạt vi cầu phóng xạ; ${G.QD3129} là hướng dẫn hiện hành cho ung thư biểu mô tế bào gan`,
   PTTT_ENDODONTIC_NO_XRAY: `${G.QD3108} trang 50: điều trị tủy răng viêm tủy không hồi phục có bước 7 chụp X-quang kiểm tra trước khi hàn kín hệ thống ống tủy; X-quang có trong cận lâm sàng chẩn đoán (trang 47, 49, 53)`,
   LAB_PAIR_DENGUE_NS1_WITH_IGM_IGG: `${GUIDELINE_DOCS.QD3848.split(" – ")[0]} (sốt xuất huyết Dengue) mục 2.1.2: NS1 ngày 1–7 (ưu tiên 5 ngày đầu); IgM, IgG từ ngày thứ 5 nếu NS1 âm tính`,
+  // Đối chiếu 10 nhóm đọc toàn văn ngày 27/12/2026 (gút, loãng xương, tuyến giáp, tụy, nhược cơ/GBS, nhiễm khuẩn huyết, lipid, mắt, sỏi, phụ khoa).
+  LAB_INTERVAL_URIC_ACID_90D: `${G.QD361} bài gút (trang 89–94): mục tiêu acid uric dưới 360 µmol/L (dưới 320 khi có hạt tô phi) khi dùng thuốc hạ acid uric; bài không ghi khoảng cách giữa hai lần xét nghiệm, nên giải trình lần làm lại bằng việc chỉnh liều allopurinol hoặc cơn gút mới`,
+  CDHA_INTERVAL_DEXA_2Y: `${G.QD361} bài loãng xương (trang 169–174): theo dõi đo DXA mỗi 2 năm; điều trị 3–5 năm rồi đánh giá lại`,
+  DRUG_INDIC_ALENDRONATE_NOT_OSTEOPOROSIS: `${G.QD361} bài loãng xương: chẩn đoán khi T-score ≤ −2,5 hoặc có gãy xương do loãng xương; phụ nữ mãn kinh, nam trên 60 tuổi gãy cổ xương đùi hay đốt sống có thể điều trị không cần đo trước; bisphosphonat là lựa chọn đầu tay, alendronat 70 mg mỗi tuần, chống chỉ định khi GFR dưới 35 mL/phút`,
+  DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE: `${G.QD361} bài loãng xương: zoledronic acid 5 mg truyền mỗi năm một lần, chống chỉ định khi GFR dưới 35 mL/phút, có thai, cho con bú, dưới 18 tuổi; nên có creatinin/eGFR trước khi truyền`,
+  DRUG_INDIC_CALCIUM_SUPPLEMENT_NO_DEFICIENCY_DX: `${G.QD361} bài loãng xương: calci 500–1.500 mg và vitamin D 800–1.000 UI hằng ngày là nền của điều trị loãng xương; người dùng corticoid trên 1 tháng cũng cần bổ sung`,
+  THYROID_US_WITH_NECK_US: `${G.QD3879} chương bệnh tuyến giáp: siêu âm tuyến giáp có trong chẩn đoán Basedow; bài không nêu siêu âm hạch cổ, phần mềm vùng cổ làm kèm`,
+  DM_STATIN_WITH_FIBRATE: `${G.QD3879} bài rối loạn lipid máu (trang 255–263): statin khi tăng LDL-C, cholesterol toàn phần; fibrat khi tăng triglycerid (fenofibrat 145 mg, gemfibrozil 600 mg/ngày), không dùng khi suy gan, suy thận; dùng cả hai cần ghi rõ cả LDL-C và triglycerid cùng tăng`,
+  LAB_NEED_LIPID_PANEL_NO_DISORDER: `${G.QD3879} bài rối loạn lipid máu: xét nghiệm lipid định kỳ ở người có yếu tố nguy cơ như đái tháo đường, béo phì; bài không ghi khoảng thời gian xét nghiệm lại`,
+  LAB_PAIR_CHLAMYDIA_RAPID_WITH_VAGINAL_SMEAR: `${G.QD315} chương phụ khoa bài 4 viêm phần phụ: viêm phần phụ cấp xét nghiệm dịch cổ tử cung tìm lậu và Chlamydia; viêm âm đạo chẩn đoán bằng soi tươi, nhuộm Gram dịch âm đạo`,
+  DRUG_INDIC_GALANTAMINE_INJ_OUT_OF_SCOPE: `${G.QD1493} bài 18 cơn nhược cơ nặng: thuốc kháng cholinesterase dùng pyridostigmin 60 mg × 4–6 lần/ngày, neostigmin 0,5 mg tiêm khi cấp cứu; bài không nêu galantamin`,
+  DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION: `${G.QD1493} bài 15 viêm tụy cấp nặng: không dùng kháng sinh dự phòng thường quy, chỉ dùng khi có bằng chứng nhiễm khuẩn hoặc nguy cơ cao (hoại tử nhiều, nghi áp xe)`,
+  DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION: `${G.QD1493} bài 15 viêm tụy cấp nặng: không dùng kháng sinh dự phòng thường quy, chỉ dùng khi có bằng chứng nhiễm khuẩn hoặc nguy cơ cao (hoại tử nhiều, nghi áp xe), nhóm cephalosporin thế hệ 3, carbapenem, quinolon, metronidazol`,
 };
 
 /** Nối căn cứ phác đồ vào hướng dẫn của quy tắc; quy tắc không có thì giữ nguyên. */

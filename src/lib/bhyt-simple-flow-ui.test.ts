@@ -19,7 +19,7 @@ describe("màn Rà và giải trình gọn theo luồng đơn giản", () => {
     expect(ui).not.toContain('status: "REJECTED"');
   });
   it("cấu hình là tab riêng; thư viện chuyên đề là tab riêng theo file (18/12/2026)", () => {
-    expect(ui).toContain('onClick={() => setTab("topics")}>Chuyên đề</button>'); expect(ui).toContain("<BhytTopicsPanel canManage={canManage} />");
+    expect(ui).toContain('onClick={() => setTab("topics")}>Chuyên đề</button>'); expect(ui).toMatch(/<BhytTopicsPanel [^>]*canManage=\{canManage\}[ />]/);
     expect(ui).toContain('onClick={() => setTab("config")}>Cấu hình</button>');
   });
 });

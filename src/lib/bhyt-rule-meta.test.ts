@@ -22,7 +22,7 @@ describe("Siêu dữ liệu bộ quy tắc (mã chuyên đề, hướng dẫn)",
     }
   });
   it("giao diện: nút bật/tắt được mở; xuất Excel có cột Mã chuyên đề, Ghi chú cấu hình và sheet quy ước", () => {
-    expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toMatch(/<BhytRulesPanel canManage=\{canManage\} editable \/>/);
+    expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toMatch(/<BhytRulesPanel [^>]*canManage=\{canManage\} editable[ />]/);
     const panel = readFileSync("src/components/bhyt-rules-panel.tsx", "utf8");
     expect(panel).toContain('"Mã chuyên đề"');
     expect(panel).toContain('"Ghi chú cấu hình"');
