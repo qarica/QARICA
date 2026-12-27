@@ -62,11 +62,12 @@ export function DecisionCell({index,name,codes,pl1}:{index:Index;name:string;cod
  const best=hits.filter(h=>h.rank===hits[0].rank);
  const seen=new Set<string>();
  const list=best.map(h=>basisOf(index.resolve(h.row[3]),h.row[3])).filter(b=>!seen.has(b.text)&&seen.add(b.text));
- return <td className="dvkt-qd">
+ // One wrapper: on phones the table turns into cards whose cells are a 2-column grid (label | value), so a second QĐ must stay inside the value column.
+ return <td className="dvkt-qd"><div className="dvkt-qd-list">
  {list.map(b=><div key={b.text} className="dvkt-qd-basis">
  <strong>{b.text}</strong>
  {b.title&&<div>{b.title}</div>}
  <div style={{color:basisTones[b.tone],fontWeight:650}}>{b.state}</div>
  </div>)}
- </td>
+ </div></td>
 }
