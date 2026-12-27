@@ -99,9 +99,9 @@ describe("QĐ 4031: xét nghiệm cùng lần, glucose mao mạch, thuốc hạ 
     expect(lab([L("Lantus Solostar 100IU/ml", { ...DRUG, ...IN }), g(4)], "DM_CAPILLARY_GLUCOSE_OVER_DAILY")).toEqual([]);
     expect(lab([L("Lantus Solostar 100IU/ml", { ...DRUG, ...IN }), g(5)], "DM_CAPILLARY_GLUCOSE_OVER_DAILY")).toHaveLength(1);
   });
-  it("glucose mao mạch: không xét ngoại trú, hồi sức, ca dùng corticoid, nhiễm khuẩn huyết", () => {
+  it("glucose mao mạch: không xét ngoại trú có insulin (ngoại trú không insulin/sulfonylurea xem bộ bổ sung), hồi sức, ca dùng corticoid, nhiễm khuẩn huyết", () => {
     const g = (o: object = {}) => L("Xét nghiệm đường máu mao mạch tại giường", { quantity: 6, ...IN, ...o });
-    expect(lab([g({ visit_type: "02" })], "DM_CAPILLARY_GLUCOSE_OVER_DAILY")).toEqual([]);
+    expect(lab([g({ visit_type: "02" }), L("Insulin glargine (Lantus) 100IU/ml", { ...DRUG, visit_type: "02" })], "DM_CAPILLARY_GLUCOSE_OVER_DAILY")).toEqual([]);
     expect(lab([g({ department: "Khoa Hồi sức tích cực" })], "DM_CAPILLARY_GLUCOSE_OVER_DAILY")).toEqual([]);
     expect(lab([g(), L("Methylprednisolon 40mg", { ...DRUG, ...IN })], "DM_CAPILLARY_GLUCOSE_OVER_DAILY")).toEqual([]);
     expect(lab([g({ icd: "E11.9;A41.9" })], "DM_CAPILLARY_GLUCOSE_OVER_DAILY")).toEqual([]);

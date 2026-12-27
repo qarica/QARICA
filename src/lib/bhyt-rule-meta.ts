@@ -1518,7 +1518,7 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
  },
  "DM_CAPILLARY_GLUCOSE_OVER_DAILY": {
   "topic": "XN_KC",
-  "config": "ma_chuyen_de=XN_KC; chi_phi=XN; sai_sot=KC; nhom=phac_do_BYT_2026; pham_vi=noi_tru_moi_ngay; icd=E11; moc_lan_ngay=2_khong_insulin_4_co_insulin; can_cu=QD4031_2026_Bang11.1_tr82; tien=khong; ma_quy_tac=DM_CAPILLARY_GLUCOSE_OVER_DAILY"
+  "config": "ma_chuyen_de=XN_KC; chi_phi=XN; sai_sot=KC; nhom=phac_do_BYT_2026; pham_vi=noi_tru_moi_ngay; icd=E11; moc_lan_ngay=2_khong_insulin_3_insulin_tron_san_4_insulin_khac; can_cu=QD4031_2026_Bang11.1_tr82; tien=khong; ma_quy_tac=DM_CAPILLARY_GLUCOSE_OVER_DAILY"
  },
  "DM_ACEI_WITH_ARB": {
   "topic": "TH_SC",
@@ -1535,6 +1535,42 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
  "DENGUE_ADMISSION_NO_CRITERIA": {
   "topic": "TG_SC",
   "config": "ma_chuyen_de=TG_SC; chi_phi=TG; sai_sot=SC; nhom=phac_do_BYT_2026; icd=A97.0; loai_kcb=noi_tru; can_cu=QD3848_2026_muc3.1_tr15_16; tien=khong; ma_quy_tac=DENGUE_ADMISSION_NO_CRITERIA"
+ },
+ "DM_STATIN_WITH_FIBRATE": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=phac_do_BYT_2026; pham_vi=cung_ngay_yl; icd=E11; ngoai_le=E78.1_E78.2_E78.3_TG_tren_2.3; can_cu=QD4031_2026_tr43; tien=khong; ma_quy_tac=DM_STATIN_WITH_FIBRATE"
+ },
+ "DM_REFILL_BEFORE_SUPPLY_END": {
+  "topic": "TH_KC",
+  "config": "ma_chuyen_de=TH_KC; chi_phi=TH; sai_sot=KC; nhom=phac_do_BYT_2026; pham_vi=nhieu_ho_so_ngoai_tru; icd=E11; nguong_ngay_con=7; can_cu=QD4031_2026_Bang2_tr19_TT26_2025_Dieu6; tien=khong; ma_quy_tac=DM_REFILL_BEFORE_SUPPLY_END"
+ },
+ "DENGUE_NS1_LATE": {
+  "topic": "XN_SC",
+  "config": "ma_chuyen_de=XN_SC; chi_phi=XN; sai_sot=SC; nhom=phac_do_BYT_2026; icd=A97; moc=ngay_vao_vien_cong_7; can_cu=QD3848_2026_muc2.1.2.2_tr14; tien=khong; ma_quy_tac=DENGUE_NS1_LATE"
+ },
+ "DENGUE_PARACETAMOL_OVER_4G": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=phac_do_BYT_2026; icd=A97; nguong=60mg_kg_CAN_NANG_toi_da_4000mg_nguoi_lon; can_cu=QD3848_2026_muc3.1.2_tr16; tien=khong; ma_quy_tac=DENGUE_PARACETAMOL_OVER_4G"
+ },
+ "TRIGGER_FINGER_STEROID_OVER_3_PER_YEAR": {
+  "topic": "DV_KC",
+  "config": "ma_chuyen_de=DV_KC; chi_phi=DV; sai_sot=KC; nhom=phac_do_BYT_2026; pham_vi=nhieu_ho_so; icd=M65.3; nguong=3_dot_365_ngay; can_cu=QD4035_2026_tap4_bai2_tr23; tien=khong; ma_quy_tac=TRIGGER_FINGER_STEROID_OVER_3_PER_YEAR"
+ },
+ "TRIGGER_FINGER_STEROID_CONTRA": {
+  "topic": "DV_SC",
+  "config": "ma_chuyen_de=DV_SC; chi_phi=DV; sai_sot=SC; nhom=phac_do_BYT_2026; icd=M65.3; chong_chi_dinh=nhiem_khuan_tai_cho_thuoc_chong_dong; can_cu=QD4035_2026_tap4_bai2_tr23; tien=khong; ma_quy_tac=TRIGGER_FINGER_STEROID_CONTRA"
+ },
+ "LAB_INTERVAL_DM_DENTAL_EXAM_365D": {
+  "topic": "TK_KC",
+  "config": "ma_chuyen_de=TK_KC; chi_phi=TK; sai_sot=KC; nhom=tan_suat_xet_nghiem_thuoc; kiem_tra=khoang_cach_ngay_giua_2_lan; icd=E11; loai_tru=K00_K14_S00_S09_C00_C14; nguong_ngay=365; can_cu=QD4031_2026_Bang2.1_tr19; tien=khong; ma_quy_tac=LAB_INTERVAL_DM_DENTAL_EXAM_365D"
+ },
+ "DM_GESTATIONAL_ADMISSION_NO_CRITERIA": {
+  "topic": "TG_SC",
+  "config": "ma_chuyen_de=TG_SC; chi_phi=TG; sai_sot=SC; nhom=phac_do_BYT_2026; icd=O24.4; loai_kcb=noi_tru; nguong=glucose_6.9_HbA1c_6.5; can_cu=QD4031_2026_DTDTK_muc6.1_tr80; tien=khong; ma_quy_tac=DM_GESTATIONAL_ADMISSION_NO_CRITERIA"
+ },
+ "DENGUE_IV_FLUID_NO_WARNING": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=phac_do_BYT_2026; icd=A97.0; dich_truyen=Ringer_NaCl0.9_Glucose5_tu_250ml; can_cu=QD3848_2026_muc3.1.1_tr16_3.2.1.4_tr17_18_3.2.2.2_tr19; tien=khong; ma_quy_tac=DENGUE_IV_FLUID_NO_WARNING"
  },
  "EQUIP_INSPECTION_DEADLINE_2026": {
   "topic": "DV_SQ",
