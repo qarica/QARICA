@@ -6,6 +6,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NumberedPager as Pager, ResultCount } from "@/components/numbered-pager";
 import { VnDateInput } from "@/components/vn-date-input";
 import { caseGuide, RISK_ICON } from "@/lib/bhyt-explain";
+import { BhytGuidelineLibraryPanel } from "@/components/bhyt-guideline-library-panel";
+import { RuleGuidelineHint } from "@/components/bhyt-guideline-data";
+import { BhytClinicalIndicatorsPanel, ClinicalIndicatorTable } from "@/components/bhyt-clinical-indicators-panel";
+import type { ClinicalIndicatorSummary } from "@/lib/bhyt-clinical-indicators";
 import { ruleAssurance } from "@/lib/bhyt-rule-assurance";
 import { legalStatusOf } from "@/lib/bhyt-rule-legal";
 import { BATCH_KINDS, BATCH_KIND_LABEL, OBJECT_TYPES, OBJECT_LABEL, batchTitle, type BatchKind } from "@/lib/bhyt-batches";
@@ -91,7 +95,7 @@ function useDebounced<T>(value: T, ms = 300) {
   return v;
 }
 
-export function BhytReviewClient({ departments, canManage, canRespond = false }: { departments: Dept[]; canManage: boolean; canRespond?: boolean }) {
+export function BhytReviewClient({ departments, canManage, canRespond = false, initialTab, initialQuery }: { departments: Dept[]; canManage: boolean; canRespond?: boolean; initialTab?: "guidelines"; initialQuery?: string }) {
   const [rows, setRows] = useState<Row[]>([]);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [total, setTotal] = useState(0);
@@ -115,7 +119,10 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [importLabel, setImportLabel] = useState("");
   const [importPeriod, setImportPeriod] = useState("");
   const [importObject, setImportObject] = useState("");
-  const [tab, setTab] = useState<"ledger" | "lookup" | "report" | "dashboard" | "rules" | "topics" | "config">("ledger");
+  const [tab, setTab] = useState<"ledger" | "lookup" | "report" | "dashboard" | "rules" | "topics" | "guidelines" | "config">(initialTab ?? "ledger");
+  // Chuyển giữa Phác đồ BYT, Quy tắc, Chuyên đề kèm sẵn từ khóa tìm (bấm mã quy tắc trong phác đồ, hoặc "Xem đầy đủ phác đồ" ở dòng cảnh báo).
+  const [jump, setJump] = useState<{ tab: string; q: string; n: number }>({ tab: initialTab ?? "", q: initialQuery ?? "", n: 0 });
+  const openTab = (t: "rules" | "topics" | "guidelines", q: string) => { setJump((j) => ({ tab: t, q, n: j.n + 1 })); setTab(t); };
   const [today, setToday] = useState<Today | null>(null);
   const [detected, setDetected] = useState<FileKind | null>(null);
   const [q, setQ] = useState("");
@@ -130,6 +137,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
   const [progress, setProgress] = useState("");
   const [pending, setPending] = useState<{ kind: "RULES" } | null>(null);
   const [rulesText, setRulesText] = useState<string | null>(null);
+  const [clinical, setClinical] = useState<ClinicalIndicatorSummary | null>(null);
   const [localReview, setLocalReview] = useState<{ xml: { sheet: number; report: ReturnType<typeof inspectSheet> }[] } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const explainRef = useRef<HTMLInputElement>(null);
@@ -174,7 +182,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
     const file = fileRef.current?.files?.[0];
     if (!file) { setMsg({ tone: "error", text: "Chọn file xuất từ HIS (.xlsx hoặc .csv)." }); return; }
     if (mode === "commit" && !pending && !window.confirm("Ghi các ca nghi sai lệch vào sổ rà soát thành một lô mới? Mỗi file là một lô riêng; cùng ca ở file khác vẫn hiện riêng trong lô đó.")) return;
-    setBusy(true); setMsg(null); setPreview(null); setLocalReview(null);
+    setBusy(true); setMsg(null); setPreview(null); setLocalReview(null); setClinical(null);
     let done = 0;
     let ledgerRef: ChunkLedger | null = null; let committedBatchId: string | null = null; let sheetNames: string[] = [];
     try {
@@ -200,6 +208,13 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       // File chia chuyên đề (cùng dòng ở nhiều sheet) thì vẫn rà riêng từng sheet như cũ.
       const plan = planLineSheets(sheets.map((sh, si) => ({ sheet: sh.sheet, rows: tagSourceRows(sh.rows, si) })));
       const chunks = plan.tables.flatMap((t) => chunkRows(pruneUnusedColumns(redactIdentifiers(t))));
+      // Chỉ số quản trị lâm sàng theo phác đồ: tính tại trình duyệt trên bảng đã gộp theo MA_LK (cần mã bệnh chính, tên dịch vụ/thuốc, giờ y lệnh); chỉ lưu số đếm.
+      let clinicalSummary: ClinicalIndicatorSummary | null = null;
+      try {
+        const [{ parseReviewLines }, { computeClinicalIndicators }] = await Promise.all([import("@/lib/bhyt-review-engine"), import("@/lib/bhyt-clinical-indicators")]);
+        clinicalSummary = computeClinicalIndicators(plan.tables.flatMap((t) => parseReviewLines(t).lines));
+      } catch { clinicalSummary = null; }
+      setClinical(clinicalSummary);
       if (!chunks.length) throw new Error("Không có dòng dữ liệu nào trong file (kiểm tra sheet/dòng tiêu đề).");
       const agg: Preview = newAgg();
       const batchId = mode === "commit" ? await createBatch(file.name) : null;
@@ -250,7 +265,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
       setProgress("");
       if (agg.lines === 0) throw new Error("Không đọc được dòng dữ liệu nào: kiểm tra file có cột Mã ca/Mã HSBA và Mã dịch vụ/thuốc/VTYT.");
       const verdict = ledger.verify();
-      if (batchId) await call("/api/bhyt-review/batches", "PATCH", { id: batchId, rows_checked: agg.lines, by_rule: agg.by_rule, parts: agg.parts, coverage: agg.coverage, integrity: { complete: verdict.complete, reason: verdict.reason }, xml_fields: xmlSummary ?? undefined, sheets: sheetNames });
+      if (batchId) await call("/api/bhyt-review/batches", "PATCH", { id: batchId, rows_checked: agg.lines, by_rule: agg.by_rule, parts: agg.parts, coverage: agg.coverage, integrity: { complete: verdict.complete, reason: verdict.reason }, xml_fields: xmlSummary ?? undefined, clinical: clinicalSummary ?? undefined, sheets: sheetNames });
       if (!verdict.complete) throw new Error(verdict.reason ?? "Chưa xử lý đủ các phần của file.");
       setPreview(agg);
       if (mode === "commit") { setMsg({ tone: "success", text: `Đã ghi kết quả từ ${agg.lines.toLocaleString("vi-VN")} dòng: ${(agg.flagged_lines ?? 0).toLocaleString("vi-VN")} dòng có phát hiện (${agg.inserted} nội dung mới${agg.duplicates ? `, ${agg.duplicates} nội dung đã có nên bỏ qua` : ""}). Sổ hiện mỗi dòng file một dòng, gom mọi phát hiện của dòng đó.${plan.merged.length ? ` Các sheet ${plan.merged.join(", ")} được gộp theo MA_LK để rà chung theo ca; sổ vẫn ghi đúng sheet và dòng gốc.` : plan.note ? " Các sheet chi phí được rà riêng (file chia theo chuyên đề)." : ""}` }); if (fileRef.current) fileRef.current.value = ""; setPreview(null); await Promise.all([load(), loadBatches()]); }
@@ -488,15 +503,18 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
         <button type="button" role="tab" aria-selected={tab === "dashboard" || tab === "report"} className={tab === "dashboard" || tab === "report" ? "active" : ""} onClick={() => setTab("dashboard")}>Tổng hợp cho quản lý</button>
         <button type="button" role="tab" aria-selected={tab === "rules"} className={tab === "rules" ? "active" : ""} onClick={() => setTab("rules")}>Quy tắc</button>
         <button type="button" role="tab" aria-selected={tab === "topics"} className={tab === "topics" ? "active" : ""} onClick={() => setTab("topics")}>Chuyên đề</button>
+        <button type="button" role="tab" aria-selected={tab === "guidelines"} className={tab === "guidelines" ? "active" : ""} onClick={() => setTab("guidelines")}>Phác đồ BYT</button>
         {/* Cấu hình dùng chung tách tab riêng: trước nằm dưới danh sách quy tắc dài, phải cuộn rất xa mới thấy. */}
         {canManage ? <button type="button" role="tab" aria-selected={tab === "config"} className={tab === "config" ? "active" : ""} onClick={() => setTab("config")}>Cấu hình</button> : null}
       </nav>}
       {!canManage && canRespond ? <p className="scope-note">Bạn chỉ thấy các ca phòng QLCL/BHYT đã gửi về khoa của bạn. Bấm “Trả lời” để giải trình hoặc báo đã điều chỉnh; phòng QLCL/BHYT sẽ xem xét và đóng ca.</p> : null}
-      {tab === "rules" ? <BhytRulesPanel canManage={canManage} editable /> : null}
+      {tab === "rules" ? <BhytRulesPanel key={`r${jump.tab === "rules" ? jump.n : 0}`} canManage={canManage} editable initialQuery={jump.tab === "rules" ? jump.q : ""} onOpenGuideline={(q) => openTab("guidelines", q)} /> : null}
       {tab === "lookup" ? <BhytLookupPanel /> : null}
-      {tab === "topics" && !deptView ? <BhytTopicsPanel canManage={canManage} /> : null}
+      {tab === "topics" && !deptView ? <BhytTopicsPanel key={`t${jump.tab === "topics" ? jump.n : 0}`} canManage={canManage} initialQuery={jump.tab === "topics" ? jump.q : ""} onOpenGuideline={(q) => openTab("guidelines", q)} /> : null}
+      {tab === "guidelines" && !deptView ? <BhytGuidelineLibraryPanel key={`g${jump.tab === "guidelines" ? jump.n : 0}`} canManage={canManage} initialQuery={jump.tab === "guidelines" ? jump.q : ""} onOpenRule={(c) => openTab("rules", c)} onOpenTopic={(c) => openTab("topics", c)} /> : null}
       {tab === "dashboard" && !deptView ? <><div className="tc-kpis">{kpis.map((k) => <div className="tc-kpi" key={k.label}><span>{k.label}</span><strong>{k.value}</strong></div>)}</div><p className="tiny muted">Số chung toàn viện, không đổi theo bộ lọc. Xuất toán đã duyệt là tổng tiền các dòng “Đồng ý xuất toán” của những lô đã duyệt.</p></> : null}
       {tab === "dashboard" ? <BhytDashboardPanel quarters={quarterOptions()} deptName={deptName} onOpenDoctor={(code) => { setStaff(code); setTab("ledger"); }} onOpenDepartment={(id) => { setDept(id); setTab("ledger"); }} ruleLabel={ruleLabel} /> : null}
+      {tab === "dashboard" && !deptView ? <BhytClinicalIndicatorsPanel onOpenGuideline={(q) => openTab("guidelines", q)} /> : null}
       {(tab === "report" || tab === "dashboard") && !deptView ? <BhytReportPanel quarters={quarterOptions()} deptName={deptName} ruleLabel={ruleLabel} /> : null}
       {(tab === "rules" || tab === "config") && msg ? <div className={`alert ${msg.tone}`}>{msg.text}</div> : null}
       {canManage && tab === "config" ? (
@@ -590,6 +608,11 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                 {report.reversed.count > 0 ? <p>Ngày kết thúc trước ngày bắt đầu: {report.reversed.count} dòng; ví dụ {report.reversed.examples.join(", ")}.</p> : null}
                 <div className="table-wrap"><table><thead><tr><th>Trường</th><th>Đọc được</th><th>Trống</th><th>Quá dài</th><th>Sai số</th><th>Sai ngày</th><th>Dòng lỗi</th></tr></thead><tbody>{report.fields.map(f => <tr key={f.key}><td>{f.key}</td>{f.index < 0 || f.duplicate ? <td colSpan={6}>{f.duplicate ? "Trùng tiêu đề" : "Thiếu cột"}</td> : <><td>{f.ok}</td><td>{f.blank}</td><td>{f.length}</td><td>{f.number}</td><td>{f.date}</td><td>{f.examples.join(", ") || "—"}</td></>}</tr>)}</tbody></table></div></details> : <p key={sheet} className="tiny">Trang {sheet}: chưa nhận diện được mẫu XML, chưa kiểm tra các trường bổ sung.</p>)}
             </section> : null}
+            {clinical && preview ? <details className="scope-note" open={clinical.items.length > 0}>
+              <summary><strong>Chỉ số quản trị lâm sàng theo phác đồ Bộ Y tế</strong> ({clinical.items.length} chỉ số, {clinical.cases.toLocaleString("vi-VN")} hồ sơ)</summary>
+              <p className="tiny">Đếm theo hồ sơ và mã bệnh chính, tính tại trình duyệt. Đây là số liệu theo dõi chất lượng điều trị, không phải cảnh báo xuất toán. Khi ghi vào sổ, chỉ số được lưu cùng lô và xem lại ở Tổng hợp cho quản lý.</p>
+              <ClinicalIndicatorTable summary={clinical} onOpenGuideline={(q) => openTab("guidelines", q)} />
+            </details> : null}
             {preview ? (
               <div className="bhyt-preview" aria-live="polite">
                 {preview.age_unassessable_lines > 0 ? <div className="alert warning" role="status"><strong>Quy tắc theo tuổi chưa đánh giá được:</strong> {preview.age_unassessable_lines.toLocaleString("vi-VN")} dòng thuốc không có ngày sinh/tuổi (hoặc thiếu mốc ngày y lệnh và ngày vào viện) nên các quy tắc theo tuổi không đánh giá được. Thêm cột ngày sinh hoặc cột tuổi vào file xuất HIS.</div> : null}
@@ -750,6 +773,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false }:
                           {hasDetail ? <details><summary>Chi tiết</summary>
                             {f.rule_code?.startsWith("BHXH_") ? null : <span className="subline">{f.description}</span>}
                             {guide ? <><br /><strong>Cần làm:</strong> {guide.todo}</> : null}
+                            <RuleGuidelineHint ruleCode={f.rule_code} text={`${guide?.todo ?? ""} ${f.description ?? ""}`} onOpen={deptView ? undefined : (q) => openTab("guidelines", q)} />
                             {a ? <><br /><span className="subline" title={a.note}><strong>Kết quả:</strong> {a.outcome === "FAIL" ? "lỗi dữ liệu xác định" : "cảnh báo, cần đối chiếu hồ sơ"}{f.rule_code ? ({ VERIFIED: "; căn cứ đã đối chiếu văn bản gốc", PARTIAL: "; căn cứ mới đối chiếu một phần", UNVERIFIED: "; căn cứ pháp lý chưa xác minh" } as const)[legalStatusOf(f.rule_code)] : ""}</span></> : null}
                           </details> : null}
                           {f.resolution_note ? <><br /><span className="subline"><strong>{f.sent_at ? "Khoa trả lời:" : "Đã xử lý:"}</strong> {f.resolution_note}</span></> : null}

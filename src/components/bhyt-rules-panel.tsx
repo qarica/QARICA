@@ -1,5 +1,6 @@
 "use client";
 
+import { RuleGuidelineHint } from "@/components/bhyt-guideline-data";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { RISK_LABEL } from "@/lib/bhyt-review";
 import { downloadXlsxSheets } from "@/lib/xlsx-browser";
@@ -15,12 +16,12 @@ type Setting = { rule_code: string; enabled: boolean; risk_override: "LOW" | "ME
 
 // Bảng các quy tắc rà soát đang chạy; người quản lý bật/tắt và chỉnh mức nguy cơ theo tổ chức (logic quy tắc nằm trong mã).
 // Bật/tắt và chỉnh mức nguy cơ ngay trên giao diện khi `editable` và có quyền quản lý (bhyt_review.manage).
-export function BhytRulesPanel({ canManage, editable = false }: { canManage: boolean; editable?: boolean }) {
+export function BhytRulesPanel({ canManage, editable = false, initialQuery = "", onOpenGuideline }: { canManage: boolean; editable?: boolean; initialQuery?: string; onOpenGuideline?: (q: string) => void }) {
   const canEdit = canManage && editable;
   const [groups, setGroups] = useState<{ id: string; title: string }[]>([]);
   const [catalog, setCatalog] = useState<Entry[]>([]);
   const [settings, setSettings] = useState<Map<string, Setting>>(new Map());
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(initialQuery);
   const [group, setGroup] = useState("");
   const [owner, setOwner] = useState("");
   const [state, setState] = useState<"" | "on" | "off" | "changed">("");
@@ -104,7 +105,7 @@ export function BhytRulesPanel({ canManage, editable = false }: { canManage: boo
                   <td data-stt="" data-label="STT">{i + 1}</td>
                   <td data-label="Quy tắc"><strong>{r.label}</strong><br /><code>{r.code}</code>{r.topic ? <> · <code title="Mã chuyên đề theo Sổ tay BHYT">{r.topic}</code></> : null}</td>
                   <td data-label="Nhóm">{groupTitle.get(r.group) ?? r.group}{r.owner ? <span className="subline">Trách nhiệm: {RESPONSIBILITY_LABEL[r.owner]}</span> : null}{r.assurance ? <span className="subline" title={r.assurance.note}>{r.assurance.verification === "DETERMINISTIC" ? "Lỗi dữ liệu (tất định)" : "Cảnh báo, cần đối chiếu hồ sơ"}</span> : null}{r.legal ? <span className="subline">{LEGAL_LABEL[r.legal]}</span> : null}</td>
-                  <td data-label="Hướng dẫn"><div className={longGuide && !open ? "bhyt-rule-guide is-clamped" : "bhyt-rule-guide"}>{r.guide || "—"}</div>{longGuide ? <button type="button" className="link-button" aria-expanded={open} onClick={() => toggleGuide(r.code)}>{open ? "Thu gọn" : "Xem đủ"}</button> : null}</td>
+                  <td data-label="Hướng dẫn"><div className={longGuide && !open ? "bhyt-rule-guide is-clamped" : "bhyt-rule-guide"}>{r.guide || "—"}</div>{longGuide ? <button type="button" className="link-button" aria-expanded={open} onClick={() => toggleGuide(r.code)}>{open ? "Thu gọn" : "Xem đủ"}</button> : null}{!longGuide || open ? <RuleGuidelineHint ruleCode={r.code} text={r.guide} onOpen={onOpenGuideline} /> : null}</td>
                   <td data-label="Mức nguy cơ">
                     {canEdit ? (
                       <select value={s?.risk_override ?? ""} disabled={busy === r.code} aria-label={`Mức nguy cơ ${r.code}`} onChange={(e) => void save(r.code, { enabled, risk_override: (e.target.value || null) as Setting["risk_override"] })}>

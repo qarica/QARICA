@@ -45,6 +45,6 @@ describe("giao diện tài khoản khoa", () => {
     expect(ui).toContain("{canManage && tab === \"config\" ? (");
     expect(ui).toContain("{canManage ? <button type=\"button\" role=\"tab\" aria-selected={tab === \"config\"}");
     expect(ui).not.toContain("{canManage && tab === \"rules\" ? (");
-    expect(ui).toContain("<BhytRulesPanel canManage={canManage} editable />");
+    expect(ui).toMatch(/<BhytRulesPanel [^>]*canManage=\{canManage\} editable[ />]/);
   });
 });

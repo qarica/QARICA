@@ -1,6 +1,8 @@
 "use client";
 
 import { replacedDocsIn, topicGuidelines } from "@/lib/byt-guideline-updates";
+import { groupsForTopic, outdatedDocsIn } from "@/lib/byt-guideline-library";
+import { useGuidelineData } from "@/components/bhyt-guideline-data";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { readHisSheets } from "@/lib/bhyt-file-read";
 import { parseTopicFile, type TopicFileColumn } from "@/lib/bhyt-topic-file";
@@ -15,10 +17,11 @@ function mainColumns(cols: TopicFileColumn[]): number[] {
   return [pick("stt"), pick("ma chuyen de"), pick("ten chuyen de"), pick("nhom")].filter((i, k, a) => i >= 0 && a.indexOf(i) === k);
 }
 
-export function BhytTopicsPanel({ canManage }: { canManage: boolean }) {
+export function BhytTopicsPanel({ canManage, initialQuery = "", onOpenGuideline }: { canManage: boolean; initialQuery?: string; onOpenGuideline?: (q: string) => void }) {
+  const { lib, docs } = useGuidelineData();
   const [topics, setTopics] = useState<Topic[]>([]);
   const [sheet, setSheet] = useState("");
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(initialQuery);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -36,7 +39,7 @@ export function BhytTopicsPanel({ canManage }: { canManage: boolean }) {
   const current = sheet && sheets.some(([s]) => s === sheet) ? sheet : sheets[0]?.[0] ?? "";
   const rows = useMemo(() => {
     const needle = normHeader(q);
-    return topics.filter((t) => (t.sheet_name ?? "Chuyên đề") === current && (!needle || normHeader(t.file_columns.map((c) => c.v).join(" ") || t.name).includes(needle)));
+    return topics.filter((t) => (needle ? true : (t.sheet_name ?? "Chuyên đề") === current) && (!needle || normHeader(t.file_columns.map((c) => c.v).join(" ") || t.name).includes(needle)));
   }, [topics, current, q]);
   const head = rows[0]?.file_columns ?? topics.find((t) => (t.sheet_name ?? "Chuyên đề") === current)?.file_columns ?? [];
   const main = mainColumns(head);
@@ -87,9 +90,13 @@ export function BhytTopicsPanel({ canManage }: { canManage: boolean }) {
                 const v = t.file_columns[i]?.v ?? "";
                 if (normHeader(head[i]?.h ?? "").startsWith("ten chuyen de")) {
                   const rest = t.file_columns.map((c, k) => ({ c, k })).filter(({ k }) => !main.includes(k));
-                  const replaced = replacedDocsIn(t.file_columns.map((c) => c.v).join(" "));
+                  const allText = t.file_columns.map((c) => c.v).join(" ");
+                  const replaced = replacedDocsIn(allText);
+                  // Văn bản bị thay do quản trị viên nhập thêm (tab Phác đồ BYT), chưa có trong danh sách cố định.
+                  const extra = outdatedDocsIn(allText, docs).filter((d) => !replaced.some((r) => r.old.includes(d.no.split("/")[0])));
+                  const related = lib ? groupsForTopic(lib, t.code) : [];
                   const guidelines = topicGuidelines(t.code);
-                  return <td key={i}><details><summary>{v}{replaced.length ? <span className="status-badge warning" title="Văn bản ghi trong chuyên đề đã được thay thế">Có văn bản đã thay thế</span> : null}</summary>{rest.map(({ c, k }) => c.v ? <p key={k}><strong>{c.h}:</strong> {c.v}</p> : null)}{replaced.map((r) => <p key={r.old} className="subline">{r.old} đã được thay thế bởi {r.doc} ({r.clause}, hiệu lực từ {r.date.split("-").reverse().join("/")}); khi giải trình, đối chiếu theo văn bản mới. Nội dung chuyên đề giữ nguyên như file BHXH đã nạp.</p>)}{guidelines.length ? <div className="subline"><strong>Phác đồ Bộ Y tế hiện hành liên quan</strong> (căn cứ chuyên môn khi giải trình, không phải điều kiện thanh toán):<ul>{guidelines.map((g) => <li key={g}>{g}</li>)}</ul></div> : null}</details></td>;
+                  return <td key={i}><details><summary>{v}{replaced.length || extra.length ? <span className="status-badge warning" title="Văn bản ghi trong chuyên đề đã được thay thế">Có văn bản đã thay thế</span> : null}</summary>{rest.map(({ c, k }) => c.v ? <p key={k}><strong>{c.h}:</strong> {c.v}</p> : null)}{replaced.map((r) => <p key={r.old} className="subline">{r.old} đã được thay thế bởi {r.doc} ({r.clause}, hiệu lực từ {r.date.split("-").reverse().join("/")}); khi giải trình, đối chiếu theo văn bản mới. Nội dung chuyên đề giữ nguyên như file BHXH đã nạp.</p>)}{extra.map((d) => <p key={d.no} className="subline">{d.no} {d.status === "replaced" ? "đã hết hiệu lực" : "bị thay một phần"}, thay bằng {d.replacedBy}{d.scope ? ` (${d.scope})` : ""}; khi giải trình, đối chiếu theo văn bản mới.</p>)}{related.length ? <p className="subline"><strong>Nhóm bệnh trong Phác đồ BYT:</strong> {related.map((g, gi) => <span key={g.id}>{gi ? ", " : ""}{onOpenGuideline ? <button type="button" className="link-button" onClick={() => onOpenGuideline(g.name)}>{g.name}</button> : g.name}</span>)} (có giải trình mẫu)</p> : null}{guidelines.length ? <div className="subline"><strong>Phác đồ Bộ Y tế hiện hành liên quan</strong> (căn cứ chuyên môn khi giải trình, không phải điều kiện thanh toán):<ul>{guidelines.map((g) => <li key={g}>{g}</li>)}</ul></div> : null}</details></td>;
                 }
                 return <td key={i}>{v}</td>;
               })}

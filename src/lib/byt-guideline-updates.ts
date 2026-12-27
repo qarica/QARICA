@@ -35,6 +35,9 @@ export const BYT_GUIDELINES = {
   QD3610: "QĐ 3610/QĐ-BYT ngày 31/8/2015 (chẩn đoán và xử trí ngộ độc)",
   QD3108: "QĐ 3108/QĐ-BYT ngày 28/7/2015 (một số bệnh răng hàm mặt)",
   QD1493: "QĐ 1493/QĐ-BYT ngày 22/4/2015 (chẩn đoán và xử trí hồi sức tích cực)",
+  QD361: "QĐ 361/QĐ-BYT ngày 25/01/2014 (bệnh cơ xương khớp)",
+  QD3879: "QĐ 3879/QĐ-BYT ngày 30/9/2014 (bệnh nội tiết – chuyển hóa; bài béo phì đã thay bằng QĐ 2892/QĐ-BYT năm 2022)",
+  QD315: "QĐ 315/QĐ-BYT ngày 29/01/2015 (bệnh sản phụ khoa)",
   QD1531: "QĐ 1531/QĐ-BYT ngày 24/3/2023 (triệu chứng đường tiểu dưới do tăng sinh lành tính tuyến tiền liệt)",
   QD3429: "QĐ 3429/QĐ-BYT ngày 14/7/2021 (nhiễm nấm xâm lấn)",
   QD1514: "QĐ 1514/QĐ-BYT ngày 01/4/2020 (một số bệnh ung bướu)",
@@ -119,8 +122,8 @@ export const GUIDELINE_UPDATES: GuidelineUpdate[] = [
  * Là căn cứ chuyên môn khi giải trình; không thay nội dung chuyên đề và không phải điều kiện thanh toán.
  */
 export const TOPIC_GUIDELINES: Record<string, string[]> = {
-  "CLS.03": [`${GUIDELINE_DOCS.QD4031.split(" – ")[0]} (đái tháo đường típ 2) Bảng 2.1 trang 18–19: điện tâm đồ 3–6 tháng/lần, siêu âm ổ bụng 6 tháng/lần, X-quang ngực 1 năm/lần, tùy tình trạng người bệnh`],
-  "CLS.04": [`${BYT_GUIDELINES.QD2131}: chẩn đoán dựa trên FEV1/FVC < 70% sau test giãn phế quản, đo chức năng hô hấp 3–6 tháng/lần khi theo dõi`, `${BYT_GUIDELINES.QD3592}: chẩn đoán hen cần FEV1 tăng > 12% và > 200 mL sau giãn phế quản`],
+  "CLS.03": [`${GUIDELINE_DOCS.QD4031.split(" – ")[0]} (đái tháo đường típ 2) Bảng 2.1 trang 18–19: điện tâm đồ 3–6 tháng/lần, siêu âm ổ bụng 6 tháng/lần, X-quang ngực 1 năm/lần, tùy tình trạng người bệnh`, `${BYT_GUIDELINES.QD361} bài loãng xương (trang 169–174): chẩn đoán bằng đo DXA cột sống thắt lưng và cổ xương đùi (T-score ≤ −2,5), theo dõi đo DXA mỗi 2 năm`],
+  "CLS.04": [`${BYT_GUIDELINES.QD3879} chương bệnh tuyến giáp: siêu âm tuyến giáp có trong chẩn đoán Basedow; bài không nêu siêu âm hạch cổ, phần mềm vùng cổ làm kèm`, `${BYT_GUIDELINES.QD2131}: chẩn đoán dựa trên FEV1/FVC < 70% sau test giãn phế quản, đo chức năng hô hấp 3–6 tháng/lần khi theo dõi`, `${BYT_GUIDELINES.QD3592}: chẩn đoán hen cần FEV1 tăng > 12% và > 200 mL sau giãn phế quản`],
   "CLS.07": [`${BYT_GUIDELINES.QD2147}: procalcitonin trong 24 giờ đầu, ngày 3 và ngày 5–7 của kháng sinh; cấy máu 2 vị trí trước kháng sinh ở người nhập viện; ngoại trú không xét nghiệm vi sinh thường quy`, `${GUIDELINE_DOCS.QD3848.split(" – ")[0]} (sốt xuất huyết Dengue) mục 2.1.2: NS1 ngày 1–7 (ưu tiên 5 ngày đầu); IgM, IgG từ ngày thứ 5 nếu NS1 âm tính`],
   "CLS.09": [`${BYT_GUIDELINES.QD1740}: HBV DNA tuần 12, 24, 48 rồi 24–48 tuần/lần hoặc khi ALT tăng; đang điều trị AFP 24 tuần/lần; chưa điều trị sàng lọc ung thư gan 24–48 tuần theo nguy cơ (mục 4.3.1), mục 4.3.2b ghi 12–24 tuần`, `${BYT_GUIDELINES.QD2855}: HCV RNA trước điều trị và tuần 12 sau kết thúc điều trị (được làm tuần 12–24); sau khỏi bệnh, xơ hóa F3 trở lên siêu âm kèm AFP mỗi 6 tháng`, `${BYT_GUIDELINES.QD1832}: còn hiệu lực, đã thay QĐ 1494/QĐ-BYT năm 2015`, `${BYT_GUIDELINES.QD3129}: sàng lọc ung thư gan bằng siêu âm kèm AFP, AFP-L3, PIVKA-II mỗi 6 tháng ở nhóm nguy cơ cao, mỗi 3 tháng ở xơ gan do vi rút B, C; sau điều trị AFP làm khi cần, không quy định tần suất`],
   "CLS.10": [`${BYT_GUIDELINES.QD2388} Bảng 13 trang 39: người lọc máu chưa thiếu máu xét nghiệm công thức máu, sắt, ferritin ít nhất 3 tháng/lần; đang thiếu máu chưa dùng EPO ít nhất 1 lần/tháng. Lịch xét nghiệm định kỳ ở chương 6 (trang 88–89) chưa đọc được bản điện tử`],
