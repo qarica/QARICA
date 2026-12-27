@@ -73,12 +73,18 @@ describe("nhân viên y tế, thẻ BHYT, kết quả xét nghiệm", () => {
     expect(rules([L("Khám", { card_no: "A1", case_ref: "X", order_date: "2026-03-01" }), L("Khám", { card_no: "B2", case_ref: "Y", order_date: "2026-03-01" })])).toEqual(["REF_CARD_MULTI_PER_PATIENT"]);
     expect(rules([L("Khám", { card_no: "A1", case_ref: "X", order_date: "2026-03-01" }), L("Khám", { card_no: "B2", case_ref: "Y", order_date: "2026-05-01" })])).toEqual([]);
   });
-  it("metformin khi eGFR < 60 (creatinin µmol/L, tuổi, giới)", () => {
+  it("metformin theo eGFR (creatinin µmol/L, tuổi, giới) và QĐ 2388/QĐ-BYT", () => {
     expect(egfrCkdEpi2021(100, 50, false)).toBeGreaterThan(60);
     expect(egfrCkdEpi2021(250, 70, true)).toBeLessThan(30);
     const base = { birth_date: "1956-01-01", gender: "2" };
     expect(rules([L("Định lượng Creatinin [Máu]", { ...base, result_value: 250, group_code: "1" }), L("Metformin 850mg", base)])).toEqual(["REF_LAB_METFORMIN_LOW_EGFR"]);
     expect(rules([L("Định lượng Creatinin [Máu]", { ...base, result_value: 70, group_code: "1" }), L("Metformin 850mg", base)])).toEqual([]);
+    // QĐ 2388/QĐ-BYT 2024 mục 4.5.3.3: eGFR 45–60 dùng bình thường (trước đây báo); 30–45 nhắc giảm nửa liều (mức thấp); dưới 30 ngừng (mức cao).
+    const risk = (cr: number) => run([L("Định lượng Creatinin [Máu]", { ...base, result_value: cr, group_code: "1" }), L("Metformin 850mg", base)]).map((f) => f.risk_level);
+    expect(egfrCkdEpi2021(100, 70, true)).toBeGreaterThan(45);
+    expect(risk(100)).toEqual([]);
+    expect(risk(130)).toEqual(["LOW"]);
+    expect(risk(250)).toEqual(["HIGH"]);
     expect(rules([L("Định lượng Creatinin [Máu]", { result_value: 250, group_code: "1" }), L("Metformin 850mg")])).toEqual([]);
   });
 });

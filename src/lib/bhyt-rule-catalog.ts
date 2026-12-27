@@ -3,6 +3,7 @@ import { legalStatusOf } from "./bhyt-rule-legal";
 import { DATA_QUALITY_LABEL } from "./bhyt-data-quality";
 import { DVKT_RULE_CODES } from "./bhyt-dvkt-rules";
 import { caseGuide } from "./bhyt-explain";
+import { withGuidelineRef } from "./bhyt-rule-guideline-refs";
 import { EXAM_FEE_RULE_LABEL } from "./bhyt-exam-fee-rules";
 import { INPATIENT_RULE_LABEL } from "./bhyt-inpatient-rules";
 import { LAB_DRUG_RULE_CODES } from "./bhyt-lab-drug-rules";
@@ -51,7 +52,7 @@ export function buildRuleCatalog(): RuleCatalogEntry[] {
     seen.add(code);
     const guide = caseGuide(code);
     const base = guide && guide.title !== code ? guide.todo : "";
-    out.push({ code, label, group: g.id, guide: RULE_GUIDE_OVERRIDES[code] ?? base, topic: RULE_META[code]?.topic ?? "", config: RULE_META[code]?.config ?? "", owner: RULE_OWNER[code] ?? null, assurance: ruleAssurance(code), legal: legalStatusOf(code), default_enabled: defaultEnabled(code) });
+    out.push({ code, label, group: g.id, guide: RULE_GUIDE_OVERRIDES[code] ? withGuidelineRef(code, RULE_GUIDE_OVERRIDES[code]) : base, topic: RULE_META[code]?.topic ?? "", config: RULE_META[code]?.config ?? "", owner: RULE_OWNER[code] ?? null, assurance: ruleAssurance(code), legal: legalStatusOf(code), default_enabled: defaultEnabled(code) });
   }
   return out;
 }
