@@ -69,8 +69,9 @@ self.addEventListener("sync", (event) => {
 // v2: bumped after the QARICA brand refresh (checkmark -> Q mark) so any client that
 // already cached the old icon.svg/apple-icon/manifest under v1 gets the new assets —
 // the activate handler below purges every cache key that isn't CACHE_NAME.
-const CACHE_NAME = "qarica-5s-shell-v2";
-const STATIC_ALLOWLIST = [/^\/icons\//, /^\/manifest\.webmanifest$/, /^\/apple-icon\.png$/, /^\/icon\.svg$/];
+// v3 (27/12/2026): biểu tượng chữ Q dải lụa đổi tên file; bỏ cache cũ để không giữ logo cũ.
+const CACHE_NAME = "qarica-5s-shell-v3";
+const STATIC_ALLOWLIST = [/^\/icons\//, /^\/manifest\.webmanifest$/, /^\/apple-icon\.png$/, /^\/icon\.png$/];
 
 self.addEventListener("install", () => {
   self.skipWaiting();

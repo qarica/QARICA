@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const css = readFileSync("src/app/water-theme.css", "utf8");
@@ -145,5 +145,20 @@ describe("khối khung chấm không tràn ngang trên điện thoại", () => {
   it("phần tử con của tw-body (grid) có min-width:0", () => {
     const ui = readFileSync("src/app/compact-ui.css", "utf8");
     expect(ui).toContain(".workspace-app main .tw-body>*{min-width:0;max-width:100%}");
+  });
+  it("logo cũ không còn ở đâu: biểu tượng ứng dụng đổi tên file, bộ nhớ đệm 5S làm mới (anh 27/12: \"Logo app vẫn còn logo cũ\")", () => {
+    const manifest = readFileSync("src/app/manifest.ts", "utf8");
+    for (const f of ["qarica-q-192", "qarica-q-512", "qarica-q-maskable-192", "qarica-q-maskable-512"]) {
+      expect(manifest).toContain(`/icons/${f}.png?v=7`);
+      expect(existsSync(`public/icons/${f}.png`)).toBe(true);
+    }
+    expect(manifest).not.toContain("/icons/icon-");
+    for (const old of ["qarica-q-xanh.svg", "qarica-q-mark.svg", "qarica-mark-v2.svg", "qarica-logo.svg", "qarica-logo-light.svg"]) {
+      expect(existsSync(`public/brand/${old}`)).toBe(false);
+    }
+    expect(existsSync("src/app/icon.svg")).toBe(false);
+    const sw = readFileSync("public/sw-5s.js", "utf8");
+    expect(sw).toContain('"qarica-5s-shell-v3"');
+    expect(sw).not.toContain("icon\\.svg");
   });
 });
