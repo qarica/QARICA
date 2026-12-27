@@ -1,6 +1,6 @@
 "use client";
 
-import { replacedDocsIn } from "@/lib/byt-guideline-updates";
+import { replacedDocsIn, topicGuidelines } from "@/lib/byt-guideline-updates";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { readHisSheets } from "@/lib/bhyt-file-read";
 import { parseTopicFile, type TopicFileColumn } from "@/lib/bhyt-topic-file";
@@ -88,7 +88,8 @@ export function BhytTopicsPanel({ canManage }: { canManage: boolean }) {
                 if (normHeader(head[i]?.h ?? "").startsWith("ten chuyen de")) {
                   const rest = t.file_columns.map((c, k) => ({ c, k })).filter(({ k }) => !main.includes(k));
                   const replaced = replacedDocsIn(t.file_columns.map((c) => c.v).join(" "));
-                  return <td key={i}><details><summary>{v}{replaced.length ? <span className="status-badge warning" title="Văn bản ghi trong chuyên đề đã được thay thế">Có văn bản đã thay thế</span> : null}</summary>{rest.map(({ c, k }) => c.v ? <p key={k}><strong>{c.h}:</strong> {c.v}</p> : null)}{replaced.map((r) => <p key={r.old} className="subline">{r.old} đã được thay thế bởi {r.doc} ({r.clause}, hiệu lực từ {r.date.split("-").reverse().join("/")}); khi giải trình, đối chiếu theo văn bản mới. Nội dung chuyên đề giữ nguyên như file BHXH đã nạp.</p>)}</details></td>;
+                  const guidelines = topicGuidelines(t.code);
+                  return <td key={i}><details><summary>{v}{replaced.length ? <span className="status-badge warning" title="Văn bản ghi trong chuyên đề đã được thay thế">Có văn bản đã thay thế</span> : null}</summary>{rest.map(({ c, k }) => c.v ? <p key={k}><strong>{c.h}:</strong> {c.v}</p> : null)}{replaced.map((r) => <p key={r.old} className="subline">{r.old} đã được thay thế bởi {r.doc} ({r.clause}, hiệu lực từ {r.date.split("-").reverse().join("/")}); khi giải trình, đối chiếu theo văn bản mới. Nội dung chuyên đề giữ nguyên như file BHXH đã nạp.</p>)}{guidelines.length ? <div className="subline"><strong>Phác đồ Bộ Y tế hiện hành liên quan</strong> (căn cứ chuyên môn khi giải trình, không phải điều kiện thanh toán):<ul>{guidelines.map((g) => <li key={g}>{g}</li>)}</ul></div> : null}</details></td>;
                 }
                 return <td key={i}>{v}</td>;
               })}

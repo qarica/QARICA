@@ -1,4 +1,5 @@
 import { DVKT_RULE_GUIDE } from "./bhyt-dvkt-rules";
+import { withGuidelineRef } from "./bhyt-rule-guideline-refs";
 
 // Diễn giải một ca rà soát BHYT bằng ngôn ngữ nghiệp vụ: "vì sao" và "cần làm gì".
 // Thuần hàm, không phụ thuộc tổ chức/năm; mã quy tắc lạ rơi về hướng dẫn chung.
@@ -62,7 +63,8 @@ const BHXH_GUIDES: { re: RegExp; guide: CaseGuide }[] = [
 
 export function caseGuide(ruleCode: string | null | undefined, sourceFile?: string | null): CaseGuide | null {
   if (!ruleCode) return null;
-  if (GUIDES[ruleCode]) return GUIDES[ruleCode];
+  // Căn cứ phác đồ Bộ Y tế hiện hành nối vào "Cần làm" của quy tắc (Chi tiết phát hiện, Excel, màn hình Quy tắc).
+  if (GUIDES[ruleCode]) return { ...GUIDES[ruleCode], todo: withGuidelineRef(ruleCode, GUIDES[ruleCode].todo) };
   const m = /^BHXH_(.+?)(?:_RESULTS)?$/.exec(ruleCode);
   if (m) {
     const sheet = m[1];

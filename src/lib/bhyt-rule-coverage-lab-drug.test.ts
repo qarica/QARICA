@@ -152,7 +152,7 @@ describe("DRUG_INDIC — thuốc ngoài chỉ định theo ICD", () => {
 });
 const CONTRA: [string, string, string, string][] = [
   ["DIACEREIN_OUT_OF_SCOPE", "Diacerein 50mg", "K74", "M17"],
-  ["CORYOL_CONTRAINDICATED", "Coryol 6.25mg", "I50", "J20"],
+  ["CORYOL_CONTRAINDICATED", "Coryol 6.25mg", "J45", "I50"],
   ["URSODEOXYCHOLIC_CONTRAINDICATED", "Ursodeoxycholic acid 250mg", "K81.0", "J20"],
   ["METFORMIN_CONTRAINDICATED", "Metformin 500mg", "N17", "J20"],
   ["TRIMETAZIDINE_CONTRAINDICATED", "Vastarel MR 35mg (trimetazidin)", "G20", "J20"],
@@ -166,6 +166,13 @@ const CONTRA: [string, string, string, string][] = [
   ["MELANOV_RENAL_CONTRAINDICATED", "Melanov-M 500mg", "N18", "J20"],
 ];
 describe("DRUG_CONTRA — thuốc có chống chỉ định theo ICD", () => {
+  it("DRUG_CONTRA_CORYOL_CONTRAINDICATED theo Dược thư 2022: suy tim ổn định không báo; blốc nhĩ thất độ III báo, trừ khi có máy tạo nhịp", () => {
+    const c = "DRUG_CONTRA_CORYOL_CONTRAINDICATED";
+    expect(codes([L("Coryol 6.25mg", { icd: "I50.0" })])).not.toContain(c);
+    expect(codes([L("Coryol 6.25mg", { icd: "I44.2" })])).toContain(c);
+    expect(codes([L("Coryol 6.25mg", { icd: "I44.2;Z95.0" })])).not.toContain(c);
+    expect(codes([L("Carvedilol 12.5mg", { icd: "R57.0" })])).toContain(c);
+  });
   for (const [id, name, badIcd, okIcd] of CONTRA) {
     const code = `DRUG_CONTRA_${id}`;
     it(code, () => {

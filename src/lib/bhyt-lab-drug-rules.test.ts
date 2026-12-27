@@ -178,8 +178,9 @@ describe("PL7 thuốc", () => {
   it("không có ICD thì không báo thiếu chỉ định (không đủ dữ liệu)", () => {
     expect(rules([L("Glucosamin 1500mg", { icd: null })])).toEqual([]);
   });
-  it("chống chỉ định ICD: Coryol/suy tim, Vitamin 3B/ung thư, metformin/suy thận", () => {
-    expect(runLabDrugChecks([L("Coryol 6,25", { icd: "I50.0" })] as never)[0]?.risk_level).toBe("HIGH");
+  it("chống chỉ định ICD: Coryol/hen (suy tim ổn định là chỉ định theo Dược thư 2022), Vitamin 3B/ung thư, metformin/suy thận", () => {
+    expect(runLabDrugChecks([L("Coryol 6,25", { icd: "J45.9" })] as never)[0]?.risk_level).toBe("HIGH");
+    expect(rules([L("Coryol 6,25", { icd: "I50.0" })])).not.toContain("DRUG_CONTRA_CORYOL_CONTRAINDICATED");
     expect(rules([L("Vitamin 3B", { icd: "C16.9" })])).toContain("DRUG_CONTRA_VITAMIN_3B_IN_MALIGNANCY");
     expect(rules([L("Metformin 850", { icd: "E11.9" })])).toEqual([]);
   });
