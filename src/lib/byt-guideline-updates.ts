@@ -1,14 +1,19 @@
 import { normHeader } from "./technique-sources";
-import { GUIDELINE_DOCS } from "./technique-guideline-refs";
+/** Ba quyết định Bộ Y tế tháng 12/2026; chỉ dùng làm căn cứ cho quy tắc rà soát BHYT, chuyên đề và nhắc rà soát phác đồ nội bộ cùng bệnh, không gắn vào danh mục kỹ thuật. */
+export const GUIDELINE_DOCS = {
+  QD4031: "QĐ 4031/QĐ-BYT ngày 25/12/2026 – Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2",
+  QD3848: "QĐ 3848/QĐ-BYT ngày 08/12/2026 – Hướng dẫn chẩn đoán, điều trị Sốt xuất huyết Dengue",
+  QD4035: "QĐ 4035/QĐ-BYT ngày 25/12/2026 – Hướng dẫn chẩn đoán và điều trị bệnh theo YHCT, kết hợp YHCT với YHHĐ, tập IV",
+} as const;
 
 /**
  * Hướng dẫn chẩn đoán, điều trị của Bộ Y tế ban hành tháng 12/2026 (đã đọc bản PDF gốc ngày 27/12/2026) và văn bản cũ mà chúng thay thế.
- * Dùng để nối ba nơi trong QARICA: thư viện chuyên đề (dòng còn ghi văn bản cũ), thư viện văn bản của bệnh viện (phác đồ nội bộ ban hành trước ngày có hướng dẫn mới) và Danh mục kỹ thuật.
+ * Dùng để nối hai nơi trong QARICA: thư viện chuyên đề (dòng còn ghi văn bản cũ) và thư viện văn bản của bệnh viện (phác đồ nội bộ ban hành trước ngày có hướng dẫn mới). Không gắn vào Danh mục kỹ thuật: phác đồ là căn cứ theo bệnh, không phải căn cứ của kỹ thuật.
  * Chỉ hiển thị cảnh báo đối chiếu, không sửa dữ liệu đã nạp.
  */
 export type GuidelineUpdate = {
   id: string;
-  /** Tên quyết định mới, như ghi trong Danh mục kỹ thuật. */
+  /** Tên quyết định mới. */
   doc: string;
   /** Ngày ký, cũng là ngày có hiệu lực (ISO). */
   date: string;

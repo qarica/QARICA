@@ -1,7 +1,6 @@
 "use client";
 
 
-import { guidelineRefsFor } from "@/lib/technique-guideline-refs";
 import { DecisionCell, useDecisionIndex } from "./technique-decision-cell";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -74,7 +73,7 @@ function QtktLinks({ techniqueId, canManage, onChanged }: { techniqueId: string;
             {canManage ? <button type="button" className="tc-expand" disabled={busy} onClick={() => unlink(d.id)}>Bỏ gắn</button> : null}
           </li>
         ))}</ul>
-      ) : <span className="text-danger">Chưa gắn QTKT/phác đồ của bệnh viện với kỹ thuật này.</span>}
+      ) : <span className="text-danger">Chưa có QTKT/phác đồ gắn với kỹ thuật này.</span>}
       {docs && docs.length && !effective.length ? <span className="subline text-danger">Chưa có văn bản nào đang hiệu lực.</span> : null}
       {canManage ? (
         <div className="tc-qtkt-add">
@@ -214,7 +213,7 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
                       <dl className="tc-detail">
                         <div><dt>Mã TT23 (PL2)</dt><dd>{it.tt23_code || it.pl2_code ? <span className="code-pill">{it.tt23_code || it.pl2_code}</span> : "—"}{!it.tt23_code && (it.pl2_count ?? 0) > 1 ? <span className="subline">+{(it.pl2_count ?? 1) - 1} mã PL2 khác</span> : null}{it.pl2_name ? <span className="subline" title="Tên theo Phụ lục 2 TT23">{it.pl2_name}</span> : null}{it.tt23_status === "CONVERTED" ? <span className="tc-tick" role="img" aria-label={TT23_STATUS_LABEL[it.tt23_status]} title={TT23_STATUS_LABEL[it.tt23_status]}>✓</span> : <span className={`status-badge ${it.tt23_status === "NOT_APPLICABLE" ? "muted" : "warning"}`}>{TT23_STATUS_LABEL[it.tt23_status]}</span>}</dd></div>
                         <div><dt>Trên HIS (mã, tên, giá BHYT)</dt><dd>{it.his_code ? <><span className="code-pill">{it.his_code}</span>{it.his_name ? <span className="subline">{it.his_name}</span> : null}<span className="subline">Giá BHYT: {money(it.price_bhyt)}</span></> : "—"}</dd></div>
-                      <div><dt>QTKT / phác đồ</dt><dd>{guidelineRefsFor(it.pl1_name || it.name).map((g) => <div key={g.id} className="dvkt-guide">Phác đồ Bộ Y tế ({g.scope}): {g.text} · <b>{g.doc}</b>, {g.clause}{g.rule ? <> · quy tắc rà soát BHYT {g.rule}</> : null}</div>)}<QtktLinks techniqueId={it.id} canManage={canManage} /></dd></div>
+                      <div><dt>QTKT / phác đồ</dt><dd><QtktLinks techniqueId={it.id} canManage={canManage} /></dd></div>
                       </dl>
                     </td></tr>
                   ) : null}
