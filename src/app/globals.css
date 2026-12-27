@@ -118,3 +118,5 @@
 .bhyt-guideline-doccards{padding:10px 16px 0;display:flex;flex-direction:column;gap:8px}
 button.chip{border:0;cursor:pointer}
 @media(max-width:720px){.bhyt-guideline-row{grid-template-columns:1fr}}
+/* Kết quả hiện cho người dùng (kiểm tra cấu trúc XML, chỉ số lâm sàng): không dùng .scope-note vì giao diện UMC ẩn mọi ghi chú phụ. */
+.bhyt-result-box{background:#f4f8f8;border:1px solid #e2ebec;border-radius:10px;padding:10px 12px;color:#53646a;font-size:11px;margin-top:10px}.bhyt-result-box>summary{cursor:pointer}

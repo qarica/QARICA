@@ -46,7 +46,10 @@ const chapterLabel=(c:string)=>c?(CHAPTERS[c]?`${c.padStart(2,"0")}. ${CHAPTERS[
 // Mã gây tê: hậu tố _GT là giá gây tê của cùng kỹ thuật (mã hợp lệ, khớp theo số phía trước). Chỉ gộp khi hiển thị, không đổi dữ liệu.
 const baseOf=(code:string)=>code.trim().replace(/_GT$/i,"");
 const codeSort=(a:string,b:string)=>a.localeCompare(b,"vi",{numeric:true});
-type Row={line:number;code:string;name:string;ref:string;rank:number;basis:ReturnType<typeof basisOf>;current:string;currentTitle:string;previous:string;gt:{code:string;line:number}[]};
+type Ref={ref:string;basis:ReturnType<typeof basisOf>;current:string;currentTitle:string;previous:string};
+// Một kỹ thuật (một mã) có thể dẫn nhiều quyết định (ví dụ HbA1c: QĐ 320/2014 và QĐ 7034/2018): gộp thành một thẻ, mỗi quyết định một dòng căn cứ.
+type Row=Ref&{line:number;code:string;name:string;rank:number;gt:{code:string;line:number}[];refs:Ref[]};
+const isLower=(s:string)=>/^[a-zđàáảãạâăêôơưèéẻẽẹìíỉĩịòóỏõọùúủũụỳýỷỹỵ]/.test(s);
 export function QtktLibrary({manage}:{manage:boolean}){
  const [data,setData]=useState<Data|null>(null),[err,setErr]=useState(""),[q,setQ]=useState(""),[limit,setLimit]=useState(25),[show,setShow]=useState(""),[chapter,setChapter]=useState(""),[view,setView]=useState<"docs"|"items">("items"),[doc,setDoc]=useState("");
  const [ctx,setCtx]=useState({name:"",codes:"",pl1:"",status:""});
@@ -64,12 +67,20 @@ export function QtktLibrary({manage}:{manage:boolean}){
   const current=fullyReplaced?info.options.map(d=>"QĐ "+d[0]+"/QĐ-BYT ngày "+d[1]).join("; "):basis.text;
   const currentTitle=fullyReplaced?info.options.map(d=>d[2]).filter(Boolean).join("; "):basis.title;
   const previous=fullyReplaced||info.partial||info.retired?basis.text:"";
-  return {line,code,name,ref,rank:5,basis,current,currentTitle,previous,gt:[]};
+  const r:Ref={ref,basis,current,currentTitle,previous};
+  return {...r,line,code,name,rank:5,gt:[],refs:[r]};
  });
+ // Tên kỹ thuật bị ngắt dòng trong file nguồn (dòng không mã, chữ thường, ngay sau dòng cùng văn bản): nối vào tên dòng trước.
+ const joined:Row[]=[];
+ for(const r of [...rows].sort((a,b)=>a.line-b.line)){const p=joined[joined.length-1];if(!r.code.trim()&&isLower(r.name)&&p&&p.line===r.line-1&&p.ref===r.ref){p.name=p.name+" "+r.name;continue}joined.push(r)}
  // Gộp hiển thị mã _GT vào mã gốc khi mã gốc có trong danh sách và cùng căn cứ.
- const byBase=new Map<string,Row>();for(const r of rows)if(!/_GT$/i.test(r.code.trim()))byBase.set(r.code.trim().toUpperCase(),r);
+ // Cùng mã dẫn nhiều quyết định: gộp vào một thẻ.
+ const byCode=new Map<string,Row>(),merged:Row[]=[];
+ for(const r of joined){const k=r.code.trim().toUpperCase();const e=k?byCode.get(k):undefined;if(e){if(!e.refs.some(x=>x.ref===r.ref))e.refs.push(r.refs[0]);continue}if(k)byCode.set(k,r);merged.push(r)}
+ const byBase=new Map<string,Row>();for(const r of merged)if(!/_GT$/i.test(r.code.trim()))byBase.set(r.code.trim().toUpperCase(),r);
+ const same=(a:Row,b:Row)=>a.refs.length===b.refs.length&&a.refs.every(x=>b.refs.some(y=>y.ref===x.ref));
  const out:Row[]=[];
- for(const r of rows){if(/_GT$/i.test(r.code.trim())){const b=byBase.get(baseOf(r.code).toUpperCase());if(b&&b.ref===r.ref){b.gt.push({code:r.code,line:r.line});continue}}out.push(r)}
+ for(const r of merged){if(/_GT$/i.test(r.code.trim())){const b=byBase.get(baseOf(r.code).toUpperCase());if(b&&same(b,r)){b.gt.push({code:r.code,line:r.line});continue}}out.push(r)}
  return out.sort((a,b)=>codeSort(a.code,b.code));
  },[data,resolve]);
  const chapters=useMemo(()=>[...new Set(all.map(r=>chapterOf(r.code)))].filter(Boolean).sort((a,b)=>Number(a)-Number(b)),[all]);
@@ -80,15 +91,15 @@ export function QtktLibrary({manage}:{manage:boolean}){
  const qd=/^\s*(?:q[đd]\s*)?(\d{2,5})\s*(?:\/.*)?$/i.exec(q)?.[1]||"";
  const words=qc||qd?[]:fold(q).split(" ").filter(Boolean);
  return all.map(r=>({...r,rank:codes.includes(r.code.toUpperCase())||r.gt.some(g=>codes.includes(g.code.toUpperCase()))?1:r.code&&codes.some(c=>prefix(c)===prefix(r.code))?2:names&&fold(r.name)===names?3:keys.includes(pl(r.code))?4:5}))
- .filter(r=>(!ctx.name||r.rank<5)&&(!show||(show==="missing"?r.basis.missing:r.basis.replaced))&&(!chapter||chapterOf(r.code)===chapter)&&(!doc||r.current===doc||r.previous===doc)
-  &&(!qd||new RegExp("QĐ "+qd+"/").test(r.current+" "+r.previous)||(qc&&pl(r.code)===qc))
+ .filter(r=>(!ctx.name||r.rank<5)&&(!show||(show==="missing"?r.refs.every(x=>x.basis.missing):r.refs.some(x=>x.basis.replaced)))&&(!chapter||chapterOf(r.code)===chapter)&&(!doc||r.refs.some(x=>x.current===doc||x.previous===doc))
+  &&(!qd||new RegExp("QĐ "+qd+"/").test(r.refs.map(x=>x.current+" "+x.previous).join(" "))||(qc&&pl(r.code)===qc))
   &&(!qc||qd||pl(r.code)===qc||r.code.toUpperCase().startsWith(qu)||r.gt.some(g=>g.code.toUpperCase().startsWith(qu)))
-  &&(!words.length||words.every(w=>fold(r.code+" "+r.gt.map(g=>g.code).join(" ")+" "+r.name+" "+r.current+" "+r.currentTitle+" "+r.previous).includes(w))))
+  &&(!words.length||((hay)=>words.every(w=>hay.includes(" "+w)))(" "+fold(r.code+" "+r.gt.map(g=>g.code).join(" ")+" "+r.name+" "+r.refs.map(x=>x.current+" "+x.currentTitle+" "+x.previous).join(" ")))))
  .sort((a,b)=>a.rank-b.rank||(qc?Number(pl(a.code)!==qc)-Number(pl(b.code)!==qc):0))
  },[all,q,ctx,show,chapter,doc]);
  // Xem theo quyết định: mỗi văn bản hiện hành một dòng, kèm tình trạng và số kỹ thuật đang dẫn.
  const byDoc=useMemo(()=>{const m=new Map<string,{doc:string;title:string;state:string;tone:string;n:number;prev:Set<string>}>();
- for(const r of results){const k=r.current||"Chưa có căn cứ Bộ Y tế";const e=m.get(k)||{doc:k,title:r.currentTitle,state:r.previous&&r.current!==r.previous?"Văn bản thay thế":r.basis.state,tone:r.previous&&r.current!==r.previous?"ok":r.basis.tone,n:0,prev:new Set<string>()};e.n++;if(r.previous&&r.previous!==r.current)e.prev.add(r.previous);m.set(k,e)}
+ for(const row of results)for(const r of row.refs){const k=r.current||"Chưa có căn cứ Bộ Y tế";const e=m.get(k)||{doc:k,title:r.currentTitle,state:r.previous&&r.current!==r.previous?"Văn bản thay thế":r.basis.state,tone:r.previous&&r.current!==r.previous?"ok":r.basis.tone,n:0,prev:new Set<string>()};e.n++;if(r.previous&&r.previous!==r.current)e.prev.add(r.previous);m.set(k,e)}
  return [...m.values()].sort((a,b)=>b.n-a.n)},[results]);
  if(!data)return <p>{err||"Đang tải…"}</p>;
  return <>
@@ -108,11 +119,15 @@ export function QtktLibrary({manage}:{manage:boolean}){
  </tbody></table></div>:<>
  <p className="dvkt-count">{results.length?results.length.toLocaleString("vi-VN")+" kết quả":ctx.name&&!q&&!show?"Chưa có căn cứ Bộ Y tế cho dịch vụ này.":"Không tìm thấy dịch vụ phù hợp."}</p>
  <div className="dvkt-results">
- {results.slice(0,limit).map(({line,code,name,basis,current,currentTitle,previous,gt})=><article key={line} className="dvkt-ref-item">
+ {results.slice(0,limit).map(({line,code,name,refs,gt})=><article key={line} className="dvkt-ref-item">
  <strong>{code?code+" · ":""}{name}</strong>
+ {!code?<div className="subline">Tên quy trình trong quyết định, chưa gắn mã TT23</div>:null}
  {gt.length?<div className="subline">Mã gây tê cùng kỹ thuật: {gt.map(g=>g.code).join(", ")}</div>:null}
+ {refs.length>1?<div className="subline">Kỹ thuật này có {refs.length} quyết định làm căn cứ</div>:null}
+ {refs.map(({ref,basis,current,currentTitle,previous})=><div key={ref}>
  <div>Căn cứ: {current?<b>{current}</b>:"chưa có"}{currentTitle&&<> · {currentTitle}</>}</div>
  {previous&&previous!==current?<div className="subline">Trước đây: {previous} ({basis.state.charAt(0).toLowerCase()+basis.state.slice(1)})</div>:<div>Tình trạng: <span style={{color:tones[basis.tone],fontWeight:650}}>{basis.state}</span>{basis.replaced?" · đối chiếu từng quy trình trong văn bản mới":""}</div>}
+ </div>)}
  </article>)}
  {limit<results.length&&<button type="button" className="button small secondary" onClick={()=>setLimit(limit+25)}>Xem thêm</button>}
  </div></>}

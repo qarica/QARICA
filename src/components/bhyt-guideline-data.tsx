@@ -1,13 +1,25 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { loadGuidelineLibrary, mergeDocs, groupsForRule, outdatedDocsIn, docKey, type GuidelineDocUpdate, type GuidelineGroup, type GuidelineLibrary } from "@/lib/byt-guideline-library";
+import { loadGuidelineLibrary, mergeDocs, groupsForRule, outdatedDocsIn, templateFor, docKey, type GuidelineDocUpdate, type GuidelineGroup, type GuidelineLibrary } from "@/lib/byt-guideline-library";
 
-let updatesCache: Promise<GuidelineDocUpdate[]> | null = null;
-function loadUpdates(force = false): Promise<GuidelineDocUpdate[]> {
-  if (force || !updatesCache) {
-    updatesCache = fetch("/api/byt-guideline-updates").then(async (r) => (r.ok ? ((await r.json()).updates ?? []) : [])).catch(() => []);
+type UpdatesResult = { updates: GuidelineDocUpdate[]; error: string | null };
+let updatesCache: Promise<UpdatesResult> | null = null;
+// Không dùng bộ nhớ đệm của trình duyệt (danh sách thay đổi ngay sau khi thêm hoặc gỡ); lỗi thì thử lại 1 lần rồi báo rõ, không im lặng coi là "chưa có văn bản".
+async function fetchUpdates(): Promise<UpdatesResult> {
+  for (let i = 0; i < 2; i++) {
+    try {
+      const r = await fetch(`/api/byt-guideline-updates?t=${Date.now()}`, { cache: "no-store", credentials: "same-origin" });
+      const j = await r.json().catch(() => null);
+      if (r.ok && j && Array.isArray(j.updates)) return { updates: j.updates as GuidelineDocUpdate[], error: null };
+      if (i) return { updates: [], error: (j && typeof j.error === "string" ? j.error : null) ?? `Không tải được văn bản mới nhập (mã ${r.status}).` };
+    } catch { if (i) return { updates: [], error: "Không tải được văn bản mới nhập (lỗi mạng)." }; }
+    await new Promise((res) => setTimeout(res, 800));
   }
+  return { updates: [], error: "Không tải được văn bản mới nhập." };
+}
+function loadUpdates(force = false): Promise<UpdatesResult> {
+  if (force || !updatesCache) updatesCache = fetchUpdates();
   return updatesCache;
 }
 
@@ -15,11 +27,12 @@ function loadUpdates(force = false): Promise<GuidelineDocUpdate[]> {
 export function useGuidelineData() {
   const [lib, setLib] = useState<GuidelineLibrary | null>(null);
   const [updates, setUpdates] = useState<GuidelineDocUpdate[]>([]);
+  const [updatesError, setUpdatesError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
   useEffect(() => { let on = true; void loadGuidelineLibrary().then((l) => { if (on) setLib(l); }); return () => { on = false; }; }, []);
-  useEffect(() => { let on = true; void loadUpdates(tick > 0).then((u) => { if (on) setUpdates(u); }); return () => { on = false; }; }, [tick]);
+  useEffect(() => { let on = true; void loadUpdates(tick > 0).then((u) => { if (on) { setUpdates(u.updates); setUpdatesError(u.error); } }); return () => { on = false; }; }, [tick]);
   const docs = useMemo(() => (lib ? mergeDocs(lib.docs, updates) : []), [lib, updates]);
-  return { lib, updates, docs, reload: () => setTick((t) => t + 1) };
+  return { lib, updates, updatesError, docs, reload: () => setTick((t) => t + 1) };
 }
 
 /** Văn bản mới nhập trên QARICA ảnh hưởng tới nhóm bệnh (chọn trực tiếp hoặc thay văn bản nhóm đang dẫn). */
@@ -53,7 +66,7 @@ export function RuleGuidelineHint({ ruleCode, text, onOpen }: { ruleCode: string
           <div key={g.id} className="subline">
             <strong>Phác đồ Bộ Y tế ({g.name}):</strong> {g.current}
             {pending.length ? <><br /><span className="status-badge warning">Đã có văn bản mới</span> {pending.map((u) => u.doc_no).join(", ")}: nội dung chi tiết đang cập nhật, đối chiếu văn bản mới trước khi giải trình.</> : null}
-            {g.template ? <><br /><strong>Giải trình mẫu</strong> (điền chỗ trong ngoặc vuông): <span className="bhyt-template">{g.template}</span> <CopyButton text={g.template} /></> : null}
+            {(() => { const t = templateFor(g, ruleCode); return <><br /><strong>{t.fits ? "Giải trình mẫu" : "Giải trình mẫu chung"}</strong> (điền chỗ trong ngoặc vuông{t.fits ? "" : ", ghi đúng mục, trang của văn bản"}): <span className="bhyt-template">{t.text}</span> <CopyButton text={t.text} /></>; })()}
             {onOpen ? <> <button type="button" className="link-button" onClick={() => onOpen(g.name)}>Xem đầy đủ phác đồ</button></> : null}
           </div>
         );
