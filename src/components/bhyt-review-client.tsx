@@ -95,7 +95,7 @@ function useDebounced<T>(value: T, ms = 300) {
   return v;
 }
 
-export function BhytReviewClient({ departments, canManage, canRespond = false, initialTab, initialQuery }: { departments: Dept[]; canManage: boolean; canRespond?: boolean; initialTab?: "guidelines"; initialQuery?: string }) {
+export function BhytReviewClient({ departments, canManage, canRespond = false, initialTab, initialQuery }: { departments: Dept[]; canManage: boolean; canRespond?: boolean; initialTab?: "guidelines" | "rules" | "topics"; initialQuery?: string }) {
   const [rows, setRows] = useState<Row[]>([]);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [total, setTotal] = useState(0);
@@ -123,6 +123,12 @@ export function BhytReviewClient({ departments, canManage, canRespond = false, i
   // Chuyển giữa Phác đồ BYT, Quy tắc, Chuyên đề kèm sẵn từ khóa tìm (bấm mã quy tắc trong phác đồ, hoặc "Xem đầy đủ phác đồ" ở dòng cảnh báo).
   const [jump, setJump] = useState<{ tab: string; q: string; n: number }>({ tab: initialTab ?? "", q: initialQuery ?? "", n: 0 });
   const openTab = (t: "rules" | "topics" | "guidelines", q: string) => { setJump((j) => ({ tab: t, q, n: j.n + 1 })); setTab(t); };
+  // Bấm kết quả tìm kiếm chung khi đang ở trang này: địa chỉ đổi ?tab=&q= nhưng trang không tải lại, nên mở đúng màn ở đây.
+  const firstUrl = useRef(true);
+  useEffect(() => {
+    if (firstUrl.current) { firstUrl.current = false; return; }
+    if (initialTab) openTab(initialTab, initialQuery ?? "");
+  }, [initialTab, initialQuery]);
   const [today, setToday] = useState<Today | null>(null);
   const [detected, setDetected] = useState<FileKind | null>(null);
   const [q, setQ] = useState("");
@@ -601,14 +607,14 @@ export function BhytReviewClient({ departments, canManage, canRespond = false, i
             {detected === "LINES" ? (
               <p className="tiny">Mọi file dòng dịch vụ xuất từ HIS đều được chạy thẳng bộ quy tắc rà soát (không phân biệt tên sheet hay cột lý do).</p>
             ) : null}
-            {localReview ? <section className="scope-note" aria-label="Kết quả đối chiếu bổ sung">
+            {localReview ? <section className="bhyt-result-box" aria-label="Kết quả đối chiếu bổ sung">
               <strong>Kiểm tra cấu trúc XML trong cùng lần kiểm tra</strong>
               <p className="tiny">Phần cấu trúc XML được xử lý tại trình duyệt (không gửi dữ liệu định danh lên máy chủ), không cộng vào số ca hoặc tiền rủi ro. Không có cảnh báo không đồng nghĩa hồ sơ hợp lệ.</p>
               {localReview.xml.map(({sheet, report}) => report ? <details key={sheet}><summary>Trang {sheet} · {report.id} · {report.count} dòng · {report.fields.filter(f => f.index >= 0 && !f.duplicate).length}/{report.fields.length} cột khớp</summary>
                 {report.reversed.count > 0 ? <p>Ngày kết thúc trước ngày bắt đầu: {report.reversed.count} dòng; ví dụ {report.reversed.examples.join(", ")}.</p> : null}
                 <div className="table-wrap"><table><thead><tr><th>Trường</th><th>Đọc được</th><th>Trống</th><th>Quá dài</th><th>Sai số</th><th>Sai ngày</th><th>Dòng lỗi</th></tr></thead><tbody>{report.fields.map(f => <tr key={f.key}><td>{f.key}</td>{f.index < 0 || f.duplicate ? <td colSpan={6}>{f.duplicate ? "Trùng tiêu đề" : "Thiếu cột"}</td> : <><td>{f.ok}</td><td>{f.blank}</td><td>{f.length}</td><td>{f.number}</td><td>{f.date}</td><td>{f.examples.join(", ") || "—"}</td></>}</tr>)}</tbody></table></div></details> : <p key={sheet} className="tiny">Trang {sheet}: chưa nhận diện được mẫu XML, chưa kiểm tra các trường bổ sung.</p>)}
             </section> : null}
-            {clinical && preview ? <details className="scope-note" open={clinical.items.length > 0}>
+            {clinical && preview ? <details className="bhyt-result-box" open={clinical.items.length > 0}>
               <summary><strong>Chỉ số quản trị lâm sàng theo phác đồ Bộ Y tế</strong> ({clinical.items.length} chỉ số, {clinical.cases.toLocaleString("vi-VN")} hồ sơ)</summary>
               <p className="tiny">Đếm theo hồ sơ và mã bệnh chính, tính tại trình duyệt. Đây là số liệu theo dõi chất lượng điều trị, không phải cảnh báo xuất toán. Khi ghi vào sổ, chỉ số được lưu cùng lô và xem lại ở Tổng hợp cho quản lý.</p>
               <ClinicalIndicatorTable summary={clinical} onOpenGuideline={(q) => openTab("guidelines", q)} />

@@ -11,7 +11,11 @@ export type GuidelineGroup = {
   /** full: có hướng dẫn, đã đọc toàn văn; none: Bộ Y tế chưa có hướng dẫn riêng; na: không áp dụng (nhóm Z, mã triệu chứng). */
   status: "full" | "none" | "na";
   current: string; old: string; changes: string; changeRows: ChangeRow[]; notes: string; summary: string;
-  steps: { doc: string; text: string }[]; plain: string; template: string; bhyt: string; clinical: string;
+  steps: { doc: string; text: string }[]; plain: string; template: string;
+  /** Quy tắc mà giải trình mẫu của nhóm viết đúng cho nó; quy tắc khác của nhóm dùng mẫu chung (templateFor). */
+  templateRules: string[];
+  bhyt: string; clinical: string;
+  /** Quy tắc lấy phác đồ của nhóm làm căn cứ chuyên môn (đã soát từng quy tắc theo nội dung văn bản, không ghép theo chữ trùng). */
   icd: string[]; rules: string[]; topics: string[]; searched: string;
 };
 export type GuidelineDoc = { no: string; year: number; date: string; title: string; status: "in_force" | "partial" | "replaced"; replacedBy: string; scope: string; note: string };
@@ -81,6 +85,16 @@ export function outdatedDocsIn(text: string | null | undefined, docs: GuidelineD
 export function groupsForRule(lib: GuidelineLibrary, code: string | null | undefined): GuidelineGroup[] {
   if (!code) return [];
   return lib.groups.filter((g) => g.status === "full" && g.rules.includes(code));
+}
+
+/**
+ * Giải trình mẫu dùng cho một quy tắc của nhóm: mẫu riêng của nhóm nếu mẫu viết cho quy tắc đó,
+ * nếu không thì mẫu chung có chỗ điền và văn bản hiện hành của nhóm (để không dán nhầm mẫu của việc khác).
+ */
+export function templateFor(g: GuidelineGroup, code: string): { text: string; fits: boolean } {
+  if (g.template && g.templateRules?.includes(code)) return { text: g.template, fits: true };
+  const doc = (g.current.match(/QĐ\s*\d+\/[^,;()]+/)?.[0] ?? g.current).trim();
+  return { text: `Người bệnh [mã hồ sơ] được chẩn đoán [tên bệnh, mã ICD]. [Tên thuốc/dịch vụ] ngày [ngày] được chỉ định vì [lý do lâm sàng ghi trong bệnh án], phù hợp ${doc} ([mục, trang]). Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.`, fits: false };
 }
 
 /** Nhóm bệnh có chuyên đề này (mã bỏ khoảng trắng, chữ hoa). */

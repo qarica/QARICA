@@ -15,23 +15,14 @@
 "steps": [],
 "plain": "",
 "template": "",
+"templateRules": [],
 "bhyt": "",
 "clinical": "",
 "icd": [
 "T20"
 ],
-"rules": [
-"BED_SURGICAL_PRICE_OVER_10_DAYS",
-"DVKT_BURN_BATH_OVER_CASE_CAP",
-"DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP",
-"DVKT_PAIR_BURN_SURGERY_WITH_BURN_DRESSING",
-"LAB_NEED_ALPHA_CHYMOTRYPSIN_NO_EDEMA_CAUSE",
-"LAB_NEED_BURN_BATH_NO_BURN_DX"
-],
-"topics": [
-"PT.06",
-"TH32"
-],
+"rules": [],
+"topics": [],
 "searched": "Đã tìm luatvietnam, thuvienphapluat, kcb.vn."
 },
 {
@@ -48,20 +39,15 @@
 "steps": [],
 "plain": "",
 "template": "",
+"templateRules": [],
 "bhyt": "",
 "clinical": "",
 "icd": [
 "Z51",
 "Z76"
 ],
-"rules": [
-"DRUG_INDIC_ACID_SUPPRESSION_NO_GI_DX",
-"DRUG_INDIC_GLUTATHIONE_OUT_OF_SCOPE",
-"ICD_Z_PAID_BY_BHYT"
-],
-"topics": [
-"PV.04"
-],
+"rules": [],
+"topics": [],
 "searched": "Căn cứ là Thông tư khám sức khỏe và hướng dẫn mã ICD, không phải phác đồ."
 },
 {
@@ -78,6 +64,7 @@
 "steps": [],
 "plain": "",
 "template": "",
+"templateRules": [],
 "bhyt": "",
 "clinical": "",
 "icd": [
@@ -102,23 +89,8 @@
 "R94",
 "G89"
 ],
-"rules": [
-"CDHA_INTERVAL_DM_ECHO_DOPPLER_365D",
-"CDHA_INTERVAL_DM_ULTRASOUND_ABDOMEN_180D",
-"DENGUE_IV_FLUID_NO_WARNING",
-"DRUG_INDIC_ACID_SUPPRESSION_NO_GI_DX",
-"DRUG_INDIC_GABAPENTIN_PREGABALIN_OUT_OF_SCOPE",
-"DRUG_INDIC_MECLOFENOXATE_OUT_OF_SCOPE",
-"DRUG_INDIC_OBIKITON_NOT_MALNUTRITION",
-"DRUG_INDIC_TOLPERISONE_NOT_POST_STROKE_SPASTICITY",
-"LAB_INTERVAL_DM_DENTAL_EXAM_365D",
-"LAB_NEED_CKMB_NO_MYOCARDIAL_INJURY",
-"LAB_NEED_CORONARY_ANGIOGRAPHY_NO_ISCHEMIC_DX",
-"LAB_NEED_CORONARY_CT_NO_DX"
-],
-"topics": [
-"TH32"
-],
+"rules": [],
+"topics": [],
 "searched": "Quy tắc dùng mã R làm chỉ báo hoặc ngoại lệ, không có phác đồ riêng."
 },
 {
@@ -144,7 +116,7 @@
 "new": "Adrenalin phải tiêm bắp ngay khi chẩn đoán phản vệ từ độ II trở lên; theo dõi ít nhất 24 giờ sau khi huyết áp ổn định",
 "important": true,
 "meaning": "Gắn chỉ định adrenalin với phân độ phản vệ; thời gian theo dõi tối thiểu ngắn hơn bản cũ.",
-"affects": "DRUG_SAFETY_ICD (nhóm thuốc–bệnh dị ứng); chưa có quy tắc riêng về phản vệ"
+"affects": "chưa có quy tắc riêng về phản vệ"
 },
 {
 "item": "Chẩn đoán",
@@ -160,7 +132,10 @@
 "steps": [],
 "plain": "Ngộ độc là khi người bệnh uống, hít hay bị cắn phải chất độc; phản vệ là dị ứng nặng có thể tử vong trong vài phút. Lọc máu hấp phụ (cho máu chạy qua cột than hoặc resin để giữ chất độc lại) chỉ dùng cho ngộ độc nặng. Thuốc giải độc đặc hiệu như succimer (chì), silibinin (nấm độc) chỉ đúng khi có đúng loại ngộ độc đó.",
 "template": "Người bệnh [mã hồ sơ] được chẩn đoán ngộ độc [chất độc] (mã [T..]), mức độ nặng [mô tả]. Lọc máu hấp phụ được chỉ định theo QĐ 3610/QĐ-BYT ngày 31/8/2015 (trang 7, 44): dùng cho độc chất phân tử lớn khi biện pháp lọc khác không đáp ứng. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: lọc máu hấp phụ resin khi không có ICD ngộ độc, succimer ngoài ngộ độc chì, silibinin ngoài ngộ độc nấm. Khi giám định: hồ sơ phải có mã ngộ độc (T36–T65) và bằng chứng chẩn đoán; dẫn QĐ 3610/2015 khi giải trình. Phản vệ dẫn Thông tư 51/2017, dị ứng thuốc dẫn QĐ 3592/2026, không dẫn QĐ 3942/2014 (đã bị thay).",
+"templateRules": [
+"LAB_NEED_RESIN_HEMOPERFUSION_NO_POISONING"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: silibinin tiêm khi không có ngộ độc nấm; succimer khi không có ngộ độc chì; lọc máu hấp phụ resin khi không có ICD ngộ độc. Khi giám định: hồ sơ phải có mã ngộ độc (T36–T65) và bằng chứng chẩn đoán; dẫn QĐ 3610/2015 khi giải trình. Phản vệ dẫn Thông tư 51/2017, dị ứng thuốc dẫn QĐ 3592/2026, không dẫn QĐ 3942/2014 (đã bị thay).",
 "clinical": "Chỉ số: số ca phản vệ, dị ứng thuốc được báo cáo ADR trên tổng ca có mã T88.6, L27. Audit: hộp chống sốc và phác đồ phản vệ tại khoa đúng Thông tư 51; phác đồ dị ứng thuốc nội viện đã đổi căn cứ sang QĐ 3592/2026.",
 "icd": [
 "T39",
@@ -173,11 +148,7 @@
 "T88"
 ],
 "rules": [
-"DRUG_INDIC_ACID_SUPPRESSION_NO_GI_DX",
-"DRUG_INDIC_GALANTAMINE_INJ_OUT_OF_SCOPE",
-"DRUG_INDIC_IMMUNE_GLOBULIN_OUT_OF_SCOPE",
 "DRUG_INDIC_SILIBININ_NOT_MUSHROOM_POISONING",
-"DRUG_INDIC_SILYMARIN_NOT_LIVER",
 "DRUG_INDIC_SUCCIMER_NOT_LEAD_POISONING",
 "LAB_NEED_RESIN_HEMOPERFUSION_NO_POISONING"
 ],
@@ -198,7 +169,10 @@
 "steps": [],
 "plain": "Gút là viêm khớp do acid uric trong máu cao, lắng thành tinh thể ở khớp. Xét nghiệm acid uric dùng để chẩn đoán và để chỉnh liều thuốc hạ acid uric (allopurinol). Mục tiêu điều trị là acid uric dưới 360 µmol/L.",
 "template": "Người bệnh [mã hồ sơ] bị gút đang chỉnh liều thuốc hạ acid uric [tên thuốc, liều]. Xét nghiệm acid uric ngày [ngày] để đánh giá đạt mục tiêu dưới 360 µmol/L theo QĐ 361/QĐ-BYT ngày 25/01/2014 (bài gút, trang 89–94). Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: acid uric lặp trong 90 ngày. QĐ 361 không ghi tần suất xét nghiệm acid uric, nên khi bị cảnh báo cần giải trình bằng diễn biến (đang chỉnh liều thuốc hạ acid uric, cơn gút cấp). Đối chiếu: allopurinol không bắt đầu trong cơn cấp; thuốc tăng thải acid uric chống chỉ định khi acid uric niệu > 600 mg/24 giờ.",
+"templateRules": [
+"LAB_INTERVAL_URIC_ACID_90D"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: acid uric làm lại dưới 90 ngày. QĐ 361 không ghi tần suất xét nghiệm acid uric, nên khi bị cảnh báo cần giải trình bằng diễn biến (đang chỉnh liều thuốc hạ acid uric, cơn gút cấp). Đối chiếu: allopurinol không bắt đầu trong cơn cấp; thuốc tăng thải acid uric chống chỉ định khi acid uric niệu > 600 mg/24 giờ.",
 "clinical": "Chỉ số: tỷ lệ người bệnh gút đang dùng thuốc hạ acid uric đạt acid uric < 360 µmol/L (< 320 khi có hạt tô phi). Audit: có dự phòng colchicin 0,5–1,2 mg/ngày khi bắt đầu thuốc hạ acid uric; không khởi trị allopurinol trong cơn cấp.",
 "icd": [
 "E79",
@@ -224,7 +198,13 @@
 "steps": [],
 "plain": "Loãng xương là xương mỏng, giòn, dễ gãy. Đo mật độ xương bằng máy DXA cho chỉ số T-score; T-score từ −2,5 trở xuống là loãng xương. Phác đồ cho đo lại mỗi 2 năm và đánh giá lại sau 3–5 năm dùng thuốc.",
 "template": "Người bệnh [mã hồ sơ] được chẩn đoán loãng xương, DXA ngày [ngày] có T-score [giá trị]. Chỉ định [thuốc/đo DXA] phù hợp QĐ 361/QĐ-BYT ngày 25/01/2014 (bài loãng xương, trang 169–174): chẩn đoán khi T-score ≤ −2,5, đo lại mỗi 2 năm. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: DXA lặp dưới 2 năm (khớp QĐ 361: đo lại mỗi 2 năm), alendronat, zoledronic ngoài loãng xương, calci không có chẩn đoán thiếu; chuyên đề CLS.03. Khi giám định: có kết quả DXA (T-score ≤ −2,5) hoặc gãy xương do loãng xương; bisphosphonat chống chỉ định khi GFR < 35 mL/phút.",
+"templateRules": [
+"CDHA_INTERVAL_DEXA_2Y",
+"DRUG_INDIC_ALENDRONATE_NOT_OSTEOPOROSIS",
+"DRUG_INDIC_CALCIUM_SUPPLEMENT_NO_DEFICIENCY_DX",
+"DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: đo mật độ xương DEXA làm lại dưới 2 năm; alendronat khi không có loãng xương; thuốc chứa calci khi không có chẩn đoán thiếu calci/loãng xương; acid zoledronic ngoài chỉ định; chuyên đề CLS.03. Khi giám định: có kết quả DXA (T-score ≤ −2,5) hoặc gãy xương do loãng xương; bisphosphonat chống chỉ định khi GFR < 35 mL/phút.",
 "clinical": "Chỉ số: tỷ lệ người dùng corticoid trên 1 tháng được bổ sung calci, vitamin D (QĐ 361). Audit: người dùng bisphosphonat có creatinin/eGFR trước tiêm zoledronic; đánh giá lại sau 3–5 năm điều trị.",
 "icd": [
 "M80",
@@ -258,7 +238,7 @@
 "new": "QĐ 3592/QĐ-BYT 20/11/2026, thay QĐ 3942: 26 bài; thêm phù mạch di truyền, viêm mạch ANCA, hội chứng Sjögren, bài một số phương pháp chẩn đoán, bài khuyến nghị tiêm vắc xin ở người bệnh tự miễn",
 "important": true,
 "meaning": "QĐ 3942 hết hiệu lực, không dùng làm căn cứ; khi giải trình bệnh dị ứng, tự miễn dẫn QĐ 3592.",
-"affects": "DRUG_CONTRA_CODEINE_ASTHMA_CONTRAINDICATED; DVKT_PAIR_PFT_WITH_BRONCHODILATOR_TEST; CLS.04"
+"affects": ""
 }
 ],
 "notes": "Viêm khớp dạng thấp theo QĐ 361/2014: xét nghiệm công thức máu, máu lắng, CRP, creatinin, men gan 2 tuần/lần trong tháng đầu, hằng tháng 3 tháng tiếp, sau đó 3 tháng/lần. Lupus và các bệnh tự miễn khác dẫn QĐ 3592/2026 (thay QĐ 3942/2014).",
@@ -266,7 +246,8 @@
 "steps": [],
 "plain": "Viêm khớp dạng thấp và lupus là bệnh tự miễn: hệ miễn dịch tấn công chính cơ thể. Người bệnh dùng thuốc ức chế miễn dịch như methotrexat nên phải xét nghiệm máu định kỳ để phát hiện tác dụng phụ ở gan, thận, máu.",
 "template": "Người bệnh [mã hồ sơ] viêm khớp dạng thấp đang dùng [thuốc] từ [ngày]. Xét nghiệm [công thức máu/CRP/creatinin/men gan] ngày [ngày] theo lịch của QĐ 361/QĐ-BYT năm 2014: 2 tuần/lần trong tháng đầu, hằng tháng 3 tháng tiếp, sau đó 3 tháng/lần. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: globulin miễn dịch, tacrolimus ngoài chỉ định, Coombs khi không có tan máu. Lupus và bệnh tự miễn dẫn QĐ 3592/2026 (thay QĐ 3942/2014). Khi giải trình xét nghiệm theo dõi dẫn lịch của QĐ 361 (công thức máu, máu lắng, CRP, creatinin, men gan 2 tuần/lần tháng đầu, hằng tháng 3 tháng tiếp, sau đó 3 tháng/lần).",
+"templateRules": [],
+"bhyt": "Chưa có quy tắc QARICA lấy phác đồ này làm căn cứ. Lupus và bệnh tự miễn dẫn QĐ 3592/2026 (thay QĐ 3942/2014). Khi giải trình xét nghiệm theo dõi dẫn lịch của QĐ 361 (công thức máu, máu lắng, CRP, creatinin, men gan 2 tuần/lần tháng đầu, hằng tháng 3 tháng tiếp, sau đó 3 tháng/lần).",
 "clinical": "Chỉ số: tỷ lệ người dùng methotrexat có xét nghiệm theo dõi đúng lịch QĐ 361. Audit: hồ sơ ghi tiêu chuẩn chẩn đoán (ACR/EULAR) và đánh giá hoạt động bệnh mỗi lần tái khám.",
 "icd": [
 "M05",
@@ -275,11 +256,7 @@
 "M32",
 "M35"
 ],
-"rules": [
-"DRUG_INDIC_IMMUNE_GLOBULIN_OUT_OF_SCOPE",
-"DRUG_INDIC_TACROLIMUS_OUT_OF_SCOPE",
-"LAB_NEED_COOMBS_NO_HEMOLYSIS"
-],
+"rules": [],
 "topics": [],
 "searched": ""
 },
@@ -297,7 +274,10 @@
 "steps": [],
 "plain": "Thoái hóa khớp là mòn sụn khớp theo tuổi, hay gặp ở khớp gối, cột sống. Điều trị gồm thuốc giảm đau, tập phục hồi chức năng và y học cổ truyền. BHXH hay xuất toán khi nhiều kỹ thuật cùng tác dụng làm trên cùng một vùng trong cùng ngày.",
 "template": "Người bệnh [mã hồ sơ] thoái hóa khớp [vị trí], lượng giá chức năng ngày [ngày]. Các kỹ thuật [tên] tác động lên [vùng khác nhau / mục tiêu khác nhau], chỉ định theo QĐ 3109/QĐ-BYT năm 2014 (phục hồi chức năng). Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: glucosamin ngoài thoái hóa khớp gối, diacerein, gabapentin/pregabalin ngoài chỉ định, tiêm corticoid ngón tay bật lặp trong 90 ngày, PHCN mỗi ngày; chuyên đề PH.01, PH.02, TH.03, TH21. Khi giám định: kỹ thuật PHCN, YHCT cùng cơ chế trên cùng vùng trong ngày dễ bị xuất toán (PH.01).",
+"templateRules": [
+"DVKT_REHAB_DAILY"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: phục hồi chức năng — đối chiếu số kỹ thuật khác nhau trong ngày. Khi giám định: kỹ thuật PHCN, YHCT cùng cơ chế trên cùng vùng trong ngày dễ bị xuất toán (PH.01).",
 "clinical": "Chỉ số: số kỹ thuật PHCN/YHCT trung bình mỗi lượt và tỷ lệ cặp kỹ thuật cùng cơ chế trong ngày. Audit: chỉ định PHCN có lượng giá chức năng ban đầu và lượng giá lại theo QĐ 3109/2014.",
 "icd": [
 "M16",
@@ -309,21 +289,9 @@
 "M86"
 ],
 "rules": [
-"DRUG_CONTRA_DIACEREIN_OUT_OF_SCOPE",
-"DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION",
-"DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION",
-"DRUG_INDIC_GABAPENTIN_PREGABALIN_OUT_OF_SCOPE",
-"DRUG_INDIC_GLUCOSAMINE_NOT_KNEE_OA",
-"DVKT_REHAB_DAILY",
-"LAB_INTERVAL_TRIGGER_FINGER_STEROID_90D",
-"TRIGGER_FINGER_STEROID_CONTRA"
+"DVKT_REHAB_DAILY"
 ],
-"topics": [
-"PH.01",
-"PH.02",
-"TH.03",
-"TH21"
-],
+"topics": [],
 "searched": ""
 },
 {
@@ -341,7 +309,7 @@
 "new": "QĐ 3592/QĐ-BYT 20/11/2026, thay QĐ 3942: 26 bài; thêm phù mạch di truyền, viêm mạch ANCA, hội chứng Sjögren, bài một số phương pháp chẩn đoán, bài khuyến nghị tiêm vắc xin ở người bệnh tự miễn",
 "important": true,
 "meaning": "QĐ 3942 hết hiệu lực, không dùng làm căn cứ; khi giải trình bệnh dị ứng, tự miễn dẫn QĐ 3592.",
-"affects": "DRUG_CONTRA_CODEINE_ASTHMA_CONTRAINDICATED; DVKT_PAIR_PFT_WITH_BRONCHODILATOR_TEST; CLS.04"
+"affects": ""
 }
 ],
 "notes": "Mày đay – phù Quincke và dị ứng thuốc theo QĐ 3592/2026 (thay QĐ 3942/2014): điều trị theo bậc, tránh dị nguyên, kháng H1, thêm kháng H2, corticoid ngắn ngày; SJS/TEN, DRESS có chỉ định IVIG. Bệnh da khác theo QĐ 75/2015.",
@@ -349,7 +317,8 @@
 "steps": [],
 "plain": "Mày đay là nổi sẩn ngứa do dị ứng. Điều trị theo bậc: tránh chất gây dị ứng, thuốc kháng histamin, nặng mới dùng corticoid. Dị ứng thuốc nặng (hội chứng SJS/TEN, DRESS) là cấp cứu.",
 "template": "Người bệnh [mã hồ sơ] mày đay [cấp/mạn] mức độ [mô tả]. Dùng [thuốc] theo QĐ 3592/QĐ-BYT ngày 20/11/2026 (bài mày đay – phù Quincke). Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Không có quy tắc riêng ngoài nhóm thuốc–ICD chung. Mày đay và dị ứng thuốc dẫn QĐ 3592/2026; bệnh da khác dẫn QĐ 75/2015. Khi giải trình corticoid toàn thân cần ghi mức độ nặng.",
+"templateRules": [],
+"bhyt": "Chưa có quy tắc QARICA lấy phác đồ này làm căn cứ. Mày đay và dị ứng thuốc dẫn QĐ 3592/2026; bệnh da khác dẫn QĐ 75/2015. Khi giải trình corticoid toàn thân cần ghi mức độ nặng.",
 "clinical": "Chỉ số: tỷ lệ ca dị ứng thuốc nặng (SJS/TEN, DRESS) được báo cáo ADR. Audit: hồ sơ ghi thuốc nghi ngờ và đã ghi cảnh báo dị ứng vào bệnh án.",
 "icd": [
 "L27",
@@ -373,6 +342,7 @@
 "steps": [],
 "plain": "",
 "template": "",
+"templateRules": [],
 "bhyt": "",
 "clinical": "",
 "icd": [
@@ -380,11 +350,7 @@
 "E55",
 "E58"
 ],
-"rules": [
-"DRUG_CONTRA_CALCIUM_VITAMIN_D_CONTRAINDICATED",
-"DRUG_INDIC_CALCIUM_SUPPLEMENT_NO_DEFICIENCY_DX",
-"DRUG_INDIC_GALANMER_NOT_B12_ANEMIA"
-],
+"rules": [],
 "topics": [],
 "searched": "Gần nhất: QĐ 1982/QĐ-BYT 2026 (dinh dưỡng phòng bệnh). Đã tìm luatvietnam."
 },
@@ -402,7 +368,10 @@
 "steps": [],
 "plain": "Suy dinh dưỡng ở trẻ đo bằng vòng cánh tay (MUAC) hoặc cân nặng theo chiều cao (WHZ). Trẻ có MUAC từ 115 mm trở xuống hoặc WHZ từ −3 trở xuống là suy dinh dưỡng cấp nặng. Người bệnh ung thư có hướng dẫn dinh dưỡng riêng.",
 "template": "Trẻ [mã hồ sơ] có MUAC [giá trị] mm / WHZ [giá trị], là suy dinh dưỡng cấp [vừa/nặng] theo QĐ 4487/QĐ-BYT ngày 18/8/2016 (nặng khi MUAC ≤ 115 mm hoặc WHZ ≤ −3 SD). Chỉ định [sản phẩm dinh dưỡng] phù hợp phác đồ. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: Obikiton ngoài suy dinh dưỡng. Khi giám định: hồ sơ trẻ có MUAC hoặc WHZ; SDD cấp nặng MUAC ≤ 115 mm hoặc WHZ ≤ −3 SD (QĐ 4487/2016). Người bệnh ung thư dẫn QĐ 1768/2026.",
+"templateRules": [
+"DRUG_INDIC_OBIKITON_NOT_MALNUTRITION"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: obikiton khi không có suy dinh dưỡng hoặc người bệnh từ 6 tuổi trở lên. Khi giám định: hồ sơ trẻ có MUAC hoặc WHZ; SDD cấp nặng MUAC ≤ 115 mm hoặc WHZ ≤ −3 SD (QĐ 4487/2016). Người bệnh ung thư dẫn QĐ 1768/2026.",
 "clinical": "Chỉ số: tỷ lệ người bệnh nội trú được sàng lọc dinh dưỡng trong 24–36 giờ đầu (NRS-2002, QĐ 1768). Audit: trẻ dưới 6 tháng SDD cấp được điều trị nội trú; có kế hoạch dinh dưỡng ghi năng lượng, protein.",
 "icd": [
 "E40",
@@ -463,7 +432,11 @@
 ],
 "plain": "Tiểu cầu là tế bào giúp cầm máu. Xuất huyết giảm tiểu cầu miễn dịch (ITP) là khi cơ thể tự phá tiểu cầu. Thuốc eltrombopag và truyền globulin miễn dịch (IVIG) chỉ dùng khi tiểu cầu thấp hoặc đang chảy máu.",
 "template": "Người bệnh [mã hồ sơ] xuất huyết giảm tiểu cầu miễn dịch, tiểu cầu [giá trị] G/L ngày [ngày], [có/không] xuất huyết. Chỉ định [IVIG/eltrombopag] theo QĐ 1832/QĐ-BYT ngày 01/7/2022: cấp cứu khi tiểu cầu dưới 10 G/L hoặc chảy máu độ III–IV dùng IVIG 1 g/kg/ngày × 2 ngày; eltrombopag là thuốc hàng 2. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: eltrombopag ngoài ITP, IVIG ngoài chỉ định, đông máu khi không phẫu thuật/truyền máu, yếu tố XIII; chuyên đề CLS.09. Căn cứ là QĐ 1832/2022, không dẫn QĐ 1494 (đã bị thay). Khi giải trình IVIG/eltrombopag ở ITP ghi số lượng tiểu cầu (ngưỡng 30 G/L) và có xuất huyết hay không.",
+"templateRules": [
+"DRUG_INDIC_ELTROMBOPAG_NOT_ITP",
+"DRUG_INDIC_IMMUNE_GLOBULIN_OUT_OF_SCOPE"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: eltrombopag khi không có xuất huyết giảm tiểu cầu miễn dịch mạn; immune globulin ngoài chỉ định thanh toán; rituximab khi không có u lympho không Hodgkin. Căn cứ là QĐ 1832/2022, không dẫn QĐ 1494 (đã bị thay). Khi giải trình IVIG/eltrombopag ở ITP ghi số lượng tiểu cầu (ngưỡng 30 G/L) và có xuất huyết hay không.",
 "clinical": "Chỉ số: tỷ lệ ca ITP điều trị khi tiểu cầu dưới ngưỡng của QĐ 1832. Audit: chỉ định xét nghiệm đông máu có lý do ghi trong hồ sơ.",
 "icd": [
 "D65",
@@ -475,13 +448,9 @@
 "rules": [
 "DRUG_INDIC_ELTROMBOPAG_NOT_ITP",
 "DRUG_INDIC_IMMUNE_GLOBULIN_OUT_OF_SCOPE",
-"LAB_NEED_COAGULATION_NO_SURGERY_TRANSFUSION",
-"LAB_NEED_FACTOR_XIII_NO_COAG_DISORDER",
-"TRIGGER_FINGER_STEROID_CONTRA"
+"DRUG_INDIC_RITUXIMAB_NOT_NHL"
 ],
-"topics": [
-"CLS.09"
-],
+"topics": [],
 "searched": ""
 },
 {
@@ -498,11 +467,11 @@
 "old": "(văn bản cũ không có nội dung này hoặc chưa đọc)",
 "new": "Điện di/HPLC huyết sắc tố, xét nghiệm gen globin, DCIP cho HbE; truyền máu khi Hb < 70 g/L hai lần cách > 2 tuần (hoặc 70–90 g/L có biến chứng), duy trì Hb trước truyền khoảng 90 g/L; thải sắt khi ≥ 10 đơn vị khối hồng cầu, ferritin ≥ 800 ng/mL (≥ 500 nếu truyền hằng tháng) hoặc LIC ≥ 5 mg/g (mục 3, QĐ 1832/2022)",
 "important": true,
-"meaning": "Ngưỡng truyền máu và thải sắt cần nắm khi giải trình.; xét nghiệm gen chỉ khi có chẩn đoán thalassemia.",
+"meaning": "Ngưỡng truyền máu và thải sắt cần nắm khi giải trình; xét nghiệm gen chỉ khi có chẩn đoán thalassemia.",
 "affects": "LAB_NEED_THALASSEMIA_GENE_TEST"
 }
 ],
-"notes": "Ngưỡng truyền máu và thải sắt cần nắm khi giải trình.; xét nghiệm gen chỉ khi có chẩn đoán thalassemia.",
+"notes": "Ngưỡng truyền máu và thải sắt cần nắm khi giải trình; xét nghiệm gen chỉ khi có chẩn đoán thalassemia.",
 "summary": "Chẩn đoán thalassemia gồm điện di hoặc HPLC huyết sắc tố và xét nghiệm gen.",
 "steps": [
 {
@@ -512,7 +481,10 @@
 ],
 "plain": "Thalassemia là bệnh thiếu máu di truyền. Chẩn đoán bằng điện di huyết sắc tố và xét nghiệm gen. Người bệnh truyền máu nhiều lần dễ ứ sắt nên phải đo ferritin và dùng thuốc thải sắt.",
 "template": "Người bệnh [mã hồ sơ] đã có chẩn đoán thalassemia [thể]. Xét nghiệm gen globin ngày [ngày] theo QĐ 1832/QĐ-BYT ngày 01/7/2022: chẩn đoán thalassemia gồm điện di hoặc HPLC huyết sắc tố và xét nghiệm gen globin. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: xét nghiệm gen thalassemia, Coombs khi không tan máu, Galanmer ngoài thiếu B12, troponin/CK-MB khi không có bệnh tim; chuyên đề TH97. Khi giám định: xét nghiệm gen chỉ khi đã có chẩn đoán thalassemia; truyền máu và thải sắt ghi Hb, ferritin theo QĐ 1832/2022.",
+"templateRules": [
+"LAB_NEED_THALASSEMIA_GENE_TEST"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: xét nghiệm gen Thalassemia khi không có ICD Thalassemia; chuyên đề CLS.09. Khi giám định: xét nghiệm gen chỉ khi đã có chẩn đoán thalassemia; truyền máu và thải sắt ghi Hb, ferritin theo QĐ 1832/2022.",
 "clinical": "Chỉ số: tỷ lệ người bệnh thalassemia truyền máu có ferritin theo dõi định kỳ. Audit: mỗi lần truyền máu ghi chỉ định theo ngưỡng Hb của phác đồ và phản ứng truyền máu.",
 "icd": [
 "D50",
@@ -531,18 +503,10 @@
 "D64"
 ],
 "rules": [
-"DM_FRUCTOSAMINE_WITH_HBA1C",
-"DRUG_CONTRA_DICLOFENAC_CONTRAINDICATED",
-"DRUG_CONTRA_ETORICOXIB_CONTRAINDICATED",
-"DRUG_INDIC_GALANMER_NOT_B12_ANEMIA",
-"DRUG_INDIC_TRIMETAZIDINE_NOT_ANGINA",
-"LAB_NEED_CKMB_NO_MYOCARDIAL_INJURY",
-"LAB_NEED_COOMBS_NO_HEMOLYSIS",
-"LAB_NEED_THALASSEMIA_GENE_TEST",
-"LAB_NEED_TROPONIN_NO_CARDIAC"
+"LAB_NEED_THALASSEMIA_GENE_TEST"
 ],
 "topics": [
-"TH97"
+"CLS.09"
 ],
 "searched": ""
 },
@@ -561,7 +525,7 @@
 "new": "QĐ 3592/QĐ-BYT 20/11/2026, thay QĐ 3942: 26 bài; thêm phù mạch di truyền, viêm mạch ANCA, hội chứng Sjögren, bài một số phương pháp chẩn đoán, bài khuyến nghị tiêm vắc xin ở người bệnh tự miễn",
 "important": true,
 "meaning": "QĐ 3942 hết hiệu lực, không dùng làm căn cứ; khi giải trình bệnh dị ứng, tự miễn dẫn QĐ 3592.",
-"affects": "DRUG_CONTRA_CODEINE_ASTHMA_CONTRAINDICATED; DVKT_PAIR_PFT_WITH_BRONCHODILATOR_TEST; CLS.04"
+"affects": ""
 }
 ],
 "notes": "QĐ 3592 không có bài suy giảm miễn dịch tiên phát; IVIG trong QĐ 3592 chỉ nêu cho SJS/TEN, DRESS",
@@ -569,7 +533,8 @@
 "steps": [],
 "plain": "Giảm bạch cầu làm người bệnh dễ nhiễm trùng nặng; sốt khi đang giảm bạch cầu là cấp cứu, phải dùng kháng sinh ngay. Globulin miễn dịch (IVIG) là thuốc đắt, chỉ dùng đúng chỉ định.",
 "template": "Người bệnh [mã hồ sơ] sốt giảm bạch cầu, bạch cầu đa nhân trung tính [giá trị] ngày [ngày]. Điều trị theo QĐ 1832/QĐ-BYT ngày 01/7/2022 bài 17 (sốt giảm bạch cầu). Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: IVIG ngoài chỉ định, glutathion ngoài chỉ định. QĐ 3592 không có bài suy giảm miễn dịch tiên phát; IVIG trong QĐ 3592 chỉ nêu cho SJS/TEN, DRESS. Sốt giảm bạch cầu dẫn QĐ 1832/2022 bài 17.",
+"templateRules": [],
+"bhyt": "Chưa có quy tắc QARICA lấy phác đồ này làm căn cứ. QĐ 3592 không có bài suy giảm miễn dịch tiên phát; IVIG trong QĐ 3592 chỉ nêu cho SJS/TEN, DRESS. Sốt giảm bạch cầu dẫn QĐ 1832/2022 bài 17.",
 "clinical": "Chỉ số: thời gian từ khi sốt giảm bạch cầu đến liều kháng sinh đầu tiên. Audit: hồ sơ IVIG ghi chẩn đoán phù hợp với chỉ định trên tờ hướng dẫn sử dụng.",
 "icd": [
 "D70",
@@ -581,11 +546,7 @@
 "D84",
 "D86"
 ],
-"rules": [
-"DRUG_CONTRA_CALCIUM_VITAMIN_D_CONTRAINDICATED",
-"DRUG_INDIC_GLUTATHIONE_OUT_OF_SCOPE",
-"DRUG_INDIC_IMMUNE_GLOBULIN_OUT_OF_SCOPE"
-],
+"rules": [],
 "topics": [],
 "searched": ""
 },
@@ -603,7 +564,11 @@
 "steps": [],
 "plain": "U lympho, bạch cầu mạn là ung thư máu. Thuốc nhắm đích như rituximab, imatinib chỉ dùng khi đã có kết quả giải phẫu bệnh hoặc xét nghiệm gen xác định đúng loại bệnh.",
 "template": "Người bệnh [mã hồ sơ] [u lympho không Hodgkin / bạch cầu mạn dòng tủy], kết quả [giải phẫu bệnh, hóa mô miễn dịch / BCR-ABL] ngày [ngày]. Chỉ định [thuốc] theo QĐ 1832/QĐ-BYT ngày 01/7/2022 (bài [23/30/33]). Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: rituximab ngoài u lympho không Hodgkin, imatinib/nilotinib ngoài CML/GIST, bendamustin, CD25. Dẫn QĐ 1832/2022 (bài 23, 30, 33), không dẫn QĐ 1494. Khi giám định: có giải phẫu bệnh, hóa mô miễn dịch hoặc xét nghiệm BCR-ABL tương ứng.",
+"templateRules": [
+"DRUG_INDIC_IMATINIB_NOT_CML_GIST",
+"DRUG_INDIC_RITUXIMAB_NOT_NHL"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: imatinib khi không có bạch cầu tủy mạn hoặc u mô đệm dạ dày ruột; rituximab khi không có u lympho không Hodgkin; hóa mô miễn dịch tủy xương khi không có ICD bệnh huyết học ác tính/di căn tủy; chuyên đề CLS.09. Dẫn QĐ 1832/2022 (bài 23, 30, 33), không dẫn QĐ 1494. Khi giám định: có giải phẫu bệnh, hóa mô miễn dịch hoặc xét nghiệm BCR-ABL tương ứng.",
 "clinical": "Chỉ số: tỷ lệ ca có chẩn đoán mô bệnh học trước khi dùng thuốc nhắm đích. Audit: phác đồ hóa trị ghi theo bài của QĐ 1832.",
 "icd": [
 "C81",
@@ -622,18 +587,13 @@
 "C96"
 ],
 "rules": [
-"DRUG_CONTRA_VITAMIN_3B_IN_MALIGNANCY",
-"DRUG_INDIC_BENDAMUSTINE_OUT_OF_SCOPE",
-"DRUG_INDIC_FENTANYL_PATCH_NOT_CANCER",
-"DRUG_INDIC_GLUTATHIONE_OUT_OF_SCOPE",
 "DRUG_INDIC_IMATINIB_NOT_CML_GIST",
-"DRUG_INDIC_NILOTINIB_NOT_CML",
-"DRUG_INDIC_OXYCODONE_NOT_CANCER",
 "DRUG_INDIC_RITUXIMAB_NOT_NHL",
-"DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE",
-"LAB_NEED_CD25_NO_HLH_OR_TRANSPLANT"
+"LAB_NEED_BONE_MARROW_IHC_NO_HEMATOLOGIC_DX"
 ],
-"topics": [],
+"topics": [
+"CLS.09"
+],
 "searched": ""
 },
 {
@@ -699,7 +659,7 @@
 "new": "Không đổi",
 "important": true,
 "meaning": "Tiêu chuẩn oxy dài hạn giữ nguyên, cần nắm khi giải trình.",
-"affects": "LAB_PAIR_OXYGEN_WITH_VENTILATOR (gián tiếp)"
+"affects": ""
 }
 ],
 "notes": "Căn cứ hiện hành là QĐ 2131/2026. Thêm tiền COPD, PRISm và cách đọc đáp ứng mới.",
@@ -712,17 +672,23 @@
 ],
 "plain": "COPD (bệnh phổi tắc nghẽn mạn tính) là tắc đường thở lâu dài, hay gặp ở người hút thuốc. Chẩn đoán phải đo chức năng hô hấp sau khi xịt thuốc giãn phế quản: tỷ số FEV1/FVC dưới 70% là có tắc nghẽn.",
 "template": "Người bệnh [mã hồ sơ] COPD, đo chức năng hô hấp ngày [ngày] có FEV1/FVC [giá trị] sau test giãn phế quản. Chỉ định theo QĐ 2131/QĐ-BYT ngày 14/7/2026: chẩn đoán dựa trên FEV1/FVC < 70% sau test giãn phế quản, đo lại 3–6 tháng/lần khi theo dõi. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: đo thể tích ký thân không chẩn đoán, sugammadex, gliclazid + metformin ở người COPD. Căn cứ hiện hành QĐ 2131/2026 (thay QĐ 2767/2023). Khi giám định: chẩn đoán cần hô hấp ký sau giãn phế quản.",
+"templateRules": [
+"LAB_NEED_BODY_PLETHYSMOGRAPHY_NO_DX",
+"DVKT_PAIR_PFT_WITH_BRONCHODILATOR_TEST"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: đo chức năng hô hấp cùng test giãn phế quản; đo biến đổi thể tích toàn thân khi không có ICD thần kinh/mô liên kết-phổi kẽ/COPD, giãn phế quản; vận động trị liệu hô hấp khi không có ICD bệnh phổi mạn tính; chuyên đề CLS.04. Căn cứ hiện hành QĐ 2131/2026 (thay QĐ 2767/2023). Khi giám định: chẩn đoán cần hô hấp ký sau giãn phế quản.",
 "clinical": "Chỉ số: tỷ lệ người COPD quản lý ngoại trú có hô hấp ký xác định chẩn đoán. Audit: đánh giá mức độ triệu chứng và đợt cấp theo QĐ 2131; kỹ thuật hít được hướng dẫn.",
 "icd": [
 "J44"
 ],
 "rules": [
-"DRUG_CONTRA_GLICLAZIDE_METFORMIN_CONTRAINDICATED",
-"DRUG_INDIC_SUGAMMADEX_NO_QUALIFYING_DX",
-"LAB_NEED_BODY_PLETHYSMOGRAPHY_NO_DX"
+"DVKT_PAIR_PFT_WITH_BRONCHODILATOR_TEST",
+"LAB_NEED_BODY_PLETHYSMOGRAPHY_NO_DX",
+"LAB_NEED_RESPIRATORY_KINESITHERAPY_NO_CHRONIC_LUNG_DX"
 ],
-"topics": [],
+"topics": [
+"CLS.04"
+],
 "searched": ""
 },
 {
@@ -761,7 +727,11 @@
 ],
 "plain": "Viêm phổi cộng đồng là viêm phổi mắc ngoài bệnh viện. Procalcitonin là xét nghiệm máu giúp biết nhiễm khuẩn và quyết định ngừng kháng sinh; phác đồ cho làm nhiều lần trong đợt điều trị.",
 "template": "Người bệnh [mã hồ sơ] viêm phổi cộng đồng điều trị kháng sinh từ [ngày]. Procalcitonin ngày [các ngày] theo QĐ 2147/QĐ-BYT ngày 15/7/2026 mục 3.1.2: làm trong 24 giờ đầu, ngày 3 và ngày 5–7 của kháng sinh. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: amoxicillin/ampicillin sulbactam, cefotaxim khi không có nhiễm khuẩn; chuyên đề CLS.08 về procalcitonin. Căn cứ QĐ 2147/2026 (thay QĐ 4815/2020): procalcitonin trong 24 giờ đầu, ngày 3 và ngày 5–7; dùng lịch này khi giải trình procalcitonin lặp.",
+"templateRules": [
+"LAB_CRP_WITH_PROCALCITONIN",
+"LAB_PROCALCITONIN_OVER_ONCE_PER_DAY"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: định lượng CRP/CRPhs chỉ định cùng Procalcitonin; nuôi cấy vi khuẩn nhưng ca không dùng kháng sinh; procalcitonin thanh toán quá 1 lần trong ngày y lệnh; chuyên đề CLS.07, CLS.08. Căn cứ QĐ 2147/2026 (thay QĐ 4815/2020): procalcitonin trong 24 giờ đầu, ngày 3 và ngày 5–7; dùng lịch này khi giải trình procalcitonin lặp.",
 "clinical": "Chỉ số: tỷ lệ viêm phổi nặng dùng kháng sinh trong 6 giờ đầu nhập viện. Audit: hồ sơ có đánh giá mức độ nặng (CURB-65 hoặc thang của QĐ 2147) và xuống thang kháng sinh.",
 "icd": [
 "J12",
@@ -778,11 +748,14 @@
 "J86"
 ],
 "rules": [
-"DRUG_INDIC_AMOXICILLIN_SULBACTAM_INJ",
-"DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION",
-"DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION"
+"LAB_CRP_WITH_PROCALCITONIN",
+"LAB_NEED_CULTURE_BACTERIAL_NO_ANTIBIOTIC",
+"LAB_PROCALCITONIN_OVER_ONCE_PER_DAY"
 ],
-"topics": [],
+"topics": [
+"CLS.07",
+"CLS.08"
+],
 "searched": ""
 },
 {
@@ -845,7 +818,11 @@
 ],
 "plain": "Hen là đường thở co thắt từng cơn gây khó thở, khò khè. Chẩn đoán bằng đo chức năng hô hấp: sau xịt thuốc giãn phế quản, FEV1 tăng trên 12% và trên 200 mL là có hồi phục. Người hen không nên dùng thuốc chẹn beta không chọn lọc.",
 "template": "Người bệnh [mã hồ sơ] hen phế quản, test giãn phế quản ngày [ngày] FEV1 tăng [giá trị]. Chỉ định theo QĐ 3592/QĐ-BYT ngày 20/11/2026 (bài hen phế quản): chẩn đoán khi FEV1 tăng > 12% và > 200 mL. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: codein ở người hen, Coryol ở người hen (đang tắt mặc định), sugammadex. Căn cứ hiện hành QĐ 3592/2026 (thay QĐ 3942/2014); test giãn phế quản dương tính khi FEV1 tăng ≥ 12% và ≥ 200 mL.",
+"templateRules": [
+"LAB_NEED_BODY_PLETHYSMOGRAPHY_NO_DX",
+"DVKT_PAIR_PFT_WITH_BRONCHODILATOR_TEST"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: thuốc chứa codein ở người bệnh hen; coryol (carvedilol) ở người bệnh suy gan/hen/sốc tim/blốc nhĩ thất độ II–III/suy nút xoang; đo chức năng hô hấp cùng test giãn phế quản; đo biến đổi thể tích toàn thân khi không có ICD thần kinh/mô liên kết-phổi kẽ/COPD, giãn phế quản; chuyên đề CLS.04. Căn cứ hiện hành QĐ 3592/2026 (thay QĐ 3942/2014); test giãn phế quản dương tính khi FEV1 tăng ≥ 12% và ≥ 200 mL.",
 "clinical": "Chỉ số: tỷ lệ người hen ngoại trú dùng corticoid hít duy trì. Audit: hồ sơ có đánh giá kiểm soát hen mỗi lần tái khám; không kê chẹn beta không chọn lọc.",
 "icd": [
 "J45",
@@ -854,9 +831,12 @@
 "rules": [
 "DRUG_CONTRA_CODEINE_ASTHMA_CONTRAINDICATED",
 "DRUG_CONTRA_CORYOL_CONTRAINDICATED",
-"DRUG_INDIC_SUGAMMADEX_NO_QUALIFYING_DX"
+"DVKT_PAIR_PFT_WITH_BRONCHODILATOR_TEST",
+"LAB_NEED_BODY_PLETHYSMOGRAPHY_NO_DX"
 ],
-"topics": [],
+"topics": [
+"CLS.04"
+],
 "searched": ""
 },
 {
@@ -873,7 +853,11 @@
 "steps": [],
 "plain": "Sốc là khi máu không đủ nuôi các cơ quan, huyết áp tụt. Lactat máu từ 3 mmol/L trở lên là dấu hiệu sốc. Albumin truyền và máy theo dõi huyết động PiCCO chỉ dùng khi có sốc hoặc suy hô hấp nặng.",
 "template": "Người bệnh [mã hồ sơ] sốc [giảm thể tích/nhiễm khuẩn/tim], lactat [giá trị] mmol/L, huyết áp [giá trị] ngày [ngày]. Chỉ định [albumin/PiCCO] theo QĐ 1493/QĐ-BYT ngày 22/4/2015 (bài sốc). Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: albumin ngoài sốc/ARDS, PiCCO khi không sốc, procalcitonin quá 1 lần/ngày, dịch truyền Dengue khi không có dấu hiệu cảnh báo; chuyên đề CLS.08, TH.02. Dẫn QĐ 1493/2015: lactat ≥ 3 mmol/L là dấu hiệu sốc giảm thể tích.",
+"templateRules": [
+"DRUG_INDIC_ALBUMIN_NOT_SHOCK_ARDS",
+"LAB_NEED_PICCO_NO_SHOCK"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: albumin truyền khi không có sốc/hội chứng suy hô hấp tiến triển; thăm dò huyết động PiCCO khi không có ICD sốc; chuyên đề TG.07. Dẫn QĐ 1493/2015: lactat ≥ 3 mmol/L là dấu hiệu sốc giảm thể tích.",
 "clinical": "Chỉ số: tỷ lệ sốc nhiễm khuẩn được đo lactat và dùng kháng sinh trong giờ đầu. Audit: chỉ định albumin ghi albumin máu hoặc chẩn đoán phù hợp.",
 "icd": [
 "I95",
@@ -881,20 +865,11 @@
 "I46"
 ],
 "rules": [
-"CDHA_INTERVAL_DM_ECHO_DOPPLER_365D",
-"DENGUE_IV_FLUID_NO_WARNING",
-"DM_CAPILLARY_GLUCOSE_OVER_DAILY",
-"DRUG_CONTRA_CORYOL_CONTRAINDICATED",
-"DRUG_CONTRA_GLICLAZIDE_METFORMIN_CONTRAINDICATED",
-"DRUG_CONTRA_IVABRADINE_CONTRAINDICATED",
-"DRUG_CONTRA_METFORMIN_CONTRAINDICATED",
 "DRUG_INDIC_ALBUMIN_NOT_SHOCK_ARDS",
-"LAB_NEED_PICCO_NO_SHOCK",
-"LAB_PROCALCITONIN_OVER_ONCE_PER_DAY"
+"LAB_NEED_PICCO_NO_SHOCK"
 ],
 "topics": [
-"CLS.08",
-"TH.02"
+"TG.07"
 ],
 "searched": ""
 },
@@ -912,7 +887,8 @@
 "steps": [],
 "plain": "Điện giải là natri, kali, calci trong máu; lệch nhiều gây rối loạn nhịp tim, co giật. Khi chỉnh natri phải xét nghiệm lại nhiều lần trong ngày vì không được tăng quá 8–10 mEq/L trong 24 giờ.",
 "template": "Người bệnh [mã hồ sơ] hạ natri máu [giá trị] mmol/L. Xét nghiệm điện giải lặp lại ngày [ngày] để chỉnh natri không vượt 8–10 mEq/L trong 24 giờ theo QĐ 3879/QĐ-BYT năm 2014 (bài SIADH) và QĐ 1493/QĐ-BYT năm 2015. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: khí máu cùng điện giải, lactat; calci khi không có chẩn đoán thiếu; chuyên đề CLS.07. Dẫn QĐ 3879 (SIADH: chỉnh natri tối đa 8–10 mEq/L trong 24 giờ) và QĐ 1493 khi giải trình xét nghiệm điện giải lặp.",
+"templateRules": [],
+"bhyt": "Chưa có quy tắc QARICA lấy phác đồ này làm căn cứ; chuyên đề TG.07. Dẫn QĐ 3879 (SIADH: chỉnh natri tối đa 8–10 mEq/L trong 24 giờ) và QĐ 1493 khi giải trình xét nghiệm điện giải lặp.",
 "clinical": "Chỉ số: tỷ lệ ca hạ natri máu nặng được kiểm tra natri trong 24 giờ đầu chỉnh. Audit: tốc độ chỉnh natri không vượt 8–10 mEq/L/24 giờ.",
 "icd": [
 "E80",
@@ -921,18 +897,9 @@
 "E87",
 "E89"
 ],
-"rules": [
-"DENGUE_IV_FLUID_NO_WARNING",
-"DRUG_CONTRA_CALCIUM_VITAMIN_D_CONTRAINDICATED",
-"DRUG_CONTRA_GELACTIVE_FORT_CONTRAINDICATED",
-"DRUG_CONTRA_GLICLAZIDE_METFORMIN_CONTRAINDICATED",
-"DRUG_CONTRA_METFORMIN_CONTRAINDICATED",
-"DRUG_INDIC_CALCIUM_SUPPLEMENT_NO_DEFICIENCY_DX",
-"DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL",
-"LAB_PAIR_BLOOD_GAS_WITH_ELECTROLYTE_LACTATE"
-],
+"rules": [],
 "topics": [
-"CLS.07"
+"TG.07"
 ],
 "searched": ""
 },
@@ -950,7 +917,8 @@
 "steps": [],
 "plain": "Suy hô hấp là phổi không cung cấp đủ oxy. Điều trị bằng thở oxy, thở máy không xâm nhập (qua mặt nạ) hoặc thở máy qua ống nội khí quản. Tiền oxy đã nằm trong giá ngày thở máy, nên không tính riêng.",
 "template": "Người bệnh [mã hồ sơ] suy hô hấp cấp, SpO2 [giá trị], khí máu [giá trị] ngày [ngày]. Chỉ định [thở máy/kỹ thuật] theo QĐ 1493/QĐ-BYT ngày 22/4/2015: mục tiêu SpO2 > 90%, thở máy không xâm nhập khi pH 7,25–7,30 hoặc PaO2/FiO2 < 200. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: oxy cùng thở máy, ống nội khí quản hút trên bóng khi không thở máy, hút đờm kín khi không có đường thở nhân tạo, giờ giáp ranh thở máy; chuyên đề PT.08, TH.02, TH.05, TH.08, VT.03. Khi giám định: oxy đã nằm trong giá thở máy; dẫn QĐ 1493 (mục tiêu SpO2 > 90%, chỉ định thở máy không xâm nhập).",
+"templateRules": [],
+"bhyt": "Chưa có quy tắc QARICA lấy phác đồ này làm căn cứ; chuyên đề TG.07, TH.08. Khi giám định: oxy đã nằm trong giá thở máy; dẫn QĐ 1493 (mục tiêu SpO2 > 90%, chỉ định thở máy không xâm nhập).",
 "clinical": "Chỉ số: số ngày thở máy trung bình và tỷ lệ viêm phổi liên quan thở máy. Audit: ARDS thở máy ghi Vt và áp lực cao nguyên ≤ 30 cmH2O theo QĐ 1493.",
 "icd": [
 "J68",
@@ -958,28 +926,10 @@
 "J95",
 "J96"
 ],
-"rules": [
-"DM_CAPILLARY_GLUCOSE_OVER_DAILY",
-"DRUG_CONTRA_URSODEOXYCHOLIC_CONTRAINDICATED",
-"DRUG_INDIC_ACID_SUPPRESSION_NO_GI_DX",
-"DRUG_INDIC_ALBUMIN_NOT_SHOCK_ARDS",
-"DRUG_INDIC_OXYCODONE_NOT_CANCER",
-"DVKT_CLOSED_SUCTION_NO_AIRWAY_DEVICE",
-"DVKT_RESP_BED_DAYS",
-"DVKT_VENT_BOUNDARY_HOURS",
-"LAB_NEED_HYPERBARIC_OXYGEN_NO_WOUND",
-"LAB_NEED_HYPOTHERMIA_THERAPEUTIC",
-"LAB_NEED_SUBGLOTTIC_ETT_NO_VENTILATION",
-"LAB_PAIR_ANESTHETIC_IN_SURGERY_PRICE",
-"LAB_PAIR_OXYGEN_WITH_VENTILATOR",
-"LAB_PAIR_OXYTOCIN_IN_DELIVERY"
-],
+"rules": [],
 "topics": [
-"PT.08",
-"TH.02",
-"TH.05",
-"TH.08",
-"VT.03"
+"TG.07",
+"TH.08"
 ],
 "searched": ""
 },
@@ -998,7 +948,7 @@
 "new": "QĐ 162/QĐ-BYT 19/01/2024, hiệu lực từ ngày ký, Điều 3 thay QĐ 1314/2020",
 "important": true,
 "meaning": "Căn cứ hiện hành là QĐ 162/2024.",
-"affects": "LAB_AFB_OVER_2_PER_DAY; LAB_PAIR_XPERT_CARTRIDGE_IN_PRICE"
+"affects": "LAB_AFB_OVER_2_PER_DAY"
 },
 {
 "item": "Xét nghiệm chẩn đoán",
@@ -1006,7 +956,7 @@
 "new": "Xét nghiệm sinh học phân tử (Xpert MTB/RIF, Xpert Ultra, Truenat, TB-LAMP...) là xét nghiệm ban đầu, ưu tiên thay nhuộm soi AFB (mục 2.1, Sơ đồ 2); nhuộm soi: ngoại trú 02 mẫu đờm cách nhau ít nhất 02 giờ, nội trú 02 mẫu sáng sớm 02 ngày liên tiếp (mục 3.2.2)",
 "important": true,
 "meaning": "SHPT là xét nghiệm đầu tay; AFB tối đa 2 mẫu là căn cứ cho quy tắc AFB quá 2 lần/ngày.",
-"affects": "LAB_AFB_OVER_2_PER_DAY; LAB_PAIR_XPERT_CARTRIDGE_IN_PRICE"
+"affects": "LAB_AFB_OVER_2_PER_DAY"
 },
 {
 "item": "Phác đồ lao nhạy cảm",
@@ -1043,7 +993,10 @@
 ],
 "plain": "Lao là bệnh nhiễm khuẩn lây qua đường hô hấp. Xét nghiệm đầu tay là xét nghiệm sinh học phân tử (như Xpert); nhuộm soi đờm tìm vi khuẩn (AFB) làm tối đa 2 mẫu.",
 "template": "Người bệnh [mã hồ sơ] nghi lao phổi. Xét nghiệm [Xpert/AFB 2 mẫu] ngày [ngày] theo QĐ 162/QĐ-BYT ngày 19/01/2024 mục 3.2.2: ngoại trú 2 mẫu cách nhau ít nhất 2 giờ, nội trú 2 mẫu sáng sớm 2 ngày liên tiếp. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: AFB quá 2 mẫu/ngày, cartridge Xpert trong giá, X-quang ngực lặp; chuyên đề PH.02. Căn cứ hiện hành QĐ 162/2024: sinh học phân tử là xét nghiệm đầu tay, AFB tối đa 2 mẫu.",
+"templateRules": [
+"LAB_AFB_OVER_2_PER_DAY"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: xét nghiệm AFB quá 2 lần trong ngày y lệnh. Căn cứ hiện hành QĐ 162/2024: sinh học phân tử là xét nghiệm đầu tay, AFB tối đa 2 mẫu.",
 "clinical": "Chỉ số: tỷ lệ người nghi lao được làm Xpert. Audit: người bệnh lao được báo cáo chương trình chống lao và theo dõi đờm theo lịch.",
 "icd": [
 "A15",
@@ -1053,15 +1006,9 @@
 "A19"
 ],
 "rules": [
-"CDHA_INTERVAL_DM_CHEST_XRAY_365D",
-"DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION",
-"DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION",
-"LAB_AFB_OVER_2_PER_DAY",
-"LAB_PAIR_XPERT_CARTRIDGE_IN_PRICE"
+"LAB_AFB_OVER_2_PER_DAY"
 ],
-"topics": [
-"PH.02"
-],
+"topics": [],
 "searched": ""
 },
 {
@@ -1095,14 +1042,17 @@
 "steps": [],
 "plain": "Đái tháo đường lâu năm làm hỏng mạch máu ở đáy mắt, có thể gây mù. Người chưa có bệnh mắt khám đáy mắt 1–2 năm/lần; người đã có bệnh võng mạc khám dày hơn theo giai đoạn.",
 "template": "Người bệnh [mã hồ sơ] đái tháo đường có bệnh võng mạc [giai đoạn] (khám ngày [ngày]). Khám lại đáy mắt ngày [ngày] theo QĐ 2558/QĐ-BYT ngày 20/9/2022 Bảng 4, 5: có bệnh võng mạc tái khám dưới 3 tháng, tăng sinh dưới 1 tháng. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: khám đáy mắt lặp dưới 1 năm ở ĐTĐ không bệnh mắt (theo QĐ 4031/2026: 1–2 năm/lần), ginkgo ngoài chỉ định. Khi đã có bệnh võng mạc, QĐ 2558/2022 cho khám ngắn hơn theo giai đoạn: ghi giai đoạn bệnh võng mạc để giải trình.",
+"templateRules": [
+"CDHA_INTERVAL_DM_FUNDUS_365D"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: chụp/soi đáy mắt ở người bệnh ĐTĐ típ 2 không có bệnh mắt làm lại dưới 1 năm; lucentis/ranibizumab tiêm lại dưới 28 ngày. Khi đã có bệnh võng mạc, QĐ 2558/2022 cho khám ngắn hơn theo giai đoạn: ghi giai đoạn bệnh võng mạc để giải trình.",
 "clinical": "Chỉ số: tỷ lệ người ĐTĐ típ 2 được khám đáy mắt trong năm. Audit: kết quả soi đáy mắt ghi giai đoạn bệnh võng mạc.",
 "icd": [
 "H36"
 ],
 "rules": [
 "CDHA_INTERVAL_DM_FUNDUS_365D",
-"DRUG_INDIC_GINKGO_OUT_OF_SCOPE"
+"LAB_INTERVAL_RANIBIZUMAB_28D"
 ],
 "topics": [],
 "searched": ""
@@ -1121,23 +1071,12 @@
 "steps": [],
 "plain": "Glôcôm (cườm nước) là tăng nhãn áp làm hỏng thần kinh thị giác; phải đo nhãn áp và thị trường định kỳ. Đục thể thủy tinh (cườm khô) điều trị bằng phẫu thuật thay thủy tinh thể nhân tạo (IOL).",
 "template": "Người bệnh [mã hồ sơ] glôcôm góc mở giai đoạn [sớm/tiến triển/muộn], nhãn áp [giá trị] mmHg. Theo dõi [nhãn áp/thị trường] theo QĐ 40/QĐ-BYT ngày 12/01/2015 (glôcôm góc mở, trang 86–90): nhãn áp đích ≤ 21, ≤ 18, ≤ 16 mmHg theo giai đoạn. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: IOL vượt trần giá và số mắt, ranibizumab lặp dưới 28 ngày, cặp phẫu thuật mắt không thanh toán đồng thời; chuyên đề PT.06, TG.06. QĐ 40/2015 không có bài đục thể thủy tinh, võng mạc ĐTĐ, thoái hóa hoàng điểm: giải trình bằng QTKT mắt và tờ hướng dẫn sử dụng thuốc.",
+"templateRules": [],
+"bhyt": "Chưa có quy tắc QARICA lấy phác đồ này làm căn cứ. QĐ 40/2015 không có bài đục thể thủy tinh, võng mạc ĐTĐ, thoái hóa hoàng điểm: giải trình bằng QTKT mắt và tờ hướng dẫn sử dụng thuốc.",
 "clinical": "Chỉ số: tỷ lệ người glôcôm đạt nhãn áp đích (≤ 21, ≤ 18, ≤ 16 mmHg theo giai đoạn, QĐ 40). Audit: theo dõi định kỳ nhãn áp, đĩa thị, thị trường được ghi đủ.",
 "icd": [],
-"rules": [
-"CDHA_INTERVAL_DM_FUNDUS_365D",
-"DVKT_PAIR_ENTROPION_WITH_ANESTHESIA",
-"DVKT_PAIR_IRIDECTOMY_WITH_TRABECULECTOMY_OR_LENS_EXTRACTION",
-"DVKT_PAIR_RETROBULBAR_INJECTION_WITH_EYE_SURGERY",
-"LAB_INTERVAL_RANIBIZUMAB_28D",
-"LAB_NEED_CATIONIC_EMULSION_NO_OCULAR_SURFACE_PROCEDURE",
-"VTYT_IOL_OVER_EYES",
-"VTYT_IOL_OVER_PRICE_CAP"
-],
-"topics": [
-"PT.06",
-"TG.06"
-],
+"rules": [],
+"topics": [],
 "searched": ""
 },
 {
@@ -1154,6 +1093,7 @@
 "steps": [],
 "plain": "",
 "template": "",
+"templateRules": [],
 "bhyt": "",
 "clinical": "",
 "icd": [
@@ -1168,18 +1108,8 @@
 "S08",
 "S09"
 ],
-"rules": [
-"DRUG_INDIC_MECLOFENOXATE_OUT_OF_SCOPE",
-"DRUG_INDIC_NIMODIPINE_NOT_SAH",
-"DRUG_INDIC_PEPTIDE_NEURO_OUT_OF_SCOPE",
-"LAB_INTERVAL_DM_DENTAL_EXAM_365D",
-"LAB_NEED_ALPHA_CHYMOTRYPSIN_NO_EDEMA_CAUSE",
-"LAB_NEED_EEG_NO_NEURO_DX"
-],
-"topics": [
-"TH01",
-"TH32"
-],
+"rules": [],
+"topics": [],
 "searched": "Gần nhất: QĐ 1493/2015 (tăng áp lực nội sọ). Đã tìm luatvietnam."
 },
 {
@@ -1196,24 +1126,14 @@
 "steps": [],
 "plain": "",
 "template": "",
+"templateRules": [],
 "bhyt": "",
 "clinical": "",
 "icd": [
 "T81"
 ],
-"rules": [
-"DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION",
-"DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION",
-"DVKT_CESAREAN_DRESSING_OVER_3",
-"DVKT_PAIR_BURN_SURGERY_WITH_BURN_DRESSING",
-"LAB_INTERVAL_DM_DENTAL_EXAM_365D"
-],
-"topics": [
-"PT.04",
-"PT.06",
-"PV.06",
-"TK.04"
-],
+"rules": [],
+"topics": [],
 "searched": "Gần nhất: hướng dẫn kiểm soát nhiễm khuẩn QĐ 3671/QĐ-BYT 2012. Đã tìm luatvietnam."
 },
 {
@@ -1230,6 +1150,7 @@
 "steps": [],
 "plain": "",
 "template": "",
+"templateRules": [],
 "bhyt": "",
 "clinical": "",
 "icd": [
@@ -1238,18 +1159,8 @@
 "D16",
 "D25"
 ],
-"rules": [
-"CDHA_INTERVAL_DM_ULTRASOUND_ABDOMEN_180D",
-"DRUG_INDIC_ALFUZOSIN_NOT_BPH",
-"DRUG_INDIC_PROSTATE_HERBAL_NOT_BPH",
-"DVKT_PAIR_UPPER_ENDOSCOPY_WITH_INTERVENTION",
-"LAB_INTERVAL_DM_DENTAL_EXAM_365D",
-"SINUS_SURGERY_WITH_NASAL_POLYP"
-],
-"topics": [
-"CLS.05",
-"KT01_19"
-],
+"rules": [],
+"topics": [],
 "searched": "U xơ tử cung: QĐ 315/2015; polyp đại tràng: không có bài riêng."
 },
 {
@@ -1266,15 +1177,13 @@
 "steps": [],
 "plain": "Béo phì đo bằng chỉ số khối cơ thể (BMI = cân nặng chia bình phương chiều cao). Người Việt từ 25 trở lên là béo phì. Thuốc chỉ dùng khi đã thay đổi lối sống 3 tháng mà không giảm được 5% cân nặng.",
 "template": "Người bệnh [mã hồ sơ] BMI [giá trị], đã thay đổi lối sống từ [ngày] giảm [giá trị]% cân nặng. Chỉ định [thuốc] theo QĐ 2892/QĐ-BYT ngày 22/10/2022: dùng thuốc khi BMI ≥ 25 và sau 3 tháng không giảm 5% cân nặng. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Không có quy tắc riêng đáng kể. Căn cứ: QĐ 2892/2022 (bãi bỏ bài béo phì của QĐ 3879/2014). Khi giải trình thuốc điều trị béo phì cần ghi BMI ≥ 25 và đã thay đổi lối sống 3 tháng không giảm 5% cân nặng.",
+"templateRules": [],
+"bhyt": "Chưa có quy tắc QARICA lấy phác đồ này làm căn cứ. Căn cứ: QĐ 2892/2022 (bãi bỏ bài béo phì của QĐ 3879/2014). Khi giải trình thuốc điều trị béo phì cần ghi BMI ≥ 25 và đã thay đổi lối sống 3 tháng không giảm 5% cân nặng.",
 "clinical": "Chỉ số: tỷ lệ người bệnh mạn tính được ghi BMI và vòng eo. Audit: chỉ định phẫu thuật giảm béo theo BMI ≥ 35, hoặc ≥ 30 kèm bệnh liên quan.",
 "icd": [
 "E66"
 ],
-"rules": [
-"DENGUE_ADMISSION_NO_CRITERIA",
-"DRUG_INDIC_SUGAMMADEX_NO_QUALIFYING_DX"
-],
+"rules": [],
 "topics": [],
 "searched": ""
 },
@@ -1292,7 +1201,8 @@
 "steps": [],
 "plain": "Basedow là tuyến giáp hoạt động quá mức; suy giáp là hoạt động kém. Chẩn đoán Basedow dựa vào FT4 tăng, TSH giảm và kháng thể TRAb. Khi chỉnh liều thuốc tuyến giáp, xét nghiệm TSH, FT4 mỗi 6–8 tuần.",
 "template": "Người bệnh [mã hồ sơ] [Basedow/suy giáp] đang chỉnh liều [thuốc]. Xét nghiệm [TSH, FT4] ngày [ngày] theo QĐ 3879/QĐ-BYT ngày 30/9/2014 (chương bệnh tuyến giáp): mỗi 6–8 tuần khi chỉnh liều. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: siêu âm tuyến giáp cùng siêu âm vùng cổ, sorafenib ngoài ung thư gan/tuyến giáp; chuyên đề CLS.04. Dẫn QĐ 3879/2014: TRAb để chẩn đoán Basedow; TGAb, TPOAb không có giá trị chẩn đoán Basedow; TSH, FT4 mỗi 6–8 tuần khi chỉnh liều levothyroxin.",
+"templateRules": [],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: siêu âm tuyến giáp cùng siêu âm hạch cổ/phần mềm cổ; chuyên đề CLS.04. Dẫn QĐ 3879/2014: TRAb để chẩn đoán Basedow; TGAb, TPOAb không có giá trị chẩn đoán Basedow; TSH, FT4 mỗi 6–8 tuần khi chỉnh liều levothyroxin.",
 "clinical": "Chỉ số: tỷ lệ người dùng thuốc kháng giáp có công thức máu theo dõi (ngừng thuốc khi bạch cầu < 4.000 hoặc đa nhân trung tính < 45%). Audit: không chỉ định TGAb, TPOAb để chẩn đoán Basedow.",
 "icd": [
 "E02",
@@ -1302,7 +1212,6 @@
 "E07"
 ],
 "rules": [
-"DRUG_INDIC_SORAFENIB_NOT_HCC_THYROID",
 "THYROID_US_WITH_NECK_US"
 ],
 "topics": [
@@ -1324,7 +1233,8 @@
 "steps": [],
 "plain": "Nhóm bệnh nội tiết hiếm như rối loạn tiết hormone chống bài niệu (SIADH), to đầu chi. Cần xét nghiệm hormone đặc hiệu để chẩn đoán.",
 "template": "Người bệnh [mã hồ sơ] [bệnh nội tiết], xét nghiệm [hormone] ngày [ngày] theo QĐ 3879/QĐ-BYT ngày 30/9/2014. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: đường máu mao mạch quá số lần/ngày, calci khi không có chẩn đoán. Dẫn QĐ 3879/2014 (SIADH, to đầu chi: GH < 2 mcg/L hoặc IGF-1 bình thường) khi giải trình.",
+"templateRules": [],
+"bhyt": "Chưa có quy tắc QARICA lấy phác đồ này làm căn cứ. Dẫn QĐ 3879/2014 (SIADH, to đầu chi: GH < 2 mcg/L hoặc IGF-1 bình thường) khi giải trình.",
 "clinical": "Chỉ số: tỷ lệ người dùng corticoid kéo dài được hướng dẫn giảm liều có kế hoạch. Audit: chẩn đoán nội tiết hiếm có xét nghiệm nội tiết xác định.",
 "icd": [
 "E16",
@@ -1332,12 +1242,7 @@
 "E21",
 "E27"
 ],
-"rules": [
-"DM_CAPILLARY_GLUCOSE_OVER_DAILY",
-"DRUG_CONTRA_CALCIUM_VITAMIN_D_CONTRAINDICATED",
-"DRUG_INDIC_ACID_SUPPRESSION_NO_GI_DX",
-"DRUG_INDIC_CALCIUM_SUPPLEMENT_NO_DEFICIENCY_DX"
-],
+"rules": [],
 "topics": [],
 "searched": ""
 },
@@ -1355,21 +1260,21 @@
 "steps": [],
 "plain": "Rối loạn mỡ máu là cholesterol, triglycerid cao làm tăng nguy cơ tim mạch. Chẩn đoán khi cholesterol trên 5,2 mmol/L, triglycerid trên 1,7, LDL trên 2,58 hoặc HDL dưới 1,03 mmol/L.",
 "template": "Người bệnh [mã hồ sơ] rối loạn lipid máu [đang điều trị statin / bệnh mạch vành mạn]. Xét nghiệm mỡ máu ngày [ngày] theo QĐ 3879/QĐ-BYT năm 2014 (trang 255–263) và QĐ 2248/QĐ-BYT năm 2023 mục 4.5 (người bệnh mạch vành mạn làm lipid ít nhất 6 tháng/lần). Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: bộ mỡ máu lặp trong 60 ngày (khớp QĐ 4031: 1–3 tháng), mỡ máu khi không có chẩn đoán, statin cùng fibrat; chuyên đề CLS.06, CLS.10. Chẩn đoán theo QĐ 3879: cholesterol > 5,2, triglycerid > 1,7, LDL > 2,58, HDL < 1,03 mmol/L; người mạch vành mạn QĐ 2248 ghi lipid ít nhất 6 tháng/lần.",
+"templateRules": [
+"LAB_INTERVAL_LIPID_PANEL_60D",
+"LAB_NEED_LIPID_PANEL_NO_DISORDER"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: statin phối hợp fibrat, niacin hoặc omega-3 ở người bệnh ĐTĐ típ 2 không thấy tăng triglycerid; bộ mỡ máu làm lại dưới 60 ngày; bộ mỡ máu khi không có rối loạn lipid máu và không dùng thuốc hạ mỡ máu. Chẩn đoán theo QĐ 3879: cholesterol > 5,2, triglycerid > 1,7, LDL > 2,58, HDL < 1,03 mmol/L; người mạch vành mạn QĐ 2248 ghi lipid ít nhất 6 tháng/lần.",
 "clinical": "Chỉ số: tỷ lệ người bệnh mạch vành mạn đạt LDL mục tiêu của QĐ 2248. Audit: có thay đổi lối sống 2–3 tháng trước khi dùng thuốc ở người nguy cơ thấp.",
 "icd": [
 "E78"
 ],
 "rules": [
 "DM_STATIN_WITH_FIBRATE",
-"LAB_INTERVAL_DIALYSIS_6M",
 "LAB_INTERVAL_LIPID_PANEL_60D",
 "LAB_NEED_LIPID_PANEL_NO_DISORDER"
 ],
-"topics": [
-"CLS.06",
-"CLS.10"
-],
+"topics": [],
 "searched": ""
 },
 {
@@ -1387,7 +1292,7 @@
 "new": "QĐ 4031/QĐ-BYT 25/12/2026, hiệu lực từ ngày ký, Điều 3 thay QĐ 5481/2020 (đọc bản PDF ký số anh gửi)",
 "important": true,
 "meaning": "Căn cứ hiện hành là QĐ 4031/2026; QĐ 5481 không dùng làm căn cứ nữa.",
-"affects": "DM_* (14 quy tắc); LAB_INTERVAL_HBA1C_90D; LAB_INTERVAL_CBC_180D_CHRONIC; LAB_INTERVAL_LIPID_PANEL_60D; CDHA_INTERVAL_ECG_90D_CHRONIC; LAB_NEED_LIPID_PANEL_NO_DISORDER; DRUG_INDIC_SGLT2_NOT_DM_CKD_HF; DRUG_CONTRA_METFORMIN_CONTRAINDICATED; CLS.08; CLS.10 (đang dẫn QĐ 5481)"
+"affects": "DM_* (14 quy tắc); LAB_INTERVAL_HBA1C_90D; LAB_INTERVAL_CBC_180D_CHRONIC; LAB_INTERVAL_LIPID_PANEL_60D; CDHA_INTERVAL_ECG_90D_CHRONIC; LAB_NEED_LIPID_PANEL_NO_DISORDER; DRUG_INDIC_SGLT2_NOT_DM_CKD_HF; DRUG_CONTRA_METFORMIN_CONTRAINDICATED; CLS.08"
 },
 {
 "item": "Tiêu chuẩn chẩn đoán",
@@ -1448,7 +1353,10 @@
 ],
 "plain": "Đái tháo đường là đường máu cao kéo dài. HbA1c là xét nghiệm cho biết đường máu trung bình 3 tháng gần nhất, nên làm 3 tháng/lần khi theo dõi. Người bệnh cần khám mắt, răng, thận (uACR) mỗi năm để phát hiện biến chứng.",
 "template": "Người bệnh [mã hồ sơ] đái tháo đường típ 2 chưa đạt mục tiêu (HbA1c lần trước [giá trị] ngày [ngày]). Xét nghiệm HbA1c ngày [ngày] theo QĐ 4031/QĐ-BYT ngày 25/12/2026 Bảng 2.1 trang 18: HbA1c 3 tháng/lần khi theo dõi. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: HbA1c lặp trong 90 ngày, uACR, đáy mắt, răng mỗi năm, fructosamin cùng HbA1c, C-peptide khi đang dùng insulin, metformin khi eGFR thấp, SGLT2 ngoài chỉ định; chuyên đề CLS.08, CLS.10, TH.03, TH.09, TH_TP05, TH_TP22. Căn cứ hiện hành QĐ 4031/2026, không dẫn QĐ 5481/2020. HbA1c 3 tháng/lần khi chưa đạt mục tiêu (Bảng 2.1 trang 18).",
+"templateRules": [
+"LAB_INTERVAL_HBA1C_90D"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: x-quang ngực ở người bệnh ĐTĐ típ 2 làm lại dưới 1 năm; siêu âm tim, Doppler mạch ở người bệnh ĐTĐ típ 2 làm lại dưới 1 năm; chụp/soi đáy mắt ở người bệnh ĐTĐ típ 2 không có bệnh mắt làm lại dưới 1 năm; siêu âm ổ bụng ở người bệnh ĐTĐ típ 2 làm lại sau 90 nhưng dưới 180 ngày; điện tim ở người bệnh ĐTĐ/THA làm lại dưới 90 ngày; phối hợp thuốc ức chế men chuyển với ức chế thụ thể ở người bệnh ĐTĐ típ 2; glucose máu mao mạch nội trú ở người bệnh ĐTĐ típ 2 vượt số lần/ngày theo Bảng 11.1; fructosamin cùng lần khám có HbA1c ở người bệnh ĐTĐ típ 2; định lượng insulin và C-peptide cùng lần ở người bệnh ĐTĐ típ 2; người bệnh ĐTĐ típ 2 được cấp lại cùng thuốc khi thuốc lần trước còn trên 7 ngày; statin phối hợp fibrat, niacin hoặc omega-3 ở người bệnh ĐTĐ típ 2 không thấy tăng triglycerid; gliclazid + metformin ở người bệnh có chống chỉ định; melanov-M (glibenclamid + metformin) ở người bệnh suy thận; metformin ở người bệnh có chống chỉ định; dapagliflozin/Empagliflozin khi không có đái tháo đường típ 2, suy thận mạn hoặc suy tim; tổng phân tích tế bào máu ở người bệnh ĐTĐ/THA làm lại dưới 180 ngày; định lượng creatinin làm lại dưới 1 năm khi không có bệnh lý thận; BNP/NT-proBNP ở người bệnh ĐTĐ típ 2 không suy tim làm lại dưới 1 năm; khám Răng Hàm Mặt định kỳ ở người bệnh ĐTĐ típ 2 nhắc lại dưới 1 năm; albumin/protein niệu (uACR, PR/CR) ở người bệnh ĐTĐ típ 2 không bệnh thận làm lại dưới 1 năm; hbA1c khoảng cách ngắn — rà mục đích và ngoại lệ; bộ mỡ máu làm lại dưới 60 ngày; bộ mỡ máu khi không có rối loạn lipid máu và không dùng thuốc hạ mỡ máu; metformin khi độ lọc cầu thận ước tính dưới 45; chuyên đề CLS.03, CLS.08. Căn cứ hiện hành QĐ 4031/2026, không dẫn QĐ 5481/2020. HbA1c 3 tháng/lần khi chưa đạt mục tiêu (Bảng 2.1 trang 18).",
 "clinical": "Chỉ số: tỷ lệ người ĐTĐ có HbA1c đúng kỳ; tỷ lệ đạt HbA1c mục tiêu; tỷ lệ có uACR, khám mắt, răng trong năm. Audit: phác đồ ĐTĐ nội viện đổi căn cứ sang QĐ 4031/2026; metformin chỉnh liều theo eGFR.",
 "icd": [
 "E11",
@@ -1466,47 +1374,26 @@
 "DM_ACEI_WITH_ARB",
 "DM_CAPILLARY_GLUCOSE_OVER_DAILY",
 "DM_FRUCTOSAMINE_WITH_HBA1C",
-"DM_GESTATIONAL_ADMISSION_NO_CRITERIA",
 "DM_INSULIN_WITH_C_PEPTIDE",
 "DM_REFILL_BEFORE_SUPPLY_END",
 "DM_STATIN_WITH_FIBRATE",
 "DRUG_CONTRA_GLICLAZIDE_METFORMIN_CONTRAINDICATED",
 "DRUG_CONTRA_MELANOV_RENAL_CONTRAINDICATED",
 "DRUG_CONTRA_METFORMIN_CONTRAINDICATED",
-"DRUG_CONTRA_PHALINTOP_DIABETES_CONTRAINDICATED",
-"DRUG_CONTRA_TIOGA_CONTRAINDICATED",
-"DRUG_INDIC_GABAPENTIN_PREGABALIN_OUT_OF_SCOPE",
-"DRUG_INDIC_GINKGO_OUT_OF_SCOPE",
 "DRUG_INDIC_SGLT2_NOT_DM_CKD_HF",
-"DRUG_INDIC_THIOCTIC_NOT_DIABETIC_NEUROPATHY",
-"DVKT_ADL_TRAINING_OVER_CAP",
-"DVKT_COGNITIVE_TRAINING_OVER_CAP",
-"DVKT_HDF_ONLINE_FREQUENCY",
-"DVKT_ORTHOSIS_MULTI_JOINT_OVER_CAP",
-"DVKT_ORTHOSIS_PER_COURSE_OVER_CAP",
-"DVKT_ORTHOSIS_SINGLE_USE_OVER_CAP",
-"DVKT_PAIR_DOPPLER_HEART_WITH_CONTRAST_ECHO",
-"DVKT_PAIR_PACEMAKER_PROGRAMMING_WITH_ECG",
-"DVKT_REHAB_HAND_VISIT_CAP",
-"DVKT_WHEELCHAIR_TRAINING_OVER_CAP",
 "LAB_INTERVAL_CBC_180D_CHRONIC",
 "LAB_INTERVAL_CREATININE_1Y_NO_KIDNEY",
-"LAB_INTERVAL_DIALYSIS_3M",
 "LAB_INTERVAL_DM_BNP_365D",
 "LAB_INTERVAL_DM_DENTAL_EXAM_365D",
 "LAB_INTERVAL_DM_UACR_365D",
 "LAB_INTERVAL_HBA1C_90D",
 "LAB_INTERVAL_LIPID_PANEL_60D",
-"REF_LAB_METFORMIN_LOW_EGFR",
-"TRIGGER_FINGER_STEROID_CONTRA"
+"LAB_NEED_LIPID_PANEL_NO_DISORDER",
+"REF_LAB_METFORMIN_LOW_EGFR"
 ],
 "topics": [
-"CLS.08",
-"CLS.10",
-"TH.03",
-"TH.09",
-"TH_TP05",
-"TH_TP22"
+"CLS.03",
+"CLS.08"
 ],
 "searched": ""
 },
@@ -1524,26 +1411,18 @@
 "steps": [],
 "plain": "Đái tháo đường típ 1 là cơ thể không tự sản xuất insulin, thường gặp ở trẻ em, phải tiêm insulin suốt đời. Không dùng thuốc uống hạ đường máu. C-peptide chỉ dùng để phân biệt típ 1 với típ 2.",
 "template": "Trẻ [mã hồ sơ] đái tháo đường típ 1, HbA1c ngày [ngày] theo QĐ 1760/QĐ-BYT ngày 21/6/2024: HbA1c 4 lần/năm, mục tiêu < 7%. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: đường máu mao mạch, C-peptide, thuốc ĐTĐ uống ở típ 1; chuyên đề TH_TP22. Trẻ em dẫn QĐ 1760/2024: HbA1c 4 lần/năm, C-peptide chỉ để phân biệt típ 1 với típ 2.",
+"templateRules": [
+"LAB_INTERVAL_HBA1C_90D"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: hbA1c khoảng cách ngắn — rà mục đích và ngoại lệ. Trẻ em dẫn QĐ 1760/2024: HbA1c 4 lần/năm, C-peptide chỉ để phân biệt típ 1 với típ 2.",
 "clinical": "Chỉ số: tỷ lệ trẻ ĐTĐ típ 1 có HbA1c 4 lần/năm, đạt < 7%. Audit: không kê thuốc uống hạ đường máu cho típ 1.",
 "icd": [
 "E10"
 ],
 "rules": [
-"DM_CAPILLARY_GLUCOSE_OVER_DAILY",
-"DRUG_CONTRA_GLICLAZIDE_METFORMIN_CONTRAINDICATED",
-"DRUG_CONTRA_METFORMIN_CONTRAINDICATED",
-"DRUG_CONTRA_PHALINTOP_DIABETES_CONTRAINDICATED",
-"DRUG_CONTRA_TIOGA_CONTRAINDICATED",
-"DRUG_INDIC_GABAPENTIN_PREGABALIN_OUT_OF_SCOPE",
-"DRUG_INDIC_GINKGO_OUT_OF_SCOPE",
-"DRUG_INDIC_THIOCTIC_NOT_DIABETIC_NEUROPATHY",
-"LAB_INTERVAL_CBC_180D_CHRONIC",
-"LAB_INTERVAL_CREATININE_1Y_NO_KIDNEY"
+"LAB_INTERVAL_HBA1C_90D"
 ],
-"topics": [
-"TH_TP22"
-],
+"topics": [],
 "searched": ""
 },
 {
@@ -1561,15 +1440,15 @@
 "new": "QĐ 2388/QĐ-BYT 12/8/2024, Điều 3 bãi bỏ 4 bài nói trên của QĐ 3931/2015; các bài khác của QĐ 3931 (tăng sản tuyến tiền liệt, sỏi...) vẫn còn",
 "important": true,
 "meaning": "Căn cứ bệnh thận mạn hiện hành là QĐ 2388/2024.",
-"affects": "LAB_INTERVAL_CREATININE_1Y_NO_KIDNEY; DRUG_INDIC_SGLT2_NOT_DM_CKD_HF; REF_LAB_METFORMIN_LOW_EGFR; DRUG_CONTRA_MELANOV_RENAL_CONTRAINDICATED; DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL; LAB_INTERVAL_DIALYSIS_*; HD_*; DVKT_HDF_ONLINE_FREQUENCY; CLS.10"
+"affects": ""
 },
 {
 "item": "Chẩn đoán, phân độ",
 "old": "(văn bản cũ không có nội dung này hoặc chưa đọc)",
 "new": "Bất thường cấu trúc/chức năng thận > 3 tháng; G1 ≥ 90, G2 60–89, G3a 45–59, G3b 30–44, G4 15–29, G5 < 15 hoặc lọc máu; albumin niệu A1 < 30, A2 30–300, A3 > 300 mg/g (Bảng 7–8, tr.25); người có yếu tố nguy cơ đo eGFR và uACR ít nhất mỗi năm; tần suất theo bản đồ nhiệt KDIGO 2024, G4–5 A3 hoặc G5 A1–2 ít nhất 4 lần/năm (Bảng 9, tr.27)",
 "important": true,
-"meaning": "Phân độ G và A cần nắm khi giải trình.; người không có bệnh thận nhưng có yếu tố nguy cơ làm creatinin mỗi năm (căn cứ quy tắc creatinin 1 năm).",
-"affects": "LAB_INTERVAL_CREATININE_1Y_NO_KIDNEY"
+"meaning": "Phân độ G và A cần nắm khi giải trình; người không có bệnh thận nhưng có yếu tố nguy cơ làm creatinin mỗi năm (căn cứ quy tắc creatinin 1 năm).",
+"affects": ""
 },
 {
 "item": "Thuốc",
@@ -1577,7 +1456,7 @@
 "new": "ƯCMC/ƯCTT ưu tiên khi có albumin niệu, kiểm tra creatinin, kali sau 2–4 tuần; SGLT2i khi eGFR ≥ 20, dùng đến khi lọc máu (dapagliflozin, empagliflozin 10 mg); MRA không steroid khi ĐTĐ típ 2, eGFR > 25, uACR > 30 dù đã tối đa ƯCMC/ƯCTT + SGLT2i; statin LDL < 70 (G3), < 55 (G4); metformin dùng khi eGFR > 30, giảm nửa liều khi 30–45, ngừng < 30 hoặc khi lọc máu, kiểm tra B12 sau ≥ 4 năm (mục 4.5.3.3); HA tâm thu < 120 nếu dung nạp (KDIGO), 120–129/70–79 (Hội Việt Nam)",
 "important": true,
 "meaning": "Ngưỡng metformin theo eGFR là căn cứ chuyên môn cho quy tắc metformin khi eGFR < 60 (quy tắc đang cảnh báo từ < 60, phác đồ chỉ giảm liều từ 45 và ngừng < 30).",
-"affects": "REF_LAB_METFORMIN_LOW_EGFR; DRUG_INDIC_SGLT2_NOT_DM_CKD_HF; DRUG_CONTRA_METFORMIN_CONTRAINDICATED"
+"affects": ""
 },
 {
 "item": "Thiếu máu, theo dõi người lọc máu",
@@ -1585,15 +1464,18 @@
 "new": "Thiếu máu: Hb < 13 nam, < 12 nữ; đích Hb 10–12 g/dL; ferritin 100–500 (chưa lọc máu), 200–500 µg/L (lọc máu), TSAT > 20%; không dùng ESA khi ferritin < 100; sắt sucrose TM 400 mg/tháng ở người chạy thận; người lọc máu chưa thiếu máu xét nghiệm CTM, sắt, ferritin ≥ 1 lần/3 tháng, đang thiếu máu chưa dùng EPO ≥ 1 lần/tháng (Bảng 13, tr.39); PTH giai đoạn 5 khoảng 150–300 pg/mL (tr.31). Chỉ định lọc máu và lịch xét nghiệm định kỳ của người lọc máu (chương 6, tr.88–89) chưa đọc được (bản điện tử bị cắt)",
 "important": true,
 "meaning": "Mốc 1 tháng/3 tháng phù hợp các quy tắc xét nghiệm định kỳ người chạy thận 30/90 ngày.",
-"affects": "LAB_INTERVAL_DIALYSIS_CBC_30D; LAB_INTERVAL_DIALYSIS_3M; LAB_INTERVAL_DIALYSIS_6M"
+"affects": ""
 }
 ],
-"notes": "Căn cứ bệnh thận mạn hiện hành là QĐ 2388/2024. Phân độ G và A cần nắm khi giải trình.; người không có bệnh thận nhưng có yếu tố nguy cơ làm creatinin mỗi năm (căn cứ quy tắc creatinin 1 năm).",
+"notes": "Căn cứ bệnh thận mạn hiện hành là QĐ 2388/2024. Phân độ G và A cần nắm khi giải trình; người không có bệnh thận nhưng có yếu tố nguy cơ làm creatinin mỗi năm (căn cứ quy tắc creatinin 1 năm).",
 "summary": "uACR và eGFR ít nhất mỗi năm.",
 "steps": [],
 "plain": "Đái tháo đường lâu năm làm hỏng thận. uACR (albumin trong nước tiểu) và eGFR (mức lọc của thận) là hai xét nghiệm phát hiện sớm, làm ít nhất mỗi năm.",
 "template": "Người bệnh [mã hồ sơ] đái tháo đường [có/không] bệnh thận (eGFR [giá trị], uACR [giá trị]). Xét nghiệm uACR ngày [ngày] theo QĐ 4031/QĐ-BYT năm 2026 và QĐ 2388/QĐ-BYT ngày 12/8/2024: uACR, eGFR ít nhất mỗi năm, người đã có bệnh thận theo dõi theo phân độ G, A. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: uACR lặp dưới 1 năm. Căn cứ QĐ 4031/2026 và QĐ 2388/2024: uACR và eGFR ít nhất mỗi năm; người đã có bệnh thận theo dõi theo phân độ G, A của QĐ 2388.",
+"templateRules": [
+"LAB_INTERVAL_DM_UACR_365D"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: albumin/protein niệu (uACR, PR/CR) ở người bệnh ĐTĐ típ 2 không bệnh thận làm lại dưới 1 năm. Căn cứ QĐ 4031/2026 và QĐ 2388/2024: uACR và eGFR ít nhất mỗi năm; người đã có bệnh thận theo dõi theo phân độ G, A của QĐ 2388.",
 "clinical": "Chỉ số: tỷ lệ người ĐTĐ có uACR trong năm. Audit: người có albumin niệu được dùng ức chế men chuyển hoặc chẹn thụ thể (không dùng cùng lúc cả hai).",
 "icd": [],
 "rules": [
@@ -1625,7 +1507,10 @@
 "steps": [],
 "plain": "Điều trị tủy răng là lấy phần tủy viêm trong ống răng rồi hàn kín. Phác đồ có bước chụp X-quang để kiểm tra trước khi hàn kín, nên điều trị tủy mà thiếu phim X-quang dễ bị xuất toán.",
 "template": "Người bệnh [mã hồ sơ] điều trị tủy răng [số răng] ngày [ngày], có phim X-quang [ngày]. Theo QĐ 3108/QĐ-BYT ngày 28/7/2015 trang 50: bước 7 chụp X-quang kiểm tra trước khi hàn kín ống tủy. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: điều trị tủy không có X-quang, khám răng ĐTĐ mỗi năm; chuyên đề PT.07, TK.04. Phác đồ có bước chụp X-quang kiểm tra trong điều trị tủy (căn cứ PT.07); công khám răng lặp trong đợt dễ bị xuất toán (TK.04).",
+"templateRules": [
+"PTTT_ENDODONTIC_NO_XRAY"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: điều trị tủy răng không có phim X-quang răng; chuyên đề PT.07. Phác đồ có bước chụp X-quang kiểm tra trong điều trị tủy (căn cứ PT.07); công khám răng lặp trong đợt dễ bị xuất toán (TK.04).",
 "clinical": "Chỉ số: tỷ lệ ca điều trị tủy có phim X-quang lưu hồ sơ. Audit: mỗi lần điều trị nhiều răng ghi rõ số răng và vị trí.",
 "icd": [
 "K00",
@@ -1645,13 +1530,10 @@
 "K14"
 ],
 "rules": [
-"DRUG_INDIC_GLUTATHIONE_OUT_OF_SCOPE",
-"LAB_INTERVAL_DM_DENTAL_EXAM_365D",
 "PTTT_ENDODONTIC_NO_XRAY"
 ],
 "topics": [
-"PT.07",
-"TK.04"
+"PT.07"
 ],
 "searched": ""
 },
@@ -1669,7 +1551,8 @@
 "steps": [],
 "plain": "Nhóm này gồm khám thai, sinh thường, mổ lấy thai và chăm sóc sau sinh. Tiền sản giật (huyết áp cao khi mang thai) là biến chứng nặng, điều trị theo phác đồ hồi sức.",
 "template": "Sản phụ [mã hồ sơ] [sinh thường/mổ lấy thai] ngày [ngày], [biến chứng nếu có]. Chỉ định [dịch vụ] theo QĐ 315/QĐ-BYT ngày 29/01/2015 và Hướng dẫn quốc gia về chăm sóc sức khỏe sinh sản hiện hành. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: giường đẻ vượt định mức, siêu âm sau đẻ, thay băng mổ lấy thai quá 3 lần, monitor sản khoa lặp, oxytocin và vitamin K1 trong giá đẻ; chuyên đề CLS.11, PH.02, PT.04, PT.08, TG.09, TH.05. Tiền sản giật, HELLP dẫn QĐ 1493 bài 23–24.",
+"templateRules": [],
+"bhyt": "Chưa có quy tắc QARICA lấy phác đồ này làm căn cứ. Tiền sản giật, HELLP dẫn QĐ 1493 bài 23–24.",
 "clinical": "Chỉ số: tỷ lệ mổ lấy thai; tỷ lệ chảy máu sau đẻ. Audit: phụ nữ có thai được xét nghiệm HIV, viêm gan B, giang mai đúng hướng dẫn; tiền sản giật dùng magnesi sulfat theo phác đồ.",
 "icd": [
 "Z33",
@@ -1680,28 +1563,8 @@
 "O85",
 "O86"
 ],
-"rules": [
-"BED_DELIVERY_OVER_NORM",
-"CDHA_US_AFTER_DELIVERY",
-"DENGUE_ADMISSION_NO_CRITERIA",
-"DENGUE_IV_FLUID_NO_WARNING",
-"DRUG_CONTRA_GELACTIVE_FORT_CONTRAINDICATED",
-"DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION",
-"DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION",
-"DVKT_CESAREAN_DRESSING_OVER_3",
-"DVKT_OBSTETRIC_MONITOR_REPEAT",
-"DVKT_PAIR_DELIVERY_WITH_PERINEAL_REPAIR",
-"LAB_PAIR_OXYTOCIN_IN_DELIVERY",
-"LAB_PAIR_VITAMIN_K1_IN_DELIVERY"
-],
-"topics": [
-"CLS.11",
-"PH.02",
-"PT.04",
-"PT.08",
-"TG.09",
-"TH.05"
-],
+"rules": [],
+"topics": [],
 "searched": ""
 },
 {
@@ -1718,7 +1581,8 @@
 "steps": [],
 "plain": "Viêm âm đạo do vi khuẩn, nấm hoặc trùng roi; viêm phần phụ là viêm vòi trứng, buồng trứng. Phải soi dịch âm đạo để biết nguyên nhân rồi mới chọn thuốc. Viêm do trùng roi phải điều trị cả vợ và chồng.",
 "template": "Người bệnh [mã hồ sơ] viêm âm đạo do [tác nhân], soi tươi/nhuộm Gram ngày [ngày]. Điều trị [thuốc] theo QĐ 315/QĐ-BYT ngày 29/01/2015 bài 5 (trang 132–134). Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: test nhanh Chlamydia cùng soi dịch âm đạo, kháng sinh khi không có nhiễm khuẩn. Dẫn QĐ 315/2015 bài 4–5: viêm âm đạo do vi khuẩn metronidazol 1 g/ngày × 7 ngày; trùng roi điều trị cả vợ và chồng; viêm phần phụ xét nghiệm dịch cổ tử cung tìm lậu và Chlamydia.",
+"templateRules": [],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: chlamydia test nhanh cùng nhuộm soi viêm âm đạo. Dẫn QĐ 315/2015 bài 4–5: viêm âm đạo do vi khuẩn metronidazol 1 g/ngày × 7 ngày; trùng roi điều trị cả vợ và chồng; viêm phần phụ xét nghiệm dịch cổ tử cung tìm lậu và Chlamydia.",
 "clinical": "Chỉ số: tỷ lệ viêm âm đạo do trùng roi có ghi điều trị bạn tình. Audit: chỉ định kháng sinh có kết quả soi tươi hoặc nhuộm Gram dịch âm đạo.",
 "icd": [
 "N70",
@@ -1728,8 +1592,6 @@
 "N76"
 ],
 "rules": [
-"DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION",
-"DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION",
 "LAB_PAIR_CHLAMYDIA_RAPID_WITH_VAGINAL_SMEAR"
 ],
 "topics": [],
@@ -1749,14 +1611,13 @@
 "steps": [],
 "plain": "Rong kinh là hành kinh kéo dài quá 7 ngày. Phụ nữ tiền mãn kinh bị rong kinh cần nạo niêm mạc tử cung làm giải phẫu bệnh để loại trừ ung thư trước khi điều trị nội tiết.",
 "template": "Người bệnh [mã hồ sơ] [tuổi] rong kinh, [thử thai âm tính, công thức máu Hb ...]. Chỉ định [nạo niêm mạc/thuốc] theo QĐ 315/QĐ-BYT ngày 29/01/2015 bài 19 Rong kinh rong huyết (trang 195–200). Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: dụng cụ tử cung levonorgestrel ngoài rong kinh. Dẫn QĐ 315/2015 bài 19: rong kinh là ra máu kéo dài quá 7 ngày, có chu kỳ; cần loại trừ ác tính; rong kinh tiền mãn kinh nạo niêm mạc và giải phẫu bệnh trước khi điều trị nội tiết.",
+"templateRules": [],
+"bhyt": "Chưa có quy tắc QARICA lấy phác đồ này làm căn cứ. Dẫn QĐ 315/2015 bài 19: rong kinh là ra máu kéo dài quá 7 ngày, có chu kỳ; cần loại trừ ác tính; rong kinh tiền mãn kinh nạo niêm mạc và giải phẫu bệnh trước khi điều trị nội tiết.",
 "clinical": "Chỉ số: tỷ lệ rong kinh trên 40 tuổi có giải phẫu bệnh niêm mạc tử cung. Audit: có thử thai ở tuổi sinh đẻ và công thức máu đánh giá thiếu máu.",
 "icd": [
 "N92"
 ],
-"rules": [
-"DRUG_INDIC_LEVONORGESTREL_IUS_NOT_MENORRHAGIA"
-],
+"rules": [],
 "topics": [],
 "searched": ""
 },
@@ -1804,19 +1665,19 @@
 ],
 "plain": "Đái tháo đường thai kỳ là đường máu cao phát hiện khi mang thai. Sàng lọc lúc 24–28 tuần bằng nghiệm pháp uống 75 g glucose. Chỉ nhập viện khi đủ tiêu chí của phác đồ.",
 "template": "Thai phụ [mã hồ sơ] đái tháo đường thai kỳ, glucose mao mạch không đạt mục tiêu sau 2 tuần điều trị ở tuyến cơ bản ([giá trị]). Nhập viện theo QĐ 1470/QĐ-BYT ngày 29/5/2024. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: nhập viện ĐTĐ thai kỳ không đủ tiêu chí, HbA1c lặp; chuyên đề CLS.08 (HbA1c 30 ngày ở ĐTĐ thai kỳ). Căn cứ QĐ 1470/2024 (thay QĐ 6173/2018); sàng lọc 24–28 tuần bằng nghiệm pháp 75 g.",
+"templateRules": [
+"DM_GESTATIONAL_ADMISSION_NO_CRITERIA"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: nhập viện ĐTĐ thai kỳ không thấy tiêu chí nhập viện trong dữ liệu (glucose, HbA1c, insulin, bất thường thai); hbA1c khoảng cách ngắn — rà mục đích và ngoại lệ. Căn cứ QĐ 1470/2024 (thay QĐ 6173/2018); sàng lọc 24–28 tuần bằng nghiệm pháp 75 g.",
 "clinical": "Chỉ số: tỷ lệ thai phụ được làm nghiệm pháp 75 g lúc 24–28 tuần. Audit: nhập viện có ghi tiêu chí nhập viện của QĐ 1470.",
 "icd": [
 "O24"
 ],
 "rules": [
 "DM_GESTATIONAL_ADMISSION_NO_CRITERIA",
-"EXAM_AFTER_INPATIENT",
 "LAB_INTERVAL_HBA1C_90D"
 ],
-"topics": [
-"CLS.08"
-],
+"topics": [],
 "searched": ""
 },
 {
@@ -1833,7 +1694,8 @@
 "steps": [],
 "plain": "Viêm họng, viêm mũi xoang, viêm tai phần lớn do vi rút, không cần kháng sinh. Nội soi tai mũi họng là kỹ thuật riêng, không thay cho công khám.",
 "template": "Người bệnh [mã hồ sơ] [viêm tai giữa cấp / viêm xoang] có dấu hiệu nhiễm khuẩn [mô tả]. Chỉ định kháng sinh theo QĐ 5643/QĐ-BYT ngày 31/12/2015. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: kháng sinh khi không có nhiễm khuẩn, hút cùng thủ thuật đường thở; chuyên đề TK.05 (khám TMH cùng ngày nội soi TMH). Dẫn QĐ 5643/2015: không dùng kháng sinh không đúng chỉ định trong viêm tai; nạo VA, cắt amidan khi phì đại gây tắc và viêm tái phát.",
+"templateRules": [],
+"bhyt": "Chưa có quy tắc QARICA lấy phác đồ này làm căn cứ. Dẫn QĐ 5643/2015: không dùng kháng sinh không đúng chỉ định trong viêm tai; nạo VA, cắt amidan khi phì đại gây tắc và viêm tái phát.",
 "clinical": "Chỉ số: tỷ lệ viêm họng, viêm mũi xoang cấp được kê kháng sinh. Audit: nội soi TMH có chỉ định riêng, không thay cho khám.",
 "icd": [
 "J00",
@@ -1852,15 +1714,8 @@
 "H65",
 "H66"
 ],
-"rules": [
-"DRUG_INDIC_AMOXICILLIN_SULBACTAM_INJ",
-"DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION",
-"DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION",
-"DVKT_PAIR_SUCTION_WITH_AIRWAY_PROCEDURE"
-],
-"topics": [
-"TK.05"
-],
+"rules": [],
+"topics": [],
 "searched": ""
 },
 {
@@ -1877,16 +1732,15 @@
 "steps": [],
 "plain": "Điếc đột ngột là cấp cứu, điều trị trong 7 ngày đầu cho kết quả tốt hơn. Đo thính lực trước và sau điều trị để đánh giá.",
 "template": "Người bệnh [mã hồ sơ] điếc đột ngột khởi phát [ngày], đo thính lực ngày [ngày]. Điều trị theo QĐ 5643/QĐ-BYT ngày 31/12/2015 (bài điếc đột ngột). Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: ginkgo ngoài chỉ định. Dẫn QĐ 5643/2015: điếc đột ngột là cấp cứu, điều trị trong 7 ngày đầu; sàng lọc nghe sơ sinh bằng ABR.",
+"templateRules": [],
+"bhyt": "Chưa có quy tắc QARICA lấy phác đồ này làm căn cứ. Dẫn QĐ 5643/2015: điếc đột ngột là cấp cứu, điều trị trong 7 ngày đầu; sàng lọc nghe sơ sinh bằng ABR.",
 "clinical": "Chỉ số: thời gian từ khởi phát điếc đột ngột đến điều trị. Audit: có đo thính lực trước và sau điều trị.",
 "icd": [
 "H90",
 "H91",
 "H93"
 ],
-"rules": [
-"DRUG_INDIC_GINKGO_OUT_OF_SCOPE"
-],
+"rules": [],
 "topics": [],
 "searched": ""
 },
@@ -1934,7 +1788,10 @@
 ],
 "plain": "Đái tháo đường lâu năm làm tổn thương dây thần kinh, gây tê bì, đau bỏng rát ở bàn chân. Gabapentin, pregabalin là thuốc hàng đầu cho đau này.",
 "template": "Người bệnh [mã hồ sơ] đái tháo đường có đau thần kinh [mô tả khám thần kinh]. Chỉ định [gabapentin/pregabalin] theo QĐ 3510/QĐ-BYT ngày 11/11/2025: thuốc hàng 1 cho đau thần kinh do đái tháo đường. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: gabapentin/pregabalin ngoài chỉ định, acid thioctic ngoài bệnh thần kinh ĐTĐ, Galanmer; chuyên đề TH.02, TH_TP08. Căn cứ QĐ 3510/2025: gabapentin/pregabalin là lựa chọn cho đau thần kinh do ĐTĐ; khám sàng lọc thần kinh mỗi năm.",
+"templateRules": [
+"DRUG_INDIC_GABAPENTIN_PREGABALIN_OUT_OF_SCOPE"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: gabapentin/Pregabalin ngoài chỉ định động kinh cục bộ, đau thần kinh; galanmer (mecobalamin) khi không có thiếu máu hồng cầu to/bệnh thần kinh ngoại biên do thiếu B12; chuyên đề TH_TP08. Căn cứ QĐ 3510/2025: gabapentin/pregabalin là lựa chọn cho đau thần kinh do ĐTĐ; khám sàng lọc thần kinh mỗi năm.",
 "clinical": "Chỉ số: tỷ lệ người ĐTĐ được khám sàng lọc thần kinh, bàn chân trong năm. Audit: chẩn đoán đau thần kinh có thang điểm hoặc khám thần kinh ghi trong hồ sơ.",
 "icd": [
 "G50",
@@ -1955,13 +1812,9 @@
 ],
 "rules": [
 "DRUG_INDIC_GABAPENTIN_PREGABALIN_OUT_OF_SCOPE",
-"DRUG_INDIC_GALANMER_NOT_B12_ANEMIA",
-"DRUG_INDIC_GALANTAMINE_INJ_OUT_OF_SCOPE",
-"DRUG_INDIC_IMMUNE_GLOBULIN_OUT_OF_SCOPE",
-"DRUG_INDIC_THIOCTIC_NOT_DIABETIC_NEUROPATHY"
+"DRUG_INDIC_GALANMER_NOT_B12_ANEMIA"
 ],
 "topics": [
-"TH.02",
 "TH_TP08"
 ],
 "searched": ""
@@ -1980,17 +1833,14 @@
 "steps": [],
 "plain": "",
 "template": "",
+"templateRules": [],
 "bhyt": "",
 "clinical": "",
 "icd": [
 "G20",
 "G25"
 ],
-"rules": [
-"DRUG_CONTRA_TRIMETAZIDINE_CONTRAINDICATED",
-"DRUG_INDIC_PIRACETAM_INJ_NOT_MYOCLONUS",
-"LAB_NEED_DEEP_BRAIN_STIM_NO_PARKINSON_PROCEDURE"
-],
+"rules": [],
 "topics": [],
 "searched": "Gần nhất: QTKT thần kinh QĐ 2481, 2482/QĐ-BYT 2026. Đã tìm luatvietnam, kcb.vn."
 },
@@ -2008,17 +1858,14 @@
 "steps": [],
 "plain": "",
 "template": "",
+"templateRules": [],
 "bhyt": "",
 "clinical": "",
 "icd": [
 "G43"
 ],
-"rules": [
-"DRUG_INDIC_FLUNARIZINE_NOT_MIGRAINE"
-],
-"topics": [
-"TH_TP07"
-],
+"rules": [],
+"topics": [],
 "searched": "Đã tìm luatvietnam, thuvienphapluat, kcb.vn ngày 27/12/2026."
 },
 {
@@ -2035,25 +1882,15 @@
 "steps": [],
 "plain": "",
 "template": "",
+"templateRules": [],
 "bhyt": "",
 "clinical": "",
 "icd": [
 "G40",
 "G41"
 ],
-"rules": [
-"DRUG_CONTRA_FLUOROQUINOLONE_EPILEPSY_CONTRAINDICATED",
-"DRUG_INDIC_GABAPENTIN_PREGABALIN_OUT_OF_SCOPE",
-"DRUG_SR_XR_MR_SPLIT_DOSE",
-"LAB_NEED_EEG_NO_NEURO_DX",
-"LAB_NEED_VIDEO_EEG_NO_EPILEPSY"
-],
-"topics": [
-"TH.09",
-"TH42",
-"TH_TP08",
-"TH_TP26"
-],
+"rules": [],
+"topics": [],
 "searched": "Gần nhất: QĐ 1493/2015 (trạng thái động kinh), QĐ 3312/QĐ-BYT 07/8/2015 (động kinh trẻ em, nhi khoa). Đã tìm luatvietnam, kcb.vn."
 },
 {
@@ -2071,7 +1908,7 @@
 "new": "QĐ 3312/QĐ-BYT năm 2024 (Thư viện Pháp luật xác nhận số hiệu; trang toàn văn không mở được). Nội dung đọc từ bản PDF chép lại trên trungtamthuoc.com (bìa để trống số), cần đối chiếu bản ký",
 "important": true,
 "meaning": "Căn cứ hiện hành là QĐ 3312/2024.",
-"affects": "DRUG_INDIC_PEPTIDE_NEURO_OUT_OF_SCOPE; DRUG_INDIC_NIMODIPINE_NOT_SAH; DRUG_INDIC_TOLPERISONE_NOT_POST_STROKE_SPASTICITY; LAB_NEED_SPASTICITY_BOTULINUM_PHENOL; LAB_NEED_SWALLOW_TRAINING_NO_DX; DRUG_INDIC_GINKGO_OUT_OF_SCOPE"
+"affects": "DRUG_INDIC_PEPTIDE_NEURO_OUT_OF_SCOPE; DRUG_INDIC_NIMODIPINE_NOT_SAH; DRUG_INDIC_TOLPERISONE_NOT_POST_STROKE_SPASTICITY; LAB_NEED_SPASTICITY_BOTULINUM_PHENOL; LAB_NEED_SWALLOW_TRAINING_NO_DX"
 },
 {
 "item": "Huyết áp",
@@ -2134,7 +1971,7 @@
 "old": "(văn bản cũ không có nội dung này hoặc chưa đọc)",
 "new": "Trước tiêu huyết khối < 185/110, 24 giờ sau < 180/105; không tái tưới máu chỉ hạ khi ≥ 220/120 (giảm 15% trong 24 giờ); nicardipin TM 5 → tối đa 15 mg/giờ. Aspirin + clopidogrel (nạp 300–600 mg, 75 mg/ngày 21–90 ngày) khi ABCD2 ≥ 4 hoặc NIHSS ≤ 3; aspirin + ticagrelor (180 mg rồi 90 mg × 2, 30 ngày) khi ABCD2 ≥ 5 hoặc NIHSS ≤ 5; atorvastatin 20–80 mg, LDL < 70 mg/dL và giảm ≥ 50%",
 "important": true,
-"meaning": "Các mốc cần nắm khi giải trình.; co cứng cơ chỉ được nêu là biến chứng xa, không nhắc tolperison.",
+"meaning": "Các mốc cần nắm khi giải trình; co cứng cơ chỉ được nêu là biến chứng xa, không nhắc tolperison.",
 "affects": "DRUG_INDIC_TOLPERISONE_NOT_POST_STROKE_SPASTICITY"
 }
 ],
@@ -2148,7 +1985,11 @@
 ],
 "plain": "Đột quỵ là tắc hoặc vỡ mạch máu não. Nhồi máu não (tắc) có thể dùng thuốc tiêu sợi huyết trong 4,5 giờ đầu. Nimodipin chỉ dùng cho chảy máu dưới nhện.",
 "template": "Người bệnh [mã hồ sơ] [nhồi máu não / chảy máu dưới nhện] ngày [ngày]. Chỉ định [thuốc] theo QĐ 3312/QĐ-BYT ngày 05/11/2024 mục [4.3.1/4.3.10]. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: nimodipin ngoài xuất huyết dưới nhện, tolperison, peptid thần kinh, meclofenoxat ngoài chỉ định; chuyên đề TH.02, TH01. Căn cứ QĐ 3312/2024 (thay QĐ 5331/2020): tiêu sợi huyết trong 4,5 giờ; nimodipin chỉ cho xuất huyết dưới nhện.",
+"templateRules": [
+"DRUG_INDIC_NIMODIPINE_NOT_SAH",
+"DRUG_INDIC_PEPTIDE_NEURO_OUT_OF_SCOPE"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: nimodipin khi không xuất huyết dưới nhện/màng não; citicolin/Cerebrolysin/Cholin alfoscerat tiêm ngoài chỉ định đột quỵ, chấn thương sọ não; tolperison (Mydocalm) khi không có chẩn đoán đột quỵ/co cứng cơ; tập nuốt — đối chiếu số lần trong lượt khám chữa bệnh; botulinum/Phenol điều trị co cứng cơ khi không có ICD nguyên nhân theo văn bản; tập nuốt khi không có ICD phù hợp; chuyên đề TH01. Căn cứ QĐ 3312/2024 (thay QĐ 5331/2020): tiêu sợi huyết trong 4,5 giờ; nimodipin chỉ cho xuất huyết dưới nhện.",
 "clinical": "Chỉ số: thời gian cửa – kim tiêu sợi huyết; tỷ lệ nhồi máu não được dùng kháng tiểu cầu trong 48 giờ. Audit: hồ sơ có điểm NIHSS và đánh giá nuốt trước khi cho ăn.",
 "icd": [
 "I60",
@@ -2165,18 +2006,14 @@
 "G46"
 ],
 "rules": [
-"CDHA_INTERVAL_DM_ECHO_DOPPLER_365D",
-"DRUG_CONTRA_DICLOFENAC_CONTRAINDICATED",
-"DRUG_CONTRA_ETORICOXIB_CONTRAINDICATED",
-"DRUG_INDIC_GALANTAMINE_INJ_OUT_OF_SCOPE",
-"DRUG_INDIC_MECLOFENOXATE_OUT_OF_SCOPE",
 "DRUG_INDIC_NIMODIPINE_NOT_SAH",
 "DRUG_INDIC_PEPTIDE_NEURO_OUT_OF_SCOPE",
 "DRUG_INDIC_TOLPERISONE_NOT_POST_STROKE_SPASTICITY",
-"DVKT_WHEELCHAIR_TRAINING_OVER_CAP"
+"DVKT_SWALLOW_VISIT_COUNT",
+"LAB_NEED_SPASTICITY_BOTULINUM_PHENOL",
+"LAB_NEED_SWALLOW_TRAINING_NO_DX"
 ],
 "topics": [
-"TH.02",
 "TH01"
 ],
 "searched": ""
@@ -2195,7 +2032,8 @@
 "steps": [],
 "plain": "Nhược cơ và Guillain-Barré là bệnh làm yếu cơ, có thể liệt cơ hô hấp. Truyền globulin miễn dịch (IVIG) hoặc thay huyết tương là điều trị chính khi nặng.",
 "template": "Người bệnh [mã hồ sơ] [cơn nhược cơ nặng / Guillain-Barré], cân nặng [kg]. IVIG 0,4 g/kg/ngày × 5 ngày theo QĐ 1493/QĐ-BYT ngày 22/4/2015 (bài 18–19, trang 125–137). Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: galantamin tiêm, peptid thần kinh ngoài chỉ định, sugammadex. Dẫn QĐ 1493/2015: IVIG 0,4 g/kg/ngày × 5 ngày cho cơn nhược cơ nặng và Guillain-Barré; thay huyết tương 40 mL/kg mỗi lần.",
+"templateRules": [],
+"bhyt": "Chưa có quy tắc QARICA lấy phác đồ này làm căn cứ. Dẫn QĐ 1493/2015: IVIG 0,4 g/kg/ngày × 5 ngày cho cơn nhược cơ nặng và Guillain-Barré; thay huyết tương 40 mL/kg mỗi lần.",
 "clinical": "Chỉ số: tỷ lệ Guillain-Barré có dịch não tủy và điện cơ. Audit: liều IVIG theo cân nặng ghi trong hồ sơ; theo dõi dung tích sống ở người nguy cơ suy hô hấp.",
 "icd": [
 "G70",
@@ -2209,11 +2047,7 @@
 "G93",
 "G95"
 ],
-"rules": [
-"DRUG_INDIC_GALANTAMINE_INJ_OUT_OF_SCOPE",
-"DRUG_INDIC_PEPTIDE_NEURO_OUT_OF_SCOPE",
-"DRUG_INDIC_SUGAMMADEX_NO_QUALIFYING_DX"
-],
+"rules": [],
 "topics": [],
 "searched": ""
 },
@@ -2231,15 +2065,14 @@
 "steps": [],
 "plain": "Chóng mặt có thể do tai trong (tiền đình) hoặc do não. Bệnh Ménière gây chóng mặt từng cơn kèm ù tai, nghe kém.",
 "template": "Người bệnh [mã hồ sơ] [Ménière/chóng mặt tiền đình], đo thính lực ngày [ngày]. Điều trị theo QĐ 5643/QĐ-BYT ngày 31/12/2015 (bài Ménière, bài chóng mặt). Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: ginkgo ngoài chỉ định. Dẫn QĐ 5643/2015 (Ménière: betahistin, lợi tiểu, ăn nhạt) khi giải trình thuốc.",
+"templateRules": [],
+"bhyt": "Chưa có quy tắc QARICA lấy phác đồ này làm căn cứ. Dẫn QĐ 5643/2015 (Ménière: betahistin, lợi tiểu, ăn nhạt) khi giải trình thuốc.",
 "clinical": "Chỉ số: tỷ lệ chóng mặt cấp được loại trừ đột quỵ khi có dấu hiệu thần kinh. Audit: chẩn đoán Ménière có đo thính lực.",
 "icd": [
 "H81",
 "R42"
 ],
-"rules": [
-"DRUG_INDIC_GINKGO_OUT_OF_SCOPE"
-],
+"rules": [],
 "topics": [],
 "searched": ""
 },
@@ -2257,7 +2090,10 @@
 "steps": [],
 "plain": "Hội chứng thận hư là thận để lọt nhiều đạm ra nước tiểu, gây phù. Chẩn đoán cần protein niệu trên 3,5 g/24 giờ và albumin máu dưới 30 g/L. Điều trị chính là corticoid; truyền albumin khi albumin máu dưới 25 g/L.",
 "template": "Người bệnh [mã hồ sơ] hội chứng thận hư, protein niệu [giá trị] g/24 giờ, albumin máu [giá trị] g/L ngày [ngày]. Chỉ định [albumin/thuốc] theo QĐ 3931/QĐ-BYT ngày 21/9/2015 bài 4 (trang 23–27). Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: tacrolimus, SGLT2 ngoài chỉ định, creatinin, uACR lặp. Hội chứng thận hư người lớn dẫn QĐ 3931/2015 bài 4 (còn hiệu lực): protein niệu > 3,5 g/24 giờ, albumin < 30 g/L; albumin 20–25% khi albumin máu < 25 g/L. Bệnh thận IgA, viêm thận lupus dẫn QĐ 2388/2024; trẻ em dẫn QĐ 3312/2015.",
+"templateRules": [
+"DRUG_INDIC_TACROLIMUS_OUT_OF_SCOPE"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: tacrolimus ngoài chỉ định. Hội chứng thận hư người lớn dẫn QĐ 3931/2015 bài 4 (còn hiệu lực): protein niệu > 3,5 g/24 giờ, albumin < 30 g/L; albumin 20–25% khi albumin máu < 25 g/L. Bệnh thận IgA, viêm thận lupus dẫn QĐ 2388/2024; trẻ em dẫn QĐ 3312/2015.",
 "clinical": "Chỉ số: tỷ lệ hội chứng thận hư có protein niệu 24 giờ hoặc uPCR theo dõi. Audit: người dùng tacrolimus có nồng độ thuốc và creatinin theo dõi.",
 "icd": [
 "N00",
@@ -2275,11 +2111,7 @@
 "N28"
 ],
 "rules": [
-"DRUG_INDIC_SGLT2_NOT_DM_CKD_HF",
-"DRUG_INDIC_TACROLIMUS_OUT_OF_SCOPE",
-"LAB_INTERVAL_CREATININE_1Y_NO_KIDNEY",
-"LAB_INTERVAL_DM_UACR_365D",
-"REF_LAB_METFORMIN_LOW_EGFR"
+"DRUG_INDIC_TACROLIMUS_OUT_OF_SCOPE"
 ],
 "topics": [],
 "searched": ""
@@ -2299,14 +2131,14 @@
 "new": "QĐ 2388/QĐ-BYT 12/8/2024, Điều 3 bãi bỏ 4 bài nói trên của QĐ 3931/2015; các bài khác của QĐ 3931 (tăng sản tuyến tiền liệt, sỏi...) vẫn còn",
 "important": true,
 "meaning": "Căn cứ bệnh thận mạn hiện hành là QĐ 2388/2024.",
-"affects": "LAB_INTERVAL_CREATININE_1Y_NO_KIDNEY; DRUG_INDIC_SGLT2_NOT_DM_CKD_HF; REF_LAB_METFORMIN_LOW_EGFR; DRUG_CONTRA_MELANOV_RENAL_CONTRAINDICATED; DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL; LAB_INTERVAL_DIALYSIS_*; HD_*; DVKT_HDF_ONLINE_FREQUENCY; CLS.10"
+"affects": "LAB_INTERVAL_CREATININE_1Y_NO_KIDNEY; DRUG_INDIC_SGLT2_NOT_DM_CKD_HF; REF_LAB_METFORMIN_LOW_EGFR; DRUG_CONTRA_MELANOV_RENAL_CONTRAINDICATED; LAB_INTERVAL_DIALYSIS_*; CLS.10"
 },
 {
 "item": "Chẩn đoán, phân độ",
 "old": "(văn bản cũ không có nội dung này hoặc chưa đọc)",
 "new": "Bất thường cấu trúc/chức năng thận > 3 tháng; G1 ≥ 90, G2 60–89, G3a 45–59, G3b 30–44, G4 15–29, G5 < 15 hoặc lọc máu; albumin niệu A1 < 30, A2 30–300, A3 > 300 mg/g (Bảng 7–8, tr.25); người có yếu tố nguy cơ đo eGFR và uACR ít nhất mỗi năm; tần suất theo bản đồ nhiệt KDIGO 2024, G4–5 A3 hoặc G5 A1–2 ít nhất 4 lần/năm (Bảng 9, tr.27)",
 "important": true,
-"meaning": "Phân độ G và A cần nắm khi giải trình.; người không có bệnh thận nhưng có yếu tố nguy cơ làm creatinin mỗi năm (căn cứ quy tắc creatinin 1 năm).",
+"meaning": "Phân độ G và A cần nắm khi giải trình; người không có bệnh thận nhưng có yếu tố nguy cơ làm creatinin mỗi năm (căn cứ quy tắc creatinin 1 năm).",
 "affects": "LAB_INTERVAL_CREATININE_1Y_NO_KIDNEY"
 },
 {
@@ -2326,7 +2158,7 @@
 "affects": "LAB_INTERVAL_DIALYSIS_CBC_30D; LAB_INTERVAL_DIALYSIS_3M; LAB_INTERVAL_DIALYSIS_6M"
 }
 ],
-"notes": "Căn cứ bệnh thận mạn hiện hành là QĐ 2388/2024. Phân độ G và A cần nắm khi giải trình.; người không có bệnh thận nhưng có yếu tố nguy cơ làm creatinin mỗi năm (căn cứ quy tắc creatinin 1 năm).",
+"notes": "Căn cứ bệnh thận mạn hiện hành là QĐ 2388/2024. Phân độ G và A cần nắm khi giải trình; người không có bệnh thận nhưng có yếu tố nguy cơ làm creatinin mỗi năm (căn cứ quy tắc creatinin 1 năm).",
 "summary": "eGFR và albumin niệu ít nhất mỗi năm ở người có nguy cơ; metformin ngừng khi eGFR dưới 30, giảm nửa liều khi 30–45.",
 "steps": [
 {
@@ -2336,7 +2168,17 @@
 ],
 "plain": "Bệnh thận mạn là thận suy giảm kéo dài trên 3 tháng. Mức độ chia theo eGFR (G1–G5) và albumin niệu (A1–A3). Nhiều thuốc phải giảm liều hoặc ngừng khi eGFR thấp, ví dụ metformin ngừng khi eGFR dưới 30.",
 "template": "Người bệnh [mã hồ sơ] bệnh thận mạn giai đoạn G[..] A[..], eGFR [giá trị] ngày [ngày]. [Xét nghiệm/thuốc] theo QĐ 2388/QĐ-BYT ngày 12/8/2024 [mục 4.5.3.3 / Bảng 13 trang 39]. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: metformin theo eGFR (đã sửa: < 30 mức cao, 30–45 mức thấp, QĐ 2388 mục 4.5.3.3), trimetazidin, SGLT2 ngoài chỉ định, creatinin 1 năm, xét nghiệm lọc máu định kỳ; chuyên đề TH.03, TH_TP05. Phân độ G, A theo QĐ 2388/2024.",
+"templateRules": [
+"DRUG_CONTRA_GLICLAZIDE_METFORMIN_CONTRAINDICATED",
+"DRUG_CONTRA_MELANOV_RENAL_CONTRAINDICATED",
+"DRUG_CONTRA_METFORMIN_CONTRAINDICATED",
+"DRUG_INDIC_SGLT2_NOT_DM_CKD_HF",
+"LAB_INTERVAL_DIALYSIS_3M",
+"LAB_INTERVAL_DIALYSIS_6M",
+"LAB_INTERVAL_DIALYSIS_CBC_30D",
+"REF_LAB_METFORMIN_LOW_EGFR"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: gliclazid + metformin ở người bệnh có chống chỉ định; melanov-M (glibenclamid + metformin) ở người bệnh suy thận; metformin ở người bệnh có chống chỉ định; dapagliflozin/Empagliflozin khi không có đái tháo đường típ 2, suy thận mạn hoặc suy tim; định lượng creatinin làm lại dưới 1 năm khi không có bệnh lý thận; xét nghiệm định kỳ 3 tháng ở người bệnh thận nhân tạo chu kỳ làm lại dưới 90 ngày; xét nghiệm định kỳ 6 tháng ở người bệnh thận nhân tạo chu kỳ làm lại dưới 180 ngày; tổng phân tích máu/ure ở người bệnh thận nhân tạo chu kỳ làm lại dưới 30 ngày; metformin khi độ lọc cầu thận ước tính dưới 45; chuyên đề CLS.10, TH_TP05. Phân độ G, A theo QĐ 2388/2024.",
 "clinical": "Chỉ số: tỷ lệ bệnh thận mạn được ghi giai đoạn G và A trong chẩn đoán. Audit: thuốc chỉnh liều theo eGFR; người giai đoạn 4–5 được tư vấn điều trị thay thế thận.",
 "icd": [
 "N18",
@@ -2346,21 +2188,15 @@
 "DRUG_CONTRA_GLICLAZIDE_METFORMIN_CONTRAINDICATED",
 "DRUG_CONTRA_MELANOV_RENAL_CONTRAINDICATED",
 "DRUG_CONTRA_METFORMIN_CONTRAINDICATED",
-"DRUG_CONTRA_TRIMETAZIDINE_CONTRAINDICATED",
-"DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL",
-"DRUG_INDIC_ERLOTINIB_NOT_NSCLC",
-"DRUG_INDIC_GEFITINIB_NOT_NSCLC",
 "DRUG_INDIC_SGLT2_NOT_DM_CKD_HF",
-"LAB_INTERVAL_CBC_180D_CHRONIC",
 "LAB_INTERVAL_CREATININE_1Y_NO_KIDNEY",
 "LAB_INTERVAL_DIALYSIS_3M",
 "LAB_INTERVAL_DIALYSIS_6M",
 "LAB_INTERVAL_DIALYSIS_CBC_30D",
-"LAB_INTERVAL_DM_UACR_365D",
 "REF_LAB_METFORMIN_LOW_EGFR"
 ],
 "topics": [
-"TH.03",
+"CLS.10",
 "TH_TP05"
 ],
 "searched": ""
@@ -2380,15 +2216,15 @@
 "new": "QĐ 2388/QĐ-BYT 12/8/2024, Điều 3 bãi bỏ 4 bài nói trên của QĐ 3931/2015; các bài khác của QĐ 3931 (tăng sản tuyến tiền liệt, sỏi...) vẫn còn",
 "important": true,
 "meaning": "Căn cứ bệnh thận mạn hiện hành là QĐ 2388/2024.",
-"affects": "LAB_INTERVAL_CREATININE_1Y_NO_KIDNEY; DRUG_INDIC_SGLT2_NOT_DM_CKD_HF; REF_LAB_METFORMIN_LOW_EGFR; DRUG_CONTRA_MELANOV_RENAL_CONTRAINDICATED; DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL; LAB_INTERVAL_DIALYSIS_*; HD_*; DVKT_HDF_ONLINE_FREQUENCY; CLS.10"
+"affects": "LAB_INTERVAL_DIALYSIS_*; CLS.10"
 },
 {
 "item": "Chẩn đoán, phân độ",
 "old": "(văn bản cũ không có nội dung này hoặc chưa đọc)",
 "new": "Bất thường cấu trúc/chức năng thận > 3 tháng; G1 ≥ 90, G2 60–89, G3a 45–59, G3b 30–44, G4 15–29, G5 < 15 hoặc lọc máu; albumin niệu A1 < 30, A2 30–300, A3 > 300 mg/g (Bảng 7–8, tr.25); người có yếu tố nguy cơ đo eGFR và uACR ít nhất mỗi năm; tần suất theo bản đồ nhiệt KDIGO 2024, G4–5 A3 hoặc G5 A1–2 ít nhất 4 lần/năm (Bảng 9, tr.27)",
 "important": true,
-"meaning": "Phân độ G và A cần nắm khi giải trình.; người không có bệnh thận nhưng có yếu tố nguy cơ làm creatinin mỗi năm (căn cứ quy tắc creatinin 1 năm).",
-"affects": "LAB_INTERVAL_CREATININE_1Y_NO_KIDNEY"
+"meaning": "Phân độ G và A cần nắm khi giải trình; người không có bệnh thận nhưng có yếu tố nguy cơ làm creatinin mỗi năm (căn cứ quy tắc creatinin 1 năm).",
+"affects": ""
 },
 {
 "item": "Thuốc",
@@ -2396,7 +2232,7 @@
 "new": "ƯCMC/ƯCTT ưu tiên khi có albumin niệu, kiểm tra creatinin, kali sau 2–4 tuần; SGLT2i khi eGFR ≥ 20, dùng đến khi lọc máu (dapagliflozin, empagliflozin 10 mg); MRA không steroid khi ĐTĐ típ 2, eGFR > 25, uACR > 30 dù đã tối đa ƯCMC/ƯCTT + SGLT2i; statin LDL < 70 (G3), < 55 (G4); metformin dùng khi eGFR > 30, giảm nửa liều khi 30–45, ngừng < 30 hoặc khi lọc máu, kiểm tra B12 sau ≥ 4 năm (mục 4.5.3.3); HA tâm thu < 120 nếu dung nạp (KDIGO), 120–129/70–79 (Hội Việt Nam)",
 "important": true,
 "meaning": "Ngưỡng metformin theo eGFR là căn cứ chuyên môn cho quy tắc metformin khi eGFR < 60 (quy tắc đang cảnh báo từ < 60, phác đồ chỉ giảm liều từ 45 và ngừng < 30).",
-"affects": "REF_LAB_METFORMIN_LOW_EGFR; DRUG_INDIC_SGLT2_NOT_DM_CKD_HF; DRUG_CONTRA_METFORMIN_CONTRAINDICATED"
+"affects": ""
 },
 {
 "item": "Thiếu máu, theo dõi người lọc máu",
@@ -2407,7 +2243,7 @@
 "affects": "LAB_INTERVAL_DIALYSIS_CBC_30D; LAB_INTERVAL_DIALYSIS_3M; LAB_INTERVAL_DIALYSIS_6M"
 }
 ],
-"notes": "Căn cứ bệnh thận mạn hiện hành là QĐ 2388/2024. Phân độ G và A cần nắm khi giải trình.; người không có bệnh thận nhưng có yếu tố nguy cơ làm creatinin mỗi năm (căn cứ quy tắc creatinin 1 năm).",
+"notes": "Căn cứ bệnh thận mạn hiện hành là QĐ 2388/2024. Phân độ G và A cần nắm khi giải trình; người không có bệnh thận nhưng có yếu tố nguy cơ làm creatinin mỗi năm (căn cứ quy tắc creatinin 1 năm).",
 "summary": "Bảng 13 trang 39: chưa thiếu máu xét nghiệm công thức máu, sắt, ferritin ít nhất 3 tháng/lần; đang thiếu máu chưa dùng EPO ít nhất 1 lần/tháng.",
 "steps": [
 {
@@ -2417,7 +2253,12 @@
 ],
 "plain": "Người suy thận giai đoạn cuối lọc máu (chạy thận) thường 3 buổi mỗi tuần. Họ cần xét nghiệm máu định kỳ (thiếu máu, sắt, ferritin) theo lịch của phác đồ.",
 "template": "Người bệnh [mã hồ sơ] lọc máu chu kỳ, [đang thiếu máu chưa dùng EPO / chưa thiếu máu]. Xét nghiệm [công thức máu, sắt, ferritin] ngày [ngày] theo QĐ 2388/QĐ-BYT Bảng 13 trang 39: thiếu máu chưa dùng EPO ít nhất 1 lần/tháng, chưa thiếu máu ít nhất 3 tháng/lần. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: HDF quá số buổi, thận nhân tạo cùng HDF cùng ngày, vượt công suất máy, chống đông trong giá lọc máu, xét nghiệm định kỳ 1, 3, 6 tháng; chuyên đề CLS.10, PT.06, PT.08, PV.06, TH.05. Xét nghiệm định kỳ theo QĐ 2388 Bảng 13 (sắt, ferritin ít nhất 3 tháng/lần, khớp quy tắc 90 ngày).",
+"templateRules": [
+"LAB_INTERVAL_DIALYSIS_3M",
+"LAB_INTERVAL_DIALYSIS_6M",
+"LAB_INTERVAL_DIALYSIS_CBC_30D"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: xét nghiệm định kỳ 3 tháng ở người bệnh thận nhân tạo chu kỳ làm lại dưới 90 ngày; xét nghiệm định kỳ 6 tháng ở người bệnh thận nhân tạo chu kỳ làm lại dưới 180 ngày; tổng phân tích máu/ure ở người bệnh thận nhân tạo chu kỳ làm lại dưới 30 ngày; chuyên đề CLS.10. Xét nghiệm định kỳ theo QĐ 2388 Bảng 13 (sắt, ferritin ít nhất 3 tháng/lần, khớp quy tắc 90 ngày).",
 "clinical": "Chỉ số: tỷ lệ người lọc máu đạt Hb mục tiêu; tỷ lệ có xét nghiệm định kỳ đúng Bảng 13. Audit: số buổi lọc mỗi tháng và mã máy ghi đủ.",
 "icd": [
 "Z49",
@@ -2428,30 +2269,12 @@
 "N25"
 ],
 "rules": [
-"DRUG_INDIC_CALCIUM_SUPPLEMENT_NO_DEFICIENCY_DX",
-"DRUG_INDIC_TACROLIMUS_OUT_OF_SCOPE",
-"DRUG_INDIC_VALGANCICLOVIR_NOT_CMV_TRANSPLANT",
-"DVKT_HDF_ONLINE_FREQUENCY",
-"DVKT_PAIR_EMERGENCY_DIALYSIS_WITH_VENOUS_CATHETER",
-"HD_DAILY_OVER_CAPACITY",
-"HD_HDF_MONTH_OVER_12",
-"HD_WITH_HDF_SAME_CASE",
-"HD_WITH_HDF_SAME_DAY",
-"LAB_INTERVAL_CBC_180D_CHRONIC",
-"LAB_INTERVAL_CREATININE_1Y_NO_KIDNEY",
 "LAB_INTERVAL_DIALYSIS_3M",
 "LAB_INTERVAL_DIALYSIS_6M",
-"LAB_INTERVAL_DIALYSIS_CBC_30D",
-"LAB_INTERVAL_DM_UACR_365D",
-"LAB_NEED_RESIN_HEMOPERFUSION_NO_POISONING",
-"LAB_PAIR_ANTICOAGULANT_IN_DIALYSIS"
+"LAB_INTERVAL_DIALYSIS_CBC_30D"
 ],
 "topics": [
-"CLS.10",
-"PT.06",
-"PT.08",
-"PV.06",
-"TH.05"
+"CLS.10"
 ],
 "searched": ""
 },
@@ -2469,20 +2292,16 @@
 "steps": [],
 "plain": "Suy thận cấp là thận ngừng hoạt động đột ngột trong vài giờ đến vài ngày, thường hồi phục nếu điều trị kịp. Lọc máu cấp khi kali máu quá cao, máu quá toan hoặc thừa nước gây phù phổi.",
 "template": "Người bệnh [mã hồ sơ] suy thận cấp, creatinin tăng từ [giá trị] lên [giá trị] µmol/L trong [giờ], kali [giá trị], pH [giá trị]. Lọc máu cấp theo QĐ 3931/QĐ-BYT ngày 21/9/2015 bài 20 (trang 126): kali > 6,5 mmol/L không đáp ứng nội khoa, pH < 7,2 hoặc phù phổi. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: metformin, Melanov ở người suy thận, dinh dưỡng thận. Căn cứ QĐ 3931/2015 bài 19–20 (còn hiệu lực) và QĐ 1493/2015: chẩn đoán khi creatinin tăng > 42,5 µmol/L trong 24–48 giờ; lọc máu cấp khi K+ > 6,5 mmol/L không đáp ứng, pH < 7,2 hoặc phù phổi; ghi các mốc này khi giải trình lọc máu cấp.",
+"templateRules": [],
+"bhyt": "Chưa có quy tắc QARICA lấy phác đồ này làm căn cứ; chuyên đề TG.07. Căn cứ QĐ 3931/2015 bài 19–20 (còn hiệu lực) và QĐ 1493/2015: chẩn đoán khi creatinin tăng > 42,5 µmol/L trong 24–48 giờ; lọc máu cấp khi K+ > 6,5 mmol/L không đáp ứng, pH < 7,2 hoặc phù phổi; ghi các mốc này khi giải trình lọc máu cấp.",
 "clinical": "Chỉ số: tỷ lệ tổn thương thận cấp do thuốc cản quang hoặc thuốc độc thận. Audit: có creatinin trước và sau dùng thuốc cản quang ở người nguy cơ.",
 "icd": [
 "N17"
 ],
-"rules": [
-"DRUG_CONTRA_GLICLAZIDE_METFORMIN_CONTRAINDICATED",
-"DRUG_CONTRA_MELANOV_RENAL_CONTRAINDICATED",
-"DRUG_CONTRA_METFORMIN_CONTRAINDICATED",
-"DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL",
-"LAB_INTERVAL_CREATININE_1Y_NO_KIDNEY",
-"LAB_INTERVAL_DM_UACR_365D"
+"rules": [],
+"topics": [
+"TG.07"
 ],
-"topics": [],
 "searched": ""
 },
 {
@@ -2499,7 +2318,8 @@
 "steps": [],
 "plain": "Viêm thận bể thận là nhiễm khuẩn lên tới thận, gây sốt cao, đau lưng. Phải cấy nước tiểu trước khi dùng kháng sinh để chọn đúng thuốc.",
 "template": "Người bệnh [mã hồ sơ] viêm thận bể thận cấp, sốt [nhiệt độ]. Cấy nước tiểu, cấy máu ngày [ngày] trước kháng sinh theo QĐ 3931/QĐ-BYT ngày 21/9/2015 (bài viêm thận bể thận cấp). Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: kháng sinh khi không có nhiễm khuẩn, alfuzosin ngoài tăng sinh tuyến tiền liệt. Dẫn QĐ 3931/2015 bài còn hiệu lực: cấy nước tiểu trước kháng sinh (≥ 100.000 vi khuẩn/mL), cấy máu khi sốt 39–40 °C, cấy lại 1 tuần sau ngừng thuốc.",
+"templateRules": [],
+"bhyt": "Chưa có quy tắc QARICA lấy phác đồ này làm căn cứ. Dẫn QĐ 3931/2015 bài còn hiệu lực: cấy nước tiểu trước kháng sinh (≥ 100.000 vi khuẩn/mL), cấy máu khi sốt 39–40 °C, cấy lại 1 tuần sau ngừng thuốc.",
 "clinical": "Chỉ số: tỷ lệ viêm thận bể thận được cấy nước tiểu trước kháng sinh. Audit: kháng sinh chỉnh theo kháng sinh đồ.",
 "icd": [
 "N10",
@@ -2513,13 +2333,7 @@
 "N34",
 "N39"
 ],
-"rules": [
-"DRUG_INDIC_ALFUZOSIN_NOT_BPH",
-"DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION",
-"DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION",
-"LAB_INTERVAL_CREATININE_1Y_NO_KIDNEY",
-"LAB_INTERVAL_DM_UACR_365D"
-],
+"rules": [],
 "topics": [],
 "searched": ""
 },
@@ -2538,7 +2352,7 @@
 "new": "QĐ 2248/QĐ-BYT 19/5/2023",
 "important": true,
 "meaning": "Căn cứ hiện hành cho bệnh mạch vành mạn.",
-"affects": "DRUG_INDIC_TRIMETAZIDINE_NOT_ANGINA; DRUG_CONTRA_TRIMETAZIDINE_CONTRAINDICATED; LAB_NEED_CORONARY_ANGIOGRAPHY_NO_ISCHEMIC_DX; LAB_NEED_CORONARY_CT_NO_DX; LAB_NEED_TROPONIN_NO_CARDIAC; LAB_NEED_CKMB_NO_MYOCARDIAL_INJURY; DRUG_CONTRA_ETORICOXIB_CONTRAINDICATED; VTYT_STENT_MULTI_PAYMENT"
+"affects": "DRUG_INDIC_TRIMETAZIDINE_NOT_ANGINA; DRUG_CONTRA_TRIMETAZIDINE_CONTRAINDICATED; LAB_NEED_CORONARY_ANGIOGRAPHY_NO_ISCHEMIC_DX; LAB_NEED_CORONARY_CT_NO_DX; LAB_NEED_TROPONIN_NO_CARDIAC; LAB_NEED_CKMB_NO_MYOCARDIAL_INJURY"
 },
 {
 "item": "Xét nghiệm ban đầu",
@@ -2583,7 +2397,11 @@
 ],
 "plain": "Bệnh mạch vành là hẹp mạch máu nuôi tim, gây đau thắt ngực, nhồi máu cơ tim. Chụp mạch vành hay CT mạch vành chỉ định theo khả năng có bệnh và kết quả các xét nghiệm trước đó.",
 "template": "Người bệnh [mã hồ sơ] đau ngực [mô tả], xác suất tiền nghiệm [mức], [kết quả nghiệm pháp gắng sức]. Chỉ định [chụp mạch/CT mạch vành] theo QĐ 2248/QĐ-BYT ngày 19/5/2023. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: chụp mạch vành, CT mạch vành, MRI tim khi không có chẩn đoán phù hợp, troponin/CK-MB khi không tổn thương cơ tim, trimetazidin ngoài đau thắt ngực, nhiều stent; căn cứ QĐ 2248/2023: chỉ định chụp mạch theo xác suất tiền nghiệm.",
+"templateRules": [
+"LAB_NEED_CORONARY_ANGIOGRAPHY_NO_ISCHEMIC_DX",
+"LAB_NEED_CORONARY_CT_NO_DX"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: ivabradin ở người bệnh có chống chỉ định; trimetazidin (Vastarel) ở người bệnh có chống chỉ định; trimetazidin (Vastarel) khi không có chẩn đoán đau thắt ngực/bệnh tim thiếu máu cục bộ; bộ mỡ máu làm lại dưới 60 ngày; CK-MB khi không có bệnh tim thiếu máu/cơ tim/đau ngực; chụp động mạch vành khi không có ICD bệnh mạch vành/đau ngực/ngừng tuần hoàn; chụp cắt lớp vi tính động mạch vành khi không có ICD bệnh mạch vành/đau ngực; troponin khi không có bệnh tim thiếu máu/cơ tim.",
 "clinical": "Chỉ số: tỷ lệ người mạch vành mạn dùng statin, kháng tiểu cầu; tỷ lệ đạt LDL mục tiêu. Audit: chỉ định chụp mạch vành có ghi xác suất tiền nghiệm hoặc kết quả nghiệm pháp gắng sức.",
 "icd": [
 "I20",
@@ -2594,21 +2412,14 @@
 "I25"
 ],
 "rules": [
-"CDHA_INTERVAL_DM_ECHO_DOPPLER_365D",
-"DRUG_CONTRA_DICLOFENAC_CONTRAINDICATED",
-"DRUG_CONTRA_ETORICOXIB_CONTRAINDICATED",
 "DRUG_CONTRA_IVABRADINE_CONTRAINDICATED",
 "DRUG_CONTRA_TRIMETAZIDINE_CONTRAINDICATED",
-"DRUG_INDIC_SUGAMMADEX_NO_QUALIFYING_DX",
 "DRUG_INDIC_TRIMETAZIDINE_NOT_ANGINA",
-"DVKT_PAIR_CABG_WITH_OTHER_CARDIAC",
-"LAB_NEED_CARDIAC_MRI_MYOCARDIUM",
+"LAB_INTERVAL_LIPID_PANEL_60D",
 "LAB_NEED_CKMB_NO_MYOCARDIAL_INJURY",
 "LAB_NEED_CORONARY_ANGIOGRAPHY_NO_ISCHEMIC_DX",
 "LAB_NEED_CORONARY_CT_NO_DX",
-"LAB_NEED_CORONARY_MRI",
-"LAB_NEED_TROPONIN_NO_CARDIAC",
-"VTYT_STENT_MULTI_PAYMENT"
+"LAB_NEED_TROPONIN_NO_CARDIAC"
 ],
 "topics": [],
 "searched": ""
@@ -2627,6 +2438,7 @@
 "steps": [],
 "plain": "",
 "template": "",
+"templateRules": [],
 "bhyt": "",
 "clinical": "",
 "icd": [
@@ -2648,17 +2460,8 @@
 "I51",
 "I52"
 ],
-"rules": [
-"CDHA_INTERVAL_DM_ECHO_DOPPLER_365D",
-"DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION",
-"DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION",
-"DRUG_INDIC_SUGAMMADEX_NO_QUALIFYING_DX",
-"LAB_NEED_CARDIAC_MRI_MYOCARDIUM",
-"LAB_NEED_TROPONIN_NO_CARDIAC"
-],
-"topics": [
-"PT.06"
-],
+"rules": [],
+"topics": [],
 "searched": "Gần nhất: QĐ 1857/2022 (suy tim do bệnh van). Đã tìm luatvietnam, kcb.vn."
 },
 {
@@ -2675,6 +2478,7 @@
 "steps": [],
 "plain": "",
 "template": "",
+"templateRules": [],
 "bhyt": "",
 "clinical": "",
 "icd": [
@@ -2685,13 +2489,7 @@
 "I49",
 "R00"
 ],
-"rules": [
-"CDHA_INTERVAL_DM_ECHO_DOPPLER_365D",
-"DRUG_CONTRA_CORYOL_CONTRAINDICATED",
-"DRUG_INDIC_APIXABAN_NOT_COVID",
-"DRUG_INDIC_SUGAMMADEX_NO_QUALIFYING_DX",
-"LAB_NEED_RF_ABLATION_NO_ARRHYTHMIA"
-],
+"rules": [],
 "topics": [],
 "searched": "Gần nhất: QĐ 3908/QĐ-BYT 20/10/2023 (dự phòng huyết khối), Dược thư quốc gia 2022 (chống chỉ định thuốc). Đã tìm luatvietnam, kcb.vn ngày 27/12/2026."
 },
@@ -2717,7 +2515,7 @@
 "old": "(văn bản cũ không có nội dung này hoặc chưa đọc)",
 "new": "Ngoại trú: BNP ≥ 35 pg/mL, NT-proBNP ≥ 125 pg/mL; nhập viện/mất bù: BNP ≥ 100, NT-proBNP ≥ 300; suy tim cấp NT-proBNP > 450 (< 55 tuổi), > 900 (55–75), > 1.800 (> 75 tuổi); siêu âm tim là xét nghiệm chính, kèm ECG, X-quang, CTM, ure, creatinin, điện giải, men gan, lipid, chức năng tuyến giáp",
 "important": true,
-"meaning": "Ngưỡng peptid lợi niệu cần nắm khi giải trình.; căn cứ chuyên môn cho quy tắc Pro-BNP/BNP.",
+"meaning": "Ngưỡng peptid lợi niệu cần nắm khi giải trình; căn cứ chuyên môn cho quy tắc Pro-BNP/BNP.",
 "affects": "LAB_NEED_PRO_BNP_NO_HEART_FAILURE; LAB_NEED_BNP_NO_HEART_FAILURE_RENAL; LAB_INTERVAL_DM_BNP_365D"
 },
 {
@@ -2753,7 +2551,7 @@
 "affects": ""
 }
 ],
-"notes": "Căn cứ hiện hành là QĐ 1857/2022, gồm cả suy tim cấp và mạn. Ngưỡng peptid lợi niệu cần nắm khi giải trình.; căn cứ chuyên môn cho quy tắc Pro-BNP/BNP.",
+"notes": "Căn cứ hiện hành là QĐ 1857/2022, gồm cả suy tim cấp và mạn. Ngưỡng peptid lợi niệu cần nắm khi giải trình; căn cứ chuyên môn cho quy tắc Pro-BNP/BNP.",
 "summary": "NT-proBNP ngoại trú ≥ 125 pg/mL, nhập viện ≥ 300 pg/mL gợi ý suy tim; SGLT2i là một trong 4 nhóm thuốc nền.",
 "steps": [
 {
@@ -2763,29 +2561,28 @@
 ],
 "plain": "Suy tim là tim bơm máu yếu. NT-proBNP và BNP là xét nghiệm máu giúp chẩn đoán suy tim; carvedilol (Coryol) là thuốc nền của suy tim, không phải chống chỉ định.",
 "template": "Người bệnh [mã hồ sơ] nghi suy tim [triệu chứng]. NT-proBNP ngày [ngày] = [giá trị] pg/mL, theo QĐ 1857/QĐ-BYT ngày 05/7/2022: NT-proBNP ngoại trú ≥ 125, nhập viện ≥ 300 pg/mL gợi ý suy tim. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: BNP/NT-proBNP khi không có suy tim, Coryol (đã sửa: không báo ở suy tim mạn ổn định), SGLT2, ivabradin; chuyên đề CLS.05, CLS.08, KT84, TH97, TH_TP05. Căn cứ QĐ 1857/2022: NT-proBNP ngoại trú ≥ 125, nhập viện ≥ 300 pg/mL; BNP ngoại trú ≥ 35, nhập viện ≥ 100 pg/mL.",
+"templateRules": [
+"LAB_NEED_BNP_NO_HEART_FAILURE_RENAL",
+"LAB_NEED_PRO_BNP_NO_HEART_FAILURE"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: coryol (carvedilol) ở người bệnh suy gan/hen/sốc tim/blốc nhĩ thất độ II–III/suy nút xoang; diclofenac ở người bệnh có chống chỉ định; ivabradin ở người bệnh có chống chỉ định; dapagliflozin/Empagliflozin khi không có đái tháo đường típ 2, suy thận mạn hoặc suy tim; BNP/NT-proBNP ở người bệnh ĐTĐ típ 2 không suy tim làm lại dưới 1 năm; BNP khi không đồng thời có suy tim và suy thận; nội soi thực quản-dạ dày-tá tràng ở người bệnh suy tim; pro-BNP khi không có chẩn đoán suy tim; chuyên đề CLS.08, KT84, TH_TP05. Căn cứ QĐ 1857/2022: NT-proBNP ngoại trú ≥ 125, nhập viện ≥ 300 pg/mL; BNP ngoại trú ≥ 35, nhập viện ≥ 100 pg/mL.",
 "clinical": "Chỉ số: tỷ lệ suy tim phân suất tống máu giảm được dùng đủ 4 nhóm thuốc nền. Audit: có siêu âm tim ghi phân suất tống máu; carvedilol tăng liều từ 3,125 mg.",
 "icd": [
 "I50"
 ],
 "rules": [
-"CDHA_INTERVAL_DM_ECHO_DOPPLER_365D",
 "DRUG_CONTRA_CORYOL_CONTRAINDICATED",
 "DRUG_CONTRA_DICLOFENAC_CONTRAINDICATED",
-"DRUG_CONTRA_GLICLAZIDE_METFORMIN_CONTRAINDICATED",
 "DRUG_CONTRA_IVABRADINE_CONTRAINDICATED",
 "DRUG_INDIC_SGLT2_NOT_DM_CKD_HF",
-"DRUG_INDIC_SUGAMMADEX_NO_QUALIFYING_DX",
 "LAB_INTERVAL_DM_BNP_365D",
 "LAB_NEED_BNP_NO_HEART_FAILURE_RENAL",
 "LAB_NEED_EGD_WITH_HEART_FAILURE",
 "LAB_NEED_PRO_BNP_NO_HEART_FAILURE"
 ],
 "topics": [
-"CLS.05",
 "CLS.08",
 "KT84",
-"TH97",
 "TH_TP05"
 ],
 "searched": ""
@@ -2813,7 +2610,8 @@
 "steps": [],
 "plain": "Huyết khối tĩnh mạch là cục máu đông trong tĩnh mạch chân, có thể trôi lên phổi gây tử vong. Người nằm viện nguy cơ cao được tiêm thuốc chống đông dự phòng sau khi chấm điểm nguy cơ.",
 "template": "Người bệnh [mã hồ sơ] điểm [Padua/Caprini] = [điểm], nguy cơ chảy máu [mức]. Dự phòng [thuốc] theo QĐ 3908/QĐ-BYT ngày 20/10/2023. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Không có quy tắc riêng ngoài siêu âm Doppler lặp. Căn cứ QĐ 3908/2023 khi rà thuốc chống đông dự phòng: phải có đánh giá nguy cơ Padua hoặc Caprini.",
+"templateRules": [],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: apixaban khi không có COVID-19. Căn cứ QĐ 3908/2023 khi rà thuốc chống đông dự phòng: phải có đánh giá nguy cơ Padua hoặc Caprini.",
 "clinical": "Chỉ số: tỷ lệ người bệnh nội trú nguy cơ cao được dự phòng huyết khối. Audit: hồ sơ có điểm Padua/Caprini và nguy cơ chảy máu.",
 "icd": [
 "I26",
@@ -2822,7 +2620,7 @@
 "I82"
 ],
 "rules": [
-"CDHA_INTERVAL_DM_ECHO_DOPPLER_365D"
+"DRUG_INDIC_APIXABAN_NOT_COVID"
 ],
 "topics": [],
 "searched": ""
@@ -2871,7 +2669,12 @@
 ],
 "plain": "Tăng huyết áp là huyết áp từ 140/90 mmHg trở lên. Khi chẩn đoán cần làm xét nghiệm cơ bản (đường máu, mỡ máu, điện giải, creatinin, điện tim) để tìm biến chứng và yếu tố nguy cơ.",
 "template": "Người bệnh [mã hồ sơ] tăng huyết áp [độ], xét nghiệm [tên] ngày [ngày] theo QĐ 3192/QĐ-BYT ngày 31/8/2010. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: ECG lặp trong 90 ngày, liều vượt tối đa, bẻ viên phóng thích kéo dài, ức chế men chuyển cùng chẹn thụ thể; chuyên đề TH.09, TH_TP26. Căn cứ QĐ 3192/2010 (chưa có bản thay); chẩn đoán khi huyết áp ≥ 140/90 mmHg.",
+"templateRules": [
+"CDHA_INTERVAL_ECG_90D_CHRONIC",
+"LAB_INTERVAL_CBC_180D_CHRONIC",
+"LAB_INTERVAL_CREATININE_1Y_NO_KIDNEY"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: điện tim ở người bệnh ĐTĐ/THA làm lại dưới 90 ngày; phối hợp thuốc ức chế men chuyển với ức chế thụ thể ở người bệnh ĐTĐ típ 2; tổng phân tích tế bào máu ở người bệnh ĐTĐ/THA làm lại dưới 180 ngày; định lượng creatinin làm lại dưới 1 năm khi không có bệnh lý thận. Căn cứ QĐ 3192/2010 (chưa có bản thay); chẩn đoán khi huyết áp ≥ 140/90 mmHg.",
 "clinical": "Chỉ số: tỷ lệ người tăng huyết áp quản lý ngoại trú đạt huyết áp mục tiêu. Audit: có xét nghiệm cơ bản khi chẩn đoán (công thức máu, creatinin, điện giải, đường máu, mỡ máu, ECG).",
 "icd": [
 "I10",
@@ -2881,21 +2684,12 @@
 "I15"
 ],
 "rules": [
-"CDHA_INTERVAL_DM_ECHO_DOPPLER_365D",
 "CDHA_INTERVAL_ECG_90D_CHRONIC",
 "DM_ACEI_WITH_ARB",
-"DRUG_DOSE_OVER_LABEL_MAX",
-"DRUG_SR_XR_MR_SPLIT_DOSE",
 "LAB_INTERVAL_CBC_180D_CHRONIC",
-"LAB_INTERVAL_CREATININE_1Y_NO_KIDNEY",
-"LAB_INTERVAL_DM_BNP_365D",
-"LAB_INTERVAL_DM_UACR_365D",
-"TRIGGER_FINGER_STEROID_CONTRA"
+"LAB_INTERVAL_CREATININE_1Y_NO_KIDNEY"
 ],
-"topics": [
-"TH.09",
-"TH_TP26"
-],
+"topics": [],
 "searched": ""
 },
 {
@@ -2912,6 +2706,7 @@
 "steps": [],
 "plain": "",
 "template": "",
+"templateRules": [],
 "bhyt": "",
 "clinical": "",
 "icd": [
@@ -2920,24 +2715,8 @@
 "Z46",
 "Z48"
 ],
-"rules": [
-"DRUG_CONTRA_CORYOL_CONTRAINDICATED",
-"DRUG_INDIC_TACROLIMUS_OUT_OF_SCOPE",
-"DRUG_INDIC_VALGANCICLOVIR_NOT_CMV_TRANSPLANT",
-"DVKT_PAIR_PACEMAKER_PROGRAMMING_WITH_ECG",
-"DVKT_PAIR_THROMBUS_ASPIRATION_WITH_STENTING",
-"ICD_CONTRAINDICATED",
-"LAB_INTERVAL_DM_DENTAL_EXAM_365D",
-"LAB_NEED_HLA_TYPING_NO_TRANSPLANT",
-"VTYT_PL01_OVER_PAY_CAP",
-"VTYT_STENT_MULTI_PAYMENT"
-],
-"topics": [
-"CLS.03",
-"PH.02",
-"PT.06",
-"VT.01"
-],
+"rules": [],
+"topics": [],
 "searched": "Nhóm mã Z95, Z94 dùng làm ngoại lệ trong quy tắc (ví dụ Coryol với máy tạo nhịp)."
 },
 {
@@ -2954,15 +2733,14 @@
 "steps": [],
 "plain": "",
 "template": "",
+"templateRules": [],
 "bhyt": "",
 "clinical": "",
 "icd": [
 "I27",
 "I28"
 ],
-"rules": [
-"CDHA_INTERVAL_DM_ECHO_DOPPLER_365D"
-],
+"rules": [],
 "topics": [],
 "searched": "Gần nhất: QĐ 1857/2022, QĐ 2131/2026 (COPD). Đã tìm luatvietnam ngày 27/12/2026."
 },
@@ -2980,6 +2758,7 @@
 "steps": [],
 "plain": "",
 "template": "",
+"templateRules": [],
 "bhyt": "",
 "clinical": "",
 "icd": [
@@ -2999,12 +2778,7 @@
 "I88",
 "I89"
 ],
-"rules": [
-"CDHA_INTERVAL_DM_ECHO_DOPPLER_365D",
-"CDHA_INTERVAL_DM_ULTRASOUND_ABDOMEN_180D",
-"DRUG_CONTRA_DICLOFENAC_CONTRAINDICATED",
-"DRUG_INDIC_GINKGO_OUT_OF_SCOPE"
-],
+"rules": [],
 "topics": [],
 "searched": "Gần nhất: QĐ 2248/2023 (bệnh mạch vành). Đã tìm luatvietnam."
 },
@@ -3022,6 +2796,7 @@
 "steps": [],
 "plain": "",
 "template": "",
+"templateRules": [],
 "bhyt": "",
 "clinical": "",
 "icd": [
@@ -3038,31 +2813,8 @@
 "K30",
 "K31"
 ],
-"rules": [
-"DRUG_CONTRA_DICLOFENAC_CONTRAINDICATED",
-"DRUG_CONTRA_GELACTIVE_FORT_CONTRAINDICATED",
-"DRUG_CONTRA_URSODEOXYCHOLIC_CONTRAINDICATED",
-"DRUG_INDIC_ACID_SUPPRESSION_NO_GI_DX",
-"DRUG_INDIC_IMATINIB_NOT_CML_GIST",
-"DRUG_INDIC_ITOPRIDE_NOT_GASTRITIS",
-"DRUG_INDIC_TRASTUZUMAB_NOT_HER2_CANCER",
-"DRUG_PAY_RATIO_OVER_CAP",
-"DVKT_PAIR_ESOPHAGECTOMY_WITH_JEJUNOSTOMY",
-"DVKT_PAIR_LAPAROTOMY_WITH_ULCER_REPAIR",
-"DVKT_PAIR_LYMPH_DISSECTION_WITH_GASTRIC_SURGERY",
-"DVKT_PAIR_SUCTION_WITH_AIRWAY_PROCEDURE",
-"LAB_NEED_EGD_WITH_HEART_FAILURE",
-"LAB_NEED_HER2_GENE_NO_CANCER",
-"LAB_PAIR_HP_GIEMSA_WITH_STOMACH_BIOPSY",
-"LAB_PAIR_HP_RAPID_WITH_STOMACH_ENDOSCOPY"
-],
-"topics": [
-"CLS.07",
-"KT32",
-"KT84",
-"TH72",
-"TH97"
-],
+"rules": [],
+"topics": [],
 "searched": "Gần nhất: QTKT nội khoa tiêu hóa QĐ 3805/QĐ-BYT 2014 (còn hiệu lực, chưa thấy bản thay); ung thư dạ dày QĐ 3127/2020. Đã tìm luatvietnam, thuvienphapluat, kcb.vn ngày 27/12/2026."
 },
 {
@@ -3079,14 +2831,13 @@
 "steps": [],
 "plain": "",
 "template": "",
+"templateRules": [],
 "bhyt": "",
 "clinical": "",
 "icd": [
 "K92"
 ],
-"rules": [
-"DRUG_INDIC_ACID_SUPPRESSION_NO_GI_DX"
-],
+"rules": [],
 "topics": [],
 "searched": "Gần nhất: QĐ 3805/2014 (nội soi cầm máu). Đã tìm luatvietnam, kcb.vn."
 },
@@ -3104,6 +2855,7 @@
 "steps": [],
 "plain": "",
 "template": "",
+"templateRules": [],
 "bhyt": "",
 "clinical": "",
 "icd": [
@@ -3116,25 +2868,8 @@
 "K76",
 "K77"
 ],
-"rules": [
-"DRUG_CONTRA_CORYOL_CONTRAINDICATED",
-"DRUG_CONTRA_DIACEREIN_OUT_OF_SCOPE",
-"DRUG_CONTRA_GLICLAZIDE_METFORMIN_CONTRAINDICATED",
-"DRUG_CONTRA_URSODEOXYCHOLIC_CONTRAINDICATED",
-"DRUG_INDIC_AMINOLEBAN_NOT_HEPATIC_ENCEPHALOPATHY",
-"DRUG_INDIC_GLUTATHIONE_OUT_OF_SCOPE",
-"DRUG_INDIC_ORNITHINE_ASPARTATE_NOT_HEPATIC_ENCEPHALOPATHY",
-"DRUG_INDIC_SILYMARIN_NOT_LIVER",
-"DRUG_INDIC_TACROLIMUS_OUT_OF_SCOPE",
-"DRUG_PAY_RATIO_OVER_CAP",
-"LAB_NEED_HBSAG_HCV_RAPID_NO_LIVER_DISEASE"
-],
-"topics": [
-"TH.02",
-"TH21",
-"TH65",
-"TH_TP20"
-],
+"rules": [],
+"topics": [],
 "searched": "Gần nhất: QĐ 1493/2015 (suy gan cấp, hội chứng gan thận), QĐ 3558/QĐ-BYT 2024 (dinh dưỡng bệnh tiêu hóa). Đã tìm luatvietnam, kcb.vn."
 },
 {
@@ -3151,7 +2886,8 @@
 "steps": [],
 "plain": "Viêm tụy cấp là viêm tuyến tụy, đau bụng dữ dội vùng trên rốn; thể nặng có thể suy nhiều cơ quan. Chẩn đoán khi amylase hoặc lipase trên 3 lần bình thường.",
 "template": "Người bệnh [mã hồ sơ] viêm tụy cấp [nặng], amylase/lipase [giá trị], điểm [APACHE II/Ranson/Balthazar]. Điều trị theo QĐ 1493/QĐ-BYT ngày 22/4/2015 bài 15 (trang 102–109). Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: ursodeoxycholic, Tioga chống chỉ định, cắt túi mật cùng phẫu thuật gan, kháng sinh không có nhiễm khuẩn; chuyên đề PT.06. Dẫn QĐ 1493/2015: viêm tụy cấp không dùng kháng sinh dự phòng thường quy; ERCP ngày 2–3 khi do sỏi; cắt túi mật sau ≥ 3 tuần.",
+"templateRules": [],
+"bhyt": "Chưa có quy tắc QARICA lấy phác đồ này làm căn cứ. Dẫn QĐ 1493/2015: viêm tụy cấp không dùng kháng sinh dự phòng thường quy; ERCP ngày 2–3 khi do sỏi; cắt túi mật sau ≥ 3 tuần.",
 "clinical": "Chỉ số: tỷ lệ viêm tụy cấp nặng được nuôi ăn đường ruột trong 24–48 giờ. Audit: chẩn đoán viêm tụy có amylase/lipase > 3 lần bình thường và đánh giá mức độ (APACHE II, Ranson, Balthazar).",
 "icd": [
 "K81",
@@ -3160,17 +2896,8 @@
 "K85",
 "K86"
 ],
-"rules": [
-"DRUG_CONTRA_TIOGA_CONTRAINDICATED",
-"DRUG_CONTRA_URSODEOXYCHOLIC_CONTRAINDICATED",
-"DRUG_INDIC_ACID_SUPPRESSION_NO_GI_DX",
-"DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION",
-"DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION",
-"DVKT_PAIR_CHOLECYSTECTOMY_WITH_LIVER_SURGERY"
-],
-"topics": [
-"PT.06"
-],
+"rules": [],
+"topics": [],
 "searched": ""
 },
 {
@@ -3187,6 +2914,7 @@
 "steps": [],
 "plain": "",
 "template": "",
+"templateRules": [],
 "bhyt": "",
 "clinical": "",
 "icd": [
@@ -3203,23 +2931,8 @@
 "K90",
 "K91"
 ],
-"rules": [
-"DENGUE_IV_FLUID_NO_WARNING",
-"DRUG_CONTRA_GELACTIVE_FORT_CONTRAINDICATED",
-"DRUG_CONTRA_URSODEOXYCHOLIC_CONTRAINDICATED",
-"DRUG_INDIC_ACID_SUPPRESSION_NO_GI_DX",
-"DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION",
-"DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION",
-"DRUG_INDIC_GALANTAMINE_INJ_OUT_OF_SCOPE",
-"DVKT_BIOPSY_WITHOUT_PATHOLOGY",
-"DVKT_PAIR_DOUGLAS_DRAIN_WITH_ABDOMINAL_SURGERY",
-"DVKT_PAIR_INGUINAL_HERNIA_WITH_SPERMATIC_CYST",
-"DVKT_PAIR_UPPER_ENDOSCOPY_WITH_INTERVENTION"
-],
-"topics": [
-"CLS.05",
-"KT01_19"
-],
+"rules": [],
+"topics": [],
 "searched": "Gần nhất: QĐ 3805/2014, QĐ 5642/2015 (tiêu chảy do vi khuẩn, lỵ). Đã tìm luatvietnam, kcb.vn."
 },
 {
@@ -3236,7 +2949,11 @@
 "steps": [],
 "plain": "Phì đại lành tính tuyến tiền liệt ở nam giới lớn tuổi gây tiểu khó, tiểu đêm. Mức độ đánh giá bằng thang điểm IPSS.",
 "template": "Người bệnh [mã hồ sơ] tăng sinh lành tính tuyến tiền liệt, IPSS [điểm]. Chỉ định [thuốc] theo QĐ 1531/QĐ-BYT ngày 24/3/2023 mục 5.2. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: alfuzosin, thuốc thảo dược tuyến tiền liệt ngoài tăng sinh lành tính, botulinum bàng quang không có chẩn đoán; chuyên đề PT.09. Căn cứ QĐ 1531/2023: đánh giá bằng IPSS và nhật ký đi tiểu.",
+"templateRules": [
+"DRUG_INDIC_ALFUZOSIN_NOT_BPH",
+"DRUG_INDIC_PROSTATE_HERBAL_NOT_BPH"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: alfuzosin khi không có u phì đại tiền liệt tuyến; permixon/Tadimax khi không có u lành tuyến tiền liệt (hoặc u xơ tử cung với Tadimax). Căn cứ QĐ 1531/2023: đánh giá bằng IPSS và nhật ký đi tiểu.",
 "clinical": "Chỉ số: tỷ lệ người tăng sinh tuyến tiền liệt có điểm IPSS ghi trong hồ sơ. Audit: chỉ định phẫu thuật khi có biến chứng hoặc thất bại điều trị nội khoa.",
 "icd": [
 "N40",
@@ -3248,14 +2965,9 @@
 ],
 "rules": [
 "DRUG_INDIC_ALFUZOSIN_NOT_BPH",
-"DRUG_INDIC_COMPOUND_NUTRITION_RENAL_ORAL",
-"DRUG_INDIC_GALANTAMINE_INJ_OUT_OF_SCOPE",
-"DRUG_INDIC_PROSTATE_HERBAL_NOT_BPH",
-"LAB_NEED_BOTULINUM_BLADDER_NO_DX"
+"DRUG_INDIC_PROSTATE_HERBAL_NOT_BPH"
 ],
-"topics": [
-"PT.09"
-],
+"topics": [],
 "searched": ""
 },
 {
@@ -3272,7 +2984,10 @@
 "steps": [],
 "plain": "Sỏi thận, sỏi niệu quản gây đau quặn thận. Siêu âm là xét nghiệm làm trước tiên. Sỏi gây tắc hoàn toàn quá 6 tuần có thể làm hỏng thận vĩnh viễn, nên cần can thiệp sớm khi thuốc không hiệu quả.",
 "template": "Người bệnh [mã hồ sơ] sỏi [vị trí] kích thước [mm], [ứ nước độ ..]. Chỉ định [tán sỏi/đặt JJ] theo QĐ 3931/QĐ-BYT ngày 21/9/2015 (bài sỏi thận tiết niệu, trang 55–62) và quy trình kỹ thuật QĐ 1186/QĐ-BYT năm 2026. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: tán sỏi nội soi cùng đặt JJ, calci-vitamin D chống chỉ định; chuyên đề KT01_21, PT.06. Bài sỏi của QĐ 3931/2015 còn hiệu lực; QTKT tiết niệu dẫn QĐ 1186/2026, không dẫn QĐ 5731/2017. Khi giám định: siêu âm là chỉ định đầu tiên, ASP có giá trị.",
+"templateRules": [
+"DVKT_PAIR_URETEROSCOPIC_LITHOTRIPSY_WITH_JJ"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: đặt sonde JJ cùng nội soi tán sỏi niệu quản. Bài sỏi của QĐ 3931/2015 còn hiệu lực; QTKT tiết niệu dẫn QĐ 1186/2026, không dẫn QĐ 5731/2017. Khi giám định: siêu âm là chỉ định đầu tiên, ASP có giá trị.",
 "clinical": "Chỉ số: tỷ lệ cơn đau quặn thận do sỏi được can thiệp sớm khi không đáp ứng nội khoa. Audit: tắc nghẽn hoàn toàn niệu quản không để quá 6 tuần (QĐ 3931); có tư vấn uống nước > 2 lít/ngày.",
 "icd": [
 "N20",
@@ -3281,15 +2996,9 @@
 "N23"
 ],
 "rules": [
-"DRUG_CONTRA_CALCIUM_VITAMIN_D_CONTRAINDICATED",
-"DVKT_PAIR_URETEROSCOPIC_LITHOTRIPSY_WITH_JJ",
-"LAB_INTERVAL_CREATININE_1Y_NO_KIDNEY",
-"LAB_INTERVAL_DM_UACR_365D"
+"DVKT_PAIR_URETEROSCOPIC_LITHOTRIPSY_WITH_JJ"
 ],
-"topics": [
-"KT01_21",
-"PT.06"
-],
+"topics": [],
 "searched": ""
 },
 {
@@ -3306,7 +3015,10 @@
 "steps": [],
 "plain": "Kháng sinh chỉ dùng khi có nhiễm khuẩn. Cấy vi khuẩn và kháng sinh đồ giúp chọn đúng thuốc. Kháng sinh dự phòng phẫu thuật tiêm trong 60 phút trước khi rạch da.",
 "template": "Người bệnh [mã hồ sơ] [nhiễm khuẩn ...], cấy [bệnh phẩm] ngày [ngày]. Chỉ định theo QĐ 708/QĐ-BYT ngày 02/3/2015 và QĐ 5631/QĐ-BYT ngày 31/12/2020. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: cấy vi khuẩn khi không dùng kháng sinh, cấy nấm khi không dùng thuốc nấm, CRP cùng procalcitonin, colistin dưới 2 tháng tuổi, clavulanic > 200 mg; chuyên đề CLS.07, CLS.08, CLS.09, KT01_4, TH.09, TH_TP02, TH_TP03. Kháng sinh dự phòng phẫu thuật trong 60 phút trước rạch da (QĐ 5631/2020).",
+"templateRules": [
+"LAB_NEED_CULTURE_FUNGAL_NO_ANTIFUNGAL"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: nuôi cấy vi nấm nhưng ca không dùng thuốc kháng nấm. Kháng sinh dự phòng phẫu thuật trong 60 phút trước rạch da (QĐ 5631/2020).",
 "clinical": "Chỉ số: tỷ lệ phẫu thuật dùng kháng sinh dự phòng đúng thời điểm và một liều. Audit: kháng sinh điều trị có cấy và kháng sinh đồ khi nhiễm khuẩn nặng.",
 "icd": [
 "A00",
@@ -3463,38 +3175,9 @@
 "B99"
 ],
 "rules": [
-"CDHA_INTERVAL_DM_CHEST_XRAY_365D",
-"DENGUE_IV_FLUID_NO_WARNING",
-"DRUG_AGE_COLISTIN_UNDER_2_MONTHS",
-"DRUG_CLAVULANIC_OVER_200MG",
-"DRUG_DOSE_OVER_LABEL_MAX",
-"DRUG_INDIC_ACID_SUPPRESSION_NO_GI_DX",
-"DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION",
-"DRUG_INDIC_APIXABAN_NOT_COVID",
-"DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION",
-"DRUG_INDIC_GABAPENTIN_PREGABALIN_OUT_OF_SCOPE",
-"DRUG_INDIC_MOLNUPIRAVIR_NOT_COVID",
-"DRUG_INDIC_VALGANCICLOVIR_NOT_CMV_TRANSPLANT",
-"DVKT_BURN_BATH_OVER_CASE_CAP",
-"DVKT_PAIR_BACTERIAL_AUTO_ID_AND_RESISTANCE",
-"LAB_CRP_WITH_PROCALCITONIN",
-"LAB_INTERVAL_DM_DENTAL_EXAM_365D",
-"LAB_NEED_COLONY_CULTURE_NO_DX",
-"LAB_NEED_CULTURE_BACTERIAL_NO_ANTIBIOTIC",
-"LAB_NEED_CULTURE_FUNGAL_NO_ANTIFUNGAL",
-"LAB_NEED_C_DIFFICILE_NO_DIARRHEA",
-"LAB_PAIR_BACTERIAL_CULTURE_WITH_GRAM_STAIN",
-"TRIGGER_FINGER_STEROID_CONTRA"
+"LAB_NEED_CULTURE_FUNGAL_NO_ANTIFUNGAL"
 ],
-"topics": [
-"CLS.07",
-"CLS.08",
-"CLS.09",
-"KT01_4",
-"TH.09",
-"TH_TP02",
-"TH_TP03"
-],
+"topics": [],
 "searched": ""
 },
 {
@@ -3541,7 +3224,10 @@
 ],
 "plain": "Molnupiravir là thuốc kháng vi rút cho người COVID-19 nhẹ đến trung bình có nguy cơ, dùng trong 5 ngày đầu. Chống đông apixaban sau ra viện chỉ cho nhóm nguy cơ cao.",
 "template": "Người bệnh [mã hồ sơ] COVID-19 (xét nghiệm [ngày]), yếu tố nguy cơ [mô tả]. Chỉ định molnupiravir theo QĐ 2671/QĐ-BYT ngày 26/6/2023. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: molnupiravir, apixaban ngoài COVID-19, IVIG. Molnupiravir chỉ cho người có chẩn đoán COVID-19 (mã U07.1).",
+"templateRules": [
+"DRUG_INDIC_MOLNUPIRAVIR_NOT_COVID"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: apixaban khi không có COVID-19; molnupiravir khi không có COVID-19. Molnupiravir chỉ cho người có chẩn đoán COVID-19 (mã U07.1).",
 "clinical": "Chỉ số: tỷ lệ ca COVID-19 có xét nghiệm khẳng định. Audit: thuốc kháng vi rút dùng đúng nhóm nguy cơ của hướng dẫn hiện hành.",
 "icd": [
 "U07",
@@ -3550,9 +3236,7 @@
 "U12"
 ],
 "rules": [
-"CDHA_INTERVAL_DM_CHEST_XRAY_365D",
 "DRUG_INDIC_APIXABAN_NOT_COVID",
-"DRUG_INDIC_IMMUNE_GLOBULIN_OUT_OF_SCOPE",
 "DRUG_INDIC_MOLNUPIRAVIR_NOT_COVID"
 ],
 "topics": [],
@@ -3605,7 +3289,7 @@
 "new": "Không khuyến cáo kháng sinh cho cúm nhẹ; cúm nặng dùng kháng sinh theo kinh nghiệm khi nghi bội nhiễm, cấy trước khi dùng; không dùng corticoid thường quy (cần hội chẩn, ghi lý do); hạ sốt không dùng thuốc chứa aspirin (mục 2.2, 2.3)",
 "important": true,
 "meaning": "Căn cứ chuyên môn khi rà kháng sinh, corticoid ở ca cúm nhẹ.",
-"affects": "LAB_NEED_CULTURE_BACTERIAL_NO_ANTIBIOTIC"
+"affects": ""
 }
 ],
 "notes": "Hướng dẫn cúm thay sau 14 năm. Ca có test nhanh dương tính đã là ca khẳng định.",
@@ -3618,7 +3302,10 @@
 ],
 "plain": "Cúm là nhiễm vi rút cúm. Oseltamivir (Tamiflu) dùng càng sớm càng tốt cho ca nặng và ca nhẹ có nguy cơ như người trên 65 tuổi, trẻ dưới 5 tuổi, thai phụ, người có bệnh nền.",
 "template": "Người bệnh [mã hồ sơ] [cúm nặng / ca nhẹ có yếu tố nguy cơ: ...]. Oseltamivir theo QĐ 1840/QĐ-BYT ngày 03/6/2025 mục 2.1. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: oseltamivir ngoài cúm; chuyên đề TH.02, TH_TP17. Căn cứ hướng dẫn cúm hiện hành: test nhanh dương tính đã là ca khẳng định.",
+"templateRules": [
+"DRUG_INDIC_OSELTAMIVIR_NOT_INFLUENZA"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: oseltamivir khi không có chẩn đoán cúm; chuyên đề TH_TP17. Căn cứ hướng dẫn cúm hiện hành: test nhanh dương tính đã là ca khẳng định.",
 "clinical": "Chỉ số: tỷ lệ cúm nặng được dùng oseltamivir trong 48 giờ đầu. Audit: chỉ định oseltamivir có test cúm hoặc đủ tiêu chuẩn lâm sàng nhóm nguy cơ.",
 "icd": [
 "J09",
@@ -3626,12 +3313,9 @@
 "J11"
 ],
 "rules": [
-"DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION",
-"DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION",
 "DRUG_INDIC_OSELTAMIVIR_NOT_INFLUENZA"
 ],
 "topics": [
-"TH.02",
 "TH_TP17"
 ],
 "searched": ""
@@ -3688,7 +3372,10 @@
 ],
 "plain": "Mọi phụ nữ mang thai được xét nghiệm HIV, viêm gan B, giang mai ở lần khám thai đầu. Xét nghiệm lần 2 vào 3 tháng cuối chỉ cho nhóm nguy cơ cao.",
 "template": "Thai phụ [mã hồ sơ] khám thai lần đầu ngày [ngày] / thuộc nhóm nguy cơ cao [lý do]. Xét nghiệm [HIV, viêm gan B, giang mai] theo QĐ 678/QĐ-BYT ngày 26/02/2025. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc liên quan qua chuyên đề CLS.10, CLS.11. Xét nghiệm HIV lần 2 ở phụ nữ mang thai chỉ cho nhóm nguy cơ cao (căn cứ CLS.11).",
+"templateRules": [
+"LAB_NEED_HBSAG_HCV_RAPID_NO_LIVER_DISEASE"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: HBsAg/HCV Ab test nhanh khi không có bệnh gan; chuyên đề CLS.11. Xét nghiệm HIV lần 2 ở phụ nữ mang thai chỉ cho nhóm nguy cơ cao (căn cứ CLS.11).",
 "clinical": "Chỉ số: tỷ lệ phụ nữ có thai được xét nghiệm HIV, viêm gan B, giang mai. Audit: trẻ sinh từ mẹ HIV dương tính được điều trị dự phòng đúng lịch.",
 "icd": [
 "B20",
@@ -3699,12 +3386,9 @@
 "Z21"
 ],
 "rules": [
-"DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION",
-"DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION",
-"LAB_INTERVAL_DIALYSIS_3M"
+"LAB_NEED_HBSAG_HCV_RAPID_NO_LIVER_DISEASE"
 ],
 "topics": [
-"CLS.10",
 "CLS.11"
 ],
 "searched": ""
@@ -3769,7 +3453,10 @@
 ],
 "plain": "Sốt xuất huyết do muỗi truyền. NS1 làm trong 5 ngày đầu; IgM làm từ ngày thứ 5 khi NS1 âm tính, không làm cùng lúc. Không dùng thuốc NSAID, aspirin; paracetamol tối đa 60 mg/kg/ngày.",
 "template": "Người bệnh [mã hồ sơ] sốt ngày thứ [..], NS1 [kết quả] ngày [ngày]. Xét nghiệm IgM ngày [ngày] theo QĐ 3848/QĐ-BYT ngày 08/12/2026 mục 2.1.2: IgM, IgG từ ngày thứ 5 nếu NS1 âm tính. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: nhập viện không đủ tiêu chí, dịch truyền khi không có dấu hiệu cảnh báo, NS1 muộn, NS1 cùng IgM, NSAID, paracetamol > 4 g; chuyên đề CLS.07. Căn cứ QĐ 3848/2026: NS1 và IgM không làm đồng thời.",
+"templateRules": [
+"LAB_PAIR_DENGUE_NS1_WITH_IGM_IGG"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: nhập viện sốt xuất huyết Dengue không dấu hiệu cảnh báo, dữ liệu không thấy tiêu chí nhập viện; corticoid toàn thân ở sốt xuất huyết Dengue chưa có biến chứng; truyền dịch ở sốt xuất huyết Dengue không dấu hiệu cảnh báo, không thấy mã mất nước hay nôn; xét nghiệm NS1 Dengue từ ngày thứ 8 của bệnh trở đi (tính từ ngày vào viện); thuốc NSAID (aspirin, ibuprofen, diclofenac…) ở người bệnh sốt xuất huyết Dengue; paracetamol vượt 60 mg/kg/ngày hoặc trên 4 g/ngày ở người lớn sốt xuất huyết Dengue; dengue NS1Ag cùng IgM/IgG thực hiện đồng thời; chuyên đề CLS.07. Căn cứ QĐ 3848/2026: NS1 và IgM không làm đồng thời.",
 "clinical": "Chỉ số: tỷ lệ ca Dengue có dấu hiệu cảnh báo được theo dõi hematocrit theo lịch. Audit: không dùng NSAID, aspirin; dịch truyền theo phác đồ khi có chỉ định.",
 "icd": [
 "A90",
@@ -3778,12 +3465,11 @@
 ],
 "rules": [
 "DENGUE_ADMISSION_NO_CRITERIA",
+"DENGUE_CORTICOID_UNCOMPLICATED",
 "DENGUE_IV_FLUID_NO_WARNING",
 "DENGUE_NS1_LATE",
 "DENGUE_NSAID",
 "DENGUE_PARACETAMOL_OVER_4G",
-"DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION",
-"DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION",
 "LAB_PAIR_DENGUE_NS1_WITH_IGM_IGG"
 ],
 "topics": [
@@ -3835,14 +3521,15 @@
 ],
 "plain": "Sởi do vi rút, lây rất mạnh, hay gặp ở trẻ chưa tiêm đủ. Ca xác định cần IgM hoặc PCR dương tính; mọi ca được uống vitamin A. Globulin miễn dịch chỉ dùng khi nhiễm trùng nặng, suy hô hấp nhanh hoặc viêm não.",
 "template": "Trẻ [mã hồ sơ] sởi có biến chứng [viêm phổi nặng/viêm não], [mô tả]. IVIG 0,25 g/kg/ngày × 3 ngày theo QĐ 1019/QĐ-BYT ngày 26/3/2025 mục 3.2.2.9. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: IVIG, kháng sinh khi không có bội nhiễm. Hướng dẫn sởi hiện hành: IgM sởi làm theo mốc ngày phát ban.",
+"templateRules": [
+"DRUG_INDIC_IMMUNE_GLOBULIN_OUT_OF_SCOPE"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: immune globulin ngoài chỉ định thanh toán. Hướng dẫn sởi hiện hành: IgM sởi làm theo mốc ngày phát ban.",
 "clinical": "Chỉ số: tỷ lệ ca sởi được bổ sung vitamin A. Audit: cách ly và báo cáo ca bệnh đúng quy định.",
 "icd": [
 "B05"
 ],
 "rules": [
-"DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION",
-"DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION",
 "DRUG_INDIC_IMMUNE_GLOBULIN_OUT_OF_SCOPE"
 ],
 "topics": [],
@@ -3903,7 +3590,7 @@
 "new": "TDF tránh khi CrCl < 50 mL/phút, loãng xương, yếu tố nguy cơ thận; ETV không dùng khi mang thai; TAF không dùng khi CrCl < 15 trừ khi lọc máu (Bảng 3)",
 "important": true,
 "meaning": "Ghi rõ ngưỡng thận khi chọn TDF; ETV không dùng cho thai phụ.",
-"affects": "REF_LAB_METFORMIN_LOW_EGFR (không liên quan); không có quy tắc thuốc VGB"
+"affects": "không có quy tắc thuốc VGB"
 },
 {
 "item": "Theo dõi khi điều trị",
@@ -3948,7 +3635,10 @@
 ],
 "plain": "Viêm gan B mạn do vi rút, có thể dẫn tới xơ gan, ung thư gan. HBV DNA đo lượng vi rút, làm theo lịch: tuần 12, 24, 48 rồi 24–48 tuần/lần, hoặc khi men gan ALT tăng.",
 "template": "Người bệnh [mã hồ sơ] viêm gan B mạn đang điều trị [thuốc] từ [ngày]. HBV DNA ngày [ngày] (tuần [..]) theo QĐ 1740/QĐ-BYT ngày 16/6/2026. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: tải lượng HBV DNA lặp trong 90 ngày, test nhanh HBsAg/HCV khi không có bệnh gan, silymarin ngoài bệnh gan; chuyên đề CLS.09, CLS.10. Căn cứ QĐ 1740/2026; QĐ 3310/2019 và QĐ 5448/2014 hết hiệu lực. Người lớn chỉ cần HBsAg dương tính.",
+"templateRules": [
+"LAB_INTERVAL_HBV_VIRAL_LOAD_90D"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: AFP làm lại dưới 90 ngày (dưới 30 ngày nếu có ung thư gan); HBV tải lượng khoảng cách ngắn — rà mốc điều trị; HBsAg/HCV Ab test nhanh khi không có bệnh gan; PIVKA khi không có khối u gan; chuyên đề CLS.09. Căn cứ QĐ 1740/2026; QĐ 3310/2019 và QĐ 5448/2014 hết hiệu lực. Người lớn chỉ cần HBsAg dương tính.",
 "clinical": "Chỉ số: tỷ lệ người viêm gan B được đánh giá xơ hóa và theo dõi tải lượng theo lịch. Audit: phác đồ viêm gan B nội viện đổi căn cứ sang QĐ 1740/2026.",
 "icd": [
 "B16",
@@ -3957,16 +3647,13 @@
 "B18"
 ],
 "rules": [
-"DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION",
-"DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION",
-"DRUG_INDIC_SILYMARIN_NOT_LIVER",
-"LAB_INTERVAL_DIALYSIS_3M",
+"LAB_INTERVAL_AFP_90D_NO_LIVER_CA",
 "LAB_INTERVAL_HBV_VIRAL_LOAD_90D",
-"LAB_NEED_HBSAG_HCV_RAPID_NO_LIVER_DISEASE"
+"LAB_NEED_HBSAG_HCV_RAPID_NO_LIVER_DISEASE",
+"LAB_NEED_PIVKA_NO_LIVER_TUMOR"
 ],
 "topics": [
-"CLS.09",
-"CLS.10"
+"CLS.09"
 ],
 "searched": ""
 },
@@ -4038,7 +3725,10 @@
 ],
 "plain": "Viêm gan C chữa khỏi được bằng thuốc uống. HCV RNA làm trước điều trị và 12 tuần sau khi kết thúc để xác nhận khỏi. Người lọc máu, người HIV làm HCV RNA dù anti-HCV âm.",
 "template": "Người bệnh [mã hồ sơ] viêm gan C, HCV RNA ngày [ngày] ([trước điều trị / tuần 12 sau kết thúc]) theo QĐ 2855/QĐ-BYT ngày 25/9/2024 Phụ lục 2. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: tải lượng HCV RNA lặp dưới 140 ngày, peginterferon ngoài viêm gan C; chuyên đề CLS.09, CLS.10. Căn cứ QĐ 2855/2024: người lọc máu, HIV cần HCV RNA dù anti-HCV âm.",
+"templateRules": [
+"LAB_INTERVAL_HCV_VIRAL_LOAD_140D"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: peginterferon khi không có viêm gan C; AFP làm lại dưới 90 ngày (dưới 30 ngày nếu có ung thư gan); HCV tải lượng khoảng cách ngắn — rà mốc điều trị; HBsAg/HCV Ab test nhanh khi không có bệnh gan; chuyên đề CLS.09. Căn cứ QĐ 2855/2024: người lọc máu, HIV cần HCV RNA dù anti-HCV âm.",
 "clinical": "Chỉ số: tỷ lệ người viêm gan C điều trị đạt đáp ứng vi rút bền vững. Audit: người lọc máu được sàng lọc HCV định kỳ.",
 "icd": [
 "B17.1",
@@ -4046,13 +3736,12 @@
 ],
 "rules": [
 "DRUG_INDIC_PEGINTERFERON_NOT_HCV",
-"LAB_INTERVAL_DIALYSIS_3M",
+"LAB_INTERVAL_AFP_90D_NO_LIVER_CA",
 "LAB_INTERVAL_HCV_VIRAL_LOAD_140D",
 "LAB_NEED_HBSAG_HCV_RAPID_NO_LIVER_DISEASE"
 ],
 "topics": [
-"CLS.09",
-"CLS.10"
+"CLS.09"
 ],
 "searched": ""
 },
@@ -4070,18 +3759,15 @@
 "steps": [],
 "plain": "Viêm gan A và E lây qua ăn uống, thường tự khỏi, không có thuốc đặc hiệu. Chẩn đoán bằng IgM anti-HAV (viêm gan A) hoặc anti-HEV IgM (viêm gan E). Phụ nữ có thai 3 tháng cuối mắc viêm gan E có nguy cơ tử vong cao.",
 "template": "Người bệnh [mã hồ sơ] viêm gan cấp, [IgM anti-HAV / anti-HEV IgM] ngày [ngày]. Điều trị hỗ trợ theo QĐ [5447/5450]/QĐ-BYT ngày 30/12/2014. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: silymarin ngoài bệnh gan, kháng sinh khi không có nhiễm khuẩn. Viêm gan E dẫn QĐ 5450/2014 (anti-HEV IgM); viêm gan A dẫn QĐ 5447/2014; viêm gan B, C dẫn văn bản riêng mới hơn.",
+"templateRules": [],
+"bhyt": "Chưa có quy tắc QARICA lấy phác đồ này làm căn cứ. Viêm gan E dẫn QĐ 5450/2014 (anti-HEV IgM); viêm gan A dẫn QĐ 5447/2014; viêm gan B, C dẫn văn bản riêng mới hơn.",
 "clinical": "Chỉ số: tỷ lệ viêm gan cấp có xét nghiệm xác định nguyên nhân vi rút. Audit: phụ nữ có thai 3 tháng cuối bị viêm gan E được theo dõi sát (nguy cơ tử vong cao, QĐ 5450).",
 "icd": [
 "B15",
 "B17",
 "B19"
 ],
-"rules": [
-"DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION",
-"DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION",
-"DRUG_INDIC_SILYMARIN_NOT_LIVER"
-],
+"rules": [],
 "topics": [],
 "searched": ""
 },
@@ -4099,7 +3785,8 @@
 "steps": [],
 "plain": "Viêm màng não mủ là nhiễm khuẩn màng bọc não, rất nặng. Phải chọc dịch não tủy xét nghiệm và dùng kháng sinh sớm; dexamethason dùng trước hoặc cùng kháng sinh.",
 "template": "Người bệnh [mã hồ sơ] viêm màng não mủ, dịch não tủy ngày [ngày] [kết quả]. Điều trị theo QĐ 5642/QĐ-BYT ngày 31/12/2015 bài 2. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: kháng sinh khi không có nhiễm khuẩn. Dẫn QĐ 5642/2015: chọc dịch não tủy trước kháng sinh khi không có chống chỉ định; dexamethason 0,4 mg/kg/ngày × 4 ngày trước hoặc cùng kháng sinh.",
+"templateRules": [],
+"bhyt": "Chưa có quy tắc QARICA lấy phác đồ này làm căn cứ. Dẫn QĐ 5642/2015: chọc dịch não tủy trước kháng sinh khi không có chống chỉ định; dexamethason 0,4 mg/kg/ngày × 4 ngày trước hoặc cùng kháng sinh.",
 "clinical": "Chỉ số: thời gian từ nhập viện đến kháng sinh đầu tiên ở viêm màng não. Audit: có kết quả dịch não tủy và cấy; chọc lại sau 48 giờ nếu không cải thiện.",
 "icd": [
 "G00",
@@ -4109,10 +3796,7 @@
 "G04",
 "G05"
 ],
-"rules": [
-"DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION",
-"DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION"
-],
+"rules": [],
 "topics": [],
 "searched": ""
 },
@@ -4130,7 +3814,8 @@
 "steps": [],
 "plain": "Nhiễm khuẩn da, mô dưới da như viêm mô bào, áp xe. Thể nhẹ không cần xét nghiệm thường quy; thể nặng cấy máu và cấy tại ổ; nhiễm trùng hoại tử phải phẫu thuật ngay.",
 "template": "Người bệnh [mã hồ sơ] [viêm mô bào nặng / nhiễm trùng hoại tử], [mô tả]. Cấy [máu/ổ nhiễm] ngày [ngày] theo QĐ 5642/QĐ-BYT năm 2015 bài 11. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: oxy cao áp khi không có vết thương, kháng sinh không có nhiễm khuẩn; chuyên đề TH72, TH97. Dẫn QĐ 5642/2015: thể nhẹ không cần xét nghiệm thường quy; thể nặng cấy máu và cấy tại ổ.",
+"templateRules": [],
+"bhyt": "Chưa có quy tắc QARICA lấy phác đồ này làm căn cứ. Dẫn QĐ 5642/2015: thể nhẹ không cần xét nghiệm thường quy; thể nặng cấy máu và cấy tại ổ.",
 "clinical": "Chỉ số: tỷ lệ nhiễm trùng hoại tử được phẫu thuật cắt lọc ngay. Audit: xét nghiệm ở thể nhẹ có lý do ghi trong hồ sơ.",
 "icd": [
 "L00",
@@ -4144,21 +3829,8 @@
 "L08",
 "L97"
 ],
-"rules": [
-"CDHA_INTERVAL_DM_ECHO_DOPPLER_365D",
-"DRUG_CONTRA_DICLOFENAC_CONTRAINDICATED",
-"DRUG_CONTRA_GELACTIVE_FORT_CONTRAINDICATED",
-"DRUG_CONTRA_URSODEOXYCHOLIC_CONTRAINDICATED",
-"DRUG_INDIC_ACID_SUPPRESSION_NO_GI_DX",
-"DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION",
-"DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION",
-"LAB_NEED_HYPERBARIC_OXYGEN_NO_WOUND",
-"TRIGGER_FINGER_STEROID_CONTRA"
-],
-"topics": [
-"TH72",
-"TH97"
-],
+"rules": [],
+"topics": [],
 "searched": ""
 },
 {
@@ -4175,7 +3847,8 @@
 "steps": [],
 "plain": "Nhiễm khuẩn huyết là vi khuẩn vào máu, có thể gây sốc. Cấy máu ít nhất 2 mẫu ở 2 vị trí trước khi dùng kháng sinh, kháng sinh tiêm trong giờ đầu.",
 "template": "Người bệnh [mã hồ sơ] nghi nhiễm khuẩn huyết, cấy máu 2 mẫu ngày [giờ, ngày], kháng sinh lúc [giờ]. Theo QĐ 5642/QĐ-BYT ngày 31/12/2015 (bài nhiễm khuẩn huyết, trang 79–85). Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: procalcitonin quá 1 lần/ngày, CRP cùng procalcitonin, IVIG; chuyên đề CLS.08. Dẫn QĐ 5642/2015: cấy máu ít nhất 2 mẫu ở 2 vị trí, mỗi mẫu ≥ 10 mL; kháng sinh phổ rộng trong giờ đầu sau khi cấy.",
+"templateRules": [],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: định lượng CRP/CRPhs chỉ định cùng Procalcitonin; procalcitonin thanh toán quá 1 lần trong ngày y lệnh. Dẫn QĐ 5642/2015: cấy máu ít nhất 2 mẫu ở 2 vị trí, mỗi mẫu ≥ 10 mL; kháng sinh phổ rộng trong giờ đầu sau khi cấy.",
 "clinical": "Chỉ số: tỷ lệ nhiễm khuẩn huyết được cấy máu trước kháng sinh; tỷ lệ kháng sinh trong giờ đầu. Audit: có 2 mẫu cấy máu và kháng sinh chỉnh theo kháng sinh đồ.",
 "icd": [
 "A40",
@@ -4183,20 +3856,10 @@
 "R65"
 ],
 "rules": [
-"DENGUE_IV_FLUID_NO_WARNING",
-"DM_CAPILLARY_GLUCOSE_OVER_DAILY",
-"DRUG_CONTRA_GLICLAZIDE_METFORMIN_CONTRAINDICATED",
-"DRUG_CONTRA_METFORMIN_CONTRAINDICATED",
-"DRUG_INDIC_AMPICILLIN_SULBACTAM_NO_INFECTION",
-"DRUG_INDIC_CEFOTAXIME_GOLDCEFO_NO_INFECTION",
-"DRUG_INDIC_IMMUNE_GLOBULIN_OUT_OF_SCOPE",
-"DVKT_BURN_BATH_OVER_CASE_CAP",
 "LAB_CRP_WITH_PROCALCITONIN",
 "LAB_PROCALCITONIN_OVER_ONCE_PER_DAY"
 ],
-"topics": [
-"CLS.08"
-],
+"topics": [],
 "searched": ""
 },
 {
@@ -4227,7 +3890,10 @@
 ],
 "plain": "Tay chân miệng do vi rút, hay gặp ở trẻ nhỏ. Bệnh chia độ 1 đến 4; globulin miễn dịch (IVIG) chỉ dùng từ độ 2b nhóm 2 trở lên.",
 "template": "Trẻ [mã hồ sơ] tay chân miệng độ [2b nhóm 2 / 3 / 4] lúc [giờ, ngày], [dấu hiệu]. IVIG 1 g/kg/ngày theo QĐ 292/QĐ-BYT ngày 06/02/2024. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: globulin miễn dịch ngoài chỉ định (B08.4 cần đúng độ nặng). Giải trình IVIG ghi phân độ lâm sàng theo hướng dẫn tay chân miệng hiện hành.",
+"templateRules": [
+"DRUG_INDIC_IMMUNE_GLOBULIN_OUT_OF_SCOPE"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: immune globulin ngoài chỉ định thanh toán. Giải trình IVIG ghi phân độ lâm sàng theo hướng dẫn tay chân miệng hiện hành.",
 "clinical": "Chỉ số: tỷ lệ ca độ 2b trở lên được dùng IVIG đúng chỉ định. Audit: phân độ lâm sàng ghi mỗi lần đánh giá.",
 "icd": [
 "B08.4"
@@ -4252,7 +3918,10 @@
 "steps": [],
 "plain": "Trầm cảm, lo âu điều trị bằng thuốc chống trầm cảm và tâm lý. Thuốc methylphenidat cho tăng động giảm chú ý có giới hạn theo tuổi.",
 "template": "Người bệnh [mã hồ sơ] [chẩn đoán], thang điểm [tên, điểm]. Chỉ định [thuốc, liều] theo QĐ 2058/QĐ-BYT ngày 14/5/2020. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: methylphenidat theo tuổi. Dẫn QĐ 2058/2020 (bài 30 tăng động giảm chú ý; liều thuốc chống trầm cảm như sertralin 50–200 mg/ngày) khi giải trình.",
+"templateRules": [
+"DRUG_AGE_MAX_METHYLPHENIDATE"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: methylphenidat cho người bệnh từ 16 tuổi trở lên. Dẫn QĐ 2058/2020 (bài 30 tăng động giảm chú ý; liều thuốc chống trầm cảm như sertralin 50–200 mg/ngày) khi giải trình.",
 "clinical": "Chỉ số: tỷ lệ người trầm cảm được đánh giá lại sau 4–8 tuần điều trị. Audit: có thang điểm trầm cảm, lo âu khi chẩn đoán.",
 "icd": [
 "F25",
@@ -4281,7 +3950,10 @@
 "steps": [],
 "plain": "Sa sút trí tuệ là suy giảm trí nhớ, nhận thức ảnh hưởng sinh hoạt. Thuốc donepezil, rivastigmin, galantamin dùng cho Alzheimer; phải phân loại Alzheimer hay mạch máu trước khi kê.",
 "template": "Người bệnh [mã hồ sơ] sa sút trí tuệ [Alzheimer/mạch máu], MMSE [điểm]. Chỉ định [thuốc, liều] theo QĐ 2058/QĐ-BYT ngày 14/5/2020 (bài 1–3). Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: galantamin uống ngoài Alzheimer, vinpocetin ngoài sa sút trí tuệ mạch máu, meclofenoxat. Dẫn QĐ 2058/2020: donepezil 5–23 mg, rivastigmin 1,5–12 mg, galantamin 8–24 mg/ngày.",
+"templateRules": [
+"DRUG_INDIC_GALANTAMINE_ORAL_NOT_ALZHEIMER"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: galantamin uống khi không có sa sút trí tuệ Alzheimer. Dẫn QĐ 2058/2020: donepezil 5–23 mg, rivastigmin 1,5–12 mg, galantamin 8–24 mg/ngày.",
 "clinical": "Chỉ số: tỷ lệ sa sút trí tuệ có đánh giá nhận thức (MMSE hoặc tương đương). Audit: chẩn đoán phân loại Alzheimer hay mạch máu trước khi kê thuốc.",
 "icd": [
 "F00",
@@ -4291,9 +3963,7 @@
 "G31"
 ],
 "rules": [
-"DRUG_INDIC_GALANTAMINE_ORAL_NOT_ALZHEIMER",
-"DRUG_INDIC_MECLOFENOXATE_OUT_OF_SCOPE",
-"DRUG_INDIC_VINPOCETINE_NOT_VASCULAR_DEMENTIA"
+"DRUG_INDIC_GALANTAMINE_ORAL_NOT_ALZHEIMER"
 ],
 "topics": [],
 "searched": ""
@@ -4312,7 +3982,11 @@
 "steps": [],
 "plain": "Thuốc nhắm đích (như gefitinib, trastuzumab) chỉ dùng khi xét nghiệm cho thấy khối u có đúng đích của thuốc (EGFR, HER2...). Người bệnh ung thư nội trú được sàng lọc dinh dưỡng trong 24–36 giờ đầu.",
 "template": "Người bệnh [mã hồ sơ] ung thư [vị trí], giải phẫu bệnh và xét nghiệm [đích] ngày [ngày] dương tính. Chỉ định [thuốc] theo QĐ 1514/QĐ-BYT ngày 01/4/2020 [và QĐ 3127/3128/3130 năm 2020]. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: thuốc nhắm đích ngoài chỉ định (gefitinib, erlotinib, trastuzumab, cetuximab, abirateron, pemetrexed), opioid ngoài ung thư, PET/CT lặp, marker ung thư không đúng loại; chuyên đề CLS.09, PH.02, PV.09, TG.07. Dinh dưỡng dẫn QĐ 1768/2026; ung thư từng vị trí dẫn QĐ 1514/2020.",
+"templateRules": [
+"DRUG_INDIC_GEFITINIB_NOT_NSCLC",
+"DRUG_INDIC_TRASTUZUMAB_NOT_HER2_CANCER"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: gefitinib khi không có chẩn đoán ung thư phổi; trastuzumab khi không có chẩn đoán ung thư vú/dạ dày; đột biến gen Her2 khi không có ICD ung thư vú/dạ dày/phổi; hạt vi cầu Y-90 khi ca không có ung thư gan nguyên phát hoặc thứ phát chưa di căn ngoài gan. Dinh dưỡng dẫn QĐ 1768/2026; ung thư từng vị trí dẫn QĐ 1514/2020.",
 "clinical": "Chỉ số: tỷ lệ người bệnh ung thư nội trú được sàng lọc dinh dưỡng trong 24–36 giờ (QĐ 1768). Audit: thuốc nhắm đích có xét nghiệm đích (EGFR, HER2) trong hồ sơ.",
 "icd": [
 "C00",
@@ -4393,41 +4067,12 @@
 "D38"
 ],
 "rules": [
-"CDHA_INTERVAL_DM_CHEST_XRAY_365D",
-"CDHA_INTERVAL_DM_ULTRASOUND_ABDOMEN_180D",
-"CDHA_INTERVAL_PET_CT_1Y",
-"DRUG_CONTRA_VITAMIN_3B_IN_MALIGNANCY",
-"DRUG_INDIC_ABIRATERONE_NOT_PROSTATE_CA",
-"DRUG_INDIC_BENDAMUSTINE_OUT_OF_SCOPE",
-"DRUG_INDIC_CETUXIMAB_OUT_OF_SCOPE",
-"DRUG_INDIC_ERLOTINIB_NOT_NSCLC",
-"DRUG_INDIC_FENTANYL_PATCH_NOT_CANCER",
 "DRUG_INDIC_GEFITINIB_NOT_NSCLC",
-"DRUG_INDIC_GLUTATHIONE_OUT_OF_SCOPE",
-"DRUG_INDIC_IMATINIB_NOT_CML_GIST",
-"DRUG_INDIC_NILOTINIB_NOT_CML",
-"DRUG_INDIC_OXYCODONE_NOT_CANCER",
-"DRUG_INDIC_PEMETREXED_NOT_NSCLC_MESOTHELIOMA",
-"DRUG_INDIC_SORAFENIB_NOT_HCC_THYROID",
 "DRUG_INDIC_TRASTUZUMAB_NOT_HER2_CANCER",
-"DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE",
-"DRUG_PAY_RATIO_OVER_CAP",
-"DVKT_PAIR_COLON_ENDOSCOPY_WITH_GENERAL_ANESTHESIA",
-"LAB_INTERVAL_AFP_90D_NO_LIVER_CA",
-"LAB_INTERVAL_DM_DENTAL_EXAM_365D",
-"LAB_NEED_BONE_MARROW_IHC_NO_HEMATOLOGIC_DX",
 "LAB_NEED_HER2_GENE_NO_CANCER",
-"LAB_NEED_HYPOTHERMIA_THERAPEUTIC",
-"LAB_NEED_PRO_GRP_NO_SCLC",
-"LAB_NEED_SCC_NOT_CERVIX_LUNG_CANCER",
 "LAB_NEED_Y90_MICROSPHERE_NO_LIVER_CANCER"
 ],
-"topics": [
-"CLS.09",
-"PH.02",
-"PV.09",
-"TG.07"
-],
+"topics": [],
 "searched": ""
 },
 {
@@ -4474,19 +4119,16 @@
 ],
 "plain": "Ung thư gan hay xuất hiện trên nền xơ gan do viêm gan B, C. Người xơ gan do vi rút được siêu âm và xét nghiệm AFP mỗi 3 tháng để phát hiện sớm.",
 "template": "Người bệnh [mã hồ sơ] xơ gan do vi rút [B/C], AFP lần trước ngày [ngày]. AFP ngày [ngày] theo QĐ 3129/QĐ-BYT ngày 17/7/2020: sàng lọc mỗi 3 tháng ở xơ gan do vi rút B, C. Đề nghị cơ quan BHXH xem xét chấp nhận thanh toán.",
-"bhyt": "Quy tắc: AFP lặp trong 90 ngày (khớp mốc sàng lọc 3 tháng ở xơ gan do vi rút của QĐ 3129/2020), PIVKA khi không có u gan, sorafenib, Y90; chuyên đề CLS.09. Sau điều trị ung thư gan, AFP làm khi cần theo QĐ 3129.",
+"templateRules": [
+"LAB_INTERVAL_AFP_90D_NO_LIVER_CA"
+],
+"bhyt": "Quy tắc lấy phác đồ này làm căn cứ: sorafenib khi không có chẩn đoán ung thư gan/tuyến giáp; AFP làm lại dưới 90 ngày (dưới 30 ngày nếu có ung thư gan); PIVKA khi không có khối u gan; hạt vi cầu Y-90 khi ca không có ung thư gan nguyên phát hoặc thứ phát chưa di căn ngoài gan; chuyên đề CLS.09. Sau điều trị ung thư gan, AFP làm khi cần theo QĐ 3129.",
 "clinical": "Chỉ số: tỷ lệ người xơ gan do vi rút được siêu âm và AFP mỗi 3 tháng. Audit: chẩn đoán ung thư gan theo tiêu chuẩn hình ảnh hoặc giải phẫu bệnh của QĐ 3129.",
 "icd": [
 "C22"
 ],
 "rules": [
-"DRUG_CONTRA_VITAMIN_3B_IN_MALIGNANCY",
-"DRUG_INDIC_FENTANYL_PATCH_NOT_CANCER",
-"DRUG_INDIC_GLUTATHIONE_OUT_OF_SCOPE",
-"DRUG_INDIC_IMATINIB_NOT_CML_GIST",
-"DRUG_INDIC_OXYCODONE_NOT_CANCER",
 "DRUG_INDIC_SORAFENIB_NOT_HCC_THYROID",
-"DRUG_PAY_RATIO_OVER_CAP",
 "LAB_INTERVAL_AFP_90D_NO_LIVER_CA",
 "LAB_NEED_PIVKA_NO_LIVER_TUMOR",
 "LAB_NEED_Y90_MICROSPHERE_NO_LIVER_CANCER"

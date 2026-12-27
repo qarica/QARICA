@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+
+export const dynamic = "force-dynamic";
 import { bhytApiContext } from "@/lib/bhyt-review-server";
 import { DOCUMENT_FILE_BUCKET } from "@/lib/document-publication-file-limits";
 
@@ -19,7 +21,7 @@ export async function GET() {
   if (!ctx.ok) return ctx.response;
   const { data, error } = await ctx.admin.from("byt_guideline_doc_updates").select(COLS).eq("organization_id", ctx.organizationId).is("archived_at", null).order("created_at", { ascending: false }).limit(500);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  return NextResponse.json({ ok: true, updates: (data ?? []).map(view) });
+  return NextResponse.json({ ok: true, updates: (data ?? []).map(view) }, { headers: { "Cache-Control": "no-store" } });
 }
 
 // Thêm văn bản mới, kèm PDF (bhyt_review.manage). Nhận multipart/form-data.

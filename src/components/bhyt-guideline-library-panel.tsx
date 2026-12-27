@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CopyButton, pendingUpdatesFor, useGuidelineData } from "@/components/bhyt-guideline-data";
 import { VnDateInput } from "@/components/vn-date-input";
 import { DOC_STATUS_LABEL, docKey, docKeysIn, glossaryIn, outdatedDocsIn, searchDocs, searchGroups, type GuidelineDoc, type GuidelineGroup } from "@/lib/byt-guideline-library";
@@ -15,12 +15,20 @@ const GROUP_STATUS: Record<GuidelineGroup["status"], { text: string; tone: strin
  * các quy tắc, chuyên đề đang dẫn. Văn bản mới nhập ở đây tự gắn nhãn "đã bị thay" ở mọi nơi còn dẫn văn bản cũ.
  */
 export function BhytGuidelineLibraryPanel({ canManage, initialQuery = "", onOpenRule, onOpenTopic }: { canManage: boolean; initialQuery?: string; onOpenRule?: (code: string) => void; onOpenTopic?: (code: string) => void }) {
-  const { lib, docs, updates, reload } = useGuidelineData();
+  const { lib, docs, updates, updatesError, reload } = useGuidelineData();
   const [q, setQ] = useState(initialQuery);
   const [view, setView] = useState<View>("groups");
   const [specialty, setSpecialty] = useState("");
   const [onlyFull, setOnlyFull] = useState(false);
+  // Mở sẵn nhóm có tên trùng đúng từ khóa (khi bấm "Xem đầy đủ phác đồ" từ quy tắc, chuyên đề, dòng cảnh báo hoặc ô tìm kiếm chung).
   const [open, setOpen] = useState<string | null>(null);
+  const [autoOpened, setAutoOpened] = useState(false);
+  useEffect(() => {
+    if (!lib || autoOpened) return;
+    setAutoOpened(true);
+    const hit = lib.groups.find((g) => g.name.toLowerCase() === initialQuery.trim().toLowerCase());
+    if (hit) setOpen(hit.id);
+  }, [lib, autoOpened, initialQuery]);
   const [adding, setAdding] = useState(false);
 
   const groups = useMemo(() => (lib ? searchGroups(lib, q).filter((g) => (!specialty || g.specialty === specialty) && (!onlyFull || g.status === "full")) : []), [lib, q, specialty, onlyFull]);
@@ -38,8 +46,8 @@ export function BhytGuidelineLibraryPanel({ canManage, initialQuery = "", onOpen
     const { default: writeXlsxFile } = await import("write-excel-file/browser");
     const head = (v: string) => ({ value: v, fontWeight: "bold" as const, wrap: true });
     const cell = (v: string | number | null | undefined) => ({ value: v === null || v === undefined ? "" : String(v), wrap: true });
-    const gRows = [["Chuyên khoa", "Nhóm bệnh", "Trạng thái", "Văn bản hiện hành", "Văn bản cũ đã bị thay", "Hiểu nhanh", "Giải trình mẫu", "Điểm cần chú ý khi giám định, giải trình", "Tóm tắt chẩn đoán, điều trị, theo dõi", "Các bước chính", "Nội dung thay đổi", "Đề xuất BHYT", "Đề xuất quản trị lâm sàng", "Mã ICD", "Quy tắc", "Chuyên đề", "Nơi đã tìm (nhóm chưa có hướng dẫn)"].map(head),
-      ...lib.groups.map((g) => [g.specialty, g.name, GROUP_STATUS[g.status].text, g.current, g.old, g.plain, g.template, g.notes, g.summary, g.steps.map((s) => `${s.doc}: ${s.text}`).join("\n"), [g.changes, ...g.changeRows.map((r) => `${r.item}: ${r.old} → ${r.new}. ${r.meaning}`)].filter(Boolean).join("\n"), g.bhyt, g.clinical, g.icd.join(", "), g.rules.join(", "), g.topics.join(", "), g.searched].map(cell))];
+    const gRows = [["Chuyên khoa", "Nhóm bệnh", "Trạng thái", "Văn bản hiện hành", "Văn bản cũ đã bị thay", "Hiểu nhanh", "Giải trình mẫu", "Giải trình mẫu viết cho quy tắc", "Điểm cần chú ý khi giám định, giải trình", "Tóm tắt chẩn đoán, điều trị, theo dõi", "Các bước chính", "Nội dung thay đổi", "Đề xuất BHYT", "Đề xuất quản trị lâm sàng", "Mã ICD", "Quy tắc lấy phác đồ làm căn cứ", "Chuyên đề lấy phác đồ làm căn cứ", "Nơi đã tìm (nhóm chưa có hướng dẫn)"].map(head),
+      ...lib.groups.map((g) => [g.specialty, g.name, GROUP_STATUS[g.status].text, g.current, g.old, g.plain, g.template, g.templateRules.join(", "), g.notes, g.summary, g.steps.map((s) => `${s.doc}: ${s.text}`).join("\n"), [g.changes, ...g.changeRows.map((r) => `${r.item}: ${r.old} → ${r.new}. ${r.meaning}`)].filter(Boolean).join("\n"), g.bhyt, g.clinical, g.icd.join(", "), g.rules.join(", "), g.topics.join(", "), g.searched].map(cell))];
     const dRows = [["Số văn bản", "Ngày", "Tên", "Trạng thái", "Bị thay bằng", "Phạm vi thay", "Ghi chú", "Nhóm bệnh dẫn"].map(head), ...docs.map((d) => [d.no, d.date, d.title, DOC_STATUS_LABEL[d.status], d.replacedBy, d.scope, d.note, groupsCiting(d).map((g) => g.name).join("; ")].map(cell))];
     const tRows = [["Thuật ngữ", "Giải nghĩa"].map(head), ...lib.glossary.map((t) => [t.term, t.meaning].map(cell))];
     const blob = await (writeXlsxFile as any)([{ data: gRows, sheet: "Nhóm bệnh" }, { data: dRows, sheet: "Văn bản" }, { data: tRows, sheet: "Thuật ngữ" }]).toBlob();
@@ -92,6 +100,7 @@ export function BhytGuidelineLibraryPanel({ canManage, initialQuery = "", onOpen
       {view === "glossary" ? <div className="table-wrap"><table><thead><tr><th>Thuật ngữ</th><th>Giải nghĩa</th></tr></thead>
         <tbody>{lib.glossary.filter((t) => !q.trim() || `${t.term} ${t.meaning}`.toLowerCase().includes(q.trim().toLowerCase())).map((t) => <tr key={t.term}><td><strong>{t.term}</strong></td><td>{t.meaning}</td></tr>)}</tbody></table></div> : null}
 
+      {updatesError ? <p className="alert warning">{updatesError} <button type="button" className="link-button" onClick={reload}>Tải lại</button></p> : null}
       {view === "updates" ? <UpdatesList updates={updates} canManage={canManage} onChanged={reload} groupName={(id) => lib.groups.find((g) => g.id === id)?.name ?? id} /> : null}
       {adding ? <AddDocModal groups={lib.groups} onClose={() => setAdding(false)} onSaved={() => { setAdding(false); reload(); setView("updates"); }} /> : null}
     </section>
@@ -121,7 +130,7 @@ function GroupDetail({ g, docs, pending, glossary, onOpenRule, onOpenTopic }: { 
       {outdated.map((d) => <p key={d.no} className="alert warning">{d.no} bị thay {d.status === "replaced" ? "toàn bộ" : "một phần"} bởi {d.replacedBy}{d.scope ? ` (${d.scope})` : ""}.</p>)}
       {g.status !== "full" ? <Section title="Tình trạng"><p>{g.current}</p>{g.searched ? <p className="subline">{g.searched}</p> : null}</Section> : null}
       {g.plain ? <Section title="Hiểu nhanh"><p>{g.plain}</p></Section> : null}
-      {g.template ? <Section title="Giải trình mẫu"><p className="bhyt-template">{g.template}</p><p className="subline">Điền vào chỗ trong ngoặc vuông rồi dán vào cột giải trình của file BHXH. <CopyButton text={g.template} /></p></Section> : null}
+      {g.template ? <Section title="Giải trình mẫu"><p className="bhyt-template">{g.template}</p><p className="subline">Điền vào chỗ trong ngoặc vuông rồi dán vào cột giải trình của file BHXH. <CopyButton text={g.template} /></p>{g.templateRules.length ? <p className="subline">Mẫu này viết cho quy tắc: {g.templateRules.join(", ")}. Quy tắc khác của nhóm có mẫu chung trong “Chi tiết” của dòng cảnh báo.</p> : <p className="subline">Mẫu dùng khi giải trình chỉ định theo phác đồ này; chưa có quy tắc nào của QARICA lấy phác đồ này làm căn cứ.</p>}</Section> : null}
       {g.status === "full" ? <Section title="Văn bản"><p><strong>Hiện hành:</strong> {g.current}</p><p><strong>Văn bản cũ đã bị thay:</strong> {g.old || "—"}</p></Section> : null}
       {g.notes ? <Section title="Điểm cần chú ý khi giám định, giải trình"><p>{g.notes}</p></Section> : null}
       {g.summary && g.status === "full" ? <Section title="Tóm tắt chẩn đoán, điều trị, theo dõi"><p>{g.summary}</p></Section> : null}
@@ -130,7 +139,7 @@ function GroupDetail({ g, docs, pending, glossary, onOpenRule, onOpenTopic }: { 
         {g.changeRows.length ? <div className="table-wrap"><table><thead><tr><th>Mục</th><th>Văn bản cũ</th><th>Văn bản hiện hành</th><th>Ý nghĩa</th></tr></thead><tbody>{g.changeRows.map((r, i) => <tr key={i}><td>{r.important ? <span className="status-badge warning">Quan trọng</span> : null} {r.item}</td><td>{r.old}</td><td>{r.new}</td><td>{r.meaning}{r.affects ? <span className="subline">Ảnh hưởng: {r.affects}</span> : null}</td></tr>)}</tbody></table></div> : null}</Section> : null}
       {g.bhyt ? <Section title="Đề xuất BHYT (quy tắc, chuyên đề, giám định, giải trình)"><p>{g.bhyt}</p></Section> : null}
       {g.clinical ? <Section title="Đề xuất quản trị lâm sàng (chỉ số, audit hồ sơ)"><p>{g.clinical}</p></Section> : null}
-      {g.rules.length || g.topics.length ? <Section title="Quy tắc, chuyên đề đang dẫn nhóm bệnh này">
+      {g.rules.length || g.topics.length ? <Section title="Quy tắc, chuyên đề lấy phác đồ này làm căn cứ">
         {g.rules.length ? <div className="chip-row">{g.rules.map((c) => onOpenRule ? <button key={c} type="button" className="chip" onClick={() => onOpenRule(c)}>{c}</button> : <span key={c} className="chip">{c}</span>)}</div> : null}
         {g.topics.length ? <div className="chip-row" style={{ marginTop: 6 }}>{g.topics.map((c) => onOpenTopic ? <button key={c} type="button" className="chip" onClick={() => onOpenTopic(c)}>Chuyên đề {c}</button> : <span key={c} className="chip">Chuyên đề {c}</span>)}</div> : null}
       </Section> : null}
