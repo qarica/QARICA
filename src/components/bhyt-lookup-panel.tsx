@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ISSUE_LABEL, STATUS_LABEL, type FindingStatus, type IssueType } from "@/lib/bhyt-review";
 import { TENDER_STATUS_LABEL, type TenderSummary } from "@/lib/bhyt-vtyt-tender";
 import { PAY_TONE_LABEL as TONE_LABEL, paymentConditionRows, type PaymentConditionTech } from "@/lib/bhyt-payment-condition-view";
-import { DrugPayDetail, DvktPayDetail } from "./pay-conditions";
+import { DrugPayDetail, DvktPayDetail, VtytPayDetail } from "./pay-conditions";
 import type { DvktPayView, DrugPayHit } from "@/lib/bhyt-pay-conditions-meta";
 import type { DrugPayItem } from "@/lib/bhyt-drug-pay-conditions.generated";
 
@@ -119,15 +119,16 @@ export function BhytLookupPanel() {
           <>
             <h3>Vật tư y tế theo danh mục thầu</h3>
             <div className="table-wrap"><table>
-              <thead><tr><th>Mã / tên vật tư</th><th>Đơn giá thầu / BHYT</th><th>Nhà thầu · hiệu lực</th><th>Quy định thanh toán</th></tr></thead>
+              <thead><tr><th>STT</th><th>Mã / tên vật tư</th><th>Đơn giá thầu / BHYT</th><th>Nhà thầu · hiệu lực</th><th>Điều kiện thanh toán</th></tr></thead>
               <tbody>{res.vtyt.map((v, i) => <tr key={`${v.code}-${v.valid_from}-${i}`}>
+                <td>{i + 1}</td>
                 <td>{v.code}<span className="subline">{v.name ?? ""}</span>{v.ma_hieu_lines.length ? <span className="subline">Mã hiệu: {v.ma_hieu_lines.join(" · ")}</span> : null}{v.facility_code ? <span className="subline">Cơ sở KCB: {v.facility_code}</span> : null}</td>
                 <td>{money(v.price)}<span className="subline">BHYT: {money(v.price_bh)}{v.pay_ratio !== null ? ` · tỷ lệ ${v.pay_ratio}%` : ""}{v.unit ? ` / ${v.unit}` : ""}</span></td>
                 <td>{v.supplier ?? "—"}<span className="subline">{v.valid_from ? dmy(v.valid_from) : "?"} → {v.valid_to ? dmy(v.valid_to) : "?"}{v.tender_decision ? ` · ${v.tender_decision}${v.tender_package ? ` (${v.tender_package})` : ""}` : ""}</span><span className={`status-badge ${v.status === "ACTIVE" ? "success" : v.status === "EXPIRED" ? "danger" : "warning"}`}>{TENDER_STATUS_LABEL[v.status]}</span></td>
-                <td>{v.payment_rule ?? <span className="subline">Không có quy định riêng</span>}{v.dvkt_codes.length ? <span className="subline">DVKT liên quan: {v.dvkt_codes.join(", ")}</span> : null}</td>
+                <td><VtytPayDetail item={v} /></td>
               </tr>)}</tbody>
             </table></div>
-            <p className="subline">Danh mục thầu chỉ để tra cứu và nhắc rà soát, chưa tự động kết luận sai sót. Một mã có thể có nhiều giai đoạn thầu với giá khác nhau.</p>
+            <p className="subline">Điều kiện gồm phần riêng trong danh mục thầu của bệnh viện và phần chung theo TT 04/2017 (VBHN 14), TT 24/2025. Danh mục thầu chỉ để tra cứu và nhắc rà soát, chưa tự động kết luận sai sót. Một mã có thể có nhiều giai đoạn thầu với giá khác nhau.</p>
           </>
         ) : null}
         {res?.rules.length ? (

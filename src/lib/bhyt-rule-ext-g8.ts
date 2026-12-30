@@ -14,9 +14,9 @@ const p = (source: string, clause: string, note: string, kind: LegalBasis["kind"
 
 export const LEGAL_EXT: Record<string, LegalBasis[]> = {
   DVKT_NO_APPROVED_PRICE: [
-    { kind: "BUSINESS", verification: "PARTIAL", source: "QARICA — cách quy tắc đọc dữ liệu XML (30/12/2026)", clause: "Phần chưa kiểm được", effective_from: "2025-01-01", note: "Chỉ xét MA_NHOM 1, 2, 3, 8, 9, 18; bỏ mã chuyển gửi (.K./.C.) và mã đuôi 0000; mã nội bộ chưa ánh xạ được mã tương đương thì ghi thiếu tham chiếu; không xét giai đoạn hiệu lực giá; trường hợp thanh toán khi chưa có giá (TT 39 Điều 4d khoản 1) không nhận diện được." },
+    { kind: "BUSINESS", verification: "PARTIAL", source: "QARICA — cách quy tắc đọc dữ liệu XML (30/12/2026)", clause: "Phần chưa kiểm được", effective_from: "2025-01-01", note: "Chỉ xét MA_NHOM 1, 2, 3, 8, 9, 18; bỏ mã chuyển gửi (.K./.C.) và mã đuôi 0000; mã nội bộ chưa ánh xạ được mã tương đương thì ghi thiếu tham chiếu; không xét giai đoạn hiệu lực giá; trường hợp thanh toán khi chưa có giá (TT 39 Điều 4đ khoản 1) không nhận diện được." },
     p(SRC, "Điều 3 khoản 1 điểm c", "Quỹ BHYT thanh toán DVKT khi đủ ba điều kiện: được cấp có thẩm quyền phê duyệt thực hiện tại cơ sở (điểm a), thực hiện theo quy trình chuyên môn được phê duyệt (điểm b), giá dịch vụ được cấp có thẩm quyền phê duyệt (điểm c). Đã đọc điều khoản qua bản toàn văn; chưa đối chiếu ảnh trang bản ký số."),
-    p(TT39, "Điều 1 khoản 4, Điều 4d khoản 1", "DVKT chưa có mức giá, hoặc không thực hiện tiếp được do diễn biến bệnh, được thanh toán theo nghị định của Chính phủ: thiếu giá trong bảng đã nạp chưa đủ để kết luận không thanh toán."),
+    p(TT39, "Điều 1 khoản 4, Điều 4đ khoản 1", "DVKT chưa có mức giá, hoặc không thực hiện tiếp được do diễn biến bệnh, được thanh toán theo nghị định của Chính phủ: thiếu giá trong bảng đã nạp chưa đủ để kết luận không thanh toán."),
   ],
   DVKT_EQUIV_CODE_NOT_SHARED: [
     { kind: "BUSINESS", verification: "PARTIAL", source: "QARICA — cách quy tắc đọc dữ liệu XML (30/12/2026)", clause: "Phần chưa kiểm được", effective_from: "2025-01-01", note: "Đúng phạm vi như quy tắc giá; chỉ xét mã dạng XX.YYYY.ZZZZ (bỏ đuôi _GT/_TB/_TT); danh mục mã dùng chung là bảng QARICA đã nạp, chưa phân biệt mã đã bị thay theo thời điểm." },

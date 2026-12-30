@@ -1,5 +1,6 @@
 import { DVKT_PAY_DM_LABEL, DVKT_PAY_SOURCE, DRUG_PAY_SOURCE, STAR_DRUG_NOTE, type DrugPayHit } from "@/lib/bhyt-pay-conditions-meta";
 import type { DvktPayView } from "@/lib/bhyt-pay-conditions-meta";
+import { vtytPayConditions, type VtytCondInput } from "@/lib/bhyt-vtyt-pay-caps";
 
 export type { DvktPayView };
 
@@ -62,6 +63,22 @@ export function DrugPayDetail({ hits, star }: { hits?: DrugPayHit[] | null; star
         </div>
       )) : <span>Không có ghi chú điều kiện thanh toán riêng trong danh mục thuốc BHYT: quỹ thanh toán theo chỉ định trong hồ sơ đăng ký thuốc.</span>}
       {star ? <span className="tc-pay-cond">{STAR_DRUG_NOTE}</span> : null}
+    </div>
+  );
+}
+
+/** Điều kiện thanh toán VTYT: phần riêng theo danh mục thầu của bệnh viện, mức trần theo Phụ lục 01 và trần chung 45 tháng lương cơ sở. */
+export function VtytPayDetail({ item }: { item: VtytCondInput }) {
+  const lines = vtytPayConditions(item);
+  return (
+    <div className="tc-pay">
+      {lines.map((l, i) => (
+        <div key={`${l.label}-${i}`} className="tc-pay-item">
+          <strong>{l.label}</strong>
+          <span className="tc-pay-cond">{l.text}</span>
+          <span className="subline">Nguồn: {l.source}.</span>
+        </div>
+      ))}
     </div>
   );
 }

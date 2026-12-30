@@ -83,7 +83,7 @@ describe("PL5 CĐHA", () => {
 });
 
 
-describe("TT39 Điều 4d — cảnh báo không suy diễn giảm trừ", () => {
+describe("TT39 Điều 4đ — cảnh báo không suy diễn giảm trừ", () => {
   it("phẫu thuật quặm có gây mê riêng không tính tiền giảm trừ", () => {
     const f = run([L("Phẫu thuật quặm"), L("Gây mê nội khí quản")]).filter(x => x.rule_code === "DVKT_PAIR_ENTROPION_WITH_ANESTHESIA");
     expect(f).toHaveLength(1);
