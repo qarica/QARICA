@@ -10,8 +10,8 @@ import { VnDateInput } from "@/components/vn-date-input";
 import { csvToRows } from "@/lib/xlsx-rows";
 import { readHisSheets } from "@/lib/bhyt-file-read";
 import { parseGroupDeptMap, type GroupDeptMapResult } from "@/lib/technique-group-map";
-import {
 import { IcdDetail, IcdSummary } from "./technique-icd";
+import {
   APPROVAL_STATUS_LABEL, TECHNIQUE_CLASSES, TECHNIQUE_CLASS_NONE, TT23_STATUS_LABEL, TT23_STATUSES,
   type ApprovalStatus, type TechniqueApproval, type TechniqueItem, type Tt23Status,
 } from "@/lib/technique-catalog";
