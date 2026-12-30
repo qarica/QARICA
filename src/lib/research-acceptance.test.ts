@@ -167,7 +167,7 @@ describe("bảng Excel", () => {
     expect(sheet.data[4][5].value).toBe("Chưa kiểm tra");
   });
   it("lịch và chi tiết phiếu dựng được", () => {
-    const sch = buildScheduleSheet({ councils: [{ id: "h1", name: "Hội đồng 1", location: "Phòng họp", chair_name: null, secretary_name: null, members: null, sort_order: 1 }], items: [item({ council_id: "h1", conclusion: "ELIGIBLE", present_order: 1, slot_start: "08:00:00", slot_end: "08:30:00" })], deptName: () => "", sessionLabel: "NGÀY 29/12/2026" });
+    const sch = buildScheduleSheet({ councils: [{ id: "h1", name: "Hội đồng 1", location: "Phòng họp", sort_order: 1 }], items: [item({ council_id: "h1", conclusion: "ELIGIBLE", present_order: 1, slot_start: "08:00:00", slot_end: "08:30:00" })], deptName: () => "", sessionLabel: "NGÀY 29/12/2026" });
     expect(sch.data[1][0].value).toBe("Hội đồng 1 - Phòng họp");
     expect(sch.data[3][1].value).toBe("08:00 - 08:30");
     const chk = buildChecklistSheet({ criteria: DEFAULT_CRITERIA, items: [item({ checks: { F1: "DAT", S1: "CAN_BS" } })], deptName: () => "" });

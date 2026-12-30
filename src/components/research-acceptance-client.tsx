@@ -1,6 +1,9 @@
 "use client";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { VnDateInput } from "@/components/vn-date-input";
+import { API, Modal, call, downloadFile } from "@/components/research-acceptance-ui";
+import { MinutesView, ResultsView, SCORING_CSS, ScoringView } from "@/components/research-acceptance-scoring";
+import { MEMBER_ROLES, MEMBER_ROLE_LABEL, membersLine, sortMembers, type DecisionSettings, type MemberRole, type MemberRow, type ScoreForms, type ScoreRow } from "@/lib/research-acceptance-scoring";
 import {
   CHECK_LABEL, CONCLUSIONS, CONCLUSION_LABEL, CONCLUSION_SHORT, CONCLUSION_TONE, ITEM_TYPES, ITEM_TYPE_LABEL, ITEM_TYPE_SHORT, RESULTS, RESULT_LABEL, SECTION_TITLE,
   applicableCriteria, buildSchedule, councilCapacity, councilOrder, dmy, hhmm, isoToVnParts, matchDepartment, parsePastedList, renderRequirement, roundMilestones,
@@ -15,21 +18,16 @@ type Round = {
   supplement_deadline: string | null; supplement_deadline_time: string; official_list_date: string | null; screening_cutoff_date: string | null; session_date: string | null;
   day_start: string; day_end: string; lunch_start: string | null; lunch_end: string | null; present_minutes: number; discuss_minutes: number; arrive_before_minutes: number;
   criteria: Criterion[]; status: "OPEN" | "CLOSED"; note: string | null;
+  score_forms: ScoreForms; decision_settings: DecisionSettings; council_decision_ref: string | null; council_decision_date: string | null;
 };
 type RoundListRow = { id: string; work_year: number; title: string; session_date: string | null; status: string; item_count: number };
-type Bundle = { round: Round; councils: CouncilRow[]; items: ItemRow[] };
-type View = "items" | "councils" | "summary";
+type Bundle = { round: Round; councils: CouncilRow[]; items: ItemRow[]; members: MemberRow[]; scores: ScoreRow[] };
+type View = "items" | "councils" | "summary" | "scoring" | "minutes" | "results";
+type MemberDraft = { id?: string | null; full_name: string; role: MemberRole; is_scorer: boolean };
+type CouncilDraft = Partial<CouncilRow> & { members?: MemberDraft[] };
 
 const todayVn = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
 
-async function call(url: string, method: string, body?: unknown) {
-  const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(json.error || "Thao tác không thành công.");
-  return json;
-}
-
-const API = "/api/improvement/acceptance";
 
 function emptyRound(year: number): Partial<Round> & { council_count?: number } {
   return { work_year: year, title: `Nghiệm thu đề tài NCKH và sáng kiến cải tiến năm ${year}`, submit_deadline_time: "17:00", supplement_deadline_time: "17:00", day_start: "08:00", day_end: "17:00", lunch_start: "11:30", lunch_end: "13:30", present_minutes: 15, discuss_minutes: 15, arrive_before_minutes: 15, council_count: 2 };
@@ -52,7 +50,7 @@ export function ResearchAcceptanceClient({ departments, canManage, workYear, ini
   const [itemForm, setItemForm] = useState<ItemDraft | null>(null);
   const [sheet, setSheet] = useState<ItemRow | null>(null);
   const [pasteOpen, setPasteOpen] = useState(false);
-  const [councilForm, setCouncilForm] = useState<Partial<CouncilRow> | null>(null);
+  const [councilForm, setCouncilForm] = useState<CouncilDraft | null>(null);
   const [eligibleOnly, setEligibleOnly] = useState(true);
   const deptName = useMemo(() => new Map(departments.map((d) => [d.id, d.name])), [departments]);
   const deptOf = useCallback((it: ItemRow) => (it.department_id ? deptName.get(it.department_id) || "" : it.department_text || ""), [deptName]);
@@ -64,7 +62,7 @@ export function ResearchAcceptanceClient({ departments, canManage, workYear, ini
   }, []);
   const loadBundle = useCallback(async (id: string) => {
     const j = await call(`${API}/${id}`, "GET");
-    setBundle({ round: j.round, councils: j.councils, items: j.items });
+    setBundle({ round: j.round, councils: j.councils, items: j.items, members: j.members ?? [], scores: j.scores ?? [] });
   }, []);
 
   useEffect(() => {
@@ -120,7 +118,7 @@ export function ResearchAcceptanceClient({ departments, canManage, workYear, ini
   async function saveRound() {
     if (!roundForm) return;
     const body: Record<string, unknown> = { ...roundForm };
-    delete body.criteria; delete body.id;
+    delete body.criteria; delete body.id; delete body.score_forms; delete body.decision_settings;
     const ok = await run(async () => {
       if (roundForm.id) await call(`${API}/${roundForm.id}`, "PATCH", body);
       else { const j = await call(API, "POST", body); setRoundId(j.round.id); await loadBundle(j.round.id); }
@@ -161,7 +159,7 @@ export function ResearchAcceptanceClient({ departments, canManage, workYear, ini
   // ---------- Hội đồng ----------
   async function saveCouncil() {
     if (!councilForm || !round) return;
-    const body = { name: councilForm.name ?? "", location: councilForm.location ?? null, chair_name: councilForm.chair_name ?? null, secretary_name: councilForm.secretary_name ?? null, members: councilForm.members ?? null };
+    const body = { name: councilForm.name ?? "", location: councilForm.location ?? null, members: (councilForm.members ?? []).filter((m) => m.full_name.trim()) };
     const ok = await run(async () => {
       if (councilForm.id) await call(`${API}/councils/${councilForm.id}`, "PATCH", body);
       else await call(`${API}/${round.id}/councils`, "POST", body);
@@ -177,7 +175,7 @@ export function ResearchAcceptanceClient({ departments, canManage, workYear, ini
     if (!round) return;
     await run(async () => {
       const j = await call(`${API}/${round.id}/schedule`, "POST", body);
-      setBundle({ round: j.round, councils: j.councils, items: j.items });
+      setBundle({ round: j.round, councils: j.councils, items: j.items, members: j.members ?? [], scores: j.scores ?? [] });
       if (j.overflow) setTimeout(() => setMsg({ tone: "warning", text: `${okText} Có ${j.overflow} hồ sơ kết thúc sau ${hhmm(round.day_end)}: cân nhắc rút thời lượng, thêm hội đồng hoặc chuyển bớt hồ sơ.` }), 0);
     }, okText);
   }
@@ -191,28 +189,27 @@ export function ResearchAcceptanceClient({ departments, canManage, workYear, ini
     await scheduleAction({ action: "reorder", council_id: c.id, ids }, "Đã đổi thứ tự và xếp lại giờ.");
   }
 
-  async function downloadExcel() {
+  async function downloadExcel(eligible = eligibleOnly) {
     if (!round) return;
     setBusy(true); setMsg(null);
-    try {
-      const res = await fetch(`${API}/${round.id}/export${eligibleOnly ? "?eligible=1" : ""}`);
-      if (!res.ok) { const j = await res.json().catch(() => ({})); throw new Error(j.error || "Không xuất được Excel."); }
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = `nghiem-thu-nckh-skct-${round.work_year}.xlsx`;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
+    try { await downloadFile(`${API}/${round.id}/export${eligible ? "?eligible=1" : ""}`, `nghiem-thu-nckh-skct-${round.work_year}.xlsx`); }
+    catch (e: any) { setMsg({ tone: "error", text: e.message }); }
     setBusy(false);
   }
+  async function saveRoundPatch(body: Record<string, unknown>, ok: string) {
+    if (!round) return false;
+    return run(async () => { await call(`${API}/${round.id}`, "PATCH", body); await loadBundle(round.id); }, ok);
+  }
+  const members = useMemo(() => bundle?.members ?? [], [bundle]);
+  const scores = useMemo(() => bundle?.scores ?? [], [bundle]);
+  const scoredCount = useMemo(() => items.filter((it) => it.council_id && scores.some((s) => s.item_id === it.id)).length, [items, scores]);
 
   const milestones = round ? roundMilestones(round) : [];
   const capacity = round ? councilCapacity(round) : 0;
 
   return (
     <div className="rac research">
-      <style>{RAC_CSS}</style>
+      <style>{RAC_CSS + SCORING_CSS}</style>
       <section className="panel rac-round">
         <div className="rac-round-head">
           <div className="rac-round-pick">
@@ -259,7 +256,7 @@ export function ResearchAcceptanceClient({ departments, canManage, workYear, ini
         </div>
 
         <nav className="module-tabs rac-tabs" role="tablist" aria-label="Phần của đợt nghiệm thu">
-          {([["items", `Hồ sơ & phiếu kiểm tra (${items.length})`], ["councils", `Hội đồng & lịch báo cáo (${stats.assigned}/${stats.eligible})`], ["summary", "Bảng tổng hợp"]] as [View, string][]).map(([k, l]) => (
+          {([["items", `Hồ sơ & phiếu kiểm tra (${items.length})`], ["councils", `Hội đồng & lịch báo cáo (${stats.assigned}/${stats.eligible})`], ["summary", "Bảng tổng hợp sàng lọc"], ["scoring", `Chấm điểm (${scoredCount}/${stats.assigned})`], ["minutes", `Biên bản (${items.filter((it) => it.council_id && it.minutes_saved_at).length}/${stats.assigned})`], ["results", "Kết quả & quyết định"]] as [View, string][]).map(([k, l]) => (
             <button key={k} type="button" role="tab" aria-selected={view === k} className={view === k ? "active" : ""} onClick={() => setView(k)}>{l}</button>
           ))}
         </nav>
@@ -327,7 +324,7 @@ export function ResearchAcceptanceClient({ departments, canManage, workYear, ini
               {canManage ? <div className="rac-round-actions">
                 <button type="button" className="button secondary small" disabled={busy || !councils.length} onClick={() => scheduleAction({ action: "distribute" }, "Đã chia hồ sơ và xếp giờ.")}>Chia đều hồ sơ chưa phân bổ</button>
                 <button type="button" className="button secondary small" disabled={busy || !councils.length} onClick={() => scheduleAction({ action: "schedule" }, "Đã xếp lại giờ báo cáo.")}>Xếp lại giờ</button>
-                <button type="button" className="button primary small" onClick={() => setCouncilForm({ name: `Hội đồng ${councils.length + 1}` })}>Thêm hội đồng</button>
+                <button type="button" className="button primary small" onClick={() => setCouncilForm({ name: `Hội đồng ${councils.length + 1}`, members: defaultMembers() })}>Thêm hội đồng</button>
               </div> : null}
               <a className="button secondary small" href={`/improvement/acceptance/in?round=${round.id}&view=schedule`} target="_blank" rel="noreferrer">In lịch báo cáo</a>
             </div>
@@ -351,9 +348,9 @@ export function ResearchAcceptanceClient({ departments, canManage, workYear, ini
               return (
                 <div className="panel rac-council" key={c.id}>
                   <div className="rac-council-head">
-                    <div><h3>{c.name}</h3><span className="subline">{[c.location, c.chair_name ? `Chủ tịch: ${c.chair_name}` : "", c.secretary_name ? `Thư ký: ${c.secretary_name}` : ""].filter(Boolean).join(" · ") || "Chưa ghi địa điểm, thành phần"}</span>{c.members ? <span className="subline">Thành viên: {c.members}</span> : null}</div>
+                    <div><h3>{c.name}</h3><span className="subline">{c.location || "Chưa ghi địa điểm"}</span><span className="subline">{membersLine(members, c.id) || "Chưa nhập thành phần hội đồng"}</span></div>
                     <div className="rac-round-actions"><span className="status-badge info">{list.length} hồ sơ</span>{overflow ? <span className="status-badge danger">{overflow} vượt giờ</span> : null}
-                      {canManage ? <><button type="button" className="button small secondary" onClick={() => setCouncilForm({ ...c })}>Sửa</button><button type="button" className="button small danger" disabled={busy} onClick={() => deleteCouncil(c)}>Xóa</button></> : null}</div>
+                      {canManage ? <><button type="button" className="button small secondary" onClick={() => setCouncilForm({ ...c, members: sortMembers(members.filter((m) => m.council_id === c.id)).map((m) => ({ id: m.id, full_name: m.full_name, role: m.role, is_scorer: m.is_scorer })) })}>Sửa</button><button type="button" className="button small danger" disabled={busy} onClick={() => deleteCouncil(c)}>Xóa</button></> : null}</div>
                   </div>
                   <div className="table-wrap">
                     <table>
@@ -393,7 +390,7 @@ export function ResearchAcceptanceClient({ departments, canManage, workYear, ini
                 <label className="inline-check"><input type="checkbox" checked={eligibleOnly} onChange={(e) => setEligibleOnly(e.target.checked)} /> Chỉ hồ sơ đủ điều kiện (danh sách chính thức gửi Hội đồng)</label>
               </div>
               <div className="rac-round-actions">
-                <button type="button" className="button secondary small" disabled={busy} onClick={downloadExcel}>Xuất Excel</button>
+                <button type="button" className="button secondary small" disabled={busy} onClick={() => downloadExcel()}>Xuất Excel</button>
                 <a className="button primary small" href={`/improvement/acceptance/in?round=${round.id}&view=appendix${eligibleOnly ? "&eligible=1" : ""}`} target="_blank" rel="noreferrer">In bảng tổng hợp</a>
               </div>
             </div>
@@ -411,6 +408,10 @@ export function ResearchAcceptanceClient({ departments, canManage, workYear, ini
             </div>
           </section>
         ) : null}
+        {view === "scoring" || view === "minutes" || view === "results" ? (() => {
+          const common = { round, items, councils, members, scores, canManage, busy, deptOf, run, refresh };
+          return view === "scoring" ? <ScoringView {...common} /> : view === "minutes" ? <MinutesView {...common} /> : <ResultsView {...common} onExcel={() => downloadExcel(false)} onSaveRound={saveRoundPatch} />;
+        })() : null}
       </> : null}
 
       {roundForm ? <RoundModal form={roundForm} setForm={setRoundForm} busy={busy} onSave={saveRound} /> : null}
@@ -429,18 +430,6 @@ export function ResearchAcceptanceClient({ departments, canManage, workYear, ini
   );
 }
 
-function Modal({ title, wide, onClose, footer, children }: { title: string; wide?: boolean; onClose: () => void; footer: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={title}>
-      <div className={`modal-card${wide ? " xl" : ""}`}>
-        <div className="modal-head"><h2>{title}</h2><button type="button" className="button small tertiary" onClick={onClose} aria-label="Đóng">✕</button></div>
-        <div className="modal-body">{children}</div>
-        <div className="modal-footer">{footer}</div>
-      </div>
-    </div>
-  );
-}
-
 function RoundModal({ form, setForm, busy, onSave }: { form: Partial<Round> & { council_count?: number }; setForm: (f: any) => void; busy: boolean; onSave: () => void }) {
   const set = (k: string, v: unknown) => setForm({ ...form, [k]: v });
   const date = (k: keyof Round, label: string) => <label><span>{label}</span><VnDateInput aria-label={label} value={(form[k] as string) || ""} onChange={(e) => set(k, e.target.value || null)} /></label>;
@@ -451,7 +440,9 @@ function RoundModal({ form, setForm, busy, onSave }: { form: Partial<Round> & { 
         <label className="span-2"><span>Tên đợt *</span><input value={form.title || ""} onChange={(e) => set("title", e.target.value)} /></label>
         <label><span>Năm *</span><input type="number" min={2000} max={2100} value={form.work_year ?? ""} onChange={(e) => set("work_year", Number(e.target.value))} /></label>
         <label><span>Số thông báo</span><input value={form.notice_ref || ""} onChange={(e) => set("notice_ref", e.target.value)} placeholder="Ví dụ: …/TB-KHTH" /></label>
-        <label className="span-2"><span>Quyết định phê duyệt danh mục đăng ký</span><input value={form.registration_decision_ref || ""} onChange={(e) => set("registration_decision_ref", e.target.value)} placeholder="Số và ngày quyết định" /></label>
+        <label className="span-2"><span>Quyết định phê duyệt danh mục đăng ký (giao nhiệm vụ)</span><input value={form.registration_decision_ref || ""} onChange={(e) => set("registration_decision_ref", e.target.value)} placeholder="Số và ngày quyết định" /></label>
+        <label><span>Số quyết định thành lập Hội đồng nghiệm thu</span><input value={form.council_decision_ref || ""} onChange={(e) => set("council_decision_ref", e.target.value)} /></label>
+        <label><span>Ngày ký quyết định thành lập Hội đồng</span><VnDateInput aria-label="Ngày ký quyết định thành lập Hội đồng" value={form.council_decision_date || ""} onChange={(e) => set("council_decision_date", e.target.value || null)} /></label>
         <label><span>Số đề tài NCKH đăng ký</span><input type="number" min={0} value={form.target_nckh ?? ""} onChange={(e) => set("target_nckh", e.target.value === "" ? null : Number(e.target.value))} /></label>
         <label><span>Số sáng kiến cải tiến đăng ký</span><input type="number" min={0} value={form.target_skct ?? ""} onChange={(e) => set("target_skct", e.target.value === "" ? null : Number(e.target.value))} /></label>
         <label className="span-2"><span>Email nhận hồ sơ</span><input value={form.submit_email || ""} onChange={(e) => set("submit_email", e.target.value)} /></label>
@@ -481,7 +472,7 @@ function RoundModal({ form, setForm, busy, onSave }: { form: Partial<Round> & { 
         {form.id ? <label><span>Trạng thái đợt</span><select value={form.status || "OPEN"} onChange={(e) => set("status", e.target.value)}><option value="OPEN">Đang thực hiện</option><option value="CLOSED">Đã đóng</option></select></label> : null}
       </div>
       <label className="rac-block"><span>Ghi chú</span><textarea rows={2} value={form.note || ""} onChange={(e) => set("note", e.target.value)} /></label>
-      {!form.id ? <p className="scope-note">Phiếu kiểm tra và sàng lọc (4 tiêu chí hình thức, 4 thành phần NCKH, 5 thành phần SKCT, 3 tiêu chí thẩm định nội dung) được chép vào đợt khi tạo.</p> : null}
+      {!form.id ? <p className="rac-note">Phiếu kiểm tra và sàng lọc (4 tiêu chí hình thức, 4 thành phần NCKH, 5 thành phần SKCT, 3 tiêu chí thẩm định nội dung) được chép vào đợt khi tạo.</p> : null}
     </Modal>
   );
 }
@@ -509,16 +500,32 @@ function ItemModal({ form, setForm, departments, busy, onSave }: { form: ItemDra
   );
 }
 
-function CouncilModal({ form, setForm, busy, onSave }: { form: Partial<CouncilRow>; setForm: (f: Partial<CouncilRow> | null) => void; busy: boolean; onSave: () => void }) {
-  const set = (k: keyof CouncilRow, v: string) => setForm({ ...form, [k]: v });
+function defaultMembers(): MemberDraft[] {
+  return [{ full_name: "", role: "CHAIR", is_scorer: true }, { full_name: "", role: "VICE_CHAIR", is_scorer: true }, { full_name: "", role: "MEMBER", is_scorer: true }, { full_name: "", role: "SECRETARY", is_scorer: false }];
+}
+
+function CouncilModal({ form, setForm, busy, onSave }: { form: CouncilDraft; setForm: (f: CouncilDraft | null) => void; busy: boolean; onSave: () => void }) {
+  const list = form.members ?? [];
+  const setList = (next: MemberDraft[]) => setForm({ ...form, members: next });
+  const setRow = (i: number, patch: Partial<MemberDraft>) => setList(list.map((m, j) => (j === i ? { ...m, ...patch } : m)));
   return (
-    <Modal title={form.id ? "Sửa hội đồng" : "Thêm hội đồng"} onClose={() => setForm(null)} footer={<><button type="button" className="button secondary" onClick={() => setForm(null)}>Hủy</button><button type="button" className="button primary" disabled={busy || !(form.name || "").trim()} onClick={onSave}>Lưu</button></>}>
+    <Modal title={form.id ? "Sửa hội đồng" : "Thêm hội đồng"} wide onClose={() => setForm(null)} footer={<><button type="button" className="button secondary" onClick={() => setForm(null)}>Hủy</button><button type="button" className="button primary" disabled={busy || !(form.name || "").trim()} onClick={onSave}>Lưu</button></>}>
       <div className="form-grid two">
-        <label><span>Tên hội đồng *</span><input value={form.name || ""} onChange={(e) => set("name", e.target.value)} /></label>
-        <label><span>Địa điểm</span><input value={form.location || ""} onChange={(e) => set("location", e.target.value)} /></label>
-        <label><span>Chủ tịch hội đồng</span><input value={form.chair_name || ""} onChange={(e) => set("chair_name", e.target.value)} /></label>
-        <label><span>Thư ký</span><input value={form.secretary_name || ""} onChange={(e) => set("secretary_name", e.target.value)} /></label>
-        <label className="span-2"><span>Thành viên</span><textarea rows={2} value={form.members || ""} onChange={(e) => set("members", e.target.value)} /></label>
+        <label><span>Tên hội đồng *</span><input value={form.name || ""} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
+        <label><span>Địa điểm</span><input value={form.location || ""} onChange={(e) => setForm({ ...form, location: e.target.value })} /></label>
+      </div>
+      <h3 className="rac-form-h">Thành phần hội đồng</h3>
+      <p className="rac-hint">Người có đánh dấu «Chấm điểm» sẽ có một cột phiếu chấm ở phần Chấm điểm. Thư ký mặc định không chấm điểm, ký biên bản cùng Chủ tịch.</p>
+      <div className="rac-members-edit">
+        {list.map((m, i) => (
+          <div key={m.id ?? `n${i}`} className="rac-member-row">
+            <input aria-label={`Họ tên thành viên ${i + 1}`} placeholder="Học hàm, học vị, họ tên" value={m.full_name} onChange={(e) => setRow(i, { full_name: e.target.value })} />
+            <select aria-label={`Vai trò thành viên ${i + 1}`} value={m.role} onChange={(e) => { const role = e.target.value as MemberRole; setRow(i, { role, is_scorer: role === "SECRETARY" ? false : m.role === "SECRETARY" ? true : m.is_scorer }); }}>{MEMBER_ROLES.map((r) => <option key={r} value={r}>{MEMBER_ROLE_LABEL[r]}</option>)}</select>
+            <label className="inline-check"><input type="checkbox" checked={m.is_scorer} onChange={(e) => setRow(i, { is_scorer: e.target.checked })} /> Chấm điểm</label>
+            <button type="button" className="button small danger" aria-label={`Bỏ thành viên ${i + 1}`} onClick={() => setList(list.filter((_, j) => j !== i))}>✕</button>
+          </div>
+        ))}
+        <button type="button" className="button small secondary" onClick={() => setList([...list, { full_name: "", role: "MEMBER", is_scorer: true }])}>+ Thêm thành viên</button>
       </div>
     </Modal>
   );
@@ -534,7 +541,7 @@ function PasteModal({ departments, busy, onClose, onSubmit }: { departments: Dep
   });
   return (
     <Modal title="Dán danh sách hồ sơ từ Excel" wide onClose={onClose} footer={<><button type="button" className="button secondary" onClick={onClose}>Hủy</button><button type="button" className="button primary" disabled={busy || !valid.length} onClick={() => onSubmit(rows)}>Thêm {valid.length} hồ sơ</button></>}>
-      <p className="scope-note">Chép 5 cột theo thứ tự: <b>Mã số | Tên đề tài/sáng kiến | Loại (NCKH hoặc SKCT) | Khoa/Phòng | Chủ nhiệm</b>, rồi dán vào ô dưới. Dòng tiêu đề được bỏ qua. Khoa/phòng trùng tên danh mục thì tự gắn, không trùng thì giữ nguyên chữ.</p>
+      <p className="rac-note">Chép 5 cột theo thứ tự: <b>Mã số | Tên đề tài/sáng kiến | Loại (NCKH hoặc SKCT) | Khoa/Phòng | Chủ nhiệm</b>, rồi dán vào ô dưới. Dòng tiêu đề được bỏ qua. Khoa/phòng trùng tên danh mục thì tự gắn, không trùng thì giữ nguyên chữ.</p>
       <textarea rows={8} value={text} onChange={(e) => setText(e.target.value)} aria-label="Danh sách dán từ Excel" placeholder={"SK-01\tTên sáng kiến\tSKCT\tKhoa Nội\tNguyễn Văn A"} />
       {parsed.length ? <div className="table-wrap rac-paste-preview"><table>
         <thead><tr><th>Dòng</th><th>Mã số</th><th>Tên</th><th>Loại</th><th>Khoa / Phòng</th><th>Chủ nhiệm</th><th>Kiểm tra</th></tr></thead>
@@ -713,6 +720,10 @@ const RAC_CSS = `
 .modal-card .rac-concl.on.success{background:var(--success-soft);border-color:#86efac}
 .modal-card .rac-concl.on.warning{background:var(--warning-soft);border-color:#fcd34d}
 .modal-card .rac-concl.on.danger{background:var(--danger-soft);border-color:#fca5a5}
+.modal-card .rac-members-edit{display:flex;flex-direction:column;gap:8px}
+.modal-card .rac-member-row{display:grid;grid-template-columns:minmax(0,1fr) 150px auto auto;gap:8px;align-items:center}
+.modal-card .rac-member-row input,.modal-card .rac-member-row select{min-height:36px}
+.modal-card .rac-member-row .inline-check{white-space:nowrap}
 @media(max-width:1100px){.workspace-app .rac.research .tc-kpis.rac-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.rac .rac-timeline{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:760px){.rac .rac-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-app .rac.research .tc-kpis.rac-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rac .rac-timeline{grid-template-columns:repeat(2,minmax(0,1fr))}.modal-card .rac-grid-3,.modal-card .rac-info{grid-template-columns:1fr 1fr}.rac .rac-select{min-width:0;width:100%}}
+@media(max-width:760px){.rac .rac-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-app .rac.research .tc-kpis.rac-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rac .rac-timeline{grid-template-columns:repeat(2,minmax(0,1fr))}.modal-card .rac-grid-3,.modal-card .rac-info{grid-template-columns:1fr 1fr}.modal-card .rac-member-row{grid-template-columns:1fr 1fr}.rac .rac-select{min-width:0;width:100%}}
 `;

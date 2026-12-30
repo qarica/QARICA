@@ -7,10 +7,14 @@ import {
   applicableCriteria, councilOrder, dmy, hhmm, isoToVnParts, normalizeCriteria, renderRequirement, sortItems, type CheckValue, type ItemRow,
 } from "@/lib/research-acceptance";
 import { createClient } from "@/lib/supabase/server";
+import { DOC_CSS, DOC_KINDS, docItems, renderDoc, type DocKind } from "@/lib/research-acceptance-docs";
+import { MEMBER_SELECT, SCORE_SELECT, membersLine, normalizeDecisionSettings, normalizeScoreForms } from "@/lib/research-acceptance-scoring";
 
-// Bản in của đợt nghiệm thu: Phiếu kiểm tra hồ sơ và sàng lọc (view=sheet&item=), Phụ lục bảng tổng hợp (view=appendix), Lịch báo cáo (view=schedule).
+// Bản in của đợt nghiệm thu: Phiếu kiểm tra hồ sơ và sàng lọc (view=sheet&item=), Phụ lục bảng tổng hợp (view=appendix), Lịch báo cáo (view=schedule),
+// Bảng điểm / Biên bản họp / Quyết định công nhận (view=score|minutes|decision, kèm &item= một hồ sơ, hoặc &council= / không kèm: in hàng loạt),
+// Trọn bộ hồ sơ (view=all&item=).
 // Đọc theo RLS của người dùng (projects.view/projects.manage trong tổ chức).
-export default async function AcceptancePrintPage({ searchParams }: { searchParams: Promise<{ round?: string; view?: string; item?: string; eligible?: string }> }) {
+export default async function AcceptancePrintPage({ searchParams }: { searchParams: Promise<{ round?: string; view?: string; item?: string; eligible?: string; council?: string }> }) {
   const { user, organization } = await requireUserContext();
   if (!hasAnyPermission(user, ["projects.view", "projects.manage"])) redirect("/dashboard?forbidden=1");
   const sp = await searchParams;
@@ -18,7 +22,7 @@ export default async function AcceptancePrintPage({ searchParams }: { searchPara
   const supabase = await createClient();
   const { data: roundRaw } = await supabase.from("research_acceptance_rounds").select(ROUND_SELECT).eq("id", sp.round).maybeSingle();
   if (!roundRaw) notFound();
-  const round = { ...(roundRaw as any), criteria: normalizeCriteria((roundRaw as any).criteria) };
+  const round = { ...(roundRaw as any), criteria: normalizeCriteria((roundRaw as any).criteria), score_forms: normalizeScoreForms((roundRaw as any).score_forms), decision_settings: normalizeDecisionSettings((roundRaw as any).decision_settings) };
   const [{ data: itemsRaw }, { data: councilsRaw }, { data: deps }] = await Promise.all([
     supabase.from("research_acceptance_items").select(ITEM_SELECT).eq("round_id", round.id),
     supabase.from("research_acceptance_councils").select(COUNCIL_SELECT).eq("round_id", round.id).order("sort_order"),
@@ -26,15 +30,29 @@ export default async function AcceptancePrintPage({ searchParams }: { searchPara
   ]);
   const items = sortItems((itemsRaw ?? []) as ItemRow[]);
   const councils = (councilsRaw ?? []) as any[];
+  const [{ data: membersRaw }, { data: scoresRaw }] = await Promise.all([
+    councils.length ? supabase.from("research_acceptance_council_members").select(MEMBER_SELECT).in("council_id", councils.map((c) => c.id)) : Promise.resolve({ data: [] as any[] }),
+    items.length ? supabase.from("research_acceptance_scores").select(SCORE_SELECT).in("item_id", items.map((i) => i.id)) : Promise.resolve({ data: [] as any[] }),
+  ]);
+  const members = ((membersRaw ?? []) as any[]);
+  const scores = ((scoresRaw ?? []) as any[]).map((x) => ({ ...x, total: Number(x.total) }));
   const depName = new Map(((deps ?? []) as any[]).map((d) => [d.id, d.name]));
   const deptOf = (it: ItemRow) => (it.department_id ? depName.get(it.department_id) ?? "" : it.department_text ?? "");
   const councilName = new Map(councils.map((c) => [c.id, c.name]));
   const orgName = organization?.name || "";
-  const view = sp.view === "schedule" || sp.view === "sheet" ? sp.view : "appendix";
+  const docView = sp.view === "all" || (DOC_KINDS as readonly string[]).includes(sp.view ?? "");
+  const view = sp.view === "schedule" || sp.view === "sheet" ? sp.view : docView ? "doc" : "appendix";
   const box = (on: boolean) => (on ? "☒" : "☐");
 
   let body: React.ReactNode;
-  if (view === "sheet") {
+  if (view === "doc") {
+    const targets = sp.item ? items.filter((x) => x.id === sp.item && x.council_id) : docItems(items, councils, sp.council || null);
+    if (sp.item && !targets.length) notFound();
+    const kinds: DocKind[] = sp.view === "all" ? ["score", "minutes", "decision"] : [sp.view as DocKind];
+    const html = targets.flatMap((it) => kinds.map((k) => renderDoc(k, { round, orgName, item: it, council: councils.find((c) => c.id === it.council_id) ?? null, members, scores, deptName: deptOf(it) })));
+    body = html.length ? <div className="rad-wrap">{html.map((h, i) => <div key={i} className={i ? "rad-page-break" : undefined} dangerouslySetInnerHTML={{ __html: h }} />)}</div>
+      : <p className="muted">Chưa có hồ sơ nào được phân bổ hội đồng.</p>;
+  } else if (view === "sheet") {
     const it = items.find((x) => x.id === sp.item);
     if (!it) notFound();
     const crit = applicableCriteria(round.criteria, it.item_type);
@@ -83,7 +101,7 @@ export default async function AcceptancePrintPage({ searchParams }: { searchPara
         const list = councilOrder(items.filter((x) => x.council_id === c.id));
         return <section key={c.id}>
           <h2>{c.name}{c.location ? ` - ${c.location}` : ""}</h2>
-          {c.chair_name || c.secretary_name || c.members ? <p className="muted">{[c.chair_name ? `Chủ tịch: ${c.chair_name}` : "", c.secretary_name ? `Thư ký: ${c.secretary_name}` : "", c.members ? `Thành viên: ${c.members}` : ""].filter(Boolean).join(" · ")}</p> : null}
+          {membersLine(members, c.id) ? <p className="muted">{membersLine(members, c.id)}</p> : null}
           <table><thead><tr><th>TT</th><th>Giờ</th><th>Mã số</th><th>Tên đề tài / sáng kiến</th><th>Loại</th><th>Khoa / Phòng</th><th>Chủ nhiệm</th></tr></thead>
             <tbody>{list.map((it, i) => <tr key={it.id}><td className="c">{it.present_order ?? i + 1}</td><td className="nw">{it.slot_start ? `${hhmm(it.slot_start)} - ${hhmm(it.slot_end)}` : ""}</td><td>{it.reg_code}</td><td>{it.title}</td><td>{ITEM_TYPE_SHORT[it.item_type]}</td><td>{deptOf(it)}</td><td>{it.lead_name}</td></tr>)}
               {!list.length ? <tr><td colSpan={7} className="c muted">Chưa phân bổ hồ sơ.</td></tr> : null}</tbody></table>
@@ -127,10 +145,15 @@ export default async function AcceptancePrintPage({ searchParams }: { searchPara
       .rap-page .rap-date{text-align:right;font-style:italic;margin-top:12px}
       .rap-page .rap-sign{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;margin-top:18px;min-height:110px}
       .rap-page .rap-sign div{display:flex;flex-direction:column;justify-content:space-between}
+      ${DOC_CSS}
+      .rap-page .rad-doc table.rad-table tr :is(th,td),.rap-page .rad-doc table.rad-table tbody tr:last-child td{border:1px solid #333!important;color:#111!important}
+      .rap-page .rad-doc table.rad-table th{font-weight:700!important;text-align:center}
+      .rap-page .rad-page-break{break-before:page;border-top:1px dashed #cbd5e1;margin-top:28px;padding-top:20px}
+      @media print{.rap-page .rad-page-break{border-top:0;margin-top:0;padding-top:0}}
       @media print{@page{size:A4;margin:14mm}body{background:#fff!important}.sidebar,.topbar,.workspace-strip,.mobile-bottom-nav,.global-back-bar,.route-progress,.no-print{display:none!important}.main-shell{margin:0!important;padding:0!important}.content{padding:0!important;margin:0!important;max-width:none!important}.rap-page{box-shadow:none!important;max-width:none!important;margin:0!important;padding:0!important}.rap-page tr{break-inside:avoid}}
     `}</style>
     <div className="rap-toolbar no-print"><Link href={`/improvement/acceptance?round=${round.id}`}>← Quay lại đợt nghiệm thu</Link><BrowserPrintButton /></div>
-    <div className="rap-org">{orgName}<br />TỔ QUẢN LÝ CHẤT LƯỢNG</div>
+    {view !== "doc" ? <div className="rap-org">{orgName}<br />TỔ QUẢN LÝ CHẤT LƯỢNG</div> : null}
     {body}
   </div>;
 }

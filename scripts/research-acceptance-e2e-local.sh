@@ -14,7 +14,7 @@ PIDS=""; cleanup(){ pkill -f "next start -p 3112" 2>/dev/null || true; pkill -f 
 $P -d postgres -c "create database $DB" >/dev/null
 $P -d $DB -f supabase/tests/fixtures/bhyt_rpc_stubs.sql >/dev/null
 $P -d $DB -f supabase/tests/fixtures/e2e_context.sql >/dev/null
-MIGS="supabase/migrations/20261226100000_research_acceptance_v1.sql"
+MIGS="supabase/migrations/20261226100000_research_acceptance_v1.sql supabase/migrations/20261230120000_research_acceptance_scoring_v1.sql"
 for f in $MIGS; do $P -d $DB -f "$f" >/dev/null; done
 $P -d $DB -f supabase/tests/e2e/research-acceptance-seed.sql >/dev/null
 # Negative control (E2E_NEGATIVE=authz): cấp quyền quản lý cho tài khoản chỉ xem → bộ E2E PHẢI đỏ.
