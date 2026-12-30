@@ -6,12 +6,15 @@ export function IcdSummary({ icd }: { icd?: TechniqueIcd | null }) {
   return <span className="subline tc-icd-summary">ICD theo quy tắc BHYT: {icd.allow.length} mẫu chỉ định{icd.deny.length ? ` · ${icd.deny.length} mẫu chống chỉ định` : ""}</span>;
 }
 
+/** Mẫu khoảng "C00~C97" hiển thị "C00–C97" (đến). */
+const showIcd = (icd: string) => icd.replace("~", "–");
+
 function IcdList({ title, tone, rows }: { title: string; tone: "success" | "danger"; rows: TechniqueIcd["allow"] }) {
   if (!rows.length) return null;
   return (
     <div className="tc-icd-group">
       <span className={`status-badge ${tone}`}>{title} ({rows.length})</span>
-      <ul className="tc-icd-list">{rows.map((r, i) => <li key={`${r.icd}-${i}`}><span className="code-pill">{r.icd}</span>{r.note ? <span className="tc-icd-note">{r.note}</span> : null}</li>)}</ul>
+      <ul className={`tc-icd-list${rows.some((r) => r.note) ? "" : " tc-icd-list--codes"}`}>{rows.map((r, i) => <li key={`${r.icd}-${i}`}><span className="code-pill">{showIcd(r.icd)}</span>{r.note ? <span className="tc-icd-note">{r.note}</span> : null}</li>)}</ul>
     </div>
   );
 }
