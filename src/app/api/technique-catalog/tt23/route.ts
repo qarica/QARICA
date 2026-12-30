@@ -3,6 +3,8 @@ import { clean } from "@/lib/technique-catalog";
 import { techniqueApiContext } from "@/lib/technique-catalog-server";
 import { TT23_LOOKUP_STATUSES } from "@/lib/technique-tt23-lookup";
 import { loadTechniqueIcd } from "@/lib/technique-icd-server";
+import { matchDvktPayConditions } from "@/lib/bhyt-pay-conditions";
+import { toDvktPayView } from "@/lib/bhyt-pay-conditions-meta";
 import { splitCodes } from "@/lib/technique-icd";
 
 const PAGE_SIZE = 50;
@@ -37,6 +39,8 @@ export async function GET(request: Request) {
   if (rows.length) {
     const icd = await loadTechniqueIcd(ctx.admin, ctx.organizationId, rows.map((r) => ({ key: String(r.ref_id), codes: [...splitCodes(r.equiv_codes), ...splitCodes(r.shared_codes)], names: [String(r.name ?? "")] })), new Map(rows.map((r) => [String(r.ref_id), String(appendix === 1 ? r.code : (splitCodes(r.pl1_codes)[0] ?? ""))] as [string, string])));
     for (const row of rows) row.icd = icd.get(String(row.ref_id)) ?? null;
+    // Điều kiện thanh toán Danh mục 1, 2 TT 35/2016 (sửa bởi TT 39/2024), ghép theo tên; chương lấy từ mã PL1.
+    for (const row of rows) row.pay_conditions = toDvktPayView(matchDvktPayConditions([String(row.name ?? "")], appendix === 1 ? String(row.code ?? "") : (splitCodes(row.pl1_codes)[0] ?? "")));
   }
   let stats: Record<string, number> | undefined;
   if (sp.get("stats") === "1") {

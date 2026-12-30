@@ -1,7 +1,9 @@
 // 5 điều kiện thanh toán BHYT của một DVKT (TT 35/2016/TT-BYT Điều 3, đã sửa bởi TT 39/2024/TT-BYT) cho ô Tra cứu nhanh: thuần hàm, dựng từ dữ liệu QARICA đã nạp.
 export type PaymentConditionEquiv = { code: string; name: string | null; price_bhyt: number | null; needs_device: boolean };
 export type PaymentConditionInfo = { dm3: string | null; robot: boolean; equivs: PaymentConditionEquiv[]; icd_allow: number; icd_deny: number; credentials: number };
-export type PaymentConditionTech = { code: string; name: string; group_name: string | null; price_bhyt: number | null; price_bhyt_max?: number | null; approved: string[]; proposed: string[]; conditions?: PaymentConditionInfo };
+export type PaymentConditionTech = { code: string; name: string; group_name: string | null; price_bhyt: number | null; price_bhyt_max?: number | null; approved: string[]; proposed: string[]; conditions?: PaymentConditionInfo;
+  /** Mục Danh mục 1, 2 TT 35/2016 (sửa bởi TT 39/2024) ghép theo tên; chữ đầy đủ hiện ở bảng điều kiện bên dưới. */
+  pay_conditions?: { dm: 1 | 2; stt: number; name: string }[] };
 const money = (v: number | null | undefined) => (v === null || v === undefined ? "—" : new Intl.NumberFormat("vi-VN").format(v) + " đ");
 export type PayTone = "success" | "warning" | "danger" | "neutral";
 export const PAY_TONE_LABEL: Record<PayTone, string> = { success: "Đã đáp ứng", warning: "Cần đối chiếu", danger: "Chưa đáp ứng", neutral: "Kiểm khi nạp file" };
@@ -13,9 +15,11 @@ export function paymentConditionRows(t: PaymentConditionTech): { title: string; 
   const device = equivs.some((e) => e.needs_device);
   return [
     { title: "1. Thuộc danh mục BHYT, đúng điều kiện và tỷ lệ",
-      tone: c?.dm3 ? "danger" : c?.robot ? "warning" : "neutral",
+      tone: c?.dm3 ? "danger" : c?.robot || t.pay_conditions?.length ? "warning" : "neutral",
       detail: c?.dm3 ? `Thuộc Danh mục 3 (${c.dm3}): quỹ BHYT tạm thời chưa thanh toán (TT 35/2016 Điều 4 khoản 6).`
         : c?.robot ? "Danh mục 1 mục 15: quỹ thanh toán 40% giá DVKT với nhóm đối tượng ưu tiên, 30% với đối tượng khác, chỉ cho các bệnh lý được liệt kê và có cam kết tự lựa chọn."
+        : t.pay_conditions?.length ? `Không thuộc Danh mục 3. Có điều kiện riêng tại ${t.pay_conditions.map((p) => `Danh mục ${p.dm} mục ${p.stt} (${p.name})`).join("; ")}: xem đủ chữ bên dưới; số lần, không thanh toán đồng thời được kiểm theo quy tắc khi nạp file.`
+        : t.pay_conditions ? "Không thuộc Danh mục 1, 2, 3: không có điều kiện bệnh, số lần hay tỷ lệ riêng theo TT 35/2016 (sửa bởi TT 39/2024)."
         : "Không thuộc Danh mục 3. Điều kiện riêng của Danh mục 1, 2 (bệnh, số lần, không thanh toán đồng thời) được kiểm theo quy tắc khi nạp file." },
     { title: "2. Bệnh viện được phép thực hiện",
       tone: t.approved.length ? "success" : "danger",
