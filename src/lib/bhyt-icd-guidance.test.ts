@@ -33,10 +33,11 @@ describe("ICD gợi ý kèm điều kiện thanh toán (file của phòng)", () 
     const s = buildPaySheet({ kind: "DVKT", code: "1", name: "HbA1c", icd_hints: [hint] }, { icds: ["J18"], itemCodes: ["1"], findings: [] });
     expect(s.checks.find((c) => c.group === "ICD")!.status).toBe("FAIL");
   });
-  it("tra cứu và danh mục kỹ thuật gửi gợi ý ICD; trình duyệt không nạp bảng dữ liệu", () => {
+  it("tra cứu gửi gợi ý ICD; trình duyệt không nạp bảng dữ liệu", () => {
     expect(readFileSync("src/app/api/bhyt-review/lookup/route.ts", "utf8")).toContain("icdHintsForTech(");
     expect(readFileSync("src/app/api/bhyt-review/lookup/route.ts", "utf8")).toContain("icdHintsForDrug(");
-    expect(readFileSync("src/app/api/technique-catalog/route.ts", "utf8")).toContain("icdHintsForTech(");
+    // Anh Vinh 30/12: phiếu điều kiện đầy đủ chỉ ở Tra cứu; Danh mục kỹ thuật giữ như cũ.
+    expect(readFileSync("src/app/api/technique-catalog/route.ts", "utf8")).not.toContain("icdHintsForTech(");
     for (const f of ["src/components/pay-sheet.tsx", "src/lib/bhyt-pay-sheet.ts", "src/components/bhyt-check-case-panel.tsx"]) {
       const src = readFileSync(f, "utf8");
       expect(src).not.toMatch(/^import \{[^}]*\} from "[^"]*bhyt-icd-guidance(\.generated)?"/m);

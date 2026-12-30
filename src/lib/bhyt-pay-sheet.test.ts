@@ -64,9 +64,9 @@ describe("Phiếu điều kiện thanh toán chung", () => {
     expect(techToSheet({ code: "x", name: "y", approved: [], proposed: [], price_bhyt: null }).kind).toBe("DVKT");
   });
 
-  it("phiếu có ở mọi màn hiện điều kiện thanh toán", () => {
+  it("phiếu điều kiện đầy đủ chỉ ở Tra cứu; Danh mục kỹ thuật giữ như cũ", () => {
     expect(readFileSync("src/components/bhyt-check-case-panel.tsx", "utf8")).toContain("<PaySheetCard");
-    expect(readFileSync("src/components/technique-catalog-client.tsx", "utf8")).toContain("<PaySheetCard");
+    expect(readFileSync("src/components/technique-catalog-client.tsx", "utf8")).not.toContain("<PaySheetCard");
     expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain("<BhytGapsPanel");
     expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain("addEventListener(ADD_ICD_RULE_EVENT");
   });
