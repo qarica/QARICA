@@ -30,6 +30,6 @@ export const LOGIC_MANIFEST: Record<string, string> = {
   "src/lib/bhyt-guideline-2026-rules.ts": "ed5a542ac0ba249c",
   "src/lib/bhyt-payment-condition-rules.ts": "74b053aeef8d9abf",
   "src/lib/bhyt-vtyt-pay-caps.ts": "e3aa4ed473350fa8",
-  "src/lib/bhyt-icd-advice.ts": "6ded56b75828ee51"
+  "src/lib/bhyt-icd-advice.ts": "11866294749916a8"
 };
-export const LOGIC_HASH = "d13e4d89a0ad640a";
+export const LOGIC_HASH = "5a01e7b598a55721";

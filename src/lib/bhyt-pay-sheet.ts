@@ -102,7 +102,7 @@ function techChecks(t: SheetTech, kase?: SheetCase): SheetCheck[] {
   else if (t.pay_conditions) out.push({ group: "DOC", status: "PASS", detail: "Không thuộc Danh mục 1, 2, 3: không có điều kiện bệnh, số lần hay tỷ lệ riêng.", source: "TT 35/2016, sửa bởi TT 39/2024" });
   const comps = t.companions ?? [];
   const needsDevice = equivs.some((e) => e.needs_device);
-  if (comps.length || needsDevice) out.push({ group: "COMPANION", status: "INFO", companions: comps, detail: [comps.length ? `${comps.length} vật tư được thanh toán riêng khi làm kỹ thuật này (danh mục thầu của bệnh viện ghi kỹ thuật đi kèm).` : "", needsDevice ? "Phải ghi mã máy thực hiện trên XML3." : ""].filter(Boolean).join(" "), action: comps.length ? "Vật tư ngoài danh sách này thì kiểm đã nằm trong giá kỹ thuật chưa trước khi đề nghị thanh toán riêng." : undefined, source: "Danh mục VTYT trúng thầu của bệnh viện" });
+  if (comps.length || needsDevice) out.push({ group: "COMPANION", status: "INFO", companions: comps, detail: [comps.length ? `${comps.length} vật tư được thanh toán riêng khi làm kỹ thuật này (danh mục thầu của bệnh viện ghi kỹ thuật đi kèm).` : "", needsDevice ? "Phải ghi mã máy thực hiện trên XML3." : ""].filter(Boolean).join(" "), action: comps.length ? "Vật tư ngoài danh sách này thì kiểm đã nằm trong giá kỹ thuật chưa trước khi đề nghị thanh toán riêng." : undefined, source: [comps.length ? "Danh mục VTYT trúng thầu của bệnh viện" : "", needsDevice ? "Danh sách kỹ thuật bắt buộc ghi mã máy đã nạp" : ""].filter(Boolean).join("; ") });
   return out;
 }
 
