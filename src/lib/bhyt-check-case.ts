@@ -21,6 +21,8 @@ export type CheckCaseItem = {
   result_value?: string | null;
   /** Tỷ lệ thanh toán của dòng (%), ví dụ albumin 70. */
   pay_ratio?: number | null;
+  /** MA_NHOM; với DVKT máy chủ tự điền theo phân loại PTTT và chương của danh mục kỹ thuật (groupFromTechnique). */
+  group_code?: string | null;
 };
 
 export type CheckCaseInput = {
@@ -67,7 +69,22 @@ export function validateCheckCase(input: CheckCaseInput | null | undefined): str
 const HEADER = ["MA_LK", "MA_BN", "MA_DICH_VU", "TEN_DICH_VU", "MA_THUOC", "TEN_THUOC", "MA_VAT_TU", "TEN_VAT_TU", "MA_NHOM", "MA_BENH", "MA_BENHKHAC", "MA_KHOA", "NGAY_YL", "NGAY_TH_YL", "NGAY_VAO", "NGAY_RA", "NGAY_SINH", "TUOI", "GIOI_TINH", "CAN_NANG", "MA_THE_BHYT", "MA_LOAI_KCB", "MA_DOITUONG_KCB", "MUC_HUONG", "SO_LUONG", "DON_GIA_BH", "THANH_TIEN_BH", "TYLE_TT_DV", "DUONG_DUNG", "LIEU_DUNG", "SO_NGAY_DUNG_THUOC", "MA_BAC_SI", "NGUOI_THUC_HIEN", "MA_MAY", "KET_QUA_XN"] as const;
 
 /** MA_NHOM theo loại dòng (QĐ 130/3176 Phụ lục: 4 thuốc trong danh mục, 10 VTYT); DVKT để trống vì nhóm do danh mục quyết định. */
-const groupOf = (k: CheckCaseItem["kind"]) => (k === "THUOC" ? "4" : k === "VTYT" ? "10" : "");
+const groupOf = (it: CheckCaseItem) => (it.group_code ? String(it.group_code) : it.kind === "THUOC" ? "4" : it.kind === "VTYT" ? "10" : "");
+
+/**
+ * MA_NHOM của một DVKT suy từ danh mục kỹ thuật của bệnh viện: phân loại P* là phẫu thuật (8), T* là thủ thuật (18);
+ * không có phân loại thì theo chương TT 23: 22–25 xét nghiệm (1), 18 chẩn đoán hình ảnh (2), 21 thăm dò chức năng (3). Không suy được thì để trống.
+ */
+export function groupFromTechnique(techniqueClass: string | null | undefined, pl1Code: string): string {
+  const c = String(techniqueClass ?? "").trim().toUpperCase();
+  if (c.startsWith("P")) return "8";
+  if (c.startsWith("T")) return "18";
+  const ch = Number(String(pl1Code).split(".")[0]);
+  if ([22, 23, 24, 25].includes(ch)) return "1";
+  if (ch === 18) return "2";
+  if (ch === 21) return "3";
+  return "";
+}
 
 /** Dựng các dòng chi phí giống file HIS cho một ca nhập tay. Ô bỏ trống giữ trống để quy tắc cần dữ liệu đó báo "chưa kiểm được". */
 export function checkCaseRows(input: CheckCaseInput, today: string): unknown[][] {
@@ -82,7 +99,7 @@ export function checkCaseRows(input: CheckCaseInput, today: string): unknown[][]
     const od = it.order_date && DATE.test(it.order_date) ? it.order_date : order;
     const rec: Record<(typeof HEADER)[number], unknown> = {
       MA_LK: CHECK_CASE_REF, MA_BN: CHECK_CASE_REF, MA_DICH_VU: it.kind === "DVKT" ? code : "", TEN_DICH_VU: it.kind === "DVKT" ? name : "", MA_THUOC: it.kind === "THUOC" ? code : "", TEN_THUOC: it.kind === "THUOC" ? name : "",
-      MA_VAT_TU: it.kind === "VTYT" ? code : "", TEN_VAT_TU: it.kind === "VTYT" ? name : "", MA_NHOM: groupOf(it.kind),
+      MA_VAT_TU: it.kind === "VTYT" ? code : "", TEN_VAT_TU: it.kind === "VTYT" ? name : "", MA_NHOM: groupOf(it),
       MA_BENH: icds[0], MA_BENHKHAC: other, MA_KHOA: input.department ?? "", NGAY_YL: od, NGAY_TH_YL: it.exec_date && DATE.test(it.exec_date) ? it.exec_date : od,
       NGAY_VAO: input.admit_date ?? "", NGAY_RA: input.discharge_date ?? "", NGAY_SINH: input.birth_date ?? "", TUOI: input.birth_date ? "" : input.age_years ?? "",
       GIOI_TINH: input.gender ?? "", CAN_NANG: input.weight_kg ?? "", MA_THE_BHYT: input.card_no ?? "", MA_LOAI_KCB: input.visit_type ?? "", MA_DOITUONG_KCB: input.kcb_object_code ?? "", MUC_HUONG: input.benefit_rate ?? "",

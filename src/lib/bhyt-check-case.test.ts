@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { parseReviewLines } from "./bhyt-review-engine";
-import { CHECK_CASE_REF, checkCaseRows, fieldHints, summarizeCheckCase, validateCheckCase, type CheckCaseInput } from "./bhyt-check-case";
+import { CHECK_CASE_REF, checkCaseRows, fieldHints, groupFromTechnique, summarizeCheckCase, validateCheckCase, type CheckCaseInput } from "./bhyt-check-case";
 
 const base: CheckCaseInput = { items: [{ kind: "DVKT", code: "23.0083.1523", name: "Định lượng HbA1c [Máu]" }], icd_main: "E11" };
 const ev = (o: Partial<{ ran: boolean; applicable: number; evaluated: number; insufficient: number; reference_missing: number; skipped: number; reasons: string[] }>) => ({ ran: true, applicable: 0, evaluated: 0, insufficient: 0, reference_missing: 0, skipped: 0, failed: 0, passed: 0, reasons: [], ...o });
@@ -36,6 +36,17 @@ describe("Kiểm một ca: dựng dòng chi phí như file HIS", () => {
     expect(th.drug_days).toBe(5);
     expect(th.pay_ratio).toBe(70);
     expect(th.group_code).toBe("4");
+  });
+
+  it("MA_NHOM của DVKT suy từ phân loại PTTT và chương, để quy tắc nhiều phẫu thuật cùng lần chạy được", () => {
+    expect(groupFromTechnique("P1", "15.196")).toBe("8");
+    expect(groupFromTechnique("TĐB", "10.445")).toBe("18");
+    expect(groupFromTechnique(null, "23.83")).toBe("1");
+    expect(groupFromTechnique(null, "18.151")).toBe("2");
+    expect(groupFromTechnique(null, "21.14")).toBe("3");
+    expect(groupFromTechnique(null, "10.445")).toBe("");
+    const [a] = parseReviewLines(checkCaseRows({ ...base, items: [{ kind: "DVKT", code: "10.0445.0488", name: "Nạo vét hạch cổ", group_code: "8" }] }, "2026-12-30")).lines;
+    expect(a.group_code).toBe("8");
   });
 
   it("ô bỏ trống để trống (quy tắc cần ô đó báo chưa kiểm được), không tự bịa", () => {
