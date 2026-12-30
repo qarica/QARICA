@@ -21,7 +21,7 @@ function IcdList({ title, tone, rows }: { title: string; tone: "success" | "dang
 
 /** Danh sách đầy đủ ICD chỉ định / chống chỉ định (màn Chi tiết). */
 export function IcdDetail({ icd }: { icd?: TechniqueIcd | null }) {
-  if (!icd || (!icd.allow.length && !icd.deny.length)) return <>Chưa có quy tắc ICD BHYT cho kỹ thuật này.</>;
+  if (!icd || (!icd.allow.length && !icd.deny.length)) return <>Bộ quy tắc ICD của bệnh viện chưa có mẫu ICD chỉ định hay chống chỉ định cho kỹ thuật này. Điều kiện thanh toán theo văn bản ở mục ngay trên.</>;
   return (
     <div className="tc-icd">
       <IcdList title="Chỉ định" tone="success" rows={icd.allow} />

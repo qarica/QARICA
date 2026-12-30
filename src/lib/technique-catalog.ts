@@ -35,6 +35,8 @@ export type TechniqueItem = {
   nq_price_max?: number | null;
   nq_price_count?: number;
   icd?: import("./technique-icd").TechniqueIcd | null;
+  /** Mục Danh mục 1, 2 TT 35/2016 (sửa bởi TT 39/2024) áp cho kỹ thuật, ghép theo tên. */
+  pay_conditions?: import("./bhyt-pay-conditions-meta").DvktPayView[];
   // Mỗi hệ thống có thể dùng mã và tên khác nhau cho cùng một DVKT: mã/tên nội bộ (HIS), tên Phụ lục 1, mã/tên Phụ lục 2 (qua ánh xạ).
   his_code?: string | null;
   his_name?: string | null;
