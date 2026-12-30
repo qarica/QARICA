@@ -114,7 +114,7 @@ export function checkCaseRows(input: CheckCaseInput, today: string): unknown[][]
 
 export type RuleEvidenceLite = { ran: boolean; applicable: number; evaluated: number; insufficient: number; reference_missing: number; skipped: number; failed: number; passed: number; reasons: string[] };
 export type CheckFinding = { rule_code: string; item_code?: string | null; item_name?: string | null; description?: string | null; risk_level?: string | null; amount_at_risk?: number | null };
-export type CheckRuleResult = { code: string; label: string; status: "FAIL" | "PASS" | "UNKNOWN"; /** Với "Chưa kiểm được": thiếu ô nhập (INPUT), thiếu danh mục/cấu hình của bệnh viện (CATALOG), hay chỉ có trong file XML (FILE). */ need: "INPUT" | "CATALOG" | "FILE" | null; reasons: string[]; findings: { item: string; description: string; risk: string | null; amount: number | null }[]; guide: string; hint: string[] };
+export type CheckRuleResult = { code: string; label: string; status: "FAIL" | "PASS" | "UNKNOWN"; /** Với "Chưa kiểm được": thiếu ô nhập (INPUT), thiếu danh mục/cấu hình của bệnh viện (CATALOG), hay chỉ có trong file XML (FILE). */ need: "INPUT" | "CATALOG" | "FILE" | null; reasons: string[]; findings: { item: string; code: string; description: string; risk: string | null; amount: number | null }[]; guide: string; hint: string[] };
 export type CheckCaseSummary = { verdict: "FAIL" | "UNKNOWN_ONLY" | "PASS"; fail: number; pass: number; unknown: number; not_applicable: number; disabled: number; rules: CheckRuleResult[] };
 
 // Cột XML trong lý do "thiếu dữ liệu" → ô nhập trên màn Kiểm một ca, để người dùng biết cần thêm đúng trường nào.
@@ -163,7 +163,7 @@ export function summarizeCheckCase(evidence: Record<string, RuleEvidenceLite>, f
     const out = (status: CheckRuleResult["status"], reasons: string[]) => {
       const hint = status === "UNKNOWN" ? fieldHints(reasons) : [];
       const need: CheckRuleResult["need"] = status !== "UNKNOWN" ? null : e && e.reference_missing && !e.insufficient ? "CATALOG" : hint.length ? "INPUT" : "FILE";
-      rules.push({ code, label, status, need, reasons, guide, hint, findings: fs.map((f) => ({ item: [f.item_code, f.item_name].filter(Boolean).join(" "), description: String(f.description ?? ""), risk: f.risk_level ?? null, amount: typeof f.amount_at_risk === "number" ? f.amount_at_risk : null })) });
+      rules.push({ code, label, status, need, reasons, guide, hint, findings: fs.map((f) => ({ item: [f.item_code, f.item_name].filter(Boolean).join(" "), code: String(f.item_code ?? ""), description: String(f.description ?? ""), risk: f.risk_level ?? null, amount: typeof f.amount_at_risk === "number" ? f.amount_at_risk : null })) });
     };
     if (fs.length) { out("FAIL", e?.reasons ?? []); continue; }
     if (!e || (!e.applicable && !e.skipped)) { notApplicable++; continue; }

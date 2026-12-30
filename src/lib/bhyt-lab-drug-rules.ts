@@ -1,6 +1,8 @@
 import { isBedGroup, isDrugGroup, isSupplyGroup, maNhomKind } from "./bhyt-ma-nhom";
 import { sameDoneDay, sameOrderDay } from "./bhyt-same-day";
 import { normHeader } from "./technique-sources";
+import { IOL_PAY_CAP, STENT_PAY_CAPS, TT24_EFFECTIVE } from "./bhyt-vtyt-pay-caps";
+import { icdContraAdvice, icdMismatchAdvice } from "./bhyt-icd-advice";
 import { icdMatches } from "./bhyt-review-engine";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 import type { PairRule } from "./bhyt-dvkt-rules";
@@ -460,31 +462,7 @@ export const LAB_DRUG_RULE_CODES: Record<string, string> = {
   VTYT_STENT_MULTI_PAYMENT: "Stent mạch vành phủ thuốc: stent thứ 2 trở đi thanh toán theo tỷ lệ/mức trần",
   VTYT_TOTAL_OVER_45_SALARY: "Sàng lọc tổng chi phí VTYT theo ngày so với trần 45 tháng lương cơ sở/lần DVKT",
 };
-// TT 24/2025/TT-BYT (hiệu lực 01/9/2025) sửa TT 04/2017: mức thanh toán tối đa của thiết bị y tế theo Phụ lục 01 — dữ liệu quy định quốc gia, có ngày hiệu lực.
-const TT24_EFFECTIVE = "2025-09-01";
-const IOL_PAY_CAP = 3_000_000;
-// VBHN 14/VBHN-BYT (TT 04/2017/TT-BYT) Phụ lục 01 cột 5 — MỨC THANH TOÁN tối đa của quỹ BHYT cho một stent (STT 143–151, 158, 214, 279, 174a). Phần giá mua vượt mức do người bệnh tự chi trả (Điều 4 khoản 1) → chỉ báo khi SỐ QUỸ THANH TOÁN/đơn giá BHYT vượt mức.
-const STENT_PAY_CAPS: { stt: number; name: string; re: RegExp; cap: number; tt24?: boolean }[] = [
-  { stt: 148, name: "Stent graft động mạch chủ ngực", re: /stent graft.*chu nguc|chu nguc.*stent graft/, cap: 260_000_000 },
-  { stt: 149, name: "Stent graft động mạch chủ bụng", re: /stent graft.*chu bung|chu bung.*stent graft/, cap: 280_000_000 },
-  { stt: 150, name: "Stent nội mạch làm thay đổi hướng dòng chảy (flow diverter)", re: /thay doi huong dong chay|flow diverter/, cap: 220_000_000 },
-  { stt: 158, name: "Khớp háng toàn phần", re: /khop hang toan phan/, cap: 45_000_000 },
-  { stt: 158, name: "Khớp háng bán phần", re: /khop hang ban phan/, cap: 35_000_000 },
-  { stt: 158, name: "Khớp gối", re: /\bkhop goi\b/, cap: 45_000_000 },
-  { stt: 158, name: "Khớp vai", re: /\bkhop vai\b/, cap: 35_000_000 },
-  { stt: 214, name: "Máy tạo nhịp 1 buồng", re: /may tao nhip.{0,12}(1|mot) buong/, cap: 42_000_000 },
-  { stt: 214, name: "Máy tạo nhịp 2 buồng", re: /may tao nhip.{0,12}(2|hai) buong/, cap: 70_000_000 },
-  { stt: 214, name: "Máy tạo nhịp 3 buồng tái đồng bộ cơ tim", re: /may tao nhip.{0,12}(3|ba) buong|tai dong bo co tim/, cap: 240_000_000 },
-  { stt: 214, name: "Máy tạo nhịp có phá rung cấy vào cơ thể", re: /may tao nhip.*pha rung|pha rung.*cay vao co the/, cap: 260_000_000 },
-  { stt: 279, name: "Bộ dụng cụ đổ xi măng (TT 24/2025 sửa đổi)", re: /bo dung cu do xi mang/, cap: 40_000_000, tt24: true },
-  { stt: 174, name: "Hệ thống điện cực kích thích não sâu (TT 24/2025 bổ sung 174a)", re: /kich thich nao sau/, cap: 240_000_000, tt24: true },
-  { stt: 151, name: "Khung giá đỡ có màng bọc (cover stent)", re: /cover stent|stent co mang boc/, cap: 70_000_000 },
-  { stt: 144, name: "Stent động mạch vành phủ thuốc", re: /\bstent\b(?!.*khong phu thuoc).*(mach vanh.*phu thuoc|phu thuoc.*mach vanh)/, cap: 36_000_000 },
-  { stt: 143, name: "Stent động mạch vành loại thường (không phủ thuốc)", re: /\bstent\b(?!.*phu thuoc).*mach vanh|\bstent\b.*mach vanh.*(khong phu thuoc|thuong)/, cap: 20_000_000 },
-  { stt: 145, name: "Stent động mạch thận", re: /\bstent\b.*mach than/, cap: 20_000_000 },
-  { stt: 146, name: "Stent động mạch chi", re: /\bstent\b.*mach chi/, cap: 20_000_000 },
-  { stt: 147, name: "Stent động mạch cảnh", re: /\bstent\b.*mach canh/, cap: 30_000_000 },
-];
+// Mức thanh toán tối đa VTYT (Phụ lục 01 VBHN 14, TT 24/2025): xem bhyt-vtyt-pay-caps.ts (dùng chung với màn tra cứu).
 // TT 15/2023/TT-BYT (hiệu lực 15/9/2023) Điều 3: giá tối đa theo thể tích danh nghĩa (ml) hoặc số đơn vị; chưa gồm vận chuyển, KT bất thường, NAT.
 const BLOOD_EFFECTIVE = "2023-09-15";
 const BLOOD_EXTRAS_MAX = 17_000 + 17_000 + 210_000;
@@ -1070,10 +1048,10 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
       R.ok(`DRUG_${rule.deny ? "CONTRA" : "INDIC"}_${rule.id}`);
       const code = `DRUG_${rule.deny ? "CONTRA" : "INDIC"}_${rule.id}`;
       const hit = rule.deny ? codes.find((c) => rule.deny!.some((p) => icdMatches(c, p) && !(rule.denyExceptWith?.[p] ?? []).some((q) => codes.some((cc) => icdMatches(cc, q))))) : undefined;
-      if (hit) { out.push(mk(l, code, "HIGH", `${rule.label}: ca có ICD ${hit} thuộc nhóm chống chỉ định. Cơ sở: ${rule.basis} (cần đối chiếu hồ sơ).`, null)); continue; }
+      if (hit) { out.push(mk(l, code, "HIGH", `${rule.label}: ca có ICD ${hit} thuộc nhóm chống chỉ định. Cơ sở: ${rule.basis} (cần đối chiếu hồ sơ). ${icdContraAdvice(rule.deny!)}`, null)); continue; }
       if (rule.underAge !== undefined) { const ag = lineAge(l); if (ag !== null && ag >= rule.underAge) out.push(mk(l, code, "MEDIUM", `${rule.label}: người bệnh ${fmtAge(ag)}, thuốc chỉ được nêu cho trẻ dưới ${rule.underAge} tuổi. Cơ sở: ${rule.basis} (cần đối chiếu hồ sơ). Chỉ sàng lọc; chưa xác định tiền.`, null)); }
       if (rule.allow && !codes.some((c) => rule.allow!.some((p) => icdMatches(c, p)))) {
-        out.push(mk(l, code, rule.deny ? "HIGH" : "MEDIUM", `${rule.label}: ICD của ca ${codes.join(", ")} không thuộc nhóm chỉ định ${rule.allow.slice(0, 6).join(", ")}${rule.allow.length > 6 ? "…" : ""}. Cơ sở: ${rule.basis} (cần đối chiếu hồ sơ).${rule.extra ? ` Lưu ý: ICD phù hợp CHƯA đủ để kết luận được thanh toán — còn phải đối chiếu ${rule.extra}.` : ""} Chỉ sàng lọc; chưa xác định tiền.`, null));
+        out.push(mk(l, code, rule.deny ? "HIGH" : "MEDIUM", `${rule.label}: ICD của ca ${codes.join(", ")} không thuộc nhóm chỉ định. Cơ sở: ${rule.basis} (cần đối chiếu hồ sơ). ${icdMismatchAdvice(rule.allow)}${rule.extra ? ` Lưu ý: ICD phù hợp CHƯA đủ để kết luận được thanh toán — còn phải đối chiếu ${rule.extra}.` : ""} Chỉ sàng lọc; chưa xác định tiền.`, null));
       }
     }
   }

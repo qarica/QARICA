@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { TenderSummary } from "@/lib/bhyt-vtyt-tender";
 import type { CheckCaseInput, CheckCaseItem, CheckCaseSummary, CheckRuleResult } from "@/lib/bhyt-check-case";
 import type { DrugPayHit, DvktPayView } from "@/lib/bhyt-pay-conditions-meta";
-import { DrugPayDetail, DvktPayDetail } from "./pay-conditions";
+import { PaySheetCard } from "./pay-sheet";
+import { buildPaySheet, drugToSheet, techToSheet, type CompanionVtyt, type LookupDrugLite, type LookupTechLite, type SheetCaseFinding, type SheetItem } from "@/lib/bhyt-pay-sheet";
 import { VnDateInput } from "@/components/vn-date-input";
 
 type Dept = { id: string; name: string };
@@ -13,7 +14,7 @@ type Tech = { code: string; name: string; group_name?: string | null; price_bhyt
 type Drug = { code: string; active: string; brands: string[]; routes: { route: string; hits: DrugPayHit[] }[]; star: boolean };
 type Found = { techniques: Tech[]; drugs?: Drug[]; vtyt?: TenderSummary[] };
 /** Một dòng của ca: dữ liệu gửi máy chủ + dữ liệu hiển thị (điều kiện riêng, lựa chọn mã/tên/đường dùng). */
-type Row = CheckCaseItem & { key: string; equivs?: Equiv[]; brands?: string[]; routes?: Drug["routes"]; star?: boolean; pay?: DvktPayView[]; open?: boolean };
+type Row = CheckCaseItem & { key: string; equivs?: Equiv[]; brands?: string[]; routes?: Drug["routes"]; star?: boolean; pay?: DvktPayView[]; vtyt?: TenderSummary; tech?: LookupTechLite; drug?: LookupDrugLite; open?: boolean };
 
 const money = (v: number | null | undefined) => (v === null || v === undefined ? "—" : new Intl.NumberFormat("vi-VN").format(v) + " đ");
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
@@ -21,7 +22,8 @@ const num = (v: string) => { const n = Number(v.replace(/[^\d.]/g, "")); return 
 const VISIT_TYPES: [string, string][] = [["", "Chưa chọn"], ["01", "01 · Khám bệnh"], ["02", "02 · Điều trị ngoại trú"], ["03", "03 · Điều trị nội trú"], ["04", "04 · Điều trị nội trú ban ngày"], ["05", "05 · Điều trị ngoại trú bệnh mạn tính dài ngày"], ["09", "09 · Điều trị nội trú dưới 4 giờ"]];
 const NEED_LABEL: Record<NonNullable<CheckRuleResult["need"]>, string> = { INPUT: "Cần nhập thêm để kiểm", CATALOG: "Chưa có danh mục hoặc cấu hình trong QARICA", FILE: "Chỉ kiểm được khi nạp file XML" };
 
-/** Kiểm một ca nhập tay: chọn DVKT/thuốc + ICD chính là kiểm được; ô khác không bắt buộc. Chạy cùng bộ quy tắc với Rà soát, chỉ cảnh báo, không ghi vào sổ. */
+/** Màn duy nhất của Tra cứu: gõ DVKT/thuốc/VTYT là thấy ngay phiếu điều kiện thanh toán; nhập ICD (khoa nếu có) rồi Kiểm thì phiếu kết luận theo ca.
+ *  Chạy cùng bộ quy tắc với Rà soát, chỉ cảnh báo, không ghi vào sổ. */
 export function BhytCheckCasePanel({ departments }: { departments: Dept[] }) {
   const [rows, setRows] = useState<Row[]>([]);
   const [q, setQ] = useState("");
@@ -29,8 +31,10 @@ export function BhytCheckCasePanel({ departments }: { departments: Dept[] }) {
   const [searching, setSearching] = useState(false);
   const [c, setC] = useState({ icd_main: "", icd_other: "", order_date: today(), department: "", visit_type: "", birth_date: "", age_years: "", gender: "", card_no: "", kcb_object_code: "", benefit_rate: "", admit_date: "", discharge_date: "", weight_kg: "", ordering_staff: "", performing_staff: "" });
   const [res, setRes] = useState<CheckCaseSummary | null>(null);
+  const [ran, setRan] = useState<{ icds: string[]; department: string | null } | null>(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const sheetRef = useRef<HTMLDivElement>(null);
   const set = (k: keyof typeof c) => (e: { target: { value: string } }) => { setC((x) => ({ ...x, [k]: e.target.value })); setRes(null); };
   const upd = (key: string, patch: Partial<Row>) => { setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r))); setRes(null); };
 
@@ -50,16 +54,18 @@ export function BhytCheckCasePanel({ departments }: { departments: Dept[] }) {
   }, [q]);
 
   const add = (row: Omit<Row, "key">) => { setRows((rs) => [...rs, { ...row, key: `${Date.now()}-${rs.length}` }]); setQ(""); setFound(null); setRes(null); };
-  const addTech = (t: Tech) => { const eq = t.conditions?.equivs ?? []; add({ kind: "DVKT", code: eq[0]?.code ?? t.code, name: eq[0]?.name || t.name, unit_price: eq[0]?.price_bhyt ?? t.price_bhyt, quantity: 1, equivs: eq, pay: t.pay_conditions ?? [] }); };
-  const addDrug = (d: Drug) => add({ kind: "THUOC", code: d.code, name: d.brands[0] ?? d.active, route: d.routes[0]?.route && d.routes[0].route !== "—" ? d.routes[0].route : null, quantity: 1, brands: d.brands.length ? d.brands : [d.active], routes: d.routes, star: d.star });
-  const addVtyt = (v: TenderSummary) => add({ kind: "VTYT", code: v.code, name: v.name ?? v.code, unit_price: v.price_bh ?? v.price, pay_ratio: v.pay_ratio, quantity: 1 });
+  const addTech = (t: Tech) => { const eq = t.conditions?.equivs ?? []; add({ kind: "DVKT", code: eq[0]?.code ?? t.code, name: eq[0]?.name || t.name, unit_price: eq[0]?.price_bhyt ?? t.price_bhyt, quantity: 1, equivs: eq, pay: t.pay_conditions ?? [], tech: t as LookupTechLite }); };
+  const addDrug = (d: Drug) => add({ kind: "THUOC", code: d.code, name: d.brands[0] ?? d.active, route: d.routes[0]?.route && d.routes[0].route !== "—" ? d.routes[0].route : null, quantity: 1, brands: d.brands.length ? d.brands : [d.active], routes: d.routes, star: d.star, drug: d as unknown as LookupDrugLite });
+  // VTYT thanh toán riêng đi kèm kỹ thuật (từ phiếu): thêm thẳng vào ca, không phải tìm lại.
+  const addCompanion = (v: CompanionVtyt, dvktCode: string) => { if (rows.some((x) => x.kind === "VTYT" && x.code === v.code)) return; add({ kind: "VTYT", code: v.code, name: v.name ?? v.code, unit_price: v.price_bh, quantity: 1, vtyt: { code: v.code, name: v.name, status: v.status, valid_to: v.valid_to, payment_rule: v.payment_rule, price_bh: v.price_bh, price: v.price_bh, pay_ratio: null, dvkt_codes: [dvktCode], ma_hieu_lines: [], valid_from: null, brand_codes: null, supplier: null, unit: null, tender_decision: null, tender_package: null, payment_cap: null, payment_cap_unit: null, facility_code: null, dvkt_count: 0 } }); };
+  const addVtyt = (v: TenderSummary) => add({ kind: "VTYT", code: v.code, name: v.name ?? v.code, unit_price: v.price_bh ?? v.price, pay_ratio: v.pay_ratio, quantity: 1, vtyt: v });
 
   async function run() {
     setErr(""); setRes(null);
     if (!rows.length) { setErr("Chọn ít nhất một dịch vụ kỹ thuật hoặc thuốc."); return; }
     if (!c.icd_main.trim()) { setErr("Nhập mã ICD chính (ví dụ E11 hoặc I10)."); return; }
     const input: CheckCaseInput = {
-      items: rows.map(({ key: _k, equivs: _e, brands: _b, routes: _r, star: _s, pay: _p, open: _o, ...it }) => it),
+      items: rows.map(({ key: _k, equivs: _e, brands: _b, routes: _r, star: _s, pay: _p, vtyt: _v, tech: _t, drug: _d, open: _o, ...it }) => it),
       icd_main: c.icd_main, icd_other: c.icd_other || null, order_date: c.order_date || null, department: c.department || null, visit_type: c.visit_type || null,
       birth_date: c.birth_date || null, age_years: num(c.age_years), gender: c.gender || null, card_no: c.card_no.trim() || null, kcb_object_code: c.kcb_object_code.trim() || null,
       benefit_rate: num(c.benefit_rate), admit_date: c.admit_date || null, discharge_date: c.discharge_date || null, weight_kg: num(c.weight_kg),
@@ -71,6 +77,8 @@ export function BhytCheckCasePanel({ departments }: { departments: Dept[] }) {
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "Không kiểm được ca này.");
       setRes(j);
+      setRan({ icds: [input.icd_main, ...String(input.icd_other ?? "").split(/[;,\s]+/)].map((x) => x.trim().toUpperCase()).filter(Boolean), department: input.department ?? null });
+      setTimeout(() => sheetRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
     } catch (e: any) { setErr(e.message); }
     setBusy(false);
   }
@@ -83,15 +91,27 @@ export function BhytCheckCasePanel({ departments }: { departments: Dept[] }) {
     pass: res.rules.filter((r) => r.status === "PASS"),
   } : null;
   const hintsAll = groups ? [...new Set(groups.input.flatMap((r) => r.hint))] : [];
+  // Phiếu từng dòng: điều kiện của dòng + ICD, khoa của ca + kết quả quy tắc rà soát gắn đúng mã dòng.
+  const kaseReady = !!(res && ran);
+  const sheets = rows.map((r) => {
+    const item: SheetItem = r.kind === "DVKT" ? (r.tech ? techToSheet(r.tech, r.code) : { kind: "DVKT", code: r.code, name: r.name ?? r.code, pay_conditions: r.pay })
+      : r.kind === "THUOC" ? (r.drug ? drugToSheet(r.drug, r.route, r.name ?? undefined) : { kind: "THUOC", code: r.code, name: r.name ?? r.code })
+      : { kind: "VTYT", code: r.code, name: r.name ?? r.code, tender: r.vtyt ?? null };
+    if (!res || !ran) return { r, sheet: buildPaySheet(item) };
+    const findings: SheetCaseFinding[] = res.rules.filter((x) => x.status === "FAIL").flatMap((x) => x.findings.filter((f) => f.code.toUpperCase() === r.code.toUpperCase()).map((f) => ({ rule_code: x.code, label: x.label, description: f.description, guide: x.guide })));
+    return { r, sheet: buildPaySheet(item, { icds: ran.icds, department: ran.department, itemCodes: rows.map((x) => x.code), findings }) };
+  });
+  const sheetFail = sheets.filter((x) => x.sheet.verdict === "FAIL").length;
+  const sheetUnknown = sheets.filter((x) => x.sheet.verdict === "UNKNOWN").length;
 
   return (
     <section className="panel">
-      <div className="panel-head"><h2>Kiểm một ca</h2></div>
+      <div className="panel-head"><h2>Kiểm điều kiện thanh toán BHYT</h2></div>
       <div className="panel-body bhyt-case">
-        <p className="scope-note">Chọn dịch vụ kỹ thuật hoặc thuốc và nhập ICD chính là kiểm được. Các ô khác không bắt buộc: nhập thêm ô nào thì kiểm được thêm quy tắc cần ô đó. Ca được chạy qua <strong>cùng bộ quy tắc với Rà soát</strong>, bỏ các quy tắc đang tắt ở Cấu hình. Kết quả chỉ để cảnh báo, không ghi vào sổ rà soát.</p>
+        <p className="scope-note">Gõ tên hoặc mã dịch vụ kỹ thuật, thuốc, vật tư: mỗi mục hiện ngay điều kiện để BHYT thanh toán. Nhập thêm ICD (và khoa nếu có) rồi bấm <strong>Kiểm ca này</strong> để biết ca có được thanh toán không, thiếu gì và cần làm gì. Dùng <strong>cùng bộ quy tắc với Rà soát</strong>; kết quả chỉ để cảnh báo, không ghi vào sổ.</p>
 
-        <h3>1. Dịch vụ, thuốc của ca</h3>
-        <label className="search-box"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Gõ mã hoặc tên dịch vụ kỹ thuật, thuốc, vật tư để thêm…" aria-label="Thêm dịch vụ hoặc thuốc" /></label>
+        <h3>1. Dịch vụ, thuốc, vật tư</h3>
+        <label className="search-box"><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Gõ mã hoặc tên dịch vụ kỹ thuật, thuốc, vật tư…" aria-label="Tìm dịch vụ, thuốc, vật tư" /></label>
         {searching ? <p className="tiny" role="status">Đang tìm…</p> : null}
         {found && q.trim().length >= 2 ? (
           <div className="bhyt-case-pick" role="listbox" aria-label="Kết quả để thêm">
@@ -131,9 +151,21 @@ export function BhytCheckCasePanel({ departments }: { departments: Dept[] }) {
               </tr>
             ))}</tbody>
           </table></div>
-        ) : <p className="tiny muted">Chưa có dòng nào. Có thể thêm nhiều dịch vụ, thuốc cùng ca để kiểm cả các quy tắc trùng lặp, không thanh toán đồng thời.</p>}
+        ) : <p className="tiny muted">Chưa có mục nào. Thêm được nhiều dịch vụ, thuốc, vật tư cùng ca để kiểm cả quy tắc đi kèm, không thanh toán đồng thời.</p>}
+        {sheets.length ? (
+          <div className="bhyt-case-sheets" ref={sheetRef} aria-live="polite">
+            {kaseReady && res ? (
+              <div className={`alert ${sheetFail || res.verdict === "FAIL" ? "error" : !sheetUnknown && res.verdict === "PASS" ? "success" : "warning"}`}>
+                <strong>{sheetFail ? `${sheetFail}/${sheets.length} mục chưa đủ điều kiện thanh toán.` : sheetUnknown ? `Chưa kiểm được đủ ${sheetUnknown}/${sheets.length} mục.` : res.verdict === "PASS" ? "Các mục đủ điều kiện theo dữ liệu đã nhập." : "Chưa thấy mục nào thiếu điều kiện."}</strong>{" "}
+                {res.unknown ? `Còn ${res.unknown} quy tắc chưa kiểm được${hintsAll.length ? `; nhập thêm ${hintsAll.map((h) => h.charAt(0).toLowerCase() + h.slice(1)).join(", ")} để kiểm tiếp` : ""}.` : ""}
+              </div>
+            ) : null}
+            {sheets.map(({ r, sheet }) => <PaySheetCard key={r.key} sheet={sheet} sub={`Số lượng ${r.quantity ?? 1} · đơn giá ${money(r.unit_price)}`} open={kaseReady ? sheet.verdict !== "OK" : sheets.length === 1} onAddCompanion={(v) => addCompanion(v, r.code)} />)}
+            {!kaseReady ? <p className="tiny muted">Phiếu đang ghi điều kiện chung. Nhập ICD ở mục 2 và bấm Kiểm ca này để phiếu kết luận theo ca.</p> : null}
+          </div>
+        ) : null}
 
-        <h3>2. Thông tin ca</h3>
+        <h3>2. Chẩn đoán và thông tin ca</h3>
         <div className="form-grid bhyt-case-grid">
           <label><span>ICD chính *</span><input value={c.icd_main} onChange={set("icd_main")} placeholder="Ví dụ E11" aria-required="true" /></label>
           <label><span>ICD kèm theo</span><input value={c.icd_other} onChange={set("icd_other")} placeholder="Cách nhau bằng dấu ; (ví dụ I10;N18.3)" /></label>
@@ -160,32 +192,16 @@ export function BhytCheckCasePanel({ departments }: { departments: Dept[] }) {
         <div className="bhyt-case-run"><button type="button" className="button primary" disabled={busy} onClick={run}>{busy ? "Đang kiểm…" : "Kiểm ca này"}</button></div>
         {err ? <div className="alert error" role="alert">{err}</div> : null}
 
-        {res && groups ? (
-          <div className="bhyt-case-result" aria-live="polite">
-            <div className={`alert ${res.verdict === "FAIL" ? "error" : res.verdict === "PASS" ? "success" : "warning"}`}>
-              <strong>{res.verdict === "FAIL" ? `Không đạt ${res.fail} quy tắc.` : res.verdict === "PASS" ? "Đạt mọi quy tắc đã kiểm được." : "Chưa thấy sai ở các quy tắc đã kiểm."}</strong>{" "}
-              {res.unknown ? `Còn ${res.unknown} quy tắc chưa kiểm được${hintsAll.length ? `; nhập thêm ${hintsAll.join(", ").toLowerCase()} để kiểm tiếp` : ""}.` : ""}
-            </div>
-            <div className="tc-kpis bhyt-case-kpis">
-              <div className="tc-kpi"><span>Không đạt</span><strong>{res.fail}</strong></div>
-              <div className="tc-kpi"><span>Đạt</span><strong>{res.pass}</strong></div>
-              <div className="tc-kpi"><span>Chưa kiểm được</span><strong>{res.unknown}</strong></div>
-              <div className="tc-kpi"><span>Quy tắc đang tắt</span><strong>{res.disabled}</strong></div>
-            </div>
-
-            <h3>Điều kiện thanh toán riêng của từng dòng</h3>
-            <div className="table-wrap"><table>
-              <thead><tr><th>STT</th><th>Dịch vụ / thuốc</th><th>Điều kiện theo văn bản</th></tr></thead>
-              <tbody>{rows.map((r, i) => <tr key={r.key}><td>{i + 1}</td><td>{r.name}<span className="subline">{r.code}</span></td><td>{r.kind === "DVKT" ? <DvktPayDetail items={r.pay} /> : r.kind === "THUOC" ? <DrugPayDetail hits={(r.routes ?? []).find((x) => x.route === r.route)?.hits ?? r.routes?.[0]?.hits ?? []} star={r.star} /> : "Vật tư y tế: thanh toán theo danh mục và giá trúng thầu; đối chiếu ở cột quy tắc bên dưới."}</td></tr>)}</tbody>
-            </table></div>
-
+        {res && groups && ran ? (
+          <details className="bhyt-case-result bhyt-case-group">
+            <summary>Chi tiết theo từng quy tắc rà soát: {res.fail} không đạt, {res.pass} đạt, {res.unknown} chưa kiểm được</summary>
             {groups.fail.length ? <RuleTable title={`Không đạt (${groups.fail.length})`} rules={groups.fail} kind="fail" /> : null}
             {groups.input.length ? <RuleTable title={`${NEED_LABEL.INPUT} (${groups.input.length})`} rules={groups.input} kind="input" /> : null}
-            {groups.catalog.length ? <details className="bhyt-case-group"><summary>{NEED_LABEL.CATALOG} ({groups.catalog.length})</summary><RuleTable rules={groups.catalog} kind="catalog" /></details> : null}
-            {groups.file.length ? <details className="bhyt-case-group"><summary>{NEED_LABEL.FILE} ({groups.file.length})</summary><RuleTable rules={groups.file} kind="catalog" /></details> : null}
-            {groups.pass.length ? <details className="bhyt-case-group"><summary>Đạt ({groups.pass.length})</summary><RuleTable rules={groups.pass} kind="pass" /></details> : null}
-            <p className="tiny muted">Cùng bộ quy tắc với Rà soát chi phí; {res.not_applicable} quy tắc không áp dụng cho ca này, {res.disabled} quy tắc đang tắt ở Cấu hình nên không tính. Kết quả chỉ để cảnh báo, không kết luận xuất toán.</p>
-          </div>
+            {groups.catalog.length ? <RuleTable title={`${NEED_LABEL.CATALOG} (${groups.catalog.length})`} rules={groups.catalog} kind="catalog" /> : null}
+            {groups.file.length ? <RuleTable title={`${NEED_LABEL.FILE} (${groups.file.length})`} rules={groups.file} kind="catalog" /> : null}
+            {groups.pass.length ? <RuleTable title={`Đạt (${groups.pass.length})`} rules={groups.pass} kind="pass" /> : null}
+            <p className="tiny muted">{res.not_applicable} quy tắc không áp dụng cho ca này, {res.disabled} quy tắc đang tắt ở Cấu hình nên không tính. Kết quả chỉ để cảnh báo, không kết luận xuất toán.</p>
+          </details>
         ) : null}
       </div>
     </section>
@@ -193,20 +209,21 @@ export function BhytCheckCasePanel({ departments }: { departments: Dept[] }) {
 }
 
 function RuleTable({ title, rules, kind }: { title?: string; rules: CheckRuleResult[]; kind: "fail" | "input" | "catalog" | "pass" }) {
+  const col3 = kind === "fail" ? "Vì sao" : kind === "input" ? "Cần nhập thêm" : kind === "pass" ? "Kết quả" : "Lý do";
   return (
     <>
       {title ? <h3>{title}</h3> : null}
       <div className="table-wrap"><table className="bhyt-case-rules">
-        <thead><tr><th>STT</th><th>Quy tắc</th><th>{kind === "fail" ? "Vì sao" : kind === "input" ? "Cần nhập thêm" : kind === "pass" ? "Kết quả" : "Lý do"}</th>{kind === "fail" ? <th>Cần làm</th> : null}</tr></thead>
+        <thead><tr><th>STT</th><th>Quy tắc</th><th>{col3}</th>{kind === "fail" ? <th>Cần làm</th> : null}</tr></thead>
         <tbody>{rules.map((r, i) => (
           <tr key={r.code}>
-            <td>{i + 1}</td>
-            <td>{r.label}<span className="subline">{r.code}</span></td>
-            <td>{kind === "fail" ? r.findings.map((f, j) => <span key={j} className="bhyt-case-why">{f.item ? <strong>{f.item}: </strong> : null}{f.description}</span>)
+            <td data-label="STT">{i + 1}</td>
+            <td data-label="Quy tắc">{r.label}<span className="subline">{r.code}</span></td>
+            <td data-label={col3}>{kind === "fail" ? r.findings.map((f, j) => <span key={j} className="bhyt-case-why">{f.item ? <strong>{f.item}: </strong> : null}{f.description}</span>)
               : kind === "input" ? <><strong>{r.hint.join(", ")}</strong><span className="subline">{r.reasons.join(" ")}</span></>
               : kind === "pass" ? <span className="status-badge success">Đạt</span>
               : <span className="subline">{r.reasons.join(" ") || "—"}</span>}</td>
-            {kind === "fail" ? <td><span className="subline">{r.guide || "—"}</span></td> : null}
+            {kind === "fail" ? <td data-label="Cần làm"><span className="subline">{r.guide || "—"}</span></td> : null}
           </tr>
         ))}</tbody>
       </table></div>

@@ -5,7 +5,7 @@ type Stats = { valid: number; duplicate_key: number; bad_format: number; bad_dat
 type Facilities = { dominant: string | null; normalized: { from: string; to: string; rows: number }[]; codes: { code: string; rows: number }[] };
 type Preview = { count: number; stats: Stats; facilities: Facilities };
 
-// Danh mục VTYT trúng thầu của tổ chức (bảng bhyt_vtyt_catalog): nhập file Excel có xem trước, tra cứu ở "Tra cứu nhanh" và chi tiết ca.
+// Danh mục VTYT trúng thầu của tổ chức (bảng bhyt_vtyt_catalog): nhập file Excel có xem trước, tra cứu ở tab Tra cứu và chi tiết ca.
 export function BhytVtytCatalogPanel() {
   const [counts, setCounts] = useState<{ total: number; active: number; expired: number } | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);

@@ -4,7 +4,7 @@ import { overCapacityPaidRate } from "./bhyt-reference-rules";
 
 const L = (item_name: string): ReviewLine => ({ case_ref: "A", item_code: "X", item_name, order_date: "2026-03-02", department: null, icd: null, quantity: 1, unit_price: 100000, amount: 100000, ordering_staff: null, performing_staff: null });
 
-// TT 35/2016 Điều 4d K6 (sửa bởi TT 39/2024 K4 Điều 1): phần vượt công suất vẫn được thanh toán theo tỷ lệ.
+// TT 35/2016 Điều 4đ K6 (sửa bởi TT 39/2024 K4 Điều 1): phần vượt công suất vẫn được thanh toán theo tỷ lệ.
 describe("tỷ lệ thanh toán phần vượt công suất CĐHA", () => {
   it("MRI 97%, CT ≤32 dãy 95%, siêu âm 55%, X-quang 85%", () => {
     expect(overCapacityPaidRate(L("Chụp cộng hưởng từ sọ não"))).toBe(0.97);

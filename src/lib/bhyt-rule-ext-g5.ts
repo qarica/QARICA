@@ -12,7 +12,7 @@ const QD3556_NOTE = "Nội dung diễn giải trường đọc từ file bảng 
 const TT24_2026 = "TT 24/2026/TT-BYT ngày 30/6/2026 (Bộ Y tế) — https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/24-byt.signed.pdf";
 
 const HD2026 = "Hỏi đáp nghiệp vụ BHYT năm 2026 của BHXH Việt Nam (tài liệu nghiệp vụ, không phải văn bản quy phạm)";
-const TT39_4D = "TT 39/2024/TT-BYT (khoản 4 Điều 1 sửa TT 35/2016/TT-BYT, Điều 4d)";
+const TT39_4D = "TT 39/2024/TT-BYT (khoản 4 Điều 1 sửa TT 35/2016/TT-BYT, Điều 4đ)";
 const LUAT_BHYT = "Luật BHYT, văn bản hợp nhất 40/VBHN-VPQH";
 
 export const LEGAL_EXT: Record<string, LegalBasis[]> = {
@@ -73,8 +73,8 @@ export const LEGAL_EXT: Record<string, LegalBasis[]> = {
     { kind: "DATA_STANDARD", verification: "PARTIAL", source: QD3556, clause: "Bảng 1: MA_NOI_DI (ghi khi chuyển tuyến, hoặc khám lại theo giấy hẹn khoản 6 Điều 6 TT 30/2020, hoặc lĩnh thuốc tại TYT xã); GIAY_CHUYEN_TUYEN (số phiếu chuyển hoặc số phiếu hẹn khám lại)", effective_from: "2026-11-18", note: "Mã MA_DOITUONG_KCB '1.3' (chuyển đến) lấy từ QĐ 3276/QĐ-BYT chưa đọc bản gốc trong đợt này; hai trường có thể hợp lệ ở trường hợp khác 1.3 nên nhánh 'có phiếu nhưng không phải 1.3' chỉ là đối chiếu. " + QD3556_NOTE },
   ],
   REF_EQUIP_OVER_CAPACITY: [
-    { kind: "LAW", verification: "ORIGINAL_READ", source: TT39_4D, clause: "Điều 4d khoản 6 (số ca tối đa theo quý = định mức/8 × giờ làm việc × ngày làm việc trong quý × số máy × 120%; phần vượt thanh toán theo giá không gồm tiền lương: siêu âm 55%, X-quang thường/số hóa 85%, CT đến 32 dãy 95%, MRI 97%); khoản 7 (chỉ áp giữa BHXH và cơ sở)", effective_from: "2025-01-01", note: "Tiền rủi ro = số lượt vượt × đơn giá × phần bị bỏ (45%/15%/5%/3%). Ngưỡng ngày là cấu hình máy của cơ sở; văn bản tính theo quý nên số ca vượt ngày chỉ là ước tính. Hỏi đáp nghiệp vụ BHYT 2026 Câu 67 trích cùng nội dung." },
-    { kind: "GUIDANCE", verification: "ORIGINAL_READ", source: HD2026, clause: "Câu 67", effective_from: "2026-01-01", note: "Trích khoản 6 Điều 4d TT 35/2016 sửa bởi TT 39/2024." },
+    { kind: "LAW", verification: "ORIGINAL_READ", source: TT39_4D, clause: "Điều 4đ khoản 6 (số ca tối đa theo quý = định mức/8 × giờ làm việc × ngày làm việc trong quý × số máy × 120%; phần vượt thanh toán theo giá không gồm tiền lương: siêu âm 55%, X-quang thường/số hóa 85%, CT đến 32 dãy 95%, MRI 97%); khoản 7 (chỉ áp giữa BHXH và cơ sở)", effective_from: "2025-01-01", note: "Tiền rủi ro = số lượt vượt × đơn giá × phần bị bỏ (45%/15%/5%/3%). Ngưỡng ngày là cấu hình máy của cơ sở; văn bản tính theo quý nên số ca vượt ngày chỉ là ước tính. Hỏi đáp nghiệp vụ BHYT 2026 Câu 67 trích cùng nội dung." },
+    { kind: "GUIDANCE", verification: "ORIGINAL_READ", source: HD2026, clause: "Câu 67", effective_from: "2026-01-01", note: "Trích khoản 6 Điều 4đ TT 35/2016 sửa bởi TT 39/2024." },
   ],
   REF_EQUIP_NO_DEVICE: [
     { kind: "GUIDANCE", verification: "ORIGINAL_READ", source: HD2026, clause: "Câu 42, 43", effective_from: "2026-01-01", note: "BHXH đối chiếu mã máy với Mẫu 06/DM; thiết bị khai sai thì trả lại danh mục để sửa. NĐ 188/2025 Điều 26, 34, 35 không có khoản từ chối thanh toán vì thiếu mã máy. Chỉ cảnh báo, không tính tiền." },

@@ -62,7 +62,7 @@ export function runNoticeChecks(lines: ReviewLine[], rec?: EvidenceRecorder): Fi
       // Chỉ ghép khi cùng ngày y lệnh; khác ngày/thiếu ngày không kết luận (có thể là lần phẫu thuật khác).
       const s = g.find((x) => isSinus(x) && sameDay(x, p));
       if (s) out.push(mk(p, "SINUS_SURGERY_WITH_NASAL_POLYP", "MEDIUM",
-        `Có PTNS mở xoang (${s.item_code}) cùng ngày; polyp lấy trong xoang là một phần quy trình mở xoang. Chỉ tính thêm khi polyp mũi là tổn thương độc lập, có ghi nhận riêng (VBHN 17 Điều 4 khoản 4a, Điều 4d khoản 2).`));
+        `Có PTNS mở xoang (${s.item_code}) cùng ngày; polyp lấy trong xoang là một phần quy trình mở xoang. Chỉ tính thêm khi polyp mũi là tổn thương độc lập, có ghi nhận riêng (VBHN 17 Điều 4 khoản 4a, Điều 4đ khoản 2).`));
     }
     // Lấy nút biểu bì ống tai ngoài + nội soi TMH cùng lượt (CV 4861 mục 7a; CV 4262 mục 2.5; DV.KH.0003/DV.CN.0003).
     for (const e of g.filter(isEntEndo)) {

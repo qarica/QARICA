@@ -6,9 +6,12 @@ import { dm3Match, isRobotSurgery } from "@/lib/bhyt-payment-condition-rules";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 import { summarizeTender } from "@/lib/bhyt-vtyt-tender";
 import { CATALOG_SELECT, catalogToTenderItem } from "@/lib/bhyt-vtyt-catalog";
+import { loadTechniqueIcd } from "@/lib/technique-icd-server";
+import { loadCompanionVtyt } from "@/lib/bhyt-vtyt-companions-server";
 import { drugLookup, matchDvktPayConditions, searchDrugPayConditions } from "@/lib/bhyt-pay-conditions";
 import { toDvktPayView } from "@/lib/bhyt-pay-conditions-meta";
 import { attachDrugIcd } from "@/lib/bhyt-drug-catalog-server";
+import { icdHintsForDrug, icdHintsForTech } from "@/lib/bhyt-icd-guidance";
 
 // Tra cứu nhanh, CHỈ ĐỌC (bhyt_review.view): không ghi dữ liệu nghiệp vụ nào. Một ô tìm duy nhất, tìm đồng thời trong
 // danh mục kỹ thuật (khoa nào được duyệt), quy tắc ICD và các ca đã ghi trong sổ.
@@ -65,6 +68,10 @@ export async function GET(request: Request) {
   const eqPriceOf = new Map<string, number | null>(((eqPrice.data ?? []) as any[]).map((r) => [String(r.code), r.price_bhyt === null ? null : Number(r.price_bhyt)] as [string, number | null]));
   const requiredSet = new Set(((eqRequired.data ?? []) as any[]).map((r) => String(r.code)));
   const credentials = (credCount as any).count ?? 0;
+  // Phiếu điều kiện: danh sách ICD chỉ định / chống chỉ định (cùng nguồn với Danh mục kỹ thuật) và VTYT thanh toán riêng đi kèm.
+  const techList = (techRes.data ?? []) as any[];
+  const icdOf = await loadTechniqueIcd(ctx.admin, org, techList.map((t) => ({ key: t.id, codes: (equivOf.get(String(t.code)) ?? []).map((e) => e.code), names: [String(t.name), ...(equivOf.get(String(t.code)) ?? []).map((e) => e.name ?? "")] })), new Map(techList.map((t) => [t.id, String(t.code)])));
+  const companionsOf = await loadCompanionVtyt(ctx.admin, org, techList.map((t) => ({ key: t.id, codes: [String(t.code), ...(equivOf.get(String(t.code)) ?? []).map((e) => e.code)] })), vnToday());
   for (const t of (techRes.data ?? []) as any[]) {
     const own = ((approvals.data ?? []) as any[]).filter((a) => a.technique_id === t.id);
     const equivs = (equivOf.get(String(t.code)) ?? []).map((e) => ({ ...e, price_bhyt: eqPriceOf.get(e.code) ?? null, needs_device: requiredSet.has(e.code) }));
@@ -76,7 +83,8 @@ export async function GET(request: Request) {
     const priceMin = eqPrices.length ? eqPrices[0] : (price.get(t.id) ?? null);
     const priceMax = eqPrices.length > 1 ? eqPrices[eqPrices.length - 1] : null;
     techniques.push({ code: t.code, name: t.name, group_name: t.group_name, price_bhyt: priceMin, price_bhyt_max: priceMax, approved: own.filter((a) => a.status === "APPROVED").map((a) => deptName.get(a.department_id) ?? "—").sort(), proposed: own.filter((a) => a.status === "PROPOSED").map((a) => deptName.get(a.department_id) ?? "—").sort(),
-      pay_conditions: toDvktPayView(matchDvktPayConditions([t.name, ...equivs.map((e) => e.name)], t.code)),
+      ...(() => { const pc = toDvktPayView(matchDvktPayConditions([t.name, ...equivs.map((e) => e.name)], t.code)); return { pay_conditions: pc, icd_hints: icdHintsForTech([t.name, ...equivs.map((e) => e.name)], pc) }; })(),
+      icd_allow: (icdOf.get(t.id)?.allow ?? []).map((r) => ({ icd: r.icd, note: r.note })), icd_deny: (icdOf.get(t.id)?.deny ?? []).map((r) => ({ icd: r.icd, note: r.note })), companions: companionsOf.get(t.id) ?? [],
       conditions: { dm3: dm3Match(t.name), robot: isRobotSurgery(t.name), equivs, icd_allow: ruleRows.filter((r) => r.rule_type === "ALLOW").length, icd_deny: ruleRows.filter((r) => r.rule_type === "DENY").length, credentials } });
   }
   // Tra ngược theo mã ICD (vd I10, I21.0): DVKT nào có quy tắc chỉ định / chống chỉ định khớp mã này.
@@ -96,7 +104,8 @@ export async function GET(request: Request) {
   // Thuốc: điều kiện thanh toán theo ghi chú danh mục thuốc BHYT + quy tắc ICD theo tên thuốc (cùng bộ quy tắc ICD của bệnh viện).
   const drugIcd = await attachDrugIcd(ctx.admin, org, drugLookup((drugRes.data ?? []) as any[], q));
   if (drugIcd.error) return NextResponse.json({ error: drugIcd.error }, { status: 400 });
-  const drugs = drugIcd.data;
+  // ICD gợi ý kèm điều kiện thanh toán (file của phòng trong Drive BHYT_EXCEL): theo mã thuốc, số thứ tự TT 20 hoặc tên hoạt chất.
+  const drugs = drugIcd.data.map((d) => ({ ...d, icd_hints: icdHintsForDrug(d, d.routes.flatMap((r) => r.hits.filter((h) => h.list === "TT20").map((h) => h.stt))) }));
   // Hoạt chất chưa có trong danh mục của cơ sở: vẫn tra được ghi chú trong danh mục thuốc BHYT.
   const drug_conditions = drugs.length ? [] : searchDrugPayConditions(q);
   const today = vnToday();

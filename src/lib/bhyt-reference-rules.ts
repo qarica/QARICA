@@ -46,7 +46,7 @@ export const REFERENCE_RULE_GUIDE: Record<string, { title: string; todo: string 
   REF_EQUIP_UNKNOWN_DEVICE: { title: REFERENCE_RULE_CODES.REF_EQUIP_UNKNOWN_DEVICE, todo: "Mã máy không thuộc danh mục thiết bị đã đăng ký (trường MA_MAY, QĐ 3176/QĐ-BYT); sửa mã máy hoặc bổ sung danh mục thiết bị. Chỉ cảnh báo, không tính tiền: NĐ 188/2025/NĐ-CP Điều 26, 34, 35 không có khoản từ chối thanh toán vì sai/thiếu mã máy; Hỏi đáp nghiệp vụ BHYT 2026 của BHXH Việt Nam Câu 42, 43 chỉ nêu đối chiếu mã máy với Mẫu 06/DM và trả lại danh mục để sửa." },
   REF_EQUIP_NO_DEVICE: { title: REFERENCE_RULE_CODES.REF_EQUIP_NO_DEVICE, todo: "Dịch vụ xét nghiệm/chẩn đoán hình ảnh phải có mã máy thực hiện (trường MA_MAY, QĐ 3176/QĐ-BYT); bổ sung mã máy trên HIS. Chỉ cảnh báo, không tính tiền: đây là lỗi dữ liệu; NĐ 188/2025/NĐ-CP Điều 26, 34, 35 không có khoản từ chối thanh toán vì thiếu mã máy (Hỏi đáp nghiệp vụ BHYT 2026 Câu 42, 43)." },
   REF_EQUIP_INSPECTION_EXPIRED: { title: REFERENCE_RULE_CODES.REF_EQUIP_INSPECTION_EXPIRED, todo: "Máy hết hạn kiểm định tại ngày thực hiện: kiểm tra biên bản kiểm định/hiệu chuẩn. Chỉ cảnh báo, không tính tiền: Hỏi đáp nghiệp vụ BHYT 2026 của BHXH Việt Nam Câu 42 ghi thiết bị chưa/hết hạn kiểm định thì BHXH trả lại Mẫu 06/DM để cơ sở sửa, không nêu từ chối toàn bộ chi phí dòng." },
-  REF_EQUIP_OVER_CAPACITY: { title: REFERENCE_RULE_CODES.REF_EQUIP_OVER_CAPACITY, todo: "Số lượt trong ngày vượt công suất tối đa khai cho máy; rà log máy và số lượt thực tế. Căn cứ: khoản 6 Điều 4d TT 35/2016/TT-BYT, sửa đổi tại khoản 4 Điều 1 TT 39/2024/TT-BYT (Hỏi đáp nghiệp vụ BHYT 2026 Câu 67): số ca tối đa tính theo QUÝ (định mức/8 × giờ làm việc × ngày làm việc × số máy × 120%); phần vượt VẪN được thanh toán theo giá không gồm tiền lương: siêu âm 55%, X-quang thường/số hóa 85%, CT đến 32 dãy 95%, MRI 97%. Tiền ước tính = số lượt vượt × đơn giá × phần bị bỏ (45%, 15%, 5%, 3%); loại máy khác không tính tiền. Khoản 7 cùng Điều: chỉ áp giữa BHXH và cơ sở, không tính vào phần người bệnh cùng chi trả." },
+  REF_EQUIP_OVER_CAPACITY: { title: REFERENCE_RULE_CODES.REF_EQUIP_OVER_CAPACITY, todo: "Số lượt trong ngày vượt công suất tối đa khai cho máy; rà log máy và số lượt thực tế. Căn cứ: khoản 6 Điều 4đ TT 35/2016/TT-BYT, sửa đổi tại khoản 4 Điều 1 TT 39/2024/TT-BYT (Hỏi đáp nghiệp vụ BHYT 2026 Câu 67): số ca tối đa tính theo QUÝ (định mức/8 × giờ làm việc × ngày làm việc × số máy × 120%); phần vượt VẪN được thanh toán theo giá không gồm tiền lương: siêu âm 55%, X-quang thường/số hóa 85%, CT đến 32 dãy 95%, MRI 97%. Tiền ước tính = số lượt vượt × đơn giá × phần bị bỏ (45%, 15%, 5%, 3%); loại máy khác không tính tiền. Khoản 7 cùng Điều: chỉ áp giữa BHXH và cơ sở, không tính vào phần người bệnh cùng chi trả." },
   REF_STAFF_UNKNOWN: { title: REFERENCE_RULE_CODES.REF_STAFF_UNKNOWN, todo: "Mã nhân viên y tế không có trong danh mục nhân viên đã nạp vào QARICA; cập nhật danh mục hoặc sửa mã trên HIS. Chỉ cảnh báo, không tính tiền: BHXH đối chiếu với Danh mục nhân lực KCB BHYT Mẫu 02/DM gửi lên hệ thống (Hỏi đáp nghiệp vụ BHYT 2026 Câu 76), không phải danh mục nội bộ; thiếu bản ghi trong QARICA chưa có nghĩa là không có trong Mẫu 02/DM." },
   REF_STAFF_LICENSE_EXPIRED: { title: REFERENCE_RULE_CODES.REF_STAFF_LICENSE_EXPIRED, todo: "Chứng chỉ hành nghề hết hạn tại ngày thực hiện: kiểm tra gia hạn/giấy phép hành nghề; không đủ điều kiện thì giảm trừ chi phí người đó thực hiện." },
   REF_STAFF_OTHER_SITE: { title: REFERENCE_RULE_CODES.REF_STAFF_OTHER_SITE, todo: "Điều 36 Luật KCB 15/2023/QH15 cho phép đăng ký tại nhiều cơ sở nếu không trùng thời gian hành nghề. Trùng ngày đăng ký không chứng minh trùng giờ thực tế; đối chiếu lịch đăng ký, bảng phân công và chấm công." },
@@ -60,7 +60,7 @@ export const REFERENCE_RULE_GUIDE: Record<string, { title: string; todo: string 
 };
 
 const norm = (l: ReviewLine) => normHeader(l.item_name ?? "");
-/** Tỷ lệ giá được thanh toán cho số ca vượt định mức CĐHA (khoản 6 Điều 4d TT 35/2016, sửa tại khoản 4 Điều 1 TT 39/2024). null = không thuộc 5 nhóm. */
+/** Tỷ lệ giá được thanh toán cho số ca vượt định mức CĐHA (khoản 6 Điều 4đ TT 35/2016, sửa tại khoản 4 Điều 1 TT 39/2024). null = không thuộc 5 nhóm. */
 export function overCapacityPaidRate(l: ReviewLine): number | null {
   const k = norm(l);
   if (/cong huong tu|\bmri\b/.test(k)) return 0.97;
@@ -223,12 +223,12 @@ export function runReferenceChecks(lines: ReviewLine[], ref: ReferenceContext, r
     }
     for (const [k, c] of perDay) {
       const e = (equip.get(k.split("|")[0]) ?? [])[0]; if (!e) continue; const max = Number(e.attrs?.max_per_day); if (!(c.qty > max)) continue;
-      // Khoản 6 Điều 4d TT 35/2016 (sửa tại khoản 4 Điều 1 TT 39/2024): phần vượt vẫn thanh toán theo tỷ lệ giá; chỉ phần bị bỏ (tiền lương) mới là tiền rủi ro.
+      // Khoản 6 Điều 4đ TT 35/2016 (sửa tại khoản 4 Điều 1 TT 39/2024): phần vượt vẫn thanh toán theo tỷ lệ giá; chỉ phần bị bỏ (tiền lương) mới là tiền rủi ro.
       const over = c.qty - max; const rate = overCapacityPaidRate(c.last); const unit = unitAmountOf(c.last);
-      // Bộ quy tắc v2.1: định mức tính theo QUÝ (TT 39/2024 Điều 4d K6) — cảnh báo theo ngày chỉ để tham khảo, không tính tiền;
+      // Bộ quy tắc v2.1: định mức tính theo QUÝ (TT 39/2024 Điều 4đ K6) — cảnh báo theo ngày chỉ để tham khảo, không tính tiền;
       // tiền chỉ tính trên số lượt vượt định mức quý khi cơ sở đã khai max_per_quarter cho máy (xem vòng theo quý bên dưới).
       void rate; void unit; const amount = null;
-      out.push(mk(c.last, "REF_EQUIP_OVER_CAPACITY", "MEDIUM", `Máy ${k.split("|")[0]} thực hiện ${c.qty} lượt ngày ${k.split("|")[1]}, vượt công suất ${max} lượt/ngày (${over} lượt vượt). ${rate === null ? "Loại dịch vụ không thuộc 5 nhóm CĐHA có tỷ lệ thanh toán phần vượt; không tính tiền." : `Phần vượt vẫn được thanh toán ${Math.round(rate * 100)}% giá (khoản 6 Điều 4d TT 35/2016 sửa bởi TT 39/2024); tiền ước tính là phần ${Math.round((1 - rate) * 100)}% bị bỏ.`} Văn bản tính số ca tối đa theo quý; ngưỡng ngày là cấu hình của cơ sở.`, amount));
+      out.push(mk(c.last, "REF_EQUIP_OVER_CAPACITY", "MEDIUM", `Máy ${k.split("|")[0]} thực hiện ${c.qty} lượt ngày ${k.split("|")[1]}, vượt công suất ${max} lượt/ngày (${over} lượt vượt). ${rate === null ? "Loại dịch vụ không thuộc 5 nhóm CĐHA có tỷ lệ thanh toán phần vượt; không tính tiền." : `Phần vượt vẫn được thanh toán ${Math.round(rate * 100)}% giá (khoản 6 Điều 4đ TT 35/2016 sửa bởi TT 39/2024); tiền ước tính là phần ${Math.round((1 - rate) * 100)}% bị bỏ.`} Văn bản tính số ca tối đa theo quý; ngưỡng ngày là cấu hình của cơ sở.`, amount));
     }
   }
 

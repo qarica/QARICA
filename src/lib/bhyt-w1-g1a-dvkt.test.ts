@@ -3,7 +3,7 @@ import { runDvktChecks } from "./bhyt-dvkt-rules";
 import { runNoticeChecks } from "./bhyt-notice-rules";
 import { EvidenceRecorder } from "./bhyt-rule-evidence";
 
-// W1-g1a: đối chiếu VBHN 17/VBHN-BYT (DM1 mục 4, 7; DM2 mục 46, 103–109; Điều 4d khoản 2, 4, 11) với quy tắc DVKT/CĐHA/PTTT.
+// W1-g1a: đối chiếu VBHN 17/VBHN-BYT (DM1 mục 4, 7; DM2 mục 46, 103–109; Điều 4đ khoản 2, 4, 11) với quy tắc DVKT/CĐHA/PTTT.
 const L = (name: string, o: object = {}) => ({ case_ref: "LK1", patient_code: "BN1", department: null, icd: null, item_code: name.slice(0, 8), item_name: name, quantity: 1, unit_price: 100, amount: 100, order_date: "2026-03-01", ...o });
 const run = (l: object[], rec?: EvidenceRecorder) => runDvktChecks(l as never, rec);
 const only = (l: object[], code: string) => run(l).filter((f) => f.rule_code === code);
@@ -54,11 +54,11 @@ describe("cặp dịch vụ: chỉ cặp đã đối chiếu bản gốc mới c
     expect(f[0].amount_at_risk).toBeNull();
     expect(f[0].description).toContain("CHƯA đối chiếu được văn bản gốc");
   });
-  it("gây mê nội soi đại tràng: Điều 4d khoản 11 cho phép tính riêng → chỉ cảnh báo, không tiền, có nhắc ngoại lệ", () => {
+  it("gây mê nội soi đại tràng: Điều 4đ khoản 11 cho phép tính riêng → chỉ cảnh báo, không tiền, có nhắc ngoại lệ", () => {
     const f = only([L("Nội soi đại tràng toàn bộ", { item_code: "A", amount: 500 }), L("Gây mê nội soi đại tràng", { item_code: "B", amount: 300 })], "DVKT_PAIR_COLON_ENDOSCOPY_WITH_GENERAL_ANESTHESIA");
     expect(f).toHaveLength(1);
     expect(f[0].amount_at_risk).toBeNull();
-    expect(f[0].description).toContain("Điều 4d khoản 11");
+    expect(f[0].description).toContain("Điều 4đ khoản 11");
   });
 });
 
@@ -73,7 +73,7 @@ describe("mốc 1 lần/ngày (monitoring sản khoa, hút dẫn lưu màng ph�
   });
 });
 
-describe("Điều 4d khoản 4 điểm d: thay băng vết mổ 15–30 cm khi mổ lấy thai tối đa 3 lần", () => {
+describe("Điều 4đ khoản 4 điểm d: thay băng vết mổ 15–30 cm khi mổ lấy thai tối đa 3 lần", () => {
   const lt = L("Phẫu thuật lấy thai", { item_code: "LT" });
   const code = "DVKT_CESAREAN_DRESSING_OVER_3";
   it("4 lần dịch vụ trên 15 đến 30 cm: báo, có tiền phần vượt", () => {
@@ -126,7 +126,7 @@ describe("CDHA/PTTT chưa có căn cứ gốc: không tiền", () => {
     expect(f).toHaveLength(1);
     expect(f[0].amount_at_risk).toBeNull();
   });
-  it("nhiều phẫu thuật cùng ngày: không tiền (Điều 4d khoản 2 cần kíp/quy trình)", () => {
+  it("nhiều phẫu thuật cùng ngày: không tiền (Điều 4đ khoản 2 cần kíp/quy trình)", () => {
     const f = only([L("Phẫu thuật cắt túi mật", { item_code: "A", group_code: "8", pay_ratio: 100, amount: 900 }), L("Phẫu thuật thoát vị bẹn", { item_code: "B", group_code: "8", pay_ratio: 100, amount: 500 })], "PTTT_MULTI_PROCEDURE_RATIO");
     for (const x of f) expect(x.amount_at_risk).toBeNull();
   });
