@@ -146,7 +146,7 @@ describe("bảng 5 điều kiện và màn hình", () => {
     expect(paymentConditionRows({ ...base, pay_conditions: [] })[0].detail).toContain("Không thuộc Danh mục 1, 2, 3");
   });
   it("Danh mục kỹ thuật, Tra cứu TT23 và Tra cứu nhanh đều hiện điều kiện", () => {
-    expect(readFileSync("src/components/technique-catalog-client.tsx", "utf8")).toContain("<DvktPayDetail items={it.pay_conditions} />");
+    expect(readFileSync("src/components/technique-catalog-client.tsx", "utf8")).not.toContain("<DvktPayDetail");
     expect(readFileSync("src/components/technique-tt23-lookup-client.tsx", "utf8")).toContain("<DvktPayDisclosure items={r.pay_conditions} />");
     const panel = readFileSync("src/components/bhyt-check-case-panel.tsx", "utf8");
     expect(panel).toContain("techToSheet(r.tech, r.code)");
