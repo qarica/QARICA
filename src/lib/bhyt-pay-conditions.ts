@@ -157,8 +157,13 @@ export type DrugLookupItem = { code: string; active: string; brands: string[]; h
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 /** Gộp các dòng danh mục thuốc theo hoạt chất, lọc theo chữ gõ vào (mã, hoạt chất, tên thuốc, tên trên HIS). */
 export function drugLookup(rows: DrugCatalogRow[], q: string, limit = 8): DrugLookupItem[] {
+  if (norm(q).length < 3) return [];
+  return drugCatalogList(rows, q).slice(0, limit);
+}
+
+/** Cả danh mục thuốc của cơ sở gộp theo hoạt chất (chữ rỗng = tất cả), xếp theo tên hoạt chất. Dùng cho màn Danh mục thuốc. */
+export function drugCatalogList(rows: DrugCatalogRow[], q = ""): DrugLookupItem[] {
   const needle = norm(q);
-  if (needle.length < 3) return [];
   const by = new Map<string, DrugLookupItem & { routeSet: Set<string> }>();
   for (const r of rows) {
     const variants = (Array.isArray(r.attrs?.variants) ? r.attrs!.variants : []) as Record<string, unknown>[];
@@ -166,7 +171,7 @@ export function drugLookup(rows: DrugCatalogRow[], q: string, limit = 8): DrugLo
     for (const v of vs) {
       const active = str(v.active_ingredient) || str(r.name);
       const fields = [str(r.code), active, str(r.name), str(v.name), str(v.his_name), str(v.his_code), str(v.bhyt_code)];
-      if (!fields.some((f) => f && norm(f).includes(needle))) continue;
+      if (needle && !fields.some((f) => f && norm(f).includes(needle))) continue;
       const key = drugKey(active) || norm(active);
       const cur = by.get(key) ?? { code: str(v.bhyt_code) || str(r.code), active, brands: [], his_names: [], routes: [], star: false, routeSet: new Set<string>() };
       if (str(v.name) && !cur.brands.includes(str(v.name))) cur.brands.push(str(v.name));
@@ -176,7 +181,7 @@ export function drugLookup(rows: DrugCatalogRow[], q: string, limit = 8): DrugLo
       by.set(key, cur);
     }
   }
-  return [...by.values()].slice(0, limit).map(({ routeSet, ...d }) => {
+  return [...by.values()].sort((a, b) => a.active.localeCompare(b.active, "vi")).map(({ routeSet, ...d }) => {
     const ydct = /^05/.test(d.code);
     const routes = [...routeSet].map((route) => ({ route: route || "—", hits: matchDrugPayConditions(d.active, route || null, ydct ? "YDCT" : "TT20") }));
     return { ...d, routes };

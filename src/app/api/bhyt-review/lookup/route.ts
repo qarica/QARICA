@@ -8,6 +8,7 @@ import { summarizeTender } from "@/lib/bhyt-vtyt-tender";
 import { CATALOG_SELECT, catalogToTenderItem } from "@/lib/bhyt-vtyt-catalog";
 import { drugLookup, matchDvktPayConditions, searchDrugPayConditions } from "@/lib/bhyt-pay-conditions";
 import { toDvktPayView } from "@/lib/bhyt-pay-conditions-meta";
+import { attachDrugIcd } from "@/lib/bhyt-drug-catalog-server";
 
 // Tra cứu nhanh, CHỈ ĐỌC (bhyt_review.view): không ghi dữ liệu nghiệp vụ nào. Một ô tìm duy nhất, tìm đồng thời trong
 // danh mục kỹ thuật (khoa nào được duyệt), quy tắc ICD và các ca đã ghi trong sổ.
@@ -93,16 +94,9 @@ export async function GET(request: Request) {
   const byPerson = findings.filter((f) => String(f.patient_code ?? "").toLowerCase() === q.toLowerCase() || String(f.case_ref).toLowerCase() === q.toLowerCase());
   if (byPerson.length) await bhytAudit(ctx.admin, ctx.user.id, org, "BHYT_REVIEW_LOOKUP", null, { query: q, matches: byPerson.length }, "Tra cứu ca theo mã người bệnh/mã ca (chỉ đọc).");
   // Thuốc: điều kiện thanh toán theo ghi chú danh mục thuốc BHYT + quy tắc ICD theo tên thuốc (cùng bộ quy tắc ICD của bệnh viện).
-  const drugsFound = drugLookup((drugRes.data ?? []) as any[], q);
-  const drugNameKeys = [...new Set(drugsFound.flatMap((d) => [d.active, ...d.brands, ...d.his_names]).map((n) => nameKey(n)).filter((k) => k.length >= 3))];
-  const drugRuleRes = drugNameKeys.length ? await ctx.admin.from("bhyt_review_rules").select("item_name,item_name_key,rule_type,icd_prefix,note").eq("organization_id", org).in("item_name_key", drugNameKeys.slice(0, 120)).limit(2000) : { data: [] as any[], error: null };
-  if ((drugRuleRes as any).error) return NextResponse.json({ error: (drugRuleRes as any).error.message }, { status: 400 });
-  const drugs = drugsFound.map((d) => {
-    const keys = new Set([d.active, ...d.brands, ...d.his_names].map((n) => nameKey(n)));
-    const rows = ((drugRuleRes.data ?? []) as any[]).filter((r) => keys.has(String(r.item_name_key)));
-    const uniq = (list: any[]) => { const seen2 = new Set<string>(); return list.filter((r) => { const k = String(r.icd_prefix); if (seen2.has(k)) return false; seen2.add(k); return true; }).map((r) => ({ icd: String(r.icd_prefix), note: r.note ?? null })); };
-    return { ...d, icd_allow: uniq(rows.filter((r) => r.rule_type === "ALLOW")), icd_deny: uniq(rows.filter((r) => r.rule_type === "DENY")), icd_items: [...new Set(rows.map((r) => String(r.item_name)))] };
-  });
+  const drugIcd = await attachDrugIcd(ctx.admin, org, drugLookup((drugRes.data ?? []) as any[], q));
+  if (drugIcd.error) return NextResponse.json({ error: drugIcd.error }, { status: 400 });
+  const drugs = drugIcd.data;
   // Hoạt chất chưa có trong danh mục của cơ sở: vẫn tra được ghi chú trong danh mục thuốc BHYT.
   const drug_conditions = drugs.length ? [] : searchDrugPayConditions(q);
   const today = vnToday();

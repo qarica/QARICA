@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { DVKT_PAY_ITEMS } from "./bhyt-dvkt-pay-conditions.generated";
 import { DRUG_PAY_ITEMS } from "./bhyt-drug-pay-conditions.generated";
-import { drugLookup, isStarDrug, matchDrugPayConditions, matchDvktPayConditions, searchDrugPayConditions, tt23Chapter } from "./bhyt-pay-conditions";
+import { drugCatalogList, drugLookup, isStarDrug, matchDrugPayConditions, matchDvktPayConditions, searchDrugPayConditions, tt23Chapter } from "./bhyt-pay-conditions";
 import { toDvktPayView } from "./bhyt-pay-conditions-meta";
 import { paymentConditionRows } from "./bhyt-payment-condition-view";
 
@@ -133,6 +133,9 @@ describe("ghép thuốc vào ghi chú điều kiện thanh toán", () => {
     expect(r[0].routes[0].hits.map((h) => h.stt)).toEqual([463]);
     expect(drugLookup(rows, "amlor")[0].routes[0].hits).toEqual([]);
     expect(drugLookup(rows, "zz")).toEqual([]);
+    const all = drugCatalogList(rows);
+    expect(all.map((d) => d.active)).toEqual(["Albumin", "Amlodipin"]);
+    expect(all[0].routes[0].hits.length).toBe(1);
   });
 });
 
@@ -150,8 +153,20 @@ describe("bảng 5 điều kiện và màn hình", () => {
     expect(panel).toContain("<DrugPayDetail hits={r.hits} star={d.star} />");
     for (const f of ["src/app/api/technique-catalog/route.ts", "src/app/api/technique-catalog/tt23/route.ts", "src/app/api/bhyt-review/lookup/route.ts"]) expect(readFileSync(f, "utf8")).toContain("matchDvktPayConditions");
   });
+  it("tab Danh mục thuốc: danh sách, tìm kiếm, chi tiết điều kiện và ICD", () => {
+    const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
+    expect(ui).toContain('onClick={() => setTab("drugs")}>Danh mục thuốc</button>');
+    expect(ui).toContain("<BhytDrugCatalogPanel />");
+    const panel = readFileSync("src/components/bhyt-drug-catalog-panel.tsx", "utf8");
+    expect(panel).toContain("/api/bhyt-review/drugs?q=");
+    expect(panel).toContain("<th>STT</th>");
+    expect(panel).toContain("<DrugPayDetail hits={r.hits} star={d.star} />");
+    const api = readFileSync("src/app/api/bhyt-review/drugs/route.ts", "utf8");
+    expect(api).toContain('bhytApiContext("bhyt_review.view")');
+    expect(api).toContain("attachDrugIcd");
+  });
   it("trang không nạp bảng dữ liệu lớn vào trình duyệt", () => {
-    for (const f of ["src/components/pay-conditions.tsx", "src/components/bhyt-lookup-panel.tsx", "src/components/technique-catalog-client.tsx", "src/components/technique-tt23-lookup-client.tsx"]) {
+    for (const f of ["src/components/pay-conditions.tsx", "src/components/bhyt-drug-catalog-panel.tsx", "src/components/bhyt-lookup-panel.tsx", "src/components/technique-catalog-client.tsx", "src/components/technique-tt23-lookup-client.tsx"]) {
       const src = readFileSync(f, "utf8");
       expect(src).not.toMatch(/from "@\/lib\/bhyt-pay-conditions"/);
       expect(src).not.toMatch(/^import \{[^}]*\} from "@\/lib\/bhyt-(dvkt|drug)-pay-conditions\.generated"/m);

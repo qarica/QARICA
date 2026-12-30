@@ -56,7 +56,7 @@ export function BhytReferencePanel() {
       <select value={kind} onChange={(e) => { setKind(e.target.value as DataKind); setPreview(null); }} aria-label="Loại dữ liệu tham chiếu" className="tc-select">
         {DATA_KINDS.map((k) => <option key={k} value={k}>{REFERENCE_KIND_LABEL[k]} ({counts[k] ?? 0} dòng)</option>)}
       </select>
-      <p className="subline">{REFERENCE_KIND_HELP[kind]}</p>
+      <p className="subline">{REFERENCE_KIND_HELP[kind]}{kind === "DRUG_CATALOG" ? " Danh sách đã nạp và điều kiện thanh toán từng thuốc xem ở tab Danh mục thuốc." : ""}</p>
       {kind === "EQUIP_REQUIRED" ? (
         <div className="tc-actions">
           <label className="field">Hiệu lực từ <VnDateInput value={validFrom} onChange={(e) => { setValidFrom(e.target.value); setPreview(null); }} aria-label="Hiệu lực từ ngày" /></label>
