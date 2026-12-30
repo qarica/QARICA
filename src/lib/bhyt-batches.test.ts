@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { BATCH_KINDS, COUNTS_TOWARD_TOTAL, batchTitle, isPeriod } from "./bhyt-batches";
+import { importRouteSource } from "./bhyt-import-route-source";
 
 describe("lô nhập sổ rà soát BHYT", () => {
   it("tự kiểm tra không cộng vào tiền; quý/chuyên đề có cộng", () => {
@@ -23,7 +24,7 @@ describe("lô nhập sổ rà soát BHYT", () => {
     expect(batchTitle({ kind: "TOPIC", label: "Chuyên đề Q3", source_file: "a.xlsx" })).toBe("Giám định chuyên đề · Chuyên đề Q3 · a.xlsx");
   });
   it("API nhập bắt buộc lô khi ghi; số dòng nối tiếp; chống trùng theo lô", () => {
-    const imp = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
+    const imp = importRouteSource();
     expect(imp).toContain("Cần chọn loại và tạo lô nhập trước khi ghi.");
     expect(imp).toContain("source_row_no: row_no");
     expect(imp).toContain('.eq("batch_id", batchId)');

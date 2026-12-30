@@ -20,7 +20,7 @@ describe("cột mã dịch vụ/thuốc/VTYT: lấy ô không rỗng đầu tiê
   it("dòng thiếu cả mã ca lẫn mã dịch vụ vẫn bị bỏ; thông báo lỗi nêu số dòng bị bỏ", async () => {
     expect(parseReviewLines([header, ["L3", "", "", "x", "1", "1", "1", "2026-03-02", "1"]]).skipped).toBe(1);
     const { readFileSync } = await import("node:fs");
-    expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain("dòng thiếu mã ca (MA_LK) hoặc mã dịch vụ/thuốc/VTYT");
+    expect(importRouteSource()).toContain("dòng thiếu mã ca (MA_LK) hoặc mã dịch vụ/thuốc/VTYT");
   });
 });
 
@@ -36,6 +36,7 @@ describe("tên dịch vụ lấy từ ô không rỗng đầu tiên (XML3: TEN_C
 });
 
 import { runDvktChecks } from "./bhyt-dvkt-rules";
+import { importRouteSource } from "./bhyt-import-route-source";
 describe("file XML3 thật: quy tắc theo tên dịch vụ chạy được (trước đây tên rỗng nên bị bỏ qua hoàn toàn)", () => {
   it("nội soi có sinh thiết + không sinh thiết cùng cơ quan, cùng ngày → bị bắt", () => {
     const h = ["MA_LK", "MA_CP", "MA_VAT_TU", "TEN_CP", "TEN_VAT_TU", "NGAY_YL", "MA_NHOM"];

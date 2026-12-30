@@ -25,13 +25,14 @@ describe("API mã khoa", () => {
     const api = readFileSync("src/app/api/bhyt-review/department-codes/route.ts", "utf8");
     expect(api).toContain('GET() {\n  const ctx = await bhytApiContext("bhyt_review.view")');
     expect(api).toContain('PUT(request: Request) {\n  const ctx = await bhytApiContext("bhyt_review.manage")');
-    const imp = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
+    const imp = importRouteSource();
     expect(imp.match(/loadDeptCode(Map|Rows)\(/g)?.length).toBe(2);
     expect(imp).toContain("translateDeptCode(");
   });
 });
 
 import { parseFacilityDepartments, suggestDepartment } from "./bhyt-department-codes";
+import { importRouteSource } from "./bhyt-import-route-source";
 describe("Mẫu 01 hồ sơ cơ sở", () => {
   const rows = [["STT", "MA_KHOA", "TEN_KHOA", "BAN_KHAM", "GIUONG_PD", "GIUONG_TK", "GIUONG_HSTC", "GIUONG_HSCC", "TU_NGAY", "DEN_NGAY", "MA_CSKCB"],
     ["1", "K02", "Khoa Hồi sức cấp cứu", "0", "15", "15", "0", "5", "20250101", "", "79463"],

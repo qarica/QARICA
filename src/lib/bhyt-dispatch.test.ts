@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { NOTE_TEMPLATES, applyFindingFilters, validateStatusChange } from "./bhyt-review";
+import { importRouteSource } from "./bhyt-import-route-source";
 
 // Bộ lọc giả ghi lại các lệnh gọi để kiểm tra mà không cần database.
 function fakeQb() { const calls: [string, ...unknown[]][] = []; const qb: any = new Proxy({}, { get: (_, name: string) => (...a: unknown[]) => { calls.push([name, ...a]); return qb; } }); return { qb, calls }; }
@@ -42,7 +43,7 @@ describe("nguồn file tải lên", () => {
   it("UI gửi tên file; API ghi vào ca (cả file HIS lẫn file BHXH báo lỗi); bảng, CSV và tìm kiếm có cột nguồn", () => {
     const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
     expect(ui.match(/file_name/g)?.length).toBeGreaterThanOrEqual(1); expect(ui).toContain("Nguồn: ${r.source_file}");
-    const api = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
+    const api = importRouteSource();
     expect(api.match(/source_file: sourceFile/g)?.length).toBe(2);
     expect(readFileSync("src/app/api/bhyt-review/export/route.ts", "utf8")).toContain("source_file");
     expect(readFileSync("src/lib/bhyt-review.ts", "utf8")).toContain("source_file.ilike");

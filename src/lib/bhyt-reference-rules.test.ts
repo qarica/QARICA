@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { dropDisabledGaps, referenceGaps, runReferenceChecks, egfrCkdEpi2021, REFERENCE_RULE_CODES, REFERENCE_RULE_GUIDE } from "./bhyt-reference-rules";
 import { parseReferenceRows, parseGrades, parsePeriod, withManagedEquipment, loadManagedEquipment } from "./bhyt-reference-data";
+import { importRouteSource } from "./bhyt-import-route-source";
 
 let n = 0;
 const L = (name: string, o: object = {}) => ({ case_ref: "LK1", patient_code: "BN1", department: null, icd: null, item_code: `C${++n}`, item_name: name, quantity: 1, unit_price: 100, amount: 100, order_date: "2026-03-10", ...o });
@@ -115,7 +116,7 @@ describe("cấu trúc dữ liệu tham chiếu (route/UI/import)", () => {
     expect(api.match(/bhytApiContext\("bhyt_review\.manage"\)/g)?.length).toBe(3);
   });
   it("import chạy runReferenceChecks và UI gắn panel", () => {
-    expect(read("src/app/api/bhyt-review/import/route.ts")).toContain("runReferenceChecks");
+    expect(importRouteSource()).toContain("runReferenceChecks");
     expect(read("src/components/bhyt-review-client.tsx")).toContain("<BhytReferencePanel");
   });
 });

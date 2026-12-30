@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { ReviewLine } from "./bhyt-review-engine";
 import { runNoticeChecks, NOTICE_RULE_LABEL } from "./bhyt-notice-rules";
+import { importRouteSource } from "./bhyt-import-route-source";
 
 const L = (case_ref: string, item_code: string, item_name: string, order_date: string | null = "2026-03-02", extra: Partial<ReviewLine> = {}): ReviewLine => ({
   case_ref, item_code, item_name, order_date, department: null, icd: null, quantity: 1, unit_price: 100000, amount: 100000, ordering_staff: null, performing_staff: null, ...extra,
@@ -86,7 +87,7 @@ describe("quy tắc chuyên đề giám định BHYT (nhóm tính trùng/không 
   });
   it("mỗi quy tắc có nhãn và được nối vào API import", () => {
     expect(Object.keys(NOTICE_RULE_LABEL)).toHaveLength(8);
-    expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain("runNoticeChecks(normLines, evidenceRec)");
+    expect(importRouteSource()).toContain("runNoticeChecks(normLines, evidenceRec)");
     expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain("NOTICE_RULE_LABEL");
   });
 });

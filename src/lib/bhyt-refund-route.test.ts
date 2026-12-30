@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { importRouteSource } from "./bhyt-import-route-source";
 
 const route = readFileSync("src/app/api/bhyt-review/refund/route.ts", "utf8");
 const mig = readFileSync("supabase/migrations/20261218000001_bhyt_refund_decision_v1.sql", "utf8");
-const imp = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
+const imp = importRouteSource();
 
 describe("luồng duyệt xuất toán cả lô (18/12/2026)", () => {
   it("migration chỉ thêm cột mới, không sửa hay xóa dữ liệu có sẵn", () => {

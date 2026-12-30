@@ -63,7 +63,7 @@ describe("đọc file HIS ở trình duyệt", () => {
     expect(ui).toContain("tagSourceRows(sh.rows, si)"); expect(ui).toContain("chunkRows(pruneUnusedColumns(redactIdentifiers(t)))");
     expect(ui).toContain('"Content-Type": "application/json"');
     expect(ui).toContain("quá lớn so với giới hạn máy chủ"); // lỗi không phải JSON (413/504) vẫn có thông báo đọc được
-    const api = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
+    const api = importRouteSource();
     expect(api).toContain('includes("application/json")');
     expect(api).toContain("MAX_CHUNK_ROWS");
     expect(api).toContain('bhytApiContext("bhyt_review.manage")'); // ranh giới quyền không đổi
@@ -72,6 +72,7 @@ describe("đọc file HIS ở trình duyệt", () => {
 
 import { flaggedIssueType, flaggedRuleCode, parseFlaggedLines } from "./bhyt-review-engine";
 import { redactIdentifiers, trimTrailingEmptyCols } from "./bhyt-file-read";
+import { importRouteSource } from "./bhyt-import-route-source";
 describe("file BHXH nêu sai sót (giải trình)", () => {
   // Cấu trúc đúng như file thật: ghi chú phía trên, tiêu đề ở dòng 4, cột dẫn đầu lạ, mã dịch vụ XML3 để trống, họ tên/số thẻ có mặt.
   const rows: unknown[][] = [
@@ -114,7 +115,7 @@ describe("file BHXH nêu sai sót (giải trình)", () => {
   it("nối UI ↔ API: một ô chọn file, rà soát mọi sheet dòng HIS; API vẫn giữ nhánh importFlagged", () => {
     const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
     expect(ui).toContain("readHisSheets(file)"); expect(ui).toContain("redactIdentifiers("); expect(ui).toContain("planLineSheets(");
-    const api = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
+    const api = importRouteSource();
     expect(api).toContain('param("kind")'); expect(api).toContain("importFlagged(");
   });
 });

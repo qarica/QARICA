@@ -3,7 +3,7 @@ import type { DvktPayView } from "@/lib/bhyt-pay-conditions-meta";
 
 export type { DvktPayView };
 
-const label = (it: Pick<DvktPayView, "dm" | "stt">) => `Danh mục ${it.dm} mục ${it.stt}`;
+const label = (it: Pick<DvktPayView, "dm" | "stt">) => `Danh mục ${it.dm} TT 35 mục ${it.stt}`;
 
 /** Dòng tóm tắt dưới tên kỹ thuật. Không thuộc mục nào thì không hiện gì (phần Chi tiết mới ghi rõ). */
 export function DvktPaySummary({ items }: { items?: DvktPayView[] | null }) {

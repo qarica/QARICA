@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { classifyCostType } from "./bhyt-cost-type";
+import { importRouteSource } from "./bhyt-import-route-source";
 
 const lk = { supplyCodes: new Set(["n08.1"]), techniqueCodes: new Set(["03.0001.0001"]) };
 describe("tự phân loại loại chi phí theo từng dòng", () => {
@@ -27,7 +28,7 @@ describe("tự phân loại loại chi phí theo từng dòng", () => {
 describe("loại chi phí nối vào nhập file và dashboard", () => {
   const read = (p: string) => readFileSync(p, "utf8");
   it("cả hai đường nhập (file HIS và file BHXH nêu) ghi cost_type", () => {
-    const r = read("src/app/api/bhyt-review/import/route.ts");
+    const r = importRouteSource();
     expect(r.match(/cost_type: classifyCostType/g)?.length).toBe(2);
   });
   it("dashboard ưu tiên loại chi phí của dòng, rồi mới tới mặc định của lô", () => {

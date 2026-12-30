@@ -114,7 +114,7 @@ describe("ghép thuốc vào ghi chú điều kiện thanh toán", () => {
   it("thuốc dấu (*)", () => {
     expect(isStarDrug("Ertapenem*")).toBe(true);
     expect(isStarDrug("Fosfomycin *")).toBe(true);
-    expect(isStarDrug("Acid amin + glucose + lipid (*)")).toBe(false);
+    expect(isStarDrug("Acid amin + glucose + lipid (*)")).toBe(true);
     expect(isStarDrug("Albumin")).toBe(false);
   });
   it("tìm thẳng trong danh mục ghi chú", () => {

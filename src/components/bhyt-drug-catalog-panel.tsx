@@ -71,7 +71,7 @@ export function BhytDrugCatalogPanel() {
                   <td>{((res?.page ?? 1) - 1) * (res?.pageSize ?? 30) + i + 1}</td>
                   <td>{d.active}<span className="subline">{d.code}</span></td>
                   <td>{d.brands.length ? d.brands.join(", ") : "—"}<span className="subline">{d.routes.map((r) => r.route).join(", ")}</span></td>
-                  <td>{hasCond(d) ? <span className="status-badge warning">Có điều kiện</span> : <span className="status-badge muted">Không có ghi chú</span>}</td>
+                  <td>{d.routes.some((r) => r.hits.length) ? <span className="status-badge warning">Có điều kiện</span> : null}{d.star ? <span className="status-badge info">Hội chẩn (*)</span> : null}{hasCond(d) ? null : <span className="status-badge muted">Không có ghi chú</span>}</td>
                   <td>{d.icd_allow.length || d.icd_deny.length ? <span className="subline">{d.icd_allow.length} chỉ định{d.icd_deny.length ? ` · ${d.icd_deny.length} chống chỉ định` : ""}</span> : <span className="subline">Chưa có</span>}</td>
                   <td><button type="button" className="tc-expand" aria-expanded={open} onClick={() => setOpenKey(open ? "" : key)}>{open ? "Thu gọn ▴" : "Chi tiết ▾"}</button></td>
                 </tr>
