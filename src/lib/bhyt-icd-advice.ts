@@ -4,7 +4,8 @@ const uniq = (xs: string[]) => [...new Set(xs.map((x) => x.trim().toUpperCase())
 
 /** Danh sách mã gọn: tối đa `max` mã, phần còn lại ghi số lượng. */
 export function icdListText(codes: string[], max = 20): string {
-  const u = uniq(codes);
+  // Khoảng mã ghi "E10~E14" trong quy tắc thì hiển thị "E10–E14" cho dễ đọc, giống các thẻ ICD.
+  const u = uniq(codes).map((c) => c.replace(/~/g, "–"));
   return u.length > max ? `${u.slice(0, max).join(", ")} và ${u.length - max} mã khác` : u.join(", ");
 }
 

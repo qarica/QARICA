@@ -29,6 +29,7 @@ export type TechniqueItem = {
   note: string | null;
   // Tra cứu (không lưu trong bảng danh mục): mã tương đương, giá thanh toán BHYT theo NQ và giá BHYT trên HIS.
   equiv_code?: string | null;
+  needs_device?: boolean;
   equiv_count?: number;
   price_bhyt?: number | null;
   nq_price_min?: number | null;

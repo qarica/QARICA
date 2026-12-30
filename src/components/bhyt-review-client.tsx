@@ -97,7 +97,7 @@ function useDebounced<T>(value: T, ms = 300) {
   return v;
 }
 
-export function BhytReviewClient({ departments, canManage, canRespond = false, initialTab, initialQuery, initialAddRule }: { departments: Dept[]; canManage: boolean; canRespond?: boolean; initialTab?: "guidelines" | "rules" | "topics"; initialQuery?: string; initialAddRule?: { code: string; name: string } }) {
+export function BhytReviewClient({ departments, canManage, canRespond = false, initialTab, initialQuery, initialAddRule }: { departments: Dept[]; canManage: boolean; canRespond?: boolean; initialTab?: "guidelines" | "rules" | "topics" | "lookup" | "config" | "report"; initialQuery?: string; initialAddRule?: { code: string; name: string } }) {
   const [rows, setRows] = useState<Row[]>([]);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [total, setTotal] = useState(0);
@@ -124,7 +124,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false, i
   const [tab, setTab] = useState<"ledger" | "lookup" | "report" | "dashboard" | "rules" | "topics" | "guidelines" | "config">(initialTab ?? "ledger");
   // Chuyển giữa Phác đồ BYT, Quy tắc, Chuyên đề kèm sẵn từ khóa tìm (bấm mã quy tắc trong phác đồ, hoặc "Xem đầy đủ phác đồ" ở dòng cảnh báo).
   const [jump, setJump] = useState<{ tab: string; q: string; n: number }>({ tab: initialTab ?? "", q: initialQuery ?? "", n: 0 });
-  const openTab = (t: "rules" | "topics" | "guidelines", q: string) => { setJump((j) => ({ tab: t, q, n: j.n + 1 })); setTab(t); };
+  const openTab = (t: "rules" | "topics" | "guidelines" | "lookup" | "config" | "report", q: string) => { setJump((j) => ({ tab: t, q, n: j.n + 1 })); setTab(t); };
   // Bấm kết quả tìm kiếm chung khi đang ở trang này: địa chỉ đổi ?tab=&q= nhưng trang không tải lại, nên mở đúng màn ở đây.
   const firstUrl = useRef(true);
   useEffect(() => {

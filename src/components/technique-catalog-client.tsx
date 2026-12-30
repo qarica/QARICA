@@ -219,7 +219,7 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
                         <div><dt>Trên HIS (mã, tên, giá BHYT)</dt><dd>{it.his_code ? <><span className="code-pill">{it.his_code}</span>{it.his_name ? <span className="subline">{it.his_name}</span> : null}<span className="subline">Giá BHYT: {money(it.price_bhyt)}</span></> : "—"}</dd></div>
                       <div className="tc-detail-wide"><dt>Phiếu điều kiện thanh toán BHYT</dt><dd><PaySheetCard sheet={buildPaySheet({ kind: "DVKT", code: it.equiv_code || it.code, name: it.pl1_name || it.name,
                         approved: ap.filter((a) => a.status === "APPROVED").map((a) => deptName.get(a.department_id) || "Khoa"), proposed: ap.filter((a) => a.status === "PROPOSED").map((a) => deptName.get(a.department_id) || "Khoa"),
-                        price_bhyt: it.nq_price_min ?? it.price_bhyt ?? null, equivs: it.equiv_code ? [{ code: it.equiv_code, name: it.his_name ?? null, price_bhyt: it.nq_price_min ?? it.price_bhyt ?? null }] : undefined,
+                        price_bhyt: it.nq_price_min ?? it.price_bhyt ?? null, equivs: it.equiv_code ? [{ code: it.equiv_code, name: it.his_name ?? null, price_bhyt: it.nq_price_min ?? it.price_bhyt ?? null, needs_device: !!it.needs_device }] : undefined,
                         pay_conditions: it.pay_conditions, icd_allow: it.icd?.allow ?? [], icd_deny: it.icd?.deny ?? [], icd_hints: it.icd_hints ?? [], companions: it.companions ?? [] })} /></dd></div>
                       <div><dt>QTKT / phác đồ</dt><dd><QtktLinks techniqueId={it.id} canManage={canManage} /></dd></div>
                       </dl>
