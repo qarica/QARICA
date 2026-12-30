@@ -120,3 +120,4 @@ button.chip{border:0;cursor:pointer}
 @media(max-width:720px){.bhyt-guideline-row{grid-template-columns:1fr}}
 /* Kết quả hiện cho người dùng (kiểm tra cấu trúc XML, chỉ số lâm sàng): không dùng .scope-note vì giao diện UMC ẩn mọi ghi chú phụ. */
 .bhyt-result-box{background:#f4f8f8;border:1px solid #e2ebec;border-radius:10px;padding:10px 12px;color:#53646a;font-size:11px;margin-top:10px}.bhyt-result-box>summary{cursor:pointer}
+.bhyt-pay-conditions{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:4px 10px}.bhyt-pay-conditions>summary{cursor:pointer;font-weight:700;font-size:12px;padding:6px 0}.bhyt-pay-conditions td:first-child{font-weight:700;min-width:180px}.bhyt-pay-conditions td:last-child{white-space:normal;line-height:1.45}
