@@ -34,6 +34,7 @@ export type TechniqueItem = {
   nq_price_min?: number | null;
   nq_price_max?: number | null;
   nq_price_count?: number;
+  icd?: import("./technique-icd").TechniqueIcd | null;
   // Mỗi hệ thống có thể dùng mã và tên khác nhau cho cùng một DVKT: mã/tên nội bộ (HIS), tên Phụ lục 1, mã/tên Phụ lục 2 (qua ánh xạ).
   his_code?: string | null;
   his_name?: string | null;
