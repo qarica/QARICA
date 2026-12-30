@@ -65,9 +65,7 @@ describe("Phiếu điều kiện thanh toán chung", () => {
   });
 
   it("phiếu có ở mọi màn hiện điều kiện thanh toán", () => {
-    expect(readFileSync("src/components/bhyt-lookup-panel.tsx", "utf8")).toContain("<PaySheetCard");
     expect(readFileSync("src/components/bhyt-check-case-panel.tsx", "utf8")).toContain("<PaySheetCard");
-    expect(readFileSync("src/components/bhyt-drug-catalog-panel.tsx", "utf8")).toContain("<PaySheetCard");
     expect(readFileSync("src/components/technique-catalog-client.tsx", "utf8")).toContain("<PaySheetCard");
     expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain("<BhytGapsPanel");
     expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain("addEventListener(ADD_ICD_RULE_EVENT");

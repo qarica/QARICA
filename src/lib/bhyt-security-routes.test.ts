@@ -21,7 +21,6 @@ const EXPECTED: Record<string, Record<string, Perm>> = {
   "bulk/route.ts": { POST: "bhyt_review.manage" },
   "check-case/route.ts": { GET: "bhyt_review.view" },
   "dashboard/route.ts": { GET: "bhyt_review.view" },
-  "drugs/route.ts": { GET: "bhyt_review.view" },
   "gaps/route.ts": { GET: "bhyt_review.view" },
   "department-codes/route.ts": { GET: "bhyt_review.view", PUT: "bhyt_review.manage" },
   "explain-file/route.ts": { GET: "bhyt_review.view" },

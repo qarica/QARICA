@@ -2,6 +2,7 @@
 
 import { SHEET_GROUP_LABEL, SHEET_STATUS_LABEL, type CompanionVtyt, type PaySheet, type SheetCheck, type SheetStatus } from "@/lib/bhyt-pay-sheet";
 import { DrugPayDetail, DvktPayDetail, VtytPayDetail } from "./pay-conditions";
+import type { IcdHint } from "@/lib/bhyt-icd-guidance";
 
 const TONE: Record<SheetStatus, string> = { PASS: "success", FAIL: "danger", UNKNOWN: "warning", NO_BASIS: "warning", INFO: "info" };
 const VERDICT: Record<PaySheet["verdict"], { tone: string; label: string }> = {
@@ -18,12 +19,40 @@ export const askAddRule = (code: string, name: string) => {
   if (!handled) window.location.href = `/bhyt-review?tab=config&addRule=${encodeURIComponent(code)}&addName=${encodeURIComponent(name.slice(0, 200))}`;
 };
 
+/** ICD gợi ý từ file của phòng: logic kết hợp nguyên văn, chẩn đoán phù hợp, điều kiện ngoài ICD, căn cứ, văn bản đã thay, mã đã huỷ theo TT 06/2026. */
+function IcdHints({ hints }: { hints: IcdHint[] }) {
+  return (
+    <details className="pay-sheet-more" open={hints.length <= 2}>
+      <summary>ICD gợi ý và điều kiện ngoài ICD ({hints.length} nguồn)</summary>
+      <ol className="pay-sheet-hints">{hints.map((h, i) => (
+        <li key={i}>
+          <span className={`status-badge ${h.type === "DENY" ? "danger" : "info"}`}>{h.type === "DENY" ? "Chống chỉ định" : "Chỉ định"}</span>{h.scope ? <span className="subline"> {h.scope}</span> : null}
+          {h.icdText ? <span className="pay-sheet-logic"><strong>ICD: </strong>{h.icdText}</span> : null}
+          {h.indication ? <span className="pay-sheet-logic"><strong>Chẩn đoán phù hợp: </strong>{h.indication}</span> : null}
+          {h.note ? <span className="pay-sheet-logic"><strong>Điều kiện ngoài ICD: </strong>{h.note}</span> : null}
+          {h.reason ? <span className="subline">Lý do từ chối của BHXH: {h.reason}</span> : null}
+          {h.issues?.length ? <span className="pay-sheet-warn">Lưu ý mã: {h.issues.join("; ")}.</span> : null}
+          {h.usable === false ? <span className="pay-sheet-warn">Không dùng để kết luận: {h.condDiff ?? "căn cứ ghi trong file đã hết hiệu lực"}. Đối chiếu văn bản đang áp dụng.</span> : null}
+          {h.outdated?.length ? <span className="pay-sheet-warn">Căn cứ đã thay: {h.outdated.map((o) => `${o.no}${o.replacedBy ? ` (thay bằng ${o.replacedBy})` : o.status === "partial" ? " (bị thay một phần)" : " (hết hiệu lực)"}`).join("; ")}.</span> : null}
+          {h.condDiff && h.usable !== false ? <span className="pay-sheet-warn">{h.condDiff}</span> : null}
+          {h.laws?.length ? <span className="subline">Hiệu lực: {h.laws.join("; ")}.</span> : null}
+          {h.unverified?.length ? <span className="subline">Chưa đối chiếu được hiệu lực (QARICA chưa có bản gốc): {h.unverified.join("; ")}.</span> : null}
+          {h.basis ? <span className="subline">Căn cứ ghi trong file: {h.basis}</span> : null}
+          <span className="subline">Nguồn: {h.source}</span>
+        </li>
+      ))}</ol>
+      <p className="subline">ICD gợi ý do phòng tổng hợp để mã hóa và đối chiếu, không phải nguyên văn văn bản. Dấu "+" là điều kiện đồng thời, "/" là một trong các trường hợp. Phần mềm chỉ cảnh báo, không tự kết luận xuất toán.</p>
+    </details>
+  );
+}
+
 function CheckBody({ c, onAddCompanion }: { c: SheetCheck; onAddCompanion?: (v: CompanionVtyt) => void }) {
   return (
     <>
       <span className="pay-sheet-detail">{c.detail}</span>
       {c.allow?.length ? <span className="pay-sheet-pills"><span className="subline">ICD chỉ định:</span>{c.allow.map((x) => <span key={`a-${x.icd}`} className="code-pill" title={x.note ?? undefined}>{x.icd.replace("~", "–")}</span>)}</span> : null}
       {c.deny?.length ? <span className="pay-sheet-pills"><span className="subline">Chống chỉ định:</span>{c.deny.map((x) => <span key={`d-${x.icd}`} className="code-pill danger" title={x.note ?? undefined}>{x.icd.replace("~", "–")}</span>)}</span> : null}
+      {c.hints?.length ? <IcdHints hints={c.hints} /> : null}
       {c.dvktPay?.length ? <details className="pay-sheet-more"><summary>Nguyên văn điều kiện</summary><DvktPayDetail items={c.dvktPay} /></details> : null}
       {c.drugHits?.length || c.star ? <details className="pay-sheet-more"><summary>Nguyên văn điều kiện</summary><DrugPayDetail hits={c.drugHits} star={c.star} /></details> : null}
       {c.vtyt ? <details className="pay-sheet-more"><summary>Chi tiết mức thanh toán</summary><VtytPayDetail item={c.vtyt} /></details> : null}

@@ -20,14 +20,12 @@ import { RULE_LABEL } from "@/lib/bhyt-rule-labels";
 import { INPATIENT_RULE_LABEL } from "@/lib/bhyt-inpatient-rules";
 import { DVKT_RULE_CODES } from "@/lib/bhyt-dvkt-rules";
 import { detectFileKind, type FileKind } from "@/lib/bhyt-file-detect";
-import { BhytLookupPanel } from "@/components/bhyt-lookup-panel";
 import { BhytCheckCasePanel } from "@/components/bhyt-check-case-panel";
 import { ADD_ICD_RULE_EVENT } from "@/components/pay-sheet";
 import { BhytGapsPanel } from "@/components/bhyt-gaps-panel";
 import { BhytTopicsPanel } from "@/components/bhyt-topics-panel";
 import { BhytReportPanel } from "@/components/bhyt-report-panel";
 import { BhytReferencePanel } from "@/components/bhyt-reference-panel";
-import { BhytDrugCatalogPanel } from "@/components/bhyt-drug-catalog-panel";
 import { BhytVtytCatalogPanel } from "@/components/bhyt-vtyt-catalog-panel";
 import { BhytDepartmentCodesPanel } from "@/components/bhyt-department-codes-panel";
 import { BhytStaffRegistrationPanel } from "@/components/bhyt-staff-registration-panel";
@@ -123,8 +121,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false, i
   const [importLabel, setImportLabel] = useState("");
   const [importPeriod, setImportPeriod] = useState("");
   const [importObject, setImportObject] = useState("");
-  const [tab, setTab] = useState<"ledger" | "lookup" | "drugs" | "report" | "dashboard" | "rules" | "topics" | "guidelines" | "config">(initialTab ?? "ledger");
-  const [lookupMode, setLookupMode] = useState<"case" | "quick" | "gaps">("case");
+  const [tab, setTab] = useState<"ledger" | "lookup" | "report" | "dashboard" | "rules" | "topics" | "guidelines" | "config">(initialTab ?? "ledger");
   // Chuyển giữa Phác đồ BYT, Quy tắc, Chuyên đề kèm sẵn từ khóa tìm (bấm mã quy tắc trong phác đồ, hoặc "Xem đầy đủ phác đồ" ở dòng cảnh báo).
   const [jump, setJump] = useState<{ tab: string; q: string; n: number }>({ tab: initialTab ?? "", q: initialQuery ?? "", n: 0 });
   const openTab = (t: "rules" | "topics" | "guidelines", q: string) => { setJump((j) => ({ tab: t, q, n: j.n + 1 })); setTab(t); };
@@ -531,7 +528,6 @@ export function BhytReviewClient({ departments, canManage, canRespond = false, i
         {/* Luồng chính: nhận file → xem lỗi → (giải trình ở file Excel bên ngoài) → chọn đồng ý/không đồng ý xuất toán từng dòng → duyệt cả lô. */}
         <button type="button" role="tab" aria-selected={tab === "ledger"} className={tab === "ledger" ? "active" : ""} onClick={() => setTab("ledger")}>Rà soát</button>
         <button type="button" role="tab" aria-selected={tab === "lookup"} className={tab === "lookup" ? "active" : ""} onClick={() => setTab("lookup")}>Tra cứu</button>
-        <button type="button" role="tab" aria-selected={tab === "drugs"} className={tab === "drugs" ? "active" : ""} onClick={() => setTab("drugs")}>Danh mục thuốc</button>
         <button type="button" role="tab" aria-selected={tab === "dashboard" || tab === "report"} className={tab === "dashboard" || tab === "report" ? "active" : ""} onClick={() => setTab("dashboard")}>Tổng hợp cho quản lý</button>
         <button type="button" role="tab" aria-selected={tab === "rules"} className={tab === "rules" ? "active" : ""} onClick={() => setTab("rules")}>Quy tắc</button>
         <button type="button" role="tab" aria-selected={tab === "topics"} className={tab === "topics" ? "active" : ""} onClick={() => setTab("topics")}>Chuyên đề</button>
@@ -541,17 +537,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false, i
       </nav>}
       {!canManage && canRespond ? <p className="scope-note">Bạn chỉ thấy các ca phòng QLCL/BHYT đã gửi về khoa của bạn. Bấm “Trả lời” để giải trình hoặc báo đã điều chỉnh; phòng QLCL/BHYT sẽ xem xét và đóng ca.</p> : null}
       {tab === "rules" ? <BhytRulesPanel key={`r${jump.tab === "rules" ? jump.n : 0}`} canManage={canManage} editable initialQuery={jump.tab === "rules" ? jump.q : ""} onOpenGuideline={(q) => openTab("guidelines", q)} /> : null}
-      {tab === "lookup" ? (
-        <>
-          <div className="toolbar-left bhyt-lookup-mode" role="tablist" aria-label="Kiểu tra cứu">
-            <button type="button" role="tab" aria-selected={lookupMode === "case"} className={`button small ${lookupMode === "case" ? "primary" : "secondary"}`} onClick={() => setLookupMode("case")}>Kiểm một ca</button>
-            <button type="button" role="tab" aria-selected={lookupMode === "quick"} className={`button small ${lookupMode === "quick" ? "primary" : "secondary"}`} onClick={() => setLookupMode("quick")}>Tra cứu nhanh</button>
-            <button type="button" role="tab" aria-selected={lookupMode === "gaps"} className={`button small ${lookupMode === "gaps" ? "primary" : "secondary"}`} onClick={() => setLookupMode("gaps")}>Chỗ còn thiếu căn cứ</button>
-          </div>
-          {lookupMode === "case" ? <BhytCheckCasePanel departments={departments} /> : lookupMode === "quick" ? <BhytLookupPanel /> : <BhytGapsPanel canManage={canManage} />}
-        </>
-      ) : null}
-      {tab === "drugs" && !deptView ? <BhytDrugCatalogPanel /> : null}
+      {tab === "lookup" ? <BhytCheckCasePanel departments={departments} /> : null}
       {tab === "topics" && !deptView ? <BhytTopicsPanel key={`t${jump.tab === "topics" ? jump.n : 0}`} canManage={canManage} initialQuery={jump.tab === "topics" ? jump.q : ""} onOpenGuideline={(q) => openTab("guidelines", q)} /> : null}
       {tab === "guidelines" && !deptView ? <BhytGuidelineLibraryPanel key={`g${jump.tab === "guidelines" ? jump.n : 0}`} canManage={canManage} initialQuery={jump.tab === "guidelines" ? jump.q : ""} onOpenRule={(c) => openTab("rules", c)} onOpenTopic={(c) => openTab("topics", c)} /> : null}
       {tab === "dashboard" && !deptView ? <><div className="tc-kpis">{kpis.map((k) => <div className="tc-kpi" key={k.label}><span>{k.label}</span><strong>{k.value}</strong></div>)}</div><p className="tiny muted">Số chung toàn viện, không đổi theo bộ lọc. Xuất toán đã duyệt là tổng tiền các dòng “Đồng ý xuất toán” của những lô đã duyệt.</p></> : null}
@@ -604,6 +590,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false, i
                     <button type="button" className="button primary" disabled={busy} onClick={saveRules}>Lưu quy tắc</button>
                   </>
                 ) : <p className="subline">Đang tải...</p>}
+                <BhytGapsPanel canManage={canManage} />
               </details>
           </div>
         </section>

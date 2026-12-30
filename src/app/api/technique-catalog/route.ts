@@ -6,6 +6,7 @@ import { loadTechniqueIcd } from "@/lib/technique-icd-server";
 import { matchDvktPayConditions } from "@/lib/bhyt-pay-conditions";
 import { toDvktPayView } from "@/lib/bhyt-pay-conditions-meta";
 import { loadCompanionVtyt } from "@/lib/bhyt-vtyt-companions-server";
+import { icdHintsForTech } from "@/lib/bhyt-icd-guidance";
 import { vnToday } from "@/lib/bhyt-review";
 
 const PAGE_SIZE = 50;
@@ -41,7 +42,7 @@ export async function GET(request: Request) {
   const companionsOf = await loadCompanionVtyt(ctx.admin, ctx.organizationId, (data ?? []).map((i: any) => { const l = lookup.get(String(i.code).toLowerCase()); return { key: i.id, codes: [i.code, l?.equiv_code, l?.his_code].filter(Boolean).map(String) }; }), vnToday()).catch(() => new Map());
   const items = (data ?? []).map((i: any) => {
     const l = lookup.get(String(i.code).toLowerCase());
-    return { ...i, icd: icdMap.get(i.id) ?? null, companions: companionsOf.get(i.id) ?? [], pay_conditions: toDvktPayView(matchDvktPayConditions([i.name, l?.pl1_name, l?.pl2_name, l?.his_name], i.code)), equiv_code: l?.equiv_code ?? null, equiv_count: l?.equiv_count ?? 0, price_bhyt: l?.price_bhyt ?? null, nq_price_min: l?.nq_price_min ?? null, nq_price_max: l?.nq_price_max ?? null, nq_price_count: l?.nq_price_count ?? 0, his_code: l?.his_code ?? null, his_name: l?.his_name ?? null, pl1_name: l?.pl1_name ?? null, pl2_code: l?.pl2_code ?? null, pl2_name: l?.pl2_name ?? null, pl2_count: l?.pl2_count ?? 0 };
+    return { ...i, icd: icdMap.get(i.id) ?? null, companions: companionsOf.get(i.id) ?? [], ...(() => { const pc = toDvktPayView(matchDvktPayConditions([i.name, l?.pl1_name, l?.pl2_name, l?.his_name], i.code)); return { pay_conditions: pc, icd_hints: icdHintsForTech([i.name, l?.pl1_name, l?.pl2_name, l?.his_name], pc) }; })(), equiv_code: l?.equiv_code ?? null, equiv_count: l?.equiv_count ?? 0, price_bhyt: l?.price_bhyt ?? null, nq_price_min: l?.nq_price_min ?? null, nq_price_max: l?.nq_price_max ?? null, nq_price_count: l?.nq_price_count ?? 0, his_code: l?.his_code ?? null, his_name: l?.his_name ?? null, pl1_name: l?.pl1_name ?? null, pl2_code: l?.pl2_code ?? null, pl2_name: l?.pl2_name ?? null, pl2_count: l?.pl2_count ?? 0 };
   });
   return NextResponse.json({ ok: true, items, approvals: approvalsRes.data ?? [], total: count ?? 0, page, pageSize: PAGE_SIZE });
 }

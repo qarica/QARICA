@@ -39,6 +39,8 @@ export type TechniqueItem = {
   pay_conditions?: import("./bhyt-pay-conditions-meta").DvktPayView[];
   /** VTYT thanh toán riêng đi kèm (danh mục thầu của bệnh viện ghi mã kỹ thuật). */
   companions?: import("./bhyt-pay-sheet").CompanionVtyt[];
+  /** ICD gợi ý kèm điều kiện thanh toán từ file của phòng (Drive BHYT_EXCEL). */
+  icd_hints?: import("./bhyt-icd-guidance").IcdHint[];
   // Mỗi hệ thống có thể dùng mã và tên khác nhau cho cùng một DVKT: mã/tên nội bộ (HIS), tên Phụ lục 1, mã/tên Phụ lục 2 (qua ánh xạ).
   his_code?: string | null;
   his_name?: string | null;

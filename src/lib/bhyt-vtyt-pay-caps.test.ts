@@ -26,7 +26,7 @@ describe("điều kiện thanh toán VTYT", () => {
     expect(rules).not.toMatch(/const STENT_PAY_CAPS/);
     const sheet = readFileSync(new URL("../components/pay-sheet.tsx", import.meta.url), "utf8");
     expect(sheet).toContain("<VtytPayDetail item={c.vtyt} />");
-    const look = readFileSync(new URL("../components/bhyt-lookup-panel.tsx", import.meta.url), "utf8");
-    expect(look).toContain("buildPaySheet(vtytToSheet(v))");
+    const look = readFileSync(new URL("../components/bhyt-check-case-panel.tsx", import.meta.url), "utf8");
+    expect(look).toContain('{ kind: "VTYT", code: r.code, name: r.name ?? r.code, tender: r.vtyt ?? null }');
   });
 });

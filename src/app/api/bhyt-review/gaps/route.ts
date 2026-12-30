@@ -8,6 +8,8 @@ import { drugCatalogList } from "@/lib/bhyt-pay-conditions";
 import { attachDrugIcd } from "@/lib/bhyt-drug-catalog-server";
 import { loadTechniqueIcd } from "@/lib/technique-icd-server";
 import { tenderStatus } from "@/lib/bhyt-vtyt-tender";
+import { icdHintsForDrug, icdHintsForTech } from "@/lib/bhyt-icd-guidance";
+import { matchDvktPayConditions } from "@/lib/bhyt-pay-conditions";
 
 const PAGE_SIZE = 50;
 
@@ -46,7 +48,10 @@ export async function GET(request: Request) {
     const covered = (t: any) => {
       const k = codeKey(String(t.code));
       if (ruleCodes.has(k) || ruleKeys.has(nameKey(String(t.name ?? "")))) return true;
-      return (hisOf.get(k) ?? []).some((h) => ruleCodes.has(codeKey(h.code)) || ruleKeys.has(nameKey(h.name)));
+      if ((hisOf.get(k) ?? []).some((h) => ruleCodes.has(codeKey(h.code)) || ruleKeys.has(nameKey(h.name)))) return true;
+      // ICD gợi ý trong file của phòng (còn dùng được) cũng là căn cứ.
+      const names = [t.name, ...(hisOf.get(k) ?? []).map((h) => h.name)];
+      return icdHintsForTech(names, matchDvktPayConditions(names, t.code)).some((h) => h.usable && h.icd.length);
     };
     const usedLines = (t: any) => seen.get(codeKey(String(t.code))) ?? (hisOf.get(codeKey(String(t.code))) ?? []).reduce((s, h) => s + (seen.get(codeKey(h.code)) ?? 0), 0);
     const classRank = (c: string | null) => (/ph[aẫ]u thu[aậ]t|^P/i.test(c ?? "") ? 0 : /th[uủ] thu[aậ]t|^T/i.test(c ?? "") ? 1 : 2);
@@ -67,7 +72,7 @@ export async function GET(request: Request) {
     const withCond = drugCatalogList(drugRows as any[], "").filter((d) => d.star || d.routes.some((r) => r.hits.length));
     const drugIcd = await attachDrugIcd(ctx.admin, org, withCond);
     if (drugIcd.error) throw new Error(drugIcd.error);
-    const drugs = drugIcd.data.filter((d) => !d.icd_allow.length && !d.icd_deny.length)
+    const drugs = drugIcd.data.filter((d) => !d.icd_allow.length && !d.icd_deny.length && !icdHintsForDrug(d, d.routes.flatMap((r) => r.hits.filter((h) => h.list === "TT20").map((h) => h.stt))).some((h) => h.usable))
       .map((d) => ({ code: d.code, active: d.active, brands: d.brands, star: d.star, conditions: d.routes.reduce((s, r) => s + r.hits.length, 0) }));
 
     // (3) VTYT thầu còn hiệu lực chưa gắn mã kỹ thuật nào: không biết đi kèm kỹ thuật nào để kiểm "thanh toán riêng".

@@ -94,10 +94,10 @@ describe("Kiểm một ca: dùng chung bộ máy với Rà soát, chỉ đọc, 
     expect(route).not.toMatch(/\.(insert|update|upsert|delete)\(|bhytAudit\(/);
     expect(route).toContain("!off.has(code)");
   });
-  it("màn Tra cứu có Kiểm một ca, mặc định mở, bảng có STT", () => {
+  it("màn Tra cứu chỉ còn một màn Kiểm điều kiện thanh toán, bảng có STT", () => {
     const client = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
     const panel = readFileSync("src/components/bhyt-check-case-panel.tsx", "utf8");
-    expect(client).toContain('useState<"case" | "quick" | "gaps">("case")');
+    expect(client).toContain('{tab === "lookup" ? <BhytCheckCasePanel departments={departments} /> : null}');
     expect(client).toContain("<BhytCheckCasePanel departments={departments} />");
     expect(panel).toContain("/api/bhyt-review/check-case?c=");
     expect((panel.match(/<th>STT<\/th>/g) ?? []).length).toBeGreaterThanOrEqual(2);
