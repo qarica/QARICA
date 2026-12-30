@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { ISSUE_LABEL, STATUS_LABEL, type FindingStatus, type IssueType } from "@/lib/bhyt-review";
-import { TENDER_STATUS_LABEL, type TenderSummary } from "@/lib/bhyt-vtyt-tender";
-import { PAY_TONE_LABEL as TONE_LABEL, paymentConditionRows, type PaymentConditionTech } from "@/lib/bhyt-payment-condition-view";
-import { DrugPayDetail, DvktPayDetail, VtytPayDetail } from "./pay-conditions";
+import type { TenderSummary } from "@/lib/bhyt-vtyt-tender";
+import type { PaymentConditionTech } from "@/lib/bhyt-payment-condition-view";
+import { PaySheetCard } from "./pay-sheet";
+import { buildPaySheet, drugToSheet, techToSheet, vtytToSheet, type IcdPat as SheetIcdPat, type CompanionVtyt } from "@/lib/bhyt-pay-sheet";
 import type { DvktPayView, DrugPayHit } from "@/lib/bhyt-pay-conditions-meta";
 import type { DrugPayItem } from "@/lib/bhyt-drug-pay-conditions.generated";
 
-type Tech = PaymentConditionTech & { pay_conditions?: DvktPayView[] };
+type Tech = PaymentConditionTech & { pay_conditions?: DvktPayView[]; icd_allow?: SheetIcdPat[]; icd_deny?: SheetIcdPat[]; companions?: CompanionVtyt[] };
 type IcdPat = { icd: string; note: string | null };
 type DrugRow = { code: string; active: string; brands: string[]; his_names: string[]; routes: { route: string; hits: DrugPayHit[] }[]; star: boolean; icd_allow: IcdPat[]; icd_deny: IcdPat[]; icd_items: string[] };
 type IcdHit = { code: string; allow: RuleRow[]; deny: RuleRow[] };
@@ -42,6 +43,7 @@ export function BhytLookupPanel() {
     return () => clearTimeout(t);
   }, [q]);
 
+  const total = res ? res.techniques.length + (res.drugs?.length ?? 0) + (res.drug_conditions?.length ?? 0) + (res.vtyt?.length ?? 0) : 0;
   const empty = res && !res.techniques.length && !res.rules.length && !res.findings.length && !(res.vtyt?.length) && !(res.drugs?.length) && !(res.drug_conditions?.length) && !(res.icd && (res.icd.allow.length || res.icd.deny.length));
   return (
     <section className="panel">
@@ -52,24 +54,15 @@ export function BhytLookupPanel() {
         {busy ? <p className="tiny" role="status">Đang tra cứu…</p> : null}
         {err ? <div className="alert error">{err}</div> : null}
         {empty ? <div className="empty-state compact">Không tìm thấy kết quả cho “{res?.techniques.length === 0 ? q.trim() : q}”.</div> : null}
-        {res?.techniques.length ? (
+        {res && (res.techniques.length || res.drugs?.length || res.drug_conditions?.length || res.vtyt?.length) ? (
           <>
-            <h3>Danh mục kỹ thuật</h3>
-            <div className="table-wrap"><table>
-              <thead><tr><th>Mã</th><th>Tên kỹ thuật</th><th>Khoa được thực hiện</th><th>Giá BHYT (NQ)</th></tr></thead>
-              <tbody>{res.techniques.map((t) => <tr key={t.code}><td>{t.code}</td><td>{t.name}<span className="subline">{t.group_name ?? ""}</span></td><td>{t.approved.length ? t.approved.join(", ") : <span className="text-danger">Chưa khoa nào được duyệt</span>}{t.proposed.length ? <span className="subline">Đề xuất, chưa duyệt: {t.proposed.join(", ")}</span> : null}</td><td>{t.price_bhyt_max ? <>{money(t.price_bhyt)} đến {money(t.price_bhyt_max)}<span className="subline">Tùy mã tương đương, xem điều kiện 3</span></> : money(t.price_bhyt)}</td></tr>)}</tbody>
-            </table></div>
-            {res.techniques.map((t) => (
-              <details key={`dk-${t.code}`} className="bhyt-pay-conditions" open={res.techniques.length === 1}>
-                <summary>5 điều kiện thanh toán BHYT: {t.code} {t.name}</summary>
-                <div className="table-wrap"><table className="bhyt-pay-table" data-ui-keep="">
-                  <thead><tr><th>Điều kiện</th><th>Trạng thái</th></tr></thead>
-                  <tbody>{paymentConditionRows(t).map((r) => <tr key={r.title}><td className="bhyt-pay-cond"><strong>{r.title.replace(/^\d+\.\s*/, "")}</strong><span className="bhyt-pay-detail">{r.detail}</span></td><td><span className={`status-badge ${r.tone === "neutral" ? "muted" : r.tone}`}>{TONE_LABEL[r.tone]}</span></td></tr>)}</tbody>
-                </table></div>
-                <div className="bhyt-pay-dm"><strong>Điều kiện thanh toán theo Danh mục 1, 2</strong><DvktPayDetail items={t.pay_conditions} /></div>
-              </details>
-            ))}
-            <p className="subline">Căn cứ: TT 35/2016/TT-BYT Điều 3 (đã sửa bởi TT 39/2024/TT-BYT). Bảng dựng từ dữ liệu đã nạp vào QARICA, chỉ để tra cứu, không kết luận xuất toán.</p>
+            <h3>Phiếu điều kiện thanh toán BHYT</h3>
+            <p className="subline">Mỗi phiếu trả lời: dòng này BHYT có trả không, cần đáp ứng gì, không đạt thì làm gì. Để kiểm theo một ca cụ thể (ICD, khoa, các dòng đi kèm), dùng Kiểm một ca.</p>
+            {res.techniques.map((t) => <PaySheetCard key={`t-${t.code}`} sheet={buildPaySheet(techToSheet(t))} sub={`${t.group_name ?? ""}${t.price_bhyt_max ? ` · giá ${money(t.price_bhyt)} đến ${money(t.price_bhyt_max)}` : t.price_bhyt !== null ? ` · giá ${money(t.price_bhyt)}` : ""}`} open={total === 1} />)}
+            {(res.drugs ?? []).map((d) => <PaySheetCard key={`d-${d.code}-${d.active}`} sheet={buildPaySheet(drugToSheet(d))} sub={d.brands.length ? `Tên thuốc: ${d.brands.join(", ")}` : undefined} open={total === 1} />)}
+            {(res.drug_conditions ?? []).map((c) => <PaySheetCard key={`c-${c.list}-${c.stt}-${c.route}`} sheet={buildPaySheet({ kind: "THUOC", code: `${c.list === "TT20" ? "TT 20/2022" : "YHCT"} STT ${c.stt}`, name: c.name, in_catalog: false, hits: [{ ...c, route_note: null }], star: /\*\s*$/.test(c.name) })} sub={c.route} open={total === 1} />)}
+            {(res.vtyt ?? []).map((v, i) => <PaySheetCard key={`v-${v.code}-${v.valid_from}-${i}`} sheet={buildPaySheet(vtytToSheet(v))} sub={`${v.supplier ?? ""}${v.tender_decision ? ` · ${v.tender_decision}` : ""}`} open={total === 1} />)}
+            <p className="subline">Căn cứ: TT 35/2016/TT-BYT (sửa bởi TT 39/2024), TT 20/2022/TT-BYT (sửa bởi TT 37/2024, TT 01/2025), TT 04/2017/TT-BYT (sửa bởi TT 24/2025), bộ quy tắc ICD và danh mục của bệnh viện. Chỉ để tra cứu, không kết luận xuất toán.</p>
           </>
         ) : null}
         {res?.icd && (res.icd.allow.length || res.icd.deny.length) ? (
@@ -80,55 +73,6 @@ export function BhytLookupPanel() {
               <tbody>{[...res.icd.allow, ...res.icd.deny].map((r, i) => <tr key={`icd-${i}`}><td>{r.item_name ?? r.item_code}{r.item_code && r.item_name ? <span className="subline">{r.item_code}</span> : null}</td><td><span className={`status-badge ${r.rule_type === "DENY" ? "danger" : "success"}`}>{r.rule_type === "DENY" ? "Chống chỉ định" : "Chỉ định"}</span></td><td>{r.icd_prefix}</td><td>{[r.basis, r.note].filter(Boolean).join(" · ") || "—"}</td></tr>)}</tbody>
             </table></div>
             <p className="subline">Mã {res.icd.code} khớp với {res.icd.allow.length} dịch vụ được chỉ định và {res.icd.deny.length} dịch vụ chống chỉ định trong bộ quy tắc ICD của bệnh viện (hiện tối đa 60 dòng mỗi loại).</p>
-          </>
-        ) : null}
-        {res?.drugs?.length ? (
-          <>
-            <h3>Thuốc trong danh mục của bệnh viện</h3>
-            <div className="table-wrap"><table className="bhyt-drug-table">
-              <thead><tr><th>STT</th><th>Thuốc</th><th>Điều kiện thanh toán BHYT</th><th>ICD theo quy tắc của bệnh viện</th></tr></thead>
-              <tbody>{res.drugs.map((d, i) => (
-                <tr key={`${d.code}-${d.active}`}>
-                  <td>{i + 1}</td>
-                  <td>{d.active}<span className="subline">{d.code}</span>{d.brands.length ? <span className="subline">Tên thuốc: {d.brands.join(", ")}</span> : null}</td>
-                  <td>{d.routes.map((r) => <div key={r.route} className="bhyt-drug-route">{d.routes.length > 1 ? <span className="subline">Đường dùng {r.route}</span> : null}<DrugPayDetail hits={r.hits} star={d.star} /></div>)}</td>
-                  <td>{d.icd_allow.length || d.icd_deny.length ? (
-                    <div className="tc-icd">
-                      {d.icd_allow.length ? <div className="tc-icd-group"><span className="status-badge success">Chỉ định ({d.icd_allow.length})</span><ul className="tc-icd-list tc-icd-list--codes">{d.icd_allow.map((x) => <li key={x.icd}><span className="code-pill" title={x.note ?? undefined}>{x.icd.replace("~", "–")}</span></li>)}</ul></div> : null}
-                      {d.icd_deny.length ? <div className="tc-icd-group"><span className="status-badge danger">Chống chỉ định ({d.icd_deny.length})</span><ul className="tc-icd-list tc-icd-list--codes">{d.icd_deny.map((x) => <li key={x.icd}><span className="code-pill" title={x.note ?? undefined}>{x.icd.replace("~", "–")}</span></li>)}</ul></div> : null}
-                      <span className="subline">Theo quy tắc của: {d.icd_items.join(", ")}</span>
-                    </div>
-                  ) : <span className="subline">Bộ quy tắc ICD của bệnh viện chưa có mẫu ICD cho thuốc này.</span>}</td>
-                </tr>
-              ))}</tbody>
-            </table></div>
-            <p className="subline">Điều kiện ghép theo tên hoạt chất trong danh mục thuốc của bệnh viện; ghi chú lấy nguyên văn từ danh mục thuốc BHYT, chỉ để tra cứu, không kết luận xuất toán.</p>
-          </>
-        ) : null}
-        {res?.drug_conditions?.length ? (
-          <>
-            <h3>Điều kiện thanh toán trong danh mục thuốc BHYT</h3>
-            <p className="subline">Hoạt chất này chưa có trong danh mục thuốc của bệnh viện đã nạp; dưới đây là ghi chú của danh mục thuốc BHYT.</p>
-            <div className="table-wrap"><table className="bhyt-drug-table">
-              <thead><tr><th>STT</th><th>Điều kiện thanh toán BHYT</th></tr></thead>
-              <tbody>{res.drug_conditions.map((c, i) => <tr key={`${c.list}-${c.stt}-${c.route}`}><td>{i + 1}</td><td><DrugPayDetail hits={[{ ...c, route_note: null }]} star={/\*\s*$/.test(c.name)} /></td></tr>)}</tbody>
-            </table></div>
-          </>
-        ) : null}
-        {res?.vtyt?.length ? (
-          <>
-            <h3>Vật tư y tế theo danh mục thầu</h3>
-            <div className="table-wrap"><table>
-              <thead><tr><th>STT</th><th>Mã / tên vật tư</th><th>Đơn giá thầu / BHYT</th><th>Nhà thầu · hiệu lực</th><th>Điều kiện thanh toán</th></tr></thead>
-              <tbody>{res.vtyt.map((v, i) => <tr key={`${v.code}-${v.valid_from}-${i}`}>
-                <td>{i + 1}</td>
-                <td>{v.code}<span className="subline">{v.name ?? ""}</span>{v.ma_hieu_lines.length ? <span className="subline">Mã hiệu: {v.ma_hieu_lines.join(" · ")}</span> : null}{v.facility_code ? <span className="subline">Cơ sở KCB: {v.facility_code}</span> : null}</td>
-                <td>{money(v.price)}<span className="subline">BHYT: {money(v.price_bh)}{v.pay_ratio !== null ? ` · tỷ lệ ${v.pay_ratio}%` : ""}{v.unit ? ` / ${v.unit}` : ""}</span></td>
-                <td>{v.supplier ?? "—"}<span className="subline">{v.valid_from ? dmy(v.valid_from) : "?"} → {v.valid_to ? dmy(v.valid_to) : "?"}{v.tender_decision ? ` · ${v.tender_decision}${v.tender_package ? ` (${v.tender_package})` : ""}` : ""}</span><span className={`status-badge ${v.status === "ACTIVE" ? "success" : v.status === "EXPIRED" ? "danger" : "warning"}`}>{TENDER_STATUS_LABEL[v.status]}</span></td>
-                <td><VtytPayDetail item={v} /></td>
-              </tr>)}</tbody>
-            </table></div>
-            <p className="subline">Điều kiện gồm phần riêng trong danh mục thầu của bệnh viện và phần chung theo TT 04/2017 (VBHN 14), TT 24/2025. Danh mục thầu chỉ để tra cứu và nhắc rà soát, chưa tự động kết luận sai sót. Một mã có thể có nhiều giai đoạn thầu với giá khác nhau.</p>
           </>
         ) : null}
         {res?.rules.length ? (

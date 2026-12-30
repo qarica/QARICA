@@ -6,6 +6,8 @@ import { dm3Match, isRobotSurgery } from "@/lib/bhyt-payment-condition-rules";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 import { summarizeTender } from "@/lib/bhyt-vtyt-tender";
 import { CATALOG_SELECT, catalogToTenderItem } from "@/lib/bhyt-vtyt-catalog";
+import { loadTechniqueIcd } from "@/lib/technique-icd-server";
+import { loadCompanionVtyt } from "@/lib/bhyt-vtyt-companions-server";
 import { drugLookup, matchDvktPayConditions, searchDrugPayConditions } from "@/lib/bhyt-pay-conditions";
 import { toDvktPayView } from "@/lib/bhyt-pay-conditions-meta";
 import { attachDrugIcd } from "@/lib/bhyt-drug-catalog-server";
@@ -65,6 +67,10 @@ export async function GET(request: Request) {
   const eqPriceOf = new Map<string, number | null>(((eqPrice.data ?? []) as any[]).map((r) => [String(r.code), r.price_bhyt === null ? null : Number(r.price_bhyt)] as [string, number | null]));
   const requiredSet = new Set(((eqRequired.data ?? []) as any[]).map((r) => String(r.code)));
   const credentials = (credCount as any).count ?? 0;
+  // Phiếu điều kiện: danh sách ICD chỉ định / chống chỉ định (cùng nguồn với Danh mục kỹ thuật) và VTYT thanh toán riêng đi kèm.
+  const techList = (techRes.data ?? []) as any[];
+  const icdOf = await loadTechniqueIcd(ctx.admin, org, techList.map((t) => ({ key: t.id, codes: (equivOf.get(String(t.code)) ?? []).map((e) => e.code), names: [String(t.name), ...(equivOf.get(String(t.code)) ?? []).map((e) => e.name ?? "")] })), new Map(techList.map((t) => [t.id, String(t.code)])));
+  const companionsOf = await loadCompanionVtyt(ctx.admin, org, techList.map((t) => ({ key: t.id, codes: [String(t.code), ...(equivOf.get(String(t.code)) ?? []).map((e) => e.code)] })), vnToday());
   for (const t of (techRes.data ?? []) as any[]) {
     const own = ((approvals.data ?? []) as any[]).filter((a) => a.technique_id === t.id);
     const equivs = (equivOf.get(String(t.code)) ?? []).map((e) => ({ ...e, price_bhyt: eqPriceOf.get(e.code) ?? null, needs_device: requiredSet.has(e.code) }));
@@ -77,6 +83,7 @@ export async function GET(request: Request) {
     const priceMax = eqPrices.length > 1 ? eqPrices[eqPrices.length - 1] : null;
     techniques.push({ code: t.code, name: t.name, group_name: t.group_name, price_bhyt: priceMin, price_bhyt_max: priceMax, approved: own.filter((a) => a.status === "APPROVED").map((a) => deptName.get(a.department_id) ?? "—").sort(), proposed: own.filter((a) => a.status === "PROPOSED").map((a) => deptName.get(a.department_id) ?? "—").sort(),
       pay_conditions: toDvktPayView(matchDvktPayConditions([t.name, ...equivs.map((e) => e.name)], t.code)),
+      icd_allow: (icdOf.get(t.id)?.allow ?? []).map((r) => ({ icd: r.icd, note: r.note })), icd_deny: (icdOf.get(t.id)?.deny ?? []).map((r) => ({ icd: r.icd, note: r.note })), companions: companionsOf.get(t.id) ?? [],
       conditions: { dm3: dm3Match(t.name), robot: isRobotSurgery(t.name), equivs, icd_allow: ruleRows.filter((r) => r.rule_type === "ALLOW").length, icd_deny: ruleRows.filter((r) => r.rule_type === "DENY").length, credentials } });
   }
   // Tra ngược theo mã ICD (vd I10, I21.0): DVKT nào có quy tắc chỉ định / chống chỉ định khớp mã này.

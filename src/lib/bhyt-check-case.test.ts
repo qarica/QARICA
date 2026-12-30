@@ -97,10 +97,11 @@ describe("Kiểm một ca: dùng chung bộ máy với Rà soát, chỉ đọc, 
   it("màn Tra cứu có Kiểm một ca, mặc định mở, bảng có STT", () => {
     const client = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
     const panel = readFileSync("src/components/bhyt-check-case-panel.tsx", "utf8");
-    expect(client).toContain('useState<"case" | "quick">("case")');
+    expect(client).toContain('useState<"case" | "quick" | "gaps">("case")');
     expect(client).toContain("<BhytCheckCasePanel departments={departments} />");
     expect(panel).toContain("/api/bhyt-review/check-case?c=");
-    expect((panel.match(/<th>STT<\/th>/g) ?? []).length).toBeGreaterThanOrEqual(3);
+    expect((panel.match(/<th>STT<\/th>/g) ?? []).length).toBeGreaterThanOrEqual(2);
+    expect(readFileSync("src/components/pay-sheet.tsx", "utf8")).toContain("<th>STT</th>");
     expect(panel).toMatch(/import type \{[^}]*\} from "@\/lib\/bhyt-check-case"/);
     expect(panel).not.toMatch(/from "@\/lib\/bhyt-(review-evaluate|rule-catalog|review-engine)"/);
   });

@@ -22,6 +22,8 @@ import { DVKT_RULE_CODES } from "@/lib/bhyt-dvkt-rules";
 import { detectFileKind, type FileKind } from "@/lib/bhyt-file-detect";
 import { BhytLookupPanel } from "@/components/bhyt-lookup-panel";
 import { BhytCheckCasePanel } from "@/components/bhyt-check-case-panel";
+import { ADD_ICD_RULE_EVENT } from "@/components/pay-sheet";
+import { BhytGapsPanel } from "@/components/bhyt-gaps-panel";
 import { BhytTopicsPanel } from "@/components/bhyt-topics-panel";
 import { BhytReportPanel } from "@/components/bhyt-report-panel";
 import { BhytReferencePanel } from "@/components/bhyt-reference-panel";
@@ -97,7 +99,7 @@ function useDebounced<T>(value: T, ms = 300) {
   return v;
 }
 
-export function BhytReviewClient({ departments, canManage, canRespond = false, initialTab, initialQuery }: { departments: Dept[]; canManage: boolean; canRespond?: boolean; initialTab?: "guidelines" | "rules" | "topics"; initialQuery?: string }) {
+export function BhytReviewClient({ departments, canManage, canRespond = false, initialTab, initialQuery, initialAddRule }: { departments: Dept[]; canManage: boolean; canRespond?: boolean; initialTab?: "guidelines" | "rules" | "topics"; initialQuery?: string; initialAddRule?: { code: string; name: string } }) {
   const [rows, setRows] = useState<Row[]>([]);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [total, setTotal] = useState(0);
@@ -122,7 +124,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false, i
   const [importPeriod, setImportPeriod] = useState("");
   const [importObject, setImportObject] = useState("");
   const [tab, setTab] = useState<"ledger" | "lookup" | "drugs" | "report" | "dashboard" | "rules" | "topics" | "guidelines" | "config">(initialTab ?? "ledger");
-  const [lookupMode, setLookupMode] = useState<"case" | "quick">("case");
+  const [lookupMode, setLookupMode] = useState<"case" | "quick" | "gaps">("case");
   // Chuyển giữa Phác đồ BYT, Quy tắc, Chuyên đề kèm sẵn từ khóa tìm (bấm mã quy tắc trong phác đồ, hoặc "Xem đầy đủ phác đồ" ở dòng cảnh báo).
   const [jump, setJump] = useState<{ tab: string; q: string; n: number }>({ tab: initialTab ?? "", q: initialQuery ?? "", n: 0 });
   const openTab = (t: "rules" | "topics" | "guidelines", q: string) => { setJump((j) => ({ tab: t, q, n: j.n + 1 })); setTab(t); };
@@ -438,6 +440,26 @@ export function BhytReviewClient({ departments, canManage, canRespond = false, i
     try { await call("/api/bhyt-review/refund", "POST", { action: "REOPEN", batch_id: b.id }); setMsg({ tone: "success", text: `Đã mở lại lô "${b.label}". Chỉnh lựa chọn rồi duyệt lại.` }); await Promise.all([load(), loadBatches()]); }
     catch (e: any) { setMsg({ tone: "error", text: e.message }); } finally { setBusy(false); }
   }
+  // Phiếu điều kiện (Tra cứu, Kiểm một ca, Danh mục kỹ thuật, Chỗ còn thiếu căn cứ): mục chưa có quy tắc ICD → mở Cấu hình, thêm sẵn
+  // một dòng ở ô Quy tắc chẩn đoán - chỉ định để điền ICD và căn cứ. Người không có quyền quản lý: báo cần phòng KHTH bổ sung.
+  const [ruleDraftOpen, setRuleDraftOpen] = useState(false);
+  const addRuleDraft = useCallback(async (code: string, name: string) => {
+    if (!code) return;
+    if (!canManage) { setTab("rules"); setMsg({ tone: "warning", text: `Chưa có quy tắc ICD cho "${name || code}". Chỉ người quản lý Rà soát BHYT thêm được quy tắc: báo phòng KHTH bổ sung, kèm căn cứ (quy trình kỹ thuật, hướng dẫn của Bộ Y tế).` }); return; }
+    setTab("config"); setRuleDraftOpen(true);
+    try {
+      const j = await call("/api/bhyt-review/rules", "GET");
+      const base = (j.rules as any[]).map((r) => [r.item_code, r.icd_prefix, r.note ?? ""].join("\t")).join("\n");
+      setRulesText(`${base}${base ? "\n" : ""}${code}\t\t${name ? `${name}. ` : ""}Căn cứ: `);
+      setMsg({ tone: "warning", text: `Đã thêm dòng cho "${name || code}" ở cuối ô Quy tắc chẩn đoán - chỉ định bên dưới: điền tiền tố ICD được chỉ định vào cột 2 (vd M80, M48.5), ghi căn cứ ở cột 3, rồi bấm Lưu quy tắc.` });
+    } catch (err: any) { setMsg({ tone: "error", text: err.message }); }
+  }, [canManage]);
+  useEffect(() => {
+    const onAdd = (e: Event) => { e.preventDefault(); const d = (e as CustomEvent<{ code: string; name: string }>).detail; if (d) addRuleDraft(d.code, d.name); };
+    window.addEventListener(ADD_ICD_RULE_EVENT, onAdd);
+    return () => window.removeEventListener(ADD_ICD_RULE_EVENT, onAdd);
+  }, [addRuleDraft]);
+  useEffect(() => { if (initialAddRule) addRuleDraft(initialAddRule.code, initialAddRule.name); }, [initialAddRule, addRuleDraft]);
   async function openRules() {
     try { const j = await call("/api/bhyt-review/rules", "GET"); setRulesText((j.rules as any[]).map((r) => [r.item_code, r.icd_prefix, r.note ?? ""].join("\t")).join("\n")); } catch (e: any) { setMsg({ tone: "error", text: e.message }); }
   }
@@ -524,8 +546,9 @@ export function BhytReviewClient({ departments, canManage, canRespond = false, i
           <div className="toolbar-left bhyt-lookup-mode" role="tablist" aria-label="Kiểu tra cứu">
             <button type="button" role="tab" aria-selected={lookupMode === "case"} className={`button small ${lookupMode === "case" ? "primary" : "secondary"}`} onClick={() => setLookupMode("case")}>Kiểm một ca</button>
             <button type="button" role="tab" aria-selected={lookupMode === "quick"} className={`button small ${lookupMode === "quick" ? "primary" : "secondary"}`} onClick={() => setLookupMode("quick")}>Tra cứu nhanh</button>
+            <button type="button" role="tab" aria-selected={lookupMode === "gaps"} className={`button small ${lookupMode === "gaps" ? "primary" : "secondary"}`} onClick={() => setLookupMode("gaps")}>Chỗ còn thiếu căn cứ</button>
           </div>
-          {lookupMode === "case" ? <BhytCheckCasePanel departments={departments} /> : <BhytLookupPanel />}
+          {lookupMode === "case" ? <BhytCheckCasePanel departments={departments} /> : lookupMode === "quick" ? <BhytLookupPanel /> : <BhytGapsPanel canManage={canManage} />}
         </>
       ) : null}
       {tab === "drugs" && !deptView ? <BhytDrugCatalogPanel /> : null}
@@ -568,7 +591,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false, i
                   </>
                 ) : <p className="subline">Đang tải...</p>}
               </details>
-              <details className="tc-details" onToggle={(e) => { if ((e.target as HTMLDetailsElement).open && rulesText === null) openRules(); }}>
+              <details className="tc-details" open={ruleDraftOpen ? true : undefined} onToggle={(e) => { if ((e.target as HTMLDetailsElement).open && rulesText === null) openRules(); }}>
                 <summary>Quy tắc chẩn đoán - chỉ định (tùy chọn)</summary>
                 <p className="subline"><strong>Nạp từ file Excel hướng dẫn</strong> (cột tên DVKT + cột ICD chỉ định/chống chỉ định): chọn file ở ô “Nhập file” trong Sổ rà soát, hệ thống tự nhận ra. Quy tắc chỉ để cảnh báo, không tự kết luận xuất toán; khớp theo tên dịch vụ, nên tên trong file HIS cần giống tên trong file quy tắc.</p>
                 <div className="tc-actions">

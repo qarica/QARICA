@@ -2,6 +2,7 @@ import { isBedGroup, isDrugGroup, isSupplyGroup, maNhomKind } from "./bhyt-ma-nh
 import { sameDoneDay, sameOrderDay } from "./bhyt-same-day";
 import { normHeader } from "./technique-sources";
 import { IOL_PAY_CAP, STENT_PAY_CAPS, TT24_EFFECTIVE } from "./bhyt-vtyt-pay-caps";
+import { icdContraAdvice, icdMismatchAdvice } from "./bhyt-icd-advice";
 import { icdMatches } from "./bhyt-review-engine";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 import type { PairRule } from "./bhyt-dvkt-rules";
@@ -1047,10 +1048,10 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
       R.ok(`DRUG_${rule.deny ? "CONTRA" : "INDIC"}_${rule.id}`);
       const code = `DRUG_${rule.deny ? "CONTRA" : "INDIC"}_${rule.id}`;
       const hit = rule.deny ? codes.find((c) => rule.deny!.some((p) => icdMatches(c, p) && !(rule.denyExceptWith?.[p] ?? []).some((q) => codes.some((cc) => icdMatches(cc, q))))) : undefined;
-      if (hit) { out.push(mk(l, code, "HIGH", `${rule.label}: ca có ICD ${hit} thuộc nhóm chống chỉ định. Cơ sở: ${rule.basis} (cần đối chiếu hồ sơ).`, null)); continue; }
+      if (hit) { out.push(mk(l, code, "HIGH", `${rule.label}: ca có ICD ${hit} thuộc nhóm chống chỉ định. Cơ sở: ${rule.basis} (cần đối chiếu hồ sơ). ${icdContraAdvice(rule.deny!)}`, null)); continue; }
       if (rule.underAge !== undefined) { const ag = lineAge(l); if (ag !== null && ag >= rule.underAge) out.push(mk(l, code, "MEDIUM", `${rule.label}: người bệnh ${fmtAge(ag)}, thuốc chỉ được nêu cho trẻ dưới ${rule.underAge} tuổi. Cơ sở: ${rule.basis} (cần đối chiếu hồ sơ). Chỉ sàng lọc; chưa xác định tiền.`, null)); }
       if (rule.allow && !codes.some((c) => rule.allow!.some((p) => icdMatches(c, p)))) {
-        out.push(mk(l, code, rule.deny ? "HIGH" : "MEDIUM", `${rule.label}: ICD của ca ${codes.join(", ")} không thuộc nhóm chỉ định ${rule.allow.slice(0, 6).join(", ")}${rule.allow.length > 6 ? "…" : ""}. Cơ sở: ${rule.basis} (cần đối chiếu hồ sơ).${rule.extra ? ` Lưu ý: ICD phù hợp CHƯA đủ để kết luận được thanh toán — còn phải đối chiếu ${rule.extra}.` : ""} Chỉ sàng lọc; chưa xác định tiền.`, null));
+        out.push(mk(l, code, rule.deny ? "HIGH" : "MEDIUM", `${rule.label}: ICD của ca ${codes.join(", ")} không thuộc nhóm chỉ định. Cơ sở: ${rule.basis} (cần đối chiếu hồ sơ). ${icdMismatchAdvice(rule.allow)}${rule.extra ? ` Lưu ý: ICD phù hợp CHƯA đủ để kết luận được thanh toán — còn phải đối chiếu ${rule.extra}.` : ""} Chỉ sàng lọc; chưa xác định tiền.`, null));
       }
     }
   }

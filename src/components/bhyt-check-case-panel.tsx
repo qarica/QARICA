@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import type { TenderSummary } from "@/lib/bhyt-vtyt-tender";
 import type { CheckCaseInput, CheckCaseItem, CheckCaseSummary, CheckRuleResult } from "@/lib/bhyt-check-case";
 import type { DrugPayHit, DvktPayView } from "@/lib/bhyt-pay-conditions-meta";
-import { DrugPayDetail, DvktPayDetail, VtytPayDetail } from "./pay-conditions";
+import { PaySheetCard } from "./pay-sheet";
+import { buildPaySheet, drugToSheet, techToSheet, type CompanionVtyt, type LookupDrugLite, type LookupTechLite, type SheetCaseFinding, type SheetItem } from "@/lib/bhyt-pay-sheet";
 import { VnDateInput } from "@/components/vn-date-input";
 
 type Dept = { id: string; name: string };
@@ -13,7 +14,7 @@ type Tech = { code: string; name: string; group_name?: string | null; price_bhyt
 type Drug = { code: string; active: string; brands: string[]; routes: { route: string; hits: DrugPayHit[] }[]; star: boolean };
 type Found = { techniques: Tech[]; drugs?: Drug[]; vtyt?: TenderSummary[] };
 /** Một dòng của ca: dữ liệu gửi máy chủ + dữ liệu hiển thị (điều kiện riêng, lựa chọn mã/tên/đường dùng). */
-type Row = CheckCaseItem & { key: string; equivs?: Equiv[]; brands?: string[]; routes?: Drug["routes"]; star?: boolean; pay?: DvktPayView[]; vtyt?: TenderSummary; open?: boolean };
+type Row = CheckCaseItem & { key: string; equivs?: Equiv[]; brands?: string[]; routes?: Drug["routes"]; star?: boolean; pay?: DvktPayView[]; vtyt?: TenderSummary; tech?: LookupTechLite; drug?: LookupDrugLite; open?: boolean };
 
 const money = (v: number | null | undefined) => (v === null || v === undefined ? "—" : new Intl.NumberFormat("vi-VN").format(v) + " đ");
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
@@ -29,6 +30,7 @@ export function BhytCheckCasePanel({ departments }: { departments: Dept[] }) {
   const [searching, setSearching] = useState(false);
   const [c, setC] = useState({ icd_main: "", icd_other: "", order_date: today(), department: "", visit_type: "", birth_date: "", age_years: "", gender: "", card_no: "", kcb_object_code: "", benefit_rate: "", admit_date: "", discharge_date: "", weight_kg: "", ordering_staff: "", performing_staff: "" });
   const [res, setRes] = useState<CheckCaseSummary | null>(null);
+  const [ran, setRan] = useState<{ icds: string[]; department: string | null } | null>(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof c) => (e: { target: { value: string } }) => { setC((x) => ({ ...x, [k]: e.target.value })); setRes(null); };
@@ -50,8 +52,10 @@ export function BhytCheckCasePanel({ departments }: { departments: Dept[] }) {
   }, [q]);
 
   const add = (row: Omit<Row, "key">) => { setRows((rs) => [...rs, { ...row, key: `${Date.now()}-${rs.length}` }]); setQ(""); setFound(null); setRes(null); };
-  const addTech = (t: Tech) => { const eq = t.conditions?.equivs ?? []; add({ kind: "DVKT", code: eq[0]?.code ?? t.code, name: eq[0]?.name || t.name, unit_price: eq[0]?.price_bhyt ?? t.price_bhyt, quantity: 1, equivs: eq, pay: t.pay_conditions ?? [] }); };
-  const addDrug = (d: Drug) => add({ kind: "THUOC", code: d.code, name: d.brands[0] ?? d.active, route: d.routes[0]?.route && d.routes[0].route !== "—" ? d.routes[0].route : null, quantity: 1, brands: d.brands.length ? d.brands : [d.active], routes: d.routes, star: d.star });
+  const addTech = (t: Tech) => { const eq = t.conditions?.equivs ?? []; add({ kind: "DVKT", code: eq[0]?.code ?? t.code, name: eq[0]?.name || t.name, unit_price: eq[0]?.price_bhyt ?? t.price_bhyt, quantity: 1, equivs: eq, pay: t.pay_conditions ?? [], tech: t as LookupTechLite }); };
+  const addDrug = (d: Drug) => add({ kind: "THUOC", code: d.code, name: d.brands[0] ?? d.active, route: d.routes[0]?.route && d.routes[0].route !== "—" ? d.routes[0].route : null, quantity: 1, brands: d.brands.length ? d.brands : [d.active], routes: d.routes, star: d.star, drug: d as unknown as LookupDrugLite });
+  // VTYT thanh toán riêng đi kèm kỹ thuật (từ phiếu): thêm thẳng vào ca, không phải tìm lại.
+  const addCompanion = (v: CompanionVtyt, dvktCode: string) => { if (rows.some((x) => x.kind === "VTYT" && x.code === v.code)) return; add({ kind: "VTYT", code: v.code, name: v.name ?? v.code, unit_price: v.price_bh, quantity: 1, vtyt: { code: v.code, name: v.name, status: v.status, valid_to: v.valid_to, payment_rule: v.payment_rule, price_bh: v.price_bh, price: v.price_bh, pay_ratio: null, dvkt_codes: [dvktCode], ma_hieu_lines: [], valid_from: null, brand_codes: null, supplier: null, unit: null, tender_decision: null, tender_package: null, payment_cap: null, payment_cap_unit: null, facility_code: null, dvkt_count: 0 } }); };
   const addVtyt = (v: TenderSummary) => add({ kind: "VTYT", code: v.code, name: v.name ?? v.code, unit_price: v.price_bh ?? v.price, pay_ratio: v.pay_ratio, quantity: 1, vtyt: v });
 
   async function run() {
@@ -59,7 +63,7 @@ export function BhytCheckCasePanel({ departments }: { departments: Dept[] }) {
     if (!rows.length) { setErr("Chọn ít nhất một dịch vụ kỹ thuật hoặc thuốc."); return; }
     if (!c.icd_main.trim()) { setErr("Nhập mã ICD chính (ví dụ E11 hoặc I10)."); return; }
     const input: CheckCaseInput = {
-      items: rows.map(({ key: _k, equivs: _e, brands: _b, routes: _r, star: _s, pay: _p, vtyt: _v, open: _o, ...it }) => it),
+      items: rows.map(({ key: _k, equivs: _e, brands: _b, routes: _r, star: _s, pay: _p, vtyt: _v, tech: _t, drug: _d, open: _o, ...it }) => it),
       icd_main: c.icd_main, icd_other: c.icd_other || null, order_date: c.order_date || null, department: c.department || null, visit_type: c.visit_type || null,
       birth_date: c.birth_date || null, age_years: num(c.age_years), gender: c.gender || null, card_no: c.card_no.trim() || null, kcb_object_code: c.kcb_object_code.trim() || null,
       benefit_rate: num(c.benefit_rate), admit_date: c.admit_date || null, discharge_date: c.discharge_date || null, weight_kg: num(c.weight_kg),
@@ -71,6 +75,7 @@ export function BhytCheckCasePanel({ departments }: { departments: Dept[] }) {
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "Không kiểm được ca này.");
       setRes(j);
+      setRan({ icds: [input.icd_main, ...String(input.icd_other ?? "").split(/[;,\s]+/)].map((x) => x.trim().toUpperCase()).filter(Boolean), department: input.department ?? null });
     } catch (e: any) { setErr(e.message); }
     setBusy(false);
   }
@@ -83,6 +88,16 @@ export function BhytCheckCasePanel({ departments }: { departments: Dept[] }) {
     pass: res.rules.filter((r) => r.status === "PASS"),
   } : null;
   const hintsAll = groups ? [...new Set(groups.input.flatMap((r) => r.hint))] : [];
+  // Phiếu từng dòng: điều kiện của dòng + ICD, khoa của ca + kết quả quy tắc rà soát gắn đúng mã dòng.
+  const sheets = res && ran ? rows.map((r) => {
+    const item: SheetItem = r.kind === "DVKT" ? (r.tech ? techToSheet(r.tech, r.code) : { kind: "DVKT", code: r.code, name: r.name ?? r.code, pay_conditions: r.pay })
+      : r.kind === "THUOC" ? (r.drug ? drugToSheet(r.drug, r.route, r.name ?? undefined) : { kind: "THUOC", code: r.code, name: r.name ?? r.code })
+      : { kind: "VTYT", code: r.code, name: r.name ?? r.code, tender: r.vtyt ?? null };
+    const findings: SheetCaseFinding[] = res.rules.filter((x) => x.status === "FAIL").flatMap((x) => x.findings.filter((f) => f.code.toUpperCase() === r.code.toUpperCase()).map((f) => ({ rule_code: x.code, label: x.label, description: f.description, guide: x.guide })));
+    return { r, sheet: buildPaySheet(item, { icds: ran.icds, department: ran.department, itemCodes: rows.map((x) => x.code), findings }) };
+  }) : [];
+  const sheetFail = sheets.filter((x) => x.sheet.verdict === "FAIL").length;
+  const sheetUnknown = sheets.filter((x) => x.sheet.verdict === "UNKNOWN").length;
 
   return (
     <section className="panel">
@@ -110,6 +125,7 @@ export function BhytCheckCasePanel({ departments }: { departments: Dept[] }) {
                 <td>
                   <span className={`status-badge ${r.kind === "THUOC" ? "warning" : r.kind === "VTYT" ? "muted" : "info"}`}>{r.kind === "THUOC" ? "Thuốc" : r.kind}</span> <strong>{r.name}</strong>
                   <span className="subline">Mã gửi kiểm: {r.code}{r.kind === "THUOC" && r.route ? ` · ${r.route}` : ""}</span>
+                  {r.kind === "DVKT" && r.tech?.companions?.length ? <span className="subline">Có {r.tech.companions.length} vật tư thanh toán riêng đi kèm: {r.tech.companions.slice(0, 3).map((v) => v.name ?? v.code).join(", ")}{r.tech.companions.length > 3 ? "…" : ""}. Bấm Kiểm ca này để xem và thêm vào ca.</span> : null}
                   {r.open ? (
                     <div className="bhyt-case-more">
                       {r.equivs && r.equivs.length > 1 ? <label><span>Mã tương đương</span><select value={r.code} onChange={(e) => { const eq = r.equivs!.find((x) => x.code === e.target.value); upd(r.key, { code: e.target.value, name: eq?.name || r.name, unit_price: eq?.price_bhyt ?? r.unit_price }); }}>{r.equivs.map((e) => <option key={e.code} value={e.code}>{e.code} · {e.name ?? ""} · {money(e.price_bhyt)}</option>)}</select></label> : null}
@@ -160,10 +176,10 @@ export function BhytCheckCasePanel({ departments }: { departments: Dept[] }) {
         <div className="bhyt-case-run"><button type="button" className="button primary" disabled={busy} onClick={run}>{busy ? "Đang kiểm…" : "Kiểm ca này"}</button></div>
         {err ? <div className="alert error" role="alert">{err}</div> : null}
 
-        {res && groups ? (
+        {res && groups && ran ? (
           <div className="bhyt-case-result" aria-live="polite">
-            <div className={`alert ${res.verdict === "FAIL" ? "error" : res.verdict === "PASS" ? "success" : "warning"}`}>
-              <strong>{res.verdict === "FAIL" ? `Không đạt ${res.fail} quy tắc.` : res.verdict === "PASS" ? "Đạt mọi quy tắc đã kiểm được." : "Chưa thấy sai ở các quy tắc đã kiểm."}</strong>{" "}
+            <div className={`alert ${sheetFail || res.verdict === "FAIL" ? "error" : !sheetUnknown && res.verdict === "PASS" ? "success" : "warning"}`}>
+              <strong>{sheetFail ? `${sheetFail}/${sheets.length} dòng thiếu điều kiện thanh toán.` : sheetUnknown ? `Chưa kiểm được đủ ${sheetUnknown}/${sheets.length} dòng.` : res.verdict === "PASS" ? "Các dòng đủ điều kiện theo dữ liệu đã nhập." : "Chưa thấy dòng nào thiếu điều kiện."}</strong>{" "}
               {res.unknown ? `Còn ${res.unknown} quy tắc chưa kiểm được${hintsAll.length ? `; nhập thêm ${hintsAll.map((h) => h.charAt(0).toLowerCase() + h.slice(1)).join(", ")} để kiểm tiếp` : ""}.` : ""}
             </div>
             <div className="tc-kpis bhyt-case-kpis">
@@ -173,12 +189,9 @@ export function BhytCheckCasePanel({ departments }: { departments: Dept[] }) {
               <div className="tc-kpi"><span>Quy tắc đang tắt</span><strong>{res.disabled}</strong></div>
             </div>
 
-            <h3>Điều kiện thanh toán riêng của từng dòng</h3>
-            <div className="table-wrap"><table className="bhyt-case-rules">
-              <thead><tr><th>STT</th><th>Dịch vụ / thuốc</th><th>Điều kiện theo văn bản</th></tr></thead>
-              <tbody>{rows.map((r, i) => <tr key={r.key}><td data-label="STT">{i + 1}</td><td data-label="Dịch vụ / thuốc">{r.name}<span className="subline">{r.code}</span></td><td data-label="Điều kiện theo văn bản">{r.kind === "DVKT" ? <DvktPayDetail items={r.pay} /> : r.kind === "THUOC" ? <DrugPayDetail hits={(r.routes ?? []).find((x) => x.route === r.route)?.hits ?? r.routes?.[0]?.hits ?? []} star={r.star} /> : <VtytPayDetail item={r.vtyt ?? { name: r.name }} />}</td></tr>)}</tbody>
-            </table></div>
-
+            <h3>Phiếu điều kiện thanh toán từng dòng</h3>
+            {sheets.map(({ r, sheet }) => <PaySheetCard key={r.key} sheet={sheet} sub={`Số lượng ${r.quantity ?? 1} · đơn giá ${money(r.unit_price)}`} open={sheet.verdict !== "OK"} onAddCompanion={(v) => addCompanion(v, r.code)} />)}
+            <h3>Chi tiết theo quy tắc rà soát</h3>
             {groups.fail.length ? <RuleTable title={`Không đạt (${groups.fail.length})`} rules={groups.fail} kind="fail" /> : null}
             {groups.input.length ? <RuleTable title={`${NEED_LABEL.INPUT} (${groups.input.length})`} rules={groups.input} kind="input" /> : null}
             {groups.catalog.length ? <details className="bhyt-case-group"><summary>{NEED_LABEL.CATALOG} ({groups.catalog.length})</summary><RuleTable rules={groups.catalog} kind="catalog" /></details> : null}

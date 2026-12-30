@@ -24,9 +24,9 @@ describe("điều kiện thanh toán VTYT", () => {
     const rules = readFileSync(new URL("./bhyt-lab-drug-rules.ts", import.meta.url), "utf8");
     expect(rules).toContain('from "./bhyt-vtyt-pay-caps"');
     expect(rules).not.toMatch(/const STENT_PAY_CAPS/);
+    const sheet = readFileSync(new URL("../components/pay-sheet.tsx", import.meta.url), "utf8");
+    expect(sheet).toContain("<VtytPayDetail item={c.vtyt} />");
     const look = readFileSync(new URL("../components/bhyt-lookup-panel.tsx", import.meta.url), "utf8");
-    const kc = readFileSync(new URL("../components/bhyt-check-case-panel.tsx", import.meta.url), "utf8");
-    expect(look).toContain("<VtytPayDetail");
-    expect(kc).toContain("<VtytPayDetail");
+    expect(look).toContain("buildPaySheet(vtytToSheet(v))");
   });
 });

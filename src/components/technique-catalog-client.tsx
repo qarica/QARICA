@@ -10,8 +10,10 @@ import { VnDateInput } from "@/components/vn-date-input";
 import { csvToRows } from "@/lib/xlsx-rows";
 import { readHisSheets } from "@/lib/bhyt-file-read";
 import { parseGroupDeptMap, type GroupDeptMapResult } from "@/lib/technique-group-map";
-import { IcdDetail, IcdSummary } from "./technique-icd";
-import { DvktPayDetail, DvktPaySummary } from "./pay-conditions";
+import { IcdSummary } from "./technique-icd";
+import { DvktPaySummary } from "./pay-conditions";
+import { PaySheetCard } from "./pay-sheet";
+import { buildPaySheet } from "@/lib/bhyt-pay-sheet";
 import {
   APPROVAL_STATUS_LABEL, TECHNIQUE_CLASSES, TECHNIQUE_CLASS_NONE, TT23_STATUS_LABEL, TT23_STATUSES,
   type ApprovalStatus, type TechniqueApproval, type TechniqueItem, type Tt23Status,
@@ -215,8 +217,10 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
                       <dl className="tc-detail">
                         <div><dt>Mã TT23 (PL2)</dt><dd>{it.tt23_code || it.pl2_code ? <span className="code-pill">{it.tt23_code || it.pl2_code}</span> : "—"}{!it.tt23_code && (it.pl2_count ?? 0) > 1 ? <span className="subline">+{(it.pl2_count ?? 1) - 1} mã PL2 khác</span> : null}{it.pl2_name ? <span className="subline" title="Tên theo Phụ lục 2 TT23">{it.pl2_name}</span> : null}{it.tt23_status === "CONVERTED" ? <span className="tc-tick" role="img" aria-label={TT23_STATUS_LABEL[it.tt23_status]} title={TT23_STATUS_LABEL[it.tt23_status]}>✓</span> : <span className={`status-badge ${it.tt23_status === "NOT_APPLICABLE" ? "muted" : "warning"}`}>{TT23_STATUS_LABEL[it.tt23_status]}</span>}</dd></div>
                         <div><dt>Trên HIS (mã, tên, giá BHYT)</dt><dd>{it.his_code ? <><span className="code-pill">{it.his_code}</span>{it.his_name ? <span className="subline">{it.his_name}</span> : null}<span className="subline">Giá BHYT: {money(it.price_bhyt)}</span></> : "—"}</dd></div>
-                      <div className="tc-detail-wide"><dt>Điều kiện thanh toán BHYT (TT 35/2016, TT 39/2024)</dt><dd><DvktPayDetail items={it.pay_conditions} /></dd></div>
-                      <div className="tc-detail-wide"><dt>ICD chỉ định / chống chỉ định (quy tắc BHYT)</dt><dd><IcdDetail icd={it.icd} /></dd></div>
+                      <div className="tc-detail-wide"><dt>Phiếu điều kiện thanh toán BHYT</dt><dd><PaySheetCard sheet={buildPaySheet({ kind: "DVKT", code: it.equiv_code || it.code, name: it.pl1_name || it.name,
+                        approved: ap.filter((a) => a.status === "APPROVED").map((a) => deptName.get(a.department_id) || "Khoa"), proposed: ap.filter((a) => a.status === "PROPOSED").map((a) => deptName.get(a.department_id) || "Khoa"),
+                        price_bhyt: it.nq_price_min ?? it.price_bhyt ?? null, equivs: it.equiv_code ? [{ code: it.equiv_code, name: it.his_name ?? null, price_bhyt: it.nq_price_min ?? it.price_bhyt ?? null }] : undefined,
+                        pay_conditions: it.pay_conditions, icd_allow: it.icd?.allow ?? [], icd_deny: it.icd?.deny ?? [], companions: it.companions ?? [] })} /></dd></div>
                       <div><dt>QTKT / phác đồ</dt><dd><QtktLinks techniqueId={it.id} canManage={canManage} /></dd></div>
                       </dl>
                     </td></tr>

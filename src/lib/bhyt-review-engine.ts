@@ -1,4 +1,5 @@
 import { EvidenceRecorder } from "./bhyt-rule-evidence";
+import { icdContraAdvice, icdMismatchAdvice, icdMissingAdvice } from "./bhyt-icd-advice";
 import { doneDay, sameDoneDay } from "./bhyt-same-day";
 import { maNhomKind } from "./bhyt-ma-nhom";
 import { normHeader, parseNumber, parseDate, parseDateTime } from "./technique-sources";
@@ -521,11 +522,11 @@ export function runChecks(lines: ReviewLine[], ctx: ResolverContext, rec?: Evide
     const base = { line_id: l.line_id ?? null, case_ref: l.case_ref, department: l.department, item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff, amount_at_risk: null, issue_type: "CHI_DINH_KHONG_PHU_HOP_CHAN_DOAN" as IssueType };
     if (denied.length) {
       const hit = codes.find((c) => denied.some((p) => icdMatches(c, p)));
-      if (hit) out.push({ ...base, rule_code: "ICD_CONTRAINDICATED", risk_level: "HIGH", description: `Chẩn đoán ${hit} thuộc nhóm chống chỉ định của dịch vụ này; cần đối chiếu hồ sơ. ${HOSPITAL_ICD_TABLE_NOTE}` });
+      if (hit) out.push({ ...base, rule_code: "ICD_CONTRAINDICATED", risk_level: "HIGH", description: `Chẩn đoán ${hit} thuộc nhóm chống chỉ định của dịch vụ này; cần đối chiếu hồ sơ. ${icdContraAdvice(denied)} ${HOSPITAL_ICD_TABLE_NOTE}` });
     }
     if (allowed.length) {
-      if (!codes.length) out.push({ ...base, rule_code: "ICD_MISSING", risk_level: "MEDIUM", description: `Mục có quy tắc chẩn đoán nhưng ca không có mã ICD. ${HOSPITAL_ICD_TABLE_NOTE}` });
-      else if (!codes.some((c) => allowed.some((p) => icdMatches(c, p) || icdCoarseAllowed(c, p)))) out.push({ ...base, rule_code: "ICD_MISMATCH", risk_level: "MEDIUM", description: `Chẩn đoán ${codes.join(", ")} không thuộc nhóm được chỉ định. Chỉ là cảnh báo: cần đối chiếu triệu chứng, cận lâm sàng trong hồ sơ. ${HOSPITAL_ICD_TABLE_NOTE}` });
+      if (!codes.length) out.push({ ...base, rule_code: "ICD_MISSING", risk_level: "MEDIUM", description: `Mục có quy tắc chẩn đoán nhưng ca không có mã ICD. ${icdMissingAdvice(allowed)} ${HOSPITAL_ICD_TABLE_NOTE}` });
+      else if (!codes.some((c) => allowed.some((p) => icdMatches(c, p) || icdCoarseAllowed(c, p)))) out.push({ ...base, rule_code: "ICD_MISMATCH", risk_level: "MEDIUM", description: `Chẩn đoán ${codes.join(", ")} không thuộc nhóm được chỉ định. Chỉ là cảnh báo: cần đối chiếu triệu chứng, cận lâm sàng trong hồ sơ. ${icdMismatchAdvice(allowed)} ${HOSPITAL_ICD_TABLE_NOTE}` });
     }
     // 4) Kỹ thuật chưa được duyệt cho khoa (đặc tả 18/12/2026: hai tầng Mẫu 05/DM toàn cơ sở rồi theo khoa thực hiện XML3; xem bhyt-technique-dept.ts).
     const techFinding = checkTechniqueDept(l, ctx, R);
