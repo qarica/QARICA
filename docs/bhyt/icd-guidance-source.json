@@ -1,8 +1,10 @@
 {
  "source": "Google Drive BHYT_EXCEL, đọc ngày 30/12/2026",
  "files": [
-  "DVKT - ICD 10 trong thanh toán BHYT.xlsx",
-  "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx"
+  "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+  "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+  "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+  "DVKT - ICD 10 trong thanh toán BHYT.xlsx"
  ],
  "entries": [
   {
@@ -16967,6 +16969,3834 @@
    ],
    "note": [],
    "basis": "Danh mục tương tác thuốc - bệnh (file cài cảnh báo HIS)"
+  },
+  {
+   "id": "hiscls-d-0",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "DENY",
+   "name": "Khám bệnh",
+   "icdText": [
+    "Z00.2;Z12.5;Z04.0;Z23.1;Z02.1;Z20.3;Z09.2;Z25.8;Z01.4;Z13.6;Z08.1;Z24.2;Z03.1;Z22.2;Z10.8;Z27.8;Z01;Z13.1;Z04.6;Z23.7;Z02.7;Z20.9;Z10;Z27.0;Z31.0;Z30.2;Z11.8;Z29.0;Z30.8;Z30;Z11.4;Z28.8;Z00;Z12.2;Z03.8;Z22.9;Z01.9;Z20.0;Z09;Z25;Z01.1;Z13.3;Z04.9;Z24;Z02.9;Z22;Z10.1;Z27.2;Z00.5;Z12.9;Z04.3;Z23.4;Z02.4;Z20.6;Z09.7;Z26.8;Z01.7;Z13.9;Z08.8;Z24.5;Z03.4;Z22.5;Z11.1;Z28.0;Z00.3;Z12.6;Z04.1;Z23.2;Z02.2;Z20.4;Z09.3;Z26;Z01.5;Z13.7;Z08.2;Z24.3;Z03.2;Z22.3;Z11;Z27.9;Z01.0;Z13.2;Z04.8;Z23.8;Z02.8;Z21;Z10.0;Z27.1;Z31.1;Z30.3;Z11.9;Z29.1;Z30.9;Z30.0;Z11.5;Z28.9;Z00.0;Z12.3;Z03.9;Z23;Z02;Z20.1;Z09.0;Z25.0;Z01.2;Z13.4;Z08;Z24.0;Z03;Z22.0;Z10.2;Z27.3;Z00.6;Z13;Z04.4;Z23.5;Z02.5;Z20.7;Z09.8;Z26.9;Z01.8;Z20;Z08.9;Z24.6;Z03.5;Z22.6;Z11.2;Z28.1;Z00.4;Z12.8;Z04.2;Z23.3;Z02.3;Z20.5;Z09.4;Z26.0;Z01.6;Z13.8;Z08.7;Z24.4;Z03.3;Z22.4;Z11.0;Z28;Z31.3;Z30.5;Z12.0;Z29.8;Z31.5;Z31.8;Z31.9;Z31.2;Z30.4;Z12;Z29.2;Z31.4;Z31.6;Z12.1;Z29.9;Z00.1;Z12.4;Z04;Z23.0;Z02.0;Z20.2;Z09.1;Z25.1;Z01.3;Z13.5;Z08.0;Z24.1;Z03.0;Z22.1;Z10.3;Z27.4;Z00.8;Z13.0;Z04.5;Z23.6;Z02.6;Z20.8;Z09.9;Z27;Z31;Z30.1;Z11.6;Z29;Z03.6;Z22.8;Z11.3;Z28.2"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-1",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Siêu âm ổ bụng",
+   "icdText": [
+    "N94, N71.9, R10, R10.4, K52, A09.9"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-2",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Siêu âm tim",
+   "icdText": [
+    "I20; I21; I22; I25; I47; I48; I49; I30; I31; I32; R07.1; R07.2; R07.3; I50; Q21.1; Q20; Q21; Q22; Q23; Q24; D15.1; C38.0; I23.6; Z95.1; E10; E11; E13; E14; I10"
+   ],
+   "indication": [
+    "Bệnh tim thiếu máu cục bộ, Bệnh lý rối loạn nhịp tim, Bệnh lý màng ngoài tim, Đau ngực, Suy tim, Bệnh lý vách liên nhĩ, Các bệnh tim bẩm sinh, Các khối u, huyết khối trong tim, Sau mổ tim,   ĐTĐ, THA,"
+   ],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-3",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Định lượng Acid uric",
+   "icdText": [
+    "N23; N13, M03, M25; N17; N18;  N19; N13; N23; F10.20; F10.21; F10.22;F10.23;F10.25; F10.26;F10.27; F10.28; O12; O12.0; O12.1; O12.2"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-4",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Định lượng HbA1c",
+   "icdText": [
+    "E10, E11, E12"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-5",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "ĐỊnh lượng CA 125",
+   "icdText": [
+    "N83.0, N83.1, N83.3,C56"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-6",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "ĐỊnh lượng CA 15-3",
+   "icdText": [
+    "C50, D05, N60.0, N60.1, N60.2, N63"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-7",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "ĐỊnh lượng CA 19-9",
+   "icdText": [
+    "C24.0, C24.9, C25.4, C25.9"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-8",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "ĐỊnh lượng CA 72-4",
+   "icdText": [
+    "C16, C16.9, D00.2"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-d-9",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "DENY",
+   "name": "Nội soi đại trực tràng toàn bộ ống mềm có dùng thuốc gây mê",
+   "icdText": [
+    "I10; I21; J50; J96.0"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-d-10",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "DENY",
+   "name": "Nội soi thực quản, dạ dày, tá tràng",
+   "icdText": [
+    "I50; I50.0; I22.1; I22.8; I22.9"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-d-11",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "DENY",
+   "name": "Nội soi đại tràng Sigma",
+   "icdText": [
+    "I50; J96.0; I21; I22"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-12",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Điện tim thường",
+   "icdText": [
+    "I47; I47.0; I47.1; I47.2; I47.9;I45; I45.8; I45.9;I21; I21.1; I21.2; I21.3; I22; I22.0; I22.1; I22.9;I25.5; I25.6; I25.8; I20; I20.0; I20.1; I20.8;I23; I23.0; I23.1; I23.2; I23.4; I23.5; I23.6; I23.8; E87"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-13",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Ghi điện não đồ",
+   "icdText": [
+    "G40, F06.8; F06.9"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-14",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Vận động trị liệu hô hấp",
+   "icdText": [
+    "J44, J67, J18"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-15",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Bộ gan (AST; ALT; GGT)",
+   "icdText": [
+    "E10-E12, O10-O16, B15-B18"
+   ],
+   "indication": [
+    "3 tháng/lần (thường quy)"
+   ],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-16",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "HbsAg",
+   "icdText": [
+    "K70.1; K73; B15;B16; B18; K75.4"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-17",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Các xét nghiệm HCV; HCV đo tải lượng real time PCR; HCV đo tải lượng hệ thống tự động",
+   "icdText": [
+    "K75; K70.1; K73; K75.4"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-18",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Định lượng glucose máu",
+   "icdText": [
+    "E11, E10"
+   ],
+   "indication": [
+    "Ngoại trú"
+   ],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-19",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Bộ mỡ máu (Cholesterol; Triglycerid; LDL; HDL)",
+   "icdText": [
+    "E24; E78, E11, U63; I20; I21;I22;I25.2;"
+   ],
+   "indication": [
+    "Ngoại trú"
+   ],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-20",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "BỘ chức năng tuyến giáp (TSH; FT3; FT4)",
+   "icdText": [
+    "E03; E04; E05; E89.0;  C73"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-21",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Điện giải đồ",
+   "icdText": [
+    "E87.5; N04; N18; N17; I10; I50; R00.0; A09; A04; E11; K70; E87; E24;I63; K59; T21; T29; T30; E04; E05; E44; E23.2; I21; K72.0"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-d-22",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "DENY",
+   "name": "Điều trị bằng sóng ngắn",
+   "icdText": [
+    "I50"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-d-23",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "DENY",
+   "name": "Kỹ thuật xoa bóp bằng máy",
+   "icdText": [
+    "I80; I82.1; D50; D51; D52; D53; D55; D56; D57; D58; D59; D60; D61; D62; D63; D64; C00 -C97"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-24",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Định lượng Pro-BNP",
+   "icdText": [
+    "I50; I50.0; I50.1; I50.9"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-25",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Định lượng BNP",
+   "icdText": [
+    "I50; I50.0; I50.1; I50.10; N18"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-d-26",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "DENY",
+   "name": "Điều trị bằng máy kéo giãn cột sống sai chỉ định",
+   "icdText": [
+    "C41.2 : A18.0 : M46.4 : G06.1 : S12.0 : S12.1 : S12.2 : S22.0 : S32.0 : M43.1 : G95.2 : G95.8 : M47.1 : G03.9 : M47.8 : M43.2 : M45 : M80.0 : M80.1 : M80.8 : M80.9 : M81.0 : R54 : R64 : Z00.129 : I10 : I11 : I13 : I25.5 : I50 : Z33.1 : Z32.1 : N92.0 : N92.1 : N92.5 : N92.6 : N94.4"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-d-27",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "DENY",
+   "name": "Điện phân dẫn thuốc",
+   "icdText": [
+    "Z95.0; C00–C97"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-d-28",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "DENY",
+   "name": "Sóng ngắn",
+   "icdText": [
+    "Z95.0; C00–C97; D18.0; A16.9; D69.3; R58"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-d-29",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "DENY",
+   "name": "Tử ngoại",
+   "icdText": [
+    "A16.2; R50.9; R50; R50.8; R58"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-d-30",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "DENY",
+   "name": "Từ trường",
+   "icdText": [
+    "Z95.0; D69.3; R58; C00–C97; D36.9"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-d-31",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "DENY",
+   "name": "Vi sóng",
+   "icdText": [
+    "Z95.0; A16.9; D69.3; R58; R64; I50.9; R50.9; R50; R50.8; R26.9"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-d-32",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "DENY",
+   "name": "Điện xung",
+   "icdText": [
+    "Z95.0; R50.9; R50; R50.8; C00–C97; A16.2; R20.1; L98.9; L20.9; I80.2; I74.9; Z33.1"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-d-33",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "DENY",
+   "name": "Điện vi dòng",
+   "icdText": [
+    "Z95.0; R50.9; R50; R50.8; C00–C97; A16.2; R20.1; L20.9; I80.2; Z33.1; P07.3; Z96.0"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-d-34",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "DENY",
+   "name": "Giao thoa",
+   "icdText": [
+    "Z95.0; R50.9; R50; R50.8; C00–C97; A16.2; R20.1; L98.9; L04.9; Z33.1; S32.0; S43.0; R58; I80.2"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-d-35",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "DENY",
+   "name": "Laser",
+   "icdText": [
+    "R50.9; R50; R50.8; C00–C97; H53.9; R58"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-d-36",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "DENY",
+   "name": "Sóng xung kích",
+   "icdText": [
+    "R58; S99.9; C00–C97; Q65.9; S32.0; S82.0; Z33.1"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-d-37",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "DENY",
+   "name": "Xoa bóp",
+   "icdText": [
+    "L08.9; C00–C97; D50.9; D47.Z; I80.2; L98.9; R64; L98.4; L92.9; I82.9"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-38",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Đo hoạt động CK",
+   "icdText": [
+    "R07.1; I20; I21; I63; I61; S06; T79.6; Z95.1; M60; L98.9; M62.82; I26; S39.0; S39.9; M32; M33; L10; L13; I73.0"
+   ],
+   "indication": [
+    "\"- Hoạt độ CK (CPK) toàn phần tăng: Bệnh tai biến mạch não cấp; Nhồi máu cơ tim; Chấn thương não, đụng giập cơ; Sau phẫu thuật tim; Viêm da và cơ; Viêm cơ, Tiêu cơ vân; Nhồi máu phổi \n- Hoạt độ CK (CPK) toàn phần giảm: Bệnh addison; Giảm khối lượng cơ; Bệnh lý gan; Giảm tiết của thùy trước tuyến yên\nTrị số tham khảo: Nam: 38-174 U/L-370C 126 Nữ: 26 - 140 U/L- 370C Hệ số chuyển đổi: U/L x 0.0167 = µkat/L\n- Chỉ định: Đau ngực, Bệnh tai biến mạch não cấp, Chấn thương não, đụng giập cơ, Nhồi máu cơ tim, Sau phẫu thuật tim, Viêm da và cơ (lưu ý: không chỉ định đối với các viêm da đơn thuần),Viêm cơ, Tiêu cơ vân, Nhồi máu phổi, Chấn thương cơ xương nghiêm trọng, Bệnh hệ thống (Lupus ban đỏ, Viêm bì cơ, Pemphigus, Bọng nước dạng Pemphigus, Viêm da dạng Herpes của Duhring Brocq, Hội chứng Raynaud).\""
+   ],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-39",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Đo hoạt độ CK-MB (Isozym MB of Creatine kinase) [Máu]",
+   "icdText": [
+    "I21; I21.0; I21.1; I21.2; I21.3; I21.9"
+   ],
+   "indication": [
+    "\"- CK-MB máu tăng trong: Nhồi máu cơ tim cấp. Người ta thường tính tỷ lệ CKMB/CK toàn phần, nếu >6% thì ủng hộ cho chẩn đoán nhồi máu cơ tim.\n- Trị số bình thường: < 24 U/L - CK-MB máu tăng trong: Nhồi máu cơ tim cấp. Người ta thường tính tỷ lệ CKMB/CK toàn phần, nếu >6% thì ủng hộ cho chẩn đoán nhồi máu cơ tim. \n(Nồng độ CK-MB đỉnh sau khoảng 18-24 giờ và sau đó trở lại bình thường trong vòng 72 giờ)\""
+   ],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-40",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Định lượng Pro- GRP",
+   "icdText": [
+    "C34.0; C34.1; C34.2; C34.3; C34.8; C34.9; C34"
+   ],
+   "indication": [
+    "GRP (Gastrin-Releasing-Peptide)được sản xuất thường xuyên bởi tế bào ung thư biểu mô phổi tế bào nhỏ (SCLC)"
+   ],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-41",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Đường máu mao mạch tại giường",
+   "icdText": [
+    "C10, E11, K85"
+   ],
+   "indication": [
+    "Các bệnh tiểu đường, suy thận cấp ở các khoa HSCC, HSTC có giường bệnh"
+   ],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-42",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Nội soi TMH",
+   "icdText": [
+    "Viêm mũi xoang trẻ em; viêm mũi xoang cấp tính; viêm mũi xoang do nấm: J01.0; J01.1; J01.2; J01.3; J01.4; J01.9; J32.8; J32.9; B48.8\nU ác tính mũi xoang; u xơ mạch vòm mũi họng: C30.0; C30.1; C31.0; C31.1; C31.2; C31.3; C31.8; C31.9; D14.0; D14.1\nViêm tai giữa cấp tính trẻ em; viêm tai giữa mạn tính mủ: H65.0; H66.0; H66.1\nViêm VA cấp; viêm VA mạn tính: J35.2; J35.3"
+   ],
+   "indication": [
+    "Quyết định 5643/QĐ-BYT ngày 31/12/2015 của Bộ Y tế"
+   ],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-43",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "DENGUE VIRUS NS1AG/IGM - IGG TEST NHANH",
+   "icdText": [
+    "B33;B33.0;B33.1;B33.2;B33.8;B33.3;B33.4;B34;B34.0;B34.1;B34.2;B34.3;B34.4;B34.8;B34.9;A92;A92.0;A92.1;A92.2;A92.3;A92.4;A92.5;A92.8;A92.9;A97;A97.0;A97.1;A97.9;A97.2"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-44",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "DENGUE VIRUS IGA TEST NHANH",
+   "icdText": [
+    "B33;B33.0;B33.1;B33.2;B33.8;B33.3;B33.4;B34;B34.0;B34.1;B34.2;B34.3;B34.4;B34.8;B34.9;A92;A92.0;A92.1;A92.2;A92.3;A92.4;A92.5;A92.8;A92.9;A97;A97.0;A97.1;A97.9;A97.2"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-45",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "DENGUE VIRUS IGM/IGG TEST NHANH",
+   "icdText": [
+    "B33;B33.0;B33.1;B33.2;B33.8;B33.3;B33.4;B34;B34.0;B34.1;B34.2;B34.3;B34.4;B34.8;B34.9;A92;A92.0;A92.1;A92.2;A92.3;A92.4;A92.5;A92.8;A92.9;A97;A97.0;A97.1;A97.9;A97.2"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hiscls-a-46",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check CLS và ICD",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "DENGUE VIRUS NS1AG TEST NHANH",
+   "icdText": [
+    "B33;B33.0;B33.1;B33.2;B33.8;B33.3;B33.4;B34;B34.0;B34.1;B34.2;B34.3;B34.4;B34.8;B34.9;A92;A92.0;A92.1;A92.2;A92.3;A92.4;A92.5;A92.8;A92.9;A97;A97.0;A97.1;A97.9;A97.2"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Hướng dẫn điều trị của Bộ Y tế, thông báo giám định (theo ghi chú đầu sheet)"
+  },
+  {
+   "id": "hispl1-47",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc có ĐK thanh toán (PL1 mã ICD được cho thuốc)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Fetanyl"
+   ],
+   "name": "Fetanyl",
+   "icdText": [],
+   "indication": [],
+   "note": [],
+   "basis": "TT 20/2022/TT-BYT (ghi chú thanh toán)",
+   "cond": "Giảm đau do ung thư"
+  },
+  {
+   "id": "hispl1-48",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc có ĐK thanh toán (PL1 mã ICD được cho thuốc)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "oxycodone"
+   ],
+   "name": "oxycodone",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Tỷ lệ thanh toán: 0.5"
+   ],
+   "basis": "TT 20/2022/TT-BYT (ghi chú thanh toán)",
+   "cond": "Giảm đau do ung thư"
+  },
+  {
+   "id": "hispl1-49",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc có ĐK thanh toán (PL1 mã ICD được cho thuốc)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Diacerein"
+   ],
+   "name": "Diacerein",
+   "icdText": [
+    "M17"
+   ],
+   "indication": [
+    "Thoái hoá khớp gối"
+   ],
+   "note": [
+    "Độ tuổi chống chỉ định: Không dùng cho bệnh nhân >=65 tuổi."
+   ],
+   "basis": "TT 20/2022/TT-BYT (ghi chú thanh toán)",
+   "cond": "Quỹ bảo hiểm y tế thanh toán điều trị thoái hóa khớp hông hoặc gối."
+  },
+  {
+   "id": "hispl1-50",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc có ĐK thanh toán (PL1 mã ICD được cho thuốc)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Glucosamin  (nhẹ và trung bình)"
+   ],
+   "name": "Glucosamin  (nhẹ và trung bình)",
+   "icdText": [
+    "M17"
+   ],
+   "indication": [
+    "Thoái hoá khớp gối"
+   ],
+   "note": [
+    "Độ tuổi chống chỉ định: Không dùng cho trẻ em dưới 18 tuổi"
+   ],
+   "basis": "TT 20/2022/TT-BYT (ghi chú thanh toán)",
+   "cond": "Quỹ bảo hiểm y tế thanh toán điều trị thoái hóa khớp gối mức độ nhẹ và trung bình"
+  },
+  {
+   "id": "hispl1-51",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc có ĐK thanh toán (PL1 mã ICD được cho thuốc)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Alalimumab"
+   ],
+   "name": "Alalimumab",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Tỷ lệ thanh toán: 0.5"
+   ],
+   "basis": "TT 20/2022/TT-BYT (ghi chú thanh toán)",
+   "cond": ""
+  },
+  {
+   "id": "hispl1-52",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc có ĐK thanh toán (PL1 mã ICD được cho thuốc)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Alendronat"
+   ],
+   "name": "Alendronat",
+   "icdText": [],
+   "indication": [],
+   "note": [],
+   "basis": "TT 20/2022/TT-BYT (ghi chú thanh toán)",
+   "cond": "Điều trị loãng xương, sử dụng tại Bệnh viện Lão khoa Trung ương và khoa cơ xương khớp của bệnh viện hạng đặc biệt, hạng I."
+  },
+  {
+   "id": "hispl1-53",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc có ĐK thanh toán (PL1 mã ICD được cho thuốc)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Alendronat natri + cholecalciferol (Vitamin D3)"
+   ],
+   "name": "Alendronat natri + cholecalciferol (Vitamin D3)",
+   "icdText": [],
+   "indication": [],
+   "note": [],
+   "basis": "TT 20/2022/TT-BYT (ghi chú thanh toán)",
+   "cond": ""
+  },
+  {
+   "id": "hispl1-54",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc có ĐK thanh toán (PL1 mã ICD được cho thuốc)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Amoxicilin + sulbactam"
+   ],
+   "name": "Amoxicilin + sulbactam",
+   "icdText": [
+    "H65"
+   ],
+   "indication": [
+    "Viêm tai giữa không nung mủ viêm tai giữa không mủ"
+   ],
+   "note": [],
+   "basis": "TT 20/2022/TT-BYT (ghi chú thanh toán)",
+   "cond": "Quỹ bảo hiểm y tế thanh toán trong điều trị viêm tai giữa hoặc viêm phổi cộng đồng."
+  },
+  {
+   "id": "hispl1-55",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc có ĐK thanh toán (PL1 mã ICD được cho thuốc)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Flunarizin"
+   ],
+   "name": "Flunarizin",
+   "icdText": [
+    "G43"
+   ],
+   "indication": [
+    "Migraine"
+   ],
+   "note": [],
+   "basis": "TT 20/2022/TT-BYT (ghi chú thanh toán)",
+   "cond": "Quỹ bảo hiểm y tế thanh toán điều trị dự phòng cơn đau nửa đầu trong trường hợp các biện pháp điều trị khác không có hiệu quả hoặc kém dung nạp."
+  },
+  {
+   "id": "hispl1-56",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc có ĐK thanh toán (PL1 mã ICD được cho thuốc)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Ginkgo biloba"
+   ],
+   "name": "Ginkgo biloba",
+   "icdText": [
+    "I73.0"
+   ],
+   "indication": [
+    "Hội chứng Raynaud"
+   ],
+   "note": [],
+   "basis": "TT 20/2022/TT-BYT (ghi chú thanh toán)",
+   "cond": "Quỹ bảo hiểm y tế thanh toán điều trị đau do viêm động mạch (đau thắt khi đi); rối loạn thị giác (bệnh võng mạc do tiểu dường); tai mũi họng (chóng mặt, ù tai, giảm thính lực), rối loạn tuần hoàn thần kinh cảm giác do thiếu máu cục bộ; hội chứng Raynaud."
+  },
+  {
+   "id": "hispl1-57",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc có ĐK thanh toán (PL1 mã ICD được cho thuốc)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Mecobalamin"
+   ],
+   "name": "Mecobalamin",
+   "icdText": [
+    "D53.1"
+   ],
+   "indication": [
+    "Các thiếu máu nguyên hồng cầu khổng lồ khác, chưa được phân loại ở phần khác"
+   ],
+   "note": [],
+   "basis": "TT 20/2022/TT-BYT (ghi chú thanh toán)",
+   "cond": "Quỹ bảo hiểm y tế thanh toán điều trị thiếu máu hồng cầu khổng lồ, bệnh lý thần kinh ngoại biên do thiếu vitamin B12."
+  },
+  {
+   "id": "hispl1-58",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc có ĐK thanh toán (PL1 mã ICD được cho thuốc)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Vinpocetin"
+   ],
+   "name": "Vinpocetin",
+   "icdText": [
+    "F01"
+   ],
+   "indication": [
+    "Mất trí trong bệnh mạch máu"
+   ],
+   "note": [],
+   "basis": "TT 20/2022/TT-BYT (ghi chú thanh toán)",
+   "cond": "Quỹ bảo hiểm y tế thanh toán trong điều trị triệu chứng thần kinh của chứng sa sút trí tuệ do nguyên nhân mạch."
+  },
+  {
+   "id": "hispl1-59",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc có ĐK thanh toán (PL1 mã ICD được cho thuốc)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Trimetazidin"
+   ],
+   "name": "Trimetazidin",
+   "icdText": [
+    "I20"
+   ],
+   "indication": [
+    "Cơn đau thắt ngực (thêm ổn định và không được kiểm soát)"
+   ],
+   "note": [],
+   "basis": "TT 20/2022/TT-BYT (ghi chú thanh toán)",
+   "cond": "Quỹ bảo hiểm y tế thanh toán điều trị triệu chứng ở người bệnh đau thắt ngực ổn định không được kiểm soát đầy đủ hoặc người bệnh không dung nạp với các liệu pháp điều trị khác."
+  },
+  {
+   "id": "hispl1-60",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc có ĐK thanh toán (PL1 mã ICD được cho thuốc)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Piracetam \ndạng tiêm"
+   ],
+   "name": "Piracetam \ndạng tiêm",
+   "icdText": [
+    "G25"
+   ],
+   "indication": [
+    "Hội chứng ngoại tháp và rối loạn vận động"
+   ],
+   "note": [],
+   "basis": "TT 20/2022/TT-BYT (ghi chú thanh toán)",
+   "cond": "Quỹ bảo hiểm y tế  thanh toán trong điều trị giật rung cơ có nguồn gốc vỏ não."
+  },
+  {
+   "id": "hispl1-61",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc có ĐK thanh toán (PL1 mã ICD được cho thuốc)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Tolperison"
+   ],
+   "name": "Tolperison",
+   "icdText": [
+    "R29.1"
+   ],
+   "indication": [
+    "Hội chứng (co cứng) màng não"
+   ],
+   "note": [],
+   "basis": "TT 20/2022/TT-BYT (ghi chú thanh toán)",
+   "cond": "Quỹ bảo hiểm y tế  thanh toán trong điều trị co cứng cơ sau đột quỵ"
+  },
+  {
+   "id": "hispl1-62",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc có ĐK thanh toán (PL1 mã ICD được cho thuốc)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Thuốc L-Ornithin\n - L - Aspartat"
+   ],
+   "name": "Thuốc L-Ornithin\n - L - Aspartat",
+   "icdText": [],
+   "indication": [
+    "Bệnh não gan hoặc hôn mê gan là tình trạng rối loạn ý thức, hành vi và hôn mê do rối loạn chức năng gan gây ra. Bệnh gây ra do sự rối loạn trao đổi chất của hệ thống thần kinh trung ương do các độc tố không được gan chuyển hóa và đào thải vì suy chức năng gan."
+   ],
+   "note": [],
+   "basis": "TT 20/2022/TT-BYT (ghi chú thanh toán)",
+   "cond": "Quỹ bảo hiểm y tế thanh toán điều trị bệnh não do gan từ giai đoạn 2 trở lên theo hệ thống phân loại West Haven"
+  },
+  {
+   "id": "hispl1-63",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc có ĐK thanh toán (PL1 mã ICD được cho thuốc)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Sulpirid"
+   ],
+   "name": "Sulpirid",
+   "icdText": [
+    "F20"
+   ],
+   "indication": [
+    "Tâm thần phân liệt"
+   ],
+   "note": [],
+   "basis": "TT 20/2022/TT-BYT (ghi chú thanh toán)",
+   "cond": "Tờ chỉ định: Tâm thần phân liệt cấp và mạn tính"
+  },
+  {
+   "id": "hispl1-64",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc có ĐK thanh toán (PL1 mã ICD được cho thuốc)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Diosmin + Hesperidin"
+   ],
+   "name": "Diosmin + Hesperidin",
+   "icdText": [
+    "U58.232"
+   ],
+   "indication": [
+    "Thoát thư [Dãn tĩnh mạch chi dưới có loét]"
+   ],
+   "note": [],
+   "basis": "TT 20/2022/TT-BYT (ghi chú thanh toán)",
+   "cond": "Tờ HDSD thuốc"
+  },
+  {
+   "id": "hisage-65",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc chống chỉ định theo tuổi",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Diacerein"
+   ],
+   "name": "Diacerein",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Không dùng cho người >65 tuổi"
+   ],
+   "basis": "Cục Quản lý Dược"
+  },
+  {
+   "id": "hisage-66",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc chống chỉ định theo tuổi",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Glucosamin"
+   ],
+   "name": "Glucosamin",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Không dùng cho trẻ em <18 tuổi"
+   ],
+   "basis": "Tờ HDSD thuốc"
+  },
+  {
+   "id": "hisage-67",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc chống chỉ định theo tuổi",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Alimemazin"
+   ],
+   "name": "Alimemazin",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Không dùng cho trẻ em <2 tuổi (24 tháng)"
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "hisage-68",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc chống chỉ định theo tuổi",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Fexofenadin"
+   ],
+   "name": "Fexofenadin",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Không dùng cho trẻ em <6 tuổi (72 tháng)"
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "hisage-69",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc chống chỉ định theo tuổi",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Loratadin"
+   ],
+   "name": "Loratadin",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Không dùng cho trẻ em <6 tuổi (72 tháng)"
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "hisage-70",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc chống chỉ định theo tuổi",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Meloxicam"
+   ],
+   "name": "Meloxicam",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Không dùng cho trẻ em <18 tuổi"
+   ],
+   "basis": "–"
+  },
+  {
+   "id": "hisage-71",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc chống chỉ định theo tuổi",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Ebastin"
+   ],
+   "name": "Ebastin",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Không dùng cho trẻ em <12 tuổi"
+   ],
+   "basis": "–"
+  },
+  {
+   "id": "hisage-72",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc chống chỉ định theo tuổi",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Levofloxacin"
+   ],
+   "name": "Levofloxacin",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Không dùng cho trẻ em <18 tuổi"
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "hisage-73",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc chống chỉ định theo tuổi",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Magnesi hydroxyd + Nhôm hydroxyd + Simethicon"
+   ],
+   "name": "Magnesi hydroxyd + Nhôm hydroxyd + Simethicon",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Không dùng cho trẻ em <12 tuổi"
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "hisage-74",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc chống chỉ định theo tuổi",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Paracetamol + Tramadol"
+   ],
+   "name": "Paracetamol + Tramadol",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Không dùng cho trẻ em <15 tuổi"
+   ],
+   "basis": "Tờ HDSD"
+  },
+  {
+   "id": "hisage-75",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc chống chỉ định theo tuổi",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Acetylcystein"
+   ],
+   "name": "Acetylcystein",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Không dùng cho trẻ em <2 tuổi (24 tháng)"
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "hisage-76",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc chống chỉ định theo tuổi",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Thuốc ho người lớn"
+   ],
+   "name": "Thuốc ho người lớn",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Không dùng cho trẻ em <15 tuổi"
+   ],
+   "basis": "Tờ HDSD"
+  },
+  {
+   "id": "hisage-77",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc chống chỉ định theo tuổi",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Marathone"
+   ],
+   "name": "Marathone",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Không dùng cho trẻ em <5 tuổi"
+   ],
+   "basis": "Tờ HDSD"
+  },
+  {
+   "id": "hisage-78",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc chống chỉ định theo tuổi",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Domperidon"
+   ],
+   "name": "Domperidon",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Không dùng cho trẻ em <12 tháng"
+   ],
+   "basis": "Tờ HDSD"
+  },
+  {
+   "id": "hisage-79",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc chống chỉ định theo tuổi",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Drotaverin"
+   ],
+   "name": "Drotaverin",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Không dùng cho trẻ em <12 tháng"
+   ],
+   "basis": "Tờ HDSD"
+  },
+  {
+   "id": "hisage-80",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc chống chỉ định theo tuổi",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Loperamid"
+   ],
+   "name": "Loperamid",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Không dùng cho trẻ em <24 tháng"
+   ],
+   "basis": "Tờ HDSD"
+  },
+  {
+   "id": "hisage-81",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc chống chỉ định theo tuổi",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Thành phẩm"
+   ],
+   "name": "Thành phẩm",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ"
+   ],
+   "basis": "Thời gian sử dụng"
+  },
+  {
+   "id": "hisage-82",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc chống chỉ định theo tuổi",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Paracetamol + Tramadol"
+   ],
+   "name": "Paracetamol + Tramadol",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Tờ HDSD"
+   ],
+   "basis": "Thời gian dùng không quá 07 ngày"
+  },
+  {
+   "id": "hisage-83",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc chống chỉ định theo tuổi",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Domperidon"
+   ],
+   "name": "Domperidon",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Tờ HDSD"
+   ],
+   "basis": "Thời gian dùng không quá 07 ngày"
+  },
+  {
+   "id": "hisage-84",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Thuốc chống chỉ định theo tuổi",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Cefdinir"
+   ],
+   "name": "Cefdinir",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Tờ HDSD"
+   ],
+   "basis": "Thời gian dùng không quá 10 ngày"
+  },
+  {
+   "id": "hisyhct-a-85",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check thành phần thuốc YHCT",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Boganic"
+   ],
+   "name": "Boganic (Actiso,Rau đắng đất, Bìm bìm)",
+   "icdText": [
+    "B15, B17, B18, B19, K74, K75, K77"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "TT 05/2015/TT-BYT sửa đổi (thuốc YHCT), danh mục thuốc của bệnh viện"
+  },
+  {
+   "id": "hisyhct-d-86",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check thành phần thuốc YHCT",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Mizho"
+   ],
+   "name": "Mizho (Actiso, rau má)",
+   "icdText": [
+    "K81, K82.0, K83.1, U60.381, U60.031, U60.032"
+   ],
+   "indication": [],
+   "note": [
+    "Chống chỉ định: K81, K82.0, K83.1, U60.381, U60.031, U60.032"
+   ],
+   "basis": "Tờ HDSD thuốc"
+  },
+  {
+   "id": "hisyhct-d-87",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check thành phần thuốc YHCT",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Bài Thạch Trường Phúc"
+   ],
+   "name": "Bài Thạch Trường Phúc (Bạch mao căn, Đương quy, Kim tiền thảo, Xa tiền tử, Ý dĩ, Sinh địa.)",
+   "icdText": [
+    "E11, K81, K83.1"
+   ],
+   "indication": [],
+   "note": [
+    "Chống chỉ định: E11, K81, K83.1"
+   ],
+   "basis": "Tờ HDSD thuốc"
+  },
+  {
+   "id": "hisyhct-d-88",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check thành phần thuốc YHCT",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Kim tiền thảo HL"
+   ],
+   "name": "Kim tiền thảo HL (Kim tiền thảo, Râu ngô)",
+   "icdText": [
+    "E11"
+   ],
+   "indication": [],
+   "note": [
+    "Chống chỉ định: E11"
+   ],
+   "basis": "Tờ HDSD thuốc"
+  },
+  {
+   "id": "hisyhct-a-89",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check thành phần thuốc YHCT",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Op.Zen Viên tiêu sưng giảm đau"
+   ],
+   "name": "Op.Zen Viên tiêu sưng giảm đau (Tô mộc)",
+   "icdText": [
+    "M12.5"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "TT 05/2015/TT-BYT sửa đổi (thuốc YHCT), danh mục thuốc của bệnh viện"
+  },
+  {
+   "id": "hisyhct-a-90",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check thành phần thuốc YHCT",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Cốt bình nguyên"
+   ],
+   "name": "Cốt bình nguyên (Ô đầu, Địa liền, Đại hồi, Quế chi, Thiên niên kiện, Huyết giác, Camphora, Riềng)",
+   "icdText": [
+    "Chai 60ml"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "TT 05/2015/TT-BYT sửa đổi (thuốc YHCT), danh mục thuốc của bệnh viện"
+  },
+  {
+   "id": "hisyhct-d-91",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check thành phần thuốc YHCT",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Cốt bình nguyên"
+   ],
+   "name": "Cốt bình nguyên (Ô đầu, Địa liền, Đại hồi, Quế chi, Thiên niên kiện, Huyết giác, Camphora, Riềng)",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Chống chỉ định: 4950"
+   ],
+   "basis": "Tờ HDSD thuốc"
+  },
+  {
+   "id": "hisyhct-a-92",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check thành phần thuốc YHCT",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Rhinips"
+   ],
+   "name": "Rhinips (Bạch chỉ; Tân di hoa; Thương nhĩ tử; Tinh dầu Bạc hà)",
+   "icdText": [
+    "J30, J01"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "TT 05/2015/TT-BYT sửa đổi (thuốc YHCT), danh mục thuốc của bệnh viện"
+  },
+  {
+   "id": "hisyhct-d-93",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "Check thành phần thuốc YHCT",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Rhinips"
+   ],
+   "name": "Rhinips (Bạch chỉ; Tân di hoa; Thương nhĩ tử; Tinh dầu Bạc hà)",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Chống chỉ định: TE< 5T, PNCT"
+   ],
+   "basis": "Tờ HDSD thuốc"
+  },
+  {
+   "id": "hisfreq-1",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "DVKT có khoảng cách, tần suất",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Dịch vụ \"thay băng vết mổ có chiều dài trên 15cm đến 30cm\" trong mổ lấy thai",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Cảnh báo khi: >3 lần/1 đợt"
+   ],
+   "basis": "Thực hiện lần thứ 4 trở đi đối với các trường hợp phẫu thuật mổ lấy thai, không đúng quy định tại điểm d khoản 6 Điều 7 Thông tư số 39/2024/TT-BYT"
+  },
+  {
+   "id": "hisfreq-2",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "DVKT có khoảng cách, tần suất",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Bệnh nhân sử dụng nhiều dịch vụ Y học cổ truyền - Phục hồi chức năng trong 1 ngày",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Cảnh báo khi: DVKT vượt số lần quy định cho 1 ngày điều trị"
+   ],
+   "basis": "Thanh toán một số DVKT Phục hồi chức năng vượt số lượng trong một ngày điều trị, không đúng quy định tại số thứ tự 18, Danh mục 2 Thông tư số 50/2017/TT-BYT ngày 29/12/2017 của Bộ Y tế, sửa đổi Thông tư số 35/2016/TT-BYT và hướng dẫn quy trình kỹ thuật chuyên ngành Phục hồi chức năng ban hành kèm theo"
+  },
+  {
+   "id": "hisfreq-3",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "DVKT có khoảng cách, tần suất",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "dịch vụ kỹ thuật Thẩm tách siêu lọc máu (HDF ON-LINE) đối với người bệnh lọc máu chu kỳ",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Cảnh báo khi: > 2 lần/3 tháng"
+   ],
+   "basis": "vượt quá số lượng quy định tại mục a, số thứ tự 4, danh mục 2 ban hành kèm theo Thông tư số 35/2016/TT-BYT ngày 28/9/2016 của Bộ Y tế\n- Đề nghị kiểm tra, rà soát, từ chối thanh toán số lần thực hiện dịch vụ Thẩm tách siêu lọc máu (HDF ON-LINE) đối với người bệnh lọc máu chu kỳ vượt quá số lượng quy định tại Thông tư số 35/2016/TT-BYT\n- Lọc máu bằng kỹ thuật thẩm tách siêu lọc dịch bù trực tiếp từ dịch lọc (Hemodiafiltration Online: HDF-Online) (Hoặc: Thẩm tách siêu lọc máu (HDF-Online))"
+  },
+  {
+   "id": "hisfreq-4",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "DVKT có khoảng cách, tần suất",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "thanh toán xét nghiệm “AFB trực tiếp nhuộm ZiehlSTXNeelsen\" hoặc “AFB trực tiếp nhuộm huỳnh quang”",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Cảnh báo khi: > 2 lần/ngày."
+   ],
+   "basis": "Theo Quyết định số 1314/QĐ-BYT ngày 24/3/2022 của Bộ Y tế ban hành hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao\n- Đối với chẩn đoán bệnh lao phổi dựa vào cận lâm sàng Nhuộm soi đờm trực tiếp tìm AFB: \n- Tất cả những người có triệu chứng nghi lao phải được xét nghiệm đờm phát hiện lao phổi. Để thuận lợi cho người bệnh có thể chẩn đoán được trong ngày đến khám bệnh, xét nghiệm 2 mẫu đờm tại chỗ cần được áp dụng thay cho xét nghiệm 3 mẫu đờm như trước đây."
+  },
+  {
+   "id": "hisfreq-5",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "DVKT có khoảng cách, tần suất",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Theo Dõi Nhịp Tim Thai Và Cơn Co Tử Cung Bằng Monitor Sản Khoa (trong cuộc đẻ)",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Cảnh báo khi: >1 lần/1 ngày"
+   ],
+   "basis": "Không tư số 39/2018/TT-BYT ngày 30/11/2018: Trường hợp theo dõi tim thai và cơn co tử cung của sản phụ khoa trong cuộc đẻ thì thanh toán 01 lần/ngày điều trị (STT 1904)"
+  },
+  {
+   "id": "hisfreq-6",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "DVKT có khoảng cách, tần suất",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Thanh toán xét nghiệm AFB",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Cảnh báo khi: > 2lần/ngày"
+   ],
+   "basis": "không đúng quy định tại Quyết định 3126/QĐ-\nBYT ngày 23/5/2018"
+  },
+  {
+   "id": "hisfreq-7",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "DVKT có khoảng cách, tần suất",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "chụp PET CT thực hiện > 01lần/năm;",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Cảnh báo khi: > 01 lần/năm"
+   ],
+   "basis": "2. Thanh toán không quá 01 lần/12 tháng/01 người bệnh;Theo Quyết định số 355/QĐ-BYT, cơ cấu giá PET/CT có 2 ống thuốc cản quang, tuy nhiên nhiều trường hợp chụp PET/CT không sử dụng thuốc cản quang."
+  },
+  {
+   "id": "hisfreq-8",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "DVKT có khoảng cách, tần suất",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "DVKT nuôi cấy và định danh: Kiểm tra NGAY_KQ so với NGAY_YL",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Cảnh báo khi: < 4 ngày"
+   ],
+   "basis": "Vi khuẩn nuôi cấy và định danh phương pháp thông thường và Vi khuẩn nuôi cấy và định danh hệ thống tự độngNuôi cấy vi khuẩn không phù hợp thời gian thực hiện kỹ thuật Quyết định số 1539/QĐ-BYT ngày 20/4/2017 của Bộ Y tế hướng dẫn thực hành kỹ thuật vi sinh lâm sàng, quy trình cấy máu bằng máy cấy máu tự động và quy trình cấy máu bằng phương pháp thông thường, báo cáo kết quả cấy máu âm tính: \nSau ủ ấm 4 ngày nếu không thấy dấu hiệu nghi ngờ có vi khuẩn mọc, trả lời kết quả sơ bộ là “Kết quả sơ bộ cấy máu âm tính sau 4 ngày nuôi cấy”. \nSau ủ ấm 7 ngày máy báo kết quả âm tính, trả lời kết quả cuối cùng là  “Kết quả cấy máu âm tính sau 7 ngày nuôi cấy”.\""
+  },
+  {
+   "id": "hisfreq-9",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "DVKT có khoảng cách, tần suất",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Trường hợp hút đờm qua ống nội khí quản bằng ống thông (catheter) kín: thanh toán theo số lần thay ống thông (định mức 01 ống thông/tối thiểu 03 ngày)",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Cảnh báo khi: 1 ống< 3 ngày\nSố lượng DVKT > số ngày giường"
+   ],
+   "basis": "Dịch vụ kỹ thuật Hút đờm qua ống NKQ/canuyn mở khí quản bằng ống thông kín thống kê thừa\nCV 4262/BHXH-CSYT ngày 28/10/2016\nTrường hợp hút đờm qua ống nội khí quản bằng ống thông (catheter) kín: thanh toán theo số lần thay ống thông (định mức 01 ống thông/tối thiểu 03 ngày)\nGiảm trừ các trường hợp hút đờm bằng ống thông kín khi số lượng đề nghị vượt quá Tổng số ngày giường đề nghị thanh toán chia 3"
+  },
+  {
+   "id": "hisfreq-10",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "DVKT có khoảng cách, tần suất",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "DVKT, thuốc, VTYT trong truyền hoá chất tĩnh mạch",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Cảnh báo khi: > 1 lần/1 ngày"
+   ],
+   "basis": "Truyền hóa chất tĩnh mạch\nTT 39/2018/TT-BYT ngày 30/11/2018\nDVKT, thuốc, VTYT được thanh toán theo thực tế sử dụng của người bệnh"
+  },
+  {
+   "id": "hisfreq-11",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "DVKT có khoảng cách, tần suất",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Dịch vụ kỹ thuật Cấy chỉ",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Cảnh báo khi: < 7 ngày"
+   ],
+   "basis": "Quyết định số 5480/QĐ-BYT ngày 30/12/2020 Quyết định về việc ban hành tài liệu chuyên môn Hướng dẫn Quy trình kỹ thuật chuyên ngành y học cổ truyền.\nViệc cấy chỉ để điều trị đối với một bệnh phải đảm bảo đủ các huyệt theo phác đồ của bệnh đó, mỗi lần cấy chỉ có tác dụng từ 7 - 14 ngày."
+  },
+  {
+   "id": "hisfreq-12",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "DVKT có khoảng cách, tần suất",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Xét nghiệm HbA1C",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Cảnh báo khi: <87 ngày"
+   ],
+   "basis": ""
+  },
+  {
+   "id": "hisfreq-13",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "DVKT có khoảng cách, tần suất",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Xét nghiệm HBV-DNA",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Cảnh báo khi: < 80 ngày"
+   ],
+   "basis": ""
+  },
+  {
+   "id": "hisfreq-14",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "DVKT có khoảng cách, tần suất",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Thực hiện dịch vụ kỹ thuật Toxocara",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Cảnh báo khi: < 30 ngày"
+   ],
+   "basis": ""
+  },
+  {
+   "id": "hisfreq-15",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "DVKT có khoảng cách, tần suất",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Thực hiện dịch vụ kỹ thuật HCV",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Cảnh báo khi: < 28 ngày"
+   ],
+   "basis": ""
+  },
+  {
+   "id": "hisfreq-16",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "DVKT có khoảng cách, tần suất",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Nội soi Tai Mũi Họng",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Cảnh báo khi: < 7 ngày"
+   ],
+   "basis": "Chuyên đề BHXH"
+  },
+  {
+   "id": "hisfreq-18",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "DVKT có khoảng cách, tần suất",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Đo mật độ xương",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Cảnh báo khi: < 24 tháng (2 năm)"
+   ],
+   "basis": ""
+  },
+  {
+   "id": "hisfreq-19",
+   "file": "Cảnh báo trên phần HIS.sửa đổi .xlsx",
+   "sheet": "DVKT có khoảng cách, tần suất",
+   "kind": "DVKT",
+   "type": "ALLOW",
+   "name": "Tiêm khớp (khớp/gân /điểm bám gân/ cân/cạnh cột sống /ngoài màng cứng)",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Cảnh báo khi: > 3 vị trí/1 lần\n> 1 mũi tiêm/1 vị trí\n> 3 đợt điều trị/12 tháng"
+   ],
+   "basis": ""
+  },
+  {
+   "id": "gd24-0",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Allopurinol",
+    "Agigout 300"
+   ],
+   "name": "Allopurinol",
+   "route": "Uống",
+   "icdText": [
+    "M10, N20.0"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-1",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Colchicin",
+    "Colchicin"
+   ],
+   "name": "Colchicin",
+   "route": "Uống",
+   "icdText": [
+    "M10"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-2",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Diacerein",
+    "Cytan"
+   ],
+   "name": "Diacerein",
+   "route": "Uống",
+   "icdText": [
+    "M17.0 - M17.5, M17.9"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-3",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Glucosamin hydroclorid (tương đương Glucosamin 415mg)",
+    "Glucosamin"
+   ],
+   "name": "Glucosamin hydroclorid (tương đương Glucosamin 415mg)",
+   "route": "Uống",
+   "icdText": [
+    "M17.0 - M17.5, M17.9\nU62.261"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-4",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Alimemazin (dưới dạng Alimemazin tartrat)",
+    "Thelizin"
+   ],
+   "name": "Alimemazin (dưới dạng Alimemazin tartrat)",
+   "route": "Uống",
+   "icdText": [
+    "Các mã có chữ đầu là \nJ, H, L, B77, T63, T 78.4"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-5",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Sorbitol",
+    "SORBITOL 5g"
+   ],
+   "name": "Sorbitol",
+   "route": "Uống",
+   "icdText": [
+    "K59.0"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-6",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Gabapentin",
+    "Neupencap"
+   ],
+   "name": "Gabapentin",
+   "route": "Uống",
+   "icdText": [
+    "G53, M54.3, M54.4, \nG40, G54, G58.0, E11.4\nG63.2"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-7",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Valproat natri",
+    "Encorate"
+   ],
+   "name": "Valproat natri",
+   "route": "Uống",
+   "icdText": [
+    "G40"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-8",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Amoxicilin + sulbactam",
+    "Bactamox 1,5g"
+   ],
+   "name": "Amoxicilin + sulbactam",
+   "route": "Tiêm",
+   "icdText": [
+    "H65-H65.4, H65.9\nH66-H66.4, H66.9\nH67\nJ18 (thêm viêm phổi cộng đồng)"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-9",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Flunarizin",
+    "MIRENZINE 5"
+   ],
+   "name": "Flunarizin",
+   "route": "Uống",
+   "icdText": [
+    "G43 (từ .0 đến .9)\nU55.471"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-10",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Alfuzosin hydrochloride",
+    "Prolufo"
+   ],
+   "name": "Alfuzosin hydrochloride",
+   "route": "Uống",
+   "icdText": [
+    "N40"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-11",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Alfuzosin hydroclorid",
+    "Alanboss XL 10"
+   ],
+   "name": "Alfuzosin hydroclorid",
+   "route": "Uống",
+   "icdText": [
+    "N40"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-12",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Trimetazidin",
+    "Vastazidin 2"
+   ],
+   "name": "Trimetazidin",
+   "route": "Uống",
+   "icdText": [
+    "I25\nI20 (thêm ổn định)\nU58.031 hoặc U58.032 (thêm ổn định)"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-13",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Amlodipin (dưới dạng Amlodipin besylat)",
+    "Kavasdin 5"
+   ],
+   "name": "Amlodipin (dưới dạng Amlodipin besylat)",
+   "route": "Uống",
+   "icdText": [
+    "I10\nI50\nR00\nN18\nE05 (đối với chẹn beta)"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-14",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Digoxin",
+    "Digoxin-BFS"
+   ],
+   "name": "Digoxin",
+   "route": "Tiêm",
+   "icdText": [
+    "I50"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-15",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Atorvastatin (dưới dạng Atorvastatin calcium)",
+    "Atorvastatin 10"
+   ],
+   "name": "Atorvastatin (dưới dạng Atorvastatin calcium)",
+   "route": "Uống",
+   "icdText": [
+    "E78"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-16",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Attapulgit mormoiron hoạt hóa + hỗn hợp magnesi carbonat-nhôm hydroxyd",
+    "Mezapulgit"
+   ],
+   "name": "Attapulgit mormoiron hoạt hóa + hỗn hợp magnesi carbonat-nhôm hydroxyd",
+   "route": "Uống",
+   "icdText": [
+    "A09\nK20\nK21\nK25\nK27\nK29\nK52\nR14"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-17",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Bacillus subtilis",
+    "Biosubtyl-II"
+   ],
+   "name": "Bacillus subtilis",
+   "route": "Uống",
+   "icdText": [
+    "A09\nA04\nK52\nK58\nK59"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-18",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Diosmin + Hesperidin",
+    "Vein Plus"
+   ],
+   "name": "Diosmin + Hesperidin",
+   "route": "Uống",
+   "icdText": [
+    "K64, I83, I84, I87\nU58.231-232\nU58.241-242\nU58.251-252"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-19",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Dapagliflozin (dưới dạng Dapagliflozin propanediol monohydrat)",
+    "Forxiga"
+   ],
+   "name": "Dapagliflozin (dưới dạng Dapagliflozin propanediol monohydrat)",
+   "route": "Uống",
+   "icdText": [
+    "E10\nE11"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-20",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Levothyroxin (muối Natri)",
+    "Disthyrox"
+   ],
+   "name": "Levothyroxin (muối Natri)",
+   "route": "Uống",
+   "icdText": [
+    "E03, \nE05 (đtrị kháng giáp)"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-21",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Propylthiouracil (PTU)",
+    "Basethyrox"
+   ],
+   "name": "Propylthiouracil (PTU)",
+   "route": "Uống",
+   "icdText": [
+    "E05"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-22",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Thiamazol (Methimazol)",
+    "GLOCKNER-10"
+   ],
+   "name": "Thiamazol (Methimazol)",
+   "route": "Uống",
+   "icdText": [
+    "E05"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-23",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Thiamazole",
+    "Thiamazol"
+   ],
+   "name": "Thiamazole",
+   "route": "Uống",
+   "icdText": [
+    "E05"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-24",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Betahistin",
+    "Kernhistine 8mg Tablet"
+   ],
+   "name": "Betahistin",
+   "route": "Uống",
+   "icdText": [
+    "H81"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-25",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Sulpirid",
+    "Sulpragi"
+   ],
+   "name": "Sulpirid",
+   "route": "Uống",
+   "icdText": [
+    "F20, F41, F06.4\nU54.071, U54.072\nU54.181 -183"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-26",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Piracetam",
+    "Apratam"
+   ],
+   "name": "Piracetam",
+   "route": "Uống",
+   "icdText": [
+    "H81"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-27",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Bambuterol",
+    "Baburol"
+   ],
+   "name": "Bambuterol",
+   "route": "Uống",
+   "icdText": [
+    "J41, J45"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24-28",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Tân dược (mẫu danh mục thuốc giám định của bệnh viện đa khoa khác, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Calci carbonat + vitamin D3",
+    "Calci D-Hasan"
+   ],
+   "name": "Calci carbonat + vitamin D3",
+   "route": "Uống",
+   "icdText": [
+    "M18, M81, M83, E58, \nS, Z32"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "Tờ HDSD thuốc (danh mục mẫu, không phải của bệnh viện mình)"
+  },
+  {
+   "id": "gd24y-d-29",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Thuốc dược liệu (mẫu, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Tên thương mại"
+   ],
+   "name": "Tên thương mại (Tên hoạt chất)",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Chống chỉ định: Mã ICD chống chỉ định"
+   ],
+   "basis": "Tờ HDSD thuốc"
+  },
+  {
+   "id": "gd24y-a-30",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Thuốc dược liệu (mẫu, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Boganic"
+   ],
+   "name": "Boganic (Actiso,Rau đắng đất, Bìm bìm)",
+   "icdText": [
+    "B15, B17, B18, B19, K74, K75, K77"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "TT 05/2015/TT-BYT sửa đổi, tờ HDSD (danh mục mẫu)"
+  },
+  {
+   "id": "gd24y-d-31",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Thuốc dược liệu (mẫu, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Mizho"
+   ],
+   "name": "Mizho (Actiso, rau má)",
+   "icdText": [
+    "K81, K82.0, K83.1, U60.381, U60.031, U60.032"
+   ],
+   "indication": [],
+   "note": [
+    "Chống chỉ định: K81, K82.0, K83.1, U60.381, U60.031, U60.032"
+   ],
+   "basis": "Tờ HDSD thuốc"
+  },
+  {
+   "id": "gd24y-d-32",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Thuốc dược liệu (mẫu, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Bài Thạch Trường Phúc"
+   ],
+   "name": "Bài Thạch Trường Phúc (Bạch mao căn, Đương quy, Kim tiền thảo, Xa tiền tử, Ý dĩ, Sinh địa.)",
+   "icdText": [
+    "E11, K81, K83.1"
+   ],
+   "indication": [],
+   "note": [
+    "Chống chỉ định: E11, K81, K83.1"
+   ],
+   "basis": "Tờ HDSD thuốc"
+  },
+  {
+   "id": "gd24y-d-33",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Thuốc dược liệu (mẫu, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Kim tiền thảo HL"
+   ],
+   "name": "Kim tiền thảo HL (Kim tiền thảo, Râu ngô)",
+   "icdText": [
+    "E11"
+   ],
+   "indication": [],
+   "note": [
+    "Chống chỉ định: E11"
+   ],
+   "basis": "Tờ HDSD thuốc"
+  },
+  {
+   "id": "gd24y-a-34",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Thuốc dược liệu (mẫu, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Op.Zen Viên tiêu sưng giảm đau"
+   ],
+   "name": "Op.Zen Viên tiêu sưng giảm đau (Tô mộc)",
+   "icdText": [
+    "M12.5"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "TT 05/2015/TT-BYT sửa đổi, tờ HDSD (danh mục mẫu)"
+  },
+  {
+   "id": "gd24y-d-35",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Thuốc dược liệu (mẫu, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Cốt bình nguyên"
+   ],
+   "name": "Cốt bình nguyên (Ô đầu, Địa liền, Đại hồi, Quế chi, Thiên niên kiện, Huyết giác, Camphora, Riềng)",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Chống chỉ định: 4950"
+   ],
+   "basis": "Tờ HDSD thuốc"
+  },
+  {
+   "id": "gd24y-a-36",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Thuốc dược liệu (mẫu, tham khảo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Rhinips"
+   ],
+   "name": "Rhinips (Bạch chỉ; Tân di hoa; Thương nhĩ tử; Tinh dầu Bạc hà)",
+   "icdText": [
+    "J30, J01"
+   ],
+   "indication": [],
+   "note": [],
+   "basis": "TT 05/2015/TT-BYT sửa đổi, tờ HDSD (danh mục mẫu)"
+  },
+  {
+   "id": "gd24y-d-37",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Thuốc dược liệu (mẫu, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Rhinips"
+   ],
+   "name": "Rhinips (Bạch chỉ; Tân di hoa; Thương nhĩ tử; Tinh dầu Bạc hà)",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Chống chỉ định: TE< 5T, PNCT"
+   ],
+   "basis": "Tờ HDSD thuốc"
+  },
+  {
+   "id": "gd24ld-38",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Amlodipin"
+   ],
+   "name": "Amlodipin",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ tờ HDSD, Dược thư, Amlodipin liều dùng tối đa là 10mg/ ngày"
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-39",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Amoxicillin"
+   ],
+   "name": "Amoxicillin",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ tờ HDSD, dược thư liều nạp 1 lần đối với Acid Clavulanic k cao hơn 200mg."
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-40",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Azithromycin"
+   ],
+   "name": "Azithromycin",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ vào tờ HDSD, dược thư. Sử dụng liều trong 1 đợt điều trị không quá 1500mg"
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-41",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "CODEIN"
+   ],
+   "name": "CODEIN",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ tờ HDSD, dược thư, thuốc chống chỉ định trên bệnh nhân hen"
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-42",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "DAPA"
+   ],
+   "name": "DAPA",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ vào tờ HDSD rename, dược thư, dapagliflozin và empagliflozin được chỉ định trong điều trị ĐTĐ tuyp 2, suy thận, suy tim"
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-43",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "ETIROCOXIB"
+   ],
+   "name": "ETIROCOXIB",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ dược thư, tờ HDSD thuốc Etoricoxib chống chỉ định trên bệnh nhân thiếu máu cục bộ."
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-44",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Flunaruzin"
+   ],
+   "name": "Flunaruzin",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ cột 8 TT20, Flunaruzin quỹ bảo hiểm y tế thanh toán điều trị dự phòng cơn đau nửa đầu trong trường hợp các biện pháp điều trị khác không có hiệu quả hoặc kém dung nạp."
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-45",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Gabapentin"
+   ],
+   "name": "Gabapentin",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ dược thư, tờ HDSD Gabapentin được chỉ định trong điều trị hỗ trợ trong động kinh cục bộ, điều trị đau do viêm các dây thần kinh ngoại biên."
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-46",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Glucosamin"
+   ],
+   "name": "Glucosamin",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ cột 8 TT20, Glucosamin quỹ bảo hiểm y tế thanh toán điều trị thoái hóa khớp gối mức độ nhẹ và trung bình."
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-47",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Itoprid"
+   ],
+   "name": "Itoprid",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ tờ HDSD thuốc, dược thư,  Itoprid được chỉ định sử dụng để điều trị các triệu chứng về dạ dày - ruột gây ra bởi viêm dạ dày mạn"
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-48",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "levofloxacin"
+   ],
+   "name": "levofloxacin",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ tờ HDSD thuốc, dược thư, Levofloxacin chống chỉ định cho trẻ em dưới 18 tuổi. (trừ trong điều trị viêm phổi không điển hình nặng, kháng sinh đồ, bệnh than)"
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-49",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Levofloxacin"
+   ],
+   "name": "Levofloxacin",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ tờ HDSD thuốc, dược thư, Levofloxacin chống chỉ định trên bệnh nhân động kinh"
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-50",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "MELANOV-M"
+   ],
+   "name": "MELANOV-M",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ tờ HDSD thuốc, thuốc chống chỉ định trên BN suy thận."
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-51",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "METFORMIN"
+   ],
+   "name": "METFORMIN",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ vào tờ HDSD thuốc, Dược thư QG 2022, liều tối đa tối với  metformin dạng bào chế đặc biệt như giải phóng kéo dài,... là 2g/ngày. Nếu tiếp tục không đạt mục tiêu kiểm soát đường huyết, chuyển sang viên nén bình thường và điều chỉnh liều đến 2,55 g/ngày, chia làm nhiều lần. Việc sử dụng 2g dạng bào chế đặc biệt kết hợp thêm thuốc khác có chứa metformin trong ngày là quá liều."
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-52",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Moxifloxacin"
+   ],
+   "name": "Moxifloxacin",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ tờ HDSD thuốc Moxifloxacine đường tiêm truyền chống chỉ định trên trẻ em"
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-53",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Ofloxacin"
+   ],
+   "name": "Ofloxacin",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ tờ HDSD thuốc, dược thư, Ofloxacin chống chỉ định trên bệnh nhân động kinh"
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-54",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Oseltamivir"
+   ],
+   "name": "Oseltamivir",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ TT20, Quỹ bảo hiểm y tế thanh toán điều trị nhiễm vi rút cúm."
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-55",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Permixon"
+   ],
+   "name": "Permixon",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ tờ HDSD thuốc, thuốc chỉ định trên bệnh nhân u lành tuyến tiền liệt"
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-56",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "SAXAGLIPTIN"
+   ],
+   "name": "SAXAGLIPTIN",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ tờ HDSD, Dược thư, SAXAGLIPTIN liều dùng tối đa là 5mg/ ngày"
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-57",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Silymarin"
+   ],
+   "name": "Silymarin",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ tờ HDSD, thuốc Silymarin  giúp hỗ trợ điều trị bệnh viêm gan mạn tính, xơ gan và tổn thương gan do nhiễm độc."
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-58",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "TADIMAX"
+   ],
+   "name": "TADIMAX",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ tờ HDSD thuốc, thuốc chỉ định trên bệnh nhân u lành tuyến tiền liệt hoặc u xơ tử cung"
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-59",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "THUOCHO"
+   ],
+   "name": "THUOCHO",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ tờ HDSD thuốc, thuốc chống chỉ định trên người bệnh đái tháo đường"
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-60",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "TTT"
+   ],
+   "name": "TTT",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ quyết định 5948/QĐ-BYT về danh mục tương tác thuốc"
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-61",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Vincepo"
+   ],
+   "name": "Vincepo",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Chỉ định thuốc chứa hoạt chất Vinpocetin (40.580)  không phù hợp với chẩn đoán theo TT 20/BYT (với trong điều chứng thần kinh của chứng sa sút trí tuệ do nguyên nhân mạch)"
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-62",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "MELOXICAM"
+   ],
+   "name": "MELOXICAM",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ tờ HDSD, Dược thư, Meloxicam liều dùng tối đa là 15mg/ ngày"
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-63",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "SR"
+   ],
+   "name": "SR",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ vào tờ HDSD, thuốc sử dụng không được nhai bẻ nghiền vì làm mất dạng bào chế đặc biệt."
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-64",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "PREGABALIN"
+   ],
+   "name": "PREGABALIN",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ dược thư, tờ HDSD PREGABALIN được chỉ định trong điều trị hỗ trợ trong động kinh cục bộ, điều trị đau do viêm các dây thần kinh ngoại biên, đau do cơ xơ hóa."
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-65",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "KS"
+   ],
+   "name": "KS",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ phác đồ của bộ y tế về hướng dẫn chuẩn đoán và điều trị cúm trong ngoại trú, tờ hướng dẫn sử dụng thuốc, dược thư QG2022, việc sử dụng kháng sinh đường uống với cúm chưa ghi nhận bội nhiễm là không phù hợp, tăng khả năng kháng thuốc."
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-66",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "KS"
+   ],
+   "name": "KS",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Căn cứ phác đồ của bộ y tế về hướng dẫn  chuẩn đoán và điều trị các bệnh về mắt quyết định số 40/QĐ-BYT năm 2015, tờ hướng dẫn sử dụng thuốc, dược thư QG2022, việc sử dụng các kháng sinh đường uống với một số bệnh về mắt là không phù hợp, kém hiệu quả về mặt lâm sàng.(viêm kết mạc, lẹo và chắp, viêm bờ mi, đục thủy tinh thể,...)"
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "gd24ld-67",
+   "file": "DANH MỤC THUỐC GIÁM ĐỊNH 2024.xlsx",
+   "sheet": "Chỉ định, liều dùng thuốc (cài cảnh báo)",
+   "kind": "THUOC",
+   "type": "ALLOW",
+   "codes": [],
+   "names": [
+    "Omeprazole"
+   ],
+   "name": "Omeprazole",
+   "icdText": [],
+   "indication": [],
+   "note": [
+    "Theo Dược thư Quốc gia 2022 và hướng dẫn sử dụng thuốc, Clopidogrel và Omeprazole là cặp tương tác cần tránh phối hợp. Do Omeprazole ức chế enzyme CYP2C19 — enzyme chính chuyển hóa Clopidogrel thành dạng có hoạt tính — nên việc dùng đồng thời sẽ làm giảm hiệu quả kháng tiểu cầu, từ đó gia tăng nguy cơ xảy ra các biến cố tim mạch cho bệnh nhân. --> Chuyển sang ppi khác như Pantoprazole, Rabeprazole,.... (trừ esomeprazole), trong trường hợp không có lựa chọn khác, sử dụng ppi trước sau đó khoảng 3 tiếng ( 3 lần t1/2 của omeprazole/esomeprazole) có thể sử dụng Clopidogrel."
+   ],
+   "basis": "Tờ HDSD thuốc, Dược thư quốc gia"
+  },
+  {
+   "id": "bvlc-68",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [
+    "40.31"
+   ],
+   "names": [
+    "Aspirin"
+   ],
+   "name": "Aspirin (81mg)",
+   "icdText": [
+    "J45: Hen [suyễn]",
+    "K25: Loét dạ dày\nK26: Loét tá tràng\nK26.0: Loét tá tràng (Cấp có xuất huyết)\nK26.6: Loét tá tràng (Mạn hay không đặc hiệu có xuất huyết hay thủng)\nK27: Loét dạ dày-tá tràng, vị trí không xác định\nK27.0:Loét dạ dày - tá tràng, vị trí không xác định (Cấp có xuất huyết)\nK27.7:  Loét dạ dày - tá tràng, vị trí không xác định (Mạn không đặc hiệu có xuất huyết hay thủng)\nK51.1: Viêm loét hồi - đại tràng(mãnn)\nK28 : Loét dạ dày-hỗng tràng\nK28.0: Loét dạ dày - hỗng tràng (Cấp có xuất huyết)",
+    "I50: Suy tim"
+   ],
+   "indication": [
+    "Hen: Aspirin có thể gây co thắt phế quản, cơn hen và phản ứng phản vệ [2], [3], [4], [5]",
+    "Loét dạ dày/ tá tràng: Nguy cơ gây loét, làm nặng thêm vết loét và tăng nguy cơ xuất huyết [2], [3], [4]",
+    "Suy tim vừa và nặng: Nguy cơ tái phát suy tim [6]"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-69",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [
+    "40483"
+   ],
+   "names": [
+    "Amiodarone hydrochloride (đường tiêm tĩnh mạch"
+   ],
+   "name": "Amiodarone hydrochloride (đường tiêm tĩnh mạch",
+   "icdText": [
+    "I95.0: Hạ huyết áp không rõ nguyên nhân"
+   ],
+   "indication": [
+    "Hạ huyết áp trầm trọng: amiodaron đường tĩnh mạch gây hạ huyết áp nghiêm trọng [4], [5]"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-70",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [
+    "40483"
+   ],
+   "names": [
+    "Amiodaron hydrochlorid"
+   ],
+   "name": "Amiodaron hydrochlorid",
+   "icdText": [
+    "E05: Nhiễm độc giáp (cường giáp)\nE21: Cường cận giáp và các rối loạn khác của tuyến cận giáp\nE02: Suy giáp do thiếu iod dưới lâm sàng\nE03: Suy giáp khác"
+   ],
+   "indication": [
+    "Cường giáp, suy giáp: có thể gây độc tính trên hệ thần kinh [4], [5]"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-71",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [
+    "40.491; 40.519; 40.30.499; 40.521; 40.416; 40.30.495"
+   ],
+   "names": [
+    "Amlodipin và các thuốc chẹn Calci như Nifedipin cùng các chế phẩm phối hợp Amlodipin/indapamid/perindopril; Amlodipin/perindopril; Amlodipin/atorvastatin;  Amlodipin/Losartan"
+   ],
+   "name": "Amlodipin và các thuốc chẹn Calci như Nifedipin cùng các chế phẩm phối hợp Amlodipin/indapamid/perindopril; Amlodipin/perindopril; Amlodipin/atorvastatin;  Amlodipin/Losartan",
+   "icdText": [
+    "I95. Huyết áp thấp (hạ huyết áp)",
+    "R57.9. Sốc không đặc hiệu\nT88.6. Sốc phản vệ do tác dụng phụ của thuốc hoặc dược phẩm thích hợp và sử dụng đúng quy cách",
+    "I50.0: Suy tim sung huyết"
+   ],
+   "indication": [
+    "Hạ huyết áp nghiêm trọng;: Chống chỉ định",
+    "Sốc (bao gồm cả sốc tim);: Chống chỉ định",
+    "Suy tim huyết động không ổn định do nhồi máu cơ tim cấp: Có thể gây ra tình trạng phù phổi, phù ngoại vi nhẹ [3]"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-72",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [
+    "40.549; 40.559; 40.557;"
+   ],
+   "names": [
+    "Atorvastatin và các nhóm statin như Simvastatin, Pravastatin,"
+   ],
+   "name": "Atorvastatin và các nhóm statin như Simvastatin, Pravastatin,",
+   "icdText": [
+    "K74: Gan xơ hóa và xơ gan\nK75: Bệnh viêm gan khác\nK76: Bệnh gan khác ,                                                                              O14.2: Hội chứng HELLP (Sự kết hợp của tan máu, tăng men gan và giảm tiểu cầu)\nB18.1: Viêm gan virus B mạn, không có đồng nhiễm viêm gan virus D\nK76.8:Bệnh gan đặc hiệu khác\nB18.0: Viêm gan virus B mạn, có đồng nhiễm viêm gan virus D"
+   ],
+   "indication": [
+    "Bệnh gan đang tiến triển hoặc tình trạng tăng transamin trên 3 lần giới hạn bình thường: Làm nặng thêm các bệnh gan do các statin gây tổn thương gan [2], [3], [4], [5]"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-73",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [
+    "40493"
+   ],
+   "names": [
+    "Bisoprolol"
+   ],
+   "name": "Bisoprolol",
+   "icdText": [
+    "R57.9. Sốc không đặc hiệu\nI50: Suy tim\nI44.1: Blốc nhĩ thất độ II\nI44.2: Blốc nhĩ thất, hoàn toàn\nR00.1: Nhịp tim chậm, không đặc hiệu\nI49.5: Hội chứng suy nút xoang\nI95: Huyết áp thấp (hạ huyết áp)",
+    "J44: Các bệnh phổi tắc nghẽn mạn tính khác\nJ45: Hen suyễn",
+    "I73.0: Hội chứng Raynaud",
+    "C74: U ác của tuyến thượng thận",
+    "E87.2: Nhiễm toan"
+   ],
+   "indication": [
+    "Sốc do tim, suy tim cấp, suy tim chưa kiểm soát, được bằng điều trị nền, suy tim độ III hoặc độ IV, blốc nhĩ - thất độ II hoặc III và nhịp tim chậm xoang, bệnh nút xoang; huyết áp thấp có triệu chứng: Có thể suy giảm thêm co bóp của cơ tim và thúc đẩy suy tim nặng hơn [2]. Sử dụng thuốc chẹn beta có khả năng làm giảm thêm cung lượng tim và huyết áp ở BN suy tim [3]",
+    "Hen nặng hoặc bệnh phổi - phế quản mạn tính tắc nghẽn nặng: Có thể gia tăng sự đề kháng đường thở ở những bệnh nhân hen suyễn vì có thể phải tăng liều kích thích beta2 [1]",
+    "Hội chứng Reynaud nặng: Giảm cung lượng tim và có thể làm trầm trọng triệu chứng suy động mạch [3]",
+    "U tủy thượng thận (u tế bào ưa crom) khi chưa được điều trị: 1. TTSP\n2. Dược thư\n3. Drugs",
+    "Toan chuyển hóa: Mã ICD chưa phân loại rõ nhiễm toan"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-74",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [
+    "40.30.508"
+   ],
+   "names": [
+    "Candesartan + hydrochlorothiazid và các lợi tiểu thiazid"
+   ],
+   "name": "Candesartan + hydrochlorothiazid và các lợi tiểu thiazid",
+   "icdText": [
+    "K71.0: Bệnh gan nhiễm độc, có ứ mật\nK70.4: Suy gan do rượu\nK71.1: Bệnh gan nhiễm độc có hoại tử gan\nK72: Suy gan, không phân loại nơi khác",
+    "M10: Gút (thống phong)\nE79.0: Tăng acid uric máu không có biểu hiện của viêm khớp và bệnh tạo sỏi\nE83.5: Rối loạn chuyển hoá calci\nE87.6: Hạ kali máu",
+    "N18.4. Bệnh thận mạn tính, giai đoạn 4\nN18.5. Bệnh thận mạn tính, giai đoạn 5"
+   ],
+   "indication": [
+    "Suy gan nặng và/hoặc ứ mật: 1. TTTSP; 2. Dược thư;",
+    "Bệnh gút, tăng acid uric huyết, hạ kali huyết, tăng calci huyết;: Làm giảm tốc độ bài tiết axit uric [2], [4], [5]",
+    "Suy thận nặng: Thuốc nhanh chóng thải trừ tại thận (1)"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-75",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [
+    "40.502"
+   ],
+   "names": [
+    "Felodipin"
+   ],
+   "name": "Felodipin",
+   "icdText": [
+    "I21: Nhồi máu cơ tim cấp\nI22: Nhồi máu cơ tim tiến triển\nI50: Suy tim\nI20.0: Cơn đau thắt ngực không ổn định"
+   ],
+   "indication": [
+    "Tim mạch (Nhồi máu cơ tim; suy tim mất bù chưa được kiểm soát; đau thắt ngực không ổn định, sốc tim): có thể làm giảm thêm cung lượng tim và huyết áp [3], [4]"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-76",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [
+    "40.553"
+   ],
+   "names": [
+    "Fenofibrat"
+   ],
+   "name": "Fenofibrat",
+   "icdText": [
+    "K74: Gan xơ hóa và xơ gan\nK75: Bệnh viêm gan khác\nK76: Bệnh gan khác \nO14.2: Hội chứng HELLP (Sự kết hợp của tan máu, tăng men gan và giảm tiểu cầu)\nB18.1: Viêm gan virus B mạn, không có đồng nhiễm viêm gan virus D\nK76.8: Bệnh gan đặc hiệu khác\nB18.0: Viêm gan virus B mạn, có đồng nhiễm viêm gan virus D",
+    "N18.4: Bệnh thận mạn tính, giai đoạn 4",
+    "K85: Viêm tuỵ cấp"
+   ],
+   "indication": [
+    "Bệnh gan đang tiến triển hoặc tình trạng tăng transamin trên 3 lần giới hạn bình thường: 1. TTTSP; 2. Dược thư;",
+    "Suy thận mãn tính nghiêm trọng: Tăng creatinin huyết thanh [1]",
+    "Viêm tụy mãn tính hoặc cấp tính, ngoại trừ viêm tụy cấp do tăng triglycerid máu nghiêm trọng: Gây viêm tụy cấp do thuốc [2], [3], [4]"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-77",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [
+    "40.507"
+   ],
+   "names": [
+    "Irbesartan + hydroclorothiazid"
+   ],
+   "name": "Irbesartan + hydroclorothiazid",
+   "icdText": [
+    "K72: Suy gan, không phân loại nơi khác\nK73: Viêm gan mạn tính, không phân loại nơi khác\nK74: Gan xơ hoá và xơ gan",
+    "R34: Vô niệu và thiểu niệu",
+    "E10: Bệnh đái tháo đường phụ thuộc insuline type 1\nE11: Bệnh đái tháo đường không phụ thuộc insuline type 2\nE12: Bệnh đái tháo đường liên quan đến suy dinh dưỡng\nE13: Bệnh đái tháo đường xác định khác\nE14: Các thể loại đái tháo đường không xác định",
+    "E83.5: Rối loạn chuyển hoá calci\nE87.6: Hạ kali máu"
+   ],
+   "indication": [
+    "Bệnh gan hoặc thận nặng: Chưa có mã phân loại cụ thể ICD cho suy gan",
+    "Gặp cản trở tạo ra nước tiểu: 1. TTTSP; 2. Dược thư;",
+    "Đái tháo đường: 1. TTTSP; 2. Dược thư;",
+    "Tăng calci hoặc giảm Kali kéo dài trong máu: có thể dẫn đến rối loạn nhịp tim và ngừng tim [2], [3]"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-78",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [
+    "40.514"
+   ],
+   "names": [
+    "Methyldopa"
+   ],
+   "name": "Methyldopa",
+   "icdText": [
+    "K74: Gan xơ hóa và xơ gan\nK75: Bệnh viêm gan khác\nK76: Bệnh gan khác , O14.2: Hội chứng HELLP (Sự kết hợp của tan máu, tăng men gan và giảm tiểu cầu)\nB18.1: Viêm gan virus B mạn, không có đồng nhiễm viêm gan virus D\nK76.8:Bệnh gan đặc hiệu khác\nB18.0: Viêm gan virus B mạn, có đồng nhiễm viêm gan virus D",
+    "F25.1: Rối loạn phân liệt cảm xúc, loại trầm cảm\nF32: Giai đoạn trầm cảm\nF41.2: Rối loạn hỗn hợp lo âu và trầm cảm\nF92.0: Rối loạn hành vi trầm cảm"
+   ],
+   "indication": [
+    "Viêm gan tiến triển với men gan AST>3 lần giới hạn trên: 1. TTTSP; 2. Dược thư;",
+    "Trầm cảm: có thể gây ra các triệu chứng rối loạn tâm thần [3], [4]"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-79",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [
+    "40.480"
+   ],
+   "names": [
+    "Nicorandil"
+   ],
+   "name": "Nicorandil",
+   "icdText": [
+    "K25: Loét dạ dày\nK26: Loét tá tràng\nK26.0: Loét tá tràng (Cấp có xuất huyết)\nK26.6: Loét tá tràng (Mạn hay không đặc hiệu có xuất huyết hay thủng)\nK27: Loét dạ dày-tá tràng, vị trí không xác định\nK27.0:Loét dạ dày - tá tràng, vị trí không xác định (Cấp có xuất huyết);\nK27.7:  Loét dạ dày - tá tràng, vị trí không xác định (Mạn không có xuất huyết hay thủng)\nK51.1: Viêm loét hồi - đại tràng(mãnn)\nK28 : Loét dạ dày-hỗng tràng\nK28.0: Loét dạ dày - hỗng tràng (Cấp có xuất huyết)"
+   ],
+   "indication": [
+    "Loét đường tiêu hóa: Làm nặng thêm tình trạng loét tiêu hóa [3], [4]"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-80",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [
+    "40.519"
+   ],
+   "names": [
+    "Nifedipin"
+   ],
+   "name": "Nifedipin",
+   "icdText": [
+    "I20: Cơn đau thắt ngực"
+   ],
+   "indication": [
+    "Đau thắt ngực cấp tính, đau thắt ngực không ổn định, hoặc trong 4 tuần sau nhồi máu cơ tim: Gây cơn đau thắt ngực cấp tính  hoặc làm nặng hơn cơn đau thắt ngực [3]"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-81",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [
+    "40.520; 40.521; 40.522"
+   ],
+   "names": [
+    "Perindopril và các thuốc UCMC như  Catopril, Quinapril, Ramipril, cùng các chế phẩm phối hợp  Perindopril/ amlodipin; Perindopril/ indapamid"
+   ],
+   "name": "Perindopril và các thuốc UCMC như  Catopril, Quinapril, Ramipril, cùng các chế phẩm phối hợp  Perindopril/ amlodipin; Perindopril/ indapamid",
+   "icdText": [
+    "T78.3. Phù nề do rối loạn thần kinh huyết quản Tiền sử phù mạch (phù Quincke) liên quan đến điều trị bằng thuốc ức chế enzym chuyển dạng angiotensin trước đó",
+    "Q27.1. Hẹp động mạch thận hai bên hoặc chỉ còn duy nhất một quả thận làm việc \nN17: Suy thận cấp\nN18: Suy thận mạn tính\nN19: Suy thận không xác định\nI50.0. Suy tim sung huyết\nI95. Huyết áp thấp (hạ huyết áp)"
+   ],
+   "indication": [
+    "Phù mạch di truyền hoặc vô căn: 1. TTTSP; 2. Dược thư;",
+    "Hẹp động mạch thận: Gây nguy cơ tụt huyết áp trong 2 tuần đầu điều trị [1], [2]"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-82",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [
+    "40.30.516"
+   ],
+   "names": [
+    "Enalapril + Hydroclorothiazid"
+   ],
+   "name": "Enalapril + Hydroclorothiazid",
+   "icdText": [
+    "N17: Suy thận cấp\nN18: Suy thận mạn \nN18.1: Suy thận, mạn, giai đoạn 1\nN18.2: Suy thận mạn, giai đoạn 2\nN18.3: Suy thận mạn, giai đoạn 3\nN18.4: Suy thận mạn, giai đoạn 4\nN18.5: Suy thận mạn, giai đoạn 5\nN19: Suy thận không xác định",
+    "K72: Suy gan                                                K72.0: Suy gan cấp và bán cấp                          K72.1: Suy gan mạn                                               K73: Viêm gan mạn tính, không phân loại nơi khác\nK74: Gan xơ hoá và xơ gan"
+   ],
+   "indication": [
+    "Suy thận nặng (độ thanh thải creatinin ≤30 ml/phút).: 1. TTTSP; 2. Dược thư;",
+    "Suy gan nặng: 1. TTTSP; 2. Dược thư;"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-83",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    ""
+   ],
+   "name": "",
+   "icdText": [
+    "N17: Suy thận cấp\nN18: Suy thận mạn \nN18.1: Suy thận, mạn, giai đoạn 1\nN18.2: Suy thận mạn, giai đoạn 2\nN18.3: Suy thận mạn, giai đoạn 3\nN18.4: Suy thận mạn, giai đoạn 4\nN18.5: Suy thận mạn, giai đoạn 5\nN19: Suy thận không xác định",
+    "K72: Suy gan                                                  K72.0: Suy gan cấp và bán cấp                           K72.1: Suy gan mạn                                         K73: Viêm gan mạn tính, không phân loại nơi khác\nK74: Gan xơ hoá và xơ gan",
+    "L35.0: hẹp ( van) động mạch chủ      L42: bệnh cơ tim"
+   ],
+   "indication": [
+    "Suy thận: 1. TTTSP; 2. Dược thư;",
+    "Suy gan nặng: 1,Tờ HDSD tại bv    2, Dược thư",
+    "Hẹp van động mạch chủ, cơ tim: 1. TTTSP; 2. Dược thư;"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-84",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [
+    "40.527"
+   ],
+   "names": [
+    "Telmisartan + \nHydroclorothiazid"
+   ],
+   "name": "Telmisartan + \nHydroclorothiazid",
+   "icdText": [
+    "K82.0: Tắc túi mật\nK83.1: Tắc ống mật\nK72: Suy gan, không phân loại nơi khác\nK73: Viêm gan mạn tính, không phân loại nơi khác\nK74: Gan xơ hoá và xơ gan",
+    "N18.3: Bệnh thận mạn tính, giai đoạn 3\nN18.4. Bệnh thận mạn tính, giai đoạn 4\nN18.5. Bệnh thận mạn tính, giai đoạn 5"
+   ],
+   "indication": [
+    "Suy gan nặng, tắc mật: Chưa có mã phân loại ICD cụ thể",
+    "Suy thận nặng (Suy thận SCr ≥ 250 mcmol/lít hoặc kali huyết ≥ 5 mmol/lít hoặc Clcr ≤ 30 ml/phút: có thể gây tình trạng suy thận cấp và/hoặc tử vong [4]"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-85",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [
+    "40.481"
+   ],
+   "names": [
+    "Trimetazidin"
+   ],
+   "name": "Trimetazidin",
+   "icdText": [
+    "G20: Bệnh Parkinson",
+    "N18.4: Bệnh thận mạn tính, giai đoạn 4\nN18.5: Bệnh thận mạn tính, giai đoạn 5"
+   ],
+   "indication": [
+    "Parkison: Làm nặng thêm bệnh Parkison và gây ra các triệu chứng parkinson [2], [3], [4]",
+    "Suy thận nặng với Clcr<30ml/ph: 1. TTTSP; 2. Dược thư;"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-86",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [
+    "40.476"
+   ],
+   "names": [
+    "Atenolol"
+   ],
+   "name": "Atenolol",
+   "icdText": [
+    "R00.1: Nhịp tim chậm không đặc hiệu                  R57.9. Sốc không đặc hiệu\nT88.6. Sốc phản vệ do tác dụng phụ của thuốc hoặc dược phẩm thích hợp và sử dụng đúng quy cách",
+    "I95: Hạ huyết ap ( huyết áp thấp)",
+    "J45: Hen [suyễn]                                               J44: Các bệnh phổi tắc nghẽn mãn tính khác"
+   ],
+   "indication": [
+    "Sốc tim, suy tim mất bù, nhịp tim chậm: 1. TTTSP; 2. Dược thư;",
+    "Hạ huyết áp: 1. TTTSP; 2. Dược thư;",
+    "Hen suyễn nặng, bệnh phổi tắc nghẽn: 1. TTTSP; 2. Dược thư;"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-87",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    ""
+   ],
+   "name": "",
+   "icdText": [
+    "K72: Suy gan                                                 K72.0: Suy gan cấp và bán cấp                        K72.1: Suy gan mạn                                           K73: Viêm gan mạn tính, không phân loại nơi khác\nK74: Gan xơ hoá và xơ gan",
+    "E10.1: Bệnh đái tháo đường phụ thuộc insuline (có nhiễm toan ceton)"
+   ],
+   "indication": [
+    "Suy gan nặng: 1. TTTSP; 2. Dược thư;",
+    "Nhiễm toan ceton do đái tháo đường.: 1. TTTSP; 2. Dược thư;"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-88",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [
+    "40.798"
+   ],
+   "names": [
+    "Acarbose"
+   ],
+   "name": "Acarbose",
+   "icdText": [
+    "K50: Bệnh Crohn (viêm ruột từng vùng)\nK51: Viêm loét đại tràng chảy máu\nK52: Viêm dạ dày-ruột và viêm đại tràng khác không nhiễm trùng khác\nK90: Ruột kém hấp thu\nK91: Rối loạn tiêu hoá sau phẫu thuật không phân loại nơi khác",
+    "K72: Suy gan, không phân loại nơi khác\nK73: Viêm gan mạn tính, không phân loại nơi khác\nK74: Gan xơ hoá và xơ gan",
+    "N18.4: Bệnh thận mạn tính, giai đoạn 4\nN18.5: Bệnh thận mạn tính, giai đoạn 5",
+    "E10.1: Bệnh đái tháo đường phụ thuộc insuline (có nhiễm toan ceton)"
+   ],
+   "indication": [
+    "Bệnh viêm ruột, loét đại tràng, tắc ruột một phần. Các bệnh đường ruột mãn tính liên quan đến rối loạn tiêu hóa hoặc hấp thu rõ rệt.: Do có khả năng sinh hơi trong ruột làm tăng áp lực ổ bụng [1], [2]",
+    "Suy gan: 1. TTTSP; 2. Dược thư;",
+    "Suy thận nặng (có Clcr<25ml/phút/1,73m2): Thuốc tích lũy ở BN suy thận cao [1]",
+    "Nhiễm toan ceton do đái tháo đường.: 1. TTTSP; 2. Dược thư;"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-89",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [
+    "40.809; 40.801; 40.802; 40.808; 40.30.775"
+   ],
+   "names": [
+    "Glimepirid và các sulfamide như Glipizid, Repaglinid, Glibenclamid/ metformin, Gliclazid + metformin"
+   ],
+   "name": "Glimepirid và các sulfamide như Glipizid, Repaglinid, Glibenclamid/ metformin, Gliclazid + metformin",
+   "icdText": [
+    "E10. Đái tháo đường type I\nE10.1. Bệnh đái tháo đường phụ thuộc insuline (có nhiễm toan ceton)\nE11.1. Bệnh đái tháo đường không phụ thuộc insuline (có nhiễm toan ceton)\nE12.1. Bệnh đái tháo đường liên quan đến suy dinh dưỡng (có nhiễm toan ceton)\nE13.1. Bệnh đái tháo đường xác định khác (có nhiễm toan ceton)\nE14.1. Các thể loại đái tháo đường không xác định (có nhiễm toan ceton)",
+    "K72: Suy gan, không phân loại nơi khác\nN17: Suy thận cấp\nN18: Suy thận mạn tính\nN19: Suy thận không xác định"
+   ],
+   "indication": [
+    "Đái tháo đường type I hoặc nhiễm acid ceton ở bệnh nhân đái tháo đường: 1. TTTSP; 2. Dược thư;",
+    "Suy thận hoặc suy gan nặng: tăng nguy cơ hạ đường huyết quá mức do thuốc thải trừ chính qua gan và thận [3]"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-90",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [
+    "40.807; 40.808"
+   ],
+   "names": [
+    "Metformin và các chế phẩm phối hợp như metformin/glibenclamid; Glimepirid/ metformin"
+   ],
+   "name": "Metformin và các chế phẩm phối hợp như metformin/glibenclamid; Glimepirid/ metformin",
+   "icdText": [
+    "I50.0: Suy tim sung huyết\nJ96.1: Suy hô hấp mạn\nI21. Nhồi máu cơ tim cấp tính",
+    "N18.4: Bệnh thận mạn tính, giai đoạn 4\nN18.5: Bệnh thận mạn tính, giai đoạn 5",
+    "E10. Đái tháo đường type I\nE10.1. Bệnh đái tháo đường phụ thuộc insuline (có nhiễm toan ceton)\nE11.1. Bệnh đái tháo đường không phụ thuộc insuline (có nhiễm toan ceton)\nE12.1. Bệnh đái tháo đường liên quan đến suy dinh dưỡng (có nhiễm toan ceton)\nE13.0: Bệnh đái tháo đường xác định khác (có hôn mê)\nE13.1. Bệnh đái tháo đường xác định khác (có nhiễm toan ceton)\nE14.0: Các thể loại đái tháo đường không xác định (có hôn mê)\nE14.1. Các thể loại đái tháo đường không xác định (có nhiễm toan ceton)"
+   ],
+   "indication": [
+    "Bệnh cấp tính hoặc mạn tính như: Suy tim hoặc suy hô hấp, nhồi máu cơ tim: có thể dẫn tới giảm oxy ở mô [2]",
+    "Suy giảm chức năng thận nặng (eGFR <30 ml/phút): Có thể làm tăng nguy cơ nhiễm acid lactic [3], [4]",
+    "Đái tháo đường typ 1, đái tháo đường có nhiễm toan ceton, tiền hôn mê đái tháo đường: Có thể làm tăng nguy cơ nhiễm acid lactic [3], [4]"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-91",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [
+    "40.48"
+   ],
+   "names": [
+    "Paracetamol"
+   ],
+   "name": "Paracetamol",
+   "icdText": [
+    "U52.011.0: Huyết hư [Thiếu máu do thiếu men glucose-6-phosphate dehydrogenase]\nD55.0: Thiếu máu do thiếu men glucose-6-phosphate dehydrogenase",
+    "K72.0: Suy gan cấp và bán cấp:                       K72.1: Suy gan mạn;                                         K72.9: suy gan mạn, không đặc hiệu;                 K70.4: Suy gan do rượu;                                      K72: Suy gan, không phân loại nơi khác"
+   ],
+   "indication": [
+    "Thiếu hụt Glucose - 6- phosphat dehydro-genase: 1. TTTSP; 2. Dược thư;",
+    "Suy gan nặng: 1. TTTSP; 2. Dược thư;"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-92",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [
+    "40.37"
+   ],
+   "names": [
+    "Ibuprofen"
+   ],
+   "name": "Ibuprofen",
+   "icdText": [
+    "K72.0: Suy gan cấp và bán cấp:                                                                                                   K72.1; Suy gan mạn;                                            K72.9; suy gan mạn, không đặc hiệu;                    K70.4: Suy gan do rượu;                                   K72: Suy gan, không phân loại nơi khác",
+    "N17: Suy thận cấp\nN17.0: Suy thận cấp có hoại tử ống thận\nN18: Suy thận mạn \nN18.4: Suy thận mạn, giai đoạn 4\nN18.5: Suy thận mạn, giai đoạn 5\nN18.8: Suy thận mạn khác\nN18.9: Suy thận mạn, không đặc hiệu\nN19: Suy thận không xác định\nP96.0: Suy thận bẩm sinh\nO90.4: Suy thận cấp tính sau đẻ\nN99.0: Suy thận sau can thiệp\nI12.0: Bệnh thận do tăng huyết áp, có suy thận\nI13.1: Bệnh tim và thận do tăng huyết áp, có suy thận\nI13.2: Bệnh tim và thận do tăng huyết áp, có suy tim (sung huyết) và suy thận\nO08.4: Suy thận sau sẩy thai, chửa ngoài tử cung",
+    "I5.0: Suy tim sung huyết:                                  I50.1: suy thất trái:                                           I50.9: suy tim không đặc hiệu",
+    "J45: Hen suyễn; J45.0: hen chủ yếu do dị ứng; J45.1 Hen không dị ứng; J45.8: hen hỗn hợp; J45.9: Hen không phân loại",
+    "K25: Loét dạ dày \nK25.0:  Loét dạ dày (Cấp có xuất huyết )\nK25.1: Loét dạ dày (Cấp có thủng ) \nK25.2: Loét dạ dày (Cấp cả xuất huyết và thủng )\nK25.3: Loét dạ dày (Cấp không có xuất huyết hay thủng ) \nK25.4: Loét dạ dày (Mạn hay không đặc hiệu có xuất huyết)\nK25.5; Loét dạ dày (Mạn hay không đặc hiệu có thủng )\nK25.6 - Loét dạ dày (Mạn hay không đặc hiệu có xuất huyết hay thủng)\nK25.7: Loét dạ dày (Mạn không có xuất huyết hay thủng)\nK25.9: Loét dạ dày (Không xác định là cấp hay mạn, không xuất huyết hay thủng)\nK26-Loét tá tràng\nK26.0-Loét tá tràng (Cấp có xuất huyết)\nK26.1-Loét tá tràng (Cấp có thủng)\nK26.2-Loét tá tràng (Cấp, cả xuất huyết và thủng) K27.5 - Loét dạ dày - tá tràng , vị trí không xác định (Mạn hay không đặc hiệu có thủng)\nK27.6 - Loét dạ dày - tá tràng , vị trí không xác định (Mạn hay không đặc hiệu có xuất huyết hay thủng)\nK27.7: Loét dạ dày- tá tràng, vị trí không xác định ( mạn không có xuất huyết hay thủng)\nK27.9 - Loét dạ dày - tá tràng , vị trí không xác định (Không xác định là cấp hay mạn, không xuất huyết hay thủng)\nK28 - Loét dạ dày – hỗng tràng \nK28 0 - Loét dạ dày - hồng trắng (Cấp có xuất huyết ) \nK28.1 - Loét dạ dày - hỗng tràng (Cấp có thủng ) \nK28.2 - Loét dạ dày - hỗng tràng (Cấp , cả xuất huyết và thủng ) \nK28.3 - Loét dạ dày - hỗng tràng (Cấp không có xuất huyết hay thủng)\nK28.4-Loét dạ dày - hỗng tràng (Mạn hay không đặc hiệu có xuất huyết)\nK28.5-Loét dạ dày - hỗng tràng (Mạn hay không đặc hiệu có thủng)\nK28.6-Loét dạ dày - hỗng tràng (Mạn hay không đặc hiệu có xuất huyết hay thủng)\nK28.7 - Loét dạ dày - hỗng tràng (Mạn không có xuất huyết hay thủng)\nK28.9 - Loét dạ dày - hỗng tràng (Không xác định là cấp hay mạn, không xuất huyết hay thủng)"
+   ],
+   "indication": [
+    "Suy gan nặng: 1. TTTSP; 2. Dược thư;",
+    "Suy thận: 1. TTTSP; 2. Dược thư;",
+    "Suy tim: 1. TTTSP; 2. Dược thư;",
+    "Hen hay co thắt phế quản: 1. TTTSP; 2. Dược thư;",
+    "Loét đường tiêu hóa: 1. TTTSP; 2. Dược thư;"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-93",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [],
+   "names": [
+    "Meloxicam"
+   ],
+   "name": "Meloxicam",
+   "icdText": [
+    "K25: Loét dạ dày \nK25.0:  Loét dạ dày (Cấp có xuất huyết )\nK25.1: Loét dạ dày (Cấp có thủng ) \nK25.2: Loét dạ dày (Cấp cả xuất huyết và thủng )\nK25.3 - Loét dạ dày (Cấp không có xuất huyết hay thủng ) \nK25.4: Loét dạ dày (Mạn hay không đặc hiệu có xuất huyết)\nK25.5 - Loét dạ dày (Mạn hay không đặc hiệu có thủng )\nK25.6 - Loét dạ dày (Mạn hay không đặc hiệu có xuất huyết hay thủng)\nK25.7: Loét dạ dày (Mạn không có xuất huyết hay thủng)\nK25.9: Loét dạ dày (Không xác định là cấp hay mạn, không xuất huyết hay thủng)\nK26-Loét tá tràng\nK26.0-Loét tá tràng (Cấp có xuất huyết)\nK26.1-Loét tá tràng (Cấp có thủng)\nK26.2-Loét tá tràng (Cấp, cả xuất huyết và thủng) K27.5 - Loét dạ dày - tá tràng , vị trí không xác định (Mạn hay không đặc hiệu có thủng)\nK27.6 - Loét dạ dày - tá tràng , vị trí không xác định (Mạn hay không đặc hiệu có xuất huyết hay thủng)\nK27.7: : Loét dạ dày- tá tràng, vị trí không xác định ( mạn không có xuất huyết hay thủng)\nK27.9 - Loét dạ dày - tá tràng , vị trí không xác định (Không xác định là cấp hay mạn, không xuất huyết hay thủng)\nK28 - Loét dạ dày – hỗng tràng \nK28 0 - Loét dạ dày - hồng trắng (Cấp có xuất huyết ) \nK28.1 - Loét dạ dày - hỗng tràng (Cấp có thủng ) \nK28.2 - Loét dạ dày - hỗng tràng (Cấp , cả xuất huyết và thủng ) \nK28.3 - Loét dạ dày - hỗng tràng (Cấp không có xuất huyết hay thủng)\nK28.4-Loét dạ dày - hỗng tràng (Mạn hay không đặc hiệu có xuất huyết)\nK28.5-Loét dạ dày - hỗng tràng (Mạn hay không đặc hiệu có thủng)\nK28.6-Loét dạ dày - hỗng tràng (Mạn hay không đặc hiệu có xuất huyết hay thủng)\nK28.7 - Loét dạ dày - hỗng tràng (Mạn không có xuất huyết hay thủng)\nK28.9 - Loét dạ dày - hỗng tràng (Không xác định là cấp hay mạn, không xuất huyết hay thủng)",
+    "J45: Hen suyễn;                                            J45.0: hen chủ yếu do dị ứng;                           J45.1 Hen không dị ứng;                                    J45.8: hen hỗn hợp;                                          J45.9: Hen không phân loại",
+    "K72.0: Suy gan cấp và bán cấp:                         K72.1:  Suy gan mạn;                                         K72.9:  suy gan mạn, không đặc hiệu;               K70.4: Suy gan do rượu;                                    K72: Suy gan, không phân loại nơi khác",
+    "N17: Suy thận cấp\nN17.0: Suy thận cấp có hoại tử ống thận\nN18: Suy thận mạn \nN18.4: Suy thận mạn, giai đoạn 4\nN18.5: Suy thận mạn, giai đoạn 5\nN18.8: Suy thận mạn khác\nN18.9: Suy thận mạn, không đặc hiệu\nN19: Suy thận không xác định\nP96.0: Suy thận bẩm sinh\nO90.4: Suy thận cấp tính sau đẻ\nN99.0: Suy thận sau can thiệp\nI12.0: Bệnh thận do tăng huyết áp, có suy thận\nI13.1: Bệnh tim và thận do tăng huyết áp, có suy thận\nI13.2: Bệnh tim và thận do tăng huyết áp, có suy tim (sung huyết) và suy thận\nO08.4: Suy thận sau sẩy thai, chửa ngoài tử cung"
+   ],
+   "indication": [
+    "Loét đường tiêu hóa: 1. TTTSP; 2. Dược thư;",
+    "Hen hay co thắt phế quản: 1. TTTSP; 2. Dược thư;",
+    "Suy gan nặng: 1. TTTSP; 2. Dược thư;",
+    "Suy thận: 1. TTTSP; 2. Dược thư;"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-94",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [
+    "40.41"
+   ],
+   "names": [
+    "Piroxicam"
+   ],
+   "name": "Piroxicam",
+   "icdText": [
+    "K25: Loét dạ dày \nK25.0:  Loét dạ dày (Cấp có xuất huyết )\nK25.1: Loét dạ dày (Cấp có thủng ) \nK25.2: Loét dạ dày (Cấp cả xuất huyết và thủng )\nK25.3 - Loét dạ dày (Cấp không có xuất huyết hay thủng ) \nK25.4: Loét dạ dày (Mạn hay không đặc hiệu có xuất huyết)\nK25.5 - Loét dạ dày (Mạn hay không đặc hiệu có thủng )\nK25.6 - Loét dạ dày (Mạn hay không đặc hiệu có xuất huyết hay thủng)\nK25.7: Loét dạ dày (Mạn không có xuất huyết hay thủng)\nK25.9: Loét dạ dày (Không xác định là cấp hay mạn, không xuất huyết hay thủng)\nK26-Loét tá tràng\nK26.0-Loét tá tràng (Cấp có xuất huyết)\nK26.1-Loét tá tràng (Cấp có thủng)\nK26.2-Loét tá tràng (Cấp, cả xuất huyết và thủng)     K27.5 - Loét dạ dày - tá tràng , vị trí không xác định (Mạn hay không đặc hiệu có thủng)\nK27.6 - Loét dạ dày - tá tràng , vị trí không xác định (Mạn hay không đặc hiệu có xuất huyết hay thủng)\nK27.7: : Loét dạ dày- tá tràng, vị trí không xác định ( mạn không có xuất huyết hay thủng)\nK27.9 - Loét dạ dày - tá tràng , vị trí không xác định (Không xác định là cấp hay mạn, không xuất huyết hay thủng)\nK28 - Loét dạ dày – hỗng tràng \nK28 0 - Loét dạ dày - hồng trắng (Cấp có xuất huyết ) \nK28.1 - Loét dạ dày - hỗng tràng (Cấp có thủng ) \nK28.2 - Loét dạ dày - hỗng tràng (Cấp , cả xuất huyết và thủng ) \nK28.3 - Loét dạ dày - hỗng tràng (Cấp không có xuất huyết hay thủng)\nK28.4-Loét dạ dày - hỗng tràng (Mạn hay không đặc hiệu có xuất huyết)\nK28.5-Loét dạ dày - hỗng tràng (Mạn hay không đặc hiệu có thủng)\nK28.6-Loét dạ dày - hỗng tràng (Mạn hay không đặc hiệu có xuất huyết hay thủng)\nK28.7 - Loét dạ dày - hỗng tràng (Mạn không có xuất huyết hay thủng)\nK28.9 - Loét dạ dày - hỗng tràng (Không xác định là cấp hay mạn, không xuất huyết hay thủng)",
+    "J45: Hen suyễn;                                                  J45.0: hen chủ yếu do dị ứng;                          J45.1 Hen không dị ứng;                                  J45.8: hen hỗn hợp;                                        J45.9: Hen không phân loại",
+    "K72.0: Suy gan cấp và bán cấp:                    K72.1 Suy gan mạn;                                    K72.9 suy gan mạn, không đặc hiệu;              K70.4: Suy gan do rượu;                                    K72: Suy gan, không phân loại nơi khác",
+    "N17: Suy thận cấp\nN17.0: Suy thận cấp có hoại tử ống thận\nN18: Suy thận mạn \nN18.4: Suy thận mạn, giai đoạn 4\nN18.5: Suy thận mạn, giai đoạn 5\nN18.8: Suy thận mạn khác\nN18.9: Suy thận mạn, không đặc hiệu\nN19: Suy thận không xác định\nP96.0: Suy thận bẩm sinh\nO90.4: Suy thận cấp tính sau đẻ\nN99.0: Suy thận sau can thiệp\nI12.0: Bệnh thận do tăng huyết áp, có suy thận\nI13.1: Bệnh tim và thận do tăng huyết áp, có suy thận\nI13.2: Bệnh tim và thận do tăng huyết áp, có suy tim (sung huyết) và suy thận\nO08.4: Suy thận sau sẩy thai, chửa ngoài tử cung",
+    "I5.0: Suy tim sung huyết:                               I50.1: suy thất trái:                                         I50.9: suy tim không đặc hiệu"
+   ],
+   "indication": [
+    "Loét đường tiêu hóa: 1. TTTSP; 2. Dược thư;",
+    "Hen hay co thắt phế quản: 1. TTTSP; 2. Dược thư;",
+    "Suy gan nặng: 1. TTTSP; 2. Dược thư;",
+    "Suy thận: 1. TTTSP; 2. Dược thư;",
+    "Suy tim: 1. TTTSP; 2. Dược thư;"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-95",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [
+    "40.61"
+   ],
+   "names": [
+    "Colchicin"
+   ],
+   "name": "Colchicin",
+   "icdText": [
+    "K72.0: Suy gan cấp và bán cấp:                    K72.1 Suy gan mạn;                                      K72.9 suy gan mạn, không đặc hiệu;               K70.4: Suy gan do rượu;                                  K72: Suy gan, không phân loại nơi khác",
+    "N17: Suy thận cấp\nN17.0: Suy thận cấp có hoại tử ống thận\nN18: Suy thận mạn \nN18.4: Suy thận mạn, giai đoạn 4\nN18.5: Suy thận mạn, giai đoạn 5\nN18.8: Suy thận mạn khác\nN18.9: Suy thận mạn, không đặc hiệu\nN19: Suy thận không xác định\nP96.0: Suy thận bẩm sinh\nO90.4: Suy thận cấp tính sau đẻ\nN99.0: Suy thận sau can thiệp\nI12.0: Bệnh thận do tăng huyết áp, có suy thận\nI13.1: Bệnh tim và thận do tăng huyết áp, có suy thận\nI13.2: Bệnh tim và thận do tăng huyết áp, có suy tim (sung huyết) và suy thận\nO08.4: Suy thận sau sẩy thai, chửa ngoài tử cung"
+   ],
+   "indication": [
+    "Suy gan nặng: 1. TTTSP; 2. Dược thư;",
+    "Suy thận: 1. TTTSP; 2. Dược thư;"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
+  },
+  {
+   "id": "bvlc-96",
+   "file": "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx",
+   "sheet": "Tương tác thuốc - bệnh chống chỉ định (BV ĐK TP Lào Cai, tham khảo)",
+   "kind": "THUOC",
+   "type": "DENY",
+   "codes": [
+    "40.59"
+   ],
+   "names": [
+    "Allopurinol"
+   ],
+   "name": "Allopurinol",
+   "icdText": [
+    "M10: Gút (thống phong)\nE79.0: Tăng acid uric máu không có biểu hiện của viêm khớp và bệnh tạo sỏi\nE83.5: Rối loạn chuyển hoá calci\nE87.6: Hạ kali máu"
+   ],
+   "indication": [
+    "Gút cấp tính: 1. TTTSP; 2. Dược thư;"
+   ],
+   "note": [],
+   "basis": "Tờ thông tin sản phẩm, Dược thư (tài liệu của BV ĐK TP Lào Cai)"
   }
  ]
 }

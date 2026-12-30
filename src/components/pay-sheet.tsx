@@ -41,7 +41,7 @@ function IcdHints({ hints }: { hints: IcdHint[] }) {
           <span className="subline">Nguồn: {h.source}</span>
         </li>
       ))}</ol>
-      <p className="subline">ICD gợi ý do phòng tổng hợp để mã hóa và đối chiếu, không phải nguyên văn văn bản. Dấu "+" là điều kiện đồng thời, "/" là một trong các trường hợp. Phần mềm chỉ cảnh báo, không tự kết luận xuất toán.</p>
+      <p className="subline">ICD gợi ý do phòng tổng hợp để mã hóa và đối chiếu, không phải nguyên văn văn bản. Dấu “+” là điều kiện đồng thời, “/” là một trong các trường hợp. Phần mềm chỉ cảnh báo, không tự kết luận xuất toán.</p>
     </details>
   );
 }

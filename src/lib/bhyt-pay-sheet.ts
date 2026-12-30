@@ -75,7 +75,7 @@ function icdCheck(item: { code: string; name: string; icd_allow?: IcdPat[]; icd_
   const deny = merge(item.icd_deny ?? [], live.filter((h) => h.type === "DENY").flatMap((h) => h.icd));
   const what = kind === "DVKT" ? "kỹ thuật" : "thuốc";
   const withHints = (c: SheetCheck): SheetCheck => (hints.length ? { ...c, hints, source: c.source ?? "Quy tắc ICD của bệnh viện và file ICD của phòng" } : c);
-  if (!allow.length && !deny.length && hints.length) return withHints({ group: "ICD", status: "INFO", detail: "Văn bản không đặt điều kiện chẩn đoán ICD riêng cho mục này; kiểm điều kiện ngoài ICD trong bệnh án (xem ghi chú bên dưới).", source: "File ICD của phòng" });
+  if (!allow.length && !deny.length && hints.some((h) => h.dmItem)) return withHints({ group: "ICD", status: "INFO", detail: "Văn bản không đặt điều kiện chẩn đoán ICD riêng cho mục này; kiểm điều kiện ngoài ICD trong bệnh án (xem ghi chú bên dưới).", source: "File ICD của phòng" });
   if (!allow.length && !deny.length) return { group: "ICD", status: "NO_BASIS", detail: `QARICA chưa có quy tắc ICD chỉ định cho ${what} này, nên chưa báo được thiếu ICD liên quan.`, action: addRuleAction, addRule: { code: item.code, name: item.name } };
   const allowCodes = allow.map((a) => a.icd), denyCodes = deny.map((d) => d.icd);
   if (!kase) return withHints({ group: "ICD", status: "INFO", allow, deny, detail: [allow.length ? `ICD chính hoặc kèm theo phải thuộc: ${icdListText(allowCodes)}.` : "", deny.length ? `Không dùng khi có: ${icdListText(denyCodes)}.` : ""].filter(Boolean).join(" "), source: hints.length ? "Quy tắc ICD của bệnh viện và file ICD của phòng" : "Bộ quy tắc ICD của bệnh viện" });

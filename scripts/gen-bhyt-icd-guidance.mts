@@ -78,6 +78,6 @@ for (const e of src.entries) {
 const clean = JSON.stringify(out, (_k, v) => (v === undefined ? undefined : v));
 writeFileSync("src/lib/bhyt-icd-guidance.generated.ts",
   `// DỮ LIỆU THAM CHIẾU — sinh bằng scripts/gen-bhyt-icd-guidance.mts từ docs/bhyt/icd-guidance-source.json, KHÔNG sửa tay.\n` +
-  `// Nguồn: Google Drive BHYT_EXCEL, 2 file "${src.files.join('" và "')}" (đọc ${src.source.split(", đọc ")[1] ?? ""}).\n` +
+  `// Nguồn: Google Drive BHYT_EXCEL, ${src.files.length} file: "${src.files.join('", "')}" (đọc ${src.source.split(", đọc ")[1] ?? ""}).\n` +
   `import type { IcdGuidance } from "./bhyt-icd-guidance";\nexport const ICD_GUIDANCE: IcdGuidance[] = ${clean};\n`);
 console.log(out.filter((x) => x.condDiff).length, "condDiff;", out.filter((x) => x.unverified).length, "unverified;", out.length, "entries;", out.filter((x) => x.icd.length).length, "with ICD;", out.filter((x) => x.issues).length, "with TT06 issues;", out.filter((x) => x.outdated).length, "with outdated basis");
