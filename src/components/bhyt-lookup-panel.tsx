@@ -52,14 +52,14 @@ export function BhytLookupPanel() {
             <h3>Danh mục kỹ thuật</h3>
             <div className="table-wrap"><table>
               <thead><tr><th>Mã</th><th>Tên kỹ thuật</th><th>Khoa được thực hiện</th><th>Giá BHYT (NQ)</th></tr></thead>
-              <tbody>{res.techniques.map((t) => <tr key={t.code}><td>{t.code}</td><td>{t.name}<span className="subline">{t.group_name ?? ""}</span></td><td>{t.approved.length ? t.approved.join(", ") : <span className="text-danger">Chưa khoa nào được duyệt</span>}{t.proposed.length ? <span className="subline">Đề xuất, chưa duyệt: {t.proposed.join(", ")}</span> : null}</td><td>{money(t.price_bhyt)}</td></tr>)}</tbody>
+              <tbody>{res.techniques.map((t) => <tr key={t.code}><td>{t.code}</td><td>{t.name}<span className="subline">{t.group_name ?? ""}</span></td><td>{t.approved.length ? t.approved.join(", ") : <span className="text-danger">Chưa khoa nào được duyệt</span>}{t.proposed.length ? <span className="subline">Đề xuất, chưa duyệt: {t.proposed.join(", ")}</span> : null}</td><td>{t.price_bhyt_max ? <>{money(t.price_bhyt)} đến {money(t.price_bhyt_max)}<span className="subline">Tùy mã tương đương, xem điều kiện 3</span></> : money(t.price_bhyt)}</td></tr>)}</tbody>
             </table></div>
             {res.techniques.map((t) => (
               <details key={`dk-${t.code}`} className="bhyt-pay-conditions" open={res.techniques.length === 1}>
                 <summary>5 điều kiện thanh toán BHYT: {t.code} {t.name}</summary>
-                <div className="table-wrap"><table>
-                  <thead><tr><th>Điều kiện</th><th>Trạng thái</th><th>Chi tiết</th></tr></thead>
-                  <tbody>{paymentConditionRows(t).map((r) => <tr key={r.title}><td>{r.title}</td><td><span className={`status-badge ${r.tone === "neutral" ? "muted" : r.tone}`}>{TONE_LABEL[r.tone]}</span></td><td>{r.detail}</td></tr>)}</tbody>
+                <div className="table-wrap"><table className="bhyt-pay-table" data-ui-keep="">
+                  <thead><tr><th>Điều kiện</th><th>Trạng thái</th></tr></thead>
+                  <tbody>{paymentConditionRows(t).map((r) => <tr key={r.title}><td className="bhyt-pay-cond"><strong>{r.title.replace(/^\d+\.\s*/, "")}</strong><span className="bhyt-pay-detail">{r.detail}</span></td><td><span className={`status-badge ${r.tone === "neutral" ? "muted" : r.tone}`}>{TONE_LABEL[r.tone]}</span></td></tr>)}</tbody>
                 </table></div>
               </details>
             ))}
