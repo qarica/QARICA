@@ -11,6 +11,7 @@ import { csvToRows } from "@/lib/xlsx-rows";
 import { readHisSheets } from "@/lib/bhyt-file-read";
 import { parseGroupDeptMap, type GroupDeptMapResult } from "@/lib/technique-group-map";
 import {
+import { IcdDetail, IcdSummary } from "./technique-icd";
   APPROVAL_STATUS_LABEL, TECHNIQUE_CLASSES, TECHNIQUE_CLASS_NONE, TT23_STATUS_LABEL, TT23_STATUSES,
   type ApprovalStatus, type TechniqueApproval, type TechniqueItem, type Tt23Status,
 } from "@/lib/technique-catalog";
@@ -200,7 +201,7 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
                   <Fragment key={it.id}>
                   <tr className={it.is_active ? "" : "tc-inactive"}>
                     <td><span className="code-pill">{it.code}</span></td>
-                    <td className="tc-name-col"><div className="tc-name-row"><div>{it.pl1_name || it.name}{it.pl1_name && it.pl1_name.trim().toLowerCase() !== it.name.trim().toLowerCase() ? <span className="subline" title="Tên đang lưu trong danh mục của bệnh viện">Tên trong danh mục BV: {it.name}</span> : null}{it.is_active ? null : <span className="subline">Ngừng sử dụng</span>}</div><button type="button" className="tc-expand" aria-expanded={openId === it.id} onClick={() => setOpenId(openId === it.id ? "" : it.id)}>{openId === it.id ? "Thu gọn ▴" : "Chi tiết ▾"}</button></div></td>
+                    <td className="tc-name-col"><div className="tc-name-row"><div>{it.pl1_name || it.name}{it.pl1_name && it.pl1_name.trim().toLowerCase() !== it.name.trim().toLowerCase() ? <span className="subline" title="Tên đang lưu trong danh mục của bệnh viện">Tên trong danh mục BV: {it.name}</span> : null}{it.is_active ? null : <span className="subline">Ngừng sử dụng</span>}<IcdSummary icd={it.icd} /></div><button type="button" className="tc-expand" aria-expanded={openId === it.id} onClick={() => setOpenId(openId === it.id ? "" : it.id)}>{openId === it.id ? "Thu gọn ▴" : "Chi tiết ▾"}</button></div></td>
                     <DecisionCell index={decisions} name={it.pl1_name||it.name} codes={[it.his_code,it.equiv_code].filter(Boolean).join(",")} pl1={it.code}/>
                     <td>{it.equiv_code ? <span className="code-pill">{it.equiv_code}</span> : "—"}{(it.equiv_count ?? 0) > 1 ? <span className="subline">+{(it.equiv_count ?? 1) - 1} mã khác</span> : null}</td>
                     <td>{it.group_name || "—"}{it.technique_class ? <span className="subline">{it.technique_class}</span> : null}</td>
@@ -213,6 +214,7 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
                       <dl className="tc-detail">
                         <div><dt>Mã TT23 (PL2)</dt><dd>{it.tt23_code || it.pl2_code ? <span className="code-pill">{it.tt23_code || it.pl2_code}</span> : "—"}{!it.tt23_code && (it.pl2_count ?? 0) > 1 ? <span className="subline">+{(it.pl2_count ?? 1) - 1} mã PL2 khác</span> : null}{it.pl2_name ? <span className="subline" title="Tên theo Phụ lục 2 TT23">{it.pl2_name}</span> : null}{it.tt23_status === "CONVERTED" ? <span className="tc-tick" role="img" aria-label={TT23_STATUS_LABEL[it.tt23_status]} title={TT23_STATUS_LABEL[it.tt23_status]}>✓</span> : <span className={`status-badge ${it.tt23_status === "NOT_APPLICABLE" ? "muted" : "warning"}`}>{TT23_STATUS_LABEL[it.tt23_status]}</span>}</dd></div>
                         <div><dt>Trên HIS (mã, tên, giá BHYT)</dt><dd>{it.his_code ? <><span className="code-pill">{it.his_code}</span>{it.his_name ? <span className="subline">{it.his_name}</span> : null}<span className="subline">Giá BHYT: {money(it.price_bhyt)}</span></> : "—"}</dd></div>
+                      <div className="tc-detail-wide"><dt>ICD chỉ định / chống chỉ định (quy tắc BHYT)</dt><dd><IcdDetail icd={it.icd} /></dd></div>
                       <div><dt>QTKT / phác đồ</dt><dd><QtktLinks techniqueId={it.id} canManage={canManage} /></dd></div>
                       </dl>
                     </td></tr>

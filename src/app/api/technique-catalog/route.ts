@@ -2,6 +2,7 @@ import { invalidateTechniqueAggregates } from "@/lib/technique-cache";
 import { NextResponse } from "next/server";
 import { TECHNIQUE_APPROVAL_SELECT, TECHNIQUE_CLASSES, TECHNIQUE_CLASS_NONE, TECHNIQUE_ITEM_SELECT, TT23_STATUSES, clean, cleanOrNull } from "@/lib/technique-catalog";
 import { techniqueApiContext, techniqueAudit } from "@/lib/technique-catalog-server";
+import { loadTechniqueIcd } from "@/lib/technique-icd-server";
 
 const PAGE_SIZE = 50;
 const like = (value: string) => `%${value.replace(/[%_\\,()]/g, " ").trim()}%`;
@@ -30,9 +31,11 @@ export async function GET(request: Request) {
   // Mã tương đương + giá BHYT/viện phí cho đúng các dòng của trang hiện tại (một lần gọi cho cả lô).
   const lookupRes = (data ?? []).length ? await ctx.admin.rpc("qlcl_technique_lookup_v1", { p_organization_id: ctx.organizationId, p_codes: (data ?? []).map((i: any) => i.code) }) : { data: [] as any[], error: null };
   const lookup = new Map(((lookupRes.data ?? []) as any[]).map((l) => [String(l.code).toLowerCase(), l]));
+  // ICD chỉ định / chống chỉ định theo quy tắc BHYT (cùng nguồn với Tra cứu nhanh của Rà soát chi phí BHYT).
+  const icdMap = await loadTechniqueIcd(ctx.admin, ctx.organizationId, (data ?? []).map((i: any) => { const l = lookup.get(String(i.code).toLowerCase()); return { key: i.id, codes: [l?.equiv_code, l?.his_code].filter(Boolean).map(String), names: [i.name, l?.pl1_name].filter(Boolean).map(String) }; }), new Map((data ?? []).map((i: any) => [i.id, String(i.code)] as [string, string])));
   const items = (data ?? []).map((i: any) => {
     const l = lookup.get(String(i.code).toLowerCase());
-    return { ...i, equiv_code: l?.equiv_code ?? null, equiv_count: l?.equiv_count ?? 0, price_bhyt: l?.price_bhyt ?? null, nq_price_min: l?.nq_price_min ?? null, nq_price_max: l?.nq_price_max ?? null, nq_price_count: l?.nq_price_count ?? 0, his_code: l?.his_code ?? null, his_name: l?.his_name ?? null, pl1_name: l?.pl1_name ?? null, pl2_code: l?.pl2_code ?? null, pl2_name: l?.pl2_name ?? null, pl2_count: l?.pl2_count ?? 0 };
+    return { ...i, icd: icdMap.get(i.id) ?? null, equiv_code: l?.equiv_code ?? null, equiv_count: l?.equiv_count ?? 0, price_bhyt: l?.price_bhyt ?? null, nq_price_min: l?.nq_price_min ?? null, nq_price_max: l?.nq_price_max ?? null, nq_price_count: l?.nq_price_count ?? 0, his_code: l?.his_code ?? null, his_name: l?.his_name ?? null, pl1_name: l?.pl1_name ?? null, pl2_code: l?.pl2_code ?? null, pl2_name: l?.pl2_name ?? null, pl2_count: l?.pl2_count ?? 0 };
   });
   return NextResponse.json({ ok: true, items, approvals: approvalsRes.data ?? [], total: count ?? 0, page, pageSize: PAGE_SIZE });
 }

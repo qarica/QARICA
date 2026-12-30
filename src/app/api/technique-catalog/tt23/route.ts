@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { clean } from "@/lib/technique-catalog";
 import { techniqueApiContext } from "@/lib/technique-catalog-server";
 import { TT23_LOOKUP_STATUSES } from "@/lib/technique-tt23-lookup";
+import { loadTechniqueIcd } from "@/lib/technique-icd-server";
+import { splitCodes } from "@/lib/technique-icd";
 
 const PAGE_SIZE = 50;
 
@@ -30,6 +32,11 @@ export async function GET(request: Request) {
     const codes = new Map<string,string>();
     for (const entry of reverse.data ?? []) codes.set(entry.ref_id,entry.pl2_codes);
     for (const row of rows) row.pl2_codes = codes.get(row.ref_id) ?? null;
+  }
+  // ICD chỉ định / chống chỉ định theo quy tắc BHYT của bệnh viện cho các mã trên trang này.
+  if (rows.length) {
+    const icd = await loadTechniqueIcd(ctx.admin, ctx.organizationId, rows.map((r) => ({ key: String(r.ref_id), codes: [...splitCodes(r.equiv_codes), ...splitCodes(r.shared_codes)], names: [String(r.name ?? "")] })), new Map(rows.map((r) => [String(r.ref_id), String(appendix === 1 ? r.code : (splitCodes(r.pl1_codes)[0] ?? ""))] as [string, string])));
+    for (const row of rows) row.icd = icd.get(String(row.ref_id)) ?? null;
   }
   let stats: Record<string, number> | undefined;
   if (sp.get("stats") === "1") {

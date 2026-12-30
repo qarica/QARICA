@@ -5,12 +5,15 @@ import { Icon } from "@/components/icon";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { NumberedPager as Pager, ResultCount } from "@/components/numbered-pager";
+import { IcdDisclosure } from "./technique-icd";
+import type { TechniqueIcd } from "@/lib/technique-icd";
 import { TT23_LOOKUP_LABEL, TT23_LOOKUP_STATUSES, TT23_LOOKUP_TONE, type Tt23LookupStatus } from "@/lib/technique-tt23-lookup";
 
 type Row = {
   ref_id: string; code: string; name: string; chapter: string | null; technique_class: string | null;
   catalog_id: string | null; catalog_code: string | null; catalog_active: boolean | null;
   approved_count: number; proposed_count: number; approved_depts: string | null; lookup_status: Tt23LookupStatus; pl2_codes?: string | null; pl1_codes: string | null; shared_codes: string | null; equiv_codes: string | null;
+  icd?: TechniqueIcd | null;
 };
 
 function useDebounced<T>(value: T, ms = 300) {
@@ -113,7 +116,7 @@ export function Tt23LookupClient({ chaptersByAppendix }: { chaptersByAppendix: R
             {rows.map((r) => (
               <tr key={r.ref_id}>
                 <td><span className="record-code-pill">{r.code}</span></td>
-                <td className="tc-name-col">{r.name}{appendix === 2 ? <small style={{ display: "block" }}>{r.pl1_codes ? `Tương ứng PL1: ${r.pl1_codes}` : "Chưa ánh xạ sang PL1"}</small> : r.pl2_codes ? <small style={{display:"block"}}>Tương ứng PL2: {r.pl2_codes}</small> : null}</td>
+                <td className="tc-name-col">{r.name}{appendix === 2 ? <small style={{ display: "block" }}>{r.pl1_codes ? `Tương ứng PL1: ${r.pl1_codes}` : "Chưa ánh xạ sang PL1"}</small> : r.pl2_codes ? <small style={{display:"block"}}>Tương ứng PL2: {r.pl2_codes}</small> : null}<IcdDisclosure icd={r.icd} /></td>
                 <DecisionCell index={decisions} name={r.name} codes={[r.equiv_codes,r.shared_codes].filter(Boolean).join(",")} pl1={appendix===1?r.code:r.pl1_codes||""}/>
                 <td><CodeList value={[r.equiv_codes, r.shared_codes].filter(Boolean).join(", ")} /></td>
                 <td>{r.chapter || "-"}</td>
