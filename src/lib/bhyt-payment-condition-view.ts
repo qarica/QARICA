@@ -1,7 +1,7 @@
 // 5 điều kiện thanh toán BHYT của một DVKT (TT 35/2016/TT-BYT Điều 3, đã sửa bởi TT 39/2024/TT-BYT) cho ô Tra cứu nhanh: thuần hàm, dựng từ dữ liệu QARICA đã nạp.
 export type PaymentConditionEquiv = { code: string; name: string | null; price_bhyt: number | null; needs_device: boolean };
 export type PaymentConditionInfo = { dm3: string | null; robot: boolean; equivs: PaymentConditionEquiv[]; icd_allow: number; icd_deny: number; credentials: number };
-export type PaymentConditionTech = { code: string; name: string; group_name: string | null; price_bhyt: number | null; approved: string[]; proposed: string[]; conditions?: PaymentConditionInfo };
+export type PaymentConditionTech = { code: string; name: string; group_name: string | null; price_bhyt: number | null; price_bhyt_max?: number | null; approved: string[]; proposed: string[]; conditions?: PaymentConditionInfo };
 const money = (v: number | null | undefined) => (v === null || v === undefined ? "—" : new Intl.NumberFormat("vi-VN").format(v) + " đ");
 export type PayTone = "success" | "warning" | "danger" | "neutral";
 export const PAY_TONE_LABEL: Record<PayTone, string> = { success: "Đã đáp ứng", warning: "Cần đối chiếu", danger: "Chưa đáp ứng", neutral: "Kiểm khi nạp file" };

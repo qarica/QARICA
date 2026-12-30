@@ -66,7 +66,11 @@ export async function GET(request: Request) {
     const eqSet = new Set(equivs.map((e) => e.code));
     const nk = nameKey(String(t.name));
     const ruleRows = [...((eqRules.data ?? []) as any[]).filter((r) => eqSet.has(String(r.item_code))), ...((eqNameRules.data ?? []) as any[]).filter((r) => r.item_name_key === nk)];
-    techniques.push({ code: t.code, name: t.name, group_name: t.group_name, price_bhyt: price.get(t.id) ?? null, approved: own.filter((a) => a.status === "APPROVED").map((a) => deptName.get(a.department_id) ?? "—").sort(), proposed: own.filter((a) => a.status === "PROPOSED").map((a) => deptName.get(a.department_id) ?? "—").sort(),
+    // Giá trên thẻ kỹ thuật: lấy theo cùng nguồn với điều kiện 3 (giá NQ của các mã tương đương), để 2 chỗ không lệch nhau.
+    const eqPrices = [...new Set(equivs.map((e) => e.price_bhyt).filter((v): v is number => v !== null))].sort((a, b) => a - b);
+    const priceMin = eqPrices.length ? eqPrices[0] : (price.get(t.id) ?? null);
+    const priceMax = eqPrices.length > 1 ? eqPrices[eqPrices.length - 1] : null;
+    techniques.push({ code: t.code, name: t.name, group_name: t.group_name, price_bhyt: priceMin, price_bhyt_max: priceMax, approved: own.filter((a) => a.status === "APPROVED").map((a) => deptName.get(a.department_id) ?? "—").sort(), proposed: own.filter((a) => a.status === "PROPOSED").map((a) => deptName.get(a.department_id) ?? "—").sort(),
       conditions: { dm3: dm3Match(t.name), robot: isRobotSurgery(t.name), equivs, icd_allow: ruleRows.filter((r) => r.rule_type === "ALLOW").length, icd_deny: ruleRows.filter((r) => r.rule_type === "DENY").length, credentials } });
   }
   // Tra ngược theo mã ICD (vd I10, I21.0): DVKT nào có quy tắc chỉ định / chống chỉ định khớp mã này.
