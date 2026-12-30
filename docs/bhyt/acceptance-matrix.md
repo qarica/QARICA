@@ -276,6 +276,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DVKT_COGNITIVE_TRAINING_OVER_CAP | Tập tri giác và nhận thức — vượt 15 lần/lượt KCB | 26 | Đối chiếu | 1 | Chờ |
 | DVKT_DM3_NOT_YET_COVERED | DVKT thuộc Danh mục 3: quỹ BHYT tạm thời chưa thanh toán | — | Đối chiếu | 1 | Chờ |
 | DVKT_EQUIV_CODE_NOT_SHARED | Mã tương đương của DVKT không có trong danh mục mã dịch vụ kỹ thuật dùng chung | — | Đối chiếu | 1 | Chờ |
+| DVKT_EYE_QTKT_SHORT_TIME | Kỹ thuật Mắt có thời gian thực hiện ngắn hơn mức tối thiểu của quy trình kỹ thuật | — | Đối chiếu | 1 | Chờ |
 | DVKT_HDF_ONLINE_FREQUENCY | HDF Online nhiều ngày thực hiện trong tháng — cần đối chiếu chỉ định | 4 | Đối chiếu | 1 | Chờ |
 | DVKT_JOINT_INJECTION_OVER_CASE_CAP | Tiêm khớp/gân — xác minh số vị trí và số đợt | — | Đối chiếu | 1 | Chờ |
 | DVKT_NO_APPROVED_PRICE | DVKT có mã nhưng chưa có giá BHYT được phê duyệt trong bảng giá đã nạp | — | Đối chiếu | 1 | Chờ |

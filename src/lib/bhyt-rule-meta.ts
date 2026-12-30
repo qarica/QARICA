@@ -1382,6 +1382,7 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "DV_SQ",
   "config": "DM2_muc_35_tham_chieu_noi_bo; doi_chieu=lan_ngay_va_ngay_luot; xu_ly=can_doi_chieu_khong_tien"
  },
+ "DVKT_EYE_QTKT_SHORT_TIME": { "topic": "PT_KH", "config": "ma_chuyen_de=PT_KH; nguon_1=DVKT_64 tinh T7-8/2026; nguon_2=QD 3517,3518,3519/QD-BYT 12/11/2025; pham_vi=dong; so=NGAY_KQ-NGAY_TH_YL; nguong=phut_toi_thieu; xu_ly=canh_bao_khong_tien" },
  "DVKT_REHAB_DAILY": { "topic": "DV_KC", "config": "ma_chuyen_de=DV_KC; nguon_1=3.7,3.101; pham_vi=ma_lk_ngay_th_yl; don_vi=ma_khac_nhau; tong=6; vltl=4; khac=3" },
  "DVKT_SWALLOW_VISIT_COUNT": { "topic": "DV_KC", "config": "ma_chuyen_de=DV_KC; nguon_1=3.78; pham_vi=ma_lk; don_vi=lan; nguong_doi_chieu=5" },
  "DVKT_HDF_ONLINE_FREQUENCY": {
