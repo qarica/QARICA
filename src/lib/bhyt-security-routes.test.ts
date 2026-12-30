@@ -18,6 +18,7 @@ const EXPECTED: Record<string, Record<string, Perm>> = {
   "batches/route.ts": { GET: "bhyt_review.view", POST: "bhyt_review.manage", PATCH: "bhyt_review.manage", DELETE: "bhyt_review.manage" },
   "bulk/route.ts": { POST: "bhyt_review.manage" },
   "dashboard/route.ts": { GET: "bhyt_review.view" },
+  "drugs/route.ts": { GET: "bhyt_review.view" },
   "department-codes/route.ts": { GET: "bhyt_review.view", PUT: "bhyt_review.manage" },
   "explain-file/route.ts": { GET: "bhyt_review.view" },
   "explain-templates/route.ts": { GET: "bhyt_review.view", POST: "bhyt_review.manage", DELETE: "bhyt_review.manage" },
