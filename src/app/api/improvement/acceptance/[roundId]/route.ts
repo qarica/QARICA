@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ROUND_SELECT, parseRoundInput } from "@/lib/research-acceptance";
 import { acceptanceApiContext, acceptanceAudit, bad, loadBundle, loadRound } from "@/lib/research-acceptance-server";
+import { normalizeDecisionSettings, parseScoreFormsInput } from "@/lib/research-acceptance-scoring";
 
 type P = { params: Promise<{ roundId: string }> };
 
@@ -29,6 +30,22 @@ export async function PATCH(request: Request, { params }: P) {
   if (Boolean(merged.lunch_start) !== Boolean(merged.lunch_end)) return bad("Nhập đủ giờ nghỉ trưa (bắt đầu và kết thúc) hoặc bỏ trống cả hai.");
   if (merged.lunch_start && String(merged.lunch_end).slice(0, 5) <= String(merged.lunch_start).slice(0, 5)) return bad("Giờ nghỉ trưa kết thúc phải sau giờ bắt đầu.");
   if (merged.submit_deadline && merged.supplement_deadline && merged.supplement_deadline < merged.submit_deadline) return bad("Hạn bổ sung phải sau hạn nộp.");
+  if (body.score_forms !== undefined) {
+    const { forms, error: fErr } = parseScoreFormsInput(body.score_forms);
+    if (fErr || !forms) return bad(fErr || "Thiết lập phiếu chấm không hợp lệ.");
+    // Loại hình đã có phiếu chấm thì không đổi phiếu nữa, để điểm đã chấm luôn khớp với phiếu.
+    for (const t of ["SKCT", "NCKH"] as const) {
+      if (JSON.stringify(forms[t]) === JSON.stringify(current.score_forms[t])) continue;
+      const { data: its } = await ctx.admin.from("research_acceptance_items").select("id").eq("round_id", roundId).eq("item_type", t);
+      const ids = ((its ?? []) as any[]).map((x) => x.id);
+      if (ids.length) {
+        const { count } = await ctx.admin.from("research_acceptance_scores").select("id", { count: "exact", head: true }).in("item_id", ids);
+        if ((count ?? 0) > 0) return bad(`Đã có phiếu chấm ${t} trong đợt này, không sửa phiếu chấm ${t} được nữa.`, 409);
+      }
+    }
+    patch.score_forms = forms;
+  }
+  if (body.decision_settings !== undefined) patch.decision_settings = normalizeDecisionSettings(body.decision_settings);
   if (!Object.keys(patch).length) return bad("Không có thay đổi.");
   const { data, error: upErr } = await ctx.admin.from("research_acceptance_rounds").update({ ...patch, updated_by: ctx.user.id, updated_at: new Date().toISOString() }).eq("id", roundId).eq("organization_id", ctx.organizationId).select(ROUND_SELECT).single();
   if (upErr) return bad(upErr.message);

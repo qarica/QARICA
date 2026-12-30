@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { CONCLUSIONS, ITEM_SELECT, cleanOrNull, isTime, parseItemInfo, sanitizeChecks, validateConclusion, type Conclusion } from "@/lib/research-acceptance";
 import { acceptanceApiContext, acceptanceAudit, bad, dbError, loadRound, validDepartment } from "@/lib/research-acceptance-server";
+import { parseMinutesInput } from "@/lib/research-acceptance-scoring";
 
 type P = { params: Promise<{ itemId: string }> };
 const todayVn = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
@@ -61,6 +62,15 @@ export async function PATCH(request: Request, { params }: P) {
     }
   }
   if (finalConclusion !== "ELIGIBLE" && (current.council_id || patch.council_id)) { patch.council_id = null; patch.present_order = null; patch.slot_start = null; patch.slot_end = null; }
+  // Hồ sơ đã có phiếu chấm thì giữ nguyên hội đồng (phiếu gắn với thành viên của hội đồng đó).
+  if (patch.council_id !== undefined && patch.council_id !== current.council_id) {
+    const { count } = await ctx.admin.from("research_acceptance_scores").select("id", { count: "exact", head: true }).eq("item_id", itemId);
+    if ((count ?? 0) > 0) return bad("Hồ sơ đã có phiếu chấm điểm của hội đồng hiện tại. Xóa các phiếu chấm trước khi chuyển hoặc gỡ hội đồng.", 409);
+  }
+  const minutes = parseMinutesInput(body);
+  if (minutes.error) return bad(minutes.error);
+  Object.assign(patch, minutes.patch);
+  if (body.save_minutes === true) patch.minutes_saved_at = new Date().toISOString();
   for (const k of ["slot_start", "slot_end"]) if (body[k] !== undefined) { const v = cleanOrNull(body[k]); if (v && !isTime(v)) return bad("Giờ báo cáo không hợp lệ (hh:mm)."); patch[k] = v; }
   if (body.present_order !== undefined) { const n = body.present_order === null || body.present_order === "" ? null : Number(body.present_order); if (n !== null && (!Number.isInteger(n) || n < 1 || n > 500)) return bad("Thứ tự báo cáo không hợp lệ."); patch.present_order = n; }
   const ss = (patch.slot_start !== undefined ? patch.slot_start : current.slot_start) as string | null;
@@ -69,7 +79,7 @@ export async function PATCH(request: Request, { params }: P) {
   if (!Object.keys(patch).length) return bad("Không có thay đổi.");
   const { data, error: upErr } = await ctx.admin.from("research_acceptance_items").update({ ...patch, updated_by: ctx.user.id, updated_at: new Date().toISOString() }).eq("id", itemId).eq("organization_id", ctx.organizationId).select(ITEM_SELECT).single();
   if (upErr) return dbError(upErr.message);
-  const action = patch.conclusion !== undefined ? "RESEARCH_ACCEPTANCE_SCREENING" : patch.council_id !== undefined ? "RESEARCH_ACCEPTANCE_ASSIGN" : "RESEARCH_ACCEPTANCE_ITEM_UPDATE";
+  const action = patch.conclusion !== undefined ? "RESEARCH_ACCEPTANCE_SCREENING" : patch.council_id !== undefined ? "RESEARCH_ACCEPTANCE_ASSIGN" : body.save_minutes === true ? "RESEARCH_ACCEPTANCE_MINUTES" : patch.decision_no !== undefined || patch.decision_date !== undefined ? "RESEARCH_ACCEPTANCE_DECISION" : "RESEARCH_ACCEPTANCE_ITEM_UPDATE";
   await acceptanceAudit(ctx, "research_acceptance_items", itemId, action, current, data, "Cập nhật hồ sơ nghiệm thu NCKH/SKCT.");
   return NextResponse.json({ ok: true, item: data });
 }

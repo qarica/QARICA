@@ -247,12 +247,16 @@ export type ItemRow = {
   checks: Checks; check_note: string | null; conclusion: Conclusion | null; supplement_request: string | null; ineligible_reason: string | null;
   checked_by_name: string | null; checked_on: string | null; council_id: string | null; present_order: number | null; slot_start: string | null; slot_end: string | null;
   acceptance_result: AcceptanceResult | null; acceptance_note: string | null;
+  implement_period?: string | null; funding_source?: string | null; meeting_date?: string | null; meeting_time?: string | null; meeting_location?: string | null;
+  presenter?: string | null; present_count?: number | null; absent_count?: number | null; council_comments?: string | null; council_conclusion?: string | null;
+  minutes_saved_at?: string | null; decision_no?: string | null; decision_date?: string | null;
 };
-export type CouncilRow = { id: string; name: string; location: string | null; chair_name: string | null; secretary_name: string | null; members: string | null; sort_order: number };
+// Thành phần hội đồng nằm ở bảng research_acceptance_council_members (xem research-acceptance-scoring.ts).
+export type CouncilRow = { id: string; name: string; location: string | null; sort_order: number };
 
-export const ITEM_SELECT = "id,round_id,item_type,reg_code,title,department_id,department_text,lead_name,members,submitted_at,submit_email,submit_paper,checks,check_note,conclusion,supplement_request,ineligible_reason,checked_by_name,checked_on,council_id,present_order,slot_start,slot_end,acceptance_result,acceptance_note,updated_at";
-export const COUNCIL_SELECT = "id,round_id,name,location,chair_name,secretary_name,members,sort_order";
-export const ROUND_SELECT = "id,work_year,title,plan_ref,notice_ref,registration_decision_ref,submit_email,target_nckh,target_skct,confirm_date,submit_deadline,submit_deadline_time,review_notice_date,supplement_deadline,supplement_deadline_time,official_list_date,screening_cutoff_date,session_date,day_start,day_end,lunch_start,lunch_end,present_minutes,discuss_minutes,arrive_before_minutes,criteria,status,note,updated_at";
+export const ITEM_SELECT = "id,round_id,item_type,reg_code,title,department_id,department_text,lead_name,members,submitted_at,submit_email,submit_paper,checks,check_note,conclusion,supplement_request,ineligible_reason,checked_by_name,checked_on,council_id,present_order,slot_start,slot_end,acceptance_result,acceptance_note,implement_period,funding_source,meeting_date,meeting_time,meeting_location,presenter,present_count,absent_count,council_comments,council_conclusion,minutes_saved_at,decision_no,decision_date,updated_at";
+export const COUNCIL_SELECT = "id,round_id,name,location,sort_order";
+export const ROUND_SELECT = "id,work_year,title,plan_ref,notice_ref,registration_decision_ref,submit_email,target_nckh,target_skct,confirm_date,submit_deadline,submit_deadline_time,review_notice_date,supplement_deadline,supplement_deadline_time,official_list_date,screening_cutoff_date,session_date,day_start,day_end,lunch_start,lunch_end,present_minutes,discuss_minutes,arrive_before_minutes,criteria,score_forms,council_decision_ref,council_decision_date,decision_settings,status,note,updated_at";
 
 // Thứ tự hiển thị: NCKH trước, rồi theo mã số (so sánh số tự nhiên), rồi tên.
 export function sortItems<T extends { item_type: ItemType; reg_code: string | null; title: string }>(rows: T[]) {
@@ -323,11 +327,12 @@ export function buildAppendixSheet(input: { roundTitle: string; caption: string;
 }
 
 // Lịch báo cáo theo hội đồng (mỗi hội đồng một khối).
-export function buildScheduleSheet(input: { councils: CouncilRow[]; items: ItemRow[]; deptName: (it: ItemRow) => string; sessionLabel: string }): Sheet {
+export function buildScheduleSheet(input: { councils: CouncilRow[]; items: ItemRow[]; deptName: (it: ItemRow) => string; sessionLabel: string; councilLine?: (c: CouncilRow) => string }): Sheet {
   const cols = 8;
   const data: SheetCell[][] = [[{ value: `LỊCH BÁO CÁO NGHIỆM THU ${input.sessionLabel}`.trim(), fontWeight: "bold", columnSpan: cols, wrap: true }]];
   for (const c of [...input.councils].sort((a, b) => a.sort_order - b.sort_order)) {
-    data.push([{ value: `${c.name}${c.location ? ` - ${c.location}` : ""}${c.chair_name ? ` - Chủ tịch: ${c.chair_name}` : ""}`, fontWeight: "bold", columnSpan: cols, wrap: true }]);
+    const line = input.councilLine?.(c) ?? "";
+    data.push([{ value: `${c.name}${c.location ? ` - ${c.location}` : ""}${line ? ` - ${line}` : ""}`, fontWeight: "bold", columnSpan: cols, wrap: true }]);
     data.push(["Thứ tự", "Giờ", "Mã số", "Tên Đề tài / Sáng kiến", "Loại hình", "Khoa / Phòng", "Chủ nhiệm", "Kết quả nghiệm thu"].map(H));
     const rows = councilOrder(input.items.filter((it) => it.council_id === c.id));
     if (!rows.length) data.push([{ value: "Chưa phân bổ hồ sơ.", columnSpan: cols }]);
@@ -386,9 +391,9 @@ export function roundMilestones(r: { confirm_date?: string | null; submit_deadli
 }
 
 // Đọc và kiểm tra dữ liệu đợt từ form (dùng chung cho tạo mới và sửa). partial=true: chỉ xét các khóa có trong body.
-const ROUND_DATE_KEYS = ["confirm_date", "submit_deadline", "review_notice_date", "supplement_deadline", "official_list_date", "screening_cutoff_date", "session_date"] as const;
+const ROUND_DATE_KEYS = ["confirm_date", "submit_deadline", "review_notice_date", "supplement_deadline", "official_list_date", "screening_cutoff_date", "session_date", "council_decision_date"] as const;
 const ROUND_TIME_KEYS = ["submit_deadline_time", "supplement_deadline_time", "day_start", "day_end", "lunch_start", "lunch_end"] as const;
-const ROUND_TEXT_KEYS = ["plan_ref", "notice_ref", "registration_decision_ref", "submit_email", "note"] as const;
+const ROUND_TEXT_KEYS = ["plan_ref", "notice_ref", "registration_decision_ref", "council_decision_ref", "submit_email", "note"] as const;
 const ROUND_INT_KEYS = ["target_nckh", "target_skct"] as const;
 const ROUND_MIN_KEYS = { present_minutes: [1, 120], discuss_minutes: [0, 120], arrive_before_minutes: [0, 240] } as const;
 
