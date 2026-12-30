@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { runDvktChecks, PAIR_RULES, DVKT_RULE_CODES } from "./bhyt-dvkt-rules";
 import { caseGuide } from "./bhyt-explain";
 import { readFileSync } from "node:fs";
+import { importRouteSource } from "./bhyt-import-route-source";
 
 const L = (name: string, o: object = {}) => ({ case_ref: "LK1", patient_code: "BN1", department: null, icd: null, item_code: name.slice(0, 6), item_name: name, quantity: 1, unit_price: 100, amount: 100, order_date: "2026-12-10", ordering_staff: null, performing_staff: null, ...o });
 const run = (l: object[]) => runDvktChecks(l as never);
@@ -107,6 +108,6 @@ describe("PL3 DVKT — quy tắc khác", () => {
     expect(rules([polyp("2026-06-05"), dx("2026-06-03")])).not.toContain("DVKT_PAIR_UPPER_ENDOSCOPY_WITH_INTERVENTION");
   });
   it("route gọi bộ quy tắc", () => {
-    expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain("runDvktChecks(normLines, evidenceRec, refItems)");
+    expect(importRouteSource()).toContain("runDvktChecks(normLines, evidenceRec, refItems)");
   });
 });

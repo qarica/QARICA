@@ -138,7 +138,7 @@ export function matchDrugPayConditions(active: string | null | undefined, route?
   return sameRoute.length ? sameRoute : out;
 }
 
-export const isStarDrug = (name: string | null | undefined) => /\*\s*(\)|$|\s)/.test(String(name ?? "").trim()) && !/\(\*\)/.test(String(name ?? ""));
+export const isStarDrug = (name: string | null | undefined) => /(\(\*\)|\*)\s*(\)|$|\s|,)/.test(String(name ?? "").trim());
 
 /** Tìm trong danh mục ghi chú theo chữ gõ vào (tên hoạt chất), dùng cho Tra cứu nhanh khi thuốc chưa có trong danh mục của cơ sở. */
 export function searchDrugPayConditions(q: string, limit = 12): DrugPayItem[] {

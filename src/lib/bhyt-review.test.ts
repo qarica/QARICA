@@ -35,7 +35,7 @@ describe("Rà soát BHYT: ranh giới quyền view/manage", () => {
     expect(read("src/app/(app)/bhyt-review/page.tsx")).toContain('hasPermission(user, "bhyt_review.manage")');
   });
   it("import không lưu dòng dữ liệu gốc, migration bật RLS và không có cột định danh người bệnh", () => {
-    expect(read(`${API}/import/route.ts`)).not.toMatch(/from\("[a-z_]*lines?"\)\.insert/);
+    expect(importRouteSource()).not.toMatch(/from\("[a-z_]*lines?"\)\.insert/);
     const sql = read("supabase/migrations/20261206000018_bhyt_review_v1.sql").split("\n").filter((l) => !l.trim().startsWith("--")).join("\n");
     expect(sql).toContain("alter table public.bhyt_review_findings enable row level security");
     expect(sql).toContain("alter table public.bhyt_review_rules enable row level security");
@@ -357,6 +357,7 @@ describe("bệnh mạn tính ghi loại KCB 01", () => {
 });
 
 import { ALLOWED_STATUSES, statusLabelFor, statusSourceOf, validateStatusForSource } from "./bhyt-review";
+import { importRouteSource } from "./bhyt-import-route-source";
 describe("Rà soát chi phí BHYT: trạng thái theo nguồn của ca", () => {
   it("tự kiểm tra và BHXH gửi trước không có giải trình / xuất toán; ca chính thức đủ 5 trạng thái", () => {
     expect(statusSourceOf("SELF_CHECK")).toBe("self_audit");

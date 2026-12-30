@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "fs";
 import { parseReviewLines, type FindingDraft } from "./bhyt-review-engine";
 import { collapseExpandedRowFindings } from "./bhyt-expanded-rows";
+import { importRouteSource } from "./bhyt-import-route-source";
 
 const f = (line_id: string, rule = "BED_SHARED_UNDERPAID_RATIO", case_ref = "C1"): FindingDraft => ({ line_id, case_ref, department: null, rule_code: rule, issue_type: "SAI_QUY_DINH" as never, risk_level: "LOW", item_code: "K", item_name: null, amount_at_risk: 100, description: "", order_date: null });
 describe("file tách theo ngày: cùng ID_CP chỉ tính một phát hiện/quy tắc", () => {
@@ -23,7 +24,7 @@ describe("file tách theo ngày: cùng ID_CP chỉ tính một phát hiện/quy 
     expect(q.lines[0].cost_line_id).toBeUndefined();
   });
   it("route import dùng collapseExpandedRowFindings và báo số dòng đã gộp", () => {
-    const route = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
+    const route = importRouteSource();
     expect(route).toContain("collapseExpandedRowFindings(scoped, normLines)"); expect(route).toContain("expanded_rows_collapsed");
   });
 });

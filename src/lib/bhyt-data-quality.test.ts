@@ -3,6 +3,7 @@ import { runDataQualityChecks, DATA_QUALITY_LABEL } from "./bhyt-data-quality";
 import { parseReviewLines } from "./bhyt-review-engine";
 import { caseGuide } from "./bhyt-explain";
 import { readFileSync } from "node:fs";
+import { importRouteSource } from "./bhyt-import-route-source";
 
 const base = { case_ref: "LK1", patient_code: "BN1", department: null, icd: null, item_code: "X", item_name: "Dịch vụ", quantity: 1, unit_price: 100, amount: 100, order_date: "2026-12-10", ordering_staff: null, performing_staff: null };
 const rules = (l: object[]) => runDataQualityChecks(l as never).map((f) => f.rule_code);
@@ -79,6 +80,6 @@ describe("kiểm tra chất lượng dữ liệu XML", () => {
     expect(r).toEqual(expect.arrayContaining(["DQ_RESULT_BEFORE_ORDER", "DQ_INVALID_GENDER", "DQ_ZERO_TREAT_DAYS"]));
   });
   it("route gọi bộ kiểm tra này", () => {
-    expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain("runDataQualityChecks(normLines, {");
+    expect(importRouteSource()).toContain("runDataQualityChecks(normLines, {");
   });
 });

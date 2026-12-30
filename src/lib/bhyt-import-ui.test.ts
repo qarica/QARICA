@@ -39,11 +39,12 @@ describe("Giao diện nhập file BHYT", () => {
 });
 
 import { parseFlaggedLines } from "./bhyt-review-engine";
+import { importRouteSource } from "./bhyt-import-route-source";
 describe("ca BHXH nêu: lưu ngày trả kết quả để gộp trùng", () => {
   it("đọc cột ngày trả kết quả và route ghi result_date", () => {
     const r = parseFlaggedLines([["Mã LK", "Mã dịch vụ", "Ngày y lệnh", "Ngày trả kết quả"], ["L1", "X1", "2026-08-01", "2026-08-03"]]);
     expect(r.lines[0].result_date).toBe("2026-08-03");
-    const src = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
+    const src = importRouteSource();
     expect(src).toContain("result_date: l.result_date ?? null");
   });
 });

@@ -3,6 +3,7 @@ import { runInpatientChecks, INPATIENT_RULE_LABEL } from "./bhyt-inpatient-rules
 import { EvidenceRecorder, validateEvidence } from "./bhyt-rule-evidence";
 import { caseGuide } from "./bhyt-explain";
 import { readFileSync } from "node:fs";
+import { importRouteSource } from "./bhyt-import-route-source";
 
 const L = (o: object) => ({ case_ref: "LK1", patient_code: "BN1", department: "Khoa Nội", icd: null, item_code: "X", item_name: "Dịch vụ", quantity: 1, unit_price: 200000, amount: 200000, order_date: "2026-12-10", ordering_staff: null, performing_staff: null, ...o });
 const bed = (o: object = {}) => L({ item_code: "37.8B00.0001", item_name: "Ngày giường bệnh nội khoa", group_code: "15", ...o });
@@ -194,7 +195,7 @@ describe("PL1 tiền khám", () => {
 describe("tích hợp", () => {
   it("mọi quy tắc có hướng dẫn xử lý", () => { for (const k of Object.keys(INPATIENT_RULE_LABEL)) expect(caseGuide(k)).not.toBeNull(); });
   it("route gọi bộ quy tắc và nạp số giường", () => {
-    const r = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
+    const r = importRouteSource();
     expect(r).toContain("runInpatientChecks(normLines, { examDepartments: ctxData.examDepartments, bedsByDept, bedsAt");
     expect(r).toContain("loadBedsByDept");
   });

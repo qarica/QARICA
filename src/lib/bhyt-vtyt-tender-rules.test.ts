@@ -6,6 +6,7 @@ import { RESPONSIBILITY_GROUPS, RULE_OWNER } from "./bhyt-rule-owner";
 import { runDvktSuffixChecks, runEquipDeadlineChecks, runVtytTenderChecks, TENDER_RULE_CODES } from "./bhyt-vtyt-tender-rules";
 import type { CatalogRow } from "./bhyt-vtyt-catalog";
 import type { ReviewLine } from "./bhyt-review-engine";
+import { importRouteSource } from "./bhyt-import-route-source";
 
 const line = (o: Partial<ReviewLine>): ReviewLine => ({ case_ref: "C1", department: "K", icd: null, item_code: "VT1", item_name: "Vật tư", quantity: 1, unit_price: 100, amount: null, order_date: "2026-06-01", group_code: "10", ...o });
 const row = (o: Partial<CatalogRow>): CatalogRow => ({ ma_cskcb: "F1", ma_cskcb_nguon: null, ma_vat_tu: "VT1", nhom_vat_tu: null, ten_nhom_vat_tu: null, ten_vat_tu: "VT", ma_hieu: null, quy_cach: null, hang_sx: null, nuoc_sx: null, don_vi_tinh: null, don_gia: 100, don_gia_bh: 100, tyle_tt_bh: 100, nha_thau: "A", tt_thau: null, so_qd_thau: "1/QĐ", tu_ngay: "2026-01-01", den_ngay: "2026-12-31", dvkt_codes: [], quy_dinh_thanh_toan: null, is_expired: false, ...o });
@@ -102,7 +103,7 @@ describe("DVKT_SUFFIX_CODE_CHECK và EQUIP_INSPECTION_DEADLINE_2026", () => {
 describe("nối vào hệ thống (kiểm tra mã nguồn)", () => {
   const read = (p: string) => readFileSync(p, "utf8");
   it("luồng nhập file chạy các quy tắc mới và nạp danh mục thầu theo mã trong file", () => {
-    const r = read("src/app/api/bhyt-review/import/route.ts");
+    const r = importRouteSource();
     for (const f of ["runVtytTenderChecks", "runDvktSuffixChecks", "runEquipDeadlineChecks", "bhyt_vtyt_catalog"]) expect(r).toContain(f);
     expect(r.indexOf("runVtytTenderChecks(normLines")).toBeLessThan(r.indexOf("applyRuleSettings(collapsedRows.drafts"));
   });

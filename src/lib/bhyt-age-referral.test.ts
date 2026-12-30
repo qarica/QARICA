@@ -4,6 +4,7 @@ import { countAgeUnassessable, lineAge, runLabDrugChecks } from "./bhyt-lab-drug
 import { parseReviewLines, type ReviewLine } from "./bhyt-review-engine";
 import { matchReferralOneYear, oneYearExpiry, isOneYearPaper, REFERRAL_ONE_YEAR_APPENDIX_II, REFERRAL_ONE_YEAR_ICD } from "./bhyt-referral-one-year";
 import { runXmlStandardChecks, type XmlExtras } from "./bhyt-xml-standard";
+import { importRouteSource } from "./bhyt-import-route-source";
 
 const base = { case_ref: "C1", department: "K", icd: "M17", quantity: 1, unit_price: 1, amount: 1, order_date: "2026-10-10", admit_date: "2026-10-10", item_code: "T1", item_name: "Diacerein 50mg", group_code: "3" } as ReviewLine;
 const rules = (o: Partial<ReviewLine>) => runLabDrugChecks([{ ...base, ...o }]).map((d) => d.rule_code);
@@ -46,7 +47,7 @@ describe("trình duyệt: giữ cột ngày sinh, không thêm cột tuổi", ()
   });
   it("nối vào API và giao diện: tổng kết nằm trong kết quả xem trước", async () => {
     const { readFileSync } = await import("node:fs");
-    const api = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
+    const api = importRouteSource();
     expect(api).toContain("age_unassessable_lines: countAgeUnassessable(normLines)");
     const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
     expect(ui).toContain("agg.age_unassessable_lines += j.age_unassessable_lines");

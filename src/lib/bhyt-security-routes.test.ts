@@ -9,6 +9,8 @@ const ROOT = path.join(process.cwd(), "src/app/api/bhyt-review");
 const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name === "route.ts" ? [path.join(d, e.name)] : []));
 const files = walk(ROOT).map((f) => path.relative(ROOT, f).split(path.sep).join("/")).sort();
 const src = (rel: string) => fs.readFileSync(path.join(ROOT, rel), "utf8");
+// Bộ máy rà soát dùng chung (gọi từ import và check-case) truy vấn bảng bhyt_* thay cho route: kiểm cùng các luật cô lập tổ chức.
+const tenantSources: [string, string][] = [...files.map((f) => [f, src(f)] as [string, string]), ["lib/bhyt-review-evaluate.ts", fs.readFileSync(path.join(process.cwd(), "src/lib/bhyt-review-evaluate.ts"), "utf8")]];
 
 type Perm = "bhyt_review.view" | "bhyt_review.manage" | "bhyt_review.respond";
 // Bảng quyền kỳ vọng cho từng handler. GET = view; POST/PUT/PATCH/DELETE = manage (riêng respond: khoa tự trả lời, đã giới hạn theo phạm vi khoa).
@@ -96,8 +98,7 @@ describe("BHYT API: authentication + permission boundary", () => {
 
 describe("BHYT API: tenant (organization) isolation", () => {
   it("no route takes an organization id from the request body, query or form", () => {
-    for (const rel of files) {
-      const s = src(rel);
+    for (const [rel, s] of tenantSources) {
       expect(s, rel).not.toMatch(/body\.(organization_id|organizationId|org_id|org)\b/);
       expect(s, rel).not.toMatch(/(?:searchParams|sp|url\.searchParams|form|formData)\.get\(\s*["'](organization_id|organizationId|org_id|org)["']/);
       expect(s, rel).not.toMatch(/param\(\s*["'](organization_id|organizationId|org_id|org)["']/);
@@ -112,8 +113,7 @@ describe("BHYT API: tenant (organization) isolation", () => {
     const probe = /\.select\("[\w,]+"\)\.limit\(1\)\)?\.error|\.select\("[\w,]+"\)\.limit\(1\);?$/;
     const tenant = /\.from\(\s*(?:"(bhyt_\w+|technique_source_records|technique_department_approvals|technique_catalog_items|departments|practitioner_credentials|department_user_roles)"|(\w+))\s*\)/g;
     let checked = 0;
-    for (const rel of files) {
-      const s = src(rel);
+    for (const [rel, s] of tenantSources) {
       let m: RegExpExecArray | null;
       tenant.lastIndex = 0;
       while ((m = tenant.exec(s))) {
@@ -182,8 +182,7 @@ describe("BHYT API: tenant (organization) isolation", () => {
   });
 
   it("no BHYT route touches Supabase Storage or builds its own service-role client", () => {
-    for (const rel of files) {
-      const s = src(rel);
+    for (const [rel, s] of tenantSources) {
       expect(s, rel).not.toMatch(/\.storage\b/);
       expect(s, rel).not.toMatch(/createAdminClient|createClient\(/);
     }

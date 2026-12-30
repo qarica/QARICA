@@ -4,6 +4,7 @@ import { runSharedBedChecks } from "./bhyt-shared-bed";
 import { isBed } from "./bhyt-inpatient-rules";
 import { parseReviewLines } from "./bhyt-review-engine";
 import { csvToRows } from "./xlsx-rows";
+import { importRouteSource } from "./bhyt-import-route-source";
 
 const B = (o: object) => ({ case_ref: "A", patient_code: "A", department: "Khoa Nội", item_code: "37.8B00.0001", item_name: "Ngày giường", bed_code: "H.1.001", quantity: 1, unit_price: 300000, benefit_rate: 80, pay_ratio: 100, order_at: "2026-12-10T00:00", result_at: "2026-12-10T23:59", ...o });
 const run = (l: object[]) => runSharedBedChecks(l as never, () => true);
@@ -56,7 +57,7 @@ describe("đường đọc file → quy tắc giường, khoa chưa ánh xạ", 
 
 describe("đường nối import", () => {
   it("route gọi quy tắc giường với khoa đã ánh xạ hoặc mã khoa gốc", () => {
-    const src = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
+    const src = importRouteSource();
     expect(src).toContain("runSharedBedChecks(bedLines, isBed, bedCoverage, evidenceRec, ownDays ?? undefined)");
     expect(src).toContain("...bedDrafts");
   });

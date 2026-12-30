@@ -4,6 +4,7 @@ import { chunkRows, redactIdentifiers } from "./bhyt-file-read";
 import { intervalRuleCode, runIntervalChecks } from "./bhyt-interval-rules";
 import { parseReviewLines } from "./bhyt-review-engine";
 import { mergeTopic, parseCostCodes, parseIntervalDays, parseTopicSheets, topicKey } from "./bhyt-topics";
+import { importRouteSource } from "./bhyt-import-route-source";
 
 const header = ["Mã chuyên đề", "Nhóm chuyên đề", "Tên chuyên đề", "Mã chi phí", "Quy tắc giám định", "Cơ sở pháp lý"];
 
@@ -57,7 +58,7 @@ describe("mã người bệnh và quy tắc khoảng cách", () => {
     expect(runIntervalChecks([line("L1", "BN1", "2026-01-01"), line("L2", "BN1", "2026-01-05")], [{ ...topic, min_interval_days: null }])).toHaveLength(0);
   });
   it("nối UI ↔ API ↔ DB", () => {
-    const api = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
+    const api = importRouteSource();
     expect(api).toContain("runIntervalChecks"); expect(api).toContain("patient_code");
     expect(readFileSync("src/lib/bhyt-review.ts", "utf8")).toContain("patient_code");
     const ui = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
@@ -72,7 +73,7 @@ describe("mã người bệnh và quy tắc khoảng cách", () => {
 
 describe("lọc trùng khi nhập", () => {
   it("kiểm tra thử báo số ca trùng; ghi chịu được đụng độ ràng buộc duy nhất (23505)", () => {
-    const api = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
+    const api = importRouteSource();
     expect(api).toContain("new_findings"); expect(api).toContain('"23505"');
     expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain("đã có trong sổ nên sẽ bỏ qua");
     expect(readFileSync("supabase/migrations/20261206000018_bhyt_review_v1.sql", "utf8")).toContain("bhyt_review_import_uidx");
@@ -83,7 +84,7 @@ describe("sổ rà soát giữ từng dòng, mã người bệnh để tìm/đi�
   it("API trả danh sách phẳng, import điền mã cho ca cũ", () => {
     const api = readFileSync("src/app/api/bhyt-review/route.ts", "utf8");
     expect(api).not.toContain("groupMap");
-    expect(readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8")).toContain('is("patient_code", null)');
+    expect(importRouteSource()).toContain('is("patient_code", null)');
   });
 });
 

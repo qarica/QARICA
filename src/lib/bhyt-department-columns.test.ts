@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { departmentColumns, parseReviewLines } from "./bhyt-review-engine";
 import { deptCodeKey, translateDeptCode } from "./bhyt-department-codes";
 import { pruneUnusedColumns } from "./bhyt-file-read";
+import { importRouteSource } from "./bhyt-import-route-source";
 
 const header = ["MA_LK", "MA_DICH_VU", "TEN_DICH_VU", "TEN_KHOA", "MA_KHOA", "MA_KHOA_XML1", "TEN_KHOA_XML1"];
 describe("nhiều cột khoa (TEN_KHOA, MA_KHOA, MA_KHOA_XML1)", () => {
@@ -27,7 +28,7 @@ describe("nhiều cột khoa (TEN_KHOA, MA_KHOA, MA_KHOA_XML1)", () => {
     expect(translateDeptCode("Khoa Nội", m)).toBe("Khoa Nội"); // tên khoa không bị coi là mã
   });
   it("máy chủ chọn giá trị khoa nhận dạng được", () => {
-    const api = readFileSync("src/app/api/bhyt-review/import/route.ts", "utf8");
+    const api = importRouteSource();
     expect(api).toContain("department_alt"); expect(api).toContain("cands.find((c) => resolveDept(c, l.order_date))");
   });
 });
