@@ -28,7 +28,7 @@ describe("ICD theo quy tắc BHYT trên Danh mục kỹ thuật", () => {
   });
   it("Danh mục kỹ thuật và Tra cứu TT23 đều đọc ICD; không đưa căn cứ phác đồ (cột basis) vào danh mục kỹ thuật", () => {
     for (const f of ["src/app/api/technique-catalog/route.ts", "src/app/api/technique-catalog/tt23/route.ts"]) expect(readFileSync(f, "utf8"), f).toContain("loadTechniqueIcd(");
-    expect(readFileSync("src/components/technique-catalog-client.tsx", "utf8")).toContain("icd_allow: it.icd?.allow ?? []");
+    expect(readFileSync("src/components/technique-catalog-client.tsx", "utf8")).not.toContain("<IcdDetail");
     expect(readFileSync("src/components/technique-tt23-lookup-client.tsx", "utf8")).toContain("<IcdDisclosure icd={r.icd} />");
     expect(readFileSync("src/lib/technique-icd-server.ts", "utf8")).not.toContain("basis");
   });

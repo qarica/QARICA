@@ -10,10 +10,6 @@ import { VnDateInput } from "@/components/vn-date-input";
 import { csvToRows } from "@/lib/xlsx-rows";
 import { readHisSheets } from "@/lib/bhyt-file-read";
 import { parseGroupDeptMap, type GroupDeptMapResult } from "@/lib/technique-group-map";
-import { IcdSummary } from "./technique-icd";
-import { DvktPaySummary } from "./pay-conditions";
-import { PaySheetCard } from "./pay-sheet";
-import { buildPaySheet } from "@/lib/bhyt-pay-sheet";
 import {
   APPROVAL_STATUS_LABEL, TECHNIQUE_CLASSES, TECHNIQUE_CLASS_NONE, TT23_STATUS_LABEL, TT23_STATUSES,
   type ApprovalStatus, type TechniqueApproval, type TechniqueItem, type Tt23Status,
@@ -39,6 +35,8 @@ function useDebounced<T>(value: T, ms = 300) {
 
 /* ───────── QTKT / phác đồ gắn với kỹ thuật ───────── */
 type LinkedDoc = { id: string; title: string; document_code: string | null; version_label: string | null; stage: string; review_date: string | null };
+// Tạm ẩn ở Chi tiết (anh Vinh 30/12: dùng QĐ QTKT của Bộ Y tế đã có); giữ lại để bật lại khi cần.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function QtktLinks({ techniqueId, canManage, onChanged }: { techniqueId: string; canManage: boolean; onChanged?: () => void }) {
   const [docs, setDocs] = useState<LinkedDoc[] | null>(null);
   const [q, setQ] = useState("");
@@ -204,7 +202,7 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
                   <Fragment key={it.id}>
                   <tr className={it.is_active ? "" : "tc-inactive"}>
                     <td><span className="code-pill">{it.code}</span></td>
-                    <td className="tc-name-col"><div className="tc-name-row"><div>{it.pl1_name || it.name}{it.pl1_name && it.pl1_name.trim().toLowerCase() !== it.name.trim().toLowerCase() ? <span className="subline" title="Tên đang lưu trong danh mục của bệnh viện">Tên trong danh mục BV: {it.name}</span> : null}{it.is_active ? null : <span className="subline">Ngừng sử dụng</span>}<DvktPaySummary items={it.pay_conditions} /><IcdSummary icd={it.icd} /></div><button type="button" className="tc-expand" aria-expanded={openId === it.id} onClick={() => setOpenId(openId === it.id ? "" : it.id)}>{openId === it.id ? "Thu gọn ▴" : "Chi tiết ▾"}</button></div></td>
+                    <td className="tc-name-col"><div className="tc-name-row"><div>{it.pl1_name || it.name}{it.pl1_name && it.pl1_name.trim().toLowerCase() !== it.name.trim().toLowerCase() ? <span className="subline" title="Tên đang lưu trong danh mục của bệnh viện">Tên trong danh mục BV: {it.name}</span> : null}{it.is_active ? null : <span className="subline">Ngừng sử dụng</span>}</div><button type="button" className="tc-expand" aria-expanded={openId === it.id} onClick={() => setOpenId(openId === it.id ? "" : it.id)}>{openId === it.id ? "Thu gọn ▴" : "Chi tiết ▾"}</button></div></td>
                     <DecisionCell index={decisions} name={it.pl1_name||it.name} codes={[it.his_code,it.equiv_code].filter(Boolean).join(",")} pl1={it.code}/>
                     <td>{it.equiv_code ? <span className="code-pill">{it.equiv_code}</span> : "—"}{(it.equiv_count ?? 0) > 1 ? <span className="subline">+{(it.equiv_count ?? 1) - 1} mã khác</span> : null}</td>
                     <td>{it.group_name || "—"}{it.technique_class ? <span className="subline">{it.technique_class}</span> : null}</td>
@@ -214,14 +212,9 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
                   </tr>
                   {openId === it.id ? (
                     <tr className="tc-variants"><td colSpan={canManage ? 8 : 7}>
+                      {/* Anh Vinh 30/12: Chi tiết chỉ giữ mã PL2; HIS, điều kiện thanh toán, ICD xem ở Tra cứu của Rà soát chi phí BHYT; ô gắn QTKT tạm ẩn, dùng cột QĐ QTKT của Bộ Y tế. */}
                       <dl className="tc-detail">
                         <div><dt>Mã TT23 (PL2)</dt><dd>{it.tt23_code || it.pl2_code ? <span className="code-pill">{it.tt23_code || it.pl2_code}</span> : "—"}{!it.tt23_code && (it.pl2_count ?? 0) > 1 ? <span className="subline">+{(it.pl2_count ?? 1) - 1} mã PL2 khác</span> : null}{it.pl2_name ? <span className="subline" title="Tên theo Phụ lục 2 TT23">{it.pl2_name}</span> : null}{it.tt23_status === "CONVERTED" ? <span className="tc-tick" role="img" aria-label={TT23_STATUS_LABEL[it.tt23_status]} title={TT23_STATUS_LABEL[it.tt23_status]}>✓</span> : <span className={`status-badge ${it.tt23_status === "NOT_APPLICABLE" ? "muted" : "warning"}`}>{TT23_STATUS_LABEL[it.tt23_status]}</span>}</dd></div>
-                        <div><dt>Trên HIS (mã, tên, giá BHYT)</dt><dd>{it.his_code ? <><span className="code-pill">{it.his_code}</span>{it.his_name ? <span className="subline">{it.his_name}</span> : null}<span className="subline">Giá BHYT: {money(it.price_bhyt)}</span></> : "—"}</dd></div>
-                      <div className="tc-detail-wide"><dt>Phiếu điều kiện thanh toán BHYT</dt><dd><PaySheetCard sheet={buildPaySheet({ kind: "DVKT", code: it.equiv_code || it.code, name: it.pl1_name || it.name,
-                        approved: ap.filter((a) => a.status === "APPROVED").map((a) => deptName.get(a.department_id) || "Khoa"), proposed: ap.filter((a) => a.status === "PROPOSED").map((a) => deptName.get(a.department_id) || "Khoa"),
-                        price_bhyt: it.nq_price_min ?? it.price_bhyt ?? null, equivs: it.equiv_code ? [{ code: it.equiv_code, name: it.his_name ?? null, price_bhyt: it.nq_price_min ?? it.price_bhyt ?? null, needs_device: !!it.needs_device }] : undefined,
-                        pay_conditions: it.pay_conditions, icd_allow: it.icd?.allow ?? [], icd_deny: it.icd?.deny ?? [], icd_hints: it.icd_hints ?? [], companions: it.companions ?? [] })} /></dd></div>
-                      <div><dt>QTKT / phác đồ</dt><dd><QtktLinks techniqueId={it.id} canManage={canManage} /></dd></div>
                       </dl>
                     </td></tr>
                   ) : null}
