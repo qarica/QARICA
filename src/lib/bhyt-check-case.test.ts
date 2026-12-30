@@ -97,8 +97,8 @@ describe("Kiểm một ca: dùng chung bộ máy với Rà soát, chỉ đọc, 
   it("màn Tra cứu chỉ còn một màn Kiểm điều kiện thanh toán, bảng có STT", () => {
     const client = readFileSync("src/components/bhyt-review-client.tsx", "utf8");
     const panel = readFileSync("src/components/bhyt-check-case-panel.tsx", "utf8");
-    expect(client).toContain('{tab === "lookup" ? <BhytCheckCasePanel departments={departments} /> : null}');
-    expect(client).toContain("<BhytCheckCasePanel departments={departments} />");
+    expect(client).toContain('{tab === "lookup" ? <BhytCheckCasePanel departments={departments} initialTech={initialTech} /> : null}');
+    expect(client).toContain("<BhytCheckCasePanel departments={departments} initialTech={initialTech} />");
     expect(panel).toContain("/api/bhyt-review/check-case?c=");
     expect((panel.match(/<th>STT<\/th>/g) ?? []).length).toBeGreaterThanOrEqual(2);
     expect(readFileSync("src/components/pay-sheet.tsx", "utf8")).toContain("<th>STT</th>");

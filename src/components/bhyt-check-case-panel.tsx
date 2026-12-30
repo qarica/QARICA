@@ -24,7 +24,7 @@ const NEED_LABEL: Record<NonNullable<CheckRuleResult["need"]>, string> = { INPUT
 
 /** Màn duy nhất của Tra cứu: gõ DVKT/thuốc/VTYT là thấy ngay phiếu điều kiện thanh toán; nhập ICD (khoa nếu có) rồi Kiểm thì phiếu kết luận theo ca.
  *  Chạy cùng bộ quy tắc với Rà soát, chỉ cảnh báo, không ghi vào sổ. */
-export function BhytCheckCasePanel({ departments }: { departments: Dept[] }) {
+export function BhytCheckCasePanel({ departments, initialTech }: { departments: Dept[]; initialTech?: string }) {
   const [rows, setRows] = useState<Row[]>([]);
   const [q, setQ] = useState("");
   const [found, setFound] = useState<Found | null>(null);
@@ -52,6 +52,22 @@ export function BhytCheckCasePanel({ departments }: { departments: Dept[] }) {
     }, 350);
     return () => clearTimeout(t);
   }, [q]);
+
+  // Mở từ nút "Kiểm ca với kỹ thuật này" ở Danh mục kỹ thuật: điền sẵn đúng kỹ thuật đó, người dùng chỉ nhập ICD.
+  const preset = useRef(false);
+  useEffect(() => {
+    if (!initialTech || preset.current) return;
+    preset.current = true;
+    (async () => {
+      try {
+        const r = await fetch(`/api/bhyt-review/lookup?q=${encodeURIComponent(initialTech)}`);
+        const j = (await r.json().catch(() => ({}))) as Found;
+        const t = (j.techniques ?? []).find((x) => String(x.code).toLowerCase() === initialTech.toLowerCase());
+        if (r.ok && t) addTech(t); else setErr(`Không tìm thấy kỹ thuật ${initialTech} trong danh mục đã duyệt; gõ tên ở ô tìm để thêm.`);
+      } catch { setErr("Không tải được kỹ thuật được chọn; gõ tên ở ô tìm để thêm."); }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialTech]);
 
   const add = (row: Omit<Row, "key">) => { setRows((rs) => [...rs, { ...row, key: `${Date.now()}-${rs.length}` }]); setQ(""); setFound(null); setRes(null); };
   const addTech = (t: Tech) => { const eq = t.conditions?.equivs ?? []; add({ kind: "DVKT", code: eq[0]?.code ?? t.code, name: eq[0]?.name || t.name, unit_price: eq[0]?.price_bhyt ?? t.price_bhyt, quantity: 1, equivs: eq, pay: t.pay_conditions ?? [], tech: t as LookupTechLite }); };

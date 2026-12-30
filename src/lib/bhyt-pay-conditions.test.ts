@@ -147,6 +147,9 @@ describe("bảng 5 điều kiện và màn hình", () => {
   });
   it("Danh mục kỹ thuật, Tra cứu TT23 và Tra cứu nhanh đều hiện điều kiện", () => {
     expect(readFileSync("src/components/technique-catalog-client.tsx", "utf8")).toContain("pay_conditions: it.pay_conditions, icd_allow: it.icd?.allow");
+    // Từ phiếu ở Danh mục kỹ thuật mở thẳng Tra cứu với kỹ thuật đã điền sẵn.
+    expect(readFileSync("src/components/technique-catalog-client.tsx", "utf8")).toContain("/bhyt-review?tab=lookup&tech=${encodeURIComponent(it.code)}");
+    expect(readFileSync("src/components/bhyt-check-case-panel.tsx", "utf8")).toContain("String(x.code).toLowerCase() === initialTech.toLowerCase()");
     expect(readFileSync("src/components/technique-tt23-lookup-client.tsx", "utf8")).toContain("<DvktPayDisclosure items={r.pay_conditions} />");
     const panel = readFileSync("src/components/bhyt-check-case-panel.tsx", "utf8");
     expect(panel).toContain("techToSheet(r.tech, r.code)");
@@ -162,7 +165,7 @@ describe("bảng 5 điều kiện và màn hình", () => {
     expect(ui).not.toContain('setTab("drugs")');
     expect(ui).not.toContain("BhytLookupPanel");
     expect(ui).not.toContain("bhyt-lookup-mode");
-    expect(ui).toContain('{tab === "lookup" ? <BhytCheckCasePanel departments={departments} /> : null}');
+    expect(ui).toContain('{tab === "lookup" ? <BhytCheckCasePanel departments={departments} initialTech={initialTech} /> : null}');
     expect(readFileSync("src/app/api/bhyt-review/lookup/route.ts", "utf8")).toContain("attachDrugIcd");
   });
   it("trang không nạp bảng dữ liệu lớn vào trình duyệt", () => {

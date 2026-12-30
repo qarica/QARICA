@@ -97,7 +97,7 @@ function useDebounced<T>(value: T, ms = 300) {
   return v;
 }
 
-export function BhytReviewClient({ departments, canManage, canRespond = false, initialTab, initialQuery, initialAddRule }: { departments: Dept[]; canManage: boolean; canRespond?: boolean; initialTab?: "guidelines" | "rules" | "topics" | "lookup" | "config" | "report"; initialQuery?: string; initialAddRule?: { code: string; name: string } }) {
+export function BhytReviewClient({ departments, canManage, canRespond = false, initialTab, initialQuery, initialTech, initialAddRule }: { departments: Dept[]; canManage: boolean; canRespond?: boolean; initialTab?: "guidelines" | "rules" | "topics" | "lookup" | "config" | "report"; initialQuery?: string; initialTech?: string; initialAddRule?: { code: string; name: string } }) {
   const [rows, setRows] = useState<Row[]>([]);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [total, setTotal] = useState(0);
@@ -537,7 +537,7 @@ export function BhytReviewClient({ departments, canManage, canRespond = false, i
       </nav>}
       {!canManage && canRespond ? <p className="scope-note">Bạn chỉ thấy các ca phòng QLCL/BHYT đã gửi về khoa của bạn. Bấm “Trả lời” để giải trình hoặc báo đã điều chỉnh; phòng QLCL/BHYT sẽ xem xét và đóng ca.</p> : null}
       {tab === "rules" ? <BhytRulesPanel key={`r${jump.tab === "rules" ? jump.n : 0}`} canManage={canManage} editable initialQuery={jump.tab === "rules" ? jump.q : ""} onOpenGuideline={(q) => openTab("guidelines", q)} /> : null}
-      {tab === "lookup" ? <BhytCheckCasePanel departments={departments} /> : null}
+      {tab === "lookup" ? <BhytCheckCasePanel departments={departments} initialTech={initialTech} /> : null}
       {tab === "topics" && !deptView ? <BhytTopicsPanel key={`t${jump.tab === "topics" ? jump.n : 0}`} canManage={canManage} initialQuery={jump.tab === "topics" ? jump.q : ""} onOpenGuideline={(q) => openTab("guidelines", q)} /> : null}
       {tab === "guidelines" && !deptView ? <BhytGuidelineLibraryPanel key={`g${jump.tab === "guidelines" ? jump.n : 0}`} canManage={canManage} initialQuery={jump.tab === "guidelines" ? jump.q : ""} onOpenRule={(c) => openTab("rules", c)} onOpenTopic={(c) => openTab("topics", c)} /> : null}
       {tab === "dashboard" && !deptView ? <><div className="tc-kpis">{kpis.map((k) => <div className="tc-kpi" key={k.label}><span>{k.label}</span><strong>{k.value}</strong></div>)}</div><p className="tiny muted">Số chung toàn viện, không đổi theo bộ lọc. Xuất toán đã duyệt là tổng tiền các dòng “Đồng ý xuất toán” của những lô đã duyệt.</p></> : null}
