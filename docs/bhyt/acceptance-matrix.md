@@ -274,8 +274,11 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DVKT_CLOSED_SUCTION_NO_AIRWAY_DEVICE | Hút đờm ống thông kín khi ca không có thở máy/đặt nội khí quản/mở khí quản | — | Đối chiếu | 1 | Chờ |
 | DVKT_CLOSED_SUCTION_OVER_BED_DAYS | Hút đờm ống thông kín vượt tổng số ngày giường chia 3 | — | Đối chiếu | 1 | Chờ |
 | DVKT_COGNITIVE_TRAINING_OVER_CAP | Tập tri giác và nhận thức — vượt 15 lần/lượt KCB | 26 | Đối chiếu | 1 | Chờ |
+| DVKT_DM3_NOT_YET_COVERED | DVKT thuộc Danh mục 3: quỹ BHYT tạm thời chưa thanh toán | — | Đối chiếu | 1 | Chờ |
+| DVKT_EQUIV_CODE_NOT_SHARED | Mã tương đương của DVKT không có trong danh mục mã dịch vụ kỹ thuật dùng chung | — | Đối chiếu | 1 | Chờ |
 | DVKT_HDF_ONLINE_FREQUENCY | HDF Online nhiều ngày thực hiện trong tháng — cần đối chiếu chỉ định | 4 | Đối chiếu | 1 | Chờ |
 | DVKT_JOINT_INJECTION_OVER_CASE_CAP | Tiêm khớp/gân — xác minh số vị trí và số đợt | — | Đối chiếu | 1 | Chờ |
+| DVKT_NO_APPROVED_PRICE | DVKT có mã nhưng chưa có giá BHYT được phê duyệt trong bảng giá đã nạp | — | Đối chiếu | 1 | Chờ |
 | DVKT_OBSTETRIC_MONITOR_REPEAT | Monitoring sản khoa nhiều hơn 1 lần/ngày | — | Đối chiếu | 4 | Chờ |
 | DVKT_ORTHOSIS_MULTI_JOINT_OVER_CAP | Nẹp HKAFO/KAPHO — vượt 03 lần/lần đầu sử dụng | 28, 29 | Đối chiếu | 1 | Chờ |
 | DVKT_ORTHOSIS_PER_COURSE_OVER_CAP | Áo nẹp/giày nẹp/nẹp WHO/SWASH — vượt 01 lần/đợt điều trị | 20, 21, 22, 23, 24 | Đối chiếu | 1 | Chờ |
@@ -336,6 +339,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DVKT_REHAB_DAILY | Phục hồi chức năng — đối chiếu số kỹ thuật khác nhau trong ngày | 18 | Đối chiếu | 1 | Chờ |
 | DVKT_REHAB_HAND_VISIT_CAP | Tập tay và bàn tay — đối chiếu số lần/ngày và số ngày/lượt | 35 | Đối chiếu | 1 | Chờ |
 | DVKT_RESP_BED_DAYS | Thở máy và oxy — đối chiếu thời lượng với ngày giường | — | Đối chiếu | 1 | Chờ |
+| DVKT_ROBOT_PAY_RATIO_OVER | Phẫu thuật nội soi có Robot thanh toán quá tỷ lệ 40%/30% của Danh mục 1 | — | Đối chiếu | 1 | Chờ |
 | DVKT_SEX_MISMATCH | DVKT không phù hợp giới tính | — | Đối chiếu | 1 | Chờ |
 | DVKT_SUFFIX_CODE_CHECK | Kiểm tra hậu tố & mã hóa đặc biệt của DVKT (_TB, 0000) | — | Đối chiếu | 1 | Chờ |
 | DVKT_SWALLOW_VISIT_COUNT | Tập nuốt — đối chiếu số lần trong lượt khám chữa bệnh | 39 | Đối chiếu | 1 | Chờ |

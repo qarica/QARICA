@@ -10,6 +10,7 @@ import { ADMIN_RULE_CODES, ADMIN_RULE_GUIDE, runAdminChecks } from "./bhyt-admin
 import { LAB_DRUG_RULE_CODES, LAB_DRUG_RULE_GUIDE, lineAge, runLabDrugChecks, type InteractionCatalogItem } from "./bhyt-lab-drug-rules";
 import { TENDER_RULE_CODES, TENDER_RULE_GUIDE } from "./bhyt-vtyt-tender-rules";
 import { REFERRAL_RULE_CODES, REFERRAL_RULE_GUIDE } from "./bhyt-referral-one-year";
+import { PAYMENT_CONDITION_RULE_CODES, PAYMENT_CONDITION_RULE_GUIDE } from "./bhyt-payment-condition-rules";
 
 // Chuyên đề giám định BHYT về DỊCH VỤ KỸ THUẬT (Phụ lục 3): nhận diện theo TÊN dịch vụ, không phụ thuộc mã nội bộ của bệnh viện.
 // Căn cứ: VBHN 17/VBHN-BYT Điều 4 khoản 4 điểm a (không thanh toán DVKT thuộc quy trình của DVKT khác); TT 39/2024/TT-BYT;
@@ -293,8 +294,9 @@ export const DVKT_RULE_CODES = { ...Object.fromEntries(PAIR_RULES.map((r) => [`D
   ...REFERENCE_RULE_CODES,
   ...TENDER_RULE_CODES,
   ...REFERRAL_RULE_CODES,
+  ...PAYMENT_CONDITION_RULE_CODES,
 } as Record<string, string>;
-export const DVKT_RULE_GUIDE: Record<string, { title: string; todo: string }> = { ...Object.fromEntries(PAIR_RULES.map((r) => [`DVKT_PAIR_${r.id}`, { title: r.label, todo: r.todo }])), ...PTTT_CDHA_RULE_GUIDE, ...LAB_DRUG_RULE_GUIDE, ...ADMIN_RULE_GUIDE, ...REFERENCE_RULE_GUIDE, ...TENDER_RULE_GUIDE, ...REFERRAL_RULE_GUIDE,
+export const DVKT_RULE_GUIDE: Record<string, { title: string; todo: string }> = { ...Object.fromEntries(PAIR_RULES.map((r) => [`DVKT_PAIR_${r.id}`, { title: r.label, todo: r.todo }])), ...PTTT_CDHA_RULE_GUIDE, ...LAB_DRUG_RULE_GUIDE, ...ADMIN_RULE_GUIDE, ...REFERENCE_RULE_GUIDE, ...TENDER_RULE_GUIDE, ...REFERRAL_RULE_GUIDE, ...PAYMENT_CONDITION_RULE_GUIDE,
   DVKT_RESP_BED_DAYS: { title: DVKT_RULE_CODES.DVKT_RESP_BED_DAYS, todo: "Đối chiếu giờ và ngày, tỷ lệ thanh toán và tổng ngày giường. Không quy đổi lít hoặc tính tiền." },
   DVKT_VENT_BOUNDARY_HOURS: { title: DVKT_RULE_CODES.DVKT_VENT_BOUNDARY_HOURS, todo: "Đối chiếu giờ nhận và ra viện với ngày y lệnh. Dung sai một giờ là tham số nội bộ." },
   DVKT_PARALLEL_STAFF: { title: DVKT_RULE_CODES.DVKT_PARALLEL_STAFF, todo: "9.27 — Cùng lượt có nhiều dịch vụ khác nhân sự trùng phút thực hiện. Chỉ sàng lọc nội bộ, không xác định tiền." },

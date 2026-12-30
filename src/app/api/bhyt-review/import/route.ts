@@ -40,6 +40,7 @@ import { dropDisabledGaps, referenceGaps, runReferenceChecks } from "@/lib/bhyt-
 import { runDvktSuffixChecks, runEquipDeadlineChecks, runVtytTenderChecks } from "@/lib/bhyt-vtyt-tender-rules";
 import { CATALOG_SELECT, type CatalogRow } from "@/lib/bhyt-vtyt-catalog";
 import { fetchAllRows, mapLimit } from "@/lib/bhyt-async";
+import { baseEquivCode, runPaymentConditionChecks } from "@/lib/bhyt-payment-condition-rules";
 import { PARTIAL_CASE_BATCH_KINDS, PARTIAL_CASE_REASON, type BatchKind } from "@/lib/bhyt-batches";
 
 export const runtime = "nodejs";
@@ -166,6 +167,7 @@ async function handlePost(request: Request) {
   const ambiguousPrices = new Set<string>();
   // Kỳ hiệu lực của giá (cột effective_from/effective_to — chỉ có sau migration bổ sung; chưa có thì giữ cách cũ: một mức giá duy nhất, mâu thuẫn → không kết luận).
   // KHÔNG dùng decision_date thay effective_from vì hai trường chưa được xác minh cùng ý nghĩa.
+  const nqSeen = new Set<string>(); // mã có trong bảng giá BHYT đã nạp (DVKT_NO_APPROVED_PRICE)
   const periodsOf = new Map<string, { from: string | null; to: string | null; price: number }[]>();
   const probe = await ctx.admin.from("technique_source_records").select("effective_from,effective_to").limit(1);
   const hasPricePeriods = !probe.error;
@@ -173,6 +175,7 @@ async function handlePost(request: Request) {
   const addPrice = (code: unknown, value: unknown, from?: unknown, to?: unknown) => {
     if (value === null || value === undefined || value === "") return;
     const key = String(code).trim().toLowerCase();
+    if (key) nqSeen.add(key);
     const price = Number(value);
     if (!key || !Number.isFinite(price) || price < 0) return;
     if (hasPricePeriods) periodsOf.set(key, [...(periodsOf.get(key) ?? []), { from: dayOf(from), to: dayOf(to), price }]);
@@ -206,6 +209,23 @@ async function handlePost(request: Request) {
   for (const nq of refParts) {
     for (const n of nq) addPrice(n.code, n.price_bhyt, n.effective_from, n.effective_to);
   }
+  // Điều kiện thanh toán chung (TT 35/2016 Điều 3): mã có đuôi _GT/_TB/_TT tra giá và danh mục dùng chung theo phần số phía trước.
+  const queried = new Set([...itemCodes, ...refCodes].map((c) => String(c).trim().toLowerCase()));
+  const baseCodes = [...new Set([...itemCodes, ...refCodes].map((c) => baseEquivCode(String(c))).filter((c) => c && !queried.has(c)))];
+  const baseParts = await mapLimit(chunks(baseCodes), DB_CONCURRENCY, (part) => fetchAllRows<any>("giá BHYT theo mã gốc", (x, y) => ctx.admin.from("technique_source_records").select("code").eq("organization_id", org).eq("source", "NQ_PRICE").in("code", part).order("id").range(x, y)));
+  for (const nq of baseParts) for (const n of nq) nqSeen.add(String(n.code).trim().toLowerCase());
+  const equivCandidates = [...new Set([...itemCodes, ...refCodes].flatMap((c) => [String(c).trim(), baseEquivCode(String(c)).toUpperCase()]).filter((c) => /^\d{2}\.\d{4}\.\d{4}$/.test(c)))];
+  const sharedKnown = new Set<string>();
+  const sharedParts = await mapLimit(chunks(equivCandidates), DB_CONCURRENCY, async (part) => {
+    const [a, b] = await Promise.all([
+      fetchAllRows<any>("danh mục mã dùng chung", (x, y) => ctx.admin.from("technique_shared_codes").select("ma_dich_vu").in("ma_dich_vu", part).order("id").range(x, y)),
+      fetchAllRows<any>("danh mục mã dùng chung (mã tương đương)", (x, y) => ctx.admin.from("technique_shared_codes").select("equiv_code").in("equiv_code", part).order("id").range(x, y)),
+    ]);
+    return [...a.map((r: any) => r.ma_dich_vu), ...b.map((r: any) => r.equiv_code)];
+  });
+  for (const part of sharedParts) for (const c of part) if (c) sharedKnown.add(String(c).trim().toLowerCase());
+  const sharedCount = await ctx.admin.from("technique_shared_codes").select("id", { count: "exact", head: true });
+  const sharedCatalogLoaded = !sharedCount.error && (sharedCount.count ?? 0) > 0;
   // Phân biệt "chưa nạp danh mục giá" với "mã trong file không có trong danh mục giá" (vd. file thuốc): đếm cả danh mục của tổ chức.
   const nqCount = await ctx.admin.from("technique_source_records").select("id", { count: "exact", head: true }).eq("organization_id", org).eq("source", "NQ_PRICE");
   if (!nqCount.error && (nqCount.count ?? 0) > 0) ctxData.priceCatalogLoaded = true;
@@ -306,7 +326,8 @@ async function handlePost(request: Request) {
   // Danh mục VTYT trúng thầu: chỉ nạp các mã vật tư có trong file (theo lô nhỏ); chưa nạp danh mục thì các quy tắc thầu tự bỏ qua.
   const tenderCatalog: CatalogRow[] = [];
   for (const tr of tenderParts) tenderCatalog.push(...(tr as unknown as CatalogRow[]));
-  const refDrafts = [...runReferenceChecks(normLines, { items: refItems, staff: staffDirectory }, evidenceRec), ...runVtytTenderChecks(normLines, tenderCatalog, evidenceRec), ...runDvktSuffixChecks(normLines, evidenceRec), ...runEquipDeadlineChecks(normLines, refItems, evidenceRec)];
+  const refDrafts = [...runReferenceChecks(normLines, { items: refItems, staff: staffDirectory }, evidenceRec), ...runVtytTenderChecks(normLines, tenderCatalog, evidenceRec), ...runDvktSuffixChecks(normLines, evidenceRec), ...runEquipDeadlineChecks(normLines, refItems, evidenceRec),
+    ...runPaymentConditionChecks(normLines, { pricedCodes: nqSeen, priceCatalogLoaded: !!ctxData.priceCatalogLoaded, sharedCodes: sharedKnown, sharedCatalogLoaded, refOf: new Map([...refOf].map(([k, v]) => [k, v.toLowerCase()] as [string, string])) }, evidenceRec)];
   // Người thực hiện làm kỹ thuật ngoài phạm vi hành nghề (TT 32/2023): dùng hàm kiểm tra phạm vi đã có theo hồ sơ hành nghề + danh mục kỹ thuật của tổ chức.
   mark("tai_du_lieu_khac_tu_db");
   const isAmbiguousPractitioner = (code: string | null | undefined) => {

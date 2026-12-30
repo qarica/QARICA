@@ -1576,6 +1576,22 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "DV_SQ",
   "config": "ma_chuyen_de=DV_SQ; chi_phi=DV; sai_sot=SQ; doi_chieu=DANH_MUC_THIET_BI_06DM_vs_MOC_KIEM_DINH_TT59_2025"
  },
+ "DVKT_NO_APPROVED_PRICE": {
+  "topic": "DV_AG",
+  "config": "ma_chuyen_de=DV_AG; chi_phi=DV; sai_sot=AG; can_cu=TT35_2016_Dieu3_kh1_c; doi_chieu=ma_tuong_duong_vs_NQ_PRICE; bo_duoi=_GT_TB_TT; xu_ly=canh_bao_khong_tien"
+ },
+ "DVKT_EQUIV_CODE_NOT_SHARED": {
+  "topic": "DV_DM",
+  "config": "ma_chuyen_de=DV_DM; chi_phi=DV; sai_sot=DM; doi_chieu=ma_tuong_duong_vs_danh_muc_ma_dung_chung; bo_duoi=_GT_TB_TT; xu_ly=canh_bao_khong_tien"
+ },
+ "DVKT_DM3_NOT_YET_COVERED": {
+  "topic": "DV_DM",
+  "config": "ma_chuyen_de=DV_DM; chi_phi=DV; sai_sot=DM; can_cu=TT35_2016_Dieu4_kh6_Danh_muc_3; nhan_dien=ten_dich_vu; xu_ly=canh_bao_khong_tien"
+ },
+ "DVKT_ROBOT_PAY_RATIO_OVER": {
+  "topic": "PT_ST",
+  "config": "ma_chuyen_de=PT_ST; chi_phi=PT; sai_sot=ST; can_cu=TT35_2016_Danh_muc_1_muc_15; truong_xml=TYLE_TT_DV; nguong=40_uu_tien_30_khac; xu_ly=canh_bao_khong_tien"
+ },
 };
 
 /** Hướng dẫn xử lý/căn cứ bổ sung cho quy tắc chưa có hướng dẫn trong bảng giải thích ca (hoặc cập nhật căn cứ theo v5). */

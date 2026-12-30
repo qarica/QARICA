@@ -3,11 +3,13 @@
 import { useEffect, useState } from "react";
 import { ISSUE_LABEL, STATUS_LABEL, type FindingStatus, type IssueType } from "@/lib/bhyt-review";
 import { TENDER_STATUS_LABEL, type TenderSummary } from "@/lib/bhyt-vtyt-tender";
+import { PAY_TONE_LABEL as TONE_LABEL, paymentConditionRows, type PaymentConditionTech } from "@/lib/bhyt-payment-condition-view";
 
-type Tech = { code: string; name: string; group_name: string | null; price_bhyt: number | null; approved: string[]; proposed: string[] };
+type Tech = PaymentConditionTech;
+type IcdHit = { code: string; allow: RuleRow[]; deny: RuleRow[] };
 type RuleRow = { item_code: string | null; item_name: string | null; rule_type: "ALLOW" | "DENY"; icd_prefix: string; note: string | null; basis: string | null };
 type FindRow = { id: string; review_date: string; case_ref: string; patient_code: string | null; issue_type: IssueType; status: FindingStatus; amount_at_risk: number | null; description: string; item_code: string | null; item_name: string | null };
-type Result = { techniques: Tech[]; rules: RuleRow[]; findings: FindRow[]; vtyt?: TenderSummary[] };
+type Result = { techniques: Tech[]; rules: RuleRow[]; findings: FindRow[]; vtyt?: TenderSummary[]; icd?: IcdHit | null };
 
 const money = (v: number | null | undefined) => (v === null || v === undefined ? "—" : new Intl.NumberFormat("vi-VN").format(v) + " đ");
 const dmy = (v: string) => v.split("-").reverse().join("/");
@@ -35,13 +37,13 @@ export function BhytLookupPanel() {
     return () => clearTimeout(t);
   }, [q]);
 
-  const empty = res && !res.techniques.length && !res.rules.length && !res.findings.length && !(res.vtyt?.length);
+  const empty = res && !res.techniques.length && !res.rules.length && !res.findings.length && !(res.vtyt?.length) && !(res.icd && (res.icd.allow.length || res.icd.deny.length));
   return (
     <section className="panel">
       <div className="panel-head"><h2>Tra cứu nhanh</h2></div>
       <div className="panel-body">
-        <p className="scope-note">Chỉ để xem, <strong>không ghi gì vào sổ rà soát</strong>. Gõ mã hoặc tên dịch vụ kỹ thuật để biết khoa nào được thực hiện, giá, chỉ định ICD, quy tắc khoảng cách giữa các lần; gõ mã người bệnh hoặc mã ca để xem các ca đã ghi nhận. Riêng tra theo mã người bệnh/mã ca có kết quả sẽ được ghi nhật ký truy vết (ai tra mã nào), không ghi nội dung.</p>
-        <label className="search-box"><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Mã/tên dịch vụ, mã người bệnh, mã ca…" aria-label="Tra cứu" /></label>
+        <p className="scope-note">Chỉ để xem, <strong>không ghi gì vào sổ rà soát</strong>. Gõ mã hoặc tên dịch vụ kỹ thuật để xem 5 điều kiện thanh toán BHYT (khoa được thực hiện, mã và giá, chỉ định ICD...); gõ mã ICD (vd I10) để xem dịch vụ nào được chỉ định hay chống chỉ định với mã đó; gõ mã người bệnh hoặc mã ca để xem các ca đã ghi nhận. Riêng tra theo mã người bệnh/mã ca có kết quả sẽ được ghi nhật ký truy vết (ai tra mã nào), không ghi nội dung.</p>
+        <label className="search-box"><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Mã/tên dịch vụ, mã ICD, mã người bệnh, mã ca…" aria-label="Tra cứu" /></label>
         {busy ? <p className="tiny" role="status">Đang tra cứu…</p> : null}
         {err ? <div className="alert error">{err}</div> : null}
         {empty ? <div className="empty-state compact">Không tìm thấy kết quả cho “{res?.techniques.length === 0 ? q.trim() : q}”.</div> : null}
@@ -52,6 +54,26 @@ export function BhytLookupPanel() {
               <thead><tr><th>Mã</th><th>Tên kỹ thuật</th><th>Khoa được thực hiện</th><th>Giá BHYT (NQ)</th></tr></thead>
               <tbody>{res.techniques.map((t) => <tr key={t.code}><td>{t.code}</td><td>{t.name}<span className="subline">{t.group_name ?? ""}</span></td><td>{t.approved.length ? t.approved.join(", ") : <span className="text-danger">Chưa khoa nào được duyệt</span>}{t.proposed.length ? <span className="subline">Đề xuất, chưa duyệt: {t.proposed.join(", ")}</span> : null}</td><td>{money(t.price_bhyt)}</td></tr>)}</tbody>
             </table></div>
+            {res.techniques.map((t) => (
+              <details key={`dk-${t.code}`} className="bhyt-pay-conditions" open={res.techniques.length === 1}>
+                <summary>5 điều kiện thanh toán BHYT: {t.code} {t.name}</summary>
+                <div className="table-wrap"><table>
+                  <thead><tr><th>Điều kiện</th><th>Trạng thái</th><th>Chi tiết</th></tr></thead>
+                  <tbody>{paymentConditionRows(t).map((r) => <tr key={r.title}><td>{r.title}</td><td><span className={`status-badge ${r.tone === "neutral" ? "muted" : r.tone}`}>{TONE_LABEL[r.tone]}</span></td><td>{r.detail}</td></tr>)}</tbody>
+                </table></div>
+              </details>
+            ))}
+            <p className="subline">Căn cứ: TT 35/2016/TT-BYT Điều 3 (đã sửa bởi TT 39/2024/TT-BYT). Bảng dựng từ dữ liệu đã nạp vào QARICA, chỉ để tra cứu, không kết luận xuất toán.</p>
+          </>
+        ) : null}
+        {res?.icd && (res.icd.allow.length || res.icd.deny.length) ? (
+          <>
+            <h3>Dịch vụ theo mã ICD {res.icd.code}</h3>
+            <div className="table-wrap"><table>
+              <thead><tr><th>Dịch vụ</th><th>Loại</th><th>Mẫu ICD</th><th>Căn cứ / ghi chú</th></tr></thead>
+              <tbody>{[...res.icd.allow, ...res.icd.deny].map((r, i) => <tr key={`icd-${i}`}><td>{r.item_name ?? r.item_code}{r.item_code && r.item_name ? <span className="subline">{r.item_code}</span> : null}</td><td><span className={`status-badge ${r.rule_type === "DENY" ? "danger" : "success"}`}>{r.rule_type === "DENY" ? "Chống chỉ định" : "Chỉ định"}</span></td><td>{r.icd_prefix}</td><td>{[r.basis, r.note].filter(Boolean).join(" · ") || "—"}</td></tr>)}</tbody>
+            </table></div>
+            <p className="subline">Mã {res.icd.code} khớp với {res.icd.allow.length} dịch vụ được chỉ định và {res.icd.deny.length} dịch vụ chống chỉ định trong bộ quy tắc ICD của bệnh viện (hiện tối đa 60 dòng mỗi loại).</p>
           </>
         ) : null}
         {res?.vtyt?.length ? (

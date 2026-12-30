@@ -12,6 +12,7 @@ import { runReferenceChecks } from "./bhyt-reference-rules";
 import { runChronicVisitTypeChecks, runXmlStandardChecks } from "./bhyt-xml-standard";
 import { runDvktSuffixChecks, runEquipDeadlineChecks, runVtytTenderChecks } from "./bhyt-vtyt-tender-rules";
 import { runStaffRegistrationChecks } from "./bhyt-staff-registration";
+import { runPaymentConditionChecks } from "./bhyt-payment-condition-rules";
 
 /**
  * Chống "mã có trong catalog nhưng không engine nào được gọi": gọi đúng tập engine mà route import gọi (với ngữ cảnh rỗng, dữ liệu tổng hợp)
@@ -31,6 +32,7 @@ describe("tích hợp engine ↔ catalog", () => {
       ...runInpatientChecks(lines, {}, R), ...runDvktChecks(lines, R), ...runReferenceChecks(lines, { items: [] }, R), ...runXmlStandardChecks([], {}, R),
       ...runChronicVisitTypeChecks([], new Map(), R), ...runVtytTenderChecks(lines, [], R), ...runDvktSuffixChecks(lines, R), ...runEquipDeadlineChecks(lines, [], R),
       ...runSharedBedChecks(lines, isBed, undefined, R),
+      ...runPaymentConditionChecks(lines, {}, R),
       ...runStaffRegistrationChecks(lines, { registrations: [], deptCodeOf: () => null, needsStaff: () => true, completeness: "UNKNOWN" }, R).findings,
     ];
     const ran = new Set(Object.keys(R.finalize(drafts as never)));

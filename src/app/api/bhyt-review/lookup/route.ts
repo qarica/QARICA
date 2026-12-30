@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { applyFindingFilters, clean, FINDING_SELECT, vnToday } from "@/lib/bhyt-review";
-import { equivToPl1, nameKey } from "@/lib/bhyt-review-engine";
+import { equivToPl1, icdMatches, nameKey } from "@/lib/bhyt-review-engine";
+import { fetchAllRows } from "@/lib/bhyt-async";
+import { dm3Match, isRobotSurgery } from "@/lib/bhyt-payment-condition-rules";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 import { summarizeTender } from "@/lib/bhyt-vtyt-tender";
 import { CATALOG_SELECT, catalogToTenderItem } from "@/lib/bhyt-vtyt-catalog";
@@ -12,7 +14,7 @@ export async function GET(request: Request) {
   const ctx = await bhytApiContext("bhyt_review.view");
   if (!ctx.ok) return ctx.response;
   const q = clean(new URL(request.url).searchParams.get("q")).slice(0, 80);
-  if (q.length < 2) return NextResponse.json({ ok: true, q, techniques: [], rules: [], findings: [], vtyt: [] });
+  if (q.length < 2) return NextResponse.json({ ok: true, q, techniques: [], rules: [], findings: [], vtyt: [], icd: null });
   const org = ctx.organizationId;
   const needle = `%${q.replace(/[%_\\,()]/g, " ").trim()}%`;
   const key = nameKey(q);
@@ -41,9 +43,39 @@ export async function GET(request: Request) {
     const { data: nq } = await ctx.admin.from("technique_source_records").select("code,price_bhyt").eq("organization_id", org).eq("source", "NQ_PRICE").in("code", equiv);
     for (const n of (nq ?? []) as any[]) if (n.price_bhyt !== null) for (const t of (techRes.data ?? []) as any[]) { const pl1 = equivToPl1(String(n.code)); if (String(n.code).toLowerCase() === String(t.code).toLowerCase() || pl1?.toLowerCase() === String(t.code).toLowerCase()) price.set(t.id, Number(n.price_bhyt)); }
   }
+  // 5 điều kiện thanh toán của từng kỹ thuật (TT 35/2016 Điều 3, đã sửa bởi TT 39/2024): mã tương đương theo danh mục mã dùng chung,
+  // giá BHYT của từng mã, quy tắc ICD, bắt buộc ghi mã máy, dữ liệu hồ sơ hành nghề. Chỉ đọc.
+  const sharedRes = codes.length ? await ctx.admin.from("technique_shared_codes").select("ma_dich_vu,equiv_code,pl1_code,name_price").in("pl1_code", codes).limit(200) : { data: [] as any[], error: null };
+  const equivOf = new Map<string, { code: string; name: string | null }[]>();
+  for (const r of (sharedRes.data ?? []) as any[]) { const k = String(r.pl1_code); const c = String(r.equiv_code || r.ma_dich_vu); const list = equivOf.get(k) ?? []; if (!list.some((x) => x.code === c)) list.push({ code: c, name: r.name_price ?? null }); equivOf.set(k, list); }
+  const allEquiv = [...new Set([...equivOf.values()].flat().map((e) => e.code))];
+  const techNameKeys = [...new Set(((techRes.data ?? []) as any[]).map((t) => nameKey(String(t.name))).filter(Boolean))];
+  const [eqPrice, eqRequired, eqRules, eqNameRules, credCount] = await Promise.all([
+    allEquiv.length ? ctx.admin.from("technique_source_records").select("code,price_bhyt").eq("organization_id", org).eq("source", "NQ_PRICE").in("code", allEquiv) : Promise.resolve({ data: [] as any[] }),
+    allEquiv.length ? ctx.admin.from("bhyt_reference_items").select("code").eq("organization_id", org).eq("kind", "EQUIP_REQUIRED").in("code", allEquiv) : Promise.resolve({ data: [] as any[] }),
+    allEquiv.length ? ctx.admin.from("bhyt_review_rules").select("item_code,rule_type").eq("organization_id", org).in("item_code", allEquiv).limit(1000) : Promise.resolve({ data: [] as any[] }),
+    techNameKeys.length ? ctx.admin.from("bhyt_review_rules").select("item_name_key,rule_type").eq("organization_id", org).in("item_name_key", techNameKeys).limit(1000) : Promise.resolve({ data: [] as any[] }),
+    ctx.admin.from("practitioner_credentials").select("id", { count: "exact", head: true }).eq("organization_id", org),
+  ]);
+  const eqPriceOf = new Map<string, number | null>(((eqPrice.data ?? []) as any[]).map((r) => [String(r.code), r.price_bhyt === null ? null : Number(r.price_bhyt)] as [string, number | null]));
+  const requiredSet = new Set(((eqRequired.data ?? []) as any[]).map((r) => String(r.code)));
+  const credentials = (credCount as any).count ?? 0;
   for (const t of (techRes.data ?? []) as any[]) {
     const own = ((approvals.data ?? []) as any[]).filter((a) => a.technique_id === t.id);
-    techniques.push({ code: t.code, name: t.name, group_name: t.group_name, price_bhyt: price.get(t.id) ?? null, approved: own.filter((a) => a.status === "APPROVED").map((a) => deptName.get(a.department_id) ?? "—").sort(), proposed: own.filter((a) => a.status === "PROPOSED").map((a) => deptName.get(a.department_id) ?? "—").sort() });
+    const equivs = (equivOf.get(String(t.code)) ?? []).map((e) => ({ ...e, price_bhyt: eqPriceOf.get(e.code) ?? null, needs_device: requiredSet.has(e.code) }));
+    const eqSet = new Set(equivs.map((e) => e.code));
+    const nk = nameKey(String(t.name));
+    const ruleRows = [...((eqRules.data ?? []) as any[]).filter((r) => eqSet.has(String(r.item_code))), ...((eqNameRules.data ?? []) as any[]).filter((r) => r.item_name_key === nk)];
+    techniques.push({ code: t.code, name: t.name, group_name: t.group_name, price_bhyt: price.get(t.id) ?? null, approved: own.filter((a) => a.status === "APPROVED").map((a) => deptName.get(a.department_id) ?? "—").sort(), proposed: own.filter((a) => a.status === "PROPOSED").map((a) => deptName.get(a.department_id) ?? "—").sort(),
+      conditions: { dm3: dm3Match(t.name), robot: isRobotSurgery(t.name), equivs, icd_allow: ruleRows.filter((r) => r.rule_type === "ALLOW").length, icd_deny: ruleRows.filter((r) => r.rule_type === "DENY").length, credentials } });
+  }
+  // Tra ngược theo mã ICD (vd I10, I21.0): DVKT nào có quy tắc chỉ định / chống chỉ định khớp mã này.
+  let icd: { code: string; allow: any[]; deny: any[] } | null = null;
+  if (/^[A-Z]\d{2}(\.\d{1,2})?$/i.test(q)) {
+    const all = await fetchAllRows<any>("quy tắc ICD", (x, y) => ctx.admin.from("bhyt_review_rules").select("item_code,item_name,rule_type,icd_prefix,note,basis").eq("organization_id", org).order("id").range(x, y));
+    const hit = all.filter((r) => String(r.icd_prefix ?? "").split(/[;,]/).map((x: string) => x.trim()).filter(Boolean).some((p: string) => icdMatches(q, p)));
+    const dedupe = (rows: any[]) => { const s2 = new Set<string>(); return rows.filter((r) => { const k = `${r.item_code}|${r.item_name}`; if (s2.has(k)) return false; s2.add(k); return true; }).slice(0, 60); };
+    icd = { code: q.toUpperCase(), allow: dedupe(hit.filter((r) => r.rule_type === "ALLOW")), deny: dedupe(hit.filter((r) => r.rule_type === "DENY")) };
   }
   const seen = new Set<string>();
   const rules = [...((ruleCodeRes.data ?? []) as any[]), ...((ruleNameRes.data ?? []) as any[])].filter((r) => { const k = `${r.item_code}|${r.item_name}|${r.rule_type}|${r.icd_prefix}`; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 40);
@@ -53,5 +85,5 @@ export async function GET(request: Request) {
   if (byPerson.length) await bhytAudit(ctx.admin, ctx.user.id, org, "BHYT_REVIEW_LOOKUP", null, { query: q, matches: byPerson.length }, "Tra cứu ca theo mã người bệnh/mã ca (chỉ đọc).");
   const today = vnToday();
   const vtyt = ((vtytRes.data ?? []) as any[]).map((r) => summarizeTender(catalogToTenderItem(r), today));
-  return NextResponse.json({ ok: true, q, techniques, rules, findings, vtyt });
+  return NextResponse.json({ ok: true, q, techniques, rules, findings, vtyt, icd });
 }
