@@ -1,4 +1,4 @@
-# Thuốc có điều kiện thanh toán theo nhóm bệnh (TT 20/2022): quy tắc DRUG_INDIC_TT20_ICD
+# Thuốc có điều kiện thanh toán theo nhóm bệnh (TT 20/2022 và thuốc YHCT): quy tắc DRUG_INDIC_TT20_ICD
 
 Nguồn: bảng "Thuốc có điều kiện thanh toán" trong file "Cài cảnh báo thuốc và ICD 10 - Thanh toán BHYT.xlsx" (Drive BHYT_EXCEL) cho nhóm ICD, ghi chú Phụ lục I TT 20/2022/TT-BYT (bản trích đã đối chiếu PDF gốc) cho chữ điều kiện. Sinh bằng `node scripts/gen-bhyt-drug-tt20-icd.mjs`.
 
@@ -151,3 +151,26 @@ Cách kiểm: dòng thuốc được nhận theo hoạt chất trong danh mục 
 | 53 | 945 | Galantamin | Ghi chú trong file khác nguyên văn TT 20/2022 hiện hành |
 | 54 | 990 | Acid amin + glucose + lipid (*) | Không có nhóm ICD xác định |
 | 55 | 999 | Nhũ dịch lipid | Điều kiện chỉ áp cho trạm y tế xã, phòng khám đa khoa hoặc bệnh viện hạng III, IV |
+
+## Thuốc YHCT (12 STT)
+
+Nguồn: bảng "Thuốc YDCT có ĐK thanh toán" cùng file cho nhóm ICD, ghi chú danh mục thuốc YHCT (TT 05/2015/TT-BYT, hợp nhất 2025, bản trích đã đối chiếu PDF gốc) cho chữ điều kiện. Cả 12 dòng của bảng đều đưa vào quy tắc. Điều kiện đi kèm (hạng bệnh viện, bác sỹ YHCT, tuổi trẻ em) vẫn phải đối chiếu hồ sơ.
+
+| STT | STT danh mục YHCT | Thành phần | Nhóm ICD |
+|---|---|---|---|
+| 1 | 15 | Bồ bồ | B15.-–B19.-; R74.0 |
+| 2 | 53 | Cao toàn phần không xà phòng hóa quả bơ, Cao toàn phần không xà phòng hóa dầu đậu nành | M16.- HOẶC M17.- |
+| 3 | 75 | Thanh phong đằng, Quế chi, Độc hoạt, Khương hoạt, Ngưu tất, Tang ký sinh, Phục linh, Tần giao, Lộc nhung, Uy linh tiên, Ý dĩ nhân, Đẳng sâm, Hoàng kỳ, Câu kỷ tử, Bạch truật, Đương quy, Xích thược, Mộc hương, Diên hồ sách, Hoàng cầm | M06.4 HOẶC M13.0 HOẶC M25.5 |
+| 4 | 103 | Ngưu nhĩ phong, La liễu | K52.9 HOẶC K51.- HOẶC K50.1 |
+| 5 | 106 | Nhân sâm, Bạch truật, Cam thảo, Đại táo, Bạch linh, Hoài sơn, Cát cánh, Sa nhân, Bạch biển đậu, Ý dĩ, Liên nhục | E40.-–E46.-; R62.8; R63.0; E55.0; K30/K52.9/A09.- |
+| 6 | 109 | Phấn hoa cải dầu | N40 |
+| 7 | 125 | Đan sâm, Tam thất, Borneol/Băng phiến/Camphor | I47.-–I49.- HOẶC I20.- |
+| 8 | 143 | Xuyên khung, Tần giao, Bạch chỉ, Đương quy, Mạch môn, Hồng sâm, Ngô thù du, Ngũ vị tử, Băng phiến/Borneol | I60.-–I64.- HOẶC I69.- |
+| 9 | 163 | Linh chi, Đương quy | E78.0/E78.2/E78.5 HOẶC I70.-; trường hợp bệnh tim mạch khác: mã bệnh cụ thể |
+| 10 | 178 | Đương quy di thực | (C00.-–C97.- + Z51.0/Z51.1) HOẶC A15.-–A19.- HOẶC B20.-–B24.-/Z21 HOẶC I67.8/I73.9 |
+| 11 | 187 | Nhân sâm, Thủy điệt, Toàn yết, Xích thược, Thuyền thoái, Thổ miết trùng, Ngô công, Đàn hương, Giáng hương, Nhũ hương, Toan táo nhân, Băng phiến | I20.-–I25.- HOẶC I60.-–I64.-/I69.- |
+| 12 | 207 | Ngũ sắc, (Tân di hoa, Thương Nhĩ Tử) | J01.- HOẶC J32.- HOẶC J30.0–J30.4 |
+
+## Báo cáo "Thuốc có điều kiện thanh toán chưa có ICD" (Cấu hình)
+
+Không tính là thuốc có điều kiện theo bệnh khi mọi ghi chú của thuốc không nói về bệnh: chỉ áp cho trạm y tế xã, phòng khám đa khoa; chỉ giới hạn hạng bệnh viện; chỉ đổi tỷ lệ thanh toán theo dạng thuốc; chỉ liệt kê tên được thanh toán; chỉ loại trừ một đường tiêm. Thuốc có dấu (*) phải hội chẩn vẫn liệt kê.

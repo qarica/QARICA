@@ -16,7 +16,7 @@ import { DRUG_INTERACTIONS_QD5948 } from "./bhyt-drug-interaction-data";
 import { reviewP0Drug } from "./bhyt-p0-qualified-review";
 import { GUIDELINE_2026_RULE_CODES, GUIDELINE_2026_RULE_GUIDE, runGuideline2026Checks } from "./bhyt-guideline-2026-rules";
 import { matchDrugPayConditions } from "./bhyt-pay-conditions";
-import { DRUG_TT20_ICD_EXCLUDE, DRUG_TT20_ICD_INCLUDE } from "./bhyt-drug-tt20-icd.generated";
+import { DRUG_TT20_ICD_EXCLUDE, DRUG_TT20_ICD_INCLUDE, DRUG_YDCT_ICD_INCLUDE } from "./bhyt-drug-tt20-icd.generated";
 
 // Chuyên đề giám định BHYT Phụ lục 6 (xét nghiệm), Phụ lục 7 (thuốc), Phụ lục 8 (vật tư y tế): nhận diện theo TÊN dịch vụ/thuốc, không phụ thuộc mã nội bộ.
 // Chỉ phần kiểm tra được bằng tên + số lượng + ngày + ICD của ca. Các chuyên đề cần kết quả xét nghiệm (albumin, creatinin...), hạng bệnh viện,
@@ -434,7 +434,7 @@ export const LAB_DRUG_RULE_CODES: Record<string, string> = {
   ...Object.fromEntries(INTERVALS.map((i) => [`LAB_INTERVAL_${i.id}`, i.label])),
   ...Object.fromEntries(NEED_RULES.map((r) => [`LAB_NEED_${r.id}`, r.label])),
   ...Object.fromEntries(DRUG_ICD.map((r) => [`DRUG_${r.deny ? "CONTRA" : "INDIC"}_${r.id}`, r.label])),
-  DRUG_INDIC_TT20_ICD: "Thuốc có điều kiện thanh toán theo nhóm bệnh (TT 20/2022) kê cho ca có ICD ngoài nhóm được thanh toán",
+  DRUG_INDIC_TT20_ICD: "Thuốc có điều kiện thanh toán theo nhóm bệnh (TT 20/2022, thuốc YHCT) kê cho ca có ICD ngoài nhóm được thanh toán",
   DRUG_SAFETY_ICD: "Thuốc có chống chỉ định với bệnh được chẩn đoán (ICD)",
   DRUG_P0_SOURCE_REVIEW: "Thuốc cần đối chiếu điều kiện ICD, tuổi hoặc thanh toán (nguồn nội bộ)",
   DRUG_SAFETY_AGE: "Độ tuổi không phù hợp sử dụng thuốc",
@@ -489,7 +489,7 @@ export const LAB_DRUG_RULE_GUIDE: Record<string, { title: string; todo: string }
   ...Object.fromEntries(NEED_RULES.map((r) => [`LAB_NEED_${r.id}`, { title: r.label, todo: `${r.todo} Chỉ cảnh báo đối chiếu; không xác định tiền từ dữ liệu nhập.` }])),
   ...Object.fromEntries(DRUG_ICD.map((r) => [`DRUG_${r.deny ? "CONTRA" : "INDIC"}_${r.id}`, { title: r.label, todo: (r.extra ? `${r.todo} Quy tắc chỉ hỗ trợ đối chiếu theo ICD (ánh xạ của QARICA): ICD thuộc nhóm chỉ định KHÔNG đồng nghĩa đủ điều kiện thanh toán; còn phải đối chiếu ${r.extra}.` : r.todo) + " Cảnh báo chuyên môn; không tự xác định tiền." }])),
   DRUG_P0_SOURCE_REVIEW: { title: LAB_DRUG_RULE_CODES.DRUG_P0_SOURCE_REVIEW, todo: "Nguồn nội bộ chưa xác minh: đối chiếu số đăng ký, tên chế phẩm, tuổi, đường dùng, HDSD và căn cứ thanh toán. Không kết luận vi phạm hay số tiền." },
-  DRUG_INDIC_TT20_ICD: { title: LAB_DRUG_RULE_CODES.DRUG_INDIC_TT20_ICD, todo: "Thuốc thuộc Phụ lục I TT 20/2022 có ghi chú chỉ thanh toán cho một số bệnh, nhưng ICD của ca không thuộc nhóm đó (nhóm ICD theo bảng \"Thuốc có điều kiện thanh toán\" của phòng). Đối chiếu chẩn đoán trong hồ sơ: bổ sung mã bệnh đúng nếu thiếu, hoặc giải trình. Không áp cho ghi chú chỉ dành cho trạm y tế xã, phòng khám đa khoa, bệnh viện hạng III, IV, ghi chú cho thanh toán theo tờ hướng dẫn sử dụng, và thuốc đã có quy tắc riêng. Cảnh báo; không tự xác định tiền." },
+  DRUG_INDIC_TT20_ICD: { title: LAB_DRUG_RULE_CODES.DRUG_INDIC_TT20_ICD, todo: "Thuốc thuộc Phụ lục I TT 20/2022 hoặc danh mục thuốc YHCT (TT 05/2015 hợp nhất) có ghi chú chỉ thanh toán cho một số bệnh, nhưng ICD của ca không thuộc nhóm đó (nhóm ICD theo bảng \"Thuốc có điều kiện thanh toán\" và \"Thuốc YDCT có ĐK thanh toán\" của phòng). Đối chiếu chẩn đoán trong hồ sơ: bổ sung mã bệnh đúng nếu thiếu, hoặc giải trình. Không áp cho ghi chú chỉ dành cho trạm y tế xã, phòng khám đa khoa, bệnh viện hạng III, IV, ghi chú cho thanh toán theo tờ hướng dẫn sử dụng, và thuốc đã có quy tắc riêng. Cảnh báo; không tự xác định tiền." },
   DRUG_SAFETY_ICD: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_ICD, todo: "Thuốc có chống chỉ định với mã bệnh của ca (PL2, danh mục tương tác thuốc–bệnh). Rà lại chẩn đoán và y lệnh; sửa chỉ định hoặc giải trình nếu có lý do đặc biệt." },
   DRUG_SAFETY_AGE: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_AGE, todo: "Thuốc không dùng cho trẻ dưới độ tuổi quy định (PL2). Kiểm tra ngày sinh và y lệnh." },
   DRUG_SAFETY_PAIR: { title: LAB_DRUG_RULE_CODES.DRUG_SAFETY_PAIR, todo: "Hai thuốc chống chỉ định phối hợp cùng ngày y lệnh hoặc khoảng ngày kê dùng ngoại trú giao nhau (QĐ 5948/QĐ-BYT Bảng 3.1; một số cặp từ Phụ lục 3 của khoa Dược). Mức CAO: cặp cùng ngày y lệnh chống chỉ định không kèm điều kiện. Mức TRUNG BÌNH: khoảng ngày kê dùng giao nhau chưa xác nhận dùng thực tế, hoặc văn bản chỉ chống chỉ định ở bệnh nhân/chỉ định/đường dùng cụ thể — đọc cột xử trí của STT tương ứng. Rà đơn và điều chỉnh, hoặc giải trình lợi ích/nguy cơ trong hồ sơ." },
@@ -633,20 +633,40 @@ export function buildDrugCatalogIndex(items: readonly InteractionCatalogItem[]):
 const catalogRoute = (r: string | null | undefined): DrugRoute | null => { const k = normHeader(r ?? ""); if (!k) return null; const inj = /tiem|truyen/.test(k), oral = /uong|ngam/.test(k); return inj === oral ? null : inj ? "inj" : "oral"; };
 /** Điều kiện thanh toán theo ICD của các thuốc trong Phụ lục I TT 20/2022 (ngoài các quy tắc thuốc viết riêng ở DRUG_ICD). */
 const TT20_ICD = new Map(DRUG_TT20_ICD_INCLUDE.map(([stt, icd, text]) => [stt, { icd: [...icd], text }]));
+const YDCT_ICD = new Map(DRUG_YDCT_ICD_INCLUDE.map(([stt, icd, text]) => [stt, { icd: [...icd], text }]));
+const PAY_ICD: Record<string, Map<number, { icd: string[]; text: string }>> = { TT20: TT20_ICD, YDCT: YDCT_ICD };
+const PAY_LIST_NAME: Record<string, string> = { TT20: "Phụ lục I TT 20/2022", YDCT: "danh mục thuốc YHCT, TT 05/2015 hợp nhất" };
+/**
+ * Ghi chú thanh toán không nói về bệnh: chỉ áp cho trạm y tế xã/phòng khám đa khoa, chỉ giới hạn hạng bệnh viện,
+ * chỉ đổi tỷ lệ thanh toán theo dạng thuốc, chỉ liệt kê tên được thanh toán, hoặc chỉ loại trừ một đường tiêm.
+ * Những ghi chú này không đối chiếu được bằng ICD nên không tính là "thuốc chưa có quy tắc ICD".
+ */
+export function payNoteNotAboutDiagnosis(note: string): boolean {
+  const parts = note.replace(/\s+/g, " ").split(/\.\s+(?=[A-ZĐÀ-Ỹ])/).map((x) => x.replace(/^\s*dạng [^:]{1,20}:\s*/i, "").replace(/\.\s*$/, "").trim()).filter(Boolean);
+  if (!parts.length) return false;
+  return parts.every((x) =>
+    /^(đối với\s+)?(các\s+)?(phòng khám|trạm y tế)/i.test(x) ||
+    /^thuốc được cấp phát tại trạm y tế/i.test(x) ||
+    /^quỹ (bảo hiểm y tế|bhyt)( \(bhyt\))? thanh toán:/i.test(x) ||
+    (/thanh toán (trong giới hạn sử dụng )?tại (các )?(bệnh viện|cơ sở)/i.test(x) && !/(điều trị|chỉ định|chẩn đoán)/i.test(x)) ||
+    (/thanh toán \d+\s*%/i.test(x) && !/(điều trị|chỉ định|chẩn đoán|người bệnh|bệnh nhân)/i.test(x)) ||
+    /không thanh toán trường hợp tiêm/i.test(x));
+}
 export const DRUG_TT20_ICD_CODE = "DRUG_INDIC_TT20_ICD";
 const TT20_NOT_FOR_HOSPITAL = new Set(DRUG_TT20_ICD_EXCLUDE.filter(([, why]) => why.startsWith("Điều kiện chỉ áp cho trạm")).map(([stt]) => stt));
 /**
  * Thuốc trong danh mục của cơ sở đã được Rà soát/Kiểm một ca kiểm điều kiện ICD chưa: RULE = có quy tắc (viết riêng hoặc theo ghi chú TT 20);
- * NOT_APPLICABLE = mọi ghi chú TT 20 của thuốc chỉ áp cho trạm y tế xã, phòng khám đa khoa, bệnh viện hạng III, IV; NONE = chưa kiểm.
+ * NOT_APPLICABLE = mọi ghi chú của thuốc không nói về bệnh (chỉ áp cho trạm y tế xã, phòng khám đa khoa, bệnh viện hạng III, IV; chỉ giới hạn hạng
+ * bệnh viện, tỷ lệ thanh toán, tên được thanh toán, đường tiêm bị loại trừ); NONE = có điều kiện theo bệnh nhưng chưa kiểm.
  */
 const TT20_HAS_OWN_RULE = (k: string) => DRUG_ICD.some((r) => !!r.allow?.length && r.test.test(k)) || NEED_RULES.some((r) => r.test(k));
-export function drugIcdCoverage(d: { active: string; brands?: string[]; routes: { route?: string; hits: { list: string; stt: number }[] }[] }): "RULE" | "NOT_APPLICABLE" | "NONE" {
+export function drugIcdCoverage(d: { active: string; brands?: string[]; routes: { route?: string; hits: { list: string; stt: number; note?: string }[] }[] }): "RULE" | "NOT_APPLICABLE" | "NONE" {
   const routeText = d.routes.map((r) => r.route ?? "").join(" ");
   const keys = [d.active, ...(d.brands ?? [])].map((n) => withDrugBrandAliases(normHeader(`${n} ${routeText}`))).filter(Boolean);
   if (keys.some((k) => TT20_HAS_OWN_RULE(k))) return "RULE";
   const hits = d.routes.flatMap((r) => r.hits);
-  if (hits.some((h) => h.list === "TT20" && TT20_ICD.has(h.stt))) return "RULE";
-  if (hits.length && hits.every((h) => h.list === "TT20" && TT20_NOT_FOR_HOSPITAL.has(h.stt))) return "NOT_APPLICABLE";
+  if (hits.some((h) => PAY_ICD[h.list]?.has(h.stt))) return "RULE";
+  if (hits.length && hits.every((h) => (h.list === "TT20" && TT20_NOT_FOR_HOSPITAL.has(h.stt)) || (h.note && payNoteNotAboutDiagnosis(h.note)))) return "NOT_APPLICABLE";
   return "NONE";
 }
 
@@ -1105,26 +1125,28 @@ export function runLabDrugChecks(lines: ReviewLine[], rec?: EvidenceRecorder, in
         out.push(mk(l, code, rule.deny ? "HIGH" : "MEDIUM", `${rule.label}: ICD của ca ${codes.join(", ")} không thuộc nhóm chỉ định. Cơ sở: ${rule.basis} (cần đối chiếu hồ sơ). ${icdMismatchAdvice(rule.allow)}${rule.extra ? ` Lưu ý: ICD phù hợp CHƯA đủ để kết luận được thanh toán — còn phải đối chiếu ${rule.extra}.` : ""} Chỉ sàng lọc; chưa xác định tiền.`, null));
       }
     }
-    // Thuốc có điều kiện thanh toán theo nhóm bệnh (Phụ lục I TT 20/2022) chưa có quy tắc viết riêng: ghép hoạt chất với ghi chú văn bản
+    // Thuốc có điều kiện thanh toán theo nhóm bệnh (Phụ lục I TT 20/2022 và danh mục thuốc YHCT) chưa có quy tắc viết riêng: ghép hoạt chất với ghi chú văn bản
     // (theo đường dùng), lấy nhóm ICD từ bảng "Thuốc có điều kiện thanh toán" của phòng. Chỉ cảnh báo, không tính tiền.
     for (const { l, kx, cat, route } of drugKx) {
       if (l.group_code && maNhomKind(l.group_code) !== "DRUG") continue;
       // Đã có quy tắc chỉ định viết riêng (DRUG_ICD có nhóm được thanh toán, hoặc quy tắc LAB_NEED) thì không báo lại; quy tắc chỉ có chống chỉ định không thay được điều kiện thanh toán.
       if (TT20_HAS_OWN_RULE(kx)) continue;
       const routeText = cat?.route ?? (route === "inj" ? "Tiêm" : route === "oral" ? "Uống" : null);
-      const hits = matchDrugPayConditions(cat?.active ?? l.item_name ?? "", routeText, "TT20").filter((h) => !h.route_note);
+      const activeText = cat?.active ?? l.item_name ?? "";
+      let hits = matchDrugPayConditions(activeText, routeText, "TT20").filter((h) => !h.route_note);
+      if (!hits.length) hits = matchDrugPayConditions(activeText, routeText, "YDCT").filter((h) => !h.route_note);
       if (!hits.length) continue;
-      const conds = hits.map((h) => ({ h, c: TT20_ICD.get(h.stt) }));
+      const conds = hits.map((h) => ({ h, c: PAY_ICD[h.list]?.get(h.stt) }));
       if (!conds.some((x) => x.c)) continue;
       // Một nhánh cùng hoạt chất không giới hạn bệnh (hoặc chỉ áp cho tuyến khác) → không kết luận được bằng ICD.
       if (conds.some((x) => !x.c)) continue;
-      if (new Set(conds.map((x) => x.h.stt)).size > 1 && !routeText) { R.noData(DRUG_TT20_ICD_CODE, "Không xác định được đường dùng để chọn ghi chú TT 20/2022"); continue; }
+      if (new Set(conds.map((x) => x.h.stt)).size > 1 && !routeText) { R.noData(DRUG_TT20_ICD_CODE, "Không xác định được đường dùng để chọn ghi chú văn bản"); continue; }
       if (!codes.length) { R.noData(DRUG_TT20_ICD_CODE, "Ca không có ICD"); continue; }
       R.ok(DRUG_TT20_ICD_CODE);
       const allow = [...new Set(conds.flatMap((x) => x.c!.icd))];
       if (codes.some((c) => allow.some((p) => icdMatches(c, p)))) continue;
       const first = conds[0];
-      out.push(mk(l, DRUG_TT20_ICD_CODE, "MEDIUM", `${first.h.name} (Phụ lục I TT 20/2022 STT ${[...new Set(conds.map((x) => x.h.stt))].join(", ")}, ${first.h.route}): ${first.h.note.replace(/\s+/g, " ").trim()} ICD của ca ${codes.join(", ")} không thuộc nhóm bệnh được thanh toán (${first.c!.text}). Chỉ cảnh báo: nhóm ICD do phòng ánh xạ từ ghi chú văn bản, cần đối chiếu hồ sơ; không tính tiền. ${icdMismatchAdvice(allow)}`, null));
+      out.push(mk(l, DRUG_TT20_ICD_CODE, "MEDIUM", `${first.h.name} (${PAY_LIST_NAME[first.h.list] ?? first.h.list} STT ${[...new Set(conds.map((x) => x.h.stt))].join(", ")}, ${first.h.route}): ${first.h.note.replace(/\s+/g, " ").trim()} ICD của ca ${codes.join(", ")} không thuộc nhóm bệnh được thanh toán (${first.c!.text}). Chỉ cảnh báo: nhóm ICD do phòng ánh xạ từ ghi chú văn bản, cần đối chiếu hồ sơ; không tính tiền. ${icdMismatchAdvice(allow)}`, null));
     }
   }
 
@@ -1311,7 +1333,7 @@ export function drugRuleSource(code: string): DrugRuleSource | null {
   if (ma) return { basis: ma.basis, role: ma.role };
   switch (code) {
     case "DRUG_PAY_RATIO_OVER_CAP": return { basis: [...new Set(PAY_RATIO_CAPS.map((c) => c.basis))].join(" | "), role: "PAYMENT" };
-    case "DRUG_INDIC_TT20_ICD": return { basis: "TT 20/2022/TT-BYT Phụ lục I (ghi chú cột 8), nhóm ICD theo bảng \"Thuốc có điều kiện thanh toán\" của phòng (Drive BHYT_EXCEL)", role: "INDICATION" };
+    case "DRUG_INDIC_TT20_ICD": return { basis: "TT 20/2022/TT-BYT Phụ lục I (ghi chú cột 8); TT 05/2015/TT-BYT danh mục thuốc YHCT (hợp nhất 2025, cột ghi chú); nhóm ICD theo bảng \"Thuốc có điều kiện thanh toán\" và \"Thuốc YDCT có ĐK thanh toán\" của phòng (Drive BHYT_EXCEL)", role: "INDICATION" };
     case "DRUG_SAFETY_PAIR": return { basis: "QĐ 5948/QĐ-BYT (danh mục tương tác thuốc chống chỉ định phối hợp — danh mục chuyên môn) và danh sách khoa Dược", role: "PAIR" };
     case "DRUG_SAFETY_ICD": return { basis: "Phụ lục 2 cảnh báo thuốc–ICD (sheet khoa Dược), HDSD", role: "CONTRAINDICATION" };
     case "DRUG_SAFETY_AGE": return { basis: "Phụ lục 2 cảnh báo thuốc–tuổi (sheet khoa Dược), HDSD", role: "CONTRAINDICATION" };
@@ -1329,7 +1351,7 @@ export function labDrugRuleParams(code: string): string {
   const di = DRUG_ICD.find((r) => `DRUG_${r.deny ? "CONTRA" : "INDIC"}_${r.id}` === code); if (di) { const ma = MAX_AGE.find((m) => m.code === code); return ser(ma ? { ...di, maxAge: ma.maxAge } : di); }
   const pr = LAB_DRUG_PAIRS.find((r) => `LAB_PAIR_${r.id}` === code); if (pr) return ser(pr);
   if (code === "DRUG_PAY_RATIO_OVER_CAP") return ser(PAY_RATIO_CAPS);
-  if (code === "DRUG_INDIC_TT20_ICD") return ser(DRUG_TT20_ICD_INCLUDE);
+  if (code === "DRUG_INDIC_TT20_ICD") return ser({ TT20: DRUG_TT20_ICD_INCLUDE, YDCT: DRUG_YDCT_ICD_INCLUDE });
   if (code.startsWith("DRUG_AGE_MAX_")) return ser(MAX_AGE.filter((m) => m.code === code));
   if (code === "DRUG_DOSE_OVER_LABEL_MAX") return ser({ day: [10, 15, 5], azithro: 1500 });
   if (code === "DRUG_CLAVULANIC_OVER_200MG") return ser({ clavulanicMaxPerDoseMg: 200 });
