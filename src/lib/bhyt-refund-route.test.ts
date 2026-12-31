@@ -25,4 +25,9 @@ describe("luồng duyệt xuất toán cả lô (18/12/2026)", () => {
     expect(imp).toContain("function lineRefundBase");
     expect(imp).toMatch(/refused_amount[\s\S]{0,200}amount_basis/);
   });
+  it("dòng file chốt trùng dòng chỉ có cảnh báo dữ liệu (DQ_*) được ghi rõ, không lẫn vào 'không khớp' chung", () => {
+    expect(route).toContain("dq_only: true");
+    expect(route).toContain("dq_only_count");
+    expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain("Chỉ có cảnh báo dữ liệu");
+  });
 });
