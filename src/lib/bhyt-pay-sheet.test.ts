@@ -71,3 +71,17 @@ describe("Phiếu điều kiện thanh toán chung", () => {
     expect(readFileSync("src/components/bhyt-review-client.tsx", "utf8")).toContain("addEventListener(ADD_ICD_RULE_EVENT");
   });
 });
+
+describe("căn cứ điều kiện riêng của thuốc", () => {
+  const note = (list: "TT20" | "YDCT") => ({ list, stt: 53, name: "x", route: "Uống", note: "Quỹ BHYT thanh toán trong giới hạn chỉ định điều trị thoái hóa khớp hông và khớp gối.", caveat: "", match: 1 });
+  it("thuốc YHCT ghi căn cứ TT 05/2015, không ghi TT 20/2022", () => {
+    const doc = buildPaySheet({ kind: "THUOC", code: "05C.53", name: "Piascledine", hits: [note("YDCT") as any] }).checks.find((c) => c.group === "DOC")!;
+    expect(doc.source).toContain("TT 05/2015");
+    expect(doc.source).not.toContain("TT 20/2022");
+    expect(buildPaySheet({ kind: "THUOC", code: "05C.99", name: "Thuốc YHCT không ghi chú" }).checks.find((c) => c.group === "DOC")!.source).toBe("TT 05/2015/TT-BYT");
+  });
+  it("thuốc hóa dược vẫn ghi TT 20/2022", () => {
+    const doc = buildPaySheet({ kind: "THUOC", code: "40.69", name: "Hornol", hits: [note("TT20") as any] }).checks.find((c) => c.group === "DOC")!;
+    expect(doc.source).toContain("TT 20/2022");
+  });
+});
