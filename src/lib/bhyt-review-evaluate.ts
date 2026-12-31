@@ -310,7 +310,9 @@ export async function evaluateReviewRows(ctx: ReviewEvalContext, rows: unknown[]
     return name ? codeByDeptName.get(name) ?? null : null;
   };
   const deptNameByCode = new Map<string, string>();
-  for (const r of deptCodeRows) { const k = normDeptCode(r.code); if (!deptNameByCode.has(k)) deptNameByCode.set(k, r.name); }
+  // Tên khoa đúng như danh sách khoa (bảng mã khoa lưu chữ thường) để lời cảnh báo dễ đọc.
+  const properDeptName = new Map((deps ?? []).map((d: any) => [String(d.name).trim().toLowerCase(), String(d.name).trim()] as [string, string]));
+  for (const r of deptCodeRows) { const k = normDeptCode(r.code); if (!deptNameByCode.has(k)) deptNameByCode.set(k, properDeptName.get(r.name) ?? r.name); }
   const examDeptCodes = new Set(deptCodeRows.filter((r) => ctxData.examDepartments?.has(r.name)).map((r) => normDeptCode(r.code)));
   // Mẫu 02/DM → khoa đăng ký của từng người (cho bẫy Khoa Khám bệnh của TECHNIQUE_NOT_APPROVED_FOR_DEPT).
   const staffDepartments = new Map<string, Set<string>>();
