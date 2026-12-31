@@ -111,8 +111,11 @@ function drugChecks(d: SheetDrug, kase?: SheetCase): SheetCheck[] {
   out.push(d.in_catalog === false ? { group: "APPROVAL", status: "FAIL", detail: "Chưa có trong danh mục thuốc của bệnh viện đã nạp.", action: "Kiểm thuốc có trúng thầu, có trong danh mục BHYT của bệnh viện không." } : { group: "APPROVAL", status: "PASS", detail: "Có trong danh mục thuốc của bệnh viện.", source: "Danh mục thuốc của bệnh viện" });
   out.push(icdCheck(d, "THUOC", kase));
   const hits = d.hits ?? [];
-  if (hits.length || d.star) out.push({ group: "DOC", status: "INFO", drugHits: hits, star: d.star, detail: hits.length ? "Có ghi chú điều kiện thanh toán trong danh mục thuốc BHYT (xem nguyên văn)." : "Thuốc có dấu (*): phải hội chẩn trước khi dùng, trừ cấp cứu.", action: d.star ? "Bệnh án phải có biên bản hội chẩn (trừ cấp cứu)." : "Đối chiếu bệnh án đúng điều kiện ghi trong danh mục.", source: "TT 20/2022 (sửa bởi TT 37/2024, TT 01/2025)" });
-  else out.push({ group: "DOC", status: "PASS", detail: "Không có ghi chú điều kiện riêng: thanh toán theo chỉ định trong hồ sơ đăng ký thuốc.", source: "TT 20/2022" });
+  // Thuốc YHCT (mã 05…, ghi chú danh mục YHCT) lấy căn cứ TT 05/2015, không phải TT 20/2022.
+  const ydct = hits.length ? hits.every((h) => h.list === "YDCT") : /^05/.test(d.code);
+  const docSource = ydct ? "TT 05/2015/TT-BYT danh mục thuốc YHCT (văn bản hợp nhất 2025)" : "TT 20/2022 (sửa bởi TT 37/2024, TT 01/2025)";
+  if (hits.length || d.star) out.push({ group: "DOC", status: "INFO", drugHits: hits, star: d.star, detail: hits.length ? (ydct ? "Có ghi chú điều kiện thanh toán trong danh mục thuốc YHCT (xem nguyên văn)." : "Có ghi chú điều kiện thanh toán trong danh mục thuốc BHYT (xem nguyên văn).") : "Thuốc có dấu (*): phải hội chẩn trước khi dùng, trừ cấp cứu.", action: d.star ? "Bệnh án phải có biên bản hội chẩn (trừ cấp cứu)." : "Đối chiếu bệnh án đúng điều kiện ghi trong danh mục.", source: docSource });
+  else out.push({ group: "DOC", status: "PASS", detail: "Không có ghi chú điều kiện riêng: thanh toán theo chỉ định trong hồ sơ đăng ký thuốc.", source: ydct ? "TT 05/2015/TT-BYT" : "TT 20/2022" });
   return out;
 }
 
