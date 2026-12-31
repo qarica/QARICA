@@ -12,6 +12,7 @@ import { drugLookup, matchDvktPayConditions, searchDrugPayConditions } from "@/l
 import { toDvktPayView } from "@/lib/bhyt-pay-conditions-meta";
 import { attachDrugIcd } from "@/lib/bhyt-drug-catalog-server";
 import { icdHintsForDrug, icdHintsForTech } from "@/lib/bhyt-icd-guidance";
+import { pl1CodesForQuery } from "@/lib/technique-code-search-server";
 
 // Tra cứu nhanh, CHỈ ĐỌC (bhyt_review.view): không ghi dữ liệu nghiệp vụ nào. Một ô tìm duy nhất, tìm đồng thời trong
 // danh mục kỹ thuật (khoa nào được duyệt), quy tắc ICD và các ca đã ghi trong sổ.
@@ -38,6 +39,13 @@ export async function GET(request: Request) {
 
   // Khoa được duyệt cho từng kỹ thuật tìm thấy + giá trần theo NQ (qua mã tương đương) nếu có.
   const techniques: any[] = [];
+  // Gõ mã đầy đủ (mã tương đương 02.0085.1778 hoặc mã HIS) cũng ra kỹ thuật: danh mục chỉ lưu mã PL1 (2.85).
+  const viaCodes = await pl1CodesForQuery(ctx.admin, org, q);
+  if (viaCodes.length) {
+    const { data: extra } = await ctx.admin.from("technique_catalog_items").select("id,code,name,group_name").eq("organization_id", org).eq("is_active", true).in("code", viaCodes).order("code").limit(8);
+    const have = new Set(((techRes.data ?? []) as any[]).map((t) => t.id));
+    (techRes as { data: any[] | null }).data = [...((extra ?? []) as any[]).filter((t) => !have.has(t.id)), ...((techRes.data ?? []) as any[])].slice(0, 8);
+  }
   const techIds = ((techRes.data ?? []) as any[]).map((t) => t.id);
   const approvals = techIds.length ? await ctx.admin.from("technique_department_approvals").select("technique_id,department_id,status").eq("organization_id", org).in("technique_id", techIds).in("status", ["APPROVED", "PROPOSED"]) : { data: [] as any[] };
   const deptIds = [...new Set(((approvals.data ?? []) as any[]).map((a) => a.department_id))];
