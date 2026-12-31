@@ -1,8 +1,10 @@
 // Tổng hợp tiền theo bác sĩ / nhóm lỗi / đối tượng / khoa / kỳ cho sổ rà soát BHYT. Thuần hàm, không phụ thuộc bệnh viện hay năm cụ thể.
 import { COUNTS_TOWARD_TOTAL, type BatchKind } from "./bhyt-batches";
 import { outcomeOf } from "./bhyt-report";
+import { lineKeyOf } from "./bhyt-line-groups";
+import { isDataWarning } from "./bhyt-refund";
 
-export type DashBatch = { id: string; kind: BatchKind; period: string | null; object_type: string | null; rows_checked?: number | null; created_at?: string | null };
+export type DashBatch = { id: string; kind: BatchKind; period: string | null; object_type: string | null; rows_checked?: number | null; created_at?: string | null; refund_approved_at?: string | null };
 /** Kỳ của lô: quý đã chọn; lô không chọn quý (tự kiểm tra, báo trước) lấy quý của ngày tạo lô. Không có cả hai thì trả null (coi như thuộc mọi kỳ). */
 export const batchPeriod = (b: DashBatch): string | null => {
   if (b.period) return b.period;
@@ -12,7 +14,7 @@ export const batchPeriod = (b: DashBatch): string | null => {
 /** Bốn nguồn dữ liệu hiển thị (nhóm từ 6 loại lô): tự kiểm tra, BHXH gửi trước, sau giám định (quý + khác), chuyên đề/thanh tra. */
 export type SourceGroup = "self_audit" | "pre_notice" | "post_audit" | "thematic_inspection";
 export const sourceGroupOf = (k: BatchKind): SourceGroup => (k === "SELF_CHECK" ? "self_audit" : k === "PRE_NOTICE" ? "pre_notice" : k === "TOPIC" || k === "INSPECTION" ? "thematic_inspection" : "post_audit");
-export type DashRow = { cost_type?: string | null; sent_at?: string | null; due_date?: string | null; batch_id: string | null; case_ref: string; rule_code: string | null; item_code: string | null; review_date: string | null; result_date?: string | null; ordering_staff_code: string | null; ordering_practitioner_id?: string | null; department_id: string | null; amount_at_risk: number | null; status: string; resolution_note?: string | null; outcome_status?: string | null };
+export type DashRow = { cost_type?: string | null; sent_at?: string | null; due_date?: string | null; batch_id: string | null; case_ref: string; rule_code: string | null; item_code: string | null; review_date: string | null; result_date?: string | null; ordering_staff_code: string | null; ordering_practitioner_id?: string | null; department_id: string | null; amount_at_risk: number | null; status: string; resolution_note?: string | null; outcome_status?: string | null; id?: string | null; line_id?: string | null; line_amount?: number | null; refund_decision?: string | null };
 
 /**
  * Hai dòng là MỘT khi cùng mã liên kết (mã ca), cùng nội dung lỗi (mã quy tắc), cùng mã mục, cùng ngày y lệnh và cùng ngày trả kết quả
@@ -22,7 +24,29 @@ export const dedupeKey = (r: DashRow) => [r.case_ref.toLowerCase(), r.rule_code 
 
 export type Money = { n: number; amount: number; rejected: number };
 const zero = (): Money => ({ n: 0, amount: 0, rejected: 0 });
-const add = (m: Money, r: DashRow) => { m.n++; m.amount += r.amount_at_risk ?? 0; if (r.status === "REJECTED") m.rejected += r.amount_at_risk ?? 0; };
+/**
+ * Kết cục của một dòng. Luồng xuất toán 18/12/2026: lô chính thức ĐÃ DUYỆT thì lấy theo lựa chọn từng dòng (Đồng ý xuất toán = bị xuất toán,
+ * tiền = tiền dòng như khi duyệt lô; Không đồng ý = BHXH chấp nhận giải trình). Lô chưa duyệt / dữ liệu cũ: theo trạng thái xử lý như trước.
+ */
+type Out = ReturnType<typeof outcomeOf>;
+type Scored = DashRow & { _out?: Out; _refundLine?: string | null; _refundAmt?: number };
+export function rowOutcome(r: DashRow, b: DashBatch | undefined): { out: Out; refundLine: string | null; refundAmt: number } {
+  if (b?.refund_approved_at && !isDataWarning(r.rule_code)) {
+    if (r.refund_decision === "AGREE") return { out: "REJECTED", refundLine: lineKeyOf({ ...r, id: r.id ?? "" } as never), refundAmt: r.line_amount ?? r.amount_at_risk ?? 0 };
+    if (r.refund_decision === "DISAGREE") return { out: "EXPLAINED", refundLine: null, refundAmt: 0 };
+  }
+  return { out: outcomeOf(r.status ?? "", r.resolution_note, r.outcome_status), refundLine: null, refundAmt: 0 };
+}
+// Một dòng file gốc bị nhiều quy tắc bắt chỉ cộng tiền xuất toán một lần trong mỗi ô tổng.
+const lineSeen = new WeakMap<Money, Set<string>>();
+const add = (m: Money, r: Scored) => {
+  m.n++; m.amount += r.amount_at_risk ?? 0;
+  const out = r._out ?? (r.status === "REJECTED" ? "REJECTED" : "OPEN");
+  if (out !== "REJECTED") return;
+  if (!r._refundLine) { m.rejected += r.amount_at_risk ?? 0; return; }
+  let set = lineSeen.get(m); if (!set) { set = new Set(); lineSeen.set(m, set); }
+  if (!set.has(r._refundLine)) { set.add(r._refundLine); m.rejected += r._refundAmt ?? 0; }
+};
 
 export type DoctorRow = { staff_code: string; practitioner_id: string | null; quarterly: Money; topic: Money; inspection: Money; other: Money; total: Money };
 export type Dashboard = {
@@ -84,13 +108,13 @@ export function buildDashboard(rows: DashRow[], batches: Map<string, DashBatch>,
     // Giữ dòng có số tiền lớn hơn (cùng một khoản nêu ở hai nguồn thì chỉ tính một lần).
     if (!prev || (r.amount_at_risk ?? 0) > (prev.amount_at_risk ?? 0)) seen.set(k, { ...r, _batch: b });
   }
-  const unique = [...seen.values()];
+  const unique: (Scored & { _batch: DashBatch })[] = [...seen.values()].map((r) => { const o = rowOutcome(r, r._batch); return { ...r, _out: o.out, _refundLine: o.refundLine, _refundAmt: o.refundAmt }; });
   const official = { post_audit: zero(), thematic_inspection: zero() };
   const outcome = { open: zero(), explained: zero(), corrected: zero(), rejected: zero(), auto_closed: zero(), closed_other: zero() };
   const bucket = { OPEN: outcome.open, EXPLAINED: outcome.explained, CORRECTED: outcome.corrected, REJECTED: outcome.rejected, AUTO_CLOSED: outcome.auto_closed, CLOSED_OTHER: outcome.closed_other };
   for (const r of unique) {
     add(sourceGroupOf(r._batch.kind) === "thematic_inspection" ? official.thematic_inspection : official.post_audit, r);
-    add(bucket[outcomeOf(r.status ?? "", r.resolution_note, r.outcome_status)], r);
+    add(bucket[r._out!], r);
   }
   const preMoney = zero(); let preHandled = 0;
   for (const r of preSeen.values()) { add(preMoney, r); if (r.status === "CORRECTED") preHandled++; }
@@ -117,7 +141,7 @@ export function buildDashboard(rows: DashRow[], batches: Map<string, DashBatch>,
   const dd = (id: string | null) => { const k = id ?? ""; let v = deptRows.get(k); if (!v) { v = { key: id || null, self_findings: 0, pre_notice: 0, official: zero(), open: zero(), rejected: zero() }; deptRows.set(k, v); } return v; };
   for (const [k, n] of selfByDept) dd(k || null).self_findings += n;
   for (const r of preSeen.values()) dd(r.department_id ?? null).pre_notice++;
-  for (const r of unique) { const v = dd(r.department_id ?? null); add(v.official, r); const o = outcomeOf(r.status ?? "", r.resolution_note, r.outcome_status); if (o === "REJECTED") add(v.rejected, r); else if (o === "OPEN") add(v.open, r); }
+  for (const r of unique) { const v = dd(r.department_id ?? null); add(v.official, r); const o = r._out; if (o === "REJECTED") add(v.rejected, r); else if (o === "OPEN") add(v.open, r); }
   const sortMoney = <T extends { money: Money }>(a: T[]) => a.sort((x, y) => y.money.amount - x.money.amount || y.money.n - x.money.n);
   return {
     counted_rows: counted, deduped_away: counted - unique.length, self_check_rows: selfCheck, pre_notice_rows: preNotice, pre_notice_confirmed: [...preKeys].filter((k) => officialKeys.has(k)).length, total,

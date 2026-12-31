@@ -192,3 +192,27 @@ describe("giai đoạn 2: lọc nguồn, theo khoa, hạn xử lý, kết cục"
     expect(deadlineSummary([r2({ sent_at: "2026-08-01T00:00:00Z", due_date: "2026-08-30" })], "2026-08-10", 30).due_soon.n).toBe(1);
   });
 });
+
+describe("Bị xuất toán theo luồng duyệt lô (18/12/2026)", () => {
+  const bs = new Map<string, DashBatch>([
+    ["ok", { id: "ok", kind: "QUARTERLY", period: "2026-Q3", object_type: null, refund_approved_at: "2026-12-20T00:00:00Z" }],
+    ["open", { id: "open", kind: "QUARTERLY", period: "2026-Q3", object_type: null }],
+  ]);
+  const r = (o: Partial<DashRow>): DashRow => ({ batch_id: "ok", case_ref: "C1", rule_code: "R1", item_code: "I1", review_date: "2026-08-01", result_date: null, ordering_staff_code: "CC01", department_id: "D1", amount_at_risk: null, status: "OPEN", ...o });
+  it("lô đã duyệt: dòng Đồng ý là bị xuất toán với tiền dòng, một dòng nhiều quy tắc chỉ cộng một lần; Không đồng ý là đã giải trình", () => {
+    const rows = [
+      r({ line_id: "L1", line_amount: 500, refund_decision: "AGREE" }), r({ line_id: "L1", rule_code: "R2", line_amount: 500, refund_decision: "AGREE" }),
+      r({ line_id: "L2", case_ref: "C2", line_amount: 300, refund_decision: "DISAGREE" }),
+      r({ line_id: "L3", case_ref: "C3", rule_code: "DQ_X", line_amount: 900, refund_decision: "AGREE" }),
+      r({ batch_id: "open", line_id: "L4", case_ref: "C4", line_amount: 700, refund_decision: "AGREE" }),
+    ];
+    const d = buildDashboard(rows, bs, { quarter: "2026-Q3" });
+    expect(d.outcome.rejected.rejected).toBe(500);
+    expect(d.outcome.explained.n).toBe(1);
+    expect(d.by_department_detail[0].rejected.rejected).toBe(500);
+  });
+  it("lô chưa duyệt / dữ liệu cũ vẫn theo trạng thái xử lý", () => {
+    const d = buildDashboard([r({ batch_id: "open", status: "REJECTED", amount_at_risk: 200 })], bs, { quarter: "2026-Q3" });
+    expect(d.outcome.rejected.rejected).toBe(200);
+  });
+});

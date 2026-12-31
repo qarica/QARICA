@@ -22,11 +22,11 @@ export async function GET(request: Request) {
   let scoped: DashRow[];
   try {
     const metadata = await fetchAllRows<DashBatch>("lô nhập", (from, to) =>
-      ctx.admin.from("bhyt_import_batches").select("id,kind,period,object_type,rows_checked,created_at")
+      ctx.admin.from("bhyt_import_batches").select("id,kind,period,object_type,rows_checked,created_at,refund_approved_at")
         .eq("organization_id", ctx.organizationId).order("id").range(from, to));
     batches = new Map(metadata.map((b) => [b.id, b]));
     scoped = await fetchAllRows<DashRow>("phát hiện BHYT", (from, to) => {
-      const query = ctx.admin.from("bhyt_review_findings").select("cost_type,batch_id,case_ref,rule_code,item_code,review_date,result_date,ordering_staff_code,ordering_practitioner_id,department_id,amount_at_risk,status,resolution_note,outcome_status,sent_at,due_date")
+      const query = ctx.admin.from("bhyt_review_findings").select("cost_type,batch_id,case_ref,rule_code,item_code,review_date,result_date,ordering_staff_code,ordering_practitioner_id,department_id,amount_at_risk,status,resolution_note,outcome_status,sent_at,due_date,id,line_id,line_amount,refund_decision")
         .eq("organization_id", ctx.organizationId).not("batch_id", "is", null);
       if (restricted) query.in("department_id", ctx.scope.departmentIds).not("sent_at", "is", null);
       else if (department) query.eq("department_id", department);

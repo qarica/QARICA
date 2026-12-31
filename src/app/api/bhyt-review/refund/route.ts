@@ -3,7 +3,7 @@ import { fetchAllRows } from "@/lib/bhyt-async";
 import { clean } from "@/lib/bhyt-review";
 import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 import { groupByLine, lineKeyOf } from "@/lib/bhyt-line-groups";
-import { approveBlocker, decideBlocker, isRefundDecision, refundRows, refundSummary, type RefundRow } from "@/lib/bhyt-refund";
+import { approveBlocker, decideBlocker, isDataWarning, isRefundDecision, refundRows, refundSummary, type RefundRow } from "@/lib/bhyt-refund";
 import { cleanFinalLines, matchFinalFile, refundByOwner, REFUND_OWNER_KINDS, type OwnerRow } from "@/lib/bhyt-refund-final";
 
 // Luồng xuất toán: chọn Đồng ý / Không đồng ý xuất toán cho từng DÒNG file gốc, duyệt cả lô (chốt tiền), mở lại lô.
@@ -35,7 +35,10 @@ export async function POST(request: Request) {
     rows = await fetchAllRows<any>("dòng của lô", (x, y) => ctx.admin.from("bhyt_review_findings").select("id,batch_id,line_id,case_ref,item_code,review_date,source_row_no,rule_code,refund_decision,line_amount,amount_at_risk,department_id,ordering_staff_code,ordering_practitioner_id,performing_staff_code,performing_practitioner_id").eq("organization_id", ctx.organizationId).eq("batch_id", batchId).order("id").range(x, y));
   } catch { return NextResponse.json({ error: NEEDS_DB }, { status: 503 }); }
   // Cảnh báo dữ liệu (DQ_*) không thuộc luồng xuất toán: mọi thao tác dưới đây chỉ trên các phát hiện còn lại.
+  // Dòng chỉ có cảnh báo dữ liệu: giữ khóa (mã ca + mã mục) để dòng file chốt trùng các dòng này được ghi rõ, không lẫn vào "không khớp".
+  const dqOnly = new Set(rows.filter((r) => isDataWarning(r.rule_code)).map((r) => `${String(r.case_ref ?? "").trim().toLowerCase()}|${String(r.item_code ?? "").trim().toLowerCase()}`));
   rows = refundRows(rows);
+  for (const r of rows) dqOnly.delete(`${String(r.case_ref ?? "").trim().toLowerCase()}|${String(r.item_code ?? "").trim().toLowerCase()}`);
   const now = new Date().toISOString();
 
   const setDecision = async (ids: string[], decision: string | null) => {
@@ -104,8 +107,9 @@ export async function POST(request: Request) {
     if (!lines.length) return NextResponse.json({ error: "File chốt không có dòng nào đọc được mã liên kết và mã dịch vụ." }, { status: 400 });
     if (!rows.length) return NextResponse.json({ error: "Lô này không có dòng nào có phát hiện." }, { status: 400 });
     const m = matchFinalFile(rows, lines);
+    m.unmatched = m.unmatched.map((l) => (dqOnly.has(`${l.case_ref.trim().toLowerCase()}|${l.item_code.trim().toLowerCase()}`) ? { ...l, dq_only: true } : l));
     const changedAmount = m.agree.filter((g) => g.amount !== null && g.rows.some((r) => r.line_amount !== g.amount));
-    const result = { agree_lines: m.agree.length, disagree_lines: m.disagree.length, file_lines: lines.length, amount_from_file_lines: m.agree.filter((g) => g.amount !== null).length, amount_changed_lines: changedAmount.length, unmatched: m.unmatched.slice(0, 200), unmatched_count: m.unmatched.length };
+    const result = { agree_lines: m.agree.length, disagree_lines: m.disagree.length, file_lines: lines.length, amount_from_file_lines: m.agree.filter((g) => g.amount !== null).length, amount_changed_lines: changedAmount.length, unmatched: m.unmatched.slice(0, 200), unmatched_count: m.unmatched.length, dq_only_count: m.unmatched.filter((l) => l.dq_only).length };
     const agreeOf = new Map(m.agree.flatMap((g) => g.rows.map((r) => [r.id, g] as const)));
     const after = (r: (typeof rows)[number]) => { const a = agreeOf.get(r.id); return a ? { ...r, refund_decision: "AGREE", line_amount: a.amount ?? r.line_amount } : { ...r, refund_decision: "DISAGREE" }; };
     if (body.dry !== false) return NextResponse.json({ ok: true, dry: true, ...result, summary: refundSummary(rows.map(after)) });

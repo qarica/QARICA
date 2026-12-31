@@ -77,7 +77,7 @@ export function BhytDashboardPanel({ quarters, deptName, onOpenDoctor, onOpenDep
             <div className="tc-kpi"><span>Số ca · số dòng</span><strong>{cur.cases.toLocaleString("vi-VN")} · {cur.total.n.toLocaleString("vi-VN")}</strong><em>{cur.deduped_away ? `đã loại ${cur.deduped_away.toLocaleString("vi-VN")} dòng trùng` : "không có dòng trùng"}</em></div>
             <div className="tc-kpi"><span>Đã điều chỉnh (tránh được)</span><strong>{money(cur.outcome.corrected.amount)}</strong><em>{cur.outcome.corrected.n.toLocaleString("vi-VN")} dòng</em></div>
             <div className="tc-kpi"><span>Đã giải trình</span><strong>{money(cur.outcome.explained.amount)}</strong><em>{cur.outcome.explained.n.toLocaleString("vi-VN")} dòng</em></div>
-            <div className="tc-kpi"><span>Bị xuất toán</span><strong>{money(cur.outcome.rejected.amount)}</strong><em>{cur.outcome.rejected.n.toLocaleString("vi-VN")} dòng</em></div>
+            <div className="tc-kpi"><span>Bị xuất toán</span><strong>{money(cur.outcome.rejected.rejected)}</strong><em>{cur.outcome.rejected.n.toLocaleString("vi-VN")} dòng</em></div>
             <div className="tc-kpi"><span>Còn mở (chưa xử lý)</span><strong>{money(cur.outcome.open.amount)}</strong><em>{cur.outcome.open.n.toLocaleString("vi-VN")} dòng</em></div>
           </div>
           {data ? <div className="tc-kpis" aria-label="Hạn xử lý">
@@ -129,7 +129,7 @@ export function BhytDashboardPanel({ quarters, deptName, onOpenDoctor, onOpenDep
                 ); })()}
                 <div className="table-wrap"><table>
                   <thead><tr><th>Khoa</th><th>Tự KT (ca lỗi)</th><th>BHXH gửi trước (ca)</th><th>Chính thức nêu (tiền)</th><th>Còn mở (ca)</th><th>Đã xuất toán (tiền)</th><th>Xem ca</th></tr></thead>
-                  <tbody>{(showAll ? cur.by_department_detail : cur.by_department_detail.slice(0, 20)).map((d) => <tr key={d.key ?? "none"}><td>{d.key ? deptName.get(d.key) ?? "—" : "Chưa gắn khoa"}</td><td>{d.self_findings}</td><td>{d.pre_notice}</td><td>{money(d.official.amount)}<span className="subline">{d.official.n} dòng</span></td><td>{d.open.n}</td><td>{money(d.rejected.amount)}</td><td>{d.key ? <button type="button" className="button small secondary" onClick={() => onOpenDepartment(d.key as string)}>Xem ca</button> : "—"}</td></tr>)}</tbody>
+                  <tbody>{(showAll ? cur.by_department_detail : cur.by_department_detail.slice(0, 20)).map((d) => <tr key={d.key ?? "none"}><td>{d.key ? deptName.get(d.key) ?? "—" : "Chưa gắn khoa"}</td><td>{d.self_findings}</td><td>{d.pre_notice}</td><td>{money(d.official.amount)}<span className="subline">{d.official.n} dòng</span></td><td>{d.open.n}</td><td>{money(d.rejected.rejected)}</td><td>{d.key ? <button type="button" className="button small secondary" onClick={() => onOpenDepartment(d.key as string)}>Xem ca</button> : "—"}</td></tr>)}</tbody>
                 </table></div>
                 <p className="subline" style={{ padding: "0 14px 12px" }}>Tỷ lệ lỗi tự kiểm tra tính chung cho cả viện (số dòng đã kiểm chỉ lưu theo lô, chưa tách được theo khoa), nên bảng này chỉ nêu số ca lỗi.</p>
               </section>

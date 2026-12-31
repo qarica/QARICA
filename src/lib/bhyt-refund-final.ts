@@ -8,7 +8,7 @@ import { groupByLine, type LineKeyFields } from "@/lib/bhyt-line-groups";
 import { lineDecision, lineRefundAmount, type RefundRow } from "@/lib/bhyt-refund";
 
 /** Một dòng của file chốt, chỉ gồm khóa khớp và số tiền (không gửi dữ liệu người bệnh khác lên máy chủ). */
-export type FinalFileLine = { case_ref: string; item_code: string; dates: string[]; refused_amount: number | null; where?: string };
+export type FinalFileLine = { case_ref: string; item_code: string; dates: string[]; refused_amount: number | null; where?: string; /** Trùng một dòng của lô chỉ có cảnh báo dữ liệu (DQ_*), không có phát hiện quy tắc. */ dq_only?: boolean };
 
 /** Giới hạn số dòng file chốt một lần nạp (file chốt sau giải trình thường nhỏ hơn nhiều file gốc). */
 export const FINAL_FILE_MAX_LINES = 60_000;
